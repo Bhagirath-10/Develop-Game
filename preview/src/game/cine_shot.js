@@ -55,3 +55,17 @@ export function lineShot(g, S, L, sObj, lObj, key) {
   if (c.planKey !== key) { c.planKey = key; c.plan = planShot(g, S, L, sObj, lObj); g.shotPlans = (g.shotPlans || 0) + 1; }
   return place(c.plan, S, L);
 }
+
+// the one a line names when the mission's own lookup found nobody (a person sent home or kept for a later scene still
+// stands there): any person of the mission with that id, not gone; else the nearest other person within 12 m of the
+// hero (the line is spoken by someone near; the camera frames the two rather than the hero alone: doc 20 #10)
+export function findPerson(g, id, hero) {
+  if (!id || id === 'narrator' || id === 'hero') return null;
+  let best = null, bd = 12;
+  for (const n of g.npcs.values()) {
+    if (n.gone || !n.pos) continue;
+    if (n.npcId === id || n.localId === id) return n;
+    if (hero) { const d = Math.hypot(n.pos.x - hero.x, n.pos.z - hero.z); if (d < bd && !(g.sys && g.sys.isFoe(n))) { bd = d; best = n; } }
+  }
+  return best;
+}

@@ -107,9 +107,9 @@ export class Feel {
     const tod = this.c.timeName ? this.w(this.c.timeName()) : '';
     if (!place && !tn) return;
     this.stampEl.innerHTML = `<b>${esc(place || tn)}</b><span>${esc([place ? tn : '', tod].filter(Boolean).join(' · '))}</span>`;
-    this.stampEl.classList.remove('on'); void this.stampEl.offsetWidth; this.stampEl.classList.add('on');
     this.lastStamp = this.stampEl.textContent;
-    clearTimeout(this._stampT); if (!this.hold) this._stampT = setTimeout(() => this.stampEl.classList.remove('on'), 4600);
+    // (it comes once the start card has gone: the two lay over each other on a phone; doc 20)
+    this.stampWait = 0.4; this.stampEl.classList.remove('on');
   }
 
   // ------------------------------------------------------------ a new objective: slide in, a soft whoosh
@@ -338,9 +338,28 @@ export class Feel {
     this.nods = this.nods.filter((x) => x.t < 2.6);
   }
 
+  showStamp() {
+    this.stampEl.classList.remove('on'); void this.stampEl.offsetWidth; this.stampEl.classList.add('on');
+    clearTimeout(this._stampT); if (!this.hold) this._stampT = setTimeout(() => this.stampEl.classList.remove('on'), 4200);
+  }
+  // the start card goes by the clock too (game time stood still in some side missions and it stayed into the middle,
+  // over the objective: doc 20), and once the first objective is up and it was read for a while
+  tickCard(dt) {
+    const hud = this.g.hud, on = hud.card.classList.contains('on');
+    if (!on) { this.cardT = 0; } else {
+      this.cardT = (this.cardT || 0) + dt;
+      const slowTest = (this.g.timeScale ?? 1) < 0.5;          // (a test holds it on screen with game.slow)
+      if (!slowTest && !this.hold && (this.cardT > 6.5 || (this.cardT > 3 && hud.render.objective && !this.g.cine))) { hud.card.classList.remove('on'); hud.cardLeft = 0; }
+    }
+    if (this.stampWait != null && (!hud.card.classList.contains('on') || this.hold)) {
+      this.stampWait -= dt; if (this.stampWait <= 0) { this.stampWait = null; this.showStamp(); }
+    }
+  }
+
   // ------------------------------------------------------------ every frame (main.js, after the hero's controls)
   update(realDt) {
     this.t += realDt;
+    this.tickCard(realDt);
     if (this.slow) { this.slow.t += realDt; if (this.slow.t >= this.slow.dur) this.slow = null; }
     if (this.sweep) { this.sweep.t += realDt; if (this.sweep.t >= SWEEP_S || this.g.cine) this.sweep = null; }
     if (this.barsT > 0) { this.barsT -= realDt; if (this.barsT <= 0 || this.g.cine) { this.barsT = 0; this.bars.classList.remove('on'); } }
@@ -355,6 +374,24 @@ export class Feel {
     this.tickCall(realDt);
     if (this.nods.length) this.tickNods(realDt);
     this.applyGrade(realDt);
+  }
+
+  // the mission's own big things (huts, tents, walls, carts a mission set down) near him: the follow camera keeps out
+  // of them as it does of the town's walls (main.js updateCamera; the camera stood inside a mission's hut: doc 20 #5).
+  // Looked for twice a second; only meshes of some size.
+  camBlockers() {
+    const now = this.t; if (this.blk && now - this.blkT < 0.5) return this.blk;
+    this.blkT = now; const out = []; const g = this.g, hero = g.heroF0(); let budget = 400;
+    for (const p of g.props.values()) {
+      if (!p.obj || !p.pos || Math.hypot(p.pos.x - hero.x, p.pos.z - hero.z) > 30) continue;
+      p.obj.traverse((o) => {
+        if (!o.isMesh || !o.visible || budget <= 0 || o.isSkinnedMesh) return;
+        if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+        const r = o.geometry.boundingSphere.radius * Math.max(o.scale.x, o.scale.y, o.scale.z);
+        if (r > 0.9) { out.push(o); budget--; }
+      });
+    }
+    this.blk = out; return out;
   }
 
   // ------------------------------------------------------------ the camera (main.js: after the follow camera was placed)
@@ -434,7 +471,7 @@ function css() {
   .fx-stamp b { display: block; font: 400 34px/1.05 var(--disp, Georgia, serif); color: #fff6df; letter-spacing: 0.01em; }
   .fx-stamp span { display: block; margin-top: 6px; padding-top: 6px; border-top: 2px solid rgba(240, 194, 74, 0.85); width: fit-content; font: 600 13px/1.2 var(--sans, system-ui); letter-spacing: 0.2em; text-transform: uppercase; color: #f3d08a; }
   html[lang="hi"] .fx-stamp b { font-family: var(--deva, serif); font-weight: 600; } html[lang="hi"] .fx-stamp span { letter-spacing: 0.04em; }
-  @media (max-height: 500px) { .fx-stamp { bottom: auto; top: 31vh; left: max(18px, 3vw); } .fx-stamp b { font-size: 24px; } .fx-stamp span { font-size: 11px; margin-top: 4px; padding-top: 4px; } }
+  @media (max-height: 500px) { .fx-stamp { bottom: auto; top: 46vh; left: max(18px, 3vw); max-width: 40vw; } .fx-stamp b { font-size: 24px; } .fx-stamp span { font-size: 11px; margin-top: 4px; padding-top: 4px; } }
   /* the start card's title: revealed (letters close in, out of a blur) */
   body.fx-intro #game-ui .g-card.mc.on h1 { animation: fxtitle 1.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
   body.fx-intro #game-ui .g-card.mc.on small { animation: fxfade 1.1s 0.2s both; }

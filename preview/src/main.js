@@ -780,6 +780,7 @@ function updateCamera(dt) {
   // keep the camera out of walls: rays from the head to the shoulder and from there back; pull in at once, ease out
   let d = dist;
   const objs = solidsNear(state.pos).concat(world.props ? world.props.blockers : [], world.dressBlockers());   // walls, roofs, close props (stall awnings, carts), huts
+  if (feel) for (const o of feel.camBlockers()) objs.push(o);          // the mission's own huts, tents and carts (feel.js)
   if (objs.length && !state.fast) {
     ray.set(camTarget, right); ray.far = shoulder + 0.25;
     const hs = ray.intersectObjects(objs, false)[0];

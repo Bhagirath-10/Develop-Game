@@ -4,7 +4,7 @@
 // cameras), draws blips and the waypoint, and has hooks for the automatic test (window.__preview.game).
 import { makeMarker, poseMarker } from './marker.js';
 import * as THREE from 'three';
-import { lineShot } from './cine_shot.js';
+import { lineShot, findPerson } from './cine_shot.js';
 import { Bus, MissionRunner, TriggerManager, MissionLog, flatM, textOf } from './mission.js';
 import { Hud } from './hud.js';
 import { HI, NAMES, ORGS } from './text.js';
@@ -1071,7 +1071,11 @@ class Game {
   // the camera of a cutscene line: over the listener's shoulder at the speaker; wide and bird shots in Drona's test
   shot() {
     const w = this.cine && this.cine.who; if (!w) return null;
-    const { speaker, listener, e } = w;
+    let { speaker, listener } = w; const { e } = w;
+    // (the mission's lookup found nobody: the person standing there, cine_shot.js)
+    if (!speaker && e.speaker && e.speaker !== 'narrator') speaker = findPerson(this, e.speaker, this.heroF0());
+    if (!listener && speaker === 'hero') listener = findPerson(this, ((this.def.dialogue || []).find((d) => d.id === e.conversation)?.lines || []).find((l) => l.speaker !== 'hero' && l.speaker !== 'narrator')?.speaker, this.heroF0());
+    if (!listener && speaker && speaker !== 'hero') listener = 'hero';
     const pos = (x) => (x === 'hero' ? this.heroHead() : x ? this.headOf(x) : null);
     if (e.conversation === 'c_the_test' && this.staged && (e.key === 'd.ch01.test.9' || e.key === 'd.ch01.test.10' || e.speaker === 'narrator')) {
       const st = this.staged; const bird = this.sceneOf(st.bird);
