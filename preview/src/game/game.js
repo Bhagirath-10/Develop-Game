@@ -110,11 +110,12 @@ class Game {
     const s = this.sceneOf(v); const t = this.world.heightAt(s, false);
     if (t === null) return this.sys ? STAND_Y : null;
     const o = this.world.origin; if (!this.floors || this.floorsAt !== o.x + ',' + o.y || this.floors.size > 6000) { this.floors = new Map(); this.floorsAt = o.x + ',' + o.y; }
-    // (a cell is looked at again after 4 s: a tile's floors may come in after its ground)
-    const k = Math.round(s.x * 4) + ',' + Math.round(s.z * 4); const now = performance.now(); const c = this.floors.get(k); let up = c && now - c.t < 4000 ? c.up : undefined;
+    // (a cell with no floor is looked at again after 15 s: a tile's floors may come in after its ground)
+    const k = Math.round(s.x * 4) + ',' + Math.round(s.z * 4); const now = performance.now(); const c = this.floors.get(k); let up = c && (c.up > 0 || now - c.t < 15000) ? c.up : undefined;
     if (up === undefined) {
-      // every loaded tile's colliders: a building near a tile's edge belongs to the tile next door
-      up = 0; const cols = []; for (const e of this.world.tiles.values()) if (e.collider) cols.push(e.collider);
+      // the colliders of the tiles within 60 m: a building near a tile's edge belongs to the tile next door
+      up = 0; const km = this.world.toWorldKm(s); const cols = [];
+      for (const dx of [-0.06, 0, 0.06]) for (const dy of [-0.06, 0, 0.06]) { const e = this.world.tileAt(km.x + dx, km.y + dy); if (e && e.collider && !cols.includes(e.collider)) cols.push(e.collider); }
       if (cols.length) {
         const rc = this.floorRay || (this.floorRay = new THREE.Raycaster());
         rc.set(V(s.x, t + 1.8, s.z), V(0, -1, 0)); rc.far = 1.85;

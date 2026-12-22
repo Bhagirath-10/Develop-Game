@@ -599,9 +599,15 @@ const STEP_UP = 0.65;          // highest step the hero climbs without jumping (
 const DEEP = 1.1;              // water deeper than this stops him (m)
 const WATER_Y = 0.65;          // river surface height (tile_build.py)
 
+// (a building near a tile's edge is in the next tile's collider: the tiles within 60 m are all asked)
 function solidsNear(p) {
   const km = world.toWorldKm(p); const e = world.tileAt(km.x, km.y);
-  return e ? [e.ground, e.collider].filter(Boolean) : [];
+  const out = e ? [e.ground, e.collider].filter(Boolean) : [];
+  for (const dx of [-0.06, 0, 0.06]) for (const dy of [-0.06, 0, 0.06]) {
+    const n = (dx || dy) && world.tileAt(km.x + dx, km.y + dy);
+    if (n && n !== e && n.collider && !out.includes(n.collider)) out.push(n.collider);
+  }
+  return out;
 }
 // highest surface under a point that is not more than STEP_UP above the feet
 function floorAt(p, feetY) {
