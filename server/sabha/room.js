@@ -5,8 +5,10 @@
 // the clock or the network: `now()` and `send()` come in, so the tests drive it step by step.
 import * as R from './rules.js';
 import { travelSpots } from './venues.js';
+import { Work } from './work.js';
+import { RIDDLES } from './riddles.js';
 
-const { WEAPONS, HIT, SPEED, MOVE, DAY, DUELS, DUEL, RACE, ARCHERY, CONTRACTS, BANDIT, DOWN, HOLD, GUARD, ASK, PAYGAP, CAME } = R;
+const { WEAPONS, HIT, SPEED, MOVE, DAY, DUELS, DUEL, ROUNDS, RING, RACE, ARCHERY, DOWN, HOLD, GUARD, ASK, PAYGAP, RIDDLE, REST } = R;
 const r2 = (x) => Math.round(x * 100) / 100;
 const r3 = (x) => Math.round(x * 1000) / 1000;
 const unit = (x, y) => { const l = Math.hypot(x, y) || 1; return [x / l, y / l]; };
@@ -21,7 +23,7 @@ export class Room {
   constructor({ code, venues, now = () => Date.now(), rand = Math.random, dev = false, send = () => {}, kick = () => {} }) {
     this.code = code; this.V = venues; this.now = now; this.rand = rand; this.dev = dev; this.send = send; this.kick = kick;
     this.owner = null;            // the room's maker (then the longest there): may send a player away (doc 21 Q4)
-    this.players = new Map(); this.duels = new Map(); this.race = null; this.archery = null; this.contract = null;
+    this.players = new Map(); this.duels = new Map(); this.race = null; this.archery = null; this.contract = null; this.riddle = null; this.met = new Map();
     this.hour = DAY.start; this.clockT = now(); this.seq = 0; this.emptyT = 0; this.log = [];
     this.spots = travelSpots(venues);
   }
@@ -33,7 +35,7 @@ export class Room {
   no(pid, ref, why, x = {}) { this.note(`no ${ref} ${why}`); this.send(pid, { t: 'no', ref, why, ...x }); return false; }
   day() { return R.isDay(this.hour); }
   inSabha(p) { return R.dist2(p.p, this.V.sabha.at) <= this.V.sabha.r; }
-  busy(p) { return !!(p.duel || (this.race && this.race.ents.has(p.id)) || (this.archery && this.archery.ents.has(p.id)) || (this.contract && this.contract.team.has(p.id))); }
+  busy(p) { return !!(p.duel || (this.race && this.race.ents.has(p.id)) || (this.archery && this.archery.ents.has(p.id)) || (this.riddle && this.riddle.ents.has(p.id)) || (this.contract && this.contract.team.has(p.id))); }
 
   // ---------------------------------------------------------------- players
   add({ id, name, kingdom, token = null }) {
@@ -43,7 +45,7 @@ export class Room {
     const p = {
       id, name, kingdom, p: spot(n), yaw: 0, mv: 'foot', w: 'fists', drawn: false, blk: false, low: false,
       seq: 0, moveT: this.now(), budget: 0, hp: HIT.hp, st: 'ok', duel: null, ask: null, lastHit: 0, sayT: 0, fixT: 0, travelT: 0,
-      at: '', purse: 0, paidT: {}, up: 0, sheathT: 0, unfit: 0, tokenOld: null, jaya: 0, kirti: 0, adharma: 0, cheat: { speed: 0, hit: 0, money: 0, origin: 0, wall: 0 }, placed: false, raise: null, upAt: 0,
+      at: '', purse: 0, paidT: {}, up: 0, sheathT: 0, unfit: 0, tokenOld: null, rollT: 0, guardT: 0, guardDownT: 0, stagT: 0, jaya: 0, kirti: 0, adharma: 0, cheat: { speed: 0, hit: 0, money: 0, origin: 0, wall: 0 }, placed: false, raise: null, upAt: 0,
       token, away: false, awayT: 0, breath: 100, guardBroken: false, lowerT: 0, asked: new Map(), dnd: false, wl: [],
     };
     this.players.set(id, p);
@@ -56,7 +58,8 @@ export class Room {
     const C = this.contract;
     this.send(p.id, { t: 'welcome', proto: R.PROTO, id: p.id, code: this.code, now: this.now(), hour: r2(this.hour), dev: this.dev, token: p.token, owner: this.owner, resume,
       you: { p: p.p, name: p.name, kingdom: p.kingdom, purse: p.purse, jaya: p.jaya, kirti: p.kirti, hp: p.hp, st: p.st, dnd: p.dnd,
-        work: C && C.team.has(p.id) ? { kind: C.kind, at: C.kind === 'escort' ? this.V.escort.route : C.kind === 'raid' ? this.V.raid.at : this.V.defend.at } : null },
+        running: C ? C.kind : null,
+        work: C && C.team.has(p.id) ? { kind: C.kind, at: this.workAt(C.kind), wave: C.wave, of: C.of } : null },
       players: [...this.players.values()].filter((q) => !q.away || q === p).map((q) => ({ id: q.id, name: q.name, kingdom: q.kingdom, jaya: q.jaya })), venues: this.V });
   }
   // the line dropped (doc 21 Q6): he is kept, out of sight, for HOLD.s; a bout stops with no winner, a race or the
@@ -81,6 +84,8 @@ export class Room {
   byToken(token) { if (typeof token !== 'string' || token.length < 16) return null; for (const p of this.players.values()) if (p.token === token || p.tokenOld === token) return p; return null; }
   // a race or the archery without him: over at once when everyone left in it is done (doc 21 Q7)
   leaveContests(id) {
+    const Q = this.riddle;
+    if (Q && Q.ents.delete(id)) { if (!Q.ents.size) this.riddle = null; else if (Q.phase === 'lobby' && [...Q.ents.values()].every((e) => e.ready)) this.begin(Q); }
     const C = this.race;
     if (C && C.ents.has(id)) {
       C.ents.delete(id);
@@ -120,6 +125,8 @@ export class Room {
       case 'yield': return this.yieldBout(p);
       case 'race': return this.joinRace(p);
       case 'archery': return this.joinArchery(p);
+      case 'riddle': return this.joinRiddle(p);
+      case 'ans': return this.answerRiddle(p, m);
       case 'go': return this.ready(p);
       case 'quit': return this.quitContest(p);
       case 'contract': return this.startContract(p, m);
@@ -143,7 +150,10 @@ export class Room {
     const now = this.now();
     if (!R.inMap(m.p) || !R.finite(m.yaw) || !R.MOUNTS.includes(m.mv) || !ARMS.includes(m.w)) return this.no(p.id, 'st', 'bad');
     const mv = m.mv; p.yaw = r3(R.yawOf(m.yaw)); p.mv = mv; p.w = m.w; if (p.drawn && !m.dr) p.sheathT = now; p.drawn = !!m.dr; p.low = !!m.lo;
-    p.blk = !!m.bk && this.now() >= p.lowerT;          // a blow just struck lowered the guard (doc 21 Q2)
+    const up = !!m.bk && now >= p.lowerT;          // a blow just struck lowered the guard (doc 21 Q2)
+    if (up && !p.blk) { if (now - p.guardDownT >= GUARD.freshS * 1000 && p.breath >= GUARD.parryCost && !p.guardBroken) { p.guardT = now; p.breath -= GUARD.parryCost; } else p.guardT = 0; }
+    if (!up && p.blk) p.guardDownT = now;
+    p.blk = up; if (m.at === 'roll' && p.at !== 'roll' && now - p.rollT >= GUARD.rollGapS * 1000) p.rollT = now;
     p.wl = Array.isArray(m.wl) ? m.wl.filter((x) => typeof x === 'string').slice(0, R.LIMITS.players) : []; p.at = SHOWN.includes(m.at) ? m.at : '';
     if (Number.isSafeInteger(m.seq) && m.seq > p.seq) p.seq = m.seq;
     const racing = this.race && this.race.phase === 'run' && this.race.ents.has(p.id) && !this.race.ents.get(p.id).done;
@@ -173,12 +183,13 @@ export class Room {
     return false;
   }
   travel(p, m) {
-    const to = row(this.spots, m.to); if (!to) return this.no(p.id, 'travel', 'where');
+    let to = row(this.spots, m.to); if (!to) return this.no(p.id, 'travel', 'where');
     if (p.st !== 'ok') return this.no(p.id, 'travel', 'down');
     // in a contract he may go straight to where it is (the start of the escort, the banyan, the festival ground)
     const own = this.contract && this.contract.team.has(p.id) && m.to === this.contract.kind && !p.duel;
     if (this.busy(p) && !own) return this.no(p.id, 'travel', 'busy');
-    const now = this.now(); if (now - p.travelT < MOVE.travelGapS * 1000) return this.no(p.id, 'travel', 'soon');
+    const now = this.now(); if (now - p.travelT < (own ? 2 : MOVE.travelGapS) * 1000) return this.no(p.id, 'travel', 'soon');
+    if (own && this.contract.cart) to = this.contract.cart.p;          // the carts have rolled on: to where they are
     p.travelT = now; p.placed = false; p.budget = 0;
     const a = this.rand() * Math.PI * 2;
     p.p = [r2(to[0] + Math.cos(a) * 3), r2(to[1] + Math.sin(a) * 3), p.p[2]];
@@ -193,6 +204,7 @@ export class Room {
     const tid = str(m.target);
     const t = this.players.get(tid) || (this.contract && this.contract.bandits.get(tid));
     if (!t || t === p) return this.no(p.id, 'hit', 'who');
+    if (now < p.stagT) return this.no(p.id, 'hit', 'stagger');
     if (p.st !== 'ok' || p.hp <= 0) return this.no(p.id, 'hit', 'down');
     const W = kind === 'kick' ? WEAPONS.kick : WEAPONS[p.w];
     if (!W) return this.no(p.id, 'hit', 'arms');
@@ -212,13 +224,15 @@ export class Room {
     }
     p.lastHit = now;
     // striking lowers his guard (no blow from behind a raised guard)
-    p.blk = false; p.lowerT = now + GUARD.lowerS * 1000;
+    if (p.blk) p.guardDownT = now; p.blk = false; p.lowerT = now + GUARD.lowerS * 1000;
     if (t.bandit) return this.strikeBandit(p, t, W, kind);
     // a player: only in a bout between these two, by its rules
     const D = p.duel && this.duels.get(p.duel);
     if (!D || !D.on || (D.a !== t.id && D.b !== t.id)) return this.no(p.id, 'hit', t.duel ? 'adharma_one' : 'no_bout');
     if (!this.day()) return this.no(p.id, 'hit', 'night');
     const R1 = DUELS[D.kind];
+    // between two rounds: a blow already on its way is let pass, one at the fallen later on is adharma
+    if (D.restT && (t.st !== 'down' || now - D.fellT < ROUNDS.lateS * 1000)) return this.no(p.id, 'hit', 'rest');
     if (!R1.bare && !t.drawn && now - t.sheathT < DUEL.sheathS * 1000) return this.no(p.id, 'hit', 'adharma_unarmed');      // it was already on its way
     if (t.mv !== 'foot') return this.no(p.id, 'hit', 'mounted');          // his fault, not the striker's
     const adharma = (why) => {
@@ -237,24 +251,24 @@ export class Room {
       this.endDuel(D, t.id, 'foul');
       return this.no(p.id, 'hit', 'foul');
     }
-    let dmg = W.dmg[kind === 'heavy' ? 1 : 0], blk = false;
-    if (t.blk && !t.guardBroken) { const f = R.fwdOf(t.yaw), u = unit(p.p[0] - t.p[0], p.p[1] - t.p[1]); if (f[0] * u[0] + f[1] * u[1] > 0.5) { dmg *= HIT.blockCut; blk = true; } }
+    const how = this.guardOf(t, p.p, now);
+    if (how === 'dodge') { this.ev('*', 'dodged', { by: p.id, to: t.id }); return true; }
+    if (how === 'parry') { p.stagT = now + GUARD.stagS * 1000; this.ev('*', 'parry', { by: p.id, to: t.id }); return true; }
+    const heavy = kind === 'heavy' ? 1 : 0, blk = how === 'block', dmg = W.dmg[heavy] * (R1.bare ? RING.dmgK : 1) * (blk ? HIT.blockCut : 1);
+    // wrestling: the blow drives him back (his page moves him, walls and all)
+    const u = unit(t.p[0] - p.p[0], t.p[1] - p.p[1]), far = R1.bare ? RING.push[heavy] * (blk ? 0.5 : 1) : 0;
     t.hp = Math.max(0, r2(t.hp - dmg));
-    this.ev('*', 'hit', { by: p.id, to: t.id, dmg: r2(dmg), hp: t.hp, blk, kind });
-    if (t.hp <= 0) { t.st = 'down'; this.endDuel(D, p.id, 'fall'); }
+    this.ev('*', 'hit', { by: p.id, to: t.id, dmg: r2(dmg), hp: t.hp, blk, kind, ...(far ? { push: [r2(u[0] * far), r2(u[1] * far)] } : {}) });
+    if (t.hp <= 0) { t.st = 'down'; this.endRound(D, p.id, 'fall'); }
     return true;
   }
-  strikeBandit(p, b, W, kind) {
-    const C = this.contract;
-    if (!C || !C.team.has(p.id)) return this.no(p.id, 'hit', 'not_team');
-    if (b.st === 'yielded') { p.adharma++; C.adharma.set(p.id, (C.adharma.get(p.id) || 0) + 1); this.ev(p.id, 'adharma', { by: p.id, why: 'adharma_yielded' }); return this.no(p.id, 'hit', 'adharma_yielded'); }
-    if (b.st !== 'fight') return this.no(p.id, 'hit', 'gone');
-    const dmg = W.dmg[kind === 'heavy' ? 1 : 0];
-    b.hp = Math.max(0, r2(b.hp - dmg)); b.stun = 0.6;
-    if (b.hp <= 0) b.st = 'down';
-    else if (b.hp <= BANDIT.yieldAt) b.st = 'yielded';          // he throws down his weapon and kneels: spare him, bind him
-    this.ev('*', 'hit', { by: p.id, to: b.id, dmg: r2(dmg), hp: b.hp, kind, st: b.st });
-    return true;
+
+  // how one meets a blow from `from`: 'dodge', 'parry', 'block' or nothing
+  guardOf(t, from, now) {
+    if (now - t.rollT < GUARD.rollS * 1000) return 'dodge';
+    if (!t.blk || t.guardBroken) return null;
+    const f = R.fwdOf(t.yaw), u = unit(from[0] - t.p[0], from[1] - t.p[1]); if (f[0] * u[0] + f[1] * u[1] <= 0.5) return null;
+    return now - t.guardT < GUARD.parryS * 1000 ? 'parry' : 'block';
   }
 
   // ---------------------------------------------------------------- bouts (duels): a challenge, an answer, one on one
@@ -272,8 +286,10 @@ export class Room {
     if (t.mv !== 'foot') return this.no(p.id, 'duel', 'mounted');
     if (t.dnd) return this.no(p.id, 'duel', 'dnd');
     const last = p.asked.get(t.id) || 0;
-    if (this.now() - last < ASK.againS * 1000) return this.no(p.id, 'duel', 'soon');
-    p.asked.set(t.id, this.now());
+    // (two who have just fought may fight again at once: the other said yes to him a moment ago)
+    const pair = [p.id, t.id].sort().join(), met = this.now() - (this.met.get(pair) ?? -Infinity) < 60000;
+    if (!met && this.now() - last < ASK.againS * 1000) return this.no(p.id, 'duel', 'soon');
+    p.asked.set(t.id, this.now()); this.met.delete(pair);
     for (const d of [...this.duels.values()]) if (!d.on && d.a === p.id) this.duels.delete(d.id);      // one challenge at a time
     const D = { id: this.id('d'), a: p.id, b: t.id, kind, on: false, askT: this.now(), far: 0, at: null, bout: false };
     this.duels.set(D.id, D);
@@ -293,9 +309,10 @@ export class Room {
     if (this.inSabha(a) || this.inSabha(p)) { this.duels.delete(D.id); return this.no(p.id, 'answer', 'sabha'); }
     if (a.away || a.st !== 'ok' || p.st !== 'ok' || R.dist2(a.p, p.p) > DUEL.near * 2) { this.duels.delete(D.id); return this.no(p.id, 'answer', 'far'); }
     D.on = true; D.onT = this.now(); D.at = [(a.p[0] + p.p[0]) / 2, (a.p[1] + p.p[1]) / 2]; D.z = (a.p[2] + p.p[2]) / 2;
+    D.wins = { [a.id]: 0, [p.id]: 0 }; D.round = 1; D.restT = 0; D.fellT = 0; D.ring = DUELS[D.kind].bare ? { at: D.at.map(r2), r: RING.r } : null; D.out = { [a.id]: 0, [p.id]: 0 };
     D.bout = R.dist2(D.at, this.V.arena.at) <= this.V.arena.r;      // in the arena: a tournament bout, Drona judges
     for (const x of [a, p]) { x.duel = D.id; x.hp = HIT.hp; x.st = 'ok'; x.adharma = 0; x.unfit = 0; x.upAt = 0; }
-    this.ev('*', 'duel_on', { id: D.id, a: a.id, b: p.id, kind: D.kind, bout: D.bout });
+    this.ev('*', 'duel_on', { id: D.id, a: a.id, b: p.id, kind: D.kind, bout: D.bout, ring: D.ring, win: ROUNDS.win });
     return true;
   }
   yieldBout(p) {
@@ -303,14 +320,24 @@ export class Room {
     p.st = 'yielded'; this.endDuel(D, D.a === p.id ? D.b : D.a, 'yield');
     return true;
   }
+  // a round is won: the second one wins the bout; else the fallen rises and they begin again
+  endRound(D, win, why) {
+    if (!this.duels.has(D.id) || D.restT) return;
+    const lose = D.a === win ? D.b : D.a, now = this.now(); D.wins[win]++;
+    if (D.wins[win] >= ROUNDS.win) return this.endDuel(D, win, why);
+    D.round++; D.fellT = now; D.restT = now + ROUNDS.restS * 1000;
+    this.ev('*', 'round', { id: D.id, win, lose, why, wins: { ...D.wins }, n: D.round, s: ROUNDS.restS });
+  }
   endDuel(D, win, why) {
     if (!this.duels.has(D.id)) return;
     this.duels.delete(D.id); D.on = false;
-    const lose = win ? (D.a === win ? D.b : D.a) : null;
+    const lose = win ? (D.a === win ? D.b : D.a) : null; const both = [D.a, D.b].sort().join();
+    if (why === 'fall' || why === 'yield' || why === 'time' || why === 'ring') this.met.set(both, this.now());
+    if (this.met.size > 60) this.met.clear();
     for (const id of [D.a, D.b]) { const x = this.players.get(id); if (x) { x.duel = null; x.upAt = this.now() + 4000; } }
     const w = win && this.players.get(win);
     if (w) { w.jaya += DUEL.jaya; w.kirti += D.bout ? 3 : 1; if (D.bout) this.pay(w, 3, 'bout'); }
-    this.ev('*', 'duel_end', { id: D.id, win: win || null, lose, why, kind: D.kind, bout: D.bout });
+    this.ev('*', 'duel_end', { id: D.id, win: win || null, lose, why, kind: D.kind, bout: D.bout, wins: D.wins });
     this.note(`duel_end ${why} ${win}`);
   }
 
@@ -329,7 +356,7 @@ export class Room {
     return true;
   }
   ready(p) {
-    const C = this.race && this.race.ents.has(p.id) ? this.race : this.archery && this.archery.ents.has(p.id) ? this.archery : null;
+    const C = [this.race, this.archery, this.riddle].find((x) => x && x.ents.has(p.id));
     if (!C || C.phase !== 'lobby') return this.no(p.id, 'go', 'none');
     C.ents.get(p.id).ready = true;
     if ([...C.ents.values()].every((e) => e.ready)) this.begin(C);
@@ -343,6 +370,8 @@ export class Room {
       const V = this.V.race, along = unit(V.post[0] - V.start[0], V.post[1] - V.start[1]);
       for (const [id, e] of C.ents) { const q = this.players.get(id); if (q && (q.p[0] - V.start[0]) * along[0] + (q.p[1] - V.start[1]) * along[1] > 0) { e.pen += 3; this.ev('*', 'race_false', { id }); } }
       this.ev('*', 'race_count', { goAt: C.goT, ents: [...C.ents.keys()], cls: C.cls });
+    } else if (C === this.riddle) {
+      C.phase = 'ask'; C.n = 0; this.askRiddle();
     } else {
       C.phase = 'run'; C.goT = now;
       this.ev('*', 'archery_go', { ents: [...C.ents.keys()], bird: this.V.arena.bird, arrows: ARCHERY.arrows });
@@ -366,6 +395,12 @@ export class Room {
         if ([...C.ents.values()].every((x) => x.done)) this.endRace('done');
       }
     }
+  }
+  // who is where in the race: the finished by their time, then the furthest on (past the post counts more)
+  raceOrder() {
+    const V = this.V.race, along = unit(V.post[0] - V.start[0], V.post[1] - V.start[1]);
+    const at = (id, e) => { if (e.done) return e.out ? -1e9 : 1e6 - e.t; const p = this.players.get(id).p, s = (p[0] - V.start[0]) * along[0] + (p[1] - V.start[1]) * along[1]; return e.post ? 10000 - s : s; };
+    return [...this.race.ents.entries()].map(([id, e]) => [id, at(id, e)]).sort((a, b) => b[1] - a[1]).map(([id]) => id);
   }
   raceFoul(p) {
     const C = this.race, e = C.ents.get(p.id); e.pen += RACE.penS; e.fouls = (e.fouls || 0) + 1;
@@ -392,7 +427,7 @@ export class Room {
     if (R.dist2(p.p, this.V.arena.at) > this.V.arena.r) return this.no(p.id, 'archery', 'far');
     if (this.archery && this.archery.phase !== 'lobby') return this.no(p.id, 'archery', 'running');
     if (!this.archery) this.archery = { phase: 'lobby', ents: new Map(), openT: this.now(), goT: 0 };
-    this.archery.ents.set(p.id, { left: ARCHERY.arrows, score: 0, shotT: 0, ready: false });
+    this.archery.ents.set(p.id, { left: ARCHERY.arrows, done: 0, score: 0, shotT: 0, ready: false });
     this.ev('*', 'archery_lobby', { ents: [...this.archery.ents.keys()] });
     return true;
   }
@@ -409,7 +444,9 @@ export class Room {
     const bird = this.V.arena.bird;
     if (R.dist2(p.p, bird) < ARCHERY.lineM) return this.no(p.id, 'shoot', 'line');
     e.shotT = now; e.left--;
-    const q = [bird[0], bird[1], p.p[2] + 4.5];
+    // where his bird was when he loosed (his page says when, up to half a second ago), and as the arrow flew
+    const at = R.finite(m.at) ? Math.min(now, Math.max(now - 500, m.at)) : now, k = e.done; e.done++;
+    const q = (s) => { const b = R.birdAt(bird, k, at + s * 1000); return [b[0], b[1], p.p[2] + b[2]]; };
     const miss = R.arrowMiss(o, v, q), pts = R.ringScore(miss);
     e.score += pts;
     this.ev('*', 'arrow', { by: p.id, pts, miss: r2(Math.min(miss, 99)), score: e.score, left: e.left });
@@ -419,98 +456,61 @@ export class Room {
   endArchery(why) {
     const C = this.archery; if (!C) return;
     const order = [...C.ents.entries()].sort((x, y) => y[1].score - x[1].score).map(([id, e]) => ({ id, score: e.score }));
-    order.forEach((o, i) => { const p = this.players.get(o.id); if (!p) return; if (i === 0 && o.score > 0 && order.length > 1 && order[1].score < o.score) { p.jaya++; p.kirti += 2; } this.pay(p, i === 0 && o.score > 0 ? 4 : o.score >= 20 ? 2 : 0, 'archery'); });
+    order.forEach((o, i) => { const p = this.players.get(o.id); if (!p) return; if (i === 0 && o.score > 0 && order.length > 1 && order[1].score < o.score) { p.jaya++; p.kirti += 2; } this.pay(p, i === 0 && o.score > 0 ? 4 : o.score >= 45 ? 2 : 0, 'archery'); });
     this.archery = null;
     this.ev('*', 'archery_end', { order, why });
   }
+  // ---------------------------------------------------------------- the riddles of the assembly (after the Yaksha Prashna)
+  // Counsel, not arms: in the Sabha, by day or night, alone or together; the same question for all, the quicker right
+  // answer is worth a little more.
+  joinRiddle(p) {
+    if (this.busy(p)) return this.no(p.id, 'riddle', 'busy');
+    if (!this.inSabha(p)) return this.no(p.id, 'riddle', 'work_sabha');
+    if (this.riddle && this.riddle.phase !== 'lobby') return this.no(p.id, 'riddle', 'running');
+    if (!this.riddle) {
+      // questions not asked lately in this room come first
+      const old = this.asked || (this.asked = []); const free = RIDDLES.map((_, i) => i).filter((i) => !old.includes(i));
+      const pick = []; while (pick.length < RIDDLE.n && free.length) pick.push(free.splice(Math.floor(this.rand() * free.length) % free.length, 1)[0]);
+      this.asked = [...old, ...pick].slice(-(RIDDLES.length - RIDDLE.n));
+      this.riddle = { phase: 'lobby', ents: new Map(), openT: this.now(), pick, n: 0, until: 0 };
+    }
+    this.riddle.ents.set(p.id, { ready: false, score: 0, ans: -1, ansT: 0 });
+    this.ev('*', 'riddle_lobby', { ents: [...this.riddle.ents.keys()] });
+    return true;
+  }
+  askRiddle() {
+    const Q = this.riddle, r = RIDDLES[Q.pick[Q.n]], now = this.now();
+    const order = [0, 1, 2, 3]; for (let i = 3; i > 0; i--) { const j = Math.floor(this.rand() * (i + 1)) % (i + 1); [order[i], order[j]] = [order[j], order[i]]; }
+    Q.right = order.indexOf(0); Q.askT = now; Q.until = now + RIDDLE.askS * 1000; Q.phase = 'ask';
+    for (const e of Q.ents.values()) { e.ans = -1; e.ansT = 0; }
+    for (const id of Q.ents.keys()) this.ev(id, 'riddle_q', { n: Q.n + 1, of: Q.pick.length, en: r.en, hi: r.hi, a: order.map((i) => r.a[i]), until: Q.until });
+  }
+  answerRiddle(p, m) {
+    const Q = this.riddle, e = Q && Q.ents.get(p.id);
+    if (!e || Q.phase !== 'ask' || e.ans >= 0 || m.n !== Q.n + 1 || !Number.isInteger(m.i) || m.i < 0 || m.i > 3) return this.no(p.id, 'ans', 'none');
+    e.ans = m.i; e.ansT = this.now(); for (const id of Q.ents.keys()) this.ev(id, 'riddle_in', { id: p.id });       // that he answered, not what
+    if ([...Q.ents.values()].every((x) => x.ans >= 0)) this.showRiddle();
+    return true;
+  }
+  showRiddle() {
+    const Q = this.riddle, got = {}, score = {};
+    for (const [id, e] of Q.ents) { const ok = e.ans === Q.right; got[id] = ok ? RIDDLE.right + Math.round(RIDDLE.quick * Math.max(0, 1 - (e.ansT - Q.askT) / (RIDDLE.askS * 1000))) : 0; e.score += got[id]; score[id] = e.score; }
+    Q.phase = 'show'; Q.until = this.now() + RIDDLE.showS * 1000;
+    for (const id of Q.ents.keys()) this.ev(id, 'riddle_a', { n: Q.n + 1, right: Q.right, got, score });
+  }
+  endRiddle() {
+    const Q = this.riddle; this.riddle = null;
+    const order = [...Q.ents.entries()].map(([id, e]) => ({ id, score: e.score })).sort((a, b) => b.score - a.score);
+    order.forEach((o, i) => { const p = this.players.get(o.id); if (!p) return; const won = i === 0 && order.length > 1 && o.score > order[1].score; if (won) { p.jaya++; p.kirti += 2; } this.pay(p, i === 0 && o.score >= 40 ? 4 : o.score >= 40 ? 2 : 0, 'riddle'); });
+    this.ev('*', 'riddle_end', { order });
+  }
+
   quitContest(p) {
-    if ((this.race && this.race.ents.has(p.id)) || (this.archery && this.archery.ents.has(p.id))) { this.leaveContests(p.id); this.ev('*', 'quit', { id: p.id }); return true; }
+    if ((this.riddle && this.riddle.ents.has(p.id)) || (this.race && this.race.ents.has(p.id)) || (this.archery && this.archery.ents.has(p.id))) { this.leaveContests(p.id); this.ev('*', 'quit', { id: p.id }); return true; }
     if (this.contract && this.contract.team.has(p.id)) { this.leaveWork(p); this.ev('*', 'quit', { id: p.id }); return true; }
     return this.no(p.id, 'quit', 'none');
   }
 
-  // out of the work: what he had left waits for him (leaving and joining again is no healing); a fallen one rises soon
-  leaveWork(p) {
-    const C = this.contract; C.was.set(p.id, p.st === 'down' ? 30 : Math.max(1, p.hp));
-    C.team.delete(p.id); p.raise = null; p.upAt = this.now() + 4000;
-    if (!C.team.size) this.endContract(false, 'empty');
-  }
-
-  // ---------------------------------------------------------------- co-op contracts: bandits, the carts, the village
-  startContract(p, m) {
-    const kind = str(m.kind), K = row(CONTRACTS, kind);
-    if (!K) return this.no(p.id, 'contract', 'kind');
-    if (!this.day()) return this.no(p.id, 'contract', 'night');
-    if (this.contract) return this.no(p.id, 'contract', 'running');
-    if (this.busy(p)) return this.no(p.id, 'contract', 'busy');
-    if (!this.inSabha(p)) return this.no(p.id, 'contract', 'sabha');     // contracts are taken at the Sabha
-    const team = new Set([p.id]);
-    for (const q of this.players.values()) if (q !== p && !q.away && this.inSabha(q) && !this.busy(q)) team.add(q.id);
-    const C = { kind, team, bandits: new Map(), wave: 0, startT: this.now(), adharma: new Map(), caps: 0, downs: 0, was: new Map(), came: new Map(), cart: null, store: null, nextWave: 0 };
-    this.contract = C;
-    for (const id of team) { const q = this.players.get(id); q.hp = HIT.hp; q.st = 'ok'; q.upAt = 0; }
-    const V = this.V;
-    if (kind === 'raid') this.spawnBandits(V.raid.at, 14, K.bandits + K.perPlayer * (team.size - 1));
-    if (kind === 'escort') C.cart = { p: [...V.escort.route[0], 0], seg: 0, hp: 100, done: false, moved: 0, total: this.routeLen() };
-    if (kind === 'defend') { C.store = { p: [...V.defend.at, 0], hp: 100 }; C.nextWave = this.now() + 8000; }
-    this.ev('*', 'contract_on', { kind, team: [...team], at: kind === 'escort' ? V.escort.route : kind === 'raid' ? V.raid.at : V.defend.at });
-    return true;
-  }
-  joinContract(p) {
-    const C = this.contract; if (!C) return this.no(p.id, 'join_contract', 'none');
-    if (this.busy(p)) return this.no(p.id, 'join_contract', 'busy');
-    if (p.st !== 'ok') return this.no(p.id, 'join_contract', 'down');
-    C.team.add(p.id); p.hp = C.was.get(p.id) ?? HIT.hp; p.upAt = 0;
-    this.ev('*', 'contract_join', { id: p.id, kind: C.kind, at: this.workAt(C.kind), hp: p.hp });
-    return true;
-  }
-  workAt(kind) { return kind === 'escort' ? this.V.escort.route : kind === 'raid' ? this.V.raid.at : this.V.defend.at; }
-  routeLen() { const r = this.V.escort.route; let s = 0; for (let i = 1; i < r.length; i++) s += R.dist2(r[i - 1], r[i]); return s; }
-  spawnBandits(at, ring, n) {
-    const C = this.contract;
-    for (let i = 0; i < n && C.bandits.size < 12; i++) {
-      const a = this.rand() * Math.PI * 2, rr = ring * (0.6 + 0.4 * this.rand());
-      const b = { id: this.id('b'), bandit: true, p: [r2(at[0] + Math.cos(a) * rr), r2(at[1] + Math.sin(a) * rr), 0], yaw: 0, hp: BANDIT.hp, st: 'fight', hitT: 0, stun: 0, home: [...at] };
-      C.bandits.set(b.id, b);
-    }
-    this.ev('*', 'bandits', { n, wave: C.wave });
-  }
-  bind(p, m) {
-    const C = this.contract, b = C && C.bandits.get(str(m.target));
-    if (!b || !C.team.has(p.id)) return this.no(p.id, 'bind', 'who');
-    if (p.st !== 'ok') return this.no(p.id, 'bind', 'down');
-    if (b.st !== 'yielded') return this.no(p.id, 'bind', 'not_yielded');
-    if (R.dist2(p.p, b.p) > BANDIT.bindM) return this.no(p.id, 'bind', 'far');
-    b.st = 'bound'; C.caps++;
-    this.ev('*', 'bound', { by: p.id, id: b.id });
-    return true;
-  }
-  raise(p, m) {
-    const t = this.players.get(str(m.target));
-    if (p.st !== 'ok') return this.no(p.id, 'raise', 'down');
-    if (!t || t === p || t.st !== 'down' || !this.contract || !this.contract.team.has(t.id)) return this.no(p.id, 'raise', 'who');
-    if (R.dist2(p.p, t.p) > DOWN.reviveM) return this.no(p.id, 'raise', 'far');
-    t.raise = { by: p.id, t: this.now() };
-    this.ev(t.id, 'raising', { by: p.id });
-    return true;
-  }
-  endContract(won, why) {
-    const C = this.contract; if (!C) return;
-    const K = CONTRACTS[C.kind];
-    const pays = {}, need = Math.min(CAME.s, (this.now() - C.startT) / 2000);
-    for (const id of C.team) {
-      const p = this.players.get(id); if (!p) continue;
-      let n = won ? K.pay + C.caps * BANDIT.captureBonus : why === 'sunset' ? C.caps * BANDIT.captureBonus : 0;
-      n = Math.max(0, n - 3 * (C.adharma.get(id) || 0));
-      if ((C.came.get(id) || 0) < need) n = 0;             // he never came
-      else if (won) p.kirti += 2;
-      this.pay(p, n, 'contract'); pays[id] = n;
-      if (p.st === 'down') { p.st = 'ok'; p.hp = HIT.hp; }
-    }
-    this.contract = null;
-    this.ev('*', 'contract_end', { kind: C.kind, won, why, caps: C.caps, pays });
-    this.note(`contract_end ${C.kind} ${won} ${why}`);
-  }
   // money: only from the room's own purse.  A page never says how much it has; it is told what it got.
   pay(p, n, why) {
     if (n <= 0) return;
@@ -554,7 +554,10 @@ export class Room {
     const now = this.now(); const dt = Math.min(1, Math.max(0, (now - (this.tickT ?? now)) / 1000)); this.tickT = now;
     // the clock: the day passes, the night quicker
     const wasDay = this.day();
-    this.hour = (this.hour + (dt / 60) * (wasDay ? DAY.dayHoursPerMin : DAY.nightHoursPerMin)) % 24;
+    // all in the Sabha at night, and no riddle asked: they rest till morning, and the night is short
+    const here = [...this.players.values()].filter((p) => !p.away), rest = !wasDay && !this.riddle && here.length > 0 && here.every((p) => this.inSabha(p));
+    if (rest !== !!this.resting) { this.resting = rest; if (rest) this.ev('*', 'resting'); }
+    this.hour = (this.hour + (dt / 60) * (wasDay ? DAY.dayHoursPerMin : DAY.nightHoursPerMin * (rest ? REST.k : 1))) % 24;
     if (wasDay && !this.day()) this.sunset();
     else if (!wasDay && this.day()) this.ev('*', 'sunrise', { hour: r2(this.hour) });
     // the held places of dropped lines run out; the guard's breath
@@ -569,6 +572,15 @@ export class Room {
     for (const D of [...this.duels.values()]) {
       if (!D.on) { if (now - D.askT > DUEL.askS * 1000) { this.duels.delete(D.id); this.ev(D.a, 'duel_no', { id: D.id, by: D.b, why: 'late' }); } continue; }
       const a = this.players.get(D.a), b = this.players.get(D.b); if (!a || !b) continue;
+      // the next round: both whole again
+      if (D.restT && now >= D.restT) { D.restT = 0; for (const x of [a, b]) { x.hp = HIT.hp; x.st = 'ok'; x.breath = 100; x.guardBroken = false; x.stagT = 0; } this.ev('*', 'round_go', { id: D.id, n: D.round, wins: { ...D.wins } }); }
+      if (D.restT) { D.far = 0; continue; }
+      // out of the wrestlers' ring: that round is lost (at the start both have time to step in)
+      if (D.ring && now - D.onT > RING.startS * 1000) {
+        for (const x of [a, b]) { const out = R.dist2(x.p, D.at) > D.ring.r + 0.3; D.out[x.id] = out ? D.out[x.id] + dt : 0; }
+        const la = D.out[a.id] > RING.outS, lb = D.out[b.id] > RING.outS;
+        if (la || lb) { const loser = la && lb ? (R.dist2(a.p, D.at) > R.dist2(b.p, D.at) ? a : b) : la ? a : b; D.out[a.id] = D.out[b.id] = 0; this.endRound(D, loser === a ? b.id : a.id, 'ring'); continue; }
+      }
       // one who runs off, or stands out of reach on a roof, loses; told first
       const off = (x) => R.dist2(x.p, D.at) + Math.abs(x.p[2] - D.z) * 4;
       if (R.dist2(a.p, b.p) > DUEL.leaveM || Math.abs(a.p[2] - b.p[2]) > DUEL.leaveH) {
@@ -585,7 +597,7 @@ export class Room {
         if (was < DUEL.warnS && x.unfit >= DUEL.warnS) this.ev(x.id, x.mv !== 'foot' ? 'get_down' : 'take_arms', { left: DUEL.unfitS - DUEL.warnS });
         if (x.unfit > DUEL.unfitS) { this.endDuel(D, x === a ? b.id : a.id, 'laid_down'); break; }
       }
-      if (D.on && now - D.onT > DUEL.maxS * 1000) this.endDuel(D, a.hp === b.hp ? null : a.hp > b.hp ? a.id : b.id, 'time');
+      if (D.on && now - D.onT > DUEL.maxS * 1000) { const s = (x) => D.wins[x.id] * 1000 + x.hp; this.endDuel(D, s(a) === s(b) ? null : s(a) > s(b) ? a.id : b.id, 'time'); }
     }
     // contests: the lobby's time, the conch, the time limit
     const C = this.race;
@@ -593,11 +605,17 @@ export class Room {
       if (C.phase === 'lobby' && now - C.openT > RACE.lobbyS * 1000) { if (C.ents.size) this.begin(C); else this.race = null; }
       else if (C.phase === 'count' && now >= C.goT) { C.phase = 'run'; for (const id of C.ents.keys()) { const q = this.players.get(id); if (q) q.budget = Math.min(q.budget, SPEED[q.mv] * 0.5); } this.ev('*', 'race_go', { at: C.goT }); }
       else if (C.phase === 'run' && now - C.goT > RACE.maxS * 1000) this.endRace('time');
+      else if (C.phase === 'run' && now - (C.posT || 0) >= 1000) { C.posT = now; const order = this.raceOrder(); if (order.length > 1) for (const id of C.ents.keys()) this.ev(id, 'race_pos', { order }); }
     }
     const A = this.archery;
     if (A) {
       if (A.phase === 'lobby' && now - A.openT > ARCHERY.lobbyS * 1000) { if (A.ents.size) this.begin(A); else this.archery = null; }
       else if (A.phase === 'run' && now - A.goT > ARCHERY.maxS * 1000) this.endArchery('time');
+    }
+    const Q = this.riddle;
+    if (Q) {
+      if (Q.phase === 'lobby') { if (now - Q.openT > RIDDLE.lobbyS * 1000) this.begin(Q); }
+      else if (now >= Q.until) { if (Q.phase === 'ask') this.showRiddle(); else if (++Q.n < Q.pick.length) this.askRiddle(); else this.endRiddle(); }
     }
     if (this.contract) this.stepContract(dt, now);
   }
@@ -609,88 +627,19 @@ export class Room {
     if (this.contract) this.endContract(false, 'sunset');
     this.ev('*', 'sunset', { hour: r2(this.hour) });
   }
-  stepContract(dt, now) {
-    const C = this.contract, K = CONTRACTS[C.kind];
-    const team = [...C.team].map((id) => this.players.get(id)).filter(Boolean);
-    const at = C.cart ? C.cart.p : C.store ? C.store.p : this.V.raid.at;
-    for (const p of team) if (!p.away && R.dist2(p.p, at) < CAME.m) C.came.set(p.id, (C.came.get(p.id) || 0) + dt);
-    // the fallen: a friend kneels by him (raise) for two seconds; alone he rises after twenty
-    for (const p of team) if (p.st === 'down') {
-      if (p.raise) { const r = this.players.get(p.raise.by); if (!r || R.dist2(r.p, p.p) > DOWN.reviveM) p.raise = null; else if (now - p.raise.t >= DOWN.reviveS * 1000) { p.st = 'ok'; p.hp = 50; p.raise = null; this.ev('*', 'raised', { id: p.id, by: r.id }); } }
-      if (p.st === 'down' && now - p.downT > DOWN.alone * 1000) { p.st = 'ok'; p.hp = 30; this.ev('*', 'raised', { id: p.id, by: null }); }
-    }
-    if (team.length && team.every((p) => p.st === 'down' || p.away) && team.some((p) => p.st === 'down')) return this.endContract(false, 'fallen');
-    if (now - C.startT > 10 * 60 * 1000) return this.endContract(false, 'time');
-    // the carts roll on while an escort is near; the bandits come at a third and two thirds of the way
-    if (C.cart && !C.cart.done) {
-      const near = team.some((p) => p.st === 'ok' && R.dist2(p.p, C.cart.p) < 25);
-      const fighting = [...C.bandits.values()].some((b) => b.st === 'fight' && R.dist2(b.p, C.cart.p) < 15);
-      if (near && !fighting) this.rollCart(C.cart, 2.2 * dt);
-      const f = C.cart.moved / C.cart.total;
-      if (C.wave < K.waves && f > (C.wave + 1) / (K.waves + 1)) { C.wave++; const ahead = this.cartAhead(C.cart, 30); this.spawnBandits(ahead, 10, K.bandits + K.perPlayer * (team.length - 1)); }
-      if (C.cart.hp <= 0) return this.endContract(false, 'cart');
-      if (C.cart.done && ![...C.bandits.values()].some((b) => b.st === 'fight')) return this.endContract(true, 'arrived');
-    }
-    if (C.store) {
-      if (C.wave < K.waves && now >= C.nextWave) {
-        C.wave++; C.nextWave = now + 25000;
-        const a = this.rand() * Math.PI * 2; this.spawnBandits([C.store.p[0] + Math.cos(a) * 55, C.store.p[1] + Math.sin(a) * 55], 8, K.bandits + K.perPlayer * (team.length - 1));
-      }
-      if (C.store.hp <= 0) return this.endContract(false, 'store');
-      if (C.wave >= K.waves && ![...C.bandits.values()].some((b) => b.st === 'fight')) return this.endContract(true, 'held');
-    }
-    // the bandits: go for the nearest fighter in sight, else for the carts or the store; strike when in reach
-    for (const b of C.bandits.values()) {
-      if (b.st !== 'fight') continue;
-      if (b.stun > 0) { b.stun -= dt; continue; }
-      let tgt = null, td = BANDIT.sight;
-      for (const p of team) { if (p.st !== 'ok' || p.away) continue; const d = R.dist2(b.p, p.p); if (d < td) { td = d; tgt = p; } }
-      const thing = C.cart || C.store;
-      if (thing && (!tgt || td > 8)) { tgt = thing; td = R.dist2(b.p, thing.p); }
-      if (!tgt) continue;
-      const u = unit(tgt.p[0] - b.p[0], tgt.p[1] - b.p[1]);
-      b.yaw = r3(Math.atan2(u[0], -u[1]));
-      if (td > BANDIT.reach - 0.3) { const s = Math.min(BANDIT.speed * dt, td - (BANDIT.reach - 0.4)); b.p = [r2(b.p[0] + u[0] * s), r2(b.p[1] + u[1] * s), tgt.p[2] || 0]; }
-      if (td <= BANDIT.reach && now - b.hitT >= BANDIT.gapS * 1000) {
-        b.hitT = now;
-        if (tgt === thing) { thing.hp = Math.max(0, thing.hp - BANDIT.dmg); this.ev('*', 'hurt_thing', { by: b.id, hp: thing.hp }); continue; }
-        let dmg = BANDIT.dmg, blk = false;
-        if (tgt.blk && !tgt.guardBroken) { const f = R.fwdOf(tgt.yaw); if (-(f[0] * u[0] + f[1] * u[1]) > 0.5) { dmg *= HIT.blockCut; blk = true; } }
-        tgt.hp = Math.max(0, r2(tgt.hp - dmg));
-        if (tgt.hp <= 0) { tgt.st = 'down'; tgt.downT = now; }
-        this.ev('*', 'hurt', { by: b.id, to: tgt.id, dmg: r2(dmg), hp: tgt.hp, blk, st: tgt.st });
-      }
-    }
-    if (C.kind === 'raid' && ![...C.bandits.values()].some((b) => b.st === 'fight')) {
-      // the raid is over when no bandit fights on; those who yielded and were not bound slip away
-      return this.endContract(true, 'routed');
-    }
-  }
-  rollCart(c, s) {
-    const r = this.V.escort.route;
-    while (s > 0 && c.seg < r.length - 1) {
-      const to = r[c.seg + 1], d = R.dist2(c.p, to);
-      if (d <= s) { c.p = [to[0], to[1], 0]; c.seg++; s -= d; c.moved += d; }
-      else { const u = unit(to[0] - c.p[0], to[1] - c.p[1]); c.p = [r2(c.p[0] + u[0] * s), r2(c.p[1] + u[1] * s), 0]; c.moved += s; s = 0; }
-    }
-    if (c.seg >= r.length - 1) c.done = true;
-  }
-  cartAhead(c, m) {
-    const r = this.V.escort.route, to = r[Math.min(r.length - 1, c.seg + 1)], u = unit(to[0] - c.p[0], to[1] - c.p[1]);
-    return [c.p[0] + u[0] * m, c.p[1] + u[1] * m];
-  }
 
   // ---------------------------------------------------------------- what each page is told, 10 times a second
   snapshot(forId) {
     const me = this.players.get(forId);
-    const ps = [...this.players.values()].filter((p) => !p.away).map((p) => [p.id, p.p[0], p.p[1], p.p[2], p.yaw, p.mv, p.w, p.drawn ? 1 : 0, p.blk ? 1 : 0, Math.round(p.hp), p.st, p.at || '']);
+    const ps = [...this.players.values()].filter((p) => !p.away).map((p) => [p.id, p.p[0], p.p[1], p.p[2], p.yaw, p.mv, p.w, p.drawn ? 1 : 0, p.blk ? 1 : 0, Math.round(p.hp), p.st, p.at || '', p.low ? 1 : 0]);
     const C = this.contract;
-    const bs = C ? [...C.bandits.values()].filter((b) => b.st !== 'gone').map((b) => [b.id, b.p[0], b.p[1], b.p[2], b.yaw, Math.round(b.hp), b.st, b.hitT]) : [];
+    const bs = C ? [...C.bandits.values()].filter((b) => b.st !== 'gone').map((b) => [b.id, b.p[0], b.p[1], b.p[2], b.yaw, Math.round(b.hp), b.st, b.hitT, b.kind, b.act, b.actT]) : [];
     const thing = C && (C.cart || C.store);
-    return { t: 'snap', now: this.now(), hour: r2(this.hour), ack: me ? me.seq : 0, ps, bs, th: thing ? [thing.p[0], thing.p[1], Math.round(thing.hp), C.cart ? 'cart' : 'store'] : null };
+    return { t: 'snap', now: this.now(), hour: r2(this.hour), ack: me ? me.seq : 0, ps, bs, th: thing ? [r2(thing.p[0]), r2(thing.p[1]), Math.round((thing.hp / thing.max) * 100), C.cart ? 'cart' : 'store'] : null };
   }
   board(forId) {
     const own = forId === this.owner;          // what a page was refused is for the room's maker only
     return [...this.players.values()].map((p) => ({ id: p.id, name: p.name, kingdom: p.kingdom, jaya: p.jaya, kirti: p.kirti, purse: p.id === forId ? p.purse : undefined, away: p.away, owner: p.id === this.owner, cheat: own && p.id !== this.owner ? { ...p.cheat } : undefined }));
   }
 }
+Object.assign(Room.prototype, Work);
