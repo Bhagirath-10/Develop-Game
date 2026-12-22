@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { gltfLoader } from '../../gltf.js';
-import { mountBlocked } from './mountcollide.js';
+import { mountBlocked, turnBlocked, solidAt } from './mountcollide.js';
 import { keepOut } from './keepout.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -259,8 +259,17 @@ export class Mount {
     x.yaw += turn;
     const fwd = V(Math.sin(x.yaw), 0, Math.cos(x.yaw));
     const step = x.speed * dt;
+    const len = isHorse ? 1.2 : CHARIOT.poleTo + 1.2;
+    if (Math.abs(turn) > 1e-5 && turnBlocked(h, x, x.yaw, x.yaw + turn, isHorse, len)) {
+      // no room to turn: standing, he backs the team a step at a time and turns then; nowhere to back, he turns all the
+      // same (never held for good)
+      const back = V(-Math.sin(x.yaw), 0, -Math.cos(x.yaw)), room = (isHorse ? 1.0 : 0.7) + 0.2;
+      if (x.speed > 0.5) turn = 0;
+      else if (!h.wallAhead(x.pos, back, room) && !solidAt(h.world, x.pos.clone().addScaledVector(back, room), 0.3) && h.moves.waterDepth(x.pos.clone().addScaledVector(back, room)) < 0.5) {
+        x.pos.addScaledVector(back, Math.min(0.2, 0.9 * dt)); turn = 0;
+      }
+    }
     if (step > 1e-4) {
-      const len = isHorse ? 1.2 : CHARIOT.poleTo + 1.2;
       const nose = x.pos.clone().addScaledVector(fwd, len);
       const ahead = nose.clone().addScaledVector(fwd, step + 0.3);
       const blocked = h.wallAhead(x.pos.clone().addScaledVector(fwd, len * 0.5), fwd, len * 0.5 + step + 0.3) || h.bumpInto(ahead) || mountBlocked(h, x, fwd, step, isHorse, len) || h.moves.waterDepth(ahead) > 0.9 || (h.world.heightAt(ahead, false) === null && h.floorAt(ahead, x.pos.y + 0.5) === null);
