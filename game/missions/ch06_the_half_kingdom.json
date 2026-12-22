@@ -212,8 +212,8 @@
           },
           "reason": {
             "key": "m.ch06_the_half_kingdom.f.noticed",
-            "en": "Duryodhana noticed the attendant who listened too well, and sent you out.",
-            "hi": "दुर्योधन ने उस दासी को देख लिया जो बहुत ध्यान से सुन रही थी, और तुम्हें बाहर भेज दिया।"
+            "en": "Duryodhana saw you listening. He sent you out.",
+            "hi": "दुर्योधन ने तुम्हें सुनते देखा और बाहर भेज दिया।"
           }
         }
       ],
@@ -295,8 +295,8 @@
           "type": "follow",
           "hud": {
             "key": "m.ch06_the_half_kingdom.o.tail",
-            "en": "Kanaka slips out after the council. Follow him to the Gandhara stables.",
-            "hi": "मंत्रणा के बाद कनक चुपके से निकलता है। गांधार के अस्तबल तक उसका पीछा करो।"
+            "en": "Follow Kanaka to the Gandhara stables.",
+            "hi": "कनक के पीछे गांधार की अश्वशाला तक जाओ।"
           },
           "target": "npc_o_kanaka",
           "location": "loc_gandhara_stable",
@@ -335,7 +335,7 @@
           "reason": {
             "key": "m.ch06_the_half_kingdom.f.kanaka_saw",
             "en": "Kanaka saw you, and the stable went quiet.",
-            "hi": "कनक ने तुम्हें देख लिया, और अस्तबल में सन्नाटा छा गया।"
+            "hi": "कनक ने तुम्हें देख लिया, और अश्वशाला में सन्नाटा छा गया।"
           }
         }
       ],
@@ -371,8 +371,8 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch06_the_half_kingdom.o.loose_horse",
-            "en": "Slip into the stable while the rider eats, and cut his horse loose.",
-            "hi": "जब सवार खाना खा रहा हो, अस्तबल में घुसकर उसके घोड़े की रस्सी काट दो।"
+            "en": "Cut the rider's horse loose, unseen.",
+            "hi": "छिपकर सवार के घोड़े की रस्सी काट दो।"
           },
           "target": "obj_rider_horse",
           "location": "loc_gandhara_stable",
@@ -410,6 +410,42 @@
           "do": "play_dialogue",
           "conversation": "c_gold"
         }
+      ],
+      "next": [ { "if": { "type": "flag", "flag": "ch06.seen_in_stable", "equals": true }, "goto": "rider_wakes" }, { "goto": "report" } ]
+    },
+    {
+      "id": "rider_wakes",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_npc_task", "id": "rider", "task": "fight_player" },
+        { "do": "set_npc_task", "id": "grooms", "task": "fight_player" },
+        { "do": "start_timer", "timer": "rider_catch", "seconds": 50 },
+        { "do": "play_dialogue", "conversation": "c_rider_wakes" },
+        {
+          "do": "show_hint",
+          "text": { "key": "hint.ch06h.run", "en": "Run for the lanes. Do not fight them.", "hi": "गलियों की ओर दौड़ो। उनसे लड़ो मत।" }
+        }
+      ],
+      "objectives": [
+        {
+          "id": "escape_stable",
+          "type": "go_to",
+          "hud": { "key": "m.ch06h.o.escape", "en": "The rider woke! Get to the market lanes", "hi": "सवार जाग गया! बाज़ार की गलियों तक पहुँचो" },
+          "location": "loc_market_lane",
+          "radius_m": 15
+        }
+      ],
+      "fail": [
+        {
+          "id": "rider_caught",
+          "when": { "type": "timer_expired", "timer": "rider_catch" },
+          "reason": { "key": "m.ch06h.f.caught", "en": "The rider caught the queens' attendant.", "hi": "सवार ने रानियों की सेविका को पकड़ लिया।" }
+        }
+      ],
+      "on_exit": [
+        { "do": "stop_timer", "timer": "rider_catch" },
+        { "do": "set_npc_task", "id": "rider", "task": "idle" },
+        { "do": "set_npc_task", "id": "grooms", "task": "idle" }
       ],
       "next": "report"
     },
@@ -469,8 +505,8 @@
           "mood": "stern",
           "text": {
             "key": "d.ch06_the_half_kingdom.c_sharada_orders.1",
-            "en": "The king sits in council with the grandsire, the teacher and Vidura, and the princes. They want water and they want no one. You are no one. Go.",
-            "hi": "राजा पितामह, आचार्य, विदुर और राजकुमारों के साथ मंत्रणा कर रहे हैं। उन्हें पानी चाहिए और कोई नहीं चाहिए। तुम कोई नहीं हो। जाओ।"
+            "en": "The council wants water, and wants no one. You are no one. Go.",
+            "hi": "मंत्रणा में पानी चाहिए, पर कोई भीतर न आए। तुम \"कोई नहीं\" हो। जाओ।"
           }
         },
         {
@@ -488,7 +524,7 @@
           "text": {
             "key": "d.ch06_the_half_kingdom.c_sharada_orders.3",
             "en": "Eyes down and jar steady, yes. The ears I leave to you.",
-            "hi": "आँखें नीची और घड़ा स्थिर, हाँ। कानों का मैं तुम पर छोड़ती हूँ।"
+            "hi": "आँखें नीची, घड़ा स्थिर, ठीक है। कानों की बात तुम जानो।"
           }
         }
       ]
@@ -609,8 +645,8 @@
           "mood": "calm",
           "text": {
             "key": "d.ch06_the_half_kingdom.c_council_2.6",
-            "en": "So be it. Vidura, go to Panchala. Take gifts for Drupada and for the bride, and bring Kunti and her sons home.",
-            "hi": "ऐसा ही हो। विदुर, पांचाल जाओ। द्रुपद और वधू के लिए उपहार ले जाओ, और कुंती और उसके पुत्रों को घर ले आओ।"
+            "en": "So be it. Vidura, bring Kunti, her sons and the bride home with honour.",
+            "hi": "ऐसा ही हो। विदुर, पांचाल जाओ। कुंती, उनके पुत्रों और वधू को आदर से घर ले आओ।"
           }
         }
       ]
@@ -635,8 +671,8 @@
           "mood": "stern",
           "text": {
             "key": "d.ch06_the_half_kingdom.c_kanaka_rider.2",
-            "en": "You ride tonight. This gold is for Drupada's ministers, and these words for their ears: the old king's gifts are bait; the sons of Pandu are safer in Panchala.",
-            "hi": "तुम आज रात निकलो। यह सोना द्रुपद के मंत्रियों के लिए है, और ये शब्द उनके कानों के लिए: बूढ़े राजा के उपहार चारा हैं; पांडु के पुत्र पांचाल में अधिक सुरक्षित हैं।"
+            "en": "Ride tonight. Give Drupada's ministers this gold. Say the king's gifts are bait.",
+            "hi": "आज रात निकलो। यह सोना द्रुपद के मंत्रियों को दो। कहना, राजा के उपहार चारा हैं।"
           }
         },
         {
@@ -662,8 +698,8 @@
           "mood": "calm",
           "text": {
             "key": "d.ch06_the_half_kingdom.c_kanaka_rider.5",
-            "en": "Clever. Drupada keeps the sons, Duryodhana keeps the land. Not if the horse is gone.",
-            "hi": "चालाक। द्रुपद पुत्रों को रखें, दुर्योधन भूमि रखे। पर घोड़ा ही न रहे तो नहीं।"
+            "en": "Drupada keeps the sons, Duryodhana keeps the land. Not without a horse.",
+            "hi": "द्रुपद पुत्रों को रखें, दुर्योधन भूमि को। पर घोड़ा ही न रहे, तो?"
           }
         }
       ]
@@ -738,7 +774,7 @@
           "text": {
             "key": "d.ch06_the_half_kingdom.c_gold.choice.leave",
             "en": "Leave it. A lost horse is bad luck. Lost gold is a hunt.",
-            "hi": "छोड़ दो। खोया घोड़ा बदकिस्मती है। खोया सोना शिकार बन जाता है।"
+            "hi": "छोड़ दो। घोड़ा खोए तो भाग्य की बात। सोना खोए तो चोर ढूँढते हैं।"
           },
           "effects": [
             {
@@ -805,6 +841,17 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_rider_wakes",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_s_cavalry",
+          "mood": "angry",
+          "text": { "key": "d.ch06h.rider.1", "en": "Thief! My horse! Grooms, the girl!", "hi": "चोर! मेरा घोड़ा! साईसो, उस लड़की को पकड़ो!" }
+        }
+      ]
     }
   ],
   "medals": [
@@ -830,8 +877,8 @@
       "id": "unseen_stable",
       "text": {
         "key": "m.ch06_the_half_kingdom.medal.unseen_stable",
-        "en": "Loose the horse without any groom turning his head.",
-        "hi": "किसी साईस के सिर घुमाए बिना घोड़ा छोड़ दो।"
+        "en": "Loose the horse. Let no groom turn.",
+        "hi": "घोड़ा ऐसे छोड़ो कि कोई साईस सिर भी न घुमाए।"
       },
       "check": {
         "type": "not",
@@ -918,8 +965,8 @@
           "do": "send_message",
           "text": {
             "key": "m.ch06_the_half_kingdom.msg.skim",
-            "en": "A runner from the steward: Vidura weighed Shakuni's gold. He says the scales are three nishka light, and he knows the weight of a sairandhri's conscience.",
-            "hi": "कारिंदे का एक धावक: विदुर ने शकुनि का सोना तौला। वे कहते हैं तराज़ू तीन निष्क हल्का है, और वे एक सैरंध्री के विवेक का भार जानते हैं।"
+            "en": "From the steward: Shakuni's gold is three nishka light. Vidura knows why.",
+            "hi": "प्रबंधक का संदेश: शकुनि का सोना तीन निष्क कम निकला। विदुर जानते हैं, क्यों।"
           }
         }
       ]
@@ -948,5 +995,8 @@
       "kind": "design",
       "note": "In our story Shakuni tries the bribe anyway and sends a rider; the epic does not tell this. Kanaka, the rider, the stable, the gold and Vasanti's part are our own invention."
     }
-  ]
+  ],
+  "fail_tips": {
+    "rider_caught": { "key": "m.ch06_the_half_kingdom.tip.rider_caught", "en": "Wait for the grooms to turn. Then cut.", "hi": "साईसों के मुड़ने तक रुको। फिर काटो।" }
+  }
 }

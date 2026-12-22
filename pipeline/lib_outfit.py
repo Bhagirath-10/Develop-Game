@@ -600,32 +600,84 @@ def turban(body, rig, mat, mat2=None, seed=4):
     obs.append(_loft(rings, [0, .25, .5, .75, 1], 'turban_cap', mat, True, 0.0, 2, 0.010, 0.03))
     return [o for o in obs if o]
 
-def shawl(body, rig, mat, z_lo_frac=0.55, seed=5, name='shawl'):
-    """Cloth round both shoulders: hull of neck -> shoulders+upper arms -> elbows."""
+def shawl(body, rig, mat, seed=5, name='shawl', under=None):
+    """A thin cloth laid over both shoulders: one sheet across the back, up over the shoulders and down in front as two
+    panels that leave the middle of the chest free, in long smooth folds that run the way the cloth hangs.  (It was a
+    closed ring, wider and wider down to the elbows, with a lumpy surface: it looked like a sheep's fleece.)
+    For every line of the cloth from hem to hem the body is cut lengthwise there and the hull of the cut is what the
+    cloth hangs on."""
     co = posed_co(body)
-    lower = group_sum(body, ('forearm', 'hand', 'f_', 'thumb', 'palm'))
+    arm = group_sum(body, ('forearm', 'hand', 'f_', 'thumb', 'palm')); upper = group_sum(body, ('upper_arm',))
     head = head_mask(body)
-    P = co[(lower < 0.3) & (~head)]
-    _, nh, nt_ = bone_world(rig, 'DEF-spine.004'); _, s3h, _ = bone_world(rig, 'DEF-spine.003'); _, s2h, _ = bone_world(rig, 'DEF-spine.002')
-    z_top = nh.z - 0.004; z_bot = s2h.z - 0.02
-    zs = np.linspace(z_top, z_bot, 26); K = 120; th = np.linspace(0, 2 * np.pi, K, endpoint=False)
-    c = np.array([nh.x, nh.y + 0.0]); rng = np.random.default_rng(seed); rings = []; prev = None
-    ph = rng.uniform(0, 6.28, 3)
-    for i, z in enumerate(zs):
-        f = i / (len(zs) - 1)
-        S = P[np.abs(P[:, 2] - z) < 0.018][:, :2]
-        if len(S) >= 3: _, R = _polar(_hull(S), c, K)
-        else: R = prev.copy()
-        R = R + 0.010 + 0.022 * f
-        if prev is not None: R = np.maximum(R, prev - 0.004)
-        prev = R.copy()
-        Rw = R + (0.002 + 0.010 * f) * np.sin(th * 13 + ph[0] + 2 * math.sin(z * 11)) + 0.006 * f * np.sin(th * 5 + ph[1])
-        rings.append([np.array([c[0] + Rw[k] * math.cos(th[k]), c[1] + Rw[k] * math.sin(th[k]), z]) for k in range(K)])
-    R0 = np.array(rings)
-    for _ in range(2): R0 = (np.roll(R0, 1, 1) + 2 * R0 + np.roll(R0, -1, 1)) / 4
-    return _loft(list(R0), [1 - i / (len(zs) - 1) for i in range(len(zs))], name, mat, True, 0.003, 2, 0.008, 0.05, ulen=5.0)
+    _, nh, nt = bone_world(rig, 'DEF-spine.004'); _, s2h, _ = bone_world(rig, 'DEF-spine.002'); _, s1h, _ = bone_world(rig, 'DEF-spine.001')
+    shs = [bone_world(rig, 'DEF-upper_arm.' + s)[1] for s in 'LR']
+    half = abs(shs[0].x - shs[1].x) / 2; cx = (shs[0].x + shs[1].x) / 2; zs_ = (shs[0].z + shs[1].z) / 2
+    sel = (arm < 0.2) & (~head) & ((upper < 0.5) | (co[:, 2] > zs_ - 0.07))
+    P = co[sel]
+    if under is not None: P = np.concatenate([P, under[under[:, 2] > s2h.z - 0.2]])
+    neck = co[(~head) & (np.abs(co[:, 2] - (nh.z + 0.02)) < 0.012) & (np.abs(co[:, 0] - cx) < 0.12) & (upper < 0.1)]
+    xn = (np.abs(neck[:, 0] - cx).max() if len(neck) else 0.055) + 0.004
+    rng = np.random.default_rng(seed); obs_v, faces, uvs = [], [], []
+    z_f = s1h.z + 0.035 + rng.uniform(0, 0.03); z_b = s2h.z - 0.03; xo = half + 0.022
+    NU, NS = 34, 44; ph = rng.uniform(0, 6.28, 4); k_f = rng.integers(3, 5)
+    def cut(x, lo_f, lo_b):
+        """the line of the cloth at this x: front hem -> shoulder -> back hem, (y, z)"""
+        S = P[np.abs(P[:, 0] - x) < 0.014][:, 1:]
+        S = S[S[:, 1] > min(lo_f, lo_b) - 0.02]
+        if len(S) < 5: return None
+        H = _hull(S); top = H[np.argmax(H[:, 1])]; ym = top[0]
+        out = []
+        for side, lo in ((-1, lo_f), (1, lo_b)):
+            zz = np.linspace(lo, top[1], 60); E = np.r_[H, H[:1]]; yy = []
+            for z in zz:                                          # the hull's outline on this side at height z
+                c = [a[0] + (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) for a, b in zip(E[:-1], E[1:]) if (a[1] - z) * (b[1] - z) <= 0 and abs(b[1] - a[1]) > 1e-9]
+                yy.append((min(c) if side < 0 else max(c)) if c else np.nan)
+            yy = np.array(yy); ok = ~np.isnan(yy); yy = np.interp(zz, zz[ok], yy[ok]) if ok.any() else np.full(60, ym)
+            for i in range(58, -1, -1): yy[i] = min(yy[i], yy[i + 1] + 0.0) if side < 0 else max(yy[i], yy[i + 1])      # hangs, never tucks back in
+            yy[-1] = ym; out.append(np.c_[yy, zz])
+        L_ = np.r_[out[0], out[1][::-1][1:]]
+        d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(L_, axis=0), axis=1))]; it = 59
+        # the same share of the points in front and behind for every line: the folds keep their direction
+        a = np.linspace(0, d[it], NS // 2 + 1); b = np.linspace(d[it], d[-1], NS // 2 + 1)[1:]; q = np.r_[a, b]
+        return np.c_[np.interp(q, d, L_[:, 0]), np.interp(q, d, L_[:, 1])]
+    xs = np.linspace(0, xo, 40)
+    for sg in (1, -1):
+        prof = [cut(cx + sg * x, z_f, z_b) for x in xs]
+        good = [k for k, p_ in enumerate(prof) if p_ is not None]
+        prof = np.array([prof[min(good, key=lambda g: abs(g - k))] for k in range(len(xs))])          # (x, s, yz)
+        for _ in range(3): prof[1:-1] = (prof[:-2] + 2 * prof[1:-1] + prof[2:]) / 4
+        G = np.zeros((NU, NS + 1, 3)); m = NS // 2
+        for j in range(NS + 1):
+            f = j / m - 1                                         # -1 front hem, 0 on the shoulder, 1 back hem
+            if f <= 0: x0 = xn + (0.052 - xn) * min(1, -f * 1.6) ** 1.5; x1 = xo + (0.150 / 0.19 * half - xo) * (-f) ** 1.3
+            else: x0 = xn * (1 - min(1, f * 2.2) ** 0.7); x1 = xo + (half * 0.92 - xo) * f ** 1.5
+            for i in range(NU):
+                u = i / (NU - 1); x = x0 + (x1 - x0) * u; k = x / xo * (len(xs) - 1); a = min(int(k), len(xs) - 2)
+                yz = prof[a, j] + (prof[a + 1, j] - prof[a, j]) * (k - a); G[i, j] = (cx + sg * x, yz[0], yz[1])
+        for _ in range(4): G[1:-1] = (G[:-2] + 2 * G[1:-1] + G[2:]) / 4; G[:, 1:-1] = (G[:, :-2] + 2 * G[:, 1:-1] + G[:, 2:]) / 4
+        tu = np.gradient(G, axis=0); ts = np.gradient(G, axis=1); N = np.cross(tu, ts); N /= np.linalg.norm(N, axis=2, keepdims=True) + 1e-12
+        if (N[:, m // 2, 1].mean()) > 0: N = -N                   # the front panel looks forward
+        U = np.linspace(0, 1, NU)[:, None]; F = np.linspace(-1, 1, NS + 1)[None, :]
+        w = np.sin(2 * np.pi * k_f * U + ph[0] + sg + 0.5 * np.sin(2.2 * F + ph[1])) + 0.35 * np.sin(2 * np.pi * (k_f * 2 + 1) * U + ph[2] + F)
+        fold = (0.35 + 0.65 * np.abs(F)) * np.where(F > 0, np.clip(U * 5, 0, 1), 1.0)           # (still at the middle of the back: the halves meet there)
+        G = G + N * (0.0085 + 0.0042 * (w + 1.0) * fold)[..., None]
+        base = len(obs_v); obs_v += [tuple(v) for v in G.reshape(-1, 3)]; W_ = NS + 1
+        for i in range(NU - 1):
+            for j in range(NS):
+                q = [base + i * W_ + j, base + (i + 1) * W_ + j, base + (i + 1) * W_ + j + 1, base + i * W_ + j + 1]
+                faces.append(q if sg < 0 else q[::-1]); u_ = [(i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)]
+                u_ = [(a / (NU - 1) * 1.2, 1 - abs(b / m - 1)) for a, b in u_]; uvs += u_ if sg < 0 else u_[::-1]
+    me = bpy.data.meshes.new(name); me.from_pydata(obs_v, [], faces); me.update(); uv = me.uv_layers.new(name='UVMap')
+    for i, u in enumerate(uvs): uv.data[i].uv = u
+    import bmesh
+    bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.remove_doubles(bm, verts=[v for v in bm.verts if abs(v.co.x - cx) < 0.0015], dist=0.004)
+    for f in bm.faces: f.smooth = True
+    bm.to_mesh(me); bm.free(); me.materials.append(mat)
+    ob = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(ob); ob['ry_smooth'] = 14
+    so = ob.modifiers.new('sol', 'SOLIDIFY'); so.thickness = 0.0025; so.offset = -1.0
+    return ob
 
-def torso_sash(body, rig, mat, name='uttariya', width=0.05, side='L', margin=None, n=6, thick=0.003, disp=0.005):
+def torso_sash(body, rig, mat, name='uttariya', width=0.05, side='L', margin=None, n=6, thick=0.003, disp=0.005, under=None):
     """A cloth band (or with a small width and margin, a cord) from one shoulder across the chest and back to the other hip."""
     co = posed_co(body)
     arm = group_sum(body, ('upper_arm', 'forearm', 'hand', 'f_', 'thumb', 'palm'))
@@ -636,6 +688,7 @@ def torso_sash(body, rig, mat, name='uttariya', width=0.05, side='L', margin=Non
     d = b - a; d[1] = 0; d /= np.linalg.norm(d); nrm = np.array([d[2], 0, -d[0]])
     _, nk_h, _ = bone_world(rig, 'DEF-spine.004')
     tors2 = torso[torso[:, 2] < nk_h.z + 0.035]
+    if under is not None: tors2 = np.concatenate([tors2, under])        # the blouse it is worn over
     offs = np.linspace(-width, width, n)
     mg = margin if margin is not None else [0.004 + 0.007 * math.sin(math.pi * (j + 0.5) / n) for j in range(n)]
     return wrap_band(tors2, (a + b) / 2, nrm, d, offs, mg, mat, name, jitter=0.002 if disp else 0.0, wave=(0.001, 7) if disp else None,

@@ -261,7 +261,7 @@ def head_landmarks(body):
     return dict(co=co, brow=cen(('DEF-brow.T.',)), lip=cen(('DEF-lip.T.',)), ear=cen(('DEF-ear.L',)), top=co[hd][:, 2].max(),
                 front=co[hd][:, 1].min(), back=co[hd][:, 1].max())
 
-def scalp_group_mpfb(body, rig, name='hair_Caucasian'):
+def scalp_group_mpfb(body, rig, name='hair_Caucasian', cid=None, years=30.0, female=False):
     """Scalp density group with a natural hairline: forehead line above the brows, temples, short sideburns in front
     of the ears, above the ears, and down to the nape at the back."""
     import numpy as np
@@ -273,6 +273,14 @@ def scalp_group_mpfb(body, rig, name='hair_Caucasian'):
     ax = np.abs(x)
     # hairline height as a function of y (front to back) and x (temples recede a little)
     front_line = bz + 0.052 + 0.012 * _ss(0.025, 0.06, ax)              # forehead, higher at the temples
+    if cid and not female:
+        # every man his own hairline (it was one straight edge, like a cap's): a point in the middle or a round forehead,
+        # corners that go back with the years, and the edge a little uneven
+        import hashlib
+        r = np.random.default_rng(int(hashlib.md5(('hairline:' + cid).encode()).hexdigest()[:12], 16)); u = r.random
+        peak, corner = 0.010 * u() ** 1.5, 0.006 + 0.010 * u() + 0.022 * min(1.0, max(0.0, (years - 28) / 35)) * (0.4 + 0.6 * u())
+        front_line = bz + 0.054 + 0.008 * u() - peak * np.exp(-(x / 0.014) ** 2) + corner * np.exp(-((ax - 0.046) / 0.016) ** 2) + 0.004 * _ss(0.02, 0.06, ax)
+        front_line += 0.0022 * np.sin(x * 420 + 6 * u()) + 0.0016 * np.sin(x * 910 + 6 * u())
     side_line = ez - 0.005                                              # sideburns reach about mid-ear
     t = _ss(ey - 0.055, ey - 0.030, y)                                  # 0 in front of the temple, 1 at the ear
     line = front_line * (1 - t) + side_line * t

@@ -14,7 +14,10 @@ CID = sys.argv[-1] if len(sys.argv) > 1 else E('CHAR_ID', '')
 
 def load_roster():
     r = json.load(open(E('ROSTER') or os.path.join(REPO, 'game', 'characters', 'roster.json'), encoding='utf-8'))
-    return {c['id']: c for c in r['characters']}
+    d = {c['id']: c for c in r['characters']}
+    b = os.path.join(REPO, 'game', 'characters', 'bodies.json')          # the ordinary people (crowd, soldiers, workers, children)
+    if not E('ROSTER') and os.path.exists(b): d.update({c['id']: c for c in json.load(open(b, encoding='utf-8'))['bodies']})
+    return d
 
 # ---------------------------------------------------------------- spec -> CharMorph settings (no Blender needed: tested in tests/)
 BODY = {   # build -> (male preset, female preset, mass, tone)
@@ -67,6 +70,9 @@ def plan(c):
     htx = hair_txt.replace('white cloth', '')
     if 'white' in htx: grey_frac = max(grey_frac, 0.9)
     elif 'grey' in htx or 'gray' in htx: grey_frac = max(grey_frac, 0.35 if any(k in htx for k in ('going grey', 'streak', 'black and grey')) else 0.6)
+    # beard and hair the same colour as the moustache: a grey-haired man of fifty had a black beard under a grey moustache
+    if grey_frac > 0.15:
+        g = 0.03 + 0.34 * grey_frac; hair_col = (g, g * 0.97, g * 0.94)
     height = float(c.get('height_cm', 165 if female else 175))
     return dict(id=c['id'], name=c.get('name', c['id']), model='mb_female' if female else 'mb_male', female=female,
                 body=fem_p if female else male_p, pheno=c.get('phenotype', 'phenotype_south_asian'), age=meta_age, mass=mass, tone=tone,
@@ -139,7 +145,7 @@ def charmorph_body(p):
 
 def build(p, out):
     import bpy
-    if E('BODY_BACKEND', 'charmorph') == 'mpfb':      # CC0 MakeHuman body through MPFB2 (body_mpfb.py)
+    if E('BODY_BACKEND', 'mpfb') == 'mpfb':      # CC0 MakeHuman body through MPFB2 (body_mpfb.py)
         import body_mpfb; body, rig = body_mpfb.make_body(p)
     else: body, rig = charmorph_body(p)
     # clothes and hair
@@ -570,7 +576,13 @@ def _skin_to_rig(objs, body, rig):
         V = np.array([v.co[:] for v in ob.data.vertices]); P = V @ Mo[:3, :3].T + Mo[:3, 3]
         cloth = ob.name.split('.')[0].startswith(SKIN_CLOTH + ('hair_long', 'hair_wild', 'hair_jata'))
         near = np.array([(kd2 if cloth else kd).find(p)[1] for p in P])
-        if cloth: Wv = W[near]
+        if cloth:
+            Wv = W[near]
+            if ob.get('ry_smooth') and len(ob.data.edges):                # a loose cloth: its own even weights, not each point its nearest skin's
+                E_ = np.array([e.vertices[:] for e in ob.data.edges]); cnt = np.bincount(E_.ravel(), minlength=len(V))[:, None].astype(np.float32)
+                for _ in range(int(ob['ry_smooth'])):
+                    S_ = np.zeros_like(Wv); np.add.at(S_, E_[:, 0], Wv[E_[:, 1]]); np.add.at(S_, E_[:, 1], Wv[E_[:, 0]]); Wv = 0.5 * Wv + 0.5 * S_ / np.maximum(cnt, 1)
+                Wv = Wv / np.maximum(Wv.sum(1, keepdims=True), 1e-6)
         else:
             j = int(np.argmax(W[near].sum(0)))
             if ob.get('ry_bone') in [g.name for g in defs]: j = [g.name for g in defs].index(ob['ry_bone'])   # hair: the head

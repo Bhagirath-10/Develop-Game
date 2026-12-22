@@ -119,7 +119,7 @@
           "hud": {
             "key": "m.ch06_picket_at_the_fire.o.watch_muster",
             "en": "Take your post on the picket line.",
-            "hi": "पहरे की पंक्ति पर अपनी चौकी संभालो।"
+            "hi": "पहरे की पंक्ति पर अपनी चौकी सँभालो।"
           },
           "show_blip": false,
           "params": {
@@ -187,6 +187,36 @@
           }
         }
       ],
+      "next": "wind_turns"
+    },
+    {
+      "id": "wind_turns",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_prop", "id": "water_jars_1", "model": "water_jar_clay", "location": "loc_khandava_edge" },
+        { "do": "spawn_prop", "id": "water_jars_2", "model": "water_jar_clay", "location": "loc_khandava_edge" },
+        { "do": "spawn_prop", "id": "water_jars_3", "model": "water_jar_clay", "location": "loc_khandava_edge" },
+        { "do": "play_dialogue", "conversation": "c_wind" },
+        { "do": "start_timer", "timer": "wind_fast", "seconds": 60 }
+      ],
+      "objectives": [
+        {
+          "id": "fetch_water",
+          "type": "collect",
+          "hud": { "key": "m.ch06p.o.water", "en": "The wind turns! Bring water from the edge (3)", "hi": "हवा पलटी! किनारे से पानी लाओ (3)" },
+          "target": "obj_water_jars",
+          "count": 3
+        },
+        {
+          "id": "hold_fields",
+          "type": "defend",
+          "hud": { "key": "m.ch06p.o.hold", "en": "Keep the barley from catching", "hi": "जौ में आग न पकड़ने दो" },
+          "target": "obj_settlers_fields",
+          "time_limit_s": 50,
+          "params": { "singe_flag": "ch06.field_singed" }
+        }
+      ],
+      "on_exit": [ { "do": "stop_timer", "timer": "wind_fast" } ],
       "next": "run_north"
     },
     {
@@ -365,7 +395,7 @@
           "reason": {
             "key": "m.ch06_picket_at_the_fire.f.family_seen",
             "en": "Another picket saw you lead them out, and the captain's men took them.",
-            "hi": "दूसरे पहरे ने तुम्हें उन्हें बाहर ले जाते देख लिया, और सरदार के लोग उन्हें ले गए।"
+            "hi": "दूसरे पहरे ने तुम्हें उन्हें बाहर ले जाते देख लिया, और नायक के लोग उन्हें ले गए।"
           }
         }
       ],
@@ -758,7 +788,7 @@
           "text": {
             "key": "d.ch06_picket_at_the_fire.c_family.choice.obey",
             "en": "Captain! Here!",
-            "hi": "सरदार! यहाँ!"
+            "hi": "नायक! यहाँ!"
           },
           "effects": [
             {
@@ -785,8 +815,8 @@
               "do": "show_hint",
               "text": {
                 "key": "hint.ch06_picket_at_the_fire.prayaschitta.c_family.obey",
-                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
-                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+                "en": "To atone, see the old river priest.",
+                "hi": "प्रायश्चित्त के लिए घाट के पुरोहित से मिलो।"
               }
             }
           ],
@@ -803,8 +833,8 @@
           "mood": "calm",
           "text": {
             "key": "d.ch06_picket_at_the_fire.c_family_go.1",
-            "en": "May the river remember you kindly.",
-            "hi": "नदी तुम्हें अच्छे से याद रखे।"
+            "en": "May the river remember your name, soldier.",
+            "hi": "नदी तुम्हारा नाम याद रखे, सैनिक।"
           }
         }
       ]
@@ -857,8 +887,8 @@
           "mood": "calm",
           "text": {
             "key": "d.ch06_picket_at_the_fire.c_rain.1",
-            "en": "On the second day clouds came up over the forest, black as a bruise, and rain began to fall on Khandava.",
-            "hi": "दूसरे दिन वन के ऊपर बादल उमड़ आए, चोट जैसे काले, और खांडव पर वर्षा होने लगी।"
+            "en": "Second day. Clouds came, black as lamp soot, and rain fell on Khandava.",
+            "hi": "दूसरे दिन काजल-से काले बादल उमड़ आए, और खांडव पर वर्षा होने लगी।"
           }
         },
         {
@@ -875,8 +905,8 @@
           "mood": "calm",
           "text": {
             "key": "d.ch06_picket_at_the_fire.c_rain.3",
-            "en": "And Arjuna shot into the sky, and shot, and shot, until the rain no longer reached the fire. I saw the arrows go up. I did not see where they went.",
-            "hi": "और अर्जुन आकाश में बाण चलाते रहे, चलाते रहे, जब तक वर्षा आग तक पहुँचना बंद न हो गई। मैंने बाण ऊपर जाते देखे। कहाँ गए, नहीं देखा।"
+            "en": "Arjuna shot at the sky until no rain came. No arrow fell back.",
+            "hi": "अर्जुन आकाश में बाण चलाते रहे, जब तक वर्षा रुक न गई। एक भी बाण लौटकर न गिरा।"
           }
         },
         {
@@ -928,8 +958,8 @@
           "mood": "calm",
           "text": {
             "key": "d.ch06_picket_at_the_fire.c_after.1",
-            "en": "The line held. The barley is green. You did your duty, soldier, all of it that a man could see.",
-            "hi": "रेखा टिकी रही। जौ हरा है। तुमने अपना कर्तव्य किया, सैनिक, उतना जितना एक मनुष्य देख सके।"
+            "en": "The line held, soldier. You did your duty, as far as I saw.",
+            "hi": "रेखा टिकी रही, सैनिक। जितना मैंने देखा, तुमने अपना कर्तव्य निभाया।"
           }
         },
         {
@@ -937,8 +967,8 @@
           "mood": "amused",
           "text": {
             "key": "d.ch06_picket_at_the_fire.c_after.2",
-            "en": "Now the stranger from the fire, Maya, wants to see the city's drawings. He says our walls are crooked. Come; you will carry things again.",
-            "hi": "अब आग से निकला वह अजनबी, मय, नगर के नक्शे देखना चाहता है। कहता है हमारी दीवारें टेढ़ी हैं। चलो; तुम्हें फिर चीज़ें ढोनी होंगी।"
+            "en": "Maya, the stranger from the fire, calls our walls crooked. Come, carry again.",
+            "hi": "आग से निकला वह परदेसी, मय, कहता है हमारी दीवारें टेढ़ी हैं। चलो, फिर बोझ ढोना है।"
           }
         },
         {
@@ -948,6 +978,21 @@
             "key": "d.ch06_picket_at_the_fire.c_after.3",
             "en": "From smoke to stones. Some life, brother.",
             "hi": "धुएँ से पत्थरों तक। क्या ज़िंदगी है, भाई।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_wind",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_o_vishvaka",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch06p.wind.1",
+            "en": "The wind turns south! Water, before the second field goes!",
+            "hi": "हवा दक्षिण मुड़ी! पानी, दूसरा खेत जलने से पहले!"
           }
         }
       ]
@@ -993,8 +1038,8 @@
       "id": "ghost_line",
       "text": {
         "key": "m.ch06_picket_at_the_fire.medal.ghost_line",
-        "en": "Lead the family past the pickets without anyone looking twice.",
-        "hi": "बिना किसी के दोबारा देखे परिवार को पहरों के पार ले जाओ।"
+        "en": "Lead the family out. Nobody looks twice.",
+        "hi": "परिवार को ऐसे निकालो कि कोई दोबारा न देखे।"
       },
       "check": {
         "type": "all",
@@ -1015,6 +1060,14 @@
             ]
           }
         ]
+      }
+    },
+    {
+      "id": "quick_water",
+      "text": { "key": "m.ch06p.medal.water", "en": "Bring the water in 60 seconds", "hi": "60 सेकंड में पानी लाओ" },
+      "check": {
+        "type": "all",
+        "of": [ { "type": "objective_done", "objective": "fetch_water" }, { "type": "not", "of": [ { "type": "timer_expired", "timer": "wind_fast" } ] } ]
       }
     }
   ],

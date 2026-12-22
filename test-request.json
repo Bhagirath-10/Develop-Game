@@ -1,0 +1,37 @@
+{
+ "preview_run": "51092513419",
+ "tests": [
+  {
+   "name": "cast-phone",
+   "file": "test_cast.mjs",
+   "env": {
+    "CAST_PARTS": "phone"
+   }
+  },
+  {
+   "name": "cast-page-1-4",
+   "file": "test_cast.mjs",
+   "env": {
+    "CAST_PARTS": "page",
+    "CAST_PAGE": "1/4"
+   }
+  },
+  {
+   "name": "cast-data",
+   "file": "test_cast.mjs",
+   "env": {
+    "CAST_PARTS": "data"
+   }
+  },
+  {
+   "name": "crowd",
+   "file": "test_crowd.mjs",
+   "env": {}
+  },
+  {
+   "name": "cast_look",
+   "file": "test_cast_look.mjs",
+   "env": {}
+  }
+ ]
+}
