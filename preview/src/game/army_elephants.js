@@ -14,10 +14,13 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const NEAR = 60;
 let SOURCE = null;          // Promise of { scene, clips } or null
 
-function loadModel(base) {
+function loadModel(g) {
   if (SOURCE) return SOURCE;
-  const one = (f) => new Promise((ok) => gltfLoader().load(base + 'animals/' + f, (g) => ok(g), undefined, () => ok(null)));
-  SOURCE = one('elephant_war.glb').then((g) => g || one('elephant.glb'));
+  const A = g.world && g.world.animals, base = (g.c && g.c.base) || 'assets/';
+  // the game's animal list first (life.js need: the war elephant, else the working one), else the file itself
+  const fromList = async (id) => { try { const s = A && A.need ? await A.need(id, false) : null; return s && s.g ? { scene: s.g.scene, animations: s.g.animations || [] } : null; } catch { return null; } };
+  const file = (f) => new Promise((ok) => gltfLoader().load(base + 'animals/' + f, (x) => ok(x), undefined, () => ok(null)));
+  SOURCE = (async () => (await fromList('elephant_war')) || (await fromList('elephant_work')) || (await file('elephant_war.glb')) || (await file('elephant.glb')))();
   return SOURCE;
 }
 // the light version as one static geometry facing +z, feet at y 0, about 3 m at the shoulder; aPart for the legs and
@@ -60,7 +63,7 @@ export class ArmyElephants {
   // called when the army's meshes are made: once the model is in, the box elephant mesh is given the real one
   async want() {
     if (this.wanted) return; this.wanted = true;
-    const s = await loadModel(this.g.c && this.g.c.base || 'assets/');
+    const s = await loadModel(this.g);
     if (!s || !s.scene) return;
     const r = rankGeometry(s.scene); if (!r) return;
     this.model = { scene: s.scene, clips: s.animations || [], ...r };
@@ -75,6 +78,9 @@ export class ArmyElephants {
     m.material.onBeforeCompile = ((ob) => (sh) => { ob(sh); sh.uniforms.uHip.value = this.model.hip; })(m.material.onBeforeCompile);
     m.material.customProgramCacheKey = () => 'army_elephant_real';
     m.userData.real = true;
+    // the model's light version may be heavy: the ranks keep within a triangle budget (fewer beasts, not a slower phone)
+    const tris = geo.attributes.position.count / 3, cap = RQ.phone ? 30000 : 90000;
+    if (tris * m.count > cap) m.count = Math.max(2, Math.floor(cap / tris));
   }
   clear() { for (const n of this.near) this.g.root.remove(n.o); this.near = []; }
   // the nearest of the ranks within 60 m as the full model, with a mahout and a standard; returns their places (the army hides
