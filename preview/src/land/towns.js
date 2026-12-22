@@ -88,7 +88,7 @@ export function layout(s, chapter = 1, spots = []) {
   const KEEP = new Set(['wall', 'tower', 'post', 'well', 'altar', 'banner']);
   const add = (k, x, y, rot, w, h, d, solid = true) => {
     if (!KEEP.has(k) && near.some(([px, py]) => Math.hypot(px - x, py - y) < Math.max(w, d) / 2 + 9)) return;
-    items.push({ k, x, y, rot, w, h, d }); if (solid) solids.push({ x, y, hw: w / 2 + 0.15, hd: d / 2 + 0.15, rot });
+    items.push({ k, x, y, rot, w, h, d }); if (solid) solids.push({ x, y, hw: w / 2 + 0.15, hd: d / 2 + 0.15, rot, h });
   };
   const Rm = s.size * 500;
   if (s.walled) {
@@ -137,7 +137,7 @@ export function layout(s, chapter = 1, spots = []) {
       // a block a mission uses is an open ground (a field, a yard; an arena or contest field gets stands round it)
       const used = near.filter(([px, py]) => px > x0 - 25 && px < x1 + 25 && py > y0 - 25 && py < y1 + 25);
       if (used.length) {
-        if (used.some((u) => u[2] === 'arena' || u[2] === 'field')) for (const [sx, sy, rot] of [[(x0 + x1) / 2, y0 + 4, 0], [(x0 + x1) / 2, y1 - 4, Math.PI], [x0 + 4, (y0 + y1) / 2, -Math.PI / 2], [x1 - 4, (y0 + y1) / 2, Math.PI / 2]]) {
+        if (false) for (const [sx, sy, rot] of [[(x0 + x1) / 2, y0 + 4, 0], [(x0 + x1) / 2, y1 - 4, Math.PI], [x0 + 4, (y0 + y1) / 2, -Math.PI / 2], [x1 - 4, (y0 + y1) / 2, Math.PI / 2]]) {
           const along = Math.abs(Math.sin(rot)) > 0.5 ? y1 - y0 : x1 - x0;
           if (near.some(([px, py]) => Math.hypot(px - sx, py - sy) < 12)) continue;
           items.push({ k: 'stand', x: sx, y: sy, rot, w: along - 16, h: 2.6, d: 5 }); solids.push({ x: sx, y: sy, hw: (along - 16) / 2, hd: 2.6, rot });
@@ -324,6 +324,27 @@ export class LandTowns {
       if (best) return best;
     }
     return null;
+  }
+  // how far a ray from p along dir (scene, its height change by dy a metre along) runs before a wall or house of a
+  // place: the follow camera pulls in before it (main.js), or Infinity
+  rayDist(p, dir, dist) {
+    const O = this.world.origin; let best = Infinity;
+    const hl = Math.hypot(dir.x, dir.z); if (hl < 1e-6) return best;
+    const dx = dir.x / hl, dy = -dir.z / hl, rise = dir.y / hl;
+    for (const pl of this.places.values()) {
+      const sx = (pl.s.x - O.x) * 1000, sz = -(pl.s.y - O.y) * 1000, lx = p.x - sx, ly = -(p.z - sz);
+      if (Math.abs(lx) > pl.lay.R + dist || Math.abs(ly) > pl.lay.R + dist) continue;
+      const base = pl.s.h ?? 0;
+      for (const b of pl.lay.solids) {
+        if (b.ring || Math.abs(b.x - lx) > b.hw + b.hd + dist || Math.abs(b.y - ly) > b.hw + b.hd + dist) continue;
+        const c = Math.cos(b.rot), s = Math.sin(b.rot);
+        const t = slab((lx - b.x) * c + (ly - b.y) * s, -(lx - b.x) * s + (ly - b.y) * c, dx * c + dy * s, -dx * s + dy * c, b.hw, b.hd);
+        if (t === null || t > dist || t >= best) continue;
+        if (p.y + rise * t > base + (b.h || 4) + 0.3) continue;          // over its roof
+        best = t;
+      }
+    }
+    return best;
   }
   // the places made now (the test)
   testApi() { let inst = 0, draws = 0; for (const p of this.places.values()) p.group.traverse((o) => { if (o.isInstancedMesh) { inst += o.count; draws++; } }); return { places: [...this.places.keys()], pieces: inst, draws, boats: this.boats ? this.boats.count : 0 }; }
