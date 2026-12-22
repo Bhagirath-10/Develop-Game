@@ -171,7 +171,7 @@ export class Tactics {
     return T;
   }
   dress(n) {
-    const T = n.tac; if (!n.rig || T.dressed) return; T.dressed = true;
+    const T = n.tac; if (!n.rig || T.dressed) return; T.dressed = true; T.dressedRig = n.rig;
     const B = n.rig.bones; const hand = B.socket_hand_R || B['DEF-hand.R'], handL = B.socket_hand_L || B['DEF-hand.L'];
     const put = (bone, mesh, rot) => { if (!bone || !mesh) return null; bone.add(mesh); mesh.rotation.set(...rot); bone.updateWorldMatrix(true, false); const s = bone.getWorldScale(V()); mesh.scale.setScalar(1 / Math.max(1e-3, s.x)); return mesh; };
     if (T.K.weapon === 'bow') T.bow = put(handL, weaponFor('bow'), [0, 0, 0]);
@@ -223,7 +223,7 @@ export class Tactics {
   drive(n, hero, dt) {
     const g = this.g; if (!g || g.coldFight || !this.h.ready) return false;
     const T = n.tac || this.init(n); const D = this.D, K = T.K;
-    if (n.rig && !T.dressed) this.dress(n);
+    if (n.rig && T.dressedRig !== n.rig) { T.dressed = false; this.dress(n); }      // (a new body, game/swap.js: the weapons again)
     T.t -= dt; T.cd -= dt;
     const to = flat(hero).sub(flat(n.pos)); const d = to.length(); const dir = d > 1e-3 ? to.clone().divideScalar(d) : V(1, 0, 0);
     T.d = d; T.warn = null;

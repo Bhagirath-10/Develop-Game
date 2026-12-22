@@ -211,6 +211,8 @@ export class Melee {
     if (h.tactics && h.tactics.heroHits(a, dmg, at, w)) return;          // a foe of tactics.js: guard, dodge, poise, stagger
     const lethal = !!w.lethal && !this.practiceOnly;
     // a lesson fight (fair_fight.js): little against a raised guard, double when he is open
+    // (the lesson is timed for the doc's bare fists, 4 / 10: 20 to 40 s; the fists' 12 / 24 elsewhere made it 6 s)
+    if (h.fair && h.fair.men && h.fair.men.includes(n) && at.weapon === 'fists') dmg = at.kind === 'heavy' ? 10 : 4;
     const worth = h.fair ? h.fair.worth(n, at.kind === 'heavy' || at.weapon === 'kick') : 1; dmg *= worth;
     g.sys.damage(n, dmg, true, lethal);
     this.log.push(`hit ${n.id} ${Math.round(dmg)} hp ${Math.round(n.hp)}`);
