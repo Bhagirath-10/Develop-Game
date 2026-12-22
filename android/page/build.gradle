@@ -1,0 +1,13 @@
+// The Play Store build only (-Pstore): the whole built page (src/main/assets/site/, copied in by
+// .github/workflows/release.yml) as a Play Asset Delivery pack of the kind "install-time". The store installs it together
+// with the app, as a split APK, and the app reads it like its own assets (MainActivity.serve). No library is needed.
+plugins {
+    id 'com.android.asset-pack'
+}
+
+assetPack {
+    packName = 'page'
+    dynamicDelivery {
+        deliveryType = 'install-time'
+    }
+}

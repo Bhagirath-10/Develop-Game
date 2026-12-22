@@ -13,15 +13,15 @@ export const HW = {
     shout_search: 'Where did he go? Search!',
     lost: 'You lost the guards',
     yield: 'Give up',
-    yield_q: 'The guard says: "Pay the fine."',
+    yield_q: 'Guard: "Pay the fine."',
     pay_fine: 'Pay {n} nishka',
     pay_cells: 'Pay {n} nishka (too little)',
     bribe: 'Bribe ({n} nishka)',
     run: 'Run',
     fine_paid: 'Fine paid: {n} nishka',
     bribe_taken: 'He takes {n} nishka. Go.',
-    cells: 'No money. A night in the cells.',
-    released: 'Free at dawn. Your things are back.',
+    cells: 'No money: a night in jail.',
+    released: 'Free at dawn, things returned.',
     busted: 'Caught by the guards',
     busted_fine: 'Caught: fined {n} nishka',
     busted_free: 'Caught: beaten and warned',
@@ -32,25 +32,25 @@ export const HW = {
     say_hot: 'Watch here till dawn.', shout_known: "That's the one!",
   },
   hi: {
-    title: 'राज-दण्ड',
+    title: 'राज-दंड',
     level: ['', 'नज़र में', 'पीछा', 'खोज', 'कड़ी खोज', 'राजाज्ञा'],
-    shout_halt: 'रुको! राजा के नाम पर!',
+    shout_halt: 'रुको! राजा की आज्ञा है!',
     shout_there: 'वह रहा!',
     shout_seize: 'पकड़ो उसे!',
     shout_search: 'कहाँ गया? ढूँढो!',
     lost: 'प्रहरी पीछे छूट गए',
     yield: 'समर्पण',
-    yield_q: 'प्रहरी कहता है: "दण्ड भरो।"',
+    yield_q: 'प्रहरी: "दंड भरो।"',
     pay_fine: '{n} निष्क दें',
     pay_cells: '{n} निष्क दें (कम है)',
     bribe: 'घूस ({n} निष्क)',
     run: 'भागें',
-    fine_paid: 'दण्ड भरा: {n} निष्क',
+    fine_paid: 'दंड भरा: {n} निष्क',
     bribe_taken: 'वह {n} निष्क लेता है। जाओ।',
     cells: 'धन नहीं। कारागार में एक रात।',
     released: 'भोर में छूटे। वस्तुएँ लौटीं।',
     busted: 'प्रहरियों ने पकड़ा',
-    busted_fine: 'पकड़े गए: {n} निष्क दण्ड',
+    busted_fine: 'पकड़े गए: {n} निष्क दंड',
     busted_free: 'पकड़े गए: मार और चेतावनी',
     seen: 'देखा', d_man: 'एक आदमी', d_woman: 'एक स्त्री', d_tall_man: 'एक लंबा आदमी', d_tall_woman: 'एक लंबी स्त्री',
     d_w_sword: 'ताँबे की तलवार', d_w_mace: 'गदा', d_w_spear: 'भाला', d_w_bow: 'धनुष', d_horse: 'घोड़ा', d_chariot: 'रथ',
@@ -67,6 +67,6 @@ export const fmtN = (n) => String(Math.round(n * 100) / 100);
 // the shared word tables get the few words they show for us (the context button, the Dharma feed, the name tag)
 const add = (o, k, v) => { if (o && !(k in o)) o[k] = v; };
 add(W.en, 'yield', 'Give up'); add(W.hi, 'yield', 'समर्पण');
-add(W.en, 'why_yielded_to_the_law', 'you gave up to the law'); add(W.hi, 'why_yielded_to_the_law', 'तुमने विधि के आगे सिर झुकाया');
-add(W.en, 'why_bribed_the_watch', 'you bribed the watch'); add(W.hi, 'why_bribed_the_watch', 'तुमने रक्षक को घूस दी');
+add(W.en, 'why_yielded_to_the_law', 'you gave up to the law'); add(W.hi, 'why_yielded_to_the_law', 'राजा के न्याय के आगे झुके');
+add(W.en, 'why_bribed_the_watch', 'you bribed the watch'); add(W.hi, 'why_bribed_the_watch', 'प्रहरी को घूस दी');
 add(NAMES, 'npc_x_watchman', { en: 'Guard', hi: 'प्रहरी' });

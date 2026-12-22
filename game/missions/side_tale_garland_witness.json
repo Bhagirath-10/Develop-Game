@@ -370,7 +370,7 @@
       "reason": {
         "key": "m.side_tale_garland_witness.f.hurt_innocent",
         "en": "You hurt the people you came to help.",
-        "hi": "तुमने उन्हीं को चोट दी जिनकी मदद करने आए थे।"
+        "hi": "तुमने उन्हीं को चोट दी जिनकी सहायता करने आए थे।"
       }
     }
   ],
@@ -583,7 +583,7 @@
           "text": {
             "key": "d.side_tale_garland_witness.c_intercept.1",
             "en": "Old woman, you saw nothing at the fair. Nothing.",
-            "hi": "बूढ़ी, तुमने मेले में कुछ नहीं देखा। कुछ नहीं।"
+            "hi": "सुन बुढ़िया, तूने मेले में कुछ नहीं देखा। कुछ नहीं।"
           }
         }
       ]
@@ -624,8 +624,8 @@
       "id": "to_court_clean",
       "text": {
         "key": "m.side_tale_garland_witness.medal.to_court_clean",
-        "en": "Take it to the court after the fight.",
-        "hi": "लड़ाई के बाद मामला सभा तक ले जाओ।"
+        "en": "After the fight, reach the court.",
+        "hi": "लड़ाई के बाद उसकी गवाही सभा तक पहुँचाओ।"
       },
       "check": {
         "type": "all",

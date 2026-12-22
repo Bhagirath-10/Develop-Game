@@ -37,6 +37,9 @@ import { inTopBand, inFeed } from '../ui/labelzone.js';
 import { clueHidesMarker } from '../ui/guidance.js';
 import { Acting } from './acting.js';
 import { Leavers, OfferClock } from './comings.js';
+import { BowLesson } from './bow_lesson.js';
+import { OneText } from './one_text.js';
+import { goalTip } from './fail_tips.js';
 import { warnClosing } from './closing.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -199,6 +202,7 @@ class Game {
     if (this.campaign) this.opening = new Opening(this);         // the first freedom: the master's horse, the town opens (opening.js)
     if (this.campaign) this.endcards = new EndCards(this);       // the title at the gate, the wheel at the first choice, after the war (endcards.js)
     if (this.campaign) this.progressGuard = new ProgressGuard(this);   // nothing open, no blip, a card left behind: put right (progress.js)
+    this.oneText = new OneText(this);       // one text at a time in free roam (one_text.js)
     this.setupInput();
     this.setHelp();
     this.onItems();
@@ -349,11 +353,20 @@ class Game {
       try { rig = await this.bodyFor(n, ch.id); } catch (e) { this.hub.log('character ' + ch.id + ': ' + e.message); }
     }
     if (n.gone) return;
+    if (!rig) {
+      // its body did not load (doc 21 I3: never a grey dummy in play): once more, then other built bodies of the same sex
+      const others = c.filter((x) => x !== ch && x.id !== this.c.hero.c.id && (!ch || x.sex === ch.sex)).slice(0, 3);
+      for (const alt of ch ? [ch, ...others] : others) {
+        try { rig = await this.bodyFor(n, alt.id); } catch (e) { this.hub.log('character ' + alt.id + ': ' + e.message); }
+        if (n.gone) return;
+        if (rig) { n.standIn = alt !== own; n.charId = alt.id; break; }
+      }
+    }
     if (rig) { if (n.plain) n.plainAway = plainClothes(rig); this.wear(n, rig); }
     else {
       // no built body at all: a plain mannequin
       const m = new THREE.Mesh(new THREE.CapsuleGeometry(0.25, 1.2, 4, 10), new THREE.MeshStandardMaterial({ color: 0x8a6a4a })); m.position.y = 0.85; m.castShadow = true;
-      n.obj.add(m); n.height = 1.75;
+      n.obj.add(m); n.height = 1.75; n.noBody = true;
     }
     n.loaded = true;
   }
@@ -485,6 +498,7 @@ class Game {
       audio.ui('failed');
       this.endCine(true); this.stopArchery(); this.stealth = null; this.choice = null; hud.choices(null);
       const { info, acts } = failCard(this, e);          // why, one tip, Retry / Restart / Skip / Quit (mission_card.js)
+      goalTip(this, info);                               // (no tip for this reason: one by the goal, fail_tips.js)
       this.failInfo = info;
       hud.failScreen(this.failInfo, acts);
     });
@@ -513,7 +527,7 @@ class Game {
     // the feed is short: "+2 Dharma", "Respect −2: Armoury master".  The same kind of change within a few seconds
     // adds up on one line instead of stacking new ones (sum: the running total of that line).
     const sums = new Map();
-    const sum = (key, d) => { const now = performance.now(), s = sums.get(key); const v = s && s.until > now ? s.v + d : d; sums.set(key, { v, until: now + 5000 }); return v; };
+    const sum = (key, d) => { const now = performance.now(), s = sums.get(key); const v = s && (s.until > now || (hud.waits && hud.waits(key))) ? s.v + d : d; sums.set(key, { v, until: now + 5000 }); if (!v && hud.forget) hud.forget(key); return v; };
     const sgn = (n) => `${n > 0 ? '+' : '−'}${Math.abs(n)}`;
     cam.on('Dharma', (e) => {
       const was = bandOf(e.from), now = bandOf(e.to); const v = sum('dharma', e.delta);
@@ -685,11 +699,17 @@ class Game {
     const back = this.trail.slice(0, (m.trailAt ?? 0) + 1).reverse();
     m.task = 'go_home'; m.path = back.length ? back : [m.home.clone()]; m.path.push(m.home.clone());
   }
+  // the track keeps its last `keep` steps (doc 21 O2: it grew for the whole play); those walking it keep their place
+  trimTrail(keep) {
+    const k = this.trail.length - keep; if (k <= 0) return;
+    this.trail.splice(0, k);
+    for (const n of this.npcs.values()) if (n.trailAt != null) n.trailAt = Math.max(0, n.trailAt - k);
+  }
   updateNpcs(dt) {
     const hero = this.heroF0();
     // the player's track for walk-and-talk
     const last = this.trail[this.trail.length - 1];
-    if (last && flat(hero).distanceTo(flat(last)) > 0.7) this.trail.push(hero.clone());
+    if (last && flat(hero).distanceTo(flat(last)) > 0.7) { this.trail.push(hero.clone()); if (this.trail.length > 360) this.trimTrail(300); }
     const wanted = this.talkTargets();
     for (const n of this.npcs.values()) {
       n.breath += dt; n.speed = 0;
@@ -888,8 +908,7 @@ class Game {
   startArchery(e) {
     this.arch = { objectiveId: e.objectiveId, target: this.runner.ctx?.stage?.objectives.find((o) => o.id === e.objectiveId)?.target, minigame: e.minigame, total: e.params.arrows || e.params.max_shots || 5, left: e.params.arrows || e.params.max_shots || 5, hits: 0, need: this.runner.ctx?.stage?.objectives.find((o) => o.id === e.objectiveId)?.count || 1, inFlight: 0, done: false, draw: 0, drawing: false };
     this.flight.wind.copy(this.rangePerp).multiplyScalar((e.params.wind || 0) * 4);
-    this.hud.toast(this.hud.t('aim_help'), 6);
-    this.touchButtons(true);
+    this.touchButtons(true); this.bowLesson.begin();
   }
   stopArchery() { if (this.arch && this.arch.drawing) audio.bowCancel(); this.arch = null; this.aiming = false; this.hud.archery(null); this.flight.wind.set(0, 0, 0); this.touchButtons(false); if (this.nocked) { this.c.hero.obj.remove(this.nocked); this.nocked = null; } this.arc && (this.arc.visible = false); }
   aimDir() { const y = this.state.camYaw, p = this.state.camPitch; return V(Math.sin(y) * Math.cos(p), Math.sin(p), Math.cos(y) * Math.cos(p)); }
@@ -912,7 +931,7 @@ class Game {
   }
   shoot() {
     const a = this.arch; if (!a || a.left <= 0 || a.done) return;
-    const draw = a.draw; a.draw = 0; a.drawing = false;
+    const draw = a.draw; a.draw = 0; a.drawing = false; this.bowLesson.shot(draw);
     if (draw < 0.25) { audio.bowCancel(); return; }
     a.left--; a.inFlight++;
     const { from, vel } = this.shotVelocity(draw);
@@ -1157,6 +1176,7 @@ class Game {
     if (this.encounters) this.encounters.tick(gdt);
     if (this.tales) { this.tales.tick(gdt); this.jobpost.tick(gdt); }
     if (this.opening) this.opening.tick(gdt);
+    this.oneText.tick(gdt);
     if (this.endcards) this.endcards.tick(gdt);
     if (this.campaign) { this.campaign.tick(gdt); this.giverT = (this.giverT || 0) + gdt; if (this.giverT > 1) { this.giverT = 0; this.updateGivers(); } }
     if (this.progressGuard) this.progressGuard.tick(gdt);
@@ -1194,6 +1214,7 @@ class Game {
       this.arc.geometry.attributes.position.needsUpdate = true;
     }
     this.hud.archery({ total: a.total, left: a.left, hits: a.hits, need: a.need, aiming: this.aiming, draw: a.draw });
+    this.bowLesson.update();
   }
   // the person to greet: close by, in front of the hero, and someone the objective asks for first
   nearestTalkable(max = 3) {
@@ -1313,16 +1334,7 @@ class Game {
     if (e.button === 2 && this.rmbAim) { this.rmbAim = false; this.aiming = false; this.arch.drawing = false; this.arch.draw = 0; return; }
     if (e.button === 0 && this.arch.drawing) this.shoot();
   }
-  touchButtons(on) {
-    const box = this.hud.touch; box.innerHTML = '';
-    if (!on) return;
-    const mk = (label, cls) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'g-tbtn ' + cls; b.textContent = label; box.appendChild(b); return b; };
-    const aim = mk('AIM', 'aim'), draw = mk('DRAW', 'draw');
-    draw.dataset.down = '';            // acts on the press itself (src/ui/tap.js leaves it alone)
-    aim.addEventListener('click', () => { this.aiming = !this.aiming; aim.classList.toggle('on', this.aiming); });
-    draw.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!this.aiming) { this.aiming = true; aim.classList.add('on'); } if (this.arch) this.arch.drawing = true; });
-    draw.addEventListener('pointerup', () => { if (this.arch && this.arch.drawing) this.shoot(); });
-  }
+  touchButtons(on) { (this.bowLesson = this.bowLesson || new BowLesson(this)).buttons(on); }      // (bow_lesson.js)
   setHelp() {
     const h = document.getElementById('help'); if (!h) return;
     const hi = this.hud.lang === 'hi';

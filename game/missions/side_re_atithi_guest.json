@@ -372,8 +372,8 @@
           },
           "reason": {
             "key": "m.side_re_atithi_guest.f.catcher_dead",
-            "en": "A man died at your door. The city will ask why.",
-            "hi": "तुम्हारे द्वार पर एक आदमी मरा। नगर पूछेगा क्यों।"
+            "en": "A man died at your door.",
+            "hi": "तुम्हारे द्वार पर एक आदमी मारा गया।"
           }
         }
       ],
@@ -413,8 +413,8 @@
           "mood": "calm",
           "text": {
             "key": "d.side_re_atithi_guest.c_door.1",
-            "en": "Peace on this house. I have walked from the Yamuna since dawn. A little water for my feet, a place to sit, and whatever you can spare.",
-            "hi": "इस घर पर शांति हो। मैं भोर से यमुना से चल रहा हूँ। पैरों के लिए थोड़ा पानी, बैठने की जगह, और जो भी दे सको।"
+            "en": "Blessings on this house. I have walked since dawn. A little water, food?",
+            "hi": "इस घर का कल्याण हो। भोर से चल रहा हूँ। थोड़ा जल, ठौर, और जो बन पड़े।"
           }
         },
         {
@@ -422,8 +422,8 @@
           "mood": "neutral",
           "text": {
             "key": "d.side_re_atithi_guest.c_door.2",
-            "en": "Son, there is only your bowl tonight. I ate at the well with the women.",
-            "hi": "बेटा, आज रात बस तुम्हारा कटोरा है। मैंने कुएँ पर औरतों के साथ खा लिया।"
+            "en": "Son, there is only your bowl tonight. I ate at the well.",
+            "hi": "बेटा, आज बस तुम्हारा कटोरा बचा है। मैं तो कुएँ पर खा आई।"
           }
         },
         {
@@ -519,8 +519,8 @@
           "mood": "calm",
           "text": {
             "key": "d.side_re_atithi_guest.c_story.2",
-            "en": "In a hard year there lived a poor brahmin with his wife, his son and his son's wife. They had found a little barley flour, one handful each, after days of hunger.",
-            "hi": "एक कठिन वर्ष में एक गरीब ब्राह्मण अपनी पत्नी, बेटे और बहू के साथ रहता था। कई दिनों की भूख के बाद उन्हें थोड़ा जौ का आटा मिला, हर एक को एक मुट्ठी।"
+            "en": "In a hard year, a poor brahmin's family had one handful of flour each.",
+            "hi": "एक कठिन वर्ष में एक ग़रीब ब्राह्मण के परिवार को एक-एक मुट्ठी जौ का आटा मिला।"
           }
         },
         {
@@ -598,7 +598,7 @@
           "text": {
             "key": "d.side_re_atithi_guest.c_hunters.2",
             "en": "I owe them nothing. They burned my house for a debt.",
-            "hi": "मैं उनका कुछ नहीं देता। कर्ज़ के लिए मेरा घर जलाया।"
+            "hi": "मुझ पर उनका कुछ नहीं निकलता। ऋण के लिए उन्होंने मेरा घर जलाया।"
           }
         }
       ],
@@ -608,7 +608,7 @@
           "text": {
             "key": "d.side_re_atithi_guest.c_hunters.choice.hide",
             "en": "Say he left. Then lead him out the back way.",
-            "hi": "कहो वह चला गया। फिर पीछे से निकालो।"
+            "hi": "कहो कि वह चला गया। फिर उसे पीछे से निकालो।"
           },
           "effects": [
             {
@@ -682,8 +682,8 @@
       "id": "shadow",
       "text": {
         "key": "m.side_re_atithi_guest.medal.shadow",
-        "en": "Get him out without a watcher half-noticing.",
-        "hi": "बिना किसी के ध्यान दिए उसे निकालो।"
+        "en": "Get him out. Let no watcher notice.",
+        "hi": "उसे ऐसे निकालो कि किसी को भनक न लगे।"
       },
       "check": {
         "type": "all",
@@ -710,8 +710,8 @@
       "id": "host",
       "text": {
         "key": "m.side_re_atithi_guest.medal.host",
-        "en": "Keep your guest from the men at the door.",
-        "hi": "अतिथि को द्वार के आदमियों से बचाओ।"
+        "en": "Keep your guest from the men outside.",
+        "hi": "द्वार पर आए आदमियों से अतिथि को बचाओ।"
       },
       "check": {
         "type": "any",
