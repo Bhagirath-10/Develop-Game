@@ -321,6 +321,9 @@ export class MissionWorld {
     if (this.vehicle !== v) { this.vehicle = v; this.g.bus.emit('PlayerVehicleChanged', { vehicle: v }); }
     this.gap('systems', 'vehicle', 'no driving or riding: drive_chariot puts the player on the vehicle, which moves with him');
   }
+  // the chariot or cart the mission itself stood there: the one he drives when an objective names none (he drove a
+  // second one of his own on the same spot, solid.js)
+  missionCar(not = []) { const e = this.ctx && this.ctx.cleanup.filter((x) => x.kind === 'prop' && /chariot/.test(x.model || '') && !/broken|wheel|sunk|stuck|rival/.test((x.model || '') + (x.localId || '')) && !not.includes(x.localId)); return e && e.length === 1 ? e[0].localId : null; }          // (only when there is just the one)
   passengers() {
     const c = this.ctx; if (!c) return [];
     const out = new Set();
@@ -355,7 +358,7 @@ export class MissionWorld {
     // each rival needs about this many seconds (a little spread); the player's place is 1 + rivals home before him
     const rivals = []; for (let i = 0; i < nRivals; i++) rivals.push({ id: rivalIds[i] || `rival_${i + 1}`, time: (len / (SPEED.chariot * factor)) * (1 + 0.04 * i) + 2 });
     if (!this.vehicle && (P(d, 'vehicle') || P(d, 'by_chariot') || /chariot/.test(d.target || '') || !P(d, 'on_foot'))) {
-      const v = typeof P(d, 'vehicle') === 'string' ? P(d, 'vehicle') : d.target && /^obj_/.test(d.target) && !rivalIds.includes(d.target) ? d.target : 'chariot';
+      const v = typeof P(d, 'vehicle') === 'string' ? P(d, 'vehicle') : d.target && /^obj_/.test(d.target) && !rivalIds.includes(d.target) ? d.target : this.missionCar(rivalIds) || 'chariot';
       this.vehicle = v; this.g.bus.emit('PlayerVehicleChanged', { vehicle: v });
     }
     this.race = { objectiveId: d.id, route, next: 0, t: 0, len, rivals, start, onFoot: !!P(d, 'on_foot'), laps, perLap: Math.max(1, Math.round(route.length / laps)) };
