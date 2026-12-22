@@ -13,10 +13,10 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 // (bundled first, as the page is: some modules read text files through the bundler; three stays one copy)
 mkdirSync('out/openworld', { recursive: true });
 const file = `out/openworld/code_${process.pid}.mjs`;
-buildSync({ stdin: { contents: `export { Mount } from './src/game/player/mount.js'; export { placed } from './src/game/player/placed.js'; export { camClear } from './src/game/camclear.js'; export { faint, FAINT } from './src/game/player/faint.js'; export { Carry } from './src/game/player/satchel.js';`, resolveDir: process.cwd() },
+buildSync({ stdin: { contents: `export { Mount } from './src/game/player/mount.js'; export { placed } from './src/game/player/placed.js'; export { camClear } from './src/game/camclear.js'; export { faint, FAINT } from './src/game/player/faint.js'; export { Carry } from './src/game/player/satchel.js'; export { MissionRunner, Bus } from './src/game/mission.js';`, resolveDir: process.cwd() },
   bundle: true, format: 'esm', platform: 'neutral', mainFields: ['module', 'main'], external: ['three', 'three/*'], loader: { '.txt': 'text' }, outfile: file, logLevel: 'error' });
 let mod; try { mod = await import('./' + file); } finally { rmSync(file, { force: true }); }
-const { Mount, placed, camClear, faint, FAINT, Carry } = mod;
+const { Mount, placed, camClear, faint, FAINT, Carry, MissionRunner, Bus } = mod;
 
 // ---- a flat world: walls are boxes; the hero's own tests on them (main.js wallAhead / freeSpot / bumpInto)
 const box = (x, z, w, d, h = 3) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })); m.position.set(x, h / 2, z); m.updateMatrixWorld(true); return m; };
@@ -106,6 +106,20 @@ const horses = (h) => h.scene.children.length;
   const wall = box(0, 4, 20, 0.4); const h = hero([wall]); const C = new Carry(h); h.w = (k) => k; h.toast = () => {}; h.weapons.refresh = () => {}; h.state.yaw = h.state.camYaw = 0;
   C.add('stone', V()); C.pickUp(C.things[0]); C.throw(); for (let i = 0; i < 80 && C.flying.length; i++) C.update(1 / 15);
   check('a stone thrown at a house lands on his side of it', C.things.length === 1 && C.things[0].pos.z < 3.8 && C.things[0].pos.z > 2, C.things[0] && C.things[0].pos);
+}
+// ---- 9b: the one he follows gets away: he is told in time, and the note goes when he is close again
+{
+  const seen = []; let me = { x: 0, y: 0 }; const him = { x: 0.01, y: 0 }; const bus = new Bus(); const none = () => {};
+  const hud = new Proxy({ farWarning: (l) => seen.push(l) }, { get: (t, k) => t[k] ?? none });
+  const hub = { bus, flags: new Map(), progress: { standing: {}, skill: {} }, hud, log: none, clock: { hour: 9 }, inventory: { count: () => 0, give: none, take: none, addNishka: none, nishka: () => 0 },
+    world: { heroId: 'p_sainik', playerPosition: () => me, resolveLocation: () => ({ x: 5, y: 5 }), position: () => null, spawnProp: none, despawn: none },
+    npcs: { spawn: none, setTask: none, position: () => him, isDead: () => false, wasHurtByPlayer: () => false, exists: () => true, despawn: none } };
+  const def = { id: 'm', start_stage: 's', dialogue: [], stages: [{ id: 's', next: 'pass', objectives: [{ id: 'o', type: 'follow', target: 'npc_x', location: 'loc_end', hud: { en: 'Follow' }, params: { max_distance_m: 40, lost_after_s: 8 } }] }] };
+  const r = new MissionRunner(hub, { m: def }); r.start('m'); const run = (s) => { for (let t = 0; t < s; t += 0.25) r.tick(0.25); };
+  run(1); check('close by: no warning', seen.every((x) => x === null), seen);
+  me = { x: 0.2, y: 0 }; run(3); const told = seen.filter((x) => x !== null).length; me = { x: 0, y: 0 }; run(1);
+  check('too far: warned with the seconds left, gone when he is close again', told > 5 && seen.at(-1) === null && r.state === 'stage', seen.slice(-3));
+  me = { x: 0.2, y: 0 }; run(9); check('left behind for good: the mission fails, and the warning is gone', r.state === 'failed' && seen.at(-1) === null, r.state);
 }
 // ---- 10: the review keys are not the player's
 check('fast review travel and the views from above need the debug view', /if \(game && !document\.body\.classList\.contains\('debug'\) && e\.code !== 'Escape'\) return;\s+if \(e\.code === 'Backquote'\)/.test(readFileSync('src/main.js', 'utf8')));
