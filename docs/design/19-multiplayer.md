@@ -4,7 +4,7 @@ Game: **RATHAYUGA — Rise of a Maharathi**. This is the first real version of p
 several players in the same world at the same time, by the epic's own rules of conduct. Written 2026-12-22.
 
 Code: `server/sabha/` (the server, Node, no dependencies), `preview/src/net/` (the game's side), the pause menu's
-**Play together** panel. Tests: `cd server/sabha && npm test` (23 unit tests) and `preview/test_multi.mjs`
+**Play together** panel. Tests: `cd server/sabha && npm test` (31 unit tests) and `preview/test_multi.mjs`
 (the server run locally with three pages: two desktops and a phone).
 
 **Nothing is deployed.** No server runs on the internet and no secret is in the repository. The owner decides where
@@ -59,7 +59,12 @@ From the rules both sides agreed before Kurukshetra (Bhishma Parva, ch. 1) and t
     In a race the rate is the mount's own (×1.02): each refusal costs a second, the sixth puts the rider out.
   - *Blows:* the server checks the target is in reach (the weapon's reach + 1.2 m for lag), in front (75°), the weapon's
     pace (no faster than 70 % of a light strike), then the rules above, and computes the damage itself from its own
-    weapon table (a page's "damage" is ignored). A guard that faces the blow takes a fifth of it.
+    weapon table (a page's "damage" is ignored). A guard that faces the blow takes a fifth of it, but holding the
+    guard costs breath on the server (30 a second, back at 20; out of breath it breaks until 40), and a blow lowers the
+    striker's own guard for 0.6 s: a page that always says "I block" is beaten (doc 21 Q2). A blow is refused when
+    both pages see a wall between the two (each page says, twice a second, which players within 4 m stand behind a
+    wall); when only the struck one's page sees it, the blow lands and is counted against the striker for the room's
+    maker (doc 21 Q8: the server has no walls of its own yet).
   - *Arrows:* the page sends where the arrow left and its velocity; the server checks the bow hand is where the player
     is, the speed is a bow's (≤ 43 m/s), the pace (1.2 s), the shooting line, and flies the arrow itself (gravity) to
     score it.
@@ -72,6 +77,16 @@ From the rules both sides agreed before Kurukshetra (Bhishma Parva, ch. 1) and t
 - **Rates and limits.** 40 messages a second per page (a burst of 80; a page far over it is closed), 20 state updates
   a second counted, 4 KB per message, 12 pages per address, 20 joins and 6 new rooms per address a minute, 8 players a
   room, 200 rooms a server, a page silent for 120 s is let go.
+- **A dropped line (doc 21 Q6).** A page that loses its connection without pressing Leave keeps its place for
+  2 minutes: its position, prana, purse, wins and its place in a contract's team (out of the others' sight
+  meanwhile; a bout stops with no winner; a race or the archery goes on without it). The page tries again every 2 s
+  with the room's code and the secret token its welcome gave it (18 random bytes, only ever sent to that page), and is
+  put back where it was. A page that left, or was sent away, cannot come back with its token.
+- **A leaver holds no one up (doc 21 Q7).** When a racer or an archer leaves or drops, the race or the archery ends at
+  once if everyone left in it is done, and a lobby begins if everyone left is ready.
+- **Pestering (doc 21 Q4).** 30 s between two challenges to the same player; "Do not disturb" (Play together panel)
+  refuses all bouts; the room's maker (then the longest there) can **Send away** a player: he is closed out and his
+  address may not join that room again.
 - **Rooms and codes.** Five characters from `ABCDEFGHJKMNPQRSTUVWXYZ23456789` (no 0/O, 1/I/L: easy to read aloud):
   28.6 million codes, and 20 tries a minute from one address. An empty room is removed after a minute. No host
   migration is needed: the server is the host.
@@ -85,7 +100,7 @@ From the rules both sides agreed before Kurukshetra (Bhishma Parva, ch. 1) and t
 
 Protocol version 1, JSON over WebSocket at `/sabha`. Page → server: `make`, `join`, `st`, `hit`, `shoot`, `duel`,
 `answer`, `yield`, `race`, `archery`, `go`, `quit`, `contract`, `join_contract`, `bind`, `raise`, `say`, `give`, `travel`,
-`ping`, `leave`. Server → page: `welcome`, `snap`, `ev` (events), `fix`, `no` (a refusal with its reason), `pong`.
+`dnd`, `send_away`, `rejoin`, `ping`, `leave`. Server → page: `welcome`, `snap`, `ev` (events), `fix`, `no` (a refusal with its reason), `pong`.
 
 ## 3. Playing
 
@@ -184,4 +199,5 @@ includes (1–20 TB). CPU: the room step is light (20 steps a second, a few band
   mount reported as "horse"); the race then shows the chariots.
 - Lock-on onto a player in a bout (today a blow goes to the foe in reach in front).
 - Contracts that use the story's places further away (Kurukshetra, Varanavata) once the big map is in.
-- Reconnect to the same room after a short drop (today the page joins again with the code).
+- A vote of the room to send a player away (today only the room's maker can).
+- The town's wall boxes on the server, so a blow through a wall is refused even when one page lies.
