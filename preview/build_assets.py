@@ -415,6 +415,8 @@ def short_name(name):
 def main():
     t0 = time.time(); W = TB.load_world()
     roster = {c['id']: c for c in json.load(open(os.path.join(REPO, 'game', 'characters', 'roster.json'), encoding='utf-8'))['characters']}
+    bodies = os.path.join(REPO, 'game', 'characters', 'bodies.json')             # the ordinary people (crowd, soldiers, workers)
+    if os.path.exists(bodies): roster.update({c['id']: c for c in json.load(open(bodies, encoding='utf-8'))['bodies']})
     only = [a for a in sys.argv[1:] if a.startswith('t_')]
     os.makedirs(ASSETS, exist_ok=True); make_textures(); trees = export_trees(); pbr_tex = copy_pbr_textures()
     tiles = []

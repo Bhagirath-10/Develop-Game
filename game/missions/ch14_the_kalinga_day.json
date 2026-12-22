@@ -33,7 +33,11 @@
   },
   "availability": {
     "requires": [
-      { "type": "flag", "flag": "ch14_linen_for_the_field.done", "equals": true }
+      {
+        "type": "flag",
+        "flag": "ch14_linen_for_the_field.done",
+        "equals": true
+      }
     ],
     "hours": {
       "from": 4,
@@ -58,7 +62,9 @@
     ],
     "keep_loadout_after": true
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "lent",
   "stages": [
     {
@@ -377,6 +383,80 @@
             "en": "Your warrior bled out on the floor of the chariot.",
             "hi": "तुम्हारा योद्धा रथ के फ़र्श पर लहू बहाते मर गया।"
           }
+        }
+      ],
+      "next": "cut_off"
+    },
+    {
+      "id": "cut_off",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "obj_bolting_team",
+          "npc": "npc_x_kalinga_driver",
+          "model": "chariot_two_horse_pair",
+          "location": "loc_garuda_right_wing_k"
+        },
+        {
+          "do": "start_timer",
+          "timer": "t_cut_off",
+          "seconds": 60
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_cut_off"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "cut_off_catch",
+          "type": "follow",
+          "hud": {
+            "key": "m.ch14_the_kalinga_day.o.cut_off_catch",
+            "en": "A Kalinga team bolts into the enemy. Catch it!",
+            "hi": "कलिंग का रथ शत्रु की ओर भागा। उसे पकड़ो!"
+          },
+          "target": "npc_x_kalinga_driver",
+          "params": {
+            "catch_m": 10,
+            "lost_flag": "ch14.cut_off_escaped",
+            "by_chariot": true
+          },
+          "location": "loc_garuda_right_wing_rear_k"
+        }
+      ],
+      "fail": [
+        {
+          "id": "cut_off_escaped",
+          "when": {
+            "type": "flag",
+            "flag": "ch14.cut_off_escaped",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch14_the_kalinga_day.f.cut_off_escaped",
+            "en": "The team ran into the Pandava line.",
+            "hi": "रथ पांडव पंक्ति में घुस गया।"
+          }
+        },
+        {
+          "id": "cut_off_escaped_late",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_cut_off"
+          },
+          "reason": {
+            "key": "m.ch14_the_kalinga_day.f.cut_off_escaped_late",
+            "en": "The team ran into the Pandava line.",
+            "hi": "रथ पांडव पंक्ति में घुस गया।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "t_cut_off"
         }
       ],
       "next": "to_healers"
@@ -780,6 +860,21 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_cut_off",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        {
+          "speaker": "npc_x_kalinga_rathin",
+          "text": {
+            "en": "That team will drag its driver to death!",
+            "hi": "वे घोड़े अपने सारथी को घसीटकर मार देंगे!"
+          },
+          "mood": "urgent"
+        }
+      ]
     }
   ],
   "medals": [
@@ -820,6 +915,50 @@
       }
     }
   ],
+  "army": {
+    "own": {
+      "side": "kuru",
+      "at": "loc_garuda_right_wing_k",
+      "formation": "garuda",
+      "size": 2405700,
+      "morale": 60,
+      "chariots": 30,
+      "horse": 40,
+      "elephants": 14,
+      "banners": 16
+    },
+    "foe": {
+      "side": "pandava",
+      "at": "loc_vajra_slot_p",
+      "formation": "krauncha",
+      "size": 1530900,
+      "morale": 62,
+      "chariots": 24,
+      "horse": 30,
+      "elephants": 6,
+      "banners": 14
+    },
+    "stages": {
+      "lent": {
+        "state": "camp",
+        "formation": "camp"
+      },
+      "to_wing": "form",
+      "the_order": "form",
+      "clash": "clash",
+      "bhima": {
+        "state": "fall_back",
+        "foe_morale": 80,
+        "fall": 2
+      },
+      "cut_off": {
+        "state": "fall_back",
+        "volleys": "hero"
+      },
+      "to_healers": "hold",
+      "evening": "withdraw"
+    }
+  },
   "rewards": {
     "nishka": 10,
     "xp": 600,
@@ -899,5 +1038,24 @@
       "kind": "design",
       "note": "Places: loc_karna_tent (see ch13_the_camp_ditches_k); loc_garuda_right_wing_k = the right wing of the Kaurava Garuda array, 900 m south-west of settlement kaurava_camp; loc_garuda_right_wing_rear_k = 300 m behind it; loc_kalinga_king_chariot = Shrutayu's chariot at the front of that wing; loc_kaurava_healers = the healers' tents behind the Kaurava line by poi samantapanchaka."
     }
-  ]
+  ],
+  "fail_tips": {
+    "cut_off_escaped": {
+      "en": "Cut across. Do not follow its dust.",
+      "hi": "तिरछा काटो। धूल के पीछे मत चलो।"
+    },
+    "cut_off_escaped_late": {
+      "en": "Cut across. Do not follow its dust.",
+      "hi": "तिरछा काटो। धूल के पीछे मत चलो।"
+    },
+    "left_chariot": {
+      "en": "Stay with your chariot.",
+      "hi": "अपने रथ के पास रहो।"
+    },
+    "order_wrong": {
+      "en": "Say the words in order.",
+      "hi": "शब्द क्रम से बोलो।"
+    }
+  },
+  "est_minutes": 12
 }

@@ -11,6 +11,7 @@
 // Phone first: at most 2 of them near the hero on the phone tier (3 elsewhere), far ones are taken away.
 // ?rides=0 turns them off.
 import * as THREE from 'three';
+import { inPicture } from '../comings.js';
 import { gltfLoader } from '../../gltf.js';
 import { loadHorse, makeHorse, animateHorse, makeChariot, CHARIOT, HORSE_SPEED } from './mount.js';
 import { MOVES, applyPose, skipped } from './body.js';
@@ -30,9 +31,9 @@ const KINDS = {
 };
 // the owners: the body (a built commoner) and the name (rides_words.js NAMES)
 const OWNER = {
-  tether: { body: 'npc_o_bahu', name: 'npc_o_ashvapala', cloth: { Dhoti: [0.55, 0.47, 0.33], Uttariya: [0.3, 0.12, 0.04], Sash: [0.3, 0.12, 0.04] } },
-  rider: { body: 'npc_o_armoury_master', name: 'npc_o_sadi', cloth: { Dhoti: [0.5, 0.44, 0.32], Uttariya: [0.36, 0.03, 0.02], Sash: [0.36, 0.03, 0.02] } },
-  cart: { body: 'npc_o_bahu', name: 'npc_o_shakatika', cloth: { Dhoti: [0.62, 0.58, 0.48], Uttariya: [0.1, 0.16, 0.2], Sash: [0.1, 0.16, 0.2] } },
+  tether: { body: 'npc_x_ride_groom', name: 'npc_o_ashvapala', cloth: { Dhoti: [0.55, 0.47, 0.33], Uttariya: [0.3, 0.12, 0.04], Sash: [0.3, 0.12, 0.04] } },
+  rider: { body: 'npc_x_ride_horseman', name: 'npc_o_sadi', cloth: { Dhoti: [0.5, 0.44, 0.32], Uttariya: [0.36, 0.03, 0.02], Sash: [0.36, 0.03, 0.02] } },
+  cart: { body: 'npc_x_ride_carter', name: 'npc_o_shakatika', cloth: { Dhoti: [0.62, 0.58, 0.48], Uttariya: [0.1, 0.16, 0.2], Sash: [0.1, 0.16, 0.2] } },
 };
 const FAR = 170;                 // further than this from the hero (and not his now): taken away
 const TAKE_HORSE = 2.6, TAKE_CART = 3.4;
@@ -264,7 +265,8 @@ export class Rides {
     this.spawnT -= dt;
     if (this.spawnT <= 0) {
       this.spawnT = 2;
-      for (const R of [...this.list]) if (!R.taken && flatDist(R.x.pos, h.state.pos) > FAR) this.despawn(R);
+      // (only out of the picture: doc 21 G6, looking back at 175 m they are still there)
+      for (const R of [...this.list]) if (!R.taken && flatDist(R.x.pos, h.state.pos) > FAR && !inPicture(h.camera, R.x.pos, 2, FAR * 1.6)) this.despawn(R);
       const quiet = !g || (!g.cine && !(g.autopilot && g.autopilot.on) && !g.inputLocked());
       if (!this.busy && quiet && this.list.length < this.max && h.world.tiles.size) {
         const have = new Set(this.list.map((R) => R.role));

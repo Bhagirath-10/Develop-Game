@@ -68,7 +68,9 @@
     ],
     "keep_loadout_after": true
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "dawn",
   "stages": [
     {
@@ -245,6 +247,18 @@
             "enemy_side": "gandhara",
             "mounted": true
           }
+        },
+        {
+          "id": "captain",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch14_the_eighth_day_p.o.captain",
+            "en": "Optional: unhorse their captain.",
+            "hi": "वैकल्पिक: उनके नायक को घोड़े से गिराओ।"
+          },
+          "target": "obj_gandhara_captain",
+          "count": 1,
+          "optional": true
         }
       ],
       "fail": [
@@ -266,6 +280,113 @@
             "hi": "इरावान के साथ रहो!"
           },
           "warn_seconds": 20
+        }
+      ],
+      "next": "cut_off",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "obj_gandhara_captain",
+          "npc": "npc_x_gandhara_captain",
+          "model": "horseman",
+          "location": "loc_gandhara_horse_k"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "obj_gandhara_captain",
+          "task": "fight_player"
+        }
+      ]
+    },
+    {
+      "id": "cut_off",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_naga_rider_down",
+          "model": "suta_wounded",
+          "location": "loc_field_arrow_carts_k"
+        },
+        {
+          "do": "start_timer",
+          "timer": "t_cut_off",
+          "seconds": 100
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_cut_off"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "cut_off_reach",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch14_the_eighth_day_p.o.cut_off_reach",
+            "en": "Get to him, fast!",
+            "hi": "जल्दी उसके पास पहुँचो!"
+          },
+          "location": "loc_field_arrow_carts_k",
+          "radius_m": 4
+        }
+      ],
+      "fail": [
+        {
+          "id": "cut_off_lost",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_cut_off"
+          },
+          "reason": {
+            "key": "m.ch14_the_eighth_day_p.f.cut_off_lost",
+            "en": "The Gandhara horse rode him down.",
+            "hi": "गांधार घुड़सवारों ने उसे रौंद दिया।"
+          }
+        }
+      ],
+      "next": "cut_off_out"
+    },
+    {
+      "id": "cut_off_out",
+      "checkpoint": false,
+      "on_enter": [],
+      "objectives": [
+        {
+          "id": "cut_off_carry",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch14_the_eighth_day_p.o.cut_off_carry",
+            "en": "A Naga rider is down. Bring him back.",
+            "hi": "एक नाग सवार गिरा है। उसे वापस लाओ।"
+          },
+          "target": "obj_naga_rider_down",
+          "location": "loc_gandhara_horse_k",
+          "radius_m": 15,
+          "count": 1,
+          "params": {
+            "carry": true
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "cut_off_lost",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_cut_off"
+          },
+          "reason": {
+            "key": "m.ch14_the_eighth_day_p.f.cut_off_lost",
+            "en": "The Gandhara horse rode him down.",
+            "hi": "गांधार घुड़सवारों ने उसे रौंद दिया।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "t_cut_off"
         }
       ],
       "next": "the_turn"
@@ -422,7 +543,10 @@
             "type": "npc_hurt_by_player",
             "npc": "npc_o_suketu"
           },
-          { "type": "npc_hurt_by_player", "npc": "npc_x_enemy_searcher" }
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_enemy_searcher"
+          }
         ]
       },
       "reason": {
@@ -687,6 +811,21 @@
           ]
         }
       ]
+    },
+    {
+      "id": "c_cut_off",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        {
+          "speaker": "npc_o_kshema",
+          "text": {
+            "en": "One of the Naga riders is down! Get him!",
+            "hi": "एक नाग सवार गिरा है! उसे उठाओ!"
+          },
+          "mood": "urgent"
+        }
+      ]
     }
   ],
   "medals": [
@@ -720,8 +859,59 @@
         "flag": "ch14.d8_dusk",
         "equals": "helped"
       }
+    },
+    {
+      "id": "captain",
+      "text": {
+        "key": "m.ch14_the_eighth_day_p.medal.captain",
+        "en": "Unhorsed the Gandhara captain",
+        "hi": "गांधार नायक को गिराया"
+      },
+      "check": {
+        "type": "objective_done",
+        "objective": "captain"
+      }
     }
   ],
+  "army": {
+    "own": {
+      "side": "pandava",
+      "at": "loc_naga_horse_p",
+      "formation": "wedge",
+      "size": 1530900,
+      "morale": 64,
+      "chariots": 16,
+      "horse": 70,
+      "elephants": 4,
+      "banners": 12
+    },
+    "foe": {
+      "side": "gandhara",
+      "at": "loc_gandhara_horse_k",
+      "formation": "line",
+      "size": 2405700,
+      "morale": 60,
+      "chariots": 20,
+      "horse": 70,
+      "elephants": 8,
+      "banners": 12
+    },
+    "stages": {
+      "dawn": "form",
+      "charge": "advance",
+      "break_horse": "clash",
+      "cut_off": {
+        "state": "fall_back",
+        "volleys": "hero",
+        "foe_morale": 75
+      },
+      "the_turn": {
+        "state": "fall_back",
+        "foe_morale": 80
+      },
+      "sunset": "withdraw"
+    }
+  },
   "rewards": {
     "nishka": 12,
     "xp": 650,
@@ -774,5 +964,15 @@
       "kind": "design",
       "note": "Places: loc_naga_horse_p = the Naga horse on the right edge of the Pandava line, 700 m east of settlement pandava_camp; loc_gandhara_horse_k = the Gandhara horse on the left of the Kaurava line, 700 m west of settlement kaurava_camp; loc_vajra_slot_p (see ch14_the_first_morning_p); loc_shakuni_tent = Shakuni's tent in settlement kaurava_camp; loc_kurukshetra_middle = the open ground between the armies by poi samantapanchaka."
     }
-  ]
+  ],
+  "fail_tips": {
+    "cut_off_lost": {
+      "en": "Ride to him first. Fight later.",
+      "hi": "पहले उसके पास जाओ। लड़ाई बाद में।"
+    },
+    "left_behind": {
+      "en": "Ride with the Naga horse.",
+      "hi": "नाग घुड़सेना के साथ चलो।"
+    }
+  }
 }

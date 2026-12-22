@@ -78,7 +78,9 @@
     "skip_after_fails": 0,
     "on_death": "wake_at_healer"
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "take_herd",
   "stages": [
     {
@@ -204,6 +206,74 @@
               "torch"
             ]
           }
+        }
+      ],
+      "next": "rustler"
+    },
+    {
+      "id": "rustler",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "rustler",
+          "npc": "npc_x_cattle_rustler",
+          "model": "farmer_poor",
+          "location": "loc_kuru_pasture"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "rustler",
+          "task": "flee"
+        },
+        {
+          "do": "start_timer",
+          "timer": "rustler_fast",
+          "seconds": 40
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_rustler"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "catch_rustler",
+          "type": "follow",
+          "target": "npc_x_cattle_rustler",
+          "location": "loc_kuru_pasture_barley",
+          "radius_m": 4,
+          "hud": {
+            "key": "m.side_job_gopa.o.catch_rustler",
+            "en": "In the wolf-noise a man cut a cow loose! Catch him.",
+            "hi": "भेड़ियों के शोर में एक आदमी गाय खोल ले गया! पकड़ो।"
+          },
+          "params": {
+            "catch": true,
+            "lose_distance_m": 160,
+            "lost_flag": "job.gopa.rustled"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "rustled",
+          "when": {
+            "type": "flag",
+            "flag": "job.gopa.rustled",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.side_job_gopa.f.rustled",
+            "en": "A king's cow is gone with the rustler.",
+            "hi": "राजा की एक गाय चोर के साथ चली गई।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "rustler_fast"
         }
       ],
       "next": "bring_in"
@@ -407,6 +477,22 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_rustler",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_x_herd_chief_vatsa",
+          "mood": "angry",
+          "text": {
+            "key": "d.side_job_gopa.c_rustler.1",
+            "en": "The wolves were his cover! The brindled cow, there!",
+            "hi": "भेड़िए उसकी आड़ थे! वह चितकबरी गाय, वहाँ!"
+          }
+        }
+      ]
     }
   ],
   "medals": [
@@ -445,11 +531,28 @@
           }
         ]
       }
+    },
+    {
+      "id": "rustler_fast",
+      "text": {
+        "key": "m.side_job_gopa.medal.rustler_fast",
+        "en": "Catch the rustler within 40 seconds.",
+        "hi": "चोर को 40 सेकंड में पकड़ो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "timer_expired",
+            "timer": "rustler_fast"
+          }
+        ]
+      }
     }
   ],
   "rewards": {
-    "krishnala": 80,
-    "xp": 30,
+    "krishnala": 120,
+    "xp": 45,
     "skill_xp": {
       "bala": 15,
       "mriga": 10,
@@ -507,6 +610,17 @@
     {
       "kind": "design",
       "note": "Places: loc_kuru_goshtha = settlement kuru_goshtha; new loc_kuru_pasture = grazing ground by an old tank 1 km west of kuru_goshtha; new loc_kuru_pasture_barley = barley field at the north edge of that ground."
+    },
+    {
+      "kind": "design",
+      "note": "Wave 8 twist: a rustler uses the wolves as cover and cuts a cow loose."
     }
-  ]
+  ],
+  "fail_tips": {
+    "rustled": {
+      "key": "m.side_job_gopa.tip.rustled",
+      "en": "Run him down before the barley.",
+      "hi": "जौ के खेत से पहले उसे पकड़ो।"
+    }
+  }
 }
