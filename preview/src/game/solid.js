@@ -34,7 +34,7 @@ export class Solid {
   // c: { state, hero, world, game(), ctl(), npcs(), floorAt(p, y) }
   constructor(c) {
     this.c = c; this.on = true; this.ray = new THREE.Raycaster(); this.ray.firstHitOnly = true;
-    this.bodies = []; this.caps = []; this.last = new WeakMap(); this.turn = 0; this.wasCine = false; this.ms = 0; this.steps = 0;
+    this.bodies = []; this.caps = []; this.cap1 = {}; this.last = new WeakMap(); this.turn = 0; this.wasCine = false; this.ms = 0; this.steps = 0;
     this.counts = { eased: 0, placed: 0, laid: 0, wall: 0 };
   }
 
@@ -84,13 +84,14 @@ export class Solid {
     for (let i = 0; i < list.length; i++) {
       const B = list[i]; if (B.ref === opts.self || B.hiddenBody || B.fly || (B.kind === 'hero' && B.seated)) continue;
       if (Math.abs(B.pos.x - p.x) > 5 || Math.abs(B.pos.z - p.z) > 5) continue;
-      const cb = capsule(B, this.caps[i] || (this.caps[i] = {}));
+      const cb = capsule(B, this.cap1);
       if (segDist(_a, _b, cb.a, cb.b, _c, _d) < R_PERSON + cb.r + GAP) return false;
     }
     return true;
   }
   // the bodies now (listed once a frame by step; anew when asked between frames: a spawn, a teleport)
-  fresh() { if (this.stamp !== this.c.frame()) { this.stamp = this.c.frame(); listBodies(this.c, RANGE + 20, this.bodies); } return this.bodies; }
+  // (a list of its own: step() walks this.bodies while it asks)
+  fresh() { if (this.stamp !== this.c.frame() || !this.all) { this.stamp = this.c.frame(); listBodies(this.c, RANGE + 20, this.all || (this.all = [])); } return this.all; }
   stale() { this.stamp = -1; }
   safeSpot(p, opts = {}) {
     const w = this.c.world; const q = p.clone(); const maxR = opts.maxR ?? 6;
@@ -139,7 +140,7 @@ export class Solid {
   step(dt) {
     if (!this.on || !(dt > 0)) return;
     const t0 = performance.now(); const g = this.c.game(); const cine = !!(g && g.cine); this.now = (this.now || 0) + dt;
-    this.stamp = this.c.frame(); const list = listBodies(this.c, RANGE, this.bodies); const caps = this.caps;
+    this.stamp = -1; const list = listBodies(this.c, RANGE, this.bodies); const caps = this.caps;
     for (let i = 0; i < list.length; i++) caps[i] = capsule(list[i], caps[i] || {});
     const hero = list[0]; if (hero.fly) { this.wasCine = cine; return; }
     // 1. a body that was put somewhere (not walked there), a new one, everyone when a cutscene ends: a free spot
@@ -155,7 +156,6 @@ export class Solid {
         this.stale();
         const o = { self: B.ref, props: !B.atStall };
         if (!this.clearAt(B.pos, o)) { const q = this.safeSpot(B.pos, { ...o, maxR: 5 }); if (q.distanceToSquared(B.pos) > 1e-6) { this.put(B, q.x, q.z); caps[i] = capsule(B, caps[i]); this.counts.placed++; } }
-        this.stamp = this.c.frame();
       }
       if (was) { was.x = B.pos.x; was.z = B.pos.z; } else this.last.set(B.ref, { x: B.pos.x, z: B.pos.z });
     }
