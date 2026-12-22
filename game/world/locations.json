@@ -1065,7 +1065,7 @@
    },
    "offset_m": [-200, -70],
    "kind": "road",
-   "chapters": [18, 18],
+   "chapters": [7, 18],
    "note": "Between the sea gate and the shore road; flooded in ch18. [EPIC] the sea takes Dwaraka; place [DESIGN]"
   },
   {
@@ -1079,7 +1079,7 @@
    },
    "offset_m": [0, 0],
    "kind": "gate",
-   "chapters": [18, 18],
+   "chapters": [7, 18],
    "note": "[EPIC]"
   },
   {
@@ -5725,6 +5725,20 @@
   "kind": "camp",
   "chapters": [11, 12],
   "note": "Side work in the exile years: hunters from the city with nets. [DESIGN]"
+ },
+ {
+  "id": "loc_sea_road_post",
+  "name": {
+   "en": "Turning post on the sea road",
+   "hi": "समुद्र-मार्ग का मोड़-खंभा"
+  },
+  "at": {
+   "poi": "sea_gate"
+  },
+  "offset_m": [-420, -90],
+  "kind": "road",
+  "chapters": [7, 9],
+  "note": "Side work: the turning post of the race on the shore road outside Dwaraka. [DESIGN]"
  }
 ]
 }

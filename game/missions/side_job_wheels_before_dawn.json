@@ -565,6 +565,74 @@
       "next": [
         {
           "if": {
+            "type": "all",
+            "of": [
+              {
+                "type": "flag",
+                "flag": "act.searoad.friend",
+                "equals": true
+              },
+              {
+                "type": "not",
+                "of": [
+                  {
+                    "type": "flag",
+                    "flag": "job.pin.vrishni",
+                    "equals": true
+                  }
+                ]
+              }
+            ]
+          },
+          "goto": "vrishni"
+        },
+        {
+          "if": {
+            "type": "flag",
+            "flag": "job.pin.dry",
+            "equals": true
+          },
+          "goto": "grease"
+        },
+        {
+          "goto": "two_wheels"
+        }
+      ]
+    },
+    {
+      "id": "vrishni",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "vrishni",
+          "npc": "npc_x_driver_vrishni",
+          "model": "suta_red",
+          "location": "loc_kaurava_stores"
+        },
+        {
+          "do": "set_flag",
+          "flag": "job.pin.vrishni",
+          "value": true
+        }
+      ],
+      "objectives": [
+        {
+          "id": "friend",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_job_wheels_before_dawn.o.friend",
+            "en": "A Vrishni driver asks for you.",
+            "hi": "एक वृष्णि सारथी तुम्हें पूछता है।"
+          },
+          "target": "npc_x_driver_vrishni",
+          "params": {
+            "conversation": "c_vrishni"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
             "type": "flag",
             "flag": "job.pin.dry",
             "equals": true
@@ -1088,6 +1156,40 @@
             "key": "d.side_job_wheels_before_dawn.c_again.3",
             "en": "Show me the worst one.",
             "hi": "सबसे बुरा वाला दिखाओ।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_vrishni",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_driver_vrishni",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_job_wheels_before_dawn.c_vrishni.1",
+            "en": "Two pins, I said. When you need them. Good bronze, from Dwaraka.",
+            "hi": "कहा था न, दो कीलें। जब ज़रूरत हो। अच्छा काँसा, द्वारका का।"
+          },
+          "anim": "give"
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_job_wheels_before_dawn.c_vrishni.2",
+            "en": "The sea road. You laughed at me there.",
+            "hi": "समुद्र-मार्ग। वहाँ तुम मुझ पर हँसे थे।"
+          }
+        },
+        {
+          "speaker": "npc_x_driver_vrishni",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_job_wheels_before_dawn.c_vrishni.3",
+            "en": "Here nobody races. We only go out, and count who comes back.",
+            "hi": "यहाँ कोई दौड़ नहीं। बस जाते हैं, और गिनते हैं कौन लौटा।"
           }
         }
       ]
