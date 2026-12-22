@@ -210,7 +210,7 @@ async function run(name, opts) {
     await waitMode('play');
     await sleep(800);
     const rec2 = await MD('record', [FIRST]);
-    check('after the title and Continue: the stacked medals are kept', rec2 && rec2.medals.length === 2, rec2);
+    check('after the title and Continue: the stacked medals are kept', rec2 && rec2.medals.length === 3, rec2);
     const n3 = await waitNext('Continue (resume)');
     check('Continue: the Next card comes when not in a mission', n3 && n3.why === 'resume', n3 && n3.why);
     await shot('next_resume', 'the Next card on Continue');
