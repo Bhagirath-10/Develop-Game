@@ -392,7 +392,7 @@ const cost = { ms: 0, last: 0, made: 0, slice: 0 }; export const layCost = () =>
 const BODY = new WeakMap();                          // the body's own full garment mesh -> Map(key -> its lines)
 // the body is read in one go (it stands in the riding pose for that moment only), all the rest works on the copies
 function layOne(rig, g, { sd, legs, want, k }) {
-  sitHeight(rig); const o = g.o, own = g.own, extra = o.name === 'far_body' ? 0.012 : 0;
+  sitHeight(rig); const o = g.o, own = g.own, extra = o.name === 'far_body' ? 0.022 : 0;
   const id = rig.garment[0].own; let m = BODY.get(id); if (!m) BODY.set(id, (m = new Map()));
   const put = holdStill(rig, legs); let C, now = null, F = m.get(want);
   try {
