@@ -1,0 +1,1114 @@
+{
+ "started": "2026-12-22T11:43:23.337Z",
+ "lang": "en",
+ "vp": {
+  "width": 800,
+  "height": 360
+ },
+ "checks": [
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [
+  {
+   "file": "o_en_001_loading.jpg",
+   "note": "the first launch",
+   "wall": 5,
+   "screen": {
+    "buttons": []
+   }
+  },
+  {
+   "file": "o_en_002_who.jpg",
+   "note": "the first screen",
+   "wall": 36,
+   "screen": {
+    "buttons": []
+   }
+  },
+  {
+   "file": "o_en_003_title.jpg",
+   "note": "the title",
+   "wall": 84,
+   "screen": {
+    "buttons": []
+   }
+  },
+  {
+   "file": "o_en_004_menu.jpg",
+   "note": "the menu",
+   "wall": 126,
+   "screen": {
+    "buttons": []
+   }
+  },
+  {
+   "file": "o_en_005_cold1.jpg",
+   "note": "the opening: cold1: Three beaten men want revenge. One goes in. Two guard the gate.",
+   "wall": 174,
+   "screen": {
+    "buttons": []
+   }
+  },
+  {
+   "file": "o_en_006_cold2.jpg",
+   "note": "the opening: cold2: Three beaten men want revenge. One goes in. Two guard the gate.",
+   "wall": 199,
+   "screen": {
+    "buttons": []
+   }
+  },
+  {
+   "file": "o_en_007_gate0.jpg",
+   "note": "the first control",
+   "wall": 244,
+   "screen": {
+    ".g-objective": {
+     "t": "Hold the gate",
+     "pct": 0.7
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Block 620,288 56",
+     "third:Kick 728,180 56",
+     "dodge:Roll 536,286 56"
+    ]
+   }
+  },
+  {
+   "file": "o_en_008_gate_hint_1.jpg",
+   "note": "Tap Roll to dodge: 2 up, prana 100, 14.9 s",
+   "wall": 339,
+   "screen": {
+    ".g-objective": {
+     "t": "Hold the gate",
+     "pct": 0.7
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Block 620,288 56",
+     "third:Kick 728,180 56",
+     "dodge:Roll 536,286 56"
+    ]
+   }
+  },
+  {
+   "file": "o_en_009_gate_fight_6.jpg",
+   "note": "2 up, prana 85, 19.8 s",
+   "wall": 388,
+   "screen": {
+    ".g-objective": {
+     "t": "Hold the gate",
+     "pct": 0.7
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Block 620,288 56",
+     "third:Kick 728,180 56",
+     "dodge:Roll 536,286 56"
+    ]
+   }
+  },
+  {
+   "file": "o_en_010_gate_hint_2.jpg",
+   "note": "Hold Strike: a hard blow: 3 up, prana 78, 34.5 s",
+   "wall": 496,
+   "screen": {
+    ".g-objective": {
+     "t": "Hold the gate",
+     "pct": 0.7
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Block 620,288 56",
+     "third:Kick 728,180 56",
+     "dodge:Roll 536,286 56"
+    ]
+   }
+  },
+  {
+   "file": "o_en_011_gate_fight_16.jpg",
+   "note": "2 up, prana 39, 45.2 s",
+   "wall": 587,
+   "screen": {
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Block 620,288 56",
+     "third:Kick 728,180 56",
+     "dodge:Roll 536,286 56"
+    ]
+   }
+  },
+  {
+   "file": "o_en_012_cold3.jpg",
+   "note": "the opening: cold3: “I have no bow. Look! Please, let me go.”",
+   "wall": 619,
+   "screen": {
+    "buttons": []
+   }
+  },
+  {
+   "file": "o_en_013_cold4.jpg",
+   "note": "the opening: cold4: Once he only carried bows. How did he come to this gate?",
+   "wall": 655,
+   "screen": {
+    "buttons": []
+   }
+  },
+  {
+   "file": "o_en_014_title_card.jpg",
+   "note": "the opening: title_card: Once he only carried bows. How did he come to this gate?",
+   "wall": 675,
+   "screen": {
+    "buttons": []
+   }
+  },
+  {
+   "file": "o_en_015_years.jpg",
+   "note": "the opening: years: Once he only carried bows. How did he come to this gate?",
+   "wall": 690,
+   "screen": {
+    "buttons": []
+   }
+  },
+  {
+   "file": "o_en_016_intro1.jpg",
+   "note": "the opening: intro1: Long before the great war, the Kurus ruled from Hastinapura.",
+   "wall": 711,
+   "screen": {
+    "buttons": []
+   }
+  },
+  {
+   "file": "o_en_017_intro2.jpg",
+   "note": "the opening: intro2: King Pandu was dead. Blind Dhritarashtra sat on the throne.",
+   "wall": 743,
+   "screen": {
+    "buttons": []
+   }
+  },
+  {
+   "file": "o_en_018_intro3.jpg",
+   "note": "the opening: intro3: His hundred sons and the five sons of Pandu grew up together.",
+   "wall": 780,
+   "screen": {
+    "buttons": []
+   }
+  },
+  {
+   "file": "o_en_019_intro4.jpg",
+   "note": "the opening: intro4: Bhishma found them a great teacher of arms: Drona.",
+   "wall": 820,
+   "screen": {
+    "buttons": []
+   }
+  },
+  {
+   "file": "o_en_020_intro5.jpg",
+   "note": "the opening: intro5: At Drona's school the princes learn the bow. Someone carries their bows.",
+   "wall": 856,
+   "screen": {
+    "buttons": []
+   }
+  },
+  {
+   "file": "o_en_021_intro6.jpg",
+   "note": "the opening: intro6: That is you. A nobody. But in this age, you can rise.",
+   "wall": 891,
+   "screen": {
+    "buttons": []
+   }
+  },
+  {
+   "file": "o_en_022_ch01_card.jpg",
+   "note": "chapter 1: the start card",
+   "wall": 948,
+   "screen": {
+    ".g-sub": {
+     "t": "Armoury master: You are the new boy? Good. Take the bows to the range.Tap: next",
+     "pct": 10.1
+    },
+    ".g-card": {
+     "t": "Chapter 1 · The School of ArmsThe School of ArmsCarry the bows, hide a target, earn a horse.About 8 min",
+     "pct": 20.8
+    },
+    "buttons": []
+   }
+  },
+  {
+   "file": "o_en_023_ch01_talk1.jpg",
+   "note": "the first talk",
+   "wall": 959,
+   "screen": {
+    ".g-sub": {
+     "t": "Armoury master: You are the new boy? Good. Take the bows to the range.Tap: next",
+     "pct": 10.1
+    },
+    ".g-card": {
+     "t": "Chapter 1 · The School of ArmsThe School of ArmsCarry the bows, hide a target, earn a horse.About 8 min",
+     "pct": 20.8
+    },
+    "buttons": []
+   }
+  },
+  {
+   "file": "o_en_024_ch01_talk2.jpg",
+   "note": "the first talk",
+   "wall": 982,
+   "screen": {
+    ".g-sub": {
+     "t": "Armoury master: You are the new boy? Good. Take the bows to the range.Tap: next",
+     "pct": 10.1
+    },
+    ".g-card": {
+     "t": "Chapter 1 · The School of ArmsThe School of ArmsCarry the bows, hide a target, earn a horse.About 8 min",
+     "pct": 20.8
+    },
+    "buttons": []
+   }
+  },
+  {
+   "file": "o_en_025_ch01_talk3.jpg",
+   "note": "the first talk",
+   "wall": 1005,
+   "screen": {
+    ".g-sub": {
+     "t": "Armoury master: You are the new boy? Good. Take the bows to the range.Tap: next",
+     "pct": 10.1
+    },
+    ".g-card": {
+     "t": "Chapter 1 · The School of ArmsThe School of ArmsCarry the bows, hide a target, earn a horse.About 8 min",
+     "pct": 20.8
+    },
+    "buttons": []
+   }
+  },
+  {
+   "file": "o_en_026_ch01_bows.jpg",
+   "note": "the first goal",
+   "wall": 1140,
+   "screen": {
+    ".g-objective": {
+     "t": "Take the bows to the range · 121 m",
+     "pct": 1.7
+    },
+    ".g-sub": {
+     "t": "Armoury master: Drona came here poor. Now Bhishma himself pays him.",
+     "pct": 7.2
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "context:Talk 622,182 72",
+     "weapon:Weapon 62,12 46",
+     "satchel:Bag 536,12 46",
+     "whistle:Whistle 588,12 46",
+     "more: 640,12 46"
+    ]
+   }
+  },
+  {
+   "file": "o_en_027_ch01_walk.jpg",
+   "note": "the walk with the bows",
+   "wall": 1260,
+   "screen": {
+    ".g-objective": {
+     "t": "Take the bows to the range · 105 m",
+     "pct": 1.7
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "context:Talk 622,182 72",
+     "weapon:Weapon 62,12 46",
+     "satchel:Bag 536,12 46",
+     "whistle:Whistle 588,12 46",
+     "more: 640,12 46"
+    ]
+   }
+  },
+  {
+   "file": "o_en_028_ch01_bird.jpg",
+   "note": "the second goal: the bird",
+   "wall": 1294,
+   "screen": {
+    ".g-objective": {
+     "t": "Put the bird up. Stay unseen. · 59 m",
+     "pct": 1.7
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "context:Gesture 622,182 72",
+     "weapon:Weapon 62,12 46",
+     "satchel:Bag 536,12 46",
+     "whistle:Whistle 588,12 46",
+     "more: 640,12 46"
+    ]
+   }
+  },
+  {
+   "file": "o_en_029_ch01_bird2.jpg",
+   "note": "after walking straight to the tree",
+   "wall": 1490,
+   "screen": {
+    ".g-sub": {
+     "t": "Drona: Aim at the bird. Wait for my word. Yudhishthira, what do you see?Tap: next",
+     "pct": 9.8
+    },
+    "buttons": []
+   }
+  },
+  {
+   "file": "o_en_030_ch01_archery.jpg",
+   "note": "the bow lesson: the buttons",
+   "wall": 1507,
+   "screen": {
+    ".g-objective": {
+     "t": "Hit the straw targets (3 of 5)",
+     "pct": 1.4
+    },
+    ".g-sub": {
+     "t": "Kripa: Feet apart. Draw to the ear. Breathe out, let go.",
+     "pct": 5.8
+    },
+    "buttons": [
+     "weapon:Weapon 62,12 46",
+     "satchel:Bag 536,12 46",
+     "whistle:Whistle 588,12 46",
+     "more: 640,12 46"
+    ]
+   }
+  },
+  {
+   "file": "o_en_031_ch01_done.jpg",
+   "note": "mission complete",
+   "wall": 1727,
+   "screen": {
+    ".g-sub": {
+     "t": "Armoury master: Two of them, and you still stand. Good.",
+     "pct": 7.2
+    },
+    ".g-next": {
+     "t": "ANext: The Dog and the Archer · 116 m",
+     "pct": 2.1
+    },
+    ".g-feed": {
+     "t": "Respect +1: House of Pandu",
+     "pct": 2.5
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "context:Talk 622,182 72",
+     "weapon:Weapon 62,12 46",
+     "satchel:Bag 484,12 46",
+     "whistle:Whistle 536,12 46",
+     "more: 640,12 46",
+     "patra:Patra1 588,12 46"
+    ]
+   }
+  },
+  {
+   "file": "o_en_032_free1.jpg",
+   "note": "free roam, 0 s after Continue",
+   "wall": 1793,
+   "screen": {
+    ".g-sub": {
+     "t": "Armoury master: Two of them, and you still stand. Good.",
+     "pct": 7.2
+    },
+    ".g-next": {
+     "t": "ANext: The Dog and the Archer · 116 m",
+     "pct": 2.1
+    },
+    "buttons": [
+     "attack:Strike 700,260 72",
+     "second:Sneak 620,288 56",
+     "third:Jump 728,180 56",
+     "context:Talk 622,182 72",
+     "weapon:Weapon 62,12 46",
+     "satchel:Bag 484,12 46",
+     "whistle:Whistle 536,12 46",
+     "more: 640,12 46",
+     "patra:Patra1 588,12 46"
+    ]
+   }
+  },
+  {
+   "file": "o_en_033_free2.jpg",
+   "note": "free roam, 2 s after Continue",
+   "wall": 1835,
+   "screen": {
+    "[data-ui=\"mission_card\"]": {
+     "t": "Mission completeThe School of ArmsGoldHit with all five arrowsNewPlace the bird unseenNewWin the scuffle in 40 secondsNew+1 Nishka+5 Dharma+120 XP+1 ItemChapter 10 / 5Story 0.1%ReplayContinue",
+     "pct": 87.3
+    },
+    ".g-screen": {
+     "t": "Mission completeThe School of ArmsGoldHit with all five arrowsNewPlace the bird unseenNewWin the scuffle in 40 secondsNew+1 Nishka+5 Dharma+120 XP+1 ItemChapter 10 / 5Story 0.1%ReplayContinue",
+     "pct": 100
+    },
+    "buttons": []
+   }
+  },
+  {
+   "file": "o_en_034_free_ride.jpg",
+   "note": "riding into the town",
+   "wall": 2234,
+   "screen": {
+    "[data-ui=\"mission_card\"]": {
+     "t": "Mission completeThe School of ArmsGoldHit with all five arrowsNewPlace the bird unseenNewWin the scuffle in 40 secondsNew+1 Nishka+5 Dharma+120 XP+1 ItemChapter 11 / 5Story 0.6%ReplayContinue",
+     "pct": 87.3
+    },
+    ".g-screen": {
+     "t": "Mission completeThe School of ArmsGoldHit with all five arrowsNewPlace the bird unseenNewWin the scuffle in 40 secondsNew+1 Nishka+5 Dharma+120 XP+1 ItemChapter 11 / 5Story 0.6%ReplayContinue",
+     "pct": 100
+    },
+    "buttons": []
+   }
+  }
+ ],
+ "errors": [],
+ "missions": [],
+ "times": {
+  "first_screen_s": 6,
+  "ready_s": 89,
+  "opening_plan": {
+   "cold": [
+    6.5,
+    6.5,
+    6.5,
+    6.5
+   ],
+   "cards": 7.3999999999999995,
+   "intro": [
+    6.5,
+    6.5,
+    6.5,
+    6.5,
+    6.5,
+    6.5
+   ],
+   "loading": 0.8,
+   "fight": 90
+  }
+ },
+ "coldFight": {
+  "why": "held",
+  "t": 51.4,
+  "waves": 3,
+  "downs": 6,
+  "landed": 15,
+  "minHp": 39,
+  "taps": 16,
+  "wall_s": 384
+ },
+ "walkBows": {
+  "from": 121,
+  "to": 105,
+  "secs": 12,
+  "fail": false,
+  "stage": "carry_bows"
+ },
+ "naiveSneak": {
+  "from": 59,
+  "to": 23,
+  "secs": 42,
+  "fail": false,
+  "stage": "the_test"
+ },
+ "archButtons": [
+  "weapon:Weapon 62,12 46",
+  "satchel:Bag 536,12 46",
+  "whistle:Whistle 588,12 46",
+  "more: 640,12 46"
+ ],
+ "freeLog": [
+  {
+   "t": 0.8,
+   "m": null,
+   "s": null,
+   "kind": "teaser",
+   "text": "New mission · Chapter 1 | The School of Arms | Carry the bows, hide a target, earn a horse. | Go to A · Armoury of the school"
+  },
+  {
+   "t": 11.5,
+   "m": null,
+   "s": null,
+   "kind": "objective",
+   "text": "Hold the gate"
+  },
+  {
+   "t": 11.5,
+   "m": null,
+   "s": null,
+   "kind": "line",
+   "text": "They come! Hold the gate!",
+   "who": "npc_kripa",
+   "secs": 3,
+   "k": "cold"
+  },
+  {
+   "t": 15.3,
+   "m": null,
+   "s": null,
+   "kind": "hint",
+   "text": "Tap Strike"
+  },
+  {
+   "t": 22.8,
+   "m": null,
+   "s": null,
+   "kind": "line",
+   "text": "More of them! Stand firm!",
+   "who": "npc_kripa",
+   "secs": 2.5,
+   "k": "cold"
+  },
+  {
+   "t": 26.4,
+   "m": null,
+   "s": null,
+   "kind": "hint",
+   "text": "Tap Roll to dodge"
+  },
+  {
+   "t": 46,
+   "m": null,
+   "s": null,
+   "kind": "hint",
+   "text": "Hold Strike: a hard blow"
+  },
+  {
+   "t": 60.2,
+   "m": null,
+   "s": null,
+   "kind": "line",
+   "text": "The gate holds. Stay here.",
+   "who": "npc_kripa",
+   "secs": 2.6,
+   "k": "cold"
+  },
+  {
+   "t": 63.4,
+   "m": null,
+   "s": null,
+   "kind": "feed",
+   "text": "Someone nearby needs help — blue mark"
+  },
+  {
+   "t": 133.3,
+   "m": "ch01_school_of_arms",
+   "s": null,
+   "kind": "card",
+   "text": "The School of Arms | Carry the bows, hide a target, earn a horse."
+  },
+  {
+   "t": 133.3,
+   "m": "ch01_school_of_arms",
+   "s": "intro",
+   "kind": "line",
+   "text": "You are the new boy? Good. Take the bows to the range.",
+   "who": "npc_o_armoury_master",
+   "secs": 5.1,
+   "conv": "c_intro",
+   "k": "cutscene"
+  },
+  {
+   "t": 133.3,
+   "m": "ch01_school_of_arms",
+   "s": "intro",
+   "kind": "objective",
+   "text": "Listen to the armoury master"
+  },
+  {
+   "t": 138.4,
+   "m": "ch01_school_of_arms",
+   "s": "intro",
+   "kind": "line",
+   "text": "Yes, master.",
+   "who": "p_sainik",
+   "secs": 2.1,
+   "conv": "c_intro",
+   "k": "cutscene"
+  },
+  {
+   "t": 140.5,
+   "m": "ch01_school_of_arms",
+   "s": "intro",
+   "kind": "line",
+   "text": "Walk with me. Keep your eyes down near the princes.",
+   "who": "npc_o_armoury_master",
+   "secs": 4.5,
+   "conv": "c_intro",
+   "k": "cutscene"
+  },
+  {
+   "t": 145,
+   "m": "ch01_school_of_arms",
+   "s": "carry_bows",
+   "kind": "hint",
+   "text": "Walk while carrying"
+  },
+  {
+   "t": 145,
+   "m": "ch01_school_of_arms",
+   "s": "carry_bows",
+   "kind": "line",
+   "text": "Drona came here poor. Now Bhishma himself pays him.",
+   "who": "npc_o_armoury_master",
+   "secs": 4.199999999999999,
+   "conv": "c_walk_talk",
+   "k": "scripted"
+  },
+  {
+   "t": 145,
+   "m": "ch01_school_of_arms",
+   "s": "carry_bows",
+   "kind": "objective",
+   "text": "Take the bows to the range"
+  },
+  {
+   "t": 149.2,
+   "m": "ch01_school_of_arms",
+   "s": "carry_bows",
+   "kind": "line",
+   "text": "The tall quiet one is Arjuna. Drona loves him most.",
+   "who": "npc_o_armoury_master",
+   "secs": 4.5,
+   "conv": "c_walk_talk",
+   "k": "scripted"
+  },
+  {
+   "t": 153.8,
+   "m": "ch01_school_of_arms",
+   "s": "carry_bows",
+   "kind": "line",
+   "text": "The big one is Bhima. If he wants food, feed him.",
+   "who": "npc_o_armoury_master",
+   "secs": 4.8,
+   "conv": "c_walk_talk",
+   "k": "scripted"
+  },
+  {
+   "t": 236.2,
+   "m": "ch01_school_of_arms",
+   "s": "carry_bows",
+   "kind": "toast",
+   "text": "✓"
+  },
+  {
+   "t": 236.2,
+   "m": "ch01_school_of_arms",
+   "s": "set_target",
+   "kind": "toast",
+   "text": "Checkpoint"
+  },
+  {
+   "t": 236.2,
+   "m": "ch01_school_of_arms",
+   "s": "set_target",
+   "kind": "line",
+   "text": "Boy. Put this wooden bird on that high branch.",
+   "who": "npc_drona",
+   "secs": 4.199999999999999,
+   "conv": "c_secret_order",
+   "k": "scripted"
+  },
+  {
+   "t": 236.2,
+   "m": "ch01_school_of_arms",
+   "s": "set_target",
+   "kind": "objective",
+   "text": "Put the bird up. Stay unseen."
+  },
+  {
+   "t": 240.4,
+   "m": "ch01_school_of_arms",
+   "s": "set_target",
+   "kind": "line",
+   "text": "The princes must not see. A known test is no test.",
+   "who": "npc_drona",
+   "secs": 4.8,
+   "conv": "c_secret_order",
+   "k": "scripted"
+  },
+  {
+   "t": 290.1,
+   "m": "ch01_school_of_arms",
+   "s": "set_target",
+   "kind": "toast",
+   "text": "✓"
+  },
+  {
+   "t": 290.1,
+   "m": "ch01_school_of_arms",
+   "s": "the_test",
+   "kind": "line",
+   "text": "Aim at the bird. Wait for my word. Yudhishthira, what do you see?",
+   "who": "npc_drona",
+   "secs": 5.4,
+   "conv": "c_the_test",
+   "k": "cutscene"
+  },
+  {
+   "t": 290.1,
+   "m": "ch01_school_of_arms",
+   "s": "the_test",
+   "kind": "objective",
+   "text": "Watch the test"
+  },
+  {
+   "t": 295.7,
+   "m": "ch01_school_of_arms",
+   "s": "the_test",
+   "kind": "line",
+   "text": "The tree, teacher. You, my brothers, and the bird.",
+   "who": "npc_yudhishthira",
+   "secs": 4.199999999999999,
+   "conv": "c_the_test",
+   "k": "cutscene"
+  },
+  {
+   "t": 299.9,
+   "m": "ch01_school_of_arms",
+   "s": "the_test",
+   "kind": "line",
+   "text": "Stand aside. You will not hit it.",
+   "who": "npc_drona",
+   "secs": 3.6,
+   "conv": "c_the_test",
+   "k": "cutscene"
+  },
+  {
+   "t": 303.5,
+   "m": "ch01_school_of_arms",
+   "s": "the_test",
+   "kind": "line",
+   "text": "The others answer the same. Each is sent away.",
+   "who": "narrator",
+   "secs": 4.199999999999999,
+   "conv": "c_the_test",
+   "k": "cutscene"
+  },
+  {
+   "t": 307.7,
+   "m": "ch01_school_of_arms",
+   "s": "the_test",
+   "kind": "line",
+   "text": "Arjuna. What do you see?",
+   "who": "npc_drona",
+   "secs": 3,
+   "conv": "c_the_test",
+   "k": "cutscene"
+  },
+  {
+   "t": 310.7,
+   "m": "ch01_school_of_arms",
+   "s": "the_test",
+   "kind": "line",
+   "text": "Only the bird. Not the tree, not you.",
+   "who": "npc_arjuna",
+   "secs": 3.9,
+   "conv": "c_the_test",
+   "k": "cutscene"
+  },
+  {
+   "t": 314.6,
+   "m": "ch01_school_of_arms",
+   "s": "the_test",
+   "kind": "line",
+   "text": "Tell me about the bird.",
+   "who": "npc_drona",
+   "secs": 3,
+   "conv": "c_the_test",
+   "k": "cutscene"
+  },
+  {
+   "t": 317.6,
+   "m": "ch01_school_of_arms",
+   "s": "the_test",
+   "kind": "line",
+   "text": "I see only its head.",
+   "who": "npc_arjuna",
+   "secs": 3,
+   "conv": "c_the_test",
+   "k": "cutscene"
+  },
+  {
+   "t": 320.6,
+   "m": "ch01_school_of_arms",
+   "s": "the_test",
+   "kind": "line",
+   "text": "Shoot.",
+   "who": "npc_drona",
+   "secs": 2,
+   "conv": "c_the_test",
+   "k": "cutscene"
+  },
+  {
+   "t": 322.6,
+   "m": "ch01_school_of_arms",
+   "s": "the_test",
+   "kind": "line",
+   "text": "The bird's head falls. Drona embraces his pupil.",
+   "who": "narrator",
+   "secs": 3.9,
+   "conv": "c_the_test",
+   "k": "cutscene"
+  },
+  {
+   "t": 326.5,
+   "m": "ch01_school_of_arms",
+   "s": "practice",
+   "kind": "toast",
+   "text": "Checkpoint"
+  },
+  {
+   "t": 326.5,
+   "m": "ch01_school_of_arms",
+   "s": "practice",
+   "kind": "line",
+   "text": "You kept the secret well. Five arrows are yours.",
+   "who": "npc_kripa",
+   "secs": 4.199999999999999,
+   "conv": "c_kripa_lesson",
+   "k": "scripted"
+  },
+  {
+   "t": 326.5,
+   "m": "ch01_school_of_arms",
+   "s": "practice",
+   "kind": "toast",
+   "text": "Right mouse: aim · Left: draw, let go"
+  },
+  {
+   "t": 326.5,
+   "m": "ch01_school_of_arms",
+   "s": "practice",
+   "kind": "objective",
+   "text": "Hit the straw targets (3 of 5)"
+  },
+  {
+   "t": 340.3,
+   "m": "ch01_school_of_arms",
+   "s": "practice",
+   "kind": "line",
+   "text": "Feet apart. Draw to the ear. Breathe out, let go.",
+   "who": "npc_kripa",
+   "secs": 4.5,
+   "conv": "c_kripa_lesson",
+   "k": "scripted"
+  },
+  {
+   "t": 345.6,
+   "m": "ch01_school_of_arms",
+   "s": "practice",
+   "kind": "toast",
+   "text": "Hit!"
+  },
+  {
+   "t": 347.7,
+   "m": "ch01_school_of_arms",
+   "s": "practice",
+   "kind": "toast",
+   "text": "Hit!"
+  },
+  {
+   "t": 349.8,
+   "m": "ch01_school_of_arms",
+   "s": "practice",
+   "kind": "toast",
+   "text": "Hit!"
+  },
+  {
+   "t": 351.9,
+   "m": "ch01_school_of_arms",
+   "s": "practice",
+   "kind": "toast",
+   "text": "Hit!"
+  },
+  {
+   "t": 354,
+   "m": "ch01_school_of_arms",
+   "s": "practice",
+   "kind": "toast",
+   "text": "Hit!"
+  },
+  {
+   "t": 354.1,
+   "m": "ch01_school_of_arms",
+   "s": "report",
+   "kind": "line",
+   "text": "What does Drona tell Arjuna? Tell me, and earn a nishka.",
+   "who": "npc_x_kaurava_retainer",
+   "secs": 4.8,
+   "conv": "c_retainer",
+   "k": "choice"
+  },
+  {
+   "t": 354.1,
+   "m": "ch01_school_of_arms",
+   "s": "report",
+   "kind": "objective",
+   "text": "Talk to the armoury master"
+  },
+  {
+   "t": 356.8,
+   "m": "ch01_school_of_arms",
+   "s": "report",
+   "kind": "toast",
+   "text": "Talk: Armoury master"
+  },
+  {
+   "t": 356.8,
+   "m": "ch01_school_of_arms",
+   "s": "report",
+   "kind": "objective",
+   "text": "A servant asks what Drona said"
+  },
+  {
+   "t": 359,
+   "m": "ch01_school_of_arms",
+   "s": "report",
+   "kind": "choice",
+   "text": "I carry bows, not words. || Show me the gold first."
+  },
+  {
+   "t": 359.1,
+   "m": "ch01_school_of_arms",
+   "s": "report",
+   "kind": "feed",
+   "text": "+5 Dharma"
+  },
+  {
+   "t": 359.1,
+   "m": "ch01_school_of_arms",
+   "s": "report",
+   "kind": "line",
+   "text": "Then carry your bows. We will remember your face.",
+   "who": "npc_x_kaurava_retainer",
+   "secs": 4.199999999999999,
+   "conv": "c_retainer_refused",
+   "k": "scripted"
+  },
+  {
+   "t": 359.1,
+   "m": "ch01_school_of_arms",
+   "s": "the_shove",
+   "kind": "toast",
+   "text": "Checkpoint"
+  },
+  {
+   "t": 359.1,
+   "m": "ch01_school_of_arms",
+   "s": "the_shove",
+   "kind": "hint",
+   "text": "Fists only. Block, then strike."
+  },
+  {
+   "t": 359.1,
+   "m": "ch01_school_of_arms",
+   "s": "the_shove",
+   "kind": "objective",
+   "text": "Knock both bullies down (2)"
+  },
+  {
+   "t": 359.4,
+   "m": "ch01_school_of_arms",
+   "s": "the_shove",
+   "kind": "hint",
+   "text": "Tap the fist: draw your sword"
+  },
+  {
+   "t": 362.8,
+   "m": null,
+   "s": null,
+   "kind": "ended",
+   "text": "ch01_school_of_arms passed"
+  },
+  {
+   "t": 362.8,
+   "m": null,
+   "s": null,
+   "kind": "feed",
+   "text": "Respect +1: The city"
+  },
+  {
+   "t": 362.8,
+   "m": null,
+   "s": null,
+   "kind": "feed",
+   "text": "Respect +1: House of Pandu"
+  },
+  {
+   "t": 363,
+   "m": null,
+   "s": null,
+   "kind": "next",
+   "text": "Next: The Dog and the Archer"
+  },
+  {
+   "t": 363.1,
+   "m": null,
+   "s": null,
+   "kind": "line",
+   "text": "No word, no gold. Then learn some manners.",
+   "who": "npc_x_kaurava_retainer",
+   "secs": 3.9,
+   "conv": "c_shove",
+   "k": "scripted"
+  },
+  {
+   "t": 363.5,
+   "m": null,
+   "s": null,
+   "kind": "feed",
+   "text": "Level 3"
+  },
+  {
+   "t": 363.7,
+   "m": null,
+   "s": null,
+   "kind": "toast",
+   "text": "Message from Drona"
+  },
+  {
+   "t": 364.2,
+   "m": null,
+   "s": null,
+   "kind": "feed",
+   "text": "Kirti 6%"
+  },
+  {
+   "t": 367.2,
+   "m": null,
+   "s": null,
+   "kind": "line",
+   "text": "Not here. This is the teacher's ground.",
+   "who": "p_sainik",
+   "secs": 3.6,
+   "conv": "c_shove",
+   "k": "scripted"
+  },
+  {
+   "t": 370.8,
+   "m": null,
+   "s": null,
+   "kind": "line",
+   "text": "Two of them, and you still stand. Good.",
+   "who": "npc_o_armoury_master",
+   "secs": 3.9,
+   "conv": "c_shove_after",
+   "k": "scripted"
+  }
+ ],
+ "seconds": 2234
+}
