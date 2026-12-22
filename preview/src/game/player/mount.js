@@ -99,6 +99,7 @@ export class Mount {
     const g = this.h.game;
     if (g) g.bus.on('PlayerVehicleChanged', (e) => {
       if (this.emitting) return;
+      this.wanted = e.vehicle || null;
       if (e.vehicle) this.missionVehicle(e.vehicle);
       else if (this.driving) this.vehicleId = null;          // the mission let the vehicle go; he keeps the reins
     });
@@ -171,6 +172,7 @@ export class Mount {
   async missionVehicle(id) {
     if (this.riding) this.dismount(true);
     if (!this.chariot) await this.spawnChariot(id, 0);
+    if (this.wanted !== id || !this.chariot) return;          // the mission let it go while the models came in: he stays on foot
     this.chariot.vehicleId = id;
     if (!this.driving) this.board(true);
   }
