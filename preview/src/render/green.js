@@ -195,6 +195,12 @@ export class Green {
   }
   show(on) { this.on = on; this.group.visible = on; }
 
+  // under the loading screen: the fields' plots read off the chip, the ground round him filled
+  prepare(world, pos) {
+    if (!world.land || !this.on) return; this.setLevel(levelOf(this.tier())); this.place = new GreenPlace(world, this.renderer); this.setLevel(this.level);
+    this.place.fill(pos.x + world.origin.x * 1000, pos.z - world.origin.y * 1000, 0, 400); for (const Y of this.place.layers) for (const c of Y.cells) c.born = -1;
+  }
+
   // once a frame, after the land's own turn
   update(dt, world, ground) {
     const land = world.land; if (!land || !this.on) return;
@@ -207,7 +213,10 @@ export class Green {
     this.hero(dt);
     // fill the ground round the camera (not from high up)
     const cx = cam.x + O.x * 1000, cz = cam.z - O.y * 1000, high = cam.y - this.state.pos.y > 60;
-    const f0 = performance.now(); let made = 0; if (!high) made = this.place.fill(cx, cz, this.t, this.L.ms * Math.max(1, Math.min(3, dt * 30)));          // (after a long frame he has gone further)
+    const f0 = performance.now(); let made = 0; if (!high) {
+      // (more after a long frame, and after a jump, while the ground right round him is still empty)
+      made = this.place.fill(cx, cz, this.t, this.place.bare < 35 ? 3.2 : Math.min(3, this.L.ms * Math.max(1, dt * 30)));
+    }
     const f1 = performance.now();
     if (made) { this.dirty = true; S.cells += made; }
     S.fill += f1 - f0; S.fillMax = Math.max(S.fillMax, f1 - f0);

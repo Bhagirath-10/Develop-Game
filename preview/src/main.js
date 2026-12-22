@@ -378,6 +378,7 @@ async function boot() {
   // can) and its textures, so play does not stutter while they are made (streaming: those of the start area)
   progress(0.97, loadW('prep'));
   world.updateTrees(state.pos); world.cull(camera.position);
+  if (green) green.prepare(world, state.pos);
   if (ground && !STREAM) { ground.prepare(world, state.pos); ground.update(0, world, state.pos, camera); }
   await early;
   await precompile();

@@ -43,7 +43,7 @@ export class GreenPlace {
   constructor(world, renderer) {
     this.world = world; this.land = world.land; this.fn = this.land.fn; this.plots = new Plots(renderer, this.land); this.layers = [];
     this.gi = new Int32Array(NB2).fill(2 ** 30); this.gj = new Int32Array(NB2); this.gv = new Float32Array(NB2 * FN); this.look = {}; this.e = new Float32Array(FN); this.vary = new Uint8Array(FN); this.varyN = 0; this.sq = new Int32Array(4);
-    this.sig = ''; this.againT = 0; this.index = new WeakMap(); this.g = { h: 0, sx: 0, sz: 0, r: 0, g: 0, b: 0 };
+    this.bare = 1e9; this.sig = ''; this.againT = 0; this.index = new WeakMap(); this.g = { h: 0, sx: 0, sz: 0, r: 0, g: 0, b: 0 };
     this.tr = new Float32Array(3 * 96); this.trN = 0; this.legs = new Float64Array(5 * 48); this.legN = 0; this.sp = new Float32Array(2 * 24); this.spN = 0; this.places = []; this.box = new Float64Array(6 * 64); this.boxN = 0;
   }
   setLevel(L) {
@@ -67,7 +67,7 @@ export class GreenPlace {
       while (Y.at < Y.ring.length) {
         const i = ci + Y.ring[Y.at], j = cj + Y.ring[Y.at + 1], c = Y.cell(i, j), g = this.ground(i * Y.size + 1, j * Y.size + 1);
         if (c.i === i && c.j === j && c.seen && c.src === g) { Y.at += 2; continue; }
-        if (performance.now() - t0 > ms) return made;
+        if (performance.now() - t0 > ms) { if (Y === this.layers[0]) this.bare = Math.hypot((i + 0.5) * Y.size - x, (j + 0.5) * Y.size - z); return made; }
         const same = c.i === i && c.j === j && c.seen;
         if (!g) { if (!same) { c.i = i; c.j = j; c.ok = false; c.seen = false; c.total = 0; } Y.holes = true; Y.at += 2; continue; }
         c.i = i; c.j = j; c.src = g; c.seen = true; c.ok = true; this.cell(Y, c, g); made++;
@@ -75,8 +75,9 @@ export class GreenPlace {
         const d = Math.hypot((i + 0.5) * Y.size - x, (j + 0.5) * Y.size - z); if (!same) c.born = d < Y.R * 0.8 ? t : -1;
         Y.at += 2;
       }
+      this.bare = 1e9;
     }
-    return made;
+    this.bare = 1e9; return made;
   }
 
   // ------------------------------------------------------------ what the land says
