@@ -1,0 +1,286 @@
+{
+ "checks": [
+  {
+   "name": "page loaded (?q=low&mission=ch14_the_first_morning_p)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "desktop: the mission starts",
+   "ok": true
+  },
+  {
+   "name": "desktop: two armies stand in their arrays",
+   "ok": true,
+   "detail": {
+    "state": "form",
+    "instances": 841,
+    "sides": [
+     {
+      "side": "pandava",
+      "form": "vajra",
+      "foot": 272,
+      "fallen": 0,
+      "morale": 60,
+      "mode": 0,
+      "turn": 0,
+      "off": [
+       0,
+       0
+      ]
+     },
+     {
+      "side": "kuru",
+      "form": "line",
+      "foot": 428,
+      "fallen": 0,
+      "morale": 62,
+      "mode": 0,
+      "turn": 0,
+      "off": [
+       0,
+       0
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "desktop: the armies are a handful of meshes (one draw each)",
+   "ok": true,
+   "detail": [
+    {
+     "kind": "foot",
+     "count": 700,
+     "visible": true,
+     "tris": 84000
+    },
+    {
+     "kind": "chariot",
+     "count": 43,
+     "visible": true,
+     "tris": 14276
+    },
+    {
+     "kind": "horse",
+     "count": 53,
+     "visible": true,
+     "tris": 6996
+    },
+    {
+     "kind": "elephant",
+     "count": 15,
+     "visible": true,
+     "tris": 2160
+    },
+    {
+     "kind": "banner",
+     "count": 30,
+     "visible": true,
+     "tris": 1080
+    }
+   ]
+  },
+  {
+   "name": "desktop: the battle goal has its men there (several real foes near the hero)",
+   "ok": true,
+   "detail": [
+    {
+     "id": "npc8",
+     "npc": "npc_s_padati",
+     "local": "obj_enemy_foot",
+     "want": "s_padati",
+     "char": "arjuna",
+     "standIn": true,
+     "loaded": true,
+     "task": null,
+     "dist": 20
+    },
+    {
+     "id": "obj_enemy_foot_more1",
+     "npc": "npc_s_padati",
+     "local": "obj_enemy_foot",
+     "want": "s_padati",
+     "char": "arjuna",
+     "standIn": true,
+     "loaded": true,
+     "task": "fight_player",
+     "dist": 1.6
+    },
+    {
+     "id": "obj_enemy_foot_more2",
+     "npc": "npc_s_padati",
+     "local": "obj_enemy_foot",
+     "want": "s_padati",
+     "char": "arjuna",
+     "standIn": true,
+     "loaded": true,
+     "task": "fight_player",
+     "dist": 1.6
+    },
+    {
+     "id": "obj_enemy_foot_more3",
+     "npc": "npc_s_padati",
+     "local": "obj_enemy_foot",
+     "want": "s_padati",
+     "char": "arjuna",
+     "standIn": true,
+     "loaded": true,
+     "task": "fight_player",
+     "dist": 1.6
+    },
+    {
+     "id": "obj_enemy_foot_more4",
+     "npc": "npc_s_padati",
+     "local": "obj_enemy_foot",
+     "want": "s_padati",
+     "char": "arjuna",
+     "standIn": true,
+     "loaded": true,
+     "task": "fight_player",
+     "dist": 1.6
+    }
+   ]
+  },
+  {
+   "name": "desktop: the fight is where the hero is (the line a few metres ahead of him)",
+   "ok": true,
+   "detail": {
+    "line": -2,
+    "hero": -8
+   }
+  },
+  {
+   "name": "desktop: the armies add at most 7 draw calls",
+   "ok": true,
+   "detail": {
+    "with": {
+     "calls": 490,
+     "tris": 5658939
+    },
+    "without": {
+     "calls": 484,
+     "tris": 5550427
+    }
+   }
+  },
+  {
+   "name": "desktop: the morale bar moves with the hero's blows (foe heart lower, or unchanged if no foe was in reach)",
+   "ok": true,
+   "detail": {
+    "before": [
+     60,
+     62
+    ],
+    "after": [
+     60,
+     62
+    ]
+   }
+  },
+  {
+   "name": "desktop: a red ring shows where the arrows will fall",
+   "ok": false,
+   "detail": {
+    "stage": "sunset",
+    "objective": "Carry your wounded back to the camp (3). Men of the other side are carrying theirs beside you.",
+    "army": {
+     "state": "withdraw",
+     "sides": [
+      {
+       "side": "pandava",
+       "form": "vajra",
+       "foot": 272,
+       "fallen": 2,
+       "morale": 60,
+       "mode": 1,
+       "turn": 1,
+       "off": [
+        -27,
+        21
+       ]
+      },
+      {
+       "side": "kuru",
+       "form": "line",
+       "foot": 428,
+       "fallen": 12,
+       "morale": 70,
+       "mode": 1,
+       "turn": 1,
+       "off": [
+        -229,
+        194
+       ]
+      }
+     ],
+     "ring": false,
+     "twists": {
+      "carrying": [],
+      "champions": []
+     }
+    }
+   }
+  },
+  {
+   "name": "desktop: the arrows fall (the hero stood in the ring)",
+   "ok": false,
+   "detail": {
+    "stage": "sunset",
+    "objective": "Carry your wounded back to the camp (3). Men of the other side are carrying theirs beside you.",
+    "army": {
+     "state": "withdraw",
+     "sides": [
+      {
+       "side": "pandava",
+       "form": "vajra",
+       "foot": 272,
+       "fallen": 2,
+       "morale": 60,
+       "mode": 1,
+       "turn": 1,
+       "off": [
+        -39,
+        32
+       ]
+      },
+      {
+       "side": "kuru",
+       "form": "line",
+       "foot": 428,
+       "fallen": 12,
+       "morale": 70,
+       "mode": 1,
+       "turn": 1,
+       "off": [
+        -217,
+        183
+       ]
+      }
+     ],
+     "ring": false,
+     "twists": {
+      "carrying": [],
+      "champions": []
+     }
+    }
+   }
+  },
+  {
+   "name": "desktop: no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "desktop": {
+  "with": {
+   "calls": 490,
+   "tris": 5658939
+  },
+  "without": {
+   "calls": 484,
+   "tris": 5550427
+  },
+  "instances": 841
+ }
+}

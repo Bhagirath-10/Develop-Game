@@ -1,0 +1,166 @@
+{
+ "checks": [
+  {
+   "name": "page loaded (?q=phone&mission=ch14_the_first_morning_k)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "phone: the mission starts",
+   "ok": true
+  },
+  {
+   "name": "phone: the phone draws a smaller army (at most 420 soldiers)",
+   "ok": true,
+   "detail": {
+    "foot": 320,
+    "meshes": [
+     {
+      "kind": "foot",
+      "count": 320,
+      "visible": true,
+      "tris": 38400
+     },
+     {
+      "kind": "chariot",
+      "count": 29,
+      "visible": true,
+      "tris": 9628
+     },
+     {
+      "kind": "horse",
+      "count": 43,
+      "visible": true,
+      "tris": 5676
+     },
+     {
+      "kind": "elephant",
+      "count": 10,
+      "visible": true,
+      "tris": 1440
+     },
+     {
+      "kind": "banner",
+      "count": 24,
+      "visible": true,
+      "tris": 864
+     }
+    ]
+   }
+  },
+  {
+   "name": "phone: the armies add at most 7 draw calls",
+   "ok": true,
+   "detail": {
+    "with": {
+     "calls": 43,
+     "tris": 289379
+    },
+    "without": {
+     "calls": 38,
+     "tris": 233371
+    }
+   }
+  },
+  {
+   "name": "phone: a battle stays inside the phone budget (under 220 draws a frame)",
+   "ok": true,
+   "detail": {
+    "calls": 43,
+    "tris": 289379
+   }
+  },
+  {
+   "name": "phone: the army is under 80 k triangles",
+   "ok": true,
+   "detail": {
+    "armyTris": 56008
+   }
+  },
+  {
+   "name": "phone: the tug bar covers nothing of the touch HUD",
+   "ok": true,
+   "detail": {
+    "bar": true,
+    "rect": [
+     357,
+     6,
+     150,
+     5
+    ],
+    "hits": []
+   }
+  },
+  {
+   "name": "phone: the banner twist starts with its timer",
+   "ok": true,
+   "detail": {
+    "stage": "the_banner",
+    "timers": {
+     "t_the_banner": 158.3
+    }
+   }
+  },
+  {
+   "name": "phone: letting the timer run out fails the banner stage",
+   "ok": false,
+   "detail": {
+    "stage": "sunset",
+    "objective": "Carry your wounded back to the camp (3). Men of the other side are carrying theirs beside you.",
+    "army": {
+     "state": "withdraw",
+     "sides": [
+      {
+       "side": "kuru",
+       "form": "line",
+       "foot": 196,
+       "fallen": 21,
+       "morale": 62,
+       "mode": 1,
+       "turn": 1,
+       "off": [
+        40,
+        -43
+       ]
+      },
+      {
+       "side": "pandava",
+       "form": "vajra",
+       "foot": 124,
+       "fallen": 8,
+       "morale": 60,
+       "mode": 1,
+       "turn": 1,
+       "off": [
+        201,
+        -181
+       ]
+      }
+     ],
+     "ring": false,
+     "twists": {
+      "carrying": [],
+      "champions": []
+     }
+    }
+   }
+  },
+  {
+   "name": "phone: no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "phone": {
+  "with": {
+   "calls": 43,
+   "tris": 289379
+  },
+  "without": {
+   "calls": 38,
+   "tris": 233371
+  },
+  "armyTris": 56008,
+  "foot": 320
+ }
+}
