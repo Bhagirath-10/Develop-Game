@@ -471,7 +471,7 @@ export class Elephants {
     const h = this.h, g = this.g; if (!g || this.off) return; const s = h.state, E = this.E;
     if (E) {
       const far = flat(E.x.pos, s.pos);
-      if (!this.on && (far > FAR || (g.runner.busy && far > 60) || E.leaving) && !inPicture(h.camera, E.x.pos, 4, 260)) this.remove();
+      if (!this.on && (far > FAR || (g.runner.busy && far > 25) || E.leaving) && !inPicture(h.camera, E.x.pos, 4, 260)) this.remove();
       else if (!this.on) g.hud.setBlip('elephant', { pos: this.kmOf(E.x.pos), kind: 'elephant' }); else g.hud.clearBlip('elephant');
       this.sign = !this.on; return;
     }
