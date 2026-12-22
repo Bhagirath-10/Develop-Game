@@ -12,9 +12,10 @@ import { W } from '../game/player/words.js';
 import { WHEEL_ORDER } from '../game/player/weapons.js';
 import { TalkUI } from './talk_ui.js';
 import { HudMode } from './hudmode.js';
-import { SET_ORDER, SETS, setOf, placeSet, layoutKey, geometry, STICK_R } from './touch_layout.js';
+import { SET_ORDER, SETS, setOf, placeSet, layoutKey, geometry, STICK_R, GAP } from './touch_layout.js';
 import { access } from './access.js';
 import { keyCap } from './padmode.js';
+import { glowTick } from './glow.js';
 
 const el = (tag, cls, parent, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; };
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -155,9 +156,9 @@ body.hc-menu #hero-ui .hc-stick { visibility: hidden; }
 // the hero, the player's own places from the layout editor); the top bar and its rail are placed here
 // the button names (data-hc) kept by the tests and the pad: [name, slot or bar]
 const BTN = [['attack', 'A'], ['second', 'B'], ['third', 'C'], ['dodge', 'D'], ['target', 'D'], ['context', 'X'], ['faster', 'B'], ['slower', 'D'],
-  ['weapon', 'top'], ['satchel', 'rail'], ['quick', 'rail'], ['whistle', 'rail'], ['more', 'rail'], ['view', 'tray']];
-const RAIL = ['satchel', 'quick', 'whistle', 'patra', 'more'];
-const TRAY = ['patra', 'view'];
+  ['weapon', 'top'], ['satchel', 'rail'], ['quick', 'rail'], ['whistle', 'rail'], ['more', 'rail'], ['view', 'tray'], ['heroes', 'tray']];
+const RAIL = ['heroes', 'satchel', 'quick', 'whistle', 'patra', 'more'];
+const TRAY = ['patra', 'view', 'heroes'];       // (heroes: the hero wheel, heroes.js; on the rail where the screen is wide enough)
 const ACTION = ['attack', 'second', 'third', 'dodge', 'target', 'faster', 'slower', 'context'];
 // Settings > Tap, not hold (doc 18 HUD8, access.js): the held buttons as taps.  LATCH: a tap keeps it down until the
 // next tap (the guard, the bow's draw); DOUBLE: a double tap is the hold's own meaning (a hold still works as ever)
@@ -257,7 +258,7 @@ export class Controls {
     this.G = G;
     this.touchOn = touch; this.subZone(true);
     // the status: from the weapon button to the rail (touch) or a third of the screen (desktop)
-    set('--st-w', Math.max(120, (touch ? railR - 4 * (bt + 6) - 8 : W * 0.45) - stL) + 'px');
+    set('--st-w', Math.max(120, (touch ? railR - 4 * (bt + GAP) - 8 : W * 0.45) - stL) + 'px');
     this.stW = null;
     this.lastKey = '';
     this.stickHome();
@@ -286,7 +287,7 @@ export class Controls {
   placeButtons(L) {
     const G = this.G; if (!G) return;
     const pos = (b, x, y, s) => { const k = `${Math.round(x)},${Math.round(y)},${s}`; if (b._pos === k) return; b._pos = k; b.style.left = Math.round(x) + 'px'; b.style.top = Math.round(y) + 'px'; b.style.setProperty('--s', s + 'px'); };
-    if (L.weapon) pos(this.btn.weapon, G.ML + G.pause + 6 + G.bt / 2, G.MT + G.rowH / 2, G.bt);
+    if (L.weapon) pos(this.btn.weapon, G.ML + G.pause + GAP + G.bt / 2, G.MT + G.rowH / 2, G.bt);
     // the action cluster: the set's places (touch_layout.js: the defaults or the player's own, pushed clear)
     const P = placeSet(G, this.set, ACTION.filter((n) => L[n]));
     for (const [n, p] of Object.entries(P)) {
@@ -296,14 +297,14 @@ export class Controls {
     // the rail, right to left from the radar (the Patra's leaf joins it while a leaf waits unread)
     let x = G.railR;
     const btnOf = (n) => (n === 'patra' ? this.patraBtn() : this.btn[n]);
-    const rail = RAIL.filter((n) => L[n] && btnOf(n));
-    for (let i = rail.length - 1; i >= 0; i--) { pos(btnOf(rail[i]), x - G.bt / 2, G.MT + G.rowH / 2, G.bt); x -= G.bt + 6; }
+    const rail = RAIL.filter((n) => L[n] && btnOf(n) && (n !== 'heroes' || G.W >= 740));
+    for (let i = rail.length - 1; i >= 0; i--) { pos(btnOf(rail[i]), x - G.bt / 2, G.MT + G.rowH / 2, G.bt); x -= G.bt + GAP; }
     // the status ends where the rail begins
-    const w = Math.max(80, Math.round(x + 6 - 8 - Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--st-l'))));
+    const w = Math.max(80, Math.round(x + GAP - 8 - Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--st-l'))));
     if (w !== this.stW) { this.stW = w; document.documentElement.style.setProperty('--st-w', w + 'px'); }
     // the tray drops under "more"
     const more = this.btn.more; const mx = more._pos ? Number(more._pos.split(',')[0]) : G.railR - G.bt / 2;
-    TRAY.filter((n) => L[n] && !rail.includes(n)).forEach((n, i) => { const b = btnOf(n); if (b) pos(b, mx, G.MT + G.rowH + 6 + G.bt / 2 + i * (G.bt + 6), G.bt); });
+    TRAY.filter((n) => L[n] && !rail.includes(n)).forEach((n, i) => { const b = btnOf(n); if (b) pos(b, mx, G.MT + G.rowH + GAP + G.bt / 2 + i * (G.bt + GAP), G.bt); });
   }
   patraBtn() { return this.touch.querySelector('.pt-tbtn'); }
 
@@ -330,7 +331,7 @@ export class Controls {
     // the small "more" button opens the tray (the view button, the Patra); a mission's prompt is the context button
     if (act === 'more') { if (down) { this.trayOpen = !this.trayOpen; this.trayAt = performance.now(); this.trayN = 0; this.lastKey = ''; } return; }
     if (act === 'gprompt') { if (down && this.h.game) this.h.game.interact(); return; }
-    if (name === 'view' && down) { this.trayOpen = false; this.lastKey = ''; }
+    if ((name === 'view' || name === 'heroes') && down) { this.trayOpen = false; this.lastKey = ''; }
     if (access.taps && this.tapInstead(b, act, down)) return;
     const inp = this.h.input;
     if (down) inp.press('t:' + act); else inp.release('t:' + act);
@@ -396,6 +397,13 @@ export class Controls {
       }
     };
     cv.addEventListener('touchend', end); cv.addEventListener('touchcancel', end);
+    // the app put away or a call over it with a finger on the stick: no lift ever comes.  He ran on by himself after,
+    // and a new finger was no stick (one was held already): let go here
+    const drop = () => {
+      const st = this.h.input.stick; const had = this.touches.size || st.on; this.touches.clear();
+      st.x = st.y = 0; st.edge = false; st.on = false; this.swipe = null; if (had) this.stickHome();
+    };
+    addEventListener('blur', drop); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') drop(); });
   }
   stickHome() { const st = this.G ? this.G.stick : { x: innerWidth * 0.15, y: innerHeight * 0.72 }; this.stickEl.style.left = st.x + 'px'; this.stickEl.style.top = st.y + 'px'; this.stickEl.firstChild.style.transform = ''; this.stickEl.classList.remove('sprint'); }
   swipeDir() {
@@ -505,15 +513,16 @@ export class Controls {
     // (a far one not in the top band: a witness's "Help! I saw it!" sat on the radar, and his subtitle says it too)
     bs.forEach((b, i) => { const e = this.bubbles.children[i]; let p = this.screen(b.a.head(_v).add(new THREE.Vector3(0, 0.45, 0))); if (p && inTopBand(p.y) && b.a.pos(new THREE.Vector3()).distanceTo(this.h.state.pos) > 6) p = null; e.style.display = p ? 'block' : 'none'; if (p) { e.style.left = p.x + 'px'; e.style.top = p.y + 'px'; } if (e.textContent !== b.text) e.textContent = b.text; });
     if (this.trayOpen) this.trayN = (this.trayN || 0) + 1;          // frames the tray has been drawn open
-    // the rest ten times a second
-    if (now - this.tick < 100) return; this.tick = now;
+    // the rest ten times a second; at once when what he does has changed (a pot picked up: a tap on Drop just after it was
+    // still Block when the labels had been renewed a moment before, and on a slow phone the next frame is far away)
+    if (now - this.tick < 100 && h.ctxNow === this.ctxSeen) return; this.tick = now; this.ctxSeen = h.ctxNow;
     this.hudMode.update(now);
     this.checkLatches();
     this.place();
     this.link();
     // a menu with the screen: the play HUD steps aside; the talk menu keeps the radar, the stick goes
     const bd = document.body.classList;
-    const modal = !!(h.satchelOpen || h.wheelOpen || h.shopOpen || (h.acts && h.acts.wheel.open) || (h.patra && h.patra.open));
+    const modal = !!(h.satchelOpen || h.wheelOpen || h.shopOpen || (h.acts && h.acts.wheel.open) || (h.patra && h.patra.open) || (h.game && h.game.heroes && h.game.heroes.wheel.open));
     if (bd.contains('hc-modal') !== modal) bd.toggle('hc-modal', modal);
     const menu = !!h.social.menu;
     if (bd.contains('hc-menu') !== (menu || modal)) bd.toggle('hc-menu', menu || modal);
@@ -537,13 +546,17 @@ export class Controls {
     // the desktop prompt: what F / Space would do here (the mission's own prompt is shown by the mission)
     const ctxAct = h.contextAction(); const g = h.game;
     const ob = !h.moves.air && !h.mount.riding && !h.mount.driving ? h.moves.obstacle(new THREE.Vector3(Math.sin(s.yaw), 0, Math.cos(s.yaw))) : null;
+    // (none in a cutscene, over answers or behind a pass / fail card: "F Talk: Armoury master" stood in the black bar while
+    // he was talking, once this box had moved into the mission's own column, where the rule for cutscenes did not reach it)
+    const shut = !!(g && g.inputLocked && g.inputLocked());
     let ptxt = '';
-    if (ob) ptxt = `${keyCap('Space', 'X')}${esc(this.t(ob.kind))}`;
-    else if (ctxAct && ctxAct !== 'mission' && !(g && g.hud.lastPrompt) && !h.shopOpen && !h.social.menu) ptxt = `${keyCap('F', 'Y')}${esc(this.t(ctxAct))}${ctxAct === 'talk' && h.social.nearest() ? ': ' + esc(h.social.nearest().name()) : ctxAct === 'pick_up' ? ': ' + esc(this.t(h.carry.nearest().kind)) : ''}`;
+    if (ob && !shut) ptxt = `${keyCap('Space', 'X')}${esc(this.t(ob.kind))}`;
+    else if (!shut && ctxAct && ctxAct !== 'mission' && !(g && g.hud.lastPrompt) && !h.shopOpen && !h.social.menu) ptxt = `${keyCap('F', 'Y')}${esc(this.t(ctxAct))}${ctxAct === 'talk' && h.social.nearest() ? ': ' + esc(h.social.nearest().name()) : ctxAct === 'pick_up' ? ': ' + esc(this.t(h.carry.nearest().kind)) : ''}`;
     if (this.prompt.innerHTML !== ptxt) this.prompt.innerHTML = ptxt;
     this.prompt.classList.toggle('on', !!ptxt);
     this.obstacleNow = ob;
     if (this.isTouch) this.layout(ctxAct, ob);
+    glowTick(this);                                            // the button a lesson asks for (glow.js)
   }
   // the mission HUD's pieces that live in the hero's zones: the Dharma wheel and what is carried in the status, the
   // desktop prompt with the mission's prompt (src/game/hud.js); once, when the mission HUD is there
@@ -595,6 +608,7 @@ export class Controls {
     if (ctxAct === 'mission') L.context = ['context', 'mission', verbOf(mp) || this.t('interact')];
     else if (ctxAct) L.context = ['context', CTX_ICON[ctxAct] || null, this.t(ctxAct === 'talk' ? 'talk' : ctxAct)];
     else if (mp && !arch) L.context = ['gprompt', 'mission', verbOf(mp) || this.t('interact')];
+    if (g && (g.choice || (g.sys && g.sys.mg))) delete L.context;           // answers (or "Say it back") are up: no Talk, Trade or Use button beside or under them
     // the quick-use slot: the first quick item and how many
     const qid = h.satchel.quick.find((id) => h.satchel.count(id) > 0);
     if (qid) L.quick = ['quick', 'meal', `<span class="q">${qid === 'item_water_skin' ? h.satchel.waterUses : h.satchel.count(qid)}</span>`];

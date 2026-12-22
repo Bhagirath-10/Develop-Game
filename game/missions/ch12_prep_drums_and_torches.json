@@ -318,10 +318,7 @@
           "count": 3,
           "location": "loc_raiders_pass",
           "radius_m": 120,
-          "params": {
-            "unseen_from": "loc_trigarta_night_camp",
-            "seen_flag": "ch12.drums_seen"
-          }
+          "params": { "unseen_from": "loc_trigarta_night_camp", "seen_flag": "ch12.drums_seen", "cut_to_m": 150 }
         },
         {
           "id": "dry_run",
