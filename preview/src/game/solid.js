@@ -172,7 +172,8 @@ export class Solid {
         // the room the two keep: bodies apart; a fighter a blow's distance from the hero and from the next fighter
         const body = ca.r + cb.r + GAP; let need = body;
         if (A.state === 'stand' && B.state === 'stand' && !cine) {
-          if (A.kind === 'hero' && B.foe) { need = FIGHT_GAP; if (wb) wa = 0; } else if (A.foe && B.foe) need = FIGHTERS_GAP;
+          // (only men who are fighting him now: a guard he steals up on does not shuffle away)
+          if (A.kind === 'hero' && B.fighting) { need = FIGHT_GAP; if (wb) wa = 0; } else if (A.fighting && B.fighting) need = FIGHTERS_GAP;
         }
         const d = segDist(ca.a, ca.b, cb.a, cb.b, _a, _b); if (d >= need) continue;
         // the way apart, level: from A's nearest point to B's; on one spot: to B's left (his own side, so two always part)
@@ -194,7 +195,7 @@ export class Solid {
       }
     }
     // 3. pressed into a wall or a trunk: eased out (the hero every frame, two others in turn)
-    if (!hero.seated && !hero.air && !cine) this.unpress(hero, dt);
+    if (!hero.seated && !hero.air && !cine && !hero.robot) this.unpress(hero, dt);
     for (let k = 0; k < 2 && list.length > 1; k++) { this.turn = (this.turn + 1) % list.length; const B = list[this.turn]; if (B !== hero && B.state === 'stand' && !B.hiddenBody && !B.seated && this.weight(B, g)) this.unpress(B, dt); }
     for (let i = 0; i < list.length; i++) { const B = list[i], was = this.last.get(B.ref); if (was) { was.x = B.pos.x; was.z = B.pos.z; } }
     this.ms += performance.now() - t0; this.steps++;

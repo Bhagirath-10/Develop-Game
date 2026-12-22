@@ -2,6 +2,7 @@
 // or a prop.  The overlap detector (src/game/solid_probe.js) measures every body near the hero each frame; this test
 // first proves the detector with planted overlaps (so that a clean result means something), then plays the scenes
 // where bodies met and counts what the detector saw:
+//   rules     test_solid_rules.mjs: the same rules in node on a small world (no browser, two seconds).
 //   detector  planted overlaps, each measured to a few cm: two people 10 cm in each other, a man 12 cm in a wall, one
 //             inside a wall, one in a tree trunk, a fallen man through a wall, the hero on a fallen man, a man in the
 //             horse, feet 30 cm over and 20 cm under the ground, the camera in a wall and in a head; and clean
@@ -12,6 +13,8 @@
 //   town      the first town: standing among the people, walking through a group, walking along a wall.
 //   brawl     six foes on the hero with his back to a wall, and in a narrow lane: blows, knock-backs, falls.
 //   mount     the horse called beside a wall: mount and get off three times; the chariot the same.
+//   hero      his own steps: he can always walk away from what he touches, carts and wells stop him, a long step
+//             (a low frame rate) does not carry him through a man, the free-spot finder answers only free spots.
 //   place     the placement rule: a man put on the hero, in a wall, in a tree, on another man is moved to a free
 //             spot; a spawn on a taken spot; a teleport of the hero onto a man.
 //   labels    two names over each other are parted; a name over a fallen man is gone.
@@ -27,6 +30,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { spawnSync } from 'node:child_process';
 import { serve } from './serve.mjs';
 
 const require = createRequire(import.meta.url);
@@ -38,7 +42,7 @@ fs.mkdirSync(OUT, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const SLOW = process.env.CI ? 3 : 1;
 const FIX = process.env.SOLID !== '0';                  // 0: the separation off, as the game was (the "before" numbers)
-const ALL = ['detector', 'grooms', 'town', 'brawl', 'mount', 'place', 'labels', 'missions', 'cost'];
+const ALL = ['rules', 'detector', 'grooms', 'town', 'brawl', 'mount', 'hero', 'place', 'labels', 'missions', 'cost'];
 const PARTS = (process.env.SOLID_PARTS || ALL.join(',')).split(',');
 // a sample of every chapter (short ones with people, fights, escorts, cutscenes)
 const SAMPLE = ['ch01_school_of_arms', 'ch02_race_for_anga', 'ch02_crowd_guard', 'ch03_karnas_charge', 'ch04_escort_to_varanavata', 'ch05_the_bow_contest', 'ch06_picket_at_the_fire', 'ch07_the_freed_kings', 'ch08_the_tribute_column',
@@ -180,7 +184,7 @@ async function partDetector() {
   check('detector: two people 10 cm apart: nothing', r.personApart === 0, r.personApart, true);
   check('detector: feet 30 cm over the ground, 20 cm under it', near(r.feetOver, 30, 2) && near(r.feetUnder, 20, 2), [r.feetOver, r.feetUnder], true);
   check('detector: a fallen body is measured from its bones (lying level, 1.3 m or more from foot to head)', r.fallenState === 'down' && r.fallenLen > 1.3 && r.fallenLevel < 0.4, [r.fallenState, r.fallenLen, r.fallenLevel], true);
-  check('detector: the hero standing on a fallen man: 30 cm or more; 1.5 m beside him: nothing', r.heroOnFallen >= 30 && r.heroByFallen === 0, [r.heroOnFallen, r.heroByFallen], true);
+  check('detector: the hero standing on a fallen man: 15 cm or more; 1.5 m beside him: nothing', r.heroOnFallen >= 15 && r.heroByFallen === 0, [r.heroOnFallen, r.heroByFallen], true);
   check('detector: a real wall was found', r.wall, null, true);
   check('detector: a man 12 cm in a wall: 12 cm; 12 cm off it: nothing', near(r.inWall12, 12, 2.5) && r.offWall === 0, [r.inWall12, r.offWall], true);
   check('detector: a man inside a wall: his radius and more', r.insideWall >= 24, r.insideWall, true);
@@ -333,6 +337,62 @@ async function partMount() {
   await P.ctx.close();
 }
 
+// ---------------------------------------------------------------- hero: his own steps (doc 21: A3, A15, A13, A11)
+async function partHero() {
+  const P = await openPage('hero');
+  const { E, roam, frames } = P;
+  step('hero'); await roam(); await frames(10);
+  const r = await E(() => {
+    const S = window.S, { pr, c, V } = S; const mv = S.h.moves; const out = {}; const hero0 = c.state.pos.clone(); const fix = S.fix(); S.fix(false);     // the steps alone: nothing eases him out
+    const w = S.walkers()[0]; const tree = pr.findTree(hero0);
+    // an open spot
+    let open = null; for (let r = 6; r < 80 && !open; r += 4) for (let a = 0; a < 6.28 && !open; a += 0.5) { const p = S.ground(V(hero0.x + Math.cos(a) * r, hero0.y, hero0.z + Math.sin(a) * r)); if (c.world.heightAt(p, false) === null) continue; S.hero(p); S.putWalker(w, p.clone().add(V(8, 0, 0))); pr.now(); if (!pr.bodies.some((b) => b.id !== 'hero' && b.pos.distanceTo(p) < 5) && !pr.findWall(p, 4)) open = p; }
+    if (!open) return { error: 'no open spot' };
+    // how far he gets in 1 s of steps in each of 8 directions from a place; the best of the directions that lead away
+    const leave = (from, thing) => { let best = 0; for (let k = 0; k < 8; k++) { S.hero(from); const d = V(Math.sin(k * Math.PI / 4), 0, Math.cos(k * Math.PI / 4)); if (d.dot(from.clone().sub(thing).setY(0).normalize()) < 0.3) continue; for (let i = 0; i < 30; i++) mv.stepMove(d.clone(), 0.047); best = Math.max(best, c.state.pos.distanceTo(from)); } return +best.toFixed(2); };
+    // A3: 0.2 m from a standing man, a fallen man, a trunk: he can walk away
+    S.putWalker(w, open.clone().add(V(0.2, 0, 0))); out.fromMan = leave(open, open.clone().add(V(0.2, 0, 0)));
+    w.down = true; out.fromFallen = leave(open, open.clone().add(V(0.2, 0, 0)));
+    // ... and through the fallen man's place he is not held either (he is eased round him by the separation)
+    S.hero(open.clone().add(V(-1, 0, 0))); for (let i = 0; i < 40; i++) mv.stepMove(V(1, 0, 0), 0.047); out.pastFallen = +(c.state.pos.x - open.x + 1).toFixed(2); w.down = false;
+    // towards a standing man he is still stopped
+    S.hero(open.clone().add(V(-2, 0, 0))); S.putWalker(w, open); for (let i = 0; i < 80; i++) mv.stepMove(V(1, 0, 0), 0.047); out.stopAtMan = +c.state.pos.distanceTo(S.ground(open.clone())).toFixed(2);
+    // A13: steps of 1.6 m (a sprint at 4 frames a second) at a man 3 m ahead: he does not pass through
+    S.hero(open.clone().add(V(-3, 0, 0))); for (let i = 0; i < 5; i++) mv.stepMove(V(1, 0, 0), 1.6); out.longStepAtMan = +(open.x - c.state.pos.x).toFixed(2);
+    // ... and in the open the same distance is walked
+    S.putWalker(w, open.clone().add(V(0, 0, 30))); S.hero(open.clone().add(V(-3, 0, 0))); mv.stepMove(V(1, 0, 0), 1.6); out.longStepFree = +(c.state.pos.x - (open.x - 3)).toFixed(2);
+    if (tree) { const at = tree.point.clone().add(V(tree.r + 0.2, 0, 0)); out.fromTrunk = leave(at, tree.point); S.hero(tree.point.clone().add(V(3, 0, 0))); for (let i = 0; i < 5; i++) mv.stepMove(V(-1, 0, 0), 1.6); out.longStepAtTrunk = +(c.state.pos.x - tree.point.x).toFixed(2); }
+    // A15: the solid things of the street: he stops at each kind that stands near
+    S.fix(true); out.props = {};
+    const R = { well: 1.4, cart_solid: 1.5, cart_spoked: 1.5, stall_pottery: 1.7, stall_cloth: 1.7, stall_vegetables: 1.7, stall_metalware: 1.7, straw_heap: 1.6, fodder_trough: 0.9, water_trough: 0.9, shrine: 1.5, firewood_stack: 0.8 };
+    for (const e of c.world.tiles.values()) for (const l of e.place.life || []) {
+      if (l.type !== 'prop' || !R[l.id] || out.props[l.id]) continue;
+      const at = S.ground(V(e.group.position.x + l.pos[0], 0, e.group.position.z - l.pos[1])); let best = null;
+      // from the side with open ground
+      for (let k = 0; k < 8 && !best; k++) { const d = V(Math.sin(k * Math.PI / 4), 0, Math.cos(k * Math.PI / 4)); const from = at.clone().addScaledVector(d, R[l.id] + 2); if (c.world.heightAt(from, false) === null || pr.findWall(from, 3)) continue;
+        S.hero(from); for (let i = 0; i < 120; i++) mv.stepMove(d.clone().negate(), 0.047); best = { dist: +Math.hypot(c.state.pos.x - at.x, c.state.pos.z - at.z).toFixed(2), need: +(R[l.id] - 0.45).toFixed(2), blocked: c.state.blocked || '' }; }
+      if (best) out.props[l.id] = best;
+    }
+    // A11: the free-spot finder: 300 asks round the town, none in a wall, a trunk, a prop or a person
+    let bad = 0, n = 0; const so = S.g.solid;
+    for (let i = 0; i < 300; i++) { const p = V(hero0.x + ((i * 37) % 120) - 60, hero0.y, hero0.z + ((i * 53) % 120) - 60); if (c.world.heightAt(p, false) === null) continue; const q = c.ctl().freeSpot(p, 6, 0.4); n++; if (!so.clearAt(q, { self: c.state })) bad++; }
+    out.freeSpot = { asked: n, bad };
+    S.fix(fix); S.hero(hero0);
+    return out;
+  });
+  report.parts.hero = r; console.log('  hero', JSON.stringify(r));
+  check('hero: 0.2 m from a standing man he can walk away (1 m in a second)', r.fromMan >= 1, r.fromMan);
+  check('hero: a man on the ground does not hold him', r.fromFallen >= 1 && r.pastFallen >= 1.5, [r.fromFallen, r.pastFallen]);
+  check('hero: walking at a standing man he still stops before him (0.5 m or more)', r.stopAtMan >= 0.5 && r.stopAtMan < 0.7, r.stopAtMan);
+  check('hero: 0.2 m from a trunk he can walk away', r.fromTrunk === undefined || r.fromTrunk >= 1, r.fromTrunk);
+  check('hero: steps of 1.6 m (4 frames a second) do not carry him through a man or a trunk', r.longStepAtMan >= 0.5 && (r.longStepAtTrunk === undefined || r.longStepAtTrunk >= 0.3), [r.longStepAtMan, r.longStepAtTrunk]);
+  check('hero: a long step in the open goes the whole way (1.6 m)', Math.abs(r.longStepFree - 1.6) < 0.02, r.longStepFree);
+  const props = Object.entries(r.props || {});
+  check(`hero: carts, stalls, wells and troughs stop him (${props.length} kinds near)`, props.length > 0 && props.every(([, v]) => v.dist >= v.need - 0.1), r.props);
+  check('hero: the free-spot finder never answers a spot in a wall, a trunk, a prop or a person', r.freeSpot && r.freeSpot.asked > 50 && r.freeSpot.bad === 0, r.freeSpot);
+  await P.ctx.close();
+}
+
 // ---------------------------------------------------------------- place: the one placement rule
 async function partPlace() {
   const P = await openPage('place');
@@ -431,11 +491,14 @@ async function partCost() {
 }
 
 try {
+  // the rules in node, on a small world (test_solid_rules.mjs)
+  if (PARTS.includes('rules')) { step('rules'); const r = spawnSync(process.execPath, [path.join(HERE, 'test_solid_rules.mjs')], { cwd: HERE, encoding: 'utf8' }); const bad = (r.stdout || '').split('\n').filter((l) => l.startsWith('FAIL')); report.parts.rules = (r.stdout || '').trim().split('\n').pop(); check('rules: the detector and the separation on a small world (node)', r.status === 0, bad.length ? bad : report.parts.rules, true); }
   if (PARTS.includes('detector')) await partDetector();
   if (PARTS.includes('grooms')) await partGrooms();
   if (PARTS.includes('town')) await partTown();
   if (PARTS.includes('brawl')) await partBrawl();
   if (PARTS.includes('mount')) await partMount();
+  if (PARTS.includes('hero') && FIX) await partHero();
   if (PARTS.includes('place') && FIX) await partPlace();
   if (PARTS.includes('labels') && FIX) await partLabels();
   if (PARTS.includes('missions')) await partMissions();

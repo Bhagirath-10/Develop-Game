@@ -518,7 +518,9 @@ function freeSpot(p, maxR = 60, room = 3) {
       if (top !== null && top - g < 0.25 && clearAround(q, room) && (!solid || !solid.on || solid.clearAt(q, { r: Math.min(room, 0.6), self: state }))) return q;
     }
   }
-  const q = p.clone(); q.y = world.heightAt(q, false) ?? 0; return q;
+  const q = p.clone(); q.y = world.heightAt(q, false) ?? 0;
+  // nothing that open near: the nearest spot a body fits on, in finer steps (game/solid.js)
+  return solid && solid.on ? solid.safeSpot(q, { self: state, maxR: Math.max(8, maxR) }) : q;
 }
 
 // ---------------------------------------------------------------- input: keys, mouse, touch
