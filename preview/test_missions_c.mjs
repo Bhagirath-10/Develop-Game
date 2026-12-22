@@ -271,15 +271,18 @@ try {
     await o.ctx.close();
   }
   if (part('touchplay')) {
-    for (const [mid, stage, place, limit] of [['ch14_the_first_morning_p', 'breach', 'loc_vajra_slot_p', 200], ['ch15_outside_the_wheel_k', 'mace', 'loc_chakravyuha_mouth', 200]].filter((_, i) => !process.env.MC_TOUCH || String(i + 1) === process.env.MC_TOUCH)) {
+    for (const [mid, stage, place, limit] of [['ch14_the_first_morning_p', 'breach', 'loc_vajra_slot_p', 420], ['ch15_outside_the_wheel_k', 'mace', 'loc_chakravyuha_mouth', 420]].filter((_, i) => !process.env.MC_TOUCH || String(i + 1) === process.env.MC_TOUCH)) {
       step(`touchplay: ${mid} ${stage}`);
       const dev = playwright.devices['Pixel 7 landscape'];
-      const o = await open(`http://127.0.0.1:${port}/?q=phone&mission=${mid}`, { ...dev });
+      // (the game slowed to a third: a test browser draws a few frames a second, a player sees thirty; so the bot can
+      // react to a wind-up as a player does.  Fair = a player who blocks the gold sign, rolls from the red one and
+      // strikes in between can win on Normal)
+      const o = await open(`http://127.0.0.1:${port}/?q=phone&mission=${mid}&timescale=${process.env.MC_TS || 0.33}`, { ...dev });
       const { page, E, S } = o; const cdp = await page.context().newCDPSession(page); const vp = dev.viewport;
       await E((m) => window.__preview.game.army().start(m), mid);
       await E((l) => window.__preview.game.teleport(l), place);
       await E((st) => window.__preview.game.army().jump(st), stage);
-      const t0 = Date.now(); let goal = null, firstFoe = null, firstHit = null, low = 100, blows = 0, end = null;
+      const t0 = Date.now(); let goal = null, firstFoe = null, firstHit = null, low = 100, blows = 0, end = null, blocks = 0, rolls = 0;
       const strikeAt = async () => E(() => { const b = [...document.querySelectorAll('#hero-ui .hc-btn[data-hc="attack"]')].find((x) => { const r = x.getBoundingClientRect(); return r.width > 0 && getComputedStyle(x).visibility !== 'hidden'; }); if (!b) return null; const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
       const stick = { x: vp.width * 0.18, y: vp.height * 0.7, id: 0 };
       while ((Date.now() - t0) / 1000 < limit * SLOW) {
@@ -291,6 +294,14 @@ try {
         const foes = await E(() => window.__preview.game.army().foes()); low = Math.min(low, await E(() => window.__preview.game.army().hp()));
         if (!foes.length) { await sleep(500); continue; }
         if (!firstFoe) firstFoe = { secs: +secs.toFixed(1), d: foes[0].d, labels: st.labels.slice(0, 6) };
+        const tac = await E(() => (window.__preview.hero && window.__preview.hero.tactics ? window.__preview.hero.tactics().foes : []));
+        const near = tac.filter((x) => !x.down && x.d < 3.2);
+        const heavy = near.find((x) => x.state === 'windup' && x.warn === 'heavy');
+        const light = near.find((x) => x.state === 'windup' || x.state === 'strike');
+        const tapBtn = async (word, hold = 120) => { const b = await E((w) => { const x = [...document.querySelectorAll('#hero-ui .hc-btn')].find((e) => e.getBoundingClientRect().width > 0 && (e.textContent || '').trim().startsWith(w)); if (!x) return null; const r = x.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, word);
+          if (!b) return false; await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ ...b, id: 3 }] }); await sleep(hold); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); return true; };
+        if (heavy) { await tapBtn('Roll'); rolls = (rolls || 0) + 1; continue; }
+        if (light) { await tapBtn('Block', 450); blocks = (blocks || 0) + 1; continue; }
         const f = foes[0];
         // turn to him (the camera turns with a swipe; here at once) and walk with the stick until he is in reach
         await E((id) => window.__preview.game.face(id), f.local);
@@ -299,13 +310,10 @@ try {
           await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...stick, y: stick.y - (f.d > 8 ? 100 : 50) }] });
           await sleep(Math.min(1500, 250 * f.d) * SLOW);
           await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-        } else {
-          const b = await strikeAt(); if (b) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ ...b, id: 3 }] }); await sleep(120); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); blows++; if (!firstHit) firstHit = +secs.toFixed(1); }
-          await sleep(350 * SLOW);
-        }
+        } else if (await tapBtn('Strike')) { blows++; if (!firstHit) firstHit = +secs.toFixed(1); }
       }
       await page.screenshot({ path: path.join(OUT, `touch_${mid}.png`) });
-      report[`touch_${mid}`] = { goal, firstFoe, firstHit, blows, lowestBlood: low, end };
+      report[`touch_${mid}`] = { goal, firstFoe, firstHit, blows, blocks, rolls, lowestBlood: low, end };
       console.log('  touchplay', mid, JSON.stringify(report[`touch_${mid}`]).slice(0, 700));
       check(`touchplay ${mid}: the goal is on screen within 5 s`, goal && goal.secs <= 5 * SLOW, goal);
       check(`touchplay ${mid}: a foe to strike is near (under 25 m) within 5 s`, firstFoe && firstFoe.secs <= 5 * SLOW && firstFoe.d < 25, firstFoe);
