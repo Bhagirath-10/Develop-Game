@@ -11,6 +11,7 @@ import { ArrowFlight, aimDirection, strawTarget, woodenBird, arrowMesh } from '.
 import { MissionWorld, STAND_Y } from './systems.js';
 import { Autopilot } from './autopilot.js';
 import { propLook, hideDriven } from './prop_looks.js';      // a mission's chariot or cart, not a box
+import { plainProp } from './prop_plain.js';                // every other thing: jars, logs, a pyre, cows
 import { Opening } from './opening.js';
 import { EndCards } from './endcards.js';
 import { Heat } from './player/heat.js';
@@ -377,8 +378,10 @@ class Game {
     } else if ((p.look = propLook(model, this.c.heroControls))) {
       p.look.position.copy(p.pos); p.look.rotation.y = Math.random() * Math.PI * 2; p.obj.add(p.look);       // a chariot or a cart (prop_looks.js)
     } else {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.4, 0.4), new THREE.MeshStandardMaterial({ color: 0x8a6a4a })); m.position.copy(p.pos).add(V(0, 0.2, 0)); p.obj.add(m);
-      this.sys.gap('props', model, 'no model in the preview: a box');
+      // the plain shape of what it is, not a brown box (prop_plain.js); put down before the hero, not under his feet
+      p.look = plainProp(model, this.c.heroControls); p.look.position.copy(p.pos); p.obj.add(p.look);
+      if (flat(p.pos).distanceTo(flat(this.heroF0())) < 1.4) p.look.position.copy(this.onGround(this.free(this.heroF0().addScaledVector(V(Math.sin(this.state.yaw), 0, Math.cos(this.state.yaw)), 1.9), 3, 0.4)));
+      this.sys.gap('props', model, 'no model in the preview: a plain shape');
     }
     this.root.add(p.obj); this.props.set(id, p);
     return id;
