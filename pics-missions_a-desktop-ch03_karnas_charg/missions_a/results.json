@@ -1,0 +1,78 @@
+[
+ {
+  "name": "ch03_karnas_charge: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch03_karnas_charge: reaches its new stages the_roofs",
+  "ok": true
+ },
+ {
+  "name": "ch03_karnas_charge: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch03_march_of_the_levy: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch03_march_of_the_levy: reaches its new stages the_torch, second_wave",
+  "ok": true
+ },
+ {
+  "name": "ch03_march_of_the_levy: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch03_the_new_border: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch03_the_new_border: reaches its new stages grove_second",
+  "ok": true
+ },
+ {
+  "name": "ch03_the_new_border: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch03_the_second_assault: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch03_the_second_assault: reaches its new stages the_flank, stop_looters",
+  "ok": true
+ },
+ {
+  "name": "ch03_the_second_assault: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch03_wheels_for_the_levy: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch03_wheels_for_the_levy: reaches its new stages snatched",
+  "ok": true
+ },
+ {
+  "name": "ch03_wheels_for_the_levy: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch03_word_to_hastinapura: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch03_word_to_hastinapura: reaches its new stages road_block",
+  "ok": true
+ },
+ {
+  "name": "ch03_word_to_hastinapura: no page error",
+  "ok": true
+ },
+ {
+  "name": "no page errors",
+  "ok": true
+ }
+]

@@ -1,0 +1,38 @@
+[
+ {
+  "name": "phone ch01_school_of_arms: reaches the new fight the_shove",
+  "ok": true
+ },
+ {
+  "name": "phone ch01_school_of_arms: the objective line names the fight",
+  "ok": true
+ },
+ {
+  "name": "phone ch01_school_of_arms: the fight is won by touch (31 taps)",
+  "ok": true
+ },
+ {
+  "name": "phone ch01_school_of_arms: passes",
+  "ok": true
+ },
+ {
+  "name": "phone ch02_karnas_challenge: reaches the new fight the_lane",
+  "ok": true
+ },
+ {
+  "name": "phone ch02_karnas_challenge: the objective line names the fight",
+  "ok": true
+ },
+ {
+  "name": "phone ch02_karnas_challenge: the fight is won by touch (55 taps)",
+  "ok": true
+ },
+ {
+  "name": "phone ch02_karnas_challenge: passes",
+  "ok": true
+ },
+ {
+  "name": "no page errors",
+  "ok": true
+ }
+]
