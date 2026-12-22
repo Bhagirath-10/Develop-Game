@@ -110,7 +110,7 @@
    },
    "offset_m": [65, 0],
    "kind": "arena",
-   "chapters": [1, 1],
+   "chapters": [1, 2],
    "note": "Line of the measuring cord. [DESIGN]"
   },
   {
@@ -179,6 +179,7 @@
     "poi": "arena_road"
    },
    "offset_m": [0, 0],
+   "clear_radius_m": 40,
    "kind": "road",
    "chapters": [2, 2],
    "note": "Chariot race course. [DESIGN]"
@@ -193,6 +194,7 @@
     "poi": "arena_road"
    },
    "offset_m": [0, -260],
+   "clear_radius_m": 30,
    "kind": "road",
    "chapters": [2, 18],
    "note": "[DESIGN]"
@@ -207,9 +209,100 @@
     "poi": "arena_road"
    },
    "offset_m": [-45, 250],
+   "clear_radius_m": 30,
    "kind": "arena",
    "chapters": [2, 18],
    "note": "[DESIGN]"
+  },
+  {
+   "id": "loc_arena_road_track_n195",
+   "name": {
+    "en": "Arena road",
+    "hi": "रथ-दौड़ का मार्ग"
+   },
+   "at": {
+    "poi": "arena_road"
+   },
+   "offset_m": [0, 195],
+   "clear_radius_m": 35,
+   "kind": "road",
+   "chapters": [2, 18],
+   "note": "Keeps the race track free of houses (pipeline/tile_build.py location_clear_spots). [DESIGN]"
+  },
+  {
+   "id": "loc_arena_road_track_n130",
+   "name": {
+    "en": "Arena road",
+    "hi": "रथ-दौड़ का मार्ग"
+   },
+   "at": {
+    "poi": "arena_road"
+   },
+   "offset_m": [0, 130],
+   "clear_radius_m": 35,
+   "kind": "road",
+   "chapters": [2, 18],
+   "note": "Keeps the race track free of houses (pipeline/tile_build.py location_clear_spots). [DESIGN]"
+  },
+  {
+   "id": "loc_arena_road_track_n65",
+   "name": {
+    "en": "Arena road",
+    "hi": "रथ-दौड़ का मार्ग"
+   },
+   "at": {
+    "poi": "arena_road"
+   },
+   "offset_m": [0, 65],
+   "clear_radius_m": 35,
+   "kind": "road",
+   "chapters": [2, 18],
+   "note": "Keeps the race track free of houses (pipeline/tile_build.py location_clear_spots). [DESIGN]"
+  },
+  {
+   "id": "loc_arena_road_track_s65",
+   "name": {
+    "en": "Arena road",
+    "hi": "रथ-दौड़ का मार्ग"
+   },
+   "at": {
+    "poi": "arena_road"
+   },
+   "offset_m": [0, -65],
+   "clear_radius_m": 35,
+   "kind": "road",
+   "chapters": [2, 18],
+   "note": "Keeps the race track free of houses (pipeline/tile_build.py location_clear_spots). [DESIGN]"
+  },
+  {
+   "id": "loc_arena_road_track_s130",
+   "name": {
+    "en": "Arena road",
+    "hi": "रथ-दौड़ का मार्ग"
+   },
+   "at": {
+    "poi": "arena_road"
+   },
+   "offset_m": [0, -130],
+   "clear_radius_m": 35,
+   "kind": "road",
+   "chapters": [2, 18],
+   "note": "Keeps the race track free of houses (pipeline/tile_build.py location_clear_spots). [DESIGN]"
+  },
+  {
+   "id": "loc_arena_road_track_s195",
+   "name": {
+    "en": "Arena road",
+    "hi": "रथ-दौड़ का मार्ग"
+   },
+   "at": {
+    "poi": "arena_road"
+   },
+   "offset_m": [0, -195],
+   "clear_radius_m": 35,
+   "kind": "road",
+   "chapters": [2, 18],
+   "note": "Keeps the race track free of houses (pipeline/tile_build.py location_clear_spots). [DESIGN]"
   },
   {
    "id": "loc_arena_road_start",
@@ -221,6 +314,7 @@
     "poi": "arena_road"
    },
    "offset_m": [0, 260],
+   "clear_radius_m": 30,
    "kind": "road",
    "chapters": [2, 18],
    "note": "[DESIGN]"
@@ -1363,6 +1457,20 @@
    "note": "Stables of Shakuni's horsemen in the Gandhara lane. [DESIGN]"
   },
   {
+   "id": "loc_gandhara_stable_yard",
+   "name": {
+    "en": "Gandhara stable yard",
+    "hi": "गांधार अश्वशाला का आँगन"
+   },
+   "at": {
+    "poi": "raja_nivesana"
+   },
+   "offset_m": [-256, -38],
+   "kind": "stable",
+   "chapters": [2, 6],
+   "note": "Open yard before the Gandhara stables: the second groom keeps watch here (ch02 race for Anga). [DESIGN]"
+  },
+  {
    "id": "loc_gandhari_inner_room",
    "name": {
     "en": "Gandhari's inner room",
@@ -1412,10 +1520,10 @@
    "at": {
     "poi": "hastina_steps"
    },
-   "offset_m": [0, 40],
+   "offset_m": [-32, 40],
    "kind": "river",
    "chapters": [1, 18],
-   "note": "Head boatman's end of the steps (side_courier_palace). Same steps as loc_hastina_steps. [DESIGN]"
+   "note": "Moved onto dry ground (the point lay in the river, waist-deep; wave 8). Head boatman's end of the steps (side_courier_palace). Same steps as loc_hastina_steps. [DESIGN]"
   },
   {
    "id": "loc_ganga_far_landing",
@@ -1481,10 +1589,10 @@
    "at": {
     "poi": "hastina_ferry"
    },
-   "offset_m": [120, -300],
+   "offset_m": [154, -300],
    "kind": "river",
    "chapters": [1, 18],
-   "note": "About 300 m downstream. [DESIGN]"
+   "note": "Moved onto dry ground (the point lay in the river, waist-deep; wave 8). About 300 m downstream. [DESIGN]"
   },
   {
    "id": "loc_gangadvara_forest",
@@ -1757,10 +1865,10 @@
    "at": {
     "poi": "hastina_ferry"
    },
-   "offset_m": [0, 0],
+   "offset_m": [-116, 0],
    "kind": "ford",
    "chapters": [1, 18],
-   "note": "Ferry landing; kind ford = any river crossing."
+   "note": "Moved onto dry ground (the point lay in the river, waist-deep; wave 8). Ferry landing; kind ford = any river crossing."
   },
   {
    "id": "loc_hastina_ghat",
@@ -1799,10 +1907,10 @@
    "at": {
     "poi": "hastina_steps"
    },
-   "offset_m": [0, 0],
+   "offset_m": [-26, 0],
    "kind": "river",
    "chapters": [1, 18],
-   "note": "[DESIGN]"
+   "note": "Moved onto dry ground (the point lay in the river, waist-deep; wave 8). [DESIGN]"
   },
   {
    "id": "loc_hastinapura",
@@ -2037,7 +2145,7 @@
    },
    "offset_m": [-250, -100],
    "kind": "road",
-   "chapters": [8, 8],
+   "chapters": [6, 8],
    "note": "From the moat gate to the Hall of Maya. [DESIGN]"
   },
   {
@@ -2134,7 +2242,7 @@
    },
    "offset_m": [60, -60],
    "kind": "shop",
-   "chapters": [5, 5],
+   "chapters": [3, 5],
    "note": "[DESIGN]"
   },
   {
@@ -2161,7 +2269,7 @@
    },
    "offset_m": [-160, 160],
    "kind": "road",
-   "chapters": [3, 3],
+   "chapters": [3, 5],
    "note": "Inside the north-west gate. [DESIGN]"
   },
   {
@@ -2175,7 +2283,7 @@
    },
    "offset_m": [-110, 90],
    "kind": "other",
-   "chapters": [3, 3],
+   "chapters": [3, 5],
    "note": "[DESIGN]"
   },
   {
@@ -2481,7 +2589,7 @@
    },
    "offset_m": [110, -50],
    "kind": "ford",
-   "chapters": [13, 13],
+   "chapters": [6, 13],
    "note": "Below the overlook. [DESIGN]"
   },
   {
@@ -2661,7 +2769,7 @@
    },
    "offset_m": [20, -15],
    "kind": "house",
-   "chapters": [14, 14],
+   "chapters": [8, 14],
    "note": "[DESIGN]"
   },
   {
@@ -4190,7 +4298,7 @@
    },
    "offset_m": [310, -320],
    "kind": "house",
-   "chapters": [2, 13],
+   "chapters": [1, 13],
    "note": "Charioteer-bards' quarter between the royal stables and the arena. [DESIGN]"
   },
   {
