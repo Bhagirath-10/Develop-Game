@@ -30,6 +30,16 @@ function hip(w, d, h, y, col, top = 0.3) {
   return paint(g, col);
 }
 const merge = (list) => { const g = mergeGeometries(list); g.computeVertexNormals(); return g; };
+// a ridge tent or a leaf hut: a prism, its ridge along z, 1 wide and 1 high, standing on 0
+function prism(col, ridge = 1) {
+  const A = [-0.5, 0], B = [0.5, 0], T = [0, ridge], z0 = -0.5, z1 = 0.5, p = [];
+  const tri = (a, b, c) => p.push(...a, ...b, ...c);
+  tri([A[0], A[1], z1], [B[0], B[1], z1], [T[0], T[1], z1]); tri([B[0], B[1], z0], [A[0], A[1], z0], [T[0], T[1], z0]);
+  tri([B[0], B[1], z1], [B[0], B[1], z0], [T[0], T[1], z0]); tri([B[0], B[1], z1], [T[0], T[1], z0], [T[0], T[1], z1]);
+  tri([A[0], A[1], z0], [A[0], A[1], z1], [T[0], T[1], z1]); tri([A[0], A[1], z0], [T[0], T[1], z1], [T[0], T[1], z0]);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.computeVertexNormals();
+  return paint(g, col);
+}
 const PIECES = {
   // a flat-roofed house of mud: walls, a roof of beams and earth with a low parapet, a dark door
   flat: () => merge([box(1, 1, 1, 0, 0, 0, MUD), box(1.06, 0.08, 1.06, 0, 1, 0, MUD_D), box(0.18, 0.55, 0.02, 0, 0, 0.51, WOOD)]),
@@ -40,9 +50,9 @@ const PIECES = {
   // a round hut of mud and a conical thatch
   round: () => merge([paint(new THREE.CylinderGeometry(0.5, 0.52, 0.8, 9, 1).translate(0, 0.4, 0), MUD), paint(new THREE.ConeGeometry(0.72, 0.75, 9, 1).translate(0, 1.17, 0), THATCH)]),
   // a leaf hut of the hermitages (parnashala): a low A-frame of leaves and grass
-  leaf: () => merge([paint(new THREE.CylinderGeometry(0.62, 0.62, 1, 3, 1).rotateZ(Math.PI / 2).rotateY(Math.PI / 2).scale(1, 0.95, 1).translate(0, 0.31, 0), LEAF)]),
+  leaf: () => merge([prism(LEAF), box(0.3, 0.55, 0.02, 0, 0, 0.5, WOOD)]),
   // a tent: a ridge tent of cloth
-  tent: () => merge([paint(new THREE.CylinderGeometry(0.6, 0.6, 1, 3, 1).rotateZ(Math.PI / 2).rotateY(Math.PI / 2).translate(0, 0.3, 0), CLOTH)]),
+  tent: () => merge([prism(CLOTH), box(0.04, 1.08, 0.04, 0, 0, 0.5, WOOD), box(0.04, 1.08, 0.04, 0, 0, -0.5, WOOD)]),
   tentR: () => merge([paint(new THREE.ConeGeometry(0.6, 1, 8, 1).translate(0, 0.5, 0), CLOTH_R), paint(new THREE.CylinderGeometry(0.02, 0.02, 0.4, 4).translate(0, 1.15, 0), WOOD)]),
   // a length of wall on its earth bank (the bank wider at the foot), a walk on top
   wall: () => merge([paint(new THREE.CylinderGeometry(0.62, 0.78, 0.4, 4, 1, false).rotateY(Math.PI / 4).scale(1.41, 1, 1.41).translate(0, 0.2, 0), EARTH), box(1, 0.6, 0.55, 0, 0.4, 0, BRICK), box(1, 0.08, 0.6, 0, 1, 0, MUD_D)]),
@@ -59,8 +69,11 @@ const PIECES = {
   banner: () => merge([box(0.06, 1, 0.06, 0, 0, 0, WOOD), box(0.02, 0.22, 0.4, 0, 0.74, 0.2, CLOTH_R)]),
   logs: () => merge([0, 1, 2].map((i) => paint(new THREE.CylinderGeometry(0.15, 0.15, 1, 6).rotateZ(Math.PI / 2).translate(0, 0.15 + i * 0.25, (i - 1) * 0.15), WOOD))),
   stone: () => box(1, 1, 1, 0, 0, 0, STONE),
+  // a camp's fire: a ring of stones, the ashes and a few sticks
+  fire: () => merge([paint(new THREE.CylinderGeometry(0.5, 0.55, 0.25, 9, 1, true).translate(0, 0.12, 0), STONE), paint(new THREE.CylinderGeometry(0.45, 0.45, 0.05, 9).translate(0, 0.04, 0), C(70, 52, 40)),
+    box(0.8, 0.08, 0.08, 0, 0.1, 0, WOOD), box(0.08, 0.08, 0.8, 0, 0.14, 0, WOOD)]),
   // the stands of a contest field: three tiers of planks on posts, a cloth awning over the top one
-  stand: () => merge([box(1, 0.35, 0.34, 0, 0, -0.33, WOOD), box(1, 0.68, 0.33, 0, 0, 0, WOOD), box(1, 1, 0.33, 0, 0, 0.33, WOOD), box(1, 0.05, 0.4, 0, 1.55, 0.3, CLOTH_R), box(0.03, 0.6, 0.03, 0.48, 1, 0.48, WOOD), box(0.03, 0.6, 0.03, -0.48, 1, 0.48, WOOD)]),
+  stand: () => merge([box(1, 0.35, 0.34, 0, 0, -0.33, MUD), box(1, 0.68, 0.33, 0, 0, 0, MUD_D), box(1, 1, 0.33, 0, 0, 0.33, MUD), box(1, 0.05, 0.4, 0, 1.55, 0.3, CLOTH_R), box(0.03, 0.6, 0.03, 0.48, 1, 0.48, WOOD), box(0.03, 0.6, 0.03, -0.48, 1, 0.48, WOOD)]),
 };
 let GEO = null;
 const geo = (k) => { if (!GEO) GEO = {}; return GEO[k] || (GEO[k] = PIECES[k]()); };
@@ -158,9 +171,9 @@ export function layout(s, chapter = 1, spots = []) {
   const kind = s.kind;
   if (kind === 'contest') {
     // stands on four sides of the field, banners at the corners (the field itself kept open)
-    for (const [sx, sy, rot] of [[0, -42, 0], [0, 42, Math.PI], [-42, 0, -Math.PI / 2], [42, 0, Math.PI / 2]]) add('stand', sx, sy, rot, 46, 2.6, 5);
-    for (const [bx, by] of [[-36, -36], [36, -36], [-36, 36], [36, 36]]) add('banner', bx, by, 0, 1, 8, 1, false);
-    return { items, solids, streets, R: 60 };
+    for (const [sx, sy, rot] of [[0, -50, 0], [0, 50, Math.PI], [-50, 0, -Math.PI / 2], [50, 0, Math.PI / 2]]) add('stand', sx, sy, rot, 46, 2.6, 5);
+    for (const [bx, by] of [[-42, -42], [42, -42], [-42, 42], [42, 42]]) add('banner', bx, by, 0, 1, 8, 1, false);
+    return { items, solids, streets, R: 70 };
   }
   if (kind === 'war_camp') {
     if (chapter < 13) return { items, solids, streets, R: Rm };
@@ -176,7 +189,8 @@ export function layout(s, chapter = 1, spots = []) {
   const piece = kind === 'ashrama' ? 'leaf' : kind === 'camp' ? 'tent' : kind === 'herders_camp' ? 'round' : kind === 'forest_village' ? 'round' : null;
   // the open ground in the middle: a well (a fire altar at a hermitage)
   if (kind === 'ashrama') add('altar', 0, 0, 0, 2.2, 1, 2.2);
-  else if (kind !== 'camp') add('well', 0, 0, 0, 2.4, 1.1, 2.4);
+  else if (kind === 'camp' || kind === 'herders_camp') { add('fire', 0, 0, 0, 2, 1, 2, false); add('logs', 4, 2, 0.6, 3, 1, 1.2); }
+  else add('well', 0, 0, 0, 2.4, 1.1, 2.4);
   const ring0 = kind === 'ashrama' ? 14 : 16;
   for (let i = 0; i < huts; i++) {
     const a = (i / huts) * Math.PI * 2 + R(i + 40) * 0.5, r = ring0 + R(i + 60) * Math.max(10, Rm * 0.55);

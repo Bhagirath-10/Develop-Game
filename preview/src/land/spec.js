@@ -236,7 +236,7 @@ export function makeSpec(regions, locs) {
     // contest grounds out in the open (the svayamvara field, a race line, an archery range): stands round them
     const inWalls = (x, y) => spec.settlements.some((s) => ['capital', 'city', 'town', 'hill_fort', 'fort'].includes(s.kind) && Math.max(Math.abs(s.x - x), Math.abs(s.y - y)) < s.size * 0.5 * 0.86 + 0.04);
     for (const [x, y, kind, id] of spec.spots) {
-      if (!/svayamvara|contest|archery_range|race_line|wrestl|arena_road_stand|tourney/.test(id) || inWalls(x, y)) continue;
+      if (!/svayamvara|contest|archery_range|wrestl|tourney/.test(id) || inWalls(x, y)) continue;
       if (spec.settlements.some((s) => s.kind === 'contest' && Math.hypot(s.x - x, s.y - y) < 0.12)) continue;
       spec.settlements.push({ id: 'ground_' + id, name: null, kind: 'contest', x, y, size: 0.1, made: true });
     }
