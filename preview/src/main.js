@@ -872,6 +872,7 @@ function updatePeople(dt) {
 
 // ---------------------------------------------------------------- main loop
 let last = performance.now(), lastDrawn = last, miniT = 0;
+let resized = false;            // a new window size emptied the canvas: the next frame is drawn, cap or not
 const jsMs = [];                // the main thread's time of the last frames (api.quality().js)
 const frameMs = [];             // the time between the last frames drawn
 function frame(now) {
@@ -879,7 +880,8 @@ function frame(now) {
   // the phone tier draws at most 30 frames a second (cooler phone, a steady pace; on a 60, 90 or 120 Hz screen every
   // 2nd, 3rd or 4th refresh), not while the governor probes how fast the phone is
   const cap = governor.probing() ? 0 : thermal.cap(FPS_CAP ?? looks.T.fpsCap ?? 0);
-  if (cap && now - last < 1000 / cap - 4) return;
+  if (cap && now - last < 1000 / cap - 4 && !resized) return;
+  resized = false;
   const rawDt = (now - last) / 1000;
   const realDt = Math.min(0.25, rawDt); last = now;
   const dt = realDt * (ctl ? ctl.timeScale : 1);       // slow time: the weapon wheel (0.2), dhyana (0.3)
@@ -919,19 +921,10 @@ function frame(now) {
   let skip = !!(game && game.autopilot && game.autopilot.skipRender());
   // ?draw=demand (test_screens.mjs): only the frames the test asks for (api.draw), a save picture or a new window size
   if (!skip && api.drawOnDemand && !ui.mustDraw()) { if (api.drawLeft > 0) api.drawLeft--; else skip = true; }
-  if (!skip) { looks.render(frozen ? 0 : dt, state.pos, state.ground ?? state.pos.y); api.drawn++; }
-  // the first frame of the title and of play (its picture drawn, or not asked for: ?draw=demand): the load times of
-  // the performance readout and the tests
-  if (ui.mode === 'title' || ui.mode === 'play') mark(ui.mode);
-  else if (ui.mode === 'who') mark('title');          // the first-launch "Who is playing?" screen is the first screen a player can use
-  ui.afterRender(renderer.domElement);
-  labels.poi = state.view !== 'npc'; labels.poiFar = state.view === 'overview' ? 4000 : 600;
-  labels.update(camera, innerWidth, innerHeight);
-  updateHud(now);
-  // the minimap ten times a second on the phone tier (it is a canvas the browser composites anew each time)
-  if (!(looks.T.phone || looks.T.miniEvery) || now - miniT > (looks.T.miniEvery || 95)) { miniT = now; drawMinimap(); }
-  stream(now);
-  // only frames really drawn, one after the other, tell how fast the device is (not the test's frames drawn on demand)
+  // how fast the frames come, and with it the drawing size, the phone's step or another tier: before the picture is made.
+  // A new size empties the canvas; done after the drawing, the frame that a player saw was blank (the pale page through
+  // it), a flash at every step of the drawing size, and once a whole picture of the opening on a slow phone.
+  // Only frames really drawn, one after the other, tell how fast the device is (not the test's frames drawn on demand)
   const drawDt = (now - lastDrawn) / 1000; if (!skip) lastDrawn = now;
   if (!skip) { frameMs.push(drawDt * 1000); if (frameMs.length > 60) frameMs.shift(); }
   // (not while the rest streams in: its work between frames is not the phone's drawing speed)
@@ -945,6 +938,18 @@ function frame(now) {
       thermal.slowDown(looks.phoneStep, why); setPhoneStep(thermal.level, why);
     }
   }
+  if (!skip) { looks.render(frozen ? 0 : dt, state.pos, state.ground ?? state.pos.y); api.drawn++; }
+  // the first frame of the title and of play (its picture drawn, or not asked for: ?draw=demand): the load times of
+  // the performance readout and the tests
+  if (ui.mode === 'title' || ui.mode === 'play') mark(ui.mode);
+  else if (ui.mode === 'who') mark('title');          // the first-launch "Who is playing?" screen is the first screen a player can use
+  ui.afterRender(renderer.domElement);
+  labels.poi = state.view !== 'npc'; labels.poiFar = state.view === 'overview' ? 4000 : 600;
+  labels.update(camera, innerWidth, innerHeight);
+  updateHud(now);
+  // the minimap ten times a second on the phone tier (it is a canvas the browser composites anew each time)
+  if (!(looks.T.phone || looks.T.miniEvery) || now - miniT > (looks.T.miniEvery || 95)) { miniT = now; drawMinimap(); }
+  stream(now);
   jsMs.push(performance.now() - t0); if (jsMs.length > 60) jsMs.shift();
   api.frames++;
 }
@@ -963,7 +968,7 @@ function fitCamera() {
 fitCamera();
 addEventListener('resize', () => {
   fitCamera();
-  looks.resize();
+  looks.resize(); resized = true;
 });
 
 // put the hero exactly at a km point (a save put back): on the floor under z (m) or on the ground, facing deg (0 north)
@@ -998,7 +1003,7 @@ Object.assign(api, {
   // the Graphics setting as Settings sets it (auto | high | balanced | battery), without the menu
   qualityMode: (m) => setQualityMode(m),
   look,
-  three: { scene, camera, renderer, look: looks },
+  three: { scene, camera, renderer, look: looks, dynres },
   setTime,
   state: () => {
     const km = world.toWorldKm(state.pos);
