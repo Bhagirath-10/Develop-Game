@@ -2,8 +2,9 @@
 // placements (place.life). Only props within `far` metres are drawn, as instanced copies of each prop model:
 // the full model (<id>_LOD0) within `lod0` metres, the light one (<id>_LOD1) beyond. Rebuilt with the near trees
 // (every 8 m of movement). Animals are NearAnimals below.
+import { plainAll } from './render/plain.js';
 import * as THREE from 'three';
-import { gltfLoader, isSimple } from './gltf.js';
+import { gltfLoader } from './gltf.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { animalView, crowd } from './render/crowd.js';
 import { sightCut } from './render/sightcut.js';
@@ -109,7 +110,9 @@ export class NearAnimals {
   need(id, late = true) {
     const a = this.list && this.list.get(id); if (!a) return Promise.resolve(null);
     if (!this.asked.has(id)) this.asked.set(id, loadGLB(this.base + id + '.glb').then((g) => {
-      g.scene.traverse((o) => { if (o.isMesh && isSimple(o)) o.visible = false; });
+      // (a model of two materials comes as a group: its parts are <id>_LOD1_1, <id>_LOD1_2; both models used to be drawn)
+      g.scene.traverse((o) => { if (o.isMesh && /_LOD1(_\d+)?$/.test(o.name)) o.visible = false; });
+      plainAll(g.scene);
       this.src.set(id, { g, clips: a.clips || {} });
       if (late && this.onLate) this.onLate();
       return this.src.get(id);
@@ -128,7 +131,7 @@ export class NearAnimals {
     const pool = this.free.get(id); if (pool && pool.length) return pool.pop();
     const s = this.src.get(id); const o = cloneSkinned(s.g.scene);
     const full = [], simple = [];
-    o.traverse((c) => { if (c.isMesh) { c.castShadow = this.shadows; c.receiveShadow = true; c.frustumCulled = false; (isSimple(c) ? simple : full).push(c); } });
+    o.traverse((c) => { if (c.isMesh) { c.castShadow = this.shadows; c.receiveShadow = true; c.frustumCulled = false; (/_LOD1(_\d+)?$/.test(c.name) ? simple : full).push(c); } });
     return { o, mixer: new THREE.AnimationMixer(o), id, full, simple, far: false };
   }
 

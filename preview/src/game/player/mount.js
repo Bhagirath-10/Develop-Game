@@ -9,7 +9,7 @@
 import * as THREE from 'three';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { gltfLoader, isSimple } from '../../gltf.js';
+import { gltfLoader } from '../../gltf.js';
 import { mountBlocked } from './mountcollide.js';
 import { keepOut } from './keepout.js';
 
@@ -31,7 +31,7 @@ export function loadHorse(base, world) {
 }
 export function makeHorse(g) {
   const o = cloneSkinned(g.scene);
-  o.traverse((c) => { if (c.isMesh) { if (isSimple(c)) c.visible = false; c.castShadow = true; c.receiveShadow = true; c.frustumCulled = false; } });
+  o.traverse((c) => { if (c.isMesh) { if (/_LOD1(_\d+)?$/.test(c.name)) c.visible = false; c.castShadow = true; c.receiveShadow = true; c.frustumCulled = false; } });
   const mixer = new THREE.AnimationMixer(o); const acts = {};
   for (const n of ['idle', 'walk', 'trot', 'graze']) { const c = THREE.AnimationClip.findByName(g.animations, n); if (c) { acts[n] = mixer.clipAction(c); acts[n].play(); acts[n].setEffectiveWeight(n === 'idle' ? 1 : 0); } }
   const box = new THREE.Box3().setFromObject(o); const size = box.getSize(V());

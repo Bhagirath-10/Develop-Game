@@ -21,7 +21,7 @@ import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js
 import { inHours } from './mission.js';
 import { NAMES } from './text.js';
 import { ENC_W } from './encounters_words.js';
-import { gltfLoader, isSimple } from '../gltf.js';
+import { gltfLoader } from '../gltf.js';
 import { audio } from '../audio/audio.js';
 import { registerBlipKind } from '../ui/radar_kinds.js';
 
@@ -310,7 +310,7 @@ export class Encounters {
     (have ? Promise.resolve(have.g) : loadGlb(g.c.base + 'animals/' + aid + '.glb')).then((src) => {
       if (this.live !== L || A.gone) return;
       const o = cloneSkinned(src.scene);
-      o.traverse((c) => { if (c.isMesh) { c.frustumCulled = false; c.castShadow = true; if (isSimple(c)) c.visible = false; } });
+      o.traverse((c) => { if (c.isMesh) { c.frustumCulled = false; c.castShadow = true; if (/_LOD1(_\d+)?$/.test(c.name)) c.visible = false; } });
       A.o = o; A.mixer = new THREE.AnimationMixer(o);
       for (const k of ['idle', 'walk', 'trot', 'graze', 'sniff']) { const c = THREE.AnimationClip.findByName(src.animations, k); if (c) A.acts[k] = A.mixer.clipAction(c); }
       this.animClip(A, aid === 'dog' ? 'sniff' : aid === 'cow' || aid === 'goat' ? 'graze' : 'idle');

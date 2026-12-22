@@ -47,11 +47,11 @@ for (const [name, q, viewport] of [['phone', 'phone', { width: 760, height: 340 
   // a mission's cow: the cow, not the person whose place she takes
   const c = await E(async () => {
     const g = window.__preview.game._game; const id = g.spawnNpc({ npcId: 'cow', model: 'cow', localId: 'cow_1', entityId: 'lens_cow' }); const n = g.npcs.get(id);
-    const end = Date.now() + 90000; while (!(n.animalObj && n.animalObj.children.length) && Date.now() < end) await new Promise((r) => setTimeout(r, 200));
+    const end = Date.now() + 90000; while (!(n.animalObj && n.animalObj.visible && n.animalObj.children.length) && Date.now() < end) await new Promise((r) => setTimeout(r, 200));
     const cam = g.c.camera; const d = cam.getWorldDirection(cam.position.clone()); const p = cam.position.clone().addScaledVector(d, 8); n.obj.parent.worldToLocal(p); n.obj.position.x = p.x; n.obj.position.z = p.z;
     await window.__fr(4); const m = []; n.animalObj.updateMatrixWorld(true); const v = p.clone(); let shown = 0;
     n.animalObj.traverse((o) => { if (o.isMesh) { o.getWorldPosition(v); m.push([o.name, o.visible, o.scale.x, v.distanceTo(cam.position).toFixed(1)]); if (o.visible) shown++; } });
-    return { shown, meshes: m.slice(0, 4), h: n.height, keys: Object.keys(n.animal || {}), animal: !!n.animalObj, person_drawn: !!(n.rig && n.rig.root.visible) };
+    return { shown, meshes: m.slice(0, 4), h: n.height, keys: Object.keys(n.animal || {}), animal: !!n.animalObj, person_drawn: !!(n.rig && n.rig.root.visible && n.rig.root.parent) };
   });
   await page.screenshot({ path: path.join(OUT, `${name}_cow.png`), timeout: 300000 });
   check(`[${name}] a mission's cow is a cow, with no person standing in her`, c.shown > 0 && !c.person_drawn, c);

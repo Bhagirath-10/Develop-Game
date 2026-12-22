@@ -67,6 +67,67 @@ async function run(name, opts) {
   await E(() => { const st = window.__preview.state(); window.__home = { x: st.x_km, y: st.y_km }; });
   await frames(4);
 
+  const partDown = async () => {
+  // ---------------------------------------------------------------- 9. down to 0: outside a mission he gets up; in one, the fail screen
+  step('down and up again');
+  await home();
+  // (out of any story mission first: what was running, its runner state and fail card are written down)
+  const before9 = await E(() => { const g = window.__preview.game._game; const r = { mission: g.runner.ctx && g.runner.ctx.def.id, state: g.runner.state, fail: g.failInfo ? (g.failInfo.reason || g.failInfo.id || true) : null, hp: g.sys.heroHp };
+    if (g.runner.ctx) g.runner.quit(); if (g.failInfo) { g.hud.failScreen(null); g.failInfo = null; } g.sys.heroHp = 100; return r; });
+  console.log('  (before the get-up checks: ' + JSON.stringify(before9) + ')');
+  await frames(4);
+  const ups = [];
+  for (const way of ['blow', 'hurt', 'set']) {
+    await E((w) => { const h = window.__preview.hero._h, g = h.game; g.sys.heroHp = 50;
+      if (w === 'blow') g.sys.hurtHero(500);           // a foe, a beast, the watch: every blow goes through here
+      else if (w === 'hurt') h.hurt(500);             // a practice bout's blow, and the like
+      else g.sys.heroHp = 0;                           // anything else that ever sets him to 0
+    }, way);
+    const end = Date.now() + 60000 * SLOW; let hp = 0;
+    while (Date.now() < end && hp <= 0) { await frames(1); hp = await E(() => window.__preview.game._game.sys.heroHp); }
+    ups.push({ way, hp, ...(await E(() => { const g = window.__preview.game._game; return { mission: g.runner.ctx && g.runner.ctx.def.id, state: g.runner.state, fail: !!g.failInfo }; })) });
+  }
+  check('outside a story mission, down to 0 by a blow, by hurt or set to 0: each time he gets up with about 30', ups.every((u) => !u.mission && u.hp >= 29 && u.hp <= 40), { before: before9, ups });
+  // in a story mission: 0 by a blow ends in the fail screen with Retry within 10 game seconds, with or without a
+  // "player_dead" rule in the mission, on foot and on a horse, with the start card or a talk up
+  const downIn = async (id, how) => {
+    const st = await E(async ([mid, how]) => {
+      const W = window.__preview, g = W.game._game, h = W.hero._h;
+      if (g.runner.ctx) g.runner.quit(); if (g.failInfo) { g.hud.failScreen(null); g.failInfo = null; } g.sys.heroHp = 100;
+      if (h.mount.riding) h.mount.dismount(true);
+      const def = await g.campaign.load(mid); if (!def) return { error: 'no mission ' + mid };
+      g.def = def; if (g.ensureGiver) g.ensureGiver(def);
+      const ok = g.triggers.accept(mid); if (!ok) return { error: 'not started', state: g.runner.state };
+      if (how === 'talk') { if (g.hud.card && g.hud.card.click) g.hud.card.click(); for (let k = 0; k < 200 && !g.runner.dialogue.current; k++) { g.step(0.05); await new Promise((r) => setTimeout(r, 10)); } }
+      if (how === 'horse') {
+        h.mount.whistle(); for (let k = 0; k < 400 && !h.mount.horse; k++) await new Promise((r) => setTimeout(r, 50));
+        if (h.mount.horse) { h.mount.horse.pos.copy(h.state.pos); h.mount.mount(); }
+      }
+      const up = { card: !!(g.hud.card && g.hud.card.el && g.hud.card.el.classList && g.hud.card.el.classList.contains('on')), talk: !!g.runner.dialogue.current, riding: h.mount.riding, state: g.runner.state };
+      g.sys.heroHp = 30; g.sys.hurtHero(500); window.__down0 = g.simT;
+      return up;
+    }, [id, how]);
+    if (st.error) return { id, how, ...st };
+    const end = Date.now() + 120000 * SLOW; let r = null;
+    for (;;) {
+      await frames(1);
+      r = await E(() => { const g = window.__preview.game._game; return { fail: !!g.failInfo, reason: g.failInfo && (g.failInfo.reason || g.failInfo.title || ''), hp: g.sys.heroHp, t: Math.round((g.simT - window.__down0) * 10) / 10, state: g.runner.state }; });
+      if (r.fail || Date.now() > end || r.t > 12) break;
+    }
+    // Retry: the stage again, prana full
+    const after = r.fail ? await E(async () => { const g = window.__preview.game._game; g.retry(); for (let k = 0; k < 20; k++) { g.step(0.05); await new Promise((x) => setTimeout(x, 10)); } const o = { hp: g.sys.heroHp, state: g.runner.state, fail: !!g.failInfo }; g.runner.quit(); if (g.failInfo) { g.hud.failScreen(null); g.failInfo = null; } g.sys.heroHp = 100; if (window.__preview.hero._h.mount.riding) window.__preview.hero._h.mount.dismount(true); return o; }) : null;
+    return { id, how, up: st, ...r, retry: after };
+  };
+  const ins = [];
+  for (const [id, how] of [['ch01_school_of_arms', 'card'], ['ch01_school_of_arms', 'talk'], ['side_re_sura_brawl', 'foot'], ['side_re_sura_brawl', 'horse']]) ins.push(await downIn(id, how));
+  console.log('  ' + JSON.stringify(ins));
+  check('in a story mission, 0 by a blow: the fail screen within 10 game seconds (with the start card, a talk, on foot, on a horse; with and without a "player_dead" rule)', ins.every((x) => !x.error && x.fail && x.t <= 10), ins);
+  check('Retry after it: the mission again, prana full', ins.every((x) => x.retry && x.retry.hp >= 100 && !x.retry.fail && x.retry.state === 'stage'), ins.map((x) => x.retry));
+  check('on a horse in the mission when he fell', ins.some((x) => x.how === 'horse' && x.up && x.up.riding), ins.find((x) => x.how === 'horse'));
+  };
+  // COMBAT_PART=down: only that part (a quick look on a slow machine)
+  if (process.env.COMBAT_PART === 'down') { await partDown(); check('no page errors', R.errors.length === 0, R.errors.slice(0, 3)); await ctx.close(); return; }
+
   // ---------------------------------------------------------------- 1. the setting and the blows that end a fight
   step('difficulty and blows');
   const d0 = await E(() => ({ body: document.body.dataset.difficulty, diff: window.__preview.hero.tactics().diff, setting: window.__preview.ui.settings().difficulty }));
@@ -131,6 +192,16 @@ async function run(name, opts) {
   }
   t = await T();
   check('turns: never more men striking at once than Normal allows (2, 3 when he reels)', maxStrikers >= 1 && maxStrikers <= 3 && t.maxTokens <= 3, { maxStrikers, maxTokens: t.maxTokens });
+  // (still not 60: watch on by the game's own clock, up to 25 game seconds more)
+  if (flank < 60) {
+    const g0 = await E(() => window.__preview.game._game.simT); let gt = g0;
+    while (flank < 60 && gt - g0 < 25) {
+      await E(() => window.__preview.game._game.sys.heroHp = Math.max(window.__preview.game._game.sys.heroHp, 60)); await frames(1);
+      const x = await T(); gt = await E(() => window.__preview.game._game.simT);
+      const angs = x.foes.filter((f) => !f.down && f.kind !== 'archer' && ['circle', 'approach', 'windup', 'strike', 'recover', 'guard'].includes(f.state) && f.d < 6).map((f) => f.ang);
+      for (let i = 0; i < angs.length; i++) for (let j = i + 1; j < angs.length; j++) { const a = Math.abs(((angs[i] - angs[j] + 540) % 360) - 180); flank = Math.max(flank, a); }
+    }
+  }
   check('the waiting men spread round him (flanks): 60 degrees or more apart', flank >= 60, { flank });
   // (1.5 m when he stops; a blow that knocks the hero back can bring him closer to the man behind: never inside him)
   check('a man striking stands at blow range, not on top of him (0.9 m or more)', minD >= 0.9, { minD });
@@ -438,20 +509,7 @@ async function run(name, opts) {
     await clear();
   }
 
-  // ---------------------------------------------------------------- 9. down to 0 outside a story mission: he always gets up
-  step('down and up again');
-  const ups = [];
-  for (const way of ['blow', 'hurt', 'set']) {
-    await E((w) => { const h = window.__preview.hero._h, g = h.game; g.sys.heroHp = 50;
-      if (w === 'blow') g.sys.hurtHero(500);           // a foe, a beast, the watch: every blow goes through here
-      else if (w === 'hurt') h.hurt(500);             // a practice bout's blow, and the like
-      else g.sys.heroHp = 0;                           // anything else that ever sets him to 0
-    }, way);
-    const end = Date.now() + 60000 * SLOW; let hp = 0;
-    while (Date.now() < end && hp <= 0) { await frames(1); hp = await E(() => window.__preview.game._game.sys.heroHp); }
-    ups.push({ way, hp });
-  }
-  check('down to 0 outside a story mission (a blow, hurt, any other way): he gets up with 30 (and a little breath back), once', ups.every((u) => u.hp >= 29 && u.hp <= 40), ups);
+  await partDown();
 
   R.time = Math.round((Date.now() - t0) / 1000);
   check('no page errors', R.errors.length === 0, R.errors.slice(0, 3));

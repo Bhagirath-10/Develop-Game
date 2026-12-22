@@ -61,7 +61,7 @@ export function setCrowdPhone(on) {
   crowd.on = on;
   for (const w of items) {
     const rig = w.deref(); if (!rig) { items.delete(w); continue; }
-    rig.root.visible = !rig.off; rig.root.matrixWorldAutoUpdate = true; rig.lod = null; rig.cast = null; setCast(rig, on ? !!rig.isHero : true); setDetail(rig, true);
+    rig.root.visible = true; rig.root.matrixWorldAutoUpdate = true; rig.lod = null; rig.cast = null; setCast(rig, on ? !!rig.isHero : true); setDetail(rig, true);
     if (rig.contact) rig.contact.visible = true;
   }
 }
@@ -112,7 +112,7 @@ export function updateCrowd(camera) {
     const d = _p.distanceTo(crowd.cam);
     if (LITE && seen && !rig.isHero && d > LITE_NEAR) { _far.push(d); if (d > cut) { seen = false; c.capped++; } }
     const lens = atLens(rig, _p, crowd.cam); if (seen && lens) c.lens++;
-    root.visible = seen && !lens && !rig.off;      // (off: an animal stands in his place, acting.js)
+    root.visible = seen && !lens;
     const k = rig.isHero ? 1 : every(d, seen);
     const L = rig.lod || (rig.lod = { k: 1, wait: Math.floor(Math.random() * 4) });
     L.k = k; L.frame = crowd.frame;
