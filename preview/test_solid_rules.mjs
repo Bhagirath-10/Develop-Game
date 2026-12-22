@@ -198,5 +198,22 @@ for (const lane of [false, true]) {
   check('names: three names on one place are parted (the nearest keeps its place), a far one is left alone', over === 0 && shown.length === 4 && !els[0].style.marginTop && !els[3].style.marginTop, els.map((e) => [e.textContent, e.style.marginTop, e.style.display]));
 }
 
+// ================================================================ the step out of the line of fire (accident.js clearLine)
+// an alley along +z, 2 m wide (walls at x = -1 and x = +1); the hero aims down it; two people beside the right wall
+{
+  const { clearLine } = await import('./src/game/accident.js');
+  const mk = (x, z) => ({ pos: new THREE.Vector3(x, 0, z) });
+  const a = mk(0.55, 5), b = mk(0.6, 6.2), c = mk(-0.1, 9);                 // a, b: on the line's right, the wall 0.4 m behind them; c: free on his left
+  const all = [a, b, c];
+  const g = { aiming: true, runner: { state: 'stage' }, npcs: new Map(all.map((n, i) => [i, n])), heroF0: () => new THREE.Vector3(0, 0, 0), c: { heroControls: { state: { yaw: 0, camYaw: 0 } } },
+    sys: { isFoe: () => false, activeDefeat: () => [{ def: {} }], defeatEntities: () => [{}] }, placeNpc: (n, to) => n.pos.copy(to),
+    // a body (0.3 m) may not come within the walls, nor within 0.6 m of another
+    stepClear: (n, dir, step) => { const q = n.pos.clone().addScaledVector(dir, step); if (Math.abs(q.x) > 1 - 0.3) return false; return all.every((m) => m === n || m.pos.distanceTo(q) >= 0.6); } };
+  for (let i = 0; i < 40; i++) clearLine(g, 0.25);
+  const inWall = all.filter((n) => Math.abs(n.pos.x) > 0.7 + 1e-6).length, apart = a.pos.distanceTo(b.pos) >= 0.6 - 1e-6;
+  check('line of fire: in an alley nobody steps into the wall or into the other (he stays, or takes the free side)', inWall === 0 && apart, all.map((n) => [+n.pos.x.toFixed(2), +n.pos.z.toFixed(2)]));
+  check('line of fire: one with room on his side still steps out of the line', Math.abs(c.pos.x) > 0.5, +c.pos.x.toFixed(2));
+}
+
 console.log(`${fail ? 'FAILED' : 'OK'}: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
