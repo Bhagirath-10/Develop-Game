@@ -124,7 +124,9 @@ async function mission() {
     // the stages by the autopilot until the mission's own clock says night; then a player's view of it
     await page.evaluate(() => window.__preview.game.autopilot({ simPerFrame: 0.5 })); auto = true; const night = () => E(() => { const g = window.__preview.game._game; return { hour: g.hour, state: g.runner.state, light: window.__preview.light().name }; });
     let s; for (let i = 0; i < 120; i++) { s = await night(); if ((s.hour >= 19.9 || s.hour < 4) && s.state !== 'idle') break; await page.waitForTimeout(1000); }
-    await frames(12); await E(() => window.__preview.game.autopilot().pause(true)); await frames(4); console.log('  ' + JSON.stringify(s));
+    // (out of a scene's flight over the place: a player's view, the hero in the picture)
+    for (let i = 0; i < 60; i++) { await frames(3); const m = await marks(); if (m.head[2] < 1 && m.head[0] > 0 && m.head[0] < W && m.head[1] > 0 && m.foot[1] < H && m.foot[1] - m.head[1] > 40) break; await page.waitForTimeout(1000); }
+    await E(() => window.__preview.game.autopilot().pause(true)); await frames(4); console.log('  ' + JSON.stringify(s));
     const v = await shot(`mission_${id}`), L = await E(() => window.__preview.light()); check(`mission ${id}: its own clock says night and the night is shown`, L.night > 0.9 && L.name === 'night', { ...s, now: L.name }); judge(`mission ${id}`, v); auto = false; await ctx.close();
   }
 }
