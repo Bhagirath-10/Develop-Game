@@ -1,0 +1,410 @@
+{
+ "started": "2026-12-22T21:17:25.641Z",
+ "runs": {
+  "desktop": {
+   "checks": [
+    {
+     "name": "page loaded with the land",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "the land meets the built tiles' edges (3 m apart, the step under 0.8 m)",
+     "ok": true,
+     "detail": {
+      "n": 12,
+      "worst": 0.03,
+      "seam": [
+       {
+        "id": "t_09_10",
+        "x": 9.7,
+        "y": 11,
+        "d": 0.01
+       },
+       {
+        "id": "t_09_10",
+        "x": 10,
+        "y": 10.6,
+        "d": 0.01
+       },
+       {
+        "id": "t_07_08",
+        "x": 7.3,
+        "y": 8,
+        "d": -0.01
+       },
+       {
+        "id": "t_07_08",
+        "x": 7,
+        "y": 8.4,
+        "d": -0.03
+       },
+       {
+        "id": "t_08_10",
+        "x": 8.7,
+        "y": 11,
+        "d": -0.01
+       },
+       {
+        "id": "t_08_10",
+        "x": 8,
+        "y": 10.4,
+        "d": 0.01
+       },
+       {
+        "id": "t_08_08",
+        "x": 8.3,
+        "y": 8,
+        "d": -0.01
+       },
+       {
+        "id": "t_07_09",
+        "x": 7.7,
+        "y": 10,
+        "d": 0
+       }
+      ]
+     }
+    },
+    {
+     "name": "the hero walks off the built tile onto the land",
+     "ok": true,
+     "detail": {
+      "edge": 7,
+      "x": 6.985382921032912,
+      "blocked": ""
+     }
+    },
+    {
+     "name": "his feet are on the ground there",
+     "ok": true,
+     "detail": {
+      "y": 5.381257595717442,
+      "ground": 5.381257595717442
+     }
+    },
+    {
+     "name": "the chunks round him are in, the far land too",
+     "ok": true,
+     "detail": {
+      "chunks": 49,
+      "shown": 44,
+      "bySegs": {
+       "16": 24,
+       "32": 13,
+       "64": 7
+      },
+      "tris": 116224,
+      "farTris": 129504,
+      "built": 77,
+      "avgMs": 8018,
+      "farMs": 2416,
+      "worker": true,
+      "busy": 0
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [
+    {
+     "file": "out/world/desktop_walk_off_tile.png",
+     "note": "walked west off the Hastinapura tile onto the land"
+    },
+    {
+     "file": "out/world/desktop_aerial_hastinapura.png",
+     "note": "aerial: the land meeting the Hastinapura tiles"
+    },
+    {
+     "file": "out/world/desktop_north_himavat.png",
+     "note": "from the hill village, looking north to the Himavat"
+    }
+   ],
+   "perf": {
+    "loadS": 14
+   },
+   "seam": [
+    {
+     "id": "t_09_10",
+     "x": 9.7,
+     "y": 11,
+     "d": 0.01
+    },
+    {
+     "id": "t_09_10",
+     "x": 10,
+     "y": 10.6,
+     "d": 0.01
+    },
+    {
+     "id": "t_07_08",
+     "x": 7.3,
+     "y": 8,
+     "d": -0.01
+    },
+    {
+     "id": "t_07_08",
+     "x": 7,
+     "y": 8.4,
+     "d": -0.03
+    },
+    {
+     "id": "t_08_10",
+     "x": 8.7,
+     "y": 11,
+     "d": -0.01
+    },
+    {
+     "id": "t_08_10",
+     "x": 8,
+     "y": 10.4,
+     "d": 0.01
+    },
+    {
+     "id": "t_08_08",
+     "x": 8.3,
+     "y": 8,
+     "d": -0.01
+    },
+    {
+     "id": "t_07_09",
+     "x": 7.7,
+     "y": 10,
+     "d": 0
+    },
+    {
+     "id": "t_07_09",
+     "x": 7,
+     "y": 9.4,
+     "d": 0
+    },
+    {
+     "id": "t_09_08",
+     "x": 9.3,
+     "y": 8,
+     "d": -0.02
+    },
+    {
+     "id": "t_09_08",
+     "x": 10,
+     "y": 8.6,
+     "d": -0.02
+    },
+    {
+     "id": "t_09_09",
+     "x": 10,
+     "y": 9.6,
+     "d": 0.01
+    }
+   ]
+  },
+  "phone": {
+   "checks": [
+    {
+     "name": "page loaded with the land",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "the land meets the built tiles' edges (3 m apart, the step under 0.8 m)",
+     "ok": true,
+     "detail": {
+      "n": 12,
+      "worst": 0.03,
+      "seam": [
+       {
+        "id": "t_09_10",
+        "x": 9.7,
+        "y": 11,
+        "d": 0.01
+       },
+       {
+        "id": "t_09_10",
+        "x": 10,
+        "y": 10.6,
+        "d": 0.01
+       },
+       {
+        "id": "t_07_08",
+        "x": 7.3,
+        "y": 8,
+        "d": -0.01
+       },
+       {
+        "id": "t_07_08",
+        "x": 7,
+        "y": 8.4,
+        "d": -0.03
+       },
+       {
+        "id": "t_08_10",
+        "x": 8.7,
+        "y": 11,
+        "d": -0.01
+       },
+       {
+        "id": "t_08_10",
+        "x": 8,
+        "y": 10.4,
+        "d": 0
+       },
+       {
+        "id": "t_07_09",
+        "x": 7.7,
+        "y": 10,
+        "d": 0
+       },
+       {
+        "id": "t_07_09",
+        "x": 7,
+        "y": 9.4,
+        "d": 0
+       }
+      ]
+     }
+    },
+    {
+     "name": "the hero walks off the built tile onto the land",
+     "ok": true,
+     "detail": {
+      "edge": 7,
+      "x": 6.99041193898829,
+      "blocked": ""
+     }
+    },
+    {
+     "name": "his feet are on the ground there",
+     "ok": true,
+     "detail": {
+      "y": 5.445630283877683,
+      "ground": 5.445630283877683
+     }
+    },
+    {
+     "name": "the chunks round him are in, the far land too",
+     "ok": true,
+     "detail": {
+      "chunks": 9,
+      "shown": 3,
+      "bySegs": {
+       "32": 2,
+       "64": 1
+      },
+      "tris": 14336,
+      "farTris": 32736,
+      "built": 12,
+      "avgMs": 1013,
+      "farMs": 1015,
+      "worker": true,
+      "busy": 0
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [
+    {
+     "file": "out/world/phone_walk_off_tile.png",
+     "note": "walked west off the Hastinapura tile onto the land"
+    },
+    {
+     "file": "out/world/phone_aerial_hastinapura.png",
+     "note": "aerial: the land meeting the Hastinapura tiles"
+    },
+    {
+     "file": "out/world/phone_north_himavat.png",
+     "note": "from the hill village, looking north to the Himavat"
+    }
+   ],
+   "perf": {
+    "loadS": 13
+   },
+   "seam": [
+    {
+     "id": "t_09_10",
+     "x": 9.7,
+     "y": 11,
+     "d": 0.01
+    },
+    {
+     "id": "t_09_10",
+     "x": 10,
+     "y": 10.6,
+     "d": 0.01
+    },
+    {
+     "id": "t_07_08",
+     "x": 7.3,
+     "y": 8,
+     "d": -0.01
+    },
+    {
+     "id": "t_07_08",
+     "x": 7,
+     "y": 8.4,
+     "d": -0.03
+    },
+    {
+     "id": "t_08_10",
+     "x": 8.7,
+     "y": 11,
+     "d": -0.01
+    },
+    {
+     "id": "t_08_10",
+     "x": 8,
+     "y": 10.4,
+     "d": 0
+    },
+    {
+     "id": "t_07_09",
+     "x": 7.7,
+     "y": 10,
+     "d": 0
+    },
+    {
+     "id": "t_07_09",
+     "x": 7,
+     "y": 9.4,
+     "d": 0
+    },
+    {
+     "id": "t_08_08",
+     "x": 8.3,
+     "y": 8,
+     "d": -0.01
+    },
+    {
+     "id": "t_09_08",
+     "x": 9.3,
+     "y": 8,
+     "d": -0.02
+    },
+    {
+     "id": "t_09_08",
+     "x": 10,
+     "y": 8.6,
+     "d": -0.02
+    },
+    {
+     "id": "t_09_09",
+     "x": 10,
+     "y": 9.6,
+     "d": 0.01
+    }
+   ]
+  }
+ },
+ "passes": 12,
+ "failed": false
+}
