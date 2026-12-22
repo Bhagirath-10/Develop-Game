@@ -9,8 +9,8 @@
   },
   "summary": {
     "key": "m.side_re_wounded_traveller.summary",
-    "en": "A man lies by the Doab road with a robber's spear-cut in his side. He is a courier from Kampilya, and the message he carries is still in his head. Carry him to the road station, rob him, or ride on.",
-    "hi": "दोआब की सड़क किनारे एक आदमी पड़ा है, उसकी पसली में लुटेरे के भाले का घाव है। वह कांपिल्य का दूत है, और जो संदेश वह ले जा रहा है वह अब भी उसके दिमाग़ में है। उसे सड़क-पड़ाव तक ले जाओ, लूट लो, या आगे बढ़ जाओ।"
+    "en": "A wounded courier lies by the road. Help him, rob him, or ride on.",
+    "hi": "सड़क किनारे एक घायल दूत पड़ा है। सहायता करो, लूटो, या आगे बढ़ो।"
   },
   "kingdom": "city",
   "tags": [
@@ -141,8 +141,8 @@
           "type": "escort",
           "hud": {
             "key": "m.side_re_wounded_traveller.o.to_station",
-            "en": "Get him to the road station before he bleeds out. Lift him onto your horse, or carry him.",
-            "hi": "उसका ख़ून बहकर ख़त्म होने से पहले उसे सड़क-पड़ाव तक पहुँचाओ। उसे अपने घोड़े पर चढ़ाओ, या उठाकर ले चलो।"
+            "en": "Carry him to the road station, quickly.",
+            "hi": "उसे घोड़े पर या उठाकर पड़ाव तक पहुँचाओ।"
           },
           "target": "npc_x_wounded_courier",
           "location": "loc_doab_waystation",
@@ -435,8 +435,8 @@
               "do": "show_hint",
               "text": {
                 "key": "hint.side_re_wounded_traveller.prayaschitta.c_found.rob",
-                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
-                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+                "en": "To atone, see the old river priest.",
+                "hi": "प्रायश्चित्त के लिए घाट के पुरोहित से मिलो।"
               }
             }
           ]
@@ -471,8 +471,8 @@
           "mood": "calm",
           "text": {
             "key": "d.side_re_wounded_traveller.c_message.1",
-            "en": "Lay him here. My wife knows the cloth and the paste. He will live, if the fever does not take him.",
-            "hi": "उसे यहाँ लिटाओ। मेरी पत्नी पट्टी और लेप जानती है। वह बचेगा, अगर बुख़ार ने न पकड़ा।"
+            "en": "Lay him here. He will live, if the fever does not take him.",
+            "hi": "उसे यहाँ लिटाओ। वह बचेगा, अगर ज्वर ने न पकड़ा।"
           }
         },
         {
@@ -490,7 +490,7 @@
           "text": {
             "key": "d.side_re_wounded_traveller.c_message.3",
             "en": "Lie still, man. Messages can wait; blood cannot.",
-            "hi": "शांत पड़े रहो, भाई। संदेश रुक सकते हैं; ख़ून नहीं।"
+            "hi": "शांत पड़े रहो, भाई। संदेश रुक सकते हैं; रक्त नहीं।"
           }
         },
         {
@@ -561,8 +561,8 @@
           "mood": "afraid",
           "text": {
             "key": "d.side_re_wounded_traveller.c_robbers.1",
-            "en": "They want what I carry in my head. Do not let them!",
-            "hi": "वे वह चाहते हैं जो मेरे सिर में है। उन्हें मत लेने दो!"
+            "en": "They want the message I carry in my head. Stop them!",
+            "hi": "वे मेरे मन का संदेश चाहते हैं। उन्हें रोको!"
           }
         }
       ]

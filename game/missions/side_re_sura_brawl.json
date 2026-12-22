@@ -9,8 +9,8 @@
   },
   "summary": {
     "key": "m.side_re_sura_brawl.summary",
-    "en": "Two carters have drunk too much sura over a debt of three krishnala, and the sura house is about to lose its pots. Calm them, or join in.",
-    "hi": "दो गाड़ीवानों ने तीन कृष्णल के क़र्ज़ पर बहुत सुरा पी ली है, और सुरा-घर के घड़े टूटने वाले हैं। उन्हें शांत करो, या ख़ुद भी कूद पड़ो।"
+    "en": "Two carters fight over three krishnala. Calm them, or join in.",
+    "hi": "तीन कृष्णल के लिए दो गाड़ीवान लड़ रहे हैं। उन्हें शांत करो, या तुम भी कूद पड़ो।"
   },
   "kingdom": "kuru",
   "tags": [
@@ -350,8 +350,8 @@
           "id": "pay",
           "text": {
             "key": "d.side_re_sura_brawl.c_brawl.choice.pay",
-            "en": "(Put three krishnala on the board.) There. The debt is paid. Drink to it and go home.",
-            "hi": "(तख़्ते पर तीन कृष्णल रख दो।) लो। क़र्ज़ चुक गया। इसके नाम पर पियो और घर जाओ।"
+            "en": "(Put down three krishnala.) There. The debt is paid. Go home.",
+            "hi": "(तीन कृष्णल रख दो।) लो। ऋण चुक गया। अब घर जाओ।"
           },
           "effects": [
             {
@@ -443,7 +443,7 @@
       "text": {
         "key": "m.side_re_sura_brawl.medal.no_blow",
         "en": "End it without a blow.",
-        "hi": "बिना एक भी घूँसे के इसे ख़त्म करो।"
+        "hi": "बिना एक भी घूँसे के झगड़ा निपटाओ।"
       },
       "check": {
         "type": "flag",
@@ -455,8 +455,8 @@
       "id": "paid",
       "text": {
         "key": "m.side_re_sura_brawl.medal.paid",
-        "en": "Pay the debt yourself (Upright or better).",
-        "hi": "क़र्ज़ ख़ुद चुकाओ (सज्जन या उससे ऊपर)।"
+        "en": "Pay the debt yourself.",
+        "hi": "ऋण अपनी ओर से चुका दो।"
       },
       "check": {
         "type": "flag",
@@ -469,7 +469,7 @@
       "text": {
         "key": "m.side_re_sura_brawl.medal.knife_fast",
         "en": "Disarm the knifeman within 30 seconds.",
-        "hi": "छुरेबाज़ को 30 सेकंड में निहत्था करो।"
+        "hi": "छुरे वाले से 30 सेकंड में छुरा छीनो।"
       },
       "check": {
         "type": "not",
