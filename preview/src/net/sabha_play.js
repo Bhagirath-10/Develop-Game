@@ -12,9 +12,11 @@ import { SabhaPeople } from './sabha_people.js';
 import { audio } from '../audio/audio.js';
 import { registerBlipKind } from '../ui/radar_kinds.js';
 import { activeProfile } from '../ui/profiles.js';
+import { content } from '../ui/content.js';
 
 const SEND_S = 0.1;                 // state updates: ten a second
 const HUD_S = 0.25;
+const GROUND = [[8, 9], [9, 9]];      // the km squares he plays on (server/sabha/venues.js)
 const SAVE = 'rathayuga.sabha';
 const RETRY_S = 2;                  // a dropped line: try again this often, for as long as the server holds the place (R.HOLD.s)
 const SILENT_S = 6;                 // the server speaks ten times a second: this long without a word (counted while the page runs) is a dead line
@@ -57,6 +59,10 @@ export class SabhaPlay {
   }
   savePrefs(x) { Object.assign(this.prefs, x); try { localStorage.setItem(SAVE, JSON.stringify(this.prefs)); } catch { /* full */ } }
 
+  // the phone app downloads a part of the world after its first start: the Sabha, the arena and the places of the work must be
+  // here before he joins, or he would stand on ground that is not there
+  groundHere() { return (this.manifest.tiles || []).every((t) => !GROUND.some(([x, y]) => t.x === x && t.y === y) || content.tileReady(t, this.base)); }
+
   // ---------------------------------------------------------------- make or join a room
   async enter(kind, { name, kingdom, code, server } = {}) {
     name = name ?? this.prefs.name; kingdom = kingdom || this.prefs.kingdom; server = server ?? this.prefs.server;
@@ -64,6 +70,7 @@ export class SabhaPlay {
     if (!clean.ok) throw new Error('name_' + clean.why);
     const { url, why } = readServer(server);
     if (!url) throw new Error(why);
+    if (!this.groundHere()) throw new Error('world');
     this.savePrefs({ name: clean.name, kingdom, server, code: kind === 'join' ? R.cleanCode(code) : this.prefs.code });
     this.leaving = false; this.stopRetry();
     try { await this.net.connect(url); } catch (e) { throw new Error(e && e.message === 'unsafe' ? 'unsafe' : 'offline'); }

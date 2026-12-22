@@ -52,6 +52,8 @@ async function open(name, opts, q) {
   const page = await ctx.newPage();
   page.setDefaultTimeout(300000);
   page.on('pageerror', (e) => { report.errors.push(`${name}: ${e}`); console.log(`PAGE ERROR [${name}] ${e}`); });
+  // the whole world, also from a phone pack that lists a part of it as still to download (src/ui/content.js)
+  await page.route('**/assets/manifest.json*', async (r) => { const a = await r.fetch(), m = await a.json(); delete m.content; await r.fulfill({ response: a, json: m }); });
   await page.goto(`${base}?${q}`, { waitUntil: 'load' });
   await page.waitForFunction(() => window.__preview && (window.__preview.ready || window.__preview.errors.length), null, { timeout: 500000 * SLOW });
   const err = await page.evaluate(() => window.__preview.errors.slice());
@@ -115,7 +117,7 @@ if (PARTS.includes('move')) {
   // ---------------------------------------------------------------- see each other move
   await B.wait((id) => { const s = window.__preview.sabha.state(); return s.others.some((o) => o.id === id && o.rig); }, ids.A, 120000);
   const before = (await A.st()).me.p;
-  await A.page.keyboard.down('KeyW'); await sleep(2200); await A.page.keyboard.up('KeyW');
+  await A.page.keyboard.down('KeyW'); await A.wait((q) => { const p = window.__preview.sabha.state().me.p; return Math.hypot(p[0] - q[0], p[1] - q[1]) > 3; }, before, 45000); await A.page.keyboard.up('KeyW');       // (a slow machine draws a frame in seconds)
   await sleep(800);
   const after = (await A.st()).me.p;
   check('A walked (keys)', d2(before, after) > 2, { moved: d2(before, after) });
@@ -170,6 +172,8 @@ if (PARTS.includes('bout')) {
   const hb = await B.st();
   check('the bout is best of three: a round, a breath, the next round', await A.waitLog('banner You won the round', 5000) && await A.waitLog('banner Round 2', 5000));
   check('A wins the bout on every page; B fell (spared)', await A.waitLog('banner You won the bout', 30000) && await B.waitLog('banner You lost the bout', 30000), { A: (await A.st()).log.slice(-6), B: hb.log.slice(-6) });
+  // the "Again" button stays 20 s; a picture alone can take longer on a slow machine, so here it stays longer
+  for (const P of [A, B]) await P.E(() => { const a = window.__preview.game._game.sabha.again; if (a) a.till += 600000; });
   await A.shot('won', 'the desktop: You won the bout');
   check('B rises after the bout', await B.wait(() => window.__preview.sabha.state().me.st === 'ok' && window.__preview.sabha.state().me.hp === 100, null, 30000));
   // once more: the button on the phone, no wait of 30 s for two who have just fought
@@ -183,7 +187,8 @@ if (PARTS.includes('bout')) {
   if (PARTS.includes('wrestle')) {
     // the ring of earth: a heavy blow drives B back on his own page
     await A.S('standAt', [pa, pb]); await B.S('standAt', [pb, pa]); await sleep(1200);
-    const b0 = (await B.st()).me.p; await A.hero(() => window.__preview.hero._h.melee.heavy()); await sleep(2500);
+    const b0 = (await B.st()).me.p; await A.hero(() => window.__preview.hero._h.melee.heavy());
+    await B.wait((q) => { const p = window.__preview.sabha.state().me.p; return Math.hypot(p[0] - q[0], p[1] - q[1]) > 0.8; }, b0, 20000); await sleep(600);
     const b1 = (await B.st()).me.p; check('wrestling: a heavy blow drives the other back', d2(b0, b1) > 0.8 && d2(pa, b1) > d2(pa, b0), { b0, b1, log: (await A.st()).log.slice(-4) });
     await A.shot('wrestle', 'the desktop: wrestling in the ring');
   }
@@ -226,6 +231,9 @@ if (PARTS.includes('race')) {
   for (const P of [A, B, C]) await P.waitLog('fix travel', 30000);
   await sleep(2000);
   const S = V.race.start, P = V.race.post;
+  // by his own keys, not by the test's hand: the track is ground he can go on
+  const s0 = (await A.st()).me.p; await A.page.keyboard.down('KeyW');
+  check('he can walk at the start line (keys)', await A.wait((q) => { const p = window.__preview.sabha.state().me.p; return Math.hypot(p[0] - q[0], p[1] - q[1]) > 4; }, s0, 45000)); await A.page.keyboard.up('KeyW');
   await Promise.all([A.S('drive', [[[S[0] - 6, S[1] + 10]], 3, 'horse']), B.S('drive', [[[S[0], S[1] + 10]], 3, 'horse']), C.S('drive', [[[S[0] + 6, S[1] + 10]], 3, 'horse'])]);
   for (const Q of [A, C]) await Q.S('joinRace');
   await B.S('joinRace');

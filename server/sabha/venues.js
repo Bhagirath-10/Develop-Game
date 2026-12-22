@@ -6,10 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 // the places used, and where they are if the map data cannot be read (the same numbers, Dec 2026)
-const FALLBACK = {
-  sabha_hall: [9.0, 9.5], arena: [9.35, 9.15], arena_road: [9.5, 8.6], school_of_arms: [8.7, 9.3],
-  great_banyan_kuru: [8.3, 9.9], indra_pole_ground: [8.6, 9.8], hastina_ferry: [9.85, 9.2], hastina_steps: [9.75, 9.3],
-};
+const FALLBACK = { sabha_hall: [9.0, 9.5], school_of_arms: [8.7, 9.3], great_banyan_kuru: [8.3, 9.9] };
 
 function poisOf(file) {
   const out = {};
@@ -31,15 +28,17 @@ export function loadVenues(file = path.join(HERE, '..', '..', 'game', 'world', '
   return {
     // the Sabha: where the players gather, pick contracts, and where no one fights (the assembly is a place of peace)
     sabha: { at: m('sabha_hall', 0, -48), r: 45, name: { en: 'Sabha', hi: 'सभा' } },
+    // Hastinapura's houses stand on the map's arena and festival ground, and its arena road is not built yet: these places
+    // are on the open plain west of the wall, 50 m and more from any wall or tree (checked by preview/test_multi_ui.mjs)
     // the arena of the display of arms (Adi Parva): archery at the wooden bird, mace and wrestling bouts
-    arena: { at: m('arena'), r: 70, bird: m('arena', 0, 32), line: m('arena', 0, -2), name: { en: 'Arena', hi: 'रंगभूमि' } },
-    // the chariot race: from the start line down the arena road round the turning post and back
-    race: { start: m('arena_road', 0, 250), post: m('arena_road', 0, -250), name: { en: 'Arena road', hi: 'रथ-दौड़ का मार्ग' } },
+    arena: { at: [8250, 9690], r: 70, bird: [8250, 9722], line: [8250, 9688], name: { en: 'Arena', hi: 'रंगभूमि' } },
+    // the chariot race: from the start line south along the wall, round the turning post and back
+    race: { start: [8390, 9620], post: [8390, 9120], name: { en: 'Race road', hi: 'दौड़ का मार्ग' } },
     school: { at: m('school_of_arms'), name: { en: 'School of arms', hi: 'शस्त्र-विद्यालय' } },
     // the contracts
     raid: { at: m('great_banyan_kuru'), name: { en: 'Great banyan', hi: 'महावट' } },
-    defend: { at: m('indra_pole_ground'), name: { en: 'Festival ground', hi: 'उत्सव का मैदान' } },
-    escort: { route: [m('arena', 0, -60), m('hastina_steps', -120, -40), m('hastina_steps'), m('hastina_ferry')], name: { en: 'To the ferry', hi: 'घाट तक' } },
+    defend: { at: [8200, 9200], name: { en: 'Festival ground', hi: 'उत्सव का मैदान' } },
+    escort: { route: [[8040, 9608], [8200, 9600], [8447, 9370], [8482, 9370]], name: { en: 'To the west gate', hi: 'पश्चिम द्वार तक' } }      // the west road,
   };
 }
 
