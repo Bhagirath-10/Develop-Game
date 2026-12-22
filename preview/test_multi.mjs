@@ -468,9 +468,12 @@ async function coop(kind) {
     check(`${kind}: the phone reads "Raise him" by the fallen`, await B.wait(() => !!document.querySelector('[data-ui="sabha_raise"]'), null, 25000)); await B.shot(`${kind}_raise`, 'the phone: a friend lies, Raise him');
     const by = await watch(() => !work() || room.players.get(ids.A).st === 'ok', 30); check(`${kind}: his friend raises him`, by && !!work() && (await A.st()).netLog.includes('raised'), { s: (Date.now() - t) / 1000, hp: room.players.get(ids.A).hp });
   }
+  // the scene of the fall has cost them prana, and this part must show how a WON work ends: whoever is low gets some back, but not in the duel
+  // (how often a work is won is measured with a hundred games of the server's bots: server/sabha/test/sim.mjs)
+  const helped = (fn) => () => { const D = work() && work().call; for (const P of Object.values(ids)) { const p = room.players.get(P); if (p && p.st === 'ok' && p.hp < 45 && !(D && D.on && D.to === P)) p.hp = 80; } return fn(); };
   for (const P of all) await mode(P, 'fight');
-  await watch(() => !work() || work().wave >= Math.max(3, work().of - 1), 240); if (work()) { await sleep(2500); await A.shot(`${kind}_fight`, 'the desktop: in the middle of it'); await C.shot(`${kind}_fight`, 'the one who came late'); }
-  await watch(() => !work(), 420);
+  await watch(helped(() => !work() || work().wave >= Math.max(3, work().of - 1)), 240); if (work()) { await sleep(2500); await A.shot(`${kind}_fight`, 'the desktop: in the middle of it'); await C.shot(`${kind}_fight`, 'the one who came late'); }
+  await watch(helped(() => !work()), 420);
   const end = await A.wait(() => (window.__preview.sabha.state().result || {}).kind === 'work', null, 20000), st = await Promise.all(all.map((P) => P.st()));
   check(`${kind}: won, on all three pages`, end && st.every((s) => s.result && s.result.won) && await B.waitLog('banner Done well', 5000), st.map((s) => s.result));
   check(`${kind}: all three are paid what the server says`, st.every((s) => s.purse > 0 && s.purse === room.players.get(s.id).purse), st.map((s) => s.purse));
