@@ -466,7 +466,7 @@ export class SabhaPlay {
     const all = this.race.order.map((id, i) => [id, i]); if (innerHeight > 480 || all.length <= 3) return all;
     const at = Math.max(0, this.race.order.indexOf(me)), from = Math.max(1, Math.min(at - 1, all.length - 2)); return [all[0], ...all.slice(from, from + 2)];
   }
-  banner(text) { this.bannerEl.textContent = text; this.bannerEl.classList.add('on'); clearTimeout(this.bannerT); this.bannerT = setTimeout(() => this.bannerEl.classList.remove('on'), 2600); this.log.push('banner ' + text); }
+  banner(text) { text = text.replace(/^[a-z]/, (c) => c.toUpperCase()); this.bannerEl.textContent = text; this.bannerEl.classList.add('on'); clearTimeout(this.bannerT); this.bannerT = setTimeout(() => this.bannerEl.classList.remove('on'), 2600); this.log.push('banner ' + text); }
   buildHud() {
     const r = this.hudRoot = el('div', 'sb-hud', document.body); r.id = 'sabha-hud';
     this.hudLayer = el('div', 'sb-tags', document.body);        // the names over the heads: under the game's own words

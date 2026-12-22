@@ -415,13 +415,16 @@ async function coop(kind) {
   // the pictures of the great moments, each once, when the server says it is so
   const by = (id) => ({ [ids.A]: A, [ids.B]: B, [ids.C]: C })[id], job = (k, n = 0) => work() && [...work().jobs.values()].find((j) => j.kind === k && j.k >= n), taken = new Set(), saw = {};
   const MOMENTS = {
-    call: () => { const D = work() && work().call; return D && !D.on && by(D.to); }, duel: () => { const D = work() && work().call; return D && D.on && room.now() - D.onT > 4000 && by(D.to); }, duel_seen: () => { const D = work() && work().call; return D && D.on && room.now() - D.onT > 6000 && (D.to === ids.A ? B : A); },
+    call: () => { const D = work() && work().call; return D && !D.on && by(D.to); }, duel: () => { const D = work() && work().call; return D && D.on && room.now() - D.onT > 2500 && by(D.to); }, duel_seen: () => { const D = work() && work().call; return D && D.on && taken.has('duel') && (D.to === ids.A ? B : A); },
     wheel: () => job('wheel', 0.15) && B, fire: () => job('fire') && A, pot: () => { const p = [...room.players.values()].find((x) => x.pot); return p && by(p.id); }, free: () => job('free', 0.1) && B, pour: () => { const f = job('fire'), p = f && [...room.players.values()].find((x) => x.pot && d2(x.p, f.p) < 6); return p && by(p.id); },
   };
   const moments = async () => { for (const [k, f] of Object.entries(MOMENTS)) { if (taken.has(k)) continue; const P = f(); if (!P) continue;
     // the fire: once it burns full on that page, in its view
     if (k === 'fire' && !await P.E(() => { const S = window.__preview.game._game.sabha, j = [...S.hands.jobs.values()].find((x) => x.fire && x.fire.t >= 1); if (!j) return false; const v = j.obj.position.clone().setY(j.obj.position.y + 1).project(S.camera); return v.z < 1 && Math.abs(v.x) < 0.8 && Math.abs(v.y) < 0.8; })) continue;
-    taken.add(k); saw[k] = await P.E(() => ({ ...window.__preview.game._game.sabha.hands.info(), ask: !!document.querySelector('.sb-ask.on') })); await P.shot(`${kind}_${k}`, k); } };
+    // the duel can be short: what he who fights and one who looks on see is read at the same moment, then the pictures are taken
+    const read = (Q) => Q.E(() => ({ ...window.__preview.game._game.sabha.hands.info(), ask: !!document.querySelector('.sb-ask.on') })); taken.add(k);
+    if (k === 'duel') [saw.duel, saw.duel_seen] = await Promise.all([read(P), read(P === A ? B : A)]); else if (k !== 'duel_seen') saw[k] = await read(P);
+    await P.shot(`${kind}_${k}`, k); } };
   // look on: what the server says 5 times a second, how it stands on the pages every second or two, till fn is true
   const watch = async (fn, secs, pages = all) => { const end = Date.now() + secs * 1000 * SLOW; let k = 0; while (Date.now() < end) { const v = fn(); if (v) return v; await sleep(200); await moments(); if (k++ % 8 === 0) for (const P of pages) { const s = await P.E(PROBE).catch(() => null); if (!s) continue; looks += s.n; seenMost = Math.max(seenMost, s.bandits); for (const b of s.bad) bads.set(P.name + ' ' + b.replace(/[\d.-]+ m/, 'x m'), P.name + ' ' + b); } } return null; };
   for (const P of all) await P.E(PILOT, P.name);
@@ -475,7 +478,7 @@ async function coop(kind) {
   const card = await B.E(() => { const c = document.querySelector('.sb-tally'); return c ? { rows: c.querySelectorAll('.sb-ty-l > div').length, has: c.querySelectorAll('.sb-ty-h .has').length, of: c.querySelectorAll('.sb-ty-h > div').length, text: c.textContent } : null; });
   check(`${kind}: the card at the end has a word for each`, card && card.rows === 3 && card.of === 3 && !/p_|h_|undefined/.test(card.text), card); await B.shot(`${kind}_end`, 'the phone: the work is done');
   const asked = await Promise.all(all.map((P) => P.E(() => !!window.__pilot.card)));
-  check(`${kind}: the chief called one of them out: he saw the card, all saw the ring`, asked.some(Boolean) && saw.duel && saw.duel.ring && saw.duel_seen && saw.duel_seen.ring, { asked, duel: saw.duel, honours: (st[0].result || {}).honours });
+  check(`${kind}: the chief called one of them out: he saw the card, all saw the ring`, asked.some(Boolean) && saw.duel && saw.duel.ring && saw.duel_seen && saw.duel_seen.ring, { asked, duel: saw.duel, seen: saw.duel_seen, honours: (st[0].result || {}).honours });
   if (kind === 'escort') check('escort: the wheel came off, the cart leaned, and they lifted it', saw.wheel && saw.wheel.tilt > 0.03 && saw.wheel.jobs.some((x) => x.kind === 'wheel') && (await A.st()).netLog.length > 0, saw.wheel);
   if (kind === 'defend') check('defend: the thatch caught fire', [saw.fire, saw.pot, saw.pour].some((s) => s && s.jobs.some((x) => x.kind === 'fire')), { fire: saw.fire, pot: saw.pot });
   const pil = await Promise.all(all.map((P) => P.E(() => ({ ...window.__pilot })))); step(`${kind}: ${Math.round((Date.now() - T0) / 1000)} s, the pages' own blows and rolls ${pil.map((p) => `${p.hits}/${p.rolls} in ${p.beats}`).join(', ')}`);
