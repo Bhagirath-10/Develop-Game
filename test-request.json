@@ -1,0 +1,12 @@
+{
+ "preview_run": "50937060077",
+ "tests": [
+  {
+   "name": "controls-phone",
+   "file": "test_controls.mjs",
+   "env": {
+    "CONTROLS_ONLY": "phone"
+   }
+  }
+ ]
+}

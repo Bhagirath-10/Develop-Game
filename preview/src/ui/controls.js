@@ -505,8 +505,9 @@ export class Controls {
     // (a far one not in the top band: a witness's "Help! I saw it!" sat on the radar, and his subtitle says it too)
     bs.forEach((b, i) => { const e = this.bubbles.children[i]; let p = this.screen(b.a.head(_v).add(new THREE.Vector3(0, 0.45, 0))); if (p && inTopBand(p.y) && b.a.pos(new THREE.Vector3()).distanceTo(this.h.state.pos) > 6) p = null; e.style.display = p ? 'block' : 'none'; if (p) { e.style.left = p.x + 'px'; e.style.top = p.y + 'px'; } if (e.textContent !== b.text) e.textContent = b.text; });
     if (this.trayOpen) this.trayN = (this.trayN || 0) + 1;          // frames the tray has been drawn open
-    // the rest ten times a second
-    if (now - this.tick < 100) return; this.tick = now;
+    // the rest ten times a second; at once when what he does has changed (a pot picked up: a tap on Drop just after it was
+    // still Block when the labels had been renewed a moment before, and on a slow phone the next frame is far away)
+    if (now - this.tick < 100 && h.ctxNow === this.ctxSeen) return; this.tick = now; this.ctxSeen = h.ctxNow;
     this.hudMode.update(now);
     this.checkLatches();
     this.place();
