@@ -74,7 +74,9 @@
     "died": { "key": "m.ch03_karnas_charge.tip.died", "en": "Block first, then strike.", "hi": "पहले रोकें, फिर वार करें।" },
     "lost_karna": { "key": "m.ch03_karnas_charge.tip.lost_karna", "en": "Stay right behind Karna.", "hi": "कर्ण के ठीक पीछे रहें।" },
     "hurt_citizen_child": { "key": "m.ch03_karnas_charge.tip.hurt_citizen_child", "en": "Slow down in the streets.", "hi": "गलियों में धीरे चलाएँ।" },
-    "driver_died": { "key": "m.ch03_karnas_charge.tip.driver_died", "en": "Go to the fallen driver first.", "hi": "पहले गिरे सारथी के पास जाएँ।" }
+    "driver_died": { "key": "m.ch03_karnas_charge.tip.driver_died", "en": "Go to the fallen driver first.", "hi": "पहले गिरे सारथी के पास जाएँ।" },
+    "hurt_child_roofs": { "key": "m.ch03_karnas_charge.tip.hurt_child_roofs", "en": "Slow down where people stand.", "hi": "जहाँ लोग हों, धीमे चलो।" },
+    "caught": { "key": "m.ch03_karnas_charge.tip.caught", "en": "Drive straight for the camp. Do not turn back.", "hi": "सीधे छावनी चलो। मुड़ो मत।" }
   },
   "replay": { "allowed": true},
   "start_stage": "eager",
@@ -302,6 +304,49 @@
           }
         }
       ],
+      "next": "the_roofs"
+    },
+    {
+      "id": "the_roofs",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "roof_1", "npc": "npc_x_archer_old", "model": "panchala_archer", "location": "loc_kampilya_streets" },
+        { "do": "spawn_npc", "id": "roof_2", "npc": "npc_x_archer_young", "model": "panchala_archer", "location": "loc_kampilya_streets" },
+        { "do": "spawn_npc", "id": "roof_3", "npc": "npc_x_archer_red", "model": "panchala_archer", "location": "loc_kampilya_streets" },
+        { "do": "set_npc_task", "id": "roof_1", "task": "fight_player" },
+        { "do": "set_npc_task", "id": "roof_2", "task": "fight_player" },
+        { "do": "set_npc_task", "id": "roof_3", "task": "fight_player" },
+        { "do": "play_dialogue", "conversation": "c_roofs" },
+        { "do": "start_timer", "timer": "roofs_fast", "seconds": 60 }
+      ],
+      "objectives": [
+        {
+          "id": "clear_roofs",
+          "type": "defeat",
+          "hud": { "key": "m.ch03k.o.roofs", "en": "Archers block the well lane! Down them (3)", "hi": "तीरंदाज़ों ने कुएँ की गली रोकी! गिराओ (3)" },
+          "target": "obj_roof",
+          "count": 3
+        },
+        {
+          "id": "hold_car",
+          "type": "survive",
+          "hud": { "key": "m.ch03k.o.hold_car", "en": "Keep the chariot whole", "hi": "रथ को टूटने मत दो" },
+          "target": "obj_bhanu_chariot",
+          "time_limit_s": 45
+        }
+      ],
+      "fail": [
+        {
+          "id": "hurt_child_roofs",
+          "when": { "type": "flag", "flag": "ch03.child_hurt", "equals": true },
+          "reason": {
+            "key": "m.ch03k.f.child2",
+            "en": "You drove into a child. Such a suta is no suta.",
+            "hi": "तुम्हारा रथ एक बच्चे से टकरा गया। ऐसा सूत, सूत नहीं।"
+          }
+        }
+      ],
+      "on_exit": [ { "do": "stop_timer", "timer": "roofs_fast" } ],
       "next": "fallen_driver"
     },
     {
@@ -375,7 +420,10 @@
           "do": "set_npc_task",
           "id": "pursuers",
           "task": "fight_player"
-        }
+        },
+        { "do": "start_timer", "timer": "caught_by_cars", "seconds": 200 },
+        { "do": "start_timer", "timer": "outran_fast", "seconds": 110 },
+        { "do": "show_hint", "text": { "key": "hint.ch03k.chase", "en": "Do not stop. Keep to the open road.", "hi": "रुको मत। खुली सड़क पर रहो।" } }
       ],
       "objectives": [
         {
@@ -393,7 +441,15 @@
           }
         }
       ],
-      "next": "blame"
+      "next": "blame",
+      "fail": [
+        {
+          "id": "caught",
+          "when": { "type": "timer_expired", "timer": "caught_by_cars" },
+          "reason": { "key": "m.ch03k.f.caught", "en": "The Panchala chariots caught you.", "hi": "पांचाल रथों ने तुम्हें घेर लिया।" }
+        }
+      ],
+      "on_exit": [ { "do": "stop_timer", "timer": "caught_by_cars" }, { "do": "stop_timer", "timer": "outran_fast" } ]
     },
     {
       "id": "blame",
@@ -676,6 +732,26 @@
           ]
         }
       ]
+    },
+    {
+      "id": "c_roofs",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_karna",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch03k.roofs.1",
+            "en": "Archers in the lane to the well! Clear it, Bhanu!",
+            "hi": "कुएँ की गली में तीरंदाज़! रास्ता साफ़ करो, भानु!"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "calm",
+          "text": { "key": "d.ch03k.roofs.2", "en": "Then the driver by the well waits a little longer.", "hi": "तब तक कुएँ वाला सारथी थोड़ा और रुकेगा।" }
+        }
+      ]
     }
   ],
   "medals": [
@@ -706,6 +782,25 @@
             "flag": "ch03.bhanu_wheel_damaged",
             "equals": true
           }
+        ]
+      }
+    },
+    {
+      "id": "roofs_fast",
+      "text": { "key": "m.ch03k.medal.roofs", "en": "Clear the archers in 60 seconds", "hi": "60 सेकंड में तीरंदाज़ गिराओ" },
+      "check": {
+        "type": "all",
+        "of": [ { "type": "objective_done", "objective": "clear_roofs" }, { "type": "not", "of": [ { "type": "timer_expired", "timer": "roofs_fast" } ] } ]
+      }
+    },
+    {
+      "id": "outran",
+      "text": { "key": "m.ch03k.medal.outran", "en": "Reach the camp in 110 seconds", "hi": "110 सेकंड में छावनी पहुँचो" },
+      "check": {
+        "type": "all",
+        "of": [
+          { "type": "objective_done", "objective": "lose_pursuers" },
+          { "type": "not", "of": [ { "type": "timer_expired", "timer": "outran_fast" } ] }
         ]
       }
     }

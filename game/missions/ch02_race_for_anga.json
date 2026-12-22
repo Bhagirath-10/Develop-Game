@@ -40,8 +40,9 @@
   "fail_tips": {
     "hurt_people": { "key": "m.ch02_race_for_anga.tip.hurt_people", "en": "Hurt no one. Sneak.", "hi": "किसी को चोट न दें। छिपकर चलें।" },
     "died": { "key": "m.ch02_race_for_anga.tip.died", "en": "Block first, then strike.", "hi": "पहले रोकें, फिर वार करें।" },
-    "seen": { "key": "m.ch02_race_for_anga.tip.seen", "en": "Crouch. Move when the grooms turn.", "hi": "झुकें। साईस मुड़ें तब चलें।" },
-    "seen_out": { "key": "m.ch02_race_for_anga.tip.seen_out", "en": "Crouch. Move when the grooms turn.", "hi": "झुकें। साईस मुड़ें तब चलें।" }
+    "seen_out": { "key": "m.ch02_race_for_anga.tip.seen_out", "en": "Crouch. Move when the grooms turn.", "hi": "झुकें। साईस मुड़ें तब चलें।" },
+    "grooms_called": { "key": "m.ch02_race_for_anga.tip.grooms_called", "en": "Strike, then strike again. Be quick.", "hi": "वार करें, फिर वार करें। जल्दी।" },
+    "killed_groom": { "key": "m.ch02_race_for_anga.tip.killed_groom", "en": "Fists only in the stable.", "hi": "अश्वशाला में केवल मुक्के।" }
   },
 
   "replay": { "allowed": true},
@@ -92,8 +93,8 @@
       "id": "sneak_in",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_npc", "id": "groom_1", "npc": "npc_s_ashvapala", "model": "groom_gandhara", "location": "loc_gandhara_stable" },
-        { "do": "spawn_npc", "id": "groom_2", "npc": "npc_s_ashvapala", "model": "groom_gandhara", "location": "loc_gandhara_stable" },
+        { "do": "spawn_npc", "id": "groom_1", "npc": "npc_x_groom_old", "model": "groom_gandhara", "location": "loc_gandhara_stable" },
+        { "do": "spawn_npc", "id": "groom_2", "npc": "npc_x_groom_young", "model": "groom_gandhara", "location": "loc_gandhara_stable_yard" },
         { "do": "set_npc_task", "id": "groom_1", "task": "stand_guard" },
         { "do": "set_npc_task", "id": "groom_2", "task": "work" },
         { "do": "spawn_prop", "id": "obj_good_pin", "model": "axle_pin", "location": "loc_gandhara_stable" },
@@ -112,14 +113,46 @@
           "target": "item_axle_pin", "count": 1
         }
       ],
-      "fail": [
+      "fail": [],
+      "next": [ { "if": { "type": "flag", "flag": "ch02_race.seen", "equals": true }, "goto": "grooms_wake" }, { "goto": "revenge" } ]
+    },
+    {
+      "id": "grooms_wake",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_npc_task", "id": "groom_1", "task": "fight_player" },
+        { "do": "set_npc_task", "id": "groom_2", "task": "fight_player" },
+        { "do": "play_dialogue", "conversation": "c_grooms" },
         {
-          "id": "seen",
-          "when": { "type": "flag", "flag": "ch02_race.seen", "equals": true },
-          "reason": { "key": "m.ch02a.f.seen", "en": "The grooms caught you.", "hi": "साईसों ने आपको पकड़ लिया।" }
+          "do": "show_hint",
+          "text": { "key": "hint.ch02a.grooms", "en": "Down them fast, before more come.", "hi": "जल्दी गिराइए, और आने से पहले।" }
+        },
+        { "do": "start_timer", "timer": "grooms_more", "seconds": 60 }
+      ],
+      "objectives": [
+        {
+          "id": "down_grooms",
+          "type": "defeat",
+          "hud": { "key": "m.ch02a.o.grooms", "en": "The grooms saw you! Knock them down (2)", "hi": "साईसों ने देख लिया! उन्हें गिराइए (2)" },
+          "target": "obj_groom",
+          "count": 2,
+          "params": { "non_lethal": true }
         }
       ],
-      "next": "revenge"
+      "fail": [
+        {
+          "id": "grooms_called",
+          "when": { "type": "timer_expired", "timer": "grooms_more" },
+          "reason": { "key": "m.ch02a.f.more", "en": "More grooms came running.", "hi": "और साईस दौड़े आए।" }
+        },
+        {
+          "id": "killed_groom",
+          "when": { "type": "any", "of": [ { "type": "npc_dead", "npc": "npc_x_groom_old" }, { "type": "npc_dead", "npc": "npc_x_groom_young" } ] },
+          "reason": { "key": "m.ch02a.f.killed", "en": "You killed a groom. You are out of the race.", "hi": "आपने साईस को मार डाला। दौड़ से बाहर।" }
+        }
+      ],
+      "on_exit": [ { "do": "stop_timer", "timer": "grooms_more" } ],
+      "next": "blessing"
     },
     {
       "id": "revenge",
@@ -237,7 +270,7 @@
           { "type": "npc_hurt_by_player", "npc": "npc_karna" },
           { "type": "npc_hurt_by_player", "npc": "npc_o_dyuman" },
           { "type": "npc_hurt_by_player", "npc": "npc_o_arena_master" },
-          { "type": "npc_dead", "npc": "npc_s_ashvapala" }
+          { "type": "any", "of": [ { "type": "npc_dead", "npc": "npc_x_groom_old" }, { "type": "npc_dead", "npc": "npc_x_groom_young" } ] }
         ]
       },
       "reason": { "key": "m.ch02a.f.hurt", "en": "You hurt someone. You are out.", "hi": "आपने किसी को चोट पहुँचाई। आप बाहर हैं।" }
@@ -358,6 +391,22 @@
         { "speaker": "npc_karna", "mood": "amused", "text": { "key": "d.ch02a.kw.3", "en": "King. The word feels borrowed. Call me Karna.", "hi": "राजा। यह शब्द उधार लगता है। मुझे कर्ण कहो।" } },
         { "speaker": "npc_karna", "mood": "calm", "text": { "key": "d.ch02a.kw.4", "en": "One day I ride to war. I want a driver like you.", "hi": "एक दिन मैं युद्ध में जाऊँगा। मुझे तुम जैसा सारथी चाहिए।" } },
         { "speaker": "p_bhanu", "mood": "proud", "text": { "key": "d.ch02a.kw.5", "en": "Then I will keep my eyes open, Karna. Every night.", "hi": "तो मैं हर रात आँखें खुली रखूँगा, कर्ण।" } }
+      ]
+    },
+    {
+      "id": "c_grooms",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_groom_old",
+          "mood": "angry",
+          "text": { "key": "d.ch02a.grooms.1", "en": "A thief in Gandhara's stable! Get him!", "hi": "गान्धार की अश्वशाला में चोर! पकड़ो!" }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "angry",
+          "text": { "key": "d.ch02a.grooms.2", "en": "A thief? This pin is mine!", "hi": "चोर? यह कील मेरी है!" }
+        }
       ]
     }
   ],

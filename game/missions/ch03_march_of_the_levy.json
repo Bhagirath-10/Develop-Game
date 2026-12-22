@@ -77,7 +77,8 @@
     "hurt_own": { "key": "m.ch03_march_of_the_levy.tip.hurt_own", "en": "Strike only the raiders.", "hi": "केवल हमलावरों पर वार करें।" },
     "deserted": { "key": "m.ch03_march_of_the_levy.tip.deserted", "en": "Stay with the levy.", "hi": "सेना के साथ रहें।" },
     "died": { "key": "m.ch03_march_of_the_levy.tip.died", "en": "Block first, then strike.", "hi": "पहले रोकें, फिर वार करें।" },
-    "kshema_down": { "key": "m.ch03_march_of_the_levy.tip.kshema_down", "en": "Keep Kshema at your side.", "hi": "क्षेम को साथ रखें।" }
+    "kshema_down": { "key": "m.ch03_march_of_the_levy.tip.kshema_down", "en": "Keep Kshema at your side.", "hi": "क्षेम को साथ रखें।" },
+    "kshema_down_wave": { "key": "m.ch03_march_of_the_levy.tip.kshema_down_wave", "en": "Fight beside Kshema. Do not run off.", "hi": "क्षेम के साथ लड़ो। दूर मत भागो।" }
   },
   "replay": { "allowed": true},
   "start_stage": "the_fee",
@@ -230,6 +231,61 @@
           }
         }
       ],
+      "next": "the_torch"
+    },
+    {
+      "id": "the_torch",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 21 },
+        { "do": "spawn_npc", "id": "torchman", "npc": "npc_x_torch_porter", "model": "porter", "location": "loc_doab_waystation" },
+        { "do": "set_npc_task", "id": "torchman", "task": "flee" },
+        { "do": "play_dialogue", "conversation": "c_torch" }
+      ],
+      "objectives": [
+        {
+          "id": "catch_torch",
+          "type": "follow",
+          "hud": { "key": "m.ch03m.o.torch", "en": "A porter waves a torch! Catch him", "hi": "एक कुली मशाल हिला रहा है! पकड़ो" },
+          "target": "obj_torchman",
+          "location": "loc_doab_grama_2",
+          "radius_m": 10,
+          "params": { "catch_m": 3, "lost_flag": "ch03.torch_signal_seen" }
+        }
+      ],
+      "on_exit": [ { "do": "set_npc_task", "id": "torchman", "task": "idle" } ],
+      "next": [ { "if": { "type": "flag", "flag": "ch03.torch_signal_seen", "equals": true }, "goto": "signal_seen" }, { "goto": "the_traitor" } ]
+    },
+    {
+      "id": "the_traitor",
+      "objectives": [
+        {
+          "id": "hear_traitor",
+          "type": "watch_cutscene",
+          "hud": { "key": "m.ch03m.o.traitor", "en": "Hear the porter", "hi": "कुली की बात सुनो" },
+          "params": { "conversation": "c_traitor" },
+          "show_blip": false
+        }
+      ],
+      "next": "night_raid"
+    },
+    {
+      "id": "signal_seen",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "play_dialogue", "conversation": "c_signal_seen" },
+        { "do": "spawn_npc", "id": "early_1", "npc": "npc_x_panchala_archer", "model": "panchala_scout", "location": "loc_doab_waystation" },
+        { "do": "set_npc_task", "id": "early_1", "task": "fight_player" }
+      ],
+      "objectives": [
+        {
+          "id": "brace_carts",
+          "type": "defend",
+          "hud": { "key": "m.ch03m.o.brace", "en": "They saw the signal. Guard the carts", "hi": "उन्होंने संकेत देख लिया। गाड़ियाँ बचाओ" },
+          "target": "obj_grain_carts",
+          "time_limit_s": 40
+        }
+      ],
       "next": "night_raid"
     },
     {
@@ -302,19 +358,47 @@
           "timer": "raid_fast"
         }
       ],
-      "next": [
+      "next": "second_wave"
+    },
+    {
+      "id": "second_wave",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "torch_1", "npc": "npc_x_torchman_spear", "model": "panchala_scout", "location": "loc_doab_station_well" },
+        { "do": "spawn_npc", "id": "torch_2", "npc": "npc_x_torchman_axe", "model": "panchala_scout", "location": "loc_doab_station_well" },
+        { "do": "spawn_npc", "id": "torch_3", "npc": "npc_x_torchman_club", "model": "panchala_scout", "location": "loc_doab_station_well" },
+        { "do": "set_npc_task", "id": "torch_1", "task": "fight_player" },
+        { "do": "set_npc_task", "id": "torch_2", "task": "fight_player" },
+        { "do": "set_npc_task", "id": "torch_3", "task": "fight_player" },
+        { "do": "set_npc_task", "id": "kshema", "task": "follow_player" },
+        { "do": "play_dialogue", "conversation": "c_second_wave" },
+        { "do": "start_timer", "timer": "wave_fast", "seconds": 70 }
+      ],
+      "objectives": [
         {
-          "if": {
-            "type": "counter_at_least",
-            "counter": "alive_taken",
-            "value": 1
-          },
-          "goto": "prisoner"
+          "id": "stop_torches",
+          "type": "defeat",
+          "hud": { "key": "m.ch03m.o.torches", "en": "Torches from the well side! Stop them (3)", "hi": "कुएँ की ओर से मशालें! रोको (3)" },
+          "target": "obj_torch",
+          "count": 3
         },
         {
-          "goto": "to_camp"
+          "id": "carts_again",
+          "type": "defend",
+          "hud": { "key": "m.ch03m.o.carts_again", "en": "Keep the carts from burning", "hi": "गाड़ियों को जलने से बचाओ" },
+          "target": "obj_grain_carts",
+          "time_limit_s": 60
         }
-      ]
+      ],
+      "fail": [
+        {
+          "id": "kshema_down_wave",
+          "when": { "type": "npc_dead", "npc": "npc_o_kshema" },
+          "reason": { "key": "m.ch03m.f.kshema2", "en": "Kshema fell in the dark.", "hi": "क्षेम अँधेरे में गिर पड़ा।" }
+        }
+      ],
+      "on_exit": [ { "do": "stop_timer", "timer": "wave_fast" } ],
+      "next": [ { "if": { "type": "counter_at_least", "counter": "alive_taken", "value": 1 }, "goto": "prisoner" }, { "goto": "to_camp" } ]
     },
     {
       "id": "prisoner",
@@ -766,6 +850,64 @@
           ]
         }
       ]
+    },
+    {
+      "id": "c_torch",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_o_bhadra",
+          "mood": "urgent",
+          "text": { "key": "d.ch03m.torch.1", "en": "Who waves a torch at this hour? Stop him!", "hi": "इस समय मशाल कौन हिला रहा है? रोको उसे!" }
+        }
+      ]
+    },
+    {
+      "id": "c_traitor",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_torch_porter",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch03m.traitor.1",
+            "en": "Panchala silver, lord. Three torches meant the carts are here.",
+            "hi": "पांचाल की चाँदी, स्वामी। तीन मशालें, यानी गाड़ियाँ यहाँ हैं।"
+          }
+        },
+        {
+          "speaker": "npc_o_bhadra",
+          "mood": "stern",
+          "text": { "key": "d.ch03m.traitor.2", "en": "Then they come tonight. Spears up, all of you.", "hi": "तो वे आज रात आएँगे। सब भाले उठाओ।" }
+        }
+      ]
+    },
+    {
+      "id": "c_signal_seen",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "afraid",
+          "text": { "key": "d.ch03m.signal.1", "en": "He got away. Arrows! They are early!", "hi": "वह भाग गया। बाण! वे पहले आ गए!" }
+        }
+      ]
+    },
+    {
+      "id": "c_second_wave",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_o_bhadra",
+          "mood": "urgent",
+          "text": { "key": "d.ch03m.wave.1", "en": "More torches by the well! The other side!", "hi": "कुएँ के पास और मशालें! दूसरी ओर!" }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "urgent",
+          "text": { "key": "d.ch03m.wave.2", "en": "I am at your shoulder. Go!", "hi": "मैं तुम्हारे कंधे पर हूँ। चलो!" }
+        }
+      ]
     }
   ],
   "medals": [
@@ -815,6 +957,19 @@
             "equals": true
           }
         ]
+      }
+    },
+    {
+      "id": "caught_traitor",
+      "text": { "key": "m.ch03m.medal.traitor", "en": "Catch the man with the torch", "hi": "मशाल वाले को पकड़ो" },
+      "check": { "type": "not", "of": [ { "type": "flag", "flag": "ch03.torch_signal_seen", "equals": true } ] }
+    },
+    {
+      "id": "wave_fast",
+      "text": { "key": "m.ch03m.medal.wave", "en": "Stop the second wave in 70 seconds", "hi": "दूसरी लहर 70 सेकंड में रोको" },
+      "check": {
+        "type": "all",
+        "of": [ { "type": "objective_done", "objective": "stop_torches" }, { "type": "not", "of": [ { "type": "timer_expired", "timer": "wave_fast" } ] } ]
       }
     }
   ],

@@ -187,6 +187,27 @@
         {
           "do": "set_blip",
           "id": "loc_hastinapura_west_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "seller_1",
+          "npc": "npc_x_seller_jasmine",
+          "model": "disguise_garland_seller",
+          "location": "loc_hastinapura_west_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "seller_2",
+          "npc": "npc_x_seller_marigold",
+          "model": "disguise_garland_seller",
+          "location": "loc_hastinapura_west_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "seller_3",
+          "npc": "npc_x_seller_lotus",
+          "model": "disguise_garland_seller",
+          "location": "loc_hastinapura_west_gate"
         }
       ],
       "objectives": [
@@ -202,6 +223,36 @@
           "radius_m": 25
         }
       ],
+      "next": "the_boy"
+    },
+    {
+      "id": "the_boy",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "boy", "npc": "npc_x_kanaka_boy", "model": "townsman", "location": "loc_hastinapura_west_gate" },
+        { "do": "set_npc_task", "id": "boy", "task": "flee" },
+        { "do": "play_dialogue", "conversation": "c_boy" },
+        { "do": "start_timer", "timer": "boy_fast", "seconds": 25 }
+      ],
+      "objectives": [
+        {
+          "id": "catch_boy",
+          "type": "follow",
+          "hud": { "key": "m.ch04w.o.boy", "en": "Kanaka's boy runs to the front! Catch him", "hi": "कनक का लड़का आगे भागा! पकड़ो" },
+          "target": "obj_boy",
+          "location": "loc_hastinapura_palace_gate",
+          "radius_m": 10,
+          "params": { "catch_m": 3, "lost_flag": "ch04.boy_got_close" }
+        }
+      ],
+      "fail": [
+        {
+          "id": "boy_heard",
+          "when": { "type": "flag", "flag": "ch04.boy_got_close", "equals": true },
+          "reason": { "key": "m.ch04w.f.boy", "en": "Kanaka's boy got close to Vidura.", "hi": "कनक का लड़का विदुर के पास पहुँच गया।" }
+        }
+      ],
+      "on_exit": [ { "do": "set_npc_task", "id": "boy", "task": "idle" }, { "do": "stop_timer", "timer": "boy_fast" } ],
       "next": "find_kanaka"
     },
     {
@@ -726,6 +777,17 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_boy",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_o_sharada",
+          "mood": "urgent",
+          "text": { "key": "d.ch04w.boy.1", "en": "That boy carried Kanaka's basket yesterday. Stop him!", "hi": "वह लड़का कल कनक की टोकरी लिए था। रोको!" }
+        }
+      ]
     }
   ],
   "medals": [
@@ -758,6 +820,14 @@
         "type": "flag",
         "flag": "ch04.kanaka_held_talk",
         "equals": true
+      }
+    },
+    {
+      "id": "quick_boy",
+      "text": { "key": "m.ch04w.medal.boy", "en": "Catch the boy in 25 seconds", "hi": "25 सेकंड में लड़के को पकड़ो" },
+      "check": {
+        "type": "all",
+        "of": [ { "type": "objective_done", "objective": "catch_boy" }, { "type": "not", "of": [ { "type": "timer_expired", "timer": "boy_fast" } ] } ]
       }
     }
   ],
@@ -828,5 +898,8 @@
       "kind": "design",
       "note": "Vasanti, Sumukha, Sharada, Kanaka and the distraction are our own invention. Vasanti is the third hero (doc 03, Part 2)."
     }
-  ]
+  ],
+  "fail_tips": {
+    "boy_heard": { "key": "m.ch04_words_in_a_strange_tongue.tip.boy_heard", "en": "Run him down before the gate.", "hi": "द्वार से पहले उसे पकड़ो।" }
+  }
 }

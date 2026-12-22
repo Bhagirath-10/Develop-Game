@@ -1,0 +1,33 @@
+{
+ "preview_run": "50937060077",
+ "tests": [
+  {
+   "name": "all_missions-ch01_ekalavya-ch01_teac",
+   "file": "test_all_missions.mjs",
+   "env": {
+    "MISSIONS": "ch01_ekalavya,ch01_teacher_in_the_river,ch02_sons_of_the_reins,ch03_the_new_border,ch04_ashes_of_varanavata,ch04_the_buyers_of_lac,ch05_fodder_at_kampilya,ch05_the_potters_guests,ch06_measuring_the_city,ch06_warn_the_naga_village"
+   }
+  },
+  {
+   "name": "all_missions-ch01_iron_for_the_smith",
+   "file": "test_all_missions.mjs",
+   "env": {
+    "MISSIONS": "ch01_iron_for_the_smith,ch02_crowd_guard,ch02_the_dice_hall,ch03_the_second_assault,ch04_escort_to_varanavata,ch04_the_cart_for_baka,ch05_karna_at_the_bow,ch05_word_of_the_bride,ch06_picket_at_the_fire"
+   }
+  },
+  {
+   "name": "all_missions-ch01_raising_the_arena-",
+   "file": "test_all_missions.mjs",
+   "env": {
+    "MISSIONS": "ch01_raising_the_arena,ch02_karnas_challenge,ch03_karnas_charge,ch03_wheels_for_the_levy,ch04_horses_for_varanavata,ch04_words_in_a_strange_tongue,ch05_the_bow_contest,ch06_a_bride_comes_to_hastinapura,ch06_race_of_the_new_city"
+   }
+  },
+  {
+   "name": "all_missions-ch01_school_of_arms-ch0",
+   "file": "test_all_missions.mjs",
+   "env": {
+    "MISSIONS": "ch01_school_of_arms,ch02_race_for_anga,ch03_march_of_the_levy,ch03_word_to_hastinapura,ch04_purochanas_mule_car,ch05_a_stall_in_the_market,ch05_the_kings_camp,ch06_colts_for_the_race,ch06_the_half_kingdom"
+   }
+  }
+ ]
+}
