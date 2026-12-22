@@ -715,7 +715,7 @@ export class MissionWorld {
   press() {
     const mg = this.mg; if (!mg || mg.kind !== 'timing') return false;
     const hit = mg.pos >= mg.zone[0] && mg.pos <= mg.zone[1];
-    if (hit) mg.wins++;
+    if (hit) mg.wins++; else this.g.bus.emit('MinigameMiss', { minigame: mg.minigame, objectiveId: mg.objectiveId });     // (tallies.js)
     this.g.hud.toast(hit ? '✓' : '✗', 0.8);
     mg.round++;
     if (mg.wins >= mg.need) this.finishMinigame(true);

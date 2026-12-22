@@ -201,6 +201,8 @@
           "target": "obj_rice_pots",
           "count": 6,
           "params": {
+            "late_after_s": 75,
+            "late_flag": "ch04.load_slow",
             "carry_to": "obj_baka_cart"
           }
         },
@@ -916,8 +918,8 @@
       "id": "fast_load",
       "text": {
         "key": "m.ch04_the_cart_for_baka.medal.load",
-        "en": "Load the cart with half the time to spare.",
-        "hi": "आधा समय बचा रहते गाड़ी लादो।"
+        "en": "Load the rice pots in 75 seconds.",
+        "hi": "75 सेकंड में चावल के घड़े लादो।"
       },
       "check": {
         "type": "not",

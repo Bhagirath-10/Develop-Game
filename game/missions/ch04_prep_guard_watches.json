@@ -141,6 +141,7 @@
           "location": "loc_purochana_post",
           "radius_m": 10,
           "params": {
+            "half_seen_flag": "ch04.captain_half_seen",
             "min_gap_m": 10,
             "max_gap_m": 50,
             "detect_meter_s": 2.5,
@@ -218,6 +219,7 @@
           "location": "loc_purochana_post",
           "radius_m": 12,
           "params": {
+            "half_seen_flag": "ch04.captain_half_seen",
             "seconds": 45,
             "stay_in_radius": true,
             "stay_hidden": true

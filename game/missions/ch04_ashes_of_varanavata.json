@@ -848,16 +848,7 @@
         "en": "Lose Kanaka's rider before the city gate.",
         "hi": "नगर-द्वार से पहले कनक के घुड़सवार से पीछा छुड़ाओ।"
       },
-      "check": {
-        "type": "not",
-        "of": [
-          {
-            "type": "flag",
-            "flag": "ch04.tail_at_gate",
-            "equals": true
-          }
-        ]
-      }
+      "check": {"type": "not", "of": [{"type": "flag", "flag": "ch04.led_spy_to_vidura", "equals": true}]}
     },
     {
       "id": "clean_ash",

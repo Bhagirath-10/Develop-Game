@@ -106,7 +106,7 @@
           "location": "loc_sadas_door",
           "radius_m": 6,
           "time_limit_s": 90,
-          "params": {"breach_counter": "breaches", "nonlethal": true, "helpers": ["kshema"], "on_kill_flag": "ch09.blood_at_sadas"}
+          "params": {"left_m": 10, "left_counter": "door_left", "nonlethal": true, "helpers": ["kshema"], "on_kill_flag": "ch09.blood_at_sadas"}
         },
         {
           "id": "calm_captain",
@@ -174,7 +174,7 @@
           "target": "npc_dhrishtaketu",
           "location": "loc_sadas_door",
           "radius_m": 5,
-          "params": { "attackers": "obj_hotheads", "attack_waves": 2, "nonlethal": true, "leash_m": 15, "hit_counter": "prince_hits", "cut_to_m": 150 }
+          "params": { "attackers": "obj_hotheads", "attack_waves": 2, "nonlethal": true, "leash_m": 15, "stop_counter": "prince_stops", "cut_to_m": 150 }
         }
       ],
       "fail": [
@@ -816,19 +816,19 @@
       "id": "untouched",
       "text": {
         "key": "m.ch09_the_first_honour.medal.untouched",
-        "en": "Bring Dhrishtaketu to the enclosure without a single blow landing on him.",
-        "hi": "धृष्टकेतु पर एक भी वार पड़े बिना उसे मंडप तक लाओ।"
+        "en": "Bring Dhrishtaketu to the enclosure without stopping once.",
+        "hi": "एक बार भी रुके बिना धृष्टकेतु को मंडप लाओ।"
       },
-      "check": {"type": "not", "of": [{"type": "counter_at_least", "counter": "prince_hits", "value": 1}]}
+      "check": {"type": "not", "of": [{"type": "counter_at_least", "counter": "prince_stops", "value": 1}]}
     },
     {
       "id": "few_breaches",
       "text": {
         "key": "m.ch09_the_first_honour.medal.few_breaches",
-        "en": "Hold the door with no more than one man getting through.",
-        "hi": "द्वार ऐसे थामो कि एक से ज़्यादा आदमी भीतर न जा पाए।"
+        "en": "Step away from the door no more than once.",
+        "hi": "द्वार से एक बार से ज़्यादा न हटो।"
       },
-      "check": {"type": "not", "of": [{"type": "counter_at_least", "counter": "breaches", "value": 2}]}
+      "check": {"type": "not", "of": [{"type": "counter_at_least", "counter": "door_left", "value": 2}]}
     },
     {
       "id": "swift",

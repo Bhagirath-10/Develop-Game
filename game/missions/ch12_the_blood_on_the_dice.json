@@ -123,6 +123,7 @@
           "location": "loc_viratanagara",
           "radius_m": 200,
           "params": {
+            "late_after_s": 90,
             "before_event": "king_chariot_passes",
             "late_flag": "ch12.garlands_late"
           }
@@ -1192,8 +1193,8 @@
       "id": "all_garlands",
       "text": {
         "key": "m.ch12_the_blood_on_the_dice.medal.all_garlands",
-        "en": "Hang the garlands before the king's chariot passes.",
-        "hi": "राजा का रथ गुज़रने से पहले मालाएँ टाँगो।"
+        "en": "Hang all the garlands within 90 seconds.",
+        "hi": "90 सेकंड में सब मालाएँ टाँगो।"
       },
       "check": {
         "type": "not",

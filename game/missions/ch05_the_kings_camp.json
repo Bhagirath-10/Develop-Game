@@ -922,8 +922,8 @@
       "id": "fast_tents",
       "text": {
         "key": "m.ch05_the_kings_camp.medal.fast_tents",
-        "en": "Raise the tent in under 150 seconds.",
-        "hi": "150 सेकंड से कम में तंबू खड़ा करो।"
+        "en": "Raise the tent in under 210 seconds.",
+        "hi": "210 सेकंड से कम में तंबू खड़ा करो।"
       },
       "check": {
         "type": "not",

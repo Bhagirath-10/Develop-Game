@@ -76,7 +76,7 @@
           "target": "obj_chariot",
           "location": "loc_relay_station_kj",
           "radius_m": 12,
-          "params": { "fast_travel_after_km": 4, "horse_stamina": true, "cut_to_m": 300 }
+          "params": { "spent_flag": "ch12.sr_horses_spent", "fast_travel_after_km": 4, "horse_stamina": true, "cut_to_m": 300 }
         },
         {
           "id": "gentle",
@@ -169,7 +169,7 @@
           "target": "obj_chariot",
           "location": "loc_hastinapura_west_gate",
           "radius_m": 12,
-          "params": { "passenger": "kanaka", "fast_travel_after_km": 4, "horse_stamina": true, "cut_to_m": 300 }
+          "params": { "spent_flag": "ch12.sr_horses_spent", "passenger": "kanaka", "fast_travel_after_km": 4, "horse_stamina": true, "cut_to_m": 300 }
         },
         {
           "id": "gentle_home",

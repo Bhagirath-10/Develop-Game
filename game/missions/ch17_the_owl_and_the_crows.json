@@ -341,6 +341,7 @@
           "location": "loc_pandava_camp_gate",
           "radius_m": 40,
           "params": {
+            "noise_counter": "horse_noise",
             "lights": false,
             "max_speed": "walk",
             "noise_meter": true
@@ -379,6 +380,7 @@
             "hi": "शिविर चीखता हुआ जागता है। घोड़ों को शांत रखो।"
           },
           "params": {
+            "noise_counter": "horse_noise",
             "seconds": 120,
             "calm_meter": true,
             "fire_glow": true
