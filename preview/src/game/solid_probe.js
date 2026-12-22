@@ -155,7 +155,7 @@ export class SolidProbe {
       } else { const s = this.solidDepth(A, ca.r); if (s) this.note('person/' + (s.what === 'tree' ? 'tree' : 'prop'), A.id, s.what, s.cm, A.pos, { names: [A.name, s.what] }); }
       // the ground
       if (A.state === 'down') {
-        const lo = Math.min(ca.a.y, ca.b.y) - ca.r, hi = Math.max(ca.a.y, ca.b.y) - ca.r; const mid = V().lerpVectors(ca.a, ca.b, 0.5); const gy = this.groundY(mid);
+        const lo = Math.min(ca.a.y, ca.b.y) - ca.r, hi = Math.max(ca.a.y, ca.b.y) - ca.r; const mid = V().lerpVectors(ca.a, ca.b, 0.5); const gy = this.floorAt(mid, lo) ?? this.groundY(mid);          // (the floor he lies on: a veranda, a plinth, else the ground)
         if (gy !== null) { if (gy - lo > 0.08) this.note('fallen/under ground', A.id, 'ground', (gy - lo) * 100, mid, { names: [A.name, 'ground'] }); else if (lo - gy > 0.12 && hi - gy > 0.12) this.note('fallen/over ground', A.id, 'ground', (lo - gy) * 100, mid, { names: [A.name, 'ground'] }); }
       } else if (A.state !== 'mount' && !A.air) {
         const fy = this.floorAt(A.pos, A.pos.y);
