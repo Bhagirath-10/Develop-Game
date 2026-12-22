@@ -432,8 +432,13 @@ async function coop(kind) {
   const keep = () => { const o = thing(); if (o && o.hp < o.max * 0.4) o.hp = o.max * 0.4;
     // the duel waits for the pictures: the chief does not strike before both pages were looked at (15 s at the most)
     const D = work() && work().call, ch = D && D.on && work().bandits.get(D.chief); if (ch && !taken.has('duel_seen') && room.now() - D.onT < 15000 * SLOW) ch.readyT = Math.max(ch.readyT, room.now() + 1500); };
-  const help = () => { keep(); const D = work() && work().call; for (const P of Object.values(ids)) { const p = room.players.get(P); if (p && p.st === 'ok' && p.hp < 45 && !(D && D.on && D.to === P)) p.hp = 80; } };
-  let hold = kind === 'escort' ? help : keep;      // (in the defence one must first fall and be raised)
+  // the chief stays on his feet and calls again till the duel was seen
+  // low in prana: some back, but not in the duel nor for him who stands among them without a guard and must fall
+  let bare = false;
+  const care = () => { const D = work().call; for (const P of Object.values(ids)) { const p = room.players.get(P); if (p && p.st === 'ok' && p.hp < 45 && !(D && D.on && D.to === P) && !(bare && P === ids.A)) p.hp = 80; } };
+  // their chief stays on his feet till the duel was seen.  In the scene of the fall he calls no one out (the pilots stand still), after it he calls till one takes it
+  const chief = (calls) => { const W = work(), ch = [...W.bandits.values()].find((b) => b.kind === 'chief' && b.st === 'fight'); if (!ch || taken.has('duel')) return; ch.hp = Math.max(ch.hp, ch.max * 0.6); if (!W.call) W.callT = calls ? W.callT || room.now() + 1000 : 0; };
+  let hold = () => { keep(); care(); chief(false); };
   // (its own clock: a slow machine takes up to a minute for one picture, and in that time nobody helped them)
   const holding = setInterval(() => { try { if (hold && work()) hold(); } catch { /* the work ended this moment */ } }, 100);
   // look on: what the server says 5 times a second, how it stands on the pages every second or two, till fn is true
@@ -469,8 +474,8 @@ async function coop(kind) {
   let fell = false;
   for (let i = 0; i < 6 && !fell && work(); i++) {
     await watch(() => !work() || (room.fighters().length >= 2 && room.fighters().some((b) => R2(b, ids.A) < 12)), 120); if (!work()) break; room.players.get(ids.A).hp = Math.min(40, room.players.get(ids.A).hp);        // (he has fought before)
-    await mode(A, 'stand'); await mode(B, 'off'); await mode(C, 'off');
-    fell = !!(await watch(() => !work() || room.players.get(ids.A).st === 'down' || !room.fighters().length, 30)) && !!work() && room.players.get(ids.A).st === 'down'; if (!fell) for (const P of all) await mode(P, 'fight');
+    bare = true; await mode(A, 'stand'); await mode(B, 'off'); await mode(C, 'off');
+    fell = !!(await watch(() => !work() || room.players.get(ids.A).st === 'down' || !room.fighters().length, 30)) && !!work() && room.players.get(ids.A).st === 'down'; bare = false; if (!fell) for (const P of all) await mode(P, 'fight');
   }
   function R2(b, id) { return d2(b.p, room.players.get(id).p); }
   check(`${kind}: he who does not guard himself falls`, fell && await A.waitLog('banner You fell', 10000), room.players.get(ids.A).hp);
@@ -480,7 +485,7 @@ async function coop(kind) {
     const by = await watch(() => !work() || room.players.get(ids.A).st === 'ok', 30); check(`${kind}: his friend raises him`, by && !!work() && (await A.st()).netLog.includes('raised'), { s: (Date.now() - t) / 1000, hp: room.players.get(ids.A).hp });
   }
   // the scene of the fall has cost them prana: whoever is low gets some back from now on, but not in the duel
-  hold = help;
+  hold = () => { keep(); care(); chief(true); };
   for (const P of all) await mode(P, 'fight');
   await watch(() => !work() || work().wave >= Math.max(3, work().of - 1), 240); if (work()) { await sleep(2500); await A.shot(`${kind}_fight`, 'the desktop: in the middle of it'); await C.shot(`${kind}_fight`, 'the one who came late'); }
   await watch(() => !work(), 420); hold = null;
