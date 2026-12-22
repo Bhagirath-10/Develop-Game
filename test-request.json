@@ -1,0 +1,66 @@
+{
+ "preview_run": "51016396781",
+ "tests": [
+  {
+   "name": "cast-data-models",
+   "file": "test_cast.mjs",
+   "env": {
+    "CAST_PARTS": "data,models"
+   }
+  },
+  {
+   "name": "cast-page-1-4",
+   "file": "test_cast.mjs",
+   "env": {
+    "CAST_PARTS": "page",
+    "CAST_PAGE": "1/4"
+   }
+  },
+  {
+   "name": "cast-page-2-4",
+   "file": "test_cast.mjs",
+   "env": {
+    "CAST_PARTS": "page",
+    "CAST_PAGE": "2/4"
+   }
+  },
+  {
+   "name": "cast-page-3-4",
+   "file": "test_cast.mjs",
+   "env": {
+    "CAST_PARTS": "page",
+    "CAST_PAGE": "3/4"
+   }
+  },
+  {
+   "name": "cast-page-4-4",
+   "file": "test_cast.mjs",
+   "env": {
+    "CAST_PARTS": "page",
+    "CAST_PAGE": "4/4"
+   }
+  },
+  {
+   "name": "cast-phone",
+   "file": "test_cast.mjs",
+   "env": {
+    "CAST_PARTS": "phone"
+   }
+  },
+  {
+   "name": "blank",
+   "file": "test_blank.mjs",
+   "env": {}
+  },
+  {
+   "name": "acting",
+   "file": "test_acting.mjs",
+   "env": {}
+  },
+  {
+   "name": "roamfix",
+   "file": "test_roamfix.mjs",
+   "env": {}
+  }
+ ]
+}
