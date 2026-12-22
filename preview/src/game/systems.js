@@ -218,7 +218,8 @@ export class MissionWorld {
       // a stage timer that fails the stage: the led one goes fast enough to arrive with a quarter of it left
       const tp = c.positionOf(d.target); const timer = this.stageFailTimer();
       if (goal && tp && timer && timer.left > 0) {
-        const need = (flatM(tp, goal) / timer.left) * 1.33;
+        const way = flatM(tp, goal), cut = Number(P(d, 'cut_to_m')) || 0;      // a road that is cut is not run
+        const need = ((cut && way > cut + 80 ? cut + 150 : way) / timer.left) * 1.33;
         if (need > speed) { speed = Math.min(SPEED.chariot, need); this.gap('systems', 'lead:' + d.id, `follow ${d.id}: ${d.target} has no pace in the data; the preview leads it at ${speed.toFixed(1)} m/s to beat the stage timer`); }
       }
       const same = (x) => x.task === 'walk_to' && x.taskArgs && x.taskArgs.location === where;

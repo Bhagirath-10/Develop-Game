@@ -187,7 +187,7 @@
           "id": "gate_guards",
           "task": "fight_player"
         },
-        { "do": "start_timer", "timer": "gate_barred", "seconds": 180 },
+        { "do": "start_timer", "timer": "gate_barred", "seconds": 210 },
         {
           "do": "show_hint",
           "text": { "key": "hint.ch03s.bar", "en": "Clear the gate before they drop the bar.", "hi": "अर्गला गिरने से पहले द्वार साफ़ करो।" }
