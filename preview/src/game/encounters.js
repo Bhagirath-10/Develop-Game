@@ -260,7 +260,7 @@ export class Encounters {
       const dq = flatD(q, hero); if (dq < NEAR_M[0] || dq > NEAR_M[1]) continue;
       const cand = { at: q, d: dq, off: Math.abs(THREE.MathUtils.radToDeg(Math.atan2(Math.sin(yawTo(hero, q) - way), Math.cos(yawTo(hero, q) - way)))), inView: this.inView(q) };
       if (!cand.inView) return cand;
-      fallback = fallback || cand;
+      if (!fallback && !g.lineOfSight(g.camera.position.clone(), g.sceneOf(q).setY(g.sceneOf(q).y + 1.5))) fallback = cand;      // in the picture, but behind a house
     }
     return fallback;
   }

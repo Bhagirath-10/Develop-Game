@@ -1,0 +1,44 @@
+{
+ "preview_run": "50937060077",
+ "tests": [
+  {
+   "name": "openworld",
+   "file": "test_openworld.mjs",
+   "env": {}
+  },
+  {
+   "name": "rides",
+   "file": "test_rides.mjs",
+   "env": {}
+  },
+  {
+   "name": "heat",
+   "file": "test_heat.mjs",
+   "env": {}
+  },
+  {
+   "name": "encounters",
+   "file": "test_encounters.mjs",
+   "env": {}
+  },
+  {
+   "name": "controls-phone",
+   "file": "test_controls.mjs",
+   "env": {
+    "CONTROLS_ONLY": "phone"
+   }
+  },
+  {
+   "name": "controls-desktop",
+   "file": "test_controls.mjs",
+   "env": {
+    "CONTROLS_ONLY": "desktop"
+   }
+  },
+  {
+   "name": "mission",
+   "file": "test_mission.mjs",
+   "env": {}
+  }
+ ]
+}

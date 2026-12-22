@@ -21,6 +21,8 @@ import { Memory } from './memory.js';
 import { Encounters } from './encounters.js';
 import { Tales } from './tales.js';
 import { JobPost } from './jobpost.js';
+import { placed } from './player/placed.js';
+import { camClear } from './camclear.js';
 import { Bins, kitMaterials, smallCrown } from '../render/kit.js';
 import { audio } from '../audio/audio.js';
 import { drawShopBlip } from './economy.js';
@@ -1005,6 +1007,7 @@ class Game {
   placeHero(p, yaw) {
     const s = this.sceneOf(p); this.state.pos.copy(s); this.state.vy = 0; this.state.speed = 0;
     if (yaw !== undefined) { this.state.yaw = yaw; this.state.camYaw = yaw; }
+    placed(this.c.heroControls, s, yaw);          // his horse or chariot, his seat, a vault under way (player/placed.js)
     this.trail.push(p.clone());
   }
   flash() { const f = this.fadeEl; if (!f) return; f.classList.add('on'); setTimeout(() => f.classList.remove('on'), 350); }
@@ -1056,9 +1059,9 @@ class Game {
     const S = pos(speaker), L = pos(listener);
     if (S && L) {
       const d = flat(S.clone().sub(L)).normalize(); const right = V(-d.z, 0, d.x);
-      return { pos: L.clone().addScaledVector(d, -0.95).addScaledVector(right, 0.55).add(V(0, 0.12, 0)), look: S.clone().add(V(0, -0.08, 0)) };
+      return { pos: L.clone().addScaledVector(d, -0.95).addScaledVector(right, 0.55).add(V(0, 0.12, 0)), look: S.clone().add(V(0, -0.08, 0)), over: L };
     }
-    if (S) return { pos: S.clone().add(V(2, 0.3, 2)), look: S };
+    if (S) return { pos: S.clone().add(V(2, 0.3, 2)), look: S, over: S };
     return null;
   }
   arjunaShoots() {
@@ -1229,12 +1232,12 @@ class Game {
       if (top === null || top < pos.y - 0.3) { this.camera.position.copy(pos); this.camera.lookAt(head.clone().add(V(0, -0.32 + 0.08 * e, 0))); return true; }
     }
     const sh = this.cine && this.shot();
-    if (sh) { this.camera.position.copy(sh.pos); this.camera.lookAt(sh.look); return true; }
+    if (sh) { this.camera.position.copy(sh.over ? camClear(this, sh.over, sh.pos) : sh.pos); this.camera.lookAt(sh.look); return true; }
     if (this.cine) return false;
     if (this.aiming) {
       const dir = this.aimDir(); const right = V(-Math.cos(this.state.camYaw), 0, Math.sin(this.state.camYaw)).negate();
-      const pivot = this.state.pos.clone().add(V(0, 1.6, 0)).addScaledVector(right, 0.55);
-      this.camera.position.copy(pivot).addScaledVector(dir, -1.9);
+      const head = this.state.pos.clone().add(V(0, 1.6, 0)); const pivot = camClear(this, head, head.clone().addScaledVector(right, 0.55), 0);
+      this.camera.position.copy(camClear(this, pivot, pivot.clone().addScaledVector(dir, -1.9)));      // not in the wall or the bank behind him
       this.camera.lookAt(pivot.clone().addScaledVector(dir, 10));
       return true;
     }

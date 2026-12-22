@@ -1,6 +1,7 @@
 // Rathayuga review preview: walk the built world tiles with a built character.
 // This is a viewer for the pipeline outputs, NOT the game (the game is made in Unity, docs/design/14-engine-plan.md).
 import { crownLimit } from './game/player/mountcollide.js';
+import { NearHide, camFloor } from './game/camclear.js';
 import * as THREE from 'three';
 import { setSight, SIGHT } from './render/sightcut.js';
 import { World } from './world.js';
@@ -527,6 +528,9 @@ addEventListener('keydown', (e) => {
   if (game && game.key(e)) { e.preventDefault(); return; }
   if (ctl && ctl.key(e)) { e.preventDefault(); return; }
   keys.add(e.code);
+  // the review keys (fast travel through walls, the views from above, the labels) only without the game, or with the
+  // debug view on (I): a player who hit one by accident ran through houses or lost his camera
+  if (game && !document.body.classList.contains('debug') && e.code !== 'Escape') return;
   if (e.code === 'Backquote') state.fast = !state.fast;          // fast review travel (F is the hero's interact / mount, doc 11 C12)
   if (e.code === 'KeyO') setView(state.view === 'overview' ? 'follow' : 'overview');
   if (e.code === 'KeyV') setView(state.view === 'aerial' ? 'follow' : 'aerial');
@@ -779,7 +783,7 @@ function updateCamera(dt) {
   const bobY = Math.sin(cam.bob * 2) * 0.012 * moving, swayX = Math.sin(cam.bob) * 0.008 * moving;
   camera.position.addScaledVector(right, swayX); camera.position.y += bobY;
   const g = world.heightAt(camera.position, false);
-  if (g !== null && camera.position.y < g + 0.35) camera.position.y = g + 0.35;
+  camera.position.y = Math.max(camera.position.y, camFloor(g, 0.35));          // over the ground, and over the water when he swims
   _cf.copy(pivot).add(new THREE.Vector3(0, 0.12, 0)).addScaledVector(back, -2.5);
   camera.lookAt(_cf);
   camera.rotateZ(Math.sin(cam.bob) * 0.0035 * moving);
@@ -872,6 +876,7 @@ function updatePeople(dt) {
 
 // ---------------------------------------------------------------- main loop
 let last = performance.now(), lastDrawn = last, miniT = 0;
+const nearHide = new NearHide(), _nh = new THREE.Vector3();      // his own back does not fill the picture (camclear.js)
 const jsMs = [];                // the main thread's time of the last frames (api.quality().js)
 const frameMs = [];             // the time between the last frames drawn
 function frame(now) {
@@ -903,6 +908,7 @@ function frame(now) {
     if (ctl) ctl.update(dt, realDt);
   }
   if (!ui.update(dt) && !(game && game.cameraUpdate(dt))) updateCamera(dt);
+  nearHide.update(hero.obj, _nh.set(state.pos.x, state.pos.y + 1.55, state.pos.z), camera, !!(ctl && ctl.view.first) || ui.mode !== 'play');
   audio.update();
   world.updateTrees(state.view === 'overview' ? camera.position : state.pos);
   world.cull(camera.position);

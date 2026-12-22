@@ -72,6 +72,23 @@ export function mountBlocked(h, x, fwd, step, isHorse, len) {
   return null;
 }
 
+// turning on the spot or in a bend from yaw0 to yaw1: does a part of the body that was clear swing into a wall, a trunk
+// or a prop?  (a chariot and its team are 4 m long: they went through house walls as they turned; people are pushed
+// aside, keepout.js)
+const _d = new THREE.Vector3();
+export function turnBlocked(h, x, yaw0, yaw1, isHorse, len) {
+  const w = h.world, half = isHorse ? 0.42 : 0.92;
+  const pts = isHorse ? [[len, 0, 0.3], [-0.9, 0, 0.3]] : [[len, 0, 0.7], [len * 0.6, half, 0.2], [len * 0.6, -half, 0.2], [-0.5, half, 0.15], [-0.5, -half, 0.15]];
+  const at = (out, yaw, s, side) => out.set(x.pos.x + Math.sin(yaw) * s + Math.cos(yaw) * side, x.pos.y, x.pos.z + Math.cos(yaw) * s - Math.sin(yaw) * side);
+  // from the middle of the body out to the part: a wall between
+  const wall = (yaw, s, side, pad) => { at(_d, yaw, s, side).sub(x.pos).setY(0); const L = _d.length(); return !!h.wallAhead(x.pos, _d.divideScalar(L), Math.max(0, L + pad - 0.3)); };
+  for (const [s, side, pad] of pts) {
+    if (solidAt(w, at(_b, yaw1, s, side), pad) && !solidAt(w, at(_a, yaw0, s, side), pad)) return true;
+    if (wall(yaw1, s, side, pad) && !wall(yaw0, s, side, pad)) return true;
+  }
+  return false;
+}
+
 // the farthest the camera may hang behind the pivot along `back` (unit) without sitting in a tree crown: d, or less
 const _c = new THREE.Vector3();
 export function crownLimit(world, pivot, back, d) {

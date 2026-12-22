@@ -396,6 +396,13 @@ export class Controls {
       }
     };
     cv.addEventListener('touchend', end); cv.addEventListener('touchcancel', end);
+    // the app put away or a call over it with a finger on the stick: no lift ever comes.  He ran on by himself after,
+    // and a new finger was no stick (one was held already): let go here
+    const drop = () => {
+      const st = this.h.input.stick; const had = this.touches.size || st.on; this.touches.clear();
+      st.x = st.y = 0; st.edge = false; st.on = false; this.swipe = null; if (had) this.stickHome();
+    };
+    addEventListener('blur', drop); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') drop(); });
   }
   stickHome() { const st = this.G ? this.G.stick : { x: innerWidth * 0.15, y: innerHeight * 0.72 }; this.stickEl.style.left = st.x + 'px'; this.stickEl.style.top = st.y + 'px'; this.stickEl.firstChild.style.transform = ''; this.stickEl.classList.remove('sprint'); }
   swipeDir() {
