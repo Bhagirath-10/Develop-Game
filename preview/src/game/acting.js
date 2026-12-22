@@ -311,7 +311,11 @@ export class Acting {
     if (def.cycle) {
       let t = a.t, i = 0; const total = def.cycle.reduce((s, c) => s + c[1], 0); t %= total;
       while (i < def.cycle.length - 1 && t > def.cycle[i][1]) { t -= def.cycle[i][1]; i++; }
-      if (i !== a.cycle) { a.cycle = i; if (n.rig.anim && def.cycle[i][0] && n.rig.anim.by[def.cycle[i][0]]) { a.clip = null; } }
+      if (i !== a.cycle) {
+        a.cycle = i; if (n.rig.anim && def.cycle[i][0] && n.rig.anim.by[def.cycle[i][0]]) a.clip = null;
+        // a prince at the range looses his arrow as his hand lets go (game.princeShoots fires when shootT runs out)
+        if (n.task === 'train_archery') n.shootT = def.cycle[i][0] === 'bow_release' ? 0 : 99;
+      }
       want = def.cycle[i][0];
     }
     const moving = n.speed > 0.05;
