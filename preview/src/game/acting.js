@@ -24,7 +24,7 @@ import { roleOf, taskAct, lineAct, listenAct, ACT_IDS } from './acting_rules.js'
 import { makeProp } from './acting_props.js';
 import { loadHorse, makeHorse, animateHorse, CHARIOT } from './player/mount.js';
 import { propLook } from './prop_looks.js';
-import { gltfLoader } from '../gltf.js';
+import { gltfLoader, isSimple } from '../gltf.js';
 import { RQ } from '../render/quality.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -161,7 +161,7 @@ export class Acting {
   // the animal's own model in place of the body (encounters.js loads them the same way)
   becomeAnimal(n, role) {
     const g = this.g; const id = role.animal;
-    n.rig.root.visible = false; n.animalObj = new THREE.Group(); n.obj.add(n.animalObj); n.animalId = id;
+    n.rig.off = true; n.rig.root.visible = false; n.animalObj = new THREE.Group(); n.obj.add(n.animalObj); n.animalId = id;
     this.counts.animals++;
     if (id === 'snake') { n.animalObj.add(makeSnake()); n.height = 0.5; return; }
     if (id === 'chariot') {
@@ -176,7 +176,7 @@ export class Acting {
     src.then((s) => {
       if (n.gone) return;
       const o = cloneSkinned(s.scene);
-      o.traverse((c) => { if (c.isMesh) { c.frustumCulled = false; c.castShadow = !RQ.phone; if (c.name.endsWith('_LOD1')) c.visible = false; } });
+      o.traverse((c) => { if (c.isMesh) { c.frustumCulled = false; c.castShadow = !RQ.phone; if (isSimple(c)) c.visible = false; } });
       const mixer = new THREE.AnimationMixer(o); const acts = {};
       for (const k of ['idle', 'walk', 'trot', 'graze']) { const c = THREE.AnimationClip.findByName(s.animations, k); if (c) { acts[k] = mixer.clipAction(c); acts[k].play(); acts[k].setEffectiveWeight(k === 'idle' ? 1 : 0); } }
       if (role.stand === 'wolf' || role.stand === 'wild beast') o.traverse((c) => { if (c.isMesh && c.material && c.material.color) { c.material = c.material.clone(); c.material.color.multiplyScalar(0.55); } });
@@ -184,7 +184,7 @@ export class Acting {
       const size = new THREE.Box3().setFromObject(o).getSize(V());
       n.animal = { o, mixer, acts, w: { idle: 1, walk: 0, trot: 0, graze: 0 }, height: size.y };
       n.height = Math.max(0.5, size.y);
-    }).catch(() => { n.rig.root.visible = true; });
+    }).catch(() => { n.rig.off = false; n.rig.root.visible = true; });
   }
   animal(n, dt) {
     const A = n.animal; if (!A) return;

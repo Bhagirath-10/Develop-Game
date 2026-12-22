@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import * as R from '../../../server/sabha/rules.js';
-import { gltfLoader } from '../gltf.js';
+import { gltfLoader, isSimple } from '../gltf.js';
 import { kitMaterials, Bins, roundHut } from '../render/kit.js';
 import { animalView } from '../render/crowd.js';
 import { woodenBird, arrowMesh } from '../game/archery.js';
@@ -76,7 +76,7 @@ export function coat(H, tint) {
 // near: the full beast; far (and past a few steps on a phone): its simple version.  Unseen on a phone: not drawn.
 export function beast(src, { tint = 0, shadow = true } = {}) {
   const H = makeHorse(src); coat(H, tint); H.full = []; H.simple = [];
-  H.o.traverse((c) => { if (!c.isMesh) return; (c.name.endsWith('_LOD1') ? H.simple : H.full).push(c); c.castShadow = shadow; });
+  H.o.traverse((c) => { if (!c.isMesh) return; (isSimple(c) ? H.simple : H.full).push(c); c.castShadow = shadow; });
   H.lod = 0; H.wait = 0;
   return H;
 }

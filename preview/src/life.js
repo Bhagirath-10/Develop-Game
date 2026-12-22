@@ -3,7 +3,7 @@
 // the full model (<id>_LOD0) within `lod0` metres, the light one (<id>_LOD1) beyond. Rebuilt with the near trees
 // (every 8 m of movement). Animals are NearAnimals below.
 import * as THREE from 'three';
-import { gltfLoader } from './gltf.js';
+import { gltfLoader, isSimple } from './gltf.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { animalView, crowd } from './render/crowd.js';
 import { sightCut } from './render/sightcut.js';
@@ -109,7 +109,7 @@ export class NearAnimals {
   need(id, late = true) {
     const a = this.list && this.list.get(id); if (!a) return Promise.resolve(null);
     if (!this.asked.has(id)) this.asked.set(id, loadGLB(this.base + id + '.glb').then((g) => {
-      g.scene.traverse((o) => { if (o.isMesh && o.name.endsWith('_LOD1')) o.visible = false; });
+      g.scene.traverse((o) => { if (o.isMesh && isSimple(o)) o.visible = false; });
       this.src.set(id, { g, clips: a.clips || {} });
       if (late && this.onLate) this.onLate();
       return this.src.get(id);
@@ -127,8 +127,9 @@ export class NearAnimals {
   take(id) {
     const pool = this.free.get(id); if (pool && pool.length) return pool.pop();
     const s = this.src.get(id); const o = cloneSkinned(s.g.scene);
-    o.traverse((c) => { if (c.isMesh) { c.castShadow = this.shadows; c.receiveShadow = true; c.frustumCulled = false; } });
-    return { o, mixer: new THREE.AnimationMixer(o), id };
+    const full = [], simple = [];
+    o.traverse((c) => { if (c.isMesh) { c.castShadow = this.shadows; c.receiveShadow = true; c.frustumCulled = false; (isSimple(c) ? simple : full).push(c); } });
+    return { o, mixer: new THREE.AnimationMixer(o), id, full, simple, far: false };
   }
 
   update(world, centre) {
@@ -172,6 +173,11 @@ export class NearAnimals {
         a.wait = ((a.wait ?? Math.floor(Math.random() * 4)) + 1) % v.k;
         if (a.wait !== 0) continue;
       } else a.o.visible = true;
+      // a few steps away its simple version does (a third of the triangles)
+      if (a.simple.length) {
+        const far = a.o.position.distanceTo(crowd.cam) > (crowd.on ? 10 : 26) - (a.far ? 1.5 : 0);
+        if (far !== a.far) { a.far = far; for (const c of a.full) c.visible = !far; for (const c of a.simple) c.visible = far; }
+      }
       const step = Math.min(a.acc, 0.3); a.acc = 0;
       a.mixer.update(step);
       const p = a.pace; if (!p) continue;

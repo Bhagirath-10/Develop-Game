@@ -70,3 +70,7 @@ export function gltfLoader() {
   l.load = (url, ok, progress, fail) => { const w = content.wait(url); if (w) w.then(() => load(url, ok, progress, fail)); else load(url, ok, progress, fail); };
   return l;
 }
+
+// The meshes of a model's simple version.  A model of two materials comes in as cow_LOD1_1 and cow_LOD1_2: looking only
+// for names that END in _LOD1 left both versions of every cow, bullock and horse to be drawn, one inside the other.
+export const isSimple = (o) => /_LOD1(_\d+)?$/.test(o.name);
