@@ -17,22 +17,22 @@ const B = {
   city: { amp: 1.0, ridge: 0, sc: 1.4, forest: 0.02, farm: 0.5, col: [112, 104, 76] },
   dry_deciduous_forest: { amp: 6, ridge: 0.25, sc: 1.1, forest: 0.8, farm: 0.04, col: [96, 92, 62] },
   sal_forest: { amp: 4, ridge: 0.1, sc: 1.2, forest: 0.92, farm: 0.0, col: [82, 88, 56] },
-  dry_grassland: { amp: 3, ridge: 0.1, sc: 1.0, forest: 0.07, farm: 0.18, col: [138, 124, 84] },
+  dry_grassland: { amp: 3, ridge: 0.1, sc: 1.0, forest: 0.09, farm: 0.18, pool: 0.4, col: [130, 120, 80] },
   siwalik_foothills: { amp: 150, ridge: 0.85, sc: 0.9, forest: 0.62, farm: 0.03, col: [94, 92, 64], rock: 0.4 },
   terai_grassland: { amp: 1.2, ridge: 0, sc: 1.3, forest: 0.3, farm: 0.08, col: [100, 108, 66] },
   ravines: { amp: 4, ridge: 0.3, sc: 1.6, forest: 0.08, farm: 0.08, gully: 1, col: [146, 118, 84] },
   aravalli_scrub: { amp: 60, ridge: 0.9, sc: 1.05, forest: 0.16, farm: 0.12, col: [140, 122, 92], rock: 0.6 },
-  battlefield_plain: { amp: 0.5, ridge: 0, sc: 1.0, forest: 0.015, farm: 0.04, col: [146, 128, 92] },
+  battlefield_plain: { amp: 0.8, ridge: 0, sc: 1.0, forest: 0.05, farm: 0.04, pool: 1, col: [128, 122, 80] },
   thar_margin: { amp: 3, ridge: 0, sc: 1.0, forest: 0.03, farm: 0.02, dune: 1, col: [160, 138, 100] },
   thar_desert: { amp: 4, ridge: 0, sc: 0.8, forest: 0.0, farm: 0.0, dune: 1.8, col: [176, 150, 108] },
   himalaya: { amp: 200, ridge: 0.9, sc: 0.6, forest: 0.5, farm: 0.0, mtn: 1, col: [88, 88, 68], rock: 0.8 },
   vindhya: { amp: 120, ridge: 0.8, sc: 0.55, forest: 0.4, farm: 0.05, col: [118, 104, 76], rock: 0.5 },
 };
 // each biome as a row of numbers (fast to blend): amp ridge sc forest farm dune gully mtn rock r g b (linear)
-const KEYS = ['amp', 'ridge', 'sc', 'forest', 'farm', 'dune', 'gully', 'mtn', 'rock'];
+const KEYS = ['amp', 'ridge', 'sc', 'forest', 'farm', 'dune', 'gully', 'mtn', 'rock', 'pool'];
 const S2L = (c) => { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
-for (const b of Object.values(B)) { b.v = new Float64Array(12); KEYS.forEach((k, i) => { b.v[i] = b[k] || 0; }); b.col.forEach((c, i) => { b.v[9 + i] = S2L(c); }); }
-const _m = new Float64Array(12);
+for (const b of Object.values(B)) { b.v = new Float64Array(13); KEYS.forEach((k, i) => { b.v[i] = b[k] || 0; }); b.col.forEach((c, i) => { b.v[10 + i] = S2L(c); }); }
+const _m = new Float64Array(13);
 const WALLED = new Set(['capital', 'city', 'town', 'hill_fort', 'fort']);
 const CELL = 1;                         // km: the cells of the features' index
 const BLEND = 0.13;                     // km: the land meets a built tile's edge over this
@@ -102,9 +102,9 @@ export class LandFn {
     const b00 = this.biome(ix, iy), b10 = this.biome(ix + 1, iy), b01 = this.biome(ix, iy + 1), b11 = this.biome(ix + 1, iy + 1);
     const w00 = (1 - fu) * (1 - fv), w10 = fu * (1 - fv), w01 = (1 - fu) * fv, w11 = fu * fv;
     const v00 = b00.v, v10 = b10.v, v01 = b01.v, v11 = b11.v;
-    for (let k = 0; k < 12; k++) _m[k] = v00[k] * w00 + v10[k] * w10 + v01[k] * w01 + v11[k] * w11;
-    o.amp = _m[0]; o.ridge = _m[1]; o.sc = _m[2]; o.forest = _m[3]; o.farm = _m[4]; o.dune = _m[5]; o.gully = _m[6]; o.mtn = _m[7]; o.rock = _m[8];
-    o.r = _m[9]; o.g = _m[10]; o.b = _m[11];
+    for (let k = 0; k < 13; k++) _m[k] = v00[k] * w00 + v10[k] * w10 + v01[k] * w01 + v11[k] * w11;
+    o.amp = _m[0]; o.ridge = _m[1]; o.sc = _m[2]; o.forest = _m[3]; o.farm = _m[4]; o.dune = _m[5]; o.gully = _m[6]; o.mtn = _m[7]; o.rock = _m[8]; o.pool = _m[9];
+    o.r = _m[10]; o.g = _m[11]; o.b = _m[12];
     // the plain: 3.6 m and a swell of a metre over a kilometre or two
     let h = 3.7 + (fbm(x * 0.55, y * 0.55, 3, 11) - 0.5) * 2.0;
     const small = (vnoise(x * 7.0, y * 7.0, 12) - 0.5) * 0.6 + (vnoise(x * 19, y * 19, 13) - 0.5) * 0.25;
@@ -129,6 +129,8 @@ export class LandFn {
       const cut = o.gully * 9 * Math.pow(Math.max(0, 1 - t / 0.07), 2) * (0.6 + 0.4 * vnoise(x * 6, y * 6, 52));
       h = Math.max(Math.min(h, 1.6), h - cut);
     }
+    // pools and wet hollows of the open plains (the pools of Kurukshetra): a few metres below the water here and there
+    if (o.pool > 0) { const q = vnoise(x * 3.1 + 11, y * 3.1 - 4, 81); if (q > 0.8) h -= o.pool * 7 * smooth(0.8, 0.93, q); }
     o.h = h + small; o.small = small;
     return o;
   }
@@ -211,6 +213,15 @@ export class LandFn {
     return o;
   }
   height(x, y) { return this.sample(x, y, this.o).h; }
+  // km to the nearest place a mission uses (within 0.15 km; else 1)
+  spotDist(x, y) {
+    const i = Math.floor(x - DOMAIN.x0), j = Math.floor(y - DOMAIN.y0); let best = 1;
+    for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+      const c = this.cells[(j + dj) * this.nx + (i + di)]; if (!c) continue;
+      for (const it of c.spot) { const d = Math.hypot(x - it.ax, y - it.ay); if (d < best) best = d; }
+    }
+    return best;
+  }
 
   // a built tile loaded (or gone: edges null): its ground along its four edges, every `step` m, and its colours
   setTile(id, tx, ty, edges, cols) {

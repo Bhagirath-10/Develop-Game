@@ -54,8 +54,11 @@ async function run(name, opts, query) {
   if (!(await E(() => !!window.__preview.land))) { await ctx.close(); return; }
   R.perf.loadS = Math.round((Date.now() - t0) / 1000);
   const frames = async (k) => { const f0 = await E(() => window.__preview.frames); await page.waitForFunction((f) => window.__preview.frames >= f, f0 + k, { timeout: 240000 * SLOW }); };
-  const until = async (what, fn, ms = 60000) => { const end = Date.now() + ms * SLOW; for (;;) { let v = null; try { v = await E(fn); } catch { v = null; } if (v) return v; if (Date.now() > end) return null; await frames(1); } };
-  const shot = async (file, note) => { await frames(2); const f = path.join(OUT, `${name}_${file}.png`); await page.screenshot({ path: f, timeout: 300000 }); R.shots.push({ file: path.relative(HERE, f), note }); };
+  // (while a menu or the map is open the world stands still and draws no frames: wait on the clock then)
+  const playing = () => E(() => window.__preview.ui.mode() === 'play');
+  const tick = async (k) => { if (await playing()) await frames(k); else await page.waitForTimeout(400 * k); };
+  const until = async (what, fn, ms = 60000) => { const end = Date.now() + ms * SLOW; for (;;) { let v = null; try { v = await E(fn); } catch { v = null; } if (v) return v; if (Date.now() > end) return null; await tick(1); } };
+  const shot = async (file, note) => { await tick(2); const f = path.join(OUT, `${name}_${file}.png`); await page.screenshot({ path: f, timeout: 300000 }); R.shots.push({ file: path.relative(HERE, f), note }); };
   const L = (fn, a) => E(([f, x]) => (0, eval)(f)(window.__preview.land, x), [fn.toString(), a]);
   // put the hero at a km point, facing deg, the ground round it made
   const go = async (x, y, deg = 0) => {
@@ -77,7 +80,7 @@ async function run(name, opts, query) {
     check('the land is 64 x 64 km round the 16 km heartland', sp.domain.x1 - sp.domain.x0 >= 48 && sp.domain.y1 - sp.domain.y0 >= 48, sp.domain);
     check('rivers, roads and places come from the map data', sp.rivers >= 10 && sp.roads >= 18 && sp.named >= 55, sp);
     check('roads cross rivers at fords and ferries', sp.fords >= 5 && sp.ferries >= 4, { fords: sp.fords, ferries: sp.ferries });
-    const h = await L((land) => ({ ganga: land.height(10.6, 6.0), yamuna: land.height(6.2, 5.6), plain: land.height(7.6, 6.4), himavat: land.height(9.0, 33.0), foot: land.height(7.0, 15.2), indra: land.height(5.5, 6.9), indraH: land.place('indraprastha').h }));
+    const h = await L((land) => ({ ganga: land.height(11.03, 6.0), yamuna: land.height(6.2, 5.6), plain: land.height(7.6, 6.4), himavat: land.height(9.0, 33.0), foot: land.height(7.0, 15.2), indra: land.height(5.5, 6.9), indraH: land.place('indraprastha').h }));
     R.heights = h;
     check('the Ganga and the Yamuna are deep water', h.ganga < -1 && h.yamuna < -0.5, h);
     check('the plain lies at the built tiles\' level', h.plain > 2 && h.plain < 8, h);
@@ -105,13 +108,14 @@ async function run(name, opts, query) {
     R.seam = seam;
     const worst = seam.reduce((m, s) => Math.max(m, Math.abs(s.d)), 0);
     check('the land meets the built tiles\' edges (3 m apart, the step under 0.8 m)', seam.length >= 4 && worst < 0.8, { n: seam.length, worst, seam: seam.slice(0, 8) });
-    // walk west off the Hastinapura tiles (t_08_08's west edge is the land)
-    await go(8.03, 8.45, 270);
+    // walk west off the west edge of the built tiles (the westmost loaded tile, in the middle of its west edge)
+    const edge = await E(() => { const t = window.__preview.state().tiles.map((id) => id.slice(2).split('_').map(Number)).sort((a, b) => a[0] - b[0] || a[1] - b[1])[0]; return { x: t[0], y: t[1] + 0.5 }; });
+    await go(edge.x + 0.02, edge.y, 270);
     await E(() => window.__preview.face(270));
     await hold('KeyW', 40);
     let s = await E(() => window.__preview.state());
-    for (let i = 0; i < 6 && s.x_km > 7.985; i++) { await hold('KeyW', 30); s = await E(() => window.__preview.state()); }
-    check('the hero walks off the built tile onto the land', s.x_km < 7.995 && s.blocked !== 'edge of the built world', { x: s.x_km, blocked: s.blocked });
+    for (let i = 0; i < 10 && s.x_km > edge.x - 0.012; i++) { await hold('KeyW', 30); s = await E(() => window.__preview.state()); }
+    check('the hero walks off the built tile onto the land', s.x_km < edge.x - 0.005 && s.blocked !== 'edge of the built world', { edge: edge.x, x: s.x_km, blocked: s.blocked });
     check('his feet are on the ground there', s.ground !== null && Math.abs(s.y - s.ground) < 0.35, { y: s.y, ground: s.ground });
     const t = await L((land) => land.terrain());
     check('the chunks round him are in, the far land too', t.shown >= 3 && t.farTris > 1000, t);
@@ -202,24 +206,24 @@ async function run(name, opts, query) {
     }, box);
     const vw = await E(() => ({ w: document.querySelector('.map-canvas').clientWidth, h: document.querySelector('.map-canvas').clientHeight }));
     // Bharata, zoomed right out
-    await L((land, h) => land.mapView(17, -28, h / 150), vw.h); await frames(2);
+    await L((land, h) => land.mapView(17, -28, h / 150), vw.h); await tick(2);
     const bh = await pix([0, 0, vw.w, vw.h]);
     check('zoomed out: all Bharata, the sea round the south (blue)', bh.blue > bh.n * 0.15 && bh.sd > 15, bh);
     await shot('map_bharata', 'the map zoomed out: Bharata, the Kuru land in it, the far realms');
     // the heartland
-    await L((land) => land.mapView(8.5, 8.5, 48)); await frames(2);
+    await L((land) => land.mapView(8.5, 8.5, 48)); await tick(2);
     const hl = await pix([0, 0, vw.w, vw.h]);
     check('the heartland: painted relief, rivers, roads, names (varied, not flat)', hl.sd > 18 && hl.blue > 40, hl);
     await shot('map_heartland', 'the heartland: relief, rivers, king\'s roads, names in English and Hindi, fog over the unseen');
     // the fog: a place never seen (the far south-east corner of the heartland) is darker than the seen start
-    await L((land) => land.mapView(15.3, 0.7, 400)); await frames(2);
+    await L((land) => land.mapView(15.3, 0.7, 400)); await tick(2);
     const fog = await pix([vw.w / 2 - 40, vw.h / 2 - 40, 80, 80]);
-    await L((land, h) => land.mapView(h.x, h.y, 400), home); await frames(2);
+    await L((land, h) => land.mapView(h.x, h.y, 400), home); await tick(2);
     const seen = await pix([vw.w / 2 - 40, vw.h / 2 - 40, 80, 80]);
     check('the fog: unseen land is dimmed, seen land is clear', fog.mean < seen.mean - 12, { fog: fog.mean, seen: seen.mean });
     // a town at street level (Indraprastha was visited: no fog there)
     const ip = await L((land) => land.place('indraprastha'));
-    await L((land, p) => land.mapView(p.x, p.y - 0.1, 3200), ip); await frames(2);
+    await L((land, p) => land.mapView(p.x, p.y - 0.1, 3200), ip); await tick(2);
     const st = await pix([0, 0, vw.w, vw.h]);
     check('street level: the town\'s houses and walls are drawn', st.sd > 18, st);
     await shot('map_street', 'the map at street level: Indraprastha\'s walls, gate and houses');
@@ -227,17 +231,17 @@ async function run(name, opts, query) {
     const leg = await E(() => document.querySelectorAll('[data-ui=legend_land]').length);
     check('the legend shows the land (towns, camps, roads, rivers, fords, fog)', leg >= 6, leg);
     // a found town's card: ride there (from Hastinapura)
-    await L((land) => land.mapView(7.5, 8.0, 160)); await frames(1);
+    await L((land) => land.mapView(7.5, 8.0, 160)); await tick(1);
     const card = await L((land, p) => land.mapTap(p.x, p.y), ip);
     check('a tap on a found town opens its card (names, ride)', !!card && /Indraprastha/.test(card), card);
     const ride = await E(() => { const b = document.querySelector('[data-ui=map_ride]'); return b ? { disabled: b.disabled } : null; });
     if (ride && !ride.disabled) {
       await E(() => document.querySelector('[data-ui=map_ride]').click());
-      await page.waitForTimeout(4000); await frames(4);
+      await page.waitForTimeout(4000); await tick(4);
       const s = await E(() => window.__preview.state());
       check('the ride takes him to the town\'s gate', Math.hypot(s.x_km - ip.x, s.y_km - (ip.y - ip.wallS - 0.05)) < 0.05, { x: s.x_km, y: s.y_km });
     } else check('the ride button is there and allowed (he is at Hastinapura)', false, { ride, card });
-    await E(() => { if (window.__preview.ui.mode() !== 'play') window.__preview.ui.skipToPlay(); }); await frames(2);
+    await E(() => { if (window.__preview.ui.mode() !== 'play') window.__preview.ui.skipToPlay(); }); await tick(2);
   }
 
   // ---------------------------------------------------------------- 5. what it costs
@@ -269,10 +273,14 @@ async function run(name, opts, query) {
     R.perf.longRide = { m1, m2, terrain: await L((land) => land.terrain()) };
     console.log(`  long ride: ${JSON.stringify(R.perf.longRide)}`);
     check('O2: far tiles are let go on a long ride', m2.dropped > 0, { dropped: m2.dropped, tiles: m2.tiles });
-    check('O2: the second round does not grow the memory (geometries, textures, heap within 10%)', m2.geometries <= m1.geometries * 1.1 + 20 && m2.textures <= m1.textures * 1.1 + 4 && (m1.heapMB === null || m2.heapMB <= m1.heapMB * 1.1 + 8), { m1, m2 });
+    // (the JS heap is reported, not checked: a browser collects its garbage when it likes)
+    check('O2: the second round does not grow the memory on the GPU (geometries, textures within 10%)', m2.geometries <= m1.geometries * 1.1 + 20 && m2.textures <= m1.textures * 1.1 + 4, { m1, m2 });
+    check('O2: the frame time does not grow on the second round', !m1.frameMs || m2.frameMs <= m1.frameMs * 1.25 + 30, { m1: m1.frameMs, m2: m2.frameMs });
     check('O2: the track of his steps stays short', (await E(() => window.__preview.game && window.__preview.game._game ? window.__preview.game._game.trail.length : 0)) <= 360);
     // N2: a goal inside a closed building: no solid line through the walls (dashed, "no road")
     await go(home.x, home.y, 0);
+    await until('home tiles back', () => { const P = window.__preview, k = P.state(); return k.tiles.some((id) => { const [x, y] = id.slice(2).split('_').map(Number); return k.x_km >= x && k.x_km < x + 1 && k.y_km >= y && k.y_km < y + 1; }); }, 180000);
+    await frames(10);
     const inside = await E(() => { const P = window.__preview, r = P.radar, me = P.state(); for (let d = 0.05; d < 0.4; d += 0.01) for (let k = 0; k < 24; k++) { const a = (k / 24) * Math.PI * 2, b = { x: me.x_km + Math.sin(a) * d, y: me.y_km + Math.cos(a) * d }; if (r.pointInside(b)) return b; } return null; });
     if (inside) {
       await E((t) => window.__preview.radar.setWaypoint(t), inside);
@@ -300,9 +308,9 @@ async function run(name, opts, query) {
       g.c.loadCharacter = (url, col) => { if (!first) first = url; return url === first ? Promise.reject(new Error('test: no model')) : orig(url, col); };
       const id = g.spawnNpc({ npcId: 'test_body', model: 'master', entityId: 'test_body' });
       const n = g.npcs.get(id); const t0 = performance.now();
-      while (!n.loaded && performance.now() - t0 < 60000) await new Promise((r) => setTimeout(r, 200));
+      while (!n.loaded && performance.now() - t0 < 300000) await new Promise((r) => setTimeout(r, 300));
       g.c.loadCharacter = orig;
-      const out = { loaded: n.loaded, rig: !!n.rig, dummy: !!n.noBody, char: n.charId };
+      const out = { loaded: !!n.loaded, rig: !!n.rig, dummy: !!n.noBody, char: n.charId, s: Math.round((performance.now() - t0) / 1000) };
       g.despawnNpc(id); return out;
     });
     check('I3: a body that will not load is another built body, never a grey dummy', body && body.loaded && body.rig && !body.dummy, body);

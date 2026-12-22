@@ -130,6 +130,9 @@ export function buildTrees(fn, x0, y0, cell = 0.013, max = 4000) {
     const patch = smooth(0.32, 0.58, fbm(x * 2.2, y * 2.2, 2, 61));
     let p = o.forest * patch * 0.95 + 0.012;               // a forest, in patches; a lone tree now and then
     p *= (1 - o.farm * 0.96) * (1 - o.town) * (1 - o.sand) * (1 - o.road);
+    // round the places missions use, a grove a little way off (something to see), the place itself kept clear
+    const sd = fn.spotDist(x, y);
+    if (sd < 0.03 * 1.0) p = 0; else if (sd < 0.12 && o.town < 0.3 && o.road < 0.2) p = Math.max(p, 0.1 * (1 - o.farm * 0.5));
     if (o.street > 0.5) p = 0;
     if (o.h > 3600) p = 0;                                 // above the tree line
     if (p < 0.004 || hash2(ix, iy, 93) > p) continue;

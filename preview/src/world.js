@@ -632,8 +632,9 @@ export class World {
   unload(id) {
     const e = this.tiles.get(id); if (!e) return false;
     this.tiles.delete(id); this.root.remove(e.group);
-    const keep = new Set(); if (e.dressed && e.dressed.root) e.dressed.root.traverse((o) => keep.add(o));
-    if (e.trees) e.trees.traverse((o) => keep.add(o));
+    // (a geometry or material that is shared and still drawn elsewhere is only sent to the GPU again; the tree shapes
+    // are kept: every tile draws them)
+    const keep = new Set(); if (e.trees) e.trees.traverse((o) => keep.add(o));
     const mats = new Set();
     e.group.traverse((o) => {
       if (!o.isMesh || keep.has(o)) return;
