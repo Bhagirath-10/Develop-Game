@@ -173,11 +173,13 @@ async function partAfter() {
   check('after: riding, "What next?" is one line, not a card over the horse', !!pic.pill && !L.some((x) => x.k.includes('card')), pic);
   const one = await P.E(() => ({ st: window.__preview.game._game.oneText.state(), flags: [...window.__preview.game._game.flags].filter(([k]) => /hint\.meter/.test(k)) })); console.log('METERS', JSON.stringify(one));
   check('after: one meter explained after this mission', one.flags.filter(([k, v]) => v === true).length === 1, one);
-  if (pic.pill && (await P.E(() => !!document.querySelector('.nx.mini:not(.out) header')))) { await P.page.tap('.nx.mini header'); await P.frames(3); await P.shot('card', 'the tap opens the card'); check('after: a tap on the line opens the card', await P.E(() => !!document.querySelector('.nx:not(.mini):not(.out)'))); }
+  if (pic.pill && (await P.E(() => !!document.querySelector('.nx.mini:not(.out) header')))) { await P.page.tap('.nx.mini header'); await P.frames(3); await P.shot('card', 'the tap opens the card'); check('after: a tap on the line opens the card', await P.E(() => !!document.querySelector('.nx:not(.mini):not(.out)')));
+    const R = await P.E(() => [...document.querySelectorAll('.nx header small, .nx-o, .nx-x')].map((e) => { const r = e.getBoundingClientRect(); return { n: e.dataset.ui || 'title', l: Math.round(r.left), r: Math.round(r.right), t: Math.round(r.top), b: Math.round(r.bottom) }; }));
+    check('after: story, side job and rumour can all be tapped, none over another', R.length === 5 && R.every((a, i) => a.r - a.l > 30 && R.every((b, j) => j <= i || a.r <= b.l || b.r <= a.l || a.b <= b.t || b.b <= a.t)), R); }
   await P.ctx.close();
 }
 
-// ---------------------------------------------------------------- the first screen's language, the top buttons, the fail tips
+// ---------------------------------------------------------------- the next mission's line
 // the longest names of the story missions in this language, on a touch phone and on a page of that size with a mouse
 async function partMarker() {
   const names = fs.readdirSync(path.join(HERE, '../game/missions')).filter((f) => /^ch\d.*\.json$/.test(f)).map((f) => JSON.parse(fs.readFileSync(path.join(HERE, '../game/missions', f), 'utf8')).title).filter(Boolean).map((t) => t[LANG]).sort((a, b) => b.length - a.length);
@@ -195,6 +197,7 @@ async function partMarker() {
   }
 }
 
+// ---------------------------------------------------------------- the first screen's language, the top buttons, the fail tips
 async function partSmall() {
   let P = await phone('small', '?who=1&title=1', { locale: 'hi-IN', noLang: true }); await P.page.waitForFunction(() => window.__preview && window.__preview.ui && window.__preview.ui.mode() === 'who', null, { timeout: 400000 * SLOW });
   const lang = () => P.E(() => ({ html: document.documentElement.lang, h: document.querySelector('.pf-who h2')?.textContent, on: document.querySelector('.pf-lbtn.on')?.textContent }));

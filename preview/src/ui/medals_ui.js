@@ -426,8 +426,11 @@ function css() {
     .nx.out { transform: translate(-50%, -6%); } .nx-list { gap: 5px; } .nx-o { min-height: 46px; padding: 4px 10px; gap: 10px; } .nx-o b { font-size: 14px; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; } .nx-o em { font-size: 11px; padding: 2px 7px; }
     .nx-o small { display: none; }      /* a short screen: the dot's colour says story / side job / rumour; the whole name in up to two lines, the card clear of the subtitles */
     .nx header { padding-bottom: 4px; } .nx-x { min-height: 36px; } }
-  /* smaller on a phone: two lines (the story and the nearest other thing), high on the screen, clear of the hero */
-  @media (max-height: 500px) { .nx { top: var(--top-t, 68px); width: min(290px, 38vw); padding: 4px 8px 7px; } .nx-o { min-height: 44px; } .nx-o b { font-size: 13px; } .nx-o:nth-child(n+3) { display: none; } .nx.hi .nx-o b { font-size: 14px; } }
+  /* smaller on a phone: two rows (the story and the side job), high on the screen, clear of the hero */
+  @media (max-height: 500px) { .nx { top: var(--top-t, 68px); width: min(290px, 38vw); padding: 4px 8px 7px; } .nx-o { min-height: 44px; } .nx-o b { font-size: 13px; } .nx-o:nth-child(n+3) { display: none; } .nx.hi .nx-o b { font-size: 14px; }
+    /* (the third, a rumour, is a small button in the top row, beside Roam) */
+    .nx header small { letter-spacing: 0.08em; white-space: nowrap; } .nx .nx-o.rumour:nth-child(3) { display: flex; position: absolute; top: 4px; right: 78px; min-height: 36px; padding: 0 9px; gap: 6px; border-radius: 999px; }
+    .nx-o.rumour:nth-child(3) b, .nx-o.rumour:nth-child(3) em { display: none; } .nx .nx-o.rumour:nth-child(3) small { display: block; font-size: 12px; letter-spacing: 0; text-transform: none; color: #fff; } .nx-o.rumour:nth-child(3) .nx-ic { width: 9px; height: 9px; } }
   body:has(.nx:not(.out)) #game-ui .g-next { display: none; }      /* (it says the same) */
   /* in the saddle: one line */
   .nx.mini { width: auto; top: var(--top-t, 68px); transform: translate(-50%, 0); padding: 0; border-radius: 999px; background: rgba(14, 10, 6, 0.72); box-shadow: none; animation: none; cursor: pointer; }
