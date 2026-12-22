@@ -4,7 +4,10 @@
 //      for the four paths (side x night): every story mission is reached and the story ends; the flags a story
 //      mission waits for that only a skippable stage sets are listed (Skip after 2 fails would leave them unset);
 //   1. every story mission's start place is on the map (a blip, a circle to walk into);
-//   2. the whole campaign, chapter 1 to 18, as a player goes through it: after each pass the next story mission is
+//   0b. the same in node with the campaign's own code (campaign.js, progress.js, mission.js's pass, journey.js): the
+//      whole story, chapter 1 to 18, on the four paths, with answers left unset as Skip leaves them; and the ways it
+//      stalled: a quit, a fail, night, a side job, a save and its load, words after a pass, cards left behind;
+//   2. the campaign in the browser (CHAPTERS, default 1-3), as a player goes through it: after each pass the next story mission is
 //      offered (its file, its blip, the "Next" line), walking into its circle offers it (Start), E starts it, the
 //      mission is passed (progress.js passNow: its answers and flags, then the runner's own pass), its card is closed
 //      with Continue; at each new chapter the Journey (chapter, mission, story %, medals, Dharma), the pause menu's
@@ -16,7 +19,8 @@
 //   4. running costs no bala (the owner: "a limit while running is not needed"), the dodge still does;
 //   5. a phone held sideways (touch): a pass, its card, the next offer tapped, the Journey; pictures.
 //   cd preview && npm run build && node test_progress.mjs
-// Env: PROGRESS_ONLY=desktop|phone, PARTS=bala,paths,chain,phone, CHAPTERS=1-18 (the chapters walked in part 2), CI=1 (slow-runner waits).
+// Env: PROGRESS_ONLY=desktop|phone, PARTS=bala,paths,chain,phone, CHAPTERS=1-3 (the chapters the browser walks in part 2; 1-18 for
+// all of them: the node walk of part 0b always takes all 18), SIM_ONLY=1 (parts 0 and 0b alone, no browser), CI=1 (slow-runner waits).
 // Writes preview/out/progress/report.json and pictures; exits 1 on a failed check or a page error.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -35,7 +39,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const SLOW = process.env.CI ? 3 : 1;
 const ONLY = process.env.PROGRESS_ONLY || '';
 const PARTS = process.env.PARTS ? process.env.PARTS.split(',') : null;      // bala,paths,chain,phone
-const [CH_A, CH_B] = (process.env.CHAPTERS || '1-18').split('-').map(Number);
+const [CH_A, CH_B] = (process.env.CHAPTERS || '1-3').split('-').map(Number);      // the browser's walk (the node walk takes all 18)
 const T0 = Date.now();
 const report = { started: new Date().toISOString(), checks: [], stalls: [], shots: [], timing: {} };
 let failed = false;
@@ -460,6 +464,12 @@ async function realPaths() {
     await startNext(P, a, 'paths: a');
     await passAndClose(P, PLANS[0], 'paths: a');
     const { s: b } = await offeredNow(P, 'paths: b');
+    // the "What next" card after the pass card: its story line is the next story mission
+    let nc = null; for (let i = 0; i < 40 && !nc; i++) { await P.frames(2); nc = await E(() => window.__preview.ui.medals.next()); }
+    const story = nc && nc.opts.find((x) => x.kind === 'story');
+    check('paths: the What-next card after a pass offers the next story mission', !!story && story.id === b.next, { card: nc, next: b.next });
+    if (nc) await P.shot('next_card', 'the What-next card after a pass: the next story mission first, with its minutes');
+    await E(() => window.__preview.ui.medals.hideNext());
     await E((p) => window.__preview.game.teleport(p, 0.3), b.place);
     await P.tick(0.6);
     await E(() => { const g = window.__preview.game._game; const nx = g.campaign.next(); if (nx) { g.triggers.declined.add(nx.id); g.triggers.offered = null; } });   // as when it opened under his feet
@@ -495,6 +505,19 @@ async function realPaths() {
     await P.page.waitForFunction(() => window.__preview.ui.mode() === 'play', null, { timeout: 120000 * SLOW });
     const { ok, s: c5 } = await offeredNow(P, 'after a chapter load');
     check('paths: a chapter loaded from the menu offers its first story mission', ok && c5.chapter === 5, c5);
+  }
+  // two story missions open on one spot (ch07: the prep and its deed at the village): Start is the one the Next line names
+  {
+    await E(() => window.__preview.game.campaign().jumpToMission('ch07_prep_gate_servant', { dharma: 20, flags: { 'ch07.kings_plan': 'snataka' } }));
+    await P.tick(2);
+    const { s: gs } = await offeredNow(P, 'paths: gate servant');
+    if (gs.next === 'ch07_prep_gate_servant' && (await startNext(P, gs, 'paths: gate servant'))) await passAndClose(P, PLANS[0], 'paths: gate servant');
+    const { ok, s: c7 } = await offeredNow(P, 'paths: ch07 prep');
+    const both = await E(() => { const g = window.__preview.game._game; return ['ch07_prep_snataka_garb', 'ch07_deed_captive_kings'].every((id) => g.triggers.available.has(id)); });
+    await E((pl) => window.__preview.game.teleport(pl, 0.3), c7.place);
+    let o = await P.st(); for (let i = 0; i < 12 && o.offered !== c7.next; i++) { await P.tick(0.5); await P.frames(1); o = await P.st(); }
+    check('paths: a prep and its deed on one spot: Start is the one the Next line names (it was always the deed)', ok && both && c7.next === 'ch07_prep_snataka_garb' && o.offered === c7.next, { next: c7.next, offered: o.offered, both });
+    await P.shot('one_spot', 'ch07: the prep and the deed at the village: Start is the prep the Next line names');
   }
   // Prep first on a plan card: the Next line goes to the prep it named
   {
