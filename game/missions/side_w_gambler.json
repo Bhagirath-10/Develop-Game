@@ -76,7 +76,11 @@
         "en": "Stake two nishka of your own against the three cows. If the nuts go against you, you can still bargain.",
         "hi": "तीन गायों के बदले अपने दो निष्क दाँव पर लगाओ। गोटियाँ उलटी पड़ें तो भी सौदा कर सकते हो।"
       },
-      "change": {"key": "m.side_w_gambler.a.dice.change", "en": "Stake two nishka of your own on the dice.", "hi": "पासों पर अपने दो निष्क दाँव पर लगाओ।"}
+      "change": {
+        "key": "m.side_w_gambler.a.dice.change",
+        "en": "Stake two nishka of your own on the dice.",
+        "hi": "पासों पर अपने दो निष्क दाँव पर लगाओ।"
+      }
     },
     {
       "id": "buy",
@@ -90,7 +94,11 @@
         "en": "Talk to Dhanaka like a merchant.",
         "hi": "धनक से व्यापारी की तरह बात करो।"
       },
-      "change": {"key": "m.side_w_gambler.a.buy.change", "en": "Bargain with Dhanaka like a merchant.", "hi": "व्यापारी की तरह धनक से मोल-भाव करो।"}
+      "change": {
+        "key": "m.side_w_gambler.a.buy.change",
+        "en": "Bargain with Dhanaka like a merchant.",
+        "hi": "व्यापारी की तरह धनक से मोल-भाव करो।"
+      }
     },
     {
       "id": "night_pen",
@@ -104,7 +112,11 @@
         "en": "Dhanaka won them fairly. Taking them is theft, whatever Kitava says.",
         "hi": "धनक ने उन्हें ईमानदारी से जीता। उन्हें ले जाना चोरी है, कितव चाहे जो कहे।"
       },
-      "change": {"key": "m.side_w_gambler.a.night_pen.change", "en": "Take the cows by night. It is theft.", "hi": "रात में गायें ले जाओ। यह चोरी है।"},
+      "change": {
+        "key": "m.side_w_gambler.a.night_pen.change",
+        "en": "Take the cows by night. It is theft.",
+        "hi": "रात में गायें ले जाओ। यह चोरी है।"
+      },
       "dharma": -5
     }
   ],
@@ -118,7 +130,9 @@
     "skip_after_fails": 2,
     "on_death": "wake_at_healer"
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "thrown_out",
   "stages": [
     {
@@ -459,6 +473,82 @@
             "verb": "calm",
             "conversation": "c_turn_back"
           }
+        }
+      ],
+      "next": "dhanaka_men"
+    },
+    {
+      "id": "dhanaka_men",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "man_1",
+          "npc": "npc_x_dhanaka_man",
+          "model": "herdsman",
+          "location": "loc_kumbha_grama"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "man_2",
+          "npc": "npc_x_dhanaka_man",
+          "model": "herdsman",
+          "location": "loc_kumbha_grama"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "man_1",
+          "task": "fight_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "man_2",
+          "task": "fight_player"
+        },
+        {
+          "do": "start_timer",
+          "timer": "men_fast",
+          "seconds": 45
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_men"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "beat_men",
+          "type": "defeat",
+          "target": "npc_x_dhanaka_man",
+          "count": 2,
+          "params": {
+            "nonlethal": true
+          },
+          "hud": {
+            "key": "m.side_w_gambler.o.beat_men",
+            "en": "Dhanaka sent men after the cows. Fists only.",
+            "hi": "धनक ने गायों के पीछे आदमी भेजे। केवल मुक्के।"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "man_dead",
+          "when": {
+            "type": "npc_dead",
+            "npc": "npc_x_dhanaka_man"
+          },
+          "reason": {
+            "key": "m.side_w_gambler.f.man_dead",
+            "en": "A herdsman is dead over three cows.",
+            "hi": "तीन गायों के लिए एक ग्वाला मरा।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "men_fast"
         }
       ],
       "next": "the_wife"
@@ -902,6 +992,22 @@
           ]
         }
       ]
+    },
+    {
+      "id": "c_men",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_x_dhanaka_man",
+          "mood": "angry",
+          "text": {
+            "key": "d.side_w_gambler.c_men.1",
+            "en": "A debt at dice is a debt. The cows come back.",
+            "hi": "पासे का कर्ज़ कर्ज़ है। गायें वापस जाएँगी।"
+          }
+        }
+      ]
     }
   ],
   "medals": [
@@ -935,15 +1041,33 @@
         "counter": "dice_wins",
         "value": 2
       }
+    },
+    {
+      "id": "men_fast",
+      "text": {
+        "key": "m.side_w_gambler.medal.men_fast",
+        "en": "Beat Dhanaka's men within 45 seconds.",
+        "hi": "धनक के आदमियों को 45 सेकंड में हराओ।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "timer_expired",
+            "timer": "men_fast"
+          }
+        ]
+      }
     }
   ],
   "rewards": {
-    "xp": 100,
+    "xp": 120,
     "skill_xp": {
       "aksha": 15,
       "vak": 15,
       "bala": 10
-    }
+    },
+    "nishka": 1
   },
   "outcomes": [
     {
@@ -1037,6 +1161,17 @@
     {
       "kind": "design",
       "note": "New place: loc_dhanaka_pen = one private pen inside settlement kuru_goshtha (the cattle pens of the Kurus, Hastinapura)."
+    },
+    {
+      "kind": "design",
+      "note": "Wave 8 twist: however the cows were got back, Dhanaka sends men after them on the road."
     }
-  ]
+  ],
+  "fail_tips": {
+    "man_dead": {
+      "key": "m.side_w_gambler.tip.man_dead",
+      "en": "They are herdsmen. Fists will do.",
+      "hi": "वे ग्वाले हैं। मुक्के काफ़ी हैं।"
+    }
+  }
 }

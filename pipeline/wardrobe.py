@@ -382,7 +382,10 @@ def roster_entry(cid):
     global _ROSTER
     if _ROSTER is None:
         p = os.environ.get('ROSTER') or os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'game', 'characters', 'roster.json')
-        try: _ROSTER = {c['id']: c for c in json.load(open(p, encoding='utf-8'))['characters']}
+        try:
+            _ROSTER = {c['id']: c for c in json.load(open(p, encoding='utf-8'))['characters']}
+            b = os.path.join(os.path.dirname(p), 'bodies.json')           # the ordinary people
+            if not os.environ.get('ROSTER') and os.path.exists(b): _ROSTER.update({c['id']: c for c in json.load(open(b, encoding='utf-8'))['bodies']})
         except Exception as e: print('wardrobe: no roster', e); _ROSTER = {}
     return _ROSTER.get(cid)
 
