@@ -1,0 +1,1225 @@
+{
+  "started": "2026-12-22T11:10:17.503Z",
+  "checks": [
+    {
+      "name": "first: a first launch asks \"Who is playing?\"",
+      "ok": true,
+      "detail": "who"
+    },
+    {
+      "name": "first: the Who screen fits the phone (nothing cut, nothing off the screen)",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "name": "first: the main menu fits (nothing cut or off the screen)",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "name": "first: the fight at the gate ends (taps on Strike land)",
+      "ok": true,
+      "detail": {
+        "fr": {
+          "why": "held",
+          "t": 44.3,
+          "waves": 3,
+          "downs": 6,
+          "landed": 18,
+          "minHp": 75
+        },
+        "taps": 20
+      }
+    },
+    {
+      "name": "first: ch01's first talk moves on with taps on the screen",
+      "ok": true,
+      "detail": {
+        "stage": "carry_bows",
+        "taps": 28,
+        "conversation": "c_walk_talk"
+      }
+    },
+    {
+      "name": "first: after the master's first words he does not stand inside the hero (0.6 m or more)",
+      "ok": true,
+      "detail": {
+        "metres": 1.4
+      }
+    },
+    {
+      "name": "first: the play HUD on an 800 x 360 phone has no text over other text",
+      "ok": true,
+      "detail": {
+        "overlap": [],
+        "cut": []
+      }
+    },
+    {
+      "name": "first: the stick walks the hero toward the range (the distance goes down)",
+      "ok": true,
+      "detail": {
+        "d0": 121.01151494507299,
+        "d": 102.33922794507198
+      }
+    },
+    {
+      "name": "first: chapter 1 is played to its end (no stuck stage)",
+      "ok": true,
+      "detail": {
+        "status": "passed",
+        "why": "fighting npc_x_kaurava_bully (hp -2)",
+        "stage": "the_shove",
+        "seen": [
+          "carry_bows",
+          "set_target"
+        ],
+        "mission": "idle",
+        "fails": []
+      }
+    },
+    {
+      "name": "first: the Mission complete card fits (nothing cut or off the screen)",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 23
+      }
+    },
+    {
+      "name": "first: Continue on the Mission complete card",
+      "ok": true
+    },
+    {
+      "name": "first: the context button says Mount and gets on the lent horse",
+      "ok": true,
+      "detail": {
+        "word": "Mount",
+        "o": {
+          "riding": true,
+          "step": "town"
+        }
+      }
+    },
+    {
+      "name": "first: the context button gets off the horse",
+      "ok": true,
+      "detail": {
+        "riding": false,
+        "driving": false,
+        "gait": 0,
+        "horse": {
+          "state": "waiting",
+          "dist": 1.1,
+          "speed": 0,
+          "stamina": 100
+        },
+        "chariot": null
+      }
+    },
+    {
+      "name": "first: the context button at a stall opens the stall (Trade)",
+      "ok": true,
+      "detail": {
+        "word": "Trade",
+        "menu": null,
+        "near": "food"
+      }
+    },
+    {
+      "name": "first: the stall's panel fits (nothing cut or off the screen)",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "first: a tap buys a meal (money down, the meal in the satchel)",
+      "ok": true,
+      "detail": {
+        "bought": "Rice mealhealth +40, stamina +305 krishnala",
+        "items0": 0,
+        "items1": 1,
+        "m0": 1,
+        "m1": 0.95
+      }
+    },
+    {
+      "name": "first: the stall's panel closes",
+      "ok": true
+    },
+    {
+      "name": "first: the context button at a job spot offers the job",
+      "ok": true,
+      "detail": {
+        "word": "Accept",
+        "menu": [
+          "go:0",
+          "leave"
+        ],
+        "run": null,
+        "offered": "courier"
+      }
+    },
+    {
+      "name": "first: a side job starts: an objective and a short status",
+      "ok": true,
+      "detail": {
+        "objective": "Take the letter to the school kitchen",
+        "status": null
+      }
+    },
+    {
+      "name": "first: the whistle button calls the horse",
+      "ok": true,
+      "detail": {
+        "riding": false,
+        "driving": false,
+        "gait": 0,
+        "horse": {
+          "state": "waiting",
+          "dist": 1.8,
+          "speed": 0,
+          "stamina": 100
+        },
+        "chariot": null
+      }
+    },
+    {
+      "name": "first: a crime seen raises the wanted level",
+      "ok": true,
+      "detail": {
+        "level": 1
+      }
+    },
+    {
+      "name": "first: away from the watch, the wanted level goes back to 0",
+      "ok": true,
+      "detail": {
+        "level": 0,
+        "seen": false,
+        "unseenT": 0,
+        "lose": 12
+      }
+    },
+    {
+      "name": "first: the Patra button opens the letters",
+      "ok": true,
+      "detail": {
+        "opened": true,
+        "open": true,
+        "unread": 1
+      }
+    },
+    {
+      "name": "first: a letter fits the phone (nothing cut or off the screen)",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "long": [
+          "20 words: I saw your three arrows. Leave the princes' bows alone. Use the old bows by the east wall."
+        ]
+      }
+    },
+    {
+      "name": "first: the pause button opens the pause menu, all of it on the screen",
+      "ok": true,
+      "detail": {
+        "off": [],
+        "cut": []
+      }
+    },
+    {
+      "name": "first: the map opens and fits (nothing cut or off the screen)",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "first: the map's buttons say what they do (Names, Legend), not \"Aa\"",
+      "ok": true,
+      "detail": [
+        "Names",
+        "Legend"
+      ]
+    },
+    {
+      "name": "first: the Journey opens and fits (nothing cut or off the screen)",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "first: the Chronicle opens and fits",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": []
+      }
+    },
+    {
+      "name": "first: the settings opens and fits (nothing cut or off the screen)",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "first: the journal opens and fits (nothing cut or off the screen)",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "first: the controls page opens and fits (nothing cut or off the screen)",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "first: the controls page on a phone shows the touch buttons, no key letters",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "first: a sprint on the stick costs no bala (running is free)",
+      "ok": true,
+      "detail": {
+        "mode": "sprint",
+        "bala": 100,
+        "speed": 5.2
+      }
+    },
+    {
+      "name": "first: bala fills again at rest after a sprint on the stick",
+      "ok": true,
+      "detail": {
+        "sprint": "sprint",
+        "b0": 40,
+        "b1": 41.3
+      }
+    },
+    {
+      "name": "first: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/realplay/first_01_loading.png",
+      "note": "the first launch: the loading screen",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 5
+      }
+    },
+    {
+      "file": "out/realplay/first_02_who.png",
+      "note": "Who is playing?: a name and a crest, one Play button",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/realplay/first_03_title.png",
+      "note": "the title after the player is made",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 9
+      }
+    },
+    {
+      "file": "out/realplay/first_04_menu.png",
+      "note": "the main menu on a phone",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/realplay/first_05_cold_line.png",
+      "note": "the cold open: its first line",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 10
+      }
+    },
+    {
+      "file": "out/realplay/first_06_fight.png",
+      "note": "the fight at the gate: the spear, the first hint",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 10
+      }
+    },
+    {
+      "file": "out/realplay/first_07_fight_wave2.png",
+      "note": "the second wave",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 10
+      }
+    },
+    {
+      "file": "out/realplay/first_08_question.png",
+      "note": "after the fight: the question",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 1
+      }
+    },
+    {
+      "file": "out/realplay/first_09_title_card.png",
+      "note": "the title card",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 4
+      }
+    },
+    {
+      "file": "out/realplay/first_10_years.png",
+      "note": "the years card of the opening",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/realplay/first_11_loading2.png",
+      "note": "the loading screen between the opening and chapter 1",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 7
+      }
+    },
+    {
+      "file": "out/realplay/first_12_ch01_card.png",
+      "note": "chapter 1: the mission start card",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 7
+      }
+    },
+    {
+      "file": "out/realplay/first_13_ch01_cutscene.png",
+      "note": "the master speaks: letterbox, the line, \"Tap: next\"",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 7
+      }
+    },
+    {
+      "file": "out/realplay/first_14_ch01_bows.png",
+      "note": "Take the bows to the range: objective, radar route, the buttons",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/realplay/first_15_ch01_walk.png",
+      "note": "walking with the bows (the stick)",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/realplay/first_16_ch01_set_target.png",
+      "note": "ch01 stage set_target: Put the bird up. Stay unseen.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/realplay/first_17_ch01_done.png",
+      "note": "Mission complete: medal, time, Continue",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 23
+      }
+    },
+    {
+      "file": "out/realplay/first_18_horse_waits.png",
+      "note": "free roam: the master's mare waits; one hint",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/realplay/first_19_riding.png",
+      "note": "on the horse: the title card \"Hastinapura\"",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/realplay/first_20_town_opens.png",
+      "note": "the town opens: a rumour, side work, the next story mission",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/realplay/first_21_market.png",
+      "note": "at the food stall: the context button, the keeper",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/realplay/first_22_shop.png",
+      "note": "the stall's panel: goods, prices, Buy",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 37
+      }
+    },
+    {
+      "file": "out/realplay/first_23_shop_bought.png",
+      "note": "after a buy",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 37
+      }
+    },
+    {
+      "file": "out/realplay/first_24_before_talk.png",
+      "note": "by a person",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/realplay/first_25_job_spot.png",
+      "note": "side work: at the courier spot",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/realplay/first_26_job_offer.png",
+      "note": "side work: the offer",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/realplay/first_27_job_run.png",
+      "note": "side work under way: Take the letter to the school kitchen",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/realplay/first_28_whistle.png",
+      "note": "the whistled horse waits by him",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/realplay/first_29_wanted.png",
+      "note": "wanted: the drums, the watch comes",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 22
+      }
+    },
+    {
+      "file": "out/realplay/first_30_wanted_lost.png",
+      "note": "out of sight: the drums fade, the search circle",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/realplay/first_31_patra.png",
+      "note": "the Patra: letters",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 11
+      }
+    },
+    {
+      "file": "out/realplay/first_32_patra_letter.png",
+      "note": "a letter read",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "20 words: I saw your three arrows. Leave the princes' bows alone. Use the old bows by the east wall."
+        ],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/realplay/first_33_pause.png",
+      "note": "the pause menu",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 32
+      }
+    },
+    {
+      "file": "out/realplay/first_34_pause_map.png",
+      "note": "the map",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 44
+      }
+    },
+    {
+      "file": "out/realplay/first_35_pause_journey.png",
+      "note": "the Journey",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 89
+      }
+    },
+    {
+      "file": "out/realplay/first_36_chronicle.png",
+      "note": "the Chronicle",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 63
+      }
+    },
+    {
+      "file": "out/realplay/first_37_pause_settings.png",
+      "note": "the settings",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 85
+      }
+    },
+    {
+      "file": "out/realplay/first_38_pause_journal.png",
+      "note": "the journal",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: Aim at the bird. Wait for my word. Yudhishthira, what do you see?"
+        ],
+        "n": 141
+      }
+    },
+    {
+      "file": "out/realplay/first_39_pause_controls.png",
+      "note": "the controls page",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 122
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "first_01_loading.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 5
+    },
+    {
+      "file": "first_02_who.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "first_03_title.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 9
+    },
+    {
+      "file": "first_04_menu.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "first_05_cold_line.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 10
+    },
+    {
+      "file": "first_06_fight.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 10
+    },
+    {
+      "file": "first_07_fight_wave2.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 10
+    },
+    {
+      "file": "first_08_question.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 1
+    },
+    {
+      "file": "first_09_title_card.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 4
+    },
+    {
+      "file": "first_10_years.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "first_11_loading2.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 7
+    },
+    {
+      "file": "first_12_ch01_card.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 7
+    },
+    {
+      "file": "first_13_ch01_cutscene.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 7
+    },
+    {
+      "file": "first_14_ch01_bows.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "first_15_ch01_walk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "first_16_ch01_set_target.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "first_17_ch01_done.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 23
+    },
+    {
+      "file": "first_18_horse_waits.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "first_19_riding.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "first_20_town_opens.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "first_21_market.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "first_22_shop.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 37
+    },
+    {
+      "file": "first_23_shop_bought.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 37
+    },
+    {
+      "file": "first_24_before_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "first_25_job_spot.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "first_26_job_offer.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "first_27_job_run.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "first_28_whistle.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "first_29_wanted.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 22
+    },
+    {
+      "file": "first_30_wanted_lost.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "first_31_patra.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 11
+    },
+    {
+      "file": "first_32_patra_letter.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "20 words: I saw your three arrows. Leave the princes' bows alone. Use the old bows by the east wall."
+      ],
+      "n": 14
+    },
+    {
+      "file": "first_33_pause.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 32
+    },
+    {
+      "file": "first_34_pause_map.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 44
+    },
+    {
+      "file": "first_35_pause_journey.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 89
+    },
+    {
+      "file": "first_36_chronicle.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 63
+    },
+    {
+      "file": "first_37_pause_settings.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 85
+    },
+    {
+      "file": "first_38_pause_journal.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: Aim at the bird. Wait for my word. Yudhishthira, what do you see?"
+      ],
+      "n": 141
+    },
+    {
+      "file": "first_39_pause_controls.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 122
+    }
+  ],
+  "times": {
+    "first_screen_s": 5,
+    "ready_s": 60,
+    "opening_skip_to_play_s": 15
+  },
+  "ch01_card": "Chapter 1 · The School of ArmsThe School of ArmsCarry the bows, hide a target, earn a horse.About 8 min",
+  "first_jobs": {
+    "blips": [
+      {
+        "id": "job:courier",
+        "kind": "side",
+        "letter": "C",
+        "label": "Palace courier"
+      },
+      {
+        "id": "job:malla",
+        "kind": "side",
+        "letter": "W",
+        "label": "Wrestling bout"
+      },
+      {
+        "id": "job:archery",
+        "kind": "side",
+        "letter": "A",
+        "label": "Archery contest"
+      },
+      {
+        "id": "job:race",
+        "kind": "side",
+        "letter": "R",
+        "label": "Horse race"
+      },
+      {
+        "id": "job:bounty",
+        "kind": "side",
+        "letter": "B",
+        "label": "Bandit bounty"
+      }
+    ],
+    "offered": null
+  },
+  "passed": true,
+  "passes": 36,
+  "fails": 0,
+  "seconds": 1286
+}
