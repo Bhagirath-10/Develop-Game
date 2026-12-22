@@ -4,6 +4,7 @@ import { crownLimit } from './game/player/mountcollide.js';
 import * as THREE from 'three';
 import { setSight, SIGHT } from './render/sightcut.js';
 import { World } from './world.js';
+import { Land } from './land/land.js';
 import { loadCharacter as loadBody, pose, Labels, setClip, turnHead } from './people.js';
 import { startGame, MISSION_CHARS } from './game/game.js';
 import { Look, TIMES } from './render/look.js';
@@ -81,7 +82,8 @@ let qmode = 'auto';
 const OPT = { shadows: !NO_SHADOWS, nearTrees: T0.nearTrees, nearProps: T0.nearProps, nearAnimals: T0.nearAnimals, propsLod0: RQ.phone ? 14 : undefined };
 
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.15, 9000);
+const LAND = P.get('land') !== '0';         // the land round the built tiles (src/land); ?land=0: the old flat plain
+const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.15, LAND ? 48000 : 9000);
 const looks = new Look({ renderer, scene, camera, tier: tierPick.tier, noShadows: NO_SHADOWS, phoneStep: stepPick.step });
 const governor = new FpsGovernor((tier, fps, dir) => {
   if (!tierPick.auto) return;
@@ -179,6 +181,8 @@ const farLand = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshStandar
 farLand.name = 'far_land_not_built';
 scene.add(farLand);
 function updateFarLand() {
+  farLand.visible = !land;
+  if (land) return;
   const box = new THREE.Box3();
   for (const e of world.tiles.values()) box.union(new THREE.Box3().setFromObject(e.ground));
   if (box.isEmpty()) return;
@@ -216,7 +220,7 @@ const loadW = (k) => { const L = (api.ui && api.ui.lang && api.ui.lang()) === 'h
 
 const labels = new Labels(document.getElementById('labels'));
 const hud = document.getElementById('hud');
-let world, manifest, hero, npcs = [], ground = null;
+let world, manifest, hero, npcs = [], ground = null, land = null;
 let game = null;            // the playable mission (src/game); ?mission=0 for the plain walker
 let ctl = null;             // the hero's controls (src/game/player): moves, fights, weapons, mounts, satchel, people; ?controls=0: the plain walker
 let town = null;            // the walker's people live a day and react (src/game/townlife.js); ?townlife=0: they stand in their groups
@@ -276,6 +280,10 @@ async function boot() {
   world = new World(manifest, BASE);
   world.applyTier(looks.T);
   scene.add(world.root);
+  // the land round the built tiles (src/land): made while the start tiles load
+  const landP = LAND ? Land.create({ world, scene, base: BASE, phone: !!looks.T.phone, shadows: OPT.shadows, state, game: () => game, ctl: () => ctl,
+    place: (x, y, deg) => placeKm(x, y, null, deg), lang: () => (api.ui && api.ui.lang && api.ui.lang()) || 'en', chapter: () => (game && game.progress ? game.progress.chapter : 1) })
+    .catch((e) => { errors.push('land: ' + ((e && e.message) || e)); console.error(e); return null; }) : null;
   ground = new GroundLife(scene, looks.T.grass);
   ground.lazy = STREAM;          // its masks are made in pieces after the title (loadRest)
   setTime(0);
@@ -302,6 +310,7 @@ async function boot() {
   progress(0.05, loadW('world'));
   await world.load(first, { ...OPT, life: !STREAM }, (f) => progress(0.05 + 0.55 * f));
   mark('start_tiles');
+  if (landP) { land = await landP; if (land) { await land.ready({ x: start.x_km, y: start.y_km }); api.land = land.testApi(); } mark('land'); }
 
   progress(0.62, loadW('people'));
   const heroRig = await heroP;
@@ -590,7 +599,7 @@ function solidsNear(p) {
 }
 // highest surface under a point that is not more than STEP_UP above the feet
 function floorAt(p, feetY) {
-  const objs = solidsNear(p); if (!objs.length) return null;
+  const objs = solidsNear(p); if (!objs.length) return land ? world.heightAt(p, false) : null;     // off the tiles: the land (src/land)
   ray.set(new THREE.Vector3(p.x, feetY + STEP_UP, p.z), new THREE.Vector3(0, -1, 0)); ray.far = 200;
   const h = ray.intersectObjects(objs, false);
   if (h.length) return h[0].point.y;
@@ -598,7 +607,7 @@ function floorAt(p, feetY) {
 }
 // is there a wall between the feet and the next step?
 function wallAhead(p, dir, dist) {
-  const km = world.toWorldKm(p); const e = world.tileAt(km.x, km.y); if (!e || !e.collider) return null;
+  const km = world.toWorldKm(p); const e = world.tileAt(km.x, km.y); if (!e || !e.collider) return !e && land ? land.wallAhead(p, dir, dist) : null;
   for (const h of [0.75, 1.4]) {
     ray.set(new THREE.Vector3(p.x, p.y + h, p.z), dir); ray.far = dist + 0.3;
     const hit = ray.intersectObject(e.collider, false)[0];
@@ -622,7 +631,7 @@ function bumpInto(p) {
 }
 // a tree trunk at p (scene position), widened by `pad` metres (a person's radius)
 function treeAt(p, pad = 0) {
-  const km = world.toWorldKm(p); const e = world.tileAt(km.x, km.y); if (!e) return null;
+  const km = world.toWorldKm(p); const e = world.tileAt(km.x, km.y); if (!e) return land ? land.treeAt(p, pad) : null;
   const lx = p.x - e.group.position.x, ly = -(p.z - e.group.position.z);
   for (const t of e.place.trees || []) {
     const r = 0.3 + 0.25 * t.size + pad;
@@ -794,7 +803,9 @@ function setFov(f, k) {
 
 // ---------------------------------------------------------------- streaming: load built neighbour tiles as the hero moves
 const loading = new Set();
-let streamT = 0;
+let streamT = 0, dropped = 0;
+const STREAM_DROP = P.get('drop') !== '0';         // ?drop=0: the tiles stay once loaded
+const DROP_MS = Number(P.get('dropms')) || 30000;   // (a test lets them go sooner)
 function stream(now) {
   if (now - streamT < 1000) return; streamT = now;
   const km = world.toWorldKm(state.pos); const cx = Math.floor(km.x), cy = Math.floor(km.y);
@@ -802,6 +813,14 @@ function stream(now) {
     if (Math.abs(t.x - cx) > 1 || Math.abs(t.y - cy) > 1 || world.tiles.has(t.id) || loading.has(t.id) || !content.tileReady(t, BASE)) continue;
     loading.add(t.id);
     world.load([t.id], OPT).then(() => { loading.delete(t.id); world.nearAt = null; updateFarLand(); }).catch((e) => errors.push(`tile ${t.id}: ${e.message || e}`));
+  }
+  // a tile over 2 km from him for half a minute is let go (world.unload; doc 21 O2); not while the rest streams in
+  if (api.streaming || !STREAM_DROP) return;
+  for (const [id, e] of world.tiles) {
+    const far = Math.max(Math.abs(e.tile.x - cx), Math.abs(e.tile.y - cy)) > 2;
+    if (!far) { e.farSince = 0; continue; }
+    if (!e.farSince) e.farSince = now;
+    else if (now - e.farSince > DROP_MS) { world.unload(id); dropped++; updateFarLand(); }
   }
 }
 
@@ -906,6 +925,7 @@ function frame(now) {
   audio.update();
   world.updateTrees(state.view === 'overview' ? camera.position : state.pos);
   world.cull(camera.position);
+  if (land) land.update(frozen ? 0 : dt, state.view === 'overview' ? camera.position : state.pos, camera, looks.T.viewDist);
   if (!frozen) world.tickLife(dt);
   if (ground && !frozen) {
     ground.update(dt, world, state.view === 'overview' || state.view === 'aerial' ? state.pos : state.pos, camera);
@@ -989,7 +1009,8 @@ Object.assign(api, {
       precompileMs: api.precompileMs ?? null, crowd: crowd.on ? { ...crowd.counts } : null, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles,
       step: looks.T.phone ? looks.phoneStep : null, stepName: looks.T.phone ? looks.T.stepName : null, gpu: tierPick.gpu || '',
       frameMs: frameMs.length ? +(frameMs.reduce((a, c) => a + c, 0) / frameMs.length).toFixed(1) : null, frameMax: frameMs.length ? Math.round(Math.max(...frameMs)) : null,
-      load: { ...perf.marks }, streaming: !!api.streaming };
+      load: { ...perf.marks }, streaming: !!api.streaming,
+      memory: { geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, heapMB: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null, tiles: world ? world.tiles.size : 0, dropped } };
   },
   // the phone tier's step (0, 1 = phone-low, 2 = phone-lite), as the page would take it in play
   setPhoneStep: (n) => { setPhoneStep(n, 'test'); return looks.phoneStep; },

@@ -619,6 +619,28 @@ export class World {
     }
   }
 
+  // A tile far from the hero let go (doc 21 O2: a tile once loaded stayed for good, and the game grew slower the
+  // longer one played): out of the scene, its own meshes, pictures and walking trees freed (the shared tree shapes,
+  // the town materials of materials.js and the dressed place's models are kept for the next tile).  It loads again
+  // when he comes back (main.js stream).
+  unload(id) {
+    const e = this.tiles.get(id); if (!e) return false;
+    this.tiles.delete(id); this.root.remove(e.group);
+    const keep = new Set(); if (e.dressed && e.dressed.root) e.dressed.root.traverse((o) => keep.add(o));
+    if (e.trees) e.trees.traverse((o) => keep.add(o));
+    const mats = new Set();
+    e.group.traverse((o) => {
+      if (!o.isMesh || keep.has(o)) return;
+      if (o.geometry) { if (o.geometry.boundsTree) o.geometry.disposeBoundsTree(); o.geometry.dispose(); }
+      for (const m of Array.isArray(o.material) ? o.material : [o.material]) if (m && (m.map || m.normalMap || m.roughnessMap || m.aoMap)) mats.add(m);
+    });
+    for (const m of mats) { for (const k of ['map', 'normalMap', 'roughnessMap', 'aoMap', 'metalnessMap']) if (m[k]) m[k].dispose(); m.dispose(); }
+    if (e.trees) for (const im of e.trees.children) if (im.isInstancedMesh) im.dispose();
+    e.groundLife = null;
+    this.nearAt = null; this.cullAt = null;
+    return true;
+  }
+
   // walls and roofs of the dressed places the follow camera keeps out of
   dressBlockers() { const out = []; for (const e of this.tiles.values()) if (e.dressed) out.push(...e.dressed.blockers); return out; }
 
@@ -634,7 +656,7 @@ export class World {
   heightAt(v, solids = false, fromY = 400) {
     const km = this.toWorldKm(v);
     const e = this.tileAt(km.x, km.y);
-    if (!e) return null;
+    if (!e) return this.land ? this.land.heightAt(v) : null;          // off the built tiles: the land (src/land)
     this.ray.set(new THREE.Vector3(v.x, fromY, v.z), new THREE.Vector3(0, -1, 0));
     this.ray.far = fromY + 100;
     const targets = solids && e.collider ? [e.ground, e.collider] : [e.ground];
@@ -655,3 +677,5 @@ export class World {
     return d;
   }
 }
+// the tree shapes and their materials, for the land's own trees round the built tiles (src/land/flora.js)
+export { TREE_MODELS, treeGeometries, TRUNK_MAT, LEAF_MAT, TREE_MAT_PHONE, LEAF_COLOURS };

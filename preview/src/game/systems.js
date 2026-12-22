@@ -93,7 +93,7 @@ export class MissionWorld {
     return raw;
   }
   patch(id, km) {
-    if (this.standIns.has(id)) return;
+    if (this.standIns.has(id) || this.g.world.land) return;        // (with the land of src/land the ground is there: no disc)
     const m = new THREE.Mesh(new THREE.CircleGeometry(14, 28).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x8c7a55, roughness: 1 }));
     m.position.copy(this.g.kmToF0(km)).setY(STAND_Y + 0.02); m.receiveShadow = true; m.name = 'standin_' + id;
     this.g.root.add(m); this.standIns.set(id, m);
