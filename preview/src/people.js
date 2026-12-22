@@ -124,7 +124,9 @@ function mergeSkinned(root) {
     if (!o.isSkinnedMesh || Array.isArray(o.material) || o.morphTargetInfluences || !o.geometry.index || !o.parent) return;
     const g = o.geometry; if (Object.keys(g.morphAttributes).length) return;
     const sig = Object.keys(g.attributes).sort().map((k) => { const a = g.attributes[k]; return `${k}:${a.itemSize}:${a.normalized ? 1 : 0}:${a.array.constructor.name}:${a.gpuType}`; }).join('|');
-    const key = [o.material.uuid, o.skeleton.uuid, sig, o.renderOrder, o.bindMatrix.elements.map((v) => v.toFixed(5)).join(','), o.matrixWorld.elements.map((v) => v.toFixed(5)).join(',')].join('#');
+    // (the bow on its own: player/weapons.js hides it when the spear is on his back.  Merged with the arrows' shafts, the
+    // same wood, it took them with it, and the feathers hung in the air over the quiver)
+    const key = [/^bow/.test(o.name), o.material.uuid, o.skeleton.uuid, sig, o.renderOrder, o.bindMatrix.elements.map((v) => v.toFixed(5)).join(','), o.matrixWorld.elements.map((v) => v.toFixed(5)).join(',')].join('#');
     let list = groups.get(key); if (!list) groups.set(key, (list = []));
     list.push(o);
   });
