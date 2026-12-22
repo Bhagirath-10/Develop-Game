@@ -102,7 +102,7 @@
         { "do": "play_dialogue", "conversation": "c_ambush" }
       ],
       "objectives": [
-        { "id": "beat_robbers", "type": "defeat", "hud": { "key": "m.ch07_the_road_to_girivraja.o.robbers", "en": "Robbers at the camp! Drive them off (5).", "hi": "पड़ाव पर लुटेरे! उन्हें भगाओ (5)।" }, "target": "obj_robbers", "count": 5 },
+        { "id": "beat_robbers", "type": "defeat", "params": {"bow_down_counter": "bow_downs", "hit_counter": "camp_blows"}, "hud": { "key": "m.ch07_the_road_to_girivraja.o.robbers", "en": "Robbers at the camp! Drive them off (5).", "hi": "पड़ाव पर लुटेरे! उन्हें भगाओ (5)।" }, "target": "obj_robbers", "count": 5 },
         { "id": "guard_shona", "type": "defend", "hud": { "key": "m.ch07_the_road_to_girivraja.o.guard", "en": "Keep Shona alive.", "hi": "शोण को जीवित रखो।" }, "target": "npc_o_shona", "params": { "until_objective": "beat_robbers" } }
       ],
       "fail": [
@@ -382,7 +382,7 @@
   ],
 
   "medals": [
-    { "id": "shona_unhurt", "text": { "key": "m.ch07_the_road_to_girivraja.medal.unhurt", "en": "Shona takes no wound in the ambush.", "hi": "घात में शोण को एक भी घाव न लगे।" }, "check": { "type": "not", "of": [ { "type": "flag", "flag": "ch07.shona_wounded", "equals": true } ] } },
+    { "id": "shona_unhurt", "text": { "key": "m.ch07_the_road_to_girivraja.medal.unhurt", "en": "Beat the robbers and take at most five blows.", "hi": "लुटेरों को हराओ, पाँच से ज़्यादा वार न खाओ।" }, "check": {"type": "not", "of": [{"type": "counter_at_least", "counter": "camp_blows", "value": 6}]} },
     { "id": "bow_work", "text": { "key": "m.ch07_the_road_to_girivraja.medal.bow", "en": "Drive off three robbers with the bow.", "hi": "धनुष से तीन लुटेरों को भगाओ।" }, "check": { "type": "counter_at_least", "counter": "bow_downs", "value": 3 } },
     {
       "id": "unseen_valley",

@@ -101,7 +101,7 @@
           "target": "obj_tribute_elephants",
           "location": "loc_elephant_lines",
           "radius_m": 25,
-          "params": { "walk_ahead": true, "crowd": "dense", "push_with": "staff", "bump_counter": "bumps", "drum_spots": 2, "cut_to_m": 150 }
+          "params": { "walk_ahead": true, "crowd": "dense", "push_with": "staff", "block_counter": "bumps", "drum_spots": 2, "cut_to_m": 150 }
         }
       ],
       "next": "the_quarrel"
@@ -859,8 +859,8 @@
       "id": "gentle_giants",
       "text": {
         "key": "m.ch09_gates_of_the_rajasuya.medal.gentle_giants",
-        "en": "Lead the elephants without one bump from the crowd.",
-        "hi": "भीड़ से एक भी टक्कर के बिना हाथियों को ले चलो।"
+        "en": "Lead the elephants on; let no crowd stop you.",
+        "hi": "हाथियों को ले चलो; भीड़ से न रुको।"
       },
       "check": {"type": "not", "of": [{"type": "counter_at_least", "counter": "bumps", "value": 1}]}
     },

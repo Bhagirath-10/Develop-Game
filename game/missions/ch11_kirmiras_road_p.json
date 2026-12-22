@@ -476,6 +476,8 @@
           "target": "obj_exile_carts",
           "time_limit_s": 90,
           "params": {
+            "left_m": 30,
+            "left_counter": "carts_left",
             "attackers": "clan",
             "waves": 3,
             "helpers": [
@@ -1273,19 +1275,10 @@
       "id": "no_cart_lost",
       "text": {
         "key": "m.ch11_kirmiras_road_p.medal.no_cart_lost",
-        "en": "Do not let a single cart catch fire.",
-        "hi": "एक भी गाड़ी में आग न लगने दो।"
+        "en": "Stay by the carts through the whole fight.",
+        "hi": "पूरी लड़ाई में गाड़ियों के पास रहो।"
       },
-      "check": {
-        "type": "not",
-        "of": [
-          {
-            "type": "counter_at_least",
-            "counter": "carts_burned",
-            "value": 1
-          }
-        ]
-      }
+      "check": {"type": "not", "of": [{"type": "counter_at_least", "counter": "carts_left", "value": 1}]}
     },
     {
       "id": "spared_clan",

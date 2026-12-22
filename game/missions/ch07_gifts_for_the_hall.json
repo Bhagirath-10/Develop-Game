@@ -379,7 +379,7 @@
     },
     {
       "id": "kind_counsel",
-      "when": { "type": "flag", "flag": "ch07.bhanu_counselled", "equals": true },
+      "when": {"type": "all", "of": [{"type": "flag", "flag": "ch07.bhanu_counselled", "equals": true}, {"type": "not", "of": [{"type": "objective_done", "objective": "help_carter"}]}]},
       "actions": [ { "do": "set_flag", "flag": "ch07_gifts_for_the_hall.done", "value": true } ]
     },
     {

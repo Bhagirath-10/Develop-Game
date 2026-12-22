@@ -1561,8 +1561,8 @@
       "id": "mercy",
       "text": {
         "key": "m.ch11_the_sindhu_kings_raid.medal.mercy",
-        "en": "Pandava side: let at least four fleeing Sindhu men go.",
-        "hi": "पांडव पक्ष: कम से कम चार भागते सिंधु सैनिकों को जाने दो।"
+        "en": "Pandava side: leave four Sindhu men alive.",
+        "hi": "पांडव पक्ष: चार सिंधु सैनिक जीवित छोड़ो।"
       },
       "check": {
         "type": "counter_at_least",
