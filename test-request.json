@@ -1,0 +1,19 @@
+{
+ "preview_run": "50937060077",
+ "tests": [
+  {
+   "name": "sides-phone",
+   "file": "test_sides.mjs",
+   "env": {
+    "SIDES_ONLY": "phone"
+   }
+  },
+  {
+   "name": "sides-activities",
+   "file": "test_sides.mjs",
+   "env": {
+    "SIDES_ONLY": "activities"
+   }
+  }
+ ]
+}

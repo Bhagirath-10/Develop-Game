@@ -24,7 +24,7 @@ any play got stuck, else **passed** if any play passed (a reply may fail a missi
 | exception | 0 |
 | **total** | **208** |
 
-497 plays in all. Plays that did not pass: 0.
+499 plays in all. Plays that did not pass: 0.
 
 ## Mission-data problems
 
@@ -206,42 +206,42 @@ None found.
 | ch18_the_song_for_karna | story | passed | after | v0 passed (outcome plain) in 62 s, 5 stages — other plays: v1 passed; v2 passed |
 | ch18_the_turning_of_the_sun | story | passed | the_offer | v0 passed (outcome kept) in 346 s, 4 stages — other plays: v1 passed |
 | ch18_the_white_horse | story | passed | sindhu | v0 passed (outcome done) in 220 s, 5 stages — other plays: v1 passed; v2 passed |
-| side_act_archery_contest | activity | passed | results | v0 passed (outcome silver) in 51 s, 5 stages — other plays: v1 passed |
-| side_act_chariot_race | activity | passed | results | v0 passed (outcome won) in 38 s, 4 stages — other plays: v1 passed |
-| side_act_prayaschitta | activity | passed | the_gift | v0 passed (outcome tirtha) in 70 s, 4 stages — other plays: v1 passed; cruel passed |
-| side_act_wrestling_bout | activity | passed | done | v0 passed (outcome champion) in 52 s, 7 stages — other plays: v1 passed |
-| side_courier_palace | job | passed | return | v0 passed (outcome honest) in 28 s, 6 stages — other plays: v1 passed |
-| side_job_gopa | job | passed | bring_in | v0 passed (outcome all_home) in 107 s, 4 stages |
-| side_job_gudhapurusha | job | passed | report | v0 passed (outcome plain) in 80 s, 4 stages — other plays: v1 passed; v2 passed |
+| side_act_archery_contest | activity | passed | results | v0 passed (outcome silver) in 56 s, 6 stages — other plays: v1 passed |
+| side_act_chariot_race | activity | passed | results | v0 passed (outcome won) in 40 s, 5 stages — other plays: v1 passed |
+| side_act_prayaschitta | activity | passed | the_gift | v0 passed (outcome tirtha) in 74 s, 5 stages — other plays: v1 passed; cruel passed |
+| side_act_wrestling_bout | activity | passed | done | v0 passed (outcome champion) in 53 s, 8 stages — other plays: v1 passed |
+| side_courier_palace | job | passed | return | v0 passed (outcome honest) in 28 s, 7 stages — other plays: v1 passed |
+| side_job_gopa | job | passed | bring_in | v0 passed (outcome all_home) in 108 s, 5 stages |
+| side_job_gudhapurusha | job | passed | report | v0 passed (outcome plain) in 84 s, 5 stages — other plays: v1 passed; v2 passed |
 | side_job_navika | job | passed | paid | v0 passed (outcome kind) in 59 s, 4 stages — other plays: v1 passed |
-| side_job_palagala_relay | job | passed | answer | v0 passed (outcome perfect) in 6 s, 4 stages |
-| side_job_suta_driver | job | passed | drive_back | v0 passed (outcome steady) in 70 s, 5 stages — other plays: v1 passed |
-| side_re_atithi_guest | random_event | passed | story | v0 passed (outcome welcomed) in 80 s, 3 stages — other plays: v1 passed; v2 passed |
-| side_re_cattle_thief | random_event | passed | calf_home | v0 passed (outcome other) in 50 s, 3 stages — other plays: v1 passed; v2 passed |
+| side_job_palagala_relay | job | passed | answer | v0 passed (outcome perfect) in 7 s, 5 stages |
+| side_job_suta_driver | job | passed | drive_back | v0 passed (outcome steady) in 75 s, 6 stages — other plays: v1 passed |
+| side_re_atithi_guest | random_event | passed | hide_him | v0 passed (outcome welcomed) in 90 s, 5 stages — other plays: v1 passed; v2 passed |
+| side_re_cattle_thief | random_event | passed | calf_home | v0 passed (outcome other) in 50 s, 4 stages — other plays: v1 passed; v2 passed |
 | side_re_deserter | random_event | passed | river_path | v0 passed (outcome hid_k) in 31 s, 2 stages — other plays: v1 passed; v2 passed |
-| side_re_dice_cheat | random_event | passed | return | v0 passed (outcome exposed) in 22 s, 3 stages — other plays: v1 passed; v2 passed |
-| side_re_flood_at_the_ferry | random_event | passed | landing | v0 passed (outcome plain) in 3 s, 4 stages |
-| side_re_funeral_wood | random_event | passed | rites | v0 passed (outcome done) in 32 s, 3 stages |
-| side_re_loose_horse | random_event | passed | lead | v0 passed (outcome returned) in 17 s, 3 stages — other plays: v1 passed |
-| side_re_lost_child | random_event | passed | together | v0 passed (outcome done) in 29 s, 3 stages — other plays: v1 passed |
-| side_re_pot_thief | random_event | passed | pot_back | v0 passed (outcome to_watch) in 12 s, 3 stages — other plays: v1 passed; v2 passed |
-| side_re_runaway_bull | random_event | passed | lead_home | v0 passed (outcome done) in 50 s, 2 stages — other plays: v1 passed; v2 passed |
-| side_re_stuck_wheel | random_event | passed | thanks | v0 passed (outcome done) in 28 s, 3 stages — other plays: v1 passed; v2 passed |
-| side_re_sura_brawl | random_event | passed | settle | v0 passed (outcome calmed) in 16 s, 2 stages — other plays: v1 passed |
-| side_re_wounded_traveller | random_event | passed | deliver | v0 passed (outcome delivered) in 58 s, 4 stages — other plays: v1 passed; v2 passed |
-| side_tale_banyan_vow | wanderer | passed | dawn | v0 passed (outcome carried) in 44 s, 5 stages — other plays: v1 passed |
-| side_tale_churning_rope | wanderer | passed | share | v0 passed (outcome shared) in 66 s, 6 stages — other plays: v1 passed |
-| side_tale_garland_witness | wanderer | passed | court | v0 passed (outcome before_court) in 54 s, 5 stages — other plays: v1 passed |
-| side_tale_half_cloth | wanderer | passed | home | v0 passed (outcome brought_home) in 71 s, 5 stages — other plays: v1 passed |
-| side_w_ascetic | wanderer | passed | parting | v0 passed (outcome some_wise) in 114 s, 5 stages — other plays: v1 passed; v2 passed |
+| side_re_dice_cheat | random_event | passed | return | v0 passed (outcome exposed) in 22 s, 4 stages — other plays: v1 passed; v2 passed |
+| side_re_flood_at_the_ferry | random_event | passed | landing | v0 passed (outcome plain) in 4 s, 5 stages |
+| side_re_funeral_wood | random_event | passed | rites | v0 passed (outcome done) in 37 s, 4 stages — other plays: v1 passed; v2 passed |
+| side_re_loose_horse | random_event | passed | lead | v0 passed (outcome returned) in 18 s, 4 stages — other plays: v1 passed |
+| side_re_lost_child | random_event | passed | together | v0 passed (outcome done) in 32 s, 4 stages — other plays: v1 passed |
+| side_re_pot_thief | random_event | passed | pot_back | v0 passed (outcome to_watch) in 18 s, 4 stages — other plays: v1 passed; v2 passed |
+| side_re_runaway_bull | random_event | passed | lead_home | v0 passed (outcome done) in 54 s, 3 stages — other plays: v1 passed; v2 passed |
+| side_re_stuck_wheel | random_event | passed | thanks | v0 passed (outcome done) in 32 s, 4 stages — other plays: v1 passed; v2 passed |
+| side_re_sura_brawl | random_event | passed | settle | v0 passed (outcome calmed) in 16 s, 3 stages — other plays: v1 passed |
+| side_re_wounded_traveller | random_event | passed | deliver | v0 passed (outcome delivered) in 98 s, 5 stages — other plays: v1 passed; v2 passed |
+| side_tale_banyan_vow | wanderer | passed | dawn | v0 passed (outcome carried) in 84 s, 6 stages — other plays: v1 passed |
+| side_tale_churning_rope | wanderer | passed | share | v0 passed (outcome shared) in 66 s, 7 stages — other plays: v1 passed |
+| side_tale_garland_witness | wanderer | passed | court | v0 passed (outcome before_court) in 58 s, 6 stages — other plays: v1 passed |
+| side_tale_half_cloth | wanderer | passed | home | v0 passed (outcome brought_home) in 75 s, 6 stages — other plays: v1 passed |
+| side_w_ascetic | wanderer | passed | parting | v0 passed (outcome some_wise) in 120 s, 7 stages — other plays: v1 passed; v2 passed |
 | side_w_gambler | wanderer | passed | the_wife | v0 passed (outcome to_wife) in 102 s, 6 stages — other plays: v1 passed; v2 passed |
-| side_w_horse_trader | wanderer | passed | deliver | v0 passed (outcome returned) in 114 s, 5 stages — other plays: v1 passed |
-| side_w_midwife | wanderer | passed | end_keeper | v0 passed (outcome keeper) in 131 s, 8 stages — other plays: v1 passed; v2 passed |
-| side_w_nishada_boy | wanderer | passed | home | v0 passed (outcome fought) in 174 s, 6 stages — other plays: v1 passed |
-| side_w_old_charioteer | wanderer | passed | after_truth | v0 passed (outcome truth) in 140 s, 9 stages — other plays: v1 passed |
-| side_w_physician | wanderer | passed | done_here | v0 passed (outcome reported) in 103 s, 6 stages — other plays: v1 passed; v2 passed |
-| side_w_singing_suta | wanderer | passed | paid | v0 passed (outcome stole) in 158 s, 6 stages — other plays: v1 passed |
-| side_w_snake_catcher | wanderer | passed | back | v0 passed (outcome keeper) in 104 s, 8 stages — other plays: v1 passed; v2 passed |
+| side_w_horse_trader | wanderer | passed | deliver | v0 passed (outcome returned) in 114 s, 6 stages — other plays: v1 passed |
+| side_w_midwife | wanderer | passed | end_keeper | v0 passed (outcome keeper) in 136 s, 8 stages — other plays: v1 passed; v2 passed |
+| side_w_nishada_boy | wanderer | passed | home | v0 passed (outcome fought) in 134 s, 6 stages — other plays: v1 passed |
+| side_w_old_charioteer | wanderer | passed | after_truth | v0 passed (outcome truth) in 138 s, 9 stages — other plays: v1 passed |
+| side_w_physician | wanderer | passed | done_here | v0 passed (outcome reported) in 104 s, 7 stages — other plays: v1 passed; v2 passed |
+| side_w_singing_suta | wanderer | passed | paid | v0 passed (outcome stole) in 164 s, 7 stages — other plays: v1 passed |
+| side_w_snake_catcher | wanderer | passed | back | v0 passed (outcome keeper) in 108 s, 9 stages — other plays: v1 passed; v2 passed |
 
 ## Hero balance
 
@@ -263,7 +263,7 @@ and this play really got to (the availability gate, a reply, an outcome).
 |---|---|---|---|---|
 | ch03_the_second_assault | -21 | -29 | cruel passed (outcome looted) in 181 s, 5 stages | reply c_loot=take_all |
 | ch18_the_caravan_from_dwaraka | -21 | -21 | cruel passed (outcome ending_shadow) in 358 s, 7 stages | outcome ending_shadow |
-| side_act_prayaschitta | -21 | -14 | cruel passed (outcome tirtha) in 70 s, 4 stages | availability {"type":"dharma_at_most","value":-21} (open) |
+| side_act_prayaschitta | -21 | -13 | cruel passed (outcome tirtha) in 74 s, 5 stages | availability {"type":"dharma_at_most","value":-21} (open) |
 
 ## Robot assumptions
 
