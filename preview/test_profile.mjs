@@ -83,7 +83,7 @@ async function run(name, opts) {
     const dom = await E(() => ({ stars: document.querySelectorAll('.pf-done .pfc-stars i').length, pct: document.querySelector('[data-ui="card_pct"]')?.textContent, words: document.querySelector('.pf-done .pfc')?.innerText.split(/\s+/).length }));
     // the first mission opens the archery contest, a messenger's work and a tale: the card says so (contests first)
     const news = await E(() => document.querySelector('.pf-done [data-ui="card_new"]')?.textContent || '');
-    check(`${label}: the card says what is new on the map`, card && card.opened.length >= 3 && news.includes(card.opened[0]) && /\+\d/.test(news), { news, opened: card && card.opened });
+    check(`${label}: the card says what is new on the map`, card && card.opened.length >= 3 && card.opened.slice(0, 3).every((x) => news.includes(x)), { news, opened: card && card.opened });
     check(`${label}: few words on the card`, dom.words <= 60 && dom.stars === card.max, dom);
     return card;
   };

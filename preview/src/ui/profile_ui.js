@@ -375,7 +375,8 @@ function injectCss() {
   .pfc-earn { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 12px 0 14px; }
   .pfc-earn span { padding: 5px 12px; border: 1px solid rgba(224, 173, 79, 0.4); border-radius: 999px; background: rgba(224, 173, 79, 0.12); font-size: 14px; color: var(--u-dim); }
   .pfc-earn b { color: #fff; }
-  .pfc-new { margin: -4px 0 14px; font-size: 14px; line-height: 1.35; color: var(--u-dim); } .pfc-new b { color: #7fc4e8; font-weight: 600; }
+  .pfc-new { margin: 0 0 14px; font-size: 14px; line-height: 1.5; color: var(--u-ink); } .pfc-new small { display: block; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: #8fcdee; }
+  .pfc-new span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .pfc-new em { font-style: normal; color: var(--u-dim); }
   .pfc-prog { text-align: left; }
   .pfc-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--u-dim); }
   .pfc-row b { font: 600 18px/1 var(--sans); letter-spacing: 0; color: var(--u-gold2); }
@@ -398,10 +399,11 @@ function injectCss() {
   /* a phone held sideways: two columns (what was earned | the progress and the next mission), Continue below */
   @media (max-height: 500px) {
     .pfc { width: min(720px, 94vw); display: grid; grid-template-columns: 1fr 1fr; column-gap: 26px; align-items: start; padding: 14px 22px 12px; }
-    .pfc-k, .g-screen .pfc h2, .pfc-stars, .pfc-earn, .pfc-new { grid-column: 1; }
+    .pfc-k, .g-screen .pfc h2, .pfc-stars, .pfc-earn { grid-column: 1; }
+    .pfc-new { grid-column: 2; grid-row: 4 / 6; margin: 10px 0 0; padding-top: 8px; border-top: 1px solid rgba(224, 173, 79, 0.25); min-width: 0; }
     .pfc-prog { grid-column: 2; grid-row: 1 / 4; margin-top: 4px; } .pfc-next { grid-column: 2; grid-row: 4 / 6; margin-top: 8px; padding-top: 8px; }
     .pfc .btns { grid-column: 1 / -1; margin-top: 10px; }
-    .g-screen .pfc h2 { font-size: 22px; } .pfc-stars { font-size: 20px; } .pfc-earn { margin: 8px 0 0; } .pfc-earn span { font-size: 13px; padding: 4px 10px; } .pfc-new { margin: 6px 0 0; font-size: 13px; }
+    .g-screen .pfc h2 { font-size: 22px; } .pfc-stars { font-size: 20px; } .pfc-earn { margin: 8px 0 0; } .pfc-earn span { font-size: 13px; padding: 4px 10px; }
     .pfc-nodes { margin-top: 8px; } .pfc .g-btn { padding: 10px 22px; font-size: 16px; }
   }
   `;

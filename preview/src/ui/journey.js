@@ -214,7 +214,7 @@ export function missionCard(screen, o) {
     `<div class="pfc-medal" data-ui="card_tier" data-tier="${tier}">${coinSvg(tier)}<b>${esc(m(tier))}</b></div>` +
     (max ? `<ul class="pfc-stars md-list" data-ui="card_stars">${medals.map((x) => `<li class="${x.state}"><i></i><span>${esc(x.text)}</span>${x.state === 'new' ? `<em>${esc(m('new_medal'))}</em>` : ''}</li>`).join('')}</ul>` : '') +
     (earned.length ? `<div class="pfc-earn">${earned.map(([v, k]) => `<span><b>${esc(v)}</b> ${esc(k)}</span>`).join('')}</div>` : '') +
-    (opened.length ? `<div class="pfc-new" data-ui="card_new"><b>${esc(w('new_map'))}</b> ${esc(opened.slice(0, 2).join(' · '))}${opened.length > 2 ? ` +${opened.length - 2}` : ''}</div>` : '') +
+    (opened.length ? `<div class="pfc-new" data-ui="card_new"><small>${esc(w('new_map'))}</small>${opened.slice(0, 3).map((x) => `<span>${esc(x)}</span>`).join('')}${opened.length > 3 ? `<em>+${opened.length - 3}</em>` : ''}</div>` : '') +
     prog + `<div class="btns"></div></div>`;
   const row = screen.querySelector('.btns');
   if (onReplay) {
