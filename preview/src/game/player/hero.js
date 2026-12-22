@@ -487,6 +487,7 @@ export class HeroControl {
     if (g && g.curio) g.curio.update(dt);
     if (g && g.mystery) g.mystery.update(dt);       // strange things (mystery.js)
     if (g && g.guide) g.guide.update(dt);           // the wind, the birds, the smoke, the clues (guide.js)
+    if (g && g.sabha) g.sabha.update(dt);           // playing together: the others, the server's word (net/sabha_play.js)
     this.acts.update(dt);
     this.melee.posePeople(); this.social.pose(); this.acts.posePeople();
     // the noise of the hero's feet (doc 08 C8.2): a watcher who hears a sprint or a run turns to look
