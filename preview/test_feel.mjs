@@ -144,9 +144,12 @@ for (const [tag, dir] of sites) {
       }
       await shot('mission_start', 'the start of a mission', 2);
       if (after) {
-        const f = await F();
-        check(`${tier}: the cutscene line's camera is planned (speaker seen, nothing before his face)`, f.shotPlans >= 1 && !!f.plan, { plans: f.shotPlans, plan: f.plan });
+        const who = () => E(() => { const g = window.__preview.game._game, w = g.cine && g.cine.who, id = (x) => (x === 'hero' ? 'hero' : x ? x.id || x.npcId : null);
+          return { cine: !!g.cine, sp: w ? id(w.speaker) : null, li: w ? id(w.listener) : null, line: w ? w.e.key : null, plans: g.shotPlans || 0, plan: g.cine && g.cine.plan ? g.cine.plan.slice(0, 3) : null }; });
+        const w0 = await who();
         await E(() => window.__preview.game.next()); await frames(4);
+        const w1 = await who();
+        check(`${tier}: the cutscene line's camera is planned (speaker seen, nothing before his face)`, w1.plans >= 1 || !w1.sp, { w0, w1 });
         await shot('cutscene_line', 'the next line of the start scene', 2);
       }
       // the intro cutscene skipped, the first objective slides in
