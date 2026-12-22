@@ -7,8 +7,8 @@
 // Speed-up for computers without a GPU: several logic steps per frame (opts.simPerFrame seconds of game time in
 // steps of opts.step), and no drawing while it plays (main.js asks skipRender()) except when the test asks for a
 // picture (renderFrames).  What it did and where it got stuck is in status() for the report.
-// opts.honest (test_opening.mjs, how long a mission takes a player): no jumps shorter than LONG_M (it walks or runs
-// there at the speed the hero may go, e.g. a walk with the bow bundle), cutscenes play to their end (talk while
+// opts.honest (test_opening.mjs, how long a mission takes a player): no jumps at all, however long the road (it walks,
+// runs or, after a runner, sprints there at the speed the hero may go, e.g. a walk with the bow bundle), cutscenes play to their end (talk while
 // walking plays on), about 3 s to read an answer, 2 s between shots.  Its game time is the player's time (in straight
 // lines: a real way round fences is a little longer).
 import * as THREE from 'three';
@@ -18,7 +18,8 @@ import { SPEED } from './systems.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const flat = (v) => V(v.x, 0, v.z);
 const P = (def, k) => (def && def.params && def.params[k] !== undefined ? def.params[k] : undefined);
-const LONG_M = 1500;         // a road longer than this is skipped (as the engine's "skip journey"), recorded
+const LONG_M = 1500;         // a road longer than this is skipped (as the engine's "skip journey"), recorded; never with opts.honest
+const SPRINT = 6.6;          // the hero's sprint (player/moves.js)
 
 export class Autopilot {
   constructor(game, opts = {}) {
@@ -246,7 +247,7 @@ export class Autopilot {
   // (opts.honest: a step toward it at the hero's speed instead; true once he is there)
   jump(p) {
     const g = this.g; const q = p.clone(); g.onGround(q);
-    if (this.opts.honest) { const d = flat(q).distanceTo(flat(g.heroF0())); if (d > 0.35 && d < LONG_M) return this.travel(q, SPEED.run, this.opts.step, 0.3, 'on foot'); }
+    if (this.opts.honest) { const d = flat(q).distanceTo(flat(g.heroF0())); if (d > 0.35) return this.travel(q, SPEED.run, this.opts.step, 0.3, 'on foot'); }
     g.state.pos.copy(g.sceneOf(q)); g.state.vy = 0; g.state.speed = 0;
     this.teleports++;
     return true;
@@ -269,7 +270,7 @@ export class Autopilot {
     const to = flat(p).sub(flat(hero)); const len = to.length();
     if (len <= stop) return true;
     if (this.opts.honest && g.speedCap) speed = Math.min(speed, g.speedCap(SPEED));
-    if (len > LONG_M) {
+    if (len > LONG_M && !this.opts.honest) {
       const q = p.clone().addScaledVector(to.normalize(), -Math.min(200, len - stop)); this.skippedKm += (len - 200) / 1000;
       this.note('journey', 'roads over 1.5 km are skipped to their last 200 m (as the engine\'s skip journey)');
       this.jump(q); return false;
@@ -628,9 +629,10 @@ export class Autopilot {
     const want = tgt.pos.clone().addScaledVector(behind.normalize(), gap);
     // someone (the followed one, a guard) must not see the player: creep after him out of their view, never jump
     if (this.watched(want) && flat(want).distanceTo(flat(g.heroF0())) < 45) { this.sneakTo(want, 3, dt, `${d.id}: following ${d.target}`); return; }
-    if (flat(want).distanceTo(flat(g.heroF0())) > 30) this.jump(want); else this.travel(want, SPEED.chariot * 1.2, dt, 0.3, d.id);
+    if (this.opts.honest) this.travel(want, g.sys.vehicle ? SPEED.chariot : catchM ? SPRINT : SPEED.run, dt, 0.3, d.id);
+    else if (flat(want).distanceTo(flat(g.heroF0())) > 30) this.jump(want); else this.travel(want, SPEED.chariot * 1.2, dt, 0.3, d.id);
     // long roads: the led one is skipped along too (the engine's skip journey takes the followed target)
-    if (goal && flat(tgt.pos).distanceTo(flat(goal)) > LONG_M) {
+    if (goal && !this.opts.honest && flat(tgt.pos).distanceTo(flat(goal)) > LONG_M) {
       g.sys.moveThing(tgt, g.onGround(goal.clone().addScaledVector(behind, 200)));
       // the rest of the column (people walking to the same place) is skipped along with it, just behind it
       const where = (lead && lead.location) || routeEnd(d, g.runner.ctx); let k = 0;

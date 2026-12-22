@@ -75,7 +75,7 @@
         {
           "id": "drive_cart", "type": "go_to",
           "hud": { "key": "m.ch01i.o.river", "en": "Drive the cart to the river", "hi": "गाड़ी नदी तक ले जाइए" },
-          "location": "loc_hastina_ghat", "radius_m": 15, "params": { "vehicle": "obj_iron_cart" }
+          "location": "loc_hastina_ghat", "radius_m": 15, "params": { "cut_to_m": 150, "vehicle": "obj_iron_cart" }
         }
       ],
       "next": "load_iron"
@@ -112,7 +112,7 @@
         {
           "id": "cart_to_lane", "type": "escort",
           "hud": { "key": "m.ch01i.o.market", "en": "Drive through the market to the smith", "hi": "बाज़ार से लोहार तक जाइए" },
-          "target": "obj_iron_cart", "location": "loc_market_lane", "radius_m": 10
+          "target": "obj_iron_cart", "location": "loc_market_lane", "radius_m": 10, "params": { "cut_to_m": 150 }
         },
         {
           "id": "catch_cart_boy",

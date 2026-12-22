@@ -174,7 +174,7 @@
           },
           "target": "npc_o_bhadra",
           "location": "loc_great_banyan_kuru",
-          "radius_m": 4
+          "radius_m": 4, "params": { "cut_to_m": 150 }
         }
       ],
       "on_exit": [
@@ -226,6 +226,7 @@
           "location": "loc_doab_waystation",
           "radius_m": 15,
           "params": {
+            "cut_to_m": 150,
             "max_gap_m": 40,
             "road": "road_hastina_kampilya"
           }
@@ -436,6 +437,17 @@
       "checkpoint": true,
       "on_enter": [
         {
+          "do": "despawn",
+          "id": "bhadra"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "bhadra",
+          "npc": "npc_o_bhadra",
+          "model": "guard",
+          "location": "loc_levy_camp"
+        },
+        {
           "do": "set_time",
           "hour": 16
         },
@@ -462,6 +474,7 @@
           "location": "loc_levy_camp",
           "radius_m": 20,
           "params": {
+            "cut_to_m": 150,
             "max_gap_m": 40
           }
         },

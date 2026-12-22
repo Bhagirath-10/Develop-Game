@@ -183,6 +183,7 @@
           "location": "loc_kampilya_gate",
           "radius_m": 20,
           "params": {
+            "cut_to_m": 500,
             "min_gap_m": 8,
             "max_gap_m": 45,
             "vehicle": "obj_bhanu_chariot"
@@ -201,6 +202,7 @@
           "radius_m": 20,
           "optional": true,
           "params": {
+            "cut_to_m": 500,
             "place": 1
           }
         }
@@ -421,7 +423,7 @@
           "id": "pursuers",
           "task": "fight_player"
         },
-        { "do": "start_timer", "timer": "caught_by_cars", "seconds": 200 },
+        { "do": "start_timer", "timer": "caught_by_cars", "seconds": 240 },
         { "do": "start_timer", "timer": "outran_fast", "seconds": 110 },
         { "do": "show_hint", "text": { "key": "hint.ch03k.chase", "en": "Do not stop. Keep to the open road.", "hi": "रुको मत। खुली सड़क पर रहो।" } }
       ],

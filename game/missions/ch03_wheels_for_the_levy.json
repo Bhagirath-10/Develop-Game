@@ -164,7 +164,7 @@
             "hi": "सूतों के मोहल्ले में रथकार के पास जाओ।"
           },
           "location": "loc_suta_quarter",
-          "radius_m": 8
+          "radius_m": 8, "params": { "cut_to_m": 250 }
         },
         {
           "id": "ask_wright",
@@ -270,7 +270,7 @@
           },
           "target": "obj_wheel",
           "location": "loc_school_of_arms",
-          "radius_m": 5
+          "radius_m": 5, "params": { "cut_to_m": 250 }
         },
         {
           "id": "fit_wheel",

@@ -208,6 +208,7 @@
           "location": "loc_doab_relay",
           "radius_m": 12,
           "params": {
+            "cut_to_m": 900,
             "vehicle": "obj_bhanu_chariot",
             "rival_rams": true
           }
@@ -310,6 +311,7 @@
           "location": "loc_hastinapura_palace_gate",
           "radius_m": 8,
           "params": {
+            "cut_to_m": 900,
             "vehicle": "obj_bhanu_chariot",
             "ford": "loc_hastina_ferry",
             "win_flag": "ch03.ashu_beaten_home"

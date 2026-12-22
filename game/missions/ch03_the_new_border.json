@@ -179,6 +179,7 @@
           "location": "loc_kampilya_ferry",
           "radius_m": 20,
           "params": {
+            "cut_to_m": 150,
             "max_gap_m": 40
           }
         }
@@ -461,6 +462,7 @@
           "location": "loc_ahichchhatra",
           "radius_m": 25,
           "params": {
+            "cut_to_m": 150,
             "max_gap_m": 40
           }
         }
@@ -508,6 +510,7 @@
     },
     {
       "id": "standard",
+      "checkpoint": true,
       "on_enter": [
         {
           "do": "give_item",

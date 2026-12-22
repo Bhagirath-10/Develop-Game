@@ -80,7 +80,7 @@
         {
           "id": "bring_things", "type": "deliver",
           "hud": { "key": "m.ch01r.o.carry", "en": "Take the bathing things to the river", "hi": "स्नान का सामान नदी तक ले जाइए" },
-          "target": "item_bathing_things", "location": "loc_hastina_steps", "radius_m": 5
+          "target": "item_bathing_things", "location": "loc_hastina_steps", "radius_m": 5, "params": { "cut_to_m": 150 }
         }
       ],
       "on_exit": [ { "do": "take_item", "item": "item_bathing_things" } ],
@@ -260,7 +260,7 @@
         {
           "id": "pot_to_kripi", "type": "deliver",
           "hud": { "key": "m.ch01r.o.kripi", "en": "Take the pot to Kripi", "hi": "घड़ा कृपी को दीजिए" },
-          "target": "item_drona_kamandalu", "location": "loc_school_kitchen", "radius_m": 3
+          "target": "item_drona_kamandalu", "location": "loc_school_kitchen", "radius_m": 3, "params": { "cut_to_m": 150 }
         }
       ],
       "on_exit": [ { "do": "take_item", "item": "item_drona_kamandalu" }, { "do": "play_dialogue", "conversation": "c_kripi" } ],
