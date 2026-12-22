@@ -192,6 +192,41 @@
           "reason": { "key": "m.ch01a.f.post", "en": "The post came down.", "hi": "खंभा गिर गया।" }
         }
       ],
+      "next": "the_cut_rope"
+    },
+    {
+      "id": "the_cut_rope",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "cutter", "npc": "npc_x_rope_cutter", "model": "townsman_rough", "location": "loc_arena_pavilion" },
+        { "do": "set_npc_task", "id": "cutter", "task": "flee" },
+        { "do": "play_dialogue", "conversation": "c_cut" }
+      ],
+      "objectives": [
+        {
+          "id": "catch_cutter",
+          "type": "follow",
+          "hud": { "key": "m.ch01a.o.cutter", "en": "The rope was cut! Catch that man", "hi": "रस्सी काटी गई! उस आदमी को पकड़िए" },
+          "target": "obj_cutter",
+          "location": "loc_suta_quarter",
+          "radius_m": 8,
+          "params": { "catch_m": 3, "lost_flag": "ch01_arena.cutter_lost" }
+        }
+      ],
+      "next": [ { "if": { "type": "flag", "flag": "ch01_arena.cutter_lost", "equals": true }, "goto": "the_seats" }, { "goto": "the_confession" } ]
+    },
+    {
+      "id": "the_confession",
+      "on_enter": [ { "do": "set_flag", "flag": "ch01_arena.caught_cutter", "value": true }, { "do": "set_npc_task", "id": "cutter", "task": "idle" } ],
+      "objectives": [
+        {
+          "id": "hear_cutter",
+          "type": "watch_cutscene",
+          "hud": { "key": "m.ch01a.o.confess", "en": "Hear what he says", "hi": "सुनिए वह क्या कहता है" },
+          "params": { "conversation": "c_confess" },
+          "show_blip": false
+        }
+      ],
       "next": "the_seats"
     },
     {
@@ -396,6 +431,47 @@
         { "speaker": "npc_o_gauri", "mood": "amused", "text": { "key": "d.ch01a.mother.5", "en": "Three of five. The kiln cracks two in five too, and we eat.", "hi": "पाँच में तीन। आवा भी पाँच में दो तोड़ता है, फिर भी हम खाते हैं।" } },
         { "speaker": "npc_o_gauri", "mood": "calm", "text": { "key": "d.ch01a.mother.6", "en": "Sit. Eat. Tonight you are my son.", "hi": "बैठो। खाओ। आज रात तुम मेरे बेटे हो।" } }
       ]
+    },
+    {
+      "id": "c_cut",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_s_takshan",
+          "mood": "angry",
+          "text": { "key": "d.ch01a.cut.1", "en": "This rope was cut! A knife did this.", "hi": "यह रस्सी काटी गई! चाकू से।" }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "urgent",
+          "text": { "key": "d.ch01a.cut.2", "en": "There! He runs for the sutas' quarter!", "hi": "वह! वह सूतों की बस्ती की ओर भाग रहा है!" }
+        }
+      ]
+    },
+    {
+      "id": "c_confess",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_rope_cutter",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch01a.confess.1",
+            "en": "Let go! A man in the prince's colours paid me.",
+            "hi": "छोड़ो! राजकुमार के रंग वाले आदमी ने पैसे दिए।"
+          }
+        },
+        {
+          "speaker": "npc_x_rope_cutter",
+          "mood": "afraid",
+          "text": { "key": "d.ch01a.confess.2", "en": "One post down, he said. Only a show spoiled.", "hi": "बस एक खंभा गिराना था। तमाशा बिगाड़ना था।" }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "angry",
+          "text": { "key": "d.ch01a.confess.3", "en": "A post on a man's head is no show.", "hi": "आदमी के सिर पर खंभा तमाशा नहीं है।" }
+        }
+      ]
     }
   ],
 
@@ -409,6 +485,11 @@
       "id": "tight_cord",
       "text": { "key": "m.ch01a.medal.cord", "en": "Keep the cord tight", "hi": "रस्सी कसी रखिए" },
       "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "slack", "value": 1 } ] }
+    },
+    {
+      "id": "caught_cutter",
+      "text": { "key": "m.ch01a.medal.cutter", "en": "Catch the rope cutter", "hi": "रस्सी काटने वाले को पकड़िए" },
+      "check": { "type": "flag", "flag": "ch01_arena.caught_cutter", "equals": true }
     }
   ],
 

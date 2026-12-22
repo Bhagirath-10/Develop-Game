@@ -1,0 +1,21 @@
+{
+ "preview_run": "51016396781",
+ "tests": [
+  {
+   "name": "world-desktop-ground-edges-town",
+   "file": "test_world.mjs",
+   "env": {
+    "WORLD_ONLY": "desktop",
+    "WORLD_PARTS": "ground,edges,town"
+   }
+  },
+  {
+   "name": "world-phone-ground-edges-town",
+   "file": "test_world.mjs",
+   "env": {
+    "WORLD_ONLY": "phone",
+    "WORLD_PARTS": "ground,edges,town"
+   }
+  }
+ ]
+}

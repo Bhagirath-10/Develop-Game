@@ -74,7 +74,14 @@
     "hurt_princes": { "key": "m.ch03_the_second_assault.tip.hurt_princes", "en": "Strike only enemy soldiers.", "hi": "केवल शत्रु सैनिकों पर वार करें।" },
     "fled": { "key": "m.ch03_the_second_assault.tip.fled", "en": "Stay with the levy.", "hi": "सेना के साथ रहें।" },
     "died": { "key": "m.ch03_the_second_assault.tip.died", "en": "Block first, then strike.", "hi": "पहले रोकें, फिर वार करें।" },
-    "kshema_down": { "key": "m.ch03_the_second_assault.tip.kshema_down", "en": "Fight beside Kshema.", "hi": "क्षेम के साथ लड़ें।" }
+    "kshema_down": { "key": "m.ch03_the_second_assault.tip.kshema_down", "en": "Fight beside Kshema.", "hi": "क्षेम के साथ लड़ें।" },
+    "gate_barred": {
+      "key": "m.ch03_the_second_assault.tip.gate_barred",
+      "en": "Stay with Bhima. Fight at the gate, fast.",
+      "hi": "भीम के साथ रहो। द्वार पर जल्दी लड़ो।"
+    },
+    "kshema_down_flank": { "key": "m.ch03_the_second_assault.tip.kshema_down_flank", "en": "Turn to the left. Keep Kshema near.", "hi": "बाएँ मुड़ो। क्षेम को पास रखो।" },
+    "killed_own": { "key": "m.ch03_the_second_assault.tip.killed_own", "en": "Fists and the spear butt only.", "hi": "केवल मुक्के और भाले का कुंदा।" }
   },
   "replay": { "allowed": true},
   "start_stage": "orders",
@@ -179,6 +186,11 @@
           "do": "set_npc_task",
           "id": "gate_guards",
           "task": "fight_player"
+        },
+        { "do": "start_timer", "timer": "gate_barred", "seconds": 180 },
+        {
+          "do": "show_hint",
+          "text": { "key": "hint.ch03s.bar", "en": "Clear the gate before they drop the bar.", "hi": "अर्गला गिरने से पहले द्वार साफ़ करो।" }
         }
       ],
       "objectives": [
@@ -221,9 +233,15 @@
             "en": "Kshema fell at the gate.",
             "hi": "क्षेम फाटक पर गिर पड़ा।"
           }
+        },
+        {
+          "id": "gate_barred",
+          "when": { "type": "timer_expired", "timer": "gate_barred" },
+          "reason": { "key": "m.ch03s.f.barred", "en": "They dropped the bar. The gate is shut.", "hi": "अर्गला गिर गई। द्वार बंद हो गया।" }
         }
       ],
-      "next": "hold_the_line"
+      "next": "hold_the_line",
+      "on_exit": [ { "do": "stop_timer", "timer": "gate_barred" } ]
     },
     {
       "id": "hold_the_line",
@@ -274,6 +292,43 @@
           "time_limit_s": 90,
           "location": "loc_kampilya_streets",
           "radius_m": 25
+        }
+      ],
+      "next": "the_flank"
+    },
+    {
+      "id": "the_flank",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "flank_1", "npc": "npc_x_spearman_white", "model": "panchala_guard", "location": "loc_kampilya_market" },
+        { "do": "spawn_npc", "id": "flank_2", "npc": "npc_x_spearman_old", "model": "panchala_guard", "location": "loc_kampilya_well" },
+        { "do": "spawn_npc", "id": "flank_3", "npc": "npc_x_spearman_tall", "model": "panchala_guard", "location": "loc_kampilya_market" },
+        { "do": "set_npc_task", "id": "flank_1", "task": "fight_player" },
+        { "do": "set_npc_task", "id": "flank_2", "task": "fight_player" },
+        { "do": "set_npc_task", "id": "flank_3", "task": "fight_player" },
+        { "do": "play_dialogue", "conversation": "c_flank" }
+      ],
+      "objectives": [
+        {
+          "id": "turn_flank",
+          "type": "defeat",
+          "hud": { "key": "m.ch03s.o.flank", "en": "Spearmen from the market side! Turn them (3)", "hi": "बाज़ार की ओर से भालेबाज़! मोड़ो (3)" },
+          "target": "obj_flank",
+          "count": 3
+        },
+        {
+          "id": "keep_line",
+          "type": "defend",
+          "hud": { "key": "m.ch03s.o.keep_line", "en": "Keep the levy line whole", "hi": "दल की पंक्ति बनाए रखो" },
+          "target": "obj_levy_line",
+          "time_limit_s": 45
+        }
+      ],
+      "fail": [
+        {
+          "id": "kshema_down_flank",
+          "when": { "type": "npc_dead", "npc": "npc_o_kshema" },
+          "reason": { "key": "m.ch03s.f.kshema2", "en": "Kshema fell in the street.", "hi": "क्षेम गली में गिर पड़ा।" }
         }
       ],
       "next": "drupada_taken"
@@ -349,6 +404,39 @@
           },
           "location": "loc_kampilya_gate",
           "radius_m": 12
+        }
+      ],
+      "next": [ { "if": { "type": "flag", "flag": "ch03.stopped_loot", "equals": true }, "goto": "stop_looters" }, { "goto": "pass" } ]
+    },
+    {
+      "id": "stop_looters",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "looter_1", "npc": "npc_x_levy_gopa", "model": "soldier", "location": "loc_kampilya_streets" },
+        { "do": "spawn_npc", "id": "looter_2", "npc": "npc_x_levy_ugra", "model": "soldier", "location": "loc_kampilya_streets" },
+        { "do": "set_npc_task", "id": "looter_1", "task": "fight_player" },
+        { "do": "set_npc_task", "id": "looter_2", "task": "fight_player" },
+        { "do": "play_dialogue", "conversation": "c_looters" }
+      ],
+      "objectives": [
+        {
+          "id": "stop_them",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch03s.o.looters",
+            "en": "Two levy men break a door. Stop them, no blades",
+            "hi": "दल के दो आदमी दरवाज़ा तोड़ रहे हैं। रोको, बिना शस्त्र"
+          },
+          "target": "obj_looter",
+          "count": 2,
+          "params": { "non_lethal": true }
+        }
+      ],
+      "fail": [
+        {
+          "id": "killed_own",
+          "when": { "type": "any", "of": [ { "type": "npc_dead", "npc": "npc_x_levy_gopa" }, { "type": "npc_dead", "npc": "npc_x_levy_ugra" } ] },
+          "reason": { "key": "m.ch03s.f.own", "en": "You killed a man of your own levy.", "hi": "तुमने अपने ही दल का आदमी मार डाला।" }
         }
       ],
       "next": "pass"
@@ -721,6 +809,33 @@
                     } ]
         }
       ]
+    },
+    {
+      "id": "c_flank",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_o_bhadra",
+          "mood": "urgent",
+          "text": { "key": "d.ch03s.flank.1", "en": "Spears on our left! From the market!", "hi": "बाएँ भाले! बाज़ार की ओर से!" }
+        }
+      ]
+    },
+    {
+      "id": "c_looters",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_levy_gopa",
+          "mood": "amused",
+          "text": { "key": "d.ch03s.looters.1", "en": "The city gave up. Its houses are ours.", "hi": "नगर हार गया। इसके घर हमारे हैं।" }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "stern",
+          "text": { "key": "d.ch03s.looters.2", "en": "The prince said spare them. Put it down.", "hi": "राजकुमार ने कहा छोड़ दो। नीचे रखो।" }
+        }
+      ]
     }
   ],
   "medals": [
@@ -759,6 +874,11 @@
           }
         ]
       }
+    },
+    {
+      "id": "stopped_looters",
+      "text": { "key": "m.ch03s.medal.looters", "en": "Stop the levy men from looting", "hi": "दल के लोगों को लूट से रोको" },
+      "check": { "type": "objective_done", "objective": "stop_them" }
     }
   ],
   "rewards": {
