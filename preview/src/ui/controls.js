@@ -215,7 +215,9 @@ export class Controls {
       for (const [id, t] of this.upIds) if (now - t > 5000) this.upIds.delete(id);
       // the click carries the touch's pointer id (Chrome); without one, a click soon after a button's touch
       const mine = e.pointerId !== undefined && e.pointerId > 0 ? this.upIds.has(e.pointerId) : this.lastUp && now - this.lastUp < 900;
-      if (!mine || (e.target.closest && e.target.closest('.hc-btn'))) return;
+      // (a button that acts on the press, data-down, does nothing with a click; the letters' leaf and other buttons that
+      // act on the click are not theirs: one slid under the finger, and the whistle opened the letters)
+      if (!mine || (e.target.closest && e.target.closest('.hc-btn[data-down]'))) return;
       this.upIds.delete(e.pointerId); this.lastUp = 0; e.preventDefault(); e.stopImmediatePropagation();
     }, true);
     this.wheel.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') this.wheelPoint(e.clientX, e.clientY); });
