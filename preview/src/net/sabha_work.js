@@ -15,7 +15,7 @@ const lazy = (make) => { let x = null; return () => x || (x = make()); };
 const el = (cls, parent, text) => { const e = document.createElement('div'); e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
 // he bends to his work: the arms and the back of the pose "tend", without its knees
 const { armR, armL, spine } = ACTS.tend.pose; MOVES.sabha_hands = { armR, armL, spine: [0, 0.55, 0] };
-const HERDSMAN = { body: ['o_armoury_master', 'p_sainik'], cloth: { Dhoti: [0.62, 0.58, 0.48], Uttariya: [0.4, 0.3, 0.15], Sash: [0.3, 0.2, 0.1] } };
+const HERDSMAN = { body: ['p_bhanu', 'o_armoury_master', 'p_sainik'], cloth: { Dhoti: [0.62, 0.58, 0.48], Uttariya: [0.4, 0.3, 0.15], Sash: [0.3, 0.2, 0.1] } };
 const TILT = 0.17;                  // the cart leans on the side of the wheel that is off
 
 const puff = lazy(() => { const cv = document.createElement('canvas'); cv.width = cv.height = 64; const g = cv.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.5, 'rgba(255,255,255,0.45)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(cv); });

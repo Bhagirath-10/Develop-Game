@@ -415,7 +415,7 @@ async function coop(kind) {
   const by = (id) => ({ [ids.A]: A, [ids.B]: B, [ids.C]: C })[id], job = (k, n = 0) => work() && [...work().jobs.values()].find((j) => j.kind === k && j.k >= n), taken = new Set(), saw = {};
   const MOMENTS = {
     call: () => { const D = work() && work().call; return D && !D.on && by(D.to); }, duel: () => { const D = work() && work().call; return D && D.on && room.now() - D.onT > 4000 && by(D.to); }, duel_seen: () => { const D = work() && work().call; return D && D.on && room.now() - D.onT > 6000 && (D.to === ids.A ? B : A); },
-    wheel: () => job('wheel', 0.15) && B, fire: () => job('fire') && A, pot: () => { const p = [...room.players.values()].find((x) => x.pot); return p && by(p.id); }, free: () => job('free', 0.1) && B,
+    wheel: () => job('wheel', 0.15) && B, fire: () => job('fire') && A, pot: () => { const p = [...room.players.values()].find((x) => x.pot); return p && by(p.id); }, free: () => job('free', 0.1) && B, pour: () => { const f = job('fire'), p = f && [...room.players.values()].find((x) => x.pot && d2(x.p, f.p) < 6); return p && by(p.id); },
   };
   const moments = async () => { for (const [k, f] of Object.entries(MOMENTS)) { if (taken.has(k)) continue; const P = f(); if (!P) continue; taken.add(k); saw[k] = await P.E(() => ({ ...window.__preview.game._game.sabha.hands.info(), ask: !!document.querySelector('.sb-ask.on') })); await P.shot(`${kind}_${k}`, k); } };
   // look on: what the server says 5 times a second, how it stands on the pages every second or two, till fn is true
