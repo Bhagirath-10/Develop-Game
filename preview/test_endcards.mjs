@@ -251,6 +251,11 @@ async function partPhone() {
     const w = await E(() => { const r = (el) => (el ? el.getBoundingClientRect().toJSON() : null); return { wheel: r(document.getElementById('ob6')), line: r(document.querySelector('#ob6 span')), choices: [...document.querySelectorAll('.g-choice')].map(r), kbd: !!document.querySelector('.g-choices kbd, #ob6 kbd') }; });
     check(`phone ${tag}: the wheel in view, above the answers, nothing overlaps, no key letters`, inView(w.wheel, W, H) && inView(w.line, W, H) && w.choices.length >= 2 && w.choices.every((c) => !overlap(c, w.wheel)) && !w.kbd, w);
     await shot(`02_wheel_${tag}`);
+    // a long objective (ch10's potter: two lines on a small phone): the wheel is not on it
+    await E(() => window.__preview.game._game.hud.setObjective('A potter has a stone in his hand and his eyes on the balcony.')); await sleep(1500); await frames(2);
+    const w2 = await E(() => { const o = document.querySelector('.g-objective'), q = document.getElementById('ob6'); const r = (el) => el.getBoundingClientRect().toJSON(); return { wheel: r(q), obj: getComputedStyle(o).visibility === 'hidden' ? null : r(o), row: q.classList.contains('row') }; });
+    check(`phone ${tag}: the wheel stands clear of a long objective`, inView(w2.wheel, W, H) && (!w2.obj || !overlap(w2.obj, w2.wheel)), w2);
+    await shot(`02b_wheel_long_${tag}`);
     await E(() => { const g = window.__preview.game._game; g.choose(g.choice.choiceIds[0]); });
     await waitFor(`phone ${tag}: the wheel goes`, async () => !(await S()).wheel.on, 30000);
     await E(() => { const g = window.__preview.game._game; if (g.runner.busy) g.runner.quit(); g.hud.failScreen(null); g.passResult = null; g.passShown = false; });
