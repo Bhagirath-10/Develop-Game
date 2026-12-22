@@ -24,7 +24,7 @@ const T = {
     how_p_sainik: 'Bow, sword and shield: he is the best in a fight.',
     how_p_bhanu: 'Horses and chariots obey him. Focus slows time in the saddle.',
     how_p_vasanti: 'Few notice her. Come from behind and take a man down.',
-    at_stables: 'At the royal stables', at_lane: "In the charioteers' lane", at_gate: 'At the palace gate', at_steps: 'On the river steps', at_lodging: 'At the lodging', at_left: 'Where you left', here: 'Here',
+    at_stables: 'At the royal stables', at_lane: "In the charioteers' lane", at_gate: 'At the palace gate', at_steps: 'On the river steps', at_lodging: 'At the lodging', at_left: 'Where you left off', here: 'Here',
     k_heroes: 'Hero wheel (hold)', focus: 'Focus',
   },
   hi: {

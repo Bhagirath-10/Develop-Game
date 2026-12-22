@@ -32,7 +32,8 @@ export class Heroes {
   // c: { world, state, camera }
   constructor(g, h, c) {
     Object.assign(this, { g, h, c });
-    this.active = FIRST; this.bodyId = g.c.hero.c.id; this.recs = {};
+    this.active = FIRST; this.bodyId = this.body0 = g.c.hero.c.id;       // body0: another one in his place (?hero=, the tests)
+    this.recs = {};
     this.bodyP = null; this.tok = 0; this.flight = null; this.figures = new Map(); this.leftIn = {}; this.switches = 0;
     this.focus = null; this.focusMeter = 100; this.log = []; this.times = []; this.lastAuto = 0; this.metT = 0;
     this.wheel = new HeroWheel({ items: () => this.wheelItems(), word: (k) => this.w(k), lang: () => this.lang(), choose: (id) => this.go(id), device: () => h.input.device });
@@ -111,7 +112,7 @@ export class Heroes {
   prepare(id) { const ch = this.charOf(id); if (!ch || id === this.bodyId || this.prepared === id) return; this.prepared = id; Promise.resolve(this.g.c.prepareCharacter(this.g.c.base + ch.glb, ch.colours)).catch(() => { this.prepared = null; }); }
   // the active hero's body, worn; gate: a promise to wait for before it is put on (the camera is up)
   wearBody(gate = null) {
-    const id = this.active, tok = ++this.tok; const t0 = performance.now();
+    const id = this.active === FIRST ? this.body0 : this.active, tok = ++this.tok; const t0 = performance.now();
     const p = (async () => {
       const ch = this.charOf(id); let rig = null;
       if (id !== this.bodyId && ch) try { rig = await this.g.c.loadCharacter(this.g.c.base + ch.glb, ch.colours); } catch (e) { this.note(`body ${id}: ${e.message}`); }
@@ -125,7 +126,7 @@ export class Heroes {
         rig.root.position.y = -rig.footY; rig.isHero = true; hero.obj.add(rig.root); hero.obj.remove(old.root); old.isHero = false; releaseBody(old);
         hero.rig = rig; hero.c = ch; this.bodyId = id; h.clipNow = null;
       }
-      w.size = this.bodyId === FIRST ? 1 : (hero.rig.height || HEIGHT0) / HEIGHT0;
+      w.size = this.bodyId === this.body0 ? 1 : (hero.rig.height || HEIGHT0) / HEIGHT0;
       this.g.hud.heroColour = HERO[this.active].hex;
       w.init(); this.prepared = null;
       return true;
@@ -178,7 +179,7 @@ export class Heroes {
     } else if (f.phase === 'over') {
       const k = P.pan ? ease(f.t / P.pan) : 1; const at = { x: A.x + (B.x - A.x) * k, y: A.y + (B.y - A.y) * k };
       out = this.above(at, f.hero0, P.height, f.yaw);
-      if (f.t >= P.pan + 0.25 && (f.ready || f.t > 45)) { f.phase = 'down'; f.t = 0; f.marks.down = now - f.t0; f.yaw1 = s.camYaw; if (f.fade) this.wheel.dark.classList.remove('on'); }
+      if (f.t >= P.pan + (f.first ? 1.8 : 0.25) && (f.ready || f.t > 45)) { f.phase = 'down'; f.t = 0; f.marks.down = now - f.t0; f.yaw1 = s.camYaw; if (f.fade) this.wheel.dark.classList.remove('on'); }
     } else {
       const k = f.t / P.down, a = this.above(B, s.pos.y, P.height, f.yaw), b = this.below();
       out = { pos: a.pos.lerp(b.pos, ease(k)), look: a.look.lerp(b.look, ease(Math.max(0, k * 1.5 - 0.5))) };
@@ -189,7 +190,8 @@ export class Heroes {
   endFlight() {
     const f = this.flight; if (!f) return;
     this.flight = null; this.g.camOverride = null; document.body.classList.remove('hs-fly'); this.wheel.dark.classList.remove('on');
-    clearTimeout(this.wheel.cardT); this.wheel.cardT = setTimeout(() => this.wheel.cardOff(), f.first ? 4500 : 1600);
+    // the card goes; at once where somebody speaks or a card of the story is up (it stands in the same place)
+    clearTimeout(this.wheel.cardT); this.wheel.cardT = setTimeout(() => this.wheel.cardOff(), this.g.hud.render.sub || this.g.cine || (this.g.hud.cardLeft || 0) > 0 ? 0 : f.first ? 3500 : 1400);
     f.up(); const all = performance.now() - f.t0;
     this.times.push({ id: f.id, ms: Math.round(all), top: Math.round(f.marks.top || 0), ready: Math.round(f.marks.ready || 0), down: Math.round(f.marks.down || 0), read: this.readMs, km: Math.round(f.plan.km * 1000) / 1000 }); if (this.times.length > 60) this.times.shift();
     if (f.done) f.done();
@@ -408,7 +410,7 @@ export class Heroes {
     on(h, 'move', (f, dt) => {
       const r = f(dt);
       if (this.wheel.open) { this.holdWheel(); h.timeScale = Math.min(h.timeScale, SWITCH.wheelTime); } else if (this.focus) h.timeScale = Math.min(h.timeScale, FOCUS.time);
-      const c = g.c.hero.rig; if (this.bodyId !== FIRST && c && !h.view.first) this.c.state.camLift += (c.height - HEIGHT0) * 0.93;
+      const c = g.c.hero.rig; if (this.bodyId !== this.body0 && c && !h.view.first) this.c.state.camLift += (c.height - HEIGHT0) * 0.93;
       return r;
     });
     on(h, 'update', (f, dt, real = dt) => { const r = f(dt, real); me.tick(real); return r; });
@@ -423,7 +425,7 @@ export class Heroes {
       if (this.focusShown() && !h.bow.aiming) L.third = ['sfocus', 'dhyana', this.w('focus')];
       if (this.count() > 1 && !g.runner.busy && !h.mount.riding && !h.mount.driving && (innerWidth >= 740 || c.trayOpen)) L.heroes = ['heroes', 'heroes', this.w('button')];
     });
-    on(h, 'key', (f, e) => { const r = f(e); return r || (this.count() > 1 && /^(F5|F6|F7|AltLeft|AltRight)$/.test(e.code)) || (e.code === 'CapsLock' && this.canFocus()); });
+    on(h, 'key', (f, e) => { const r = f(e); return r || this.wheel.open || (this.count() > 1 && /^(F5|F6|F7|AltLeft|AltRight)$/.test(e.code)) || (e.code === 'CapsLock' && this.canFocus()); });
     on(h, 'back', (f) => { if (this.wheel.open) { this.wheel.show(false); return true; } return f(); });
   }
   focusShown() { return this.canFocus() && (this.focus || this.focusMeter >= 8); }

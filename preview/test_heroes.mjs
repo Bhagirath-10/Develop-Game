@@ -64,9 +64,9 @@ try {
     await wait('up', () => window.__preview.heroes.state().flying !== 'up'); await shot('change_2_top', 1);
     await wait('down', () => ['down', null].includes(window.__preview.heroes.state().flying)); await shot('change_3_down', 1);
     await landed(); s = await hs();
-    check('his body, his goad and dagger', s.body === 'p_bhanu' && s.attached.belt_dagger === 'dagger' && s.attached.belt_goad === 'goad' && !s.attached.waist && s.height < 1.75, { body: s.body, height: s.height, attached: s.attached });
+    check('his body, his goad and dagger', s.body === 'p_bhanu' && s.attached.belt_dagger === 'dagger' && s.attached.belt_goad === 'goad' && !s.attached.waist && Math.abs(s.height - 1.72) < 0.08, { body: s.body, height: s.height, attached: s.attached });
     check('the change is logged', s.times.length === 1, s.times); report.numbers.mission_change = s.times[0];
-    await shot('mission_bhanu_scene');
+    await sleep(600); await shot('mission_bhanu_scene');
     // the speaker, the mission's things, a retry
     const say = await E(() => { const g = window.__preview.game._game; return { hero: g.hud.name(g.hub.world.heroId), goad: g.items.get('item_drivers_goad'), acting: g.runner.ctx.heroId }; });
     check('lines of the hero are his; the loadout is with him', /Bhanu|भानु/.test(say.hero) && say.goad === 1 && say.acting === 'p_bhanu', say);
@@ -84,7 +84,7 @@ try {
     await chapter(4); await E(() => window.__preview.game._game.flags.delete('hero.met.p_vasanti'));
     await start('ch04_words_in_a_strange_tongue'); await landed(); s = await hs();
     check('a Vasanti mission of chapter 4', s.active === 'p_vasanti' && s.body === 'p_vasanti' && s.height < 1.68, { body: s.body, height: s.height, card: s.card });
-    await shot('mission_vasanti_scene');
+    await sleep(600); await shot('mission_vasanti_scene');
     const p = await E(() => window.__preview.heroes.play()); check('her hands are quicker, she is seen from less far', p.choke === 1.2 && p.seen === 0.75 && p.seeM < 35, p);
     await E(() => { const g = window.__preview.game._game; g.runner.failMission('test', 'Test', false); }); await wait('the fail card', () => !!window.__preview.game.state().fail);
     await E(() => { const g = window.__preview.game._game; g.hud.failScreen(null); g.failInfo = null; g.runner.restart(); }); s = await hs(); check('Restart: still Vasanti', s.active === 'p_vasanti' && s.body === 'p_vasanti'); await quit();
@@ -159,6 +159,17 @@ try {
         await put(slot, code.replace('SLOT', slot)); await E((x) => window.__preview.ui.loadSlot(x), slot); await wait('play again', () => window.__preview.ui.mode() === 'play'); s = await hs();
         check(`${what}: loads on the Sainik, nothing of his lost`, s.active === 'p_sainik' && s.body === 'p_sainik' && s.money === 11 && s.items.item_curd === 1 && s.dharma === 1 && (slot !== 'manual_04' || (/item_sword_iron/.test(s.arms) && /"arrows":9/.test(s.arms))), { active: s.active, money: s.money, arms: s.arms });
       }
+      // an old save inside a mission of Bhanu's (it was played with the Sainik then): it goes on as Bhanu, the Sainik keeps his
+      await E(() => window.__preview.ui.loadSlot('manual_03')); await wait('play again', () => window.__preview.ui.mode() === 'play'); await start('ch02_race_for_anga'); await E(() => window.__preview.heroes.settle());
+      await E(() => { const g = window.__preview.game._game; g.runner.dialogue.stopAll(); g.endCine(true); g.runner.enterStage('night_check'); });
+      await E(() => window.__preview.ui.saveTo('manual_07')); await E(() => window.__preview.ui.loadSlot('manual_07')); await wait('play again', () => window.__preview.ui.mode() === 'play'); s = await hs();
+      const st = () => E(() => { const g = window.__preview.game._game; return { stage: g.runner.ctx && g.runner.ctx.stageId, goad: g.items.get('item_drivers_goad') || 0, sainik: window.__preview.heroes.rec('p_sainik') }; });
+      let q = await st(); check('a save inside his mission: Bhanu, at the checkpoint', s.active === 'p_bhanu' && s.body === 'p_bhanu' && q.stage === 'night_check' && q.goad >= 1 && q.sainik.money === 11, { active: s.active, stage: q.stage, goad: q.goad, sainik: q.sainik && q.sainik.money });
+      await E(() => { const k0 = Object.keys(localStorage).find((k) => k.endsWith('save.manual_07')); const v = JSON.parse(localStorage.getItem(k0)); const h = v.body.heroes.p_sainik; h.inventory.push({ id: 'item_drivers_goad', count: 1 }); h.position = v.body.heroes.p_bhanu.position;
+        for (const k of ['kit', 'arms', 'left_at', 'prana', 'kings_men']) delete h[k]; v.body.heroes = { p_sainik: h }; v.header.active_hero = 'p_sainik'; v.header.slot = 'manual_08'; const c = v.body.missions.active.checkpoint; for (const k of ['hero', 'switches', 'rec', 'others']) delete c[k]; delete v.checksum; localStorage.setItem(k0.replace('manual_07', 'manual_08'), JSON.stringify(v)); });
+      await E(() => window.__preview.ui.loadSlot('manual_08')); await wait('play again', () => window.__preview.ui.mode() === 'play'); s = await hs(); q = await st();
+      check('an old save inside his mission: it goes on as Bhanu, the Sainik keeps what is his', s.active === 'p_bhanu' && s.body === 'p_bhanu' && q.stage === 'night_check' && q.goad >= 1 && q.sainik.money === 11 && q.sainik.items.item_curd === 1 && !q.sainik.items.item_drivers_goad, { active: s.active, stage: q.stage, goad: q.goad, sainik: q.sainik && { money: q.sainik.money, items: q.sainik.items } });
+      await quit();
     }
     await E(() => window.__preview.heroes.fly(true));
   }
