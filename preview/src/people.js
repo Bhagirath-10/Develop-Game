@@ -404,13 +404,20 @@ function copyBody(src) {
 // a person taken out of the world: his bones' picture on the graphics card goes (made again if he comes back)
 export function releaseBody(rig) { if (rig && rig.root) rig.root.traverse((o) => { if (o.isSkinnedMesh && o.skeleton) o.skeleton.dispose(); }); }
 
-export async function loadCharacter(url, colours) {
+// read a character in without anybody wearing it yet (src/game/preload.js)
+export async function prepareCharacter(url, colours) { const e = entryOf(url, colours); await e.ready; e.used = performance.now(); }
+export const bodiesKept = () => KEEP();
+function entryOf(url, colours) {
   let e = store.get(url);
   if (!e) {
     e = { url, copies: new Set(), used: performance.now(), body: null, ready: null }; store.set(url, e); bodies.loads++;
     e.ready = readBody(url, colours).then((b) => { e.body = b; return b; });
     e.ready.catch(() => store.delete(url));
   }
+  return e;
+}
+export async function loadCharacter(url, colours) {
+  const e = entryOf(url, colours);
   const src = await e.ready; e.used = performance.now(); bodies.copies++;
   const { root, far } = copyBody(src); const clips = src.clips;
   const rig = dressRig(root, far, clips); e.copies.add(new WeakRef(rig)); tidy();

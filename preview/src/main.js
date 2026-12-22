@@ -4,7 +4,7 @@ import { crownLimit } from './game/player/mountcollide.js';
 import * as THREE from 'three';
 import { setSight, SIGHT } from './render/sightcut.js';
 import { World } from './world.js';
-import { loadCharacter as loadBody, pose, Labels, setClip, turnHead, bodies } from './people.js';
+import { loadCharacter as loadBody, pose, Labels, setClip, turnHead, bodies, prepareCharacter, bodiesKept } from './people.js';
 import { startGame, MISSION_CHARS } from './game/game.js';
 import { Look, TIMES } from './render/look.js';
 import { TIERS, RQ, pickTier, FpsGovernor, DynamicRes, StepWatch, isPhoneAgent, isSoftwareGl, probeGpu, gpuStep, phoneTier, MAX_STEP, BATTERY } from './render/quality.js';
@@ -334,7 +334,7 @@ async function boot() {
   if (GAME) {
     progress(0.95, loadW('story'));
     game = await startGame({ world, scene, camera, renderer, state, manifest, hero, freeSpot, loadCharacter, base: BASE, params: P, canvas, setTime, TIMES, looks,
-      walkers: () => npcs, bodyHere: (id) => content.bodyHere(id, manifest, BASE), wallAhead, treeAt, labels,      // the hero's own collision (tile colliders, tree trunks), reused for the mission's people
+      walkers: () => npcs, prepareCharacter, bodiesKept, bodyHere: (id) => content.bodyHere(id, manifest, BASE), wallAhead, treeAt, labels,      // the hero's own collision (tile colliders, tree trunks), reused for the mission's people
       // the one place that moves a mission person's body (people.js may change how characters are animated)
       animate: (rig, phase, amount, breath) => pose(rig, phase, amount, breath) });
     api.game = game.testApi();

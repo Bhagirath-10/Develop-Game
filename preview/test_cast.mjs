@@ -188,6 +188,30 @@ if (PARTS.includes('page')) {
       return { same_mesh: a[0].geometry === b[0].geometry, own_bones: a[0].skeleton !== b[0].skeleton, own_dye: a[0].material !== b[0].material, kept: window.__preview.bodies && window.__preview.bodies.kept }; });
     check('two alike share their meshes and have their own bones and dyes', share && share.same_mesh && share.own_bones && share.own_dye, share);
   }
+  // a name only over a body that can be seen: three foes whose bodies come late, then one behind a wall
+  if (k === 1) {
+    const lab = await E(async () => {
+      const g = window.__preview.game._game; for (const n of [...g.npcs.values()]) if (/^line_/.test(n.id)) g.despawnNpc(n.id);
+      const keep = g.c.loadCharacter; let go; const gate = new Promise((ok) => { go = ok; }); g.c.loadCharacter = async (...a) => { await gate; return keep(...a); };
+      const y = g.state.yaw; const V = g.heroF0().constructor; const ids = ['x_spearman_tall', 'x_archer_red', 'x_torchman_axe'].map((x, i) => {
+        const id = g.spawnNpc({ npcId: 'npc_' + x, model: 'panchala_guard', localId: x, entityId: 'late_' + i, task: 'fight_player' }); const n = g.npcs.get(id);
+        g.placeNpc(n, g.onGround(g.heroF0().add(new V(Math.sin(y) * 5 + Math.cos(y) * (i - 1) * 1.4, 0, Math.cos(y) * 5 - Math.sin(y) * (i - 1) * 1.4)))); return id; });
+      const wait = (ms) => new Promise((ok) => setTimeout(ok, ms)); const frames = async (n) => { const f = window.__preview.frames; while (window.__preview.frames < f + n) await wait(30); };
+      const shown = () => ids.map((id) => { const el = g.tags.get(id); const n = g.npcs.get(id); return { label: !!el && el.style.display === 'block', body: !!(n && n.loaded && n.rig) }; });
+      const hp0 = g.sys.heroHp; await frames(12); await wait(2500); await frames(3); const before = shown(), hp1 = g.sys.heroHp;
+      g.c.loadCharacter = keep; go(); for (let i = 0; i < 1200 && !ids.every((id) => g.npcs.get(id).loaded); i++) await wait(100);
+      for (const id of ids) g.npcs.get(id).task = null; await frames(6); await wait(1200); await frames(3); const after = shown();
+      for (const id of ids) g.despawnNpc(id); return { before, after, struck: hp0 !== hp1 };
+    });
+    check('no name over a place where the body has not come yet, and he strikes nobody', lab.before.every((x) => !x.label && !x.body) && !lab.struck, lab);
+    check('his name comes with his body', lab.after.every((x) => x.body) && lab.after.some((x) => x.label), lab.after);
+    const wall = await E(async () => {
+      const g = window.__preview.game._game; const id = g.spawnNpc({ npcId: 'npc_a_townsman', model: 'townsman', entityId: 'behind' }); const n = g.npcs.get(id);
+      for (let i = 0; i < 1200 && !n.loaded; i++) await new Promise((ok) => setTimeout(ok, 100));
+      const keep = g.lineOfSight; g.lineOfSight = () => false; n.sightT = 0; const no = g.inSight(n); g.lineOfSight = () => true; n.sightT = 0; const yes = g.inSight(n); g.lineOfSight = keep; g.despawnNpc(id); return { no, yes };
+    });
+    check('no name on a wall for the man behind it', wall.no === false && wall.yes === true, wall);
+  }
   check('no page error', !P.errors.length, P.errors.slice(0, 5));
   await P.ctx.close(); server.close();
 }

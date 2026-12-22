@@ -11,6 +11,7 @@ import { ArrowFlight, aimDirection, strawTarget, woodenBird, arrowMesh } from '.
 import { MissionWorld, STAND_Y } from './systems.js';
 import { cast, castFor } from './cast.js';
 import { BodySwap } from './swap.js';
+import { Preload } from './preload.js';
 import { releaseBody } from '../people.js';
 import { Autopilot } from './autopilot.js';
 import { propLook, hideDriven } from './prop_looks.js';      // a mission's chariot or cart, not a box
@@ -153,6 +154,7 @@ class Game {
     this.heat = new Heat(this);          // the wanted level and the town watch (player/heat.js)
     this.runner = new MissionRunner(hub, { [mission.id]: mission });
     // the page follows the mission that is started (its people, places and screens); this.def is that mission's file
+    this.preload = new Preload(this);    // the people of the next stages, read in ahead (preload.js)
     const start0 = this.runner.start.bind(this.runner);
     this.runner.start = (id) => { if (this.runner.state === 'idle' && this.runner.missions[id]) this.def = this.runner.missions[id]; return start0(id); };
     if (this.campaignMode) {
@@ -1176,7 +1178,7 @@ class Game {
     const wanted = this.talkTargets();
     let best = null, bs = 1e9;
     for (const n of this.npcs.values()) {
-      if (n.gone) continue; const to = flat(n.pos).sub(flat(hero)); const d = to.length(); if (d > max) continue;
+      if (n.gone || !n.loaded || n.retired) continue; const to = flat(n.pos).sub(flat(hero)); const d = to.length(); if (d > max) continue;
       if ((n.down || n.dead || n.task === 'fight_player' || n.task === 'flee') && !wanted.has(n.npcId) && !wanted.has(n.localId)) continue;   // no Talk to one who fights, runs or lies down
       const score = d + (1 - fwd.dot(to.normalize())) * 0.8 - (wanted.has(n.npcId) || wanted.has(n.localId) ? 1.5 : 0);
       if (score < bs) { bs = score; best = n; }
@@ -1404,6 +1406,15 @@ class Game {
     el.style.display = show ? 'block' : 'none';
     this.placeLabelName = name; this.placeLabelShown = show;
   }
+  // is his body on the screen: loaded, shown, and no wall between (looked at now and then; no name floats over an empty
+  // place while the body loads, or on the wall he stands behind)
+  inSight(n) {
+    const now = performance.now(); if (n.sightT && now < n.sightT) return n.sight;
+    n.sightT = now + 350 + Math.random() * 150;
+    const solid = n.animalObj || (n.rig ? n.rig.root : n.obj); let up = solid; while (up && up !== n.obj.parent) { if (!up.visible) return (n.sight = false); up = up.parent; }
+    const cam = this.camera.position; const h = this.headOf(n);
+    return (n.sight = this.lineOfSight(cam, h) || this.lineOfSight(cam, h.add(V(0, -0.8, 0))));
+  }
   // names over the mission's people close by, the stealth eye, and (in the debug view, I) the stand-in note: a player
   // never sees a word of the build
   updateTags() {
@@ -1413,7 +1424,7 @@ class Game {
       let el = this.tags.get(n.id);
       if (!el) { el = document.createElement('div'); el.className = 'label g-tag'; box.appendChild(el); this.tags.set(n.id, el); el.dataset.npc = n.npcId; }
       const p = this.headOf(n).add(V(0, 0.35, 0)); const dist = p.distanceTo(cam.position); p.project(cam);
-      const show = !this.cine && !this.failInfo && !(bub && bub.has('mission:' + n.id)) && dist < 22 && p.z < 1 && p.z > -1 && Math.abs(p.x) < 1.1 && Math.abs(p.y) < 1.1 && !inTopBand((-p.y * 0.5 + 0.5) * h) && !inFeed((p.x * 0.5 + 0.5) * w, (-p.y * 0.5 + 0.5) * h);
+      const show = n.loaded && !n.retired && !this.cine && !this.failInfo && !(bub && bub.has('mission:' + n.id)) && dist < 22 && p.z < 1 && p.z > -1 && Math.abs(p.x) < 1.1 && Math.abs(p.y) < 1.1 && !inTopBand((-p.y * 0.5 + 0.5) * h) && !inFeed((p.x * 0.5 + 0.5) * w, (-p.y * 0.5 + 0.5) * h) && this.inSight(n);
       el.style.display = show || n.meter > 0 ? 'block' : 'none';
       if (!show && !(n.meter > 0)) continue;
       const html = `${this.hud.name(n.npcId)}${n.standIn && document.body.classList.contains('debug') ? ' <small>· stand-in</small>' : ''}` + (n.meter > 0 ? `<i class="eye" style="--m:${n.meter.toFixed(2)}"></i>` : '');
