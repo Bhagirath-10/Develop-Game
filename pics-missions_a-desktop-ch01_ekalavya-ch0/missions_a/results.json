@@ -1,0 +1,102 @@
+[
+ {
+  "name": "ch01_ekalavya: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch01_ekalavya: reaches its new stages the_boar",
+  "ok": true
+ },
+ {
+  "name": "ch01_ekalavya: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch03_march_of_the_levy: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch03_march_of_the_levy: reaches its new stages the_torch, second_wave",
+  "ok": true
+ },
+ {
+  "name": "ch03_march_of_the_levy: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch03_the_second_assault: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch03_the_second_assault: reaches its new stages the_flank, stop_looters",
+  "ok": true
+ },
+ {
+  "name": "ch03_the_second_assault: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch04_purochanas_mule_car: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch04_purochanas_mule_car: reaches its new stages closed_mouths",
+  "ok": true
+ },
+ {
+  "name": "ch04_purochanas_mule_car: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch05_karna_at_the_bow: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch05_karna_at_the_bow: reaches its new stages the_wheel_men",
+  "ok": true
+ },
+ {
+  "name": "ch05_karna_at_the_bow: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch05_the_bow_contest: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch05_the_bow_contest: reaches its new stages the_stampede",
+  "ok": true
+ },
+ {
+  "name": "ch05_the_bow_contest: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch06_picket_at_the_fire: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch06_picket_at_the_fire: reaches its new stages wind_turns",
+  "ok": true
+ },
+ {
+  "name": "ch06_picket_at_the_fire: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch06_race_of_the_new_city: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch06_race_of_the_new_city: reaches its new stages ashus_grooms",
+  "ok": true
+ },
+ {
+  "name": "ch06_race_of_the_new_city: no page error",
+  "ok": true
+ },
+ {
+  "name": "no page errors",
+  "ok": true
+ }
+]
