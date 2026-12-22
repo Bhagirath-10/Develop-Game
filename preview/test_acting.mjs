@@ -66,7 +66,7 @@ async function open(ctxOpts) {
   page.setDefaultTimeout(240000);
   page.on('pageerror', (e) => R.errors.push(String(e)));
   page.on('console', (m) => { if (m.type() === 'error') R.console.push(m.text()); });
-  await page.goto(`http://127.0.0.1:${server.address().port}/?q=low`, { waitUntil: 'load' });
+  await page.goto(`http://127.0.0.1:${server.address().port}/?q=${ctxOpts.isMobile ? "phone" : "low"}`, { waitUntil: 'load' });
   await page.waitForFunction(() => window.__preview && (window.__preview.ready || window.__preview.errors.length), null, { timeout: 300000 * SLOW });
   await page.waitForFunction(() => window.__preview.hero && window.__preview.game && window.__preview.game.acting, null, { timeout: 60000 * SLOW });
   const E = (fn, a) => page.evaluate(fn, a);
@@ -256,6 +256,7 @@ if (want('desk') || want('phone') || want('beasts')) {
       await scene(P, 'phone');
       await beasts(P, 'phone');
       const caps = await P.E(() => { const A = window.__preview.game._game.acting; return { ...A.caps, phone: A.phone }; });
+      check('phone: the page runs on the phone tier', !!caps.phone, caps);
       check('phone: horses and chariots under people are capped (2 and 1 on the phone tier, 6 and 3 else)', caps.phone ? caps.horse === 2 && caps.chariot === 1 : caps.horse === 6 && caps.chariot === 3, caps);
       await P.ctx.close();
     }
