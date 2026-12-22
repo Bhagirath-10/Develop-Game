@@ -157,6 +157,16 @@ async function firstLaunch(S, name) {
 }
 
 // ------------------------------------------------------------------ a pass, then the next story mission on the map
+// seen on the screen within a bounded time (one_text.js: one text at a time, so a line may come a little later):
+// the feed's lines, the last feed line, the teaser card; waits up to `gameS` seconds of play; the queue when it is not seen
+async function seen(P, test, gameS = 20) {
+  const look = () => P.E(() => { const g = window.__preview.game._game; const q = (g.oneText && g.oneText.q) || [];
+    return { simT: g.simT, feed: [...document.querySelectorAll('.g-feedline')].map((x) => x.textContent), last: g.hud.lastConsequence || '', teaser: g.hud.lastTeaser || null,
+      waiting: q.map((x) => (x.k === 'teaser' ? 'teaser:' + ((x.info && x.info.title) || '') : String(x.html || '').replace(/<[^>]+>/g, ''))), one: g.oneText ? g.oneText.state() : null }; });
+  let s = await look(); const t0 = s.simT, end = Date.now() + 300000 * (process.env.CI ? 3 : 1);
+  while (!test(s) && s.simT - t0 < gameS && Date.now() < end) { await P.E(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); await new Promise((r) => setTimeout(r, 150)); s = await look(); }
+  return { ok: !!test(s), waited_s: Math.round((s.simT - t0) * 10) / 10, feed: s.feed, last: s.last, teaser: s.teaser, waiting: s.waiting, one: s.one };
+}
 async function teaserAndMap(P, name) {
   const { E, page } = P;
   const a = await P.play({ count: 1 }, 'chapter 1, first mission');
@@ -165,9 +175,11 @@ async function teaserAndMap(P, name) {
     .then(() => check(`${name}: the next story mission's giver blip appears (ch01_ekalavya, gold)`, true))
     .catch(async () => check(`${name}: the next story mission's giver blip appears (ch01_ekalavya, gold)`, false, await P.cam()));
   const title = await E(() => window.__preview.game._game.text(window.__preview.game._game.campaign.defs.get('ch01_ekalavya').title));
-  await page.waitForFunction((t) => window.__preview.game.campaign().state().teaser === t, title, { timeout: 120000 }).catch(() => {});      // (one text at a time, src/game/one_text.js: the town and the first lessons come before it)
+  await page.waitForFunction((t) => window.__preview.game.campaign().state().teaser === t, title, { timeout: 30000 }).catch(() => {});
   const st = await P.cam();
-  check(`${name}: a teaser card names it ("${title}")`, st.teaser === title, st.teaser);
+  // (the teaser waits for 20 s of freedom after the town opens: then it must be seen)
+  const tz = st.teaser === title ? { ok: true } : await seen(P, (x) => x.teaser === title, 45);
+  check(`${name}: a teaser card names it ("${title}")`, tz.ok, tz);
   check(`${name}: the "Next" line points at it`, /Next/.test(st.next_line || ''), st.next_line);
   const side = st.blips.filter((b) => b.kind === 'side');
   check(`${name}: side work shows as blue blips of its own`, side.length >= 1, st.blips);
@@ -197,10 +209,7 @@ async function randomEvent(P, name) {
   // the cue and the marker come in the same tick or a frame apart: give the marker a moment on a slow runner
   // (the cue is one of the feed's lines: a level or Dharma line can come after it, so all lines are read)
   const feedAll = () => E(() => [...document.querySelectorAll('.g-feedline')].map((x) => x.textContent).join(' | '));
-  // (one text at a time: the line stands in the queue until the ones before it are gone)
-  let st0 = await P.cam(), cue = `${st0.feed || ''} | ${await feedAll()}`; const t1 = Date.now();
-  while (!/nearby/.test(cue) && Date.now() - t1 < 60000) { await sleep(500); st0 = await P.cam(); cue = `${st0.feed || ''} | ${await feedAll()}`; }
-  console.log(`     the cue was read after ${((Date.now() - t1) / 1000).toFixed(1)} s`);
+  let st0 = await P.cam(); const cueSeen = await seen(P, (x) => [...x.feed, x.last].some((t) => /nearby/.test(t)), 20); const cue = cueSeen.ok ? 'nearby' : JSON.stringify(cueSeen);
   for (let i = 0; i < 40 && !st0.blips.some((b) => b.kind === 'event' && b.mission === live.id); i++) { await sleep(500); st0 = await P.cam(); }
   check(`${name}: it shows as a ${live.colour} marker with a cue`, st0.blips.some((b) => b.kind === 'event' && b.mission === live.id) && /nearby/.test(cue), { blips: st0.blips.filter((b) => b.mission), feed: cue });
   await P.shot('07_event_cue', `a random event (${live.id}) comes up: the cue and its ${live.colour} marker`);
@@ -215,11 +224,10 @@ async function randomEvent(P, name) {
   // the pass screen: Continue, as a player would
   await page.waitForSelector('.g-screen.pass [data-action="continue"]', { timeout: 60000 }).then(() => P.tap('.g-screen.pass [data-action="continue"]')).catch(() => {});
   await sleep(1500);
-  const st = await P.cam(), lines = () => E(() => [...document.querySelectorAll('.g-feedline')].map((x) => x.textContent)); let feed = await lines(); const t2 = Date.now();
-  while (!feed.some((x) => /^\+\d+ Dharma/.test(x)) && Date.now() - t2 < 60000) { await sleep(400); feed = await lines(); }
-  console.log(`     the Dharma line was read after ${((Date.now() - t2) / 1000).toFixed(1)} s`);
+  const st = await P.cam();
+  const dl = await seen(P, (x) => [...x.feed, x.last].some((t) => /^\+\d+ Dharma/.test(t)), 20); const feed = dl.ok ? [...dl.feed, dl.last] : [];
   check(`${name}: the event is played to its end (${live.id})`, a.status === 'passed', { status: a.status, why: a.why, fails: a.fails });
-  check(`${name}: helping moved Dharma, and the HUD said so`, st.dharma > d0 && st.helped >= 1 && feed.some((x) => /^\+\d+ Dharma/.test(x)), { before: d0, after: st.dharma, feed, helped: st.helped });
+  check(`${name}: helping moved Dharma, and the HUD said so`, st.dharma > d0 && st.helped >= 1 && feed.some((x) => /^\+\d+ Dharma/.test(x)), { before: d0, after: st.dharma, seen: dl, helped: st.helped });
   // the feed fades after a few seconds: for the picture, the line it showed is shown again (the same call the campaign made)
   await E((t) => { if (!document.querySelector('.g-feedline')) window.__preview.game._game.hud.consequence(`<b>${t}</b>`, 'good', 30); }, `+${st.dharma - d0} Dharma`);
   await P.shot('08_dharma_wheel_toast', 'the Dharma wheel and the consequence feed after helping');

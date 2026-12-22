@@ -380,7 +380,7 @@ async function run(name, opts) {
   await talkPick('m_directions');
   await frames(3);
   s = await S();
-  check('ask the way: metres and a direction', /\d+ ?(m|metres|मीटर|मी)\b|\d+ ?(m|मी)\s/.test(s.line || ''), s.line);
+  check('ask the way: how many paces and a direction', /\d+ (paces|कदम|क़दम) ?\S+/.test(s.line || ''), s.line);
   if (touch) await tapBtn('context'); else await key('KeyF');
   await until('the menu again', (x) => !!x.menu, 90000);
   const d1 = (await S()).dharma;
