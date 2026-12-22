@@ -352,7 +352,8 @@
           "npc": "npc_s_palace_guard",
           "model": "guard_night",
           "location": "loc_virata_kitchen"
-        }
+        },
+        { "do": "spawn_prop", "id": "corridor_lamps", "model": "oil_lamp", "location": "loc_virata_kitchen" }
       ],
       "objectives": [
         {
@@ -403,6 +404,14 @@
           "params": {
             "conversation": "c_kitchen"
           }
+        },
+        {
+          "id": "snuff_lamps",
+          "type": "collect",
+          "hud": { "key": "m.ch12_wine_from_kichakas_house.o.snuff_lamps", "en": "Snuff the corridor lamps (3).", "hi": "गलियारे के दीपक बुझाओ (3)।" },
+          "target": "obj_corridor_lamps",
+          "location": "loc_virata_kitchen",
+          "count": 3
         }
       ],
       "next": "empty_hall"
@@ -1070,6 +1079,7 @@
     {
       "kind": "design",
       "note": "Places: loc_sudeshna_quarters = queen's quarters, palace of Viratanagara; loc_kichaka_house = Kichaka's house beside the palace (Viratanagara); loc_virata_sabha = Virata's court hall in the palace; loc_virata_kitchen = the royal kitchen court of the palace; loc_virata_kitchen_garden = herb garden behind the kitchen; loc_dance_hall = poi dance_hall; loc_viratanagara = settlement viratanagara."
-    }
+    },
+    { "kind": "design", "note": "Wave 8: snuffing the corridor lamps while Malini speaks to the cook is our design." }
   ]
 }

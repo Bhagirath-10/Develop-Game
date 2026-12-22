@@ -128,15 +128,15 @@ None found.
 | ch12_prep_chariot_wheels | prep | passed | done_talk | v0 passed (outcome plain) in 84 s, 5 stages |
 | ch12_prep_drums_and_torches | prep | passed | rehearse | v0 passed (outcome plain) in 65 s, 4 stages — other plays: v1 passed |
 | ch12_prep_the_stable_gate | prep | passed | the_gate | v0 passed (outcome plain) in 92 s, 4 stages — other plays: v1 passed |
-| ch12_the_blood_on_the_dice | story | passed | thrones | v0 passed (outcome stays) in 354 s, 7 stages — other plays: v1 passed |
-| ch12_the_cattle_raid | story | passed | report | v0 passed (outcome done) in 174 s, 5 stages — other plays: v1 passed; v2 passed |
-| ch12_the_festival_of_brahma | story | passed | p_secret | v0 passed (outcome plain) in 156 s, 7 stages — other plays: v1 passed |
-| ch12_the_new_sairandhri | story | passed | night | v0 passed (outcome kanaka_far) in 206 s, 6 stages — other plays: v1 passed |
+| ch12_the_blood_on_the_dice | story | passed | thrones | v0 passed (outcome stays) in 358 s, 8 stages — other plays: v1 passed |
+| ch12_the_cattle_raid | story | passed | report | v0 passed (outcome done) in 214 s, 6 stages — other plays: v1 passed; v2 passed |
+| ch12_the_festival_of_brahma | story | passed | p_secret | v0 passed (outcome plain) in 160 s, 9 stages — other plays: v1 passed |
+| ch12_the_new_sairandhri | story | passed | night | v0 passed (outcome kanaka_far) in 214 s, 9 stages — other plays: v1 passed |
 | ch12_the_night_watch | story | passed | dawn | v0 passed (outcome kept_the_gandharva) in 177 s, 9 stages — other plays: v1 passed; v2 passed |
-| ch12_the_northern_raid | story | passed | drive_home | v0 passed (outcome plain) in 100 s, 5 stages |
-| ch12_the_queens_brother | story | passed | bath | v0 passed (outcome plain) in 58 s, 3 stages — other plays: v1 passed; v2 passed |
-| ch12_the_spies_return | story | passed | council | v0 passed (outcome boy_taken) in 91 s, 5 stages — other plays: v1 passed |
-| ch12_thirteen_days | story | passed | back | v0 passed (outcome plain) in 70 s, 5 stages — other plays: v1 passed; v2 passed |
+| ch12_the_northern_raid | story | passed | drive_home | v0 passed (outcome plain) in 104 s, 6 stages |
+| ch12_the_queens_brother | story | passed | bath | v0 passed (outcome plain) in 63 s, 4 stages — other plays: v1 passed; v2 passed |
+| ch12_the_spies_return | story | passed | council | v0 passed (outcome boy_taken) in 121 s, 7 stages — other plays: v1 passed |
+| ch12_thirteen_days | story | passed | back | v0 passed (outcome plain) in 70 s, 6 stages — other plays: v1 passed; v2 passed |
 | ch12_wine_from_kichakas_house | story | passed | empty_hall | v0 passed (outcome offered) in 266 s, 7 stages — other plays: v1 passed |
 | ch13_deed_envoys_road | deed | passed | to_the_city | v0 passed (outcome bloodless) in 264 s, 6 stages — other plays: v1 passed; v2 passed |
 | ch13_deed_envoys_road_scout | deed | passed | vrikasthala | v0 passed (outcome clean) in 154 s, 5 stages — other plays: v1 passed |

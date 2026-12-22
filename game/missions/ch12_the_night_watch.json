@@ -75,6 +75,13 @@
     "skip_after_fails": 2,
     "on_death": "fail_mission"
   },
+  "fail_tips": {
+    "bier_spotted": {
+      "key": "m.ch12_the_night_watch.tip.bier_spotted",
+      "en": "Keep far back. Crouch when a torch turns.",
+      "hi": "दूर रहो। मशाल मुड़े तो झुको।"
+    }
+  },
   "replay": { "allowed": true},
   "start_stage": "rounds",
   "stages": [
@@ -372,10 +379,24 @@
           "target": "obj_bier",
           "location": "loc_virata_shmashana",
           "radius_m": 40,
-          "params": {
-            "min_gap_m": 40,
-            "max_gap_m": 150
-          }
+          "params": { "min_gap_m": 40, "max_gap_m": 150, "watchers": ["upakichakas"], "detect_meter_s": 2.2, "count_spotted_in": "bier_spotted" }
+        }
+      ],
+      "fail": [
+        {
+          "id": "bier_spotted",
+          "when": { "type": "counter_at_least", "counter": "bier_spotted", "value": 2 },
+          "reason": {
+            "key": "m.ch12_the_night_watch.f.bier_spotted",
+            "en": "The kinsmen saw you twice and turned on you.",
+            "hi": "संबंधियों ने तुम्हें दो बार देखा और पलट पड़े।"
+          },
+          "warn_first": {
+            "key": "m.ch12_the_night_watch.w.bier_spotted",
+            "en": "A torch turns your way. Get down.",
+            "hi": "एक मशाल तुम्हारी ओर मुड़ी। झुको।"
+          },
+          "warn_seconds": 4
         }
       ],
       "next": "cremation_ground"
@@ -1225,6 +1246,15 @@
           }
         ]
       }
+    },
+    {
+      "id": "unseen_follow",
+      "text": {
+        "key": "m.ch12_the_night_watch.medal.unseen_follow",
+        "en": "Follow the torches without being seen.",
+        "hi": "बिना दिखे मशालों का पीछा करो।"
+      },
+      "check": { "type": "not", "of": [{ "type": "counter_at_least", "counter": "bier_spotted", "value": 1 }] }
     }
   ],
   "rewards": {
@@ -1328,6 +1358,7 @@
     {
       "kind": "design",
       "note": "Places: loc_virata_palace = palace of Viratanagara; loc_virata_palace_gate = main gate of that palace; loc_dance_hall = poi dance_hall; loc_virata_kitchen = royal kitchen court of the palace; loc_virata_shmashana = cremation ground outside the west gate of Viratanagara, by the Banganga; loc_sudeshna_quarters = queen's quarters; loc_banganga_ford = poi banganga_ford."
-    }
+    },
+    { "kind": "design", "note": "Wave 8: the kinsmen look back along the road to the cremation ground (seen twice fails)." }
   ]
 }
