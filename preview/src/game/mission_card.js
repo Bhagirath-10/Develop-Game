@@ -6,6 +6,7 @@
 //    · Skip (after `retry.skip_after_fails` fails at the same checkpoint, 2 in the data, as in GTA) · Quit.
 // The look is the one of the profile and Journey screens (src/ui/profile_ui.js): lamp-black card, gold line.
 import { sw } from '../ui/session_words.js';
+import { lastChapter, closingWord } from './closing.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -88,6 +89,8 @@ export function startCard(card, def, text, lang, head) {
   card.className = 'g-card mc';
   card.innerHTML = `<small>${esc(head)}</small><h1>${esc(text(def.title))}</h1>` + (line ? `<p>${esc(line)}</p>` : '') +
     `<em data-ui="card_minutes" data-min="${n}"><i></i>${esc(sw(lang, 'about_min', n))}</em>`;
+  // side work that closes at a chapter says so (closing.js, doc 21 D16)
+  const last = lastChapter(def); if (last != null && def.chapter == null) card.insertAdjacentHTML('beforeend', `<em data-ui="card_until" data-ch="${last}">${esc(closingWord(lang, 'until', { n: last }))}</em>`);
   card.classList.add('on');
 }
 
