@@ -79,14 +79,14 @@ None found.
 | ch06_warn_the_naga_village | story | passed | nila_asks | v0 passed (outcome gap_kept) in 158 s, 7 stages — other plays: v1 passed |
 | ch07_deed_captive_kings | deed | passed | freedom | v0 passed (outcome clean_hands) in 302 s, 10 stages — other plays: v1 passed |
 | ch07_deed_captive_kings_scout | deed | passed | choose_way | v0 passed (outcome planned) in 158 s, 6 stages — other plays: v1 passed |
-| ch07_gifts_for_the_hall | story | passed | report | v0 passed (outcome told_all) in 152 s, 8 stages — other plays: v1 passed |
+| ch07_gifts_for_the_hall | story | passed | report | v0 passed (outcome told_all) in 159 s, 9 stages — other plays: v1 passed |
 | ch07_prep_gate_servant | prep | passed | back_to_shona | v0 passed (outcome won_in_ring) in 107 s, 6 stages — other plays: v1 passed |
 | ch07_prep_hill_paths | prep | passed | down_by_dawn | v0 passed (outcome spared_leopard) in 50 s, 5 stages |
 | ch07_prep_snataka_garb | prep | passed | carry_home | v0 passed (outcome clean) in 66 s, 3 stages — other plays: v1 passed |
-| ch07_the_freed_kings | story | passed | the_hall | v0 passed (outcome took_ring) in 214 s, 7 stages — other plays: v1 passed |
-| ch07_the_old_singer | story | passed | learn | v0 passed (outcome plain) in 56 s, 3 stages — other plays: v1 passed; v2 passed |
-| ch07_the_road_to_girivraja | story | passed | the_valley | v0 passed (outcome merciful) in 162 s, 7 stages — other plays: v1 passed; v2 passed |
-| ch07_timber_for_the_hall | story | passed | the_merchant | v0 passed (outcome honest_hands) in 129 s, 6 stages — other plays: v1 passed |
+| ch07_the_freed_kings | story | passed | the_hall | v0 passed (outcome took_ring) in 259 s, 8 stages — other plays: v1 passed |
+| ch07_the_old_singer | story | passed | the_contest | v0 passed (outcome plain) in 60 s, 5 stages — other plays: v1 passed; v2 passed |
+| ch07_the_road_to_girivraja | story | passed | past_the_scouts | v0 passed (outcome merciful) in 162 s, 8 stages — other plays: v1 passed; v2 passed |
+| ch07_timber_for_the_hall | story | passed | beam_thieves | v0 passed (outcome honest_hands) in 136 s, 8 stages — other plays: v1 passed |
 | ch08_prep_salt_for_the_hill_lord | prep | passed | the_salt | v0 passed (outcome done) in 18 s, 2 stages |
 | ch08_the_abhira_wells | story | passed | abhira_tribute | v0 passed (outcome done) in 163 s, 6 stages — other plays: v1 passed |
 | ch08_the_elephant_king | story | passed | load_tribute | v0 passed (outcome merciful) in 254 s, 8 stages — other plays: v1 passed; v2 passed |
@@ -294,6 +294,7 @@ Look at them when a mission behaves differently in the game.
 - **ch07_deed_captive_kings_scout**: collect learn_places: target 'obj_city_sights' is not spawned by the mission; picked up as a world-tagged group; collect learn_paths: target 'obj_goat_paths' is not spawned by the mission; picked up as a world-tagged group; follow follow_shona: 'npc_o_shona' has no walk_to task; robot led it to loc_girivraja (assumed it follows the player)
 - **ch07_prep_hill_paths**: follow follow_nila: 'npc_o_nila' has no walk_to task; robot led it to loc_chaityaka_goat_path (assumed it follows the player)
 - **ch07_the_road_to_girivraja**: escort escort_shona: 'npc_o_shona' has no walk_to task; robot led it to loc_east_grama (assumed it follows the player); defeat beat_robbers: count 5 is more than the 1 spawned 'obj_robbers'; robot assumed the world sends more of them; escort reach_gate: 'npc_o_shona' has no walk_to task; robot led it to loc_east_gate (assumed it follows the player)
+- **ch07_timber_for_the_hall**: collect clear_rocks: target 'obj_fallen_rocks' is not spawned by the mission; picked up as a world-tagged group
 - **ch08_the_elephant_king**: follow turn_elephant: 'npc_s_mahout' has no walk_to task; robot led it to loc_kheda_stockade (assumed it follows the player)
 - **ch08_the_kamboja_horses**: escort lead_home: 'npc_s_ashvapala' has no walk_to task; robot led it to loc_royal_stables (assumed it follows the player)
 - **ch08_the_nishada_king**: escort lead_across: 'obj_pearl_cart' has no walk_to task; robot led it to loc_ravine_ruts (assumed it follows the player); defeat storm_gully: count 8 is more than the 3 spawned 'npc_a_bandit'; robot assumed the world sends more of them
