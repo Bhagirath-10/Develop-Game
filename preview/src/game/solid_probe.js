@@ -33,6 +33,8 @@ export class SolidProbe {
     this.open = new Map(); this.done = []; this.t = 0; this.samples = 0; this.on = false; this.exempt = {}; this.ms = 0;
     this.twins = new WeakMap(); this.foot = new Map(); this.bodies = []; this.range = 45;
   }
+  // every frame (main.js): the game's own clock for the tests, and a sample while the detector is on
+  tick(dt) { this.clock = (this.clock || 0) + dt; if (this.on) this.sample(dt); }
   start() { this.on = true; return this; }
   stop() { this.on = false; this.close(true); return this; }
   reset() { this.open.clear(); this.done = []; this.t = 0; this.samples = 0; this.exempt = {}; this.ms = 0; }

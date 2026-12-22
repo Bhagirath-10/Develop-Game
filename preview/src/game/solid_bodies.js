@@ -43,6 +43,8 @@ export function listBodies(c, range = 45, out = []) {
     obj: c.hero.obj, rig: c.hero.rig, ref: s, seated, fly: !!s.fast, air: !!(h && h.moves && (h.moves.air || h.moves.swim)),
     held: h && h.acts && h.acts.busy && h.acts.busy.kind === 'takedown' ? h.acts.busy.a.ref : null, transit: !!(m && m.transit),
     robot: !!(g && g.autopilot && g.autopilot.on) });        // the tests' mission robot walks him in straight lines, through houses
+  // townsmen in the saddle or on the cart's seat (player/rides.js): they sit, they do not stand
+  let riders = null; if (h && h.rides) for (const R of h.rides.list) if (R.owner && (R.os === 'ride' || R.os === 'drive')) (riders || (riders = new Set())).add(R.owner);
   if (g) {
     for (const n of g.npcs.values()) {
       if (n.gone || !n.obj) continue;
@@ -50,7 +52,7 @@ export function listBodies(c, range = 45, out = []) {
       const down = !!(n.down || n.dead);
       out.push({ id: 'mission:' + n.id, kind: 'mission', name: n.npcId || n.localId || n.id, pos: _v.clone(), yaw: n.yaw, h: n.height || 1.75, r: R_PERSON, state: down ? 'down' : n.sitting ? 'sit' : 'stand',
         obj: n.obj, rig: n.rig, ref: n, loaded: !!n.loaded, hiddenBody: !n.loaded || n.obj.visible === false,
-        seated: !!(g.sys.passengerOf && g.sys.passengerOf(n)) || !!n.raceCar || !!n.mounted, heldDown: !!n.heldDown, foe: !down && g.sys.isFoe(n), fighting: !down && n.task === 'fight_player',
+        seated: !!(g.sys.passengerOf && g.sys.passengerOf(n)) || !!n.raceCar || !!n.mounted || !!(riders && riders.has(n)), heldDown: !!n.heldDown, foe: !down && g.sys.isFoe(n), fighting: !down && n.task === 'fight_player',
         atStall: typeof n.localId === 'string' && n.localId.startsWith('econ_') });
     }
     for (const p of g.props.values()) {

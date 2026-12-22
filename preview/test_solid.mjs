@@ -78,11 +78,12 @@ async function openPage(name, opts = DESK, query = '?q=low', fix = FIX) {
   const le = await E(() => window.__preview.errors.slice());
   check(`${name}: page loaded`, le.length === 0, le, true);
   const frames = async (k) => { const f0 = await E(() => window.__preview.frames); await page.waitForFunction((f) => window.__preview.frames >= f, f0 + k, { timeout: 240000 }); };
-  const shot = async (file, note) => { await frames(2); const f = path.join(OUT, `${TAG}_${file}.png`); await page.screenshot({ path: f, timeout: 300000 }); report.shots.push({ file: path.relative(HERE, f), note }); };
+  const shot = async (file, note) => { await E(() => window.__preview.draw(4)); await frames(4); const f = path.join(OUT, `${TAG}_${file}.png`); await page.screenshot({ path: f, timeout: 300000 }); report.shots.push({ file: path.relative(HERE, f), note }); };
   // free roam at the first town, the story's events quiet, the helpers the parts share
   const roam = async () => {
     await E(() => { const P = window.__preview; P.ui.skipToPlay(); try { P.game.campaign().events(false); } catch { /* */ } });
     await page.waitForFunction(() => window.__preview.ui.mode() === 'play', null, { timeout: 120000 });
+    await E(() => { window.__preview.drawOnDemand = true; });          // the world is drawn only for the pictures: the scenes play many times faster on a software renderer
     await E(() => {
       const P = window.__preview, pr = P.solidProbe(), c = pr.c, T = pr.ray.ray.origin.constructor;
       const V = (x = 0, y = 0, z = 0) => new T(x, y, z);
@@ -100,7 +101,8 @@ async function openPage(name, opts = DESK, query = '?q=low', fix = FIX) {
       S.cm = (list, type) => Math.max(0, ...list.filter((f) => f.type === type).map((f) => f.cm));
     });
   };
-  const run = async (seconds, each) => { const end = Date.now() + seconds * 1000 * SLOW; let i = 0; while (Date.now() < end) { if (each) await each(i++); await frames(3); } };
+  // `seconds` of the game's own time (a slow machine draws few frames a second: the scene still plays as long), at most 12 x as long on the wall
+  const run = async (seconds, each) => { const clock = () => E(() => window.S.pr.clock || 0); const c0 = await clock(); const end = Date.now() + seconds * 12000; let i = 0; while ((await clock()) - c0 < seconds && Date.now() < end) { if (each) await each(i++); await frames(2); } };
   const probe = { start: () => E(() => { window.S.pr.reset(); window.S.pr.start(); }), stop: () => E(() => { const r = window.S.pr.stop().report(5); window.S.pr.reset(); return r; }) };
   return { ctx, page, E, frames, shot, roam, run, probe };
 }
@@ -223,7 +225,7 @@ async function partGrooms() {
   await page_wait(P, () => window.S.g1.loaded && window.S.g2.loaded);
   await probe.start();
   await frames(3);
-  await E(() => { const S = window.S; S.g2.task = null; S.g.sys.damage(S.g2, 9999, true, false); });       // the second groom goes down by the wall
+  await E(() => { const S = window.S, n = S.wall.normal; S.g2.task = null; S.g2.yaw = Math.atan2(-n.z, n.x); S.g2.obj.rotation.y = S.g2.yaw; S.g.sys.damage(S.g2, 9999, true, false); });       // the second groom goes down by the wall
   await run(4);
   const st = await E(() => {
     const S = window.S, g = S.g; const tags = [...document.querySelectorAll('#labels .g-tag')].filter((e) => e.style.display !== 'none').map((e) => ({ text: e.textContent, r: e.getBoundingClientRect() })).map((t) => ({ text: t.text, x: Math.round(t.r.left), y: Math.round(t.r.top), w: Math.round(t.r.width), h: Math.round(t.r.height) }));
@@ -275,6 +277,7 @@ async function partTown() {
 // ---------------------------------------------------------------- brawl: six foes, back to a wall; a narrow lane
 async function partBrawl() {
   for (const lane of [false, true]) {
+    if (process.env.SOLID_LANE && (process.env.SOLID_LANE === '1') !== lane) continue;          // SOLID_LANE=0 / 1: one of the two
     const name = lane ? 'brawl_lane' : 'brawl_wall';
     const P = await openPage(name);
     const { E, roam, frames, shot, run, probe } = P;
@@ -301,6 +304,8 @@ async function partBrawl() {
       // he strikes the nearest one, turned to him; every blow knocks back, a heavy one more; he is kept alive
       downs = await E((i) => { const S = window.S, { c, h } = S; S.hp(); const up = S.foes.filter((n) => !n.down); const t = up.map((n) => ({ n, d: S.g.sceneOf(n.pos).distanceTo(c.state.pos) })).sort((a, b) => a.d - b.d)[0];
         if (t) { const p = S.g.sceneOf(t.n.pos); c.state.yaw = Math.atan2(p.x - c.state.pos.x, p.z - c.state.pos.z); if (i % 3 === 2) h.melee.heavy(); else h.melee.light(); }
+        // and now and then a blow that knocks the nearest one back 0.7 m (melee.js knock) and floors him, whatever his strength
+        if (t && t.d < 2.6 && S.pr.clock - (S.lastDown || 0) > 2.2) { S.lastDown = S.pr.clock; h.melee.knock(h.actorFor('mission', t.n), 0.7); t.n.task = null; S.g.sys.damage(t.n, 9999, true, false); }
         return S.foes.filter((n) => n.down).length; }, i);
     });
     await shot(name, lane ? 'six foes in a narrow lane' : 'six foes, the hero\'s back to a wall');
@@ -513,7 +518,7 @@ try {
 check('no page errors', report.errors.length === 0, report.errors.slice(0, 5), true);
 report.seconds = Math.round((Date.now() - t0) / 1000); report.passes = passes; report.failed = failed;
 // one file per run and part list; the before / after table is made from all of them (out/solid/table.md)
-const file = path.join(OUT, `${TAG}_${PARTS.join('-').slice(0, 60)}${process.env.SOLID_SHARD ? '_' + process.env.SOLID_SHARD.replace('/', 'of') : ''}.json`);
+const file = path.join(OUT, `${TAG}_${PARTS.join('-').slice(0, 60)}${process.env.SOLID_LANE ? '_lane' + process.env.SOLID_LANE : ''}${process.env.SOLID_SHARD ? '_' + process.env.SOLID_SHARD.replace('/', 'of') : ''}.json`);
 fs.writeFileSync(file, JSON.stringify(report, null, 1));
 fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify(report, null, 1));
 console.log(`${failed ? 'FAILED' : 'OK'}: ${passes} checks passed, ${report.checks.filter((c) => !c.ok && c.counted).length} failed, ${report.seconds} s -> ${path.relative(HERE, file)}`);

@@ -937,7 +937,7 @@ function frame(now) {
     if (solid) solid.step(dt);          // last: bodies out of each other, out of walls (game/solid.js)
   }
   if (!ui.update(dt) && !(game && game.cameraUpdate(dt))) updateCamera(dt);
-  if (solidProbe && solidProbe.on && !frozen && !(game && game.autopilot && game.autopilot.on)) solidProbe.sample(dt);   // the tests' overlap detector (game/solid_probe.js)
+  if (solidProbe && !frozen && !(game && game.autopilot && game.autopilot.on)) solidProbe.tick(dt);   // the tests' overlap detector (game/solid_probe.js)
   audio.update();
   world.updateTrees(state.view === 'overview' ? camera.position : state.pos);
   world.cull(camera.position);
