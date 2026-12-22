@@ -46,7 +46,7 @@ try {
     const air = p.filter((x) => x.ground === null || Math.abs(x.z - x.seat - x.ground) > 0.25); check(`${part}: all on the ground or on their seats`, !air.length, air.slice(0, 4).map((x) => [x.role, x.z, x.seat, x.ground]));
     const two = []; for (let i = 0; i < p.length; i++) for (let j = 0; j < i; j++) if (Math.hypot(p[i].x - p[j].x, p[i].y - p[j].y) < 0.42 && p[i].mode === 'post' && p[j].mode === 'post') two.push([p[i].id, p[j].id]); check(`${part}: nobody in another person`, !two.length, two.slice(0, 5));
   };
-  const sellers = async (part, share = 0.97) => { const l = (await M('stalls', 95)).filter((x) => x.seen && !x.trade), no = l.filter((x) => !x.seller); check(`${part}: the open stalls in the picture have their sellers`, l.length >= 5 && no.length <= l.length * (1 - share), { stalls: l.length, without: no.map((x) => [x.x, x.y, x.d]), buyers: l.reduce((a, x) => a + x.buyers, 0) }); return l; };
+  const sellers = async (part, share = 0.97) => { const l = (await M('stalls', 76)).filter((x) => x.seen && !x.trade), no = l.filter((x) => !x.seller); check(`${part}: the open stalls in the picture have their sellers`, l.length >= 5 && no.length <= l.length * (1 - share), { stalls: l.length, without: no.map((x) => [x.x, x.y, x.d]), buyers: l.reduce((a, x) => a + x.buyers, 0) }); return l; };
   await hour(9.5);
   for (const part of PARTS) {
     step(part);

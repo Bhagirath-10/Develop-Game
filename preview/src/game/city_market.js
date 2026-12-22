@@ -78,7 +78,7 @@ export class Market {
   // still people at most (the slow steps of the phone tier: fewer), full ones in their place, triangles
   most() { return this.phone ? [110, 96, 48][this.step] ?? 96 : 110; }
   fulls() { return this.phone ? [3, 2, 1][this.step] ?? 2 : 4; }
-  budget() { return this.phone ? [11500, 11500, 8000][this.step] ?? 11500 : 60000; }
+  budget() { return this.phone ? [11200, 11200, 8000][this.step] ?? 11200 : 60000; }
   // is there a market round him that these people serve?
   live() { return this.on && this.S && this.S.mesh && this.kits.size > 0 && this.sites.size > 0; }
   open() { return !R.isNight(this.C.hour()) && !/night/i.test(this.C.c.timeName ? this.C.c.timeName() || '' : ''); }
@@ -160,7 +160,7 @@ export class Market {
     if (r() < (site.land ? 0.25 : 0.6) * busy) { const a = rnd(-1.6, 1.6), z = rnd(3.7, 4.5), k3 = r() < 0.6 ? 2 : 3, t0 = rnd(0, TAU); for (let i = 0; i < k3; i++) { const t = t0 + (i * TAU) / k3, [x, y] = this.wide(site, a + Math.cos(t) * 0.52, z + Math.sin(t) * 0.52), [mx, my] = this.wide(site, a, z); if (this.room(site.t, x, y, site.x, site.y) < 0.35 || this.crowdedAt(x, y, 0.6) || this.traders(x, y, 3) || (site.land && !this.free(x, y))) continue; this.person(site, 'buyer', { x, y, yaw: Math.atan2(mx - x, y - my), kind: 'friend' }, type, i); } }
   }
   // the places before the goods
-  spots(site) { const z = site.land ? 1.98 : 2.05, a0 = rnd(-1.0, 0.1), d = rnd(0.72, 0.9), L = [[a0, z], [a0 + d, z + rnd(0, 0.15)], [a0 + d * 0.45 + rnd(-0.2, 0.2), z + rnd(0.72, 0.9)], [a0 + d * 2, z + 0.1]], out = []; for (const [a, b] of L) { const [x, y] = this.wide(site, a, b); if (this.room(site.t, x, y, site.x, site.y) < 0.3 || this.crowdedAt(x, y, 0.62) || this.traders(x, y, 3)) continue; out.push({ x, y }); } return out; }
+  spots(site) { const z = site.land ? 2.25 : 2.05, a0 = rnd(-1.0, 0.1), d = rnd(0.72, 0.9), L = [[a0, z], [a0 + d, z + rnd(0, 0.15)], [a0 + d * 0.45 + rnd(-0.2, 0.2), z + rnd(0.72, 0.9)], [a0 + d * 2, z + 0.1]], out = []; for (const [a, b] of L) { const [x, y] = this.wide(site, a, b); if (this.room(site.t, x, y, site.x, site.y) < 0.3 || this.crowdedAt(x, y, 0.62) || this.traders(x, y, 3)) continue; out.push({ x, y }); } return out; }
   clear(site) { for (const p of [...site.people]) this.gone(p, true); for (const g of site.goods) { this.S.remove(g.x_); const i = this.goods.indexOf(g); if (i >= 0) this.goods.splice(i, 1); } site.goods.length = 0; site.people.length = 0; }
   drop(site) { this.clear(site); const C = this.C, t = C.tiles.get(site.tk); if (t && t.posts) for (const p of t.posts) if (p.taken === this) p.taken = null; }
   thing(site, id, x, y, z, yaw, colours) { const kit = this.things[id]; if (!kit) return null; const x_ = this.S.add(kit, colours); if (!x_) return null; const g = { x, y, z, yaw, x_, kit, site, seen: false }; site.goods.push(g); this.goods.push(g); this.lay(g); return g; }
@@ -300,12 +300,13 @@ export class Market {
     }
     this.force = false;
     // too much for the machine: every step of detail a little nearer; room again: a little further
-    const B = this.budget(); if (sum > B) this.near = Math.max(0.35, near * (sum > B * 1.15 ? 0.85 : 0.95)); else if (sum < B * 0.8 && near < 1.25) this.near = Math.min(1.25, near * 1.02);
+    const B = this.budget(); if (sum > B) this.near = Math.max(0.3, near * (sum > B * 1.15 ? 0.85 : 0.95)); else if (sum < B * 0.8 && near < 1.25) this.near = Math.min(1.25, near * 1.02);
     this.full(out); if (S.dirty) for (const o of this.out) { o.seen = false; S.set(o.x_, -1); } S.end(); this.stat.ms = performance.now() - t0; this.stat.avg = this.stat.avg * 0.97 + this.stat.ms * 0.03; this.stat.tris = S.tris;
   }
   lod(o, x_, x, y, d, r, k) {
     // (in the picture: a little before he is in it, and out of the list only when he is well out of it)
-    const C = this.C; _s.center.set(x - C.ox, C.state.pos.y + 0.8, C.oy - y); _s.radius = r + 0.9; if (!_f.intersectsSphere(_s)) { if (x_.lod < 0) { o.seen = false; return; } _s.radius = r + 4; if (!_f.intersectsSphere(_s)) { this.out.push(o); return; } }
+    const C = this.C; if (k < 0.42 && d > (x_.lod < 0 ? 78 : 82)) { o.seen = false; this.S.set(x_, -1); return; }      // (a full street on a phone: a person there is eight pixels high)
+    _s.center.set(x - C.ox, C.state.pos.y + 0.8, C.oy - y); _s.radius = r + 0.9; if (!_f.intersectsSphere(_s)) { if (x_.lod < 0) { o.seen = false; return; } _s.radius = r + 4; if (!_f.intersectsSphere(_s)) { this.out.push(o); return; } }
     o.seen = true; let l = 0; for (let i = 0; i < 3; i++) if (d > LOD[i] * k * (x_.lod >= 0 && x_.lod <= i ? 1.07 : 0.95)) l = i + 1; if (this.step === 2 && l === 0) l = 1; this.S.set(x_, l);
   }
   full(out) {
