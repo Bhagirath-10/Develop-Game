@@ -35,7 +35,7 @@ const step = (s) => console.log(`  [${Math.round((Date.now() - t0) / 1000)} s] $
 // the helpers for one page
 function kit(page) {
   const E = (fn, a) => page.evaluate(fn, a);
-  const frames = async (k) => { const f0 = await E(() => window.__preview.frames); await page.waitForFunction((f) => window.__preview.frames >= f, f0 + k, { timeout: 240000 }); };
+  const frames = async (k) => { const f0 = await E(() => window.__preview.frames); await page.waitForFunction((f) => window.__preview.frames >= f, f0 + k, { timeout: 240000 + k * 15000 * SLOW }); };     // (a slow runner takes 6 s and more for a frame)
   const H = () => E(() => { const s = window.__preview.game.heat.state(); s.dharma = window.__preview.game._game.progress.dharma; s.sub = document.querySelector('#game-ui .g-sub.on')?.textContent || ''; s.hint = document.querySelector('#game-ui .g-hint.on')?.textContent || ''; s.toast = document.querySelector('#game-ui .g-toastline')?.textContent || ''; const mm = document.getElementById('minimap'); s.radar = !!mm && !mm.classList.contains('hm-off'); return s; });
   const until = async (what, fn, ms = 60000, poll = null) => {
     const end = Date.now() + ms * SLOW;
