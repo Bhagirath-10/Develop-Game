@@ -1,0 +1,175 @@
+{
+ "started": "2026-12-22T22:07:36.768Z",
+ "runs": {
+  "phone": {
+   "checks": [
+    {
+     "name": "page loaded",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "the view button: through the hero's eyes (camera at his head, his body hidden)",
+     "ok": true,
+     "detail": {
+      "dxz": 0.17,
+      "dy": 1.69,
+      "visible": false,
+      "camYaw": 3.141592653589793
+     }
+    },
+    {
+     "name": "the view again: over the shoulder (the camera behind, the body shown)",
+     "ok": true,
+     "detail": {
+      "dxz": 4.07,
+      "dy": 2.71,
+      "visible": true,
+      "camYaw": 3.141592653589793
+     }
+    },
+    {
+     "name": "phone: standing still with nothing about, the context button is \"Gesture\"",
+     "ok": true,
+     "detail": {
+      "x": 721,
+      "y": 218,
+      "text": "Gesture"
+     }
+    },
+    {
+     "name": "phone: tap a gesture on the wheel: the hero waves",
+     "ok": true,
+     "detail": {
+      "busy": "g_wave",
+      "wheel": false
+     }
+    },
+    {
+     "name": "the context button by a stool: he sits on it (sit_cross, on the seat)",
+     "ok": true,
+     "detail": {
+      "y0": 4.49,
+      "y": 4.65,
+      "clip": "sit_cross",
+      "context": "stand_up",
+      "at": {
+       "dist": 67,
+       "edge": 0.58
+      }
+     }
+    },
+    {
+     "name": "moving stands him up",
+     "ok": true,
+     "detail": null
+    },
+    {
+     "name": "walking into Vira shoves him out of the way",
+     "ok": true,
+     "detail": {
+      "log": [
+       "gesture g_wave",
+       "sit",
+       "shove Vira"
+      ]
+     }
+    },
+    {
+     "name": "the context button behind him, sneaking: the choke knocks him out (not dead); a crime (down_guard)",
+     "ok": true,
+     "detail": {
+      "npc": {
+       "down": true,
+       "dead": false,
+       "loaded": true,
+       "hp": -9899
+      },
+      "crimes": [
+       "down_guard"
+      ],
+      "log": [
+       "gesture g_wave",
+       "sit",
+       "shove Vira",
+       "takedown",
+       "knocked out Test mark 1"
+      ]
+     }
+    },
+    {
+     "name": "the knocked-out man wakes again (after two minutes)",
+     "ok": true,
+     "detail": {
+      "down": false,
+      "dead": false,
+      "loaded": true,
+      "hp": 100
+     }
+    },
+    {
+     "name": "phone: the Strike button reads \"Silent kill\"",
+     "ok": true,
+     "detail": {
+      "x": 799,
+      "y": 296,
+      "text": "Silent kill"
+     }
+    },
+    {
+     "name": "Silent kill behind him with a blade: he dies silently; a crime (kill_guard), Dharma -10",
+     "ok": true,
+     "detail": {
+      "npc": {
+       "down": true,
+       "dead": true,
+       "loaded": true,
+       "hp": -9899
+      },
+      "crimes": [
+       "kill_guard"
+      ],
+      "dharma": [
+       0,
+       -10
+      ]
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "shots": [
+    {
+     "file": "out/moves/phone_first_person.png",
+     "note": "the first-person view"
+    },
+    {
+     "file": "out/moves/phone_gesture_wheel.png",
+     "note": "the gesture wheel (the context button while standing still; tap one)"
+    },
+    {
+     "file": "out/moves/phone_sit.png",
+     "note": "sitting on a stool"
+    },
+    {
+     "file": "out/moves/phone_takedown_prompt.png",
+     "note": "sneaking up behind a guard: the takedown prompt"
+    },
+    {
+     "file": "out/moves/phone_choke.png",
+     "note": "the choke from behind"
+    },
+    {
+     "file": "out/moves/phone_silent_kill.png",
+     "note": "the silent kill with the copper sword"
+    }
+   ],
+   "seconds": 3093
+  }
+ },
+ "passed": true
+}
