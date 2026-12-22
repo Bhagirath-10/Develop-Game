@@ -13,7 +13,7 @@ import { NearProps, NearAnimals } from './life.js';
 import { SchoolDressing } from './school.js';
 import { addGroundDetail, setGroundOrigin } from './render/terrain.js';
 import { RQ } from './render/quality.js';
-import { buildBvh } from './render/bvh.js';
+import { buildBvh, positions } from './render/bvh.js';
 import { sightCut } from './render/sightcut.js';
 import { content } from './ui/content.js';
 import { MeshoptSimplifier } from 'meshoptimizer/simplifier';
@@ -327,32 +327,28 @@ class NearTrees {
 // square km: never out of view, never far.  For the phone tier it is drawn as square pieces of `cell` metres instead
 // (they share the mesh's vertex buffers, only the triangle list is their own), so the pieces behind the camera or past
 // the view distance are not drawn.  The whole mesh stays (hidden) for the walking rays, the colliders and the grass mask.
-const PIECE = 250, PIECE_SHORT = 100, PIECE_MIN = 30000;
-// the middle-sized ones (walls, roofs and earthworks of a smaller town, 6k-30k triangles) in quarters of the tile: the
-// quarters past the phone's view distance or behind the camera are not drawn, at the cost of a draw or two more
-const PIECE_MID = 500, PIECE_MID_MIN = 6000;
-// a fine-detail material of few triangles (a few hundred pots) in 250 m pieces, not 100 m: fewer draws for little;
-// one of 6000 triangles or fewer is not cut at all (one draw, at every distance: six draws of a few hundred
-// triangles each cost more than the triangles)
-const SHORT_SMALL = 8000;
+// All pieces of a material are one draw (a BatchedMesh that shares the mesh's corners: WEBGL_multi_draw, in every
+// Android browser of the last years; where it is missing three.js draws them one by one), so they can be small.
+const PIECE = 125, PIECE_SHORT = 62.5, PIECE_MIN = 1500;        // metres; meshes under PIECE_MIN triangles stay whole
 // materials of fine detail (the beams, posts and rails of the timber houses: about half the town's triangles; pots,
 // gold work, goods, cloth, the clay cows) drawn only this near on the phone tier; from farther the walls and roofs read
 // the same through the haze
 const SHORT = { timber: 160, pot: 160, gold: 160, goods: 140, cloth: 140, cow: 140 };
-function chunkMesh(mesh, group, cell = PIECE) {
+async function chunkMesh(mesh, group, cell = PIECE, pause = () => null) {
   const g = mesh.geometry, pos = g.attributes.position, idx = g.index;
   const n = idx ? idx.count : pos.count; if (n < 3) return [];
   group.updateMatrixWorld(true);
   const toTile = new THREE.Matrix4().copy(group.matrixWorld).invert().multiply(mesh.matrixWorld);
   // every corner once: its place in the mesh's own space (the pieces' bounds) and in the tile's (which piece)
-  const nv = pos.count, L = new Float64Array(nv * 3), TX = new Float64Array(nv), TZ = new Float64Array(nv), v = new THREE.Vector3();
+  let t0 = performance.now();
+  const brk = async () => { span('tile_pieces', performance.now() - t0); await pause(); t0 = performance.now(); };
+  const nv = pos.count, L = positions(g), TX = new Float32Array(nv), TZ = new Float32Array(nv);
   const e = toTile.elements;
   for (let i = 0; i < nv; i++) {
-    const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
-    L[i * 3] = x; L[i * 3 + 1] = y; L[i * 3 + 2] = z;
-    const w = 1 / (e[3] * x + e[7] * y + e[11] * z + e[15]);
-    TX[i] = (e[0] * x + e[4] * y + e[8] * z + e[12]) * w; TZ[i] = (e[2] * x + e[6] * y + e[10] * z + e[14]) * w;
+    const x = L[i * 3], y = L[i * 3 + 1], z = L[i * 3 + 2];
+    TX[i] = e[0] * x + e[4] * y + e[8] * z + e[12]; TZ[i] = e[2] * x + e[6] * y + e[10] * z + e[14];
   }
+  await brk();
   const ia0 = idx ? idx.array : null;
   const buckets = new Map();
   for (let t = 0; t < n; t += 3) {
@@ -361,37 +357,39 @@ function chunkMesh(mesh, group, cell = PIECE) {
     let list = buckets.get(key); if (!list) buckets.set(key, (list = []));
     list.push(t);
   }
-  if (buckets.size < 2) return [];
-  const out = [];
+  if (buckets.size < 2 && !SHORT[mesh.material.name]) return [];
+  const ia = new (nv > 65535 ? Uint32Array : Uint16Array)(n), boxes = [], ranges = [], bounds = []; let at = 0;
   for (const list of buckets.values()) {
-    const Ix = nv > 65535 ? Uint32Array : Uint16Array, ia = new Ix(list.length * 3);
+    await brk();
     let x0 = Infinity, y0 = Infinity, z0 = Infinity, x1 = -Infinity, y1 = -Infinity, z1 = -Infinity;
     let tx0 = Infinity, tx1 = -Infinity, tz0 = Infinity, tz1 = -Infinity;
-    for (let j = 0; j < list.length; j++) {
-      const t = list[j];
-      for (let k = 0; k < 3; k++) {
-        const i = ia0 ? ia0[t + k] : t + k; ia[j * 3 + k] = i;
-        const x = L[i * 3], y = L[i * 3 + 1], z = L[i * 3 + 2];
-        if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z;
-        if (TX[i] < tx0) tx0 = TX[i]; if (TX[i] > tx1) tx1 = TX[i]; if (TZ[i] < tz0) tz0 = TZ[i]; if (TZ[i] > tz1) tz1 = TZ[i];
-      }
+    const start = at;
+    for (const t of list) for (let k = 0; k < 3; k++) {
+      const i = ia0 ? ia0[t + k] : t + k; ia[at++] = i;
+      const x = L[i * 3], y = L[i * 3 + 1], z = L[i * 3 + 2];
+      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z;
+      if (TX[i] < tx0) tx0 = TX[i]; if (TX[i] > tx1) tx1 = TX[i]; if (TZ[i] < tz0) tz0 = TZ[i]; if (TZ[i] > tz1) tz1 = TZ[i];
     }
     const box = new THREE.Box3(new THREE.Vector3(x0, y0, z0), new THREE.Vector3(x1, y1, z1));
-    const cg = new THREE.BufferGeometry();
-    for (const [name, a] of Object.entries(g.attributes)) cg.setAttribute(name, a);
-    cg.setIndex(new THREE.BufferAttribute(ia, 1));
-    cg.boundingBox = box; cg.boundingSphere = box.getBoundingSphere(new THREE.Sphere());
-    const c = new THREE.Mesh(cg, mesh.material);
-    c.name = mesh.name + '_piece'; c.userData.chunk = true;
-    c.position.copy(mesh.position); c.quaternion.copy(mesh.quaternion); c.scale.copy(mesh.scale);
-    c.renderOrder = mesh.renderOrder; c.castShadow = mesh.castShadow; c.receiveShadow = mesh.receiveShadow;
-    c.userData.cast0 = mesh.castShadow; c.userData.box = [tx0, tx1, tz0, tz1];      // in the tile's metres
-    c.userData.near = SHORT[mesh.material.name] || Infinity;
-    mesh.parent.add(c); out.push(c);
+    ranges.push({ start, count: at - start }); boxes.push([tx0, tx1, tz0, tz1]);      // (in the tile's metres)
+    bounds.push({ boxInitialized: true, box, sphereInitialized: true, sphere: box.getBoundingSphere(new THREE.Sphere()) });
   }
-  void v;
+  // The pieces as ranges of one triangle list over the mesh's own corners.  BatchedMesh.addGeometry would copy every
+  // corner; its own lists are filled instead (three.js r169; test_speed checks that the town is drawn in few draws).
+  const c = new THREE.BatchedMesh(ranges.length, 0, 0, mesh.material);
+  for (const [name, a] of Object.entries(g.attributes)) c.geometry.setAttribute(name, a);
+  c.geometry.setIndex(new THREE.BufferAttribute(ia, 1));
+  c._geometryInitialized = true; c._geometryCount = ranges.length; c._drawRanges.push(...ranges); c._bounds.push(...bounds);
+  for (let i = 0; i < ranges.length; i++) c.addInstance(i);
+  c.sortObjects = false; c.frustumCulled = false; c.raycast = () => {};      // (rays go to the whole mesh and the collider)
+  c.name = mesh.name + '_piece'; c.userData.chunk = true;
+  c.position.copy(mesh.position); c.quaternion.copy(mesh.quaternion); c.scale.copy(mesh.scale);
+  c.renderOrder = mesh.renderOrder; c.castShadow = mesh.castShadow; c.receiveShadow = mesh.receiveShadow;
+  c.userData.cast0 = mesh.castShadow; c.userData.boxes = boxes; c.userData.near = SHORT[mesh.material.name] || Infinity;
+  mesh.parent.add(c);
+  span('tile_pieces', performance.now() - t0);
   mesh.visible = false; mesh.userData.chunked = true;
-  return out;
+  return [c];
 }
 
 // ---------------------------------------------------------------- one tile
@@ -482,11 +480,12 @@ async function finishTile(group, ground, st, place, opts, groundBvh) {
   let collider = null, colliderBvh = null;
   if (solids.length) {
     st.scene.updateMatrixWorld(true);
-    const parts = solids.map((o) => {
+    const parts = [];
+    for (const o of solids) {
       const g = new THREE.BufferGeometry();
-      g.setAttribute('position', o.geometry.attributes.position.clone()); g.setIndex(o.geometry.index);
-      return g.applyMatrix4(o.matrixWorld);
-    });
+      g.setAttribute('position', new THREE.BufferAttribute(positions(o.geometry), 3)); g.setIndex(o.geometry.index);
+      parts.push(g.applyMatrix4(o.matrixWorld)); await pause();
+    }
     const cg = mergeGeometries(parts);
     colliderBvh = buildBvh(cg);
     collider = new THREE.Mesh(cg, new THREE.MeshBasicMaterial({ visible: false }));
@@ -502,19 +501,14 @@ async function finishTile(group, ground, st, place, opts, groundBvh) {
     const big = [];
     group.traverse((o) => {
       if (!o.isMesh || o === collider || o.userData.chunk) return;
-      // only the very big ones (the town's timber and thatch): a piece is a draw of its own, and the ground layers and
-      // the smaller materials cost less as one draw than as the pieces in view
       const tris = (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3;
-      // (a fine-detail material of few triangles stays one draw: its pieces cost more draws than its triangles)
-      if (isStatic(o, st.scene) && (tris > PIECE_MID_MIN || (tris > SHORT_SMALL && SHORT[o.material.name]))) big.push(o);
+      if (isStatic(o, st.scene) && (tris > PIECE_MIN || SHORT[o.material.name])) big.push(o);
       // a ground layer or the water, seen from above only: one pass (a two-sided see-through material is otherwise
       // drawn twice, with two shaders)
       if (o.material.transparent && o.material.side === THREE.DoubleSide && (o.userData.isGround || !isStatic(o, st.scene) || WATERS.has(o.material.name))) o.material.forceSinglePass = true;
     });
     for (const o of big) {
-      const tris = (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3;
-      const cell = SHORT[o.material.name] ? (tris > SHORT_SMALL ? PIECE_SHORT : PIECE) : tris > PIECE_MIN ? PIECE : PIECE_MID;
-      pieces.push(...timed('tile_pieces', () => chunkMesh(o, group, cell))); await pause();
+      pieces.push(...await chunkMesh(o, group, SHORT[o.material.name] ? PIECE_SHORT : PIECE, pause)); await pause();
     }
   }
   await groundBvh; await colliderBvh;
@@ -618,7 +612,11 @@ export class World {
       const lx = cam.x - e.group.position.x, lz = cam.z - e.group.position.z;      // the camera in the tile's metres
       e.group.visible = far === Infinity || d2(lx, lz, [0, 1000, -1000, 0]) < F2;
       if (!e.group.visible) continue;
-      for (const c of e.pieces || []) { const f = far === Infinity ? far : Math.min(far, c.userData.near); c.visible = f === Infinity || d2(lx, lz, c.userData.box) < f * f; }
+      for (const c of e.pieces || []) {
+        const f = far === Infinity ? far : Math.min(far, c.userData.near), B = c.userData.boxes; let any = false;
+        for (let i = 0; i < B.length; i++) { const v = f === Infinity || d2(lx, lz, B[i]) < f * f; c.setVisibleAt(i, v); any = any || v; }
+        c.visible = any;
+      }
       const U = e.trees.userData;
       if (far === Infinity) { if (U.cut) setFarTrees(e.trees, undefined, null); }
       else if (!U.cut || U.cut.r !== far || (U.cut.x - lx) ** 2 + (U.cut.z - lz) ** 2 > 40 * 40) setFarTrees(e.trees, undefined, { x: lx, z: lz, r: far });
@@ -638,6 +636,7 @@ export class World {
     const mats = new Set();
     e.group.traverse((o) => {
       if (!o.isMesh || keep.has(o)) return;
+      if (o.isBatchedMesh) o.dispose();
       if (o.geometry) { if (o.geometry.boundsTree) o.geometry.disposeBoundsTree(); o.geometry.dispose(); }
       for (const m of Array.isArray(o.material) ? o.material : [o.material]) if (m && (m.map || m.normalMap || m.roughnessMap || m.aoMap)) mats.add(m);
     });

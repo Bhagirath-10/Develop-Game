@@ -253,7 +253,7 @@ const ui = createUi({
   whenLoaded: () => loaded, showPerf: (on) => perfOverlay.show(on),
   loadAroundKm: async (x, y, onProgress) => {
     const ids = manifest.tiles.filter((t) => Math.abs(t.x - Math.floor(x)) <= 1 && Math.abs(t.y - Math.floor(y)) <= 1 && !world.tiles.has(t.id)).map((t) => t.id);
-    if (ids.length) { await world.load(ids, OPT, onProgress); world.nearAt = null; updateFarLand(); }
+    if (ids.length) { await world.load(ids, { ...OPT, pause, warm: (g) => warm(g) }, onProgress); world.nearAt = null; updateFarLand(); }
   },
 });
 api.ui = ui.testApi();
@@ -301,11 +301,12 @@ async function boot() {
   world.origin = { x: Math.floor(start.x_km), y: Math.floor(start.y_km) };
   const want = (P.get('tiles') || '').split(',').filter(Boolean);
   const sx = Math.floor(start.x_km), sy = Math.floor(start.y_km);
-  const ids = want.length ? want : manifest.tiles.filter((t) => Math.abs(t.x - sx) <= 1 && Math.abs(t.y - sy) <= 1).map((t) => t.id);
+  const ids = want.length ? want : manifest.tiles.filter((t) => tileNeeded(t, start.x_km, start.y_km)).map((t) => t.id);
   // streaming: the tile under the start first, the others after the title
   const startTile = manifest.tiles.find((t) => t.x === sx && t.y === sy);
   const first = STREAM && startTile && ids.includes(startTile.id) ? [startTile.id] : ids;
-  const rest = ids.filter((id) => !first.includes(id));
+  const kmOf = (id) => tileKm(manifest.tiles.find((t) => t.id === id), start.x_km, start.y_km);
+  const rest = ids.filter((id) => !first.includes(id)).sort((a, b) => kmOf(a) - kmOf(b));
 
   // hero and people (they come in while the tiles do)
   const heroId = P.get('hero') || manifest.hero;
@@ -472,7 +473,7 @@ async function loadRest(rest, others, startPos, startYaw) {
 // Shaders (src/render/warmup.js): made one object at a time, each waited for between frames, so no frame and no task
 // waits for a pile of them at once (on a phone with software graphics, the emulator, one pile took 27 s); pictures
 // uploaded to the GPU one at a time.
-const warmer = new ShaderWarmer({ renderer, scene, camera, target: () => (looks.composer ? looks.composer.inputBuffer : null) });
+const warmer = new ShaderWarmer({ renderer, scene, camera, target: () => (looks.composer ? looks.composer.inputBuffer : null), live: () => !!api.live });
 api.warmer = warmer.stats; api.bodies = bodies; api.gpu = () => ({ ...renderer.info.memory });
 // a break for a frame when the work has had its share of the time, also under the loading screen (pause() above only
 // gives one once the world is on screen)
@@ -822,17 +823,28 @@ function setFov(f, k) {
 }
 
 // ---------------------------------------------------------------- streaming: load built neighbour tiles as the hero moves
-const loading = new Set();
+// a built tile is needed when its edge is nearer than the tier draws, and 150 m more (the time to load it at a gallop);
+// a tier that draws everything takes the square round him
+const tileKm = (t, x, y) => Math.hypot(Math.max(t.x - x, 0, x - t.x - 1), Math.max(t.y - y, 0, y - t.y - 1));
+function tileNeeded(t, x, y) {
+  if (Math.abs(t.x - Math.floor(x)) > 1 || Math.abs(t.y - Math.floor(y)) > 1) return false;
+  const v = looks.T.phone ? looks.T.viewDist : 0;
+  return !v || tileKm(t, x, y) < (v + 150) / 1000;
+}
+const loading = new Set(), failedTiles = new Set();       // (one that failed is asked for again after 20 s)
 let streamT = 0, dropped = 0;
 const STREAM_DROP = P.get('drop') !== '0';         // ?drop=0: the tiles stay once loaded
 const DROP_MS = Number(P.get('dropms')) || 30000;   // (a test lets them go sooner)
 function stream(now) {
   if (now - streamT < 1000) return; streamT = now;
   const km = world.toWorldKm(state.pos); const cx = Math.floor(km.x), cy = Math.floor(km.y);
-  for (const t of manifest.tiles) {
-    if (Math.abs(t.x - cx) > 1 || Math.abs(t.y - cy) > 1 || world.tiles.has(t.id) || loading.has(t.id) || !content.tileReady(t, BASE)) continue;
-    loading.add(t.id);
-    world.load([t.id], OPT).then(() => { loading.delete(t.id); world.nearAt = null; updateFarLand(); }).catch((e) => errors.push(`tile ${t.id}: ${e.message || e}`));
+  // the nearest one that is missing, one at a time, in pieces between frames and with its shaders and pictures made
+  // before it is put in (as after the title); not while the rest of the start streams in (loadRest brings them)
+  const next = loading.size || api.streaming ? null : manifest.tiles.filter((t) => tileNeeded(t, km.x, km.y) && !world.tiles.has(t.id) && !failedTiles.has(t.id) && content.tileReady(t, BASE))
+    .sort((a, b) => tileKm(a, km.x, km.y) - tileKm(b, km.x, km.y))[0];
+  if (next) {
+    const t = next; loading.add(t.id);
+    world.load([t.id], { ...OPT, pause, warm: (g) => warm(g) }).then(() => { loading.delete(t.id); world.nearAt = null; updateFarLand(); }).catch((e) => { loading.delete(t.id); failedTiles.add(t.id); setTimeout(() => failedTiles.delete(t.id), 20000); errors.push(`tile ${t.id}: ${e.message || e}`); });
   }
   // a tile over 2 km from him for half a minute is let go (world.unload; doc 21 O2); not while the rest streams in
   if (api.streaming || !STREAM_DROP) return;
@@ -982,6 +994,8 @@ function frame(now) {
       thermal.slowDown(looks.phoneStep, why); setPhoneStep(thermal.level, why);
     }
   }
+  if (!skip && !api.drawOnDemand && P.get('hold') !== '0') warmer.hold(scene);
+  if (!skip) warmer.tick();       // one first draw of a new shader, before the picture (which clears it)
   if (!skip) { looks.render(frozen ? 0 : dt, state.pos, state.ground ?? state.pos.y); api.drawn++; api.drawnAt = now; }
   // the first frame of the title and of play (its picture drawn, or not asked for: ?draw=demand): the load times of
   // the performance readout and the tests
