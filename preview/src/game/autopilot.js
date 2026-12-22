@@ -148,7 +148,7 @@ export class Autopilot {
     if (this.opts.leave && this.opts.leave.includes(o.def.type)) { this.why = `${o.def.id}: left to the test (${o.def.type})`; return; }
     const D = g.sys.dangers, side = this.opts.honest && D.dodge(g.heroF0()); if (side) { this.travel(side, SPRINT, dt, 0.3, 'out of the red ring'); return; }
     const work = this.opts.honest && (g.sys.rings.goal() || g.sys.press.goal(g.heroF0())); if (work) { this.travel(work, SPEED.run, dt, 0.5, `${o.def.id}: to the ring`); if (flat(work).distanceTo(flat(g.heroF0())) < 0.7) g.state.speed = 0; return; }
-    const hide = D.hide(g.heroF0()); if (hide) { this.travel(hide, SPEED.run, dt, 0.5, `${o.def.id}: he comes, out of his sight`); if (flat(hide).distanceTo(flat(g.heroF0())) < 0.6) g.state.speed = 0; return; }
+    const hide = D.hide(g.heroF0(), this.posOf(this.placeOf(o))); if (hide) { this.travel(hide, SPEED.run, dt, 0.5, `${o.def.id}: he comes, out of his sight`); if (flat(hide).distanceTo(flat(g.heroF0())) < 0.6) g.state.speed = 0; return; }
     const fn = this['do_' + o.def.type];
     if (!fn) { this.why = `no autopilot for objective type ${o.def.type}`; this.note('unsupported:' + o.def.type, this.why); return; }
     fn.call(this, o, dt);
@@ -336,6 +336,7 @@ export class Autopilot {
     const id = this.placeOf(o); const p = this.posOf(id);
     if (!p) { this.why = `${o.def.id}: no position for ${id}`; return; }
     if (this.blown()) { this.travel(p, SPEED.run, dt, o.radius(3) * 0.8, `${o.def.id}: seen already (${o.unseen.seenFlag}), going on`); return; }
+    if (this.opts.honest && this.g.sys.dangers.rounds.has(o.def.id)) { this.travel(p, this.speedFor(o), dt, o.radius(3) * 0.6, `${o.def.id}: he is away, now`); return; }      // somebody who comes and goes: hide() tells when to wait
     this.sneakTo(p, o.radius(3), dt, o.def.id, true);
   }
   // is a stealth session watching a hero standing at p (a session with a place: only within 30 m of it)

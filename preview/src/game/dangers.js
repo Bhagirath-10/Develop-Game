@@ -55,9 +55,17 @@ export class Dangers {
     return true;
   }
   // somebody who is on his way here or looks round now (for the autopilot): a place where he does not see
-  hide(hero) {
+  // goal: where he is going.  Out of sight he goes on when his way leads away from the watcher, else he stands and waits
+  hide(hero, goal) {
     for (const r of this.rounds.values()) if (r.state === 'in' || r.state === 'look' || (r.state === 'away' && r.t > r.gone - 1)) {
-      const w = flat(r.post).sub(flat(r.away)).normalize(), m = Math.min(r.sight, 30) + 5; const base = r.post.clone().addScaledVector(w, m); return flat(hero).distanceTo(flat(base)) < 2 ? hero.clone() : this.g.onGround(base);
+      const m = Math.min(r.sight, 30) + 5, d = flat(hero).distanceTo(flat(r.post));
+      if (d > m - 1) {
+        const on = goal ? flat(hero).add(flat(goal).sub(flat(hero)).clampLength(0, 3)) : flat(hero), e = on.distanceTo(flat(r.post));
+        if (goal && (e > m + 6 || e > d + 0.5)) continue; return hero.clone();
+      }
+      const bad = flat(r.away).sub(flat(r.post)).normalize(); let best = null;
+      for (let i = 0; i < 16; i++) { const w = V(Math.sin(i * Math.PI / 8), 0, Math.cos(i * Math.PI / 8)), p = this.g.onGround(r.post.clone().addScaledVector(w, m)); if (p.y < WATER_Y) continue; const c = flat(p).distanceTo(flat(hero)) + Math.max(0, w.dot(bad)) * 30; if (!best || c < best.c) best = { p, c }; }
+      return best ? best.p : hero.clone();
     }
     return null;
   }
