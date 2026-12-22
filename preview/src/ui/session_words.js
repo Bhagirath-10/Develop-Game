@@ -13,6 +13,8 @@ export const SW = {
     // tips when the mission has none for this fail
     t_died: 'Block first, then strike.', t_seen: 'Stay low. Move when they look away.', t_far: 'Stay close.', t_time: 'Hurry. Sprint there.',
     t_hurt: 'Keep your weapon away.', t_any: 'Try a new way.',
+    // by what he had to do (fail_tips.js)
+    g_follow: 'Keep them in sight. Not too close.', g_chase: 'Keep sprinting. Cut the corners.', g_guard: 'Stay by them. Stop the nearest foe first.', g_fight: 'Block first, then strike.', g_sneak: 'Stay low. Move when they look away.', g_ride: 'Slow down in the turns.', g_bow: 'Draw fully. Aim a little higher.', g_wait: 'Stand still until it is over.', g_go: 'Follow the mark on the map.',
   },
   hi: {
     continue: 'जारी रखें', menu: 'मेनू', last_time: 'पिछली बार', free_roam: 'खुला घूमना', chapter: 'अध्याय',
@@ -23,6 +25,7 @@ export const SW = {
     offline_ready: 'बिना इंटरनेट खेलने को तैयार',
     t_died: 'पहले रोकें, फिर वार करें।', t_seen: 'झुककर चलें। जब वे दूसरी ओर देखें।', t_far: 'पास रहें।', t_time: 'जल्दी करें। दौड़ें।',
     t_hurt: 'हथियार दूर रखें।', t_any: 'नया तरीका आज़माएँ।',
+    g_follow: 'नज़र में रखें। बहुत पास न जाएँ।', g_chase: 'दौड़ते रहें। मोड़ काटकर जाएँ।', g_guard: 'साथ रहें। पास के शत्रु को पहले रोकें।', g_fight: 'पहले रोकें, फिर वार करें।', g_sneak: 'झुककर चलें। जब वे दूसरी ओर देखें।', g_ride: 'मोड़ पर धीमे चलें।', g_bow: 'पूरा खींचें। थोड़ा ऊपर साधें।', g_wait: 'पूरा होने तक स्थिर खड़े रहें।', g_go: 'नक्शे के चिह्न की ओर जाएँ।',
   },
 };
 export const sw = (lang, k, n) => {

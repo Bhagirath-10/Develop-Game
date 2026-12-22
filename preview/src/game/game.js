@@ -39,6 +39,7 @@ import { Acting } from './acting.js';
 import { Leavers, OfferClock } from './comings.js';
 import { BowLesson } from './bow_lesson.js';
 import { OneText } from './one_text.js';
+import { goalTip } from './fail_tips.js';
 import { warnClosing } from './closing.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -488,6 +489,7 @@ class Game {
       audio.ui('failed');
       this.endCine(true); this.stopArchery(); this.stealth = null; this.choice = null; hud.choices(null);
       const { info, acts } = failCard(this, e);          // why, one tip, Retry / Restart / Skip / Quit (mission_card.js)
+      goalTip(this, info);                               // (no tip for this reason: one by the goal, fail_tips.js)
       this.failInfo = info;
       hud.failScreen(this.failInfo, acts);
     });
