@@ -19,7 +19,7 @@ export const isNight = (hour) => hour >= 19.5 || hour < 5.2;
 export const SETTLED = { capital: 1, city: 1, town: 0.9, fort: 0.5, hill_fort: 0.5, village: 0.5, ghat_village: 0.5, hamlet: 0.3 };
 // the most people round the hero on each kind of machine
 export function budget(T) {
-  let n = !T ? 12 : T.phone ? [13, 10, 6][T.step || 0] ?? 10 : T.name === 'high' ? 20 : T.name === 'medium' ? 15 : 11;
+  let n = !T ? 12 : T.phone ? [14, 12, 7][T.step || 0] ?? 12 : T.name === 'high' ? 20 : T.name === 'medium' ? 15 : 11;
   if (T && T.battery) n = Math.min(n, T.phone ? 7 : 9);
   return n;
 }
