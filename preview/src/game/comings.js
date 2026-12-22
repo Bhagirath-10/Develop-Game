@@ -44,15 +44,21 @@ export class Leavers {
     const near = n.loaded && n.obj.visible && g.sceneOf(n.pos).distanceTo(g.state.pos) < 40 && this.seen(n);
     if (!near) { this.counts.atOnce++; g.despawnNpc(id); return true; }
     n.retired = true; n.localId = null; n.group = null; n.escort = null; n.lead = null; n.faceTarget = null; n.lookUntil = 0;
-    const away = n.pos.clone().sub(g.heroF0()).setY(0); if (away.lengthSq() < 0.01) away.set(1, 0, 0); away.normalize();
-    n.task = 'walk_to'; const to = n.pos.clone().addScaledVector(away, 60); const km = g.f0ToKm(to); n.taskArgs = { x_km: km.x, y_km: km.y };
-    this.list.set(id, { t: 0 }); this.counts.kept++;
+    // (doc 20 #10: the last lines of a mission are often spoken after its end: he stays where he is while a talk or a
+    // cutscene plays, so the speaker is still there, and walks off after it)
+    n.task = null; this.list.set(id, { t: 0, walking: false }); this.counts.kept++;
     return true;
   }
   update(dt) {
     const g = this.g;
     for (const [id, L] of this.list) {
       const n = g.npcs.get(id); if (!n || n.gone) { this.list.delete(id); continue; }
+      if (g.cine || (g.runner && g.runner.dialogue && g.runner.dialogue.current)) continue;
+      if (!L.walking) {
+        L.walking = true;
+        const away = n.pos.clone().sub(g.heroF0()).setY(0); if (away.lengthSq() < 0.01) away.set(1, 0, 0); away.normalize();
+        const km = g.f0ToKm(n.pos.clone().addScaledVector(away, 60)); n.task = 'walk_to'; n.taskArgs = { x_km: km.x, y_km: km.y };
+      }
       L.t += dt;
       const far = g.sceneOf(n.pos).distanceTo(g.state.pos) > 60;
       if ((L.t > 1 && !this.seen(n)) || far || L.t > LEAVE_MAX_S) { this.list.delete(id); this.counts.gone++; g.despawnNpc(id); }

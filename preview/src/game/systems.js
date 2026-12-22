@@ -29,6 +29,14 @@ const DYES = [
   { Dhoti: [0.6, 0.55, 0.42], Uttariya: [0.55, 0.35, 0.03], Sash: [0.2, 0.06, 0.03] }, { Dhoti: [0.35, 0.27, 0.18], Uttariya: [0.25, 0.2, 0.12], Sash: [0.5, 0.1, 0.04] },
   { Dhoti: [0.5, 0.45, 0.35], Uttariya: [0.08, 0.2, 0.1], Sash: [0.45, 0.3, 0.08] }, { Dhoti: [0.62, 0.58, 0.48], Uttariya: [0.4, 0.12, 0.2], Sash: [0.12, 0.1, 0.08] },
 ];
+// the built bodies by their look (preview/site/assets/chars; six were built without clips: they cannot move)
+const NO_CLIPS = new Set(['bhima', 'bhishma', 'karna', 'dhritarashtra', 'ghatotkacha', 'p_vasanti']);
+const WHITE_BEARD = new Set(['bhishma', 'drona', 'kripa', 'vyasa', 'dhritarashtra', 'o_armoury_master']);
+const ROYAL_BODY = new Set(['duryodhana', 'yudhishthira', 'krishna', 'jarasandha', 'karna', 'dhritarashtra', 'gandhari', 'draupadi', 'kunti', 'chitrangada']);
+const PLAIN_BODY = new Set(['o_bahu', 'o_gauri', 'o_shona', 'ekalavya', 'jayadratha', 'arjuna', 'o_armoury_master', 'vyasa']);
+const ROYAL_PART = /king|queen|prince|princess|royal|raja|rani|noble|minister|lord|chief/;
+const OLD_PART = /old|elder|ascetic|sage|priest|guru|acharya|grand|patriarch|hermit|rishi|brahmin/;
+export { NO_CLIPS, ROYAL_PART };
 const FEMALE = /queen|woman|women|wife|maid|mother|princess|girl|lady|ladies|dasi|female|daughter|sister|sairandhri|bride|nurse|widow|weaver_w/;
 const VEHICLE = /chariot|cart|wagon|horse|boat|raft|mule|bullock|elephant|car\b/;
 const hash = (s) => { let h = 2166136261; for (const ch of String(s)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
@@ -114,7 +122,15 @@ export class MissionWorld {
     const r = want && this.roster.get(want);
     const female = r ? r.sex === 'female' : FEMALE.test(`${req.model || ''} ${req.localId || ''} ${want || ''}`);
     const pool = built.filter((c) => c.id !== heroId && (c.sex ? (c.sex === 'female') === female : !female));
-    const list = pool.length ? pool : built.filter((c) => c.id !== heroId);
+    // (doc 20 #12: a groom, a wrestler, a boy wore a king's body, crown and white beard): the plain bodies first, a
+    // royal body only for a royal part, a white beard only for an old one, never a body that has no clips (it stands
+    // stiff); the crowns, the gold and the weapons of the epic's people are put away on a stand-in (game.loadBody)
+    const s = `${req.model || ''} ${req.localId || ''} ${want || ''}`.toLowerCase();
+    const royal = ROYAL_PART.test(s), old = OLD_PART.test(s);
+    const fit = (c) => !NO_CLIPS.has(c.id) && (old || !WHITE_BEARD.has(c.id)) && (royal || !ROYAL_BODY.has(c.id));
+    const plainFirst = (l) => [...l.filter((c) => fit(c) && PLAIN_BODY.has(c.id)), ...l.filter((c) => fit(c) && !PLAIN_BODY.has(c.id))];
+    const ok = plainFirst(pool);
+    const list = ok.length ? ok : pool.length ? pool : built.filter((c) => c.id !== heroId);
     let pick = list[hash(want || req.model || req.localId) % Math.max(1, list.length)];
     // never the same body twice within 15 m (doc 21 G5): the next one of the list not standing near by; and a stand-in
     // wears his own dyes (two of one body still differ in their clothes)

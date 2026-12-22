@@ -78,8 +78,10 @@ if (PARTS.includes('desk') || PARTS.includes('phone')) {
       // G3: the player sees him: retired, he stays and walks off; turned away, he goes
       await waitFor('the person is in', () => ({ ok: !!window.__preview.game._game.npcs.get('cm_early')?.loaded }), null, 120000);
       await frames(5);
-      const ret = await E(() => { const g = window.__preview.game._game; const n = g.npcs.get('cm_early'); window.__preview.game.comings.retire('cm_early'); return { there: g.npcs.has('cm_early'), retired: !!n.retired, task: n.task }; });
-      check('G3: a mission person in view is not taken away at once: he walks off', ret.there && ret.retired && ret.task === 'walk_to', ret);
+      const ret = await E(() => { const g = window.__preview.game._game; const n = g.npcs.get('cm_early'); window.__preview.game.comings.retire('cm_early'); return { there: g.npcs.has('cm_early'), retired: !!n.retired }; });
+      await frames(4);
+      const walks = await E(() => { const n = window.__preview.game._game.npcs.get('cm_early'); return n ? n.task : null; });
+      check('G3: a mission person in view is not taken away at once: he walks off', ret.there && ret.retired && walks === 'walk_to', { ret, walks });
       await frames(20);
       await E(() => { const s = window.__preview.hero._h.state; s.yaw += Math.PI; s.camYaw = s.yaw; });
       const gone = await waitFor('G3: out of the picture, he goes', () => { const g = window.__preview.game._game; return { ok: !g.npcs.has('cm_early'), c: window.__preview.game.comings.leavers() }; }, null, 90000);
@@ -91,6 +93,13 @@ if (PARTS.includes('desk') || PARTS.includes('phone')) {
       check('G5: three stand-ins near each other: three bodies', new Set(bodies).size === 3, bodies);
       await shot('desk_villagers', 'three villagers, three bodies');
       await E((ids) => { const g = window.__preview.game._game; for (const id of ids) g.despawnNpc(id); }, ids);
+      // doc 20 #12, #22: a wrestler, a groom and a boy are played by plain bodies, with no crown, gold, bow or spear
+      const plainIds = await E(() => { const A = window.__preview.game.acting; return ['wrestler', 'groom', 'stable_boy'].map((m, i) => A.spawn(m, { ahead: 5, side: (i - 1) * 1.6, id: 'cm_p' + i })); });
+      await waitFor('the plain people are in', (ids) => ({ ok: ids.every((id) => window.__preview.game._game.npcs.get(id)?.loaded) }), plainIds, 150000);
+      const plain = await E((ids) => ids.map((id) => { const n = window.__preview.game._game.npcs.get(id); const epic = []; n.rig.root.traverse((o) => { const nm = (o.userData && o.userData.name) || o.name || ''; if (o.isMesh && /^(spear|kirita|mukuta|crown|bow|quiver|mace)/i.test(nm)) epic.push(nm); }); return { model: n.model, body: n.charId, plain: !!n.plain, epic }; }), plainIds);
+      check('doc 20 #12: a wrestler, a groom, a stable boy: no king\'s body, no white beard, nothing of the epic\'s people in hand or on the head', plain.every((p) => p.plain && !['duryodhana', 'yudhishthira', 'krishna', 'jarasandha', 'karna', 'bhishma', 'drona', 'kripa', 'vyasa', 'dhritarashtra', 'bhima', 'ghatotkacha'].includes(p.body) && !p.epic.length), plain);
+      await shot('desk_plain_people', 'a wrestler, a groom, a stable boy in plain bodies');
+      await E((ids) => { const g = window.__preview.game._game; for (const id of ids) g.despawnNpc(id); }, plainIds);
       // G2: a walker counts as seen in front of the camera, not behind it (he goes in or comes out only unseen)
       const look = async (back) => { await E((back) => { const h = window.__preview.hero._h; const w = h.walkers().filter((n) => !n.sitting)[0]; const s = h.state; const p = w.obj.getWorldPosition(new s.pos.constructor());
         s.yaw = s.camYaw = Math.atan2(p.x - s.pos.x, p.z - s.pos.z) + (back ? Math.PI : 0); }, back); await frames(4); return E(() => { const T = window.__preview.town; const h = window.__preview.hero._h; const i = T.state().people.findIndex((p) => p.name === h.walkers().filter((n) => !n.sitting)[0].c.short); return T.seenAt(i); }); };

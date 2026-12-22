@@ -8,7 +8,8 @@ import { Bus, MissionRunner, TriggerManager, MissionLog, flatM, textOf } from '.
 import { Hud } from './hud.js';
 import { HI, NAMES, ORGS } from './text.js';
 import { ArrowFlight, aimDirection, strawTarget, woodenBird, arrowMesh } from './archery.js';
-import { MissionWorld, STAND_Y } from './systems.js';
+import { MissionWorld, STAND_Y, ROYAL_PART } from './systems.js';
+import { plainClothes } from './townsfolk.js';
 import { Autopilot } from './autopilot.js';
 import { propLook, hideDriven } from './prop_looks.js';      // a mission's chariot or cart, not a box
 import { plainProp } from './prop_plain.js';                // every other thing: jars, logs, a pyre, cows
@@ -335,6 +336,7 @@ class Game {
     const fb = n.spec.fallback || {};
     const ch = own || c.find((x) => x.id === fb.char) || c.find((x) => x.sex === 'male' && x.id !== this.c.hero.c.id);
     n.standIn = !own; n.charId = ch ? ch.id : null;
+    n.plain = !own && !ROYAL_PART.test(`${n.model || ''} ${n.localId || ''} ${n.npcId || ''}`.toLowerCase());     // a stand-in in plain clothes (townsfolk.js)
     if (!own) this.hub.log(`${n.npcId}: character ${n.spec.char || '?'} not built, stand-in on ${n.charId || 'a plain body'}`);
     const colours = own ? null : fb.colours;
     let rig = null;
@@ -347,6 +349,7 @@ class Game {
         if (!o.isMesh) return;
         for (const m of Array.isArray(o.material) ? o.material : [o.material]) { const col = colours[(m.name || '').replace(/\.\d+$/, '')]; if (col && m.color) m.color.setRGB(col[0], col[1], col[2]); }
       });
+      if (n.plain) n.plainAway = plainClothes(rig);
       rig.root.position.y = -rig.footY; n.obj.add(rig.root); n.rig = rig; n.height = rig.height;
     } else {
       // no built body at all: a plain mannequin

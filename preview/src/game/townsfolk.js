@@ -143,6 +143,23 @@ function orient(mesh, obj, [up, fwd], twist) {
   _m.makeBasis(_c, u, f); _q.setFromRotationMatrix(_m);
   mesh.parent.getWorldQuaternion(_pq); mesh.quaternion.copy(_pq.invert().multiply(_q));
 }
+// a stand-in of the missions in plain clothes (doc 20 #12, #22: a groom with a crown, a wrestler with a spear): the
+// crowns, the gold and gems, the bows, quivers, spears and maces of the epic's people put away for good
+const EPIC_THINGS = /^(spear|cone|sphere|bow|bow_string|prop_bow|prop_bow_string|prop_arrow|arrow|arrow_glb|quiver.*|kirita.*|mukuta.*|crown.*|peacock.*|earring.*|necklace\d*|pendant|mace.*|forest_feather.*)$/i;
+export function plainClothes(rig) {
+  if (!rig) return 0;
+  const away = [];
+  rig.root.traverse((o) => {
+    if (!o.isMesh || o.name === 'far_body' || o.name === 'contact_shadow') return;
+    const name = String((o.userData && o.userData.name) || o.name || '').replace(/\.\d+$/, '');
+    const m = Array.isArray(o.material) ? o.material[0] : o.material;
+    const mname = ((m && m.name) || '').replace(/_glb/g, '').replace(/\.\d+$/, '');
+    if (EPIC_THINGS.test(name) || JEWELS.test(mname)) away.push(o);
+  });
+  for (const o of away) if (o.parent) o.parent.remove(o);
+  return away.length;
+}
+
 // the test's view of them (test_acting.mjs)
 export function townInfo(n) {
   const W = n.work || {}; const t = n.c && n.c.town;
