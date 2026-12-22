@@ -95,7 +95,28 @@ class Game {
   heroF0() { return this.state.pos.clone().sub(this.root.position); }
   kmToF0(p) { return V((p.x - this.origin0.x) * 1000, 0, -(p.y - this.origin0.y) * 1000); }
   f0ToKm(v) { return { x: this.origin0.x + v.x / 1000, y: this.origin0.y - v.z / 1000 }; }
-  ground(v) { return this.world.heightAt(this.sceneOf(v), false) ?? (this.sys ? STAND_Y : null); }   // off the built tiles: the stand-in ground (systems.js)
+  // the ground a person stands on: the terrain, or a floor built on it up to 1.8 m higher (a hall's plinth, a raised
+  // court: a person put there by the terrain alone stood in the floor to the waist); off the built tiles the stand-in
+  // ground (systems.js).  Cached on a 25 cm grid (people walk every frame); the cache is dropped when the origin moves.
+  ground(v) {
+    const s = this.sceneOf(v); const t = this.world.heightAt(s, false);
+    if (t === null) return this.sys ? STAND_Y : null;
+    const o = this.world.origin; if (!this.floors || this.floorsAt !== o.x + ',' + o.y || this.floors.size > 6000) { this.floors = new Map(); this.floorsAt = o.x + ',' + o.y; }
+    // (a cell is looked at again after 4 s: a tile's floors may come in after its ground)
+    const k = Math.round(s.x * 4) + ',' + Math.round(s.z * 4); const now = performance.now(); const c = this.floors.get(k); let up = c && now - c.t < 4000 ? c.up : undefined;
+    if (up === undefined) {
+      // every loaded tile's colliders: a building near a tile's edge belongs to the tile next door
+      up = 0; const cols = []; for (const e of this.world.tiles.values()) if (e.collider) cols.push(e.collider);
+      if (cols.length) {
+        const rc = this.floorRay || (this.floorRay = new THREE.Raycaster());
+        rc.set(V(s.x, t + 1.8, s.z), V(0, -1, 0)); rc.far = 1.85;
+        const h = rc.intersectObjects(cols, false)[0];
+        if (h && h.point.y > t + 0.04) up = h.point.y - t;
+      }
+      this.floors.set(k, { up, t: now });
+    }
+    return t + up;
+  }
   free(v, r = 3, room = 0.8) { return this.c.freeSpot(this.sceneOf(v), r, room).sub(this.root.position); }
   onGround(v) { const h = this.ground(v); if (h !== null) v.y = h; return v; }
 

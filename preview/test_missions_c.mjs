@@ -175,7 +175,7 @@ try {
     }
     await jump('breach', 'loc_vajra_slot_p', 6);
     a = (await until('desktop: the flank gives way (our line falls back past the hero)', (x) => x.state === 'fall_back' && x.sides[0].mode !== 3, 60) || {}).a;
-    await jump('the_turn', null, 4);
+    await jump('dhruva', 'loc_vajra_slot_p', 4);      // the shield-mate down out in front, under the arrows (one way of the choice)
     const v = await until('desktop: a red ring shows where the arrows will fall', (x) => x.ring, 60);
     if (v) { await o.drawn(2); await page.screenshot({ path: path.join(OUT, 'desktop_3_volley.png') }); }
     await until('desktop: the arrows fall (the hero stood in the ring)', (x) => x.hits >= 1 || x.volley === 'wait', 40);
@@ -230,13 +230,14 @@ try {
       await E(() => window.__preview.game.teleport('loc_bhishma_division_slot_k'));
       await until('phone: the banner carried home, the mission goes on to the next stage', (x, st) => st.stage === 'the_turn', 90);
     }
-    // a twist's fail teaches: the timer runs out, the fail card has the mission's own tip
-    await jump('the_banner', 'loc_bhishma_division_slot_k', 2);
+    // a twist's fail teaches: the line gives way when its timer runs out (the other way of the choice, not played yet:
+    // a goal done once stays done in a run), the fail card has the mission's own tip
+    await jump('the_line', 'loc_bhishma_division_slot_k', 2);
     await E(() => { const g = window.__preview.game; g.tick(200, 1); });
-    const f = await until('phone: letting the timer run out fails the banner stage', (x, st) => !!st.fail || st.mission !== 'stage', 30);
+    const f = await until('phone: letting the timer run out fails the line stage', (x, st) => !!st.fail || st.mission !== 'stage', 30);
     if (f) {
       const card = await E(() => { const el = document.querySelector('.g-fail, #g-fail, .fail-card, [class*="fail"]'); return el ? el.textContent.trim().slice(0, 200) : null; });
-      check('phone: the fail card gives the twist\'s tip', /Grab it|straight back|उठाओ/.test(card || '') || /Grab it/.test(JSON.stringify(f.s.fail || {})), { card, fail: f.s.fail });
+      check('phone: the fail card gives the twist\'s tip', /Fight at the line|पंक्ति पर लड़ो/.test(card || '') || /Fight at the line/.test(JSON.stringify(f.s.fail || {})), { card, fail: f.s.fail });
       await page.screenshot({ path: path.join(OUT, 'phone_3_fail.png') });
     }
     check('phone: no page errors', !o.errs.length, o.errs.slice(0, 5));

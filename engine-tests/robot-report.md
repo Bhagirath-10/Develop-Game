@@ -157,7 +157,7 @@ None found.
 | ch14_the_eighth_day_k | story | passed | sunset | v0 passed (outcome done) in 227 s, 5 stages — other plays: v1 passed; v2 passed |
 | ch14_the_eighth_day_p | story | passed | sunset | v0 passed (outcome done) in 108 s, 7 stages — other plays: v1 passed; v2 passed |
 | ch14_the_first_morning_k | story | passed | sunset | v0 passed (outcome done) in 365 s, 10 stages — other plays: v1 passed; v2 passed |
-| ch14_the_first_morning_p | story | passed | sunset | v0 passed (outcome done) in 322 s, 10 stages — other plays: v1 passed |
+| ch14_the_first_morning_p | story | passed | sunset | v0 passed (outcome done) in 323 s, 11 stages — other plays: v1 passed |
 | ch14_the_grandsires_secret_k | story | passed | bed | v0 passed (outcome done) in 322 s, 6 stages — other plays: v1 passed; v2 passed |
 | ch14_the_grandsires_secret_p | story | passed | bed | v0 passed (outcome done) in 352 s, 9 stages — other plays: v1 passed; v2 passed |
 | ch14_the_healers_for_the_grandsire | story | passed | the_wounded | v0 passed (outcome done) in 122 s, 7 stages — other plays: v1 passed |

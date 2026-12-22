@@ -450,6 +450,8 @@ export class Army {
       start: (id) => g.runner.start(id || g.def.id),
       jump: (stage) => { if (g.runner.dialogue.current) g.bus.emit('SkipConversation', {}); if (g.failInfo) { g.hud.failScreen(null); g.failInfo = null; } g.runner.enterStage(stage); return g.runner.ctx && g.runner.ctx.stageId; },
       // tests: the hero cannot fall (the fight test is about the armies, not his blood)
+      // tests: what lies under the hero (scene meshes hit by a ray from 6 m above him, top first)
+      under: () => { const p = g.state.pos; const t0 = g.world.heightAt(p, false); const dbg = { groundF0: g.ground(g.heroF0()), t0, solid: t0 == null ? null : g.world.heightAt(p, true, t0 + 1.8), floors: g.floors ? g.floors.size : null, direct: 0 }; const rc = new THREE.Raycaster(V(p.x, p.y + 6, p.z), V(0, -1, 0), 0, 12); return rc.intersectObjects(g.scene.children.filter((o) => o !== g.root), true).slice(0, 10).map((h) => { let n = h.object, path = []; while (n && path.length < 4) { if (n.name) path.push(n.name); n = n.parent; } return [+h.point.y.toFixed(2), path.join('<') || h.object.type]; }).slice(0, 3).concat([dbg]); },
       steady: (on = true) => { g.sys.hpFloor = on ? 1 : 0; g.sys.heroHp = 100; },
       morale: (own, foe) => { if (own != null) this.sides[0].morale = own; if (foe != null) this.sides[1].morale = foe; },
       hero: (() => { if (!this.F) return null; const h = this.g.heroF0(); return Math.round(flat(h).sub(flat(this.F.front)).dot(this.F.fwd)); })(),

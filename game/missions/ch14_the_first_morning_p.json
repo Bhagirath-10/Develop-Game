@@ -532,7 +532,7 @@
           "timer": "t_dhruva"
         }
       ],
-      "next": "the_turn"
+      "next": "to_prince"
     },
     {
       "id": "breach",
@@ -607,11 +607,56 @@
           "timer": "t_breach"
         }
       ],
+      "next": "to_prince"
+    },
+    {
+      "id": "to_prince",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_stretcher",
+          "model": "litter_with_great_mace",
+          "location": "loc_field_pandava_front"
+        },
+        {
+          "do": "start_timer",
+          "timer": "t_prince",
+          "seconds": 170
+        }
+      ],
+      "objectives": [
+        {
+          "id": "reach_prince",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch14_the_first_morning_p.o.reach_prince",
+            "en": "Get to the fallen prince, fast!",
+            "hi": "जल्दी गिरे राजकुमार तक पहुँचो!"
+          },
+          "location": "loc_field_pandava_front",
+          "radius_m": 6
+        }
+      ],
+      "fail": [
+        {
+          "id": "trampled_early",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_prince"
+          },
+          "reason": {
+            "key": "m.ch14_the_first_morning_p.f.trampled_early",
+            "en": "The chariots crushed the prince's body.",
+            "hi": "रथों ने राजकुमार का शरीर कुचल दिया।"
+          }
+        }
+      ],
       "next": "the_turn"
     },
     {
       "id": "the_turn",
-      "checkpoint": true,
+      "checkpoint": false,
       "on_enter": [
         {
           "do": "set_time",
@@ -644,17 +689,6 @@
           "npc": "npc_bhishma",
           "model": "bhishma_white",
           "location": "loc_kurukshetra_middle"
-        },
-        {
-          "do": "spawn_prop",
-          "id": "obj_stretcher",
-          "model": "litter_with_great_mace",
-          "location": "loc_kurukshetra_middle"
-        },
-        {
-          "do": "start_timer",
-          "timer": "t_prince",
-          "seconds": 170
         }
       ],
       "objectives": [
@@ -1528,6 +1562,10 @@
       "dhruva": {
         "state": "fall_back",
         "volleys": "hero"
+      },
+      "to_prince": {
+        "state": "hold",
+        "volleys": "hero"
       }
     }
   },
@@ -1598,6 +1636,10 @@
     "dhruva_lost": {
       "en": "Run straight out and straight back.",
       "hi": "सीधे जाओ, सीधे लौटो।"
+    },
+    "trampled_early": {
+      "en": "Run straight out to him.",
+      "hi": "सीधे उसके पास दौड़ो।"
     },
     "trampled": {
       "en": "Keep moving out of the red rings.",
