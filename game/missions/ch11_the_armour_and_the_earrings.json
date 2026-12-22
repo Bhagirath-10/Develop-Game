@@ -71,6 +71,7 @@
     "on_death": "fail_mission"
   },
   "fail_tips": {
+    "drowned": { "key": "m.ch11_the_armour_and_the_earrings.tip.drowned", "en": "Block them with your body. Do not shove.", "hi": "शरीर से रास्ता रोको। धक्का मत दो।" },
     "child_lost": {
       "key": "m.ch11_the_armour_and_the_earrings.tip.child_lost",
       "en": "Sprint along the steps, then jump in.",
@@ -199,6 +200,7 @@
       "id": "noon",
       "checkpoint": true,
       "on_enter": [
+        { "do": "show_hint", "text": { "key": "hint.ch11_the_armour_and_the_earrings.crowd", "en": "Stand in their way. Do not shove: someone may fall in.", "hi": "उनके रास्ते में खड़े रहो। धक्का मत दो: कोई नदी में गिर सकता है।" } },
         {
           "do": "set_time",
           "hour": 11
@@ -244,7 +246,7 @@
           "when": {
             "type": "counter_at_least",
             "counter": "crowd_slips",
-            "value": 3
+            "value": 5
           },
           "reason": {
             "key": "m.ch11_the_armour_and_the_earrings.f.drowned",

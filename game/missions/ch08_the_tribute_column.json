@@ -38,6 +38,7 @@
   "kings_men": { "allowed": true, "max_level": 1, "clear_on_start": true },
   "retry": { "from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission" },
   "fail_tips": {
+    "wrong_tally": { "key": "m.ch08_the_tribute_column.tip.wrong_tally", "en": "Say the lines in the order you heard.", "hi": "सुने हुए क्रम में बोलो।" },
     "driver_drowned": {
       "key": "m.ch08_the_tribute_column.tip.driver_drowned",
       "en": "Sprint along the bank. Do not swim.",
@@ -139,7 +140,7 @@
       "on_enter": [
         { "do": "spawn_npc", "id": "swept_driver", "npc": "npc_x_swept_driver", "model": "carter", "location": "loc_ghosha_1" },
         { "do": "start_timer", "timer": "swept", "seconds": 110 },
-        { "do": "start_timer", "timer": "swept_fast", "seconds": 75 },
+        { "do": "start_timer", "timer": "swept_fast", "seconds": 80 },
         { "do": "play_dialogue", "conversation": "c_swept" }
       ],
       "objectives": [
@@ -389,7 +390,7 @@
 
   "medals": [
     { "id": "word_perfect", "text": { "key": "m.ch08_the_tribute_column.medal.word", "en": "Recite the queen's tally without a mistake.", "hi": "रानी की सूची बिना एक भी भूल के दोहराओ।" }, "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "tally_mistakes", "value": 1 } ] } },
-    { "id": "fast_load", "text": { "key": "m.ch08_the_tribute_column.medal.load", "en": "Load the barley in under two and a half minutes.", "hi": "ढाई मिनट से कम में जौ लादो।" }, "check": { "type": "not", "of": [ { "type": "timer_expired", "timer": "load_fast" } ] } },
+    { "id": "fast_load", "text": { "key": "m.ch08_the_tribute_column.medal.load", "en": "Load the barley within three and a half minutes.", "hi": "साढ़े तीन मिनट में जौ लादो।" }, "check": { "type": "not", "of": [ { "type": "timer_expired", "timer": "load_fast" } ] } },
     { "id": "dry_ford", "text": { "key": "m.ch08_the_tribute_column.medal.ford", "en": "Lead the carts straight to the ford.", "hi": "गाड़ियों को सीधे घाट तक ले जाओ।" }, "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "carts_drifting", "value": 1 } ] } },
     {
       "id": "quick_bank",

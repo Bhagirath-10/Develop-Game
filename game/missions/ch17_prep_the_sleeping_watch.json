@@ -783,8 +783,8 @@
       "id": "awake",
       "text": {
         "key": "m.ch17_prep_the_sleeping_watch.medal.awake",
-        "en": "Rouse all four men within 150 seconds.",
-        "hi": "150 सेकंड में चारों आदमियों को जगाओ।"
+        "en": "Rouse four men within two and a half minutes.",
+        "hi": "ढाई मिनट में चारों आदमियों को जगाओ।"
       },
       "check": {"type": "all", "of": [{"type": "objective_done", "objective": "men"}, {"type": "not", "of": [{"type": "flag", "flag": "ch17.watch_late", "equals": true}]}]}
     },

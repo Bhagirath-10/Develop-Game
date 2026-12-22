@@ -122,6 +122,18 @@ family({ name: 'a runner killed', param: 'fleeing_killed_flag', type: 'defeat', 
   W.runner.start(def.id); ok(!W.flags.get('x.told') && W.flags.get('other') === true, `played again: the flag of the last run is blank at the start, others stay (${W.flags.get('x.told')}, ${W.flags.get('other')})`);
   W.runner.quit(); ok(back && W.flags.get('x.told') === true, 'played again and given up: the flag of the story is back');
 }
+// a fail rule that counts: at the last but one he is told, once, whoever counts (a tally, or the runner itself)
+{
+  const LAST = tallyWord('en', 'last'), lasts = (W) => W.words.filter((w) => w.includes(LAST)).length;
+  const make = (value, when) => { const def = mission('defend', { hurt_counter: 'x.told' }, {}, 'hurt_counter', 1); for (const s of def.stages) s.fail = [{ id: 'f', when: when || { type: 'counter_at_least', counter: 'x.told', value }, reason: 'x' }]; const W = world(def); W.npcs.man = { foe: false }; return W; };
+  const blow = (W) => { E(W, 'Crime', { kind: 'strike_person', victimId: 'mission:man' }); W.tick(1); };
+  let W = make(3); blow(W); const early = lasts(W); blow(W); const now = lasts(W), text = W.words[W.words.length - 1]; W.tick(3); const later = lasts(W); blow(W);
+  ok(early === 0 && now === 1 && later === 1 && W.runner.state === 'failed', `a limit of 3: told at 2 and only once, over at 3: "${text}" (${early}, ${now}, ${later}, ${W.runner.state})`);
+  W.runner.retry(); W.tick(); blow(W); const again = lasts(W); blow(W); ok(again === 1 && lasts(W) === 2, `tried again: told again at 2 (${again}, ${lasts(W)})`);
+  W = make(3); W.runner.ctx.addCounter('x.told', 2); W.tick(); ok(lasts(W) === 1, `counted by the runner, not by a tally: told (${lasts(W)})`);
+  W = make(1); blow(W); ok(lasts(W) === 0 && W.runner.state === 'failed', `a limit of 1: nothing before it (${lasts(W)}, ${W.runner.state})`);
+  W = make(0, { type: 'all', of: [{ type: 'counter_at_least', counter: 'x.told', value: 2 }, { type: 'flag', flag: 'never', equals: true }] }); blow(W); ok(lasts(W) === 0, `a fail that asks for more than the count: not told (${lasts(W)})`);
+}
 const all = new Set(Object.values(TALLIES).flatMap((r) => [r.on, ...Object.values(r.by || {})].flat())); const left = [...all].filter((f) => !seen.has(f));
 ok(!left.length, `every family has a case here${left.length ? ', but not: ' + left.join(', ') : ''}`);
 const src = fs.readFileSync(path.join(HERE, 'src/game/tallies.js'), 'utf8');

@@ -93,12 +93,7 @@
             "key": "m.ch08_the_western_march.f.alarm",
             "en": "The watch saw you twice and beat the alarm drum. The fort is awake.",
             "hi": "पहरे ने तुम्हें दो बार देख लिया और चेतावनी का ढोल बजा दिया। दुर्ग जाग गया।"
-          },
-          "warn_first": {
-            "key": "m.ch08_the_western_march.w.seen", "en": "A guard is looking your way. Get down.",
-            "hi": "एक पहरेदार तुम्हारी ओर देख रहा है। नीचे झुको।"
-          },
-          "warn_seconds": 4
+          }
         }
       ],
       "next": "the_gate_watch"
@@ -131,12 +126,7 @@
             "key": "m.ch08_the_western_march.f.alarm",
             "en": "The watch saw you twice and beat the alarm drum. The fort is awake.",
             "hi": "पहरे ने तुम्हें दो बार देख लिया और चेतावनी का ढोल बजा दिया। दुर्ग जाग गया।"
-          },
-          "warn_first": {
-            "key": "m.ch08_the_western_march.w.seen", "en": "A guard is looking your way. Get down.",
-            "hi": "एक पहरेदार तुम्हारी ओर देख रहा है। नीचे झुको।"
-          },
-          "warn_seconds": 4
+          }
         }
       ],
       "next": [{ "if": { "type": "counter_at_least", "counter": "spotted", "value": 1 }, "goto": "night_alarm" }, { "goto": "the_gate_fight" }]

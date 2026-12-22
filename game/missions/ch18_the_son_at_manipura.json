@@ -372,7 +372,7 @@
         {
           "do": "start_timer",
           "timer": "runaway_fast",
-          "seconds": 85
+          "seconds": 90
         }
       ],
       "objectives": [
@@ -921,8 +921,8 @@
       "id": "fast_catch",
       "text": {
         "key": "m.ch18_the_son_at_manipura.medal.fast_catch",
-        "en": "Catch the runaway horses within 85 seconds.",
-        "hi": "भागते घोड़ों को 85 सेकंड में पकड़ो।"
+        "en": "Catch the runaway horses within 90 seconds.",
+        "hi": "भागते घोड़ों को 90 सेकंड में पकड़ो।"
       },
       "check": {
         "type": "not",

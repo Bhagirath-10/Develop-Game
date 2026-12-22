@@ -1034,8 +1034,8 @@
       "id": "quick_lamps",
       "text": {
         "key": "m.ch14_the_news_at_night.medal.quick_lamps",
-        "en": "Light the king's chamber within 210 seconds.",
-        "hi": "210 सेकंड के भीतर राजा का कक्ष रोशन करो।"
+        "en": "Light the chamber within three and a half minutes.",
+        "hi": "साढ़े तीन मिनट में राजा का कक्ष रोशन करो।"
       },
       "check": {
         "type": "not",
