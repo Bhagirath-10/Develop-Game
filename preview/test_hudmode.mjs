@@ -163,7 +163,10 @@ try {
     check('Fade: the radar\'s corner can be tapped while it is away', !!pk, pk);
     if (pk) {
       await tapAt(pk); await frames(2); await sleep(600);
-      const r = await HM(); const o = await E(() => getComputedStyle(document.getElementById('minimap')).opacity);
+      // the radar fades in (a slow runner measured it mid-way, 0.966): its opacity is waited for while it is shown
+      const op = () => E(() => getComputedStyle(document.getElementById('minimap')).opacity);
+      let r = await HM(), o = await op();
+      for (const e1 = Date.now() + 6000 * (process.env.CI ? 3 : 1); r.radar && o !== '1' && Date.now() < e1;) { await sleep(150); [r, o] = [await HM(), await op()]; }
       check('Fade: a tap on the corner shows the radar', r.radar && o === '1', { r, o });
       await shot('fade_peek.png', 'Fade: the radar after a tap on its corner');
       const e2 = Date.now(); let r2 = r; while (r2.radar && Date.now() - e2 < 30000) { await frames(1); r2 = await HM(); }

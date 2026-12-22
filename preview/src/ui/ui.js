@@ -36,6 +36,8 @@ import { FIGHT, openingCss } from './coldfight.js';
 import { makeEve, eveCard, EVE } from './eve.js';                // "The eve of the last day" after an ending (doc 18 CE5)
 import { OB6 } from '../game/endcards.js';                        // "Your deeds will decide how this story ends." (doc 18 OB6)
 import { ew } from '../game/endcards_words.js';
+import { installPadMode, notePad, glyph, setPadLang } from './padmode.js';   // touch / keys / a controller (doc 18 MO7)
+import { padw } from './pad_words.js';
 const TITLE_S = 3.4;                                       // the RATHAYUGA card after the cold open's question (doc 18 OB1)
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -72,6 +74,7 @@ class Ui {
     this.direct = !force && (this.P.has('skipintro') || this.P.has('mission') || this.P.get('title') === '0' || navigator.webdriver === true);
     this.mode = 'boot'; this.stack = []; this.memory = []; this.playTime = 0; this.waypoint = null; this.saving = 0;
     this.device = matchMedia('(pointer: coarse)').matches ? 'touch' : 'kb';
+    installPadMode(); setPadLang(this.lang);
     this.data = null;
     this.dataP = fetch(ctx.base + 'game/ui_data.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
     this.session = new Session({ game: ctx.game, gameApi: ctx.gameApi, state: ctx.state, get world() { return ctx.world(); }, manifest: ctx.manifest,
@@ -96,6 +99,7 @@ class Ui {
     installTaps();              // touch: every control answers the tap at once (src/ui/tap.js)
     document.addEventListener('visibilitychange', () => { if (document.hidden && this.mode === 'play' && !this.direct) this.pause(); });
     installSuspend(this);
+    window.__rathayugaBack = () => this.osBack();     // the phone's Back in the Android app (android/ MainActivity.java)
     addEventListener('resize', () => { this.needRender = 2; });
   }
   t(k) { return (S[this.lang] && S[this.lang][k]) || S.en[k] || (PW[this.lang] && PW[this.lang][k]) || PW.en[k] || k; }
@@ -200,7 +204,7 @@ class Ui {
     if (!(this.mode === 'menu' || this.mode === 'pause') || this.device === 'touch') return;
     const pad = this.device === 'pad';
     const tabs = this.mode === 'pause' && this.stack.length > 1;
-    const k = (a, b) => `<kbd class="${pad ? 'pad' : ''}">${pad ? b : a}</kbd>`;
+    const k = (a, b) => (pad ? glyph(b) : `<kbd>${a}</kbd>`);
     el('div', 'ui-hints', this.layer, `<span>${k('Enter', 'A')} ${esc(this.t('select'))}</span><span>${k('Esc', 'B')} ${esc(this.t('back'))}</span>` +
       (tabs ? `<span>${k('Q', 'LB')}${k('E', 'RB')} ${esc(this.t('tabs'))}</span>` : ''));
   }
@@ -254,6 +258,15 @@ class Ui {
     if (this.view && this.view.innerBack && this.view.innerBack()) return;
     if (this.mode === 'menu') { if (this.stack.length > 1) this.popPanel(); else this.view && this.view.back && this.view.back(); return; }
     if (this.mode === 'pause') { if (this.stack.length > 1) this.popPanel(); else this.resume(); }
+  }
+  // the phone's Back (or a pad's B that Android turned into Back): the game's own back; false: nothing to go back to
+  // here (the title, the first "Who is playing?"): the app is put away.  The opening, loading and an ending stay.
+  osBack() {
+    const m = this.mode;
+    if (m === 'boot' || m === 'title' || (m === 'who' && !this.prof.whoFrom)) return false;
+    if (m === 'play') { if (!(this.c.heroBack && this.c.heroBack())) this.pause(); return true; }
+    if (m === 'menu' || m === 'pause' || m === 'who') this.back();
+    return true;
   }
   // back from a panel: the focus goes back to the menu entry that opened it (not to the top of the menu)
   popPanel() {
@@ -431,7 +444,7 @@ class Ui {
     if (!quiet) storeSettings(s);
     if (key === 'language') {
       const l = pickLanguage(s, this.P);
-      if (l !== this.lang) { this.lang = l; document.documentElement.lang = l; if (this.game) this.game.hud.setLang(l); if (!quiet) { const f = this.focusedKey(); this.render(); this.refocus(f); } }
+      if (l !== this.lang) { this.lang = l; setPadLang(l); document.documentElement.lang = l; if (this.game) this.game.hud.setLang(l); if (!quiet) { const f = this.focusedKey(); this.render(); this.refocus(f); } }
     } else if (key === 'quality') { this.applyQuality(false); if (!quiet) { const f = this.focusedKey(); this.render(); this.refocus(f); } }
     else if (key === 'invert_look' || key === 'camera_shake') this.applyTune();
     else if (key === 'reduce_motion') { this.applyTune(); applyCss(s); }
@@ -660,9 +673,11 @@ class Ui {
     // names on and off, in a word (it said "Aa"); a small phone's legend is a tap away (shown over the map, tap again to hide)
     tool('labels', esc(this.t('labels')), () => { this.map.labels = !this.map.labels; this.map.redraw(); }, 'small word');
     tool('legend', esc(this.t('legend')), () => { body.classList.toggle('leg-on'); }, 'small word leg');
-    el('div', 'mp-help', host, esc(this.t(this.device === 'touch' ? 'map_help_touch' : 'map_help')));
+    el('div', 'mp-cross', host);         // with a controller: the stick moves the map under this cross, X marks it
+    el('div', 'mp-help', host, this.mapHelp());
     res.mapKeys = true;
   }
+  mapHelp() { return this.device === 'pad' ? `${glyph('X')}${esc(padw(this.lang, 'mark'))} · ${glyph('Y')}${esc(padw(this.lang, 'me'))} · ${glyph('LT')}${glyph('RT')}${esc(padw(this.lang, 'zoom'))}` : esc(this.t(this.device === 'touch' ? 'map_help_touch' : 'map_help')); }
   closeMap() { if (this.map) { this.map.destroy(); this.map = null; } }
   setWaypoint(km) {
     this.waypoint = km; const g = this.game;
@@ -989,7 +1004,7 @@ class Ui {
     this.pad = { prev: [], rep: {}, t: 0 };
     setInterval(() => { this.pollPad(); this.tickHold(); }, 33);
   }
-  renderHintsOnly() { this.layer.querySelector('.ui-hints')?.remove(); this.renderHints(); if (this.mode === 'title') { const p = this.layer.querySelector('.t-press'); if (p) p.textContent = this.device === 'touch' ? this.t('tap_begin') : this.device === 'pad' ? this.t('press_a') : this.t('press_any'); } }
+  renderHintsOnly() { this.layer.querySelector('.ui-hints')?.remove(); this.renderHints(); const mh = this.map && this.layer.querySelector('.mp-help'); if (mh) mh.innerHTML = this.mapHelp(); if (this.mode === 'title') { const p = this.layer.querySelector('.t-press'); if (p) p.textContent = this.device === 'touch' ? this.t('tap_begin') : this.device === 'pad' ? this.t('press_a') : this.t('press_any'); } }
   onKey(e) {
     const code = e.code; const m = this.mode;
     if (m === 'boot') return;
@@ -1082,14 +1097,17 @@ class Ui {
     if (this.editor) return;
     const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [];
     const p = pads[0]; if (!p) { this.c.tune.pad.x = this.c.tune.pad.y = 0; return; }
+    this.pad.n = (this.pad.n || 0) + 1;
     const B = (i) => !!(p.buttons[i] && p.buttons[i].pressed);
     const prev = this.pad.prev; const now = performance.now();
     const pressed = (i) => B(i) && !prev[i];
     const ax = (i) => { const v = p.axes[i] || 0; return Math.abs(v) < 0.2 ? 0 : v; };
     const any = p.buttons.some((b) => b && b.pressed) || p.axes.some((a) => Math.abs(a) > 0.5);
+    if (any) notePad();
     if (any && this.device !== 'pad') { this.device = 'pad'; if (this.mode !== 'play' && this.mode !== 'intro') this.renderHintsOnly(); }
-    // a held direction repeats (first after 0.35 s, then every 0.12 s)
-    const dir = (name, on) => { const r = this.pad.rep[name]; if (!on) { delete this.pad.rep[name]; return false; } if (!r) { this.pad.rep[name] = now + 350; return true; } if (now >= r) { this.pad.rep[name] = now + 120; return true; } return false; };
+    // a held direction repeats (first after 0.35 s, then every 0.12 s; and only once it was seen held three times: a
+    // short press across one slow frame of a phone is one step, not two)
+    const dir = (name, on) => { const r = this.pad.rep[name]; if (!on) { delete this.pad.rep[name]; return false; } if (!r) { this.pad.rep[name] = { at: now + 350, n: 1 }; return true; } r.n++; if (now >= r.at && r.n >= 3) { r.at = now + 120; return true; } return false; };
     const m = this.mode;
     if (m === 'play') {
       this.c.tune.pad.x = ax(0); this.c.tune.pad.y = ax(1);
@@ -1113,6 +1131,7 @@ class Ui {
         if (pressed(5)) this.tabStep(1);
         if (pressed(9) && m === 'pause') this.resume();
         if (pressed(3) && this.map) this.map.centreOnPlayer();
+        if (pressed(2) && this.map && !this.modal) { const { w, h } = this.map.size; this.map.click(w / 2, h / 2); }
       }
     }
     this.pad.prev = p.buttons.map((b) => !!(b && b.pressed));
@@ -1126,7 +1145,7 @@ class Ui {
       // the touch layout editor (test_hudmode.mjs): its state, the stored layout of the player
       touchEditor: () => { const e = touchEditor(); return e ? e.state() : null; }, touchEditorSet: (st) => { const e = touchEditor(); if (e) e.setSet(st); return !!e; }, touchLayout: () => JSON.parse(JSON.stringify(loadLayout())),
       screen: () => u.screenId(), mode: () => u.mode, lang: () => u.lang, settings: () => ({ ...u.settings }), direct: u.direct,
-      focused: () => u.focusedKey(), lastSave: () => u.lastSave || null, lastLoad: () => u.lastLoad || null,
+      focused: () => u.focusedKey(), padPolls: () => u.pad.n || 0, lastSave: () => u.lastSave || null, lastLoad: () => u.lastLoad || null,
       // the suspend save (resume.js) and the latest save Continue would load (test_session.mjs)
       lastSuspend: () => u.lastSuspend || null, latestSave: () => { const l = SV.latestSave(); return l ? { slot: l.slot, kind: l.kind, saved_at: l.save.header.saved_at, mission: l.save.header.mission } : null; },
       saves: () => SV.listSaves().filter((s) => s.save).map((s) => ({ slot: s.slot, kind: s.kind, header: { ...s.save.header, thumbnail: s.save.header.thumbnail ? s.save.header.thumbnail.length : 0 }, position: s.save.body.heroes.p_sainik.position, mission: s.save.body.missions.active, time: s.save.body.world.time })),

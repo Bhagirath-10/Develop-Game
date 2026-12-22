@@ -47,7 +47,7 @@ const frames = async (k) => { const f0 = await E(() => window.__preview.frames);
 const X = () => E(() => window.__preview.game.echoes().state());
 const H = () => E(() => window.__preview.hero.state());
 const until = async (what, fn, ms = 120000) => {
-  const end = Date.now() + ms;
+  const end = Date.now() + ms * (process.env.CI ? 3 : 1);      // a GitHub runner draws a frame in seconds
   for (;;) { const s = await X(); let ok = false; try { ok = fn(s); } catch { ok = false; } if (ok) return s; if (Date.now() > end) { check(what, false, { line: s.line, bark: s.bark, ret: s.ret, rumour: s.rumour, ambush: s.ambush }); return s; } await frames(2); }
 };
 const shot = async (file) => { await frames(2); await page.screenshot({ path: path.join(OUT, file + '.png') }); step('picture ' + file); };
@@ -55,9 +55,16 @@ const key = async (k) => { await page.keyboard.press(k); await frames(2); };
 // talk to walker i: open the menu (F) and pick an option by its id (the digits of More… / Ask and then its row,
 // social.js testApi; a key such as G also works); the person's answer is his bubble (the street's own remarks,
 // townlife.js, go to other people's bubbles too)
-const talk = async (i, opt) => {
+// avoid: an actor id not to talk to (the walkers move and sit: walker i may stand by the man he struck, whose answer
+// is a refusal; then the next walker is tried)
+const talk = async (i, opt, avoid = null) => {
   await E(() => window.__preview.ui.skipToPlay());
-  const who = await E((n) => window.__preview.hero.goToWalker(n), i); await frames(3);
+  let who = null;
+  for (let k = 0; k < 8; k++) {
+    who = await E(([n, av]) => { const P = window.__preview; const name = P.hero.goToWalker(n); const a = av && P.hero._h.social.nearest(3); return a && a.id === av ? null : name; }, [i + k, avoid]);
+    if (who !== null) break;
+  }
+  await frames(3);
   await key('KeyF');
   for (let k = 0; k < 60 && !(await H()).menu; k++) await frames(1);
   const menu = (await H()).menu || [];
@@ -139,7 +146,7 @@ for (let k = 0; k < 8; k++) await frames(2);
 await home();
 const refuse = await talk(0, 'm_talk');
 check(`the man he struck (${victim.name}) will not talk to him`, /will not speak|Go away|turns away/.test(refuse.line || ''), refuse);
-const greetF = await talk(3, 'm_greet');
+const greetF = await talk(3, 'm_greet', victim && victim.id);
 check('namaskara is answered with fear', /meant no offence|only leave us be|please, go your way/.test(greetF.line || ''), greetF);
 await shot('04_feared_greet');
 // people he passes say something (a bubble), by the town's mood
@@ -151,7 +158,7 @@ await E(() => {
   const P = window.__preview; const g = P.game._game; if (g.heat && g.heat.clear) g.heat.clear(true);
   g.progress.dharma = -40; const id = g.spawnNpc({ npcId: 'npc_o_dridha', model: 'guard', entityId: 'test_guard' }); const n = g.npcs.get(id); n.task = null;
   const hero = g.heroF0(); g.placeNpc(n, g.onGround(g.free(hero.clone().add(new n.pos.constructor(Math.sin(g.state.yaw) * 3, 0, Math.cos(g.state.yaw) * 3)), 2, 0.4)));
-  g.echoes.barked.clear(); g.echoes.barkT = 0; g.echoes.lastBark = null; g.echoes.barks = []; });
+  g.echoes.barked.clear(); g.echoes.barkT = 0; g.echoes.guardT = 0; g.echoes.lastBark = null; g.echoes.barks = []; });
 const guardDiag = () => E(() => { const P = window.__preview; const g = P.game._game; const h = P.hero._h; const n = g.npcs.get('test_guard');
   const a = n && h.actorFor('mission', n); return { heat: g.heat ? g.heat.level : null, guard: n ? { loaded: !!n.loaded, task: n.task, down: !!n.down, gone: !!n.gone, foe: a ? h.melee.isFoe(a) : null,
     isGuard: a ? g.echoes.isGuard(a) : null, dist: a ? Math.round(a.pos(new n.pos.constructor()).distanceTo(h.state.pos) * 10) / 10 : null } : null, menu: !!h.social.menu, barkT: g.echoes.barkT }; });

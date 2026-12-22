@@ -83,6 +83,7 @@
         "en": "A long tunnel to the thicket past the wall. Carry the last earth out unseen, then lead the family through the dark wood to the Ganga.",
         "hi": "दीवार के पार झाड़ियों तक लंबी सुरंग। आख़िरी मिट्टी चुपचाप बाहर ले जाओ, फिर परिवार को अँधेरे वन से होकर गंगा तक ले चलो।"
       },
+      "change": {"key": "m.ch04_deed_the_tunnel.a.under_earth.change", "en": "Carry the last earth out unseen. Then the dark wood.", "hi": "आख़िरी मिट्टी छिपकर निकालो। फिर अँधेरा वन।"},
       "prep_missions": [
         "ch04_prep_digging_tools",
         "ch04_prep_guard_watches"
@@ -115,6 +116,7 @@
         "en": "A short tunnel to the bank of the Hindon. The hidden boat carries the family down to the Ganga, past the river watch.",
         "hi": "हिंडन के किनारे तक छोटी सुरंग। छिपी नाव परिवार को नदी के पहरे के पास से होकर गंगा तक ले जाती है।"
       },
+      "change": {"key": "m.ch04_deed_the_tunnel.a.by_river.change", "en": "A short tunnel, then the boat past the river watch.", "hi": "छोटी सुरंग, फिर नदी के पहरे से आगे नाव।"},
       "prep_missions": [
         "ch04_prep_hide_the_boat",
         "ch04_prep_guard_watches"

@@ -15,6 +15,7 @@ import * as THREE from 'three';
 import { flatM, isChase, routeEnd } from './mission.js';
 import { strawTarget } from './archery.js';
 import { mgw, reciteWord } from './minigame_words.js';
+import { PlanCard } from './approach.js';      // the plan card of a mission's approaches (doc 18 MS9)
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const flat = (v) => V(v.x, 0, v.z);
@@ -30,6 +31,7 @@ export class MissionWorld {
     this.g = game;
     this.gaps = { places: {}, characters: {}, props: {}, systems: {}, notes: [] };
     this.pickups = []; this.mg = null; this.race = null; this.boards = [];
+    this.plan = new PlanCard(game);
     this.heroHp = 100; this.day = 1; this.vehicle = null; this.standIns = new Map();
     this.rigs = 0;
     const self = this;
@@ -204,12 +206,12 @@ export class MissionWorld {
     if (this.race && this.race.objectiveId === e.objectiveId) this.endRace();
     if (this.mg && this.mg.objectiveId === e.objectiveId) this.closeMinigame();
     const nb = this.boards.length; this.boards = this.boards.filter((b) => b.objectiveId !== e.objectiveId);
-    if (nb !== this.boards.length) { if (!this.g.choice) this.g.hud.choices(null); this.drawBoard(); }
+    if (nb !== this.boards.length) { if (!this.g.choice) this.g.hud.choices(null); if (this.plan.open && !this.boards.some((b) => b.objectiveId === this.plan.objectiveId)) this.plan.close(); this.drawBoard(); }
     if (e.objectiveId === this.targetsFor) this.clearTargets();
   }
   reset(keepVehicle) {
     for (const p of this.pickups) this.g.root.remove(p.mesh);
-    this.pickups = []; this.endRace(); this.closeMinigame(); this.boards = []; this.clearTargets();
+    this.pickups = []; this.endRace(); this.closeMinigame(); this.boards = []; this.plan.close(); this.clearTargets();
     for (const x of [...this.g.npcs.values()]) if (x.group) this.g.despawnNpc(x.id);   // world groups come again with their objective
     if (!keepVehicle && this.vehicle) { this.vehicle = null; this.g.bus.emit('PlayerVehicleChanged', { vehicle: null }); }
   }
@@ -389,13 +391,13 @@ export class MissionWorld {
   drawBoard() {
     const b = this.board; if (!b || this.g.choice) return;
     const c = this.ctx;
-    if (b.kind === 'approaches') this.g.hud.choices(b.list.map((a) => ({ id: a.id, label: a.label })), (id) => this.pickApproach(id));
+    if (b.kind === 'approaches') this.plan.show(b);
     else if (b.kind === 'crew') {
       const r = b.roles.find((x) => !c.crew.has(x.role)); if (!r) { this.g.hud.choices(null); return; }
       this.g.hud.choices((r.candidates || []).map((x) => ({ id: x.npc, label: `${r.role}: ${this.g.hud.name(x.npc)} (skill ${x.skill ?? '?'})` })), (id) => this.pickCrew(r.role, id));
     }
   }
-  pickApproach(id) { if (!this.board || this.board.kind !== 'approaches') return; this.g.hud.choices(null); this.g.bus.emit('ApproachChosen', { approachId: id }); }
+  pickApproach(id) { if (!this.board || this.board.kind !== 'approaches') return; this.plan.close(); this.g.hud.choices(null); this.g.bus.emit('ApproachChosen', { approachId: id }); }
   pickCrew(role, npc) { this.g.hud.choices(null); this.g.bus.emit('CrewChosen', { role, npcId: npc }); this.drawBoard(); }
   switchHero(id) {
     const w = this.g.hub.world; if (w.heroId === id) { this.boards = this.boards.filter((b) => !(b.kind === 'switch' && b.hero === id)); return; }
@@ -626,12 +628,13 @@ export class MissionWorld {
       else if (p.lead && p.lead.goal) this.walkTo(p, g.onGround(g.kmToF0(p.lead.goal)), dt, p.lead.speed, p.lead.location);
     }
     if (this.heroHp > 0 && this.heroHp < 100 && !this.foes().some((f) => f.task === 'fight_player' && flat(f.pos).distanceTo(flat(hero)) < 6)) this.heroHp = Math.min(100, this.heroHp + dt * 4);
-    if (this.board && !g.choice && !g.hud.choiceBox?.classList?.contains('on')) this.drawBoard();
+    if (this.board && !g.choice && !g.hud.choiceBox?.classList?.contains('on') && !this.plan.open) this.drawBoard();
   }
   key(e) {
     if (e.code === 'KeyX' && this.foes().length) { this.strike(null, e.shiftKey); return true; }
     if (this.mg && this.mg.kind === 'timing' && (e.code === 'KeyE' || e.code === 'Space')) return this.press();
     if (this.mg && this.mg.kind === 'recite' && /^Digit[1-9]$/.test(e.code)) { const w = this.mg.options[Number(e.code.slice(5)) - 1]; if (w) this.answer(w); return true; }
+    if (this.board && this.board.kind === 'approaches' && this.plan.key(e.code)) return true;
     if (this.board && this.board.kind !== 'switch' && /^Digit[1-9]$/.test(e.code)) { const b = this.g.hud.choiceBox.querySelectorAll('button')[Number(e.code.slice(5)) - 1]; if (b) b.click(); return true; }
     if (this.board && this.board.kind === 'switch' && e.code === 'KeyK') { this.switchHero(this.board.hero); return true; }
     return false;

@@ -56,7 +56,9 @@ if (PHONE !== SITE) {
 const isPhonePack = !!JSON.parse(fs.readFileSync(path.join(phone, 'assets/manifest.json'), 'utf8')).phone_pack;
 
 // the release (asset host): HTTP Range; drops the first connection of each pack half way; offline: refuses
-const host = { online: false, requests: [], ranges: [], dropped: new Set(), refused: 0, bps: 0.6e6 };
+// (a GitHub runner draws a frame in seconds: there the release is slower, so the page's looks and the hero's steps
+// have time to happen while it downloads)
+const host = { online: false, requests: [], ranges: [], dropped: new Set(), refused: 0, bps: process.env.CI ? 0.25e6 : 0.6e6 };
 const hostServer = http.createServer((req, res) => {
   if (!host.online) { host.refused++; req.socket.destroy(); return; }
   const name = decodeURIComponent(new URL(req.url, 'http://x').pathname).slice(1);
@@ -74,15 +76,18 @@ const hostServer = http.createServer((req, res) => {
   const drop = !host.dropped.has(name) && start === 0 ? Math.floor(size * 0.45) : Infinity;   // the network drops half way, once
   if (drop !== Infinity) host.dropped.add(name);
   const s = fs.createReadStream(f, { start, end, highWaterMark: 64 * 1024 });
-  let sent = 0; const t0 = Date.now();
+  // (a full socket's "drain" does not end the pause of the pace: a 64 kB chunk always fills it, and the drain used to
+  // resume the file at once, so the pace was not kept and both packs came in a few seconds)
+  let sent = 0, full = false, paced = false; const t0 = Date.now();
+  const go = () => { if (!full && !paced) s.resume(); };
   s.on('data', (chunk) => {
     if (sent + chunk.length > drop) { res.write(chunk.subarray(0, drop - sent)); s.destroy(); setTimeout(() => req.socket.destroy(), 50); return; }
     sent += chunk.length;
-    if (!res.write(chunk)) s.pause();
+    if (!res.write(chunk)) { full = true; s.pause(); }
     const ahead = sent / host.bps * 1000 - (Date.now() - t0);      // about half a MB a second, like a phone on a slow network
-    if (ahead > 0) { s.pause(); setTimeout(() => s.resume(), ahead); }
+    if (ahead > 0) { paced = true; s.pause(); setTimeout(() => { paced = false; go(); }, ahead); }
   });
-  res.on('drain', () => s.resume());
+  res.on('drain', () => { full = false; go(); });
   s.on('end', () => res.end());
 });
 await new Promise((ok) => hostServer.listen(0, '127.0.0.1', ok));
@@ -237,6 +242,7 @@ try {
   await page.keyboard.down(held);
   let sawGetting = null, movedWhile = false, pauseShot = false, framesWhile = 0, walked = 0;
   const f0 = await E(() => window.__preview.frames);
+  let keyF = f0, keyM = 0;          // the frame the key went down, the metres walked since
   t0 = Date.now();
   for (;;) {
     await sleep(700);
@@ -247,8 +253,11 @@ try {
     if ((p || (c.fraction > 0 && c.fraction < 1)) && !sawGetting) sawGetting = { id: p ? p.id : null, got: c.got, bytes: c.bytes, fraction: +c.fraction.toFixed(2) };
     if (!c.ready) {
       const s = await E(() => window.__preview.state()); const d = Math.hypot(s.x_km - last.x_km, s.y_km - last.y_km) * 1000;
-      walked += d; last = s; movedWhile = walked > 0.3;      // (a step a frame, at a few seconds a frame in software)
-      if (d < 0.3) { await page.keyboard.up(held); held = KEYS[++k % 4]; await page.keyboard.down(held); }
+      walked += d; keyM += d; last = s; movedWhile = walked > 0.3;      // (a step a frame, at a few seconds a frame in software)
+      // another way only when this one gave nothing in 6 frames (a slow runner draws one frame between two looks: the
+      // hero, starting off, had not stepped yet, and the key changed every look)
+      const fr = await E(() => window.__preview.frames);
+      if (keyM < 0.3 && fr - keyF >= 6) { await page.keyboard.up(held); held = KEYS[++k % 4]; await page.keyboard.down(held); keyF = fr; keyM = 0; }
     }
     if (!pauseShot && c.got > 0 && !c.ready) {
       pauseShot = true; await page.keyboard.up(held);

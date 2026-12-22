@@ -1,6 +1,6 @@
 // Automatic check of Kirti, the compendium and its percent (src/game/kirti.js, src/ui/kirti_ui.js; doc 18 MS6):
-//   - the ten groups and their totals from the game's data (story, side jobs, 4 tales, 27 stones, 7 animals and high
-//     places, 5 mounts, 7 weapons, 27 people, 7 rumours, gold medals); a new game starts at the weapons it carries;
+//   - the eleven groups and their totals from the game's data (story, side jobs, 4 tales, 27 stones, 7 animals and high
+//     places, 5 mounts, 7 weapons, 27 people, 7 rumours, gold medals, 8 strange things of weight 0); a new game starts at the weapons it carries;
 //   - what is noted: his own horse ridden, a weapon bought (and still counted once sold);
 //   - from the real state: a story mission passed with every medal (story, gold, the people in it), star stones,
 //     an animal and a high place (the curio flag), a rumour followed (echoes), a side tale done;
@@ -31,7 +31,7 @@ const SLOW = process.env.CI ? 3 : 1;
 const report = { started: new Date().toISOString(), runs: {} };
 let failed = false;
 const FIRST = 'ch01_school_of_arms', TALE = 'side_tale_half_cloth';
-const WEIGHT = { story: 35, side: 10, tales: 5, stones: 10, wild: 5, horses: 5, weapons: 5, people: 10, rumours: 5, gold: 10 };
+const WEIGHT = { story: 35, side: 10, tales: 5, stones: 10, wild: 5, horses: 5, weapons: 5, people: 10, rumours: 5, gold: 10, strange: 0 };
 const server = await serve(Number(process.env.PORT || 0));
 const port = server.address().port;
 const browser = await playwright.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
@@ -84,7 +84,7 @@ async function run(name, opts) {
   const K0 = await K('check');
   step(`start: ${K0 && K0.pct}%`);
   const T = K0 && Object.fromEntries(Object.entries(K0.groups).map(([k, g]) => [k, g.total]));
-  check('ten groups with their totals from the data', !!K0 && Object.keys(K0.groups).length === 10 && T.story > 100 && T.side > 20 && T.tales === 4 && T.stones === 27 && T.wild === 7 && T.horses === 5 && T.weapons === 7 && T.people === 27 && T.rumours === 7 && T.gold > 50, T);
+  check('eleven groups with their totals from the data', !!K0 && Object.keys(K0.groups).length === 11 && T.strange === 8 && T.story > 100 && T.side > 20 && T.tales === 4 && T.stones === 27 && T.wild === 7 && T.horses === 5 && T.weapons === 7 && T.people === 27 && T.rumours === 7 && T.gold > 50, T);
   check('a new game: only the weapons he carries (bow, copper sword, spear, mace, hide shield)', !!K0 && K0.groups.weapons.done === 5 && K0.groups.story.done === 0 && K0.groups.people.done === 0 && K0.groups.horses.done === 0, K0 && K0.groups.weapons);
   const f0 = await K('flag');
   check('the first look sets the told percent quietly (no toast)', f0 && f0.top === K0.whole && (await kirtiLines()).length === 0 && (await K('log')).length === 0, { flag: f0, lines: await kirtiLines() });
@@ -151,10 +151,10 @@ async function run(name, opts) {
   check('each group shows "N of M" as the numbers say', Object.keys(G).every((k) => gd[k] && gd[k].done === G[k].done && gd[k].total === G[k].total && gd[k].text === fmt(G[k])), gd);
   check('the ring shows Kirti %', (await E(() => document.querySelector('[data-ui="kirti_pct"]')?.textContent)) === `${K1.whole}%`);
   const lay = await layout('.kt-g');
-  check('the groups: all ten, none over another, inside the screen, no key letters', lay.n === 10 && lay.over === 0 && lay.out === 0 && lay.kbd === 0, lay);
+  check('the groups: all eleven, none over another, inside the screen, no key letters', lay.n === 11 && lay.over === 0 && lay.out === 0 && lay.kbd === 0, lay);
   const lineLen = await E(() => [...document.querySelectorAll('.kt-t small')].map((s) => s.textContent.split(/\s+/).length));
-  check('one short line per group (at most 12 words)', lineLen.length === 10 && lineLen.every((n) => n <= 12), lineLen);
-  await shot('page', 'the Kirti page: the ring and ten groups with counts');
+  check('one short line per group (at most 12 words)', lineLen.length === 11 && lineLen.every((n) => n <= 12), lineLen);
+  await shot('page', 'the Kirti page: the ring and eleven groups with counts');
 
   await press('kirti_g_stones');
   const st = await E(() => { const ul = document.querySelector('[data-ui="kirti_list_stones"]'); return ul ? [...ul.children].map((li) => ({ cls: li.className, name: li.querySelector('b').textContent, lore: li.querySelector('small').textContent })) : null; });
@@ -182,7 +182,7 @@ async function run(name, opts) {
     // ---------------------------------------------------------------- 800x360: the page and a list again
     await page.setViewportSize({ width: 800, height: 360 }); await sleep(800);
     const lay3 = await layout('.kt-g');
-    check('800x360: the groups, none over another, inside the screen', lay3.n === 10 && lay3.over === 0 && lay3.out === 0, lay3);
+    check('800x360: the groups, none over another, inside the screen', lay3.n === 11 && lay3.over === 0 && lay3.out === 0, lay3);
     await shot('page_800', 'the Kirti page at 800x360');
     await press('kirti_g_rumours');
     const lay4 = await layout('.kt-list li');

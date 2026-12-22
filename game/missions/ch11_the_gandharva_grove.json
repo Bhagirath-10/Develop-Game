@@ -9,8 +9,8 @@
   },
   "summary": {
     "key": "m.ch11_the_gandharva_grove.summary",
-    "en": "The hill people of Chitrasena hold the Kuru prince at Dvaita lake. If you followed the sons of Pandu, run with Arjuna to free the cousins who came to mock you. If you serve the throne, you wake tied to a cart wheel, save the herds, and watch your prince saved by his enemies.",
-    "hi": "चित्रसेन के पहाड़ी लोगों ने द्वैत सरोवर पर कुरु राजकुमार को पकड़ रखा है। अगर तुम पांडु के पुत्रों के साथ हो, तो अर्जुन के साथ दौड़ो और उन भाइयों को छुड़ाओ जो तुम पर हँसने आए थे। अगर तुम सिंहासन की सेवा में हो, तो गाड़ी के पहिए से बँधे जागते हो, झुंड बचाते हो, और अपने राजकुमार को उसके शत्रुओं के हाथों बचते देखते हो।"
+    "en": "The hill people of Chitrasena hold the Kuru prince at Dvaita lake. With the sons of Pandu, free the cousins who came to mock you: by battle, by stealth or by a name. If you serve the throne, you wake tied to a cart wheel, save the herds, and watch your prince saved by his enemies.",
+    "hi": "चित्रसेन के पहाड़ी लोगों ने द्वैत सरोवर पर कुरु राजकुमार को पकड़ रखा है। पांडु-पुत्रों के साथ उन चचेरे भाइयों को छुड़ाओ जो तुम्हारा उपहास करने आए थे: युद्ध से, छिपकर या एक नाम से। अगर तुम सिंहासन की सेवा करते हो, तो तुम गाड़ी के पहिये से बँधे जागते हो, पशुओं को बचाते हो, और अपने राजकुमार को उसके शत्रुओं से बचते देखते हो।"
   },
   "chapter": 11,
   "kingdom": "forest",
@@ -63,6 +63,65 @@
     ],
     "keep_loadout_after": true
   },
+  "approaches": [
+    {
+      "id": "beside_arjuna",
+      "title": {
+        "key": "m.ch11_the_gandharva_grove.a.beside",
+        "en": "Beside Arjuna",
+        "hi": "अर्जुन के साथ"
+      },
+      "change": {
+        "key": "m.ch11_the_gandharva_grove.a.beside.c",
+        "en": "Run with his chariot. Hold his flank in the fight.",
+        "hi": "उनके रथ के साथ दौड़ो। लड़ाई में उनकी बगल थामो।"
+      },
+      "description": {
+        "key": "m.ch11_the_gandharva_grove.a.beside.d",
+        "en": "Follow the chariot to the grove and fight the hill men off.",
+        "hi": "रथ के पीछे कुंज तक जाओ और पहाड़ी लोगों को भगाओ।"
+      },
+      "dharma": 0
+    },
+    {
+      "id": "ropes_first",
+      "title": {
+        "key": "m.ch11_the_gandharva_grove.a.ropes",
+        "en": "Cut the ropes",
+        "hi": "रस्सियाँ काटो"
+      },
+      "change": {
+        "key": "m.ch11_the_gandharva_grove.a.ropes.c",
+        "en": "Creep round while Arjuna talks. Stay unseen.",
+        "hi": "अर्जुन बात करें, तुम छिपकर घूमो। दिखना नहीं।"
+      },
+      "description": {
+        "key": "m.ch11_the_gandharva_grove.a.ropes.d",
+        "en": "While Arjuna asks, free the prisoners by stealth. No battle.",
+        "hi": "जब अर्जुन माँगें, तब छिपकर बंदियों को छुड़ाओ। कोई युद्ध नहीं।"
+      },
+      "dharma": 2
+    },
+    {
+      "id": "his_teacher",
+      "title": {
+        "key": "m.ch11_the_gandharva_grove.a.teacher",
+        "en": "Call Chitrasena",
+        "hi": "चित्रसेन को पुकारो"
+      },
+      "change": {
+        "key": "m.ch11_the_gandharva_grove.a.teacher.c",
+        "en": "Go ahead alone with Arjuna's name. Strike no one.",
+        "hi": "अर्जुन का नाम लेकर अकेले जाओ। किसी पर वार नहीं।"
+      },
+      "description": {
+        "key": "m.ch11_the_gandharva_grove.a.teacher.d",
+        "en": "Chitrasena taught Arjuna music. Ask for him by Arjuna's name.",
+        "hi": "चित्रसेन ने अर्जुन को संगीत सिखाया था। अर्जुन के नाम से उन्हें पुकारो।"
+      },
+      "dharma": 3
+    }
+  ],
   "kings_men": {
     "allowed": false,
     "max_level": 0,
@@ -152,6 +211,10 @@
         {
           "do": "play_cutscene",
           "conversation": "c_p_call"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_p_ways"
         }
       ],
       "objectives": [
@@ -167,9 +230,32 @@
           "params": {
             "conversation": "c_p_call"
           }
+        },
+        {
+          "id": "p_way",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch11_the_gandharva_grove.o.p_way",
+            "en": "Choose how to free them.",
+            "hi": "चुनो कि उन्हें कैसे छुड़ाना है।"
+          },
+          "params": {
+            "from": "approaches"
+          }
         }
       ],
-      "next": "p_march"
+      "next": [
+        {
+          "if": {
+            "type": "approach_is",
+            "approach": "his_teacher"
+          },
+          "goto": "p_word"
+        },
+        {
+          "goto": "p_march"
+        }
+      ]
     },
     {
       "id": "p_march",
@@ -242,7 +328,18 @@
           }
         }
       ],
-      "next": "p_fight"
+      "next": [
+        {
+          "if": {
+            "type": "approach_is",
+            "approach": "ropes_first"
+          },
+          "goto": "p_creep"
+        },
+        {
+          "goto": "p_fight"
+        }
+      ]
     },
     {
       "id": "p_fight",
@@ -425,6 +522,281 @@
         }
       ],
       "next": "pass"
+    },
+    {
+      "id": "p_creep",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_prisoner_bonds",
+          "model": "rope_bonds_x6",
+          "location": "loc_gandharva_grove"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "gandharvas",
+          "task": "stand_guard"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_p_creep"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "cut_unseen",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch11_the_gandharva_grove.o.cut_unseen",
+            "en": "Cut the prisoners free, unseen (6).",
+            "hi": "बिना दिखे बंदियों को छुड़ाओ (6)।"
+          },
+          "target": "obj_prisoner_bonds",
+          "count": 6,
+          "location": "loc_gandharva_grove",
+          "radius_m": 60,
+          "params": {
+            "unseen": true,
+            "watchers": [
+              "gandharvas"
+            ],
+            "detect_meter_s": 2.0,
+            "seen_flag": "ch11.p_seen_at_ropes"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "seen_at_ropes",
+          "when": {
+            "type": "flag",
+            "flag": "ch11.p_seen_at_ropes",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch11_the_gandharva_grove.f.seen_at_ropes",
+            "en": "The hill men saw you at the ropes.",
+            "hi": "पहाड़ी लोगों ने तुम्हें रस्सियों पर देख लिया।"
+          }
+        }
+      ],
+      "next": "p_quiet_end"
+    },
+    {
+      "id": "p_quiet_end",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "chitrasena",
+          "npc": "npc_chitrasena",
+          "model": "gandharva",
+          "location": "loc_gandharva_grove"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_chitrasena_quiet"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "p_quiet_talk",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch11_the_gandharva_grove.o.quiet_talk",
+            "en": "A man in white comes out of the trees.",
+            "hi": "सफ़ेद वस्त्र में एक आदमी पेड़ों से निकलता है।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_chitrasena_quiet"
+          }
+        }
+      ],
+      "next": "p_carts"
+    },
+    {
+      "id": "p_carts",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_ladies_carts",
+          "model": "ox_cart_covered",
+          "location": "loc_gandharva_grove"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "duryodhana",
+          "npc": "npc_duryodhana",
+          "model": "prince",
+          "location": "loc_gandharva_grove"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kauravas",
+          "npc": "npc_c_kaurava_brother",
+          "model": "prince",
+          "location": "loc_gandharva_grove"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "ladies_quiet",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch11_the_gandharva_grove.o.ladies",
+            "en": "Walk the carts of the royal ladies back to the cattle camp. Eyes on the road, not on them.",
+            "hi": "राजकीय स्त्रियों की गाड़ियाँ गो-शिविर तक वापस ले चलो। नज़र रास्ते पर रखो, उन पर नहीं।"
+          },
+          "target": "obj_ladies_carts",
+          "location": "loc_kaurava_cattle_camp",
+          "radius_m": 30,
+          "params": {
+            "max_gap_m": 30,
+            "respect_rule": "keep_distance_from_women",
+            "rude_counter": "rude"
+          }
+        }
+      ],
+      "next": "p_end"
+    },
+    {
+      "id": "p_word",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "gandharvas",
+          "npc": "npc_a_gandharva",
+          "model": "gandharva_band_x12",
+          "location": "loc_gandharva_grove"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "captain",
+          "npc": "npc_x_gandharva_captain",
+          "model": "gandharva",
+          "location": "loc_gandharva_grove"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "gandharvas",
+          "task": "stand_guard"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_p_word_go"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "word_walk",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch11_the_gandharva_grove.o.word_walk",
+            "en": "Walk into the grove. Bow down.",
+            "hi": "कुंज में जाओ। धनुष नीचे।"
+          },
+          "location": "loc_gandharva_grove",
+          "radius_m": 20
+        },
+        {
+          "id": "word_ask",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch11_the_gandharva_grove.o.word_ask",
+            "en": "Ask their captain for Chitrasena.",
+            "hi": "उनके सरदार से चित्रसेन को पूछो।"
+          },
+          "target": "npc_x_gandharva_captain",
+          "location": "loc_gandharva_grove",
+          "radius_m": 4,
+          "done_when": {
+            "type": "objective_done",
+            "objective": "word_walk"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "struck_first",
+          "when": {
+            "type": "any",
+            "of": [
+              {
+                "type": "npc_hurt_by_player",
+                "npc": "npc_a_gandharva"
+              },
+              {
+                "type": "npc_hurt_by_player",
+                "npc": "npc_x_gandharva_captain"
+              }
+            ]
+          },
+          "reason": {
+            "key": "m.ch11_the_gandharva_grove.f.struck_first",
+            "en": "You struck first. The talk is over.",
+            "hi": "तुमने पहले वार किया। बात ख़त्म।"
+          }
+        }
+      ],
+      "next": "p_word_answer"
+    },
+    {
+      "id": "p_word_answer",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "chitrasena",
+          "npc": "npc_chitrasena",
+          "model": "gandharva",
+          "location": "loc_gandharva_grove"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_chitrasena_word"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "word_answer",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch11_the_gandharva_grove.o.word_answer",
+            "en": "Chitrasena hears you.",
+            "hi": "चित्रसेन तुम्हारी सुनते हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_chitrasena_word"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "struck_first",
+          "when": {
+            "type": "any",
+            "of": [
+              {
+                "type": "npc_hurt_by_player",
+                "npc": "npc_a_gandharva"
+              },
+              {
+                "type": "npc_hurt_by_player",
+                "npc": "npc_x_gandharva_captain"
+              }
+            ]
+          },
+          "reason": {
+            "key": "m.ch11_the_gandharva_grove.f.struck_first",
+            "en": "You struck first. The talk is over.",
+            "hi": "तुमने पहले वार किया। बात ख़त्म।"
+          }
+        }
+      ],
+      "next": "p_free"
     },
     {
       "id": "k_camp",
@@ -746,6 +1118,18 @@
       "next": "pass"
     }
   ],
+  "fail_tips": {
+    "seen_at_ropes": {
+      "key": "m.ch11_the_gandharva_grove.tip.ropes",
+      "en": "Move when their backs are turned.",
+      "hi": "जब उनकी पीठ मुड़ी हो, तब चलो।"
+    },
+    "struck_first": {
+      "key": "m.ch11_the_gandharva_grove.tip.struck",
+      "en": "Keep your bow down in the grove.",
+      "hi": "कुंज में धनुष नीचे रखो।"
+    }
+  },
   "global_fail": [
     {
       "id": "hurt_royals",
@@ -1336,6 +1720,171 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_p_ways",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_bhima",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch11_the_gandharva_grove.c_p_ways.1",
+            "en": "Or you talk, and we creep round and cut the ropes.",
+            "hi": "या तुम बात करो, और हम घूमकर रस्सियाँ काट दें।"
+          }
+        },
+        {
+          "speaker": "npc_arjuna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_the_gandharva_grove.c_p_ways.2",
+            "en": "Or go ahead alone, soldier. Say my name to Chitrasena.",
+            "hi": "या अकेले आगे जाओ, सैनिक। चित्रसेन से मेरा नाम कहना।"
+          }
+        },
+        {
+          "speaker": "npc_arjuna",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch11_the_gandharva_grove.c_p_ways.3",
+            "en": "He taught me music in the hall of drums.",
+            "hi": "उन्होंने मुझे ढोलों के सभागार में संगीत सिखाया था।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_p_creep",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_arjuna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_the_gandharva_grove.c_p_creep.1",
+            "en": "Go round by the reeds. I will keep their eyes on me.",
+            "hi": "सरकंडों से घूमकर जाओ। मैं उनकी नज़र अपने पर रखूँगा।"
+          }
+        },
+        {
+          "speaker": "npc_bhima",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch11_the_gandharva_grove.c_p_creep.2",
+            "en": "Quietly, soldier. I will try to be quiet too.",
+            "hi": "चुपचाप, सैनिक। मैं भी चुप रहने की कोशिश करूँगा।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_chitrasena_quiet",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_gandharva_captain",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch11_the_gandharva_grove.c_chitrasena_quiet.1",
+            "en": "The prisoners! Their ropes are cut!",
+            "hi": "बंदी! उनकी रस्सियाँ कटी हैं!"
+          }
+        },
+        {
+          "speaker": "npc_chitrasena",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch11_the_gandharva_grove.c_chitrasena_quiet.2",
+            "en": "Arjuna. You talked while your man worked. Well done.",
+            "hi": "अर्जुन। तुम बोलते रहे, तुम्हारा आदमी काम करता रहा। ख़ूब।"
+          }
+        },
+        {
+          "speaker": "npc_arjuna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_the_gandharva_grove.c_chitrasena_quiet.3",
+            "en": "Chitrasena! Then no one needs to bleed today.",
+            "hi": "चित्रसेन! तो आज किसी का लहू नहीं बहेगा।"
+          }
+        },
+        {
+          "speaker": "npc_chitrasena",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_the_gandharva_grove.c_chitrasena_quiet.4",
+            "en": "Take your cousins to your king. Gently. They had a hard day.",
+            "hi": "अपने भाइयों को अपने राजा के पास ले जाओ। धीरे से। उनका दिन कठिन रहा।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_p_word_go",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_arjuna",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch11_the_gandharva_grove.c_p_word_go.1",
+            "en": "Bow unstrung, hands open. Say my name first.",
+            "hi": "धनुष ढीला, हाथ खुले। पहले मेरा नाम कहना।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_chitrasena_word",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_the_gandharva_grove.c_chitrasena_word.1",
+            "en": "Arjuna, son of Pandu, sends me. He asks for Chitrasena.",
+            "hi": "पांडु-पुत्र अर्जुन ने मुझे भेजा है। वे चित्रसेन को पूछते हैं।"
+          }
+        },
+        {
+          "speaker": "npc_chitrasena",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch11_the_gandharva_grove.c_chitrasena_word.2",
+            "en": "My pupil of the hall of drums. He sends a soldier, not arrows.",
+            "hi": "ढोलों के सभागार का मेरा शिष्य। वह बाण नहीं, एक सैनिक भेजता है।"
+          }
+        },
+        {
+          "speaker": "npc_chitrasena",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch11_the_gandharva_grove.c_chitrasena_word.3",
+            "en": "These men came to shame him in exile. I stopped them.",
+            "hi": "ये लोग वनवास में उसे लज्जित करने आए थे। मैंने इन्हें रोका।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch11_the_gandharva_grove.c_chitrasena_word.4",
+            "en": "His brother the king will judge them. Let them go.",
+            "hi": "उनके भाई राजा इनका न्याय करेंगे। इन्हें जाने दो।"
+          }
+        },
+        {
+          "speaker": "npc_chitrasena",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_the_gandharva_grove.c_chitrasena_word.5",
+            "en": "For Arjuna, yes. Cut the ropes, soldier. Gently.",
+            "hi": "अर्जुन के लिए, हाँ। रस्सियाँ काटो, सैनिक। धीरे से।"
+          }
+        }
+      ]
     }
   ],
   "medals": [
@@ -1511,6 +2060,10 @@
     {
       "kind": "design",
       "note": "Places: loc_dvaita_ashrama = Pandava hermitage on the south-west shore of Dvaita lake (near poi dvaita_view); loc_gandharva_grove = poi gandharva_grove; loc_kaurava_cattle_camp = settlement kaurava_cattle_camp; loc_dvaita_pastures = pastures 600 m north of the camp; loc_dvaita_lake = poi dvaita_lake; loc_karna_roadside_camp = a roadside camp on road_indraprastha_kurukshetra 3 km north of the cattle camp (region dvaita)."
+    },
+    {
+      "kind": "design",
+      "note": "The three ways of the Pandava side (doc 18 MS9): beside Arjuna as before; cutting the ropes while Arjuna asks; going ahead with Arjuna's name to Chitrasena, his teacher of music and dance in Indra's hall in the epic (Vana Parva). The two new ways are our invention."
     }
   ]
 }

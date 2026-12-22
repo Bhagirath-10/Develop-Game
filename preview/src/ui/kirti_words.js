@@ -10,19 +10,21 @@ export const KW = {
     kirti: 'Kirti', sub: 'Your fame in the land', of: '{a} of {b}', toast: 'Kirti {n}%', open: 'Open', back: 'All',
     not_yet: 'Not found yet', not_met: 'Not met yet', not_done: 'Not done yet', heard: 'Heard, not done', none: 'Nothing here yet',
     g_story: 'Story', g_side: 'Side jobs', g_tales: 'Side tales', g_stones: 'Star stones', g_wild: 'Animals and high places',
-    g_horses: 'Mounts ridden', g_weapons: 'Weapons', g_people: 'People met', g_rumours: 'Rumours followed', g_gold: 'Gold medals',
+    g_horses: 'Mounts ridden', g_weapons: 'Weapons', g_people: 'People met', g_rumours: 'Rumours followed', g_gold: 'Gold medals', g_strange: 'Strange things',
     l_story: 'The great tale, chapter by chapter.', l_side: 'Work for the people of the land.', l_tales: 'Old stories told by the suta Kirtiman.',
     l_stones: 'Twenty-seven stars, the wives of the Moon.', l_wild: 'Follow the animals. Climb up high.', l_horses: 'Every mount you have ridden.',
     l_weapons: 'The arms you have owned.', l_people: 'The great ones you have met.', l_rumours: 'Talk of the town, followed up.', l_gold: 'Missions won with every medal.',
+    l_strange: 'Things seen, never explained.',
   },
   hi: {
     kirti: 'कीर्ति', sub: 'देश में तुम्हारा यश', of: '{b} में से {a}', toast: 'कीर्ति {n}%', open: 'खोलो', back: 'सब',
     not_yet: 'अभी नहीं मिला', not_met: 'अभी नहीं मिले', not_done: 'अभी नहीं किया', heard: 'सुनी, अभी नहीं की', none: 'अभी कुछ नहीं',
     g_story: 'कहानी', g_side: 'अन्य काम', g_tales: 'कथाएँ', g_stones: 'नक्षत्र-शिलाएँ', g_wild: 'पशु और ऊँचे स्थान',
-    g_horses: 'सवारियाँ', g_weapons: 'शस्त्र', g_people: 'जिनसे मिले', g_rumours: 'अफ़वाहें', g_gold: 'स्वर्ण पदक',
+    g_horses: 'सवारियाँ', g_weapons: 'शस्त्र', g_people: 'जिनसे मिले', g_rumours: 'अफ़वाहें', g_gold: 'स्वर्ण पदक', g_strange: 'अजीब बातें',
     l_story: 'महाकथा, अध्याय दर अध्याय।', l_side: 'देश के लोगों के लिए काम।', l_tales: 'सूत कीर्तिमान की पुरानी कथाएँ।',
     l_stones: 'सत्ताईस नक्षत्र, चंद्र की पत्नियाँ।', l_wild: 'पशुओं के पीछे चलो। ऊँचे चढ़ो।', l_horses: 'हर सवारी, जिस पर तुम चढ़े।',
     l_weapons: 'जो शस्त्र तुम्हारे पास रहे।', l_people: 'जिन महान लोगों से तुम मिले।', l_rumours: 'नगर की बातें, जिनका पीछा किया।', l_gold: 'हर पदक के साथ जीते मिशन।',
+    l_strange: 'जो देखा, पर कभी समझ न आया।',
   },
 };
 export function kw(lang, k, o) {

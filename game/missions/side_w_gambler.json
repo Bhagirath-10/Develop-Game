@@ -75,7 +75,8 @@
         "key": "m.side_w_gambler.a.dice.d",
         "en": "Stake two nishka of your own against the three cows. If the nuts go against you, you can still bargain.",
         "hi": "तीन गायों के बदले अपने दो निष्क दाँव पर लगाओ। गोटियाँ उलटी पड़ें तो भी सौदा कर सकते हो।"
-      }
+      },
+      "change": {"key": "m.side_w_gambler.a.dice.change", "en": "Stake two nishka of your own on the dice.", "hi": "पासों पर अपने दो निष्क दाँव पर लगाओ।"}
     },
     {
       "id": "buy",
@@ -88,7 +89,8 @@
         "key": "m.side_w_gambler.a.buy.d",
         "en": "Talk to Dhanaka like a merchant.",
         "hi": "धनक से व्यापारी की तरह बात करो।"
-      }
+      },
+      "change": {"key": "m.side_w_gambler.a.buy.change", "en": "Bargain with Dhanaka like a merchant.", "hi": "व्यापारी की तरह धनक से मोल-भाव करो।"}
     },
     {
       "id": "night_pen",
@@ -102,6 +104,7 @@
         "en": "Dhanaka won them fairly. Taking them is theft, whatever Kitava says.",
         "hi": "धनक ने उन्हें ईमानदारी से जीता। उन्हें ले जाना चोरी है, कितव चाहे जो कहे।"
       },
+      "change": {"key": "m.side_w_gambler.a.night_pen.change", "en": "Take the cows by night. It is theft.", "hi": "रात में गायें ले जाओ। यह चोरी है।"},
       "dharma": -5
     }
   ],

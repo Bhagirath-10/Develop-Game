@@ -30,6 +30,7 @@ import { MOVES, track, applyPose, addPoses, scalePose } from './body.js';
 import { W, ITEM } from './words.js';
 import { Controls } from '../../ui/controls.js';
 import { Patra } from '../../ui/patra.js';
+import { PadNav } from '../../ui/padnav.js';
 import { aimAssist } from '../../ui/access.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -53,6 +54,7 @@ export class HeroControl {
     this.localHp = 100; this.wheelOpen = false; this.satchelOpen = false; this.timeScale = 1; this.lastPrompt = null;
     this.ui = new Controls(this);
     this.patra = new Patra(this);           // palm-leaf letters, the doota, tasks (src/ui/patra.js)
+    this.padNav = new PadNav();             // the controller in the cards and choices of play (src/ui/padnav.js)
     this.weapons.init(); this.satchel.init(); this.carry.init(); this.mount.init();
     this.bridge();
     this.rides.init();
@@ -274,6 +276,8 @@ export class HeroControl {
     const P = (n) => !locked && inp.pressed(n), D = (n) => !locked && inp.down(n), T = (n) => !locked && inp.tapped(n), Rl = (n) => !locked && inp.released(n);
     const ctx = this.context();
     this.ctxNow = ctx;
+    this.padNav.step(inp, this.lang(), !!this.c.ui && this.c.ui.mode === 'play');      // a card or choices up: the pad's d-pad, A and B are theirs
+    this.padNav.talkLine(inp, g, locked);
     const shopWas = this.shopOpen; if (shopWas && !locked) g.economy.keys(P);      // the market's panel has the keys (economy.js)
     if (locked && this.acts.wheel.open) this.acts.wheel.show(false);
     if (locked) { this.melee.setBlock(false); if (this.bow.aiming) this.bow.setAim(false); if (this.social.menu) this.social.close(); if (this.wheelOpen) this.closeWheel(null); }
@@ -297,7 +301,7 @@ export class HeroControl {
       const up = Rl('k:Tab') || Rl('p:14') || Rl('t:weapon');
       if (up) this.closeWheel(this.wheelPick);
     }
-    this.timeScale = this.wheelOpen ? 0.2 : this.bow.focus ? 0.3 : 1;
+    this.timeScale = this.wheelOpen ? 0.2 : this.bow.focus ? 0.3 : this.patra.leaf.timeScale();      // a letter read on a phone: half speed
 
     // ---- the body moves
     this.mount.update(dt);
@@ -456,6 +460,7 @@ export class HeroControl {
     if (this.carry.held && !this.throwAnim) ps.push(MOVES.carryR);
     if (this.throwAnim) { this.throwAnim.t += dt; ps.push(track(MOVES.throwR, Math.min(1, this.throwAnim.t / 0.45))); if (this.throwAnim.t > 0.45) this.throwAnim = null; }
     if (this.gesture) { this.gesture.t += dt; const k = this.gesture.t / this.gesture.dur; ps.push(scalePose(MOVES[this.gesture.kind], Math.min(1, Math.sin(Math.min(1, k) * Math.PI) * 5))); if (k >= 1) this.gesture = null; }
+    const lp = this.patra.leaf.pose(dt); if (lp) ps.push(lp);          // the palm leaf in his hands (src/ui/patra_leaf.js)
     if (this.debugPose) { ps.length = 0; ps.push(this.debugPose); }
     if (ps.length) applyPose(rig, obj, addPoses(...ps), { blade: this.weapons.handMesh() });
     this.weapons.orientShield(obj, this.melee.blocking);
@@ -470,6 +475,7 @@ export class HeroControl {
     this.satchel.update(dt); this.carry.update(dt); this.social.update(dt); this.rides.update(dt);
     if (g && g.economy) g.economy.update(dt);
     if (g && g.curio) g.curio.update(dt);
+    if (g && g.mystery) g.mystery.update(dt);       // strange things (mystery.js)
     if (g && g.guide) g.guide.update(dt);           // the wind, the birds, the smoke, the clues (guide.js)
     this.acts.update(dt);
     this.melee.posePeople(); this.social.pose(); this.acts.posePeople();
@@ -485,7 +491,7 @@ export class HeroControl {
     const h = this;
     const r1 = (v) => Math.round(v * 10) / 10;
     const api = {
-      patra: h.patra.testApi(),
+      patra: h.patra.testApi(), padNav: () => h.padNav.state(), leaf: () => h.patra.leaf.state(),
       state: () => ({ ctx: h.ctxNow, mode: h.moves.mode, speed: r1(h.state.speed), bala: r1(h.moves.bala), crouch: h.moves.crouch, swim: h.moves.swim, wade: h.moves.wade, air: h.moves.air, action: h.moves.action && h.moves.action.kind,
         y: r1(h.state.pos.y * 10) / 10, hp: r1(h.hp()), dhyana: r1(h.bow.dhyana), focus: h.bow.focus, marks: h.bow.marks.length, aiming: h.bow.aiming, draw: r1(h.bow.draw), arrows: h.weapons.arrows, shots: h.bow.shots,
         weapon: h.weapons.current, selected: h.weapons.selected, drawn: h.weapons.drawn, shield: h.weapons.shieldOn, back: h.weapons.back, horseCarries: h.weapons.horseCarries.slice(),

@@ -10,6 +10,7 @@
 //   people     the great people of the story met: those in a mission passed (ui_data.json `cast`, make_data.mjs)
 //   rumours    the rumours followed to the end (echoes.js state: rumours[id] === 'found')
 //   gold       story missions won with every medal (medals.js tierOf)
+//   strange    the strange things seen (mystery.js, the flag 'mystery'); weight 0: they give nothing, not even fame
 // Kirti % = the groups' shares by weight (WEIGHT; the story is the biggest), shown as a whole percent.
 // Only two things are new to keep, in the flag 'kirti' (a JSON string; flags go into every save of the player's
 // profile and a new game clears them): the kinds of mount ridden, the weapons ever owned, and the highest whole
@@ -17,14 +18,15 @@
 import { CHAIN, SIDE } from './campaign.js';
 import { tierOf } from './medals.js';
 import { STONES, ANIMALS, CLIMBS } from './curio_spots.js';
+import { MYSTERIES, readFound } from './mystery_spots.js';
 import { TALES } from './tales_words.js';
 import { RUMOURS } from './echoes_words.js';
 import { journeyState } from '../ui/journey.js';
 import { PEOPLE, MOUNTS, ARMS } from '../ui/kirti_words.js';
 
 export const FLAG = 'kirti';
-export const GROUPS = ['story', 'side', 'tales', 'stones', 'wild', 'horses', 'weapons', 'people', 'rumours', 'gold'];
-export const WEIGHT = { story: 35, side: 10, tales: 5, stones: 10, wild: 5, horses: 5, weapons: 5, people: 10, rumours: 5, gold: 10 };
+export const GROUPS = ['story', 'side', 'tales', 'stones', 'wild', 'horses', 'weapons', 'people', 'rumours', 'gold', 'strange'];
+export const WEIGHT = { story: 35, side: 10, tales: 5, stones: 10, wild: 5, horses: 5, weapons: 5, people: 10, rumours: 5, gold: 10, strange: 0 };
 const SIDE_KINDS = new Set([...SIDE, 'random_event']);
 const TALE_MISSIONS = new Set(TALES.map((t) => t.mission));
 const VIEWS = CLIMBS.filter((c) => c.view);
@@ -72,6 +74,8 @@ export function kirtiOf(D, src) {
   let gold = 0, golds = 0;
   for (const ch of J.chapters) for (const x of ch.missions) { if (!(x.max > 0)) continue; golds++; if (x.state === 'done' && !x.jump && tierOf(x.got, x.max) === 'gold') gold++; }
   G.gold = { done: gold, total: golds };
+  const seen = readFound(flag('mystery'));
+  G.strange = ents(MYSTERIES.map((x) => ({ id: x.id, got: seen.has(x.id) })));
   let pct = 0;
   for (const id of GROUPS) { const g = G[id]; if (g.total > 0) pct += (WEIGHT[id] * Math.min(g.done, g.total)) / g.total; }
   return { pct: Math.round(pct * 10) / 10, whole: Math.floor(pct + 1e-6), groups: G };

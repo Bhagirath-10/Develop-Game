@@ -134,6 +134,7 @@ namespace Rathayuga.Tests.Robot
                 s.Setup();
                 s.Loop();
                 run.DharmaAtEnd = s.W.Dharma(s.W.ActiveHeroId);
+                run.Approach = s.W.Flags.Get("approach") is JValue av && av.Type == JTokenType.String ? (string)av : null;
             }
             catch (Exception ex)
             {
@@ -299,6 +300,15 @@ namespace Rathayuga.Tests.Robot
                     }
                 }
                 return set;
+            }
+
+            /// <summary>Whether the reply's effects set the flag "approach" to this approach id.</summary>
+            private bool ReplySetsApproach(string conversation, string choiceId, string approach)
+            {
+                if (!(_def.Raw["dialogue"] is JArray convs)) return false;
+                JObject conv = convs.OfType<JObject>().FirstOrDefault(x => (string)x["id"] == conversation);
+                JObject ch = (conv?["choices"] as JArray)?.OfType<JObject>().FirstOrDefault(x => (string)x["id"] == choiceId);
+                return ch?["effects"] is JArray fx && fx.OfType<JObject>().Any(a => (string)a["do"] == "set_flag" && (string)a["flag"] == "approach" && (string)a["value"] == approach);
             }
 
             private string ApproachForVariant()
@@ -616,6 +626,11 @@ namespace Rathayuga.Tests.Robot
                         continue;
                     }
                     string pick = c.ChoiceIds[Math.Min(_variant, n - 1)];
+                    // a reply that sets the flag "approach" (a plan made in talk, schema: approaches): the one of this
+                    // variant's approach when it is offered, so every approach gets its play
+                    string way = ApproachForVariant();
+                    string wayReply = way == null ? null : c.ChoiceIds.FirstOrDefault(id => ReplySetsApproach(c.Conversation, id, way));
+                    if (wayReply != null) pick = wayReply;
                     if (_run.LowDharma)
                     {
                         string gated = c.ChoiceIds.FirstOrDefault(id => _lowGated.Contains(c.Conversation + "=" + id));

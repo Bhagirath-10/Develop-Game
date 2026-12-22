@@ -117,7 +117,7 @@ async function openPhone(name, vp, query, opts = {}) {
   const audit = async () => E(`(${auditPage.toString()})()`);
   const shot = async (file, note, o = {}) => {
     const mode = await E(() => (window.__preview && window.__preview.ui ? window.__preview.ui.mode() : 'loading')).catch(() => 'loading');
-    if (mode === 'play' && !o.still) { await E(() => { const g = window.__preview.game && window.__preview.game._game; if (g && g.autopilot && g.autopilot.on) g.autopilot.render(4); }); await frames(2); } else await sleep(700);
+    if (mode === 'play' && !o.still) { await E(() => { const g = window.__preview.game && window.__preview.game._game; if (g && g.autopilot && g.autopilot.on) g.autopilot.renderLeft = Math.max(g.autopilot.renderLeft || 0, 4); }); await frames(2); } else await sleep(700);
     const f = path.join(OUT, `${name}_${String(++n).padStart(2, '0')}_${file}.png`);
     await page.screenshot({ path: f, timeout: 300000 });
     const a = await audit().catch((e) => ({ err: String(e) }));

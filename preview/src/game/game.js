@@ -1569,6 +1569,7 @@ class Game {
       encounters: () => (g.encounters ? g.encounters.testApi() : null),
       tales: () => (g.tales ? g.tales.testApi() : null),
       jobpost: () => (g.jobpost ? g.jobpost.testApi() : null),
+      plan: () => g.sys.plan.testApi(),           // the plan card of a mission's approaches (approach.js)
       opening: () => (g.opening ? g.opening.testApi() : null),
       endcards: () => (g.endcards ? g.endcards.testApi() : null),
       autopilot: (opts) => { if (!g.autopilot) g.autopilot = new Autopilot(g, opts || {}); else if (opts) g.autopilot.configure(opts); return g.autopilot.api(); },

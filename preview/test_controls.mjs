@@ -228,8 +228,14 @@ async function run(name, opts) {
   // the roll took him away: the foe runs up again (F is the kick only with a foe within 4 m)
   const endKick = Date.now() + 60000 * (process.env.CI ? 3 : 1);
   while (Date.now() < endKick && !((await E(() => window.__preview.hero.foeHp()))[0]?.dist < 2.5)) await frames(1);
-  if (touch) await tapBtn('third'); else await key('KeyF');
-  s = await until('kick', (x) => x.attack === 'kick' || x.melee.some((m) => m.startsWith('hit ')), 20000);
+  // a kick pressed while he is still reeling from a blow is lost: press again (up to 4 times) until it is seen
+  const kicked = (x) => x.attack === 'kick' || x.melee.some((m) => m.startsWith('hit '));
+  for (let k = 0; k < 4; k++) {
+    if (touch) await tapBtn('third'); else await key('KeyF');
+    let seen = false; for (let f = 0; f < 12 && !seen; f++) { await frames(1); seen = kicked(await S()); }
+    if (seen) break;
+  }
+  s = await until('kick', kicked, 20000);
   check('kick (F / the kick button)', s.attack === 'kick' || s.melee.some((m) => m.startsWith('hit ')), { attack: s.attack, log: s.melee });
 
   // ---------------------------------------------------------------- 6. the weapon wheel (time slows) and the bow with dhyana

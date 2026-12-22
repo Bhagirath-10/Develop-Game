@@ -9,13 +9,17 @@
 // Esc (ui.js -> hero.back), B or the gamepad's B close it.  The hero stands still while it is open; time goes on.
 // What came and what was read is kept in the saves (ui/session.js: toJson / fromJson).  Nothing here runs per frame
 // but a check of a few numbers: letters are looked for once a second, the panel is drawn only when it changes.
+import * as THREE from 'three';
 import { audio } from '../audio/audio.js';
 import { PW, LETTERS } from './patra_words.js';
+import { LEAF_CSS, leafHtml, PatraLeaf } from './patra_leaf.js';
+import { inputMode, glyph } from './padmode.js';
 
 const el = (tag, cls, parent, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; };
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const fill = (s, o) => String(s).replace(/\{(\w+)\}/g, (_, k) => (o[k] ?? ''));
 const BY_ID = new Map(LETTERS.map((l) => [l.id, l]));
+const _p = new THREE.Vector3();
 const TABS = ['msgs', 'contacts', 'tasks'];
 const MEET_H = 0.8;              // a muhurta (48 minutes) of game time: 72 s of free play (campaign.js: an hour is 90 s)
 const MEET_WAIT_H = 3;           // the friend waits this long at the place, then goes home
@@ -46,15 +50,7 @@ const CSS = `
 .pt-note { margin: 4px 2px 8px; color: #c9b896; font-size: 13px; line-height: 1.4; }
 .pt-reply { margin: 6px 2px; padding: 8px 10px; border-left: 3px solid #d9a441; background: rgba(60,40,15,0.6); font-size: 14px; line-height: 1.4; }
 .pt-reply small { display: block; color: #d9a441; font-size: 11px; margin-bottom: 2px; }
-.pt-leaf { position: relative; margin: 6px 0 10px; padding: 14px 18px 14px 34px; border-radius: 14px / 40%; color: #3a230c; line-height: 1.5; font: 15px/1.5 var(--serif, Georgia, serif);
-  background: linear-gradient(180deg, #e7d39a 0%, #d8bd78 48%, #ccae68 52%, #dcc488 100%); box-shadow: inset 0 0 0 1px rgba(90,60,20,0.5), inset 0 0 18px rgba(120,80,20,0.35); }
-.pt-leaf::before, .pt-leaf::after { content: ""; position: absolute; left: 13px; width: 8px; height: 8px; border-radius: 50%; background: #3a2a14; box-shadow: inset 0 1px 2px #000; }
-.pt-leaf::before { top: 28%; } .pt-leaf::after { bottom: 28%; }
-.pt-leaf small { display: block; font: 12px/1.3 system-ui, sans-serif; color: #6b4a1e; margin-bottom: 4px; }
-.pt-leaf h3 { margin: 0 0 6px; font-size: 17px; color: #2a1806; }
-.pt-leaf p { margin: 0; }
 .pt-help { padding: 4px 12px 8px; font-size: 11px; color: #a8987a; }
-#hero-ui.hi .pt-leaf { font-family: "Tiro Devanagari Hindi", "Noto Sans Devanagari", serif; }
 .pt-chip { position: fixed; top: 6px; right: calc(196px + 58px); pointer-events: auto; display: flex; align-items: center; gap: 5px; padding: 3px 9px 3px 5px; border-radius: 4px; border: 1px solid rgba(217,164,65,0.6);
   background: rgba(28,20,12,0.8); color: #f4ead6; font: 600 12px/1 system-ui; cursor: pointer; }
 #hero-ui .pt-chip svg { width: 22px; height: 22px; fill: none; stroke: #d9a441; stroke-width: 1.6; }
@@ -74,7 +70,8 @@ export class Patra {
     this.acc = 0; this.lastAt = -1e9; this.prime = false; this.drawn = '';
     this.reset();
     if (h.game) h.game.patra = this;          // the saves reach it through the game (ui/session.js)
-    if (!document.getElementById('patra-css')) { const st = el('style', null, document.head, CSS); st.id = 'patra-css'; }
+    if (!document.getElementById('patra-css')) { const st = el('style', null, document.head, CSS + LEAF_CSS); st.id = 'patra-css'; }
+    this.leaf = new PatraLeaf(h);             // the leaf in his hands while it is open (patra_leaf.js, doc 18 HUD7)
     const ui = h.ui;
     this.panel = el('div', 'pt-panel', ui.root); this.panel.dataset.patra = 'panel';
     // the desktop: a small leaf chip by the language button (a badge when a leaf is unread)
@@ -85,6 +82,8 @@ export class Patra {
     this.btn.style.left = '32%';   /* left of the weapon button: 71.5% is the view button (acts) */ this.btn.style.top = '9%'; this.btn.style.setProperty('--s', '52px');
     this.btn.addEventListener('click', (e) => { e.stopPropagation(); this.toggle(); });
     addEventListener('keydown', (e) => this.onKey(e), true);
+    // the chip's key sign follows the device: U on a keyboard, the pad's View button with a controller
+    addEventListener('inputmode', () => { const k = this.chip.querySelector('kbd'); if (k) k.outerHTML = inputMode() === 'pad' ? glyph('⧉') : '<kbd>U</kbd>'; if (this.open) this.render(); });
     this.badge();
   }
   // ---------------------------------------------------------------- state (kept in the saves)
@@ -140,7 +139,13 @@ export class Patra {
   // a quiet moment for a runner: in play, no cutscene, no choice on screen, no ending, no pass screen
   quiet() {
     const g = this.g, ui = this.h.c.ui;
-    return !!g && (!ui || ui.mode === 'play') && !g.cine && !g.choice && !g.endingRunning && !g.passShown && !g.failInfo && !g.bigChoice;
+    return !!g && (!ui || ui.mode === 'play') && !g.cine && !g.choice && !g.endingRunning && !g.passShown && !g.failInfo && !g.bigChoice && !this.fighting();
+  }
+  // a fight or a chase: no runner comes with a letter then (doc 18 HUD7: no pop-ups in fights; it waits)
+  fighting() {
+    const h = this.h; if (!h.melee) return false;
+    if (h.melee.lock || (h.bow && (h.bow.aiming || h.bow.focus)) || (this.g?.heat?.level || 0) >= 2) return true;
+    const me = h.state.pos; return h.melee.foes().some((a) => a.pos(_p).distanceTo(me) < 15);
   }
   check(force = false) {
     const g = this.g; if (!g) return null;
@@ -285,7 +290,7 @@ export class Patra {
     const was = this.open; this.open = !!on;
     if (tab) this.tab = tab;
     if (on && !was) { this.openedAt = performance.now(); this.sel = 0; this.reading = null; if (!tab) this.tab = this.unread() ? 'msgs' : this.tab; try { audio.ui('pause'); } catch { /* */ } }
-    if (!on && was) { this.reading = null; try { audio.ui('back'); } catch { /* */ } }
+    if (!on && was) { this.reading = null; this.lifted = null; try { audio.ui('back'); } catch { /* */ } }
     this.panel.classList.toggle('on', this.open);
     this.drawn = '';
     if (this.open) this.render();
@@ -294,7 +299,7 @@ export class Patra {
   fresh() { return performance.now() - this.openedAt < 350; }
   setTab(t) { this.tab = t; this.sel = 0; this.reading = null; this.reply = null; this.render(); try { audio.ui('move'); } catch { /* */ } }
   tabStep(d) { this.setTab(TABS[(TABS.indexOf(this.tab) + d + TABS.length) % TABS.length]); }
-  back() { if (this.reading) { this.reading = null; this.sel = 0; this.render(); return true; } this.show(false); return true; }
+  back() { if (this.reading) { this.reading = null; this.lifted = null; this.sel = 0; this.render(); return true; } this.show(false); return true; }
   // the rows of the panel now: [{ html, act(), cls, off }]
   rows() {
     const R = [];
@@ -326,12 +331,13 @@ export class Patra {
     if (!this.open) return;
     const rows = this.rows(); this.rowList = rows;
     if (this.sel >= rows.length) this.sel = Math.max(0, rows.length - 1);
-    const pad = this.h.input.device === 'pad', touch = this.h.input.device === 'touch' || document.body.classList.contains('hero-touch');
+    const mode = inputMode(), pad = mode === 'pad', touch = mode === 'touch';
     const tabs = TABS.map((t) => `<button type="button" class="pt-tab${t === this.tab ? ' on' : ''}" data-pt="tab_${t}">${esc(this.w('tab_' + t))}${t === 'msgs' && this.unread() ? ` <span class="pt-badge on">${this.unread()}</span>` : ''}</button>`).join('');
     let body = '';
     if (this.tab === 'msgs' && this.reading) {
       const rec = this.st.got.find((x) => x.id === this.reading); const v = this.view(rec);
-      body += `<div class="pt-leaf" data-pt="leaf"><small>${esc(this.w('from'))}: ${esc(this.w('n_' + v.from))} · ${esc(this.w('chapter'))} ${rec.ch}</small><h3>${esc(this.T(v.subject))}</h3><p>${esc(this.T(v.body))}</p></div>`;
+      body += leafHtml({ from: `${esc(this.w('from'))}: ${esc(this.w('n_' + v.from))} · ${esc(this.w('chapter'))} ${rec.ch}`, subject: esc(this.T(v.subject)), body: esc(this.T(v.body)), lift: this.lifted !== this.reading });
+      this.lifted = this.reading;
     } else if (this.tab === 'msgs' && !this.st.got.length) body += `<p class="pt-note">${esc(this.w('no_msgs'))}</p>`;
     if (this.tab === 'tasks') {
       const t = this.tasks();
@@ -348,7 +354,7 @@ export class Patra {
     let sec = null;
     rows.forEach((r, i) => {
       if (r.sec && r.sec !== sec && r.sec !== 'way') { sec = r.sec; el('div', 'pt-sec', host, esc(this.w(r.sec === 'next' ? 't_next' : 't_side'))); }
-      const b = el('button', `pt-row ${r.cls || ''}${i === this.sel && !touch ? ' sel' : ''}`, host, r.html); b.type = 'button'; if (r.id) b.dataset.pt = r.id; if (r.off) b.disabled = true;
+      const b = el('button', `pt-row ${r.cls || ''}${i === this.sel && !touch ? ' sel' : ''}`, host, r.html + (pad && i === this.sel ? glyph('A') : '')); b.type = 'button'; if (r.id) b.dataset.pt = r.id; if (r.off) b.disabled = true;
       b.addEventListener('click', (e) => { e.stopPropagation(); if (this.fresh() || r.off) return; this.sel = i; r.act(); });
     });
     for (const b of this.panel.querySelectorAll('.pt-tab')) b.addEventListener('click', (e) => { e.stopPropagation(); if (!this.fresh()) this.setTab(b.dataset.pt.slice(4)); });
@@ -392,7 +398,7 @@ export class Patra {
   }
   // the gamepad while it is open (hero.js calls this in place of the hero's actions): P(name) = pressed this frame
   pad(P) {
-    if (P('p:8') || P('p:1')) { this.padFrame = this.h.input.frameNo; if (P('p:1')) this.back(); else this.show(false); return; }
+    if (P('p:8') || P('p:1')) { if (P('p:8')) { this.eat8 = true; this.show(false); } else this.back(); return; }
     if (P('p:12')) this.moveSel(-1);
     if (P('p:13')) this.moveSel(1);
     if (P('p:4') || P('p:14')) this.tabStep(-1);
@@ -402,7 +408,8 @@ export class Patra {
   // once a frame (hero.update): Back opens it; letters are looked for once a second; the meeting
   update(dt) {
     const h = this.h, inp = h.input, ui = h.c.ui, g = this.g;
-    if (!this.open && inp.pressed('p:8') && this.padFrame !== inp.frameNo && this.canOpen()) this.show(true);
+    if (!this.open && inp.tapped('p:8') && !this.eat8 && this.canOpen()) this.show(true);
+    if (inp.released('p:8')) this.eat8 = false;
     // a pause menu, a cutscene or a choice takes the screen: the panel closes
     if (this.open && ((ui && ui.mode !== 'play') || (g && g.inputLocked && g.inputLocked()))) this.show(false);
     const on = !h.wheelOpen; if (this.btnOn !== on) { this.btnOn = on; this.btn.classList.toggle('on', on); }

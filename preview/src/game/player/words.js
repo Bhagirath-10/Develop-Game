@@ -7,7 +7,7 @@ export const W = {
     // touch buttons and prompts (one word)
     attack: 'Strike', heavy: 'Hold: heavy', block: 'Block', kick: 'Kick', dodge: 'Roll', target: 'Target', jump: 'Jump', crouch: 'Sneak', stand: 'Stand',
     draw: 'Draw', aim: 'Aim', dhyana: 'Focus', throw: 'Throw', drop: 'Drop', faster: 'Faster', slower: 'Slower', lean: 'Lean',
-    weapon: 'Weapon', satchel: 'Bag', whistle: 'Whistle', sprint: 'Run',
+    weapon: 'Weapon', satchel: 'Bag', whistle: 'Whistle', sprint: 'Run', c_patra: 'Patra (letters)', c_view: 'First person',
     talk: 'Talk', mount: 'Mount', dismount: 'Get off', board: 'Drive', leave_chariot: 'Get off', pick_up: 'Pick up', vault: 'Vault', climb: 'Climb',
     interact: 'Use',
     // weapons
@@ -53,7 +53,7 @@ export const W = {
     why_struck_a_person: 'किसी को मारा', why_namaskara: 'नमस्कार', why_alms: 'दान दिया', why_offered_help: 'मदद की', why_intimidated: 'किसी को धमकाया',
     attack: 'वार', heavy: 'दबाएँ: भारी', block: 'रोकें', kick: 'लात', dodge: 'लुढ़कें', target: 'लक्ष्य', jump: 'कूदें', crouch: 'छिपें', stand: 'खड़े',
     draw: 'खींचें', aim: 'साधें', dhyana: 'ध्यान', throw: 'फेंकें', drop: 'गिराएँ', faster: 'तेज़', slower: 'धीमे', lean: 'झुकें',
-    weapon: 'शस्त्र', satchel: 'झोला', whistle: 'सीटी', sprint: 'दौड़',
+    weapon: 'शस्त्र', satchel: 'झोला', whistle: 'सीटी', sprint: 'दौड़', c_patra: 'पत्र (चिट्ठियाँ)', c_view: 'अपनी नज़र से',
     talk: 'बात', mount: 'चढ़ें', dismount: 'उतरें', board: 'हाँकें', leave_chariot: 'उतरें', pick_up: 'उठाएँ', vault: 'लाँघें', climb: 'चढ़ें',
     interact: 'प्रयोग',
     fists: 'मुक्के', sword: 'तलवार', mace: 'गदा', spear: 'भाला', bow: 'धनुष', shield: 'ढाल', shield_on: 'ढाल हाथ में', shield_off: 'ढाल पीठ पर',
@@ -107,6 +107,8 @@ export const CONTROLS = [
     ['weapon', 'R tap · Tab hold', 'D-pad left · hold', 'Weapon button · hold for the wheel'],
     ['satchel', '1-4 quick use · hold C: satchel', 'D-pad right · hold', 'Satchel button · hold for the satchel'],
     ['whistle', 'H · hold H: chariot', 'D-pad up · hold', 'Whistle button · hold'],
+    ['c_patra', 'U', 'View (⧉)', 'Leaf button'],
+    ['c_view', 'V', 'Hold View (⧉)', 'View button'],
   ]],
   ['c_foot', [
     ['sprint', 'Shift', 'A', 'Stick to the edge'],
@@ -156,7 +158,7 @@ export const CONTROLS = [
 export const BIND_HI = {
   'R tap · Tab hold': 'R दबाएँ · Tab दबाए रखें', 'D-pad left · hold': 'D-pad बायाँ · दबाए रखें', 'Weapon button · hold for the wheel': 'शस्त्र बटन · चक्र के लिए दबाए रखें',
   '1-4 quick use · hold C: satchel': '1-4 तुरंत · C दबाए रखें: झोला', 'D-pad right · hold': 'D-pad दायाँ · दबाए रखें', 'Satchel button · hold for the satchel': 'झोला बटन · झोले के लिए दबाए रखें',
-  'H · hold H: chariot': 'H · H दबाए रखें: रथ', 'D-pad up · hold': 'D-pad ऊपर · दबाए रखें', 'Whistle button · hold': 'सीटी बटन · दबाए रखें',
+  'H · hold H: chariot': 'H · H दबाए रखें: रथ', 'D-pad up · hold': 'D-pad ऊपर · दबाए रखें', 'Whistle button · hold': 'सीटी बटन · दबाए रखें', 'View (⧉)': 'View (⧉)', 'Leaf button': 'पत्ता बटन', 'Hold View (⧉)': 'View (⧉) दबाए रखें', 'View button': 'दृश्य बटन',
   'Shift': 'Shift (दो बार दबाकर रखें: तेज़ दौड़)', 'Stick to the edge': 'स्टिक किनारे तक', 'Jump': 'कूदें बटन', 'Ctrl or C (tap)': 'Ctrl या C (एक बार)', 'Sneak': 'दबे पाँव बटन',
   'F or E': 'F या E', 'Context button': 'संदर्भ बटन', 'Left mouse (fists)': 'बायाँ माउस (मुक्का)', 'Strike': 'वार बटन',
   'F / E · G drop · left mouse throw': 'F / E · G गिराएँ · बायाँ माउस फेंकें', 'Y · B drop · RT throw': 'Y · B गिराएँ · RT फेंकें', 'Context · Throw': 'संदर्भ · फेंकें',

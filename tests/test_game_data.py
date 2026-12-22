@@ -171,6 +171,35 @@ for mid, chn, conv, ch in remembers:
         if i in payoffs: check(payoffs[i][1] >= chn and payoffs[i][0] != mid, '%s %s.%s: payoff %s comes later (%s)' % (mid, conv, ch['id'], i, payoffs[i][0]))
 check(not (set(payoffs) - named), 'every payoff is named by a remembered choice' + ('' if not (set(payoffs) - named) else ' (not named: %s)' % ', '.join(sorted(set(payoffs) - named))))
 check(6 <= len(payoffs) <= 12, 'remembered choices are rare: %d payoffs over the game (doc 18 CE2)' % len(payoffs))
+# approaches (doc 18 MS9, the plan card): a mission with approaches lets the player choose them (a choose objective with
+# params.from "approaches", or a reply that sets the flag "approach"); a story mission's ways have a short change line in
+# English and Hindi and a Dharma lean; every prep mission a way names exists, is kind prep, opens the way (requires) and
+# closes once the mission is passed (so it never waits on the map after it)
+kinds = {}
+for f in sorted(os.listdir(mdir)):
+    if f.endswith('.json'):
+        try: x = json.load(open(os.path.join(mdir, f), encoding='utf-8')); kinds[x['id']] = (x.get('kind'), x)
+        except Exception: pass
+for mid, (kind, m) in sorted(kinds.items()):
+    aps = m.get('approaches') or []
+    if not aps: continue
+    objs = [o for s in m.get('stages', []) for o in s.get('objectives', [])]
+    by_card = any(o.get('type') == 'choose' and (o.get('params') or {}).get('from') == 'approaches' for o in objs)
+    by_reply = any(a.get('do') == 'set_flag' and a.get('flag') == 'approach' for k, v in walk(m.get('dialogue', [])) if k == 'effects' for a in v)
+    check(by_card or by_reply, '%s: its approaches can be chosen (a choose objective from approaches, or a reply that sets "approach")' % mid)
+    if kind == 'story':
+        check(2 <= len(aps) <= 3, '%s: a story mission offers 2 or 3 ways (%d)' % (mid, len(aps)))
+        for a in aps:
+            ch = a.get('change') or {}
+            check(bool(ch.get('en')) and bool(ch.get('hi')) and len(ch['en'].split()) <= 10, '%s approach %s: a change line of at most 10 words, in English and Hindi' % (mid, a['id']))
+            check(isinstance(a.get('dharma'), int), '%s approach %s: says its Dharma lean' % (mid, a['id']))
+    for a in aps:
+        for pm in a.get('prep_missions') or []:
+            check(pm in kinds and kinds[pm][0] == 'prep', '%s approach %s: prep %s exists and is kind prep' % (mid, a['id'], pm))
+            if kind == 'story' and pm in kinds:
+                req = kinds[pm][1].get('availability', {}).get('requires', [])
+                check(any(r.get('type') == 'mission_passed' and r.get('mission') == pm for r in a.get('requires') or []), '%s approach %s: opens when %s is passed' % (mid, a['id'], pm))
+                check(any(r.get('type') == 'not' and any(x.get('type') == 'mission_passed' and x.get('mission') == mid for x in r.get('of', [])) for r in req), '%s: closes once %s is passed' % (pm, mid))
 # hero balance (doc 16 MC4): story missions by the hero the player plays stay within 3 points of 40 / 30 / 30
 by_hero = {}
 for f in sorted(os.listdir(mdir)):

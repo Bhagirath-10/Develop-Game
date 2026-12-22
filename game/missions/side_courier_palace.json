@@ -38,12 +38,14 @@
     {
       "id": "royal_road",
       "title": { "key": "m.courier.a.road", "en": "The king's road", "hi": "राजमार्ग" },
-      "description": { "key": "m.courier.a.road.d", "en": "Longer, but watched by the king's men. Few surprises.", "hi": "लंबा, पर राजा के सिपाही उस पर नज़र रखते हैं। अचरज कम।" }
+      "description": { "key": "m.courier.a.road.d", "en": "Longer, but watched by the king's men. Few surprises.", "hi": "लंबा, पर राजा के सिपाही उस पर नज़र रखते हैं। अचरज कम।" },
+      "change": {"key": "m.side_courier_palace.a.royal_road.change", "en": "Longer, but the king's men watch it.", "hi": "लंबा, पर राजा के लोग नज़र रखते हैं।"}
     },
     {
       "id": "forest_track",
       "title": { "key": "m.courier.a.forest", "en": "The forest track", "hi": "वन की पगडंडी" },
-      "description": { "key": "m.courier.a.forest.d", "en": "A third shorter. Robbers wait where the track crosses the stream.", "hi": "एक तिहाई छोटी। जहाँ पगडंडी नाला पार करती है, वहाँ लुटेरे घात लगाए बैठे हैं।" }
+      "description": { "key": "m.courier.a.forest.d", "en": "A third shorter. Robbers wait where the track crosses the stream.", "hi": "एक तिहाई छोटी। जहाँ पगडंडी नाला पार करती है, वहाँ लुटेरे घात लगाए बैठे हैं।" },
+      "change": {"key": "m.side_courier_palace.a.forest_track.change", "en": "Shorter. Robbers wait at the stream.", "hi": "छोटा। धारा पर लुटेरे बैठे हैं।"}
     }
   ],
 

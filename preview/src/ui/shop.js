@@ -2,6 +2,7 @@
 // (src/ui/controls.js): the purse, Buy / Sell / Haggle, big rows that scroll, the keeper's last words.  Touch: tap a row
 // to choose it, tap it again to buy or sell (doc 10 C15 "no mistakes on the phone"); the mouse the same; keys and the
 // gamepad are read by the economy (W S, Enter, A D, H, Esc / d-pad, A, LB RB, X, B).
+import { keyCap } from './padmode.js';
 const el = (tag, cls, parent, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; };
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -56,7 +57,7 @@ export class ShopPanel {
     const list = box.querySelector('.sh-list');
     if (!v.rows.length) el('div', 'sh-empty', list, esc(v.empty || ''));
     v.rows.forEach((r, i) => {
-      const b = el('button', 'hc-row sh-row' + (i === v.sel ? ' sel' : '') + (r.off ? ' off' : ''), list, `${document.body.classList.contains('hero-touch') || matchMedia('(pointer: coarse)').matches ? '' : `<kbd>${i < 9 ? i + 1 : '·'}</kbd>`}<span>${esc(r.name)}${r.note ? `<i>${esc(r.note)}</i>` : ''}</span><b>${esc(r.price)}</b>`);
+      const b = el('button', 'hc-row sh-row' + (i === v.sel ? ' sel' : '') + (r.off ? ' off' : ''), list, `${keyCap(i < 9 ? String(i + 1) : '·', i === v.sel ? 'A' : null)}<span>${esc(r.name)}${r.note ? `<i>${esc(r.note)}</i>` : ''}</span><b>${esc(r.price)}</b>`);
       b.type = 'button'; b.dataset.hc = 'row_' + r.id;
       b.addEventListener('click', () => { if (!this.fresh()) this.on.row(i); });
     });

@@ -29,6 +29,7 @@ fs.mkdirSync(OUT, { recursive: true });
 const Q = process.env.OPENING_Q || 'low';
 const PARTS = (process.env.OPENING_PARTS || 'time,cold,phone,roam').split(',');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const SLOW = process.env.CI ? 3 : 1;          // a GitHub runner draws a frame in seconds: the game's timed beats come later by the clock
 const T0 = Date.now();
 const report = { started: new Date().toISOString(), checks: [], shots: [], times: {} };
 let failed = false;
@@ -192,12 +193,12 @@ async function partRoam() {
   check('roam: the pass lends the master\'s horse (flag ch01.horse_lent)', await E(() => !!window.__preview.game._game.flags.get('ch01.horse_lent')));
   await page.waitForSelector('.g-screen.pass [data-action="continue"]', { timeout: 30000 }).then(() => page.click('.g-screen.pass [data-action="continue"]')).catch(() => {});
   // free roam: the master speaks, the horse is brought, one hint, a blip
-  await page.waitForFunction(() => { const o = window.__preview.game.opening().state(); return o && o.step === 'horse'; }, null, { timeout: 120000, polling: 250 }).catch(() => {});
+  await page.waitForFunction(() => { const o = window.__preview.game.opening().state(); return o && o.step === 'horse'; }, null, { timeout: 120000 * SLOW, polling: 250 }).catch(() => {});
   let o = await E(() => window.__preview.game.opening().state());
   const sub = await E(() => window.__preview.game._game.hud.render.sub);
   // (his first words may already have given way to his second on a slow runner: the words said are read too)
   check('roam: in free roam the master lends his horse (his words, the horse comes)', o && o.step === 'horse' && ((sub && /mare/.test(sub.text || '')) || (o.said || []).includes('master_horse_1')), { o, sub });
-  await page.waitForFunction(() => { const o = window.__preview.game.opening().state(); return o.horse && o.horse.state === 'waiting' && o.horse.dist < 3; }, null, { timeout: 180000, polling: 500 }).catch(() => {});
+  await page.waitForFunction(() => { const o = window.__preview.game.opening().state(); return o.horse && o.horse.state === 'waiting' && o.horse.dist < 3; }, null, { timeout: 180000 * SLOW, polling: 500 }).catch(() => {});
   o = await E(() => window.__preview.game.opening().state());
   const hint = await E(() => window.__preview.game._game.hud.lastHint);
   check('roam: the horse waits by him; "Take the horse"; a blip on the map', o.horse && o.horse.dist < 3 && o.blip && /horse/i.test(hint || ''), { horse: o.horse, blip: o.blip, hint });
@@ -211,8 +212,8 @@ async function partRoam() {
   check('roam: a quiet title card at the first moment of freedom (Hastinapura)', /Hastinapura/.test(card), card);
   await P.shot('02_free', 'on the horse: "Hastinapura · Ride where you like"');
   // the town opens: a rumour (a crier, a place on the map), side work named, the first chance meeting sooner
-  await page.waitForFunction(() => window.__preview.game.opening().state().step === 'done', null, { timeout: 120000, polling: 500 }).catch(() => {});
-  await page.waitForFunction(() => !!(window.__preview.game.opening().state().got || {}).work, null, { timeout: 120000, polling: 500 }).catch(() => {});
+  await page.waitForFunction(() => window.__preview.game.opening().state().step === 'done', null, { timeout: 120000 * SLOW, polling: 500 }).catch(() => {});
+  await page.waitForFunction(() => !!(window.__preview.game.opening().state().got || {}).work, null, { timeout: 120000 * SLOW, polling: 500 }).catch(() => {});
   o = await E(() => window.__preview.game.opening().state());
   const town = await E(() => ({ blips: [...window.__preview.game._game.hud.blips.entries()].map(([id, b]) => ({ id, kind: b.kind })).filter((b) => /rumour|giver|side/.test(b.id + b.kind)), feed: [...document.querySelectorAll('.g-feedline')].map((x) => x.textContent) }));
   report.roam = { opening: o, town };

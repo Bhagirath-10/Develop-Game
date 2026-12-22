@@ -4,6 +4,7 @@
 import { UI, NAMES, ITEMS, SKILLS, ORGS } from './text.js';
 import { startCard, renderFail } from './mission_card.js';     // the start card with minutes, the fail card that teaches
 import { nameHi } from './names_hi.js';
+import { keyCap, inputMode } from '../ui/padmode.js';
 
 const el = (tag, cls, parent, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; };
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -113,8 +114,8 @@ export class Hud {
   // ---- screens of the glue
   prompt(keyLabel, text) {
     // touch: no key sign (the hero's context button does it there, src/ui/controls.js)
-    const touch = document.body.classList.contains('hero-touch') || matchMedia('(pointer: coarse)').matches;
-    this.promptBox.innerHTML = text ? (touch ? esc(text) : `<kbd>${esc(keyLabel)}</kbd> ${esc(text)}`) : '';
+    // a controller: the pad's Y does the mission's prompt (the hero's context button, src/game/player/hero.js)
+    this.promptBox.innerHTML = text ? `${keyCap(keyLabel, 'Y')}${inputMode() === 'kb' ? ' ' : ''}${esc(text)}` : '';
     this.promptBox.classList.toggle('on', !!text);
     this.lastPrompt = text || null;
   }
@@ -150,7 +151,7 @@ export class Hud {
     if (!list) { this.choiceBox.innerHTML = ''; this.choiceBox.classList.remove('on'); return; }
     this.choiceBox.innerHTML = big ? `<div class="g-bigtitle"><i></i><span>${esc(this.t('remembered_q'))}</span><i></i></div>` : '';
     list.forEach((c, i) => {
-      const b = el('button', 'g-choice', this.choiceBox, matchMedia('(pointer: coarse)').matches ? esc(c.label) : `<kbd>${i + 1}</kbd> ${esc(c.label)}`); b.type = 'button'; b.dataset.choice = c.id;
+      const b = el('button', 'g-choice', this.choiceBox, `${keyCap(String(i + 1), null)}${inputMode() === 'kb' ? ' ' : ''}${esc(c.label)}`); b.type = 'button'; b.dataset.choice = c.id;
       b.addEventListener('click', (e) => { e.stopPropagation(); pick(c.id); });
     });
     this.choiceBox.classList.add('on');

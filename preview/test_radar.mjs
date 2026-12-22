@@ -167,9 +167,11 @@ async function run(name, opts, query) {
   // riding at 15 m/s (a gallop): the hero carried north a little every frame
   await E(() => {
     const P = window.__preview; const st = P.state(); const x = st.x_km; let y = st.y_km, t = performance.now(); window.__ride = true;
-    // north over the open ground from the start, up to 150 m (a software-drawn frame can take seconds: by the clock)
+    // north over the open ground from the start and back, 150 m each way, for as long as the test waits (a
+    // software-drawn frame can take seconds: by the clock; a slow runner reached the end of a one-way ride between two
+    // of the radar's draws and then stood still)
     let d = 0; const y0 = y;
-    const go = () => { if (!window.__ride) return; const now = performance.now(); d += 15 * (now - t) / 1000; t = now; P.teleportKm(x, y0 + Math.min(d, 150) / 1000); requestAnimationFrame(go); };
+    const go = () => { if (!window.__ride) return; const now = performance.now(); d += 15 * (now - t) / 1000; t = now; const m = d % 300; P.teleportKm(x, y0 + (m < 150 ? m : 300 - m) / 1000); requestAnimationFrame(go); };
     requestAnimationFrame(go);
   });
   s = await until('the radar looks farther when the hero goes fast', (x) => x.R > R0 + 60, 60000);

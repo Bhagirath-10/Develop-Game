@@ -345,6 +345,21 @@ unlocks (`game/hud.js passedScreen`); a fail screen; journal memory; "Your path"
 - **Reference:** AC Mirage investigations; doc 16 M11 (heists need approaches).
 - **Our build:** a plan card for raids and rescues: **open battle / stealth by night / disguise**; prep side jobs unlock options
   (have prep missions in chapter 4: tools, guards, boat).
+- **Built (wave 7):** the plan card (`preview/src/game/approach.js`, words in `approach_words.js`) opens for every choose
+  objective with `params.from: "approaches"`, after the briefing: 2–3 ways side by side, each with its name, one line of what
+  it changes (`change`, ≤10 words, EN + HI), its Dharma lean (`dharma`, added by the runner when chosen, journaled for
+  Retry, C# `ChooseObjective` and `mission.js` alike) and its prep (`prep_missions`): a way whose `requires` do not hold is
+  locked with "Do first: …", and "Prep first" leaves the mission (the prep's white P is on the map). Three story missions:
+  **The Hill Fort** (ch08: by night as before · storm the gate at dawn with Nakula's riders, its own fight and "left the
+  charge" fail · talk them down through the Abhira elder with salt, no fight, "struck a hill man" fail, an oath to give;
+  prep `ch08_prep_salt_for_the_hill_lord`), **The Gandharva Grove** (ch11, Pandava side: beside Arjuna as before · cut the
+  ropes unseen while Arjuna talks · go alone with Arjuna's name to Chitrasena, his teacher; no prep, the mission follows
+  the last one) and **Warn the Naga Village** (ch06: the forest paths as before · down the river in dugouts, a shorter fire
+  ring and a "left the boats" fail; prep `ch06_prep_dugouts_for_the_nagas`). A prep closes once its mission is passed and
+  sorts after it, so "Next" still points at the story. The deeds' ways got short change lines; the Herds of Matsya deed now
+  really asks for its plan (its stampede way was never reached). The C# robot plays every way of every mission
+  (`engine-tests/Robot/ApproachRobotTests.cs`; a reply that sets the flag "approach" is taken for its way);
+  `tests/test_game_data.py` checks the ways and preps; browser test `preview/test_approach.mjs`.
 
 ---
 
