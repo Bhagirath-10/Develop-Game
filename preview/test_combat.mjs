@@ -115,12 +115,13 @@ async function run(name, opts) {
     check('phone: no "Tap the fist: draw your sword" hint', !/Tap the fist/.test(hint), hint);
   }
   // turns and flanks, sampled while they fight him (he stands and guards now and then)
-  const samples = []; const signs = new Set(); let maxStrikers = 0; let flank = 0;
+  const samples = []; const signs = new Set(); let maxStrikers = 0; let flank = 0; let minD = 99;
   const end2 = Date.now() + 45000 * SLOW;
   while (Date.now() < end2) {
     const x = await T(); samples.push(x);
     for (const s of x.shown) signs.add(s);
     const strikers = x.foes.filter((f) => !f.down && ['approach', 'windup', 'strike'].includes(f.state) && f.kind !== 'archer').length; maxStrikers = Math.max(maxStrikers, strikers);
+    for (const f of x.foes) if (!f.down && f.kind !== 'archer' && ['windup', 'strike', 'recover'].includes(f.state)) minD = Math.min(minD, f.d);
     const angs = x.foes.filter((f) => !f.down && f.kind !== 'archer' && ['circle', 'approach', 'windup', 'strike', 'recover', 'guard'].includes(f.state) && f.d < 6).map((f) => f.ang);
     for (let i = 0; i < angs.length; i++) for (let j = i + 1; j < angs.length; j++) { const a = Math.abs(((angs[i] - angs[j] + 540) % 360) - 180); flank = Math.max(flank, a); }
     if (x.counts.arrows >= 1 && (signs.has('light') || signs.has('heavy') || signs.has('edge_light') || signs.has('edge_heavy')) && flank >= 70 && samples.length > 20) break;
@@ -130,6 +131,7 @@ async function run(name, opts) {
   t = await T();
   check('turns: never more men striking at once than Normal allows (2, 3 when he reels)', maxStrikers >= 1 && maxStrikers <= 3 && t.maxTokens <= 3, { maxStrikers, maxTokens: t.maxTokens });
   check('the waiting men spread round him (flanks): 70 degrees or more apart', flank >= 70, { flank });
+  check('a man striking stands at blow range, not on top of him (1.2 m or more)', minD >= 1.2, { minD });
   check('a sign over a man about to strike (gold: light, red: heavy)', signs.has('light') || signs.has('heavy') || signs.has('edge_light') || signs.has('edge_heavy'), [...signs]);
   check('the archer keeps off and looses real arrows', t.counts.arrows >= 1 && t.foes.some((f) => f.kind === 'archer' && f.d >= 5), { arrows: t.counts.arrows, hits: t.counts.arrowHits, archer: t.foes.find((f) => f.kind === 'archer') });
   check('the blows of the band land on him (prana down) and are written down', t.log.some((l) => l.startsWith('blow ')) || (await S()).hp < 100, t.log.filter((l) => l.startsWith('blow ')).slice(-4));
@@ -266,17 +268,17 @@ async function run(name, opts) {
   await frames(3);
 
   // ---------------------------------------------------------------- 7. the phone: the sword goes back after the fight; Hard is harder
-  if (touch) {
-    step('phone: draw and sheathe by itself');
+  {
+    step('draw and sheathe by itself');
     await home();
     await E(() => { const w = window.__preview.hero._h.weapons; if (w.drawn) w.holster(); }); await frames(2);
     const id = await spawn('bandit', 7, 0, 'test_one');
     const s1 = await (async () => { const end = Date.now() + 30000 * SLOW; let s; do { await frames(1); s = await S(); } while (!s.drawn && Date.now() < end); return s; })();
-    check('phone: a bandit within 12 m: the sword is drawn by itself', s1.drawn && s1.weapon === 'sword', { drawn: s1.drawn, weapon: s1.weapon });
-    await shot('auto_draw', 'phone: the sword drawn by itself, the fight buttons (Strike, Block, Kick, Roll)');
+    check(`${touch ? 'phone' : 'keyboard'}: a bandit within 12 m: the sword is drawn by itself (a mission fight never starts with bare fists)`, s1.drawn && s1.weapon === 'sword', { drawn: s1.drawn, weapon: s1.weapon });
+    await shot('auto_draw', touch ? 'phone: the sword drawn by itself, the fight buttons (Strike, Block, Kick, Roll)' : 'the sword drawn by itself');
     await E((x) => { const g = window.__preview.game._game; const n = g.npcs.get(x); g.sys.damage(n, 999, true, false); n.tac.state = 'gone'; }, id);
     const s2 = await (async () => { const end = Date.now() + 60000 * SLOW; let s; do { await frames(2); s = await S(); } while (s.drawn && Date.now() < end); return s; })();
-    check('phone: the fight over, the sword goes back by itself', !s2.drawn, { drawn: s2.drawn, log: (await T()).log.filter((l) => /auto_/.test(l)) });
+    check(`${touch ? 'phone' : 'keyboard'}: the fight over, the sword goes back by itself`, !s2.drawn, { drawn: s2.drawn, log: (await T()).log.filter((l) => /auto_/.test(l)) });
     await clear();
   }
 
