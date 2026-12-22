@@ -608,6 +608,8 @@ export class MissionWorld {
   }
   passengerOf(n) { return this.vehicle && this.passengers().includes(n); }
   keepNear(n, hero, dt, gap) {
+    // (a cart or chariot that comes with him keeps its own length off: it drove in his chariot's body, solid.js)
+    if (this.g.solid && this.g.solid.on && n.look && /chariot|cart/.test(n.model || '')) gap = Math.max(gap, this.vehicle ? 6 : 3.6);
     const d = flat(n.pos).distanceTo(flat(hero));
     if (d > 14) {
       // left behind: he catches up behind the hero (where the camera is, not before his eyes), on a free spot (solid.js)

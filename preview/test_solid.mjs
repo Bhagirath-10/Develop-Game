@@ -42,7 +42,7 @@ fs.mkdirSync(OUT, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const SLOW = process.env.CI ? 3 : 1;
 const FIX = process.env.SOLID !== '0';                  // 0: the separation off, as the game was (the "before" numbers)
-const ALL = ['rules', 'detector', 'grooms', 'town', 'brawl', 'mount', 'hero', 'place', 'labels', 'missions', 'cost'];
+const ALL = ['rules', 'detector', 'grooms', 'town', 'follow', 'brawl', 'mount', 'hero', 'place', 'labels', 'missions', 'cost'];
 const PARTS = (process.env.SOLID_PARTS || ALL.join(',')).split(',');
 // a sample of every chapter (short ones with people, fights, escorts, cutscenes)
 const SAMPLE = ['ch01_school_of_arms', 'ch02_race_for_anga', 'ch02_crowd_guard', 'ch03_karnas_charge', 'ch04_escort_to_varanavata', 'ch05_the_bow_contest', 'ch06_picket_at_the_fire', 'ch07_the_freed_kings', 'ch08_the_tribute_column',
@@ -279,6 +279,28 @@ async function partTown() {
   await P.ctx.close();
 }
 
+// ---------------------------------------------------------------- follow: two who walk with the hero (a player's own steps, not the robot's)
+async function partFollow() {
+  const P = await openPage('follow');
+  const { E, roam, frames, shot, run, probe, page } = P;
+  step('follow'); await roam(); await frames(10);
+  // beside a wall, two followers behind him; he walks along it, turns into it, turns round and walks back through them
+  await E(() => { const S = window.S, { pr, c, V } = S; const wall = pr.findWall(c.state.pos, 300); const n = wall ? wall.normal : V(0, 0, 1), side = V(-n.z, 0, n.x); const at = wall ? wall.point.clone().addScaledVector(n, 1.2) : c.state.pos.clone();
+    S.fw = { n, side }; S.hero(at, Math.atan2(side.x, side.z)); S.fol = [0, 1].map((i) => S.spawn(null, 'groom', at.clone().addScaledVector(side, -1.2 - i).addScaledVector(n, 0.3 * i), 'follow_player')); });
+  await page_wait(P, () => window.S.fol.every((n) => n.loaded));
+  await probe.start();
+  const face = (k) => E((k) => { const S = window.S, { c } = S, { n, side } = S.fw; const d = side.clone().multiplyScalar(k[0]).addScaledVector(n, k[1]); c.state.yaw = c.state.camYaw = Math.atan2(d.x, d.z); }, k);
+  const walk = async (secs) => { await page.keyboard.down('KeyW'); await run(secs); await page.keyboard.up('KeyW'); };
+  await face([1, -0.3]); await walk(5); await shot('follow_wall', 'two followers, along a wall');
+  await face([0, -1]); await walk(2); await run(2);
+  await face([-1, 0.1]); await walk(5); await run(3);
+  await shot('follow_back', 'two followers, turned round and walked back through them');
+  const r = await probe.stop(); keep('follow', r); console.log('  follow', JSON.stringify(brief(r)));
+  check('follow: no body in a body, a wall, a tree or a prop', bodyFaults(r) === 0, brief(r));
+  check('follow: no companion stays between the camera and the hero', ((r.by['camera/person in the way'] || {}).seconds || 0) < 3, brief(r).by);
+  await P.ctx.close();
+}
+
 // ---------------------------------------------------------------- brawl: six foes, back to a wall; a narrow lane
 async function partBrawl() {
   for (const lane of [false, true]) {
@@ -512,6 +534,7 @@ try {
   if (PARTS.includes('detector')) await partDetector();
   if (PARTS.includes('grooms')) await partGrooms();
   if (PARTS.includes('town')) await partTown();
+  if (PARTS.includes('follow')) await partFollow();
   if (PARTS.includes('brawl')) await partBrawl();
   if (PARTS.includes('mount')) await partMount();
   if (PARTS.includes('hero') && FIX) await partHero();
