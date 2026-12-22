@@ -139,6 +139,7 @@ test('dharma-yuddha: no blow to the unarmed, none from a horse at a man on foot,
   W.room.handle('a', st(a.p, a.yaw, 'horse', { w: 'sword', dr: 1 })); W.wait(800);
   assert.equal(W.room.handle('a', { t: 'hit', target: 'b' }), false); assert.equal(W.nos('a').pop(), 'adharma_mount');
   // a third player strikes into the bout
+  W.room.handle('a', st(a.p, a.yaw, 'foot', { w: 'sword', dr: 1 }));
   const c = W.add('c'); W.walk(c, away(b.p, 0, 1.0), 6); W.face(c, b); W.wait(800);
   assert.equal(W.room.handle('c', { t: 'hit', target: 'b' }), false); assert.equal(W.nos('c').pop(), 'adharma_one');
   // a third wrong by a: he loses the bout

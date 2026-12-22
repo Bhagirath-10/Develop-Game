@@ -166,4 +166,4 @@ export class SabhaNet {
   }
 }
 const lerp3 = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
-function lerpAngle(a, b, k) { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return a + d * k; }
+export function lerpAngle(a, b, k) { const d = b - a; return Number.isFinite(d) ? a + Math.atan2(Math.sin(d), Math.cos(d)) * k : 0; }       // (no loop: a huge angle would hold the page up)

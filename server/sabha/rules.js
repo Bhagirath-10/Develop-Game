@@ -18,6 +18,11 @@ export const LIMITS = {
   joinPerMin: 20,             // tries to join or make a room from one address a minute (codes cannot be guessed)
   makePerMin: 6,
   idleS: 120,                 // a page that sends nothing for this long is let go
+  lobbyS: 30,                 // a page that opened a line but entered no room
+  conns: 2000,                // lines on one server (200 rooms of 8, and a few at the door)
+  roomsPerIp: 12,             // rooms standing that one address made
+  snapQueue: 16384,           // bytes a slow phone has not taken yet: over this it skips snapshots until it catches up
+  aliveS: 5,                  // a token is not taken while its own page spoke this recently (a stolen token)
   mapE: [0, 20000], mapN: [0, 20000], mapH: [-200, 3000],     // the world's bounds (m)
 };
 
@@ -57,7 +62,9 @@ export const HIT = {
 // as far as a budget that fills at 125 % of that speed (+0.5 m/s) and holds 1.5 s of it, so a late, bunched update is
 // fine and a speed hack is not.
 export const SPEED = { foot: 7.0, horse: 12.2, chariot: 11.1 };
-export const MOVE = { k: 1.25, plus: 0.5, holdS: 1.5, travelGapS: 10 };
+// up: climbing, stairs and jumps (m/s, and the most held); down is a fall, never held back
+export const MOVE = { k: 1.25, plus: 0.5, holdS: 1.5, travelGapS: 10, up: 6, upHold: 9, down: 60 };
+export const yawOf = (y) => (Number.isFinite(y) ? Math.atan2(Math.sin(y), Math.cos(y)) : 0);         // any angle as -pi..pi
 export const MOUNTS = ['foot', 'horse', 'chariot'];
 
 // ---------------------------------------------------------------- the day: fights only from sunrise to sunset
@@ -73,7 +80,13 @@ export const DUELS = {
   spear: { arms: ['spear'], en: 'Spear', hi: 'भाला' },
   wrestle: { arms: ['fists'], en: 'Wrestling', hi: 'मल्लयुद्ध', bare: true },  // bahu-yuddha: bare hands (Sabha Parva)
 };
-export const DUEL = { askS: 20, near: 30, leaveM: 60, leaveS: 10, foulsToLose: 1, adharmaToLose: 3, jaya: 1 };
+// A bout is fought on foot, weapon in hand.  One who mounts or puts his weapon away lays down his arms: unfitS of it in
+// all (it fades slowly) and he has yielded, so no one can hide behind the rule against striking the unarmed
+// (counted only with the foe within unfitM metres).  A bout not settled in maxS goes to the one with more prana left.  A blow
+// already on its way when he puts it away (sheathS) is refused but not held against the striker.
+export const DUEL = { askS: 20, near: 30, leaveM: 60, leaveH: 3.5, leaveS: 10, warnS: 3, unfitS: 8, unfitM: 8, maxS: 240, sheathS: 0.6, foulsToLose: 1, adharmaToLose: 3, jaya: 1 };
+// the same contest pays the same player again only after this long (s): no nishka made by one friend yielding to another
+export const PAYGAP = { bout: 120, archery: 120, race: 60 };
 // in a race the speed is held to the mount's own (k 1.02): a page that keeps going faster is refused, each refusal
 // costs a second and the sixth puts him out (the stewards saw it)
 export const RACE = { laps: 1, postR: 20, lineHalf: 22, lobbyR: 40, countS: 5, maxS: 300, lobbyS: 20, k: 1.02, plus: 0.3, penS: 1, outAfter: 6 };
@@ -83,8 +96,10 @@ export const CONTRACTS = {
   escort: { en: 'Escort the carts', hi: 'काफ़िले की रक्षा', bandits: 2, perPlayer: 1, pay: 9, waves: 2 },
   defend: { en: 'Guard the village', hi: 'गाँव की रक्षा', bandits: 2, perPlayer: 1, pay: 8, waves: 3 },
 };
+// the pay is for those who came: near the work (m) for this long (s), or half of it when it was shorter
+export const CAME = { m: 60, s: 20 };
 export const BANDIT = { hp: 60, yieldAt: 25, speed: 3.2, reach: 1.7, gapS: 1.7, dmg: 7, sight: 45, bindM: 2.4, captureBonus: 2 };
-export const DOWN = { reviveM: 2.5, reviveS: 2, alone: 20 };      // a fallen ally is raised by a friend (or rises alone)
+export const DOWN = { reviveM: 2.5, reviveS: 2, alone: 20, crawlM: 0.6 };      // a fallen ally is raised by a friend (or rises alone)
 // a dropped line (doc 21 Q6): his place, purse, wins and team are kept this long; he comes back with his secret token
 export const HOLD = { s: 120 };
 // the guard (doc 21 Q2): holding it costs breath (30 a second, back at 20); out of breath the guard breaks until 40;
@@ -108,7 +123,7 @@ export const WORDS = {
 // ---------------------------------------------------------------- room codes and ids
 export const CODE_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';      // no 0/O, 1/I/L: read aloud and typed on a phone
 export const CODE_LEN = 5;
-export const cleanCode = (s) => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, CODE_LEN);
+export const cleanCode = (s) => (typeof s === 'string' ? s.slice(0, 64) : '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, CODE_LEN);
 export const validCode = (s) => typeof s === 'string' && s.length === CODE_LEN && [...s].every((c) => CODE_ABC.includes(c));
 
 // ---------------------------------------------------------------- names: short, clean, not a story hero's
@@ -134,11 +149,14 @@ export function foldName(s) {
 }
 // -> { ok, name } or { ok: false, why: 'short' | 'long' | 'chars' | 'rude' | 'story' | 'reserved' }
 export function cleanName(raw) {
-  let s = String(raw ?? '').normalize('NFC').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g, '');
+  if (typeof raw !== 'string' || raw.length > 200) return { ok: false, why: raw ? 'long' : 'short' };
+  let s = raw.normalize('NFC').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g, '');
   s = s.replace(/\s+/g, ' ').trim();
   if ([...s].length < 2) return { ok: false, why: 'short' };
   if ([...s].length > 16) return { ok: false, why: 'long' };
-  if (!/^[A-Za-z0-9\u0900-\u097F .'-]+$/.test(s) || !/[A-Za-z\u0900-\u097F]/.test(s)) return { ok: false, why: 'chars' };
+  if (!/^[A-Za-z0-9\u0900-\u097F .'-]+$/.test(s) || !/[A-Za-z\u0904-\u0939\u0958-\u0961\u0972-\u097F]/.test(s)) return { ok: false, why: 'chars' };
+  // Hindi signs only on a letter and at most three together (no towers of marks over the others' names)
+  if (/(^|[^\u0904-\u0939\u0958-\u0961\u0972-\u097F\u0900-\u0903\u093A-\u094F\u0951-\u0957\u0962\u0963])[\u0900-\u0903\u093A-\u093C\u093E-\u094F\u0951-\u0957\u0962\u0963]|[\u0900-\u0903\u093A-\u093C\u093E-\u094F\u0951-\u0957\u0962\u0963]{4,}/.test(s)) return { ok: false, why: 'chars' };
   const f = foldName(s), flat = f.replace(/[^a-z\u0900-\u097F]/g, '');
   if (BAD.some((w) => flat.includes(foldName(w).replace(/[^a-z\u0900-\u097F]/g, '')))) return { ok: false, why: 'rude' };
   const words = f.split(/[^a-z\u0900-\u097F]+/).filter(Boolean);

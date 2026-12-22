@@ -134,7 +134,7 @@ export class SabhaPlay {
     const me = this.net.id, nm = (id) => this.nameOf(id);
     switch (m.e) {
       case 'joined': if (m.id !== me) this.toast(this.w('joined', { name: m.name })); break;
-      case 'left': this.dropAvatar(m.id); this.toast(this.w('left', { name: nm(m.id) })); break;
+      case 'left': this.dropAvatar(m.id); this.toast(this.w('left', { name: m.name || nm(m.id) })); break;
       case 'away': this.dropAvatar(m.id); if (m.id !== me) this.toast(this.w('away', { name: m.name || '?' })); break;
       case 'back': if (m.id !== me) this.toast(this.w('back', { name: m.name })); break;
       case 'dnd': this.dnd = m.on; break;
@@ -164,12 +164,20 @@ export class SabhaPlay {
         break;
       case 'hurt_thing': break;
       case 'adharma': if (m.by !== me) this.toast(this.w('adharma_by', { name: nm(m.by) })); break;
+      case 'come_back': this.banner(this.w('come_back', { n: Math.round(m.left) })); break;
+      case 'take_arms': this.banner(this.w('take_arms', { n: Math.round(m.left) })); break;
+      case 'get_down': this.banner(this.w('get_down', { n: Math.round(m.left) })); break;
+      case 'quit':          // out of the race, the archery or the work by his own word
+        if (m.id === me) { this.race = null; this.arch = null; this.work = null; this.me.hp = 100; this.me.st = 'ok'; for (const k of ['sabha:post', 'sabha:start', 'sabha:work']) this.g.hud.clearBlip(k); }
+        break;
       case 'foul': this.banner(this.w('foul')); break;
       case 'duel_end':
         if (this.bout && this.bout.id === m.id) {
           const t = m.win === me ? 'bout_won' : m.win ? 'bout_lost' : 'bout_draw';
           this.banner(this.w(t)); if (m.win === me) this.jaya++;
           if (m.why === 'fled') this.toast(this.w('fled', { name: nm(m.lose) }));
+          if (m.why === 'laid_down') this.toast(this.w('laid_down', { name: nm(m.lose) }));
+          if (m.why === 'time') this.toast(this.w('time_up'));
           if (m.win && m.bout) this.say('win', 'line_win', 'judge_drona');
           this.bout = null;
         }
@@ -200,7 +208,7 @@ export class SabhaPlay {
         break;
       }
       case 'contract_on': if (m.team.includes(me)) { this.work = { kind: m.kind, at: m.at }; this.me.hp = 100; this.me.st = 'ok'; this.banner(this.w('c_on')); this.workBlip(); } break;
-      case 'contract_join': if (m.id === me && this.pendingWork) { this.work = this.pendingWork; this.workBlip(); } break;
+      case 'contract_join': if (m.id === me) { this.work = { kind: m.kind, at: m.at }; this.me.hp = m.hp; this.me.st = 'ok'; this.workBlip(); } break;
       case 'contract_end': if (this.work) { this.banner(this.w(m.won ? 'c_won' : 'c_lost')); this.work = null; this.g.hud.clearBlip('sabha:work'); this.me.hp = 100; this.me.st = 'ok'; } break;
       case 'bound': if (m.by === me) this.toast(this.w('bound')); break;
       case 'raised': if (m.id === me) { this.me.st = 'ok'; this.me.hp = m.by ? 50 : 30; this.toast(this.w('raised')); } break;
@@ -228,7 +236,9 @@ export class SabhaPlay {
 
   // ---------------------------------------------------------------- actions (the panel, the HUD's buttons, the tests)
   challenge(to, kind) { return this.net.send({ t: 'duel', to, kind }); }
-  answer(yes) { if (!this.ask) return false; const ok = this.net.send({ t: 'answer', id: this.ask.id, yes: !!yes }); this.ask = null; this.drawAsk(); return ok; }
+  answer(yes) { if (!this.ask) return false;
+    if (yes && (this.h.mount.riding || this.h.mount.driving)) { this.toast(this.w('no_dismount')); return false; }      // the question stays
+    const ok = this.net.send({ t: 'answer', id: this.ask.id, yes: !!yes }); this.ask = null; this.drawAsk(); return ok; }
   yieldBout() { return this.net.send({ t: 'yield' }); }
   travel(to) { return this.net.send({ t: 'travel', to }); }
   joinRace() { return this.net.send({ t: 'race' }); }
