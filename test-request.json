@@ -1,0 +1,95 @@
+{
+ "preview_run": "50937060077",
+ "tests": [
+  {
+   "name": "sides-activities",
+   "file": "test_sides.mjs",
+   "env": {
+    "SIDES_ONLY": "activities"
+   }
+  },
+  {
+   "name": "sides-missions",
+   "file": "test_sides.mjs",
+   "env": {
+    "SIDES_ONLY": "missions"
+   }
+  },
+  {
+   "name": "sides-phone",
+   "file": "test_sides.mjs",
+   "env": {
+    "SIDES_ONLY": "phone"
+   }
+  },
+  {
+   "name": "jobs",
+   "file": "test_jobs.mjs",
+   "env": {}
+  },
+  {
+   "name": "tales",
+   "file": "test_tales.mjs",
+   "env": {}
+  },
+  {
+   "name": "missions",
+   "file": "test_missions.mjs",
+   "env": {}
+  },
+  {
+   "name": "all_missions-side_act_archery_contes",
+   "file": "test_all_missions.mjs",
+   "env": {
+    "MISSIONS": "side_act_archery_contest,side_act_chariot_race,side_act_prayaschitta,side_act_wrestling_bout,side_courier_palace,side_job_gopa",
+    "MISSION_TIME_S": "360",
+    "OUT": "out/missions"
+   }
+  },
+  {
+   "name": "all_missions-side_job_gudhapurusha-s",
+   "file": "test_all_missions.mjs",
+   "env": {
+    "MISSIONS": "side_job_gudhapurusha,side_job_navika,side_job_palagala_relay,side_job_suta_driver,side_re_atithi_guest,side_re_cattle_thief",
+    "MISSION_TIME_S": "360",
+    "OUT": "out/missions"
+   }
+  },
+  {
+   "name": "all_missions-side_re_deserter-side_r",
+   "file": "test_all_missions.mjs",
+   "env": {
+    "MISSIONS": "side_re_deserter,side_re_dice_cheat,side_re_flood_at_the_ferry,side_re_funeral_wood,side_re_loose_horse,side_re_lost_child",
+    "MISSION_TIME_S": "360",
+    "OUT": "out/missions"
+   }
+  },
+  {
+   "name": "all_missions-side_re_pot_thief-side_",
+   "file": "test_all_missions.mjs",
+   "env": {
+    "MISSIONS": "side_re_pot_thief,side_re_runaway_bull,side_re_stuck_wheel,side_re_sura_brawl,side_re_wounded_traveller,side_tale_banyan_vow",
+    "MISSION_TIME_S": "360",
+    "OUT": "out/missions"
+   }
+  },
+  {
+   "name": "all_missions-side_tale_churning_rope",
+   "file": "test_all_missions.mjs",
+   "env": {
+    "MISSIONS": "side_tale_churning_rope,side_tale_garland_witness,side_tale_half_cloth,side_w_ascetic,side_w_gambler,side_w_horse_trader",
+    "MISSION_TIME_S": "360",
+    "OUT": "out/missions"
+   }
+  },
+  {
+   "name": "all_missions-side_w_midwife-side_w_n",
+   "file": "test_all_missions.mjs",
+   "env": {
+    "MISSIONS": "side_w_midwife,side_w_nishada_boy,side_w_old_charioteer,side_w_physician,side_w_singing_suta,side_w_snake_catcher",
+    "MISSION_TIME_S": "360",
+    "OUT": "out/missions"
+   }
+  }
+ ]
+}

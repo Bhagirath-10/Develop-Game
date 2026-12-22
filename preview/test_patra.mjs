@@ -114,11 +114,24 @@ async function run(name, opts) {
     await until('the Nishada runner\'s letter comes after the hunt', (x) => x.got.some((y) => y.id === 'nishada_feather'));
     const before = await P();
     // the pause menu (no frames are drawn while it is up); Esc first closes a menu that is open (a chance meeting's on
-    // the road, the opened town's, src/game/encounters.js), as a player presses it again then
-    for (let i = 0; i < 4 && (await E(() => window.__preview.ui.mode())) !== 'pause'; i++) {
+    // the road, the opened town's, src/game/encounters.js), as a player presses it again then.  Esc does nothing while
+    // the game loads (mode 'loading': a slow runner was still loading after the hunt) or a camera of its own is up, so
+    // each press waits for play first; what held the menu back is printed
+    const SLOW = process.env.CI ? 3 : 1;
+    const mode = () => E(() => window.__preview.ui.mode());
+    const held = () => E(() => { const P = window.__preview, g = P.game._game, h = g.c.heroControls;
+      return { mode: P.ui.mode(), view: g.c.state ? g.c.state.view : null, cine: !!g.cine, job: g.jobs && g.jobs.run ? g.jobs.run.kind : null, enc: !!(g.encounters && g.encounters.menu),
+        tale: !!(g.tales && g.tales.telling), post: !!(g.jobpost && g.jobpost.board), talk: !!(h && h.social && h.social.menu), patra: !!(h && h.patra && h.patra.open) }; }).catch((e) => String(e));
+    // (the run on GitHub saw the menu come and go again: it must still be up a moment later)
+    for (let i = 0; i < 8; i++) {
+      if ((await mode()) === 'pause') { await sleep(1500); if ((await mode()) === 'pause') break; console.log('  the pause menu closed again:', JSON.stringify(await held())); continue; }
+      if ((await mode()) !== 'play') await page.waitForFunction(() => window.__preview.ui.mode() === 'play' || window.__preview.ui.mode() === 'pause', null, { timeout: 120000 * SLOW }).catch(() => {});
+      if ((await mode()) === 'pause') continue;
+      if (i) console.log('  Esc again; the pause menu did not come:', JSON.stringify(await held()));
       await page.keyboard.press('Escape');
-      await page.waitForFunction(() => window.__preview.ui.mode() === 'pause', null, { timeout: 15000 * (process.env.CI ? 3 : 1) }).catch(() => {});
+      await page.waitForFunction(() => window.__preview.ui.mode() === 'pause', null, { timeout: 15000 * SLOW }).catch(() => {});
     }
+    if ((await mode()) !== 'pause') console.log('  the pause menu did not come:', JSON.stringify(await held()));
     await page.waitForFunction(() => window.__preview.ui.mode() === 'pause', null, { timeout: 60000 });
     const press = async (id) => { const sel = `[data-ui="${id}"]`; await page.waitForSelector(sel, { state: 'visible' }); await page.click(sel); await sleep(250); };
     await press('save');

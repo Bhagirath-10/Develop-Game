@@ -21,6 +21,7 @@ import { JW } from './activities_words.js';
 import { loadHorse, makeHorse, animateHorse } from './player/mount.js';
 import { MOVES, applyPose, skipped } from './player/body.js';
 import { inTopBand } from '../ui/labelzone.js';
+import { ActivityTwists } from './activities_twists.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const flat = (v) => V(v.x, 0, v.z);
@@ -76,6 +77,7 @@ export class Activities {
     this.g = g; this.run = null; this.menu = null; this.offered = null; this.people = new Map(); this.acc = 1; this.simT = 0;
     this.cool = {}; this.lastTo = null; this.escT = 0; this.statText = null; this.labelKind = null;
     this.reset();
+    this.tw = new ActivityTwists(this);          // the twists and metals of the jobs (activities_twists.js)
     const hud = g.hud;
     if (!document.getElementById('g-jobs-css')) { const s = document.createElement('style'); s.id = 'g-jobs-css'; s.textContent = CSS; document.head.appendChild(s); }
     this.card = document.createElement('div'); this.card.className = 'g-jobcard'; hud.root.appendChild(this.card);
@@ -377,6 +379,7 @@ export class Activities {
       this.objective(() => this.w('o_bounty', { name: g.hud.name(n.npcId) }));
       hud.toast(this.w('bounty_seen'), 3);
     }
+    this.tw.begin(r);
     g.bus.emit('ActivityStarted', { kind, wager });
     return true;
   }
@@ -390,6 +393,7 @@ export class Activities {
   placeName(id) { const l = this.g.locs.get(id); return l && l.name ? (this.lang === 'hi' ? l.name.hi || l.name.en : l.name.en) : id; }
   update(dt) {
     const r = this.run, g = this.g, h = this.hero; r.t += dt;
+    if (!this.tw.pre(dt, r)) return;
     const me = g.heroF0();
     switch (r.kind) {
       case 'courier': {
@@ -451,6 +455,7 @@ export class Activities {
         break;
       }
     }
+    if (this.run === r) this.tw.post(dt, r);
   }
   // ---- the race: the rider's horse along the route, the player's marks
   updateRace(dt, r, me) {
@@ -568,6 +573,7 @@ export class Activities {
   // a run ends: the result card, the save (ui.js autosaves on ActivityEnded), everything cleaned up
   finish(won, info) {
     const r = this.run; if (!r) return;
+    this.tw.finish(r, won, info);
     if (!won && r.wager > 0 && !info.noLoss) info.rows = [[this.w('wager'), `−${this.money(r.wager)}`], ...(info.rows || [])];
     this.showCard(r.kind, info, won);
     this.cleanup(r);
@@ -593,6 +599,7 @@ export class Activities {
     if (r.kind === 'archery' && g.arch && g.arch.objectiveId === 'job_archery') g.stopArchery();
     if (r.kind === 'race') { this.clearHorse(); this.despawnPerson('race'); }
     if (r.kind === 'bounty') { this.despawnPerson('bounty'); this.clearCamp(); }
+    this.tw.cleanup(r);
     this.acc = 1;
   }
   showCard(kind, info, won) {
@@ -600,7 +607,7 @@ export class Activities {
     const rows = [...(info.pay ? [[this.w('pay'), `+${this.money(info.pay)}`]] : []), ...(info.rows || [])];
     this.card.innerHTML = `<small>${esc(this.w(kind + '_short'))}</small><b class="t">${esc(this.w(kind))}</b><div class="res ${won ? '' : 'bad'}">${esc(info.res)}</div>` +
       rows.map(([a, b]) => `<div class="row"><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('') + (info.nb ? `<div class="row"><span></span><b class="nb">${esc(this.w('new_best'))}</b></div>` : '');
-    this.card.classList.add('on'); this.lastCard = { kind, won: !!won, res: info.res, pay: info.pay || 0, nb: !!info.nb };
+    this.card.classList.add('on'); this.lastCard = { kind, won: !!won, res: info.res, pay: info.pay || 0, nb: !!info.nb, metal: info.metal || null, bonus: info.bonus || 0 };
     this.cardLeft = 8;                       // seconds of game time (tick), so a slow computer still shows it
   }
 
@@ -629,6 +636,7 @@ export class Activities {
         for (let d = 0; d <= L; d += 5) { const q = g.sceneOf(A.clone().lerp(P, d / L)); const top = g.world.heightAt(q, true), gr = g.world.heightAt(q, false); if (top !== null && gr !== null && top - gr > 1.2) n++; } return { blocked: n, len: Math.round(L) }; },
       reset: () => j.reset(), toJson: () => j.toJson(), fromJson: (x) => j.fromJson(x),
       back: () => j.back(), pick: (id) => j.pick(id),
+      ...j.tw.testApi(),
     };
   }
 }
