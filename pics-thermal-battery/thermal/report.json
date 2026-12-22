@@ -1,0 +1,118 @@
+{
+ "started": "2026-12-22T10:57:57.955Z",
+ "checks": [
+  {
+   "name": "Battery mode: on, 30 fps cap, frames never closer than the cap allows",
+   "ok": true,
+   "detail": {
+    "mode": "battery",
+    "cap": 30,
+    "pace": {
+     "frames": 4,
+     "fps": 2.57,
+     "minGap": 33
+    }
+   }
+  },
+  {
+   "name": "Battery mode draws a smaller picture",
+   "ok": true,
+   "detail": {
+    "auto": [
+     1121,
+     468
+    ],
+    "battery": [
+     897,
+     374
+    ]
+   }
+  },
+  {
+   "name": "Battery mode: fewer draws and triangles than Auto at step 0",
+   "ok": true,
+   "detail": {
+    "auto": [
+     182,
+     1229803
+    ],
+    "battery": [
+     134,
+     928567
+    ]
+   }
+  },
+  {
+   "name": "Battery mode: no more JS a frame than Auto at step 0 (within the noise)",
+   "ok": true,
+   "detail": {
+    "auto": 24.72,
+    "battery": 24.66
+   }
+  },
+  {
+   "name": "back to Auto: step 0, no overlay",
+   "ok": true,
+   "detail": {
+    "mode": "auto",
+    "battery": false,
+    "step": 0
+   }
+  },
+  {
+   "name": "no page error (battery)",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [
+  "out/thermal/battery_0_auto.png",
+  "out/thermal/battery_1_on.png"
+ ],
+ "battery": {
+  "auto": {
+   "draws": 182,
+   "triangles": 1229803,
+   "js": 24.72,
+   "textures": 270,
+   "geometries": 259,
+   "programs": 53,
+   "mb": 199.5,
+   "maxSize": 8192,
+   "shrunk": 0,
+   "inScene": 130,
+   "cap": 30,
+   "buffer": [
+    1121,
+    468
+   ],
+   "pace": {
+    "frames": 8,
+    "fps": 28.01,
+    "minGap": 33
+   }
+  },
+  "battery": {
+   "draws": 134,
+   "triangles": 928567,
+   "js": 24.66,
+   "textures": 282,
+   "geometries": 263,
+   "programs": 56,
+   "mb": 154,
+   "maxSize": 8192,
+   "shrunk": 0,
+   "inScene": 93,
+   "cap": 30,
+   "buffer": [
+    897,
+    374
+   ],
+   "pace": {
+    "frames": 4,
+    "fps": 2.57,
+    "minGap": 33
+   }
+  }
+ }
+}

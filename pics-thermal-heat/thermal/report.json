@@ -1,0 +1,291 @@
+{
+ "started": "2026-12-22T10:53:02.836Z",
+ "checks": [
+  {
+   "name": "starts on the phone tier at step 0, Auto, 30 fps cap, no battery overlay",
+   "ok": true,
+   "detail": {
+    "tier": "phone",
+    "step": 0,
+    "mode": "auto",
+    "cap": 30
+   }
+  },
+  {
+   "name": "heat 0.75 (warm): the phone tier steps down to step 1 (phone-low) within seconds",
+   "ok": true,
+   "detail": {
+    "seconds": 14.3,
+    "game_s": 13.8,
+    "frameGap": 13.5,
+    "step": "phone-low"
+   }
+  },
+  {
+   "name": "heat 0.88 (hot): down to step 2 (phone-lite) within seconds",
+   "ok": true,
+   "detail": {
+    "seconds": 12.2,
+    "game_s": 12,
+    "frameGap": 11.6,
+    "step": "phone-lite"
+   }
+  },
+  {
+   "name": "heat 0.93 (very hot): the frame cap goes to 24 within seconds, and the quiet note shows once",
+   "ok": true,
+   "detail": {
+    "seconds": 16.3,
+    "cap": 24,
+    "toast": [],
+    "noted": true
+   }
+  },
+  {
+   "name": "the hot step draws clearly less than step 0 (draws and triangles)",
+   "ok": true,
+   "detail": {
+    "step0": {
+     "draws": 196,
+     "triangles": 1211114,
+     "js": 42.46,
+     "textures": 271,
+     "geometries": 273,
+     "programs": 58,
+     "mb": 183.6,
+     "maxSize": 8192,
+     "shrunk": 0,
+     "inScene": 128
+    },
+    "hot": {
+     "draws": 135,
+     "triangles": 899420,
+     "js": 26.43,
+     "textures": 292,
+     "geometries": 283,
+     "programs": 64,
+     "mb": 149.4,
+     "maxSize": 8192,
+     "shrunk": 0,
+     "inScene": 86
+    }
+   }
+  },
+  {
+   "name": "cooled to 0.6: back up to step 1 after it stayed cool (about 20 s, not at once)",
+   "ok": true,
+   "detail": {
+    "seconds": 22.1,
+    "wall": 34,
+    "frameGap": 11.8
+   }
+  },
+  {
+   "name": "the warm cap comes off after 20 s under 0.8 (30 fps again)",
+   "ok": true,
+   "detail": {
+    "seconds_since_cool": 34.1
+   }
+  },
+  {
+   "name": "at 0.6 it stays at step 1 (between the thresholds: no step back to 0)",
+   "ok": true,
+   "detail": {
+    "step": 1,
+    "changes": []
+   }
+  },
+  {
+   "name": "cooled to 0.45: back up to step 0 after about 20 s",
+   "ok": true,
+   "detail": {
+    "seconds": 22.5,
+    "wall": 40.5,
+    "frameGap": 22.3
+   }
+  },
+  {
+   "name": "a noisy reading (0.6-0.78) does not flip the step back and forth: one step down, no step back up",
+   "ok": true,
+   "detail": {
+    "changes": [
+     {
+      "at": 345.8,
+      "step": 1
+     }
+    ],
+    "log": [
+     {
+      "t": 184.4,
+      "what": "cooled 0.60: step 1"
+     },
+     {
+      "t": 184.4,
+      "what": "cool: cap off"
+     },
+     {
+      "t": 298,
+      "what": "cooled 0.45: step 0"
+     },
+     {
+      "t": 344.2,
+      "what": "heat 0.76 (test): step 1"
+     }
+    ]
+   }
+  },
+  {
+   "name": "heating again within a minute of a step back up doubles the wait before the next step up (40 s)",
+   "ok": true,
+   "detail": {
+    "upHold": 40,
+    "upT": 298,
+    "downT": 344.2,
+    "log": [
+     {
+      "t": 184.4,
+      "what": "cooled 0.60: step 1"
+     },
+     {
+      "t": 184.4,
+      "what": "cool: cap off"
+     },
+     {
+      "t": 298,
+      "what": "cooled 0.45: step 0"
+     },
+     {
+      "t": 344.2,
+      "what": "heat 0.76 (test): step 1"
+     }
+    ]
+   }
+  },
+  {
+   "name": "after the relapse the step back up waits about 40 s",
+   "ok": true,
+   "detail": {
+    "seconds": 58.9,
+    "wall": 84.4,
+    "frameGap": 25.2,
+    "relapse": true
+   }
+  },
+  {
+   "name": "back at step 0 it draws as before the heat (draws within 15 %)",
+   "ok": false,
+   "detail": {
+    "before": 196,
+    "after": 231
+   }
+  },
+  {
+   "name": "the phone's battery saver turns the battery overlay on in Auto (30 fps, label Battery)",
+   "ok": true,
+   "detail": {
+    "seconds": 18.6,
+    "label": "battery",
+    "cap": 30,
+    "buffer": [
+     897,
+     374
+    ]
+   }
+  },
+  {
+   "name": "battery saver off: the overlay goes (after 5 s of the game's time)",
+   "ok": true,
+   "detail": {
+    "seconds": 36.1,
+    "game_s": 22.5
+   }
+  },
+  {
+   "name": "no page error (heat)",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [
+  "out/thermal/heat_0_cool.png",
+  "out/thermal/heat_2_hot.png",
+  "out/thermal/heat_3_cooled.png"
+ ],
+ "heat_hot": {
+  "toast": []
+ },
+ "heat_costs": {
+  "step0": {
+   "draws": 196,
+   "triangles": 1211114,
+   "js": 42.46,
+   "textures": 271,
+   "geometries": 273,
+   "programs": 58,
+   "mb": 183.6,
+   "maxSize": 8192,
+   "shrunk": 0,
+   "inScene": 128
+  },
+  "step2_hot": {
+   "draws": 135,
+   "triangles": 899420,
+   "js": 26.43,
+   "textures": 292,
+   "geometries": 283,
+   "programs": 64,
+   "mb": 149.4,
+   "maxSize": 8192,
+   "shrunk": 0,
+   "inScene": 86
+  }
+ },
+ "heat_steps": [
+  {
+   "at": 345.8,
+   "step": 1
+  }
+ ],
+ "heat_log": [
+  {
+   "t": 83.2,
+   "what": "heat 0.75 (test): step 1"
+  },
+  {
+   "t": 101.5,
+   "what": "heat 0.88 (test): step 2"
+  },
+  {
+   "t": 118.8,
+   "what": "warm 0.93: 24 fps"
+  },
+  {
+   "t": 184.4,
+   "what": "cooled 0.60: step 1"
+  },
+  {
+   "t": 184.4,
+   "what": "cool: cap off"
+  },
+  {
+   "t": 298,
+   "what": "cooled 0.45: step 0"
+  },
+  {
+   "t": 344.2,
+   "what": "heat 0.76 (test): step 1"
+  },
+  {
+   "t": 426.9,
+   "what": "cooled 0.45: step 0"
+  },
+  {
+   "t": 525.7,
+   "what": "battery saver on"
+  },
+  {
+   "t": 548.2,
+   "what": "battery saver off"
+  }
+ ]
+}
