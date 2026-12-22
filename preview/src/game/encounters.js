@@ -242,7 +242,10 @@ export class Encounters {
   attempt() {
     const ids = SCENE_IDS.filter((id) => !this.recent.includes(id) && !this.refusal(id));
     if (!ids.length) { this.lastRefusal = this.refusal(SCENE_IDS[0]) || 'none'; return null; }
-    return this.start(ids[Math.floor(Math.random() * ids.length)]);
+    if (this.g.offers && !this.g.offers.may('encounter')) { this.lastRefusal = 'offer_clock'; return null; }     // one clock for the world's offers (comings.js)
+    const id = this.start(ids[Math.floor(Math.random() * ids.length)]);
+    if (id && this.g.offers) this.g.offers.took('encounter');
+    return id;
   }
 
   // ------------------------------------------------------------ a scene starts: its spot, people, animals, props, cue
