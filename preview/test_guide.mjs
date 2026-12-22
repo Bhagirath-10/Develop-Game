@@ -112,7 +112,7 @@ async function run(name, opts) {
   const heroKm = async () => { const s = await E(() => window.__preview.state()); return { x: s.x_km, y: s.y_km }; };
   const bearing = (a, b) => (Math.atan2(b.x - a.x, b.y - a.y) * 180 / Math.PI + 360) % 360;
   const angDiff = (a, b) => Math.abs(((a - b) % 360 + 540) % 360 - 180);
-  const WELL = { x: 8.9727, y: 9.1812 };          // the well of the market square (curio_spots.js, a star stone there)
+  const WELL = { x: 8.9910, y: 9.1806 };          // the well of the market square (curio_spots.js, a star stone there)
 
   check('Settings > Guide is Path by default', (await GD('mode')) === 'path' && (await E(() => document.body.dataset.guidance)) === 'path' && (await E(() => window.__preview.ui.settings().guidance)) === 'path');
 
