@@ -121,13 +121,16 @@ if (part('heat')) {
   const gapMax = () => E(() => (window.__gaps ? +(window.__gaps.max / 1000).toFixed(1) : 0));
   // wait (wall clock) until fn(quality) holds; returns { q, s: seconds waited } or null.  It gives up after maxS seconds
   // and at least 4 drawn frames (the reading is taken on one frame, the change made on a later one)
-  // the wait ends when the time is up AND the thermal logic itself has run at least 4 times since (its own count of
-  // frames it saw, thermal.updates, and its own clock): drawn frames alone did not prove it had seen the change
+  // the wait ends when the time is up on the wall clock AND on the game's own clock (thermal.t, the frame times the
+  // thermal logic saw) AND it ran at least 4 times since: on GitHub a page stalled ~20 s, then drew 5 frames within
+  // 0.1 s of its own time, and the 1 s hold of the battery saver had not passed for it yet (saverT 448.62, t 448.7)
   const until = async (what, fn, maxS) => {
-    const a = Date.now(); const d0 = await E(() => window.__preview.drawn); const u0 = (await Q()).thermal.updates || 0;
-    for (;;) { const q = await Q(); let ok = false; try { ok = fn(q); } catch { ok = false; } if (ok) return { q, s: +((Date.now() - a) / 1000).toFixed(1) };
+    const a = Date.now(); const d0 = await E(() => window.__preview.drawn); const q0 = (await Q()).thermal; const u0 = q0.updates || 0, t0 = q0.t || 0;
+    for (;;) { const q = await Q(); let ok = false; try { ok = fn(q); } catch { ok = false; }
+      const ts = +((q.thermal.t || 0) - t0).toFixed(1);
+      if (ok) return { q, s: +((Date.now() - a) / 1000).toFixed(1), ts };
       const seen = (q.thermal.updates || 0) - u0;
-      if (Date.now() - a > maxS * 1000 && seen >= 4) { check(what, false, { waited_s: +((Date.now() - a) / 1000).toFixed(1), updates: seen, drawn: (await E(() => window.__preview.drawn)) - d0, q: { step: q.step, cap: q.cap, battery: q.battery, thermal: { ...q.thermal, log: q.thermal.log.slice(-6) } } }); return null; }
+      if (Date.now() - a > maxS * 1000 && seen >= 4 && ts >= maxS / SLOW) { check(what, false, { waited_s: +((Date.now() - a) / 1000).toFixed(1), game_s: ts, updates: seen, drawn: (await E(() => window.__preview.drawn)) - d0, q: { step: q.step, cap: q.cap, battery: q.battery, thermal: { ...q.thermal, log: q.thermal.log.slice(-6) } } }); return null; }
       await sleep(250); }
   };
   // a level change log (wall seconds) while the reading changes
@@ -150,10 +153,10 @@ if (part('heat')) {
 
   await sim({ heat: 0.75 });
   let r = await until('heat 0.75: step 1 within 6 s', (x) => x.step === 1, 6 * SLOW);
-  if (r) check('heat 0.75 (warm): the phone tier steps down to step 1 (phone-low) within seconds', r.q.step === 1 && r.s <= 6 * SLOW, { seconds: r.s, step: r.q.stepName });
+  if (r) check('heat 0.75 (warm): the phone tier steps down to step 1 (phone-low) within seconds', r.q.step === 1 && r.ts <= 6, { seconds: r.s, game_s: r.ts, step: r.q.stepName });
   await sim({ heat: 0.88 });
   r = await until('heat 0.88: step 2 within 6 s', (x) => x.step === 2, 6 * SLOW);
-  if (r) check('heat 0.88 (hot): down to step 2 (phone-lite) within seconds', r.q.step === 2 && r.s <= 6 * SLOW, { seconds: r.s, step: r.q.stepName });
+  if (r) check('heat 0.88 (hot): down to step 2 (phone-lite) within seconds', r.q.step === 2 && r.ts <= 6, { seconds: r.s, game_s: r.ts, step: r.q.stepName });
   await sim({ heat: 0.93 });
   r = await until('heat 0.93: the 24 fps cap within 6 s', (x) => x.cap === 24 && x.warm, 6 * SLOW);
   if (r) {
@@ -209,7 +212,7 @@ if (part('heat')) {
   if (r) check('the phone\'s battery saver turns the battery overlay on in Auto (30 fps, label Battery)', r.q.battery && r.q.cap === 30 && r.q.label === 'battery', { seconds: r.s, label: r.q.label, cap: r.q.cap, buffer: r.q.buffer });
   await sim({ saver: false });
   r = await until('battery saver off: the overlay goes after ~5 s', (x) => !x.battery, 12 * SLOW);
-  if (r) check('battery saver off: the overlay goes (after 5 s)', !r.q.battery && r.s >= 3, { seconds: r.s });
+  if (r) check('battery saver off: the overlay goes (after 5 s of the game\'s time)', !r.q.battery && r.ts >= 3, { seconds: r.s, game_s: r.ts });
   await sim(null);
   report.heat_steps = steps;
   report.heat_log = (await T()).log;
