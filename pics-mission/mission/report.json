@@ -1,0 +1,475 @@
+{
+ "started": "2026-12-22T21:36:21.367Z",
+ "checks": [
+  {
+   "name": "page and mission loaded without errors",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "mission slice is on (window.__preview.game)",
+   "ok": true
+  },
+  {
+   "name": "places on the ground the layout keeps clear stand on their designed spot (not moved)",
+   "ok": true,
+   "detail": [
+    "loc_school_armoury 0 m",
+    "loc_hastinapura_school 0 m"
+   ]
+  },
+  {
+   "name": "mission is idle and offered nowhere at the start",
+   "ok": true,
+   "detail": {
+    "mission": "idle"
+   }
+  },
+  {
+   "name": "prompt to start the mission",
+   "ok": true,
+   "detail": "Start: The School of Arms"
+  },
+  {
+   "name": "mission started at stage intro",
+   "ok": true,
+   "detail": "intro"
+  },
+  {
+   "name": "sound: the audio context runs after the first key press",
+   "ok": true,
+   "detail": "running"
+  },
+  {
+   "name": "sound: the mission start stinger played",
+   "ok": true,
+   "detail": {
+    "ui_start": 1,
+    "sparrow": 1,
+    "crowd": 1
+   }
+  },
+  {
+   "name": "reached: hero line of the intro",
+   "ok": false,
+   "detail": {
+    "stage": "carry_bows",
+    "mission": "stage",
+    "objective": "Take the bows to the range",
+    "conv": null,
+    "prompt": "Talk: Armoury master",
+    "items": {
+     "item_meal_odana": 2,
+     "item_apupa": 2,
+     "item_saktu": 1,
+     "item_fruit_jujube": 3,
+     "item_water_skin": 1,
+     "item_herb_paste": 1,
+     "item_honey": 1,
+     "item_bow_bundle": 1
+    },
+    "npcs": [
+     {
+      "id": "npc_o_armoury_master",
+      "npc": "npc_o_armoury_master",
+      "want": "o_armoury_master",
+      "char": "o_armoury_master",
+      "standIn": false,
+      "loaded": true,
+      "task": "walk_with_player",
+      "dist": 2.6
+     },
+     {
+      "id": "rides_ride1",
+      "npc": "npc_o_ashvapala",
+      "local": "rides_owner",
+      "want": "b_groom",
+      "char": "b_groom",
+      "standIn": false,
+      "loaded": true,
+      "task": null,
+      "dist": 85.5
+     },
+     {
+      "id": "rides_ride2",
+      "npc": "npc_o_shakatika",
+      "local": "rides_owner",
+      "want": "b_farmer",
+      "char": "b_farmer",
+      "standIn": false,
+      "loaded": true,
+      "task": null,
+      "dist": 45.7
+     },
+     {
+      "id": "rides_ride3",
+      "npc": "npc_o_sadi",
+      "local": "rides_owner",
+      "want": "b_horseman",
+      "char": "b_horseman",
+      "standIn": false,
+      "loaded": true,
+      "task": null,
+      "dist": 47.1
+     },
+     {
+      "id": "npc1",
+      "npc": "npc_drona",
+      "local": "drona",
+      "want": "drona",
+      "char": "drona",
+      "standIn": false,
+      "loaded": true,
+      "task": null,
+      "dist": 26.4
+     },
+     {
+      "id": "npc2",
+      "npc": "npc_kripa",
+      "local": "kripa",
+      "want": "kripa",
+      "char": "kripa",
+      "standIn": false,
+      "loaded": true,
+      "task": null,
+      "dist": 25.8
+     },
+     {
+      "id": "npc3",
+      "npc": "npc_arjuna",
+      "local": "arjuna",
+      "want": "arjuna",
+      "char": "arjuna",
+      "standIn": false,
+      "loaded": true,
+      "task": "train_archery",
+      "dist": 29.7
+     },
+     {
+      "id": "npc4",
+      "npc": "npc_yudhishthira",
+      "local": "yudhishthira",
+      "want": "yudhishthira",
+      "char": "yudhishthira",
+      "standIn": false,
+      "loaded": true,
+      "task": "train_archery",
+      "dist": 29.3
+     },
+     {
+      "id": "npc5",
+      "npc": "npc_duryodhana",
+      "local": "duryodhana",
+      "want": "duryodhana",
+      "char": "duryodhana",
+      "standIn": false,
+      "loaded": true,
+      "task": "train_archery",
+      "dist": 28.9
+     },
+     {
+      "id": "npc6",
+      "npc": "npc_bhima",
+      "local": "bhima",
+      "want": "bhima",
+      "char": "bhima",
+      "standIn": false,
+      "loaded": true,
+      "task": "train_archery",
+      "dist": 28.7
+     }
+    ],
+    "log": [
+     "[gap] characters x_ride_groom: not in the roster: stand-in body b_townsman_old",
+     "[gap] characters x_ride_carter: not in the roster: stand-in body jayadratha",
+     "[gap] characters x_ride_horseman: not in the roster: stand-in body alambusha",
+     "road of deliver_bows cut: 91 m, on to loc_school_range from 30 m"
+    ]
+   }
+  },
+  {
+   "name": "test ran to the end",
+   "ok": false,
+   "detail": "Error: timeout: hero line of the intro"
+  }
+ ],
+ "errors": [
+  "Error: timeout: hero line of the intro\n    at until (file:///home/runner/work/Develop-Game/Develop-Game/preview/test_mission.mjs:64:217)\n    at async file:///home/runner/work/Develop-Game/Develop-Game/preview/test_mission.mjs:106:7"
+ ],
+ "console": [],
+ "screenshots": [
+  {
+   "file": "out/mission/m01_start_blip.png",
+   "note": "the gold start blip (A) of the armoury master, seen from 9 m"
+  },
+  {
+   "file": "out/mission/m02_prompt.png",
+   "note": "standing in the blip: \"E Start: The School of Arms\""
+  },
+  {
+   "file": "out/mission/m03_start_card.png",
+   "note": "mission start card over the intro cutscene"
+  }
+ ],
+ "steps": [
+  {
+   "t": 15,
+   "step": "start: the giver blip of the armoury master"
+  },
+  {
+   "t": 305,
+   "step": "E: start the mission"
+  }
+ ],
+ "render": {
+  "tier": "low",
+  "auto": false,
+  "why": "url",
+  "log": [
+   "start low (url)"
+  ],
+  "shadows": true,
+  "fps": 0.5555864214678594,
+  "ground": {
+   "grass": 65,
+   "stone": 57,
+   "leaf": 16,
+   "flower": 4
+  },
+  "pixelRatio": 1,
+  "buffer": [
+   1280,
+   720
+  ],
+  "dynScale": 1,
+  "antialias": false,
+  "cap": 0,
+  "mode": "auto",
+  "battery": false,
+  "warm": false,
+  "label": "low",
+  "thermal": {
+   "level": 0,
+   "floor": 0,
+   "heatLevel": 0,
+   "slowLevel": 0,
+   "heat": null,
+   "source": "none",
+   "hot": false,
+   "saver": false,
+   "upHold": 20,
+   "noted": false,
+   "device": null,
+   "web": {
+    "level": 1,
+    "charging": true
+   },
+   "log": [],
+   "updates": 2,
+   "t": 14.4,
+   "saverNow": false,
+   "saverT": null
+  },
+  "texShrunk": 0,
+  "js": 946.25,
+  "jsMax": 1783.2,
+  "jsLast": [
+   1783,
+   109
+  ],
+  "probeFps": null,
+  "precompileMs": 6002,
+  "crowd": null,
+  "calls": 356,
+  "triangles": 6275330,
+  "step": null,
+  "stepName": null,
+  "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "frameMs": 6979.9,
+  "frameMax": 12160,
+  "frameMed": 12160,
+  "load": {
+   "script": 244,
+   "manifest": 490,
+   "start_tiles": 6247,
+   "land": 6293,
+   "hero": 6293,
+   "mission": 6374,
+   "compiled": 12617,
+   "booted": 12618,
+   "all": 12618,
+   "play": 14392
+  },
+  "streaming": false,
+  "memory": {
+   "geometries": 319,
+   "textures": 280,
+   "heapMB": 441,
+   "tiles": 8,
+   "dropped": 0
+  }
+ },
+ "places": [
+  {
+   "id": "loc_school_armoury",
+   "poi": "school_of_arms",
+   "clear_m": 90,
+   "designed": [
+    26,
+    16
+   ],
+   "used": [
+    26,
+    16
+   ],
+   "from_poi_m": 31,
+   "moved_m": 0
+  },
+  {
+   "id": "loc_school_range",
+   "poi": "school_of_arms",
+   "clear_m": 90,
+   "designed": [
+    -90,
+    -20
+   ],
+   "used": [
+    -90,
+    -20
+   ],
+   "from_poi_m": 92,
+   "moved_m": 0
+  },
+  {
+   "id": "loc_school_tree_target",
+   "poi": "school_of_arms",
+   "clear_m": 90,
+   "designed": [
+    -170,
+    -20
+   ],
+   "used": [
+    -170,
+    -20
+   ],
+   "from_poi_m": 171,
+   "moved_m": 0
+  },
+  {
+   "id": "loc_hastinapura_school",
+   "poi": "school_of_arms",
+   "clear_m": 90,
+   "designed": [
+    0,
+    0
+   ],
+   "used": [
+    0,
+    0
+   ],
+   "from_poi_m": 0,
+   "moved_m": 0
+  }
+ ],
+ "ok": false,
+ "seconds": 1284,
+ "render_end": {
+  "tier": "low",
+  "auto": false,
+  "why": "url",
+  "log": [
+   "start low (url)"
+  ],
+  "shadows": true,
+  "fps": 0.4040567295648271,
+  "ground": {
+   "grass": 67,
+   "stone": 53,
+   "leaf": 15,
+   "flower": 2
+  },
+  "pixelRatio": 1,
+  "buffer": [
+   1280,
+   720
+  ],
+  "dynScale": 1,
+  "antialias": false,
+  "cap": 0,
+  "mode": "auto",
+  "battery": false,
+  "warm": false,
+  "label": "low",
+  "thermal": {
+   "level": 0,
+   "floor": 0,
+   "heatLevel": 0,
+   "slowLevel": 0,
+   "heat": null,
+   "source": "none",
+   "hot": false,
+   "saver": false,
+   "upHold": 20,
+   "noted": false,
+   "device": null,
+   "web": {
+    "level": 1,
+    "charging": true
+   },
+   "log": [],
+   "updates": 222,
+   "t": 1283.9,
+   "saverNow": false,
+   "saverT": null
+  },
+  "texShrunk": 0,
+  "js": 31.06,
+  "jsMax": 53.1,
+  "jsLast": [
+   28,
+   43,
+   29,
+   25,
+   33,
+   32,
+   46,
+   33,
+   35,
+   28,
+   26,
+   21
+  ],
+  "probeFps": null,
+  "precompileMs": 6002,
+  "crowd": null,
+  "calls": 705,
+  "triangles": 7632512,
+  "step": null,
+  "stepName": null,
+  "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "frameMs": 5771.7,
+  "frameMax": 27449,
+  "frameMed": 5866.4,
+  "load": {
+   "script": 244,
+   "manifest": 490,
+   "start_tiles": 6247,
+   "land": 6293,
+   "hero": 6293,
+   "mission": 6374,
+   "compiled": 12617,
+   "booted": 12618,
+   "all": 12618,
+   "play": 14392
+  },
+  "streaming": false,
+  "memory": {
+   "geometries": 716,
+   "textures": 398,
+   "heapMB": 468,
+   "tiles": 8,
+   "dropped": 0
+  }
+ },
+ "finished": "2026-12-22T21:57:46.658Z"
+}
