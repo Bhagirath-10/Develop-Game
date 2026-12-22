@@ -139,7 +139,7 @@ namespace Rathayuga.Missions
                 if (type == "start_timer") startedTimers.Add(MissionParser.Str(ao, "timer"));
                 if (type == "stop_timer") usedTimers.Add(new KeyValuePair<string, string>(MissionParser.Str(ao, "timer"), where));
                 if (type == "spawn_npc" || type == "spawn_prop") spawnIds.Add(ao);
-                if (type == "set_npc_task") taskIds.Add(new KeyValuePair<string, string>(MissionParser.Str(ao, "id"), where));
+                if (type == "set_npc_task" || type == "perform") taskIds.Add(new KeyValuePair<string, string>(MissionParser.Str(ao, "id"), where));
                 if (type == "unlock_mission") missionRefs.Add(new KeyValuePair<string, string>(MissionParser.Str(ao, "mission"), where));
             }
             void Acts(JArray list, string where)

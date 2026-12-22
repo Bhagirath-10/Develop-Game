@@ -20,6 +20,7 @@ export const LIMITS = {
   idleS: 120,                 // a page that sends nothing for this long is let go
   lobbyS: 30,                 // a page that opened a line but entered no room
   conns: 2000,                // lines on one server (200 rooms of 8, and a few at the door)
+  look: 100, sweep: 600,      // steps (20 a second) between two looks at silent lines, and at addresses to forget
   roomsPerIp: 12,             // rooms standing that one address made
   snapQueue: 16384,           // bytes a slow phone has not taken yet: over this it skips snapshots until it catches up
   aliveS: 5,                  // a token is not taken while its own page spoke this recently (a stolen token)

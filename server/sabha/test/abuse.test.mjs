@@ -104,7 +104,7 @@ test('flood: a page that never reads is let go before its queue grows; meanwhile
 
 test('flood: rooms from one address, lines at the door, joins and codes tried; nothing is kept for ever', async () => {
   let T = Date.now(); const now = () => T;
-  await withServer({ now, limits: { roomsPerIp: 3, connPerIp: 60, makePerMin: 50, lobbyS: 5 } }, async (S) => {
+  await withServer({ now, limits: { roomsPerIp: 3, connPerIp: 60, makePerMin: 50, lobbyS: 5, look: 5, sweep: 10 } }, async (S) => {
     const cs = []; for (let i = 0; i < 3; i++) cs.push(await make(S));
     const d = await connect(S.port); d.send({ t: 'make', ...hello('Veer') }); assert.equal((await d.next((m) => m.t === 'no')).why, 'rate', 'a fourth standing room');
     // guessing codes: 20 tries a minute, then no answer but "slow down"
@@ -115,7 +115,7 @@ test('flood: rooms from one address, lines at the door, joins and codes tried; n
     // the lines drop without a word: places held 2 minutes, then the rooms go too (they stood for ever before)
     for (const c of cs) c.sock.destroy(); await until(() => S.lines.size === 0);
     assert.equal(S.rooms.size, 3); T += R.HOLD.s * 1000 + 1000; await sleep(200); assert.ok([...S.rooms.values()].every((r) => r.size === 0)); T += 61000; await until(() => S.rooms.size === 0); assert.equal(S.rooms.size, 0);
-    assert.ok(await until(() => S.perIp.size === 0, 32000), 'the address is forgotten');
+    assert.ok(await until(() => S.perIp.size === 0, 5000), 'the address is forgotten');
   });
 });
 

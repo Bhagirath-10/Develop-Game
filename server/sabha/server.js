@@ -224,10 +224,10 @@ export function startServer(opts = {}) {
         if ((room.faults = (room.faults || 0) + 1) > 20) { rooms.delete(code); for (const id of room.players.keys()) { const c = conns.get(id); if (c) { conns.delete(id); c.ws.close(1011, 'fault'); } } }
       }
     }
-    if (n % 100 === 0) for (const c of [...lines]) {
+    if (n % L.look === 0) for (const c of [...lines]) {
       if (t - c.seen > L.idleS * 1000 || (!c.room && t - c.openT > L.lobbyS * 1000)) c.ws.close(1001, 'idle'); else c.ws.ping();
     }
-    if (n % 600 === 0) for (const [ip, rec] of perIp) if (!rec.n && ![...rec.joins, ...rec.makes].some((x) => t - x < 60000)) perIp.delete(ip);
+    if (n % L.sweep === 0) for (const [ip, rec] of perIp) if (!rec.n && ![...rec.joins, ...rec.makes].some((x) => t - x < 60000)) perIp.delete(ip);
   }, 50);
   step.unref?.();
 
