@@ -527,6 +527,9 @@ addEventListener('keydown', (e) => {
   if (game && game.key(e)) { e.preventDefault(); return; }
   if (ctl && ctl.key(e)) { e.preventDefault(); return; }
   keys.add(e.code);
+  // the review keys (fast travel through walls, the views from above, the labels) only without the game, or with the
+  // debug view on (I): a player who hit one by accident ran through houses or lost his camera
+  if (game && !document.body.classList.contains('debug') && e.code !== 'Escape') return;
   if (e.code === 'Backquote') state.fast = !state.fast;          // fast review travel (F is the hero's interact / mount, doc 11 C12)
   if (e.code === 'KeyO') setView(state.view === 'overview' ? 'follow' : 'overview');
   if (e.code === 'KeyV') setView(state.view === 'aerial' ? 'follow' : 'aerial');
