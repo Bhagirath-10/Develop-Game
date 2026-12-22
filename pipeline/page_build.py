@@ -16,7 +16,7 @@ sys.path.insert(0, ROOT)
 P = lambda *names: [os.path.join('pipeline', n) for n in names]
 W = lambda *names: [os.path.join('game', 'world', n) for n in names]
 SCENE = P('lib_scene.py', 'lib_outfit.py', 'wardrobe.py')
-LAND = P('tile_build.py', 'tile_export.py', 'city.py', 'dressing.py', 'life_plan.py', 'world_shape.py', 'real.py', 'pbr_lib.py', 'lib_scene.py') + W('regions.json', 'life.json')
+LAND = P('tile_build.py', 'tile_export.py', 'city.py', 'dressing.py', 'life_plan.py', 'world_shape.py', 'real.py', 'pbr_lib.py', 'lib_scene.py') + W('regions.json', 'life.json') + [os.path.join('pipeline', 'tex', f) for f in ('sand.jpg', 'wool.jpg', 'PaintedPlaster017_Color.jpg', 'Wood049_Color.jpg', 'WoodFloor050_Color.jpg')]
 SOURCES = {
     'char': P('char_build.py', 'body_mpfb.py', 'anim.py') + SCENE,
     'tile': LAND, 'animals': P('animals.py', 'lib_scene.py'),
