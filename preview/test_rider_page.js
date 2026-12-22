@@ -3,8 +3,8 @@ import * as THREE from 'three';
 import { MeshBVH } from 'three-mesh-bvh';
 import { RQ } from './src/render/quality.js';
 import { loadCharacter, pose, setClip } from './src/people.js';
-import { applyPose, blend, MOVES } from './src/game/player/body.js';
-import { wearRiding, swayRiding, layCost } from './src/game/player/riding.js';
+import { applyPose, MOVES } from './src/game/player/body.js';
+import { wearRiding, swayRiding, astride, layCost } from './src/game/player/riding.js';
 import { unpose } from './src/render/crowd.js';
 import { loadHorse, makeHorse, animateHorse, Mount, makeChariot, CHARIOT } from './src/game/player/mount.js';
 
@@ -40,7 +40,7 @@ function step(after, gait, dt = 0.05) {
   if (!after && !mount.transit) seat.pos.set(x.pos.x, x.pos.y + H.height * 0.6 - rig.height * 0.53 + (x.speed > 2.5 ? Math.abs(Math.sin(performance.now() / (gait === 'gallop' ? 95 : 160))) * 0.05 : 0), x.pos.z - 0.12);   // (as it was until 22 December)
   obj.position.copy(seat.pos); obj.rotation.y = seat.yaw;
   const m = after ? MOVES[seat.pose] : window.lab.oldPose; pose(rig, 0, 0, 0); wearRiding(rig, after && seat.saddle ? seat.saddle : null, MOVES.ride.legs);
-  applyPose(rig, obj, after && seat.astride < 1 ? blend(MOVES.getOn, MOVES.ride, seat.astride) : m);
+  applyPose(rig, obj, after && seat.astride < 1 ? astride(seat.astride) : m);
   if (after && seat.saddle) swayRiding(rig, x.speed, performance.now() / 1000);
   scene.updateMatrixWorld(true);
 }

@@ -20,14 +20,14 @@ import { Melee } from './melee.js';
 import { Weapons } from './weapons.js';
 import { Bow } from './bow.js';
 import { Mount } from './mount.js';
-import { wearRiding, swayRiding } from './riding.js';
+import { wearRiding, swayRiding, astride } from './riding.js';
 import { Rides } from './rides.js';
 import { Satchel, Carry } from './satchel.js';
 import { Social } from './social.js';
 import { Acts } from './acts.js';
 import { View } from './view.js';
 import { Actor, actorsNear } from './actors.js';
-import { MOVES, track, applyPose, addPoses, scalePose, blend } from './body.js';
+import { MOVES, track, applyPose, addPoses, scalePose } from './body.js';
 import { W, ITEM } from './words.js';
 import { Controls } from '../../ui/controls.js';
 import { Patra } from '../../ui/patra.js';
@@ -458,7 +458,7 @@ export class HeroControl {
   // the procedural layer over the clip (body.js)
   poseHero(dt, seat) {
     const rig = this.hero.rig, obj = this.hero.obj, ps = [];
-    if (seat) ps.push(seat.astride < 1 ? blend(MOVES.getOn, MOVES.ride, seat.astride) : MOVES[seat.pose]);
+    if (seat) ps.push(seat.astride < 1 ? astride(seat.astride) : MOVES[seat.pose]);
     if (this.moves.swim && !seat) { const k = (Math.sin(performance.now() / 420) + 1) / 2; ps.push(addPoses(scalePose(MOVES.swimA, k), scalePose(MOVES.swimB, 1 - k))); }
     if (this.moves.air) ps.push(MOVES.tuck);
     if (this.moves.action) ps.push(this.moves.action.kind === 'vault' ? MOVES.vault : MOVES.climb);

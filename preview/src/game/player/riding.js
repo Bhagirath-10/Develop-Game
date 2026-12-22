@@ -13,7 +13,7 @@
 //   wearRiding(rig, saddle, legs)  lays the clothes for the saddle; wearRiding(rig, null) puts them back
 // The garment is known by its bones (skirt_front, skirt_L ... of pipeline/anim.py), not by its name or material.
 import * as THREE from 'three';
-import { applyPose, turnAbout } from './body.js';
+import { applyPose, turnAbout, blend, MOVES } from './body.js';
 import { holdBone, unpose } from '../../render/crowd.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -93,6 +93,8 @@ export function sitHeight(rig) {
 // where the rider's origin (his soles, standing) goes, so that he sits on the animal's back; at a gallop he rises a little
 // off it (the back works 3 to 5 cm up and down under him there)
 export function sitOn(out, sd, rig, speed = 0) { saddlePoint(out, sd); out.y += 0.03 * smooth((Math.abs(speed) - 5) / 5) - sitHeight(rig); return out; }
+// getting on: his legs from together (0) to astride (1), once he is on the animal's back (mount.js seat())
+export const astride = (k) => blend({ ...MOVES.getOn, legs: [0.03, -1, 0.08, 0, -1, -0.08, 1] }, MOVES.ride, k);
 const restOf = (sk, i, out) => out.setFromMatrixPosition(_m.copy(sk.boneInverses[i]).invert());
 
 // ---------------------------------------------------------------- the clothes
@@ -196,6 +198,18 @@ function relax(Q, rest, one, I, take, up, inside) {
       if (more && x * x + y * y + z * z < more * more) continue; const u = w * take[i]; Q[k] += x * u; Q[k + 1] += y * u; Q[k + 2] += z * u;
     }
   };
+  const corners = () => { for (let i = 0; i < n; i++) if (one[i] === i && take[i]) for (let q = 0; q < 24 && inside(Q[i * 3], Q[i * 3 + 1], Q[i * 3 + 2]); q++) push(i, 0.005); };
+  const between = () => {
+    for (let e = 0; e < E.length; e += 2) { const a = E[e] * 3, b = E[e + 1] * 3; for (let q = 0; q < 3 && inside((Q[a] + Q[b]) / 2, (Q[a + 1] + Q[b + 1]) / 2, (Q[a + 2] + Q[b + 2]) / 2, -0.006); q++) { push(E[e], 0.006); push(E[e + 1], 0.006); } }
+  };
+  // the middles of the wide triangles before him (a king's cloth is made of few): no knee and no shin comes through them
+  const shins = () => {
+    for (let t = 0; t < I.length; t += 3) {
+      const i = one[I[t]], j = one[I[t + 1]], k = one[I[t + 2]]; if (!(take[i] && take[j] && take[k])) continue; const a = i * 3, b = j * 3, c = k * 3; if (Q[a + 2] + Q[b + 2] + Q[c + 2] < 0.15) continue;
+      if (Math.abs(Q[a] - Q[b]) + Math.abs(Q[a + 1] - Q[b + 1]) + Math.abs(Q[a + 2] - Q[b + 2]) + Math.abs(Q[a] - Q[c]) + Math.abs(Q[a + 1] - Q[c + 1]) + Math.abs(Q[a + 2] - Q[c + 2]) < 0.09) continue;
+      for (let q = 0; q < 4 && inside((Q[a] + Q[b] + Q[c]) / 3, (Q[a + 1] + Q[b + 1] + Q[c + 1]) / 3, (Q[a + 2] + Q[b + 2] + Q[c + 2]) / 3, -0.004); q++) { push(i, 0.006); push(j, 0.006); push(k, 0.006); }
+    }
+  };
   for (let pass = 0; pass < PASSES; pass++) {
     const last = pass >= PASSES - 3; off.fill(0);
     for (let e = 0; e < M.length; e++) {
@@ -203,10 +217,9 @@ function relax(Q, rest, one, I, take, up, inside) {
       const w = (0.45 * (l - M[e])) / l, wa = w * take[i], wb = w * take[j]; Q[a] += x * wa; Q[a + 1] += y * wa; Q[a + 2] += z * wa; Q[b] -= x * wb; Q[b + 1] -= y * wb; Q[b + 2] -= z * wb;
     }
     if (pass % 2) even(0.5, 0);
-    if (pass % 3 === 0 || last) for (let i = 0; i < n; i++) if (one[i] === i && take[i]) for (let q = 0; q < 24 && inside(Q[i * 3], Q[i * 3 + 1], Q[i * 3 + 2]); q++) push(i, 0.005);
-    if (last) for (let e = 0; e < E.length; e += 2) { const a = E[e] * 3, b = E[e + 1] * 3; for (let q = 0; q < 3 && inside((Q[a] + Q[b]) / 2, (Q[a + 1] + Q[b + 1]) / 2, (Q[a + 2] + Q[b + 2]) / 2, -0.006); q++) { push(E[e], 0.006); push(E[e + 1], 0.006); } }
+    if (pass % 3 === 0 || last) corners(); if (last) { between(); shins(); }
   }
-  even(1, 0.012);
+  even(1, 0.012); off.fill(0); shins();
   for (let i = 0; i < n; i++) if (one[i] !== i && take[i]) for (let c = 0; c < 3; c++) Q[i * 3 + c] = Q[one[i] * 3 + c];
 }
 
