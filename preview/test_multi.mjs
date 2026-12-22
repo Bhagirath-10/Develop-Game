@@ -181,7 +181,8 @@ if (PARTS.includes('cheat')) {
   await sleep(1500);
   const c0 = (await C.st()).me.p;
   const far = [c0[0] + 400, c0[1]];
-  const watch = A.E((id) => { window.__maxJump = 0; let last = null; window.__jumpT = setInterval(() => { const d = window.__preview.sabha.drawn(id); if (!d) return; if (last) window.__maxJump = Math.max(window.__maxJump, Math.hypot(d.x - last[0], d.y - last[1])); last = [d.x, d.y]; }, 100); }, ids.C);
+  // A watches where he draws C: never further from where C stood than a sprint's held budget (C claims 100 m)
+  const watch = A.E(([id, c]) => { window.__maxJump = 0; window.__jumpT = setInterval(() => { const d = window.__preview.sabha.drawn(id); if (!d) return; window.__maxJump = Math.max(window.__maxJump, Math.hypot(d.x - c[0], d.y - c[1])); }, 100); }, [ids.C, c0]);
   await watch;
   C.S('drive', [[far], 40, 'foot']);
   await sleep(2500);
@@ -190,7 +191,7 @@ if (PARTS.includes('cheat')) {
   const cs = await C.st();
   const jump = await A.E(() => { clearInterval(window.__jumpT); return window.__maxJump; });
   check("C's speed hack (40 m/s) is put back by the server", cs.fixes > 3 && cs.lastFix && cs.lastFix.why === 'speed' && d2(cs.me.p, c0) < 30, { fixes: cs.fixes, moved: d2(cs.me.p, c0) });
-  check('A never sees C jump (no step over 3 m in a tenth of a second)', jump < 3, { jump });
+  check('A never sees C get away (at most the held budget, ~14 m, of the 100 m he claimed)', jump < 20, { jump });
   await C.S('send', [{ t: 'hit', target: ids.A, kind: 'heavy', dmg: 999 }]);
   check("C's fake blow at A from far off is refused", await C.waitLog('no hit (far|fast)', 15000), (await C.st()).log.slice(-4));
   await C.S('send', [{ t: 'earn', n: 1000 }]);

@@ -95,9 +95,11 @@ export class Room {
     const prevT = p.moveT; const dt = Math.min(5, Math.max(0, (now - prevT) / 1000)); p.moveT = now;
     p.budget = Math.min(cap, p.budget + rate * dt);
     if (!p.placed) {
-      // the first update after the welcome: the page has put him at the Sabha (or near it)
+      // the first update after the welcome or a travel: the page has put him on the ground near the spot (a free place
+      // a few metres off, at the ground's height, which the server does not know)
       if (R.dist2(m.p, p.p) > 25) return this.fix(p, 'start');
-      p.placed = true;
+      p.placed = true; p.p = [r2(m.p[0]), r2(m.p[1]), r2(m.p[2])]; p.budget = 0;
+      return true;
     }
     const d = R.dist2(p.p, m.p);
     if (d > p.budget + 0.05 || Math.abs(m.p[2] - p.p[2]) > 40 + d) { p.cheat.speed++; if (racing) this.raceFoul(p); return this.fix(p, 'speed'); }

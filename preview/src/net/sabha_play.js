@@ -62,7 +62,7 @@ export class SabhaPlay {
     const clean = R.cleanName(name);
     if (!clean.ok) throw new Error('name_' + clean.why);
     const url = serverUrl(server);
-    if (!url) throw new Error('offline');
+    if (!url) throw new Error('server');
     this.savePrefs({ name: clean.name, kingdom, server, code: kind === 'join' ? R.cleanCode(code) : this.prefs.code });
     try { await this.net.connect(url); } catch { throw new Error('offline'); }
     const w = await this.net.enter(kind, { name: clean.name, kingdom, code });

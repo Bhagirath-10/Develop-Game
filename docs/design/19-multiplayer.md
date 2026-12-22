@@ -4,7 +4,7 @@ Game: **RATHAYUGA — Rise of a Maharathi**. This is the first real version of p
 several players in the same world at the same time, by the epic's own rules of conduct. Written 2026-12-22.
 
 Code: `server/sabha/` (the server, Node, no dependencies), `preview/src/net/` (the game's side), the pause menu's
-**Play together** panel. Tests: `cd server/sabha && node --test` (25 unit tests) and `preview/test_multi.mjs`
+**Play together** panel. Tests: `cd server/sabha && npm test` (23 unit tests) and `preview/test_multi.mjs`
 (the server run locally with three pages: two desktops and a phone).
 
 **Nothing is deployed.** No server runs on the internet and no secret is in the repository. The owner decides where
