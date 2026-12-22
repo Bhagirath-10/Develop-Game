@@ -157,6 +157,10 @@ async function firstLaunch(S, name) {
 }
 
 // ------------------------------------------------------------------ a pass, then the next story mission on the map
+// what the HUD says now or has waiting its turn (one_text.js: one text at a time; the teaser waits for the first freedom)
+const toldOrWaiting = (P) => P.E(() => { const g = window.__preview.game._game; const q = (g.oneText && g.oneText.q) || [];
+  return { feed: [...document.querySelectorAll('.g-feedline')].map((x) => x.textContent), last: g.hud.lastConsequence || '', teaser: g.hud.lastTeaser || null,
+    waiting: q.map((x) => (x.k === 'teaser' ? 'teaser:' + ((x.info && x.info.title) || '') : String(x.html || '').replace(/<[^>]+>/g, ''))) }; });
 async function teaserAndMap(P, name) {
   const { E, page } = P;
   const a = await P.play({ count: 1 }, 'chapter 1, first mission');
@@ -167,7 +171,8 @@ async function teaserAndMap(P, name) {
   const title = await E(() => window.__preview.game._game.text(window.__preview.game._game.campaign.defs.get('ch01_ekalavya').title));
   await page.waitForFunction((t) => window.__preview.game.campaign().state().teaser === t, title, { timeout: 30000 }).catch(() => {});
   const st = await P.cam();
-  check(`${name}: a teaser card names it ("${title}")`, st.teaser === title, st.teaser);
+  const tw = await toldOrWaiting(P);
+  check(`${name}: a teaser card names it ("${title}"), shown or waiting its turn`, st.teaser === title || tw.waiting.includes('teaser:' + title), { teaser: st.teaser, waiting: tw.waiting });
   check(`${name}: the "Next" line points at it`, /Next/.test(st.next_line || ''), st.next_line);
   const side = st.blips.filter((b) => b.kind === 'side');
   check(`${name}: side work shows as blue blips of its own`, side.length >= 1, st.blips);
@@ -197,7 +202,7 @@ async function randomEvent(P, name) {
   // the cue and the marker come in the same tick or a frame apart: give the marker a moment on a slow runner
   // (the cue is one of the feed's lines: a level or Dharma line can come after it, so all lines are read)
   const feedAll = () => E(() => [...document.querySelectorAll('.g-feedline')].map((x) => x.textContent).join(' | '));
-  let st0 = await P.cam(); const cue = `${st0.feed || ''} | ${await feedAll()}`;
+  let st0 = await P.cam(); const tw0 = await toldOrWaiting(P); const cue = `${st0.feed || ''} | ${await feedAll()} | ${tw0.waiting.join(' | ')}`;
   for (let i = 0; i < 40 && !st0.blips.some((b) => b.kind === 'event' && b.mission === live.id); i++) { await sleep(500); st0 = await P.cam(); }
   check(`${name}: it shows as a ${live.colour} marker with a cue`, st0.blips.some((b) => b.kind === 'event' && b.mission === live.id) && /nearby/.test(cue), { blips: st0.blips.filter((b) => b.mission), feed: cue });
   await P.shot('07_event_cue', `a random event (${live.id}) comes up: the cue and its ${live.colour} marker`);
@@ -213,7 +218,7 @@ async function randomEvent(P, name) {
   await page.waitForSelector('.g-screen.pass [data-action="continue"]', { timeout: 60000 }).then(() => P.tap('.g-screen.pass [data-action="continue"]')).catch(() => {});
   await sleep(1500);
   const st = await P.cam();
-  const feed = await E(() => [...document.querySelectorAll('.g-feedline')].map((x) => x.textContent));
+  const tw2 = await toldOrWaiting(P); const feed = [...tw2.feed, tw2.last, ...tw2.waiting];
   check(`${name}: the event is played to its end (${live.id})`, a.status === 'passed', { status: a.status, why: a.why, fails: a.fails });
   check(`${name}: helping moved Dharma, and the HUD said so`, st.dharma > d0 && st.helped >= 1 && feed.some((x) => /^\+\d+ Dharma/.test(x)), { before: d0, after: st.dharma, feed, helped: st.helped });
   // the feed fades after a few seconds: for the picture, the line it showed is shown again (the same call the campaign made)
