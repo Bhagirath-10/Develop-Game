@@ -260,7 +260,7 @@ export class MedalsUi {
     let opts = [];
     try { opts = await this.options(); } catch (e) { console.warn('next card', e); }
     this.building = false;
-    if (!opts.length || !this.free(g, mini)) { if (opts.length && why === 'pass' && !g.runner.busy) this.want(why); return; }       // (something came between: later)
+    if (!opts.length || !this.free(g, mini)) { if (opts.length && !g.runner.busy) this.want(why); return; }       // (something came between: later)
     this.hideNext();
     const tz = g.hud.teaserBox; if (tz.classList.contains('on')) { clearTimeout(g.hud._teaserT); tz.classList.remove('on'); }
     if (g.oneText && !mini && opts.some((o) => o.kind === 'story')) g.oneText.told();
