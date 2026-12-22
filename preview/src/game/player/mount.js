@@ -14,6 +14,7 @@ import { mountBlocked } from './mountcollide.js';
 import { keepOut } from './keepout.js';
 import { MOVES } from './body.js';
 import { saddleOf, sitOn, layAhead } from './riding.js';
+import { bolt } from './loose.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 // gaits (m/s): a country horse gallops 44 km/h on a road (doc 09 C3); the chariot 40 km/h (C5)
@@ -184,6 +185,16 @@ export class Mount {
     this.log.push('dismounted');
     return true;
   }
+  // beaten in the saddle: he lies where he fell, the horse shies a few steps away from him
+  fallOff() {
+    const x = this.horse; if (!this.dismount(true)) return false;                 // (his own horse, or one he took: rides.js steps that one)
+    this.h.state.pos.copy(x.pos).add(V(Math.cos(x.yaw) * 0.45, 0, -Math.sin(x.yaw) * 0.45)); x.shy = { yaw: x.yaw, left: 5 }; return true;
+  }
+  shyStep(x, dt) {
+    const h = this.h;
+    bolt(x.shy, x.pos, dt, (p, d, m) => !h.wallAhead(p, d, m + 0.4) && !h.bumpInto(p.clone().addScaledVector(d, m)), (p) => { const y = h.world.heightAt(p, false); if (y !== null) p.y = y; });
+    x.yaw = x.shy.yaw; x.speed = x.shy.speed; if (x.shy.left <= 0 && !x.speed) x.shy = null;
+  }
   board(fromMission) {
     const h = this.h, c = this.chariot; if (!c || this.driving) return false;
     if (this.riding) this.dismount(true);
@@ -251,7 +262,7 @@ export class Mount {
     const x = this.horse;
     if (x) {
       if (x.state === 'coming') this.come(x, dt);
-      else if (x.state === 'waiting') { x.speed = 0; x.grazeT += dt; }
+      else if (x.state === 'waiting') { x.speed = 0; if (x.shy) this.shyStep(x, dt); else x.grazeT += dt; }
       x.H.o.position.copy(x.pos); x.H.o.rotation.y = x.yaw;
       // a gallop: the trot faster, the body pitching
       x.H.o.rotation.x = this.riding && this.gait === 4 ? Math.sin(performance.now() / 95) * 0.035 : 0;
@@ -278,7 +289,7 @@ export class Mount {
       for (const hz of c.horses) animateHorse(hz, c.speed, dt);
     }
     if (this.transit) { this.transit.t += dt; if (this.transit.t >= this.transit.dur) this.transit = null; }
-    if (x && !this.riding && h.hero && h.hero.rig && !h.hero.rig.ahead && x.pos.distanceTo(h.state.pos) < 15) layAhead(h.hero.rig, saddleOf(x.H.o), MOVES.ride.legs);   // his clothes for the saddle, before he mounts
+    if (x && !this.riding && h.hero && h.hero.rig && x.pos.distanceTo(h.state.pos) < 15) layAhead(h.hero.rig, saddleOf(x.H.o), MOVES.ride.legs);   // his clothes for the saddle, before he mounts
     if (x || c) this.pushed = keepOut(h, this);               // nobody stands inside the horse or the chariot (keepout.js)
   }
   // a called horse comes up beside the hero: to his side (the side it comes from, or the open one by a wall), 1.8 m off,

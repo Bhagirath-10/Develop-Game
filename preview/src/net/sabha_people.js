@@ -19,6 +19,7 @@ import { makeProp } from '../game/acting_props.js';
 import { WEAPONS, makeWeaponMesh } from '../game/player/weapons.js';
 import { WATER_Y } from '../game/player/moves.js';
 import { loadHorse, makeChariot } from '../game/player/mount.js';
+import { saddleOf, sitOn, sitHeight, wearRiding, swayRiding } from '../game/player/riding.js';
 import { crowd } from '../render/crowd.js';
 import { SabhaThings, beast, stepBeast, freeBeast, groundPatch, ease, wrapA, CHARIOT } from './sabha_things.js';
 
@@ -94,13 +95,6 @@ function chariotFor(kingdom, rgb) {
   const o = new THREE.Group(), body = carSrc.body.clone(), wheels = carSrc.wheels.clone(); body.geometry = cars.get(kingdom); o.add(body, wheels, groundPatch(2.3, 2.6)); o.name = 'sabha_chariot';
   return { o, wheels };
 }
-// in the saddle the cloth between his legs lies on the horse's back, not through its belly: what hangs near the middle is
-// lifted to the seat (uSeat: its height in the body's own metres; 0 on foot)
-function astride(rig, m) {
-  rig.seat = rig.seat || { value: 0 }; const u = rig.seat, prev = m.onBeforeCompile, key = m.customProgramCacheKey.bind(m);
-  m.onBeforeCompile = (sh, r) => { prev.call(m, sh, r); sh.uniforms.uSeat = u; sh.vertexShader = 'uniform float uSeat;\n' + sh.vertexShader.replace('#include <skinning_vertex>', '#include <skinning_vertex>\nif (uSeat > 0.0) transformed.y = mix(transformed.y, max(transformed.y, uSeat), 1.0 - smoothstep(0.3, 0.44, abs(transformed.x)));'); };
-  m.customProgramCacheKey = () => key() + '|astride'; m.needsUpdate = true;
-}
 function dye(rig, cloth) {
   const near = [];
   rig.root.traverse((o) => {
@@ -108,7 +102,6 @@ function dye(rig, cloth) {
     for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
       const name = (m.name || '').replace(/_(glb|game)$/, '').replace(/\.\d+$/, ''), c = cloth[name]; if (!c || !m.color) continue;
       m.color.setRGB(c[0], c[1], c[2]); if (m.map) { m.map = null; m.needsUpdate = true; }
-      if (name === 'Dhoti') astride(rig, m);
       if (name === 'Uttariya' || name === 'Sash' || name === 'Dhoti') { near.push(o); m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -2; }
     }
   });
@@ -195,6 +188,10 @@ class Actor {
 
     // ---- where the body is held: the saddle or the car, the ground when he falls, kneels, rolls
     let y = o.seatY || 0, rx = 0, z = o.seat === 'horse' ? -0.12 : o.seat === 'chariot' ? 0.05 : 0;
+    // in the saddle: his own hips on the horse's back in every gait, his long clothes over it once he is up (game/player/riding.js)
+    if (o.sd && !skipped(rig)) { const q = this.obj.worldToLocal(sitOn(_w, o.sd, rig, this.speed)); y = q.y; z = q.z; }
+    if (o.seat) y *= o.seatK;
+    wearRiding(rig, o.sd && o.seatK > 0.6 ? o.sd : null, MOVES.ride.legs);
     if (this.roll > 0) { const k = 1 - this.roll / 0.4, s = Math.sin(k * Math.PI); rx = s * 0.55; y -= s * 0.25; }
     if (this.flinch > 0 && !this.downK) rx -= 0.16 * Math.sin((this.flinch / this.flinchDur) * Math.PI) * this.flinchK;
     if (o.lunge) z += o.lunge;              // he leans back from the blow, then steps into it
@@ -209,7 +206,7 @@ class Actor {
     this.pose = blend(this.pose, want, follow(dt, o.fast ? 34 : 11));
     if (!rig.anim || skipped(rig)) return;
     const m = this.held.mesh; if (m) m.quaternion.slerpQuaternions(THUMB, ALONG, this.wid === 'spear' ? 0.85 : 0.5);
-    lay(rig, this.body, this.pose, m && this.wid ? m : null);
+    lay(rig, this.body, this.pose, m && this.wid ? m : null); if (o.sd) swayRiding(rig, this.speed, this.t);
     if (m && m.userData.flame) m.userData.flame.scale.set(1, 0.85 + 0.3 * Math.abs(Math.sin(this.t * 9)), 1);
     if (Math.abs(this.look) > 0.02 && !this.downK) turnHead(rig, this.look, 0);
   }
@@ -245,11 +242,18 @@ class Ride {
       }
     }).catch(() => {});
   }
-  get height() { return this.team[0] ? this.team[0].height : 1.55; }
+  get saddle() { return this.kind === 'horse' && this.team[0] ? saddleOf(this.team[0].o) : null; }
+  seatY(rig) { const sd = this.saddle; return sd ? sd.S.top - sitHeight(rig) : 0; }
   // under its rider, or left standing where he got down
   update(a, dt, ridden) {
     const P = this.P;
-    if (ridden || !this.at) { this.at = [a.pos[0], a.pos[1]]; this.yaw = a.yaw; this.speed = a.speed; this.y = a.y; this.leftT = 0; } else { this.speed *= 1 - follow(dt, 5); this.leftT += dt; }
+    if (ridden || !this.at) { this.at = [a.pos[0], a.pos[1]]; this.yaw = a.yaw; this.speed = a.speed; this.y = a.y; this.leftT = 0; } else {
+      // left standing; his rider beaten down beside it: it shies a few steps away from him
+      const away = a.last && a.last.st === 'down' && Math.hypot(this.at[0] - a.pos[0], this.at[1] - a.pos[1]) < 4.5, sx = Math.sin(this.yaw), sz = Math.cos(this.yaw), h = P.S.h;
+      const open = away && !(h && h.wallAhead && h.wallAhead(this.o.position, _w.set(sx, 0, sz), 2.2));
+      this.speed += ((open ? 3.4 : 0) - this.speed) * follow(dt, 5); this.leftT += dt;
+      if (open) { this.at[0] += sx * this.speed * dt; this.at[1] -= sz * this.speed * dt; P.S.toScene([this.at[0], this.at[1], 0], _w); const g = P.ground(_w); if (g !== null) this.y = g; }
+    }
     P.S.toScene([this.at[0], this.at[1], 0], this.o.position); this.o.position.y = this.y;
     if (!(this.look-- > 0)) { this.look = 5; const f = this.kind === 'chariot' ? 2.2 : 0.7, sx = Math.sin(this.yaw) * f, sz = Math.cos(this.yaw) * f, a1 = P.ground(_v.set(this.o.position.x + sx, 0, this.o.position.z + sz)), b1 = P.ground(_v.set(this.o.position.x - sx * 0.5, 0, this.o.position.z - sz * 0.5)); this.dip = a1 === null || b1 === null ? 0 : Math.max(-0.35, Math.min(0.35, Math.atan2(a1 - b1, f * 1.5))); }
     this.pitch = (this.pitch || 0) + ((this.dip || 0) - (this.pitch || 0)) * follow(dt, 5);
@@ -339,7 +343,7 @@ export class SabhaPeople {
     const a = this.avatarFor(id), last = buf[buf.length - 1], S = this.S; a.last = s; a.move(s, dt, s.mv === 'foot');
     const bl = this.g.hud.blips.get('sabha:p:' + id); if (bl) bl.pos = S.km(a.pos);
     // ---- on a horse or a chariot: it comes with him, and is left standing when he gets down
-    const mv = s.mv === 'horse' || s.mv === 'chariot' ? s.mv : null;
+    const mv = s.st !== 'down' && (s.mv === 'horse' || s.mv === 'chariot') ? s.mv : null;           // (beaten in the saddle he falls off it)
     if (mv && (!a.mount || a.mount.kind !== mv)) { if (a.mount) a.mount.free(); a.mount = new Ride(this, mv, a); a.seatK = 0; }
     a.on = mv ? a.mount : null; if (a.mount) { a.mount.update(a, dt, !!mv); if (!mv && (Math.hypot(a.mount.at[0] - a.pos[0], a.mount.at[1] - a.pos[1]) > 45 || a.mount.leftT > 90)) { a.mount.free(); a.mount = null; } }
     a.seatK = mv ? Math.min(1, a.seatK + dt / 0.45) : 0;
@@ -376,13 +380,13 @@ export class SabhaPeople {
     else if (clip === 'bow_draw' || clip === 'bow_hold' || clip === 'bow_release') want = null;
     else if (last.dr && arms && a.speed < 4.5) want = MOVES[W.ready];
     else if (S.bout && S.bout.foe === id && last.w === 'fists' && a.speed < 3) want = MOVES.readyFists;
-    let seatY = 0; if (a.rig.seat) a.rig.seat.value = mv === 'horse' ? a.rig.footY + a.rig.height * 0.47 : 0;
-    if (mv === 'horse') { const H = a.mount.height; seatY = H * 0.6 - a.rig.height * 0.53 + 0.06 + (a.speed > 2.5 ? Math.abs(Math.sin(a.t * (a.speed > 6 ? 9 : 11))) * 0.035 : 0); want = { ...(want || MOVES.ride), legs: MOVES.ride.legs }; }
+    let seatY = 0; const sd = mv === 'horse' ? a.mount.saddle : null;
+    if (mv === 'horse') { seatY = a.mount.seatY(a.rig); want = { ...(want || MOVES.ride), legs: MOVES.ride.legs }; }
     else if (mv === 'chariot') { seatY = CHARIOT.deck + 0.04; want = want || { ...MOVES.drive, legs: [0.16, -0.94, 0.3, 0.1, -0.98, -0.18, 0.7] }; }
-    if (mv) { seatY *= ease(a.seatK); a.obj.rotation.set(-a.mount.pitch * 0.6, a.yaw, 0, 'YXZ'); } else a.obj.rotation.set(0, a.yaw, 0, 'YXZ');
+    if (mv) { a.obj.rotation.set(-a.mount.pitch * 0.6, a.yaw, 0, 'YXZ'); } else a.obj.rotation.set(0, a.yaw, 0, 'YXZ');
     // standing near me he looks at me; in a bout at his foe
     const me = S.myMetres(), d = R.dist2(me, a.pos), near = d < 7 && d > 0.5 && a.speed < 1; let look = 0; if (near) { look = wrapA(Math.atan2(me[0] - a.pos[0], -(me[1] - a.pos[1])) - a.yaw); look = Math.abs(look) > 1.7 ? 0 : Math.max(-1, Math.min(1, look)); } a.look += (look - a.look) * follow(dt, 4);
-    a.draw(dt, { clip, want, fast, seat: mv, seatY });
+    a.draw(dt, { clip, want, fast, seat: mv, seatY, sd, seatK: ease(a.seatK) });
   }
   begin(a, move, W) { const heavy = move === W.heavy && move !== 'hook'; a.gesture = null; a.again = 0; a.hit(move, move === 'kick' ? 0.55 : heavy ? Math.max(0.7, W.speed * 1.6) : W.speed * 1.35); }
   gesture(a, word) { const G = GESTURE[word]; if (G) a.gesture = { act: ACTS[G[0]], t: 0, dur: G[1] }; }
