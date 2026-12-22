@@ -149,7 +149,8 @@ export class Solid {
       if (B.state === 'down') { this.lie(B, caps[i], list, caps, i); continue; }
       if (B.ref._lie) this.rise(B);
       const was = this.last.get(B.ref);
-      const jumped = !was || (B.pos.x - was.x) ** 2 + (B.pos.z - was.z) ** 2 > JUMP * JUMP;
+      const jump = Math.max(JUMP, 14 * dt);              // (a sprint at a low frame rate is a long step, not a jump)
+      const jumped = !was || (B.pos.x - was.x) ** 2 + (B.pos.z - was.z) ** 2 > jump * jump;
       if ((jumped || ended) && !cine && !(B.kind === 'hero' && (B.held || B.air))) {
         this.stale();
         const o = { self: B.ref, props: !B.atStall };
@@ -225,16 +226,21 @@ export class Solid {
     if (!L) {
       const len = Math.max(1.2, B.h); let best = null;
       const feet0 = B.pos.clone();
-      for (const slide of [0, 0.5, 1.0]) {
-        for (let k = 0; k < 12 && !best; k++) {
-          const yaw = B.yaw + (k % 2 ? -1 : 1) * Math.ceil(k / 2) * (Math.PI / 6);
-          // the head lies to his side: (-cos yaw, 0, sin yaw) from the feet (rotation.z = 90 degrees)
-          _n.set(-Math.cos(yaw), 0, Math.sin(yaw));
-          for (const back of slide ? [1, -1] : [0]) {
-            _p.copy(feet0).addScaledVector(_n, -slide * back);
-            if (slide && !this.wayClear(feet0, _c.copy(_n).multiplyScalar(-back), slide)) continue;
-            if (this.lieClear(_p, _n, len, list, caps, idx)) { best = { yaw, x: _p.x, z: _p.z }; break; }
+      // clear of walls, trunks and people; if there is no such way (a crowd in a lane): clear of walls and trunks, and the
+      // people are eased off him
+      for (const people of [true, false]) {
+        for (const slide of [0, 0.5, 1.0]) {
+          for (let k = 0; k < 12 && !best; k++) {
+            const yaw = B.yaw + (k % 2 ? -1 : 1) * Math.ceil(k / 2) * (Math.PI / 6);
+            // the head lies to his side: (-cos yaw, 0, sin yaw) from the feet (rotation.z = 90 degrees)
+            _n.set(-Math.cos(yaw), 0, Math.sin(yaw));
+            for (const back of slide ? [1, -1] : [0]) {
+              _p.copy(feet0).addScaledVector(_n, -slide * back);
+              if (slide && !this.wayClear(feet0, _c.copy(_n).multiplyScalar(-back), slide)) continue;
+              if (this.lieClear(_p, _n, len, people ? list : null, caps, idx)) { best = { yaw, x: _p.x, z: _p.z }; break; }
+            }
           }
+          if (best) break;
         }
         if (best) break;
       }
@@ -262,6 +268,7 @@ export class Solid {
       for (const k of [0, 0.5, 1]) for (const s of [1, -1]) { _o.set(feet.x + dir.x * len * k, feet.y + 0.3, feet.z + dir.z * len * k); _c.copy(_d).multiplyScalar(s); if (this.wallT(col, _o, _c, 0.3) >= 0) return false; }
     }
     for (const k of [0, 0.35, 0.7, 1]) { _o.set(feet.x + dir.x * len * k, feet.y, feet.z + dir.z * len * k); if (this.trunkAt(_o, -0.05) || this.inSolid(_o)) return false; }
+    if (!list) return true;
     _a.set(feet.x, feet.y + 0.2, feet.z); _b.copy(_a).addScaledVector(dir, len);
     for (let i = 0; i < list.length; i++) {
       if (i === idx) continue; const B = list[i]; if (B.hiddenBody || !person(B) && B.kind === 'animal') continue;

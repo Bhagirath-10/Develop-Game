@@ -18,12 +18,13 @@ export function declutter(root) {
   boxes.length = 0; let moved = 0;
   for (const el of list) {
     const x = parseFloat(el.style.left), y = parseFloat(el.style.top), w = widthOf(el) / 2;
-    let lift = 0, ok = false;
-    for (let k = 0; k < 3 && !ok; k++) {
+    // lifted just over whatever it would lie on, at most three times (then there is no room: hidden)
+    let at = y, ok = false;
+    for (let k = 0; k < 4 && !ok; k++) {
       ok = true;
-      for (const b of boxes) if (Math.abs(b.x - x) < b.w + w + 2 && Math.abs(b.y - (y - lift)) < ROW) { ok = false; break; }
-      if (!ok) lift += ROW;
+      for (const b of boxes) if (Math.abs(b.x - x) < b.w + w + 2 && Math.abs(b.y - at) < ROW - 0.5) { ok = false; at = b.y - ROW; break; }
     }
+    const lift = Math.round(y - at); if (lift > 3 * ROW + 8) ok = false;
     if (!ok) { el.style.display = 'none'; moved++; continue; }
     if (lift) { el.style.marginTop = `-${lift}px`; el._lift = lift; moved++; }
     boxes.push({ x, y: y - lift, w });

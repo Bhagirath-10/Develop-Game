@@ -11,6 +11,7 @@
 //     hit_targets away from the school range, approach and crew boards, hero switch and rest days for wait.
 // Every stand-in is reported in `gaps` (shown by the automatic test of all missions, test_all_missions.mjs) so the
 // report keeps content gaps apart from logic bugs.  Nothing here knows a mission id.
+import { Detour } from './detour.js';
 import * as THREE from 'three';
 import { flatM, isChase, routeEnd } from './mission.js';
 import { strawTarget } from './archery.js';
@@ -601,7 +602,12 @@ export class MissionWorld {
   passengerOf(n) { return this.vehicle && this.passengers().includes(n); }
   keepNear(n, hero, dt, gap) {
     const d = flat(n.pos).distanceTo(flat(hero));
-    if (d > 14) { this.moveThing(n, this.g.onGround(hero.clone().add(V(Math.sin(this.g.state.yaw + Math.PI) * gap, 0, Math.cos(this.g.state.yaw + Math.PI) * gap)))); return true; }
+    if (d > 14) {
+      // left behind: he catches up behind the hero (where the camera is, not before his eyes), on a free spot (solid.js)
+      const at = hero.clone().add(V(Math.sin(this.g.state.yaw + Math.PI) * gap, 0, Math.cos(this.g.state.yaw + Math.PI) * gap));
+      const built = this.g.solid && this.g.solid.on && !this.isProp(n) && this.g.world.heightAt(this.g.sceneOf(at), false) !== null;
+      this.moveThing(n, this.g.onGround(built ? this.g.free(at, 3, 0.4) : at)); return true;
+    }
     if (d > gap) this.step(n, hero, dt, this.vehicle ? SPEED.chariot : Math.max(SPEED.walk, Math.min(SPEED.run, d - gap + 1)), gap);
     else if (d < 1.2 && !this.vehicle && !(this.g.solid && this.g.solid.on)) {      // (solid.js keeps them apart, never into a wall)
       // one who walks with him never stands inside him (after a cutscene both stand on one spot): a step aside
@@ -627,9 +633,12 @@ export class MissionWorld {
     if (len <= 1e-3) return;
     const s = Math.min(len, speed * dt);
     if (n.rig !== undefined && this.g.world.heightAt(this.g.sceneOf(n.pos), false) !== null && s < 1.5) {
+      if (n.detour && n.detour.path && this.g.detour && this.g.solid && this.g.solid.on && this.g.detour.walk(n, goal, dt, speed)) return;      // on his way round (detour.js)
       const tgt = n.pos.clone().addScaledVector(to.normalize(), s);
       if (this.g.moveToward(n, tgt, dt, speed)) return;
-      if ((n.blocked || 0) < 2) return;                       // stuck at a wall for 2 s: go straight on (no path finding)
+      if ((n.blocked || 0) < 2) { if (n.detour && !n.detour.path) n.detour = null; return; }
+      // held up for 2 s: a way round over the radar's walk grid (detour.js); straight on only out of sight or as the last resort
+      if (this.g.solid && this.g.solid.on && (this.g.detour || (this.g.detour = new Detour(this.g))).walk(n, goal, dt, speed)) return;
     }
     const next = n.pos.clone().addScaledVector(to.normalize(), s);
     this.moveThing(n, this.g.onGround(next)); n.speed = speed; n.walkDir = to;
