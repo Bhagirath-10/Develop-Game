@@ -60,7 +60,9 @@
     "skip_after_fails": 2,
     "on_death": "wake_at_healer"
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "chase",
   "stages": [
     {
@@ -190,6 +192,64 @@
           }
         }
       ],
+      "next": "brother"
+    },
+    {
+      "id": "brother",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "brother",
+          "npc": "npc_x_thief_brother",
+          "model": "farmer_poor",
+          "location": "loc_kuru_goshtha"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "brother",
+          "task": "fight_player"
+        },
+        {
+          "do": "start_timer",
+          "timer": "calf_fast",
+          "seconds": 120
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_brother"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "stop_brother",
+          "type": "defeat",
+          "target": "npc_x_thief_brother",
+          "count": 1,
+          "params": {
+            "nonlethal": true
+          },
+          "hud": {
+            "key": "m.side_re_cattle_thief.o.stop_brother",
+            "en": "His brother comes out of the dark with a staff.",
+            "hi": "उसका भाई अँधेरे से लाठी लेकर आता है।"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "brother_dead",
+          "when": {
+            "type": "npc_dead",
+            "npc": "npc_x_thief_brother"
+          },
+          "reason": {
+            "key": "m.side_re_cattle_thief.f.brother_dead",
+            "en": "You killed a hungry man over a calf.",
+            "hi": "तुमने एक बछड़े के लिए भूखे आदमी को मार दिया।"
+          }
+        }
+      ],
       "next": "calf_home"
     },
     {
@@ -212,6 +272,10 @@
         {
           "do": "play_dialogue",
           "conversation": "c_thanks"
+        },
+        {
+          "do": "stop_timer",
+          "timer": "calf_fast"
         }
       ],
       "next": "pass"
@@ -420,7 +484,10 @@
               "flag": "re.thief.fate",
               "value": "mob"
             },
-            { "do": "unlock_mission", "mission": "side_act_prayaschitta" },
+            {
+              "do": "unlock_mission",
+              "mission": "side_act_prayaschitta"
+            },
             {
               "do": "show_hint",
               "text": {
@@ -456,6 +523,22 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_brother",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_x_thief_brother",
+          "mood": "angry",
+          "text": {
+            "key": "d.side_re_cattle_thief.c_brother.1",
+            "en": "Let him go! We have not eaten in four days!",
+            "hi": "उसे छोड़ दो! हमने चार दिन से नहीं खाया!"
+          }
+        }
+      ]
     }
   ],
   "medals": [
@@ -476,11 +559,45 @@
         ]
       }
     },
-    { "id": "fair_judge", "text": { "key": "m.side_re_cattle_thief.medal.fair_judge", "en": "Keep the thief from the mob.", "hi": "चोर को भीड़ के हाथ मत पड़ने दो।" }, "check": { "type": "not", "of": [ { "type": "flag", "flag": "re.thief.fate", "equals": "mob" } ] } }
+    {
+      "id": "fair_judge",
+      "text": {
+        "key": "m.side_re_cattle_thief.medal.fair_judge",
+        "en": "Keep the thief from the mob.",
+        "hi": "चोर को भीड़ के हाथ मत पड़ने दो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "re.thief.fate",
+            "equals": "mob"
+          }
+        ]
+      }
+    },
+    {
+      "id": "calf_fast",
+      "text": {
+        "key": "m.side_re_cattle_thief.medal.calf_fast",
+        "en": "Have the calf home within two minutes of the brother.",
+        "hi": "भाई के बाद दो मिनट में बछड़ा घर पहुँचाओ।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "timer_expired",
+            "timer": "calf_fast"
+          }
+        ]
+      }
+    }
   ],
   "rewards": {
-    "xp": 50,
-    "krishnala": 50,
+    "xp": 65,
+    "krishnala": 80,
     "skill_xp": {
       "bala": 15,
       "malla": 10
@@ -542,6 +659,17 @@
     {
       "kind": "design",
       "note": "Places: loc_kuru_goshtha = settlement kuru_goshtha (cattle pens of the Kurus); loc_hastina_ghat = settlement hastina_ghat (ferry hamlet at the river steps)."
+    },
+    {
+      "kind": "design",
+      "note": "Wave 8 twist: the thief's brother waits in the dark to take the calf back."
     }
-  ]
+  ],
+  "fail_tips": {
+    "brother_dead": {
+      "key": "m.side_re_cattle_thief.tip.brother_dead",
+      "en": "Fists will do. He is starving.",
+      "hi": "मुक्के काफ़ी हैं। वह भूखा है।"
+    }
+  }
 }
