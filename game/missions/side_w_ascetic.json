@@ -310,7 +310,7 @@
         {
           "do": "spawn_npc",
           "id": "false_pilgrim",
-          "npc": "npc_x_false_pilgrim",
+          "npc": "npc_x_smiling_pilgrim",
           "model": "pilgrim",
           "location": "loc_hastina_steps"
         }
@@ -362,7 +362,7 @@
         {
           "id": "catch_pilgrim",
           "type": "follow",
-          "target": "npc_x_false_pilgrim",
+          "target": "npc_x_smiling_pilgrim",
           "location": "loc_hastina_ghat",
           "radius_m": 4,
           "hud": {
@@ -414,7 +414,7 @@
         {
           "id": "disarm",
           "type": "defeat",
-          "target": "npc_x_false_pilgrim",
+          "target": "npc_x_smiling_pilgrim",
           "count": 1,
           "params": {
             "nonlethal": true
@@ -431,7 +431,7 @@
           "id": "pilgrim_dead",
           "when": {
             "type": "npc_dead",
-            "npc": "npc_x_false_pilgrim"
+            "npc": "npc_x_smiling_pilgrim"
           },
           "reason": {
             "key": "m.side_w_ascetic.f.pilgrim_dead",
@@ -908,7 +908,7 @@
       "kind": "choice",
       "lines": [
         {
-          "speaker": "npc_x_false_pilgrim",
+          "speaker": "npc_x_smiling_pilgrim",
           "mood": "calm",
           "text": {
             "key": "d.side_w_ascetic.c_pilgrim.1",

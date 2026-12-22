@@ -13,12 +13,16 @@
 // Hooks in activities.js: start (begin), update (pre / post), finish (the metal and bonus), cleanup, testApi.
 import * as THREE from 'three';
 import { TWW } from './activities_twists_words.js';
+import { NAMES } from './text.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const flat = (v) => V(v.x, 0, v.z);
 const METALS = ['copper', 'silver', 'gold'];
 // the robbers and the hideout's guards (built bodies in dark clothes, linear colours)
 const ROUGH = { body: 'o_bahu', colours: { Dhoti: [0.1, 0.08, 0.06], Uttariya: [0.2, 0.05, 0.03], Sash: [0.06, 0.06, 0.06] } };
+// the names over their heads
+NAMES.npc_x_job_robber = { en: TWW.en.n_robber, hi: TWW.hi.n_robber };
+NAMES.npc_x_job_dasyu_guard = { en: TWW.en.n_guard, hi: TWW.hi.n_guard };
 const CSS = `
   .g-dust { position: fixed; inset: 0; pointer-events: none; z-index: 5; opacity: 0; transition: opacity 0.25s;
             background: radial-gradient(ellipse at center, rgba(196, 160, 98, 0.55), rgba(150, 112, 60, 0.92)); }
@@ -87,7 +91,9 @@ export class ActivityTwists {
     if (tw.flee && !tw.caught) {
       const d = flat(n.pos).distanceTo(flat(me));
       // (out of sight the town's rule calls a runner down and gone, systems.js: that is his escape too)
-      if (!n.down && d < 2.4) { r.downed = 'alive'; n.task = null; tw.caught = true; }
+      tw.fleeT = (tw.fleeT || 0) + dt;
+      // (a moment to break away first: standing at his elbow when he turns is not a catch)
+      if (!n.down && d < 2.4 && tw.fleeT > 1) { r.downed = 'alive'; n.task = null; tw.caught = true; }
       else if (tw.escaped || (!n.down && d > Math.max(40, tw.d0 + 25))) { this.log.push('bounty escaped'); j.rec.bounty.escaped = (j.rec.bounty.escaped || 0) + 1; j.finish(false, { res: this.w('r_escaped') }); return false; }
     }
     return true;

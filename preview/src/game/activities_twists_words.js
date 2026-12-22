@@ -9,6 +9,7 @@ export const TWW = {
     guards: 'Vrika\'s guards!', runs: 'Vrika runs!', o_hideout: 'Beat the hideout\'s guards', o_catch: 'Catch Vrika before he gets away',
     r_escaped: 'He got away',
     metal: 'Medal', copper: 'Copper', silver: 'Silver', gold: 'Gold',
+    n_robber: 'Road robber', n_guard: 'Vrika\'s guard',
   },
   hi: {
     ambush: 'सड़क पर लुटेरे!', s_robbers: 'लुटेरे: {n}',
@@ -18,5 +19,6 @@ export const TWW = {
     guards: 'वृक के पहरेदार!', runs: 'वृक भागा!', o_hideout: 'ठिकाने के पहरेदारों को हराएँ', o_catch: 'भागने से पहले वृक को पकड़ें',
     r_escaped: 'वह भाग निकला',
     metal: 'पदक', copper: 'ताम्र', silver: 'रजत', gold: 'स्वर्ण',
+    n_robber: 'राहज़न', n_guard: 'वृक का पहरेदार',
   },
 };
