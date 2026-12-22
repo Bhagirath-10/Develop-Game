@@ -1,0 +1,22 @@
+{
+ "preview_run": "51016396781",
+ "tests": [
+  {
+   "name": "campaign",
+   "file": "test_campaign.mjs",
+   "env": {}
+  },
+  {
+   "name": "progress-paths-accident",
+   "file": "test_progress.mjs",
+   "env": {
+    "PARTS": "paths,accident"
+   }
+  },
+  {
+   "name": "witness",
+   "file": "test_witness.mjs",
+   "env": {}
+  }
+ ]
+}

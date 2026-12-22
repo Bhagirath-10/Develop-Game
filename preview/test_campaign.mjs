@@ -217,16 +217,26 @@ async function randomEvent(P, name) {
   // the feed fades after a few seconds: for the picture, the line it showed is shown again (the same call the campaign made)
   await E((t) => { if (!document.querySelector('.g-feedline')) window.__preview.game._game.hud.consequence(`<b>${t}</b>`, 'good', 30); }, `+${st.dharma - d0} Dharma`);
   await P.shot('08_dharma_wheel_toast', 'the Dharma wheel and the consequence feed after helping');
-  // and one walked past: a blue event left behind costs a little Dharma
-  const ig0 = await P.cam();
+  // and walked past (doc 21 E4): a blue event left behind costs a little Dharma only when he came within 40 m and heard
+  // the call; one that came up far off and was never near costs nothing
   await E(() => { const c = window.__preview.game.campaign(); c.setHour(19); });
-  const sp = await E(() => window.__preview.game.campaign().forceEvent('side_re_atithi_guest'));
-  if (sp) {
+  const EV = 'side_re_atithi_guest';
+  const evPlace = await E((id) => window.__preview.game._game.campaign.meta(id).place, EV);
+  const walkPast = async (near) => {
+    const before = await P.cam();
     await E(() => window.__preview.game.teleport('loc_great_banyan_kuru', 2));
-    for (let k = 0; k < 20; k++) { await E(() => window.__preview.game.campaign().tick(4)); if (!(await P.cam()).live) break; }
-    const ig = await P.cam();
-    check(`${name}: a blue event walked past costs 1 Dharma and is noted`, ig.ignored === ig0.ignored + 1 && ig.dharma === ig0.dharma - 1, { before: ig0.dharma, after: ig.dharma, ignored: ig.ignored, feed: ig.feed });
-  }
+    const sp = await E((id) => window.__preview.game.campaign().forceEvent(id), EV);
+    if (!sp) return null;
+    // near: within 40 m of the one calling, outside the circle that starts it; then away. far: straight away
+    if (near) { await E((p) => window.__preview.game.teleport(p, 0, 28), evPlace); await E(() => window.__preview.game.campaign().tick(1)); await E(() => window.__preview.game.teleport('loc_great_banyan_kuru', 2)); }
+    for (let k = 0; k < 60; k++) { await E(() => window.__preview.game.campaign().tick(4)); if (!(await P.cam()).live) break; }      // (gone when far enough, or after 180 s)
+    const after = await P.cam();
+    return { before: before.dharma, after: after.dharma, ignored: after.ignored - before.ignored, feed: after.feed };
+  };
+  const far = await walkPast(false);
+  if (far) check(`${name}: a blue event that came up far off and was never near costs nothing when it goes`, far.ignored === 1 && far.after === far.before, far);
+  const nearR = await walkPast(true);
+  if (nearR) check(`${name}: a blue event walked past within 40 m costs 1 Dharma and is noted`, nearR.ignored === 1 && nearR.after === nearR.before - 1, nearR);
 }
 
 // ------------------------------------------------------------------ one ending: ch10, ch17 and ch18 played, the sequence

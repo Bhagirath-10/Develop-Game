@@ -376,6 +376,42 @@
           }
         }
       ],
+      "next": "slip_away"
+    },
+    {
+      "id": "slip_away",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 3 },
+        { "do": "spawn_npc", "id": "hunter_1", "npc": "npc_x_hunter_torch", "model": "forest_clan_warrior", "location": "loc_ekachakra" },
+        { "do": "spawn_npc", "id": "hunter_2", "npc": "npc_x_hunter_bow", "model": "forest_clan_warrior", "location": "loc_ekachakra" },
+        { "do": "set_npc_task", "id": "hunter_1", "task": "stand_guard" },
+        { "do": "set_npc_task", "id": "hunter_2", "task": "stand_guard" },
+        { "do": "play_dialogue", "conversation": "c_hunt" },
+        { "do": "show_hint", "text": { "key": "hint.ch04b.hunt", "en": "Crouch. Move when they look away.", "hi": "झुको। वे मुड़ें तब चलो।" } }
+      ],
+      "objectives": [
+        {
+          "id": "off_ridge",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch04b.o.slip",
+            "en": "Baka's men watch the village path. Get in unseen",
+            "hi": "बक के आदमी गाँव की राह देख रहे हैं। चुपके से पहुँचो"
+          },
+          "location": "loc_ekachakra",
+          "radius_m": 12,
+          "params": { "watchers": ["hunter_1", "hunter_2"], "detect_meter_s": 1.6, "seen_flag": "ch04.clan_saw_sainik", "half_seen_flag": "ch04.clan_half" }
+        }
+      ],
+      "fail": [
+        {
+          "id": "clan_saw",
+          "when": { "type": "flag", "flag": "ch04.clan_saw_sainik", "equals": true },
+          "reason": { "key": "m.ch04b.f.clan", "en": "The clan saw the farmhand come from the forest.", "hi": "कुल ने किसान को जंगल से आते देख लिया।" }
+        }
+      ],
+      "on_exit": [ { "do": "despawn", "id": "hunter_1" }, { "do": "despawn", "id": "hunter_2" } ],
       "next": "home"
     },
     {
@@ -844,6 +880,17 @@
           ]
         }
       ]
+    },
+    {
+      "id": "c_hunt",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_hunter_torch",
+          "mood": "angry",
+          "text": { "key": "d.ch04b.hunt.1", "en": "Someone pushed that cart. Watch who comes back.", "hi": "किसी ने वह गाड़ी धकेली थी। देखो कौन लौटता है।" }
+        }
+      ]
     }
   ],
   "medals": [
@@ -882,6 +929,11 @@
           }
         ]
       }
+    },
+    {
+      "id": "ghost_ridge",
+      "text": { "key": "m.ch04b.medal.ridge", "en": "Pass the clan without a glance", "hi": "बिना नज़र पड़े कुल के पास से निकलो" },
+      "check": { "type": "not", "of": [ { "type": "flag", "flag": "ch04.clan_half", "equals": true } ] }
     }
   ],
   "rewards": {
@@ -988,5 +1040,6 @@
       "kind": "design",
       "note": "The Sainik as a farmhand sent by Vidura, the lookout, the ridge and the choice at the well are our own invention (roster note: the villager Sainik pushes the cart). The player never fights Baka: that is Bhima's deed in the epic."
     }
-  ]
+  ],
+  "fail_tips": { "clan_saw": { "key": "m.ch04_the_cart_for_baka.tip.clan_saw", "en": "Stay low. Go when they look away.", "hi": "नीचे रहो। वे मुड़ें तब जाओ।" } }
 }
