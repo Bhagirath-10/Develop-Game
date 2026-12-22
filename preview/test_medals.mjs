@@ -110,8 +110,9 @@ async function run(name, opts) {
   check('pass 1: the card shows the metal and each medal (copper: 1 of 3)', c1 && c1.max === 3 && c1.got === 1 && c1.tier === 'copper' &&
     (await E(() => document.querySelector('[data-ui="card_tier"]')?.dataset.tier)) === 'copper' && (await E(() => document.querySelectorAll('.pf-done .md-list li').length)) === 3, c1 && { got: c1.got, tier: c1.tier, medals: c1.medals });
   check('pass 1: a story mission offers Replay on its card', c1 && c1.canReplay && !!(await page.$('[data-ui="card_replay"]')));
-  const words = await E(() => document.querySelector('.pf-done .pfc')?.innerText.split(/\s+/).length);
-  check('pass 1: few words on the card', words <= 45, words);
+  // (the names of what is new on the map stand in their own column, at most three; the rest of the card stays as short as before)
+  const words = await E(() => { const n = (t) => (t || '').split(/\s+/).filter(Boolean).length; const c = document.querySelector('.pf-done .pfc'), m = c?.querySelector('[data-ui="card_new"]'); return { card: n(c?.innerText) - n(m?.innerText), names: m ? m.querySelectorAll('span').length : 0 }; });
+  check('pass 1: few words on the card', words.card > 0 && words.card <= 45 && words.names <= 3, words);
   await shot('pass1', 'pass 1: Silver, the medal won and the one not yet, rewards, the chapter bar, Replay / Continue');
   // the opening's lent horse and the opened town (ch01's own flow) count as done here, so the Next card comes at once
   await E(() => { const g = window.__preview.game._game; g.flags.set('ch01.horse_taken', true); g.flags.set('opening.town', true); if (g.opening) { g.opening.step = 'done'; g.hud.clearBlip('open:horse'); } });

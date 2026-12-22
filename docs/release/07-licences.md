@@ -37,11 +37,9 @@ May be used in a sold game; the font alone may not be sold.
 | Plaster, timber, straw | ambientCG | CC0 | fine |
 | Tree shapes, leaves | ez-tree, Daniel Greenheck | MIT | fine |
 | Bark | ambientCG, by way of ez-tree | CC0 | fine |
-| Sand (`sand_albedo.jpg`) and wool (`wool_albedo.jpg`) | Godot demo projects | MIT for the whole project, but nothing says who took these two photos | **replace** with CC0 photos from ambientCG |
+| Sand (`sand.jpg`) and wool (`wool.jpg`) | computed by the project's own program, `pipeline/make_tex.py`; no photo in them (they took the place of two photos whose photographer nobody knew) | ours | fine |
 | Clothes, towns, animals, props, movements | made for this game | ours | fine |
 | Music and sounds | made by the game's own program, no recordings | ours | fine |
-
-The risk with the two photos is small. But it is an hour's work to remove it, and hard to repair after thousands of sales. They are used in `preview/build_assets.py` and `pipeline/real.py`.
 
 ## Tools: used to make the game, not inside it
 
@@ -49,7 +47,7 @@ esbuild (MIT), glTF-Transform (MIT), sharp (Apache 2.0), Blender (GPL), MPFB2's 
 
 ## Not in the game, and it must stay out
 
-`pipeline/chars/` also holds bodies made with **CharMorph / MB-Lab**. Their licence, AGPL, could force you to give away the source of the whole game. The game page does not use them: `page_build.py` builds the people with `BODY_BACKEND=mpfb`. But the default in `char_build.py` is still `charmorph`. Nobody may build the game's people without that setting.
+`pipeline/chars/` also holds bodies made with **CharMorph / MB-Lab**. Their licence, AGPL, could force you to give away the source of the whole game. The game page does not use them: `page_build.py` builds the people with `BODY_BACKEND=mpfb`, and that is the default in `char_build.py` too. Only somebody who asks for `BODY_BACKEND=charmorph` gets them; never do that for the game's people.
 
 ## The epic itself
 

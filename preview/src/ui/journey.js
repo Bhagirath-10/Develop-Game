@@ -196,7 +196,7 @@ export function buildJourney(body, res, u, J, profile) {
 // (state: new | got | kept | no); tier: the metal of the best (copper / silver / gold); replay: this run was a replay
 // (the story does not move: no rewards, no progress); onReplay: the Replay (or Again) button, null for none
 export function missionCard(screen, o) {
-  const { lang, title, kind, max, earned, before, after, chapter, chapterDone, onContinue, medals = [], tier = 'copper', replay = false, onReplay = null } = o;
+  const { lang, title, kind, max, earned, before, after, chapter, chapterDone, onContinue, medals = [], tier = 'copper', replay = false, onReplay = null, opened = [] } = o;
   const w = (k) => pw(lang, k), m = (k) => mw(lang, k);
   const story = CHAIN.has(kind);
   const ch = chapter ? after.chapters.find((c) => c.n === chapter) : null;
@@ -214,6 +214,7 @@ export function missionCard(screen, o) {
     `<div class="pfc-medal" data-ui="card_tier" data-tier="${tier}">${coinSvg(tier)}<b>${esc(m(tier))}</b></div>` +
     (max ? `<ul class="pfc-stars md-list" data-ui="card_stars">${medals.map((x) => `<li class="${x.state}"><i></i><span>${esc(x.text)}</span>${x.state === 'new' ? `<em>${esc(m('new_medal'))}</em>` : ''}</li>`).join('')}</ul>` : '') +
     (earned.length ? `<div class="pfc-earn">${earned.map(([v, k]) => `<span><b>${esc(v)}</b> ${esc(k)}</span>`).join('')}</div>` : '') +
+    (opened.length ? `<div class="pfc-new" data-ui="card_new"><small>${esc(w('new_map'))}</small>${opened.slice(0, 3).map((x) => `<span>${esc(x)}</span>`).join('')}${opened.length > 3 ? `<em>+${opened.length - 3}</em>` : ''}</div>` : '') +
     prog + `<div class="btns"></div></div>`;
   const row = screen.querySelector('.btns');
   if (onReplay) {

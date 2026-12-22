@@ -13,18 +13,18 @@ export const STONES = [
   { at: [8.47530, 9.39200], y: 'ground', where: 'trough', rot: 0 },                 // Ashvini (the horse twins): by the horses' trough at the west gate
   { at: [8.49320, 9.38860], y: 'ground', where: 'shrine', rot: 2.4 },               // Bharani: at the gate shrine
   { at: [8.50760, 9.33300], y: 'top', where: 'wall', rot: 0 },                      // Krittika (the fire): on the west wall walk, south of the ladder
-  { at: [8.97270, 9.18120], y: 'ground', where: 'well', rot: 1.57 },                // Rohini: at the well of the market square
-  { at: [8.98540, 9.18000], y: 'ground', where: 'tree', rot: -1.57 },               // Mrigashira: at the foot of the square's tree platform
-  { at: [8.98060, 9.18900], y: 'ground', where: 'shrine', rot: 1.57 },              // Ardra: at the square's shrine
-  { at: [8.96970, 9.37600], y: 'ground', where: 'shrine', rot: 1.57 },              // Punarvasu: at the market shrine
-  { at: [8.97270, 9.04100], y: 'ground', where: 'well', rot: 1.57 },                // Pushya: at the south well
+  { at: [8.99100, 9.18060], y: 'ground', where: 'well', rot: 1.57 },                // Rohini: at the well of the market square
+  { at: [8.99190, 9.13540], y: 'ground', where: 'tree', rot: -1.57 },               // Mrigashira: at the foot of a great tree of the avenue
+  { at: [8.98850, 9.18600], y: 'ground', where: 'shrine', rot: 1.57 },              // Ardra: at the square's shrine
+  { at: [8.99150, 9.37750], y: 'ground', where: 'shrine', rot: 1.57 },              // Punarvasu: at the market shrine
+  { at: [8.99110, 9.04050], y: 'ground', where: 'well', rot: 1.57 },                // Pushya: at the south well
   { at: [8.51120, 9.36720], y: 3.0, where: 'arch', rot: 1.57 },                      // Ashlesha (the serpent): under the west gate's arch
   // the middle nine: Magha .. Jyeshtha (the palace, the east market, the river gate, the river tower)
   { at: [9.00000, 9.45200], y: 'ground', where: 'palace', rot: 0 },                 // Magha (the throne): before the palace
-  { at: [9.02650, 9.30100], y: 'ground', where: 'well', rot: -1.57 },               // Purva Phalguni: at the east well
-  { at: [9.01600, 9.29700], y: 'ground', where: 'shrine', rot: -1.57 },             // Uttara Phalguni: at the east square's shrine
-  { at: [9.03370, 9.22100], y: 'ground', where: 'tree', rot: -1.57 },               // Hasta (the hand): at the foot of a tree platform
-  { at: [9.02900, 9.42400], y: 'ground', where: 'shrine', rot: -1.57 },             // Chitra: at the east market shrine
+  { at: [9.01120, 9.30100], y: 'ground', where: 'well', rot: -1.57 },               // Purva Phalguni: at the east well
+  { at: [9.01200, 9.29520], y: 'ground', where: 'shrine', rot: -1.57 },             // Uttara Phalguni: at the east square's shrine
+  { at: [9.00760, 9.22310], y: 'ground', where: 'tree', rot: -1.57 },               // Hasta (the hand): at the foot of a tree platform
+  { at: [9.00820, 9.42240], y: 'ground', where: 'shrine', rot: -1.57 },             // Chitra: at the east market shrine
   { at: [9.48495, 9.88900], y: 12, where: 'tower', rot: -1.57 },                     // Swati (the wind): on the river tower's gallery
   { at: [9.51010, 9.39480], y: 'ground', where: 'trough', rot: 3.14 },              // Vishakha: by the trough at the east gate
   { at: [9.48750, 9.42900], y: 3.0, where: 'arch', rot: 1.57 },                      // Anuradha: under the east gate's arch
@@ -65,9 +65,9 @@ export const CLIMBS = [
 // ---- animals that lead to secrets (CU5): it waits at its start; near it, it leads along its path (it waits when the
 // hero falls behind); at the end something is hidden.  hours: when it is out (a day bird, a dog at any hour).
 export const ANIMALS = [
-  // a stray dog by the school of arms: along the street east, then south down the market avenue to the well square
+  // a stray dog by the school of arms: along the street east, then south down the middle of the bazaar avenue to its well
   { id: 'dog', kind: 'dog', hours: [0, 24], speed: 2.6,
-    path: [[8.76000, 9.30500], [8.80000, 9.30500], [8.85000, 9.30500], [8.90000, 9.30500], [8.95000, 9.30500], [8.98500, 9.30500], [8.98500, 9.27000], [8.98500, 9.22000], [8.98200, 9.19700], [8.97700, 9.18700]],
+    path: [[8.76000, 9.30500], [8.80000, 9.30500], [8.85000, 9.30500], [8.90000, 9.30500], [8.95000, 9.30500], [8.99600, 9.30500], [8.99800, 9.27000], [8.99800, 9.22000], [8.99700, 9.19700], [8.99400, 9.18700]],
     gift: { money: 1, items: { item_meal_odana: 1 }, rumour: true } },
   // a white crow on the south wall by the gate: out over the fields to the cremation grove
   { id: 'crow', kind: 'crow', hours: [6, 19], speed: 6,

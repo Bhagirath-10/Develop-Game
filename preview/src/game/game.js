@@ -8,6 +8,7 @@ import { Bus, MissionRunner, TriggerManager, MissionLog, flatM, textOf } from '.
 import { Hud } from './hud.js';
 import { HI, NAMES, ORGS } from './text.js';
 import { ArrowFlight, aimDirection, strawTarget, woodenBird, arrowMesh } from './archery.js';
+import { Army } from './army.js';            // whole armies on the field, few draw calls (army.js)
 import { MissionWorld, STAND_Y, ROYAL_PART } from './systems.js';
 import { cast, castFor } from './cast.js';
 import { BodySwap } from './swap.js';
@@ -106,7 +107,29 @@ class Game {
   heroF0() { return this.state.pos.clone().sub(this.root.position); }
   kmToF0(p) { return V((p.x - this.origin0.x) * 1000, 0, -(p.y - this.origin0.y) * 1000); }
   f0ToKm(v) { return { x: this.origin0.x + v.x / 1000, y: this.origin0.y - v.z / 1000 }; }
-  ground(v) { return this.world.heightAt(this.sceneOf(v), false) ?? (this.sys ? STAND_Y : null); }   // off the built tiles: the stand-in ground (systems.js)
+  // the ground a person stands on: the terrain, or a floor built on it up to 1.8 m higher (a hall's plinth, a raised
+  // court: a person put there by the terrain alone stood in the floor to the waist); off the built tiles the stand-in
+  // ground (systems.js).  Cached on a 25 cm grid (people walk every frame); the cache is dropped when the origin moves.
+  ground(v) {
+    const s = this.sceneOf(v); const t = this.world.heightAt(s, false);
+    if (t === null) return this.sys ? STAND_Y : null;
+    const o = this.world.origin; if (!this.floors || this.floorsAt !== o.x + ',' + o.y || this.floors.size > 6000) { this.floors = new Map(); this.floorsAt = o.x + ',' + o.y; }
+    // (a cell with no floor is looked at again after 15 s: a tile's floors may come in after its ground)
+    const k = Math.round(s.x * 4) + ',' + Math.round(s.z * 4); const now = performance.now(); const c = this.floors.get(k); let up = c && (c.up > 0 || now - c.t < 15000) ? c.up : undefined;
+    if (up === undefined) {
+      // the colliders of the tiles within 60 m: a building near a tile's edge belongs to the tile next door
+      up = 0; const km = this.world.toWorldKm(s); const cols = [];
+      for (const dx of [-0.06, 0, 0.06]) for (const dy of [-0.06, 0, 0.06]) { const e = this.world.tileAt(km.x + dx, km.y + dy); if (e && e.collider && !cols.includes(e.collider)) cols.push(e.collider); }
+      if (cols.length) {
+        const rc = this.floorRay || (this.floorRay = new THREE.Raycaster());
+        rc.set(V(s.x, t + 1.8, s.z), V(0, -1, 0)); rc.far = 1.85;
+        const h = rc.intersectObjects(cols, false)[0];
+        if (h && h.point.y > t + 0.04) up = h.point.y - t;
+      }
+      this.floors.set(k, { up, t: now });
+    }
+    return t + up;
+  }
   free(v, r = 3, room = 0.8) { return this.c.freeSpot(this.sceneOf(v), r, room).sub(this.root.position); }
   onGround(v) { const h = this.ground(v); if (h !== null) v.y = h; return v; }
 
@@ -164,6 +187,7 @@ class Game {
     this.sys = new MissionWorld(this); this.simT = 0; hideDriven(this); this.swap = new BodySwap(this);
     await this.sys.init();
     this.heat = new Heat(this);          // the wanted level and the town watch (player/heat.js)
+    this.army = new Army(this);          // a mission's armies on the field (army.js)
     openView(this);                      // put somewhere with a wall at his back: the camera turns to where it has room (openview.js)
     this.acting = new Acting(this);      // every person does what the scene says (acting.js)
     this.leavers = new Leavers(this); this.offers = new OfferClock();     // coming and going, one clock for offers (comings.js)
@@ -386,7 +410,7 @@ class Game {
     return rig;
   }
   wear(n, rig) { rig.root.position.y = -rig.footY; n.obj.add(rig.root); n.rig = rig; n.height = rig.height; }
-  despawnNpc(id) { const n = this.npcs.get(id); if (!n) return; n.gone = true; this.root.remove(n.obj); releaseBody(n.rig); this.npcs.delete(id); const t = this.tags.get(id); if (t) { t.remove(); this.tags.delete(id); } }
+  despawnNpc(id) { const n = this.npcs.get(id); if (!n) return; n.gone = true; this.root.remove(n.obj); releaseBody(n.rig); releaseBody(n.rig2); this.npcs.delete(id); const t = this.tags.get(id); if (t) { t.remove(); this.tags.delete(id); } }
   npcByMission(id) { const ctx = this.runner.ctx || this.runner.lastCtx; const ent = ctx ? ctx.entityIdOf(id) : id; return this.npcs.get(ent) || [...this.npcs.values()].find((n) => !n.retired && (n.npcId === id || n.localId === id)) || null; }
   headOf(n) { return this.sceneOf(n.pos).add(V(0, (n.height || 1.75) * 0.93, 0)); }
   heroHead() { return this.state.pos.clone().add(V(0, (this.c.hero.rig.height || 1.75) * 0.93, 0)); }
@@ -1174,6 +1198,7 @@ class Game {
     this.updatePickups();
     this.updateArchery(gdt);
     this.sys.update(gdt, (this.simT += gdt));
+    this.army.tick(gdt);
     if (this.jobs) this.jobs.tick(gdt);
     this.heat.update(gdt);
     if (this.echoes) this.echoes.tick(gdt);
@@ -1470,6 +1495,7 @@ class Game {
       if (!show && !(n.meter > 0)) continue;
       const html = `${this.hud.name(n.npcId)}${n.standIn && document.body.classList.contains('debug') ? ' <small>· stand-in</small>' : ''}` + (n.meter > 0 ? `<i class="eye" style="--m:${n.meter.toFixed(2)}"></i>` : '');
       if (el.innerHTML !== html) el.innerHTML = html;
+      if (!html) { el.style.display = 'none'; continue; }          // nobody's name: no empty plate
       el.style.left = `${(p.x * 0.5 + 0.5) * w}px`; el.style.top = `${(-p.y * 0.5 + 0.5) * h}px`;
     }
   }
@@ -1479,6 +1505,7 @@ class Game {
     const g = this;
     return {
       heat: g.heat.testApi(),
+      army: () => g.army.testApi(),       // the armies on the field (army.js)
       acting: g.acting.testApi(),
       comings: { leavers: () => ({ ...g.leavers.counts, now: g.leavers.list.size }), offers: () => g.offers.state(), retire: (id) => g.leavers.retire(id) },
       card: missionCardTest(g),           // the start and fail cards (mission_card.js)
