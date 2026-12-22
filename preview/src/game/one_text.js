@@ -6,7 +6,8 @@
 //   - first the horse alone (opening.js): the "Next" line hides, the next mission's card comes 20 s after the town opened;
 //   - a meter the player does not know yet (Dharma, respect, level, Kirti) is explained the first time it matters, one
 //     per mission; the lines of the others wait for their turn, always with the newest number (flags hint.meter_*);
-//   - nothing is dropped but "someone nearby needs help" (its blip stands on the map; after 20 s he is far away).
+//   - nothing is dropped but "someone nearby needs help" (its blip stands on the map; after 20 s he is far away),
+//     and the least important line when more than 14 wait.
 // Inside later missions the feed is as it was.  The older tests (no title screen) play on undisturbed: ?next=1 turns it on.
 const W = {
   en: {
