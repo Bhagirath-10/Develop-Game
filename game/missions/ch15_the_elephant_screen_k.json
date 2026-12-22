@@ -70,7 +70,9 @@
     ],
     "keep_loadout_after": true
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "oath",
   "stages": [
     {
@@ -237,6 +239,18 @@
           "params": {
             "conversation": "c_satyajit"
           }
+        },
+        {
+          "id": "axe_captain",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch15_the_elephant_screen_k.o.axe_captain",
+            "en": "Optional: bring down the axe captain.",
+            "hi": "वैकल्पिक: कुल्हाड़ी वालों के नायक को गिराओ।"
+          },
+          "target": "obj_axe_captain",
+          "count": 1,
+          "optional": true
         }
       ],
       "on_exit": [
@@ -245,7 +259,21 @@
           "conversation": "c_satyajit"
         }
       ],
-      "next": "bhima"
+      "next": "bhima",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "obj_axe_captain",
+          "npc": "npc_x_pandava_axe_captain",
+          "model": "soldier",
+          "location": "loc_field_middle"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "obj_axe_captain",
+          "task": "fight_player"
+        }
+      ]
     },
     {
       "id": "bhima",
@@ -314,6 +342,99 @@
             "en": "The mahout fell. Without him Supratika is a frightened animal in a crowd.",
             "hi": "महावत गिर पड़ा। उसके बिना सुप्रतीक भीड़ में एक डरा हुआ जानवर है।"
           }
+        }
+      ],
+      "next": "the_boy"
+    },
+    {
+      "id": "the_boy",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_mahout_boy",
+          "model": "suta_wounded",
+          "location": "loc_chakravyuha_mouth"
+        },
+        {
+          "do": "start_timer",
+          "timer": "t_the_boy",
+          "seconds": 150
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_the_boy"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "the_boy_reach",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch15_the_elephant_screen_k.o.the_boy_reach",
+            "en": "Get to him, fast!",
+            "hi": "जल्दी उसके पास पहुँचो!"
+          },
+          "location": "loc_chakravyuha_mouth",
+          "radius_m": 4
+        }
+      ],
+      "fail": [
+        {
+          "id": "the_boy_lost",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_the_boy"
+          },
+          "reason": {
+            "key": "m.ch15_the_elephant_screen_k.f.the_boy_lost",
+            "en": "The boy was trampled.",
+            "hi": "लड़का कुचल गया।"
+          }
+        }
+      ],
+      "next": "the_boy_out"
+    },
+    {
+      "id": "the_boy_out",
+      "checkpoint": false,
+      "on_enter": [],
+      "objectives": [
+        {
+          "id": "the_boy_carry",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch15_the_elephant_screen_k.o.the_boy_carry",
+            "en": "The mahout's boy fell under the elephant. Get him out.",
+            "hi": "महावत का लड़का हाथी के नीचे गिरा। उसे निकालो।"
+          },
+          "target": "obj_mahout_boy",
+          "location": "loc_field_middle",
+          "radius_m": 15,
+          "count": 1,
+          "params": {
+            "carry": true
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "the_boy_lost",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_the_boy"
+          },
+          "reason": {
+            "key": "m.ch15_the_elephant_screen_k.f.the_boy_lost",
+            "en": "The boy was trampled.",
+            "hi": "लड़का कुचल गया।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "t_the_boy"
         }
       ],
       "next": "mercy"
@@ -769,7 +890,10 @@
               "counter": "fair_war_broken",
               "amount": 1
             },
-            { "do": "unlock_mission", "mission": "side_act_prayaschitta" },
+            {
+              "do": "unlock_mission",
+              "mission": "side_act_prayaschitta"
+            },
             {
               "do": "show_hint",
               "text": {
@@ -865,6 +989,21 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_the_boy",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        {
+          "speaker": "npc_s_mahout",
+          "text": {
+            "en": "My boy! He fell from the ropes!",
+            "hi": "मेरा लड़का! वह रस्सियों से गिर गया!"
+          },
+          "mood": "afraid"
+        }
+      ]
     }
   ],
   "medals": [
@@ -916,8 +1055,63 @@
           }
         ]
       }
+    },
+    {
+      "id": "axe_captain",
+      "text": {
+        "key": "m.ch15_the_elephant_screen_k.medal.axe_captain",
+        "en": "Brought down the axe captain",
+        "hi": "कुल्हाड़ी नायक को गिराया"
+      },
+      "check": {
+        "type": "objective_done",
+        "objective": "axe_captain"
+      }
     }
   ],
+  "army": {
+    "own": {
+      "side": "pragjyotisha",
+      "at": "loc_field_kaurava_front",
+      "formation": "line",
+      "size": 1749600,
+      "morale": 64,
+      "chariots": 20,
+      "horse": 30,
+      "elephants": 22,
+      "banners": 12
+    },
+    "foe": {
+      "side": "pandava",
+      "at": "loc_field_pandava_front",
+      "formation": "ardhachandra",
+      "size": 1312200,
+      "morale": 60,
+      "chariots": 22,
+      "horse": 30,
+      "elephants": 4,
+      "banners": 12
+    },
+    "stages": {
+      "oath": "form",
+      "screen": "advance",
+      "the_axes": "clash",
+      "bhima": {
+        "state": "push",
+        "own_morale": 80
+      },
+      "the_boy": {
+        "state": "hold",
+        "volleys": "hero"
+      },
+      "mercy": "hold",
+      "arjuna": {
+        "state": "fall_back",
+        "foe_morale": 85
+      },
+      "dusk": "withdraw"
+    }
+  },
   "rewards": {
     "nishka": 12,
     "xp": 650,
@@ -1041,5 +1235,20 @@
       "kind": "design",
       "note": "Places: loc_kaurava_camp = settlement kaurava_camp; loc_field_kaurava_front = the Kaurava front line before kaurava_camp; loc_field_pandava_front = the Pandava front line before pandava_camp; loc_field_middle = the middle of the field near poi kshetra_view; loc_field_south_flank = the south of the field where the Samshaptakas fight (all region kurukshetra)."
     }
-  ]
+  ],
+  "fail_tips": {
+    "the_boy_lost": {
+      "en": "Go now. Arrows fall where you stand.",
+      "hi": "अभी जाओ। खड़े रहोगे तो बाण गिरेंगे।"
+    },
+    "mahout_dead": {
+      "en": "Stay by the mahout.",
+      "hi": "महावत के पास रहो।"
+    },
+    "deserted": {
+      "en": "Stay near your patti.",
+      "hi": "अपनी पत्ति के पास रहो।"
+    }
+  },
+  "est_minutes": 12
 }
