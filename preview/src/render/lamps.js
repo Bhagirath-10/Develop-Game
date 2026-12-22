@@ -6,16 +6,14 @@
 //                a pixel (lights_fragment_end below), so forty lamps cost what one costs, and by day nothing: walls, people
 //                and the road are lit warm from the lamp's side.  Painted anew when he has walked 6 m, and a few times a
 //                second while somebody carries a flame near
-//   the flames   one draw: a small tongue of flame and its glow in the air for every fire within 170 m, as quads
-//   the stands   one draw: a lamp on a turned wooden stand at the doors and stalls, a taller one at the gates and shrines
+//   the flames   one draw: a small tongue of flame and its glow in the air for every fire within 170 m, as quads; with it,
+//                in the same draw, the turned wooden stands of the lamps at doors and stalls, taller ones at gates and shrines
 //
 // Where: the things the world already has (placements.json: hearths, stalls, shrines, the pots by the house doors, the
 // gates; the land's towns and camps, src/land/towns.js) and whatever else burns in the scene (burning.js).
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { PH_SHADER, phoneUniforms } from './phone.js';
 import { burning } from './burning.js';
-import { staticMaterial } from '../materials.js';        // (the stands' own shader is the one of the land's houses: no new one)
 
 const N = 128, SPAN = 128, HY = 12;      // texels, metres, the height range up and down (m)
 class LampPicture extends THREE.DataTexture { clone() { return this; } }        // (three.js copies a material's uniforms: never this one)
@@ -60,54 +58,66 @@ const KIND = {
   hand: { r: 6.5, p: 0.66, y: 0, f: 0, g: 0 }, torch: { r: 9.5, p: 0.9, y: 0, f: 0, g: 2.2 },
 };
 const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
-const FILL = 0.34, SEEN = 170, CELL = 48, MAX = 220, STANDS = 72;
+const FILL = 0.34, SEEN = 170, CELL = 48, MAX = 220, STAND = 75;
 
 export class LampField {
   // o: { scene, world(), game(), land(), looks }
   constructor(o) {
-    Object.assign(this, o); this.sites = new Map(); this.near = []; this.live = []; this.at = null; this.t = 0; this.scanT = 0; this.paintT = 0; this.level = 0; this.ms = 0; this.counts = { lamps: 0, stands: 0, live: 0 };
+    Object.assign(this, o); this.sites = new Map(); this.near = []; this.live = []; this.at = null; this.t = 0; this.scanT = 0; this.paintT = 0; this.level = 0; this.ms = 0; this.counts = { lamps: 0, live: 0 };
     this.I = new Float32Array(N * N); this.X = new Float32Array(N * N); this.Z = new Float32Array(N * N); this.H = new Float32Array(N * N); this.base = [this.I, this.X, this.Z, this.H].map((a) => a.slice());
-    this.flames = this.makeFlames(); this.stands = this.makeStands();        // (in the scene from the first night on: their shaders are not made at the start)
+    this.flames = this.makeFlames();        // (in the scene from the first night on: its shader is not made at the start)
   }
   makeFlames() {
-    const q = new THREE.InstancedBufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); q.setIndex([0, 1, 2, 0, 2, 3]);
+    const Q = (k) => [-1, -1, k, 1, -1, k, 1, 1, k, -1, 1, k];           // z: 0 the flame, 1 the stand under it
+    const q = new THREE.InstancedBufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute([...Q(1), ...Q(0)], 3)); q.setIndex([0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7]);
     this.fa = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 4), 4); this.fb = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 4), 4); this.fa.setUsage(THREE.DynamicDrawUsage); this.fb.setUsage(THREE.DynamicDrawUsage);
-    q.setAttribute('at', this.fa); q.setAttribute('kind', this.fb); q.instanceCount = 0;           // at: x, y, z, how bright; kind: flame size, glow size, phase, 0
+    q.setAttribute('at', this.fa); q.setAttribute('kind', this.fb); q.instanceCount = 0;           // at: x, y, z, how bright; kind: flame size, glow size, phase, the stand's height (0: none)
     const m = new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, uniforms: { time: { value: 0 }, level: { value: 0 }, ...phoneUniforms() },
+      // (the fire adds its light to the picture, alpha 0; the stand covers it, alpha 1)
+      transparent: true, depthWrite: false, blending: THREE.NormalBlending, premultipliedAlpha: true, fog: false, uniforms: { time: { value: 0 }, level: { value: 0 }, ...phoneUniforms() },
       vertexShader: /* glsl */ `
-        uniform float time; attribute vec4 at; attribute vec4 kind; varying vec2 vQ; varying vec4 vK; varying float vT;
+        uniform float time; attribute vec4 at; attribute vec4 kind; varying vec2 vQ; varying vec4 vK; varying float vT; varying vec2 vS;
         void main() {
-          vec4 mv = viewMatrix * vec4(at.xyz, 1.0); float d = length(mv.xyz);
+          vec4 mv = viewMatrix * vec4(at.xyz, 1.0); float d = length(mv.xyz); vS = vec2(0.0); vT = time * 6.0 + kind.z;
+          if (position.z > 0.5) {
+            float H = kind.w, W = H > 1.5 ? 0.27 : 0.17, a = 1.0 - smoothstep(${(STAND * 0.8).toFixed(1)}, ${STAND.toFixed(1)}, d);
+            if (H <= 0.0 || a <= 0.0) { gl_Position = vec4(0.0, 0.0, 2.0, 1.0); vQ = vec2(0.0); vK = vec4(0.0, 1.0, 0.0, 1.0); return; }
+            float h = (position.y * 0.5 + 0.5) * H; mv = viewMatrix * vec4(at.x, at.y - H + h, at.z, 1.0); mv.x += position.x * W;
+            vQ = vec2(position.x * W, h); vS = vec2(H, a); vK = vec4(0.0, 1.0, at.w, 1.0); gl_Position = projectionMatrix * mv; return;
+          }
           float fl = 1.0 + 0.10 * sin(time * 9.1 + kind.z) + 0.07 * sin(time * 17.3 + kind.z * 2.3);
           // far off a flame keeps a size that can be seen: a point of light down the street
           float s = max(kind.y * (0.93 + 0.07 * fl), d * 0.012);
           mv.xyz *= 1.0 - min(0.55, d * 0.4) / max(d, 0.01);           // (a little towards the eye: the wall behind does not cut the glow)
-          mv.xy += position.xy * s; vQ = position.xy * s; vK = vec4(kind.x, s, at.w * smoothstep(${SEEN.toFixed(1)}, ${(SEEN * 0.7).toFixed(1)}, d), fl); vT = time * 6.0 + kind.z;
+          mv.xy += position.xy * s; vQ = position.xy * s; vK = vec4(kind.x, s, at.w * smoothstep(${SEEN.toFixed(1)}, ${(SEEN * 0.7).toFixed(1)}, d), fl);
           gl_Position = projectionMatrix * mv;
         }`,
       fragmentShader: /* glsl */ `
-        uniform float level; varying vec2 vQ; varying vec4 vK; varying float vT;
+        uniform float level; varying vec2 vQ; varying vec4 vK; varying float vT; varying vec2 vS;
         ${PH_SHADER}
         void main() {
-          float r = length(vQ) / vK.y; if (r >= 1.0) discard;
-          float g = 1.0 - r; vec3 c = vec3(1.0, 0.46, 0.14) * (0.16 * g * g + 0.42 * pow(g, 7.0));
-          // the tongue: wide at the foot, drawn out to a point that leans in the air
-          if (vK.x > 0.0) { vec2 p = vQ / vK.x; p.y = p.y / vK.w + 0.35; p.x += 0.10 * sin(vT) * max(p.y, 0.0);
-            float w = 0.34 * sqrt(max(p.y + 0.28, 0.0)) * (1.0 - smoothstep(0.0, 1.25, p.y)); float e = 1.0 - smoothstep(w * 0.45, w, abs(p.x));
-            c += mix(vec3(3.4, 1.9, 0.62), vec3(2.6, 0.85, 0.16), smoothstep(0.0, 0.9, p.y)) * e * step(-0.28, p.y) * step(p.y, 1.25); }
-          gl_FragColor = vec4(c * vK.z * level, 1.0);
+          if (vS.x > 0.0) {
+            // the stand: a broad foot, a turned pole with a knot, the clay bowl; lit by its own flame from above
+            float k = vS.x > 1.5 ? 1.7 : 1.08, h = vQ.y / vS.x, x = abs(vQ.x) / k;
+            float r = h < 0.09 ? mix(0.15, 0.045, h / 0.09) : h < 0.86 ? 0.021 + 0.012 * (1.0 - h) + 0.02 * exp(-pow((h - 0.66) * 34.0, 2.0)) + 0.012 * exp(-pow((h - 0.3) * 40.0, 2.0)) : h < 0.985 ? mix(0.03, 0.112, sqrt((h - 0.86) / 0.125)) : 0.0;
+            float e = max(fwidth(x), 0.0005), a = (1.0 - smoothstep(r - e * 0.5, r + e * 0.5, x)) * min(1.0, r / e * 1.5) * vS.y; if (a <= 0.01) discard;
+            float n = sqrt(max(0.0, 1.0 - min(1.0, x * x / max(r * r, 1e-5)))), far = (1.0 - h) * vS.x;
+            vec3 col = vec3(0.24, 0.13, 0.065) * (vec3(0.035, 0.05, 0.085) * (0.4 + 0.6 * n) + vec3(1.0, 0.47, 0.155) * level * (0.35 + 0.65 * n) * (h > 0.86 ? 0.35 : 0.75 / (0.35 + far * far * 1.6)));
+            gl_FragColor = vec4(col * a, a);
+          } else {
+            float r = length(vQ) / vK.y; if (r >= 1.0) discard;
+            float g = 1.0 - r; vec3 c = vec3(1.0, 0.46, 0.14) * (0.16 * g * g + 0.42 * pow(g, 7.0));
+            // the tongue: wide at the foot, drawn out to a point that leans in the air
+            if (vK.x > 0.0) { vec2 p = vQ / vK.x; p.y = p.y / vK.w + 0.35; p.x += 0.10 * sin(vT) * max(p.y, 0.0);
+              float w = 0.34 * sqrt(max(p.y + 0.28, 0.0)) * (1.0 - smoothstep(0.0, 1.25, p.y)); float e = 1.0 - smoothstep(w * 0.45, w, abs(p.x));
+              c += mix(vec3(3.4, 1.9, 0.62), vec3(2.6, 0.85, 0.16), smoothstep(0.0, 0.9, p.y)) * e * step(-0.28, p.y) * step(p.y, 1.25); }
+            gl_FragColor = vec4(c * vK.z * level, 0.0);
+          }
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
         }`,
     });
     const o = new THREE.Mesh(q, m); o.name = 'night_flames'; o.frustumCulled = false; o.renderOrder = 6; o.visible = false; return o;
-  }
-  makeStands() {
-    const part = (g, hex, y) => { g = g.toNonIndexed(); g.translate(0, y, 0); g.deleteAttribute('uv'); const c = new THREE.Color(hex), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; };
-    const P = [part(new THREE.CylinderGeometry(0.05, 0.15, 0.09, 8), 0x5a3a20, 0.045), part(new THREE.CylinderGeometry(0.02, 0.032, 0.8, 6), 0x6a4526, 0.48), part(new THREE.CylinderGeometry(0.05, 0.02, 0.05, 7), 0x5a3a20, 0.7), part(new THREE.CylinderGeometry(0.105, 0.03, 0.075, 9), 0x9a5230, 0.915), part(new THREE.CylinderGeometry(0.09, 0.09, 0.004, 9), 0xd8903a, 0.95)];
-    const im = new THREE.InstancedMesh(mergeGeometries(P, false), staticMaterial('mud'), STANDS);
-    im.name = 'lamp_stands'; im.count = 0; im.visible = false; im.receiveShadow = true; im.castShadow = false; im.frustumCulled = true; return im;
   }
 
   // ---------------------------------------------------------------- where the fires are
@@ -183,8 +193,8 @@ export class LampField {
   // every frame.  p: the hero (scene), level: how much burns (looks.lampLevel), hour: the clock's
   update(dt, p, level, hour, night) {
     const t0 = performance.now(); this.t += dt; this.level = level; L1.y = night * FILL;
-    if (level <= 0.001) { if (this.flames.visible || L0.w) { this.flames.visible = this.stands.visible = false; L0.w = 0; this.at = null; } this.ms = 0; return; }
-    if (!this.flames.parent) this.scene.add(this.flames, this.stands);
+    if (level <= 0.001) { if (this.flames.visible || L0.w) { this.flames.visible = false; L0.w = 0; this.at = null; } this.ms = 0; return; }
+    if (!this.flames.parent) this.scene.add(this.flames);
     const org = this.world().origin, late = hour >= 22.5 || hour < 4, F = this.flames.material.uniforms; F.time.value = this.t % 1000; F.level.value = Math.min(1, level * 1.6);
     L0.w = Math.min(1, level * 1.25) * 1.9 * (1 + 0.025 * Math.sin(this.t * 8.3) + 0.02 * Math.sin(this.t * 13.7));
     this.scanT -= dt; if (this.scanT <= 0) { this.scanT = 1.1; this.scan(); }
@@ -197,7 +207,7 @@ export class LampField {
       this.todoT = this.t + 0.12;
       for (const a of this.base) a.fill(0);
       for (const x of this.near) if (x.d < SPAN * 0.62 && this.burns(x.s, level, late)) { const K = KIND[x.s.kind]; this.add(this.base, x.x, x.s.gy + K.y + 0.15, x.z, K.r, K.p); }
-      this.at = { x: p.x, z: p.z, o: org.x + ',' + org.y, tiles: this.world().tiles.size, late, level }; this.placeStands(late, level); paint = true;
+      this.at = { x: p.x, z: p.z, o: org.x + ',' + org.y, tiles: this.world().tiles.size, late, level }; paint = true;
     }
     // what is carried, and the flames of the story: their places now
     const carried = this.live, a = this.fa.array, b = this.fb.array; let k = 0, any = 0;
@@ -211,17 +221,12 @@ export class LampField {
     }
     if (now && (paint || any || this.hadAny)) { this.encode([this.I, this.X, this.Z, this.H]); this.hadAny = any > 0; }
     if (paint || k || this.hadK) {
-      for (const x of this.near) { if (k >= MAX) break; if (!this.burns(x.s, level, late)) continue; const K = KIND[x.s.kind], i = k++ * 4; a[i] = x.x; a[i + 1] = x.s.gy + K.y; a[i + 2] = x.z; a[i + 3] = 1; b[i] = K.f; b[i + 1] = K.g; b[i + 2] = x.s.ph; b[i + 3] = 0; }
+      for (const x of this.near) { if (k >= MAX) break; if (!this.burns(x.s, level, late)) continue; const K = KIND[x.s.kind], i = k++ * 4; a[i] = x.x; a[i + 1] = x.s.gy + K.y; a[i + 2] = x.z; a[i + 3] = 1; b[i] = K.f; b[i + 1] = K.g; b[i + 2] = x.s.ph; b[i + 3] = K.stand ? K.y - 0.04 : 0; }
       this.flames.geometry.instanceCount = k; this.fa.needsUpdate = this.fb.needsUpdate = true; this.hadK = any > 0;
     }
     this.flames.visible = this.flames.geometry.instanceCount > 0; this.counts.lamps = k || this.flames.geometry.instanceCount; this.counts.live = any;
     this.ms = this.ms * 0.95 + (performance.now() - t0) * 0.05;
   }
   state() { return { ...this.counts, ms: +this.ms.toFixed(3), todo: !!this.todo }; }
-  placeStands(late, level) {
-    let n = 0; const m = _m;
-    for (const x of this.near) { const K = KIND[x.s.kind]; if (!K.stand || x.d > 75 || n >= STANDS || !this.burns(x.s, level, late)) continue; m.makeScale(K.stand > 1 ? 1.7 : 1.08, K.stand * 1.05, K.stand > 1 ? 1.7 : 1.08); m.setPosition(x.x, x.s.gy, x.z); this.stands.setMatrixAt(n++, m); }
-    this.stands.count = n; this.stands.visible = n > 0; this.stands.instanceMatrix.needsUpdate = true; if (n) this.stands.computeBoundingSphere(); this.counts.stands = n;
-  }
 }
-const _v = new THREE.Vector3(), _m = new THREE.Matrix4();
+const _v = new THREE.Vector3();
