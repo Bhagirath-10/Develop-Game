@@ -95,26 +95,27 @@ async function run(name, opts) {
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...st, y: st.y - 40 }] }); await frames(2);
     const walk = await S();
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...st, y: st.y - 100 }] });
-    const s1 = await until('sprint with the stick past its ring', (s) => s.mode === 'sprint' && s.bala < 97);
-    sprintBala = s1.bala;
-    check('phone: the stick walks, past its ring it sprints and bala drains', walk.mode !== 'stand' && s1.mode === 'sprint' && s1.bala < 97, { walk: walk.mode, mode: s1.mode, bala: s1.bala, speed: s1.speed });
+    const s1 = await until('sprint with the stick past its ring', (s) => s.mode === 'sprint' && s.speed > 4);
+    await frames(6); const s2 = await S(); sprintBala = s2.bala;
+    check('phone: the stick walks, past its ring it sprints; running costs no bala (as in GTA)', walk.mode !== 'stand' && s1.mode === 'sprint' && s2.mode === 'sprint' && s2.bala >= 99, { walk: walk.mode, mode: s2.mode, bala: s2.bala, speed: s2.speed });
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   } else {
     await page.keyboard.down('KeyW'); await frames(2);
     await page.keyboard.down('ShiftLeft'); await frames(2);
     const run = await S();
     await page.keyboard.up('ShiftLeft'); await page.keyboard.down('ShiftLeft');          // a second tap, held: sprint (RDR2)
-    const s1 = await until('sprint (Shift tapped twice and held)', (s) => s.mode === 'sprint' && s.bala < 97);
-    sprintBala = s1.bala;
-    check('Shift held jogs, a second tap held sprints, bala drains', run.mode === 'run' && s1.mode === 'sprint' && s1.bala < 97, { run: run.mode, mode: s1.mode, bala: s1.bala, speed: s1.speed });
+    const s1 = await until('sprint (Shift tapped twice and held)', (s) => s.mode === 'sprint' && s.speed > 4);
+    await frames(6); const s2 = await S(); sprintBala = s2.bala;
+    check('Shift held jogs, a second tap held sprints; running costs no bala (as in GTA)', run.mode === 'run' && s1.mode === 'sprint' && s2.mode === 'sprint' && s2.bala >= 99, { run: run.mode, mode: s2.mode, bala: s2.bala, speed: s2.speed });
     await page.keyboard.up('ShiftLeft'); await page.keyboard.up('KeyW');
   }
   // (the breath waits 1 s of game time, then fills: wait for it frame by frame, up to a minute, rather than a fixed
   // number of frames; a slow runner's frame is 0.25 s of game time at most, a fast one's 0.02 s)
+  await E(() => window.__preview.hero.setBala(40));         // (spent by the special moves: a dodge, a heavy blow)
   const b0 = (await S()).bala; let b1 = b0; const bEnd = Date.now() + 60000 * (process.env.CI ? 3 : 1);
   // (on a slow runner it may be full again before it is first read: then it rose from where the sprint left it)
   while (b1 <= b0 && b0 < 100 && Date.now() < bEnd) { await frames(2); b1 = (await S()).bala; }
-  check('bala fills again at rest', b1 > b0 || (b0 >= 100 && sprintBala < 100), { sprint: sprintBala, before: b0, after: b1, why: b1 > b0 ? undefined : await E(() => { const h = window.__preview.hero._h, m = h.moves; return { restT: m.balaRestT, mode: m.mode, speed: h.state.speed, winded: m.winded, busy: !!h.acts.busy, riding: h.mount.riding, ctx: h.ctxNow, ui: window.__preview.ui.mode(), timeScale: h.timeScale, frames: window.__preview.frames, stick: h.input.stick && { on: h.input.stick.on, edge: h.input.stick.edge } }; }) });
+  check('bala fills again at rest', b1 > b0, { sprint: sprintBala, before: b0, after: b1, why: b1 > b0 ? undefined : await E(() => { const h = window.__preview.hero._h, m = h.moves; return { restT: m.balaRestT, mode: m.mode, speed: h.state.speed, winded: m.winded, busy: !!h.acts.busy, riding: h.mount.riding, ctx: h.ctxNow, ui: window.__preview.ui.mode(), timeScale: h.timeScale, frames: window.__preview.frames, stick: h.input.stick && { on: h.input.stick.on, edge: h.input.stick.edge } }; }) });
 
   // ---------------------------------------------------------------- 2. sneak lowers detection (the mission's stealth meter)
   step('sneak');
@@ -435,8 +436,14 @@ async function run(name, opts) {
   await E(() => window.__preview.hero.goToThing('pot')); await frames(3);
   if (touch) await tapBtn('context'); else await key('KeyF');
   await until('a pot in the hand', (x) => x.held === 'pot', 30000);
+  // (what lies under the finger and whether the game takes any button: one run in GitHub's queue kept the pot, cause unknown)
+  const look = () => E(() => { const w = window.__preview, g = w.game && w.game._game, b = document.querySelector('#hero-ui .hc-btn[data-hc="second"]'), r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, u = document.elementFromPoint(x, y);
+    return { word: b.innerText, on: b.classList.contains('on'), under: u && (u.dataset.hc || u.closest('.hc-btn')?.dataset.hc || u.id || u.className), locked: !!(g && g.inputLocked && g.inputLocked()), choice: !!(g && g.choice), ui: w.ui.mode(), body: document.body.className, crouch: w.hero.state().crouch }; });
+  const seen = [await look()];
   if (touch) await tapBtn('second'); else await key('KeyG');
+  seen.push(await look());
   s = await until('dropped', (x) => !x.held, 30000);
+  if (s.held) console.log('  the pot stays in the hand:', JSON.stringify([...seen, await look()]));
   check('drop it (G / Drop)', !s.held && s.carryLog.some((l) => l.startsWith('dropped')), s.carryLog);
 
   // ---------------------------------------------------------------- 12. performance with the controls on, and the Controls page
