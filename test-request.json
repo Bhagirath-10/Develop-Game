@@ -1,0 +1,57 @@
+{
+ "preview_run": "51016396781",
+ "tests": [
+  {
+   "name": "campaign",
+   "file": "test_campaign.mjs",
+   "env": {}
+  },
+  {
+   "name": "progress",
+   "file": "test_progress.mjs",
+   "env": {}
+  },
+  {
+   "name": "saves",
+   "file": "test_saves.mjs",
+   "env": {}
+  },
+  {
+   "name": "screens",
+   "file": "test_screens.mjs",
+   "env": {}
+  },
+  {
+   "name": "economy",
+   "file": "test_economy.mjs",
+   "env": {}
+  },
+  {
+   "name": "jobs",
+   "file": "test_jobs.mjs",
+   "env": {}
+  },
+  {
+   "name": "patra",
+   "file": "test_patra.mjs",
+   "env": {}
+  },
+  {
+   "name": "heat",
+   "file": "test_heat.mjs",
+   "env": {}
+  },
+  {
+   "name": "text",
+   "file": "test_text.mjs",
+   "env": {}
+  },
+  {
+   "name": "acting-phone",
+   "file": "test_acting.mjs",
+   "env": {
+    "ACTING_PARTS": "phone"
+   }
+  }
+ ]
+}
