@@ -81,7 +81,7 @@ export const CONTRACTS = {
   escort: { en: 'Escort the carts', hi: 'काफ़िले की रक्षा', bandits: 2, perPlayer: 1, pay: 9, waves: 2 },
   defend: { en: 'Guard the village', hi: 'गाँव की रक्षा', bandits: 2, perPlayer: 1, pay: 8, waves: 3 },
 };
-export const BANDIT = { hp: 60, yieldAt: 16, speed: 3.2, reach: 1.7, gapS: 1.7, dmg: 7, sight: 45, bindM: 2.4, captureBonus: 2 };
+export const BANDIT = { hp: 60, yieldAt: 25, speed: 3.2, reach: 1.7, gapS: 1.7, dmg: 7, sight: 45, bindM: 2.4, captureBonus: 2 };
 export const DOWN = { reviveM: 2.5, reviveS: 2, alone: 20 };      // a fallen ally is raised by a friend (or rises alone)
 
 // quick words (no free text: nothing to moderate) and the gestures they go with

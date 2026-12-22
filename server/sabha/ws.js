@@ -21,7 +21,6 @@ export class Socket extends EventEmitter {
   data(d) {
     this.seen = Date.now();
     this.buf = this.buf.length ? Buffer.concat([this.buf, d]) : d;
-    if (this.buf.length > this.maxBytes * 2 + 64) return this.close(1009, 'too big');
     while (this.open) {
       const b = this.buf; if (b.length < 2) return;
       const fin = (b[0] & 0x80) !== 0, rsv = b[0] & 0x70, op = b[0] & 0x0f, masked = (b[1] & 0x80) !== 0;

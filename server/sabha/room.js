@@ -112,7 +112,9 @@ export class Room {
   }
   travel(p, m) {
     const to = this.spots[m.to]; if (!to) return this.no(p.id, 'travel', 'where');
-    if (this.busy(p)) return this.no(p.id, 'travel', 'busy');
+    // in a contract he may go straight to where it is (the start of the escort, the banyan, the festival ground)
+    const own = this.contract && this.contract.team.has(p.id) && m.to === this.contract.kind && !p.duel;
+    if (this.busy(p) && !own) return this.no(p.id, 'travel', 'busy');
     const now = this.now(); if (now - p.travelT < MOVE.travelGapS * 1000) return this.no(p.id, 'travel', 'soon');
     p.travelT = now; p.placed = false; p.budget = 0;
     const a = this.rand() * Math.PI * 2;
