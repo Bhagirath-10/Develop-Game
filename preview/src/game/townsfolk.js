@@ -12,6 +12,7 @@ import { applyPose, track, skipped } from './player/body.js';
 import { ACTS } from './acting_acts.js';
 import { makeProp } from './acting_props.js';
 import { onHead } from './acting.js';
+import { seatOn } from './crown.js';
 import { NAMES_PLAIN } from './names_plain.js';
 
 // body: the built character (the first built of the list; the last one is the fallback of game/characters/scene_cast.json); colours: the clothes dyed (linear rgb, by material); hide: the meshes / materials put away
@@ -128,7 +129,7 @@ function props(n, W, want) {
     if (k === 'front') m.position.set(0.1, 0, id === 'hearth' ? 0.75 : 0.55);
     else {
       slot[k].updateWorldMatrix(true, false); const sc = new THREE.Vector3(); slot[k].getWorldScale(sc); m.scale.setScalar(1 / Math.max(1e-3, sc.x));
-      if (k === 'head') m.position.set(0, 0.24 / Math.max(1e-3, sc.x), 0); else m.rotation.set(0, 0, -Math.PI / 2);
+      if (k === 'head') seatOn(m, n.rig, Math.max(1e-3, sc.x)); else m.rotation.set(0, 0, -Math.PI / 2);
     }
     W.props[k] = m;
   }

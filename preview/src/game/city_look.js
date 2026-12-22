@@ -9,6 +9,7 @@
 // does not change his clothes at eleven metres.  The meshes' corners are shared by all copies; only the colours (3 bytes a
 // corner) and the list of triangles are a person's own, and they are written over, not made again, when he is dressed anew.
 import { seatAt } from './crown.js';
+import { underPicture } from './dye.js';
 import { MeshoptSimplifier } from 'meshoptimizer/simplifier';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -69,6 +70,7 @@ export function thinMesh(g, tris) { const ix = g.index; if (!ix) return g; let t
 function farRuns(rig) {
   const far = rig.far && rig.far.mesh; if (!far) return null;
   const pos = far.geometry.attributes.position, col = far.geometry.attributes.color; let runs = kits.get(pos); if (runs) return runs;
+  if (far.geometry.userData.runs) { runs = far.geometry.userData.runs.map((r) => ({ ...r })); kits.set(pos, runs); return runs; }       // (people.js wrote them down)
   runs = []; let start = 0;
   const parts = rig.far.hide.map((o) => ({ o, pos: o.geometry.attributes.position }));
   const find = (i) => {
@@ -162,8 +164,7 @@ export class Wardrobe {
   show(e, on) { if (on) { if (e.o.parent !== e.parent) e.parent.add(e.o); } else if (e.o.parent) e.o.parent.remove(e.o); }
   dye(m, base, d, k = 1) {
     if (!d) { m.color.copy(base); return; }
-    // (a woven cloth's picture is light grey to cream: the dye a little stronger under it)
-    m.color.setRGB(d[0], d[1], d[2]); m.color.multiplyScalar(m.map ? 1.55 * k : k);
+    m.color.setRGB(d[0], d[1], d[2]); if (m.map) underPicture(m, d); m.color.multiplyScalar(k);
   }
   // dress him: look = city_rules.js randomLook
   wear(look) {

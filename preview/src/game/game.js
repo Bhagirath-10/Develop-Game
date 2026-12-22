@@ -2,6 +2,7 @@
 // It gives the runner its services (world places, NPCs, props, inventory, HUD, clock, flags), plays the parts the
 // mission file leaves to the engine (walk-and-talk, the princes' watch, the archery minigame, Drona's test, cutscene
 // cameras), draws blips and the waypoint, and has hooks for the automatic test (window.__preview.game).
+import { dyeRig, dressOne } from './dye.js';
 import { makeMarker, poseMarker } from './marker.js';
 import * as THREE from 'three';
 import { Bus, MissionRunner, TriggerManager, MissionLog, flatM, textOf } from './mission.js';
@@ -405,10 +406,10 @@ class Game {
   async bodyFor(n, id) {
     const ch = this.manifest.characters.find((x) => x.id === id);
     const rig = await this.c.loadCharacter(this.c.base + ch.glb, ch.colours);
-    if (n.dye) rig.root.traverse((o) => {
-      if (!o.isMesh) return;
-      for (const m of Array.isArray(o.material) ? o.material : [o.material]) { const col = n.dye[(m.name || '').replace(/_(glb|game)$/, '').replace(/\.\d+$/, '')]; if (col && m.color) { m.color.setRGB(col[0], col[1], col[2]); if (m.map) { m.map = null; m.needsUpdate = true; } } }      // (the woven pattern has the old dye in it)
-    });
+    // his mission's or his part's dyes; an ordinary body worn by several people in town: another set for each (dye.js)
+    const b = !n.dye && cast.isBody(rig.bodyId) && cast.body(rig.bodyId);
+    if (b) dressOne(n, rig, b, n.id || n.npcId || id, [...this.npcs.values(), ...((this.c.walkers && this.c.walkers()) || [])].filter((x) => !x.pos || !n.pos || x.pos.distanceTo(n.pos) < 60));
+    else dyeRig(rig, n.dye);
     return rig;
   }
   wear(n, rig) { rig.root.position.y = -rig.footY; n.obj.add(rig.root); n.rig = rig; n.height = rig.height; }

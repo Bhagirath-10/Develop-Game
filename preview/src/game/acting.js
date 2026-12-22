@@ -15,7 +15,7 @@
 //      hammers, an archer holds his bow, a captive kneels bound, a wounded man clutches his side, the dead lie.
 // The acts themselves are acting_acts.js (clip + pose + ground + props), the props acting_props.js.  Phone first: a
 // person not posed this frame (src/render/crowd.js) is left alone; horses and chariots under people are capped.
-import { seatAt } from './crown.js';
+import { seatAt, seatOn } from './crown.js';
 import * as THREE from 'three';
 import { setClip, turnHead } from '../people.js';
 import { applyPose, track, skipped, MOVES } from './player/body.js';
@@ -262,7 +262,7 @@ export class Acting {
         if (id === 'basket' || id === 'pots') m.position.x = 0.1;
       } else {
         slot[k].updateWorldMatrix(true, false); const s = V(); slot[k].getWorldScale(s); m.scale.setScalar(1 / Math.max(1e-3, s.x));
-        if (k === 'head') m.position.set(0, 0.24 / Math.max(1e-3, s.x), 0);
+        if (k === 'head') seatOn(m, n.rig, Math.max(1e-3, s.x));
         else m.rotation.set(0, 0, -Math.PI / 2);            // up from the fist (weapons.js HAND)
       }
       a.props[k] = { id, mesh: m };

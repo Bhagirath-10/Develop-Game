@@ -200,6 +200,20 @@ if (PARTS.includes('page')) {
       return { same_mesh: a[0].geometry === b[0].geometry, own_bones: a[0].skeleton !== b[0].skeleton, own_dye: a[0].material !== b[0].material, kept: window.__preview.bodies && window.__preview.bodies.kept }; });
     check('two alike share their meshes and have their own bones and dyes', share && share.same_mesh && share.own_bones && share.own_dye, share);
   }
+  if (k === 1) {
+    // what is carried on the head stands on the head: on hair, turban, veil and bald, standing and walking
+    const ids = ['b_townswoman_1', 'o_bahu', 'p_vasanti', 'arjuna', 'kripa', 'b_old_woman'].filter((id) => built.has(id));
+    await E((ids) => { const g = window.__preview.game._game; for (const n of [...g.npcs.values()]) if (/^line_/.test(n.id)) g.despawnNpc(n.id); const y = g.state.yaw, o = g.sys.specFor;
+      ids.forEach((c, i) => { g.sys.specFor = () => ({ char: c }); try { g.spawnNpc({ npcId: 'npc_' + c, model: 'water_carrier', entityId: 'line_pot' + i }); } finally { g.sys.specFor = o; } const n = g.npcs.get('line_pot' + i), h = g.heroF0(), d = 2.6, x = (i - 2.5) * 0.85; h.x += Math.sin(y) * d - Math.cos(y) * x; h.z += Math.cos(y) * d + Math.sin(y) * x; g.placeNpc(n, g.onGround(h)); n.yaw = y + Math.PI; n.obj.rotation.y = n.yaw; }); }, ids);
+    await P.page.waitForFunction((k) => { const g = window.__preview.game._game; return [...Array(k).keys()].every((i) => { const n = g.npcs.get('line_pot' + i); return n && n.loaded && n.act && n.act.props.head; }); }, ids.length, { timeout: 120000 * SLOW }).catch(() => {});
+    const gap = () => E((k) => [...Array(k).keys()].map((i) => { const n = window.__preview.game._game.npcs.get('line_pot' + i), p = n.act && n.act.props.head, m = p && (p.mesh || p); if (!m) return [n.charId, null]; const V = n.pos.constructor, v = new V(), at = m.getWorldPosition(new V()); n.obj.updateWorldMatrix(true, true); let lo = 1e9, hi = -1e9;
+      m.traverse((o) => { if (!o.isMesh) return; const q = o.geometry.attributes.position; for (let j = 0; j < q.count; j++) lo = Math.min(lo, v.fromBufferAttribute(q, j).applyMatrix4(o.matrixWorld).y); });
+      n.rig.root.traverse((o) => { if (!o.isSkinnedMesh || o.name === 'far_body' || !/^(mb_|human|hair|turban|veil)/i.test(o.name)) return; const q = o.geometry.attributes.position; for (let j = 0; j < q.count; j += 2) { o.getVertexPosition(j, v); v.applyMatrix4(o.matrixWorld); if (Math.hypot(v.x - at.x, v.z - at.z) < 0.06) hi = Math.max(hi, v.y); } });
+      return [n.charId, Math.round((lo - hi) * 1000)]; }), ids.length);
+    await P.drawn(3); const stand = await gap(); await shot('pots.png', 'water pots: ' + ids.join(', '));
+    await E((k) => { for (let i = 0; i < k; i++) { const n = window.__preview.game._game.npcs.get('line_pot' + i); Object.defineProperty(n, 'speed', { get: () => 1.2, set() {}, configurable: true }); } }, ids.length); await P.drawn(8); const walk = await gap(); await shot('pots_walking.png', 'the same, walking');
+    check('a water pot stands on the head (between 3 cm into the hair and 1 cm over it), standing and walking', [...stand, ...walk].every(([, mm]) => mm !== null && mm <= 10 && mm >= -40), { stand_mm: stand, walk_mm: walk });
+  }
   // a name only over a body that can be seen: three foes whose bodies come late, then one behind a wall
   if (k === 1) {
     const lab = await E(async () => {
@@ -242,6 +256,20 @@ if (PARTS.includes('phone')) {
   const PHONE = { ...playwright.devices['Pixel 7 landscape'] };
   const P = await open(`http://127.0.0.1:${server.address().port}/`, PHONE, { fn: (packs) => { window.__packsIn = false; window.RathayugaContent = { state: () => JSON.stringify({ online: window.__packsIn, packs: packs.map((id) => ({ id, state: window.__packsIn ? 'ready' : 'waiting', got: 0, bytes: 1 })) }) }; }, arg: sp.packs.map((p) => p.id) });
   const { E, shot } = P;
+  // what every new player sees first: the packs are not in yet and everybody shares four bodies, so the cloth differs
+  await E(LINE, [...Array(16).keys()].map((i) => ({ npcId: ['npc_a_townswoman', 'npc_a_vendor_f', 'npc_a_townsman'][i % 3], model: ['townswoman', 'vendor_f', 'townsman'][i % 3], localId: 'f' + i })));
+  await shot('phone_first.png', 'sixteen people on the phone before any pack is in');
+  const cloth = await E(() => { const g = window.__preview.game._game, out = [], cv = document.createElement('canvas'); cv.width = cv.height = 32; const c2 = cv.getContext('2d', { willReadFrequently: true }), mean = new Map();
+    const pic = (t) => { if (!t || !t.image) return [1, 1, 1]; if (!mean.has(t.image)) { c2.clearRect(0, 0, 32, 32); c2.drawImage(t.image, 0, 0, 32, 32); const d = c2.getImageData(0, 0, 32, 32).data, s = [0, 0, 0]; let k = 0; for (let i = 0; i < d.length; i += 4) { if (d[i] + d[i + 1] + d[i + 2] <= 24) continue; for (let j = 0; j < 3; j++) s[j] += (d[i + j] / 255) ** 2.2; k++; } mean.set(t.image, s.map((v) => v / Math.max(1, k))); } return mean.get(t.image); };
+    for (const n of g.npcs.values()) { if (!/^line_/.test(n.id) || !n.rig) continue; const r = { body: n.rig.bodyId, near: null, far: null };
+      n.rig.root.traverse((o) => { if (!o.isMesh) return; if (o.name === 'far_body') { const q = (o.geometry.userData.runs || []).find((x) => x.mat === 'Dhoti'), a = o.geometry.attributes.color; if (q) { r.far = [0, 0, 0]; for (let v = q.v0; v < q.v1; v++) for (let k = 0; k < 3; k++) r.far[k] += a.array[v * 3 + k] / (q.v1 - q.v0); } return; }
+        for (const m of [].concat(o.material)) if (/^Dhoti/.test(m.name) && !r.near) { const p = pic(m.map); r.near = [m.color.r * p[0], m.color.g * p[1], m.color.b * p[2]]; } });
+      out.push(r); } return out; });
+  // (as the eye sees them: the difference of the square roots)
+  const apart = (x, y) => Math.hypot(...[0, 1, 2].map((k) => Math.sqrt(x[k]) - Math.sqrt(y[k])));
+  const sameBody = cloth.flatMap((x, i) => cloth.slice(i + 1).filter((y) => y.body === x.body && x.near && y.near).map((y) => apart(x.near, y.near)));
+  check('before the packs are in, no two in ten people of one body wear the same colour of cloth', cloth.length === 16 && sameBody.length > 10 && sameBody.filter((d) => d < 0.08).length <= sameBody.length * 0.12, { pairs: sameBody.length, alike: sameBody.filter((d) => d < 0.08).length, bodies: [...new Set(cloth.map((x) => x.body))] });
+  check('a person far away wears the same colours as close by', cloth.every((x) => !x.near || (x.far && apart(x.near, x.far) < 0.16)), cloth.filter((x) => x.near && !(x.far && apart(x.near, x.far) < 0.16)).slice(0, 4));
   const who = ['krishna', 'draupadi', 'karna', 'shalya'].filter((id) => built.has(id));
   const a = await E(LINE, who.map((char) => ({ char }))); await shot('phone_before.png', 'their own bodies are still being downloaded');
   const like = a.every((x) => x.rig && x.wants === x.want);

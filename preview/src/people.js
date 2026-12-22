@@ -149,7 +149,7 @@ function mergeSkinned(root) {
 // them, so the skin weights stay right) and the colour of its material and picture as a vertex colour; hair cards,
 // lashes, brows, eyes and other bits under 16 cm are left out (a pixel or two at that size).
 const _avg = new Map();
-function averageColour(m) {
+export function averageColour(m) {
   const c = (m.color ? m.color.clone() : new THREE.Color(1, 1, 1));
   const t = m.map; if (!t || !t.image) return c;
   let a = _avg.get(t.uuid);
@@ -202,7 +202,7 @@ async function farBody(root) {
     return Math.max(size.x, size.y, size.z) >= 0.16;
   });
   if (!parts.length) return null;
-  const P = [], N = [], SI = [], SW = [], C = [], I = [];
+  const P = [], N = [], SI = [], SW = [], C = [], I = [], runs = [];
   let base = 0;
   for (const o of parts) {
     const g = o.geometry, pos = g.attributes.position, nor = g.attributes.normal, si = g.attributes.skinIndex, sw = g.attributes.skinWeight;
@@ -217,6 +217,7 @@ async function farBody(root) {
       try { const [lod] = MeshoptSimplifier.simplify(idx, F, 3, Math.max(least, Math.floor((n * keep) / 3)) * 3, RQ.low ? 0.04 : 0.02, []); if (lod && lod.length >= 3) idx = lod; } catch { /* keep all */ }
     }
     const remap = new Map(); const col = averageColour(o.material);
+    const v0 = base;
     for (const v of idx) {
       if (!remap.has(v)) {
         remap.set(v, base + remap.size);
@@ -227,9 +228,10 @@ async function farBody(root) {
       I.push(remap.get(v));
     }
     base += remap.size;
+    if (base > v0) runs.push({ v0, v1: base, mat: baseName(o.material), name: (o.userData && o.userData.name) || o.name || '', c: [col.r, col.g, col.b] });          // (which corners are the skirt's, the skin's: dye.js)
   }
   if (!I.length) return null;
-  const geo = new THREE.BufferGeometry();
+  const geo = new THREE.BufferGeometry(); geo.userData.runs = runs;
   geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
   geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(SI, 4)); geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(SW, 4));
   geo.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); geo.setIndex(I);

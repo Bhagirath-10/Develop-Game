@@ -32,6 +32,7 @@ import { TownLife } from './game/townlife.js';
 import { audio } from './audio/audio.js';
 import { registerOffline } from './ui/offline.js';       // the service worker: plays offline after the first load (doc 18 MO5)
 import { cast } from './game/cast.js';
+import { dressOne } from './game/dye.js';
 import { content } from './ui/content.js';                // the phone app's first pack and the rest it downloads (doc 18 MO4)
 import { contentChip } from './ui/content_chip.js';
 
@@ -53,6 +54,7 @@ api.content = () => ({ ...content.state(), world: world ? { tiles: [...world.til
 async function loadCharacter(url, colours) {
   const use = content.bodyUrl(url, manifest, BASE); const of = (u) => manifest.characters.find((c) => BASE + c.glb === u);
   const rig = await loadBody(use, use === url ? colours : (of(use) || {}).colours);
+  rig.bodyId = (of(use) || {}).id || null;
   if (use !== url) rig.wants = (of(url) || {}).id || null;          // his own body is still to come (src/game/swap.js)
   return rig;
 }
@@ -412,6 +414,7 @@ async function boot() {
 function placePeople(npcRigs, others, startPos, startYaw) {
   let list = npcRigs.map((rig, i) => ({ rig, c: others[i] })).filter((x) => x.rig);
   for (const x of list) dress(x.rig, x.c);                  // plain clothes, a boy's size (townsfolk.js)
+  for (const x of list) if (x.rig.wants && cast.isBody(x.rig.bodyId)) dressOne(x, x.rig, cast.body(x.rig.bodyId), x.c.id, list);      // (their own bodies are still to come: several in one body)
   // the townsfolk stand in their own groups (the market, the smithy, the fire, a doorway)
   const byGroup = []; for (const x of list) { const k = x.c.town ? x.c.town.group : 0; (byGroup[k] = byGroup[k] || []).push(x); }
   const folk = list.length && list.every((x) => x.c.town);
