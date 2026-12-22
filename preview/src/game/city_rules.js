@@ -6,7 +6,7 @@
 // ---------------------------------------------------------------- how many are out
 // the share of the people out at an hour (population.json's idea for a capital's streets: full at the morning market and
 // before dusk, thin at midday, a few with lamps at night)
-const HOURS = [[0, 0.22], [4, 0.25], [5, 0.55], [6.5, 1], [11, 1], [12.5, 0.75], [15, 0.75], [16.5, 1], [19, 0.9], [20, 0.5], [22, 0.3], [24, 0.22]];
+const HOURS = [[0, 0.3], [4, 0.32], [5, 0.55], [6.5, 1], [11, 1], [12.5, 0.75], [15, 0.75], [16.5, 1], [19, 0.9], [20, 0.5], [22, 0.36], [24, 0.3]];
 export function density(hour) {
   const h = ((hour % 24) + 24) % 24;
   for (let i = 0; i < HOURS.length - 1; i++) { const [a, x] = HOURS[i], [b, y] = HOURS[i + 1]; if (h <= b) return x + (y - x) * ((h - a) / (b - a)); }
@@ -105,8 +105,8 @@ export function lookFor(body, cls, others, r = Math.random, tries = 14) {
 // who: the classes that do it; at: the kind of place (null: walks the street); w: how often, by day; night: at night;
 // morning: times w before noon; speed (m/s); load: what he carries (city_look.js); max: at most so many at once
 export const ROLES = {
-  stroll:   { who: ['man', 'woman', 'old'], w: 2.2, night: 1, speed: [1.0, 1.3] },
-  hurry:    { who: ['man', 'woman'], w: 0.9, night: 0.6, speed: [1.5, 1.75], max: 2 },
+  stroll:   { who: ['man', 'woman', 'old'], w: 2.2, night: 0.5, speed: [1.0, 1.3] },
+  hurry:    { who: ['man', 'woman'], w: 0.9, night: 0.3, speed: [1.5, 1.75], max: 2 },
   water:    { who: ['woman'], w: 2.2, morning: 1.5, night: 0, speed: [0.95, 1.15], load: 'pot' },
   basket:   { who: ['woman', 'man'], w: 1.5, morning: 1.5, night: 0, speed: [1.0, 1.2], load: 'basket' },
   porter:   { who: ['man'], w: 1.8, morning: 1.3, night: 0.1, speed: [1.0, 1.2], load: 'sack' },
@@ -153,12 +153,15 @@ export function roleFor(cls, { hour = 10, have = {}, places = new Set(), animals
 // the room a thing takes on the street (m from its middle)
 const PROP_R = { water_pot: 0.25, pot_stack: 0.3, storage_jar: 0.45, pot_group: 0.65, grain_basket: 0.35, basket_stack: 0.6, winnowing_tray: 0.35, charpai: 0.95, stool: 0.25, mortar_pestle: 0.5, grindstone: 0.5, hearth: 0.65,
   firewood_stack: 0.7, cloth_line: 1.6, dung_cakes_drying: 0.6, dung_cake_stack: 0.85, dung_wall: 0.9, straw_heap: 1.9, grain_drying_mat: 1.5, sacks: 0.8, fodder_trough: 0.8, water_trough: 1.0, tether_post: 0.8, hitching_rail: 1.6,
-  chicken_coop: 0.65, fence_wattle: 1.3, fence_rail: 1.3, well: 2.2, shrine: 0.7, tree_platform: 2.15, cart_solid: 2.2, cart_spoked: 2.2, yoke: 0.8, stall_pottery: 2.0, stall_cloth: 1.9, stall_vegetables: 1.9, stall_metalware: 1.9,
+  chicken_coop: 0.65, fence_wattle: 1.3, fence_rail: 1.3, well: 1.85, shrine: 0.7, tree_platform: 2.15, cart_solid: 2.2, cart_spoked: 2.2, yoke: 0.8, stall_pottery: 2.0, stall_cloth: 1.9, stall_vegetables: 1.9, stall_metalware: 1.9,
   archery_target: 0.8, weapon_rack: 0.9, cow: 1.2, bullock: 1.3, calf: 0.8, goat: 0.65, dog: 0.5, chicken: 0.2, horse: 1.3 };
+// the long ones as boxes that lie as they are turned: [x0, y0, x1, y1] about their middle (game/world/life.json)
+const PROP_BOX = { stall_pottery: [-2.0, -1.6, 2.0, 1.3], stall_cloth: [-1.85, -1.6, 1.85, 1.3], stall_vegetables: [-1.85, -1.6, 1.85, 1.3], stall_metalware: [-1.85, -1.6, 1.85, 1.3], charpai: [-0.98, -0.47, 0.98, 0.47],
+  cart_solid: [-1.05, -3.27, 1.05, 1.37], cart_spoked: [-1.05, -3.27, 1.05, 1.37], fence_wattle: [-1.3, -0.12, 1.3, 0.12], fence_rail: [-1.3, -0.12, 1.3, 0.12], cloth_line: [-1.7, -0.3, 1.7, 0.3], hitching_rail: [-1.6, -0.25, 1.6, 0.25] };
 const BUILD_R = { hut: 4, round_hut: 3.6, palace: 0, gate: 0 };
 export const CELL = 8, FAR = 4;              // the net's mesh (m), and the farthest a wall is looked for (m)
 const BIN = 8;
-// what stands in one tile: boxes [x0, y0, x1, y1] and discs [x, y, r], found by the 8 m square they reach into
+// what stands in one tile: boxes [x0, y0, x1, y1], turned boxes [x, y, cos, sin, x0, y0, x1, y1] and discs [x, y, r], found by the 8 m square they reach into
 export class Solids {
   constructor(boxes = [], discs = []) {
     this.bins = new Map(); this.n = boxes.length + discs.length;
@@ -176,9 +179,12 @@ export class Solids {
     const l = this.bins.get(Math.floor(x / BIN) * 100003 + Math.floor(y / BIN)); let d = FAR; if (!l) return d;
     for (const o of l) {
       let v;
-      if (o.length === 3 && ex !== undefined && Math.abs(o[0] - ex) < 0.01 && Math.abs(o[1] - ey) < 0.01) continue;
+      if (ex !== undefined && o.length !== 4 && Math.abs(o[0] - ex) < 0.01 && Math.abs(o[1] - ey) < 0.01) continue;
       if (o.length === 3) v = Math.hypot(o[0] - x, o[1] - y) - o[2];
-      else {
+      else if (o.length === 8) {
+        const px = x - o[0], py = y - o[1], a = px * o[2] + py * o[3], b = py * o[2] - px * o[3], dx = Math.max(o[4] - a, a - o[6]), dy = Math.max(o[5] - b, b - o[7]);
+        v = dx > 0 && dy > 0 ? Math.hypot(dx, dy) : Math.max(dx, dy);
+      } else {
         const dx = Math.max(o[0] - x, x - o[2]), dy = Math.max(o[1] - y, y - o[3]);
         v = dx > 0 && dy > 0 ? Math.hypot(dx, dy) : Math.max(dx, dy);
       }
@@ -197,7 +203,10 @@ export function* fillSolids(S, place, ox, oy) {
     if (++n % 20 === 0) yield;
   }
   for (const t of place.trees || []) { disc(ox + t.pos[0], oy + t.pos[1], 0.35 + 0.25 * (t.size || 1)); if (++n % 150 === 0) yield; }
-  for (const t of place.life || []) { disc(ox + t.pos[0], oy + t.pos[1], (PROP_R[t.id] ?? 0.6) + (t.type === 'animal' && /walk|trot/.test(t.clip || '') ? 1.5 : 0)); if (++n % 150 === 0) yield; }
+  for (const t of place.life || []) {
+    const b = t.type === 'prop' && PROP_BOX[t.id];
+    if (b) { const x = ox + t.pos[0], y = oy + t.pos[1], R0 = Math.hypot(Math.max(-b[0], b[2]), Math.max(-b[1], b[3])); S.put(x - R0, y - R0, x + R0, y + R0, [x, y, Math.cos(t.rot || 0), Math.sin(t.rot || 0), ...b]); if (++n % 150 === 0) yield; continue; }
+    disc(ox + t.pos[0], oy + t.pos[1], (PROP_R[t.id] ?? 0.6) + (t.type === 'animal' && /walk|trot/.test(t.clip || '') ? 1.5 : 0)); if (++n % 150 === 0) yield; }
   for (const s of place.dressSolids || []) disc(ox + s.x, oy + s.y, s.r);
 }
 export function solidsOf(place, ox, oy) { const S = new Solids(); for (const _ of fillSolids(S, place, ox, oy)); return S; }
@@ -222,9 +231,9 @@ export class StreetNet {
     this.cells.set(k, best); return best;
   }
   // the least room on the straight way
-  way(ax, ay, bx, by) {
+  way(ax, ay, bx, by, ex, ey) {
     const d = Math.hypot(bx - ax, by - ay), n = Math.max(1, Math.ceil(d / 0.8)); let m = FAR;
-    for (let i = 0; i <= n; i++) { const v = this.room(ax + (bx - ax) * i / n, ay + (by - ay) * i / n); if (v < m) { m = v; if (m < 0.3) return m; } }
+    for (let i = 0; i <= n; i++) { const v = this.room(ax + (bx - ax) * i / n, ay + (by - ay) * i / n, ex, ey); if (v < m) { m = v; if (m < 0.3) return m; } }
     return m;
   }
   next(n) {

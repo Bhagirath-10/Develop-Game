@@ -44,8 +44,8 @@ try {
     const f = C.frame.bind(C); C.frame = (dt) => {
       const before = new Map(C.live.map((n) => [n, n.obj.position.clone()])), fills = C.stat.fills, filling = C.t < C.fillUntil; f(dt); if (!W.on) return; W.n++; let k = 0;
       const fresh = filling || C.stat.fills !== fills || C.t < C.fillUntil;
-      for (const n of C.live) if (!before.has(n) && !fresh && !C.hidden(n.obj.position, 0.55)) W.pops.push(['in', n.c.id, n.role, +C.t.toFixed(1)]);
-      for (const [n, p] of before) if (!C.live.includes(n) && !fresh && !C.hidden(p, 0.55)) W.pops.push(['out', n.c.id, n.role, +C.t.toFixed(1)]);
+      for (const n of C.live) if (!before.has(n) && !fresh && !C.unseen(n.obj.position, n.sitting ? 0.95 : 1.75, 0.55)) W.pops.push(['in', n.c.id, n.role, +C.t.toFixed(1)]);
+      for (const [n, p] of before) if (!C.live.includes(n) && !fresh && !C.unseen(p, n.sitting ? 0.95 : 1.75, 0.55)) W.pops.push(['out', n.c.id, n.role, +C.t.toFixed(1)]);
       for (const n of C.live) {
         const p = n.obj.position, s = n.tl, o = s.post; if (!C.hidden(p, 0.4)) k++;
         const r = C.net.room(C.wx(p), C.wy(p), o ? o.ex : undefined, o ? o.ey : undefined); if (r < 0.12 && s.mode !== 'stay') W.inWall.push([n.c.id, n.role, s.mode, +r.toFixed(2), Math.round(C.wx(p)), Math.round(C.wy(p))]);

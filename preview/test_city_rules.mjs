@@ -4,7 +4,7 @@ import * as R from './src/game/city_rules.js';
 let failed = 0; const check = (what, ok, d) => { if (!ok) failed++; console.log(`${ok ? 'PASS' : 'FAIL'} ${what}${d !== undefined ? ' ' + JSON.stringify(d).slice(0, 400) : ''}`); };
 let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
 
-check('the morning is full, midday thinner, the night nearly empty', R.density(8) === 1 && R.density(13) < 0.8 && R.density(2) < 0.3 && R.density(23.9) < 0.3, [8, 13, 18, 21, 2].map((h) => +R.density(h).toFixed(2)));
+check('the morning is full, midday thinner, the night nearly empty', R.density(8) === 1 && R.density(13) < 0.8 && R.density(2) < 0.35 && R.density(23.9) < 0.35, [8, 13, 18, 21, 2].map((h) => +R.density(h).toFixed(2)));
 check('10 to 14 on a phone, fewer on slow ones, more on a desktop', R.budget({ phone: true, step: 0 }) >= 10 && R.budget({ phone: true, step: 0 }) <= 14 && R.budget({ phone: true, step: 2 }) < 8 && R.budget({ name: 'high' }) > 14);
 
 // the bodies of the phone's first pack: only ordinary people

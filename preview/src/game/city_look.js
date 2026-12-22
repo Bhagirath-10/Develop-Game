@@ -187,7 +187,7 @@ export class Wardrobe {
     if (m.parent !== b) {
       // set upright in the body's own frame as he stands in his rest pose, then left to the bone
       const root = this.rig.root, s = root.scale.clone(), q = root.quaternion.clone(); root.scale.set(1, 1, 1);
-      const p = this.rig.anim ? this.rest(b) : null;
+      const p = this.rest(b);
       b.add(m); m.matrixAutoUpdate = true;
       const M = p.clone().invert().multiply(new THREE.Matrix4().makeTranslation(this.bonePos.x, this.bonePos.y, this.bonePos.z)); M.decompose(m.position, m.quaternion, m.scale);
       root.scale.copy(s); root.quaternion.copy(q);
