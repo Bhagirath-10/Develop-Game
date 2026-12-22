@@ -75,7 +75,7 @@
   .g-objective { font-size: 17px; text-align: center; color: #fff; text-shadow: 0 1px 3px #000, 0 0 10px rgba(0,0,0,0.8); display: none; }
   .g-objective.on { display: block; } .g-objective.new { animation: gnew 1.2s; }
   .g-objective .t::before { content: ""; display: inline-block; width: 9px; height: 9px; background: var(--obj); transform: rotate(45deg); margin-right: 9px; vertical-align: 2px; }
-  .g-objective .d { color: var(--obj); font-variant-numeric: tabular-nums; }
+  .g-objective .d { color: var(--obj); font-variant-numeric: tabular-nums; white-space: nowrap; }
   #game-ui.cine .g-objective { display: none; }
   .g-sub { font-size: 21px; line-height: 1.35; text-align: center; color: #fff; text-shadow: 0 1px 3px #000, 0 0 12px rgba(0,0,0,0.9); max-width: 820px; display: none; }
   .g-sub.on { display: block; } .g-sub.far { display: none; }
@@ -573,7 +573,7 @@
   .g-next { display: none; align-items: center; gap: 8px; font-size: 15px; color: #fff; text-shadow: 0 1px 3px #000, 0 0 10px rgba(0,0,0,0.8); }
   .g-next.on { display: flex; }
   .g-next i { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; background: #e3a72f; color: #1b140d; font: 700 13px/1 system-ui; font-style: normal; border: 2px solid #1b140d; text-shadow: none; }
-  .g-next .d { color: #f3d08a; font-variant-numeric: tabular-nums; }
+  .g-next .d { color: #f3d08a; font-variant-numeric: tabular-nums; white-space: nowrap; flex: none; }      /* "· 1.2 km" never split over two lines */
   #game-ui.cine .g-next, body:has(.g-objective.on) .g-next { display: none; }
   .g-teaser { position: fixed; left: 16px; top: 34%; width: min(380px, 42vw); padding: 12px 16px 12px 16px; background: linear-gradient(90deg, rgba(14, 10, 6, 0.92), rgba(14, 10, 6, 0.75)); border-left: 3px solid #e3a72f;
               opacity: 0; transform: translateX(-24px); transition: opacity 0.5s, transform 0.5s; pointer-events: none; zoom: var(--hud); }

@@ -1160,6 +1160,7 @@ class Ui {
       // the cold open's fight: its state, and the end of it (as holding Skip does)
       fight: () => u.cold.fight.state(), fightResult: () => u.fightResult || null, skipFight: () => { if (u.cold.fight.on) u.cold.fight.finish('skipped'); return true; },
       saveTo: (slot) => u.saveTo(slot), loadSlot: (slot) => u.loadSlot(slot),      // the market test (test_economy.mjs): a save and its load
+      _quit: () => u.quitToTitle(),        // (test_realplay.mjs: when the pause menu cannot be reached)
       skipToPlay: () => { u.introToken = null; u.stack = []; u.closeMap(); u.showLoading(false); u.setMode('play'); u.fade.classList.remove('on'); },
     };
   }

@@ -43,6 +43,7 @@ function noteReached(n) { try { if (n > reachedChapter()) localStorage.setItem(s
 // campaign shows.  PREVIEW: every trigger type starts at its place (a runner's message, "talk to", "after the last
 // mission" are a blip at the giver's place); a story mission outside its hours starts at the start of its hours
 // (time passes, as a cut does); a new blip the player already stands in is not offered until he steps out of it.
+const STORYISH = new Set(['story', 'deed', 'prep']);
 export class CampaignTriggers extends TriggerManager {
   constructor(hub, runner, missions, campaign) { super(hub, runner, missions); this.campaign = campaign; }
   isAvailable(def) { return this.campaign.isShown(def.id); }
@@ -64,6 +65,9 @@ export class CampaignTriggers extends TriggerManager {
       if (!ok) continue;
       const d = this.ctxFor(def).playerDistanceTo(place);
       const inside = d !== null && d <= cam.startRadius(def);
+      // two blips on one spot (a side job at the story's giver, ch10's chamberlain): the story keeps the Start button
+      const cur = inside && this.offered && this.offered !== def.id ? (this.missions[this.offered] || this.runner.missions[this.offered]) : null;
+      if (cur && STORYISH.has(cur.kind) && !STORYISH.has(def.kind)) continue;
       if (inside && this.offered !== def.id && !this.declined.has(def.id)) {
         if (def.trigger?.ask_to_start === false) this.accept(def.id);
         else { this.offered = def.id; this.hub.bus.emit('MissionOffered', { missionId: def.id }); }

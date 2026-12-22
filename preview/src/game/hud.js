@@ -5,6 +5,7 @@ import { UI, NAMES, ITEMS, SKILLS, ORGS } from './text.js';
 import { startCard, renderFail } from './mission_card.js';     // the start card with minutes, the fail card that teaches
 import { nameHi } from './names_hi.js';
 import { keyCap, inputMode } from '../ui/padmode.js';
+import { subtitlePages, shortObjective } from './subpages.js';      // a long hint in pages, a long objective's last sentence
 
 const el = (tag, cls, parent, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; };
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -52,7 +53,7 @@ export class Hud {
   t(k) { return (UI[this.lang] && UI[this.lang][k]) || UI.en[k] || k; }
   // (the roster id without its one-letter group, s_ servants, a_ ambient, o_ office, x_ extras: npc_s_old_chamberlain is
   // "Old chamberlain", not "S old chamberlain")
-  name(id) { const n = NAMES[id]; return n ? (n[this.lang] ?? n.en) : (this.lang === 'hi' && nameHi(id)) || (id || '').replace(/^npc_(?:[a-z]_)*/, '').replace(/_(?:k|p|ip)$/, '').replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase()); }   // (no name of his own: from the id, in Hindi word by word, names_hi.js)
+  name(id) { const n = NAMES[id]; return n ? (n[this.lang] ?? n.en) : (this.lang === 'hi' && nameHi(id)) || (id || '').replace(/^(?:npc_|p_)(?:[a-z]_)*/, '').replace(/_(?:k|p|ip)$/, '').replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase()); }   // (no name of his own: from the id, in Hindi word by word, names_hi.js)
   item(id) { const n = ITEMS[id]; return n ? (n[this.lang] ?? n.en) : id; }
   setLang(l) {
     this.lang = l; document.documentElement.lang = l; this.root.classList.toggle('hi', l === 'hi');
@@ -65,7 +66,7 @@ export class Hud {
   // ---- runner services (IHud)
   setObjective(text, id) {
     this.render.objective = text;
-    this.objBox.innerHTML = text ? `<span class="t">${esc(text)}</span><span class="d"></span>` : '';
+    this.objBox.innerHTML = text ? `<span class="t">${esc(shortObjective(text))}</span><span class="d"></span>` : '';     // (a long one: what to do, subpages.js)
     this.objBox.classList.toggle('on', !!text);
     if (text) { this.objBox.classList.remove('new'); void this.objBox.offsetWidth; this.objBox.classList.add('new'); }
   }
@@ -86,8 +87,15 @@ export class Hud {
   showHint(text, secs = 5, key) {
     if (text && key && this.hintOnce && !this.hintOnce(key)) return;
     clearTimeout(this._hintT);
-    this.hintBox.textContent = text || ''; this.hintBox.classList.toggle('on', !!text);
-    if (text) this._hintT = setTimeout(() => this.hintBox.classList.remove('on'), secs * 1000 / (this.timeScale || 1));
+    // a long hint (the later chapters have hints of 30 words) in pages of a dozen words, one after the other (subpages.js)
+    const pages = text ? subtitlePages(text) : [''];
+    const show = (i) => {
+      this.hintBox.textContent = pages[i] || ''; this.hintBox.classList.toggle('on', !!text);
+      if (!text) return;
+      const s = pages.length > 1 ? Math.max(3, 1.2 + 0.32 * pages[i].split(/\s+/).length) : secs;
+      this._hintT = setTimeout(() => { if (i + 1 < pages.length) show(i + 1); else this.hintBox.classList.remove('on'); }, s * 1000 / (this.timeScale || 1));
+    };
+    show(0);
     this.lastHint = text;
   }
   showWarning(text, left) {
@@ -96,8 +104,14 @@ export class Hud {
     this.lastWarning = text || null;
   }
   // one toast at a time, short: a new one takes the old one's place (they never stack)
+  holdFeed(item) {
+    (this._held = this._held || []).push(item);
+    if (this._heldT) return;
+    this._heldT = setInterval(() => { if (document.getElementById('title2')) return; clearInterval(this._heldT); this._heldT = null; const l = this._held; this._held = []; for (const x of l) this.consequence(...x); }, 400);
+  }
   toast(text, secs = 2) {
     if (!text) return;
+    if (typeof document !== 'undefined' && document.getElementById('title2')) { this.holdFeed([esc(text), 'info', Math.max(2, secs), null]); return; }      // (a toast too, as a feed line after the card)
     clearTimeout(this._toastT);
     this.toastBox.textContent = '';
     const d = el('div', 'g-toastline', this.toastBox); d.textContent = text;
@@ -201,6 +215,9 @@ export class Hud {
   // one line of the feed: "+5 Dharma — you spared him" (kind: good, bad, event_blue, event_red, info)
   // key: a line of the same key still on screen is rewritten in place (no stack of "+2 Dharma" lines)
   consequence(html, kind = 'info', secs = 6, key) {
+    // the title card at the first ride out ("Hastinapura · Dawn", endcards.js OB2): a feed line ("Kirti 7%") waits
+    // until it has gone, then shows (it lay over the card)
+    if (typeof document !== 'undefined' && document.getElementById('title2')) { this.holdFeed([html, kind, secs, key]); return; }
     const old = key && [...this.feed.children].find((x) => x.dataset.key === key && !x.classList.contains('out'));
     if (old) { old.className = 'g-feedline ' + kind; old.innerHTML = html; this.feedLife(old, secs); this.lastConsequence = old.textContent; return; }
     const d = el('div', 'g-feedline ' + kind, null, html); if (key) d.dataset.key = key;

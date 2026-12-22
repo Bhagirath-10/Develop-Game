@@ -7,6 +7,7 @@
 // size and opacity (--touch-scale, --touch-op).  The touch stick and the look area are the 3D view's own touches
 // (main.js leaves them to this file).
 import * as THREE from 'three';
+import { inTopBand } from './labelzone.js';      // speech bubbles stay out of the HUD's top band
 import { W } from '../game/player/words.js';
 import { WHEEL_ORDER } from '../game/player/weapons.js';
 import { TalkUI } from './talk_ui.js';
@@ -501,7 +502,8 @@ export class Controls {
     const bs = [...h.social.bubbles.values()];
     while (this.bubbles.children.length < bs.length) el('div', 'hc-bubble', this.bubbles);
     while (this.bubbles.children.length > bs.length) this.bubbles.lastChild.remove();
-    bs.forEach((b, i) => { const e = this.bubbles.children[i]; const p = this.screen(b.a.head(_v).add(new THREE.Vector3(0, 0.45, 0))); e.style.display = p ? 'block' : 'none'; if (p) { e.style.left = p.x + 'px'; e.style.top = p.y + 'px'; } if (e.textContent !== b.text) e.textContent = b.text; });
+    // (a far one not in the top band: a witness's "Help! I saw it!" sat on the radar, and his subtitle says it too)
+    bs.forEach((b, i) => { const e = this.bubbles.children[i]; let p = this.screen(b.a.head(_v).add(new THREE.Vector3(0, 0.45, 0))); if (p && inTopBand(p.y) && b.a.pos(new THREE.Vector3()).distanceTo(this.h.state.pos) > 6) p = null; e.style.display = p ? 'block' : 'none'; if (p) { e.style.left = p.x + 'px'; e.style.top = p.y + 'px'; } if (e.textContent !== b.text) e.textContent = b.text; });
     if (this.trayOpen) this.trayN = (this.trayN || 0) + 1;          // frames the tray has been drawn open
     // the rest ten times a second
     if (now - this.tick < 100) return; this.tick = now;

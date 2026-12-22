@@ -370,7 +370,9 @@ function css() {
   .pfc .g-btn.replay { min-width: 120px; background: rgba(14, 10, 6, 0.6); border: 1px solid rgba(217, 164, 65, 0.6); color: var(--u-ink); }
   .g-card.mc.rp { border-color: rgba(200, 210, 220, 0.6); }
   @media (max-height: 500px) { .pfc-medal { grid-column: 1; margin: 2px 0; } .pfc-medal .md-coin { width: 36px; height: 36px; } .pfc-stars.md-list { margin: 2px 0; font-size: 13px; } .md-list li { padding: 3px 0; }
-    .pfc-same { grid-column: 2; grid-row: 1 / 5; align-self: center; } .md-list li > span { flex: 0 1 auto; } }
+    .pfc-same { grid-column: 2; grid-row: 1 / 5; align-self: center; } .md-list li > span { flex: 0 1 auto; }
+    /* a long medal ("Fight the first day without breaking a rule of fair war.") on two lines, not cut short */
+    .md-list li { padding: 2px 0; } .md-list li > span { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.2; } }
   /* the Journey: a coin by a done mission, Replay */
   .jy-ms li .md-coin { width: 20px; height: 20px; }
   .jy-rp { flex: none; min-height: 32px; padding: 4px 12px; border: 1px solid rgba(217, 164, 65, 0.5); border-radius: 999px; background: rgba(224, 173, 79, 0.1); color: var(--u-ink); font: 600 12px/1 var(--sans); letter-spacing: 0.06em; cursor: pointer; }

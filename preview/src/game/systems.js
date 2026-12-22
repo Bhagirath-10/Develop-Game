@@ -15,6 +15,8 @@ import * as THREE from 'three';
 import { flatM, isChase, routeEnd } from './mission.js';
 import { strawTarget } from './archery.js';
 import { mgw, reciteWord } from './minigame_words.js';
+import { audio } from '../audio/audio.js';
+import { rideRival, unrideRival } from './prop_looks.js';       // a race's rivals on chariots
 import { PlanCard } from './approach.js';      // the plan card of a mission's approaches (doc 18 MS9)
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -191,7 +193,15 @@ export class MissionWorld {
     if (t === 'hit_targets' || (t === 'minigame' && d.minigame === 'archery')) this.setupTargets(d);
     if (t === 'choose' && (P(d, 'from') ?? (d.target === 'approaches' || d.target === 'crew' ? d.target : null))) this.showBoard(d);
     if (t === 'wait' && P(d, 'switch_to')) this.boards.push({ kind: 'switch', objectiveId: d.id, hero: P(d, 'switch_to') });
-    if (t === 'defeat') for (const x of this.defeatEntities(d)) { if (x.hp == null) x.hp = 100; x.hostileFor = d.id; }
+    if (t === 'defeat') for (const x of this.defeatEntities(d)) {
+      if (x.hp == null) x.hp = 100; x.hostileFor = d.id;
+      // PREVIEW: foes spawned at a far place of the stand-in field (ch14: "the foot soldiers in front of your prong" stood
+      // 1.2 km off, the marker at the hero) come to 20 m in front of him, so a player can find the fight
+      if (!this.isProp(x) && !x.down && !x.gone) {
+        const h = this.g.heroF0(); const to = flat(x.pos).sub(flat(h)); const dist = to.length();
+        if (dist > 150) { to.normalize(); this.moveThing(x, this.g.onGround(this.g.free(h.clone().addScaledVector(to, 20), 6, 0.8))); this.gap('places', 'foe:' + d.id, `defeat ${d.id}: its foes stood ${Math.round(dist)} m away; brought to 20 m from the player`); }
+      }
+    }
   }
   stageFailTimer() {
     const c = this.ctx; const f = (c.stage.fail || []).find((x) => x.when && x.when.type === 'timer_expired');
@@ -313,21 +323,29 @@ export class MissionWorld {
       const v = typeof P(d, 'vehicle') === 'string' ? P(d, 'vehicle') : d.target && /^obj_/.test(d.target) && !rivalIds.includes(d.target) ? d.target : 'chariot';
       this.vehicle = v; this.g.bus.emit('PlayerVehicleChanged', { vehicle: v });
     }
-    this.race = { objectiveId: d.id, route, next: 0, t: 0, len, rivals, start, onFoot: !!P(d, 'on_foot') };
+    this.race = { objectiveId: d.id, route, next: 0, t: 0, len, rivals, start, onFoot: !!P(d, 'on_foot'), laps, perLap: Math.max(1, Math.round(route.length / laps)) };
     this.gap('systems', 'race', 'race: the rivals are timed (route length / their speed), the player wins by reaching each mark of the route first');
-    g.hud.toast(`Race: ${route.length} marks, ${Math.round(len)} m`, 3);
+    g.hud.toast(mgw(g.hud.lang, laps > 1 ? 'race_go_laps' : 'race_go', { n: laps }), 3);
+    this.raceMark(this.race);
+  }
+  // the race's next mark is the objective's marker (radar, map, the ring and the distance); "Lap 2 / 3" as one ends
+  raceMark(r) {
+    const g = this.g; const nx = r.route[r.next];
+    if (nx) g.hud.setBlip('obj:' + r.objectiveId, { pos: nx.km, kind: 'objective', radius: 12, location: /^loc_/.test(nx.id || '') ? nx.id : null });
+    if (r.laps > 1 && r.next > 0 && r.next < r.route.length && r.next % r.perLap === 0) { g.hud.toast(mgw(g.hud.lang, 'race_lap', { n: r.next / r.perLap + 1, of: r.laps }), 2.5); audio.ui('objective'); }
   }
   updateRace(dt) {
     const r = this.race; if (!r || r.done) return;
     r.t += dt;
     const me = this.ctx.playerPosition();
     const mark = r.route[r.next];
-    if (mark && flatM(me, mark.km) <= 12) r.next++;
+    if (mark && flatM(me, mark.km) <= 12) { r.next++; this.raceMark(r); }
     // the rivals' bodies move along the route at their pace
     for (const rv of r.rivals) {
       const f = Math.min(1, r.t / rv.time); const ents = this.entities(rv.id);
       if (!ents.length) continue;
-      const p = this.along(r, f * r.len); if (p) for (const x of ents) this.moveThing(x, this.g.onGround(this.g.kmToF0(p)));
+      const p = this.along(r, f * r.len); const q = p && this.along(r, Math.min(r.len, f * r.len + 25));
+      if (p) for (const x of ents) { const to = this.g.onGround(this.g.kmToF0(p)); if (!this.isProp(x) && !r.onFoot) rideRival(x, q && this.g.onGround(this.g.kmToF0(q)), this.g.c.heroControls); this.moveThing(x, to); }
     }
     if (r.next >= r.route.length) {
       r.done = true;
@@ -343,7 +361,7 @@ export class MissionWorld {
     for (const k of r.route) { const d = flatM(prev, k.km); if (m <= d) { const f = d > 0 ? m / d : 1; return { x: prev.x + (k.km.x - prev.x) * f, y: prev.y + (k.km.y - prev.y) * f }; } m -= d; prev = k.km; }
     return prev;
   }
-  endRace() { this.race = null; }
+  endRace() { if (this.race) for (const rv of this.race.rivals) for (const x of this.entities(rv.id)) unrideRival(x); this.race = null; }
 
   // ---- archery for hit_targets: the school range when close by, else three straw butts in front of the player
   setupTargets(d) {

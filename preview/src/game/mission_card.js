@@ -53,10 +53,17 @@ export function firstSentence(s) {
   const m = s.match(/^.+?[.!?।](?=\s|$)/);
   return m ? m[0] : s;
 }
-// the card's line: the whole summary when it is short, else its first sentence
-export function oneLine(def, text) {
-  const s = def && def.summary ? text(def.summary) : '';
-  return s.length <= 80 ? s : firstSentence(s);
+// the card's line: the whole summary when it is short, else its first sentence when that is short (14 words at most),
+// else what to do first (the start stage's first objective): a player read "the Sainik hears Krishna's counsel: before
+// any rajasuya, Jarasandha of Magadha and his.." cut off on a phone
+const words = (s) => String(s || '').trim().split(/\s+/).filter(Boolean).length;
+export function oneLine(def, text, summary) {
+  const s = summary != null ? summary : def && def.summary ? text(def.summary) : '';
+  if (s && words(s) <= 14) return s;
+  const f = firstSentence(s); if (f && words(f) <= 14) return f;
+  const st = def && (def.stages || []).find((x) => x.id === def.start_stage);
+  const o = st && (st.objectives || []).find((x) => !x.optional && x.hud);
+  return o ? text(o.hud) : '';
 }
 
 // the tip for a fail: the mission's own, else a plain one by the kind of fail
@@ -168,7 +175,14 @@ function css() {
                   background: rgba(224, 173, 79, 0.12); font: 600 14px/1.2 var(--sans); font-style: normal; color: #fff; }
   .g-card.mc em i { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--u-gold2); position: relative; }
   .g-card.mc em i::after { content: ""; position: absolute; left: 4px; top: 1px; width: 2px; height: 5px; background: var(--u-gold2); }
-  @media (max-height: 500px) { .g-card.mc, .g-card.mc.on { top: 10px; transform: translate(-50%, 0); padding: 9px 18px; } .g-card.mc small { font-size: 10px; } .g-card.mc h1 { font-size: 24px; } .g-card.mc p { font-size: 13px; } .g-card.mc em { margin-top: 7px; } }
+  @media (max-height: 500px) { .g-card.mc, .g-card.mc.on { top: 10px; transform: translate(-50%, 0); padding: 9px 18px; } .g-card.mc small { font-size: 10px; } .g-card.mc h1 { font-size: 24px; } .g-card.mc p { font-size: 13px; } .g-card.mc em { margin-top: 7px; }
+    /* a phone: while the card is up, the top row's buttons and the objective line wait (they showed through it) */
+    body:has(#game-ui .g-card.mc.on) :is(#hero-ui .hc-btn.ico, #hero-ui .pt-tbtn, #game-ui .g-top, #labels) { opacity: 0 !important; pointer-events: none; } }
+  /* a great choice (or the Dharma wheel over answers) owns the screen: a hint or a toast of the ride before it ("Trot on
+     the long straights.", "Walk openly; only hide when...") lay over the Dharma wheel and its line */
+  body:has(#game-ui .g-choices.big.on) #game-ui :is(.g-hint, .g-toast), body:has(#ob6:not(.out)) #game-ui :is(.g-hint, .g-toast) { opacity: 0 !important; }
+  /* answers on the screen: the names over people's heads wait ("Daruka" lay over an answer on a phone) */
+  body:has(#game-ui .g-choices.on) #labels .g-tag { visibility: hidden; }
   /* the fail card */
   body:has(.g-screen.on.sf) #hero-ui, body:has(.g-screen.on.sf) .ui-pausebtn, body:has(.g-screen.on.sf) #run, body:has(.g-screen.on.sf) :is(.g-dharma, .g-feed, #minimap, .g-prompt, .g-top, #labels) { visibility: hidden; }
   .g-screen.sf { background: radial-gradient(ellipse at center, rgba(40, 8, 4, 0.42), rgba(8, 3, 1, 0.84)); }

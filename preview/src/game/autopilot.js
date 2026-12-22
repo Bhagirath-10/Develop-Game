@@ -142,6 +142,8 @@ export class Autopilot {
       this.note('alt:' + o.def.id, `${o.def.id} waits for done_when (nothing the bot does sets it); went on with ${alt.def.id}`);
       o = alt;
     }
+    // opts.leave: objective types the test plays itself by touch (test_realplay.mjs: a fight, a drive)
+    if (this.opts.leave && this.opts.leave.includes(o.def.type)) { this.why = `${o.def.id}: left to the test (${o.def.type})`; return; }
     const fn = this['do_' + o.def.type];
     if (!fn) { this.why = `no autopilot for objective type ${o.def.type}`; this.note('unsupported:' + o.def.type, this.why); return; }
     fn.call(this, o, dt);
@@ -190,7 +192,8 @@ export class Autopilot {
   answerChoice() {
     const g = this.g; let list = g.choice.choices || [];
     // opts.pauseAt: stop at this conversation's answers for a picture (the test calls pause(false) to go on)
-    if (this.opts.pauseAt && g.choice.conversation === this.opts.pauseAt && !this.shotsTaken.has('at:' + g.choice.conversation)) {
+    // ('*': at every conversation's answers, once each; test_realplay.mjs taps the answer as a player would)
+    if (this.opts.pauseAt && (this.opts.pauseAt === '*' || g.choice.conversation === this.opts.pauseAt) && !this.shotsTaken.has('at:' + g.choice.conversation)) {
       this.shotsTaken.add('at:' + g.choice.conversation); this.shot = 'choice'; this.paused = true; this.renderLeft = Math.max(this.renderLeft, 3); return;
     }
     if (!list.length) {
