@@ -428,7 +428,7 @@ function css() {
     .nx header { padding-bottom: 4px; } .nx-x { min-height: 36px; } }
   /* smaller on a phone: two lines (the story and the nearest other thing), high on the screen, clear of the hero */
   @media (max-height: 500px) { .nx { top: var(--top-t, 68px); width: min(290px, 38vw); padding: 4px 8px 7px; } .nx-o { min-height: 44px; } .nx-o b { font-size: 13px; } .nx-o:nth-child(n+3) { display: none; } .nx.hi .nx-o b { font-size: 14px; } }
-  body:has(.nx:not(.out)) #game-ui .g-next { visibility: hidden; }      /* (it says the same) */
+  body:has(.nx:not(.out)) #game-ui .g-next { display: none; }      /* (it says the same) */
   /* in the saddle: one line */
   .nx.mini { width: auto; top: var(--top-t, 68px); transform: translate(-50%, 0); padding: 0; border-radius: 999px; background: rgba(14, 10, 6, 0.72); box-shadow: none; animation: none; cursor: pointer; }
   .nx.mini header { min-height: 44px; padding: 0 18px; } .nx.mini header small::after { content: ' ›'; } .nx.mini .nx-list, .nx.mini .nx-x { display: none; }

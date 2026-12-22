@@ -6,6 +6,7 @@
 //   fight   the first school fight (ch01 the_shove): fists, one at a time, nobody dies, the block it teaches pays
 //   bow     the bow lesson by touch, in the player's language
 //   after   after the first mission: one text at a time, the horse first, one meter explained
+//   marker  the next mission's line in free roam: one line with any name, then only the letter and the distance
 //   small   the language on the first screen, 48 px top buttons, a fail tip that helps
 // Env: FEEL_LANG=en|hi  FEEL_VP=800|640       Pictures and report.json: preview/out/feel/
 import fs from 'node:fs';
@@ -20,7 +21,7 @@ try { playwright = require('playwright'); } catch { playwright = require('/opt/n
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const LANG = process.env.FEEL_LANG === 'hi' ? 'hi' : 'en';
 const VP = process.env.FEEL_VP === '640' ? { width: 640, height: 360 } : { width: 800, height: 360 };
-const PARTS = (process.env.FEEL_PARTS || 'title,opening,fight,bow,after,small').split(',');
+const PARTS = (process.env.FEEL_PARTS || 'title,opening,fight,bow,after,marker,small').split(',');
 const OUT = path.join(HERE, 'out', 'feel'); fs.mkdirSync(OUT, { recursive: true });
 const SLOW = process.env.CI ? 3 : 1;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -31,7 +32,7 @@ const server = await serve(Number(process.env.PORT || 0)); const port = server.a
 const browser = await playwright.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 
 async function phone(name, query, opts = {}) {
-  const ctx = await browser.newContext({ viewport: VP, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: opts.locale || 'en-IN', userAgent: playwright.devices['Pixel 7 landscape'].userAgent });
+  const ctx = await browser.newContext({ viewport: VP, deviceScaleFactor: 2, locale: opts.locale || 'en-IN', ...(opts.mouse ? {} : { isMobile: true, hasTouch: true, userAgent: playwright.devices['Pixel 7 landscape'].userAgent }) });
   const page = await ctx.newPage(); page.setDefaultTimeout(200000 * SLOW);
   page.on('pageerror', (e) => { report.errors.push(`${name}: ${String(e).slice(0, 300)}`); console.log('  page error:', String(e).slice(0, 300)); });
   await page.goto(`http://127.0.0.1:${port}/${query}${opts.noLang ? '' : (query.includes('?') ? '&' : '?') + 'lang=' + LANG}`, { waitUntil: 'load' });
@@ -177,6 +178,23 @@ async function partAfter() {
 }
 
 // ---------------------------------------------------------------- the first screen's language, the top buttons, the fail tips
+// the longest names of the story missions in this language, on a touch phone and on a page of that size with a mouse
+async function partMarker() {
+  const names = fs.readdirSync(path.join(HERE, '../game/missions')).filter((f) => /^ch\d.*\.json$/.test(f)).map((f) => JSON.parse(fs.readFileSync(path.join(HERE, '../game/missions', f), 'utf8')).title).filter(Boolean).map((t) => t[LANG]).sort((a, b) => b.length - a.length);
+  for (const mouse of [false, true]) {
+    const P = await phone(mouse ? 'marker_mouse' : 'marker', '?title=0&events=0', { mouse }); await P.ready(); await P.page.waitForSelector('.g-next.on');
+    const own = await P.E(() => document.querySelector('.g-next').textContent);
+    for (const [i, name, m] of [[0, names[0], 523], [1, names[1], 1234]]) {
+      const look = () => P.E(() => { const q = (x) => { const e = document.querySelector('.g-next ' + x), r = e.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), l: Math.round(r.left), r: Math.round(r.right), o: +getComputedStyle(e).opacity, text: e.textContent, cut: e.scrollWidth > e.clientWidth + 1 }; };
+        const b = document.querySelector('.g-next').getBoundingClientRect(); return { box: [Math.round(b.left), Math.round(b.width), Math.round(b.height)], t: q('.t'), d: q('.d') }; });
+      await P.E(([n, d]) => { const h = window.__preview.game._game.hud, C = Object.getPrototypeOf(h); h.setNext = () => {}; h.nextDistance = () => {}; C.setNext.call(h, h.t('next') + ': ' + n, 'A'); C.nextDistance.call(h, d); }, [name, m]);
+      const a = await look(); check(`marker${mouse ? ' (mouse)' : ''}: one line with the name`, a.box[2] <= 26 && a.d.h <= 26 && a.t.w > 60 && !/ /.test(a.d.text), { name, ...a }); await P.shot(`name${i}`, 'a new goal: ' + name);
+      await sleep(8500); const b = await look(); check(`marker${mouse ? ' (mouse)' : ''}: then only the letter and the distance`, b.t.w === 0 && b.box[1] < 110 && b.box[2] <= 26, b); if (!i) await P.shot('short', 'after seven seconds');
+    }
+    console.log('  its own line:', own); await P.ctx.close();
+  }
+}
+
 async function partSmall() {
   let P = await phone('small', '?who=1&title=1', { locale: 'hi-IN', noLang: true }); await P.page.waitForFunction(() => window.__preview && window.__preview.ui && window.__preview.ui.mode() === 'who', null, { timeout: 400000 * SLOW });
   const lang = () => P.E(() => ({ html: document.documentElement.lang, h: document.querySelector('.pf-who h2')?.textContent, on: document.querySelector('.pf-lbtn.on')?.textContent }));
@@ -192,7 +210,7 @@ async function partSmall() {
   await P.ctx.close();
 }
 
-const ALL = { title: partTitle, fight: partFight, bow: partBow, opening: partOpening, after: partAfter, small: partSmall };
+const ALL = { title: partTitle, fight: partFight, bow: partBow, opening: partOpening, after: partAfter, marker: partMarker, small: partSmall };
 try {
   for (const p of PARTS) { step(p); await ALL[p](); }
   check('no page errors', !report.errors.length, report.errors.slice(0, 5));
