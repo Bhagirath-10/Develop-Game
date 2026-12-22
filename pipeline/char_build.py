@@ -14,7 +14,10 @@ CID = sys.argv[-1] if len(sys.argv) > 1 else E('CHAR_ID', '')
 
 def load_roster():
     r = json.load(open(E('ROSTER') or os.path.join(REPO, 'game', 'characters', 'roster.json'), encoding='utf-8'))
-    return {c['id']: c for c in r['characters']}
+    d = {c['id']: c for c in r['characters']}
+    b = os.path.join(REPO, 'game', 'characters', 'bodies.json')          # the ordinary people (crowd, soldiers, workers, children)
+    if not E('ROSTER') and os.path.exists(b): d.update({c['id']: c for c in json.load(open(b, encoding='utf-8'))['bodies']})
+    return d
 
 # ---------------------------------------------------------------- spec -> CharMorph settings (no Blender needed: tested in tests/)
 BODY = {   # build -> (male preset, female preset, mass, tone)
