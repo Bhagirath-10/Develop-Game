@@ -320,7 +320,7 @@
   ],
 
   "medals": [
-    { "id": "fast_load", "text": { "key": "m.ch07_timber_for_the_hall.medal.fast", "en": "Load all six stones in under two minutes.", "hi": "छहों पत्थर दो मिनट से कम में लादो।" }, "check": { "type": "not", "of": [ { "type": "timer_expired", "timer": "load_fast" } ] } },
+    { "id": "fast_load", "text": { "key": "m.ch07_timber_for_the_hall.medal.fast", "en": "Load all six stones in under 170 seconds.", "hi": "छहों पत्थर 170 सेकंड से कम में लादो।" }, "check": { "type": "not", "of": [ { "type": "timer_expired", "timer": "load_fast" } ] } },
     { "id": "no_cracks", "text": { "key": "m.ch07_timber_for_the_hall.medal.no_cracks", "en": "Bring the cart down without cracking a stone.", "hi": "एक भी पत्थर चटकाए बिना गाड़ी नीचे लाओ।" }, "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "cracked_stones", "value": 1 } ] } },
     { "id": "in_step", "text": { "key": "m.ch07_timber_for_the_hall.medal.in_step", "en": "Carry the mace without a single misstep.", "hi": "एक भी गलत कदम के बिना गदा पहुँचाओ।" }, "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "missteps", "value": 1 } ] } },
     {

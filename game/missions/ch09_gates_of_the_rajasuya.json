@@ -866,7 +866,7 @@
     },
     {
       "id": "fast_thief",
-      "text": {"key": "m.ch09_gates_of_the_rajasuya.medal.fast_thief", "en": "Catch the thief within 60 seconds.", "hi": "60 सेकंड के भीतर चोर को पकड़ो।"},
+      "text": {"key": "m.ch09_gates_of_the_rajasuya.medal.fast_thief", "en": "Catch the thief within 85 seconds.", "hi": "85 सेकंड के भीतर चोर को पकड़ो।"},
       "check": {"type": "not", "of": [{"type": "timer_expired", "timer": "thief_fast"}]}
     },
     {

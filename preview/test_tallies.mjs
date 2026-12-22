@@ -115,6 +115,13 @@ family({ name: 'a runner killed', param: 'fleeing_killed_flag', type: 'defeat', 
   const W = world(def); W.npcs.man = { foe: false }; E(W, 'Crime', { kind: 'strike_person', victimId: 'mission:man' }); W.tick(0.2); E(W, 'NpcHurt', { entityId: 'man', byPlayer: true });
   ok(W.runner.ctx.getCounter('x.told') === 1, `two objectives with one counter, one blow told twice by the game: counted ${W.runner.ctx.getCounter('x.told')} time(s)`);
 }
+// a mission passed with the bad thing done, then played again: its flag starts blank
+{
+  const def = mission('defend', { left_flag: 'x.told', left_m: 20 }, { location: 'loc_a' }, 'left_flag', 1); const W = world(def);
+  W.flags.set('x.told', true); W.flags.set('other', true); W.runner.quit(); const back = W.flags.get('x.told') === true;
+  W.runner.start(def.id); ok(!W.flags.get('x.told') && W.flags.get('other') === true, `played again: the flag of the last run is blank at the start, others stay (${W.flags.get('x.told')}, ${W.flags.get('other')})`);
+  W.runner.quit(); ok(back && W.flags.get('x.told') === true, 'played again and given up: the flag of the story is back');
+}
 const all = new Set(Object.values(TALLIES).flatMap((r) => [r.on, ...Object.values(r.by || {})].flat())); const left = [...all].filter((f) => !seen.has(f));
 ok(!left.length, `every family has a case here${left.length ? ', but not: ' + left.join(', ') : ''}`);
 const src = fs.readFileSync(path.join(HERE, 'src/game/tallies.js'), 'utf8');

@@ -679,8 +679,8 @@
       "id": "fast_load",
       "text": {
         "key": "m.ch04_purochanas_mule_car.medal.load",
-        "en": "Load the car in under 60 seconds.",
-        "hi": "60 सेकंड से कम में गाड़ी लादो।"
+        "en": "Load the car in under 85 seconds.",
+        "hi": "85 सेकंड से कम में गाड़ी लादो।"
       },
       "check": {
         "type": "not",

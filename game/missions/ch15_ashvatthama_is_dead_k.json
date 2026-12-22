@@ -1029,8 +1029,8 @@
       "id": "fast_ride",
       "text": {
         "key": "m.ch15_ashvatthama_is_dead_k.medal.fast_ride",
-        "en": "Ride there and back in under three minutes.",
-        "hi": "तीन मिनट से कम में वहाँ जाकर लौटो।"
+        "en": "Ride there and back in under 255 seconds.",
+        "hi": "255 सेकंड से कम में वहाँ जाकर लौटो।"
       },
       "check": {
         "type": "not",

@@ -1004,8 +1004,8 @@
       "id": "fast_break",
       "text": {
         "key": "m.ch06_picket_at_the_fire.medal.fast_break",
-        "en": "Cut the firebreak in under 160 seconds.",
-        "hi": "160 सेकंड से कम में आग रोकने की पट्टी काटो।"
+        "en": "Cut the firebreak in under 225 seconds.",
+        "hi": "225 सेकंड से कम में आग रोकने की पट्टी काटो।"
       },
       "check": {
         "type": "not",

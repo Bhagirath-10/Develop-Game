@@ -1012,8 +1012,8 @@
       "id": "fast_pegs",
       "text": {
         "key": "m.ch06_measuring_the_city.medal.fast_pegs",
-        "en": "Drive all the pegs in under three minutes.",
-        "hi": "तीन मिनट से कम में सारी खूँटियाँ गाड़ो।"
+        "en": "Drive all the pegs in under 255 seconds.",
+        "hi": "255 सेकंड से कम में सारी खूँटियाँ गाड़ो।"
       },
       "check": {
         "type": "not",

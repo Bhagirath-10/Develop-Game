@@ -320,11 +320,25 @@ class Tally {
   }
 }
 
+// the flags a mission's medals and endings test and the mission itself sets
+export function runFlags(def) {
+  const asked = new Set(), set = new Set();
+  const walk = (x, on) => { if (x && typeof x === 'object') { on(x); for (const v of Object.values(x)) walk(v, on); } };
+  walk([(def.medals || []).map((m) => m.check), (def.outcomes || []).map((o) => o.when)], (x) => { if (x.type === 'flag' && x.flag) asked.add(x.flag); });
+  walk([def.stages, def.outcomes], (x) => {
+    if (x.do === 'set_flag') set.add(x.flag);
+    if (x.params) for (const [k, v] of Object.entries(x.params)) if (/_flag$/.test(k) && !/(^requires|_if|_unless)_flag$/.test(k)) set.add(v && v.flag ? v.flag : v);
+  });
+  return [...asked].filter((f) => !f.startsWith('npc.') && (set.has(f) || /\.half_seen$/.test(f)));
+}
+
 export class Tallies {
   // bus, runner: the mission's; sense(): what the hero does now (gameSenses); say(text): a short word on the screen
   constructor({ bus, runner, sense, say = () => {}, lang = () => 'en' }) {
     this.bus = bus; this.runner = runner; this.sense = sense; this.show = say; this.lang = lang;
     this.time = 0; this.of = new WeakMap(); this.last = new Map(); this.log = []; this.downAt = new Map();
+    bus.on('MissionStarted', (e) => this.fresh(e.missionId));
+    bus.on('MissionEnded', (e) => { if (!e.passed && this.old) for (const [f, v] of this.old) this.runner.hub.flags.set(f, v); this.old = null; });
     for (const type of EVENTS) bus.on(type, (e) => this.event(type, e || {}));
   }
   // the tallies of an objective (made when it is first seen: a retry makes new objectives, so their state is new too)
@@ -350,6 +364,13 @@ export class Tallies {
   }
   // he lies there: not the arrow that was in the air as he fell
   fallen(id, n) { return !!n && n.down && this.time - (this.downAt.get(who(id)) ?? -9) > 1.5; }
+  // a mission played again: what its medals and endings ask about starts blank (the flags of the last time are still
+  // in the story's save); a mission given up puts them back.  npc.*: the world's own memory, not a run's
+  fresh(id) {
+    const c = this.runner.ctx; if (!c || c.def.id !== id) return;
+    this.old = new Map(runFlags(c.def).filter((f) => c.getFlag(f)).map((f) => [f, c.getFlag(f)]));
+    for (const f of this.old.keys()) c.setFlag(f, false);
+  }
   event(type, e) {
     if (type === 'NpcDown') this.downAt.set(who(e.entityId), this.time);
     const l = this.running().filter((t) => FAMILIES[t.family][type]); if (!l.length) return;

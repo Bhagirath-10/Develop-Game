@@ -88,6 +88,25 @@ def param_names(m, reads, tallies):
                 if seen and not any(k in p for k in ('half_seen_flag', 'half_flag', 'glance_flag')): live[seen.split('.')[0] + '.half_seen'] = 'flag'
     return live, dead
 
+NUM = {'one': 1, 'two': 2, 'three': 3, 'four': 4, 'five': 5, 'six': 6, 'seven': 7, 'eight': 8, 'nine': 9, 'ten': 10}
+def said_seconds(text):
+    """the time a medal's text names, in seconds (within two minutes, in 45 seconds), else None"""
+    m = re.search(r"\b(?:in|within|under)\s+(?:under\s+)?(\d+(?:\.\d+)?|[a-z]+)\s+(second|minute)s?\b", text.lower())
+    if not m: return None
+    v = float(m.group(1)) if m.group(1)[0].isdigit() else 1 if m.group(1) == 'a' else NUM.get(m.group(1))
+    return None if v is None else v * (60 if m.group(2) == 'minute' else 1)
+
+def times(m):
+    """{('timer' | 'flag', name): seconds} of the timers and late flags of a mission"""
+    out = {}
+    for a in actions(m):
+        if a['do'] == 'start_timer' and a.get('seconds'): out[('timer', a.get('timer'))] = a['seconds']
+    for s in m.get('stages', []):
+        for o in s.get('objectives', []):
+            p = o.get('params') or {}
+            if isinstance(p.get('late_flag'), str): out[('flag', p['late_flag'])] = p.get('late_after_s')
+    return out
+
 def faults():
     """sentences about medals and outcomes that test something nothing sets"""
     reads, tallies = mission_params(), tally_params()
@@ -104,7 +123,15 @@ def faults():
         flags |= {a.get('flag') for a in acts if a['do'] == 'set_flag'} | {n for n, k in live.items() if k != 'counter'} | set(rewards(m)) | {'unlocked.mission.%s' % a.get('mission') for a in acts if a['do'] == 'unlock_mission'}
     out = []; n = 0
     for m in ms:
-        live, dead, counters, timers = per[m['id']]
+        live, dead, counters, timers = per[m['id']]; clock = times(m)
+        for s in m.get('stages', []):
+            for o in s.get('objectives', []):
+                p = o.get('params') or {}
+                for k, needs in (('late_flag', 'late_after_s'), ('shortcut_flag', 'shortcut')):
+                    if k in p and not p.get(needs): out.append((m['id'], 'objective', o.get('id'), 'param', k, "%s: the objective '%s' has %s but no %s, so nothing sets it" % (m['id'], o.get('id'), k, needs)))
+        for x in m.get('medals') or []:
+            say = said_seconds((x.get('text') or {}).get('en', '')); asked = [clock[t[:2]] for t in tested(x.get('check')) if clock.get(t[:2])]
+            if say and asked and say not in asked: out.append((m['id'], 'medal', x.get('id'), 'time', '', "%s: the medal '%s' says %g seconds, but its clock runs %s" % (m['id'], x.get('id'), say, ' / '.join('%g' % a for a in asked))))
         objectives = {o.get('id') for s in m.get('stages', []) for o in s.get('objectives', [])}
         for kind, list_, key in (('medal', m.get('medals'), 'check'), ('outcome', m.get('outcomes'), 'when')):
             for x in list_ or []:
