@@ -75,7 +75,7 @@ export class ArmyElephants {
     geo.setAttribute('aA', m.geometry.attributes.aA); geo.setAttribute('aB', m.geometry.attributes.aB);
     const old = m.geometry; m.geometry = geo; old.dispose();
     if (this.model.map) { m.material.map = this.model.map; m.material.needsUpdate = true; }
-    m.material.onBeforeCompile = ((ob) => (sh) => { ob(sh); sh.uniforms.uHip.value = this.model.hip; })(m.material.onBeforeCompile);
+    m.material.onBeforeCompile = ((ob) => (sh) => { ob(sh); sh.uniforms.uHip.value = this.model.hip; sh.uniforms.uNear.value = 0; })(m.material.onBeforeCompile);
     m.material.customProgramCacheKey = () => 'army_elephant_real';
     m.userData.real = true;
     // the model's light version may be heavy: the ranks keep within a triangle budget (fewer beasts, not a slower phone)
