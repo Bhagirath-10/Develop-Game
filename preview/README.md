@@ -606,7 +606,8 @@ PHONE_SITE=/tmp/site_phone node test_download.mjs      # the whole plan played i
 - **CI** (`.github/workflows/android.yml`): the APK job splits the phone pack after packing it and uploads the packs
   as the artifact `rathayuga-content`; the phone job turns the emulator's network off (the first run is played
   offline: the first pack must be enough; `phone_check.mjs` checks the page knows the rest and asks the app about
-  it) and, when the test passed, uploads the packs to the release before the APK that names them. Each build
+  it). When the test passed, and only on the branch `game-pipeline`, the job `publish` uploads the packs to the
+  release and then the APK that names them; on other branches the APK stays an artifact of the run. Each published build
   uploads its packs again (which dates them); packs no build has used for 14 days are deleted.
 - **`test_download.mjs`**: splits the phone pack with this commit's code, then plays the app in Chromium: one local
   server is the app's address (the first pack, then the packs that are in), the app's own `ContentPacks.java` runs on
