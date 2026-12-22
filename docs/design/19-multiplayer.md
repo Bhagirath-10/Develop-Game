@@ -32,7 +32,7 @@ Kripa appear as the judges' voices of the tournament and the Sabha.
 
 ### The work: its middle, its peak and its end
 
-Every work is 3 to 5 minutes with one story: the first bandits, trouble that needs hands, the chief's call, the word at the
+Every work is about 3 to 5 minutes with one story: the first bandits, trouble that needs hands, the chief's call, the word at the
 end. All of it is decided by the server (`server/sabha/work.js`; the numbers in `rules.js`: `HANDS`, `FIRE`, `CAPTIVE`, `JAM`,
 `CALL`, `HONOURS`).
 

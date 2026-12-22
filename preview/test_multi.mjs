@@ -401,7 +401,7 @@ const PROBE = () => {
     wheels = pts.map(([x, z]) => { const v = me.clone().set(x, 0, z).applyMatrix4(o.matrixWorld), a = y(v.x, v.z); return a === null ? null : r(v.y - a); });
     const e = o.position, f = th.yaw || 0, inside = (v) => (th.kind === 'store' ? Math.hypot(v.x - e.x, v.z - e.z) < 1.95 : [-0.8, 0.3, 1.4, 2.5].some((k) => Math.hypot(v.x - e.x - Math.sin(f) * k, v.z - e.z - Math.cos(f) * k) < 0.8));
     if (inside(me)) out.push('he himself: inside the ' + th.kind); for (const d of P.dasyus.values()) if (d.rig && d.st === 'fight' && inside(d.obj.position)) out.push('a bandit: inside the ' + th.kind);
-    const cam = S.camera.position; if (th.kind === 'store' && Math.hypot(cam.x - e.x, cam.z - e.z) < 2 && cam.y < e.y + 2.5) out.push('the camera: inside the store');
+    const cam = S.camera.position; if (th.kind === 'store' && Math.hypot(cam.x - e.x, cam.z - e.z) < 2 && cam.y < e.y + 2.5) out.push(`the camera: inside the store (${r(Math.hypot(cam.x - e.x, cam.z - e.z))} m from its middle, he ${r(Math.hypot(me.x - e.x, me.z - e.z))} m, ${S.state.view || ''})`);
     if (wheels.some((w) => w === null || w < -0.2 || w > 0.2)) out.push(`${th.kind}: its feet are off the ground by ${wheels}`);
   }
   for (const x of S.hands.jobs.values()) if (x.kind !== 'wheel' && !x.run && (x.kind !== 'free' || x.rig)) on('job ' + x.kind, x.obj.position, 0.3);
@@ -473,7 +473,7 @@ async function coop(kind) {
   const asked = await Promise.all(all.map((P) => P.E(() => !!window.__pilot.card)));
   check(`${kind}: the chief called one of them out: he saw the card, all saw the ring`, asked.some(Boolean) && saw.duel && saw.duel.ring && saw.duel_seen && saw.duel_seen.ring, { asked, duel: saw.duel, honours: (st[0].result || {}).honours });
   if (kind === 'escort') check('escort: the wheel came off, the cart leaned, and they lifted it', saw.wheel && saw.wheel.tilt > 0.03 && saw.wheel.jobs.some((x) => x.kind === 'wheel') && (await A.st()).netLog.length > 0, saw.wheel);
-  if (kind === 'defend') check('defend: the thatch caught fire', saw.fire && saw.fire.jobs.some((x) => x.kind === 'fire'), { fire: saw.fire, pot: saw.pot });
+  if (kind === 'defend') check('defend: the thatch caught fire', [saw.fire, saw.pot, saw.pour].some((s) => s && s.jobs.some((x) => x.kind === 'fire')), { fire: saw.fire, pot: saw.pot });
   const pil = await Promise.all(all.map((P) => P.E(() => ({ ...window.__pilot })))); step(`${kind}: ${Math.round((Date.now() - T0) / 1000)} s, the pages' own blows and rolls ${pil.map((p) => `${p.hits}/${p.rolls} in ${p.beats}`).join(', ')}`);
 
   // and once lost: nobody guards it

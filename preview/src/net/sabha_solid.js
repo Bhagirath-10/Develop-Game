@@ -4,13 +4,15 @@
 // (world.props.blockers, main.js updateCamera).  The server keeps the bandits out of them (server/sabha/work.js).
 import * as THREE from 'three';
 
+// He stays about a metre off the store's walls: the camera comes no nearer to his head than 0.6 m (main.js), so with his back
+// to the wall it would stand in it.
 // what the camera's rays meet: [half width, height] from the ground up to the top (the huts of the store: kit.js roundHut)
 const SHAPES = { hut: [[2, 0], [2, 1.75], [2.75, 1.8], [0.1, 4.8]], shed: [[1.25, 0], [1.25, 1.3], [2, 1.35], [0.1, 3.6]], well: [[1.3, 0], [1.3, 1]] };
 export class Solid {
   constructor(S) { this.S = S; this.more = []; this.block = new Map(); }          // more: places of the wells
   update(on) {
     const S = this.S, th = S.people.things.thing, o = th && th.obj, list = [], stand = [];
-    if (on && o && th.kind === 'store') { const p = o.position; list.push([p.x, p.z, 2.3], [p.x - 3.1, p.z - 1.6, 1.4]); stand.push(['hut', p.x, p.y, p.z], ['shed', p.x - 3.1, p.y, p.z - 1.6]); }
+    if (on && o && th.kind === 'store') { const p = o.position; list.push([p.x, p.z, 2.9], [p.x - 3.1, p.z - 1.6, 2.1]); stand.push(['hut', p.x, p.y, p.z], ['shed', p.x - 3.1, p.y, p.z - 1.6]); }
     if (on && o && th.kind === 'cart' && th.yaw !== null) for (const k of [-0.8, 0.3, 1.4, 2.5]) list.push([o.position.x + Math.sin(th.yaw) * k, o.position.z + Math.cos(th.yaw) * k, 1.1]);
     if (on) for (const p of this.more) { list.push([p.x, p.z, 1.5]); stand.push(['well', p.x, p.y, p.z]); }
     const m = S.h.mount, seat = m.riding ? m.horse : m.driving ? m.chariot : null;
