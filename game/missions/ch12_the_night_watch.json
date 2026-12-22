@@ -75,6 +75,13 @@
     "skip_after_fails": 2,
     "on_death": "fail_mission"
   },
+  "fail_tips": {
+    "bier_spotted": {
+      "key": "m.ch12_the_night_watch.tip.bier_spotted",
+      "en": "Keep far back. Crouch when a torch turns.",
+      "hi": "दूर रहो। मशाल मुड़े तो झुको।"
+    }
+  },
   "replay": { "allowed": true},
   "start_stage": "rounds",
   "stages": [
@@ -118,8 +125,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch12_the_night_watch.o.posts",
-            "en": "First watch. Walk the palace rounds and trim the lamps at the four posts (4).",
-            "hi": "पहला पहर। महल का चक्कर लगाओ और चारों चौकियों के दीये ठीक करो (4)।"
+            "en": "Trim the lamps at the four posts (4).",
+            "hi": "चारों चौकियों के दीपक ठीक करो (4)।"
           },
           "target": "obj_watch_post",
           "count": 4,
@@ -160,8 +167,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch12_the_night_watch.o.noise",
-            "en": "Second watch. A sound like a falling beam from the dancing hall. Go and look.",
-            "hi": "दूसरा पहर। नृत्यशाला से गिरती शहतीर जैसी आवाज़। जाकर देखो।"
+            "en": "A crash in the dancing hall. Go!",
+            "hi": "नृत्यशाला में धमाका। जाओ!"
           },
           "location": "loc_dance_hall",
           "radius_m": 6,
@@ -289,8 +296,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch12_the_night_watch.o.hold",
-            "en": "Stand in the gate and knock down the kinsmen who come at you, without killing (3).",
-            "hi": "द्वार में खड़े होकर तुम पर आने वाले संबंधियों को बिना मारे गिराओ (3)।"
+            "en": "Hold the gate. Kill no one (3).",
+            "hi": "द्वार थामो। किसी को मत मारो (3)।"
           },
           "target": "npc_x_kichaka_kinsman",
           "count": 3,
@@ -311,8 +318,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch12_the_night_watch.o.kitchen",
-            "en": "Run to the kitchen court and wake the big cook. He is the strongest man in the palace.",
-            "hi": "रसोई के आँगन तक दौड़ो और बड़े रसोइए को जगाओ। वह महल का सबसे बलवान आदमी है।"
+            "en": "Wake the big cook in the kitchen.",
+            "hi": "रसोई में बड़े रसोइए को जगाओ।"
           },
           "location": "loc_virata_kitchen",
           "radius_m": 8
@@ -366,16 +373,30 @@
           "type": "follow",
           "hud": {
             "key": "m.ch12_the_night_watch.o.follow_bier",
-            "en": "Follow the kinsmen's torches out of the west gate toward the cremation ground. Not too close.",
-            "hi": "संबंधियों की मशालों के पीछे पश्चिमी द्वार से श्मशान की ओर चलो। बहुत पास नहीं।"
+            "en": "Follow the torches. Not too close.",
+            "hi": "मशालों के पीछे चलो। बहुत पास नहीं।"
           },
           "target": "obj_bier",
           "location": "loc_virata_shmashana",
           "radius_m": 40,
-          "params": {
-            "min_gap_m": 40,
-            "max_gap_m": 150
-          }
+          "params": { "min_gap_m": 40, "max_gap_m": 150, "watchers": ["upakichakas"], "detect_meter_s": 2.2, "count_spotted_in": "bier_spotted", "cut_to_m": 40 }
+        }
+      ],
+      "fail": [
+        {
+          "id": "bier_spotted",
+          "when": { "type": "counter_at_least", "counter": "bier_spotted", "value": 2 },
+          "reason": {
+            "key": "m.ch12_the_night_watch.f.bier_spotted",
+            "en": "The kinsmen saw you twice and turned on you.",
+            "hi": "संबंधियों ने तुम्हें दो बार देखा और पलट पड़े।"
+          },
+          "warn_first": {
+            "key": "m.ch12_the_night_watch.w.bier_spotted",
+            "en": "A torch turns your way. Get down.",
+            "hi": "एक मशाल तुम्हारी ओर मुड़ी। झुको।"
+          },
+          "warn_seconds": 4
         }
       ],
       "next": "cremation_ground"
@@ -445,18 +466,13 @@
           "type": "escort",
           "hud": {
             "key": "m.ch12_the_night_watch.o.other_road",
-            "en": "Walk her back to the city by the other road, ahead of the crowd that is coming to see.",
-            "hi": "उसे दूसरे रास्ते से नगर वापस ले चलो, देखने आ रही भीड़ से आगे।"
+            "en": "Walk her home by the other road.",
+            "hi": "उसे दूसरी राह से घर ले चलो।"
           },
           "target": "npc_draupadi",
           "location": "loc_sudeshna_quarters",
           "radius_m": 8,
-          "params": {
-            "avoid": "crowd",
-            "route": "river_path",
-            "walk_behind": true,
-            "seen_flag": "ch12.crowd_saw_her"
-          }
+          "params": { "avoid": "crowd", "route": "river_path", "walk_behind": true, "seen_flag": "ch12.crowd_saw_her", "cut_to_m": 150 }
         }
       ],
       "next": [
@@ -542,18 +558,12 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch12_the_night_watch.o.ford",
-            "en": "Before dawn, slip down to the Banganga ford. The runner will have heard by now.",
-            "hi": "भोर से पहले चुपके से बाणगंगा घाट जाओ। हरकारे ने अब तक सुन लिया होगा।"
+            "en": "Slip down to the Banganga ford.",
+            "hi": "छिपकर बाणगंगा घाट जाओ।"
           },
           "location": "loc_banganga_ford",
           "radius_m": 8,
-          "params": {
-            "watchers": [
-              "night_watch"
-            ],
-            "detect_meter_s": 2.5,
-            "seen_flag": "ch12.k_seen_at_ford"
-          }
+          "params": { "watchers": ["night_watch"], "detect_meter_s": 2.5, "seen_flag": "ch12.k_seen_at_ford", "cut_to_m": 150 }
         },
         {
           "id": "k_answer",
@@ -1225,6 +1235,15 @@
           }
         ]
       }
+    },
+    {
+      "id": "unseen_follow",
+      "text": {
+        "key": "m.ch12_the_night_watch.medal.unseen_follow",
+        "en": "Follow the torches without being seen.",
+        "hi": "बिना दिखे मशालों का पीछा करो।"
+      },
+      "check": { "type": "not", "of": [{ "type": "counter_at_least", "counter": "bier_spotted", "value": 1 }] }
     }
   ],
   "rewards": {
@@ -1328,6 +1347,7 @@
     {
       "kind": "design",
       "note": "Places: loc_virata_palace = palace of Viratanagara; loc_virata_palace_gate = main gate of that palace; loc_dance_hall = poi dance_hall; loc_virata_kitchen = royal kitchen court of the palace; loc_virata_shmashana = cremation ground outside the west gate of Viratanagara, by the Banganga; loc_sudeshna_quarters = queen's quarters; loc_banganga_ford = poi banganga_ford."
-    }
+    },
+    { "kind": "design", "note": "Wave 8: the kinsmen look back along the road to the cremation ground (seen twice fails)." }
   ]
 }
