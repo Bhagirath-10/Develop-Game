@@ -938,7 +938,7 @@ function frame(now) {
       thermal.slowDown(looks.phoneStep, why); setPhoneStep(thermal.level, why);
     }
   }
-  if (!skip) { looks.render(frozen ? 0 : dt, state.pos, state.ground ?? state.pos.y); api.drawn++; }
+  if (!skip) { looks.render(frozen ? 0 : dt, state.pos, state.ground ?? state.pos.y); api.drawn++; api.drawnAt = now; }
   // the first frame of the title and of play (its picture drawn, or not asked for: ?draw=demand): the load times of
   // the performance readout and the tests
   if (ui.mode === 'title' || ui.mode === 'play') mark(ui.mode);

@@ -51,6 +51,12 @@ export class CampaignTriggers extends TriggerManager {
     if (this.runner.busy) { this.hideAll(); this.offered = null; return; }
     this.acc += dt; if (this.acc < 0.5 && !this.offered) return; this.acc = 0;
     const cam = this.campaign;
+    // several missions on one spot (ch07's preps and their deed at the village, the camps, Vidura's house): the one
+    // the Next line names keeps the Start button, then a story one, then side work.  (Before, the last one looked at
+    // took it every time: ch07's prep could never be started, its deed always came instead.)
+    const nextId = cam.next()?.id ?? null;
+    const rank = (def) => (def.id === nextId ? 0 : STORYISH.has(def.kind) ? 1 : 2);
+    let best = null;
     for (const def of Object.values(this.missions)) {
       const ok = this.isAvailable(def); const id = 'giver:' + def.id;
       const place = this.place(def);
@@ -58,21 +64,21 @@ export class CampaignTriggers extends TriggerManager {
         const p = this.ctxFor(def).resolveLocation(place);
         if (p) this.hub.hud.setBlip(id, { pos: p, kind: cam.blipKind(def), letter: def.giver?.blip?.letter, color: def.giver?.blip?.color, missionId: def.id, location: place });
         this.available.add(def.id);
-        // standing in it already (the next mission at the same giver): offered only after a step out
+        // standing in it already (the next mission at the same giver): offered after a step out, or a moment of free
+        // play there (progress.js)
         const d0 = this.ctxFor(def).playerDistanceTo(place);
         if (d0 !== null && d0 <= cam.startRadius(def)) this.declined.add(def.id);
       } else if (!ok && this.available.has(def.id)) { this.hub.hud.clearBlip(id); this.available.delete(def.id); if (this.offered === def.id) this.offered = null; }
       if (!ok) continue;
       const d = this.ctxFor(def).playerDistanceTo(place);
       const inside = d !== null && d <= cam.startRadius(def);
-      // two blips on one spot (a side job at the story's giver, ch10's chamberlain): the story keeps the Start button
-      const cur = inside && this.offered && this.offered !== def.id ? (this.missions[this.offered] || this.runner.missions[this.offered]) : null;
-      if (cur && STORYISH.has(cur.kind) && !STORYISH.has(def.kind)) continue;
-      if (inside && this.offered !== def.id && !this.declined.has(def.id)) {
-        if (def.trigger?.ask_to_start === false) this.accept(def.id);
-        else { this.offered = def.id; this.hub.bus.emit('MissionOffered', { missionId: def.id }); }
-      } else if (!inside) { if (this.offered === def.id) { this.offered = null; this.hub.bus.emit('MissionOfferWithdrawn', { missionId: def.id }); } this.declined.delete(def.id); }
-      if (this.runner.busy) return;
+      if (!inside) { if (this.offered === def.id) { this.offered = null; this.hub.bus.emit('MissionOfferWithdrawn', { missionId: def.id }); } this.declined.delete(def.id); continue; }
+      if (this.declined.has(def.id)) continue;
+      if (!best || rank(def) < rank(best)) best = def;
+    }
+    if (best && this.offered !== best.id) {
+      if (best.trigger?.ask_to_start === false) this.accept(best.id);
+      else { this.offered = best.id; this.hub.bus.emit('MissionOffered', { missionId: best.id }); }
     }
   }
   accept(id) {
@@ -101,7 +107,7 @@ export class Campaign {
     this.freeT = 0; this.checkT = 0; this.live = null; this.lastEventT = -1e9; this.recentDone = new Map();
     this.shown.clear(); this.teased.clear(); this.endingPending = null; this.lastReason = null;
     this.shownDharma = this.g.progress ? this.g.progress.dharma : 0; this.shownStanding = { ...(this.g.progress?.standing || {}) };
-    this.clockBucket = null; this.travelling = false; this.acc = 1;
+    this.clockBucket = null; this.travelling = false; this.acc = 1; this.prefer = null;
   }
   toJson() { return JSON.parse(JSON.stringify({ ...this.st })); }
   fromJson(j) {
@@ -139,7 +145,12 @@ export class Campaign {
     for (const m of this.order) if (CHAIN.has(m.kind) && !this.passed(m.id) && this.requiresMet(m)) out.push(m);
     return out;
   }
-  next() { return this.openChain()[0] || null; }
+  // the first in story order; a prep the plan card sent the player to ("Prep first", approach.js) while it is open
+  next() {
+    const open = this.openChain();
+    if (this.prefer) { const p = open.find((m) => m.id === this.prefer); if (p) return p; this.prefer = null; }
+    return open[0] || null;
+  }
   openSide() {
     const out = [];
     for (const m of this.order) {
@@ -201,7 +212,7 @@ export class Campaign {
     const chain = this.openChain(); const side = this.openSide();
     this.show([...chain.map((m) => m.id), ...side.map((m) => m.id)]);
     // a teaser for each new story mission (the first one only, once)
-    const nx = chain[0];
+    const nx = this.prefer ? this.next() : chain[0];
     if (nx && !this.teased.has(nx.id) && this.defs.has(nx.id) && idle && !g.choice) { this.teased.add(nx.id); this.emit('Teaser', { mission: nx }); }
     if (idle) this.tickEvents(0.5);
   }
