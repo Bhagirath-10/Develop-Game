@@ -43,14 +43,17 @@ export class CityDraw {
       for (const f of L.fallen) this.one(b, f.m); for (const q of L.beasts) if (q.rope && q.rope.visible) this.one(b, q.rope);
     });
     this.things.mesh.castShadow = !crowd.on; const c = this.who().find((n) => n.rig.contact); top.add(this.things.mesh);
-    if (c) { this.feet = new Batch('city_feet', 24, 8, 12, c.rig.contact.material.clone(), (b) => { for (const n of this.who()) { const m = n.rig.contact; if (m && m.visible && n.rig.root.visible && n.obj.visible) { m.layers.mask = NONE; b.put(this.flat || (this.flat = m.geometry), m.matrixWorld); } } }, true); this.feet.mesh.renderOrder = 1; top.add(this.feet.mesh); }
+    if (c) { this.feet = new Batch('city_feet', 24, 8, 12, c.rig.contact.material.clone(), (b) => { for (const n of this.who()) { const m = n.rig.contact; if (m && m.visible && n.rig.root.visible && n.obj.visible) { m.layers.mask = NONE; if (this.flat) b.put(this.flat, m.matrixWorld); } } }, true); this.feet.mesh.renderOrder = 1; top.add(this.feet.mesh); }
   }
   one(b, m) { if (!m || !m.parent || m.visible === false) return; m.layers.mask = NONE; b.put(m.geometry, m.matrixWorld, m.material.vertexColors ? null : m.material.color); }
+  know(m) { if (m) { m.layers.mask = NONE; this.things.id(m.geometry); } }
   // before the picture: what is not drawn by itself, who wears the whole body
   frame(most) {
     const L = this.life, W = this.who(); if (!this.things) { if (!W.length) return; this.make(); }
     this.things.mesh.visible = W.length > 0 || L.fallen.length > 0; if (this.feet) this.feet.mesh.visible = W.length > 0;
-    for (const n of W) { for (const m of [n.load.mesh, n.ward.veil, n.ward.shawl, n.rig.contact]) if (m) m.layers.mask = NONE; }
+    // (a shape new to a batch goes in now: put in while three.js already draws it, its corners never reach the card)
+    for (const n of W) { this.know(n.load.mesh); this.know(n.ward.veil); this.know(n.ward.shawl); const c = n.rig.contact; if (c) { c.layers.mask = NONE; if (this.feet && !this.flat) this.feet.id(this.flat = c.geometry); } }
+    for (const f of L.fallen) this.know(f.m); for (const q of L.beasts) this.know(q.rope);
     if (!crowd.on) return;
     // further off: a third of the far body's triangles, and of the led animal's (a step back before it is whole again)
     for (const n of W) { const d = n.obj.position.distanceTo(crowd.cam); n.ward.further(n.ward.thin ? d > THIN - 2 : d > THIN); }
@@ -63,6 +66,6 @@ export class CityDraw {
     const l = this.near; l.length = 0; for (const n of W) if (n.rig.far && n.rig.root.visible && n.rig.detailOn !== false) { n.camD = n.obj.position.distanceTo(crowd.cam) - (n.whole ? 1.3 : 0); l.push(n); } else n.whole = false;
     if (l.length > 1) l.sort(byCam); for (let i = 0; i < l.length; i++) { const n = l[i], rig = n.rig; n.whole = i < most; if (n.whole) continue; rig.detailOn = false; for (const o of rig.detail || []) o.visible = false; for (const o of rig.far.hide) o.visible = false; rig.far.mesh.visible = true; }
   }
-  dispose() { for (const b of [this.things, this.feet]) if (b) b.dispose(); this.things = this.feet = null; }
+  dispose() { for (const b of [this.things, this.feet]) if (b) b.dispose(); this.things = this.feet = this.flat = null; }
 }
 const byCam = (a, b) => a.camD - b.camD;
