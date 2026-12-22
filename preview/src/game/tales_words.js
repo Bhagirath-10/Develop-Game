@@ -32,7 +32,7 @@ export const TALES = [
     id: 'shakuntala', mission: 'side_tale_garland_witness', place: 'loc_sabha_hall_door',
     lines: [
       ['Hear of Shakuntala, raised by the sage Kanva.', 'सुनो शकुन्तला की कथा, जिसे ऋषि कण्व ने पाला।'],
-      ['King Dushyanta came hunting. They married by the gandharva rite.', 'राजा दुष्यन्त शिकार पर आए। दोनों ने गान्धर्व विवाह किया।'],
+      ['King Dushyanta came hunting. They married by the gandharva rite.', 'राजा दुष्यंत शिकार पर आए। दोनों ने गांधर्व विवाह किया।'],
       ['No priest, no witness. He went home and never sent for her.', 'न पुरोहित, न साक्षी। राजा लौट गए, और फिर बुलाया नहीं।'],
       ['Years later she came to his court with their son.', 'बरसों बाद वह अपने बेटे के साथ उसकी सभा में आई।'],
       ['The king said before them all: I do not know you.', 'राजा ने सबके सामने कहा: मैं तुम्हें नहीं जानता।'],

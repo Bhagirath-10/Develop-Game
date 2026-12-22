@@ -932,7 +932,7 @@
     },
     {
       "id": "ghost_ridge",
-      "text": { "key": "m.ch04b.medal.ridge", "en": "Pass the clan without a glance", "hi": "बिना नज़र पड़े कुल के पास से निकलो" },
+      "text": { "key": "m.ch04b.medal.ridge", "en": "Pass the clan without a glance", "hi": "कबीले के पास से अनदेखे निकलो" },
       "check": { "type": "not", "of": [ { "type": "flag", "flag": "ch04.clan_half", "equals": true } ] }
     }
   ],
