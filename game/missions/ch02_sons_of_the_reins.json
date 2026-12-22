@@ -151,7 +151,7 @@
           "target": "obj_colt",
           "location": "loc_market_lane",
           "radius_m": 10,
-          "params": { "catch_m": 3, "lost_flag": "ch02_reins.colt_lost" }
+          "params": { "head_start_m": 15, "catch_m": 3, "lost_flag": "ch02_reins.colt_lost" }
         }
       ],
       "fail": [

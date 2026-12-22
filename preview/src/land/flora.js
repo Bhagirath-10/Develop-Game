@@ -99,8 +99,8 @@ export class LandFlora {
   constructor(o) {
     Object.assign(this, { world: o.world, phone: !!o.phone });
     this.group = new THREE.Group(); this.group.name = 'land_trees'; o.group.add(this.group);
-    this.nearR = this.phone ? 150 : 280; this.farR = this.phone ? 560 : 1250;
-    this.maxNear = this.phone ? 900 : 3200; this.maxFar = this.phone ? 2500 : 16000;
+    this.nearR = this.phone ? 120 : 280; this.farR = this.phone ? 560 : 1250;
+    this.maxNear = this.phone ? 1200 : 4500; this.maxFar = this.phone ? 3500 : 26000; this.realMax = this.phone ? 4 : 90;
     const geos = shapes(this.phone);
     this.near = geos.map((g) => {
       const parts = [];
@@ -137,7 +137,7 @@ export class LandFlora {
     this.at = p.clone(); if (doFar) this.farAt = p.clone(); this.O = O.x + ',' + O.y;
     const nR2 = this.nearR * this.nearR, fR2 = this.farR * this.farR;
     // the trees nearest him are drawn by the built tiles' real tree models (world.js NearTrees), the rest here
-    const NT = this.world.near, realR = NT && NT.ready ? NT.near + 30 : 0, rR2 = realR * realR;
+    const NT = this.world.near, realR = NT && NT.ready ? NT.near + (this.phone ? 8 : 30) : 0, rR2 = realR * realR;
     this.realList = [];
     const lists = this.near.map(() => []); const far = [];
     this.solid.clear();
@@ -152,17 +152,24 @@ export class LandFlora {
         const x = ox + L[i], z = oz + L[i + 2], d2 = (x - p.x) ** 2 + (z - p.z) ** 2;
         if (d2 > fR2) continue;
         const kind = L[i + 5] | 0;
-        if (d2 < rR2) {
+        if (d2 < 60 * 60) { const key = Math.floor(x / 4) + ',' + Math.floor(z / 4); let a = this.solid.get(key); if (!a) this.solid.set(key, (a = [])); a.push(x, z, TRUNK_R[kind] * L[i + 3]); }
+        if (d2 < rR2 && (this.realList.length < this.realMax || d2 < this.realFar)) {
           const k = 0.62 * L[i + 3] * SCALE[kind] * (kind === 6 ? 1.2 : 1);
           _p.set(x, L[i + 1] - 0.1, z); _q.setFromAxisAngle(_up, L[i + 4]); _s.set(k, k * (kind === 6 ? 1.3 : 1), k);
-          this.realList.push({ m: new THREE.Matrix4().compose(_p, _q, _s), model: REAL[kind], shade: 0.8 + ((i * 7) % 9) / 22 });
+          this.realList.push({ m: new THREE.Matrix4().compose(_p, _q, _s), model: REAL[kind], shade: 0.8 + ((i * 7) % 9) / 22, d2, x, y: L[i + 1], z, kind, i });
+          continue;
         }
         if (d2 < nR2) {
           const s = SHAPE[kind], list = lists[s];
-          if (d2 >= rR2 && list.length < this.maxNear) list.push(x, L[i + 1], z, L[i + 3] * SCALE[kind], L[i + 4], kind, i);
-          if (d2 < 60 * 60) { const key = Math.floor(x / 4) + ',' + Math.floor(z / 4); let a = this.solid.get(key); if (!a) this.solid.set(key, (a = [])); a.push(x, z, TRUNK_R[kind] * L[i + 3]); }
+          if (list.length < this.maxNear) list.push(x, L[i + 1], z, L[i + 3] * SCALE[kind], L[i + 4], kind, i);
+          // (its trunk is solid: above)
         } else if (doFar && far.length < this.maxFar * 6) far.push(x, L[i + 1], z, L[i + 3] * SCALE[kind], kind, i);
       }
+    }
+    // the real models are heavy (thousands of triangles a tree): only the nearest ones; the rest as the shapes
+    if (this.realList.length > this.realMax) {
+      this.realList.sort((a, b) => a.d2 - b.d2);
+      for (const t of this.realList.splice(this.realMax)) { const list = lists[SHAPE[t.kind]]; if (list.length < this.maxNear) list.push(t.x, t.y, t.z, L0scale(t), 0, t.kind, t.i); }
     }
     let nn = 0;
     lists.forEach((list, s) => {
@@ -204,3 +211,5 @@ export class LandFlora {
     return null;
   }
 }
+// (a real-model tree given back to the shapes: its scale from its matrix)
+const L0scale = (t) => { const e = t.m.elements; return Math.hypot(e[0], e[1], e[2]) / 0.62; };

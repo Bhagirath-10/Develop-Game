@@ -14,6 +14,7 @@ import { LandFlora } from './flora.js';
 import { LandTowns } from './towns.js';
 import { LandRoads } from './roads.js';
 import { LandExplore } from './explore.js';
+import { LandCover } from './cover.js';
 import { setMapLand, mapLand } from '../ui/mapland.js';
 
 const CSS = `
@@ -55,6 +56,7 @@ export class Land {
     this.terrain = new LandTerrain({ world: o.world, scene: o.scene, fn, worker, phone: this.phone, onTrees: (c) => this.flora.setChunk(c) });
     const group = this.terrain.group;
     this.flora = new LandFlora({ world: o.world, group, phone: this.phone, shadows: o.shadows });
+    this.cover = new LandCover({ world: o.world, group, terrain: this.terrain, fn, phone: this.phone });
     this.towns = new LandTowns({ world: o.world, group, fn, spec, phone: this.phone, chapter: o.chapter });
     this.roads = new LandRoads({ world: o.world, group, fn, spec, phone: this.phone, heightKm: (x, y) => this.terrain.heightKm(x, y) });
     setTimeout(() => { if (!this.roads.graph) this.roads.buildGraph(); }, 4000);       // the GPS's road network, in a quiet moment after the start
@@ -87,7 +89,7 @@ export class Land {
   heightAt(v) { const km = this.world.toWorldKm(v); return this.terrain.heightKm(km.x, km.y); }
   heightKm(x, y) { return this.terrain.heightKm(x, y); }
   wallAhead(p, dir, dist) { return this.towns.wallAhead(p, dir, dist); }
-  treeAt(p, pad) { return this.flora.treeAt(p, pad); }
+  treeAt(p, pad) { return this.flora.treeAt(p, pad) || this.towns.bump(p, pad); }
   route(a, b) { return this.roads.route(a, b); }
   // is a km point in the drawn land (not past its edge)?
   inside(x, y) { return x > DOMAIN.x0 + 0.5 && y > DOMAIN.y0 + 0.5 && x < DOMAIN.x1 - 0.5 && y < DOMAIN.y1 - 0.5; }
@@ -100,6 +102,7 @@ export class Land {
     const km = this.world.toWorldKm(focus);
     this.terrain.update(km, cam.position, viewDist);
     this.flora.update(focus);
+    this.cover.update(this.o.state.pos);
     this.townT -= dt; if (this.townT <= 0) { this.townT = 0.25; this.towns.update(km); }
     this.roads.update(km);
     const hk = this.world.toWorldKm(this.o.state.pos);
@@ -205,8 +208,9 @@ export class Land {
   }
   testApi() {
     return {
-      terrain: () => this.terrain.testApi(), towns: () => this.towns.testApi(), flora: () => ({ ...this.flora.counts, chunks: this.flora.chunks.size }),
+      terrain: () => this.terrain.testApi(), towns: () => this.towns.testApi(), flora: () => ({ ...this.flora.counts, chunks: this.flora.chunks.size }), cover: () => ({ ...this.cover.counts }),
       roads: () => ({ tris: this.roads.tris || 0, nodes: this.roads.graph ? this.roads.graph.nodes.length : 0 }), explore: () => this.explore.testApi(), cleared: () => this.cleared || 0,
+      walledTowns: () => this.spec.settlements.filter((s) => s.walled && !this.world.tileAt(s.x, s.y) && !this.towns.builtSquare(s.x, s.y)).map((s) => ({ id: s.id, x: s.x, y: s.y, S: s.wallS })),
       spec: () => ({ rivers: this.spec.rivers.length, roads: this.spec.roads.length, settlements: this.spec.settlements.length, named: this.spec.settlements.filter((s) => s.name).length, fords: this.spec.fords.length, ferries: this.spec.ferries.length, domain: DOMAIN, initMs: this.initMs }),
       height: (x, y) => this.fn.height(x, y), heightKm: (x, y) => this.terrain.heightKm(x, y),
       place: (id) => { const s = this.spec.settlements.find((q) => q.id === id); return s ? { id: s.id, name: s.name, kind: s.kind, x: s.x, y: s.y, size: s.size, walled: !!s.walled, wallS: s.wallS, h: s.h } : null; },

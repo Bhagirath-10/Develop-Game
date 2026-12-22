@@ -279,7 +279,7 @@ export class PauseMap {
     if (this.labels) {
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       const serif = lang === 'hi' ? '"Tiro Devanagari Hindi", "Noto Serif Devanagari", FreeSerif, serif' : 'Georgia, "Noto Serif", "Times New Roman", serif';
-      if (s < 420 && s >= 24) for (const r of D.regions) {
+      if (s < 420 && s >= (this.ml ? 60 : 24)) for (const r of D.regions) {
         if (r.map !== 'heartland') continue;
         const [cx, cy] = this.toScreen((r.bbox[0] + r.bbox[2]) / 2, (r.bbox[1] + r.bbox[3]) / 2);
         const open = (r.chapter || 1) <= chapter; const nm = (r.name[lang] || r.name.en);
