@@ -24,6 +24,7 @@ import { makeWeaponMesh, WEAPONS } from './weapons.js';
 import { arrowMesh } from '../archery.js';
 import { loadHorse, makeHorse, animateHorse } from './mount.js';
 import './tactics_words.js';
+import { wallBetween, lineBlocked } from './sight.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const flat = (v) => V(v.x, 0, v.z);
@@ -231,7 +232,9 @@ export class Tactics {
     // ---- engaging: he sees the hero (less far when the hero sneaks), was struck, or was called
     if (!T.engaged) {
       const crouch = this.h.moves.crouch;
-      const sees = d < (crouch ? D.sneakSight : D.sight) || n.hurt || T.alerted;
+      // (seen: within his sight and not behind a wall, doc 21 C4; heard: a fight or a sprint close by; struck; called)
+      const heard = d < 8 && (!!this.h.melee.attack || this.h.moves.mode === 'sprint');
+      const sees = (d < (crouch ? D.sneakSight : D.sight) && this.seesHero(n)) || heard || n.hurt || T.alerted;
       if (!sees || heroDown) { n.speed = 0; n.faceTarget = d < D.sight * 1.5 && !crouch ? hero.clone() : null; return true; }
       T.engaged = true; T.engagedAt = now();
       const b = this.bandOf(n);
@@ -291,6 +294,17 @@ export class Tactics {
         break;
       }
       case 'stagger': if (T.openUntil > now()) T.warn = 'open'; if (T.t <= 0) this.toCircle(n); break;
+      case 'relieve': {
+        // a body that stands for more men (systems.damage): he lies a moment, then "the next man" comes in from the side,
+        // at least 6 m off (doc 21 C6), at full strength
+        n.speed = 0; n.faceTarget = null;
+        if (T.t <= 0) {
+          const b = Math.atan2(n.pos.x - hero.x, n.pos.z - hero.z) + (Math.random() < 0.5 ? 1 : -1) * rnd(0.9, 1.6);
+          this.landAt(n, flat(hero).add(V(Math.sin(b), 0, Math.cos(b)).multiplyScalar(rnd(6.5, 8))));
+          if (n.obj) n.obj.rotation.z = 0; T.poise = T.K.poise; T.openUntil = 0; this.log.push('next_man ' + n.id); this.toCircle(n);
+        }
+        break;
+      }
       case 'retreat': {
         const away = flat(n.pos).addScaledVector(dir, -4);
         if (d < 9) g.sys.step(n, away, dt, K.speed * 0.75, 0);
@@ -322,6 +336,14 @@ export class Tactics {
   }
   others(n) { return this.g.sys.foes().filter((m) => m !== n && m.task === 'fight_player' && (m.tac ? m.tac.band : (m.group || m.localId || m.hostileFor || 'all')) === n.tac.band); }
   toCircle(n) { const T = n.tac; T.state = 'circle'; T.t = 0; }
+  // a clear line from his eyes to the hero's chest (walls and the ground), asked four times a second
+  seesHero(n) {
+    const T = n.tac, g = this.g, t = now();
+    if (T.losAt && t - T.losAt < 0.25) return T.los;
+    T.losAt = t; T.los = !lineBlocked(g, g.sceneOf(n.pos).add(V(0, 1.55, 0)), this.h.state.pos.clone().add(V(0, 1.25, 0)));
+    return T.los;
+  }
+  wallTo(n) { const g = this.g; return wallBetween(this.h.wallAhead, g.sceneOf(n.pos), this.h.state.pos); }
   // the way to a spot at angle a, r m from the hero: round him (along a ring at his distance) while the spot is on the
   // far side, never straight through him
   roundTo(n, hero, a, d, r) {
@@ -349,7 +371,8 @@ export class Tactics {
       if (d < 2.2 && T.cd <= 0 && this.turnFree('melee', n)) { this.windup(n, false); return; }      // cornered: a cut with the knife
       if (d < lo - 2) { this.reposition(n, hero, dt, d, dir, lo + 2); return; }
       if (d > hi) { g.sys.step(n, hero, dt, K.speed * 0.8, hi - 1); return; }
-      if (T.cd <= 0 && this.turnFree('archers', n)) { this.aim(n); return; }
+      if (T.cd <= 0 && this.seesHero(n) && this.turnFree('archers', n)) { this.aim(n); return; }
+      if (!this.seesHero(n)) { this.reposition(n, hero, dt, d, dir, d + 1); return; }          // no clear shot: he moves round
       // a slow sidestep along his ring
       const side = V(-dir.z, 0, dir.x).multiplyScalar(T.side || (T.side = Math.random() < 0.5 ? 1 : -1));
       g.sys.step(n, flat(n.pos).addScaledVector(side, 2), dt, 0.9, 0);
@@ -380,8 +403,8 @@ export class Tactics {
   strike(n, d) {
     const T = n.tac, K = T.K;
     T.state = 'strike'; T.t = 0.28;
-    if (d <= K.reach + (T.heavy ? 0.35 : 0.1)) this.hitHero(n, T.heavy ? K.heavy : K.light, T.heavy ? 'heavy' : 'light');
-    else this.log.push('miss ' + n.id);
+    if (d <= K.reach + (T.heavy ? 0.35 : 0.1) && !this.wallTo(n)) this.hitHero(n, T.heavy ? K.heavy : K.light, T.heavy ? 'heavy' : 'light');
+    else this.log.push('miss ' + n.id);          // out of reach, or a wall between (doc 21 C3)
   }
   aim(n) { const T = n.tac; T.state = 'aim'; T.t = this.D.aim; this.hint('t_hint_arrow'); }
   loose(n, hero) {
@@ -415,10 +438,14 @@ export class Tactics {
   // a rider: rides wide, charges through, turns slowly (open), gets down when hurt
   rider(n, hero, dt, d, dir) {
     const g = this.g, T = n.tac, D = this.D;
+    // a horse never runs into a wall or a trunk (doc 21 B3): looked for a horse's length ahead; blocked, he turns
     const go = (goal, speed) => {
-      const to = flat(goal).sub(flat(n.pos)); const L = to.length(); if (L < 1e-3) return;
-      const s = Math.min(L, speed * dt); const next = n.pos.clone().addScaledVector(to.normalize(), s);
+      const to = flat(goal).sub(flat(n.pos)); const L = to.length(); if (L < 1e-3) return true;
+      const s = Math.min(L, speed * dt); to.normalize(); const next = n.pos.clone().addScaledVector(to, s);
+      const sp = g.sceneOf(n.pos), sn = g.sceneOf(next);
+      if ((this.h.wallAhead && this.h.wallAhead(sp, to, s + 1.6)) || (this.h.treeAt && this.h.treeAt(sn.clone().addScaledVector(to, 1.2), 0.45))) { T.side = -(T.side || 1); n.speed = 0; this.log.push('rider_blocked ' + n.id); return false; }
       g.sys.moveThing(n, g.onGround(next)); n.speed = speed; n.walkDir = to; T.hSpeed = speed;
+      return true;
     };
     n.faceTarget = null;
     switch (T.state) {
@@ -427,7 +454,8 @@ export class Tactics {
         T.warn = 'charge'; T.warnK = Math.max(0, 1 - d / 16);
         const aimAt = flat(hero).addScaledVector(V(-dir.z, 0, dir.x), T.side * 0.8);
         if (!T.passed) T.goal.lerp(aimAt.clone().addScaledVector(dir, 8), Math.min(1, dt * (this.diff === 'hard' ? 2.5 : 1.2)));
-        const before = d; go(T.goal, D.charge);
+        const before = d;
+        if (!go(T.goal, D.charge)) { T.state = 'turn'; T.t = 1.2; T.openUntil = now() + 1.2; this.release(n); break; }
         if (!T.passed && d < 1.6) { T.passed = true; this.hitHero(n, T.K.charge, 'charge'); }
         if (!T.passed && before < 3 && flat(n.pos).sub(flat(hero)).dot(dir) > 0) T.passed = true;
         if (flat(n.pos).distanceTo(T.goal) < 1.2 || T.t <= -6) { T.state = 'turn'; T.t = 1.8; T.openUntil = now() + 1.8; this.release(n); }
@@ -480,6 +508,7 @@ export class Tactics {
     const hp = flat(h.state.pos), fp = flat(g.sceneOf(n.pos)); const toHero = hp.clone().sub(fp).normalize();
     const facing = Math.sin(n.yaw) * toHero.x + Math.cos(n.yaw) * toHero.z;      // his forward . (him -> hero)
     const breaks = at.kind === 'heavy' || at.weapon === 'kick' || !!w.breaksBlock;
+    if (T.state === 'relieve') return true;                     // a fallen man (the next is coming): no blow on him
     if (T.state === 'dodge' && T.t > 0.08) { mel.log.push('foe_dodged'); this.counts.dodged++; h.toast(h.w('foe_dodged'), 0.8); return true; }
     if (T.state === 'parry' && facing > 0.2 && !breaks) {
       // a champion turns the blow: the hero reels, the counter comes at once
@@ -516,7 +545,7 @@ export class Tactics {
     }
     this.stop(at.kind === 'heavy' || at.counter ? 0.085 : 0.045);
     // a body that stands for more men: the next steps in (he backs off a moment, at full strength)
-    if (n.hp > before) { this.release(n); T.state = 'retreat'; T.t = 1.2; T.poise = T.K.poise; mel.react(a, 'flinch', 0.6); return true; }
+    if (n.hp > before || T.state === 'relieve') return true;        // he fell; the next man comes (restand)
     // poise: what it takes to make him reel
     T.poise -= at.kind === 'heavy' ? 55 : at.weapon === 'kick' ? 45 : 25 * (at.counter ? 1.5 : 1);
     if (T.poise <= 0) { this.breakPoise(n, a); return true; }
@@ -538,6 +567,15 @@ export class Tactics {
     T.state = 'stagger'; T.t = 1.3; T.poise = T.K.poise; T.openUntil = now() + 1.3; this.counts.opens++;
     this.h.melee.react(a, 'flinch', 1.3); this.h.melee.log.push('foe_open'); this.hint('t_hint_open', 2.5);
     if (T.mounted) this.dismount(n);
+  }
+  // one body that stands for several men went down and gets up as the next (systems.damage): show the fall first
+  restand(n) {
+    const T = n.tac; if (!T) return;
+    if (T.mounted) this.dismount(n);
+    this.release(n); T.state = 'relieve'; T.t = 1.4; T.warn = null;
+    if (n.obj) n.obj.rotation.z = Math.PI / 2;
+    const mel = this.h.melee; if (mel.lock && mel.lock.ref === n) mel.lock = null;
+    this.log.push('fell ' + n.id);
   }
   // the hero parried him (melee.stagger)
   parried(n, s) { const T = n.tac; if (!T) return; this.release(n); T.state = 'stagger'; T.t = s + 0.4; T.openUntil = now() + s + 0.4; this.counts.opens++; this.flash('parry'); this.stop(0.12); }
@@ -635,15 +673,17 @@ export class Tactics {
     const chest = hero.clone().add(V(0, 1.25, 0));
     for (const A of [...this.arrows]) {
       const p0 = A.pos.clone(); A.pos.addScaledVector(A.vel, dt); A.age += dt; A.mesh.position.copy(A.pos);
+      const wall = lineBlocked(g, g.sceneOf(p0), g.sceneOf(A.pos));          // an arrow stops at a wall (doc 21 C3)
       if (!A.hit) {
         const seg = A.pos.clone().sub(p0); const L = seg.length(); seg.divideScalar(L || 1);
         const s = THREE.MathUtils.clamp(chest.clone().sub(p0).dot(seg), 0, L); const close = p0.clone().addScaledVector(seg, s);
-        if (close.distanceTo(chest) < 0.55) {
+        if (close.distanceTo(chest) < 0.55 && !(wall && lineBlocked(g, g.sceneOf(p0), g.sceneOf(close)))) {
           A.hit = true; const took = this.hitHero(A.from, A.from.tac ? A.from.tac.K.arrow || 8 : 8, 'arrow');
           if (took > 0) this.counts.arrowHits++;
           g.root.remove(A.mesh); this.arrows.splice(this.arrows.indexOf(A), 1); continue;
         }
       }
+      if (wall) { this.counts.arrowWalls = (this.counts.arrowWalls || 0) + 1; g.root.remove(A.mesh); this.arrows.splice(this.arrows.indexOf(A), 1); continue; }
       const gy = g.ground(A.pos);
       if (A.age > 2.5 || (gy !== null && A.pos.y < gy)) { g.root.remove(A.mesh); this.arrows.splice(this.arrows.indexOf(A), 1); }
     }

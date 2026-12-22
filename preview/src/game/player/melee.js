@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { MOVES, track, applyPose, addPoses, scalePose, skipped } from './body.js';
 import { HOLD_S } from './input.js';
+import { wallBetween, lineBlocked } from './sight.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const flat = (v) => V(v.x, 0, v.z);
@@ -49,7 +50,14 @@ export class Melee {
       const attacking = (this.spars.get(a.id)?.phase === 'windup') || (a.kind === 'mission' && (a.ref.tac ? ['windup', 'aim', 'charge'].includes(a.ref.tac.state) : (a.ref.hitT ?? 9) < 0.6));
       const yaw = a.yaw || 0; const facing = Math.max(0, -(Math.sin(yaw) * to.x + Math.cos(yaw) * to.z));     // his forward . (him -> hero)
       return { a, d, facing, score: ang + d * 0.5 - (attacking ? 15 : 0) - 20 * facing * facing };
-    }).filter((x) => x.d < maxD && !x.a.down).sort((x, y) => x.score - y.score);
+    }).filter((x) => x.d < maxD && !x.a.down).sort((x, y) => x.score - y.score)
+      // the first few: not one behind a wall (doc 21 C2)
+      .filter((x, i) => i > 5 || !this.behindWall(x.a));
+  }
+  behindWall(a) {
+    const h = this.h, g = h.game; if (!g) return false;
+    const eye = h.state.pos.clone().add(V(0, 1.5, 0)), chest = a.pos(V()).add(V(0, 1.3, 0));
+    return wallBetween(h.wallAhead, h.state.pos, a.pos(_b)) || lineBlocked(g, eye, chest);
   }
   // a tap on a foe on the screen (touch, doc 18 MO8): lock onto the one nearest the tap within 80 px
   lockAtScreen(x, y) {
@@ -171,12 +179,15 @@ export class Melee {
       const to = flat(a.pos(_a)).sub(flat(h.state.pos)); const d = to.length(); if (d > reach) continue;
       const cos = d > 0.05 ? to.normalize().dot(fwd) : 1;
       if (cos < (wide ? 0.2 : 0.55) && a !== this.lock) continue;
-      hits.push({ a, d });
+      if (wallBetween(h.wallAhead, h.state.pos, a.pos(_b))) continue;          // no blow through a wall (doc 21 C3)
+      hits.push({ a, d, foe: this.isFoe(a) });
     }
-    hits.sort((x, y) => (x.a === this.lock ? -1 : 0) - (y.a === this.lock ? -1 : 0) || x.d - y.d);
+    // the locked one, then foes, then the nearest; a bystander is struck only when no foe is in reach (doc 21 C1)
+    hits.sort((x, y) => (x.a === this.lock ? -1 : 0) - (y.a === this.lock ? -1 : 0) || (y.foe ? 1 : 0) - (x.foe ? 1 : 0) || x.d - y.d);
     const many = at.kind === 'heavy' && (at.move === 'sweep' || at.move === 'smash');
+    const pick = hits.some((x) => x.foe) ? hits.filter((x) => x.foe) : hits;
     let landed = 0;
-    for (const { a } of hits.slice(0, many ? 4 : 1)) {
+    for (const { a } of pick.slice(0, many ? 4 : 1)) {
       if (!this.isFoe(a)) { this.strikeInnocent(a); landed++; continue; }
       let dmg = at.kind === 'heavy' ? w.dmg[1] : w.dmg[0];
       if (at.counter) dmg *= BLOCK.counterX;

@@ -125,12 +125,14 @@ export class HeroControl {
     // who stands within 3 m (the armoury master walking with him in ch01, a market keeper, an owner);
     // what the mission wants (a start, a dropped thing, a talk it waits for) still comes first
     g.interact = () => (this.seatAction() ? this.doContext() : this.social.interact(origInteract));
+    g.bus.on('MissionFailed', () => this.acts.letGo('mission failed')); g.bus.on('PlayerDied', () => this.acts.letGo('fell'));
     this.origHurt = g.sys.hurtHero.bind(g.sys);
     g.sys.hurtHero = (amount) => {
       // the foe that struck: the one tactics.js names (with the kind of blow), else the nearest one fighting within 2.5 m
       let att = g.sys.hitBy && g.sys.hitBy.obj ? this.actorFor('mission', g.sys.hitBy) : null, bd = 2.6;
       if (!att) for (const x of g.sys.foes()) if (x.task === 'fight_player' && x.obj) { const d = g.sceneOf(x.pos).distanceTo(this.state.pos); if (d < bd) { bd = d; att = this.actorFor('mission', x); } }
       const dmg = this.melee.incoming(amount, att, g.sys.hitKind || 'light');
+      if (dmg > 0) this.acts.letGo('struck');          // a blow makes him let go of a man he holds (doc 21 C8)
       if (dmg > 0) { this.origHurt(dmg); this.ui.flash(); }
     };
     // the mission's talk prompt is not shown over a foe (the context there is the fight); none in a cutscene, a choice or
