@@ -128,7 +128,8 @@ class Actor {
       dye(rig, cloth); this.rig = rig; this.body.scale.setScalar(scale); this.size = scale; rig.root.position.y = -rig.footY; this.body.add(rig.root); this.obj.updateMatrixWorld(true);
       this.hand = rig.bones.socket_hand_R || rig.bones['DEF-hand.R']; this.bow = []; rig.root.traverse((o) => { if (o.isMesh && /^(bow|arrow)$/.test(o.name)) this.bow.push(o); });
       if (rig.anim) rig.anim.phase = Math.random(); this.ready && this.ready();
-    }).catch(() => {});
+      // (the rest of the content may still be on its way to a phone: a body that is there, or once more in a while)
+    }).catch(() => { if (this.gone) return; if (url !== BODY) this.load(BODY, colours, cloth, scale); else if ((this.tries = (this.tries || 0) + 1) < 8) setTimeout(() => { if (!this.gone) this.load(url, colours, cloth, scale); }, 4000); });
   }
   // where he is: after the server's word, softly; the ground under his feet asked when he has moved
   move(s, dt, useH) {
