@@ -35,7 +35,13 @@ const step = (s) => console.log(`  [${Math.round((Date.now() - t0) / 1000)} s] $
 // the helpers for one page
 function kit(page) {
   const E = (fn, a) => page.evaluate(fn, a);
-  const frames = async (k) => { const f0 = await E(() => window.__preview.frames); await page.waitForFunction((f) => window.__preview.frames >= f, f0 + k, { timeout: 240000 }); };
+  // k frames drawn: the full page draws every frame in software on a runner, seconds a frame at times (int/1: 40 frames
+  // took over 240 s while the page moved on), so the wait grows with k; a page that really stands still is told apart
+  const frames = async (k) => {
+    const f0 = await E(() => window.__preview.frames); const t0 = Date.now();
+    try { await page.waitForFunction((f) => window.__preview.frames >= f, f0 + k, { timeout: Math.max(240000, k * 15000) * SLOW }); }
+    catch (e) { const f1 = await E(() => window.__preview.frames).catch(() => f0); throw new Error(`${k} frames not drawn in ${Math.round((Date.now() - t0) / 1000)} s: ${f1 - f0} drawn (${f1 > f0 ? 'slow' : 'standing still'})`); }
+  };
   const H = () => E(() => { const s = window.__preview.game.heat.state(); s.dharma = window.__preview.game._game.progress.dharma; s.sub = document.querySelector('#game-ui .g-sub.on')?.textContent || ''; s.hint = document.querySelector('#game-ui .g-hint.on')?.textContent || ''; s.toast = document.querySelector('#game-ui .g-toastline')?.textContent || ''; const mm = document.getElementById('minimap'); s.radar = !!mm && !mm.classList.contains('hm-off'); return s; });
   const until = async (what, fn, ms = 60000, poll = null) => {
     const end = Date.now() + ms * SLOW;
@@ -68,6 +74,8 @@ try {
     const { ctx, page } = await open({ viewport: { width: 1280, height: 720 } }, 'low');
     const { E, frames, H, until, beside, shot, home, calm } = kit(page);
     const loadErr = await E(() => window.__preview.errors.slice());
+    { const f0 = await E(() => window.__preview.frames), t0 = Date.now(); await new Promise((r) => setTimeout(r, 15000)); const f1 = await E(() => window.__preview.frames);
+      console.log(`  speed of the page: ${f1 - f0} frames in 15 s (${f1 > f0 ? Math.round(15000 / (f1 - f0)) : '∞'} ms a frame)`); }
     check('page loaded with the game, the hero and the witnesses', loadErr.length === 0 && (await E(() => !!(window.__preview.game.heat.wit && window.__preview.game._game.town))), loadErr);
     await E(() => { const st = window.__preview.state(); window.__home = { x: st.x_km, y: st.y_km }; });
     await frames(6);
