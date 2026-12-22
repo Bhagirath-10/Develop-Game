@@ -279,6 +279,8 @@ export class PauseMap {
         if (r.map !== 'heartland') continue;
         const [cx, cy] = this.toScreen((r.bbox[0] + r.bbox[2]) / 2, (r.bbox[1] + r.bbox[3]) / 2);
         const open = (r.chapter || 1) <= chapter; const nm = (r.name[lang] || r.name.en);
+        // (a region named after its town: the town's own name is there once it is drawn; no second "Hastinapura")
+        if (this.ml && s >= 30 && this.ml.land.spec.settlements.some((t) => t.name && BIG_TOWN.has(t.kind) && t.region === r.id && (t.name === r.name.en || PLACE_HI[t.id] === r.name.hi))) continue;
         ctx.font = `italic ${Math.round(Math.min(17, Math.max(10, s * 0.11)))}px ${serif}`;
         ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(244,234,214,0.55)'; ctx.fillStyle = open ? '#3a2a16' : 'rgba(58,42,22,0.7)';
         ctx.strokeText(nm, cx, cy); ctx.fillText(nm, cx, cy);
@@ -295,6 +297,13 @@ export class PauseMap {
     // the marks first placed, then drawn: two marks never sit on each other (one is moved a step aside, a thin line to
     // its true spot) and a town's name goes where no mark is (on a 640 px phone "HASTINAPURA" was cut by a "!")
     const marks = [];             // { x, y, r } on the screen, taken
+    // the map's buttons (zoom, centre, names, legend) and its help line: no mark or name under them
+    const cvr = cv.getBoundingClientRect();
+    for (const el of this.host.querySelectorAll('.mp-tools button, .mp-help')) {
+      const b = el.getBoundingClientRect(); if (!b.width) continue;
+      const x0 = b.left - cvr.left, y0 = b.top - cvr.top;
+      for (let yy = y0 + Math.min(b.width, b.height) / 2; yy < y0 + b.height; yy += Math.min(b.width, b.height)) for (let xx = x0 + Math.min(b.width, b.height) / 2; xx < x0 + b.width; xx += Math.min(b.width, b.height)) marks.push({ x: xx, y: yy, r: Math.min(b.width, b.height) / 2 + 4, ui: true });
+    }
     const OFFS = [[0, 0], [20, 0], [-20, 0], [0, -20], [0, 20], [15, 15], [-15, 15], [15, -15], [-15, -15], [36, 0], [-36, 0], [0, -36], [0, 36]];
     const take = (x, y, r, fixed) => {
       if (!fixed) for (const [dx, dy] of OFFS) { const X = x + dx, Y = y + dy; if (marks.every((o) => Math.hypot(o.x - X, o.y - Y) >= o.r + r)) { marks.push({ x: X, y: Y, r }); return [X, Y]; } }
@@ -332,6 +341,7 @@ export class PauseMap {
         const hits = (Y) => marks.filter((o) => o.x + o.r > x - hw && o.x - o.r < x + hw && o.y + o.r > Y - hh && o.y - o.r < Y + hh).length;
         let best = y0, bn = hits(y0);
         for (const dy of [-26, 26, -48, 48]) { if (!bn) break; const n = hits(y0 + dy); if (n < bn) { bn = n; best = y0 + dy; } }
+        if (marks.some((o) => o.ui && o.x + o.r > x - hw && o.x - o.r < x + hw && o.y + o.r > best - hh && o.y - o.r < best + hh)) continue;     // (not under the map's buttons)
         shown.push([x, best]);
         ctx.lineWidth = big ? 4 : 3; ctx.strokeStyle = 'rgba(20,14,8,0.8)'; ctx.fillStyle = big ? '#fff3d6' : '#f4ead6';
         ctx.strokeText(nm, x, best); ctx.fillText(nm, x, best);
@@ -346,7 +356,9 @@ export class PauseMap {
         const at = take(p.x, p.y + (onTile ? 26 : 0), p.big ? 12 : 10); this.ml.drawPlaceIcon(ctx, p, at[0], at[1]);
         if (!this.labels || (!p.big && s < 700) || onTile) continue;
         const [a, b] = this.ml.nameOf(p.t, lang); const size = p.big ? Math.round(Math.min(20, Math.max(12, s * 0.018))) : 12;
-        this.ml.drawName(ctx, p.big ? a.toUpperCase() : a, s >= 90 ? b : null, at[0], at[1] - (p.big ? 22 : 17), size, p.big);
+        const ny = at[1] - (p.big ? 22 : 17), hw = a.length * size * 0.36 + 6;
+        if (marks.some((o) => o.ui && o.x + o.r > at[0] - hw && o.x - o.r < at[0] + hw && o.y + o.r > ny - size && o.y - o.r < ny + size * 1.8)) continue;     // (not under the map's buttons)
+        this.ml.drawName(ctx, p.big ? a.toUpperCase() : a, s >= 90 ? b : null, at[0], ny, size, p.big);
       }
       if (this.labels) this.ml.drawBharataNames(ctx, this, lang, w, h);
     }
@@ -398,5 +410,6 @@ export class PauseMap {
     ctx.fillStyle = '#f4ead6'; ctx.font = 'bold 13px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('N', w - 26, 27);
   }
 }
+const BIG_TOWN = new Set(['capital', 'city', 'town']);
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 void PLACE_HI;
