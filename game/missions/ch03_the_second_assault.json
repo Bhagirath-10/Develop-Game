@@ -213,7 +213,7 @@
         },
         {
           "id": "clear_gate",
-          "type": "defeat",
+          "type": "defeat", "params": {"rule_counter": "unfair_blows"},
           "hud": {
             "key": "m.ch03_the_second_assault.o.clear_gate",
             "en": "Clear the gatehouse with the levy (6).",
@@ -284,7 +284,7 @@
       "objectives": [
         {
           "id": "hold",
-          "type": "defend",
+          "type": "defend", "params": {"rule_counter": "unfair_blows", "left_m": 40, "left_flag": "ch03.left_the_line", "start_at": "loc_kampilya_streets"},
           "hud": {
             "key": "m.ch03_the_second_assault.o.hold",
             "en": "Hold the line until Arjuna comes",
@@ -293,8 +293,7 @@
           "target": "obj_levy_line",
           "time_limit_s": 90,
           "location": "loc_kampilya_streets",
-          "radius_m": 25,
-          "params": { "start_at": "loc_kampilya_streets" }
+          "radius_m": 25
         }
       ],
       "next": "the_flank"
@@ -314,7 +313,7 @@
       "objectives": [
         {
           "id": "turn_flank",
-          "type": "defeat",
+          "type": "defeat", "params": {"rule_counter": "unfair_blows"},
           "hud": { "key": "m.ch03s.o.flank", "en": "Spearmen from the market! Turn them (3)", "hi": "बाज़ार से भालेबाज़! मोड़िए (3)" },
           "target": "obj_flank",
           "count": 3
@@ -891,37 +890,19 @@
       "id": "fast_line",
       "text": {
         "key": "m.ch03_the_second_assault.medal.line",
-        "en": "Hold the line, lose no levy man",
-        "hi": "एक भी आदमी खोए बिना पंक्ति थामिए"
+        "en": "Never leave the levy line in the street",
+        "hi": "गली में सेना की पंक्ति कभी न छोड़िए"
       },
-      "check": {
-        "type": "not",
-        "of": [
-          {
-            "type": "flag",
-            "flag": "ch03.levy_man_lost",
-            "equals": true
-          }
-        ]
-      }
+      "check": {"type": "not", "of": [{"type": "flag", "flag": "ch03.left_the_line", "equals": true}]}
     },
     {
       "id": "clean_war",
       "text": {
         "key": "m.ch03_the_second_assault.medal.clean",
-        "en": "Strike no driver, horse or fleeing man.",
-        "hi": "किसी सारथी, घोड़े या भागते आदमी पर वार मत करो।"
+        "en": "Strike no bystander and no fallen or fleeing man.",
+        "hi": "किसी राहगीर, गिरे या भागते आदमी को न मारो।"
       },
-      "check": {
-        "type": "not",
-        "of": [
-          {
-            "type": "flag",
-            "flag": "ch03.unfair_blow",
-            "equals": true
-          }
-        ]
-      }
+      "check": {"type": "not", "of": [{"type": "counter_at_least", "counter": "unfair_blows", "value": 1}]}
     },
     {
       "id": "stopped_looters",

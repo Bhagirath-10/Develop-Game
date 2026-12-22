@@ -1089,8 +1089,8 @@
       "id": "fast_drive",
       "text": {
         "key": "m.ch05_karna_at_the_bow.medal.fast_drive",
-        "en": "Reach the field in under 150 seconds.",
-        "hi": "150 सेकंड से कम में मैदान पहुँचो।"
+        "en": "Reach the field in under 210 seconds.",
+        "hi": "210 सेकंड से कम में मैदान पहुँचो।"
       },
       "check": {
         "type": "not",

@@ -638,8 +638,8 @@
       "id": "quiet_city",
       "text": {
         "key": "m.ch11_the_womens_carts.medal.quiet_city",
-        "en": "Catch the gossip in under a minute.",
-        "hi": "एक मिनट से कम में अफ़वाह वाले को पकड़ो।"
+        "en": "Catch the gossip in under 50 seconds.",
+        "hi": "50 सेकंड से कम में अफ़वाह वाले को पकड़ो।"
       },
       "check": { "type": "not", "of": [{ "type": "timer_expired", "timer": "rumour_fast" }] }
     }

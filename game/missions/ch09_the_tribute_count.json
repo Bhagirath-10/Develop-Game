@@ -579,8 +579,8 @@
       "id": "early",
       "text": {
         "key": "m.ch09_the_tribute_count.medal.early",
-        "en": "Bring all three loads up in under 7 minutes.",
-        "hi": "तीनों खेप 7 मिनट से कम में ऊपर लाओ।"
+        "en": "Bring all three loads up in under 590 seconds.",
+        "hi": "तीनों खेप 590 सेकंड से कम में ऊपर लाओ।"
       },
       "check": {"type": "not", "of": [{"type": "timer_expired", "timer": "sun_fast"}]}
     },
@@ -616,12 +616,12 @@
   "outcomes": [
     {
       "id": "fed_envy",
-      "when": {"type": "flag", "flag": "ch09.bhanu_fed_envy", "equals": true},
+      "when": {"type": "all", "of": [{"type": "flag", "flag": "ch09.bhanu_fed_envy", "equals": true}, {"type": "not", "of": [{"type": "flag", "flag": "ch09.bhanu_sold_count", "equals": true}]}]},
       "actions": [{"do": "set_flag", "flag": "ch09_the_tribute_count.done", "value": true}, {"do": "set_flag", "flag": "npc.duryodhana.envy", "value": 2}]
     },
     {
       "id": "soothed",
-      "when": {"type": "flag", "flag": "ch09.bhanu_soothed", "equals": true},
+      "when": {"type": "all", "of": [{"type": "flag", "flag": "ch09.bhanu_soothed", "equals": true}, {"type": "not", "of": [{"type": "flag", "flag": "ch09.bhanu_sold_count", "equals": true}]}]},
       "rewards": {"nishka": 2},
       "actions": [{"do": "set_flag", "flag": "ch09_the_tribute_count.done", "value": true}, {"do": "set_flag", "flag": "npc.duryodhana.envy", "value": 1}]
     },

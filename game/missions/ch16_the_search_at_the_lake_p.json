@@ -290,6 +290,7 @@
           "minigame": "tracking",
           "location": "loc_dvaipayana_reeds",
           "params": {
+            "mistakes_counter": "track_lost",
             "difficulty": 3
           }
         }

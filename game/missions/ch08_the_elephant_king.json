@@ -76,7 +76,7 @@
         { "do": "play_dialogue", "conversation": "c_line" }
       ],
       "objectives": [
-        { "id": "hold", "type": "survive", "hud": { "key": "m.ch08_the_elephant_king.o.hold", "en": "Hold the foot line (3 charges).", "hi": "पैदल पंक्ति थामे रहो (3 धावे)।" }, "time_limit_s": 105, "params": { "waves": 3, "torch_turns_charge": true, "count_beast_wounds_in": "elephants_wounded", "count_breaks_in": "line_breaks" } }
+        { "id": "hold", "type": "survive", "hud": { "key": "m.ch08_the_elephant_king.o.hold", "en": "Hold the foot line (3 charges).", "hi": "पैदल पंक्ति थामे रहो (3 धावे)।" }, "time_limit_s": 105, "params": { "waves": 3, "torch_turns_charge": true, "count_beast_wounds_in": "elephants_wounded", "left_counter": "line_breaks" } }
       ],
       "next": "the_peace"
     },
@@ -377,7 +377,7 @@
 
   "medals": [
     { "id": "no_beast_hurt", "text": { "key": "m.ch08_the_elephant_king.medal.beasts", "en": "Hold the line without wounding a single elephant.", "hi": "एक भी हाथी को घायल किए बिना पंक्ति थामो।" }, "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "elephants_wounded", "value": 1 } ] } },
-    { "id": "unbroken", "text": { "key": "m.ch08_the_elephant_king.medal.unbroken", "en": "Do not let the line break even once.", "hi": "पंक्ति को एक बार भी टूटने मत दो।" }, "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "line_breaks", "value": 1 } ] } },
+    { "id": "unbroken", "text": { "key": "m.ch08_the_elephant_king.medal.unbroken", "en": "Never leave the line while the elephants charge.", "hi": "हाथी आएँ तब तक पंक्ति न छोड़ो।" }, "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "line_breaks", "value": 1 } ] } },
     { "id": "carried", "text": { "key": "m.ch08_the_elephant_king.medal.carried", "en": "Carry the wounded enemy driver to the healers.", "hi": "घायल शत्रु महावत को वैद्यों तक पहुँचाओ।" }, "check": { "type": "flag", "flag": "ch08.carried_mahout", "equals": true } }
   ],
 

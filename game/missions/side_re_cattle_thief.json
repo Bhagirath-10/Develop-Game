@@ -546,8 +546,8 @@
       "id": "fast_catch",
       "text": {
         "key": "m.side_re_cattle_thief.medal.fast_catch",
-        "en": "Bring the thief down within 30 seconds.",
-        "hi": "30 सेकंड के भीतर चोर को गिराओ।"
+        "en": "Bring the thief down within 45 seconds.",
+        "hi": "45 सेकंड के भीतर चोर को गिराओ।"
       },
       "check": {
         "type": "not",

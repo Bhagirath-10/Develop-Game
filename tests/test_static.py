@@ -120,5 +120,16 @@ with tempfile.TemporaryDirectory() as tmp:
         took = re.findall(r'"id":"(\w+)"', line)
         check(took == ['https', 'local'], 'pack list: plain http is refused (taken: %s)' % (', '.join(took) or 'none: ' + line[:200]))
 
+# 6. no name twice in one object of a game file: the last one silently takes the place of the first (a merge of two
+# branches that each gave an objective its "params" lost a medal's flag, a mission lost two of its three tips)
+import glob, json
+for f in sorted(glob.glob(os.path.join(REPO, 'game', '**', '*.json'), recursive=True)):
+    twice = []
+    def once(pairs):
+        names = [k for k, _ in pairs]; twice.extend(sorted({k for k in names if names.count(k) > 1})); return dict(pairs)
+    json.load(open(f, encoding='utf-8'), object_pairs_hook=once)
+    if twice: check(False, '%s: %s stands twice in one object' % (os.path.relpath(f, REPO), ', '.join(twice)))
+check(True, 'game files: every name once in its object')
+
 print('\n%d checks failed' % len(fails) if fails else '\nall checks passed')
 sys.exit(1 if fails else 0)

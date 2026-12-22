@@ -6,7 +6,8 @@ in game/world/locations.json when that file exists; the replay field follows doc
 never replayable); story missions by hero stay within 3 points of 40 / 30 / 30 (doc 16 MC4); a story mission's
 length is at most 12 minutes with at most about 3 minutes between retry points (doc 18 MS4); fail_tips name the mission's own fails (MS3);
 a remembered choice names payoffs that a later mission defines at one of its stages, and every payoff is named (CE2);
-an army block (wave 8) names only stages of its mission."""
+an army block (wave 8) names only stages of its mission; every flag and counter a medal or an outcome tests is set by
+something the running game does (test_medals_true.py)."""
 import json, os, re, sys
 from jsonschema import Draft202012Validator
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); G = os.path.join(REPO, 'game')
@@ -352,5 +353,11 @@ total = sum(by_hero.get(h, 0) for h in ('p_sainik', 'p_bhanu', 'p_vasanti'))
 for h, want in (('p_sainik', 40), ('p_bhanu', 30), ('p_vasanti', 30)):
     pct = 100.0 * by_hero.get(h, 0) / total if total else 0.0
     check(abs(pct - want) <= 3, 'hero balance: %s has %d of %d story missions (%.1f%%, aim %d%% +-3)' % (h, by_hero.get(h, 0), total, pct, want))
+# medals and outcomes that tell the truth
+sys.path.insert(0, os.path.join(REPO, 'tests'))
+import test_medals_true
+seen, untrue = test_medals_true.faults()
+for b in untrue: check(False, b[-1])
+check(seen > 500, 'medals and outcomes: %d looked at, %d faults' % (seen, len(untrue)))
 print('\n%d checks failed, %d notes' % (len(fails), len(warns)) if fails else '\nall checks passed (%d notes)' % len(warns))
 sys.exit(1 if fails else 0)

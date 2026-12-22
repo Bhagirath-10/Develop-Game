@@ -227,6 +227,7 @@
           "location": "loc_field_middle",
           "radius_m": 15,
           "params": {
+            "stumble_counter": "queen_stumbled",
             "walk_only": true,
             "hand_on_arm": true,
             "cut_to_m": 30
@@ -243,6 +244,8 @@
           "location": "loc_field_middle",
           "radius_m": 30,
           "params": {
+            "left_m": 40,
+            "left_counter": "mourners_left",
             "seconds": 60,
             "targets": [
               "npc_jackal",
@@ -923,26 +926,17 @@
       "id": "no_beast",
       "text": {
         "key": "m.ch17_the_women_on_the_field.medal.no_beast",
-        "en": "Let no animal reach a body the women are kneeling by.",
-        "hi": "जिस शव के पास स्त्रियाँ बैठी हों, वहाँ किसी पशु को पहुँचने मत दो।"
+        "en": "Stay by the kneeling women until the beasts go.",
+        "hi": "पशु जाएँ तब तक स्त्रियों के पास रहो।"
       },
-      "check": {
-        "type": "not",
-        "of": [
-          {
-            "type": "counter_at_least",
-            "counter": "beast_reached",
-            "value": 1
-          }
-        ]
-      }
+      "check": {"type": "not", "of": [{"type": "counter_at_least", "counter": "mourners_left", "value": 1}]}
     },
     {
       "id": "never_stumble",
       "text": {
         "key": "m.ch17_the_women_on_the_field.medal.never_stumble",
-        "en": "Gandhari never stumbles on the field.",
-        "hi": "गांधारी मैदान पर कभी न लड़खड़ाएँ।"
+        "en": "Walk slowly: Gandhari must not stumble.",
+        "hi": "धीरे चलो: गांधारी ठोकर न खाएँ।"
       },
       "check": {
         "type": "not",

@@ -1013,8 +1013,8 @@
       "id": "orderly",
       "text": {
         "key": "m.ch11_the_armour_and_the_earrings.medal.orderly",
-        "en": "Keep the crowd on the steps without anyone slipping.",
-        "hi": "सीढ़ियों पर भीड़ को सँभालो, कोई फिसले नहीं।"
+        "en": "Hold the crowd back; strike and shove no one.",
+        "hi": "भीड़ रोको; किसी को न मारो, न धकेलो।"
       },
       "check": {
         "type": "not",
