@@ -30,7 +30,7 @@ export function loadVenues(file = path.join(HERE, '..', '..', 'game', 'world', '
   const m = (id, dE = 0, dN = 0) => [Math.round(P[id][0] * 1000 + dE), Math.round(P[id][1] * 1000 + dN)];
   return {
     // the Sabha: where the players gather, pick contracts, and where no one fights (the assembly is a place of peace)
-    sabha: { at: m('sabha_hall', 0, -34), r: 45, name: { en: 'Sabha', hi: 'सभा' } },
+    sabha: { at: m('sabha_hall', 0, -48), r: 45, name: { en: 'Sabha', hi: 'सभा' } },
     // the arena of the display of arms (Adi Parva): archery at the wooden bird, mace and wrestling bouts
     arena: { at: m('arena'), r: 70, bird: m('arena', 0, 32), line: m('arena', 0, -2), name: { en: 'Arena', hi: 'रंगभूमि' } },
     // the chariot race: from the start line down the arena road round the turning post and back

@@ -248,11 +248,14 @@ export class SabhaPlay {
   myMetres() { const km = this.world.toWorldKm(this.state.pos); return [Math.round(km.x * 100000) / 100, Math.round(km.y * 100000) / 100, Math.round(this.state.pos.y * 100) / 100]; }
   // the server put him somewhere (the start at the Sabha, a travel, a refused move): the hero (and his mount) go there
   placeAt(p, free) {
-    if (free && this.teleportKm) this.teleportKm(p[0] / 1000, p[1] / 1000);
-    else {
-      const v = this.toScene(p); const gy = this.world.heightAt(v, false); v.y = gy ?? (p[2] || v.y);
-      this.state.pos.copy(v); this.state.speed = 0;
-    }
+    let v = this.toScene(p);
+    if (free && this.h.freeSpot) v = this.h.freeSpot(v, 20);
+    // on top of what is there: a paved court or a plinth stands above the ground (heightAt is the bare ground)
+    const gy = this.world.heightAt(v, false); const base = gy ?? (p[2] || this.state.pos.y);
+    const fy = this.h.floorAt ? this.h.floorAt(v, base + 2.5) : null;
+    v.y = fy !== null && fy !== undefined && fy >= base - 0.05 && fy < base + 2.6 ? fy : base;
+    this.state.pos.copy(v); this.state.speed = 0; this.state.vy = 0;
+    if (free && this.teleportKm) { const km = this.world.toWorldKm(v); this.teleportKm(km.x, km.y); this.state.pos.copy(v); }     // (its camera put back too)
     const m = this.h.mount, x = m.riding ? m.horse : m.driving ? m.chariot : null;
     if (x) { x.pos.copy(this.state.pos); x.speed = 0; }
     this.acc = SEND_S;         // tell the server at once
