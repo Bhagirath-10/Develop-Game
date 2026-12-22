@@ -18,6 +18,7 @@ import { PH, PH_SHADER, phoneUniforms, GRADE_CORE } from './phone.js';
 import { makeClouds } from './clouds.js';
 import { setGroundTier } from './terrain.js';
 import { span } from './perf.js';
+import { ShaftsEffect, setRim } from './feel_look.js';     // rays toward a low sun, the rim on people (the special look)
 
 // ---------------------------------------------------------------- time of day: the mood of each
 // el / az: sun elevation and the compass direction it shines from (225 = south-west, like the tile renders).
@@ -28,28 +29,30 @@ export const TIMES = [
   {
     name: 'afternoon', el: 38, az: 225, exposure: 0.8,
     sun: [1.0, 0.86, 0.68], sunI: 5.0, env: 0.8, turbidity: 2.4, rayleigh: 2.9, mie: 0.005, mieG: 0.82,
-    fog: [0.72, 0.70, 0.66], fogD: 0.00065, glow: 0.55, skyHaze: 0.32, motes: 0.45,
-    grade: { sat: 1.06, vib: 0.25, contrast: 1.12, warm: [0.032, 0.012, -0.028], cool: [-0.022, -0.004, 0.03], gain: [1.03, 1.0, 0.95] },
+    fog: [0.72, 0.70, 0.66], fogD: 0.0006, glow: 0.6, skyHaze: 0.3, motes: 0.45,
+    grade: { sat: 1.08, vib: 0.32, contrast: 1.17, warm: [0.045, 0.016, -0.035], cool: [-0.03, -0.004, 0.04], gain: [1.04, 1.0, 0.93] },
   },
   {
-    name: 'morning', el: 13, az: 100, exposure: 1.06,
-    sun: [1.0, 0.72, 0.44], sunI: 3.8, env: 0.8, turbidity: 5.5, rayleigh: 2.4, mie: 0.008, mieG: 0.86,
-    fog: [0.86, 0.72, 0.55], fogD: 0.00058, glow: 0.8, skyHaze: 0.5, motes: 1.0,
-    grade: { sat: 1.03, vib: 0.25, contrast: 1.12, warm: [0.05, 0.022, -0.035], cool: [-0.024, 0.0, 0.04], gain: [1.05, 1.0, 0.9] },
+    name: 'morning', el: 11, az: 100, exposure: 1.08,
+    sun: [1.0, 0.7, 0.42], sunI: 3.9, env: 0.8, turbidity: 5.5, rayleigh: 2.4, mie: 0.008, mieG: 0.86,
+    fog: [0.86, 0.72, 0.58], fogD: 0.00055, glow: 0.95, skyHaze: 0.5, motes: 1.0,
+    grade: { sat: 1.07, vib: 0.32, contrast: 1.17, warm: [0.07, 0.03, -0.04], cool: [-0.035, 0.004, 0.055], gain: [1.06, 1.0, 0.9] },
   },
   {
     name: 'noon', el: 72, az: 180, exposure: 0.7,
     sun: [1.0, 0.96, 0.9], sunI: 5.2, env: 0.75, turbidity: 5.5, rayleigh: 1.3, mie: 0.005, mieG: 0.8,
-    fog: [0.82, 0.8, 0.74], fogD: 0.00038, glow: 0.25, skyHaze: 0.5, motes: 0.15,
-    grade: { sat: 0.92, vib: 0.18, contrast: 1.14, warm: [0.02, 0.012, -0.012], cool: [-0.014, 0.0, 0.022], gain: [1.02, 1.0, 0.97] },
+    fog: [0.82, 0.8, 0.74], fogD: 0.00035, glow: 0.25, skyHaze: 0.48, motes: 0.15,
+    grade: { sat: 0.98, vib: 0.26, contrast: 1.18, warm: [0.03, 0.015, -0.02], cool: [-0.022, 0.0, 0.03], gain: [1.03, 1.0, 0.96] },
   },
   {
     name: 'evening', el: 7, az: 268, exposure: 1.38,
     sun: [1.0, 0.5, 0.24], sunI: 3.0, env: 0.85, turbidity: 7.5, rayleigh: 3.0, mie: 0.012, mieG: 0.88,
-    fog: [0.84, 0.6, 0.44], fogD: 0.00068, glow: 1.8, skyHaze: 0.7, motes: 1.0,
-    grade: { sat: 1.04, vib: 0.2, contrast: 1.1, warm: [0.07, 0.022, -0.045], cool: [-0.036, 0.0, 0.052], gain: [1.06, 0.98, 0.88] },
+    fog: [0.84, 0.6, 0.44], fogD: 0.00065, glow: 1.9, skyHaze: 0.68, motes: 1.0,
+    grade: { sat: 1.08, vib: 0.28, contrast: 1.15, warm: [0.09, 0.03, -0.05], cool: [-0.045, 0.0, 0.065], gain: [1.08, 0.97, 0.86] },
   },
 ];
+// (Dec 22, the owner: "it does not look good yet": a stronger, warmer, painted grade per time of day: deeper contrast,
+// richer dull colours (vibrance), warm light and cool shade split further; a lower dawn sun for long shadows)
 
 const SKY_DIM = 0.4;
 // a time's grade under a mood (factors): duller, flatter, cooler for a sad world
@@ -342,11 +345,12 @@ export class Look {
       if (T.dof) { this.dofPass = new EffectPass(this.camera, this.dof); this.dofPass.enabled = false; c.addPass(this.dofPass); }
       // SMAA samples the frame itself, so it goes first in the pass (a pass of its own after the AO pass would read the
       // depth texture it writes to)
-      const fx = T.smaa ? [this.smaa, this.atmos] : [this.atmos]; if (T.bloom) fx.push(this.bloom); fx.push(this.toneMap, this.grade);
+      const fx = T.smaa ? [this.smaa, this.atmos] : [this.atmos]; if (T.bloom) fx.push(this.shafts = new ShaftsEffect(cam, this), this.bloom); else this.shafts = null; fx.push(this.toneMap, this.grade);
       c.addPass(new EffectPass(this.camera, ...fx));
     }
     this.resize();
     this.setTime(this.time);
+    if (this.onTier) this.onTier(T);
   }
   motesMat() { return this.motes ? this.motes.material : null; }
 
@@ -361,6 +365,7 @@ export class Look {
     const T = withMods(phoneTier(step), this.mods);
     if (T.sunShadow && !this.sun.castShadow && !this.noShadows) { this.setTier('phone'); return; }
     this.T = T;
+    if (this.onTier) this.onTier(T);
     setGroundTier(this.T.name, this.T.groundDetail === 'min');
     if (this.motes && !this.T.motes) { this.scene.remove(this.motes); this.motes.geometry.dispose(); this.motes.material.dispose(); this.motes = null; }
     else if (!this.motes && this.T.motes) { this.motes = makeMotes(this.T.motes); this.motes.material.fog = true; this.scene.add(this.motes); this.setTime(this.time); }
@@ -455,6 +460,7 @@ export class Look {
     const sc = new THREE.Color(t.sun[0], t.sun[1], t.sun[2]);
     this.sunColor = sc;
     this.sun.color.copy(sc); this.sun.intensity = t.sunI;
+    setRim(this.sunDir, sc, t.el);
     if (this.csm) {
       this.csm.lightDirection.copy(this.sunDir).negate();
       for (const l of this.csm.lights) { l.color.copy(sc); l.intensity = t.sunI; }

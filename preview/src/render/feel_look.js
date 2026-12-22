@@ -1,0 +1,310 @@
+// The special look (doc 18, Dec 22: "do something special, it does not look good yet"), on top of look.js:
+//   rim       a light rim on people (the sun's colour on their edges, strongest against a low sun), so heroes read
+//             against the dusty ground (people.js marks their materials: RIM_LIGHT)
+//   water     the river's surface moves: small waves bend its normal, so the low sun breaks into glints on it
+//             (materials.js: the water material)
+//   sky life  birds wheeling over the land, smoke from the kitchen fires of the camps and houses, Kuru banners
+//             (crimson and turmeric gold) on the gates, palaces and the arena, moving in the wind
+//   shafts    rays of light through the trees and past the houses toward a low sun (the computer's image chain, medium
+//             and high tiers only: look.js)
+// The phone pays little: the rim and the water are a few sums in shaders already drawn; the birds, smoke and banners
+// are one draw each, moved in their shaders (no work per bird or puff on the CPU), and only at the phone's full step
+// (not on the low and lite steps, not in Battery mode).  Shafts are not on the phone.
+import * as THREE from 'three';
+import { Effect, EffectAttribute, BlendFunction } from 'postprocessing';
+import { PH } from './phone.js';          // (first: its shader chunks are the ones changed below)
+
+// ---------------------------------------------------------------- the rim on people
+export const RIM = { dir: { x: 0, y: 1, z: 0, w: 0 }, col: { x: 0, y: 0, z: 0, w: 1 } };
+for (const k of ['standard', 'physical']) {
+  const u = THREE.ShaderLib[k].uniforms; u.phRimDir = { value: RIM.dir }; u.phRimCol = { value: RIM.col };
+}
+{
+  const C = THREE.ShaderChunk;
+  C.lights_pars_begin = '#ifdef RIM_LIGHT\nuniform vec4 phRimDir;\nuniform vec4 phRimCol;\n#endif\n' + C.lights_pars_begin;
+  // after the lights, before the haze: a fresnel edge, brighter on the side toward the sun (a low sun behind him draws
+  // his outline), a little of his own colour in it
+  C.opaque_fragment = `#ifdef RIM_LIGHT
+{
+  vec3 rimV = normalize( vViewPosition );
+  float rimF = 1.0 - clamp( dot( normal, rimV ), 0.0, 1.0 );
+  vec3 rimS = normalize( ( viewMatrix * vec4( phRimDir.xyz, 0.0 ) ).xyz );
+  float rimSide = 0.3 + 0.7 * clamp( dot( normal, rimS ) * 0.5 + 0.5, 0.0, 1.0 );
+  outgoingLight += phRimCol.rgb * ( rimF * rimF * rimF * rimSide * phRimCol.w ) * ( 0.4 + 0.6 * diffuseColor.rgb );
+  // a soft fill on people (faces with the sun behind them were nearly black: doc 20 #28)
+  // (mostly on the side away from the sun: the warm light thrown back by the ground; a face against a low sun reads)
+  outgoingLight += diffuseColor.rgb * phRimCol.rgb * phRimDir.w * ( 1.0 - 0.65 * clamp( dot( normal, rimS ), 0.0, 1.0 ) );
+}
+#endif
+` + C.opaque_fragment;
+}
+// a person's materials get the rim (lit ones only)
+export function rimLight(root) {
+  root.traverse((o) => {
+    if (!o.isMesh || !o.material) return;
+    for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
+      if (!(m.isMeshStandardMaterial || m.isMeshPhysicalMaterial) || (m.defines && 'RIM_LIGHT' in m.defines)) continue;
+      m.defines = { ...(m.defines || {}), RIM_LIGHT: '' }; m.needsUpdate = true;
+    }
+  });
+}
+// the rim's colour and the sun's direction for the time of day (look.js setTime)
+export function setRim(sunDir, sunColor, el) {
+  Object.assign(RIM.dir, { x: sunDir.x, y: sunDir.y, z: sunDir.z, w: 0.1 + 0.3 * (1 - Math.min(1, Math.max(0, el) / 60)) });
+  const low = 1 - Math.min(1, Math.max(0, el) / 60);           // a low sun draws a stronger rim
+  const k = 0.6 + 1.3 * low;
+  Object.assign(RIM.col, { x: sunColor.r * k, y: sunColor.g * k, z: sunColor.b * k, w: 1 });
+}
+
+// ---------------------------------------------------------------- the water
+export const WATER_T = { value: 0 };
+export function waterLook(m) {
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.uWaterT = WATER_T;
+    sh.vertexShader = 'varying vec3 vWPos;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvWPos = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;');
+    sh.fragmentShader = 'uniform float uWaterT;\nvarying vec3 vWPos;\n' + sh.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+{
+  vec2 wp = vWPos.xz; float wt = uWaterT; vec2 wg = vec2( 0.0 );
+  wg += vec2( 0.9, 0.44 ) * cos( dot( wp, vec2( 0.9, 0.44 ) ) * 1.3 + wt * 1.5 ) * 0.5;
+  wg += vec2( -0.42, 0.91 ) * cos( dot( wp, vec2( -0.42, 0.91 ) ) * 2.3 + wt * 2.2 ) * 0.45;
+  wg += vec2( 0.7, -0.71 ) * cos( dot( wp, vec2( 0.7, -0.71 ) ) * 4.1 + wt * 3.1 ) * 0.35;
+  wg += vec2( 0.2, 0.98 ) * cos( dot( wp, vec2( 0.2, 0.98 ) ) * 7.7 + wt * 4.3 ) * 0.25;
+  wg += vec2( -0.95, -0.3 ) * cos( dot( wp, vec2( -0.95, -0.3 ) ) * 11.3 + wt * 5.1 ) * 0.18;
+  float wf = ( 1.0 - smoothstep( 15.0, 140.0, length( vWPos - cameraPosition ) ) ) * 0.05;
+  normal = normalize( ( viewMatrix * vec4( normalize( vec3( - wg.x * wf, 1.0, - wg.y * wf ) ), 0.0 ) ).xyz );
+}`);
+  };
+  m.customProgramCacheKey = () => 'water-glints';
+  return m;
+}
+
+// ---------------------------------------------------------------- shafts of light toward a low sun (image chain)
+const SHAFTS = /* glsl */ `
+uniform vec3 sunUv;
+uniform vec3 shaftCol;
+void mainImage(const in vec4 inputColor, const in vec2 uv, const in float depth, out vec4 outputColor) {
+  vec3 col = inputColor.rgb;
+  if (sunUv.z > 0.001) {
+    vec2 d = sunUv.xy - uv;
+    float fall = exp(-length(d * vec2(aspect, 1.0)) * 2.4);
+    if (fall > 0.015) {
+      vec2 st = d / 14.0;
+      vec2 p = uv + st * fract(sin(dot(uv, vec2(12.9898, 78.233))) * 43758.5453);
+      float lit = 0.0;
+      for (int i = 0; i < 14; i++) { lit += step(0.999999, readDepth(clamp(p, vec2(0.001), vec2(0.999)))); p += st; }
+      col += shaftCol * (lit / 14.0) * fall * sunUv.z * (depth > 0.999999 ? 0.3 : 1.0);
+    }
+  }
+  outputColor = vec4(col, inputColor.a);
+}`;
+const _sv = new THREE.Vector3(), _sf = new THREE.Vector3();
+export class ShaftsEffect extends Effect {
+  constructor(camera, look) {
+    super('ShaftsEffect', SHAFTS, { blendFunction: BlendFunction.NORMAL, attributes: EffectAttribute.DEPTH,
+      uniforms: new Map([['sunUv', new THREE.Uniform(new THREE.Vector3())], ['shaftCol', new THREE.Uniform(new THREE.Color())]]) });
+    this.camera = camera; this.look = look;
+  }
+  update() {
+    const L = this.look, c = this.camera, t = L.time; if (!t) return;
+    const u = this.uniforms.get('sunUv').value;
+    c.getWorldDirection(_sf);
+    const facing = _sf.dot(L.sunDir);
+    _sv.copy(c.position).addScaledVector(L.sunDir, 1000).project(c);
+    // strong toward a low sun (morning, evening), faint at noon; none with the sun behind the camera or under the land
+    const strength = THREE.MathUtils.smoothstep(facing, 0.05, 0.45) * THREE.MathUtils.smoothstep(L.sunDir.y, -0.02, 0.06) * (L.overview ? 0.3 : 1);
+    u.set((_sv.x + 1) / 2, (_sv.y + 1) / 2, strength);
+    const k = 0.1 + 0.16 * Math.min(1.8, t.glow || 0);
+    this.uniforms.get('shaftCol').value.copy(L.sunColor || new THREE.Color(1, 0.8, 0.6)).multiplyScalar(k * (t.exposure || 1) * (t.sunI || 4) * 0.25);
+  }
+}
+
+// ---------------------------------------------------------------- birds, smoke, banners
+const BIRD_FLOCKS = 3, BIRDS = 7, PUFFS = 16, MAX_SMOKE = 8, MAX_BANNERS = 14;
+const SMOKE_KINDS = new Set(['camp', 'house']);
+const BANNER_KINDS = new Set(['gate', 'palace', 'arena']);
+const hash = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+
+function birdGeometry() {
+  // a bird seen from below: a body line and two wings (each a crease and a tip), 4 triangles
+  const P = [0, 0, 0.32, 0, 0, -0.28, -0.9, 0, 0.02, 0, 0, 0.32, 0, 0, -0.28, 0.9, 0, 0.02, -0.9, 0, 0.02, -0.45, 0, -0.12, 0, 0, -0.28, 0.9, 0, 0.02, 0.45, 0, -0.12, 0, 0, -0.28];
+  const W = [0, 0, 1, 0, 0, 1, 1, 0.5, 0, 1, 0.5, 0];        // how much of the flap each corner takes (wing tips most)
+  const g = new THREE.InstancedBufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+  g.setAttribute('flap', new THREE.Float32BufferAttribute(W, 1));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(new Array(P.length).fill(0).map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
+  const n = BIRD_FLOCKS * BIRDS, a = new Float32Array(n * 4), b = new Float32Array(n * 4);
+  for (let f = 0; f < BIRD_FLOCKS; f++) {
+    const cx = (hash(f * 7 + 1) - 0.5) * 360, cz = (hash(f * 7 + 2) - 0.5) * 360, r = 30 + hash(f * 7 + 3) * 40, h = 38 + hash(f * 7 + 4) * 30;
+    for (let i = 0; i < BIRDS; i++) {
+      const k = f * BIRDS + i;
+      a.set([cx + (hash(k + 50) - 0.5) * 16, cz + (hash(k + 60) - 0.5) * 16, r + (hash(k + 70) - 0.5) * 10, hash(k + 80) * 6.28], k * 4);
+      b.set([h + (hash(k + 90) - 0.5) * 8, (0.22 + hash(f + 9) * 0.1) * (f % 2 ? -1 : 1), 0.8 + hash(k + 99) * 0.5, hash(k + 110) * 6.28], k * 4);
+    }
+  }
+  g.setAttribute('aBird', new THREE.InstancedBufferAttribute(a, 4)); g.setAttribute('aBird2', new THREE.InstancedBufferAttribute(b, 4));
+  g.instanceCount = n;
+  return g;
+}
+function birdMaterial(T) {
+  const m = new THREE.MeshBasicMaterial({ color: 0x1d1410, side: THREE.DoubleSide });
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.uT = T;
+    sh.vertexShader = 'uniform float uT;\nattribute vec4 aBird;\nattribute vec4 aBird2;\nattribute float flap;\n' + sh.vertexShader.replace('#include <begin_vertex>', `
+      float ba = aBird.w + uT * aBird2.y;                          // the angle round the flock's circle
+      float bs = aBird2.z;                                         // size
+      vec3 bp = vec3( aBird.x + cos( ba ) * aBird.z, aBird2.x + sin( uT * 0.3 + aBird2.w ) * 3.0, aBird.y + sin( ba ) * aBird.z );
+      float heading = - ba + ( aBird2.y > 0.0 ? 0.0 : 3.14159 );
+      float fl = sin( uT * 9.0 * bs + aBird2.w ) * ( 0.6 + 0.4 * sin( uT * 0.7 + aBird2.w ) );
+      vec3 lp = position * bs * 0.55; lp.y += fl * flap * 0.5 * bs;
+      float ch = cos( heading ), sn = sin( heading );
+      vec3 transformed = bp + vec3( lp.x * ch - lp.z * sn, lp.y, lp.x * sn + lp.z * ch );`);
+  };
+  m.customProgramCacheKey = () => 'feel-birds';
+  return m;
+}
+
+let _puffTex = null;
+function puffTexture() {
+  if (_puffTex) return _puffTex;
+  const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
+  const gr = x.createRadialGradient(32, 32, 2, 32, 32, 31); gr.addColorStop(0, 'rgba(255,255,255,0.9)'); gr.addColorStop(0.5, 'rgba(255,255,255,0.4)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  x.fillStyle = gr; x.fillRect(0, 0, 64, 64);
+  _puffTex = new THREE.CanvasTexture(c); _puffTex.colorSpace = THREE.SRGBColorSpace;
+  return _puffTex;
+}
+function smokeMaterial(T) {
+  const m = new THREE.PointsMaterial({ color: 0xb9b2a8, size: 5, map: puffTexture(), transparent: true, depthWrite: false, opacity: 0.32, sizeAttenuation: true });
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.uT = T;
+    sh.vertexShader = 'uniform float uT;\nattribute vec3 aPuff;\nvarying float vPuff;\n' + sh.vertexShader
+      .replace('#include <begin_vertex>', `
+        float pf = fract( uT * 0.045 * ( 0.8 + aPuff.y * 0.4 ) + aPuff.x );
+        vec3 transformed = vec3( position );
+        transformed.y += pf * aPuff.z;
+        transformed.x += pf * pf * 9.0 + sin( uT * 0.4 + aPuff.x * 20.0 ) * pf * 1.5;
+        transformed.z += pf * pf * 3.5 + cos( uT * 0.3 + aPuff.y * 20.0 ) * pf * 1.2;
+        vPuff = smoothstep( 0.0, 0.08, pf ) * ( 1.0 - pf );`)
+      .replace('gl_PointSize = size;', 'gl_PointSize = size * ( 0.6 + pf * 3.2 );');
+    sh.fragmentShader = 'varying float vPuff;\n' + sh.fragmentShader.replace('vec4 diffuseColor = vec4( diffuse, opacity );', 'vec4 diffuseColor = vec4( diffuse, opacity * vPuff );');
+  };
+  m.customProgramCacheKey = () => 'feel-smoke';
+  return m;
+}
+function bannerMaterial(T) {
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0, side: THREE.DoubleSide });
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.uT = T;
+    sh.vertexShader = 'uniform float uT;\nattribute vec2 aWave;\n' + sh.vertexShader.replace('#include <begin_vertex>', `
+      vec3 transformed = vec3( position );
+      float wv = aWave.x;                                      // 0 at the pole, 1 at the tail (the pole itself: 0)
+      transformed.z += sin( wv * 5.5 - uT * 5.2 + aWave.y ) * wv * 0.32 + sin( wv * 11.0 - uT * 8.0 + aWave.y ) * wv * 0.06;
+      transformed.y -= wv * wv * 0.25 * ( 0.6 + 0.4 * sin( uT * 0.8 + aWave.y ) );`);
+  };
+  m.customProgramCacheKey = () => 'feel-banner';
+  return m;
+}
+const CRIMSON = new THREE.Color().setRGB(0.62, 0.08, 0.12), GOLD = new THREE.Color().setRGB(0.85, 0.65, 0.13), WOOD = new THREE.Color().setRGB(0.28, 0.18, 0.1);
+
+export class SkyLife {
+  // c: { scene, world, game() }
+  constructor(c) {
+    this.c = c; this.T = { value: 0 }; this.on = false; this.anchor = null; this.origin = null; this.scanT = 0;
+    this.group = new THREE.Group(); this.group.name = 'sky_life'; c.scene.add(this.group);
+    this.birds = new THREE.Mesh(birdGeometry(), birdMaterial(this.T)); this.birds.frustumCulled = false; this.birds.name = 'birds';
+    this.birdHome = new THREE.Group(); this.birdHome.add(this.birds); this.group.add(this.birdHome);
+    this.smoke = null; this.banners = null; this.places = { smoke: [], banners: [] }; this.seen = new Set();
+  }
+  setTier(T) {
+    const on = T.phone ? (T.step || 0) === 0 && !T.battery : !T.battery;
+    this.on = on; this.group.visible = on;
+  }
+  // every frame: the time in the shaders; the places looked for now and then; kept in place over the floating origin
+  update(dt, heroPos) {
+    this.T.value += dt; WATER_T.value = this.T.value;
+    if (!this.on) return;
+    const w = this.c.world; if (!w) return;
+    const km = w.toWorldKm(heroPos);
+    // the birds wheel over a spot near him (moved on in steps of 300 m, while they are far off)
+    const bx = Math.round(km.x / 0.3) * 0.3, by = Math.round(km.y / 0.3) * 0.3;
+    if (!this.birdAt || this.birdAt.x !== bx || this.birdAt.y !== by || this.originMoved(w)) { this.birdAt = { x: bx, y: by }; const p = w.toLocal(bx, by); p.y = (w.heightAt(heroPos, false) ?? heroPos.y); this.birdHome.position.copy(p); }
+    if (this.originMoved(w, true)) this.place();
+    this.scanT -= dt; if (this.scanT <= 0) { this.scanT = 4; this.scan(km); }
+  }
+  originMoved(w, take) { const o = w.origin; const moved = !this.origin || this.origin.x !== o.x || this.origin.y !== o.y; if (take && moved) this.origin = { ...o }; return moved; }
+  // the camps, houses, gates and palaces on loaded tiles near him: smoke and banners there
+  scan(km) {
+    const g = this.c.game && this.c.game(); const w = this.c.world; if (!g || !g.locs || !w) return;
+    let added = false;
+    for (const l of g.locs.values()) {
+      if (this.seen.has(l.id)) continue;
+      const sm = SMOKE_KINDS.has(l.kind) || /kitchen/.test(l.id), bn = BANNER_KINDS.has(l.kind);
+      if (!sm && !bn) { this.seen.add(l.id); continue; }
+      let p = null; try { p = g.rawLocation ? g.rawLocation(l.id, 0) : null; } catch { p = null; }
+      if (!p || Math.hypot(p.x - km.x, p.y - km.y) > 1.2 || !w.tileAt(p.x, p.y)) continue;
+      const local = w.toLocal(p.x, p.y); const gy = w.heightAt(local, false); if (gy == null) continue;
+      this.seen.add(l.id);
+      if (sm && this.places.smoke.length < MAX_SMOKE) { this.places.smoke.push({ x: p.x + 0.004, y: p.y + 0.003, h: gy }); added = true; }
+      if (bn && this.places.banners.length < MAX_BANNERS) {
+        // a banner each side of the place; on a roof or a wall top when there is one
+        for (const s of [-1, 1]) {
+          const q = { x: p.x + s * 0.007, y: p.y + 0.002 }; const lq = w.toLocal(q.x, q.y);
+          // only on a wall, a gate or a roof (a pole alone in a field looked lost)
+          const g0 = w.heightAt(lq, false), top = w.heightAt(lq, true); if (g0 == null || top == null || top - g0 < 1.5 || top - g0 > 30) continue;
+          this.places.banners.push({ ...q, h: top, s: this.places.banners.length });
+        }
+        added = true;
+      }
+    }
+    if (added) this.build();
+  }
+  build() {
+    if (!this.anchor) this.anchor = { x: Math.floor(this.places.smoke[0]?.x ?? this.places.banners[0]?.x ?? 0), y: Math.floor(this.places.smoke[0]?.y ?? this.places.banners[0]?.y ?? 0) };
+    const A = this.anchor, off = (q) => [(q.x - A.x) * 1000, -(q.y - A.y) * 1000];
+    // smoke: a column of puffs over each place
+    if (this.smoke) { this.group.remove(this.smoke); this.smoke.geometry.dispose(); }
+    if (this.places.smoke.length) {
+      const n = this.places.smoke.length * PUFFS, P = new Float32Array(n * 3), Q = new Float32Array(n * 3);
+      this.places.smoke.forEach((s, j) => { const [x, z] = off(s); for (let i = 0; i < PUFFS; i++) { const k = j * PUFFS + i; P.set([x, s.h + 2.5, z], k * 3); Q.set([i / PUFFS + hash(k) * 0.03, hash(k + 7), 16 + hash(j) * 10], k * 3); } });
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('aPuff', new THREE.BufferAttribute(Q, 3));
+      this.smoke = new THREE.Points(g, this.smokeMat || (this.smokeMat = smokeMaterial(this.T))); this.smoke.frustumCulled = false; this.smoke.name = 'smoke'; this.smoke.renderOrder = 9;
+      this.group.add(this.smoke);
+    }
+    // banners: a pole and a swallow-tailed pennant, crimson with a gold edge, merged in one mesh
+    if (this.banners) { this.group.remove(this.banners); this.banners.geometry.dispose(); }
+    if (this.places.banners.length) {
+      const pos = [], col = [], wave = [], idx = [];
+      const quad = (a, b, c, d, ca, cb, wa, wb, wc, wd, ph) => {
+        const i0 = pos.length / 3; pos.push(...a, ...b, ...c, ...d); col.push(...ca, ...ca, ...cb, ...cb);
+        wave.push(wa, ph, wb, ph, wc, ph, wd, ph); idx.push(i0, i0 + 1, i0 + 2, i0, i0 + 2, i0 + 3);
+      };
+      for (const b of this.places.banners) {
+        const [x, z] = off(b), y0 = b.h, H = 7.5, ph = b.s * 1.7;
+        const cw = [WOOD.r, WOOD.g, WOOD.b], cr = [CRIMSON.r, CRIMSON.g, CRIMSON.b], cg = [GOLD.r, GOLD.g, GOLD.b];
+        // the pole: two crossed thin quads
+        quad([x - 0.06, y0, z], [x + 0.06, y0, z], [x + 0.06, y0 + H, z], [x - 0.06, y0 + H, z], cw, cw, 0, 0, 0, 0, ph);
+        quad([x, y0, z - 0.06], [x, y0, z + 0.06], [x, y0 + H, z + 0.06], [x, y0 + H, z - 0.06], cw, cw, 0, 0, 0, 0, ph);
+        // the pennant along +x from the top of the pole: three strips, the last forked; a gold band at the pole
+        const top = y0 + H - 0.1, tall = 1.0, L = 2.8;
+        const seg = [[0, 0.16, cg, cg], [0.16, 0.6, cr, cr], [0.6, 1, cr, cr]];
+        for (const [u0, u1, c0, c1] of seg) {
+          const h0 = tall * (1 - u0 * 0.35), h1 = tall * (1 - u1 * 0.35), fork = u1 === 1 ? 0.35 : 0;
+          quad([x + u0 * L, top, z], [x + u1 * L, top, z], [x + u1 * L - fork * 0.6, top - h1 * 0.5, z], [x + u0 * L, top - h0 * 0.5, z], c0, c1, u0, u1, u1, u0, ph);
+          quad([x + u0 * L, top - h0 * 0.5, z], [x + u1 * L - fork * 0.6, top - h1 * 0.5, z], [x + u1 * L, top - h1, z], [x + u0 * L, top - h0, z], c0, c1, u0, u1, u1, u0, ph);
+        }
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+      g.setAttribute('aWave', new THREE.Float32BufferAttribute(wave, 2)); g.setIndex(idx); g.computeVertexNormals();
+      this.banners = new THREE.Mesh(g, this.bannerMat || (this.bannerMat = bannerMaterial(this.T))); this.banners.frustumCulled = false; this.banners.name = 'banners';
+      this.group.add(this.banners);
+    }
+    this.place();
+  }
+  place() {
+    const w = this.c.world; if (!w || !this.anchor) return;
+    const p = w.toLocal(this.anchor.x, this.anchor.y);
+    if (this.smoke) this.smoke.position.set(p.x, 0, p.z);
+    if (this.banners) this.banners.position.set(p.x, 0, p.z);
+  }
+  state() { return { on: this.on, birds: this.birds.geometry.instanceCount, smoke: this.places.smoke.length, banners: this.places.banners.length, t: Math.round(this.T.value) }; }
+}
