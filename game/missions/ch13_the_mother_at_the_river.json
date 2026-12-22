@@ -61,7 +61,9 @@
     ],
     "keep_loadout_after": true
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "farewell",
   "stages": [
     {
@@ -412,6 +414,11 @@
         {
           "do": "play_dialogue",
           "conversation": "c_cart"
+        },
+        {
+          "do": "start_timer",
+          "timer": "t_cart",
+          "seconds": 160
         }
       ],
       "objectives": [
@@ -463,9 +470,27 @@
             "en": "A gossip at the market saw the queen mother's face in your cart.",
             "hi": "बाज़ार के एक गपोड़ी ने तुम्हारी गाड़ी में राजमाता का चेहरा देख लिया।"
           }
+        },
+        {
+          "id": "dawn_came",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_cart"
+          },
+          "reason": {
+            "key": "m.ch13_the_mother_at_the_river.f.dawn_came",
+            "en": "The city woke. The lady was seen.",
+            "hi": "नगर जाग गया। देवी को देख लिया गया।"
+          }
         }
       ],
-      "next": "the_last"
+      "next": "the_last",
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "t_cart"
+        }
+      ]
     },
     {
       "id": "the_last",
@@ -1126,5 +1151,15 @@
       "kind": "design",
       "note": "Places: loc_suta_quarter (Hastinapura suta quarter, existing); loc_hastinapura_west_gate (existing); loc_karna_krishna_halt = a milestone on the road 2 km west of the gate where Krishna's chariot stops; loc_karna_prayer_place (existing, Karna's place of prayer on the Ganga bank by poi hastina_steps); loc_hastina_steps = poi hastina_steps; loc_market_lane and loc_vidura_house (existing)."
     }
-  ]
+  ],
+  "fail_tips": {
+    "cart_seen": {
+      "en": "Take the back lanes.",
+      "hi": "पिछली गलियों से चलो।"
+    },
+    "dawn_came": {
+      "en": "Keep moving. Do not stop the cart.",
+      "hi": "चलते रहो। गाड़ी मत रोको।"
+    }
+  }
 }

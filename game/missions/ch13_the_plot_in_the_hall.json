@@ -59,7 +59,9 @@
     "loadout": [],
     "keep_loadout_after": false
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "vidura_house",
   "stages": [
     {
@@ -405,6 +407,11 @@
           "npc": "npc_kritavarma",
           "model": "warrior",
           "location": "loc_sabha_hall_door"
+        },
+        {
+          "do": "start_timer",
+          "timer": "t_warn",
+          "seconds": 90
         }
       ],
       "objectives": [
@@ -436,7 +443,27 @@
           }
         }
       ],
-      "next": "the_vision"
+      "next": "the_vision",
+      "fail": [
+        {
+          "id": "too_late",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_warn"
+          },
+          "reason": {
+            "key": "m.ch13_the_plot_in_the_hall.f.too_late",
+            "en": "The plotters moved first.",
+            "hi": "षड्यंत्रकारी पहले चल पड़े।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "t_warn"
+        }
+      ]
     },
     {
       "id": "the_vision",
@@ -1159,5 +1186,19 @@
       "kind": "design",
       "note": "Places: loc_vidura_house, loc_gandhari_quarters, loc_sabha_hall, loc_sabha_women_gallery, loc_sabha_hall_door (Hastinapura, existing). loc_sabha_side_chamber = a small council room off the servants' passage on the west side of poi sabha_hall."
     }
-  ]
+  ],
+  "fail_tips": {
+    "too_late": {
+      "en": "Go straight to Satyaki.",
+      "hi": "सीधे सात्यकि के पास जाओ।"
+    },
+    "seen_following": {
+      "en": "Keep the tray up. Stay back.",
+      "hi": "थाली ऊपर रखो। पीछे रहो।"
+    },
+    "seen_door": {
+      "en": "Wait for the doorkeeper to turn.",
+      "hi": "द्वारपाल के मुड़ने की प्रतीक्षा करो।"
+    }
+  }
 }

@@ -140,19 +140,19 @@ None found.
 | ch12_wine_from_kichakas_house | story | passed | empty_hall | v0 passed (outcome offered) in 266 s, 7 stages — other plays: v1 passed |
 | ch13_deed_envoys_road | deed | passed | to_the_city | v0 passed (outcome bloodless) in 264 s, 6 stages — other plays: v1 passed; v2 passed |
 | ch13_deed_envoys_road_scout | deed | passed | vrikasthala | v0 passed (outcome clean) in 154 s, 5 stages — other plays: v1 passed |
-| ch13_kuntis_message | story | passed | the_steps | v0 passed (outcome done) in 64 s, 6 stages — other plays: v1 passed |
+| ch13_kuntis_message | story | passed | the_steps | v0 passed (outcome done) in 64 s, 7 stages — other plays: v1 passed |
 | ch13_prep_check_fords | prep | passed | the_watcher | v0 passed (outcome plain) in 82 s, 4 stages — other plays: v1 passed |
 | ch13_prep_escort_riders | prep | passed | talk_riders | v0 passed (outcome plain) in 49 s, 4 stages — other plays: v1 passed |
 | ch13_prep_fresh_horses | prep | passed | relay | v0 passed (outcome plain) in 144 s, 4 stages — other plays: v1 passed; v2 passed |
-| ch13_sanjayas_embassy_k | story | passed | assembly | v0 passed (outcome plain) in 156 s, 5 stages — other plays: v1 passed |
-| ch13_sanjayas_embassy_p | story | passed | farewell | v0 passed (outcome plain) in 268 s, 7 stages — other plays: v1 passed; v2 passed |
-| ch13_the_camp_ditches_k | story | passed | karna_tent | v0 passed (outcome done) in 182 s, 7 stages — other plays: v1 passed; v2 passed |
-| ch13_the_camp_ditches_p | story | passed | dawn | v0 passed (outcome plain) in 169 s, 6 stages — other plays: v1 passed; v2 passed |
-| ch13_the_envoys_road_k | story | passed | the_message | v0 passed (outcome done) in 203 s, 6 stages — other plays: v1 passed; v2 passed |
+| ch13_sanjayas_embassy_k | story | passed | assembly | v0 passed (outcome plain) in 158 s, 6 stages — other plays: v1 passed |
+| ch13_sanjayas_embassy_p | story | passed | farewell | v0 passed (outcome plain) in 268 s, 8 stages — other plays: v1 passed; v2 passed |
+| ch13_the_camp_ditches_k | story | passed | karna_tent | v0 passed (outcome done) in 186 s, 8 stages — other plays: v1 passed; v2 passed |
+| ch13_the_camp_ditches_p | story | passed | dawn | v0 passed (outcome plain) in 193 s, 7 stages — other plays: v1 passed; v2 passed |
+| ch13_the_envoys_road_k | story | passed | the_message | v0 passed (outcome done) in 243 s, 7 stages — other plays: v1 passed; v2 passed |
 | ch13_the_mother_at_the_river | story | passed | the_last | v0 passed (outcome silent_driver) in 236 s, 7 stages — other plays: v1 passed |
 | ch13_the_plot_in_the_hall | story | passed | alibi | v0 passed (outcome told_gandhari) in 230 s, 8 stages — other plays: v1 passed |
-| ch13_the_two_guests_at_dwaraka | story | passed | home | v0 passed (outcome plain) in 267 s, 8 stages — other plays: v1 passed; v2 passed |
-| ch13_the_wedding_at_upaplavya | story | passed | bride | v0 passed (outcome plain) in 43 s, 4 stages — other plays: v1 passed |
+| ch13_the_two_guests_at_dwaraka | story | passed | home | v0 passed (outcome plain) in 271 s, 9 stages — other plays: v1 passed; v2 passed |
+| ch13_the_wedding_at_upaplavya | story | passed | bride | v0 passed (outcome plain) in 46 s, 5 stages — other plays: v1 passed |
 | ch14_linen_for_the_field | story | passed | tear | v0 passed (outcome plain) in 102 s, 6 stages — other plays: v1 passed; v2 passed |
 | ch14_the_eighth_day_k | story | passed | sunset | v0 passed (outcome done) in 227 s, 5 stages — other plays: v1 passed; v2 passed |
 | ch14_the_eighth_day_p | story | passed | sunset | v0 passed (outcome done) in 106 s, 6 stages — other plays: v1 passed; v2 passed |
@@ -327,8 +327,8 @@ Look at them when a mission behaves differently in the game.
 - **ch13_sanjayas_embassy_k**: escort ride_night: 'obj_sanjaya_chariot' has no walk_to task; robot led it to loc_envoy_road_thicket (assumed it follows the player); defeat dasyus: count 6 is more than the 1 spawned 'npc_x_dasyu'; robot assumed the world sends more of them; escort to_palace: 'npc_sanjaya' has no walk_to task; robot led it to loc_kings_chamber (assumed it follows the player)
 - **ch13_sanjayas_embassy_p**: escort bring_in: 'obj_sanjaya_chariot' has no walk_to task; robot led it to loc_upaplavya_gate (assumed it follows the player); defeat hold_line: count 5 is more than the 1 spawned 'npc_x_angry_soldier'; robot assumed the world sends more of them; escort escort_out: 'obj_sanjaya_chariot' has no walk_to task; robot led it to loc_envoy_road_thicket (assumed it follows the player); defeat dasyus: count 6 is more than the 1 spawned 'npc_x_dasyu'; robot assumed the world sends more of them; escort to_border: 'obj_sanjaya_chariot' has no walk_to task; robot led it to loc_matsya_border_stone (assumed it follows the player)
 - **ch13_the_camp_ditches_k**: escort logs: 'npc_elephant_war' has no walk_to task; robot led it to loc_kaurava_camp_ditch (assumed it follows the player); escort ride_out: 'npc_uluka' has no walk_to task; robot led it to loc_pandava_camp_ditch (assumed it follows the player); escort ride_back: 'npc_uluka' has no walk_to task; robot led it to loc_kaurava_camp (assumed it follows the player)
-- **ch13_the_camp_ditches_p**: escort escort_out: 'npc_uluka' has no walk_to task; robot led it to loc_pandava_camp_ditch (assumed it follows the player)
-- **ch13_the_envoys_road_k**: escort escort: 'obj_sanjaya_chariot' has no walk_to task; robot led it to loc_ip_ferry (assumed it follows the player); escort reach: 'obj_sanjaya_chariot' has no walk_to task; robot led it to loc_upaplavya_gate (assumed it follows the player)
+- **ch13_the_camp_ditches_p**: defeat bank_slip_foes: count 3 is more than the 1 spawned 'obj_mudslide_diggers'; robot assumed the world sends more of them; escort escort_out: 'npc_uluka' has no walk_to task; robot led it to loc_pandava_camp_ditch (assumed it follows the player)
+- **ch13_the_envoys_road_k**: escort escort: 'obj_sanjaya_chariot' has no walk_to task; robot led it to loc_ip_ferry (assumed it follows the player); defeat river_toughs_foes: count 3 is more than the 1 spawned 'obj_ghat_toughs'; robot assumed the world sends more of them; escort reach: 'obj_sanjaya_chariot' has no walk_to task; robot led it to loc_upaplavya_gate (assumed it follows the player)
 - **ch13_the_mother_at_the_river**: follow follow_krishna: 'obj_krishna_chariot' has no walk_to task; robot led it to loc_karna_krishna_halt (assumed it follows the player)
 - **ch13_the_plot_in_the_hall**: escort lead_queen: 'npc_gandhari' has no walk_to task; robot led it to loc_sabha_women_gallery (assumed it follows the player)
 - **ch14_linen_for_the_field**: defeat the_door_foes: count 2 is more than the 1 spawned 'obj_cloth_thieves'; robot assumed the world sends more of them
