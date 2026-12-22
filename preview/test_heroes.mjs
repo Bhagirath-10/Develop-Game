@@ -2,7 +2,7 @@
 // mission, the hero wheel in free roam, saves on each hero and an old save, never one of them twice; how long a change
 // takes and what it leaves in memory; pictures of each one.
 //   node preview/test_heroes.mjs          (after: npm run build)
-// Env: HEROES_PARTS=mission,vasanti,inside,wheel,saves,looks,close,measure (default: all), HEROES_DPR=2, HEROES_SIZE=800x360, HEROES_LANG=en
+// Env: HEROES_PARTS=mission,vasanti,inside,wheel,saves,others,looks,close,measure (default: all), HEROES_DPR=2, HEROES_SIZE=800x360, HEROES_LANG=en
 // Writes preview/out/heroes/report.json and pictures; exits 1 on a failed check or a page error.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -14,7 +14,7 @@ const require = createRequire(import.meta.url);
 let playwright; try { playwright = require('playwright'); } catch { playwright = require('/opt/node-tools/node_modules/playwright'); }
 const HERE = path.dirname(fileURLToPath(import.meta.url)), OUT = path.join(HERE, 'out', 'heroes');
 fs.mkdirSync(OUT, { recursive: true });
-const PARTS = (process.env.HEROES_PARTS || 'mission,vasanti,inside,wheel,saves,looks,close,measure').split(',');
+const PARTS = (process.env.HEROES_PARTS || 'mission,vasanti,inside,wheel,saves,others,looks,close,measure').split(',');
 const [W, H] = (process.env.HEROES_SIZE || '800x360').split('x').map(Number), LANG = process.env.HEROES_LANG || 'en';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const report = { parts: PARTS, size: [W, H], lang: LANG, checks: [], errors: [], numbers: {} };
@@ -193,6 +193,25 @@ try {
       await E(() => { const c = window.__preview.game._game.c.heroControls; c.mount.leaveChariot(); window.__preview.game._game.camOverride = null; });
     }
     await E(() => window.__preview.heroes.fly(true));
+  }
+
+  if (PARTS.includes('others')) {
+    // the one who is not played stands where he was left; the player goes on as him: he is not there twice.  Bhanu's focus
+    await chapter(5); await E(() => { const h = window.__preview.heroes; h.fly(false); h.quiet(); });
+    await E(async () => { const h = window.__preview.heroes; if (h.state().active !== 'p_sainik') { h.go('p_sainik'); await h.goDone(); } window.__at = { ...window.__preview.state() }; h.go('p_bhanu'); await h.goDone(); await h.settle(); });
+    await E(() => { const g = window.__preview.game._game, p = window.__at; const q = g.kmToF0({ x: p.x_km + 0.011, y: p.y_km }); g.placeHero(g.onGround(q)); g.state.yaw = g.state.camYaw = -Math.PI / 2; });
+    await wait('the Sainik stands there', () => window.__preview.heroes.npcs().some((x) => x.npc === 'npc_p_sainik' && x.shown && x.rig)); await sleep(600);
+    let n = await E(() => window.__preview.heroes.npcs()); check('Bhanu sees the Sainik where he was left', n.length === 1 && n[0].d < 16, n);
+    await E(() => { const g = window.__preview.game._game, m = [...g.npcs.values()].find((x) => x.npcId === 'npc_p_sainik'); const d = m.pos.clone().sub(g.heroF0()); g.state.yaw = g.state.camYaw = Math.atan2(d.x, d.z); }); await sleep(300); await shot('others_seen');
+    await E(async () => { const h = window.__preview.heroes; h.go('p_sainik'); await h.goDone(); await h.settle(); }); await sleep(900);
+    n = await E(() => window.__preview.heroes.npcs()); s = await hs(); check('now he is him: Bhanu stands there instead, the Sainik once', s.active === 'p_sainik' && !n.some((x) => x.npc === 'npc_p_sainik' && x.shown) && n.some((x) => x.npc === 'npc_p_bhanu'), n);
+    await E(() => { const g = window.__preview.game._game, m = [...g.npcs.values()].find((x) => x.npcId === 'npc_p_bhanu'); if (!m) return; const d = m.pos.clone().sub(g.heroF0()); g.state.yaw = g.state.camYaw = Math.atan2(d.x, d.z); }); await sleep(300); await shot('others_bhanu');
+    await E(async () => { const h = window.__preview.heroes; h.go('p_bhanu'); await h.goDone(); await h.settle(); const c = window.__preview.game._game.c.heroControls; await c.mount.spawnHorse(); c.mount.horse.pos.copy(c.state.pos); c.mount.mount(); }); await sleep(600);
+    const f = await page.$('.hc-btn[data-hc="third"].on'); check('Bhanu in the saddle: the focus button', !!f); if (f) await f.tap(); await sleep(300);
+    const z = await E(() => ({ focus: window.__preview.heroes.state().focus, time: window.__preview.game._game.c.heroControls.timeScale, turn: window.__preview.heroes.play().turnK, meter: window.__preview.heroes.state().meter, tire: window.__preview.game._game.c.heroControls.mount.horse.stam }));
+    check('focus: half speed, the horse turns tighter and tires less', z.focus && z.time === 0.5 && z.turn > 1.1 && z.tire && z.tire.gallop < 3.2, z); await shot('bhanu_focus');
+    await wait('the focus runs out', () => !window.__preview.heroes.state().focus, null, 20000); check('after some seconds it is over', (await hs()).meter < 5, (await hs()).meter);
+    await E(() => { window.__preview.game._game.c.heroControls.mount.dismount(true); window.__preview.heroes.fly(true); });
   }
 
   if (PARTS.includes('close')) {
