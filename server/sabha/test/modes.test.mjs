@@ -133,6 +133,14 @@ for (const kind of ['raid', 'escort', 'defend']) for (const n of [1, 3, 8]) test
   assert.ok(won >= 2, `won ${won} of 4`); const m = mins.reduce((x, y) => x + y) / 4; assert.ok(m > 1.5 && m < 8, 'minutes ' + mins.map((x) => x.toFixed(1)));
 });
 
+test('on high ground a torch bearer can be struck too, also while he goes for the store', () => {
+  const { W, ps: [a] } = world(1); assert.ok(W.room.handle('p0', { t: 'contract', kind: 'defend' })); W.room.handle('p0', { t: 'travel', to: 'defend' }); W.st(a);
+  const C = W.room.contract; W.put(a, [a.p[0], a.p[1], 14.3]); W.wait(1000);
+  let b = null; for (let i = 0; i < 4000 && !b; i++) { a.hp = 100; C.store.hp = C.store.max; for (const x of C.bandits.values()) if (x.kind !== 'torch' && x.st === 'fight') x.st = 'gone'; W.wait(100); b = [...C.bandits.values()].find((x) => x.kind === 'torch' && x.st === 'fight'); }
+  assert.ok(b, 'a torch bearer came'); W.wait(500); W.put(a, [b.p[0] + 1, b.p[1], 14.3]); W.face(a, b); W.wait(1000); W.put(a, [b.p[0] + 1, b.p[1], 14.3]); W.face(a, b); const hp = b.hp;
+  assert.ok(hit(W, a, b), W.why('p0')); assert.ok(b.hp < hp); assert.equal(b.p[2], 14.3);
+});
+
 // ---------------------------------------------------------------- the holes the review of 22 Dec found, closed
 test('no win from the air: a height far off after a travel is refused, and no bout is asked or taken from above', () => {
   const { W, ps: [a, b] } = world(2), at = [V.sabha.at[0], V.sabha.at[1] - 90]; a.placed = false;
