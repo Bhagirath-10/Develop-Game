@@ -44,11 +44,45 @@ const NEW = {
   ch02_race_for_anga: [],
   ch02_sons_of_the_reins: ['loose_colt'],
   ch02_the_dice_hall: ['cheat_runs'],
+  ch03_karnas_charge: ['the_roofs'],
+  ch03_march_of_the_levy: ['the_torch', 'second_wave'],
+  ch03_the_new_border: ['grove_second'],
+  ch03_the_second_assault: ['the_flank', 'stop_looters'],
+  ch03_wheels_for_the_levy: ['snatched'],
+  ch03_word_to_hastinapura: ['road_block'],
+  ch04_ashes_of_varanavata: [],
+  ch04_escort_to_varanavata: [],
+  ch04_horses_for_varanavata: ['the_buyer'],
+  ch04_purochanas_mule_car: ['closed_mouths'],
+  ch04_the_buyers_of_lac: [],
+  ch04_the_cart_for_baka: ['slip_away'],
+  ch04_words_in_a_strange_tongue: ['the_boy'],
+  ch05_a_stall_in_the_market: ['cutpurse'],
+  ch05_fodder_at_kampilya: ['fodder_thief'],
+  ch05_karna_at_the_bow: ['the_wheel_men'],
+  ch05_the_bow_contest: ['the_stampede'],
+  ch05_the_kings_camp: ['the_ox'],
+  ch05_the_potters_guests: [],
+  ch05_word_of_the_bride: [],
+  ch06_a_bride_comes_to_hastinapura: ['cut_garlands'],
+  ch06_colts_for_the_race: ['stable_gate'],
+  ch06_measuring_the_city: ['pulled_pegs'],
+  ch06_picket_at_the_fire: ['wind_turns'],
+  ch06_race_of_the_new_city: ['ashus_grooms'],
+  ch06_the_half_kingdom: [],
+  ch06_warn_the_naga_village: ['boy_runs_back'],
 };
-// twists the autopilot does not meet by itself: at `at`, the test sets `flag`; the mission must then reach `expect`
+// twists the autopilot does not meet by itself (being seen in a stealth stage): when stage `at` starts, the test sets
+// `flag` (as a full detect meter would); the mission must then reach `expect` and still pass
 const BRANCHES = [
   { id: 'ch02_race_for_anga', at: 'sneak_in', flag: 'ch02_race.seen', expect: 'grooms_wake' },
   { id: 'ch02_the_dice_hall', at: 'return_spear', flag: 'ch02_dice.watch_saw', expect: 'the_watchman' },
+  { id: 'ch04_ashes_of_varanavata', at: 'road_home', flag: 'ch04.led_spy_to_vidura', expect: 'stop_the_rider' },
+  { id: 'ch04_escort_to_varanavata', at: 'contact', flag: 'ch04.followed_to_contact', expect: 'the_tail' },
+  { id: 'ch04_the_buyers_of_lac', at: 'the_wall', flag: 'ch04.lb_seen', expect: 'run_from_door' },
+  { id: 'ch05_the_potters_guests', at: 'follow_bhima', flag: 'ch05.vasanti_seen', expect: 'bhima_asks' },
+  { id: 'ch05_word_of_the_bride', at: 'slip_away', flag: 'ch05.followed_from_house', expect: 'run_to_cart' },
+  { id: 'ch06_the_half_kingdom', at: 'the_horse', flag: 'ch06.seen_in_stable', expect: 'rider_wakes' },
 ];
 // the phone part: a new fight won with taps on the touch attack button
 const PHONE = [
@@ -102,6 +136,9 @@ try {
   // ---------------------------------------------------------------- desktop: every mission to the end
   if (PARTS.has('desktop')) {
     let ids = Object.keys(NEW);
+    // a mission the branches or the phone part play to the end is played there (once is enough on a slow runner)
+    const elsewhere = new Set([...(PARTS.has('branches') ? BRANCHES.map((b) => b.id) : []), ...(PARTS.has('phone') ? PHONE.map((p) => p.id) : [])]);
+    if (!process.env.MISSIONS) ids = ids.filter((i) => !elsewhere.has(i));
     if (process.env.MISSIONS) { const want = process.env.MISSIONS.split(','); ids = ids.filter((i) => want.includes(i)); }
     for (const id of ids) {
       const t0 = Date.now();
@@ -126,14 +163,16 @@ try {
       if (process.env.MISSIONS && !process.env.MISSIONS.split(',').includes(b.id)) continue;
       const P = await open(b.id);
       try {
+        await P.E((x) => {
+          const g = window.__preview.game._game;
+          g.bus.on('StageStarted', (e) => { if (e.stageId === x.at && g.runner.ctx) { g.runner.ctx.setFlag(x.flag, true); window.__branchSet = true; } });
+        }, b);
         await P.E(() => window.__preview.game.autopilot({ simPerFrame: 1.5 }));
-        let st = await drive(P, (x) => x.stage === b.at);
-        check(`${b.id}: reaches ${b.at}`, st.stage === b.at, brief(st));
-        await P.E((f) => window.__preview.game._game.runner.ctx.setFlag(f, true), b.flag);
-        st = await drive(P, (x) => x.stage === b.expect || (x.stages || []).includes(b.expect));
+        let st = await drive(P, (x) => (x.stages || []).includes(b.expect));
+        check(`${b.id}: ${b.flag} set when ${b.at} starts`, await P.E(() => !!window.__branchSet), brief(st));
         check(`${b.id}: with ${b.flag} the mission goes to ${b.expect}`, (st.stages || []).includes(b.expect), brief(st));
         await P.shot(`${b.id}_${b.expect}.jpg`);
-        st = await drive(P);
+        if (st.status !== 'passed') st = await drive(P);
         check(`${b.id}: passes after ${b.expect}`, st.status === 'passed', brief(st));
         pageErrors.push(...P.errs);
       } finally { await P.ctx.close().catch(() => {}); }
