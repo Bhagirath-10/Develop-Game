@@ -1,0 +1,15 @@
+{
+ "preview_run": "51016396781",
+ "tests": [
+  {
+   "name": "screens",
+   "file": "test_screens.mjs",
+   "env": {}
+  },
+  {
+   "name": "text",
+   "file": "test_text.mjs",
+   "env": {}
+  }
+ ]
+}

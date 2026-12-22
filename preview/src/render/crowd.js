@@ -7,6 +7,19 @@
 // pose() asks skip(rig) whether this frame is one of its frames, and NearAnimals (life.js) asks animalView() for its animals.
 import * as THREE from 'three';
 
+// What is laid over the body after it was posed (applyPose of game/player/body.js: fear, a flinch, a guard; turnHead of people.js)
+// turns a bone from where it is.  Next frame that turn must be gone before a new one is made, and nothing else takes
+// it away: the fallback cycle swings only some bones, and the mixer writes a bone only when its value has changed (a
+// still clip, sit_cross, never does).  So the turns added up: Bhishma, Bhima and Karna, who have no clips, folded in
+// half within ten frames of fear with their heads under their hips, and stayed so; the hero folded over as he
+// meditated.  holdBone keeps the bone's own turn, unpose (people.js pose) puts it back before the next pose.
+export function holdBone(rig, b) {
+  const m = rig.held || (rig.held = new Map()); let k = m.get(b);
+  if (!k) m.set(b, (k = { q: new THREE.Quaternion(), on: false }));
+  if (!k.on) { k.q.copy(b.quaternion); k.on = true; }
+}
+export function unpose(rig) { if (rig.held) for (const [b, k] of rig.held) if (k.on) { b.quaternion.copy(k.q); k.on = false; } }
+
 const items = new Set();                 // WeakRefs of the rigs (a mission's people come and go)
 const _f = new THREE.Frustum(), _m = new THREE.Matrix4(), _s = new THREE.Sphere(), _p = new THREE.Vector3();
 export const crowd = { on: false, frame: 0, cam: new THREE.Vector3(), frustum: _f, counts: { drawn: 0, hidden: 0, slow: 0 } };

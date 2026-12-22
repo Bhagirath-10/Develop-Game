@@ -59,7 +59,9 @@
     "skip_after_fails": 2,
     "on_death": "wake_at_healer"
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "found",
   "stages": [
     {
@@ -126,6 +128,11 @@
           "do": "set_npc_task",
           "id": "courier",
           "task": "follow_player"
+        },
+        {
+          "do": "start_timer",
+          "timer": "blood_half",
+          "seconds": 100
         }
       ],
       "objectives": [
@@ -165,6 +172,72 @@
         {
           "do": "stop_timer",
           "timer": "blood"
+        }
+      ],
+      "next": "robbers_back"
+    },
+    {
+      "id": "robbers_back",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "robber_1",
+          "npc": "npc_a_bandit",
+          "model": "forest",
+          "location": "loc_doab_waystation"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "robber_2",
+          "npc": "npc_a_bandit",
+          "model": "forest",
+          "location": "loc_doab_waystation"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "robber_1",
+          "task": "fight_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "robber_2",
+          "task": "fight_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_robbers"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "guard_him",
+          "type": "defend",
+          "target": "npc_x_wounded_courier",
+          "time_limit_s": 40,
+          "hud": {
+            "key": "m.side_re_wounded_traveller.o.guard_him",
+            "en": "The robbers followed! Keep them off him.",
+            "hi": "लुटेरे पीछे आए! उन्हें उससे दूर रखो।"
+          },
+          "params": {
+            "attackers": "npc_a_bandit",
+            "count": 2
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "courier_killed",
+          "when": {
+            "type": "npc_dead",
+            "npc": "npc_x_wounded_courier"
+          },
+          "reason": {
+            "key": "m.side_re_wounded_traveller.f.courier_killed",
+            "en": "The robbers finished what they began.",
+            "hi": "लुटेरों ने जो शुरू किया था, पूरा कर दिया।"
+          }
         }
       ],
       "next": "message"
@@ -354,7 +427,10 @@
               "flag": "re.traveller.robbed",
               "value": true
             },
-            { "do": "unlock_mission", "mission": "side_act_prayaschitta" },
+            {
+              "do": "unlock_mission",
+              "mission": "side_act_prayaschitta"
+            },
             {
               "do": "show_hint",
               "text": {
@@ -474,6 +550,22 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_robbers",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_x_wounded_courier",
+          "mood": "afraid",
+          "text": {
+            "key": "d.side_re_wounded_traveller.c_robbers.1",
+            "en": "They want what I carry in my head. Do not let them!",
+            "hi": "वे वह चाहते हैं जो मेरे सिर में है। उन्हें मत लेने दो!"
+          }
+        }
+      ]
     }
   ],
   "medals": [
@@ -505,13 +597,53 @@
         ]
       }
     },
-    { "id": "stopped", "text": { "key": "m.side_re_wounded_traveller.medal.stopped", "en": "Stop for the wounded man and carry him yourself.", "hi": "घायल के लिए रुको और उसे स्वयं उठाकर ले जाओ।" }, "check": { "type": "flag", "flag": "re.traveller.helped", "equals": true } }
+    {
+      "id": "stopped",
+      "text": {
+        "key": "m.side_re_wounded_traveller.medal.stopped",
+        "en": "Stop for the wounded man and carry him yourself.",
+        "hi": "घायल के लिए रुको और उसे स्वयं उठाकर ले जाओ।"
+      },
+      "check": {
+        "type": "flag",
+        "flag": "re.traveller.helped",
+        "equals": true
+      }
+    },
+    {
+      "id": "swift_carry",
+      "text": {
+        "key": "m.side_re_wounded_traveller.medal.swift_carry",
+        "en": "Reach the station with half the time to spare.",
+        "hi": "आधा समय रहते चौकी पहुँचो।"
+      },
+      "check": {
+        "type": "all",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "re.traveller.helped",
+            "equals": true
+          },
+          {
+            "type": "not",
+            "of": [
+              {
+                "type": "timer_expired",
+                "timer": "blood_half"
+              }
+            ]
+          }
+        ]
+      }
+    }
   ],
   "rewards": {
-    "xp": 50,
+    "xp": 65,
     "skill_xp": {
       "bala": 15
-    }
+    },
+    "nishka": 1
   },
   "outcomes": [
     {
@@ -602,6 +734,17 @@
     {
       "kind": "design",
       "note": "Places: new loc_doab_road_bend = bend of the Hastinapura-Ekachakra road beside the barley fields of settlement doab_grama_1 (Barley village); loc_doab_waystation = settlement doab_waystation (Road station)."
+    },
+    {
+      "kind": "design",
+      "note": "Wave 8 twist: the robbers follow the courier to the road station to finish him."
     }
-  ]
+  ],
+  "fail_tips": {
+    "courier_killed": {
+      "key": "m.side_re_wounded_traveller.tip.courier_killed",
+      "en": "Stand over him; strike whoever comes.",
+      "hi": "उसके पास डटे रहो; जो आए उसे मारो।"
+    }
+  }
 }

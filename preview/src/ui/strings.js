@@ -10,7 +10,7 @@ export const S = {
     continue: 'Continue', new_game: 'New game', chapters: 'Chapters', load_game: 'Load', settings: 'Settings', credits: 'Credits',
     resume: 'Resume', map: 'Map', journal: 'Journal', journal_long: 'Journal', save: 'Save', load: 'Load', quit_title: 'Quit',
     back: 'Back', select: 'Select', confirm: 'Confirm', cancel: 'Cancel', yes: 'Yes', no: 'No', play: 'Play', tabs: 'Tabs',
-    hold_skip: 'Hold to skip', loading: 'Loading', tip: 'Tip', from_epic: 'From the epic', from_earth: 'From history', ready: 'Ready',
+    hold_skip: 'Tap: next · Hold: skip', loading: 'Loading', tip: 'Tip', from_epic: 'From the epic', from_earth: 'From history', ready: 'Ready',
     chapter: 'Chapter', story_missions: 'Story', other_work: 'Side work', playable: 'Playable',
     not_in_preview: 'Later', passed: 'Done', active: 'Now', available: 'Open',
     // the story campaign: chapters, the "Your path" page, the endings
@@ -66,7 +66,7 @@ export const S = {
     continue: 'जारी रखें', new_game: 'नया खेल', chapters: 'अध्याय', load_game: 'लोड', settings: 'सेटिंग्स', credits: 'आभार',
     resume: 'जारी रखें', map: 'मानचित्र', journal: 'डायरी', journal_long: 'डायरी', save: 'सहेजें', load: 'लोड', quit_title: 'बाहर',
     back: 'वापस', select: 'चुनें', confirm: 'पक्का', cancel: 'रद्द', yes: 'हाँ', no: 'नहीं', play: 'खेलें', tabs: 'टैब',
-    hold_skip: 'छोड़ने को दबाए रखें', loading: 'लोड हो रहा है', tip: 'सुझाव', from_epic: 'महाकाव्य से', from_earth: 'इतिहास से', ready: 'तैयार',
+    hold_skip: 'छुएँ: आगे · दबाए रखें: छोड़ें', loading: 'लोड हो रहा है', tip: 'सुझाव', from_epic: 'महाकाव्य से', from_earth: 'इतिहास से', ready: 'तैयार',
     chapter: 'अध्याय', story_missions: 'कथा', other_work: 'अन्य काम', playable: 'खेल सकते हैं',
     not_in_preview: 'आगे', passed: 'पूरा', active: 'अभी', available: 'खुला',
     endings_found: 'मिले अंत', play_chapter: 'यह अध्याय खेलें', chapter_locked: 'पहले कथा में यहाँ पहुँचें',
@@ -116,15 +116,11 @@ export const S = {
 export const INTRO = [
   { key: 'intro.1', en: 'Long before the great war, the Kurus ruled from Hastinapura.',
     hi: 'महायुद्ध से बहुत पहले, कुरु हस्तिनापुर से राज करते थे।' },
-  { key: 'intro.2', en: 'King Pandu was dead. Blind Dhritarashtra sat on the throne.',
-    hi: 'राजा पाण्डु नहीं रहे। नेत्रहीन धृतराष्ट्र सिंहासन पर थे।' },
-  { key: 'intro.3', en: 'His hundred sons and the five sons of Pandu grew up together.',
-    hi: 'उनके सौ पुत्र और पाण्डु के पाँच पुत्र साथ बड़े हुए।' },
-  { key: 'intro.4', en: 'Bhishma found them a great teacher of arms: Drona.',
-    hi: 'भीष्म ने उन्हें एक महान शस्त्र-गुरु दिए: द्रोण।' },
-  { key: 'intro.5', en: 'At Drona\'s school the princes learn the bow. Someone carries their bows.',
-    hi: 'द्रोण के विद्यालय में राजकुमार धनुष सीखते हैं। धनुष कोई और ढोता है।' },
-  { key: 'intro.6', en: 'That is you. A nobody. But in this age, you can rise.',
+  { key: 'intro.2', en: 'Blind king Dhritarashtra\'s hundred sons and Pandu\'s five grew up together.',
+    hi: 'नेत्रहीन राजा धृतराष्ट्र के सौ पुत्र और पाण्डु के पाँच साथ बड़े हुए।' },
+  { key: 'intro.3', en: 'The great teacher Drona trains them. Someone carries their bows.',
+    hi: 'महान गुरु द्रोण उन्हें सिखाते हैं। उनके धनुष कोई और ढोता है।' },
+  { key: 'intro.4', en: 'That is you. A nobody. But in this age, you can rise.',
     hi: 'वह तुम हो। कोई नहीं। पर इस युग में तुम ऊपर उठ सकते हो।' },
 ];
 
