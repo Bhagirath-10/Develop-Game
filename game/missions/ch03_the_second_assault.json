@@ -293,7 +293,8 @@
           "target": "obj_levy_line",
           "time_limit_s": 90,
           "location": "loc_kampilya_streets",
-          "radius_m": 25
+          "radius_m": 25,
+          "params": { "start_at": "loc_kampilya_streets" }
         }
       ],
       "next": "the_flank"

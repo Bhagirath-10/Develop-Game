@@ -234,10 +234,12 @@
       "id": "the_streets",
       "checkpoint": true,
       "on_enter": [
+        { "do": "despawn", "id": "karna" },
+        { "do": "spawn_npc", "id": "karna", "npc": "npc_karna", "model": "karna_armoured", "location": "loc_kampilya_streets" },
         { "do": "despawn", "id": "duryodhana" },
-        { "do": "spawn_npc", "id": "duryodhana", "npc": "npc_duryodhana", "model": "prince_armoured", "location": "loc_kampilya_gate" },
+        { "do": "spawn_npc", "id": "duryodhana", "npc": "npc_duryodhana", "model": "prince_armoured", "location": "loc_kampilya_streets" },
         { "do": "despawn", "id": "ashu" },
-        { "do": "spawn_npc", "id": "ashu", "npc": "npc_o_ashu", "model": "suta", "location": "loc_kampilya_gate" },
+        { "do": "spawn_npc", "id": "ashu", "npc": "npc_o_ashu", "model": "suta", "location": "loc_kampilya_streets" },
         {
           "do": "spawn_npc",
           "id": "citizens",
@@ -292,7 +294,8 @@
             "hi": "गलियों में रथ को टूटने मत दो।"
           },
           "target": "obj_bhanu_chariot",
-          "time_limit_s": 100
+          "time_limit_s": 100,
+          "params": { "start_at": "loc_kampilya_streets" }
         }
       ],
       "fail": [
