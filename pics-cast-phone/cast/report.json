@@ -1,0 +1,244 @@
+{
+ "started": "2026-12-22T19:48:31.976Z",
+ "checks": [
+  {
+   "name": "the ordinary people come before the story's later persons",
+   "ok": true,
+   "detail": [
+    "town",
+    "world",
+    "people1",
+    "people2"
+   ]
+  },
+  {
+   "name": "the page loads without errors (/)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "while the packs are still to come a named person is an ordinary body of his sex, never a king, never nothing",
+   "ok": true,
+   "detail": {
+    "a": [
+     [
+      "krishna",
+      "krishna"
+     ],
+     [
+      "draupadi",
+      "draupadi"
+     ],
+     [
+      "karna",
+      "karna"
+     ],
+     [
+      "shalya",
+      "shalya"
+     ]
+    ],
+    "st": [
+     {
+      "want": "b_merchant",
+      "body": "b_padati_1"
+     },
+     {
+      "want": "b_merchant",
+      "body": "b_padati_1"
+     },
+     {
+      "want": "b_merchant",
+      "body": "b_padati_1"
+     },
+     {
+      "want": "b_girl",
+      "body": "b_townswoman_1"
+     },
+     {
+      "want": "krishna",
+      "body": "b_padati_1"
+     },
+     {
+      "want": "draupadi",
+      "body": "b_townswoman_1"
+     },
+     {
+      "want": "karna",
+      "body": "b_padati_1"
+     },
+     {
+      "want": "shalya",
+      "body": "b_townsman_old"
+     }
+    ]
+   }
+  },
+  {
+   "name": "nobody changes his body in plain sight",
+   "ok": true,
+   "detail": [
+    {
+     "want": "krishna",
+     "wants": "krishna"
+    },
+    {
+     "want": "draupadi",
+     "wants": "draupadi"
+    },
+    {
+     "want": "karna",
+     "wants": "karna"
+    },
+    {
+     "want": "shalya",
+     "wants": "shalya"
+    }
+   ]
+  },
+  {
+   "name": "looked away (whoever then stands right behind the camera too): each has his own body, one only, and it is drawn",
+   "ok": true,
+   "detail": [
+    {
+     "want": "krishna",
+     "wants": null,
+     "on": true,
+     "bodies": 1,
+     "draws": 6,
+     "waits": null,
+     "m": 8
+    },
+    {
+     "want": "draupadi",
+     "wants": null,
+     "on": true,
+     "bodies": 1,
+     "draws": 6,
+     "waits": null,
+     "m": 7.9
+    },
+    {
+     "want": "karna",
+     "wants": null,
+     "on": true,
+     "bodies": 1,
+     "draws": 6,
+     "waits": null,
+     "m": 9.7
+    },
+    {
+     "want": "shalya",
+     "wants": null,
+     "on": true,
+     "bodies": 1,
+     "draws": 6,
+     "waits": null,
+     "m": 9.7
+    }
+   ]
+  },
+  {
+   "name": "twelve people cost at most 25 draws and 30 000 triangles each on the phone",
+   "ok": true,
+   "detail": {
+    "empty": {
+     "calls": 164,
+     "triangles": 481304,
+     "geometries": 349,
+     "textures": 188,
+     "tier": "phone",
+     "step": "phone-low",
+     "kept": 9,
+     "loads": 14,
+     "copies": 26
+    },
+    "full": {
+     "calls": 227,
+     "triangles": 620679,
+     "geometries": 388,
+     "textures": 216,
+     "tier": "phone",
+     "step": "phone-low",
+     "kept": 8,
+     "loads": 14,
+     "copies": 39
+    },
+    "crowd_ms": 272
+   }
+  },
+  {
+   "name": "twelve people are twelve copies of a few bodies (one download and one set of pictures each)",
+   "ok": true,
+   "detail": {
+    "loads": 0,
+    "people": 12
+   }
+  },
+  {
+   "name": "no page error on the phone",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [
+  {
+   "file": "out/cast/phone_before.png",
+   "note": "their own bodies are still being downloaded"
+  },
+  {
+   "file": "out/cast/phone_after.png",
+   "note": "the same four in their own bodies"
+  },
+  {
+   "file": "out/cast/phone_crowd.png",
+   "note": "twelve people close by on the phone"
+  }
+ ],
+ "phone": {
+  "packs": [
+   {
+    "id": "town",
+    "mb": 1.64
+   },
+   {
+    "id": "world",
+    "mb": 17.18
+   },
+   {
+    "id": "people1",
+    "mb": 1.24
+   },
+   {
+    "id": "people2",
+    "mb": 1.65
+   }
+  ],
+  "first": 17.16,
+  "cost": {
+   "empty": {
+    "calls": 164,
+    "triangles": 481304,
+    "geometries": 349,
+    "textures": 188,
+    "tier": "phone",
+    "step": "phone-low",
+    "kept": 9,
+    "loads": 14,
+    "copies": 26
+   },
+   "full": {
+    "calls": 227,
+    "triangles": 620679,
+    "geometries": 388,
+    "textures": 216,
+    "tier": "phone",
+    "step": "phone-low",
+    "kept": 8,
+    "loads": 14,
+    "copies": 39
+   },
+   "crowd_ms": 272
+  }
+ }
+}

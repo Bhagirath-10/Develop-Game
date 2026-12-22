@@ -1,0 +1,159 @@
+{
+ "started": "2026-12-22T20:04:54.782Z",
+ "checks": [
+  {
+   "name": "the page loads without errors (/?q=low)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "the people at the start are townsfolk, no person of the epic",
+   "ok": true,
+   "detail": [
+    "town_vendor_champa",
+    "town_water_ganga",
+    "town_chowki_veeru",
+    "town_smith_bhola",
+    "town_cowherd_gopu",
+    "town_priest_haridas",
+    "town_sweeper_kamla"
+   ]
+  },
+  {
+   "name": "every character stands in the page with his body, his clips and his height (38)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "a crowd of 24 is not clones: ten bodies or more, none of them named, none more than four times",
+   "ok": true,
+   "detail": {
+    "b_townsman_1": 2,
+    "b_townswoman_2": 1,
+    "b_farmer": 2,
+    "b_padati_3": 1,
+    "b_townsman_old": 2,
+    "b_boy_small": 3,
+    "b_townsman_2": 2,
+    "town_sweeper_kamla": 2,
+    "b_padati_1": 1,
+    "b_gopa_old": 2,
+    "b_townswoman_1": 1,
+    "b_brahmin": 1,
+    "b_padati_2": 2,
+    "town_cowherd_gopu": 1,
+    "b_townsman_young": 1
+   }
+  },
+  {
+   "name": "two alike share their meshes and have their own bones and dyes",
+   "ok": true,
+   "detail": {
+    "same_mesh": true,
+    "own_bones": true,
+    "own_dye": true,
+    "kept": 40
+   }
+  },
+  {
+   "name": "no name over a place where the body has not come yet, and he strikes nobody",
+   "ok": true,
+   "detail": {
+    "before": [
+     {
+      "label": false,
+      "body": false
+     },
+     {
+      "label": false,
+      "body": false
+     },
+     {
+      "label": false,
+      "body": false
+     }
+    ],
+    "after": [
+     {
+      "label": true,
+      "body": true
+     },
+     {
+      "label": true,
+      "body": true
+     },
+     {
+      "label": true,
+      "body": true
+     }
+    ],
+    "struck": false
+   }
+  },
+  {
+   "name": "his name comes with his body",
+   "ok": true,
+   "detail": [
+    {
+     "label": true,
+     "body": true
+    },
+    {
+     "label": true,
+     "body": true
+    },
+    {
+     "label": true,
+     "body": true
+    }
+   ]
+  },
+  {
+   "name": "no name on a wall for the man behind it",
+   "ok": true,
+   "detail": {
+    "no": false,
+    "yes": true
+   }
+  },
+  {
+   "name": "no page error",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [
+  {
+   "file": "out/cast/people_1_01.png",
+   "note": "abhimanyu, ashvatthama, b_boy_small, b_fighter_forest, b_groom, b_malla"
+  },
+  {
+   "file": "out/cast/people_1_02.png",
+   "note": "b_noble_young, b_padati_3, b_townsman_1, b_townswoman_1, b_widow, bhagadatta"
+  },
+  {
+   "file": "out/cast/people_1_03.png",
+   "note": "chitrangada, dhrishtadyumna, drona, duryodhana, ghatotkacha, jayadratha"
+  },
+  {
+   "file": "out/cast/people_1_04.png",
+   "note": "kichaka, krishna, nakula, o_ashvajit, o_dridha, o_krita"
+  },
+  {
+   "file": "out/cast/people_1_05.png",
+   "note": "o_sharada, o_sumukha, o_w_gambler, o_w_physician, parikshit, sahadeva"
+  },
+  {
+   "file": "out/cast/people_1_06.png",
+   "note": "satyaki, shikhandi, subhadra, town_cowherd_gopu, town_vendor_champa, uttara"
+  },
+  {
+   "file": "out/cast/people_1_07.png",
+   "note": "vikarna, yudhishthira"
+  },
+  {
+   "file": "out/cast/crowd.png",
+   "note": "a crowd of 24: who they are by what the missions call them"
+  }
+ ]
+}
