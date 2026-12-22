@@ -76,7 +76,9 @@
     "skip_after_fails": 0,
     "on_death": "wake_at_healer"
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "oil",
   "stages": [
     {
@@ -325,6 +327,94 @@
           }
         }
       ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "act.malla.lost",
+            "equals": true
+          },
+          "goto": "done"
+        },
+        {
+          "goto": "tunnel"
+        }
+      ]
+    },
+    {
+      "id": "tunnel",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "tough_1",
+          "npc": "npc_x_arena_tough",
+          "model": "wrestler_young",
+          "location": "loc_arena"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "tough_2",
+          "npc": "npc_x_arena_tough",
+          "model": "wrestler_heavy",
+          "location": "loc_arena"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "tough_1",
+          "task": "fight_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "tough_2",
+          "task": "fight_player"
+        },
+        {
+          "do": "start_timer",
+          "timer": "tunnel_fast",
+          "seconds": 50
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_tunnel"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "beat_toughs",
+          "type": "defeat",
+          "target": "npc_x_arena_tough",
+          "count": 2,
+          "hud": {
+            "key": "m.side_act_wrestling_bout.o.beat_toughs",
+            "en": "Mahakaya's backers wait in the tunnel. Fists only.",
+            "hi": "महाकाय के आदमी सुरंग में खड़े हैं। केवल मुक्के।"
+          },
+          "params": {
+            "nonlethal": true
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "tough_dead",
+          "when": {
+            "type": "npc_dead",
+            "npc": "npc_x_arena_tough"
+          },
+          "reason": {
+            "key": "m.side_act_wrestling_bout.f.tough_dead",
+            "en": "A man died in the arena tunnel.",
+            "hi": "रंगभूमि की सुरंग में एक आदमी मारा गया।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "tunnel_fast"
+        }
+      ],
       "next": "done"
     },
     {
@@ -392,7 +482,7 @@
           "text": {
             "key": "d.side_act_wrestling_bout.c_ring.1",
             "en": "People of Hastinapura! A soldier of the levy wants to try the sand!",
-            "hi": "हस्तिनापुर के लोगो! सेना का एक सैनिक रेत आज़माना चाहता है!"
+            "hi": "हस्तिनापुर के लोगो! सेना का एक सैनिक अखाड़े में उतरना चाहता है!"
           }
         },
         {
@@ -401,7 +491,7 @@
           "text": {
             "key": "d.side_act_wrestling_bout.c_ring.2",
             "en": "He will be eating it soon enough!",
-            "hi": "जल्दी ही रेत खाएगा!"
+            "hi": "अभी धूल चाटेगा!"
           }
         },
         {
@@ -491,8 +581,8 @@
           "mood": "proud",
           "text": {
             "key": "d.side_act_wrestling_bout.c_go_on_2.1",
-            "en": "Two bouts! The crowd wants the champion. Mahakaya wants you. Do you want Mahakaya?",
-            "hi": "दो कुश्तियाँ! भीड़ विजेता चाहती है। महाकाय तुम्हें चाहता है। क्या तुम महाकाय को चाहते हो?"
+            "en": "Two bouts! The crowd wants the champion. Will you face Mahakaya?",
+            "hi": "दो कुश्तियाँ! भीड़ विजेता को देखना चाहती है। महाकाय से लड़ोगे?"
           }
         }
       ],
@@ -531,8 +621,8 @@
           "mood": "proud",
           "text": {
             "key": "d.side_act_wrestling_bout.c_champion.1",
-            "en": "Soldier. I have broken bigger men than you before breakfast.",
-            "hi": "सैनिक। मैंने नाश्ते से पहले तुमसे बड़े आदमी तोड़े हैं।"
+            "en": "Soldier. I throw bigger men than you before I eat.",
+            "hi": "सैनिक। तुमसे बड़ों को मैं सुबह खाने से पहले पछाड़ देता हूँ।"
           }
         },
         {
@@ -569,6 +659,22 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_tunnel",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_x_arena_tough",
+          "mood": "angry",
+          "text": {
+            "key": "d.side_act_wrestling_bout.c_tunnel.1",
+            "en": "We bet our cattle on Mahakaya. You owe us.",
+            "hi": "हमने महाकाय पर अपने पशु लगाए थे। तुम पर हमारा ऋण है।"
+          }
+        }
+      ]
     }
   ],
   "medals": [
@@ -589,8 +695,8 @@
       "id": "never_pinned",
       "text": {
         "key": "m.side_act_wrestling_bout.medal.never_pinned",
-        "en": "Win all three without being thrown once.",
-        "hi": "एक बार भी पटके बिना तीनों जीतो।"
+        "en": "Win all three without being thrown.",
+        "hi": "बिना एक बार भी गिरे तीनों कुश्तियाँ जीतो।"
       },
       "check": {
         "type": "all",
@@ -612,10 +718,36 @@
           }
         ]
       }
+    },
+    {
+      "id": "tunnel_fast",
+      "text": {
+        "key": "m.side_act_wrestling_bout.medal.tunnel_fast",
+        "en": "Clear the tunnel within 50 seconds.",
+        "hi": "सुरंग 50 सेकंड में साफ़ करो।"
+      },
+      "check": {
+        "type": "all",
+        "of": [
+          {
+            "type": "stage_reached",
+            "stage": "tunnel"
+          },
+          {
+            "type": "not",
+            "of": [
+              {
+                "type": "timer_expired",
+                "timer": "tunnel_fast"
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "rewards": {
-    "xp": 40,
+    "xp": 55,
     "skill_xp": {
       "malla": 35,
       "bala": 15
@@ -630,7 +762,7 @@
         "value": 3
       },
       "rewards": {
-        "nishka": 15,
+        "nishka": 18,
         "standing": {
           "city": 1
         },
@@ -682,6 +814,17 @@
     {
       "kind": "design",
       "note": "Places: loc_arena = poi arena (Hastinapura); loc_arena_stands = the stands of the arena."
+    },
+    {
+      "kind": "design",
+      "note": "Wave 8 twist: beating the champion brings his backers down on you in the arena tunnel."
     }
-  ]
+  ],
+  "fail_tips": {
+    "tough_dead": {
+      "key": "m.side_act_wrestling_bout.tip.tough_dead",
+      "en": "Bare hands in the tunnel.",
+      "hi": "सुरंग में खाली हाथ।"
+    }
+  }
 }
