@@ -22,6 +22,7 @@ const RANGE = 42;                 // metres round the hero (as far as bodies are
 const GAP = 0.06;                 // room kept between two bodies (m)
 const FIGHT_GAP = 1.05;           // a man fighting the hero stands at least this far from him (his blow reaches 1.9 m)
 const FIGHTERS_GAP = 0.85;        // two men fighting the hero, from each other
+const SIGHT_GAP = 0.6;            // a companion keeps this far from the line between the camera and the hero (m)
 const EASE = 2.4;                 // how fast an overlap is eased apart (m/s); a deep one faster
 const WALL_H = [0.75, 1.15, 1.55];          // the heights a body is tested against walls (above what he steps onto)
 const WALL_R = R_PERSON + 0.04;
@@ -215,6 +216,19 @@ export class Solid {
           // nobody could move, and one of the two lies there: he is laid anew, clear of the other (at most once a second)
           const L = F.state === 'down' && F.ref._lie; if (L && !(this.now - (L.at || 0) < 1)) { F.ref._lie = null; F.ref._lieAt = this.now; }
         }
+      }
+    }
+    // 2b. a companion between the camera and the hero (his head and spear filled the middle of the picture): he steps
+    // out of the line of sight, to the side he is nearer to
+    const cam = this.c.camera && this.c.camera.position;
+    if (cam && !cine && !hero.fly && (!this.c.state.view || this.c.state.view === 'follow')) {
+      const sx = hero.pos.x - cam.x, sz = hero.pos.z - cam.z, sl = Math.hypot(sx, sz);
+      if (sl > 1 && sl < 12) for (let i = 1; i < list.length; i++) {
+        const B = list[i]; if (!B.companion || B.state !== 'stand' || B.hiddenBody || B.seated) continue;
+        const t = ((B.pos.x - cam.x) * sx + (B.pos.z - cam.z) * sz) / (sl * sl); if (t < 0.05 || t > 0.95) continue;
+        let lx = B.pos.x - (cam.x + sx * t), lz = B.pos.z - (cam.z + sz * t); const d = Math.hypot(lx, lz); if (d >= SIGHT_GAP) continue;
+        if (d < 0.02) { lx = sz / sl; lz = -sx / sl; } else { lx /= d; lz /= d; }
+        const k = Math.min(SIGHT_GAP - d, 1.8 * dt); if (this.ease(B, lx * k, lz * k)) caps[i] = capsule(B, caps[i]);
       }
     }
     // 3. pressed into a wall or a trunk: eased out.  The hero every frame at one of the three heights in turn (all

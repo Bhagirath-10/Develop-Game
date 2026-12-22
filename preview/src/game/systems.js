@@ -204,7 +204,9 @@ export class MissionWorld {
       // 1.2 km off, the marker at the hero) come to 20 m in front of him, so a player can find the fight
       if (!this.isProp(x) && !x.down && !x.gone) {
         const h = this.g.heroF0(); const to = flat(x.pos).sub(flat(h)); const dist = to.length();
-        if (dist > 150) { to.normalize(); this.moveThing(x, this.g.onGround(this.g.free(h.clone().addScaledVector(to, 20), 6, 0.8))); this.gap('places', 'foe:' + d.id, `defeat ${d.id}: its foes stood ${Math.round(dist)} m away; brought to 20 m from the player`); }
+        // (each on his own place of an arc before him, 3 m apart: they were all brought to one spot and stood in each other)
+        if (dist > 150) { to.normalize(); const k = (this.broughtN = (this.broughtFor === d.id ? this.broughtN + 1 : 0)); this.broughtFor = d.id; const a = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.15; to.applyAxisAngle(V(0, 1, 0), a);
+          const at = h.clone().addScaledVector(to, 20 + (Math.ceil(k / 2) % 3) * 1.5); this.moveThing(x, this.g.onGround(this.g.world.heightAt(this.g.sceneOf(at), false) !== null ? this.g.free(at, 6, 0.8) : at)); this.gap('places', 'foe:' + d.id, `defeat ${d.id}: its foes stood ${Math.round(dist)} m away; brought to 20 m from the player`); }
       }
     }
   }

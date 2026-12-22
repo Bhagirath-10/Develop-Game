@@ -48,7 +48,9 @@ const PARTS = (process.env.SOLID_PARTS || ALL.join(',')).split(',');
 const SAMPLE = ['ch01_school_of_arms', 'ch02_race_for_anga', 'ch02_crowd_guard', 'ch03_karnas_charge', 'ch04_escort_to_varanavata', 'ch05_the_bow_contest', 'ch06_picket_at_the_fire', 'ch07_the_freed_kings', 'ch08_the_tribute_column',
   'ch09_gates_of_the_rajasuya', 'ch10_the_doorkeeper', 'ch11_karnas_conquest', 'ch12_the_cattle_raid', 'ch13', 'ch14', 'ch15_the_horse_lines_at_night', 'ch16', 'ch17_the_guest_by_night', 'ch18',
   // and the ones whose pictures showed bodies in bodies, in wheels, in the ground (docs: the picture review)
-  'ch08_the_elephant_king', 'side_act_chariot_race', 'side_act_wrestling_bout', 'side_re_deserter'];
+  'ch08_the_elephant_king', 'side_act_chariot_race', 'side_act_wrestling_bout', 'side_re_deserter',
+  // companions close behind the hero, foes brought near on the open field
+  'ch03_march_of_the_levy', 'ch03_the_second_assault', 'ch06_race_of_the_new_city'];
 const TAG = FIX ? 'after' : 'before';
 const report = { started: new Date().toISOString(), fix: FIX, parts: {}, checks: [], shots: [], errors: [] };
 let failed = false, passes = 0;

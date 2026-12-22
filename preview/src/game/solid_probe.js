@@ -182,9 +182,11 @@ export class SolidProbe {
       if (near > 0 && !out.length) out.push({ type: 'camera/wall', what: 'wall', cm: near * 100 + MIN_CM });
     }
     const gy = this.c.world.heightAt(p, false); if (gy !== null && gy - p.y > 0.02) out.push({ type: 'camera/ground', what: 'ground', cm: (gy - p.y) * 100 + MIN_CM });
-    const hd = V();
+    const hd = V(); const eye = V(s.pos.x, s.pos.y + 1.55, s.pos.z), ca = {}, c1 = V(), c2 = V(); const far = eye.distanceTo(p);
     for (const b of list) {
       if (b.state === 'mount' || b.hiddenBody) continue;
+      // a standing person on the line from the camera to the hero's head (not the hero, not one he fights): he fills the picture
+      if (b.kind !== 'hero' && b.state === 'stand' && !b.fighting && far > 1 && far < 12) { capsule(b, ca); const d = segDist(p, eye, ca.a, ca.b, c1, c2); const along = c1.distanceTo(p); if (d < ca.r + 0.1 && along > 0.2 && along < far - 0.5) out.push({ type: 'camera/person in the way', what: b.id, cm: (ca.r + 0.1 - d) * 100 + MIN_CM }); }
       const bone = b.rig && b.rig.bones && b.rig.bones['DEF-spine.006'];
       if (bone && b.obj.parent) bone.getWorldPosition(hd).y += 0.08; else hd.set(b.pos.x, b.pos.y + b.h * 0.93, b.pos.z);
       const d = hd.distanceTo(p); if (d < 0.25) out.push({ type: 'camera/head', what: b.id, cm: (0.25 - d) * 100 + MIN_CM });

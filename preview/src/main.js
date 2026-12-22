@@ -346,7 +346,7 @@ async function boot() {
       floorAt, wallAhead, bumpInto, treeAt, freeSpot, solidsNear, ray, heightAtKm: (x, y) => world.heightAt(world.toLocal(x, y), false) });
     api.hero = ctl.testApi();
   }
-  solid = new Solid({ state, hero, world, game: () => game, ctl: () => ctl, npcs: () => npcs, floorAt, frame: () => api.frames });
+  solid = new Solid({ state, hero, world, camera, game: () => game, ctl: () => ctl, npcs: () => npcs, floorAt, frame: () => api.frames });
   solid.on = P.get('solid') !== '0'; api.solid = solid.testApi(); if (game) game.solid = solid;
   if (game) api.econ = attachEconomy(game, ctl).testApi();          // the purse and the market (src/game/economy.js)
   if (game && ctl) api.curio = attachCurio(game, ctl, { world, state }).testApi();     // star stones, animals that lead, high places (src/game/curio.js)

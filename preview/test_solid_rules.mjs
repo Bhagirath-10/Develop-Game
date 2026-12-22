@@ -177,6 +177,16 @@ for (const lane of [false, true]) {
   check('the hero walking along a wall, leaning into it: his shoulder never 5 cm in it', deep <= 5, deep);
 }
 
+// ================================================================ 5b. a companion out of the camera's line to the hero
+{
+  const S = scene(); S.c.camera.position.set(50, 2, -45.8); const n = S.npc(V(50.05, 0, -48)); n.task = 'follow_player';          // 2 m behind the hero, on the line
+  const seen = S.probe.cameraFaults(S.c.camera.position).some((f) => f.type === 'camera/person in the way');
+  S.run(1.5);
+  const after = S.probe.cameraFaults(S.c.camera.position).filter((f) => f.type === 'camera/person in the way');
+  check('camera: a companion on the line from the camera to the hero is found by the detector, and steps out of it', seen && after.length === 0 && Math.abs(n.pos.x - 50) >= 0.5, [seen, after, n.pos.x]);
+  const w = S.npc(V(50, 0, -47)); S.run(1); check('camera: a man who is no companion is left where he stands', Math.abs(w.pos.x - 50) < 0.05, w.pos.x);
+}
+
 // ================================================================ 6. names: none on top of another
 {
   const mk = (text, x, y, dist) => ({ textContent: text, style: { left: x + 'px', top: y + 'px', display: 'block', marginTop: '' }, classList: { contains: () => false }, _dist: dist });
