@@ -808,7 +808,9 @@
   }
   /* touch: the subtitles between the stick and the action cluster; the mission prompt is the context button */
   body.hero-touch #game-ui .g-bottom { left: var(--zone-l, 20%); right: var(--zone-r, 30%); width: auto; transform: none; bottom: calc(8px + var(--sa-b, 0px)); }
-  body.hero-touch.hc-menu #game-ui .g-bottom { right: calc(var(--talk-w, 280px) + 20px); }
+  /* (the menu is 292 px wide where --talk-w is 260: a long line lay 28 px under it on a 640 px phone; the stick is away
+     while the menu is open, so the line has the whole left side) */
+  body.hero-touch.hc-menu #game-ui .g-bottom { left: calc(12px + var(--sa-l, 0px)); right: calc(max(var(--talk-w, 280px), 292px) + var(--sa-r, 0px) + 28px); }
   body.hero-touch #game-ui.cine .g-bottom { left: 8%; right: 8%; bottom: 10.5vh; }
   body.hero-touch #game-ui .g-prompt { display: none !important; }
   body.hero-touch #game-ui .g-choice { min-height: 44px; padding: 8px 14px; font-size: 14px; }
