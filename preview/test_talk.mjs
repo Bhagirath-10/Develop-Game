@@ -82,9 +82,12 @@ async function run(name, opts) {
   step('one control');
   const who = await E(() => window.__preview.hero.goToWalker(1)); await frames(4);
   const one = await until('the hero by a person: the context is talk', async () => { const s = await S(); return s.context === 'talk' ? s : null; });
-  const ctl = await E(() => { const b = document.querySelector('#hero-ui .hc-btn[data-hc="context"]'); const pr = document.querySelector('.g-prompt'); const dp = document.querySelector('#hero-ui .hc-prompt');
+  const readCtl = () => E(() => { const b = document.querySelector('#hero-ui .hc-btn[data-hc="context"]'); const pr = document.querySelector('.g-prompt'); const dp = document.querySelector('#hero-ui .hc-prompt');
     const vis = (e) => !!e && getComputedStyle(e).display !== 'none' && e.offsetWidth > 0;
     return { btn: vis(b) ? b.textContent.trim() : null, prompt: vis(pr) ? pr.textContent.trim() : null, desk: vis(dp) ? dp.textContent.trim() : null }; });
+  // (the prompt comes a frame or more after the context: seconds on a slow runner; one frame more shows a second control)
+  await until('a control to talk is shown', async () => { const c = await readCtl(); return c.btn || c.prompt || c.desk ? c : null; });
+  await frames(2); const ctl = await readCtl();
   if (touch) check('phone: one control to talk (the Talk button, no second prompt)', ctl.btn === 'Talk' && !ctl.prompt && !ctl.desk, ctl);
   else check('desktop: one prompt "E Talk: name", the same word as the button', !!one && ((ctl.prompt && /Talk: /.test(ctl.prompt)) ? 1 : 0) + ((ctl.desk && /Talk/.test(ctl.desk)) ? 1 : 0) === 1 && !/Greet|Namaskara|Interact/.test((ctl.prompt || '') + (ctl.desk || '')), ctl);
 
