@@ -1,7 +1,7 @@
 // Playing together (the Sabha): how the OTHER players, the bandits, the carts, the store, the bird, the ring and the race
 // course look and move (src/net/sabha_people.js, sabha_things.js).  The server (server/sabha) runs here and serves the page.
 // One page; the others are light bots (server/sabha/test/client.mjs), so no second page draws.
-//   live    - eight in one room: they stand, walk, jog, run, ride and drive in the arena by the server's word; one falls in a
+//   live    - eight in one room: they stand, walk, jog, run, ride and drive in the school's yard by the server's word; one falls in a
 //             real bout; the clip is the right one for the speed, the feet do not slide, a horse is under a rider;
 //   states  - what the server would say is given to the page in its own form, so that every state stands before the camera at
 //             once: strikes with each weapon, guard, crouch, roll, flinch, fallen, yielding; all kinds of bandits; the cart,
@@ -42,7 +42,9 @@ const done = async () => {
 process.on('unhandledRejection', (e) => { console.log('FAIL the test stopped: ' + (e && e.stack || e)); report.errors.push(String(e)); failed = true; done(); });
 
 const WIDE = { width: 1280, height: 720 }, SMALL = { width: 800, height: 360 };
-const ctx = await browser.newContext(PHONE ? { viewport: SMALL, isMobile: true, hasTouch: true, deviceScaleFactor: 1 } : { viewport: WIDE });
+const ctx = await browser.newContext(PHONE ? { viewport: SMALL, isMobile: true, hasTouch: true, deviceScaleFactor: 1, serviceWorkers: 'block' } : { viewport: WIDE, serviceWorkers: 'block' });
+// (the whole of the game's content is on hand: a phone pack would keep the arena's tile for its later download)
+await ctx.route('**/assets/manifest.json', async (r) => { const a = await r.fetch(), m = await a.json(); delete m.content; await r.fulfill({ response: a, json: m }); });
 const page = await ctx.newPage(); page.setDefaultTimeout(300000);
 page.on('pageerror', (e) => { report.errors.push(String(e)); console.log('PAGE ERROR ' + e); });
 await page.goto(`http://127.0.0.1:${server.port}/?q=${Q}&draw=demand`, { waitUntil: 'load' });
@@ -55,10 +57,14 @@ const until = (fn, arg, ms = 30000) => page.waitForFunction(fn, arg, { timeout: 
 step('the page is loaded');
 if (process.env.LOOK_DEBUG) { console.log(await page.evaluate(process.env.LOOK_DEBUG)); }
 const made = await api('enter', 'make', { name: 'Veer', kingdom: 'kuru', server: '' }); check('a room is made', made.ok, made);
-const V = await api('venues'), O = [V.arena.line[0], V.arena.line[1] + 4];
+const V = await api('venues'), O = [V.school.at[0], V.school.at[1]];                 // the yard of the school of arms: open ground
 await page.evaluate(() => { window.__S = window.__preview.game._game.sabha; window.__P = window.__S.people; });
-await api('travel', 'arena'); await until(() => window.__preview.sabha.state().log.concat(window.__preview.sabha.state().netLog).some((x) => /fix travel/.test(x)));
+await api('travel', 'school'); await until(() => window.__preview.sabha.state().log.concat(window.__preview.sabha.state().netLog).some((x) => /fix travel/.test(x)));
+// the ground may still be on its way
+const ground = (p, ms = 60000) => until((q) => { const S = window.__S, v = S.toScene([q[0], q[1], 0]); return S.world.heightAt(v, false) !== null; }, p, ms);
+check('the ground is there', await ground(O), O);
 await sleep(1500 * SLOW); await api('standAt', [O[0], O[1] - 9], O); await sleep(1200);
+const H0 = Math.round((await api('state')).me.p[2] * 100) / 100;            // how high the ground is here: the bots say it too
 
 // the picture: the camera free, from p to t (metres east, north, above the ground there); then both sizes
 async function shot(name, from, to, { fov = 45, size, note } = {}) {
@@ -83,7 +89,7 @@ async function join(i) {
   b.timer = setInterval(() => {
     c.drop(); if (!b.p) return;
     if (b.go) { const d = R.dist2(b.p, b.go.to), s = b.go.v * 0.1; if (d <= s) { b.p = [...b.go.to, 0]; b.go = b.go.then || null; } else { const u = [(b.go.to[0] - b.p[0]) / d, (b.go.to[1] - b.p[1]) / d]; b.p = [b.p[0] + u[0] * s, b.p[1] + u[1] * s, 0]; b.s.yaw = Math.atan2(u[0], -u[1]); } }
-    c.send({ t: 'st', seq: ++b.seq, p: b.p, ...b.s });
+    c.send({ t: 'st', seq: ++b.seq, p: [b.p[0], b.p[1], H0], ...b.s });
   }, 100);
   return b;
 }
@@ -91,10 +97,10 @@ async function join(i) {
 if (process.env.LOOK_AT) console.log(JSON.stringify(await page.evaluate(process.env.LOOK_AT)));
 if (PARTS.includes('live')) {
   for (let i = 0; i < 7; i++) await join(i);
-  await sleep(300); bots.forEach((b) => b.c.send({ t: 'travel', to: 'arena' })); await sleep(700);
+  await sleep(300); bots.forEach((b) => b.c.send({ t: 'travel', to: 'school' })); await sleep(700);
   bots.forEach((b, i) => { b.p = [O[0] - 6 + i * 2, O[1] - 2, 0]; b.s.yaw = 0; });
   check('seven others are drawn with their bodies', await until((ids) => ids.every((id) => { const x = window.__P.look(id); return x && x.rig; }), bots.map((b) => b.id), 60000), await info());
-  await sleep(1500); await shot('live_stand', [O[0], O[1] - 10, 2], [O[0], O[1] - 2, 1], { size: PHONE ? undefined : [WIDE, SMALL], note: 'seven others at the arena' });
+  await sleep(1500); await shot('live_stand', [O[0], O[1] - 10, 2], [O[0], O[1] - 2, 1], { size: PHONE ? undefined : [WIDE, SMALL], note: 'seven others at the school' });
   // each at his own pace, a long lane each
   const pace = [['foot', 1.3], ['foot', 2.2], ['foot', 3.6], ['foot', 5], ['foot', 6.8], ['horse', 6], ['chariot', 8]];
   bots.forEach((b, i) => { b.p = [O[0] - 9 + i * 3.4, O[1] - 2, 0]; });
@@ -177,28 +183,29 @@ if (PARTS.includes('states')) {
   await shot('rider_near', [O[0] - 11.4, O[1] - 3.6, 1.8], [O[0] - 9, O[1], 1.3], { note: 'a rider near' });
   await shot('chariot_near', [O[0] + 1.2, O[1] - 5.2, 2], [O[0] + 5.4, O[1] + 0.3, 1.1], { note: 'a chariot near' });
   // the carts of the escort, with bandits about
-  await world({ th: `[O[0] - 6 + t * 1.1, O[1], ${120} , 'escort']`, bs: `[['c1','fight','torch',''],['c2','fight','man','']].map(([id, s, k, a], i) => [id, O[0] - 1 + i * 2 + t * 1.1, O[1] + 5, 0, 3.1, 60, s, 0, k, a, 0])` });
+  await world({ th: `[O[0] - 6 + t * 1.1, O[1], 120, 'cart']`, bs: `[['c1','fight','torch',''],['c2','fight','man','']].map(([id, s, k, a], i) => [id, O[0] - 1 + i * 2 + t * 1.1, O[1] + 5, 0, 3.1, 60, s, 0, k, a, 0])` });
   await until(() => { const c = window.__P.info().cart; return c && c.beasts === 2; }, null, 30000); await sleep(2000);
   const c0 = await info(); await sleep(1200); const c1 = await info(); check('the cart has two bullocks and a carter, and its wheels turn with the way it goes', c0.cart && c0.cart.beasts === 2 && c0.cart.man && c1.cart.turn > c0.cart.turn + 0.3, { a: c0.cart, b: c1.cart });
   if (c1.cart && c1.cart.at) { const [e, n] = c1.cart.at; await shot('cart', [e + 6, n - 6.5, 2.2], [e + 1.5, n, 1], { size: both, note: 'the cart of the escort, afraid' }); }
   // the store: whole, then burning
-  for (const [k, hp] of [['store', 200], ['store_burns', 35]]) { await world({ th: `[O[0], O[1], ${hp}, 'defend']`, bs: `[['d1','fight','torch','']].map(([id, s, k, a], i) => [id, O[0] - 4, O[1] - 2, 0, 1.5, 60, s, 0, k, a, 0])` }); await sleep(k === 'store' ? 2500 : 4000); await shot(k, [O[0] - 5, O[1] - 10, 2.2], [O[0], O[1], 1.6], { size: both, note: `the grain store, prana ${hp}` }); }
+  for (const [k, hp] of [['store', 200], ['store_burns', 12]]) { await world({ th: `[O[0], O[1], ${hp}, 'store']`, bs: `[['d1','fight','torch','']].map(([id, s, k, a], i) => [id, O[0] - 4, O[1] - 2, 0, 1.5, 60, s, 0, k, a, 0])` }); await sleep(k === 'store' ? 2500 : 4000); await shot(k, [O[0] - 5, O[1] - 10, 2.2], [O[0], O[1], 1.6], { size: both, note: `the grain store, prana ${hp}` }); }
   const sto = await info(); check('a store near its end burns', sto.store && sto.store.fire > 0.3, sto.store);
   // the bird as an archer sees it from the line; the ring; the race course
-  await world({}); await page.evaluate((me) => { window.__S.arch = { phase: 'run', ents: [me], score: 0, left: 5, done: 4 }; }, made.id); await sleep(1500);
+  await world({}); await sleep(6000); await api('travel', 'arena'); await sleep(1500); await ground(V.arena.bird); await sleep(2500); await page.evaluate((me) => { window.__S.arch = { phase: 'run', ents: [me], score: 0, left: 5, done: 4 }; }, made.id); await sleep(1500);
   const L = V.arena.line, B = V.arena.bird; await shot('bird', [L[0], B[1] - R.ARCHERY.lineM, 1.6], [B[0], B[1], 3], { size: both, fov: 40, note: 'the bird on its pole, from the line' });
   await shot('bird_near', [B[0] - 2, B[1] - 6, 3], [B[0], B[1], 3.6], { note: 'the bird near' });
-  await page.evaluate(([o, r]) => { const S = window.__S; S.arch = null; S.bout = { id: 'x', foe: 'w1', kind: 'fists', ring: { at: o, r }, wins: {}, n: 1 }; }, [O, R.RING.r]);
+  await page.evaluate(() => { window.__S.arch = null; }); await sleep(9000); await api('travel', 'school'); await sleep(2500); await api('standAt', [O[0] - 16, O[1] - 14], O); await sleep(1500);
+  await page.evaluate(([o, r]) => { const S = window.__S; S.bout = { id: 'x', foe: 'w1', kind: 'fists', ring: { at: o, r }, wins: {}, n: 1 }; }, [O, R.RING.r]);
   await world({ ps: `[['w1', 0.8, 0], ['w2', -4, 6], ['w3', 1.5, 7], ['w4', 5, 6.2]].map(([id, e, n], i) => [id, O[0] + e, O[1] + n, 0, 0, 'foot', 'fists', i ? 0 : 1, 0, 100, 'ok', ''])` }); await drawnAll(['w1', 'w4']); await sleep(1200);
   await shot('ring', [O[0] - 3, O[1] - 10, 3], [O[0], O[1], 0.6], { size: both, note: 'the wrestling ring, the foe marked' });
   await page.evaluate(() => { window.__S.bout = null; });
   // (the arena road: the page has to be there, the ground is loaded about the player)
   const A0 = V.race.start; await page.evaluate((x) => { window.__world = null; window.__S.race = { phase: 'run', ents: x, order: [], t0: Date.now() }; }, [made.id]);
-  await sleep(10500); await api('travel', 'race'); await sleep(4000 * SLOW);
+  await sleep(10500); await api('travel', 'race'); await sleep(1500); const road = await ground(A0, 20000); await sleep(4000 * SLOW);          // (a phone pack may be without the race's tile)
   await shot('course_start', [A0[0], A0[1] + 12, 2.6], [A0[0], A0[1] - 40, 1.5], { size: both, fov: 55, note: 'the start of the race, the turning post far down the lane' });
   const P0 = V.race.post; await page.evaluate((q) => window.__preview.sabha.standAt([q[0], q[1] + 60], q), P0); await sleep(3000);
   await shot('course_turn', [P0[0] - 3, P0[1] + 45, 2.4], [P0[0], P0[1], 3], { size: both, fov: 50, note: 'the turning post' });
-  const crs = (await info()).course; check('the course is set out: line, flags, all placed', crs && crs.line && crs.placed === crs.of, crs);
+  const crs = (await info()).course; check('the course is set out: line, flags, all placed', crs && (crs.line || !road) && crs.placed === crs.of, { ...crs, road });
   await page.evaluate(() => { window.__S.race = null; }); await sleep(300); await page.evaluate(() => { window.__preview.game._game.camOverride = null; });
 }
 

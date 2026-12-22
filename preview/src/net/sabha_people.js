@@ -26,7 +26,7 @@ const BODY = 'chars/p_sainik/p_sainik.glb';
 // the bandits: dark coarse cloth, a dull red band (as game/encounters.js dresses its dasyus); a chief in better cloth
 const DASYU = { Uttariya: [0.08, 0.08, 0.08], Dhoti: [0.1, 0.08, 0.05], Sash: [0.3, 0.04, 0.02], Choli: [0.12, 0.07, 0.05] };
 const CHIEF = { Uttariya: [0.32, 0.05, 0.03], Dhoti: [0.2, 0.12, 0.05], Sash: [0.7, 0.45, 0.08], Choli: [0.2, 0.05, 0.03] };
-const DHOTI = [null, [0.72, 0.66, 0.52], [0.5, 0.42, 0.3], [0.62, 0.5, 0.36]];               // undyed cloths: two men of one kingdom are told apart
+const UNDYED = [0.72, 0.66, 0.52], DHOTI = [0.75, 0.1, 0.45, 0.25];                        // how deep his waist-cloth is dyed in his kingdom's colour: two men of one kingdom are told apart
 const COATS = [0, 0x6a4a34, 0xd8c8a8, 0x8a6a50, 0xb0a498];
 const SNAP_M = 6;                        // further than this from where he is said to be: put there at once
 const GESTURE = { namaste: ['namaste', 1.8], bow: ['bow_head', 1.8], well_fought: ['cheer', 2.4], follow: ['beckon', 2.4], wait: ['stop', 2.2], ready: ['vow', 1.8], help: ['wave', 3.2] };
@@ -68,6 +68,8 @@ function lay(rig, obj, p, blade) {
   }
   if (p.blade && blade) applyPose(rig, obj, { blade: p.blade }, { blade });
 }
+// what a name may not lie under: the touch buttons and stick, the Sabha's own boxes and buttons
+const BOXES = '.hc-btn.on, .hc-stick, .sb-chip, .sb-bar.on, .sb-judge.on, .sb-riddle.on, .sb-ask.on, .sb-acts .sb-btn';
 const hash = (s) => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
 const follow = (dt, rate) => 1 - Math.exp(-dt * rate);
 const el = (cls, parent) => { const e = document.createElement('div'); e.className = cls; parent.appendChild(e); return e; };
@@ -142,7 +144,7 @@ class Actor {
     P.S.toScene([this.pos[0], this.pos[1], 0], _v);
     if (!this.gAt || Math.hypot(this.gAt[0] - this.pos[0], this.gAt[1] - this.pos[1]) > 0.12 || (this.gT -= dt) < 0) { this.gAt = [this.pos[0], this.pos[1]]; this.gT = 0.7; const g = P.ground(_v); if (g !== null) this.g = g; }
     // his own height where it makes sense (a jump, a roof, a bridge), else the ground here
-    const H = this.pos[2]; let y = this.g ?? H; if (useH && H && H > y + 0.3) y = H;
+    const H = this.pos[2]; let y = this.g ?? (useH ? H : P.S.state.pos.y); if (useH && H && H > y + 0.3) y = H;
     this.swim = useH && this.g !== undefined && this.g < WATER_Y - 1.15 && H < WATER_Y + 0.4 && s.mv === 'foot'; if (this.swim) y = WATER_Y - 0.62;
     this.y = this.y === null ? y : this.y + (y - this.y) * follow(dt, 18);
     this.obj.position.set(_v.x, this.y, _v.z); this.obj.rotation.y = this.yaw;
@@ -313,12 +315,12 @@ export class SabhaPeople {
     const info = this.net.players.get(id) || { name: '?', kingdom: 'kuru' }, K = R.KINGDOMS.find((k) => k.id === info.kingdom) || R.KINGDOMS[0];
     a = new Actor(this, id, 'sb-tag'); a.kingdom = K.id; a.name = info.name; a.seatK = 0;
     a.tag.style.setProperty('--k', `rgb(${K.a.map((x) => Math.round(Math.min(1, x * 1.15 + 0.08) * 255)).join(',')})`); this.avatars.set(id, a);
-    const c = this.manifest.characters.find((x) => x.glb === BODY) || { colours: {} }, dh = DHOTI[hash(id) % DHOTI.length];
+    const c = this.manifest.characters.find((x) => x.glb === BODY) || { colours: {} }, dk = DHOTI[hash(id) % DHOTI.length], dh = UNDYED.map((x, i) => x + (K.a[i] - x) * dk);
     a.ready = () => {
       // the sword at his hip as the hero wears it: hilt in the scabbard, or the empty scabbard
       const root = a.rig.root, k = 1 / Math.max(1e-3, root.scale.x); a.sheath = scabbards().map((g) => { const m = new THREE.Mesh(g, sheathMat); m.name = 'weapon_scabbard'; m.castShadow = !this.phone; m.position.set(0.17 * k, (0.98 + a.rig.footY) * k, 0.02 * k); m.rotation.set(0.25, 0, -0.35); m.scale.setScalar(k); root.add(m); return m; });
     };
-    a.load(BODY, c.colours, { Uttariya: K.a, Sash: K.b, ...(dh ? { Dhoti: dh } : {}) });
+    a.load(BODY, c.colours, { Uttariya: K.a, Sash: K.b, Dhoti: dh });
     this.g.hud.setBlip('sabha:p:' + id, { pos: { x: 0, y: 0 }, kind: 'ally' });
     return a;
   }
@@ -483,10 +485,12 @@ export class SabhaPeople {
     for (const d of this.dasyus.values()) if (d.st === 'yielded') { d.text(hi ? 'बाँधो' : 'Bind', ''); add(d, over(d), 16, false); } else this.hide(d);
     // the nearest keeps its place, the others move up out of its way
     list.sort((p, q) => p.k - q.k || p.d - q.d); const put = [];
+    // the buttons and boxes of the screen, looked at three times a second: a name that would lie under one is left out
+    if ((this.boxT = (this.boxT || 0) - dt) <= 0) { this.boxT = 0.33; this.boxes = list.length ? [...document.querySelectorAll(BOXES)].map((e) => e.getBoundingClientRect()).filter((r) => r.width > 4 && r.height > 4) : []; }
     for (const t of list) {
       const e = t.a.tag; if (t.a.boxFor !== t.a.tagText) { t.a.boxFor = t.a.tagText; t.a.tagW = e.offsetWidth || 60; t.a.tagH = e.offsetHeight || 16; } const w = t.a.tagW * t.sc, h = t.a.tagH * t.sc; let y = t.y, hit = true;
       for (let n = 0; n < 8 && hit; n++) { hit = false; for (const q of put) if (Math.abs(q.x - t.x) < (q.w + w) / 2 + 4 && y > q.y - q.h - 2 && y - h < q.y + 2) { y = q.y - q.h - 3; hit = true; } }
-      if (t.y - y > 70 || y - h < 0) { this.hide(t.a); continue; }          // a whole crowd in one place: the furthest names wait
+      if (t.y - y > 70 || y - h < 0 || this.boxes.some((r) => t.x + w / 2 > r.left && t.x - w / 2 < r.right && y > r.top && y - h < r.bottom)) { this.hide(t.a); continue; }          // a whole crowd in one place: the furthest names wait
       t.a.lift = t.a.lift === undefined ? 0 : t.a.lift; t.a.lift += (y - t.y - t.a.lift) * follow(dt, 14); put.push({ x: t.x, y, w, h });
       e.style.visibility = ''; e.style.opacity = t.op.toFixed(2); e.style.transform = `translate(${t.x.toFixed(1)}px, ${(t.y + t.a.lift).toFixed(1)}px) translate(-50%, -100%) scale(${t.sc.toFixed(2)})`;
     }
