@@ -71,6 +71,19 @@
     "skip_after_fails": 2,
     "on_death": "fail_mission"
   },
+  "fail_tips": {
+    "jewels_seen": {
+      "key": "m.ch12_the_new_sairandhri.tip.jewels_seen",
+      "en": "Move when the robbers look away.",
+      "hi": "जब लुटेरे दूसरी ओर देखें, तब चलो।"
+    },
+    "search_came": {
+      "key": "m.ch12_the_new_sairandhri.tip.search_came",
+      "en": "Do not wait too long. Go now.",
+      "hi": "बहुत देर मत रुको। अभी जाओ।"
+    },
+    "groom_run_gone": { "key": "m.ch12_the_new_sairandhri.tip.groom_run_gone", "en": "Sprint. He is slow on foot.", "hi": "दौड़ो। वह पैदल धीमा है।" }
+  },
   "replay": { "allowed": true},
   "start_stage": "vidura",
   "stages": [
@@ -145,13 +158,55 @@
           "target": "obj_cloth_caravan",
           "location": "loc_viratanagara",
           "radius_m": 60,
-          "params": {
-            "road": [
-              "road_hastina_indraprastha",
-              "road_indraprastha_virata"
-            ],
-            "fast_travel_after_km": 3,
-            "ride_on_cart": true
+          "params": { "road": ["road_hastina_indraprastha", "road_indraprastha_virata"], "fast_travel_after_km": 3, "ride_on_cart": true, "cut_to_m": 150 }
+        }
+      ],
+      "next": "hill_robbers"
+    },
+    {
+      "id": "hill_robbers",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "road_robbers_1", "npc": "npc_x_road_robbers_tall", "model": "bandit", "location": "loc_virata_palace_gate" },
+        { "do": "spawn_npc", "id": "road_robbers_2", "npc": "npc_x_road_robbers_old", "model": "bandit", "location": "loc_virata_palace_gate_east" },
+        { "do": "set_npc_task", "id": "road_robbers", "task": "stand_guard" },
+        { "do": "start_timer", "timer": "robbers", "seconds": 120 },
+        { "do": "play_dialogue", "conversation": "c_robbers" }
+      ],
+      "objectives": [
+        {
+          "id": "hide_jewels",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch12_the_new_sairandhri.o.hide_jewels",
+            "en": "Robbers on the gate road. Slip her jewels past them.",
+            "hi": "द्वार की राह पर लुटेरे। उसके गहने छिपाकर निकालो।"
+          },
+          "location": "loc_virata_palace_gate",
+          "radius_m": 4,
+          "params": { "watchers": ["road_robbers"], "detect_meter_s": 2.0, "seen_flag": "ch12.v_jewels_seen" }
+        }
+      ],
+      "fail": [
+        {
+          "id": "jewels_seen",
+          "when": { "type": "flag", "flag": "ch12.v_jewels_seen", "equals": true },
+          "reason": {
+            "key": "m.ch12_the_new_sairandhri.f.jewels_seen",
+            "en": "A robber saw the jewels under your shawl.",
+            "hi": "एक लुटेरे ने तुम्हारी ओढ़नी के नीचे गहने देख लिए।"
+          }
+        },
+        {
+          "id": "search_came",
+          "when": {
+            "type": "all",
+            "of": [{ "type": "timer_expired", "timer": "robbers" }, { "type": "not", "of": [{ "type": "objective_done", "objective": "hide_jewels" }] }]
+          },
+          "reason": {
+            "key": "m.ch12_the_new_sairandhri.f.search_came",
+            "en": "The robbers searched the carts and found them.",
+            "hi": "लुटेरों ने गाड़ियाँ खोजीं और गहने पा लिए।"
           }
         }
       ],
@@ -247,8 +302,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch12_the_new_sairandhri.o.to_palace",
-            "en": "Go to the women's gate of the palace and ask for the chamberlain.",
-            "hi": "महल के रनिवास-द्वार पर जाकर कंचुकी को पूछो।"
+            "en": "Ask for the chamberlain at the women's gate.",
+            "hi": "स्त्रियों के द्वार पर प्रबंधक को पूछो।"
           },
           "location": "loc_sudeshna_quarters",
           "radius_m": 6
@@ -320,9 +375,10 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch12_the_new_sairandhri.o.find",
-            "en": "Kanaka is at the sura house, buying drinks for palace grooms. Go there.",
-            "hi": "कनक मदिरालय में महल के साईसों को मदिरा पिला रहा है। वहाँ जाओ।"
+            "en": "Find Kanaka at the sura house.",
+            "hi": "सुरा-घर में कनक को ढूँढो।"
           },
+          "params": { "cut_to_m": 150 },
           "location": "loc_virata_sura_house",
           "radius_m": 6
         },
@@ -343,18 +399,13 @@
           "type": "follow",
           "hud": {
             "key": "m.ch12_the_new_sairandhri.o.see_off",
-            "en": "Follow Kanaka at a distance and make sure he leaves by the east gate.",
-            "hi": "दूर से कनक के पीछे चलो और देखो कि वह पूर्वी द्वार से निकल जाए।"
+            "en": "See Kanaka out by the east gate.",
+            "hi": "देखो कनक पूर्वी द्वार से जाए।"
           },
           "target": "npc_o_kanaka",
           "location": "loc_virata_east_gate",
           "radius_m": 15,
-          "params": {
-            "min_gap_m": 15,
-            "max_gap_m": 70,
-            "blend_with": "crowd",
-            "seen_flag": "ch12.v_kanaka_saw_tail"
-          }
+          "params": { "min_gap_m": 15, "max_gap_m": 70, "blend_with": "crowd", "seen_flag": "ch12.v_kanaka_saw_tail", "cut_to_m": 30 }
         }
       ],
       "fail": [
@@ -369,6 +420,54 @@
             "key": "m.ch12_the_new_sairandhri.f.tail_seen",
             "en": "Kanaka saw you following and turned back into the city. Now he is curious.",
             "hi": "कनक ने तुम्हें पीछा करते देख लिया और नगर में लौट गया। अब उसे जिज्ञासा है।"
+          }
+        }
+      ],
+      "next": "groom_run"
+    },
+    {
+      "id": "groom_run",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "paid_groom", "npc": "npc_x_paid_groom", "model": "s_ashvapala", "location": "loc_virata_east_gate" },
+        { "do": "set_npc_task", "id": "paid_groom", "task": "flee" },
+        { "do": "play_dialogue", "conversation": "c_groom" }
+      ],
+      "objectives": [
+        {
+          "id": "groom_run_go",
+          "type": "wait",
+          "hud": { "key": "m.ch12_the_new_sairandhri.o.groom_run_go", "en": "He runs! After him!", "hi": "वह भागा! पीछा करो!" },
+          "show_blip": false,
+          "params": { "seconds": 3 }
+        }
+      ],
+      "next": "groom_run_run"
+    },
+    {
+      "id": "groom_run_run",
+      "on_enter": [{ "do": "start_timer", "timer": "groom_run", "seconds": 100 }, { "do": "start_timer", "timer": "groom_run_fast", "seconds": 50 }],
+      "objectives": [
+        {
+          "id": "catch_paid_groom",
+          "type": "follow",
+          "hud": {
+            "key": "m.ch12_the_new_sairandhri.o.catch_paid_groom",
+            "en": "Catch the groom with Kanaka's letter!",
+            "hi": "कनक का पत्र ले जाते साईस को पकड़ो!"
+          },
+          "target": "npc_x_paid_groom",
+          "params": { "catch_m": 2.5 }
+        }
+      ],
+      "fail": [
+        {
+          "id": "groom_run_gone",
+          "when": { "type": "timer_expired", "timer": "groom_run" },
+          "reason": {
+            "key": "m.ch12_the_new_sairandhri.f.groom_run_gone",
+            "en": "The letter is on the road to Hastinapura.",
+            "hi": "पत्र हस्तिनापुर की राह पर है।"
           }
         }
       ],
@@ -903,6 +1002,38 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_robbers",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_x_cloth_merchants_wife",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch12_the_new_sairandhri.c_robbers.1",
+            "en": "My mother's jewels! Hide them, quick!",
+            "hi": "मेरी माँ के गहने! छिपाओ, जल्दी!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_groom",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "hero",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch12_the_new_sairandhri.c_groom.1",
+            "en": "Kanaka paid a groom. The letter must not leave.",
+            "hi": "कनक ने एक साईस को पैसे दिए। पत्र बाहर न जाए।"
+          }
+        }
+      ]
     }
   ],
   "medals": [
@@ -944,6 +1075,15 @@
         "flag": "ch12.v_malini",
         "equals": "sister"
       }
+    },
+    {
+      "id": "quick_groom",
+      "text": {
+        "key": "m.ch12_the_new_sairandhri.medal.quick_groom",
+        "en": "Catch the groom in under a minute.",
+        "hi": "एक मिनट से कम में साईस को पकड़ो।"
+      },
+      "check": { "type": "not", "of": [{ "type": "timer_expired", "timer": "groom_run_fast" }] }
     }
   ],
   "rewards": {
@@ -1039,6 +1179,7 @@
     {
       "kind": "design",
       "note": "Places: loc_vidura_house (Hastinapura); loc_viratanagara = settlement viratanagara (region matsya); loc_virata_sura_house = sura house by the horse market of Viratanagara, near the east gate; loc_sudeshna_quarters = the queen's women's quarters in the palace of Viratanagara; loc_virata_east_gate = east gate of Viratanagara on road_indraprastha_virata."
-    }
+    },
+    { "kind": "design", "note": "Wave 8: the robbers on the cloth carts and Kanaka's paid groom are our invention." }
   ]
 }

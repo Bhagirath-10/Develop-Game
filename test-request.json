@@ -1,0 +1,68 @@
+{
+ "preview_run": "51016396781",
+ "tests": [
+  {
+   "name": "missions_b-desktop",
+   "file": "test_missions_b.mjs",
+   "env": {
+    "MISSIONS_B_PARTS": "desktop"
+   }
+  },
+  {
+   "name": "missions_b-phone",
+   "file": "test_missions_b.mjs",
+   "env": {
+    "MISSIONS_B_PARTS": "phone"
+   }
+  },
+  {
+   "name": "approach-phone",
+   "file": "test_approach.mjs",
+   "env": {
+    "APPROACH_PARTS": "phone"
+   }
+  },
+  {
+   "name": "all_missions-ch07_gifts_for_the_hall",
+   "file": "test_all_missions.mjs",
+   "env": {
+    "MISSIONS": "ch07_gifts_for_the_hall,ch08_the_elephant_king,ch08_the_western_march,ch09_the_steward_of_the_sacrifice,ch10_the_invitation,ch11_kirmiras_road_p,ch11_the_kings_regret,ch12_the_festival_of_brahma,ch12_thirteen_days"
+   }
+  },
+  {
+   "name": "all_missions-ch07_the_freed_kings-ch",
+   "file": "test_all_missions.mjs",
+   "env": {
+    "MISSIONS": "ch07_the_freed_kings,ch08_the_kamboja_horses,ch08_word_from_anga,ch09_the_tribute_count,ch10_the_jackal_in_the_fire_house,ch11_shadow_on_the_forest_road_k,ch11_the_sindhu_kings_raid,ch12_the_new_sairandhri,ch12_wine_from_kichakas_house"
+   }
+  },
+  {
+   "name": "all_missions-ch07_the_old_singer-ch0",
+   "file": "test_all_missions.mjs",
+   "env": {
+    "MISSIONS": "ch07_the_old_singer,ch08_the_lame_relay_horse,ch09_gates_of_the_rajasuya,ch09_whispers_in_the_camps,ch10_the_pale_prince,ch11_the_armour_and_the_earrings,ch11_the_womens_carts,ch12_the_night_watch"
+   }
+  },
+  {
+   "name": "all_missions-ch07_the_road_to_girivr",
+   "file": "test_all_missions.mjs",
+   "env": {
+    "MISSIONS": "ch07_the_road_to_girivraja,ch08_the_nishada_king,ch09_the_crystal_floor,ch10_cushions_for_the_new_hall,ch10_the_road_to_exile,ch11_the_cattle_expedition,ch11_vidura_sent_away,ch12_the_northern_raid"
+   }
+  },
+  {
+   "name": "all_missions-ch07_timber_for_the_hal",
+   "file": "test_all_missions.mjs",
+   "env": {
+    "MISSIONS": "ch07_timber_for_the_hall,ch08_the_treasure_home,ch09_the_first_honour,ch10_the_doorkeeper,ch10_the_second_summons,ch11_the_gandharva_grove,ch12_the_blood_on_the_dice,ch12_the_queens_brother"
+   }
+  },
+  {
+   "name": "all_missions-ch08_the_abhira_wells-c",
+   "file": "test_all_missions.mjs",
+   "env": {
+    "MISSIONS": "ch08_the_abhira_wells,ch08_the_tribute_column,ch09_the_ladies_of_chedi,ch10_the_eve_of_the_game,ch11_karnas_conquest,ch11_the_golden_plough,ch12_the_cattle_raid,ch12_the_spies_return"
+   }
+  }
+ ]
+}

@@ -110,7 +110,7 @@
    },
    "offset_m": [65, 0],
    "kind": "arena",
-   "chapters": [1, 1],
+   "chapters": [1, 2],
    "note": "Line of the measuring cord. [DESIGN]"
   },
   {
@@ -1363,6 +1363,20 @@
    "note": "Stables of Shakuni's horsemen in the Gandhara lane. [DESIGN]"
   },
   {
+   "id": "loc_gandhara_stable_yard",
+   "name": {
+    "en": "Gandhara stable yard",
+    "hi": "गांधार अश्वशाला का आँगन"
+   },
+   "at": {
+    "poi": "raja_nivesana"
+   },
+   "offset_m": [-256, -38],
+   "kind": "stable",
+   "chapters": [2, 6],
+   "note": "Open yard before the Gandhara stables: the second groom keeps watch here (ch02 race for Anga). [DESIGN]"
+  },
+  {
    "id": "loc_gandhari_inner_room",
    "name": {
     "en": "Gandhari's inner room",
@@ -1412,10 +1426,10 @@
    "at": {
     "poi": "hastina_steps"
    },
-   "offset_m": [0, 40],
+   "offset_m": [-32, 40],
    "kind": "river",
    "chapters": [1, 18],
-   "note": "Head boatman's end of the steps (side_courier_palace). Same steps as loc_hastina_steps. [DESIGN]"
+   "note": "Moved onto dry ground (the point lay in the river, waist-deep; wave 8). Head boatman's end of the steps (side_courier_palace). Same steps as loc_hastina_steps. [DESIGN]"
   },
   {
    "id": "loc_ganga_far_landing",
@@ -1481,10 +1495,10 @@
    "at": {
     "poi": "hastina_ferry"
    },
-   "offset_m": [120, -300],
+   "offset_m": [154, -300],
    "kind": "river",
    "chapters": [1, 18],
-   "note": "About 300 m downstream. [DESIGN]"
+   "note": "Moved onto dry ground (the point lay in the river, waist-deep; wave 8). About 300 m downstream. [DESIGN]"
   },
   {
    "id": "loc_gangadvara_forest",
@@ -1757,10 +1771,10 @@
    "at": {
     "poi": "hastina_ferry"
    },
-   "offset_m": [0, 0],
+   "offset_m": [-116, 0],
    "kind": "ford",
    "chapters": [1, 18],
-   "note": "Ferry landing; kind ford = any river crossing."
+   "note": "Moved onto dry ground (the point lay in the river, waist-deep; wave 8). Ferry landing; kind ford = any river crossing."
   },
   {
    "id": "loc_hastina_ghat",
@@ -1799,10 +1813,10 @@
    "at": {
     "poi": "hastina_steps"
    },
-   "offset_m": [0, 0],
+   "offset_m": [-26, 0],
    "kind": "river",
    "chapters": [1, 18],
-   "note": "[DESIGN]"
+   "note": "Moved onto dry ground (the point lay in the river, waist-deep; wave 8). [DESIGN]"
   },
   {
    "id": "loc_hastinapura",
@@ -2037,7 +2051,7 @@
    },
    "offset_m": [-250, -100],
    "kind": "road",
-   "chapters": [8, 8],
+   "chapters": [6, 8],
    "note": "From the moat gate to the Hall of Maya. [DESIGN]"
   },
   {
@@ -2134,7 +2148,7 @@
    },
    "offset_m": [60, -60],
    "kind": "shop",
-   "chapters": [5, 5],
+   "chapters": [3, 5],
    "note": "[DESIGN]"
   },
   {
@@ -2161,7 +2175,7 @@
    },
    "offset_m": [-160, 160],
    "kind": "road",
-   "chapters": [3, 3],
+   "chapters": [3, 5],
    "note": "Inside the north-west gate. [DESIGN]"
   },
   {
@@ -2175,7 +2189,7 @@
    },
    "offset_m": [-110, 90],
    "kind": "other",
-   "chapters": [3, 3],
+   "chapters": [3, 5],
    "note": "[DESIGN]"
   },
   {
@@ -2481,7 +2495,7 @@
    },
    "offset_m": [110, -50],
    "kind": "ford",
-   "chapters": [13, 13],
+   "chapters": [6, 13],
    "note": "Below the overlook. [DESIGN]"
   },
   {
@@ -2661,7 +2675,7 @@
    },
    "offset_m": [20, -15],
    "kind": "house",
-   "chapters": [14, 14],
+   "chapters": [8, 14],
    "note": "[DESIGN]"
   },
   {
@@ -4190,7 +4204,7 @@
    },
    "offset_m": [310, -320],
    "kind": "house",
-   "chapters": [2, 13],
+   "chapters": [1, 13],
    "note": "Charioteer-bards' quarter between the royal stables and the arena. [DESIGN]"
   },
   {
@@ -4777,6 +4791,594 @@
   "kind": "field",
   "chapters": [1, 13],
   "note": "Dry wood stacked by the road, 60 m from the pyres (side_re_funeral_wood). [DESIGN]"
+ },
+ {
+  "id": "loc_indraprastha_east",
+  "name": {
+   "en": "Indraprastha, east side",
+   "hi": "इंद्रप्रस्थ, पूर्वी ओर"
+  },
+  "at": {
+   "settlement": "indraprastha"
+  },
+  "offset_m": [32, 6],
+  "kind": "other",
+  "chapters": [6, 18],
+  "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
+ },
+ {
+  "id": "loc_indraprastha_west",
+  "name": {
+   "en": "Indraprastha, west side",
+   "hi": "इंद्रप्रस्थ, पश्चिमी ओर"
+  },
+  "at": {
+   "settlement": "indraprastha"
+  },
+  "offset_m": [-30, -8],
+  "kind": "other",
+  "chapters": [6, 18],
+  "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
+ },
+ {
+  "id": "loc_doab_waystation_east",
+  "name": {
+   "en": "Road station, east side",
+   "hi": "मार्ग की धर्मशाला, पूर्वी ओर"
+  },
+  "at": {
+   "settlement": "doab_waystation"
+  },
+  "offset_m": [32, 6],
+  "kind": "camp",
+  "chapters": [2, 18],
+  "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
+ },
+ {
+  "id": "loc_doab_waystation_west",
+  "name": {
+   "en": "Road station, west side",
+   "hi": "मार्ग की धर्मशाला, पश्चिमी ओर"
+  },
+  "at": {
+   "settlement": "doab_waystation"
+  },
+  "offset_m": [-30, -8],
+  "kind": "camp",
+  "chapters": [2, 18],
+  "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
+ },
+ {
+  "id": "loc_magadha_grama_east",
+  "name": {
+   "en": "Valley village, east side",
+   "hi": "घाटी का गाँव, पूर्वी ओर"
+  },
+  "at": {
+   "settlement": "magadha_grama"
+  },
+  "offset_m": [32, 6],
+  "kind": "other",
+  "chapters": [7, 8],
+  "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
+ },
+ {
+  "id": "loc_magadha_grama_west",
+  "name": {
+   "en": "Valley village, west side",
+   "hi": "घाटी का गाँव, पश्चिमी ओर"
+  },
+  "at": {
+   "settlement": "magadha_grama"
+  },
+  "offset_m": [-30, -8],
+  "kind": "other",
+  "chapters": [7, 8],
+  "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
+ },
+ {
+  "id": "loc_hall_scaffold_east",
+  "name": {
+   "en": "Scaffold of the hall, east side",
+   "hi": "सभा का मचान, पूर्वी ओर"
+  },
+  "at": {
+   "poi": "maya_sabha"
+  },
+  "offset_m": [54, 28],
+  "kind": "hall",
+  "chapters": [7, 7],
+  "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
+ },
+ {
+  "id": "loc_hall_scaffold_west",
+  "name": {
+   "en": "Scaffold of the hall, west side",
+   "hi": "सभा का मचान, पश्चिमी ओर"
+  },
+  "at": {
+   "poi": "maya_sabha"
+  },
+  "offset_m": [-8, 14],
+  "kind": "hall",
+  "chapters": [7, 7],
+  "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
+ },
+ {
+  "id": "loc_abhira_ghosha_east",
+  "name": {
+   "en": "Abhira herders' camp, east side",
+   "hi": "आभीरों का घोष, पूर्वी ओर"
+  },
+  "at": {
+   "settlement": "pilgrim_camp"
+  },
+  "offset_m": [292, -154],
+  "kind": "camp",
+  "chapters": [8, 8],
+  "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
+ },
+ {
+  "id": "loc_abhira_ghosha_west",
+  "name": {
+   "en": "Abhira herders' camp, west side",
+   "hi": "आभीरों का घोष, पश्चिमी ओर"
+  },
+  "at": {
+   "settlement": "pilgrim_camp"
+  },
+  "offset_m": [230, -168],
+  "kind": "camp",
+  "chapters": [8, 8],
+  "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
+ },
+ {
+  "id": "loc_rhino_grass_east",
+  "name": {
+   "en": "Tall grass of the terai, east side",
+   "hi": "तराई की ऊँची घास, पूर्वी ओर"
+  },
+  "at": {
+   "poi": "rhino_grass"
+  },
+  "offset_m": [32, 6],
+  "kind": "field",
+  "chapters": [8, 8],
+  "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
+ },
+ {
+  "id": "loc_cattle_fair_east",
+  "name": {
+   "en": "Cattle fair ground, east side",
+   "hi": "पशु-मेला, पूर्वी ओर"
+  },
+  "at": {
+   "poi": "cattle_fair"
+  },
+  "offset_m": [32, 6],
+  "kind": "field",
+  "chapters": [4, 13],
+  "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
+ },
+ {
+  "id": "loc_doab_relay_east",
+  "name": {
+   "en": "Courier relay station of the Doab, east side",
+   "hi": "दोआब की डाक-चौकी, पूर्वी ओर"
+  },
+  "at": {
+   "poi": "doab_relay"
+  },
+  "offset_m": [32, 6],
+  "kind": "stable",
+  "chapters": [3, 13],
+  "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
+ },
+ {
+  "id": "loc_ip_royal_road_east",
+  "name": {
+   "en": "Royal road of Indraprastha, east side",
+   "hi": "इंद्रप्रस्थ का राजमार्ग, पूर्वी ओर"
+  },
+  "at": {
+   "poi": "maya_sabha"
+  },
+  "offset_m": [-218, -94],
+  "kind": "road",
+  "chapters": [6, 8],
+  "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
+ },
+ {
+  "id": "loc_ghosha_1_east",
+  "name": {
+   "en": "Herders' camp of the Yamuna, east side",
+   "hi": "यमुना का गोप-शिविर, पूर्वी ओर"
+  },
+  "at": {
+   "settlement": "ghosha_1"
+  },
+  "offset_m": [32, 6],
+  "kind": "camp",
+  "chapters": [3, 12],
+  "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
+ },
+ {
+  "id": "loc_ghosha_1_west",
+  "name": {
+   "en": "Herders' camp of the Yamuna, west side",
+   "hi": "यमुना का गोप-शिविर, पश्चिमी ओर"
+  },
+  "at": {
+   "settlement": "ghosha_1"
+  },
+  "offset_m": [-30, -8],
+  "kind": "camp",
+  "chapters": [3, 12],
+  "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
+ },
+ {
+  "id": "loc_ghosha_1_north",
+  "name": {
+   "en": "Herders' camp of the Yamuna, north side",
+   "hi": "यमुना का गोप-शिविर, उत्तरी ओर"
+  },
+  "at": {
+   "settlement": "ghosha_1"
+  },
+  "offset_m": [4, 34],
+  "kind": "camp",
+  "chapters": [3, 12],
+  "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
+ },
+ {
+  "id": "loc_prasthala_side_gate_east",
+  "name": {
+   "en": "Rear gate of Prasthala, east side",
+   "hi": "प्रस्थल का पिछला द्वार, पूर्वी ओर"
+  },
+  "at": {
+   "settlement": "prasthala"
+  },
+  "offset_m": [32, 246],
+  "kind": "gate",
+  "chapters": [8, 8],
+  "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
+ },
+ {
+  "id": "loc_prasthala_side_gate_west",
+  "name": {
+   "en": "Rear gate of Prasthala, west side",
+   "hi": "प्रस्थल का पिछला द्वार, पश्चिमी ओर"
+  },
+  "at": {
+   "settlement": "prasthala"
+  },
+  "offset_m": [-30, 232],
+  "kind": "gate",
+  "chapters": [8, 8],
+  "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
+ },
+ {
+  "id": "loc_prasthala_east",
+  "name": {
+   "en": "Prasthala, east side",
+   "hi": "प्रस्थल, पूर्वी ओर"
+  },
+  "at": {
+   "settlement": "prasthala"
+  },
+  "offset_m": [32, 6],
+  "kind": "other",
+  "chapters": [8, 8],
+  "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
+ },
+ {
+  "id": "loc_prasthala_west",
+  "name": {
+   "en": "Prasthala, west side",
+   "hi": "प्रस्थल, पश्चिमी ओर"
+  },
+  "at": {
+   "settlement": "prasthala"
+  },
+  "offset_m": [-30, -8],
+  "kind": "other",
+  "chapters": [8, 8],
+  "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
+ },
+ {
+  "id": "loc_hastinapura_palace_gate_east",
+  "name": {
+   "en": "Palace gate, east side",
+   "hi": "राजद्वार, पूर्वी ओर"
+  },
+  "at": {
+   "poi": "raja_nivesana"
+  },
+  "offset_m": [32, -144],
+  "kind": "gate",
+  "chapters": [1, 18],
+  "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
+ },
+ {
+  "id": "loc_hastinapura_palace_gate_west",
+  "name": {
+   "en": "Palace gate, west side",
+   "hi": "राजद्वार, पश्चिमी ओर"
+  },
+  "at": {
+   "poi": "raja_nivesana"
+  },
+  "offset_m": [-30, -158],
+  "kind": "gate",
+  "chapters": [1, 18],
+  "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
+ },
+ {
+  "id": "loc_varanavata_east",
+  "name": {
+   "en": "Varanavata, east side",
+   "hi": "वारणावत, पूर्वी ओर"
+  },
+  "at": {
+   "settlement": "varanavata"
+  },
+  "offset_m": [32, 6],
+  "kind": "other",
+  "chapters": [4, 10],
+  "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
+ },
+ {
+  "id": "loc_varanavata_west",
+  "name": {
+   "en": "Varanavata, west side",
+   "hi": "वारणावत, पश्चिमी ओर"
+  },
+  "at": {
+   "settlement": "varanavata"
+  },
+  "offset_m": [-30, -8],
+  "kind": "other",
+  "chapters": [4, 10],
+  "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
+ },
+ {
+  "id": "loc_hastinapura_west_gate_east",
+  "name": {
+   "en": "West gate of Hastinapura, east side",
+   "hi": "हस्तिनापुर का पश्चिमी द्वार, पूर्वी ओर"
+  },
+  "at": {
+   "settlement": "hastinapura"
+  },
+  "offset_m": [-563, 66],
+  "kind": "gate",
+  "chapters": [4, 18],
+  "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
+ },
+ {
+  "id": "loc_hastinapura_west_gate_west",
+  "name": {
+   "en": "West gate of Hastinapura, west side",
+   "hi": "हस्तिनापुर का पश्चिमी द्वार, पश्चिमी ओर"
+  },
+  "at": {
+   "settlement": "hastinapura"
+  },
+  "offset_m": [-625, 52],
+  "kind": "gate",
+  "chapters": [4, 18],
+  "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
+ },
+ {
+  "id": "loc_hindon_ford_east",
+  "name": {
+   "en": "Hindon ford, east side",
+   "hi": "हिंडन घाट, पूर्वी ओर"
+  },
+  "at": {
+   "poi": "hindon_ford"
+  },
+  "offset_m": [32, 6],
+  "kind": "ford",
+  "chapters": [4, 13],
+  "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
+ },
+ {
+  "id": "loc_hindon_ford_west",
+  "name": {
+   "en": "Hindon ford, west side",
+   "hi": "हिंडन घाट, पश्चिमी ओर"
+  },
+  "at": {
+   "poi": "hindon_ford"
+  },
+  "offset_m": [-30, -8],
+  "kind": "ford",
+  "chapters": [4, 13],
+  "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
+ },
+ {
+  "id": "loc_reed_bed_hindon_east",
+  "name": {
+   "en": "Reed bed by the Hindon ford, east side",
+   "hi": "हिंडन के सरकंडे, पूर्वी ओर"
+  },
+  "at": {
+   "poi": "hindon_ford"
+  },
+  "offset_m": [-58, -54],
+  "kind": "river",
+  "chapters": [4, 4],
+  "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
+ },
+ {
+  "id": "loc_reed_bed_hindon_west",
+  "name": {
+   "en": "Reed bed by the Hindon ford, west side",
+   "hi": "हिंडन के सरकंडे, पश्चिमी ओर"
+  },
+  "at": {
+   "poi": "hindon_ford"
+  },
+  "offset_m": [-120, -68],
+  "kind": "river",
+  "chapters": [4, 4],
+  "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
+ },
+ {
+  "id": "loc_kamyaka_forest_road_east",
+  "name": {
+   "en": "Road into Kamyaka, east side",
+   "hi": "काम्यक वन का मार्ग, पूर्वी ओर"
+  },
+  "at": {
+   "settlement": "exile_ashrama"
+  },
+  "offset_m": [1132, -394],
+  "kind": "road",
+  "chapters": [11, 11],
+  "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
+ },
+ {
+  "id": "loc_kamyaka_forest_road_west",
+  "name": {
+   "en": "Road into Kamyaka, west side",
+   "hi": "काम्यक वन का मार्ग, पश्चिमी ओर"
+  },
+  "at": {
+   "settlement": "exile_ashrama"
+  },
+  "offset_m": [1070, -408],
+  "kind": "road",
+  "chapters": [11, 11],
+  "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
+ },
+ {
+  "id": "loc_kaurava_cattle_camp_east",
+  "name": {
+   "en": "Kaurava cattle camp, east side",
+   "hi": "कौरवों का घोष-शिविर, पूर्वी ओर"
+  },
+  "at": {
+   "settlement": "kaurava_cattle_camp"
+  },
+  "offset_m": [32, 6],
+  "kind": "camp",
+  "chapters": [11, 11],
+  "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
+ },
+ {
+  "id": "loc_gandharva_grove_east",
+  "name": {
+   "en": "Gandharva grove, east side",
+   "hi": "गंधर्व वन, पूर्वी ओर"
+  },
+  "at": {
+   "poi": "gandharva_grove"
+  },
+  "offset_m": [32, 6],
+  "kind": "forest",
+  "chapters": [11, 11],
+  "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
+ },
+ {
+  "id": "loc_gandharva_grove_west",
+  "name": {
+   "en": "Gandharva grove, west side",
+   "hi": "गंधर्व वन, पश्चिमी ओर"
+  },
+  "at": {
+   "poi": "gandharva_grove"
+  },
+  "offset_m": [-30, -8],
+  "kind": "forest",
+  "chapters": [11, 11],
+  "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
+ },
+ {
+  "id": "loc_kaurava_cattle_camp_west",
+  "name": {
+   "en": "Kaurava cattle camp, west side",
+   "hi": "कौरवों का घोष-शिविर, पश्चिमी ओर"
+  },
+  "at": {
+   "settlement": "kaurava_cattle_camp"
+  },
+  "offset_m": [-30, -8],
+  "kind": "camp",
+  "chapters": [11, 11],
+  "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
+ },
+ {
+  "id": "loc_exile_ashrama_east",
+  "name": {
+   "en": "Exile hermitage of the Pandavas, east side",
+   "hi": "पांडवों का वनवास आश्रम, पूर्वी ओर"
+  },
+  "at": {
+   "settlement": "exile_ashrama"
+  },
+  "offset_m": [32, 6],
+  "kind": "temple_grove",
+  "chapters": [11, 11],
+  "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
+ },
+ {
+  "id": "loc_matsya_north_pastures_east",
+  "name": {
+   "en": "North pastures of Matsya, east side",
+   "hi": "मत्स्य के उत्तरी चरागाह, पूर्वी ओर"
+  },
+  "at": {
+   "settlement": "viratanagara"
+  },
+  "offset_m": [432, 1006],
+  "kind": "field",
+  "chapters": [12, 12],
+  "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
+ },
+ {
+  "id": "loc_matsya_north_pastures_west",
+  "name": {
+   "en": "North pastures of Matsya, west side",
+   "hi": "मत्स्य के उत्तरी चरागाह, पश्चिमी ओर"
+  },
+  "at": {
+   "settlement": "viratanagara"
+  },
+  "offset_m": [370, 992],
+  "kind": "field",
+  "chapters": [12, 12],
+  "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
+ },
+ {
+  "id": "loc_virata_palace_gate_east",
+  "name": {
+   "en": "Main gate of the palace, east side",
+   "hi": "राजमहल का मुख्य द्वार, पूर्वी ओर"
+  },
+  "at": {
+   "settlement": "viratanagara"
+  },
+  "offset_m": [62, 66],
+  "kind": "gate",
+  "chapters": [12, 12],
+  "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
+ },
+ {
+  "id": "loc_virata_palace_east",
+  "name": {
+   "en": "Palace and parade ground of Viratanagara, east side",
+   "hi": "विराट का राजमहल, पूर्वी ओर"
+  },
+  "at": {
+   "settlement": "viratanagara"
+  },
+  "offset_m": [62, 126],
+  "kind": "palace",
+  "chapters": [12, 12],
+  "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
  }
 ]
 }

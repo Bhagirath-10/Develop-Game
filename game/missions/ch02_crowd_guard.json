@@ -41,7 +41,9 @@
     "hurt_nobles": { "key": "m.ch02_crowd_guard.tip.hurt_nobles", "en": "Push the crowd. Never strike a noble.", "hi": "भीड़ को धकेलें। सामंत पर वार नहीं।" },
     "left_post": { "key": "m.ch02_crowd_guard.tip.left_post", "en": "Stay at the arena gate.", "hi": "अखाड़े के द्वार पर रहें।" },
     "died": { "key": "m.ch02_crowd_guard.tip.died", "en": "Block first, then strike.", "hi": "पहले रोकें, फिर वार करें।" },
-    "killed_brawler": { "key": "m.ch02_crowd_guard.tip.killed_brawler", "en": "Light blows. Just knock him down.", "hi": "हल्के वार करें। बस गिराएँ।" }
+    "killed_brawler": { "key": "m.ch02_crowd_guard.tip.killed_brawler", "en": "Light blows. Just knock him down.", "hi": "हल्के वार करें। बस गिराएँ।" },
+    "child_lost": { "key": "m.ch02_crowd_guard.tip.child_lost", "en": "Stay close. He walks only beside you.", "hi": "पास रहें। वह आपके साथ ही चलेगा।" },
+    "killed_fan": { "key": "m.ch02_crowd_guard.tip.killed_fan", "en": "Use the staff gently.", "hi": "लाठी धीरे चलाएँ।" }
   },
 
   "replay": { "allowed": true},
@@ -86,6 +88,37 @@
           "target": "npc_x_cutpurse", "count": 1
         }
       ],
+      "next": "lost_child"
+    },
+    {
+      "id": "lost_child",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "child", "npc": "npc_x_lost_child", "model": "townsman", "location": "loc_arena_gate" },
+        { "do": "spawn_npc", "id": "mother", "npc": "npc_x_child_mother", "model": "townswoman", "location": "loc_arena_stands" },
+        { "do": "start_timer", "timer": "child_crush", "seconds": 70 },
+        { "do": "start_timer", "timer": "child_fast", "seconds": 35 },
+        { "do": "play_dialogue", "conversation": "c_child" }
+      ],
+      "objectives": [
+        {
+          "id": "bring_child",
+          "type": "escort",
+          "hud": { "key": "m.ch02g.o.child", "en": "Take the lost child to his mother", "hi": "खोए बच्चे को उसकी माँ तक ले जाइए" },
+          "target": "obj_child",
+          "location": "loc_arena_stands",
+          "radius_m": 6,
+          "params": { "max_gap_m": 12, "crowd_density": "high" }
+        }
+      ],
+      "fail": [
+        {
+          "id": "child_lost",
+          "when": { "type": "timer_expired", "timer": "child_crush" },
+          "reason": { "key": "m.ch02g.f.child", "en": "The crowd swept the child away.", "hi": "भीड़ बच्चे को बहा ले गई।" }
+        }
+      ],
+      "on_exit": [ { "do": "stop_timer", "timer": "child_crush" }, { "do": "stop_timer", "timer": "child_fast" } ],
       "next": "escort_queens"
     },
     {
@@ -157,8 +190,46 @@
           "reason": { "key": "m.ch02g.f.killed", "en": "A man died under your staff.", "hi": "आपकी लाठी से एक आदमी मर गया।" }
         }
       ],
-      "on_exit": [ { "do": "play_cutscene", "conversation": "c_ashvatthama" } ],
-      "next": "arjuna"
+      "on_exit": [],
+      "next": "both_sides"
+    },
+    {
+      "id": "both_sides",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "fan_1", "npc": "npc_x_fan_shouting", "model": "townsman_rough", "location": "loc_arena_stands" },
+        { "do": "spawn_npc", "id": "fan_2", "npc": "npc_x_fan_bald", "model": "townsman_rough", "location": "loc_arena_boundary" },
+        { "do": "set_npc_task", "id": "fan_1", "task": "fight_player" },
+        { "do": "set_npc_task", "id": "fan_2", "task": "fight_player" },
+        { "do": "play_dialogue", "conversation": "c_other_side" }
+      ],
+      "objectives": [
+        {
+          "id": "stop_fans",
+          "type": "defeat",
+          "hud": { "key": "m.ch02g.o.fans", "en": "Now Bhima's side! Stop them (2)", "hi": "अब भीम के पक्ष वाले! रोकिए (2)" },
+          "target": "obj_fan",
+          "count": 2,
+          "params": { "non_lethal": true }
+        },
+        {
+          "id": "hold_again",
+          "type": "defend",
+          "hud": { "key": "m.ch02g.o.hold_again", "en": "Keep the rope up", "hi": "रस्सी थामे रखिए" },
+          "target": "obj_crowd_rope",
+          "time_limit_s": 40,
+          "params": { "pressure": "surging", "struck_counter": "struck" }
+        }
+      ],
+      "fail": [
+        {
+          "id": "killed_fan",
+          "when": { "type": "any", "of": [ { "type": "npc_dead", "npc": "npc_x_fan_shouting" }, { "type": "npc_dead", "npc": "npc_x_fan_bald" } ] },
+          "reason": { "key": "m.ch02g.f.fan", "en": "A man died under your staff.", "hi": "आपकी लाठी से एक आदमी मर गया।" }
+        }
+      ],
+      "next": "arjuna",
+      "on_exit": [ { "do": "play_cutscene", "conversation": "c_ashvatthama" } ]
     },
     {
       "id": "arjuna",
@@ -334,6 +405,38 @@
         { "speaker": "npc_karna", "mood": "calm", "text": { "key": "d.ch02g.ask.1", "en": "You do your duty well. I am Karna. Lower your staff.", "hi": "तुम अपना कर्तव्य अच्छे से निभाते हो। मैं कर्ण हूँ। लाठी नीचे करो।" } },
         { "speaker": "npc_o_armoury_master", "mood": "urgent", "text": { "key": "d.ch02g.ask.2", "en": "Lower it, boy! The crowd already let him through.", "hi": "नीचे करो, लड़के! भीड़ ने उसे पहले ही आने दिया।" } }
       ]
+    },
+    {
+      "id": "c_child",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_lost_child",
+          "mood": "afraid",
+          "text": { "key": "d.ch02g.child.1", "en": "Mother! Where is my mother?", "hi": "माँ! मेरी माँ कहाँ है?" }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "urgent",
+          "text": { "key": "d.ch02g.child.2", "en": "Take him up the stands. I hold the rope.", "hi": "उसे सीढ़ियों तक ले जाओ। रस्सी मैं थामता हूँ।" }
+        }
+      ]
+    },
+    {
+      "id": "c_other_side",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_fan_shouting",
+          "mood": "angry",
+          "text": { "key": "d.ch02g.fans.1", "en": "Bhima! Over the rope, for Bhima!", "hi": "भीम! रस्सी के पार, भीम के लिए!" }
+        },
+        {
+          "speaker": "npc_o_arena_master",
+          "mood": "urgent",
+          "text": { "key": "d.ch02g.fans.2", "en": "The other side too! Hold, boy!", "hi": "दूसरी ओर से भी! थामो, लड़के!" }
+        }
+      ]
     }
   ],
 
@@ -347,6 +450,14 @@
       "id": "gentle_staff",
       "text": { "key": "m.ch02g.medal.gentle", "en": "Strike two townsfolk at most", "hi": "अधिक से अधिक दो लोगों को मारिए" },
       "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "struck", "value": 3 } ] }
+    },
+    {
+      "id": "quick_mother",
+      "text": { "key": "m.ch02g.medal.child", "en": "Bring the child back in 35 seconds", "hi": "35 सेकंड में बच्चे को लौटाइए" },
+      "check": {
+        "type": "all",
+        "of": [ { "type": "objective_done", "objective": "bring_child" }, { "type": "not", "of": [ { "type": "timer_expired", "timer": "child_fast" } ] } ]
+      }
     }
   ],
 
