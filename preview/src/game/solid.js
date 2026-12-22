@@ -67,18 +67,18 @@ export class Solid {
     }
     return null;
   }
-  // Inside a solid (the body of a wall, a house that is one block): only back faces round him at chest height, seen
+  // Inside a solid (the body of a wall, a house that is one block): back faces nearly all round him at chest height, seen
   // with both faces of the collider (the game's own rays see front faces only: from inside they see nothing).
   // A room or a hall with a roof is not that: people stand there.
   inSolid(p) {
     const col = this.collider(p); if (!col) return false;
     let m = this.twins.get(col); if (!m) { m = new THREE.Mesh(col.geometry, BOTH); m.matrixAutoUpdate = false; this.twins.set(col, m); } m.matrixWorld = col.matrixWorld;
-    let backs = 0;
+    let backs = 0, fronts = 0;
     for (const d of DIR8) {
       _o.set(p.x, p.y + 1.15, p.z); this.ray.set(_o, d); this.ray.far = 3; const h = this.ray.intersectObject(m, false)[0]; if (!h) continue;
-      _q.copy(h.face.normal).transformDirection(m.matrixWorld); if (_q.dot(d) <= 0) return false; backs++;
+      _q.copy(h.face.normal).transformDirection(m.matrixWorld); if (_q.dot(d) <= 0) fronts++; else backs++;
     }
-    return backs >= 3;
+    return backs >= 3 && backs > 2 * fronts;
   }
   // how far a body at p is pressed into the walls round it, as the way out: out (level vector), its length returned
   wallPress(p, out, heights = WALL_H, r = WALL_R, dirs = DIR8) {

@@ -67,7 +67,7 @@ export class SolidProbe {
       if (h.back) { backs++; nearBack = Math.min(nearBack, h.t); } else fronts++;
       if (h.t < r) deep = Math.max(deep, r - h.t);
     }
-    if (backs >= 4 && !fronts) deep = Math.max(deep, r + Math.min(nearBack, 1));        // only back faces round him: inside a solid, by his radius and the way out
+    if (backs >= 5 && backs > 2 * fronts) deep = Math.max(deep, r + Math.min(nearBack, 1));        // back faces nearly all round him: inside a solid, by his radius and the way out
     return deep * 100;
   }
   // the floor under a point: the highest face not more than 0.65 m over y (what a walker steps onto), ground and solids
