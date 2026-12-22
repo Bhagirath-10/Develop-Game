@@ -122,7 +122,7 @@ async function run(name, opts) {
   await shot('greet');
   step('ask the way');
   await talkTo('m_directions'); s = await S();
-  check('Ask → Way: metres and a direction', /\d+ ?(m|metres|मीटर|मी)\b|\d+ ?(m|मी)\s/.test(s.line || ''), s.line);
+  check('Ask → Way: paces and a direction', /\d+ ?(paces|कदम)( |$)/.test(s.line || ''), s.line);
   step('ask for news');
   await talkTo('m_news'); s = await S();
   check('Ask → News: an answer', !!s.line && !s.menu, s.line);
