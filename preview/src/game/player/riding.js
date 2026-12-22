@@ -95,9 +95,10 @@ export function sitHeight(rig) {
 // where the rider's origin (his soles, standing) goes, so that he sits on the animal's back; at a gallop he rises a little
 // off it (the back works up and down under him there)
 export function sitOn(out, sd, rig, speed = 0) { saddlePoint(out, sd); out.y += 0.012 * smooth((Math.abs(speed) - 5) / 5) - hipsNow(rig); return out; }
-// (the clip lowers the hips a little, a walk more than standing: as high as they are now, within reason)
+// (the clip lowers the hips a little and moves them up and down: as high as they are now, within reason)
 function hipsNow(rig) {
   const h = sitHeight(rig), l = rig.bones['DEF-thigh.L'], r = rig.bones['DEF-thigh.R']; if (!l || !r) return h;
+  l.updateWorldMatrix(true, false); r.updateWorldMatrix(false, false);          // this frame's pose, not the last one's
   const k = rig.root.scale.y || 1, y = (l.matrixWorld.elements[13] + r.matrixWorld.elements[13]) / 2 - rig.root.matrixWorld.elements[13];
   return h + clamp(y - rig.hipY * k, -0.12, 0.02);
 }
