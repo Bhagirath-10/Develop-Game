@@ -112,6 +112,26 @@ for f in sorted(os.listdir(mdir)):
 # optional ones; the shortest of an "any" stage), and a defend / survive beside other objectives runs alongside them
 # (its own seconds when it has them).  A story mission is at most 12 minutes, and no stretch between two retry points
 # (the start and every checkpoint stage) is longer than about 3 minutes (rounded, as the card rounds).
+# the people over whose heads a name shows (doc 20 #13, wave 8 review): a spawned person whose id reads as an activity
+# ("Horse riding") has a plain name in the page (names_plain.js, side_names.js, text.js); a child by his id ("lost boy")
+# is spawned with a child's model (else a grown body stands for him).  Checks for the side work, notes for the rest.
+_names_src = ''.join(open(os.path.join(REPO, 'preview', 'src', 'game', n), encoding='utf-8').read() for n in ('names_plain.js', 'side_names.js', 'text.js') if os.path.exists(os.path.join(REPO, 'preview', 'src', 'game', n)))
+_named = set(re.findall(r'\b(npc_[a-z0-9_]+)\s*:', _names_src))
+_ACT = re.compile(r'_(riding|hunting|walking|working|sleeping|bathing|running|fighting|drinking)(_|$)')
+_KID_ID = re.compile(r'_(boy|girl|child|infant)$'); _KID_MODEL = re.compile(r'(^|_)(boy|girl|child|children|infant)(_|$)')
+for f in sorted(os.listdir(mdir)):
+    if not f.endswith('.json'): continue
+    try: m = json.load(open(os.path.join(mdir, f), encoding='utf-8'))
+    except Exception: continue
+    side = f.startswith('side_')
+    for s in m.get('stages', []):
+        for a in s.get('on_enter') or []:
+            if not isinstance(a, dict) or a.get('do') != 'spawn_npc': continue
+            n, mod = a.get('npc') or '', a.get('model') or ''
+            if _ACT.search(n) and n not in _named:
+                (check(False, '%s: %s reads as an activity over his head: give it a plain name' % (f, n)) if side else warn('%s: %s reads as an activity (no plain name)' % (f, n)))
+            if _KID_ID.search(n) and not _KID_MODEL.search(mod) and not n.startswith('npc_o_'):
+                (check(False, '%s: %s is a child: spawn him with a child model, not %r' % (f, n, mod)) if side else warn('%s: child %s spawned with the grown model %r' % (f, n, mod)))
 OBJ_MIN = {'watch_cutscene': 0.6, 'talk_to': 0.4, 'choose': 0.3, 'wait': 0.5, 'recite': 0.8, 'go_to': 1.0, 'deliver': 1.2, 'collect': 1.0,
            'escort': 1.5, 'follow': 1.5, 'defeat': 1.5, 'defend': 2.0, 'survive': 2.0, 'race': 2.0, 'drive_chariot': 1.5, 'minigame': 1.5,
            'hit_targets': 1.5, 'reach_unseen': 1.5}
