@@ -432,9 +432,12 @@ async function coop(kind) {
   const keep = () => { const o = thing(); if (o && o.hp < o.max * 0.4) o.hp = o.max * 0.4;
     // the duel waits for the pictures: the chief does not strike before both pages were looked at (15 s at the most)
     const D = work() && work().call, ch = D && D.on && work().bandits.get(D.chief); if (ch && !taken.has('duel_seen') && room.now() - D.onT < 15000 * SLOW) ch.readyT = Math.max(ch.readyT, room.now() + 1500); };
-  let hold = keep;
+  const help = () => { keep(); const D = work() && work().call; for (const P of Object.values(ids)) { const p = room.players.get(P); if (p && p.st === 'ok' && p.hp < 45 && !(D && D.on && D.to === P)) p.hp = 80; } };
+  let hold = kind === 'escort' ? help : keep;      // (in the defence one must first fall and be raised)
+  // (its own clock: a slow machine takes up to a minute for one picture, and in that time nobody helped them)
+  const holding = setInterval(() => { try { if (hold && work()) hold(); } catch { /* the work ended this moment */ } }, 100);
   // look on: what the server says 5 times a second, how it stands on the pages every second or two, till fn is true
-  const watch = async (fn, secs, pages = all) => { const end = Date.now() + secs * 1000 * SLOW; let k = 0; while (Date.now() < end) { if (hold) hold(); const v = fn(); if (v) return v; await sleep(200); await moments(); if (k++ % 8 === 0) for (const P of pages) { const s = await P.E(PROBE).catch(() => null); if (!s) continue; looks += s.n; seenMost = Math.max(seenMost, s.bandits); for (const b of s.bad) bads.set(P.name + ' ' + b.replace(/[\d.-]+ m/, 'x m'), P.name + ' ' + b); } } return null; };
+  const watch = async (fn, secs, pages = all) => { const end = Date.now() + secs * 1000 * SLOW; let k = 0; while (Date.now() < end) { const v = fn(); if (v) return v; await sleep(200); await moments(); if (k++ % 8 === 0) for (const P of pages) { const s = await P.E(PROBE).catch(() => null); if (!s) continue; looks += s.n; seenMost = Math.max(seenMost, s.bandits); for (const b of s.bad) bads.set(P.name + ' ' + b.replace(/[\d.-]+ m/, 'x m'), P.name + ' ' + b); } } return null; };
   for (const P of all) await P.E(PILOT, P.name); for (const P of all) await P.E(() => { window.__pilot.card = false; });
   const go = async (P) => { const f = (await P.st()).fixes; check(`${kind}: ${P.name} is offered to go there, and goes`, await P.wait(() => !!document.querySelector('[data-ui="sabha_to_work"]'), null, 30000)); await P.E(() => document.querySelector('[data-ui="sabha_to_work"]').click()); await P.wait((x) => window.__preview.sabha.state().fixes > x, f, 20000); };
   const begin = async () => {
@@ -477,7 +480,7 @@ async function coop(kind) {
     const by = await watch(() => !work() || room.players.get(ids.A).st === 'ok', 30); check(`${kind}: his friend raises him`, by && !!work() && (await A.st()).netLog.includes('raised'), { s: (Date.now() - t) / 1000, hp: room.players.get(ids.A).hp });
   }
   // the scene of the fall has cost them prana: whoever is low gets some back from now on, but not in the duel
-  hold = () => { keep(); const D = work() && work().call; for (const P of Object.values(ids)) { const p = room.players.get(P); if (p && p.st === 'ok' && p.hp < 45 && !(D && D.on && D.to === P)) p.hp = 80; } };
+  hold = help;
   for (const P of all) await mode(P, 'fight');
   await watch(() => !work() || work().wave >= Math.max(3, work().of - 1), 240); if (work()) { await sleep(2500); await A.shot(`${kind}_fight`, 'the desktop: in the middle of it'); await C.shot(`${kind}_fight`, 'the one who came late'); }
   await watch(() => !work(), 420); hold = null;
@@ -503,7 +506,7 @@ async function coop(kind) {
   await B.shot(`${kind}_lost`, 'the phone: it is lost');
   check(`${kind}: afterwards nothing of it is left on the pages, and all are whole`, await A.wait(() => { const s = window.__preview.sabha.state(), g = window.__preview.game._game.sabha; return !s.work && s.me.st === 'ok' && s.me.hp === 100 && !g.people.things.thing && !g.hud?.blips?.has?.('sabha:work'); }, null, 60000), (await A.st()).me);
   check(`${kind}: nobody and nothing stood in the earth, in the air, in a wall or a tree (${looks} looks)`, bads.size === 0 && looks > 100 && seenMost >= 2, [...bads.values()]);
-  for (const P of all) await mode(P, 'none');
+  clearInterval(holding); for (const P of all) await mode(P, 'none');
 }
 for (const kind of ['defend', 'escort']) if (PARTS.includes(kind)) await coop(kind);
 
