@@ -1,0 +1,573 @@
+{
+ "started": "2026-12-22T14:33:38.529Z",
+ "checks": [
+  {
+   "name": "[desktop] page loaded",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "[phone] page loaded",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "[third] page loaded",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "A makes a room (a five-letter code)",
+   "ok": true,
+   "detail": {
+    "ok": true,
+    "code": "C8TMT",
+    "id": "27157c7baaf9"
+   }
+  },
+  {
+   "name": "A starts at the Sabha",
+   "ok": true,
+   "detail": {
+    "me": [
+     9004,
+     9441,
+     4.25
+    ],
+    "sabha": [
+     9000,
+     9441
+    ]
+   }
+  },
+  {
+   "name": "the panel on a phone: nothing overlaps or runs off the screen, no key letters",
+   "ok": true,
+   "detail": {
+    "n": 13,
+    "over": 0,
+    "out": 0,
+    "kbd": 0
+   }
+  },
+  {
+   "name": "B joins by the code (taps)",
+   "ok": true,
+   "detail": {
+    "on": true,
+    "code": "C8TMT",
+    "log": [
+     "welcome C8TMT"
+    ]
+   }
+  },
+  {
+   "name": "C joins by the code",
+   "ok": true,
+   "detail": {
+    "ok": true,
+    "code": "C8TMT",
+    "id": "85494272d6ef"
+   }
+  },
+  {
+   "name": "three players in the room, on every page",
+   "ok": true,
+   "detail": {
+    "A": [
+     "Veer",
+     "Bala",
+     "Chandra"
+    ],
+    "C": 3
+   }
+  },
+  {
+   "name": "A walked (keys)",
+   "ok": true,
+   "detail": {
+    "moved": 3.040000000000873
+   }
+  },
+  {
+   "name": "B draws A where A is (within 0.8 m) with his body",
+   "ok": true,
+   "detail": {
+    "drawn": {
+     "x": 9004,
+     "y": 9444.04,
+     "rig": true,
+     "visible": true
+    },
+    "after": [
+     9004,
+     9444.04,
+     4.26
+    ]
+   }
+  },
+  {
+   "name": "A's name over his head on B's screen",
+   "ok": true,
+   "detail": [
+    {
+     "text": "Veer",
+     "vis": true
+    },
+    {
+     "text": "Chandra",
+     "vis": true
+    }
+   ]
+  },
+  {
+   "name": "B is asked (a card with Accept and Decline)",
+   "ok": true
+  },
+  {
+   "name": "the bout begins on both pages, judged by Drona in the arena",
+   "ok": true,
+   "detail": {
+    "id": "d1",
+    "foe": "df7f2c503451",
+    "kind": "sword",
+    "bout": true,
+    "ring": null,
+    "win": 2,
+    "wins": {
+     "27157c7baaf9": 0,
+     "df7f2c503451": 0
+    },
+    "n": 1,
+    "till": 0
+   }
+  },
+  {
+   "name": "a blow at a man with his sword put away is refused (adharma)",
+   "ok": true,
+   "detail": [
+    "welcome C8TMT",
+    "fix travel",
+    "banner Bout begins",
+    "hit df7f2c503451",
+    "no hit adharma_unarmed"
+   ]
+  },
+  {
+   "name": "B's prana is whole and he is told",
+   "ok": true
+  },
+  {
+   "name": "C's blow into the bout is refused (one fights one)",
+   "ok": true,
+   "detail": [
+    "welcome C8TMT",
+    "fix travel",
+    "fix start",
+    "hit df7f2c503451",
+    "no hit adharma_one"
+   ]
+  },
+  {
+   "name": "the bout is best of three: a round, a breath, the next round",
+   "ok": true
+  },
+  {
+   "name": "A wins the bout on every page; B fell (spared)",
+   "ok": true,
+   "detail": {
+    "A": [
+     "banner You won the round",
+     "banner Round 2",
+     "hit df7f2c503451",
+     "hit df7f2c503451",
+     "hit df7f2c503451",
+     "banner You won the bout"
+    ],
+    "B": [
+     "fix travel",
+     "banner Bout begins",
+     "banner Take up your weapon! 5 s",
+     "banner You lost the round",
+     "banner Round 2",
+     "banner You lost the bout"
+    ]
+   }
+  },
+  {
+   "name": "B rises after the bout",
+   "ok": true
+  },
+  {
+   "name": "the phone offers \"Again\"",
+   "ok": true
+  },
+  {
+   "name": "A is asked again at once",
+   "ok": true,
+   "detail": {
+    "s": 42.29
+   }
+  },
+  {
+   "name": "wrestling: a heavy blow drives the other back",
+   "ok": true,
+   "detail": {
+    "b0": [
+     8250,
+     9692.1,
+     3.91
+    ],
+    "b1": [
+     8250,
+     9693.6,
+     3.91
+    ],
+    "log": [
+     "hit df7f2c503451",
+     "banner You won the bout",
+     "banner Bout begins",
+     "hit df7f2c503451"
+    ]
+   }
+  },
+  {
+   "name": "the sun sets: the bout stops on both pages, no one wins",
+   "ok": true
+  },
+  {
+   "name": "C's speed hack (40 m/s) is put back by the server: no further than a sprint's budget",
+   "ok": true,
+   "detail": {
+    "fixes": 10,
+    "moved": 48,
+    "allowed": 53.10625,
+    "claimed": 101
+   }
+  },
+  {
+   "name": "A never sees C further than that budget",
+   "ok": true,
+   "detail": {
+    "jump": 48,
+    "allowed": 53.10625
+   }
+  },
+  {
+   "name": "C's fake blow at A from far off is refused",
+   "ok": true,
+   "detail": [
+    "fix speed",
+    "fix speed",
+    "fix speed",
+    "no hit far"
+   ]
+  },
+  {
+   "name": "C's claim of money is refused; his purse stays",
+   "ok": true
+  },
+  {
+   "name": "he can walk at the start line (keys)",
+   "ok": true
+  },
+  {
+   "name": "the race lobby: Ready on the phone",
+   "ok": true
+  },
+  {
+   "name": "the conch: the race starts on all pages",
+   "ok": true
+  },
+  {
+   "name": "the race ends with the server's order: A, then B; C (too fast) is out",
+   "ok": true,
+   "detail": {
+    "kind": "race",
+    "order": [
+     {
+      "id": "27157c7baaf9",
+      "t": 96.57,
+      "score": 0
+     },
+     {
+      "id": "df7f2c503451",
+      "t": 103.16,
+      "score": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "every page shows the same order",
+   "ok": true,
+   "detail": [
+    [
+     "27157c7baaf9",
+     "df7f2c503451"
+    ],
+    [
+     "27157c7baaf9",
+     "df7f2c503451"
+    ],
+    [
+     "27157c7baaf9",
+     "df7f2c503451"
+    ]
+   ]
+  },
+  {
+   "name": "C was put out of the race for riding faster than a horse",
+   "ok": true
+  },
+  {
+   "name": "A is paid from the room's purse",
+   "ok": true
+  },
+  {
+   "name": "the archery begins (Drona: only the eye)",
+   "ok": true
+  },
+  {
+   "name": "the server scored the nine arrows, the bird still and swinging",
+   "ok": true,
+   "detail": {
+    "kind": "archery",
+    "order": [
+     {
+      "id": "27157c7baaf9",
+      "score": 84,
+      "t": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "the phone near is offered to join",
+   "ok": true
+  },
+  {
+   "name": "the first riddle on both pages",
+   "ok": true
+  },
+  {
+   "name": "seven riddles to the end: the same points on both pages",
+   "ok": true,
+   "detail": {
+    "kind": "riddle",
+    "order": [
+     {
+      "id": "27157c7baaf9",
+      "score": 58,
+      "t": 0
+     },
+     {
+      "id": "df7f2c503451",
+      "score": 13,
+      "t": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "the raid begins for all three (they stood in the Sabha)",
+   "ok": true
+  },
+  {
+   "name": "the phone is offered to go there",
+   "ok": true
+  },
+  {
+   "name": "the bandits are there (the server's)",
+   "ok": true,
+   "detail": [
+    {
+     "id": "b4",
+     "st": "fight",
+     "hp": 75,
+     "kind": "man",
+     "act": "",
+     "p": [
+      8279.35,
+      9898.06,
+      4.09
+     ]
+    },
+    {
+     "id": "b5",
+     "st": "fight",
+     "hp": 75,
+     "kind": "man",
+     "act": "",
+     "p": [
+      8271.36,
+      9898.02,
+      4.09
+     ]
+    },
+    {
+     "id": "b6",
+     "st": "fight",
+     "hp": 75,
+     "kind": "man",
+     "act": "",
+     "p": [
+      8277.24,
+      9892.74,
+      4.09
+     ]
+    }
+   ]
+  },
+  {
+   "name": "the bandits strike",
+   "ok": true
+  },
+  {
+   "name": "A's blows land on a bandit (the server's word)",
+   "ok": true,
+   "detail": [
+    "fix start",
+    "hit b4",
+    "hit b4",
+    "hit b4",
+    "hit 85494272d6ef",
+    "no hit no_bout"
+   ]
+  },
+  {
+   "name": "B loses the line: the others see him go away",
+   "ok": true
+  },
+  {
+   "name": "B is back by itself within 10 s: the same id, purse and team (doc 21 Q6)",
+   "ok": true,
+   "detail": {
+    "s": 0,
+    "id": "df7f2c503451",
+    "purse": [
+     2,
+     2
+    ],
+    "work": {
+     "kind": "raid",
+     "at": [
+      8300,
+      9900
+     ],
+     "wave": 1,
+     "of": 5
+    },
+    "log": [
+     "banner Wave 1 of 5",
+     "closed 4999",
+     "retry 1",
+     "resume C8TMT",
+     "banner Back in the room"
+    ]
+   }
+  },
+  {
+   "name": "the others see him again",
+   "ok": true
+  },
+  {
+   "name": "C leaves: the others see him go",
+   "ok": true
+  },
+  {
+   "name": "no page error",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "errors": [],
+ "shots": [
+  {
+   "file": "out/multi/phone_panel.png",
+   "note": "the phone: Play together (name, kingdom, server, New room, the code, Join, the rules)"
+  },
+  {
+   "file": "out/multi/phone_sees_a.png",
+   "note": "the phone sees A's Sainik (Kuru colours) and his name"
+  },
+  {
+   "file": "out/multi/desktop_sabha.png",
+   "note": "the desktop at the Sabha with B and C"
+  },
+  {
+   "file": "out/multi/phone_asked.png",
+   "note": "the phone: a bout is asked"
+  },
+  {
+   "file": "out/multi/phone_bout.png",
+   "note": "the phone in the bout: the two prana bars, Drona's line"
+  },
+  {
+   "file": "out/multi/phone_round.png",
+   "note": "the phone between two rounds: the score, the seconds left"
+  },
+  {
+   "file": "out/multi/desktop_won.png",
+   "note": "the desktop: You won the bout"
+  },
+  {
+   "file": "out/multi/phone_again.png",
+   "note": "the phone after the bout: Again"
+  },
+  {
+   "file": "out/multi/desktop_wrestle.png",
+   "note": "the desktop: wrestling in the ring"
+  },
+  {
+   "file": "out/multi/phone_sunset.png",
+   "note": "the phone: sunset, the bout stops"
+  },
+  {
+   "file": "out/multi/phone_race.png",
+   "note": "the phone in the race"
+  },
+  {
+   "file": "out/multi/desktop_race_end.png",
+   "note": "the desktop: the race won"
+  },
+  {
+   "file": "out/multi/desktop_archery.png",
+   "note": "the desktop: the bird swings, the score"
+  },
+  {
+   "file": "out/multi/phone_call.png",
+   "note": "the phone: Join the riddles"
+  },
+  {
+   "file": "out/multi/phone_riddle.png",
+   "note": "the phone: a riddle, four answers"
+  },
+  {
+   "file": "out/multi/phone_riddle_answer.png",
+   "note": "the phone: the right answer in gold"
+  },
+  {
+   "file": "out/multi/phone_riddle_hi.png",
+   "note": "the phone: a riddle in Hindi"
+  },
+  {
+   "file": "out/multi/desktop_raid.png",
+   "note": "the desktop: the bandit raid at the great banyan"
+  },
+  {
+   "file": "out/multi/phone_raid.png",
+   "note": "the phone: the bandit raid"
+  }
+ ],
+ "round": 1,
+ "server": {
+  "conns": 4,
+  "msgs": 8459,
+  "dropped": 0,
+  "kicked": 0,
+  "skipped": 0,
+  "errors": 0
+ },
+ "finished": "2026-12-22T14:42:20.650Z"
+}
