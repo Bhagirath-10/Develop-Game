@@ -1280,8 +1280,8 @@
       "id": "fast_quivers",
       "text": {
         "key": "m.ch15_karna_takes_the_field.medal.fast_quivers",
-        "en": "Deliver all three arrow bundles with 90 seconds to spare.",
-        "hi": "तीनों गट्ठर 90 सेकंड बचाकर पहुँचाओ।"
+        "en": "Bring three bundles within three and a half minutes.",
+        "hi": "साढ़े तीन मिनट में तीनों गट्ठर पहुँचाओ।"
       },
       "check": {
         "type": "not",

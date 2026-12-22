@@ -224,7 +224,7 @@
         {
           "do": "start_timer",
           "timer": "current_fast",
-          "seconds": 25
+          "seconds": 30
         },
         {
           "do": "play_dialogue",

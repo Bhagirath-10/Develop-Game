@@ -331,7 +331,7 @@
         {
           "do": "start_timer",
           "timer": "ambush_fast",
-          "seconds": 85
+          "seconds": 90
         },
         {
           "do": "show_hint",
@@ -942,8 +942,8 @@
       "id": "fast_ambush",
       "text": {
         "key": "m.ch03_the_new_border.medal.ambush",
-        "en": "Beat off the ambush within 85 seconds",
-        "hi": "85 सेकंड में घात को खदेड़िए"
+        "en": "Beat off the ambush within 90 seconds",
+        "hi": "90 सेकंड में घात को खदेड़िए"
       },
       "check": {
         "type": "not",

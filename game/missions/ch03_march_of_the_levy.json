@@ -297,7 +297,7 @@
         { "do": "set_time", "hour": 23 },
         { "do": "spawn_npc", "id": "scouts", "npc": "npc_s_padati", "model": "panchala_scout", "location": "loc_doab_waystation" },
         { "do": "set_npc_task", "id": "scouts", "task": "fight_player" },
-        { "do": "start_timer", "timer": "raid_fast", "seconds": 105 },
+        { "do": "start_timer", "timer": "raid_fast", "seconds": 110 },
         { "do": "show_hint", "text": { "key": "hint.ch03_march_of_the_levy.torches", "en": "Hold the action button to smother fire.", "hi": "आग बुझाने को क्रिया बटन दबाए रखिए।" } }
       ],
       "objectives": [
@@ -1091,8 +1091,8 @@
       "id": "fast_defence",
       "text": {
         "key": "m.ch03_march_of_the_levy.medal.fast",
-        "en": "Drive off the scouts within 105 seconds",
-        "hi": "105 सेकंड में भेदियों को भगाइए"
+        "en": "Drive off the scouts within 110 seconds",
+        "hi": "110 सेकंड में भेदियों को भगाइए"
       },
       "check": {
         "type": "not",
