@@ -197,15 +197,15 @@ None found.
 | ch17_the_owl_and_the_crows | story | passed | the_dawn | v0 passed (outcome hid_groom) in 332 s, 7 stages — other plays: v1 passed; v2 passed |
 | ch17_the_women_on_the_field | story | passed | the_curse | v0 passed (outcome done) in 180 s, 6 stages — other plays: v1 passed; v2 passed |
 | ch17_water_for_karna | story | passed | the_rites | v0 passed (outcome done) in 128 s, 7 stages — other plays: v1 passed |
-| ch18_a_month_by_the_ganga | story | passed | gandhari | v0 passed (outcome plain) in 50 s, 3 stages — other plays: v1 passed; v2 passed |
+| ch18_a_month_by_the_ganga | story | passed | gandhari | v0 passed (outcome plain) in 54 s, 4 stages — other plays: v1 passed; v2 passed |
 | ch18_the_caravan_from_dwaraka | story | passed | the_departure | v0 passed (outcome ending_soldier) in 358 s, 7 stages — other plays: v1 passed; v2 passed; cruel passed |
 | ch18_the_forest_fire | story | passed | farewell | v0 passed (outcome done) in 214 s, 6 stages — other plays: v1 passed |
-| ch18_the_old_kings_gifts | story | passed | the_ghat | v0 passed (outcome done) in 98 s, 6 stages — other plays: v1 passed; v2 passed |
-| ch18_the_old_kings_vow | story | passed | beds | v0 passed (outcome plain) in 50 s, 3 stages — other plays: v1 passed; v2 passed |
-| ch18_the_son_at_manipura | story | passed | the_gem | v0 passed (outcome done) in 140 s, 7 stages — other plays: v1 passed; v2 passed |
-| ch18_the_song_for_karna | story | passed | after | v0 passed (outcome plain) in 62 s, 5 stages — other plays: v1 passed; v2 passed |
-| ch18_the_turning_of_the_sun | story | passed | the_offer | v0 passed (outcome kept) in 346 s, 4 stages — other plays: v1 passed |
-| ch18_the_white_horse | story | passed | sindhu | v0 passed (outcome done) in 220 s, 5 stages — other plays: v1 passed; v2 passed |
+| ch18_the_old_kings_gifts | story | passed | the_ghat | v0 passed (outcome done) in 128 s, 7 stages — other plays: v1 passed; v2 passed |
+| ch18_the_old_kings_vow | story | passed | beds | v0 passed (outcome plain) in 50 s, 4 stages — other plays: v1 passed; v2 passed |
+| ch18_the_son_at_manipura | story | passed | the_gem | v0 passed (outcome done) in 144 s, 8 stages — other plays: v1 passed; v2 passed |
+| ch18_the_song_for_karna | story | passed | after | v0 passed (outcome plain) in 66 s, 6 stages — other plays: v1 passed; v2 passed |
+| ch18_the_turning_of_the_sun | story | passed | the_offer | v0 passed (outcome kept) in 347 s, 5 stages — other plays: v1 passed |
+| ch18_the_white_horse | story | passed | sindhu | v0 passed (outcome done) in 223 s, 6 stages — other plays: v1 passed; v2 passed |
 | side_act_archery_contest | activity | passed | results | v0 passed (outcome silver) in 51 s, 5 stages — other plays: v1 passed |
 | side_act_chariot_race | activity | passed | results | v0 passed (outcome won) in 38 s, 4 stages — other plays: v1 passed |
 | side_act_prayaschitta | activity | passed | the_gift | v0 passed (outcome tirtha) in 70 s, 4 stages — other plays: v1 passed; cruel passed |
@@ -368,7 +368,7 @@ Look at them when a mission behaves differently in the game.
 - **ch17_water_for_karna**: defeat wood_thieves_foes: count 2 is more than the 1 spawned 'obj_wood_thieves'; robot assumed the world sends more of them; escort widows: 'npc_x_karna_widow' has no walk_to task; robot led it to loc_ganga_rites_ghat (assumed it follows the player)
 - **ch18_the_caravan_from_dwaraka**: escort vasanti_houses: 'npc_a_child' has no walk_to task; robot led it to loc_dwaraka_causeway (assumed it follows the player)
 - **ch18_the_forest_fire**: escort lead: 'npc_dhritarashtra' has no walk_to task; robot led it to loc_hastinapura_west_gate (assumed it follows the player); follow follow: 'npc_vidura' has no walk_to task; robot led it to loc_vidura_tree (assumed it follows the player); escort cow: 'npc_cow' has no walk_to task; robot led it to loc_gangadvara_ghat (assumed it follows the player)
-- **ch18_the_old_kings_gifts**: escort lead_carts: 'obj_gift_carts' has no walk_to task; robot led it to loc_ganga_rites_ghat (assumed it follows the player)
+- **ch18_the_old_kings_gifts**: escort lead_carts: 'obj_gift_carts' has no walk_to task; robot led it to loc_ganga_rites_ghat (assumed it follows the player); defeat grabbers_foes: count 2 is more than the 1 spawned 'obj_gift_grabbers'; robot assumed the world sends more of them
 - **ch18_the_turning_of_the_sun**: escort bier: 'obj_bhishma_bier' has no walk_to task; robot led it to loc_ganga_rites_ghat (assumed it follows the player)
 - **ch18_the_white_horse**: follow follow: 'npc_horse_ashvamedha' has no walk_to task; robot led it to loc_kurujangala_marsh (assumed it follows the player); defeat hold: count 10 is more than the 1 spawned 'obj_trigartas'; robot assumed the world sends more of them
 - **side_job_gopa**: escort drive_out: 'obj_kuru_herd' has no walk_to task; robot led it to loc_kuru_pasture (assumed it follows the player); escort home: 'obj_kuru_herd' has no walk_to task; robot led it to loc_kuru_goshtha (assumed it follows the player)

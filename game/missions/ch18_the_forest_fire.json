@@ -63,7 +63,9 @@
     ],
     "keep_loadout_after": false
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "leaving",
   "stages": [
     {
@@ -443,6 +445,11 @@
           "npc": "npc_cow",
           "model": "hermitage_cow",
           "location": "loc_elders_hermitage"
+        },
+        {
+          "do": "start_timer",
+          "timer": "t_fire",
+          "seconds": 170
         }
       ],
       "objectives": [
@@ -508,9 +515,27 @@
             "hi": "संजय के लिए लौटो!"
           },
           "warn_seconds": 10
+        },
+        {
+          "id": "fire_closed",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_fire"
+          },
+          "reason": {
+            "key": "m.ch18_the_forest_fire.f.fire_closed",
+            "en": "The fire closed the path.",
+            "hi": "आग ने रास्ता बंद कर दिया।"
+          }
         }
       ],
-      "next": "farewell"
+      "next": "farewell",
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "t_fire"
+        }
+      ]
     },
     {
       "id": "farewell",
@@ -1072,5 +1097,19 @@
       "kind": "design",
       "note": "Narration lines are spoken by Ruru the singing suta (roster o_w_singing_suta), the bard who collects stories, as the sutas tell the story in the epic itself. He is a voice over the scene, not present in it."
     }
-  ]
+  ],
+  "fail_tips": {
+    "fire_closed": {
+      "en": "Go straight for the river.",
+      "hi": "सीधे नदी की ओर चलो।"
+    },
+    "lost_sanjaya": {
+      "en": "Keep Sanjaya close.",
+      "hi": "संजय को पास रखो।"
+    },
+    "called_out": {
+      "en": "Follow far, and quiet.",
+      "hi": "दूर से, चुपचाप पीछे चलो।"
+    }
+  }
 }
