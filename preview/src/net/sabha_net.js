@@ -131,7 +131,7 @@ export class SabhaNet {
         if (m.e === 'left' || m.e === 'away') { this.players.delete(m.id); this.buf.delete(m.id); }
         if (m.e === 'back') this.players.set(m.id, { id: m.id, name: m.name, kingdom: m.kingdom, jaya: 0 });
         if (m.e === 'owner') this.owner = m.id;
-        this.log.push(m.e); if (this.log.length > 200) this.log.shift();
+        if (m.e !== 'race_pos') { this.log.push(m.e); if (this.log.length > 200) this.log.shift(); }
         break;
       default: break;
     }
