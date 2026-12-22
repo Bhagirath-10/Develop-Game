@@ -125,11 +125,22 @@ async function run(name, opts, query) {
     check('the land meets the built tiles\' edges (3 m apart, the step under 0.8 m)', seam.length >= 4 && worst < 0.8, { n: seam.length, worst, seam: seam.slice(0, 8) });
     // walk west off the west edge of the built tiles (the westmost loaded tile, in the middle of its west edge)
     const edge = await E(() => { const t = window.__preview.state().tiles.map((id) => id.slice(2).split('_').map(Number)).sort((a, b) => a[0] - b[0] || a[1] - b[1])[0]; return { x: t[0], y: t[1] + 0.5 }; });
+    // (a line with no tree trunk on it: in w9c/w9d a tile's tree stood on y + 0.5 km 4.5 m from the edge, and he
+    // walked into it; a player steps round it, the test walks a clear line)
+    edge.y = await E(([ex, ey]) => {
+      const h = window.__preview.hero._h, w = h.world;
+      for (const dy of [0, 0.01, -0.01, 0.02, -0.02, 0.035, -0.035, 0.05, -0.05]) {
+        let clear = true;
+        for (let x = ex + 0.025; x > ex - 0.015 && clear; x -= 0.0004) { const p = w.toLocal(x, ey + dy); if (h.bumpInto(p) || h.treeAt(p, 0.6)) clear = false; }
+        if (clear) return ey + dy;
+      }
+      return ey;
+    }, [edge.x, edge.y]);
     await go(edge.x + 0.02, edge.y, 270);
     await E(() => window.__preview.face(270));
     const wk = await walkWhile((q) => q.x_km < edge.x - 0.01);
     const s = wk.s;
-    check('the hero walks off the built tile onto the land', s.x_km < edge.x - 0.005, { edge: edge.x, x: s.x_km, stops: wk.stops, stuck: wk.stuck });
+    check('the hero walks off the built tile onto the land', s.x_km < edge.x - 0.005, { edge: edge.x, y: edge.y, x: s.x_km, stops: wk.stops, stuck: wk.stuck });
     check('his feet are on the ground there', s.ground !== null && Math.abs(s.y - s.ground) < 0.35, { y: s.y, ground: s.ground });
     const t = await L((land) => land.terrain());
     check('the chunks round him are in, the far land too', t.shown >= (name === 'phone' ? 1 : 3) && t.farTris > 1000, t);
