@@ -43,9 +43,12 @@ async function run(name, opts) {
   check('page loaded', loadErr.length === 0 && (await E(() => !!window.__preview.hero)), loadErr);
   const frames = async (k) => { const f0 = await E(() => window.__preview.frames); await page.waitForFunction((f) => window.__preview.frames >= f, f0 + k, { timeout: 240000 }); };
   const S = () => E(() => window.__preview.hero.state());
+  // what may hold the buttons back: an answer box (a witness caught, the watch), a menu, a cutscene; and what the button would do
+  const holdUp = () => E(() => { const P = window.__preview, h = P.hero._h, g = P.game && P.game._game, t = P.game && P.game.heat ? P.game.heat.state() : null;
+    return { act: h.contextAction(), choice: g && g.choice ? [...document.querySelectorAll('#game-ui .g-choices.on .g-choice')].map((b) => b.textContent) : null, locked: !!(g && g.inputLocked()), menu: !!h.social.menu, wheel: h.wheelOpen, gestures: h.acts.wheel.open, ui: P.ui.mode(), heat: t && { level: t.level, parley: t.parley, wit: t.wit.parley, log: t.log.slice(-6) } }; }).catch((e) => String(e));
   const until = async (what, fn, ms = 90000) => {
     const end = Date.now() + ms * (process.env.CI ? 3 : 1);   // a GitHub runner draws a frame in seconds: three times the wait there
-    for (;;) { const s = await S(); let ok = false; try { ok = fn(s); } catch { ok = false; } if (ok) return s; if (Date.now() > end) { check(what, false, { ctx: s.ctx, mode: s.mode, mount: s.mount, melee: s.melee, toast: s.toast }); return s; } await frames(1); }
+    for (;;) { const s = await S(); let ok = false; try { ok = fn(s); } catch { ok = false; } if (ok) return s; if (Date.now() > end) { check(what, false, { ctx: s.ctx, mode: s.mode, held: await holdUp(), mount: s.mount, melee: s.melee, toast: s.toast }); return s; } await frames(1); }
   };
   const step = (s) => console.log(`  [${name} ${Math.round((Date.now() - t0) / 1000)} s] ${s}`);
   const shot = async (file, note, forSheet) => {
