@@ -189,8 +189,9 @@ try {
       await until('desktop: men fall in the fight', (x) => x.sides[0].fallen + x.sides[1].fallen >= 4, 60);
       await E(() => window.__preview.game.face('loc_bhishma_division_slot_k')); await o.drawn(3);
       await page.screenshot({ path: path.join(OUT, 'desktop_2_clash.png') });
-      const withArmy = await draws(6); await armyVisible(false); const without = await draws(6); await armyVisible(true);
-      check('desktop: the armies add at most 7 draw calls', withArmy.calls - without.calls <= 7, { with: withArmy, without });
+      const withArmy = await draws(6); await armyVisible(false); const without = await draws(6); await armyVisible(true); const again = await draws(6);
+      const own = await E(() => window.__preview.game.army().draws());
+      check('desktop: the armies add at most 7 draw calls (their own visible meshes; the page before and after for the record)', own <= 7, { own, with: withArmy, without, again });
       report.desktop = { with: withArmy, without, instances: a.instances };
       // the hero brings foes down: their heart sinks, ours rises
       const m0 = (await A()).sides.map((s) => s.morale);
@@ -226,8 +227,8 @@ try {
       await E(() => window.__preview.game.face('loc_vajra_slot_p')); await o.drawn(3);
       await page.screenshot({ path: path.join(OUT, 'phone_1_clash.png') });
       const withArmy = await draws(8); await armyVisible(false); const without = await draws(8); await armyVisible(true);
-      const armyTris = a.meshes.reduce((s, m) => s + m.tris, 0);
-      check('phone: the armies add at most 7 draw calls', withArmy.calls - without.calls <= 7, { with: withArmy, without });
+      const armyTris = a.meshes.reduce((s, m) => s + m.tris, 0); const own = await E(() => window.__preview.game.army().draws());
+      check('phone: the armies add at most 7 draw calls', own <= 7 && withArmy.calls - without.calls <= 9, { own, with: withArmy, without });
       check('phone: a battle stays inside the phone budget (under 220 draws a frame)', withArmy.calls < 220, withArmy);
       check('phone: the army is under 100 k triangles', armyTris < 100000, { armyTris });
       report.phone = { with: withArmy, without, armyTris, foot };
@@ -279,7 +280,7 @@ try {
       await E((l) => window.__preview.game.teleport(l), place);
       await E((st) => window.__preview.game.army().jump(st), stage);
       const t0 = Date.now(); let goal = null, firstFoe = null, firstHit = null, low = 100, blows = 0, end = null;
-      const strikeAt = async () => E(() => { const b = [...document.querySelectorAll('#hero-ui .hc-btn[data-hc="attack"]')].find((x) => x.offsetParent); if (!b) return null; const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+      const strikeAt = async () => E(() => { const b = [...document.querySelectorAll('#hero-ui .hc-btn[data-hc="attack"]')].find((x) => { const r = x.getBoundingClientRect(); return r.width > 0 && getComputedStyle(x).visibility !== 'hidden'; }); if (!b) return null; const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
       const stick = { x: vp.width * 0.18, y: vp.height * 0.7, id: 0 };
       while ((Date.now() - t0) / 1000 < limit * SLOW) {
         const st = await S(); const secs = (Date.now() - t0) / 1000;

@@ -27,7 +27,8 @@ export class Twists {
     const sys = this.g.sys;
     if (d.type === 'deliver' && P(d, 'carry') && d.target && !d.target.startsWith('item_')) this.carry.set(d.id, { target: d.target, on: false });
     if (d.type === 'defeat' && !P(d, 'champion') && (d.count || 1) > 1) this.reinforce(d);
-    if (d.type === 'defeat' && P(d, 'champion')) {
+    // (with the fights of player/tactics.js a champion is its own kind, named by his id: its blows, health and signs)
+    if (d.type === 'defeat' && P(d, 'champion') && !(this.g.c && this.g.c.heroControls && this.g.c.heroControls.tactics)) {
       for (const x of sys.defeatEntities(d)) { x.hp = 260; x.champion = { t: 2.5, warn: 0 }; this.champs.add(x); }
     }
   }

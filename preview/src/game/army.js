@@ -542,6 +542,8 @@ export class Army {
       // tests: the foes the hero may strike now, nearest first (metres, the camera-relative bearing in degrees, label)
       foes: () => { const h = g.heroF0(); return g.sys.foes().filter((x) => !x.gone && x.pos).map((x) => { const dx = x.pos.x - h.x, dz = x.pos.z - h.z; return { id: x.id, local: x.localId || x.npcId, d: +Math.hypot(dx, dz).toFixed(1), yaw: Math.atan2(dx, dz) }; }).sort((a, b) => a.d - b.d).slice(0, 8); },
       hp: () => Math.round(g.sys.heroHp),
+      // the draws the armies add: every visible mesh, line and point set of the army (one draw each: no shadow, no groups)
+      draws: () => { let n = 0; g.root.traverse((o) => { if (!/^army_/.test(o.name)) return; let v = true; for (let p = o; p && p !== g.root; p = p.parent) if (!p.visible) v = false; if (v && (o.isMesh || o.isPoints || o.isLine)) n += Array.isArray(o.material) ? o.material.length : 1; if (v && o.name === 'army_elephant_near') o.traverse((c) => { if (c !== o && c.isMesh && c.visible) n++; }); }); return n; },
       steady: (on = true) => { g.sys.hpFloor = on ? 1 : 0; g.sys.heroHp = 100; },
       morale: (own, foe) => { if (own != null) this.sides[0].morale = own; if (foe != null) this.sides[1].morale = foe; },
       hero: (() => { if (!this.F) return null; const h = this.g.heroF0(); return Math.round(flat(h).sub(flat(this.F.front)).dot(this.F.fwd)); })(),
