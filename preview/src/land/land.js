@@ -113,6 +113,7 @@ export class Land {
     const list = [];
     for (const [id, e] of this.world.tiles) {
       if (had.has(id)) { had.delete(id); continue; }
+      this.clearTile(e);
       const edges = this.edgesOf(e); if (!edges) continue;
       this.fn.setTile(id, e.tile.x, e.tile.y, edges.h, null);
       list.push({ id, x: e.tile.x, y: e.tile.y, edges: edges.h, cols: null });
@@ -128,6 +129,43 @@ export class Land {
     this.worker.tiles(list);
     this.roads.tilesChanged();
     this.flora.at = null; this.flora.farAt = null;          // (no trees of the land on a tile now in)
+  }
+  // A built tile's houses, yards and trees taken off the ground a story place needs open (regions.json POIs with
+  // clear_radius_m: the arena of the display of arms, the Indra pole ground), when the tile was built before that
+  // was asked of the tile builder (pipeline/tile_build.py keeps such ground free when a tile is built again).
+  clearTile(e) {
+    const t = e.tile, near = (x, y) => x > t.x - 0.1 && x < t.x + 1.1 && y > t.y - 0.1 && y < t.y + 1.1;
+    const circles = [...this.spec.pois.filter((p) => p.clear > 0).map((p) => [p.x, p.y, p.clear]), ...this.spec.spots.filter((q) => q[4] > 0).map((q) => [q[0], q[1], q[4]])]
+      .filter(([x, y]) => near(x, y)).map(([x, y, r]) => [(x - t.x) * 1000, (y - t.y) * 1000, r]);
+    if (!circles.length) return 0;
+    const inside = (x, y) => circles.some(([cx, cy, r]) => (x - cx) ** 2 + (y - cy) ** 2 < r * r);
+    const KEEP = /^(road|street|river|water|moat)/;
+    e.group.updateMatrixWorld(true);
+    const inv = e.group.matrixWorld.clone().invert(), m = new THREE.Matrix4(), skip = new Set();
+    if (e.dressed && e.dressed.root) e.dressed.root.traverse((o) => skip.add(o));
+    if (e.trees) e.trees.traverse((o) => skip.add(o));
+    let dropped = 0;
+    e.group.traverse((o) => {
+      if (!o.isMesh || skip.has(o) || o.userData.isGround || (o.parent && o.parent.name === 'ground_layers')) return;
+      if (o.name !== 'collider' && KEEP.test((o.material && o.material.name) || '')) return;
+      const g = o.geometry, pos = g.attributes.position; if (!pos) return;
+      m.multiplyMatrices(inv, o.matrixWorld); const el = m.elements;
+      const n = g.index ? g.index.count : pos.count, ia = g.index ? g.index.array : null, keep = [];
+      for (let k = 0; k < n; k += 3) {
+        let sx = 0, sz = 0;
+        for (let q = 0; q < 3; q++) { const i = ia ? ia[k + q] : k + q, x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i); sx += el[0] * x + el[4] * y + el[8] * z + el[12]; sz += el[2] * x + el[6] * y + el[10] * z + el[14]; }
+        if (inside(sx / 3, -sz / 3)) { dropped++; continue; }
+        keep.push(ia ? ia[k] : k, ia ? ia[k + 1] : k + 1, ia ? ia[k + 2] : k + 2);
+      }
+      if (keep.length === n) return;
+      g.setIndex(new THREE.BufferAttribute(pos.count > 65535 ? new Uint32Array(keep) : new Uint16Array(keep), 1));
+      if (o.name === 'collider' && g.boundsTree) { g.disposeBoundsTree(); g.computeBoundsTree(); }
+    });
+    // its trees there: moved far off (not drawn, not in the way)
+    for (const tr of (e.place && e.place.trees) || []) if (inside(tr.pos[0], tr.pos[1])) { tr.pos = [-99999, -99999]; dropped++; }
+    this.world.nearAt = null;
+    this.cleared = (this.cleared || 0) + dropped;
+    return dropped;
   }
   // a tile's ground along its four edges every 10 m (heights, and colours where its ground has them)
   edgesOf(e) {
@@ -168,7 +206,7 @@ export class Land {
   testApi() {
     return {
       terrain: () => this.terrain.testApi(), towns: () => this.towns.testApi(), flora: () => ({ ...this.flora.counts, chunks: this.flora.chunks.size }),
-      roads: () => ({ tris: this.roads.tris || 0, nodes: this.roads.graph ? this.roads.graph.nodes.length : 0 }), explore: () => this.explore.testApi(),
+      roads: () => ({ tris: this.roads.tris || 0, nodes: this.roads.graph ? this.roads.graph.nodes.length : 0 }), explore: () => this.explore.testApi(), cleared: () => this.cleared || 0,
       spec: () => ({ rivers: this.spec.rivers.length, roads: this.spec.roads.length, settlements: this.spec.settlements.length, named: this.spec.settlements.filter((s) => s.name).length, fords: this.spec.fords.length, ferries: this.spec.ferries.length, domain: DOMAIN, initMs: this.initMs }),
       height: (x, y) => this.fn.height(x, y), heightKm: (x, y) => this.terrain.heightKm(x, y),
       place: (id) => { const s = this.spec.settlements.find((q) => q.id === id); return s ? { id: s.id, name: s.name, kind: s.kind, x: s.x, y: s.y, size: s.size, walled: !!s.walled, wallS: s.wallS, h: s.h } : null; },

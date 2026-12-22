@@ -169,6 +169,14 @@ export function layout(s, chapter = 1, spots = []) {
   }
   // ---------------------------------------------------------------- open places
   const kind = s.kind;
+  if (kind === 'grandstand') {
+    // a long stand beside the race road, facing the track
+    const [ax, ay] = s.along || [0, 1], rot = Math.atan2(ay, ax);
+    const f = s.face || [1, 0], side = Math.sign(-ay * f[0] + ax * f[1]) || 1;
+    add('stand', -ay * 8 * side * 0, 0, rot + (side > 0 ? 0 : Math.PI), 40, 2.6, 5);
+    for (const k of [-24, 24]) add('banner', ax * k, ay * k, 0, 1, 8, 1, false);
+    return { items, solids, streets, R: 40 };
+  }
   if (kind === 'contest') {
     // stands on four sides of the field, banners at the corners (the field itself kept open)
     for (const [sx, sy, rot] of [[0, -50, 0], [0, 50, Math.PI], [-50, 0, -Math.PI / 2], [50, 0, Math.PI / 2]]) add('stand', sx, sy, rot, 46, 2.6, 5);

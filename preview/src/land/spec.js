@@ -131,7 +131,7 @@ export function makeSpec(regions, locs) {
   for (const reg of regions.regions || []) {
     if (FAR_REGIONS.has(reg.id) || reg.map !== 'heartland') continue;
     for (const s of reg.settlements || []) spec.settlements.push({ id: s.id, name: s.name, kind: s.kind, x: s.pos_km[0], y: s.pos_km[1], size: s.size || 0.2, region: reg.id, biome: reg.biome });
-    for (const p of reg.poi || []) if (p.pos_km) spec.pois.push({ id: p.id, name: p.name, kind: p.kind, x: p.pos_km[0], y: p.pos_km[1] });
+    for (const p of reg.poi || []) if (p.pos_km) spec.pois.push({ id: p.id, name: p.name, kind: p.kind, x: p.pos_km[0], y: p.pos_km[1], clear: p.clear_radius_m || 0 });
   }
 
   // roads: the plan's own (not the far realms'), carried on past the gates; a road that ends in a walled town comes
@@ -232,7 +232,15 @@ export function makeSpec(regions, locs) {
     };
     // every place of the missions and the world (a town's houses keep off them: towns.js)
     spec.spots = [];
-    for (const l of locs.locations) { const p = pos(l); if (p) spec.spots.push([p[0], p[1], l.kind || 'other', l.id]); }
+    for (const l of locs.locations) { const p = pos(l); if (p) spec.spots.push([p[0], p[1], l.kind || 'other', l.id, l.clear_radius_m || 0]); }
+    // the race road of the arena (ch02): a straight track from its start past its turning post, a stand beside it
+    const at = (id) => spec.spots.find((q) => q[3] === id);
+    const st = at('loc_arena_road_start'), po = at('loc_arena_road_post'), sd = at('loc_arena_road_stand');
+    if (st && po) {
+      const dx = po[0] - st[0], dy = po[1] - st[1], L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
+      spec.roads.push({ id: 'race_track_arena', name: null, cls: 'kings_road', race: true, pts: [[st[0] - ux * 0.04, st[1] - uy * 0.04], [po[0] + ux * 0.06, po[1] + uy * 0.06]] });
+      if (sd) spec.settlements.push({ id: 'ground_arena_stand', name: null, kind: 'grandstand', x: sd[0], y: sd[1], size: 0.06, made: true, face: [st[0] - sd[0], st[1] - sd[1]], along: [ux, uy] });
+    }
     // contest grounds out in the open (the svayamvara field, a race line, an archery range): stands round them
     const inWalls = (x, y) => spec.settlements.some((s) => ['capital', 'city', 'town', 'hill_fort', 'fort'].includes(s.kind) && Math.max(Math.abs(s.x - x), Math.abs(s.y - y)) < s.size * 0.5 * 0.86 + 0.04);
     for (const [x, y, kind, id] of spec.spots) {

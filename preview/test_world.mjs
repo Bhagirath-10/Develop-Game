@@ -287,12 +287,17 @@ async function run(name, opts, query) {
     await frames(10);
     const inside = await E(() => { const P = window.__preview, r = P.radar, me = P.state(); for (let d = 0.05; d < 0.4; d += 0.01) for (let k = 0; k < 24; k++) { const a = (k / 24) * Math.PI * 2, b = { x: me.x_km + Math.sin(a) * d, y: me.y_km + Math.cos(a) * d }; if (r.pointInside(b)) return b; } return null; });
     if (inside) {
+      await E(() => window.__preview.radar.setWaypoint(null)); await frames(3);
       await E((t) => window.__preview.radar.setWaypoint(t), inside);
-      const rs = await until('plan', () => { const r = window.__preview.radar.state(); return r.route && !r.planning ? r : null; }, 90000);
+      // (the route to this goal: its target is the new way mark, planned through)
+      const rs = await E((t) => new Promise((ok) => { const t0 = performance.now(); const f = () => { const r = window.__preview.radar.state(); if (r.route && !r.planning && r.target && Math.hypot(r.target.x - t.x, r.target.y - t.y) < 1e-6 && Math.hypot(r.route[r.route.length - 1].x - t.x, r.route[r.route.length - 1].y - t.y) < 0.01) ok(r); else if (performance.now() - t0 > 240000) ok(null); else setTimeout(f, 200); }; f(); }), inside);
       const legs = rs ? await E((rt) => { const r = window.__preview.radar; let n = 0; for (let i = 1; i < rt.length; i++) if (r.segmentHits(rt[i - 1], rt[i])) n++; return n; }, rs.route) : -1;
       check('N2: a goal no way reaches: the line is dashed (no solid line through a wall)', rs && (!rs.routeOk || legs === 0), { routeOk: rs && rs.routeOk, legs, n: rs && rs.route.length });
       await E(() => window.__preview.radar.setWaypoint(null));
     } else check('N2: a goal inside a building found', false);
+    // the arena of the display of arms and the Indra pole ground: no house stands on them (doc: the second account's find)
+    const open = await E(() => { const P = window.__preview, r = P.radar, out = {}; for (const [id, x, y] of [['arena', 9.35, 9.15], ['indra_pole', 8.6, 9.8]]) { let n = 0, k = 0; for (let a = 0; a < 6.28; a += 0.4) for (const d of [0, 0.012, 0.025]) { k++; if (r.pointInside({ x: x + Math.cos(a) * d, y: y + Math.sin(a) * d })) n++; } out[id] = { inside: n, of: k, loaded: P.state().tiles.some((t) => { const [tx, ty] = t.slice(2).split('_').map(Number); return x >= tx && x < tx + 1 && y >= ty && y < ty + 1; }) }; } return out; });
+    check('the arena and the Indra pole ground are open (no roof over them within 25 m)', Object.values(open).every((o) => !o.loaded || o.inside === 0), open);
     // P2: a worn stick resting at 0.3 does not move him
     await E(() => { const fake = { index: 0, id: 'worn pad', connected: true, axes: [0.3, 0.3, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) }; window.__wornPad = fake; navigator.getGamepads = () => [fake]; });
     await frames(20);
