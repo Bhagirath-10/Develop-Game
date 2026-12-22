@@ -1,0 +1,59 @@
+{
+ "preview_run": "51016396781",
+ "tests": [
+  {
+   "name": "mission",
+   "file": "test_mission.mjs",
+   "env": {}
+  },
+  {
+   "name": "campaign",
+   "file": "test_campaign.mjs",
+   "env": {}
+  },
+  {
+   "name": "progress",
+   "file": "test_progress.mjs",
+   "env": {}
+  },
+  {
+   "name": "patra",
+   "file": "test_patra.mjs",
+   "env": {}
+  },
+  {
+   "name": "jobs",
+   "file": "test_jobs.mjs",
+   "env": {}
+  },
+  {
+   "name": "economy",
+   "file": "test_economy.mjs",
+   "env": {}
+  },
+  {
+   "name": "combat",
+   "file": "test_combat.mjs",
+   "env": {}
+  },
+  {
+   "name": "controls-phone",
+   "file": "test_controls.mjs",
+   "env": {
+    "CONTROLS_ONLY": "phone"
+   }
+  },
+  {
+   "name": "missions_b-phone",
+   "file": "test_missions_b.mjs",
+   "env": {
+    "MISSIONS_B_PARTS": "phone"
+   }
+  },
+  {
+   "name": "missions_c",
+   "file": "test_missions_c.mjs",
+   "env": {}
+  }
+ ]
+}

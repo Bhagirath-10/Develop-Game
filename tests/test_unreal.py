@@ -5,8 +5,8 @@
 What a compiler or the engine would catch later is checked here as far as plain text allows: the project file, the
 module and target names, header/source pairs, UCLASS/USTRUCT bodies and generated headers, balanced braces, the
 automation test names, the config files, the input mappings, the data-asset properties the import script sets, the
-workflow's safety rules (public-only gate on every job, no pull request triggers, Windows runner only by the owner's
-hand), the Python scripts (compile; asset preparation on a small synthetic glTF; import helpers) and the docs.
+workflow's safety rules (public-only gate on every job, started by hand only, Windows runner only by the owner's hand,
+none of the engine's source in a public log or artifact), the Python scripts (compile; asset preparation on a small synthetic glTF; import helpers) and the docs.
 """
 import json
 import os
@@ -400,6 +400,9 @@ with tempfile.TemporaryDirectory() as tmp:
     if old_out is not None:
         os.environ['GITHUB_OUTPUT'] = old_out
     readme = read(os.path.join(tmp, 'res', 'README.md'))
+    logs = read(os.path.join(tmp, 'res', 'lumen_medium', 'log-excerpt.txt')) + read(os.path.join(tmp, 'res', 'basic_sm5', 'log-excerpt.txt'))
+    check('Found 1 device' in logs and 'Shots: view 1/5' in logs and 'VK_ERROR_INITIALIZATION_FAILED' in logs and 'noise' not in logs and 'vkCreateDevice failed' not in logs,
+          'shots_summary.py: the log excerpt holds only what may be public')
     check(res['pictures'] == 1 and res['best'] == 'lumen_medium' and os.path.exists(os.path.join(tmp, 'res', 'lumen_medium', '01_follow_start.png')),
           'shots_summary.py: picks the attempt with the pictures and copies them')
     check('![01_follow_start.png](lumen_medium/01_follow_start.png)' in readme and '| Feature level | SM5 |' in readme and 'Lumen' in readme,
@@ -498,16 +501,14 @@ for j, body in jobs.items():
     check(exact, 'workflow job %s: carries the exact public-only gate of preview.yml' % j)
 head = wf.split('\njobs:\n', 1)[0]
 trig = head.split('\non:\n', 1)[-1].split('\npermissions:', 1)[0]
-check(not re.search(r'pull_request', trig), 'workflow: no pull_request / pull_request_target trigger')
-check(re.search(r'^  push:', trig, re.M) is not None and re.search(r'^  workflow_dispatch:', trig, re.M) is not None, 'workflow: triggers push and workflow_dispatch')
-check(re.search(r'^  (schedule|workflow_run|issue_comment|pull_request\w*):', trig, re.M) is None, 'workflow: no other triggers')
-check('- unreal/**' in trig, 'workflow: push on unreal/**')
+check(re.findall(r'^  (\w+):', trig, re.M) == ['workflow_dispatch'], 'workflow: started by hand only (no push, pull request, schedule or other trigger)')
 check(re.search(r'^permissions:\n  contents: read', wf, re.M) is not None, 'workflow: read-only token by default')
 win = jobs.get('windows', '')
 check(re.search(r'runs-on: \[self-hosted, windows, unreal\]', win) is not None, 'workflow: windows job on [self-hosted, windows, unreal]')
 wif = re.search(r'^    if: (.*)$', win, re.M)
 wif = wif.group(1) if wif else ''
-check("vars.UE_WINDOWS_RUNNER == 'true'" in wif and "github.event_name == 'workflow_dispatch'" in wif and 'github.repository_owner' in wif,
+check("vars.UE_WINDOWS_RUNNER == 'true'" in wif and "github.event_name == 'workflow_dispatch'" in wif
+      and '(github.actor == github.repository_owner ||' in wif and '(github.triggering_actor == github.repository_owner ||' in wif,
       'workflow: windows job only with UE_WINDOWS_RUNNER, started by hand by the owner')
 check('secrets.EPIC_GHCR_TOKEN' in wf and '--password-stdin' in wf, 'workflow: engine token only from the secret, via stdin')
 check(len(re.findall(r'secrets\.', wf)) == len(re.findall(r'secrets\.EPIC_GHCR_TOKEN', wf)), 'workflow: no other secrets')
@@ -537,6 +538,60 @@ check(all('contents: write' not in b for j, b in jobs.items() if j != 'pictures'
 for art in ('rathayuga-win64.zip', 'rathayuga-android-arm64.apk', 'rathayuga-linux.tar', 'unreal-test-reports', 'unreal-pictures'):
     check('name: %s' % art in wf, 'workflow: artifact %s' % art)
 check('::notice' in jobs.get('check', '') and 'EPIC_GHCR_TOKEN' in jobs.get('check', ''), 'workflow: a missing token gives a notice, not a failure')
+
+# none of the engine's source in public: every engine tool speaks through public_log.py, no step reads the engine's files,
+# and only these files are uploaded (never the engine's logs or its test report page)
+code = '\n'.join(l for l in wf.split('\n') if not l.lstrip().startswith('#'))
+check('Engine/Source' not in wf and 'Engine\\Source' not in wf and 'vulkan_source' not in wf, 'workflow: no step reads the engine source')
+raw = [l.strip()[:90] for l in code.split('\n') if 'docker run' in l and 'grep -qi' not in l]
+check(not raw, 'workflow: the engine container runs through ci_docker.sh only %s' % raw)
+sh = read(os.path.join(SCRIPTS, 'ci_docker.sh'))
+check('bash -c "$*" 2>&1 | show ||' in sh and '"${GITHUB_ACTIONS:-}" = true ]; then python3 "$(dirname "${BASH_SOURCE[0]}")/public_log.py"' in sh and sh.count('docker run') == 1,
+      'ci_docker.sh: on GitHub the output passes public_log.py')
+winl = win.split('\n')
+tools = [i for i, l in enumerate(winl) if re.search(r'& "\$env:UE_ROOT', l)]
+check(len(tools) == 5 and all('*> $log' in winl[i] and 'public_log.py --in $log' in winl[i + 1] for i in tools), 'workflow: on Windows the output passes public_log.py (%d calls)' % len(tools))
+check(not re.search(r'\b(cat|tail|head|grep|gzip|cp|tee)\b[^|\n]*game\.log', pic), 'workflow: the game log is shown through public_log.py only')
+sent = set()
+for step in wf.split('uses: actions/upload-artifact@')[1:]:
+    m = re.search(r'^          path: *(.*)\n((?:            .*\n)*)', re.split(r'^      - |^  \w', step, maxsplit=1, flags=re.M)[0], re.M)
+    sent.update([m.group(1)] if m.group(1) != '|' else [x.strip() for x in m.group(2).split('\n') if x.strip()])
+check(sent == {'bundle/', '${{ env.WORK }}/out/rathayuga-linux.tar', '${{ env.WORK }}/out/rathayuga-android-arm64.apk', '${{ env.WORK }}/out/tests.json',
+               '${{ env.WORK }}/out/smoke.json', '${{ env.WORK }}/project/Saved/RathayugaImport/report.json', '${{ runner.temp }}/res/',
+               'out/rathayuga-win64.zip', 'out/tests.json', 'out/smoke.json'}, 'workflow: uploads only our packages, reports and pictures %s' % sorted(sent))
+
+# what passes: every line with SECRET is made up and stands for the engine's own text
+import public_log as PL  # noqa: E402
+ours = 'unreal/Source/Rathayuga/RathayugaCharacter.cpp'
+src = read(os.path.join(REPO, ours)).split('\n')
+n = next(i for i, l in enumerate(src, 1) if 'ARathayugaCharacter::' in l)
+W_, E_ = '/work/project/Source/Rathayuga/RathayugaCharacter.cpp', '/home/ue4/UnrealEngine/Engine/Source/Runtime/Secret/SECRET.h'
+def shown(*lines, **k):
+    return '\n'.join(PL.filtered(lines, **k))
+t = shown('[1/9] Compile Module.Rathayuga.cpp', '[2/9] Compile Module.SECRET.cpp',
+          "%s:%d:5: error: no member named 'ARathayugaCharacter' in 'FSecretSECRET'; did you mean 'SECRET'?" % (W_, n), '   12 |   int SECRET = 1;', '      |       ^',
+          "%s:88:9: note: 'SECRET' declared here" % E_,
+          'In file included from %s:3:' % W_, '%s:12:1: error: static assertion failed due to requirement \'SECRET\': SECRET text' % E_, '   12 | static_assert(SECRET, "SECRET");',
+          "%s:40:2: note: in instantiation of function template 'SECRET<int>' requested here" % W_,
+          '%s:9:1: warning: SECRET [-Wdeprecated]' % W_, "ld.lld: error: undefined symbol: FSecret::SECRET(int)", '>>> referenced by RathayugaCharacter.cpp:55 (%s:55)' % W_,
+          'Result: Failed (OtherCompilationError)', 'some other line SECRET', 'No space left on device: SECRET')
+check('SECRET' not in t, 'public log: no text of the engine in a failed compile')
+check("%s:%d:5: error: no member named 'ARathayugaCharacter' in '...'" % (ours, n) in t, 'public log: our file, line and the kind of error stay')
+check('%s:3: included from here' % ours in t and '%s:40:2: reached from here' % ours in t and 'inside a file of the engine' in t, 'public log: an error inside the engine says where we reached it')
+check('linker: undefined symbol' in t and 'used in %s:55' % ours in t and 'Result: Failed (OtherCompilationError)' in t and 'reason: the disk is full' in t
+      and '[1/9] Compile Module.Rathayuga.cpp' in t, 'public log: linker errors, results and reasons stay')
+t = shown('D:\\r\\_work\\g\\g\\unreal\\Source\\Rathayuga\\RathayugaCharacter.cpp(%d): error C2039: \'SECRET\': is not a member of \'SECRET\'' % n, 'C:\\Program Files\\Epic Games\\UE_5.5\\Engine\\Source\\SECRET.h(12): error C2065: SECRET')
+check('SECRET' not in t and "%s:%d: error C2039: '...'" % (ours, n) in t, 'public log: the same for the Windows compiler')
+t = shown('[2026.01.01-01.01.01:001][  0]LogRathayuga: Display: Smoke test passed', 'LogPython: Error: [Rathayuga import] missing file x', 'LogPython: SECRET',
+          'LogSecret: Error: Ensure condition failed: SECRET != nullptr [File:%s] [Line: 7]' % E_, 'Assertion failed: SECRET > 0 [File:./Runtime/SECRET.cpp] [Line: 3]',
+          '0x01 UnrealEditor-Rathayuga.so!ARathayugaCharacter::Tick(float) [%s:77]' % W_, '0x02 UnrealEditor-Secret.so!SECRET() [%s:7]' % E_,
+          'LogCook: Error: SECRET in /Game/Maps/L_Hastinapura', 'LogAutomationController: Display: Test Completed. Result={Success} Name={X} Path={Rathayuga.Coords.X}',
+          'LogVulkanRHI: Error: SECRET(Device, &Info) failed, VkResult=VK_ERROR_DEVICE_LOST at SECRET.cpp:12', 'AutomationTool exiting with ExitCode=25 (Error_UnknownCookFailure)', device=True)
+check('SECRET' not in t, 'public log: no text of the engine from a running editor or game')
+check(all(x in t for x in ('LogRathayuga: Display: Smoke test passed', '[Rathayuga import] missing file x', 'at %s:77' % ours, 'test Rathayuga.Coords.X: Success', 'about /Game/Maps/L_Hastinapura',
+                           'VK_ERROR_DEVICE_LOST', 'stopped on an assertion', 'ExitCode=25 (Error_UnknownCookFailure)')), 'public log: our lines, tests, call stack places and results stay')
+check(PL.test_message("Expected 'x' to be true.") == "Expected 'x' to be true." and PL.test_message('our words', W_) == 'our words'
+      and 'SECRET' not in PL.test_message('Ensure condition failed: SECRET', W_) + PL.test_message('SECRET', E_) + PL.test_message('SECRET'), 'public log: messages of failed tests')
 
 # ---------------------------------------------------------------- 8. no secrets or personal data, docs
 scan = [WF] + [os.path.join(dp_, f) for dp_, _d, fs in os.walk(U) for f in fs
