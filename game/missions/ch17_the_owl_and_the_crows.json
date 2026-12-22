@@ -22,13 +22,32 @@
     "driving",
     "day_18"
   ],
-  "giver": { "npc": "npc_kripa", "location": "loc_samantapanchaka", "blip": { "icon": "story", "letter": "S", "color": "gold" } },
+  "giver": {
+    "npc": "npc_kripa",
+    "location": "loc_samantapanchaka",
+    "blip": {
+      "icon": "story",
+      "letter": "S",
+      "color": "gold"
+    }
+  },
   "availability": {
-    "requires": [ { "type": "flag", "flag": "ch17_the_last_chariot.done", "equals": true } ],
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch17_the_last_chariot.done",
+        "equals": true
+      }
+    ],
     "repeatable": false,
     "max_kings_men": 0
   },
-  "trigger": { "type": "enter_blip", "location": "loc_samantapanchaka", "radius_m": 8, "ask_to_start": true },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_samantapanchaka",
+    "radius_m": 8,
+    "ask_to_start": true
+  },
   "player": {
     "start_as": "p_bhanu",
     "outfit": "own",
@@ -40,7 +59,9 @@
     ],
     "keep_loadout_after": true
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "the_banyan",
   "stages": [
     {
@@ -115,7 +136,8 @@
           "location": "loc_raiders_banyan",
           "radius_m": 15,
           "params": {
-            "lights": false
+            "lights": false,
+            "cut_to_m": 370
           }
         }
       ],
@@ -234,6 +256,65 @@
               "item_cl_uttariya_plain"
             ],
             "difficulty": 2
+          }
+        }
+      ],
+      "next": "pickets"
+    },
+    {
+      "id": "pickets",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "obj_gate_pickets",
+          "npc": "npc_x_pandava_picket",
+          "model": "soldier",
+          "location": "loc_pandava_gate_reeds"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "obj_gate_pickets",
+          "task": "stand_guard"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_pickets"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "pickets_slip",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch17_the_owl_and_the_crows.o.pickets_slip",
+            "en": "Bring the chariot to the gate past the pickets.",
+            "hi": "पहरेदारों से बचाकर रथ को द्वार तक लाओ।"
+          },
+          "location": "loc_pandava_camp_gate",
+          "radius_m": 8,
+          "params": {
+            "watchers": [
+              "obj_gate_pickets"
+            ],
+            "detect_meter_s": 2.0,
+            "seen_flag": "ch17.pickets_seen",
+            "cut_to_m": 78
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "pickets_seen",
+          "when": {
+            "type": "flag",
+            "flag": "ch17.pickets_seen",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch17_the_owl_and_the_crows.f.pickets_seen",
+            "en": "A picket saw the chariot.",
+            "hi": "एक पहरेदार ने रथ देख लिया।"
           }
         }
       ],
@@ -377,7 +458,8 @@
           "location": "loc_samantapanchaka",
           "radius_m": 20,
           "params": {
-            "lights": false
+            "lights": false,
+            "cut_to_m": 370
           }
         },
         {
@@ -754,7 +836,10 @@
               "flag": "ch17.bhanu_groom",
               "value": "called"
             },
-            { "do": "unlock_mission", "mission": "side_act_prayaschitta" },
+            {
+              "do": "unlock_mission",
+              "mission": "side_act_prayaschitta"
+            },
             {
               "do": "show_hint",
               "text": {
@@ -942,6 +1027,21 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_pickets",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        {
+          "speaker": "npc_kritavarma",
+          "text": {
+            "en": "Pickets by the ditch. Not a sound, suta.",
+            "hi": "खाई के पास पहरेदार। कोई आवाज़ नहीं, सूत।"
+          },
+          "mood": "stern"
+        }
+      ]
     }
   ],
   "medals": [
@@ -952,10 +1052,31 @@
         "en": "Keep the horses quiet through the whole burning.",
         "hi": "पूरी आग के दौरान घोड़ों को शांत रखो।"
       },
-      "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "horse_noise", "value": 1 } ] }
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "horse_noise",
+            "value": 1
+          }
+        ]
+      }
     }
   ],
-  "rewards": { "nishka": 2, "xp": 390, "skill_xp": { "ratha": 30, "gudha": 10, "ashva": 10, "vak": 5 }, "standing": { "kuru": 1 } },
+  "rewards": {
+    "nishka": 2,
+    "xp": 390,
+    "skill_xp": {
+      "ratha": 30,
+      "gudha": 10,
+      "ashva": 10,
+      "vak": 5
+    },
+    "standing": {
+      "kuru": 1
+    }
+  },
   "outcomes": [
     {
       "id": "hid_groom",
@@ -1029,5 +1150,16 @@
       "kind": "design",
       "note": "Narration lines are spoken by Ruru the singing suta (roster o_w_singing_suta), the bard who collects stories, as the sutas tell the story in the epic itself. He is a voice over the scene, not present in it."
     }
-  ]
+  ],
+  "fail_tips": {
+    "pickets_seen": {
+      "en": "Wait for the picket to turn.",
+      "hi": "पहरेदार के मुड़ने की प्रतीक्षा करो।"
+    },
+    "left_horses": {
+      "en": "Stay near the horses.",
+      "hi": "घोड़ों के पास रहो।"
+    }
+  },
+  "est_minutes": 12
 }

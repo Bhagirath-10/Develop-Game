@@ -271,6 +271,13 @@ export const ACTIONS = {
     for (const e of list) { c.hub.npcs.setTask(e.entityId, a.task, args); e.lastTaskAction = a; }
     return DONE;
   },
+  perform: (a, c) => {
+    // scene direction (acting.js): a person does an act (a gesture, kneeling, the bow drawn, weeping ...), at a target
+    const list = c.entitiesFor(a.id); const args = { target: a.target ?? null, loop: a.loop, seconds: a.seconds };
+    if (!list.length) { if (c.hub.npcs.perform) c.hub.npcs.perform(a.id, a.act, args); return DONE; }
+    for (const e of list) if (e.kind === 'npc' && c.hub.npcs.perform) c.hub.npcs.perform(e.entityId, a.act, args);
+    return DONE;
+  },
   set_flag: (a, c) => { c.setFlag(a.flag, a.value ?? true); return DONE; },
   add_counter: (a, c) => { c.addCounter(a.counter, a.amount ?? 1); return DONE; },
   start_timer: (a, c) => { c.startTimer(a.timer, a.seconds ?? 0); return DONE; },
@@ -644,6 +651,8 @@ class Defeat extends Objective {
 // player further away than that for params.lost_after_s (default 10 s) sets the lost flag (lost_flag; for escort also
 // fail_flag), or without one the objective fails. Too close (min_distance_m, min_gap_m, min_m, keep_distance_m,
 // keep_between_m[0] or keep_distance_m[0]): each time adds 1 to too_close_counter / slack_counter.
+// params.settle_s: neither counts until the player was once inside the band (or keeps the distance), at most so many
+// seconds (he may start beside the target or behind him).
 // Unseen (follow: params.watchers, else the target watches): see Unseen.
 const LEASH = ['max_distance_m', 'leash_m', 'max_gap_m', 'keep_within_m', 'max_m', 'lose_distance_m'];
 const NEAR_MIN = ['min_distance_m', 'min_gap_m', 'min_m', 'keep_distance_m'];
@@ -683,16 +692,25 @@ class TargetReachesPlace extends Objective {
       if (end) { const t = c.positionOf(d.target), goal = c.resolveLocation(end); if (t && goal && flatM(t, goal) <= this.radius(8)) { this.met(); return; } }
     }
     const dist = c.playerDistanceTo(d.target);
-    const min = PNumFirst(d, NEAR_MIN, between(d, 0));
+    const min = PNumFirst(d, NEAR_MIN, between(d, 0)), limit = PNumFirst(d, LEASH, between(d, 1));
+    if (!this.settled) {
+      this.settleFor = (this.settleFor ?? 0) + dt;
+      if (this.settleFor < PNum(d, 'settle_s', 0) && !(dist !== null && dist >= min && (limit <= 0 || dist <= limit))) return;
+      this.settled = true;
+    }
     if (min > 0 && dist !== null) {
       if (dist < min && !this.close) { this.close = true; this.countInto(1, 'too_close_counter', 'slack_counter'); } else if (dist >= min) this.close = false;
     }
-    const limit = PNumFirst(d, LEASH, between(d, 1));
     if (limit <= 0 || this.lost) return;
     if (dist !== null && dist > limit) this.farFor += dt; else this.farFor = 0;
-    if (this.farFor < PNum(d, 'lost_after_s', 10)) return;
+    // told while there is still time to close up: the mission failed after ten quiet seconds
+    const left = PNum(d, 'lost_after_s', 10) - this.farFor;
+    this.farNote(this.farFor > 0 && left > 0 ? left : null);
+    if (left > 0) return;
     this.escaped();
   }
+  farNote(left) { const hud = this.ctx.hub.hud; if (left === null && !this.noted) return; this.noted = left !== null; if (hud && hud.farWarning) hud.farWarning(left); }
+  end() { super.end(); this.farNote(null); }
 }
 class Follow extends TargetReachesPlace {}
 class Escort extends TargetReachesPlace {}
@@ -1109,7 +1127,8 @@ export class MissionRunner {
     this.queue.clear(); this.warnLeft.clear(); this.hideHudTimers(); this.clearBlips(ctx);
     this.hub.hud.setObjective(null); this.hub.hud.showWarning(null);
     const keep = passed ? (ctx.def.cleanup?.despawn_mission_entities === false ? null : new Set(ctx.def.cleanup?.keep || [])) : new Set();
-    for (const e of ctx.cleanup) if (!keep || !keep.has(e.localId)) { if (keep) despawnEntity(e, this.hub); }
+    // (a passed mission's people walk off where the player sees them: comings.js; a failed one's go at once, the fail card is up)
+    for (const e of ctx.cleanup) if (!keep || !keep.has(e.localId)) { if (keep) (passed && e.kind === 'npc' && this.hub.npcs.retire ? this.hub.npcs.retire(e.entityId) : despawnEntity(e, this.hub)); }
     if (!passed && this.startCp) ctx.restoreCheckpoint(this.startCp);
     if (passed && ctx.def.player && !ctx.def.player.keep_loadout_after) for (const i of ctx.def.player.loadout || []) this.hub.inventory.take(i, 1);
     if (!passed && !this.lastResult) this.lastResult = { missionId: ctx.def.id, passed: false, failId: 'quit' };
