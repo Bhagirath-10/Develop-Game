@@ -436,6 +436,21 @@ async function run(name, opts) {
     await clear();
   }
 
+  // ---------------------------------------------------------------- 9. down to 0 outside a story mission: he always gets up
+  step('down and up again');
+  const ups = [];
+  for (const way of ['blow', 'hurt', 'set']) {
+    await E((w) => { const h = window.__preview.hero._h, g = h.game; g.sys.heroHp = 50;
+      if (w === 'blow') g.sys.hurtHero(500);           // a foe, a beast, the watch: every blow goes through here
+      else if (w === 'hurt') h.hurt(500);             // a practice bout's blow, and the like
+      else g.sys.heroHp = 0;                           // anything else that ever sets him to 0
+    }, way);
+    const end = Date.now() + 60000 * SLOW; let hp = 0;
+    while (Date.now() < end && hp <= 0) { await frames(1); hp = await E(() => window.__preview.game._game.sys.heroHp); }
+    ups.push({ way, hp });
+  }
+  check('down to 0 outside a story mission (a blow, hurt, any other way): he gets up with 30, never more', ups.every((u) => u.hp >= 29 && u.hp <= 31), ups);
+
   R.time = Math.round((Date.now() - t0) / 1000);
   check('no page errors', R.errors.length === 0, R.errors.slice(0, 3));
   await ctx.close();

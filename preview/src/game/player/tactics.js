@@ -722,10 +722,21 @@ export class Tactics {
     const h = this.h, g = this.g; if (!g) return;
     const foes = g.sys.foes().filter((n) => n.tac && n.tac.engaged && !n.down && n.task === 'fight_player');
     // a fight: a man fighting him (tactics), or a mission's foe to defeat, within 12 m
+    this.getUp(dt);
     const near = g.sys.foes().some((n) => n.obj && n.pickups === undefined && (n.tac ? n.tac.engaged : true) && g.sceneOf(n.pos).distanceTo(h.state.pos) < 12);
     this.autoDraw(near, foes.length > 0, dt);
     this.drawSigns(foes);
     for (const r of this.horses) { const sp = r.loose ? 0 : (r.n.tac && r.n.tac.hSpeed) || 0; animateHorse(r.H, sp, dt); if (r.n.tac) r.n.tac.hSpeed = 0; }
+  }
+  // down to 0 prana outside a story mission, whatever brought him there (a foe, a beast, the watch, anything later): he
+  // is knocked down and gets up after 1.5 s with 30 (a free-roam fall was a dead end: at 0 nothing healed him, the foes
+  // stood back for good); in a story mission its own fail (PlayerDied) decides
+  getUp(dt) {
+    const g = this.g, h = this.h;
+    if (g.sys.heroHp > 0 || g.runner.ctx || g.coldFight) { this.downFor = 0; return; }
+    if (!this.downFor) { this.downFor = 1e-6; h.say('hero_down', 2.5); h.melee.flinch = 1.2; this.log.push('hero_down'); }
+    this.downFor += dt;
+    if (this.downFor >= 1.5) { this.downFor = 0; h.heal(30); this.log.push('hero_up'); }
   }
   // decision (a) of the owner: on touch and with a gamepad (and, after a play-tester stood with bare fists before an
   // armed groom, on the keyboard too) the main weapon comes out when a fight starts (a foe within 12 m), and goes back

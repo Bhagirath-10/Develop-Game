@@ -98,7 +98,7 @@ export class HeroControl {
   hurt(n) {
     if (this.game) this.origHurt(n); else this.localHp = Math.max(0, this.localHp - n);
     this.ui.flash();
-    if (this.hp() <= 0) { this.say('hero_down', 2.5); this.melee.flinch = 1.2; setTimeout(() => this.heal(30), 1500); }
+    if (this.hp() <= 0 && !this.game) { this.say('hero_down', 2.5); this.melee.flinch = 1.2; setTimeout(() => this.heal(30), 1500); }      // (with the game: tactics.js getUp)
   }
   sound(kind, pos) {
     const p = pos || this.state.pos.clone().add(V(0, 1.2, 0));
@@ -137,10 +137,7 @@ export class HeroControl {
       // little prana, as a blow to 0 does through hurt(); the foes stand back meanwhile (tactics.js); in a mission the
       // mission's own fail (PlayerDied) decides
       if (dmg > 0) { this.origHurt(dmg); this.ui.flash(); }
-      if (dmg > 0 && g.sys.heroHp <= 0 && !g.runner.ctx && !this.downT) {
-        this.downT = true; this.say('hero_down', 2.5); this.melee.flinch = 1.2;
-        setTimeout(() => { this.downT = false; if (g.sys.heroHp <= 0) this.heal(30); }, 1500);
-      }
+      // (beaten to 0 outside a story mission: he gets up again, tactics.js getUp)
     };
     // the mission's talk prompt is not shown over a foe (the context there is the fight); none in a cutscene, a choice or
     // a pass / fail screen (the mission cleared it: the talk prompt and the mount prompt are not put back)
