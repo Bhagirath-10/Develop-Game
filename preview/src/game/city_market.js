@@ -114,13 +114,15 @@ export class Market {
     const list = []; for (const [k, t] of C.tiles) if (t.stalls && t.done) for (const s of t.stalls) { const d = R.hyp(s.x - hx, s.y - hy); if (d < REACH) { s.d = d; s.t = t; s.tk = k; list.push(s); } }
     for (const [k, s] of this.sites) { const d = R.hyp(s.x - hx, s.y - hy), gone = !C.tiles.has(s.tk) || C.tiles.get(s.tk) !== s.t; if (d > REACH + 14 || gone) { this.drop(s); this.sites.delete(k); } }
     list.sort((a, b) => a.d - b.d); let made = 0; const fresh = this.fresh(); this.toCome = list.reduce((n, s) => n + (this.sites.has(keyOf(s)) ? 0 : 1), 0);
-    for (const s of list) { const k = keyOf(s); if (this.sites.has(k)) continue; this.toCome--; if (made >= (fresh ? 99 : 3) || this.people.length >= this.most()) break; const site = this.site(s); this.sites.set(k, site); made++; }
+    for (const s of list) { const k = keyOf(s); if (this.sites.has(k)) continue; this.toCome--; if (made >= (fresh ? 99 : 3) || (this.people.length >= this.most() && !this.spare(hx, hy))) break; const site = this.site(s); this.sites.set(k, site); made++; }
     this.more = made >= 3 && !fresh;
     // open or closed: changed where nobody looks, or when the picture is new
     const open = this.open(); for (const s of this.sites.values()) if (s.open !== open && (fresh || !this.sees(s.x, s.y, 3) || R.hyp(s.x - hx, s.y - hy) > 75)) this.set(s, open);
     // (the trade system's own stalls came in after ours)
     const E = this.C.g.economy; if (E && E.built && !this.eco) { this.eco = true; for (const [k, s] of this.sites) if (this.traders(s.x, s.y, 3.6)) { this.drop(s); this.sites.delete(k); } for (const p of [...this.people]) if (this.traders(p.x, p.y, 3)) this.gone(p); } if (E && !E.built) this.eco = false;
   }
+  // a stall's seller goes before buyers: the farthest buyer nobody sees makes room for him
+  spare(hx, hy) { let far = null, fd = 0; for (const p of this.people) { if (p.role === 'seller' || p.n || (!this.fresh() && this.sees(p.x, p.y))) continue; const d = R.hyp(p.x - hx, p.y - hy); if (d > fd) { fd = d; far = p; } } if (far) this.gone(far); return !!far; }
   fresh() { const C = this.C; return C.t < C.fillUntil || (C.o.playing && !C.o.playing()); }
   rebase(x, y) { this.force = true; this.bx = Math.round(x); this.by = Math.round(y); this.based = true; for (const g of this.goods) this.lay(g); }
   sees(x, y, r = 1.2) { const C = this.C; _s.center.set(x - C.ox, C.state.pos.y + 0.9, C.oy - y); _s.radius = r; return _f.intersectsSphere(_s); }
