@@ -240,7 +240,8 @@ async function run(name, opts, query, sizes) {
   if (want('talk')) {
     step('talk');
     await home();
-    await E(() => window.__preview.hero.goToWalker(1)); await frames(3);
+    // a walker with nothing to pick up nearer (a pot at the hero's feet takes the button, as it should)
+    for (let i = 1; i < 10; i++) { await E((k) => { const h = window.__preview.hero; if (h._h.carry.held) h._h.carry.drop(); h.goToWalker(k); }, i); await frames(3); if ((await S()).context === 'talk') break; }
     if (touch) await tapBtn('context'); else { await page.keyboard.press('KeyF'); await frames(2); }
     await until('the talk menu', (s) => !!s.menu, 60000);
     await look('talk', 'the talk menu with a person of the town');

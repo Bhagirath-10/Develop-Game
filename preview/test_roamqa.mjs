@@ -151,6 +151,7 @@ async function partEcho() {
   const bad = lines.filter((l) => /[.।]”[.।]|[.।]”\s*—|[.।]”,/.test(l));
   check('the crier quotes the hero\'s answer without a stop doubled after the closing mark (".”." in English, "।”।" in Hindi)', lines.length >= 4 && bad.length === 0, { bad, lines: lines.slice(0, 4) });
   // the places the echoes name ("men wait for you near the arena"): every landmark has a short name with "the" before it,
+  // (the landmarks of the tiles this build has: 8 on the four tiles of the public build, 15 on eight)
   // none the map's raw name ('The house of lac ("Shiva")', 'Assembly hall (dice hall of chapter 10)')
   const pl = await E(() => {
     const g = window.__preview.game._game, e = g.echoes; g.hud.setLang('en');
@@ -159,7 +160,7 @@ async function partEcho() {
     return { names, warn, words: warn.map((t) => t.split(/\s+/).length) };
   });
   check('the echoes name every landmark plainly (no brackets, no quotes) and say "near the <place>" in a short line (about 12 words)',
-    pl.names.length >= 10 && pl.names.every((n) => !/[()"“”]/.test(n) && n.length < 24) && pl.warn.every((t) => /near the /.test(t)) && pl.words.every((n) => n <= 14), pl);
+    pl.names.length >= 5 && pl.names.every((n) => !/[()"“”]/.test(n) && n.length < 24) && pl.warn.every((t) => /near the /.test(t)) && pl.words.every((n) => n <= 14), pl);
   await ctx.close();
 }
 
