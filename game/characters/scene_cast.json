@@ -1,0 +1,2631 @@
+{
+ "note": "The people the scenes (preview/src/game/acting.js, acting_rules.js) and the town (townsfolk.js) want built, each with the body that plays it until then (one of the 12 built so far). Made by ui8/acting from the 208 mission files: named = roster ids spawned by the missions, by spawns; ordinary = the plain parts the missions name (by act, sex and age), with the models that ask for them; townsfolk = the town walkers. A built body named here replaces the fallback with no code change (game.js PEOPLE, systems.js specFor, townsfolk.js TOWNSFOLK.body).",
+ "built_now": [
+  "p_sainik",
+  "p_vasanti",
+  "p_bhanu",
+  "bhishma",
+  "arjuna",
+  "bhima",
+  "drona",
+  "kripa",
+  "yudhishthira",
+  "duryodhana",
+  "o_armoury_master",
+  "o_bahu"
+ ],
+ "townsfolk": [
+  {
+   "id": "town_vendor_champa",
+   "en": "Champa",
+   "hi": "चम्पा",
+   "sex": "female",
+   "age": 30,
+   "work": "sell",
+   "look": "greens seller: cotton sari, a basket",
+   "fallback": "p_vasanti"
+  },
+  {
+   "id": "town_water_ganga",
+   "en": "Ganga",
+   "hi": "गंगा",
+   "sex": "female",
+   "age": 22,
+   "work": "carry_pot",
+   "look": "water carrier: indigo choli, madder wrap, a pot on her head",
+   "fallback": "p_vasanti"
+  },
+  {
+   "id": "town_chowki_veeru",
+   "en": "Veeru",
+   "hi": "वीरू",
+   "sex": "male",
+   "age": 35,
+   "work": "spear_guard",
+   "look": "town watchman: turban, red cloth, a spear",
+   "fallback": "o_bahu"
+  },
+  {
+   "id": "town_smith_bhola",
+   "en": "Bhola",
+   "hi": "भोला",
+   "sex": "male",
+   "age": 40,
+   "work": "hammer",
+   "look": "smith: bare chest, dark dhoti, broad arms, a hammer",
+   "fallback": "o_bahu"
+  },
+  {
+   "id": "town_cowherd_gopu",
+   "en": "Gopu",
+   "hi": "गोपू",
+   "sex": "male",
+   "age": 11,
+   "work": "herd",
+   "look": "cowherd boy: short dhoti, a staff",
+   "fallback": "p_bhanu"
+  },
+  {
+   "id": "town_priest_haridas",
+   "en": "Haridas",
+   "hi": "हरिदास",
+   "sex": "male",
+   "age": 62,
+   "work": "pray_fire",
+   "look": "priest of the household fire: white hair, sacred thread, ochre cloth",
+   "fallback": "o_armoury_master"
+  },
+  {
+   "id": "town_sweeper_kamla",
+   "en": "Kamla",
+   "hi": "कमला",
+   "sex": "female",
+   "age": 45,
+   "work": "sweep",
+   "look": "housewife: ochre wrap, a broom",
+   "fallback": "p_vasanti"
+  }
+ ],
+ "named": [
+  {
+   "id": "yudhishthira",
+   "name": "Yudhishthira",
+   "sex": "male",
+   "age": 50,
+   "spawns": 69,
+   "missions": 57,
+   "acts": [
+    "attend",
+    "mourn",
+    "pray",
+    "stately"
+   ],
+   "built": true,
+   "fallback": "yudhishthira"
+  },
+  {
+   "id": "arjuna",
+   "name": "Arjuna (Partha, Dhananjaya)",
+   "sex": "male",
+   "age": 48,
+   "spawns": 67,
+   "missions": 58,
+   "acts": [
+    "dance",
+    "hold_bow",
+    "hold_weapon",
+    "pray",
+    "stately",
+    "teach"
+   ],
+   "built": true,
+   "fallback": "arjuna"
+  },
+  {
+   "id": "bhima",
+   "name": "Bhima (Bhimasena, Vrikodara)",
+   "sex": "male",
+   "age": 49,
+   "spawns": 66,
+   "missions": 59,
+   "acts": [
+    "hold_weapon",
+    "pray",
+    "stately"
+   ],
+   "built": true,
+   "fallback": "bhima"
+  },
+  {
+   "id": "duryodhana",
+   "name": "Duryodhana (Suyodhana)",
+   "sex": "male",
+   "age": 49,
+   "spawns": 59,
+   "missions": 53,
+   "acts": [
+    "dead",
+    "hold_weapon",
+    "lie",
+    "stately",
+    "wounded"
+   ],
+   "built": true,
+   "fallback": "duryodhana"
+  },
+  {
+   "id": "o_kshema",
+   "name": "Kshema, the Sainik's friend",
+   "sex": "male",
+   "age": 25,
+   "spawns": 53,
+   "missions": 51,
+   "acts": [
+    "carry",
+    "hold_weapon",
+    "idle",
+    "spear_guard"
+   ],
+   "built": false,
+   "fallback": "arjuna"
+  },
+  {
+   "id": "karna",
+   "name": "Karna (Vasusena, Radheya)",
+   "sex": "male",
+   "age": 52,
+   "spawns": 51,
+   "missions": 46,
+   "acts": [
+    "hold_weapon",
+    "pray",
+    "stately"
+   ],
+   "built": false,
+   "fallback": "yudhishthira"
+  },
+  {
+   "id": "krishna",
+   "name": "Krishna (Vasudeva, Keshava)",
+   "sex": "male",
+   "age": 48,
+   "spawns": 41,
+   "missions": 34,
+   "acts": [
+    "drive",
+    "stately"
+   ],
+   "built": false,
+   "fallback": "bhima"
+  },
+  {
+   "id": "vidura",
+   "name": "Vidura",
+   "sex": "male",
+   "age": 68,
+   "spawns": 36,
+   "missions": 34,
+   "acts": [
+    "pray",
+    "stately"
+   ],
+   "built": false,
+   "fallback": "kripa"
+  },
+  {
+   "id": "draupadi",
+   "name": "Draupadi (Krishnaa, Panchali, Yajnaseni)",
+   "sex": "female",
+   "age": 40,
+   "spawns": 32,
+   "missions": 26,
+   "acts": [
+    "attend",
+    "mourn",
+    "pray",
+    "stately"
+   ],
+   "built": false,
+   "fallback": "p_vasanti"
+  },
+  {
+   "id": "nakula",
+   "name": "Nakula",
+   "sex": "male",
+   "age": 47,
+   "spawns": 28,
+   "missions": 25,
+   "acts": [
+    "attend",
+    "drive",
+    "hold_weapon",
+    "pray",
+    "stately"
+   ],
+   "built": false,
+   "fallback": "duryodhana"
+  },
+  {
+   "id": "o_kanaka",
+   "name": "Kanaka, spy of Shakuni",
+   "sex": "male",
+   "age": 40,
+   "spawns": 28,
+   "missions": 25,
+   "acts": [
+    "idle",
+    "sell"
+   ],
+   "built": false,
+   "fallback": "arjuna"
+  },
+  {
+   "id": "bhishma",
+   "name": "Bhishma (Devavrata)",
+   "sex": "male",
+   "age": 88,
+   "spawns": 24,
+   "missions": 19,
+   "acts": [
+    "hold_bow",
+    "hold_weapon",
+    "lie",
+    "sit",
+    "stately"
+   ],
+   "built": true,
+   "fallback": "bhishma"
+  },
+  {
+   "id": "sahadeva",
+   "name": "Sahadeva",
+   "sex": "male",
+   "age": 47,
+   "spawns": 23,
+   "missions": 20,
+   "acts": [
+    "attend",
+    "hold_weapon",
+    "pray",
+    "stately"
+   ],
+   "built": false,
+   "fallback": "arjuna"
+  },
+  {
+   "id": "dhritarashtra",
+   "name": "Dhritarashtra",
+   "sex": "male",
+   "age": 72,
+   "spawns": 23,
+   "missions": 21,
+   "acts": [
+    "mourn",
+    "sit",
+    "stately"
+   ],
+   "built": false,
+   "fallback": "drona"
+  },
+  {
+   "id": "drona",
+   "name": "Drona (Dronacharya)",
+   "sex": "male",
+   "age": 85,
+   "spawns": 22,
+   "missions": 21,
+   "acts": [
+    "teach"
+   ],
+   "built": true,
+   "fallback": "drona"
+  },
+  {
+   "id": "kunti",
+   "name": "Kunti (Pritha)",
+   "sex": "female",
+   "age": 62,
+   "spawns": 21,
+   "missions": 20,
+   "acts": [
+    "attend",
+    "mourn",
+    "pray",
+    "stately"
+   ],
+   "built": false,
+   "fallback": "p_vasanti"
+  },
+  {
+   "id": "o_bhadra",
+   "name": "Bhadra, captain of the levy (giver S)",
+   "sex": "male",
+   "age": 50,
+   "spawns": 20,
+   "missions": 19,
+   "acts": [
+    "hold_weapon",
+    "spear_guard"
+   ],
+   "built": false,
+   "fallback": "arjuna"
+  },
+  {
+   "id": "shakuni",
+   "name": "Shakuni",
+   "sex": "male",
+   "age": 65,
+   "spawns": 17,
+   "missions": 16,
+   "acts": [
+    "idle",
+    "stately"
+   ],
+   "built": false,
+   "fallback": "drona"
+  },
+  {
+   "id": "kripa",
+   "name": "Kripa (Kripacharya)",
+   "sex": "male",
+   "age": 78,
+   "spawns": 16,
+   "missions": 15,
+   "acts": [
+    "teach"
+   ],
+   "built": true,
+   "fallback": "kripa"
+  },
+  {
+   "id": "gandhari",
+   "name": "Gandhari",
+   "sex": "female",
+   "age": 66,
+   "spawns": 16,
+   "missions": 14,
+   "acts": [
+    "mourn",
+    "pray",
+    "stately"
+   ],
+   "built": false,
+   "fallback": "p_vasanti"
+  },
+  {
+   "id": "o_sumukha",
+   "name": "Sumukha, steward of Vidura (giver V)",
+   "sex": "male",
+   "age": 48,
+   "spawns": 16,
+   "missions": 15,
+   "acts": [
+    "attend",
+    "idle",
+    "stately"
+   ],
+   "built": false,
+   "fallback": "yudhishthira"
+  },
+  {
+   "id": "o_nila",
+   "name": "Nila, Nishada tracker (giver N, companion)",
+   "sex": "female",
+   "age": 20,
+   "spawns": 16,
+   "missions": 16,
+   "acts": [
+    "hold_bow",
+    "idle"
+   ],
+   "built": false,
+   "fallback": "p_vasanti"
+  },
+  {
+   "id": "ashvatthama",
+   "name": "Ashvatthama",
+   "sex": "male",
+   "age": 47,
+   "spawns": 15,
+   "missions": 13,
+   "acts": [
+    "hold_bow",
+    "hold_weapon",
+    "stately"
+   ],
+   "built": false,
+   "fallback": "bhima"
+  },
+  {
+   "id": "o_sharada",
+   "name": "Sharada, head of the palace attendants",
+   "sex": "female",
+   "age": 55,
+   "spawns": 13,
+   "missions": 13,
+   "acts": [
+    "attend",
+    "stately"
+   ],
+   "built": false,
+   "fallback": "p_vasanti"
+  },
+  {
+   "id": "dhaumya",
+   "name": "Dhaumya",
+   "sex": "male",
+   "age": 60,
+   "spawns": 12,
+   "missions": 8,
+   "acts": [
+    "pray",
+    "teach"
+   ],
+   "built": false,
+   "fallback": "drona"
+  },
+  {
+   "id": "p_bhanu",
+   "name": "Bhanu, the suta of Anga",
+   "sex": "male",
+   "age": 28,
+   "spawns": 11,
+   "missions": 10,
+   "acts": [
+    "attend",
+    "drive"
+   ],
+   "built": true,
+   "fallback": "p_bhanu"
+  },
+  {
+   "id": "duhshasana",
+   "name": "Duhshasana",
+   "sex": "male",
+   "age": 48,
+   "spawns": 11,
+   "missions": 11,
+   "acts": [
+    "hold_bow",
+    "hold_weapon",
+    "stately"
+   ],
+   "built": false,
+   "fallback": "duryodhana"
+  },
+  {
+   "id": "sanjaya",
+   "name": "Sanjaya",
+   "sex": "male",
+   "age": 58,
+   "spawns": 11,
+   "missions": 10,
+   "acts": [
+    "attend",
+    "drive",
+    "stately"
+   ],
+   "built": false,
+   "fallback": "drona"
+  },
+  {
+   "id": "o_suketu",
+   "name": "Suketu, Panchala captain (giver S, Pandava side)",
+   "sex": "male",
+   "age": 42,
+   "spawns": 11,
+   "missions": 11,
+   "acts": [
+    "hold_weapon"
+   ],
+   "built": false,
+   "fallback": "arjuna"
+  },
+  {
+   "id": "o_ashu",
+   "name": "Ashu, rival charioteer",
+   "sex": "male",
+   "age": 24,
+   "spawns": 10,
+   "missions": 10,
+   "acts": [
+    "attend"
+   ],
+   "built": false,
+   "fallback": "duryodhana"
+  },
+  {
+   "id": "kritavarma",
+   "name": "Kritavarma",
+   "sex": "male",
+   "age": 50,
+   "spawns": 10,
+   "missions": 9,
+   "acts": [
+    "hold_weapon"
+   ],
+   "built": false,
+   "fallback": "duryodhana"
+  },
+  {
+   "id": "shalya",
+   "name": "Shalya",
+   "sex": "male",
+   "age": 65,
+   "spawns": 9,
+   "missions": 9,
+   "acts": [
+    "hold_weapon",
+    "stately"
+   ],
+   "built": false,
+   "fallback": "kripa"
+  },
+  {
+   "id": "virata",
+   "name": "Virata",
+   "sex": "male",
+   "age": 70,
+   "spawns": 9,
+   "missions": 7,
+   "acts": [
+    "hold_weapon",
+    "stately"
+   ],
+   "built": false,
+   "fallback": "kripa"
+  },
+  {
+   "id": "o_armoury_master",
+   "name": "Shanku, armoury master of the school (giver A)",
+   "sex": "male",
+   "age": 55,
+   "spawns": 8,
+   "missions": 8,
+   "acts": [
+    "spear_guard",
+    "teach"
+   ],
+   "built": true,
+   "fallback": "o_armoury_master"
+  },
+  {
+   "id": "satyaki",
+   "name": "Satyaki (Yuyudhana)",
+   "sex": "male",
+   "age": 45,
+   "spawns": 8,
+   "missions": 6,
+   "acts": [
+    "hold_weapon",
+    "stately"
+   ],
+   "built": false,
+   "fallback": "bhima"
+  },
+  {
+   "id": "p_vasanti",
+   "name": "Vasanti, the sairandhri",
+   "sex": "female",
+   "age": 24,
+   "spawns": 7,
+   "missions": 6,
+   "acts": [
+    "attend",
+    "mourn"
+   ],
+   "built": true,
+   "fallback": "p_vasanti"
+  },
+  {
+   "id": "o_vishvaka",
+   "name": "Vishvaka, Pandava builder (giver B)",
+   "sex": "male",
+   "age": 40,
+   "spawns": 7,
+   "missions": 7,
+   "acts": [
+    "hammer"
+   ],
+   "built": false,
+   "fallback": "duryodhana"
+  },
+  {
+   "id": "o_dridha",
+   "name": "Dridha, captain of the envoys' escort (giver E)",
+   "sex": "male",
+   "age": 45,
+   "spawns": 7,
+   "missions": 6,
+   "acts": [
+    "hold_weapon"
+   ],
+   "built": false,
+   "fallback": "arjuna"
+  },
+  {
+   "id": "o_gauri",
+   "name": "Gauri, the Sainik's mother",
+   "sex": "female",
+   "age": 50,
+   "spawns": 6,
+   "missions": 6,
+   "acts": [
+    "cook",
+    "idle"
+   ],
+   "built": false,
+   "fallback": "p_vasanti"
+  },
+  {
+   "id": "o_arena_master",
+   "name": "Vegavat, master of the arena (giver R)",
+   "sex": "male",
+   "age": 45,
+   "spawns": 6,
+   "missions": 6,
+   "acts": [
+    "proclaim"
+   ],
+   "built": false,
+   "fallback": "duryodhana"
+  },
+  {
+   "id": "drupada",
+   "name": "Drupada (Yajnasena)",
+   "sex": "male",
+   "age": 72,
+   "spawns": 6,
+   "missions": 6,
+   "acts": [
+    "bound",
+    "hold_weapon",
+    "stately"
+   ],
+   "built": false,
+   "fallback": "drona"
+  },
+  {
+   "id": "dhrishtadyumna",
+   "name": "Dhrishtadyumna",
+   "sex": "male",
+   "age": 40,
+   "spawns": 6,
+   "missions": 6,
+   "acts": [
+    "hold_weapon",
+    "idle",
+    "stately"
+   ],
+   "built": false,
+   "fallback": "duryodhana"
+  },
+  {
+   "id": "o_shona",
+   "name": "Shona, Magadha contact (giver M)",
+   "sex": "female",
+   "age": 35,
+   "spawns": 6,
+   "missions": 6,
+   "acts": [
+    "idle"
+   ],
+   "built": false,
+   "fallback": "p_vasanti"
+  },
+  {
+   "id": "jayadratha",
+   "name": "Jayadratha",
+   "sex": "male",
+   "age": 45,
+   "spawns": 6,
+   "missions": 4,
+   "acts": [
+    "hold_weapon",
+    "stately"
+   ],
+   "built": false,
+   "fallback": "duryodhana"
+  },
+  {
+   "id": "uttara",
+   "name": "Uttara (Bhuminjaya), prince of Matsya",
+   "sex": "male",
+   "age": 18,
+   "spawns": 6,
+   "missions": 5,
+   "acts": [
+    "drive",
+    "hold_weapon",
+    "stately"
+   ],
+   "built": false,
+   "fallback": "duryodhana"
+  },
+  {
+   "id": "o_matsya_chamberlain",
+   "name": "Vrishabha, chamberlain of Matsya (giver M)",
+   "sex": "male",
+   "age": 60,
+   "spawns": 6,
+   "missions": 3,
+   "acts": [
+    "stately"
+   ],
+   "built": false,
+   "fallback": "kripa"
+  },
+  {
+   "id": "o_dyuman",
+   "name": "Dyuman, Bhanu's father",
+   "sex": "male",
+   "age": 62,
+   "spawns": 5,
+   "missions": 5,
+   "acts": [
+    "attend"
+   ],
+   "built": false,
+   "fallback": "kripa"
+  },
+  {
+   "id": "o_krita",
+   "name": "Krita, keeper of the dice (giver D)",
+   "sex": "male",
+   "age": 52,
+   "spawns": 5,
+   "missions": 5,
+   "acts": [
+    "attend",
+    "sit",
+    "stately"
+   ],
+   "built": false,
+   "fallback": "bhima"
+  },
+  {
+   "id": "khanaka",
+   "name": "The miner (khanaka) of Vidura",
+   "sex": "male",
+   "age": 40,
+   "spawns": 5,
+   "missions": 5,
+   "acts": [
+    "hammer"
+   ],
+   "built": false,
+   "fallback": "bhima"
+  },
+  {
+   "id": "balarama",
+   "name": "Balarama (Baladeva, Sankarshana)",
+   "sex": "male",
+   "age": 52,
+   "spawns": 5,
+   "missions": 5,
+   "acts": [
+    "stately"
+   ],
+   "built": false,
+   "fallback": "arjuna"
+  },
+  {
+   "id": "o_w_physician",
+   "name": "Bhishak, the physician",
+   "sex": "male",
+   "age": 55,
+   "spawns": 5,
+   "missions": 5,
+   "acts": [
+    "tend"
+   ],
+   "built": false,
+   "fallback": "drona"
+  },
+  {
+   "id": "vyasa",
+   "name": "Vyasa (Krishna Dvaipayana)",
+   "sex": "male",
+   "age": 95,
+   "spawns": 5,
+   "missions": 5,
+   "acts": [
+    "pray"
+   ],
+   "built": false,
+   "fallback": "drona"
+  },
+  {
+   "id": "sudeshna",
+   "name": "Sudeshna",
+   "sex": "female",
+   "age": 50,
+   "spawns": 5,
+   "missions": 5,
+   "acts": [
+    "stately"
+   ],
+   "built": false,
+   "fallback": "p_vasanti"
+  },
+  {
+   "id": "uttaraa",
+   "name": "Uttaraa, princess of Matsya",
+   "sex": "female",
+   "age": 16,
+   "spawns": 5,
+   "missions": 5,
+   "acts": [
+    "attend",
+    "mourn",
+    "stately"
+   ],
+   "built": false,
+   "fallback": "p_vasanti"
+  },
+  {
+   "id": "daruka",
+   "name": "Daruka",
+   "sex": "male",
+   "age": 40,
+   "spawns": 5,
+   "missions": 5,
+   "acts": [
+    "attend"
+   ],
+   "built": false,
+   "fallback": "duryodhana"
+  },
+  {
+   "id": "yuyutsu",
+   "name": "Yuyutsu",
+   "sex": "male",
+   "age": 48,
+   "spawns": 5,
+   "missions": 5,
+   "acts": [
+    "stately"
+   ],
+   "built": false,
+   "fallback": "bhima"
+  },
+  {
+   "id": "adhiratha",
+   "name": "Adhiratha",
+   "sex": "male",
+   "age": 70,
+   "spawns": 4,
+   "missions": 4,
+   "acts": [
+    "attend"
+   ],
+   "built": false,
+   "fallback": "drona"
+  },
+  {
+   "id": "purochana",
+   "name": "Purochana",
+   "sex": "male",
+   "age": 45,
+   "spawns": 4,
+   "missions": 4,
+   "acts": [
+    "stately"
+   ],
+   "built": false,
+   "fallback": "yudhishthira"
+  },
+  {
+   "id": "bhagadatta",
+   "name": "Bhagadatta",
+   "sex": "male",
+   "age": 90,
+   "spawns": 4,
+   "missions": 4,
+   "acts": [
+    "stately"
+   ],
+   "built": false,
+   "fallback": "kripa"
+  },
+  {
+   "id": "bhanumati",
+   "name": "Bhanumati, wife of Duryodhana",
+   "sex": "female",
+   "age": 40,
+   "spawns": 4,
+   "missions": 4,
+   "acts": [
+    "mourn",
+    "stately"
+   ],
+   "built": false,
+   "fallback": "p_vasanti"
+  },
+  {
+   "id": "o_ashvajit",
+   "name": "Ashvajit, captain of the horse escort (giver H)",
+   "sex": "male",
+   "age": 50,
+   "spawns": 4,
+   "missions": 3,
+   "acts": [
+    "hold_weapon"
+   ],
+   "built": false,
+   "fallback": "duryodhana"
+  },
+  {
+   "id": "ekalavya",
+   "name": "Ekalavya",
+   "sex": "male",
+   "age": 16,
+   "spawns": 3,
+   "missions": 3,
+   "acts": [
+    "idle",
+    "stately"
+   ],
+   "built": false,
+   "fallback": "p_bhanu"
+  },
+  {
+   "id": "p_sainik",
+   "name": "The Sainik (player names him)",
+   "sex": "male",
+   "age": 26,
+   "spawns": 3,
+   "missions": 2,
+   "acts": [
+    "idle",
+    "spear_guard"
+   ],
+   "built": true,
+   "fallback": "p_sainik"
+  },
+  {
+   "id": "o_w_singing_suta",
+   "name": "Ruru, the singing suta",
+   "sex": "male",
+   "age": 60,
+   "spawns": 3,
+   "missions": 3,
+   "acts": [
+    "attend"
+   ],
+   "built": false,
+   "fallback": "kripa"
+  },
+  {
+   "id": "o_sudatta",
+   "name": "Sudatta, gate steward (giver G)",
+   "sex": "male",
+   "age": 50,
+   "spawns": 3,
+   "missions": 3,
+   "acts": [
+    "attend"
+   ],
+   "built": false,
+   "fallback": "yudhishthira"
+  },
+  {
+   "id": "vikarna",
+   "name": "Vikarna",
+   "sex": "male",
+   "age": 46,
+   "spawns": 3,
+   "missions": 3,
+   "acts": [
+    "stately"
+   ],
+   "built": false,
+   "fallback": "bhima"
+  },
+  {
+   "id": "vrishasena",
+   "name": "Vrishasena, son of Karna",
+   "sex": "male",
+   "age": 26,
+   "spawns": 3,
+   "missions": 3,
+   "acts": [
+    "stately"
+   ],
+   "built": false,
+   "fallback": "duryodhana"
+  },
+  {
+   "id": "chitrasena",
+   "name": "Chitrasena the Gandharva",
+   "sex": "male",
+   "age": 35,
+   "spawns": 3,
+   "missions": 1,
+   "acts": [
+    "stately"
+   ],
+   "built": false,
+   "fallback": "duryodhana"
+  },
+  {
+   "id": "kichaka",
+   "name": "Kichaka",
+   "sex": "male",
+   "age": 40,
+   "spawns": 3,
+   "missions": 3,
+   "acts": [
+    "stately"
+   ],
+   "built": false,
+   "fallback": "bhima"
+  },
+  {
+   "id": "shikhandi",
+   "name": "Shikhandi",
+   "sex": "male",
+   "age": 44,
+   "spawns": 3,
+   "missions": 3,
+   "acts": [
+    "hold_bow",
+    "hold_weapon"
+   ],
+   "built": false,
+   "fallback": "yudhishthira"
+  },
+  {
+   "id": "kripi",
+   "name": "Kripi",
+   "sex": "female",
+   "age": 55,
+   "spawns": 2,
+   "missions": 2,
+   "acts": [
+    "attend",
+    "idle"
+   ],
+   "built": false,
+   "fallback": "p_vasanti"
+  },
+  {
+   "id": "satyajit",
+   "name": "Satyajit",
+   "sex": "male",
+   "age": 55,
+   "spawns": 2,
+   "missions": 2,
+   "acts": [
+    "hold_bow",
+    "stately"
+   ],
+   "built": false,
+   "fallback": "kripa"
+  },
+  {
+   "id": "o_dirghabahu",
+   "name": "Dirghabahu, captain of a visiting king (giver K)",
+   "sex": "male",
+   "age": 40,
+   "spawns": 2,
+   "missions": 2,
+   "acts": [
+    "spear_guard"
+   ],
+   "built": false,
+   "fallback": "arjuna"
+  },
+  {
+   "id": "maya",
+   "name": "Maya the builder",
+   "sex": "male",
+   "age": 55,
+   "spawns": 2,
+   "missions": 2,
+   "acts": [
+    "hammer"
+   ],
+   "built": false,
+   "fallback": "kripa"
+  },
+  {
+   "id": "sahadeva_magadha",
+   "name": "Sahadeva, son of Jarasandha",
+   "sex": "male",
+   "age": 30,
+   "spawns": 2,
+   "missions": 2,
+   "acts": [
+    "stately"
+   ],
+   "built": false,
+   "fallback": "arjuna"
+  },
+  {
+   "id": "o_w_horse_trader",
+   "name": "Paktha, horse trader from Gandhara",
+   "sex": "male",
+   "age": 45,
+   "spawns": 2,
+   "missions": 2,
+   "acts": [
+    "sell"
+   ],
+   "built": false,
+   "fallback": "arjuna"
+  },
+  {
+   "id": "shishupala",
+   "name": "Shishupala",
+   "sex": "male",
+   "age": 45,
+   "spawns": 2,
+   "missions": 2,
+   "acts": [
+    "stately"
+   ],
+   "built": false,
+   "fallback": "duryodhana"
+  },
+  {
+   "id": "kirmira",
+   "name": "Kirmira",
+   "sex": "male",
+   "age": 42,
+   "spawns": 2,
+   "missions": 2,
+   "acts": [
+    "stately"
+   ],
+   "built": false,
+   "fallback": "bhima"
+  },
+  {
+   "id": "o_bahu",
+   "name": "Bahu, captain of the Kuru cattle camp (giver S, Kaurava side)",
+   "sex": "male",
+   "age": 45,
+   "spawns": 2,
+   "missions": 2,
+   "acts": [
+    "hold_weapon"
+   ],
+   "built": true,
+   "fallback": "o_bahu"
+  },
+  {
+   "id": "susharma",
+   "name": "Susharma",
+   "sex": "male",
+   "age": 55,
+   "spawns": 2,
+   "missions": 2,
+   "acts": [
+    "hold_bow",
+    "stately"
+   ],
+   "built": false,
+   "fallback": "kripa"
+  },
+  {
+   "id": "uluka",
+   "name": "Uluka, son of Shakuni",
+   "sex": "male",
+   "age": 35,
+   "spawns": 2,
+   "missions": 2,
+   "acts": [
+    "stately"
+   ],
+   "built": false,
+   "fallback": "yudhishthira"
+  },
+  {
+   "id": "iravan",
+   "name": "Iravan",
+   "sex": "male",
+   "age": 22,
+   "spawns": 2,
+   "missions": 2,
+   "acts": [
+    "stately"
+   ],
+   "built": false,
+   "fallback": "duryodhana"
+  },
+  {
+   "id": "alambusha",
+   "name": "Alambusha",
+   "sex": "male",
+   "age": 35,
+   "spawns": 2,
+   "missions": 2,
+   "acts": [
+    "stately"
+   ],
+   "built": false,
+   "fallback": "yudhishthira"
+  },
+  {
+   "id": "ghatotkacha",
+   "name": "Ghatotkacha",
+   "sex": "male",
+   "age": 32,
+   "spawns": 2,
+   "missions": 2,
+   "acts": [
+    "hold_weapon",
+    "stately"
+   ],
+   "built": false,
+   "fallback": "bhima"
+  },
+  {
+   "id": "shveta",
+   "name": "Shveta, son of Virata",
+   "sex": "male",
+   "age": 25,
+   "spawns": 2,
+   "missions": 2,
+   "acts": [
+    "hold_weapon"
+   ],
+   "built": false,
+   "fallback": "duryodhana"
+  },
+  {
+   "id": "abhimanyu",
+   "name": "Abhimanyu",
+   "sex": "male",
+   "age": 16,
+   "spawns": 2,
+   "missions": 2,
+   "acts": [
+    "stately"
+   ],
+   "built": false,
+   "fallback": "p_bhanu"
+  },
+  {
+   "id": "subhadra",
+   "name": "Subhadra",
+   "sex": "female",
+   "age": 40,
+   "spawns": 2,
+   "missions": 2,
+   "acts": [
+    "mourn",
+    "stately"
+   ],
+   "built": false,
+   "fallback": "p_vasanti"
+  },
+  {
+   "id": "ekachakra_brahmin",
+   "name": "The brahmin of Ekachakra",
+   "sex": "male",
+   "age": 50,
+   "spawns": 1,
+   "missions": 1,
+   "acts": [
+    "attend"
+   ],
+   "built": false,
+   "fallback": "yudhishthira"
+  },
+  {
+   "id": "baka",
+   "name": "Baka",
+   "sex": "male",
+   "age": 40,
+   "spawns": 1,
+   "missions": 1,
+   "acts": [
+    "stately"
+   ],
+   "built": false,
+   "fallback": "arjuna"
+  },
+  {
+   "id": "jarasandha",
+   "name": "Jarasandha",
+   "sex": "male",
+   "age": 60,
+   "spawns": 1,
+   "missions": 1,
+   "acts": [
+    "stately"
+   ],
+   "built": false,
+   "fallback": "kripa"
+  },
+  {
+   "id": "dhrishtaketu",
+   "name": "Dhrishtaketu",
+   "sex": "male",
+   "age": 30,
+   "spawns": 1,
+   "missions": 1,
+   "acts": [
+    "stately"
+   ],
+   "built": false,
+   "fallback": "arjuna"
+  },
+  {
+   "id": "indra_brahmin",
+   "name": "The begging brahmin (Indra in disguise)",
+   "sex": "male",
+   "age": 60,
+   "spawns": 1,
+   "missions": 1,
+   "acts": [
+    "attend"
+   ],
+   "built": false,
+   "fallback": "drona"
+  },
+  {
+   "id": "radha",
+   "name": "Radha, foster mother of Karna",
+   "sex": "female",
+   "age": 65,
+   "spawns": 1,
+   "missions": 1,
+   "acts": [
+    "idle"
+   ],
+   "built": false,
+   "fallback": "p_vasanti"
+  },
+  {
+   "id": "shatanika",
+   "name": "Shatanika, son of Draupadi and Nakula",
+   "sex": "male",
+   "age": 21,
+   "spawns": 1,
+   "missions": 1,
+   "acts": [
+    "hold_bow"
+   ],
+   "built": false,
+   "fallback": "yudhishthira"
+  },
+  {
+   "id": "jimuta",
+   "name": "Jimuta the wrestler",
+   "sex": "male",
+   "age": 30,
+   "spawns": 1,
+   "missions": 1,
+   "acts": [
+    "wrestle"
+   ],
+   "built": false,
+   "fallback": "duryodhana"
+  },
+  {
+   "id": "shrutayu_kalinga",
+   "name": "Shrutayu, king of Kalinga",
+   "sex": "male",
+   "age": 50,
+   "spawns": 1,
+   "missions": 1,
+   "acts": [
+    "hold_weapon"
+   ],
+   "built": false,
+   "fallback": "arjuna"
+  },
+  {
+   "id": "vasudeva_elder",
+   "name": "Vasudeva (Anakadundubhi), father of Krishna",
+   "sex": "male",
+   "age": 85,
+   "spawns": 1,
+   "missions": 1,
+   "acts": [
+    "idle"
+   ],
+   "built": false,
+   "fallback": "kripa"
+  },
+  {
+   "id": "rukmini",
+   "name": "Rukmini",
+   "sex": "female",
+   "age": 45,
+   "spawns": 1,
+   "missions": 1,
+   "acts": [
+    "mourn"
+   ],
+   "built": false,
+   "fallback": "p_vasanti"
+  },
+  {
+   "id": "parikshit",
+   "name": "Parikshit",
+   "sex": "male",
+   "age": 36,
+   "spawns": 1,
+   "missions": 1,
+   "acts": [
+    "stately"
+   ],
+   "built": false,
+   "fallback": "yudhishthira"
+  },
+  {
+   "id": "babhruvahana",
+   "name": "Babhruvahana",
+   "sex": "male",
+   "age": 30,
+   "spawns": 1,
+   "missions": 1,
+   "acts": [
+    "stately"
+   ],
+   "built": false,
+   "fallback": "arjuna"
+  },
+  {
+   "id": "ulupi",
+   "name": "Ulupi",
+   "sex": "female",
+   "age": 30,
+   "spawns": 1,
+   "missions": 1,
+   "acts": [
+    "stately"
+   ],
+   "built": false,
+   "fallback": "p_vasanti"
+  },
+  {
+   "id": "chitrangada",
+   "name": "Chitrangada",
+   "sex": "female",
+   "age": 30,
+   "spawns": 1,
+   "missions": 1,
+   "acts": [
+    "stately"
+   ],
+   "built": false,
+   "fallback": "p_vasanti"
+  },
+  {
+   "id": "duhshala",
+   "name": "Duhshala",
+   "sex": "female",
+   "age": 44,
+   "spawns": 1,
+   "missions": 1,
+   "acts": [
+    "mourn"
+   ],
+   "built": false,
+   "fallback": "p_vasanti"
+  },
+  {
+   "id": "o_w_ascetic",
+   "name": "The wandering ascetic",
+   "sex": "male",
+   "age": 70,
+   "spawns": 1,
+   "missions": 1,
+   "acts": [
+    "pray"
+   ],
+   "built": false,
+   "fallback": "drona"
+  },
+  {
+   "id": "o_w_gambler",
+   "name": "Kitava, the gambler",
+   "sex": "male",
+   "age": 40,
+   "spawns": 1,
+   "missions": 1,
+   "acts": [
+    "sit"
+   ],
+   "built": false,
+   "fallback": "bhima"
+  },
+  {
+   "id": "o_w_nishada_boy",
+   "name": "Shabara, the Nishada boy",
+   "sex": "male",
+   "age": 13,
+   "spawns": 1,
+   "missions": 1,
+   "acts": [
+    "play"
+   ],
+   "built": false,
+   "fallback": "p_bhanu"
+  }
+ ],
+ "ordinary": [
+  {
+   "id": "ord_spear_guard_male_adult",
+   "act": "spear_guard",
+   "sex": "male",
+   "age": "adult",
+   "mount": null,
+   "props": {
+    "R": "spear"
+   },
+   "spawns": 68,
+   "models": [
+    "doorkeeper",
+    "gandhara",
+    "guard",
+    "guard_captain",
+    "guard_chedi",
+    "guard_indraprastha",
+    "guard_kuru",
+    "guard_magadha",
+    "guard_night",
+    "guard_night_x2",
+    "guards_x2",
+    "herdsman",
+    "hill_warrior",
+    "hill_warrior_group",
+    "jailer",
+    "malava_foot_x10",
+    "panchala_guard",
+    "pandava_picket_x6",
+    "pragjyotisha_foot_x12",
+    "ravine_robber",
+    "s_doorkeeper",
+    "s_palace_guard",
+    "s_swordsman",
+    "spearman_village",
+    "trigarta_sentry_x6"
+   ],
+   "fallback": "o_bahu"
+  },
+  {
+   "id": "ord_idle_male_adult",
+   "act": "idle",
+   "sex": "male",
+   "age": "adult",
+   "mount": null,
+   "props": {},
+   "spawns": 58,
+   "models": [
+    "a_townsman",
+    "cart_drivers_x4",
+    "forest",
+    "gandhara",
+    "gossip_group_market",
+    "mahout",
+    "nishada_family",
+    "panchala_veteran",
+    "s_ashvapala",
+    "shmashana_keeper",
+    "spy",
+    "spy_townsman",
+    "stable_row_x12",
+    "townsman",
+    "townsman_rough",
+    "traveller"
+   ],
+   "fallback": "o_bahu"
+  },
+  {
+   "id": "ord_hold_weapon_male_adult",
+   "act": "hold_weapon",
+   "sex": "male",
+   "age": "adult",
+   "mount": null,
+   "props": {
+    "R": "sword"
+   },
+   "spawns": 58,
+   "models": [
+    "bandit",
+    "forest",
+    "forest_clan_warrior",
+    "forest_warriors_night_x16",
+    "gandharva",
+    "gandharva_band_x12",
+    "kaurava_footmen_fleeing_x30",
+    "kaurava_footmen_x16",
+    "kaurava_footmen_x3",
+    "kaurava_stragglers_x5",
+    "king_armoured",
+    "kuru_host_x60",
+    "madra_footmen_x16",
+    "matsya_host_x40",
+    "mugger",
+    "night",
+    "panchala_footmen_axes_x12",
+    "panchala_footmen_x16",
+    "panchala_loyalist",
+    "panchala_scout",
+    "panchala_scout_young",
+    "pandava_sentries_tired_x4",
+    "rakshasa_band_x8",
+    "ravine_robber_chief",
+    "ravine_robber_group"
+   ],
+   "fallback": "o_bahu"
+  },
+  {
+   "id": "ord_attend_male_adult",
+   "act": "attend",
+   "sex": "male",
+   "age": "adult",
+   "mount": null,
+   "props": {},
+   "spawns": 51,
+   "models": [
+    "attendant",
+    "attendant_ip",
+    "brahmin",
+    "camp_follower",
+    "camp_follower_ragged",
+    "camp_followers_x12",
+    "camp_people_x20",
+    "fleeing_people_drain",
+    "fleeing_people_waves",
+    "gandhara",
+    "groom",
+    "groom_gandhara",
+    "grooms_x6",
+    "kaurava_retainer",
+    "s_ashvapala",
+    "servant",
+    "servant_magadha",
+    "steward",
+    "students_x6",
+    "suta",
+    "suta_x4",
+    "suta_young",
+    "townsman_rough",
+    "trapped_people_drain"
+   ],
+   "fallback": "o_bahu"
+  },
+  {
+   "id": "ord_hold_weapon_male_old",
+   "act": "hold_weapon",
+   "sex": "male",
+   "age": "old",
+   "mount": null,
+   "props": {
+    "R": "sword"
+   },
+   "spawns": 43,
+   "models": [
+    "panchala_citizen_armed",
+    "s_padati",
+    "soldier",
+    "soldier_chedi",
+    "soldier_rough"
+   ],
+   "fallback": "o_armoury_master"
+  },
+  {
+   "id": "ord_stately_male_adult",
+   "act": "stately",
+   "sex": "male",
+   "age": "adult",
+   "mount": null,
+   "props": {},
+   "spawns": 32,
+   "models": [
+    "attendant",
+    "chamberlain",
+    "gandhara_prince",
+    "hill_lord",
+    "hill_prince_young",
+    "hill_warrior_young",
+    "king",
+    "king_minor",
+    "minister",
+    "naga_chief",
+    "prince",
+    "rakshasa",
+    "royal",
+    "steward",
+    "warrior_prince",
+    "young_warrior_anga"
+   ],
+   "fallback": "o_bahu"
+  },
+  {
+   "id": "ord_hold_weapon_male_adult_horse",
+   "act": "hold_weapon",
+   "sex": "male",
+   "age": "adult",
+   "mount": "horse",
+   "props": {
+    "R": "spear"
+   },
+   "spawns": 29,
+   "models": [
+    "gandhara_rider",
+    "horse_escort_x10",
+    "horse_escort_x12",
+    "horseman",
+    "horseman_group",
+    "sindhu_riders_x12",
+    "trigarta_riders_x10",
+    "trigarta_riders_x14",
+    "trigarta_riders_x16",
+    "trigarta_riders_x30"
+   ],
+   "fallback": "o_bahu"
+  },
+  {
+   "id": "ord_cheer_male_adult",
+   "act": "cheer",
+   "sex": "male",
+   "age": "adult",
+   "mount": null,
+   "props": {},
+   "spawns": 28,
+   "models": [
+    "arena_crowd",
+    "both_armies_watching_ring",
+    "citizens_coronation_x60",
+    "crowd_city",
+    "crowd_festival",
+    "crowd_magadha",
+    "fair_crowd",
+    "festive_crowd",
+    "festive_crowd_x30",
+    "naga_chief",
+    "panchala_citizen_armed",
+    "pilgrims_following",
+    "race_crowd",
+    "servant_crowd_x10",
+    "townsman_crowd",
+    "villager",
+    "villager_terai",
+    "villagers_group",
+    "villagers_x10",
+    "villagers_x6"
+   ],
+   "fallback": "o_bahu"
+  },
+  {
+   "id": "ord_herd_male_adult",
+   "act": "herd",
+   "sex": "male",
+   "age": "adult",
+   "mount": null,
+   "props": {
+    "R": "staff"
+   },
+   "spawns": 22,
+   "models": [
+    "abhira_herder",
+    "abhira_herdsmen_x40",
+    "carter",
+    "cowherds_x10",
+    "cowherds_x8",
+    "drunk_carter",
+    "farm_family_x3",
+    "farmer",
+    "farmer_poor",
+    "groom",
+    "herdsman",
+    "shepherd",
+    "stable_master",
+    "trigarta_drovers_x20"
+   ],
+   "fallback": "o_bahu"
+  },
+  {
+   "id": "ord_hold_bow_male_adult",
+   "act": "hold_bow",
+   "sex": "male",
+   "age": "adult",
+   "mount": null,
+   "props": {
+    "L": "bow"
+   },
+   "spawns": 18,
+   "models": [
+    "forest_tracker",
+    "guard_hill",
+    "hunters_nets_x3",
+    "huntsman_kuru",
+    "kaurava_archers_x10",
+    "levy_archer_x3",
+    "manipura_archers_x16",
+    "nishada_hunter_group",
+    "panchala_archer",
+    "panchala_archers_x8",
+    "pandava_archers_x10",
+    "sindhu_archers_x8",
+    "warrior"
+   ],
+   "fallback": "o_bahu"
+  },
+  {
+   "id": "ord_play_male_child",
+   "act": "play",
+   "sex": "male",
+   "age": "child",
+   "mount": null,
+   "props": {},
+   "spawns": 18,
+   "models": [
+    "abhira_boy",
+    "apprentice",
+    "boy_small",
+    "brahmin",
+    "child_herder",
+    "child_terai",
+    "child_town",
+    "children_x12",
+    "errand_boy",
+    "groom",
+    "infant_in_arms",
+    "padati_young",
+    "porter_boy",
+    "stable_boy",
+    "village_boy",
+    "warrior_young",
+    "water_carrier_young"
+   ],
+   "fallback": "p_bhanu"
+  },
+  {
+   "id": "ord_row_male_adult",
+   "act": "row",
+   "sex": "male",
+   "age": "adult",
+   "mount": null,
+   "props": {
+    "R": "pole"
+   },
+   "spawns": 17,
+   "models": [
+    "boatman",
+    "ferryman",
+    "fisherman",
+    "navika",
+    "porter"
+   ],
+   "fallback": "o_bahu"
+  },
+  {
+   "id": "ord_sell_male_adult",
+   "act": "sell",
+   "sex": "male",
+   "age": "adult",
+   "mount": null,
+   "props": {
+    "front": "basket"
+   },
+   "spawns": 15,
+   "models": [
+    "gandhara_townsman",
+    "garland_seller",
+    "merchant",
+    "merchant_fat",
+    "merchant_young",
+    "milk_seller",
+    "store_keeper",
+    "tally_clerk"
+   ],
+   "fallback": "o_bahu"
+  },
+  {
+   "id": "ord_hammer_male_adult",
+   "act": "hammer",
+   "sex": "male",
+   "age": "adult",
+   "mount": null,
+   "props": {
+    "R": "hammer",
+    "front": "anvil"
+   },
+   "spawns": 14,
+   "models": [
+    "artisan",
+    "smith",
+    "wheelwright"
+   ],
+   "fallback": "o_bahu"
+  },
+  {
+   "id": "ord_idle_female_adult",
+   "act": "idle",
+   "sex": "female",
+   "age": "adult",
+   "mount": null,
+   "props": {},
+   "spawns": 13,
+   "models": [
+    "townswoman",
+    "village_woman"
+   ],
+   "fallback": "p_vasanti"
+  },
+  {
+   "id": "ord_mourn_female_adult",
+   "act": "mourn",
+   "sex": "female",
+   "age": "adult",
+   "mount": null,
+   "props": {},
+   "spawns": 13,
+   "models": [
+    "kuru_widows_x12",
+    "kuru_widows_x8",
+    "village_woman",
+    "widow",
+    "widow_kuru_young",
+    "widows_anga_x2",
+    "widows_both_houses_x20",
+    "yadava_widows_x30"
+   ],
+   "fallback": "p_vasanti"
+  },
+  {
+   "id": "ord_pray_male_old",
+   "act": "pray",
+   "sex": "male",
+   "age": "old",
+   "mount": null,
+   "props": {},
+   "spawns": 12,
+   "models": [
+    "a_priest",
+    "ascetic",
+    "brahmin",
+    "guru",
+    "priest",
+    "priest_old",
+    "sages_x6",
+    "village_priest"
+   ],
+   "fallback": "o_armoury_master"
+  },
+  {
+   "id": "ord_mourn_male_adult",
+   "act": "mourn",
+   "sex": "male",
+   "age": "adult",
+   "mount": null,
+   "props": {},
+   "spawns": 12,
+   "models": [
+    "crowd_city_mourning",
+    "crowd_road_mourning",
+    "funeral_procession_x10",
+    "mourners_group",
+    "mourning_citizens_x30",
+    "mourning_citizens_x40",
+    "mourning_crowd",
+    "potter_young",
+    "sutas_mourning_x4"
+   ],
+   "fallback": "o_bahu"
+  },
+  {
+   "id": "ord_wounded_male_adult",
+   "act": "wounded",
+   "sex": "male",
+   "age": "adult",
+   "mount": null,
+   "props": {},
+   "spawns": 11,
+   "models": [
+    "archer_wounded_unarmed",
+    "artisan_hurt",
+    "bandit_hurt",
+    "courier_wounded",
+    "groom_young_burned",
+    "mahout_hurt",
+    "panchala_guard_wounded",
+    "survivors_burned_x8",
+    "suta_wounded"
+   ],
+   "fallback": "o_bahu"
+  },
+  {
+   "id": "ord_proclaim_male_adult",
+   "act": "proclaim",
+   "sex": "male",
+   "age": "adult",
+   "mount": null,
+   "props": {},
+   "spawns": 9,
+   "models": [
+    "herald",
+    "s_herald"
+   ],
+   "fallback": "o_bahu"
+  },
+  {
+   "id": "ord_idle_male_old",
+   "act": "idle",
+   "sex": "male",
+   "age": "old",
+   "mount": null,
+   "props": {},
+   "spawns": 9,
+   "models": [
+    "elder",
+    "forest_elder",
+    "townsman_old",
+    "village_elder"
+   ],
+   "fallback": "o_armoury_master"
+  },
+  {
+   "id": "ord_herd_male_old",
+   "act": "herd",
+   "sex": "male",
+   "age": "old",
+   "mount": null,
+   "props": {
+    "R": "staff"
+   },
+   "spawns": 9,
+   "models": [
+    "abhira_elder",
+    "cowherd_elder",
+    "herder_old"
+   ],
+   "fallback": "o_armoury_master"
+  },
+  {
+   "id": "ord_spear_guard_male_old",
+   "act": "spear_guard",
+   "sex": "male",
+   "age": "old",
+   "mount": null,
+   "props": {
+    "R": "spear"
+   },
+   "spawns": 8,
+   "models": [
+    "doorkeeper_old",
+    "gate_guard_old",
+    "jailer_old",
+    "old_guard",
+    "old_keykeeper",
+    "soldier"
+   ],
+   "fallback": "o_armoury_master"
+  },
+  {
+   "id": "ord_read_scroll_male_adult",
+   "act": "read_scroll",
+   "sex": "male",
+   "age": "adult",
+   "mount": null,
+   "props": {
+    "R": "scroll"
+   },
+   "spawns": 8,
+   "models": [
+    "courier",
+    "s_courier"
+   ],
+   "fallback": "o_bahu"
+  },
+  {
+   "id": "ord_hold_bow_male_adult_chariot",
+   "act": "hold_bow",
+   "sex": "male",
+   "age": "adult",
+   "mount": "chariot",
+   "props": {
+    "L": "bow"
+   },
+   "spawns": 7,
+   "models": [
+    "chariot_column_pandava",
+    "chief_chariot",
+    "kaurava_chariots_x6",
+    "panchala_chariot",
+    "panchala_chariots_x6"
+   ],
+   "fallback": "o_bahu"
+  },
+  {
+   "id": "ord_stately_male_old",
+   "act": "stately",
+   "sex": "male",
+   "age": "old",
+   "mount": null,
+   "props": {},
+   "spawns": 7,
+   "models": [
+    "herdsman_old",
+    "minister_old",
+    "naga_chief",
+    "old_chamberlain",
+    "steward"
+   ],
+   "fallback": "o_armoury_master"
+  },
+  {
+   "id": "ord_wrestle_male_adult",
+   "act": "wrestle",
+   "sex": "male",
+   "age": "adult",
+   "mount": null,
+   "props": {},
+   "spawns": 7,
+   "models": [
+    "wrestler",
+    "wrestler_champion",
+    "wrestler_heavy",
+    "wrestler_young",
+    "young_cowherd_wrestler"
+   ],
+   "fallback": "o_bahu"
+  },
+  {
+   "id": "ord_stately_female_adult",
+   "act": "stately",
+   "sex": "female",
+   "age": "adult",
+   "mount": null,
+   "props": {},
+   "spawns": 7,
+   "models": [
+    "maid_group",
+    "noble_lady",
+    "queen",
+    "s_queen_attendants"
+   ],
+   "fallback": "p_vasanti"
+  },
+  {
+   "id": "ord_carry_male_adult",
+   "act": "carry",
+   "sex": "male",
+   "age": "adult",
+   "mount": null,
+   "props": {
+    "R": "bundle"
+   },
+   "spawns": 6,
+   "models": [
+    "a_porter",
+    "nishada_tribute_bearers",
+    "porter"
+   ],
+   "fallback": "o_bahu"
+  },
+  {
+   "id": "ord_sell_female_adult",
+   "act": "sell",
+   "sex": "female",
+   "age": "adult",
+   "mount": null,
+   "props": {
+    "front": "basket"
+   },
+   "spawns": 6,
+   "models": [
+    "garland_seller",
+    "townswoman",
+    "village_woman"
+   ],
+   "fallback": "p_vasanti"
+  },
+  {
+   "id": "ord_drum_male_adult",
+   "act": "drum",
+   "sex": "male",
+   "age": "adult",
+   "mount": null,
+   "props": {
+    "front": "drum"
+   },
+   "spawns": 6,
+   "models": [
+    "cowherds_drums_x10",
+    "drum_keeper",
+    "drummer"
+   ],
+   "fallback": "o_bahu"
+  },
+  {
+   "id": "ord_wounded_male_old",
+   "act": "wounded",
+   "sex": "male",
+   "age": "old",
+   "mount": null,
+   "props": {},
+   "spawns": 6,
+   "models": [
+    "soldier_wounded",
+    "survivors_burned_x8",
+    "wounded_soldier_group_4"
+   ],
+   "fallback": "o_armoury_master"
+  },
+  {
+   "id": "ord_pray_male_adult",
+   "act": "pray",
+   "sex": "male",
+   "age": "adult",
+   "mount": null,
+   "props": {},
+   "spawns": 5,
+   "models": [
+    "brahmin",
+    "pilgrim",
+    "pilgrim_x3",
+    "pilgrims_x12"
+   ],
+   "fallback": "o_bahu"
+  },
+  {
+   "id": "ord_hold_torch_male_adult",
+   "act": "hold_torch",
+   "sex": "male",
+   "age": "adult",
+   "mount": null,
+   "props": {
+    "R": "torch"
+   },
+   "spawns": 5,
+   "models": [
+    "herdsman_torch_x3",
+    "pandava_pickets_torches_x4",
+    "sentry_torch",
+    "townsman_torch"
+   ],
+   "fallback": "o_bahu"
+  },
+  {
+   "id": "ord_sit_male_adult",
+   "act": "sit",
+   "sex": "male",
+   "age": "adult",
+   "mount": null,
+   "props": {},
+   "spawns": 5,
+   "models": [
+    "beggar_thin",
+    "brahmin_poor",
+    "gambler_smiling",
+    "mendicant"
+   ],
+   "fallback": "o_bahu"
+  },
+  {
+   "id": "ord_lie_male_adult",
+   "act": "lie",
+   "sex": "male",
+   "age": "adult",
+   "mount": null,
+   "props": {},
+   "spawns": 5,
+   "models": [
+    "stretcher",
+    "stretcher_pair",
+    "stretcher_pair_white_cloth"
+   ],
+   "fallback": "o_bahu"
+  },
+  {
+   "id": "ord_cheer_male_old",
+   "act": "cheer",
+   "sex": "male",
+   "age": "old",
+   "mount": null,
+   "props": {},
+   "spawns": 4,
+   "models": [
+    "soldier_chedi",
+    "soldier_crowd_x20",
+    "soldiers_watching_ring"
+   ],
+   "fallback": "o_armoury_master"
+  },
+  {
+   "id": "ord_tend_male_adult",
+   "act": "tend",
+   "sex": "male",
+   "age": "adult",
+   "mount": null,
+   "props": {},
+   "spawns": 4,
+   "models": [
+    "healer",
+    "physician"
+   ],
+   "fallback": "o_bahu"
+  },
+  {
+   "id": "ord_bound_male_old",
+   "act": "bound",
+   "sex": "male",
+   "age": "old",
+   "mount": null,
+   "props": {},
+   "spawns": 3,
+   "models": [
+    "captive_old_king",
+    "freed_old_king",
+    "kaurava_soldier_bound"
+   ],
+   "fallback": "o_armoury_master"
+  },
+  {
+   "id": "ord_cook_male_adult",
+   "act": "cook",
+   "sex": "male",
+   "age": "adult",
+   "mount": null,
+   "props": {
+    "front": "pots"
+   },
+   "spawns": 3,
+   "models": [
+    "potter",
+    "s_potter",
+    "townsman"
+   ],
+   "fallback": "o_bahu"
+  },
+  {
+   "id": "ord_hold_bow_male_old",
+   "act": "hold_bow",
+   "sex": "male",
+   "age": "old",
+   "mount": null,
+   "props": {
+    "L": "bow"
+   },
+   "spawns": 3,
+   "models": [
+    "soldier"
+   ],
+   "fallback": "o_armoury_master"
+  },
+  {
+   "id": "ord_play_female_child",
+   "act": "play",
+   "sex": "female",
+   "age": "child",
+   "mount": null,
+   "props": {},
+   "spawns": 2,
+   "models": [
+    "girl_small",
+    "village_woman"
+   ],
+   "fallback": "p_vasanti"
+  },
+  {
+   "id": "ord_cheer_female_adult",
+   "act": "cheer",
+   "sex": "female",
+   "age": "adult",
+   "mount": null,
+   "props": {},
+   "spawns": 2,
+   "models": [
+    "townswoman",
+    "townswoman_crowd"
+   ],
+   "fallback": "p_vasanti"
+  },
+  {
+   "id": "ord_bound_male_adult",
+   "act": "bound",
+   "sex": "male",
+   "age": "adult",
+   "mount": null,
+   "props": {},
+   "spawns": 2,
+   "models": [
+    "captive_kings_group",
+    "carter_bound"
+   ],
+   "fallback": "o_bahu"
+  },
+  {
+   "id": "ord_wash_female_adult",
+   "act": "wash",
+   "sex": "female",
+   "age": "adult",
+   "mount": null,
+   "props": {
+    "R": "cloth"
+   },
+   "spawns": 2,
+   "models": [
+    "washerwoman",
+    "washerwomen_x3"
+   ],
+   "fallback": "p_vasanti"
+  },
+  {
+   "id": "ord_drive_male_adult_chariot",
+   "act": "drive",
+   "sex": "male",
+   "age": "adult",
+   "mount": "chariot",
+   "props": {},
+   "spawns": 2,
+   "models": [
+    "suta_driver"
+   ],
+   "fallback": "o_bahu"
+  },
+  {
+   "id": "ord_sleep_male_old",
+   "act": "sleep",
+   "sex": "male",
+   "age": "old",
+   "mount": null,
+   "props": {},
+   "spawns": 2,
+   "models": [
+    "sleeping_soldiers_x30"
+   ],
+   "fallback": "o_armoury_master"
+  },
+  {
+   "id": "ord_sleep_male_adult",
+   "act": "sleep",
+   "sex": "male",
+   "age": "adult",
+   "mount": null,
+   "props": {},
+   "spawns": 2,
+   "models": [
+    "grooms_sleepy_x3",
+    "sentry_asleep"
+   ],
+   "fallback": "o_bahu"
+  },
+  {
+   "id": "ord_attend_male_old",
+   "act": "attend",
+   "sex": "male",
+   "age": "old",
+   "mount": null,
+   "props": {},
+   "spawns": 2,
+   "models": [
+    "suta_old"
+   ],
+   "fallback": "o_armoury_master"
+  },
+  {
+   "id": "ord_sell_male_old",
+   "act": "sell",
+   "sex": "male",
+   "age": "old",
+   "mount": null,
+   "props": {
+    "front": "basket"
+   },
+   "spawns": 1,
+   "models": [
+    "townsman_old"
+   ],
+   "fallback": "o_armoury_master"
+  },
+  {
+   "id": "ord_sit_male_old",
+   "act": "sit",
+   "sex": "male",
+   "age": "old",
+   "mount": null,
+   "props": {},
+   "spawns": 1,
+   "models": [
+    "townsman_old"
+   ],
+   "fallback": "o_armoury_master"
+  },
+  {
+   "id": "ord_tend_male_old",
+   "act": "tend",
+   "sex": "male",
+   "age": "old",
+   "mount": null,
+   "props": {},
+   "spawns": 1,
+   "models": [
+    "townsman_old"
+   ],
+   "fallback": "o_armoury_master"
+  },
+  {
+   "id": "ord_drum_male_old",
+   "act": "drum",
+   "sex": "male",
+   "age": "old",
+   "mount": null,
+   "props": {
+    "front": "drum"
+   },
+   "spawns": 1,
+   "models": [
+    "panchala_drummer_old"
+   ],
+   "fallback": "o_armoury_master"
+  },
+  {
+   "id": "ord_mourn_female_child",
+   "act": "mourn",
+   "sex": "female",
+   "age": "child",
+   "mount": null,
+   "props": {},
+   "spawns": 1,
+   "models": [
+    "camp_follower_woman_child"
+   ],
+   "fallback": "p_vasanti"
+  },
+  {
+   "id": "ord_wounded_male_adult_horse",
+   "act": "wounded",
+   "sex": "male",
+   "age": "adult",
+   "mount": "horse",
+   "props": {},
+   "spawns": 1,
+   "models": [
+    "rider_wounded"
+   ],
+   "fallback": "o_bahu"
+  },
+  {
+   "id": "ord_carry_pot_male_adult",
+   "act": "carry_pot",
+   "sex": "male",
+   "age": "adult",
+   "mount": null,
+   "props": {
+    "head": "pot"
+   },
+   "spawns": 1,
+   "models": [
+    "water_carrier_x2"
+   ],
+   "fallback": "o_bahu"
+  },
+  {
+   "id": "ord_pray_female_adult",
+   "act": "pray",
+   "sex": "female",
+   "age": "adult",
+   "mount": null,
+   "props": {},
+   "spawns": 1,
+   "models": [
+    "townswoman"
+   ],
+   "fallback": "p_vasanti"
+  },
+  {
+   "id": "ord_tend_female_old",
+   "act": "tend",
+   "sex": "female",
+   "age": "old",
+   "mount": null,
+   "props": {},
+   "spawns": 1,
+   "models": [
+    "midwife_old"
+   ],
+   "fallback": "p_vasanti"
+  }
+ ]
+}

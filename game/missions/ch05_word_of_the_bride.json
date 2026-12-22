@@ -334,6 +334,41 @@
           }
         }
       ],
+      "next": [ { "if": { "type": "flag", "flag": "ch05.followed_from_house", "equals": true }, "goto": "run_to_cart" }, { "goto": "home" } ]
+    },
+    {
+      "id": "run_to_cart",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_npc_task", "id": "gandhara_men", "task": "fight_player" },
+        { "do": "start_timer", "timer": "caught_at_steps", "seconds": 50 },
+        { "do": "play_dialogue", "conversation": "c_run_cart" },
+        {
+          "do": "show_hint",
+          "text": { "key": "hint.ch05w.run", "en": "Lose them in the lanes, then come back.", "hi": "गलियों में उन्हें छकाओ, फिर लौटो।" }
+        }
+      ],
+      "objectives": [
+        {
+          "id": "shake_them",
+          "type": "go_to",
+          "hud": { "key": "m.ch05w.o.shake", "en": "Gandhara men saw you! Lose them in the market", "hi": "गांधार वालों ने देख लिया! बाज़ार में छकाओ" },
+          "location": "loc_kampilya_market",
+          "radius_m": 15
+        }
+      ],
+      "fail": [
+        {
+          "id": "caught_at_steps",
+          "when": { "type": "timer_expired", "timer": "caught_at_steps" },
+          "reason": {
+            "key": "m.ch05w.f.caught",
+            "en": "Gandhara men caught Vidura's woman at the steps.",
+            "hi": "गांधार वालों ने घाट पर विदुर की स्त्री को पकड़ लिया।"
+          }
+        }
+      ],
+      "on_exit": [ { "do": "stop_timer", "timer": "caught_at_steps" }, { "do": "set_npc_task", "id": "gandhara_men", "task": "idle" } ],
       "next": "home"
     },
     {
@@ -897,6 +932,17 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_run_cart",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_s_spy",
+          "mood": "angry",
+          "text": { "key": "d.ch05w.run.1", "en": "The potters' lane woman! Take her to Kanaka!", "hi": "कुम्हारों की गली वाली औरत! कनक के पास ले चलो!" }
+        }
+      ]
     }
   ],
   "medals": [
@@ -948,6 +994,11 @@
         "flag": "ch05.kept_vidura_secret",
         "equals": true
       }
+    },
+    {
+      "id": "quiet_steps",
+      "text": { "key": "m.ch05w.medal.steps", "en": "Reach the cart unseen", "hi": "बिना दिखे गाड़ी तक पहुँचो" },
+      "check": { "type": "not", "of": [ { "type": "flag", "flag": "ch05.followed_from_house", "equals": true } ] }
     }
   ],
   "rewards": {
@@ -1054,5 +1105,8 @@
       "kind": "design",
       "note": "Vasanti following the prince, the dog, the Gandhara watchers, the cart, Sharada's question, the recited report and the water jar are our own invention. The narration is Vasanti's voice."
     }
-  ]
+  ],
+  "fail_tips": {
+    "caught_at_steps": { "key": "m.ch05_word_of_the_bride.tip.caught_at_steps", "en": "Run for the market at once.", "hi": "तुरंत बाज़ार की ओर दौड़ो।" }
+  }
 }
