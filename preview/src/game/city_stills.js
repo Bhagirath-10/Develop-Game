@@ -97,17 +97,12 @@ export function toolAt(id, rig, obj, use, out) {
 }
 export const TOOLS = ['fan', 'cloth', 'ware'];
 
-// fewer triangles over the same corners; what the simplifier cannot reach by its rules is reached without them
-function lighter(ix, F, tris, of) {
-  if (ix.length / 3 <= tris) return ix; let out = ix;
-  try {
-    const [l] = MeshoptSimplifier.simplify(ix, F, 3, tris * 3, 0.2, []); if (l && l.length) out = l; if (out.length / 3 <= tris * 1.18) return out;
-    // (part after part, so that skin, cloth and hair keep their own edges)
-    const by = new Map(); for (let t = 0; t < out.length; t += 3) { const k = of[out[t]]; let q = by.get(k); if (!q) by.set(k, (q = [])); q.push(out[t], out[t + 1], out[t + 2]); }
-    const all = [], share = (tris * 3) / out.length; for (const q of by.values()) { const a = new Uint32Array(q); if (q.length < 36) { all.push(...q); continue; } const [m] = MeshoptSimplifier.simplifySloppy(a, F, 3, null, Math.max(4, Math.round((q.length / 3) * share)) * 3, 1); for (const v of m && m.length ? m : a) all.push(v); }
-    out = new Uint32Array(all);
-  } catch { /* as it is */ }
-  return out;
+// fewer triangles over the same corners (over seams of the normals too: a blouse of many small pieces keeps its shape,
+// where the simplifier's own rules leave it whole and take the skirt away instead)
+function lighter(ix, F, tris) {
+  if (ix.length / 3 <= tris) return ix;
+  for (const flags of [['Permissive', 'Prune'], []]) try { const [l] = MeshoptSimplifier.simplify(ix, F, 3, tris * 3, 0.3, flags); if (l && l.length) return l; } catch { /* the plain way, or as it is */ }
+  return ix;
 }
 export const LOD_TRIS = [1250, 560, 260, 160], BONES = 34;
 const PARTS = 16, DEEP = /spine\.?00[56]|head|face|jaw|ear|eye/i, NECK = /spine\.?004|neck/i, boneName = (b) => (b.userData && b.userData.name) || b.name;
@@ -118,7 +113,7 @@ export function* makeKit(n) {
   // the parts nobody here ever wears are left out before anything is made lighter
   const probe = { skin: 1, shawl: true, beard: 'dark' }, dressed = { up: [1, 1, 1], lo: [1, 1, 1], hd: [1, 1, 1], woman, beard: 'dark', grey: false }, rgb = [0, 0, 0];
   const worn = runs.map((r) => runDress(r, probe, dressed, rgb) > 0), of = runs.of; const clean = []; for (let t = 0; t < full.length; t += 3) if (worn[of[full[t]]]) clean.push(full[t], full[t + 1], full[t + 2]);
-  const L = []; let ix = new Uint32Array(clean); for (const k of LOD_TRIS) { ix = lighter(ix, F0, k - 60, of); L.push(ix); yield; }
+  const L = []; let ix = new Uint32Array(clean); for (const k of LOD_TRIS) { ix = lighter(ix, F0, k - 60); L.push(ix); yield; }
   // the corners that are used, in a new order; parts: runs of the same cloth together
   const now = new Map(), order = []; for (const l of L) for (const v of l) if (!now.has(v)) { now.set(v, order.length); order.push(v); }
   const parts = [], partOf = runs.map((r, i) => { if (!worn[i]) return -1; let k = parts.findIndex((p) => p.r.mat === r.mat && p.r.c[0] === r.c[0] && p.r.c[1] === r.c[1]); if (k < 0 && parts.length >= PARTS - 5) k = 0; if (k < 0) { k = parts.length; parts.push({ r }); } return k; });

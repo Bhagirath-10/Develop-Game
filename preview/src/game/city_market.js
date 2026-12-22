@@ -74,9 +74,9 @@ export class Market {
   get step() { const L = this.C.o.looks || {}; return L.T && L.T.phone ? L.phoneStep || 0 : 0; }
   get phone() { const T = (this.C.o.looks || {}).T || {}; return !!T.phone; }
   // still people at most (the slow steps of the phone tier: fewer), full ones in their place, triangles
-  most() { return this.phone ? [96, 80, 44][this.step] ?? 80 : 96; }
+  most() { return this.phone ? [110, 96, 48][this.step] ?? 96 : 110; }
   fulls() { return this.phone ? [3, 2, 1][this.step] ?? 2 : 4; }
-  budget() { return this.phone ? [26000, 18000, 11000][this.step] ?? 18000 : 60000; }
+  budget() { return this.phone ? [26000, 21000, 11000][this.step] ?? 21000 : 60000; }
   // is there a market round him that these people serve?
   live() { return this.on && this.S && this.S.mesh && this.kits.size > 0 && this.sites.size > 0; }
   open() { return !R.isNight(this.C.hour()) && !/night/i.test(this.C.c.timeName ? this.C.c.timeName() || '' : ''); }
@@ -102,7 +102,7 @@ export class Market {
   }
 
   // the one mesh, in the far bodies' material (no shader of its own)
-  mesh(material) { this.S = new Stills({ people: this.phone ? 96 : 110, things: 80, tris: this.phone ? 34000 : 80000, shadows: !crowd.on, material }); let top = this.C.world.root; while (top.parent) top = top.parent; top.add(this.S.mesh); this.S.mesh.visible = false; }
+  mesh(material) { this.S = new Stills({ people: 110, things: 80, tris: this.phone ? 34000 : 80000, shadows: !crowd.on, material }); let top = this.C.world.root; while (top.parent) top = top.parent; top.add(this.S.mesh); this.S.mesh.visible = false; }
 
   // ---------------------------------------------------------------- the stalls round him
   wide(site, a, z) { const c = Math.cos(site.yaw), s = Math.sin(site.yaw); return [site.x + a * c + z * s, site.y + a * s - z * c]; }     // (his own frame -> world metres: x east, y north)
@@ -153,9 +153,9 @@ export class Market {
     if (site.seller) this.person(site, 'seller', site.seller, type);
     if (site.mat) { const pots = r() < 0.35, m = this.person(site, 'mat', { ...site.mat, seat: 0.02 }, pots ? 'stall_pottery' : 'stall_vegetables'); if (m) this.thing(site, pots ? 'matpots' : 'mat', site.mat.x, site.mat.y, m.g, m.yaw, pots ? [pick(COVERS), CLAY, pick([COPPER, [0.17, 0.15, 0.13]])] : [pick(COVERS), CANE, pick(VEG), pick(VEG), pick(VEG)]); }
     // the buyers: none, one, or two or three together
-    const busy = R.density(this.C.hour()), k = r() < 0.2 + 0.4 * (1 - busy) ? 0 : r() < 0.36 ? 1 : r() < 0.62 ? 2 : 3; const spots = this.spots(site); for (let i = 0; i < k && i < spots.length; i++) this.person(site, 'buyer', spots[i], type, i);
+    const busy = R.density(this.C.hour()), k = r() < 0.14 + 0.45 * (1 - busy) ? 0 : r() < 0.3 ? 1 : r() < 0.6 ? 2 : 3; const spots = this.spots(site); for (let i = 0; i < k && i < spots.length; i++) this.person(site, 'buyer', spots[i], type, i);
     // two or three who have met, further out: they talk (the middle of the street stays free, ten metres of it)
-    if (r() < (site.land ? 0.2 : 0.42) * busy) { const a = rnd(-1.6, 1.6), z = rnd(3.7, 4.5), k3 = r() < 0.6 ? 2 : 3, t0 = rnd(0, TAU); for (let i = 0; i < k3; i++) { const t = t0 + (i * TAU) / k3, [x, y] = this.wide(site, a + Math.cos(t) * 0.52, z + Math.sin(t) * 0.52), [mx, my] = this.wide(site, a, z); if (this.room(site.t, x, y, site.x, site.y) < 0.35 || this.crowdedAt(x, y, 0.6) || this.traders(x, y, 3) || (site.land && !this.free(x, y))) continue; this.person(site, 'buyer', { x, y, yaw: Math.atan2(mx - x, y - my), kind: 'friend' }, type, i); } }
+    if (r() < (site.land ? 0.25 : 0.6) * busy) { const a = rnd(-1.6, 1.6), z = rnd(3.7, 4.5), k3 = r() < 0.6 ? 2 : 3, t0 = rnd(0, TAU); for (let i = 0; i < k3; i++) { const t = t0 + (i * TAU) / k3, [x, y] = this.wide(site, a + Math.cos(t) * 0.52, z + Math.sin(t) * 0.52), [mx, my] = this.wide(site, a, z); if (this.room(site.t, x, y, site.x, site.y) < 0.35 || this.crowdedAt(x, y, 0.6) || this.traders(x, y, 3) || (site.land && !this.free(x, y))) continue; this.person(site, 'buyer', { x, y, yaw: Math.atan2(mx - x, y - my), kind: 'friend' }, type, i); } }
     void S;
   }
   // the places before the goods
@@ -239,7 +239,7 @@ export class Market {
   }
   runFrom(p, x, y) {
     const C = this.C, dx = p.x - x, dy = p.y - y, d = R.hyp(dx, dy) || 1, a0 = Math.atan2(dx / d, dy / d), out = [p.site.x + (p.x - p.site.x) * 1.7, p.site.y + (p.y - p.site.y) * 1.7];
-    for (const far of [19, 13, 8]) for (const da of [0, 0.5, -0.5, 1, -1, 1.5, -1.5]) { const q = [p.x + Math.sin(a0 + da) * far, p.y + Math.cos(a0 + da) * far]; for (const path of [[q], [out, q]]) { let ax = p.x, ay = p.y, ok = true; for (const s of path) { if (!this.clearWay(p, ax, ay, s[0], s[1], false)) { ok = false; break; } ax = s[0]; ay = s[1]; } if (ok && !this.crowdedAt(q[0], q[1], 0.7)) { this.send(p, path.map((s) => [s[0], s[1]]), rnd(3.9, 4.8), 'flee'); return true; } } }
+    for (const far of [19, 13, 8]) for (const da of [0, 0.5, -0.5, 1, -1, 1.5, -1.5]) { const q = [p.x + Math.sin(a0 + da) * far, p.y + Math.cos(a0 + da) * far]; for (const path of [[q], [out, q]]) { let ax = p.x, ay = p.y, ok = true; for (const s of path) { if (!this.clearWay(p, ax, ay, s[0], s[1], false)) { ok = false; break; } ax = s[0]; ay = s[1]; } if (ok && !this.crowdedAt(q[0], q[1], 0.7)) { if (!p.away && p.mode === 'post' || !p.trail) p.trail = []; p.trail.push([p.x, p.y]); for (const s of path.slice(0, -1)) p.trail.push(s); this.send(p, path.map((s) => [s[0], s[1]]), rnd(3.9, 4.8), 'flee'); return true; } } }
     void C; return false;
   }
 
@@ -288,7 +288,9 @@ export class Market {
       const cd = R.hyp(p.x - cx, p.y - cy), seen = p.seen;
       if ((seen || p.n || p.mode !== 'post') && !this.paused) { this.live1(p, dt); this.look(p, dt, hx, hy, dh); if (p.yawTo !== undefined && p.mode === 'post' && !p.n) { const d = wrap(p.yawTo - p.yaw); p.yaw += clamp(d, -3 * dt, 3 * dt); if (Math.abs(d) < 0.01) p.yawTo = undefined; } }
       // a fight is over: he walks back to where he stood
-      if (p.away && p.mode === 'post') { const free = !this.people.some((q) => q !== p && Math.abs(q.x - p.homeX) < 0.5 && Math.abs(q.y - p.homeY) < 0.5); p.away = false; if (free && this.clearWay(p, p.x, p.y, p.homeX, p.homeY, false)) this.send(p, [[p.homeX, p.homeY]], 1.2, 'back'); else { p.homeX = p.x; p.homeY = p.y; p.lost = true; } }
+      if (p.away && p.mode === 'post') { const free = !this.people.some((q) => q !== p && Math.abs(q.x - p.homeX) < 0.5 && Math.abs(q.y - p.homeY) < 0.5); p.away = false; const T = p.trail; if (free && this.clearWay(p, p.x, p.y, p.homeX, p.homeY, false)) this.send(p, [[p.homeX, p.homeY]], 1.2, 'back'); else if (free && T && T.length) this.send(p, [...T].reverse(), 1.2, 'back'); else p.astray = true; }
+      // (no way back: he stands where he is until nobody looks, then he is at his place again)
+      if (p.astray && p.mode === 'post' && !p.n && !seen && !this.sees(p.x, p.y) && !this.sees(p.homeX, p.homeY)) { p.astray = false; p.x = p.homeX; p.y = p.homeY; p.yaw = p.homeYaw; const g = C.world.heightAt(C.toScene(p.x, p.y, _p), false); if (g !== null) { p.g = g; p.z = g + p.seat; } }
       if (p.role === 'buyer' && p.mode === 'post' && !p.n && dh > 9 && seen && (p.strollT -= dt) < 0) { p.strollT = rnd(14, 45); if (p.tr >= 1 && this.C.gathered) this.stroll(p); }
       if (p.n) { const n = p.n, s = n.tl; p.lod = -1; S.set(p.x_, -1); if (s.mode === 'post' && !n.busy && !C.talking(n) && dh > rout && !s.walking && !(s.stumble > 0)) this.swapOut(p); else continue; }
       const hidden = p.hide || (talk && p.role === 'buyer' && (dh < 4.5 || cd < 3.5)) || (p.night === undefined && !p.site.open); if (hidden) { S.set(p.x_, -1); p.seen = false; continue; }
