@@ -21,6 +21,10 @@ import { makeChariot, makeHorse, CHARIOT } from './player/mount.js';
 import { rideRival, unrideRival } from './prop_looks.js';       // a race's rivals on chariots
 import { PlanCard } from './approach.js';      // the plan card of a mission's approaches (doc 18 MS9)
 import { drawCourse, removeCourse, laneShift } from './race_course.js';      // flags along a race's course, rivals in lanes
+import { Dangers } from './dangers.js';  // who comes and goes, burning wood that falls, a fire that comes after him
+import { plainProp } from './prop_plain.js';
+import { Tow } from './tow.js';          // a boat pulled along the bank (params.tow)
+import { Works } from './works.js';      // work with the hands: the pose and the bar (params.activity)
 import { Loads } from './loads.js';      // loading by hand: one jar at a time (params.carry_to)
 import { stepDownForFight } from './fight_on_foot.js';      // off the chariot for a fight on foot
 import { wallBetween } from './player/sight.js';      // no blow through a wall (doc 21 C3)
@@ -79,7 +83,7 @@ export class MissionWorld {
     this.g = game;
     this.gaps = { places: {}, characters: {}, props: {}, systems: {}, notes: [] };
     this.pickups = []; this.mg = null; this.race = null; this.boards = []; this.cuts = []; this.dark = null;
-    this.plan = new PlanCard(game); this.loads = new Loads(this);
+    this.plan = new PlanCard(game); this.loads = new Loads(this); this.works = new Works(this); this.dangers = new Dangers(this); this.tow = new Tow(this);
     this.heroHp = 100; this.day = 1; this.vehicle = null; this.standIns = new Map();
     this.rigs = 0;
     const self = this;
@@ -412,8 +416,11 @@ export class MissionWorld {
     const g = this.g; const c = this.ctx; const n = d.count > 0 ? d.count : 1;
     const ents = this.entities(d.target).filter((x) => !(x.pickups && x.pickups.length));   // ch01's spent arrows pick themselves up
     if (this.entities(d.target).some((x) => x.pickups && x.pickups.length)) return;
-    const spots = [];
-    if (ents.length) {
+    const spots = [], end = P(d, 'trail_to') && this.entityPos(P(d, 'trail_to')), from = end && this.entityPos(P(d, 'trail_from')) || g.heroF0();
+    if (end) {      // params.trail_to: a trail of dropped things from the hero (or trail_from) to a place, the last one shortly before it
+      const way = flat(end).sub(flat(from)), L = Math.max(4, way.length() - (Number(P(d, 'short_m')) || 9)); way.normalize(); const side = V(way.z, 0, -way.x);
+      for (let i = 1; i <= n; i++) spots.push({ pos: g.free(from.clone().addScaledVector(way, L * i / n).addScaledVector(side, i < n ? Math.sin(i * 2.7) * Math.min(4, L * 0.05) : 0), 6, 0.6), itemId: d.target.startsWith('item_') ? d.target : null, entityId: ents[0] && ents[0].id, tag: d.target, trail: P(d, 'trail_look') || 'heap' });
+    } else if (ents.length) {
       const per = Math.ceil(n / ents.length);
       for (const x of ents) for (let i = 0; i < per && spots.length < n; i++) spots.push({ pos: x.pos.clone().add(V(Math.sin(i * 2.4) * 0.8 * (i > 0), 0, Math.cos(i * 2.4) * 0.8 * (i > 0))), entityId: x.id, tag: x.localId });
     } else {
@@ -452,6 +459,7 @@ export class MissionWorld {
     const bar = /iron|bloom|ingot/.test(`${p.itemId || ''} ${p.tag || ''}`);       // iron looks like iron: a dark bar, not a glint
     const mesh = bar ? new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.12, 0.14), new THREE.MeshStandardMaterial({ color: 0x55504c, roughness: 0.6, metalness: 0.5 })) : new THREE.Mesh(new THREE.OctahedronGeometry(0.16, 0), new THREE.MeshBasicMaterial({ color: 0xfff2b0 }));
     this.g.onGround(p.pos); mesh.position.copy(p.pos).add(V(0, 0.35, 0)); this.g.root.add(mesh);
+    if (p.trail) { const m = plainProp(p.trail, null); m.position.copy(p.pos); this.g.root.remove(mesh); this.g.root.add(m); p.still = true; this.pickups.push({ ...p, mesh: m, taken: false }); return; }
     this.pickups.push({ ...p, mesh, taken: false });
   }
   updatePickups(t) {
@@ -826,6 +834,7 @@ export class MissionWorld {
   npcTask(n, hero, dt) {
     if (n.down || n.dead) { n.speed = 0; return true; }
     if (n.ai && n.ai(n, hero, dt)) return true;            // a person with a mind of his own (the town watch, player/heat.js)
+    if (n.round && this.dangers.round(n, dt)) return true;
     if (n.fetch) {
       if (flat(n.pos).distanceTo(flat(hero)) > 2.6) { n.speed = 0; n.faceTarget = hero.clone(); return true; }
       n.fetch = null; this.g.hud.toast(say(this.g.hud.lang, 'got_him'), 2.5);
@@ -921,7 +930,7 @@ export class MissionWorld {
   // ------------------------------------------------------------ every logic step
   update(dt, t) {
     const g = this.g; const hero = g.heroF0();
-    this.updateCut(dt); this.dropFarTalk(dt); this.loads.update(dt);
+    this.updateCut(dt); this.dropFarTalk(dt); this.loads.update(dt); this.works.update(dt); this.dangers.update(dt); this.tow.update(dt);
     if (this.ox && !g.runner.ctx) this.leaveCart();
     const seat = g.c.heroControls && (g.c.heroControls.mount.riding || g.c.heroControls.mount.driving);
     for (const n of g.npcs.values()) if (n.pace) this.paceCar(n, !!seat);

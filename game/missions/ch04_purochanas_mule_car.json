@@ -125,7 +125,7 @@
         { "do": "spawn_prop", "id": "obj_mule_car", "model": "mule_car_closed", "location": "loc_royal_storehouse" },
         { "do": "spawn_prop", "id": "obj_sealed_jars", "model": "jar_sealed_x6", "location": "loc_royal_storehouse" },
         { "do": "start_timer", "timer": "load_fast", "seconds": 85 },
-        { "do": "show_hint", "text": { "key": "hint.ch04_purochanas_mule_car.jars", "en": "The jars are heavy and slippery. Walk; a dropped jar breaks.", "hi": "घड़े भारी और फिसलन वाले हैं। चलो; गिरा घड़ा टूटता है।" } }
+        { "do": "show_hint", "text": { "key": "hint.ch04_purochanas_mule_car.jars", "en": "Take one jar at a time to the car. If you run, it slips.", "hi": "एक-एक घड़ा गाड़ी तक ले जाओ। दौड़ोगे तो फिसलेगा।" } }
       ],
       "objectives": [
         {
@@ -133,8 +133,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch04_purochanas_mule_car.o.load_jars",
-            "en": "Load the six sealed jars onto the mule car.",
-            "hi": "छह मुहरबंद घड़े खच्चर-गाड़ी पर लादो।"
+            "en": "Load the six sealed jars. Walk: they break if you run!",
+            "hi": "छह बंद घड़े लादो। चलो, दौड़ोगे तो टूटेंगे!"
           },
           "target": "obj_sealed_jars",
           "count": 6,
@@ -171,14 +171,16 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch04_purochanas_mule_car.o.to_varanavata",
-            "en": "Drive the mule car to Varanavata. Mind the jars on rough ground.",
-            "hi": "खच्चर-गाड़ी वारणावत ले चलो। ऊबड़-खाबड़ रास्ते पर घड़ों का ध्यान रखो।"
+            "en": "Drive the mule car to Varanavata. Go easy: the jars!",
+            "hi": "खच्चर-गाड़ी वारणावत ले चलो। सँभलकर: घड़े हैं!"
           },
           "location": "loc_varanavata",
           "radius_m": 30,
           "params": {
             "vehicle": "obj_mule_car",
-            "cargo_counter": "jars_broken"
+            "cargo_counter": "jars_broken",
+            "cut_to_m": 650,
+            "settle_s": 42
           }
         }
       ],
@@ -198,7 +200,8 @@
         {
           "do": "set_blip",
           "id": "loc_lac_house"
-        }
+        },
+        {"do": "spawn_prop", "id": "lac_house_big", "model": "lac_house_new", "location": "loc_lac_house"}
       ],
       "objectives": [
         {
@@ -206,14 +209,15 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch04_purochanas_mule_car.o.to_site",
-            "en": "Bring the car to the new house at the edge of the town.",
-            "hi": "गाड़ी को नगर के किनारे नए घर तक ले चलो।"
+            "en": "Bring the car to the new house outside the town.",
+            "hi": "गाड़ी को नगर के बाहर नए घर तक लाओ।"
           },
           "location": "loc_lac_house",
           "radius_m": 12,
           "params": {
             "cargo_counter": "jars_broken",
-            "vehicle": "obj_mule_car"
+            "vehicle": "obj_mule_car",
+            "cut_to_m": 130
           }
         },
         {
@@ -226,7 +230,8 @@
           },
           "show_blip": false,
           "params": {
-            "conversation": "c_site"
+            "conversation": "c_site",
+            "after": "to_site"
           }
         }
       ],
@@ -243,8 +248,8 @@
       "checkpoint": true,
       "on_enter": [
         { "do": "set_time", "hour": 20 },
-        { "do": "spawn_npc", "id": "thug_1", "npc": "npc_x_thug_knife", "model": "townsman_rough", "location": "loc_varanavata" },
-        { "do": "spawn_npc", "id": "thug_2", "npc": "npc_x_thug_club", "model": "townsman_rough", "location": "loc_varanavata" },
+        { "do": "spawn_npc", "id": "thug_1", "npc": "npc_x_thug_knife", "model": "townsman_rough", "location": "loc_lac_house" },
+        { "do": "spawn_npc", "id": "thug_2", "npc": "npc_x_thug_club", "model": "townsman_rough", "location": "loc_lac_house" },
         { "do": "set_npc_task", "id": "thug_1", "task": "fight_player" },
         { "do": "set_npc_task", "id": "thug_2", "task": "fight_player" },
         { "do": "play_dialogue", "conversation": "c_thugs" },
@@ -291,13 +296,15 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch04_purochanas_mule_car.o.back_home",
-            "en": "Drive back to the sutas' quarter of Hastinapura.",
-            "hi": "हस्तिनापुर के सूतों के मोहल्ले लौटो।"
+            "en": "Drive home to the sutas' quarter.",
+            "hi": "सूतों की बस्ती में घर लौटो।"
           },
           "location": "loc_suta_quarter",
           "radius_m": 15,
           "params": {
-            "vehicle": "obj_mule_car"
+            "vehicle": "obj_mule_car",
+            "cut_to_m": 260,
+            "settle_s": 4
           }
         },
         {
@@ -309,7 +316,8 @@
             "hi": "वसंती अश्वशाला में प्रतीक्षा कर रही है।"
           },
           "params": {
-            "conversation": "c_vasanti"
+            "conversation": "c_vasanti",
+            "after": "back_home"
           }
         }
       ],
@@ -505,7 +513,8 @@
             "key": "d.ch04_purochanas_mule_car.c_site.1",
             "en": "Unload here. The workmen will mix it into the plaster tonight.",
             "hi": "यहाँ उतारो। कारीगर आज रात इसे लेप में मिलाएँगे।"
-          }
+          },
+          "view": "lac_house_big"
         },
         {
           "speaker": "npc_s_takshan",

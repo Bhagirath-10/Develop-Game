@@ -37,16 +37,17 @@ void main() {
   if (kind > 0.5 && kind < 1.5) p.x += more.x * 0.35 * life * life;      // the wind takes the smoke
   float r = more.z + t * (kind < 0.5 ? 0.0 : 0.15) * (how.x - 0.5); vec2 q = position.xy * s * w; q.y *= kind < 0.5 ? 1.7 : 1.0;
   q = vec2(q.x * cos(r) - q.y * sin(r), q.x * sin(r) + q.y * cos(r));
+  if (kind < 0.5) p.y += s * w * 0.95;                        // a flame stands on the ground, it is not cut by it
   vec4 v = modelViewMatrix * vec4(p, 1.0); v.xy += q; gl_Position = projectionMatrix * v;
 }`;
 const FRAG = `
 precision mediump float; uniform sampler2D map; uniform float power; varying vec2 u; varying float life, kind, seed;
 void main() {
   float a = texture2D(map, u).a;
-  if (kind > 2.5) { float r = length(u * 2.0 - 1.0); float g = max(0.0, 1.0 - r); gl_FragColor = vec4(vec3(0.62, 0.22, 0.05) * g * g * power, 0.0); }
+  if (kind > 2.5) { float r = length(u * 2.0 - 1.0); float g = max(0.0, 1.0 - r); gl_FragColor = vec4(vec3(0.42, 0.14, 0.03) * g * g * power, 0.0); }
   else if (kind > 1.5) { float r = length(u * 2.0 - 1.0); gl_FragColor = vec4(vec3(1.0, 0.55, 0.15) * max(0.0, 1.0 - r) * (1.0 - life) * 1.6 * power, 0.0); }
   else if (kind > 0.5) { float k = a * smoothstep(0.0, 0.12, life) * (1.0 - life) * 0.5 * min(1.0, power + 0.4); vec3 c = mix(vec3(0.34, 0.13, 0.05), vec3(0.07, 0.065, 0.065), smoothstep(0.0, 0.3, life)); gl_FragColor = vec4(c * k, k); }
-  else { float k = a * smoothstep(0.0, 0.1, life) * (1.0 - life * life) * power; vec3 c = mix(vec3(1.0, 0.72, 0.28), vec3(0.95, 0.22, 0.03), smoothstep(0.05, 0.7, life + (1.0 - a) * 0.35)); gl_FragColor = vec4(c * k, k * 0.25); }
+  else { float k = a * smoothstep(0.0, 0.1, life) * (1.0 - life * life) * power; vec3 c = mix(vec3(1.0, 0.58, 0.16), vec3(0.86, 0.15, 0.02), smoothstep(0.0, 0.6, life + (1.0 - a) * 0.4)); gl_FragColor = vec4(c * k * 0.9, k * 0.55); }
 }`;
 // spots: [x, y, z, half width, half depth, height of the flames, share]; o: { flames, smoke, sparks, rise (m of smoke), glow: [[x, z, m]], power }
 export function makeFire(spots, o = {}) {

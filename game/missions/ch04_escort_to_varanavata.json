@@ -168,15 +168,18 @@
           "type": "escort",
           "hud": {
             "key": "m.ch04_escort_to_varanavata.o.escort",
-            "en": "Guard the carts of the sons of Pandu on the road west.",
-            "hi": "पश्चिम के रास्ते पर पांडु के पुत्रों की गाड़ियों की रक्षा करो।"
+            "en": "Guard the carts of the sons of Pandu on the road.",
+            "hi": "पांडु के पुत्रों की गाड़ियों की राह में रक्षा करो।"
           },
           "target": "obj_pandava_carts",
           "location": "loc_hindon_ford",
           "radius_m": 20,
           "params": {
             "max_gap_m": 40,
-            "road": "road_hastina_indraprastha"
+            "road": "road_hastina_indraprastha",
+            "cut_to_m": 110,
+            "settle_s": 42,
+            "start_at": "loc_hastinapura_west_gate"
           }
         },
         {
@@ -252,7 +255,8 @@
           "npc": "npc_a_townswoman",
           "model": "festive_crowd",
           "location": "loc_varanavata"
-        }
+        },
+        {"do": "spawn_prop", "id": "lac_house_big", "model": "lac_house_new", "location": "loc_lac_house"}
       ],
       "objectives": [
         {
@@ -260,14 +264,16 @@
           "type": "escort",
           "hud": {
             "key": "m.ch04_escort_to_varanavata.o.through_crowd",
-            "en": "The people of Varanavata pour out to greet the princes. Keep a lane open for the carts.",
-            "hi": "वारणावत के लोग राजकुमारों के स्वागत को उमड़ पड़े हैं। गाड़ियों के लिए रास्ता खुला रखो।"
+            "en": "The town pours out to greet them. Bring the carts to the house.",
+            "hi": "नगर स्वागत को उमड़ा है। गाड़ियाँ घर तक लाओ।"
           },
           "target": "obj_pandava_carts",
           "location": "loc_lac_house",
           "radius_m": 15,
           "params": {
-            "crowd_push": true
+            "crowd_push": true,
+            "cut_to_m": 130,
+            "settle_s": 14
           }
         }
       ],
@@ -312,7 +318,8 @@
           },
           "show_blip": false,
           "params": {
-            "conversation": "c_smell"
+            "conversation": "c_smell",
+            "after": "carry_chest"
           }
         }
       ],
@@ -383,12 +390,12 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch04_escort_to_varanavata.o.meet",
-            "en": "At night, go to the festival ground without Purochana's men seeing you leave.",
-            "hi": "रात में, पुरोचन के आदमियों की नज़र से बचकर उत्सव के मैदान जाओ।"
+            "en": "It is night. Reach the festival ground unseen.",
+            "hi": "रात है। छिपकर मेले के मैदान तक पहुँचो।"
           },
           "location": "loc_pashupati_festival",
           "radius_m": 6,
-          "params": { "watchers": ["purochana_men", "tail"], "detect_meter_s": 2.0, "seen_flag": "ch04.followed_to_contact" }
+          "params": { "watchers": ["purochana_men", "tail"], "detect_meter_s": 2.0, "seen_flag": "ch04.followed_to_contact", "start_at": "loc_varanavata", "cut_to_m": 110, "sight_m": 24 }
         },
         {
           "id": "the_words",
@@ -400,7 +407,8 @@
           },
           "show_blip": false,
           "params": {
-            "conversation": "c_contact"
+            "conversation": "c_contact",
+            "after": "meet"
           }
         }
       ],
@@ -419,7 +427,7 @@
           "target": "obj_tail",
           "location": "loc_purochana_post",
           "radius_m": 8,
-          "params": { "catch_m": 3, "lost_flag": "ch04.tail_reached_purochana" }
+          "params": { "catch_m": 3, "lost_flag": "ch04.tail_reached_purochana", "head_start_m": 28, "lose_distance_m": 100 }
         }
       ],
       "fail": [
@@ -581,7 +589,8 @@
             "key": "d.ch04_escort_to_varanavata.c_smell.1",
             "en": "Welcome, sons of Pandu. The house is called Shiva, the blessed one. Every room is new.",
             "hi": "स्वागत है, पांडु के पुत्रो। इस भवन का नाम शिव है, कल्याणकारी। हर कक्ष नया है।"
-          }
+          },
+          "view": "lac_house_big"
         },
         {
           "speaker": "npc_yudhishthira",
@@ -599,7 +608,9 @@
             "key": "d.ch04_escort_to_varanavata.c_smell.3",
             "en": "Bhima. Smell the walls. Fat, and lac, and ghee. This house is made to burn.",
             "hi": "भीम। दीवारों को सूँघो। चर्बी, लाख और घी। यह घर जलने के लिए बना है।"
-          }
+          },
+          "view": "yudhishthira",
+          "view_m": 3.2
         },
         {
           "speaker": "npc_bhima",

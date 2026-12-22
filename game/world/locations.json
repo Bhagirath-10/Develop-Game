@@ -1118,7 +1118,7 @@
    "at": {
     "poi": "lac_house"
    },
-   "offset_m": [85, -45],
+   "offset_m": [46, -22],
    "kind": "field",
    "chapters": [4, 4],
    "note": "Between the house and the tunnel thicket. [DESIGN]"
@@ -2991,6 +2991,7 @@
     "poi": "lac_house"
    },
    "offset_m": [0, 0],
+   "clear_radius_m": 27,
    "kind": "house",
    "chapters": [4, 4],
    "note": "[EPIC]"
@@ -3756,7 +3757,7 @@
    "at": {
     "poi": "hindon_ford"
    },
-   "offset_m": [-90, -60],
+   "offset_m": [-130, -60],
    "kind": "river",
    "chapters": [4, 11],
    "note": "Side water where the boat is hidden. [DESIGN]"
@@ -5322,6 +5323,36 @@
   "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
  },
  {
+  "id": "loc_hindon_tow_start",
+  "name": {
+   "en": "Bank of the Hindon above the ford",
+   "hi": "घाट के ऊपर हिंडन का किनारा"
+  },
+  "at": {
+   "poi": "hindon_ford"
+  },
+  "offset_m": [-132, 115],
+  "kind": "river",
+  "chapters": [4, 4],
+  "clear_radius_m": 8,
+  "note": "Where the boat is pulled from: 175 m of bank to the reed bed. [DESIGN]"
+ },
+ {
+  "id": "loc_hindon_river_watch",
+  "name": {
+   "en": "River watch of the Hindon",
+   "hi": "हिंडन का नदी-पहरा"
+  },
+  "at": {
+   "poi": "hindon_ford"
+  },
+  "offset_m": [-122, 25],
+  "kind": "river",
+  "chapters": [4, 4],
+  "clear_radius_m": 8,
+  "note": "Halfway along that bank; the night watch walks down to the water here. [DESIGN]"
+ },
+ {
   "id": "loc_reed_bed_hindon_east",
   "name": {
    "en": "Reed bed by the Hindon ford, east side",
@@ -5330,7 +5361,7 @@
   "at": {
    "poi": "hindon_ford"
   },
-  "offset_m": [-58, -54],
+  "offset_m": [-98, -54],
   "kind": "river",
   "chapters": [4, 11],
   "clear_radius_m": 8,

@@ -146,6 +146,8 @@ export class Autopilot {
     }
     // opts.leave: objective types the test plays itself by touch (test_realplay.mjs: a fight, a drive)
     if (this.opts.leave && this.opts.leave.includes(o.def.type)) { this.why = `${o.def.id}: left to the test (${o.def.type})`; return; }
+    const D = g.sys.dangers, side = this.opts.honest && D.dodge(g.heroF0()); if (side) { this.travel(side, SPRINT, dt, 0.3, 'out of the red ring'); return; }
+    const hide = D.hide(g.heroF0()); if (hide) { this.travel(hide, SPEED.run, dt, 0.5, `${o.def.id}: he comes, out of his sight`); if (flat(hide).distanceTo(flat(g.heroF0())) < 0.6) g.state.speed = 0; return; }
     const fn = this['do_' + o.def.type];
     if (!fn) { this.why = `no autopilot for objective type ${o.def.type}`; this.note('unsupported:' + o.def.type, this.why); return; }
     fn.call(this, o, dt);
@@ -580,8 +582,10 @@ export class Autopilot {
     this.why = `${o.def.id}: waiting for the minigame ${o.def.minigame ?? P(o.def, 'kind')}`;
   }
   do_recite(o) { if (o.def.target && this.g.npcByMission(o.def.target)) this.near(o.def.target, 2.5, o.def.id); this.why = `${o.def.id}: reciting`; }
-  do_wait(o) {
+  do_wait(o, dt) {
     const d = o.def; const sys = this.g.sys;
+    if (d.location && (o.work || o.post.counts) && !o.playerNear(d.location, Math.min(2.5, o.post.r || 2.5))) { this.travel(this.posOf(d.location), this.speedFor(o), dt, 1.5, `${d.id}: to the place`); return; }
+    this.g.state.speed = 0;
     const hero = P(d, 'switch_to'); if (hero && this.g.hub.world.heroId !== hero) sys.switchHero(hero);
     const days = Number(P(d, 'game_days')) || 0;
     if (days > 0 && this.ready('rest', 2)) { sys.restDay(); this.note('rest', 'wait game_days: the autopilot rests a day'); }

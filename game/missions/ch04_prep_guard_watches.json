@@ -120,13 +120,9 @@
           "id": "captain",
           "npc": "npc_s_palace_guard",
           "model": "guard_captain",
-          "location": "loc_purochana_post"
+          "location": "loc_varanavata"
         },
-        {
-          "do": "set_npc_task",
-          "id": "captain",
-          "task": "walk_to"
-        }
+        {"do": "spawn_prop", "id": "lac_house_big", "model": "lac_house_new", "location": "loc_lac_house"}
       ],
       "objectives": [
         {
@@ -134,8 +130,8 @@
           "type": "follow",
           "hud": {
             "key": "m.ch04_prep_guard_watches.o.tail",
-            "en": "Follow the guard captain on his round. Keep to the shadows and the crowds.",
-            "hi": "पहरे के नायक के चक्कर में उसका पीछा करो। छाया और भीड़ में रहो।"
+            "en": "Follow the captain on his round. He looks back: stand still.",
+            "hi": "सरदार के पीछे जाओ। वह मुड़े तो रुक जाओ।"
           },
           "target": "npc_s_palace_guard",
           "location": "loc_purochana_post",
@@ -145,7 +141,12 @@
             "min_gap_m": 10,
             "max_gap_m": 50,
             "detect_meter_s": 2.5,
-            "route": "round_of_the_house"
+            "route": "round_of_the_house",
+            "detect_flag": "ch04.vasanti_spotted",
+            "lead_m": 14,
+            "looks_back_s": 11,
+            "settle_s": 22,
+            "cut_to_m": 130
           }
         }
       ],
@@ -170,6 +171,7 @@
       "id": "eavesdrop",
       "checkpoint": true,
       "on_enter": [
+        {"do": "spawn_prop", "id": "guards_campfire", "model": "campfire", "location": "loc_purochana_post"},
         {
           "do": "spawn_npc",
           "id": "guards_fire",
@@ -194,11 +196,6 @@
           "location": "loc_purochana_post"
         },
         {
-          "do": "set_npc_task",
-          "id": "kanaka",
-          "task": "walk_to"
-        },
-        {
           "do": "show_hint",
           "text": {
             "key": "hint.ch04_prep_guard_watches.listen",
@@ -213,16 +210,21 @@
           "type": "wait",
           "hud": {
             "key": "m.ch04_prep_guard_watches.o.listen_fire",
-            "en": "Listen at the guards' fire while the watch changes.",
-            "hi": "पहरा बदलते समय रक्षकों की आग के पास सुनो।"
+            "en": "Listen at the guards' fire. When Kanaka comes, get away!",
+            "hi": "पहरेदारों की आग के पास सुनो। कनक आए तो दूर हट जाओ!"
           },
           "location": "loc_purochana_post",
-          "radius_m": 12,
+          "radius_m": 9,
           "params": {
             "half_seen_flag": "ch04.captain_half_seen",
-            "seconds": 45,
+            "seconds": 34,
             "stay_in_radius": true,
-            "stay_hidden": true
+            "stay_hidden": true,
+            "watchers": ["kanaka"],
+            "sight_m": 15,
+            "detect_meter_s": 1.6,
+            "detect_flag": "ch04.kanaka_saw_vasanti",
+            "comes_and_goes": {"who": "kanaka", "away_m": 30, "gone_s": 12, "stay_s": 5}
           }
         }
       ],
@@ -272,7 +274,8 @@
           "params": {
             "message_flag": "ch04.watch_words",
             "mistakes_counter": "mistakes",
-            "show_words_s": 0
+            "show_words_s": 0,
+            "cut_to_m": 70
           }
         }
       ],
