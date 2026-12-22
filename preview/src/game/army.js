@@ -31,6 +31,13 @@ const COLOUR = {
   sindhu: 0x7a5530, naga: 0x2d5a38, rakshasa: 0x2a2220, trigarta: 0x6a3570, vrishni: 0xcfb233, yadava: 0xcfb233, manipura: 0x4f86b8,
   kalinga: 0x9a4a2a, pragjyotisha: 0x6b6b30, kekaya: 0xb05a7a, dasyu: 0x4a4030,
 };
+// a fallen man lies on his back (his front, shield and spear up: nothing of him under the ground), along the way he
+// faced (heads and feet of the next ranks, not bodies across each other), turned a little; LIE: his back off the ground
+const LIE = 0.13, _q = new THREE.Quaternion(), _s = V(), _p = V(), _e = new THREE.Euler();
+function lying(m4, u) {
+  m4.decompose(_p, _q, _s); _e.setFromQuaternion(_q, 'YXZ');
+  return new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, _e.y + (u - 0.5) * 0.6 + (u > 0.8 ? Math.PI : 0), 0, 'YXZ'));
+}
 const STATES = new Set(['none', 'camp', 'form', 'advance', 'clash', 'push', 'hold', 'fall_back', 'rout', 'withdraw', 'night', 'fallen']);
 const FIGHTING = new Set(['clash', 'push', 'hold', 'fall_back']);
 // how many figures a tier draws at most (both sides together): the phone and its lighter steps far fewer
@@ -200,11 +207,14 @@ export class Army {
       for (const f of foot) put('foot', f.x, f.d, f.face !== undefined ? f.face : 0, Math.min(1, f.d / maxD));
       const camp = s.form === 'camp';
       const nc = this.counts.chariot[s.i]; this.ranges.chariot.push([at.chariot, nc]);
-      for (let k = 0; k < nc; k++) camp ? put('chariot', (r() - 0.5) * 140, 20 + r() * 70, r() * 6.28, 1) : put('chariot', (k - (nc - 1) / 2) * Math.max(9, (2 * W) / Math.max(1, nc)), -9 - (k % 2) * 4, 0, 0);
+      // chariots on the wings beyond the horse (two columns a side, their horses' heads behind the front rank), horsemen
+      // on the wings, elephants behind the foot: when two fronts meet only the foot press against each other (no figure
+      // of one side stands inside the other's)
+      for (let k = 0; k < nc; k++) { if (camp) { put('chariot', (r() - 0.5) * 140, 20 + r() * 70, r() * 6.28, 1); continue; } const sd = k % 2 ? 1 : -1, j = Math.floor(k / 2); put('chariot', sd * (W + 34 + (j % 2) * 5), 4 + Math.floor(j / 2) * 7, 0, 0.3); }
       const nh = this.counts.horse[s.i]; this.ranges.horse.push([at.horse, nh]);
-      for (let k = 0; k < nh; k++) { const sd = k % 2 ? 1 : -1, j = Math.floor(k / 2); put('horse', sd * (W + 14 + (j % 5) * 2.6), -4 + Math.floor(j / 5) * 3.4, 0, 0.2); }
+      for (let k = 0; k < nh; k++) { const sd = k % 2 ? 1 : -1, j = Math.floor(k / 2); put('horse', sd * (W + 14 + (j % 5) * 2.6), 4 + Math.floor(j / 5) * 3.4, 0, 0.2); }
       const ne = this.counts.elephant[s.i]; this.ranges.elephant.push([at.elephant, ne]);
-      for (let k = 0; k < ne; k++) camp ? put('elephant', (r() - 0.5) * 160, 40 + r() * 60, r() * 6.28, 1) : put('elephant', (k - (ne - 1) / 2) * Math.max(14, (2 * W) / Math.max(1, ne)) + 5, -2, 0, 0.1);
+      for (let k = 0; k < ne; k++) camp ? put('elephant', (r() - 0.5) * 160, 40 + r() * 60, r() * 6.28, 1) : put('elephant', (k - (ne - 1) / 2) * Math.max(14, (2 * W) / Math.max(1, ne)) + 5, maxD + 9, 0, 0.9);
       const nb = this.counts.banner[s.i]; this.ranges.banner.push([at.banner, nb]);
       for (let k = 0; k < nb; k++) { const f = foot[Math.floor(((k + 0.5) / nb) * foot.length)] || { x: 0, d: 0 }; put('banner', f.x + 0.8, Math.max(2, f.d * 0.35 + 3), 0, 0.4); }
       s.foot = foot.length; s.fallen = 0;
@@ -257,7 +267,7 @@ export class Army {
     else if (FIGHTING.has(st)) {
       const want = st === 'hold' ? (this.lineS ?? sH + 6) : st === 'push' ? sH + 14 + push : st === 'fall_back' ? sH - 4 : sH + 6 + push;
       this.lineS = this.lineS == null ? want : this.lineS + THREE.MathUtils.clamp(want - this.lineS, -2.5 * dt, 2.5 * dt);
-      sOwn = st === 'fall_back' ? this.lineS - 9 : this.lineS - 1; sFoe = this.lineS + 1;
+      sOwn = st === 'fall_back' ? this.lineS - 9 : this.lineS - 1.3; sFoe = this.lineS + 1.3;
       vOwn = vFoe = 3.2;
     } else if (st === 'rout') { sOwn = (this.lineS ?? sH) + 10; sFoe = F.D + 260; vFoe = 4; foe.turn = 1; }
     else if (st === 'withdraw') { sOwn = -70; sFoe = F.D + 70; own.turn = 1; foe.turn = 1; vOwn = vFoe = 1.2; }
@@ -313,8 +323,7 @@ export class Army {
       const p = V().setFromMatrixPosition(m4).add(s.off); p.y = this.g.ground(p) ?? p.y;
       // not in the hero's clearing (he would see a man drop out of nothing)
       if (flat(p).distanceTo(flat(this.g.heroF0())) < 8) continue;
-      const yaw = Math.random() * Math.PI * 2; const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2 * (Math.random() < 0.5 ? 1 : -1), yaw, 0, 'YXZ'));
-      m4.compose(p.add(V(0, 0.18, 0)), q, V(1, 1, 1)); m.setMatrixAt(i, m4);
+      m4.compose(p.add(V(0, LIE, 0)), lying(m4, Math.random()), V(1, 1, 1)); m.setMatrixAt(i, m4);
       Bt.setX(i, 1);
       m.instanceMatrix.addUpdateRange(i * 16, 16); m.instanceMatrix.needsUpdate = true;
       Bt.addUpdateRange(i * 4, 4); Bt.needsUpdate = true;
@@ -324,14 +333,14 @@ export class Army {
   // the field after the war: about half of each army lies where its array stood (once a mission)
   seedFallen() {
     const m = this.meshes.foot; if (!m) return; this.seeded = true;
-    const Bt = m.geometry.attributes.aB, m4 = new THREE.Matrix4(), p = V(), q = new THREE.Quaternion(), e = new THREE.Euler(), one = V(1, 1, 1);
+    const Bt = m.geometry.attributes.aB, m4 = new THREE.Matrix4(), p = V(), one = V(1, 1, 1);
     const r = rng(99);
     for (const s of this.sides) {
       const [i0, n] = this.ranges.foot[s.i];
       for (let i = i0; i < i0 + n; i++) {
-        if (Bt.getX(i) > 0.5 || r() > 0.55) continue;
-        m.getMatrixAt(i, m4); p.setFromMatrixPosition(m4); p.x += (r() - 0.5) * 3; p.z += (r() - 0.5) * 3; p.y = (this.g.ground(p) ?? p.y) + 0.18;
-        q.setFromEuler(e.set(Math.PI / 2 * (r() < 0.5 ? 1 : -1), r() * 6.28, 0, 'YXZ')); m4.compose(p, q, one); m.setMatrixAt(i, m4);
+        if (Bt.getX(i) > 0.5 || r() > 0.4) continue;
+        m.getMatrixAt(i, m4); p.setFromMatrixPosition(m4); p.x += (r() - 0.5) * 0.5; p.z += (r() - 0.5) * 0.5; p.y = (this.g.ground(p) ?? p.y) + LIE;
+        m4.compose(p, lying(m4, r()), one); m.setMatrixAt(i, m4);
         Bt.setX(i, 1); s.fallen++;
       }
     }

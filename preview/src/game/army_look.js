@@ -124,8 +124,8 @@ if (aPart > 2.5 && aPart < 3.5) {
 }
 if (aPart > 3.5) transformed.x += sin(uTime * 3.2 + transformed.z * 2.5 + ph) * 0.12 * (-transformed.z) * alive;
 // the front ranks in a fight press in and give way; the cheer jumps
-transformed.z += fight * front * sin(uTime * 1.3 + ph * 2.0) * 0.7;
-transformed.x += fight * front * sin(uTime * 0.9 + ph * 5.0) * 0.4;
+transformed.z += fight * front * sin(uTime * 1.3 + ph * 2.0) * 0.45;
+transformed.x += fight * front * sin(uTime * 0.9 + ph * 5.0) * 0.3;
 transformed.y += (mode > 3.5 && mode < 4.5 ? abs(sin(uTime * 5.0 + ph)) * 0.18 : abs(sin(t)) * 0.05 * min(pace, 1.0)) * alive;
 if (turn > 0.5 && alive > 0.5) transformed.xz = -transformed.xz;`)
       .replace('#include <project_vertex>', `vec3 off = mix(uOff0, uOff1, side) * alive;
