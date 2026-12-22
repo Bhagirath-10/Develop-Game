@@ -241,6 +241,45 @@ async function run(name, opts) {
     await clear();
   }
 
+  // ---------------------------------------------------------------- 5b. a townsman between or beside the hero and his foe: the blows go to the foe
+  step('bystanders');
+  await home();
+  const by = await E(async () => {
+    const h = window.__preview.hero._h, g = h.game, tc = h.tactics; const V3 = h.state.pos.constructor;
+    const fwd = new V3(Math.sin(h.state.yaw), 0, Math.cos(h.state.yaw)), side = new V3(fwd.z, 0, -fwd.x);
+    const put = (n, scene) => { n.pos.copy(scene.clone().sub(g.root.position)); g.onGround(n.pos); n.obj.position.copy(n.pos); };
+    const foe = g.npcs.get(tc.testSpawn('bandit', 1.4, 0, 'test_by'));
+    const t1 = g.npcs.get(g.spawnNpc({ npcId: null, model: 'townsman', localId: 'test_by_town', entityId: 'test_by_town_a' }));
+    const t2 = g.npcs.get(g.spawnNpc({ npcId: null, model: 'townsman', localId: 'test_by_town', entityId: 'test_by_town_b' }));
+    for (let k = 0; k < 1200 && !(foe.loaded && t1.loaded && t2.loaded); k++) await new Promise((r) => setTimeout(r, 50));
+    window.__by = { foe: foe.id, t1: t1.id, t2: t2.id, at: { foe: h.state.pos.clone().addScaledVector(fwd, 1.4), t1: h.state.pos.clone().addScaledVector(fwd, 0.85).addScaledVector(side, 0.2), t2: h.state.pos.clone().addScaledVector(fwd, 0.9).addScaledVector(side, -0.75) }, put };
+    h.melee.log.length = 0; return { loaded: foe.loaded && t1.loaded && t2.loaded };
+  });
+  // ten real blows (a click, a tap of Strike); before each the three stand where they were (a blow pushes a man back)
+  const placeBy = () => E(() => { const h = window.__preview.hero._h, g = h.game, B = window.__by; const f = g.npcs.get(B.foe);
+    for (const k of ['foe', 't1', 't2']) { const n = g.npcs.get(B[k]); if (n) B.put(n, B.at[k]); }
+    if (f && f.tac) { f.tac.cd = 99; f.tac.state = 'circle'; f.tac.token = false; f.hp = f.maxHp = 9999; } g.sys.heroHp = 100; h.melee.flinch = 0; h.melee.lock = null; });
+  for (let i = 0; i < 10; i++) {
+    await placeBy(); await frames(1);
+    if (touch) { const b = await E(() => { const e = document.querySelector('#hero-ui .hc-btn[data-hc="attack"].on'); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }); if (b) await page.touchscreen.tap(b.x, b.y); }
+    else { await page.mouse.move(640, 360); await page.mouse.down(); await page.mouse.up(); }
+    for (let f = 0; f < 30; f++) { await frames(1); if (!(await E(() => !!window.__preview.hero._h.melee.attack))) break; }
+  }
+  const byLog = await E(() => window.__preview.hero._h.melee.log.slice());
+  const onFoe = byLog.filter((l) => /^hit test_by|^foe_/.test(l)).length, onTown = byLog.filter((l) => l.startsWith('innocent')).length;
+  check(`a townsman between and one beside the hero and his foe: ten ${touch ? 'taps of Strike' : 'clicks'} never strike a townsman`, by.loaded && onTown === 0 && onFoe >= 5, { onFoe, onTown, log: byLog.slice(-8) });
+  // with no foe near, a blow at a townsman is still a crime
+  const crime = await E(async () => {
+    const h = window.__preview.hero._h, g = h.game, B = window.__by; let seen = 0; const off = g.bus.on('Crime', (e) => { if (e.kind === 'strike_person') seen++; });
+    g.despawnNpc(B.foe); B.put(g.npcs.get(B.t1), B.at.t1); h.melee.log.length = 0; h.melee.attack = null; h.melee.flinch = 0;
+    h.melee.light(); for (let k = 0; k < 120 && h.melee.attack; k++) await new Promise((r) => setTimeout(r, 50));
+    if (typeof off === 'function') off();
+    return { seen, log: h.melee.log.slice(-3) };
+  });
+  check('with no foe near, a blow at a townsman still lands on him and is a crime', crime.seen >= 1 && crime.log.some((l) => l.startsWith('innocent')), crime);
+  await E(() => { const g = window.__preview.game._game, B = window.__by; for (const k of ['t1', 't2', 'foe']) if (g.npcs.has(B[k])) g.despawnNpc(B[k]); });
+  await clear();
+
   // ---------------------------------------------------------------- 6. the setting by the Settings screen (English and Hindi)
   step('settings');
   const pb = await E(() => { const b = document.querySelector('.ui-pausebtn'); if (!b) return null; const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
