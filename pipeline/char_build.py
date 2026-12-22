@@ -142,7 +142,7 @@ def charmorph_body(p):
 
 def build(p, out):
     import bpy
-    if E('BODY_BACKEND', 'charmorph') == 'mpfb':      # CC0 MakeHuman body through MPFB2 (body_mpfb.py)
+    if E('BODY_BACKEND', 'mpfb') == 'mpfb':      # CC0 MakeHuman body through MPFB2 (body_mpfb.py)
         import body_mpfb; body, rig = body_mpfb.make_body(p)
     else: body, rig = charmorph_body(p)
     # clothes and hair
