@@ -58,6 +58,7 @@ export class Room {
     const C = this.contract;
     this.send(p.id, { t: 'welcome', proto: R.PROTO, id: p.id, code: this.code, now: this.now(), hour: r2(this.hour), dev: this.dev, token: p.token, owner: this.owner, resume,
       you: { p: p.p, name: p.name, kingdom: p.kingdom, purse: p.purse, jaya: p.jaya, kirti: p.kirti, hp: p.hp, st: p.st, dnd: p.dnd,
+        running: C ? C.kind : null,
         work: C && C.team.has(p.id) ? { kind: C.kind, at: this.workAt(C.kind), wave: C.wave, of: C.of } : null },
       players: [...this.players.values()].filter((q) => !q.away || q === p).map((q) => ({ id: q.id, name: q.name, kingdom: q.kingdom, jaya: q.jaya })), venues: this.V });
   }
@@ -182,12 +183,13 @@ export class Room {
     return false;
   }
   travel(p, m) {
-    const to = row(this.spots, m.to); if (!to) return this.no(p.id, 'travel', 'where');
+    let to = row(this.spots, m.to); if (!to) return this.no(p.id, 'travel', 'where');
     if (p.st !== 'ok') return this.no(p.id, 'travel', 'down');
     // in a contract he may go straight to where it is (the start of the escort, the banyan, the festival ground)
     const own = this.contract && this.contract.team.has(p.id) && m.to === this.contract.kind && !p.duel;
     if (this.busy(p) && !own) return this.no(p.id, 'travel', 'busy');
-    const now = this.now(); if (now - p.travelT < MOVE.travelGapS * 1000) return this.no(p.id, 'travel', 'soon');
+    const now = this.now(); if (now - p.travelT < (own ? 2 : MOVE.travelGapS) * 1000) return this.no(p.id, 'travel', 'soon');
+    if (own && this.contract.cart) to = this.contract.cart.p;          // the carts have rolled on: to where they are
     p.travelT = now; p.placed = false; p.budget = 0;
     const a = this.rand() * Math.PI * 2;
     p.p = [r2(to[0] + Math.cos(a) * 3), r2(to[1] + Math.sin(a) * 3), p.p[2]];

@@ -77,6 +77,7 @@ export const Work = {
   strikeBandit(p, b, W, kind) {
     const C = this.contract, now = this.now();
     if (!C || !C.team.has(p.id)) return this.no(p.id, 'hit', 'not_team');
+    if (b.st === 'yielded' && now - b.outT < 1000) return this.no(p.id, 'hit', 'gone');       // the blow was on its way when he knelt
     if (b.st === 'yielded') { p.adharma++; C.adharma.set(p.id, (C.adharma.get(p.id) || 0) + 1); this.ev(p.id, 'adharma', { by: p.id, why: 'adharma_yielded' }); return this.no(p.id, 'hit', 'adharma_yielded'); }
     if (b.st !== 'fight') return this.no(p.id, 'hit', 'gone');
     const T = BANDITS[b.kind], heavy = kind === 'heavy';

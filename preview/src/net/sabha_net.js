@@ -142,16 +142,16 @@ export class SabhaNet {
     const t = m.now - (this.offset || 0);      // when it was, on this page's clock
     this.hour = m.hour; this.ack = m.ack; this.lastSnap = this.now(); this.snaps++;
     for (const r of m.ps) {
-      const [id, E, N, H, yaw, mv, w, dr, bk, hp, st, at] = r;
+      const [id, E, N, H, yaw, mv, w, dr, bk, hp, st, at, lo] = r;
       if (!this.buf.has(id)) this.buf.set(id, []);
-      const b = this.buf.get(id); b.push({ t, p: [E, N, H], yaw, mv, w, dr: !!dr, bk: !!bk, hp, st, at });
+      const b = this.buf.get(id); b.push({ t, p: [E, N, H], yaw, mv, w, dr: !!dr, bk: !!bk, hp, st, at, lo: !!lo });
       if (b.length > KEEP) b.shift();
     }
     const seen = new Set();
     for (const r of m.bs || []) {
-      const [id, E, N, H, yaw, hp, st, hitT] = r; seen.add(id);
+      const [id, E, N, H, yaw, hp, st, hitT, kind, act, actT] = r; seen.add(id);
       if (!this.bandits.has(id)) this.bandits.set(id, { id, buf: [] });
-      const b = this.bandits.get(id); b.hp = hp; b.st = st; b.hitT = hitT; b.buf.push({ t, p: [E, N, H], yaw }); if (b.buf.length > KEEP) b.buf.shift();
+      const b = this.bandits.get(id); b.hp = hp; b.st = st; b.hitT = hitT; b.kind = kind; b.act = act; b.actT = actT; b.buf.push({ t, p: [E, N, H], yaw }); if (b.buf.length > KEEP) b.buf.shift();
     }
     for (const id of [...this.bandits.keys()]) if (!seen.has(id)) this.bandits.delete(id);
     this.thing = m.th ? { p: [m.th[0], m.th[1]], hp: m.th[2], kind: m.th[3] } : null;

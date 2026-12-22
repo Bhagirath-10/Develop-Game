@@ -9,6 +9,7 @@ import { SabhaNet, readServer } from './sabha_net.js';
 import { sw } from './sabha_words.js';
 import * as R from '../../../server/sabha/rules.js';
 import { SabhaPeople } from './sabha_people.js';
+import { audio } from '../audio/audio.js';
 import { registerBlipKind } from '../ui/radar_kinds.js';
 import { activeProfile } from '../ui/profiles.js';
 
@@ -17,6 +18,7 @@ const HUD_S = 0.25;
 const SAVE = 'rathayuga.sabha';
 const RETRY_S = 2;                  // a dropped line: try again this often, for as long as the server holds the place (R.HOLD.s)
 const SILENT_S = 6;                 // the server speaks ten times a second: this long without a word (counted while the page runs) is a dead line
+const AGAIN_S = 20;                 // "Again" is offered this long after a bout, a race, the archery or the riddles
 const WALL_S = 0.5;                 // walls toward the players near, twice a second (doc 21 Q8)
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const el = (tag, cls, parent, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; };
@@ -34,7 +36,9 @@ export class SabhaPlay {
     this.acc = 0; this.hudAcc = 0; this.seq = 0; this.wallAcc = 0; this.walls = []; this.dnd = false; this.leaving = false; this.retry = null; this.atkSent = null; this.near = { t: 0, id: null };
     this.bout = null;           // { id, foe, kind, bout }
     this.ask = null;            // a challenge to answer { id, from, kind }
-    this.race = null; this.arch = null; this.work = null;
+    this.race = null; this.arch = null; this.work = null; this.riddle = null; this.again = null;      // again: { kind, to, till }, the same once more
+    this.call = null;           // others begin something he may join { kind, till }
+    this.push = null;           // the wrestler's blow that drives him back { v, t }
     this.me = { hp: 100, st: 'ok' }; this.purse = 0; this.jaya = 0;
     this.fixes = 0; this.lastFix = null; this.log = []; this.lines = [];
     this.prefs = this.loadPrefs();
@@ -91,6 +95,7 @@ export class SabhaPlay {
   wire() {
     const n = this.net;
     n.on('welcome', (m) => {
+      this.running = m.you.running || null;
       this.lastCode = m.code; this.lastUrl = this.net.url; if (m.token) this.savePrefs({ token: m.token, code: m.code });
       if (m.resume) {
         // back after a dropped line: where the server kept him, his purse, wins and work as they were
@@ -101,7 +106,7 @@ export class SabhaPlay {
         this.hudRoot.classList.add('on'); this.banner(this.w('back_me')); this.drawHud();
         return;
       }
-      this.log.push('welcome ' + m.code); this.bout = null; this.ask = null; this.race = null; this.arch = null; this.work = null; this.me = { hp: 100, st: 'ok' };
+      this.log.push('welcome ' + m.code); this.bout = null; this.ask = null; this.race = null; this.arch = null; this.work = null; this.riddle = null; this.again = null; this.me = { hp: 100, st: 'ok' }; this.drawRiddle();
       // the story waits while playing together: a mission running is left (its start can be played again)
       const r = this.g.runner;
       try { if (r && r.state === 'stage') { r.dialogue.stopAll(); r.quit(); this.g.hud.failScreen(null); this.g.failInfo = null; } } catch { /* none */ }
@@ -113,7 +118,7 @@ export class SabhaPlay {
       this.log.push('closed ' + e.code);
       this.people.dropAll();
       if (this.leaving || e.code === 4001) { this.clearWorld(); this.hudRoot.classList.remove('on'); if (e.code === 4001) this.toast(this.w('sent_away'), 4); return; }
-      this.bout = null; this.ask = null; this.drawAsk();
+      this.bout = null; this.ask = null; this.riddle = null; this.again = null; this.drawAsk(); this.drawRiddle();
       this.reconnect();
     });
     n.on('fix', (m) => {
@@ -135,22 +140,22 @@ export class SabhaPlay {
       case 'back': if (m.id !== me) this.toast(this.w('back', { name: m.name })); break;
       case 'dnd': this.dnd = m.on; break;
       case 'guard_broken': if (m.id === me) this.toast(this.w('guard_broken')); break;
-      case 'said': this.toast(this.w('said', { name: nm(m.id), w: R.WORDS[m.w] ? R.WORDS[m.w][this.lang()] : m.w }), 3); break;
+      case 'said': break;            // (shown over his head: sabha_people.js)
       case 'duel_ask': this.ask = { id: m.id, from: m.from, kind: m.kind }; this.drawAsk(); break;
       case 'duel_sent': this.toast(this.w('asked', { name: nm(m.to) })); break;
       case 'duel_no': this.toast(this.w('no_answer', { name: nm(m.by) })); break;
       case 'duel_on':
         if (m.a === me || m.b === me) {
-          this.bout = { id: m.id, foe: m.a === me ? m.b : m.a, kind: m.kind, bout: m.bout }; this.me.hp = 100; this.me.st = 'ok'; this.ask = null; this.drawAsk();
+          this.bout = { id: m.id, foe: m.a === me ? m.b : m.a, kind: m.kind, bout: m.bout, ring: m.ring, win: m.win || R.ROUNDS.win, wins: { [m.a]: 0, [m.b]: 0 }, n: 1, till: 0 }; this.again = null; this.me.hp = 100; this.me.st = 'ok'; this.ask = null; this.drawAsk();
           this.banner(this.w('bout_on'));
-          this.say('bout', 'line_bout', m.bout ? 'judge_drona' : null);
+          this.say('bout', m.ring ? 'line_ring' : 'line_bout', m.bout ? 'judge_drona' : null);
           // the bout's weapon in hand (wrestling: bare hands)
           const want = R.DUELS[m.kind].arms[0];
           this.arm(want);
         }
         break;
       case 'hit':
-        if (m.to === me) { this.me.hp = m.hp; this.flinch(); }
+        if (m.to === me) { this.me.hp = m.hp; this.flinch(); if (m.push) this.push = { v: m.push, t: 0 }; }
         this.h.sound(m.kind === 'kick' || this.weaponOf(m.by) === 'fists' ? 'punch' : this.weaponOf(m.by) === 'mace' ? 'thud' : 'cut');
         if (m.st === 'yielded') this.toast(this.w('yielded'));
         break;
@@ -158,6 +163,19 @@ export class SabhaPlay {
         if (m.to === me) { this.me.hp = m.hp; this.me.st = m.st; this.flinch(); if (m.st === 'down') this.banner(this.w('down')); }
         break;
       case 'hurt_thing': break;
+      case 'parry':
+        this.h.sound('parry');
+        if (m.to === me) this.toast(this.w('parry_me'), 1.2);
+        if (m.by === me) { this.h.melee.flinch = Math.max(this.h.melee.flinch, R.GUARD.stagS * 0.8); this.toast(this.w('parry_by'), 1.2); }
+        break;
+      case 'dodged': if (m.to === me) this.toast(this.w('dodged_me'), 1); break;
+      case 'round':
+        if (this.bout && this.bout.id === m.id) {
+          this.bout.wins = m.wins; this.bout.n = m.n; this.bout.till = this.net.serverNow() + m.s * 1000;
+          this.banner(this.w(m.win === me ? 'round_won' : 'round_lost')); if (m.why === 'ring') this.toast(this.w('out_of_ring', { name: nm(m.lose) }));
+        }
+        break;
+      case 'round_go': if (this.bout && this.bout.id === m.id) { this.bout.till = 0; this.me.hp = 100; this.me.st = 'ok'; this.banner(this.w('round_n', { n: m.n })); this.conch(); } break;
       case 'adharma': if (m.by !== me) this.toast(this.w('adharma_by', { name: nm(m.by) })); break;
       case 'come_back': this.banner(this.w('come_back', { n: Math.round(m.left) })); break;
       case 'take_arms': this.banner(this.w('take_arms', { n: Math.round(m.left) })); break;
@@ -174,37 +192,68 @@ export class SabhaPlay {
           if (m.why === 'laid_down') this.toast(this.w('laid_down', { name: nm(m.lose) }));
           if (m.why === 'time') this.toast(this.w('time_up'));
           if (m.win && m.bout) this.say('win', 'line_win', 'judge_drona');
+          if (['fall', 'yield', 'time', 'ring'].includes(m.why)) this.offerAgain('duel', this.bout.foe, m.kind);
           this.bout = null;
         }
         if (m.lose === me || m.win === me) setTimeout(() => { this.me.hp = 100; this.me.st = 'ok'; }, 4000);
         break;
       case 'sunset': this.banner(this.w('sunset')); this.say('sunset', 'line_sunset', 'judge_kripa'); this.bout = null; break;
       case 'sunrise': this.toast(this.w('sunrise')); break;
-      case 'race_lobby': if (m.ents.includes(me)) { this.race = { phase: 'lobby', ents: m.ents, cls: m.cls }; this.toast(this.w('race_lobby')); } break;
+      case 'race_lobby': if (m.ents.includes(me)) { this.race = { phase: 'lobby', ents: m.ents, cls: m.cls }; this.toast(this.w('race_lobby')); } else if (this.nearTo('race', 90)) this.invite('race'); break;
       case 'race_count': if (m.ents.includes(me)) { this.race = { phase: 'count', ents: m.ents, goAt: m.goAt, cls: m.cls }; this.say('race', 'line_race', 'judge_kripa'); } break;
       case 'race_go': if (this.race) { this.race.phase = 'run'; this.race.post = false; this.banner(this.w('race_go')); this.g.hud.setBlip('sabha:post', { pos: this.km(this.net.venues.race.post), kind: 'objective' }); } break;
       case 'race_false': if (m.id === me) this.toast(this.w('race_false')); break;
       case 'race_post': if (this.race) { this.race.post = true; this.toast(this.w('race_post')); this.g.hud.clearBlip('sabha:post'); this.g.hud.setBlip('sabha:start', { pos: this.km(this.net.venues.race.start), kind: 'objective' }); } break;
+      case 'race_pos': if (this.race) this.race.order = m.order; break;
       case 'race_finish': if (m.id === me) this.toast(`${m.t} s`); break;
       case 'race_out': if (m.id === me) { this.banner(this.w('race_out')); } else this.toast(this.w('race_out') + ': ' + nm(m.id)); break;
       case 'race_end': {
         const i = m.order.findIndex((o) => o.id === me);
         if (this.race) { this.result = { kind: 'race', order: m.order }; this.banner(i === 0 && m.order.length > 1 ? this.w('race_won') : i >= 0 ? this.w('race_done', { pos: i + 1, t: m.order[i].t }) : this.w('bout_draw')); }
+        if (this.race) this.offerAgain('race');
         this.race = null; this.g.hud.clearBlip('sabha:post'); this.g.hud.clearBlip('sabha:start');
         break;
       }
-      case 'archery_lobby': if (m.ents.includes(me)) this.arch = { phase: 'lobby', ents: m.ents, score: 0, left: R.ARCHERY.arrows }; break;
-      case 'archery_go': if (m.ents.includes(me)) { this.arch = { phase: 'run', ents: m.ents, score: 0, left: m.arrows }; this.say('arch', 'line_arch', 'judge_drona'); this.banner(this.w('arch_go')); } break;
-      case 'arrow': if (m.by === me && this.arch) { this.arch.score = m.score; this.arch.left = m.left; this.toast(this.w('arrow', { pts: m.pts }), 1.5); } break;
+      case 'archery_lobby': if (m.ents.includes(me)) this.arch = { phase: 'lobby', ents: m.ents, score: 0, left: R.ARCHERY.arrows, done: 0 }; else if (this.nearTo('arena', 90)) this.invite('archery'); break;
+      case 'archery_go': if (m.ents.includes(me)) { this.arch = { phase: 'run', ents: m.ents, score: 0, left: m.arrows, done: 0 }; this.say('arch', 'line_arch', 'judge_drona'); this.banner(this.w('arch_go')); } break;
+      case 'arrow': if (m.by === me && this.arch) {
+        this.arch.score = m.score; this.arch.left = m.left; this.arch.done = R.ARCHERY.arrows - m.left; this.toast(m.pts ? this.w('arrow', { pts: m.pts }) : this.w('missed'), 1.5);
+        if (m.left && this.arch.done % R.ARCHERY.still === 0) this.banner(this.w(this.arch.done > R.ARCHERY.still ? 'bird_fast' : 'bird_slow'));
+      } else if (this.arch) { this.arch.others = { ...this.arch.others, [m.by]: m.score }; } break;
       case 'archery_end': {
         const i = m.order.findIndex((o) => o.id === me);
         if (this.arch) { this.result = { kind: 'archery', order: m.order }; this.banner(i === 0 && m.order.length > 1 && m.order[0].score > m.order[1].score ? this.w('arch_won') : `${m.order[i] ? m.order[i].score : 0}`); }
+        if (this.arch) this.offerAgain('archery');
         this.arch = null;
         break;
       }
-      case 'contract_on': if (m.team.includes(me)) { this.work = { kind: m.kind, at: m.at }; this.me.hp = 100; this.me.st = 'ok'; this.banner(this.w('c_on')); this.workBlip(); } break;
-      case 'contract_join': if (m.id === me) { this.work = { kind: m.kind, at: m.at }; this.me.hp = m.hp; this.me.st = 'ok'; this.workBlip(); } break;
-      case 'contract_end': if (this.work) { this.banner(this.w(m.won ? 'c_won' : 'c_lost')); this.work = null; this.g.hud.clearBlip('sabha:work'); this.me.hp = 100; this.me.st = 'ok'; } break;
+      case 'riddle_lobby': if (m.ents.includes(me)) { this.again = null; this.riddle = { phase: 'lobby', ents: m.ents, scores: {} }; } else if (this.nearTo('sabha', 25)) this.invite('riddle'); break;
+      case 'riddle_q': this.riddle = { ...this.riddle, phase: 'ask', n: m.n, of: m.of, en: m.en, hi: m.hi, a: m.a, until: m.until, mine: -1, right: -1, inn: [], got: null }; this.h.sound('mark'); this.drawRiddle(); break;
+      case 'riddle_in': if (this.riddle) { this.riddle.inn = (this.riddle.inn || []).concat(m.id); this.drawRiddle(); } break;
+      case 'riddle_a': if (this.riddle) { Object.assign(this.riddle, { phase: 'show', right: m.right, got: m.got, scores: m.score }); this.drawRiddle(); } break;
+      case 'riddle_end': {
+        const i = m.order.findIndex((o) => o.id === me);
+        if (this.riddle && i >= 0) {
+          this.result = { kind: 'riddle', order: m.order }; const alone = m.order.length === 1, top = m.order[0].score;
+          this.banner(!alone && i === 0 && top > m.order[1].score ? this.w('riddle_won') : this.w('riddle_done', { n: m.order[i].score }));
+          this.say('riddle', 'line_riddle', 'judge_kripa'); this.offerAgain('riddle');
+        }
+        this.riddle = null; this.drawRiddle(); break;
+      }
+      case 'resting': this.banner(this.w('resting')); break;
+      case 'contract_on': this.running = m.kind; if (m.team.includes(me)) { this.work = { kind: m.kind, at: m.at, wave: 0, of: m.of }; this.again = null; this.me.hp = 100; this.me.st = 'ok'; this.banner(this.w('c_on')); this.workBlip(); } else this.invite('work'); break;
+      case 'contract_join': if (m.id === me) { this.work = { kind: m.kind, at: m.at, wave: m.wave, of: m.of }; this.me.hp = m.hp; this.me.st = 'ok'; this.workBlip(); } break;
+      case 'wave':
+        if (this.work) {
+          this.work.wave = m.n; this.work.of = m.of; this.banner(this.w(m.chief ? 'wave_chief' : 'wave_n', { n: m.n, of: m.of })); this.conch();
+          this.toast(this.w(this.work.kind === 'escort' ? 'ambush' : 'from_' + m.from), 3); if (m.torch && this.net.thing) this.say('torch' + m.n, 'line_torch');
+        }
+        break;
+      case 'rest': if (this.work) this.toast(this.w('rest', { s: m.s }), 3); break;
+      case 'chief_down': if (this.work) this.banner(this.w('chief_down')); break;
+      case 'bind_them': if (this.work) this.toast(this.w('bind_them', { s: m.s }), 4); break;
+      case 'second_wind': this.toast(this.w('second_wind'), 4); break;
+      case 'contract_end': this.running = null; if (this.call && this.call.kind === 'work') this.call = null; if (this.work) { this.banner(this.w(m.won ? 'c_won' : 'c_lost')); if (!m.won && ['c_why_cart', 'c_why_store', 'c_why_fallen', 'c_why_time'].includes('c_why_' + m.why)) this.toast(this.w('c_why_' + m.why), 4); this.result = { kind: 'work', won: m.won, why: m.why, caps: m.caps }; this.work = null; this.g.hud.clearBlip('sabha:work'); this.me.hp = 100; this.me.st = 'ok'; } break;
       case 'bound': if (m.by === me) this.toast(this.w('bound')); break;
       case 'raised': if (m.id === me) { this.me.st = 'ok'; this.me.hp = m.by ? 50 : 30; this.toast(this.w('raised')); } break;
       case 'paid': this.purse = m.purse; this.toast(this.w('paid', { n: m.n }), 3); if (this.g.purse) this.g.purse.earn(m.n, 'sabha'); else this.g.money += m.n; break;
@@ -234,6 +283,20 @@ export class SabhaPlay {
   answer(yes) { if (!this.ask) return false;
     if (yes && (this.h.mount.riding || this.h.mount.driving)) { this.toast(this.w('no_dismount')); return false; }      // the question stays
     const ok = this.net.send({ t: 'answer', id: this.ask.id, yes: !!yes }); this.ask = null; this.drawAsk(); return ok; }
+  joinRiddle() { return this.net.send({ t: 'riddle' }); }
+  answerRiddle(i) { const q = this.riddle; if (!q || q.phase !== 'ask' || q.mine >= 0) return false; q.mine = i; this.drawRiddle(); return this.net.send({ t: 'ans', n: q.n, i }); }
+  // others near begin something: a button to join it
+  invite(kind) { if (this.bout || this.race || this.arch || this.work || this.riddle) return; this.call = { kind, till: Date.now() + (kind === 'work' ? 60 : AGAIN_S) * 1000 }; this.toast(this.w('call_' + kind), 3); }
+  joinCall() { const c = this.call; this.call = null; if (!c) return false; return c.kind === 'work' ? this.joinWork() : c.kind === 'race' ? this.joinRace() : c.kind === 'archery' ? this.joinArchery() : this.joinRiddle(); }
+  nearTo(place, m) { const V = this.net.venues; if (!V) return false; const at = place === 'race' ? V.race.start : place === 'arena' ? V.arena.line : V.sabha.at; return R.dist2(this.myMetres(), at) < m; }
+  // how far the work is from here (the carts where they are now)
+  workFar() { const w = this.work; if (!w || !w.at) return 0; const th = this.net.thing, at = th ? th.p : Array.isArray(w.at[0]) ? w.at[0] : w.at; return R.dist2(this.myMetres(), at); }
+  // once more, for a short while after the end
+  offerAgain(kind, to = null, arms = null) { this.again = { kind, to, arms, till: Date.now() + AGAIN_S * 1000 }; }
+  playAgain() {
+    const a = this.again; this.again = null; if (!a) return false;
+    return a.kind === 'duel' ? this.challenge(a.to, a.arms) : a.kind === 'race' ? this.joinRace() : a.kind === 'archery' ? this.joinArchery() : this.joinRiddle();
+  }
   yieldBout() { return this.net.send({ t: 'yield' }); }
   travel(to) { return this.net.send({ t: 'travel', to }); }
   joinRace() { return this.net.send({ t: 'race' }); }
@@ -269,7 +332,7 @@ export class SabhaPlay {
     this.people.clear();
     for (const k of ['sabha:post', 'sabha:start', 'sabha:work', 'sabha:thing']) this.g.hud.clearBlip(k);
     for (const k of [...this.g.hud.blips.keys()]) if (String(k).startsWith('sabha:')) this.g.hud.clearBlip(k);
-    this.bout = null; this.ask = null; this.race = null; this.arch = null; this.work = null; this.drawAsk();
+    this.bout = null; this.ask = null; this.race = null; this.arch = null; this.work = null; this.riddle = null; this.again = null; this.push = null; this.drawAsk(); this.drawRiddle();
   }
 
   // ---------------------------------------------------------------- every frame (hero.update)
@@ -279,15 +342,18 @@ export class SabhaPlay {
     // no word from the server for a while of play: the line is dead, back by itself on a new one
     if (n.snaps !== this.seenSnaps) { this.seenSnaps = n.snaps; this.silent = 0; } else if ((this.silent = (this.silent || 0) + Math.min(dt, 0.1)) > SILENT_S) { this.silent = 0; this.log.push('silent'); n.lost(); return; }
     // what he does now, ten times a second
-    this.acc += dt;
+    // a guard raised, a roll begun: told at once (a parry is a matter of a third of a second), but never twice in a blink
+    const quick = (h.melee.blocking ? 1 : 0) + (h.melee.dodge ? 2 : 0); this.acc += dt;
+    if (quick !== this.quick) { this.quick = quick; if (this.acc > 0.03) this.acc = SEND_S; }
     if (this.acc >= SEND_S && !this.driving) {
       this.acc = 0;
       const m = h.mount, at = h.melee.attack;
       this.net.send({ t: 'st', seq: ++this.seq, p: this.myMetres(), yaw: Math.round(this.state.yaw * 1000) / 1000,
         mv: this.mvOverride || (m.riding ? 'horse' : m.driving ? 'chariot' : 'foot'), w: h.weapons.bowReady ? 'bow' : h.weapons.current, dr: h.weapons.drawn ? 1 : 0,
-        bk: h.melee.blocking ? 1 : 0, lo: h.moves.crouch ? 1 : 0, at: at ? at.move : h.melee.dodge ? 'roll' : '', wl: this.walls });
+        bk: h.melee.blocking ? 1 : 0, lo: h.moves.crouch ? 1 : 0, at: at ? at.move : h.melee.dodge ? 'roll' : h.bow.aiming || (h.game && h.game.aiming) ? 'bow' : '', wl: this.walls });
     }
     // a strike of his lands now: the server is told whom it was at
+    if (this.push) this.pushed(dt);
     const at = h.melee.attack;
     if (at && at.done && at !== this.atkSent) { this.atkSent = at; const t = this.targetFor(at); if (t) { this.net.send({ t: 'hit', target: t, kind: at.kind, wall: this.walls.includes(t) }); this.log.push('hit ' + t); } }
     // which players near stand behind a wall from here (the server refuses a blow both pages see a wall in)
@@ -309,21 +375,28 @@ export class SabhaPlay {
     }
     return out;
   }
+  // driven back by a wrestler's blow: a third of a second, not through walls
+  pushed(dt) {
+    const p = this.push, T = 0.3, k = Math.min(dt, T - p.t) / T; p.t += dt; if (p.t >= T) this.push = null;
+    const d = _v.set(p.v[0] * k, 0, -p.v[1] * k), l = d.length(); if (l < 1e-4) return;
+    const u = d.clone().divideScalar(l); if (this.h.wallAhead && this.h.wallAhead(this.state.pos, u, l + 0.35)) { this.push = null; return; }
+    this.state.pos.add(d); const y = this.world.heightAt(this.state.pos, false); if (y !== null && y !== undefined && this.state.pos.y < y) this.state.pos.y = y;
+  }
   weaponOf(id) { const b = this.net.buf.get(id); const s = b && b[b.length - 1]; return s ? s.w : 'fists'; }
   // the one his blow is at: the bout's foe, or a bandit, in reach and in front (the server judges it again)
   targetFor(at) {
     const W = at.weapon === 'kick' ? R.WEAPONS.kick : R.WEAPONS[at.weapon] || R.WEAPONS.fists;
     const reach = W.reach + 0.9, me = this.myMetres(), f = R.fwdOf(this.state.yaw);
     let best = null, bd = 1e9;
-    const consider = (id, p) => {
+    const consider = (id, p, kneels) => {
       const d = R.dist2(me, p); if (d > reach) return;
       const u = [(p[0] - me[0]) / (d || 1), (p[1] - me[1]) / (d || 1)];
       if (d > 0.4 && f[0] * u[0] + f[1] * u[1] < 0.3) return;
-      const score = d - (this.bout && this.bout.foe === id ? 5 : 0);
+      const score = d - (this.bout && this.bout.foe === id ? 5 : 0) + (kneels ? 5 : 0);      // one who still fights before one who kneels
       if (score < bd) { bd = score; best = id; }
     };
     for (const [id, buf] of this.net.buf) { if (id === this.net.id) continue; const s = this.net.sample(buf); if (s) consider(id, s.p); }
-    for (const [id, b] of this.net.bandits) { if (b.st !== 'fight' && b.st !== 'yielded') continue; const s = this.net.sample(b.buf); if (s) consider(id, s.p); }
+    for (const [id, b] of this.net.bandits) { if (b.st !== 'fight' && b.st !== 'yielded') continue; const s = this.net.sample(b.buf); if (s) consider(id, s.p, b.st === 'yielded'); }
     return best;
   }
   closeBy(dt) {
@@ -338,6 +411,7 @@ export class SabhaPlay {
     if (!this.near.sent && this.near.t > 1.2 && !this.h.melee.attack) { this.near.sent = true; this.net.send({ t: kind, target: near }); }
   }
 
+  conch() { try { audio.play('start', { bus: 'sfx', gain: 0.5, prio: 3, as: 'conch' }); } catch { /* no sound yet */ } }
   flinch() { const m = this.h.melee; m.flinch = Math.max(m.flinch, 0.3); m.hitFlash = 0.35; this.h.buzz(40); this.h.sound('punch'); }
 
   // ---------------------------------------------------------------- arrows in the archery: the server flies them again
@@ -349,7 +423,7 @@ export class SabhaPlay {
       if (owner === 'player' && this.on && this.arch && this.arch.phase === 'run') {
         const sp = from.clone().add(this.g.root.position); const km = this.world.toWorldKm(sp);
         const o = [km.x * 1000, km.y * 1000, sp.y], v = [vel.x, -vel.z, vel.y];
-        this.net.send({ t: 'shoot', o: o.map((x) => Math.round(x * 100) / 100), v: v.map((x) => Math.round(x * 100) / 100) }); this.log.push('shoot');
+        this.net.send({ t: 'shoot', o: o.map((x) => Math.round(x * 100) / 100), v: v.map((x) => Math.round(x * 100) / 100), at: Math.round(this.net.serverNow()) }); this.log.push('shoot');
       }
       return a;
     };
@@ -371,6 +445,7 @@ export class SabhaPlay {
     this.chip = el('div', 'sb-chip', r); this.chip.dataset.ui = 'sabha_chip';
     this.bar = el('div', 'sb-bar', r); this.bar.dataset.ui = 'sabha_bar';
     this.actions = el('div', 'sb-acts', r);
+    this.riddleEl = el('div', 'sb-riddle', r); this.riddleEl.dataset.ui = 'sabha_riddle';
     this.askEl = el('div', 'sb-ask', r); this.askEl.dataset.ui = 'sabha_ask';
     this.judge = el('div', 'sb-judge', r); this.judge.dataset.ui = 'sabha_judge';
     this.bannerEl = el('div', 'sb-banner', r); this.bannerEl.dataset.ui = 'sabha_banner';
@@ -384,6 +459,19 @@ export class SabhaPlay {
     this.button(row, 'sabha_accept', this.w('accept'), () => this.answer(true)).classList.add('gold');
     this.button(row, 'sabha_decline', this.w('decline'), () => this.answer(false));
   }
+  // the riddle: the question, four answers to touch (or the keys 1 to 4), the time left; then the right one in gold
+  drawRiddle() {
+    const q = this.riddle, on = !!q && q.phase !== 'lobby', L = this.lang(); this.riddleEl.classList.toggle('on', on); if (!on) { this.riddleEl.innerHTML = ''; return; }
+    this.riddleEl.innerHTML = ''; const show = q.phase === 'show', me = this.net.id;
+    el('div', 'sb-rq-n', this.riddleEl, `${q.n}/${q.of}<em><i></i></em>`);
+    const bar = this.riddleEl.querySelector('em i'), left = Math.max(0, q.until - this.net.serverNow());
+    if (!show) { bar.style.width = `${Math.min(100, left / (R.RIDDLE.askS * 10))}%`; bar.style.transition = `width ${left}ms linear`; requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.width = '0%'; })); }
+    el('div', 'sb-rq', this.riddleEl, esc(q[L]));
+    const g = el('div', 'sb-ra', this.riddleEl);
+    q.a.forEach((x, i) => { const b = this.button(g, 'sabha_ans_' + i, x[L === 'hi' ? 1 : 0], () => this.answerRiddle(i)); b.classList.toggle('mine', q.mine === i); b.classList.toggle('gold', show && q.right === i); b.disabled = show || q.mine >= 0; });
+    const rows = [...this.net.players.values()].filter((p) => q.ents.includes(p.id) || q.scores[p.id] !== undefined).sort((a, b) => (q.scores[b.id] || 0) - (q.scores[a.id] || 0));
+    el('div', 'sb-rs', this.riddleEl, rows.map((p) => `<span class="${p.id === me ? 'me' : ''}">${esc(p.id === me ? this.w('you') : p.name)} <b>${q.scores[p.id] || 0}</b>${show && q.got && q.got[p.id] ? ` <i>+${q.got[p.id]}</i>` : !show && (q.inn || []).includes(p.id) ? ' ✓' : ''}</span>`).join(''));
+  }
   drawHud() {
     if (!this.on) return;
     const n = this.net, hr = Math.floor(n.hour), mn = Math.floor((n.hour - hr) * 60), night = !R.isDay(n.hour);
@@ -394,24 +482,34 @@ export class SabhaPlay {
     const hpRow = (name, hp, cls) => `<div class="sb-hp ${cls}"><span>${esc(name)}</span><em><i style="width:${Math.max(0, Math.min(100, hp))}%"></i></em></div>`;
     if (this.bout) {
       const fb = n.buf.get(this.bout.foe), f = fb && fb[fb.length - 1];
-      bar = `<div class="sb-k">${esc(this.w(this.bout.kind))}</div>` + hpRow(this.w('you'), this.me.hp, 'me') + hpRow(this.nameOf(this.bout.foe), f ? f.hp : 100, 'foe');
+      const B = this.bout, pips = (id) => ' ' + '●'.repeat(B.wins[id] || 0) + '○'.repeat(Math.max(0, B.win - (B.wins[id] || 0))), wait = B.till ? Math.max(0, Math.ceil((B.till - n.serverNow()) / 1000)) : 0;
+      bar = `<div class="sb-k">${esc(this.w(B.kind))} · ${esc(this.w('round_n', { n: B.n }))}${wait ? ` · ${wait}` : ''}</div><div class="sb-pips"><b>${pips(n.id)}</b><b>${pips(B.foe)}</b></div>` + hpRow(this.w('you'), this.me.hp, 'me') + hpRow(this.nameOf(this.bout.foe), f ? f.hp : 100, 'foe');
     } else if (this.work) {
       const th = n.thing; const left = [...n.bandits.values()].filter((b) => b.st === 'fight').length;
-      bar = `<div class="sb-k">${esc(this.w('obj_' + this.work.kind))}</div>` + hpRow(this.w('you'), this.me.hp, 'me') + (th ? hpRow(this.w(th.kind === 'cart' ? 'escort' : 'defend'), th.hp, 'foe') : '') + `<div class="sb-n">⚔ ${left}</div>`;
+      bar = `<div class="sb-k">${esc(this.w('obj_' + this.work.kind))}</div>` + hpRow(this.w('you'), this.me.hp, 'me') + (th ? hpRow(this.w(th.kind === 'cart' ? 'escort' : 'defend'), th.hp, 'foe') : '') + `<div class="sb-n">⚔ ${left}${this.work.wave ? ` · ${esc(this.w('wave_s', { n: this.work.wave, of: this.work.of }))}` : ''}</div>`;
     } else if (this.race) {
       const left = this.race.phase === 'count' ? Math.max(0, Math.ceil((this.race.goAt - n.serverNow()) / 1000)) : null;
-      bar = `<div class="sb-k">${esc(this.w(this.race.phase === 'lobby' ? 'race_lobby' : this.race.phase === 'count' ? 'race_count' : 'obj_race'))}</div>` + (left !== null ? `<div class="sb-big">${left}</div>` : '');
+      bar = `<div class="sb-k">${esc(this.w(this.race.phase === 'lobby' ? 'race_lobby' : this.race.phase === 'count' ? 'race_count' : 'obj_race'))}</div>` + (left !== null ? `<div class="sb-big">${left}</div>` : '') + (this.race.phase === 'run' && this.race.order && this.race.order.length > 1 ? `<div class="sb-n">${this.race.order.map((id, i) => `<span class="${id === n.id ? 'me' : ''}">${i + 1}. ${esc(this.nameOf(id))}</span>`).join('<br>')}</div>` : '');
+    } else if (this.riddle && this.riddle.phase === 'lobby') {
+      bar = `<div class="sb-k">${esc(this.w('riddle'))}</div><div class="sb-n">${this.riddle.ents.map((id) => esc(this.nameOf(id))).join(', ')}</div>`;
     } else if (this.arch) {
       bar = `<div class="sb-k">${esc(this.w('obj_arch'))}</div><div class="sb-n">🎯 ${this.arch.score} · ${'➶'.repeat(Math.max(0, this.arch.left))}</div>`;
     }
     if (this.bar.innerHTML !== bar) this.bar.innerHTML = bar;
     this.bar.classList.toggle('on', !!bar);
     // the buttons that matter now (touch first; at most three)
-    const key = [this.bout ? 'y' : '', this.race && this.race.phase === 'lobby' ? 'r' : '', this.arch && this.arch.phase === 'lobby' ? 'r' : '', this.near.id ? this.near.kind : ''].join(',');
+    if (this.again && (Date.now() > this.again.till || this.bout || this.race || this.arch || this.work || this.riddle || (this.again.to && !n.players.has(this.again.to)))) this.again = null;
+    if (this.call && (Date.now() > this.call.till || this.bout || this.race || this.arch || this.work || this.riddle)) this.call = null;
+    const far = this.work && this.me.st === 'ok' && this.workFar() > 90;
+    const lobby = [this.race, this.arch, this.riddle].some((x) => x && x.phase === 'lobby');
+    const key = [this.lang(), this.call ? 'c' + this.call.kind : '', far ? 'g' : '', this.again && this.me.st === 'ok' ? 'a' : '', lobby ? 'r' : '', this.bout ? 'y' : '', this.near.id ? this.near.kind : ''].join(',');
     if (key !== this.actKey) {
       this.actKey = key; this.actions.innerHTML = '';
       if (this.bout) this.button(this.actions, 'sabha_yield', this.w('yield'), () => this.yieldBout());
-      if ((this.race && this.race.phase === 'lobby') || (this.arch && this.arch.phase === 'lobby')) this.button(this.actions, 'sabha_ready', this.w('ready'), () => this.ready()).classList.add('gold');
+      if (this.call) this.button(this.actions, 'sabha_call', this.w('join_' + this.call.kind), () => this.joinCall()).classList.add('gold');
+      if (far) this.button(this.actions, 'sabha_to_work', this.w('to_work'), () => this.travel(this.work.kind)).classList.add('gold');
+      if (this.again && this.me.st === 'ok') this.button(this.actions, 'sabha_again', this.w('again'), () => this.playAgain()).classList.add('gold');
+      if (lobby) this.button(this.actions, 'sabha_ready', this.w('ready'), () => this.ready()).classList.add('gold');
       if (this.near.id) this.button(this.actions, 'sabha_' + this.near.kind, this.w(this.near.kind), () => this.net.send({ t: this.near.kind, target: this.near.id }));
     }
   }
@@ -430,11 +528,11 @@ export class SabhaPlay {
       cutLine: () => { const ws = S.net.ws; if (ws) ws.close(4999, 'test cut'); return !!ws; },
       setDnd: (on) => S.setDnd(on), sendAway: (id) => S.sendAway(id),
       state: () => ({ on: S.on, id: S.net.id, code: S.net.code, players: [...S.net.players.values()], others: S.people.others(),
-        me: { ...S.me, p: S.myMetres() }, bout: S.bout, ask: S.ask, race: S.race, arch: S.arch, work: S.work, purse: S.purse, jaya: S.jaya, fixes: S.fixes, lastFix: S.lastFix, hour: S.net.hour,
-        snaps: S.net.snaps, rtt: S.net.rtt, owner: S.net.owner, dnd: S.dnd, retry: S.retry ? S.retry.n : 0, walls: S.walls.slice(), log: S.log.slice(-40), netLog: S.net.log.slice(-40), bandits: [...S.net.bandits.values()].map((b) => ({ id: b.id, st: b.st, hp: b.hp, p: b.buf.length ? b.buf[b.buf.length - 1].p : null })), result: S.result || null }),
+        me: { ...S.me, p: S.myMetres() }, bout: S.bout, ask: S.ask, race: S.race, arch: S.arch, work: S.work, riddle: S.riddle && { ...S.riddle }, again: S.again, purse: S.purse, jaya: S.jaya, fixes: S.fixes, lastFix: S.lastFix, hour: S.net.hour,
+        snaps: S.net.snaps, rtt: S.net.rtt, owner: S.net.owner, dnd: S.dnd, retry: S.retry ? S.retry.n : 0, walls: S.walls.slice(), log: S.log.slice(-40), netLog: S.net.log.slice(-40), bandits: [...S.net.bandits.values()].map((b) => ({ id: b.id, st: b.st, hp: b.hp, kind: b.kind, act: b.act, p: b.buf.length ? b.buf[b.buf.length - 1].p : null })), result: S.result || null }),
       send: (m) => S.net.send(m),
       challenge: (to, kind) => S.challenge(to, kind), answer: (y) => S.answer(y), yieldBout: () => S.yieldBout(), travel: (to) => S.travel(to),
-      joinRace: () => S.joinRace(), joinArchery: () => S.joinArchery(), ready: () => S.ready(), startWork: (k) => S.startWork(k), say: (wd) => S.sayWord(wd),
+      joinRiddle: () => S.joinRiddle(), answerRiddle: (i) => S.answerRiddle(i), playAgain: () => S.playAgain(), joinRace: () => S.joinRace(), joinArchery: () => S.joinArchery(), ready: () => S.ready(), startWork: (k) => S.startWork(k), say: (wd) => S.sayWord(wd),
       venues: () => S.net.venues,
       // where another player is drawn on this page (the scene), and his km
       drawn: (id) => S.people.drawn(id),
@@ -462,8 +560,8 @@ export class SabhaPlay {
       // a shot at the bird: the arrow from his launch point, aimed with gravity to fly 1 s (err: metres to the side)
       shootBird: (err = 0) => {
         const g = S.g, V = S.net.venues; if (!g.flight || !V) return false;
-        const from = g.launchPoint(); const b = V.arena.bird; const to = S.toScene([b[0] + err, b[1], 0]); to.y = S.state.pos.y + 4.5;
-        const T = 1.0, vel = to.clone().sub(from).divideScalar(T); vel.y += 0.5 * 9.81 * T;
+        const from = g.launchPoint(); const T = 1.0, b = R.birdAt(V.arena.bird, S.arch ? S.arch.done : 0, S.net.serverNow() + T * 1000); const to = S.toScene([b[0] + err, b[1], 0]); to.y = S.state.pos.y + b[2];
+        const vel = to.clone().sub(from).divideScalar(T); vel.y += 0.5 * 9.81 * T;
         g.flight.fire(from.clone().sub(g.root.position), vel, 'player', {}); return true;
       },
     };
@@ -488,6 +586,8 @@ const CSS = `
 .sb-hp em { flex: 1; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.15); overflow: hidden; }
 .sb-hp em i { display: block; height: 100%; background: #e8933a; }
 .sb-hp.foe em i { background: #c8443a; }
+.sb-pips { display: flex; justify-content: space-between; color: #f3d08a; font-size: 13px; letter-spacing: 2px; line-height: 14px; }
+.sb-pips b { font-weight: 400; } .sb-n .me { color: #f3d08a; font-weight: 600; }
 .sb-big { font-size: 26px; font-weight: 700; text-align: center; color: #fff; }
 .sb-n { margin-top: 2px; }
 .sb-acts { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 84px); transform: translateX(-50%); display: flex; gap: 8px; pointer-events: auto; }
@@ -496,6 +596,14 @@ const CSS = `
 .sb-ask { position: absolute; left: 50%; top: 22%; transform: translateX(-50%); padding: 10px 14px; border-radius: 12px; background: rgba(20, 14, 8, 0.85); color: #f3e6c8; display: none; pointer-events: auto; text-align: center; max-width: 80vw; }
 .sb-ask.on { display: block; }
 .sb-ask-t { margin-bottom: 8px; font-size: 15px; }
+.sb-riddle { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(560px, 74vw); padding: 12px 16px; border-radius: 14px; background: rgba(20, 14, 8, 0.9); border: 1px solid rgba(243, 208, 138, 0.35); color: #f3e6c8; display: none; pointer-events: auto; text-align: center; }
+.sb-riddle.on { display: block; }
+.sb-rq-n { display: flex; gap: 10px; align-items: center; font-size: 13px; color: #f3d08a; }
+.sb-rq-n em { flex: 1; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, 0.14); overflow: hidden; } .sb-rq-n em i { display: block; height: 100%; width: 0; background: #e8933a; }
+.sb-rq { font-size: 19px; line-height: 1.35; margin: 8px 0 10px; }
+.sb-ra { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .sb-ra .sb-btn { min-height: 44px; font-size: 15px; line-height: 1.2; }
+.sb-ra .sb-btn:disabled { opacity: 0.62; } .sb-ra .sb-btn.mine { border-width: 2px; border-color: #9fd3ff; opacity: 1; } .sb-ra .sb-btn.gold { opacity: 1; }
+.sb-rs { display: flex; flex-wrap: wrap; gap: 2px 14px; justify-content: center; margin-top: 9px; font-size: 13px; min-height: 18px; } .sb-rs .me { color: #f3d08a; } .sb-rs i { color: #9be08a; font-style: normal; }
 .sb-row { display: flex; gap: 10px; justify-content: center; }
 .sb-judge { position: absolute; left: 50%; bottom: 22%; transform: translateX(-50%); max-width: 70vw; padding: 5px 12px; border-radius: 8px; background: rgba(20, 14, 8, 0.66); color: #f3e6c8; font-size: 15px; opacity: 0; transition: opacity 0.3s; text-align: center; }
 .sb-judge.on { opacity: 1; }
@@ -508,6 +616,7 @@ const CSS = `
   .sb-acts { bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); }
   .sb-btn { min-height: 32px; font-size: 13px; padding: 4px 10px; }
   .sb-banner { font-size: 20px; }
+  .sb-riddle { padding: 8px 12px; } .sb-rq { font-size: 16px; margin: 5px 0 7px; } .sb-ra { gap: 6px; } .sb-ra .sb-btn { font-size: 14px; } .sb-rs { margin-top: 6px; font-size: 12px; }
   .sb-judge { font-size: 13px; bottom: 26%; }
 }
 `;
