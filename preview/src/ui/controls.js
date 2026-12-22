@@ -520,7 +520,7 @@ export class Controls {
     this.btn.weapon.classList.toggle('keep', !!h.wheelOpen);
     // the tray closes by itself after 5 s, and not before it has been on screen for some frames (a slow phone draws a
     // frame in a second or more: it was gone before a finger could reach it)
-    if (this.trayOpen && now - this.trayAt > 5000 && this.trayN > 12) { this.trayOpen = false; this.lastKey = ''; }
+    if (this.trayOpen && now - this.trayAt > 5000 && this.trayN > 40) { this.trayOpen = false; this.lastKey = ''; }
     const set = (k, v, on = true) => { const e = this.barEls[k]; e.style.display = on ? '' : 'none'; e.style.setProperty('--v', Math.max(0, Math.min(100, v)) + '%'); e.classList.toggle('low', v < 25); };
     set('prana', h.hp()); set('bala', h.moves.bala); set('dhyana', h.bow.dhyana);
     const horse = h.mount.horse; set('horse', horse ? horse.stamina : 0, !!(horse && h.mount.riding));
