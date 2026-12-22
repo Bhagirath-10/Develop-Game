@@ -296,7 +296,7 @@ async function openPage(name, ctxOpts, query) {
       return { runner: g.runner.state, def: g.runner.ctx ? g.runner.ctx.def.id : null, next: nx ? nx.id : null, chapter: g.progress.chapter, complete: c.complete(),
         loaded: !!(nx && c.defs.has(nx.id)), shown: !!(nx && c.shown.has(nx.id)), avail: !!(nx && tm.available.has(nx.id)), blip: !!(nx && g.hud.blips.has('giver:' + nx.id)),
         offered: tm.offered, declined: nx ? tm.declined.has(nx.id) : false, line: g.hud._next || null, passResult: !!g.passResult, passShown: !!g.passShown, fail: !!g.failInfo,
-        ui: window.__preview.ui.mode(), guard: g.progressGuard.testApi().log().slice(-3), place: nx ? nx.place : null, title: nx ? g.text(nx.title) : null };
+        ui: window.__preview.ui.mode(), nextT: g.nextT, frames: window.__preview.frames, cine: !!g.cine, choice: !!g.choice, ending: !!g.endingRunning, gnext: (() => { const d = nx && c.defs.get(nx.id); return d ? g.text(d.title) : null; })(), guard: g.progressGuard.testApi().log().slice(-3), place: nx ? nx.place : null, title: nx ? g.text(nx.title) : null };
     }),
     shot: async (file, note) => {
       await E((k) => window.__preview.draw(k), 2); await page.waitForFunction(() => window.__preview.drawLeft === 0, null, { timeout: 240000 * SLOW });
@@ -312,11 +312,12 @@ async function openPage(name, ctxOpts, query) {
 async function offeredNow(P, label, maxS = 40) {
   let s = await P.st();
   for (let t = 0; t < maxS; t += 1) {
-    if (s.complete || (s.next && s.loaded && s.shown && s.avail && s.blip && s.line && s.runner === 'idle')) break;
+    if (s.complete || (s.next && s.loaded && s.shown && s.avail && s.blip && s.line && s.line.includes(s.gnext || s.title) && s.runner === 'idle')) break;
     await P.tick(1); await P.frames(1); s = await P.st();
   }
-  const ok = s.complete || (s.next && s.loaded && s.shown && s.avail && s.blip && !!s.line && s.line.includes(s.title));
+  const ok = s.complete || (s.next && s.loaded && s.shown && s.avail && s.blip && !!s.line && s.line.includes(s.gnext || s.title));      // (the line names the mission file's title)
   if (!ok) report.stalls.push({ at: label, state: s });
+  if (s.gnext && s.title && s.gnext !== s.title) { (report.titles ||= []).push({ id: s.next, file: s.gnext, menu: s.title }); say(`(the mission file names ${s.next} "${s.gnext}", the menus' data "${s.title}")`); }
   return { ok, s };
 }
 // walk into its circle: the offer (Start), then E as a player starts it
@@ -418,13 +419,10 @@ async function desktop() {
     const pl = { ...plan };
     const skipFlag = st.next === 'ch12_deed_herds_scout' ? 'ch12.herds_plan' : null;
     if (!(await passAndClose(P, pl, label))) { check(`desktop: ${st.next} passes and its card closes`, false, await P.st()); break; }
-    if (skipFlag) {
-      await E((f) => window.__preview.game._game.flags.delete(f), skipFlag);
-      let r = await P.st(); let tries = 0;
-      while (!r.next && tries++ < 20) { await P.tick(1); r = await P.st(); }
-      const log = await E(() => window.__preview.game.progress().log());
-      events.skipRepair = !!r.next && log.some((e) => e.kind === 'repaired');
-      check(`desktop: a skipped answer (${skipFlag} unset) does not stop the story: the guard sets it and offers ${r.next}`, events.skipRepair, { next: r.next, log: log.slice(-2) });
+    if (skipFlag) { await E((f) => window.__preview.game._game.flags.delete(f), skipFlag); events.skipPending = skipFlag; }
+    // (the story goes on to the missions that do not need it; when only those that do are left, the guard sets it)
+    if (events.skipPending && (await E(() => window.__preview.game.progress().log())).some((e) => e.kind === 'repaired')) {
+      check(`desktop: a skipped answer (${events.skipPending} unset) does not stop the story: the guard set it when nothing else was open`, true); events.skipPending = null; events.skipRepair = true;
     }
     n++;
     // a save and its load, every few chapters: the next mission is offered again after the load
@@ -450,6 +448,7 @@ async function desktop() {
     }
     if (Date.now() - t0 > 3600000 * SLOW) { check('desktop: the chain walk finished in time', false, { n }); break; }
   }
+  if (events.skipPending && CH_B > 12) check(`desktop: a skipped answer (${events.skipPending} unset) does not stop the story`, false, await E(() => window.__preview.game.progress().log()));
   report.timing.desktop_chain = { missions: n, seconds: Math.round((Date.now() - t0) / 1000) };
   const end = await P.st();
   if (CH_B >= 18) {
