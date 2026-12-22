@@ -173,25 +173,28 @@ export class Blobs {
 // (0 body, 1 wing tip and tail, 2 beak and legs)
 function birdGeometry() {
   const P = [], N = [], A = [];
-  const tri = (a, b, c, pa, pb, pc) => {
+  const tri = (a, b, c, pa, pb, pc, round = null) => {
+    if (round) { for (const [q, p, n] of [[a, pa, round[0]], [b, pb, round[1]], [c, pc, round[2]]]) { P.push(...q); N.push(...n); A.push(...p); } return; }
     const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2]; let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
     for (const [q, p] of [[a, pa], [b, pb], [c, pc]]) { P.push(...q); N.push(nx, ny, nz); A.push(...p); }
   };
-  // lofted rings: [z, y, radius x, radius y, part]
+  // lofted rings: [z, y, radius x, radius y, part], round in the light
   const loft = (rings, sides) => {
-    const ring = (r) => Array.from({ length: sides }, (_, i) => { const a = (i / sides) * Math.PI * 2; return [Math.cos(a) * r[2], r[1] + Math.sin(a) * r[3], r[0]]; });
-    for (let k = 0; k < rings.length - 1; k++) { const a = ring(rings[k]), b = ring(rings[k + 1]), pa = rings[k][4], pb = rings[k + 1][4]; for (let i = 0; i < sides; i++) { const j = (i + 1) % sides; tri(a[i], a[j], b[i], pa, pa, pb); tri(a[j], b[j], b[i], pa, pb, pb); } }
+    const ring = (r) => Array.from({ length: sides }, (_, i) => { const a = (i / sides) * Math.PI * 2; return [Math.cos(a) * r[2], r[1] + Math.sin(a) * r[3], r[0]]; }), out = Array.from({ length: sides }, (_, i) => { const a = (i / sides) * Math.PI * 2; return [Math.cos(a), Math.sin(a), 0]; });
+    for (let k = 0; k < rings.length - 1; k++) { const a = ring(rings[k]), b = ring(rings[k + 1]), pa = rings[k][4], pb = rings[k + 1][4]; for (let i = 0; i < sides; i++) { const j = (i + 1) % sides; tri(a[i], a[j], b[i], pa, pa, pb, [out[i], out[j], out[i]]); tri(a[j], b[j], b[i], pa, pb, pb, [out[j], out[j], out[i]]); } }
   };
   const o = [0, 0, 0, 0], tip = [0, 0, 0, 1], bk = [0, 1, 0, 2];
   loft([[-0.52, 0.03, 0.01, 0.01, o], [-0.34, 0.01, 0.12, 0.1, o], [-0.05, -0.02, 0.2, 0.19, o], [0.22, 0, 0.18, 0.18, o], [0.4, 0.07, 0.1, 0.11, o]], 6);
-  loft([[0.32, 0.06, 0.11, 0.12, o], [0.46, 0.16, 0.085, 0.09, [0, 0.55, 0, 0]], [0.55, 0.21, 0.1, 0.1, [0, 1, 0, 0]], [0.67, 0.2, 0.065, 0.065, [0, 1, 0, 0]]], 5);
+  loft([[0.26, 0.05, 0.13, 0.14, o], [0.38, 0.1, 0.085, 0.095, [0, 0.3, 0, 0]], [0.46, 0.15, 0.07, 0.08, [0, 0.65, 0, 0]], [0.53, 0.2, 0.095, 0.095, [0, 1, 0, 0]], [0.67, 0.19, 0.055, 0.055, [0, 1, 0, 0]]], 5);
   loft([[0.65, 0.195, 0.035, 0.035, bk], [0.88, 0.17, 0.004, 0.004, bk]], 4);
   tri([-0.09, 0.02, -0.38], [0.09, 0.02, -0.38], [0.15, 0.015, -0.9], o, o, tip); tri([-0.09, 0.02, -0.38], [0.15, 0.015, -0.9], [-0.15, 0.015, -0.9], o, tip, tip);
   for (const s of [-1, 1]) {          // the wing: arm, hand, the long feathers
     const w = (x, z, t = 0) => [[s * x, 0.08, z], [s * x, 0, 0, t]];
     const q = (a, b, c, d) => { tri(a[0], b[0], c[0], a[1], b[1], c[1]); tri(a[0], c[0], d[0], a[1], c[1], d[1]); };
     q(w(0.1, 0.26), w(0.62, 0.32), w(0.62, -0.14, 0.7), w(0.1, -0.2)); q(w(0.62, 0.32), w(1.08, 0.2, 0.6), w(1.05, -0.14, 1), w(0.62, -0.14, 0.7)); q(w(1.08, 0.2, 0.6), w(1.42, 0, 1), w(1.36, -0.12, 1), w(1.05, -0.14, 1));
-    const g = [0, 0, 1, 2]; tri([s * 0.07, -0.12, 0], [s * 0.07 + 0.025, -0.12, 0], [s * 0.07 + 0.012, -1.12, 0.02], o, o, g); tri([s * 0.07 + 0.012, -1.12, 0.02], [s * 0.07 + 0.05, -1.12, 0.16], [s * 0.07 - 0.03, -1.12, 0.16], g, g, g);
+    // the leg: two crossed blades, thick enough for a phone's picture, and a foot
+    const g = [0, 0, 1, 2], t = [0, 0, 0.12, 2], x = s * 0.08, w1 = 0.034; for (const [ax, az] of [[w1, 0], [0, w1]]) { const a = [x - ax, -0.12, -az], b = [x + ax, -0.12, az], c = [x + ax * 0.7, -1.12, az * 0.7], d = [x - ax * 0.7, -1.12, -az * 0.7]; tri(a, b, c, t, t, g); tri(a, c, d, t, g, g); }
+    tri([x, -1.12, -0.06], [x + 0.08, -1.12, 0.17], [x - 0.08, -1.12, 0.17], g, g, g);
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('part', new THREE.Float32BufferAttribute(A, 4)); return g;
 }
@@ -205,16 +208,16 @@ export class Birds {
     mat.onBeforeCompile = (sh) => {
       // aPose: the wings' beat (rad), folded 0..1, the neck's and the legs' length; aTip: the colour of the wing tips, the beak's warmth
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 part; attribute vec4 aPose; attribute vec4 aTip; varying vec4 vBird; varying float vWarm;')
-        .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nif ( abs( part.x ) > 0.0 ) objectNormal = normalize( vec3( -sign( part.x ) * sin( aPose.x ) * ( 1.0 - aPose.y ) + sign( part.x ) * aPose.y, 1.0 - aPose.y * 0.6, 0.0 ) );')
+        .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nif ( abs( part.x ) > 0.0 ) objectNormal = normalize( vec3( -sign( part.x ) * sin( aPose.x ) * ( 1.0 - aPose.y ) + sign( part.x ) * aPose.y * 0.8, 1.0 - aPose.y * 0.35, 0.0 ) );')
         .replace('#include <begin_vertex>', `#include <begin_vertex>
           vBird = vec4( aTip.rgb, part.w ); vWarm = aTip.w;
           if ( abs( part.x ) > 0.0 ) {
             float s = abs( position.x ), sg = sign( position.x ), in_ = min( s, 0.62 ), out_ = max( s - 0.62, 0.0 ), a2 = aPose.x * 1.25 - 0.22 - 0.18 * abs( aPose.x );
             vec3 up = vec3( sg * ( in_ * cos( aPose.x ) + out_ * cos( a2 ) ), position.y + in_ * sin( aPose.x ) + out_ * sin( a2 ), position.z );
-            vec3 shut = vec3( sg * ( 0.17 + 0.05 * ( 1.0 - min( s, 1.0 ) ) - 0.09 * smoothstep( 0.6, 1.4, s ) ), 0.1 + ( position.z - 0.1 ) * 0.42, 0.24 - s * 0.62 );
+            float wide = clamp( ( position.z + 0.2 ) / 0.52, 0.0, 1.0 ); vec3 shut = vec3( sg * mix( 0.215, 0.1, wide ) * ( 1.0 - 0.6 * smoothstep( 0.75, 1.42, s ) ), mix( -0.05, 0.185, wide ) * ( 1.0 - 0.4 * smoothstep( 0.8, 1.42, s ) ), 0.26 - s * 0.66 );
             transformed = mix( up, shut, aPose.y );
           }
-          transformed += part.y * aPose.z * mix( vec3( 0.0, 0.08, 0.1 ), vec3( 0.0, 1.0, 0.22 ), aPose.y );
+          transformed += part.y * aPose.z * mix( vec3( 0.0, 0.05, 0.05 ), vec3( 0.0, 1.0, 0.05 ), aPose.y ); transformed.z -= sin( part.y * 3.1416 ) * 0.16 * max( aPose.z, 0.0 ) * aPose.y;          // (a neck held up bends back in the middle)
           if ( part.z > 0.0 ) transformed.y = mix( -0.1, -0.12 - aPose.w, aPose.y * part.z );
           transformed.y += ( 0.12 + aPose.w ) * aPose.y;`);
       // (feathers are lit the same from both sides: the wings turn over when they fold)

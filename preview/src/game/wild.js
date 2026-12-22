@@ -381,7 +381,7 @@ export class Wild {
     if (F.gone || (F.how !== 'soar' && d > L.show * 1.25) || (this.hour() > 19.2 && F.how === 'ground' && d > 40)) { if (F.how === 'soar' && F.b.some((b) => this.seen(b.x, b.y, b.z, 2))) { F.y += 3 * dt; if (F.y < 130) return; } this.flocks.splice(this.flocks.indexOf(F), 1); }
     if (F.how === 'pass' && !F.called && d < 45) { F.called = true; this.birdSound(F); }
   }
-  birdSound(F) { _v.set(F.x - this.env.ox(), F.y + 1, F.z - this.env.oz()); if (F.how === 'up') audio.play('wild_wings', { pos: _v, gain: 0.8, ref: 7, rate: F.F.size > 0.3 ? 0.75 : 1.2 }); if (F.F.call) audio.play(F.F.call, { pos: _v, gain: 0.6, ref: 8 }); }
+  birdSound(F) { _v.set(F.x - this.env.ox(), F.y + 1, F.z - this.env.oz()); if (F.how === 'up') audio.play('wild_wings', { pos: _v, gain: 0.8, ref: 7, rate: F.F.size > 0.25 ? 0.75 : 1.2 }); if (F.F.call) audio.play(F.F.call, { pos: _v, gain: 0.6, ref: 8 }); }
   landing(F) { const he = this.hero, a0 = Math.atan2(F.x - he.x, F.z - he.z); for (let k = 0; k < 6; k++) { const a = a0 + (Math.random() - 0.5) * 2, d = 45 + Math.random() * 40, x = F.x + Math.sin(a) * d, z = F.z + Math.cos(a) * d, y = this.env.h(x, z); if (y === y && this.env.free(x, z, 1.2) && this.env.open(x, z) && this.dist(x, z) > 40) return { x, y, z }; } return null; }
 
   // ------------------------------------------------------------ the picture

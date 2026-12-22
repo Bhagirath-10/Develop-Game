@@ -480,10 +480,10 @@ export class Herd {
 // how: ground (peck, hop, look), up (they take off together and come down somewhere else or leave), soar (vultures
 // turning high over a battlefield or a dead animal), pass (a flock that crosses the sky)
 export const FLOCKS = {
-  egret: { n: [3, 6], size: 0.4, neck: 1, leg: 0.8, v: 7, beat: 9, amp: 0.75, space: 3.2, notice: [3, 9, 15, 32], body: [0.86, 0.85, 0.8], tip: [0.8, 0.79, 0.74], warm: 1, hours: [5.7, 18.5], call: null },
-  myna: { n: [5, 9], size: 0.15, neck: 0.3, leg: 0.5, v: 9, beat: 21, amp: 0.95, space: 1.5, notice: [2.5, 7, 13, 28], body: [0.1, 0.055, 0.035], tip: [0.03, 0.025, 0.022], warm: 1, hours: [5.8, 18.4], call: 'mynah' },
-  parakeet: { n: [6, 11], size: 0.17, neck: 0.1, leg: 0, v: 13, beat: 24, amp: 0.8, space: 1.6, notice: [0, 0, 0, 0], body: [0.13, 0.36, 0.05], tip: [0.05, 0.22, 0.12], warm: 1, hours: [6, 18.3], call: 'wild_parakeet' },
-  vulture: { n: [4, 7], size: 0.72, neck: 0.35, leg: 0.3, v: 8, beat: 5, amp: 0.4, space: 12, notice: [0, 0, 0, 0], body: [0.1, 0.075, 0.055], tip: [0.035, 0.03, 0.028], warm: 0, hours: [7, 17.8], call: null },
+  egret: { n: [3, 6], size: 0.3, neck: 0.62, leg: 0.62, v: 7, beat: 9, amp: 0.75, space: 3.2, notice: [3, 9, 15, 32], body: [0.86, 0.85, 0.8], tip: [0.8, 0.79, 0.74], warm: 1, hours: [5.7, 18.5], call: null },
+  myna: { n: [5, 9], size: 0.135, neck: 0.12, leg: 0.3, v: 9, beat: 21, amp: 0.95, space: 1.5, notice: [2.5, 7, 13, 28], body: [0.1, 0.055, 0.035], tip: [0.03, 0.025, 0.022], warm: 1, hours: [5.8, 18.4], call: 'mynah' },
+  parakeet: { n: [6, 11], size: 0.19, neck: 0, leg: 0, v: 13, beat: 24, amp: 0.8, space: 1.6, notice: [0, 0, 0, 0], body: [0.13, 0.36, 0.05], tip: [0.05, 0.22, 0.12], warm: 1, hours: [6, 18.3], call: 'wild_parakeet' },
+  vulture: { n: [4, 7], size: 0.64, neck: 0.2, leg: 0.3, v: 8, beat: 5, amp: 0.4, space: 12, notice: [0, 0, 0, 0], body: [0.1, 0.075, 0.055], tip: [0.035, 0.03, 0.028], warm: 0, hours: [7, 17.8], call: null },
 };
 export class Flock {
   constructor(kind, how, x, y, z, seed, dir = 0) {
