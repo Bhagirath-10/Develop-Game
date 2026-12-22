@@ -241,7 +241,7 @@ async function phone(P) {
   const { E, page, check, frames, shot, J, jobs, until, start, ctx } = P;
   const cdp = await ctx.newCDPSession(page);
   const tapAt = async (p) => { await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: p.x, y: p.y, id: 7 }] }); await frames(1); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await frames(2); };
-  const btn = (n) => E((x) => { const b = document.querySelector(`#hero-ui .hc-btn[data-hc="${x}"]`); if (!b || !b.offsetParent) return null; const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width }; }, n);
+  const btn = (n) => E((x) => { const b = document.querySelector(`#hero-ui .hc-btn[data-hc="${x}"]`); if (!b || !b.classList.contains('on')) return null; const r = b.getBoundingClientRect(); if (!r.width) return null; return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width }; }, n);
   step('phone: the courier\'s ambush by touch');
   await jobs('goTo', 'courier'); await frames(3);
   await E(() => { const g = window.__preview.game._game; g.sys.hpFloor = 40; });
@@ -260,7 +260,7 @@ async function phone(P) {
     const a = await btn('attack'); if (a) { await tapAt(a); taps++; } else await frames(2);
   }
   s = await J();
-  check('phone: a robber beaten by taps on the attack button', s.tw?.run && s.tw.run.down >= 1, { taps, tw: s.tw?.run });
+  check('phone: a robber beaten by taps on the attack button', s.tw?.run && s.tw.run.down >= 1, { taps, tw: s.tw?.run, btn: await btn('attack') });
   for (let i = 0; i < 4 && (await J()).tw?.run?.down < 2; i++) { await jobs('hitFoes', 40); await frames(2); }
   await shot('1_ambush_touch', 'phone: the robbers beaten by touch');
   await jobs('toTarget');
