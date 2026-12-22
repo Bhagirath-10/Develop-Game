@@ -220,7 +220,7 @@ class Store {
     o.position.y = this.y ?? P.S.state.pos.y;
     // struck: it shudders and dust falls from the thatch
     this.hurtT = Math.max(0, (this.hurtT || 0) - dt); o.rotation.z = Math.sin(this.hurtT * 60) * 0.012 * this.hurtT;
-    this.t += dt; this.fire = this.T.burn(this, o, th.hp, 0, 4.3, 0.7, dt);
+    this.t += dt; this.fire = this.T.burn(this, o, th.hp, 0, 3.25, 0, dt, 1.75);
   }
   free() { this.gone = true; this.T.group.remove(this.obj); if (this.smoke) this.smoke.free(); }
 }
@@ -228,22 +228,23 @@ class Store {
 // ---------------------------------------------------------------- smoke and fire of a store or cart that is being lost
 const puffTex = lazy(() => {
   const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 2, 32, 32, 31);
-  g.addColorStop(0, 'rgba(255,255,255,0.9)'); g.addColorStop(0.5, 'rgba(255,255,255,0.35)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64);
+  g.addColorStop(0, 'rgba(255,255,255,0.95)'); g.addColorStop(0.5, 'rgba(255,255,255,0.5)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64);
   return new THREE.CanvasTexture(c);
 });
 class Smoke {
-  constructor(at, phone) {
-    this.at = at; this.grp = new THREE.Group(); this.grp.name = 'sabha_smoke'; this.puffs = []; at.add(this.grp);
-    for (let i = 0; i < (phone ? 9 : 14); i++) {
-      const fire = i % 3 === 2, m = new THREE.SpriteMaterial({ map: puffTex(), color: fire ? 0xff7a18 : 0x514a44, transparent: true, depthWrite: false, opacity: 0, blending: fire ? THREE.AdditiveBlending : THREE.NormalBlending, fog: !fire });
-      const s = new THREE.Sprite(m); s.userData = { fire, p: (i * 0.37) % 1, a: i * 2.4 }; this.grp.add(s); this.puffs.push(s);
+  constructor(at, phone, r) {          // r: how far from the middle it comes out (through the slopes of a thatch)
+    // (over the bright sky of the finer tiers, mixed before the exposure, smoke has to be thicker and fire brighter to be seen)
+    this.at = at; this.r = r; this.thick = phone ? 0.6 : 1; this.grp = new THREE.Group(); this.grp.name = 'sabha_smoke'; this.puffs = []; at.add(this.grp);
+    for (let i = 0; i < (phone ? 12 : 22); i++) {
+      const fire = i % 2 === 1, m = new THREE.SpriteMaterial({ map: puffTex(), color: fire ? 0xff7a18 : 0x6a625b, transparent: true, depthWrite: false, opacity: 0, blending: fire ? THREE.AdditiveBlending : THREE.NormalBlending, fog: !fire }); if (fire && !phone) m.color.multiplyScalar(3);
+      const s = new THREE.Sprite(m); s.renderOrder = fire ? 5 : 4; s.userData = { fire, p: (i * 0.37) % 1, a: i * 2.4 }; this.grp.add(s); this.puffs.push(s);
     }
   }
   step(dt, k, f) {
     for (const s of this.puffs) {
       const u = s.userData; u.p = (u.p + dt / (u.fire ? 0.9 : 3.6)) % 1; const p = u.p;
-      if (u.fire) { s.position.set(Math.cos(u.a) * 0.6, p * 1.1, Math.sin(u.a) * 0.6); s.scale.setScalar((0.9 - p * 0.6) * (0.5 + f)); s.material.opacity = f * Math.sin(Math.min(1, p * 1.6) * Math.PI) * 0.85; }
-      else { s.position.set(Math.cos(u.a) * 0.4 + p * p * 1.6, 0.2 + p * 5.2, Math.sin(u.a) * 0.4); s.scale.setScalar(0.7 + p * 2.6); s.material.opacity = k * Math.sin(p * Math.PI) * 0.5; }
+      if (u.fire) { s.position.set(Math.cos(u.a) * this.r * 1.2, p * 1.3, Math.sin(u.a) * this.r * 1.2); s.scale.setScalar((1.0 - p * 0.65) * (0.5 + f)); s.material.opacity = f * Math.sin(Math.min(1, p * 1.6) * Math.PI) * 0.85; }
+      else { s.position.set(Math.cos(u.a) * this.r * (1 - p * 0.6) + p * p * 1.6, 0.2 + p * 5.2, Math.sin(u.a) * this.r * (1 - p * 0.6)); s.scale.setScalar(0.7 + p * 2.6); s.material.opacity = Math.min(1, k * Math.sin(p * Math.PI) * 0.72 * this.thick); }
     }
   }
   free() { this.at.remove(this.grp); for (const s of this.puffs) s.material.dispose(); }
@@ -382,7 +383,7 @@ class Bits {
     const g = new THREE.BufferGeometry(); this.p = new Float32Array(BITS * 3); this.c = new Float32Array(BITS * 3); this.v = []; this.n = 0; this.live = 0;
     for (let i = 0; i < BITS; i++) this.v.push({ t: 0, dur: 1, x: 0, y: 0, z: 0, g: 0, col: [0, 0, 0] });
     g.setAttribute('position', new THREE.BufferAttribute(this.p, 3)); g.setAttribute('color', new THREE.BufferAttribute(this.c, 3));
-    this.mesh = new THREE.Points(g, new THREE.PointsMaterial({ size: 0.055, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, map: puffTex(), name: 'sabha_sparks' })); this.mesh.frustumCulled = false; this.mesh.visible = false; group.add(this.mesh);
+    this.mesh = new THREE.Points(g, new THREE.PointsMaterial({ size: 0.055, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, map: puffTex(), name: 'sabha_sparks' })); this.mesh.renderOrder = 6; this.mesh.frustumCulled = false; this.mesh.visible = false; group.add(this.mesh);
   }
   burst(at, n = 18, col = [1, 0.72, 0.3], speed = 3.4) {
     for (let k = 0; k < n; k++) { const i = this.n++ % BITS, v = this.v[i], a = Math.random() * 6.283, u = Math.random() * 1.4 - 0.3, s = speed * (0.4 + Math.random() * 0.6); this.p.set([at.x, at.y, at.z], i * 3); v.t = v.dur = 0.22 + Math.random() * 0.28; v.x = Math.cos(a) * s; v.z = Math.sin(a) * s; v.y = u * s; v.g = 9; v.col = col; }
@@ -415,9 +416,9 @@ export class SabhaThings {
   }
   keep(x, want, make) { if (want) return x || make(); if (x) x.free(); return null; }
   // under half its strength it smokes, under a quarter it burns
-  burn(x, obj, hp, px, py, pz, dt) {
+  burn(x, obj, hp, px, py, pz, dt, r = 0.5) {
     const s = hp < 50 ? 0.45 + (50 - Math.max(0, hp)) / 90 : 0, f = hp < 25 ? 0.6 + (25 - Math.max(0, hp)) / 60 : 0;
-    if (s && !x.smoke) { x.smoke = new Smoke(obj, this.P.phone); x.smoke.grp.position.set(px, py, pz); }
+    if (s && !x.smoke) { x.smoke = new Smoke(obj, this.P.phone, r); x.smoke.grp.position.set(px, py, pz); }
     if (x.smoke) { x.smoke.k = (x.smoke.k || 0) + (s - (x.smoke.k || 0)) * Math.min(1, dt); x.smoke.f = (x.smoke.f || 0) + (f - (x.smoke.f || 0)) * Math.min(1, dt); x.smoke.step(dt, x.smoke.k, x.smoke.f); }
     return f;
   }

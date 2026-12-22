@@ -46,6 +46,7 @@ const ctx = await browser.newContext(PHONE ? { viewport: SMALL, isMobile: true, 
 // (the whole of the game's content is on hand: a phone pack would keep the arena's tile for its later download)
 await ctx.route('**/assets/manifest.json', async (r) => { const a = await r.fetch(), m = await a.json(); delete m.content; await r.fulfill({ response: a, json: m }); });
 const page = await ctx.newPage(); page.setDefaultTimeout(300000);
+page.on('console', (m) => { if (m.type() === 'error' || /shader|WebGL/i.test(m.text())) console.log('CONSOLE ' + m.text().slice(0, 1500)); });
 page.on('pageerror', (e) => { report.errors.push(String(e)); console.log('PAGE ERROR ' + e); });
 await page.goto(`http://127.0.0.1:${server.port}/?q=${Q}&draw=demand`, { waitUntil: 'load' });
 await page.waitForFunction(() => window.__preview && (window.__preview.ready || window.__preview.errors.length), null, { timeout: 500000 * SLOW });
@@ -134,9 +135,8 @@ if (PARTS.includes('live')) {
     const s0 = (await look(F.id)).strikes; let down = null, act = null;
     for (let i = 0; i < 60 && !down; i++) { F.c.send({ t: 'hit', target: me, kind: i % 3 ? 'light' : 'heavy' }); F.s.at = i % 3 ? 'cut' : 'chop'; await sleep(350); F.s.at = ''; act = act || (await look(F.id)).strike; await until(() => window.__S.me.st === 'down', null, 650 / SLOW); const s = await api('state'); if (s.me.st === 'down' || !s.bout) down = s.me; }
     const x = await look(F.id); check('his blows are drawn, one for one', x.strikes > s0 + 1 && !!act, { strikes: x.strikes - s0, act });
-    await sleep(1000); const own = await page.evaluate(() => ({ k: window.__P.ownK, rx: window.__S.h.hero.rig.root.rotation.x, st: window.__S.me.st }));
+    await until(() => window.__P.ownK > 0.97, null, 3000); const own = await page.evaluate(() => ({ k: window.__P.ownK, rx: window.__S.h.hero.rig.root.rotation.x, st: window.__S.me.st }));
     check("this player's own hero lies when he is beaten", own.st !== 'down' ? !!down : own.k > 0.9 && own.rx < -1.4, own);
-    await shot('live_beaten', [O[0] - 2.5, O[1] - 8.5, 1.8], [O[0] + 0.4, O[1] - 5, 0.6], { note: 'the own hero lies, the winner stands over him' });
   }
   bots.forEach((b) => { b.p = null; });
 }
@@ -148,7 +148,7 @@ await page.evaluate((K) => {
   window.__world = null;
   net.snap = (m) => { const w = window.__world; if (!w) return snap(m); w.t0 ??= m.now; const t = (m.now - w.t0) / 1000;
     const ps = (w.ps ? new Function('t', 'now', 'O', 'return ' + w.ps)(t, m.now, w.O) : []); for (const r of ps) if (!net.players.has(r[0])) { const j = net.players.size; net.players.set(r[0], { id: r[0], name: N[j % N.length], kingdom: K[j % K.length], jaya: 0 }); }
-    snap({ ...m, ps: m.ps.filter((r) => r[0] === net.id).concat(ps), bs: w.bs ? new Function('t', 'now', 'O', 'return ' + w.bs)(t, m.now, w.O) : [], th: w.th ? new Function('t', 'now', 'O', 'return ' + w.th)(t, m.now, w.O) : null }); };
+    snap({ ...m, ps: m.ps.filter((r) => r[0] === net.id).map((r) => (window.__down ? r.with(10, 'down') : r)).concat(ps), bs: w.bs ? new Function('t', 'now', 'O', 'return ' + w.bs)(t, m.now, w.O) : [], th: w.th ? new Function('t', 'now', 'O', 'return ' + w.th)(t, m.now, w.O) : null }); };
   window.__set = (w) => { for (const [id] of [...net.buf]) if (id !== net.id && !(w && w.keep)) window.__say({ e: 'left', id }); window.__P.dropAll && window.__P.dropAll(); window.__world = w; window.__P.freeze = null; };
 }, R.KINGDOMS.map((k) => k.id));
 const world = (w) => page.evaluate((x) => window.__set(x), { ...w, O }), freeze = (k) => page.evaluate((x) => { window.__P.freeze = x; }, k);
@@ -172,6 +172,10 @@ if (PARTS.includes('states')) {
   const g = await Promise.all(['g1', 'g4', 'g6'].map(look)); check('the fallen lies, the one who crouches is lower', g[2].down > 0.9 && g[2].head[1] < 0.6 && g[1].head[1] < g[0].head[1] - 0.12, { guard: g[0].head, crouch: g[1].head, down: g[2].head });
   await shot('postures', ...front(), { size: both, note: 'guard x3, crouch, bow, fallen, a call for help, a roll' });
   await sleep(600); const tg = await tags(); check('names: none on another, none under a button or a box', tg.n >= 5 && !tg.over && !tg.under, tg);
+  // this page's own hero beaten: he lies as the others lie (in the bout above he is up again before a slow page has drawn him)
+  await page.evaluate(() => { window.__down = true; }); check("this player's own hero falls and lies", await until(() => window.__P.ownK > 0.97, null, 20000)); const mine = await page.evaluate(() => window.__S.myMetres());
+  await shot('own_beaten', [mine[0] - 2.8, mine[1] - 3.6, 1.8], [mine[0], mine[1], 0.5], { note: 'the own hero lies' });
+  await page.evaluate(() => { window.__down = false; }); check('he gets up again', await until(() => window.__P.ownK === 0 && window.__S.h.hero.rig.root.rotation.x === 0, null, 20000));
   // the bandits, all kinds and states
   await world({ bs: `[['b1','fight','man',''],['b2','fight','man','wind'],['b3','fight','torch',''],['b4','fight','chief',''],['b5','fight','chief','wind'],['b6','fight','man','stun'],['b7','yielded','man',''],['b8','bound','man',''],['b9','down','man','']].map(([id, s, k, a], i) => [id, O[0] - 7.2 + i * 1.8, O[1], 0, 0.5, 60, s, 0, k, a, a === 'wind' ? now - t * 1000 + Math.floor(t / 1.4) * 1400 : 0])` });
   await drawnAll(['b1', 'b5', 'b9']); await sleep(1500); await freeze(0.36); await sleep(900);
@@ -192,7 +196,8 @@ if (PARTS.includes('states')) {
   const c0 = await info(); await sleep(1200); const c1 = await info(); check('the cart has two bullocks and a carter, and its wheels turn with the way it goes', c0.cart && c0.cart.beasts === 2 && c0.cart.man && c1.cart.turn > c0.cart.turn + 0.3, { a: c0.cart, b: c1.cart });
   await shot('cart', async () => { const [e, n] = (await info()).cart.at; return [[e + 6, n - 7.5, 2.4], [e + 2.2, n, 1]]; }, null, { size: both || [SMALL], note: 'the cart of the escort, the carter afraid' });
   // the store: whole, then burning
-  for (const [k, hp] of [['store', 200], ['store_burns', 12]]) { await world({ th: `[O[0], O[1], ${hp}, 'store']`, bs: `[['d1','fight','torch','']].map(([id, s, k, a], i) => [id, O[0] - 4, O[1] - 2, 0, 1.5, 60, s, 0, k, a, 0])` }); await sleep(k === 'store' ? 2500 : 4000); await shot(k, [O[0] - 5, O[1] - 10, 2.2], [O[0], O[1], 1.6], { size: both, note: `the grain store, prana ${hp}` }); }
+  for (const [k, hp] of [['store', 200], ['store_burns', 12]]) { await world({ th: `[O[0], O[1], ${hp}, 'store']`, bs: `[['d1','fight','torch','']].map(([id, s, k, a], i) => [id, O[0] - 4, O[1] - 2, 0, 1.5, 60, s, 0, k, a, 0])` }); await sleep(k === 'store' ? 2500 : 4000); await shot(k, [O[0] - 6, O[1] - 12, 2.2], [O[0], O[1], 2.9], { size: both, note: `the grain store, prana ${hp}` }); }
+  if (process.env.LOOK_AT2) console.log(JSON.stringify(await page.evaluate(process.env.LOOK_AT2)));
   const sto = await info(); check('a store near its end smokes and burns', sto.store && sto.store.fire > 0.3 && sto.store.smoke > 0.5, sto.store);
   // the bird as an archer sees it from the line; the ring; the race course
   await world({}); await sleep(6000); await api('travel', 'arena'); await sleep(1500); await ground(V.arena.bird); await sleep(2500); await page.evaluate((me) => { window.__S.arch = { phase: 'run', ents: [me], score: 0, left: 5, done: 4 }; }, made.id); await sleep(1500);

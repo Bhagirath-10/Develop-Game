@@ -98,7 +98,7 @@ function chariotFor(kingdom, rgb) {
 // lifted to the seat (uSeat: its height in the body's own metres; 0 on foot)
 function astride(rig, m) {
   rig.seat = rig.seat || { value: 0 }; const u = rig.seat, prev = m.onBeforeCompile, key = m.customProgramCacheKey.bind(m);
-  m.onBeforeCompile = (sh, r) => { prev.call(m, sh, r); sh.uniforms.uSeat = u; sh.vertexShader = 'uniform float uSeat;\n' + sh.vertexShader.replace('#include <skinning_vertex>', '#include <skinning_vertex>\nif (uSeat > 0.0) transformed.y = mix(transformed.y, max(transformed.y, uSeat), 1.0 - smoothstep(0.2, 0.34, abs(transformed.x)));'); };
+  m.onBeforeCompile = (sh, r) => { prev.call(m, sh, r); sh.uniforms.uSeat = u; sh.vertexShader = 'uniform float uSeat;\n' + sh.vertexShader.replace('#include <skinning_vertex>', '#include <skinning_vertex>\nif (uSeat > 0.0) transformed.y = mix(transformed.y, max(transformed.y, uSeat), 1.0 - smoothstep(0.3, 0.44, abs(transformed.x)));'); };
   m.customProgramCacheKey = () => key() + '|astride'; m.needsUpdate = true;
 }
 function dye(rig, cloth) {
@@ -349,7 +349,7 @@ export class SabhaPeople {
 
     // ---- what is in his hand
     const w = last.dr && !down && !mv && WEAPONS[last.w] && last.w !== 'fists' ? last.w : mv === 'horse' && last.dr && last.w !== 'fists' ? last.w : '', arms = w && w !== 'bow' ? w : '';
-    a.hold(a.kneelK > 0.3 ? '' : arms); if (a.sheath) { a.sheath[0].visible = arms !== 'sword' && !a.swim; a.sheath[1].visible = arms === 'sword' && !a.swim; } for (const m of a.bow) m.visible = !(arms === 'spear' || arms === 'mace') && !a.swim;
+    a.hold(a.kneelK > 0.3 ? '' : arms); if (a.sheath) { a.sheath[0].visible = arms !== 'sword' && !a.swim; a.sheath[1].visible = arms === 'sword' && !a.swim; if (mv === 'horse') for (const m of a.sheath) m.visible = false; } for (const m of a.bow) m.visible = !(arms === 'spear' || arms === 'mace') && !a.swim;
 
     // ---- his strike as he says it (the hero's own names and times)
     const at = last.at || '', W = WEAPONS[last.w] && last.dr ? WEAPONS[last.w] : WEAPONS.fists;
@@ -376,8 +376,8 @@ export class SabhaPeople {
     else if (clip === 'bow_draw' || clip === 'bow_hold' || clip === 'bow_release') want = null;
     else if (last.dr && arms && a.speed < 4.5) want = MOVES[W.ready];
     else if (S.bout && S.bout.foe === id && last.w === 'fists' && a.speed < 3) want = MOVES.readyFists;
-    let seatY = 0; if (a.rig.seat) a.rig.seat.value = mv === 'horse' ? a.rig.footY + a.rig.height * 0.5 : 0;
-    if (mv === 'horse') { const H = a.mount.height; seatY = H * 0.6 - a.rig.height * 0.53 + (a.speed > 2.5 ? Math.abs(Math.sin(a.t * (a.speed > 6 ? 9 : 11))) * 0.035 : 0); want = { ...(want || MOVES.ride), legs: MOVES.ride.legs }; }
+    let seatY = 0; if (a.rig.seat) a.rig.seat.value = mv === 'horse' ? a.rig.footY + a.rig.height * 0.47 : 0;
+    if (mv === 'horse') { const H = a.mount.height; seatY = H * 0.6 - a.rig.height * 0.53 + 0.06 + (a.speed > 2.5 ? Math.abs(Math.sin(a.t * (a.speed > 6 ? 9 : 11))) * 0.035 : 0); want = { ...(want || MOVES.ride), legs: MOVES.ride.legs }; }
     else if (mv === 'chariot') { seatY = CHARIOT.deck + 0.04; want = want || { ...MOVES.drive, legs: [0.16, -0.94, 0.3, 0.1, -0.98, -0.18, 0.7] }; }
     if (mv) { seatY *= ease(a.seatK); a.obj.rotation.set(-a.mount.pitch * 0.6, a.yaw, 0, 'YXZ'); } else a.obj.rotation.set(0, a.yaw, 0, 'YXZ');
     // standing near me he looks at me; in a bout at his foe
