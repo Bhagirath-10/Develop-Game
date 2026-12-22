@@ -491,7 +491,7 @@ export class HeroControl {
     if (g && g.mystery) g.mystery.update(dt);       // strange things (mystery.js)
     if (g && g.guide) g.guide.update(dt);           // the wind, the birds, the smoke, the clues (guide.js)
     this.acts.update(dt);
-    this.tactics.frame(dt); this.tactics.pose();       // the fight's signs, auto-draw, the foes' bodies (tactics.js)
+    this.tactics.safe('frame', () => { this.tactics.frame(dt); this.tactics.pose(); });       // the fight's signs, auto-draw, the foes' bodies (tactics.js)
     this.melee.posePeople(); this.social.pose(); this.acts.posePeople();
     // the noise of the hero's feet (doc 08 C8.2): a watcher who hears a sprint or a run turns to look
     if (g && this.moves.noise >= 12) for (const w of g.stealthWatchers().keys()) { const d = g.sceneOf(w.pos).distanceTo(this.state.pos); if (d < this.moves.noise && !w.faceTarget) { w.faceTarget = g.heroF0(); w.lookAtNoise = performance.now() + 2500; } }
@@ -540,10 +540,11 @@ export class HeroControl {
         for (let dx = -r; dx <= r; dx += 0.004) for (let dy = -r; dy <= r; dy += 0.004) { const hh = h.c.heightAtKm(x0 + dx, y0 + dy); if (hh !== null && hh < WATER_Y - 1.6) { const d = Math.hypot(dx, dy); if (!best || d < best.d) best = { x_km: x0 + dx, y_km: y0 + dy, d, h: hh }; } }
         return best;
       },
-      spawnFoe: (dist = 4) => {
+      // (a soldier of tactics.js: 90 prana, five cuts of the sword; a light, a heavy and a kick leave him standing)
+      spawnFoe: (dist = 4, model = 'soldier') => {
         const g = h.game; if (!g) return null;
         const at = h.state.pos.clone().addScaledVector(V(Math.sin(h.state.yaw), 0, Math.cos(h.state.yaw)), dist);
-        const id = g.spawnNpc({ npcId: null, model: 'bandit', localId: 'test_bandit', entityId: 'test_bandit_' + (g.nextId), location: null });
+        const id = g.spawnNpc({ npcId: null, model, localId: 'test_bandit', entityId: 'test_bandit_' + (g.nextId), location: null });
         const n = g.npcs.get(id); n.pos.copy(at.sub(g.root.position)); n.obj.position.copy(n.pos); n.task = 'fight_player'; n.hp = 100;
         return id;
       },

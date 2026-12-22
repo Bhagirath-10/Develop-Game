@@ -582,7 +582,8 @@ export class MissionWorld {
     const a = n.taskArgs || {};
     if (n.task === 'walk_to' && a.x_km != null) return this.walkTo(n, this.g.onGround(this.g.kmToF0({ x: a.x_km, y: a.y_km })), dt, a.run ? SPEED.run : SPEED.walk, a.location);
     if (n.task === 'fight_player') {
-      if (!n.watch && this.g.c.heroControls?.tactics?.drive(n, hero, dt)) return true;    // how foes fight (player/tactics.js)
+      const tac = this.g.c.heroControls?.tactics;
+      if (!n.watch && tac && tac.safe('drive', () => tac.drive(n, hero, dt))) return true;    // how foes fight (player/tactics.js)
       const d = flat(n.pos).distanceTo(flat(hero));
       if (d > 1.6 && d < 60) this.step(n, hero, dt, SPEED.run * 0.8, 1.6);
       n.hitT = (n.hitT ?? 1.5) - dt;
@@ -647,7 +648,7 @@ export class MissionWorld {
       if (p.escort || (this.vehicle && this.passengers().includes(p))) this.keepNear(p, hero, dt, 2.2);
       else if (p.lead && p.lead.goal) this.walkTo(p, g.onGround(g.kmToF0(p.lead.goal)), dt, p.lead.speed, p.lead.location);
     }
-    g.c.heroControls?.tactics?.tick(dt);              // turns, slots, reactions, arrows (player/tactics.js)
+    const tac = g.c.heroControls?.tactics; if (tac) tac.safe('tick', () => tac.tick(dt));      // turns, slots, reactions, arrows (player/tactics.js)
     if (this.heroHp > 0 && this.heroHp < 100 && !this.foes().some((f) => f.task === 'fight_player' && flat(f.pos).distanceTo(flat(hero)) < 6)) this.heroHp = Math.min(100, this.heroHp + dt * 4);
     if (this.board && !g.choice && !g.hud.choiceBox?.classList?.contains('on') && !this.plan.open) this.drawBoard();
   }

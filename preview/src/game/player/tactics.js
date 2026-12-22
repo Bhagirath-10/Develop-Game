@@ -20,7 +20,7 @@
 // through systems.strike and takes a third of the damage.  ?diff=easy|normal|hard sets the difficulty for a test page.
 import * as THREE from 'three';
 import { MOVES, track, applyPose, addPoses, scalePose, skipped } from './body.js';
-import { makeWeaponMesh } from './weapons.js';
+import { makeWeaponMesh, WEAPONS } from './weapons.js';
 import { arrowMesh } from '../archery.js';
 import { loadHorse, makeHorse, animateHorse } from './mount.js';
 import './tactics_words.js';
@@ -32,14 +32,15 @@ const now = () => performance.now() / 1000;
 const rnd = (a, b) => a + Math.random() * (b - a);
 const angDiff = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
 
-// ---- the kinds: health, speed, damage of a light / heavy blow (prana; the hero has 100), the chance of a heavy blow,
+// ---- the kinds (health as doc 08 C14.1 on Normal: bandit 70, swordsman 90, archer 60, horseman 90; a champion 200, less
+// than the doc's graded warrior of 300 for the preview's short fights): health, speed, damage of a light / heavy blow (prana; the hero has 100), the chance of a heavy blow,
 // combo length, guard / dodge / parry, poise (what it takes to stagger him), the weapon he holds, how likely he runs
 // when the leader falls, the share of health at which he falls back, reach (m)
 export const KINDS = {
   bandit: { hp: 70, speed: 3.4, light: 6, heavy: 14, pHeavy: 0.2, combo: [1, 2], block: 0.1, dodge: 0.35, parry: 0, poise: 40, armor: false, weapon: 'sword', flee: 0.75, retreatAt: 0.35, reach: 1.8 },
-  soldier: { hp: 100, speed: 3.0, light: 8, heavy: 18, pHeavy: 0.3, combo: [1, 2], block: 0.45, dodge: 0.1, parry: 0, poise: 70, armor: false, weapon: 'sword', shield: true, flee: 0.35, retreatAt: 0.3, reach: 1.9 },
+  soldier: { hp: 90, speed: 3.0, light: 8, heavy: 18, pHeavy: 0.3, combo: [1, 2], block: 0.45, dodge: 0.1, parry: 0, poise: 70, armor: false, weapon: 'sword', shield: true, flee: 0.35, retreatAt: 0.3, reach: 1.9 },
   champion: { hp: 200, speed: 3.2, light: 10, heavy: 24, pHeavy: 0.4, combo: [2, 3], block: 0.35, dodge: 0.1, parry: 0.3, poise: 120, armor: true, weapon: 'mace', flee: 0, retreatAt: 0, reach: 2.1 },
-  archer: { hp: 55, speed: 3.4, light: 5, heavy: 0, pHeavy: 0, combo: [1, 1], block: 0, dodge: 0.4, parry: 0, poise: 30, armor: false, weapon: 'bow', arrow: 9, flee: 0.8, retreatAt: 0.4, reach: 1.7, range: [9, 16] },
+  archer: { hp: 60, speed: 3.4, light: 5, heavy: 0, pHeavy: 0, combo: [1, 1], block: 0, dodge: 0.4, parry: 0, poise: 30, armor: false, weapon: 'bow', arrow: 9, flee: 0.8, retreatAt: 0.4, reach: 1.7, range: [9, 16] },
   rider: { hp: 90, speed: 3.0, light: 8, heavy: 16, charge: 14, pHeavy: 0.25, combo: [1, 2], block: 0.2, dodge: 0.1, parry: 0, poise: 80, armor: false, weapon: 'spear', flee: 0.5, retreatAt: 0, reach: 2.2 },
   beast: { hp: 80, speed: 4.2, light: 8, heavy: 15, pHeavy: 0.35, combo: [1, 1], block: 0, dodge: 0.3, parry: 0, poise: 50, armor: false, weapon: null, flee: 0, retreatAt: 0.25, reach: 1.7 },
 };
@@ -124,10 +125,24 @@ export class Tactics {
     this.diff = difficulty();
   }
   get g() { return this.h.game; }
+  // a fault here never stops the game's loop: it is written once to the console (the tests read it) and the foe falls
+  // back to the old simple fight for that step
+  safe(where, fn) {
+    try { return fn(); } catch (e) {
+      const k = where + ':' + (e && e.message); this.faults = this.faults || new Set();
+      if (!this.faults.has(k)) { this.faults.add(k); console.error('tactics ' + where + ': ' + (e && e.stack || e)); }
+      return false;
+    }
+  }
   get D() { return DIFF[this.diff] || DIFF.normal; }
   say(n, key, secs = 1.6) { const v = this.h.w(key); const t = Array.isArray(v) ? v[Math.floor(Math.random() * v.length)] : v; n.tac.say = { text: t, until: now() + secs }; }
-  hint(key, secs = 4.5) { const g = this.g; if (g && g.hud && !(g.inputLocked && g.inputLocked())) g.hud.showHint(this.h.w(key), secs, 'hint.' + key); }
-  stop(secs) { this.stopUntil = Math.max(this.stopUntil, performance.now() + secs * 1000); }
+  // a first-time hint (once a save), one at a time: one that would cover another waits for a later fight
+  hint(key, secs = 4.5) {
+    const g = this.g; if (!g || !g.hud || (g.inputLocked && g.inputLocked()) || now() < (this.hintUntil || 0)) return;
+    if (g.hud.hintOnce && !g.hud.hintOnce('hint.' + key)) return;
+    g.hud.showHint(this.h.w(key), secs); this.hintUntil = now() + secs + 0.5; this.log.push('hint ' + key);
+  }
+  stop(secs) { this.counts.stops = (this.counts.stops || 0) + 1; this.stopUntil = Math.max(this.stopUntil, performance.now() + secs * 1000); }
   // the hero's time scale this frame: a hit-stop holds the world for a few hundredths of a second
   slow() { return performance.now() < this.stopUntil ? 0.06 : 1; }
 
@@ -751,6 +766,31 @@ export class Tactics {
   }
 
   // ---------------------------------------------------------------- for the test (test_combat.mjs)
+  // a foe of a model (the kind comes from it) dist m from the hero at ang (rad, 0 = where he faces), in a band
+  testSpawn(model, dist = 6, ang = 0, band = 'test_band') {
+    const g = this.g, h = this.h; if (!g) return null;
+    const yaw = h.state.yaw + ang; const at = h.state.pos.clone().add(V(Math.sin(yaw) * dist, 0, Math.cos(yaw) * dist));
+    const id = g.spawnNpc({ npcId: null, model, localId: band, entityId: `${band}_${model}_${g.nextId}`, location: null });
+    const n = g.npcs.get(id); const p = h.freeSpot ? h.freeSpot(at, 3, 0.5) : at; n.pos.copy(p.sub(g.root.position)); g.onGround(n.pos); n.obj.position.copy(n.pos);
+    n.task = 'fight_player'; n.hp = 100;
+    return id;
+  }
+  // how many blows of a weapon put a fresh foe of a kind down on a difficulty (no guard, no open or back bonus)
+  testHits(model, weapon = 'sword', heavy = false, diff = null) {
+    const g = this.g, h = this.h; const keep = this.diff; if (diff) this.diff = diff;
+    const id = this.testSpawn(model, 70, Math.PI, 'test_hits_' + model); const n = g.npcs.get(id); const T = this.init(n);
+    const a = h.actorFor('mission', n); const w = WEAPONS[weapon];
+    const at = { kind: heavy ? 'heavy' : 'light', weapon, move: heavy ? w.heavy : w.moves[0], counter: false };
+    let hits = 0;
+    while (!n.down && hits < 80) {
+      if (['guard', 'parry', 'dodge'].includes(T.state)) T.state = 'circle';
+      T.openUntil = 0; n.yaw = Math.atan2(h.state.pos.x - g.sceneOf(n.pos).x, h.state.pos.z - g.sceneOf(n.pos).z);
+      h.melee.hitMission(a, heavy ? w.dmg[1] : w.dmg[0], at, w); hits++;
+    }
+    const out = { kind: T.kind, hp: n.maxHp, hits };
+    g.despawnNpc(id); this.diff = keep;
+    return out;
+  }
   info() {
     const g = this.g; const foes = g ? [...g.npcs.values()].filter((n) => n.tac) : [];
     return { diff: this.diff, D: this.D, counts: { ...this.counts }, maxTokens: this.maxTokens, autoDrawn: this.autoDrawn, shown: (this.shown || []).slice(), arrows: this.arrows.length, log: this.log.slice(-30),

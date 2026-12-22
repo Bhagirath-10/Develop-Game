@@ -144,7 +144,7 @@ export class Melee {
       if (kind === 'heavy') { this.flinch = Math.max(this.flinch, 0.3); this.log.push('guard_shaken'); }
       if (h.moves.bala <= cost) { h.moves.bala = 0; this.blocking = false; this.flinch = 0.6; h.say('guard_broken', 1); this.log.push('guard_broken'); return amount; }
       h.moves.spend(cost);
-      h.sound('block'); this.log.push('blocked');
+      h.sound('block'); this.log.push('blocked'); if (h.tactics) h.tactics.flash('block');
       return Math.round(amount * cut * 10) / 10;
     }
     this.flinch = kind === 'heavy' || kind === 'charge' ? 0.6 : 0.35; this.hitFlash = 0.35; h.buzz(kind === 'heavy' || kind === 'charge' ? 70 : 40); this.log.push('hurt');
