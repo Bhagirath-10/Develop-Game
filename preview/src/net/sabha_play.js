@@ -51,7 +51,7 @@ export class SabhaPlay {
   lang() { return this.g.hud.lang === 'hi' ? 'hi' : 'en'; }
   w(k, o) { return sw(this.lang(), k, o); }
   get on() { return this.net.state === 'room'; }
-  nameOf(id) { if (id === this.net.id) return this.w('you'); const p = this.net.players.get(id); return p ? p.name : '?'; }
+  nameOf(id) { if (id === this.net.id) return this.w('you'); const p = this.net.players.get(id); return p ? p.name : this.net.names.get(id) || '?'; }
 
   // ---------------------------------------------------------------- the choices remembered on this device (no account)
   loadPrefs() {

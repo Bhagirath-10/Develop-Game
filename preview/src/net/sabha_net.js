@@ -58,7 +58,7 @@ async function openHome(url) {
 export class SabhaNet {
   constructor() {
     this.ws = null; this.state = 'off';          // off | connecting | open | room
-    this.id = null; this.code = null; this.players = new Map(); this.venues = null; this.dev = false;
+    this.id = null; this.code = null; this.players = new Map(); this.names = new Map(); this.venues = null; this.dev = false;
     this.handlers = new Map(); this.buf = new Map(); this.bandits = new Map(); this.thing = null; this.jobs = new Map(); this.duel = null;
     this.offset = null; this.rtt = null; this.pingT = 0; this.hour = 8; this.ack = 0; this.lastSnap = 0; this.snaps = 0;
     this.sent = 0; this.recv = 0; this.log = [];
@@ -124,10 +124,12 @@ export class SabhaNet {
         this.state = 'room'; this.id = m.id; this.code = m.code; this.venues = m.venues; this.dev = !!m.dev; this.hour = Number(m.hour) || 0; m.you.purse = num(m.you.purse, 1e6); m.you.jaya = num(m.you.jaya, 1e6); this.token = m.token || this.token; this.owner = m.owner;
         if (this.offset === null) this.offset = m.now - this.now();
         this.players.clear(); for (const p of m.players) this.players.set(p.id, { ...p });
+        this.names.clear(); for (const p of m.players) this.names.set(p.id, p.name);       // (kept when one leaves or his line is cut: the card at the end names him)
         break;
       case 'snap': this.snap(m); break;
       case 'ev':
         if (m.e === 'joined') this.players.set(m.id, { id: m.id, name: m.name, kingdom: m.kingdom, jaya: 0 });
+        if (m.e === 'joined' || m.e === 'back') this.names.set(m.id, m.name);
         if (m.e === 'left' || m.e === 'away') { this.players.delete(m.id); this.buf.delete(m.id); }
         if (m.e === 'back') this.players.set(m.id, { id: m.id, name: m.name, kingdom: m.kingdom, jaya: 0 });
         if (m.e === 'owner') this.owner = m.id;

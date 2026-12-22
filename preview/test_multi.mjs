@@ -23,7 +23,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import { MOVE, SPEED } from '../server/sabha/rules.js';
+import { MOVE, SPEED, CALL } from '../server/sabha/rules.js';
 import { startServer } from '../server/sabha/server.js';
 
 const require = createRequire(import.meta.url);
@@ -35,6 +35,7 @@ fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const SLOW = process.env.CI ? 3 : 1;
+CALL.askS *= SLOW;       // (time to answer the chief: the pages of a slow machine see the card late)
 const PARTS = (process.env.MULTI_PARTS || 'move,bout,wrestle,cheat,race,archery,riddle,raid,defend,escort').split(',');
 const report = { started: new Date().toISOString(), checks: [], errors: [], shots: [] };
 let failed = false;
@@ -425,8 +426,11 @@ async function coop(kind) {
     const read = (Q) => Q.E(() => ({ ...window.__preview.game._game.sabha.hands.info(), ask: !!document.querySelector('.sb-ask.on') })); taken.add(k);
     if (k === 'duel') [saw.duel, saw.duel_seen] = await Promise.all([read(P), read(P === A ? B : A)]); else if (k !== 'duel_seen') saw[k] = await read(P);
     await P.shot(`${kind}_${k}`, k); } };
+  // this part must show how a WON work ends, also where three pages share one slow machine and strike late: the store and the carts
+  // hold out (how often a work is won is measured with a hundred games of the server's bots: server/sabha/test/sim.mjs)
+  const keep = () => { const o = thing(); if (o && o.hp < o.max * 0.4) o.hp = o.max * 0.4; }; let hold = keep;
   // look on: what the server says 5 times a second, how it stands on the pages every second or two, till fn is true
-  const watch = async (fn, secs, pages = all) => { const end = Date.now() + secs * 1000 * SLOW; let k = 0; while (Date.now() < end) { const v = fn(); if (v) return v; await sleep(200); await moments(); if (k++ % 8 === 0) for (const P of pages) { const s = await P.E(PROBE).catch(() => null); if (!s) continue; looks += s.n; seenMost = Math.max(seenMost, s.bandits); for (const b of s.bad) bads.set(P.name + ' ' + b.replace(/[\d.-]+ m/, 'x m'), P.name + ' ' + b); } } return null; };
+  const watch = async (fn, secs, pages = all) => { const end = Date.now() + secs * 1000 * SLOW; let k = 0; while (Date.now() < end) { if (hold) hold(); const v = fn(); if (v) return v; await sleep(200); await moments(); if (k++ % 8 === 0) for (const P of pages) { const s = await P.E(PROBE).catch(() => null); if (!s) continue; looks += s.n; seenMost = Math.max(seenMost, s.bandits); for (const b of s.bad) bads.set(P.name + ' ' + b.replace(/[\d.-]+ m/, 'x m'), P.name + ' ' + b); } } return null; };
   for (const P of all) await P.E(PILOT, P.name);
   const go = async (P) => { const f = (await P.st()).fixes; check(`${kind}: ${P.name} is offered to go there, and goes`, await P.wait(() => !!document.querySelector('[data-ui="sabha_to_work"]'), null, 30000)); await P.E(() => document.querySelector('[data-ui="sabha_to_work"]').click()); await P.wait((x) => window.__preview.sabha.state().fixes > x, f, 20000); };
   const begin = async () => {
@@ -468,12 +472,11 @@ async function coop(kind) {
     check(`${kind}: the phone reads "Raise him" by the fallen`, await B.wait(() => !!document.querySelector('[data-ui="sabha_raise"]'), null, 25000)); await B.shot(`${kind}_raise`, 'the phone: a friend lies, Raise him');
     const by = await watch(() => !work() || room.players.get(ids.A).st === 'ok', 30); check(`${kind}: his friend raises him`, by && !!work() && (await A.st()).netLog.includes('raised'), { s: (Date.now() - t) / 1000, hp: room.players.get(ids.A).hp });
   }
-  // the scene of the fall has cost them prana, and this part must show how a WON work ends: whoever is low gets some back, but not in the duel
-  // (how often a work is won is measured with a hundred games of the server's bots: server/sabha/test/sim.mjs)
-  const helped = (fn) => () => { const D = work() && work().call; for (const P of Object.values(ids)) { const p = room.players.get(P); if (p && p.st === 'ok' && p.hp < 45 && !(D && D.on && D.to === P)) p.hp = 80; } return fn(); };
+  // the scene of the fall has cost them prana: whoever is low gets some back from now on, but not in the duel
+  hold = () => { keep(); const D = work() && work().call; for (const P of Object.values(ids)) { const p = room.players.get(P); if (p && p.st === 'ok' && p.hp < 45 && !(D && D.on && D.to === P)) p.hp = 80; } };
   for (const P of all) await mode(P, 'fight');
-  await watch(helped(() => !work() || work().wave >= Math.max(3, work().of - 1)), 240); if (work()) { await sleep(2500); await A.shot(`${kind}_fight`, 'the desktop: in the middle of it'); await C.shot(`${kind}_fight`, 'the one who came late'); }
-  await watch(helped(() => !work()), 420);
+  await watch(() => !work() || work().wave >= Math.max(3, work().of - 1), 240); if (work()) { await sleep(2500); await A.shot(`${kind}_fight`, 'the desktop: in the middle of it'); await C.shot(`${kind}_fight`, 'the one who came late'); }
+  await watch(() => !work(), 420); hold = null;
   const end = await A.wait(() => (window.__preview.sabha.state().result || {}).kind === 'work', null, 20000), st = await Promise.all(all.map((P) => P.st()));
   check(`${kind}: won, on all three pages`, end && st.every((s) => s.result && s.result.won) && await B.waitLog('banner Done well', 5000), st.map((s) => s.result));
   check(`${kind}: all three are paid what the server says`, st.every((s) => s.purse > 0 && s.purse === room.players.get(s.id).purse), st.map((s) => s.purse));
@@ -503,6 +506,7 @@ for (const kind of ['defend', 'escort']) if (PARTS.includes(kind)) await coop(ki
 // ---------------------------------------------------------------- C leaves
 await C.S('leave');
 check('C leaves: the others see him go', await A.wait((id) => !window.__preview.sabha.state().others.some((o) => o.id === id), ids.C, 30000) && await B.wait((id) => !window.__preview.sabha.state().players.some((p) => p.id === id), ids.C, 30000));
+check('and his name is still known to them (the card at the end)', (await A.E((id) => window.__preview.game._game.sabha.nameOf(id), ids.C)) === (await A.E((id) => window.__preview.game._game.sabha.net.names.get(id), ids.C)) && (await A.E((id) => window.__preview.game._game.sabha.nameOf(id), ids.C)) !== '?');
 check('no page error', report.errors.length === 0, report.errors);
 report.server = { ...server.stats };
 report.finished = new Date().toISOString();
