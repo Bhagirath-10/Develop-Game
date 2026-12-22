@@ -22,8 +22,10 @@ export const emptySrc = () => ({ passed: new Map(), flag: () => undefined, dharm
 export function srcFromGame(g, extra = {}) {
   if (!g) return emptySrc();
   return { passed: new Map(g.hub.missionLog.passed), flag: (k) => g.flags.get(k), dharma: g.progress.dharma || 0, xp: g.progress.xp || 0, money: g.money || 0,
-    jobs: g.jobs ? g.jobs.rec : null, open: g.campaign ? g.campaign.openChain().map((m) => m.id) : null, playTime: 0, active: null, ...extra };
+    jobs: g.jobs ? g.jobs.rec : null, open: g.campaign ? openNow(g.campaign) : null, playTime: 0, active: null, ...extra };
 }
+// the open story missions, the campaign's next first (the prep a plan card sent the player to)
+function openNow(cam) { const o = cam.openChain().map((m) => m.id); const n = cam.next(); if (n && o[0] !== n.id) { o.splice(o.indexOf(n.id), 1); o.unshift(n.id); } return o; }
 export function srcFromSave(save) {
   if (!save || !save.body) return emptySrc();
   const b = save.body, h = (b.heroes && b.heroes.p_sainik) || {}, flags = (b.world && b.world.flags) || {};

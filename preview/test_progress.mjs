@@ -11,7 +11,7 @@
 //      offered (its file, its blip, the "Next" line), walking into its circle offers it (Start), E starts it, the
 //      mission is passed (progress.js passNow: its answers and flags, then the runner's own pass), its card is closed
 //      with Continue; at each new chapter the Journey (chapter, mission, story %, medals, Dharma), the pause menu's
-//      line and the profile summary match the game;
+//      line match the game;
 //   3. on the way, the ways it used to stall: a fail and Retry; a skipped answer (ch12's plan of the herds unset, as
 //      "Skip this part" leaves it) - the progress guard opens the story again; a save and its load; the next mission
 //      at the spot where the last one ended (standing in its circle); a chapter loaded from the menu; night; a side job
@@ -227,6 +227,17 @@ async function simPaths() {
   g.choice = { conversation: 'x', choiceIds: [] }; g.campaign.travelling = true;
   for (let t = 0; t < 30; t++) await step(0.5);
   res.leftovers = !g.choice && !g.campaign.travelling;
+  // Prep first (approach.js): the prep the plan card named becomes the Next one, and keeps Start on a shared spot
+  {
+    const P2 = await makeSim(); const c = P2.g.campaign;
+    c.jumpToMission('ch07_deed_captive_kings', { flags: { 'ch07.kings_plan': 'snataka' } });
+    P2.runner.log.passed.delete('ch07_prep_snataka_garb'); P2.flags.delete('ch07_prep_snataka_garb.done');
+    await P2.step(2);
+    const ids = c.openChain().map((m) => m.id);
+    c.prefer = 'ch07_deed_captive_kings'; await P2.step(1);
+    res.prefer = ids[0] === 'ch07_prep_snataka_garb' && ids.includes('ch07_deed_captive_kings') && c.next()?.id === 'ch07_deed_captive_kings';
+    const ok2 = await P2.start(c.next()); res.preferStart = ok2 && P2.runner.ctx && P2.runner.ctx.def.id === 'ch07_deed_captive_kings';
+  }
   return res;
 }
 {
@@ -238,6 +249,7 @@ async function simPaths() {
   check('campaign code: a save loaded (campaign.fromJson): the same next mission is offered', r.load, r);
   check('campaign code: the pass card no longer waits for words whose speaker walked away', r.passWords, r);
   check('campaign code: answers with no one waiting and a journey cut that never ended are cleared', r.leftovers, r);
+  check('campaign code: Prep first: the prep the plan card named is the Next one and starts at its circle', r.prefer === true && r.preferStart === true, { prefer: r.prefer, start: r.preferStart });
 }
 {
   const t0 = Date.now();
@@ -497,8 +509,8 @@ async function realPaths() {
   {
     await E(() => { const c = window.__preview.game.campaign(); c.jumpToChapter(5, { dharma: 20 }); });
     await P.tick(2); await P.frames(4);
-    await P.page.waitForFunction(() => window.__preview.ui.saves().some((x) => x.slot === 'chapter_05'), null, { timeout: 60000 * SLOW }).catch(() => {});
-    const has = await E(() => window.__preview.ui.saves().some((x) => x.slot === 'chapter_05'));
+    await P.page.waitForFunction(() => (window.__preview.ui.lastSave() || {}).slot === 'chapter_05', null, { timeout: 60000 * SLOW }).catch(() => {});
+    const has = await E(() => (window.__preview.ui.lastSave() || {}).slot === 'chapter_05');
     check('paths: reaching chapter 5 writes its chapter save', has);
     await E(() => window.__preview.game.campaign().jumpToChapter(2, {}));
     await E(() => window.__preview.ui.loadSlot('chapter_05'));
@@ -518,24 +530,6 @@ async function realPaths() {
     let o = await P.st(); for (let i = 0; i < 12 && o.offered !== c7.next; i++) { await P.tick(0.5); await P.frames(1); o = await P.st(); }
     check('paths: a prep and its deed on one spot: Start is the one the Next line names (it was always the deed)', ok && both && c7.next === 'ch07_prep_snataka_garb' && o.offered === c7.next, { next: c7.next, offered: o.offered, both });
     await P.shot('one_spot', 'ch07: the prep and the deed at the village: Start is the prep the Next line names');
-  }
-  // Prep first on a plan card: the Next line goes to the prep it named
-  {
-    const ok = await E(() => window.__preview.game.campaign().jumpToMission('ch04_deed_the_tunnel', { dharma: 20 }));
-    await P.tick(2);
-    const pre = await P.st();
-    if (ok && pre.next) {
-      const okStart = await startNext(P, pre, 'paths: deed');
-      // the plan card comes with the choose objective; Prep first if it has a locked way
-      let card = false; for (let i = 0; i < 30 && !card; i++) { await E(() => { const g = window.__preview.game._game; if (g.runner.dialogue.current) g.bus.emit('SkipConversation', {}); }); await P.tick(0.5); await P.frames(1); card = await E(() => !!document.querySelector('[data-ui="plan_prep"]')); }
-      if (card) {
-        const want = await E(() => { const pc = window.__preview.game._game.sys.plan; const need = pc.list.filter((w) => !w.ok).flatMap((w) => w.preps.filter((p) => !p.done)); return need[0] ? need[0].id : null; });
-        await P.tap('[data-ui="plan_prep"]'); await P.tick(1); await P.frames(2);
-        const after = await P.st();
-        events.prepFirst = after.next === want;
-        check('paths: Prep first on the plan card: the Next line and the marker go to that prep', after.runner === 'idle' && after.next === want, { want, after });
-      } else say(`(no plan card with a locked way on ${pre.next}: started ${okStart})`);
-    }
   }
   // the suspend save, a reload, Continue: the next mission offered
   {
