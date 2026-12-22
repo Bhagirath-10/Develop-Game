@@ -1,0 +1,539 @@
+{
+ "shard": "1/1",
+ "quality": "low",
+ "limit_s": 360,
+ "started": "2026-12-22T11:26:32.734Z",
+ "seconds": 914,
+ "crashed": null,
+ "results": [
+  {
+   "id": "side_tale_churning_rope",
+   "kind": "wanderer",
+   "chapter": null,
+   "title": "The Churning Rope",
+   "stages": 7,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/side_tale_churning_rope_1_start.jpg",
+     "note": "started (direct (trigger talk_to_npc)), stage pull"
+    },
+    {
+     "file": "shots/side_tale_churning_rope_2_mid.jpg",
+     "note": "stage pull: heave: waiting"
+    },
+    {
+     "file": "shots/side_tale_churning_rope_4_end.jpg",
+     "note": "passed: stage share - skipping c_share"
+    }
+   ],
+   "load_s": 9,
+   "stage": "share",
+   "stages_reached": [
+    "meet",
+    "boatmen",
+    "rope",
+    "rope_thief",
+    "carry",
+    "pull",
+    "share"
+   ],
+   "objectives": [],
+   "why": "skipping c_share",
+   "fails": [],
+   "start": "direct (trigger talk_to_npc)",
+   "result": {
+    "missionId": "side_tale_churning_rope",
+    "passed": true,
+    "medals": [
+     "fair",
+     "rope_fast",
+     "kind_catch"
+    ],
+    "outcome": "shared",
+    "seconds": 21
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {},
+    "characters": {
+     "x_tale_priest": "not in the roster: stand-in body virata",
+     "x_tale_boatman": "not in the roster: stand-in body o_w_horse_trader",
+     "x_rope_thief": "not in the roster: stand-in body b_fighter_forest"
+    },
+    "props": {},
+    "systems": {},
+    "notes": []
+   },
+   "notes": {
+    "talk-direct": "talk: another person stood closer, the TalkedTo of E was sent for the wanted one"
+   },
+   "choices": [
+    "c_share: fair"
+   ],
+   "prereqs": [
+    "start: flag tale.churning.heard = true"
+   ],
+   "sim_s": 21,
+   "teleports": 6,
+   "skipped_km": 0,
+   "log": [
+    "[gap] characters x_tale_priest: not in the roster: stand-in body virata",
+    "[gap] characters x_tale_boatman: not in the roster: stand-in body o_w_horse_trader",
+    "[gap] characters x_rope_thief: not in the roster: stand-in body b_fighter_forest",
+    "talked to npc1"
+   ],
+   "seconds": 154
+  },
+  {
+   "id": "side_tale_garland_witness",
+   "kind": "wanderer",
+   "chapter": null,
+   "title": "The Garland Witness",
+   "stages": 7,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/side_tale_garland_witness_1_start.jpg",
+     "note": "started (direct (trigger talk_to_npc)), stage to_door"
+    },
+    {
+     "file": "shots/side_tale_garland_witness_2_mid.jpg",
+     "note": "stage to_door: bring 221 m to go"
+    },
+    {
+     "file": "shots/side_tale_garland_witness_4_end.jpg",
+     "note": "passed: stage court - skipping null"
+    }
+   ],
+   "load_s": 25,
+   "stage": "court",
+   "stages_reached": [
+    "meet",
+    "witness",
+    "intercept",
+    "to_door",
+    "face",
+    "court"
+   ],
+   "objectives": [],
+   "why": "skipping null",
+   "fails": [],
+   "start": "direct (trigger talk_to_npc)",
+   "result": {
+    "missionId": "side_tale_garland_witness",
+    "passed": true,
+    "medals": [
+     "court",
+     "witness_safe",
+     "to_court_clean"
+    ],
+    "outcome": "before_court",
+    "seconds": 168
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {},
+    "characters": {
+     "x_tale_malini_mother": "not in the roster: stand-in body b_townswoman_2",
+     "x_tale_milk_woman": "not in the roster: stand-in body o_shona",
+     "x_merchant_guard": "not in the roster: stand-in body b_padati_old",
+     "x_tale_merchant_son": "not in the roster: stand-in body chitrasena"
+    },
+    "props": {},
+    "systems": {},
+    "notes": []
+   },
+   "notes": {
+    "talk-direct": "talk: another person stood closer, the TalkedTo of E was sent for the wanted one"
+   },
+   "choices": [
+    "c_deny: court"
+   ],
+   "prereqs": [
+    "start: flag tale.shakuntala.heard = true"
+   ],
+   "sim_s": 168,
+   "teleports": 4,
+   "skipped_km": 0,
+   "log": [
+    "place loc_sabha_hall_door: designed spot under a house, moved 1.5 m to open ground",
+    "[gap] characters x_tale_malini_mother: not in the roster: stand-in body b_townswoman_2",
+    "place loc_milk_sellers_yard: designed spot under a house, moved 3.0 m to open ground",
+    "[gap] characters x_tale_milk_woman: not in the roster: stand-in body o_shona",
+    "[gap] characters x_merchant_guard: not in the roster: stand-in body b_padati_old",
+    "[gap] characters x_tale_merchant_son: not in the roster: stand-in body chitrasena",
+    "talked to npc5"
+   ],
+   "seconds": 189
+  },
+  {
+   "id": "side_tale_half_cloth",
+   "kind": "wanderer",
+   "chapter": null,
+   "title": "The Half Cloth",
+   "stages": 7,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/side_tale_half_cloth_1_start.jpg",
+     "note": "started (direct (trigger talk_to_npc)), stage quietly"
+    },
+    {
+     "file": "shots/side_tale_half_cloth_2_mid.jpg",
+     "note": "stage stables: slip_in: a quick run unseen, 6 m to go"
+    },
+    {
+     "file": "shots/side_tale_half_cloth_4_end.jpg",
+     "note": "passed: stage home - skipping null"
+    }
+   ],
+   "load_s": 25,
+   "stage": "home",
+   "stages_reached": [
+    "meet",
+    "dice",
+    "quietly",
+    "stables",
+    "walk_home",
+    "home"
+   ],
+   "objectives": [],
+   "why": "skipping null",
+   "fails": [],
+   "start": "direct (trigger talk_to_npc)",
+   "result": {
+    "missionId": "side_tale_half_cloth",
+    "passed": true,
+    "medals": [
+     "home",
+     "shadow",
+     "stables_fast"
+    ],
+    "outcome": "brought_home",
+    "seconds": 365
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {},
+    "characters": {
+     "x_tale_madhavi_wife": "not in the roster: stand-in body town_water_ganga",
+     "x_tale_dicer": "not in the roster: stand-in body shrutayu_kalinga",
+     "s_doorkeeper": "not built: stand-in body khanaka",
+     "x_tale_vasuka_groom": "not in the roster: stand-in body o_vishvaka",
+     "a_cook": "not built: stand-in body o_kshema",
+     "a_physician": "not built: stand-in body drupada",
+     "s_karmara": "not built: stand-in body shveta",
+     "a_horse_trader": "not built: stand-in body o_w_gambler"
+    },
+    "props": {},
+    "systems": {},
+    "notes": []
+   },
+   "notes": {
+    "talk-direct": "talk: another person stood closer, the TalkedTo of E was sent for the wanted one"
+   },
+   "choices": [
+    "c_groom: bring"
+   ],
+   "prereqs": [
+    "start: flag tale.nala.heard = true"
+   ],
+   "sim_s": 365,
+   "teleports": 4,
+   "skipped_km": 0,
+   "log": [
+    "place loc_lodging_lane_well: designed spot under a house, moved 4.5 m to open ground",
+    "[gap] characters x_tale_madhavi_wife: not in the roster: stand-in body town_water_ganga",
+    "place loc_dice_hall: designed spot under a house, moved 1.5 m to open ground",
+    "[gap] characters x_tale_dicer: not in the roster: stand-in body shrutayu_kalinga",
+    "place loc_royal_stables: designed spot under a house, moved 4.5 m to open ground",
+    "[gap] characters s_doorkeeper: not built: stand-in body khanaka",
+    "[gap] characters x_tale_vasuka_groom: not in the roster: stand-in body o_vishvaka",
+    "talked to npc4",
+    "[gap] characters a_cook: not built: stand-in body o_kshema",
+    "[gap] characters a_physician: not built: stand-in body drupada",
+    "[gap] characters s_karmara: not built: stand-in body shveta",
+    "[gap] characters a_horse_trader: not built: stand-in body o_w_gambler"
+   ],
+   "seconds": 191
+  },
+  {
+   "id": "side_w_ascetic",
+   "kind": "wanderer",
+   "chapter": null,
+   "title": "Questions at the Well",
+   "stages": 8,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/side_w_ascetic_1_start.jpg",
+     "note": "started (direct (trigger enter_area; not available: {\"type\":\"chapter_at_least\",\"value\":3})), stage questions"
+    },
+    {
+     "file": "shots/side_w_ascetic_2_mid.jpg",
+     "note": "stage lead: skipping c_q4"
+    },
+    {
+     "file": "shots/side_w_ascetic_4_end.jpg",
+     "note": "passed: stage parting - skipping null"
+    }
+   ],
+   "load_s": 25,
+   "stage": "parting",
+   "stages_reached": [
+    "meet",
+    "fetch_rope",
+    "questions",
+    "lead",
+    "false_pilgrim",
+    "bundle_chase",
+    "parting"
+   ],
+   "objectives": [],
+   "why": "skipping null",
+   "fails": [],
+   "start": "direct (trigger enter_area; not available: {\"type\":\"chapter_at_least\",\"value\":3})",
+   "result": {
+    "missionId": "side_w_ascetic",
+    "passed": true,
+    "medals": [
+     "quick_water"
+    ],
+    "outcome": "some_wise",
+    "seconds": 57
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_doab_station_well": "not built (tile t_09_06): flat stand-in ground",
+     "loc_doab_grama_2": "not built (tile t_08_06): flat stand-in ground",
+     "loc_doab_cobra_path": "not built (tile t_09_07): flat stand-in ground"
+    },
+    "characters": {
+     "a_farmer": "not built: stand-in body kirmira",
+     "cobra": "not built: stand-in body town_priest_haridas",
+     "x_smiling_pilgrim": "not in the roster: stand-in body shrutayu_kalinga"
+    },
+    "props": {},
+    "systems": {},
+    "notes": []
+   },
+   "notes": {
+    "talk-direct": "talk: another person stood closer, the TalkedTo of E was sent for the wanted one",
+    "journey": "roads over 1.5 km are skipped to their last 200 m (as the engine's skip journey)"
+   },
+   "choices": [
+    "c_q1: a_mind",
+    "c_q2: a_thoughts",
+    "c_q3: a_mother",
+    "c_q4: open",
+    "c_pilgrim: let"
+   ],
+   "prereqs": [
+    "start: cannot give {\"type\":\"chapter_at_least\",\"value\":3}",
+    "start: cannot give {\"type\":\"chapter_at_least\",\"value\":3}"
+   ],
+   "sim_s": 61,
+   "teleports": 3,
+   "skipped_km": 2.5,
+   "log": [
+    "[gap] places loc_doab_station_well: not built (tile t_09_06): flat stand-in ground",
+    "[gap] places loc_doab_grama_2: not built (tile t_08_06): flat stand-in ground",
+    "[gap] characters a_farmer: not built: stand-in body kirmira",
+    "[mission side_w_ascetic] conversation c_drink cut: its speaker is too far",
+    "[gap] places loc_doab_cobra_path: not built (tile t_09_07): flat stand-in ground",
+    "[gap] characters cobra: not built: stand-in body town_priest_haridas",
+    "[gap] characters x_smiling_pilgrim: not in the roster: stand-in body shrutayu_kalinga"
+   ],
+   "seconds": 137
+  },
+  {
+   "id": "side_w_gambler",
+   "kind": "wanderer",
+   "chapter": null,
+   "title": "The Gambler's Lament",
+   "stages": 9,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/side_w_gambler_1_start.jpg",
+     "note": "started (direct (trigger enter_area; not available: {\"type\":\"chapter_at_least\",\"value\":2})), stage play"
+    },
+    {
+     "file": "shots/side_w_gambler_2_mid.jpg",
+     "note": "stage dhanaka_men: drive 15 m to go"
+    },
+    {
+     "file": "shots/side_w_gambler_4_end.jpg",
+     "note": "passed: stage the_wife - skipping c_wife"
+    }
+   ],
+   "load_s": 24,
+   "stage": "the_wife",
+   "stages_reached": [
+    "thrown_out",
+    "pick_way",
+    "play",
+    "herd",
+    "dhanaka_men",
+    "the_wife"
+   ],
+   "objectives": [],
+   "why": "skipping c_wife",
+   "fails": [],
+   "start": "direct (trigger enter_area; not available: {\"type\":\"chapter_at_least\",\"value\":2})",
+   "result": {
+    "missionId": "side_w_gambler",
+    "passed": true,
+    "medals": [
+     "all_cows",
+     "clean_win",
+     "men_fast"
+    ],
+    "outcome": "to_wife",
+    "seconds": 248
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {},
+    "characters": {
+     "x_dhanaka_winner": "not in the roster: stand-in body town_priest_haridas",
+     "x_dhanaka_man": "not in the roster: stand-in body kritavarma",
+     "x_kitava_wife": "not in the roster: stand-in body sudeshna"
+    },
+    "props": {
+     "cow_x3": "no model in the preview: a plain shape"
+    },
+    "systems": {
+     "minigame:dice": "minigame dice: preview timing stand-in (stop the marker in the zone, best of 3)"
+    },
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "approach: dice",
+    "c_wife: to_wife"
+   ],
+   "prereqs": [
+    "start: cannot give {\"type\":\"chapter_at_least\",\"value\":2}",
+    "start: cannot give {\"type\":\"chapter_at_least\",\"value\":2}"
+   ],
+   "sim_s": 252,
+   "teleports": 2,
+   "skipped_km": 0,
+   "log": [
+    "place loc_dice_hall_lane: designed spot under a house, moved 3.0 m to open ground",
+    "[gap] characters x_dhanaka_winner: not in the roster: stand-in body town_priest_haridas",
+    "[gap] systems minigame:dice: minigame dice: preview timing stand-in (stop the marker in the zone, best of 3)",
+    "place loc_dice_hall: designed spot under a house, moved 1.5 m to open ground",
+    "minigame dice: won (2 wins, 0 mistakes)",
+    "[gap] props cow_x3: no model in the preview: a plain shape",
+    "[gap] characters x_dhanaka_man: not in the roster: stand-in body kritavarma",
+    "[gap] characters x_kitava_wife: not in the roster: stand-in body sudeshna"
+   ],
+   "seconds": 140
+  },
+  {
+   "id": "side_w_horse_trader",
+   "kind": "wanderer",
+   "chapter": null,
+   "title": "Horses from the North",
+   "stages": 6,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/side_w_horse_trader_1_start.jpg",
+     "note": "started (direct (trigger talk_to_npc; not available: {\"type\":\"chapter_at_least\",\"value\":4})), stage the_road"
+    },
+    {
+     "file": "shots/side_w_horse_trader_2_mid.jpg",
+     "note": "stage the_road: wolves: holding on (4 / 45 s)"
+    },
+    {
+     "file": "shots/side_w_horse_trader_4_end.jpg",
+     "note": "passed: stage deliver - count: talking to npc_s_ashvapala"
+    }
+   ],
+   "load_s": 21,
+   "stage": "deliver",
+   "stages_reached": [
+    "meet",
+    "string",
+    "the_road",
+    "the_brand",
+    "raider",
+    "deliver"
+   ],
+   "objectives": [],
+   "why": "count: talking to npc_s_ashvapala",
+   "fails": [],
+   "start": "direct (trigger talk_to_npc; not available: {\"type\":\"chapter_at_least\",\"value\":4})",
+   "result": {
+    "missionId": "side_w_horse_trader",
+    "passed": true,
+    "medals": [
+     "all_six",
+     "no_tangle",
+     "raider_fast"
+    ],
+    "outcome": "returned",
+    "seconds": 46
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_cattle_fair": "not built (tile t_06_11): flat stand-in ground",
+     "loc_relay_station_kj": "not built (tile t_07_11): flat stand-in ground"
+    },
+    "characters": {
+     "horse_riding": "not built: stand-in body vikarna",
+     "wolf": "not built: stand-in body b_navika",
+     "x_panchala_charioteer": "not in the roster: stand-in body sahadeva_magadha",
+     "x_horse_raider": "not in the roster: stand-in body b_padati_old",
+     "s_ashvapala": "not built: stand-in body susharma"
+    },
+    "props": {
+     "horse_riding_x6_halters": "no model in the preview: a plain shape"
+    },
+    "systems": {
+     "world:npc_horse_riding": "world person npc_horse_riding (talk_to) placed by the preview near the player",
+     "vehicle": "no driving or riding: drive_chariot puts the player on the vehicle, which moves with him"
+    },
+    "notes": []
+   },
+   "notes": {
+    "talk-direct": "talk: another person stood closer, the TalkedTo of E was sent for the wanted one"
+   },
+   "choices": [
+    "c_owner: return"
+   ],
+   "prereqs": [
+    "start: cannot give {\"type\":\"chapter_at_least\",\"value\":4}"
+   ],
+   "sim_s": 46,
+   "teleports": 8,
+   "skipped_km": 0,
+   "log": [
+    "[gap] places loc_cattle_fair: not built (tile t_06_11): flat stand-in ground",
+    "[gap] props horse_riding_x6_halters: no model in the preview: a plain shape",
+    "[gap] characters horse_riding: not built: stand-in body vikarna",
+    "[gap] systems world:npc_horse_riding: world person npc_horse_riding (talk_to) placed by the preview near the player",
+    "[gap] characters wolf: not built: stand-in body b_navika",
+    "[gap] systems vehicle: no driving or riding: drive_chariot puts the player on the vehicle, which moves with him",
+    "[gap] places loc_relay_station_kj: not built (tile t_07_11): flat stand-in ground",
+    "[gap] characters x_panchala_charioteer: not in the roster: stand-in body sahadeva_magadha",
+    "[gap] characters x_horse_raider: not in the roster: stand-in body b_padati_old",
+    "place loc_royal_stables: designed spot under a house, moved 4.5 m to open ground",
+    "[gap] characters s_ashvapala: not built: stand-in body susharma"
+   ],
+   "seconds": 101
+  }
+ ]
+}

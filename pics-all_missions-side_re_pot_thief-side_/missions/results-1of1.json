@@ -1,0 +1,467 @@
+{
+ "shard": "1/1",
+ "quality": "low",
+ "limit_s": 360,
+ "started": "2026-12-22T11:27:18.885Z",
+ "seconds": 845,
+ "crashed": null,
+ "results": [
+  {
+   "id": "side_re_pot_thief",
+   "kind": "random_event",
+   "chapter": null,
+   "title": "The Copper Pot",
+   "stages": 4,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/side_re_pot_thief_4_end.jpg",
+     "note": "passed: stage pot_back - return_pot: talking to npc_x_well_woman"
+    }
+   ],
+   "load_s": 13,
+   "stage": "pot_back",
+   "stages_reached": [
+    "snatch",
+    "friends",
+    "judge",
+    "pot_back"
+   ],
+   "objectives": [],
+   "why": "return_pot: talking to npc_x_well_woman",
+   "fails": [],
+   "start": "direct (trigger random_spawn)",
+   "result": {
+    "missionId": "side_re_pot_thief",
+    "passed": true,
+    "medals": [
+     "fast_catch",
+     "no_blow_thief"
+    ],
+    "outcome": "to_watch",
+    "seconds": 4
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "foe:beat_toughs": "defeat beat_toughs: its foes stood 159 m away; brought to 20 m from the player"
+    },
+    "characters": {
+     "x_well_woman": "not in the roster: stand-in body o_sharada",
+     "x_pot_thief": "not in the roster: stand-in body b_navika",
+     "x_lane_tough": "not in the roster: stand-in body uttara"
+    },
+    "props": {},
+    "systems": {},
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_thief: watch"
+   ],
+   "prereqs": [],
+   "sim_s": 4,
+   "teleports": 3,
+   "skipped_km": 0,
+   "log": [
+    "place loc_lodging_lane_well: designed spot under a house, moved 4.5 m to open ground",
+    "[gap] characters x_well_woman: not in the roster: stand-in body o_sharada",
+    "[gap] characters x_pot_thief: not in the roster: stand-in body b_navika",
+    "place loc_milk_sellers_yard: designed spot under a house, moved 3.0 m to open ground",
+    "[gap] characters x_lane_tough: not in the roster: stand-in body uttara",
+    "[gap] places foe:beat_toughs: defeat beat_toughs: its foes stood 159 m away; brought to 20 m from the player",
+    "talked to npc1"
+   ],
+   "seconds": 77
+  },
+  {
+   "id": "side_re_runaway_bull",
+   "kind": "random_event",
+   "chapter": null,
+   "title": "Runaway Bull",
+   "stages": 3,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/side_re_runaway_bull_1_start.jpg",
+     "note": "started (direct (trigger random_spawn)), stage lead_home"
+    },
+    {
+     "file": "shots/side_re_runaway_bull_2_mid.jpg",
+     "note": "stage lead_home: lead 126 m to go"
+    },
+    {
+     "file": "shots/side_re_runaway_bull_4_end.jpg",
+     "note": "passed: stage lead_home - lead 1 m to go"
+    }
+   ],
+   "load_s": 13,
+   "stage": "lead_home",
+   "stages_reached": [
+    "charge",
+    "rope_cutter",
+    "lead_home"
+   ],
+   "objectives": [],
+   "why": "lead 1 m to go",
+   "fails": [],
+   "start": "direct (trigger random_spawn)",
+   "result": {
+    "missionId": "side_re_runaway_bull",
+    "passed": true,
+    "medals": [
+     "fast",
+     "cutter_fast"
+    ],
+    "outcome": "done",
+    "seconds": 69
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {},
+    "characters": {
+     "a_milk_seller": "not built: stand-in body b_old_woman",
+     "bull": "not built: stand-in body satyaki",
+     "a_child": "not built: stand-in body ashvatthama",
+     "x_rope_cutter": "not in the roster: stand-in body b_driver",
+     "a_cook": "not built: stand-in body o_kshema",
+     "a_physician": "not built: stand-in body drupada",
+     "s_karmara": "not built: stand-in body shveta",
+     "a_horse_trader": "not built: stand-in body o_w_gambler"
+    },
+    "props": {},
+    "systems": {
+     "minigame:wrestling": "minigame wrestling: preview timing stand-in (stop the marker in the zone, best of 1)"
+    },
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_owner: curd"
+   ],
+   "prereqs": [],
+   "sim_s": 69,
+   "teleports": 1,
+   "skipped_km": 0,
+   "log": [
+    "[gap] characters a_milk_seller: not built: stand-in body b_old_woman",
+    "[gap] characters bull: not built: stand-in body satyaki",
+    "[gap] characters a_child: not built: stand-in body ashvatthama",
+    "[gap] systems minigame:wrestling: minigame wrestling: preview timing stand-in (stop the marker in the zone, best of 1)",
+    "minigame wrestling: won (1 wins, 0 mistakes)",
+    "[gap] characters x_rope_cutter: not in the roster: stand-in body b_driver",
+    "place loc_milk_sellers_yard: designed spot under a house, moved 3.0 m to open ground",
+    "[gap] characters a_cook: not built: stand-in body o_kshema",
+    "[gap] characters a_physician: not built: stand-in body drupada",
+    "[gap] characters s_karmara: not built: stand-in body shveta",
+    "[gap] characters a_horse_trader: not built: stand-in body o_w_gambler"
+   ],
+   "seconds": 188
+  },
+  {
+   "id": "side_re_stuck_wheel",
+   "kind": "random_event",
+   "chapter": null,
+   "title": "A Wheel in the Mud",
+   "stages": 4,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/side_re_stuck_wheel_1_start.jpg",
+     "note": "started (direct (trigger random_spawn)), stage mud_trap"
+    },
+    {
+     "file": "shots/side_re_stuck_wheel_2_mid.jpg",
+     "note": "stage mud_trap: fighting npc_a_bandit (hp 32)"
+    },
+    {
+     "file": "shots/side_re_stuck_wheel_4_end.jpg",
+     "note": "passed: stage thanks - skipping c_thanks"
+    }
+   ],
+   "load_s": 35,
+   "stage": "thanks",
+   "stages_reached": [
+    "stuck",
+    "lift",
+    "mud_trap",
+    "thanks"
+   ],
+   "objectives": [],
+   "why": "skipping c_thanks",
+   "fails": [],
+   "start": "direct (trigger random_spawn)",
+   "result": {
+    "missionId": "side_re_stuck_wheel",
+    "passed": true,
+    "medals": [
+     "first_heave",
+     "trap_fast"
+    ],
+    "outcome": "done",
+    "seconds": 5
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {},
+    "characters": {
+     "x_young_suta": "not in the roster: stand-in body o_w_nishada_boy",
+     "a_bandit": "not built: stand-in body sahadeva"
+    },
+    "props": {},
+    "systems": {
+     "minigame:wheel_fitting": "minigame wheel_fitting: preview timing stand-in (stop the marker in the zone, best of 1)"
+    },
+    "notes": []
+   },
+   "notes": {
+    "talk-direct": "talk: another person stood closer, the TalkedTo of E was sent for the wanted one"
+   },
+   "choices": [
+    "c_thanks: coin"
+   ],
+   "prereqs": [],
+   "sim_s": 5,
+   "teleports": 4,
+   "skipped_km": 0,
+   "log": [
+    "[gap] characters x_young_suta: not in the roster: stand-in body o_w_nishada_boy",
+    "[gap] systems minigame:wheel_fitting: minigame wheel_fitting: preview timing stand-in (stop the marker in the zone, best of 1)",
+    "minigame wheel_fitting: won (1 wins, 0 mistakes)",
+    "[gap] characters a_bandit: not built: stand-in body sahadeva"
+   ],
+   "seconds": 197
+  },
+  {
+   "id": "side_re_sura_brawl",
+   "kind": "random_event",
+   "chapter": null,
+   "title": "Sura and Fists",
+   "stages": 4,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/side_re_sura_brawl_4_end.jpg",
+     "note": "passed: stage settle - seller: talking to npc_x_sura_seller"
+    }
+   ],
+   "load_s": 33,
+   "stage": "settle",
+   "stages_reached": [
+    "shouting",
+    "knife",
+    "settle"
+   ],
+   "objectives": [],
+   "why": "seller: talking to npc_x_sura_seller",
+   "fails": [],
+   "start": "direct (trigger random_spawn)",
+   "result": {
+    "missionId": "side_re_sura_brawl",
+    "passed": true,
+    "medals": [
+     "no_blow",
+     "knife_fast"
+    ],
+    "outcome": "calmed",
+    "seconds": 2
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {},
+    "characters": {
+     "x_sura_seller": "not in the roster: stand-in body o_matsya_chamberlain",
+     "x_drunk_carter": "not in the roster: stand-in body daruka",
+     "x_drunk_porter": "not in the roster: stand-in body b_malla",
+     "x_knife_drinker": "not in the roster: stand-in body adhiratha"
+    },
+    "props": {},
+    "systems": {},
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_brawl: calm"
+   ],
+   "prereqs": [],
+   "sim_s": 2,
+   "teleports": 2,
+   "skipped_km": 0,
+   "log": [
+    "place loc_hastinapura_sura_house: designed spot under a house, moved 3.0 m to open ground",
+    "[gap] characters x_sura_seller: not in the roster: stand-in body o_matsya_chamberlain",
+    "[gap] characters x_drunk_carter: not in the roster: stand-in body daruka",
+    "[gap] characters x_drunk_porter: not in the roster: stand-in body b_malla",
+    "[gap] characters x_knife_drinker: not in the roster: stand-in body adhiratha",
+    "talked to npc1"
+   ],
+   "seconds": 94
+  },
+  {
+   "id": "side_re_wounded_traveller",
+   "kind": "random_event",
+   "chapter": null,
+   "title": "The Wounded Traveller",
+   "stages": 6,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/side_re_wounded_traveller_1_start.jpg",
+     "note": "started (direct (trigger random_spawn; not available: {\"type\":\"chapter_at_least\",\"value\":2})), stage carry"
+    },
+    {
+     "file": "shots/side_re_wounded_traveller_2_mid.jpg",
+     "note": "stage robbers_back: to_station 5 m to go"
+    },
+    {
+     "file": "shots/side_re_wounded_traveller_4_end.jpg",
+     "note": "passed: stage deliver - skipping c_message"
+    }
+   ],
+   "load_s": 12,
+   "stage": "deliver",
+   "stages_reached": [
+    "found",
+    "carry",
+    "robbers_back",
+    "message",
+    "deliver"
+   ],
+   "objectives": [],
+   "why": "skipping c_message",
+   "fails": [],
+   "start": "direct (trigger random_spawn; not available: {\"type\":\"chapter_at_least\",\"value\":2})",
+   "result": {
+    "missionId": "side_re_wounded_traveller",
+    "passed": true,
+    "medals": [
+     "word_perfect",
+     "stopped",
+     "swift_carry"
+    ],
+    "outcome": "delivered",
+    "seconds": 95
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_doab_road_bend": "not built (tile t_07_07): flat stand-in ground",
+     "loc_doab_waystation": "not built (tile t_09_06): flat stand-in ground"
+    },
+    "characters": {
+     "x_wounded_courier": "not in the roster: stand-in body shveta",
+     "a_bandit": "not built: stand-in body sahadeva",
+     "x_station_keeper": "not in the roster: stand-in body o_w_physician",
+     "s_old_chamberlain": "not built: stand-in body b_padati_old"
+    },
+    "props": {},
+    "systems": {},
+    "notes": []
+   },
+   "notes": {
+    "journey": "roads over 1.5 km are skipped to their last 200 m (as the engine's skip journey)"
+   },
+   "choices": [
+    "c_found: help",
+    "c_message: take"
+   ],
+   "prereqs": [
+    "start: cannot give {\"type\":\"chapter_at_least\",\"value\":2}"
+   ],
+   "sim_s": 95,
+   "teleports": 4,
+   "skipped_km": 1.5,
+   "log": [
+    "[gap] places loc_doab_road_bend: not built (tile t_07_07): flat stand-in ground",
+    "[gap] characters x_wounded_courier: not in the roster: stand-in body shveta",
+    "[gap] places loc_doab_waystation: not built (tile t_09_06): flat stand-in ground",
+    "[gap] characters a_bandit: not built: stand-in body sahadeva",
+    "[gap] characters x_station_keeper: not in the roster: stand-in body o_w_physician",
+    "[gap] characters s_old_chamberlain: not built: stand-in body b_padati_old",
+    "minigame recite_message: won (0 wins, 0 mistakes)"
+   ],
+   "seconds": 99
+  },
+  {
+   "id": "side_tale_banyan_vow",
+   "kind": "wanderer",
+   "chapter": null,
+   "title": "The Banyan Vow",
+   "stages": 8,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/side_tale_banyan_vow_1_start.jpg",
+     "note": "started (direct (trigger talk_to_npc)), stage forest"
+    },
+    {
+     "file": "shots/side_tale_banyan_vow_2_mid.jpg",
+     "note": "stage found: keep_off: holding on (40 / 40 s)"
+    },
+    {
+     "file": "shots/side_tale_banyan_vow_4_end.jpg",
+     "note": "passed: stage dawn - skipping null"
+    }
+   ],
+   "load_s": 34,
+   "stage": "dawn",
+   "stages_reached": [
+    "meet",
+    "forest",
+    "wolves",
+    "found",
+    "carry",
+    "dawn"
+   ],
+   "objectives": [],
+   "why": "skipping null",
+   "fails": [],
+   "start": "direct (trigger talk_to_npc)",
+   "result": {
+    "missionId": "side_tale_banyan_vow",
+    "passed": true,
+    "medals": [
+     "together",
+     "no_wolf_dead"
+    ],
+    "outcome": "carried",
+    "seconds": 285
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {},
+    "characters": {
+     "x_tale_revati_wife": "not in the roster: stand-in body ulupi",
+     "x_tale_dhruva_woodcutter": "not in the roster: stand-in body o_ashvajit",
+     "wolf": "not built: stand-in body b_navika"
+    },
+    "props": {},
+    "systems": {},
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_found: carry"
+   ],
+   "prereqs": [
+    "start: flag tale.savitri.heard = true"
+   ],
+   "sim_s": 285,
+   "teleports": 3,
+   "skipped_km": 0,
+   "log": [
+    "[gap] characters x_tale_revati_wife: not in the roster: stand-in body ulupi",
+    "[gap] characters x_tale_dhruva_woodcutter: not in the roster: stand-in body o_ashvajit",
+    "[gap] characters wolf: not built: stand-in body b_navika",
+    "talked to npc2"
+   ],
+   "seconds": 189
+  }
+ ]
+}

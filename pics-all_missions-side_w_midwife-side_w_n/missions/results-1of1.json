@@ -1,0 +1,581 @@
+{
+ "shard": "1/1",
+ "quality": "low",
+ "limit_s": 360,
+ "started": "2026-12-22T11:16:22.788Z",
+ "seconds": 1078,
+ "crashed": null,
+ "results": [
+  {
+   "id": "side_w_midwife",
+   "kind": "wanderer",
+   "chapter": null,
+   "title": "The Midwife's Fee",
+   "stages": 10,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/side_w_midwife_1_start.jpg",
+     "note": "started (direct (trigger enter_area; not available: {\"type\":\"chapter_at_least\",\"value\":2})), stage meet"
+    },
+    {
+     "file": "shots/side_w_midwife_2_mid.jpg",
+     "note": "stage door: walk_on 5 m to go"
+    },
+    {
+     "file": "shots/side_w_midwife_4_end.jpg",
+     "note": "passed: stage end_keeper - skipping null"
+    }
+   ],
+   "load_s": 12,
+   "stage": "end_keeper",
+   "stages_reached": [
+    "meet",
+    "road",
+    "thieves",
+    "road2",
+    "door",
+    "born",
+    "fee",
+    "end_keeper"
+   ],
+   "objectives": [],
+   "why": "skipping null",
+   "fails": [],
+   "start": "direct (trigger enter_area; not available: {\"type\":\"chapter_at_least\",\"value\":2})",
+   "result": {
+    "missionId": "side_w_midwife",
+    "passed": true,
+    "medals": [
+     "early",
+     "no_blood"
+    ],
+    "outcome": "keeper",
+    "seconds": 254
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {},
+    "characters": {
+     "x_pushkala": "not in the roster: stand-in body baka",
+     "x_ferry_boy": "not in the roster: stand-in body b_malla",
+     "x_pyre_robber": "not in the roster: stand-in body o_dirghabahu",
+     "x_ghat_neighbours": "not in the roster: stand-in body o_dridha",
+     "x_ferryman": "not in the roster: stand-in body b_boy_small"
+    },
+    "props": {},
+    "systems": {},
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_fee: keeper"
+   ],
+   "prereqs": [
+    "start: cannot give {\"type\":\"chapter_at_least\",\"value\":2}",
+    "start: cannot give {\"type\":\"chapter_at_least\",\"value\":2}"
+   ],
+   "sim_s": 258,
+   "teleports": 11,
+   "skipped_km": 0,
+   "log": [
+    "place loc_suta_quarter: designed spot under a house, moved 4.5 m to open ground",
+    "[gap] characters x_pushkala: not in the roster: stand-in body baka",
+    "[gap] characters x_ferry_boy: not in the roster: stand-in body b_malla",
+    "[gap] characters x_pyre_robber: not in the roster: stand-in body o_dirghabahu",
+    "[gap] characters x_ghat_neighbours: not in the roster: stand-in body o_dridha",
+    "[gap] characters x_ferryman: not in the roster: stand-in body b_boy_small"
+   ],
+   "seconds": 168
+  },
+  {
+   "id": "side_w_nishada_boy",
+   "kind": "wanderer",
+   "chapter": null,
+   "title": "A Bow for Shabara",
+   "stages": 7,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/side_w_nishada_boy_1_start.jpg",
+     "note": "started (direct (trigger enter_area; not available: {\"type\":\"chapter_at_least\",\"value\":6})), stage lesson"
+    },
+    {
+     "file": "shots/side_w_nishada_boy_3_fail.jpg",
+     "note": "mission failed at stage lesson"
+    },
+    {
+     "file": "shots/side_w_nishada_boy_2_mid.jpg",
+     "note": "stage caught: skipping null"
+    },
+    {
+     "file": "shots/side_w_nishada_boy_4_end.jpg",
+     "note": "passed: stage home - elder: talking to npc_a_nishada"
+    }
+   ],
+   "load_s": 35,
+   "stage": "home",
+   "stages_reached": [
+    "meet",
+    "lesson",
+    "track",
+    "caught",
+    "brawl",
+    "home"
+   ],
+   "objectives": [],
+   "why": "elder: talking to npc_a_nishada",
+   "fails": [
+    {
+     "stage": "lesson",
+     "failId": "boy_hurt",
+     "reason": "Shabara is hurt. His people will never trust a Kuru again.",
+     "at_s": 6
+    }
+   ],
+   "start": "direct (trigger enter_area; not available: {\"type\":\"chapter_at_least\",\"value\":6})",
+   "result": {
+    "missionId": "side_w_nishada_boy",
+    "passed": true,
+    "medals": [
+     "three_of_five",
+     "dogs_spared"
+    ],
+    "outcome": "fought",
+    "seconds": 65
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_nishada_village": "not built (tile t_11_12): flat stand-in ground",
+     "loc_deer_meadow": "not built (tile t_08_11): flat stand-in ground",
+     "foe:fists": "defeat fists: its foes stood 3035 m away; brought to 20 m from the player"
+    },
+    "characters": {
+     "s_hunter": "not built: stand-in body o_bhadra",
+     "a_nishada": "not built: stand-in body daruka"
+    },
+    "props": {
+     "gourd_target_x3": "no model in the preview: a plain shape",
+     "chital_buck": "no model in the preview: a plain shape",
+     "dog_hunting_x2": "no model in the preview: a plain shape"
+    },
+    "systems": {
+     "targets:show": "hit_targets show: 'obj_gourd_targets' is shot as straw butts 25 m in front of the player",
+     "minigame:tracking": "minigame tracking: preview timing stand-in (stop the marker in the zone, best of 3)",
+     "targets:shot": "hit_targets shot: 'obj_chital' is shot as straw butts 15 m in front of the player"
+    },
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_huntsmen: fight"
+   ],
+   "prereqs": [
+    "start: cannot give {\"type\":\"chapter_at_least\",\"value\":6}",
+    "start: cannot give {\"type\":\"chapter_at_least\",\"value\":6}"
+   ],
+   "sim_s": 69,
+   "teleports": 67,
+   "skipped_km": 0,
+   "log": [
+    "[gap] places loc_nishada_village: not built (tile t_11_12): flat stand-in ground",
+    "[gap] props gourd_target_x3: no model in the preview: a plain shape",
+    "[gap] systems targets:show: hit_targets show: 'obj_gourd_targets' is shot as straw butts 25 m in front of the player",
+    "arrow: straw straw_t1",
+    "arrow: npc npc1",
+    "arrow: straw straw_t1",
+    "arrow: straw straw_t2",
+    "arrow: straw straw_t3",
+    "arrow: straw straw_t1",
+    "arrow: straw straw_t2",
+    "[gap] places loc_deer_meadow: not built (tile t_08_11): flat stand-in ground",
+    "[gap] props chital_buck: no model in the preview: a plain shape",
+    "[gap] systems minigame:tracking: minigame tracking: preview timing stand-in (stop the marker in the zone, best of 3)",
+    "[gap] systems targets:shot: hit_targets shot: 'obj_chital' is shot as straw butts 15 m in front of the player",
+    "minigame tracking: won (2 wins, 0 mistakes)",
+    "[gap] characters s_hunter: not built: stand-in body o_bhadra",
+    "[gap] props dog_hunting_x2: no model in the preview: a plain shape",
+    "[gap] places foe:fists: defeat fists: its foes stood 3035 m away; brought to 20 m from the player",
+    "[gap] characters a_nishada: not built: stand-in body daruka",
+    "talked to npc10"
+   ],
+   "seconds": 158
+  },
+  {
+   "id": "side_w_old_charioteer",
+   "kind": "wanderer",
+   "chapter": null,
+   "title": "Dhruvaka's Last Race",
+   "stages": 11,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/side_w_old_charioteer_1_start.jpg",
+     "note": "started (direct (trigger enter_area; not available: {\"type\":\"chapter_at_least\",\"value\":2})), stage to_line"
+    },
+    {
+     "file": "shots/side_w_old_charioteer_2_mid.jpg",
+     "note": "stage brawl: skipping c_ashu"
+    },
+    {
+     "file": "shots/side_w_old_charioteer_4_end.jpg",
+     "note": "passed: stage after_truth - skipping null"
+    }
+   ],
+   "load_s": 12,
+   "stage": "after_truth",
+   "stages_reached": [
+    "meet",
+    "harness",
+    "to_line",
+    "race",
+    "ashu",
+    "brawl",
+    "home",
+    "fire",
+    "after_truth"
+   ],
+   "objectives": [],
+   "why": "skipping null",
+   "fails": [],
+   "start": "direct (trigger enter_area; not available: {\"type\":\"chapter_at_least\",\"value\":2})",
+   "result": {
+    "missionId": "side_w_old_charioteer",
+    "passed": true,
+    "medals": [
+     "won",
+     "no_whip",
+     "thief_fast"
+    ],
+    "outcome": "truth",
+    "seconds": 243
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {},
+    "characters": {
+     "x_dhruvaka": "not in the roster: stand-in body virata",
+     "x_gandhara_groom": "not in the roster: stand-in body o_arena_master",
+     "x_young_suta": "not in the roster: stand-in body o_w_nishada_boy"
+    },
+    "props": {
+     "harness_parts_3": "no model in the preview: a plain shape"
+    },
+    "systems": {
+     "vehicle": "no driving or riding: drive_chariot puts the player on the vehicle, which moves with him",
+     "race": "race: the rivals are timed (route length / their speed), the player wins by reaching each mark of the route first"
+    },
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_ashu: fight",
+    "c_song: truth"
+   ],
+   "prereqs": [
+    "start: cannot give {\"type\":\"chapter_at_least\",\"value\":2}",
+    "start: flag ch02_sons_of_the_reins.done = true",
+    "start: cannot give {\"type\":\"chapter_at_least\",\"value\":2}"
+   ],
+   "sim_s": 247,
+   "teleports": 3,
+   "skipped_km": 0,
+   "log": [
+    "place loc_royal_stables: designed spot under a house, moved 4.5 m to open ground",
+    "[gap] characters x_dhruvaka: not in the roster: stand-in body virata",
+    "[gap] props harness_parts_3: no model in the preview: a plain shape",
+    "[gap] systems vehicle: no driving or riding: drive_chariot puts the player on the vehicle, which moves with him",
+    "[gap] systems race: race: the rivals are timed (route length / their speed), the player wins by reaching each mark of the route first",
+    "race over in 134.8 s: place 1",
+    "[gap] characters x_gandhara_groom: not in the roster: stand-in body o_arena_master",
+    "place loc_suta_quarter: designed spot under a house, moved 4.5 m to open ground",
+    "[gap] characters x_young_suta: not in the roster: stand-in body o_w_nishada_boy"
+   ],
+   "seconds": 220
+  },
+  {
+   "id": "side_w_physician",
+   "kind": "wanderer",
+   "chapter": null,
+   "title": "The Healer's Basket",
+   "stages": 8,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/side_w_physician_1_start.jpg",
+     "note": "started (direct (trigger talk_to_npc; not available: {\"type\":\"chapter_at_least\",\"value\":4})), stage gather"
+    },
+    {
+     "file": "shots/side_w_physician_2_mid.jpg",
+     "note": "stage set_leg: skipping null"
+    },
+    {
+     "file": "shots/side_w_physician_4_end.jpg",
+     "note": "passed: stage done_here - thanks: talking to npc_o_w_physician"
+    }
+   ],
+   "load_s": 34,
+   "stage": "done_here",
+   "stages_reached": [
+    "meet",
+    "gather",
+    "river_call",
+    "set_leg",
+    "the_truth",
+    "threat",
+    "done_here"
+   ],
+   "objectives": [],
+   "why": "thanks: talking to npc_o_w_physician",
+   "fails": [],
+   "start": "direct (trigger talk_to_npc; not available: {\"type\":\"chapter_at_least\",\"value\":4})",
+   "result": {
+    "missionId": "side_w_physician",
+    "passed": true,
+    "medals": [
+     "quiet_bear",
+     "steady",
+     "smooth",
+     "nanda_safe"
+    ],
+    "outcome": "reported",
+    "seconds": 370
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {},
+    "characters": {
+     "sloth_bear": "not built: stand-in body vidura",
+     "x_porter_nanda": "not in the roster: stand-in body sahadeva",
+     "x_retainer_thug": "not in the roster: stand-in body o_krita"
+    },
+    "props": {},
+    "systems": {
+     "collect:neem": "collect neem: 'item_neem_leaves' is not a spawned thing and has no place: pickups put next to the player",
+     "minigame:wheel_fitting": "minigame wheel_fitting: preview timing stand-in (stop the marker in the zone, best of 3)"
+    },
+    "notes": []
+   },
+   "notes": {
+    "stealth-bolt": "reach unseen: no way round the watchers opened in 8 s of empty meters; the autopilot ran for it"
+   },
+   "choices": [
+    "c_truth: report"
+   ],
+   "prereqs": [
+    "start: cannot give {\"type\":\"chapter_at_least\",\"value\":4}"
+   ],
+   "sim_s": 370,
+   "teleports": 10,
+   "skipped_km": 0,
+   "log": [
+    "[gap] characters sloth_bear: not built: stand-in body vidura",
+    "[gap] systems collect:neem: collect neem: 'item_neem_leaves' is not a spawned thing and has no place: pickups put next to the player",
+    "[gap] characters x_porter_nanda: not in the roster: stand-in body sahadeva",
+    "[gap] systems minigame:wheel_fitting: minigame wheel_fitting: preview timing stand-in (stop the marker in the zone, best of 3)",
+    "minigame wheel_fitting: won (2 wins, 0 mistakes)",
+    "[gap] characters x_retainer_thug: not in the roster: stand-in body o_krita",
+    "talked to npc1"
+   ],
+   "seconds": 188
+  },
+  {
+   "id": "side_w_singing_suta",
+   "kind": "wanderer",
+   "chapter": null,
+   "title": "The Song Needs Witnesses",
+   "stages": 7,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/side_w_singing_suta_1_start.jpg",
+     "note": "started (direct (trigger talk_to_npc; not available: {\"type\":\"chapter_at_least\",\"value\":3})), stage the_song"
+    },
+    {
+     "file": "shots/side_w_singing_suta_2_mid.jpg",
+     "note": "stage the_song: listen: waiting"
+    },
+    {
+     "file": "shots/side_w_singing_suta_4_end.jpg",
+     "note": "passed: stage paid - thank: talking to npc_o_w_singing_suta"
+    }
+   ],
+   "load_s": 13,
+   "stage": "paid",
+   "stages_reached": [
+    "meet",
+    "witnesses",
+    "the_pledge",
+    "snatched",
+    "the_road",
+    "the_song",
+    "paid"
+   ],
+   "objectives": [],
+   "why": "thank: talking to npc_o_w_singing_suta",
+   "fails": [],
+   "start": "direct (trigger talk_to_npc; not available: {\"type\":\"chapter_at_least\",\"value\":3})",
+   "result": {
+    "missionId": "side_w_singing_suta",
+    "passed": true,
+    "medals": [
+     "lute_safe",
+     "lute_fast"
+    ],
+    "outcome": "stole",
+    "seconds": 42
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "foe:robbers": "defeat robbers: its foes stood 1005 m away; brought to 20 m from the player"
+    },
+    "characters": {
+     "a_garland_seller": "not built: stand-in body kripi",
+     "s_doorkeeper": "not built: stand-in body khanaka",
+     "s_sarathi": "not built: stand-in body nakula",
+     "x_sura_keeper": "not in the roster: stand-in body virata",
+     "x_lute_snatcher": "not in the roster: stand-in body b_brahmin",
+     "a_bandit": "not built: stand-in body sahadeva",
+     "a_townsman": "not built: stand-in body b_merchant"
+    },
+    "props": {
+     "lute_seven_string": "no model in the preview: a plain shape"
+    },
+    "systems": {
+     "vehicle": "no driving or riding: drive_chariot puts the player on the vehicle, which moves with him"
+    },
+    "notes": []
+   },
+   "notes": {
+    "talk-direct": "talk: another person stood closer, the TalkedTo of E was sent for the wanted one"
+   },
+   "choices": [
+    "c_pledge: snatch",
+    "c_how: as_it_was"
+   ],
+   "prereqs": [
+    "start: cannot give {\"type\":\"chapter_at_least\",\"value\":3}"
+   ],
+   "sim_s": 42,
+   "teleports": 6,
+   "skipped_km": 0,
+   "log": [
+    "place loc_suta_quarter: designed spot under a house, moved 4.5 m to open ground",
+    "place loc_arena_gate: designed spot under a house, moved 3.0 m to open ground",
+    "[gap] characters a_garland_seller: not built: stand-in body kripi",
+    "[gap] characters s_doorkeeper: not built: stand-in body khanaka",
+    "place loc_royal_stables: designed spot under a house, moved 4.5 m to open ground",
+    "[gap] characters s_sarathi: not built: stand-in body nakula",
+    "place loc_hastinapura_sura_house: designed spot under a house, moved 3.0 m to open ground",
+    "[gap] characters x_sura_keeper: not in the roster: stand-in body virata",
+    "[gap] props lute_seven_string: no model in the preview: a plain shape",
+    "[gap] characters x_lute_snatcher: not in the roster: stand-in body b_brahmin",
+    "[gap] characters a_bandit: not built: stand-in body sahadeva",
+    "[gap] systems vehicle: no driving or riding: drive_chariot puts the player on the vehicle, which moves with him",
+    "[gap] places foe:robbers: defeat robbers: its foes stood 1005 m away; brought to 20 m from the player",
+    "[gap] characters a_townsman: not built: stand-in body b_merchant",
+    "talked to npc1"
+   ],
+   "seconds": 140
+  },
+  {
+   "id": "side_w_snake_catcher",
+   "kind": "wanderer",
+   "chapter": null,
+   "title": "The Snake in the Pyre Wood",
+   "stages": 9,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/side_w_snake_catcher_1_start.jpg",
+     "note": "started (start blip (E)), stage listen"
+    },
+    {
+     "file": "shots/side_w_snake_catcher_2_mid.jpg",
+     "note": "stage overhear: creep_close: a quick run unseen, 9 m to go"
+    },
+    {
+     "file": "shots/side_w_snake_catcher_4_end.jpg",
+     "note": "passed: stage back - tell_nagadatta: talking to npc_x_nagadatta"
+    }
+   ],
+   "load_s": 35,
+   "stage": "back",
+   "stages_reached": [
+    "meet",
+    "catch",
+    "fangs",
+    "listen",
+    "overhear",
+    "chase",
+    "porters",
+    "judge",
+    "back"
+   ],
+   "objectives": [],
+   "why": "tell_nagadatta: talking to npc_x_nagadatta",
+   "fails": [],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "side_w_snake_catcher",
+    "passed": true,
+    "medals": [
+     "unseen",
+     "honest",
+     "porters_fast"
+    ],
+    "outcome": "keeper",
+    "seconds": 25
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "foe:beat_porters": "defeat beat_porters: its foes stood 197 m away; brought to 20 m from the player"
+    },
+    "characters": {
+     "x_nagadatta": "not in the roster: stand-in body b_boy_small",
+     "x_shmashana_keeper": "not in the roster: stand-in body o_w_physician",
+     "x_potters_mourners": "not in the roster: stand-in body o_dridha",
+     "x_kumbhaka": "not in the roster: stand-in body sanjaya",
+     "x_kumbhaka_boy": "not in the roster: stand-in body iravan",
+     "x_kumbhaka_porter": "not in the roster: stand-in body alambusha"
+    },
+    "props": {
+     "cobra_black": "no model in the preview: a plain shape"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_judge: keeper"
+   ],
+   "prereqs": [
+    "start: ch01_school_of_arms counted as passed"
+   ],
+   "sim_s": 26,
+   "teleports": 4,
+   "skipped_km": 0,
+   "log": [
+    "[gap] characters x_nagadatta: not in the roster: stand-in body b_boy_small",
+    "[gap] characters x_shmashana_keeper: not in the roster: stand-in body o_w_physician",
+    "[gap] characters x_potters_mourners: not in the roster: stand-in body o_dridha",
+    "[gap] props cobra_black: no model in the preview: a plain shape",
+    "[gap] characters x_kumbhaka: not in the roster: stand-in body sanjaya",
+    "[gap] characters x_kumbhaka_boy: not in the roster: stand-in body iravan",
+    "[gap] characters x_kumbhaka_porter: not in the roster: stand-in body alambusha",
+    "[gap] places foe:beat_porters: defeat beat_porters: its foes stood 197 m away; brought to 20 m from the player",
+    "talked to npc1"
+   ],
+   "seconds": 202
+  }
+ ]
+}

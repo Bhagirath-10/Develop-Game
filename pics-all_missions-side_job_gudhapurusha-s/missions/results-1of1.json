@@ -1,0 +1,498 @@
+{
+ "shard": "1/1",
+ "quality": "low",
+ "limit_s": 360,
+ "started": "2026-12-22T11:23:51.086Z",
+ "seconds": 909,
+ "crashed": null,
+ "results": [
+  {
+   "id": "side_job_gudhapurusha",
+   "kind": "job",
+   "chapter": null,
+   "title": "Gudhapurusha: Ears in the Lanes",
+   "stages": 5,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/side_job_gudhapurusha_1_start.jpg",
+     "note": "started (direct (trigger talk_to_npc; not available: {\"type\":\"chapter_at_least\",\"value\":4})), stage listen"
+    },
+    {
+     "file": "shots/side_job_gudhapurusha_2_mid.jpg",
+     "note": "stage follow: lane: a quick run unseen, 6 m to go"
+    },
+    {
+     "file": "shots/side_job_gudhapurusha_4_end.jpg",
+     "note": "passed: stage report - skipping c_names"
+    }
+   ],
+   "load_s": 13,
+   "stage": "report",
+   "stages_reached": [
+    "brief",
+    "listen",
+    "follow",
+    "trap",
+    "report"
+   ],
+   "objectives": [],
+   "why": "skipping c_names",
+   "fails": [],
+   "start": "direct (trigger talk_to_npc; not available: {\"type\":\"chapter_at_least\",\"value\":4})",
+   "result": {
+    "missionId": "side_job_gudhapurusha",
+    "passed": true,
+    "medals": [
+     "perfect",
+     "ghost"
+    ],
+    "outcome": "plain",
+    "seconds": 146
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {},
+    "characters": {
+     "a_water_carrier": "not built: stand-in body b_fighter_forest",
+     "a_drinker": "not built: stand-in body town_cowherd_gopu",
+     "x_kanaka_watcher": "not in the roster: stand-in body o_kshema",
+     "x_gandhara_thug": "not in the roster: stand-in body b_guard_palace"
+    },
+    "props": {},
+    "systems": {},
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_names: names"
+   ],
+   "prereqs": [
+    "start: cannot give {\"type\":\"chapter_at_least\",\"value\":4}",
+    "start: ch04_words_in_a_strange_tongue counted as passed"
+   ],
+   "sim_s": 146,
+   "teleports": 4,
+   "skipped_km": 0,
+   "log": [
+    "place loc_lodging_lane_well: designed spot under a house, moved 4.5 m to open ground",
+    "[gap] characters a_water_carrier: not built: stand-in body b_fighter_forest",
+    "place loc_hastinapura_sura_house: designed spot under a house, moved 3.0 m to open ground",
+    "[gap] characters a_drinker: not built: stand-in body town_cowherd_gopu",
+    "place loc_dice_hall_lane: designed spot under a house, moved 3.0 m to open ground",
+    "[gap] characters x_kanaka_watcher: not in the roster: stand-in body o_kshema",
+    "[mission side_job_gudhapurusha] conversation c_well cut: its speaker is too far",
+    "[mission side_job_gudhapurusha] conversation c_sura cut: its speaker is too far",
+    "place loc_shakuni_house: designed spot under a house, moved 1.5 m to open ground",
+    "[gap] characters x_gandhara_thug: not in the roster: stand-in body b_guard_palace",
+    "minigame recite_message: won (0 wins, 0 mistakes)"
+   ],
+   "seconds": 218
+  },
+  {
+   "id": "side_job_navika",
+   "kind": "job",
+   "chapter": null,
+   "title": "Navika: Three Loads Across",
+   "stages": 4,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/side_job_navika_4_end.jpg",
+     "note": "passed: stage paid - pay: talking to npc_x_head_boatman"
+    }
+   ],
+   "load_s": 38,
+   "stage": "paid",
+   "stages_reached": [
+    "pilgrims",
+    "pots",
+    "goats",
+    "paid"
+   ],
+   "objectives": [],
+   "why": "pay: talking to npc_x_head_boatman",
+   "fails": [],
+   "start": "direct (trigger talk_to_npc)",
+   "result": {
+    "missionId": "side_job_navika",
+    "passed": true,
+    "medals": [
+     "no_breaks",
+     "straight",
+     "before_squall"
+    ],
+    "outcome": "kind",
+    "seconds": 2
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_ganga_far_landing": "not built (tile t_10_09): flat stand-in ground"
+    },
+    "characters": {
+     "x_head_boatman": "not in the roster: stand-in body b_groom",
+     "a_pilgrim": "not built: stand-in body town_priest_haridas",
+     "s_potter": "not built: stand-in body duhshasana",
+     "a_widow": "not built: stand-in body b_townswoman_1",
+     "s_shepherd": "not built: stand-in body arjuna"
+    },
+    "props": {
+     "ferry_boat_small": "no model in the preview: a plain shape",
+     "goat_x4": "no model in the preview: a plain shape"
+    },
+    "systems": {
+     "collect:swimmer": "collect swimmer: 'obj_goat_swimming' is not a spawned thing and has no place: pickups put next to the player"
+    },
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_queue: widow_first"
+   ],
+   "prereqs": [],
+   "sim_s": 2,
+   "teleports": 6,
+   "skipped_km": 0,
+   "log": [
+    "[gap] characters x_head_boatman: not in the roster: stand-in body b_groom",
+    "[gap] props ferry_boat_small: no model in the preview: a plain shape",
+    "[gap] characters a_pilgrim: not built: stand-in body town_priest_haridas",
+    "[gap] places loc_ganga_far_landing: not built (tile t_10_09): flat stand-in ground",
+    "[gap] characters s_potter: not built: stand-in body duhshasana",
+    "[gap] characters a_widow: not built: stand-in body b_townswoman_1",
+    "[gap] props goat_x4: no model in the preview: a plain shape",
+    "[gap] characters s_shepherd: not built: stand-in body arjuna",
+    "[gap] systems collect:swimmer: collect swimmer: 'obj_goat_swimming' is not a spawned thing and has no place: pickups put next to the player",
+    "talked to npc1"
+   ],
+   "seconds": 97
+  },
+  {
+   "id": "side_job_palagala_relay",
+   "kind": "job",
+   "chapter": null,
+   "title": "Palagala: The Relay Ride",
+   "stages": 5,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/side_job_palagala_relay_1_start.jpg",
+     "note": "started (direct (trigger talk_to_npc; not available: {\"type\":\"chapter_at_least\",\"value\":3})), stage ride_two"
+    },
+    {
+     "file": "shots/side_job_palagala_relay_2_mid.jpg",
+     "note": "stage ride_two: skipping null"
+    },
+    {
+     "file": "shots/side_job_palagala_relay_4_end.jpg",
+     "note": "passed: stage answer - ride_down: following npc_x_road_rider"
+    }
+   ],
+   "load_s": 13,
+   "stage": "answer",
+   "stages_reached": [
+    "learn",
+    "ride_one",
+    "ride_two",
+    "snatched",
+    "answer"
+   ],
+   "objectives": [],
+   "why": "ride_down: following npc_x_road_rider",
+   "fails": [],
+   "start": "direct (trigger talk_to_npc; not available: {\"type\":\"chapter_at_least\",\"value\":3})",
+   "result": {
+    "missionId": "side_job_palagala_relay",
+    "passed": true,
+    "medals": [
+     "perfect",
+     "kind_rider",
+     "ride_fast"
+    ],
+    "outcome": "perfect",
+    "seconds": 9
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_relay_station_kj": "not built (tile t_07_11): flat stand-in ground",
+     "loc_ghosha_1": "not built (tile t_06_12): flat stand-in ground"
+    },
+    "characters": {
+     "s_old_chamberlain": "not built: stand-in body b_townsman_2",
+     "x_relay_keeper": "not in the roster: stand-in body ekachakra_brahmin",
+     "x_ghosha_chief": "not in the roster: stand-in body shveta",
+     "x_road_rider": "not in the roster: stand-in body shishupala",
+     "s_courier": "not built: stand-in body o_arena_master"
+    },
+    "props": {
+     "horse_riding": "no model in the preview: a plain shape"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {
+    "talk-direct": "talk: another person stood closer, the TalkedTo of E was sent for the wanted one"
+   },
+   "choices": [],
+   "prereqs": [
+    "start: cannot give {\"type\":\"chapter_at_least\",\"value\":3}"
+   ],
+   "sim_s": 9,
+   "teleports": 4,
+   "skipped_km": 0,
+   "log": [
+    "[gap] characters s_old_chamberlain: not built: stand-in body b_townsman_2",
+    "minigame recite_message: won (0 wins, 0 mistakes)",
+    "[gap] props horse_riding: no model in the preview: a plain shape",
+    "[gap] places loc_relay_station_kj: not built (tile t_07_11): flat stand-in ground",
+    "[gap] characters x_relay_keeper: not in the roster: stand-in body ekachakra_brahmin",
+    "[gap] places loc_ghosha_1: not built (tile t_06_12): flat stand-in ground",
+    "[gap] characters x_ghosha_chief: not in the roster: stand-in body shveta",
+    "minigame recite_message: won (0 wins, 0 mistakes)",
+    "[gap] characters x_road_rider: not in the roster: stand-in body shishupala",
+    "[gap] characters s_courier: not built: stand-in body o_arena_master",
+    "minigame recite_message: won (0 wins, 0 mistakes)"
+   ],
+   "seconds": 108
+  },
+  {
+   "id": "side_job_suta_driver",
+   "kind": "job",
+   "chapter": null,
+   "title": "Suta: The Minister's Dawn Bath",
+   "stages": 7,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/side_job_suta_driver_1_start.jpg",
+     "note": "started (direct (trigger talk_to_npc; not available: {\"type\":\"chapter_at_least\",\"value\":2})), stage bath"
+    },
+    {
+     "file": "shots/side_job_suta_driver_2_mid.jpg",
+     "note": "stage pulled_pin: wait: waiting"
+    },
+    {
+     "file": "shots/side_job_suta_driver_4_end.jpg",
+     "note": "passed: stage drive_back - skipping c_ashu"
+    }
+   ],
+   "load_s": 29,
+   "stage": "drive_back",
+   "stages_reached": [
+    "yoke",
+    "to_river",
+    "bath",
+    "pulled_pin",
+    "ashu",
+    "drive_back"
+   ],
+   "objectives": [],
+   "why": "skipping c_ashu",
+   "fails": [],
+   "start": "direct (trigger talk_to_npc; not available: {\"type\":\"chapter_at_least\",\"value\":2})",
+   "result": {
+    "missionId": "side_job_suta_driver",
+    "passed": true,
+    "medals": [
+     "eggs",
+     "early"
+    ],
+    "outcome": "steady",
+    "seconds": 47
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {},
+    "characters": {
+     "s_ashvapala": "not built: stand-in body susharma",
+     "s_minister": "not built: stand-in body alambusha"
+    },
+    "props": {},
+    "systems": {
+     "minigame:wheel_fitting": "minigame wheel_fitting: preview timing stand-in (stop the marker in the zone, best of 3)",
+     "vehicle": "no driving or riding: drive_chariot puts the player on the vehicle, which moves with him"
+    },
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_ashu: decline"
+   ],
+   "prereqs": [
+    "start: cannot give {\"type\":\"chapter_at_least\",\"value\":2}"
+   ],
+   "sim_s": 47,
+   "teleports": 4,
+   "skipped_km": 0,
+   "log": [
+    "place loc_royal_stables: designed spot under a house, moved 4.5 m to open ground",
+    "[gap] characters s_ashvapala: not built: stand-in body susharma",
+    "[gap] systems minigame:wheel_fitting: minigame wheel_fitting: preview timing stand-in (stop the marker in the zone, best of 3)",
+    "[gap] systems vehicle: no driving or riding: drive_chariot puts the player on the vehicle, which moves with him",
+    "place loc_minister_house: designed spot under a house, moved 4.5 m to open ground",
+    "minigame wheel_fitting: won (2 wins, 0 mistakes)",
+    "[gap] characters s_minister: not built: stand-in body alambusha",
+    "minigame wheel_fitting: won (2 wins, 0 mistakes)"
+   ],
+   "seconds": 183
+  },
+  {
+   "id": "side_re_atithi_guest",
+   "kind": "random_event",
+   "chapter": null,
+   "title": "A Guest at the Door",
+   "stages": 6,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/side_re_atithi_guest_1_start.jpg",
+     "note": "started (direct (trigger random_spawn)), stage hide_him"
+    },
+    {
+     "file": "shots/side_re_atithi_guest_2_mid.jpg",
+     "note": "stage hide_him: slip_out: creeping unseen, 43 m to go"
+    },
+    {
+     "file": "shots/side_re_atithi_guest_4_end.jpg",
+     "note": "passed: stage hide_him - slip_out: a quick run unseen, 8 m to go"
+    }
+   ],
+   "load_s": 26,
+   "stage": "hide_him",
+   "stages_reached": [
+    "knock",
+    "serve",
+    "story",
+    "hunters",
+    "hide_him"
+   ],
+   "objectives": [],
+   "why": "slip_out: a quick run unseen, 8 m to go",
+   "fails": [],
+   "start": "direct (trigger random_spawn)",
+   "result": {
+    "missionId": "side_re_atithi_guest",
+    "passed": true,
+    "medals": [
+     "full_welcome",
+     "heard_him",
+     "shadow",
+     "host"
+    ],
+    "outcome": "welcomed",
+    "seconds": 18
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_doab_station_well": "not built (tile t_09_06): flat stand-in ground"
+    },
+    "characters": {
+     "x_atithi_pilgrim": "not in the roster: stand-in body o_vishvaka",
+     "x_slave_catcher": "not in the roster: stand-in body o_arena_master"
+    },
+    "props": {},
+    "systems": {},
+    "notes": []
+   },
+   "notes": {
+    "talk-direct": "talk: another person stood closer, the TalkedTo of E was sent for the wanted one"
+   },
+   "choices": [
+    "c_door: welcome",
+    "c_hunters: hide"
+   ],
+   "prereqs": [],
+   "sim_s": 18,
+   "teleports": 3,
+   "skipped_km": 0,
+   "log": [
+    "[gap] characters x_atithi_pilgrim: not in the roster: stand-in body o_vishvaka",
+    "[gap] characters x_slave_catcher: not in the roster: stand-in body o_arena_master",
+    "place loc_lodging_lane_well: designed spot under a house, moved 4.5 m to open ground",
+    "[gap] places loc_doab_station_well: not built (tile t_09_06): flat stand-in ground"
+   ],
+   "seconds": 231
+  },
+  {
+   "id": "side_re_cattle_thief",
+   "kind": "random_event",
+   "chapter": null,
+   "title": "Thief at the Pens",
+   "stages": 4,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/side_re_cattle_thief_4_end.jpg",
+     "note": "passed: stage calf_home - calf 1 m to go"
+    }
+   ],
+   "load_s": 37,
+   "stage": "calf_home",
+   "stages_reached": [
+    "chase",
+    "judge",
+    "brother",
+    "calf_home"
+   ],
+   "objectives": [],
+   "why": "calf 1 m to go",
+   "fails": [],
+   "start": "direct (trigger random_spawn)",
+   "result": {
+    "missionId": "side_re_cattle_thief",
+    "passed": true,
+    "medals": [
+     "fast_catch",
+     "fair_judge",
+     "calf_fast"
+    ],
+    "outcome": "other",
+    "seconds": 3
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {},
+    "characters": {
+     "x_goshtha_headman": "not in the roster: stand-in body kritavarma",
+     "x_cattle_thief": "not in the roster: stand-in body balarama",
+     "s_gopa": "not built: stand-in body o_ashu",
+     "x_thief_brother": "not in the roster: stand-in body ekachakra_brahmin"
+    },
+    "props": {
+     "calf": "no model in the preview: a plain shape"
+    },
+    "systems": {
+     "minigame:wrestling": "minigame wrestling: preview timing stand-in (stop the marker in the zone, best of 1)"
+    },
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_judge: headman"
+   ],
+   "prereqs": [],
+   "sim_s": 3,
+   "teleports": 2,
+   "skipped_km": 0,
+   "log": [
+    "[gap] characters x_goshtha_headman: not in the roster: stand-in body kritavarma",
+    "[gap] characters x_cattle_thief: not in the roster: stand-in body balarama",
+    "[gap] props calf: no model in the preview: a plain shape",
+    "[gap] systems minigame:wrestling: minigame wrestling: preview timing stand-in (stop the marker in the zone, best of 1)",
+    "minigame wrestling: won (1 wins, 0 mistakes)",
+    "[gap] characters s_gopa: not built: stand-in body o_ashu",
+    "[gap] characters x_thief_brother: not in the roster: stand-in body ekachakra_brahmin"
+   ],
+   "seconds": 71
+  }
+ ]
+}
