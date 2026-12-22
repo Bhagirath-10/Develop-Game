@@ -13,10 +13,10 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 // (bundled first, as the page is: some modules read text files through the bundler; three stays one copy)
 mkdirSync('out/openworld', { recursive: true });
 const file = `out/openworld/code_${process.pid}.mjs`;
-buildSync({ stdin: { contents: `export { Mount } from './src/game/player/mount.js'; export { placed } from './src/game/player/placed.js'; export { camClear } from './src/game/camclear.js'; export { faint, FAINT } from './src/game/player/faint.js'; export { Carry } from './src/game/player/satchel.js'; export { MissionRunner, Bus } from './src/game/mission.js';`, resolveDir: process.cwd() },
+buildSync({ stdin: { contents: `export { Mount } from './src/game/player/mount.js'; export { placed } from './src/game/player/placed.js'; export { camClear, NearHide } from './src/game/camclear.js'; export { faint, FAINT } from './src/game/player/faint.js'; export { Carry } from './src/game/player/satchel.js'; export { MissionRunner, Bus } from './src/game/mission.js';`, resolveDir: process.cwd() },
   bundle: true, format: 'esm', platform: 'neutral', mainFields: ['module', 'main'], external: ['three', 'three/*'], loader: { '.txt': 'text' }, outfile: file, logLevel: 'error' });
 let mod; try { mod = await import('./' + file); } finally { rmSync(file, { force: true }); }
-const { Mount, placed, camClear, faint, FAINT, Carry, MissionRunner, Bus } = mod;
+const { Mount, placed, camClear, NearHide, faint, FAINT, Carry, MissionRunner, Bus } = mod;
 
 // ---- a flat world: walls are boxes; the hero's own tests on them (main.js wallAhead / freeSpot / bumpInto)
 const box = (x, z, w, d, h = 3) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })); m.position.set(x, h / 2, z); m.updateMatrixWorld(true); return m; };
@@ -24,10 +24,11 @@ function hero(walls = [], trees = []) {
   const ray = new THREE.Raycaster(); const mv = { waterDepth: () => 0, action: null, dashState: null };
   const inWall = (p) => walls.some((m) => { const g = m.geometry.parameters; return Math.abs(p.x - m.position.x) < g.width / 2 + 0.2 && Math.abs(p.z - m.position.z) < g.depth / 2 + 0.2; });
   const treeAt = (p, pad = 0) => trees.find((t) => Math.hypot(t.x - p.x, t.z - p.z) < 0.5 + pad) ? 'tree' : null;
+  const tile = { group: { position: V() }, place: { trees: trees.map((t) => ({ pos: [t.x, -t.z], size: 0.6 })) } };
   const model = () => { const g = new THREE.Group(); g.add(new THREE.Mesh(new THREE.BoxGeometry(0.6, 1.5, 2.2).translate(0, 0.75, 0))); return { scene: g, animations: [] }; };
   const h = {
     base: '', scene: new THREE.Scene(), state: { pos: V(), yaw: 0, camYaw: 0, speed: 0 }, moves: mv, said: [], people: [],
-    world: { heightAt: () => 0, animals: { src: new Map([['horse', { g: model() }]]) } }, game: null,
+    world: { heightAt: () => 0, toWorldKm: () => ({ x: 0, y: 0 }), tileAt: () => tile, animals: { src: new Map([['horse', { g: model() }]]) } }, game: null,
     say(k) { this.said.push(k); }, sound() {}, weapons: { refresh() {} }, melee: { unlock() {} }, floorAt: () => 0, treeAt, actorsNear: () => [],
     wallAhead: (p, dir, dist) => { ray.set(V(p.x, p.y + 0.75, p.z), dir.clone().normalize()); ray.far = dist + 0.3; const i = ray.intersectObjects(walls, false)[0]; return i ? i.face.normal.clone() : null; },
     freeSpot: (p, r = 3) => { for (let d = 0; d <= r; d += 0.5) for (let a = 0; a < 6.28; a += 0.4) { const q = p.clone().add(V(Math.sin(a) * d, 0, Math.cos(a) * d)); if (!inWall(q)) return q; } return p.clone(); },
@@ -79,12 +80,44 @@ const horses = (h) => h.scene.children.length;
   let crossed = false; for (let i = 0; i < 1500 && h.mount.chariot.state === 'coming'; i++) { h.mount.update(1 / 30); crossed ||= h.inWall(h.mount.chariot.pos); }
   check('a called chariot: never inside the wall, and it arrives', !crossed && h.mount.chariot.state === 'waiting' && h.mount.chariot.pos.distanceTo(h.state.pos) < 14, { crossed, p: h.mount.chariot.pos });
 }
+// ---- 5b: a called horse in a street of trees, with a wall to go round
+{
+  const wall = box(0, -9, 12, 1); const trunks = [V(6, 0, -12), V(-6.6, 0, -7), V(2, 0, -5), V(-2, 0, -4), V(0, 0, -14)];
+  let bad = 0, far = 0, worst = 0;
+  for (let k = 0; k < 20; k++) {
+    const h = hero([wall], trunks); await h.mount.spawnHorse(); const x = h.mount.horse; x.pos.set(Math.sin(k) * 9, 0, -18 - (k % 5)); h.state.camYaw = Math.PI * (k % 2); h.mount.comeTo(x);
+    let last = x.pos.clone(), i = 0; for (; i < 1200 && x.state === 'coming'; i++) { h.mount.update(1 / 30); const jump = x.pos.distanceTo(last); if (jump > 1.5) worst = Math.max(worst, x.pos.z < 0 === (Math.cos(h.state.camYaw) > 0) ? 0 : 1); last = x.pos.clone(); if (h.inWall(x.pos) || h.treeAt(x.pos)) bad++; }
+    if (x.state !== 'waiting' || x.pos.distanceTo(h.state.pos) > 3.2) far++;
+  }
+  check('twenty whistles: the horse is never in a wall or a trunk, and stands by him each time', bad === 0 && far === 0, { bad, far });
+  check('and is never set down before his eyes', worst === 0, worst);
+}
+// ---- 5c: turning a chariot and a horse by a wall
+{
+  const wall = box(0, 3.1, 40, 0.4); const h = hero([wall]); h.mount.wanted = 'a'; await h.mount.missionVehicle('a'); const c = h.mount.chariot; c.yaw = Math.PI / 2; c.pos.set(0, 0, 1.6);
+  const nose = () => c.pos.z + Math.cos(c.yaw) * 3.7; let deep = 0; for (let i = 0; i < 900; i++) { h.mount.drive(1 / 30, { mag: 1, dir: V(-1, 0, 0.02) }); h.mount.gait = 0; c.speed = 0; deep = Math.max(deep, nose()); }
+  check('a team turned by a wall: it backs and turns, its front never through the wall', deep < 3.0 && Math.abs(Math.sin(c.yaw) + 1) < 0.1, { deep, yaw: c.yaw });
+  const y = hero([box(0, 2.5, 6, 0.4), box(0, -2.5, 6, 0.4), box(3, 0, 0.4, 6), box(-3, 0, 0.4, 6)]); y.mount.wanted = 'a'; await y.mount.missionVehicle('a'); y.mount.chariot.yaw = 0; const y0 = y.mount.chariot;
+  for (let i = 0; i < 900; i++) { y.mount.drive(1 / 30, { mag: 1, dir: V(0, 0, -1) }); y.mount.gait = 0; y0.speed = 0; } check('shut in on all sides he still turns: never held for good', Math.cos(y0.yaw) < -0.9, y0.yaw);
+  // a beam at 2.2 m: the rider's head stops there, a man on foot goes under
+  const beam = new THREE.Mesh(new THREE.BoxGeometry(6, 0.4, 0.4), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })); beam.position.set(0, 2.3, 6); beam.updateMatrixWorld(true);
+  const b = hero([beam]); const ray = new THREE.Raycaster(); b.wallAhead = (p, dir, dist) => { for (const hh of [0.75, 1.4]) { ray.set(V(p.x, p.y + hh, p.z), dir.clone().normalize()); ray.far = dist + 0.3; const hit = ray.intersectObject(beam, false)[0]; if (hit) return hit.face.normal.clone(); } return null; };
+  await b.mount.spawnHorse(); b.mount.horse.pos.set(0, 0, 0); b.mount.horse.yaw = 0; b.mount.mount(); for (let i = 0; i < 300; i++) { b.mount.gait = Math.max(b.mount.gait, 2); b.mount.drive(1 / 30, { mag: 1 }); }
+  check('a low beam stops the rider before his head', b.mount.horse.pos.z < 5.8 && b.mount.horse.pos.z > 4.5, b.mount.horse.pos.z); check('a man on foot goes under it', !b.wallAhead(V(0, 0, 5), V(0, 0, 1), 1));
+}
 // ---- 6: the aim and cutscene cameras
 {
   const wall = box(0, -1, 20, 0.4); const g = { solidsAt: () => [wall], world: { heightAt: () => 0 } };
   const c = camClear(g, V(0, 1.6, 0), V(0, 1.6, -1.9)); check('a wall 0.8 m behind him: the aim camera stays on his side of it', c.z > -0.8 && c.z < -0.25, c);
   check('nothing behind him: the camera keeps its distance', Math.abs(camClear(g, V(0, 1.6, 5), V(0, 1.6, 3.1)).z - 3.1) < 1e-6);
   check('never under the ground', camClear({ ...g, solidsAt: () => [] }, V(0, 1.6, 0), V(0, -1, 2)).y >= 0.3);
+}
+{
+  const obj = { visible: true }, n = new NearHide(), cam = (z) => ({ position: V(0, 1.6, z) }), head = V(0, 1.6, 0);
+  n.update(obj, head, cam(4)); const a = obj.visible; n.update(obj, head, cam(0.6)); const b = obj.visible; n.update(obj, head, cam(0.93)); const c = obj.visible; n.update(obj, head, cam(1.1)); const d = obj.visible;
+  check('back to a wall: his back does not fill the picture, and he does not flicker', a && !b && !c && d, [a, b, c, d]);
+  n.update(obj, head, cam(0.5)); n.update(obj, head, cam(0.5), true); check('a menu or his own eyes: he is given back', obj.visible === true);
+  check('a camera is never under the water', camClear({ solidsAt: () => [], world: { heightAt: () => -2 } }, V(0, 1, 0), V(0, -1, 2)).y >= 0.85);
 }
 // ---- 7: nobody made before the player's eyes (the rule as the two spawners have it)
 {
