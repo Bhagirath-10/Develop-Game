@@ -160,8 +160,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch03_wheels_for_the_levy.o.to_quarter",
-            "en": "Go to the chariot-maker in the sutas' quarter.",
-            "hi": "सूतों के मोहल्ले में रथकार के पास जाओ।"
+            "en": "Go to the chariot-maker",
+            "hi": "रथकार के पास जाइए"
           },
           "location": "loc_suta_quarter",
           "radius_m": 8, "params": { "cut_to_m": 250 }
@@ -245,7 +245,7 @@
         {
           "id": "wheel_lost",
           "when": { "type": "flag", "flag": "ch03.wheel_lost", "equals": true },
-          "reason": { "key": "m.ch03w.f.wheel", "en": "The groom vanished in the market with the wheel.", "hi": "साईस पहिया लेकर बाज़ार में गुम हो गया।" }
+          "reason": { "key": "m.ch03w.f.wheel", "en": "The groom got away with the wheel.", "hi": "साईस पहिया लेकर भाग गया।" }
         },
         {
           "id": "levy_left",
@@ -265,8 +265,8 @@
           "type": "deliver",
           "hud": {
             "key": "m.ch03_wheels_for_the_levy.o.bring_wheel",
-            "en": "Bring the wheel to Karna's chariot at the school of arms.",
-            "hi": "पहिया शस्त्रशाला में कर्ण के रथ तक ले जाओ।"
+            "en": "Bring the wheel to Karna's chariot",
+            "hi": "पहिया कर्ण के रथ तक ले जाइए"
           },
           "target": "obj_wheel",
           "location": "loc_school_of_arms",
@@ -277,8 +277,8 @@
           "type": "wait",
           "hud": {
             "key": "m.ch03_wheels_for_the_levy.o.fit_wheel",
-            "en": "Fit the wheel and drive the pins home.",
-            "hi": "पहिया चढ़ाओ और कीलें ठोक दो।"
+            "en": "Fit the wheel, drive the pins home",
+            "hi": "पहिया चढ़ाइए और कीलें ठोकिए"
           },
           "location": "loc_school_of_arms",
           "radius_m": 5,
@@ -355,8 +355,8 @@
       },
       "reason": {
         "key": "m.ch03_wheels_for_the_levy.f.hurt",
-        "en": "A suta does not strike the people he serves.",
-        "hi": "सूत उन पर वार नहीं करता जिनकी वह सेवा करता है।"
+        "en": "You struck the people you serve.",
+        "hi": "आपने उन पर वार किया जिनकी सेवा करते हैं।"
       }
     },
     {
@@ -503,8 +503,8 @@
           "id": "duty",
           "text": {
             "key": "d.ch03_wheels_for_the_levy.c_karna.choice.duty",
-            "en": "A pupil pays what the teacher asks. That is the whole law of it.",
-            "hi": "शिष्य वही चुकाता है जो गुरु माँगे। पूरा नियम यही है।"
+            "en": "A pupil pays what the teacher asks. That is the law.",
+            "hi": "शिष्य वही चुकाता है जो गुरु माँगे। यही नियम है।"
           },
           "effects": [
             {
@@ -522,8 +522,8 @@
           "id": "grudge",
           "text": {
             "key": "d.ch03_wheels_for_the_levy.c_karna.choice.grudge",
-            "en": "It is an old man's grudge, and we are the rope he ties it with.",
-            "hi": "यह एक बूढ़े की पुरानी रंजिश है, और हम वह रस्सी हैं जिससे वह उसे बाँधता है।"
+            "en": "It is an old man's grudge, and we are his rope.",
+            "hi": "यह एक बूढ़े की पुरानी रंजिश है, और हम उसकी रस्सी हैं।"
           },
           "effects": [
             {

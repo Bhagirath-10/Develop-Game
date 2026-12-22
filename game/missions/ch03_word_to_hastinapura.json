@@ -158,8 +158,8 @@
           "type": "recite",
           "hud": {
             "key": "m.ch03_word_to_hastinapura.o.learn",
-            "en": "Listen, then say Kripa's message back to him.",
-            "hi": "सुनो, फिर कृप को उनका संदेश दोहराकर सुनाओ।"
+            "en": "Listen, then say the message back",
+            "hi": "सुनिए, फिर संदेश दोहराइए"
           },
           "target": "npc_kripa",
           "minigame": "recite_message",
@@ -201,8 +201,8 @@
           "type": "race",
           "hud": {
             "key": "m.ch03_word_to_hastinapura.o.to_relay",
-            "en": "Race Ashu to the courier relay of the Doab and change horses there.",
-            "hi": "आशु से दौड़ लगाकर दोआब के दूत-पड़ाव तक पहुँचो और वहाँ घोड़े बदलो।"
+            "en": "Beat Ashu to the relay",
+            "hi": "आशु से पहले दूत-पड़ाव पहुँचिए"
           },
           "target": "npc_o_ashu",
           "location": "loc_doab_relay",
@@ -223,8 +223,8 @@
           },
           "reason": {
             "key": "m.ch03_word_to_hastinapura.f.wrecked",
-            "en": "Ashu forced you off the road. The chariot is wrecked.",
-            "hi": "आशु ने तुम्हें सड़क से धकेल दिया। रथ टूट गया।"
+            "en": "Ashu forced you off the road.",
+            "hi": "आशु ने आपको सड़क से धकेल दिया।"
           }
         }
       ],
@@ -281,7 +281,7 @@
         {
           "id": "clear_block",
           "type": "defeat",
-          "hud": { "key": "m.ch03h.o.block", "en": "Shakuni's riders block the road! Clear it (2)", "hi": "शकुनि के सवारों ने रास्ता रोका! हटाओ (2)" },
+          "hud": { "key": "m.ch03h.o.block", "en": "Shakuni's riders! Clear the road (2)", "hi": "शकुनि के सवार! रास्ता साफ़ कीजिए (2)" },
           "target": "obj_blocker",
           "count": 2
         }
@@ -338,8 +338,8 @@
           "type": "recite",
           "hud": {
             "key": "m.ch03_word_to_hastinapura.o.recite",
-            "en": "Say the message to the herald, word for word.",
-            "hi": "घोषक को संदेश शब्दशः सुनाओ।"
+            "en": "Say the message to the herald",
+            "hi": "घोषक को संदेश सुनाइए"
           },
           "target": "npc_s_herald",
           "minigame": "recite_message",
@@ -370,8 +370,8 @@
       },
       "reason": {
         "key": "m.ch03_word_to_hastinapura.f.forgot",
-        "en": "You forgot the message. A suta who forgets is no suta.",
-        "hi": "तुम संदेश भूल गए। जो सूत भूल जाए, वह सूत नहीं।"
+        "en": "You forgot the message.",
+        "hi": "आप संदेश भूल गए।"
       }
     },
     {
@@ -839,8 +839,8 @@
           "do": "send_message",
           "text": {
             "key": "m.ch03_word_to_hastinapura.msg.sold",
-            "en": "A runner from Kripa: the teacher heard two stories in the market. He asks which one a suta of Anga carried.",
-            "hi": "कृप का एक धावक: गुरु ने बाज़ार में दो कहानियाँ सुनीं। वे पूछते हैं कि अंग के सूत ने कौन-सी कहानी पहुँचाई।"
+            "en": "The teacher asks: which of the two stories did you carry?",
+            "hi": "गुरु पूछते हैं: दोनों में से कौन-सी कहानी आपने पहुँचाई?"
           }
         }
       ]

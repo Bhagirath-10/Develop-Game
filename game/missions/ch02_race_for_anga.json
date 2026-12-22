@@ -133,7 +133,7 @@
         {
           "id": "down_grooms",
           "type": "defeat",
-          "hud": { "key": "m.ch02a.o.grooms", "en": "The grooms saw you! Knock them down (2)", "hi": "साईसों ने देख लिया! उन्हें गिराइए (2)" },
+          "hud": { "key": "m.ch02a.o.grooms", "en": "Seen! Knock the grooms down (2)", "hi": "देख लिया! साईसों को गिराइए (2)" },
           "target": "obj_groom",
           "count": 2,
           "params": { "non_lethal": true }
@@ -148,7 +148,7 @@
         {
           "id": "killed_groom",
           "when": { "type": "any", "of": [ { "type": "npc_dead", "npc": "npc_x_groom_old" }, { "type": "npc_dead", "npc": "npc_x_groom_young" } ] },
-          "reason": { "key": "m.ch02a.f.killed", "en": "You killed a groom. You are out of the race.", "hi": "आपने साईस को मार डाला। दौड़ से बाहर।" }
+          "reason": { "key": "m.ch02a.f.killed", "en": "You killed a groom. No race for you.", "hi": "आपने साईस को मार डाला। अब दौड़ नहीं।" }
         }
       ],
       "on_exit": [ { "do": "stop_timer", "timer": "grooms_more" } ],

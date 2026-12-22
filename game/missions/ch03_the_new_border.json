@@ -172,8 +172,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch03_the_new_border.o.escort_ferry",
-            "en": "Walk the teacher's carts to the Ganga ferry of Kampilya.",
-            "hi": "गुरु की गाड़ियों को कांपिल्य के गंगा-घाट तक ले चलो।"
+            "en": "Walk the teacher's carts to the ferry",
+            "hi": "गुरु की गाड़ियाँ घाट तक ले चलिए"
           },
           "target": "obj_drona_carts",
           "location": "loc_kampilya_ferry",
@@ -229,8 +229,8 @@
           "type": "choose",
           "hud": {
             "key": "m.ch03_the_new_border.o.win_ferry",
-            "en": "The Panchala ferrymen will not carry the carts.",
-            "hi": "पांचाल नाविक गाड़ियाँ ढोने को तैयार नहीं।"
+            "en": "The ferrymen refuse. Talk to them",
+            "hi": "नाविक मना करते हैं। उनसे बात कीजिए"
           },
           "params": {
             "conversation": "c_ferrymen"
@@ -266,8 +266,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch03_the_new_border.o.take_boats",
-            "en": "The ferrymen stand in front of their boats. Push them aside (3), no killing.",
-            "hi": "नाविक अपनी नावों के आगे खड़े हैं। उन्हें हटाओ (3), मारो मत।"
+            "en": "Push the ferrymen aside (3), no killing",
+            "hi": "नाविकों को हटाइए (3), मारिए मत"
           },
           "target": "obj_ferrymen",
           "count": 3,
@@ -336,8 +336,8 @@
           "do": "show_hint",
           "text": {
             "key": "hint.ch03_the_new_border.ashvatthama",
-            "en": "Ashvatthama shoots from the cart. Keep the attackers off the oxen and let him work.",
-            "hi": "अश्वत्थामा गाड़ी से बाण चलाते हैं। हमलावरों को बैलों से दूर रखो।"
+            "en": "Keep the attackers off the oxen.",
+            "hi": "हमलावरों को बैलों से दूर रखिए।"
           }
         }
       ],
@@ -347,8 +347,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch03_the_new_border.o.beat_off",
-            "en": "Beat off the men who will not accept the new border (5).",
-            "hi": "नई सीमा न मानने वालों को खदेड़ो (5)।"
+            "en": "Beat off the attackers (5)",
+            "hi": "हमलावरों को खदेड़िए (5)"
           },
           "target": "obj_panchala_loyalists",
           "count": 5
@@ -358,8 +358,8 @@
           "type": "defend",
           "hud": {
             "key": "m.ch03_the_new_border.o.guard_carts",
-            "en": "Keep the carts of the teacher's household safe.",
-            "hi": "गुरु के परिवार की गाड़ियों को सुरक्षित रखो।"
+            "en": "Keep the teacher's carts safe",
+            "hi": "गुरु की गाड़ियों को सुरक्षित रखिए"
           },
           "target": "obj_drona_carts",
           "time_limit_s": 120
@@ -411,7 +411,7 @@
         {
           "id": "stop_raiders",
           "type": "defeat",
-          "hud": { "key": "m.ch03n.o.raiders", "en": "Two more go for Kripi's cart! Stop them", "hi": "दो और कृपी की गाड़ी की ओर! रोको" },
+          "hud": { "key": "m.ch03n.o.raiders", "en": "Two go for Kripi's cart! Stop them", "hi": "दो कृपी की गाड़ी की ओर! रोकिए" },
           "target": "obj_grove",
           "count": 2
         },
@@ -455,8 +455,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch03_the_new_border.o.escort_city",
-            "en": "Bring the carts to the gate of Ahichchhatra.",
-            "hi": "गाड़ियों को अहिच्छत्र के द्वार तक ले चलो।"
+            "en": "Bring the carts to Ahichchhatra's gate",
+            "hi": "गाड़ियाँ अहिच्छत्र के द्वार तक ले चलिए"
           },
           "target": "obj_drona_carts",
           "location": "loc_ahichchhatra",
@@ -523,8 +523,8 @@
           "type": "deliver",
           "hud": {
             "key": "m.ch03_the_new_border.o.raise_standard",
-            "en": "Raise the Kuru standard on the brick rampart.",
-            "hi": "ईंटों की प्राचीर पर कुरु ध्वज फहराओ।"
+            "en": "Raise the Kuru standard on the wall",
+            "hi": "दीवार पर कुरु ध्वज फहराइए"
           },
           "target": "item_kuru_standard",
           "location": "loc_ahi_rampart",
@@ -572,8 +572,8 @@
       },
       "reason": {
         "key": "m.ch03_the_new_border.f.hurt_household",
-        "en": "You struck the teacher's household or your own captain.",
-        "hi": "तुमने गुरु के परिवार या अपने ही नायक पर वार किया।"
+        "en": "You struck one of your own people.",
+        "hi": "आपने अपने ही लोगों पर वार किया।"
       }
     },
     {
@@ -722,8 +722,8 @@
           "id": "pay",
           "text": {
             "key": "d.ch03_the_new_border.c_ferrymen.choice.pay",
-            "en": "Your king and the teacher are friends now. Here: two nishka for the boats, a fair price.",
-            "hi": "आपके राजा और गुरु अब मित्र हैं। लो, नावों के दो निष्क, उचित दाम।"
+            "en": "Your king and the teacher are friends now. Here, two nishka.",
+            "hi": "आपके राजा और गुरु अब मित्र हैं। लो, दो निष्क।"
           },
           "effects": [
             {
@@ -745,8 +745,8 @@
           "id": "persuade",
           "text": {
             "key": "d.ch03_the_new_border.c_ferrymen.choice.persuade",
-            "en": "The teacher's wife rides in that cart. Will Panchala be known for leaving a brahmin's wife on the bank?",
-            "hi": "उस गाड़ी में गुरु की पत्नी हैं। क्या पांचाल इस बात के लिए जाना जाएगा कि उसने ब्राह्मण की पत्नी को तट पर छोड़ दिया?"
+            "en": "The teacher's wife is in that cart. Will you leave her here?",
+            "hi": "उस गाड़ी में गुरु की पत्नी हैं। क्या उन्हें यहीं छोड़ दोगे?"
           },
           "requires": {
             "type": "skill_at_least",
@@ -941,8 +941,8 @@
       "id": "fast_ambush",
       "text": {
         "key": "m.ch03_the_new_border.medal.ambush",
-        "en": "Beat off the ambush in under 60 seconds.",
-        "hi": "60 सेकंड से कम में घात को पीछे धकेलो।"
+        "en": "Beat off the ambush within 60 seconds",
+        "hi": "60 सेकंड में घात को खदेड़िए"
       },
       "check": {
         "type": "not",

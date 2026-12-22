@@ -8,7 +8,7 @@
 //          one fight a chapter and one drive are done by touch.
 //   open   New game by touch to the first freedom, nothing skipped: every card of the opening, the fight, chapter 1's
 //          first walk on the stick, a straight walk to the tree without sneaking, the horse, the town.
-// Env: REVIEW_PARTS=clock,pics,open  REVIEW_CH=1,2,3  REVIEW_LANG=en|hi  REVIEW_VP=800|640  REVIEW_MIN=130 (stop after)  REVIEW_ONLY=ekalavya,arena (parts of mission ids)
+// Env: REVIEW_PARTS=clock,pics,open  REVIEW_CH=1,2,3  REVIEW_LANG=en|hi  REVIEW_VP=800|640  REVIEW_MIN=130 (stop after)  REVIEW_ONLY=ekalavya,arena (parts of mission ids)  REVIEW_SHOTS=one_arrow:1,panic:20 (clock: a picture so many game seconds into a stage)
 //   node preview/test_review1.mjs     (after: npm run build)      Pictures, report.json: preview/out/review1/
 // It only fails when a mission cannot be played to its end or the page throws: what it finds is judged by a person.
 import fs from 'node:fs';
@@ -86,6 +86,8 @@ function recorder() {
     // a stretch of moving (or standing) with nothing said and nobody to fight
     if (kind === 'move' || kind === 'still') { if (!run) run = { t: Math.round(R.T), m: mid(), s: sid(), secs: 0, metres: 0 }; run.secs += dt; run.metres += moving ? d : 0; if (run.secs > 12 && !run.pic) { run.pic = true; pic(`quiet_${sid()}`, 0); } }
     else if (run) { if (run.secs >= 10) R.quiet.push({ ...run, secs: Math.round(run.secs), metres: Math.round(run.metres) }); run = null; }
+    // a picture so many seconds into a stage (REVIEW_SHOTS)
+    if (R.shots && sid()) { const was = R.stageKey; R.stageKey = mid() + '|' + sid(); if (R.stageKey !== was) R.stageT = 0; const t0 = R.stageT; R.stageT += dt; for (const [st, at] of R.shots) if (st === sid() && t0 <= at && R.stageT > at) R.want.push({ at: R.T, name: `at_${st}_${at}` }); }
     // pictures asked for
     const ap = g.autopilot;
     if (R.want.length && ap && ap.on && !ap.paused) { const i = R.want.findIndex((w) => w.at <= R.T); if (i >= 0) { const w = R.want.splice(i, 1)[0]; R.ask = { name: w.name, t: Math.round(R.T), m: mid(), s: sid() }; ap.paused = true; ap.shot = 'rev'; ap.renderLeft = 4; } }
@@ -142,7 +144,8 @@ async function partClock() {
   const P = await openPhone('clock', '?title=0&events=0');
   await P.page.waitForFunction(() => window.__preview && (window.__preview.ready || window.__preview.errors.length), null, { timeout: 400000 * SLOW });
   report.times.opening_plan = await P.E(() => window.__preview.ui.openingPlan());
-  await P.E(recorder);
+  await P.E(recorder); const SHOTS = (process.env.REVIEW_SHOTS || '').split(',').filter(Boolean).map((x) => [x.split(':')[0], Number(x.split(':')[1] || 1)]);
+  if (SHOTS.length) await P.E((x) => { window.__rev.shots = x; }, SHOTS);
   const list = await missionList(P); step('missions: ' + list.map((m) => m.id).join(', '));
   let prev = null;
   for (const m of list) {
@@ -159,7 +162,9 @@ async function partClock() {
       const jump = ap.jump.bind(ap); ap.jump = (p) => { const q = near(p); return jump(q) && q === p; };
       const follow = ap.do_follow.bind(ap); ap.do_follow = (o, dt) => { const mv = g.sys.moveThing; g.sys.moveThing = function (x, q) { if (Math.hypot(q.x - x.pos.x, q.z - x.pos.z) > 100) return; return mv.call(this, x, q); }; try { follow(o, dt); } finally { delete g.sys.moveThing; } }; });
     const logFrom = await P.E(() => window.__rev.log.length); const T1 = await P.E(() => window.__rev.T);
-    let a; for (;;) { await sleep(1500); a = await runInfo(P); if (['passed', 'failed', 'softlock'].includes(a.status) || Date.now() - t0 > 1500000 || LEFT() < 60000) break; }
+    let a; for (;;) { await sleep(SHOTS.length ? 300 : 1500); a = await runInfo(P);
+      if (a.shot === 'rev') { await P.frames(3); await P.shot(`${m.id.slice(0, 14)}_${a.ask.name}`, `${a.ask.s}, game time ${a.ask.t} s`); await P.E(() => { const x = window.__preview.game._game.autopilot; x.shot = null; x.paused = false; }); continue; }
+      if (['passed', 'failed', 'softlock'].includes(a.status) || Date.now() - t0 > 1500000 || LEFT() < 60000) break; }
     const out = await P.E((x) => { const R = window.__rev; return { T: R.T, log: R.log.slice(x), spans: R.spans, quiet: R.quiet.filter((q) => q.m), jumps: R.jumps.splice(0), stageAt: window.__preview.game._game.autopilot.stageAt }; }, logFrom);
     const spans = Object.fromEntries(Object.entries(out.spans).filter(([k]) => k.startsWith(m.id + '|')).map(([k, v]) => [k.split('|')[1], { metres: Math.round(v.metres), by: Object.fromEntries(Object.entries(v.by).map(([q, s]) => [q, Math.round(s * 10) / 10])) }]));
     const total = {}; let metres = 0; for (const s of Object.values(spans)) { metres += s.metres; for (const [k, v] of Object.entries(s.by)) total[k] = Math.round((total[k] || 0) + v); }

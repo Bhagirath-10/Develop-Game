@@ -9,8 +9,8 @@
   },
   "summary": {
     "key": "m.ch03_the_second_assault.summary",
-    "en": "Now the sons of Pandu go in. Follow Bhima to the gate and hold the spear line.",
-    "hi": "अब पांडु के पुत्र भीतर जाते हैं। भीम के पीछे द्वार तक चलिए और भालों की पंक्ति थामिए।"
+    "en": "The sons of Pandu go in. Follow Bhima to the gate and hold the line.",
+    "hi": "पांडु के पुत्र भीतर जाते हैं। भीम के पीछे द्वार तक चलिए और पंक्ति थामिए।"
   },
   "chapter": 3,
   "kingdom": "kuru",
@@ -190,7 +190,7 @@
         { "do": "start_timer", "timer": "gate_barred", "seconds": 210 },
         {
           "do": "show_hint",
-          "text": { "key": "hint.ch03s.bar", "en": "Clear the gate before they drop the bar.", "hi": "अर्गला गिरने से पहले द्वार साफ़ करो।" }
+          "text": { "key": "hint.ch03s.bar", "en": "Clear the gate before the bar falls.", "hi": "अर्गला गिरने से पहले द्वार साफ़ कीजिए।" }
         }
       ],
       "objectives": [
@@ -275,8 +275,8 @@
           "do": "show_hint",
           "text": {
             "key": "hint.ch03_the_second_assault.brace",
-            "en": "Brace your spear (aim + block) when a chariot comes. Do not strike the horses or the drivers: it is not fair war.",
-            "hi": "रथ आए तो भाला जमाओ (निशाना + बचाव)। घोड़ों या सारथियों पर वार मत करो: यह धर्मयुद्ध नहीं है।"
+            "en": "Chariot! Aim and block. Spare the horses.",
+            "hi": "रथ! निशाना और बचाव। घोड़ों को छोड़िए।"
           }
         }
       ],
@@ -286,8 +286,8 @@
           "type": "defend",
           "hud": {
             "key": "m.ch03_the_second_assault.o.hold",
-            "en": "Hold the spear line in the street until Arjuna's chariot comes through.",
-            "hi": "अर्जुन का रथ आने तक गली में भालों की पंक्ति थामो।"
+            "en": "Hold the line until Arjuna comes",
+            "hi": "अर्जुन के आने तक पंक्ति थामिए"
           },
           "target": "obj_levy_line",
           "time_limit_s": 90,
@@ -313,7 +313,7 @@
         {
           "id": "turn_flank",
           "type": "defeat",
-          "hud": { "key": "m.ch03s.o.flank", "en": "Spearmen from the market side! Turn them (3)", "hi": "बाज़ार की ओर से भालेबाज़! मोड़ो (3)" },
+          "hud": { "key": "m.ch03s.o.flank", "en": "Spearmen from the market! Turn them (3)", "hi": "बाज़ार से भालेबाज़! मोड़िए (3)" },
           "target": "obj_flank",
           "count": 3
         },
@@ -425,8 +425,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch03s.o.looters",
-            "en": "Two levy men break a door. Stop them, no blades",
-            "hi": "दल के दो आदमी दरवाज़ा तोड़ रहे हैं। रोको, बिना शस्त्र"
+            "en": "Stop the two looters, no blades",
+            "hi": "दो लुटेरों को रोकिए, बिना शस्त्र"
           },
           "target": "obj_looter",
           "count": 2,
@@ -477,8 +477,8 @@
       },
       "reason": {
         "key": "m.ch03_the_second_assault.f.hurt_princes",
-        "en": "You raised your spear against a prince or a captive king.",
-        "hi": "तुमने किसी राजकुमार या बंदी राजा पर भाला उठाया।"
+        "en": "You struck a prince or a captive king.",
+        "hi": "आपने राजकुमार या बंदी राजा पर वार किया।"
       }
     },
     {
@@ -776,8 +776,8 @@
           "id": "stop",
           "text": {
             "key": "d.ch03_the_second_assault.c_loot.choice.stop",
-            "en": "Put it back, Kshema. Arjuna said spare his people. That means their houses too.",
-            "hi": "वापस रख दो, क्षेम। अर्जुन ने कहा प्रजा को छोड़ दो। उसका अर्थ उनके घर भी है।"
+            "en": "Put it back, Kshema. Arjuna said, spare his people. Their houses too.",
+            "hi": "वापस रख दो, क्षेम। अर्जुन ने कहा प्रजा को छोड़ दो। उनके घर भी।"
           },
           "effects": [
             {
@@ -840,7 +840,7 @@
         },
         {
           "id": "take_all",
-          "text": { "key": "d.ch03_the_second_assault.c_loot.choice.take_all", "en": "All of it. The chest, and the armlet on this spearman too. He will not need it where he is going.", "hi": "सब कुछ। संदूक भी, और इस भालाधारी का बाजूबंद भी। जहाँ वह जा रहा है, वहाँ उसे इसकी ज़रूरत नहीं।" },
+          "text": { "key": "d.ch03_the_second_assault.c_loot.choice.take_all", "en": "All of it. The chest, and this dead man's armlet too.", "hi": "सब कुछ। संदूक भी, और इस मरे हुए का बाजूबंद भी।" },
           "requires": { "type": "dharma_at_most", "value": -21 },
           "effects": [ { "do": "add_dharma", "amount": -8 }, { "do": "add_nishka", "amount": 4 }, { "do": "set_flag", "flag": "ch03.looted", "value": true }, { "do": "set_flag", "flag": "ch03.stripped_spearman", "value": true }, {
                     "do": "unlock_mission",
@@ -889,8 +889,8 @@
       "id": "fast_line",
       "text": {
         "key": "m.ch03_the_second_assault.medal.line",
-        "en": "Hold the line without losing a man of the levy.",
-        "hi": "सेना का एक भी आदमी खोए बिना पंक्ति थामे रखो।"
+        "en": "Hold the line, lose no levy man",
+        "hi": "एक भी आदमी खोए बिना पंक्ति थामिए"
       },
       "check": {
         "type": "not",

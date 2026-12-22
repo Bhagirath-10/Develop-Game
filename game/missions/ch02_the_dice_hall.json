@@ -139,7 +139,7 @@
         {
           "id": "catch_cheat",
           "type": "follow",
-          "hud": { "key": "m.ch02d.o.runs", "en": "The cheat runs for his friends! Catch him", "hi": "ठग साथियों की ओर भागा! पकड़िए" },
+          "hud": { "key": "m.ch02d.o.runs", "en": "The cheat runs to friends! Catch him", "hi": "ठग साथियों की ओर भागा! पकड़िए" },
           "target": "obj_cheat",
           "location": "loc_dice_hall_lane",
           "radius_m": 6,

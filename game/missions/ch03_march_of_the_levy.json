@@ -169,8 +169,8 @@
           "type": "talk_to",
           "hud": {
             "key": "m.ch03_march_of_the_levy.o.report_bhadra",
-            "en": "Report to Bhadra, captain of the levy, at the great banyan.",
-            "hi": "बड़े बरगद के पास सैन्य-दल के नायक भद्र से मिलो।"
+            "en": "Report to Bhadra at the great banyan",
+            "hi": "बड़े बरगद के पास भद्र से मिलिए"
           },
           "target": "npc_o_bhadra",
           "location": "loc_great_banyan_kuru",
@@ -208,8 +208,8 @@
           "do": "show_hint",
           "text": {
             "key": "hint.ch03_march_of_the_levy.carts",
-            "en": "Oxen do not hurry. Walk beside the carts; if you run ahead, the carts stop.",
-            "hi": "बैल जल्दी नहीं करते। गाड़ियों के साथ चलो; आगे भागोगे तो गाड़ियाँ रुक जाएँगी।"
+            "en": "Oxen are slow. Stay beside the carts.",
+            "hi": "बैल धीमे हैं। गाड़ियों के साथ रहिए।"
           }
         }
       ],
@@ -219,8 +219,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch03_march_of_the_levy.o.escort_carts",
-            "en": "Walk the grain carts down the road to the waystation of the Doab.",
-            "hi": "अनाज की गाड़ियों को दोआब के पड़ाव तक ले चलो।"
+            "en": "Walk the grain carts to the waystation",
+            "hi": "अनाज की गाड़ियाँ पड़ाव तक ले चलिए"
           },
           "target": "obj_grain_carts",
           "location": "loc_doab_waystation",
@@ -297,7 +297,7 @@
         { "do": "spawn_npc", "id": "scouts", "npc": "npc_s_padati", "model": "panchala_scout", "location": "loc_doab_waystation" },
         { "do": "set_npc_task", "id": "scouts", "task": "fight_player" },
         { "do": "start_timer", "timer": "raid_fast", "seconds": 105 },
-        { "do": "show_hint", "text": { "key": "hint.ch03_march_of_the_levy.torches", "en": "Torches in the dark. Put out a burning cart with your cloth before the fire spreads (hold the action button).", "hi": "अँधेरे में मशालें। आग फैलने से पहले कपड़े से जलती गाड़ी बुझाओ (क्रिया बटन दबाए रखो)।" } }
+        { "do": "show_hint", "text": { "key": "hint.ch03_march_of_the_levy.torches", "en": "Hold the action button to smother fire.", "hi": "आग बुझाने को क्रिया बटन दबाए रखिए।" } }
       ],
       "objectives": [
         {
@@ -327,8 +327,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch03_march_of_the_levy.o.take_alive",
-            "en": "Optional: take one scout alive (knock him down, do not kill).",
-            "hi": "वैकल्पिक: एक गुप्तचर को जीवित पकड़ो।"
+            "en": "Optional: take one scout alive",
+            "hi": "वैकल्पिक: एक गुप्तचर को जीवित पकड़िए"
           },
           "target": "obj_panchala_scouts",
           "count": 1,
@@ -348,8 +348,8 @@
           },
           "reason": {
             "key": "m.ch03_march_of_the_levy.f.kshema_down",
-            "en": "Kshema fell in the dark. You did not keep your friend at your shoulder.",
-            "hi": "क्षेम अँधेरे में गिर पड़ा। तुमने अपने मित्र को अपने कंधे के पास नहीं रखा।"
+            "en": "Kshema fell in the dark.",
+            "hi": "क्षेम अँधेरे में गिर पड़ा।"
           }
         }
       ],
@@ -379,7 +379,7 @@
         {
           "id": "stop_torches",
           "type": "defeat",
-          "hud": { "key": "m.ch03m.o.torches", "en": "Torches from the well side! Stop them (3)", "hi": "कुएँ की ओर से मशालें! रोको (3)" },
+          "hud": { "key": "m.ch03m.o.torches", "en": "Torches by the well! Stop them (3)", "hi": "कुएँ के पास मशालें! रोकिए (3)" },
           "target": "obj_torch",
           "count": 3
         },
@@ -467,8 +467,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch03_march_of_the_levy.o.reach_camp",
-            "en": "Bring the carts to the levy camp near Kampilya.",
-            "hi": "गाड़ियों को कांपिल्य के पास सैन्य-शिविर तक ले चलो।"
+            "en": "Bring the carts to the levy camp",
+            "hi": "गाड़ियाँ सैन्य-शिविर तक ले चलिए"
           },
           "target": "obj_grain_carts",
           "location": "loc_levy_camp",
@@ -524,8 +524,8 @@
       },
       "reason": {
         "key": "m.ch03_march_of_the_levy.f.hurt_own",
-        "en": "You struck your own side. Bhadra sends you home in chains.",
-        "hi": "तुमने अपने ही पक्ष पर वार किया। भद्र तुम्हें बेड़ियों में घर भेजता है।"
+        "en": "You struck your own side.",
+        "hi": "आपने अपने ही पक्ष पर वार किया।"
       }
     },
     {
@@ -537,8 +537,8 @@
       },
       "reason": {
         "key": "m.ch03_march_of_the_levy.f.deserted",
-        "en": "You ran from the levy. A runaway soldier is a thief of the king.",
-        "hi": "तुम सेना से भाग गए। भागा हुआ सैनिक राजा का चोर है।"
+        "en": "You ran from the levy.",
+        "hi": "आप सेना से भाग गए।"
       },
       "warn_first": {
         "key": "m.ch03_march_of_the_levy.w.deserted",
@@ -945,8 +945,8 @@
           "payoff_ids": ["po_herdsman_spared"],
           "text": {
             "key": "d.ch03_march_of_the_levy.c_prisoner.choice.spare",
-            "en": "Put down the torch. You will go to the captain, and you will live.",
-            "hi": "मशाल नीचे रखो। तुम नायक के पास चलोगे, और जीवित रहोगे।"
+            "en": "Put down the torch. Come to the captain, and you will live.",
+            "hi": "मशाल नीचे रखो। नायक के पास चलो, और जीवित रहोगे।"
           },
           "effects": [
             {
@@ -1090,8 +1090,8 @@
       "id": "fast_defence",
       "text": {
         "key": "m.ch03_march_of_the_levy.medal.fast",
-        "en": "Drive off the scouts in under 75 seconds.",
-        "hi": "75 सेकंड से कम में भेदियों को भगाओ।"
+        "en": "Drive off the scouts within 75 seconds",
+        "hi": "75 सेकंड में भेदियों को भगाइए"
       },
       "check": {
         "type": "not",
@@ -1120,8 +1120,8 @@
       "id": "no_damage",
       "text": {
         "key": "m.ch03_march_of_the_levy.medal.carts",
-        "en": "Bring every cart to the camp with no fire damage.",
-        "hi": "हर गाड़ी को बिना आग की हानि के शिविर तक लाओ।"
+        "en": "Bring every cart to camp unburnt",
+        "hi": "हर गाड़ी बिना जले शिविर तक लाइए"
       },
       "check": {
         "type": "not",
