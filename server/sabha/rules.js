@@ -14,10 +14,20 @@ export const LIMITS = {
   msgPerSec: 40,              // messages a second from one page (token bucket), a burst of msgBurst
   msgBurst: 80,
   stateHz: 20,                // state updates a second that count (the page sends 10)
+  emptyS: 15,                 // a place kept for a dropped line may go to a newcomer in a full room after this long
+  sockPerIp: 100,             // sockets of any kind from one address (12 pages, and the page's own files)
   connPerIp: 12,              // pages from one address (a home or a hotspot shares one)
   joinPerMin: 20,             // tries to join or make a room from one address a minute (codes cannot be guessed)
   makePerMin: 6,
   idleS: 120,                 // a page that sends nothing for this long is let go
+  quietS: 10,                 // a page in a room says something ten times a second: silent this long, it is asleep (a call, the
+                              // screen off, no signal): out of the others' sight, its place kept; it is back with its next word
+  lobbyS: 30,                 // a page that opened a line but entered no room
+  conns: 2000,                // lines on one server (200 rooms of 8, and a few at the door)
+  look: 100, sweep: 600,      // steps (20 a second) between two looks at silent lines, and at addresses to forget
+  roomsPerIp: 12,             // rooms standing that one address made
+  snapQueue: 16384,           // bytes a slow phone has not taken yet: over this it skips snapshots until it catches up
+  aliveS: 5,                  // a token is not taken while its own page spoke this recently (a stolen token)
   mapE: [0, 20000], mapN: [0, 20000], mapH: [-200, 3000],     // the world's bounds (m)
 };
 
@@ -57,7 +67,9 @@ export const HIT = {
 // as far as a budget that fills at 125 % of that speed (+0.5 m/s) and holds 1.5 s of it, so a late, bunched update is
 // fine and a speed hack is not.
 export const SPEED = { foot: 7.0, horse: 12.2, chariot: 11.1 };
-export const MOVE = { k: 1.25, plus: 0.5, holdS: 1.5, travelGapS: 10 };
+// up: climbing, stairs and jumps (m/s, and the most held); down is a fall, never held back
+export const MOVE = { startH: 25, k: 1.25, plus: 0.5, holdS: 1.5, holdFarS: 3, travelGapS: 10, up: 6, upHold: 9, down: 60 };
+export const yawOf = (y) => (Number.isFinite(y) ? Math.atan2(Math.sin(y), Math.cos(y)) : 0);         // any angle as -pi..pi
 export const MOUNTS = ['foot', 'horse', 'chariot'];
 
 // ---------------------------------------------------------------- the day: fights only from sunrise to sunset
@@ -73,27 +85,58 @@ export const DUELS = {
   spear: { arms: ['spear'], en: 'Spear', hi: 'भाला' },
   wrestle: { arms: ['fists'], en: 'Wrestling', hi: 'मल्लयुद्ध', bare: true },  // bahu-yuddha: bare hands (Sabha Parva)
 };
-export const DUEL = { askS: 20, near: 30, leaveM: 60, leaveS: 10, foulsToLose: 1, adharmaToLose: 3, jaya: 1 };
+// A bout is fought on foot, weapon in hand.  One who mounts or puts his weapon away lays down his arms: unfitS of it in
+// all (it fades slowly) and he has yielded, so no one can hide behind the rule against striking the unarmed
+// (counted only with the foe within unfitM metres).  A bout not settled in maxS goes to the one with more prana left.  A blow
+// already on its way when he puts it away (sheathS) is refused but not held against the striker.
+// Best of three: the fallen rises after restS and the next round begins; who falls twice has lost.
+export const ROUNDS = { win: 2, restS: 6, lateS: 1 };
+// wrestling is held in a ring of earth (akhara): out of it for a while, and the round is lost; a hard blow drives the other back
+export const RING = { r: 5, outS: 1.2, startS: 12, push: [0.35, 1.5], dmgK: 2.2 };
+export const DUEL = { askS: 20, near: 30, leaveM: 60, leaveH: 3.5, leaveS: 10, warnS: 3, unfitS: 8, unfitM: 8, maxS: 240, sheathS: 0.6, foulsToLose: 1, adharmaToLose: 3, jaya: 1, ahead: 30 };
+// the same contest pays the same player again only after this long (s): no nishka made by one friend yielding to another
+export const PAYGAP = { bout: 120, archery: 120, race: 60, riddle: 120 };
 // in a race the speed is held to the mount's own (k 1.02): a page that keeps going faster is refused, each refusal
 // costs a second and the sixth puts him out (the stewards saw it)
 export const RACE = { laps: 1, postR: 20, lineHalf: 22, lobbyR: 40, countS: 5, maxS: 300, lobbyS: 20, k: 1.02, plus: 0.3, penS: 1, outAfter: 6 };
-export const ARCHERY = { arrows: 5, gapS: 1.2, maxV: 43, lineM: 25, maxS: 120, lobbyS: 20, rings: [[0.12, 10], [0.3, 7], [0.6, 4], [1.0, 1]] };
+export const ARCHERY = { arrows: 9, still: 3, gapS: 1.2, maxV: 43, lineM: 25, maxS: 180, lobbyS: 20, birdH: 4.5, rings: [[0.12, 10], [0.3, 7], [0.6, 4], [1.0, 1]] };
+// The work: waves of [who, how many for one player, how many more for each further player]; restS a breath between two;
+// hp of the carts or the store; about four to six minutes each.
 export const CONTRACTS = {
-  raid: { en: 'Bandit raid', hi: 'दस्यु-आक्रमण', bandits: 3, perPlayer: 1, pay: 6 },
-  escort: { en: 'Escort the carts', hi: 'काफ़िले की रक्षा', bandits: 2, perPlayer: 1, pay: 9, waves: 2 },
-  defend: { en: 'Guard the village', hi: 'गाँव की रक्षा', bandits: 2, perPlayer: 1, pay: 8, waves: 3 },
+  raid: { en: 'Bandit raid', hi: 'दस्यु-आक्रमण', pay: 8, restS: 10, maxS: 900, waves: [[['man', 3, 1.5]], [['man', 4, 2]], [['chief', 1, 0], ['man', 2, 1.5]], [['man', 5, 2.5]], [['chief', 1, 0.25], ['man', 3, 2]]] },
+  escort: { en: 'Escort the carts', hi: 'काफ़िले की रक्षा', pay: 9, restS: 0, maxS: 900, hp: 160, waves: [[['man', 3, 2]], [['man', 2, 1.5], ['torch', 1, 1]], [['chief', 1, 0.25], ['man', 1, 1.5], ['torch', 1, 1]]] },
+  defend: { en: 'Guard the village', hi: 'गाँव की रक्षा', pay: 9, restS: 14, lateS: 75, maxS: 900, hp: 200, mendS: 1.2, waves: [[['man', 3, 1.5]], [['man', 2, 1.5], ['torch', 1, 1]], [['man', 3, 1.5], ['torch', 2, 1]], [['man', 4, 1.5], ['torch', 2, 1.2]], [['chief', 1, 0.25], ['man', 2, 1.5], ['torch', 2, 1]]] },
 };
-export const BANDIT = { hp: 60, yieldAt: 25, speed: 3.2, reach: 1.7, gapS: 1.7, dmg: 7, sight: 45, bindM: 2.4, captureBonus: 2 };
-export const DOWN = { reviveM: 2.5, reviveS: 2, alone: 20 };      // a fallen ally is raised by a friend (or rises alone)
+// the pay is for those who came: near the work (m) for this long (s), or half of it when it was shorter
+export const CAME = { m: 60, s: 20 };
+// The bandits (dasyus).  windS: how long a blow is drawn back before it lands (time to dodge, turn it or step away);
+// gapS between two blows; yieldAt: the prana at which he throws down his weapon; a chief guards himself between blows.
+export const BANDITS = {
+  man: { hp: 75, yieldAt: 25, walk: 2.6, run: 4.2, reach: 1.7, windS: 0.65, gapS: 1.8, dmg: 9 },
+  torch: { hp: 44, yieldAt: 16, walk: 2.6, run: 4.4, reach: 1.7, windS: 0.6, gapS: 1.8, dmg: 7, burns: true, burn: 9 },
+  chief: { hp: 260, yieldAt: 55, walk: 2.4, run: 4.0, reach: 2.1, windS: 0.9, gapS: 1.7, dmg: 20, guard: true },
+};
+for (const b of Object.values(BANDITS)) b.burn ??= 6;
+// atOnce: so many press one player, the rest go round him ringM off; most: on their feet at once (the rest of a wave comes as they fall);
+// tougher: so much more prana for each further player; the unbound slip away, at the end after endS; captureBonus: for each bound, shared by the team
+export const BANDIT = { sight: 45, bindM: 2.4, captureBonus: 1, atOnce: 2, ringM: 4, most: 12, tougher: 0.05, slipS: 25, endS: 12, lieS: 12, restHp: 40 };
+export const DOWN = { reviveM: 2.5, reviveS: 2, alone: 20, crawlM: 0.6 };      // a fallen ally is raised by a friend (or rises alone)
 // a dropped line (doc 21 Q6): his place, purse, wins and team are kept this long; he comes back with his secret token
 export const HOLD = { s: 120 };
+// a guard raised in the last parryS before a blow turns it aside, and the striker staggers (stagS); a roll begun in the last
+// rollS lets it pass.  Neither can be held or repeated without end (freshS down first, breath for each; rollGapS).
 // the guard (doc 21 Q2): holding it costs breath (30 a second, back at 20); out of breath the guard breaks until 40;
 // a blow lowers the guard for 0.6 s (no striking from behind a raised guard)
-export const GUARD = { drain: 30, refill: 20, back: 40, lowerS: 0.6 };
+export const GUARD = { drain: 30, refill: 20, back: 40, lowerS: 0.6, parryS: 0.35, freshS: 0.5, parryCost: 12, stagS: 1.0, rollS: 0.5, rollGapS: 0.9, rollCost: 25 };
 // asking again (doc 21 Q4): 30 s between two challenges to the same player; "do not disturb" refuses them all
 export const ASK = { againS: 30 };
 // walls (doc 21 Q8): each page says which players within this many metres it sees through a wall
 export const WALL = { near: 4 };
+
+// the riddles of the assembly: seven questions, askS to answer, showS to read the answer; right 10, and up to 5 for speed
+export const RIDDLE = { n: 7, askS: 14, showS: 5, lobbyS: 20, right: 10, quick: 5 };
+// all in the Sabha at night: they rest, and the night goes by restK times as fast
+export const REST = { k: 5 };
 
 // quick words (no free text: nothing to moderate) and the gestures they go with
 export const WORDS = {
@@ -108,7 +151,7 @@ export const WORDS = {
 // ---------------------------------------------------------------- room codes and ids
 export const CODE_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';      // no 0/O, 1/I/L: read aloud and typed on a phone
 export const CODE_LEN = 5;
-export const cleanCode = (s) => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, CODE_LEN);
+export const cleanCode = (s) => (typeof s === 'string' ? s.slice(0, 64) : '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, CODE_LEN);
 export const validCode = (s) => typeof s === 'string' && s.length === CODE_LEN && [...s].every((c) => CODE_ABC.includes(c));
 
 // ---------------------------------------------------------------- names: short, clean, not a story hero's
@@ -134,19 +177,23 @@ export function foldName(s) {
 }
 // -> { ok, name } or { ok: false, why: 'short' | 'long' | 'chars' | 'rude' | 'story' | 'reserved' }
 export function cleanName(raw) {
-  let s = String(raw ?? '').normalize('NFC').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g, '');
+  if (typeof raw !== 'string' || raw.length > 200) return { ok: false, why: raw ? 'long' : 'short' };
+  let s = raw.normalize('NFC').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g, '');
   s = s.replace(/\s+/g, ' ').trim();
   if ([...s].length < 2) return { ok: false, why: 'short' };
   if ([...s].length > 16) return { ok: false, why: 'long' };
-  if (!/^[A-Za-z0-9\u0900-\u097F .'-]+$/.test(s) || !/[A-Za-z\u0900-\u097F]/.test(s)) return { ok: false, why: 'chars' };
-  const f = foldName(s), flat = f.replace(/[^a-z\u0900-\u097F]/g, '');
+  if (!/^[A-Za-z0-9\u0900-\u097F .'-]+$/.test(s) || !/[A-Za-z\u0904-\u0939\u0958-\u0961\u0972-\u097F]/.test(s)) return { ok: false, why: 'chars' };
+  // Hindi signs only on a letter and at most three together (no towers of marks over the others' names)
+  if (/(^|[^\u0904-\u0939\u0958-\u0961\u0972-\u097F\u0900-\u0903\u093A-\u094F\u0951-\u0957\u0962\u0963])[\u0900-\u0903\u093A-\u093C\u093E-\u094F\u0951-\u0957\u0962\u0963]|[\u0900-\u0903\u093A-\u093C\u093E-\u094F\u0951-\u0957\u0962\u0963]{4,}/.test(s)) return { ok: false, why: 'chars' };
+  if ((s.match(/[0-9\u0966-\u096F]/g) || []).length > 3) return { ok: false, why: 'chars' };
+  const f = foldName(s), flat = f.replace(/[^a-z\u0900-\u097F]/g, ''), bare = foldName(s.replace(/[0-9\u0966-\u096F]/g, '')).replace(/[^a-z\u0900-\u097F]/g, '');
   if (BAD.some((w) => flat.includes(foldName(w).replace(/[^a-z\u0900-\u097F]/g, '')))) return { ok: false, why: 'rude' };
   const words = f.split(/[^a-z\u0900-\u097F]+/).filter(Boolean);
   const badW = BAD_WORDS.map(foldName);
   if (words.some((w) => badW.includes(w))) return { ok: false, why: 'rude' };
   const story = STORY_NAMES.map(foldName);
-  if (words.some((w) => story.includes(w)) || story.includes(flat)) return { ok: false, why: 'story' };
-  if (RESERVED.includes(flat)) return { ok: false, why: 'reserved' };
+  if (words.some((w) => story.includes(w)) || story.includes(flat) || story.includes(bare)) return { ok: false, why: 'story' };
+  if (RESERVED.includes(flat) || RESERVED.includes(bare)) return { ok: false, why: 'reserved' };
   return { ok: true, name: s };
 }
 
@@ -169,14 +216,22 @@ export function crossed(a, b, c, dir, half) {
   return Math.abs(along) <= half ? t : -1;
 }
 // an arrow's flight (gravity, no drag) from o with velocity v: its least distance to the point q (m), or Infinity
-export function arrowMiss(o, v, q, g = 9.8) {
-  let best = Infinity;
+export function arrowMiss(o, v, at, g = 9.8) {          // at: the point, or where it is t seconds after the shot
+  let best = Infinity, q = at; const moves = typeof at === 'function';
   for (let t = 0; t <= 4; t += 0.004) {
+    if (moves) q = at(t);
     const x = o[0] + v[0] * t, y = o[1] + v[1] * t, z = o[2] + v[2] * t - 0.5 * g * t * t;
     const d = Math.hypot(x - q[0], y - q[1], z - q[2]);
     if (d < best) best = d; else if (d > best + 2) break;
     if (z < q[2] - 30) break;
   }
   return best;
+}
+// The wooden bird on its pole: still for an archer's first arrows, then it swings, then it swings wide and quick (each
+// archer has his own; both sides ask this, so what he sees is what is scored).  -> [E, N, height above the archer's ground]
+export function birdAt(bird, shots, t) {
+  const g = Math.floor(shots / ARCHERY.still); if (g <= 0) return [bird[0], bird[1], ARCHERY.birdH];
+  const a = g === 1 ? 1.1 : 2.0, w = (Math.PI * 2 * ((t / 1000) % 3600)) / (g === 1 ? 6 : 4);
+  return [bird[0] + Math.sin(w) * a, bird[1], ARCHERY.birdH + (g === 1 ? 0 : Math.sin(w * 2) * 0.35)];
 }
 export function ringScore(miss) { for (const [r, s] of ARCHERY.rings) if (miss <= r) return s; return 0; }

@@ -4,24 +4,26 @@ Game: **RATHAYUGA — Rise of a Maharathi**. This is the first real version of p
 several players in the same world at the same time, by the epic's own rules of conduct. Written 2026-12-22.
 
 Code: `server/sabha/` (the server, Node, no dependencies), `preview/src/net/` (the game's side), the pause menu's
-**Play together** panel. Tests: `cd server/sabha && npm test` (31 unit tests) and `preview/test_multi.mjs`
-(the server run locally with three pages: two desktops and a phone).
+**Play together** panel. Tests: section 5.
 
-**Nothing is deployed.** No server runs on the internet and no secret is in the repository. The owner decides where
-it is hosted (section 6) and what the rules for names and behaviour are (section 7).
+**Nothing is deployed.** No server runs on the internet and no secret is in the repository. How to host: section 4.
+What the owner must decide: section 6.
 
 ---
 
 ## 1. What players can do
 
+One to eight players in a room; every mode works with two, and the work and the contests with all eight.
+
 | mode | what | where | the rule from the epic |
 |---|---|---|---|
-| Free roam | 2–8 players walk, ride and drive in the same Hastinapura; each sees the others' Sainiks with their names and kingdom colours; quick words (Namaste, Well fought, Follow me, Help me) | the whole map | — |
-| Sabha | the meeting place where a room starts; contracts (co-op work) are taken here; **no fight in the Sabha** | the assembly hall's door (`sabha_hall`) | the assembly is a place of counsel, not of arms |
-| Bout (duel) | one asks, the other accepts: **Sword, Mace, Spear or Wrestling**; in the arena it is a tournament bout that Drona judges | anywhere outside the Sabha; the arena for tournament bouts | dharma-yuddha (below) |
-| Chariot race | line up behind the start line of the arena road, round the turning post and back; chariots race chariots, horses race horses | `arena_road` (start +250 m, post −250 m) | the tournament's display of chariot skill (Adi Parva) [EPIC], the course [DESIGN] |
-| Archery | five arrows at the wooden bird on its pole, 34 m off; the eye scores 10 | the arena (`arena`) | Drona's test of the bird's eye (Adi Parva) [EPIC] |
-| Co-op contracts | **Bandit raid** at the great banyan, **Escort the carts** from the arena to the ferry (two ambushes), **Guard the village** (the grain store at the festival ground, three waves) | taken at the Sabha; the team is everyone standing there | a bandit who throws down his weapon is spared and bound |
+| Free roam | up to 8 players walk, ride and drive in the same Hastinapura; each sees the others' Sainiks with their names and kingdom colours; quick words (Namaste, Well fought, Follow me, Help me) | the whole map | — |
+| Sabha | the meeting place where a room starts; work is taken here; **no fight in the Sabha**; when all wait here at night, the night goes by quickly | the assembly hall's door (`sabha_hall`) | the assembly is a place of counsel, not of arms |
+| Bout | one asks, the other accepts: **Sword, Mace, Spear or Wrestling**. Best of three rounds, 6 s of rest between them. A guard raised just before the blow turns it aside and the striker staggers; a roll at the right moment dodges it. Wrestling: a ring of 5 m, blows push the other back, out of the ring loses the round | anywhere outside the Sabha; in the arena Drona judges and it pays | dharma-yuddha (below) |
+| Chariot race | line up behind the start line of the arena road, round the turning post and back; chariots race chariots, horses race horses; the order is shown all the way | `arena_road` | the tournament's display of chariot skill (Adi Parva) [EPIC], the course [DESIGN] |
+| Archery | nine arrows at the wooden bird, 34 m off: it sits still for three, then swings; the eye scores 10 | the arena | Drona's test of the bird's eye (Adi Parva) [EPIC] |
+| Riddles | seven questions, four answers, 14 s each; a quick right answer counts more | the Sabha | the Yaksha's questions to Yudhishthira (Vana Parva) [EPIC] |
+| Work (co-op) | **Bandit raid** at the great banyan (5 waves), **Escort the carts** from the arena to the ferry (3 ambushes), **Guard the village** and its grain store (5 waves). Foot men, torch bearers who go for the carts or the store, and a chief. More players: more bandits | taken at the Sabha; others can join while it goes on; from more than 60 m off one tap brings a player there | a bandit who throws down his weapon is spared and bound |
 
 The players are **Sainiks of a kingdom** (Kuru, Panchala, Matsya, Yadava, Magadha, Gandhara, Madra, Kashi): the same
 Sainik body as the story's hero, in their kingdom's banner colours (game/world/kingdoms.json). The story's named
@@ -37,13 +39,13 @@ From the rules both sides agreed before Kurukshetra (Bhishma Parva, ch. 1) and t
 | A fight begins with a challenge and its acceptance | a blow at a player outside an accepted bout is refused (`no_bout`) | nothing lands |
 | One fights one | a blow from a third player into a bout is refused (`adharma_one`) | nothing lands |
 | No blow at the unarmed | in a weapon bout, a blow at one whose weapon is put away is refused (`adharma_unarmed`) | refused; both are told; the third such wrong loses the bout |
-| No blow at the fallen, or at one who yields | the bout ends when one falls or yields; a blow after is refused (`adharma_fallen`, `adharma_yielded`) | the fallen rises after 4 s, spared |
+| No blow at the fallen, or at one who yields | the round ends when one falls or yields; a blow after is refused (`adharma_fallen`, `adharma_yielded`) | the fallen rises after 4 s, spared |
 | Like fights like | a rider may not strike a man on foot (`adharma_mount`); chariots race chariots | refused, counted |
 | The mace: no blow below the navel | a mace blow struck while crouching is a foul (Shalya Parva: Bhima and Duryodhana) | the striker **loses** the bout at once |
 | Wrestling is with bare hands | Wrestling (mallayuddha, Bhima and Jarasandha, Sabha Parva) allows fists and kicks only | — |
 | Fighting stops at sunset | the room has its own day (12 hours of light in 24 minutes, the night in 6); at sunset every bout, race, archery and contract stops; no new one starts until sunrise | "The sun has set. Lay down arms." |
 | Do not flee a bout | one who stays more than 60 m away for 10 s loses (`fled`) | — |
-| Spare one who yields | a bandit whose prana falls to 25 throws down his weapon and kneels; a blow at him is refused and costs the striker 3 of his pay; standing by him binds him (+2 each to the team) | — |
+| Spare one who yields | a beaten bandit throws down his weapon and kneels; a blow at him is refused and costs the striker 3 of his pay (blows already on their way in the first second do not count); standing by him binds him (+1, shared by the team) | — |
 
 ## 2. How it works (the netcode)
 
@@ -75,7 +77,7 @@ From the rules both sides agreed before Kurukshetra (Bhishma Parva, ch. 1) and t
 - **Interpolation.** The others are drawn 120 ms in the past between two snapshots (10 a second), and at most 250 ms
   past the last one; their strikes, guards and rolls use the hero's own body moves (`body.js MOVES`).
 - **Rates and limits.** 40 messages a second per page (a burst of 80; a page far over it is closed), 20 state updates
-  a second counted, 4 KB per message, 12 pages per address, 20 joins and 6 new rooms per address a minute, 8 players a
+  a second counted, 4 KB per message, 12 players and 100 open lines per address, 20 joins and 6 new rooms per address a minute, 8 players a
   room, 200 rooms a server, a page silent for 120 s is let go.
 - **A dropped line (doc 21 Q6).** A page that loses its connection without pressing Leave keeps its place for
   2 minutes: its position, prana, purse, wins and its place in a contract's team (out of the others' sight
@@ -88,7 +90,8 @@ From the rules both sides agreed before Kurukshetra (Bhishma Parva, ch. 1) and t
   refuses all bouts; the room's maker (then the longest there) can **Send away** a player: he is closed out and his
   address may not join that room again.
 - **Rooms and codes.** Five characters from `ABCDEFGHJKMNPQRSTUVWXYZ23456789` (no 0/O, 1/I/L: easy to read aloud):
-  28.6 million codes, and 20 tries a minute from one address. An empty room is removed after a minute. No host
+  28.6 million codes, and 20 tries a minute from one address. An empty room is removed after a minute. In a full room the
+  place of a dropped line may go to a newcomer after 15 s. No host
   migration is needed: the server is the host.
 - **Privacy.** No account. A player is a random id (12 hex) and the name he types, only while his page is connected.
   Nothing is written to disk; addresses are held in memory only for the rate limits, never logged. The page keeps the
@@ -100,7 +103,7 @@ From the rules both sides agreed before Kurukshetra (Bhishma Parva, ch. 1) and t
 
 Protocol version 1, JSON over WebSocket at `/sabha`. Page → server: `make`, `join`, `st`, `hit`, `shoot`, `duel`,
 `answer`, `yield`, `race`, `archery`, `go`, `quit`, `contract`, `join_contract`, `bind`, `raise`, `say`, `give`, `travel`,
-`dnd`, `send_away`, `rejoin`, `ping`, `leave`. Server → page: `welcome`, `snap`, `ev` (events), `fix`, `no` (a refusal with its reason), `pong`.
+`riddle`, `ans`, `dnd`, `send_away`, `rejoin`, `ping`, `leave`. Server → page: `welcome`, `snap`, `ev` (events), `fix`, `no` (a refusal with its reason), `pong`.
 
 ## 3. Playing
 
@@ -109,9 +112,9 @@ Protocol version 1, JSON over WebSocket at `/sabha`. Page → server: `make`, `j
 2. **New room** gives a code (e.g. `K7Q2M`); friends press **Join** with it. Everyone arrives at the Sabha. The story
    waits: a mission in progress is left (it can be started again).
 3. Pause → Play together again for: Go to (Sabha, Arena, Race road, School), Bout (pick a player, then the weapon),
-   Race, Archery, Work (three contracts), Say (quick words), Leave. In play the small HUD shows the room's code and the
+   Contests (Race, Archery, Riddles), Work (three kinds, or join the one going on), Say (quick words), Leave. In play the small HUD shows the room's code and the
    room's hour, the prana bars in a bout or contract, the race countdown, the arrows left, and the buttons that matter
-   now (Accept/Decline, Yield, Ready, Bind, Raise him).
+   now (Accept/Decline, Yield, Ready, Bind, Raise him, Go there, Join, Again).
 
 ## 4. Hosting the server
 
@@ -123,7 +126,9 @@ HOST=0.0.0.0 node server/sabha/server.js              # the home Wi-Fi / a hotsp
 HOST=0.0.0.0 SITE_DIR=preview/site node server/sabha/server.js   # and the game's page at http://<this computer>:8787/
 ```
 Env: `PORT` (8787), `HOST`, `SITE_DIR`, `ALLOW_ORIGINS` (a comma list of page origins allowed to connect, e.g.
-`https://appassets.androidplatform.net`), `SABHA_DEV=1` (tests only: lets a page set the room's clock; never on a
+`https://appassets.androidplatform.net`; empty: any page. **Set it on a public server.**), `TRUST_PROXY=1` (only behind a
+proxy of your own such as Caddy: the player's address is then read from the proxy's header; without it all players share
+the proxy's address and its limits), `SABHA_DEV=1` (tests only: lets a page set the room's clock; never on a
 public server). `GET /health` answers `{ ok, rooms, players }`.
 
 **LAN / hotspot play (works today).** One laptop on the Wi-Fi (or on a phone's hotspot) runs the server with
@@ -135,7 +140,7 @@ host is still blocked) and `usesCleartextTraffic` is on.
 **One phone as the host: not in this version.** A WebView page cannot open a listening socket. Hosting on a phone
 would need the server written again in Java inside the app (a small WebSocket server on the hotspot address, the room
 rules ported or run in a second, headless WebView talking to the native socket). That is about 1–2 weeks of work and
-doubles the rules to keep in step; the laptop or a VPS does the same job today. Owner decision (section 7).
+doubles the rules to keep in step; the laptop or a VPS does the same job today. Owner decision (section 6).
 
 **On the internet.** The app's page is https, so an internet server must be `wss://` (TLS): a domain name and a free
 Let's Encrypt certificate, e.g. Caddy in front of the server:
@@ -145,7 +150,7 @@ play.example.org {
     reverse_proxy /sabha 127.0.0.1:8787
 }
 ```
-(with the server on `HOST=127.0.0.1`). Run it as a service (systemd `Restart=always`). Players type `play.example.org`.
+(with the server on `HOST=127.0.0.1 TRUST_PROXY=1 ALLOW_ORIGINS=https://appassets.androidplatform.net`). Run it as a service (systemd `Restart=always`). Players type `play.example.org`.
 
 ### What it costs (approximate, December 2026 — check the provider's page before buying)
 
@@ -157,44 +162,54 @@ play.example.org {
 | Small VPS: Hetzner CX22, DigitalOcean/Vultr/Linode basic (1–2 vCPU, 1–2 GB) | about US$4–7 a month | **recommended start**: one Node process holds ~200 rooms; pick a region near the players (Mumbai/Bangalore/Singapore) |
 | Render / Railway / Fly.io app hosting | free tiers sleep or are gone; ~US$5 a month for an always-on one | fine if the owner prefers not to run a machine |
 
-Traffic: a player gets ~7 KB/s in a full room (snapshots of 8 players, 10 a second) and sends ~1.5 KB/s: about
-25 MB an hour per player. 100 players playing two hours a day ≈ 150 GB a month, inside the traffic every VPS above
-includes (1–20 TB). CPU: the room step is light (20 steps a second, a few bandits); one vCPU is plenty for the start.
+**Measured** on 22 December 2026 with 320 test players in 40 full rooms on one machine: each gets 6.2 KB/s and sends
+1.3 KB/s (about 27 MB an hour), and the server used 11 % of one processor core and 81 MB of memory. So:
+
+| players at the same time (evening) | server | a month |
+|---|---|---|
+| up to about 300 | the smallest VPS (1 core, 1 GB) | about US$4–7, plus a domain name of about US$10–15 a **year** |
+| about 1,000 | the same kind, 2 cores | about US$10–15 |
+| more | several servers, players choose one | about US$5 for each further 500 |
+
+100 players playing two hours a day use about 160 GB a month, inside the traffic such a VPS includes (1–20 TB). The prices
+are from memory and not checked with the providers: look at their page before buying.
 
 ## 5. Tests
 
-- `cd server/sabha && node --test`: names (rude, story, leet, Scunthorpe), codes, the maths; a room step by step (the
-  start at the Sabha, the speed budget and a 40 m/s hack, travel, a bout with reach/facing/pace/block, every
-  dharma-yuddha rule, the mace foul, wrestling, sunset, fleeing, the race's post and line and finish order, the false
-  start, a race cheat put out, archery scoring and its refusals, a raid with a yield spared and bound and the pay, the
-  room's purse, the escort's carts); the server over sockets (make/join by code, snapshots and acks, wrong code, old
-  page, rude or story name, full room, a flood closed, an unmasked or oversized frame, too many pages from one address,
-  an origin not allowed, a path outside the page, the dev clock off).
-- `preview/test_multi.mjs` (CI key `multi` in systems.yml): the server here serving the page; three pages (desktop,
-  phone 800 × 360 by touch, a third desktop): join by taps, see each other move, a bout with the rules enforced (a blow
-  at the unarmed, a third player's blow), a win on every page, a bout stopped by sunset, a speed hack put back, a fake
-  blow and a money claim refused, the race's one order on all pages with a cheat put out, archery scored by the
-  server, a bandit raid begun at the Sabha.
+- `cd server/sabha && node --test` (84 tests, about 20 s): names, codes and the maths; every rule of the fair fight;
+  every mode from start to finish; the three kinds of work played by practice players (`test/bot.mjs`) alone, with 3 and
+  with 8; cheats (speed, false blows, money, heights, pay for nothing); the server over real sockets (wrong code, old
+  page, rude name, full room, floods, too many lines, a foreign page).
+- `preview/test_multi.mjs` (`multi` in systems.yml): the real server and three real pages (two desktops and a phone by
+  touch) through a bout, wrestling, a race with a cheat, archery, riddles, a raid with a dropped line, and sunset.
+- `preview/test_multi_ui.mjs`: every screen of Play together at 640 x 360 and 800 x 360, in English and Hindi, in a full
+  room with the longest names: nothing off the screen, cut, or on a touch button.
+
+**Never tried:** the Android app on a real phone over Wi-Fi, and play over the internet.
 
 ## 6. What the owner must decide
 
 1. **Hosting.** LAN only for now (free), or a small VPS near India (~US$5/month) with a domain for `wss://`. Who runs
    it, who can restart it. Nothing is deployed until the owner says so.
-2. **Moderation.** Today: no free chat (quick words only), a name filter, the story's names reserved. To decide: a
-   longer word list (and who keeps it), a way to report a player, a mute/kick by the room's maker, bans by device.
+2. **Moderation.** Today: no free chat (quick words only), a name filter, the story's names reserved, "Do not disturb",
+   and the room's maker can send a player away. **Needed before a public server:** a way to report a player and someone who
+   reads the reports, rules the players accept, and a person who knows Hindi abuse words to complete the word list.
    Free chat would need moderation and is not recommended for a game played by young people.
-3. **Privacy.** Today no account and no stored data. To decide before a public server: a short privacy note in the
+3. **Privacy.** Today no account and no stored data. **Before a public server:** the line "Do not use your real name" at
+   the name box, and a short privacy note in the
    app ("Play together sends your chosen name and your moves to the server you choose; nothing is kept"), the Play
    Store's Data safety form (the name and gameplay are sent, not stored), whether to log anything (we suggest only
    counts). Children: no chat, no personal data — keep it so.
 4. **Phone hosting.** Whether to spend 1–2 weeks on a phone-as-host build (section 4).
-5. **Rewards.** Room pay is added to the player's own purse (race 4/2/1, archery 4, a tournament bout 3, contracts
-   6–9 + 2 a captive). The single-player purse is on the device and can be changed by a cheater on his own phone; a
+5. **Rewards.** Room pay is added to the player's own purse (race 4/2/1, archery and riddles 4 or 2, a tournament bout 3,
+   work 8–9, +2 when the carts or the grain are nearly whole, +1 a captive shared by the team; the same contest pays
+   the same player again only after 1–2 minutes). The single-player purse is on the device and can be changed by a cheater on his own phone; a
    shared economy between players (trading, wagers) would need server-kept accounts first.
 6. **Region and size.** 8 players a room is set for phones; 16 is possible on desktops later.
 
 ## 7. Next steps (not in this version)
 
+- Many players behind one address (a school, a mobile network): 12 at a time today; raise it when it is a problem.
 - Players' own horses and chariots drawn for the others (today a rider is drawn standing at the horse's place, his
   mount reported as "horse"); the race then shows the chariots.
 - Lock-on onto a player in a bout (today a blow goes to the foe in reach in front).

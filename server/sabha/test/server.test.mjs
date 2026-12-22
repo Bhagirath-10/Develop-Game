@@ -173,3 +173,15 @@ test('doc 21 Q4: the room\'s maker sends a player away, and he cannot join that 
     for (const c of [a, b2]) c.close();
   } finally { await S.close(); }
 });
+
+test('a full room: the place longest empty goes to a newcomer; one address does not fill it by joining and cutting its line', async () => {
+  let ahead = 0; const S = await startServer({ port: 0, now: () => Date.now() + ahead, limits: { players: 3 } });
+  try {
+    const go = async (m) => { const c = await connect(S.port); c.send({ ...m, kingdom: 'kuru', proto: R.PROTO }); return Object.assign(c, { w: await c.next((x) => x.t === 'welcome' || x.t === 'no') }); };
+    const a = await go({ t: 'make', name: 'Veer' }), code = a.w.code;
+    for (let i = 0; i < 4; i++) { const c = await go({ t: 'join', code, name: 'Bala' }); assert.equal(c.w.t, 'welcome', c.w.why); c.sock.destroy(); await new Promise((r) => setTimeout(r, 60)); }
+    const room = [...S.rooms.values()][0]; assert.ok([...room.players.values()].filter((p) => p.away).length <= 2);
+    const d = await go({ t: 'join', code, name: 'Chandra' }); assert.equal(d.w.t, 'welcome', d.w.why); assert.ok(room.players.has(a.w.id));
+    ahead = 0; a.close(); d.close();
+  } finally { await S.close(); }
+});

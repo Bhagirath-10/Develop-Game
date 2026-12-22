@@ -92,13 +92,15 @@ export class SabhaUi {
     el('h4', 'sb-h', col2, esc(this.w('go_to')));
     const go = el('div', 'sb-rowp', col2);
     for (const [id, k] of [['sabha', 'sabha'], ['arena', 'arena'], ['race', 'race_road'], ['school', 'school']]) this.btn(go, 'sabha_go_' + id, this.w(k), () => { S.travel(id); this.u.resume(); });
-    el('h4', 'sb-h', col2, esc(this.w('race') + ' · ' + this.w('archery')));
+    el('h4', 'sb-h', col2, esc(this.w('games')));
     const ct = el('div', 'sb-rowp', col2);
     this.btn(ct, 'sabha_race', this.w('race'), () => { S.joinRace(); this.u.resume(); });
     this.btn(ct, 'sabha_archery', this.w('archery'), () => { S.joinArchery(); this.u.resume(); });
-    if (S.race || S.arch || S.work) this.btn(ct, 'sabha_quit', this.w('quit'), () => { S.quit(); this.u.resume(); });
+    this.btn(ct, 'sabha_riddle', this.w('riddle'), () => { S.joinRiddle(); this.u.resume(); });
+    if (S.race || S.arch || S.work || S.riddle) this.btn(ct, 'sabha_quit', this.w('quit'), () => { S.quit(); this.u.resume(); });
     el('h4', 'sb-h', col2, esc(this.w('contracts')));
     const wk = el('div', 'sb-rowp', col2);
+    if (S.running && !S.work) this.btn(wk, 'sabha_join_work', this.w('join_work'), () => { S.joinWork(); this.u.resume(); }, 'gold');
     for (const k of Object.keys(R.CONTRACTS)) this.btn(wk, 'sabha_work_' + k, this.w(k), () => { S.startWork(k); this.u.resume(); });
     el('h4', 'sb-h', col2, esc(this.w('quick')));
     const qw = el('div', 'sb-rowp', col2);
@@ -109,7 +111,7 @@ export class SabhaUi {
   rules(body) {
     const r = el('div', 'sb-col sb-rules', body);
     el('h4', 'sb-h', r, esc(this.w('rules')));
-    el('ul', '', r, ['rule1', 'rule2', 'rule3', 'rule4', 'rule5'].map((k) => `<li>${esc(this.w(k))}</li>`).join(''));
+    el('ul', '', r, ['rule1', 'rule2', 'rule3', 'rule4', 'rule5', 'rule6'].map((k) => `<li>${esc(this.w(k))}</li>`).join(''));
   }
 }
 
@@ -122,7 +124,7 @@ function css() {
 .sb-col { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .sb-lab, .sb-h { font-size: 13px; color: var(--u-gold2, #f3d08a); margin: 4px 0 0; font-weight: 600; }
 .sb-in { font: inherit; font-size: 16px; padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(243, 208, 138, 0.4); background: rgba(0, 0, 0, 0.35); color: #f3e6c8; min-width: 0; }
-.sb-in.code { width: 7.5em; letter-spacing: 0.2em; text-transform: uppercase; }
+.sb-in.code { width: 8.4em; letter-spacing: 0.2em; text-transform: uppercase; } .sb-in.code::placeholder { letter-spacing: 0.06em; }
 .sb-ks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .sb-k { font: inherit; font-size: 13px; padding: 6px 4px; border-radius: 8px; border: 1px solid rgba(243, 208, 138, 0.25); background: rgba(0, 0, 0, 0.25); color: #f3e6c8; display: flex; gap: 5px; align-items: center; justify-content: center; white-space: nowrap; overflow: hidden; }
 .sb-k.on { border-color: #f3d08a; background: rgba(200, 144, 47, 0.3); }

@@ -64,12 +64,12 @@ test('moving: a walk, a sprint and a gallop pass; a speed hack is put back and c
   const start = [...a.p]; let claimed = [...a.p]; let refused = 0;
   W.clear();
   for (let i = 0; i < 20; i++) { W.wait(100); claimed = away(claimed, 0, 4); if (!W.room.handle('a', st(claimed, 0))) refused++; }
-  const got = R.dist2(start, a.p), cap = (R.SPEED.foot * R.MOVE.k + R.MOVE.plus) * (2 + R.MOVE.holdS);
-  assert.ok(refused >= 14, `refused ${refused} of 20`);
+  const got = R.dist2(start, a.p), cap = (R.SPEED.foot * R.MOVE.k + R.MOVE.plus) * (2 + R.MOVE.holdFarS);
+  assert.ok(refused >= 10, `refused ${refused} of 20`);
   assert.ok(got <= cap, `the server let him go ${got.toFixed(1)} m of the 80 he claimed (a sprint's budget ${cap.toFixed(1)})`);
   const fix = W.last('a', (m) => m.t === 'fix');
   assert.equal(fix.why, 'speed'); assert.deepEqual(fix.p, a.p, 'the page is told where he really is');
-  assert.ok(a.cheat.speed >= 14);
+  assert.ok(a.cheat.speed >= 10);
   // a late update (half a second of nothing, then the whole way at once) is fine: the budget holds 1.5 s
   W.wait(600); assert.equal(W.room.handle('a', st(away(a.p, 0, 3.5), 0)), true);
   // travel to a known place (the race's start line), then not again at once
@@ -110,13 +110,18 @@ test('a bout: asked and answered; a blow lands by reach, facing and the weapon\'
   assert.equal(W.room.handle('a', { t: 'hit', target: 'b', kind: 'light' }), false); assert.equal(W.nos('a').pop(), 'facing');
   W.face(a, b);
   // a guard that faces the blow takes a fifth of it
-  W.face(b, a, 'sword', { bk: 1 }); const hp0 = b.hp;
+  W.face(b, a, 'sword', { bk: 1 }); W.wait(500); const hp0 = b.hp;
   assert.equal(W.room.handle('a', { t: 'hit', target: 'b', kind: 'heavy' }), true);
   assert.ok(Math.abs(hp0 - b.hp - R.WEAPONS.sword.dmg[1] * R.HIT.blockCut) < 0.01, `blocked: ${hp0} -> ${b.hp}`);
   W.face(b, a, 'sword', { bk: 0 });
   // the damage the page asked for is never used (dmg: 999 above): the server's table is
-  let guard = 0; while (b.hp > 0 && guard++ < 20) { W.wait(1200); W.room.handle('a', { t: 'hit', target: 'b', kind: 'heavy' }); }
-  assert.equal(b.st, 'down');
+  let guard = 0; const fell = () => { guard = 0; while (b.st === 'ok' && guard++ < 20) { W.wait(1200); W.room.handle('a', { t: 'hit', target: 'b', kind: 'heavy' }); } };
+  fell(); assert.equal(b.st, 'down');
+  // the first round is his: a breath, both whole again, and the second round
+  const rd = W.last('b', (m) => m.e === 'round'); assert.deepEqual([rd.win, rd.wins.a, rd.wins.b, rd.n], ['a', 1, 0, 2]); assert.equal(a.jaya, 0);
+  W.wait(1200); assert.equal(W.room.handle('a', { t: 'hit', target: 'b', kind: 'heavy' }), false); assert.equal(W.nos('a').pop(), 'adharma_fallen', 'the fallen is not struck');
+  W.wait(R.ROUNDS.restS * 1000); assert.ok(W.last('a', (m) => m.e === 'round_go')); assert.equal(b.st, 'ok'); assert.equal(b.hp, 100);
+  fell(); assert.equal(b.st, 'down');
   const end = W.last('a', (m) => m.e === 'duel_end');
   assert.equal(end.win, 'a'); assert.equal(end.why, 'fall');
   assert.equal(a.jaya, 1);
@@ -139,6 +144,7 @@ test('dharma-yuddha: no blow to the unarmed, none from a horse at a man on foot,
   W.room.handle('a', st(a.p, a.yaw, 'horse', { w: 'sword', dr: 1 })); W.wait(800);
   assert.equal(W.room.handle('a', { t: 'hit', target: 'b' }), false); assert.equal(W.nos('a').pop(), 'adharma_mount');
   // a third player strikes into the bout
+  W.room.handle('a', st(a.p, a.yaw, 'foot', { w: 'sword', dr: 1 }));
   const c = W.add('c'); W.walk(c, away(b.p, 0, 1.0), 6); W.face(c, b); W.wait(800);
   assert.equal(W.room.handle('c', { t: 'hit', target: 'b' }), false); assert.equal(W.nos('c').pop(), 'adharma_one');
   // a third wrong by a: he loses the bout
@@ -166,7 +172,7 @@ test('the mace bout: a blow below the navel is a foul and loses; the wrong weapo
   W.wait(800);
   W.room.handle('b', st(b.p, b.yaw, 'foot', { w: 'fists', dr: 0 }));
   assert.equal(W.room.handle('b', { t: 'hit', target: 'a', kind: 'light' }), true);
-  assert.equal(a.hp, 100 - R.WEAPONS.fists.dmg[0]);
+  assert.equal(a.hp, 100 - R.WEAPONS.fists.dmg[0] * R.RING.dmgK); assert.ok(W.last('a', (m) => m.e === 'hit').push, 'and drives him back');
   W.wait(800); assert.equal(W.room.handle('b', { t: 'hit', target: 'a', kind: 'kick' }), true);
   assert.equal(W.room.handle('a', { t: 'yield' }), true);
   assert.equal(W.last('a', (m) => m.e === 'duel_end').win, 'b');
@@ -255,7 +261,9 @@ test('archery at the bird: the server flies the arrow and scores it; a shot from
   assert.ok(W.last('a', (m) => m.e === 'archery_go'));
   const bird = V.arena.bird;
   const aim = (p, err = 0) => {
-    const o = [p.p[0], p.p[1], p.p[2] + 1.5], q = [bird[0] + err, bird[1], p.p[2] + 4.5], T = 1.0;
+    // where his bird will be when the arrow is there, a second from now
+    const T = 1.0, at = R.birdAt(bird, W.room.archery.ents.get(p.id).done, W.t + T * 1000);
+    const o = [p.p[0], p.p[1], p.p[2] + 1.5], q = [at[0] + err, at[1], p.p[2] + at[2]];
     return { t: 'shoot', o, v: [(q[0] - o[0]) / T, (q[1] - o[1]) / T, (q[2] - o[2]) / T + 0.5 * 9.8 * T] };
   };
   assert.equal(W.room.handle('a', aim(a)), true);
@@ -266,47 +274,41 @@ test('archery at the bird: the server flies the arrow and scores it; a shot from
   assert.equal(W.room.handle('a', far), false); assert.equal(W.nos('a').pop(), 'origin');
   const hard = aim(a); hard.v = hard.v.map((x) => x * 3);
   assert.equal(W.room.handle('a', hard), false); assert.equal(W.nos('a').pop(), 'speed');
-  for (let i = 0; i < 4; i++) { W.wait(1300); W.room.handle('a', aim(a, 0.4)); }
-  for (let i = 0; i < 5; i++) { W.wait(1300); W.room.handle('b', aim(b, i === 0 ? 0 : 2)); }
+  for (let i = 0; i < 8; i++) { W.wait(1300); W.room.handle('a', aim(a, 0.4)); }
+  for (let i = 0; i < 9; i++) { W.wait(1300); W.room.handle('b', aim(b, i === 0 ? 0 : 2)); }
   const end = W.last('b', (m) => m.e === 'archery_end');
   assert.ok(end, 'over when every arrow is shot');
-  assert.deepEqual(end.order.map((o) => [o.id, o.score]), [['a', 10 + 4 * 4], ['b', 10]]);
+  assert.deepEqual(end.order.map((o) => o.id), ['a', 'b']); assert.ok(end.order[0].score >= 10 + 8 * 4 && end.order[0].score <= 10 + 8 * 7, 'near the bird: ' + end.order[0].score); assert.ok(end.order[1].score >= 10);
   assert.equal(a.purse, 4);
 });
 
-test('a bandit raid: taken at the Sabha, the bandits fight back, one who yields is spared and bound, the purse pays', () => {
+test('a bandit raid: taken at the Sabha, five waves, one who yields is spared and bound, the purse pays', () => {
   const W = world();
   const a = W.add('a'), b = W.add('b');
   assert.equal(W.room.handle('a', { t: 'contract', kind: 'raid' }), true);
   const on = W.last('b', (m) => m.e === 'contract_on');
   assert.deepEqual(on.team.sort(), ['a', 'b'], 'everyone in the Sabha comes along');
-  const C = W.room.contract; assert.equal(C.bandits.size, R.CONTRACTS.raid.bandits + 1);
+  const C = W.room.contract; W.wait(3000); assert.equal(C.bandits.size, 0, 'nobody there yet: it has not begun');
   for (const p of [a, b]) { W.room.handle(p.id, { t: 'travel', to: 'raid' }); W.room.handle(p.id, st(p.p, 0, 'foot', { w: 'sword', dr: 1 })); }
-  // the bandits come at them and strike
-  W.wait(6000);
-  assert.ok(W.msgs('a', (m) => m.e === 'hurt').length > 0, 'the bandits strike back');
-  // a fights each bandit in turn: blows until he yields; one more blow at a kneeling man is refused (adharma)
-  let firstYield = true;
-  for (const bd of C.bandits.values()) {
-    for (let i = 0; i < 30 && bd.st === 'fight'; i++) {
-      W.walk(a, [bd.p[0] - 1.0, bd.p[1], 0], 6, 'foot', { w: 'sword', dr: 1 });
-      const u = [bd.p[0] - a.p[0], bd.p[1] - a.p[1]]; W.room.handle('a', st(a.p, Math.atan2(u[0], -u[1]), 'foot', { w: 'sword', dr: 1 }));
-      W.wait(800); W.room.handle('a', { t: 'hit', target: bd.id, kind: 'light' });
-      if (a.st === 'down') { W.wait(21000); }
-    }
+  W.wait(200); assert.equal(C.wave, 1); assert.equal(C.bandits.size, 5, 'three, and two more for the second player');
+  // they come at them, draw back where one can see it, and strike
+  let seen = 0; for (let i = 0; i < 140; i++) { W.wait(100); if (W.room.snapshot('a').bs.some((x) => x[9] === 'wind')) seen++; }
+  assert.ok(seen > 3, 'the drawn blow is seen before it lands'); assert.ok(W.evs('a', 'hurt').length > 0, 'the bandits strike');
+  let bad = 0;
+  while (W.room.contract && W.t < 1_000_000 + 700000) {
+    const bd = [...C.bandits.values()].find((x) => x.st === 'yielded') || [...C.bandits.values()].find((x) => x.st === 'fight');
+    if (!bd || a.st !== 'ok') { W.wait(300); continue; }
+    W.walk(a, [bd.p[0] - 1.0, bd.p[1], 0], 6, 'foot', { w: 'sword', dr: 1 }); W.face(a, bd); a.hp = 100;
     if (bd.st === 'yielded') {
-      if (firstYield) {
-        firstYield = false; W.wait(800);
-        assert.equal(W.room.handle('a', { t: 'hit', target: bd.id }), false); assert.equal(W.nos('a').pop(), 'adharma_yielded');
-      }
-      assert.equal(W.room.handle('a', { t: 'bind', target: bd.id }), true);
+      if (!bad) { W.wait(800); W.face(a, bd); assert.equal(W.room.handle('a', { t: 'hit', target: bd.id }), false); assert.equal(W.nos('a').pop(), 'adharma_yielded'); bad++; }
+      if (!W.room.handle('a', { t: 'bind', target: bd.id })) assert.fail('bind: ' + W.nos('a').pop() + JSON.stringify([a.p, a.st, bd.p, bd.st])); continue;
     }
+    W.wait(800); W.room.handle('a', { t: 'hit', target: bd.id, kind: 'light' });
   }
-  W.wait(200);
   const end = W.last('b', (m) => m.e === 'contract_end');
-  assert.ok(end && end.won, JSON.stringify({ end, log: W.room.log.slice(-12), bandits: [...C.bandits.values()].map((x) => [x.st, x.hp, x.p]), a: [a.p, a.st, a.hp] }));
-  assert.ok(end.caps >= 1);
-  const want = R.CONTRACTS.raid.pay + end.caps * R.BANDIT.captureBonus;
+  assert.ok(end && end.won, JSON.stringify({ end, log: W.room.log.slice(-12) }));
+  assert.equal(C.wave, 5); assert.equal(W.evs('a', 'chief_down').length, 2); assert.ok(end.caps >= 1);
+  const want = R.CONTRACTS.raid.pay + Math.round((end.caps * R.BANDIT.captureBonus) / 2);      // shared by the two
   assert.equal(end.pays.b, want); assert.equal(end.pays.a, want - 3, 'the blow at the kneeling bandit cost a three');
   assert.equal(b.purse, want);
 });
@@ -335,16 +337,16 @@ test('escort: the carts roll only with an escort near, the bandits come on the w
   assert.ok(m1 > m0 && C.cart.moved === m1, 'waits when he is far');
   let guard = 0;
   while (W.room.contract && guard++ < 3000) {
-    const fight = [...C.bandits.values()].find((b) => b.st === 'fight');
+    const all = [...C.bandits.values()].filter((b) => b.st === 'fight'), fight = all.find((b) => b.kind === 'torch') || all[0];
     if (fight) {
       W.walk(a, [fight.p[0] - 1, fight.p[1], 0], 6, 'foot', { w: 'sword', dr: 1 });
       const u = [fight.p[0] - a.p[0], fight.p[1] - a.p[1]]; W.room.handle('a', st(a.p, Math.atan2(u[0], -u[1]), 'foot', { w: 'sword', dr: 1 }));
-      W.wait(1300); W.room.handle('a', { t: 'hit', target: fight.id, kind: 'heavy' });
+      a.hp = 100; W.wait(1300); W.room.handle('a', { t: 'hit', target: fight.id, kind: 'heavy' });
     } else { W.walk(a, [C.cart.p[0] + 3, C.cart.p[1], 0], 5, 'foot', { w: 'sword', dr: 1 }); W.wait(500); }
   }
   const end = W.last('a', (m) => m.e === 'contract_end');
   assert.ok(end, 'the escort ended'); assert.equal(end.why, 'arrived', JSON.stringify(end)); assert.equal(end.won, true);
-  assert.ok(C.wave === R.CONTRACTS.escort.waves, 'both ambushes came');
+  assert.ok(C.wave === R.CONTRACTS.escort.waves.length, 'all the ambushes came');
 });
 
 test('the race: a page that rides faster than a horse can is refused, fined, and put out; the honest rider wins', () => {
