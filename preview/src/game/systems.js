@@ -17,7 +17,8 @@ import { strawTarget } from './archery.js';
 import { mgw, reciteWord } from './minigame_words.js';
 import { audio } from '../audio/audio.js';
 import { rideRival, unrideRival } from './prop_looks.js';       // a race's rivals on chariots
-import { PlanCard } from './approach.js';      // the plan card of a mission's approaches (doc 18 MS9)
+import { PlanCard } from './approach.js';
+import { wallBetween } from './player/sight.js';      // the plan card of a mission's approaches (doc 18 MS9)
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const flat = (v) => V(v.x, 0, v.z);
@@ -561,7 +562,7 @@ export class MissionWorld {
     x.downsLeft--;
     const killed = !nonlethal && byPlayer;
     this.g.bus.emit('NpcDown', { entityId: x.id, npcId: x.npcId ?? null, tag: x.localId ?? null, fled: false, killed });
-    if (x.downsLeft > 0) { x.hp = x.maxHp || 100; return; }
+    if (x.downsLeft > 0) { x.hp = x.maxHp || 100; this.g.c.heroControls?.tactics?.restand(x); return; }      // he falls; the next man comes (tactics.js)
     x.down = true; if (killed) x.dead = true;
     if (x.task === 'fight_player') x.task = null;
     if (x.obj) { x.obj.rotation.z = Math.PI / 2; }
@@ -587,7 +588,7 @@ export class MissionWorld {
       const d = flat(n.pos).distanceTo(flat(hero));
       if (d > 1.6 && d < 60) this.step(n, hero, dt, SPEED.run * 0.8, 1.6);
       n.hitT = (n.hitT ?? 1.5) - dt;
-      if (d <= 1.9 && n.hitT <= 0) { n.hitT = 1.8; this.hurtHero(3); }
+      if (d <= 1.9 && n.hitT <= 0 && !wallBetween(this.g.c.wallAhead, this.g.sceneOf(n.pos), this.g.sceneOf(hero))) { n.hitT = 1.8; this.hurtHero(3); }     // (not through a wall: doc 21 C3)
       n.faceTarget = hero.clone();
       return true;
     }
