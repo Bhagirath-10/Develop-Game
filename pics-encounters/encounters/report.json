@@ -1,0 +1,2324 @@
+{
+  "started": "2026-12-22T08:48:29.206Z",
+  "checks": [
+    {
+      "name": "page loaded",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "natural scenes are off under the test (no surprise scene)",
+      "ok": true,
+      "detail": {
+        "on": false,
+        "live": null
+      }
+    },
+    {
+      "name": "8 to 12 scenes",
+      "ok": true,
+      "detail": [
+        "raiders",
+        "old_man",
+        "pilgrims",
+        "dogs",
+        "wrestler",
+        "snake",
+        "quarrel",
+        "fire",
+        "bard",
+        "wedding",
+        "merchant"
+      ]
+    },
+    {
+      "name": "fire/a: spawns 60-120 m off the way, out of view",
+      "ok": true,
+      "detail": {
+        "d": 76.8,
+        "off": 95,
+        "inView": false
+      }
+    },
+    {
+      "name": "fire/a: at most 3 extra people",
+      "ok": true,
+      "detail": {
+        "id": "fire",
+        "phase": "cue",
+        "dist": 76.8,
+        "people": 1,
+        "animals": 0,
+        "props": 1,
+        "plume": true,
+        "met": false,
+        "said": 0,
+        "result": null,
+        "applied": null,
+        "foes": 0,
+        "spawn": {
+          "d": 76.8,
+          "off": 95,
+          "inView": false
+        }
+      }
+    },
+    {
+      "name": "fire/a: no map icon while far",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "fire/a: a sound cue from the spot",
+      "ok": true,
+      "detail": {
+        "cues": [
+          0,
+          1
+        ],
+        "cue": "fire"
+      }
+    },
+    {
+      "name": "fire/a: the faint dot within 40 m",
+      "ok": true,
+      "detail": {
+        "hint": true,
+        "live": "cue",
+        "d": 30
+      }
+    },
+    {
+      "name": "fire/a: the line is short (≤ 12 words)",
+      "ok": true,
+      "detail": "Fire! The hay is burning! Water!"
+    },
+    {
+      "name": "fire/a: effects applied",
+      "ok": true,
+      "detail": {
+        "got": {
+          "dharma": 3,
+          "money": 0,
+          "standing": 2
+        },
+        "want": {
+          "dharma": 3,
+          "money": 0,
+          "standing": 2
+        },
+        "result": {
+          "choice": "a",
+          "won": true,
+          "toast": "Fire put out"
+        }
+      }
+    },
+    {
+      "name": "fire/a: a deed in the log (helped)",
+      "ok": true,
+      "detail": [
+        "helped"
+      ]
+    },
+    {
+      "name": "fire/a: cleaned up",
+      "ok": true,
+      "detail": {
+        "live": null,
+        "npcs": 0,
+        "root": 0,
+        "hint": false
+      }
+    },
+    {
+      "name": "fire/b: spawns 60-120 m off the way, out of view",
+      "ok": true,
+      "detail": {
+        "d": 98.3,
+        "off": 95,
+        "inView": false
+      }
+    },
+    {
+      "name": "fire/b: at most 3 extra people",
+      "ok": true,
+      "detail": {
+        "id": "fire",
+        "phase": "cue",
+        "dist": 98.3,
+        "people": 1,
+        "animals": 0,
+        "props": 2,
+        "plume": true,
+        "met": false,
+        "said": 0,
+        "result": null,
+        "applied": null,
+        "foes": 0,
+        "spawn": {
+          "d": 98.3,
+          "off": 95,
+          "inView": false
+        }
+      }
+    },
+    {
+      "name": "fire/b: no map icon while far",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "fire/b: a sound cue from the spot",
+      "ok": true,
+      "detail": {
+        "cues": [
+          1,
+          2
+        ],
+        "cue": "fire"
+      }
+    },
+    {
+      "name": "fire/b: the faint dot within 40 m",
+      "ok": true,
+      "detail": {
+        "hint": true,
+        "live": "cue",
+        "d": 30
+      }
+    },
+    {
+      "name": "fire/b: the line is short (≤ 12 words)",
+      "ok": true,
+      "detail": "Fire! The hay is burning! Water!"
+    },
+    {
+      "name": "fire/b: effects applied",
+      "ok": true,
+      "detail": {
+        "got": {
+          "dharma": -2,
+          "money": 0,
+          "standing": 0
+        },
+        "want": {
+          "dharma": -2,
+          "money": 0,
+          "standing": 0
+        },
+        "result": {
+          "choice": "b",
+          "won": true,
+          "toast": "The hay burns"
+        }
+      }
+    },
+    {
+      "name": "fire/b: a deed in the log (ignored)",
+      "ok": true,
+      "detail": [
+        "helped",
+        "ignored"
+      ]
+    },
+    {
+      "name": "fire/b: cleaned up",
+      "ok": true,
+      "detail": {
+        "live": null,
+        "npcs": 0,
+        "root": 0,
+        "hint": false
+      }
+    },
+    {
+      "name": "raiders/a: spawns 60-120 m off the way, out of view",
+      "ok": true,
+      "detail": {
+        "d": 84.5,
+        "off": 95,
+        "inView": false
+      }
+    },
+    {
+      "name": "raiders/a: at most 3 extra people",
+      "ok": true,
+      "detail": {
+        "id": "raiders",
+        "phase": "cue",
+        "dist": 84.5,
+        "people": 3,
+        "animals": 2,
+        "props": 0,
+        "plume": true,
+        "met": false,
+        "said": 0,
+        "result": null,
+        "applied": null,
+        "foes": 0,
+        "spawn": {
+          "d": 84.5,
+          "off": 95,
+          "inView": false
+        }
+      }
+    },
+    {
+      "name": "raiders/a: no map icon while far",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "raiders/a: a sound cue from the spot",
+      "ok": true,
+      "detail": {
+        "cues": [
+          2,
+          3
+        ],
+        "cue": "moo_cow"
+      }
+    },
+    {
+      "name": "raiders/a: the faint dot within 40 m",
+      "ok": true,
+      "detail": {
+        "hint": true,
+        "live": "cue",
+        "d": 30
+      }
+    },
+    {
+      "name": "raiders/a: the line is short (≤ 12 words)",
+      "ok": true,
+      "detail": "Help! They are driving off my cows!"
+    },
+    {
+      "name": "raiders/a: one-word buttons",
+      "ok": true,
+      "detail": [
+        "Fight",
+        "Leave"
+      ]
+    },
+    {
+      "name": "raiders/a: effects applied",
+      "ok": true,
+      "detail": {
+        "got": {
+          "dharma": 3,
+          "money": 1,
+          "standing": 1
+        },
+        "want": {
+          "dharma": 3,
+          "money": 1,
+          "standing": 1
+        },
+        "result": {
+          "choice": "a",
+          "won": true,
+          "toast": "Cows saved"
+        }
+      }
+    },
+    {
+      "name": "raiders/a: a deed in the log (helped)",
+      "ok": true,
+      "detail": [
+        "ignored",
+        "spared",
+        "helped"
+      ]
+    },
+    {
+      "name": "raiders/a: cleaned up",
+      "ok": true,
+      "detail": {
+        "live": null,
+        "npcs": 0,
+        "root": 0,
+        "hint": false
+      }
+    },
+    {
+      "name": "raiders/b: spawns 60-120 m off the way, out of view",
+      "ok": true,
+      "detail": {
+        "d": 105.1,
+        "off": 92,
+        "inView": false
+      }
+    },
+    {
+      "name": "raiders/b: at most 3 extra people",
+      "ok": true,
+      "detail": {
+        "id": "raiders",
+        "phase": "cue",
+        "dist": 105.1,
+        "people": 3,
+        "animals": 2,
+        "props": 0,
+        "plume": true,
+        "met": false,
+        "said": 0,
+        "result": null,
+        "applied": null,
+        "foes": 0,
+        "spawn": {
+          "d": 105.1,
+          "off": 92,
+          "inView": false
+        }
+      }
+    },
+    {
+      "name": "raiders/b: no map icon while far",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "raiders/b: a sound cue from the spot",
+      "ok": true,
+      "detail": {
+        "cues": [
+          3,
+          4
+        ],
+        "cue": "moo_cow"
+      }
+    },
+    {
+      "name": "raiders/b: the faint dot within 40 m",
+      "ok": true,
+      "detail": {
+        "hint": true,
+        "live": "cue",
+        "d": 30
+      }
+    },
+    {
+      "name": "raiders/b: the line is short (≤ 12 words)",
+      "ok": true,
+      "detail": "Help! They are driving off my cows!"
+    },
+    {
+      "name": "raiders/b: effects applied",
+      "ok": true,
+      "detail": {
+        "got": {
+          "dharma": -2,
+          "money": 0,
+          "standing": 0
+        },
+        "want": {
+          "dharma": -2,
+          "money": 0,
+          "standing": 0
+        },
+        "result": {
+          "choice": "b",
+          "won": true,
+          "toast": "You walked on"
+        }
+      }
+    },
+    {
+      "name": "raiders/b: a deed in the log (ignored)",
+      "ok": true,
+      "detail": [
+        "spared",
+        "helped",
+        "ignored"
+      ]
+    },
+    {
+      "name": "raiders/b: cleaned up",
+      "ok": true,
+      "detail": {
+        "live": null,
+        "npcs": 0,
+        "root": 0,
+        "hint": false
+      }
+    },
+    {
+      "name": "old_man/a: spawns 60-120 m off the way, out of view",
+      "ok": true,
+      "detail": {
+        "d": 99.7,
+        "off": 95,
+        "inView": false
+      }
+    },
+    {
+      "name": "old_man/a: at most 3 extra people",
+      "ok": true,
+      "detail": {
+        "id": "old_man",
+        "phase": "cue",
+        "dist": 99.7,
+        "people": 1,
+        "animals": 0,
+        "props": 0,
+        "plume": false,
+        "met": false,
+        "said": 0,
+        "result": null,
+        "applied": null,
+        "foes": 0,
+        "spawn": {
+          "d": 99.7,
+          "off": 95,
+          "inView": false
+        }
+      }
+    },
+    {
+      "name": "old_man/a: no map icon while far",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "old_man/a: a sound cue from the spot",
+      "ok": true,
+      "detail": {
+        "cues": [
+          4,
+          5
+        ],
+        "cue": "call_trader"
+      }
+    },
+    {
+      "name": "old_man/a: the faint dot within 40 m",
+      "ok": true,
+      "detail": {
+        "hint": true,
+        "live": "cue",
+        "d": 30
+      }
+    },
+    {
+      "name": "old_man/a: the line is short (≤ 12 words)",
+      "ok": true,
+      "detail": "Son, give an old man something."
+    },
+    {
+      "name": "old_man/a: effects applied",
+      "ok": true,
+      "detail": {
+        "got": {
+          "dharma": 4,
+          "money": -1,
+          "standing": 0
+        },
+        "want": {
+          "dharma": 4,
+          "money": -1,
+          "standing": 0
+        },
+        "result": {
+          "choice": "a",
+          "won": true,
+          "toast": "He blessed you"
+        }
+      }
+    },
+    {
+      "name": "old_man/a: a deed in the log (helped)",
+      "ok": true,
+      "detail": [
+        "helped",
+        "ignored",
+        "helped"
+      ]
+    },
+    {
+      "name": "old_man/a: cleaned up",
+      "ok": true,
+      "detail": {
+        "live": null,
+        "npcs": 0,
+        "root": 0,
+        "hint": false
+      }
+    },
+    {
+      "name": "old_man/b: spawns 60-120 m off the way, out of view",
+      "ok": true,
+      "detail": {
+        "d": 90.3,
+        "off": 95,
+        "inView": false
+      }
+    },
+    {
+      "name": "old_man/b: at most 3 extra people",
+      "ok": true,
+      "detail": {
+        "id": "old_man",
+        "phase": "cue",
+        "dist": 90.3,
+        "people": 1,
+        "animals": 0,
+        "props": 0,
+        "plume": false,
+        "met": false,
+        "said": 0,
+        "result": null,
+        "applied": null,
+        "foes": 0,
+        "spawn": {
+          "d": 90.3,
+          "off": 95,
+          "inView": false
+        }
+      }
+    },
+    {
+      "name": "old_man/b: no map icon while far",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "old_man/b: a sound cue from the spot",
+      "ok": true,
+      "detail": {
+        "cues": [
+          5,
+          6
+        ],
+        "cue": "call_trader"
+      }
+    },
+    {
+      "name": "old_man/b: the faint dot within 40 m",
+      "ok": true,
+      "detail": {
+        "hint": true,
+        "live": "cue",
+        "d": 30
+      }
+    },
+    {
+      "name": "old_man/b: the line is short (≤ 12 words)",
+      "ok": true,
+      "detail": "Son, give an old man something."
+    },
+    {
+      "name": "old_man/b: effects applied",
+      "ok": true,
+      "detail": {
+        "got": {
+          "dharma": -1,
+          "money": 0,
+          "standing": 0
+        },
+        "want": {
+          "dharma": -1,
+          "money": 0,
+          "standing": 0
+        },
+        "result": {
+          "choice": "b",
+          "won": true,
+          "toast": "He walked away"
+        }
+      }
+    },
+    {
+      "name": "old_man/b: cleaned up",
+      "ok": true,
+      "detail": {
+        "live": null,
+        "npcs": 0,
+        "root": 0,
+        "hint": false
+      }
+    },
+    {
+      "name": "pilgrims/a: spawns 60-120 m off the way, out of view",
+      "ok": true,
+      "detail": {
+        "d": 85.4,
+        "off": 95,
+        "inView": false
+      }
+    },
+    {
+      "name": "pilgrims/a: at most 3 extra people",
+      "ok": true,
+      "detail": {
+        "id": "pilgrims",
+        "phase": "cue",
+        "dist": 85.4,
+        "people": 3,
+        "animals": 0,
+        "props": 0,
+        "plume": false,
+        "met": false,
+        "said": 0,
+        "result": null,
+        "applied": null,
+        "foes": 0,
+        "spawn": {
+          "d": 85.4,
+          "off": 95,
+          "inView": false
+        }
+      }
+    },
+    {
+      "name": "pilgrims/a: no map icon while far",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "pilgrims/a: a sound cue from the spot",
+      "ok": true,
+      "detail": {
+        "cues": [
+          6,
+          7
+        ],
+        "cue": "ghanta"
+      }
+    },
+    {
+      "name": "pilgrims/a: the faint dot within 40 m",
+      "ok": true,
+      "detail": {
+        "hint": true,
+        "live": "cue",
+        "d": 33
+      }
+    },
+    {
+      "name": "pilgrims/a: the line is short (≤ 12 words)",
+      "ok": true,
+      "detail": "Guard us through the woods? We pay well."
+    },
+    {
+      "name": "pilgrims/a: effects applied",
+      "ok": true,
+      "detail": {
+        "got": {
+          "dharma": 2,
+          "money": 2,
+          "standing": 1
+        },
+        "want": {
+          "dharma": 2,
+          "money": 2,
+          "standing": 1
+        },
+        "result": {
+          "choice": "a",
+          "won": true,
+          "toast": "Dacoits beaten"
+        }
+      }
+    },
+    {
+      "name": "pilgrims/a: a deed in the log (ambush)",
+      "ok": true,
+      "detail": [
+        "helped",
+        "spared",
+        "ambush"
+      ]
+    },
+    {
+      "name": "pilgrims/a: cleaned up",
+      "ok": true,
+      "detail": {
+        "live": null,
+        "npcs": 0,
+        "root": 0,
+        "hint": false
+      }
+    },
+    {
+      "name": "pilgrims/b: spawns 60-120 m off the way, out of view",
+      "ok": true,
+      "detail": {
+        "d": 98.5,
+        "off": 95,
+        "inView": false
+      }
+    },
+    {
+      "name": "pilgrims/b: at most 3 extra people",
+      "ok": true,
+      "detail": {
+        "id": "pilgrims",
+        "phase": "cue",
+        "dist": 98.5,
+        "people": 3,
+        "animals": 0,
+        "props": 0,
+        "plume": false,
+        "met": false,
+        "said": 0,
+        "result": null,
+        "applied": null,
+        "foes": 0,
+        "spawn": {
+          "d": 98.5,
+          "off": 95,
+          "inView": false
+        }
+      }
+    },
+    {
+      "name": "pilgrims/b: no map icon while far",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "pilgrims/b: a sound cue from the spot",
+      "ok": true,
+      "detail": {
+        "cues": [
+          7,
+          8
+        ],
+        "cue": "ghanta"
+      }
+    },
+    {
+      "name": "pilgrims/b: the faint dot within 40 m",
+      "ok": true,
+      "detail": {
+        "hint": true,
+        "live": "cue",
+        "d": 30
+      }
+    },
+    {
+      "name": "pilgrims/b: the line is short (≤ 12 words)",
+      "ok": true,
+      "detail": "Guard us through the woods? We pay well."
+    },
+    {
+      "name": "pilgrims/b: effects applied",
+      "ok": true,
+      "detail": {
+        "got": {
+          "dharma": 0,
+          "money": 0,
+          "standing": 0
+        },
+        "want": {
+          "dharma": 0,
+          "money": 0,
+          "standing": 0
+        },
+        "result": {
+          "choice": "b",
+          "won": true,
+          "toast": "They walked off"
+        }
+      }
+    },
+    {
+      "name": "pilgrims/b: cleaned up",
+      "ok": true,
+      "detail": {
+        "live": null,
+        "npcs": 0,
+        "root": 0,
+        "hint": false
+      }
+    },
+    {
+      "name": "dogs/a: spawns 60-120 m off the way, out of view",
+      "ok": true,
+      "detail": {
+        "d": 82.1,
+        "off": 95,
+        "inView": false
+      }
+    },
+    {
+      "name": "dogs/a: at most 3 extra people",
+      "ok": true,
+      "detail": {
+        "id": "dogs",
+        "phase": "cue",
+        "dist": 82.1,
+        "people": 1,
+        "animals": 4,
+        "props": 0,
+        "plume": false,
+        "met": false,
+        "said": 0,
+        "result": null,
+        "applied": null,
+        "foes": 0,
+        "spawn": {
+          "d": 82.1,
+          "off": 95,
+          "inView": false
+        }
+      }
+    },
+    {
+      "name": "dogs/a: no map icon while far",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "dogs/a: a sound cue from the spot",
+      "ok": true,
+      "detail": {
+        "cues": [
+          8,
+          9
+        ],
+        "cue": "bark"
+      }
+    },
+    {
+      "name": "dogs/a: the faint dot within 40 m",
+      "ok": true,
+      "detail": {
+        "hint": true,
+        "live": "cue",
+        "d": 30
+      }
+    },
+    {
+      "name": "dogs/a: the line is short (≤ 12 words)",
+      "ok": true,
+      "detail": "Dogs! They will kill my goats!"
+    },
+    {
+      "name": "dogs/a: effects applied",
+      "ok": true,
+      "detail": {
+        "got": {
+          "dharma": 2,
+          "money": 0,
+          "standing": 1
+        },
+        "want": {
+          "dharma": 2,
+          "money": 0,
+          "standing": 1
+        },
+        "result": {
+          "choice": "a",
+          "won": true,
+          "toast": "Dogs chased off"
+        }
+      }
+    },
+    {
+      "name": "dogs/a: a deed in the log (helped)",
+      "ok": true,
+      "detail": [
+        "spared",
+        "ambush",
+        "helped"
+      ]
+    },
+    {
+      "name": "dogs/a: cleaned up",
+      "ok": true,
+      "detail": {
+        "live": null,
+        "npcs": 0,
+        "root": 0,
+        "hint": false
+      }
+    },
+    {
+      "name": "dogs/b: spawns 60-120 m off the way, out of view",
+      "ok": true,
+      "detail": {
+        "d": 83.3,
+        "off": 95,
+        "inView": false
+      }
+    },
+    {
+      "name": "dogs/b: at most 3 extra people",
+      "ok": true,
+      "detail": {
+        "id": "dogs",
+        "phase": "cue",
+        "dist": 83.3,
+        "people": 1,
+        "animals": 4,
+        "props": 0,
+        "plume": false,
+        "met": false,
+        "said": 0,
+        "result": null,
+        "applied": null,
+        "foes": 0,
+        "spawn": {
+          "d": 83.3,
+          "off": 95,
+          "inView": false
+        }
+      }
+    },
+    {
+      "name": "dogs/b: no map icon while far",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "dogs/b: a sound cue from the spot",
+      "ok": true,
+      "detail": {
+        "cues": [
+          9,
+          10
+        ],
+        "cue": "bark"
+      }
+    },
+    {
+      "name": "dogs/b: the faint dot within 40 m",
+      "ok": true,
+      "detail": {
+        "hint": true,
+        "live": "cue",
+        "d": 27.3
+      }
+    },
+    {
+      "name": "dogs/b: the line is short (≤ 12 words)",
+      "ok": true,
+      "detail": "Dogs! They will kill my goats!"
+    },
+    {
+      "name": "dogs/b: effects applied",
+      "ok": true,
+      "detail": {
+        "got": {
+          "dharma": -1,
+          "money": 0,
+          "standing": 0
+        },
+        "want": {
+          "dharma": -1,
+          "money": 0,
+          "standing": 0
+        },
+        "result": {
+          "choice": "b",
+          "won": true,
+          "toast": "A goat is lost"
+        }
+      }
+    },
+    {
+      "name": "dogs/b: a deed in the log (ignored)",
+      "ok": true,
+      "detail": [
+        "ambush",
+        "helped",
+        "ignored"
+      ]
+    },
+    {
+      "name": "dogs/b: cleaned up",
+      "ok": true,
+      "detail": {
+        "live": null,
+        "npcs": 0,
+        "root": 0,
+        "hint": false
+      }
+    },
+    {
+      "name": "wrestler/a: spawns 60-120 m off the way, out of view",
+      "ok": true,
+      "detail": {
+        "d": 99.2,
+        "off": 95,
+        "inView": false
+      }
+    },
+    {
+      "name": "wrestler/a: at most 3 extra people",
+      "ok": true,
+      "detail": {
+        "id": "wrestler",
+        "phase": "cue",
+        "dist": 99.2,
+        "people": 3,
+        "animals": 0,
+        "props": 0,
+        "plume": false,
+        "met": false,
+        "said": 0,
+        "result": null,
+        "applied": null,
+        "foes": 0,
+        "spawn": {
+          "d": 99.2,
+          "off": 95,
+          "inView": false
+        }
+      }
+    },
+    {
+      "name": "wrestler/a: no map icon while far",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "wrestler/a: a sound cue from the spot",
+      "ok": true,
+      "detail": {
+        "cues": [
+          10,
+          11
+        ],
+        "cue": "dhol_dagga"
+      }
+    },
+    {
+      "name": "wrestler/a: the faint dot within 40 m",
+      "ok": true,
+      "detail": {
+        "hint": true,
+        "live": "cue",
+        "d": 30
+      }
+    },
+    {
+      "name": "wrestler/a: the line is short (≤ 12 words)",
+      "ok": true,
+      "detail": "Who will face me? Two gold to the winner!"
+    },
+    {
+      "name": "wrestler/a: one-word buttons",
+      "ok": true,
+      "detail": [
+        "Wrestle",
+        "Decline"
+      ]
+    },
+    {
+      "name": "wrestler/a: effects applied",
+      "ok": true,
+      "detail": {
+        "got": {
+          "dharma": 0,
+          "money": 2,
+          "standing": 2
+        },
+        "want": {
+          "dharma": 0,
+          "money": 2,
+          "standing": 2
+        },
+        "result": {
+          "choice": "a",
+          "won": true,
+          "toast": "You won the bout"
+        }
+      }
+    },
+    {
+      "name": "wrestler/a: a deed in the log (win)",
+      "ok": true,
+      "detail": [
+        "helped",
+        "ignored",
+        "win"
+      ]
+    },
+    {
+      "name": "wrestler/a: cleaned up",
+      "ok": true,
+      "detail": {
+        "live": null,
+        "npcs": 0,
+        "root": 0,
+        "hint": false
+      }
+    },
+    {
+      "name": "wrestler/b: spawns 60-120 m off the way, out of view",
+      "ok": true,
+      "detail": {
+        "d": 76.4,
+        "off": 95,
+        "inView": false
+      }
+    },
+    {
+      "name": "wrestler/b: at most 3 extra people",
+      "ok": true,
+      "detail": {
+        "id": "wrestler",
+        "phase": "cue",
+        "dist": 76.4,
+        "people": 3,
+        "animals": 0,
+        "props": 0,
+        "plume": false,
+        "met": false,
+        "said": 0,
+        "result": null,
+        "applied": null,
+        "foes": 0,
+        "spawn": {
+          "d": 76.4,
+          "off": 95,
+          "inView": false
+        }
+      }
+    },
+    {
+      "name": "wrestler/b: no map icon while far",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "wrestler/b: a sound cue from the spot",
+      "ok": true,
+      "detail": {
+        "cues": [
+          11,
+          12
+        ],
+        "cue": "dhol_dagga"
+      }
+    },
+    {
+      "name": "wrestler/b: the faint dot within 40 m",
+      "ok": true,
+      "detail": {
+        "hint": true,
+        "live": "cue",
+        "d": 30
+      }
+    },
+    {
+      "name": "wrestler/b: the line is short (≤ 12 words)",
+      "ok": true,
+      "detail": "Who will face me? Two gold to the winner!"
+    },
+    {
+      "name": "wrestler/b: effects applied",
+      "ok": true,
+      "detail": {
+        "got": {
+          "dharma": 0,
+          "money": 0,
+          "standing": -1
+        },
+        "want": {
+          "dharma": 0,
+          "money": 0,
+          "standing": -1
+        },
+        "result": {
+          "choice": "b",
+          "won": true,
+          "toast": "The crowd laughs"
+        }
+      }
+    },
+    {
+      "name": "wrestler/b: cleaned up",
+      "ok": true,
+      "detail": {
+        "live": null,
+        "npcs": 0,
+        "root": 0,
+        "hint": false
+      }
+    },
+    {
+      "name": "snake/a: spawns 60-120 m off the way, out of view",
+      "ok": true,
+      "detail": {
+        "d": 102.5,
+        "off": 100,
+        "inView": false
+      }
+    },
+    {
+      "name": "snake/a: at most 3 extra people",
+      "ok": true,
+      "detail": {
+        "id": "snake",
+        "phase": "cue",
+        "dist": 102.5,
+        "people": 1,
+        "animals": 0,
+        "props": 1,
+        "plume": false,
+        "met": false,
+        "said": 0,
+        "result": null,
+        "applied": null,
+        "foes": 0,
+        "spawn": {
+          "d": 102.5,
+          "off": 100,
+          "inView": false
+        }
+      }
+    },
+    {
+      "name": "snake/a: no map icon while far",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "snake/a: a sound cue from the spot",
+      "ok": true,
+      "detail": {
+        "cues": [
+          12,
+          13
+        ],
+        "cue": "scream"
+      }
+    },
+    {
+      "name": "snake/a: the faint dot within 40 m",
+      "ok": true,
+      "detail": {
+        "hint": true,
+        "live": "cue",
+        "d": 30
+      }
+    },
+    {
+      "name": "snake/a: the line is short (≤ 12 words)",
+      "ok": true,
+      "detail": "A cobra! At the well! Help!"
+    },
+    {
+      "name": "snake/a: effects applied",
+      "ok": true,
+      "detail": {
+        "got": {
+          "dharma": 3,
+          "money": 0,
+          "standing": 1
+        },
+        "want": {
+          "dharma": 3,
+          "money": 0,
+          "standing": 1
+        },
+        "result": {
+          "choice": "a",
+          "won": true,
+          "toast": "Snake set free"
+        }
+      }
+    },
+    {
+      "name": "snake/a: a deed in the log (helped)",
+      "ok": true,
+      "detail": [
+        "ignored",
+        "win",
+        "helped"
+      ]
+    },
+    {
+      "name": "snake/a: cleaned up",
+      "ok": true,
+      "detail": {
+        "live": null,
+        "npcs": 0,
+        "root": 0,
+        "hint": false
+      }
+    },
+    {
+      "name": "snake/b: spawns 60-120 m off the way, out of view",
+      "ok": true,
+      "detail": {
+        "d": 94.5,
+        "off": 92,
+        "inView": false
+      }
+    },
+    {
+      "name": "snake/b: at most 3 extra people",
+      "ok": true,
+      "detail": {
+        "id": "snake",
+        "phase": "cue",
+        "dist": 94.5,
+        "people": 1,
+        "animals": 0,
+        "props": 2,
+        "plume": false,
+        "met": false,
+        "said": 0,
+        "result": null,
+        "applied": null,
+        "foes": 0,
+        "spawn": {
+          "d": 94.5,
+          "off": 92,
+          "inView": false
+        }
+      }
+    },
+    {
+      "name": "snake/b: no map icon while far",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "snake/b: a sound cue from the spot",
+      "ok": true,
+      "detail": {
+        "cues": [
+          13,
+          14
+        ],
+        "cue": "scream"
+      }
+    },
+    {
+      "name": "snake/b: the faint dot within 40 m",
+      "ok": true,
+      "detail": {
+        "hint": true,
+        "live": "cue",
+        "d": 30.5
+      }
+    },
+    {
+      "name": "snake/b: the line is short (≤ 12 words)",
+      "ok": true,
+      "detail": "A cobra! At the well! Help!"
+    },
+    {
+      "name": "snake/b: effects applied",
+      "ok": true,
+      "detail": {
+        "got": {
+          "dharma": -2,
+          "money": 0,
+          "standing": 1
+        },
+        "want": {
+          "dharma": -2,
+          "money": 0,
+          "standing": 1
+        },
+        "result": {
+          "choice": "b",
+          "won": true,
+          "toast": "Snake killed"
+        }
+      }
+    },
+    {
+      "name": "snake/b: cleaned up",
+      "ok": true,
+      "detail": {
+        "live": null,
+        "npcs": 0,
+        "root": 0,
+        "hint": false
+      }
+    },
+    {
+      "name": "quarrel/a: spawns 60-120 m off the way, out of view",
+      "ok": true,
+      "detail": {
+        "d": 84.1,
+        "off": 99,
+        "inView": false
+      }
+    },
+    {
+      "name": "quarrel/a: at most 3 extra people",
+      "ok": true,
+      "detail": {
+        "id": "quarrel",
+        "phase": "cue",
+        "dist": 84.1,
+        "people": 2,
+        "animals": 0,
+        "props": 1,
+        "plume": false,
+        "met": false,
+        "said": 0,
+        "result": null,
+        "applied": null,
+        "foes": 0,
+        "spawn": {
+          "d": 84.1,
+          "off": 99,
+          "inView": false
+        }
+      }
+    },
+    {
+      "name": "quarrel/a: no map icon while far",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "quarrel/a: a sound cue from the spot",
+      "ok": true,
+      "detail": {
+        "cues": [
+          14,
+          15
+        ],
+        "cue": "shout_halt"
+      }
+    },
+    {
+      "name": "quarrel/a: the faint dot within 40 m",
+      "ok": true,
+      "detail": {
+        "hint": true,
+        "live": "cue",
+        "d": 30
+      }
+    },
+    {
+      "name": "quarrel/a: the line is short (≤ 12 words)",
+      "ok": true,
+      "detail": "He moved the boundary stone!"
+    },
+    {
+      "name": "quarrel/a: effects applied",
+      "ok": true,
+      "detail": {
+        "got": {
+          "dharma": 2,
+          "money": 0,
+          "standing": 1
+        },
+        "want": {
+          "dharma": 2,
+          "money": 0,
+          "standing": 1
+        },
+        "result": {
+          "choice": "a",
+          "won": true,
+          "toast": "Quarrel settled"
+        }
+      }
+    },
+    {
+      "name": "quarrel/a: a deed in the log (helped)",
+      "ok": true,
+      "detail": [
+        "win",
+        "helped",
+        "helped"
+      ]
+    },
+    {
+      "name": "quarrel/a: cleaned up",
+      "ok": true,
+      "detail": {
+        "live": null,
+        "npcs": 0,
+        "root": 0,
+        "hint": false
+      }
+    },
+    {
+      "name": "quarrel/b: spawns 60-120 m off the way, out of view",
+      "ok": true,
+      "detail": {
+        "d": 96,
+        "off": 92,
+        "inView": false
+      }
+    },
+    {
+      "name": "quarrel/b: at most 3 extra people",
+      "ok": true,
+      "detail": {
+        "id": "quarrel",
+        "phase": "cue",
+        "dist": 96,
+        "people": 2,
+        "animals": 0,
+        "props": 1,
+        "plume": false,
+        "met": false,
+        "said": 0,
+        "result": null,
+        "applied": null,
+        "foes": 0,
+        "spawn": {
+          "d": 96,
+          "off": 92,
+          "inView": false
+        }
+      }
+    },
+    {
+      "name": "quarrel/b: no map icon while far",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "quarrel/b: a sound cue from the spot",
+      "ok": true,
+      "detail": {
+        "cues": [
+          15,
+          16
+        ],
+        "cue": "shout_halt"
+      }
+    },
+    {
+      "name": "quarrel/b: the faint dot within 40 m",
+      "ok": true,
+      "detail": {
+        "hint": true,
+        "live": "cue",
+        "d": 30
+      }
+    },
+    {
+      "name": "quarrel/b: the line is short (≤ 12 words)",
+      "ok": true,
+      "detail": "You helped us at “Hay fire”. I have not forgotten."
+    },
+    {
+      "name": "quarrel/b: effects applied",
+      "ok": true,
+      "detail": {
+        "got": {
+          "dharma": -3,
+          "money": 1,
+          "standing": 0
+        },
+        "want": {
+          "dharma": -3,
+          "money": 1,
+          "standing": 0
+        },
+        "result": {
+          "choice": "b",
+          "won": true,
+          "toast": "You took a bribe"
+        }
+      }
+    },
+    {
+      "name": "quarrel/b: a deed in the log (choice)",
+      "ok": true,
+      "detail": [
+        "helped",
+        "return_gift",
+        "choice"
+      ]
+    },
+    {
+      "name": "quarrel/b: cleaned up",
+      "ok": true,
+      "detail": {
+        "live": null,
+        "npcs": 0,
+        "root": 0,
+        "hint": false
+      }
+    },
+    {
+      "name": "bard/a: spawns 60-120 m off the way, out of view",
+      "ok": true,
+      "detail": {
+        "d": 96.9,
+        "off": 96,
+        "inView": false
+      }
+    },
+    {
+      "name": "bard/a: at most 3 extra people",
+      "ok": true,
+      "detail": {
+        "id": "bard",
+        "phase": "cue",
+        "dist": 96.9,
+        "people": 2,
+        "animals": 0,
+        "props": 0,
+        "plume": false,
+        "met": false,
+        "said": 0,
+        "result": null,
+        "applied": null,
+        "foes": 0,
+        "spawn": {
+          "d": 96.9,
+          "off": 96,
+          "inView": false
+        }
+      }
+    },
+    {
+      "name": "bard/a: no map icon while far",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "bard/a: a sound cue from the spot",
+      "ok": true,
+      "detail": {
+        "cues": [
+          16,
+          17
+        ],
+        "cue": "vina"
+      }
+    },
+    {
+      "name": "bard/a: the faint dot within 40 m",
+      "ok": true,
+      "detail": {
+        "hint": true,
+        "live": "cue",
+        "d": 30
+      }
+    },
+    {
+      "name": "bard/a: the line is short (≤ 12 words)",
+      "ok": true,
+      "detail": "I sing of the Sainik who ran from a fight!"
+    },
+    {
+      "name": "bard/a: effects applied",
+      "ok": true,
+      "detail": {
+        "got": {
+          "dharma": 1,
+          "money": 0,
+          "standing": 1
+        },
+        "want": {
+          "dharma": 1,
+          "money": 0,
+          "standing": 1
+        },
+        "result": {
+          "choice": "a",
+          "won": true,
+          "toast": "He sings it true"
+        }
+      }
+    },
+    {
+      "name": "bard/a: cleaned up",
+      "ok": true,
+      "detail": {
+        "live": null,
+        "npcs": 0,
+        "root": 0,
+        "hint": false
+      }
+    },
+    {
+      "name": "bard/b: spawns 60-120 m off the way, out of view",
+      "ok": true,
+      "detail": {
+        "d": 86.8,
+        "off": 99,
+        "inView": false
+      }
+    },
+    {
+      "name": "bard/b: at most 3 extra people",
+      "ok": true,
+      "detail": {
+        "id": "bard",
+        "phase": "cue",
+        "dist": 86.8,
+        "people": 2,
+        "animals": 0,
+        "props": 0,
+        "plume": false,
+        "met": false,
+        "said": 0,
+        "result": null,
+        "applied": null,
+        "foes": 0,
+        "spawn": {
+          "d": 86.8,
+          "off": 99,
+          "inView": false
+        }
+      }
+    },
+    {
+      "name": "bard/b: no map icon while far",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "bard/b: a sound cue from the spot",
+      "ok": true,
+      "detail": {
+        "cues": [
+          17,
+          18
+        ],
+        "cue": "vina"
+      }
+    },
+    {
+      "name": "bard/b: the faint dot within 40 m",
+      "ok": true,
+      "detail": {
+        "hint": true,
+        "live": "cue",
+        "d": 30
+      }
+    },
+    {
+      "name": "bard/b: the line is short (≤ 12 words)",
+      "ok": true,
+      "detail": "I sing of the Sainik who ran from a fight!"
+    },
+    {
+      "name": "bard/b: effects applied",
+      "ok": true,
+      "detail": {
+        "got": {
+          "dharma": -1,
+          "money": -0.5,
+          "standing": 2
+        },
+        "want": {
+          "dharma": -1,
+          "money": -0.5,
+          "standing": 2
+        },
+        "result": {
+          "choice": "b",
+          "won": true,
+          "toast": "A grand song"
+        }
+      }
+    },
+    {
+      "name": "bard/b: cleaned up",
+      "ok": true,
+      "detail": {
+        "live": null,
+        "npcs": 0,
+        "root": 0,
+        "hint": false
+      }
+    },
+    {
+      "name": "wedding/a: spawns 60-120 m off the way, out of view",
+      "ok": true,
+      "detail": {
+        "d": 92.3,
+        "off": 89,
+        "inView": false
+      }
+    },
+    {
+      "name": "wedding/a: at most 3 extra people",
+      "ok": true,
+      "detail": {
+        "id": "wedding",
+        "phase": "cue",
+        "dist": 92.3,
+        "people": 3,
+        "animals": 0,
+        "props": 0,
+        "plume": false,
+        "met": false,
+        "said": 0,
+        "result": null,
+        "applied": null,
+        "foes": 0,
+        "spawn": {
+          "d": 92.3,
+          "off": 89,
+          "inView": false
+        }
+      }
+    },
+    {
+      "name": "wedding/a: no map icon while far",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "wedding/a: a sound cue from the spot",
+      "ok": true,
+      "detail": {
+        "cues": [
+          18,
+          19
+        ],
+        "cue": "dhol_dagga"
+      }
+    },
+    {
+      "name": "wedding/a: the faint dot within 40 m",
+      "ok": true,
+      "detail": {
+        "hint": true,
+        "live": "cue",
+        "d": 30
+      }
+    },
+    {
+      "name": "wedding/a: the line is short (≤ 12 words)",
+      "ok": true,
+      "detail": "Join us, warrior! Dance with us!"
+    },
+    {
+      "name": "wedding/a: effects applied",
+      "ok": true,
+      "detail": {
+        "got": {
+          "dharma": 1,
+          "money": 0,
+          "standing": 2
+        },
+        "want": {
+          "dharma": 1,
+          "money": 0,
+          "standing": 2
+        },
+        "result": {
+          "choice": "a",
+          "won": true,
+          "toast": "You danced"
+        }
+      }
+    },
+    {
+      "name": "wedding/a: cleaned up",
+      "ok": true,
+      "detail": {
+        "live": null,
+        "npcs": 0,
+        "root": 0,
+        "hint": false
+      }
+    },
+    {
+      "name": "wedding/b: spawns 60-120 m off the way, out of view",
+      "ok": true,
+      "detail": {
+        "d": 84.7,
+        "off": 95,
+        "inView": false
+      }
+    },
+    {
+      "name": "wedding/b: at most 3 extra people",
+      "ok": true,
+      "detail": {
+        "id": "wedding",
+        "phase": "cue",
+        "dist": 84.7,
+        "people": 3,
+        "animals": 0,
+        "props": 0,
+        "plume": false,
+        "met": false,
+        "said": 0,
+        "result": null,
+        "applied": null,
+        "foes": 0,
+        "spawn": {
+          "d": 84.7,
+          "off": 95,
+          "inView": false
+        }
+      }
+    },
+    {
+      "name": "wedding/b: no map icon while far",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "wedding/b: a sound cue from the spot",
+      "ok": true,
+      "detail": {
+        "cues": [
+          19,
+          20
+        ],
+        "cue": "dhol_dagga"
+      }
+    },
+    {
+      "name": "wedding/b: the faint dot within 40 m",
+      "ok": true,
+      "detail": {
+        "hint": true,
+        "live": "cue",
+        "d": 30
+      }
+    },
+    {
+      "name": "wedding/b: the line is short (≤ 12 words)",
+      "ok": true,
+      "detail": "Join us, warrior! Dance with us!"
+    },
+    {
+      "name": "wedding/b: effects applied",
+      "ok": true,
+      "detail": {
+        "got": {
+          "dharma": -1,
+          "money": 0,
+          "standing": -2
+        },
+        "want": {
+          "dharma": -1,
+          "money": 0,
+          "standing": -2
+        },
+        "result": {
+          "choice": "b",
+          "won": true,
+          "toast": "You pushed through"
+        }
+      }
+    },
+    {
+      "name": "wedding/b: cleaned up",
+      "ok": true,
+      "detail": {
+        "live": null,
+        "npcs": 0,
+        "root": 0,
+        "hint": false
+      }
+    },
+    {
+      "name": "merchant/a: spawns 60-120 m off the way, out of view",
+      "ok": true,
+      "detail": {
+        "d": 83,
+        "off": 95,
+        "inView": false
+      }
+    },
+    {
+      "name": "merchant/a: at most 3 extra people",
+      "ok": true,
+      "detail": {
+        "id": "merchant",
+        "phase": "cue",
+        "dist": 83,
+        "people": 3,
+        "animals": 0,
+        "props": 0,
+        "plume": true,
+        "met": false,
+        "said": 0,
+        "result": null,
+        "applied": null,
+        "foes": 0,
+        "spawn": {
+          "d": 83,
+          "off": 95,
+          "inView": false
+        }
+      }
+    },
+    {
+      "name": "merchant/a: no map icon while far",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "merchant/a: a sound cue from the spot",
+      "ok": true,
+      "detail": {
+        "cues": [
+          20,
+          21
+        ],
+        "cue": "scream"
+      }
+    },
+    {
+      "name": "merchant/a: the faint dot within 40 m",
+      "ok": true,
+      "detail": {
+        "hint": true,
+        "live": "cue",
+        "d": 28.8
+      }
+    },
+    {
+      "name": "merchant/a: the line is short (≤ 12 words)",
+      "ok": true,
+      "detail": "Bandits! Save my cart!"
+    },
+    {
+      "name": "merchant/a: effects applied",
+      "ok": true,
+      "detail": {
+        "got": {
+          "dharma": 2,
+          "money": 3,
+          "standing": 2
+        },
+        "want": {
+          "dharma": 2,
+          "money": 3,
+          "standing": 2
+        },
+        "result": {
+          "choice": "a",
+          "won": true,
+          "toast": "Cart saved"
+        }
+      }
+    },
+    {
+      "name": "merchant/a: a deed in the log (helped)",
+      "ok": true,
+      "detail": [
+        "choice",
+        "spared",
+        "helped"
+      ]
+    },
+    {
+      "name": "merchant/a: cleaned up",
+      "ok": true,
+      "detail": {
+        "live": null,
+        "npcs": 0,
+        "root": 0,
+        "hint": false
+      }
+    },
+    {
+      "name": "merchant/b: spawns 60-120 m off the way, out of view",
+      "ok": true,
+      "detail": {
+        "d": 103.8,
+        "off": 94,
+        "inView": false
+      }
+    },
+    {
+      "name": "merchant/b: at most 3 extra people",
+      "ok": true,
+      "detail": {
+        "id": "merchant",
+        "phase": "cue",
+        "dist": 103.8,
+        "people": 3,
+        "animals": 0,
+        "props": 1,
+        "plume": true,
+        "met": false,
+        "said": 0,
+        "result": null,
+        "applied": null,
+        "foes": 0,
+        "spawn": {
+          "d": 103.8,
+          "off": 94,
+          "inView": false
+        }
+      }
+    },
+    {
+      "name": "merchant/b: no map icon while far",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "merchant/b: a sound cue from the spot",
+      "ok": true,
+      "detail": {
+        "cues": [
+          21,
+          22
+        ],
+        "cue": "scream"
+      }
+    },
+    {
+      "name": "merchant/b: the faint dot within 40 m",
+      "ok": true,
+      "detail": {
+        "hint": true,
+        "live": "cue",
+        "d": 29.7
+      }
+    },
+    {
+      "name": "merchant/b: the line is short (≤ 12 words)",
+      "ok": true,
+      "detail": "Bandits! Save my cart!"
+    },
+    {
+      "name": "merchant/b: effects applied",
+      "ok": true,
+      "detail": {
+        "got": {
+          "dharma": -5,
+          "money": 2,
+          "standing": 0
+        },
+        "want": {
+          "dharma": -5,
+          "money": 2,
+          "standing": 0
+        },
+        "result": {
+          "choice": "b",
+          "won": true,
+          "toast": "You robbed a merchant"
+        }
+      }
+    },
+    {
+      "name": "merchant/b: the crime raises the wanted level",
+      "ok": true,
+      "detail": 1
+    },
+    {
+      "name": "merchant/b: cleaned up",
+      "ok": true,
+      "detail": {
+        "live": null,
+        "npcs": 0,
+        "root": 0,
+        "hint": false
+      }
+    },
+    {
+      "name": "walked past: Dharma −1 and the deed",
+      "ok": true,
+      "detail": {
+        "res": {
+          "choice": "away",
+          "won": false
+        },
+        "dharma": [
+          5,
+          4
+        ],
+        "deeds": [
+          "helped",
+          "theft",
+          "ignored"
+        ]
+      }
+    },
+    {
+      "name": "cooldown after a scene",
+      "ok": true,
+      "detail": {
+        "r": "cooldown",
+        "freeT": 198.3,
+        "nextAt": 350.7
+      }
+    },
+    {
+      "name": "free after the cooldown",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "no daytime scene at night",
+      "ok": true,
+      "detail": [
+        "hours",
+        null
+      ]
+    },
+    {
+      "name": "none at wanted level 2",
+      "ok": true,
+      "detail": "wanted"
+    },
+    {
+      "name": "a natural start follows the rules",
+      "ok": true,
+      "detail": {
+        "nid": "bard",
+        "spawn": {
+          "d": 83.3,
+          "off": 95,
+          "inView": false
+        },
+        "refusal": null
+      }
+    },
+    {
+      "name": "a mission ends the scene",
+      "ok": true,
+      "detail": {
+        "started": true,
+        "live": null,
+        "npcs": 0
+      }
+    },
+    {
+      "name": "none during a mission",
+      "ok": true,
+      "detail": {
+        "r": null,
+        "refusal": "busy"
+      }
+    },
+    {
+      "name": "no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "errors": [],
+  "console": [],
+  "shots": [
+    {
+      "file": "out/encounters/1_fire_smoke_from_30m.png",
+      "note": "fire: seen from 30 m"
+    },
+    {
+      "file": "out/encounters/2_fire_put_out.png",
+      "note": "fire: after the answer"
+    },
+    {
+      "file": "out/encounters/3_raiders_answers.png",
+      "note": "raiders: the two answers"
+    },
+    {
+      "file": "out/encounters/4_raiders_fight.png",
+      "note": "raiders: the fight"
+    },
+    {
+      "file": "out/encounters/5_merchant_looted.png",
+      "note": "merchant: after the answer"
+    }
+  ],
+  "finished": "2026-12-22T09:52:56.933Z",
+  "passed": 204,
+  "failed": 0
+}

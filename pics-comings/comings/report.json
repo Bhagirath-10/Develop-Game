@@ -1,0 +1,208 @@
+{
+ "started": "2026-12-22T08:20:43.949Z",
+ "checks": [
+  {
+   "name": "the tales that close at a chapter are known (gambler until 9)",
+   "ok": true,
+   "detail": [
+    {
+     "id": "side_w_gambler",
+     "last": 9
+    },
+    {
+     "id": "side_w_horse_trader",
+     "last": 13
+    },
+    {
+     "id": "side_w_midwife",
+     "last": 9
+    },
+    {
+     "id": "side_w_nishada_boy",
+     "last": 12
+    },
+    {
+     "id": "side_w_old_charioteer",
+     "last": 9
+    },
+    {
+     "id": "side_w_physician",
+     "last": 9
+    },
+    {
+     "id": "side_w_singing_suta",
+     "last": 9
+    },
+    {
+     "id": "side_w_snake_catcher",
+     "last": 9
+    }
+   ]
+  },
+  {
+   "name": "one clock for offers: 20 minutes of offers wanting him, gaps of 60 s or more",
+   "ok": true,
+   "detail": {
+    "offers": 19,
+    "least": 60
+   }
+  },
+  {
+   "name": "none in the first 60 s after a mission",
+   "ok": true,
+   "detail": [
+    361
+   ]
+  },
+  {
+   "name": "G4: no talk with a person before his body is in",
+   "ok": true,
+   "detail": {
+    "talk": null
+   }
+  },
+  {
+   "name": "G3: a mission person in view is not taken away at once: he walks off",
+   "ok": true,
+   "detail": {
+    "ret": {
+     "there": true,
+     "retired": true
+    },
+    "walks": "walk_to"
+   }
+  },
+  {
+   "name": "G3: out of the picture, he goes",
+   "ok": true,
+   "detail": {
+    "kept": 1,
+    "gone": 1,
+    "atOnce": 0,
+    "now": 0
+   }
+  },
+  {
+   "name": "G5: three stand-ins near each other: three bodies",
+   "ok": true,
+   "detail": [
+    "p_bhanu",
+    "arjuna",
+    "o_bahu"
+   ]
+  },
+  {
+   "name": "doc 20 #12: a wrestler, a groom, a stable boy: no king's body, no white beard, nothing of the epic's people in hand or on the head",
+   "ok": true,
+   "detail": [
+    {
+     "model": "wrestler",
+     "body": "p_bhanu",
+     "plain": true,
+     "epic": []
+    },
+    {
+     "model": "groom",
+     "body": "arjuna",
+     "plain": true,
+     "epic": []
+    },
+    {
+     "model": "stable_boy",
+     "body": "arjuna",
+     "plain": true,
+     "epic": []
+    }
+   ]
+  },
+  {
+   "name": "G2: a walker in front of the camera is seen (he will not vanish there); behind it he is not",
+   "ok": true,
+   "detail": {
+    "front": true,
+    "back": false
+   }
+  },
+  {
+   "name": "E4: a call far off runs out: Dharma unchanged (heard and passed by: -1)",
+   "ok": true,
+   "detail": {
+    "d0": 0,
+    "d1": 0,
+    "d2": -1
+   }
+  },
+  {
+   "name": "E3: just after another offer, no chance meeting starts",
+   "ok": true,
+   "detail": {
+    "id": null,
+    "why": "cooldown",
+    "clock": {
+     "t": 20,
+     "last": 20,
+     "sinceLast": 0,
+     "sinceMission": 1000000020,
+     "log": [
+      {
+       "kind": "letter",
+       "t": 20
+      },
+      {
+       "kind": "test",
+       "t": 20
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "D16: the start card of the gambler's tale says \"Open until chapter 9\"",
+   "ok": true,
+   "detail": {
+    "html": "WandererThe Gambler's LamentKitava has lost his wife's last three cows at dice.About 5 minOpen until chapter 9",
+    "until": "Open until chapter 9",
+    "inView": true
+   }
+  },
+  {
+   "name": "phone 640x360: the closing tale's card line is in view",
+   "ok": true,
+   "detail": {
+    "html": "WandererHorses from the NorthPaktha the Gandhara horse trader has lost his groom to fever.About 5 minOpen until chapter 13",
+    "until": "Open until chapter 13",
+    "inView": true
+   }
+  },
+  {
+   "name": "phone, Hindi: the line in Devanagari",
+   "ok": true,
+   "detail": "अध्याय 13 तक खुला"
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "errors": [],
+ "shots": [
+  {
+   "file": "out/comings/desk_villagers.png",
+   "note": "three villagers, three bodies"
+  },
+  {
+   "file": "out/comings/desk_plain_people.png",
+   "note": "a wrestler, a groom, a stable boy in plain bodies"
+  },
+  {
+   "file": "out/comings/desk_card_until.png",
+   "note": "a closing tale's start card"
+  },
+  {
+   "file": "out/comings/phone_card_until.png",
+   "note": "phone: a closing tale's start card"
+  }
+ ],
+ "passed": 15
+}

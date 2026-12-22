@@ -1,0 +1,673 @@
+{
+ "started": "2026-12-22T08:03:14.306Z",
+ "checks": [
+  {
+   "name": "desktop: page loaded",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "desk: the walkers are townsfolk (7), none of the epic's people",
+   "ok": true,
+   "detail": [
+    "town_vendor_champa Champa",
+    "town_water_ganga Ganga",
+    "town_chowki_veeru Veeru",
+    "town_smith_bhola Bhola",
+    "town_cowherd_gopu Gopu",
+    "town_priest_haridas Haridas",
+    "town_sweeper_kamla Kamla"
+   ]
+  },
+  {
+   "name": "desk: each has a Hindi name",
+   "ok": true,
+   "detail": [
+    "चम्पा",
+    "गंगा",
+    "वीरू",
+    "भोला",
+    "गोपू",
+    "हरिदास",
+    "कमला"
+   ]
+  },
+  {
+   "name": "desk: their daily work: selling, carrying water, a watch, hammering, herding, the household fire, sweeping",
+   "ok": true,
+   "detail": [
+    "sell",
+    "carry_pot",
+    "spear_guard",
+    "hammer",
+    "herd",
+    "pray_fire",
+    "sweep"
+   ]
+  },
+  {
+   "name": "desk: the smith hammers at his anvil, hammer in hand",
+   "ok": true,
+   "detail": {
+    "id": "town_smith_bhola",
+    "name": "Bhola",
+    "en": "Bhola",
+    "hi": "भोला",
+    "work": "hammer",
+    "act": "hammer",
+    "props": {
+     "R": "hammer",
+     "front": "anvil"
+    },
+    "sitting": false,
+    "child": false,
+    "mode": "home"
+   }
+  },
+  {
+   "name": "desk: the seller has her basket of greens",
+   "ok": true,
+   "detail": {
+    "id": "town_vendor_champa",
+    "name": "Champa",
+    "en": "Champa",
+    "hi": "चम्पा",
+    "work": "sell",
+    "act": "talk",
+    "props": {},
+    "sitting": false,
+    "child": false,
+    "mode": "home"
+   }
+  },
+  {
+   "name": "desk: the water carrier has a pot on her head",
+   "ok": true,
+   "detail": {
+    "id": "town_water_ganga",
+    "name": "Ganga",
+    "en": "Ganga",
+    "hi": "गंगा",
+    "work": "carry_pot",
+    "act": "carry_pot",
+    "props": {
+     "head": "pot"
+    },
+    "sitting": false,
+    "child": false,
+    "mode": "home"
+   }
+  },
+  {
+   "name": "desk: the priest sits at the household fire",
+   "ok": true,
+   "detail": {
+    "id": "town_priest_haridas",
+    "name": "Haridas",
+    "en": "Haridas",
+    "hi": "हरिदास",
+    "work": "pray_fire",
+    "act": "pray_fire",
+    "props": {
+     "front": "hearth"
+    },
+    "sitting": true,
+    "child": false,
+    "mode": "home"
+   }
+  },
+  {
+   "name": "desk: the cowherd is a boy with a staff",
+   "ok": true,
+   "detail": {
+    "id": "town_cowherd_gopu",
+    "name": "Gopu",
+    "en": "Gopu",
+    "hi": "गोपू",
+    "work": "herd",
+    "act": "talk",
+    "props": {
+     "R": "staff"
+    },
+    "sitting": false,
+    "child": true,
+    "mode": "home"
+   }
+  },
+  {
+   "name": "desk: in Hindi the townsman's name is Devanagari",
+   "ok": true,
+   "detail": "चम्पा"
+  },
+  {
+   "name": "desk: a fighter holds a sword and stands his guard",
+   "ok": true,
+   "detail": {
+    "id": "act_soldier_1",
+    "npcId": null,
+    "model": "soldier",
+    "act": "fight",
+    "why": "task",
+    "clip": null,
+    "props": {
+     "R": "sword"
+    },
+    "role": "hold_weapon",
+    "mount": null,
+    "horse": false,
+    "animal": null,
+    "animalLoaded": false,
+    "child": false,
+    "head": 0,
+    "lift": 0,
+    "rootY": 0,
+    "lying": false,
+    "faceTarget": true,
+    "yaw": 3.65,
+    "contact": null,
+    "x": 681.33,
+    "z": -272.19,
+    "task": "fight_player",
+    "height": 1.82
+   }
+  },
+  {
+   "name": "desk: a guard holds his spear upright",
+   "ok": true,
+   "detail": {
+    "id": "act_guard_night_1",
+    "npcId": null,
+    "model": "guard_night",
+    "act": "spear_guard",
+    "why": "task",
+    "clip": null,
+    "props": {
+     "R": "spear"
+    },
+    "role": "spear_guard",
+    "mount": null,
+    "horse": false,
+    "animal": null,
+    "animalLoaded": false,
+    "child": false,
+    "head": 0,
+    "lift": 0,
+    "rootY": 0,
+    "lying": false,
+    "faceTarget": false,
+    "yaw": 3.81,
+    "contact": null,
+    "x": 684.81,
+    "z": -268.16,
+    "task": "stand_guard",
+    "height": 1.83
+   }
+  },
+  {
+   "name": "desk: an archer holds his bow",
+   "ok": true,
+   "detail": {
+    "id": "act_archer_1",
+    "npcId": null,
+    "model": "archer",
+    "act": "hold_bow",
+    "why": "role",
+    "clip": null,
+    "props": {
+     "L": "bow"
+    },
+    "role": "hold_bow",
+    "mount": null,
+    "horse": false,
+    "animal": null,
+    "animalLoaded": false,
+    "child": false,
+    "head": 0,
+    "lift": 0,
+    "rootY": 0,
+    "lying": false,
+    "faceTarget": false,
+    "yaw": 3.55,
+    "contact": null,
+    "x": 683.03,
+    "z": -267.89,
+    "task": null,
+    "height": 1.77
+   }
+  },
+  {
+   "name": "desk: a drummer drums",
+   "ok": true,
+   "detail": {
+    "id": "act_drummer_1",
+    "npcId": null,
+    "model": "drummer",
+    "act": "drum",
+    "why": "role",
+    "clip": null,
+    "props": {
+     "front": "drum"
+    },
+    "role": "drum",
+    "mount": null,
+    "horse": false,
+    "animal": null,
+    "animalLoaded": false,
+    "child": false,
+    "head": 0,
+    "lift": 0,
+    "rootY": 0,
+    "lying": false,
+    "faceTarget": false,
+    "yaw": 3.22,
+    "contact": null,
+    "x": 681.05,
+    "z": -267.59,
+    "task": null,
+    "height": 1.83
+   }
+  },
+  {
+   "name": "desk: a smith set to work hammers at his anvil",
+   "ok": true,
+   "detail": {
+    "id": "act_smith_1",
+    "npcId": null,
+    "model": "smith",
+    "act": "hammer",
+    "why": "task",
+    "clip": null,
+    "props": {
+     "R": "hammer",
+     "front": "anvil"
+    },
+    "role": "hammer",
+    "mount": null,
+    "horse": false,
+    "animal": null,
+    "animalLoaded": false,
+    "child": false,
+    "head": 0,
+    "lift": 0,
+    "rootY": 0,
+    "lying": false,
+    "faceTarget": false,
+    "yaw": 2.91,
+    "contact": null,
+    "x": 679.07,
+    "z": -267.3,
+    "task": "work",
+    "height": 1.88
+   }
+  },
+  {
+   "name": "desk: a mourner grieves, head down",
+   "ok": true,
+   "detail": {
+    "id": "act_mourning_citizens_x40_1",
+    "npcId": null,
+    "model": "mourning_citizens_x40",
+    "act": "mourn",
+    "why": "role",
+    "clip": null,
+    "props": {},
+    "role": "mourn",
+    "mount": null,
+    "horse": false,
+    "animal": null,
+    "animalLoaded": false,
+    "child": false,
+    "head": 0,
+    "lift": 0,
+    "rootY": 0,
+    "lying": false,
+    "faceTarget": false,
+    "yaw": 3.29,
+    "contact": null,
+    "x": 684.39,
+    "z": -265.57,
+    "task": null,
+    "height": 1.77
+   }
+  },
+  {
+   "name": "desk: a captive kneels bound (lower than standing)",
+   "ok": true,
+   "detail": {
+    "captive": {
+     "id": "act_captive_kings_group_1",
+     "npcId": null,
+     "model": "captive_kings_group",
+     "act": "bound",
+     "why": "role",
+     "clip": null,
+     "props": {},
+     "role": "bound",
+     "mount": null,
+     "horse": false,
+     "animal": null,
+     "animalLoaded": false,
+     "child": false,
+     "head": 0,
+     "lift": 0,
+     "rootY": -0.47,
+     "lying": false,
+     "faceTarget": false,
+     "yaw": 3.29,
+     "contact": null,
+     "x": 682.41,
+     "z": -265.27,
+     "task": null,
+     "height": 1.85
+    },
+    "archer": 0
+   }
+  },
+  {
+   "name": "desk: a sleeper lies down",
+   "ok": true,
+   "detail": {
+    "id": "act_sleeping_soldiers_x30_1",
+    "npcId": null,
+    "model": "sleeping_soldiers_x30",
+    "act": "sleep",
+    "why": "role",
+    "clip": null,
+    "props": {},
+    "role": "sleep",
+    "mount": null,
+    "horse": false,
+    "animal": null,
+    "animalLoaded": false,
+    "child": false,
+    "head": 0,
+    "lift": 0,
+    "rootY": 0.13,
+    "lying": true,
+    "faceTarget": false,
+    "yaw": 3.29,
+    "contact": null,
+    "x": 680.24,
+    "z": -264.94,
+    "task": null,
+    "height": 1.8
+   }
+  },
+  {
+   "name": "desk: a horseman sits a horse (astride, his spear in hand)",
+   "ok": true,
+   "detail": {
+    "id": "act_horseman_1",
+    "npcId": null,
+    "model": "horseman",
+    "act": "ride",
+    "why": "role",
+    "clip": "idle",
+    "props": {
+     "R": "spear"
+    },
+    "role": "hold_weapon",
+    "mount": "horse",
+    "horse": true,
+    "animal": null,
+    "animalLoaded": false,
+    "child": false,
+    "head": 0,
+    "lift": 0.28,
+    "rootY": 0.28,
+    "lying": false,
+    "faceTarget": false,
+    "yaw": 3.29,
+    "contact": null,
+    "x": 686.3,
+    "z": -262.32,
+    "task": null,
+    "height": 2.05
+   }
+  },
+  {
+   "name": "desk: a chariot warrior stands in his car with his bow",
+   "ok": true,
+   "detail": {
+    "id": "act_warrior_chariot_1",
+    "npcId": null,
+    "model": "warrior_chariot",
+    "act": "hold_bow",
+    "why": "role",
+    "clip": "idle",
+    "props": {
+     "L": "bow"
+    },
+    "role": "hold_bow",
+    "mount": "chariot",
+    "horse": false,
+    "animal": null,
+    "animalLoaded": false,
+    "child": false,
+    "head": 0,
+    "lift": 0.78,
+    "rootY": 0.78,
+    "lying": false,
+    "faceTarget": false,
+    "yaw": 3.29,
+    "contact": null,
+    "x": 678.95,
+    "z": -260.7,
+    "task": null,
+    "height": 2.66
+   }
+  },
+  {
+   "name": "desk: a herd is cattle, not a man",
+   "ok": true,
+   "detail": {
+    "id": "act_herd_x40_1",
+    "npcId": null,
+    "model": "herd_x40",
+    "act": null,
+    "why": "",
+    "clip": null,
+    "props": {},
+    "role": "idle",
+    "mount": null,
+    "horse": false,
+    "animal": "cow",
+    "animalLoaded": true,
+    "child": false,
+    "head": 0,
+    "lift": 0,
+    "rootY": 0,
+    "lying": false,
+    "faceTarget": false,
+    "yaw": 3.29,
+    "contact": null,
+    "x": 682.19,
+    "z": -262.71,
+    "task": null,
+    "height": 1.35
+   }
+  },
+  {
+   "name": "desk: \"Look! There...\" makes the speaker point",
+   "ok": true,
+   "detail": {
+    "g1": "point",
+    "sp": {
+     "id": "act_archer_1",
+     "npcId": null,
+     "model": "archer",
+     "act": "point",
+     "why": "line",
+     "clip": "talk",
+     "props": {
+      "L": "bow"
+     },
+     "role": "hold_bow",
+     "mount": null,
+     "horse": false,
+     "animal": null,
+     "animalLoaded": false,
+     "child": false,
+     "head": 0,
+     "lift": 0,
+     "rootY": 0,
+     "lying": false,
+     "faceTarget": true,
+     "yaw": 3.55,
+     "contact": null,
+     "x": 683.03,
+     "z": -267.89,
+     "task": null,
+     "height": 1.77
+    }
+   }
+  },
+  {
+   "name": "desk: a listener near by turns to the speaker",
+   "ok": true,
+   "detail": {
+    "id": "act_drummer_1",
+    "npcId": null,
+    "model": "drummer",
+    "act": "drum",
+    "why": "role",
+    "clip": null,
+    "props": {
+     "front": "drum"
+    },
+    "role": "drum",
+    "mount": null,
+    "horse": false,
+    "animal": null,
+    "animalLoaded": false,
+    "child": false,
+    "head": -1.1,
+    "lift": 0,
+    "rootY": 0,
+    "lying": false,
+    "faceTarget": false,
+    "yaw": 3.22,
+    "contact": null,
+    "x": 681.05,
+    "z": -267.59,
+    "task": null,
+    "height": 1.83
+   }
+  },
+  {
+   "name": "desk: the gesture follows the line: sad, angry, give, bless, a stage direction, a line's own anim",
+   "ok": true,
+   "detail": {
+    "sad": "sad",
+    "angry": "angry",
+    "give": "give",
+    "bless": "bless",
+    "kneel": "kneel",
+    "anim": "beckon"
+   }
+  },
+  {
+   "name": "desk: the hero's own line moves his hands too",
+   "ok": true,
+   "detail": "act_namaste"
+  },
+  {
+   "name": "desk: perform: the archer kneels facing the hero (an unknown act is refused)",
+   "ok": true,
+   "detail": {
+    "pf": {
+     "hub": true,
+     "bad": false
+    },
+    "sp": {
+     "id": "act_archer_1",
+     "npcId": null,
+     "model": "archer",
+     "act": "kneel",
+     "why": "perform",
+     "clip": null,
+     "props": {},
+     "role": "hold_bow",
+     "mount": null,
+     "horse": false,
+     "animal": null,
+     "animalLoaded": false,
+     "child": false,
+     "head": 0,
+     "lift": 0,
+     "rootY": -0.46,
+     "lying": false,
+     "faceTarget": false,
+     "yaw": 3.55,
+     "contact": null,
+     "x": 683.03,
+     "z": -267.89,
+     "task": null,
+     "height": 1.77
+    }
+   }
+  },
+  {
+   "name": "desk: a perform for seconds ends and he takes up his task again",
+   "ok": true
+  },
+  {
+   "name": "desk: two people on one spot step apart to talk (0.9 m or more, not in each other)",
+   "ok": true,
+   "detail": {
+    "d": 1.0499999999999545,
+    "contact": null
+   }
+  },
+  {
+   "name": "desk: handing over: about 0.8 m apart (a reach)",
+   "ok": true,
+   "detail": {
+    "d": 0.8299999999999272,
+    "act": "give"
+   }
+  },
+  {
+   "name": "desk: an embrace closes in and is marked as a contact (kind, with)",
+   "ok": true,
+   "detail": {
+    "d": 0.5699999999999363,
+    "contact": {
+     "kind": "embrace",
+     "with": "act_pair_a"
+    }
+   }
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "errors": [],
+ "console": [],
+ "shots": [
+  {
+   "file": "out/acting/desk_townsfolk.png",
+   "note": "the townsfolk at their work"
+  },
+  {
+   "file": "out/acting/desk_scene.png",
+   "note": "a fighter, a guard, an archer, a drummer, a smith, a mourner, a captive, a sleeper, a rider, a chariot, a herd"
+  },
+  {
+   "file": "out/acting/desk_talk_point.png",
+   "note": "the archer points; the others turn to him"
+  },
+  {
+   "file": "out/acting/desk_perform.png",
+   "note": "the archer kneels (perform)"
+  },
+  {
+   "file": "out/acting/desk_embrace.png",
+   "note": "an embrace: a marked contact"
+  }
+ ],
+ "passed": 31,
+ "failed": 0
+}
