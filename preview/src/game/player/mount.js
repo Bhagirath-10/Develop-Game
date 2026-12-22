@@ -31,7 +31,7 @@ export function loadHorse(base, world) {
 }
 export function makeHorse(g) {
   const o = cloneSkinned(g.scene);
-  o.traverse((c) => { if (c.isMesh) { if (c.name.endsWith('_LOD1')) c.visible = false; c.castShadow = true; c.receiveShadow = true; c.frustumCulled = false; } });
+  o.traverse((c) => { if (c.isMesh) { if (/_LOD1(_\d+)?$/.test(c.name)) c.visible = false; c.castShadow = true; c.receiveShadow = true; c.frustumCulled = false; } });
   const mixer = new THREE.AnimationMixer(o); const acts = {};
   for (const n of ['idle', 'walk', 'trot', 'graze']) { const c = THREE.AnimationClip.findByName(g.animations, n); if (c) { acts[n] = mixer.clipAction(c); acts[n].play(); acts[n].setEffectiveWeight(n === 'idle' ? 1 : 0); } }
   const box = new THREE.Box3().setFromObject(o); const size = box.getSize(V());
@@ -222,7 +222,7 @@ export class Mount {
     x.speed += (target - x.speed) * Math.min(1, dt * (target > x.speed ? 1.6 : 2.4));
     // steer: the stick's direction (camera relative), or A / D turning; the turn gets wider with speed
     const radius = isHorse ? 1.6 + x.speed * 0.55 : 3.5 + x.speed * 1.6;
-    const maxTurn = Math.max(0.8, x.speed) / radius;
+    const maxTurn = (Math.max(0.8, x.speed) / radius) * (this.turnK || 1);       // turnK: Bhanu turns tighter (heroes.js)
     let turn = 0;
     if (steer.turn) turn = -steer.turn * maxTurn * dt * 1.3;
     else if (steer.dir) { let d = Math.atan2(steer.dir.x, steer.dir.z) - x.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); turn = THREE.MathUtils.clamp(d, -maxTurn * dt * 1.5, maxTurn * dt * 1.5); }
