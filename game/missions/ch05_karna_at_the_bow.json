@@ -306,6 +306,44 @@
           }
         }
       ],
+      "next": "the_wheel_men"
+    },
+    {
+      "id": "the_wheel_men",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "chedi_1", "npc": "npc_x_chedi_spear", "model": "soldier", "location": "loc_svayamvara_field" },
+        { "do": "spawn_npc", "id": "chedi_2", "npc": "npc_x_chedi_shield", "model": "soldier", "location": "loc_svayamvara_field" },
+        { "do": "set_npc_task", "id": "chedi_1", "task": "fight_player" },
+        { "do": "set_npc_task", "id": "chedi_2", "task": "fight_player" },
+        { "do": "play_dialogue", "conversation": "c_wheel_men" },
+        { "do": "start_timer", "timer": "wheel_men_fast", "seconds": 45 }
+      ],
+      "objectives": [
+        {
+          "id": "drive_off_footmen",
+          "type": "defeat",
+          "hud": { "key": "m.ch05k.o.footmen", "en": "Men grab at the horses! Drive them off (2)", "hi": "लोग घोड़े पकड़ रहे हैं! भगाओ (2)" },
+          "target": "obj_chedi",
+          "count": 2,
+          "params": { "non_lethal": true }
+        },
+        {
+          "id": "keep_horses",
+          "type": "defend",
+          "hud": { "key": "m.ch05k.o.horses", "en": "Keep the chariot and horses", "hi": "रथ और घोड़े बचाओ" },
+          "target": "obj_karna_chariot",
+          "time_limit_s": 40
+        }
+      ],
+      "fail": [
+        {
+          "id": "killed_footman",
+          "when": { "type": "any", "of": [ { "type": "npc_dead", "npc": "npc_x_chedi_spear" }, { "type": "npc_dead", "npc": "npc_x_chedi_shield" } ] },
+          "reason": { "key": "m.ch05k.f.footman", "en": "Blood on Drupada's field. Karna is shamed.", "hi": "द्रुपद के मैदान पर रक्त। कर्ण लज्जित हुए।" }
+        }
+      ],
+      "on_exit": [ { "do": "stop_timer", "timer": "wheel_men_fast" } ],
       "next": "withdraw"
     },
     {
@@ -347,7 +385,8 @@
           }
         }
       ],
-      "next": "night_fire"
+      "next": "night_fire",
+      "checkpoint": true
     },
     {
       "id": "night_fire",
@@ -473,8 +512,8 @@
           "mood": "amused",
           "text": {
             "key": "d.ch05_karna_at_the_bow.c_morning.2",
-            "en": "My wheels do not come off, lord. My father's wheel came off once, and he told the story for twenty years.",
-            "hi": "मेरे पहिये नहीं निकलते, स्वामी। मेरे पिता का एक बार निकला था, और वे बीस बरस वही कहानी सुनाते रहे।"
+            "en": "My father lost one wheel, lord, and told the story for twenty years.",
+            "hi": "मेरे पिता का एक पहिया निकला था, स्वामी। वे बीस बरस वही कहानी सुनाते रहे।"
           }
         },
         {
@@ -587,8 +626,8 @@
           "mood": "neutral",
           "text": {
             "key": "d.ch05_karna_at_the_bow.c_hold.1",
-            "en": "Your bay is rolling his eye, Anga. Hold his head down, or he will be in the river.",
-            "hi": "तुम्हारा कुम्मैत आँख घुमा रहा है, अंग वाले। उसका सिर नीचे रखो, नहीं तो वह नदी में होगा।"
+            "en": "Your bay is scared, Anga. Hold him, or he ends in the river.",
+            "hi": "तुम्हारा कुम्मैत बिदक रहा है, अंग वाले। लगाम कसो, नहीं तो नदी में जा कूदेगा।"
           }
         },
         {
@@ -647,8 +686,8 @@
           "mood": "calm",
           "text": {
             "key": "d.ch05_karna_at_the_bow.c_the_bow.4",
-            "en": "I will tell what I saw from the horses' heads, and no more. He lifted the bow. He bent it. The whole field went quiet.",
-            "hi": "मैं वही कहूँगा जो मैंने घोड़ों के सिरों के पास से देखा, उससे ज़्यादा नहीं। उन्होंने धनुष उठाया। उसे झुकाया। सारा मैदान शांत हो गया।"
+            "en": "This I saw. He lifted the bow. He bent it. The field went quiet.",
+            "hi": "यह मैंने देखा। उन्होंने धनुष उठाया। उसे झुकाया। सारा मैदान शांत हो गया।"
           }
         },
         {
@@ -665,8 +704,8 @@
           "mood": "proud",
           "text": {
             "key": "d.ch05_karna_at_the_bow.c_the_bow.6",
-            "en": "I saw this. He put the bow down. He looked up at the sun. He walked back to his seat, and he did not hurry.",
-            "hi": "मैंने यह देखा। उन्होंने धनुष रख दिया। सूर्य की ओर देखा। अपने आसन पर लौट गए, और जल्दी नहीं की।"
+            "en": "He put it down. He looked at the sun. He walked back, unhurried.",
+            "hi": "उन्होंने धनुष रख दिया। सूर्य की ओर देखा। और बिना जल्दी किए अपने आसन पर लौट गए।"
           }
         },
         {
@@ -741,8 +780,8 @@
           "mood": "proud",
           "text": {
             "key": "d.ch05_karna_at_the_bow.c_karna_withdraws.1",
-            "en": "Who are you, brahmin, who fights like this? Are you the art of the bow itself? Are you Rama, son of Jamadagni? Are you Indra?",
-            "hi": "तुम कौन हो, ब्राह्मण, जो ऐसे लड़ते हो? क्या तुम स्वयं धनुर्विद्या हो? क्या तुम जमदग्नि के पुत्र राम हो? क्या तुम इंद्र हो?"
+            "en": "Who are you, brahmin? The art of the bow itself? Parashurama? Or Indra?",
+            "hi": "तुम कौन हो, ब्राह्मण? स्वयं धनुर्वेद हो? परशुराम हो? या इंद्र हो?"
           }
         },
         {
@@ -810,8 +849,8 @@
           "mood": "amused",
           "text": {
             "key": "d.ch05_karna_at_the_bow.c_song.1",
-            "en": "Suta! You were at the horses' heads all day. Sing us what happened at the bow.",
-            "hi": "सूत! तुम दिन भर घोड़ों के सिरों के पास थे। हमें सुनाओ धनुष के पास क्या हुआ।"
+            "en": "Suta! You held the horses there all day. What happened at the bow?",
+            "hi": "सूत! तुम दिन भर घोड़े थामे वहीं खड़े थे। सुनाओ, धनुष के पास क्या हुआ।"
           }
         },
         {
@@ -839,7 +878,7 @@
           "text": {
             "key": "d.ch05_karna_at_the_bow.c_song.choice.true_song",
             "en": "Sing it true: Karna's arm, and the brahmin's fair shot.",
-            "hi": "सच गाओ: कर्ण की भुजा, और ब्राह्मण का न्यायपूर्ण बाण।"
+            "hi": "सच गाओ: कर्ण की भुजा, और ब्राह्मण का सच्चा निशाना।"
           },
           "effects": [
             {
@@ -991,6 +1030,22 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_wheel_men",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_chedi_spear",
+          "mood": "angry",
+          "text": { "key": "d.ch05k.men.1", "en": "A suta with a king's horses! Take them!", "hi": "सूत के पास राजा के घोड़े! छीन लो!" }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "angry",
+          "text": { "key": "d.ch05k.men.2", "en": "Not one strap. Not while I hold the reins.", "hi": "एक पट्टा भी नहीं। जब तक लगाम मेरे हाथ है।" }
+        }
+      ]
     }
   ],
   "medals": [
@@ -1034,8 +1089,8 @@
       "id": "fast_drive",
       "text": {
         "key": "m.ch05_karna_at_the_bow.medal.fast_drive",
-        "en": "Reach the field in under 150 seconds.",
-        "hi": "150 सेकंड से कम में मैदान पहुँचो।"
+        "en": "Reach the field within three and a half minutes.",
+        "hi": "साढ़े तीन मिनट में मैदान पहुँचो।"
       },
       "check": {
         "type": "not",
@@ -1044,6 +1099,17 @@
             "type": "timer_expired",
             "timer": "drive_fast"
           }
+        ]
+      }
+    },
+    {
+      "id": "quick_footmen",
+      "text": { "key": "m.ch05k.medal.men", "en": "Drive off the men in 45 seconds", "hi": "45 सेकंड में लोगों को भगाओ" },
+      "check": {
+        "type": "all",
+        "of": [
+          { "type": "objective_done", "objective": "drive_off_footmen" },
+          { "type": "not", "of": [ { "type": "timer_expired", "timer": "wheel_men_fast" } ] }
         ]
       }
     }
@@ -1145,5 +1211,12 @@
       "kind": "design",
       "note": "Bhanu, the linchpins, the drive, the other driver, Karna's line about Arjuna's hands, the camp fire and the song choice are our own invention."
     }
-  ]
+  ],
+  "fail_tips": {
+    "killed_footman": {
+      "key": "m.ch05_karna_at_the_bow.tip.killed_footman",
+      "en": "The goad and fists only. No blades.",
+      "hi": "केवल अंकुश और मुक्के। कोई शस्त्र नहीं।"
+    }
+  }
 }
