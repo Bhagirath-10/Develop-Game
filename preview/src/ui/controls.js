@@ -605,7 +605,7 @@ export class Controls {
     if (ctxAct === 'mission') L.context = ['context', 'mission', verbOf(mp) || this.t('interact')];
     else if (ctxAct) L.context = ['context', CTX_ICON[ctxAct] || null, this.t(ctxAct === 'talk' ? 'talk' : ctxAct)];
     else if (mp && !arch) L.context = ['gprompt', 'mission', verbOf(mp) || this.t('interact')];
-    if (g && g.choice) delete L.context;           // answers are up: no Talk, Trade or Use button beside them
+    if (g && (g.choice || (g.sys && g.sys.mg))) delete L.context;           // answers (or "Say it back") are up: no Talk, Trade or Use button beside or under them
     // the quick-use slot: the first quick item and how many
     const qid = h.satchel.quick.find((id) => h.satchel.count(id) > 0);
     if (qid) L.quick = ['quick', 'meal', `<span class="q">${qid === 'item_water_skin' ? h.satchel.waterUses : h.satchel.count(qid)}</span>`];

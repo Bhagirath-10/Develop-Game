@@ -6,6 +6,7 @@
 //    · Skip (after `retry.skip_after_fails` fails at the same checkpoint, 2 in the data, as in GTA) · Quit.
 // The look is the one of the profile and Journey screens (src/ui/profile_ui.js): lamp-black card, gold line.
 import { sw } from '../ui/session_words.js';
+import { lastChapter, closingWord } from './closing.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -60,10 +61,16 @@ const words = (s) => String(s || '').trim().split(/\s+/).filter(Boolean).length;
 export function oneLine(def, text, summary) {
   const s = summary != null ? summary : def && def.summary ? text(def.summary) : '';
   if (s && words(s) <= 14) return s;
-  const f = firstSentence(s); if (f && words(f) >= 3 && words(f) <= 14) return f;      // ("Deed scouting." says nothing to a player)
+  const f = firstSentence(s), label = !!f && words(f) < 4;           // "Day 12." or "Deed scouting." is a heading, not a line
+  if (f && !label && words(f) <= 14) return f;
+  // a heading: a day stays before what follows, "Deed scouting." says nothing to a player and goes (its Hindi too)
+  const day = label && !/^(Deed|कारनाम|अभियान)/.test(f) ? f + ' ' : '';
+  const g = label ? firstSentence(s.slice(f.length)) : '';
+  if (g && words(day + g) <= 14) return day + g;
   const st = def && (def.stages || []).find((x) => x.id === def.start_stage);
   const o = st && (st.objectives || []).find((x) => !x.optional && x.hud);
-  return o ? text(o.hud) : '';
+  const h = o ? text(o.hud) : '';
+  return h && h !== f ? day + h : h || f;
 }
 
 // the tip for a fail: the mission's own, else a plain one by the kind of fail
@@ -82,6 +89,8 @@ export function startCard(card, def, text, lang, head) {
   card.className = 'g-card mc';
   card.innerHTML = `<small>${esc(head)}</small><h1>${esc(text(def.title))}</h1>` + (line ? `<p>${esc(line)}</p>` : '') +
     `<em data-ui="card_minutes" data-min="${n}"><i></i>${esc(sw(lang, 'about_min', n))}</em>`;
+  // side work that closes at a chapter says so (closing.js, doc 21 D16)
+  const last = lastChapter(def); if (last != null && def.chapter == null) card.insertAdjacentHTML('beforeend', `<em data-ui="card_until" data-ch="${last}">${esc(closingWord(lang, 'until', { n: last }))}</em>`);
   card.classList.add('on');
 }
 

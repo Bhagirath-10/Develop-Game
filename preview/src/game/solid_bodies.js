@@ -24,6 +24,7 @@ export const EXEMPT = {
   mounting: 'the 0.45 s swing into or out of the saddle',
   takedown: 'the choke / silent kill: the man is held in the hero\'s arms',
   team: 'a chariot and its own horses, a cart and its ox',
+  touch: 'an act of touch the story asks for: an embrace, touching the feet, a hold (acting.js marks it n.contact)',
   seated: 'a person sitting on a seat, a platform or a bed (person / prop only)',
   keeper: 'a stall keeper standing in his own stall (person / prop only)',
   hidden: 'a body not drawn: gone indoors, despawned, not loaded yet',
@@ -52,7 +53,7 @@ export function listBodies(c, range = 45, out = []) {
       const down = !!(n.down || n.dead);
       out.push({ id: 'mission:' + n.id, kind: 'mission', name: n.npcId || n.localId || n.id, pos: _v.clone(), yaw: n.yaw, h: n.height || 1.75, r: R_PERSON, state: down ? 'down' : n.sitting ? 'sit' : 'stand',
         obj: n.obj, rig: n.rig, ref: n, loaded: !!n.loaded, hiddenBody: !n.loaded || n.obj.visible === false,
-        seated: !!(g.sys.passengerOf && g.sys.passengerOf(n)) || !!n.raceCar || !!n.mounted || !!(riders && riders.has(n)), heldDown: !!n.heldDown, foe: !down && g.sys.isFoe(n), fighting: !down && n.task === 'fight_player', companion: !down && (!!n.escort || n.task === 'follow_player' || n.task === 'walk_with_player'),
+        seated: !!(g.sys.passengerOf && g.sys.passengerOf(n)) || !!n.raceCar || !!n.mounted || !!(riders && riders.has(n)), heldDown: !!n.heldDown, touch: n.contact || null, foe: !down && g.sys.isFoe(n), fighting: !down && n.task === 'fight_player', companion: !down && (!!n.escort || n.task === 'follow_player' || n.task === 'walk_with_player'),
         atStall: typeof n.localId === 'string' && n.localId.startsWith('econ_') });
     }
     for (const p of g.props.values()) {
@@ -68,7 +69,7 @@ export function listBodies(c, range = 45, out = []) {
     n.obj.getWorldPosition(_v); if (!near(_v)) continue;
     const down = !!(n.down || n.dead);
     out.push({ id: 'walker:' + (n.c && n.c.id), kind: 'walker', name: (n.c && (n.c.short || n.c.id)) || 'someone', pos: _v.clone(), yaw: n.obj.rotation.y, h: (n.rig && n.rig.height) || 1.75, r: R_PERSON,
-      state: down ? 'down' : n.sitting ? 'sit' : 'stand', obj: n.obj, rig: n.rig, ref: n, hiddenBody: !!n.away || n.obj.visible === false, heldDown: !!n.heldDown,
+      state: down ? 'down' : n.sitting ? 'sit' : 'stand', obj: n.obj, rig: n.rig, ref: n, hiddenBody: !!n.away || n.obj.visible === false, heldDown: !!n.heldDown, touch: n.contact || null,
       atStall: !!(n.tl && n.tl.mode === 'stay' && (n.tl.kind === 'stall' || n.tl.kind === 'door')) });
   }
   if (m) {
@@ -185,6 +186,7 @@ export function exemptPair(a, b) {
       if (x.held && x.held === y.ref) return 'takedown';
     }
     if (x.heldDown && y.kind === 'hero') return 'takedown';
+    if (x.touch && (x.touch.with === 'hero' ? y.kind === 'hero' : !!y.ref && y.ref.id === x.touch.with)) return 'touch';
     if (x.seated && x.kind === 'mission') return y.kind === 'chariot' || y.kind === 'cart' || y.kind === 'hero' || y.seated ? 'passenger' : 'rider';
     if (x.owner && x.ownerOn && y.ref === x.owner) return 'rider';
   }
