@@ -226,6 +226,64 @@
           "item": "item_calm_draught"
         }
       ],
+      "next": "the_hall"
+    },
+    {
+      "id": "the_hall",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "obj_drinking_guards",
+          "npc": "npc_x_drunk_guard",
+          "model": "guard",
+          "location": "loc_servants_stair"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "obj_drinking_guards",
+          "task": "stand_guard"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_the_hall"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "the_hall_slip",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch15_a_draught_for_the_king.o.the_hall_slip",
+            "en": "Get the draught past the drinking guards.",
+            "hi": "पीते हुए पहरेदारों से बचाकर औषधि ले जाओ।"
+          },
+          "location": "loc_kings_chamber",
+          "radius_m": 8,
+          "params": {
+            "watchers": [
+              "obj_drinking_guards"
+            ],
+            "detect_meter_s": 2.0,
+            "seen_flag": "ch15.the_hall_seen"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "the_hall_seen",
+          "when": {
+            "type": "flag",
+            "flag": "ch15.the_hall_seen",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch15_a_draught_for_the_king.f.the_hall_seen",
+            "en": "The guards took the draught.",
+            "hi": "पहरेदारों ने औषधि छीन ली।"
+          }
+        }
+      ],
       "next": "king"
     },
     {
@@ -455,6 +513,21 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_the_hall",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        {
+          "speaker": "npc_o_sharada",
+          "text": {
+            "en": "Duhshasana's men drink in the hall. Do not be seen.",
+            "hi": "दुःशासन के आदमी हॉल में पी रहे हैं। दिखना मत।"
+          },
+          "mood": "calm"
+        }
+      ]
     }
   ],
   "medals": [
@@ -539,5 +612,15 @@
       "kind": "design",
       "note": "The draught, the physician and the king's question are our invention."
     }
-  ]
+  ],
+  "fail_tips": {
+    "the_hall_seen": {
+      "en": "Wait in the shadows. Then go.",
+      "hi": "छाया में रुको। फिर चलो।"
+    },
+    "hurt_friend": {
+      "en": "Be gentle with Sharada.",
+      "hi": "शारदा से कोमल रहो।"
+    }
+  }
 }

@@ -164,18 +164,18 @@ None found.
 | ch14_the_idle_chariot | story | passed | to_bhishma | v0 passed (outcome done) in 86 s, 6 stages — other plays: v1 passed |
 | ch14_the_kalinga_day | story | passed | evening | v0 passed (outcome plain) in 98 s, 8 stages — other plays: v1 passed; v2 passed |
 | ch14_the_news_at_night | story | passed | gandhari | v0 passed (outcome done) in 197 s, 6 stages — other plays: v1 passed; v2 passed |
-| ch15_a_draught_for_the_king | story | passed | king | v0 passed (outcome plain) in 61 s, 4 stages — other plays: v1 passed; v2 passed |
-| ch15_ashvatthama_is_dead_k | story | passed | dusk | v0 passed (outcome held) in 256 s, 7 stages — other plays: v1 passed |
-| ch15_ashvatthama_is_dead_p | story | passed | dusk | v0 passed (outcome plain) in 281 s, 5 stages — other plays: v1 passed; v2 passed |
-| ch15_karna_takes_the_field | story | passed | dusk | v0 passed (outcome driver_carried) in 243 s, 8 stages — other plays: v1 passed; v2 passed |
-| ch15_outside_the_wheel_k | story | passed | camp_news | v0 passed (outcome refused_ring) in 326 s, 6 stages — other plays: v1 passed; v2 passed |
-| ch15_outside_the_wheel_p | story | passed | vow | v0 passed (outcome kept_peace) in 308 s, 7 stages — other plays: v1 passed; v2 passed |
-| ch15_the_elephant_screen_k | story | passed | dusk | v0 passed (outcome spared) in 244 s, 7 stages — other plays: v1 passed; v2 passed |
-| ch15_the_elephant_screen_p | story | passed | dusk | v0 passed (outcome spared) in 318 s, 6 stages — other plays: v1 passed; v2 passed |
-| ch15_the_horse_lines_at_night | story | passed | bind | v0 passed (outcome plain) in 62 s, 4 stages — other plays: v1 passed; v2 passed |
-| ch15_the_needles_eye | story | passed | sunset | v0 passed (outcome done) in 109 s, 4 stages |
-| ch15_the_night_of_torches | story | passed | after | v0 passed (outcome plain) in 180 s, 3 stages — other plays: v1 passed; v2 passed |
-| ch15_word_for_the_house_of_vidura | story | passed | return | v0 passed (outcome told_all) in 154 s, 6 stages — other plays: v1 passed |
+| ch15_a_draught_for_the_king | story | passed | king | v0 passed (outcome plain) in 66 s, 5 stages — other plays: v1 passed; v2 passed |
+| ch15_ashvatthama_is_dead_k | story | passed | dusk | v0 passed (outcome held) in 260 s, 8 stages — other plays: v1 passed |
+| ch15_ashvatthama_is_dead_p | story | passed | dusk | v0 passed (outcome plain) in 286 s, 6 stages — other plays: v1 passed; v2 passed |
+| ch15_karna_takes_the_field | story | passed | dusk | v0 passed (outcome driver_carried) in 246 s, 9 stages — other plays: v1 passed; v2 passed |
+| ch15_outside_the_wheel_k | story | passed | camp_news | v0 passed (outcome refused_ring) in 349 s, 7 stages — other plays: v1 passed; v2 passed |
+| ch15_outside_the_wheel_p | story | passed | vow | v0 passed (outcome kept_peace) in 312 s, 8 stages — other plays: v1 passed; v2 passed |
+| ch15_the_elephant_screen_k | story | passed | dusk | v0 passed (outcome spared) in 248 s, 8 stages — other plays: v1 passed; v2 passed |
+| ch15_the_elephant_screen_p | story | passed | dusk | v0 passed (outcome spared) in 320 s, 7 stages — other plays: v1 passed; v2 passed |
+| ch15_the_horse_lines_at_night | story | passed | bind | v0 passed (outcome plain) in 63 s, 5 stages — other plays: v1 passed; v2 passed |
+| ch15_the_needles_eye | story | passed | sunset | v0 passed (outcome done) in 113 s, 5 stages |
+| ch15_the_night_of_torches | story | passed | after | v0 passed (outcome plain) in 184 s, 4 stages — other plays: v1 passed; v2 passed |
+| ch15_word_for_the_house_of_vidura | story | passed | return | v0 passed (outcome told_all) in 155 s, 7 stages — other plays: v1 passed |
 | ch16_kripas_counsel | story | passed | report | v0 passed (outcome plain) in 42 s, 3 stages — other plays: v1 passed; v2 passed |
 | ch16_shalya_takes_the_reins | story | passed | charge | v0 passed (outcome plain) in 162 s, 6 stages — other plays: v1 passed; v2 passed |
 | ch16_the_arrow_carrier_k | story | passed | tent | v0 passed (outcome plain) in 126 s, 5 stages — other plays: v1 passed |
@@ -341,10 +341,10 @@ Look at them when a mission behaves differently in the game.
 - **ch14_the_healers_for_the_grandsire**: defeat the_rush_foes: count 3 is more than the 1 spawned 'obj_desperate_wounded'; robot assumed the world sends more of them; escort lead_surgeons: 'npc_x_arrow_surgeon' has no walk_to task; robot led it to loc_bed_of_arrows (assumed it follows the player)
 - **ch14_the_idle_chariot**: defeat looters: count 2 is more than the 1 spawned 'npc_x_field_looter'; robot assumed the world sends more of them
 - **ch14_the_news_at_night**: escort escort: 'sanjaya' has no walk_to task; robot led it to loc_kings_chamber (assumed it follows the player)
-- **ch15_ashvatthama_is_dead_k**: defeat foot: count 10 is more than the 2 spawned 'npc_s_padati'; robot assumed the world sends more of them
+- **ch15_ashvatthama_is_dead_k**: defeat driver_guard: count 3 is more than the 1 spawned 'obj_driver_hunters'; robot assumed the world sends more of them; defeat foot: count 10 is more than the 2 spawned 'npc_s_padati'; robot assumed the world sends more of them
 - **ch15_ashvatthama_is_dead_p**: defeat foot_guard: count 8 is more than the 1 spawned 'npc_s_elephant_crew'; robot assumed the world sends more of them
 - **ch15_karna_takes_the_field**: deliver bundles: the world gave item_arrow_bundles_6 at the pick-up place loc_field_arrow_carts_k (params pick-up, not run by the engine); escort carry_driver: 'npc_x_panchala_driver' has no walk_to task; robot led it to loc_field_pandava_front (assumed it follows the player)
-- **ch15_outside_the_wheel_k**: defeat footmen: count 12 is more than the 1 spawned 'obj_pandava_foot'; robot assumed the world sends more of them; escort let_pass: 'npc_s_stretcher' has no walk_to task; robot led it to loc_field_middle (assumed it follows the player)
+- **ch15_outside_the_wheel_k**: defeat footmen: count 12 is more than the 1 spawned 'obj_pandava_foot'; robot assumed the world sends more of them; defeat mace_foes: count 5 is more than the 1 spawned 'obj_bhima_men'; robot assumed the world sends more of them; escort let_pass: 'npc_s_stretcher' has no walk_to task; robot led it to loc_field_middle (assumed it follows the player)
 - **ch15_outside_the_wheel_p**: defeat shields: count 8 is more than the 1 spawned 'obj_sindhu_wall'; robot assumed the world sends more of them; escort pull_wounded: 'npc_s_padati' has no walk_to task; robot led it to loc_field_middle (assumed it follows the player); escort carry_home: 'npc_s_stretcher' has no walk_to task; robot led it to loc_pandava_camp (assumed it follows the player)
 - **ch15_the_elephant_screen_k**: follow keep_legs: 'npc_elephant_supratika' has no walk_to task; robot led it to loc_field_middle (assumed it follows the player); defeat axemen: count 10 is more than the 1 spawned 'obj_pandava_axes'; robot assumed the world sends more of them; escort bear_king: 'npc_s_stretcher' has no walk_to task; robot led it to loc_kaurava_camp (assumed it follows the player)
 - **ch15_the_elephant_screen_p**: defeat drivers: count 4 is more than the 1 spawned 'npc_s_rathin'; robot assumed the world sends more of them; defeat foot_guard: count 8 is more than the 1 spawned 'npc_s_elephant_crew'; robot assumed the world sends more of them; escort carry_wounded: 'npc_s_stretcher' has no walk_to task; robot led it to loc_pandava_healers (assumed it follows the player)
