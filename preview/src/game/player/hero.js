@@ -281,12 +281,8 @@ export class HeroControl {
     if (this.patra.open) { f = 0; r = 0; }
     const P = (n) => !locked && inp.pressed(n), D = (n) => !locked && inp.down(n), T = (n) => !locked && inp.tapped(n), Rl = (n) => !locked && inp.released(n);
     const ctx = this.context();
-    // a mission fight with bare fists (4 a blow; a robber stands 100, and a player on a phone died tapping Strike):
-    // once, how to draw the sword (hud.hintOnce keeps it to one time for the player)
-    // (on touch and the gamepad the sword comes out by itself: tactics.js autoDraw)
-    if (g && !this.drawHinted && !locked && this.input.device === 'kb' && !this.weapons.drawn && g.sys && g.sys.activeDefeat().length && this.melee.foes().length) {
-      this.drawHinted = true; g.hud.showHint(this.w(this.input.device === 'touch' ? 'draw_hint_touch' : this.input.device === 'pad' ? 'draw_hint_pad' : 'draw_hint_kb'), 5, 'hint.draw_sword');
-    }
+    // (a mission fight with bare fists: a robber stood 100 to 4 a blow, and a player on a phone died tapping Strike; the
+    // main weapon now comes out by itself when a fight starts, on every device: tactics.js autoDraw; no "draw" hint)
     this.ctxNow = ctx;
     this.padNav.step(inp, this.lang(), !!this.c.ui && this.c.ui.mode === 'play');      // a card or choices up: the pad's d-pad, A and B are theirs
     this.padNav.talkLine(inp, g, locked);

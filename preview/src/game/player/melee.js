@@ -215,6 +215,7 @@ export class Melee {
     const h = this.h; const to = flat(a.pos(_a)).sub(flat(h.state.pos)); if (to.lengthSq() < 1e-4) return;
     const p = a.pos(_b).addScaledVector(to.normalize(), m);
     if (h.wallAhead(a.pos(_a), to, m)) return;
+    if (a.kind === 'mission' && h.tactics && h.game) { h.tactics.landAt(a.ref, p.sub(h.game.root.position)); return; }   // one place for a body to land (tactics.js landAt)
     const gy = h.world.heightAt(p, false); if (gy !== null) p.y = gy;
     a.setPos(p);
   }

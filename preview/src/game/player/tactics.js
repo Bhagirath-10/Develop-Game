@@ -255,16 +255,21 @@ export class Tactics {
         break;
       case 'circle': case 'reserve': this.circle(n, hero, dt, d, dir); break;
       case 'approach': {
+        // to his own spot at blow range round the hero (tick spreads the strikers' angles): they stop there, side by
+        // side round him, never on top of him or of each other
         const reach = K.reach - 0.25;
-        if (d > reach) g.sys.step(n, hero, dt, K.speed * (d > 5 ? 1 : 0.8), reach - 0.1);
-        else this.windup(n);
+        const a = T.atkA ?? Math.atan2(n.pos.x - hero.x, n.pos.z - hero.z);
+        const spot = flat(hero).add(V(Math.sin(a), 0, Math.cos(a)).multiplyScalar(reach - 0.1));
+        const off = flat(n.pos).distanceTo(spot);
+        if (off > 0.15 && d > 1.2) g.sys.step(n, this.roundTo(n, hero, a, d, reach - 0.1), dt, K.speed * (d > 5 ? 1 : 0.8), 0);
+        if (d <= reach + 0.3 && off < 1.2) this.windup(n);
         if (T.t <= -6) { this.release(n); this.toCircle(n); }        // cannot reach him (a wall, a fence): give the turn back
         break;
       }
       case 'windup': {
         const total = T.heavy ? D.heavyWindup : D.windup * (T.combo > 0 ? 0.7 : 1);
         T.warn = T.heavy ? 'heavy' : 'light'; T.warnK = Math.min(1, 1 - T.t / total);
-        if (d > K.reach + 0.2) g.sys.step(n, hero, dt, K.speed * 0.6, K.reach - 0.3);       // he steps in as he winds up
+        if (d > K.reach + 0.2) g.sys.step(n, hero, dt, K.speed * 0.6, K.reach - 0.2);       // he steps in as he winds up (to blow range, no closer)
         if (T.t <= 0) this.strike(n, d);
         break;
       }
@@ -281,7 +286,7 @@ export class Tactics {
       case 'dodge': {
         const k = Math.min(1, dt / Math.max(0.05, T.t + dt));
         const goal = n.pos.clone().addScaledVector(T.dodgeDir, T.dodgeLeft * k); T.dodgeLeft *= 1 - k;
-        g.sys.moveThing(n, g.onGround(goal)); n.speed = 3;
+        this.landAt(n, goal); n.speed = 3;
         if (T.t <= 0) this.toCircle(n);
         break;
       }
@@ -317,6 +322,17 @@ export class Tactics {
   }
   others(n) { return this.g.sys.foes().filter((m) => m !== n && m.task === 'fight_player' && (m.tac ? m.tac.band : (m.group || m.localId || m.hostileFor || 'all')) === n.tac.band); }
   toCircle(n) { const T = n.tac; T.state = 'circle'; T.t = 0; }
+  // the way to a spot at angle a, r m from the hero: round him (along a ring at his distance) while the spot is on the
+  // far side, never straight through him
+  roundTo(n, hero, a, d, r) {
+    const b = Math.atan2(n.pos.x - hero.x, n.pos.z - hero.z); const da = angDiff(a, b);
+    if (Math.abs(da) < 0.4) return flat(hero).add(V(Math.sin(a), 0, Math.cos(a)).multiplyScalar(r));
+    const step = b + Math.sign(da) * 0.6; const rr = Math.max(r + 1.2, Math.min(d, 3.4));      // (outside the strikers at blow range)
+    return flat(hero).add(V(Math.sin(step), 0, Math.cos(step)).multiplyScalar(rr));
+  }
+  // where a body lands after a knock-back (melee.knock) or a dodge (p in the mission's frame): the one function for it,
+  // so the body-separation work (ui10/solid) can put a safe-placement rule here
+  landAt(n, p) { const g = this.g; g.sys.moveThing(n, g.onGround(p.clone())); }
   release(n) { const T = n.tac; if (T && T.token) { T.token = false; T.tokenKind = null; } }
   turnFree(kind, n) {
     const D = this.D; const cap = kind === 'archers' ? D.archers : kind === 'riders' ? D.riders : D.attackers;
@@ -344,7 +360,7 @@ export class Tactics {
     const want = flat(hero).add(V(Math.sin(slot), 0, Math.cos(slot)).multiplyScalar(R));
     const gap = flat(n.pos).distanceTo(want);
     if (d < 1.6) g.sys.step(n, flat(n.pos).addScaledVector(dir, -2), dt, 1.6, 0);
-    else if (gap > 0.4) g.sys.step(n, want, dt, gap > 4 ? K.speed : 1.8, 0);
+    else if (gap > 0.4) g.sys.step(n, this.roundTo(n, hero, slot, d, R), dt, gap > 4 ? K.speed : 1.8, 0);
   }
   reposition(n, hero, dt, d, dir, to) {
     // away from the hero, a little to the side (round him, not into a wall)
@@ -578,6 +594,17 @@ export class Tactics {
         n.tac.token = true; n.tac.tokenKind = 'melee'; n.tac.waitT = 0; n.tac.state = 'approach'; n.tac.t = 0;
       }
     }
+    // ---- the strikers' own spots at blow range: spread round him at least 70 degrees apart (never stacked on one side)
+    const strikers = foes.filter((n) => n.tac.token && n.tac.tokenKind === 'melee' && !n.tac.mounted && ['approach', 'windup', 'strike', 'recover'].includes(n.tac.state));
+    if (strikers.length) {
+      const bear = (n) => Math.atan2(n.pos.x - hero.x, n.pos.z - hero.z);
+      strikers.sort((a, b) => bear(a) - bear(b));
+      const gap = Math.min(Math.PI * 2 / strikers.length, THREE.MathUtils.degToRad(70));
+      // keep each near his own bearing; push the next one round when two are too close
+      let prev = null;
+      for (const n of strikers) { let a = n.tac.atkA ?? bear(n); if (prev !== null && angDiff(a, prev) < gap) a = prev + gap; n.tac.atkA = Math.atan2(Math.sin(a), Math.cos(a)); prev = n.tac.atkA; }
+    }
+    for (const n of foes) if (!n.tac.token) n.tac.atkA = null;
     // ---- slots round the hero for those who wait: spread over the front (Easy) or the flanks and the back
     const waiting = melee.filter((n) => n.tac.state === 'circle');
     if (waiting.length) {
@@ -643,16 +670,19 @@ export class Tactics {
   frame(dt) {
     const h = this.h, g = this.g; if (!g) return;
     const foes = g.sys.foes().filter((n) => n.tac && n.tac.engaged && !n.down && n.task === 'fight_player');
-    const near = foes.some((n) => g.sceneOf(n.pos).distanceTo(h.state.pos) < 12);
+    // a fight: a man fighting him (tactics), or a mission's foe to defeat, within 12 m
+    const near = g.sys.foes().some((n) => n.obj && n.pickups === undefined && (n.tac ? n.tac.engaged : true) && g.sceneOf(n.pos).distanceTo(h.state.pos) < 12);
     this.autoDraw(near, foes.length > 0, dt);
     this.drawSigns(foes);
     for (const r of this.horses) { const sp = r.loose ? 0 : (r.n.tac && r.n.tac.hSpeed) || 0; animateHorse(r.H, sp, dt); if (r.n.tac) r.n.tac.hSpeed = 0; }
   }
-  // decision (a) of the owner: on touch and with a gamepad the main weapon comes out when a fight starts (a foe within
-  // 12 m), and goes back once it is over (4 s with nobody near); a weapon he chose himself is left in his hand
+  // decision (a) of the owner: on touch and with a gamepad (and, after a play-tester stood with bare fists before an
+  // armed groom, on the keyboard too) the main weapon comes out when a fight starts (a foe within 12 m), and goes back
+  // once it is over (4 s with nobody near); a weapon he chose himself is left in his hand, and one he put away himself
+  // in the fight stays away until it is over
   autoDraw(near, any, dt) {
-    const h = this.h, w = h.weapons, dev = h.input.device;
-    if (dev !== 'touch' && dev !== 'pad') { this.autoDrawn = null; return; }
+    const h = this.h, w = h.weapons;
+    if (this.declined) { if (!near) { this.calmT += dt; if (this.calmT > 4) { this.declined = false; this.calmT = 0; } } else this.calmT = 0; return; }
     const busy = h.mount.riding || h.mount.driving || h.moves.swim || h.carry.held || h.melee.practiceOnly || h.wheelOpen || h.bow.aiming || (this.g.inputLocked && this.g.inputLocked());
     if (near && !w.drawn && !busy) {
       const main = w.selected && w.selected !== 'bow' && w.selected !== 'fists' && w.carried(w.selected) ? w.selected : w.waist === 'sword' ? 'sword' : w.back !== 'bow' ? w.back : null;
@@ -660,6 +690,7 @@ export class Tactics {
       return;
     }
     if (this.autoDrawn) {
+      if (!w.drawn && near) { this.autoDrawn = null; this.declined = true; this.calmT = 0; this.log.push('auto_declined'); return; }
       if (!w.drawn || w.current !== this.autoDrawn) { this.autoDrawn = null; return; }
       this.calmT = any && near ? 0 : this.calmT + dt;
       if (this.calmT > 4 && !busy) { w.holster(); h.say('holstered', 1); this.log.push('auto_sheathe'); this.autoDrawn = null; }
