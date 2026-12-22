@@ -24,7 +24,7 @@ export const W = {
     horse_coming: 'Your horse is coming', horse_far: 'Horse too far', chariot_coming: 'Your chariot is coming', chariot_here: 'Chariot ready',
     gait_stop: 'Halt', gait_walk: 'Walk', gait_trot: 'Trot', gait_canter: 'Canter', gait_gallop: 'Gallop', horse_tired: 'Horse is tired',
     // fights
-    locked: 'Locked on', parry: 'Parry!', counter: 'Counter!', blocked: 'Blocked', guard_broken: 'Guard broken', out_of_breath: 'Out of breath',
+    locked: 'Locked on', parry: 'Parry!', counter: 'Counter!', blocked: 'Blocked', guard_broken: 'Guard broken', out_of_breath: 'Out of breath', spared_revered: 'You do not strike {name}.',
     yields: 'gives up', you_yield: 'You give up', spar_start: 'Practice bout: fists only', spar_won: 'You won',
     hero_down: 'Down! Get up', dhyana_empty: 'No focus left', marked: 'marked', lock_protected: 'Not a foe',
     // the talk menu (short rows)
@@ -66,7 +66,7 @@ export const W = {
     carrying_stone: 'हाथ में पत्थर', carrying_pot: 'हाथ में घड़ा', stone: 'पत्थर', pot: 'घड़ा', noise: 'आवाज़',
     horse_coming: 'घोड़ा आ रहा है', horse_far: 'घोड़ा बहुत दूर', chariot_coming: 'रथ आ रहा है', chariot_here: 'रथ तैयार',
     gait_stop: 'रुका', gait_walk: 'चाल', gait_trot: 'दुलकी', gait_canter: 'कदम', gait_gallop: 'सरपट', horse_tired: 'घोड़ा थका',
-    locked: 'लक्ष्य बँधा', parry: 'काटा!', counter: 'पलटवार!', blocked: 'रोका', guard_broken: 'रक्षा टूटी', out_of_breath: 'साँस फूली',
+    locked: 'लक्ष्य बँधा', parry: 'काटा!', counter: 'पलटवार!', blocked: 'रोका', guard_broken: 'रक्षा टूटी', spared_revered: 'आप {name} पर हाथ नहीं उठाते।', out_of_breath: 'साँस फूली',
     yields: 'हार मानता है', you_yield: 'आपने हार मानी', spar_start: 'अभ्यास: केवल मुक्के', spar_won: 'आप जीते',
     hero_down: 'गिरे! उठिए', dhyana_empty: 'ध्यान खत्म', marked: 'चिह्नित', lock_protected: 'शत्रु नहीं',
     m_talk: 'बात', m_greet: 'नमस्कार', m_directions: 'रास्ता पूछें', m_news: 'समाचार', m_alms: 'दान दें', m_intimidate: 'धमकाएँ',

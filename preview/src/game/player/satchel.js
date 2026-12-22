@@ -119,7 +119,8 @@ export class Carry {
       for (const a of h.actorsNear(next, 0.9)) { const c = a.pos(V()).add(V(0, 1.2, 0)); if (c.distanceTo(next) < 0.6) { hit = a; break; } }
       const gy = h.world.heightAt(next, false);
       if (hit || (gy !== null && next.y <= gy + 0.05) || f.age > 5) {
-        if (hit) { if (h.melee.isFoe(hit) && hit.kind === 'mission') h.game.sys.damage(hit.ref, 6, true, false); h.melee.react(hit, 'flinch', 0.5); }
+        if (hit && hit.revered) h.melee.spared(hit);
+        else if (hit) { if (h.melee.isFoe(hit) && hit.kind === 'mission') h.game.sys.damage(hit.ref, 6, true, false); h.melee.react(hit, 'flinch', 0.5); }
         const land = hit ? hit.pos(V()) : next.setY(gy ?? next.y);
         h.scene.remove(f.mesh); this.flying.splice(this.flying.indexOf(f), 1);
         // a pot breaks; a stone lies where it fell

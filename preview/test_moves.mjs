@@ -201,6 +201,16 @@ async function run(name, opts) {
     await frames(4);
     const w1 = (await E(() => window.__preview.hero.walkers())).find((w) => w.name === who);
     check('G: shove the person in front (he steps back, says something)', s.acts.shove >= 1 && w1.dist > w0.dist + 0.3, { before: w0, after: w1, line: s.line, log: s.actLog });
+    // Krishna, an elder or a queen (actors.js REVERED): the same man under such an id is neither shoved nor struck, and it costs nothing
+    if (await E(() => window.__preview.hero.goToWalker(0, 1.0))) {
+      await frames(3);
+      const rv = await E(async () => { const h = window.__preview.hero._h, a = h.actorsNear(h.state.pos, 1.8).find((x) => x.kind === 'walker'); if (!a) return null; const c = a.ref.c; a.ref.c = { ...c, id: 'krishna' };
+        const p0 = a.pos().clone(), d0 = h.dharma(), n = { shove: h.acts.counts.shove, log: h.melee.log.length };
+        h.acts.shoveT = 0; const shoved = h.acts.shove(a); h.state.yaw = Math.atan2(p0.x - h.state.pos.x, p0.z - h.state.pos.z);
+        const landed = h.melee.resolve({ kind: 'light', move: 'jab', weapon: 'fists' }); const log = h.melee.log.slice(n.log);
+        a.ref.c = c; return { revered: true, shoved, landed, log, toast: h.lastToast, moved: a.pos().distanceTo(p0), dharma: h.dharma() - d0 }; });
+      check('Krishna and the elders cannot be shoved or struck; it costs nothing', rv && !rv.shoved && !rv.landed && rv.moved < 0.05 && rv.dharma === 0 && rv.log.some((l) => /^spared/.test(l)) && !rv.log.some((l) => /^innocent/.test(l)), rv);
+    }
   }
   const who2 = await E(() => window.__preview.hero.goToWalker(2, 1.3)); await frames(3);
   const sh0 = (await S()).acts.shove;

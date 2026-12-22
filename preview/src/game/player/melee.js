@@ -165,6 +165,7 @@ export class Melee {
       const to = flat(a.pos(_a)).sub(flat(h.state.pos)); const d = to.length(); if (d > reach) continue;
       const cos = d > 0.05 ? to.normalize().dot(fwd) : 1;
       if (cos < (wide ? 0.2 : 0.55) && a !== this.lock) continue;
+      if (a.revered) { this.spared(a); continue; }
       hits.push({ a, d });
     }
     hits.sort((x, y) => (x.a === this.lock ? -1 : 0) - (y.a === this.lock ? -1 : 0) || x.d - y.d);
@@ -210,6 +211,11 @@ export class Melee {
     if (h.wallAhead(a.pos(_a), to, m)) return;
     const gy = h.world.heightAt(p, false); if (gy !== null) p.y = gy;
     a.setPos(p);
+  }
+  // Krishna, an elder, a queen (actors.js REVERED): the hand stops, nothing happens to them, a line says so now and then
+  spared(a) {
+    if (this.now() - (this.sparedT ?? -99) > 4) { this.sparedT = this.now(); this.h.toast(this.h.w('spared_revered').replace('{name}', a.name()), 1.8); }
+    this.log.push('spared ' + a.name());
   }
   strikeInnocent(a) {
     // townsfolk and the mission's people who do not fight are not foes (doc 08 C7.4): they flinch and step back;
