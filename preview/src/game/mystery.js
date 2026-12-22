@@ -20,6 +20,7 @@ import { audio } from '../audio/audio.js';
 import { RQ } from '../render/quality.js';
 import { MYSTERIES, inHours, mistDay, readFound } from './mystery_spots.js';
 import { mw, mwOf } from './mystery_words.js';
+import { burns } from '../render/burning.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const _a = V(), _b = V(), _c = V(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = V(1, 1, 1), _e = new THREE.Euler();
@@ -263,7 +264,7 @@ class Lamp extends Thing {
     g.add(streak); this.streak = streak;
     this.flame = flame; this.halo = halo; this.k = 0; this.fade = 1;
     this.a = m.local(def.at, WATER_Y); this.b = m.local(def.to, WATER_Y);
-    this.add(g); this.place(0);
+    this.add(burns(g, 'hand')); this.place(0);
   }
   place(dt) {
     this.k = (this.k + dt / 130) % 1;
