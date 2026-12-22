@@ -5,6 +5,8 @@ import { UI, NAMES, ITEMS, SKILLS, ORGS } from './text.js';
 import { startCard, renderFail } from './mission_card.js';     // the start card with minutes, the fail card that teaches
 import { NAMES_PLAIN } from './names_plain.js';      // names for ids that read badly
 import { nameHi } from './names_hi.js';
+import { ITEM_NAMES } from './item_names.js';      // what missions give and have carried
+import { ITEM } from './player/words.js';
 import { keyCap, inputMode } from '../ui/padmode.js';
 import { subtitlePages, shortObjective } from './subpages.js';      // a long hint in pages, a long objective's last sentence
 
@@ -55,7 +57,7 @@ export class Hud {
   // (the roster id without its one-letter group, s_ servants, a_ ambient, o_ office, x_ extras: npc_s_old_chamberlain is
   // "Old chamberlain", not "S old chamberlain")
   name(id) { const n = NAMES[id]; return n ? (n[this.lang] ?? n.en) : (NAMES_PLAIN[id] && NAMES_PLAIN[id][this.lang]) || (this.lang === 'hi' && nameHi(id)) || (id || '').replace(/^(?:npc_|p_)(?:[a-z]_)*/, '').replace(/_(?:k|p|ip)$/, '').replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase()); }   // (no name of his own: from the id, in Hindi word by word, names_hi.js)
-  item(id) { const n = ITEMS[id]; return n ? (n[this.lang] ?? n.en) : id; }
+  item(id) { const n = ITEMS[id] || ITEM_NAMES[id] || ITEM[id]; return n ? (n[this.lang] ?? n.en) : id; }
   setLang(l) {
     this.lang = l; document.documentElement.lang = l; this.root.classList.toggle('hi', l === 'hi');
     if (l === 'hi') loadDevanagari();
@@ -187,14 +189,11 @@ export class Hud {
       st ? `<div><span>${esc(this.t('standing'))}</span><b>${st}</b></div>` : '',
       (r.items || []).length ? `<div><span>${esc(this.t('items'))}</span><b>${r.items.map((i) => esc(this.item(i))).join(', ')}</b></div>` : '',
       `<div><span>${esc(this.t('time'))}</span><b>${fmtTime(result.seconds)}</b></div>`,
-      result.outcome ? `<div><span>${esc(this.t('outcome'))}</span><b>${esc(result.outcome.replace(/_/g, ' '))}</b></div>` : '',
     ].join('');
-    const unl = (r.unlocks || []).map((u) => `<span>${esc(u.replace(':', ': ').replace(/_/g, ' '))}</span>`).join('');
     this.screen.className = 'g-screen on pass';
     this.screen.innerHTML = `<div class="box"><h1>${esc(this.t('mission_passed'))}</h1><h2>${esc(text(def.title))}</h2>` +
       `<h3>${esc(this.t('medals'))} ${result.medals.length} / ${(def.medals || []).length}</h3><ul class="medals">${medals}</ul>` +
       `<h3>${esc(this.t('rewards'))}</h3><div class="rewards">${rows}</div>` +
-      (unl ? `<h3>${esc(this.t('unlocked'))}</h3><div class="unlocks">${unl}</div>` : '') +
       `<div class="btns"></div></div>`;
     const b = el('button', 'g-btn continue', this.screen.querySelector('.btns'), esc(this.t('cont'))); b.type = 'button'; b.dataset.action = 'continue';
     b.addEventListener('click', onContinue);

@@ -150,14 +150,19 @@ export class Patra {
     if (h.melee.lock || (h.bow && (h.bow.aiming || h.bow.focus)) || (this.g?.heat?.level || 0) >= 2) return true;
     const me = h.state.pos; return h.melee.foes().some((a) => a.pos(_p).distanceTo(me) < 15);
   }
+  // (heard from the first frame: a mission passed before any letter was due was missed, and its letter came minutes late)
+  hear() {
+    const g = this.g; if (!g || !g.bus || this.busOn === g.bus) return;
+    this.busOn = g.bus; g.bus.on('MissionEnded', (e) => { if (e && e.passed) this.beat = true; });
+  }
   check(force = false) {
     const g = this.g; if (!g) return null;
+    this.hear();
     // a letter about an errand already done (the bows carried) is no longer "new": it waits read, with no badge
     if (this.st.got.some((r) => !r.read)) { const s = this.storyNow(); for (const r of this.st.got) { if (r.read) continue; const L = LETTERS.find((x) => x.id === r.id); let d = false; try { d = !!(L && L.done && L.done(s)); } catch { d = false; } if (d) r.read = true; } }
     const list = this.due(); if (!list.length) return null;
     if (this.prime) { this.prime = false; for (const L of list) this.st.skipped.push(L.id); return null; }
     const now = performance.now() / 1000;
-    if (g.bus && this.busOn !== g.bus) { this.busOn = g.bus; g.bus.on('MissionEnded', (e) => { if (e && e.passed) this.beat = true; }); }
     const news = this.beat || (this.lastCh != null && g.progress.chapter !== this.lastCh);
     if (!force && (!this.quiet() || (!news && now - this.lastAt < GAP_S) || (!news && g.offers && !g.offers.may('letter')))) return null;
     return this.deliver(list[0]);
@@ -419,6 +424,7 @@ export class Patra {
     // a pause menu, a cutscene or a choice takes the screen: the panel closes
     if (this.open && ((ui && ui.mode !== 'play') || (g && g.inputLocked && g.inputLocked()))) this.show(false);
     const on = !h.wheelOpen; if (this.btnOn !== on) { this.btnOn = on; this.btn.classList.toggle('on', on); }
+    this.hear();
     this.acc += dt; if (this.acc < 1) return; this.acc = 0;
     if (!g || g.coldOpen) return;                 // no letters at the camp gate of the cold open
     this.check();

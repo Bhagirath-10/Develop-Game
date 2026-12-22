@@ -27,8 +27,12 @@ export function drawIcon(ctx, kind, s = 1, extra = {}) {
     ctx.fillStyle = '#ffd36e'; ctx.strokeStyle = dark; ctx.lineWidth = 2.5;
     ctx.beginPath(); ctx.moveTo(0, -11); ctx.lineTo(8, 9); ctx.lineTo(0, 4.5); ctx.lineTo(-8, 9); ctx.closePath(); ctx.stroke(); ctx.fill();
   } else if (kind === 'giver') {
-    ctx.fillStyle = '#e3a72f'; ctx.strokeStyle = dark; ctx.lineWidth = 2.5; ctx.fillRect(-10, -10, 20, 20); ctx.strokeRect(-10, -10, 20, 20);
-    ctx.fillStyle = '#fff8e6'; ctx.font = 'bold 14px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(extra.letter || 'A', 0, 1);
+    // in the colour and the shape of the hero whose mission it is (heroes.js): gold square, green circle, blue diamond
+    const own = extra.color && extra.color[0] === '#';
+    ctx.fillStyle = own ? extra.color : '#e3a72f'; ctx.strokeStyle = dark; ctx.lineWidth = 2.5; ctx.beginPath();
+    if (extra.shape === 'circle') ctx.arc(0, 0, 11, 0, Math.PI * 2); else if (extra.shape === 'diamond') { ctx.moveTo(0, -13.5); ctx.lineTo(13.5, 0); ctx.lineTo(0, 13.5); ctx.lineTo(-13.5, 0); ctx.closePath(); } else ctx.rect(-10, -10, 20, 20);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = extra.color === '#ffffff' ? dark : '#fff8e6'; ctx.font = 'bold 14px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(extra.letter || 'A', 0, 1);
   } else if (kind === 'side') {
     // side work (doc 02 B4): a blue square with the giver's letter
     ctx.fillStyle = '#4f8fe0'; ctx.strokeStyle = dark; ctx.lineWidth = 2.5; ctx.fillRect(-8.5, -8.5, 17, 17); ctx.strokeRect(-8.5, -8.5, 17, 17);
@@ -275,7 +279,7 @@ export class PauseMap {
     if (this.labels) {
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       const serif = lang === 'hi' ? '"Tiro Devanagari Hindi", "Noto Serif Devanagari", FreeSerif, serif' : 'Georgia, "Noto Serif", "Times New Roman", serif';
-      if (s < 420 && s >= 24) for (const r of D.regions) {
+      if (s < 420 && s >= (this.ml ? 60 : 24)) for (const r of D.regions) {
         if (r.map !== 'heartland') continue;
         const [cx, cy] = this.toScreen((r.bbox[0] + r.bbox[2]) / 2, (r.bbox[1] + r.bbox[3]) / 2);
         const open = (r.chapter || 1) <= chapter; const nm = (r.name[lang] || r.name.en);

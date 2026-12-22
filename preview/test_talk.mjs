@@ -46,9 +46,10 @@ async function run(name, opts) {
   const frames = async (k) => { const f0 = await E(() => window.__preview.frames); await page.waitForFunction((f) => window.__preview.frames >= f, f0 + k, { timeout: 240000 }); };
   const S = () => E(() => window.__preview.hero.state());
   const I = () => E(() => window.__preview.hero.talk.info());
-  const until = async (what, fn, ms = 60000) => {
+  const until = async (what, fn, ms = 60000, why = null) => {
+    // (at least 80 frames: a slow runner draws ten in two minutes, and the people of a place come a few in a frame)
     const end = Date.now() + ms;
-    for (;;) { let s = null; try { s = await fn(); } catch { s = null; } if (s) return s; if (Date.now() > end) { check(what, false); return null; } await frames(1); }
+    for (let n = 0; ; n++) { let s = null; try { s = await fn(); } catch { s = null; } if (s) return s; if (Date.now() > end && n >= 80) { check(what, false, why && await why()); return null; } await frames(1); }
   };
   const shot = async (file) => { await frames(2); await page.screenshot({ path: path.join(OUT, `${name}_${file}.png`) }); step('picture ' + file); };
   const key = async (k) => { await page.keyboard.press(k); await frames(2); };
@@ -82,9 +83,12 @@ async function run(name, opts) {
   step('one control');
   const who = await E(() => window.__preview.hero.goToWalker(1)); await frames(4);
   const one = await until('the hero by a person: the context is talk', async () => { const s = await S(); return s.context === 'talk' ? s : null; });
-  const ctl = await E(() => { const b = document.querySelector('#hero-ui .hc-btn[data-hc="context"]'); const pr = document.querySelector('.g-prompt'); const dp = document.querySelector('#hero-ui .hc-prompt');
+  const readCtl = () => E(() => { const b = document.querySelector('#hero-ui .hc-btn[data-hc="context"]'); const pr = document.querySelector('.g-prompt'); const dp = document.querySelector('#hero-ui .hc-prompt');
     const vis = (e) => !!e && getComputedStyle(e).display !== 'none' && e.offsetWidth > 0;
     return { btn: vis(b) ? b.textContent.trim() : null, prompt: vis(pr) ? pr.textContent.trim() : null, desk: vis(dp) ? dp.textContent.trim() : null }; });
+  // (the prompt comes a frame or more after the context: seconds on a slow runner; one frame more shows a second control)
+  await until('a control to talk is shown', async () => { const c = await readCtl(); return c.btn || c.prompt || c.desk ? c : null; });
+  await frames(2); const ctl = await readCtl();
   if (touch) check('phone: one control to talk (the Talk button, no second prompt)', ctl.btn === 'Talk' && !ctl.prompt && !ctl.desk, ctl);
   else check('desktop: one prompt "E Talk: name", the same word as the button', !!one && ((ctl.prompt && /Talk: /.test(ctl.prompt)) ? 1 : 0) + ((ctl.desk && /Talk/.test(ctl.desk)) ? 1 : 0) === 1 && !/Greet|Namaskara|Interact/.test((ctl.prompt || '') + (ctl.desk || '')), ctl);
 
@@ -118,7 +122,7 @@ async function run(name, opts) {
   await shot('greet');
   step('ask the way');
   await talkTo('m_directions'); s = await S();
-  check('Ask → Way: metres and a direction', /\d+ ?(m|metres|मीटर|मी)\b|\d+ ?(m|मी)\s/.test(s.line || ''), s.line);
+  check('Ask → Way: paces and a direction', /\d+ ?(paces|कदम)( |$)/.test(s.line || ''), s.line);
   step('ask for news');
   await talkTo('m_news'); s = await S();
   check('Ask → News: an answer', !!s.line && !s.menu, s.line);
@@ -207,7 +211,7 @@ async function run(name, opts) {
   if (km) {
     // to the market lane: the stalls are built and their keepers come (economy.js), then to the horse trader
     await E((k) => { window.__preview.teleportKm(k.x + 0.02, k.y); window.__preview.face(270); }, km);
-    await until('the stalls and their keepers', () => E(() => { const st = window.__preview.econ.state(); return st.built && st.keepers.every((k) => k.keeper && k.loaded); }), 120000);
+    await until('the stalls and their keepers', () => E(() => { const st = window.__preview.econ.state(); return st.built && st.keepers.every((k) => k.keeper && k.loaded); }), 120000, () => E(() => window.__preview.econ.state()));
     await E(() => window.__preview.econ.goTo('horse')); await frames(4);
     await until('the horse trader is at his stall', () => E(() => { const e = window.__preview.game._game.economy; return !!e.keeperUp(e.stalls.find((x) => x.id === 'horse')); }), 90000);
     await E(() => { const h = window.__preview.hero._h; const g = window.__preview.game._game; const s0 = g.economy.stalls.find((x) => x.id === 'horse'); const n = g.economy.keeperUp(s0); if (n) h.social.openMenu(h.actorFor('mission', n)); });

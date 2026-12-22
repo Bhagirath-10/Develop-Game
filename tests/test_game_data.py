@@ -5,7 +5,8 @@ characters and places named by missions are checked against them: npc_<roster id
 in game/world/locations.json when that file exists; the replay field follows doc 02 B11 (one-time choices are
 never replayable); story missions by hero stay within 3 points of 40 / 30 / 30 (doc 16 MC4); a story mission's
 length is at most 12 minutes with at most about 3 minutes between retry points (doc 18 MS4); fail_tips name the mission's own fails (MS3);
-a remembered choice names payoffs that a later mission defines at one of its stages, and every payoff is named (CE2)."""
+a remembered choice names payoffs that a later mission defines at one of its stages, and every payoff is named (CE2);
+an army block (wave 8) names only stages of its mission."""
 import json, os, re, sys
 from jsonschema import Draft202012Validator
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); G = os.path.join(REPO, 'game')
@@ -92,6 +93,10 @@ for f in sorted(os.listdir(mdir)):
             arrows = p.get('arrows', p.get('max_shots'))
             if o['type'] == 'hit_targets' and isinstance(arrows, (int, float)):
                 check(arrows >= o.get('count', 1), '%s: hit_targets %s has at least count (%d) arrows' % (f, o['id'], o.get('count', 1)))
+    # armies on the field (wave 8, preview/src/game/army.js): the stages an army block names are stages of the mission
+    if m.get('army'):
+        bad_st = sorted(set(m['army'].get('stages', {})) - set(stages))
+        check(not bad_st, '%s: the army block names only stages of the mission' % f + ('' if not bad_st else ' (unknown: %s)' % ', '.join(bad_st)))
     if locations is not None:
         locs = {v for k, v in walk(m) if isinstance(v, str) and re.fullmatch(r'loc_[a-z0-9_]+', v)}
         missing = sorted(locs - locations)

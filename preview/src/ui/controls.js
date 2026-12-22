@@ -128,13 +128,15 @@ body.hero-touch .hc-prompt { display: none !important; }
 body.hero-touch #hero-ui kbd, body.hero-touch #game-ui kbd { display: none !important; }
 body:not(.hero-touch) .hc-wpn .ic { display: block; }
 body.hero-touch .hc-row { min-height: 46px; }
-.hc-btn { position: fixed; transform: translate(-50%, -50%); width: var(--s, 60px); height: var(--s, 60px); border-radius: 50%; border: 1px solid var(--hud-line); background: rgba(14,11,8,0.5); color: var(--hud-ink);
-  display: none; flex-direction: column; align-items: center; justify-content: center; font: 600 10px/1.05 inherit; pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; opacity: var(--bo, max(var(--touch-op, 0.6), 0.72)); padding: 0; box-sizing: border-box; }
-.hc-btn.on { display: flex; } .hc-btn.down, .hc-btn.lit { background: var(--hud-gold); color: #1b140d; border-color: var(--hud-gold); opacity: 1; } .hc-btn svg { width: 44%; height: 44%; margin-bottom: 1px; }
-.hc-btn.big { font-size: 11px; border-color: rgba(227,173,74,0.75); } .hc-btn.big svg { width: 40%; height: 40%; }
-.hc-btn[data-hc="context"] { font-size: 11px; border-color: rgba(227,173,74,0.75); } .hc-btn[data-hc="context"] svg { width: 38%; height: 38%; }
+/* see-through by its colours (--op), not by 'opacity': that makes each button a picture of its own on the graphics chip, ten
+   a frame on a phone, and where the driver used one again too early a button showed parts of its neighbour */
+.hc-btn { --op: var(--bo, max(var(--touch-op, 0.6), 0.72)); position: fixed; transform: translate(-50%, -50%); width: var(--s, 60px); height: var(--s, 60px); border-radius: 50%; border: 1px solid rgba(255,244,222,calc(var(--op) * 0.22)); background: rgba(14,11,8,calc(var(--op) * 0.5)); color: rgba(246,238,221,var(--op));
+  display: none; flex-direction: column; align-items: center; justify-content: center; font: 600 10px/1.05 inherit; pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; padding: 0; box-sizing: border-box; }
+.hc-btn.on { display: flex; } .hc-btn.down, .hc-btn.lit { background: var(--hud-gold); color: #1b140d; border-color: var(--hud-gold); } .hc-btn svg { width: 44%; height: 44%; margin-bottom: 1px; }
+.hc-btn.big { font-size: 11px; border-color: rgba(227,173,74,calc(var(--op) * 0.75)); } .hc-btn.big svg { width: 40%; height: 40%; }
+.hc-btn[data-hc="context"] { font-size: 11px; border-color: rgba(227,173,74,calc(var(--op) * 0.75)); } .hc-btn[data-hc="context"] svg { width: 38%; height: 38%; }
 #hero-ui.hi .hc-btn { font-size: 12px; line-height: 1.15; } #hero-ui.hi .hc-btn small { font-size: 11px; }
-.hc-touch.swap .hc-btn.on { animation: hcswap 0.15s; } @keyframes hcswap { from { opacity: 0.2; } }
+.hc-touch.swap .hc-btn.on { animation: hcswap 0.15s; } @keyframes hcswap { from { color: rgba(246,238,221,0.15); background: rgba(14,11,8,0.1); } }
 .hc-safe { position: fixed; left: 0; top: 0; width: 0; height: 0; visibility: hidden; pointer-events: none; padding: var(--safe-t, 0px) var(--safe-r, 0px) var(--safe-b, 0px) var(--safe-l, 0px); }
 .hc-btn.ico svg { width: 52%; height: 52%; margin: 0; } .hc-btn.ico > span:not(.q):not(.pt-badge) { display: none; }
 .hc-btn small { font-size: 9px; font-weight: 400; opacity: 0.85; }
@@ -142,8 +144,8 @@ body.hero-touch .hc-row { min-height: 46px; }
 .hc-btn .q { position: absolute; right: -3px; bottom: -3px; min-width: 18px; height: 18px; border-radius: 9px; background: var(--hud-ink); color: #1b140d; font: 700 11px/18px system-ui; text-align: center; }
 .hc-btn .dot { position: absolute; right: 2px; top: 2px; width: 10px; height: 10px; border-radius: 50%; background: #e2553a; display: none; }
 .hc-btn.badge .dot { display: block; }
-.hc-stick { position: fixed; width: ${STICK_R * 2}px; height: ${STICK_R * 2}px; margin: -${STICK_R}px 0 0 -${STICK_R}px; border-radius: 50%; border: 1px solid rgba(255,244,222,0.3); background: rgba(14,11,8,0.18); pointer-events: none; opacity: var(--touch-op, 0.6); box-sizing: border-box; }
-.hc-stick i { position: absolute; left: 50%; top: 50%; width: 48px; height: 48px; margin: -24px 0 0 -24px; border-radius: 50%; background: rgba(255,244,222,0.5); }
+.hc-stick { position: fixed; width: ${STICK_R * 2}px; height: ${STICK_R * 2}px; margin: -${STICK_R}px 0 0 -${STICK_R}px; border-radius: 50%; border: 1px solid rgba(255,244,222,calc(var(--touch-op, 0.6) * 0.3)); background: rgba(14,11,8,calc(var(--touch-op, 0.6) * 0.18)); pointer-events: none; box-sizing: border-box; }
+.hc-stick i { position: absolute; left: 50%; top: 50%; width: 48px; height: 48px; margin: -24px 0 0 -24px; border-radius: 50%; background: rgba(255,244,222,calc(var(--touch-op, 0.6) * 0.5)); }
 .hc-stick.sprint { border-color: var(--hud-gold); } .hc-stick.sprint i { background: var(--hud-gold); }
 /* a menu with the screen (satchel, wheels, a stall, the Patra): the play HUD steps aside */
 body.hc-modal #minimap, body.hc-modal .ui-pausebtn, body.hc-modal #hero-ui .hc-bars, body.hc-modal #hero-ui .hc-status, body.hc-modal #hero-ui .hc-stick,
@@ -156,9 +158,10 @@ body.hc-menu #hero-ui .hc-stick { visibility: hidden; }
 // the hero, the player's own places from the layout editor); the top bar and its rail are placed here
 // the button names (data-hc) kept by the tests and the pad: [name, slot or bar]
 const BTN = [['attack', 'A'], ['second', 'B'], ['third', 'C'], ['dodge', 'D'], ['target', 'D'], ['context', 'X'], ['faster', 'B'], ['slower', 'D'],
-  ['weapon', 'top'], ['satchel', 'rail'], ['quick', 'rail'], ['whistle', 'rail'], ['more', 'rail'], ['view', 'tray']];
-const RAIL = ['satchel', 'quick', 'whistle', 'patra', 'more'];
-const TRAY = ['patra', 'view'];
+  ['weapon', 'top'], ['satchel', 'rail'], ['quick', 'rail'], ['whistle', 'rail'], ['more', 'rail'], ['view', 'tray'], ['heroes', 'tray']];
+// (the letters' leaf comes and goes with a letter: at the outer end, so that no other button moves under a finger)
+const RAIL = ['patra', 'heroes', 'satchel', 'quick', 'whistle', 'more'];
+const TRAY = ['patra', 'view', 'heroes'];       // (heroes: the hero wheel, heroes.js; on the rail where the screen is wide enough)
 const ACTION = ['attack', 'second', 'third', 'dodge', 'target', 'faster', 'slower', 'context'];
 // Settings > Tap, not hold (doc 18 HUD8, access.js): the held buttons as taps.  LATCH: a tap keeps it down until the
 // next tap (the guard, the bow's draw); DOUBLE: a double tap is the hold's own meaning (a hold still works as ever)
@@ -297,7 +300,7 @@ export class Controls {
     // the rail, right to left from the radar (the Patra's leaf joins it while a leaf waits unread)
     let x = G.railR;
     const btnOf = (n) => (n === 'patra' ? this.patraBtn() : this.btn[n]);
-    const rail = RAIL.filter((n) => L[n] && btnOf(n));
+    const rail = RAIL.filter((n) => L[n] && btnOf(n) && (n !== 'heroes' || G.W >= 740));
     for (let i = rail.length - 1; i >= 0; i--) { pos(btnOf(rail[i]), x - G.bt / 2, G.MT + G.rowH / 2, G.bt); x -= G.bt + GAP; }
     // the status ends where the rail begins
     const w = Math.max(80, Math.round(x + GAP - 8 - Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--st-l'))));
@@ -331,7 +334,7 @@ export class Controls {
     // the small "more" button opens the tray (the view button, the Patra); a mission's prompt is the context button
     if (act === 'more') { if (down) { this.trayOpen = !this.trayOpen; this.trayAt = performance.now(); this.trayN = 0; this.lastKey = ''; } return; }
     if (act === 'gprompt') { if (down && this.h.game) this.h.game.interact(); return; }
-    if (name === 'view' && down) { this.trayOpen = false; this.lastKey = ''; }
+    if ((name === 'view' || name === 'heroes') && down) { this.trayOpen = false; this.lastKey = ''; }
     if (access.taps && this.tapInstead(b, act, down)) return;
     const inp = this.h.input;
     if (down) inp.press('t:' + act); else inp.release('t:' + act);
@@ -506,22 +509,25 @@ export class Controls {
     // (a far one not in the top band: a witness's "Help! I saw it!" sat on the radar, and his subtitle says it too)
     bs.forEach((b, i) => { const e = this.bubbles.children[i]; let p = this.screen(b.a.head(_v).add(new THREE.Vector3(0, 0.45, 0))); if (p && inTopBand(p.y) && b.a.pos(new THREE.Vector3()).distanceTo(this.h.state.pos) > 6) p = null; e.style.display = p ? 'block' : 'none'; if (p) { e.style.left = p.x + 'px'; e.style.top = p.y + 'px'; } if (e.textContent !== b.text) e.textContent = b.text; });
     if (this.trayOpen) this.trayN = (this.trayN || 0) + 1;          // frames the tray has been drawn open
-    // the rest ten times a second
-    if (now - this.tick < 100) return; this.tick = now;
+    // the rest ten times a second; at once when what he does has changed (a pot picked up: a tap on Drop just after it was
+    // still Block when the labels had been renewed a moment before, and on a slow phone the next frame is far away; so
+    // with Stand up after he sat down, and the sneaking buttons)
+    const doing = `${h.ctxNow}|${h.moves.crouch}|${h.acts && h.acts.busy ? h.acts.busy.kind : ''}`;
+    if (now - this.tick < 100 && doing === this.doing) return; this.tick = now; this.doing = doing;
     this.hudMode.update(now);
     this.checkLatches();
     this.place();
     this.link();
     // a menu with the screen: the play HUD steps aside; the talk menu keeps the radar, the stick goes
     const bd = document.body.classList;
-    const modal = !!(h.satchelOpen || h.wheelOpen || h.shopOpen || (h.acts && h.acts.wheel.open) || (h.patra && h.patra.open));
+    const modal = !!(h.satchelOpen || h.wheelOpen || h.shopOpen || (h.acts && h.acts.wheel.open) || (h.patra && h.patra.open) || (h.game && h.game.heroes && h.game.heroes.wheel.open));
     if (bd.contains('hc-modal') !== modal) bd.toggle('hc-modal', modal);
     const menu = !!h.social.menu;
     if (bd.contains('hc-menu') !== (menu || modal)) bd.toggle('hc-menu', menu || modal);
     this.btn.weapon.classList.toggle('keep', !!h.wheelOpen);
     // the tray closes by itself after 5 s, and not before it has been on screen for some frames (a slow phone draws a
     // frame in a second or more: it was gone before a finger could reach it)
-    if (this.trayOpen && now - this.trayAt > 5000 && this.trayN > 12) { this.trayOpen = false; this.lastKey = ''; }
+    if (this.trayOpen && now - this.trayAt > 5000 && this.trayN > 40) { this.trayOpen = false; this.lastKey = ''; }
     const set = (k, v, on = true) => { const e = this.barEls[k]; e.style.display = on ? '' : 'none'; e.style.setProperty('--v', Math.max(0, Math.min(100, v)) + '%'); e.classList.toggle('low', v < 25); };
     set('prana', h.hp()); set('bala', h.moves.bala); set('dhyana', h.bow.dhyana);
     const horse = h.mount.horse; set('horse', horse ? horse.stamina : 0, !!(horse && h.mount.riding));

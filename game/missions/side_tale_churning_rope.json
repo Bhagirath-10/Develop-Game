@@ -213,8 +213,8 @@
           "radius_m": 4,
           "hud": {
             "key": "m.side_tale_churning_rope.o.catch_thief",
-            "en": "A boy from the other troupe runs off with a coil!",
-            "hi": "दूसरी मंडली का लड़का एक कुंडली लेकर भागा!"
+            "en": "Catch the boy who stole a coil!",
+            "hi": "रस्सी की कुंडली ले भागे लड़के को पकड़ो!"
           },
           "params": {
             "catch": true,
@@ -233,8 +233,8 @@
           },
           "reason": {
             "key": "m.side_tale_churning_rope.f.rope_lost",
-            "en": "Without the third coil the rope will not reach.",
-            "hi": "तीसरी कुंडली के बिना रस्सी नहीं पहुँचेगी।"
+            "en": "Two coils are too short.",
+            "hi": "तीसरी कुंडली के बिना रस्सी छोटी पड़ेगी।"
           }
         }
       ],
@@ -344,7 +344,7 @@
       "reason": {
         "key": "m.side_tale_churning_rope.f.hurt_innocent",
         "en": "You hurt the people you came to help.",
-        "hi": "तुमने उन्हीं को चोट दी जिनकी मदद करने आए थे।"
+        "hi": "तुमने उन्हीं को चोट दी जिनकी सहायता करने आए थे।"
       }
     }
   ],
@@ -419,7 +419,7 @@
           "text": {
             "key": "d.side_tale_churning_rope.c_boatman.3",
             "en": "Take three coils. We will see how it ends.",
-            "hi": "तीन गट्ठर ले लो। देखते हैं कैसे खत्म होता है।"
+            "hi": "तीन गट्ठर ले लो। देखते हैं कैसे समाप्त होता है।"
           }
         }
       ]

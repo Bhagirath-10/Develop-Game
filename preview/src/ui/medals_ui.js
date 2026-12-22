@@ -187,7 +187,7 @@ export class MedalsUi {
     const hc = g.c && g.c.heroControls, riding = !!(hc && (hc.mount.riding || hc.mount.driving));
     if (this.pending && !this.building) {
       const p = this.pending, after = p.why === 'pass';
-      p.t += dt;
+      if (after || !g.oneText || g.oneText.clear()) p.t += dt;          // (after a load: the time other texts stand or wait does not count)
       if (after && (u.mode !== 'play' || g.runner.busy || g.passShown || (g.oneText && g.oneText.horseFirst()))) p.t = p.still = 0;       // (the time counts from the first free moment)
       p.still = hc && hc.state.speed > 0.3 ? 0 : (p.still || 0) + dt;
       if (!after && p.t > NEXT_WAIT_S) this.pending = null;

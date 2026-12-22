@@ -132,7 +132,10 @@
             "hi": "नदी की सीढ़ियों पर जाओ।"
           },
           "location": "loc_hastina_steps",
-          "radius_m": 10
+          "radius_m": 10,
+          "params": {
+            "cut_to_m": 183
+          }
         },
         {
           "id": "cut_kusha",
@@ -157,13 +160,74 @@
           },
           "target": "obj_kusha",
           "location": "loc_raja_nivesana",
-          "radius_m": 5
+          "radius_m": 5,
+          "params": {
+            "cut_to_m": 183
+          }
         }
       ],
       "on_exit": [
         {
           "do": "stop_timer",
           "timer": "unseen"
+        }
+      ],
+      "next": "servants"
+    },
+    {
+      "id": "servants",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "obj_kings_servants",
+          "npc": "npc_x_kings_servant",
+          "model": "servant",
+          "location": "loc_hastina_steps"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "obj_kings_servants",
+          "task": "stand_guard"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_servants"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "servants_slip",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch18_the_old_kings_vow.o.servants_slip",
+            "en": "Get the kusha in past the servants.",
+            "hi": "सेवकों से बचाकर कुशा भीतर ले जाओ।"
+          },
+          "location": "loc_raja_nivesana",
+          "radius_m": 8,
+          "params": {
+            "watchers": [
+              "obj_kings_servants"
+            ],
+            "detect_meter_s": 2.0,
+            "seen_flag": "ch18.servants_seen"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "servants_seen",
+          "when": {
+            "type": "flag",
+            "flag": "ch18.servants_seen",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch18_the_old_kings_vow.f.servants_seen",
+            "en": "The servants saw the kusha.",
+            "hi": "सेवकों ने कुशा देख ली।"
+          }
         }
       ],
       "next": "beds"
@@ -408,6 +472,21 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_servants",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        {
+          "speaker": "npc_gandhari",
+          "text": {
+            "en": "He must not know. Not yet.",
+            "hi": "उन्हें पता न चले। अभी नहीं।"
+          },
+          "mood": "calm"
+        }
+      ]
     }
   ],
   "medals": [
@@ -477,5 +556,16 @@
       "kind": "design",
       "note": "Vasanti's errand and Gandhari's question are our invention. Nobody tells Yudhishthira of Bhima's words, as in the epic. ch18_the_old_kings_gifts follows."
     }
-  ]
+  ],
+  "fail_tips": {
+    "servants_seen": {
+      "en": "Wait until they look away.",
+      "hi": "उनके दूसरी ओर देखने तक रुको।"
+    },
+    "hurt_friend": {
+      "en": "Be gentle with the queen.",
+      "hi": "रानी के साथ कोमल रहो।"
+    }
+  },
+  "est_minutes": 5
 }

@@ -167,8 +167,8 @@ export class Economy {
       if (own && w.back !== wid && !w.horseCarries.includes(wid)) w.horseCarries.push(wid);
       if (!own) {
         w.horseCarries = w.horseCarries.filter((x) => x !== wid);
-        if (w.back === wid) { w.back = 'bow'; w.horseCarries = w.horseCarries.filter((x) => x !== 'bow'); }
-        if (w.selected === wid) { w.selected = sw ? 'sword' : 'fists'; w.drawn = false; }
+        if (w.back === wid) { w.back = w.own.length ? null : 'bow'; w.horseCarries = w.horseCarries.filter((x) => x !== 'bow'); }
+        if (w.selected === wid) { w.selected = w.main; w.drawn = false; }
       }
     }
     const sh = this.bestOf(k.shields, 'item_shield_hide', 'item_shield_studded');

@@ -380,7 +380,7 @@ async function run(name, opts) {
   await talkPick('m_directions');
   await frames(3);
   s = await S();
-  check('ask the way: metres and a direction', /\d+ ?(m|metres|मीटर|मी)\b|\d+ ?(m|मी)\s/.test(s.line || ''), s.line);
+  check('ask the way: how many paces and a direction', /\d+ (paces|कदम|क़दम) ?\S+/.test(s.line || ''), s.line);
   if (touch) await tapBtn('context'); else await key('KeyF');
   await until('the menu again', (x) => !!x.menu, 90000);
   const d1 = (await S()).dharma;
@@ -434,10 +434,20 @@ async function run(name, opts) {
   s = await until('thrown and landed', (x) => x.carryLog.some((l) => l.startsWith('landed')), 30000);
   check('throw it where the camera looks: it lands and makes a noise', !s.held && s.carryLog.some((l) => l.startsWith('landed')), s.carryLog);
   await E(() => window.__preview.hero.goToThing('pot')); await frames(3);
+  // the labels are renewed ten times a second.  Here they have "just been renewed" when he picks the pot up: the button must
+  // read Drop in that same frame all the same (two runs in GitHub's queue tapped it while it was still Block, and kept the pot)
+  if (touch) { for (let i = 0; i < 40 && !(await E(() => window.__preview.hero._h.ui.meaning.context === 'pick_up')); i++) await frames(1); await E(() => { window.__preview.hero._h.ui.tick = performance.now() + 600000; }); }
   if (touch) await tapBtn('context'); else await key('KeyF');
   await until('a pot in the hand', (x) => x.held === 'pot', 30000);
+  if (touch) { const m = await E(() => { const u = window.__preview.hero._h.ui, w = u.btn.second.innerText; const r = { second: u.meaning.second, word: w }; u.tick = 0; return r; }); check('phone: the pot in the hand, the button reads Drop in the same frame', m.second === 'drop', m); await frames(1); }
+  // (what lies under the finger and whether the game takes any button)
+  const look = () => E(() => { const w = window.__preview, g = w.game && w.game._game, b = document.querySelector('#hero-ui .hc-btn[data-hc="second"]'), r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, u = document.elementFromPoint(x, y);
+    return { word: b.innerText, on: b.classList.contains('on'), under: u && (u.dataset.hc || u.closest('.hc-btn')?.dataset.hc || u.id || u.className), locked: !!(g && g.inputLocked && g.inputLocked()), choice: !!(g && g.choice), ui: w.ui.mode(), body: document.body.className, crouch: w.hero.state().crouch }; });
+  const seen = [await look()];
   if (touch) await tapBtn('second'); else await key('KeyG');
+  seen.push(await look());
   s = await until('dropped', (x) => !x.held, 30000);
+  if (s.held) console.log('  the pot stays in the hand:', JSON.stringify([...seen, await look()]));
   check('drop it (G / Drop)', !s.held && s.carryLog.some((l) => l.startsWith('dropped')), s.carryLog);
 
   // ---------------------------------------------------------------- 12. performance with the controls on, and the Controls page

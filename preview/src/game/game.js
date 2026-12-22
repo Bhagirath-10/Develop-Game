@@ -8,6 +8,7 @@ import { Bus, MissionRunner, TriggerManager, MissionLog, flatM, textOf } from '.
 import { Hud } from './hud.js';
 import { HI, NAMES, ORGS } from './text.js';
 import { ArrowFlight, aimDirection, strawTarget, woodenBird, arrowMesh } from './archery.js';
+import { Army } from './army.js';            // whole armies on the field, few draw calls (army.js)
 import { MissionWorld, STAND_Y, ROYAL_PART } from './systems.js';
 import { cast, castFor } from './cast.js';
 import { BodySwap } from './swap.js';
@@ -22,6 +23,7 @@ import { Opening } from './opening.js';
 import { EndCards } from './endcards.js';
 import { Heat } from './player/heat.js';
 import { Campaign, CampaignTriggers, CHAIN, bandOf } from './campaign.js';
+import { accidental, clearLine } from './accident.js';             // an accident in a story fight is not an attack
 import { ProgressGuard } from './progress.js';          // the story never stalls: a watchdog over the campaign
 import { Activities } from './activities.js';
 import { Echoes } from './echoes.js';
@@ -105,7 +107,29 @@ class Game {
   heroF0() { return this.state.pos.clone().sub(this.root.position); }
   kmToF0(p) { return V((p.x - this.origin0.x) * 1000, 0, -(p.y - this.origin0.y) * 1000); }
   f0ToKm(v) { return { x: this.origin0.x + v.x / 1000, y: this.origin0.y - v.z / 1000 }; }
-  ground(v) { return this.world.heightAt(this.sceneOf(v), false) ?? (this.sys ? STAND_Y : null); }   // off the built tiles: the stand-in ground (systems.js)
+  // the ground a person stands on: the terrain, or a floor built on it up to 1.8 m higher (a hall's plinth, a raised
+  // court: a person put there by the terrain alone stood in the floor to the waist); off the built tiles the stand-in
+  // ground (systems.js).  Cached on a 25 cm grid (people walk every frame); the cache is dropped when the origin moves.
+  ground(v) {
+    const s = this.sceneOf(v); const t = this.world.heightAt(s, false);
+    if (t === null) return this.sys ? STAND_Y : null;
+    const o = this.world.origin; if (!this.floors || this.floorsAt !== o.x + ',' + o.y || this.floors.size > 6000) { this.floors = new Map(); this.floorsAt = o.x + ',' + o.y; }
+    // (a cell with no floor is looked at again after 15 s: a tile's floors may come in after its ground)
+    const k = Math.round(s.x * 4) + ',' + Math.round(s.z * 4); const now = performance.now(); const c = this.floors.get(k); let up = c && (c.up > 0 || now - c.t < 15000) ? c.up : undefined;
+    if (up === undefined) {
+      // the colliders of the tiles within 60 m: a building near a tile's edge belongs to the tile next door
+      up = 0; const km = this.world.toWorldKm(s); const cols = [];
+      for (const dx of [-0.06, 0, 0.06]) for (const dy of [-0.06, 0, 0.06]) { const e = this.world.tileAt(km.x + dx, km.y + dy); if (e && e.collider && !cols.includes(e.collider)) cols.push(e.collider); }
+      if (cols.length) {
+        const rc = this.floorRay || (this.floorRay = new THREE.Raycaster());
+        rc.set(V(s.x, t + 1.8, s.z), V(0, -1, 0)); rc.far = 1.85;
+        const h = rc.intersectObjects(cols, false)[0];
+        if (h && h.point.y > t + 0.04) up = h.point.y - t;
+      }
+      this.floors.set(k, { up, t: now });
+    }
+    return t + up;
+  }
   free(v, r = 3, room = 0.8) { return this.c.freeSpot(this.sceneOf(v), r, room).sub(this.root.position); }
   onGround(v) { const h = this.ground(v); if (h !== null) v.y = h; return v; }
 
@@ -163,6 +187,7 @@ class Game {
     this.sys = new MissionWorld(this); this.simT = 0; hideDriven(this); this.swap = new BodySwap(this);
     await this.sys.init();
     this.heat = new Heat(this);          // the wanted level and the town watch (player/heat.js)
+    this.army = new Army(this);          // a mission's armies on the field (army.js)
     openView(this);                      // put somewhere with a wall at his back: the camera turns to where it has room (openview.js)
     this.acting = new Acting(this);      // every person does what the scene says (acting.js)
     this.leavers = new Leavers(this); this.offers = new OfferClock();     // coming and going, one clock for offers (comings.js)
@@ -248,6 +273,10 @@ class Game {
     if (!base && at.location) base = this.rawLocation(at.location, depth + 1);
     if (!base && at.settlement) {
       for (const e of this.world.tiles.values()) for (const s of e.place.settlements || []) if (s.id === at.settlement) base = { x: e.tile.x + s.pos[0] / 1000, y: e.tile.y + s.pos[1] / 1000 };
+      // a town whose tile is not loaded (the big land's towns): the land's plan, else the regions' list - a mission, the
+      // map and the travel lost the place (null) and the mission could not be started
+      if (!base) { const t = this.world.land && this.world.land.spec && (this.world.land.spec.settlements || []).find((x) => x.id === at.settlement); if (t) base = { x: t.x, y: t.y }; }
+      if (!base && this.sys && this.sys.settlements && this.sys.settlements.has(at.settlement)) { const q = this.sys.settlements.get(at.settlement); base = { x: q[0], y: q[1] }; }
     }
     if (!base) return null;
     const o = Array.isArray(l.offset_m) ? l.offset_m : l.offset_m ? [l.offset_m.east ?? l.offset_m.x ?? 0, l.offset_m.north ?? l.offset_m.y ?? 0] : [0, 0];
@@ -972,7 +1001,7 @@ class Game {
       if (n.gone || !n.loaded) continue;
       const base = this.sceneOf(n.pos);
       for (const h of [0.95, 1.45]) out.push({ id: n.id, kind: 'npc', owner: 'npc:' + n.id, centre: base.clone().add(V(0, h, 0)), radius: 0.28, attach: n.obj,
-        onHit: (arrow) => { if (arrow.owner === 'player') { n.hurt = true; this.bus.emit('NpcHurt', { entityId: n.id, byPlayer: true }); } return true; } });
+        onHit: (arrow) => { if (arrow.owner === 'player' && !accidental(this, n.id, this.sys.isFoe(n), { x: arrow.vel ? arrow.vel.x : 0, z: arrow.vel ? arrow.vel.z : 0 })) { n.hurt = true; this.bus.emit('NpcHurt', { entityId: n.id, byPlayer: true }); } return true; } });     // (an arrow that strays in a story fight: accident.js)
     }
     return out;
   }
@@ -1169,6 +1198,7 @@ class Game {
     this.updatePickups();
     this.updateArchery(gdt);
     this.sys.update(gdt, (this.simT += gdt));
+    this.army.tick(gdt);
     if (this.jobs) this.jobs.tick(gdt);
     this.heat.update(gdt);
     if (this.echoes) this.echoes.tick(gdt);
@@ -1180,6 +1210,7 @@ class Game {
     if (this.endcards) this.endcards.tick(gdt);
     if (this.campaign) { this.campaign.tick(gdt); this.giverT = (this.giverT || 0) + gdt; if (this.giverT > 1) { this.giverT = 0; this.updateGivers(); } }
     if (this.progressGuard) this.progressGuard.tick(gdt);
+    clearLine(this, gdt);                 // the scene's people step out of the line of fire (accident.js)
   }
   updatePickups() {
     const p = this.spent; if (!p || !this.runner.ctx) return;
@@ -1473,6 +1504,7 @@ class Game {
     const g = this;
     return {
       heat: g.heat.testApi(),
+      army: () => g.army.testApi(),       // the armies on the field (army.js)
       acting: g.acting.testApi(),
       comings: { leavers: () => ({ ...g.leavers.counts, now: g.leavers.list.size }), offers: () => g.offers.state(), retire: (id) => g.leavers.retire(id) },
       card: missionCardTest(g),           // the start and fail cards (mission_card.js)
