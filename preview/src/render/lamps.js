@@ -102,7 +102,7 @@ export class LampField {
             float r = h < 0.09 ? mix(0.15, 0.045, h / 0.09) : h < 0.86 ? 0.021 + 0.012 * (1.0 - h) + 0.02 * exp(-pow((h - 0.66) * 34.0, 2.0)) + 0.012 * exp(-pow((h - 0.3) * 40.0, 2.0)) : h < 0.985 ? mix(0.03, 0.112, sqrt((h - 0.86) / 0.125)) : 0.0;
             float e = max(fwidth(x), 0.0005), a = (1.0 - smoothstep(r - e * 0.5, r + e * 0.5, x)) * min(1.0, r / e * 1.5) * vS.y; if (a <= 0.01) discard;
             float n = sqrt(max(0.0, 1.0 - min(1.0, x * x / max(r * r, 1e-5)))), far = (1.0 - h) * vS.x;
-            vec3 col = vec3(0.24, 0.13, 0.065) * (vec3(0.035, 0.05, 0.085) * (0.4 + 0.6 * n) + vec3(1.0, 0.47, 0.155) * level * (0.35 + 0.65 * n) * (h > 0.86 ? 0.35 : 0.75 / (0.35 + far * far * 1.6)));
+            vec3 col = vec3(0.24, 0.13, 0.065) * (vec3(0.035, 0.05, 0.085) * (0.4 + 0.6 * n) + vec3(0.42, 0.21, 0.08) * level * (0.35 + 0.65 * n) * (h > 0.86 ? 0.35 : 0.75 / (0.35 + far * far * 1.6)));
             gl_FragColor = vec4(col * a, a);
           } else {
             float r = length(vQ) / vK.y; if (r >= 1.0) discard;
