@@ -187,6 +187,36 @@
           }
         }
       ],
+      "next": "wind_turns"
+    },
+    {
+      "id": "wind_turns",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_prop", "id": "water_jars_1", "model": "water_jar_clay", "location": "loc_khandava_edge" },
+        { "do": "spawn_prop", "id": "water_jars_2", "model": "water_jar_clay", "location": "loc_khandava_edge" },
+        { "do": "spawn_prop", "id": "water_jars_3", "model": "water_jar_clay", "location": "loc_khandava_edge" },
+        { "do": "play_dialogue", "conversation": "c_wind" },
+        { "do": "start_timer", "timer": "wind_fast", "seconds": 60 }
+      ],
+      "objectives": [
+        {
+          "id": "fetch_water",
+          "type": "collect",
+          "hud": { "key": "m.ch06p.o.water", "en": "The wind turns! Bring water from the edge (3)", "hi": "हवा पलटी! किनारे से पानी लाओ (3)" },
+          "target": "obj_water_jars",
+          "count": 3
+        },
+        {
+          "id": "hold_fields",
+          "type": "defend",
+          "hud": { "key": "m.ch06p.o.hold", "en": "Keep the barley from catching", "hi": "जौ में आग न पकड़ने दो" },
+          "target": "obj_settlers_fields",
+          "time_limit_s": 50,
+          "params": { "singe_flag": "ch06.field_singed" }
+        }
+      ],
+      "on_exit": [ { "do": "stop_timer", "timer": "wind_fast" } ],
       "next": "run_north"
     },
     {
@@ -951,6 +981,21 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_wind",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_o_vishvaka",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch06p.wind.1",
+            "en": "The wind turns south! Water, before the second field goes!",
+            "hi": "हवा दक्षिण मुड़ी! पानी, दूसरा खेत जलने से पहले!"
+          }
+        }
+      ]
     }
   ],
   "medals": [
@@ -1015,6 +1060,14 @@
             ]
           }
         ]
+      }
+    },
+    {
+      "id": "quick_water",
+      "text": { "key": "m.ch06p.medal.water", "en": "Bring the water in 60 seconds", "hi": "60 सेकंड में पानी लाओ" },
+      "check": {
+        "type": "all",
+        "of": [ { "type": "objective_done", "objective": "fetch_water" }, { "type": "not", "of": [ { "type": "timer_expired", "timer": "wind_fast" } ] } ]
       }
     }
   ],

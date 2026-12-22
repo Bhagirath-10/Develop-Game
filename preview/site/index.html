@@ -12,7 +12,7 @@
   @font-face { font-family: "Tiro Devanagari Hindi"; src: url(fonts/tiro-devanagari-hindi.woff2) format("woff2"); font-weight: 400; font-style: normal; font-display: swap;
                unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09; }
   :root { --ink: #f4ead6; --dim: #c9b896; --panel: rgba(28, 20, 12, 0.72); --gold: #d9a441; }
-  html, body { margin: 0; height: 100%; overflow: hidden; background: #b9c4c9; font: 13px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #14100b; font: 13px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); }
   canvas#view { display: block; width: 100vw; height: 100vh; touch-action: none; cursor: grab; }
   canvas#view:active { cursor: grabbing; }
   .panel { position: fixed; background: var(--panel); border: 1px solid rgba(217, 164, 65, 0.35); border-radius: 6px; padding: 8px 10px; pointer-events: none; }
@@ -586,6 +586,9 @@
   #game-ui.cine .g-teaser { opacity: 0; }
   .g-chapter { position: fixed; left: 50%; top: 38%; transform: translate(-50%, -50%); text-align: center; opacity: 0; pointer-events: none; width: min(720px, 90vw); }
   .g-chapter.on { animation: gchap 7s forwards; }
+  /* a soft dark ground behind it (gold on bright sand could not be read), and the Next line under the top row waits */
+  .g-chapter::before { content: ""; position: absolute; inset: -34px -60px; z-index: -1; background: radial-gradient(closest-side, rgba(10, 6, 3, 0.62), rgba(10, 6, 3, 0.4) 55%, rgba(10, 6, 3, 0)); }
+  body:has(#game-ui .g-chapter.on) #game-ui .g-next { visibility: hidden; }
   .g-chapter small { font-size: 14px; letter-spacing: 0.4em; text-transform: uppercase; color: #e3a72f; text-shadow: 0 1px 6px #000; }
   .g-chapter h1 { margin: 8px 0 0; font: 600 52px/1.05 var(--serif); color: #fff; text-shadow: 0 3px 18px #000; }
   .g-chapter h2 { margin: 4px 0 0; font: 400 24px/1.2 "Tiro Devanagari Hindi", "Noto Sans Devanagari", serif; color: #f1d9a0; text-shadow: 0 2px 8px #000; }
@@ -808,7 +811,9 @@
   }
   /* touch: the subtitles between the stick and the action cluster; the mission prompt is the context button */
   body.hero-touch #game-ui .g-bottom { left: var(--zone-l, 20%); right: var(--zone-r, 30%); width: auto; transform: none; bottom: calc(8px + var(--sa-b, 0px)); }
-  body.hero-touch.hc-menu #game-ui .g-bottom { right: calc(var(--talk-w, 280px) + 20px); }
+  /* (the menu is 292 px wide where --talk-w is 260: a long line lay 28 px under it on a 640 px phone; the stick is away
+     while the menu is open, so the line has the whole left side) */
+  body.hero-touch.hc-menu #game-ui .g-bottom { left: calc(12px + var(--sa-l, 0px)); right: calc(max(var(--talk-w, 280px), 292px) + var(--sa-r, 0px) + 28px); }
   body.hero-touch #game-ui.cine .g-bottom { left: 8%; right: 8%; bottom: 10.5vh; }
   body.hero-touch #game-ui .g-prompt { display: none !important; }
   body.hero-touch #game-ui .g-choice { min-height: 44px; padding: 8px 14px; font-size: 14px; }

@@ -372,13 +372,16 @@ horse and the town after ch01. Pictures: `out/opening/`.
 | English / Hindi | `H` | — |
 | mission debug panel | `I` | — |
 
-Arrows fly with gravity and a little wind (fixed 1/120 s steps). The mission's people are the built characters
-of `game/characters/roster.json` (`PEOPLE` in `src/game/game.js`): Arjuna `arjuna`, Bhima `bhima`, Drona `drona`,
-Kripa `kripa`, Yudhishthira `yudhishthira`, Duryodhana `duryodhana`, the armoury master `o_armoury_master` (Shanku),
-and the Kaurava retainer, who has no roster entry of his own, is played by `o_bahu` (a Kaurava-side man at arms).
-Build them like any character (`python pipeline/char_build.py drona` ...). Only a person whose `.glb` is missing
-becomes a stand-in: another built body with other clothes colours, marked "stand-in" over the head.
-`.github/workflows/preview.yml` always adds these characters to the ones it builds.
+Arrows fly with gravity and a little wind (fixed 1/120 s steps).
+
+**Who plays whom** (`src/game/cast.js`): every person of `game/characters/roster.json` a mission names is played by his
+own built character. Everybody else (a guard, a groom, a potter's wife, a boy) is played by one of the 43 ordinary
+bodies of `game/characters/bodies.json`: by the words in the spawn's `model` and ids (`suits`), his sex and his age, a
+king only by the two royal ones, never by a named person's body, and never by the body that stands beside him already
+(or in other dyes). Which characters and tiles are built is counted from the game's data by `pipeline/cast_plan.py`
+(run it for the list with its reasons); `.github/workflows/page.yml` builds them and keeps what has not changed
+(`pipeline/page_build.py`). A character is read once and every person who wears it is a copy with his own bones and
+dyes (`src/people.js`); `test_cast.mjs` checks all of it.
 
 The people walk with collision: against the houses, walls and other solid parts of the town (the same tile collider
 the hero walks against), tree trunks, the target tree, each other and the hero; they slide along a wall or step
@@ -562,15 +565,17 @@ PHONE_SITE=/tmp/site_phone node test_download.mjs      # the whole plan played i
 
 - **First pack (in the APK)**: the page, the code, the fonts, every game data file; the shared ground and wall pictures;
   the tile under the start (`t_08_09`: the school of arms and the west gate, where the cold open is played) and every
-  tile whose two models are under 1 MB zipped (the town quarters `t_08_08`, `t_09_08` and the far places); the map
-  picture, placements and ground colours of every tile (the map and the radar show the whole world from the start);
+  tile beside it whose two models are under 0.45 MB zipped; the
+  placements and ground colours of every tile (the map and the radar show the whole world from the start);
   the hero and every person of the cold open and chapter 1 (`PEOPLE` in `src/game/game.js`, read by the script) and
-  one woman's body for stand-ins; the horse (chapter 1 lends one); the school's archery targets and weapon racks; the
+  three ordinary bodies (a soldier, a woman, an old man) who stand in for whoever is still to come; the horse (chapter 1 lends one); the school's archery targets and weapon racks; the
   bark and leaf pictures of the far trees. Measured on the current models: **about 14.5 MB as an APK** (estimated by
   the script from each file's zipped size; the workflow prints the real APK size and warns over 15 MB), down from 29 MB.
-- **Downloaded once (about 17 MB)**, two packs fetched in this order: `world` (the palace quarter `t_09_09` and the
-  fields west of the gate `t_07_09`, the near tree models, the other village props and the animals; 10.6 MB) and
-  `people` (every other character; 6.7 MB). Each zip is the same bytes for the same files (fixed times, sorted
+- **Downloaded once**, in this order: `town` (the other ordinary bodies: the crowd), `world` (the other tiles, the near
+  tree models, the other village props and the animals), `people1` (the persons who first appear in chapters 1 to 4),
+  `people2` (5 to 10), `people3` (11 to 18). A person whose own body is not in yet is shown by an ordinary body of his
+  age and sex and changes to his own while the player does not see him (`src/game/swap.js`). SIZES_HERE
+  Each zip is the same bytes for the same files (fixed times, sorted
   names), so its name, a hash, changes only when its files do. `assets/content.json` (for the page: which file is in
   which pack) and `assets/content.txt` (for the app: each pack's address, size and SHA-256) are written into the APK;
   `manifest.json` names the list (`content`), so the desktop page, which has none, never asks for it.

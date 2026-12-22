@@ -7,7 +7,7 @@
 //   armR / armL: [ux, uy, uz, fx, fy, fz, w]   legs: [thigh x, y, z, shin x, y, z, w] (the right leg; the left mirrors)
 //   blade: [x, y, z, w]                          spine: [twist (+ left), bend (+ forward), side]
 import * as THREE from 'three';
-import { crowd } from '../../render/crowd.js';
+import { crowd, holdBone } from '../../render/crowd.js';
 
 const _pq = new THREE.Quaternion(), _q = new THREE.Quaternion(), _oq = new THREE.Quaternion(), _wq = new THREE.Quaternion();
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _d = new THREE.Vector3(), _t = new THREE.Vector3();
@@ -21,41 +21,20 @@ function axes(obj) {
 }
 // a direction of the character's frame in the world
 function toWorld(out, x, y, z) { return out.set(0, 0, 0).addScaledVector(AX.right, x).addScaledVector(AX.up, y).addScaledVector(AX.fwd, z).normalize(); }
-// A pose turns a bone on from where the clip left it this frame.  A bone nothing wrote again since our last turn (a body
-// without clips: its walk cycle in code moves only some bones; a clip whose keys do not change) goes back to where it
-// was first: turned on from the turned place, a man struck six times bent over like a hinge.
-const posed = new Set();
-function base(b) {
-  const u = b._posed || (b._posed = { q: new THREE.Quaternion(), left: new THREE.Quaternion(), f: -1, rig: null });
-  u.rig = curRig; if (u.f === crowd.frame) return u;
-  if (u.f >= 0 && b.quaternion.equals(u.left)) { b.quaternion.copy(u.q); b.updateMatrixWorld(true); } else u.q.copy(b.quaternion);
-  u.f = crowd.frame; posed.add(b); return u;
-}
-let curRig = null;
-// once a frame: a bone posed before and not since, that no clip wrote either, back to its place (the pose is over)
-export function settlePoses() {
-  for (const b of posed) {
-    const u = b._posed; if (u.f === crowd.frame || (u.rig && skipped(u.rig))) continue;
-    if (b.quaternion.equals(u.left)) b.quaternion.copy(u.q);
-    u.f = -1; posed.delete(b);
-  }
-}
 // turn bone b so that its child c lies along the world direction dir (by w, 0..1)
 function aim(b, c, dir, w) {
   if (!b || !c || !b.parent || w <= 0.001) return;
-  const u = base(b);
   b.getWorldPosition(_a); c.getWorldPosition(_b);
   _d.subVectors(_b, _a); if (_d.lengthSq() < 1e-8) return; _d.normalize();
   _wq.setFromUnitVectors(_d, dir); if (w < 1) _wq.slerpQuaternions(ID, _wq, w);
   b.parent.getWorldQuaternion(_pq);
-  b.quaternion.premultiply(_q.copy(_pq).invert().multiply(_wq).multiply(_pq)); u.left.copy(b.quaternion);
+  b.quaternion.premultiply(_q.copy(_pq).invert().multiply(_wq).multiply(_pq));
   b.updateMatrixWorld(true);
 }
 function turnAbout(b, axis, angle) {
   if (!b || !b.parent || !angle) return;
-  const u = base(b);
   b.parent.getWorldQuaternion(_pq); _wq.setFromAxisAngle(axis, angle);
-  b.quaternion.premultiply(_q.copy(_pq).invert().multiply(_wq).multiply(_pq)); u.left.copy(b.quaternion); b.updateMatrixWorld(true);
+  b.quaternion.premultiply(_q.copy(_pq).invert().multiply(_wq).multiply(_pq)); b.updateMatrixWorld(true);
 }
 // a person not posed this frame (the phone tier's crowd skips far and unseen ones): leave him as he is
 export function skipped(rig) { return crowd.on && rig.lod && rig.lod.frame === crowd.frame && rig.lod.skipped; }
@@ -63,20 +42,23 @@ export function skipped(rig) { return crowd.on && rig.lod && rig.lod.frame === c
 // opts.blade: the mesh in the right hand (its +y is pointed along p.blade)
 export function applyPose(rig, obj, p, opts = {}) {
   if (!rig || !p) return;
-  const B = rig.bones; axes(obj); curRig = rig;
+  const B = rig.bones; axes(obj);
+  const hold = (n) => { if (B[n]) holdBone(rig, B[n]); };       // (its own turn, put back before the next frame: crowd.js)
   if (p.spine) {
     const [tw, bend, side] = p.spine;
     for (const [n, k] of [['DEF-spine.001', 0.3], ['DEF-spine.002', 0.35], ['DEF-spine.003', 0.35]]) {
-      turnAbout(B[n], AX.up, (tw || 0) * k); turnAbout(B[n], AX.right, (bend || 0) * k); turnAbout(B[n], AX.fwd, (side || 0) * k);
+      hold(n); turnAbout(B[n], AX.up, (tw || 0) * k); turnAbout(B[n], AX.right, (bend || 0) * k); turnAbout(B[n], AX.fwd, (side || 0) * k);
     }
   }
   for (const s of ['R', 'L']) {
     const a = p['arm' + s]; if (!a || !(a[6] > 0)) continue;
+    hold(`DEF-upper_arm.${s}`); hold(`DEF-forearm.${s}`);
     aim(B[`DEF-upper_arm.${s}`], B[`DEF-forearm.${s}`], toWorld(_t, a[0], a[1], a[2]), a[6]);
     aim(B[`DEF-forearm.${s}`], B[`DEF-hand.${s}`], toWorld(_t, a[3], a[4], a[5]), a[6]);
   }
   const l = p.legs;
   if (l && l[6] > 0) for (const [s, m] of [['R', 1], ['L', -1]]) {
+    hold(`DEF-thigh.${s}`); hold(`DEF-shin.${s}`);
     aim(B[`DEF-thigh.${s}`], B[`DEF-shin.${s}`], toWorld(_t, l[0] * m, l[1], l[2]), l[6]);
     aim(B[`DEF-shin.${s}`], B[`DEF-foot.${s}`], toWorld(_t, l[3] * m, l[4], l[5]), l[6]);
   }
