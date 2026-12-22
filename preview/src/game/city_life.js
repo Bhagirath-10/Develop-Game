@@ -383,18 +383,18 @@ this.draw = new CityDraw(this); this.lands = []; this.strip = null; this.sort = 
   // ---------------------------------------------------------------- coming and going
   crew(dt) {
     const want = this.want(), hp = this.state.pos, now = this.t < this.fillUntil || (this.o.playing && !this.o.playing()); this.wanted = want;
-    // one a frame is looked at: is he left behind?
-    if (this.live.length) {
+    // one a frame is looked at (more in a slow picture): is he left behind?
+    const v = this.speedNow(); for (let k = clamp(Math.round(this.dt / 0.04), 1, 4); k > 0 && this.live.length; k--) {
       const n = this.live[this.look1++ % this.live.length], s = n.tl, p = n.obj.position, d = flat(p, hp);
       if (!n.busy && !this.talking(n) && s.mode !== 'report') {
-        const v = this.speedNow(); const ahead = v > 0.8 ? ((p.x - hp.x) * this.dirX + (p.z - hp.z) * this.dirZ) / (d || 1) : 0;
-        const over = this.live.length > want, empty = this.inSight() < want * 0.45, far = d > (s.wide || 72) + v * 3 || (d > 42 && ahead < -0.2) || (empty && d > 24 && (ahead < -0.25 || (d > 46 && (s.mode === 'post' ? d < 70 || ahead < 0.6 : !s.draw)))) || (d > 26 && over) || (d > 20 && s.lost);
+        const ahead = v > 0.8 ? ((p.x - hp.x) * this.dirX + (p.z - hp.z) * this.dirZ) / (d || 1) : 0;
+        const over = this.live.length > want, empty = this.inSight() < want * 0.45, far = d > (s.wide || 72) + v * 3 || (d > (v > 5 ? 16 : 42) && ahead < -0.2) || (empty && d > 24 && (ahead < -0.25 || (d > 46 && (s.mode === 'post' ? d < 70 || ahead < 0.6 : !s.draw)))) || (d > 26 && over) || (d > 20 && s.lost);
         if (far && this.unseen(p)) this.dismiss(n, 'left');
       }
     }
     if (this.live.length >= want || !this.slots.length) return;
     this.placeT -= dt; if (this.placeT > 0 && !now) return; this.placeT = 0.12;
-    for (let k = now ? want - this.live.length : 1; k > 0; k--) {
+    for (let k = now ? want - this.live.length : Math.min(want - this.live.length, this.dt > 0.1 ? 2 : 1); k > 0; k--) {
       const night = R.isNight(this.hour()); let n = null; for (const x of this.slots) if (!x.inUse && !(x.c.cls === 'child' && (night || this.sort === 'road')) && !(x.c.cls === 'guard' && this.sort !== 'town') && (!n || (x.freed || 0) < (n.freed || 0))) n = x; if (!n) return;
       n.freed = this.t; if (!this.place1(n, now)) { if (!now) this.placeT = 0.3; if (!now) return; }
     }

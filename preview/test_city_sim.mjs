@@ -84,6 +84,7 @@ const L = {
   run: await run('runs round the blocks', { at: [8.998, 9.25, 0], hour: 16, secs: 150, min: 7, drive: walkAlong(RING, 4.5) }),
   main: await run('runs up and down the market street', { at: [8.998, 9.20, 0], hour: 10, secs: 150, min: 7, close: 1.5, n: 12, drive: walkAlong([[8999, 9205], [8999, 9440]], 5.5) }),
   ride: await run('rides through', { at: [8.998, 9.25, 0], hour: 10, secs: 120, min: 5, drive: riding(walkAlong(RING, 9)) }),
+  gallop: await run('gallops up and down the market street', { at: [8.998, 9.20, 0], hour: 10, secs: 120, min: 7, n: 12, drive: riding(walkAlong([[8999, 9205], [8999, 9460]], 12)) }),
   night: await run('at night', { at: [8.998, 9.33, 0], hour: 23, secs: 120, min: 2 }),
   town: await run('stands in the market of Varanavata', { land: true, at: [7.3, 9.552, 0], hour: 9, secs: 90, min: 6, close: 4 }),
   townw: await run('walks through Varanavata', { land: true, at: [7.3, 9.45, 0], hour: 10, secs: 150, min: 5, close: 2, drive: walkAlong([[7300, 9450], [7300, 9560], [7354, 9560], [7354, 9490]], 1.5) }),
