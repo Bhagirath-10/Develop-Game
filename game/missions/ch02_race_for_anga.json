@@ -93,8 +93,8 @@
       "id": "sneak_in",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_npc", "id": "groom_1", "npc": "npc_s_ashvapala", "model": "groom_gandhara", "location": "loc_gandhara_stable" },
-        { "do": "spawn_npc", "id": "groom_2", "npc": "npc_s_ashvapala", "model": "groom_gandhara", "location": "loc_gandhara_stable" },
+        { "do": "spawn_npc", "id": "groom_1", "npc": "npc_x_groom_old", "model": "groom_gandhara", "location": "loc_gandhara_stable" },
+        { "do": "spawn_npc", "id": "groom_2", "npc": "npc_x_groom_young", "model": "groom_gandhara", "location": "loc_gandhara_stable_yard" },
         { "do": "set_npc_task", "id": "groom_1", "task": "stand_guard" },
         { "do": "set_npc_task", "id": "groom_2", "task": "work" },
         { "do": "spawn_prop", "id": "obj_good_pin", "model": "axle_pin", "location": "loc_gandhara_stable" },
@@ -134,7 +134,7 @@
           "id": "down_grooms",
           "type": "defeat",
           "hud": { "key": "m.ch02a.o.grooms", "en": "The grooms saw you! Knock them down (2)", "hi": "साईसों ने देख लिया! उन्हें गिराइए (2)" },
-          "target": "npc_s_ashvapala",
+          "target": "obj_groom",
           "count": 2,
           "params": { "non_lethal": true }
         }
@@ -147,7 +147,7 @@
         },
         {
           "id": "killed_groom",
-          "when": { "type": "npc_dead", "npc": "npc_s_ashvapala" },
+          "when": { "type": "any", "of": [ { "type": "npc_dead", "npc": "npc_x_groom_old" }, { "type": "npc_dead", "npc": "npc_x_groom_young" } ] },
           "reason": { "key": "m.ch02a.f.killed", "en": "You killed a groom. You are out of the race.", "hi": "आपने साईस को मार डाला। दौड़ से बाहर।" }
         }
       ],
@@ -270,7 +270,7 @@
           { "type": "npc_hurt_by_player", "npc": "npc_karna" },
           { "type": "npc_hurt_by_player", "npc": "npc_o_dyuman" },
           { "type": "npc_hurt_by_player", "npc": "npc_o_arena_master" },
-          { "type": "npc_dead", "npc": "npc_s_ashvapala" }
+          { "type": "any", "of": [ { "type": "npc_dead", "npc": "npc_x_groom_old" }, { "type": "npc_dead", "npc": "npc_x_groom_young" } ] }
         ]
       },
       "reason": { "key": "m.ch02a.f.hurt", "en": "You hurt someone. You are out.", "hi": "आपने किसी को चोट पहुँचाई। आप बाहर हैं।" }
@@ -398,7 +398,7 @@
       "kind": "scripted",
       "lines": [
         {
-          "speaker": "npc_s_ashvapala",
+          "speaker": "npc_x_groom_old",
           "mood": "angry",
           "text": { "key": "d.ch02a.grooms.1", "en": "A thief in Gandhara's stable! Get him!", "hi": "गान्धार की अश्वशाला में चोर! पकड़ो!" }
         },

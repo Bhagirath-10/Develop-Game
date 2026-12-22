@@ -193,8 +193,8 @@
       "id": "stable_gate",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_npc", "id": "stable_1", "npc": "npc_x_gandhara_stableman", "model": "gandhara", "location": "loc_gandhara_stable" },
-        { "do": "spawn_npc", "id": "stable_2", "npc": "npc_x_gandhara_stableman", "model": "gandhara", "location": "loc_gandhara_stable" },
+        { "do": "spawn_npc", "id": "stable_1", "npc": "npc_x_stableman_rope", "model": "gandhara", "location": "loc_gandhara_stable" },
+        { "do": "spawn_npc", "id": "stable_2", "npc": "npc_x_stableman_whip", "model": "gandhara", "location": "loc_gandhara_stable" },
         { "do": "set_npc_task", "id": "stable_1", "task": "fight_player" },
         { "do": "set_npc_task", "id": "stable_2", "task": "fight_player" },
         { "do": "play_dialogue", "conversation": "c_gate" },
@@ -205,7 +205,7 @@
           "id": "clear_gate",
           "type": "defeat",
           "hud": { "key": "m.ch06c.o.gate", "en": "His friends block the gate! Clear it (2)", "hi": "उसके साथी द्वार रोकते हैं! हटाओ (2)" },
-          "target": "npc_x_gandhara_stableman",
+          "target": "obj_stable",
           "count": 2,
           "params": { "non_lethal": true }
         },
@@ -220,7 +220,7 @@
       "fail": [
         {
           "id": "killed_stableman",
-          "when": { "type": "npc_dead", "npc": "npc_x_gandhara_stableman" },
+          "when": { "type": "any", "of": [ { "type": "npc_dead", "npc": "npc_x_stableman_rope" }, { "type": "npc_dead", "npc": "npc_x_stableman_whip" } ] },
           "reason": { "key": "m.ch06c.f.killed", "en": "A man died at the stable gate.", "hi": "अस्तबल के द्वार पर एक आदमी मर गया।" }
         }
       ],

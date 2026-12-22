@@ -41,7 +41,7 @@ None found.
 | ch01_teacher_in_the_river | story | passed | return_pot | v0 passed (outcome told_truth) in 132 s, 11 stages — other plays: v1 passed |
 | ch02_crowd_guard | story | passed | the_stranger | v0 passed (outcome gentle_guard) in 315 s, 9 stages — other plays: v1 passed |
 | ch02_karnas_challenge | story | passed | lamps | v0 passed (outcome sang) in 140 s, 9 stages — other plays: v1 passed; v2 passed |
-| ch02_race_for_anga | story | passed | karna_word | v0 passed (outcome won_fair) in 96 s, 9 stages — other plays: v1 passed |
+| ch02_race_for_anga | story | passed | karna_word | v0 passed (outcome won_fair) in 95 s, 9 stages — other plays: v1 passed |
 | ch02_sons_of_the_reins | story | passed | drive_karna | v0 passed (outcome beat_ashu) in 109 s, 9 stages — other plays: v1 passed |
 | ch02_the_dice_hall | story | passed | news | v0 passed (outcome exposed_the_cheat) in 158 s, 9 stages — other plays: v1 passed; v2 passed |
 | ch03_karnas_charge | story | passed | blame | v0 passed (outcome silent) in 202 s, 7 stages — other plays: v1 passed |

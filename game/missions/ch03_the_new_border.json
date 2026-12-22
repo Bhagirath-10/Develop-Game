@@ -399,8 +399,8 @@
       "id": "grove_second",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_npc", "id": "grove_1", "npc": "npc_x_border_raider", "model": "panchala_loyalist", "location": "loc_ahi_road_grove" },
-        { "do": "spawn_npc", "id": "grove_2", "npc": "npc_x_border_raider", "model": "panchala_loyalist", "location": "loc_ahi_road_grove" },
+        { "do": "spawn_npc", "id": "grove_1", "npc": "npc_x_raider_spear", "model": "panchala_loyalist", "location": "loc_ahi_road_grove" },
+        { "do": "spawn_npc", "id": "grove_2", "npc": "npc_x_raider_sling", "model": "panchala_loyalist", "location": "loc_ahi_road_grove" },
         { "do": "set_npc_task", "id": "grove_1", "task": "fight_player" },
         { "do": "set_npc_task", "id": "grove_2", "task": "fight_player" },
         { "do": "play_dialogue", "conversation": "c_grove" },
@@ -411,7 +411,7 @@
           "id": "stop_raiders",
           "type": "defeat",
           "hud": { "key": "m.ch03n.o.raiders", "en": "Two more go for Kripi's cart! Stop them", "hi": "दो और कृपी की गाड़ी की ओर! रोको" },
-          "target": "npc_x_border_raider",
+          "target": "obj_grove",
           "count": 2
         },
         {

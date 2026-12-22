@@ -185,8 +185,8 @@
           "model": "village_woman",
           "location": "loc_kampilya_market"
         },
-        { "do": "spawn_npc", "id": "spy_1", "npc": "npc_x_gandhara_buyer", "model": "gandhara", "location": "loc_kampilya_well" },
-        { "do": "spawn_npc", "id": "spy_2", "npc": "npc_x_gandhara_buyer", "model": "gandhara", "location": "loc_kampilya_well" },
+        { "do": "spawn_npc", "id": "spy_1", "npc": "npc_x_gandhari_blue", "model": "gandhara", "location": "loc_kampilya_well" },
+        { "do": "spawn_npc", "id": "spy_2", "npc": "npc_x_gandhari_grey", "model": "gandhara", "location": "loc_kampilya_well" },
         { "do": "set_npc_task", "id": "spy_1", "task": "stand_guard" },
         { "do": "set_npc_task", "id": "spy_2", "task": "stand_guard" }
       ],

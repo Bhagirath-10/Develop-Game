@@ -1363,6 +1363,20 @@
    "note": "Stables of Shakuni's horsemen in the Gandhara lane. [DESIGN]"
   },
   {
+   "id": "loc_gandhara_stable_yard",
+   "name": {
+    "en": "Gandhara stable yard",
+    "hi": "गांधार अश्वशाला का आँगन"
+   },
+   "at": {
+    "poi": "raja_nivesana"
+   },
+   "offset_m": [-256, -38],
+   "kind": "stable",
+   "chapters": [2, 6],
+   "note": "Open yard before the Gandhara stables: the second groom keeps watch here (ch02 race for Anga). [DESIGN]"
+  },
+  {
    "id": "loc_gandhari_inner_room",
    "name": {
     "en": "Gandhari's inner room",
@@ -2037,7 +2051,7 @@
    },
    "offset_m": [-250, -100],
    "kind": "road",
-   "chapters": [8, 8],
+   "chapters": [6, 8],
    "note": "From the moat gate to the Hall of Maya. [DESIGN]"
   },
   {
@@ -2134,7 +2148,7 @@
    },
    "offset_m": [60, -60],
    "kind": "shop",
-   "chapters": [5, 5],
+   "chapters": [3, 5],
    "note": "[DESIGN]"
   },
   {
@@ -2161,7 +2175,7 @@
    },
    "offset_m": [-160, 160],
    "kind": "road",
-   "chapters": [3, 3],
+   "chapters": [3, 5],
    "note": "Inside the north-west gate. [DESIGN]"
   },
   {
@@ -2175,7 +2189,7 @@
    },
    "offset_m": [-110, 90],
    "kind": "other",
-   "chapters": [3, 3],
+   "chapters": [3, 5],
    "note": "[DESIGN]"
   },
   {
@@ -2481,7 +2495,7 @@
    },
    "offset_m": [110, -50],
    "kind": "ford",
-   "chapters": [13, 13],
+   "chapters": [6, 13],
    "note": "Below the overlook. [DESIGN]"
   },
   {
@@ -4190,7 +4204,7 @@
    },
    "offset_m": [310, -320],
    "kind": "house",
-   "chapters": [2, 13],
+   "chapters": [1, 13],
    "note": "Charioteer-bards' quarter between the royal stables and the arena. [DESIGN]"
   },
   {

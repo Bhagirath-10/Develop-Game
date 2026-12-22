@@ -310,9 +310,9 @@
       "id": "the_roofs",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_npc", "id": "roof_1", "npc": "npc_x_roof_archer", "model": "panchala_archer", "location": "loc_kampilya_streets" },
-        { "do": "spawn_npc", "id": "roof_2", "npc": "npc_x_roof_archer", "model": "panchala_archer", "location": "loc_kampilya_streets" },
-        { "do": "spawn_npc", "id": "roof_3", "npc": "npc_x_roof_archer", "model": "panchala_archer", "location": "loc_kampilya_streets" },
+        { "do": "spawn_npc", "id": "roof_1", "npc": "npc_x_archer_old", "model": "panchala_archer", "location": "loc_kampilya_streets" },
+        { "do": "spawn_npc", "id": "roof_2", "npc": "npc_x_archer_young", "model": "panchala_archer", "location": "loc_kampilya_streets" },
+        { "do": "spawn_npc", "id": "roof_3", "npc": "npc_x_archer_red", "model": "panchala_archer", "location": "loc_kampilya_streets" },
         { "do": "set_npc_task", "id": "roof_1", "task": "fight_player" },
         { "do": "set_npc_task", "id": "roof_2", "task": "fight_player" },
         { "do": "set_npc_task", "id": "roof_3", "task": "fight_player" },
@@ -324,7 +324,7 @@
           "id": "clear_roofs",
           "type": "defeat",
           "hud": { "key": "m.ch03k.o.roofs", "en": "Archers block the well lane! Down them (3)", "hi": "तीरंदाज़ों ने कुएँ की गली रोकी! गिराओ (3)" },
-          "target": "npc_x_roof_archer",
+          "target": "obj_roof",
           "count": 3
         },
         {

@@ -197,8 +197,8 @@
       "id": "both_sides",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_npc", "id": "fan_1", "npc": "npc_x_bhima_fan", "model": "townsman_rough", "location": "loc_arena_gate" },
-        { "do": "spawn_npc", "id": "fan_2", "npc": "npc_x_bhima_fan", "model": "townsman_rough", "location": "loc_arena_gate" },
+        { "do": "spawn_npc", "id": "fan_1", "npc": "npc_x_fan_shouting", "model": "townsman_rough", "location": "loc_arena_gate" },
+        { "do": "spawn_npc", "id": "fan_2", "npc": "npc_x_fan_bald", "model": "townsman_rough", "location": "loc_arena_gate" },
         { "do": "set_npc_task", "id": "fan_1", "task": "fight_player" },
         { "do": "set_npc_task", "id": "fan_2", "task": "fight_player" },
         { "do": "play_dialogue", "conversation": "c_other_side" }
@@ -208,7 +208,7 @@
           "id": "stop_fans",
           "type": "defeat",
           "hud": { "key": "m.ch02g.o.fans", "en": "Now Bhima's side! Stop them (2)", "hi": "अब भीम के पक्ष वाले! रोकिए (2)" },
-          "target": "npc_x_bhima_fan",
+          "target": "obj_fan",
           "count": 2,
           "params": { "non_lethal": true }
         },
@@ -224,7 +224,7 @@
       "fail": [
         {
           "id": "killed_fan",
-          "when": { "type": "npc_dead", "npc": "npc_x_bhima_fan" },
+          "when": { "type": "any", "of": [ { "type": "npc_dead", "npc": "npc_x_fan_shouting" }, { "type": "npc_dead", "npc": "npc_x_fan_bald" } ] },
           "reason": { "key": "m.ch02g.f.fan", "en": "A man died under your staff.", "hi": "आपकी लाठी से एक आदमी मर गया।" }
         }
       ],
@@ -427,7 +427,7 @@
       "kind": "scripted",
       "lines": [
         {
-          "speaker": "npc_x_bhima_fan",
+          "speaker": "npc_x_fan_shouting",
           "mood": "angry",
           "text": { "key": "d.ch02g.fans.1", "en": "Bhima! Over the rope, for Bhima!", "hi": "भीम! रस्सी के पार, भीम के लिए!" }
         },

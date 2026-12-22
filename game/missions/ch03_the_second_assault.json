@@ -300,9 +300,9 @@
       "id": "the_flank",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_npc", "id": "flank_1", "npc": "npc_x_panchala_spear", "model": "panchala_guard", "location": "loc_kampilya_market" },
-        { "do": "spawn_npc", "id": "flank_2", "npc": "npc_x_panchala_spear", "model": "panchala_guard", "location": "loc_kampilya_market" },
-        { "do": "spawn_npc", "id": "flank_3", "npc": "npc_x_panchala_spear", "model": "panchala_guard", "location": "loc_kampilya_market" },
+        { "do": "spawn_npc", "id": "flank_1", "npc": "npc_x_spearman_white", "model": "panchala_guard", "location": "loc_kampilya_market" },
+        { "do": "spawn_npc", "id": "flank_2", "npc": "npc_x_spearman_old", "model": "panchala_guard", "location": "loc_kampilya_market" },
+        { "do": "spawn_npc", "id": "flank_3", "npc": "npc_x_spearman_tall", "model": "panchala_guard", "location": "loc_kampilya_market" },
         { "do": "set_npc_task", "id": "flank_1", "task": "fight_player" },
         { "do": "set_npc_task", "id": "flank_2", "task": "fight_player" },
         { "do": "set_npc_task", "id": "flank_3", "task": "fight_player" },
@@ -313,7 +313,7 @@
           "id": "turn_flank",
           "type": "defeat",
           "hud": { "key": "m.ch03s.o.flank", "en": "Spearmen from the market side! Turn them (3)", "hi": "बाज़ार की ओर से भालेबाज़! मोड़ो (3)" },
-          "target": "npc_x_panchala_spear",
+          "target": "obj_flank",
           "count": 3
         },
         {
@@ -412,8 +412,8 @@
       "id": "stop_looters",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_npc", "id": "looter_1", "npc": "npc_x_levy_looter", "model": "soldier", "location": "loc_kampilya_streets" },
-        { "do": "spawn_npc", "id": "looter_2", "npc": "npc_x_levy_looter", "model": "soldier", "location": "loc_kampilya_streets" },
+        { "do": "spawn_npc", "id": "looter_1", "npc": "npc_x_levy_gopa", "model": "soldier", "location": "loc_kampilya_streets" },
+        { "do": "spawn_npc", "id": "looter_2", "npc": "npc_x_levy_ugra", "model": "soldier", "location": "loc_kampilya_streets" },
         { "do": "set_npc_task", "id": "looter_1", "task": "fight_player" },
         { "do": "set_npc_task", "id": "looter_2", "task": "fight_player" },
         { "do": "play_dialogue", "conversation": "c_looters" }
@@ -427,7 +427,7 @@
             "en": "Two levy men break a door. Stop them, no blades",
             "hi": "दल के दो आदमी दरवाज़ा तोड़ रहे हैं। रोको, बिना शस्त्र"
           },
-          "target": "npc_x_levy_looter",
+          "target": "obj_looter",
           "count": 2,
           "params": { "non_lethal": true }
         }
@@ -435,7 +435,7 @@
       "fail": [
         {
           "id": "killed_own",
-          "when": { "type": "npc_dead", "npc": "npc_x_levy_looter" },
+          "when": { "type": "any", "of": [ { "type": "npc_dead", "npc": "npc_x_levy_gopa" }, { "type": "npc_dead", "npc": "npc_x_levy_ugra" } ] },
           "reason": { "key": "m.ch03s.f.own", "en": "You killed a man of your own levy.", "hi": "तुमने अपने ही दल का आदमी मार डाला।" }
         }
       ],
@@ -826,7 +826,7 @@
       "kind": "scripted",
       "lines": [
         {
-          "speaker": "npc_x_levy_looter",
+          "speaker": "npc_x_levy_gopa",
           "mood": "amused",
           "text": { "key": "d.ch03s.looters.1", "en": "The city gave up. Its houses are ours.", "hi": "नगर हार गया। इसके घर हमारे हैं।" }
         },

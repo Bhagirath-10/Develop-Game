@@ -191,21 +191,21 @@
         {
           "do": "spawn_npc",
           "id": "seller_1",
-          "npc": "npc_x_garland_seller",
+          "npc": "npc_x_seller_jasmine",
           "model": "disguise_garland_seller",
           "location": "loc_hastinapura_west_gate"
         },
         {
           "do": "spawn_npc",
           "id": "seller_2",
-          "npc": "npc_x_garland_seller",
+          "npc": "npc_x_seller_marigold",
           "model": "disguise_garland_seller",
           "location": "loc_hastinapura_west_gate"
         },
         {
           "do": "spawn_npc",
           "id": "seller_3",
-          "npc": "npc_x_garland_seller",
+          "npc": "npc_x_seller_lotus",
           "model": "disguise_garland_seller",
           "location": "loc_hastinapura_west_gate"
         }

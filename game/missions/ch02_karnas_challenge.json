@@ -202,8 +202,8 @@
       "id": "the_lane",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_npc", "id": "jeerer_1", "npc": "npc_x_jeerer", "model": "townsman_rough", "location": "loc_arena_gate" },
-        { "do": "spawn_npc", "id": "jeerer_2", "npc": "npc_x_jeerer", "model": "townsman_rough", "location": "loc_arena_gate" },
+        { "do": "spawn_npc", "id": "jeerer_1", "npc": "npc_x_drunk_tall", "model": "townsman_rough", "location": "loc_arena_gate" },
+        { "do": "spawn_npc", "id": "jeerer_2", "npc": "npc_x_drunk_fat", "model": "townsman_rough", "location": "loc_arena_gate" },
         { "do": "set_npc_task", "id": "jeerer_1", "task": "fight_player" },
         { "do": "set_npc_task", "id": "jeerer_2", "task": "fight_player" },
         { "do": "set_npc_task", "id": "adhiratha", "task": "follow_player" },
@@ -216,7 +216,7 @@
           "id": "clear_lane",
           "type": "defeat",
           "hud": { "key": "m.ch02k.o.lane", "en": "Clear the lane (2). No killing.", "hi": "गली साफ़ कीजिए (2)। कोई हत्या नहीं।" },
-          "target": "npc_x_jeerer",
+          "target": "obj_jeerer",
           "count": 2,
           "params": { "non_lethal": true }
         },
@@ -231,7 +231,7 @@
       "fail": [
         {
           "id": "killed_jeerer",
-          "when": { "type": "npc_dead", "npc": "npc_x_jeerer" },
+          "when": { "type": "any", "of": [ { "type": "npc_dead", "npc": "npc_x_drunk_tall" }, { "type": "npc_dead", "npc": "npc_x_drunk_fat" } ] },
           "reason": { "key": "m.ch02k.f.jeerer", "en": "A man died. Karna's day is shamed.", "hi": "एक आदमी मरा। कर्ण का दिन कलंकित हुआ।" }
         }
       ],
@@ -411,7 +411,7 @@
       "kind": "scripted",
       "lines": [
         {
-          "speaker": "npc_x_jeerer",
+          "speaker": "npc_x_drunk_tall",
           "mood": "amused",
           "text": {
             "key": "d.ch02k.lane.1",

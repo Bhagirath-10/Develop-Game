@@ -138,7 +138,7 @@
       "id": "loose_colt",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_npc", "id": "colt", "npc": "npc_horse_riding", "model": "horse_riding_bay", "location": "loc_royal_stables" },
+        { "do": "spawn_npc", "id": "colt", "npc": "npc_x_sindhu_colt", "model": "horse_riding_bay", "location": "loc_royal_stables" },
         { "do": "set_npc_task", "id": "colt", "task": "flee" },
         { "do": "start_timer", "timer": "colt_fast", "seconds": 40 },
         { "do": "play_dialogue", "conversation": "c_colt" }

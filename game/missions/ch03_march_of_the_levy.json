@@ -364,9 +364,9 @@
       "id": "second_wave",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_npc", "id": "torch_1", "npc": "npc_x_panchala_torchman", "model": "panchala_scout", "location": "loc_doab_station_well" },
-        { "do": "spawn_npc", "id": "torch_2", "npc": "npc_x_panchala_torchman", "model": "panchala_scout", "location": "loc_doab_station_well" },
-        { "do": "spawn_npc", "id": "torch_3", "npc": "npc_x_panchala_torchman", "model": "panchala_scout", "location": "loc_doab_station_well" },
+        { "do": "spawn_npc", "id": "torch_1", "npc": "npc_x_torchman_spear", "model": "panchala_scout", "location": "loc_doab_station_well" },
+        { "do": "spawn_npc", "id": "torch_2", "npc": "npc_x_torchman_axe", "model": "panchala_scout", "location": "loc_doab_station_well" },
+        { "do": "spawn_npc", "id": "torch_3", "npc": "npc_x_torchman_club", "model": "panchala_scout", "location": "loc_doab_station_well" },
         { "do": "set_npc_task", "id": "torch_1", "task": "fight_player" },
         { "do": "set_npc_task", "id": "torch_2", "task": "fight_player" },
         { "do": "set_npc_task", "id": "torch_3", "task": "fight_player" },
@@ -379,7 +379,7 @@
           "id": "stop_torches",
           "type": "defeat",
           "hud": { "key": "m.ch03m.o.torches", "en": "Torches from the well side! Stop them (3)", "hi": "कुएँ की ओर से मशालें! रोको (3)" },
-          "target": "npc_x_panchala_torchman",
+          "target": "obj_torch",
           "count": 3
         },
         {

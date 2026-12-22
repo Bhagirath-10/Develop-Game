@@ -329,8 +329,8 @@
       "id": "ashus_grooms",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_npc", "id": "ashu_groom_1", "npc": "npc_x_ashu_groom", "model": "groom_gandhara", "location": "loc_ip_royal_road" },
-        { "do": "spawn_npc", "id": "ashu_groom_2", "npc": "npc_x_ashu_groom", "model": "groom_gandhara", "location": "loc_ip_royal_road" },
+        { "do": "spawn_npc", "id": "ashu_groom_1", "npc": "npc_x_ashu_groom_goad", "model": "groom_gandhara", "location": "loc_ip_royal_road" },
+        { "do": "spawn_npc", "id": "ashu_groom_2", "npc": "npc_x_ashu_groom_club", "model": "groom_gandhara", "location": "loc_ip_royal_road" },
         { "do": "set_npc_task", "id": "ashu_groom_1", "task": "fight_player" },
         { "do": "set_npc_task", "id": "ashu_groom_2", "task": "fight_player" },
         { "do": "play_dialogue", "conversation": "c_grooms" },
@@ -341,7 +341,7 @@
           "id": "beat_ashu_grooms",
           "type": "defeat",
           "hud": { "key": "m.ch06r.o.grooms", "en": "Ashu's grooms wait on the road! Fight (2)", "hi": "आशु के साईस सड़क पर! लड़ो (2)" },
-          "target": "npc_x_ashu_groom",
+          "target": "obj_ashu_groom",
           "count": 2,
           "params": { "non_lethal": true }
         },
@@ -356,7 +356,7 @@
       "fail": [
         {
           "id": "killed_groom",
-          "when": { "type": "npc_dead", "npc": "npc_x_ashu_groom" },
+          "when": { "type": "any", "of": [ { "type": "npc_dead", "npc": "npc_x_ashu_groom_goad" }, { "type": "npc_dead", "npc": "npc_x_ashu_groom_club" } ] },
           "reason": { "key": "m.ch06r.f.killed", "en": "Blood at the wedding feast. Anga is shamed.", "hi": "विवाह-उत्सव में रक्त। अंग लज्जित हुआ।" }
         }
       ],
@@ -775,7 +775,7 @@
       "kind": "scripted",
       "lines": [
         {
-          "speaker": "npc_x_ashu_groom",
+          "speaker": "npc_x_ashu_groom_goad",
           "mood": "amused",
           "text": { "key": "d.ch06r.grooms.1", "en": "Ashu says the prize goes home in pieces.", "hi": "आशु कहता है इनाम टुकड़ों में घर जाएगा।" }
         },

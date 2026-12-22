@@ -194,7 +194,7 @@
       "id": "the_ox",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_npc", "id": "ox", "npc": "npc_ox_draught", "model": "ox_draught", "location": "loc_kampilya_ferry" },
+        { "do": "spawn_npc", "id": "ox", "npc": "npc_x_runaway_ox", "model": "ox_draught", "location": "loc_kampilya_ferry" },
         { "do": "set_npc_task", "id": "ox", "task": "flee" },
         { "do": "play_dialogue", "conversation": "c_ox" }
       ],

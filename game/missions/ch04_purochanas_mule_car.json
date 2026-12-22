@@ -242,8 +242,8 @@
       "checkpoint": true,
       "on_enter": [
         { "do": "set_time", "hour": 20 },
-        { "do": "spawn_npc", "id": "thug_1", "npc": "npc_x_kanaka_thug", "model": "townsman_rough", "location": "loc_varanavata" },
-        { "do": "spawn_npc", "id": "thug_2", "npc": "npc_x_kanaka_thug", "model": "townsman_rough", "location": "loc_varanavata" },
+        { "do": "spawn_npc", "id": "thug_1", "npc": "npc_x_thug_knife", "model": "townsman_rough", "location": "loc_varanavata" },
+        { "do": "spawn_npc", "id": "thug_2", "npc": "npc_x_thug_club", "model": "townsman_rough", "location": "loc_varanavata" },
         { "do": "set_npc_task", "id": "thug_1", "task": "fight_player" },
         { "do": "set_npc_task", "id": "thug_2", "task": "fight_player" },
         { "do": "play_dialogue", "conversation": "c_thugs" },
@@ -254,7 +254,7 @@
           "id": "beat_thugs",
           "type": "defeat",
           "hud": { "key": "m.ch04p.o.thugs", "en": "Kanaka's men want you silent! Fight (2)", "hi": "कनक के आदमी तुम्हें चुप कराना चाहते हैं! लड़ो (2)" },
-          "target": "npc_x_kanaka_thug",
+          "target": "obj_thug",
           "count": 2
         },
         {
@@ -639,7 +639,7 @@
       "kind": "scripted",
       "lines": [
         {
-          "speaker": "npc_x_kanaka_thug",
+          "speaker": "npc_x_thug_knife",
           "mood": "amused",
           "text": {
             "key": "d.ch04p.thugs.1",

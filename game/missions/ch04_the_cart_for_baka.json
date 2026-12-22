@@ -383,8 +383,8 @@
       "checkpoint": true,
       "on_enter": [
         { "do": "set_time", "hour": 3 },
-        { "do": "spawn_npc", "id": "hunter_1", "npc": "npc_x_clan_hunter", "model": "forest_clan_warrior", "location": "loc_ekachakra" },
-        { "do": "spawn_npc", "id": "hunter_2", "npc": "npc_x_clan_hunter", "model": "forest_clan_warrior", "location": "loc_ekachakra" },
+        { "do": "spawn_npc", "id": "hunter_1", "npc": "npc_x_hunter_torch", "model": "forest_clan_warrior", "location": "loc_ekachakra" },
+        { "do": "spawn_npc", "id": "hunter_2", "npc": "npc_x_hunter_bow", "model": "forest_clan_warrior", "location": "loc_ekachakra" },
         { "do": "set_npc_task", "id": "hunter_1", "task": "stand_guard" },
         { "do": "set_npc_task", "id": "hunter_2", "task": "stand_guard" },
         { "do": "play_dialogue", "conversation": "c_hunt" },
@@ -886,7 +886,7 @@
       "kind": "scripted",
       "lines": [
         {
-          "speaker": "npc_x_clan_hunter",
+          "speaker": "npc_x_hunter_torch",
           "mood": "angry",
           "text": { "key": "d.ch04b.hunt.1", "en": "Someone pushed that cart. Watch who comes back.", "hi": "किसी ने वह गाड़ी धकेली थी। देखो कौन लौटता है।" }
         }
