@@ -453,6 +453,8 @@ class Ui {
     const reset = el('button', 'ui-btn set-reset', list, esc(this.t('s_reset'))); reset.type = 'button'; reset.dataset.f = 'p'; reset.dataset.ui = 'set_reset';
     reset.addEventListener('click', () => { const d = defaults(this.data && this.data.ui.settings_defaults); for (const k of Object.keys(d)) this.setSetting(k, d[k], true); storeSettings(this.settings); this.render(); });
   }
+  // the first screen's choice (a page asked for with ?lang=hi follows it too)
+  chooseLanguage(l) { if (this.P.get('lang')) this.P.delete('lang'); this.settings.language = null; this.lang = null; this.setSetting('language', l); }
   setSetting(key, value, quiet) {
     const s = this.settings; if (s[key] === value) return;
     s[key] = value;

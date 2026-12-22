@@ -1,6 +1,6 @@
 // Player settings (doc 11 C14, C15, C16; defaults from game/ui/ui.json settings_defaults), kept on this device in
 // localStorage (a private window or a blocked store just keeps them for the session) and applied at once.
-import { scopeKey } from './profiles.js';
+import { scopeKey, activeProfile } from './profiles.js';
 import { applyAccess } from './access.js';
 const KEY0 = 'rathayuga.settings.v1';
 const KEY = () => scopeKey(KEY0);               // the active player profile's settings (profiles.js)
@@ -16,9 +16,15 @@ export const BASE = {
   big_text: false, reduce_motion: false, color_marks: false, hold_to_toggle: false, aim_assist: 'high',
 };
 
+// a new player starts in the language of the phone (Hindi or English); the first screen offers both (profile_ui.js).
+// Who has played before keeps what is stored.
+export function phoneLanguage() {
+  try { return /^hi\b/i.test((navigator.languages && navigator.languages[0]) || navigator.language || '') ? 'hi' : 'en'; } catch { return 'en'; }
+}
 export function defaults(fromUi) {
   const d = { ...BASE };
   for (const k of Object.keys(BASE)) if (fromUi && fromUi[k] !== undefined && typeof fromUi[k] !== 'object') d[k] = fromUi[k];
+  d.language = phoneLanguage();
   return d;
 }
 
@@ -27,7 +33,8 @@ export function loadSettings(fromUi) {
   try {
     const raw = localStorage.getItem(KEY());
     if (raw) { const s = JSON.parse(raw); for (const k of Object.keys(d)) if (s[k] !== undefined && typeof s[k] === typeof d[k]) d[k] = s[k]; }
-    if (d.language !== 'hi') d.language = 'en';      // an old 'system' setting: English (Hindi only when chosen)
+    if (d.language !== 'hi') d.language = 'en';      // an old 'system' setting: English, as that player has seen it so far
+    if (!raw && activeProfile()) d.language = 'en';  // a player from before the choice on the first screen, who never opened Settings: as it was
     // the old Graphics choices (phone, low, medium): now Auto, High, Balanced, Battery
     if (!['auto', 'high', 'balanced', 'battery'].includes(d.quality)) d.quality = d.quality === 'medium' || d.quality === 'low' ? 'balanced' : 'auto';
   } catch { /* no storage: defaults */ }
@@ -38,8 +45,7 @@ export function storeSettings(s) {
   try { localStorage.setItem(KEY(), JSON.stringify(s)); return true; } catch { return false; }
 }
 
-// the language to show: English, unless the player chose Hindi in Settings (or a test page asks with ?lang=hi).
-// The phone's own language is not used: a new player always starts in English.
+// the language to show: the player's setting (at the first start the phone's), or a test page's ?lang=hi
 export function pickLanguage(s, params) {
   if (s.language === 'hi') return 'hi';
   if (params && params.get('lang') === 'hi') return 'hi';
