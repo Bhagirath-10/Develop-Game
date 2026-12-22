@@ -199,13 +199,18 @@ if (part('heat')) {
   const changes = steps.slice(n0);
   const st = await T();
   check('a noisy reading (0.6-0.78) does not flip the step back and forth: one step down, no step back up', changes.length <= 1 && (await Q()).step === 1, { changes, log: st.log.slice(-4) });
-  check('heating again within a minute of a step back up doubles the wait before the next step up (40 s)', st.upHold === 40, { upHold: st.upHold, log: st.log.slice(-4) });
+  // a relapse is a step down within 60 s of the game's own clock after the step back up (thermal.js RELAPSE): where a
+  // runner draws a frame only every ~27 s the step down came later than that, and the game rightly kept 20 s
+  const upT = [...st.log].reverse().find((x) => /^cooled 0\.45: step 0/.test(x.what))?.t, downT = [...st.log].reverse().find((x) => /^heat .*: step 1/.test(x.what))?.t;
+  const relapse = upT == null || downT == null || downT - upT < 60;
+  check(relapse ? 'heating again within a minute of a step back up doubles the wait before the next step up (40 s)' : 'heating again more than a minute (game time) after the step up keeps the wait at 20 s',
+    st.upHold === (relapse ? 40 : 20), { upHold: st.upHold, upT, downT, log: st.log.slice(-4) });
 
   // cool again: back to step 0 after the doubled wait, then it draws as before the heat
   step('cooling to 0.45 again: step 1 -> 0 after the doubled wait (about 40 s)');
   await gapStart(); at = await sim({ heat: 0.45 });
   r = await until('cooled to 0.45 again: step 0 after ~40 s', (x) => x.step === 0, 70 * SLOW);
-  if (r) { const s = await logAfter(/^cooled 0\.45: step 0/, at); const gap = await gapMax(); check('after the relapse the step back up waits about 40 s', s !== null && s >= 35 && s <= 55 + 2 * gap, { seconds: s, wall: r.s, frameGap: gap }); }
+  if (r) { const s = await logAfter(/^cooled 0\.45: step 0/, at); const gap = await gapMax(); check(relapse ? 'after the relapse the step back up waits about 40 s' : 'with no relapse the step back up waits about 20 s', s !== null && (relapse ? s >= 35 && s <= 55 + 2 * gap : s >= 15 && s <= 35 + 2 * gap), { seconds: s, wall: r.s, frameGap: gap, relapse }); }
   const back = await sample(o, 4);
   check('back at step 0 it draws as before the heat (draws within 15 %)', Math.abs(back.draws - before.draws) <= before.draws * 0.15 + 3, { before: before.draws, after: back.draws });
   await page.screenshot({ path: path.join(OUT, 'heat_3_cooled.png') }); report.shots.push('out/thermal/heat_3_cooled.png');
