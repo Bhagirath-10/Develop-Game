@@ -44,7 +44,7 @@ function prism(col, ridge = 1) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.computeVertexNormals();
   return paint(g, col);
 }
-const PIECES = {
+export const PIECES = {
   // a flat-roofed house of mud: walls, a roof of beams and earth with a low parapet, a dark door
   flat: () => merge([box(1, 1, 1, 0, 0, 0, MUD), box(1.06, 0.08, 1.06, 0, 1, 0, MUD_D), box(0.18, 0.55, 0.02, 0, 0, 0.51, WOOD)]),
   // a thatched house: mud walls, a deep thatch hip roof
@@ -420,23 +420,29 @@ export class LandTowns {
       let a = by.get(it.k); if (!a) by.set(it.k, (a = [])); a.push(it);
     }
     const base = s.h ?? this.fn.height(s.x, s.y);
+    const at = (it) => {
+      // each piece on the ground under it (the place is levelled; its edge may not be)
+      const inner = s.walled && Math.abs(it.x) < s.wallS * 1000 - 12 && Math.abs(it.y) < s.wallS * 1000 - 12;      // (inside the walls the ground is level)
+      const y = it.lift ? 0 : inner ? base - 0.05 : this.fn.height(s.x + it.x / 1000, s.y + it.y / 1000) - 0.05;
+      _p.set(it.x, (it.lift ? base + it.lift : y), -it.y); _q.setFromAxisAngle(_up, it.rot); _s.set(it.w, it.h, it.d);
+      return _m.compose(_p, _q, _s);
+    };
+    // (the kinds with few pieces, banners, gates, racks, the pavilion..., one merged mesh: a draw for them all; the
+    // many houses, tents and wall runs instanced)
+    const few = [];
     for (const [k, list] of by) {
+      if (list.length <= 40) { for (const it of list) few.push(geo(k).clone().applyMatrix4(at(it))); continue; }
       const m = new THREE.InstancedMesh(geo(k), this.mat, list.length);
-      list.forEach((it, i) => {
-        // each piece on the ground under it (the place is levelled; its edge may not be)
-        const inner = s.walled && Math.abs(it.x) < s.wallS * 1000 - 12 && Math.abs(it.y) < s.wallS * 1000 - 12;      // (inside the walls the ground is level)
-        const y = it.lift ? 0 : inner ? base - 0.05 : this.fn.height(s.x + it.x / 1000, s.y + it.y / 1000) - 0.05;
-        _p.set(it.x, (it.lift ? base + it.lift : y), -it.y); _q.setFromAxisAngle(_up, it.rot); _s.set(it.w, it.h, it.d);
-        m.setMatrixAt(i, _m.compose(_p, _q, _s));
-      });
+      list.forEach((it, i) => m.setMatrixAt(i, at(it)));
       m.castShadow = !this.phone; m.receiveShadow = true; m.name = 'town_' + k;
       m.computeBoundingSphere(); g.add(m);
     }
+    if (few.length) { const fg = mergeGeometries(few); for (const q of few) q.dispose(); const m = new THREE.Mesh(fg, this.mat); m.castShadow = !this.phone; m.receiveShadow = true; m.name = 'town_few'; g.add(m); }
     const p = { s, group: g, lay: L, at: km ? { x: km.x, y: km.y } : { x: s.x, y: s.y } };
     this.place(p); this.group.add(g); this.places.set(s.id, p);
   }
   place(p) { const O = this.world.origin; p.group.position.set((p.s.x - O.x) * 1000, 0, -(p.s.y - O.y) * 1000); }
-  remove(p) { this.group.remove(p.group); p.group.traverse((o) => { if (o.isInstancedMesh) o.dispose(); }); }
+  remove(p) { this.group.remove(p.group); p.group.traverse((o) => { if (o.isInstancedMesh) o.dispose(); else if (o.isMesh) o.geometry.dispose(); }); }
   // the things by the roads near him (spec.roadside): one instanced mesh a kind, made again after 150 m
   updateRoadside(km) {
     if (this.rsAt && Math.hypot(this.rsAt.x - km.x, this.rsAt.y - km.y) < 0.15 && this.rsO === this.O) return;
@@ -571,7 +577,7 @@ export class LandTowns {
     return best;
   }
   // the places made now (the test)
-  testApi() { let inst = 0, draws = 0; for (const p of this.places.values()) p.group.traverse((o) => { if (o.isInstancedMesh) { inst += o.count; draws++; } }); return { places: [...this.places.keys()], pieces: inst, draws, boats: this.boats ? this.boats.count : 0 }; }
+  testApi() { let inst = 0, draws = 0; for (const p of this.places.values()) p.group.traverse((o) => { if (o.isInstancedMesh) { inst += o.count; draws++; } else if (o.isMesh) { inst += o.geometry.attributes.position.count / 36 | 0; draws++; } }); return { places: [...this.places.keys()], pieces: inst, draws, boats: this.boats ? this.boats.count : 0 }; }
 }
 // a ray from (x, y) along (u, v) against the box |x| < hw, |y| < hd: the distance to its face, or null (0 when inside)
 function slab(x, y, u, v, hw, hd) {

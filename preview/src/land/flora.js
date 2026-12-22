@@ -127,7 +127,7 @@ export class LandFlora {
     this.farMesh.count = 0; this.farMesh.frustumCulled = false; this.farMesh.name = 'land_far_trees';
     this.group.add(this.farMesh);
     this.chunks = new Map();        // "x,y" -> { x, y, list }
-    this.at = null; this.farAt = null; this.solid = new Map(); this.realList = [];
+    this.at = null; this.farAt = null; this.solid = new Map(); this.crowns = new Map(); this.realList = [];
     this.counts = { near: 0, far: 0 };
   }
   // a chunk's trees came in (or went: list null)
@@ -143,7 +143,7 @@ export class LandFlora {
     const NT = this.world.near, realR = NT && NT.ready ? NT.near + (this.phone ? 8 : 30) : 0, rR2 = realR * realR;
     this.realList = [];
     const lists = this.near.map(() => []); const far = [];
-    this.solid.clear();
+    this.solid.clear(); this.crowns.clear();
     for (const ch of this.chunks.values()) {
       if (this.world.tileAt(ch.x + 0.5, ch.y + 0.5)) continue;
       const ox = (ch.x - O.x) * 1000, oz = -(ch.y - O.y) * 1000;
@@ -155,7 +155,7 @@ export class LandFlora {
         const x = ox + L[i], z = oz + L[i + 2], d2 = (x - p.x) ** 2 + (z - p.z) ** 2;
         if (d2 > fR2) continue;
         const kind = L[i + 5] | 0;
-        if (d2 < 60 * 60) { const key = Math.floor(x / 4) + ',' + Math.floor(z / 4); let a = this.solid.get(key); if (!a) this.solid.set(key, (a = [])); a.push(x, z, TRUNK_R[kind] * L[i + 3]); }
+        if (d2 < 60 * 60) { const key = Math.floor(x / 4) + ',' + Math.floor(z / 4); let a = this.solid.get(key); if (!a) this.solid.set(key, (a = [])); a.push(x, z, TRUNK_R[kind] * L[i + 3]); this.crown(x, L[i + 1], z, kind, L[i + 3] * SCALE[kind]); }
         if (d2 < rR2 && (this.realList.length < this.realMax || d2 < this.realFar)) {
           const k = 0.62 * L[i + 3] * SCALE[kind] * (kind === 6 ? 1.2 : 1);
           _p.set(x, L[i + 1] - 0.1, z); _q.setFromAxisAngle(_up, L[i + 4]); _s.set(k, k * (kind === 6 ? 1.3 : 1), k);
@@ -223,13 +223,39 @@ export class LandFlora {
       const r = hash2(gx, gy, 83); if (r > (forest - 0.55) * 2.4) continue;
       const h = gridHeight(D, x / 1000, y / 1000); if (h < WATER_Y + 0.4) continue;
       if (this.world.tileAt(x / 1000, y / 1000) || this.fn.spotDist(x / 1000, y / 1000) < 0.035) continue;
-      const q = hash2(gx, gy, 84), kind = q < 0.3 ? 4 : q < 0.5 ? 6 : q < 0.7 ? 3 : q < 0.85 ? 2 : 0, sc = kind === 4 ? 0.8 + r * 0.6 : 0.55 + hash2(gx, gy, 85) * 0.5;
+      const q = hash2(gx, gy, 84), kind = q < 0.3 ? 4 : q < 0.5 ? 6 : q < 0.7 ? 3 : q < 0.85 ? 2 : 0, sc = kind === 4 ? 0.35 + r * 0.3 : 0.55 + hash2(gx, gy, 85) * 0.5;
       const sx = x - O.x * 1000, sz = -(y - O.y * 1000), list = lists[SHAPE[kind]]; if (list.length >= this.maxNear * 7) continue;
       list.push(sx, h, sz, sc * SCALE[kind], q * 40, kind, gx * 7 + gy);
-      if (d2 < 60 * 60 && kind !== 4) { const key = Math.floor(sx / 4) + ',' + Math.floor(sz / 4); let a = this.solid.get(key); if (!a) this.solid.set(key, (a = [])); a.push(sx, sz, TRUNK_R[kind] * sc); }
+      if (d2 < 60 * 60) { if (kind !== 4) { const key = Math.floor(sx / 4) + ',' + Math.floor(sz / 4); let a = this.solid.get(key); if (!a) this.solid.set(key, (a = [])); a.push(sx, sz, TRUNK_R[kind] * sc); } this.crown(sx, h, sz, kind, sc * SCALE[kind]); }
       added++;
     }
     this.counts.fill = added;
+  }
+  // a tree's crown for the camera (an ellipsoid: middle, across, up), kept in 8 m cells
+  crown(x, y, z, kind, sc) {
+    const k = 0.62 * sc, h = (kind === 5 ? 17 : kind === 6 ? 16 : kind === 4 ? 4 : 14) * k, w = (kind === 5 ? 8 : kind === 6 ? 8 : kind === 4 ? 6 : kind === 1 ? 17 : 15) * k;
+    const c = { x, z, y: y + (kind === 4 ? h * 0.5 : h * 0.66), rh: w * 0.42, rv: kind === 4 ? h * 0.55 : h * 0.3 };
+    const key = Math.floor(x / 8) * 4096 + Math.floor(z / 8); let a = this.crowns.get(key); if (!a) this.crowns.set(key, (a = [])); a.push(c);
+  }
+  // the camera's distance along back from pivot (scene) kept out of the land's tree crowns (as mountcollide.js does
+  // on the built tiles): the nearest crown it would enter, less 0.3 m, else d
+  crownLimit(pivot, back, d) {
+    if (!this.crowns.size) return d;
+    let best = d; const seen = new Set();
+    for (const t of [0, d * 0.5, d]) {
+      const qx = pivot.x + back.x * t, qz = pivot.z + back.z * t;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        const a = this.crowns.get((Math.floor(qx / 8) + dx) * 4096 + Math.floor(qz / 8) + dy); if (!a) continue;
+        for (const c of a) {
+          if (seen.has(c)) continue; seen.add(c);
+          const px = (pivot.x - c.x) / c.rh, py = (pivot.y - c.y) / c.rv, pz = (pivot.z - c.z) / c.rh, vx = back.x / c.rh, vy = back.y / c.rv, vz = back.z / c.rh;
+          const A = vx * vx + vy * vy + vz * vz, B = 2 * (px * vx + py * vy + pz * vz), C = px * px + py * py + pz * pz - 1;
+          if (C < 0) continue; const disc = B * B - 4 * A * C; if (disc < 0) continue;
+          const tt = (-B - Math.sqrt(disc)) / (2 * A); if (tt > 0 && tt < best) best = tt;
+        }
+      }
+    }
+    return best < d ? Math.max(0.6, best - 0.3) : d;
   }
   // a trunk at a scene point (widened by pad m), or null
   treeAt(p, pad = 0) {
