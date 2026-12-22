@@ -105,9 +105,9 @@
       "id": "the_slingers",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_npc", "id": "slingers_1", "npc": "npc_x_matsya_slinger", "model": "cowherd", "location": "loc_matsya_north_pastures" },
-        { "do": "spawn_npc", "id": "slingers_2", "npc": "npc_x_matsya_slinger", "model": "cowherd", "location": "loc_matsya_north_pastures" },
-        { "do": "spawn_npc", "id": "slingers_3", "npc": "npc_x_matsya_slinger", "model": "cowherd", "location": "loc_matsya_north_pastures" },
+        { "do": "spawn_npc", "id": "slingers_1", "npc": "npc_x_matsya_slinger_tall", "model": "cowherd", "location": "loc_matsya_north_pastures" },
+        { "do": "spawn_npc", "id": "slingers_2", "npc": "npc_x_matsya_slinger_old", "model": "cowherd", "location": "loc_matsya_north_pastures_east" },
+        { "do": "spawn_npc", "id": "slingers_3", "npc": "npc_x_matsya_slinger_young", "model": "cowherd", "location": "loc_matsya_north_pastures_west" },
         { "do": "set_npc_task", "id": "slingers", "task": "fight_player" },
         { "do": "play_dialogue", "conversation": "c_slings" }
       ],

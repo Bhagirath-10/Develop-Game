@@ -3,6 +3,7 @@
 // Localization table uses).  PREVIEW TRANSLATION: made for the review page, not yet checked by a translator.
 
 import { MISSION_A_NAMES } from './names_missions_a.js';      // the people of the chapter 1-6 fights (wave 8)
+import { MISSION_B_NAMES } from './names_missions_b.js';      // the people of the chapter 7-12 fights (wave 8)
 
 export const UI = {
   en: {
@@ -127,4 +128,4 @@ export const ORGS = {
 };
 
 export const SKILLS = { dhanus: { en: 'Archery', hi: 'धनुर्विद्या' }, gudha: { en: 'Stealth', hi: 'छिपना' }, bala: { en: 'Strength', hi: 'बल' } };
-Object.assign(NAMES, MISSION_A_NAMES);
+Object.assign(NAMES, MISSION_A_NAMES, MISSION_B_NAMES);

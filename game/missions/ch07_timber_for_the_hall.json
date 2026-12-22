@@ -178,9 +178,9 @@
       "id": "beam_thieves",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_npc", "id": "beam_thieves_1", "npc": "npc_x_timber_hireling", "model": "porter_rough", "location": "loc_hall_scaffold" },
-        { "do": "spawn_npc", "id": "beam_thieves_2", "npc": "npc_x_timber_hireling", "model": "porter_rough", "location": "loc_hall_scaffold" },
-        { "do": "spawn_npc", "id": "beam_thieves_3", "npc": "npc_x_timber_hireling", "model": "porter_rough", "location": "loc_hall_scaffold" },
+        { "do": "spawn_npc", "id": "beam_thieves_1", "npc": "npc_x_timber_hireling_tall", "model": "porter_rough", "location": "loc_hall_scaffold" },
+        { "do": "spawn_npc", "id": "beam_thieves_2", "npc": "npc_x_timber_hireling_old", "model": "porter_rough", "location": "loc_hall_scaffold_east" },
+        { "do": "spawn_npc", "id": "beam_thieves_3", "npc": "npc_x_timber_hireling_young", "model": "porter_rough", "location": "loc_hall_scaffold_west" },
         { "do": "set_npc_task", "id": "beam_thieves", "task": "fight_player" },
         { "do": "play_dialogue", "conversation": "c_beam_thieves" }
       ],
@@ -307,7 +307,7 @@
           }
         },
         {
-          "speaker": "npc_x_timber_hireling",
+          "speaker": "npc_x_timber_hireling_tall",
           "mood": "angry",
           "text": {
             "key": "d.ch07_timber_for_the_hall.c_beam_thieves.2",

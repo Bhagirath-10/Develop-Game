@@ -391,9 +391,9 @@
       "id": "p_second_wave",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_npc", "id": "tree_archers_1", "npc": "npc_x_gandharva_archer", "model": "gandharva", "location": "loc_gandharva_grove" },
-        { "do": "spawn_npc", "id": "tree_archers_2", "npc": "npc_x_gandharva_archer", "model": "gandharva", "location": "loc_gandharva_grove" },
-        { "do": "spawn_npc", "id": "tree_archers_3", "npc": "npc_x_gandharva_archer", "model": "gandharva", "location": "loc_gandharva_grove" },
+        { "do": "spawn_npc", "id": "tree_archers_1", "npc": "npc_x_gandharva_archer_tall", "model": "gandharva", "location": "loc_gandharva_grove" },
+        { "do": "spawn_npc", "id": "tree_archers_2", "npc": "npc_x_gandharva_archer_old", "model": "gandharva", "location": "loc_gandharva_grove_east" },
+        { "do": "spawn_npc", "id": "tree_archers_3", "npc": "npc_x_gandharva_archer_young", "model": "gandharva", "location": "loc_gandharva_grove_west" },
         { "do": "set_npc_task", "id": "tree_archers", "task": "fight_player" },
         { "do": "play_dialogue", "conversation": "c_archers" }
       ],
@@ -1009,9 +1009,21 @@
       "id": "k_looters",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_npc", "id": "tent_looters_1", "npc": "npc_x_camp_looter", "model": "townsman_rough", "location": "loc_kaurava_cattle_camp" },
-        { "do": "spawn_npc", "id": "tent_looters_2", "npc": "npc_x_camp_looter", "model": "townsman_rough", "location": "loc_kaurava_cattle_camp" },
-        { "do": "spawn_npc", "id": "tent_looters_3", "npc": "npc_x_camp_looter", "model": "townsman_rough", "location": "loc_kaurava_cattle_camp" },
+        { "do": "spawn_npc", "id": "tent_looters_1", "npc": "npc_x_camp_looter_tall", "model": "townsman_rough", "location": "loc_kaurava_cattle_camp" },
+        {
+          "do": "spawn_npc",
+          "id": "tent_looters_2",
+          "npc": "npc_x_camp_looter_old",
+          "model": "townsman_rough",
+          "location": "loc_kaurava_cattle_camp_east"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "tent_looters_3",
+          "npc": "npc_x_camp_looter_young",
+          "model": "townsman_rough",
+          "location": "loc_kaurava_cattle_camp_west"
+        },
         { "do": "set_npc_task", "id": "tent_looters", "task": "fight_player" },
         { "do": "play_dialogue", "conversation": "c_looters" }
       ],

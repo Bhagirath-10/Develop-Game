@@ -146,9 +146,9 @@
       "checkpoint": true,
       "on_enter": [
         { "do": "set_time", "hour": 1 },
-        { "do": "spawn_npc", "id": "night_thieves_1", "npc": "npc_a_bandit", "model": "bandit", "location": "loc_varanavata" },
-        { "do": "spawn_npc", "id": "night_thieves_2", "npc": "npc_a_bandit", "model": "bandit", "location": "loc_varanavata" },
-        { "do": "spawn_npc", "id": "night_thieves_3", "npc": "npc_a_bandit", "model": "bandit", "location": "loc_varanavata" },
+        { "do": "spawn_npc", "id": "night_thieves_1", "npc": "npc_x_night_thieves_tall", "model": "bandit", "location": "loc_varanavata" },
+        { "do": "spawn_npc", "id": "night_thieves_2", "npc": "npc_x_night_thieves_old", "model": "bandit", "location": "loc_varanavata_east" },
+        { "do": "spawn_npc", "id": "night_thieves_3", "npc": "npc_x_night_thieves_young", "model": "bandit", "location": "loc_varanavata_west" },
         { "do": "set_npc_task", "id": "night_thieves", "task": "fight_player" },
         { "do": "play_dialogue", "conversation": "c_thieves" }
       ],
@@ -611,7 +611,7 @@
           "text": { "key": "d.ch10_the_invitation.c_thieves.1", "en": "Soldier. Someone is at the horses.", "hi": "सैनिक। घोड़ों के पास कोई है।" }
         },
         {
-          "speaker": "npc_a_bandit",
+          "speaker": "npc_x_night_thieves_tall",
           "mood": "angry",
           "text": { "key": "d.ch10_the_invitation.c_thieves.2", "en": "Old man's horses! Cut the ropes!", "hi": "बूढ़े के घोड़े! रस्सियाँ काटो!" }
         }

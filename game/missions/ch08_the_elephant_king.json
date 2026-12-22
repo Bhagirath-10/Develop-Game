@@ -96,8 +96,8 @@
       "id": "the_hotheads",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_npc", "id": "hot_riders_1", "npc": "npc_x_pragjyotisha_rider", "model": "mahout", "location": "loc_rhino_grass" },
-        { "do": "spawn_npc", "id": "hot_riders_2", "npc": "npc_x_pragjyotisha_rider", "model": "mahout", "location": "loc_rhino_grass" },
+        { "do": "spawn_npc", "id": "hot_riders_1", "npc": "npc_x_pragjyotisha_rider_tall", "model": "mahout", "location": "loc_rhino_grass" },
+        { "do": "spawn_npc", "id": "hot_riders_2", "npc": "npc_x_pragjyotisha_rider_old", "model": "mahout", "location": "loc_rhino_grass_east" },
         { "do": "set_npc_task", "id": "hot_riders", "task": "fight_player" },
         { "do": "play_dialogue", "conversation": "c_hotheads" }
       ],
@@ -357,7 +357,7 @@
       "interrupt": "drop",
       "lines": [
         {
-          "speaker": "npc_x_pragjyotisha_rider",
+          "speaker": "npc_x_pragjyotisha_rider_tall",
           "mood": "angry",
           "text": { "key": "d.ch08_the_elephant_king.c_hotheads.1", "en": "Our king bows? Not us!", "hi": "हमारे राजा झुके? हम नहीं!" }
         },

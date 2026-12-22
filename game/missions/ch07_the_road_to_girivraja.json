@@ -155,9 +155,21 @@
       "id": "past_the_scouts",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_npc", "id": "magadha_scouts_1", "npc": "npc_x_magadha_scout", "model": "magadha_soldier", "location": "loc_magadha_grama" },
-        { "do": "spawn_npc", "id": "magadha_scouts_2", "npc": "npc_x_magadha_scout", "model": "magadha_soldier", "location": "loc_magadha_grama" },
-        { "do": "spawn_npc", "id": "magadha_scouts_3", "npc": "npc_x_magadha_scout", "model": "magadha_soldier", "location": "loc_magadha_grama" },
+        { "do": "spawn_npc", "id": "magadha_scouts_1", "npc": "npc_x_magadha_scout_tall", "model": "magadha_soldier", "location": "loc_magadha_grama" },
+        {
+          "do": "spawn_npc",
+          "id": "magadha_scouts_2",
+          "npc": "npc_x_magadha_scout_old",
+          "model": "magadha_soldier",
+          "location": "loc_magadha_grama_east"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "magadha_scouts_3",
+          "npc": "npc_x_magadha_scout_young",
+          "model": "magadha_soldier",
+          "location": "loc_magadha_grama_west"
+        },
         { "do": "set_npc_task", "id": "magadha_scouts", "task": "stand_guard" },
         { "do": "play_dialogue", "conversation": "c_scouts" }
       ],
@@ -361,7 +373,7 @@
       "interrupt": "drop",
       "lines": [
         {
-          "speaker": "npc_x_magadha_scout",
+          "speaker": "npc_x_magadha_scout_tall",
           "mood": "angry",
           "text": { "key": "d.ch07_the_road_to_girivraja.c_scouts_seen.1", "en": "Riders from the west! Take them!", "hi": "पश्चिम से सवार! पकड़ो!" }
         }

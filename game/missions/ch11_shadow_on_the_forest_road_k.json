@@ -469,9 +469,9 @@
       "id": "the_hunted",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_npc", "id": "hunters_1", "npc": "npc_a_rakshasa_clan", "model": "rakshasa", "location": "loc_kamyaka_forest_road" },
-        { "do": "spawn_npc", "id": "hunters_2", "npc": "npc_a_rakshasa_clan", "model": "rakshasa", "location": "loc_kamyaka_forest_road" },
-        { "do": "spawn_npc", "id": "hunters_3", "npc": "npc_a_rakshasa_clan", "model": "rakshasa", "location": "loc_kamyaka_forest_road" },
+        { "do": "spawn_npc", "id": "hunters_1", "npc": "npc_x_hunters_tall", "model": "rakshasa", "location": "loc_kamyaka_forest_road" },
+        { "do": "spawn_npc", "id": "hunters_2", "npc": "npc_x_hunters_old", "model": "rakshasa", "location": "loc_kamyaka_forest_road_east" },
+        { "do": "spawn_npc", "id": "hunters_3", "npc": "npc_x_hunters_young", "model": "rakshasa", "location": "loc_kamyaka_forest_road_west" },
         { "do": "set_npc_task", "id": "hunters", "task": "fight_player" },
         { "do": "play_dialogue", "conversation": "c_hunted" }
       ],
@@ -1158,7 +1158,7 @@
       "interrupt": "drop",
       "lines": [
         {
-          "speaker": "npc_a_rakshasa_clan",
+          "speaker": "npc_x_hunters_tall",
           "mood": "angry",
           "text": {
             "key": "d.ch11_shadow_on_the_forest_road_k.c_hunted.1",

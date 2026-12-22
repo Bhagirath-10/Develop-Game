@@ -168,9 +168,15 @@
       "id": "the_followers",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_npc", "id": "follower_1", "npc": "npc_x_follower_old", "model": "townsman_old", "location": "loc_hastinapura_west_gate" },
-        { "do": "spawn_npc", "id": "follower_2", "npc": "npc_x_follower_old", "model": "village_woman_old", "location": "loc_hastinapura_west_gate" },
-        { "do": "spawn_npc", "id": "follower_3", "npc": "npc_x_follower_old", "model": "child_town", "location": "loc_hastinapura_west_gate" },
+        { "do": "spawn_npc", "id": "follower_1", "npc": "npc_x_follower_old_old_man", "model": "townsman_old", "location": "loc_hastinapura_west_gate" },
+        {
+          "do": "spawn_npc",
+          "id": "follower_2",
+          "npc": "npc_x_follower_old_old_woman",
+          "model": "village_woman_old",
+          "location": "loc_hastinapura_west_gate_east"
+        },
+        { "do": "spawn_npc", "id": "follower_3", "npc": "npc_x_follower_old_child", "model": "child_town", "location": "loc_hastinapura_west_gate_west" },
         { "do": "start_timer", "timer": "followers_fast", "seconds": 60 },
         { "do": "play_dialogue", "conversation": "c_followers" }
       ],

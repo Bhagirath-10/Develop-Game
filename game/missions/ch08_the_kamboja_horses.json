@@ -232,8 +232,8 @@
       "id": "paktha_men",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_npc", "id": "paktha_grooms_1", "npc": "npc_x_paktha_groom", "model": "groom", "location": "loc_cattle_fair" },
-        { "do": "spawn_npc", "id": "paktha_grooms_2", "npc": "npc_x_paktha_groom", "model": "groom", "location": "loc_cattle_fair" },
+        { "do": "spawn_npc", "id": "paktha_grooms_1", "npc": "npc_x_paktha_groom_tall", "model": "groom", "location": "loc_cattle_fair" },
+        { "do": "spawn_npc", "id": "paktha_grooms_2", "npc": "npc_x_paktha_groom_old", "model": "groom", "location": "loc_cattle_fair_east" },
         { "do": "set_npc_task", "id": "paktha_grooms", "task": "fight_player" },
         { "do": "play_dialogue", "conversation": "c_grooms" }
       ],
@@ -574,7 +574,7 @@
       "interrupt": "drop",
       "lines": [
         {
-          "speaker": "npc_x_paktha_groom",
+          "speaker": "npc_x_paktha_groom_tall",
           "mood": "angry",
           "text": {
             "key": "d.ch08_the_kamboja_horses.c_grooms.1",

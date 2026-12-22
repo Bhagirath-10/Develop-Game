@@ -324,8 +324,8 @@
       "id": "horse_thieves",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_npc", "id": "horse_thieves_1", "npc": "npc_x_horse_thief", "model": "bandit", "location": "loc_doab_relay" },
-        { "do": "spawn_npc", "id": "horse_thieves_2", "npc": "npc_x_horse_thief", "model": "bandit", "location": "loc_doab_relay" },
+        { "do": "spawn_npc", "id": "horse_thieves_1", "npc": "npc_x_horse_thief_tall", "model": "bandit", "location": "loc_doab_relay" },
+        { "do": "spawn_npc", "id": "horse_thieves_2", "npc": "npc_x_horse_thief_old", "model": "bandit", "location": "loc_doab_relay_east" },
         { "do": "set_npc_task", "id": "horse_thieves", "task": "fight_player" },
         { "do": "play_dialogue", "conversation": "c_horse_thieves" }
       ],

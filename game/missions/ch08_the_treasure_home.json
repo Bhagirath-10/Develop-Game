@@ -79,8 +79,8 @@
         { "do": "spawn_npc", "id": "running_boy", "npc": "npc_a_child", "model": "child_town", "location": "loc_ip_royal_road" },
         { "do": "show_hint", "text": { "key": "hint.ch08_the_treasure_home.crowd", "en": "Walk beside the lead cart and push the crowd back with the shaft of your spear, never the point. These people are cheering you.", "hi": "आगे वाली गाड़ी के साथ चलो और भीड़ को भाले के डंडे से पीछे धकेलो, नोक से कभी नहीं। ये लोग तुम्हारी जयकार कर रहे हैं।" } },
         { "do": "play_dialogue", "conversation": "c_crowd" },
-        { "do": "spawn_npc", "id": "pickpocket_1", "npc": "npc_x_cart_pickpocket", "model": "townsman", "location": "loc_ip_royal_road" },
-        { "do": "spawn_npc", "id": "pickpocket_2", "npc": "npc_x_cart_pickpocket", "model": "townsman", "location": "loc_ip_royal_road" }
+        { "do": "spawn_npc", "id": "pickpocket_1", "npc": "npc_x_cart_pickpocket_tall", "model": "townsman", "location": "loc_ip_royal_road" },
+        { "do": "spawn_npc", "id": "pickpocket_2", "npc": "npc_x_cart_pickpocket_old", "model": "townsman", "location": "loc_ip_royal_road_east" }
       ],
       "objectives": [
         { "id": "escort_road", "type": "escort", "hud": { "key": "m.ch08_the_treasure_home.o.escort", "en": "Take the tribute carts along the royal road through the crowd.", "hi": "कर की गाड़ियों को भीड़ के बीच राजमार्ग पर ले चलो।" }, "target": "obj_treasure_carts", "location": "loc_ip_royal_road", "radius_m": 20, "params": { "crowd_density": "high", "shove_with": "spear_shaft", "count_hurt_in": "crowd_hurt" } },

@@ -144,9 +144,9 @@
       "id": "angry_road",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_npc", "id": "stone_men_1", "npc": "npc_x_angry_follower", "model": "townsman", "location": "loc_hindon_ford" },
-        { "do": "spawn_npc", "id": "stone_men_2", "npc": "npc_x_angry_follower", "model": "townsman", "location": "loc_hindon_ford" },
-        { "do": "spawn_npc", "id": "stone_men_3", "npc": "npc_x_angry_follower", "model": "townsman", "location": "loc_hindon_ford" },
+        { "do": "spawn_npc", "id": "stone_men_1", "npc": "npc_x_angry_follower_tall", "model": "townsman", "location": "loc_hindon_ford" },
+        { "do": "spawn_npc", "id": "stone_men_2", "npc": "npc_x_angry_follower_old", "model": "townsman", "location": "loc_hindon_ford_east" },
+        { "do": "spawn_npc", "id": "stone_men_3", "npc": "npc_x_angry_follower_young", "model": "townsman", "location": "loc_hindon_ford_west" },
         { "do": "set_npc_task", "id": "stone_men", "task": "fight_player" },
         { "do": "play_dialogue", "conversation": "c_stones" }
       ],
@@ -647,7 +647,7 @@
       "interrupt": "drop",
       "lines": [
         {
-          "speaker": "npc_x_angry_follower",
+          "speaker": "npc_x_angry_follower_tall",
           "mood": "angry",
           "text": { "key": "d.ch10_the_second_summons.c_stones.1", "en": "Again? You call them back to lose again?", "hi": "फिर? फिर हारने को बुलाते हो?" }
         },

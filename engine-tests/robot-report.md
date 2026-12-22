@@ -86,7 +86,7 @@ None found.
 | ch07_the_freed_kings | story | passed | the_hall | v0 passed (outcome took_ring) in 259 s, 8 stages — other plays: v1 passed |
 | ch07_the_old_singer | story | passed | the_contest | v0 passed (outcome plain) in 60 s, 5 stages — other plays: v1 passed; v2 passed |
 | ch07_the_road_to_girivraja | story | passed | past_the_scouts | v0 passed (outcome merciful) in 162 s, 8 stages — other plays: v1 passed; v2 passed |
-| ch07_timber_for_the_hall | story | passed | beam_thieves | v0 passed (outcome honest_hands) in 136 s, 8 stages — other plays: v1 passed |
+| ch07_timber_for_the_hall | story | passed | beam_thieves | v0 passed (outcome honest_hands) in 140 s, 8 stages — other plays: v1 passed |
 | ch08_prep_salt_for_the_hill_lord | prep | passed | the_salt | v0 passed (outcome done) in 18 s, 2 stages |
 | ch08_the_abhira_wells | story | passed | abhira_tribute | v0 passed (outcome done) in 176 s, 9 stages — other plays: v1 passed |
 | ch08_the_elephant_king | story | passed | load_tribute | v0 passed (outcome merciful) in 216 s, 9 stages — other plays: v1 passed; v2 passed |
@@ -94,7 +94,7 @@ None found.
 | ch08_the_lame_relay_horse | story | passed | settle | v0 passed (outcome paid) in 75 s, 7 stages — other plays: v1 passed; v2 passed |
 | ch08_the_nishada_king | story | passed | return_cart | v0 passed (outcome forest_justice) in 279 s, 9 stages — other plays: v1 passed; v2 passed |
 | ch08_the_treasure_home | story | passed | home_to_gauri | v0 passed (outcome caught_the_watcher) in 270 s, 12 stages — other plays: v1 passed; v2 passed |
-| ch08_the_tribute_column | story | passed | night_raid | v0 passed (outcome fair_dealing) in 120 s, 9 stages — other plays: v1 passed; v2 passed; v3 passed |
+| ch08_the_tribute_column | story | passed | night_raid | v0 passed (outcome fair_dealing) in 124 s, 9 stages — other plays: v1 passed; v2 passed; v3 passed |
 | ch08_the_western_march | story | passed | horses_home | v0 passed (outcome spared_youth) in 170 s, 6 stages — other plays: v1 passed; v2 passed |
 | ch08_word_from_anga | story | passed | report | v0 passed (outcome straight) in 112 s, 6 stages — other plays: v1 passed |
 | ch09_gates_of_the_rajasuya | story | passed | report | v0 passed (outcome kings_gate) in 190 s, 10 stages — other plays: v1 passed |
@@ -105,7 +105,7 @@ None found.
 | ch09_the_tribute_count | story | passed | report | v0 passed (outcome plain) in 106 s, 7 stages — other plays: v1 passed |
 | ch09_whispers_in_the_camps | story | passed | report | v0 passed (outcome clean) in 162 s, 8 stages — other plays: v1 passed |
 | ch10_cushions_for_the_new_hall | story | passed | cushions | v0 passed (outcome plain) in 58 s, 6 stages — other plays: v1 passed; v2 passed |
-| ch10_the_doorkeeper | story | passed | courier_chase | v0 passed (outcome barred) in 400 s, 9 stages — other plays: v1 passed |
+| ch10_the_doorkeeper | story | passed | courier_chase | v0 passed (outcome barred) in 403 s, 9 stages — other plays: v1 passed |
 | ch10_the_eve_of_the_game | story | passed | report | v0 passed (outcome silent) in 130 s, 7 stages — other plays: v1 passed |
 | ch10_the_invitation | story | passed | ride_ahead | v0 passed (outcome done) in 144 s, 7 stages — other plays: v1 passed; v2 passed |
 | ch10_the_jackal_in_the_fire_house | story | passed | fresh_wrap | v0 passed (outcome done) in 146 s, 7 stages |

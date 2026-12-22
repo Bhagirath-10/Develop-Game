@@ -190,8 +190,8 @@
       "id": "the_lane",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_npc", "id": "lane_men_1", "npc": "npc_x_kichaka_retainer", "model": "guard", "location": "loc_virata_palace" },
-        { "do": "spawn_npc", "id": "lane_men_2", "npc": "npc_x_kichaka_retainer", "model": "guard", "location": "loc_virata_palace" },
+        { "do": "spawn_npc", "id": "lane_men_1", "npc": "npc_x_kichaka_retainer_tall", "model": "guard", "location": "loc_virata_palace" },
+        { "do": "spawn_npc", "id": "lane_men_2", "npc": "npc_x_kichaka_retainer_old", "model": "guard", "location": "loc_virata_palace_east" },
         { "do": "set_npc_task", "id": "lane_men", "task": "stand_guard" },
         { "do": "play_dialogue", "conversation": "c_lane" }
       ],
@@ -527,7 +527,7 @@
       "interrupt": "drop",
       "lines": [
         {
-          "speaker": "npc_x_kichaka_retainer",
+          "speaker": "npc_x_kichaka_retainer_tall",
           "mood": "amused",
           "text": {
             "key": "d.ch12_the_queens_brother.c_spilled.1",

@@ -117,9 +117,21 @@
       "id": "loyalists",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_npc", "id": "loyalists_1", "npc": "npc_x_magadha_loyalist", "model": "magadha_soldier", "location": "loc_doab_waystation" },
-        { "do": "spawn_npc", "id": "loyalists_2", "npc": "npc_x_magadha_loyalist", "model": "magadha_soldier", "location": "loc_doab_waystation" },
-        { "do": "spawn_npc", "id": "loyalists_3", "npc": "npc_x_magadha_loyalist", "model": "magadha_soldier", "location": "loc_doab_waystation" },
+        { "do": "spawn_npc", "id": "loyalists_1", "npc": "npc_x_magadha_loyalist_tall", "model": "magadha_soldier", "location": "loc_doab_waystation" },
+        {
+          "do": "spawn_npc",
+          "id": "loyalists_2",
+          "npc": "npc_x_magadha_loyalist_old",
+          "model": "magadha_soldier",
+          "location": "loc_doab_waystation_east"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "loyalists_3",
+          "npc": "npc_x_magadha_loyalist_young",
+          "model": "magadha_soldier",
+          "location": "loc_doab_waystation_west"
+        },
         { "do": "set_npc_task", "id": "loyalists", "task": "fight_player" },
         { "do": "play_dialogue", "conversation": "c_loyalists" }
       ],
@@ -268,7 +280,7 @@
       "interrupt": "drop",
       "lines": [
         {
-          "speaker": "npc_x_magadha_loyalist",
+          "speaker": "npc_x_magadha_loyalist_tall",
           "mood": "angry",
           "text": {
             "key": "d.ch07_the_freed_kings.c_loyalists.1",

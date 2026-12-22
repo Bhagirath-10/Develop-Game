@@ -421,8 +421,8 @@
       "id": "the_pursuit",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_npc", "id": "pursuers_1", "npc": "npc_a_gandharva", "model": "gandharva", "location": "loc_kaurava_cattle_camp" },
-        { "do": "spawn_npc", "id": "pursuers_2", "npc": "npc_a_gandharva", "model": "gandharva", "location": "loc_kaurava_cattle_camp" },
+        { "do": "spawn_npc", "id": "pursuers_1", "npc": "npc_x_pursuers_tall", "model": "gandharva", "location": "loc_kaurava_cattle_camp" },
+        { "do": "spawn_npc", "id": "pursuers_2", "npc": "npc_x_pursuers_old", "model": "gandharva", "location": "loc_kaurava_cattle_camp_east" },
         { "do": "set_npc_task", "id": "pursuers", "task": "fight_player" },
         { "do": "play_dialogue", "conversation": "c_pursuit" }
       ],
@@ -1122,7 +1122,7 @@
       "interrupt": "drop",
       "lines": [
         {
-          "speaker": "npc_a_gandharva",
+          "speaker": "npc_x_pursuers_tall",
           "mood": "angry",
           "text": { "key": "d.ch11_the_cattle_expedition.c_pursuit.1", "en": "The driver! After him!", "hi": "सारथी! पकड़ो उसे!" }
         }

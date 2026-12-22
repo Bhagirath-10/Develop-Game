@@ -174,8 +174,8 @@
       "id": "hill_robbers",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_npc", "id": "road_robbers_1", "npc": "npc_a_bandit", "model": "bandit", "location": "loc_virata_palace_gate" },
-        { "do": "spawn_npc", "id": "road_robbers_2", "npc": "npc_a_bandit", "model": "bandit", "location": "loc_virata_palace_gate" },
+        { "do": "spawn_npc", "id": "road_robbers_1", "npc": "npc_x_road_robbers_tall", "model": "bandit", "location": "loc_virata_palace_gate" },
+        { "do": "spawn_npc", "id": "road_robbers_2", "npc": "npc_x_road_robbers_old", "model": "bandit", "location": "loc_virata_palace_gate_east" },
         { "do": "set_npc_task", "id": "road_robbers", "task": "stand_guard" },
         { "do": "start_timer", "timer": "robbers", "seconds": 120 },
         { "do": "play_dialogue", "conversation": "c_robbers" }

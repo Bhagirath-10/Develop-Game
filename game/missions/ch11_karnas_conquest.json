@@ -200,9 +200,21 @@
       "id": "the_sons",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_npc", "id": "chief_sons_1", "npc": "npc_x_ford_chief_son", "model": "spearman_village", "location": "loc_reed_bed_hindon" },
-        { "do": "spawn_npc", "id": "chief_sons_2", "npc": "npc_x_ford_chief_son", "model": "spearman_village", "location": "loc_reed_bed_hindon" },
-        { "do": "spawn_npc", "id": "chief_sons_3", "npc": "npc_x_ford_chief_son", "model": "spearman_village", "location": "loc_reed_bed_hindon" },
+        { "do": "spawn_npc", "id": "chief_sons_1", "npc": "npc_x_ford_chief_son_tall", "model": "spearman_village", "location": "loc_reed_bed_hindon" },
+        {
+          "do": "spawn_npc",
+          "id": "chief_sons_2",
+          "npc": "npc_x_ford_chief_son_old",
+          "model": "spearman_village",
+          "location": "loc_reed_bed_hindon_east"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "chief_sons_3",
+          "npc": "npc_x_ford_chief_son_young",
+          "model": "spearman_village",
+          "location": "loc_reed_bed_hindon_west"
+        },
         { "do": "set_npc_task", "id": "chief_sons", "task": "fight_player" },
         { "do": "play_dialogue", "conversation": "c_sons" }
       ],

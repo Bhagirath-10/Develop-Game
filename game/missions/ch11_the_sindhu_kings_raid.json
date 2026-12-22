@@ -423,8 +423,8 @@
           "model": "chariot_two_horse_light",
           "location": "loc_sindhu_road_kamyaka"
         },
-        { "do": "spawn_npc", "id": "stragglers_1", "npc": "npc_x_sindhu_straggler", "model": "soldier", "location": "loc_exile_ashrama" },
-        { "do": "spawn_npc", "id": "stragglers_2", "npc": "npc_x_sindhu_straggler", "model": "soldier", "location": "loc_exile_ashrama" },
+        { "do": "spawn_npc", "id": "stragglers_1", "npc": "npc_x_sindhu_straggler_tall", "model": "soldier", "location": "loc_exile_ashrama" },
+        { "do": "spawn_npc", "id": "stragglers_2", "npc": "npc_x_sindhu_straggler_old", "model": "soldier", "location": "loc_exile_ashrama_east" },
         { "do": "set_npc_task", "id": "stragglers", "task": "fight_player" }
       ],
       "objectives": [

@@ -253,23 +253,24 @@ async function partPhone() {
   const P = await open('phone', { viewport: { width: 640, height: 360 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, userAgent: playwright.devices['Pixel 7 landscape'].userAgent });
   const { E, M, start, quit, play, shot, page } = P;
   const cdp = await page.context().newCDPSession(page);
-  const btn = (n) => E((x) => { const b = document.querySelector(`#hero-ui .hc-btn[data-hc="${x}"]`); if (!b || !b.classList.contains('on') || !b.offsetParent) return null; const r = b.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; }, n);
+  const btn = (n) => E((x) => { const b = document.querySelector(`#hero-ui .hc-btn[data-hc="${x}"]`); if (!b || !b.classList.contains('on') || getComputedStyle(b).visibility === 'hidden' || !b.getBoundingClientRect().width) return null; const r = b.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; }, n);
   const tap = async (b) => { await Promise.all([cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: b.x + b.w / 2, y: b.y + b.h / 2, id: 5 }] }), cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })]); await P.frames(2); };
-  const objBox = () => E(() => { const o = document.querySelector('#game-ui .g-objective'); if (!o || !o.offsetParent || !o.textContent.trim()) return null; const r = o.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height, text: o.textContent }; });
-  const buttons = () => E(() => [...document.querySelectorAll('#hero-ui .hc-btn.on')].filter((b) => b.offsetParent && getComputedStyle(b).visibility !== 'hidden').map((b) => { const r = b.getBoundingClientRect(); return { n: b.dataset.hc, x: r.left, y: r.top, w: r.width, h: r.height }; }));
+  const objBox = () => E(() => { const o = document.querySelector('#game-ui .g-objective'); const r = o && o.getBoundingClientRect(); if (!o || !r.width || !o.textContent.trim()) return null; return { x: r.left, y: r.top, w: r.width, h: r.height, text: o.textContent, shown: getComputedStyle(o).opacity !== '0' }; });
+  const buttons = () => E(() => [...document.querySelectorAll('#hero-ui .hc-btn.on')].filter((b) => b.getBoundingClientRect().width > 0 && getComputedStyle(b).visibility !== 'hidden').map((b) => { const r = b.getBoundingClientRect(); return { n: b.dataset.hc, x: r.left, y: r.top, w: r.width, h: r.height }; }));
 
   step('phone 640x360: the ambush at the road station by touch');
   await start('ch07_the_freed_kings', 'loyalists');
   await P.frames(4);
   // the hero beside the first loyalist; Strike until he is hurt
-  const near = () => E(() => { const g = window.__preview.game._game; const n = [...g.npcs.values()].find((x) => !x.gone && !x.down && /^loyalists_/.test(x.localId || '')); if (!n) return null; const p = n.pos.clone(); p.x += 1.2; g.placeHero(p, Math.atan2(n.pos.x - p.x, n.pos.z - p.z)); return n.id; });
+  const near = () => E(() => { const g = window.__preview.game._game; const n = [...g.npcs.values()].find((x) => !x.gone && !x.down && /^loyalists_/.test(x.localId || '')); if (!n) return null; window.__preview.game.teleport(n.localId, 1.2); window.__preview.game.face(n.localId); return n.id; });
   const fid = await near();
   await P.frames(3);
   const hpOf = () => E((id) => { const n = window.__preview.game._game.npcs.get(id); return n ? (n.hp ?? 100) : null; }, fid);
   const hp0 = await hpOf(); let hp1 = hp0;
   if (!(await E(() => window.__preview.hero.state().drawn))) { const w = await btn('weapon'); if (w) await tap(w); await P.frames(3); }
-  for (let k = 0; k < 8 && hp1 >= hp0; k++) { await near(); const a = await btn('attack'); if (a) await tap(a); await P.frames(4); await sleep(300); hp1 = await hpOf(); }
-  check('phone: Strike by touch hurts the loyalist', hp1 !== null && hp0 !== null && hp1 < hp0, { hp0, hp1 });
+  let taps = 0;
+  for (let k = 0; k < 16 && hp1 >= hp0; k++) { await near(); const a = await btn('attack'); if (a) { await tap(a); taps++; } await P.frames(4); await sleep(300); hp1 = await hpOf(); }
+  check('phone: Strike by touch hurts the loyalist', hp1 !== null && hp0 !== null && hp1 < hp0, { hp0, hp1, taps });
   const ob = await objBox(); const bs = await buttons();
   check('phone 640x360: the objective line in view, clear of the touch buttons', ob && inView(ob, 640, 360) && bs.every((b) => !overlap(ob, b)), { ob, bs: bs.map((b) => b.n) });
   await shot('640_fight');

@@ -145,9 +145,21 @@
       "id": "night_alarm",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_npc", "id": "wall_men_1", "npc": "npc_x_trigarta_wallman", "model": "hill_warrior", "location": "loc_prasthala_side_gate" },
-        { "do": "spawn_npc", "id": "wall_men_2", "npc": "npc_x_trigarta_wallman", "model": "hill_warrior", "location": "loc_prasthala_side_gate" },
-        { "do": "spawn_npc", "id": "wall_men_3", "npc": "npc_x_trigarta_wallman", "model": "hill_warrior", "location": "loc_prasthala_side_gate" },
+        { "do": "spawn_npc", "id": "wall_men_1", "npc": "npc_x_trigarta_wallman_tall", "model": "hill_warrior", "location": "loc_prasthala_side_gate" },
+        {
+          "do": "spawn_npc",
+          "id": "wall_men_2",
+          "npc": "npc_x_trigarta_wallman_old",
+          "model": "hill_warrior",
+          "location": "loc_prasthala_side_gate_east"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "wall_men_3",
+          "npc": "npc_x_trigarta_wallman_young",
+          "model": "hill_warrior",
+          "location": "loc_prasthala_side_gate_west"
+        },
         { "do": "set_npc_task", "id": "wall_men", "task": "fight_player" },
         { "do": "play_dialogue", "conversation": "c_alarm" }
       ],
@@ -237,8 +249,8 @@
         {"do": "spawn_npc", "id": "trigarta_warriors", "npc": "npc_x_trigarta_guard", "model": "hill_warrior_group", "location": "loc_prasthala"},
         {"do": "set_npc_task", "id": "trigarta_warriors", "task": "fight_player"},
         {"do": "play_dialogue", "conversation": "c_storm_hold"},
-        { "do": "spawn_npc", "id": "wall_archers_1", "npc": "npc_x_trigarta_archer", "model": "hill_archer", "location": "loc_prasthala" },
-        { "do": "spawn_npc", "id": "wall_archers_2", "npc": "npc_x_trigarta_archer", "model": "hill_archer", "location": "loc_prasthala" }
+        { "do": "spawn_npc", "id": "wall_archers_1", "npc": "npc_x_trigarta_archer_tall", "model": "hill_archer", "location": "loc_prasthala" },
+        { "do": "spawn_npc", "id": "wall_archers_2", "npc": "npc_x_trigarta_archer_old", "model": "hill_archer", "location": "loc_prasthala_east" }
       ],
       "objectives": [
         {"id": "hold_breach", "type": "defend", "hud": {"key": "m.ch08_the_western_march.o.hold_breach", "en": "Hold the broken gate for the riders.", "hi": "घुड़सवारों के लिए टूटा द्वार थामे रहो।"}, "target": "obj_broken_gate", "time_limit_s": 90, "params": {"enemy_waves": 3}},
@@ -315,9 +327,21 @@
       "id": "parley_ambush",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_npc", "id": "hill_hotheads_1", "npc": "npc_x_trigarta_hothead", "model": "hill_warrior_young", "location": "loc_prasthala" },
-        { "do": "spawn_npc", "id": "hill_hotheads_2", "npc": "npc_x_trigarta_hothead", "model": "hill_warrior_young", "location": "loc_prasthala" },
-        { "do": "spawn_npc", "id": "hill_hotheads_3", "npc": "npc_x_trigarta_hothead", "model": "hill_warrior_young", "location": "loc_prasthala" },
+        { "do": "spawn_npc", "id": "hill_hotheads_1", "npc": "npc_x_trigarta_hothead_tall", "model": "hill_warrior_young", "location": "loc_prasthala" },
+        {
+          "do": "spawn_npc",
+          "id": "hill_hotheads_2",
+          "npc": "npc_x_trigarta_hothead_old",
+          "model": "hill_warrior_young",
+          "location": "loc_prasthala_east"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "hill_hotheads_3",
+          "npc": "npc_x_trigarta_hothead_young",
+          "model": "hill_warrior_young",
+          "location": "loc_prasthala_west"
+        },
         { "do": "set_npc_task", "id": "hill_hotheads", "task": "fight_player" },
         { "do": "play_dialogue", "conversation": "c_ambush" }
       ],
@@ -573,7 +597,7 @@
       "interrupt": "drop",
       "lines": [
         {
-          "speaker": "npc_x_trigarta_wallman",
+          "speaker": "npc_x_trigarta_wallman_tall",
           "mood": "angry",
           "text": { "key": "d.ch08_the_western_march.c_alarm.1", "en": "Who moves by the gate? Beat the drum!", "hi": "द्वार के पास कौन? ढोल बजाओ!" }
         },
@@ -594,7 +618,7 @@
       "interrupt": "drop",
       "lines": [
         {
-          "speaker": "npc_x_trigarta_hothead",
+          "speaker": "npc_x_trigarta_hothead_tall",
           "mood": "angry",
           "text": { "key": "d.ch08_the_western_march.c_ambush.1", "en": "No salt buys our hill!", "hi": "कोई नमक हमारी पहाड़ी नहीं ख़रीदता!" }
         },

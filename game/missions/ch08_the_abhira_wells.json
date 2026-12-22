@@ -222,9 +222,9 @@
       "id": "thief_friends",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_npc", "id": "rustlers_1", "npc": "npc_x_rustler", "model": "herder_rough", "location": "loc_abhira_ghosha" },
-        { "do": "spawn_npc", "id": "rustlers_2", "npc": "npc_x_rustler", "model": "herder_rough", "location": "loc_abhira_ghosha" },
-        { "do": "spawn_npc", "id": "rustlers_3", "npc": "npc_x_rustler", "model": "herder_rough", "location": "loc_abhira_ghosha" },
+        { "do": "spawn_npc", "id": "rustlers_1", "npc": "npc_x_rustler_tall", "model": "herder_rough", "location": "loc_abhira_ghosha" },
+        { "do": "spawn_npc", "id": "rustlers_2", "npc": "npc_x_rustler_old", "model": "herder_rough", "location": "loc_abhira_ghosha_east" },
+        { "do": "spawn_npc", "id": "rustlers_3", "npc": "npc_x_rustler_young", "model": "herder_rough", "location": "loc_abhira_ghosha_west" },
         { "do": "set_npc_task", "id": "rustlers", "task": "fight_player" },
         { "do": "play_dialogue", "conversation": "c_rustlers" }
       ],
@@ -569,7 +569,7 @@
       "interrupt": "drop",
       "lines": [
         {
-          "speaker": "npc_x_rustler",
+          "speaker": "npc_x_rustler_tall",
           "mood": "angry",
           "text": { "key": "d.ch08_the_abhira_wells.c_rustlers.1", "en": "The storm was ours. So is the herd.", "hi": "आँधी हमारी थी। झुंड भी हमारा।" }
         },

@@ -127,9 +127,21 @@
       "id": "the_push",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_npc", "id": "gawkers_1", "npc": "npc_x_hall_retainer", "model": "s_palace_guard", "location": "loc_hastinapura_palace_gate" },
-        { "do": "spawn_npc", "id": "gawkers_2", "npc": "npc_x_hall_retainer", "model": "s_palace_guard", "location": "loc_hastinapura_palace_gate" },
-        { "do": "spawn_npc", "id": "gawkers_3", "npc": "npc_x_hall_retainer", "model": "s_palace_guard", "location": "loc_hastinapura_palace_gate" },
+        { "do": "spawn_npc", "id": "gawkers_1", "npc": "npc_x_hall_retainer_tall", "model": "s_palace_guard", "location": "loc_hastinapura_palace_gate" },
+        {
+          "do": "spawn_npc",
+          "id": "gawkers_2",
+          "npc": "npc_x_hall_retainer_old",
+          "model": "s_palace_guard",
+          "location": "loc_hastinapura_palace_gate_east"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "gawkers_3",
+          "npc": "npc_x_hall_retainer_young",
+          "model": "s_palace_guard",
+          "location": "loc_hastinapura_palace_gate_west"
+        },
         { "do": "set_npc_task", "id": "gawkers", "task": "fight_player" },
         { "do": "play_dialogue", "conversation": "c_push" }
       ],
@@ -248,8 +260,20 @@
       "id": "courier_chase",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_npc", "id": "kanaka_men_1", "npc": "npc_x_kanaka_hireling", "model": "townsman_rough", "location": "loc_hastinapura_palace_gate" },
-        { "do": "spawn_npc", "id": "kanaka_men_2", "npc": "npc_x_kanaka_hireling", "model": "townsman_rough", "location": "loc_hastinapura_palace_gate" },
+        {
+          "do": "spawn_npc",
+          "id": "kanaka_men_1",
+          "npc": "npc_x_kanaka_hireling_tall",
+          "model": "townsman_rough",
+          "location": "loc_hastinapura_palace_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kanaka_men_2",
+          "npc": "npc_x_kanaka_hireling_old",
+          "model": "townsman_rough",
+          "location": "loc_hastinapura_palace_gate_east"
+        },
         { "do": "set_npc_task", "id": "kanaka_men", "task": "fight_player" },
         { "do": "play_dialogue", "conversation": "c_chasers" }
       ],
@@ -883,7 +907,7 @@
       "interrupt": "drop",
       "lines": [
         {
-          "speaker": "npc_x_hall_retainer",
+          "speaker": "npc_x_hall_retainer_tall",
           "mood": "angry",
           "text": {
             "key": "d.ch10_the_doorkeeper.c_push.1",
