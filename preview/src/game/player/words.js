@@ -13,6 +13,7 @@ export const W = {
     // weapons
     fists: 'Fists', sword: 'Sword', mace: 'Mace', spear: 'Spear', bow: 'Bow', shield: 'Shield', shield_on: 'Shield up', shield_off: 'Shield away',
     on_horse: 'on horse', call_horse_first: 'Call your horse first', holstered: 'Put away', drawn: 'in hand',
+    draw_hint_touch: 'Tap the fist: draw your sword', draw_hint_kb: 'Press R: draw your sword', draw_hint_pad: 'D-pad left: draw your sword',
     no_weapons_water: 'No weapons in water', wheel_title: 'Weapons', wheel_help: 'Let go to pick',
     // satchel
     satchel_title: 'Bag', quick: 'Quick', use: 'Use', set_quick: 'Set quick', empty_bag: 'Bag is empty', ate: 'Eaten', drank: 'Drunk',
@@ -58,6 +59,7 @@ export const W = {
     interact: 'प्रयोग',
     fists: 'मुक्के', sword: 'तलवार', mace: 'गदा', spear: 'भाला', bow: 'धनुष', shield: 'ढाल', shield_on: 'ढाल हाथ में', shield_off: 'ढाल पीठ पर',
     on_horse: 'घोड़े पर', call_horse_first: 'पहले घोड़ा बुलाएँ', holstered: 'रख दिया', drawn: 'हाथ में',
+    draw_hint_touch: 'मुट्ठी छुएँ: तलवार निकालें', draw_hint_kb: 'R दबाएँ: तलवार निकालें', draw_hint_pad: 'D-pad बायाँ: तलवार निकालें',
     no_weapons_water: 'पानी में शस्त्र नहीं', wheel_title: 'शस्त्र', wheel_help: 'छोड़कर चुनें',
     satchel_title: 'झोला', quick: 'तुरंत', use: 'लें', set_quick: 'तुरंत रखें', empty_bag: 'झोला खाली', ate: 'खाया', drank: 'पिया',
     full_health: 'चोट नहीं', prana: 'प्राण', bala: 'बल', dhyana_bar: 'ध्यान',

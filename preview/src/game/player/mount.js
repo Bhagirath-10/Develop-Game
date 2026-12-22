@@ -234,7 +234,7 @@ export class Mount {
       const len = isHorse ? 1.2 : CHARIOT.poleTo + 1.2;
       const nose = x.pos.clone().addScaledVector(fwd, len);
       const ahead = nose.clone().addScaledVector(fwd, step + 0.3);
-      const blocked = h.wallAhead(x.pos.clone().addScaledVector(fwd, len * 0.5), fwd, len * 0.5 + step + 0.3) || h.bumpInto(ahead) || mountBlocked(h, x, fwd, step, isHorse, len) || h.moves.waterDepth(ahead) > 0.9 || h.world.heightAt(ahead, false) === null;
+      const blocked = h.wallAhead(x.pos.clone().addScaledVector(fwd, len * 0.5), fwd, len * 0.5 + step + 0.3) || h.bumpInto(ahead) || mountBlocked(h, x, fwd, step, isHorse, len) || h.moves.waterDepth(ahead) > 0.9 || (h.world.heightAt(ahead, false) === null && h.floorAt(ahead, x.pos.y + 0.5) === null);
       if (blocked) { x.speed = 0; this.gait = 0; s.blocked = typeof blocked === 'string' ? blocked : 'wall'; }
       else x.pos.addScaledVector(fwd, step);
     }

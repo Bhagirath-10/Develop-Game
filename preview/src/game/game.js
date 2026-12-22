@@ -10,6 +10,7 @@ import { HI, NAMES, ORGS } from './text.js';
 import { ArrowFlight, aimDirection, strawTarget, woodenBird, arrowMesh } from './archery.js';
 import { MissionWorld, STAND_Y } from './systems.js';
 import { Autopilot } from './autopilot.js';
+import { propLook, hideDriven } from './prop_looks.js';      // a mission's chariot or cart, not a box
 import { Opening } from './opening.js';
 import { EndCards } from './endcards.js';
 import { Heat } from './player/heat.js';
@@ -23,8 +24,8 @@ import { JobPost } from './jobpost.js';
 import { Bins, kitMaterials, smallCrown } from '../render/kit.js';
 import { audio } from '../audio/audio.js';
 import { drawShopBlip } from './economy.js';
-import { failCard, wireMissionCard, missionCardTest } from './mission_card.js';
-import { inTopBand } from '../ui/labelzone.js';
+import { failCard, wireMissionCard, missionCardTest, oneLine } from './mission_card.js';
+import { inTopBand, inFeed } from '../ui/labelzone.js';
 import { clueHidesMarker } from '../ui/guidance.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -146,7 +147,7 @@ class Game {
     };
     const game = this;
     // the generic world systems for every mission file (systems.js): stand-in places and people, tasks, fights, races ...
-    this.sys = new MissionWorld(this); this.simT = 0;
+    this.sys = new MissionWorld(this); this.simT = 0; hideDriven(this);
     await this.sys.init();
     this.heat = new Heat(this);          // the wanted level and the town watch (player/heat.js)
     this.runner = new MissionRunner(hub, { [mission.id]: mission });
@@ -373,6 +374,8 @@ class Game {
       this.spent = p;
     } else if (model.startsWith('dropped:')) {
       const m = this.carryMesh(model.slice(8)); m.position.copy(p.pos).add(V(0, 0.12, 0)); m.rotation.z = Math.PI / 2; p.obj.add(m); p.item = model.slice(8);
+    } else if ((p.look = propLook(model, this.c.heroControls))) {
+      p.look.position.copy(p.pos); p.look.rotation.y = Math.random() * Math.PI * 2; p.obj.add(p.look);       // a chariot or a cart (prop_looks.js)
     } else {
       const m = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.4, 0.4), new THREE.MeshStandardMaterial({ color: 0x8a6a4a })); m.position.copy(p.pos).add(V(0, 0.2, 0)); p.obj.add(m);
       this.sys.gap('props', model, 'no model in the preview: a box');
@@ -502,9 +505,8 @@ class Game {
     cam.on('Remembered', (e) => { if (!(e.choice && e.choice.remember)) hud.toast(hud.t('remembered'), 3.5); });     // (a named one: memory.js)
     cam.on('Teaser', (e) => {
       const m = e.mission; const def = cam.defs.get(m.id);
-      const sum = this.text(m.summary || def?.summary || '');
-      // the first sentence or two of the summary: who asks, and what is at stake
-      const parts = sum.split(/(?<=[.!?।])\s+/); let line = ''; for (const p of parts) { if (line.length > 70) break; line = line ? `${line} ${p}` : p; }
+      // one short line: the summary or its first sentence when short, else what to do first (mission_card.js)
+      const line = oneLine(def, (t) => this.text(t), this.text(m.summary || def?.summary || ''));
       const loc = def && (def.trigger?.location ?? def.giver?.location); const l = loc && this.locs.get(loc);
       const place = l && l.name ? T(l.name) : '';
       hud.teaser({ head: `${hud.t('next_story')}${m.chapter ? ` · ${hud.t('chapter')} ${m.chapter}` : ''}`, title: this.text(m.title), line, letter: m.letter || def?.giver?.blip?.letter,
@@ -573,9 +575,10 @@ class Game {
       }
       if (!clear) continue;
       const top = this.world.heightAt(this.sceneOf(cam), true);
-      if (top === null || top < cam.y - 0.3) return a;
+      // (and no wall between: a hero by a stable wall had the camera outside it, the answers over bare plaster)
+      if ((top === null || top < cam.y - 0.3) && this.lineOfSight(this.heroHead(), this.sceneOf(cam))) return a;
     }
-    return 0.45;
+    return null;          // no clear side: the usual camera stays
   }
   chapterName(n) {
     const ch = this.campaign && n ? this.campaign.data.chapters[n - 1] : null;
@@ -1217,7 +1220,7 @@ class Game {
   // ------------------------------------------------------------ camera (true = the game placed it)
   cameraUpdate(dt) {
     if (this.camOverride) { const o = this.camOverride(dt); if (o) { this.camera.position.copy(o.pos); this.camera.lookAt(o.look); return true; } }
-    if (this.bigChoice) {
+    if (this.bigChoice && this.bigChoice.ang != null) {
       // close on the hero's face, slowly in: the moment is his (the face in the upper half, over the answers)
       const k = Math.min(1, this.bigChoice.t / 7); const e = k * k * (3 - 2 * k);
       const head = this.heroHead(); const a = this.state.yaw + this.bigChoice.ang; const dir = V(Math.sin(a), 0, Math.cos(a));
@@ -1401,7 +1404,7 @@ class Game {
       let el = this.tags.get(n.id);
       if (!el) { el = document.createElement('div'); el.className = 'label g-tag'; box.appendChild(el); this.tags.set(n.id, el); el.dataset.npc = n.npcId; }
       const p = this.headOf(n).add(V(0, 0.35, 0)); const dist = p.distanceTo(cam.position); p.project(cam);
-      const show = !this.cine && !this.failInfo && !(bub && bub.has('mission:' + n.id)) && dist < 22 && p.z < 1 && p.z > -1 && Math.abs(p.x) < 1.1 && Math.abs(p.y) < 1.1 && !inTopBand((-p.y * 0.5 + 0.5) * h);
+      const show = !this.cine && !this.failInfo && !(bub && bub.has('mission:' + n.id)) && dist < 22 && p.z < 1 && p.z > -1 && Math.abs(p.x) < 1.1 && Math.abs(p.y) < 1.1 && !inTopBand((-p.y * 0.5 + 0.5) * h) && !inFeed((p.x * 0.5 + 0.5) * w, (-p.y * 0.5 + 0.5) * h);
       el.style.display = show || n.meter > 0 ? 'block' : 'none';
       if (!show && !(n.meter > 0)) continue;
       const html = `${this.hud.name(n.npcId)}${n.standIn && document.body.classList.contains('debug') ? ' <small>· stand-in</small>' : ''}` + (n.meter > 0 ? `<i class="eye" style="--m:${n.meter.toFixed(2)}"></i>` : '');

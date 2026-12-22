@@ -10,7 +10,12 @@
 //          button a player sees: the market (buy a meal), side work (the job post), the horse, a talk, the wanted
 //          level and getting away from it, a Patra letter, the map, the Journey and the Chronicle, the settings.
 //   small  640 x 360: free roam (ch01 passed) with the same screens, on the smallest phone.
-// Env: REALPLAY_PARTS=first,small (default both).  Pictures: preview/out/realplay/*.png, report.json there.
+//   later (wave 7, test_realplay3.mjs): the story further on, from the Chapters screen (a chapter's save): chapters 2,
+//          7, 14 at 800 x 360 and 4, 10, 17 at 640 x 360: Travel, the marker, the start card, the talk tapped through,
+//          the answers tapped (the great choice of chapter 10), a fight by taps on Strike, a chariot race on the stick;
+//          Kirti from the Journey, a witness who runs for the watch, the Guide's three modes, an ending and after it.
+// Env: REALPLAY_PARTS=first,small (default both; later on its own), REALPLAY_OUT (the pictures' folder under out/),
+// LATER_CH=2,10 (some chapters of "later" only).  Pictures: preview/out/realplay/*.png, report.json there.
 //   node preview/test_realplay.mjs            (after: npm run build)
 // Exits 1 on a failed check or a page error.
 import fs from 'node:fs';
@@ -23,7 +28,7 @@ const require = createRequire(import.meta.url);
 let playwright;
 try { playwright = require('playwright'); } catch { playwright = require('/opt/node-tools/node_modules/playwright'); }
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const OUT = path.join(HERE, 'out', 'realplay');
+const OUT = path.join(HERE, 'out', process.env.REALPLAY_OUT || 'realplay');
 fs.mkdirSync(OUT, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const SLOW = process.env.CI ? 3 : 1;
@@ -51,7 +56,7 @@ function auditPage() {
     return true;
   };
   const ownText = (e) => [...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(' ').replace(/\s+/g, ' ').trim();
-  const roots = [...document.querySelectorAll('#game-ui, #hero-ui, .ui-layer, #labels, #loading, .pf-who')];
+  const roots = [...document.querySelectorAll('#game-ui, #hero-ui, .ui-layer, #labels, #loading, .pf-who, #ob6')];
   const boxes = [];
   for (const root of roots) for (const e of root.querySelectorAll('*')) {
     if (/^(SCRIPT|STYLE|svg|path|circle|line|g|rect|polyline|polygon|CANVAS)$/i.test(e.tagName)) continue;
@@ -452,9 +457,363 @@ async function partSmall() {
   await P.ctx.close();
 }
 
+// ================================================================= later: the story further on, as a player who comes back
+// The chapters screen (a chapter's save, as the story makes one when it reaches it), the Travel button to the next
+// story mission, the walk to its marker, the start card, the talk tapped through, the answers tapped, a fight with
+// taps on Strike, a chariot mission, then Kirti, the Guide's three modes, a witness who runs for the watch and the
+// world after the end.  800 x 360: chapters 2, 7, 14 (a fight, a chariot), Kirti, a witness; 640 x 360: chapters 4,
+// 10 (the great choice), 17, the Guide's modes, after the end.
+const LATER = [
+  // [phone, chapter, mission, jump options, what is looked at]
+  ['wide', 2, 'ch02_race_for_anga', {}, { drive: true }],
+  ['wide', 7, 'ch07_the_road_to_girivraja', {}, { fight: true }],
+  ['wide', 14, 'ch14_the_first_morning_p', { side: 'pandava' }, { fight: true }],
+  ['narrow', 4, 'ch04_the_buyers_of_lac', {}, {}],
+  ['narrow', 10, 'ch10_the_road_to_exile', {}, { big: true }],
+  ['narrow', 17, 'ch17_the_guest_by_night', { side: 'pandava' }, {}],      // (its race is on foot: the autopilot runs it)
+];
+const ONLY_CH = (process.env.LATER_CH || '').split(',').filter(Boolean).map(Number);
+
+// the saves a player who has come this far has: one per chapter reached (ui.js makes it when the chapter starts)
+async function seedChapters(P, list) {
+  const { E, frames } = P;
+  for (const [, n, id, opts] of list) {
+    await E(async (a) => { const W = window.__preview, g = W.game._game; if (g.runner.busy) g.runner.quit(); W.game.campaign().jumpToMission(a.id, a.opts); W.ui.skipToPlay(); await W.ui.saveTo('chapter_' + String(a.n).padStart(2, '0')); }, { n, id, opts });
+    await frames(2);
+  }
+}
+
+async function toTitle(P) {
+  const { page, E, tapSel } = P;
+  await page.tap('.ui-pausebtn').catch(() => {});
+  await page.waitForFunction(() => window.__preview.ui.mode() === 'pause', null, { timeout: 60000 * SLOW }).catch(() => {});
+  await tapSel('[data-ui="quit_title"]', 10000); await tapSel('[data-ui="modal_yes"]', 10000);
+  const ok = await page.waitForFunction(() => window.__preview.ui.mode() === 'title', null, { timeout: 30000 * SLOW }).then(() => true).catch(() => false);
+  if (!ok) { step(`the pause menu's Quit did not reach the title (mode ${await E(() => window.__preview.ui.mode())}): quit by the test`); await E(() => window.__preview.ui._quit && window.__preview.ui._quit()); }
+  await page.waitForFunction(() => window.__preview.ui.mode() === 'title', null, { timeout: 60000 * SLOW });
+}
+
+// from the title: Chapters, chapter n, Play chapter; true when in play there
+async function openChapter(P, n, pics) {
+  const { page, E, shot, tapSel } = P;
+  if (pics) await shot('title', 'the title with a save: Continue, Menu, the player', { still: true });
+  if (!(await tapSel('[data-ui="title_menu"]', 5000))) await tapSel('.t-press', 5000);
+  await page.waitForFunction(() => window.__preview.ui.mode() === 'menu', null, { timeout: 60000 * SLOW });
+  if (pics) await shot('menu', 'the main menu with saves: Continue first');
+  await tapSel('[data-ui="chapters"]', 10000); await sleep(800);
+  await tapSel(`[data-ui="chapter_${n}"]`, 10000); await sleep(800);
+  const a = await shot(`ch${n}_select`, `Chapters: chapter ${n} chosen`, { still: true });
+  check(`later: the chapters screen fits (chapter ${n}; nothing cut or off the screen)`, a.cut.length === 0 && a.off.length === 0 && a.overlap.length === 0, { cut: a.cut, off: a.off, overlap: a.overlap });
+  const ok = await tapSel(`[data-ui="play_chapter_${n}"]`, 10000);
+  check(`later: chapter ${n} has its Play button (its save is kept)`, ok);
+  if (!ok) return false;
+  const tL = Date.now(); let pic = false;
+  for (const end = Date.now() + 240000 * SLOW; Date.now() < end;) {
+    const m = await E(() => window.__preview.ui.mode());
+    if (m === 'play') break;
+    if (m === 'loading' && !pic) { pic = true; await shot(`ch${n}_loading`, `loading chapter ${n}`, { still: true }); }
+    await sleep(300);
+  }
+  report.times = report.times || {}; report.times[`chapter_${n}_load_s`] = Math.round((Date.now() - tL) / 100) / 10;
+  return (await E(() => window.__preview.ui.mode())) === 'play';
+}
+
+const G_ = (P) => P.E(() => window.__preview.game.state());
+const ctxWord = (P) => P.E(() => { const b = document.querySelector('#hero-ui .hc-btn.on[data-hc="context"]'); return b ? b.textContent.trim() : null; });
+
+// one story mission as a player plays it: travel, the marker, the card, the talk, the answers, a fight, the rest
+async function playLater(P, n, id, look) {
+  const { page, E, frames, shot, tapSel, tapBtn, tapAt, vp } = P;
+  const tag = `ch${String(n).padStart(2, '0')}`;
+  const res = { id, chapter: n };
+  await frames(4);
+  let cs = await E(() => window.__preview.game.campaign().state());
+  res.next = cs.next;
+  check(`later ${tag}: the story's next mission is ${id}`, cs.next === id, { next: cs.next, chapter: cs.chapter });
+  let a = await shot(`${tag}_back`, `chapter ${n} loaded: what a returning player sees`);
+  res.hud = await E(() => ({ objective: document.querySelector('#game-ui .g-objective')?.textContent?.trim() || null, prompt: document.querySelector('#hero-ui .hc-btn.on[data-hc="context"]')?.textContent?.trim() || null,
+    chapter: document.querySelector('.g-chapter')?.textContent?.trim() || null }));
+  // the Travel button (the context button, far from the next mission)
+  let w = await ctxWord(P); const tW = Date.now();
+  if (/Talk/i.test(w || '')) { await P.stick(0, -1, 12); w = await ctxWord(P); }      // (someone to talk to beside him: a few steps on)
+  res.loadedOn = w;
+  check(`later ${tag}: a chapter loads with the hero on foot (not on the chariot of the last mission)`, !/Get off/i.test(w || ''), w);
+  if (/Get off/i.test(w || '')) { await tapBtn('context', 0, 5000); await frames(4); w = await ctxWord(P); }
+  while (!/Travel|Go there/i.test(w || '') && Date.now() - tW < 20000 * SLOW && !(Date.now() - tW > 3000 && await E(() => !window.__preview.game.campaign().state().travel))) { await frames(2); w = await ctxWord(P); }
+  res.travelWord = w; res.travelWaitS = Math.round((Date.now() - tW) / 100) / 10;
+  const near = await E(() => !window.__preview.game.campaign().state().travel);      // (no Travel when the mission is a walk away)
+  check(`later ${tag}: back in the chapter, far from the mission, the context button offers Travel (none when it is near)`, /Travel|Go there/i.test(w || '') || near, { word: w, near, waited_s: res.travelWaitS, hud: res.hud });
+  if (/Travel|Go there/i.test(w || '')) {
+    await tapBtn('context', 0, 5000);
+    await page.waitForFunction(() => !window.__preview.game._game.campaign.travelling, null, { timeout: 60000 * SLOW, polling: 300 }).catch(() => {});
+    await frames(6);
+    await shot(`${tag}_travelled`, 'after Travel: by the mission');
+  } else {
+    // no Travel offered (close by): the test walks there by teleport to 30 m off, as a ride would
+    await E((i) => { const c = window.__preview.game._game.campaign; const m = c.meta(i); if (m && m.place) window.__preview.game.teleport(m.place, 25); }, id);
+    await frames(6);
+  }
+  // walk to the marker with the stick until the context button offers the start
+  const target = () => { const g = window.__preview.game._game; const c = g.campaign; const nx = c.next(); const km = nx && nx.place && g.location(nx.place); if (!km) return null; const R = g.kmToF0(km); const me = g.heroF0();
+    return { d: Math.hypot(R.x - me.x, R.z - me.z), bearing: Math.atan2(R.x - me.x, R.z - me.z), camYaw: g.state.camYaw }; };
+  const wk = await walkTo(P, target, 60);
+  res.walk = wk;
+  for (let i = 0; i < 20 && !(await E(() => window.__preview.game._game.triggers.offered)); i++) await frames(2);
+  w = await ctxWord(P); res.startWord = w;
+  a = await shot(`${tag}_marker`, 'at the marker: the start prompt');
+  check(`later ${tag}: at the marker the context button offers the mission`, /Start|Play|Begin/i.test(w || ''), { word: w, walk: wk });
+  if (!(await tapBtn('context', 0, 5000))) await E(() => window.__preview.game._game.interact());
+  await page.waitForFunction(() => window.__preview.game.state().mission === 'stage', null, { timeout: 60000 * SLOW }).catch(() => {});
+  await sleep(500);
+  a = await shot(`${tag}_card`, 'the mission start card');
+  res.card = await E(() => { const c = document.querySelector('.g-card.mc.on'); return c ? c.textContent.replace(/\s+/g, ' ').trim() : null; });
+  // the first talk: taps on the screen move it on
+  let s = await G_(P); let taps = 0, picTalk = false;
+  for (const end = Date.now() + 120000 * SLOW; Date.now() < end && (s.conversation || s.cine) && !s.choice && taps < 40;) {
+    if (!picTalk) { picTalk = true; await shot(`${tag}_talk`, 'the first talk: the line, the speaker'); res.firstLine = s.subtitle; }
+    await tapAt({ x: vp.width * 0.5, y: vp.height * 0.45 }); taps++; await frames(2); s = await G_(P);
+  }
+  res.talkTaps = taps;
+  // the rest: the autopilot, a picture at each stage; it stops at each answer (tapped here), and a fight is fought here
+  const leave = [...(look.fight ? ['defeat'] : []), ...(look.drive ? ['drive_chariot', 'race'] : [])];      // (the test plays these by touch)
+  await E((L) => { const a = window.__preview.game.autopilot({ simPerFrame: 1.5 }); a.configure({ on: true, campaign: false, pauseAt: '*', choice: 0, leave: L }); const g = window.__preview.game._game; const ap = g.autopilot; ap.status = 'running'; ap.started = true; ap.oldResult = g.runner.lastResult; ap.fails = []; ap.shotsTaken = new Set(); ap.paused = false; }, leave);
+  let last = (await G_(P)).stage; const seen = [last]; let ap; let fought = 0, drove = 0, choices = [];
+  const t0 = Date.now();
+  for (const end = Date.now() + 900000 * SLOW; ;) {
+    await sleep(1000);
+    ap = await E(() => window.__preview.game.autopilot().status());
+    s = await G_(P);
+    if (ap.paused && ap.shot === 'choice') {
+      await E(() => window.__preview.game.autopilot().configure({ on: false }));
+      await frames(3);
+      const ch = await E(() => ({ cam: (() => { const g = window.__preview.game._game; const r = (v) => v && [v.x, v.y, v.z].map((k) => Math.round(k * 100) / 100); const h = g.heroHead();
+          return { ang: g.bigChoice ? g.bigChoice.ang : 'none', cine: !!g.cine, cam: r(g.camera.position), head: r(h), dist: Math.round(g.camera.position.distanceTo(h) * 100) / 100, los: g.lineOfSight(h, g.camera.position.clone()),
+            roof: Math.round(((g.world.heightAt(g.state.pos, true) ?? 0) - (g.world.heightAt(g.state.pos, false) ?? 0)) * 100) / 100, loc: g.runner.ctx && g.runner.ctx.stageId, moved: Object.keys(Object.fromEntries(g.moved)).slice(0, 8) }; })(),
+        title: document.querySelector('.g-bigtitle')?.textContent || null, big: !!document.querySelector('#game-ui .g-choices.big'), rows: [...document.querySelectorAll('#game-ui .g-choice')].map((b) => b.textContent.replace(/\s+/g, ' ').trim()) }));
+      a = await shot(`${tag}_choice${choices.length + 1}`, `an answer to pick: ${ch.rows.join(' | ').slice(0, 120)}`);
+      choices.push({ ...ch, audit: { cut: a.cut, overlap: a.overlap, long: a.long, off: a.off } });
+      // a tap on the answer: the first (the second at the great choice, the other side)
+      const k = look.big && ch.big ? 1 : 0;
+      const p = await P.centre(`#game-ui .g-choice:nth-of-type(${k + 1})`) || await P.centre('#game-ui .g-choice');
+      if (p) await tapAt(p);
+      for (let i = 0; i < 30 && (await G_(P)).choice; i++) await frames(2);
+      const left = (await G_(P)).choice;
+      if (left) { step('the tap on the answer did not take: chosen by the test'); choices[choices.length - 1].tapFailed = true; await E(() => { const g = window.__preview.game._game; const l = g.choice && g.choice.choices; if (l && l[0]) g.choose(l[0].id); }); }
+      await E(() => { const a = window.__preview.game.autopilot(); a.configure({ on: true }); a.pause(false); });
+      continue;
+    }
+    // a fight: the autopilot steps aside, the test taps Strike by the nearest foe
+    const fightOn = look.fight && fought < 1 && (ap.objectives || []).some((o) => o.state === 'active' && ['defeat'].includes(o.type) && !o.optional);
+    if (fightOn) { fought++; res.fight = await handFight(P, tag); continue; }
+    const driveOn = look.drive && drove < 1 && (ap.objectives || []).some((o) => o.state === 'active' && ['drive_chariot', 'race'].includes(o.type));
+    if (driveOn) { drove++; res.drive = await handDrive(P, tag); continue; }
+    if (s.stage && s.stage !== last) { last = s.stage; seen.push(s.stage); await shot(`${tag}_${s.stage}`.slice(0, 50), `stage ${s.stage}: ${s.objective || ''}`); }
+    if (['passed', 'failed', 'softlock'].includes(ap.status) || s.mission !== 'stage' || Date.now() > end) break;
+  }
+  res.seconds = Math.round((Date.now() - t0) / 1000);
+  res.status = ap.status; res.why = ap.why; res.fails = ap.fails; res.stages = seen; res.choices = choices; res.simSeconds = ap.simSeconds; res.notes = ap.notes;
+  check(`later ${tag}: ${id} is played to its end`, ap.status === 'passed' || (s.mission !== 'stage' && s.lastResult && s.lastResult.passed), { status: ap.status, why: ap.why, stage: ap.stage, seen, fails: ap.fails });
+  check(`later ${tag}: the Start at the story marker starts the story mission (not a side job on the same spot)`, (s.lastResult && s.lastResult.missionId ? s.lastResult.missionId === id : true) && ap.def === id, { def: ap.def, last: s.lastResult && s.lastResult.missionId });
+  if (look.big) check(`later ${tag}: the great choice is staged ("This choice is remembered")`, choices.some((c) => c.big && /remembered/i.test(c.title || '')), choices.map((c) => ({ big: c.big, title: c.title, rows: c.rows })));
+  for (const c of choices) check(`later ${tag}: an answer list fits (no cut, no overlap, short lines)`, c.audit.cut.length === 0 && c.audit.overlap.length === 0 && c.audit.off.length === 0, c);
+  await E(() => window.__preview.game.autopilot().configure({ on: false }));
+  await page.waitForSelector('[data-ui="mission_card"], .g-screen.pass', { timeout: 60000 * SLOW }).catch(() => {});
+  await sleep(800);
+  a = await shot(`${tag}_done`, 'Mission complete');
+  check(`later ${tag}: the Mission complete card fits`, a.cut.length === 0 && a.off.length === 0, { cut: a.cut, off: a.off });
+  res.doneCard = await E(() => document.querySelector('[data-ui="mission_card"]')?.textContent.replace(/\s+/g, ' ').trim() || document.querySelector('.g-screen.pass')?.textContent.replace(/\s+/g, ' ').trim() || null);
+  (await tapSel('[data-ui="card_continue"]', 20000)) || (await tapSel('.g-screen.pass [data-action="continue"]', 5000));
+  await sleep(1500); await frames(4);
+  await shot(`${tag}_after`, 'after the mission: the next goal');
+  res.after = await E(() => ({ next: window.__preview.game.campaign().state().next, feed: [...document.querySelectorAll('.g-feedline')].map((x) => x.textContent) }));
+  (report.later = report.later || []).push(res);
+  return res;
+}
+
+// a fight by touch: the stick toward the nearest foe, taps on Strike; what a player sees (hits, the foe's health)
+async function handFight(P, tag) {
+  const { E, frames, shot, tapBtn, vp } = P;
+  await E(() => window.__preview.game.autopilot().configure({ on: false }));
+  await frames(3);
+  const foes = () => E(() => { const g = window.__preview.game._game; const me = g.heroF0(); return g.sys.foes().map((f) => ({ id: f.id, hp: Math.round(f.hp ?? 100), d: Math.round(Math.hypot(f.pos.x - me.x, f.pos.z - me.z) * 10) / 10 })).sort((x, y) => x.d - y.d); });
+  let f0 = await foes();
+  for (const end = Date.now() + 20000 * SLOW; !f0.length && Date.now() < end;) { await frames(3); f0 = await foes(); }
+  const dbg = await E(() => { const g = window.__preview.game._game; return { ad: g.sys.activeDefeat().map((o) => ({ id: o.def.id, target: o.def.target, ents: g.sys.defeatEntities(o.def).map((x) => ({ id: x.id, local: x.localId, down: !!x.down, gone: !!x.gone, dead: !!x.dead, task: x.task, hp: x.hp })) })),
+    npcs: [...g.npcs.values()].map((n) => `${n.localId || n.id}${n.down ? ' down' : ''}${n.gone ? ' gone' : ''}`).slice(0, 20) }; });
+  const out = { dbg, foes0: f0.length, nearest0: f0[0] || null, taps: 0, hits: 0, downs: 0, heroHp0: (await E(() => window.__preview.game._game.sys.heroHp)) };
+  await shot(`${tag}_fight`, `a fight: ${f0.length} foes, the nearest ${f0[0] ? f0[0].d + ' m' : '-'}`);
+  const target = () => { const g = window.__preview.game._game; const me = g.heroF0(); const f = g.sys.foes().sort((x, y) => Math.hypot(x.pos.x - me.x, x.pos.z - me.z) - Math.hypot(y.pos.x - me.x, y.pos.z - me.z))[0]; if (!f) return null;
+    return { d: Math.hypot(f.pos.x - me.x, f.pos.z - me.z), bearing: Math.atan2(f.pos.x - me.x, f.pos.z - me.z), camYaw: g.state.camYaw }; };
+  let pic = false;
+  for (const end = Date.now() + 240000 * SLOW; Date.now() < end;) {
+    const fs = await foes(); if (!fs.length) break;
+    if (fs[0].d > 2.2) { await walkTo(P, target, 12); continue; }
+    const hp0 = fs[0].hp; const id0 = fs[0].id;
+    await tapBtn('attack', 0, 5000); out.taps++; await frames(3);
+    const after = await E((i) => { const g = window.__preview.game._game; const n = g.npcs.get(i); return n ? { hp: Math.round(n.hp ?? 100), down: !!n.down } : null; }, id0);
+    if (after && (after.hp < hp0 || after.down)) out.hits++;
+    if (after && after.down) out.downs++;
+    if (!pic && out.taps >= 3) { pic = true; await shot(`${tag}_fight_hit`, 'in the fight: Strike tapped'); }
+    if (out.taps > 60) break;
+  }
+  out.foesLeft = (await foes()).length; out.heroHp = await E(() => window.__preview.game._game.sys.heroHp);
+  out.hero = await E(() => { const s = window.__preview.hero.state(); return { weapon: s.weapon, drawn: s.drawn, melee: s.melee.slice(-6), lock: s.lock }; });
+  await shot(`${tag}_fight_end`, `after the fight: ${out.downs} down`);
+  check(`later ${tag}: taps on Strike land in a mission fight`, out.taps > 0 && out.hits > 0, out);
+  await E(() => window.__preview.game.autopilot().configure({ on: true, leave: [] }));
+  return out;
+}
+
+// a drive by touch: on the chariot (the context button, else the mission puts him on it), Faster tapped, the stick
+// toward the next mark of the race or the place the mission wants, for a minute; pictures while it moves
+async function handDrive(P, tag) {
+  const { E, frames, shot, tapBtn, cdp, vp } = P;
+  await E(() => window.__preview.game.autopilot().configure({ on: false }));
+  await frames(3);
+  const H = () => E(() => window.__preview.hero.state());
+  let h = await H(); const out = { word0: await ctxWord(P), driving0: h.mount.driving };
+  if (!h.mount.driving && /Board|Reins|Drive|Chariot/i.test(out.word0 || '')) { await tapBtn('context', 0, 5000); await frames(4); h = await H(); }
+  if (!h.mount.driving) { out.putOn = true; await E(() => { const g = window.__preview.game._game; const o = g.runner.tracker.active.find((x) => x.state === 'active' && ['drive_chariot', 'race'].includes(x.def.type)); if (o) g.sys.mount(o.def); }); for (let i = 0; i < 30 && !(await H()).mount.driving; i++) await frames(2); }
+  h = await H(); out.driving = h.mount.driving;
+  await shot(`${tag}_drive_on`, 'on the chariot: before it moves');
+  const target = () => { const g = window.__preview.game._game; const ap = g.autopilot; const me = g.heroF0(); let p = null;
+    const r = g.sys.race; if (r && r.route[r.next]) p = g.kmToF0(r.route[r.next].km);
+    if (!p) { const o = g.runner.tracker.active.find((x) => x.state === 'active' && ['drive_chariot', 'race', 'go_to', 'escort', 'follow', 'deliver'].includes(x.def.type)); if (o) p = ap.posOf(ap.placeOf(o)); }
+    if (!p) return null; return { d: Math.hypot(p.x - me.x, p.z - me.z), bearing: Math.atan2(p.x - me.x, p.z - me.z), camYaw: g.state.camYaw }; };
+  for (let k = 0; k < 4; k++) await tapBtn('faster', 0, 3000);
+  const st = { x: vp.width * 0.16, y: vp.height * 0.72, id: 1 };
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [st] });
+  const t0 = Date.now(); let pics = 0; const path = [];
+  while (Date.now() - t0 < 70000 * SLOW) {
+    const s = await E(target); if (!s) break;
+    const a = s.bearing - s.camYaw; await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...st, x: st.x - Math.sin(a) * 48, y: st.y - Math.cos(a) * 48 }] });
+    await frames(3);
+    const m = (await H()).mount; path.push({ d: Math.round(s.d), gait: m.gait, speed: m.chariot ? m.chariot.speed : null });
+    if (Date.now() - t0 > (pics + 1) * 20000 * SLOW && pics < 3) { pics++; await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...st, x: st.x - Math.sin(a) * 48, y: st.y - Math.cos(a) * 48 }] }); await shot(`${tag}_driving${pics}`, `driving: ${Math.round(s.d)} m to the mark`); }
+  }
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await frames(1);
+  out.path = path.filter((_, i) => i % 5 === 0).slice(0, 40); out.race = await E(() => window.__preview.game._game.sys.state().race);
+  out.mount = (await H()).mount;
+  check(`later ${tag}: the chariot moves on the stick and Faster (the mark comes nearer)`, path.length > 3 && Math.min(...path.map((x) => x.d)) < path[0].d - 20, { first: path[0], min: Math.min(...path.map((x) => x.d)), driving: out.driving, putOn: out.putOn });
+  await E(() => window.__preview.game.autopilot().configure({ on: true, leave: [] }));
+  return out;
+}
+
+async function partLater() {
+  // the later chapters' long lines: shown in pages of 13 words at most, every word kept, in order (subpages.js)
+  const { subtitlePages } = await import('./src/game/subpages.js');
+  const longLines = ['Eat. Then eat again. Nobody fights well on an empty belly, and nobody knows when the next meal is.',
+    "Standing guard at the door of the hall, the Sainik hears Krishna's counsel: before any rajasuya, Jarasandha of Magadha and his eighty-six captive kings must be dealt with.",
+    'आज रात अपने स्वामी के रथ के पास सोना। कोई पट्टा काट सकता है और फिर हम सब हार जाएँगे इस दौड़ में कल सुबह।'];
+  const paged = longLines.map((t) => subtitlePages(t));
+  check('later: a long line of speech is shown in pages of 13 words or less, every word kept', paged.every((ps, i) => ps.length > 1 && ps.every((x) => x.split(/\s+/).length <= 13) && ps.join(' ') === longLines[i]) &&
+    subtitlePages('Six chariots, three laps. Three nishka for the winner!').length === 1, paged);
+  for (const kind of ['wide', 'narrow']) {
+    const list = LATER.filter((x) => x[0] === kind && (!ONLY_CH.length || ONLY_CH.includes(x[1])));
+    const extras = !ONLY_CH.length || process.env.LATER_EXTRAS === '1';
+    if (!list.length && !extras) continue;
+    const vp = kind === 'wide' ? { width: 800, height: 360 } : { width: 640, height: 360 };
+    const name = kind === 'wide' ? 'later' : 'later_small';
+    const P = await openPhone(name, vp, '?events=0');
+    const { page, E } = P;
+    await page.waitForFunction(() => window.__preview && (window.__preview.ready || window.__preview.errors.length), null, { timeout: 400000 * SLOW });
+    await E(() => { const g = window.__preview.game._game; g.flags.set('ch01.horse_lent', true); g.flags.set('ch01.horse_taken', true); g.flags.set('opening.town', true); });
+    await seedChapters(P, list);
+    await toTitle(P);
+    let first = true;
+    for (const [, n, id, , look] of list) {
+      if (!first) await toTitle(P);
+      const ok = await openChapter(P, n, first); first = false;
+      if (!ok) continue;
+      await playLater(P, n, id, look).catch((e) => { check(`later ch${n}: no crash`, false, String(e).slice(0, 300)); });
+    }
+    if (extras && kind === 'wide') await laterWide(P);
+    if (extras && kind === 'narrow') await laterNarrow(P);
+    check(`${name}: no page errors`, P.errors.length === 0, P.errors.slice(0, 6));
+    await P.ctx.close();
+  }
+}
+
+// Kirti (from the Journey) and a witness who runs for the watch
+async function laterWide(P) {
+  const { page, E, frames, shot, tapSel, tapBtn } = P;
+  if ((await E(() => window.__preview.ui.mode())) !== 'play') { await E(() => window.__preview.ui.skipToPlay()); await frames(3); }
+  await page.tap('.ui-pausebtn').catch(() => {});
+  await page.waitForFunction(() => window.__preview.ui.mode() === 'pause', null, { timeout: 60000 * SLOW }).catch(() => {});
+  await tapSel('[data-ui="journey"]', 10000); await sleep(1200);
+  let a = await shot('journey', 'the Journey later in the story', { still: true });
+  const kb = await tapSel('[data-ui="journey_kirti"]', 10000); await sleep(1200);
+  a = await shot('kirti', 'Kirti: the groups and the percent', { still: true });
+  check('later: Kirti opens from the Journey and fits', kb && a.cut.length === 0 && a.off.length === 0 && a.overlap.length === 0, { cut: a.cut, off: a.off, overlap: a.overlap });
+  report.kirti = await E(() => ({ pct: document.querySelector('[data-ui="kirti_pct"]')?.textContent, groups: [...document.querySelectorAll('[data-ui^="kirti_g_"]')].map((b) => b.textContent.replace(/\s+/g, ' ').trim()) }));
+  for (const gid of ['story', 'people', 'stones']) {
+    const ok = await tapSel(`[data-ui="kirti_g_${gid}"]`, 5000); await sleep(900);
+    a = await shot(`kirti_${gid}`, `Kirti: the ${gid} list`, { still: true });
+    check(`later: Kirti's ${gid} list fits`, ok && a.cut.length === 0 && a.off.length === 0 && a.overlap.length === 0, { ok, cut: a.cut, off: a.off, overlap: a.overlap.slice(0, 4), long: a.long.slice(0, 4) });
+    await tapSel('[data-ui="kirti_back"]', 5000); await sleep(500);
+  }
+  await tapSel('[data-ui="back"]', 5000); await sleep(400); await tapSel('[data-ui="back"]', 5000); await sleep(400);
+  await tapSel('[data-ui="resume"]', 10000);
+  await page.waitForFunction(() => window.__preview.ui.mode() === 'play', null, { timeout: 60000 * SLOW }).catch(() => {});
+  // ---- a witness: a blow in the market, he runs for the watch; the hero runs after him
+  const km = await E(() => window.__preview.econ.marketKm());
+  await E((k) => { window.__preview.teleportKm(k.x + 0.03, k.y + 0.01); window.__preview.face(0); }, km); await frames(8);
+  await E(() => window.__preview.game.heat.reset()); await frames(2);
+  const who = await E(() => window.__preview.hero.goToWalker(0, 0.9)); await frames(3);
+  for (let k = 0; k < 4; k++) { const s = await E(() => window.__preview.game.heat.state()); if ((s.wit && s.wit.runners.some((r) => r.state === 'run')) || s.level > 0) break; await tapBtn('attack', 0, 5000); await frames(8); }
+  await page.waitForFunction(() => { const s = window.__preview.game.heat.state(); return s.wit && s.wit.runners.some((r) => r.state === 'run'); }, null, { timeout: 30000 * SLOW, polling: 300 }).catch(() => {});
+  let hs = await E(() => window.__preview.game.heat.state());
+  a = await shot('witness_runs', `a witness runs for the watch (struck: ${who})`);
+  report.witness = { who, runners: hs.wit && hs.wit.runners, said: hs.wit && hs.wit.said, level: hs.level };
+  check('later: a blow seen: a witness runs for the watch, and the screen says so', hs.wit && hs.wit.runners.some((r) => r.state === 'run'), report.witness);
+  // after him with the stick
+  const tgt = () => { const g = window.__preview.game._game; const w = g.heat.wit; const r = w && w.list.find((x) => x.state === 'run'); if (!r) return null; const me = g.state.pos; const p = r.a.pos(me.clone()); return { d: Math.hypot(p.x - me.x, p.z - me.z), bearing: Math.atan2(p.x - me.x, p.z - me.z), camYaw: g.state.camYaw }; };
+  const ch = await walkTo(P, tgt, 40).catch((e) => ({ err: String(e) }));
+  hs = await E(() => window.__preview.game.heat.state());
+  a = await shot('witness_chase', 'after the witness: caught or not');
+  report.witness.chase = { ch, parley: hs.wit && hs.wit.parley, level: hs.level, runners: hs.wit && hs.wit.runners };
+  if (hs.wit && hs.wit.parley) {
+    a = await shot('witness_caught', 'caught: Pay / Scare / Let go');
+    check('later: the caught box fits the phone', a.cut.length === 0 && a.off.length === 0 && a.overlap.length === 0, a);
+    await tapSel('#game-ui .g-choice', 5000);
+  }
+  await E(() => window.__preview.game.heat.reset()); await frames(2);
+}
+
+// the Guide's three modes on the smallest phone, then the end of the story and the world after it
+async function laterNarrow(P) {
+  const { page, E, frames, shot, tapSel } = P;
+  if ((await E(() => window.__preview.ui.mode())) !== 'play') { await E(() => window.__preview.ui.skipToPlay()); await frames(3); }
+  for (const m of ['path', 'wind', 'clues']) {
+    await E((x) => window.__preview.ui.profiles.setSetting('guidance', x), m); await frames(6);
+    const a = await shot(`guide_${m}`, `the Guide set to ${m}: how the way to the next mission is shown`);
+    report['guide_' + m] = await E(() => ({ radar: !!document.querySelector('#game-ui .g-radar, .rd-wrap'), obj: document.querySelector('#game-ui .g-objective')?.textContent || null, body: document.body.dataset.guidance }));
+  }
+  await E(() => window.__preview.ui.profiles.setSetting('guidance', 'path')); await frames(2);
+  // ---- the end: chapter 17's save, an ending, the credits, Keep playing
+  await E(async () => { const W = window.__preview, g = W.game._game; if (g.runner.busy) g.runner.quit(); g.campaign.jumpToChapter(17, { side: 'pandava', dharma: 30 }); W.ui.skipToPlay(); await W.ui.saveTo('chapter_17'); });
+  await E(() => { const g = window.__preview.game._game; g.flags.set('ending', 'dharma'); g.flags.set('game.complete', true); window.__preview.ui.playEnding('dharma'); });
+  await page.waitForFunction(() => window.__preview.ui.mode() === 'ending', null, { timeout: 60000 * SLOW }).catch(() => {});
+  await sleep(2500); let a = await shot('ending', 'the ending: its first card', { still: true });
+  for (let i = 0; i < 30; i++) { const e = await E(() => window.__preview.ui.ending()); if (!e || e.credits) break; await E(() => window.__preview.ui.endingNext()); await sleep(400); }
+  await sleep(1500); a = await shot('credits', 'the credits: endings found, the eve, Keep playing', { still: true });
+  check('later: the credits fit the phone', a.cut.length === 0 && a.off.length === 0, { cut: a.cut, off: a.off });
+  const kept = await tapSel('[data-ui="ending_keep"]', 10000);
+  await page.waitForFunction(() => window.__preview.ui.mode() === 'play', null, { timeout: 90000 * SLOW }).catch(() => {});
+  await frames(6);
+  a = await shot('after_war', 'Keep playing: the world after the war');
+  report.after = await E(() => ({ chapter: document.querySelector('.g-chapter')?.textContent || null, obj: document.querySelector('#game-ui .g-objective')?.textContent || null, next: window.__preview.game.campaign().state().next }));
+  check('later: Keep playing brings the world after the war, with a line that says so', kept && /After the war/.test(report.after.chapter || ''), report.after);
+  // a walk in the world after: the HUD, a person, the map
+  await P.stick(0, -1, 30);
+  a = await shot('after_walk', 'a walk after the war');
+  check('later: the HUD after the war has no overlap', a.overlap.length === 0 && a.cut.length === 0, a);
+}
+
 try {
   if (PARTS.includes('first')) await partFirst();
   if (PARTS.includes('small')) await partSmall();
+  if (PARTS.includes('later')) await partLater();
 } catch (e) {
   failed = true; console.error('FAIL', e); report.crash = String(e && e.stack || e);
 } finally {

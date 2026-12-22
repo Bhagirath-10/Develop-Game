@@ -6,6 +6,7 @@
 // like the C# ServiceHub, and talks to it with events on a small bus (the C# EventBus).
 //
 // Differences to the C# core are marked "PREVIEW:" in the comments.
+import { subtitlePages } from './subpages.js';       // PREVIEW: a long line of speech in pages on screen
 
 // ---------------------------------------------------------------- event bus
 export class Bus {
@@ -872,6 +873,8 @@ export class DialoguePlayer {
     if (far) return;
     this.lineLeft -= dt;
     while (this.cur && !this.waitingChoice && this.lineLeft <= 0) {
+      // PREVIEW: a long line is shown in pages (subpages.js); its next page before the next line
+      if (this.pages && this.page < this.pages.length - 1) { this.page++; this.showPage(); continue; }
       this.line++;
       if (this.line < this.cur.conv.lines.length) this.showLine(); else this.endLines();
     }
@@ -896,11 +899,16 @@ export class DialoguePlayer {
   }
   showLine(again) {
     const line = this.cur.conv.lines[this.line]; const ctx = this.cur.ctx;
-    const text = ctx.text(line.text); const secs = this.lineSeconds(text);
+    if (!again) { this.pages = subtitlePages(ctx.text(line.text)); this.page = 0; }
+    this.showPage(again);
+    if (!again) this.hub.bus.emit('DialogueLine', { conversation: this.cur.conv.id, index: this.line, speaker: line.speaker, key: line.text && line.text.key });
+  }
+  showPage(again) {
+    const line = this.cur.conv.lines[this.line]; const ctx = this.cur.ctx;
+    const pages = this.pages || [ctx.text(line.text)]; const text = pages[Math.min(this.page || 0, pages.length - 1)]; const secs = this.lineSeconds(text);
     if (!again) { this.lineLeft += secs; if (this.lineLeft <= 0) this.lineLeft = secs; }
     const speaker = line.speaker === 'hero' ? ctx.heroId : line.speaker;
-    this.hub.hud.showSubtitle(speaker, text, secs, { conversation: this.cur.conv.id, kind: this.cur.conv.kind, index: this.line, count: this.cur.conv.lines.length, mood: line.mood, textObj: line.text });
-    this.hub.bus.emit('DialogueLine', { conversation: this.cur.conv.id, index: this.line, speaker: line.speaker, key: line.text && line.text.key });
+    this.hub.hud.showSubtitle(speaker, text, secs, { conversation: this.cur.conv.id, kind: this.cur.conv.kind, index: this.line, count: this.cur.conv.lines.length, mood: line.mood, textObj: pages.length > 1 ? null : line.text, page: this.page || 0, pages: pages.length });
   }
   lineSeconds(text) { const words = (text || '').split(/\s+/).filter(Boolean).length; return Math.max(2, Math.min(8, 1.5 + 0.3 * words)); }
   endLines() {

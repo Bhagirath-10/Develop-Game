@@ -70,7 +70,7 @@ const cache = new Map();
 export function nameHi(id) {
   if (!id) return null;
   if (cache.has(id)) return cache.get(id);
-  const parts = String(id).replace(/^npc_([a-z]_)?/, '').split('_').filter(Boolean);
+  const parts = String(id).replace(/^(?:npc_|p_)([a-z]_)?/, '').split('_').filter(Boolean);
   const out = [];
   let ok = parts.length > 0;
   for (const w of parts) { const t = ALL[w]; if (t === undefined) { ok = false; break; } if (t) out.push(t); }

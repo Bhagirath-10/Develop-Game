@@ -43,7 +43,11 @@ export class HeroControl {
   //      bumpInto, treeAt, freeSpot, solidsNear, ray }
   constructor(c) {
     Object.assign(this, { c, state: c.state, hero: c.hero, world: c.world, scene: c.scene, camera: c.camera, manifest: c.manifest, base: c.base });
-    this.floorAt = c.floorAt; this.wallAhead = c.wallAhead; this.bumpInto = c.bumpInto; this.treeAt = c.treeAt; this.freeSpot = c.freeSpot; this.solidsNear = c.solidsNear; this.ray = c.ray;
+    // off the built tiles a story mission plays on the flat stand-in ground (game.standInGround, as the plain walker in
+    // main.js): a player sent there by "Go there" (the Hall of Maya, Kurukshetra) stood still on it and could not reach
+    // the mission's start
+    this.floorAt = (p, y) => { const f = c.floorAt(p, y); if (f !== null) return f; const g = this.game; return g && g.standInGround ? g.standInGround(p) : null; };
+    this.wallAhead = c.wallAhead; this.bumpInto = c.bumpInto; this.treeAt = c.treeAt; this.freeSpot = c.freeSpot; this.solidsNear = c.solidsNear; this.ray = c.ray;
     this.input = new Input();
     this.moves = new Moves(this); this.melee = new Melee(this); this.weapons = new Weapons(this); this.bow = new Bow(this);
     this.mount = new Mount(this); this.satchel = new Satchel(this); this.carry = new Carry(this); this.social = new Social(this);
@@ -218,6 +222,7 @@ export class HeroControl {
     if (thing && person) return this.faceScore(person.pos(_a)) < this.faceScore(thing.pos) + 0.3 ? 'talk' : 'pick_up';
     if (thing) return 'pick_up';
     if (person) return 'talk';
+    if (g && g.travelNow()) return 'mission';          // far from the next story mission: Travel (game.js interact), before the gestures
     return this.acts.contextLast();          // sit, pray, drink (a seat, a shrine, a well, the river); touch: the gestures
   }
   // how near a place is, counting the turn to it: its distance plus up to 1.6 m for one behind him
@@ -275,6 +280,11 @@ export class HeroControl {
     if (this.patra.open) { f = 0; r = 0; }
     const P = (n) => !locked && inp.pressed(n), D = (n) => !locked && inp.down(n), T = (n) => !locked && inp.tapped(n), Rl = (n) => !locked && inp.released(n);
     const ctx = this.context();
+    // a mission fight with bare fists (4 a blow; a robber stands 100, and a player on a phone died tapping Strike):
+    // once, how to draw the sword (hud.hintOnce keeps it to one time for the player)
+    if (g && !this.drawHinted && !locked && !this.weapons.drawn && g.sys && g.sys.activeDefeat().length && this.melee.foes().length) {
+      this.drawHinted = true; g.hud.showHint(this.w(this.input.device === 'touch' ? 'draw_hint_touch' : this.input.device === 'pad' ? 'draw_hint_pad' : 'draw_hint_kb'), 5, 'hint.draw_sword');
+    }
     this.ctxNow = ctx;
     this.padNav.step(inp, this.lang(), !!this.c.ui && this.c.ui.mode === 'play');      // a card or choices up: the pad's d-pad, A and B are theirs
     this.padNav.talkLine(inp, g, locked);

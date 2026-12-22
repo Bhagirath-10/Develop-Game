@@ -142,6 +142,10 @@ export class Session {
       if (g.echoes) g.echoes.fromJson(b.echoes);
       if (g.opening) g.opening.fromFlags();          // a lent horse not taken yet comes again (opening.js)
     }
+    // off the horse or the chariot first: a save loaded while driving kept him on the reins, and the chariot took him
+    // back to where it stood (the save's place lost)
+    const hm = g && g.c && g.c.heroControls && g.c.heroControls.mount;
+    if (hm) { if (hm.riding) hm.dismount(true); if (hm.driving) hm.leaveChariot(); }
     this.c.placeKm(pos.x_km, pos.y_km, pos.z_m, pos.heading_deg);
     const a = b.missions.active;
     if (g && g.campaign && a && !g.runner.missions[a.id]) await g.campaign.load(a.id);
