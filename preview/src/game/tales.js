@@ -100,7 +100,8 @@ export class Tales {
   }
   interact() {
     if (this.telling) { this.telling.left = 0; return true; }
-    if (!this.offered) return false;
+    // (looked at twice a second: a hero who just travelled off, or stands at the job post, is not talking to him)
+    if (!this.offered || !this.person || flatD(this.person.pos, this.g.heroF0()) >= TALK_M) return false;
     this.tell(); return true;
   }
   back() { if (!this.telling) return false; this.stop(false); return true; }
