@@ -215,7 +215,7 @@ export class SabhaPlay {
   }
   clearWorld() {
     for (const id of [...this.avatars.keys()]) this.dropAvatar(id);
-    for (const [id, d] of this.dasyus) { this.group.remove(d.obj); if (d.tag) d.tag.remove(); this.dasyus.delete(id); }
+    for (const [id, d] of this.dasyus) { this.group.remove(d.obj); if (d.tag) d.tag.remove(); this.dasyus.delete(id); freeGeometry(d.obj); }
     for (const k of Object.keys(this.marks)) if (this.marks[k]) { this.group.remove(this.marks[k]); this.marks[k] = null; }
     for (const k of ['sabha:post', 'sabha:start', 'sabha:work', 'sabha:thing']) this.g.hud.clearBlip(k);
     for (const k of [...this.g.hud.blips.keys()]) if (String(k).startsWith('sabha:')) this.g.hud.clearBlip(k);
@@ -302,7 +302,7 @@ export class SabhaPlay {
   }
   dropAvatar(id) {
     const a = this.avatars.get(id); if (!a) return;
-    this.group.remove(a.obj); a.tag.remove(); this.avatars.delete(id); this.g.hud.clearBlip('sabha:p:' + id);
+    this.group.remove(a.obj); a.tag.remove(); this.avatars.delete(id); this.g.hud.clearBlip('sabha:p:' + id); freeGeometry(a.obj);
   }
   drawOther(id, buf, dt) {
     const a = this.avatarFor(id), s = this.net.sample(buf); if (!s) return;
@@ -339,7 +339,7 @@ export class SabhaPlay {
     const list = [...this.net.bandits.values()].map((b) => ({ b, s: this.net.sample(b.buf) })).filter((x) => x.s)
       .sort((x, y) => R.dist2(me, x.s.p) - R.dist2(me, y.s.p)).slice(0, max);
     const keep = new Set(list.map((x) => x.b.id));
-    for (const [id, d] of this.dasyus) if (!keep.has(id)) { this.group.remove(d.obj); d.tag.remove(); this.dasyus.delete(id); this.g.hud.clearBlip('sabha:b:' + id); }
+    for (const [id, d] of this.dasyus) if (!keep.has(id)) { this.group.remove(d.obj); d.tag.remove(); this.dasyus.delete(id); this.g.hud.clearBlip('sabha:b:' + id); freeGeometry(d.obj); }
     for (const { b, s } of list) {
       let d = this.dasyus.get(b.id);
       if (!d) {
@@ -527,6 +527,8 @@ export class SabhaPlay {
   }
 }
 
+// a body that leaves: its own meshes' geometry back to the GPU (its pictures may be shared with others: kept)
+function freeGeometry(obj) { obj.traverse((o) => { if (o.isMesh && o.geometry && !o.geometry.userData.shared) o.geometry.dispose(); }); }
 function cartMesh() {
   const g = new THREE.Group(); g.name = 'sabha_cart';
   const wood = new THREE.MeshStandardMaterial({ color: 0x6b4a2b, roughness: 0.8 }), cloth = new THREE.MeshStandardMaterial({ color: 0xb08a4a, roughness: 0.9 });
