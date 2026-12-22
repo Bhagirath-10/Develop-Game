@@ -218,6 +218,8 @@ export function* fillSolids(S, place, ox, oy) {
   for (const b of place.buildings || []) {
     if (b.box) box(ox + b.box[0], oy + b.box[1], ox + b.box[2], oy + b.box[3]);
     else if (b.pos) { const r = b.r || (BUILD_R[b.kind] ?? 3.5); if (r) disc(ox + b.pos[0], oy + b.pos[1], r); }
+    // (a gatehouse: its two towers, the way through between them; pipeline/city.py gate)
+    if (b.kind === 'gate' && b.pos) { const a = ((b.yaw_deg ?? 0) * Math.PI) / 180, x = ox + b.pos[0], y = oy + b.pos[1]; for (const q of [[-11.3, -3.05], [3.05, 11.3]]) S.put(x - 14, y - 14, x + 14, y + 14, [x, y, Math.cos(a), Math.sin(a), q[0], -7.6, q[1], 7.6]); }
     if (++n % 20 === 0) yield;
   }
   for (const t of place.trees || []) { disc(ox + t.pos[0], oy + t.pos[1], 0.35 + 0.25 * (t.size || 1)); if (++n % 150 === 0) yield; }

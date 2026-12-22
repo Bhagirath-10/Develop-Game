@@ -27,6 +27,7 @@ const count = (hour, places) => { const c = {}; for (let i = 0; i < 4000; i++) {
 const day = count(9, ['stall', 'counter', 'door', 'cot', 'well', 'gate']), night = count(23, ['stall', 'counter', 'door', 'cot', 'gate']);
 check('by day many kinds of people', Object.keys(day).length >= 15, day);
 check('at night lamps and guards, nobody sells, sweeps, plays or carries water', night.lamp > 0 && night.guard > 0 && !night.seller && !night.sweeper && !night.play && !night.water, night);
+{ const S = R.solidsOf({ buildings: [{ kind: 'gate', pos: [100, 100], yaw_deg: 90 }] }, 0, 0); check('a gate: open in the middle, its towers shut', S.room(100, 100) > 2.9 && S.room(94, 101) > 1.9 && S.room(100, 105) < 0 && S.room(100, 93) < 0 && S.room(110, 105) > 2, [S.room(100, 100), S.room(100, 105), S.room(110, 105)]); }
 check('a guard is only what a guard does', ['patrol', 'guard'].includes(R.roleFor('guard', { hour: 9, places: new Set(['gate']) })));
 
 // the net on a made up town: blocks of 55 m with lanes of 9 m

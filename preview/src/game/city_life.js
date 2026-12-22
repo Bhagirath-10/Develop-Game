@@ -30,7 +30,7 @@ import { CityDraw } from './city_draw.js';
 import { ROAD_HALF as HALF } from '../land/spec.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
-const _p = V(), _q = V(), _r = V(), _d = V(), _w = V();
+const _p = V(), _q = V(), _r = V(), _d = V(), _w = V(), _u = V();
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = (l) => l[Math.floor(Math.random() * l.length)];
 const wrap = (d) => Math.atan2(Math.sin(d), Math.cos(d));
@@ -154,6 +154,7 @@ this.draw = new CityDraw(this); this.lands = []; this.strip = null; this.sort = 
       }
     }
     if (t.s.walled) for (const [ox, oy] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) for (const k of [-1, 1]) for (const w of [1, -1]) {
+      if (k > 0 && w > 0) (t.gates || (t.gates = [])).push([t.x0 + ox * t.s.wallS * 1000, t.y0 + oy * t.s.wallS * 1000, ox, oy]);
       const S = t.s.wallS * 1000 + 6 * w; put('gate', ox * S - oy * 5.4 * k, oy * S + ox * 5.4 * k, ox * w, oy * w, { gate: true, id: 'gate' });
     }
   }
@@ -195,7 +196,7 @@ this.draw = new CityDraw(this); this.lands = []; this.strip = null; this.sort = 
     }
     for (const b of pl.buildings || []) if (b.kind === 'gate' && b.pos) {
       // one at each side of the way through, on the town's side, looking along it
-      const a = ((b.yaw_deg ?? 0) * Math.PI) / 180, fx = Math.sin(a), fy = Math.cos(a);
+      const a = ((b.yaw_deg ?? 0) * Math.PI) / 180, fx = Math.sin(a), fy = Math.cos(a); (t.gates || (t.gates = [])).push([t.x0 + b.pos[0], t.y0 + b.pos[1], fx, fy]);
       for (const k of [-1, 1]) for (const w of [1, -1]) put('gate', b.pos[0] + fy * 2.55 * k + fx * 4.2 * w, b.pos[1] - fx * 2.55 * k + fy * 4.2 * w, fx * w, fy * w, { gate: true });
     }
   }
@@ -527,15 +528,22 @@ this.draw = new CityDraw(this); this.lands = []; this.strip = null; this.sort = 
       if (!e) e = R.chooseNext(this.net, q, s.hx, s.hy, { tx: gx, ty: gy, pull }); if (!e) return s.path.length > 0;
       if (e.ok === undefined) {
         const a = this.toScene(q.x, q.y, V()), b = this.toScene(e.n.x, e.n.y, V()); const g = this.world.heightAt(a, false); a.y = g ?? a.y; b.y = a.y;
-        const gb = this.world.heightAt(b, false); if (gb !== null) b.y = gb; e.ok = g !== null && this.wayClear(a, b); this.stat.tried = (this.stat.tried || 0) + 1;
+        const gb = this.world.heightAt(b, false); if (gb !== null) b.y = gb; e.ok = g !== null && this.wayClear(a, b) && this.open(q.x, q.y, e.n.x, e.n.y); this.stat.tried = (this.stat.tried || 0) + 1;
       }
       if (!e.ok) { this.net.shut(q, e.n); this.stat.shut++; continue; }
       const ux = (e.n.x - q.x) / e.d, uy = (e.n.y - q.y) / e.d, lane = Math.min(s.lane, Math.max(0, Math.min(e.room, e.n.room) - 0.85));
-      let x = e.n.x + uy * lane, y = e.n.y - ux * lane; if (this.net.room(x, y) < 0.65) { x = e.n.x; y = e.n.y; }
+      let x = e.n.x + uy * lane, y = e.n.y - ux * lane; if (this.net.room(x, y) < 0.65 || this.under(x, y)) { x = e.n.x; y = e.n.y; }
       s.hx = ux; s.hy = uy; s.node = e.n; s.legs++; s.path.push(this.toScene(x, y));
     }
     return s.path.length > 0;
   }
+  // something over the ground at x, y: a town's bank or wall that no list tells of, a roof (a gate's way through is none)
+  under(x, y) {
+    const p = this.toScene(x, y, _u), g = this.world.heightAt(p, false); if (g === null) return false; p.y = g; const top = this.world.heightAt(p, true); if (top === null || top - g < 0.25) return false;
+    for (const t of this.tiles.values()) if (t.gates) for (const q of t.gates) { const dx = x - q[0], dy = y - q[1]; if (Math.abs(dx * q[2] + dy * q[3]) < 16 && Math.abs(dy * q[2] - dx * q[3]) < 3.05) return false; }
+    return true;
+  }
+  open(ax, ay, bx, by) { const n = Math.max(1, Math.ceil(R.hyp(bx - ax, by - ay) / 2)); for (let i = 1; i <= n; i++) if (this.under(ax + (bx - ax) * i / n, ay + (by - ay) * i / n)) return false; return true; }
   // the real walls, water, steps, ropes (townlife.js clear), once for each way
   wayClear(a, b) { return super.clear(a, b); }
   // a run away or a step aside also keeps out of the things on the street
