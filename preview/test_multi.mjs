@@ -231,6 +231,9 @@ if (PARTS.includes('race')) {
   for (const P of [A, B, C]) await P.waitLog('fix travel', 30000);
   await sleep(2000);
   const S = V.race.start, P = V.race.post;
+  // by his own keys, not by the test's hand: the track is ground he can go on
+  const s0 = (await A.st()).me.p; await A.page.keyboard.down('KeyW');
+  check('he can walk at the start line (keys)', await A.wait((q) => { const p = window.__preview.sabha.state().me.p; return Math.hypot(p[0] - q[0], p[1] - q[1]) > 4; }, s0, 45000)); await A.page.keyboard.up('KeyW');
   await Promise.all([A.S('drive', [[[S[0] - 6, S[1] + 10]], 3, 'horse']), B.S('drive', [[[S[0], S[1] + 10]], 3, 'horse']), C.S('drive', [[[S[0] + 6, S[1] + 10]], 3, 'horse'])]);
   for (const Q of [A, C]) await Q.S('joinRace');
   await B.S('joinRace');
