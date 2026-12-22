@@ -4,7 +4,7 @@ export const SW = {
   en: {
     together: 'Play together', title: 'Sabha', name: 'Your name', kingdom: 'Your kingdom', server: 'Server',
     make: 'New room', join: 'Join', code: 'Room code', leave: 'Leave', connecting: 'Connecting…', room: 'Room', players: 'Players',
-    you: 'you', share: 'Share this code', lan: 'Same Wi-Fi? Use the host\'s address.', offline: 'Cannot reach the server',
+    you: 'you', share: 'Share this code', not_real: 'not your real name', lan: 'Same Wi-Fi? Use the host\'s address.', offline: 'Cannot reach the server',
     duel: 'Bout', race: 'Race', archery: 'Archery', contracts: 'Work', go_to: 'Go to', quick: 'Say', ready: 'Ready', quit: 'Quit',
     sabha: 'Sabha', arena: 'Arena', race_road: 'Race road', school: 'School',
     raid: 'Bandit raid', escort: 'Escort the carts', defend: 'Guard the village',
@@ -85,7 +85,7 @@ export const SW = {
   hi: {
     together: 'साथ खेलें', title: 'सभा', name: 'आपका नाम', kingdom: 'आपका राज्य', server: 'सर्वर',
     make: 'नया कमरा', join: 'जुड़ें', code: 'कमरा कोड', leave: 'छोड़ें', connecting: 'जुड़ रहे हैं…', room: 'कमरा', players: 'खिलाड़ी',
-    you: 'आप', share: 'यह कोड बताएँ', lan: 'एक ही वाई-फ़ाई? मेज़बान का पता डालें।', offline: 'सर्वर नहीं मिला',
+    you: 'आप', share: 'यह कोड बताएँ', not_real: 'असली नाम न लिखें', lan: 'एक ही वाई-फ़ाई? मेज़बान का पता डालें।', offline: 'सर्वर नहीं मिला',
     duel: 'द्वंद्व', race: 'दौड़', archery: 'धनुर्विद्या', contracts: 'काम', go_to: 'जाएँ', quick: 'कहें', ready: 'तैयार', quit: 'छोड़ें',
     sabha: 'सभा', arena: 'रंगभूमि', race_road: 'दौड़ का मार्ग', school: 'विद्यालय',
     raid: 'दस्यु-आक्रमण', escort: 'काफ़िले की रक्षा', defend: 'गाँव की रक्षा',
