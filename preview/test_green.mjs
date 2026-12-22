@@ -79,7 +79,7 @@ const RUN = {
     for (const [name, x, y, deg, hour] of AT.filter((a) => !ONLY.length || ONLY.includes(a[0]))) {
       await P.hour(hour); await P.go(x, y, deg); const s = await P.S(), c = await P.E(inspect, 60); for (const [k, n] of Object.entries(c.kinds)) seen[k] = (seen[k] || 0) + n;
       info(name, { shown: s.shown, tris: s.tris, draws: s.draws, full: s.full, near: c.n, ms: s.ms, max: s.max, cellMs: s.cellMs,  worst: c.worst, kinds: c.kinds, km: c.km });
-      check(`${name}: plants, none in water, roads, houses, trunks, fields or the air`, c.n > 60 && !c.bad.length, { n: c.n, bad: c.bad.length, first: c.bad.slice(0, 5) }); check(`${name}: no bare hole round him`, s.holes === 0, s.holes); check(`${name}: at most 4 draws and 40,000 triangles, room for all`, s.draws <= 4 && s.tris <= 40000 && !s.full, [s.draws, s.tris]);
+      check(`${name}: plants, none in water, roads, houses, trunks, fields or the air`, c.n > 60 && !c.bad.length, { n: c.n, bad: c.bad.length, first: c.bad.slice(0, 5) }); check(`${name}: no bare hole round him`, s.holes === 0, s.holes); check(`${name}: at most the town's 4 draws and one more, 30,000 triangles, room for all`, s.draws <= 5 && s.tris <= 30000 && !s.full, [s.draws, s.tris]);
       await P.shot(name);
     }
     info('kinds', seen); await P.ctx.close();
@@ -107,7 +107,7 @@ const RUN = {
     }
     // through tall grass on foot: it lies down round his feet
     await P.hour(16); await P.go(3.12, 12.42, 60, -0.3); const tall = await P.E(() => { const v = window.__preview, G = v.green.green, O = G.place.world.origin, st = v.game._game.state; let b = null; for (const q of v.green.list(st.pos.x + O.x * 1000, st.pos.z - O.y * 1000, 45)) if (q[0] === 'grass' && q[5] > 0.6) { const n = v.green.list(q[1], q[2], 3).filter((z) => z[0] === 'grass' && z[5] > 0.5).length; if (!b || n > b[2]) b = [q[1] / 1000, -q[2] / 1000, n]; } return b; });
-    if (tall) { await P.go(tall[0], tall[1], 60, -0.35); const low = await P.E(() => { const G = window.__preview.green.green, p = G.state.pos, M = G.M[0], A = G.nM[0]; let n = 0, lie = 0; for (let i = 0; i < G.near[0]; i++) if (Math.hypot(A[i * 16 + 12] - p.x, A[i * 16 + 14] - p.z) < 0.4) { n++; if (M[i * 16 + 5] < A[i * 16 + 5] * 0.8) lie++; } return [n, lie]; }); await P.shot('tall_grass', false); check('the grass at his feet lies down', low[0] > 0 && low[1] === low[0], low); }
+    if (tall) { await P.go(tall[0], tall[1], 60, -0.35); const low = await P.E(() => { const G = window.__preview.green.green, p = G.state.pos, M = G.meshes[0].instanceMatrix.array, A = G.nM[0]; let n = 0, lie = 0; for (let i = G.first[0]; i < G.near[0]; i++) if (Math.hypot(A[i * 16 + 12] - p.x, A[i * 16 + 14] - p.z) < 0.4) { n++; if (M[i * 16 + 5] < A[i * 16 + 5] * 0.8) lie++; } return [n, lie]; }); await P.shot('tall_grass', false); check('the grass at his feet lies down', low[0] > 0 && low[1] === low[0], low); }
     await P.ctx.close();
   },
   // less on the weaker settings; ?green=0 and the pause give nothing
@@ -124,9 +124,12 @@ const RUN = {
     const P = await open(); const rows = {};
     for (const [name, x, y, deg, hour] of AT.filter((a) => ['grassland', 'terai', 'sal_forest', 'desert', 'yamuna_bank', 'tile_edge'].includes(a[0]))) {
       await P.hour(hour); await P.go(x, y, deg); const read = async (on) => { await P.E((on) => window.__preview.green.show(on), on); await P.frames(3); let ms = 0, n = 0, t = 0; const a = await P.E(() => { window.__preview.green.reset(); const q = window.__preview.quality(); return { calls: q.calls, tris: q.triangles, f: window.__preview.frames, at: performance.now() }; }); await P.frames(12); const b = await P.E(() => ({ f: window.__preview.frames, at: performance.now(), js: window.__preview.quality().js })); return { calls: a.calls, tris: a.tris, frame: +((b.at - a.at) / (b.f - a.f)).toFixed(1), js: b.js }; };
-      const off = await read(false), on = await read(true), off2 = await read(false), s = (await read(true), await P.S()); rows[name] = { draws: [off.calls, on.calls], tris: [off.tris, on.tris], frame: [off.frame, on.frame, off2.frame], ours: s.ms, max: s.max };
-      check(`${name}: at most 4 more draws and 40,000 more triangles`, s.draws <= 4 && s.tris <= 40000, { ours: [s.draws, s.tris], ...rows[name] });
+      const off = await read(false), on = await read(true), off2 = await read(false), s = (await read(true), await P.S()); rows[name] = { byKind: s.byKind, draws: [off.calls, on.calls], tris: [off.tris, on.tris], frame: [off.frame, on.frame, off2.frame], ours: s.ms, max: s.max };
+      check(`${name}: at most the town's 4 draws and one more, 30,000 triangles`, s.draws <= 5 && s.tris <= 30000, { ours: [s.draws, s.tris], ...rows[name] });
     }
+    // inside a town: nothing of ours, the town's own meshes as they were
+    { await P.go(8.68, 9.28, 90); const read = async (on) => { await P.E((on) => window.__preview.green.show(on), on); await P.frames(3); return P.E(() => { const q = window.__preview.quality(), s = window.__preview.green.state(); return { calls: q.calls, tris: q.triangles, ground: q.ground, ours: s.ours, big: s.shown.big }; }); };
+      const off = await read(false), on = await read(true); check('in the town of the school: +0 draws, +0 triangles', !on.ours && on.big === 0 && JSON.stringify(on.ground) === JSON.stringify(off.ground), [off, on]); await P.shot('town', false); }
     // our time a frame, 30 a second, walking and at a gallop, 40 s each over ground that comes in: our own turn called
     // by itself (this machine draws with its processor: a frame's clock would count that too), three lanes 150 m apart.
     // What is slow by itself is slow on every lane; a lane alone was held up by another program.

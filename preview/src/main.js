@@ -965,12 +965,12 @@ function frame(now) {
   world.updateTrees(state.view === 'overview' ? camera.position : state.pos);
   world.cull(camera.position);
   if (land) land.update(frozen ? 0 : dt, state.view === 'overview' ? camera.position : state.pos, camera, looks.T.viewDist);
-  if (green && !frozen) green.update(dt, world, ground);
   if (!frozen) world.tickLife(dt);
   if (ground && !frozen) {
     ground.update(dt, world, state.view === 'overview' || state.view === 'aerial' ? state.pos : state.pos, camera);
     if (!state.fast) ground.feet(dt, state.pos, state.speed);
   }
+  if (green && !frozen) green.update(dt, world, ground);
   if (frozen && !ui.wantsRender()) { api.drawLeft = 0; return; }   // behind the pause menu nothing changes: no new picture
   // depth of field in cutscenes: focus on the one the shot looks at
   const shot = game && game.cine && game.shot && game.shot();
