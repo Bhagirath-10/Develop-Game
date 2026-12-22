@@ -103,6 +103,8 @@ export class Hud {
     this.warnBox.innerHTML = text ? `${esc(text)}${left > 0 ? ` <b>${Math.ceil(left)}</b>` : ''}` : '';
     this.lastWarning = text || null;
   }
+  // the one he follows or walks with is getting away (mission.js TargetReachesPlace): the seconds left, or null: close again
+  farWarning(left) { this.showWarning(left === null ? null : this.lang === 'hi' ? 'दूर हो रहे हैं! पास जाएँ' : 'Too far! Get closer', left || 0); }
   // one toast at a time, short: a new one takes the old one's place (they never stack)
   holdFeed(item) {
     (this._held = this._held || []).push(item);
