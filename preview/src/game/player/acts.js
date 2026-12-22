@@ -127,7 +127,7 @@ export class Acts {
     const cosFront = Math.cos(THREE.MathUtils.degToRad(50)), cosBack = Math.cos(THREE.MathUtils.degToRad(TAKEDOWN.behind));
     let best = null, bd = TAKEDOWN.reach;
     for (const a of h.actorsNear(s.pos, TAKEDOWN.reach + 0.3)) {
-      if (a.down || !a.loaded || a.sitting || a.gone || h.melee.spars.has(a.id) || a.ref.heldDown) continue;
+      if (a.down || !a.loaded || a.sitting || a.gone || h.melee.spars.has(a.id) || a.ref.heldDown || a.revered) continue;
       if (a.kind === 'mission') {
         const n = a.ref; const foe = g && g.sys.isFoe(n);
         if (n.task === 'fight_player' || n.escort || n.task === 'follow_player' || (n.npcId && !foe)) continue;
@@ -288,6 +288,7 @@ export class Acts {
     const h = this.h, s = this.state;
     if (this.busy || performance.now() - this.shoveT < 600) return false;
     const a = target || this.frontPerson(1.5); if (!a) return false;
+    if (a.revered) { if (!bump) h.melee.spared(a); return false; }
     if (bump && h.moves.bala < SHOVE_BALA) return false;
     if (!h.moves.spend(SHOVE_BALA)) { h.say('out_of_breath', 1); return false; }
     this.shoveT = performance.now(); this.shoveAnim = { t: 0 };
