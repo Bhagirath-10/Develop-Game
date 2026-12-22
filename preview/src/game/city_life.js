@@ -283,7 +283,7 @@ this.draw = new CityDraw(this); this.lands = []; this.strip = null; this.sort = 
   }
   // off the built tiles: the places of the land come in a quarter of a second after him, one a frame
   landIn() { return !!this.world.land && this.fillT > 0.8 && this.lands.every((t) => t.done); }
-  fill(why) { this.filling = true; this.fillT = 0; this.fillUntil = this.t + 0.6; this.stat.fills++; this.log.push('fill ' + why); this.placeT = 0; while (why === 'jump' && this.live.length) this.dismiss(this.live[this.live.length - 1], 'jump'); }
+  fill(why) { this.filling = true; this.fillT = 0; this.fillUntil = this.t + 0.6; this.stat.fills++; this.log.push('fill ' + why); this.placeT = 0; const all = why === 'jump'; for (let i = this.live.length - 1; i >= 0 && (all || why === 'hours'); i--) if (all || !this.live[i].busy) this.dismiss(this.live[i], why); }
   // a talk filmed in the street: nobody stands in the picture's middle; they go at the cut
   cineStage() {
     const c = g_cine(this.g); if (c === this.stageOf) return; this.stageOf = c;
