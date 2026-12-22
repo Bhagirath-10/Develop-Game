@@ -45,6 +45,7 @@ const CRIER_GAP = 80;           // s of free play between two lines of the crier
 const RETURN_GAP = 150;         // s between two people coming back
 
 for (const [k, v] of Object.entries(ECHO_NAMES)) if (!NAMES[k]) NAMES[k] = v;
+NAMES.npc_x_returner_man = NAMES.echo_spared; NAMES.npc_x_returner_woman = NAMES.echo_grateful;
 
 export class Echoes {
   constructor(g) {
@@ -349,7 +350,7 @@ export class Echoes {
     const r = p.dist || 12;
     const at = g.onGround(g.free(hero.clone().add(V(-Math.sin(yaw) * r, 0, -Math.cos(yaw) * r)), 5, 0.5));
     const warn = p.kind === 'warn';
-    const id = g.spawnNpc({ npcId: warn ? 'npc_o_bahu' : 'npc_o_shona', model: 'world', entityId: 'echo_ret_' + (++this.seq) });
+    const id = g.spawnNpc({ npcId: warn ? 'npc_x_returner_man' : 'npc_x_returner_woman', model: warn ? 'townsman' : 'townswoman', entityId: 'echo_ret_' + (++this.seq) });
     const n = g.npcs.get(id); if (!n) return;
     g.placeNpc(n, at); n.home = at.clone();
     this.ret = { id, p, age: 0, phase: 'come', speaker: warn ? 'echo_spared' : 'echo_grateful' };

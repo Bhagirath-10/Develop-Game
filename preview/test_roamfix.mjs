@@ -422,8 +422,8 @@ async function partGuard(P) {
   // his own body or as a mission person of the same roster id (npc_<his id>); someone else still talks
   const same = await E(() => {
     const P = window.__preview, g = P.game._game, h = P.hero._h, e = g.echoes;
-    const w = h.walkers().find((n) => n.c && n.c.town && !n.sitting); if (!w) return null;
-    const epic = h.manifest.characters.map((c) => c.id);
+    const w = h.walkers().find((n) => n.c && /^town_/.test(n.c.id) && !n.sitting); if (!w) return null;
+    const epic = h.manifest.characters.map((c) => c.id).filter((id) => !/^(b|town)_/.test(id));
     P.game.echoes().crime('strike_person', { victimId: h.actorFor('walker', w).id, witnessed: false });
     const id = g.spawnNpc({ npcId: 'npc_' + w.c.id, model: 'master', entityId: 'test_same' }); const n = g.npcs.get(id);
     const r = { who: w.c.id, epicWalkers: h.walkers().filter((x) => epic.includes(x.c.id)).length, walker: e.refuses(h.actorFor('walker', w)), mission: e.refuses(h.actorFor('mission', n)), other: e.refuses(h.actorFor('walker', h.walkers().find((x) => x !== w))) };
