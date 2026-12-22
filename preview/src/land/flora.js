@@ -4,6 +4,9 @@
 // crossed pictures (one draw for all of them); past that the forest is the darker ground of the chunks.  The lists are
 // made again when the hero has moved some way, not every frame.  The trunks near him are solid (treeAt).
 import * as THREE from 'three';
+import { hash2 } from './noise.js';
+import { gridHeight } from './build.js';
+import { WATER_Y } from './spec.js';
 import { TREE_MODELS, treeGeometries, TRUNK_MAT, LEAF_MAT, TREE_MAT_PHONE, LEAF_COLOURS } from '../world.js';
 
 // the kinds of build.js buildTrees: 0 big neem, 1 fig, 2 neem, 3 small neem, 4 bush, 5 pine, 6 sal
@@ -97,10 +100,10 @@ const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vect
 export class LandFlora {
   // o: { world, group (the land's), phone, shadows }
   constructor(o) {
-    Object.assign(this, { world: o.world, phone: !!o.phone });
+    Object.assign(this, { world: o.world, phone: !!o.phone, terrain: o.terrain, fn: o.fn });
     this.group = new THREE.Group(); this.group.name = 'land_trees'; o.group.add(this.group);
     this.nearR = this.phone ? 120 : 280; this.farR = this.phone ? 560 : 1250;
-    this.maxNear = this.phone ? 1200 : 4500; this.maxFar = this.phone ? 3500 : 26000; this.realMax = this.phone ? 4 : 90;
+    this.maxNear = this.phone ? 500 : 4500; this.maxFar = this.phone ? 3500 : 26000; this.realMax = this.phone ? 4 : 90;
     const geos = shapes(this.phone);
     this.near = geos.map((g) => {
       const parts = [];
@@ -161,15 +164,16 @@ export class LandFlora {
         }
         if (d2 < nR2) {
           const s = SHAPE[kind], list = lists[s];
-          if (list.length < this.maxNear) list.push(x, L[i + 1], z, L[i + 3] * SCALE[kind], L[i + 4], kind, i);
+          if (list.length < this.maxNear * 7) list.push(x, L[i + 1], z, L[i + 3] * SCALE[kind], L[i + 4], kind, i);      // (7 numbers a tree)
           // (its trunk is solid: above)
         } else if (doFar && far.length < this.maxFar * 6) far.push(x, L[i + 1], z, L[i + 3] * SCALE[kind], kind, i);
       }
     }
+    this.fill(p, O, lists);
     // the real models are heavy (thousands of triangles a tree): only the nearest ones; the rest as the shapes
     if (this.realList.length > this.realMax) {
       this.realList.sort((a, b) => a.d2 - b.d2);
-      for (const t of this.realList.splice(this.realMax)) { const list = lists[SHAPE[t.kind]]; if (list.length < this.maxNear) list.push(t.x, t.y, t.z, L0scale(t), 0, t.kind, t.i); }
+      for (const t of this.realList.splice(this.realMax)) { const list = lists[SHAPE[t.kind]]; if (list.length < this.maxNear * 7) list.push(t.x, t.y, t.z, L0scale(t), 0, t.kind, t.i); }
     }
     let nn = 0;
     lists.forEach((list, s) => {
@@ -201,6 +205,31 @@ export class LandFlora {
     }
     this.counts.real = this.realList.length;
     this.world.nearAt = null;          // the real models are placed again (world.updateTrees)
+  }
+  // The deep forests close round him: the chunks' trees (11 m apart) and, near him, many more between them (5 m apart
+  // on a desktop, 6.5 on a phone): young trees, sal and neem poles, bushes, so that one sees 40 to 60 m among the trunks.
+  // Only where the forest is deep (the chunk's forest weight), never on a road or track, in a town, in water, on a built
+  // tile or within 35 m of a mission's place (its glade).  The same shapes and materials as the other trees.
+  fill(p, O, lists) {
+    const T = this.terrain; if (!T || !this.fn) return;
+    const R = this.phone ? 70 : 115, cell = this.phone ? 6.5 : 5, km = this.world.toWorldKm(p), PX = km.x * 1000, PY = km.y * 1000;
+    let added = 0;
+    for (let gy = Math.floor((PY - R) / cell); gy <= Math.ceil((PY + R) / cell); gy++) for (let gx = Math.floor((PX - R) / cell); gx <= Math.ceil((PX + R) / cell); gx++) {
+      const x = (gx + 0.15 + hash2(gx, gy, 81) * 0.7) * cell, y = (gy + 0.15 + hash2(gx, gy, 82) * 0.7) * cell, d2 = (x - PX) ** 2 + (y - PY) ** 2;
+      if (d2 > R * R) continue;
+      const c = T.chunks.get(Math.floor(x / 1000) + ',' + Math.floor(y / 1000)); if (!c || !c.data || !c.data.aux) continue;
+      const D = c.data, N = D.segs + 1, st = D.size / D.segs, i = Math.min(D.segs, Math.round((x / 1000 - D.x0) / st)), j = Math.min(D.segs, Math.round((y / 1000 - D.y0) / st)), k = (j * N + i) * 4;
+      const forest = D.aux[k + 1] / 255; if (forest < 0.6 || D.aux[k + 2] > 40 || D.aux[k + 3] > 60) continue;
+      const r = hash2(gx, gy, 83); if (r > (forest - 0.55) * 2.4) continue;
+      const h = gridHeight(D, x / 1000, y / 1000); if (h < WATER_Y + 0.4) continue;
+      if (this.world.tileAt(x / 1000, y / 1000) || this.fn.spotDist(x / 1000, y / 1000) < 0.035) continue;
+      const q = hash2(gx, gy, 84), kind = q < 0.3 ? 4 : q < 0.5 ? 6 : q < 0.7 ? 3 : q < 0.85 ? 2 : 0, sc = kind === 4 ? 0.8 + r * 0.6 : 0.55 + hash2(gx, gy, 85) * 0.5;
+      const sx = x - O.x * 1000, sz = -(y - O.y * 1000), list = lists[SHAPE[kind]]; if (list.length >= this.maxNear * 7) continue;
+      list.push(sx, h, sz, sc * SCALE[kind], q * 40, kind, gx * 7 + gy);
+      if (d2 < 60 * 60 && kind !== 4) { const key = Math.floor(sx / 4) + ',' + Math.floor(sz / 4); let a = this.solid.get(key); if (!a) this.solid.set(key, (a = [])); a.push(sx, sz, TRUNK_R[kind] * sc); }
+      added++;
+    }
+    this.counts.fill = added;
   }
   // a trunk at a scene point (widened by pad m), or null
   treeAt(p, pad = 0) {

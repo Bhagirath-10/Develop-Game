@@ -207,6 +207,13 @@ export function makeSpec(regions, locs) {
     }
     pts.push(pts[0]);
     spec.roads.push({ id: 'ring_' + t.id, name: null, cls: 'village_track', race: true, pts });
+    // and a worn road out of each gate to it (where no road of the plan comes in already)
+    const S = t.size * 0.5 * 0.86;
+    for (const [dx, dy] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) {
+      const gx = t.x + dx * S, gy = t.y + dy * S;
+      if (spec.roads.some((r) => !r.race && r.pts.some((q) => Math.hypot(q[0] - gx, q[1] - gy) < 0.03))) continue;
+      spec.roads.push({ id: 'gate_' + t.id + '_' + dx + '_' + dy, name: null, cls: 'village_track', race: true, pts: [[t.x + dx * (S - 0.06), t.y + dy * (S - 0.06)], [gx, gy], [t.x + dx * (R + 0.01), t.y + dy * (R + 0.01)]] });
+    }
   }
 
   // life along the roads: about every 200 m something by the way (a well under a shade tree, a parked cart, a sacred
