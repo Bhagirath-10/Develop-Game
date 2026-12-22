@@ -23,6 +23,9 @@
   "kings_men": { "allowed": true, "max_level": 1, "clear_on_start": true },
 
   "retry": { "from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission" },
+  "fail_tips": {
+    "seen_lane": { "key": "m.ch10_the_pale_prince.tip.seen_lane", "en": "Move when his back is turned.", "hi": "जब उसकी पीठ मुड़ी हो, तब चलो।" }
+  },
 
   "replay": { "allowed": true},
   "start_stage": "brief",
@@ -140,6 +143,45 @@
           "type": "wait",
           "hud": { "key": "m.ch10_the_pale_prince.o.hear", "en": "Listen.", "hi": "सुनो।" },
           "params": { "seconds": 40, "stay_in_radius_m": 4 }
+        }
+      ],
+      "next": "lose_kanaka"
+    },
+    {
+      "id": "lose_kanaka",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_npc_task", "id": "kanaka", "task": "walk_to", "location": "loc_hastina_royal_road" },
+        { "do": "play_dialogue", "conversation": "c_lane" }
+      ],
+      "objectives": [
+        {
+          "id": "get_away",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch10_the_pale_prince.o.get_away",
+            "en": "Kanaka comes out. Slip away down the lane.",
+            "hi": "कनक बाहर आया। गली से छिपकर निकलो।"
+          },
+          "location": "loc_dice_hall_lane",
+          "radius_m": 6,
+          "params": {
+            "watchers": ["kanaka", "gandhara_guard"],
+            "detect_meter_s": 1.6,
+            "seen_flag": "ch10.pp_seen_lane",
+            "half_seen_flag": "ch10.pp_half_lane"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "seen_lane",
+          "when": { "type": "flag", "flag": "ch10.pp_seen_lane", "equals": true },
+          "reason": {
+            "key": "m.ch10_the_pale_prince.f.seen_lane",
+            "en": "Kanaka saw a woman of the palace under the window.",
+            "hi": "कनक ने खिड़की के नीचे महल की एक स्त्री देख ली।"
+          }
         }
       ],
       "next": "the_builders"
@@ -445,6 +487,18 @@
           "effects": [ { "do": "set_flag", "flag": "ch10.pp_vidura", "value": "told_nuts" }, { "do": "add_skill_xp", "skill": "vak", "amount": 10 } ]
         }
       ]
+    },
+    {
+      "id": "c_lane",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_o_kanaka",
+          "mood": "calm",
+          "text": { "key": "d.ch10_the_pale_prince.c_lane.1", "en": "A lamp in the lane? Who walks so late?", "hi": "गली में दीपक? इतनी रात कौन?" }
+        }
+      ]
     }
   ],
 
@@ -471,6 +525,11 @@
       "id": "word_perfect",
       "text": { "key": "m.ch10_the_pale_prince.medal.word_perfect", "en": "Tell Vidura without a single mistake.", "hi": "विदुर को बिना एक भी भूल के बताओ।" },
       "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "mistakes", "value": 1 } ] }
+    },
+    {
+      "id": "ghost_lane",
+      "text": { "key": "m.ch10_the_pale_prince.medal.ghost_lane", "en": "Leave the lane without a glance.", "hi": "बिना किसी नज़र के गली से निकलो।" },
+      "check": { "type": "not", "of": [{ "type": "flag", "flag": "ch10.pp_half_lane", "equals": true }] }
     }
   ],
 
@@ -496,6 +555,7 @@
     {
       "kind": "design",
       "note": "Vasanti at the king's pillar, the talk at Shakuni's window, the carpenter and her report to Vidura are our own design and change no event of the epic. First mission of chapter 10, between ch09_the_crystal_floor and ch10_the_invitation (whose summary says the hall is already finished) (doc 16 item 5, hero balance). Places: loc_raja_nivesana, loc_shakuni_house, loc_sabha_hall, loc_vidura_house."
-    }
+    },
+    { "kind": "design", "note": "Wave 8: Kanaka coming out into the lane after the talk under Shakuni's window is our invention." }
   ]
 }

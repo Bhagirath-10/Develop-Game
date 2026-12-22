@@ -104,14 +104,14 @@ None found.
 | ch09_the_steward_of_the_sacrifice | story | passed | store | v0 passed (outcome plain) in 100 s, 7 stages — other plays: v1 passed; v2 passed |
 | ch09_the_tribute_count | story | passed | report | v0 passed (outcome plain) in 106 s, 7 stages — other plays: v1 passed |
 | ch09_whispers_in_the_camps | story | passed | report | v0 passed (outcome clean) in 162 s, 8 stages — other plays: v1 passed |
-| ch10_cushions_for_the_new_hall | story | passed | cushions | v0 passed (outcome plain) in 54 s, 4 stages — other plays: v1 passed; v2 passed |
-| ch10_the_doorkeeper | story | passed | the_runner | v0 passed (outcome barred) in 396 s, 7 stages — other plays: v1 passed |
-| ch10_the_eve_of_the_game | story | passed | report | v0 passed (outcome silent) in 129 s, 6 stages — other plays: v1 passed |
-| ch10_the_invitation | story | passed | ride_ahead | v0 passed (outcome done) in 136 s, 6 stages — other plays: v1 passed; v2 passed |
-| ch10_the_jackal_in_the_fire_house | story | passed | fresh_wrap | v0 passed (outcome done) in 144 s, 6 stages |
-| ch10_the_pale_prince | story | passed | to_vidura | v0 passed (outcome clean) in 140 s, 7 stages — other plays: v1 passed |
-| ch10_the_road_to_exile | story | passed | into_the_forest | v0 passed (outcome pandava_side) in 246 s, 6 stages — other plays: v1 passed |
-| ch10_the_second_summons | story | passed | the_share | v0 passed (outcome took) in 160 s, 6 stages — other plays: v1 passed |
+| ch10_cushions_for_the_new_hall | story | passed | cushions | v0 passed (outcome plain) in 58 s, 6 stages — other plays: v1 passed; v2 passed |
+| ch10_the_doorkeeper | story | passed | courier_chase | v0 passed (outcome barred) in 400 s, 9 stages — other plays: v1 passed |
+| ch10_the_eve_of_the_game | story | passed | report | v0 passed (outcome silent) in 130 s, 7 stages — other plays: v1 passed |
+| ch10_the_invitation | story | passed | ride_ahead | v0 passed (outcome done) in 144 s, 7 stages — other plays: v1 passed; v2 passed |
+| ch10_the_jackal_in_the_fire_house | story | passed | fresh_wrap | v0 passed (outcome done) in 146 s, 7 stages |
+| ch10_the_pale_prince | story | passed | to_vidura | v0 passed (outcome clean) in 144 s, 8 stages — other plays: v1 passed |
+| ch10_the_road_to_exile | story | passed | into_the_forest | v0 passed (outcome pandava_side) in 256 s, 9 stages — other plays: v1 passed |
+| ch10_the_second_summons | story | passed | the_share | v0 passed (outcome took) in 205 s, 8 stages — other plays: v1 passed |
 | ch11_karnas_conquest | story | passed | home | v0 passed (outcome harsh) in 101 s, 7 stages — other plays: v1 passed |
 | ch11_kirmiras_road_p | story | passed | the_hermitage | v0 passed (outcome spared) in 347 s, 9 stages — other plays: v1 passed; v2 passed |
 | ch11_shadow_on_the_forest_road_k | story | passed | report | v0 passed (outcome honest_eyes) in 194 s, 8 stages — other plays: v1 passed; v2 passed |
@@ -307,7 +307,7 @@ Look at them when a mission behaves differently in the game.
 - **ch09_the_ladies_of_chedi**: escort walk_boy: 'npc_x_chedi_boy' has no walk_to task; robot led it to loc_chedi_ladies_tent (assumed it follows the player); escort walk_lady: 'npc_x_chedi_lady' has no walk_to task; robot led it to loc_rajasuya_sadas (assumed it follows the player)
 - **ch09_the_tribute_count**: deliver load_wool: the world gave item_trade_wool_blanket at the pick-up place loc_ip_ghat (params pick-up, not run by the engine); deliver load_pearls: the world gave item_trade_pearls at the pick-up place loc_ip_ghat (params pick-up, not run by the engine)
 - **ch10_the_invitation**: escort escort_vidura: 'obj_vidura_chariot' has no walk_to task; robot led it to loc_hindon_ford (assumed it follows the player); escort to_camp: 'obj_vidura_chariot' has no walk_to task; robot led it to loc_varanavata (assumed it follows the player); escort to_hall: 'obj_vidura_chariot' has no walk_to task; robot led it to loc_maya_sabha (assumed it follows the player)
-- **ch10_the_jackal_in_the_fire_house**: escort lead_gandhari: 'npc_gandhari' has no walk_to task; robot led it to loc_sabha_hall (assumed it follows the player)
+- **ch10_the_jackal_in_the_fire_house**: collect bring_kusha: target 'obj_dry_kusha' is not spawned by the mission; picked up as a world-tagged group; escort lead_gandhari: 'npc_gandhari' has no walk_to task; robot led it to loc_sabha_hall (assumed it follows the player)
 - **ch10_the_road_to_exile**: defeat break_it_up: count 5 is more than the 2 spawned 'obj_riot'; robot assumed the world sends more of them
 - **ch11_karnas_conquest**: defeat break_line: count 4 is more than the 1 spawned 'npc_x_ford_spearman'; robot assumed the world sends more of them
 - **ch11_kirmiras_road_p**: escort walk_column: 'obj_exile_carts' has no walk_to task; robot led it to loc_pramana_banyan (assumed it follows the player); escort to_kamyaka: 'obj_exile_carts' has no walk_to task; robot led it to loc_kamyaka_forest_road (assumed it follows the player)
