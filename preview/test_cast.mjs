@@ -157,7 +157,7 @@ const LINE = async (list) => {
     const row = Math.floor(i / wide), x = (i % wide) - (wide - 1) / 2;
     const at = g.heroF0().addScaledVector(f, close ? -0.4 : 3.4 + row * 1.9).addScaledVector(r, -(x + (row % 2) * 0.5) * (close ? 0.85 : 0.95));
     if (q.char) { const o = g.sys.specFor; g.sys.specFor = () => ({ char: q.char }); try { g.spawnNpc({ npcId: 'npc_' + q.char, model: 'world', entityId: id }); } finally { g.sys.specFor = o; } } else g.spawnNpc({ ...q, entityId: id });
-    const n = g.npcs.get(id); g.placeNpc(n, g.onGround(at)); n.yaw = yaw + Math.PI; n.obj.rotation.y = n.yaw; ids.push(id);
+    const n = g.npcs.get(id); g.placeNpc(n, g.onGround(at)); n.yaw = yaw + Math.PI; n.obj.rotation.y = n.yaw; n.faceTarget = g.heroF0().addScaledVector(f, -30); ids.push(id);
   });
   for (let k = 0; k < 3000 && !ids.every((i) => g.npcs.get(i).loaded); k++) await new Promise((ok) => setTimeout(ok, 100));
   if (h && h.pad) h.pad();
