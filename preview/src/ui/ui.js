@@ -230,8 +230,13 @@ class Ui {
     return { el: v, group: go ? 'title' : null };
   }
   toMenu() { audio.ui('confirm'); this.stack = ['main']; this.setMode('menu'); }
-  // a second quick tap of an impatient thumb lands on nothing (the menu was just built under it)
-  shieldTaps(ms) { const d = el('div', 'ui-shield', this.root); d.style.cssText = 'position:absolute;inset:0;z-index:50;pointer-events:auto'; setTimeout(() => d.remove(), ms); }
+  // a second quick tap of an impatient thumb lands on nothing: the menu was just built under it.  The time runs from
+  // the moment the menu can be seen (a slow phone takes a second to draw it, and the thumb taps again meanwhile)
+  shieldTaps(ms) {
+    const d = el('div', 'ui-shield', this.root); d.style.cssText = 'position:absolute;inset:0;z-index:50;pointer-events:auto';
+    const seen = () => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => d.remove(), ms)));
+    seen(); setTimeout(() => d.remove(), 4000);       // (a page in the background draws no frames)
+  }
 
   // ---------------------------------------------------------------- main menu and its screens
   renderMenuStack() {
