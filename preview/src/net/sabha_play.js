@@ -252,7 +252,6 @@ export class SabhaPlay {
     this.drawMarks();
     this.hudAcc += dt; if (this.hudAcc >= HUD_S) { this.hudAcc = 0; this.drawHud(); }
     this.drawTags();
-    if (this.phase === undefined) this.phase = 0;
   }
   weaponOf(id) { const b = this.net.buf.get(id); const s = b && b[b.length - 1]; return s ? s.w : 'fists'; }
   // the one his blow is at: the bout's foe, or a bandit, in reach and in front (the server judges it again)
@@ -277,6 +276,7 @@ export class SabhaPlay {
       for (const [id, b] of this.net.bandits) { if (b.st !== 'yielded') continue; const s = this.net.sample(b.buf); if (s && R.dist2(me, s.p) < R.BANDIT.bindM - 0.5) { near = id; kind = 'bind'; } }
       if (!near) for (const [id, buf] of this.net.buf) { if (id === this.net.id) continue; const s = buf[buf.length - 1]; if (s && s.st === 'down' && R.dist2(me, s.p) < R.DOWN.reviveM - 0.4) { near = id; kind = 'raise'; } }
     }
+    if (!near && !this.near.id) return;
     if (!near || near !== this.near.id) { this.near = { t: 0, id: near, kind, sent: false }; this.drawHud(); return; }
     this.near.t += dt;
     if (!this.near.sent && this.near.t > 1.2 && !this.h.melee.attack) { this.near.sent = true; this.net.send({ t: kind, target: near }); }
@@ -379,13 +379,12 @@ export class SabhaPlay {
     const V = this.net.venues; if (!V) return;
     const want = { bird: !!this.arch, post: !!this.race, start: !!this.race };
     for (const k of ['bird', 'post', 'start']) {
-      if (want[k] && !this.marks[k]) {
-        const m = k === 'bird' ? birdMesh() : postMesh(k === 'start');
-        const p = k === 'bird' ? V.arena.bird : k === 'post' ? V.race.post : V.race.start;
-        this.toScene([p[0], p[1], 0], m.position); const gy = this.world.heightAt(m.position, false); m.position.y = (gy ?? this.state.pos.y) + (k === 'bird' ? 0 : 0);
-        if (k === 'bird') m.userData.top = 4.5;
-        this.group.add(m); this.marks[k] = m;
-      } else if (!want[k] && this.marks[k]) { this.group.remove(this.marks[k]); this.marks[k] = null; }
+      if (want[k] && !this.marks[k]) { this.marks[k] = k === 'bird' ? birdMesh() : postMesh(k === 'start'); this.group.add(this.marks[k]); }
+      else if (!want[k] && this.marks[k]) { this.group.remove(this.marks[k]); this.marks[k] = null; }
+      const m = this.marks[k]; if (!m) continue;
+      // placed again each frame: the world's origin moves under a far ride (world.recentre)
+      const p = k === 'bird' ? V.arena.bird : k === 'post' ? V.race.post : V.race.start;
+      this.toScene([p[0], p[1], 0], m.position); const gy = this.world.heightAt(m.position, false); m.position.y = gy ?? this.state.pos.y;
     }
   }
   drawTags() {
@@ -564,7 +563,7 @@ function postMesh(line) {
 }
 
 const CSS = `
-.sb-hud { position: fixed; inset: 0; pointer-events: none; z-index: 30; display: none; font-family: inherit; }
+.sb-hud { position: fixed; inset: 0; pointer-events: none; z-index: 3; display: none; font-family: inherit; }
 .sb-hud.on { display: block; }
 .sb-tags { position: absolute; inset: 0; overflow: hidden; }
 .sb-tag { position: absolute; left: 0; top: 0; padding: 1px 7px; border-radius: 9px; font-size: 12px; line-height: 16px; color: #fff; background: rgba(20, 14, 8, 0.62); border-left: 3px solid var(--k, #c8443a); white-space: nowrap; will-change: transform; }
@@ -583,7 +582,7 @@ const CSS = `
 .sb-hp.foe em i { background: #c8443a; }
 .sb-big { font-size: 26px; font-weight: 700; text-align: center; color: #fff; }
 .sb-n { margin-top: 2px; }
-.sb-acts { position: absolute; left: 10px; top: calc(env(safe-area-inset-top, 0px) + 222px); display: flex; gap: 6px; pointer-events: auto; }
+.sb-acts { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 84px); transform: translateX(-50%); display: flex; gap: 8px; pointer-events: auto; }
 .sb-btn { pointer-events: auto; min-width: 64px; min-height: 36px; padding: 6px 12px; border-radius: 18px; border: 1px solid rgba(243, 208, 138, 0.6); background: rgba(30, 20, 10, 0.78); color: #f3e6c8; font-size: 14px; font-family: inherit; }
 .sb-btn.gold { background: #c8902f; color: #1b140d; border-color: #f3d08a; font-weight: 600; }
 .sb-ask { position: absolute; left: 50%; top: 22%; transform: translateX(-50%); padding: 10px 14px; border-radius: 12px; background: rgba(20, 14, 8, 0.85); color: #f3e6c8; display: none; pointer-events: auto; text-align: center; max-width: 80vw; }
@@ -598,7 +597,7 @@ const CSS = `
 @media (max-height: 420px) {
   .sb-chip { top: calc(env(safe-area-inset-top, 0px) + 100px); font-size: 11px; }
   .sb-bar { top: calc(env(safe-area-inset-top, 0px) + 124px); width: 160px; font-size: 11px; }
-  .sb-acts { top: auto; bottom: 168px; }
+  .sb-acts { bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); }
   .sb-btn { min-height: 32px; font-size: 13px; padding: 4px 10px; }
   .sb-banner { font-size: 20px; }
   .sb-judge { font-size: 13px; bottom: 26%; }
