@@ -132,7 +132,8 @@ async function run(name, opts) {
   t = await T();
   check('turns: never more men striking at once than Normal allows (2, 3 when he reels)', maxStrikers >= 1 && maxStrikers <= 3 && t.maxTokens <= 3, { maxStrikers, maxTokens: t.maxTokens });
   check('the waiting men spread round him (flanks): 60 degrees or more apart', flank >= 60, { flank });
-  check('a man striking stands at blow range, not on top of him (1.2 m or more)', minD >= 1.2, { minD });
+  // (1.5 m when he stops; a blow that knocks the hero back can bring him closer to the man behind: never inside him)
+  check('a man striking stands at blow range, not on top of him (0.9 m or more)', minD >= 0.9, { minD });
   check('a sign over a man about to strike (gold: light, red: heavy)', signs.has('light') || signs.has('heavy') || signs.has('edge_light') || signs.has('edge_heavy'), [...signs]);
   check('the archer keeps off and looses real arrows', t.counts.arrows >= 1 && t.foes.some((f) => f.kind === 'archer' && f.d >= 5), { arrows: t.counts.arrows, hits: t.counts.arrowHits, archer: t.foes.find((f) => f.kind === 'archer') });
   check('the blows of the band land on him (prana down) and are written down', t.log.some((l) => l.startsWith('blow ')) || (await S()).hp < 100, t.log.filter((l) => l.startsWith('blow ')).slice(-4));

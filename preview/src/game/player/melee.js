@@ -185,7 +185,9 @@ export class Melee {
     // the locked one, then foes, then the nearest; a bystander is struck only when no foe is in reach (doc 21 C1)
     hits.sort((x, y) => (x.a === this.lock ? -1 : 0) - (y.a === this.lock ? -1 : 0) || (y.foe ? 1 : 0) - (x.foe ? 1 : 0) || x.d - y.d);
     const many = at.kind === 'heavy' && (at.move === 'sweep' || at.move === 'smash');
-    const pick = hits.some((x) => x.foe) ? hits.filter((x) => x.foe) : hits;
+    // a foe close by (stepping back, rolling away): the swing is for him; it never lands on a bystander beside him then
+    const foeNear = hits.some((x) => x.foe) || this.foes().some((f) => !f.down && f.pos(_a).distanceTo(h.state.pos) < reach + 2.5);
+    const pick = foeNear ? hits.filter((x) => x.foe) : hits;
     let landed = 0;
     for (const { a } of pick.slice(0, many ? 4 : 1)) {
       if (!this.isFoe(a)) { this.strikeInnocent(a); landed++; continue; }
