@@ -354,6 +354,7 @@
     },
     {
       "id": "c_colt",
+      "max_distance_m": 80,
       "kind": "scripted",
       "lines": [
         {

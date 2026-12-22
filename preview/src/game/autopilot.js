@@ -121,7 +121,8 @@ export class Autopilot {
       const conv = d.cur && d.cur.conv;
       if (!conv || conv.kind === 'cutscene') { this.why = 'watching ' + d.current; return; }
       // talk that waits for the player to come near its speaker: walk up to him
-      const sp = d.paused && this.speaker(); const n = sp && g.npcByMission(sp);
+      const busy = r.tracker.active.some((x) => x.state === 'active' && (x.def.type === 'race' || (x.def.type === 'follow' && isChase(x.def))));      // nobody turns back in a chase to hear a line
+      const sp = d.paused && !busy && this.speaker(); const n = sp && g.npcByMission(sp);
       if (n) { this.travel(n.pos, SPEED.run, dt, 2.5, 'to ' + sp); return; }
     }
     const sys = g.sys;
