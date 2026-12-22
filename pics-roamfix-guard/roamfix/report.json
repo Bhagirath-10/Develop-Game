@@ -1,0 +1,64 @@
+{
+ "started": "2026-12-22T08:07:44.958Z",
+ "checks": [
+  {
+   "name": "desk: page loaded",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "a guard by a Crooked hero warns him within 3 s (game time) of his body loading, though a passer-by whispered first",
+   "ok": true,
+   "detail": {
+    "t0": {
+     "t": 0,
+     "tone": "feared",
+     "sus": 1.4500000000000002
+    },
+    "loaded": 0.5499999999999999,
+    "got": {
+     "b": {
+      "who": "Dridha",
+      "text": "One wrong step and you sleep in the king’s prison.",
+      "kind": "guard",
+      "t": 2
+     },
+     "barks": [
+      {
+       "who": "Bhanu",
+       "text": "Quiet, he is passing.",
+       "kind": "pass",
+       "tone": "feared",
+       "t": 1
+      },
+      {
+       "who": "Dridha",
+       "text": "One wrong step and you sleep in the king’s prison.",
+       "kind": "guard",
+       "t": 2
+      }
+     ],
+     "t": 2.1332999999999993
+    }
+   }
+  },
+  {
+   "name": "the man he struck (a walker) will not talk as the mission's same person either; someone else still talks",
+   "ok": true,
+   "detail": {
+    "walker": true,
+    "mission": true,
+    "other": false
+   }
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [],
+ "errors": [],
+ "passes": 4,
+ "failed": false
+}

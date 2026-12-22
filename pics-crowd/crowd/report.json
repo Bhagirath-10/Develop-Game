@@ -1,0 +1,457 @@
+{
+  "started": "2026-12-22T08:12:12.494Z",
+  "checks": [
+    {
+      "name": "page loaded with town life",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "the walker's people are there, with places to go round them",
+      "ok": true,
+      "detail": {
+        "people": 3,
+        "spots": 9,
+        "roles": [
+          "elder",
+          "common",
+          "common"
+        ]
+      }
+    },
+    {
+      "name": "everyone stands on the ground, nobody in a wall",
+      "ok": true,
+      "detail": [
+        {
+          "id": "bhishma",
+          "name": "Bhishma",
+          "x": 678.54,
+          "y": 4.64,
+          "z": -286.94,
+          "ground": 4.636294928083089,
+          "onGround": true,
+          "inside": false,
+          "mode": "home",
+          "walking": false,
+          "why": "",
+          "away": false,
+          "busy": false,
+          "sitting": false,
+          "role": "elder",
+          "dist": 7.1
+        },
+        {
+          "id": "p_bhanu",
+          "name": "Bhanu",
+          "x": 676.04,
+          "y": 4.65,
+          "z": -286.62,
+          "ground": 4.646698358138508,
+          "onGround": true,
+          "inside": false,
+          "mode": "home",
+          "walking": false,
+          "why": "",
+          "away": false,
+          "busy": false,
+          "sitting": false,
+          "role": "common",
+          "dist": 7.7
+        },
+        {
+          "id": "p_vasanti",
+          "name": "Vasanti",
+          "x": 677.02,
+          "y": 4.64,
+          "z": -288.93,
+          "ground": 4.643612208197226,
+          "onGround": true,
+          "inside": false,
+          "mode": "home",
+          "walking": false,
+          "why": "",
+          "away": false,
+          "busy": false,
+          "sitting": false,
+          "role": "common",
+          "dist": 9.4
+        }
+      ]
+    },
+    {
+      "name": "walkers move: positions change, on the ground, nobody inside a wall or a house",
+      "ok": true,
+      "detail": [
+        {
+          "n": "Bhishma",
+          "moved": 4.8,
+          "g": true,
+          "in": false,
+          "mode": "go"
+        },
+        {
+          "n": "Bhanu",
+          "moved": 5.6,
+          "g": true,
+          "in": false,
+          "mode": "go"
+        },
+        {
+          "n": "Vasanti",
+          "moved": 4.2,
+          "g": true,
+          "in": false,
+          "mode": "go"
+        }
+      ]
+    },
+    {
+      "name": "at the place he stays a while (stand, sit or talk)",
+      "ok": true,
+      "detail": {
+        "log": [
+          "Bhanu goes to the door",
+          "Bhishma goes to the well",
+          "Vasanti goes to the rest"
+        ]
+      }
+    },
+    {
+      "name": "the talk menu opens with a person under way",
+      "ok": true,
+      "detail": {
+        "want": "Bhanu",
+        "who": "Bhanu"
+      }
+    },
+    {
+      "name": "Bhanu stops while the hero talks to them",
+      "ok": true,
+      "detail": {
+        "a": [
+          643.71,
+          -274.77
+        ],
+        "b": [
+          643.71,
+          -274.77
+        ]
+      }
+    },
+    {
+      "name": "the person walks on after the talk (or is back)",
+      "ok": true,
+      "detail": {
+        "id": "p_bhanu",
+        "name": "Bhanu",
+        "x": 643.71,
+        "y": 4.66,
+        "z": -274.77,
+        "ground": 4.664980953988504,
+        "onGround": true,
+        "inside": false,
+        "mode": "go",
+        "walking": true,
+        "why": "trip",
+        "away": false,
+        "busy": false,
+        "sitting": false,
+        "role": "common",
+        "dist": 1.4
+      }
+    },
+    {
+      "name": "a Commotion: everyone near reacts (runs, cowers or steps up)",
+      "ok": true,
+      "detail": {
+        "near": [
+          "Bhishma",
+          "Vasanti"
+        ],
+        "react": [
+          "Bhishma cower",
+          "Vasanti flee"
+        ]
+      }
+    },
+    {
+      "name": "a scream is heard (a line, English or Hindi)",
+      "ok": true,
+      "detail": "Mercy, lord!"
+    },
+    {
+      "name": "the ones who flee run away from the danger",
+      "ok": true,
+      "detail": [
+        {
+          "n": "Vasanti",
+          "mode": "flee",
+          "d": 32
+        }
+      ]
+    },
+    {
+      "name": "in the panic everyone stays on the ground, nobody in a wall",
+      "ok": true,
+      "detail": [
+        {
+          "id": "bhishma",
+          "name": "Bhishma",
+          "x": 662.82,
+          "y": 4.62,
+          "z": -259.44,
+          "ground": 4.617807096147658,
+          "onGround": true,
+          "inside": false,
+          "mode": "cower",
+          "walking": false,
+          "why": "trip",
+          "away": false,
+          "busy": false,
+          "sitting": false,
+          "role": "elder",
+          "dist": 7
+        },
+        {
+          "id": "p_bhanu",
+          "name": "Bhanu",
+          "x": 640.32,
+          "y": 4.66,
+          "z": -273.53,
+          "ground": 4.656894521366269,
+          "onGround": true,
+          "inside": false,
+          "mode": "go",
+          "walking": true,
+          "why": "trip",
+          "away": false,
+          "busy": false,
+          "sitting": false,
+          "role": "common",
+          "dist": 27.7
+        },
+        {
+          "id": "p_vasanti",
+          "name": "Vasanti",
+          "x": 638.76,
+          "y": 4.68,
+          "z": -278.76,
+          "ground": 4.682122190825396,
+          "onGround": true,
+          "inside": false,
+          "mode": "flee",
+          "walking": true,
+          "why": "flee",
+          "away": false,
+          "busy": false,
+          "sitting": false,
+          "role": "common",
+          "dist": 32.7
+        }
+      ]
+    },
+    {
+      "name": "after the trouble: back home, on the ground, nobody in a wall",
+      "ok": true,
+      "detail": [
+        "Bhishma home",
+        "Bhanu back",
+        "Vasanti back"
+      ]
+    },
+    {
+      "name": "the hero's melee blow on a person makes a Commotion (the street reacts)",
+      "ok": true,
+      "detail": {
+        "before": 1,
+        "after": 2,
+        "log": [
+          "alarm fight r 25: Bhishma cower, Vasanti flee",
+          "alarm fight r 18: Bhishma cower, Bhanu flee",
+          "alarm fight r 22: Bhishma cower, Bhanu flee"
+        ]
+      }
+    },
+    {
+      "name": "a weapon pointed at people: a Crime \"brandish\" and they panic",
+      "ok": true,
+      "detail": {
+        "drawn": true,
+        "crimes": [
+          1,
+          2
+        ],
+        "modes": [
+          "Bhishma cower",
+          "Bhanu back",
+          "Vasanti stay"
+        ],
+        "line": "I have done nothing!"
+      }
+    },
+    {
+      "name": "the hero running into a person: he stumbles and complains, nobody walks through",
+      "ok": true,
+      "detail": {
+        "bumps": [
+          0,
+          1
+        ],
+        "line": "Hey! This is no battlefield!",
+        "log": [
+          "alarm brandish r 10: Bhishma cower",
+          "bumped Bhishma"
+        ]
+      }
+    },
+    {
+      "name": "at night a few stay out (or none), the rest are indoors",
+      "ok": true,
+      "detail": [
+        "Bhishma inside",
+        "Bhanu indoors",
+        "Vasanti indoors"
+      ]
+    },
+    {
+      "name": "the morning: everyone out, on the ground, nobody in a wall",
+      "ok": true,
+      "detail": [
+        "Bhishma back",
+        "Bhanu back",
+        "Vasanti back"
+      ]
+    },
+    {
+      "name": "no page errors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "phone tier: the page runs on the phone tier with the crowd culling on",
+      "ok": true,
+      "detail": {
+        "tier": "phone",
+        "crowd": {
+          "drawn": 4,
+          "hidden": 5,
+          "slow": 8,
+          "capped": 0
+        }
+      }
+    },
+    {
+      "name": "phone tier: the frame time is not worse with town life (JS ms a frame within 15% + 1 ms, frame within 20%)",
+      "ok": true,
+      "detail": {
+        "before": {
+          "js": 9.39,
+          "frameMs": 653.3
+        },
+        "with": {
+          "js": 10.37,
+          "frameMs": 611.1,
+          "moving": 1
+        }
+      }
+    },
+    {
+      "name": "phone tier: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "errors": [],
+  "shots": [
+    {
+      "file": "out/crowd/errand.png",
+      "note": "Bhanu on his way (Bhanu goes to the door)"
+    },
+    {
+      "file": "out/crowd/talk.png",
+      "note": "the talk menu with Bhanu, who stopped on his way"
+    },
+    {
+      "file": "out/crowd/commotion.png",
+      "note": "panic: Bhishma cower, Bhanu go, Vasanti flee"
+    },
+    {
+      "file": "out/crowd/brandish.png",
+      "note": "a drawn weapon: I have done nothing!"
+    },
+    {
+      "file": "out/crowd/night.png",
+      "note": "night: Bhanu, Vasanti out"
+    }
+  ],
+  "perf": {
+    "before (?townlife=0)": {
+      "js": 9.39,
+      "frameMs": 653.3,
+      "tier": "phone",
+      "crowd": {
+        "drawn": 5,
+        "hidden": 4,
+        "slow": 8,
+        "capped": 0
+      },
+      "moving": 0,
+      "errors": []
+    },
+    "with town life": {
+      "js": 10.37,
+      "frameMs": 611.1,
+      "tier": "phone",
+      "crowd": {
+        "drawn": 4,
+        "hidden": 5,
+        "slow": 8,
+        "capped": 0
+      },
+      "moving": 1,
+      "errors": []
+    }
+  },
+  "people": [
+    {
+      "name": "Bhishma",
+      "role": "elder"
+    },
+    {
+      "name": "Bhanu",
+      "role": "common"
+    },
+    {
+      "name": "Vasanti",
+      "role": "common"
+    }
+  ],
+  "counts": {
+    "trips": 3,
+    "arrived": 2,
+    "back": 5,
+    "fled": 2,
+    "cowered": 3,
+    "brave": 0,
+    "bumps": 1,
+    "home": 1,
+    "out": 1,
+    "commotions": 2,
+    "crimes": 2
+  },
+  "log": [
+    "Bhanu goes to the door",
+    "Bhishma goes to the well",
+    "Vasanti goes to the rest",
+    "alarm fight r 25: Bhishma cower, Vasanti flee",
+    "alarm fight r 18: Bhishma cower, Bhanu flee",
+    "alarm fight r 22: Bhishma cower, Bhanu flee",
+    "alarm brandish r 10: Bhishma cower",
+    "bumped Bhishma",
+    "night: going home",
+    "day: coming out"
+  ],
+  "ended": "2026-12-22T09:18:26.733Z",
+  "failed": false
+}
