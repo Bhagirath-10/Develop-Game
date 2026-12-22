@@ -1,0 +1,409 @@
+{
+ "started": "2026-12-22T11:34:49.986Z",
+ "checks": [
+  {
+   "name": "starts on the phone tier at step 0, Auto, 30 fps cap, no battery overlay",
+   "ok": true,
+   "detail": {
+    "tier": "phone",
+    "step": 0,
+    "mode": "auto",
+    "cap": 30
+   }
+  },
+  {
+   "name": "heat 0.75 (warm): the phone tier steps down to step 1 (phone-low) within seconds",
+   "ok": true,
+   "detail": {
+    "seconds": 13.6,
+    "game_s": 13.3,
+    "frameGap": 13.1,
+    "step": "phone-low"
+   }
+  },
+  {
+   "name": "heat 0.88 (hot): down to step 2 (phone-lite) within seconds",
+   "ok": true,
+   "detail": {
+    "seconds": 7.7,
+    "game_s": 7.4,
+    "frameGap": 7.2,
+    "step": "phone-lite"
+   }
+  },
+  {
+   "name": "heat 0.93 (very hot): the frame cap goes to 24 within seconds, and the quiet note shows once",
+   "ok": true,
+   "detail": {
+    "seconds": 11.7,
+    "cap": 24,
+    "toast": [
+     "Phone warm: quality lowered"
+    ],
+    "noted": true
+   }
+  },
+  {
+   "name": "the hot step draws clearly less than step 0 (draws and triangles)",
+   "ok": true,
+   "detail": {
+    "step0": {
+     "draws": 218,
+     "triangles": 1510700,
+     "js": 33.98,
+     "textures": 275,
+     "geometries": 285,
+     "programs": 58,
+     "mb": 183.6,
+     "maxSize": 8192,
+     "shrunk": 0,
+     "inScene": 127,
+     "parts": {
+      "groups": {
+       "sky": 1,
+       "clouds": 1,
+       "dust_motes": 1,
+       "far_land_not_built": 1,
+       "world": 122,
+       "ground_life": 4,
+       "foot_dust": 1,
+       "Group:Scene": 20,
+       "mission": 13,
+       "stone": 2,
+       "pot": 1
+      },
+      "crowd": {
+       "drawn": 9,
+       "hidden": 0,
+       "slow": 4,
+       "capped": 0
+      },
+      "ground": {
+       "grass": 25,
+       "stone": 27,
+       "leaf": 13,
+       "flower": 2
+      }
+     }
+    },
+    "hot": {
+     "draws": 146,
+     "triangles": 1021652,
+     "js": 205.23,
+     "textures": 296,
+     "geometries": 295,
+     "programs": 64,
+     "mb": 149.4,
+     "maxSize": 8192,
+     "shrunk": 0,
+     "inScene": 86,
+     "parts": {
+      "groups": {
+       "sky": 1,
+       "clouds": 1,
+       "far_land_not_built": 1,
+       "world": 77,
+       "foot_dust": 1,
+       "Group:Scene": 20,
+       "mission": 14,
+       "stone": 2,
+       "pot": 1,
+       "Scene": 4,
+       "chariot": 8
+      },
+      "crowd": {
+       "drawn": 10,
+       "hidden": 3,
+       "slow": 12,
+       "capped": 0
+      },
+      "ground": {
+       "grass": 0,
+       "stone": 0,
+       "leaf": 0,
+       "flower": 0
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "cooled to 0.6: back up to step 1 after it stayed cool (about 20 s, not at once)",
+   "ok": true,
+   "detail": {
+    "seconds": 23.4,
+    "wall": 31.4,
+    "frameGap": 7.8
+   }
+  },
+  {
+   "name": "the warm cap comes off after 20 s under 0.8 (30 fps again)",
+   "ok": true,
+   "detail": {
+    "seconds_since_cool": 31.5
+   }
+  },
+  {
+   "name": "at 0.6 it stays at step 1 (between the thresholds: no step back to 0)",
+   "ok": true,
+   "detail": {
+    "step": 1,
+    "changes": []
+   }
+  },
+  {
+   "name": "cooled to 0.45: back up to step 0 after about 20 s",
+   "ok": true,
+   "detail": {
+    "seconds": 35,
+    "wall": 51.5,
+    "frameGap": 16.3
+   }
+  },
+  {
+   "name": "a noisy reading (0.6-0.78) does not flip the step back and forth: one step down, no step back up",
+   "ok": true,
+   "detail": {
+    "changes": [
+     {
+      "at": 295.9,
+      "step": 1
+     }
+    ],
+    "log": [
+     {
+      "t": 136.6,
+      "what": "cooled 0.60: step 1"
+     },
+     {
+      "t": 136.6,
+      "what": "cool: cap off"
+     },
+     {
+      "t": 258.7,
+      "what": "cooled 0.45: step 0"
+     },
+     {
+      "t": 294.1,
+      "what": "heat 0.76 (test): step 1"
+     }
+    ]
+   }
+  },
+  {
+   "name": "heating again within a minute of a step back up doubles the wait before the next step up (40 s)",
+   "ok": true,
+   "detail": {
+    "upHold": 40,
+    "upT": 258.7,
+    "downT": 294.1,
+    "log": [
+     {
+      "t": 136.6,
+      "what": "cooled 0.60: step 1"
+     },
+     {
+      "t": 136.6,
+      "what": "cool: cap off"
+     },
+     {
+      "t": 258.7,
+      "what": "cooled 0.45: step 0"
+     },
+     {
+      "t": 294.1,
+      "what": "heat 0.76 (test): step 1"
+     }
+    ]
+   }
+  },
+  {
+   "name": "after the relapse the step back up waits about 40 s",
+   "ok": true,
+   "detail": {
+    "seconds": 47.5,
+    "wall": 63.6,
+    "frameGap": 15.9,
+    "relapse": true
+   }
+  },
+  {
+   "name": "back at step 0 it draws as before the heat (draws within 15 %)",
+   "ok": true,
+   "detail": {
+    "before": 218,
+    "after": 217,
+    "changed": {
+     "world": -15,
+     "mission": 1,
+     "Scene": 4,
+     "chariot": 8
+    }
+   }
+  },
+  {
+   "name": "the phone's battery saver turns the battery overlay on in Auto (30 fps, label Battery)",
+   "ok": true,
+   "detail": {
+    "seconds": 13.2,
+    "label": "battery",
+    "cap": 30,
+    "buffer": [
+     897,
+     374
+    ]
+   }
+  },
+  {
+   "name": "battery saver off: the overlay goes (after 5 s of the game's time)",
+   "ok": true,
+   "detail": {
+    "seconds": 25.3,
+    "game_s": 15.9
+   }
+  },
+  {
+   "name": "no page error (heat)",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [
+  "out/thermal/heat_0_cool.png",
+  "out/thermal/heat_2_hot.png",
+  "out/thermal/heat_3_cooled.png"
+ ],
+ "heat_hot": {
+  "toast": [
+   "Phone warm: quality lowered"
+  ]
+ },
+ "heat_costs": {
+  "step0": {
+   "draws": 218,
+   "triangles": 1510700,
+   "js": 33.98,
+   "textures": 275,
+   "geometries": 285,
+   "programs": 58,
+   "mb": 183.6,
+   "maxSize": 8192,
+   "shrunk": 0,
+   "inScene": 127,
+   "parts": {
+    "groups": {
+     "sky": 1,
+     "clouds": 1,
+     "dust_motes": 1,
+     "far_land_not_built": 1,
+     "world": 122,
+     "ground_life": 4,
+     "foot_dust": 1,
+     "Group:Scene": 20,
+     "mission": 13,
+     "stone": 2,
+     "pot": 1
+    },
+    "crowd": {
+     "drawn": 9,
+     "hidden": 0,
+     "slow": 4,
+     "capped": 0
+    },
+    "ground": {
+     "grass": 25,
+     "stone": 27,
+     "leaf": 13,
+     "flower": 2
+    }
+   }
+  },
+  "step2_hot": {
+   "draws": 146,
+   "triangles": 1021652,
+   "js": 205.23,
+   "textures": 296,
+   "geometries": 295,
+   "programs": 64,
+   "mb": 149.4,
+   "maxSize": 8192,
+   "shrunk": 0,
+   "inScene": 86,
+   "parts": {
+    "groups": {
+     "sky": 1,
+     "clouds": 1,
+     "far_land_not_built": 1,
+     "world": 77,
+     "foot_dust": 1,
+     "Group:Scene": 20,
+     "mission": 14,
+     "stone": 2,
+     "pot": 1,
+     "Scene": 4,
+     "chariot": 8
+    },
+    "crowd": {
+     "drawn": 10,
+     "hidden": 3,
+     "slow": 12,
+     "capped": 0
+    },
+    "ground": {
+     "grass": 0,
+     "stone": 0,
+     "leaf": 0,
+     "flower": 0
+    }
+   }
+  }
+ },
+ "heat_steps": [
+  {
+   "at": 295.9,
+   "step": 1
+  }
+ ],
+ "heat_log": [
+  {
+   "t": 68.7,
+   "what": "heat 0.75 (test): step 1"
+  },
+  {
+   "t": 83.1,
+   "what": "heat 0.88 (test): step 2"
+  },
+  {
+   "t": 89.5,
+   "what": "warm 0.93: 24 fps"
+  },
+  {
+   "t": 136.6,
+   "what": "cooled 0.60: step 1"
+  },
+  {
+   "t": 136.6,
+   "what": "cool: cap off"
+  },
+  {
+   "t": 258.7,
+   "what": "cooled 0.45: step 0"
+  },
+  {
+   "t": 294.1,
+   "what": "heat 0.76 (test): step 1"
+  },
+  {
+   "t": 373.6,
+   "what": "cooled 0.45: step 0"
+  },
+  {
+   "t": 440.1,
+   "what": "battery saver on"
+  },
+  {
+   "t": 456,
+   "what": "battery saver off"
+  }
+ ]
+}
