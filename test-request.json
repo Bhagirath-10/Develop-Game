@@ -1,0 +1,56 @@
+{
+ "preview_run": "50937060077",
+ "tests": [
+  {
+   "name": "missions_a-phone",
+   "file": "test_missions_a.mjs",
+   "env": {
+    "PART": "phone"
+   }
+  },
+  {
+   "name": "missions_a-desktop-ch01_ekalavya-ch0",
+   "file": "test_missions_a.mjs",
+   "env": {
+    "PART": "desktop",
+    "MISSIONS": "ch01_ekalavya,ch01_iron_for_the_smith,ch01_raising_the_arena,ch01_teacher_in_the_river,ch02_crowd_guard,ch02_sons_of_the_reins"
+   }
+  },
+  {
+   "name": "missions_a-desktop-ch03_karnas_charg",
+   "file": "test_missions_a.mjs",
+   "env": {
+    "PART": "desktop",
+    "MISSIONS": "ch03_karnas_charge,ch03_march_of_the_levy,ch03_the_new_border,ch03_the_second_assault,ch03_wheels_for_the_levy,ch03_word_to_hastinapura"
+   }
+  },
+  {
+   "name": "missions_a-desktop-ch06_colts_for_th",
+   "file": "test_missions_a.mjs",
+   "env": {
+    "PART": "desktop",
+    "MISSIONS": "ch06_colts_for_the_race,ch06_measuring_the_city,ch06_picket_at_the_fire,ch06_race_of_the_new_city,ch06_warn_the_naga_village"
+   }
+  },
+  {
+   "name": "missions_a-branches-ch02_race_for_an",
+   "file": "test_missions_a.mjs",
+   "env": {
+    "PART": "branches",
+    "MISSIONS": "ch02_race_for_anga,ch02_the_dice_hall,ch04_ashes_of_varanavata,ch04_escort_to_varanavata"
+   }
+  },
+  {
+   "name": "campaign-desktop",
+   "file": "test_campaign.mjs",
+   "env": {
+    "ONLY": "desktop"
+   }
+  },
+  {
+   "name": "mission",
+   "file": "test_mission.mjs",
+   "env": {}
+  }
+ ]
+}
