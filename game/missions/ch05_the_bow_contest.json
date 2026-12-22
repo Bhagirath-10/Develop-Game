@@ -481,7 +481,7 @@
       "on_enter": [
         { "do": "spawn_npc", "id": "lost_boy", "npc": "npc_x_trampled_boy", "model": "townsman", "location": "loc_svayamvara_field" },
         { "do": "start_timer", "timer": "crush", "seconds": 60 },
-        { "do": "start_timer", "timer": "crush_fast", "seconds": 30 },
+        { "do": "start_timer", "timer": "crush_fast", "seconds": 50 },
         { "do": "play_dialogue", "conversation": "c_stampede" },
         {
           "do": "show_hint",
@@ -1168,7 +1168,7 @@
     },
     {
       "id": "quick_boy",
-      "text": { "key": "m.ch05b.medal.boy", "en": "Get the boy out in 30 seconds", "hi": "30 सेकंड में लड़के को निकालो" },
+      "text": { "key": "m.ch05b.medal.boy", "en": "Get the boy out in 50 seconds", "hi": "50 सेकंड में लड़के को निकालो" },
       "check": {
         "type": "all",
         "of": [ { "type": "objective_done", "objective": "save_boy" }, { "type": "not", "of": [ { "type": "timer_expired", "timer": "crush_fast" } ] } ]
