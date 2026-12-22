@@ -109,7 +109,8 @@ export class NearAnimals {
   need(id, late = true) {
     const a = this.list && this.list.get(id); if (!a) return Promise.resolve(null);
     if (!this.asked.has(id)) this.asked.set(id, loadGLB(this.base + id + '.glb').then((g) => {
-      g.scene.traverse((o) => { if (o.isMesh && o.name.endsWith('_LOD1')) o.visible = false; });
+      // (a model of two materials comes as a group: its parts are <id>_LOD1_1, <id>_LOD1_2; both models used to be drawn)
+      g.scene.traverse((o) => { if (o.isMesh && /_LOD1(_\d+)?$/.test(o.name)) o.visible = false; });
       this.src.set(id, { g, clips: a.clips || {} });
       if (late && this.onLate) this.onLate();
       return this.src.get(id);

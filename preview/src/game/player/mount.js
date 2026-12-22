@@ -31,7 +31,7 @@ export function loadHorse(base, world) {
 }
 export function makeHorse(g) {
   const o = cloneSkinned(g.scene);
-  o.traverse((c) => { if (c.isMesh) { if (c.name.endsWith('_LOD1')) c.visible = false; c.castShadow = true; c.receiveShadow = true; c.frustumCulled = false; } });
+  o.traverse((c) => { if (c.isMesh) { if (/_LOD1(_\d+)?$/.test(c.name)) c.visible = false; c.castShadow = true; c.receiveShadow = true; c.frustumCulled = false; } });
   const mixer = new THREE.AnimationMixer(o); const acts = {};
   for (const n of ['idle', 'walk', 'trot', 'graze']) { const c = THREE.AnimationClip.findByName(g.animations, n); if (c) { acts[n] = mixer.clipAction(c); acts[n].play(); acts[n].setEffectiveWeight(n === 'idle' ? 1 : 0); } }
   const box = new THREE.Box3().setFromObject(o); const size = box.getSize(V());

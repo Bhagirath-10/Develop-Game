@@ -62,7 +62,7 @@ export class Herd {
     const o = cloneSkinned(s.g.scene); const lod = [[], []]; const { line, scale = 1, tint } = this.o;
     o.traverse((c) => {
       if (!c.isMesh) return;
-      c.frustumCulled = false; c.castShadow = !RQ.phone; c.receiveShadow = true; lod[c.name.endsWith('_LOD1') ? 1 : 0].push(c);
+      c.frustumCulled = false; c.castShadow = !RQ.phone; c.receiveShadow = true; lod[/_LOD1(_\d+)?$/.test(c.name) ? 1 : 0].push(c);
       if (tint) { c.material = Array.isArray(c.material) ? c.material.map((x) => x.clone()) : c.material.clone(); for (const x of [].concat(c.material)) if (x.color) x.color.multiply(new THREE.Color(...tint)); }
     });
     o.updateMatrixWorld(true); for (const c of lod[1]) c.visible = false; for (const c of lod[0]) c.visible = true;
