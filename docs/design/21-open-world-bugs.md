@@ -6,9 +6,9 @@ Checked on 22 December 2026 against `dev` (3491cc3), the branches ui8/* and ui9/
 
 | status | meaning | count |
 |---|---|---|
-| present | the fault is in our code now; the "where" column shows it | 36 |
-| at risk | the code allows it, in a case we have not seen happen | 29 |
-| fixed now | was present; fixed on `ui10/research`, with a check | 13 |
+| present | the fault is in our code now; the "where" column shows it | 31 |
+| at risk | the code allows it, in a case we have not seen happen | 28 |
+| fixed now | was present; fixed on `ui10/research`, with a check | 19 |
 | safe | the code rules it out, for the reason given | 40 |
 | does not apply | our game has no such system | 3 |
 | all | | 121 |
@@ -37,9 +37,9 @@ Who: taken by ui10/solid.
 | 11 | A9 | A companion jumps to the player in plain sight, or is left behind | present | game/systems.js:604 (over 14 m); game/game.js:751 (over 15 m), 706 (over 8 m) | He is never lost (good), but he appears 2.2 m behind the hero, in the picture and maybe in a wall. Place him behind the camera on free ground; keep him running while he is in view. | S | gallop 60 m from a companion: he is never moved more than 2 m in one step while in the picture; back within 15 s |
 | 18 | A8 | Stepping aside pushes a person into a wall | present | game/game.js:677; game/systems.js:606 | The side step does not test walls. Use stepClear; try the other side. | S | hero walks into a person who stands by a wall, 20 places: nobody in a collider |
 | 19 | B4 | People walk into the river and on along its bed | present | game/game.js:703 moveToward, 732 stepClear (no water test) | Stop at 0.5 m of water; the town walkers already do (townlife.js standOk). | S | lead a person across the ghat: his feet never lower than 0.5 m under the water |
-| 29 | A5 | People stand in raised floors and steps | present | game/game.js:99 ground (terrain only), 732 stepClear (rays at 0.75 m and up) | People use the bare ground height, so on a plinth or platform under 0.75 m their feet are inside it. Use the hero's floor test (main.js:592) for them. | S | walk a person over every raised floor of tile t_08_09: feet within 0.1 m of the floor under him |
-| 33 | B1 | Someone the mission needs stands still for ever | at risk | game/systems.js:613 walkTo, 632; mission robot: 208 of 208 pass | The way through walls (A6) keeps missions moving. When A6 is fixed, keep a last resort: after 15 s with no progress and out of sight, set him at his goal. | S | block a led person with a wall: arrives in under 40 s |
-| 41 | B5 | The last foe is far off and never comes | at risk | game/systems.js:203 (only over 150 m), 586 (moves only within 60 m) | A foe 60 to 150 m away just stands. After 20 s without a foe within 40 m bring the nearest one on. | S | one foe at 100 m: in a fight within 45 s |
+| 26 | A5 | People stand in raised floors and steps | present | game/game.js:99 ground (terrain only), 732 stepClear (rays at 0.75 m and up) | People use the bare ground height, so on a plinth or platform under 0.75 m their feet are inside it. Use the hero's floor test (main.js:592) for them. | S | walk a person over every raised floor of tile t_08_09: feet within 0.1 m of the floor under him |
+| 30 | B1 | Someone the mission needs stands still for ever | at risk | game/systems.js:613 walkTo, 632; mission robot: 208 of 208 pass | The way through walls (A6) keeps missions moving. When A6 is fixed, keep a last resort: after 15 s with no progress and out of sight, set him at his goal. | S | block a led person with a wall: arrives in under 40 s |
+| 37 | B5 | The last foe is far off and never comes | at risk | game/systems.js:203 (only over 150 m), 586 (moves only within 60 m) | A foe 60 to 150 m away just stands. After 20 s without a foe within 40 m bring the nearest one on. | S | one foe at 100 m: in a fight within 45 s |
 
 ### P2 · The hero's own steps (10 items)
 
@@ -51,13 +51,13 @@ Who: taken by ui10/solid, with P1.
 | 1 | A3 | The player is stuck: he cannot walk away from a thing or person he touches | present | game/player/moves.js:207; main.js:621 bumpInto; game/game.js:1083 bump | Any person within 0.55 m blocks every step, also a step away, also a man on the ground. When already touching, allow a step that makes the distance larger; do not count the fallen. Horses already have this rule (mountcollide.js:64). | S | put him 0.2 m from a standing man, a fallen man and a trunk: he can leave in at least one second in the open directions |
 | 8 | A15 | Things without collision: the player walks through carts, stalls and wells | present | main.js:627 treeAt (trunks and the school only); mountcollide.js:12 has the list, used by horses only | Use solidAt (mountcollide.js:49) for the hero and people. Check the townsfolk's spots (townlife.js) still work. | S | walk at each prop kind of the list: he stops at its radius |
 | 12 | A11 | The "free spot" finder gives spots inside trees, props or people | present | main.js:503 freeSpot, 494 clearAround | It tests walls only. Used by journeys, the watch, mission spawns, saves. Test trunks, solid props and people too. | S | 1000 calls in the town: 0 results within 0.5 m of a trunk, prop or person |
-| 23 | A13 | At a low frame rate the player passes through people and trunks | present | main.js:887 (steps up to 0.25 s); game/player/moves.js:206; mountcollide.js:61 | Only the end of a step is tested: a sprint step is 1.6 m, a gallop 3 m. Cut a long step into pieces of at most 0.3 m. | S | at 4, 8, 30 and 120 frames a second, 40 runs at a trunk and a man: 0 passes; same distance walked |
-| 25 | A12 | Shoulders and corners: half the body goes into posts and corners | present | main.js:603 wallAhead (one line at two heights) | Test from both shoulders as people already do (game/game.js:736). | S | run along 50 house corners: hero never nearer than 0.22 m to a collider |
-| 40 | M5 | After a load he, or his car, stands inside something | at risk | main.js:973 placeKm (the exact spot, untested) | After a load ask the free spot within 2 m (with A11). | S | save in a spot, put a person there, load: they are apart |
-| 45 | A16 | A hole at the edge of a map piece: walls of the next tile do not count | at risk | main.js:590 solidsNear, 603 wallAhead (only the tile he stands on) | Within 3 m of a tile's edge test the neighbour too. | S | ten walls near a tile border: wallAhead from both sides gives a hit |
-| 46 | A14 | A vault or climb ends inside something | at risk | game/player/moves.js:73 obstacle, 223 runAction | The landing point is not tested for trunks, props or people. Test it; else no vault. | S | a trunk, prop and man 0.8 m behind a fence: he lands clear or does not vault |
-| 48 | K2 | Taken for swimming while he stands on a deck | at risk | game/player/moves.js:103, 126 (looks at the river bed only) | On a deck, a ferry or a moat bridge over deep water he would sink through. Compare the floor with the water. | S | stand on a floor 1 m over deep water: mode is stand, not swim |
-| 62 | I4 | Thrown far when the map's centre moves | at risk | game/player/hero.js:180 shift (a vault, a seat and a hold keep the old numbers) | Shift moves.action and acts.busy too. | S | force a shift in the middle of a vault: he lands where he should |
+| 22 | A13 | At a low frame rate the player passes through people and trunks | present | main.js:887 (steps up to 0.25 s); game/player/moves.js:206; mountcollide.js:61 | Only the end of a step is tested: a sprint step is 1.6 m, a gallop 3 m. Cut a long step into pieces of at most 0.3 m. | S | at 4, 8, 30 and 120 frames a second, 40 runs at a trunk and a man: 0 passes; same distance walked |
+| 23 | A12 | Shoulders and corners: half the body goes into posts and corners | present | main.js:603 wallAhead (one line at two heights) | Test from both shoulders as people already do (game/game.js:736). | S | run along 50 house corners: hero never nearer than 0.22 m to a collider |
+| 36 | M5 | After a load he, or his car, stands inside something | at risk | main.js:973 placeKm (the exact spot, untested) | After a load ask the free spot within 2 m (with A11). | S | save in a spot, put a person there, load: they are apart |
+| 40 | A16 | A hole at the edge of a map piece: walls of the next tile do not count | at risk | main.js:590 solidsNear, 603 wallAhead (only the tile he stands on) | Within 3 m of a tile's edge test the neighbour too. | S | ten walls near a tile border: wallAhead from both sides gives a hit |
+| 41 | A14 | A vault or climb ends inside something | at risk | game/player/moves.js:73 obstacle, 223 runAction | The landing point is not tested for trunks, props or people. Test it; else no vault. | S | a trunk, prop and man 0.8 m behind a fence: he lands clear or does not vault |
+| 43 | K2 | Taken for swimming while he stands on a deck | at risk | game/player/moves.js:103, 126 (looks at the river bed only) | On a deck, a ferry or a moat bridge over deep water he would sink through. Compare the floor with the water. | S | stand on a floor 1 m over deep water: mode is stand, not swim |
+| 56 | I4 | Thrown far when the map's centre moves | at risk | game/player/hero.js:180 shift (a vault, a seat and a hold keep the old numbers) | Shift moves.action and acts.busy too. | S | force a shift in the middle of a vault: he lands where he should |
 
 ### P3 · Blows, aim and targets (9 items)
 
@@ -70,11 +70,11 @@ Who: taken by ui8/combat, which rewrites melee.js.
 | 7 | C1 | The blow or lock takes a bystander, not the foe | present | game/player/melee.js:157, 170 (nearest first, foe or not) | Sort foes before others; strike a bystander only when no foe is in reach. He also loses Dharma and gets the watch on him for it. 13 missions fail when a bystander is hurt. | S | foe at 1.3 m, townsman at 0.9 m in front: the foe is hit 50 of 50 times |
 | 15 | C4 | Foes see the player through walls | present | ui8/combat tactics.js:234 (distance only) | Add the line of sight; keep "heard a fight" as its own reason. | S | a foe behind a house at 10 m stays idle for 20 s |
 | 17 | A7 | A blow knocks a man into a wall, a tree or another man | present | game/player/melee.js:207 knock; ui8/combat tactics.js:335 landAt; game/player/social.js:308 | knock tests one thin ray, landAt nothing. One safe-landing function: walls from three sides, trunks, people; shorten the push. | S | 200 random blows by walls, trees and in crowds: 0 bodies inside anything |
-| 21 | C2 | The lock takes someone behind a wall | present | game/player/melee.js:44 ranked; game/player/bow.js:36 best | Neither looks for a wall. Ask game.lineOfSight for the first few. | S | a foe behind a house at 5 m, one in the open at 9 m: the open one is locked |
-| 22 | B3 | Riders pass through walls | present | ui8/combat tactics.js:418 go (no test at all) | Test with mountBlocked; turn away early. | S | 20 charges among houses: the horse is never in a collider |
-| 30 | C5 | The watch feels him through a wall | present | game/player/heat.js:336 (under 2.5 m always sees) | Ask the line of sight at every distance. | S | guard and hero on two sides of a wall, 1.5 m apart: not seen |
-| 31 | C8 | A man seized or choked stays frozen if the player is stopped meanwhile | at risk | game/player/acts.js:315 startTakedown; no end on death or a failed mission | End the hold on MissionFailed, PlayerDied and a blow taken (heldDown and busy off). Being moved elsewhere already ends it (`3e9872c`). | S | strike him during a hold: both are free within 1 s |
-| 47 | C6 | A foe who will not fall | at risk | game/systems.js:547 (one body stands for several men and stands up with full health at once) | He looks unbeaten. Let him fall and fetch the next man in from the side. | M | each count of a group shows a man falling; the next comes from at least 6 m |
+| 20 | C2 | The lock takes someone behind a wall | present | game/player/melee.js:44 ranked; game/player/bow.js:36 best | Neither looks for a wall. Ask game.lineOfSight for the first few. | S | a foe behind a house at 5 m, one in the open at 9 m: the open one is locked |
+| 21 | B3 | Riders pass through walls | present | ui8/combat tactics.js:418 go (no test at all) | Test with mountBlocked; turn away early. | S | 20 charges among houses: the horse is never in a collider |
+| 27 | C5 | The watch feels him through a wall | present | game/player/heat.js:336 (under 2.5 m always sees) | Ask the line of sight at every distance. | S | guard and hero on two sides of a wall, 1.5 m apart: not seen |
+| 28 | C8 | A man seized or choked stays frozen if the player is stopped meanwhile | at risk | game/player/acts.js:315 startTakedown; no end on death or a failed mission | End the hold on MissionFailed, PlayerDied and a blow taken (heldDown and busy off). Being moved elsewhere already ends it (`3e9872c`). | S | strike him during a hold: both are free within 1 s |
+| 42 | C6 | A foe who will not fall | at risk | game/systems.js:547 (one body stands for several men and stands up with full health at once) | He looks unbeaten. Let him fall and fetch the next man in from the side. | M | each count of a group shows a man falling; the next comes from at least 6 m |
 
 ### P4 · Saves (10 items)
 
@@ -86,13 +86,13 @@ Who: taken: branch ui10/saves (M9 and O7 were added after it began).
 | 4 | M3 | A load goes wrong and the broken game is then saved over the good ones | present | ui/ui.js:803 (an error is written down, play starts, autosaves go on) | After a failed load go back to the title; no autosave until a load or a new game is whole. | S | make restore throw: title shown, all saves unchanged |
 | 5 | M1 | The save is broken and there is no way back | present | ui/ui.js:823 (says "broken" and stops); saves.js:44 writes a .bak nobody reads | Try the .bak, then the next newest save, and say which one was opened. | S | damage the newest save: Continue opens the one before it |
 | 13 | M2 | It says it saved, and it did not | present | ui/ui.js:905 (shows "Saving" also when it failed) | On false: a clear line and "Free some space"; try again in a minute. | S | full storage: the player is told; the old save is whole |
-| 26 | M6 | The app is removed or the browser cleared: all is gone | present | ui/saves.js (this device only) | Save to a file and open from a file; later the Sabha server or a cloud. | M | write a file, clear the storage, read it: same chapter, money, place |
-| 34 | D14 | Back from a save or Retry the horse he rode is gone | at risk | ui/session.js:75 snapshot (no mount in the save) | Save whether he rode, and what; on load and Retry stand it beside him. | S | save on horseback in a mission, load: own horse within 4 m |
-| 35 | M7 | A crash in free play costs an hour | at risk | ui/ui.js:917 (after missions, choices and side work only; the closed app is covered by resume.js) | Also every 5 minutes of quiet free play. | S | 6 minutes of free roam: one more autosave |
-| 36 | O7 | A loading screen that never ends | at risk | ui/ui.js:803 enterPlay; world.js:544 (a fetch that hangs has no time limit) | After 30 s without progress: try again once, then say so, with Back to title. | S | a server that never answers one file: a way out within a minute |
-| 44 | M4 | The old save is taken for the new one | at risk | ui/saves.js:69 (by the clock of the device) | A changed clock picks an old save. Add a running number to each save; show chapter and play time. | S | newer save with an older clock time: still the one offered |
-| 53 | M8 | An update breaks old saves | at risk | ui/saves.js:6 (a version is written, never read) | Read it; one step for each version; keep one save of each kind in the tests. | S | the stored old saves all load |
-| 64 | M9 | His choice of weapon is forgotten | at risk | ui/session.js:75 snapshot (what he owns is saved in econ.kit; the one on his back, the one in his hand and the quick slots are not) | Save back, selected, shield and quick slots. | S | take the mace, save, load: the mace is on his back |
+| 24 | M6 | The app is removed or the browser cleared: all is gone | present | ui/saves.js (this device only) | Save to a file and open from a file; later the Sabha server or a cloud. | M | write a file, clear the storage, read it: same chapter, money, place |
+| 31 | D14 | Back from a save or Retry the horse he rode is gone | at risk | ui/session.js:75 snapshot (no mount in the save) | Save whether he rode, and what; on load and Retry stand it beside him. | S | save on horseback in a mission, load: own horse within 4 m |
+| 32 | M7 | A crash in free play costs an hour | at risk | ui/ui.js:917 (after missions, choices and side work only; the closed app is covered by resume.js) | Also every 5 minutes of quiet free play. | S | 6 minutes of free roam: one more autosave |
+| 33 | O7 | A loading screen that never ends | at risk | ui/ui.js:803 enterPlay; world.js:544 (a fetch that hangs has no time limit) | After 30 s without progress: try again once, then say so, with Back to title. | S | a server that never answers one file: a way out within a minute |
+| 39 | M4 | The old save is taken for the new one | at risk | ui/saves.js:69 (by the clock of the device) | A changed clock picks an old save. Add a running number to each save; show chapter and play time. | S | newer save with an older clock time: still the one offered |
+| 47 | M8 | An update breaks old saves | at risk | ui/saves.js:6 (a version is written, never read) | Read it; one step for each version; keep one save of each kind in the tests. | S | the stored old saves all load |
+| 58 | M9 | His choice of weapon is forgotten | at risk | ui/session.js:75 snapshot (what he owns is saved in econ.kit; the one on his back, the one in his hand and the quick slots are not) | Save back, selected, shield and quick slots. | S | take the mace, save, load: the mace is on his back |
 
 ### P5 · Coming and going, and the calls (10 items)
 
@@ -103,28 +103,14 @@ Who: open; start from ui8/acting (townlife.js, bodies).
 |---|---|---|---|---|---|---|---|
 | 14 | G3 | Mission people vanish the moment the mission ends | present | game/mission.js:1117; game/game.js:351, 615 | Keep them until out of the picture; let them walk off. | M | end 20 missions: nobody within 40 m and in the picture is removed |
 | 16 | G2 | Townsfolk vanish or appear in plain view at dusk and dawn | present | game/townlife.js:416 (gone at 20 m), 419 comeOut, 423 (jump home) | Wait until he is out of the picture or behind a house; fade at a door. | S | dusk and dawn with the camera on the square: 0 pops within 80 m |
-| 38 | E4 | Punished for riding past | present | game/campaign.js:318 (−1 Dharma after 180 s, even when he never saw them) | Only when he came within 40 m and they called to him. | S | an event 200 m off runs out: Dharma unchanged |
-| 39 | G4 | A person's body comes late | at risk | game/game.js:297, 335 (a name and no body until the model is in) | Ask for the models of the next stage early; no name, talk or blow before the body is there; fade in. | S | slow network: no name tag without a body |
-| 43 | E3 | Everything wants the player at once | at risk | game/encounters.js:135, campaign.js:290, echoes.js, tales.js, patra.js: each its own clock | One shared clock: no two offers within 60 s, none in the first 60 s after a mission. | M | 20 minutes of free play: gaps of at least 60 s between offers |
-| 49 | G5 | The same face again and again | at risk | game/systems.js:105 specFor (few built bodies) | Never the same body twice within 15 m; change cloth, height, hair. More bodies later. | M | any 15 m circle in the town: no two alike in body and cloth |
-| 50 | E2 | Letters come in a row | at risk | ui/patra.js:26 (6 s between two) | Several letters can fall due at one time (a new chapter). One each 3 minutes; the first of a chapter at once. | S | five letters due: at least 180 s between two |
-| 59 | G6 | Other people's horses are taken away in sight | at risk | game/player/rides.js:267 (over 170 m, seen or not) | Only when out of the picture. | S | look back at 175 m: still there |
-| 60 | F6 | A witness who is stuck still reaches the watch | at risk | game/player/heat_witness.js:241 | After three blocked tries he "arrives". Let him give up instead, unless he is within 15 m. | S | a witness walled in: no wanted level |
-| 63 | D16 | Side work closes for good without a word | present | game/missions/side_w_*.json (12 tales end at a chapter, such as 3 to 9); game/campaign.js:143 openSide | Say it on the start card and in the journal ("until chapter 9"), and send one letter before it closes. | S | reach the last chapter of an open tale: the player is told once |
-
-### P6 · Mounts and the follow camera (6 items)
-
-Files: `game/player/mount.js`, `mountcollide.js`, `keepout.js`, `view.js`, `main.js` updateCamera only, one setting.  
-Who: taken: branch ui10/research.
-
-| rank | id | problem | status | where | the fix | size | check |
-|---|---|---|---|---|---|---|---|
-| 20 | J5 | Turning on the spot swings the team through walls and people | present | game/player/mount.js:259 (the turn is not tested) | Test the front and the back after the turn; refuse the part that hits. | S | turn a chariot by a wall and in a crowd: no part inside |
-| 24 | J4 | A called horse goes through trees and people, or pops up before him | present | game/player/mount.js:318 come (walls only; then set 5 m in front of him) | Test trunks and people; when blocked set it out of the picture. | S | 20 whistles in the town: never in a trunk or person, never set down in the picture |
-| 28 | L2 | In a narrow place the hero's own back fills the picture | present | main.js:773 (down to 0.6 m behind him) | Fade or hide him under 0.9 m; lift the camera a little. | S | back against a wall: his body covers under 35% of the picture |
-| 37 | L4 | The camera goes under the water | present | main.js:784 (ground height only) | Keep it 0.2 m over the water too. | S | swim and look up: camera over the surface |
-| 42 | L3 | The camera swings back behind the vehicle by itself, with no way to turn it off | present | game/player/view.js:28 (after 1.6 s) | A setting: On / Slow / Off. | S | Off: 10 s gallop, the look does not move |
-| 51 | J6 | Beams and low roofs cut through the rider | at risk | main.js:603 (rays at 0.75 and 1.4 m; a rider is 2.5 m high) | A third ray at 2.3 m when mounted. | S | ride at each gate and porch: the head passes or he stops |
+| 34 | E4 | Punished for riding past | present | game/campaign.js:318 (−1 Dharma after 180 s, even when he never saw them) | Only when he came within 40 m and they called to him. | S | an event 200 m off runs out: Dharma unchanged |
+| 35 | G4 | A person's body comes late | at risk | game/game.js:297, 335 (a name and no body until the model is in) | Ask for the models of the next stage early; no name, talk or blow before the body is there; fade in. | S | slow network: no name tag without a body |
+| 38 | E3 | Everything wants the player at once | at risk | game/encounters.js:135, campaign.js:290, echoes.js, tales.js, patra.js: each its own clock | One shared clock: no two offers within 60 s, none in the first 60 s after a mission. | M | 20 minutes of free play: gaps of at least 60 s between offers |
+| 44 | G5 | The same face again and again | at risk | game/systems.js:105 specFor (few built bodies) | Never the same body twice within 15 m; change cloth, height, hair. More bodies later. | M | any 15 m circle in the town: no two alike in body and cloth |
+| 45 | E2 | Letters come in a row | at risk | ui/patra.js:26 (6 s between two) | Several letters can fall due at one time (a new chapter). One each 3 minutes; the first of a chapter at once. | S | five letters due: at least 180 s between two |
+| 53 | G6 | Other people's horses are taken away in sight | at risk | game/player/rides.js:267 (over 170 m, seen or not) | Only when out of the picture. | S | look back at 175 m: still there |
+| 54 | F6 | A witness who is stuck still reaches the watch | at risk | game/player/heat_witness.js:241 | After three blocked tries he "arrives". Let him give up instead, unless he is within 15 m. | S | a witness walled in: no wanted level |
+| 57 | D16 | Side work closes for good without a word | present | game/missions/side_w_*.json (12 tales end at a chapter, such as 3 to 9); game/campaign.js:143 openSide | Say it on the start card and in the journal ("until chapter 9"), and send one letter before it closes. | S | reach the last chapter of an open tale: the player is told once |
 
 ### P7 · Map, controllers, long play (5 items)
 
@@ -133,11 +119,11 @@ Who: taken by ui9/world.
 
 | rank | id | problem | status | where | the fix | size | check |
 |---|---|---|---|---|---|---|---|
-| 32 | O2 | Slower and slower the longer you play | present | world.js:544 (a tile once loaded stays for good); game/game.js:663 (the hero's track grows for ever) | Drop tiles over 2 km away; keep the last 300 steps of the track. | M | ride round all tiles twice: memory within 10% of the first round |
-| 52 | N2 | The route goes through walls or closed ways | at risk | ui/radar.js:85 (no way found: a straight line) | Draw it dashed and to the nearest reachable place; say "no road". | S | a goal in a closed yard: no solid line crosses a wall |
-| 54 | P2 | An unused, worn controller moves him | at risk | ui/ui.js:1099 (the first controller always counts, 0.2 dead zone) | Only a controller that pressed a button lately; dead zone 0.25; let go when another device is used. | S | a resting stick at 0.3 while keys are used: he stands |
-| 57 | I3 | A grey dummy in place of a person | at risk | game/game.js:346 (a brown capsule when no model loads) | Try once more, then another built body; never the capsule in play. | S | a model that fails to load: another body, no capsule |
-| 61 | H2 | The rules change with the frame rate | at risk | everything runs on time; left: A13, and game/player/social.js:350, 354 (0.15 a frame) | Use the time in both turns. | S | 30 and 120 frames a second: same facing after 1 s within 5 degrees |
+| 29 | O2 | Slower and slower the longer you play | present | world.js:544 (a tile once loaded stays for good); game/game.js:663 (the hero's track grows for ever) | Drop tiles over 2 km away; keep the last 300 steps of the track. | M | ride round all tiles twice: memory within 10% of the first round |
+| 46 | N2 | The route goes through walls or closed ways | at risk | ui/radar.js:85 (no way found: a straight line) | Draw it dashed and to the nearest reachable place; say "no road". | S | a goal in a closed yard: no solid line crosses a wall |
+| 48 | P2 | An unused, worn controller moves him | at risk | ui/ui.js:1099 (the first controller always counts, 0.2 dead zone) | Only a controller that pressed a button lately; dead zone 0.25; let go when another device is used. | S | a resting stick at 0.3 while keys are used: he stands |
+| 51 | I3 | A grey dummy in place of a person | at risk | game/game.js:346 (a brown capsule when no model loads) | Try once more, then another built body; never the capsule in play. | S | a model that fails to load: another body, no capsule |
+| 55 | H2 | The rules change with the frame rate | at risk | everything runs on time; left: A13, and game/player/social.js:350, 354 (0.15 a frame) | Use the time in both turns. | S | 30 and 120 frames a second: same facing after 1 s within 5 degrees |
 
 ### P8 · Playing together (5 items)
 
@@ -146,11 +132,13 @@ Who: taken by ui9/multi.
 
 | rank | id | problem | status | where | the fix | size | check |
 |---|---|---|---|---|---|---|---|
-| 27 | Q6 | The line drops and everything is lost | present | ui9/multi sabha_play.js:85 (a word, and out); room.js:47 (purse and wins deleted) | Keep the place for 2 minutes with a secret token; join again by itself; put him back in his team. | M | cut the socket in a contract: back in 10 s with the same purse and team |
-| 55 | Q2 | Nobody can hurt the cheater | at risk | server/sabha/room.js:172, 532 (the page says "I block", for ever and free) | Give the block a breath on the server; no blow while blocking. | S | a page that always blocks is beaten in a bout |
-| 56 | Q7 | One leaves and the others wait | present | server/sabha/room.js:47 (after a leaver nobody asks whether the race is over) | In remove() do what quitContest does. | S | two race, one finishes, the other closes the page: the race ends at once |
-| 58 | Q4 | Pestered: no way to send someone away | at risk | server/sabha/room.js:192 (a challenge every moment); no mute, no vote | 30 s between two challenges to the same player; "Do not disturb"; the room's maker or a vote can send one out. | S | ten challenges in a row: one arrives |
-| 65 | Q8 | Blows through walls between players | at risk | server/sabha/room.js:130 (no walls on the server) | Give the server the town's wall boxes, or refuse a blow when both pages report a wall. | M | a wall between two in a bout: no hit |
+| 25 | Q6 | The line drops and everything is lost | present | ui9/multi sabha_play.js:85 (a word, and out); room.js:47 (purse and wins deleted) | Keep the place for 2 minutes with a secret token; join again by itself; put him back in his team. | M | cut the socket in a contract: back in 10 s with the same purse and team |
+| 49 | Q2 | Nobody can hurt the cheater | at risk | server/sabha/room.js:172, 532 (the page says "I block", for ever and free) | Give the block a breath on the server; no blow while blocking. | S | a page that always blocks is beaten in a bout |
+| 50 | Q7 | One leaves and the others wait | present | server/sabha/room.js:47 (after a leaver nobody asks whether the race is over) | In remove() do what quitContest does. | S | two race, one finishes, the other closes the page: the race ends at once |
+| 52 | Q4 | Pestered: no way to send someone away | at risk | server/sabha/room.js:192 (a challenge every moment); no mute, no vote | 30 s between two challenges to the same player; "Do not disturb"; the room's maker or a vote can send one out. | S | ten challenges in a row: one arrives |
+| 59 | Q8 | Blows through walls between players | at risk | server/sabha/room.js:130 (no walls on the server) | Give the server the town's wall boxes, or refuse a blow when both pages report a wall. | M | a wall between two in a bout: no hit |
+
+P6 (mounts and the follow camera, 6 items) is done on this branch: see part 4.
 
 ---
 
@@ -179,52 +167,46 @@ Ranked by how often a player will meet it in our game now, then by how much it c
 | 17 | A7 | A blow knocks a man into a wall, a tree or another man | present | S | P3 |
 | 18 | A8 | Stepping aside pushes a person into a wall | present | S | P1 |
 | 19 | B4 | People walk into the river and on along its bed | present | S | P1 |
-| 20 | J5 | Turning on the spot swings the team through walls and people | present | S | P6 |
-| 21 | C2 | The lock takes someone behind a wall | present | S | P3 |
-| 22 | B3 | Riders pass through walls | present | S | P3 |
-| 23 | A13 | At a low frame rate the player passes through people and trunks | present | S | P2 |
-| 24 | J4 | A called horse goes through trees and people, or pops up before him | present | S | P6 |
-| 25 | A12 | Shoulders and corners: half the body goes into posts and corners | present | S | P2 |
-| 26 | M6 | The app is removed or the browser cleared: all is gone | present | M | P4 |
-| 27 | Q6 | The line drops and everything is lost | present | M | P8 |
-| 28 | L2 | In a narrow place the hero's own back fills the picture | present | S | P6 |
-| 29 | A5 | People stand in raised floors and steps | present | S | P1 |
-| 30 | C5 | The watch feels him through a wall | present | S | P3 |
-| 31 | C8 | A man seized or choked stays frozen if the player is stopped meanwhile | at risk | S | P3 |
-| 32 | O2 | Slower and slower the longer you play | present | M | P7 |
-| 33 | B1 | Someone the mission needs stands still for ever | at risk | S | P1 |
-| 34 | D14 | Back from a save or Retry the horse he rode is gone | at risk | S | P4 |
-| 35 | M7 | A crash in free play costs an hour | at risk | S | P4 |
-| 36 | O7 | A loading screen that never ends | at risk | S | P4 |
-| 37 | L4 | The camera goes under the water | present | S | P6 |
-| 38 | E4 | Punished for riding past | present | S | P5 |
-| 39 | G4 | A person's body comes late | at risk | S | P5 |
-| 40 | M5 | After a load he, or his car, stands inside something | at risk | S | P2 |
-| 41 | B5 | The last foe is far off and never comes | at risk | S | P1 |
-| 42 | L3 | The camera swings back behind the vehicle by itself, with no way to turn it off | present | S | P6 |
-| 43 | E3 | Everything wants the player at once | at risk | M | P5 |
-| 44 | M4 | The old save is taken for the new one | at risk | S | P4 |
-| 45 | A16 | A hole at the edge of a map piece: walls of the next tile do not count | at risk | S | P2 |
-| 46 | A14 | A vault or climb ends inside something | at risk | S | P2 |
-| 47 | C6 | A foe who will not fall | at risk | M | P3 |
-| 48 | K2 | Taken for swimming while he stands on a deck | at risk | S | P2 |
-| 49 | G5 | The same face again and again | at risk | M | P5 |
-| 50 | E2 | Letters come in a row | at risk | S | P5 |
-| 51 | J6 | Beams and low roofs cut through the rider | at risk | S | P6 |
-| 52 | N2 | The route goes through walls or closed ways | at risk | S | P7 |
-| 53 | M8 | An update breaks old saves | at risk | S | P4 |
-| 54 | P2 | An unused, worn controller moves him | at risk | S | P7 |
-| 55 | Q2 | Nobody can hurt the cheater | at risk | S | P8 |
-| 56 | Q7 | One leaves and the others wait | present | S | P8 |
-| 57 | I3 | A grey dummy in place of a person | at risk | S | P7 |
-| 58 | Q4 | Pestered: no way to send someone away | at risk | S | P8 |
-| 59 | G6 | Other people's horses are taken away in sight | at risk | S | P5 |
-| 60 | F6 | A witness who is stuck still reaches the watch | at risk | S | P5 |
-| 61 | H2 | The rules change with the frame rate | at risk | S | P7 |
-| 62 | I4 | Thrown far when the map's centre moves | at risk | S | P2 |
-| 63 | D16 | Side work closes for good without a word | present | S | P5 |
-| 64 | M9 | His choice of weapon is forgotten | at risk | S | P4 |
-| 65 | Q8 | Blows through walls between players | at risk | M | P8 |
+| 20 | C2 | The lock takes someone behind a wall | present | S | P3 |
+| 21 | B3 | Riders pass through walls | present | S | P3 |
+| 22 | A13 | At a low frame rate the player passes through people and trunks | present | S | P2 |
+| 23 | A12 | Shoulders and corners: half the body goes into posts and corners | present | S | P2 |
+| 24 | M6 | The app is removed or the browser cleared: all is gone | present | M | P4 |
+| 25 | Q6 | The line drops and everything is lost | present | M | P8 |
+| 26 | A5 | People stand in raised floors and steps | present | S | P1 |
+| 27 | C5 | The watch feels him through a wall | present | S | P3 |
+| 28 | C8 | A man seized or choked stays frozen if the player is stopped meanwhile | at risk | S | P3 |
+| 29 | O2 | Slower and slower the longer you play | present | M | P7 |
+| 30 | B1 | Someone the mission needs stands still for ever | at risk | S | P1 |
+| 31 | D14 | Back from a save or Retry the horse he rode is gone | at risk | S | P4 |
+| 32 | M7 | A crash in free play costs an hour | at risk | S | P4 |
+| 33 | O7 | A loading screen that never ends | at risk | S | P4 |
+| 34 | E4 | Punished for riding past | present | S | P5 |
+| 35 | G4 | A person's body comes late | at risk | S | P5 |
+| 36 | M5 | After a load he, or his car, stands inside something | at risk | S | P2 |
+| 37 | B5 | The last foe is far off and never comes | at risk | S | P1 |
+| 38 | E3 | Everything wants the player at once | at risk | M | P5 |
+| 39 | M4 | The old save is taken for the new one | at risk | S | P4 |
+| 40 | A16 | A hole at the edge of a map piece: walls of the next tile do not count | at risk | S | P2 |
+| 41 | A14 | A vault or climb ends inside something | at risk | S | P2 |
+| 42 | C6 | A foe who will not fall | at risk | M | P3 |
+| 43 | K2 | Taken for swimming while he stands on a deck | at risk | S | P2 |
+| 44 | G5 | The same face again and again | at risk | M | P5 |
+| 45 | E2 | Letters come in a row | at risk | S | P5 |
+| 46 | N2 | The route goes through walls or closed ways | at risk | S | P7 |
+| 47 | M8 | An update breaks old saves | at risk | S | P4 |
+| 48 | P2 | An unused, worn controller moves him | at risk | S | P7 |
+| 49 | Q2 | Nobody can hurt the cheater | at risk | S | P8 |
+| 50 | Q7 | One leaves and the others wait | present | S | P8 |
+| 51 | I3 | A grey dummy in place of a person | at risk | S | P7 |
+| 52 | Q4 | Pestered: no way to send someone away | at risk | S | P8 |
+| 53 | G6 | Other people's horses are taken away in sight | at risk | S | P5 |
+| 54 | F6 | A witness who is stuck still reaches the watch | at risk | S | P5 |
+| 55 | H2 | The rules change with the frame rate | at risk | S | P7 |
+| 56 | I4 | Thrown far when the map's centre moves | at risk | S | P2 |
+| 57 | D16 | Side work closes for good without a word | present | S | P5 |
+| 58 | M9 | His choice of weapon is forgotten | at risk | S | P4 |
+| 59 | Q8 | Blows through walls between players | at risk | M | P8 |
 
 ---
 
@@ -349,9 +331,9 @@ Ranked by how often a player will meet it in our game now, then by how much it c
 | J1 | The own vehicle disappears, or is there twice | GTA V, SA | [P: GTA V vanishing vehicles](https://www.gamespot.com/articles/rockstar-working-on-fix-for-gtav-vanishing-vehicle-bug/1100-6414843), [W: glitches in San Andreas](https://gta.wiki/w/Glitches_in_GTA_San_Andreas) | "no way to recover a car"; Rockstar told players not to use garages | fixed now | game/player/mount.js:114, 140 | Two quick whistles made two horses; a horse left 250 m behind was replaced and stood there for ever. `0b1b6b5` | – | test_openworld 2 |
 | J2 | Cannot get on unless standing still | SA DE | [O: GTA Trilogy update 1.04 notes](https://support.rockstargames.com/articles/6e6MeU5TnW1dGWUtFPBUa7/grand-theft-auto-the-trilogy-the-definitive-edition-title-update-notes-1-04-playstation-5-playstation-4-xbox-series-x-s-xbox-one-switch-pc) | patched | safe | game/player/hero.js:195 (only the distance counts) | – | – | – |
 | J3 | A called vehicle drives through houses | III, SA | [W: glitches in GTA III](https://gta.wiki/w/Glitches_in_GTA_III), [W: glitches in San Andreas](https://gta.wiki/w/Glitches_in_GTA_San_Andreas) | cars in walls | fixed now | game/player/mount.js:300 | `b7fc88d` | – | test_openworld 5 |
-| J4 | A called horse goes through trees and people, or pops up before him | III, SA | [W: glitches in GTA III](https://gta.wiki/w/Glitches_in_GTA_III), [O: GTA VI update 930.087.001 notes](https://support.rockstargames.com/articles/2Xfk96a8GyQSMKFrogTzNL/gtavi-title-update-930-087-001-notes-ps5-xbox-series-x-or-s) | vehicles "appearing suddenly" | **present** | game/player/mount.js:318 come (walls only; then set 5 m in front of him) | Test trunks and people; when blocked set it out of the picture. | S | P6 |
-| J5 | Turning on the spot swings the team through walls and people | III, VI | [W: glitches in GTA III](https://gta.wiki/w/Glitches_in_GTA_III), [O: GTA VI update 930.087.001 notes](https://support.rockstargames.com/articles/2Xfk96a8GyQSMKFrogTzNL/gtavi-title-update-930-087-001-notes-ps5-xbox-series-x-or-s) | clipping into each other; patched | **present** | game/player/mount.js:259 (the turn is not tested) | Test the front and the back after the turn; refuse the part that hits. | S | P6 |
-| J6 | Beams and low roofs cut through the rider | VI | [O: GTA VI update 930.087.001 notes](https://support.rockstargames.com/articles/2Xfk96a8GyQSMKFrogTzNL/gtavi-title-update-930-087-001-notes-ps5-xbox-series-x-or-s) | clipping; patched | **at risk** | main.js:603 (rays at 0.75 and 1.4 m; a rider is 2.5 m high) | A third ray at 2.3 m when mounted. | S | P6 |
+| J4 | A called horse goes through trees and people, or pops up before him | III, SA | [W: glitches in GTA III](https://gta.wiki/w/Glitches_in_GTA_III), [O: GTA VI update 930.087.001 notes](https://support.rockstargames.com/articles/2Xfk96a8GyQSMKFrogTzNL/gtavi-title-update-930-087-001-notes-ps5-xbox-series-x-or-s) | vehicles "appearing suddenly" | fixed now | game/player/mount.js:329 clearWay, 341 come | It goes round walls, trunks and carts; held up, it comes on from behind the camera. `31b3e6f` | – | test_openworld 5b |
+| J5 | Turning on the spot swings the team through walls and people | III, VI | [W: glitches in GTA III](https://gta.wiki/w/Glitches_in_GTA_III), [O: GTA VI update 930.087.001 notes](https://support.rockstargames.com/articles/2Xfk96a8GyQSMKFrogTzNL/gtavi-title-update-930-087-001-notes-ps5-xbox-series-x-or-s) | clipping into each other; patched | fixed now | game/player/mountcollide.js:79 turnBlocked; mount.js:263 | It backs a step and turns; shut in on all sides it still turns. `c90c0fd` | – | test_openworld 5c |
+| J6 | Beams and low roofs cut through the rider | VI | [O: GTA VI update 930.087.001 notes](https://support.rockstargames.com/articles/2Xfk96a8GyQSMKFrogTzNL/gtavi-title-update-930-087-001-notes-ps5-xbox-series-x-or-s) | clipping; patched | fixed now | game/player/mount.js:222 headHits | `64dfdef` | – | test_openworld 5c |
 | J7 | Drivers swerve into the player | GTA V, Online | [P: NPCs' aggressive driving](https://sportskeeda.com/gta/news-gta-online-fans-frustrated-npcs-aggressive-driving-skills) | "actively try to ram into them" | safe | game/player/rides.js:333 (carters and riders stop and call out); townlife.js:523 (people step aside) | – | – | – |
 
 ### K · Water and climbing
@@ -367,9 +349,9 @@ Ranked by how often a player will meet it in our game now, then by how much it c
 | id | problem | game | sources | how players felt it | our status | where in our code | why, or the fix | size | who |
 |---|---|---|---|---|---|---|---|---|---|
 | L1 | The aim or scene camera is inside a wall | Trilogy, VI | [O: GTA Trilogy update 1.02 notes](https://support.rockstargames.com/articles/4xRbZ2bl6Nc4E0FzzOdgFg/grand-theft-auto-the-trilogy-the-definitive-edition-title-update-notes-1-02-playstation-5-playstation-4-xbox-series-x-s-xbox-one-switch), [O: GTA VI update 930.087.001 notes](https://support.rockstargames.com/articles/2Xfk96a8GyQSMKFrogTzNL/gtavi-title-update-930-087-001-notes-ps5-xbox-series-x-or-s) | patched | fixed now | game/camclear.js; game/game.js:1240 | The follow camera was safe (main.js:763). `c4020c1` | – | test_openworld 6 |
-| L2 | In a narrow place the hero's own back fills the picture | SA DE | [O: GTA Trilogy update 1.03 notes](https://support.rockstargames.com/articles/jRwZeYiabxjqQAEWbHxz4/grand-theft-auto-the-trilogy-the-definitive-edition-title-update-notes-1-03-playstation-5-playstation-4-xbox-series-x-s-xbox-one-pc) | "CJ's face could block the camera"; patched | **present** | main.js:773 (down to 0.6 m behind him) | Fade or hide him under 0.9 m; lift the camera a little. | S | P6 |
-| L3 | The camera swings back behind the vehicle by itself, with no way to turn it off | GTA IV, V, VC DE | [F: the camera is too slow (GTA IV)](https://gtaforums.com/topic/341831-camera-is-way-to-slow-in-tracking-vehicle/), [F: GTA V, the camera swings back by itself](https://steamcommunity.com/app/271590/discussions/0/611703999972682423/) | asked for since 2008; players wrote their own fix | **present** | game/player/view.js:28 (after 1.6 s) | A setting: On / Slow / Off. | S | P6 |
-| L4 | The camera goes under the water | VI, Trilogy | [O: GTA VI update 930.087.001 notes](https://support.rockstargames.com/articles/2Xfk96a8GyQSMKFrogTzNL/gtavi-title-update-930-087-001-notes-ps5-xbox-series-x-or-s), [O: GTA Trilogy update 1.02 notes](https://support.rockstargames.com/articles/4xRbZ2bl6Nc4E0FzzOdgFg/grand-theft-auto-the-trilogy-the-definitive-edition-title-update-notes-1-02-playstation-5-playstation-4-xbox-series-x-s-xbox-one-switch) | "disconnecting from the player"; patched | **present** | main.js:784 (ground height only) | Keep it 0.2 m over the water too. | S | P6 |
+| L2 | In a narrow place the hero's own back fills the picture | SA DE | [O: GTA Trilogy update 1.03 notes](https://support.rockstargames.com/articles/jRwZeYiabxjqQAEWbHxz4/grand-theft-auto-the-trilogy-the-definitive-edition-title-update-notes-1-03-playstation-5-playstation-4-xbox-series-x-s-xbox-one-pc) | "CJ's face could block the camera"; patched | fixed now | game/camclear.js NearHide; main.js | He is not drawn while the camera is under 0.85 m from his head. `eba9386` | – | test_openworld 6 |
+| L3 | The camera swings back behind the vehicle by itself, with no way to turn it off | GTA IV, V, VC DE | [F: the camera is too slow (GTA IV)](https://gtaforums.com/topic/341831-camera-is-way-to-slow-in-tracking-vehicle/), [F: GTA V, the camera swings back by itself](https://steamcommunity.com/app/271590/discussions/0/611703999972682423/) | asked for since 2008; players wrote their own fix | fixed now | game/player/view.js:30; Settings, Riding camera | On, Slow, Off. `f49370c` | – | no test yet |
+| L4 | The camera goes under the water | VI, Trilogy | [O: GTA VI update 930.087.001 notes](https://support.rockstargames.com/articles/2Xfk96a8GyQSMKFrogTzNL/gtavi-title-update-930-087-001-notes-ps5-xbox-series-x-or-s), [O: GTA Trilogy update 1.02 notes](https://support.rockstargames.com/articles/4xRbZ2bl6Nc4E0FzzOdgFg/grand-theft-auto-the-trilogy-the-definitive-edition-title-update-notes-1-02-playstation-5-playstation-4-xbox-series-x-s-xbox-one-switch) | "disconnecting from the player"; patched | fixed now | game/camclear.js camFloor; main.js | 0.2 m over the river too, for every camera. `eba9386` | – | test_openworld 6 |
 
 ### M · Saves
 
@@ -464,6 +446,11 @@ Ranked by how often a player will meet it in our game now, then by how much it c
 | `22b844f` | Beaten on the road, his strength stayed at 0 and nobody could hurt him | lose the fight with the raiders |
 | `650b9f3` | Thrown stones flew through houses | throw at a wall |
 | `ee334d4` | Review keys worked for players | press ` : he flies through walls at 56 km/h |
+| `31b3e6f` | A called horse went through trees and carts, and popped up 5 m before him | whistle in a street with trees |
+| `c90c0fd` | A turning team swung through house walls | turn a chariot beside a wall |
+| `64dfdef` | The rider's head went through beams and eaves | ride at a porch |
+| `eba9386` | His back filled the picture in narrow places; the camera went under the river | back against a wall; swim and look up |
+| `f49370c` | The riding camera could not be turned off | – |
 | `ce81ccf` | Left the one he follows too far behind: failed with no warning | any tail or escort with a distance limit |
 
 ## 5 · Searched, but no source found
