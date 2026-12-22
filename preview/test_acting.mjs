@@ -215,10 +215,11 @@ async function beasts(P, tag) {
   await E((ids) => { const g = window.__preview.game._game; for (const id of ids) g.despawnNpc(id); }, ids);
 }
 
-if (want('desk') || want('phone')) {
+if (want('desk') || want('phone') || want('beasts')) {
   server = await serve(Number(process.env.PORT || 0));
   browser = await playwright.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   try {
+    if (want('beasts') && !want('desk')) { const P = await open({ viewport: { width: 1280, height: 720 } }); await beasts(P, 'desk'); await P.ctx.close(); }     // the beasts alone (ten minutes less)
     if (want('desk')) {
       step('desktop');
       const P = await open({ viewport: { width: 1280, height: 720 } });
