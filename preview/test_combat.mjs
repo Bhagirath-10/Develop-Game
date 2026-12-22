@@ -385,7 +385,9 @@ async function run(name, opts) {
         g.despawnNpc(wid);
         // C1: a foe at 1.3 m and a townsman at 0.9 m in front (back from the wall): 50 blows, all on the foe
         h.state.pos.addScaledVector(fwd, -4); h.state.yaw += Math.PI; h.state.camYaw = h.state.yaw; const fw2 = fwd.clone().negate();
-        const f2 = put(tc.testSpawn('bandit', 2, 0, 'test_c1'), h.state.pos.clone().addScaledVector(fw2, 1.3)); tc.init(f2); f2.maxHp = f2.hp = 99999;
+        const f2 = put(tc.testSpawn('bandit', 2, 0, 'test_c1'), h.state.pos.clone().addScaledVector(fw2, 1.3));
+        for (let k = 0; k < 1200 && !f2.loaded; k++) await new Promise((r) => setTimeout(r, 50));      // (a man is driven once his body is there)
+        tc.init(f2); f2.maxHp = f2.hp = 99999;
         const tid = g.spawnNpc({ npcId: null, model: 'townsman', localId: 'test_c1_town', entityId: 'test_c1_town_' + g.nextId }); put(tid, h.state.pos.clone().addScaledVector(fw2, 0.9).addScaledVector(new V3(fw2.z, 0, -fw2.x), 0.15));
         mel.lock = null; mel.log.length = 0;
         const f2at = h.state.pos.clone().addScaledVector(fw2, 1.3), tat = h.state.pos.clone().addScaledVector(fw2, 0.9).addScaledVector(new V3(fw2.z, 0, -fw2.x), 0.15);

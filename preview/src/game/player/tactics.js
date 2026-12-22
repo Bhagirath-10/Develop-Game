@@ -388,8 +388,10 @@ export class Tactics {
     if (slot == null) { if (d > R + 0.5) g.sys.step(n, hero, dt, K.speed, R); return; }
     const want = flat(hero).add(V(Math.sin(slot), 0, Math.cos(slot)).multiplyScalar(R));
     const gap = flat(n.pos).distanceTo(want);
-    if (d < 1.6) g.sys.step(n, flat(n.pos).addScaledVector(dir, -2), dt, 1.6, 0);
-    else if (gap > 0.4) g.sys.step(n, this.roundTo(n, hero, slot, d, R), dt, gap > 4 ? K.speed : 1.8, 0);
+    // the hero came up to him: he stands his ground (his turn comes as before) rather
+    // than walking off to his slot; a hero who walked up to strike found the man gone out of reach every time
+    if (d < 2.4) { if (d < 1.0) g.sys.step(n, flat(n.pos).addScaledVector(dir, -1), dt, 1.2, 0); return; }
+    if (gap > 0.4) g.sys.step(n, this.roundTo(n, hero, slot, d, R), dt, gap > 4 ? K.speed : 1.8, 0);
   }
   reposition(n, hero, dt, d, dir, to) {
     // away from the hero, a little to the side (round him, not into a wall)
