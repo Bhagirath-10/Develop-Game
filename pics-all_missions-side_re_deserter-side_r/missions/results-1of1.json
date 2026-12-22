@@ -1,0 +1,476 @@
+{
+ "shard": "1/1",
+ "quality": "low",
+ "limit_s": 360,
+ "started": "2026-12-22T06:41:44.990Z",
+ "seconds": 327,
+ "crashed": null,
+ "results": [
+  {
+   "id": "side_re_deserter",
+   "kind": "random_event",
+   "chapter": 14,
+   "title": "The Boy in the Empty House",
+   "stages": 4,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/side_re_deserter_1_start.jpg",
+     "note": "started (direct (trigger random_spawn; not available: {\"type\":\"chapter_at_least\",\"value\":14})), stage found"
+    },
+    {
+     "file": "shots/side_re_deserter_2_mid.jpg",
+     "note": "stage river_path: bin 3 m to go"
+    },
+    {
+     "file": "shots/side_re_deserter_4_end.jpg",
+     "note": "passed: stage river_path - lead 5 m to go"
+    }
+   ],
+   "load_s": 7,
+   "stage": "river_path",
+   "stages_reached": [
+    "found",
+    "river_path"
+   ],
+   "objectives": [],
+   "why": "lead 5 m to go",
+   "fails": [],
+   "start": "direct (trigger random_spawn; not available: {\"type\":\"chapter_at_least\",\"value\":14})",
+   "result": {
+    "missionId": "side_re_deserter",
+    "passed": true,
+    "medals": [
+     "ghost",
+     "no_blood",
+     "no_meter"
+    ],
+    "outcome": "hid_k",
+    "seconds": 315
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_kshetra_grama": "not built (tile t_03_11): flat stand-in ground",
+     "loc_kshetra_grain_bin": "not built (tile t_03_10): flat stand-in ground",
+     "loc_kshetra_river_path": "not built (tile t_02_11): flat stand-in ground"
+    },
+    "characters": {
+     "x_young_deserter": "not in the roster: stand-in body kripa",
+     "s_padati": "not built: stand-in body arjuna"
+    },
+    "props": {},
+    "systems": {},
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_found: hide"
+   ],
+   "prereqs": [
+    "start: cannot give {\"type\":\"chapter_at_least\",\"value\":14}"
+   ],
+   "sim_s": 315,
+   "teleports": 1,
+   "skipped_km": 0,
+   "log": [
+    "[gap] places loc_kshetra_grama: not built (tile t_03_11): flat stand-in ground",
+    "[gap] characters x_young_deserter: not in the roster: stand-in body kripa",
+    "npc_x_young_deserter: character x_young_deserter not built, stand-in on kripa",
+    "[gap] places loc_kshetra_grain_bin: not built (tile t_03_10): flat stand-in ground",
+    "npc_x_young_deserter: character x_young_deserter not built, stand-in on kripa",
+    "[gap] characters s_padati: not built: stand-in body arjuna",
+    "npc_s_padati: character s_padati not built, stand-in on arjuna",
+    "npc_s_padati: character s_padati not built, stand-in on arjuna",
+    "[gap] places loc_kshetra_river_path: not built (tile t_02_11): flat stand-in ground",
+    "npc_s_padati: character s_padati not built, stand-in on arjuna"
+   ],
+   "seconds": 52
+  },
+  {
+   "id": "side_re_dice_cheat",
+   "kind": "random_event",
+   "chapter": null,
+   "title": "The Third Nut",
+   "stages": 4,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/side_re_dice_cheat_4_end.jpg",
+     "note": "passed: stage return - trader: talking to npc_x_young_trader"
+    }
+   ],
+   "load_s": 9,
+   "stage": "return",
+   "stages_reached": [
+    "watch",
+    "decide",
+    "cheat_runs",
+    "return"
+   ],
+   "objectives": [],
+   "why": "trader: talking to npc_x_young_trader",
+   "fails": [],
+   "start": "direct (trigger random_spawn; not available: {\"type\":\"chapter_at_least\",\"value\":2})",
+   "result": {
+    "missionId": "side_re_dice_cheat",
+    "passed": true,
+    "medals": [
+     "exposed",
+     "kept_hands_clean",
+     "cheat_fast"
+    ],
+    "outcome": "exposed",
+    "seconds": 1
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {},
+    "characters": {
+     "x_young_trader": "not in the roster: stand-in body drona",
+     "x_dice_cheat": "not in the roster: stand-in body o_bahu"
+    },
+    "props": {},
+    "systems": {},
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_cheat: expose"
+   ],
+   "prereqs": [
+    "start: cannot give {\"type\":\"chapter_at_least\",\"value\":2}"
+   ],
+   "sim_s": 1,
+   "teleports": 2,
+   "skipped_km": 0,
+   "log": [
+    "place loc_dice_hall_lane: designed spot under a house, moved 3.0 m to open ground",
+    "[gap] characters x_young_trader: not in the roster: stand-in body drona",
+    "npc_x_young_trader: character x_young_trader not built, stand-in on drona",
+    "npc_x_young_trader: character x_young_trader not built, stand-in on drona",
+    "[gap] characters x_dice_cheat: not in the roster: stand-in body o_bahu",
+    "npc_x_dice_cheat: character x_dice_cheat not built, stand-in on o_bahu",
+    "talked to npc2",
+    "place loc_dice_hall: designed spot under a house, moved 1.5 m to open ground",
+    "talked to npc1"
+   ],
+   "seconds": 39
+  },
+  {
+   "id": "side_re_flood_at_the_ferry",
+   "kind": "random_event",
+   "chapter": null,
+   "title": "Flood at the Ferry",
+   "stages": 6,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/side_re_flood_at_the_ferry_4_end.jpg",
+     "note": "passed: stage landing - thanks: talking to npc_x_head_boatman"
+    }
+   ],
+   "load_s": 7,
+   "stage": "landing",
+   "stages_reached": [
+    "call",
+    "row_out",
+    "load",
+    "swept",
+    "landing"
+   ],
+   "objectives": [],
+   "why": "thanks: talking to npc_x_head_boatman",
+   "fails": [],
+   "start": "direct (trigger random_spawn)",
+   "result": {
+    "missionId": "side_re_flood_at_the_ferry",
+    "passed": true,
+    "medals": [
+     "true_course",
+     "swept_fast"
+    ],
+    "outcome": "plain",
+    "seconds": 1
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_ganga_sandbar_hastina": "not built (tile t_09_08): flat stand-in ground"
+    },
+    "characters": {
+     "x_head_boatman": "not in the roster: stand-in body bhima",
+     "a_farmer": "not built: stand-in body arjuna",
+     "x_swept_boy": "not in the roster: stand-in body bhishma"
+    },
+    "props": {
+     "ferry_boat_small": "no model in the preview: a box",
+     "cow": "no model in the preview: a box"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {},
+   "choices": [],
+   "prereqs": [],
+   "sim_s": 1,
+   "teleports": 7,
+   "skipped_km": 0,
+   "log": [
+    "[gap] characters x_head_boatman: not in the roster: stand-in body bhima",
+    "npc_x_head_boatman: character x_head_boatman not built, stand-in on bhima",
+    "[mission side_re_flood_at_the_ferry] set_weather: the preview has one weather",
+    "npc_x_head_boatman: character x_head_boatman not built, stand-in on bhima",
+    "[gap] props ferry_boat_small: no model in the preview: a box",
+    "[gap] places loc_ganga_sandbar_hastina: not built (tile t_09_08): flat stand-in ground",
+    "[gap] characters a_farmer: not built: stand-in body arjuna",
+    "npc_a_farmer: character a_farmer not built, stand-in on arjuna",
+    "[gap] props cow: no model in the preview: a box",
+    "talked to npc1",
+    "[gap] characters x_swept_boy: not in the roster: stand-in body bhishma",
+    "npc_x_swept_boy: character x_swept_boy not built, stand-in on bhishma",
+    "talked to npc5",
+    "talked to npc1"
+   ],
+   "seconds": 30
+  },
+  {
+   "id": "side_re_funeral_wood",
+   "kind": "random_event",
+   "chapter": null,
+   "title": "Wood for the Pyre",
+   "stages": 5,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/side_re_funeral_wood_4_end.jpg",
+     "note": "passed: stage rites - skipping null"
+    }
+   ],
+   "load_s": 7,
+   "stage": "rites",
+   "stages_reached": [
+    "ask",
+    "wood",
+    "woodseller",
+    "rites"
+   ],
+   "objectives": [],
+   "why": "skipping null",
+   "fails": [],
+   "start": "direct (trigger random_spawn)",
+   "result": {
+    "missionId": "side_re_funeral_wood",
+    "passed": true,
+    "medals": [
+     "before_sunset",
+     "all_three",
+     "shamed"
+    ],
+    "outcome": "done",
+    "seconds": 1
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_hastina_shmashana": "not built (tile t_09_08): flat stand-in ground",
+     "loc_shmashana_woodpile": "not built (tile t_09_08): flat stand-in ground"
+    },
+    "characters": {
+     "x_mourning_son": "not in the roster: stand-in body o_armoury_master",
+     "x_woodseller": "not in the roster: stand-in body arjuna",
+     "x_woodseller_tough": "not in the roster: stand-in body duryodhana"
+    },
+    "props": {
+     "firewood_bundle": "no model in the preview: a box"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_seller: shame"
+   ],
+   "prereqs": [],
+   "sim_s": 1,
+   "teleports": 3,
+   "skipped_km": 0,
+   "log": [
+    "[gap] places loc_hastina_shmashana: not built (tile t_09_08): flat stand-in ground",
+    "[gap] characters x_mourning_son: not in the roster: stand-in body o_armoury_master",
+    "npc_x_mourning_son: character x_mourning_son not built, stand-in on o_armoury_master",
+    "npc_x_mourning_son: character x_mourning_son not built, stand-in on o_armoury_master",
+    "[gap] places loc_shmashana_woodpile: not built (tile t_09_08): flat stand-in ground",
+    "[gap] props firewood_bundle: no model in the preview: a box",
+    "talked to npc1",
+    "[gap] characters x_woodseller: not in the roster: stand-in body arjuna",
+    "npc_x_woodseller: character x_woodseller not built, stand-in on arjuna",
+    "[gap] characters x_woodseller_tough: not in the roster: stand-in body duryodhana",
+    "npc_x_woodseller_tough: character x_woodseller_tough not built, stand-in on duryodhana"
+   ],
+   "seconds": 23
+  },
+  {
+   "id": "side_re_loose_horse",
+   "kind": "random_event",
+   "chapter": null,
+   "title": "The Bay Mare",
+   "stages": 4,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/side_re_loose_horse_1_start.jpg",
+     "note": "started (direct (trigger random_spawn)), stage horse_thieves"
+    },
+    {
+     "file": "shots/side_re_loose_horse_2_mid.jpg",
+     "note": "stage horse_thieves: fighting npc_x_horse_thief (hp -2)"
+    },
+    {
+     "file": "shots/side_re_loose_horse_4_end.jpg",
+     "note": "passed: stage lead - stable 1 m to go"
+    }
+   ],
+   "load_s": 11,
+   "stage": "lead",
+   "stages_reached": [
+    "loose",
+    "decide",
+    "horse_thieves",
+    "lead"
+   ],
+   "objectives": [],
+   "why": "stable 1 m to go",
+   "fails": [],
+   "start": "direct (trigger random_spawn)",
+   "result": {
+    "missionId": "side_re_loose_horse",
+    "passed": true,
+    "medals": [
+     "no_kick",
+     "returned",
+     "thieves_fast"
+    ],
+    "outcome": "returned",
+    "seconds": 24
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {},
+    "characters": {
+     "x_stable_boy": "not in the roster: stand-in body arjuna",
+     "x_bay_mare": "not in the roster: stand-in body o_armoury_master",
+     "x_horse_thief": "not in the roster: stand-in body p_bhanu"
+    },
+    "props": {},
+    "systems": {
+     "minigame:wrestling": "minigame wrestling: preview timing stand-in (stop the marker in the zone, best of 1)"
+    },
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_mare: return"
+   ],
+   "prereqs": [],
+   "sim_s": 24,
+   "teleports": 1,
+   "skipped_km": 0,
+   "log": [
+    "place loc_hastina_royal_road: designed spot under a house, moved 3.0 m to open ground",
+    "[gap] characters x_stable_boy: not in the roster: stand-in body arjuna",
+    "npc_x_stable_boy: character x_stable_boy not built, stand-in on arjuna",
+    "[gap] characters x_bay_mare: not in the roster: stand-in body o_armoury_master",
+    "npc_x_bay_mare: character x_bay_mare not built, stand-in on o_armoury_master",
+    "npc_x_stable_boy: character x_stable_boy not built, stand-in on arjuna",
+    "[gap] systems minigame:wrestling: minigame wrestling: preview timing stand-in (stop the marker in the zone, best of 1)",
+    "minigame wrestling: won (1 wins, 0 mistakes)",
+    "[gap] characters x_horse_thief: not in the roster: stand-in body p_bhanu",
+    "npc_x_horse_thief: character x_horse_thief not built, stand-in on p_bhanu",
+    "npc_x_horse_thief: character x_horse_thief not built, stand-in on p_bhanu",
+    "place loc_gandhara_stable: designed spot under a house, moved 4.5 m to open ground"
+   ],
+   "seconds": 101
+  },
+  {
+   "id": "side_re_lost_child",
+   "kind": "random_event",
+   "chapter": null,
+   "title": "The Child on the Steps",
+   "stages": 4,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/side_re_lost_child_1_start.jpg",
+     "note": "started (direct (trigger random_spawn)), stage find"
+    },
+    {
+     "file": "shots/side_re_lost_child_2_mid.jpg",
+     "note": "stage find: take_him 35 m to go"
+    },
+    {
+     "file": "shots/side_re_lost_child_4_end.jpg",
+     "note": "passed: stage together - skipping null"
+    }
+   ],
+   "load_s": 7,
+   "stage": "together",
+   "stages_reached": [
+    "crying",
+    "runs",
+    "find",
+    "together"
+   ],
+   "objectives": [],
+   "why": "skipping null",
+   "fails": [],
+   "start": "direct (trigger random_spawn)",
+   "result": {
+    "missionId": "side_re_lost_child",
+    "passed": true,
+    "medals": [
+     "quick",
+     "asked_name",
+     "no_fright"
+    ],
+    "outcome": "done",
+    "seconds": 28
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {},
+    "characters": {
+     "x_lost_boy": "not in the roster: stand-in body bhima",
+     "x_bathing_mother": "not in the roster: stand-in body p_vasanti"
+    },
+    "props": {},
+    "systems": {},
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_boy: name"
+   ],
+   "prereqs": [],
+   "sim_s": 28,
+   "teleports": 3,
+   "skipped_km": 0,
+   "log": [
+    "[gap] characters x_lost_boy: not in the roster: stand-in body bhima",
+    "npc_x_lost_boy: character x_lost_boy not built, stand-in on bhima",
+    "npc_x_lost_boy: character x_lost_boy not built, stand-in on bhima",
+    "[gap] characters x_bathing_mother: not in the roster: stand-in body p_vasanti",
+    "npc_x_bathing_mother: character x_bathing_mother not built, stand-in on p_vasanti",
+    "talked to npc1",
+    "talked to npc2"
+   ],
+   "seconds": 81
+  }
+ ]
+}

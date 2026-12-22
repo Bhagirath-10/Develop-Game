@@ -1,0 +1,539 @@
+{
+ "started": "2026-12-22T07:16:48.143Z",
+ "checks": [
+  {
+   "name": "page loaded",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "each activity has its own side blip, letter and label",
+   "ok": true,
+   "detail": [
+    {
+     "id": "job:courier",
+     "kind": "side",
+     "letter": "C",
+     "label": "Palace courier"
+    },
+    {
+     "id": "job:malla",
+     "kind": "side",
+     "letter": "W",
+     "label": "Wrestling bout"
+    },
+    {
+     "id": "job:archery",
+     "kind": "side",
+     "letter": "A",
+     "label": "Archery contest"
+    },
+    {
+     "id": "job:race",
+     "kind": "side",
+     "letter": "R",
+     "label": "Horse race"
+    },
+    {
+     "id": "job:bounty",
+     "kind": "side",
+     "letter": "B",
+     "label": "Bandit bounty"
+    }
+   ]
+  },
+  {
+   "name": "courier: a named place and a time limit",
+   "ok": true,
+   "detail": {
+    "kind": "courier",
+    "stage": "run",
+    "wager": 0,
+    "t": 0.9,
+    "left": 364.2,
+    "to": "loc_great_banyan_kuru",
+    "score": null,
+    "rival": null,
+    "next": null,
+    "rd": null
+   }
+  },
+  {
+   "name": "courier: delivered, paid by speed",
+   "ok": true,
+   "detail": {
+    "card": {
+     "kind": "courier",
+     "won": true,
+     "res": "Delivered",
+     "pay": 3.5,
+     "nb": true,
+     "metal": "silver",
+     "bonus": 0.5
+    },
+    "money": 23.5
+   }
+  },
+  {
+   "name": "courier: record kept",
+   "ok": true,
+   "detail": {
+    "runs": 1,
+    "best": {
+     "loc_great_banyan_kuru": 4.4
+    },
+    "metal": "silver"
+   }
+  },
+  {
+   "name": "malla: the wager is laid",
+   "ok": true,
+   "detail": 21.5
+  },
+  {
+   "name": "malla: won, the pot paid (prize 2 + twice the wager, and the metal's bonus)",
+   "ok": true,
+   "detail": {
+    "card": {
+     "kind": "malla",
+     "won": true,
+     "res": "Won",
+     "pay": 9,
+     "nb": true,
+     "metal": "gold",
+     "bonus": 3
+    },
+    "money": 30.5
+   }
+  },
+  {
+   "name": "malla: record kept",
+   "ok": true,
+   "detail": {
+    "bouts": 1,
+    "wins": 1,
+    "best": 5,
+    "metal": "gold"
+   }
+  },
+  {
+   "name": "archery: rings scored, the rival beaten, prize paid",
+   "ok": true,
+   "detail": {
+    "card": {
+     "kind": "archery",
+     "won": true,
+     "res": "Won · 44 : 26",
+     "pay": 3,
+     "nb": true,
+     "metal": "gold",
+     "bonus": 1
+    },
+    "rec": {
+     "rounds": 1,
+     "wins": 1,
+     "best": 44,
+     "metal": "gold"
+    }
+   }
+  },
+  {
+   "name": "the race road from the start line to the turning post is open ground",
+   "ok": true,
+   "detail": {
+    "blocked": 0,
+    "len": 520
+   }
+  },
+  {
+   "name": "race: wager of 5 laid",
+   "ok": true,
+   "detail": 28.5
+  },
+  {
+   "name": "race: won, pot paid (prize 3 + twice 5, and the metal's bonus)",
+   "ok": true,
+   "detail": {
+    "card": {
+     "kind": "race",
+     "won": true,
+     "res": "Won",
+     "pay": 19.5,
+     "nb": true,
+     "metal": "gold",
+     "bonus": 6.5
+    },
+    "money": 48
+   }
+  },
+  {
+   "name": "race: best time kept",
+   "ok": true,
+   "detail": {
+    "races": 1,
+    "wins": 1,
+    "best": 10.2,
+    "metal": "gold"
+   }
+  },
+  {
+   "name": "first Esc only asks (no pause menu)",
+   "ok": true,
+   "detail": {
+    "run": {
+     "kind": "courier",
+     "stage": "run",
+     "wager": 0,
+     "t": 0.6,
+     "left": 167.4,
+     "to": "loc_school_kitchen",
+     "score": null,
+     "rival": null,
+     "next": null,
+     "rd": null
+    },
+    "mode": "play"
+   }
+  },
+  {
+   "name": "given up cleanly: no timer, no target, blips back",
+   "ok": true,
+   "detail": {
+    "run": null,
+    "offered": "courier",
+    "menu": null,
+    "people": [
+     "courier"
+    ],
+    "rec": {
+     "courier": {
+      "runs": 1,
+      "best": {
+       "loc_great_banyan_kuru": 4.4
+      },
+      "metal": "silver"
+     },
+     "malla": {
+      "bouts": 1,
+      "wins": 1,
+      "best": 5,
+      "metal": "gold"
+     },
+     "archery": {
+      "rounds": 1,
+      "wins": 1,
+      "best": 44,
+      "metal": "gold"
+     },
+     "race": {
+      "races": 2,
+      "wins": 1,
+      "best": 10.2,
+      "metal": "gold"
+     },
+     "bounty": {
+      "taken": 0,
+      "alive": 0
+     }
+    },
+    "card": {
+     "kind": "courier",
+     "won": false,
+     "res": "Gave up",
+     "pay": 0,
+     "nb": false,
+     "metal": null,
+     "bonus": 0
+    },
+    "money": 48,
+    "dharma": 0,
+    "standing": 7,
+    "blips": [
+     {
+      "id": "job:courier",
+      "kind": "side",
+      "letter": "C",
+      "label": "Palace courier"
+     },
+     {
+      "id": "job:malla",
+      "kind": "side",
+      "letter": "W",
+      "label": "Wrestling bout"
+     },
+     {
+      "id": "job:archery",
+      "kind": "side",
+      "letter": "A",
+      "label": "Archery contest"
+     },
+     {
+      "id": "job:race",
+      "kind": "side",
+      "letter": "R",
+      "label": "Horse race"
+     },
+     {
+      "id": "job:bounty",
+      "kind": "side",
+      "letter": "B",
+      "label": "Bandit bounty"
+     }
+    ],
+    "timer": null,
+    "objective": null,
+    "status": null,
+    "prompt": "Accept: Palace courier",
+    "horse": false,
+    "simT": 58.8
+   }
+  },
+  {
+   "name": "the wager is lost on giving up, the bout is over",
+   "ok": true,
+   "detail": {
+    "money": 46
+   }
+  },
+  {
+   "name": "bounty: paid 8 alive (and the metal's bonus), Dharma and standing up",
+   "ok": true,
+   "detail": {
+    "card": {
+     "kind": "bounty",
+     "won": true,
+     "res": "Taken alive",
+     "pay": 12,
+     "nb": false,
+     "metal": "gold",
+     "bonus": 4
+    },
+    "rec": {
+     "taken": 1,
+     "alive": 1,
+     "metal": "gold"
+    },
+    "standing": 10,
+    "dharma": 2
+   }
+  },
+  {
+   "name": "bounty: the camp waits a while before a new dasyu",
+   "ok": true,
+   "detail": [
+    {
+     "id": "job:courier",
+     "kind": "side",
+     "letter": "C",
+     "label": "Palace courier"
+    },
+    {
+     "id": "job:malla",
+     "kind": "side",
+     "letter": "W",
+     "label": "Wrestling bout"
+    },
+    {
+     "id": "job:archery",
+     "kind": "side",
+     "letter": "A",
+     "label": "Archery contest"
+    },
+    {
+     "id": "job:race",
+     "kind": "side",
+     "letter": "R",
+     "label": "Horse race"
+    }
+   ]
+  },
+  {
+   "name": "the save keeps the records",
+   "ok": true,
+   "detail": {
+    "courier": {
+     "runs": 1,
+     "best": {
+      "loc_great_banyan_kuru": 4.4
+     },
+     "metal": "silver"
+    },
+    "malla": {
+     "bouts": 1,
+     "wins": 1,
+     "best": 5,
+     "metal": "gold"
+    },
+    "archery": {
+     "rounds": 1,
+     "wins": 1,
+     "best": 44,
+     "metal": "gold"
+    },
+    "race": {
+     "races": 2,
+     "wins": 1,
+     "best": 10.2,
+     "metal": "gold"
+    },
+    "bounty": {
+     "taken": 1,
+     "alive": 1,
+     "metal": "gold"
+    }
+   }
+  },
+  {
+   "name": "a new game clears the records",
+   "ok": true,
+   "detail": {
+    "courier": {
+     "runs": 0,
+     "best": {}
+    },
+    "malla": {
+     "bouts": 0,
+     "wins": 0,
+     "best": null
+    },
+    "archery": {
+     "rounds": 0,
+     "wins": 0,
+     "best": null
+    },
+    "race": {
+     "races": 0,
+     "wins": 0,
+     "best": null
+    },
+    "bounty": {
+     "taken": 0,
+     "alive": 0
+    }
+   }
+  },
+  {
+   "name": "loading the save puts the records back",
+   "ok": true,
+   "detail": {
+    "courier": {
+     "runs": 1,
+     "best": {
+      "loc_great_banyan_kuru": 4.4
+     },
+     "metal": "silver"
+    },
+    "malla": {
+     "bouts": 1,
+     "wins": 1,
+     "best": 5,
+     "metal": "gold"
+    },
+    "archery": {
+     "rounds": 1,
+     "wins": 1,
+     "best": 44,
+     "metal": "gold"
+    },
+    "race": {
+     "races": 2,
+     "wins": 1,
+     "best": 10.2,
+     "metal": "gold"
+    },
+    "bounty": {
+     "taken": 1,
+     "alive": 1,
+     "metal": "gold"
+    }
+   }
+  },
+  {
+   "name": "no activity can start in a story mission",
+   "ok": true,
+   "detail": {
+    "started": true,
+    "busy": true,
+    "tried": false
+   }
+  },
+  {
+   "name": "Hindi labels",
+   "ok": true,
+   "detail": [
+    {
+     "id": "job:courier",
+     "kind": "side",
+     "letter": "C",
+     "label": "राजमहल का दूत"
+    },
+    {
+     "id": "job:malla",
+     "kind": "side",
+     "letter": "W",
+     "label": "कुश्ती"
+    },
+    {
+     "id": "job:archery",
+     "kind": "side",
+     "letter": "A",
+     "label": "धनुष प्रतियोगिता"
+    },
+    {
+     "id": "job:race",
+     "kind": "side",
+     "letter": "R",
+     "label": "घुड़दौड़"
+    },
+    {
+     "id": "job:bounty",
+     "kind": "side",
+     "letter": "B",
+     "label": "दस्यु पर इनाम"
+    }
+   ]
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "errors": [],
+ "console": [],
+ "shots": [
+  {
+   "file": "out/jobs/1_courier_run.png",
+   "note": "courier: the HUD timer and the place to go"
+  },
+  {
+   "file": "out/jobs/2_courier_card.png",
+   "note": "courier: the result card with the best time"
+  },
+  {
+   "file": "out/jobs/3_malla_bout.png",
+   "note": "malla-yuddha: the bout in the arena"
+  },
+  {
+   "file": "out/jobs/4_archery.png",
+   "note": "archery contest: the score against the range archer"
+  },
+  {
+   "file": "out/jobs/5_race.png",
+   "note": "horse race: the suta on his horse beside the hero"
+  },
+  {
+   "file": "out/jobs/6_bounty.png",
+   "note": "bandit bounty: the dasyu at his camp"
+  },
+  {
+   "file": "out/jobs/7_spot_label.png",
+   "note": "the archery spot: blue marker, name over it"
+  },
+  {
+   "file": "out/jobs/8_map.png",
+   "note": "the map: the side activities with their letters"
+  }
+ ],
+ "passed": true
+}

@@ -1,0 +1,566 @@
+{
+ "shard": "1/1",
+ "quality": "low",
+ "limit_s": 360,
+ "started": "2026-12-22T06:56:57.286Z",
+ "seconds": 792,
+ "crashed": null,
+ "results": [
+  {
+   "id": "side_act_archery_contest",
+   "kind": "activity",
+   "chapter": null,
+   "title": "Archery Contest at the School Range",
+   "stages": 6,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/side_act_archery_contest_1_start.jpg",
+     "note": "started (start blip (E)), stage swing"
+    },
+    {
+     "file": "shots/side_act_archery_contest_2_mid.jpg",
+     "note": "stage swing: skipping null"
+    },
+    {
+     "file": "shots/side_act_archery_contest_4_end.jpg",
+     "note": "passed: stage results - prize: talking to npc_o_armoury_master"
+    }
+   ],
+   "load_s": 10,
+   "stage": "results",
+   "stages_reached": [
+    "rules",
+    "still",
+    "swing",
+    "gust",
+    "bird",
+    "results"
+   ],
+   "objectives": [],
+   "why": "prize: talking to npc_o_armoury_master",
+   "fails": [],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "side_act_archery_contest",
+    "passed": true,
+    "medals": [
+     "bronze",
+     "silver"
+    ],
+    "outcome": "silver",
+    "seconds": 8
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {},
+    "characters": {
+     "o_kshema": "not built: stand-in body p_bhanu",
+     "s_archer": "not built: stand-in body arjuna"
+    },
+    "props": {
+     "straw_target_x5": "no model in the preview: a box",
+     "gourd_on_rope": "no model in the preview: a box",
+     "wooden_bird_target": "no model in the preview: a box"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_bird: eye"
+   ],
+   "prereqs": [
+    "start: ch01_school_of_arms counted as passed"
+   ],
+   "sim_s": 9,
+   "teleports": 2,
+   "skipped_km": 0,
+   "log": [
+    "[gap] characters o_kshema: not built: stand-in body p_bhanu",
+    "npc_o_kshema: character o_kshema not built, stand-in on p_bhanu",
+    "[gap] characters s_archer: not built: stand-in body arjuna",
+    "npc_s_archer: character s_archer not built, stand-in on arjuna",
+    "[gap] props straw_target_x5: no model in the preview: a box",
+    "arrow: straw straw_1",
+    "arrow: straw straw_2",
+    "arrow: straw straw_3",
+    "arrow: straw straw_1",
+    "arrow: straw straw_2",
+    "[gap] props gourd_on_rope: no model in the preview: a box",
+    "arrow: straw straw_1",
+    "arrow: straw straw_2",
+    "arrow: straw straw_3",
+    "arrow: straw straw_1",
+    "arrow: straw straw_2",
+    "arrow: straw straw_1",
+    "[gap] props wooden_bird_target: no model in the preview: a box",
+    "arrow: straw straw_1",
+    "talked to npc1"
+   ],
+   "seconds": 135
+  },
+  {
+   "id": "side_act_chariot_race",
+   "kind": "activity",
+   "chapter": null,
+   "title": "Chariot Race on the Arena Road",
+   "stages": 5,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/side_act_chariot_race_1_start.jpg",
+     "note": "started (direct (trigger enter_blip; not available: {\"type\":\"chapter_at_least\",\"value\":3} {\"type\":\"nishka_at_least\",\"value\":1})), stage line_up"
+    },
+    {
+     "file": "shots/side_act_chariot_race_2_mid.jpg",
+     "note": "stage race: skipping null"
+    },
+    {
+     "file": "shots/side_act_chariot_race_4_end.jpg",
+     "note": "passed: stage results - prize: talking to npc_o_arena_master"
+    }
+   ],
+   "load_s": 9,
+   "stage": "results",
+   "stages_reached": [
+    "entry",
+    "line_up",
+    "race",
+    "grooms",
+    "results"
+   ],
+   "objectives": [],
+   "why": "prize: talking to npc_o_arena_master",
+   "fails": [],
+   "start": "direct (trigger enter_blip; not available: {\"type\":\"chapter_at_least\",\"value\":3} {\"type\":\"nishka_at_least\",\"value\":1})",
+   "result": {
+    "missionId": "side_act_chariot_race",
+    "passed": true,
+    "medals": [
+     "first",
+     "clean_post",
+     "kind_whip",
+     "grooms_fast"
+    ],
+    "outcome": "won",
+    "seconds": 406
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_arena_road_start": "not built (tile t_09_08): flat stand-in ground",
+     "loc_arena_road_stand": "not built (tile t_09_08): flat stand-in ground",
+     "loc_arena_road_post": "not built (tile t_09_08): flat stand-in ground"
+    },
+    "characters": {
+     "o_arena_master": "not built: stand-in body o_bahu",
+     "o_ashu": "not built: stand-in body arjuna",
+     "s_sarathi": "not built: stand-in body kripa",
+     "a_townsman": "not built: stand-in body duryodhana",
+     "x_gandhara_groom": "not in the roster: stand-in body bhima"
+    },
+    "props": {},
+    "systems": {
+     "minigame:wheel_fitting": "minigame wheel_fitting: preview timing stand-in (stop the marker in the zone, best of 3)",
+     "race": "race: the rivals are timed (route length / their speed), the player wins by reaching each mark of the route first"
+    },
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_entry: bays"
+   ],
+   "prereqs": [
+    "start: cannot give {\"type\":\"chapter_at_least\",\"value\":3}",
+    "start: cannot give {\"type\":\"nishka_at_least\",\"value\":1}",
+    "start: cannot give {\"type\":\"chapter_at_least\",\"value\":3}",
+    "start: cannot give {\"type\":\"nishka_at_least\",\"value\":1}"
+   ],
+   "sim_s": 410,
+   "teleports": 3,
+   "skipped_km": 0,
+   "log": [
+    "[gap] places loc_arena_road_start: not built (tile t_09_08): flat stand-in ground",
+    "[gap] characters o_arena_master: not built: stand-in body o_bahu",
+    "npc_o_arena_master: character o_arena_master not built, stand-in on o_bahu",
+    "npc_o_arena_master: character o_arena_master not built, stand-in on o_bahu",
+    "[gap] characters o_ashu: not built: stand-in body arjuna",
+    "npc_o_ashu: character o_ashu not built, stand-in on arjuna",
+    "[gap] characters s_sarathi: not built: stand-in body kripa",
+    "npc_s_sarathi: character s_sarathi not built, stand-in on kripa",
+    "[gap] places loc_arena_road_stand: not built (tile t_09_08): flat stand-in ground",
+    "[gap] characters a_townsman: not built: stand-in body duryodhana",
+    "npc_a_townsman: character a_townsman not built, stand-in on duryodhana",
+    "[gap] systems minigame:wheel_fitting: minigame wheel_fitting: preview timing stand-in (stop the marker in the zone, best of 3)",
+    "minigame wheel_fitting: won (2 wins, 0 mistakes)",
+    "[gap] places loc_arena_road_post: not built (tile t_09_08): flat stand-in ground",
+    "[gap] systems race: race: the rivals are timed (route length / their speed), the player wins by reaching each mark of the route first",
+    "race over in 399.6 s: place 1",
+    "[gap] characters x_gandhara_groom: not in the roster: stand-in body bhima",
+    "npc_x_gandhara_groom: character x_gandhara_groom not built, stand-in on bhima",
+    "npc_x_gandhara_groom: character x_gandhara_groom not built, stand-in on bhima",
+    "talked to npc1"
+   ],
+   "seconds": 101
+  },
+  {
+   "id": "side_act_prayaschitta",
+   "kind": "activity",
+   "chapter": null,
+   "title": "Prayaschitta",
+   "stages": 10,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/side_act_prayaschitta_1_start.jpg",
+     "note": "started (direct (trigger enter_blip; not available: {\"type\":\"dharma_at_most\",\"value\":-21})), stage stand_in_water"
+    },
+    {
+     "file": "shots/side_act_prayaschitta_2_mid.jpg",
+     "note": "stage the_gift: pull_out: talking to npc_x_slipping_boy"
+    },
+    {
+     "file": "shots/side_act_prayaschitta_4_end.jpg",
+     "note": "passed: stage the_gift - skipping c_gift"
+    }
+   ],
+   "load_s": 20,
+   "stage": "the_gift",
+   "stages_reached": [
+    "the_priest",
+    "bathe",
+    "stand_in_water",
+    "the_current",
+    "the_gift"
+   ],
+   "objectives": [],
+   "why": "skipping c_gift",
+   "fails": [],
+   "start": "direct (trigger enter_blip; not available: {\"type\":\"dharma_at_most\",\"value\":-21})",
+   "result": {
+    "missionId": "side_act_prayaschitta",
+    "passed": true,
+    "medals": [
+     "still",
+     "quick_hands",
+     "gentle"
+    ],
+    "outcome": "tirtha",
+    "seconds": 41
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {},
+    "characters": {
+     "a_priest": "not built: stand-in body o_armoury_master",
+     "x_slipping_boy": "not in the roster: stand-in body yudhishthira",
+     "a_mendicant": "not built: stand-in body arjuna"
+    },
+    "props": {},
+    "systems": {},
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "approach: tirtha",
+    "c_gift: small"
+   ],
+   "prereqs": [
+    "start: cannot give {\"type\":\"dharma_at_most\",\"value\":-21}",
+    "start: cannot give {\"type\":\"dharma_at_most\",\"value\":-21}"
+   ],
+   "sim_s": 45,
+   "teleports": 3,
+   "skipped_km": 0,
+   "log": [
+    "[gap] characters a_priest: not built: stand-in body o_armoury_master",
+    "npc_a_priest: character a_priest not built, stand-in on o_armoury_master",
+    "npc_a_priest: character a_priest not built, stand-in on o_armoury_master",
+    "[gap] characters x_slipping_boy: not in the roster: stand-in body yudhishthira",
+    "npc_x_slipping_boy: character x_slipping_boy not built, stand-in on yudhishthira",
+    "talked to npc2",
+    "[gap] characters a_mendicant: not built: stand-in body arjuna",
+    "npc_a_mendicant: character a_mendicant not built, stand-in on arjuna",
+    "talked to npc1"
+   ],
+   "seconds": 123
+  },
+  {
+   "id": "side_act_wrestling_bout",
+   "kind": "activity",
+   "chapter": null,
+   "title": "Wrestling in the Sand Ring",
+   "stages": 8,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/side_act_wrestling_bout_1_start.jpg",
+     "note": "started (direct (trigger enter_blip; not available: {\"type\":\"chapter_at_least\",\"value\":2})), stage bout1"
+    },
+    {
+     "file": "shots/side_act_wrestling_bout_2_mid.jpg",
+     "note": "stage bout2: skipping c_go_on_1"
+    },
+    {
+     "file": "shots/side_act_wrestling_bout_4_end.jpg",
+     "note": "passed: stage done - purse: talking to npc_o_arena_master"
+    }
+   ],
+   "load_s": 31,
+   "stage": "done",
+   "stages_reached": [
+    "oil",
+    "bout1",
+    "go_on_1",
+    "bout2",
+    "go_on_2",
+    "bout3",
+    "tunnel",
+    "done"
+   ],
+   "objectives": [],
+   "why": "purse: talking to npc_o_arena_master",
+   "fails": [],
+   "start": "direct (trigger enter_blip; not available: {\"type\":\"chapter_at_least\",\"value\":2})",
+   "result": {
+    "missionId": "side_act_wrestling_bout",
+    "passed": true,
+    "medals": [
+     "three",
+     "never_pinned",
+     "tunnel_fast"
+    ],
+    "outcome": "champion",
+    "seconds": 12
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {},
+    "characters": {
+     "o_arena_master": "not built: stand-in body o_bahu",
+     "s_malla": "not built: stand-in body duryodhana",
+     "a_townsman": "not built: stand-in body duryodhana",
+     "x_arena_tough": "not in the roster: stand-in body o_bahu"
+    },
+    "props": {},
+    "systems": {
+     "minigame:wrestling": "minigame wrestling: preview timing stand-in (stop the marker in the zone, best of 3)"
+    },
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_go_on_1: go_on",
+    "c_go_on_2: go_on"
+   ],
+   "prereqs": [
+    "start: cannot give {\"type\":\"chapter_at_least\",\"value\":2}",
+    "start: cannot give {\"type\":\"chapter_at_least\",\"value\":2}"
+   ],
+   "sim_s": 16,
+   "teleports": 2,
+   "skipped_km": 0,
+   "log": [
+    "[gap] characters o_arena_master: not built: stand-in body o_bahu",
+    "npc_o_arena_master: character o_arena_master not built, stand-in on o_bahu",
+    "npc_o_arena_master: character o_arena_master not built, stand-in on o_bahu",
+    "[gap] characters s_malla: not built: stand-in body duryodhana",
+    "npc_s_malla: character s_malla not built, stand-in on duryodhana",
+    "[gap] characters a_townsman: not built: stand-in body duryodhana",
+    "npc_a_townsman: character a_townsman not built, stand-in on duryodhana",
+    "[gap] systems minigame:wrestling: minigame wrestling: preview timing stand-in (stop the marker in the zone, best of 3)",
+    "minigame wrestling: won (2 wins, 0 mistakes)",
+    "npc_s_malla: character s_malla not built, stand-in on duryodhana",
+    "minigame wrestling: won (2 wins, 0 mistakes)",
+    "npc_s_malla: character s_malla not built, stand-in on duryodhana",
+    "minigame wrestling: won (2 wins, 0 mistakes)",
+    "[gap] characters x_arena_tough: not in the roster: stand-in body o_bahu",
+    "npc_x_arena_tough: character x_arena_tough not built, stand-in on o_bahu",
+    "npc_x_arena_tough: character x_arena_tough not built, stand-in on o_bahu",
+    "talked to npc1"
+   ],
+   "seconds": 172
+  },
+  {
+   "id": "side_courier_palace",
+   "kind": "job",
+   "chapter": null,
+   "title": "Palagala: The Chamberlain's Word",
+   "stages": 8,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/side_courier_palace_1_start.jpg",
+     "note": "started (direct (trigger talk_to_npc)), stage learn_message"
+    },
+    {
+     "file": "shots/side_courier_palace_2_mid.jpg",
+     "note": "stage at_the_steps: waiting for the stage to end"
+    },
+    {
+     "file": "shots/side_courier_palace_4_end.jpg",
+     "note": "passed: stage return - skipping null"
+    }
+   ],
+   "load_s": 10,
+   "stage": "return",
+   "stages_reached": [
+    "learn_message",
+    "choose_route",
+    "travel_road",
+    "at_the_steps",
+    "deliver",
+    "tailed",
+    "return"
+   ],
+   "objectives": [],
+   "why": "skipping null",
+   "fails": [],
+   "start": "direct (trigger talk_to_npc)",
+   "result": {
+    "missionId": "side_courier_palace",
+    "passed": true,
+    "medals": [
+     "no_mistakes",
+     "true_word",
+     "half_time",
+     "no_blow_tout"
+    ],
+    "outcome": "honest",
+    "seconds": 9
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {},
+    "characters": {
+     "s_old_chamberlain": "not built: stand-in body kripa",
+     "a_merchant": "not built: stand-in body o_bahu",
+     "x_head_boatman": "not in the roster: stand-in body bhima",
+     "x_grain_tout": "not in the roster: stand-in body duryodhana"
+    },
+    "props": {},
+    "systems": {},
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "approach: royal_road",
+    "c_tempter: refuse"
+   ],
+   "prereqs": [
+    "start: ch01_school_of_arms counted as passed"
+   ],
+   "sim_s": 9,
+   "teleports": 3,
+   "skipped_km": 0,
+   "log": [
+    "[gap] characters s_old_chamberlain: not built: stand-in body kripa",
+    "npc_s_old_chamberlain: character s_old_chamberlain not built, stand-in on kripa",
+    "minigame recite_message: won (0 wins, 0 mistakes)",
+    "[gap] characters a_merchant: not built: stand-in body o_bahu",
+    "npc_a_merchant: character a_merchant not built, stand-in on o_bahu",
+    "[gap] characters x_head_boatman: not in the roster: stand-in body bhima",
+    "npc_x_head_boatman: character x_head_boatman not built, stand-in on bhima",
+    "minigame recite_message: won (0 wins, 0 mistakes)",
+    "[gap] characters x_grain_tout: not in the roster: stand-in body duryodhana",
+    "npc_x_grain_tout: character x_grain_tout not built, stand-in on duryodhana",
+    "minigame recite_message: won (0 wins, 0 mistakes)"
+   ],
+   "seconds": 150
+  },
+  {
+   "id": "side_job_gopa",
+   "kind": "job",
+   "chapter": null,
+   "title": "Gopa: A Day with the Herd",
+   "stages": 5,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/side_job_gopa_1_start.jpg",
+     "note": "started (direct (trigger talk_to_npc)), stage take_herd"
+    },
+    {
+     "file": "shots/side_job_gopa_2_mid.jpg",
+     "note": "stage dusk: watch: waiting"
+    },
+    {
+     "file": "shots/side_job_gopa_4_end.jpg",
+     "note": "passed: stage bring_in - count: talking to npc_x_herd_chief_vatsa"
+    }
+   ],
+   "load_s": 34,
+   "stage": "bring_in",
+   "stages_reached": [
+    "take_herd",
+    "graze",
+    "dusk",
+    "rustler",
+    "bring_in"
+   ],
+   "objectives": [],
+   "why": "count: talking to npc_x_herd_chief_vatsa",
+   "fails": [],
+   "start": "direct (trigger talk_to_npc)",
+   "result": {
+    "missionId": "side_job_gopa",
+    "passed": true,
+    "medals": [
+     "all_home",
+     "no_crop",
+     "rustler_fast"
+    ],
+    "outcome": "all_home",
+    "seconds": 646
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_kuru_goshtha": "not built (tile t_08_08): flat stand-in ground",
+     "loc_kuru_pasture": "not built (tile t_07_08): flat stand-in ground",
+     "loc_kuru_pasture_barley": "not built (tile t_07_08): flat stand-in ground"
+    },
+    "characters": {
+     "x_herd_chief_vatsa": "not in the roster: stand-in body o_bahu",
+     "wolf": "not built: stand-in body bhima",
+     "x_cattle_rustler": "not in the roster: stand-in body o_bahu"
+    },
+    "props": {
+     "cow_herd_x12": "no model in the preview: a box",
+     "cow_x2": "no model in the preview: a box"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {},
+   "choices": [],
+   "prereqs": [],
+   "sim_s": 646,
+   "teleports": 5,
+   "skipped_km": 0,
+   "log": [
+    "[gap] places loc_kuru_goshtha: not built (tile t_08_08): flat stand-in ground",
+    "[gap] characters x_herd_chief_vatsa: not in the roster: stand-in body o_bahu",
+    "npc_x_herd_chief_vatsa: character x_herd_chief_vatsa not built, stand-in on o_bahu",
+    "npc_x_herd_chief_vatsa: character x_herd_chief_vatsa not built, stand-in on o_bahu",
+    "[gap] props cow_herd_x12: no model in the preview: a box",
+    "[gap] places loc_kuru_pasture: not built (tile t_07_08): flat stand-in ground",
+    "[gap] places loc_kuru_pasture_barley: not built (tile t_07_08): flat stand-in ground",
+    "[gap] props cow_x2: no model in the preview: a box",
+    "[gap] characters wolf: not built: stand-in body bhima",
+    "npc_wolf: character wolf not built, stand-in on bhima",
+    "[gap] characters x_cattle_rustler: not in the roster: stand-in body o_bahu",
+    "npc_x_cattle_rustler: character x_cattle_rustler not built, stand-in on o_bahu",
+    "talked to npc1"
+   ],
+   "seconds": 110
+  }
+ ]
+}
