@@ -189,12 +189,7 @@
             "key": "m.ch08_the_nishada_king.f.seen",
             "en": "The robbers saw you and put their knives to the drivers' throats.",
             "hi": "लुटेरों ने तुम्हें देख लिया और गाड़ीवानों के गलों पर चाकू रख दिए।"
-          },
-          "warn_first": {
-            "key": "m.ch08_the_nishada_king.w.seen", "en": "Someone turned toward the pens. Stay still.",
-            "hi": "कोई बाड़ों की ओर मुड़ा। स्थिर रहो।"
-          },
-          "warn_seconds": 4
+          }
         }
       ],
       "next": "free_drivers"
@@ -243,12 +238,7 @@
             "key": "m.ch08_the_nishada_king.f.seen",
             "en": "The robbers saw you and put their knives to the drivers' throats.",
             "hi": "लुटेरों ने तुम्हें देख लिया और गाड़ीवानों के गलों पर चाकू रख दिए।"
-          },
-          "warn_first": {
-            "key": "m.ch08_the_nishada_king.w.seen", "en": "Someone turned toward the pens. Stay still.",
-            "hi": "कोई बाड़ों की ओर मुड़ा। स्थिर रहो।"
-          },
-          "warn_seconds": 4
+          }
         }
       ],
       "next": "robber_chief"
