@@ -348,7 +348,7 @@ export class CityLife extends TownLife {
       const dx = x - hx, dy = y - hy, d = R.hyp(dx, dy); if (d < least || d > (D.at === 'stall' ? wide : reach)) return -1e9;
       let c = 0; for (const m of this.live) { const e = R.hyp(this.wx(m.obj.position) - x, this.wy(m.obj.position) - y); if (e < 16) c += 1 - e / 16; }
       const a = (dx * fx - dy * fz) / d;                     // (north is -z)
-      if (now) return rnd(0, 0.5) + a * 0.55 - Math.abs(d - 17) / 40 - 0.45 * c;
+      if (now) return rnd(0, 0.4) + a * (this.market ? 0.8 : 0.6) - Math.abs(d - (this.market ? 15 : 17)) / (this.market ? 26 : 36) - (this.market ? 0.3 : 0.4) * c;
       // (q: a point of the net: so far on foot from the street before him, he is there soon)
       if (!q && post) q = post.q || (post.q = this.net.nearest(x, y, 11)); const w = q ? Math.min(this.farOf(q), 150) : d + 30; return rnd(0, 0.45) + a * (v > 3 ? 0.9 : 0.35) - Math.abs(w - (14 + v * 6)) / 45 - 0.35 * c;
     };
