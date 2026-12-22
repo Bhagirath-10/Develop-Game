@@ -110,7 +110,7 @@
    },
    "offset_m": [65, 0],
    "kind": "arena",
-   "chapters": [1, 1],
+   "chapters": [1, 2],
    "note": "Line of the measuring cord. [DESIGN]"
   },
   {
@@ -179,6 +179,7 @@
     "poi": "arena_road"
    },
    "offset_m": [0, 0],
+   "clear_radius_m": 40,
    "kind": "road",
    "chapters": [2, 2],
    "note": "Chariot race course. [DESIGN]"
@@ -193,6 +194,7 @@
     "poi": "arena_road"
    },
    "offset_m": [0, -260],
+   "clear_radius_m": 30,
    "kind": "road",
    "chapters": [2, 18],
    "note": "[DESIGN]"
@@ -207,9 +209,100 @@
     "poi": "arena_road"
    },
    "offset_m": [-45, 250],
+   "clear_radius_m": 30,
    "kind": "arena",
    "chapters": [2, 18],
    "note": "[DESIGN]"
+  },
+  {
+   "id": "loc_arena_road_track_n195",
+   "name": {
+    "en": "Arena road",
+    "hi": "रथ-दौड़ का मार्ग"
+   },
+   "at": {
+    "poi": "arena_road"
+   },
+   "offset_m": [0, 195],
+   "clear_radius_m": 35,
+   "kind": "road",
+   "chapters": [2, 18],
+   "note": "Keeps the race track free of houses (pipeline/tile_build.py location_clear_spots). [DESIGN]"
+  },
+  {
+   "id": "loc_arena_road_track_n130",
+   "name": {
+    "en": "Arena road",
+    "hi": "रथ-दौड़ का मार्ग"
+   },
+   "at": {
+    "poi": "arena_road"
+   },
+   "offset_m": [0, 130],
+   "clear_radius_m": 35,
+   "kind": "road",
+   "chapters": [2, 18],
+   "note": "Keeps the race track free of houses (pipeline/tile_build.py location_clear_spots). [DESIGN]"
+  },
+  {
+   "id": "loc_arena_road_track_n65",
+   "name": {
+    "en": "Arena road",
+    "hi": "रथ-दौड़ का मार्ग"
+   },
+   "at": {
+    "poi": "arena_road"
+   },
+   "offset_m": [0, 65],
+   "clear_radius_m": 35,
+   "kind": "road",
+   "chapters": [2, 18],
+   "note": "Keeps the race track free of houses (pipeline/tile_build.py location_clear_spots). [DESIGN]"
+  },
+  {
+   "id": "loc_arena_road_track_s65",
+   "name": {
+    "en": "Arena road",
+    "hi": "रथ-दौड़ का मार्ग"
+   },
+   "at": {
+    "poi": "arena_road"
+   },
+   "offset_m": [0, -65],
+   "clear_radius_m": 35,
+   "kind": "road",
+   "chapters": [2, 18],
+   "note": "Keeps the race track free of houses (pipeline/tile_build.py location_clear_spots). [DESIGN]"
+  },
+  {
+   "id": "loc_arena_road_track_s130",
+   "name": {
+    "en": "Arena road",
+    "hi": "रथ-दौड़ का मार्ग"
+   },
+   "at": {
+    "poi": "arena_road"
+   },
+   "offset_m": [0, -130],
+   "clear_radius_m": 35,
+   "kind": "road",
+   "chapters": [2, 18],
+   "note": "Keeps the race track free of houses (pipeline/tile_build.py location_clear_spots). [DESIGN]"
+  },
+  {
+   "id": "loc_arena_road_track_s195",
+   "name": {
+    "en": "Arena road",
+    "hi": "रथ-दौड़ का मार्ग"
+   },
+   "at": {
+    "poi": "arena_road"
+   },
+   "offset_m": [0, -195],
+   "clear_radius_m": 35,
+   "kind": "road",
+   "chapters": [2, 18],
+   "note": "Keeps the race track free of houses (pipeline/tile_build.py location_clear_spots). [DESIGN]"
   },
   {
    "id": "loc_arena_road_start",
@@ -221,6 +314,7 @@
     "poi": "arena_road"
    },
    "offset_m": [0, 260],
+   "clear_radius_m": 30,
    "kind": "road",
    "chapters": [2, 18],
    "note": "[DESIGN]"
@@ -381,8 +475,8 @@
   {
    "id": "loc_bhishma_division_slot_k",
    "name": {
-    "en": "Sainik's slot in Bhishma's division",
-    "hi": "भीष्म की सेना में स्थान"
+    "en": "Sainik's place in Bhishma's division",
+    "hi": "भीष्म की सेना में सैनिक का स्थान"
    },
    "at": {
     "settlement": "kaurava_camp"
@@ -729,7 +823,7 @@
    "id": "loc_ditch_drain",
    "name": {
     "en": "Old drain under the ditch",
-    "hi": "खाई के नीचे की नाली"
+    "hi": "खाई के नीचे की पुरानी नाली"
    },
    "at": {
     "settlement": "pandava_camp"
@@ -770,7 +864,7 @@
    "id": "loc_doab_relay",
    "name": {
     "en": "Courier relay station of the Doab",
-    "hi": "दोआब की डाक-चौकी"
+    "hi": "दोआब का दूत-पड़ाव"
    },
    "at": {
     "poi": "doab_relay"
@@ -964,7 +1058,7 @@
    "id": "loc_dwaraka_causeway",
    "name": {
     "en": "Low quarter and causeway",
-    "hi": "निचला मोहल्ला और सेतु"
+    "hi": "निचली बस्ती और सेतु"
    },
    "at": {
     "poi": "sea_gate"
@@ -1005,8 +1099,8 @@
   {
    "id": "loc_dwaraka_west_arrival",
    "name": {
-    "en": "Arrival at Dwaraka from the west road",
-    "hi": "द्वारका आगमन"
+    "en": "Dwaraka, from the west road",
+    "hi": "पश्चिमी मार्ग से द्वारका"
    },
    "at": {
     "poi": "west_arrival"
@@ -1184,7 +1278,7 @@
    "id": "loc_field_arrow_carts_k",
    "name": {
     "en": "Kaurava arrow carts",
-    "hi": "कौरवों के बाण-रथ"
+    "hi": "कौरवों की बाण-गाड़ियाँ"
    },
    "at": {
     "settlement": "kaurava_camp"
@@ -1198,7 +1292,7 @@
    "id": "loc_field_arrow_carts_p",
    "name": {
     "en": "Pandava arrow carts",
-    "hi": "पांडवों के बाण-रथ"
+    "hi": "पांडवों की बाण-गाड़ियाँ"
    },
    "at": {
     "settlement": "pandava_camp"
@@ -1338,7 +1432,7 @@
    "id": "loc_gandhara_horse_k",
    "name": {
     "en": "Gandhara horse",
-    "hi": "गांधार अश्वसेना"
+    "hi": "गांधार के घुड़सवार"
    },
    "at": {
     "settlement": "kaurava_camp"
@@ -1361,6 +1455,20 @@
    "kind": "stable",
    "chapters": [2, 6],
    "note": "Stables of Shakuni's horsemen in the Gandhara lane. [DESIGN]"
+  },
+  {
+   "id": "loc_gandhara_stable_yard",
+   "name": {
+    "en": "Gandhara stable yard",
+    "hi": "गांधार अश्वशाला का आँगन"
+   },
+   "at": {
+    "poi": "raja_nivesana"
+   },
+   "offset_m": [-256, -38],
+   "kind": "stable",
+   "chapters": [2, 6],
+   "note": "Open yard before the Gandhara stables: the second groom keeps watch here (ch02 race for Anga). [DESIGN]"
   },
   {
    "id": "loc_gandhari_inner_room",
@@ -1412,10 +1520,10 @@
    "at": {
     "poi": "hastina_steps"
    },
-   "offset_m": [0, 40],
+   "offset_m": [-32, 40],
    "kind": "river",
    "chapters": [1, 18],
-   "note": "Head boatman's end of the steps (side_courier_palace). Same steps as loc_hastina_steps. [DESIGN]"
+   "note": "Moved onto dry ground (the point lay in the river, waist-deep; wave 8). Head boatman's end of the steps (side_courier_palace). Same steps as loc_hastina_steps. [DESIGN]"
   },
   {
    "id": "loc_ganga_far_landing",
@@ -1481,10 +1589,10 @@
    "at": {
     "poi": "hastina_ferry"
    },
-   "offset_m": [120, -300],
+   "offset_m": [154, -300],
    "kind": "river",
    "chapters": [1, 18],
-   "note": "About 300 m downstream. [DESIGN]"
+   "note": "Moved onto dry ground (the point lay in the river, waist-deep; wave 8). About 300 m downstream. [DESIGN]"
   },
   {
    "id": "loc_gangadvara_forest",
@@ -1668,7 +1776,7 @@
    "id": "loc_hall_crystal_floor",
    "name": {
     "en": "The crystal floor",
-    "hi": "स्फटिक का फर्श"
+    "hi": "स्फटिक का फ़र्श"
    },
    "at": {
     "poi": "maya_sabha"
@@ -1682,7 +1790,7 @@
    "id": "loc_hall_lotus_pool",
    "name": {
     "en": "Lotus pool that seems a floor",
-    "hi": "कमल-ताल जो फर्श लगता है"
+    "hi": "कमल-ताल जो फ़र्श लगता है"
    },
    "at": {
     "poi": "maya_sabha"
@@ -1757,10 +1865,10 @@
    "at": {
     "poi": "hastina_ferry"
    },
-   "offset_m": [0, 0],
+   "offset_m": [-116, 0],
    "kind": "ford",
    "chapters": [1, 18],
-   "note": "Ferry landing; kind ford = any river crossing."
+   "note": "Moved onto dry ground (the point lay in the river, waist-deep; wave 8). Ferry landing; kind ford = any river crossing."
   },
   {
    "id": "loc_hastina_ghat",
@@ -1799,10 +1907,10 @@
    "at": {
     "poi": "hastina_steps"
    },
-   "offset_m": [0, 0],
+   "offset_m": [-26, 0],
    "kind": "river",
    "chapters": [1, 18],
-   "note": "[DESIGN]"
+   "note": "Moved onto dry ground (the point lay in the river, waist-deep; wave 8). [DESIGN]"
   },
   {
    "id": "loc_hastinapura",
@@ -1850,7 +1958,7 @@
    "id": "loc_hastinapura_sura_house",
    "name": {
     "en": "Sura house of the market quarter",
-    "hi": "मदिरालय"
+    "hi": "बाज़ार का सुरा-घर"
    },
    "at": {
     "settlement": "hastinapura"
@@ -2002,7 +2110,7 @@
    "id": "loc_ip_race_line",
    "name": {
     "en": "Race line before the moat gate",
-    "hi": "दौड़ की रेखा"
+    "hi": "खाई-द्वार के आगे दौड़ की रेखा"
    },
    "at": {
     "poi": "ip_moat"
@@ -2037,7 +2145,7 @@
    },
    "offset_m": [-250, -100],
    "kind": "road",
-   "chapters": [8, 8],
+   "chapters": [6, 8],
    "note": "From the moat gate to the Hall of Maya. [DESIGN]"
   },
   {
@@ -2134,7 +2242,7 @@
    },
    "offset_m": [60, -60],
    "kind": "shop",
-   "chapters": [5, 5],
+   "chapters": [3, 5],
    "note": "[DESIGN]"
   },
   {
@@ -2161,7 +2269,7 @@
    },
    "offset_m": [-160, 160],
    "kind": "road",
-   "chapters": [3, 3],
+   "chapters": [3, 5],
    "note": "Inside the north-west gate. [DESIGN]"
   },
   {
@@ -2175,7 +2283,7 @@
    },
    "offset_m": [-110, 90],
    "kind": "other",
-   "chapters": [3, 3],
+   "chapters": [3, 5],
    "note": "[DESIGN]"
   },
   {
@@ -2264,8 +2372,8 @@
   {
    "id": "loc_karna_krishna_halt",
    "name": {
-    "en": "Milestone where Krishna's chariot stops",
-    "hi": "मील का पत्थर"
+    "en": "Where Krishna's chariot stops",
+    "hi": "जहाँ श्रीकृष्ण का रथ रुकता है"
    },
    "at": {
     "settlement": "varanavata"
@@ -2481,7 +2589,7 @@
    },
    "offset_m": [110, -50],
    "kind": "ford",
-   "chapters": [13, 13],
+   "chapters": [6, 13],
    "note": "Below the overlook. [DESIGN]"
   },
   {
@@ -2661,7 +2769,7 @@
    },
    "offset_m": [20, -15],
    "kind": "house",
-   "chapters": [14, 14],
+   "chapters": [8, 14],
    "note": "[DESIGN]"
   },
   {
@@ -3142,7 +3250,7 @@
    "id": "loc_naga_horse_p",
    "name": {
     "en": "Naga horse of Iravan",
-    "hi": "इरावान की नाग-अश्वसेना"
+    "hi": "इरावान के नाग घुड़सवार"
    },
    "at": {
     "settlement": "pandava_camp"
@@ -3406,7 +3514,7 @@
    "id": "loc_pashupati_festival",
    "name": {
     "en": "Festival ground of Varanavata",
-    "hi": "उत्सव का मैदान"
+    "hi": "वारणावत का उत्सव-मैदान"
    },
    "at": {
     "poi": "pashupati_festival"
@@ -3657,7 +3765,7 @@
    "id": "loc_relay_station_kj",
    "name": {
     "en": "Courier relay of Kurujangala",
-    "hi": "कुरुजांगल की डाक-चौकी"
+    "hi": "कुरुजांगल का दूत-पड़ाव"
    },
    "at": {
     "poi": "relay_station_kj"
@@ -4183,14 +4291,14 @@
    "id": "loc_suta_quarter",
    "name": {
     "en": "Sutas' quarter",
-    "hi": "सूतों का मोहल्ला"
+    "hi": "सूतों की बस्ती"
    },
    "at": {
     "settlement": "hastinapura"
    },
    "offset_m": [310, -320],
    "kind": "house",
-   "chapters": [2, 13],
+   "chapters": [1, 13],
    "note": "Charioteer-bards' quarter between the royal stables and the arena. [DESIGN]"
   },
   {
@@ -4349,7 +4457,7 @@
    "id": "loc_upaplavya_parade_ground",
    "name": {
     "en": "Drill ground of Upaplavya",
-    "hi": "उपप्लव्य का कवायद-मैदान"
+    "hi": "उपप्लव्य का अभ्यास-मैदान"
    },
    "at": {
     "settlement": "upaplavya"
@@ -4615,7 +4723,7 @@
    "id": "loc_virata_sura_house",
    "name": {
     "en": "Sura house by the horse market",
-    "hi": "घोड़ा-मंडी के पास मदिरालय"
+    "hi": "घोड़ों के बाज़ार का सुरा-घर"
    },
    "at": {
     "settlement": "viratanagara"
@@ -4713,7 +4821,7 @@
    "id": "loc_west_road_relay",
    "name": {
     "en": "Relay station on the west road",
-    "hi": "पश्चिमी मार्ग की डाक-चौकी"
+    "hi": "पश्चिमी मार्ग का दूत-पड़ाव"
    },
    "at": {
     "poi": "west_gate"
