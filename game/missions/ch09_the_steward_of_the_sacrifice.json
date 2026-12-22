@@ -159,8 +159,8 @@
           "type": "wait",
           "hud": {
             "key": "m.ch09_the_steward_of_the_sacrifice.o.count_pots",
-            "en": "Count the rice pots and the ghee jars. One jar of ghee is missing from last night.",
-            "hi": "चावल के बर्तन और घी के घड़े गिनो। कल रात का एक घी का घड़ा कम है।"
+            "en": "Count the rice pots and ghee jars.",
+            "hi": "चावल के बर्तन और घी के घड़े गिनो।"
           },
           "location": "loc_cook_lines_ip",
           "radius_m": 5,
@@ -193,8 +193,8 @@
           "type": "follow",
           "hud": {
             "key": "m.ch09_the_steward_of_the_sacrifice.o.tail_cook",
-            "en": "The head cook slips away with a covered jar. Follow him to see where the ghee goes, and do not let him see you.",
-            "hi": "मुख्य रसोइया एक ढका घड़ा लेकर चुपके से निकलता है। उसके पीछे जाओ और देखो कि घी कहाँ जाता है; उसे तुम्हें देखने मत देना।"
+            "en": "Follow the cook. Do not be seen.",
+            "hi": "रसोइए का पीछा करो। दिखो मत।"
           },
           "target": "npc_x_head_cook",
           "location": "loc_rajasuya_gate",
@@ -261,8 +261,8 @@
           "type": "watch_cutscene",
           "hud": {
             "key": "m.ch09_the_steward_of_the_sacrifice.o.watch_gate",
-            "en": "At the kings' gate a boy with an empty cart is waiting for the jar.",
-            "hi": "राजाओं के द्वार पर एक खाली गाड़ी लिए लड़का घड़े की राह देख रहा है।"
+            "en": "A boy waits at the gate.",
+            "hi": "द्वार पर एक लड़का राह देख रहा है।"
           },
           "params": {
             "conversation": "c_gate"

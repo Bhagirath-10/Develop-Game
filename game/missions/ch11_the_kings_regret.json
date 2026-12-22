@@ -128,8 +128,8 @@
           "type": "follow",
           "hud": {
             "key": "m.ch11_the_kings_regret.o.tail",
-            "en": "Kanaka leaves the palace in a hurry. Follow him through the market, not too close.",
-            "hi": "कनक जल्दी में महल से निकला है। बाज़ार से होकर उसके पीछे चलो, बहुत पास नहीं।"
+            "en": "Follow Kanaka, not too close.",
+            "hi": "कनक के पीछे चलो, बहुत पास नहीं।"
           },
           "target": "npc_o_kanaka",
           "location": "loc_shakuni_house",
@@ -343,8 +343,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch11_the_kings_regret.o.goads",
-            "en": "Before dawn, slip into the royal stables and hide the drivers' goads (3).",
-            "hi": "भोर से पहले राजकीय अस्तबल में घुसकर सारथियों के अंकुश छिपा दो (3)।"
+            "en": "Hide the drivers' goads (3).",
+            "hi": "सारथियों के अंकुश छिपाओ (3)।"
           },
           "target": "obj_drivers_goad",
           "count": 3,

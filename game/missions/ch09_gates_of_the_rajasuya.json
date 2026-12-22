@@ -95,8 +95,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch09_gates_of_the_rajasuya.o.lead_elephants",
-            "en": "Lead the six tribute elephants through the crowd to the elephant lines by the Yamuna.",
-            "hi": "छह कर-हाथियों को भीड़ के बीच से यमुना किनारे हाथियों की पंक्ति तक ले चलो।"
+            "en": "Lead the elephants to their lines.",
+            "hi": "हाथियों को उनकी कतार तक ले चलो।"
           },
           "target": "obj_tribute_elephants",
           "location": "loc_elephant_lines",
@@ -214,8 +214,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch09_gates_of_the_rajasuya.o.catch_thief",
-            "en": "Catch the thief in the grey cloth before he is lost in the crowd.",
-            "hi": "धूसर कपड़े वाले चोर को भीड़ में खो जाने से पहले पकड़ो।"
+            "en": "Catch the thief in grey!",
+            "hi": "भूरे कपड़े वाले चोर को पकड़ो!"
           },
           "target": "npc_x_gate_cutpurse",
           "count": 1,

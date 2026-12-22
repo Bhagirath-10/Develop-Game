@@ -107,8 +107,8 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch10_the_pale_prince.o.reach_window",
-            "en": "Shakuni leaves for his own house with Kanaka. Get under his window unseen.",
-            "hi": "शकुनि कनक के साथ अपने घर जाता है। बिना दिखे उसकी खिड़की के नीचे पहुँचो।"
+            "en": "Get under Shakuni's window unseen.",
+            "hi": "छिपकर शकुनि की खिड़की तक जाओ।"
           },
           "location": "loc_shakuni_house_window",
           "radius_m": 3,

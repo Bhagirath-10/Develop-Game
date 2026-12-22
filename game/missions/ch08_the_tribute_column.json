@@ -115,7 +115,7 @@
         { "do": "play_dialogue", "conversation": "c_short_oxen" }
       ],
       "objectives": [
-        { "id": "ride_fair", "type": "go_to", "hud": { "key": "m.ch08_the_tribute_column.o.fair", "en": "Ride ahead to the cattle fair of the Kurujangala. The column is four oxen short.", "hi": "आगे कुरुजांगल के पशु-मेले तक जाओ। काफ़िले में चार बैल कम हैं।" }, "params": { "cut_to_m": 150 }, "location": "loc_cattle_fair", "radius_m": 20 },
+        { "id": "ride_fair", "type": "go_to", "hud": { "key": "m.ch08_the_tribute_column.o.fair", "en": "Ride to the cattle fair for oxen.", "hi": "बैलों के लिए पशु-मेले जाओ।" }, "params": { "cut_to_m": 150 }, "location": "loc_cattle_fair", "radius_m": 20 },
         { "id": "oxen_deal", "type": "choose", "hud": { "key": "m.ch08_the_tribute_column.o.oxen", "en": "Get four oxen from the herdsman.", "hi": "चरवाहे से चार बैल लो।" }, "target": "npc_s_gopa", "params": { "conversation": "c_oxen" } }
       ],
       "next": "the_ford"

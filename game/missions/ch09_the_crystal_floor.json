@@ -148,8 +148,8 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch09_the_crystal_floor.o.drive_home",
-            "en": "Drive the prince and his uncle home to Hastinapura by the king's road.",
-            "hi": "राजकुमार और उसके मामा को राजमार्ग से हस्तिनापुर घर ले चलो।"
+            "en": "Drive the prince home.",
+            "hi": "राजकुमार को घर ले चलो।"
           },
           "target": "obj_kuru_chariot",
           "location": "loc_hastinapura",

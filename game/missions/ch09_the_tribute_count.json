@@ -124,8 +124,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch09_the_tribute_count.o.round_up",
-            "en": "The drums frightened the Kamboja horses. Run them down and turn them back to the paddock (6).",
-            "hi": "ढोल से कम्बोज घोड़े डर गए। उनका पीछा करो और उन्हें बाड़े में लौटाओ (6)।"
+            "en": "Turn the horses back to the paddock (6).",
+            "hi": "घोड़ों को बाड़े में लौटाओ (6)।"
           },
           "target": "obj_kamboja_horses",
           "count": 6,

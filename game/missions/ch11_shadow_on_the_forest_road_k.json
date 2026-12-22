@@ -221,8 +221,8 @@
           "type": "follow",
           "hud": {
             "key": "m.ch11_shadow_on_the_forest_road_k.o.keep_distance",
-            "en": "Follow the exiles' column from far behind. Stay out of sight of their rear guard.",
-            "hi": "निर्वासितों की टोली के पीछे दूर से चलो। उनके पिछले रक्षक की नज़र से बचे रहो।"
+            "en": "Follow far behind. Stay out of sight.",
+            "hi": "बहुत पीछे चलो। नज़र से बचो।"
           },
           "target": "obj_exile_carts",
           "location": "loc_pramana_banyan",
@@ -389,8 +389,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch11_shadow_on_the_forest_road_k.o.to_tree",
-            "en": "Three days later. Get ahead of the carts and climb the old sal tree above the Kamyaka road.",
-            "hi": "तीन दिन बाद। गाड़ियों से आगे निकलकर काम्यक मार्ग के ऊपर पुराने साल वृक्ष पर चढ़ जाओ।"
+            "en": "Climb the old sal tree by the road.",
+            "hi": "राह के पुराने साल पेड़ पर चढ़ो।"
           },
           "location": "loc_kamyaka_watch_tree",
           "radius_m": 4,
@@ -434,8 +434,8 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch11_shadow_on_the_forest_road_k.o.get_down",
-            "en": "The clan scatters into the trees, one of them straight at your tree. Get down and away unseen.",
-            "hi": "वंश के लोग पेड़ों में बिखर रहे हैं, एक सीधा तुम्हारे पेड़ की ओर। नीचे उतरो और बिना दिखे निकल जाओ।"
+            "en": "Get down and away unseen.",
+            "hi": "छिपकर उतरो और निकलो।"
           },
           "location": "loc_kamyaka_forest_road",
           "radius_m": 30,

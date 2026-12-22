@@ -64,8 +64,8 @@
           "id": "work", "type": "wait",
           "hud": {
             "key": "m.ch11_the_kings_regret.o.work",
-            "en": "Oil and braid the ladies' hair while the king's council talks behind the screen.",
-            "hi": "जब तक परदे के पीछे राजा की सभा बात करती है, सखियों के बालों में तेल लगाओ और चोटी गूँथो।"
+            "en": "Braid the ladies' hair and listen.",
+            "hi": "स्त्रियों के बाल गूँथो और सुनो।"
           },
           "params": { "seconds": 40, "activity": "dress_hair", "listen_meter": true }
         },
@@ -137,8 +137,8 @@
           "id": "creep", "type": "reach_unseen",
           "hud": {
             "key": "m.ch11_the_kings_regret.o.creep",
-            "en": "Night. Slip past the palace guards to the curtain of the king's chamber.",
-            "hi": "रात। महल के पहरेदारों से बचकर राजा के कक्ष के परदे तक पहुँचो।"
+            "en": "Slip past the guards to the king's curtain.",
+            "hi": "पहरेदारों से बचकर राजा के पर्दे तक जाओ।"
           },
           "location": "loc_kings_chamber", "radius_m": 4,
           "params": {

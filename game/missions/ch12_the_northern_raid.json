@@ -350,8 +350,8 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch12_the_northern_raid.o.home",
-            "en": "Drive Karna home toward Hastinapura, behind the herds that are going back to Matsya.",
-            "hi": "कर्ण को हस्तिनापुर की ओर ले चलो, मत्स्य लौट रहे झुंडों के पीछे।"
+            "en": "Drive Karna home behind the herds.",
+            "hi": "झुंडों के पीछे कर्ण को घर ले चलो।"
           },
           "location": "loc_kuru_camp_matsya",
           "radius_m": 30,

@@ -217,8 +217,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch10_the_eve_of_the_game.o.see_board",
-            "en": "Lean out and see where the board is laid and the seats are set.",
-            "hi": "झुककर देखो कि बिसात कहाँ बिछी है और आसन कहाँ लगे हैं।"
+            "en": "Lean out and see the board.",
+            "hi": "झुककर चौसर देखो।"
           },
           "optional": true,
           "location": "loc_sabha_women_gallery",
@@ -230,8 +230,8 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch10_the_eve_of_the_game.o.get_out",
-            "en": "Kanaka is coming up the gallery stairs. Get out and back to Vidura's house unseen.",
-            "hi": "कनक दीर्घा की सीढ़ियाँ चढ़ रहा है। बिना दिखे बाहर निकलो और विदुर के घर लौटो।"
+            "en": "Get back to Vidura's house unseen.",
+            "hi": "छिपकर विदुर के घर लौटो।"
           },
           "location": "loc_vidura_house",
           "radius_m": 4,

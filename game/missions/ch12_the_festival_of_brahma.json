@@ -196,8 +196,8 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch12_the_festival_of_brahma.o.meet",
-            "en": "At dusk, go down to the Banganga ford where Bahu's runner waits. No one from the city may see you meet him.",
-            "hi": "साँझ को बाणगंगा घाट पर जाओ जहाँ बाहु का हरकारा प्रतीक्षा कर रहा है। नगर का कोई तुम्हें उससे मिलते न देखे।"
+            "en": "Meet Bahu's runner at the ford, unseen.",
+            "hi": "घाट पर बाहु के हरकारे से छिपकर मिलो।"
           },
           "location": "loc_banganga_ford",
           "radius_m": 8,
@@ -301,8 +301,8 @@
           "type": "talk_to",
           "hud": {
             "key": "m.ch12_the_festival_of_brahma.o.drunks",
-            "en": "Calm the drunk farmers pushing at the ring rope before a fight starts (4).",
-            "hi": "झगड़ा शुरू होने से पहले अखाड़े की रस्सी पर धक्के दे रहे नशे में धुत किसानों को शांत करो (4)।"
+            "en": "Calm the drunks at the ring rope (4).",
+            "hi": "अखाड़े की रस्सी पर शराबियों को शांत करो (4)।"
           },
           "target": "npc_a_drinker",
           "count": 4,

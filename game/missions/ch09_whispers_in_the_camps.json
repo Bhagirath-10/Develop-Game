@@ -241,8 +241,8 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch09_whispers_in_the_camps.o.lose_kanaka",
-            "en": "Shakuni's man is on the lane. Get back to Vidura without him seeing where you go.",
-            "hi": "शकुनि का आदमी गली में है। उसके देखे बिना विदुर के पास लौटो।"
+            "en": "Get back to Vidura. Kanaka must not see.",
+            "hi": "विदुर तक लौटो। कनक न देखे।"
           },
           "location": "loc_vidura_lodging_ip",
           "radius_m": 4,

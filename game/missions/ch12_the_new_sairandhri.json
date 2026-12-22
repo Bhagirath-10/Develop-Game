@@ -302,8 +302,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch12_the_new_sairandhri.o.to_palace",
-            "en": "Go to the women's gate of the palace and ask for the chamberlain.",
-            "hi": "महल के रनिवास-द्वार पर जाकर कंचुकी को पूछो।"
+            "en": "Ask for the chamberlain at the women's gate.",
+            "hi": "स्त्रियों के द्वार पर प्रबंधक को पूछो।"
           },
           "location": "loc_sudeshna_quarters",
           "radius_m": 6
@@ -375,8 +375,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch12_the_new_sairandhri.o.find",
-            "en": "Kanaka is at the sura house, buying drinks for palace grooms. Go there.",
-            "hi": "कनक मदिरालय में महल के साईसों को मदिरा पिला रहा है। वहाँ जाओ।"
+            "en": "Find Kanaka at the sura house.",
+            "hi": "सुरा-घर में कनक को ढूँढो।"
           },
           "params": { "cut_to_m": 150 },
           "location": "loc_virata_sura_house",
@@ -399,8 +399,8 @@
           "type": "follow",
           "hud": {
             "key": "m.ch12_the_new_sairandhri.o.see_off",
-            "en": "Follow Kanaka at a distance and make sure he leaves by the east gate.",
-            "hi": "दूर से कनक के पीछे चलो और देखो कि वह पूर्वी द्वार से निकल जाए।"
+            "en": "See Kanaka out by the east gate.",
+            "hi": "देखो कनक पूर्वी द्वार से जाए।"
           },
           "target": "npc_o_kanaka",
           "location": "loc_virata_east_gate",

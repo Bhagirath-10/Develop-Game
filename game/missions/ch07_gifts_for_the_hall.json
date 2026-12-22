@@ -85,7 +85,7 @@
       ],
       "objectives": [
         { "id": "drive_ip", "type": "drive_chariot", "hud": { "key": "m.ch07_gifts_for_the_hall.o.drive", "en": "Drive the gifts to Indraprastha by the king's road.", "hi": "भेंट को राजमार्ग से इंद्रप्रस्थ ले चलो।" }, "target": "obj_gift_chariot", "location": "loc_indraprastha", "radius_m": 40, "params": { "road": "road_hastina_indraprastha", "cargo": "fragile", "count_breaks_in": "broken_jars", "cut_to_m": 300 } },
-        { "id": "help_carter", "type": "go_to", "optional": true, "hud": { "key": "m.ch07_gifts_for_the_hall.o.carter", "en": "A farmer's cart has lost a wheel near Varanavata. Stop and help (optional).", "hi": "वारणावत के पास एक किसान की गाड़ी का पहिया निकल गया है। रुककर मदद करो (ऐच्छिक)।" }, "location": "loc_varanavata", "radius_m": 20, "params": { "event": "cart_wheel_off", "costs_time_s": 40 } }
+        { "id": "help_carter", "type": "go_to", "optional": true, "hud": { "key": "m.ch07_gifts_for_the_hall.o.carter", "en": "Help the farmer fix his wheel (optional).", "hi": "किसान का पहिया ठीक करो (वैकल्पिक)।" }, "location": "loc_varanavata", "radius_m": 20, "params": { "event": "cart_wheel_off", "costs_time_s": 40 } }
       ],
       "on_exit": [ { "do": "stop_timer", "timer": "road_fast" } ],
       "next": "road_thieves"

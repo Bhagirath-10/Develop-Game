@@ -108,8 +108,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch11_the_armour_and_the_earrings.o.to_house",
-            "en": "Go to Karna's house before dawn. He sent for you in the night.",
-            "hi": "भोर से पहले कर्ण के घर जाओ। उन्होंने रात में तुम्हें बुलाया था।"
+            "en": "Go to Karna's house before dawn.",
+            "hi": "भोर से पहले कर्ण के घर जाओ।"
           },
           "location": "loc_karna_house",
           "radius_m": 5
@@ -182,8 +182,8 @@
           "type": "talk_to",
           "hud": {
             "key": "m.ch11_the_armour_and_the_earrings.o.line",
-            "en": "The steps are full of people who come to ask him for gifts. Put them in a line along the wall (5).",
-            "hi": "सीढ़ियाँ उन लोगों से भरी हैं जो उनसे दान माँगने आए हैं। उन्हें दीवार के साथ पंक्ति में लगाओ (5)।"
+            "en": "Line up the askers by the wall (5).",
+            "hi": "माँगने वालों को दीवार के साथ कतार में लगाओ (5)।"
           },
           "target": "npc_a_mendicant",
           "count": 5,
@@ -214,8 +214,8 @@
           "type": "defend",
           "hud": {
             "key": "m.ch11_the_armour_and_the_earrings.o.hold_back",
-            "en": "Karna stands in the water until noon. Keep the crowd behind the line so no one falls into the river (90 s).",
-            "hi": "कर्ण दोपहर तक जल में खड़े हैं। भीड़ को रेखा के पीछे रखो ताकि कोई नदी में न गिरे (90 से.)।"
+            "en": "Keep the crowd back from the river (90 s).",
+            "hi": "भीड़ को नदी से पीछे रखो (90 से)।"
           },
           "target": "npc_karna",
           "time_limit_s": 90,
@@ -229,8 +229,8 @@
           "type": "deliver",
           "hud": {
             "key": "m.ch11_the_armour_and_the_earrings.o.gifts",
-            "en": "Optional: carry Karna's gifts of cloth to the old women at the end of the line.",
-            "hi": "वैकल्पिक: कर्ण के दान के वस्त्र पंक्ति के अंत में बैठी बूढ़ी स्त्रियों तक पहुँचाओ।"
+            "en": "Carry cloth to the old women (optional).",
+            "hi": "बूढ़ी स्त्रियों तक कपड़ा ले जाओ (वैकल्पिक)।"
           },
           "target": "item_gift_cloth",
           "location": "loc_hastina_steps",
@@ -315,8 +315,8 @@
           "type": "watch_cutscene",
           "hud": {
             "key": "m.ch11_the_armour_and_the_earrings.o.asked",
-            "en": "A tall brahmin walks down the steps through the line, as if it were not there.",
-            "hi": "एक लंबा ब्राह्मण पंक्ति के बीच से सीढ़ियाँ उतरता है, जैसे पंक्ति हो ही नहीं।"
+            "en": "A tall brahmin comes down the steps.",
+            "hi": "एक लंबा ब्राह्मण सीढ़ियाँ उतरता है।"
           },
           "show_blip": false,
           "params": {
@@ -396,8 +396,8 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch11_the_armour_and_the_earrings.o.drive_home",
-            "en": "Drive Karna home, gently. He says he is not hurt. He is very pale.",
-            "hi": "कर्ण को धीरे-धीरे घर ले चलो। वे कहते हैं उन्हें चोट नहीं लगी। वे बहुत पीले हैं।"
+            "en": "Drive Karna home, gently.",
+            "hi": "कर्ण को धीरे से घर ले चलो।"
           },
           "target": "obj_karna_chariot",
           "location": "loc_karna_house",

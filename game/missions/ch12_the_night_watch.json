@@ -125,8 +125,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch12_the_night_watch.o.posts",
-            "en": "First watch. Walk the palace rounds and trim the lamps at the four posts (4).",
-            "hi": "पहला पहर। महल का चक्कर लगाओ और चारों चौकियों के दीये ठीक करो (4)।"
+            "en": "Trim the lamps at the four posts (4).",
+            "hi": "चारों चौकियों के दीपक ठीक करो (4)।"
           },
           "target": "obj_watch_post",
           "count": 4,
@@ -167,8 +167,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch12_the_night_watch.o.noise",
-            "en": "Second watch. A sound like a falling beam from the dancing hall. Go and look.",
-            "hi": "दूसरा पहर। नृत्यशाला से गिरती शहतीर जैसी आवाज़। जाकर देखो।"
+            "en": "A crash in the dancing hall. Go!",
+            "hi": "नृत्यशाला में धमाका। जाओ!"
           },
           "location": "loc_dance_hall",
           "radius_m": 6,
@@ -296,8 +296,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch12_the_night_watch.o.hold",
-            "en": "Stand in the gate and knock down the kinsmen who come at you, without killing (3).",
-            "hi": "द्वार में खड़े होकर तुम पर आने वाले संबंधियों को बिना मारे गिराओ (3)।"
+            "en": "Hold the gate. Kill no one (3).",
+            "hi": "द्वार थामो। किसी को मत मारो (3)।"
           },
           "target": "npc_x_kichaka_kinsman",
           "count": 3,
@@ -318,8 +318,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch12_the_night_watch.o.kitchen",
-            "en": "Run to the kitchen court and wake the big cook. He is the strongest man in the palace.",
-            "hi": "रसोई के आँगन तक दौड़ो और बड़े रसोइए को जगाओ। वह महल का सबसे बलवान आदमी है।"
+            "en": "Wake the big cook in the kitchen.",
+            "hi": "रसोई में बड़े रसोइए को जगाओ।"
           },
           "location": "loc_virata_kitchen",
           "radius_m": 8
@@ -373,8 +373,8 @@
           "type": "follow",
           "hud": {
             "key": "m.ch12_the_night_watch.o.follow_bier",
-            "en": "Follow the kinsmen's torches out of the west gate toward the cremation ground. Not too close.",
-            "hi": "संबंधियों की मशालों के पीछे पश्चिमी द्वार से श्मशान की ओर चलो। बहुत पास नहीं।"
+            "en": "Follow the torches. Not too close.",
+            "hi": "मशालों के पीछे चलो। बहुत पास नहीं।"
           },
           "target": "obj_bier",
           "location": "loc_virata_shmashana",
@@ -466,8 +466,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch12_the_night_watch.o.other_road",
-            "en": "Walk her back to the city by the other road, ahead of the crowd that is coming to see.",
-            "hi": "उसे दूसरे रास्ते से नगर वापस ले चलो, देखने आ रही भीड़ से आगे।"
+            "en": "Walk her home by the other road.",
+            "hi": "उसे दूसरी राह से घर ले चलो।"
           },
           "target": "npc_draupadi",
           "location": "loc_sudeshna_quarters",
@@ -558,8 +558,8 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch12_the_night_watch.o.ford",
-            "en": "Before dawn, slip down to the Banganga ford. The runner will have heard by now.",
-            "hi": "भोर से पहले चुपके से बाणगंगा घाट जाओ। हरकारे ने अब तक सुन लिया होगा।"
+            "en": "Slip down to the Banganga ford.",
+            "hi": "छिपकर बाणगंगा घाट जाओ।"
           },
           "location": "loc_banganga_ford",
           "radius_m": 8,

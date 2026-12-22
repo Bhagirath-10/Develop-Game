@@ -169,8 +169,8 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch11_the_cattle_expedition.o.drive",
-            "en": "Drive Karna in the procession to the cattle camp by Dvaita lake. Keep your place: behind the prince, never beside him.",
-            "hi": "शोभायात्रा में कर्ण को द्वैत सरोवर के गो-शिविर तक ले चलो। अपनी जगह बनाए रखो: राजकुमार के पीछे, कभी उनके बराबर नहीं।"
+            "en": "Drive behind the prince to Dvaita lake.",
+            "hi": "राजकुमार के पीछे द्वैत सरोवर तक चलो।"
           },
           "target": "obj_karna_chariot",
           "location": "loc_kaurava_cattle_camp",
@@ -232,8 +232,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch11_the_cattle_expedition.o.circle",
-            "en": "Drive round the four great herds so the counters can mark the calves (4).",
-            "hi": "चारों बड़े झुंडों के चारों ओर रथ घुमाओ ताकि गिनने वाले बछड़ों पर चिह्न लगा सकें (4)।"
+            "en": "Drive round the four herds (4).",
+            "hi": "चारों झुंडों का चक्कर लगाओ (4)।"
           },
           "target": "obj_herd",
           "count": 4,
@@ -327,8 +327,8 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch11_the_cattle_expedition.o.keep_in_range",
-            "en": "Keep Karna within bowshot of the hill men while their arrows come down (120 s).",
-            "hi": "जब तक पहाड़ियों के तीर बरस रहे हैं, कर्ण को उनकी तीर-मार दूरी में बनाए रखो (120 से.)।"
+            "en": "Keep Karna in bowshot (120 s).",
+            "hi": "कर्ण को बाण की दूरी में रखो (120 से)।"
           },
           "target": "obj_karna_chariot",
           "params": {
@@ -394,8 +394,8 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch11_the_cattle_expedition.o.out",
-            "en": "Ride the horse bare-backed out of the grove. The hill men are taking prisoners.",
-            "hi": "बिना काठी घोड़े पर बैठकर कुंज से निकलो। पहाड़ी लोग बंदी बना रहे हैं।"
+            "en": "Ride out of the grove unseen.",
+            "hi": "छिपकर उपवन से बाहर निकलो।"
           },
           "location": "loc_kaurava_cattle_camp",
           "radius_m": 30,
@@ -467,8 +467,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch11_the_cattle_expedition.o.ride",
-            "en": "Ride to the hermitage of the sons of Pandu on the far shore before sunset.",
-            "hi": "सूर्यास्त से पहले झील के उस पार पांडु के पुत्रों के आश्रम तक घोड़ा दौड़ाओ।"
+            "en": "Ride to the Pandavas before sunset.",
+            "hi": "सूर्यास्त से पहले पांडवों तक पहुँचो।"
           },
           "location": "loc_dvaita_ashrama",
           "radius_m": 15,

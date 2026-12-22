@@ -91,8 +91,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch10_the_road_to_exile.o.keep_lane",
-            "en": "Keep a lane open for the Pandavas through the city to the west gate.",
-            "hi": "नगर से पश्चिमी द्वार तक पांडवों के लिए रास्ता खुला रखो।"
+            "en": "Keep a lane open to the west gate.",
+            "hi": "पश्चिमी द्वार तक रास्ता खुला रखो।"
           },
           "target": "yudhishthira",
           "location": "loc_hastinapura_west_gate",
@@ -111,8 +111,8 @@
           "type": "choose",
           "hud": {
             "key": "m.ch10_the_road_to_exile.o.the_stone",
-            "en": "A potter has a stone in his hand and his eyes on the balcony.",
-            "hi": "एक कुम्हार के हाथ में पत्थर है और उसकी आँखें छज्जे पर हैं।"
+            "en": "A potter holds a stone.",
+            "hi": "एक कुम्हार के हाथ में पत्थर है।"
           },
           "target": "npc_x_angry_potter",
           "params": {"conversation": "c_stone"}
@@ -321,8 +321,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch10_the_road_to_exile.o.follow_column",
-            "en": "Follow the Pandavas and the people walking with them to the great banyan on the Ganga bank.",
-            "hi": "पांडवों और उनके साथ चल रहे लोगों के पीछे गंगा तट के बड़े बरगद तक जाओ।"
+            "en": "Follow the Pandavas to the great banyan.",
+            "hi": "पांडवों के पीछे बड़े बरगद तक चलो।"
           },
           "location": "loc_pramana_banyan",
           "radius_m": 20,

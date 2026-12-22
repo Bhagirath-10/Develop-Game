@@ -154,7 +154,8 @@ const stageInfo = (E, sid) => E((sid) => {
   }
   const huds = st.objectives.map((o) => c.text(o.hud));
   const line = document.querySelector('#game-ui .g-objective')?.textContent || '';
-  return { stage: c.stageId, missing, tasks, huds, line };
+  const nx = st.next; const nexts = typeof nx === 'string' ? [nx] : (nx || []).map((b) => b.goto);
+  return { stage: c.stageId, missing, tasks, huds, line, nexts, done: !c.stageId || c.stageId !== sid };
 }, sid);
 
 // ------------------------------------------------------------------ desktop
@@ -174,7 +175,11 @@ async function partDesktop() {
       await P.frames(3);
       const inf = await stageInfo(E, sid);
       nStages++;
-      if (!inf || inf.stage !== sid && !STAGES[id].includes(inf.stage)) bad.push(`${sid}: now at ${inf && inf.stage}`);
+      if (!inf) {          // the stage ended the mission at once (its last chase, entered without the one before): passed is fine
+        const r = await M(); if (!r.passed) bad.push(`${sid}: the mission ended (${r.failId})`); continue;
+      }
+      // a stage entered without the one before it (a chase whose runner was not yet spawned) may end at once: on to its next
+      if (!inf || (inf.stage !== sid && !STAGES[id].includes(inf.stage) && !inf.nexts.includes(inf.stage))) bad.push(`${sid}: now at ${inf && inf.stage}`);
       if (inf.missing.length) bad.push(`${sid}: not spawned ${inf.missing.join(',')}`);
       // the task the stage gives: a fighter fights (or is already down), a runner runs, a guard stands, a walker walks
       for (const t of inf.tasks) if (!t.got.every((x) => x === t.want || x === 'down' || (t.want === 'flee' && x === null))) bad.push(`${sid}: ${t.id} should ${t.want}, does ${t.got.join('/')}`);

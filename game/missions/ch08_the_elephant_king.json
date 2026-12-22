@@ -76,7 +76,7 @@
         { "do": "play_dialogue", "conversation": "c_line" }
       ],
       "objectives": [
-        { "id": "hold", "type": "survive", "hud": { "key": "m.ch08_the_elephant_king.o.hold", "en": "Hold the foot line in the tall grass while Arjuna's chariot fights (3 charges).", "hi": "जब तक अर्जुन का रथ लड़ रहा है, ऊँची घास में पैदल पंक्ति थामे रहो (3 धावे)।" }, "time_limit_s": 105, "params": { "waves": 3, "torch_turns_charge": true, "count_beast_wounds_in": "elephants_wounded", "count_breaks_in": "line_breaks" } }
+        { "id": "hold", "type": "survive", "hud": { "key": "m.ch08_the_elephant_king.o.hold", "en": "Hold the foot line (3 charges).", "hi": "पैदल पंक्ति थामे रहो (3 धावे)।" }, "time_limit_s": 105, "params": { "waves": 3, "torch_turns_charge": true, "count_beast_wounds_in": "elephants_wounded", "count_breaks_in": "line_breaks" } }
       ],
       "next": "the_peace"
     },
@@ -157,8 +157,8 @@
           "id": "lift_child", "type": "go_to",
           "hud": {
             "key": "m.ch08_the_elephant_king.o.child",
-            "en": "A small boy is frozen in the lane. Lift him out of the path!",
-            "hi": "गली में एक छोटा लड़का जड़ खड़ा है। उसे रास्ते से उठा लो!"
+            "en": "Lift the boy out of the path!",
+            "hi": "लड़के को रास्ते से उठाओ!"
           },
           "target": "npc_a_child", "location": "loc_terai_grama", "radius_m": 2
         }
@@ -192,8 +192,8 @@
           "id": "turn_elephant", "type": "follow",
           "hud": {
             "key": "m.ch08_the_elephant_king.o.turn",
-            "en": "Ride beside the mahout and turn the elephant toward the stockade with your torch.",
-            "hi": "महावत के साथ-साथ चलो और मशाल से हाथी को बाड़े की ओर मोड़ो।"
+            "en": "Turn the elephant to the stockade.",
+            "hi": "हाथी को बाड़े की ओर मोड़ो।"
           },
           "target": "npc_s_mahout", "location": "loc_kheda_stockade", "radius_m": 12,
           "params": { "herd_target": "young_elephant", "torch_steers": true, "cut_to_m": 150 }
@@ -240,7 +240,7 @@
       "id": "carry_mahout",
       "checkpoint": true,
       "objectives": [
-        { "id": "carry", "type": "deliver", "hud": { "key": "m.ch08_the_elephant_king.o.carry", "en": "Carry the driver on your back to the healers in the elephant catchers' camp.", "hi": "महावत को पीठ पर उठाकर हाथी पकड़ने वालों के डेरे में वैद्यों तक ले चलो।" }, "target": "npc_x_wounded_mahout", "location": "loc_kheda_camp", "radius_m": 8, "params": { "carry_on_back": true, "walk_only": true, "cut_to_m": 150 } }
+        { "id": "carry", "type": "deliver", "hud": { "key": "m.ch08_the_elephant_king.o.carry", "en": "Carry the driver to the healers.", "hi": "महावत को वैद्यों तक ले चलो।" }, "target": "npc_x_wounded_mahout", "location": "loc_kheda_camp", "radius_m": 8, "params": { "carry_on_back": true, "walk_only": true, "cut_to_m": 150 } }
       ],
       "next": "load_tribute"
     },
@@ -253,7 +253,7 @@
         { "do": "spawn_prop", "id": "obj_column_carts", "model": "ox_cart_column_x6", "location": "loc_kheda_camp" }
       ],
       "objectives": [
-        { "id": "load", "type": "collect", "hud": { "key": "m.ch08_the_elephant_king.o.load", "en": "Load the chests of Pragjyotisha's tribute onto the column (5). Count each one with the captain.", "hi": "प्राग्ज्योतिष के कर की पेटियाँ काफ़िले पर लादो (5)। हर एक नायक के साथ गिनो।" }, "target": "obj_tribute_chests", "count": 5, "params": { "carry_to": "obj_column_carts", "walk_only": true } },
+        { "id": "load", "type": "collect", "hud": { "key": "m.ch08_the_elephant_king.o.load", "en": "Load the tribute chests (5).", "hi": "भेंट के संदूक लादो (5)।" }, "target": "obj_tribute_chests", "count": 5, "params": { "carry_to": "obj_column_carts", "walk_only": true } },
         { "id": "report", "type": "talk_to", "hud": { "key": "m.ch08_the_elephant_king.o.report", "en": "Report to Bhadra.", "hi": "भद्र को सूचना दो।" }, "params": { "cut_to_m": 150 }, "target": "npc_o_bhadra", "location": "loc_kheda_camp", "radius_m": 4 }
       ],
       "on_exit": [ { "do": "play_dialogue", "conversation": "c_report" } ],

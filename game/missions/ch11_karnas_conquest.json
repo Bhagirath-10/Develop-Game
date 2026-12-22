@@ -114,8 +114,8 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch11_karnas_conquest.o.drive_out",
-            "en": "Drive Karna out of the west gate and down the road to the tamarisk post.",
-            "hi": "कर्ण को पश्चिमी द्वार से निकालकर झाऊ वाली चौकी तक ले चलो।"
+            "en": "Drive Karna to the tamarisk post.",
+            "hi": "कर्ण को झाऊ चौकी तक ले चलो।"
           },
           "target": "obj_war_chariot",
           "location": "loc_kj_road_tamarisk",
@@ -146,8 +146,8 @@
           "id": "drive_ford", "type": "drive_chariot",
           "hud": {
             "key": "m.ch11_karnas_conquest.o.drive_ford",
-            "en": "The chief of the ford has drawn up his men on the far bank. Drive Karna to the water's edge.",
-            "hi": "घाट के सरदार ने अपने आदमी दूसरे किनारे पर खड़े किए हैं। कर्ण को पानी के किनारे तक ले चलो।"
+            "en": "Drive Karna to the water's edge.",
+            "hi": "कर्ण को पानी के किनारे तक ले चलो।"
           },
           "target": "obj_war_chariot", "location": "loc_hindon_ford", "radius_m": 12,
           "params": { "passenger": "karna", "cut_to_m": 300 }
@@ -274,8 +274,8 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch11_karnas_conquest.o.drive_home",
-            "en": "Drive home ahead of the tribute carts and bring Karna to the prince.",
-            "hi": "भेंट की गाड़ियों से आगे चलकर कर्ण को राजकुमार के पास वापस लाओ।"
+            "en": "Drive Karna home to the prince.",
+            "hi": "कर्ण को राजकुमार तक घर ले चलो।"
           },
           "target": "obj_war_chariot",
           "location": "loc_hastinapura_west_gate",

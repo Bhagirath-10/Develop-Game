@@ -105,8 +105,8 @@
           "type": "minigame",
           "hud": {
             "key": "m.ch10_the_invitation.o.fit_wheel",
-            "en": "A wheel cracked on the ford stones. Fit the spare wheel before dusk.",
-            "hi": "घाट के पत्थरों पर एक पहिया चटक गया। साँझ से पहले अतिरिक्त पहिया लगाओ।"
+            "en": "Fit the spare wheel before dusk.",
+            "hi": "साँझ से पहले पहिया लगाओ।"
           },
           "minigame": "wheel_fitting",
           "target": "obj_vidura_chariot",

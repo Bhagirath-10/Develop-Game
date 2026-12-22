@@ -70,8 +70,8 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch12_the_spies_return.o.drive",
-            "en": "Drive down the Kuru road to the relay station where the spies are waiting.",
-            "hi": "कुरु मार्ग से उस पड़ाव तक रथ ले चलो जहाँ गुप्तचर प्रतीक्षा कर रहे हैं।"
+            "en": "Drive to the relay station.",
+            "hi": "डाक-चौकी तक रथ चलाओ।"
           },
           "target": "obj_chariot",
           "location": "loc_relay_station_kj",
@@ -114,8 +114,8 @@
           "type": "choose",
           "hud": {
             "key": "m.ch12_the_spies_return.o.the_boy",
-            "en": "The spies have brought a cowherd boy from Matsya, tied across a horse's back.",
-            "hi": "गुप्तचर मत्स्य से एक ग्वाले लड़के को घोड़े की पीठ पर आड़ा बाँधकर लाए हैं।"
+            "en": "The spies have a cowherd boy, tied.",
+            "hi": "जासूसों के पास एक बँधा ग्वाला लड़का है।"
           },
           "target": "npc_x_matsya_cowherd",
           "params": { "conversation": "c_boy" }

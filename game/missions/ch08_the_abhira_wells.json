@@ -117,8 +117,8 @@
           "id": "to_elder", "type": "talk_to",
           "hud": {
             "key": "m.ch08_the_western_march.o.elder",
-            "en": "The army's horses drank the herders' well to mud. Speak to the Abhira elder.",
-            "hi": "सेना के घोड़ों ने चरवाहों का कुआँ पीकर कीचड़ कर दिया। आभीर मुखिया से बात करो।"
+            "en": "Speak to the Abhira elder.",
+            "hi": "आभीर बुज़ुर्ग से बात करो।"
           },
           "params": { "cut_to_m": 150 },
           "target": "npc_x_abhira_elder", "location": "loc_abhira_ghosha", "radius_m": 4
@@ -144,8 +144,8 @@
           "id": "haul", "type": "collect",
           "hud": {
             "key": "m.ch08_the_western_march.o.haul",
-            "en": "Carry river water to the herds while Kshema's men dig out the well (6 jars).",
-            "hi": "जब तक क्षेम के आदमी कुआँ साफ़ करते हैं, झुंडों के लिए नदी से पानी लाओ (6 घड़े)।"
+            "en": "Carry river water to the herds (6).",
+            "hi": "झुंडों तक नदी का पानी लाओ (6)।"
           },
           "target": "obj_water_jars", "count": 6,
           "params": { "carry_to": "loc_abhira_ghosha", "walk_only": true, "spill_on_run": true, "count_spills_in": "jars_spilled" }
@@ -169,8 +169,8 @@
           "id": "find_calves", "type": "collect",
           "hud": {
             "key": "m.ch08_the_western_march.o.calves",
-            "en": "The storm has scattered the calves into the dunes. Find them by their bleating and lead them back on the rope (5).",
-            "hi": "आँधी ने बछड़ों को टीलों में बिखेर दिया है। उनकी पुकार से उन्हें खोजो और रस्सी से वापस लाओ (5)।"
+            "en": "Find the lost calves by their bleating (5).",
+            "hi": "रँभाने से खोए बछड़े ढूँढो (5)।"
           },
           "target": "obj_scattered_calves", "count": 5,
           "params": { "lead_by_rope": "item_rope", "deliver_to": "loc_abhira_ghosha", "sound_cue": "calf_bleat", "visibility_m": 15 }

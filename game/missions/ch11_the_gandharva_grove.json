@@ -358,8 +358,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch11_the_gandharva_grove.o.hold_flank",
-            "en": "The hill men will not listen. Hold Arjuna's left flank: knock down or drive off their bowmen (8).",
-            "hi": "पहाड़ी लोग नहीं मानते। अर्जुन के बाएँ पक्ष को सँभालो: उनके धनुर्धरों को गिराओ या भगाओ (8)।"
+            "en": "Hold Arjuna's left flank (8).",
+            "hi": "अर्जुन का बायाँ पक्ष थामो (8)।"
           },
           "target": "npc_a_gandharva",
           "count": 8,
@@ -435,8 +435,8 @@
           "type": "watch_cutscene",
           "hud": {
             "key": "m.ch11_the_gandharva_grove.o.p_friends",
-            "en": "A tall man in a white cloth walks out of the trees with his hands open.",
-            "hi": "सफ़ेद वस्त्र में एक लंबा आदमी खुले हाथों के साथ पेड़ों से बाहर आता है।"
+            "en": "A man in white walks out.",
+            "hi": "सफ़ेद वस्त्र में एक आदमी आता है।"
           },
           "show_blip": false,
           "params": {
@@ -496,8 +496,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch11_the_gandharva_grove.o.ladies",
-            "en": "Walk the carts of the royal ladies back to the cattle camp. Eyes on the road, not on them.",
-            "hi": "राजकीय स्त्रियों की गाड़ियाँ गो-शिविर तक वापस ले चलो। नज़र रास्ते पर रखो, उन पर नहीं।"
+            "en": "Walk the ladies' carts to camp.",
+            "hi": "रानियों की गाड़ियाँ शिविर तक ले चलो।"
           },
           "target": "obj_ladies_carts",
           "location": "loc_kaurava_cattle_camp",
@@ -656,8 +656,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch11_the_gandharva_grove.o.ladies",
-            "en": "Walk the carts of the royal ladies back to the cattle camp. Eyes on the road, not on them.",
-            "hi": "राजकीय स्त्रियों की गाड़ियाँ गो-शिविर तक वापस ले चलो। नज़र रास्ते पर रखो, उन पर नहीं।"
+            "en": "Walk the ladies' carts to camp.",
+            "hi": "रानियों की गाड़ियाँ शिविर तक ले चलो।"
           },
           "target": "obj_ladies_carts",
           "location": "loc_kaurava_cattle_camp",
@@ -883,8 +883,8 @@
           "type": "minigame",
           "hud": {
             "key": "m.ch11_the_gandharva_grove.o.wriggle",
-            "en": "Your hands are tied to a cart wheel. Work the knot loose against the iron rim.",
-            "hi": "तुम्हारे हाथ गाड़ी के पहिए से बँधे हैं। लोहे की हाल पर रगड़कर गाँठ ढीली करो।"
+            "en": "Work your hands free of the wheel.",
+            "hi": "पहिये से अपने हाथ छुड़ाओ।"
           },
           "minigame": "wheel_fitting",
           "params": {
@@ -897,8 +897,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch11_the_gandharva_grove.o.free_others",
-            "en": "Creep along the cart line and cut Kshema and the herdsmen free (4).",
-            "hi": "गाड़ियों की कतार के साथ सरककर क्षेम और ग्वालों को छुड़ाओ (4)।"
+            "en": "Cut Kshema and the herdsmen free (4).",
+            "hi": "क्षेम और ग्वालों को छुड़ाओ (4)।"
           },
           "target": "obj_prisoner_bonds",
           "count": 4,
@@ -961,8 +961,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch11_the_gandharva_grove.o.turn_herds",
-            "en": "The herds have broken in the noise and run for the marsh. Turn them back to dry ground with the herdsmen (3).",
-            "hi": "शोर में झुंड बिखरकर दलदल की ओर भाग रहे हैं। ग्वालों के साथ उन्हें सूखी ज़मीन की ओर मोड़ो (3)।"
+            "en": "Turn the herds from the marsh (3).",
+            "hi": "झुंडों को दलदल से मोड़ो (3)।"
           },
           "target": "obj_herd",
           "count": 3,

@@ -349,8 +349,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch11_the_sindhu_kings_raid.o.footmen",
-            "en": "The sons of Pandu are coming up in their chariots. Break the Sindhu foot soldiers at the rear of the column (10).",
-            "hi": "पांडु के पुत्र रथों में आ रहे हैं। काफ़िले के पिछले भाग के सिंधु पैदल सैनिकों को तोड़ो (10)।"
+            "en": "Break the Sindhu foot soldiers (10).",
+            "hi": "सिंधु के पैदल सैनिकों को तोड़ो (10)।"
           },
           "target": "npc_s_padati",
           "count": 10,
@@ -434,8 +434,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch11_the_sindhu_kings_raid.o.lead_horses",
-            "en": "Jayadratha has jumped down and run. Lead the horses of the chariot that carries Draupadi back to the hermitage, with Dhaumya and the twins.",
-            "hi": "जयद्रथ कूदकर भाग गया है। द्रौपदी को ले जा रहे रथ के घोड़ों को धौम्य और जुड़वाँ भाइयों के साथ आश्रम तक वापस ले चलो।"
+            "en": "Lead Draupadi's chariot back home.",
+            "hi": "द्रौपदी का रथ वापस ले चलो।"
           },
           "target": "obj_sindhu_chariot",
           "location": "loc_exile_ashrama",
@@ -652,8 +652,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch11_the_sindhu_kings_raid.o.lead_priest",
-            "en": "Take Dhaumya by the hunters' short cut so he keeps the chariots in sight.",
-            "hi": "धौम्य को शिकारियों के छोटे रास्ते से ले चलो ताकि रथ उनकी नज़र में रहें।"
+            "en": "Take Dhaumya by the short cut.",
+            "hi": "धौम्य को छोटे रास्ते से ले चलो।"
           },
           "target": "npc_dhaumya",
           "location": "loc_sindhu_road_kamyaka",
@@ -665,8 +665,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch11_the_sindhu_kings_raid.o.mark_trail",
-            "en": "Break branches at the forks for the sons of Pandu to follow (3).",
-            "hi": "दोराहों पर डालियाँ तोड़ो ताकि पांडु के पुत्र पीछे आ सकें (3)।"
+            "en": "Break branches at the forks (3).",
+            "hi": "मोड़ों पर टहनियाँ तोड़ो (3)।"
           },
           "target": "obj_trail_fork",
           "count": 3
@@ -706,8 +706,8 @@
           "type": "wait",
           "hud": {
             "key": "m.ch11_the_sindhu_kings_raid.o.hands_up",
-            "en": "The chariots of the sons of Pandu are on the road. Stand still with your spear down.",
-            "hi": "पांडु के पुत्रों के रथ रास्ते पर हैं। भाला नीचे करके खड़े रहो।"
+            "en": "Stand still. Spear down.",
+            "hi": "स्थिर खड़े रहो। भाला नीचे।"
           },
           "params": {
             "seconds": 10,
@@ -786,8 +786,8 @@
           "type": "survive",
           "hud": {
             "key": "m.ch11_the_sindhu_kings_raid.o.survive",
-            "en": "The sons of Pandu fall on the Sindhu column. Get out of it alive, and do not raise your spear against them (60 s).",
-            "hi": "पांडु के पुत्र सिंधु काफ़िले पर टूट पड़े। जीवित निकलो, और उन पर भाला मत उठाओ (60 से.)।"
+            "en": "Get out alive. Do not fight them (60 s).",
+            "hi": "जीवित निकलो। उनसे मत लड़ो (60 से)।"
           },
           "time_limit_s": 60,
           "params": {

@@ -78,8 +78,8 @@
           "id": "climb_unseen", "type": "reach_unseen",
           "hud": {
             "key": "m.ch08_the_western_march.o.climb",
-            "en": "Climb the goat path behind Prasthala to the side gate. Stay below the torches.",
-            "hi": "प्रस्थल के पीछे की बकरी-पगडंडी से बगल के द्वार तक चढ़ो। मशालों के नीचे रहो।"
+            "en": "Climb to the side gate unseen.",
+            "hi": "छिपकर बगल के द्वार तक चढ़ो।"
           },
           "location": "loc_prasthala_side_gate", "radius_m": 6,
           "params": { "count_spotted_in": "spotted", "crouch_hint": true, "cut_to_m": 150 }
@@ -111,8 +111,8 @@
           "id": "down_guards", "type": "defeat",
           "hud": {
             "key": "m.ch08_the_western_march.o.guards",
-            "en": "Put down the gate watch quietly (3). Nakula wants no killing that is not needed.",
-            "hi": "द्वार के पहरेदारों को चुपचाप गिराओ (3)। नकुल बिना ज़रूरत किसी को मारना नहीं चाहते।"
+            "en": "Put down the gate watch quietly (3).",
+            "hi": "द्वार के पहरे को चुपचाप गिराओ (3)।"
           },
           "target": "npc_x_trigarta_guard", "count": 3,
           "params": { "non_lethal_allowed": true, "count_kills_in": "guards_killed" }
@@ -425,7 +425,7 @@
         { "do": "show_hint", "text": { "key": "hint.ch08_the_western_march.herd", "en": "Ride behind the herd, never in front of it. Ponies that bolt come back to the lead mare; keep her calm.", "hi": "झुंड के पीछे चलो, कभी आगे नहीं। भागे हुए टट्टू अगुआ घोड़ी के पास लौट आते हैं; उसे शांत रखो।" } }
       ],
       "objectives": [
-        { "id": "drive_ponies", "type": "escort", "hud": { "key": "m.ch08_the_western_march.o.ponies", "en": "Drive the Trigarta tribute of hill ponies down to the column at Kurukshetra (8).", "hi": "त्रिगर्तों के कर के पहाड़ी टट्टुओं को हाँककर कुरुक्षेत्र में काफ़िले तक ले जाओ (8)।" }, "target": "obj_hill_ponies", "location": "loc_kshetra_grama", "radius_m": 30, "count": 8, "params": { "herd": true, "count_losses_in": "ponies_lost", "cut_to_m": 150 } },
+        { "id": "drive_ponies", "type": "escort", "hud": { "key": "m.ch08_the_western_march.o.ponies", "en": "Drive the hill ponies to the column (8).", "hi": "पहाड़ी टट्टुओं को कतार तक हाँको (8)।" }, "target": "obj_hill_ponies", "location": "loc_kshetra_grama", "radius_m": 30, "count": 8, "params": { "herd": true, "count_losses_in": "ponies_lost", "cut_to_m": 150 } },
         { "id": "report_bhadra", "type": "talk_to", "hud": { "key": "m.ch08_the_western_march.o.report", "en": "Report to Bhadra.", "hi": "भद्र को सूचना दो।" }, "target": "npc_o_bhadra", "location": "loc_kshetra_grama", "radius_m": 4 }
       ],
       "on_exit": [ { "do": "play_dialogue", "conversation": "c_report" } ],

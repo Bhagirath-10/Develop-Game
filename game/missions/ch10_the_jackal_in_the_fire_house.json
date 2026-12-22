@@ -174,8 +174,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch10_the_jackal_in_the_fire_house.o.lead_gandhari",
-            "en": "Lead Queen Gandhari to the hall. Walk at her pace and tell her the steps.",
-            "hi": "रानी गांधारी को सभा तक ले चलो। उनकी चाल से चलो और उन्हें सीढ़ियाँ बताओ।"
+            "en": "Lead Queen Gandhari to the hall, slowly.",
+            "hi": "रानी गांधारी को धीरे सभा ले चलो।"
           },
           "target": "npc_gandhari",
           "location": "loc_sabha_hall",

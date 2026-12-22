@@ -260,8 +260,8 @@
           "type": "follow",
           "hud": {
             "key": "m.ch08_the_lame_relay_horse.o.catch_horse",
-            "en": "A courier gallops in blowing his horn, and the lame horse bolts on its bad leg. Catch its halter before it breaks down for good.",
-            "hi": "एक हरकारा सींग बजाता हुआ सरपट आता है, और लँगड़ा घोड़ा अपनी ख़राब टाँग पर भाग खड़ा होता है। हमेशा के लिए टूटने से पहले उसकी लगाम पकड़ो।"
+            "en": "The lame horse bolts! Catch its halter.",
+            "hi": "लंगड़ा घोड़ा भागा! लगाम पकड़ो।"
           },
           "target": "npc_s_ashvapala",
           "location": "loc_doab_road_bend",

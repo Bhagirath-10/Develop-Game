@@ -301,8 +301,8 @@
           "type": "deliver",
           "hud": {
             "key": "m.ch11_kirmiras_road_p.o.water",
-            "en": "Fill the water jar at the Ganga and bring it to the brahmins' fire.",
-            "hi": "गंगा से घड़ा भरकर ब्राह्मणों की आग तक लाओ।"
+            "en": "Bring Ganga water to the fire.",
+            "hi": "गंगाजल आग तक लाओ।"
           },
           "target": "item_water_jar",
           "location": "loc_pramana_banyan",
@@ -384,8 +384,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch11_kirmiras_road_p.o.to_kamyaka",
-            "en": "Three days' walk west. Bring the carts to the edge of Kamyaka forest.",
-            "hi": "पश्चिम की ओर तीन दिन की यात्रा। गाड़ियों को काम्यक वन के किनारे तक लाओ।"
+            "en": "Bring the carts to Kamyaka forest.",
+            "hi": "गाड़ियाँ काम्यक वन तक लाओ।"
           },
           "target": "obj_exile_carts",
           "location": "loc_kamyaka_forest_road",
@@ -470,8 +470,8 @@
           "type": "defend",
           "hud": {
             "key": "m.ch11_kirmiras_road_p.o.defend_carts",
-            "en": "Bhima fights the clan chief. Keep his warriors off the carts and the brahmins (90 s).",
-            "hi": "भीम वंश-प्रमुख से लड़ रहे हैं। उसके योद्धाओं को गाड़ियों और ब्राह्मणों से दूर रखो (90 से.)।"
+            "en": "Keep the clan off the carts (90 s).",
+            "hi": "कबीले को गाड़ियों से दूर रखो (90 से)।"
           },
           "target": "obj_exile_carts",
           "time_limit_s": 90,

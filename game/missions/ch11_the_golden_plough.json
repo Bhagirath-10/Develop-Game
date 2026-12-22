@@ -121,8 +121,8 @@
           "type": "wait",
           "hud": {
             "key": "m.ch11_the_golden_plough.o.watch_scales",
-            "en": "Stand by the scales and watch the tribute gold weighed into the crucible.",
-            "hi": "तराज़ू के पास खड़ी होकर भेंट के सोने को घड़िया में तौला जाता देखो।"
+            "en": "Watch the gold being weighed.",
+            "hi": "सोने की तौल देखो।"
           },
           "params": { "seconds": 40, "stay_in_radius_m": 5, "moved_flag": "ch11.gp_moved" }
         }
@@ -142,8 +142,8 @@
           "type": "follow",
           "hud": {
             "key": "m.ch11_the_golden_plough.o.follow",
-            "en": "The apprentice slips out with something in his waistcloth. Follow him, not too close.",
-            "hi": "शागिर्द अपनी धोती में कुछ छिपाकर खिसकता है। उसके पीछे चलो, बहुत पास नहीं।"
+            "en": "Follow the apprentice, not too close.",
+            "hi": "शागिर्द के पीछे चलो, बहुत पास नहीं।"
           },
           "target": "npc_x_goldsmith_boy",
           "location": "loc_milk_sellers_yard",
@@ -231,8 +231,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch11_the_golden_plough.o.to_field",
-            "en": "Go out to the barley field by the city, where the ground of the sacrifice is to be ploughed.",
-            "hi": "नगर के पास जौ के खेत पर जाओ, जहाँ यज्ञ की भूमि जोती जानी है।"
+            "en": "Go to the barley field.",
+            "hi": "जौ के खेत जाओ।"
           },
           "params": { "cut_to_m": 150 },
           "location": "loc_kuru_pasture_barley",
