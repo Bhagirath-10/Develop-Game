@@ -482,6 +482,8 @@ Checks: `preview/test_solid_rules.mjs` runs the detector and the separation in n
 | K2 | A floor at the water's height or over it under his feet: he stands, he does not swim | moves.js depthUnder | – |
 | N3 | No name over a fallen man; two people of one name within 25 m are numbered ("Ashvapala 1", "Ashvapala 2"); a name that would lie on another is lifted over it or hidden; no "Talk" on a man who lies there, fights or flees | game.js updateTags, nearestTalkable; ui/label_declutter.js | rules: names; test_solid: grooms, labels |
 
+Also done here, from the pictures of the merged mission branches: foes that a fight brings near from far off stand on an arc, each on his own place (systems.js, the "brought to 20 m" rule: they all came to one spot); a companion who walks with the hero steps out of the line between the camera and the hero (solid.js step 2b: his head and spear filled the picture), and the detector reports a standing person in that line as `camera/person in the way`; a mission's chariot or cart is stood on open ground (game.js spawnProp); a body found in the body of a wall is put out of it (solid.js unpress); the follow camera stops just before a wall that is nearer than 0.6 m behind the hero instead of 0.6 m back inside it (main.js updateCamera).
+
 Deliberate contact that stays (solid_bodies.js `EXEMPT`): the hero on his horse or chariot, a chariot's passengers, a townsman on his own horse or cart, the swing into the saddle, the hold of a takedown, a chariot and its team, a person sitting on a seat, a keeper in his stall.
 
 ## 5 · Searched, but no source found
