@@ -290,16 +290,20 @@ async function run(name, opts) {
     // a wall near the start: a house side within 10 m (the hero's own wall test), the hero 0.8 m before it
     const W = await E(() => {
       const h = window.__preview.hero._h, g = h.game; const THREE_V = h.state.pos.constructor;
-      for (let r0 = 0; r0 < 60; r0 += 6) for (let k = 0; k < 16; k++) {
-        const a = (k / 16) * Math.PI * 2; const dir = new THREE_V(Math.sin(a), 0, Math.cos(a));
-        const from = h.freeSpot(h.state.pos.clone().add(new THREE_V(Math.sin(a * 3) * r0, 0, Math.cos(a * 3) * r0)), 3, 0.5);
-        // (wallAhead looks 0.3 m past its distance: the wall stands at the first x that hits, plus 0.3)
-        let wd = null; for (let x = 1; x < 10; x += 0.05) if (h.wallAhead(from, dir, x)) { wd = x + 0.3; break; }
-        if (wd === null) continue;
-        const stand = from.clone().addScaledVector(dir, wd - 0.5); const gy = h.world.heightAt(stand, false); if (gy === null) continue; stand.y = gy;
-        if (!h.wallAhead(stand, dir, 0.4)) continue;
-        h.state.pos.copy(stand); h.state.yaw = h.state.camYaw = a;
-        return { a, wd, ok: true };
+      // (the start's town has its houses about 110 m off: rings of points out to 160 m, eight ways from each)
+      const P0 = h.state.pos.clone();
+      for (let r0 = 0; r0 <= 160; r0 += 10) for (let k = 0; k < 24; k++) {
+        const ak = (k / 24) * Math.PI * 2; const from = P0.clone().add(new THREE_V(Math.sin(ak) * r0, 0, Math.cos(ak) * r0)); const fy = h.world.heightAt(from, false); if (fy === null) continue; from.y = fy;
+        for (let j = 0; j < 8; j++) {
+          const a = (j / 8) * Math.PI * 2; const dir = new THREE_V(Math.sin(a), 0, Math.cos(a));
+          // (wallAhead looks 0.3 m past its distance: the wall stands at the first x that hits, plus 0.3)
+          let wd = null; for (let x = 1; x < 6; x += 0.05) if (h.wallAhead(from, dir, x)) { wd = x + 0.3; break; }
+          if (wd === null) continue;
+          const stand = from.clone().addScaledVector(dir, wd - 0.5); const gy = h.world.heightAt(stand, false); if (gy === null) continue; stand.y = gy;
+          if (!h.wallAhead(stand, dir, 0.4) || h.wallAhead(stand, dir.clone().negate(), 4.5)) continue;      // (open behind him: the bystander check backs off 4 m)
+          h.state.pos.copy(stand); h.state.yaw = h.state.camYaw = a; window.__wallStand = { pos: stand.clone(), yaw: a };
+          return { a, wd, r0, ok: true };
+        }
       }
       return { ok: false };
     });
@@ -339,7 +343,8 @@ async function run(name, opts) {
         const f2 = put(tc.testSpawn('bandit', 2, 0, 'test_c1'), h.state.pos.clone().addScaledVector(fw2, 1.3)); tc.init(f2); f2.maxHp = f2.hp = 99999;
         const tid = g.spawnNpc({ npcId: null, model: 'townsman', localId: 'test_c1_town', entityId: 'test_c1_town_' + g.nextId }); put(tid, h.state.pos.clone().addScaledVector(fw2, 0.9).addScaledVector(new V3(fw2.z, 0, -fw2.x), 0.15));
         mel.lock = null; mel.log.length = 0;
-        for (let i = 0; i < 50; i++) { f2.tac.state = 'circle'; f2.tac.openUntil = 0; mel.resolve({ kind: 'light', weapon: 'sword', move: 'cut' }); }
+        const f2at = h.state.pos.clone().addScaledVector(fw2, 1.3), tat = h.state.pos.clone().addScaledVector(fw2, 0.9).addScaledVector(new V3(fw2.z, 0, -fw2.x), 0.15);
+        for (let i = 0; i < 50; i++) { put(f2.id, f2at); put(tid, tat); f2.tac.state = 'circle'; f2.tac.openUntil = 0; mel.resolve({ kind: 'light', weapon: 'sword', move: 'cut' }); }     // (both put back: a blow knocks them off)
         out.c1 = { foe: mel.log.filter((l) => l.startsWith('hit ' + f2.id)).length, innocent: mel.log.filter((l) => l.startsWith('innocent')).length };
         // C8: a man held in a choke goes free (and so does the hero) when the hero is struck
         const tn = g.npcs.get(tid); const ta = h.actorFor('mission', tn);
@@ -364,6 +369,24 @@ async function run(name, opts) {
       check('doc 21 C1: a foe at 1.3 m and a townsman at 0.9 m: the foe takes 50 of 50 blows', P3.c1.foe === 50 && P3.c1.innocent === 0, P3.c1);
       check('doc 21 C8: struck while holding a man: both are free at once', P3.c8.held && !P3.c8.busyAfter && !P3.c8.heldDown, P3.c8);
       check('doc 21 C6: one body for several men falls (lying), and the next comes from 6 m or more', P3.c6.state === 'relieve' && P3.c6.lying && P3.c6.dist >= 6 && P3.c6.standing, P3.c6);
+      // B3: a rider charging at the hero with the wall behind him never rides into it (he turns before it)
+      const B3 = await E(async () => {
+        const h = window.__preview.hero._h, g = h.game, tc = h.tactics; const ws = window.__wallStand;
+        h.state.pos.copy(ws.pos); h.state.yaw = h.state.camYaw = ws.yaw + Math.PI; g.sys.heroHp = 100;
+        const id = tc.testSpawn('rider', 14, 0, 'test_wall_rider'); const n = g.npcs.get(id);
+        for (let k = 0; k < 1500 && !(n.tac && n.tac.mounted); k++) { g.step(0.02); await new Promise((r) => setTimeout(r, 20)); }
+        if (!n.tac || !n.tac.mounted) { g.despawnNpc(id); return { mounted: false }; }
+        const start = g.sceneOf(n.pos); let crossed = 0, charges = 0, steps = 0;
+        for (let c = 0; c < 5; c++) {
+          n.tac.state = 'charge'; n.tac.passed = false; n.tac.t = 0; const to = g.heroF0().sub(n.pos).setY(0).normalize(); n.tac.goal = g.heroF0().addScaledVector(to, 8); charges++;
+          for (let k = 0; k < 120 && n.tac.state === 'charge'; k++) { g.step(0.05); steps++; if (tc.wallTo(n) && h.wallAhead(start, g.sceneOf(n.pos).sub(start).setY(0).normalize(), g.sceneOf(n.pos).distanceTo(start))) crossed++; g.sys.heroHp = 100; }
+          for (let k = 0; k < 60; k++) g.step(0.05);
+          n.tac.cd = 99;
+        }
+        const out = { mounted: true, charges, steps, crossed, blocked: tc.log.filter((l) => l.startsWith('rider_blocked')).length };
+        g.despawnNpc(id); return out;
+      });
+      check('doc 21 B3: five charges at a man with a wall behind him: the horse never goes through it', B3.mounted && B3.crossed === 0, B3);
     }
     await clear();
   }

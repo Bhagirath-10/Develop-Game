@@ -9,12 +9,17 @@ const ray = new THREE.Raycaster(); ray.firstHitOnly = true;
 export function wallBetween(wallAhead, a, b) {
   if (!wallAhead) return false;
   _d.set(b.x - a.x, 0, b.z - a.z); const len = _d.length(); if (len < 0.35) return false;
-  return !!wallAhead(a, _d.divideScalar(len), Math.max(0, len - 0.35));
+  // both ways: a wall's faces are seen from one side only (one standing inside a house sees no wall to the street)
+  const dir = _d.divideScalar(len).clone(), far = Math.max(0, len - 0.35);
+  return !!(wallAhead(a, dir, far) || wallAhead(b, dir.negate(), far));
 }
 // a wall or the ground on the line from a to b (eyes, chests, an arrow's step): game.solidsAt's meshes
 export function lineBlocked(g, a, b) {
   if (!g || !g.solidsAt) return false;
   _d.subVectors(b, a); const len = _d.length(); if (len < 1e-3) return false;
-  ray.set(_o.copy(a), _d.divideScalar(len)); ray.far = len;
-  return ray.intersectObjects(g.solidsAt(a), false).length > 0;
+  const solids = g.solidsAt(a); _d.divideScalar(len);
+  ray.set(_o.copy(a), _d); ray.far = len;
+  if (ray.intersectObjects(solids, false).length > 0) return true;
+  ray.set(_o.copy(b), _d.negate()); ray.far = len;            // and back (faces seen from one side only)
+  return ray.intersectObjects(solids, false).length > 0;
 }
