@@ -205,12 +205,6 @@
       "on_enter": [
         {
           "do": "spawn_prop",
-          "id": "obj_rival_chariots",
-          "model": "chariot_two_horse_pair",
-          "location": "loc_ip_race_line"
-        },
-        {
-          "do": "spawn_prop",
           "id": "obj_city_gates",
           "model": "gate_markers_4",
           "location": "loc_indraprastha"
@@ -224,7 +218,9 @@
         {
           "do": "play_dialogue",
           "conversation": "c_counting"
-        }
+        },
+        { "do": "spawn_npc", "id": "rival_vrishni", "npc": "npc_x_driver_vrishni", "model": "suta", "location": "loc_ip_race_line" },
+        { "do": "spawn_npc", "id": "rival_matsya", "npc": "npc_x_driver_matsya", "model": "suta", "location": "loc_ip_race_line" }
       ],
       "objectives": [
         {
@@ -242,10 +238,7 @@
             "laps": 2,
             "vehicle": "obj_bhanu_chariot",
             "turning_post": "loc_ip_ferry",
-            "rivals": [
-              "ashu",
-              "obj_rival_chariots"
-            ],
+            "rivals": ["ashu", "rival_vrishni", "rival_matsya"],
             "lost_flag": "ch06.ashu_won",
             "loose_wheel_unless_flag": "ch06.found_loose_pin",
             "ram_flag": "ch06.rammed_ashu",

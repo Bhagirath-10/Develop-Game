@@ -59,4 +59,10 @@ export const MISSION_A_NAMES = {
   npc_x_ashu_groom_goad: { en: "Ashu's groom with a goad", hi: 'अंकुश वाला साईस' },
   npc_x_ashu_groom_club: { en: "Ashu's groom with a club", hi: 'लाठी वाला साईस' },
   npc_x_naga_boy: { en: 'Kalu, a Naga boy', hi: 'नाग लड़का कालू' },
+  npc_x_driver_madra: { en: 'Madra driver', hi: 'मद्र का सारथी' },
+  npc_x_driver_kosala: { en: 'Kosala driver', hi: 'कोसल का सारथी' },
+  npc_x_driver_kashi: { en: 'Kashi driver', hi: 'काशी का सारथी' },
+  npc_x_driver_vatsa: { en: 'Vatsa driver', hi: 'वत्स का सारथी' },
+  npc_x_driver_vrishni: { en: 'Vrishni driver', hi: 'वृष्णि सारथी' },
+  npc_x_driver_matsya: { en: 'Matsya driver', hi: 'मत्स्य का सारथी' },
 };

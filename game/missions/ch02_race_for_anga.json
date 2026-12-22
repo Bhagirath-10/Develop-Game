@@ -208,7 +208,10 @@
       "checkpoint": true,
       "on_enter": [
         { "do": "spawn_npc", "id": "karna", "npc": "npc_karna", "model": "karna_king", "location": "loc_arena_road_stand" },
-        { "do": "spawn_npc", "id": "rivals", "npc": "npc_s_sarathi", "model": "suta", "location": "loc_arena_road_start" },
+        { "do": "spawn_npc", "id": "rival_madra", "npc": "npc_x_driver_madra", "model": "suta", "location": "loc_arena_road_start" },
+        { "do": "spawn_npc", "id": "rival_kosala", "npc": "npc_x_driver_kosala", "model": "suta", "location": "loc_arena_road_start" },
+        { "do": "spawn_npc", "id": "rival_kashi", "npc": "npc_x_driver_kashi", "model": "suta", "location": "loc_arena_road_start" },
+        { "do": "spawn_npc", "id": "rival_vatsa", "npc": "npc_x_driver_vatsa", "model": "suta", "location": "loc_arena_road_start" },
         { "do": "spawn_npc", "id": "crowd", "npc": "npc_a_townsman", "model": "crowd_festival", "location": "loc_arena_road" },
         { "do": "play_dialogue", "conversation": "c_race_calls" }
       ],
@@ -219,7 +222,7 @@
           "target": "obj_bhanu_chariot_race", "location": "loc_arena_road_start", "radius_m": 10,
           "params": {
             "laps": 3, "turning_post": "loc_arena_road_post",
-            "rivals": ["npc_o_ashu", "npc_s_sarathi"], "rival_count": 5,
+            "rivals": ["npc_o_ashu", "rival_madra", "rival_kosala", "rival_kashi", "rival_vatsa"], "rival_count": 5,
             "place_flag": "ch02_race_for_anga.place",
             "if_flag": { "ch02_race.sabotaged_ashu": "ashu_yoke_breaks_lap_2" },
             "post_touch_counter": "post_touches"
