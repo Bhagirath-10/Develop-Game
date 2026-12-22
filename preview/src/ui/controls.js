@@ -157,7 +157,8 @@ body.hc-menu #hero-ui .hc-stick { visibility: hidden; }
 // the button names (data-hc) kept by the tests and the pad: [name, slot or bar]
 const BTN = [['attack', 'A'], ['second', 'B'], ['third', 'C'], ['dodge', 'D'], ['target', 'D'], ['context', 'X'], ['faster', 'B'], ['slower', 'D'],
   ['weapon', 'top'], ['satchel', 'rail'], ['quick', 'rail'], ['whistle', 'rail'], ['more', 'rail'], ['view', 'tray'], ['heroes', 'tray']];
-const RAIL = ['heroes', 'satchel', 'quick', 'whistle', 'patra', 'more'];
+// (the letters' leaf comes and goes with a letter: at the outer end, so that no other button moves under a finger)
+const RAIL = ['patra', 'heroes', 'satchel', 'quick', 'whistle', 'more'];
 const TRAY = ['patra', 'view', 'heroes'];       // (heroes: the hero wheel, heroes.js; on the rail where the screen is wide enough)
 const ACTION = ['attack', 'second', 'third', 'dodge', 'target', 'faster', 'slower', 'context'];
 // Settings > Tap, not hold (doc 18 HUD8, access.js): the held buttons as taps.  LATCH: a tap keeps it down until the

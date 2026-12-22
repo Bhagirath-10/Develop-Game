@@ -64,6 +64,11 @@ async function run(name, opts) {
   let badgeVisible = await badgeSeen();
   for (const e1 = Date.now() + 30000 * (process.env.CI ? 3 : 1); !badgeVisible && Date.now() < e1;) { await frames(1); badgeVisible = await badgeSeen(); }
   check(touch ? 'the leaf button of the top bar carries the badge' : 'the leaf chip of the HUD carries the badge', badgeVisible);
+  if (touch) {
+    // (a leaf in the middle of the row pushed the whistle aside just as a finger came down on it: the letters opened)
+    const row = await E(() => Object.fromEntries(['patra', 'satchel', 'quick', 'whistle', 'more'].map((n) => { const r = document.querySelector(`#hero-ui [data-hc="${n}"]`)?.getBoundingClientRect(); return [n, r && r.width ? Math.round(r.left) : null]; })));
+    check('a coming letter moves no other button: its leaf is at the outer end of the row', row.patra != null && Object.entries(row).every(([n, x]) => n === 'patra' || x == null || x > row.patra), row);
+  }
   await shot('badge', 'a letter came: the toast and the unread badge');
 
   if (!touch) {
