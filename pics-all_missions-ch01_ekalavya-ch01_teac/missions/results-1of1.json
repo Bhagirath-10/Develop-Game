@@ -1,0 +1,1118 @@
+{
+ "shard": "1/1",
+ "quality": "low",
+ "limit_s": 420,
+ "started": "2026-12-22T06:34:00.275Z",
+ "seconds": 1228,
+ "crashed": null,
+ "results": [
+  {
+   "id": "ch01_ekalavya",
+   "kind": "story",
+   "chapter": 1,
+   "title": "The Dog and the Archer",
+   "stages": 12,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch01_ekalavya_1_start.jpg",
+     "note": "started (start blip (E)), stage lead_dog"
+    },
+    {
+     "file": "shots/ch01_ekalavya_2_mid.jpg",
+     "note": "stage seven_arrows: guard_dog: holding on (30 / 30 s)"
+    },
+    {
+     "file": "shots/ch01_ekalavya_4_end.jpg",
+     "note": "passed: stage report - talk_master: talking to npc_o_armoury_master"
+    }
+   ],
+   "load_s": 9,
+   "stage": "report",
+   "stages_reached": [
+    "intro",
+    "lead_dog",
+    "set_nets",
+    "the_boar",
+    "dog_runs",
+    "seven_arrows",
+    "bring_princes",
+    "teacher_comes",
+    "the_fee",
+    "after_choice",
+    "bind_wound",
+    "report"
+   ],
+   "objectives": [],
+   "why": "talk_master: talking to npc_o_armoury_master",
+   "fails": [],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "ch01_ekalavya",
+    "passed": true,
+    "medals": [
+     "fast_tracker",
+     "read_the_herd"
+    ],
+    "outcome": "stayed_with_ekalavya",
+    "seconds": 659
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_deer_meadow": "not built (tile t_08_11): flat stand-in ground",
+     "loc_deer_meadow_netline": "not built (tile t_08_11): flat stand-in ground",
+     "loc_ekalavya_ground": "not built (tile t_08_12): flat stand-in ground"
+    },
+    "characters": {
+     "o_kshema": "not built: stand-in body p_bhanu",
+     "dog_hunting": "not built: stand-in body o_bahu",
+     "chital": "not built: stand-in body bhishma",
+     "wild_boar": "not built: stand-in body bhishma",
+     "ekalavya": "not built: stand-in body kripa"
+    },
+    "props": {
+     "net_post_group_3": "no model in the preview: a box",
+     "clay_figure_drona": "no model in the preview: a box",
+     "neem_tree_group": "no model in the preview: a box"
+    },
+    "systems": {
+     "minigame:tracking": "minigame tracking: preview timing stand-in (stop the marker in the zone, best of 3)",
+     "collect:pick_neem": "collect pick_neem: 'item_neem_leaves' is not a spawned thing and has no place: pickups put next to the player"
+    },
+    "notes": []
+   },
+   "notes": {
+    "journey": "roads over 1.5 km are skipped to their last 200 m (as the engine's skip journey)"
+   },
+   "choices": [
+    "c_after: stay"
+   ],
+   "prereqs": [
+    "start: flag ch01_school_of_arms.done = true"
+   ],
+   "sim_s": 660,
+   "teleports": 11,
+   "skipped_km": 0,
+   "log": [
+    "[gap] characters o_kshema: not built: stand-in body p_bhanu",
+    "npc_o_kshema: character o_kshema not built, stand-in on p_bhanu",
+    "[gap] characters dog_hunting: not built: stand-in body o_bahu",
+    "npc_dog_hunting: character dog_hunting not built, stand-in on o_bahu",
+    "[gap] places loc_deer_meadow: not built (tile t_08_11): flat stand-in ground",
+    "[gap] characters chital: not built: stand-in body bhishma",
+    "npc_chital: character chital not built, stand-in on bhishma",
+    "[gap] places loc_deer_meadow_netline: not built (tile t_08_11): flat stand-in ground",
+    "[gap] props net_post_group_3: no model in the preview: a box",
+    "[gap] systems minigame:tracking: minigame tracking: preview timing stand-in (stop the marker in the zone, best of 3)",
+    "minigame tracking: won (2 wins, 0 mistakes)",
+    "[gap] characters wild_boar: not built: stand-in body bhishma",
+    "npc_wild_boar: character wild_boar not built, stand-in on bhishma",
+    "[gap] places loc_ekalavya_ground: not built (tile t_08_12): flat stand-in ground",
+    "minigame tracking: won (2 wins, 0 mistakes)",
+    "[gap] characters ekalavya: not built: stand-in body kripa",
+    "npc_ekalavya: character ekalavya not built, stand-in on kripa",
+    "[gap] props clay_figure_drona: no model in the preview: a box",
+    "[gap] props neem_tree_group: no model in the preview: a box",
+    "[gap] systems collect:pick_neem: collect pick_neem: 'item_neem_leaves' is not a spawned thing and has no place: pickups put next to the player",
+    "talked to npc1"
+   ],
+   "seconds": 107
+  },
+  {
+   "id": "ch01_teacher_in_the_river",
+   "kind": "story",
+   "chapter": 1,
+   "title": "The Teacher in the River",
+   "stages": 11,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch01_teacher_in_the_river_1_start.jpg",
+     "note": "started (direct (trigger enter_blip)), stage carry"
+    },
+    {
+     "file": "shots/ch01_teacher_in_the_river_2_mid.jpg",
+     "note": "stage panic: skipping null"
+    },
+    {
+     "file": "shots/ch01_teacher_in_the_river_4_end.jpg",
+     "note": "passed: stage return_pot - skipping null"
+    }
+   ],
+   "load_s": 9,
+   "stage": "return_pot",
+   "stages_reached": [
+    "intro",
+    "carry",
+    "wait_bath",
+    "cloth_thief",
+    "the_crocodile",
+    "panic",
+    "second_bather",
+    "chase_pot",
+    "the_gift",
+    "rumour",
+    "return_pot"
+   ],
+   "objectives": [],
+   "why": "skipping null",
+   "fails": [],
+   "start": "direct (trigger enter_blip)",
+   "result": {
+    "missionId": "ch01_teacher_in_the_river",
+    "passed": true,
+    "medals": [
+     "fast_swimmer",
+     "steady_steps",
+     "both_saved"
+    ],
+    "outcome": "told_truth",
+    "seconds": 28
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {},
+    "characters": {
+     "kripi": "not built: stand-in body p_vasanti",
+     "ashvatthama": "not built: stand-in body o_bahu",
+     "a_bather": "not built: stand-in body bhima",
+     "x_kaurava_page": "not in the roster: stand-in body kripa",
+     "mugger": "not built: stand-in body p_bhanu"
+    },
+    "props": {
+     "kamandalu_floating": "no model in the preview: a box"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_rumour: truth"
+   ],
+   "prereqs": [
+    "start: flag ch01_iron_for_the_smith.done = true"
+   ],
+   "sim_s": 32,
+   "teleports": 4,
+   "skipped_km": 0,
+   "log": [
+    "[gap] characters kripi: not built: stand-in body p_vasanti",
+    "npc_kripi: character kripi not built, stand-in on p_vasanti",
+    "[gap] characters ashvatthama: not built: stand-in body o_bahu",
+    "npc_ashvatthama: character ashvatthama not built, stand-in on o_bahu",
+    "[gap] characters a_bather: not built: stand-in body bhima",
+    "npc_a_bather: character a_bather not built, stand-in on bhima",
+    "[gap] characters x_kaurava_page: not in the roster: stand-in body kripa",
+    "npc_x_kaurava_page: character x_kaurava_page not built, stand-in on kripa",
+    "[gap] characters mugger: not built: stand-in body p_bhanu",
+    "npc_mugger: character mugger not built, stand-in on p_bhanu",
+    "npc_a_bather: character a_bather not built, stand-in on bhima",
+    "[gap] props kamandalu_floating: no model in the preview: a box",
+    "[mission ch01_teacher_in_the_river] conversation c_second cut: its speaker is too far"
+   ],
+   "seconds": 139
+  },
+  {
+   "id": "ch02_sons_of_the_reins",
+   "kind": "story",
+   "chapter": 2,
+   "title": "Sons of the Reins",
+   "stages": 9,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch02_sons_of_the_reins_1_start.jpg",
+     "note": "started (start blip (E)), stage ashu"
+    },
+    {
+     "file": "shots/ch02_sons_of_the_reins_2_mid.jpg",
+     "note": "stage scolded: waiting for the stage to end"
+    },
+    {
+     "file": "shots/ch02_sons_of_the_reins_4_end.jpg",
+     "note": "passed: stage drive_karna - skipping null"
+    }
+   ],
+   "load_s": 10,
+   "stage": "drive_karna",
+   "stages_reached": [
+    "intro",
+    "harness",
+    "practice_lap",
+    "ashu",
+    "scolded",
+    "loose_colt",
+    "to_river",
+    "karna_prayer",
+    "drive_karna"
+   ],
+   "objectives": [],
+   "why": "skipping null",
+   "fails": [],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "ch02_sons_of_the_reins",
+    "passed": true,
+    "medals": [
+     "beat_ashu",
+     "smooth_ride",
+     "clean_lap",
+     "quick_colt"
+    ],
+    "outcome": "beat_ashu",
+    "seconds": 120
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_arena_road": "not built (tile t_09_08): flat stand-in ground"
+    },
+    "characters": {
+     "adhiratha": "not built: stand-in body o_bahu",
+     "o_dyuman": "not built: stand-in body bhima",
+     "horse_chariot": "not built: stand-in body drona",
+     "o_ashu": "not built: stand-in body arjuna",
+     "x_sindhu_colt": "not in the roster: stand-in body o_armoury_master",
+     "karna": "not built: stand-in body bhishma"
+    },
+    "props": {
+     "harness_parts_4": "no model in the preview: a box"
+    },
+    "systems": {
+     "vehicle": "no driving or riding: drive_chariot puts the player on the vehicle, which moves with him",
+     "race": "race: the rivals are timed (route length / their speed), the player wins by reaching each mark of the route first"
+    },
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_after_race: own_fault"
+   ],
+   "prereqs": [
+    "start: flag ch01.done = true"
+   ],
+   "sim_s": 122,
+   "teleports": 5,
+   "skipped_km": 0,
+   "log": [
+    "place loc_royal_stables: designed spot under a house, moved 4.5 m to open ground",
+    "[gap] characters adhiratha: not built: stand-in body o_bahu",
+    "npc_adhiratha: character adhiratha not built, stand-in on o_bahu",
+    "npc_adhiratha: character adhiratha not built, stand-in on o_bahu",
+    "[gap] characters o_dyuman: not built: stand-in body bhima",
+    "npc_o_dyuman: character o_dyuman not built, stand-in on bhima",
+    "[gap] characters horse_chariot: not built: stand-in body drona",
+    "npc_horse_chariot: character horse_chariot not built, stand-in on drona",
+    "[gap] props harness_parts_4: no model in the preview: a box",
+    "talked to npc3",
+    "[gap] systems vehicle: no driving or riding: drive_chariot puts the player on the vehicle, which moves with him",
+    "[gap] places loc_arena_road: not built (tile t_09_08): flat stand-in ground",
+    "[gap] characters o_ashu: not built: stand-in body arjuna",
+    "npc_o_ashu: character o_ashu not built, stand-in on arjuna",
+    "[gap] systems race: race: the rivals are timed (route length / their speed), the player wins by reaching each mark of the route first",
+    "race over in 91.8 s: place 1",
+    "[gap] characters x_sindhu_colt: not in the roster: stand-in body o_armoury_master",
+    "npc_x_sindhu_colt: character x_sindhu_colt not built, stand-in on o_armoury_master",
+    "[gap] characters karna: not built: stand-in body bhishma",
+    "npc_karna: character karna not built, stand-in on bhishma",
+    "place loc_suta_quarter: designed spot under a house, moved 4.5 m to open ground"
+   ],
+   "seconds": 178
+  },
+  {
+   "id": "ch03_the_new_border",
+   "kind": "story",
+   "chapter": 3,
+   "title": "The New Border",
+   "stages": 10,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch03_the_new_border_1_start.jpg",
+     "note": "started (start blip (E)), stage to_ferry"
+    },
+    {
+     "file": "shots/ch03_the_new_border_2_mid.jpg",
+     "note": "stage ambush: cross: waiting"
+    },
+    {
+     "file": "shots/ch03_the_new_border_4_end.jpg",
+     "note": "passed: stage standard - skipping null"
+    }
+   ],
+   "load_s": 32,
+   "stage": "standard",
+   "stages_reached": [
+    "briefing",
+    "to_ferry",
+    "ferrymen",
+    "crossing",
+    "ambush",
+    "grove_second",
+    "to_city",
+    "handover",
+    "standard"
+   ],
+   "objectives": [],
+   "why": "skipping null",
+   "fails": [],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "ch03_the_new_border",
+    "passed": true,
+    "medals": [
+     "no_force"
+    ],
+    "outcome": "peaceful_crossing",
+    "seconds": 245
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_levy_camp": "not built (tile t_11_04): flat stand-in ground",
+     "loc_kampilya_ferry": "not built (tile t_13_03): flat stand-in ground",
+     "loc_ahi_road_grove": "not built (tile t_13_06): flat stand-in ground",
+     "foe:beat_off": "defeat beat_off: its foes stood 2962 m away; brought to 20 m from the player",
+     "foe:stop_raiders": "defeat stop_raiders: its foes stood 2963 m away; brought to 20 m from the player",
+     "loc_ahichchhatra": "not built (tile t_13_08): flat stand-in ground",
+     "loc_ahi_rampart": "not built (tile t_13_08): flat stand-in ground"
+    },
+    "characters": {
+     "o_bhadra": "not built: stand-in body kripa",
+     "o_kshema": "not built: stand-in body p_bhanu",
+     "ashvatthama": "not built: stand-in body o_bahu",
+     "kripi": "not built: stand-in body p_vasanti",
+     "s_navika": "not built: stand-in body o_bahu",
+     "s_padati": "not built: stand-in body arjuna",
+     "x_raider_spear": "not in the roster: stand-in body yudhishthira",
+     "x_raider_sling": "not in the roster: stand-in body drona",
+     "a_elder": "not built: stand-in body kripa"
+    },
+    "props": {
+     "ox_cart_household_x2": "no model in the preview: a box",
+     "clay_seal": "no model in the preview: a box",
+     "standard_kuru": "no model in the preview: a box"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {
+    "journey": "roads over 1.5 km are skipped to their last 200 m (as the engine's skip journey)"
+   },
+   "choices": [
+    "c_ferrymen: pay"
+   ],
+   "prereqs": [
+    "start: flag ch03_word_to_hastinapura.done = true"
+   ],
+   "sim_s": 247,
+   "teleports": 7,
+   "skipped_km": 7,
+   "log": [
+    "[gap] characters o_kshema: not built: stand-in body p_bhanu",
+    "npc_o_kshema: character o_kshema not built, stand-in on p_bhanu",
+    "[gap] characters ashvatthama: not built: stand-in body o_bahu",
+    "npc_ashvatthama: character ashvatthama not built, stand-in on o_bahu",
+    "[gap] characters kripi: not built: stand-in body p_vasanti",
+    "npc_kripi: character kripi not built, stand-in on p_vasanti",
+    "[gap] props ox_cart_household_x2: no model in the preview: a box",
+    "[gap] places loc_kampilya_ferry: not built (tile t_13_03): flat stand-in ground",
+    "[gap] characters s_navika: not built: stand-in body o_bahu",
+    "npc_s_navika: character s_navika not built, stand-in on o_bahu",
+    "[gap] places loc_ahi_road_grove: not built (tile t_13_06): flat stand-in ground",
+    "[gap] characters s_padati: not built: stand-in body arjuna",
+    "npc_s_padati: character s_padati not built, stand-in on arjuna",
+    "[gap] places foe:beat_off: defeat beat_off: its foes stood 2962 m away; brought to 20 m from the player",
+    "[gap] characters x_raider_spear: not in the roster: stand-in body yudhishthira",
+    "npc_x_raider_spear: character x_raider_spear not built, stand-in on yudhishthira",
+    "[gap] characters x_raider_sling: not in the roster: stand-in body drona",
+    "npc_x_raider_sling: character x_raider_sling not built, stand-in on drona",
+    "[gap] props clay_seal: no model in the preview: a box",
+    "[gap] places foe:stop_raiders: defeat stop_raiders: its foes stood 2963 m away; brought to 20 m from the player",
+    "[gap] places loc_ahichchhatra: not built (tile t_13_08): flat stand-in ground",
+    "[gap] places loc_ahi_rampart: not built (tile t_13_08): flat stand-in ground",
+    "[gap] characters a_elder: not built: stand-in body kripa",
+    "npc_a_elder: character a_elder not built, stand-in on kripa",
+    "[gap] props standard_kuru: no model in the preview: a box"
+   ],
+   "seconds": 99
+  },
+  {
+   "id": "ch04_ashes_of_varanavata",
+   "kind": "story",
+   "chapter": 4,
+   "title": "Ashes of Varanavata",
+   "stages": 6,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch04_ashes_of_varanavata_1_start.jpg",
+     "note": "started (direct (trigger mission_passed)), stage cover_miner"
+    },
+    {
+     "file": "shots/ch04_ashes_of_varanavata_2_mid.jpg",
+     "note": "stage road_home: waiting for the stage to end"
+    },
+    {
+     "file": "shots/ch04_ashes_of_varanavata_4_end.jpg",
+     "note": "passed: stage report - to_vidura_room: talking to npc_vidura"
+    }
+   ],
+   "load_s": 22,
+   "stage": "report",
+   "stages_reached": [
+    "dawn",
+    "cover_miner",
+    "road_home",
+    "stop_the_rider",
+    "the_court",
+    "report"
+   ],
+   "objectives": [],
+   "why": "to_vidura_room: talking to npc_vidura",
+   "fails": [],
+   "start": "direct (trigger mission_passed)",
+   "result": {
+    "missionId": "ch04_ashes_of_varanavata",
+    "passed": true,
+    "medals": [
+     "lost_tail",
+     "clean_ash"
+    ],
+    "outcome": "plain",
+    "seconds": 113
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_lac_house": "not built (tile t_07_09): flat stand-in ground",
+     "loc_lac_house_inner": "not built (tile t_07_09): flat stand-in ground",
+     "loc_varanavata": "not built (tile t_07_09): flat stand-in ground"
+    },
+    "characters": {
+     "o_sumukha": "not built: stand-in body yudhishthira",
+     "a_townswoman": "not built: stand-in body p_vasanti",
+     "a_townsman": "not built: stand-in body duryodhana",
+     "a_elder": "not built: stand-in body kripa",
+     "o_kanaka": "not built: stand-in body duryodhana",
+     "khanaka": "not built: stand-in body arjuna",
+     "s_spy": "not built: stand-in body drona",
+     "dhritarashtra": "not built: stand-in body duryodhana",
+     "vidura": "not built: stand-in body arjuna",
+     "shakuni": "not built: stand-in body duryodhana"
+    },
+    "props": {
+     "ash_footprints": "no model in the preview: a box"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_kanaka: wail",
+    "c_report: no_one"
+   ],
+   "prereqs": [
+    "start: flag ch04_escort_to_varanavata.done = true",
+    "start: flag ch04_deed_the_tunnel.done = true"
+   ],
+   "sim_s": 113,
+   "teleports": 5,
+   "skipped_km": 0,
+   "log": [
+    "[gap] characters a_townswoman: not built: stand-in body p_vasanti",
+    "npc_a_townswoman: character a_townswoman not built, stand-in on p_vasanti",
+    "[gap] characters a_townsman: not built: stand-in body duryodhana",
+    "npc_a_townsman: character a_townsman not built, stand-in on duryodhana",
+    "[gap] characters a_elder: not built: stand-in body kripa",
+    "npc_a_elder: character a_elder not built, stand-in on kripa",
+    "[gap] characters o_kanaka: not built: stand-in body duryodhana",
+    "npc_o_kanaka: character o_kanaka not built, stand-in on duryodhana",
+    "[gap] places loc_lac_house_inner: not built (tile t_07_09): flat stand-in ground",
+    "[gap] characters khanaka: not built: stand-in body arjuna",
+    "npc_khanaka: character khanaka not built, stand-in on arjuna",
+    "[gap] props ash_footprints: no model in the preview: a box",
+    "[gap] places loc_varanavata: not built (tile t_07_09): flat stand-in ground",
+    "[gap] characters s_spy: not built: stand-in body drona",
+    "npc_s_spy: character s_spy not built, stand-in on drona",
+    "place loc_shakuni_house: designed spot under a house, moved 1.5 m to open ground",
+    "place loc_sabha_hall: designed spot under a house, moved 1.5 m to open ground",
+    "[gap] characters dhritarashtra: not built: stand-in body duryodhana",
+    "npc_dhritarashtra: character dhritarashtra not built, stand-in on duryodhana",
+    "[gap] characters vidura: not built: stand-in body arjuna",
+    "npc_vidura: character vidura not built, stand-in on arjuna",
+    "[gap] characters shakuni: not built: stand-in body duryodhana",
+    "npc_shakuni: character shakuni not built, stand-in on duryodhana",
+    "npc_o_kanaka: character o_kanaka not built, stand-in on duryodhana",
+    "talked to npc13"
+   ],
+   "seconds": 147
+  },
+  {
+   "id": "ch04_the_buyers_of_lac",
+   "kind": "story",
+   "chapter": 4,
+   "title": "The Buyers of Lac",
+   "stages": 8,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch04_the_buyers_of_lac_1_start.jpg",
+     "note": "started (start blip (E)), stage follow_buyer"
+    },
+    {
+     "file": "shots/ch04_the_buyers_of_lac_2_mid.jpg",
+     "note": "stage the_wall: follow: following npc_x_lac_buyer"
+    },
+    {
+     "file": "shots/ch04_the_buyers_of_lac_4_end.jpg",
+     "note": "passed: stage to_vidura - skipping c_vidura"
+    }
+   ],
+   "load_s": 34,
+   "stage": "to_vidura",
+   "stages_reached": [
+    "brief",
+    "market",
+    "follow_buyer",
+    "the_wall",
+    "listen",
+    "storehouse",
+    "to_vidura"
+   ],
+   "objectives": [],
+   "why": "skipping c_vidura",
+   "fails": [],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "ch04_the_buyers_of_lac",
+    "passed": true,
+    "medals": [
+     "word_perfect"
+    ],
+    "outcome": "noticed",
+    "seconds": 451
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {},
+    "characters": {
+     "o_sumukha": "not built: stand-in body yudhishthira",
+     "x_lac_seller": "not in the roster: stand-in body p_vasanti",
+     "x_lac_buyer": "not in the roster: stand-in body p_bhanu",
+     "a_cook": "not built: stand-in body bhima",
+     "a_physician": "not built: stand-in body o_bahu",
+     "s_karmara": "not built: stand-in body o_armoury_master",
+     "a_horse_trader": "not built: stand-in body drona",
+     "s_doorkeeper": "not built: stand-in body drona",
+     "purochana": "not built: stand-in body arjuna",
+     "o_kanaka": "not built: stand-in body duryodhana",
+     "x_store_keeper": "not in the roster: stand-in body bhishma",
+     "vidura": "not built: stand-in body arjuna"
+    },
+    "props": {
+     "market_stall_empty": "no model in the preview: a box",
+     "clue_marker_group_3": "no model in the preview: a box"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_seller: comb",
+    "c_vidura: truth"
+   ],
+   "prereqs": [
+    "start: flag ch03.done = true"
+   ],
+   "sim_s": 452,
+   "teleports": 6,
+   "skipped_km": 0,
+   "log": [
+    "[gap] props market_stall_empty: no model in the preview: a box",
+    "talked to npc2",
+    "place loc_shakuni_house: designed spot under a house, moved 1.5 m to open ground",
+    "[gap] characters a_cook: not built: stand-in body bhima",
+    "npc_a_cook: character a_cook not built, stand-in on bhima",
+    "[gap] characters a_physician: not built: stand-in body o_bahu",
+    "npc_a_physician: character a_physician not built, stand-in on o_bahu",
+    "[gap] characters s_karmara: not built: stand-in body o_armoury_master",
+    "npc_s_karmara: character s_karmara not built, stand-in on o_armoury_master",
+    "[gap] characters a_horse_trader: not built: stand-in body drona",
+    "npc_a_horse_trader: character a_horse_trader not built, stand-in on drona",
+    "[gap] characters s_doorkeeper: not built: stand-in body drona",
+    "npc_s_doorkeeper: character s_doorkeeper not built, stand-in on drona",
+    "[gap] characters purochana: not built: stand-in body arjuna",
+    "npc_purochana: character purochana not built, stand-in on arjuna",
+    "[gap] characters o_kanaka: not built: stand-in body duryodhana",
+    "npc_o_kanaka: character o_kanaka not built, stand-in on duryodhana",
+    "place loc_royal_storehouse: designed spot under a house, moved 1.5 m to open ground",
+    "[gap] characters x_store_keeper: not in the roster: stand-in body bhishma",
+    "npc_x_store_keeper: character x_store_keeper not built, stand-in on bhishma",
+    "[gap] props clue_marker_group_3: no model in the preview: a box",
+    "[gap] characters vidura: not built: stand-in body arjuna",
+    "npc_vidura: character vidura not built, stand-in on arjuna",
+    "minigame recite_message: won (0 wins, 0 mistakes)",
+    "talked to npc11"
+   ],
+   "seconds": 208
+  },
+  {
+   "id": "ch05_fodder_at_kampilya",
+   "kind": "story",
+   "chapter": 5,
+   "title": "Fodder at Kampilya",
+   "stages": 5,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch05_fodder_at_kampilya_1_start.jpg",
+     "note": "started (start blip (E)), stage camp"
+    },
+    {
+     "file": "shots/ch05_fodder_at_kampilya_2_mid.jpg",
+     "note": "stage camp: water: waiting"
+    },
+    {
+     "file": "shots/ch05_fodder_at_kampilya_4_end.jpg",
+     "note": "passed: stage answer - skipping null"
+    }
+   ],
+   "load_s": 35,
+   "stage": "answer",
+   "stages_reached": [
+    "brief",
+    "market",
+    "camp",
+    "fodder_thief",
+    "answer"
+   ],
+   "objectives": [],
+   "why": "skipping null",
+   "fails": [],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "ch05_fodder_at_kampilya",
+    "passed": true,
+    "medals": [
+     "quick_water"
+    ],
+    "outcome": "plain",
+    "seconds": 22
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_kuru_camp_kampilya": "not built (tile t_14_02): flat stand-in ground",
+     "loc_kampilya_market": "not built (tile t_13_02): flat stand-in ground",
+     "loc_kings_camp_well": "not built (tile t_13_02): flat stand-in ground",
+     "loc_kings_camp_kampilya": "not built (tile t_13_02): flat stand-in ground"
+    },
+    "characters": {
+     "karna": "not built: stand-in body bhishma",
+     "x_fodder_seller": "not in the roster: stand-in body duryodhana",
+     "x_kosala_groom": "not in the roster: stand-in body duryodhana",
+     "x_madra_groom": "not in the roster: stand-in body p_bhanu"
+    },
+    "props": {
+     "fodder_bundles": "no model in the preview: a box"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_seller: pay",
+    "c_karna: rise"
+   ],
+   "prereqs": [
+    "start: flag ch05_the_potters_guests.done = true"
+   ],
+   "sim_s": 23,
+   "teleports": 4,
+   "skipped_km": 0,
+   "log": [
+    "[gap] places loc_kuru_camp_kampilya: not built (tile t_14_02): flat stand-in ground",
+    "[gap] characters karna: not built: stand-in body bhishma",
+    "npc_karna: character karna not built, stand-in on bhishma",
+    "npc_karna: character karna not built, stand-in on bhishma",
+    "[gap] places loc_kampilya_market: not built (tile t_13_02): flat stand-in ground",
+    "[gap] characters x_fodder_seller: not in the roster: stand-in body duryodhana",
+    "npc_x_fodder_seller: character x_fodder_seller not built, stand-in on duryodhana",
+    "[gap] props fodder_bundles: no model in the preview: a box",
+    "talked to npc2",
+    "[gap] places loc_kings_camp_well: not built (tile t_13_02): flat stand-in ground",
+    "[gap] characters x_kosala_groom: not in the roster: stand-in body duryodhana",
+    "npc_x_kosala_groom: character x_kosala_groom not built, stand-in on duryodhana",
+    "[gap] characters x_madra_groom: not in the roster: stand-in body p_bhanu",
+    "npc_x_madra_groom: character x_madra_groom not built, stand-in on p_bhanu",
+    "[gap] places loc_kings_camp_kampilya: not built (tile t_13_02): flat stand-in ground"
+   ],
+   "seconds": 89
+  },
+  {
+   "id": "ch05_the_potters_guests",
+   "kind": "story",
+   "chapter": 5,
+   "title": "The Potter's Guests",
+   "stages": 9,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch05_the_potters_guests_1_start.jpg",
+     "note": "started (direct (trigger message_received)), stage follow_bhima"
+    },
+    {
+     "file": "shots/ch05_the_potters_guests_2_mid.jpg",
+     "note": "stage watch_alms: wall: a quick run unseen, 3 m to go"
+    },
+    {
+     "file": "shots/ch05_the_potters_guests_4_end.jpg",
+     "note": "passed: stage report - tell_steward: talking to npc_o_sumukha"
+    }
+   ],
+   "load_s": 17,
+   "stage": "report",
+   "stages_reached": [
+    "orders",
+    "market_ears",
+    "follow_bhima",
+    "at_the_wall",
+    "watch_alms",
+    "kanaka_asks",
+    "lose_kanaka",
+    "report"
+   ],
+   "objectives": [],
+   "why": "tell_steward: talking to npc_o_sumukha",
+   "fails": [],
+   "start": "direct (trigger message_received)",
+   "result": {
+    "missionId": "ch05_the_potters_guests",
+    "passed": true,
+    "medals": [],
+    "outcome": "kept_the_door",
+    "seconds": 452
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_kampilya_steps": "not built (tile t_13_03): flat stand-in ground",
+     "loc_kampilya_market": "not built (tile t_13_02): flat stand-in ground",
+     "loc_potter_house": "not built (tile t_12_03): flat stand-in ground"
+    },
+    "characters": {
+     "o_sumukha": "not built: stand-in body yudhishthira",
+     "a_garland_seller": "not built: stand-in body p_vasanti",
+     "a_townswoman": "not built: stand-in body p_vasanti",
+     "model market_gossip": "no roster id: stand-in body o_bahu",
+     "s_potter": "not built: stand-in body o_bahu",
+     "kunti": "not built: stand-in body p_vasanti",
+     "nakula": "not built: stand-in body kripa",
+     "sahadeva": "not built: stand-in body arjuna",
+     "o_kanaka": "not built: stand-in body duryodhana"
+    },
+    "props": {
+     "gossip_group_market": "no model in the preview: a box",
+     "mud_wall_low": "no model in the preview: a box",
+     "reed_mat_rolled": "no model in the preview: a box"
+    },
+    "systems": {
+     "group:obj_market_gossips": "talk_to listen: group 'obj_market_gossips' is the world's (not spawned by the mission): 3 stand-in people for 3"
+    },
+    "notes": []
+   },
+   "notes": {
+    "stealth-bolt": "reach unseen: no way round the watchers opened in 8 s of empty meters; the autopilot ran for it"
+   },
+   "choices": [
+    "c_kanaka: mislead"
+   ],
+   "prereqs": [
+    "start: flag ch05_a_stall_in_the_market.done = true"
+   ],
+   "sim_s": 452,
+   "teleports": 4,
+   "skipped_km": 0,
+   "log": [
+    "npc_a_garland_seller: character a_garland_seller not built, stand-in on p_vasanti",
+    "[gap] characters a_townswoman: not built: stand-in body p_vasanti",
+    "npc_a_townswoman: character a_townswoman not built, stand-in on p_vasanti",
+    "[gap] characters model market_gossip: no roster id: stand-in body o_bahu",
+    "null: character ? not built, stand-in on o_bahu",
+    "null: character ? not built, stand-in on o_bahu",
+    "null: character ? not built, stand-in on o_bahu",
+    "[gap] systems group:obj_market_gossips: talk_to listen: group 'obj_market_gossips' is the world's (not spawned by the mission): 3 stand-in people for 3",
+    "talked to obj_market_gossips_1",
+    "talked to obj_market_gossips_1",
+    "talked to obj_market_gossips_1",
+    "[gap] places loc_potter_house: not built (tile t_12_03): flat stand-in ground",
+    "[gap] props mud_wall_low: no model in the preview: a box",
+    "[gap] characters s_potter: not built: stand-in body o_bahu",
+    "npc_s_potter: character s_potter not built, stand-in on o_bahu",
+    "[gap] props reed_mat_rolled: no model in the preview: a box",
+    "[gap] characters kunti: not built: stand-in body p_vasanti",
+    "npc_kunti: character kunti not built, stand-in on p_vasanti",
+    "[gap] characters nakula: not built: stand-in body kripa",
+    "npc_nakula: character nakula not built, stand-in on kripa",
+    "[gap] characters sahadeva: not built: stand-in body arjuna",
+    "npc_sahadeva: character sahadeva not built, stand-in on arjuna",
+    "[gap] characters o_kanaka: not built: stand-in body duryodhana",
+    "npc_o_kanaka: character o_kanaka not built, stand-in on duryodhana",
+    "talked to npc1"
+   ],
+   "seconds": 77
+  },
+  {
+   "id": "ch06_measuring_the_city",
+   "kind": "story",
+   "chapter": 6,
+   "title": "Measuring the City",
+   "stages": 9,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch06_measuring_the_city_1_start.jpg",
+     "note": "started (start blip (E)), stage road_south"
+    },
+    {
+     "file": "shots/ch06_measuring_the_city_2_mid.jpg",
+     "note": "stage walk_the_cord: skipping null"
+    },
+    {
+     "file": "shots/ch06_measuring_the_city_4_end.jpg",
+     "note": "passed: stage report - back_to_vishvaka: talking to npc_o_vishvaka"
+    }
+   ],
+   "load_s": 10,
+   "stage": "report",
+   "stages_reached": [
+    "the_column",
+    "road_south",
+    "robbers_at_ford",
+    "arrive",
+    "walk_the_cord",
+    "pulled_pegs",
+    "dig_the_moat",
+    "the_quarrel",
+    "report"
+   ],
+   "objectives": [],
+   "why": "back_to_vishvaka: talking to npc_o_vishvaka",
+   "fails": [],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "ch06_measuring_the_city",
+    "passed": true,
+    "medals": [
+     "whole_carts",
+     "fast_pegs",
+     "let_them_run",
+     "quick_peg_boy"
+    ],
+    "outcome": "kept_boundary",
+    "seconds": 391
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_hindon_ford": "not built (tile t_07_09): flat stand-in ground",
+     "loc_indraprastha": "not built (tile t_05_06): flat stand-in ground",
+     "loc_khandava_edge": "not built (tile t_05_08): flat stand-in ground",
+     "loc_ip_moat": "not built (tile t_05_06): flat stand-in ground"
+    },
+    "characters": {
+     "o_vishvaka": "not built: stand-in body bhishma",
+     "o_kshema": "not built: stand-in body p_bhanu",
+     "a_farmer": "not built: stand-in body arjuna",
+     "a_bandit": "not built: stand-in body kripa",
+     "krishna": "not built: stand-in body yudhishthira",
+     "dhaumya": "not built: stand-in body bhishma",
+     "x_nishada_boy": "not in the roster: stand-in body o_bahu",
+     "o_nila": "not built: stand-in body p_vasanti",
+     "a_nishada": "not built: stand-in body drona"
+    },
+    "props": {
+     "settler_cart_column_4": "no model in the preview: a box",
+     "boundary_peg_set_8": "no model in the preview: a box",
+     "earth_basket_pile": "no model in the preview: a box"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_quarrel: boundary"
+   ],
+   "prereqs": [
+    "start: flag ch06_a_bride_comes_to_hastinapura.done = true"
+   ],
+   "sim_s": 392,
+   "teleports": 7,
+   "skipped_km": 0,
+   "log": [
+    "[gap] characters o_kshema: not built: stand-in body p_bhanu",
+    "npc_o_kshema: character o_kshema not built, stand-in on p_bhanu",
+    "[gap] props settler_cart_column_4: no model in the preview: a box",
+    "[gap] characters a_farmer: not built: stand-in body arjuna",
+    "npc_a_farmer: character a_farmer not built, stand-in on arjuna",
+    "[gap] places loc_hindon_ford: not built (tile t_07_09): flat stand-in ground",
+    "[gap] characters a_bandit: not built: stand-in body kripa",
+    "npc_a_bandit: character a_bandit not built, stand-in on kripa",
+    "[gap] places loc_indraprastha: not built (tile t_05_06): flat stand-in ground",
+    "[gap] characters krishna: not built: stand-in body yudhishthira",
+    "npc_krishna: character krishna not built, stand-in on yudhishthira",
+    "[gap] characters dhaumya: not built: stand-in body bhishma",
+    "npc_dhaumya: character dhaumya not built, stand-in on bhishma",
+    "[gap] props boundary_peg_set_8: no model in the preview: a box",
+    "[gap] characters x_nishada_boy: not in the roster: stand-in body o_bahu",
+    "npc_x_nishada_boy: character x_nishada_boy not built, stand-in on o_bahu",
+    "[gap] places loc_khandava_edge: not built (tile t_05_08): flat stand-in ground",
+    "[gap] places loc_ip_moat: not built (tile t_05_06): flat stand-in ground",
+    "[gap] props earth_basket_pile: no model in the preview: a box",
+    "[gap] characters o_nila: not built: stand-in body p_vasanti",
+    "npc_o_nila: character o_nila not built, stand-in on p_vasanti",
+    "[gap] characters a_nishada: not built: stand-in body drona",
+    "npc_a_nishada: character a_nishada not built, stand-in on drona",
+    "npc_a_farmer: character a_farmer not built, stand-in on arjuna",
+    "talked to npc1"
+   ],
+   "seconds": 90
+  },
+  {
+   "id": "ch06_warn_the_naga_village",
+   "kind": "story",
+   "chapter": 6,
+   "title": "Warn the Naga Village",
+   "stages": 11,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch06_warn_the_naga_village_1_start.jpg",
+     "note": "started (direct (trigger enter_blip)), stage nila_comes"
+    },
+    {
+     "file": "shots/ch06_warn_the_naga_village_3_fail.jpg",
+     "note": "mission failed at stage into_the_forest"
+    },
+    {
+     "file": "shots/ch06_warn_the_naga_village_2_mid.jpg",
+     "note": "stage to_the_river: waiting for the stage to end"
+    },
+    {
+     "file": "shots/ch06_warn_the_naga_village_4_end.jpg",
+     "note": "passed: stage nila_asks - skipping c_secret"
+    }
+   ],
+   "load_s": 9,
+   "stage": "nila_asks",
+   "stages_reached": [
+    "nila_comes",
+    "overlook",
+    "into_the_forest",
+    "the_headman",
+    "gather",
+    "boy_runs_back",
+    "to_the_river",
+    "nila_asks"
+   ],
+   "objectives": [],
+   "why": "skipping c_secret",
+   "fails": [
+    {
+     "stage": "into_the_forest",
+     "failId": "ring_closed",
+     "reason": "The ring of fire closed before the village was out.",
+     "at_s": 866
+    }
+   ],
+   "start": "direct (trigger enter_blip)",
+   "result": {
+    "missionId": "ch06_warn_the_naga_village",
+    "passed": true,
+    "medals": [
+     "ahead_of_fire",
+     "the_goats",
+     "no_one_left"
+    ],
+    "outcome": "gap_kept",
+    "seconds": 1172
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_settlers_grama": "not built (tile t_05_05): flat stand-in ground",
+     "loc_khandava_overlook": "not built (tile t_06_09): flat stand-in ground",
+     "loc_naga_village": "not built (tile t_05_09): flat stand-in ground",
+     "loc_fire_start": "not built (tile t_05_08): flat stand-in ground",
+     "loc_serpent_pool": "not built (tile t_05_10): flat stand-in ground"
+    },
+    "characters": {
+     "o_nila": "not built: stand-in body p_vasanti",
+     "o_kshema": "not built: stand-in body p_bhanu",
+     "a_naga": "not built: stand-in body p_bhanu",
+     "x_naga_boy": "not in the roster: stand-in body bhishma"
+    },
+    "props": {
+     "naga_family_groups_4": "no model in the preview: a box",
+     "goat_pen_pair": "no model in the preview: a box",
+     "fire_front_west": "no model in the preview: a box",
+     "dugout_boats_3": "no model in the preview: a box"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {
+    "journey": "roads over 1.5 km are skipped to their last 200 m (as the engine's skip journey)"
+   },
+   "choices": [
+    "approach: forest_paths",
+    "c_headman: whole_truth",
+    "c_secret: keep"
+   ],
+   "prereqs": [
+    "start: flag ch06_race_of_the_new_city.done = true"
+   ],
+   "sim_s": 1176,
+   "teleports": 6,
+   "skipped_km": 0,
+   "log": [
+    "[gap] places loc_settlers_grama: not built (tile t_05_05): flat stand-in ground",
+    "[gap] characters o_nila: not built: stand-in body p_vasanti",
+    "npc_o_nila: character o_nila not built, stand-in on p_vasanti",
+    "npc_o_nila: character o_nila not built, stand-in on p_vasanti",
+    "[gap] characters o_kshema: not built: stand-in body p_bhanu",
+    "npc_o_kshema: character o_kshema not built, stand-in on p_bhanu",
+    "[gap] places loc_khandava_overlook: not built (tile t_06_09): flat stand-in ground",
+    "[gap] places loc_naga_village: not built (tile t_05_09): flat stand-in ground",
+    "npc_o_nila: character o_nila not built, stand-in on p_vasanti",
+    "npc_o_kshema: character o_kshema not built, stand-in on p_bhanu",
+    "[gap] characters a_naga: not built: stand-in body p_bhanu",
+    "npc_a_naga: character a_naga not built, stand-in on p_bhanu",
+    "npc_a_naga: character a_naga not built, stand-in on p_bhanu",
+    "talked to npc5",
+    "[gap] props naga_family_groups_4: no model in the preview: a box",
+    "[gap] props goat_pen_pair: no model in the preview: a box",
+    "[gap] characters x_naga_boy: not in the roster: stand-in body bhishma",
+    "npc_x_naga_boy: character x_naga_boy not built, stand-in on bhishma",
+    "[gap] places loc_fire_start: not built (tile t_05_08): flat stand-in ground",
+    "[mission ch06_warn_the_naga_village] set_weather: the preview has one weather",
+    "[gap] props fire_front_west: no model in the preview: a box",
+    "[gap] places loc_serpent_pool: not built (tile t_05_10): flat stand-in ground",
+    "[gap] props dugout_boats_3: no model in the preview: a box"
+   ],
+   "seconds": 93
+  }
+ ]
+}
