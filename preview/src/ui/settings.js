@@ -16,15 +16,17 @@ export const BASE = {
   big_text: false, reduce_motion: false, color_marks: false, hold_to_toggle: false, aim_assist: 'high',
 };
 
-// a new player starts in the language of the phone (Hindi or English); the first screen offers both (profile_ui.js).
-// Who has played before keeps what is stored.
-export function phoneLanguage() {
+// A new player starts in English, also on a phone set to Hindi (the owner's decision of 13 December), and the first screen offers both
+// languages (profile_ui.js).  'phone' here: a Hindi phone starts in Hindi.  Who has played before keeps what is stored.
+const START_IN = 'en';
+function firstLanguage() {
+  if (START_IN !== 'phone') return START_IN;
   try { return /^hi\b/i.test((navigator.languages && navigator.languages[0]) || navigator.language || '') ? 'hi' : 'en'; } catch { return 'en'; }
 }
 export function defaults(fromUi) {
   const d = { ...BASE };
   for (const k of Object.keys(BASE)) if (fromUi && fromUi[k] !== undefined && typeof fromUi[k] !== 'object') d[k] = fromUi[k];
-  d.language = phoneLanguage();
+  d.language = firstLanguage();
   return d;
 }
 
@@ -45,7 +47,7 @@ export function storeSettings(s) {
   try { localStorage.setItem(KEY(), JSON.stringify(s)); return true; } catch { return false; }
 }
 
-// the language to show: the player's setting (at the first start the phone's), or a test page's ?lang=hi
+// the language to show: the player's setting (English till he chooses Hindi), or a test page's ?lang=hi
 export function pickLanguage(s, params) {
   if (s.language === 'hi') return 'hi';
   if (params && params.get('lang') === 'hi') return 'hi';

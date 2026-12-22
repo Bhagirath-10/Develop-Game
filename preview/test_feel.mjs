@@ -201,11 +201,11 @@ async function partMarker() {
 async function partSmall() {
   let P = await phone('small', '?who=1&title=1', { locale: 'hi-IN', noLang: true }); await P.page.waitForFunction(() => window.__preview && window.__preview.ui && window.__preview.ui.mode() === 'who', null, { timeout: 400000 * SLOW });
   const lang = () => P.E(() => ({ html: document.documentElement.lang, h: document.querySelector('.pf-who h2')?.textContent, on: document.querySelector('.pf-lbtn.on')?.textContent }));
-  let s = await lang(); check('small: a Hindi phone starts in Hindi, and offers both', s.on === 'हिन्दी' && /[\u0900-\u097f]/.test(s.h), s); await P.shot('who_hi', 'the first screen on a Hindi phone');
-  await P.page.fill('[data-ui="who_name"]', 'Asha'); await P.page.tap('[data-ui="who_lang_en"]'); await sleep(300); s = await lang(); const nm = await P.E(() => document.querySelector('[data-ui="who_name"]').value);
-  check('small: a tap on English: English at once, the name stays', s.on === 'English' && /Who/.test(s.h) && nm === 'Asha', { ...s, nm }); await P.shot('who_en', 'after a tap on English');
+  let s = await lang(); check('small: a Hindi phone starts in English too, and offers both', s.on === 'English' && /Who/.test(s.h), s); await P.shot('who_en', 'the first screen on a Hindi phone');
+  await P.page.fill('[data-ui="who_name"]', 'Asha'); await P.page.tap('[data-ui="who_lang_hi"]'); await sleep(300); s = await lang(); const nm = await P.E(() => document.querySelector('[data-ui="who_name"]').value);
+  check('small: a tap on Hindi: Hindi at once, the name stays', s.on === 'हिन्दी' && /[\u0900-\u097f]/.test(s.h) && nm === 'Asha', { ...s, nm }); await P.shot('who_hi', 'after a tap on Hindi');
   await P.page.tap('[data-ui="who_play"]'); await P.waitMode('title'); await P.page.reload({ waitUntil: 'load' }); await P.page.waitForFunction(() => window.__preview && window.__preview.ui && window.__preview.ui.mode() === 'title', null, { timeout: 400000 * SLOW });
-  check('small: the choice is kept after a reload', (await P.E(() => document.documentElement.lang)) === 'en'); await P.ctx.close();
+  check('small: the choice is kept after a reload', (await P.E(() => document.documentElement.lang)) === 'hi'); await P.ctx.close();
   P = await phone('small', '?title=0&events=0'); await P.ready(); await start(P, 'ch01_school_of_arms', 'carry_bows'); await P.frames(6);
   const B = await P.E(() => [...document.querySelectorAll('.ui-pausebtn, .hc-btn.on, .pt-tbtn')].map((b) => { const r = b.getBoundingClientRect(); return { n: b.dataset.hc || b.className, l: r.left, r: r.right, t: r.top, w: r.width, h: r.height }; }).filter((b) => b.w && b.t < 40).sort((a, b) => a.l - b.l));
   check('small: the top buttons are 48 px and 8 px apart', B.length >= 5 && B.every((b) => b.w >= 47.9 && b.h >= 47.9) && B.every((b, i) => !i || b.l - B[i - 1].r >= 7.9), B.map((b) => [b.n, Math.round(b.l), Math.round(b.w)])); await P.shot('top', 'the top buttons');

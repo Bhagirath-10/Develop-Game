@@ -55,11 +55,11 @@ const DEVA = /[ऀ-ॿ]/;
   check('chapters 1-2: objectives/hints ≤ 7 words, fail reasons ≤ 8, subtitles ≤ 13, summaries ≤ 16, all with Hindi', bad.length === 0, bad.slice(0, 12));
 }
 
-// ---------------------------------------------------------------- 2. the phone (set to English), from the first frame
+// ---------------------------------------------------------------- 2. the phone (set to Hindi), from the first frame
 const server = await serve(Number(process.env.PORT || 0));
 const port = server.address().port;
 const browser = await playwright.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-const ctx = await browser.newContext({ viewport: { width: 915, height: 412 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'en-IN',
+const ctx = await browser.newContext({ viewport: { width: 915, height: 412 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'hi-IN',
   userAgent: playwright.devices['Pixel 7 landscape'].userAgent });
 const page = await ctx.newPage();
 page.setDefaultTimeout(240000);
@@ -91,9 +91,9 @@ for (let i = 0; i < 400; i++) {                       // the loading screen, whi
   if (r) break; await sleep(700);
 }
 check('page loaded', errors.length === 0 && (await E(() => window.__preview.errors.length === 0)), errors);
-check('a phone set to English starts in English (menus and HUD; a Hindi phone: test_feel.mjs small)', (await E(() => window.__preview.ui.lang())) === 'en' && (await E(() => document.documentElement.lang)) === 'en');
+check('a phone set to Hindi starts in English (menus and HUD)', (await E(() => window.__preview.ui.lang())) === 'en' && (await E(() => document.documentElement.lang)) === 'en');
 await collect('title');
-await shot('01_title.png', 'title on an English phone');
+await shot('01_title.png', 'title on a Hindi phone: English');
 await page.tap('.ui-title'); await sleep(800);
 await collect('menu');
 await shot('02_menu.png', 'main menu');
