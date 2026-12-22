@@ -9,6 +9,9 @@
 //   phone    a Pixel 7 held sideways, the phone tier: the Kaurava side of day 1 (smaller army budget), the draws of a
 //            battle stay inside the phone's budget, nothing of the army overlaps the touch HUD; the banner twist
 //            (reach the fallen banner, carry it home against the timer) and a chase are played to their end
+//   touchplay (MC_ONLY=touchplay, not in the default run) two battles fought by touch on a phone at Normal, from their
+//            fight stage to its end: the stick walks at the nearest foe, Strike when he is in reach; it reports whether
+//            the goal and the foe were plain within 5 s, the first blow, the hero's lowest blood, and the end
 //   CI=1 node test_missions_c.mjs           (after: npm run build; MC_ONLY=data|desktop|phone for one part)
 // Pictures in preview/out/missions_c/.  Exits 1 on a failed check or a page error.
 import fs from 'node:fs';
@@ -23,7 +26,7 @@ const GAME = path.join(HERE, '..', 'game');
 const OUT = path.join(HERE, 'out', 'missions_c');
 fs.mkdirSync(OUT, { recursive: true });
 const ONLY = process.env.MC_ONLY || '';
-const part = (p) => !ONLY || ONLY.split(',').includes(p);
+const part = (p) => (!ONLY && p !== 'touchplay') || ONLY.split(',').includes(p);
 const SLOW = process.env.CI ? 3 : 1;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let failed = false;
@@ -116,7 +119,7 @@ if (part('data')) {
 
 // ------------------------------------------------------------------ the browser parts
 let playwright = null;
-if (part('desktop') || part('phone')) { try { playwright = require('playwright'); } catch { playwright = require('/opt/node-tools/node_modules/playwright'); } }
+if (part('desktop') || part('phone') || part('touchplay')) { try { playwright = require('playwright'); } catch { playwright = require('/opt/node-tools/node_modules/playwright'); } }
 const server = playwright ? await serve(0) : null;
 const port = server ? server.address().port : 0;
 const browser = playwright ? await playwright.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }) : null;
@@ -265,6 +268,50 @@ try {
     }
     check('phone: no page errors', !o.errs.length, o.errs.slice(0, 5));
     await o.ctx.close();
+  }
+  if (part('touchplay')) {
+    for (const [mid, stage, place, limit] of [['ch14_the_first_morning_p', 'breach', 'loc_vajra_slot_p', 200], ['ch15_outside_the_wheel_k', 'mace', 'loc_chakravyuha_mouth', 200]].filter((_, i) => !process.env.MC_TOUCH || String(i + 1) === process.env.MC_TOUCH)) {
+      step(`touchplay: ${mid} ${stage}`);
+      const dev = playwright.devices['Pixel 7 landscape'];
+      const o = await open(`http://127.0.0.1:${port}/?q=phone&mission=${mid}`, { ...dev });
+      const { page, E, S } = o; const cdp = await page.context().newCDPSession(page); const vp = dev.viewport;
+      await E((m) => window.__preview.game.army().start(m), mid);
+      await E((l) => window.__preview.game.teleport(l), place);
+      await E((st) => window.__preview.game.army().jump(st), stage);
+      const t0 = Date.now(); let goal = null, firstFoe = null, firstHit = null, low = 100, blows = 0, end = null;
+      const strikeAt = async () => E(() => { const b = [...document.querySelectorAll('#hero-ui .hc-btn[data-hc="attack"]')].find((x) => x.offsetParent); if (!b) return null; const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+      const stick = { x: vp.width * 0.18, y: vp.height * 0.7, id: 0 };
+      while ((Date.now() - t0) / 1000 < limit * SLOW) {
+        const st = await S(); const secs = (Date.now() - t0) / 1000;
+        if (st.stage !== stage && st.stage !== null) { end = { stage: st.stage, secs: Math.round(secs) }; break; }
+        if (st.fail) { end = { fail: st.fail.reason, tip: st.fail.tip, secs: Math.round(secs) }; break; }
+        if (!goal && st.objective) goal = { text: st.objective, secs: +secs.toFixed(1) };
+        await E(() => window.__preview.game.skip());
+        const foes = await E(() => window.__preview.game.army().foes()); low = Math.min(low, await E(() => window.__preview.game.army().hp()));
+        if (!foes.length) { await sleep(500); continue; }
+        if (!firstFoe) firstFoe = { secs: +secs.toFixed(1), d: foes[0].d, labels: st.labels.slice(0, 6) };
+        const f = foes[0];
+        // turn to him (the camera turns with a swipe; here at once) and walk with the stick until he is in reach
+        await E((id) => window.__preview.game.face(id), f.local);
+        if (f.d > 1.9) {
+          await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [stick] });
+          await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...stick, y: stick.y - (f.d > 8 ? 100 : 50) }] });
+          await sleep(Math.min(1500, 250 * f.d) * SLOW);
+          await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        } else {
+          const b = await strikeAt(); if (b) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ ...b, id: 3 }] }); await sleep(120); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); blows++; if (!firstHit) firstHit = +secs.toFixed(1); }
+          await sleep(350 * SLOW);
+        }
+      }
+      await page.screenshot({ path: path.join(OUT, `touch_${mid}.png`) });
+      report[`touch_${mid}`] = { goal, firstFoe, firstHit, blows, lowestBlood: low, end };
+      console.log('  touchplay', mid, JSON.stringify(report[`touch_${mid}`]).slice(0, 700));
+      check(`touchplay ${mid}: the goal is on screen within 5 s`, goal && goal.secs <= 5 * SLOW, goal);
+      check(`touchplay ${mid}: a foe to strike is near (under 25 m) within 5 s`, firstFoe && firstFoe.secs <= 5 * SLOW && firstFoe.d < 25, firstFoe);
+      check(`touchplay ${mid}: the fight is played to its end by touch (the stage ends, or a fail with its tip)`, !!end, end);
+      check(`touchplay ${mid}: no page errors`, !o.errs.length, o.errs.slice(0, 3));
+      await o.ctx.close();
+    }
   }
 } catch (e) {
   check('the test ran without a crash', false, String(e && e.stack || e).slice(0, 800));

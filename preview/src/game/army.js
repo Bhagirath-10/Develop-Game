@@ -539,6 +539,9 @@ export class Army {
       // tests: the hero cannot fall (the fight test is about the armies, not his blood)
       // tests: what lies under the hero (scene meshes hit by a ray from 6 m above him, top first)
       under: () => { const p = g.state.pos; const t0 = g.world.heightAt(p, false); const dbg = { groundF0: g.ground(g.heroF0()), t0, solid: t0 == null ? null : g.world.heightAt(p, true, t0 + 1.8), floors: g.floors ? g.floors.size : null, direct: 0 }; const rc = new THREE.Raycaster(V(p.x, p.y + 6, p.z), V(0, -1, 0), 0, 12); return rc.intersectObjects(g.scene.children.filter((o) => o !== g.root), true).slice(0, 10).map((h) => { let n = h.object, path = []; while (n && path.length < 4) { if (n.name) path.push(n.name); n = n.parent; } return [+h.point.y.toFixed(2), path.join('<') || h.object.type]; }).slice(0, 3).concat([dbg]); },
+      // tests: the foes the hero may strike now, nearest first (metres, the camera-relative bearing in degrees, label)
+      foes: () => { const h = g.heroF0(); return g.sys.foes().filter((x) => !x.gone && x.pos).map((x) => { const dx = x.pos.x - h.x, dz = x.pos.z - h.z; return { id: x.id, local: x.localId || x.npcId, d: +Math.hypot(dx, dz).toFixed(1), yaw: Math.atan2(dx, dz) }; }).sort((a, b) => a.d - b.d).slice(0, 8); },
+      hp: () => Math.round(g.sys.heroHp),
       steady: (on = true) => { g.sys.hpFloor = on ? 1 : 0; g.sys.heroHp = 100; },
       morale: (own, foe) => { if (own != null) this.sides[0].morale = own; if (foe != null) this.sides[1].morale = foe; },
       hero: (() => { if (!this.F) return null; const h = this.g.heroF0(); return Math.round(flat(h).sub(flat(this.F.front)).dot(this.F.fwd)); })(),
