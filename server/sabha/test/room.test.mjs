@@ -308,7 +308,7 @@ test('a bandit raid: taken at the Sabha, five waves, one who yields is spared an
   const end = W.last('b', (m) => m.e === 'contract_end');
   assert.ok(end && end.won, JSON.stringify({ end, log: W.room.log.slice(-12) }));
   assert.equal(C.wave, 5); assert.equal(W.evs('a', 'chief_down').length, 2); assert.ok(end.caps >= 1);
-  const want = R.CONTRACTS.raid.pay + end.caps * R.BANDIT.captureBonus;
+  const want = R.CONTRACTS.raid.pay + Math.round((end.caps * R.BANDIT.captureBonus) / 2);      // shared by the two
   assert.equal(end.pays.b, want); assert.equal(end.pays.a, want - 3, 'the blow at the kneeling bandit cost a three');
   assert.equal(b.purse, want);
 });
