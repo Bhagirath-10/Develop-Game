@@ -33,6 +33,7 @@ const REPO = path.resolve(HERE, '..');
 const OUT = path.join(HERE, 'out', 'download');
 fs.mkdirSync(OUT, { recursive: true });
 const PHONE = path.resolve(process.env.PHONE_SITE || path.join(HERE, 'site'));
+const STREET = new Set(['cow', 'bullock', 'calf', 'goat', 'dog', 'chicken', 'horse']);      // loaded at the start (src/life.js); the others when needed
 const Q = process.env.DOWNLOAD_Q || 'low';
 const WORK = fs.mkdtempSync(path.join(os.tmpdir(), 'ry-download-'));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -284,7 +285,7 @@ try {
   await sleep(3000);
   c = await C(P);
   const man = JSON.parse(fs.readFileSync(path.join(BASE, 'assets/manifest.json'), 'utf8'));
-  const nProps = man.life && man.life.props ? man.life.props.catalogue.length : 0, nAnimals = man.life && man.life.animals ? man.life.animals.catalogue.length : 0;
+  const nProps = man.life && man.life.props ? man.life.props.catalogue.length : 0, nAnimals = man.life && man.life.animals ? man.life.animals.catalogue.filter((a) => STREET.has(a.id)).length : 0;
   const st = await E(() => window.__preview.state());
   const near = laterTiles.filter((id) => { const t = man.tiles.find((x) => x.id === id); return t && Math.abs(t.x - Math.floor(st.x_km)) <= 1 && Math.abs(t.y - Math.floor(st.y_km)) <= 1; });
   check('B: the big tiles near the hero come into the world', near.every((t) => c.world.tiles.includes(t)), { near, loaded: c.world.tiles });

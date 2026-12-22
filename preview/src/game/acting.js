@@ -227,6 +227,7 @@ export class Acting {
     if (id === 'hold_weapon' && role.props.R) want.R = role.props.R;
     if (id === 'spear_guard' && role.props.R === 'torch') want.R = 'torch';
     if (role.props.L === 'shield') want.L = 'shield';
+    if (n.unarmed) { want.R = null; want.L = null; }              // a fight with fists (player/fair_fight.js)
     this.props(n, want);
     // his own bow on his back hides while a bow is in his hand
     if (!n.ownBow) { n.ownBow = []; n.rig.root.traverse((o) => { if (o.isMesh && /^bow$/.test(o.name)) n.ownBow.push(o); }); }
@@ -403,13 +404,13 @@ export class Acting {
     const a = n.act; const hit = n.hitT ?? 9;
     if (hit > a.lastHit + 0.5) a.strikeT = 0;
     a.lastHit = hit;
-    const w = a.props.R ? a.props.R.id : 'sword';
+    const w = a.props.R ? a.props.R.id : n.unarmed ? 'fists' : 'sword';
     if (a.strikeT >= 0) {
       a.strikeT += dt;
       const k = Math.min(1, a.strikeT / 0.5); if (k >= 1) a.strikeT = -1;
-      return track(w === 'spear' ? MOVES.thrust : w === 'mace' ? MOVES.chop : MOVES.cut, k);
+      return track(w === 'fists' ? MOVES.jabR : w === 'spear' ? MOVES.thrust : w === 'mace' ? MOVES.chop : MOVES.cut, k);
     }
-    return w === 'sword' ? MOVES.readyBlade : MOVES.readyStaff;
+    return w === 'fists' ? (n.fair && n.fair.phase === 'open' ? MOVES.readyFists : MOVES.guardFists) : w === 'sword' ? MOVES.readyBlade : MOVES.readyStaff;
   }
   orient(mesh, obj, [up, fwd], twist) {
     obj.getWorldQuaternion(_oq);

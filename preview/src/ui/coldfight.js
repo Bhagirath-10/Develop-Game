@@ -11,6 +11,7 @@
 import * as THREE from 'three';
 import { audio } from '../audio/audio.js';
 import { ow } from './opening_words.js';
+import { glow } from './glow.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const flatD = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -127,7 +128,8 @@ export class ColdFight {
     if (this.wave === 2 && near) this.hint('heavy');
     // a hint goes as soon as it is done (OB4): the first blow that lands, the first roll, the first hard blow
     const hn = this.hintNow;
-    if (hn && ((hn.k === 'strike' && this.landed > hn.landed) || (hn.k === 'roll' && (h.counts.dodge || 0) > hn.dodge) || (hn.k === 'heavy' && h.melee.attack && h.melee.attack.kind === 'heavy'))) { g.hud.showHint(null); this.hintNow = null; this.log.push('done ' + hn.k); }
+    if (hn && ((hn.k === 'strike' && this.landed > hn.landed) || (hn.k === 'roll' && (h.counts.dodge || 0) > hn.dodge) || (hn.k === 'heavy' && h.melee.attack && h.melee.attack.kind === 'heavy'))) { g.hud.showHint(null); this.hintNow = null; glow(h.ui, null); this.log.push('done ' + hn.k); }
+    if (this.hintNow && !this.endWhy) glow(h.ui, this.hintNow.k === 'roll' ? 'dodge' : 'attack');       // its button glows until it was used (glow.js)
     if (this.minHp <= FIGHT.floor + 0.5 && !this.hints.has('hurt')) { this.hints.add('hurt'); g.hud.showHint(this.w('hint_hurt'), 4); }
     // the next wave: two breaths after this one is down, or after its time
     if (up.length) this.clearAt = null; else if (this.clearAt == null) this.clearAt = this.t;
@@ -154,6 +156,7 @@ export class ColdFight {
     if (!this.on) return;
     this.on = false;
     const g = this.g, h = this.hc;
+    if (h) glow(h.ui, null);
     if (h) { h.melee.unlock(); h.melee.attack = null; h.melee.dodge = null; h.melee.blocking = false; }
     if (g) {
       g.sys.hpFloor = 0; g.sys.heroHp = 100; g.coldFight = false;
