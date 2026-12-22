@@ -346,15 +346,16 @@ const PILOT = (name) => {
   window.__pilotT = setInterval(() => {
     P0.beats++; if (!S.on || !S.work || P0.mode === 'none' || S.me.st !== 'ok') { halt(); return; }
     const me = S.myMetres(), th = S.net.thing, home = th ? th.p : Array.isArray(S.work.at[0]) ? S.work.at[0] : S.work.at;
-    if (P0.mode === 'stand') { halt(); return; }
     if (P0.mode === 'off') { const a = n * 2.1 + 0.4; go([home[0] + Math.cos(a) * 22, home[1] + Math.sin(a) * 22], 2, true); return; }
     const bs = [...S.net.bandits.values()].filter((b) => last(b)), near = (l) => l.sort((x, y) => d2(last(x), me) - d2(last(y), me))[0];
     const down = [...S.net.buf].filter(([id, b]) => id !== S.net.id && b.length && b[b.length - 1].st === 'down').map(([, b]) => b[b.length - 1].p).sort((x, y) => d2(x, me) - d2(y, me))[0];
     if (P0.mode === 'raise' && down) { if (go(down, 1.4, true)) face(down); return; }
+    // the bait: he goes among them and stands there, no guard, no blow
+    if (P0.mode === 'stand') { const b = near(bs.filter((x) => x.st === 'fight' && x.kind !== 'torch')); if (b) { if (go(last(b), 2, true)) face(last(b)); } else halt(); return; }
     if (h.weapons.current !== 'sword' || !h.weapons.drawn) { if (!h.melee.attack) h.weapons.choose('sword'); }
     const now = S.net.serverNow(), at = bs.find((b) => b.st === 'fight' && b.act === 'wind' && d2(last(b), me) < 2.6 && !seen.has(b.id + b.actT) && now - b.actT > 250);
     if (at) { seen.add(at.id + at.actT); if (Math.random() < 0.65) { const q = last(at); halt(); h.melee.startDodge(st.pos.clone().set(me[0] - q[0], 0, -(me[1] - q[1]))); P0.rolls++; return; } }
-    const foe = near(bs.filter((b) => b.st === 'fight' && d2(last(b), home) < 60)), kneel = near(bs.filter((b) => b.st === 'yielded'));
+    const foe = near(bs.filter((b) => b.st === 'fight' && d2(last(b), home) < 60 && (b.kind === 'torch' || !bs.some((x) => x.st === 'fight' && x.kind === 'torch')))), kneel = near(bs.filter((b) => b.st === 'yielded'));
     if (down && d2(down, me) < 15 && (!foe || d2(last(foe), me) > 4)) { if (go(down, 1.4, true)) face(down); return; }
     if (kneel && d2(last(kneel), me) < 25 && (!foe || d2(last(foe), me) > 6)) { if (go(last(kneel), 1.3)) face(last(kneel)); return; }
     if (!foe) { const a = n * 2.1 + 0.4, r = th && th.kind === 'store' ? 4.5 : 3.5; go([home[0] + Math.cos(a) * r, home[1] + Math.sin(a) * r], 1.2); return; }
@@ -376,6 +377,9 @@ const PROBE = () => {
     // the cart's wheels and the beasts' feet, the store's edge: each against the ground under it
     const pts = th.kind === 'cart' ? [[0.8, 0], [-0.8, 0], [0.56, 2.36], [-0.56, 2.36]] : [[1.9, 0], [-1.9, 0], [0, 1.9], [0, -1.9]];
     wheels = pts.map(([x, z]) => { const v = me.clone().set(x, 0, z).applyMatrix4(o.matrixWorld), a = y(v.x, v.z); return a === null ? null : r(v.y - a); });
+    const e = o.position, f = th.yaw || 0, inside = (v) => (th.kind === 'store' ? Math.hypot(v.x - e.x, v.z - e.z) < 1.95 : [-0.8, 0.3, 1.4, 2.5].some((k) => Math.hypot(v.x - e.x - Math.sin(f) * k, v.z - e.z - Math.cos(f) * k) < 0.8));
+    if (inside(me)) out.push('he himself: inside the ' + th.kind); for (const d of P.dasyus.values()) if (d.rig && d.st === 'fight' && inside(d.obj.position)) out.push('a bandit: inside the ' + th.kind);
+    const cam = S.camera.position; if (th.kind === 'store' && Math.hypot(cam.x - e.x, cam.z - e.z) < 2 && cam.y < e.y + 2.5) out.push('the camera: inside the store');
     if (wheels.some((w) => w === null || w < -0.2 || w > 0.2)) out.push(`${th.kind}: its feet are off the ground by ${wheels}`);
   }
   return { bad: out, n, wheels, bandits: P.dasyus.size, thing: th ? { kind: th.kind, at: S.net.thing && S.net.thing.p } : null };
@@ -416,9 +420,9 @@ async function coop(kind) {
   // one stands without a guard among them and falls; a friend raises him
   let fell = false;
   for (let i = 0; i < 6 && !fell && work(); i++) {
-    await watch(() => !work() || (room.fighters().length >= 2 && room.fighters().some((b) => R2(b, ids.A) < 12)), 120); if (!work()) break;
+    await watch(() => !work() || (room.fighters().length >= 2 && room.fighters().some((b) => R2(b, ids.A) < 12)), 120); if (!work()) break; room.players.get(ids.A).hp = Math.min(40, room.players.get(ids.A).hp);        // (he has fought before)
     await mode(A, 'stand'); await mode(B, 'off'); await mode(C, 'off');
-    fell = !!(await watch(() => !work() || room.players.get(ids.A).st === 'down' || !room.fighters().length, 60)) && !!work() && room.players.get(ids.A).st === 'down'; if (!fell) for (const P of all) await mode(P, 'fight');
+    fell = !!(await watch(() => !work() || room.players.get(ids.A).st === 'down' || !room.fighters().length, 30)) && !!work() && room.players.get(ids.A).st === 'down'; if (!fell) for (const P of all) await mode(P, 'fight');
   }
   function R2(b, id) { return d2(b.p, room.players.get(id).p); }
   check(`${kind}: he who does not guard himself falls`, fell && await A.waitLog('banner You fell', 10000), room.players.get(ids.A).hp);

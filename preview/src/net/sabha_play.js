@@ -9,6 +9,7 @@ import { SabhaNet, readServer } from './sabha_net.js';
 import { sw } from './sabha_words.js';
 import * as R from '../../../server/sabha/rules.js';
 import { SabhaPeople } from './sabha_people.js';
+import { Solid } from './sabha_solid.js';
 import { audio } from '../audio/audio.js';
 import { registerBlipKind } from '../ui/radar_kinds.js';
 import { activeProfile } from '../ui/profiles.js';
@@ -44,7 +45,7 @@ export class SabhaPlay {
     this.me = { hp: 100, st: 'ok' }; this.purse = 0; this.jaya = 0;
     this.fixes = 0; this.lastFix = null; this.log = []; this.lines = [];
     this.prefs = this.loadPrefs();
-    this.css(); this.buildHud(); this.people = new SabhaPeople(this); this.wire(); this.wrapArrows(); this.holdStory();      // people: everyone and everything drawn (sabha_people.js)
+    this.css(); this.buildHud(); this.people = new SabhaPeople(this); this.solid = new Solid(this); this.wire(); this.wrapArrows(); this.holdStory();      // people: everyone and everything drawn (sabha_people.js)
   }
   lang() { return this.g.hud.lang === 'hi' ? 'hi' : 'en'; }
   w(k, o) { return sw(this.lang(), k, o); }
@@ -337,7 +338,7 @@ export class SabhaPlay {
     this.acc = SEND_S;         // tell the server at once
   }
   clearWorld() {
-    this.people.clear();
+    this.people.clear(); this.solid.update(false);
     for (const k of ['sabha:post', 'sabha:start', 'sabha:work', 'sabha:thing']) this.g.hud.clearBlip(k);
     for (const k of [...this.g.hud.blips.keys()]) if (String(k).startsWith('sabha:')) this.g.hud.clearBlip(k);
     this.bout = null; this.ask = null; this.race = null; this.arch = null; this.work = null; this.riddle = null; this.again = null; this.push = null; this.drawAsk(); this.drawRiddle();
@@ -370,7 +371,7 @@ export class SabhaPlay {
     this.closeBy(dt);
     const mine = n.buf.get(n.id), s = mine && mine[mine.length - 1]; if (s) { this.me.hp = s.hp; this.me.st = s.st; }
     // the others, the bandits, the carts and marks, the names over their heads
-    this.people.update(dt);
+    this.people.update(dt); this.solid.update(!!this.work);
     this.hudAcc += dt; if (this.hudAcc >= HUD_S) { this.hudAcc = 0; this.drawHud(); }
   }
   wallsNear() {

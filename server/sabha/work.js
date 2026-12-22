@@ -10,6 +10,7 @@ const r2 = (x) => Math.round(x * 100) / 100, r3 = (x) => Math.round(x * 1000) / 
 const unit = (x, y) => { const l = Math.hypot(x, y) || 1; return [x / l, y / l]; };
 const str = (x) => (typeof x === 'string' ? x.slice(0, 40) : '');
 const row = (table, k) => (typeof k === 'string' && Object.hasOwn(table, k) ? table[k] : null);
+const outside = (q, c, r) => { const d = R.dist2(q, c); if (d >= r) return q; const u = d > 0.01 ? unit(q[0] - c[0], q[1] - c[1]) : [1, 0]; return [c[0] + u[0] * r, c[1] + u[1] * r]; };
 const SIDES = ['n', 'ne', 'e', 'se', 's', 'sw', 'w', 'nw'];
 
 export const Work = {
@@ -228,7 +229,7 @@ export const Work = {
         continue;
       }
       if (!tgt) continue;
-      const u = unit(tgt.p[0] - b.p[0], tgt.p[1] - b.p[1]), d = R.dist2(b.p, tgt.p), reach = T.reach + (tgt === thing ? 1.2 : 0);
+      const to = tgt === thing ? this.thingAt(b.p) : tgt.p, u = unit(to[0] - b.p[0], to[1] - b.p[1]), d = R.dist2(b.p, to), reach = T.reach + (tgt === thing && C.store ? 1.2 : 0);
       b.yaw = r3(Math.atan2(u[0], -u[1]));
       // two at the most press one player; the rest keep a spear's length off and go round him
       if (foe && !b.turn && now >= b.readyT && (onto.get(foe) || 0) < BANDIT.atOnce) { b.turn = true; onto.set(foe, (onto.get(foe) || 0) + 1); }
@@ -239,14 +240,16 @@ export const Work = {
       else mv = press ? [0, 0] : [-u[1] * b.side * v * 0.45, u[0] * b.side * v * 0.45];
       // not into one another
       for (const o of all) if (o !== b) { const e = R.dist2(b.p, o.p); if (e < 1.1) { const w = e > 0.01 ? unit(b.p[0] - o.p[0], b.p[1] - o.p[1]) : [b.side, 0]; mv = [mv[0] + w[0] * v * 0.7, mv[1] + w[1] * v * 0.7]; } }
-      b.p = [r2(b.p[0] + mv[0]), r2(b.p[1] + mv[1]), foe ? tgt.p[2] || 0 : this.groundBy(b.p, b.p[2])];
+      let q = [b.p[0] + mv[0], b.p[1] + mv[1]];
+      if (thing) q = outside(q, this.thingAt(q), C.store ? 2.3 : 1.25);      // round the store and the carts, not through them
+      b.p = [r2(q[0]), r2(q[1]), foe ? tgt.p[2] || 0 : this.groundBy(b.p, b.p[2])];
       if (press && d <= reach && now >= b.readyT) { this.setAct(b, 'wind'); b.aim = tgt; }
     }
   },
   // the blow lands where he aimed it: on one still in reach and in front of him who has not dodged
   banditBlow(b, T, tgt, now, thing) {
     if (!tgt) return;
-    if (tgt === thing) { if (R.dist2(b.p, thing.p) <= T.reach + 1.6) { thing.hp = Math.max(0, thing.hp - T.burn); this.ev('*', 'hurt_thing', { by: b.id, hp: Math.round((thing.hp / thing.max) * 100) }); } return; }
+    if (tgt === thing) { if (R.dist2(b.p, this.thingAt(b.p)) <= T.reach + 1.6) { thing.hp = Math.max(0, thing.hp - T.burn); this.ev('*', 'hurt_thing', { by: b.id, hp: Math.round((thing.hp / thing.max) * 100) }); } return; }
     if (tgt.st !== 'ok' || tgt.away) return;
     const u = unit(tgt.p[0] - b.p[0], tgt.p[1] - b.p[1]), f = R.fwdOf(b.yaw);
     if (R.dist2(b.p, tgt.p) > T.reach + 0.25 || f[0] * u[0] + f[1] * u[1] < 0.4) { this.ev('*', 'miss', { by: b.id, to: tgt.id }); return; }
@@ -267,6 +270,11 @@ export const Work = {
       else { const u = unit(to[0] - c.p[0], to[1] - c.p[1]); c.p = [c.p[0] + u[0] * s, c.p[1] + u[1] * s, 0]; c.moved += s; s = 0; }
     }
     if (c.seg >= r.length - 1) c.done = true;
+  },
+  // the store, or the point of the cart nearest to him: it is long, from its tail to the heads of the bullocks
+  thingAt(p) {
+    const { cart: c, store } = this.contract; if (!c) return store.p; const a = this.cartAhead(c, -1), b = this.cartAhead(c, 2.8), k = Math.max(0, Math.min(1, ((p[0] - a[0]) * (b[0] - a[0]) + (p[1] - a[1]) * (b[1] - a[1])) / 14.44));
+    return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
   },
   cartAhead(c, m) {
     const r = this.V.escort.route, to = r[Math.min(r.length - 1, c.seg + 1)], u = unit(to[0] - c.p[0], to[1] - c.p[1]);
