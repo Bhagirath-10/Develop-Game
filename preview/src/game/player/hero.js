@@ -21,6 +21,7 @@ import { Weapons } from './weapons.js';
 import { Bow } from './bow.js';
 import { Mount } from './mount.js';
 import { Rides } from './rides.js';
+import { attachElephants } from './elephant.js';
 import { Satchel, Carry } from './satchel.js';
 import { Social } from './social.js';
 import { Acts } from './acts.js';
@@ -62,6 +63,7 @@ export class HeroControl {
     this.weapons.init(); this.satchel.init(); this.carry.init(); this.mount.init();
     this.bridge();
     this.rides.init();
+    attachElephants(this);               // an elephant and his keeper: ride him (elephant.js)
     if (this.game) this.game.c.heroControls = this;
     this.setupMouse();
     this.ready = true;
@@ -577,7 +579,7 @@ export class HeroControl {
         else if (what && what.startsWith('straw') && h.game) p = h.game.sceneOf(h.game.straw[Number(what.slice(5))].pos).add(V(0, 1.25, 0));
         if (!p) return null; p.project(h.camera); return { x: (p.x * 0.5 + 0.5) * innerWidth, y: (-p.y * 0.5 + 0.5) * innerHeight };
       },
-      rides: h.rides.testApi(),
+      rides: h.rides.testApi(), elephant: h.elephants.testApi(),
       talk: h.social.testApi(),
       _h: h,
     };

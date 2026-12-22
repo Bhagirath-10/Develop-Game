@@ -195,12 +195,13 @@ export function* placeSteps(h, solid, o = {}) {
       if (rough > 0.3) ok = false;
     }
     if (!ok || solid(x, z, room)) continue;
+    if (o.wall) { for (let k = 0; k < 4 && ok; k++) if (o.wall(x, z, k * Math.PI / 2, room)) ok = false; if (!ok) continue; }
     // the longest clear way out
     let run = 0, yaw = 0;
     for (let k = 0; k < 12; k++) {
       const b = k * Math.PI / 6, sx = Math.sin(b), sz = Math.cos(b); let d = room, py = y;
       for (; d <= 42; d += 3) { const q = h(x + sx * d, z + sz * d); if (q === null || q < dry || Math.abs(q - py) > 1.3 || solid(x + sx * d, z + sz * d, 1.3)) break; py = q; }
-      if (d > run) { run = d; yaw = b; }
+      if (d > run && !(o.wall && o.wall(x, z, b, d))) { run = d; yaw = b; }
     }
     if (run < 14) continue;
     const s = r * 0.6 + rough * 60 - Math.min(run, 40) * 0.5; if (s < bs) { bs = s; best = { x, y, z, yaw, run, rough }; }
