@@ -1,0 +1,361 @@
+{
+ "places": [
+  {
+   "name": "loc_arena",
+   "used": [
+    "act_wrestling_bout",
+    "w_singing_suta"
+   ],
+   "water": 0,
+   "roof": 0,
+   "moved": 0,
+   "open": 8,
+   "ok": true,
+   "ground": "ok",
+   "fix": null
+  },
+  {
+   "name": "loc_arena_road_stand",
+   "used": [
+    "act_chariot_race",
+    "re_stuck_wheel"
+   ],
+   "water": 0,
+   "roof": 0,
+   "moved": 0,
+   "open": 8,
+   "ok": true,
+   "ground": "ok",
+   "fix": null
+  },
+  {
+   "name": "loc_banyan_road_cutting",
+   "used": [
+    "w_singing_suta"
+   ],
+   "water": 0,
+   "roof": 0,
+   "moved": 0,
+   "open": 8,
+   "ok": true,
+   "ground": "ok",
+   "fix": null
+  },
+  {
+   "name": "loc_dhanaka_pen",
+   "used": [
+    "w_gambler"
+   ],
+   "water": 0,
+   "roof": 0,
+   "moved": 0,
+   "open": 8,
+   "ok": true,
+   "ground": "ok",
+   "fix": null
+  },
+  {
+   "name": "loc_doab_cobra_path",
+   "used": [
+    "w_ascetic"
+   ],
+   "water": 0,
+   "roof": 0,
+   "moved": 0,
+   "open": 8,
+   "ok": true,
+   "ground": "ok",
+   "fix": null
+  },
+  {
+   "name": "loc_doab_station_well",
+   "used": [
+    "re_atithi_guest",
+    "w_ascetic"
+   ],
+   "water": 0,
+   "roof": 0,
+   "moved": 0,
+   "open": 8,
+   "ok": true,
+   "ground": "ok",
+   "fix": null
+  },
+  {
+   "name": "loc_forest_stream_crossing",
+   "used": [
+    "courier_palace",
+    "tale_banyan_vow"
+   ],
+   "water": 0,
+   "roof": 0,
+   "moved": 0,
+   "open": 8,
+   "ok": true,
+   "ground": "ok",
+   "fix": null
+  },
+  {
+   "name": "loc_ganga_far_landing",
+   "used": [
+    "job_navika"
+   ],
+   "water": 0,
+   "roof": 0,
+   "moved": 0,
+   "open": 8,
+   "ok": true,
+   "ground": "ok",
+   "fix": null
+  },
+  {
+   "name": "loc_great_banyan_kuru",
+   "used": [
+    "w_singing_suta"
+   ],
+   "water": 0,
+   "roof": 0,
+   "moved": 0,
+   "open": 8,
+   "ok": true,
+   "ground": "ok",
+   "fix": null
+  },
+  {
+   "name": "loc_hastina_royal_road",
+   "used": [
+    "re_loose_horse"
+   ],
+   "water": 0,
+   "roof": 0,
+   "moved": 0,
+   "open": 4,
+   "ok": false,
+   "ground": "ok",
+   "fix": {
+    "east": 10,
+    "north": 0,
+    "r": 10,
+    "water": 0,
+    "roof": 0,
+    "moved": 0,
+    "open": 5,
+    "ok": true,
+    "ground": "ok"
+   }
+  },
+  {
+   "name": "loc_hastinapura_palace_gate",
+   "used": [
+    "courier_palace",
+    "job_palagala_relay",
+    "job_suta_driver",
+    "re_wounded_traveller"
+   ],
+   "water": 0,
+   "roof": 0,
+   "moved": 0,
+   "open": 8,
+   "ok": true,
+   "ground": "ok",
+   "fix": null
+  },
+  {
+   "name": "loc_kshetra_grain_bin",
+   "used": [
+    "re_deserter"
+   ],
+   "water": 0,
+   "roof": 0,
+   "moved": 0,
+   "open": 8,
+   "ok": true,
+   "ground": "ok",
+   "fix": null
+  },
+  {
+   "name": "loc_kumbha_grama",
+   "used": [
+    "w_gambler"
+   ],
+   "water": 0,
+   "roof": 0,
+   "moved": 0,
+   "open": 8,
+   "ok": true,
+   "ground": "ok",
+   "fix": null
+  },
+  {
+   "name": "loc_kuru_pasture_barley",
+   "used": [
+    "job_gopa"
+   ],
+   "water": 0,
+   "roof": 0,
+   "moved": 0,
+   "open": 8,
+   "ok": true,
+   "ground": "ok",
+   "fix": null
+  },
+  {
+   "name": "loc_milk_sellers_yard",
+   "used": [
+    "re_pot_thief",
+    "re_runaway_bull",
+    "tale_garland_witness"
+   ],
+   "water": 0,
+   "roof": 0,
+   "moved": 0,
+   "open": 2,
+   "ok": false,
+   "ground": "ok",
+   "fix": {
+    "east": 4,
+    "north": 9,
+    "r": 10,
+    "water": 0,
+    "roof": 0,
+    "moved": 0,
+    "open": 5,
+    "ok": true,
+    "ground": "ok"
+   }
+  },
+  {
+   "name": "loc_own_camp_gate",
+   "used": [
+    "re_deserter"
+   ],
+   "water": 0,
+   "roof": 0,
+   "moved": 0,
+   "open": 8,
+   "ok": true,
+   "ground": "ok",
+   "fix": null
+  },
+  {
+   "name": "loc_relay_station_kj",
+   "used": [
+    "job_palagala_relay",
+    "w_horse_trader"
+   ],
+   "water": 0,
+   "roof": 0,
+   "moved": 0,
+   "open": 8,
+   "ok": true,
+   "ground": "ok",
+   "fix": null
+  },
+  {
+   "name": "loc_sainik_lodging",
+   "used": [
+    "re_atithi_guest"
+   ],
+   "water": 0,
+   "roof": 0,
+   "moved": 0,
+   "open": 8,
+   "ok": true,
+   "ground": "ok",
+   "fix": null
+  },
+  {
+   "name": "loc_shakuni_house",
+   "used": [
+    "job_gudhapurusha"
+   ],
+   "water": 0,
+   "roof": 0,
+   "moved": 0,
+   "open": 5,
+   "ok": true,
+   "ground": "ok",
+   "fix": null
+  },
+  {
+   "name": "loc_suta_quarter",
+   "used": [
+    "w_midwife",
+    "w_old_charioteer",
+    "w_singing_suta"
+   ],
+   "water": 0,
+   "roof": 0,
+   "moved": 0,
+   "open": 5,
+   "ok": true,
+   "ground": "ok",
+   "fix": null
+  },
+  {
+   "name": "job_courier",
+   "used": [
+    "job"
+   ],
+   "water": 0,
+   "roof": 0,
+   "moved": 0,
+   "open": 8,
+   "ok": true,
+   "ground": "ok",
+   "fix": null
+  },
+  {
+   "name": "job_malla",
+   "used": [
+    "job"
+   ],
+   "water": 0,
+   "roof": 0,
+   "moved": 0,
+   "open": 8,
+   "ok": true,
+   "ground": "ok",
+   "fix": null
+  },
+  {
+   "name": "job_archery",
+   "used": [
+    "job"
+   ],
+   "water": 0,
+   "roof": 0,
+   "moved": 0,
+   "open": 8,
+   "ok": true,
+   "ground": "ok",
+   "fix": null
+  },
+  {
+   "name": "job_race",
+   "used": [
+    "job"
+   ],
+   "water": 0,
+   "roof": 0,
+   "moved": 0,
+   "open": 8,
+   "ok": true,
+   "ground": "ok",
+   "fix": null
+  },
+  {
+   "name": "job_bounty",
+   "used": [
+    "job"
+   ],
+   "water": 0,
+   "roof": 0,
+   "moved": 0,
+   "open": 8,
+   "ok": true,
+   "ground": "ok",
+   "fix": null
+  }
+ ]
+}

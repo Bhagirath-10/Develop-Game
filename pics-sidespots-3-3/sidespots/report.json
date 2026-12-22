@@ -1,0 +1,297 @@
+{
+ "places": [
+  {
+   "name": "loc_arena_road_post",
+   "used": [
+    "act_chariot_race",
+    "w_old_charioteer"
+   ],
+   "water": 0,
+   "roof": 0,
+   "moved": 0,
+   "open": 8,
+   "ok": true,
+   "ground": "ok",
+   "fix": null
+  },
+  {
+   "name": "loc_arena_stands",
+   "used": [
+    "act_wrestling_bout"
+   ],
+   "water": 0,
+   "roof": 0,
+   "moved": 0,
+   "open": 8,
+   "ok": true,
+   "ground": "ok",
+   "fix": null
+  },
+  {
+   "name": "loc_deer_meadow",
+   "used": [
+    "w_nishada_boy"
+   ],
+   "water": 0,
+   "roof": 0,
+   "moved": 0,
+   "open": 8,
+   "ok": true,
+   "ground": "ok",
+   "fix": null
+  },
+  {
+   "name": "loc_dice_hall_lane",
+   "used": [
+    "job_gudhapurusha",
+    "re_dice_cheat",
+    "w_gambler"
+   ],
+   "water": 0,
+   "roof": 0,
+   "moved": 0,
+   "open": 5,
+   "ok": true,
+   "ground": "ok",
+   "fix": null
+  },
+  {
+   "name": "loc_doab_road_bend",
+   "used": [
+    "re_wounded_traveller"
+   ],
+   "water": 0,
+   "roof": 0,
+   "moved": 0,
+   "open": 8,
+   "ok": true,
+   "ground": "ok",
+   "fix": null
+  },
+  {
+   "name": "loc_forest_edge_herbs",
+   "used": [
+    "w_physician"
+   ],
+   "water": 0,
+   "roof": 0,
+   "moved": 0,
+   "open": 8,
+   "ok": true,
+   "ground": "ok",
+   "fix": null
+  },
+  {
+   "name": "loc_ganga_eastern_steps",
+   "used": [
+    "courier_palace",
+    "re_lost_child"
+   ],
+   "water": 0,
+   "roof": 0,
+   "moved": 0,
+   "open": 8,
+   "ok": true,
+   "ground": "ok",
+   "fix": null
+  },
+  {
+   "name": "loc_ghosha_1",
+   "used": [
+    "job_palagala_relay"
+   ],
+   "water": 0,
+   "roof": 0,
+   "moved": 0,
+   "open": 8,
+   "ok": true,
+   "ground": "ok",
+   "fix": null
+  },
+  {
+   "name": "loc_hastina_ghat",
+   "used": [
+    "act_prayaschitta",
+    "re_cattle_thief",
+    "re_flood_at_the_ferry",
+    "tale_churning_rope",
+    "w_ascetic",
+    "w_midwife",
+    "w_snake_catcher"
+   ],
+   "water": 0,
+   "roof": 0,
+   "moved": 0,
+   "open": 8,
+   "ok": true,
+   "ground": "ok",
+   "fix": null
+  },
+  {
+   "name": "loc_hastina_steps",
+   "used": [
+    "act_prayaschitta",
+    "job_suta_driver",
+    "re_lost_child",
+    "tale_churning_rope",
+    "w_ascetic",
+    "w_physician"
+   ],
+   "water": 0,
+   "roof": 0,
+   "moved": 0,
+   "open": 8,
+   "ok": true,
+   "ground": "ok",
+   "fix": null
+  },
+  {
+   "name": "loc_kj_road_tamarisk",
+   "used": [
+    "w_horse_trader"
+   ],
+   "water": 0,
+   "roof": 0,
+   "moved": 0,
+   "open": 8,
+   "ok": true,
+   "ground": "ok",
+   "fix": null
+  },
+  {
+   "name": "loc_kshetra_river_path",
+   "used": [
+    "re_deserter"
+   ],
+   "water": 0,
+   "roof": 0,
+   "moved": 0,
+   "open": 8,
+   "ok": true,
+   "ground": "ok",
+   "fix": null
+  },
+  {
+   "name": "loc_kuru_pasture",
+   "used": [
+    "job_gopa"
+   ],
+   "water": 0,
+   "roof": 0,
+   "moved": 0,
+   "open": 8,
+   "ok": true,
+   "ground": "ok",
+   "fix": null
+  },
+  {
+   "name": "loc_market_lane",
+   "used": [
+    "re_runaway_bull",
+    "tale_garland_witness"
+   ],
+   "water": 0,
+   "roof": 0,
+   "moved": 0,
+   "open": 3,
+   "ok": false,
+   "ground": "ok",
+   "fix": {
+    "east": 9,
+    "north": -4,
+    "r": 10,
+    "water": 0,
+    "roof": 0,
+    "moved": 0,
+    "open": 5,
+    "ok": true,
+    "ground": "ok"
+   }
+  },
+  {
+   "name": "loc_nishada_village",
+   "used": [
+    "w_nishada_boy"
+   ],
+   "water": 0,
+   "roof": 0,
+   "moved": 0,
+   "open": 0,
+   "ok": false,
+   "ground": "ok",
+   "fix": {
+    "east": 0,
+    "north": -2,
+    "r": 2,
+    "water": 0,
+    "roof": 0,
+    "moved": 0,
+    "open": 5,
+    "ok": true,
+    "ground": "ok"
+   }
+  },
+  {
+   "name": "loc_pramana_banyan",
+   "used": [
+    "tale_banyan_vow"
+   ],
+   "water": 1.22,
+   "roof": 0,
+   "moved": 0,
+   "open": 8,
+   "ok": false,
+   "ground": "ok",
+   "fix": {
+    "east": -32,
+    "north": 0,
+    "r": 32,
+    "water": 0.29,
+    "roof": 0,
+    "moved": 0,
+    "open": 8,
+    "ok": true,
+    "ground": "ok"
+   }
+  },
+  {
+   "name": "loc_sabha_hall_door",
+   "used": [
+    "tale_garland_witness"
+   ],
+   "water": 0,
+   "roof": 0,
+   "moved": 0,
+   "open": 8,
+   "ok": true,
+   "ground": "ok",
+   "fix": null
+  },
+  {
+   "name": "loc_school_tree_target",
+   "used": [
+    "act_archery_contest"
+   ],
+   "water": 0,
+   "roof": 0,
+   "moved": 0,
+   "open": 8,
+   "ok": true,
+   "ground": "ok",
+   "fix": null
+  },
+  {
+   "name": "loc_smith_quarter",
+   "used": [
+    "re_atithi_guest"
+   ],
+   "water": 0,
+   "roof": 0,
+   "moved": 0,
+   "open": 5,
+   "ok": true,
+   "ground": "ok",
+   "fix": null
+  }
+ ]
+}

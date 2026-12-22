@@ -1,0 +1,356 @@
+{
+ "places": [
+  {
+   "name": "loc_arena_gate",
+   "used": [
+    "w_singing_suta"
+   ],
+   "water": 0,
+   "roof": 0,
+   "moved": 0,
+   "open": 5,
+   "ok": true,
+   "ground": "ok",
+   "fix": null
+  },
+  {
+   "name": "loc_arena_road_start",
+   "used": [
+    "act_chariot_race",
+    "w_old_charioteer"
+   ],
+   "water": 0,
+   "roof": 0,
+   "moved": 0,
+   "open": 8,
+   "ok": true,
+   "ground": "ok",
+   "fix": null
+  },
+  {
+   "name": "loc_cattle_fair",
+   "used": [
+    "w_horse_trader"
+   ],
+   "water": 0,
+   "roof": 0,
+   "moved": 0,
+   "open": 8,
+   "ok": true,
+   "ground": "ok",
+   "fix": null
+  },
+  {
+   "name": "loc_dice_hall",
+   "used": [
+    "re_dice_cheat",
+    "tale_half_cloth",
+    "w_gambler"
+   ],
+   "water": 0,
+   "roof": 0,
+   "moved": 0,
+   "open": 2,
+   "ok": false,
+   "ground": "ok",
+   "fix": {
+    "east": 0,
+    "north": 8,
+    "r": 8,
+    "water": 0,
+    "roof": 0,
+    "moved": 0,
+    "open": 5,
+    "ok": true,
+    "ground": "ok"
+   }
+  },
+  {
+   "name": "loc_doab_grama_2",
+   "used": [
+    "w_ascetic"
+   ],
+   "water": 0,
+   "roof": 0,
+   "moved": 0,
+   "open": 0,
+   "ok": false,
+   "ground": "ok",
+   "fix": {
+    "east": 0,
+    "north": -2,
+    "r": 2,
+    "water": 0,
+    "roof": 0,
+    "moved": 0,
+    "open": 5,
+    "ok": true,
+    "ground": "ok"
+   }
+  },
+  {
+   "name": "loc_doab_waystation",
+   "used": [
+    "re_wounded_traveller"
+   ],
+   "water": 0,
+   "roof": 0,
+   "moved": 0,
+   "open": 8,
+   "ok": true,
+   "ground": "ok",
+   "fix": null
+  },
+  {
+   "name": "loc_gandhara_stable",
+   "used": [
+    "re_loose_horse"
+   ],
+   "water": 0,
+   "roof": 6.1,
+   "moved": 0,
+   "open": 3,
+   "ok": false,
+   "ground": "ok",
+   "fix": {
+    "east": 4,
+    "north": 4,
+    "r": 6,
+    "water": 0,
+    "roof": 0,
+    "moved": 0,
+    "open": 5,
+    "ok": true,
+    "ground": "ok"
+   }
+  },
+  {
+   "name": "loc_ganga_sandbar_hastina",
+   "used": [
+    "re_flood_at_the_ferry"
+   ],
+   "water": 3.75,
+   "roof": 0,
+   "moved": 0,
+   "open": 8,
+   "ok": false,
+   "ground": "ok",
+   "fix": null
+  },
+  {
+   "name": "loc_hastina_ferry",
+   "used": [
+    "job_navika",
+    "re_flood_at_the_ferry",
+    "tale_churning_rope",
+    "w_snake_catcher"
+   ],
+   "water": 0,
+   "roof": 0,
+   "moved": 0,
+   "open": 8,
+   "ok": true,
+   "ground": "ok",
+   "fix": null
+  },
+  {
+   "name": "loc_hastina_shmashana",
+   "used": [
+    "re_funeral_wood",
+    "w_midwife",
+    "w_snake_catcher"
+   ],
+   "water": 0,
+   "roof": 0,
+   "moved": 0,
+   "open": 8,
+   "ok": true,
+   "ground": "ok",
+   "fix": null
+  },
+  {
+   "name": "loc_hastinapura_sura_house",
+   "used": [
+    "job_gudhapurusha",
+    "re_sura_brawl",
+    "w_physician",
+    "w_singing_suta"
+   ],
+   "water": 0,
+   "roof": 0,
+   "moved": 0,
+   "open": 2,
+   "ok": false,
+   "ground": "ok",
+   "fix": {
+    "east": 0,
+    "north": 10,
+    "r": 10,
+    "water": 0,
+    "roof": 0,
+    "moved": 0,
+    "open": 5,
+    "ok": true,
+    "ground": "ok"
+   }
+  },
+  {
+   "name": "loc_kshetra_grama",
+   "used": [
+    "re_deserter"
+   ],
+   "water": 0,
+   "roof": 0,
+   "moved": 0,
+   "open": 0,
+   "ok": false,
+   "ground": "ok",
+   "fix": {
+    "east": 0,
+    "north": -2,
+    "r": 2,
+    "water": 0,
+    "roof": 0,
+    "moved": 0,
+    "open": 5,
+    "ok": true,
+    "ground": "ok"
+   }
+  },
+  {
+   "name": "loc_kuru_goshtha",
+   "used": [
+    "act_prayaschitta",
+    "job_gopa",
+    "re_cattle_thief",
+    "w_gambler"
+   ],
+   "water": 0,
+   "roof": 0,
+   "moved": 0,
+   "open": 8,
+   "ok": true,
+   "ground": "ok",
+   "fix": null
+  },
+  {
+   "name": "loc_lodging_lane_well",
+   "used": [
+    "job_gudhapurusha",
+    "re_atithi_guest",
+    "re_pot_thief",
+    "tale_half_cloth"
+   ],
+   "water": 0,
+   "roof": 0,
+   "moved": 0,
+   "open": 5,
+   "ok": true,
+   "ground": "ok",
+   "fix": null
+  },
+  {
+   "name": "loc_minister_house",
+   "used": [
+    "job_suta_driver"
+   ],
+   "water": 0,
+   "roof": 0,
+   "moved": 0,
+   "open": 2,
+   "ok": false,
+   "ground": "ok",
+   "fix": {
+    "east": 3,
+    "north": 7,
+    "r": 8,
+    "water": 0,
+    "roof": 0,
+    "moved": 0,
+    "open": 5,
+    "ok": true,
+    "ground": "ok"
+   }
+  },
+  {
+   "name": "loc_physician_lane",
+   "used": [
+    "w_physician"
+   ],
+   "water": 0,
+   "roof": 0,
+   "moved": 0,
+   "open": 5,
+   "ok": true,
+   "ground": "ok",
+   "fix": null
+  },
+  {
+   "name": "loc_royal_stables",
+   "used": [
+    "job_suta_driver",
+    "tale_half_cloth",
+    "w_horse_trader",
+    "w_old_charioteer",
+    "w_singing_suta"
+   ],
+   "water": 0,
+   "roof": 0,
+   "moved": 0,
+   "open": 4,
+   "ok": false,
+   "ground": "ok",
+   "fix": {
+    "east": -2,
+    "north": -1,
+    "r": 2,
+    "water": 0,
+    "roof": 0,
+    "moved": 0,
+    "open": 5,
+    "ok": true,
+    "ground": "ok"
+   }
+  },
+  {
+   "name": "loc_school_range",
+   "used": [
+    "act_archery_contest"
+   ],
+   "water": 0,
+   "roof": 0,
+   "moved": 0,
+   "open": 8,
+   "ok": true,
+   "ground": "ok",
+   "fix": null
+  },
+  {
+   "name": "loc_shmashana_woodpile",
+   "used": [
+    "re_funeral_wood",
+    "w_snake_catcher"
+   ],
+   "water": 0,
+   "roof": 0,
+   "moved": 0,
+   "open": 8,
+   "ok": true,
+   "ground": "ok",
+   "fix": null
+  },
+  {
+   "name": "loc_vidura_house",
+   "used": [
+    "job_gudhapurusha"
+   ],
+   "water": 0,
+   "roof": 0,
+   "moved": 0,
+   "open": 7,
+   "ok": true,
+   "ground": "ok",
+   "fix": null
+  }
+ ]
+}
