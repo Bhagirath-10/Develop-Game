@@ -168,7 +168,9 @@ async function partAfter() {
   await P.E(() => window.__preview.game._game.c.heroControls.mount.mount()); await P.page.waitForFunction(() => window.__preview.game.opening().state().riding, null, { timeout: 120000 * SLOW }); await P.frames(3); await P.shot('mounted', 'in the saddle: the title card alone');
   const till = Date.now() + 260000 * SLOW; let pic = {}; while (Date.now() < till) { await sleep(300); const t = await P.E(() => window.__texts()); for (const k of ['teaser', 'feed', 'pill']) if (t[k] && !pic[k]) { pic[k] = t[k]; await P.shot(k, t[k].slice(0, 60)); } if (pic.pill) break; }
   const L = await P.E(() => window.__seen); report.after = L; for (const x of L) console.log('TEXT', x.t, x.step, x.k.join('+') || '-', x.next ? '(next)' : '', x.text);
-  check('after: never two texts at once', !L.some((x) => x.k.filter((q) => q !== 'sub' || !x.k.includes('hint')).length > 1 || x.feeds > 1), L.filter((x) => x.k.length > 1).slice(0, 6));
+  // (somebody who begins to speak while a line of the feed stands there is no fault: speech does not wait; a new line on top of speech is one)
+  const spoke = (x, i) => x.k.join() === 'sub,feed' && i > 0 && L[i - 1].k.includes('feed');
+  check('after: never two texts at once', !L.some((x, i) => (x.k.filter((q) => q !== 'sub' || !x.k.includes('hint')).length > 1 && !spoke(x, i)) || x.feeds > 1), L.filter((x) => x.k.length > 1).slice(0, 6));
   check('after: while the horse waits: no card, no feed, no Next line', !L.some((x) => (x.step === 'horse' || x.step === 'wait') && (x.k.includes('teaser') || x.k.includes('card') || x.k.includes('feed') || x.next)), L.filter((x) => x.step === 'horse').slice(0, 5));
   check('after: riding, "What next?" is one line, not a card over the horse', !!pic.pill && !L.some((x) => x.k.includes('card')), pic);
   const one = await P.E(() => ({ st: window.__preview.game._game.oneText.state(), flags: [...window.__preview.game._game.flags].filter(([k]) => /hint\.meter/.test(k)) })); console.log('METERS', JSON.stringify(one));

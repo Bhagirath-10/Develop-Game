@@ -29,6 +29,7 @@ import { attachMystery } from './game/mystery.js';
 import { attachGuide } from './game/guide.js';
 import { attachSabha } from './net/sabha_play.js';
 import { attachWild } from './game/wild.js';
+import { attachCity } from './game/city_life.js';
 import { TownLife } from './game/townlife.js';
 import { audio } from './audio/audio.js';
 import { registerOffline } from './ui/offline.js';       // the service worker: plays offline after the first load (doc 18 MO5)
@@ -377,6 +378,7 @@ async function boot() {
   if (game && ctl) api.guide = attachGuide(game, ctl, { world, state, ground, phone: !!looks.T.phone }).testApi();     // the wind, birds, smoke, clues (src/game/guide.js)
   if (game && ctl) api.sabha = attachSabha(game, ctl, { world, scene, camera, state, manifest, base: BASE, loadCharacter, phone: !!looks.T.phone, teleportKm: (x, y) => api.teleportKm(x, y) }).testApi();     // playing together (src/net, server/sabha)
   if (game && ctl) { world.wild = attachWild(game, ctl, { world, state, camera }); api.wild = world.wild.testApi(); }     // herds, birds, jackals, elephants of the open land (src/game/wild.js)
+  if (game && ctl) api.city = attachCity(game, ctl, { world, state, camera, manifest, base: BASE, loadCharacter, bodyHere: (id) => content.bodyHere(id, manifest, BASE), looks, heroId: heroC.id, npcs: () => npcs, wallAhead, treeAt, timeName: () => TIMES[timeIdx].name, warm: (o) => warm(o), ready: () => api.ready, playing: () => ui.mode === 'play' }).testApi();     // the living street (src/game/city_life.js)
   if (P.get('townlife') !== '0') {
     town = new TownLife({ world, state, camera, npcs: () => npcs, groups, game: () => game, hero: () => ctl, wallAhead, treeAt, timeName: () => TIMES[timeIdx].name });
     api.town = town.testApi();
@@ -627,9 +629,15 @@ const STEP_UP = 0.65;          // highest step the hero climbs without jumping (
 const DEEP = 1.1;              // water deeper than this stops him (m)
 const WATER_Y = 0.65;          // river surface height (tile_build.py)
 
+// (a building near a tile's edge is in the next tile's collider: the tiles within 60 m are all asked)
 function solidsNear(p) {
   const km = world.toWorldKm(p); const e = world.tileAt(km.x, km.y);
-  return e ? [e.ground, e.collider].filter(Boolean) : [];
+  const out = e ? [e.ground, e.collider].filter(Boolean) : [];
+  for (const dx of [-0.06, 0, 0.06]) for (const dy of [-0.06, 0, 0.06]) {
+    const n = (dx || dy) && world.tileAt(km.x + dx, km.y + dy);
+    if (n && n !== e && n.collider && !out.includes(n.collider)) out.push(n.collider);
+  }
+  return out;
 }
 // highest surface under a point that is not more than STEP_UP above the feet
 function floorAt(p, feetY) {
@@ -1078,7 +1086,7 @@ Object.assign(api, {
       cap: thermal.cap(FPS_CAP ?? looks.T.fpsCap ?? 0), mode: qmode, battery: !!looks.T.battery, warm: thermal.hot, label: qualityLabel(), thermal: thermal.state(), texShrunk: api.texShrunk || 0, js: jsMs.length ? +(jsMs.reduce((a, c) => a + c, 0) / jsMs.length).toFixed(2) : null, jsMax: jsMs.length ? +Math.max(...jsMs).toFixed(1) : null, jsLast: jsMs.slice(-12).map((v) => Math.round(v)), probeFps: governor.probeFps ?? null,
       precompileMs: api.precompileMs ?? null, crowd: crowd.on ? { ...crowd.counts } : null, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles,
       step: looks.T.phone ? looks.phoneStep : null, stepName: looks.T.phone ? looks.T.stepName : null, gpu: tierPick.gpu || '',
-      frameMs: frameMs.length ? +(frameMs.reduce((a, c) => a + c, 0) / frameMs.length).toFixed(1) : null, frameMax: frameMs.length ? Math.round(Math.max(...frameMs)) : null,
+      frameMs: frameMs.length ? +(frameMs.reduce((a, c) => a + c, 0) / frameMs.length).toFixed(1) : null, frameMax: frameMs.length ? Math.round(Math.max(...frameMs)) : null, frameMed: frameMs.length ? +frameMs.slice().sort((a, c) => a - c)[frameMs.length >> 1].toFixed(1) : null,
       load: { ...perf.marks }, streaming: !!api.streaming,
       memory: { geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, heapMB: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null, tiles: world ? world.tiles.size : 0, dropped } };
   },

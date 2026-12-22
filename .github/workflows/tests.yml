@@ -68,6 +68,11 @@ jobs:
       - name: The Sabha server (playing together; no dependencies)
         working-directory: server/sabha
         run: node --test test/*.test.mjs
+      - name: The gold line on the big land goes through gates, not walls (no browser)
+        working-directory: preview
+        run: |
+          npm ci --silent
+          node test_gps_land.mjs
 
   engine-core:
     # public repositories only: no job runs in a private repository (owner's rule)

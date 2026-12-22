@@ -65,7 +65,9 @@
     ],
     "keep_loadout_after": true
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "release",
   "stages": [
     {
@@ -202,7 +204,8 @@
             "on_horse": true,
             "min_distance_m": 20,
             "max_distance_m": 200,
-            "no_steer": true
+            "no_steer": true,
+            "cut_to_m": 160
           }
         },
         {
@@ -245,6 +248,70 @@
           "warn_seconds": 40
         }
       ],
+      "next": "halter"
+    },
+    {
+      "id": "halter",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "obj_halter_thief",
+          "npc": "npc_x_halter_thief",
+          "model": "townsman",
+          "location": "loc_kurujangala_marsh"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "obj_halter_thief",
+          "task": "flee"
+        },
+        {
+          "do": "start_timer",
+          "timer": "t_halter",
+          "seconds": 60
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_halter"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "halter_catch",
+          "type": "follow",
+          "hud": {
+            "key": "m.ch18_the_white_horse.o.halter_catch",
+            "en": "A boy runs off with the horse's gold halter. Catch him!",
+            "hi": "एक लड़का घोड़े की सोने की लगाम ले भागा। उसे पकड़ो!"
+          },
+          "target": "npc_x_halter_thief",
+          "params": {
+            "catch_m": 4,
+            "chase": true
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "halter_escaped_late",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_halter"
+          },
+          "reason": {
+            "key": "m.ch18_the_white_horse.f.halter_escaped_late",
+            "en": "The boy got away with the halter.",
+            "hi": "लड़का लगाम लेकर भाग गया।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "t_halter"
+        }
+      ],
       "next": "village"
     },
     {
@@ -276,7 +343,10 @@
             "hi": "घोड़ा जौ के खेत में है, और गाँव ने उस पर फाटक बंद कर दिया है।"
           },
           "location": "loc_kurujangala_horse_village",
-          "radius_m": 20
+          "radius_m": 20,
+          "params": {
+            "cut_to_m": 183
+          }
         },
         {
           "id": "headman",
@@ -345,7 +415,8 @@
           "location": "loc_trigarta_pass_road",
           "radius_m": 30,
           "params": {
-            "on_horse": true
+            "on_horse": true,
+            "cut_to_m": 370
           }
         },
         {
@@ -438,7 +509,8 @@
           "location": "loc_sindhu_border_camp",
           "radius_m": 40,
           "params": {
-            "on_horse": true
+            "on_horse": true,
+            "cut_to_m": 370
           }
         },
         {
@@ -514,10 +586,22 @@
             "type": "npc_hurt_by_player",
             "npc": "npc_duhshala"
           },
-          { "type": "npc_hurt_by_player", "npc": "npc_horse_ashvamedha" },
-          { "type": "npc_hurt_by_player", "npc": "npc_x_sindhu_grandson" },
-          { "type": "npc_hurt_by_player", "npc": "npc_a_farmer" },
-          { "type": "npc_hurt_by_player", "npc": "npc_x_barley_headman" }
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_horse_ashvamedha"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_sindhu_grandson"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_a_farmer"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_barley_headman"
+          }
         ]
       },
       "reason": {
@@ -903,6 +987,21 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_halter",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        {
+          "speaker": "npc_o_ashvajit",
+          "text": {
+            "en": "The halter! Get it back, gently!",
+            "hi": "लगाम! उसे वापस लाओ, धीरे से!"
+          },
+          "mood": "urgent"
+        }
+      ]
     }
   ],
   "medals": [
@@ -943,6 +1042,42 @@
       }
     }
   ],
+  "army": {
+    "own": {
+      "side": "pandava",
+      "at": "loc_sindhu_border_camp",
+      "ahead_m": 0,
+      "formation": "wedge",
+      "size": 30000,
+      "morale": 62,
+      "chariots": 8,
+      "horse": 40,
+      "elephants": 0,
+      "banners": 8
+    },
+    "foe": {
+      "side": "sindhu",
+      "formation": "line",
+      "size": 60000,
+      "morale": 64,
+      "chariots": 10,
+      "horse": 50,
+      "elephants": 2,
+      "banners": 10
+    },
+    "gap_m": 200,
+    "stages": {
+      "release": "none",
+      "wander": "none",
+      "halter": "none",
+      "village": "none",
+      "trigarta": "none",
+      "sindhu": {
+        "state": "clash",
+        "volleys": "hero"
+      }
+    }
+  },
   "rewards": {
     "nishka": 25,
     "xp": 900,
@@ -991,5 +1126,20 @@
       "kind": "design",
       "note": "Places: loc_ashvamedha_ground = the sacrificial ground beside poi indra_pole_ground in settlement hastinapura; loc_kurujangala_marsh = a marsh on the Kurujangala pastures (region kurujangala); loc_kurujangala_horse_village = a barley village in region kurujangala; loc_trigarta_pass_road = the road at poi trigarta_pass (region trigarta_hills); loc_sindhu_border_camp = a Sindhu camp beyond poi nw_gate on the north road (region gandhara far realm, stands in for Sindhu, which is not on the map)."
     }
-  ]
+  ],
+  "fail_tips": {
+    "halter_escaped_late": {
+      "en": "Ride him down. Do not strike him.",
+      "hi": "उसे घेर लो। मारो मत।"
+    },
+    "lost_horse": {
+      "en": "Never lose sight of the horse.",
+      "hi": "घोड़े को नज़र से मत खोओ।"
+    },
+    "king_killed": {
+      "en": "Unhorse them. Kill no prince.",
+      "hi": "उन्हें गिराओ। किसी राजकुमार को मत मारो।"
+    }
+  },
+  "est_minutes": 12
 }
