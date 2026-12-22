@@ -13,6 +13,7 @@
 //   - the chariot race on the arena road: A and B ride, C rides faster than a horse can and is put out; the server's
 //     finish order, the same on all three pages; B taps Ready;
 //   - archery at the bird (A), a bandit raid begun at the Sabha (all three): the bandits drawn, they strike, A strikes back;
+//   - the phone's line is cut in the raid: it comes back by itself, same purse and team (doc 21 Q6);
 //   - C leaves; the others see him go.  No page error anywhere.
 //   node preview/test_multi.mjs          (after: npm run build)    MULTI_PARTS=move,bout,cheat,race,archery,raid (some only)
 // Writes preview/out/multi/report.json and pictures; exits 1 on a failed check or a page error.
@@ -135,7 +136,7 @@ if (PARTS.includes('bout')) {
   const pa = [L[0], L[1] + 3], pb = [L[0], L[1] + 4.1], pc = [L[0] + 1.1, L[1] + 4.1];
   await A.S('standAt', [pa, pb]); await B.S('standAt', [pb, pa]); await C.S('standAt', [pc, pb]);
   await sleep(1500);
-  await A.S('challenge', [ids.B, 'sword']);
+  await A.S('challenge', [ids.B, 'sword']); const asked1 = Date.now();
   check('B is asked (a card with Accept and Decline)', await B.wait(() => !!document.querySelector('.sb-ask.on [data-ui="sabha_accept"]'), null, 30000));
   await B.shot('asked', 'the phone: a bout is asked');
   await B.page.tap('[data-ui="sabha_accept"]');
@@ -168,8 +169,8 @@ if (PARTS.includes('bout')) {
   check('A wins the bout on every page; B fell (spared)', await A.waitLog('banner You won the bout', 30000) && await B.waitLog('banner You lost the bout', 30000), { A: (await A.st()).log.slice(-6), B: hb.log.slice(-6) });
   await A.shot('won', 'the desktop: You won the bout');
   check('B rises after the bout', await B.wait(() => window.__preview.sabha.state().me.st === 'ok' && window.__preview.sabha.state().me.hp === 100, null, 30000));
-  // a bout stopped by the sunset
-  await sleep(1500);
+  // a bout stopped by the sunset (a second challenge to the same player waits 30 s: doc 21 Q4)
+  await sleep(Math.max(1500, 31000 - (Date.now() - asked1)));
   await A.S('challenge', [ids.B, 'wrestle']); await B.wait(() => !!window.__preview.sabha.state().ask, null, 30000); await B.S('answer', [true]);
   await A.wait(() => !!window.__preview.sabha.state().bout, null, 30000);
   await A.S('send', [{ t: 'dev', hour: 17.99 }]);
@@ -265,6 +266,16 @@ if (PARTS.includes('raid')) {
     for (let i = 0; i < 4; i++) { const s = (await A.st()).bandits.find((x) => x.id === b.id); if (s) { await A.S('standAt', [[s.p[0] - 1, s.p[1]], s.p]); } await A.hero(() => window.__preview.hero._h.melee.light()); await sleep(1300); }
     check("A's blows land on a bandit (the server's word)", await A.wait(() => window.__preview.sabha.state().netLog.includes('hit'), null, 30000), (await A.st()).log.slice(-6));
   }
+  // doc 21 Q6: the phone's line is cut in the middle of the work; it comes back by itself, same purse and team
+  const pb0 = await B.st();
+  await B.S('cutLine');
+  check('B loses the line: the others see him go away', await A.wait((id) => !window.__preview.sabha.state().players.some((p) => p.id === id), ids.B, 20000));
+  const tCut = Date.now();
+  const back = await B.waitLog('resume', 30000);
+  const pb1 = await B.st();
+  check('B is back by itself within 10 s: the same id, purse and team (doc 21 Q6)', back && Date.now() - tCut < 10000 * SLOW && pb1.id === ids.B && pb1.purse === pb0.purse && pb1.work && pb1.work.kind === 'raid',
+    { s: Math.round((Date.now() - tCut) / 1000), id: pb1.id, purse: [pb0.purse, pb1.purse], work: pb1.work, log: pb1.log.slice(-5) });
+  check('the others see him again', await A.wait((id) => window.__preview.sabha.state().players.some((p) => p.id === id), ids.B, 20000));
   await A.shot('raid', 'the desktop: the bandit raid at the great banyan');
   await B.shot('raid', 'the phone: the bandit raid');
   for (const P of [A, B, C]) await P.S('send', [{ t: 'quit' }]);

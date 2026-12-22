@@ -44,18 +44,18 @@ export class SabhaNet {
       ws.onmessage = (e) => { this.recv++; let m; try { m = JSON.parse(e.data); } catch { return; } this.message(m); };
     });
   }
-  reset() { this.id = null; this.code = null; this.players.clear(); this.buf.clear(); this.bandits.clear(); this.thing = null; }
+  reset() { this.id = null; this.code = null; this.owner = null; this.players.clear(); this.buf.clear(); this.bandits.clear(); this.thing = null; }
   close() { if (this.ws) { try { this.ws.close(1000, 'bye'); } catch { /* gone */ } } this.ws = null; this.state = 'off'; this.reset(); }
   send(m) { if (!this.ws || this.ws.readyState !== 1) return false; this.ws.send(JSON.stringify(m)); this.sent++; return true; }
   ping() { this.pingT = this.now(); this.send({ t: 'ping', c: this.pingT }); }
 
   // make or join a room: resolves with the welcome, rejects with the server's reason
-  enter(kind, { name, kingdom, code }) {
+  enter(kind, { name, kingdom, code, token }) {
     return new Promise((ok, fail) => {
       const done = (m) => { this.off('welcome', done); this.off('no', bad); ok(m); };
       const bad = (m) => { if (m.ref !== kind) return; this.off('welcome', done); this.off('no', bad); fail(new Error(m.why)); };
       this.on('welcome', done); this.on('no', bad);
-      this.send(kind === 'make' ? { t: 'make', name, kingdom, proto: PROTO } : { t: 'join', code: cleanCode(code), name, kingdom, proto: PROTO });
+      this.send(kind === 'make' ? { t: 'make', name, kingdom, proto: PROTO } : kind === 'rejoin' ? { t: 'rejoin', code: cleanCode(code), token, proto: PROTO } : { t: 'join', code: cleanCode(code), name, kingdom, proto: PROTO });
     });
   }
   off(e, fn) { const l = this.handlers.get(e); if (l) { const i = l.indexOf(fn); if (i >= 0) l.splice(i, 1); } }
@@ -72,14 +72,16 @@ export class SabhaNet {
         return;
       }
       case 'welcome':
-        this.state = 'room'; this.id = m.id; this.code = m.code; this.venues = m.venues; this.dev = !!m.dev; this.hour = m.hour;
+        this.state = 'room'; this.id = m.id; this.code = m.code; this.venues = m.venues; this.dev = !!m.dev; this.hour = m.hour; this.token = m.token || this.token; this.owner = m.owner;
         if (this.offset === null) this.offset = m.now - this.now();
         this.players.clear(); for (const p of m.players) this.players.set(p.id, { ...p });
         break;
       case 'snap': this.snap(m); break;
       case 'ev':
         if (m.e === 'joined') this.players.set(m.id, { id: m.id, name: m.name, kingdom: m.kingdom, jaya: 0 });
-        if (m.e === 'left') { this.players.delete(m.id); this.buf.delete(m.id); }
+        if (m.e === 'left' || m.e === 'away') { this.players.delete(m.id); this.buf.delete(m.id); }
+        if (m.e === 'back') this.players.set(m.id, { id: m.id, name: m.name, kingdom: m.kingdom, jaya: 0 });
+        if (m.e === 'owner') this.owner = m.id;
         this.log.push(m.e); if (this.log.length > 200) this.log.shift();
         break;
       default: break;

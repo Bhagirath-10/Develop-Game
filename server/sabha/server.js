@@ -74,7 +74,11 @@ export function startServer(opts = {}) {
       ws.on('message', (text) => onMessage(c, text));
       ws.on('close', () => {
         rec.n = Math.max(0, rec.n - 1); if (!rec.n && !rec.joins.length && !rec.makes.length) perIp.delete(ip);
-        if (c.pid) { conns.delete(c.pid); if (c.room) { c.room.remove(c.pid); if (!c.room.size) c.room.emptyT = now(); } }
+        // a page that said Leave (or was sent away) is gone; a dropped line keeps its place for a while (doc 21 Q6)
+        if (c.pid && conns.get(c.pid) === c) {
+          conns.delete(c.pid);
+          if (c.room) { if (c.left) c.room.remove(c.pid); else c.room.drop(c.pid); if (!c.room.size) c.room.emptyT = now(); }
+        }
       });
     });
   });
@@ -91,10 +95,11 @@ export function startServer(opts = {}) {
     if (!c.room) {
       if (m.t === 'make') return make(c, m);
       if (m.t === 'join') return join(c, m);
+      if (m.t === 'rejoin') return rejoin(c, m);
       return reply(c, { t: 'no', ref: m.t.slice(0, 16), why: 'no_room' });
     }
-    if (m.t === 'make' || m.t === 'join') return reply(c, { t: 'no', ref: m.t, why: 'in_room' });
-    if (m.t === 'leave') { c.ws.close(1000, 'bye'); return; }
+    if (m.t === 'make' || m.t === 'join' || m.t === 'rejoin') return reply(c, { t: 'no', ref: m.t, why: 'in_room' });
+    if (m.t === 'leave') { c.left = true; c.ws.close(1000, 'bye'); return; }
     if (m.t === 'board') return reply(c, { t: 'board', list: c.room.board() });
     // state updates count up to stateHz a second (the rest are dropped quietly)
     if (m.t === 'st' && !within(c.stT, 1000, L.stateHz)) { stats.dropped++; return; }
@@ -112,14 +117,15 @@ export function startServer(opts = {}) {
     let nm = name; const taken = new Set([...room.players.values()].map((p) => p.name.toLowerCase()));
     for (let i = 2; taken.has(nm.toLowerCase()); i++) nm = `${name.slice(0, 13)} ${i}`;
     c.pid = newId(); c.room = room; conns.set(c.pid, c); room.emptyT = 0;
-    room.add({ id: c.pid, name: nm, kingdom });
+    // the secret that lets this page take its place back after a dropped line: only he is told it
+    room.add({ id: c.pid, name: nm, kingdom, token: crypto.randomBytes(18).toString('base64url') });
   }
   function make(c, m) {
     if (!within(c.rec.makes, 60000, L.makePerMin)) return reply(c, { t: 'no', ref: 'make', why: 'rate' });
     if (rooms.size >= L.rooms) return reply(c, { t: 'no', ref: 'make', why: 'full' });
     const name = who(c, m); if (!name) return;
     const code = newCode();
-    const room = new Room({ code, venues, now, dev, send: sendTo });
+    const room = newRoom(code);
     rooms.set(code, room);
     enter(c, room, name, m.kingdom);
   }
@@ -128,9 +134,31 @@ export function startServer(opts = {}) {
     const code = R.cleanCode(m.code);
     const room = R.validCode(code) && rooms.get(code);
     if (!room) return reply(c, { t: 'no', ref: 'join', why: 'code' });
+    if (room.banned.has(c.ip)) return reply(c, { t: 'no', ref: 'join', why: 'sent_away' });
     if (room.size >= L.players) return reply(c, { t: 'no', ref: 'join', why: 'full' });
     const name = who(c, m); if (!name) return;
     enter(c, room, name, m.kingdom);
+  }
+
+  function newRoom(code) {
+    const room = new Room({ code, venues, now, dev, send: sendTo, kick: (pid) => {
+      const k = conns.get(pid); if (!k) return;
+      room.banned.add(k.ip); k.left = true; conns.delete(pid); k.ws.close(4001, 'sent away');
+    } });
+    room.banned = new Set();            // addresses sent away from this room (in memory, for the room's life)
+    return room;
+  }
+  // back after a dropped line: the room's code and the secret token of the welcome
+  function rejoin(c, m) {
+    if (!within(c.rec.joins, 60000, L.joinPerMin)) return reply(c, { t: 'no', ref: 'rejoin', why: 'rate' });
+    if (m.proto !== R.PROTO) return reply(c, { t: 'no', ref: 'rejoin', why: 'proto' });
+    const room = rooms.get(R.cleanCode(m.code));
+    const p = room && room.byToken(m.token);
+    if (!p || room.banned.has(c.ip)) return reply(c, { t: 'no', ref: 'rejoin', why: 'gone' });
+    const old = conns.get(p.id);
+    if (old && old !== c) { old.replaced = true; conns.delete(p.id); old.ws.close(4000, 'replaced'); if (!p.away) room.drop(p.id); }
+    c.pid = p.id; c.room = room; conns.set(p.id, c); room.emptyT = 0;
+    room.rejoin(p.id);
   }
 
   // ---------------------------------------------------------------- the step: 20 a second; what each page sees, 10

@@ -85,6 +85,15 @@ export const CONTRACTS = {
 };
 export const BANDIT = { hp: 60, yieldAt: 25, speed: 3.2, reach: 1.7, gapS: 1.7, dmg: 7, sight: 45, bindM: 2.4, captureBonus: 2 };
 export const DOWN = { reviveM: 2.5, reviveS: 2, alone: 20 };      // a fallen ally is raised by a friend (or rises alone)
+// a dropped line (doc 21 Q6): his place, purse, wins and team are kept this long; he comes back with his secret token
+export const HOLD = { s: 120 };
+// the guard (doc 21 Q2): holding it costs breath (30 a second, back at 20); out of breath the guard breaks until 40;
+// a blow lowers the guard for 0.6 s (no striking from behind a raised guard)
+export const GUARD = { drain: 30, refill: 20, back: 40, lowerS: 0.6 };
+// asking again (doc 21 Q4): 30 s between two challenges to the same player; "do not disturb" refuses them all
+export const ASK = { againS: 30 };
+// walls (doc 21 Q8): each page says which players within this many metres it sees through a wall
+export const WALL = { near: 4 };
 
 // quick words (no free text: nothing to moderate) and the gestures they go with
 export const WORDS = {

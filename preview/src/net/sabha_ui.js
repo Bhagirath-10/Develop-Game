@@ -70,7 +70,7 @@ export class SabhaUi {
 
   // ---------------------------------------------------------------- in a room
   room(body, S) {
-    const n = S.net, me = n.id;
+    const n = S.net, me = n.id, u = this.u;
     const col = el('div', 'sb-col', body);
     el('div', 'sb-code', col, `<small>${esc(this.w('share'))}</small><b data-ui="sabha_code_big">${esc(n.code)}</b>`);
     const list = el('div', 'sb-list', col);
@@ -79,12 +79,15 @@ export class SabhaUi {
       const r = el('div', 'sb-pl', list, `<i style="background:${rgb(K.a)};border-color:${rgb(K.b)}"></i><span>${esc(p.name)}${p.id === me ? ` <em>(${esc(this.w('you'))})</em>` : ''}</span>`);
       r.dataset.ui = 'sabha_pl_' + p.id;
       if (p.id !== me) this.btn(r, 'sabha_bout_' + p.id, this.w('duel'), () => { this.pick = p.id; this.redraw(); });
+      if (p.id !== me && n.owner === me) this.btn(r, 'sabha_away_' + p.id, this.w('send_away'), () => u.confirm(`${this.w('send_away')}: ${p.name}?`, () => { S.sendAway(p.id); this.redraw(); }));
     }
     if (this.pick && n.players.has(this.pick)) {
       const r = el('div', 'sb-rowp', col);
       for (const k of Object.keys(R.DUELS)) this.btn(r, 'sabha_kind_' + k, this.w(k), () => { S.challenge(this.pick, k); this.pick = null; this.u.resume(); });
     }
-    this.btn(el('div', 'sb-rowp', col), 'sabha_leave', this.w('leave'), () => { S.leave(); this.redraw(); });
+    const lr = el('div', 'sb-rowp', col);
+    this.btn(lr, 'sabha_dnd', `${S.dnd ? '✓ ' : ''}${this.w('dnd')}`, () => { S.setDnd(!S.dnd); this.redraw(); }, S.dnd ? 'gold' : '');
+    this.btn(lr, 'sabha_leave', this.w('leave'), () => { S.leave(); this.redraw(); });
     const col2 = el('div', 'sb-col', body);
     el('h4', 'sb-h', col2, esc(this.w('go_to')));
     const go = el('div', 'sb-rowp', col2);

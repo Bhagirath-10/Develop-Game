@@ -38,7 +38,7 @@ test('rooms: one makes a room, the others join by its code and see each other mo
     assert.ok(snap.ps.length === 2 && snap.hour > 0);
     const mine = await b.next((m) => m.t === 'snap' && m.ack === 11, 3000);
     assert.ok(mine, 'b is told which of its updates the server has (ack)');
-    a.close(); await b.next((m) => m.t === 'ev' && m.e === 'left');
+    a.send({ t: 'leave' }); await b.next((m) => m.t === 'ev' && m.e === 'left');
     b.close();
   } finally { await S.close(); }
 });
@@ -105,5 +105,71 @@ test('the dev clock is off unless the server is started for tests', async () => 
     const a = await connect(S.port); a.send({ t: 'make', ...hello('Veer') }); await a.next((m) => m.t === 'welcome');
     a.send({ t: 'dev', hour: 20 }); assert.equal((await a.next((m) => m.t === 'no')).why, 'off');
     a.close();
+  } finally { await S.close(); }
+});
+
+test('doc 21 Q6: the line drops in a contract; the page is back in 10 s with the same place, purse and team', async () => {
+  const S = await startServer({ port: 0 });
+  try {
+    const a = await connect(S.port); a.send({ t: 'make', ...hello('Veer') }); const wa = await a.next((m) => m.t === 'welcome');
+    const b = await connect(S.port); b.send({ t: 'join', code: wa.code, ...hello('Bala') }); const wb = await b.next((m) => m.t === 'welcome');
+    assert.ok(wb.token && wb.token.length >= 16, 'a secret token in the welcome');
+    const room = S.rooms.get(wa.code), pb = room.players.get(wb.id);
+    b.send({ t: 'st', seq: 1, p: wb.you.p, yaw: 0, mv: 'foot', w: 'fists' }); await sleep(150);
+    room.pay(pb, 7, 'test'); pb.jaya = 2;
+    a.send({ t: 'contract', kind: 'raid' }); await b.next((m) => m.e === 'contract_on');
+    assert.ok(room.contract.team.has(wb.id));
+    b.sock.destroy();                                         // the signal is lost (no Leave)
+    const away = await a.next((m) => m.e === 'away'); assert.equal(away.id, wb.id);
+    assert.ok(room.players.has(wb.id) && pb.away, 'his place is held');
+    assert.ok(!room.snapshot(wa.id).ps.some((x) => x[0] === wb.id), 'nobody sees a ghost meanwhile');
+    await sleep(500);
+    // a stranger with a wrong token gets nothing
+    const x = await connect(S.port); x.send({ t: 'rejoin', code: wa.code, token: 'x'.repeat(24), proto: R.PROTO }); assert.equal((await x.next((m) => m.t === 'no')).why, 'gone'); x.close();
+    const b2 = await connect(S.port);
+    b2.send({ t: 'rejoin', code: wa.code.toLowerCase(), token: wb.token, proto: R.PROTO });
+    const w2 = await b2.next((m) => m.t === 'welcome');
+    assert.equal(w2.resume, true); assert.equal(w2.id, wb.id, 'the same player');
+    assert.equal(w2.you.purse, 7); assert.equal(w2.you.jaya, 2);
+    assert.equal(w2.you.work.kind, 'raid', 'still in the team');
+    assert.ok(room.contract && room.contract.team.has(wb.id));
+    assert.deepEqual(w2.you.p, pb.p);
+    assert.equal((await a.next((m) => m.e === 'back')).id, wb.id);
+    // and the line after: snapshots come again, moves are taken
+    b2.send({ t: 'st', seq: 1, p: pb.p, yaw: 0, mv: 'foot', w: 'fists' }); await b2.next((m) => m.t === 'snap');
+    for (const c of [a, b2]) c.close();
+  } finally { await S.close(); }
+});
+
+test('doc 21 Q6: a place held too long is let go; Leave lets it go at once', async () => {
+  let T = 0;
+  const S = await startServer({ port: 0, now: () => Date.now() + T });
+  try {
+    const a = await connect(S.port); a.send({ t: 'make', ...hello('Veer') }); const wa = await a.next((m) => m.t === 'welcome');
+    const b = await connect(S.port); b.send({ t: 'join', code: wa.code, ...hello('Bala') }); const wb = await b.next((m) => m.t === 'welcome');
+    b.sock.destroy(); await a.next((m) => m.e === 'away');
+    T = (R.HOLD.s + 1) * 1000;
+    await a.next((m) => m.e === 'left' && m.id === wb.id, 3000);
+    const b2 = await connect(S.port); b2.send({ t: 'rejoin', code: wa.code, token: wb.token, proto: R.PROTO });
+    assert.equal((await b2.next((m) => m.t === 'no')).why, 'gone');
+    for (const c of [a, b2]) c.close();
+  } finally { await S.close(); }
+});
+
+test('doc 21 Q4: the room\'s maker sends a player away, and he cannot join that room again', async () => {
+  const S = await startServer({ port: 0 });
+  try {
+    const a = await connect(S.port); a.send({ t: 'make', ...hello('Veer') }); const wa = await a.next((m) => m.t === 'welcome');
+    assert.equal(wa.owner, wa.id);
+    const b = await connect(S.port); b.send({ t: 'join', code: wa.code, ...hello('Bala') }); const wb = await b.next((m) => m.t === 'welcome');
+    b.send({ t: 'send_away', target: wa.id }); assert.equal((await b.next((m) => m.t === 'no')).why, 'owner');
+    a.send({ t: 'send_away', target: wb.id });
+    await b.next((m) => m.e === 'sent_away');
+    await sleep(300); assert.equal(b.closed, 4001);
+    await a.next((m) => m.e === 'left' && m.id === wb.id);
+    const b2 = await connect(S.port); b2.send({ t: 'join', code: wa.code, ...hello('Bala') });
+    assert.equal((await b2.next((m) => m.t === 'no')).why, 'sent_away');
+    b2.send({ t: 'rejoin', code: wa.code, token: wb.token, proto: R.PROTO }); assert.equal((await b2.next((m) => m.t === 'no')).why, 'gone');
+    for (const c of [a, b2]) c.close();
   } finally { await S.close(); }
 });

@@ -19,6 +19,8 @@ const HUD_S = 0.25;
 const BODY = 'chars/p_sainik/p_sainik.glb';
 const DASYU = { Uttariya: [0.07, 0.06, 0.05], Dhoti: [0.22, 0.18, 0.12], Sash: [0.28, 0.05, 0.03], Choli: [0.2, 0.05, 0.03] };
 const SAVE = 'rathayuga.sabha';
+const RETRY_S = 2;                  // a dropped line: try again this often, for as long as the server holds the place (R.HOLD.s)
+const WALL_S = 0.5;                 // walls toward the players near, twice a second (doc 21 Q8)
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const el = (tag, cls, parent, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; };
 const _v = new THREE.Vector3(), _w = new THREE.Vector3();
@@ -33,7 +35,7 @@ export class SabhaPlay {
     this.loadChar = o.loadCharacter; this.base = o.base || 'assets/'; this.manifest = o.manifest; this.teleportKm = o.teleportKm; this.phone = !!o.phone;
     this.net = new SabhaNet();
     this.avatars = new Map(); this.dasyus = new Map(); this.group = new THREE.Group(); this.group.name = 'sabha'; this.scene.add(this.group);
-    this.acc = 0; this.hudAcc = 0; this.seq = 0; this.atkSent = null; this.near = { t: 0, id: null };
+    this.acc = 0; this.hudAcc = 0; this.seq = 0; this.wallAcc = 0; this.walls = []; this.dnd = false; this.leaving = false; this.retry = null; this.atkSent = null; this.near = { t: 0, id: null };
     this.bout = null;           // { id, foe, kind, bout }
     this.ask = null;            // a challenge to answer { id, from, kind }
     this.race = null; this.arch = null; this.work = null;
@@ -64,16 +66,46 @@ export class SabhaPlay {
     const url = serverUrl(server);
     if (!url) throw new Error('server');
     this.savePrefs({ name: clean.name, kingdom, server, code: kind === 'join' ? R.cleanCode(code) : this.prefs.code });
+    this.leaving = false; this.stopRetry();
     try { await this.net.connect(url); } catch { throw new Error('offline'); }
     const w = await this.net.enter(kind, { name: clean.name, kingdom, code });
-    this.savePrefs({ code: w.code });
+    this.savePrefs({ code: w.code, token: w.token || '' });
     return w;
   }
-  leave() { this.net.close(); this.clearWorld(); this.hudRoot.classList.remove('on'); this.log.push('left'); }
+  leave() { this.leaving = true; this.stopRetry(); this.net.send({ t: 'leave' }); this.net.close(); this.clearWorld(); this.hudRoot.classList.remove('on'); this.log.push('left'); this.savePrefs({ token: '' }); }
+  // the line dropped (doc 21 Q6): back by itself with the secret token, to the same place, purse and team
+  reconnect() {
+    const code = this.lastCode, token = this.net.token || this.prefs.token, url = this.lastUrl;
+    if (!code || !token || !url) { this.toast(this.w('offline')); return; }
+    this.stopRetry();
+    const until = Date.now() + R.HOLD.s * 1000;
+    this.retry = { n: 0, until };
+    this.chip.innerHTML = `<b>${esc(code)}</b><span>${esc(this.w('reconnecting'))}</span>`; this.hudRoot.classList.add('on');
+    const tryOnce = async () => {
+      if (!this.retry) return;
+      this.retry.n++; this.log.push('retry ' + this.retry.n);
+      try { await this.net.connect(url); this.net.token = token; await this.net.enter('rejoin', { code, token }); this.retry = null; return; }
+      catch (e) { if (e && e.message === 'gone') { this.retry = null; this.clearWorld(); this.hudRoot.classList.remove('on'); this.toast(this.w('no_gone')); return; } }
+      if (this.retry && Date.now() < this.retry.until) this.retryT = setTimeout(tryOnce, RETRY_S * 1000);
+      else { this.retry = null; this.clearWorld(); this.hudRoot.classList.remove('on'); this.toast(this.w('offline')); }
+    };
+    this.retryT = setTimeout(tryOnce, 300);
+  }
+  stopRetry() { clearTimeout(this.retryT); this.retry = null; }
 
   wire() {
     const n = this.net;
     n.on('welcome', (m) => {
+      this.lastCode = m.code; this.lastUrl = this.net.url; if (m.token) this.savePrefs({ token: m.token, code: m.code });
+      if (m.resume) {
+        // back after a dropped line: where the server kept him, his purse, wins and work as they were
+        this.log.push('resume ' + m.code);
+        this.purse = m.you.purse; this.jaya = m.you.jaya; this.me = { hp: m.you.hp, st: m.you.st }; this.dnd = !!m.you.dnd;
+        this.work = m.you.work || null; if (this.work) this.workBlip();
+        const me = this.myMetres(); this.placeAt(m.you.p, R.dist2(me, m.you.p) > 20);
+        this.hudRoot.classList.add('on'); this.banner(this.w('back_me')); this.drawHud();
+        return;
+      }
       this.log.push('welcome ' + m.code); this.bout = null; this.ask = null; this.race = null; this.arch = null; this.work = null; this.me = { hp: 100, st: 'ok' };
       // the story waits while playing together: a mission running is left (its start can be played again)
       const r = this.g.runner;
@@ -82,7 +114,13 @@ export class SabhaPlay {
       this.hudRoot.classList.add('on');
       this.say('sabha', 'line_sabha', 'judge_kripa');
     });
-    n.on('closed', () => { this.clearWorld(); this.hudRoot.classList.remove('on'); this.toast(this.w('offline')); });
+    n.on('closed', (e) => {
+      this.log.push('closed ' + e.code);
+      for (const id of [...this.avatars.keys()]) this.dropAvatar(id);
+      if (this.leaving || e.code === 4001) { this.clearWorld(); this.hudRoot.classList.remove('on'); if (e.code === 4001) this.toast(this.w('sent_away'), 4); return; }
+      this.bout = null; this.ask = null; this.drawAsk();
+      this.reconnect();
+    });
     n.on('fix', (m) => {
       this.fixes++; this.lastFix = m; this.log.push('fix ' + m.why);
       this.placeAt(m.p, m.why === 'travel' || m.why === 'start');
@@ -97,6 +135,10 @@ export class SabhaPlay {
     switch (m.e) {
       case 'joined': if (m.id !== me) this.toast(this.w('joined', { name: m.name })); break;
       case 'left': this.dropAvatar(m.id); this.toast(this.w('left', { name: nm(m.id) })); break;
+      case 'away': this.dropAvatar(m.id); if (m.id !== me) this.toast(this.w('away', { name: m.name || '?' })); break;
+      case 'back': if (m.id !== me) this.toast(this.w('back', { name: m.name })); break;
+      case 'dnd': this.dnd = m.on; break;
+      case 'guard_broken': if (m.id === me) this.toast(this.w('guard_broken')); break;
       case 'said': this.toast(this.w('said', { name: nm(m.id), w: R.WORDS[m.w] ? R.WORDS[m.w][this.lang()] : m.w }), 3); break;
       case 'duel_ask': this.ask = { id: m.id, from: m.from, kind: m.kind }; this.drawAsk(); break;
       case 'duel_sent': this.toast(this.w('asked', { name: nm(m.to) })); break;
@@ -197,6 +239,8 @@ export class SabhaPlay {
   joinWork() { return this.net.send({ t: 'join_contract' }); }
   sayWord(wd) { return this.net.send({ t: 'say', w: wd }); }
   give(to, n) { return this.net.send({ t: 'give', to, n }); }
+  setDnd(on) { this.dnd = !!on; return this.net.send({ t: 'dnd', on: !!on }); }
+  sendAway(id) { return this.net.send({ t: 'send_away', target: id }); }
 
   // ---------------------------------------------------------------- where: the world's km and the server's metres
   km(p) { return { x: p[0] / 1000, y: p[1] / 1000 }; }
@@ -233,11 +277,13 @@ export class SabhaPlay {
       const m = h.mount, at = h.melee.attack;
       this.net.send({ t: 'st', seq: ++this.seq, p: this.myMetres(), yaw: Math.round(this.state.yaw * 1000) / 1000,
         mv: this.mvOverride || (m.riding ? 'horse' : m.driving ? 'chariot' : 'foot'), w: h.weapons.bowReady ? 'bow' : h.weapons.current, dr: h.weapons.drawn ? 1 : 0,
-        bk: h.melee.blocking ? 1 : 0, lo: h.moves.crouch ? 1 : 0, at: at ? at.move : h.melee.dodge ? 'roll' : '' });
+        bk: h.melee.blocking ? 1 : 0, lo: h.moves.crouch ? 1 : 0, at: at ? at.move : h.melee.dodge ? 'roll' : '', wl: this.walls });
     }
     // a strike of his lands now: the server is told whom it was at
     const at = h.melee.attack;
-    if (at && at.done && at !== this.atkSent) { this.atkSent = at; const t = this.targetFor(at); if (t) { this.net.send({ t: 'hit', target: t, kind: at.kind }); this.log.push('hit ' + t); } }
+    if (at && at.done && at !== this.atkSent) { this.atkSent = at; const t = this.targetFor(at); if (t) { this.net.send({ t: 'hit', target: t, kind: at.kind, wall: this.walls.includes(t) }); this.log.push('hit ' + t); } }
+    // which players near stand behind a wall from here (the server refuses a blow both pages see a wall in)
+    this.wallAcc += dt; if (this.wallAcc >= WALL_S) { this.wallAcc = 0; this.walls = this.wallsNear(); }
     // kneel by a yielded bandit to bind him, by a fallen friend to raise him (a moment's stand)
     this.closeBy(dt);
     // the others
@@ -252,6 +298,16 @@ export class SabhaPlay {
     this.drawMarks();
     this.hudAcc += dt; if (this.hudAcc >= HUD_S) { this.hudAcc = 0; this.drawHud(); }
     this.drawTags();
+  }
+  wallsNear() {
+    const out = [], me = this.myMetres(), from = this.state.pos;
+    for (const [id, buf] of this.net.buf) {
+      if (id === this.net.id) continue; const s = buf[buf.length - 1]; if (!s) continue;
+      const d = R.dist2(me, s.p); if (d > R.WALL.near || d < 0.5) continue;
+      const to = this.toScene(s.p, _v).sub(from); to.y = 0; const len = to.length(); to.normalize();
+      if (this.h.wallAhead && this.h.wallAhead(from, to, Math.max(0, len - 0.6))) out.push(id);
+    }
+    return out;
   }
   weaponOf(id) { const b = this.net.buf.get(id); const s = b && b[b.length - 1]; return s ? s.w : 'fists'; }
   // the one his blow is at: the bout's foe, or a bandit, in reach and in front (the server judges it again)
@@ -486,9 +542,12 @@ export class SabhaPlay {
     return {
       enter: (kind, o) => S.enter(kind, o).then((w) => ({ ok: true, code: w.code, id: w.id })).catch((e) => ({ ok: false, why: e.message })),
       leave: () => S.leave(),
+      // the line cut (as a lost signal does): the page is to come back by itself
+      cutLine: () => { const ws = S.net.ws; if (ws) ws.close(4999, 'test cut'); return !!ws; },
+      setDnd: (on) => S.setDnd(on), sendAway: (id) => S.sendAway(id),
       state: () => ({ on: S.on, id: S.net.id, code: S.net.code, players: [...S.net.players.values()], others: [...S.avatars.values()].map((a) => ({ id: a.id, rig: !!a.rig, at: a.last ? a.last.p : null, st: a.last ? a.last.st : null })),
         me: { ...S.me, p: S.myMetres() }, bout: S.bout, ask: S.ask, race: S.race, arch: S.arch, work: S.work, purse: S.purse, jaya: S.jaya, fixes: S.fixes, lastFix: S.lastFix, hour: S.net.hour,
-        snaps: S.net.snaps, rtt: S.net.rtt, log: S.log.slice(-40), netLog: S.net.log.slice(-40), bandits: [...S.net.bandits.values()].map((b) => ({ id: b.id, st: b.st, hp: b.hp, p: b.buf.length ? b.buf[b.buf.length - 1].p : null })), result: S.result || null }),
+        snaps: S.net.snaps, rtt: S.net.rtt, owner: S.net.owner, dnd: S.dnd, retry: S.retry ? S.retry.n : 0, walls: S.walls.slice(), log: S.log.slice(-40), netLog: S.net.log.slice(-40), bandits: [...S.net.bandits.values()].map((b) => ({ id: b.id, st: b.st, hp: b.hp, p: b.buf.length ? b.buf[b.buf.length - 1].p : null })), result: S.result || null }),
       send: (m) => S.net.send(m),
       challenge: (to, kind) => S.challenge(to, kind), answer: (y) => S.answer(y), yieldBout: () => S.yieldBout(), travel: (to) => S.travel(to),
       joinRace: () => S.joinRace(), joinArchery: () => S.joinArchery(), ready: () => S.ready(), startWork: (k) => S.startWork(k), say: (wd) => S.sayWord(wd),

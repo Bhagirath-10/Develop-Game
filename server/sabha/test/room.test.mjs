@@ -189,8 +189,8 @@ test('bouts: not in the Sabha, not at night; the sun sets and the fight stops; o
   assert.ok(end && end.why === 'sunset' && end.win === null, 'the conch at sunset ends the bout, no one wins');
   assert.ok(W.last('a', (m) => m.e === 'sunset'));
   assert.equal(a.duel, null);
-  // morning again; b runs 80 m off and stays away
-  W.room.handle('a', { t: 'dev', hour: 9 });
+  // morning again (30 s after the last challenge: doc 21 Q4); b runs 80 m off and stays away
+  W.room.handle('a', { t: 'dev', hour: 9 }); W.wait(R.ASK.againS * 1000 + 100);
   W.face(a, b); W.face(b, a);
   W.room.handle('a', { t: 'duel', to: 'b', kind: 'sword' }); W.room.handle('b', { t: 'answer', id: W.last('b', (m) => m.e === 'duel_ask').id, yes: true });
   W.walk(b, away(b.p, 0, -80), 6.5);
@@ -367,4 +367,78 @@ test('the race: a page that rides faster than a horse can is refused, fined, and
   const end = W.last('a', (m) => m.e === 'race_end');
   assert.deepEqual(end.order.map((o) => o.id), ['a']); assert.deepEqual(end.out, ['c']);
   assert.equal(c.purse, 0);
+});
+
+
+test('doc 21 Q2: a page that always blocks is beaten in a bout (the guard runs out of breath)', () => {
+  const { W, a, b } = pair();
+  W.face(b, a, 'sword', { bk: 1 });
+  let hits = 0;
+  for (let i = 0; i < 40 && b.st === 'ok' && a.duel; i++) {
+    W.wait(1200); W.face(b, a, 'sword', { bk: 1 });         // he says "I block" every time
+    if (W.room.handle('a', { t: 'hit', target: 'b', kind: 'heavy' })) hits++;
+  }
+  assert.equal(b.st, 'down', `b fell after ${hits} blows`);
+  assert.ok(hits <= 10, `${hits} blows`);
+  assert.ok(W.evs('a', 'guard_broken').length >= 1);
+});
+
+test('doc 21 Q2: no blow from behind a raised guard: striking lowers it for a moment', () => {
+  const { W, a, b } = pair();
+  W.wait(1200); W.face(a, b, 'sword', { bk: 1 }); assert.equal(a.blk, true);
+  W.room.handle('a', { t: 'hit', target: 'b', kind: 'light' });
+  assert.equal(a.blk, false);
+  W.face(a, b, 'sword', { bk: 1 }); assert.equal(a.blk, false, 'the page cannot raise it again at once');
+  W.wait(700); W.face(a, b, 'sword', { bk: 1 }); assert.equal(a.blk, true);
+});
+
+test('doc 21 Q7: two race, one finishes, the other leaves: the race ends at once', () => {
+  const W = world();
+  const a = W.add('a'), b = W.add('b');
+  for (const p of [a, b]) { W.room.handle(p.id, { t: 'travel', to: 'race' }); W.room.handle(p.id, st(p.p, 0, 'horse')); }
+  const S = V.race.start, P = V.race.post;
+  W.walk(a, [S[0] - 5, S[1] + 10, 0], 3, 'horse'); W.walk(b, [S[0] + 5, S[1] + 10, 0], 3, 'horse');
+  for (const p of [a, b]) W.room.handle(p.id, { t: 'race' });
+  for (const p of [a, b]) W.room.handle(p.id, { t: 'go' });
+  W.wait(R.RACE.countS * 1000 + 100);
+  W.walk(a, [S[0] - 5, P[1] + 5, 0], 11.5, 'horse'); W.walk(a, [S[0] - 5, S[1] + 15, 0], 11.5, 'horse');
+  assert.ok(W.room.race, 'b still racing');
+  W.room.remove('b');
+  const end = W.last('a', (m) => m.e === 'race_end');
+  assert.ok(end && end.order[0].id === 'a', 'over at once');
+  assert.equal(W.room.race, null);
+  // a dropped line too: the archery goes on without him
+  const c = W.add('c'), d = W.add('d');
+  for (const p of [c, d]) { W.room.handle(p.id, { t: 'travel', to: 'arena' }); W.room.handle(p.id, st(p.p, 0)); }
+  W.wait(11000);
+  for (const p of [c, d]) W.room.handle(p.id, { t: 'archery' });
+  W.room.handle('c', { t: 'go' });
+  W.room.drop('d');
+  assert.ok(W.last('c', (m) => m.e === 'archery_go'), 'the one left ready: it begins');
+});
+
+test('doc 21 Q4: ten challenges in a row: one arrives; "do not disturb" refuses them', () => {
+  const W = world();
+  const a = W.add('a'), b = W.add('b');
+  W.walk(a, away(V.sabha.at, 0, -80).concat(0), 5); W.walk(b, away(V.sabha.at, 1, -80).concat(0), 5);
+  W.clear();
+  for (let i = 0; i < 10; i++) { W.wait(500); W.room.handle('a', { t: 'duel', to: 'b', kind: 'sword' }); }
+  assert.equal(W.evs('b', 'duel_ask').length, 1);
+  assert.ok(W.nos('a').filter((x) => x === 'soon').length === 9);
+  W.room.handle('b', { t: 'dnd', on: true }); W.wait(31000);
+  assert.equal(W.room.handle('a', { t: 'duel', to: 'b', kind: 'mace' }), false); assert.equal(W.nos('a').pop(), 'dnd');
+});
+
+test('doc 21 Q8: a wall both pages see between them: no blow; one page alone: it lands and is counted', () => {
+  const { W, a, b } = pair();
+  W.wait(1200);
+  W.face(b, a, 'sword', { wl: ['a'] });
+  assert.equal(W.room.handle('a', { t: 'hit', target: 'b', kind: 'light', wall: true }), false); assert.equal(W.nos('a').pop(), 'wall');
+  assert.equal(b.hp, 100);
+  W.wait(1200);
+  assert.equal(W.room.handle('a', { t: 'hit', target: 'b', kind: 'light', wall: false }), true);
+  assert.equal(a.cheat.wall, 1);
+  W.face(b, a, 'sword', { wl: [] }); W.wait(1200);
+  assert.equal(W.room.handle('a', { t: 'hit', target: 'b', kind: 'light' }), true);
+  assert.equal(a.cheat.wall, 1);
 });
