@@ -93,7 +93,7 @@
             "en": "Knock down the two cart pickpockets.",
             "hi": "गाड़ियों के दो जेबकतरों को गिराओ।"
           },
-          "target": "obj_pickpockets",
+          "target": "obj_pickpocket",
           "count": 2,
           "optional": true,
           "show_blip": false,

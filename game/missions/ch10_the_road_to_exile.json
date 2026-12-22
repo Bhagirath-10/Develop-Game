@@ -132,9 +132,9 @@
             "en": "Break up the fight before the king's men come with spears (5).",
             "hi": "राजा के लोग भाले लेकर आएँ, उससे पहले लड़ाई रोको (5)।"
           },
-          "target": "obj_riot",
+          "target": "jeerers",
           "count": 5,
-          "params": {"nonlethal": true, "group": ["jeerers", "stone_man"], "on_kill_flag": "ch10.riot_death"}
+          "params": {"nonlethal": true, "group": ["stone_man"], "on_kill_flag": "ch10.riot_death"}
         }
       ],
       "fail": [

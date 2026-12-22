@@ -153,9 +153,9 @@
           "id": "stop_brawl",
           "type": "defeat",
           "hud": {"key": "m.ch09_gates_of_the_rajasuya.o.stop_brawl", "en": "Knock down the brawlers (4).", "hi": "झगड़ने वालों को गिराओ (4)।"},
-          "target": "obj_brawlers",
+          "target": "obj_chedi_men",
           "count": 4,
-          "params": {"nonlethal": true, "group": ["obj_chedi_men", "kamboja_groom"], "helpers": ["kshema"], "on_kill_flag": "ch09.blood_at_gate"}
+          "params": {"nonlethal": true, "group": ["kamboja_groom"], "helpers": ["kshema"], "on_kill_flag": "ch09.blood_at_gate"}
         }
       ],
       "next": "ekalavya"
