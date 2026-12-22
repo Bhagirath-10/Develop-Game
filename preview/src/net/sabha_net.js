@@ -1,7 +1,7 @@
 // The page's side of the Sabha's connection (server/sabha, docs/design/19-multiplayer.md): a WebSocket, the room's
 // messages, the server's clock, and each other player's recent places for drawing him smoothly 120 ms in the past
 // (interpolation; a little past the last one when a snapshot is late).  No game code here: sabha_play.js uses it.
-import { PROTO, cleanCode } from '../../../server/sabha/rules.js';
+import { PROTO, cleanCode, HANDS } from '../../../server/sabha/rules.js';
 
 const KEEP = 24;                    // snapshots kept per player
 export const BEHIND_MS = 120;        // how far in the past the others are drawn
@@ -58,8 +58,8 @@ async function openHome(url) {
 export class SabhaNet {
   constructor() {
     this.ws = null; this.state = 'off';          // off | connecting | open | room
-    this.id = null; this.code = null; this.players = new Map(); this.venues = null; this.dev = false;
-    this.handlers = new Map(); this.buf = new Map(); this.bandits = new Map(); this.thing = null;
+    this.id = null; this.code = null; this.players = new Map(); this.names = new Map(); this.venues = null; this.dev = false;
+    this.handlers = new Map(); this.buf = new Map(); this.bandits = new Map(); this.thing = null; this.jobs = new Map(); this.duel = null;
     this.offset = null; this.rtt = null; this.pingT = 0; this.hour = 8; this.ack = 0; this.lastSnap = 0; this.snaps = 0;
     this.sent = 0; this.recv = 0; this.log = [];
   }
@@ -83,7 +83,7 @@ export class SabhaNet {
       ws.onmessage = (e) => { this.recv++; let m; try { m = JSON.parse(e.data); } catch { return; } this.message(m); };
     });
   }
-  reset() { this.id = null; this.code = null; this.owner = null; this.players.clear(); this.buf.clear(); this.bandits.clear(); this.thing = null; }
+  reset() { this.id = null; this.code = null; this.owner = null; this.players.clear(); this.buf.clear(); this.bandits.clear(); this.thing = null; this.jobs.clear(); this.duel = null; }
   // the line is open but dead (a tunnel, a changed network): the browser may not tell for minutes. Let go, as if it had closed.
   lost() {
     const ws = this.ws; if (!ws) return; const was = this.state;
@@ -124,10 +124,12 @@ export class SabhaNet {
         this.state = 'room'; this.id = m.id; this.code = m.code; this.venues = m.venues; this.dev = !!m.dev; this.hour = Number(m.hour) || 0; m.you.purse = num(m.you.purse, 1e6); m.you.jaya = num(m.you.jaya, 1e6); this.token = m.token || this.token; this.owner = m.owner;
         if (this.offset === null) this.offset = m.now - this.now();
         this.players.clear(); for (const p of m.players) this.players.set(p.id, { ...p });
+        this.names.clear(); for (const p of m.players) this.names.set(p.id, p.name);       // (kept when one leaves or his line is cut: the card at the end names him)
         break;
       case 'snap': this.snap(m); break;
       case 'ev':
         if (m.e === 'joined') this.players.set(m.id, { id: m.id, name: m.name, kingdom: m.kingdom, jaya: 0 });
+        if (m.e === 'joined' || m.e === 'back') this.names.set(m.id, m.name);
         if (m.e === 'left' || m.e === 'away') { this.players.delete(m.id); this.buf.delete(m.id); }
         if (m.e === 'back') this.players.set(m.id, { id: m.id, name: m.name, kingdom: m.kingdom, jaya: 0 });
         if (m.e === 'owner') this.owner = m.id;
@@ -143,9 +145,9 @@ export class SabhaNet {
     const t = m.now - (this.offset || 0);      // when it was, on this page's clock
     this.hour = m.hour; this.ack = m.ack; this.lastSnap = this.now(); this.snaps++;
     for (const r of m.ps) {
-      const [id, E, N, H, yaw, mv, w, dr, bk, hp, st, at, lo] = r;
+      const [id, E, N, H, yaw, mv, w, dr, bk, hp, st, at, lo, hd] = r;
       if (!this.buf.has(id)) this.buf.set(id, []);
-      const b = this.buf.get(id); b.push({ t, p: [E, N, H], yaw, mv, w, dr: !!dr, bk: !!bk, hp, st, at, lo: !!lo });
+      const b = this.buf.get(id); b.push({ t, p: [E, N, H], yaw, mv, w, dr: !!dr, bk: !!bk, hp, st, at, lo: !!lo, pot: !!(hd & 1), busy: !!(hd & 2) });
       if (b.length > KEEP) b.shift();
     }
     const seen = new Set();
@@ -155,8 +157,13 @@ export class SabhaNet {
       const b = this.bandits.get(id); b.hp = hp; b.st = st; b.hitT = hitT; b.kind = kind; b.act = act; b.actT = actT; b.buf.push({ t, p: [E, N, H], yaw }); if (b.buf.length > KEEP) b.buf.shift();
     }
     for (const id of [...this.bandits.keys()]) if (!seen.has(id)) this.bandits.delete(id);
+    // the jobs for hands and the chief's call (server/sabha/work.js workSnap)
+    this.jobs.clear(); for (const [id, kind, E, N, k, n, left] of Array.isArray(m.jb) ? m.jb.slice(0, 12) : []) if (HANDS[kind]) this.jobs.set(String(id), { id: String(id), kind, p: [Number(E) || 0, Number(N) || 0], k: num(k, 100) / 100, n: num(n, 8), left: num(left, 999) });
+    const D = Array.isArray(m.du) ? m.du : null; this.duel = D ? { chief: D[0], to: D[1], on: !!D[2], at: [Number(D[3]) || 0, Number(D[4]) || 0], r: Math.min(20, Number(D[5]) || 0), left: num(D[6], 60) } : null;
     this.thing = m.th ? { p: [m.th[0], m.th[1]], hp: m.th[2], kind: m.th[3] } : null;
   }
+  // this player as the server has him
+  mine() { const b = this.buf.get(this.id); return b && b.length ? b[b.length - 1] : null; }
   // where someone is to be drawn now: between the two snapshots round (now - BEHIND_MS)
   sample(list, at = this.now() - BEHIND_MS) {
     if (!list || !list.length) return null;
@@ -176,10 +183,15 @@ export class SabhaNet {
 const num = (x, max) => Math.max(0, Math.min(max, Math.floor(Number(x)) || 0));
 const nums = (o, max) => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).slice(0, 16).map(([k, v]) => [k, num(v, max)]));
 const CAPS = { paid: 60, gave: 500, got: 500, round: 9, round_go: 9, wave: 99, arrow: 99, riddle_q: 99, riddle_a: 99, race_post: 99 };
+const PRAISE = ['duel', 'raised', 'water', 'hands', 'bound', 'beat', 'stood'];
 export function clean(m) {
   if (m.n !== undefined) m.n = num(m.n, CAPS[m.e] ?? 999);
   for (const k of ['purse', 'score', 'left', 'arrows', 'of', 'caps', 's', 'win']) if (typeof m[k] === 'number' || (m[k] !== undefined && !['win'].includes(k) && typeof m[k] !== 'object')) m[k] = num(m[k], k === 'purse' ? 1e6 : k === 'win' || k === 'arrows' ? 20 : 9999);
   for (const k of ['wins', 'got', 'score', 'pays']) if (m[k] && typeof m[k] === 'object') m[k] = nums(m[k], k === 'wins' ? 9 : 9999);
+  if (m.e === 'contract_end') {
+    for (const k of ['honours', 'all']) m[k] = (Array.isArray(m[k]) ? m[k] : []).slice(0, 3).filter((x) => ['word', 'mercy', 'whole', 'freed'].includes(x));
+    m.tally = (Array.isArray(m.tally) ? m.tally : []).slice(0, 8).filter((x) => Array.isArray(x) && PRAISE.includes(x[1])).map((x) => [String(x[0]), x[1], num(x[2], 999)]);
+  }
   if (Array.isArray(m.order)) m.order = m.order.slice(0, 16).map((o) => (o && typeof o === 'object' ? { ...o, score: num(o.score, 9999), t: Math.max(0, Math.min(9999, Number(o.t) || 0)) } : String(o)));
   return m;
 }

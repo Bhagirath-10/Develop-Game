@@ -103,9 +103,9 @@ export const ARCHERY = { arrows: 9, still: 3, gapS: 1.2, maxV: 43, lineM: 25, ma
 // The work: waves of [who, how many for one player, how many more for each further player]; restS a breath between two;
 // hp of the carts or the store; about four to six minutes each.
 export const CONTRACTS = {
-  raid: { en: 'Bandit raid', hi: 'दस्यु-आक्रमण', pay: 8, restS: 10, maxS: 900, waves: [[['man', 3, 1.5]], [['man', 4, 2]], [['chief', 1, 0], ['man', 2, 1.5]], [['man', 5, 2.5]], [['chief', 1, 0.25], ['man', 3, 2]]] },
-  escort: { en: 'Escort the carts', hi: 'काफ़िले की रक्षा', pay: 9, restS: 0, maxS: 900, hp: 160, waves: [[['man', 3, 2]], [['man', 2, 1.5], ['torch', 1, 1]], [['chief', 1, 0.25], ['man', 1, 1.5], ['torch', 1, 1]]] },
-  defend: { en: 'Guard the village', hi: 'गाँव की रक्षा', pay: 9, restS: 14, lateS: 75, maxS: 900, hp: 200, mendS: 1.2, waves: [[['man', 3, 1.5]], [['man', 2, 1.5], ['torch', 1, 1]], [['man', 3, 1.5], ['torch', 2, 1]], [['man', 4, 1.5], ['torch', 2, 1.2]], [['chief', 1, 0.25], ['man', 2, 1.5], ['torch', 2, 1]]] },
+  raid: { en: 'Bandit raid', hi: 'दस्यु-आक्रमण', pay: 8, restS: 14, maxS: 900, waves: [[['man', 3, 2]], [['man', 3, 2.5]], [['chief', 1, 0], ['man', 1, 2.3]], [['man', 4, 3.2]], [['chief', 1, 0.25], ['man', 3, 2.5]]] },
+  escort: { en: 'Escort the carts', hi: 'काफ़िले की रक्षा', pay: 9, restS: 0, maxS: 900, hp: 160, waves: [[['man', 3, 2.2]], [['man', 2, 1.8], ['torch', 1, 0.8]], [['chief', 1, 0.25], ['man', 2, 2], ['torch', 1, 0.7]]] },
+  defend: { en: 'Guard the village', hi: 'गाँव की रक्षा', pay: 9, restS: 14, lateS: 90, maxS: 900, hp: 240, waves: [[['man', 3, 2]], [['man', 2, 2], ['torch', 1, 0.4]], [['man', 2, 2], ['torch', 2, 0.35]], [['man', 3, 2.1], ['torch', 2, 0.4]], [['chief', 1, 0.25], ['man', 2, 2.1], ['torch', 1, 0.5]]] },
 };
 // the pay is for those who came: near the work (m) for this long (s), or half of it when it was shorter
 export const CAME = { m: 60, s: 20 };
@@ -113,14 +113,31 @@ export const CAME = { m: 60, s: 20 };
 // gapS between two blows; yieldAt: the prana at which he throws down his weapon; a chief guards himself between blows.
 export const BANDITS = {
   man: { hp: 75, yieldAt: 25, walk: 2.6, run: 4.2, reach: 1.7, windS: 0.65, gapS: 1.8, dmg: 9 },
-  torch: { hp: 44, yieldAt: 16, walk: 2.6, run: 4.4, reach: 1.7, windS: 0.6, gapS: 1.8, dmg: 7, burns: true, burn: 9 },
-  chief: { hp: 260, yieldAt: 55, walk: 2.4, run: 4.0, reach: 2.1, windS: 0.9, gapS: 1.7, dmg: 20, guard: true },
+  torch: { hp: 44, yieldAt: 16, walk: 2.6, run: 4.4, reach: 1.7, windS: 0.6, gapS: 1.8, dmg: 7, burns: true, burn: 6 },
+  chief: { hp: 260, yieldAt: 55, walk: 2.4, run: 4.0, reach: 2.1, windS: 0.9, gapS: 1.7, dmg: 18, guard: true },
 };
 for (const b of Object.values(BANDITS)) b.burn ??= 6;
 // atOnce: so many press one player, the rest go round him ringM off; most: on their feet at once (the rest of a wave comes as they fall);
-// tougher: so much more prana for each further player; the unbound slip away, at the end after endS; captureBonus: for each bound, shared by the team
-export const BANDIT = { sight: 45, bindM: 2.4, captureBonus: 1, atOnce: 2, ringM: 4, most: 12, tougher: 0.05, slipS: 25, endS: 12, lieS: 12, restHp: 40 };
+// tougher, harder: so much more prana and force for each further player (alone: their force against one man); the unbound slip away, at the end after endS; captureBonus: for each bound, shared by the team
+export const BANDIT = { sight: 45, bindM: 2.4, captureBonus: 1, captureMost: 6, atOnce: 2, ringM: 4, most: 12, tougher: 0.1, harder: 0.09, alone: 0.85, slipS: 25, endS: 15, lieS: 12, restHp: 40 };
 export const DOWN = { reviveM: 2.5, reviveS: 2, alone: 20, crawlM: 0.6 };      // a fallen ally is raised by a friend (or rises alone)
+// The hands (doc 19 "The middle of the work"): something goes wrong that no sword mends, and one who mends it cannot fight, so the
+// others cover him.  one / two: seconds for one man, and for two or more together; m: how near.  A blow he does not turn aside
+// breaks it off, and spills the water he carries.
+//   wheel: a wheel is off the cart, it stands till the wheel is lifted on;   free: a herdsman the bandits hold, tied;
+//   well: a pot of water drawn;   fire: the water poured on the fire (burn: what each fire takes from the store in a second)
+export const HANDS = { wheel: { one: 15, two: 5, m: 3.4 }, free: { one: 7, two: 3.5, m: 2.6 }, well: { one: 1.4, m: 3.2 }, fire: { one: 0.9, m: 3 } };
+export const FIRE = { most: 3, throwM: 9, chance: 0.25, burn: 0.8, edge: 2.9, mend: 5 };
+export const CAPTIVE = { wave: 2, manyAt: 4, m: 15, tillS: 80, guards: 2, seeM: 10 };        // manyAt players: a second one
+export const JAM = { wave: 1, at: 0.5, ambushS: 5 };          // the wheel breaks between the first ambush and the second; they come from behind
+// The chief's call: in the last wave he calls the best of them out by name, one against one in a ring drawn in the dust.  All stand
+// still till he has answered (askS; tries: so many are asked).  Beaten in fair fight, his men throw down their arms, for he gave
+// his word; if the called one falls or runs out of the ring (outS) the fight goes on for all.  To begin he has at least `least` prana.
+export const CALL = { near: 14, lateS: 14, askS: 12, tries: 2, r: 6, outS: 3, startS: 12, clear: 7, least: 70, backM: 6, hp: 320, twice: 0.45 };
+// The honours of the work, one nishka each: the word (the chief beaten one against one), mercy (most of those who knelt were
+// bound, no blow at a kneeling man), and the herdsmen freed / the carts or the grain nearly whole.  againS: once more at once
+export const HONOURS = { raid: ['word', 'mercy', 'freed'], escort: ['word', 'mercy', 'whole'], defend: ['word', 'mercy', 'whole'] };
+export const AGAIN = { s: 60, m: 90 };
 // a dropped line (doc 21 Q6): his place, purse, wins and team are kept this long; he comes back with his secret token
 export const HOLD = { s: 120 };
 // a guard raised in the last parryS before a blow turns it aside, and the striker staggers (stagS); a roll begun in the last

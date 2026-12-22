@@ -308,7 +308,7 @@ test('a bandit raid: taken at the Sabha, five waves, one who yields is spared an
   const end = W.last('b', (m) => m.e === 'contract_end');
   assert.ok(end && end.won, JSON.stringify({ end, log: W.room.log.slice(-12) }));
   assert.equal(C.wave, 5); assert.equal(W.evs('a', 'chief_down').length, 2); assert.ok(end.caps >= 1);
-  const want = R.CONTRACTS.raid.pay + Math.round((end.caps * R.BANDIT.captureBonus) / 2);      // shared by the two
+  const want = R.CONTRACTS.raid.pay + Math.min(R.BANDIT.captureMost, Math.round((end.caps * R.BANDIT.captureBonus) / 2));      // shared by the two
   assert.equal(end.pays.b, want); assert.equal(end.pays.a, want - 3, 'the blow at the kneeling bandit cost a three');
   assert.equal(b.purse, want);
 });
@@ -342,6 +342,7 @@ test('escort: the carts roll only with an escort near, the bandits come on the w
       W.walk(a, [fight.p[0] - 1, fight.p[1], 0], 6, 'foot', { w: 'sword', dr: 1 });
       const u = [fight.p[0] - a.p[0], fight.p[1] - a.p[1]]; W.room.handle('a', st(a.p, Math.atan2(u[0], -u[1]), 'foot', { w: 'sword', dr: 1 }));
       a.hp = 100; W.wait(1300); W.room.handle('a', { t: 'hit', target: fight.id, kind: 'heavy' });
+    } else if (C.jobs.size) { W.walk(a, [C.cart.p[0] + 2, C.cart.p[1], 0], 5); const [j] = C.jobs.values(); W.room.handle('a', { t: 'help', target: j.id }); W.wait(500);          // the wheel that came off
     } else { W.walk(a, [C.cart.p[0] + 3, C.cart.p[1], 0], 5, 'foot', { w: 'sword', dr: 1 }); W.wait(500); }
   }
   const end = W.last('a', (m) => m.e === 'contract_end');

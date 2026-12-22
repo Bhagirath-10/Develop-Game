@@ -23,12 +23,53 @@ One to eight players in a room; every mode works with two, and the work and the 
 | Chariot race | line up behind the start line of the arena road, round the turning post and back; chariots race chariots, horses race horses; the order is shown all the way | `arena_road` | the tournament's display of chariot skill (Adi Parva) [EPIC], the course [DESIGN] |
 | Archery | nine arrows at the wooden bird, 34 m off: it sits still for three, then swings; the eye scores 10 | the arena | Drona's test of the bird's eye (Adi Parva) [EPIC] |
 | Riddles | seven questions, four answers, 14 s each; a quick right answer counts more | the Sabha | the Yaksha's questions to Yudhishthira (Vana Parva) [EPIC] |
-| Work (co-op) | **Bandit raid** at the great banyan (5 waves), **Escort the carts** along the west road to the town's gate (3 ambushes), **Guard the village** and its grain store (5 waves). Foot men, torch bearers who go for the carts or the store, and a chief. More players: more bandits | taken at the Sabha; others can join while it goes on; from more than 60 m off one tap brings a player there | a bandit who throws down his weapon is spared and bound |
+| Work (co-op) | **Bandit raid** at the great banyan (5 waves), **Escort the carts** along the west road to the town's gate (3 ambushes), **Guard the village** and its grain store (5 waves). Foot men, torch bearers who go for the carts or the store, and a chief. In the middle something needs hands, at the end the chief calls one of them out ("The work", below). More players: more bandits | taken at the Sabha; others can join while it goes on; from more than 60 m off one tap brings a player there | a bandit who throws down his weapon is spared and bound |
 
 The players are **Sainiks of a kingdom** (Kuru, Panchala, Matsya, Yadava, Magadha, Gandhara, Madra, Kashi): the same
 Sainik body as the story's hero, in their kingdom's banner colours (game/world/kingdoms.json). The story's named
 heroes stay unique: a player cannot take their names (Arjuna, Bhima, Karna, Krishna … in English and Hindi). Drona and
 Kripa appear as the judges' voices of the tournament and the Sabha.
+
+### The work: its middle, its peak and its end
+
+Every work is about 3 to 5 minutes with one story: the first bandits, trouble that needs hands, the chief's call, the word at the
+end. All of it is decided by the server (`server/sabha/work.js`; the numbers in `rules.js`: `HANDS`, `FIRE`, `CAPTIVE`, `JAM`,
+`CALL`, `HONOURS`).
+
+**Hands.** He who mends cannot fight: the others cover him. He stands by the thing (one tap, or a moment's stand); a strike of
+his own, or a blow he does not turn aside, breaks it off.
+
+| work | what happens | what it asks |
+|---|---|---|
+| Guard the village | a torch bearer throws a brand on the thatch: up to three fires, each eats the grain till it is out | draw a pot of water at the well (16 m off), carry it, pour it. A blow, or striking, spills it |
+| Escort the carts | half way a wheel comes off; the carts stand, and 5 s later the next bandits come from behind | lift it: 15 s for one man, 5 s for two or more |
+| Bandit raid | the second wave holds a herdsman tied (two for four players or more), with guards | untie him: 7 s for one, 3.5 s for two; after 80 s they lead him away |
+
+**The chief's call.** In the last wave the chief calls out by name the one who has beaten the most of his men. All stand still
+till he answers (12 s; if he declines, the next is asked, then no one). Accepted: a ring of ash, 6 m, and one against one:
+nobody else may strike the chief, nor he another; the others hold his men off outside the ring, and if no other is on his feet
+the men stand round it and look on. Below half his prana he fights in earnest (at times two blows). Beaten, he keeps
+his word: all his men lay down their arms. If the called one falls (he can be raised) or stays out of the ring for 3 s, the
+chief fights on against all. The single combat by challenge, and a beaten side that keeps its word, are the epic's (Jarasandha
+chooses Bhima for his bout, Sabha Parva); bandits who do so, the ring and the herdsmen are [DESIGN].
+
+**The end.** A card with one word of praise for each, as far as they go not the same for two, help and mercy before blows
+(beat the chief, raised friends, put out fires, helping hands, bound, beaten, stood firm; when the work is lost only for those who did something); and three honours of the work, one
+nishka each for everyone: *one against one* (the chief beaten in the ring), *mercy* (two of three who knelt were bound, and no
+blow at one who kneels), and *grain saved* / *carts whole* (80 % left) or *herdsmen free*. "Again" starts the same work once
+more at the place itself (60 s). When all have fallen, the last one rises by himself, once in a work.
+
+How hard it is (practice players of `test/bot.mjs`, 100 games each, `node test/sim.mjs 100 0.35`, 22 December 2026; not
+the games the numbers were tuned on; people may do better or worse):
+
+| practice players | won by 1 | by 2 | by 4 | by 8 | minutes |
+|---|---|---|---|---|---|
+| Bandit raid, middling | 64 % | 79 % | 85 % | 98 % | 2.7 to 4.0 |
+| Guard the village, middling | 82 % | 100 % | 85 % | 100 % | 3.1 to 3.7 |
+| Escort the carts, middling | 61 % | 78 % | 93 % | 100 % | 4.4 to 5.2 |
+| all three, good (they turn aside or dodge six blows of ten) | 98 to 100 % | 100 % | 97 to 100 % | 100 % | 2.6 to 5.3 |
+
+The good ones lose the chief's duel one time in ten, and keep the grain nearly whole about seven times in ten.
 
 ### The rules of fair fight (dharma-yuddha), as the server enforces them
 
@@ -37,7 +78,7 @@ From the rules both sides agreed before Kurukshetra (Bhishma Parva, ch. 1) and t
 | rule | how the server applies it | what happens when broken |
 |---|---|---|
 | A fight begins with a challenge and its acceptance | a blow at a player outside an accepted bout is refused (`no_bout`) | nothing lands |
-| One fights one | a blow from a third player into a bout is refused (`adharma_one`) | nothing lands |
+| One fights one | a blow from a third player into a bout, or at a chief who fights in the ring, is refused (`adharma_one`) | nothing lands |
 | No blow at the unarmed | in a weapon bout, a blow at one whose weapon is put away is refused (`adharma_unarmed`) | refused; both are told; the third such wrong loses the bout |
 | No blow at the fallen, or at one who yields | the round ends when one falls or yields; a blow after is refused (`adharma_fallen`, `adharma_yielded`) | the fallen rises after 4 s, spared |
 | Like fights like | a rider may not strike a man on foot (`adharma_mount`); chariots race chariots | refused, counted |
@@ -102,7 +143,7 @@ From the rules both sides agreed before Kurukshetra (Bhishma Parva, ch. 1) and t
   quick words, so there is nothing to moderate.
 
 Protocol version 1, JSON over WebSocket at `/sabha`. Page → server: `make`, `join`, `st`, `hit`, `shoot`, `duel`,
-`answer`, `yield`, `race`, `archery`, `go`, `quit`, `contract`, `join_contract`, `bind`, `raise`, `say`, `give`, `travel`,
+`answer`, `yield`, `race`, `archery`, `go`, `quit`, `contract`, `join_contract`, `bind`, `raise`, `help`, `call`, `say`, `give`, `travel`,
 `riddle`, `ans`, `dnd`, `send_away`, `rejoin`, `ping`, `leave`. Server → page: `welcome`, `snap`, `ev` (events), `fix`, `no` (a refusal with its reason), `pong`.
 
 ## 3. Playing
@@ -176,12 +217,14 @@ are from memory and not checked with the providers: look at their page before bu
 
 ## 5. Tests
 
-- `cd server/sabha && node --test` (82 tests, about 20 s): names, codes and the maths; every rule of the fair fight;
+- `cd server/sabha && node --test` (89 tests, about 20 s): names, codes and the maths; every rule of the fair fight;
   every mode from start to finish; the three kinds of work played by practice players (`test/bot.mjs`) alone, with 3 and
   with 8; cheats (speed, false blows, money, heights, pay for nothing); the server over real sockets (wrong code, old
   page, rude name, full room, floods, too many lines, a foreign page).
 - `preview/test_multi.mjs` (`multi` in systems.yml): the real server and three real pages (two desktops and a phone by
-  touch) through a bout, wrestling, a race with a cheat, archery, riddles, a raid with a dropped line, and sunset.
+  touch) through a bout, wrestling, a race with a cheat, archery, riddles, a raid with a dropped line, sunset, and the village and
+  the carts from start to pay: one who comes late, a fall, a raise, the call, the hands, won and lost; it looks all the time that
+  nobody stands in the earth, in the air, in a wall, a tree, the store or the carts (`MULTI_PARTS=defend`, `escort`).
 - `preview/test_multi_ui.mjs`: every screen of Play together at 640 x 360 and 800 x 360, in English and Hindi, in a full
   room with the longest names: nothing off the screen, cut, or on a touch button.
 
@@ -202,7 +245,7 @@ are from memory and not checked with the providers: look at their page before bu
    counts). Children: no chat, no personal data — keep it so.
 4. **Phone hosting.** Whether to spend 1–2 weeks on a phone-as-host build (section 4).
 5. **Rewards.** Room pay is added to the player's own purse (race 4/2/1, archery and riddles 4 or 2, a tournament bout 3,
-   work 8–9, +2 when the carts or the grain are nearly whole, +1 a captive shared by the team; the same contest pays
+   work 8–9, +1 for each of its three honours, +1 a bandit bound, shared by the team, at most 6; the same contest pays
    the same player again only after 1–2 minutes). The single-player purse is on the device and can be changed by a cheater on his own phone; a
    shared economy between players (trading, wagers) would need server-kept accounts first.
 6. **Region and size.** 8 players a room is set for phones; 16 is possible on desktops later.

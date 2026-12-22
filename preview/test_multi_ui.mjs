@@ -61,12 +61,12 @@ const measure = () => E(() => {
   const out = [], box = (sel, name) => [...document.querySelectorAll(sel)].map((e) => ({ e, r: vis(e), n: name || (e.dataset.ui || e.className) + ':' + (e.textContent || '').slice(0, 24) })).filter((x) => x.r);
   const hit = (a, b, m = 2) => a.left < b.right - m && b.left < a.right - m && a.top < b.bottom - m && b.top < a.bottom - m;
   const panel = box('.sb-p').length > 0;
-  const mine = panel ? box('.sb-p button, .sb-p input, .sb-code, .sb-lab, .sb-h, .sb-note, .sb-pl') : box('.sb-chip, .sb-bar.on, .sb-acts .sb-btn, .sb-ask.on, .sb-riddle.on, .sb-judge.on, .sb-banner.on');
+  const mine = panel ? box('.sb-p button, .sb-p input, .sb-code, .sb-lab, .sb-h, .sb-note, .sb-pl') : box('.sb-chip, .sb-bar.on, .sb-acts .sb-btn, .sb-ask.on, .sb-riddle.on, .sb-judge.on, .sb-banner.on, .sb-tally.on, .sb-job');
   for (const x of mine) if (x.r.left < -1 || x.r.right > innerWidth + 1 || (!panel && (x.r.top < -1 || x.r.bottom > innerHeight + 1))) out.push('off the screen: ' + x.n);
-  for (const x of panel ? box('.sb-p button, .sb-pl span, .sb-lab, .sb-h') : box('.sb-btn, .sb-t, .sb-hp span, .sb-rq, .sb-n, .sb-banner.on, .sb-ask-t')) if (x.e.scrollWidth > x.e.clientWidth + 2 && getComputedStyle(x.e).display !== 'inline' && !x.e.matches('.sb-pl span, .sb-hp span')) out.push('words cut: ' + x.n);
+  for (const x of panel ? box('.sb-p button, .sb-pl span, .sb-lab, .sb-h') : box('.sb-btn, .sb-t, .sb-hp span, .sb-rq, .sb-n, .sb-banner.on, .sb-ask-t, .sb-job, .sb-ty-t, .sb-ty-h div, .sb-ty-l .n, .sb-ty-l .p')) if (x.e.scrollWidth > x.e.clientWidth + 2 && getComputedStyle(x.e).display !== 'inline' && !x.e.matches('.sb-pl span, .sb-hp span')) out.push('words cut: ' + x.n);
   if (panel) { const b = box('.sb-p button, .sb-p input'); for (let i = 0; i < b.length; i++) for (let j = i + 1; j < b.length; j++) if (!b[i].e.contains(b[j].e) && hit(b[i].r, b[j].r)) out.push(`over: ${b[i].n} / ${b[j].n}`); for (const x of b) if (x.r.height < 30) out.push('too small to touch: ' + x.n); return out; }
   const solid = mine.filter((x) => !x.e.matches('.sb-banner')); const riddle = solid.some((x) => x.e.matches('.sb-riddle'));
-  for (let i = 0; i < solid.length; i++) for (let j = i + 1; j < solid.length; j++) { const pair = [solid[i], solid[j]]; if (pair.some((x) => x.e.matches('.sb-riddle')) && pair.some((x) => x.e.matches('.sb-chip, .sb-judge'))) continue; if (hit(solid[i].r, solid[j].r)) out.push(`over: ${solid[i].n} / ${solid[j].n}`); }
+  for (let i = 0; i < solid.length; i++) for (let j = i + 1; j < solid.length; j++) { const pair = [solid[i], solid[j]]; if (pair.some((x) => x.e.matches('.sb-riddle, .sb-tally')) && pair.some((x) => x.e.matches('.sb-chip, .sb-judge'))) continue; if (hit(solid[i].r, solid[j].r)) out.push(`over: ${solid[i].n} / ${solid[j].n}`); }
   if (!riddle) for (const t of box('.hc-btn.on, .ui-pausebtn, .g-btn, .g-stick, .hc-stick, #stick')) for (const x of solid) if (!x.e.contains(t.e) && hit(x.r, t.r, 4)) out.push(`on a touch control: ${x.n} / ${t.n}`);
   for (const x of box('.sb-btn')) if (x.r.height < 32) out.push('too small to touch: ' + x.n);
   return out;
@@ -85,7 +85,7 @@ async function shoot(n, l) {
 }
 const toPlay = async () => { for (let i = 0; i < 8 && await E(() => window.__preview.ui.mode()) !== 'play'; i++) { const r = await page.$('[data-ui="resume"]'); if (r && await r.isVisible()) await r.tap(); else await page.keyboard.press('Escape'); await sleep(300); } return E(() => window.__preview.ui.mode()); };
 const put = (m) => E((x) => { const n = window.__preview.game._game.sabha.net; for (const y of [].concat(x)) n.message({ t: 'ev', ...y }); }, m);
-const wipe = () => E(() => { const S = window.__preview.game._game.sabha; S.bout = null; S.race = null; S.arch = null; S.work = null; S.riddle = null; S.ask = null; S.again = null; S.call = null; S.near = { t: 0, id: null }; S.net.thing = null; S.drawAsk(); S.drawRiddle(); S.judge.classList.remove('on'); S.bannerEl.classList.remove('on'); S.drawHud(); });
+const wipe = () => E(() => { const g = window.__preview.game._game, S = g.sabha; S.bout = null; S.race = null; S.arch = null; S.work = null; S.riddle = null; S.ask = null; S.again = null; S.call = null; S.near = { t: 0, id: null }; S.net.thing = null; S.net.jobs.clear(); S.net.duel = null; S.net.bandits.delete('c1'); S.hands.clear(); S.drawAsk(); S.drawRiddle(); S.judge.classList.remove('on'); S.bannerEl.classList.remove('on'); S.drawHud(); });
 
 // ---------------------------------------------------------------- the door, the room
 const openPanel = async () => { await page.tap('.ui-pausebtn'); await page.waitForFunction(() => window.__preview.ui.mode() === 'pause'); await page.tap('[data-ui="together"]'); await page.waitForSelector('.sb-p'); };
@@ -139,7 +139,20 @@ const moments = {
   riddle_answer: async () => { const r = RIDDLES[0]; await put([{ e: 'riddle_lobby', ents: [me, ...F] }, { e: 'riddle_q', n: 5, of: 7, en: r.en, hi: r.hi, a: r.a, until: Date.now() + 14000 }]); await E(() => window.__preview.sabha.answerRiddle(1)); await put({ e: 'riddle_a', n: 5, right: 0, got: Object.fromEntries([[me, 0], ...F.map((x) => [x, 13])]), score: Object.fromEntries([[me, 38], ...F.map((x, i) => [x, 60 - i])]) }); },
   work: async () => { await put([{ e: 'contract_on', kind: 'defend', team: [me, ...F], at: [9400, 9452], of: 5 }, { e: 'wave', n: 5, of: 5, chief: true, torch: true, from: 'sw' }]); await E(() => { const S = window.__preview.game._game.sabha; S.net.thing = { p: [9400, 9452], hp: 63, kind: 'store' }; S.net.snap = () => {}; }); },
   bind: async () => { await put([{ e: 'contract_on', kind: 'raid', team: [me, ...F], at: [9000, 9452], of: 5 }, { e: 'wave', n: 2, of: 5, chief: false, torch: false, from: 'ne' }]); await E(() => { const S = window.__preview.game._game.sabha; S.near = { t: 0, id: 'b1', kind: 'raise', sent: true }; S.closeBy = () => {}; }); },
+  // the work of hands and the chief's call (src/net/sabha_work.js), with the longest names
+  called: async () => { await atWork('raid'); await put([{ e: 'call', id: 'c1', to: me, s: 12 }]); await duel(me, false); },
+  hold: async () => { await atWork('raid'); await duel(F[1], true); await put([{ e: 'call_on', id: 'c1', to: F[1] }]); },
+  call_lost: async () => { await atWork('raid'); await duel(F[1], true); await put([{ e: 'call_lost', id: F[1], why: 'ring' }]); await E(() => { window.__preview.game._game.sabha.net.duel = null; }); },
+  fire: async () => { await atWork('defend'); await jobs([['j1', 'well', -5, 9, 0], ['j2', 'fire', 4, 10, 0]], 'j1'); await put([{ e: 'fire', by: 'b1', n: 1 }]); },
+  wheel: async () => { await atWork('escort'); await jobs([['j1', 'wheel', 1, 8, 46]], 'j1'); await put([{ e: 'jam' }]); },
+  herdsman: async () => { await atWork('raid'); await jobs([['j1', 'free', 0, 8, 62]], 'j1'); await put([{ e: 'captive', n: 2, s: 75 }]); },
+  tally: async () => { await atWork('defend'); await put([{ e: 'contract_end', kind: 'defend', won: true, why: 'held', caps: 14, s: 312, pays: { [me]: 14 }, honours: ['word', 'mercy'], all: ['word', 'mercy', 'whole'], tally: [[me, 'water', 3], [F[0], 'duel', 1], [F[1], 'raised', 4], [F[2], 'hands', 2], [F[3], 'bound', 11], [F[4], 'beat', 17], [F[5], 'stood', 0], [F[6], 'beat', 9]] }]); },
+  tally_lost: async () => { await atWork('escort'); await put([{ e: 'contract_end', kind: 'escort', won: false, why: 'cart', caps: 2, s: 201, pays: { [me]: 0 }, honours: [], all: ['word', 'mercy', 'whole'], tally: [[me, 'beat', 3], [F[1], 'stood', 0]] }]); },
 };
+// taken as it comes while the pictures are made: no word of the server's in between, he stands where he is
+const atWork = async (kind) => { await put([{ e: 'contract_on', kind, team: [me, ...F], at: [9000, 9452], of: 5 }]); await E(() => { const S = window.__preview.game._game.sabha; S.net.snap = () => { S.net.snaps++; }; S.closeBy = () => {}; S.bannerEl.classList.remove('on'); }); };
+const duel = (to, on) => E(([x, y]) => { const S = window.__preview.game._game.sabha, p = S.myMetres(); S.net.bandits.set('c1', { id: 'c1', hp: 190, st: 'fight', kind: 'chief', act: '', hitT: 0, buf: [{ t: 0, p: [p[0], p[1] + 5, p[2]], yaw: 3.14 }] }); S.net.duel = { chief: 'c1', to: x, on: y, at: [p[0], p[1] + 4], r: 6, left: 9 }; }, [to, on]);
+const jobs = (l, near) => E(([list, id]) => { const S = window.__preview.game._game.sabha, p = S.myMetres(), a = S.state.camYaw, f = [Math.sin(a), -Math.cos(a)]; S.net.jobs.clear(); for (const [i, kind, x, y, k] of list) S.net.jobs.set(i, { id: i, kind, p: [p[0] + f[0] * y - f[1] * x, p[1] + f[1] * y + f[0] * x], k: k / 100, n: k ? 1 : 0, left: 62 }); S.near = { t: 0, id, kind: 'help', sent: true }; }, [l, near]);
 const only = (process.env.UI_ONLY || '').split(',').filter(Boolean);       // e.g. UI_ONLY=race_run,ask
 for (const [n, fn] of Object.entries(moments)) for (const l of LANGS) {
   if (only.length && !only.includes(n)) continue;
