@@ -107,7 +107,7 @@ export class Army {
   setup() {
     this.clear();
     const a = this.def && this.def.army; if (!a || !a.own || !a.foe) return;
-    this.cfg = a; this.on = true; this.t = 0; this.hits = 0;
+    this.cfg = a; this.on = true; this.t = 0; this.hits = 0; this.latS = 0; this.lineS = null;
     const B = budget();
     const size = (s) => Math.max(1, Number(s.size) || 1000);
     const tot = size(a.own) + size(a.foe);
@@ -229,7 +229,7 @@ export class Army {
     if (want[0] !== this.sides[0].form || want[1] !== this.sides[1].form) { this.layout(want); for (const s of this.sides) s.off.set(0, 0, 0); }
     if (typeof sp.own_morale === 'number') this.sides[0].morale = sp.own_morale;
     if (typeof sp.foe_morale === 'number') this.sides[1].morale = sp.foe_morale;
-    this.lineS = null;
+    this.lineS = null; this.snap = true;
     this.volley = sp.volleys === 'hero' ? { t: 3, phase: 'wait', at: V(), land: 0 } : null;
     if (FIGHTING.has(state) && !FIGHTING.has(was)) { try { audio.play('dundubhi', { gain: 0.7, bus: 'sfx' }); } catch { /* no sound */ } }
     if (state === 'fallen' && !this.seeded) this.seedFallen();
@@ -261,7 +261,15 @@ export class Army {
       vOwn = vFoe = 3.2;
     } else if (st === 'rout') { sOwn = (this.lineS ?? sH) + 10; sFoe = F.D + 260; vFoe = 4; foe.turn = 1; }
     else if (st === 'withdraw') { sOwn = -70; sFoe = F.D + 70; own.turn = 1; foe.turn = 1; vOwn = vFoe = 1.2; }
-    own.goal.copy(F.fwd).multiplyScalar(sOwn); foe.goal.copy(F.fwd).multiplyScalar(sFoe - F.D);
+    // across the field: in a fight both blocks slide to where the hero is (the battle is round him), in the arrays they
+    // stand where the file puts them, and going back they go straight back from where they fought
+    const latH = THREE.MathUtils.clamp(flat(hero).sub(flat(F.front)).dot(F.lat), -400, 400);
+    const latWant = FIGHTING.has(st) || st === 'rout' ? latH : st === 'withdraw' ? (this.latS ?? 0) : 0;
+    if (this.snap && Math.abs(latWant - (this.latS ?? 0)) > 120) this.latS = latWant;
+    this.latS = (this.latS ?? 0) + THREE.MathUtils.clamp(latWant - (this.latS ?? 0), -3 * dt, 3 * dt);
+    own.goal.copy(F.fwd).multiplyScalar(sOwn).addScaledVector(F.lat, this.latS); foe.goal.copy(F.fwd).multiplyScalar(sFoe - F.D).addScaledVector(F.lat, this.latS);
+    // a fight that starts far from where the armies stood: they are already there, and charge only the last 40 m
+    if (this.snap) { for (const s of this.sides) { const d = s.goal.clone().sub(s.off); if (d.length() > 120) s.off.copy(s.goal).addScaledVector(d.normalize(), -40); } this.snap = false; }
     for (const [s, v] of [[own, vOwn], [foe, vFoe]]) {
       const d = s.goal.clone().sub(s.off); const len = d.length();
       const moving = len > 0.4;
