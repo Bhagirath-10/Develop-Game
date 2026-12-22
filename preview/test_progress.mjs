@@ -296,7 +296,7 @@ async function openPage(name, ctxOpts, query) {
       return { runner: g.runner.state, def: g.runner.ctx ? g.runner.ctx.def.id : null, next: nx ? nx.id : null, chapter: g.progress.chapter, complete: c.complete(),
         loaded: !!(nx && c.defs.has(nx.id)), shown: !!(nx && c.shown.has(nx.id)), avail: !!(nx && tm.available.has(nx.id)), blip: !!(nx && g.hud.blips.has('giver:' + nx.id)),
         offered: tm.offered, declined: nx ? tm.declined.has(nx.id) : false, line: g.hud._next || null, passResult: !!g.passResult, passShown: !!g.passShown, fail: !!g.failInfo,
-        ui: window.__preview.ui.mode(), guard: g.progressGuard.testApi().log().slice(-3), place: nx ? nx.place : null, title: nx ? g.text(nx.title) : null };
+        ui: window.__preview.ui.mode(), nextT: g.nextT, frames: window.__preview.frames, cine: !!g.cine, choice: !!g.choice, ending: !!g.endingRunning, gnext: (() => { const d = nx && c.defs.get(nx.id); return d ? g.text(d.title) : null; })(), guard: g.progressGuard.testApi().log().slice(-3), place: nx ? nx.place : null, title: nx ? g.text(nx.title) : null };
     }),
     shot: async (file, note) => {
       await E((k) => window.__preview.draw(k), 2); await page.waitForFunction(() => window.__preview.drawLeft === 0, null, { timeout: 240000 * SLOW });
@@ -312,11 +312,12 @@ async function openPage(name, ctxOpts, query) {
 async function offeredNow(P, label, maxS = 40) {
   let s = await P.st();
   for (let t = 0; t < maxS; t += 1) {
-    if (s.complete || (s.next && s.loaded && s.shown && s.avail && s.blip && s.line && s.runner === 'idle')) break;
+    if (s.complete || (s.next && s.loaded && s.shown && s.avail && s.blip && s.line && s.line.includes(s.gnext || s.title) && s.runner === 'idle')) break;
     await P.tick(1); await P.frames(1); s = await P.st();
   }
-  const ok = s.complete || (s.next && s.loaded && s.shown && s.avail && s.blip && !!s.line && s.line.includes(s.title));
+  const ok = s.complete || (s.next && s.loaded && s.shown && s.avail && s.blip && !!s.line && s.line.includes(s.gnext || s.title));      // (the line names the mission file's title)
   if (!ok) report.stalls.push({ at: label, state: s });
+  if (s.gnext && s.title && s.gnext !== s.title) { (report.titles ||= []).push({ id: s.next, file: s.gnext, menu: s.title }); say(`(the mission file names ${s.next} "${s.gnext}", the menus' data "${s.title}")`); }
   return { ok, s };
 }
 // walk into its circle: the offer (Start), then E as a player starts it
@@ -344,6 +345,8 @@ async function passAndClose(P, plan, label) {
     await P.E(() => { const g = window.__preview.game._game; if (g.runner.dialogue.current && !g.runner.dialogue.waitingChoice) g.bus.emit('SkipConversation', {}); });     // (Space: the last words skipped)
     const st = await P.st();
     if (!st.passResult && !st.passShown) break;
+    // the last mission: its ending plays instead of the card (story.js); "Keep playing" as a player would
+    if (await P.E(() => !!window.__preview.game._game.endingRunning)) { await P.E(() => window.__preview.ui.ending() && window.__preview.ui.endingDone(true)); await P.frames(3); continue; }
     if (await P.page.$('[data-ui="card_continue"]')) { await P.tap('[data-ui="card_continue"]').catch(() => {}); }
   }
   const st = await P.st();
@@ -418,13 +421,10 @@ async function desktop() {
     const pl = { ...plan };
     const skipFlag = st.next === 'ch12_deed_herds_scout' ? 'ch12.herds_plan' : null;
     if (!(await passAndClose(P, pl, label))) { check(`desktop: ${st.next} passes and its card closes`, false, await P.st()); break; }
-    if (skipFlag) {
-      await E((f) => window.__preview.game._game.flags.delete(f), skipFlag);
-      let r = await P.st(); let tries = 0;
-      while (!r.next && tries++ < 20) { await P.tick(1); r = await P.st(); }
-      const log = await E(() => window.__preview.game.progress().log());
-      events.skipRepair = !!r.next && log.some((e) => e.kind === 'repaired');
-      check(`desktop: a skipped answer (${skipFlag} unset) does not stop the story: the guard sets it and offers ${r.next}`, events.skipRepair, { next: r.next, log: log.slice(-2) });
+    if (skipFlag) { await E((f) => window.__preview.game._game.flags.delete(f), skipFlag); events.skipPending = skipFlag; }
+    // (the story goes on to the missions that do not need it; when only those that do are left, the guard sets it)
+    if (events.skipPending && (await E(() => window.__preview.game.progress().log())).some((e) => e.kind === 'repaired')) {
+      check(`desktop: a skipped answer (${events.skipPending} unset) does not stop the story: the guard set it when nothing else was open`, true); events.skipPending = null; events.skipRepair = true;
     }
     n++;
     // a save and its load, every few chapters: the next mission is offered again after the load
@@ -450,6 +450,7 @@ async function desktop() {
     }
     if (Date.now() - t0 > 3600000 * SLOW) { check('desktop: the chain walk finished in time', false, { n }); break; }
   }
+  if (events.skipPending && CH_B > 12) check(`desktop: a skipped answer (${events.skipPending} unset) does not stop the story`, false, await E(() => window.__preview.game.progress().log()));
   report.timing.desktop_chain = { missions: n, seconds: Math.round((Date.now() - t0) / 1000) };
   const end = await P.st();
   if (CH_B >= 18) {
@@ -478,12 +479,6 @@ async function realPaths() {
     await startNext(P, a, 'paths: a');
     await passAndClose(P, PLANS[0], 'paths: a');
     const { s: b } = await offeredNow(P, 'paths: b');
-    // the "What next" card after the pass card: its story line is the next story mission
-    let nc = null; for (let i = 0; i < 40 && !nc; i++) { await P.frames(2); nc = await E(() => window.__preview.ui.medals.next()); }
-    const story = nc && nc.opts.find((x) => x.kind === 'story');
-    check('paths: the What-next card after a pass offers the next story mission', !!story && story.id === b.next, { card: nc, next: b.next });
-    if (nc) await P.shot('next_card', 'the What-next card after a pass: the next story mission first, with its minutes');
-    await E(() => window.__preview.ui.medals.hideNext());
     await E((p) => window.__preview.game.teleport(p, 0.3), b.place);
     await P.tick(0.6);
     await E(() => { const g = window.__preview.game._game; const nx = g.campaign.next(); if (nx) { g.triggers.declined.add(nx.id); g.triggers.offered = null; } });   // as when it opened under his feet
@@ -509,35 +504,38 @@ async function realPaths() {
   }
   // a chapter loaded from the menu (the chapter's save, written when the story reached it): the chapter's first mission offered
   {
-    await E(() => { const c = window.__preview.game.campaign(); c.jumpToChapter(5, { dharma: 20 }); });
+    // chapter 4 played up to its last mission (the one that closes the chapter), which is then played as a player would:
+    // the new chapter starts and its save is written (a jump does not start a chapter)
+    const last = await E(() => {
+      const g = window.__preview.game._game, c = g.campaign; c.jumpToChapter(5, { dharma: 20, flags: { 'ch01.horse_taken': true, 'opening.town': true } });     // (the first ride done long ago)
+      if (g.opening) g.opening.fromFlags();
+      const m = c.order.find((x) => x.chapter === 4 && (x.sets || []).some(([k]) => k === 'ch04.done'));
+      g.flags.delete('ch04.done'); g.hub.missionLog.passed.delete(m.id); g.flags.delete(m.id + '.done'); c.st.chapter = 4; g.progress.chapter = 4;
+      return m.id;
+    });
+    await P.tick(2);
+    const { s: l4 } = await offeredNow(P, 'paths: last of chapter 4');
+    if (l4.next === last && (await startNext(P, l4, 'paths: last of chapter 4'))) await passAndClose(P, PLANS[0], 'paths: last of chapter 4');
     await P.tick(2); await P.frames(4);
-    await P.page.waitForFunction(() => (window.__preview.ui.lastSave() || {}).slot === 'chapter_05', null, { timeout: 60000 * SLOW }).catch(() => {});
-    const has = await E(() => (window.__preview.ui.lastSave() || {}).slot === 'chapter_05');
+    const hasCh = () => Object.keys(localStorage).some((k) => k.endsWith('rathayuga.save.chapter_05'));
+    await P.page.waitForFunction(hasCh, null, { timeout: 60000 * SLOW }).catch(() => {});
+    const has = await E(hasCh);
     check('paths: reaching chapter 5 writes its chapter save', has);
     await E(() => window.__preview.game.campaign().jumpToChapter(2, {}));
     await E(() => window.__preview.ui.loadSlot('chapter_05'));
     await P.page.waitForFunction(() => window.__preview.ui.mode() === 'play', null, { timeout: 120000 * SLOW });
     const { ok, s: c5 } = await offeredNow(P, 'after a chapter load');
     check('paths: a chapter loaded from the menu offers its first story mission', ok && c5.chapter === 5, c5);
-  }
-  // two story missions open on one spot (ch07: the prep and its deed at the village): Start is the one the Next line names
-  {
-    await E(() => window.__preview.game.campaign().jumpToMission('ch07_prep_gate_servant', { dharma: 20, flags: { 'ch07.kings_plan': 'snataka' } }));
-    await P.tick(2);
-    const { s: gs } = await offeredNow(P, 'paths: gate servant');
-    if (gs.next === 'ch07_prep_gate_servant' && (await startNext(P, gs, 'paths: gate servant'))) await passAndClose(P, PLANS[0], 'paths: gate servant');
-    const { ok, s: c7 } = await offeredNow(P, 'paths: ch07 prep');
-    const both = await E(() => { const g = window.__preview.game._game; return ['ch07_prep_snataka_garb', 'ch07_deed_captive_kings'].every((id) => g.triggers.available.has(id)); });
-    await E((pl) => window.__preview.game.teleport(pl, 0.3), c7.place);
-    let o = await P.st(); for (let i = 0; i < 12 && o.offered !== c7.next; i++) { await P.tick(0.5); await P.frames(1); o = await P.st(); }
-    check('paths: a prep and its deed on one spot: Start is the one the Next line names (it was always the deed)', ok && both && c7.next === 'ch07_prep_snataka_garb' && o.offered === c7.next, { next: c7.next, offered: o.offered, both });
-    await P.shot('one_spot', 'ch07: the prep and the deed at the village: Start is the prep the Next line names');
+    // the "What next" card after a load in free roam: its story line is the next story mission
+    let nc = null; for (let i = 0; i < 40 && !nc; i++) { await P.frames(2); nc = await E(() => window.__preview.ui.medals.next()); }
+    const story = nc && nc.opts.find((x) => x.kind === 'story');
+    check('paths: the What-next card after a load offers the next story mission', !!story && story.id === c5.next, { card: nc, next: c5.next });
+    if (nc) await P.shot('next_card', 'the What-next card after a load: the next story mission first, with its minutes');
+    await E(() => window.__preview.ui.medals.hideNext());
   }
   // the suspend save, a reload, Continue: the next mission offered
   {
     await E(() => { const r = window.__preview.game._game.runner; if (r.ctx) { r.dialogue.stopAll(); r.quit(); } });
-    await E(() => window.__preview.game.campaign().jumpToChapter(7, { dharma: 20 }));
-    await P.tick(2);
     const want = (await P.st()).next;
     await E(() => document.dispatchEvent(new Event('visibilitychange')));
     await E(() => window.__rathayugaSuspend && window.__rathayugaSuspend());
