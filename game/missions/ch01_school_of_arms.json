@@ -81,7 +81,7 @@
         {
           "id": "deliver_bows", "type": "deliver",
           "hud": { "key": "m.ch01.o.deliver_bows", "en": "Take the bows to the range" },
-          "target": "item_bow_bundle", "location": "loc_school_range", "radius_m": 7
+          "target": "item_bow_bundle", "location": "loc_school_range", "radius_m": 7, "params": { "cut_to_m": 30 }
         }
       ],
       "fail": [
@@ -390,7 +390,7 @@
     },
     {
       "id": "quick_fists",
-      "text": { "key": "m.ch01.medal.fists", "en": "Win the scuffle in 40 seconds", "hi": "40 सेकंड में झगड़ा जीतिए" },
+      "text": { "key": "m.ch01.medal.fists", "en": "Refuse the gold, win in 40 seconds", "hi": "सोना ठुकराइए, 40 सेकंड में जीतिए" },
       "check": {
         "type": "all",
         "of": [ { "type": "objective_done", "objective": "beat_bullies" }, { "type": "not", "of": [ { "type": "timer_expired", "timer": "shove_fast" } ] } ]
