@@ -1,0 +1,78 @@
+[
+ {
+  "name": "ch01_ekalavya: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch01_ekalavya: reaches its new stages the_boar",
+  "ok": true
+ },
+ {
+  "name": "ch01_ekalavya: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch01_iron_for_the_smith: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch01_iron_for_the_smith: reaches its new stages (twists inside old stages)",
+  "ok": true
+ },
+ {
+  "name": "ch01_iron_for_the_smith: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch01_raising_the_arena: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch01_raising_the_arena: reaches its new stages the_cut_rope",
+  "ok": true
+ },
+ {
+  "name": "ch01_raising_the_arena: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch01_teacher_in_the_river: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch01_teacher_in_the_river: reaches its new stages cloth_thief, second_bather",
+  "ok": true
+ },
+ {
+  "name": "ch01_teacher_in_the_river: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch02_crowd_guard: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch02_crowd_guard: reaches its new stages lost_child, both_sides",
+  "ok": true
+ },
+ {
+  "name": "ch02_crowd_guard: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch02_sons_of_the_reins: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch02_sons_of_the_reins: reaches its new stages loose_colt",
+  "ok": true
+ },
+ {
+  "name": "ch02_sons_of_the_reins: no page error",
+  "ok": true
+ },
+ {
+  "name": "no page errors",
+  "ok": true
+ }
+]

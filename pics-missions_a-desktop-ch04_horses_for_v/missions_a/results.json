@@ -1,0 +1,66 @@
+[
+ {
+  "name": "ch04_horses_for_varanavata: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch04_horses_for_varanavata: reaches its new stages the_buyer",
+  "ok": true
+ },
+ {
+  "name": "ch04_horses_for_varanavata: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch04_purochanas_mule_car: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch04_purochanas_mule_car: reaches its new stages closed_mouths",
+  "ok": true
+ },
+ {
+  "name": "ch04_purochanas_mule_car: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch04_the_cart_for_baka: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch04_the_cart_for_baka: reaches its new stages slip_away",
+  "ok": true
+ },
+ {
+  "name": "ch04_the_cart_for_baka: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch04_words_in_a_strange_tongue: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch04_words_in_a_strange_tongue: reaches its new stages the_boy",
+  "ok": true
+ },
+ {
+  "name": "ch04_words_in_a_strange_tongue: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch05_a_stall_in_the_market: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch05_a_stall_in_the_market: reaches its new stages cutpurse",
+  "ok": true
+ },
+ {
+  "name": "ch05_a_stall_in_the_market: no page error",
+  "ok": true
+ },
+ {
+  "name": "no page errors",
+  "ok": true
+ }
+]

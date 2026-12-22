@@ -1,0 +1,66 @@
+[
+ {
+  "name": "ch05_fodder_at_kampilya: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch05_fodder_at_kampilya: reaches its new stages fodder_thief",
+  "ok": true
+ },
+ {
+  "name": "ch05_fodder_at_kampilya: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch05_karna_at_the_bow: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch05_karna_at_the_bow: reaches its new stages the_wheel_men",
+  "ok": true
+ },
+ {
+  "name": "ch05_karna_at_the_bow: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch05_the_bow_contest: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch05_the_bow_contest: reaches its new stages the_stampede",
+  "ok": true
+ },
+ {
+  "name": "ch05_the_bow_contest: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch05_the_kings_camp: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch05_the_kings_camp: reaches its new stages the_ox",
+  "ok": true
+ },
+ {
+  "name": "ch05_the_kings_camp: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch06_a_bride_comes_to_hastinapura: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch06_a_bride_comes_to_hastinapura: reaches its new stages cut_garlands",
+  "ok": true
+ },
+ {
+  "name": "ch06_a_bride_comes_to_hastinapura: no page error",
+  "ok": true
+ },
+ {
+  "name": "no page errors",
+  "ok": true
+ }
+]

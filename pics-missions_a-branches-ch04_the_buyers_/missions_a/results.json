@@ -1,0 +1,54 @@
+[
+ {
+  "name": "ch04_the_buyers_of_lac: ch04.lb_seen set when the_wall starts",
+  "ok": true
+ },
+ {
+  "name": "ch04_the_buyers_of_lac: with ch04.lb_seen the mission goes to run_from_door",
+  "ok": true
+ },
+ {
+  "name": "ch04_the_buyers_of_lac: passes after run_from_door",
+  "ok": true
+ },
+ {
+  "name": "ch05_the_potters_guests: ch05.vasanti_seen set when follow_bhima starts",
+  "ok": true
+ },
+ {
+  "name": "ch05_the_potters_guests: with ch05.vasanti_seen the mission goes to bhima_asks",
+  "ok": true
+ },
+ {
+  "name": "ch05_the_potters_guests: passes after bhima_asks",
+  "ok": true
+ },
+ {
+  "name": "ch05_word_of_the_bride: ch05.followed_from_house set when slip_away starts",
+  "ok": true
+ },
+ {
+  "name": "ch05_word_of_the_bride: with ch05.followed_from_house the mission goes to run_to_cart",
+  "ok": true
+ },
+ {
+  "name": "ch05_word_of_the_bride: passes after run_to_cart",
+  "ok": true
+ },
+ {
+  "name": "ch06_the_half_kingdom: ch06.seen_in_stable set when the_horse starts",
+  "ok": true
+ },
+ {
+  "name": "ch06_the_half_kingdom: with ch06.seen_in_stable the mission goes to rider_wakes",
+  "ok": true
+ },
+ {
+  "name": "ch06_the_half_kingdom: passes after rider_wakes",
+  "ok": true
+ },
+ {
+  "name": "no page errors",
+  "ok": true
+ }
+]

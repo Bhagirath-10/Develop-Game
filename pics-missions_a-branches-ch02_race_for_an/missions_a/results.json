@@ -1,0 +1,54 @@
+[
+ {
+  "name": "ch02_race_for_anga: ch02_race.seen set when sneak_in starts",
+  "ok": true
+ },
+ {
+  "name": "ch02_race_for_anga: with ch02_race.seen the mission goes to grooms_wake",
+  "ok": true
+ },
+ {
+  "name": "ch02_race_for_anga: passes after grooms_wake",
+  "ok": true
+ },
+ {
+  "name": "ch02_the_dice_hall: ch02_dice.watch_saw set when return_spear starts",
+  "ok": true
+ },
+ {
+  "name": "ch02_the_dice_hall: with ch02_dice.watch_saw the mission goes to the_watchman",
+  "ok": true
+ },
+ {
+  "name": "ch02_the_dice_hall: passes after the_watchman",
+  "ok": true
+ },
+ {
+  "name": "ch04_ashes_of_varanavata: ch04.led_spy_to_vidura set when road_home starts",
+  "ok": true
+ },
+ {
+  "name": "ch04_ashes_of_varanavata: with ch04.led_spy_to_vidura the mission goes to stop_the_rider",
+  "ok": true
+ },
+ {
+  "name": "ch04_ashes_of_varanavata: passes after stop_the_rider",
+  "ok": true
+ },
+ {
+  "name": "ch04_escort_to_varanavata: ch04.followed_to_contact set when contact starts",
+  "ok": true
+ },
+ {
+  "name": "ch04_escort_to_varanavata: with ch04.followed_to_contact the mission goes to the_tail",
+  "ok": true
+ },
+ {
+  "name": "ch04_escort_to_varanavata: passes after the_tail",
+  "ok": true
+ },
+ {
+  "name": "no page errors",
+  "ok": true
+ }
+]

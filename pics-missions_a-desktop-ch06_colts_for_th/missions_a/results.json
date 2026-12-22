@@ -1,0 +1,66 @@
+[
+ {
+  "name": "ch06_colts_for_the_race: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch06_colts_for_the_race: reaches its new stages stable_gate",
+  "ok": true
+ },
+ {
+  "name": "ch06_colts_for_the_race: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch06_measuring_the_city: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch06_measuring_the_city: reaches its new stages pulled_pegs",
+  "ok": true
+ },
+ {
+  "name": "ch06_measuring_the_city: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch06_picket_at_the_fire: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch06_picket_at_the_fire: reaches its new stages wind_turns",
+  "ok": true
+ },
+ {
+  "name": "ch06_picket_at_the_fire: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch06_race_of_the_new_city: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch06_race_of_the_new_city: reaches its new stages ashus_grooms",
+  "ok": true
+ },
+ {
+  "name": "ch06_race_of_the_new_city: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch06_warn_the_naga_village: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch06_warn_the_naga_village: reaches its new stages boy_runs_back",
+  "ok": true
+ },
+ {
+  "name": "ch06_warn_the_naga_village: no page error",
+  "ok": true
+ },
+ {
+  "name": "no page errors",
+  "ok": true
+ }
+]

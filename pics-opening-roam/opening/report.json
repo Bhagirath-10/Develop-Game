@@ -1,0 +1,362 @@
+{
+  "started": "2026-12-22T06:31:31.560Z",
+  "checks": [
+    {
+      "name": "roam: page loaded",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "roam: ch01_school_of_arms passes in the campaign",
+      "ok": true,
+      "detail": {
+        "status": "reached",
+        "played": [
+          "ch01_school_of_arms"
+        ],
+        "why": "played 1"
+      }
+    },
+    {
+      "name": "roam: the pass lends the master's horse (flag ch01.horse_lent)",
+      "ok": true
+    },
+    {
+      "name": "roam: in free roam the master lends his horse (his words, the horse comes)",
+      "ok": true,
+      "detail": {
+        "o": {
+          "step": "horse",
+          "t": 0.3,
+          "log": [
+            "armed",
+            "horse brought"
+          ],
+          "got": null,
+          "card": 0,
+          "said": [
+            "master_horse_1"
+          ],
+          "horse": {
+            "state": "coming",
+            "dist": 25
+          },
+          "riding": false,
+          "blip": true,
+          "flags": {
+            "lent": true,
+            "taken": false,
+            "town": false
+          }
+        },
+        "sub": {
+          "speaker": "npc_o_armoury_master",
+          "text": "You did well, boy. Take my old mare.",
+          "info": {
+            "kind": "opening"
+          }
+        }
+      }
+    },
+    {
+      "name": "roam: the horse waits by him; \"Take the horse\"; a blip on the map",
+      "ok": true,
+      "detail": {
+        "horse": {
+          "state": "waiting",
+          "dist": 1.8
+        },
+        "blip": true,
+        "hint": "Take the horse"
+      }
+    },
+    {
+      "name": "roam: E takes the horse",
+      "ok": true,
+      "detail": {
+        "step": "town",
+        "t": 0.4,
+        "log": [
+          "armed",
+          "horse brought",
+          "mounted"
+        ],
+        "got": null,
+        "card": 1,
+        "said": [
+          "master_horse_1",
+          "master_horse_2"
+        ],
+        "horse": {
+          "state": "ridden",
+          "dist": 0
+        },
+        "riding": true,
+        "blip": false,
+        "flags": {
+          "lent": true,
+          "taken": true,
+          "town": false
+        }
+      }
+    },
+    {
+      "name": "roam: a quiet title card at the first moment of freedom (Hastinapura)",
+      "ok": true,
+      "detail": "RATHAYUGAHastinapuraRide where you like"
+    },
+    {
+      "name": "roam: the town opens with a rumour marked on the map",
+      "ok": true,
+      "detail": {
+        "got": {
+          "rumour": "healer_root",
+          "work": "side_act_archery_contest",
+          "meeting": 35
+        },
+        "blips": [
+          {
+            "id": "giver:side_job_navika",
+            "kind": "side"
+          },
+          {
+            "id": "giver:ch01_ekalavya",
+            "kind": "giver"
+          },
+          {
+            "id": "job:courier",
+            "kind": "side"
+          },
+          {
+            "id": "job:malla",
+            "kind": "side"
+          },
+          {
+            "id": "job:archery",
+            "kind": "side"
+          },
+          {
+            "id": "job:race",
+            "kind": "side"
+          },
+          {
+            "id": "job:bounty",
+            "kind": "side"
+          },
+          {
+            "id": "giver:side_job_gopa",
+            "kind": "side"
+          },
+          {
+            "id": "giver:side_act_archery_contest",
+            "kind": "side"
+          },
+          {
+            "id": "giver:side_courier_palace",
+            "kind": "side"
+          },
+          {
+            "id": "giver:side_w_snake_catcher",
+            "kind": "side"
+          },
+          {
+            "id": "echo:rumour",
+            "kind": "rumour"
+          }
+        ]
+      }
+    },
+    {
+      "name": "roam: side work is named (a blue blip near him)",
+      "ok": true,
+      "detail": {
+        "got": {
+          "rumour": "healer_root",
+          "work": "side_act_archery_contest",
+          "meeting": 35
+        },
+        "feed": [
+          "? Work: Archery Contest at the School Range"
+        ]
+      }
+    },
+    {
+      "name": "roam: the first chance meeting comes sooner",
+      "ok": true,
+      "detail": {
+        "rumour": "healer_root",
+        "work": "side_act_archery_contest",
+        "meeting": 35
+      }
+    },
+    {
+      "name": "roam: the next story mission waits on the map (gold)",
+      "ok": true,
+      "detail": [
+        {
+          "id": "giver:side_job_navika",
+          "kind": "side"
+        },
+        {
+          "id": "giver:ch01_ekalavya",
+          "kind": "giver"
+        },
+        {
+          "id": "job:courier",
+          "kind": "side"
+        },
+        {
+          "id": "job:malla",
+          "kind": "side"
+        },
+        {
+          "id": "job:archery",
+          "kind": "side"
+        },
+        {
+          "id": "job:race",
+          "kind": "side"
+        },
+        {
+          "id": "job:bounty",
+          "kind": "side"
+        },
+        {
+          "id": "giver:side_job_gopa",
+          "kind": "side"
+        },
+        {
+          "id": "giver:side_act_archery_contest",
+          "kind": "side"
+        },
+        {
+          "id": "giver:side_courier_palace",
+          "kind": "side"
+        },
+        {
+          "id": "giver:side_w_snake_catcher",
+          "kind": "side"
+        },
+        {
+          "id": "echo:rumour",
+          "kind": "rumour"
+        }
+      ]
+    },
+    {
+      "name": "roam: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/opening/roam_01_horse.png",
+      "note": "free roam: the master's old mare waits; one hint, \"Take the horse\""
+    },
+    {
+      "file": "out/opening/roam_02_free.png",
+      "note": "on the horse: \"Hastinapura · Ride where you like\""
+    },
+    {
+      "file": "out/opening/roam_03_town.png",
+      "note": "the town opens: the rumour, side work, the next story mission"
+    },
+    {
+      "file": "out/opening/roam_04_map.png",
+      "note": "the map after the first mission: the rumour (?), side work (blue), the story (gold)"
+    }
+  ],
+  "times": {},
+  "roam": {
+    "opening": {
+      "step": "done",
+      "t": 13.3,
+      "log": [
+        "armed",
+        "horse brought",
+        "mounted",
+        "town open",
+        "work side_act_archery_contest"
+      ],
+      "got": {
+        "rumour": "healer_root",
+        "work": "side_act_archery_contest",
+        "meeting": 35
+      },
+      "card": 1,
+      "said": [
+        "master_horse_1",
+        "master_horse_2"
+      ],
+      "horse": {
+        "state": "ridden",
+        "dist": 0
+      },
+      "riding": true,
+      "blip": false,
+      "flags": {
+        "lent": true,
+        "taken": true,
+        "town": true
+      }
+    },
+    "town": {
+      "blips": [
+        {
+          "id": "giver:side_job_navika",
+          "kind": "side"
+        },
+        {
+          "id": "giver:ch01_ekalavya",
+          "kind": "giver"
+        },
+        {
+          "id": "job:courier",
+          "kind": "side"
+        },
+        {
+          "id": "job:malla",
+          "kind": "side"
+        },
+        {
+          "id": "job:archery",
+          "kind": "side"
+        },
+        {
+          "id": "job:race",
+          "kind": "side"
+        },
+        {
+          "id": "job:bounty",
+          "kind": "side"
+        },
+        {
+          "id": "giver:side_job_gopa",
+          "kind": "side"
+        },
+        {
+          "id": "giver:side_act_archery_contest",
+          "kind": "side"
+        },
+        {
+          "id": "giver:side_courier_palace",
+          "kind": "side"
+        },
+        {
+          "id": "giver:side_w_snake_catcher",
+          "kind": "side"
+        },
+        {
+          "id": "echo:rumour",
+          "kind": "rumour"
+        }
+      ],
+      "feed": [
+        "? Work: Archery Contest at the School Range"
+      ]
+    }
+  },
+  "passed": true,
+  "seconds": 896
+}
