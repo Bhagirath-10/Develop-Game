@@ -1,0 +1,1216 @@
+{
+ "started": "2026-12-22T20:43:24.206Z",
+ "runs": {
+  "desktop": {
+   "checks": [
+    {
+     "name": "page loaded (first)",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "every spot is on a built, loaded tile",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "nothing floats: each spot is on the floor under it (raycast down)",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "nothing is inside a wall or a house (raycasts in six directions)",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "no stone or path point inside a street prop (well, shrine, trough) or a tree trunk",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "nothing under the river",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "the stones under the gates' arches have a roof over them (2-12 m)",
+     "ok": true,
+     "detail": [
+      [
+       "s8",
+       6.7
+      ],
+      [
+       "s16",
+       6.7
+      ],
+      [
+       "s21",
+       6.7
+      ],
+      [
+       "s25",
+       6.7
+      ]
+     ]
+    },
+    {
+     "name": "the high places' tops are level floors with room to stand",
+     "ok": true,
+     "detail": [
+      {
+       "key": "top:v_west_gate",
+       "what": "top",
+       "loaded": true,
+       "y": 11.25,
+       "ground": 4.25,
+       "floorGap": 0,
+       "flat": 1,
+       "inside": false,
+       "headroom": 99,
+       "prop": null,
+       "tree": false,
+       "water": false
+      },
+      {
+       "key": "top:v_ne_tower",
+       "what": "top",
+       "loaded": true,
+       "y": 17.75,
+       "ground": 6.9,
+       "floorGap": 0,
+       "flat": 1,
+       "inside": false,
+       "headroom": 1.9,
+       "prop": null,
+       "tree": false,
+       "water": false
+      },
+      {
+       "key": "top:v_sw_tower",
+       "what": "top",
+       "loaded": true,
+       "y": 14.94,
+       "ground": 4.09,
+       "floorGap": 0,
+       "flat": 1,
+       "inside": false,
+       "headroom": 1.9,
+       "prop": null,
+       "tree": false,
+       "water": false
+      },
+      {
+       "key": "top:v_varana_gate",
+       "what": "top",
+       "loaded": true,
+       "y": 9.21,
+       "ground": 4.21,
+       "floorGap": 0,
+       "flat": 1,
+       "inside": false,
+       "headroom": 99,
+       "prop": null,
+       "tree": false,
+       "water": false
+      }
+     ]
+    },
+    {
+     "name": "every ladder climbs 4-14 m and its line is clear of the walls",
+     "ok": true,
+     "detail": [
+      {
+       "key": "rise:v_west_gate",
+       "rise": 6.96,
+       "ladderClear": 0
+      },
+      {
+       "key": "rise:v_ne_tower",
+       "rise": 10.85,
+       "ladderClear": 0
+      },
+      {
+       "key": "rise:v_sw_tower",
+       "rise": 10.84,
+       "ladderClear": 0
+      },
+      {
+       "key": "rise:v_varana_gate",
+       "rise": 5.02,
+       "ladderClear": 0
+      }
+     ]
+    },
+    {
+     "name": "the dog's way is clear of walls (knee-high rays between its points)",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "stones on the wall walks and tower galleries are up high (5-13 m)",
+     "ok": true,
+     "detail": [
+      [
+       "s2",
+       7
+      ],
+      [
+       "s14",
+       10.9
+      ],
+      [
+       "s17",
+       7
+      ],
+      [
+       "s22",
+       10.8
+      ]
+     ]
+    },
+    {
+     "name": "noon: no glint",
+     "ok": true,
+     "detail": 0
+    },
+    {
+     "name": "dusk: the stones glint",
+     "ok": true,
+     "detail": {
+      "g18": 0.6984470637053164,
+      "glint": 0.33
+     }
+    },
+    {
+     "name": "the hero's context action is \"take_stone\"",
+     "ok": true,
+     "detail": "take_stone"
+    },
+    {
+     "name": "taken with the context key: counted, kept in the flag, gone from the world",
+     "ok": true,
+     "detail": {
+      "n": {
+       "stones": 1,
+       "stones_max": 27,
+       "animals": 0,
+       "animals_max": 3,
+       "views": 0,
+       "views_max": 4,
+       "secret": false
+      },
+      "flag": "{\"ver\":1,\"s\":[3],\"g\":[],\"a\":{},\"up\":{},\"k\":{},\"c\":{},\"x\":0}"
+     }
+    },
+    {
+     "name": "a toast with its name and the count (\"Rohini · 1/27\")",
+     "ok": true,
+     "detail": [
+      "Rohini · 1/27"
+     ]
+    },
+    {
+     "name": "nine found: the first nine's gift (+2 nishka, 2 honey, 2 salves)",
+     "ok": true,
+     "detail": {
+      "before": {
+       "money": 0,
+       "honey": 1,
+       "paste": 1
+      },
+      "after": {
+       "money": 2,
+       "honey": 3,
+       "paste": 3
+      },
+      "g": [
+       0
+      ]
+     }
+    },
+    {
+     "name": "nine found: a feed line says so",
+     "ok": true,
+     "detail": [
+      "Ashlesha · 9/27",
+      "✦ The first nine stars: all found — The Ashvins heal. Honey and salve.",
+      "+2 nishka"
+     ]
+    },
+    {
+     "name": "in Hindi: \"मघा · 10/27\"",
+     "ok": true,
+     "detail": [
+      "+2 nishka",
+      "मघा · 10/27"
+     ]
+    },
+    {
+     "name": "climbed up v_west_gate: the hero stands on the top (11.3 m)",
+     "ok": true,
+     "detail": {
+      "y": 11.25,
+      "top": 11.254818239235135,
+      "base": 4.292923903465294
+     }
+    },
+    {
+     "name": "the view draws new rough circles (1-3), not pins",
+     "ok": true,
+     "detail": [
+      {
+       "id": "echo:rumour",
+       "kind": "rumour",
+       "area": 239,
+       "note": "a healing root?"
+      },
+      {
+       "id": "curio:a_dog",
+       "kind": "rumour",
+       "area": 70,
+       "note": "a stray dog?"
+      },
+      {
+       "id": "curio:a_crow",
+       "kind": "rumour",
+       "area": 70,
+       "note": "a white crow?"
+      },
+      {
+       "id": "curio:view:v_west_gate",
+       "kind": "view",
+       "area": 0,
+       "note": null
+      },
+      {
+       "id": "curio:view:v_ne_tower",
+       "kind": "view",
+       "area": 0,
+       "note": null
+      },
+      {
+       "id": "curio:view:v_sw_tower",
+       "kind": "view",
+       "area": 0,
+       "note": null
+      },
+      {
+       "id": "curio:view:v_varana_gate",
+       "kind": "view",
+       "area": 0,
+       "note": null
+      }
+     ]
+    },
+    {
+     "name": "the view marks the high places near on the map (kind view)",
+     "ok": true,
+     "detail": [
+      "echo:rumour",
+      "curio:a_dog",
+      "curio:a_crow",
+      "curio:view:v_west_gate",
+      "curio:view:v_ne_tower",
+      "curio:view:v_sw_tower",
+      "curio:view:v_varana_gate"
+     ]
+    },
+    {
+     "name": "the view feed line (\"You see far from here\")",
+     "ok": true,
+     "detail": [
+      "मघा · 10/27",
+      "? Rumour: a healing root?",
+      "◭ You see far from here — 3 new marks on the map"
+     ]
+    },
+    {
+     "name": "climbed: kept in the flag",
+     "ok": true,
+     "detail": {
+      "v_west_gate": 1
+     }
+    },
+    {
+     "name": "gone down: the hero is on the ground by the ladder",
+     "ok": true,
+     "detail": {
+      "y": 4.29,
+      "base": 4.292923903465294
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [
+    {
+     "file": "out/curio/desktop_stone_dusk.png",
+     "note": "a star stone by the well at dusk, its glint"
+    },
+    {
+     "file": "out/curio/desktop_ladder.png",
+     "note": "the ladder at the foot of the wall / tower"
+    },
+    {
+     "file": "out/curio/desktop_view_pan.png",
+     "note": "from the high place: the slow pan over the town"
+    },
+    {
+     "file": "out/curio/desktop_map_marks.png",
+     "note": "the map: rough circles from the high place, the high places"
+    }
+   ],
+   "audit": [
+    {
+     "key": "s0",
+     "what": "trough",
+     "loaded": true,
+     "y": 4.3,
+     "ground": 4.3,
+     "floorGap": 0,
+     "flat": 1,
+     "inside": false,
+     "headroom": 99,
+     "prop": null,
+     "tree": false,
+     "water": false
+    },
+    {
+     "key": "s1",
+     "what": "shrine",
+     "loaded": true,
+     "y": 4.3,
+     "ground": 4.3,
+     "floorGap": 0,
+     "flat": 1,
+     "inside": false,
+     "headroom": 99,
+     "prop": null,
+     "tree": false,
+     "water": false
+    },
+    {
+     "key": "s2",
+     "what": "wall",
+     "loaded": true,
+     "y": 11.23,
+     "ground": 4.25,
+     "floorGap": 0,
+     "flat": 1,
+     "inside": false,
+     "headroom": 99,
+     "prop": null,
+     "tree": false,
+     "water": false
+    },
+    {
+     "key": "s3",
+     "what": "well",
+     "loaded": true,
+     "y": 4.56,
+     "ground": 4.56,
+     "floorGap": 0,
+     "flat": 1,
+     "inside": false,
+     "headroom": 99,
+     "prop": null,
+     "tree": false,
+     "water": false
+    },
+    {
+     "key": "s4",
+     "what": "tree",
+     "loaded": true,
+     "y": 4.9,
+     "ground": 4.9,
+     "floorGap": 0,
+     "flat": 1,
+     "inside": false,
+     "headroom": 99,
+     "prop": null,
+     "tree": false,
+     "water": false
+    },
+    {
+     "key": "s5",
+     "what": "shrine",
+     "loaded": true,
+     "y": 4.52,
+     "ground": 4.52,
+     "floorGap": 0,
+     "flat": 1,
+     "inside": false,
+     "headroom": 99,
+     "prop": null,
+     "tree": false,
+     "water": false
+    },
+    {
+     "key": "s6",
+     "what": "shrine",
+     "loaded": true,
+     "y": 4.11,
+     "ground": 4.11,
+     "floorGap": 0,
+     "flat": 1,
+     "inside": false,
+     "headroom": 99,
+     "prop": null,
+     "tree": false,
+     "water": false
+    },
+    {
+     "key": "s7",
+     "what": "well",
+     "loaded": true,
+     "y": 4.75,
+     "ground": 4.75,
+     "floorGap": 0,
+     "flat": 1,
+     "inside": false,
+     "headroom": 99,
+     "prop": null,
+     "tree": false,
+     "water": false
+    },
+    {
+     "key": "s8",
+     "what": "arch",
+     "loaded": true,
+     "y": 4.3,
+     "ground": 4.3,
+     "floorGap": 0,
+     "flat": 1,
+     "inside": false,
+     "headroom": 6.7,
+     "prop": null,
+     "tree": false,
+     "water": false
+    },
+    {
+     "key": "s9",
+     "what": "palace",
+     "loaded": true,
+     "y": 4.3,
+     "ground": 4.3,
+     "floorGap": 0,
+     "flat": 1,
+     "inside": false,
+     "headroom": 99,
+     "prop": null,
+     "tree": false,
+     "water": false
+    },
+    {
+     "key": "s10",
+     "what": "well",
+     "loaded": true,
+     "y": 4.6,
+     "ground": 4.6,
+     "floorGap": 0,
+     "flat": 1,
+     "inside": false,
+     "headroom": 99,
+     "prop": null,
+     "tree": false,
+     "water": false
+    },
+    {
+     "key": "s11",
+     "what": "shrine",
+     "loaded": true,
+     "y": 4.6,
+     "ground": 4.6,
+     "floorGap": 0,
+     "flat": 1,
+     "inside": false,
+     "headroom": 99,
+     "prop": null,
+     "tree": false,
+     "water": false
+    },
+    {
+     "key": "s12",
+     "what": "tree",
+     "loaded": true,
+     "y": 4.46,
+     "ground": 4.46,
+     "floorGap": 0,
+     "flat": 1,
+     "inside": false,
+     "headroom": 99,
+     "prop": null,
+     "tree": false,
+     "water": false
+    },
+    {
+     "key": "s13",
+     "what": "shrine",
+     "loaded": true,
+     "y": 4.18,
+     "ground": 4.18,
+     "floorGap": 0,
+     "flat": 1,
+     "inside": false,
+     "headroom": 99,
+     "prop": null,
+     "tree": false,
+     "water": false
+    },
+    {
+     "key": "s14",
+     "what": "tower",
+     "loaded": true,
+     "y": 17.76,
+     "ground": 6.91,
+     "floorGap": 0,
+     "flat": 1,
+     "inside": false,
+     "headroom": 1.9,
+     "prop": null,
+     "tree": false,
+     "water": false
+    },
+    {
+     "key": "s15",
+     "what": "trough",
+     "loaded": true,
+     "y": 8.19,
+     "ground": 8.19,
+     "floorGap": 0,
+     "flat": 1,
+     "inside": false,
+     "headroom": 99,
+     "prop": null,
+     "tree": false,
+     "water": false
+    },
+    {
+     "key": "s16",
+     "what": "arch",
+     "loaded": true,
+     "y": 7.73,
+     "ground": 7.73,
+     "floorGap": 0,
+     "flat": 1,
+     "inside": false,
+     "headroom": 6.7,
+     "prop": null,
+     "tree": false,
+     "water": false
+    },
+    {
+     "key": "s17",
+     "what": "wall",
+     "loaded": true,
+     "y": 13.93,
+     "ground": 6.95,
+     "floorGap": 0,
+     "flat": 1,
+     "inside": false,
+     "headroom": 99,
+     "prop": null,
+     "tree": false,
+     "water": false
+    },
+    {
+     "key": "s18",
+     "what": "roots",
+     "loaded": true,
+     "y": 7.27,
+     "ground": 7.27,
+     "floorGap": 0,
+     "flat": 1,
+     "inside": false,
+     "headroom": 99,
+     "prop": null,
+     "tree": false,
+     "water": false
+    },
+    {
+     "key": "s19",
+     "what": "river",
+     "loaded": true,
+     "y": 1.04,
+     "ground": 1.04,
+     "floorGap": 0,
+     "flat": 1,
+     "inside": false,
+     "headroom": 99,
+     "prop": null,
+     "tree": false,
+     "water": false
+    },
+    {
+     "key": "s20",
+     "what": "hut",
+     "loaded": true,
+     "y": 2.53,
+     "ground": 2.53,
+     "floorGap": 0,
+     "flat": 1,
+     "inside": false,
+     "headroom": 99,
+     "prop": null,
+     "tree": false,
+     "water": false
+    },
+    {
+     "key": "s21",
+     "what": "arch",
+     "loaded": true,
+     "y": 5.32,
+     "ground": 5.32,
+     "floorGap": 0,
+     "flat": 1,
+     "inside": false,
+     "headroom": 6.7,
+     "prop": null,
+     "tree": false,
+     "water": false
+    },
+    {
+     "key": "s22",
+     "what": "tower",
+     "loaded": true,
+     "y": 14.93,
+     "ground": 4.08,
+     "floorGap": 0,
+     "flat": 1,
+     "inside": false,
+     "headroom": 1.9,
+     "prop": null,
+     "tree": false,
+     "water": false
+    },
+    {
+     "key": "s23",
+     "what": "tent",
+     "loaded": true,
+     "y": 4.12,
+     "ground": 4.12,
+     "floorGap": 0,
+     "flat": 1,
+     "inside": false,
+     "headroom": 99,
+     "prop": null,
+     "tree": false,
+     "water": false
+    },
+    {
+     "key": "s24",
+     "what": "straw",
+     "loaded": true,
+     "y": 4.74,
+     "ground": 4.74,
+     "floorGap": 0,
+     "flat": 1,
+     "inside": false,
+     "headroom": 99,
+     "prop": null,
+     "tree": false,
+     "water": false
+    },
+    {
+     "key": "s25",
+     "what": "arch",
+     "loaded": true,
+     "y": 4.36,
+     "ground": 4.36,
+     "floorGap": 0,
+     "flat": 1,
+     "inside": false,
+     "headroom": 6.7,
+     "prop": null,
+     "tree": false,
+     "water": false
+    },
+    {
+     "key": "s26",
+     "what": "shrine",
+     "loaded": true,
+     "y": 4.64,
+     "ground": 4.64,
+     "floorGap": 0,
+     "flat": 1,
+     "inside": false,
+     "headroom": 99,
+     "prop": null,
+     "tree": false,
+     "water": false
+    },
+    {
+     "key": "base:v_west_gate",
+     "what": "ladder foot",
+     "loaded": true,
+     "y": 4.29,
+     "ground": 4.29,
+     "floorGap": 0,
+     "flat": 1,
+     "inside": false,
+     "headroom": 99,
+     "prop": null,
+     "tree": false,
+     "water": false
+    },
+    {
+     "key": "top:v_west_gate",
+     "what": "top",
+     "loaded": true,
+     "y": 11.25,
+     "ground": 4.25,
+     "floorGap": 0,
+     "flat": 1,
+     "inside": false,
+     "headroom": 99,
+     "prop": null,
+     "tree": false,
+     "water": false
+    },
+    {
+     "key": "rise:v_west_gate",
+     "rise": 6.96,
+     "ladderClear": 0
+    },
+    {
+     "key": "base:v_ne_tower",
+     "what": "ladder foot",
+     "loaded": true,
+     "y": 6.9,
+     "ground": 6.9,
+     "floorGap": 0,
+     "flat": 1,
+     "inside": false,
+     "headroom": 99,
+     "prop": null,
+     "tree": false,
+     "water": false
+    },
+    {
+     "key": "top:v_ne_tower",
+     "what": "top",
+     "loaded": true,
+     "y": 17.75,
+     "ground": 6.9,
+     "floorGap": 0,
+     "flat": 1,
+     "inside": false,
+     "headroom": 1.9,
+     "prop": null,
+     "tree": false,
+     "water": false
+    },
+    {
+     "key": "rise:v_ne_tower",
+     "rise": 10.85,
+     "ladderClear": 0
+    },
+    {
+     "key": "base:v_sw_tower",
+     "what": "ladder foot",
+     "loaded": true,
+     "y": 4.11,
+     "ground": 4.11,
+     "floorGap": 0,
+     "flat": 1,
+     "inside": false,
+     "headroom": 99,
+     "prop": null,
+     "tree": false,
+     "water": false
+    },
+    {
+     "key": "top:v_sw_tower",
+     "what": "top",
+     "loaded": true,
+     "y": 14.94,
+     "ground": 4.09,
+     "floorGap": 0,
+     "flat": 1,
+     "inside": false,
+     "headroom": 1.9,
+     "prop": null,
+     "tree": false,
+     "water": false
+    },
+    {
+     "key": "rise:v_sw_tower",
+     "rise": 10.84,
+     "ladderClear": 0
+    },
+    {
+     "key": "base:v_varana_gate",
+     "what": "ladder foot",
+     "loaded": true,
+     "y": 4.19,
+     "ground": 4.19,
+     "floorGap": 0,
+     "flat": 1,
+     "inside": false,
+     "headroom": 99,
+     "prop": null,
+     "tree": false,
+     "water": false
+    },
+    {
+     "key": "top:v_varana_gate",
+     "what": "top",
+     "loaded": true,
+     "y": 9.21,
+     "ground": 4.21,
+     "floorGap": 0,
+     "flat": 1,
+     "inside": false,
+     "headroom": 99,
+     "prop": null,
+     "tree": false,
+     "water": false
+    },
+    {
+     "key": "rise:v_varana_gate",
+     "rise": 5.02,
+     "ladderClear": 0
+    },
+    {
+     "key": "secret",
+     "what": "secret",
+     "loaded": true,
+     "y": 0.97,
+     "ground": 0.97,
+     "floorGap": 0,
+     "flat": 1,
+     "inside": false,
+     "headroom": 99,
+     "prop": null,
+     "tree": false,
+     "water": false
+    },
+    {
+     "key": "dog0",
+     "what": "dog",
+     "loaded": true,
+     "y": 4,
+     "ground": 4,
+     "floorGap": 0,
+     "flat": 1,
+     "inside": false,
+     "headroom": 99,
+     "prop": null,
+     "tree": false,
+     "water": false
+    },
+    {
+     "key": "dog1",
+     "what": "dog",
+     "loaded": true,
+     "y": 4.1,
+     "ground": 4.1,
+     "floorGap": 0,
+     "flat": 1,
+     "inside": false,
+     "headroom": 99,
+     "prop": null,
+     "tree": false,
+     "water": false,
+     "walk": true
+    },
+    {
+     "key": "dog2",
+     "what": "dog",
+     "loaded": true,
+     "y": 4.44,
+     "ground": 4.44,
+     "floorGap": 0,
+     "flat": 1,
+     "inside": false,
+     "headroom": 99,
+     "prop": null,
+     "tree": false,
+     "water": false,
+     "walk": true
+    },
+    {
+     "key": "dog3",
+     "what": "dog",
+     "loaded": true,
+     "y": 4.64,
+     "ground": 4.64,
+     "floorGap": 0,
+     "flat": 1,
+     "inside": false,
+     "headroom": 99,
+     "prop": null,
+     "tree": false,
+     "water": false,
+     "walk": true
+    },
+    {
+     "key": "dog4",
+     "what": "dog",
+     "loaded": true,
+     "y": 4.57,
+     "ground": 4.57,
+     "floorGap": 0,
+     "flat": 1,
+     "inside": false,
+     "headroom": 99,
+     "prop": null,
+     "tree": false,
+     "water": false,
+     "walk": true
+    },
+    {
+     "key": "dog5",
+     "what": "dog",
+     "loaded": true,
+     "y": 4.55,
+     "ground": 4.55,
+     "floorGap": 0,
+     "flat": 1,
+     "inside": false,
+     "headroom": 99,
+     "prop": null,
+     "tree": false,
+     "water": false,
+     "walk": true
+    },
+    {
+     "key": "dog6",
+     "what": "dog",
+     "loaded": true,
+     "y": 4.52,
+     "ground": 4.52,
+     "floorGap": 0,
+     "flat": 1,
+     "inside": false,
+     "headroom": 99,
+     "prop": null,
+     "tree": false,
+     "water": false,
+     "walk": true
+    },
+    {
+     "key": "dog7",
+     "what": "dog",
+     "loaded": true,
+     "y": 4.44,
+     "ground": 4.44,
+     "floorGap": 0,
+     "flat": 1,
+     "inside": false,
+     "headroom": 99,
+     "prop": null,
+     "tree": false,
+     "water": false,
+     "walk": true
+    },
+    {
+     "key": "dog8",
+     "what": "dog",
+     "loaded": true,
+     "y": 4.48,
+     "ground": 4.48,
+     "floorGap": 0,
+     "flat": 1,
+     "inside": false,
+     "headroom": 99,
+     "prop": null,
+     "tree": false,
+     "water": false,
+     "walk": true
+    },
+    {
+     "key": "dog9",
+     "what": "dog",
+     "loaded": true,
+     "y": 4.53,
+     "ground": 4.53,
+     "floorGap": 0,
+     "flat": 1,
+     "inside": false,
+     "headroom": 99,
+     "prop": null,
+     "tree": false,
+     "water": false,
+     "walk": true
+    },
+    {
+     "key": "crow0",
+     "what": "crow",
+     "loaded": true,
+     "y": 12.18,
+     "ground": 5.16,
+     "floorGap": 0,
+     "flat": 1,
+     "inside": false,
+     "headroom": 99,
+     "prop": null,
+     "tree": false,
+     "water": false
+    },
+    {
+     "key": "crow1",
+     "what": "crow",
+     "loaded": true,
+     "y": 5.32,
+     "ground": 5.32,
+     "floorGap": 0,
+     "flat": 1,
+     "inside": false,
+     "headroom": 99,
+     "prop": null,
+     "tree": false,
+     "water": false
+    },
+    {
+     "key": "crow2",
+     "what": "crow",
+     "loaded": true,
+     "y": 5.91,
+     "ground": 5.91,
+     "floorGap": 0,
+     "flat": 1,
+     "inside": false,
+     "headroom": 99,
+     "prop": null,
+     "tree": false,
+     "water": false
+    },
+    {
+     "key": "crow3",
+     "what": "crow",
+     "loaded": true,
+     "y": 6.28,
+     "ground": 6.28,
+     "floorGap": 0,
+     "flat": 1,
+     "inside": false,
+     "headroom": 99,
+     "prop": null,
+     "tree": false,
+     "water": false
+    },
+    {
+     "key": "crow4",
+     "what": "crow",
+     "loaded": true,
+     "y": 7.3,
+     "ground": 7.3,
+     "floorGap": 0,
+     "flat": 1,
+     "inside": false,
+     "headroom": 99,
+     "prop": null,
+     "tree": false,
+     "water": false
+    },
+    {
+     "key": "crow5",
+     "what": "crow",
+     "loaded": true,
+     "y": 7.52,
+     "ground": 7.52,
+     "floorGap": 0,
+     "flat": 1,
+     "inside": false,
+     "headroom": 99,
+     "prop": null,
+     "tree": false,
+     "water": false
+    },
+    {
+     "key": "crow6",
+     "what": "crow",
+     "loaded": true,
+     "y": 7.62,
+     "ground": 7.62,
+     "floorGap": 0,
+     "flat": 1,
+     "inside": false,
+     "headroom": 99,
+     "prop": null,
+     "tree": false,
+     "water": false
+    },
+    {
+     "key": "kingfisher0",
+     "what": "kingfisher",
+     "loaded": true,
+     "y": 1.01,
+     "ground": 1.01,
+     "floorGap": 0,
+     "flat": 1,
+     "inside": false,
+     "headroom": 99,
+     "prop": null,
+     "tree": false,
+     "water": false
+    },
+    {
+     "key": "kingfisher1",
+     "what": "kingfisher",
+     "loaded": true,
+     "y": 0.96,
+     "ground": 0.96,
+     "floorGap": 0,
+     "flat": 1,
+     "inside": false,
+     "headroom": 99,
+     "prop": null,
+     "tree": false,
+     "water": false
+    },
+    {
+     "key": "kingfisher2",
+     "what": "kingfisher",
+     "loaded": true,
+     "y": 1.08,
+     "ground": 1.08,
+     "floorGap": 0,
+     "flat": 1,
+     "inside": false,
+     "headroom": 99,
+     "prop": null,
+     "tree": false,
+     "water": false
+    },
+    {
+     "key": "kingfisher3",
+     "what": "kingfisher",
+     "loaded": true,
+     "y": 1.09,
+     "ground": 1.09,
+     "floorGap": 0,
+     "flat": 1,
+     "inside": false,
+     "headroom": 99,
+     "prop": null,
+     "tree": false,
+     "water": false
+    },
+    {
+     "key": "kingfisher4",
+     "what": "kingfisher",
+     "loaded": true,
+     "y": 1.11,
+     "ground": 1.11,
+     "floorGap": 0,
+     "flat": 1,
+     "inside": false,
+     "headroom": 99,
+     "prop": null,
+     "tree": false,
+     "water": false
+    }
+   ]
+  }
+ },
+ "finished": "2026-12-22T21:01:42.794Z"
+}

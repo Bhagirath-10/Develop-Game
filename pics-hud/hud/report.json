@@ -1,0 +1,2083 @@
+{
+ "started": "2026-12-22T20:31:32.448Z",
+ "runs": {
+  "phone": {
+   "checks": [
+    {
+     "name": "page loaded",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "foot 640x360: no two HUD elements overlap",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "foot 640x360: every HUD element on the screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "foot 640x360: every touch control at least 44 px",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "foot 640x360: no keyboard signs on a touch screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "foot 640x360: one control per action (no prompt beside the context button)",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "foot 640x360: at most 4 action buttons on foot",
+     "ok": true,
+     "detail": [
+      "attack",
+      "second",
+      "third",
+      "context"
+     ]
+    },
+    {
+     "name": "foot 844x390: no two HUD elements overlap",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "foot 844x390: every HUD element on the screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "foot 844x390: every touch control at least 44 px",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "foot 844x390: no keyboard signs on a touch screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "foot 844x390: one control per action (no prompt beside the context button)",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "foot 844x390: at most 4 action buttons on foot",
+     "ok": true,
+     "detail": [
+      "attack",
+      "second",
+      "third",
+      "context"
+     ]
+    },
+    {
+     "name": "foot 932x430: no two HUD elements overlap",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "foot 932x430: every HUD element on the screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "foot 932x430: every touch control at least 44 px",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "foot 932x430: no keyboard signs on a touch screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "foot 932x430: one control per action (no prompt beside the context button)",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "foot 932x430: at most 4 action buttons on foot",
+     "ok": true,
+     "detail": [
+      "attack",
+      "second",
+      "third",
+      "context"
+     ]
+    },
+    {
+     "name": "notch 640x360: no two HUD elements overlap",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "notch 640x360: every HUD element on the screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "notch 640x360: every HUD element inside the safe area {\"t\":0,\"r\":24,\"b\":20,\"l\":44}",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "notch 640x360: every touch control at least 44 px",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "notch 640x360: no keyboard signs on a touch screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "notch 640x360: one control per action (no prompt beside the context button)",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "notch 640x360: the pause button clear of the notch (12 px)",
+     "ok": true
+    },
+    {
+     "name": "notch 844x390: no two HUD elements overlap",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "notch 844x390: every HUD element on the screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "notch 844x390: every HUD element inside the safe area {\"t\":0,\"r\":24,\"b\":20,\"l\":44}",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "notch 844x390: every touch control at least 44 px",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "notch 844x390: no keyboard signs on a touch screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "notch 844x390: one control per action (no prompt beside the context button)",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "notch 844x390: the pause button clear of the notch (12 px)",
+     "ok": true
+    },
+    {
+     "name": "notch 932x430: no two HUD elements overlap",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "notch 932x430: every HUD element on the screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "notch 932x430: every HUD element inside the safe area {\"t\":0,\"r\":24,\"b\":20,\"l\":44}",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "notch 932x430: every touch control at least 44 px",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "notch 932x430: no keyboard signs on a touch screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "notch 932x430: one control per action (no prompt beside the context button)",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "notch 932x430: the pause button clear of the notch (12 px)",
+     "ok": true
+    },
+    {
+     "name": "compass 640x360: no two HUD elements overlap",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "compass 640x360: every HUD element on the screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "compass 640x360: every touch control at least 44 px",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "compass 640x360: no keyboard signs on a touch screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "compass 640x360: one control per action (no prompt beside the context button)",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "compass 640x360: the compass strip shown, the radar not",
+     "ok": true,
+     "detail": [
+      ".hm-strip"
+     ]
+    },
+    {
+     "name": "compass 844x390: no two HUD elements overlap",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "compass 844x390: every HUD element on the screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "compass 844x390: every touch control at least 44 px",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "compass 844x390: no keyboard signs on a touch screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "compass 844x390: one control per action (no prompt beside the context button)",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "compass 844x390: the compass strip shown, the radar not",
+     "ok": true,
+     "detail": [
+      ".hm-strip"
+     ]
+    },
+    {
+     "name": "compass 932x430: no two HUD elements overlap",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "compass 932x430: every HUD element on the screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "compass 932x430: every touch control at least 44 px",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "compass 932x430: no keyboard signs on a touch screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "compass 932x430: one control per action (no prompt beside the context button)",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "compass 932x430: the compass strip shown, the radar not",
+     "ok": true,
+     "detail": [
+      ".hm-strip"
+     ]
+    },
+    {
+     "name": "melee 640x360: no two HUD elements overlap",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "melee 640x360: every HUD element on the screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "melee 640x360: every touch control at least 44 px",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "melee 640x360: no keyboard signs on a touch screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "melee 640x360: one control per action (no prompt beside the context button)",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "melee 640x360: 3-4 action buttons in a fight",
+     "ok": true,
+     "detail": [
+      "attack",
+      "second",
+      "third",
+      "dodge"
+     ]
+    },
+    {
+     "name": "melee 844x390: no two HUD elements overlap",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "melee 844x390: every HUD element on the screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "melee 844x390: every touch control at least 44 px",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "melee 844x390: no keyboard signs on a touch screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "melee 844x390: one control per action (no prompt beside the context button)",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "melee 844x390: 3-4 action buttons in a fight",
+     "ok": true,
+     "detail": [
+      "attack",
+      "second",
+      "third",
+      "dodge"
+     ]
+    },
+    {
+     "name": "melee 932x430: no two HUD elements overlap",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "melee 932x430: every HUD element on the screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "melee 932x430: every touch control at least 44 px",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "melee 932x430: no keyboard signs on a touch screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "melee 932x430: one control per action (no prompt beside the context button)",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "melee 932x430: 3-4 action buttons in a fight",
+     "ok": true,
+     "detail": [
+      "attack",
+      "second",
+      "third",
+      "dodge"
+     ]
+    },
+    {
+     "name": "bow 640x360: no two HUD elements overlap",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "bow 640x360: every HUD element on the screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "bow 640x360: every touch control at least 44 px",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "bow 640x360: no keyboard signs on a touch screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "bow 640x360: one control per action (no prompt beside the context button)",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "bow 844x390: no two HUD elements overlap",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "bow 844x390: every HUD element on the screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "bow 844x390: every touch control at least 44 px",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "bow 844x390: no keyboard signs on a touch screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "bow 844x390: one control per action (no prompt beside the context button)",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "bow 932x430: no two HUD elements overlap",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "bow 932x430: every HUD element on the screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "bow 932x430: every touch control at least 44 px",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "bow 932x430: no keyboard signs on a touch screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "bow 932x430: one control per action (no prompt beside the context button)",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "horse 640x360: no two HUD elements overlap",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "horse 640x360: every HUD element on the screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "horse 640x360: every touch control at least 44 px",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "horse 640x360: no keyboard signs on a touch screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "horse 640x360: one control per action (no prompt beside the context button)",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "horse 844x390: no two HUD elements overlap",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "horse 844x390: every HUD element on the screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "horse 844x390: every touch control at least 44 px",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "horse 844x390: no keyboard signs on a touch screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "horse 844x390: one control per action (no prompt beside the context button)",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "horse 932x430: no two HUD elements overlap",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "horse 932x430: every HUD element on the screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "horse 932x430: every touch control at least 44 px",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "horse 932x430: no keyboard signs on a touch screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "horse 932x430: one control per action (no prompt beside the context button)",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "chariot 640x360: no two HUD elements overlap",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "chariot 640x360: every HUD element on the screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "chariot 640x360: every touch control at least 44 px",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "chariot 640x360: no keyboard signs on a touch screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "chariot 640x360: one control per action (no prompt beside the context button)",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "chariot 844x390: no two HUD elements overlap",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "chariot 844x390: every HUD element on the screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "chariot 844x390: every touch control at least 44 px",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "chariot 844x390: no keyboard signs on a touch screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "chariot 844x390: one control per action (no prompt beside the context button)",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "chariot 932x430: no two HUD elements overlap",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "chariot 932x430: every HUD element on the screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "chariot 932x430: every touch control at least 44 px",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "chariot 932x430: no keyboard signs on a touch screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "chariot 932x430: one control per action (no prompt beside the context button)",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "talk 640x360: no two HUD elements overlap",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "talk 640x360: every HUD element on the screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "talk 640x360: every touch control at least 44 px",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "talk 640x360: no keyboard signs on a touch screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "talk 640x360: one control per action (no prompt beside the context button)",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "talk 844x390: no two HUD elements overlap",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "talk 844x390: every HUD element on the screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "talk 844x390: every touch control at least 44 px",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "talk 844x390: no keyboard signs on a touch screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "talk 844x390: one control per action (no prompt beside the context button)",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "talk 932x430: no two HUD elements overlap",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "talk 932x430: every HUD element on the screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "talk 932x430: every touch control at least 44 px",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "talk 932x430: no keyboard signs on a touch screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "talk 932x430: one control per action (no prompt beside the context button)",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "shop 640x360: no two HUD elements overlap",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "shop 640x360: every HUD element on the screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "shop 640x360: every touch control at least 44 px",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "shop 640x360: no keyboard signs on a touch screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "shop 640x360: one control per action (no prompt beside the context button)",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "shop 844x390: no two HUD elements overlap",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "shop 844x390: every HUD element on the screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "shop 844x390: every touch control at least 44 px",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "shop 844x390: no keyboard signs on a touch screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "shop 844x390: one control per action (no prompt beside the context button)",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "shop 932x430: no two HUD elements overlap",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "shop 932x430: every HUD element on the screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "shop 932x430: every touch control at least 44 px",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "shop 932x430: no keyboard signs on a touch screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "shop 932x430: one control per action (no prompt beside the context button)",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "swim 640x360: no two HUD elements overlap",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "swim 640x360: every HUD element on the screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "swim 640x360: every touch control at least 44 px",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "swim 640x360: no keyboard signs on a touch screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "swim 640x360: one control per action (no prompt beside the context button)",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "swim 844x390: no two HUD elements overlap",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "swim 844x390: every HUD element on the screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "swim 844x390: every touch control at least 44 px",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "swim 844x390: no keyboard signs on a touch screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "swim 844x390: one control per action (no prompt beside the context button)",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "swim 932x430: no two HUD elements overlap",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "swim 932x430: every HUD element on the screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "swim 932x430: every touch control at least 44 px",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "swim 932x430: no keyboard signs on a touch screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "swim 932x430: one control per action (no prompt beside the context button)",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "prompt 640x360: no two HUD elements overlap",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "prompt 640x360: every HUD element on the screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "prompt 640x360: every touch control at least 44 px",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "prompt 640x360: no keyboard signs on a touch screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "prompt 640x360: one control per action (no prompt beside the context button)",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "prompt 640x360: the mission's prompt is the context button",
+     "ok": true,
+     "detail": [
+      "attack",
+      "second",
+      "third",
+      "context",
+      "weapon",
+      "satchel",
+      "quick",
+      "whistle",
+      "more",
+      "patra"
+     ]
+    },
+    {
+     "name": "prompt 844x390: no two HUD elements overlap",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "prompt 844x390: every HUD element on the screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "prompt 844x390: every touch control at least 44 px",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "prompt 844x390: no keyboard signs on a touch screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "prompt 844x390: one control per action (no prompt beside the context button)",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "prompt 844x390: the mission's prompt is the context button",
+     "ok": true,
+     "detail": [
+      "attack",
+      "second",
+      "third",
+      "context",
+      "weapon",
+      "satchel",
+      "quick",
+      "whistle",
+      "more",
+      "patra"
+     ]
+    },
+    {
+     "name": "prompt 932x430: no two HUD elements overlap",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "prompt 932x430: every HUD element on the screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "prompt 932x430: every touch control at least 44 px",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "prompt 932x430: no keyboard signs on a touch screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "prompt 932x430: one control per action (no prompt beside the context button)",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "prompt 932x430: the mission's prompt is the context button",
+     "ok": true,
+     "detail": [
+      "attack",
+      "second",
+      "third",
+      "context",
+      "weapon",
+      "satchel",
+      "quick",
+      "whistle",
+      "more",
+      "patra"
+     ]
+    },
+    {
+     "name": "carry 640x360: no two HUD elements overlap",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "carry 640x360: every HUD element on the screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "carry 640x360: every touch control at least 44 px",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "carry 640x360: no keyboard signs on a touch screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "carry 640x360: one control per action (no prompt beside the context button)",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "carry 844x390: no two HUD elements overlap",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "carry 844x390: every HUD element on the screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "carry 844x390: every touch control at least 44 px",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "carry 844x390: no keyboard signs on a touch screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "carry 844x390: one control per action (no prompt beside the context button)",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "carry 932x430: no two HUD elements overlap",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "carry 932x430: every HUD element on the screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "carry 932x430: every touch control at least 44 px",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "carry 932x430: no keyboard signs on a touch screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "carry 932x430: one control per action (no prompt beside the context button)",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [
+    {
+     "file": "out/hud/phone_foot_640x360.png",
+     "note": "on foot in the school (640x360)",
+     "boxes": [
+      "#minimap.hm-f [532,12,628,108]",
+      ".ui-pausebtn [12,12,60,60]",
+      ".g-next [211,68,429,92]",
+      ".g-teaser [186,110,454,213]",
+      ".hc-wpn.hm-f [124,27,162,45]",
+      ".g-dharma.hm-f [170,22,198,50]",
+      ".hc-bars.hm-f [534,112,628,117]",
+      ".hc-stick [40,203,152,315]",
+      ".hc-btn[attack] [540,260,612,332]",
+      ".hc-btn[second] [460,288,516,344]",
+      ".hc-btn[third] [568,180,624,236]",
+      ".hc-btn[context] [462,182,534,254]",
+      ".hc-btn.ico[weapon] [68,12,116,60]",
+      ".hc-btn.ico[satchel] [310,12,358,60]",
+      ".hc-btn.ico[quick] [366,12,414,60]",
+      ".hc-btn.ico[whistle] [422,12,470,60]",
+      ".hc-btn.ico[more] [478,12,526,60]"
+     ]
+    },
+    {
+     "file": "out/hud/phone_foot_844x390.png",
+     "note": "on foot in the school (844x390)",
+     "boxes": [
+      "#minimap.hm-f [729,12,832,115]",
+      ".ui-pausebtn [12,12,60,60]",
+      ".g-next [385,68,459,92]",
+      ".hc-wpn.hm-f [124,27,162,45]",
+      ".g-dharma.hm-f [170,22,198,50]",
+      ".hc-bars.hm-f [731,119,832,124]",
+      ".hc-stick [71,225,183,337]",
+      ".hc-btn[attack] [744,290,816,362]",
+      ".hc-btn[second] [664,318,720,374]",
+      ".hc-btn[third] [772,210,828,266]",
+      ".hc-btn[context] [666,212,738,284]",
+      ".hc-btn.ico[weapon] [68,12,116,60]",
+      ".hc-btn.ico[satchel] [507,12,555,60]",
+      ".hc-btn.ico[quick] [563,12,611,60]",
+      ".hc-btn.ico[whistle] [619,12,667,60]",
+      ".hc-btn.ico[more] [675,12,723,60]"
+     ]
+    },
+    {
+     "file": "out/hud/phone_foot_932x430.png",
+     "note": "on foot in the school (932x430)",
+     "boxes": [
+      "#minimap.hm-f [806,12,920,126]",
+      ".ui-pausebtn [12,12,60,60]",
+      ".g-next [429,68,503,92]",
+      ".hc-wpn.hm-f [124,27,162,45]",
+      ".g-dharma.hm-f [170,22,198,50]",
+      ".hc-bars.hm-f [808,130,920,135]",
+      ".hc-stick [84,254,196,366]",
+      ".hc-btn[attack] [825,323,902,400]",
+      ".hc-btn[second] [739,353,799,413]",
+      ".hc-btn[third] [855,237,915,297]",
+      ".hc-btn[context] [741,239,818,316]",
+      ".hc-btn.ico[weapon] [68,12,116,60]",
+      ".hc-btn.ico[satchel] [584,12,632,60]",
+      ".hc-btn.ico[quick] [640,12,688,60]",
+      ".hc-btn.ico[whistle] [696,12,744,60]",
+      ".hc-btn.ico[more] [752,12,800,60]"
+     ]
+    },
+    {
+     "file": "out/hud/phone_notch_640x360.png",
+     "note": "on foot with a notch (44 px left, 24 px right, 20 px bottom) (640x360)",
+     "boxes": [
+      "#minimap.hm-f [522,12,604,94]",
+      ".ui-pausebtn [56,12,104,60]",
+      ".g-next [283,68,357,92]",
+      ".hc-wpn.hm-f [168,27,206,45]",
+      ".g-dharma.hm-f [214,22,242,50]",
+      ".hc-bars.hm-f [524,98,604,103]",
+      ".hc-stick [62,203,174,315]",
+      ".hc-btn[attack] [516,240,588,312]",
+      ".hc-btn[second] [436,268,492,324]",
+      ".hc-btn[third] [544,160,600,216]",
+      ".hc-btn[context] [438,162,510,234]",
+      ".hc-btn.ico[weapon] [112,12,160,60]",
+      ".hc-btn.ico[satchel] [300,12,348,60]",
+      ".hc-btn.ico[quick] [356,12,404,60]",
+      ".hc-btn.ico[whistle] [412,12,460,60]",
+      ".hc-btn.ico[more] [468,12,516,60]"
+     ]
+    },
+    {
+     "file": "out/hud/phone_notch_844x390.png",
+     "note": "on foot with a notch (44 px left, 24 px right, 20 px bottom) (844x390)",
+     "boxes": [
+      "#minimap.hm-f [705,12,808,115]",
+      ".ui-pausebtn [56,12,104,60]",
+      ".g-next [385,68,459,92]",
+      ".hc-wpn.hm-f [168,27,206,45]",
+      ".g-dharma.hm-f [214,22,242,50]",
+      ".hc-bars.hm-f [707,119,808,124]",
+      ".hc-stick [71,225,183,337]",
+      ".hc-btn[attack] [720,270,792,342]",
+      ".hc-btn[second] [640,298,696,354]",
+      ".hc-btn[third] [748,190,804,246]",
+      ".hc-btn[context] [642,192,714,264]",
+      ".hc-btn.ico[weapon] [112,12,160,60]",
+      ".hc-btn.ico[satchel] [427,12,475,60]",
+      ".hc-btn.ico[quick] [483,12,531,60]",
+      ".hc-btn.ico[whistle] [539,12,587,60]",
+      ".hc-btn.ico[more] [651,12,699,60]",
+      ".hc-btn.pt-tbtn.ico[patra] [595,12,643,60]"
+     ]
+    },
+    {
+     "file": "out/hud/phone_notch_932x430.png",
+     "note": "on foot with a notch (44 px left, 24 px right, 20 px bottom) (932x430)",
+     "boxes": [
+      "#minimap.hm-f [782,12,896,126]",
+      ".ui-pausebtn [56,12,104,60]",
+      ".g-next [429,68,503,92]",
+      ".hc-wpn.hm-f [168,27,206,45]",
+      ".g-dharma.hm-f [214,22,242,50]",
+      ".hc-bars.hm-f [784,130,896,135]",
+      ".hc-stick [84,254,196,366]",
+      ".hc-btn[attack] [801,303,878,380]",
+      ".hc-btn[second] [715,333,775,393]",
+      ".hc-btn[third] [831,217,891,277]",
+      ".hc-btn[context] [717,219,794,296]",
+      ".hc-btn.ico[weapon] [112,12,160,60]",
+      ".hc-btn.ico[satchel] [504,12,552,60]",
+      ".hc-btn.ico[quick] [560,12,608,60]",
+      ".hc-btn.ico[whistle] [616,12,664,60]",
+      ".hc-btn.ico[more] [728,12,776,60]",
+      ".hc-btn.pt-tbtn.ico[patra] [672,12,720,60]"
+     ]
+    },
+    {
+     "file": "out/hud/phone_compass_640x360.png",
+     "note": "on foot in the Compass mode (640x360)",
+     "boxes": [
+      ".ui-pausebtn [12,12,60,60]",
+      ".g-next [283,100,357,124]",
+      ".hc-stick [40,203,152,315]",
+      ".hc-btn[attack] [540,260,612,332]",
+      ".hc-btn[second] [460,288,516,344]",
+      ".hc-btn[third] [568,180,624,236]",
+      ".hc-btn[context] [462,182,534,254]",
+      ".hc-btn.ico[weapon] [68,12,116,60]",
+      ".hc-btn.ico[satchel] [356,12,404,60]",
+      ".hc-btn.ico[quick] [412,12,460,60]",
+      ".hc-btn.ico[whistle] [468,12,516,60]",
+      ".hc-btn.ico[more] [580,12,628,60]",
+      ".hc-btn.pt-tbtn.ico[patra] [524,12,572,60]",
+      ".hm-strip [186,66,454,92]"
+     ]
+    },
+    {
+     "file": "out/hud/phone_compass_844x390.png",
+     "note": "on foot in the Compass mode (844x390)",
+     "boxes": [
+      ".ui-pausebtn [12,12,60,60]",
+      ".g-next [385,100,459,124]",
+      ".g-sub [193,333,654,382]",
+      ".g-feedline.info [12,68,181,112]",
+      ".hc-stick [71,225,183,337]",
+      ".hc-btn[attack] [744,290,816,362]",
+      ".hc-btn[second] [664,318,720,374]",
+      ".hc-btn[third] [772,210,828,266]",
+      ".hc-btn[context] [666,212,738,284]",
+      ".hc-btn.ico[weapon] [68,12,116,60]",
+      ".hc-btn.ico[satchel] [560,12,608,60]",
+      ".hc-btn.ico[quick] [616,12,664,60]",
+      ".hc-btn.ico[whistle] [672,12,720,60]",
+      ".hc-btn.ico[more] [784,12,832,60]",
+      ".hc-btn.pt-tbtn.ico[patra] [728,12,776,60]",
+      ".hm-strip [232,66,612,92]"
+     ]
+    },
+    {
+     "file": "out/hud/phone_compass_932x430.png",
+     "note": "on foot in the Compass mode (932x430)",
+     "boxes": [
+      ".ui-pausebtn [12,12,60,60]",
+      ".g-next [429,100,503,124]",
+      ".hc-stick [84,254,196,366]",
+      ".hc-btn[attack] [825,323,902,400]",
+      ".hc-btn[second] [739,353,799,413]",
+      ".hc-btn[third] [855,237,915,297]",
+      ".hc-btn[context] [741,239,818,316]",
+      ".hc-btn.ico[weapon] [68,12,116,60]",
+      ".hc-btn.ico[satchel] [648,12,696,60]",
+      ".hc-btn.ico[quick] [704,12,752,60]",
+      ".hc-btn.ico[whistle] [760,12,808,60]",
+      ".hc-btn.ico[more] [872,12,920,60]",
+      ".hc-btn.pt-tbtn.ico[patra] [816,12,864,60]",
+      ".hm-strip [276,66,656,92]"
+     ]
+    },
+    {
+     "file": "out/hud/phone_melee_640x360.png",
+     "note": "a fight with the copper sword drawn (640x360)",
+     "boxes": [
+      "#minimap.hm-f [532,12,628,108]",
+      ".ui-pausebtn [12,12,60,60]",
+      ".g-next [283,68,357,92]",
+      ".hc-wpn.hm-f [124,27,210,45]",
+      ".g-dharma.hm-f [218,22,246,50]",
+      ".hc-bars.hm-f [534,112,628,117]",
+      ".hc-stick [40,203,152,315]",
+      ".hc-btn[attack] [540,260,612,332]",
+      ".hc-btn[second] [460,288,516,344]",
+      ".hc-btn[third] [568,180,624,236]",
+      ".hc-btn[dodge] [376,286,432,342]",
+      ".hc-btn.ico[weapon] [68,12,116,60]",
+      ".hc-btn.ico[satchel] [254,12,302,60]",
+      ".hc-btn.ico[quick] [310,12,358,60]",
+      ".hc-btn.ico[whistle] [366,12,414,60]",
+      ".hc-btn.ico[more] [478,12,526,60]",
+      ".hc-btn.pt-tbtn.ico[patra] [422,12,470,60]"
+     ]
+    },
+    {
+     "file": "out/hud/phone_melee_844x390.png",
+     "note": "a fight with the copper sword drawn (844x390)",
+     "boxes": [
+      "#minimap.hm-f [729,12,832,115]",
+      ".ui-pausebtn [12,12,60,60]",
+      ".g-next [385,68,459,92]",
+      ".hc-wpn.hm-f [124,27,233,45]",
+      ".g-dharma.hm-f [241,22,269,50]",
+      ".hc-bars.hm-f [731,119,832,124]",
+      ".hc-stick [71,225,183,337]",
+      ".hc-btn[attack] [744,290,816,362]",
+      ".hc-btn[second] [664,318,720,374]",
+      ".hc-btn[third] [772,210,828,266]",
+      ".hc-btn[dodge] [580,316,636,372]",
+      ".hc-btn.ico[weapon] [68,12,116,60]",
+      ".hc-btn.ico[satchel] [451,12,499,60]",
+      ".hc-btn.ico[quick] [507,12,555,60]",
+      ".hc-btn.ico[whistle] [563,12,611,60]",
+      ".hc-btn.ico[more] [675,12,723,60]",
+      ".hc-btn.pt-tbtn.ico[patra] [619,12,667,60]"
+     ]
+    },
+    {
+     "file": "out/hud/phone_melee_932x430.png",
+     "note": "a fight with the copper sword drawn (932x430)",
+     "boxes": [
+      "#minimap.hm-f [806,12,920,126]",
+      ".ui-pausebtn [12,12,60,60]",
+      ".g-next [429,68,503,92]",
+      ".hc-wpn.hm-f [124,27,233,45]",
+      ".g-dharma.hm-f [241,22,269,50]",
+      ".hc-bars.hm-f [808,130,920,135]",
+      ".hc-stick [84,254,196,366]",
+      ".hc-btn[attack] [825,323,902,400]",
+      ".hc-btn[second] [739,353,799,413]",
+      ".hc-btn[third] [855,237,915,297]",
+      ".hc-btn[dodge] [648,351,708,411]",
+      ".hc-btn.ico[weapon] [68,12,116,60]",
+      ".hc-btn.ico[satchel] [528,12,576,60]",
+      ".hc-btn.ico[quick] [584,12,632,60]",
+      ".hc-btn.ico[whistle] [640,12,688,60]",
+      ".hc-btn.ico[more] [752,12,800,60]",
+      ".hc-btn.pt-tbtn.ico[patra] [696,12,744,60]"
+     ]
+    },
+    {
+     "file": "out/hud/phone_bow_640x360.png",
+     "note": "the bow drawn, a foe far off (640x360)",
+     "boxes": [
+      "#minimap.hm-f [532,12,628,108]",
+      ".ui-pausebtn [12,12,60,60]",
+      ".g-next [283,68,357,92]",
+      ".hc-wpn.hm-f [124,27,197,45]",
+      ".g-dharma.hm-f [205,22,233,50]",
+      ".hc-bars.hm-f [534,112,628,117]",
+      ".hc-stick [40,203,152,315]",
+      ".hc-btn[attack] [540,260,612,332]",
+      ".hc-btn[second] [460,288,516,344]",
+      ".hc-btn[third] [568,180,624,236]",
+      ".hc-btn[target] [376,286,432,342]",
+      ".hc-btn.ico[weapon] [68,12,116,60]",
+      ".hc-btn.ico[satchel] [254,12,302,60]",
+      ".hc-btn.ico[quick] [310,12,358,60]",
+      ".hc-btn.ico[whistle] [366,12,414,60]",
+      ".hc-btn.ico[more] [478,12,526,60]",
+      ".hc-btn.pt-tbtn.ico[patra] [422,12,470,60]"
+     ]
+    },
+    {
+     "file": "out/hud/phone_bow_844x390.png",
+     "note": "the bow drawn, a foe far off (844x390)",
+     "boxes": [
+      "#minimap.hm-f [729,12,832,115]",
+      ".ui-pausebtn [12,12,60,60]",
+      ".g-next [385,68,459,92]",
+      ".hc-wpn.hm-f [124,27,197,45]",
+      ".g-dharma.hm-f [205,22,233,50]",
+      ".hc-bars.hm-f [731,119,832,124]",
+      ".hc-stick [71,225,183,337]",
+      ".hc-btn[attack] [744,290,816,362]",
+      ".hc-btn[second] [664,318,720,374]",
+      ".hc-btn[third] [772,210,828,266]",
+      ".hc-btn[target] [580,316,636,372]",
+      ".hc-btn.ico[weapon] [68,12,116,60]",
+      ".hc-btn.ico[satchel] [451,12,499,60]",
+      ".hc-btn.ico[quick] [507,12,555,60]",
+      ".hc-btn.ico[whistle] [563,12,611,60]",
+      ".hc-btn.ico[more] [675,12,723,60]",
+      ".hc-btn.pt-tbtn.ico[patra] [619,12,667,60]"
+     ]
+    },
+    {
+     "file": "out/hud/phone_bow_932x430.png",
+     "note": "the bow drawn, a foe far off (932x430)",
+     "boxes": [
+      "#minimap.hm-f [806,12,920,126]",
+      ".ui-pausebtn [12,12,60,60]",
+      ".g-next [429,68,503,92]",
+      ".hc-wpn.hm-f [124,27,197,45]",
+      ".g-dharma.hm-f [205,22,233,50]",
+      ".hc-bars.hm-f [808,130,920,135]",
+      ".hc-stick [84,254,196,366]",
+      ".hc-btn[attack] [825,323,902,400]",
+      ".hc-btn[second] [739,353,799,413]",
+      ".hc-btn[third] [855,237,915,297]",
+      ".hc-btn[target] [648,351,708,411]",
+      ".hc-btn.ico[weapon] [68,12,116,60]",
+      ".hc-btn.ico[satchel] [528,12,576,60]",
+      ".hc-btn.ico[quick] [584,12,632,60]",
+      ".hc-btn.ico[whistle] [640,12,688,60]",
+      ".hc-btn.ico[more] [752,12,800,60]",
+      ".hc-btn.pt-tbtn.ico[patra] [696,12,744,60]"
+     ]
+    },
+    {
+     "file": "out/hud/phone_horse_640x360.png",
+     "note": "on horseback at a trot (640x360)",
+     "boxes": [
+      "#minimap.hm-f [532,12,628,108]",
+      ".ui-pausebtn [12,12,60,60]",
+      ".g-next [283,68,357,92]",
+      ".hc-wpn.hm-f [124,27,194,45]",
+      ".g-dharma.hm-f [202,22,230,50]",
+      ".hc-bars.hm-f [534,112,628,125]",
+      ".hc-stick [40,203,152,315]",
+      ".hc-btn[context] [462,182,534,254]",
+      ".hc-btn[faster] [460,288,516,344]",
+      ".hc-btn[slower] [376,286,432,342]",
+      ".hc-btn.ico[weapon] [68,12,116,60]",
+      ".hc-btn.ico[satchel] [310,12,358,60]",
+      ".hc-btn.ico[quick] [366,12,414,60]",
+      ".hc-btn.ico[more] [478,12,526,60]",
+      ".hc-btn.pt-tbtn.ico[patra] [422,12,470,60]"
+     ]
+    },
+    {
+     "file": "out/hud/phone_horse_844x390.png",
+     "note": "on horseback at a trot (844x390)",
+     "boxes": [
+      "#minimap.hm-f [729,12,832,115]",
+      ".ui-pausebtn [12,12,60,60]",
+      ".g-next [385,68,459,92]",
+      ".hc-wpn.hm-f [124,27,194,45]",
+      ".g-dharma.hm-f [202,22,230,50]",
+      ".hc-bars.hm-f [731,119,832,132]",
+      ".hc-stick [71,225,183,337]",
+      ".hc-btn[context] [666,212,738,284]",
+      ".hc-btn[faster] [664,318,720,374]",
+      ".hc-btn[slower] [580,316,636,372]",
+      ".hc-btn.ico[weapon] [68,12,116,60]",
+      ".hc-btn.ico[satchel] [507,12,555,60]",
+      ".hc-btn.ico[quick] [563,12,611,60]",
+      ".hc-btn.ico[more] [675,12,723,60]",
+      ".hc-btn.pt-tbtn.ico[patra] [619,12,667,60]"
+     ]
+    },
+    {
+     "file": "out/hud/phone_horse_932x430.png",
+     "note": "on horseback at a trot (932x430)",
+     "boxes": [
+      "#minimap.hm-f [806,12,920,126]",
+      ".ui-pausebtn [12,12,60,60]",
+      ".g-next [429,68,503,92]",
+      ".hc-wpn.hm-f [124,27,194,45]",
+      ".g-dharma.hm-f [202,22,230,50]",
+      ".hc-bars.hm-f [808,130,920,143]",
+      ".hc-stick [84,254,196,366]",
+      ".hc-btn[context] [741,239,818,316]",
+      ".hc-btn[faster] [739,353,799,413]",
+      ".hc-btn[slower] [648,351,708,411]",
+      ".hc-btn.ico[weapon] [68,12,116,60]",
+      ".hc-btn.ico[satchel] [584,12,632,60]",
+      ".hc-btn.ico[quick] [640,12,688,60]",
+      ".hc-btn.ico[more] [752,12,800,60]",
+      ".hc-btn.pt-tbtn.ico[patra] [696,12,744,60]"
+     ]
+    },
+    {
+     "file": "out/hud/phone_chariot_640x360.png",
+     "note": "driving the chariot (640x360)",
+     "boxes": [
+      "#minimap.hm-f [532,12,628,108]",
+      ".ui-pausebtn [12,12,60,60]",
+      ".g-next [283,68,357,92]",
+      ".hc-wpn.hm-f [124,27,201,45]",
+      ".g-dharma.hm-f [209,22,237,50]",
+      ".hc-bars.hm-f [534,112,628,117]",
+      ".hc-stick [40,203,152,315]",
+      ".hc-btn[context] [462,182,534,254]",
+      ".hc-btn[faster] [460,288,516,344]",
+      ".hc-btn[slower] [376,286,432,342]",
+      ".hc-btn.ico[weapon] [68,12,116,60]",
+      ".hc-btn.ico[satchel] [310,12,358,60]",
+      ".hc-btn.ico[quick] [366,12,414,60]",
+      ".hc-btn.ico[more] [478,12,526,60]",
+      ".hc-btn.pt-tbtn.ico[patra] [422,12,470,60]"
+     ]
+    },
+    {
+     "file": "out/hud/phone_chariot_844x390.png",
+     "note": "driving the chariot (844x390)",
+     "boxes": [
+      "#minimap.hm-f [729,12,832,115]",
+      ".ui-pausebtn [12,12,60,60]",
+      ".g-next [385,68,459,92]",
+      ".hc-wpn.hm-f [124,27,201,45]",
+      ".g-dharma.hm-f [209,22,237,50]",
+      ".hc-bars.hm-f [731,119,832,124]",
+      ".hc-stick [71,225,183,337]",
+      ".hc-btn[context] [666,212,738,284]",
+      ".hc-btn[faster] [664,318,720,374]",
+      ".hc-btn[slower] [580,316,636,372]",
+      ".hc-btn.ico[weapon] [68,12,116,60]",
+      ".hc-btn.ico[satchel] [507,12,555,60]",
+      ".hc-btn.ico[quick] [563,12,611,60]",
+      ".hc-btn.ico[more] [675,12,723,60]",
+      ".hc-btn.pt-tbtn.ico[patra] [619,12,667,60]"
+     ]
+    },
+    {
+     "file": "out/hud/phone_chariot_932x430.png",
+     "note": "driving the chariot (932x430)",
+     "boxes": [
+      "#minimap.hm-f [806,12,920,126]",
+      ".ui-pausebtn [12,12,60,60]",
+      ".g-next [429,68,503,92]",
+      ".hc-wpn.hm-f [124,27,201,45]",
+      ".g-dharma.hm-f [209,22,237,50]",
+      ".hc-bars.hm-f [808,130,920,135]",
+      ".hc-stick [84,254,196,366]",
+      ".hc-btn[context] [741,239,818,316]",
+      ".hc-btn[faster] [739,353,799,413]",
+      ".hc-btn[slower] [648,351,708,411]",
+      ".hc-btn.ico[weapon] [68,12,116,60]",
+      ".hc-btn.ico[satchel] [584,12,632,60]",
+      ".hc-btn.ico[quick] [640,12,688,60]",
+      ".hc-btn.ico[more] [752,12,800,60]",
+      ".hc-btn.pt-tbtn.ico[patra] [696,12,744,60]"
+     ]
+    },
+    {
+     "file": "out/hud/phone_talk_640x360.png",
+     "note": "the talk menu with a person of the town (640x360)",
+     "boxes": [
+      "#minimap.hm-f [532,12,628,108]",
+      ".ui-pausebtn [12,12,60,60]",
+      ".g-next [283,68,357,92]",
+      ".hc-wpn.hm-f [124,27,162,45]",
+      ".g-dharma.hm-f [170,22,198,50]",
+      ".hc-bars.hm-f [534,112,628,117]",
+      ".tk [332,180,624,348]",
+      ".hc-btn.ico[weapon] [68,12,116,60]",
+      ".hc-btn.ico[satchel] [254,12,302,60]",
+      ".hc-btn.ico[quick] [310,12,358,60]",
+      ".hc-btn.ico[whistle] [366,12,414,60]",
+      ".hc-btn.ico[more] [478,12,526,60]",
+      ".hc-btn.pt-tbtn.ico[patra] [422,12,470,60]"
+     ]
+    },
+    {
+     "file": "out/hud/phone_talk_844x390.png",
+     "note": "the talk menu with a person of the town (844x390)",
+     "boxes": [
+      "#minimap.hm-f [729,12,832,115]",
+      ".ui-pausebtn [12,12,60,60]",
+      ".g-next [385,68,459,92]",
+      ".hc-wpn.hm-f [124,27,162,45]",
+      ".g-dharma.hm-f [170,22,198,50]",
+      ".hc-bars.hm-f [731,119,832,124]",
+      ".tk [536,210,828,378]",
+      ".hc-btn.ico[weapon] [68,12,116,60]",
+      ".hc-btn.ico[satchel] [451,12,499,60]",
+      ".hc-btn.ico[quick] [507,12,555,60]",
+      ".hc-btn.ico[whistle] [563,12,611,60]",
+      ".hc-btn.ico[more] [675,12,723,60]",
+      ".hc-btn.pt-tbtn.ico[patra] [619,12,667,60]"
+     ]
+    },
+    {
+     "file": "out/hud/phone_talk_932x430.png",
+     "note": "the talk menu with a person of the town (932x430)",
+     "boxes": [
+      "#minimap.hm-f [806,12,920,126]",
+      ".ui-pausebtn [12,12,60,60]",
+      ".g-next [429,68,503,92]",
+      ".hc-wpn.hm-f [124,27,162,45]",
+      ".g-dharma.hm-f [170,22,198,50]",
+      ".hc-bars.hm-f [808,130,920,135]",
+      ".tk [624,250,916,418]",
+      ".hc-btn.ico[weapon] [68,12,116,60]",
+      ".hc-btn.ico[satchel] [528,12,576,60]",
+      ".hc-btn.ico[quick] [584,12,632,60]",
+      ".hc-btn.ico[whistle] [640,12,688,60]",
+      ".hc-btn.ico[more] [752,12,800,60]",
+      ".hc-btn.pt-tbtn.ico[patra] [696,12,744,60]"
+     ]
+    },
+    {
+     "file": "out/hud/phone_shop_640x360.png",
+     "note": "the food stall's panel (640x360)",
+     "boxes": [
+      ".hc-panel.hc-shop[shop] [40,11,600,349]"
+     ]
+    },
+    {
+     "file": "out/hud/phone_shop_844x390.png",
+     "note": "the food stall's panel (844x390)",
+     "boxes": [
+      ".hc-panel.hc-shop[shop] [142,12,702,378]"
+     ]
+    },
+    {
+     "file": "out/hud/phone_shop_932x430.png",
+     "note": "the food stall's panel (932x430)",
+     "boxes": [
+      ".hc-panel.hc-shop[shop] [186,13,746,417]"
+     ]
+    },
+    {
+     "file": "out/hud/phone_swim_640x360.png",
+     "note": "swimming in the Ganga (640x360)",
+     "boxes": [
+      "#minimap.hm-f [532,12,628,108]",
+      ".ui-pausebtn [12,12,60,60]",
+      ".g-next [276,68,364,92]",
+      ".hc-wpn.hm-f [124,27,162,45]",
+      ".g-dharma.hm-f [170,22,198,50]",
+      ".hc-bars.hm-f [534,112,628,117]",
+      ".hc-stick [40,203,152,315]",
+      ".hc-btn[context] [462,182,534,254]",
+      ".hc-btn.ico[weapon] [68,12,116,60]",
+      ".hc-btn.ico[satchel] [254,12,302,60]",
+      ".hc-btn.ico[quick] [310,12,358,60]",
+      ".hc-btn.ico[whistle] [366,12,414,60]",
+      ".hc-btn.ico[more] [478,12,526,60]",
+      ".hc-btn.pt-tbtn.ico[patra] [422,12,470,60]"
+     ]
+    },
+    {
+     "file": "out/hud/phone_swim_844x390.png",
+     "note": "swimming in the Ganga (844x390)",
+     "boxes": [
+      "#minimap.hm-f [729,12,832,115]",
+      ".ui-pausebtn [12,12,60,60]",
+      ".g-next [378,68,466,92]",
+      ".hc-wpn.hm-f [124,27,162,45]",
+      ".g-dharma.hm-f [170,22,198,50]",
+      ".hc-bars.hm-f [731,119,832,124]",
+      ".hc-stick [71,225,183,337]",
+      ".hc-btn[context] [666,212,738,284]",
+      ".hc-btn.ico[weapon] [68,12,116,60]",
+      ".hc-btn.ico[satchel] [451,12,499,60]",
+      ".hc-btn.ico[quick] [507,12,555,60]",
+      ".hc-btn.ico[whistle] [563,12,611,60]",
+      ".hc-btn.ico[more] [675,12,723,60]",
+      ".hc-btn.pt-tbtn.ico[patra] [619,12,667,60]"
+     ]
+    },
+    {
+     "file": "out/hud/phone_swim_932x430.png",
+     "note": "swimming in the Ganga (932x430)",
+     "boxes": [
+      "#minimap.hm-f [806,12,920,126]",
+      ".ui-pausebtn [12,12,60,60]",
+      ".g-next [422,68,510,92]",
+      ".hc-wpn.hm-f [124,27,162,45]",
+      ".g-dharma.hm-f [170,22,198,50]",
+      ".hc-bars.hm-f [808,130,920,135]",
+      ".hc-stick [84,254,196,366]",
+      ".hc-btn[context] [741,239,818,316]",
+      ".hc-btn.ico[weapon] [68,12,116,60]",
+      ".hc-btn.ico[satchel] [528,12,576,60]",
+      ".hc-btn.ico[quick] [584,12,632,60]",
+      ".hc-btn.ico[whistle] [640,12,688,60]",
+      ".hc-btn.ico[more] [752,12,800,60]",
+      ".hc-btn.pt-tbtn.ico[patra] [696,12,744,60]"
+     ]
+    },
+    {
+     "file": "out/hud/phone_prompt_640x360.png",
+     "note": "the armoury master offers the first mission (640x360)",
+     "boxes": [
+      "#minimap.hm-f [532,12,628,108]",
+      ".ui-pausebtn [12,12,60,60]",
+      ".g-next [287,68,353,92]",
+      ".hc-wpn.hm-f [124,27,162,45]",
+      ".g-dharma.hm-f [170,22,198,50]",
+      ".hc-bars.hm-f [534,112,628,117]",
+      ".hc-stick [40,203,152,315]",
+      ".hc-btn[attack] [540,260,612,332]",
+      ".hc-btn[second] [460,288,516,344]",
+      ".hc-btn[third] [568,180,624,236]",
+      ".hc-btn[context] [462,182,534,254]",
+      ".hc-btn.ico[weapon] [68,12,116,60]",
+      ".hc-btn.ico[satchel] [254,12,302,60]",
+      ".hc-btn.ico[quick] [310,12,358,60]",
+      ".hc-btn.ico[whistle] [366,12,414,60]",
+      ".hc-btn.ico[more] [478,12,526,60]",
+      ".hc-btn.pt-tbtn.ico[patra] [422,12,470,60]"
+     ]
+    },
+    {
+     "file": "out/hud/phone_prompt_844x390.png",
+     "note": "the armoury master offers the first mission (844x390)",
+     "boxes": [
+      "#minimap.hm-f [729,12,832,115]",
+      ".ui-pausebtn [12,12,60,60]",
+      ".g-next [389,68,455,92]",
+      ".hc-wpn.hm-f [124,27,162,45]",
+      ".g-dharma.hm-f [170,22,198,50]",
+      ".hc-bars.hm-f [731,119,832,124]",
+      ".hc-stick [71,225,183,337]",
+      ".hc-btn[attack] [744,290,816,362]",
+      ".hc-btn[second] [664,318,720,374]",
+      ".hc-btn[third] [772,210,828,266]",
+      ".hc-btn[context] [666,212,738,284]",
+      ".hc-btn.ico[weapon] [68,12,116,60]",
+      ".hc-btn.ico[satchel] [451,12,499,60]",
+      ".hc-btn.ico[quick] [507,12,555,60]",
+      ".hc-btn.ico[whistle] [563,12,611,60]",
+      ".hc-btn.ico[more] [675,12,723,60]",
+      ".hc-btn.pt-tbtn.ico[patra] [619,12,667,60]"
+     ]
+    },
+    {
+     "file": "out/hud/phone_prompt_932x430.png",
+     "note": "the armoury master offers the first mission (932x430)",
+     "boxes": [
+      "#minimap.hm-f [806,12,920,126]",
+      ".ui-pausebtn [12,12,60,60]",
+      ".g-next [433,68,499,92]",
+      ".hc-wpn.hm-f [124,27,162,45]",
+      ".g-dharma.hm-f [170,22,198,50]",
+      ".hc-bars.hm-f [808,130,920,135]",
+      ".hc-stick [84,254,196,366]",
+      ".hc-btn[attack] [825,323,902,400]",
+      ".hc-btn[second] [739,353,799,413]",
+      ".hc-btn[third] [855,237,915,297]",
+      ".hc-btn[context] [741,239,818,316]",
+      ".hc-btn.ico[weapon] [68,12,116,60]",
+      ".hc-btn.ico[satchel] [528,12,576,60]",
+      ".hc-btn.ico[quick] [584,12,632,60]",
+      ".hc-btn.ico[whistle] [640,12,688,60]",
+      ".hc-btn.ico[more] [752,12,800,60]",
+      ".hc-btn.pt-tbtn.ico[patra] [696,12,744,60]"
+     ]
+    },
+    {
+     "file": "out/hud/phone_carry_640x360.png",
+     "note": "carrying the bows to the range (ch01) (640x360)",
+     "boxes": [
+      "#minimap.hm-f [532,12,628,108]",
+      ".ui-pausebtn [12,12,60,60]",
+      ".hc-wpn.hm-f [124,27,132,45]",
+      ".g-carry [140,21,210,51]",
+      ".g-dharma.hm-f [218,22,246,50]",
+      ".hc-bars.hm-f [534,112,628,117]",
+      ".hc-stick [40,203,152,315]",
+      ".hc-btn[attack] [540,260,612,332]",
+      ".hc-btn[second] [460,288,516,344]",
+      ".hc-btn[third] [568,180,624,236]",
+      ".hc-btn[context] [462,182,534,254]"
+     ]
+    },
+    {
+     "file": "out/hud/phone_carry_844x390.png",
+     "note": "carrying the bows to the range (ch01) (844x390)",
+     "boxes": [
+      "#minimap.hm-f [729,12,832,115]",
+      ".ui-pausebtn [12,12,60,60]",
+      ".g-objective [290,68,554,86]",
+      ".hc-wpn.hm-f [124,27,162,45]",
+      ".g-carry [170,21,240,51]",
+      ".g-dharma.hm-f [248,22,276,50]",
+      ".hc-bars.hm-f [731,119,832,124]",
+      ".hc-stick [71,225,183,337]",
+      ".hc-btn[attack] [744,290,816,362]",
+      ".hc-btn[second] [664,318,720,374]",
+      ".hc-btn[third] [772,210,828,266]",
+      ".hc-btn[context] [666,212,738,284]",
+      ".hc-btn.ico[weapon] [68,12,116,60]",
+      ".hc-btn.ico[satchel] [451,12,499,60]",
+      ".hc-btn.ico[quick] [507,12,555,60]",
+      ".hc-btn.ico[whistle] [563,12,611,60]",
+      ".hc-btn.ico[more] [675,12,723,60]",
+      ".hc-btn.pt-tbtn.ico[patra] [619,12,667,60]"
+     ]
+    },
+    {
+     "file": "out/hud/phone_carry_932x430.png",
+     "note": "carrying the bows to the range (ch01) (932x430)",
+     "boxes": [
+      "#minimap.hm-f [806,12,920,126]",
+      ".ui-pausebtn [12,12,60,60]",
+      ".g-objective [334,68,598,86]",
+      ".hc-wpn.hm-f [124,27,162,45]",
+      ".g-carry [170,21,240,51]",
+      ".g-dharma.hm-f [248,22,276,50]",
+      ".hc-bars.hm-f [808,130,920,135]",
+      ".hc-stick [84,254,196,366]",
+      ".hc-btn[attack] [825,323,902,400]",
+      ".hc-btn[second] [739,353,799,413]",
+      ".hc-btn[third] [855,237,915,297]",
+      ".hc-btn[context] [741,239,818,316]",
+      ".hc-btn.ico[weapon] [68,12,116,60]",
+      ".hc-btn.ico[satchel] [528,12,576,60]",
+      ".hc-btn.ico[quick] [584,12,632,60]",
+      ".hc-btn.ico[whistle] [640,12,688,60]",
+      ".hc-btn.ico[more] [752,12,800,60]",
+      ".hc-btn.pt-tbtn.ico[patra] [696,12,744,60]"
+     ]
+    }
+   ],
+   "pass": 200,
+   "seconds": 725
+  },
+  "desktop": {
+   "checks": [
+    {
+     "name": "page loaded",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "foot 1280x720: no two HUD elements overlap",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "foot 1280x720: every HUD element on the screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "compass 1280x720: no two HUD elements overlap",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "compass 1280x720: every HUD element on the screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "compass 1280x720: the compass strip shown, the radar not",
+     "ok": true,
+     "detail": [
+      ".hm-strip"
+     ]
+    },
+    {
+     "name": "melee 1280x720: no two HUD elements overlap",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "melee 1280x720: every HUD element on the screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "bow 1280x720: no two HUD elements overlap",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "bow 1280x720: every HUD element on the screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "horse 1280x720: no two HUD elements overlap",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "horse 1280x720: every HUD element on the screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "chariot 1280x720: no two HUD elements overlap",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "chariot 1280x720: every HUD element on the screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "talk 1280x720: no two HUD elements overlap",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "talk 1280x720: every HUD element on the screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "shop 1280x720: no two HUD elements overlap",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "shop 1280x720: every HUD element on the screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "swim 1280x720: no two HUD elements overlap",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "swim 1280x720: every HUD element on the screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "prompt 1280x720: no two HUD elements overlap",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "prompt 1280x720: every HUD element on the screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "carry 1280x720: no two HUD elements overlap",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "carry 1280x720: every HUD element on the screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [
+    {
+     "file": "out/hud/desktop_foot_1280x720.png",
+     "note": "on foot in the school (1280x720)",
+     "boxes": [
+      "#minimap.hm-f [1088,10,1270,192]",
+      ".g-next [508,62,772,82]",
+      ".hc-wpn.hm-f [10,19,80,45]",
+      ".g-dharma.hm-f [88,15,187,49]",
+      ".hc-bars.hm-f [1090,196,1270,201]",
+      ".pt-chip [975,10,1078,42]"
+     ]
+    },
+    {
+     "file": "out/hud/desktop_compass_1280x720.png",
+     "note": "on foot in the Compass mode (1280x720)",
+     "boxes": [
+      ".g-next [508,94,772,114]",
+      ".hm-strip [450,60,830,86]",
+      ".pt-chip [975,10,1078,42]"
+     ]
+    },
+    {
+     "file": "out/hud/desktop_melee_1280x720.png",
+     "note": "a fight with the copper sword drawn (1280x720)",
+     "boxes": [
+      "#minimap.hm-f [1088,10,1270,192]",
+      ".g-next [508,62,772,82]",
+      ".hc-wpn.hm-f [10,19,151,45]",
+      ".g-dharma.hm-f [159,15,258,49]",
+      ".hc-bars.hm-f [1090,196,1270,201]",
+      ".pt-chip [975,10,1078,42]"
+     ]
+    },
+    {
+     "file": "out/hud/desktop_bow_1280x720.png",
+     "note": "the bow drawn, a foe far off (1280x720)",
+     "boxes": [
+      "#minimap.hm-f [1088,10,1270,192]",
+      ".g-next [508,62,772,82]",
+      ".hc-wpn.hm-f [10,19,115,45]",
+      ".g-dharma.hm-f [123,15,222,49]",
+      ".hc-bars.hm-f [1090,196,1270,201]",
+      ".pt-chip [975,10,1078,42]"
+     ]
+    },
+    {
+     "file": "out/hud/desktop_horse_1280x720.png",
+     "note": "on horseback at a trot (1280x720)",
+     "boxes": [
+      "#minimap.hm-f [1088,10,1270,192]",
+      ".g-next [508,62,772,82]",
+      ".hc-prompt [1151,671,1264,704]",
+      ".hc-wpn.hm-f [10,19,112,45]",
+      ".g-dharma.hm-f [120,15,219,49]",
+      ".hc-bars.hm-f [1090,196,1270,209]",
+      ".pt-chip [944,10,1078,42]"
+     ]
+    },
+    {
+     "file": "out/hud/desktop_chariot_1280x720.png",
+     "note": "driving the chariot (1280x720)",
+     "boxes": [
+      "#minimap.hm-f [1088,10,1270,192]",
+      ".g-next [508,62,772,82]",
+      ".hc-prompt [1151,671,1264,704]",
+      ".hc-wpn.hm-f [10,19,119,45]",
+      ".g-dharma.hm-f [127,15,226,49]",
+      ".hc-bars.hm-f [1090,196,1270,201]",
+      ".pt-chip [944,10,1078,42]"
+     ]
+    },
+    {
+     "file": "out/hud/desktop_talk_1280x720.png",
+     "note": "the talk menu with a person of the town (1280x720)",
+     "boxes": [
+      "#minimap.hm-f [1088,10,1270,192]",
+      ".g-next [508,62,772,82]",
+      ".hc-wpn.hm-f [10,19,80,45]",
+      ".g-dharma.hm-f [88,15,187,49]",
+      ".hc-bars.hm-f [1090,196,1270,201]",
+      ".tk [1044,370,1264,628]",
+      ".pt-chip [944,10,1078,42]"
+     ]
+    },
+    {
+     "file": "out/hud/desktop_shop_1280x720.png",
+     "note": "the food stall's panel (1280x720)",
+     "boxes": [
+      ".hc-panel.hc-shop[shop] [360,125,920,595]"
+     ]
+    },
+    {
+     "file": "out/hud/desktop_swim_1280x720.png",
+     "note": "swimming in the Ganga (1280x720)",
+     "boxes": [
+      "#minimap.hm-f [1088,10,1270,192]",
+      ".g-next [501,62,779,82]",
+      ".g-sub [362,655,918,691]",
+      ".g-prompt [944,649,1264,704]",
+      ".hc-wpn.hm-f [10,19,80,45]",
+      ".g-dharma.hm-f [88,15,187,49]",
+      ".hc-bars.hm-f [1090,196,1270,201]",
+      ".pt-chip [944,10,1078,42]"
+     ]
+    },
+    {
+     "file": "out/hud/desktop_prompt_1280x720.png",
+     "note": "the armoury master offers the first mission (1280x720)",
+     "boxes": [
+      "#minimap.hm-f [1088,10,1270,192]",
+      ".g-next [508,62,772,82]",
+      ".g-prompt [1008,669,1264,704]",
+      ".hc-wpn.hm-f [10,19,80,45]",
+      ".g-dharma.hm-f [88,15,187,49]",
+      ".hc-bars.hm-f [1090,196,1270,201]",
+      ".pt-chip [944,10,1078,42]"
+     ]
+    },
+    {
+     "file": "out/hud/desktop_carry_1280x720.png",
+     "note": "carrying the bows to the range (ch01) (1280x720)",
+     "boxes": [
+      "#minimap.hm-f [1088,10,1270,192]",
+      ".g-prompt [1039,669,1264,704]",
+      ".hc-wpn.hm-f [10,19,80,45]",
+      ".g-carry [88,17,161,47]",
+      ".g-dharma.hm-f [169,15,269,49]",
+      ".hc-bars.hm-f [1090,196,1270,201]",
+      ".pt-chip [944,10,1078,42]"
+     ]
+    }
+   ],
+   "pass": 25,
+   "seconds": 1102
+  }
+ },
+ "passed": true
+}
