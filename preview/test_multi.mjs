@@ -1,6 +1,7 @@
 // Playing together (the Sabha, docs/design/19-multiplayer.md): the server (server/sabha) run here on this computer,
 // serving the page too, and three pages in one browser: A a desktop (1280 x 720), B a phone held sideways (800 x 360,
-// touch), C a second desktop drawn on demand (a lighter third player).
+// touch), C a second desktop.  The world is drawn on each page only for its pictures (?draw=demand): the game's logic,
+// the network and the menus run on as usual.
 //   - A makes a room; B joins through the pause menu's "Play together" panel by taps (name, kingdom, the code); C joins;
 //     everyone starts at the Sabha;
 //   - they see each other move: A walks (keys), B draws A's Sainik where A is (interpolated), with his name;
@@ -62,14 +63,15 @@ async function open(name, opts, q) {
   P.st = () => P.S('state');
   P.wait = (fn, arg, ms = 60000) => page.waitForFunction(fn, arg, { timeout: ms * SLOW }).then(() => true).catch(() => false);
   P.waitLog = (re, ms = 30000) => P.wait((r) => { const s = window.__preview.sabha.state(); return s.log.concat(s.netLog).some((x) => new RegExp(r).test(x)); }, re, ms);
-  P.shot = async (file, note) => { if (q.includes('draw=demand')) await P.E(() => window.__preview.draw(3)); const f0 = await P.E(() => window.__preview.frames); await page.waitForFunction((f) => window.__preview.frames >= f, f0 + 3, { timeout: 240000 }).catch(() => {}); const f = path.join(OUT, `${name}_${file}.png`); await page.screenshot({ path: f, timeout: 300000 }); report.shots.push({ file: path.relative(HERE, f), note }); step(path.basename(f)); };
+  // the world is drawn only for the pictures (three software-drawn pages at once would starve each other)
+  P.shot = async (file, note) => { await P.E(() => window.__preview.draw(3)); await page.waitForFunction(() => window.__preview.drawLeft === 0, null, { timeout: 240000 }).catch(() => {}); const f = path.join(OUT, `${name}_${file}.png`); await page.screenshot({ path: f, timeout: 300000 }); report.shots.push({ file: path.relative(HERE, f), note }); step(path.basename(f)); };
   P.hero = (fn) => page.evaluate(fn);
   return P;
 }
 
-const A = await open('desktop', { viewport: { width: 1280, height: 720 } }, 'q=low');
+const A = await open('desktop', { viewport: { width: 1280, height: 720 } }, 'q=low&draw=demand');
 step('A loaded');
-const B = await open('phone', { viewport: { width: 800, height: 360 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 }, 'q=phone');
+const B = await open('phone', { viewport: { width: 800, height: 360 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 }, 'q=phone&draw=demand');
 step('B loaded');
 const C = await open('third', { viewport: { width: 960, height: 540 } }, 'q=low&draw=demand');
 step('C loaded');
