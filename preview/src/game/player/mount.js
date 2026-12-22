@@ -109,14 +109,22 @@ export class Mount {
     if (this.riding || this.driving) return;
     h.sound('whistle');
     if (h.moves.swim) { h.say('horse_far', 1.5); return; }
-    if (this.horse && this.horse.pos.distanceTo(h.state.pos) < WHISTLE_M) { this.comeTo(this.horse); h.say('horse_coming', 1.5); return; }
+    if (this.horse) {
+      // left too far off to hear: it is on its way already, and comes in from out of sight (a new one was made each
+      // time, and the old one stood in the world for good)
+      if (this.horse.pos.distanceTo(h.state.pos) >= WHISTLE_M) { this.horse.pos.copy(this.startSpot(26)); this.horse.speed = 0; }
+      this.comeTo(this.horse); h.say('horse_coming', 1.5); return;
+    }
     this.spawnHorse().then(() => h.say('horse_coming', 1.5));
   }
   callChariot() {
     const h = this.h; if (this.riding || this.driving) return;
     h.sound('whistle');
-    if (this.chariot) { this.chariot.state = 'coming'; h.say('chariot_coming', 2); return; }
-    this.spawnChariot('chariot', 18).then(() => { this.chariot.state = 'coming'; h.say('chariot_coming', 2); });
+    if (this.chariot) {
+      if (this.chariot.pos.distanceTo(h.state.pos) >= WHISTLE_M) this.chariot.pos.copy(this.startSpot(18));
+      this.chariot.state = 'coming'; this.chariot.comeT = 0; h.say('chariot_coming', 2); return;
+    }
+    this.spawnChariot('chariot', 18).then(() => { if (this.driving || !this.chariot) return; this.chariot.state = 'coming'; this.chariot.comeT = 0; h.say('chariot_coming', 2); });
   }
   // where a called animal starts: out of sight behind the camera, on open ground
   startSpot(dist) {
@@ -127,18 +135,23 @@ export class Mount {
     }
     return h.freeSpot(s.pos.clone().addScaledVector(back, 6), 10, 2);
   }
-  async spawnHorse() {
+  // one horse and one chariot, however often he whistles while the model is still coming in
+  spawnHorse() { return this.horseP || (this.horseP = this.newHorse().finally(() => { this.horseP = null; })); }
+  spawnChariot(id, dist = 6) { return this.chariotP || (this.chariotP = this.newChariot(id, dist).finally(() => { this.chariotP = null; })); }
+  async newHorse() {
     const h = this.h;
     const g = await loadHorse(h.base, h.world);
     const H = makeHorse(g);
     const pos = this.startSpot(26);
-    this.horse = { H, pos, yaw: 0, speed: 0, state: 'coming', stamina: HORSE_STAMINA.max, grazeT: 0 };
+    const x = { H, pos, yaw: 0, speed: 0, state: 'coming', stamina: HORSE_STAMINA.max, grazeT: 0 };
     H.o.position.copy(pos); this.scene.add(H.o);
-    this.comeTo(this.horse);
+    this.comeTo(x);
+    // (he got on a stranger's horse meanwhile: his own waits for him, rides.js)
+    const R = h.rides; if (R && R.taken && R.taken.kind !== 'cart') R.stash = x; else this.horse = x;
     this.log.push('horse spawned');
-    return this.horse;
+    return x;
   }
-  async spawnChariot(id, dist = 6) {
+  async newChariot(id, dist) {
     const h = this.h;
     const g = await loadHorse(h.base, h.world);
     const C = makeChariot();
@@ -146,10 +159,11 @@ export class Mount {
     for (const x of horses) C.g.add(x.o);
     horses[0].o.position.set(-CHARIOT.horseX, 0, CHARIOT.horseZ + (-horses[0].minZ)); horses[1].o.position.set(CHARIOT.horseX, 0, CHARIOT.horseZ + (-horses[1].minZ));
     const pos = dist > 0 ? this.startSpot(dist) : h.state.pos.clone();
-    this.chariot = { C, horses, pos, yaw: h.state.yaw, speed: 0, state: 'waiting', vehicleId: id, wheelA: 0 };
+    const c = { C, horses, pos, yaw: h.state.yaw, speed: 0, state: 'waiting', vehicleId: id, wheelA: 0 };
     C.g.position.copy(pos); C.g.rotation.y = h.state.yaw; this.scene.add(C.g);
     this.log.push('chariot spawned');
-    return this.chariot;
+    const R = h.rides; if (R && R.taken && R.taken.kind === 'cart') R.stashC = c; else this.chariot = c;      // (on a stranger's cart: rides.js)
+    return c;
   }
   comeTo(x) { x.state = 'coming'; x.side = 0; x.comeT = 0; }
 
