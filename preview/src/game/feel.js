@@ -312,6 +312,9 @@ export class Feel {
       n.glancing = true; n.glanceT = 4; k++;
       if (k <= 3) try { audio.play('chatter', { pos: p.clone().setY(p.y + 1.6), gain: 0.9, rate: 1.15 + 0.1 * k, ref: 8, prio: 2, as: 'fx_cheer' }); } catch { /* none */ }
     }
+    // the story's people standing near (not foes) look round at him too
+    const g = this.g, hero = g.heroF0(), until = performance.now() + 4000;
+    for (const n of g.npcs.values()) { if (n.pos && !n.down && !(g.sys && g.sys.isFoe(n)) && Math.hypot(n.pos.x - hero.x, n.pos.z - hero.z) < 40) { n.lookUntil = until; k++; } }
     try { audio.play('ghanta', { bus: 'sfx', gain: 0.3, delay: 0.3, prio: 1, as: 'fx_cheer_bell' }); } catch { /* none */ }
     this.n.cheer++; this.cheered = k; this.note('cheer ' + k);
   }

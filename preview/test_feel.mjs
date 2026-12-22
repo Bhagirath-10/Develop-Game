@@ -9,7 +9,7 @@
 //   - the frame cost on the phone tier (draws, triangles, JS a frame), printed and kept in out/feel/report.json
 // Pictures of 6 scenes in out/feel/<tier>_<scene>_<tag>.png; with FEEL_BEFORE=<site folder> the same pictures of that
 // copy too, and before | after side by side (<tier>_<scene>_ab.png).
-//   node test_feel.mjs                       FEEL_TIERS=desk,phone   FEEL_BEFORE=<folder>   CI=1 (longer waits)
+//   node test_feel.mjs                       FEEL_TIERS=desk,phone   FEEL_BEFORE=<folder>   FEEL_ONLY=before|after   CI=1 (longer waits)
 // Fails (exit 1) on a failed check or a page error.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -47,8 +47,9 @@ function server(dir) {
 }
 
 const browser = await playwright.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-const sites = [['after', null]];
+let sites = [['after', null]];
 if (process.env.FEEL_BEFORE) sites.unshift(['before', process.env.FEEL_BEFORE]);
+if (process.env.FEEL_ONLY) sites = sites.filter(([t]) => t === process.env.FEEL_ONLY);      // FEEL_ONLY=before: that copy's pictures alone (paired with an earlier run's)
 const files = {};
 
 for (const [tag, dir] of sites) {
@@ -59,6 +60,7 @@ for (const [tag, dir] of sites) {
     const ctx = phone ? await browser.newContext({ ...playwright.devices['Pixel 7 landscape'] }) : await browser.newContext({ viewport: { width: 1280, height: 720 } });
     const page = await ctx.newPage(); page.setDefaultTimeout(600000 * SLOW);
     const errs = []; page.on('pageerror', (e) => errs.push(String(e)));
+    const glErrs = []; page.on('console', (m) => { if (m.type() === 'error' && /shader|WebGLProgram|GL_INVALID/i.test(m.text())) glErrs.push(m.text().slice(0, 300)); });
     const E = (fn, a) => page.evaluate(fn, a);
     const t0 = Date.now(); const R = report.runs[`${tier}_${tag}`] = { checks: [] };
     const step = (s) => console.log(`  [${tag} ${tier} ${Math.round((Date.now() - t0) / 1000)} s] ${s}`);
@@ -226,6 +228,7 @@ for (const [tag, dir] of sites) {
       R.feel = await F();
     }
     check(`${tier} ${tag}: no page errors`, !errs.length, errs.slice(0, 3));
+    check(`${tier} ${tag}: no shader errors`, !glErrs.length, glErrs.slice(0, 2));
     R.errors = errs.slice(0, 5);
     await ctx.close();
   }
