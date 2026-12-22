@@ -113,14 +113,20 @@ async function open(name, ctxOpts) {
   const quit = () => E(() => { const g = window.__preview.game._game; if (g.autopilot) { g.autopilot.on = false; g.autopilot = null; } if (g.runner.busy) { g.runner.dialogue.stopAll(); g.runner.quit(); } g.hud.failScreen(null); g.failInfo = null; g.endCine(true); });
   // the autopilot plays on from here (a fresh one each time) until the stage is one of `until` or the mission ends
   const play = async (what, until, ms = 240000, peek = null) => {
-    await E(() => { const g = window.__preview.game._game; g.autopilot = null; window.__preview.game.autopilot({ simPerFrame: 1.5, retries: 0 }); });
+    // the autopilot stands aside the moment a stage of `until` starts (a bus listener in the page), so the checks see that stage
+    await E((u) => {
+      const g = window.__preview.game._game; g.autopilot = null; window.__mbSeen = [];
+      if (window.__mbOff) window.__mbOff();
+      window.__mbOff = g.bus.on('StageStarted', (e) => { window.__mbSeen.push(e.stageId); if (u.includes(e.stageId) && g.autopilot) { g.autopilot.paused = true; g.autopilot.on = false; } });
+      window.__preview.game.autopilot({ simPerFrame: 1.5, retries: 0 });
+    }, until);
     const seen = new Set(); let last = null;
     const end = Date.now() + ms * SLOW;
     for (;;) {
-      last = await M(); if (last.stage) seen.add(last.stage);
+      last = await M(); if (last.stage) seen.add(last.stage); for (const x of await E(() => window.__mbSeen || [])) seen.add(x);
       if (peek) await peek(last);
-      if ((last.stage && until.includes(last.stage)) || last.passed || last.state === 'idle') break;
       const ap = await E(() => window.__preview.game.autopilot().status());
+      if ((last.stage && until.includes(last.stage)) || last.passed || last.state === 'idle') { last.ap = { status: ap.status, why: ap.why, start: ap.startMode, fails: ap.fails }; break; }
       if (ap.status === 'failed' || ap.status === 'softlock') { last.why = ap.why; last.fails = ap.fails; break; }
       if (Date.now() > end) { last.why = 'timed out: ' + ap.why; break; }
       await sleep(400);
@@ -262,7 +268,7 @@ async function partPhone() {
   await start('ch07_the_freed_kings', 'loyalists');
   await P.frames(4);
   // the hero beside the first loyalist; Strike until he is hurt
-  const near = () => E(() => { const g = window.__preview.game._game; const n = [...g.npcs.values()].find((x) => !x.gone && !x.down && /^loyalists_/.test(x.localId || '')); if (!n) return null; window.__preview.game.teleport(n.localId, 1.2); window.__preview.game.face(n.localId); return n.id; });
+  const near = () => E(() => { const g = window.__preview.game._game; const n = [...g.npcs.values()].find((x) => !x.gone && !x.down && /^loyalists_/.test(x.localId || '')); if (!n) return null; window.__preview.game.teleport(n.localId, 1.8); window.__preview.game.face(n.localId); return n.id; });
   const fid = await near();
   await P.frames(3);
   const hpOf = () => E((id) => { const n = window.__preview.game._game.npcs.get(id); return n ? (n.hp ?? 100) : null; }, fid);
@@ -275,7 +281,7 @@ async function partPhone() {
   check('phone 640x360: the objective line in view, clear of the touch buttons', ob && inView(ob, 640, 360) && bs.every((b) => !overlap(ob, b)), { ob, bs: bs.map((b) => b.n) });
   await shot('640_fight');
   let m = await play('loyalists', ['to_indraprastha']);
-  check('phone: the loyalists stopped, the road goes on', m.stage === 'to_indraprastha', { stage: m.stage, why: m.why });
+  check('phone: the loyalists stopped, the road goes on', m.stage === 'to_indraprastha', { stage: m.stage, seen: m.seen, why: m.why, ap: m.ap });
   await quit();
 
   step('phone 800x360: a chase');
@@ -283,6 +289,7 @@ async function partPhone() {
   await start('ch10_cushions_for_the_new_hall', 'carpet_thief');
   await P.frames(3);
   m = await play('carpet_thief', ['carpet_thief_run'], 60000);
+  await P.frames(4);
   const ob2 = await objBox(); const bs2 = await buttons();
   check('phone 800x360: the chase line in view, clear of the buttons', ob2 && inView(ob2, 800, 360) && bs2.every((b) => !overlap(ob2, b)) && /boy with the carpet/i.test(ob2.text), { ob2, bs: bs2.map((b) => b.n) });
   await shot('800_chase');
