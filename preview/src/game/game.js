@@ -520,7 +520,13 @@ class Game {
     cam.on('TimePassed', () => hud.toast(hud.t('time_passes'), 2));
     cam.on('ChapterStarted', (e) => {
       const ch = cam.data.chapters[e.chapter - 1]; if (!ch) return;
-      hud.chapterCard({ n: e.chapter, title: T(ch.title), parva: T(ch.parva), event: T(ch.event) });
+      // after the pass card, never over it: "The Forest Years" was written across "Mission complete" on a phone
+      const show = () => {
+        clearTimeout(this.chapT);
+        if (this.passResult || this.passShown || this.failInfo) { this.chapT = setTimeout(show, 300); return; }
+        hud.chapterCard({ n: e.chapter, title: T(ch.title), parva: T(ch.parva), event: T(ch.event) });
+      };
+      show();
     });
   }
   // per frame (cheap: the HUD writes only on a change): the wheel and the "Next" line

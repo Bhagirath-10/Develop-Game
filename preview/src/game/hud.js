@@ -250,6 +250,8 @@ export class Hud {
   // a new story mission on the map: a short card with its first lines
   teaser(info) {
     clearTimeout(this._teaserT);
+    // (the new chapter's title first, then the new mission's card: both lay on the middle of the screen)
+    if (this.chapterBox.classList.contains('on')) { this._teaserT = setTimeout(() => { if (!this.render.objective) this.teaser(info); }, 400); return; }
     this.teaserBox.innerHTML = `<small>${esc(info.head)}</small><b>${esc(info.title)}</b><p>${esc(info.line)}</p><em><i>${esc(info.letter || '!')}</i>${esc(info.where)}</em>`;
     this.teaserBox.classList.remove('on'); void this.teaserBox.offsetWidth; this.teaserBox.classList.add('on');
     this._teaserT = setTimeout(() => this.teaserBox.classList.remove('on'), (info.secs || 9) * 1000);
