@@ -1029,8 +1029,8 @@
       "id": "let_them_run",
       "text": {
         "key": "m.ch06_measuring_the_city.medal.let_them_run",
-        "en": "Let the robbers who flee go free.",
-        "hi": "भागते लुटेरों को जाने दो।"
+        "en": "Drive the robbers off without killing one.",
+        "hi": "एक को भी मारे बिना लुटेरों को भगाओ।"
       },
       "check": {
         "type": "not",

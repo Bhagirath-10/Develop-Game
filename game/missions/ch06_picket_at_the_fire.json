@@ -182,8 +182,9 @@
           "target": "obj_settlers_fields",
           "time_limit_s": 180,
           "params": {
+            "left_m": 40,
             "tool": "item_wet_blanket",
-            "singe_flag": "ch06.field_singed"
+            "left_flag": "ch06.left_the_field"
           }
         }
       ],
@@ -213,7 +214,7 @@
           "hud": { "key": "m.ch06p.o.hold", "en": "Keep the barley from catching", "hi": "जौ में आग न पकड़ने दो" },
           "target": "obj_settlers_fields",
           "time_limit_s": 50,
-          "params": { "singe_flag": "ch06.field_singed" }
+          "params": {}
         }
       ],
       "on_exit": [ { "do": "stop_timer", "timer": "wind_fast" } ],
@@ -1020,19 +1021,10 @@
       "id": "green_barley",
       "text": {
         "key": "m.ch06_picket_at_the_fire.medal.green_barley",
-        "en": "Let no spark take hold in the barley.",
-        "hi": "जौ में एक भी चिंगारी न पकड़ने दो।"
+        "en": "Never leave the barley while the sparks fly.",
+        "hi": "चिनगारियाँ उड़ें तब तक जौ न छोड़ो।"
       },
-      "check": {
-        "type": "not",
-        "of": [
-          {
-            "type": "flag",
-            "flag": "ch06.field_singed",
-            "equals": true
-          }
-        ]
-      }
+      "check": {"type": "not", "of": [{"type": "flag", "flag": "ch06.left_the_field", "equals": true}]}
     },
     {
       "id": "ghost_line",

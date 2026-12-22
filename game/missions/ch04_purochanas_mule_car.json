@@ -212,6 +212,7 @@
           "location": "loc_lac_house",
           "radius_m": 12,
           "params": {
+            "cargo_counter": "jars_broken",
             "vehicle": "obj_mule_car"
           }
         },
