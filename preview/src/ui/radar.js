@@ -19,6 +19,8 @@ const ARRIVED_M = 8;
 let current = null;                         // the one radar (the pause map asks it for the route)
 
 export function gpsRoute() { return current ? current.route : null; }
+// was a way found (false: the line is only the direction, drawn dashed)
+export function gpsRouteOk() { return current ? !!current.routeOk : true; }
 // where the GPS goes now ({ x, y } km or null): the HUD's compass strip (hudmode.js)
 export function gpsTarget() { return current ? current.target : null; }
 export function heatCircle() { return current ? current.heatKm() : null; }
@@ -77,7 +79,8 @@ export class Radar {
       // far, or off the built tiles: along the land's roads (src/land/roads.js); near in the town: the walk grid
       const land = o_land(this), far = land && (Math.hypot(tg.x - me.x, tg.y - me.y) > 1.2 || !this.o.world.tileAt(me.x, me.y) || !this.o.world.tileAt(tg.x, tg.y));
       const lr = far ? land.route(me, tg) : null;
-      if (lr) { this.route = lr; this.routeOk = true; this.job = null; } else { this.job = this.nav.plan({ x: me.x, y: me.y }, { x: tg.x, y: tg.y }); this.jobT = now; }
+      const open = land && !this.o.world.tileAt(me.x, me.y) && !this.o.world.tileAt(tg.x, tg.y);      // both on the open land: straight over it
+      if (lr || open) { this.route = lr || [{ x: me.x, y: me.y }, { x: tg.x, y: tg.y }]; this.routeOk = true; this.job = null; } else { this.job = this.nav.plan({ x: me.x, y: me.y }, { x: tg.x, y: tg.y }); this.jobT = now; }
       P.t = now; P.x = me.x; P.y = me.y; P.tx = tg.x; P.ty = tg.y;
     }
     if (this.job) {
@@ -192,8 +195,11 @@ export class Radar {
     if (rt && rt.length >= 2 && showsRoute()) {
       ctx.lineJoin = 'round'; ctx.lineCap = 'round';
       ctx.beginPath(); for (let i = 0; i < rt.length; i++) { S(rt[i].x, rt[i].y, q); if (i) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); }
+      // no way found (doc 21 N2): a dashed line, not a road through the walls
+      ctx.setLineDash(this.routeOk ? [] : [16, 12]);
       ctx.strokeStyle = 'rgba(27,20,13,0.75)'; ctx.lineWidth = 11; ctx.stroke();
       ctx.strokeStyle = GOLD; ctx.lineWidth = 6.5; ctx.stroke();
+      ctx.setLineDash([]);
     }
     // foes and the watch: red dots (only those in view)
     for (const f of this.foes) { S(f.x, f.y, q); if (Math.hypot(q[0] - c, q[1] - c) < rim - 4) drawBlip(ctx, f.kind, q[0], q[1], 1, f, now); }
@@ -235,6 +241,13 @@ export class Radar {
         ctx.beginPath(); ctx.moveTo(spec.size + 11, 0); ctx.lineTo(spec.size + 2, -6.5); ctx.lineTo(spec.size + 2, 6.5); ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.restore();
         drawBlip(ctx, b.kind, c + dx, c + dy, 0.85, b, now);
       } else drawBlip(ctx, b.kind, q[0], q[1], 1, b, now);
+    }
+    // "No road": the GPS found no way there (the dashed line is only the direction)
+    if (rt && rt.length >= 2 && showsRoute() && !this.routeOk && !this.job) {
+      const L = (document.documentElement.lang || '').startsWith('hi') ? 'कोई मार्ग नहीं' : 'No road';
+      ctx.font = 'bold 20px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.lineWidth = 5; ctx.strokeStyle = DARK; ctx.strokeText(L, c, W - 34); ctx.fillStyle = GOLD; ctx.fillText(L, c, W - 34);
+      ctx.textAlign = 'start'; ctx.textBaseline = 'alphabetic';
     }
     // the hero: the arrow turned by where he faces against the camera
     const face = Math.PI - o.state.yaw;

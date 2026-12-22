@@ -803,7 +803,9 @@ function setFov(f, k) {
 
 // ---------------------------------------------------------------- streaming: load built neighbour tiles as the hero moves
 const loading = new Set();
-let streamT = 0;
+let streamT = 0, dropped = 0;
+const STREAM_DROP = P.get('drop') !== '0';         // ?drop=0: the tiles stay once loaded
+const DROP_MS = Number(P.get('dropms')) || 30000;   // (a test lets them go sooner)
 function stream(now) {
   if (now - streamT < 1000) return; streamT = now;
   const km = world.toWorldKm(state.pos); const cx = Math.floor(km.x), cy = Math.floor(km.y);
@@ -811,6 +813,14 @@ function stream(now) {
     if (Math.abs(t.x - cx) > 1 || Math.abs(t.y - cy) > 1 || world.tiles.has(t.id) || loading.has(t.id) || !content.tileReady(t, BASE)) continue;
     loading.add(t.id);
     world.load([t.id], OPT).then(() => { loading.delete(t.id); world.nearAt = null; updateFarLand(); }).catch((e) => errors.push(`tile ${t.id}: ${e.message || e}`));
+  }
+  // a tile over 2 km from him for half a minute is let go (world.unload; doc 21 O2); not while the rest streams in
+  if (api.streaming || !STREAM_DROP) return;
+  for (const [id, e] of world.tiles) {
+    const far = Math.max(Math.abs(e.tile.x - cx), Math.abs(e.tile.y - cy)) > 2;
+    if (!far) { e.farSince = 0; continue; }
+    if (!e.farSince) e.farSince = now;
+    else if (now - e.farSince > DROP_MS) { world.unload(id); dropped++; updateFarLand(); }
   }
 }
 
@@ -999,7 +1009,8 @@ Object.assign(api, {
       precompileMs: api.precompileMs ?? null, crowd: crowd.on ? { ...crowd.counts } : null, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles,
       step: looks.T.phone ? looks.phoneStep : null, stepName: looks.T.phone ? looks.T.stepName : null, gpu: tierPick.gpu || '',
       frameMs: frameMs.length ? +(frameMs.reduce((a, c) => a + c, 0) / frameMs.length).toFixed(1) : null, frameMax: frameMs.length ? Math.round(Math.max(...frameMs)) : null,
-      load: { ...perf.marks }, streaming: !!api.streaming };
+      load: { ...perf.marks }, streaming: !!api.streaming,
+      memory: { geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, heapMB: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null, tiles: world ? world.tiles.size : 0, dropped } };
   },
   // the phone tier's step (0, 1 = phone-low, 2 = phone-lite), as the page would take it in play
   setPhoneStep: (n) => { setPhoneStep(n, 'test'); return looks.phoneStep; },

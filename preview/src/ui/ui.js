@@ -11,6 +11,7 @@ import { foundEndings, reachedChapter, CHAIN } from '../game/campaign.js';
 import { loadSettings, storeSettings, applyCss, pickLanguage, defaults } from './settings.js';
 import * as SV from './saves.js';
 import { PauseMap, iconCanvas, routeCanvas } from './map.js';
+import { activePad, deadZone } from './padpick.js';
 import { BLIP_KINDS, kindLabel, RADAR_WORDS } from './radar_kinds.js';
 import { gpsRoute, heatCircle } from './radar.js';
 import { showsRoute } from './guidance.js';
@@ -1096,13 +1097,12 @@ class Ui {
 
   pollPad() {
     if (this.editor) return;
-    const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [];
-    const p = pads[0]; if (!p) { this.c.tune.pad.x = this.c.tune.pad.y = 0; return; }
+    const p = activePad(); if (!p) { this.c.tune.pad.x = this.c.tune.pad.y = 0; return; }     // the controller in use (ui/padpick.js)
     this.pad.n = (this.pad.n || 0) + 1;
     const B = (i) => !!(p.buttons[i] && p.buttons[i].pressed);
     const prev = this.pad.prev; const now = performance.now();
     const pressed = (i) => B(i) && !prev[i];
-    const ax = (i) => { const v = p.axes[i] || 0; return Math.abs(v) < 0.2 ? 0 : v; };
+    const ax = (i) => deadZone(p.axes[i]);
     const any = p.buttons.some((b) => b && b.pressed) || p.axes.some((a) => Math.abs(a) > 0.5);
     if (any) notePad();
     if (any && this.device !== 'pad') { this.device = 'pad'; if (this.mode !== 'play' && this.mode !== 'intro') this.renderHintsOnly(); }

@@ -4,7 +4,7 @@
 // the keys (arrows / WASD, + and -, C to centre), touch (drag, pinch) or a gamepad; a click or tap sets a way mark
 // (shown on the mini-map too), a click on it takes it away.
 import { BLIP_KINDS, drawBlip, drawRumourArea } from './radar_kinds.js';
-import { gpsRoute, heatCircle, gpsPlanNow } from './radar.js';
+import { gpsRoute, heatCircle, gpsPlanNow, gpsRouteOk } from './radar.js';
 import { showsRoute, clueArea, drawClueArea } from './guidance.js';
 import { tileMaps } from './mappaint.js';
 import { mapLand } from './mapland.js';
@@ -367,7 +367,9 @@ export class PauseMap {
     if (rt && rt.length >= 2) {
       ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.beginPath();
       rt.forEach((p, i) => { const [x, y] = this.toScreen(p.x, p.y); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
+      ctx.setLineDash(gpsRouteOk() ? [] : [12, 9]);         // no way found: dashed (doc 21 N2)
       ctx.strokeStyle = 'rgba(27,20,13,0.7)'; ctx.lineWidth = 7; ctx.stroke(); ctx.strokeStyle = '#f2c14e'; ctx.lineWidth = 4; ctx.stroke();
+      ctx.setLineDash([]);
     }
     // the mission's blips, the way mark, the player
     const me0 = this.o.player();

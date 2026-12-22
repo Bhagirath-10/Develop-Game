@@ -7,7 +7,10 @@
 //  4. the GPS follows the roads to a far way mark; the pause map shows Bharata zoomed out, the heartland, a town at
 //     street level, the fog over the land not seen, names in English and Hindi, the land's legend; a found town's
 //     card rides him there;
-//  5. what it costs: the land's own draws and triangles, the frame's draw calls (the performance readout).
+//  5. what it costs: the land's own draws and triangles, the frame's draw calls (the performance readout);
+//  6. doc 21 package P7: a long ride twice round the land does not grow the memory (far tiles let go, the track
+//     kept short), a goal no road reaches is a dashed line, a resting worn stick does not move him, a body that fails
+//     to load is replaced by another built body (no grey dummy), turns are the same at 30 and 120 frames a second.
 // Desktop (1280 x 720, ?q=low) and a phone held sideways (Pixel 7 landscape).  Pictures: aerial, street, the map.
 //   node preview/test_world.mjs     (after: npm run build)     Env: WORLD_ONLY=desktop|phone, WORLD_PARTS=data,ground,town,water,map,perf
 // Writes preview/out/world/report.json and the pictures; exits with 1 on a failed check or a page error.
@@ -24,7 +27,8 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.join(HERE, 'out', 'world');
 fs.mkdirSync(OUT, { recursive: true });
 const SLOW = process.env.CI ? 3 : 1;
-const PARTS = (process.env.WORLD_PARTS || 'data,ground,town,water,map,perf').split(',');
+const PARTS = (process.env.WORLD_PARTS || 'data,ground,town,water,map,perf,p7').split(',');
+import { turnK } from './src/game/player/turn.js';
 const report = { started: new Date().toISOString(), runs: {} };
 let failed = false, passes = 0;
 const server = await serve(Number(process.env.PORT || 0));
@@ -249,14 +253,68 @@ async function run(name, opts, query) {
     check('the land\'s own draws stay few (phone 40, desktop 90)', ['plain', 'town', 'start'].every((k) => R.perf[k].land.draws <= (phone ? 40 : 90)), ['plain', 'town', 'start'].map((k) => R.perf[k].land.draws));
     check('chunks are made in little time (ms a chunk)', t.avgMs < 2500 * SLOW, t);
   }
+  // ---------------------------------------------------------------- 6. doc 21 P7
+  if (PARTS.includes('p7')) {
+    step('p7');
+    // O2: twice round the land (far tiles are let go after a few seconds in this test: ?dropms=4000)
+    const round = async (k) => {
+      for (const [x, y] of [[5.5, 6.35], [13.0, 2.4], [7.0, 1.6], [13.8, 8.25], [home.x, home.y]]) { await go(x, y, 0); await page.waitForTimeout(5000); await frames(6); }
+      await frames(30);
+      return E(() => { const Q = window.__preview.quality(); return { ...Q.memory, frameMs: Q.frameMs, calls: Q.calls }; });
+    };
+    const m1 = await round(1), m2 = await round(2);
+    R.perf.longRide = { m1, m2, terrain: await L((land) => land.terrain()) };
+    console.log(`  long ride: ${JSON.stringify(R.perf.longRide)}`);
+    check('O2: far tiles are let go on a long ride', m2.dropped > 0, { dropped: m2.dropped, tiles: m2.tiles });
+    check('O2: the second round does not grow the memory (geometries, textures, heap within 10%)', m2.geometries <= m1.geometries * 1.1 + 20 && m2.textures <= m1.textures * 1.1 + 4 && (m1.heapMB === null || m2.heapMB <= m1.heapMB * 1.1 + 8), { m1, m2 });
+    check('O2: the track of his steps stays short', (await E(() => window.__preview.game && window.__preview.game._game ? window.__preview.game._game.trail.length : 0)) <= 360);
+    // N2: a goal inside a closed building: no solid line through the walls (dashed, "no road")
+    await go(home.x, home.y, 0);
+    const inside = await E(() => { const P = window.__preview, r = P.radar, me = P.state(); for (let d = 0.05; d < 0.4; d += 0.01) for (let k = 0; k < 24; k++) { const a = (k / 24) * Math.PI * 2, b = { x: me.x_km + Math.sin(a) * d, y: me.y_km + Math.cos(a) * d }; if (r.pointInside(b)) return b; } return null; });
+    if (inside) {
+      await E((t) => window.__preview.radar.setWaypoint(t), inside);
+      const rs = await until('plan', () => { const r = window.__preview.radar.state(); return r.route && !r.planning ? r : null; }, 90000);
+      const legs = rs ? await E((rt) => { const r = window.__preview.radar; let n = 0; for (let i = 1; i < rt.length; i++) if (r.segmentHits(rt[i - 1], rt[i])) n++; return n; }, rs.route) : -1;
+      check('N2: a goal no way reaches: the line is dashed (no solid line through a wall)', rs && (!rs.routeOk || legs === 0), { routeOk: rs && rs.routeOk, legs, n: rs && rs.route.length });
+      await E(() => window.__preview.radar.setWaypoint(null));
+    } else check('N2: a goal inside a building found', false);
+    // P2: a worn stick resting at 0.3 does not move him
+    await E(() => { const fake = { index: 0, id: 'worn pad', connected: true, axes: [0.3, 0.3, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) }; window.__wornPad = fake; navigator.getGamepads = () => [fake]; });
+    await frames(20);
+    const sp = await E(() => window.__preview.state().speed);
+    check('P2: a resting worn stick (0.3) does not move him', sp < 0.15, { speed: sp });
+    // pushed well over (the controller in use), he walks; a key pressed after: the controller lets go
+    await E(() => { window.__wornPad.axes = [0, -1, 0, 0]; }); await frames(20);
+    const sp2 = await E(() => window.__preview.state().speed);
+    await E(() => { window.__wornPad.axes = [0, -0.3, 0, 0]; }); await page.keyboard.press('KeyQ'); await frames(20);
+    const sp3 = await E(() => window.__preview.state().speed);
+    check('P2: the stick pushed moves him; at rest after a key, he stands', sp2 > 0.5 && sp3 < 0.15, { pushed: sp2, after: sp3 });
+    await E(() => { navigator.getGamepads = () => []; });
+    // I3: a body that fails to load: another built body, no dummy
+    const body = await E(async () => {
+      const g = window.__preview.game && window.__preview.game._game; if (!g) return null;
+      const orig = g.c.loadCharacter; let first = null;
+      g.c.loadCharacter = (url, col) => { if (!first) first = url; return url === first ? Promise.reject(new Error('test: no model')) : orig(url, col); };
+      const id = g.spawnNpc({ npcId: 'test_body', model: 'master', entityId: 'test_body' });
+      const n = g.npcs.get(id); const t0 = performance.now();
+      while (!n.loaded && performance.now() - t0 < 60000) await new Promise((r) => setTimeout(r, 200));
+      g.c.loadCharacter = orig;
+      const out = { loaded: n.loaded, rig: !!n.rig, dummy: !!n.noBody, char: n.charId };
+      g.despawnNpc(id); return out;
+    });
+    check('I3: a body that will not load is another built body, never a grey dummy', body && body.loaded && body.rig && !body.dummy, body);
+    // H2: the same turn in one second at 30 and at 120 frames a second
+    const turn = (fps) => { let d = 1; for (let i = 0; i < fps; i++) d -= d * turnK(1 / fps); return d; };
+    check('H2: a person turning to him: the same after 1 s at 30 and 120 frames a second (within 5 degrees)', Math.abs(turn(30) - turn(120)) * 57.3 < 5, { at30: turn(30), at120: turn(120) });
+  }
   check('no page errors', R.errors.length === 0, R.errors.slice(0, 5));
   await ctx.close();
 }
 
 try {
   const only = process.env.WORLD_ONLY;
-  if (!only || only === 'desktop') await run('desktop', { viewport: { width: 1280, height: 720 } }, '?q=low');
-  if (!only || only === 'phone') await run('phone', { ...playwright.devices['Pixel 7 landscape'] }, '');
+  if (!only || only === 'desktop') await run('desktop', { viewport: { width: 1280, height: 720 } }, '?q=low&dropms=4000');
+  if (!only || only === 'phone') await run('phone', { ...playwright.devices['Pixel 7 landscape'] }, '?dropms=4000');
 } catch (e) { failed = true; console.error(e); report.fatal = String(e && e.stack || e); }
 report.passes = passes; report.failed = failed;
 fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify(report, null, 1));
