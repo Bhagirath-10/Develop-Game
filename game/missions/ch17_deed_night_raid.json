@@ -537,8 +537,8 @@
             "via": "loc_ditch_drain",
             "fallback_if_closed": "palisade_climb",
             "counter": "saved",
-            "bad_route": "loc_pandava_camp_gate",
-            "bad_counter": "led_to_gate"
+            "near_of": "loc_pandava_camp_gate",
+            "near_counter": {"counter": "led_to_gate", "meters": 40}
           }
         },
         {
@@ -2279,16 +2279,7 @@
         "en": "Lead no one towards the gate.",
         "hi": "किसी को फाटक की ओर मत ले जाओ।"
       },
-      "check": {
-        "type": "not",
-        "of": [
-          {
-            "type": "counter_at_least",
-            "counter": "led_to_gate",
-            "value": 1
-          }
-        ]
-      }
+      "check": {"type": "all", "of": [{"type": "objective_done", "objective": "lead_out"}, {"type": "not", "of": [{"type": "counter_at_least", "counter": "led_to_gate", "value": 1}]}]}
     },
     {
       "id": "clean",

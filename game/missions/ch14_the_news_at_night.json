@@ -68,7 +68,9 @@
     "loadout": [],
     "keep_loadout_after": false
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "whispers",
   "stages": [
     {
@@ -257,7 +259,10 @@
             "hi": "महल के द्वार पर एक रथ। मशाल लेकर नीचे जाओ।"
           },
           "location": "loc_hastinapura_palace_gate",
-          "radius_m": 8
+          "radius_m": 8,
+          "params": {
+            "cut_to_m": 30
+          }
         },
         {
           "id": "meet",
@@ -286,7 +291,8 @@
           "params": {
             "carry": "item_torch",
             "clear_path": "crowd",
-            "stop_counter": "sanjaya_stopped"
+            "stop_counter": "sanjaya_stopped",
+            "cut_to_m": 30
           }
         }
       ],
@@ -370,6 +376,81 @@
           "params": {
             "conversation": "c_queen_choice"
           }
+        }
+      ],
+      "next": "listener"
+    },
+    {
+      "id": "listener",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "obj_listener",
+          "npc": "npc_x_palace_listener",
+          "model": "servant",
+          "location": "loc_kings_chamber"
+        },
+        {
+          "do": "start_timer",
+          "timer": "t_listener",
+          "seconds": 90
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_listener"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "listener_catch",
+          "type": "follow",
+          "hud": {
+            "key": "m.ch14_the_news_at_night.o.listener_catch",
+            "en": "Someone listened at the door. Catch him!",
+            "hi": "किसी ने द्वार पर कान लगाया। उसे पकड़ो!"
+          },
+          "target": "npc_x_palace_listener",
+          "params": {
+            "late_after_s": 45,
+            "late_flag": "ch14.nn_catch_slow",
+            "catch_m": 3,
+            "lost_flag": "ch14.listener_escaped"
+          },
+          "location": "loc_hastinapura_palace_gate"
+        }
+      ],
+      "fail": [
+        {
+          "id": "listener_escaped",
+          "when": {
+            "type": "flag",
+            "flag": "ch14.listener_escaped",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch14_the_news_at_night.f.listener_escaped",
+            "en": "He ran into the city with the news.",
+            "hi": "वह समाचार लेकर नगर में भाग गया।"
+          }
+        },
+        {
+          "id": "listener_escaped_late",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_listener"
+          },
+          "reason": {
+            "key": "m.ch14_the_news_at_night.f.listener_escaped_late",
+            "en": "He ran into the city with the news.",
+            "hi": "वह समाचार लेकर नगर में भाग गया।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "t_listener"
         }
       ],
       "next": "gandhari"
@@ -913,6 +994,21 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_listener",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        {
+          "speaker": "npc_o_sharada",
+          "text": {
+            "en": "That man was at the door! Stop him!",
+            "hi": "वह आदमी द्वार पर था! उसे रोको!"
+          },
+          "mood": "urgent"
+        }
+      ]
     }
   ],
   "medals": [
@@ -938,8 +1034,8 @@
       "id": "quick_lamps",
       "text": {
         "key": "m.ch14_the_news_at_night.medal.quick_lamps",
-        "en": "Light the king's chamber within 150 seconds.",
-        "hi": "150 सेकंड के भीतर राजा का कक्ष रोशन करो।"
+        "en": "Light the king's chamber within 210 seconds.",
+        "hi": "210 सेकंड के भीतर राजा का कक्ष रोशन करो।"
       },
       "check": {
         "type": "not",
@@ -968,6 +1064,15 @@
           }
         ]
       }
+    },
+    {
+      "id": "unstopped",
+      "text": {
+        "key": "m.ch14_the_news_at_night.medal.unstopped",
+        "en": "Catch the listener within 45 seconds.",
+        "hi": "45 सेकंड में छिपे सुनने वाले को पकड़ो।"
+      },
+      "check": {"type": "not", "of": [{"type": "flag", "flag": "ch14.nn_catch_slow", "equals": true}]}
     }
   ],
   "rewards": {
@@ -1021,5 +1126,20 @@
       "kind": "design",
       "note": "Places: loc_maids_hall = the maids' hall in the women's wing of the Hastinapura palace (settlement hastinapura); loc_palace_store_room = the lamp and oil store beside the palace kitchens (settlement hastinapura); loc_palace_corridor = the long pillared corridor between the palace gate and the king's chamber (settlement hastinapura); loc_hastinapura_palace_gate, loc_kings_chamber, loc_gandhari_quarters already exist."
     }
-  ]
+  ],
+  "fail_tips": {
+    "listener_escaped": {
+      "en": "Run him down before the gate.",
+      "hi": "द्वार से पहले उसे पकड़ो।"
+    },
+    "listener_escaped_late": {
+      "en": "Run him down before the gate.",
+      "hi": "द्वार से पहले उसे पकड़ो।"
+    },
+    "lost_sanjaya": {
+      "en": "Stay close to Sanjaya.",
+      "hi": "संजय के पास रहो।"
+    }
+  },
+  "est_minutes": 8
 }

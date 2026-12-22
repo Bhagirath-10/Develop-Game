@@ -70,7 +70,9 @@
     ],
     "keep_loadout_after": true
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "orders",
   "stages": [
     {
@@ -123,7 +125,10 @@
             "hi": "जुड़वाँ भाइयों की टुकड़ी के पीछे बाण-गाड़ियों तक जाओ।"
           },
           "location": "loc_field_arrow_carts_p",
-          "radius_m": 15
+          "radius_m": 15,
+          "params": {
+            "cut_to_m": 183
+          }
         },
         {
           "id": "hear",
@@ -197,9 +202,12 @@
           "location": "loc_field_middle",
           "radius_m": 8,
           "params": {
+            "late_after_s": 120,
+            "late_flag": "ch16.ac_runs_late",
             "deliver_to": "nakula",
             "reload_at": "loc_field_arrow_carts_p",
-            "shield_up_bonus": true
+            "shield_up_bonus": true,
+            "cut_to_m": 183
           }
         },
         {
@@ -213,7 +221,10 @@
           "target": "npc_s_padati",
           "location": "loc_field_middle",
           "radius_m": 25,
-          "optional": true
+          "optional": true,
+          "params": {
+            "cut_to_m": 183
+          }
         }
       ],
       "next": "spare"
@@ -268,7 +279,8 @@
           "location": "loc_field_arrow_carts_p",
           "radius_m": 15,
           "params": {
-            "walk_only": true
+            "walk_only": true,
+            "cut_to_m": 183
           }
         }
       ],
@@ -276,6 +288,103 @@
         {
           "do": "play_cutscene",
           "conversation": "c_spare"
+        }
+      ],
+      "next": "driver_down"
+    },
+    {
+      "id": "driver_down",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_nakula_driver",
+          "model": "suta_wounded",
+          "location": "loc_kurukshetra_middle"
+        },
+        {
+          "do": "start_timer",
+          "timer": "t_driver_down",
+          "seconds": 160
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_driver_down"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "driver_down_reach",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch16_the_arrow_carrier_p.o.driver_down_reach",
+            "en": "Get to him, fast!",
+            "hi": "जल्दी उसके पास पहुँचो!"
+          },
+          "location": "loc_kurukshetra_middle",
+          "radius_m": 4,
+          "params": {
+            "cut_to_m": 78
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "driver_down_lost",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_driver_down"
+          },
+          "reason": {
+            "key": "m.ch16_the_arrow_carrier_p.f.driver_down_lost",
+            "en": "The driver died in the arrows.",
+            "hi": "सारथी बाणों में मर गया।"
+          }
+        }
+      ],
+      "next": "driver_down_out"
+    },
+    {
+      "id": "driver_down_out",
+      "checkpoint": false,
+      "on_enter": [],
+      "objectives": [
+        {
+          "id": "driver_down_carry",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch16_the_arrow_carrier_p.o.driver_down_carry",
+            "en": "Nakula's driver lies in the open. Carry him back.",
+            "hi": "नकुल का सारथी खुले में पड़ा है। उसे वापस लाओ।"
+          },
+          "target": "obj_nakula_driver",
+          "location": "loc_field_middle",
+          "radius_m": 15,
+          "count": 1,
+          "params": {
+            "carry": true,
+            "cut_to_m": 129
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "driver_down_lost",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_driver_down"
+          },
+          "reason": {
+            "key": "m.ch16_the_arrow_carrier_p.f.driver_down_lost",
+            "en": "The driver died in the arrows.",
+            "hi": "सारथी बाणों में मर गया।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "t_driver_down"
         }
       ],
       "next": "wounded_king"
@@ -317,7 +426,8 @@
           "location": "loc_pandava_camp",
           "radius_m": 25,
           "params": {
-            "by_chariot": false
+            "by_chariot": false,
+            "cut_to_m": 183
           }
         },
         {
@@ -345,7 +455,11 @@
             "en": "The Kaurava riders reached the king's chariot.",
             "hi": "कौरव घुड़सवार राजा के रथ तक पहुँच गए।"
           },
-          "warn_first": { "key": "m.ch16_the_arrow_carrier_p.w.king_caught", "en": "Keep back.", "hi": "दूर रहो।" },
+          "warn_first": {
+            "key": "m.ch16_the_arrow_carrier_p.w.king_caught",
+            "en": "Keep back.",
+            "hi": "दूर रहो।"
+          },
           "warn_seconds": 10
         }
       ],
@@ -767,7 +881,10 @@
               "org": "pandava",
               "amount": -1
             },
-            { "do": "unlock_mission", "mission": "side_act_prayaschitta" },
+            {
+              "do": "unlock_mission",
+              "mission": "side_act_prayaschitta"
+            },
             {
               "do": "show_hint",
               "text": {
@@ -779,6 +896,21 @@
           ]
         }
       ]
+    },
+    {
+      "id": "c_driver_down",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        {
+          "speaker": "npc_o_suketu",
+          "text": {
+            "en": "The driver! Get him out!",
+            "hi": "सारथी! उसे निकालो!"
+          },
+          "mood": "urgent"
+        }
+      ]
     }
   ],
   "medals": [
@@ -786,19 +918,10 @@
       "id": "no_loss",
       "text": {
         "key": "m.ch16_the_arrow_carrier_p.medal.no_loss",
-        "en": "Lose no arrow bundle.",
-        "hi": "एक भी गट्ठर मत खोओ।"
+        "en": "Run the arrows in within two minutes.",
+        "hi": "दो मिनट में बाण पहुँचाओ।"
       },
-      "check": {
-        "type": "not",
-        "of": [
-          {
-            "type": "counter_at_least",
-            "counter": "bundles_lost",
-            "value": 1
-          }
-        ]
-      }
+      "check": {"type": "not", "of": [{"type": "flag", "flag": "ch16.ac_runs_late", "equals": true}]}
     },
     {
       "id": "discreet",
@@ -817,21 +940,56 @@
       "id": "carriers_safe",
       "text": {
         "key": "m.ch16_the_arrow_carrier_p.medal.carriers_safe",
-        "en": "Every man of your patti comes back from the arrow runs.",
-        "hi": "बाणों की दौड़ से तुम्हारी पत्ति का हर आदमी लौटे।"
+        "en": "Bring your own men through the arrow-fall too.",
+        "hi": "अपने आदमियों को भी बाण-वर्षा से पार लाओ।"
       },
-      "check": {
-        "type": "not",
-        "of": [
-          {
-            "type": "counter_at_least",
-            "counter": "patti_lost",
-            "value": 1
-          }
-        ]
-      }
+      "check": {"type": "objective_done", "objective": "patti_runs"}
     }
   ],
+  "army": {
+    "own": {
+      "side": "pandava",
+      "at": "loc_field_pandava_front",
+      "formation": "ardhachandra",
+      "size": 874800,
+      "morale": 60,
+      "chariots": 24,
+      "horse": 30,
+      "elephants": 4,
+      "banners": 14
+    },
+    "foe": {
+      "side": "kuru",
+      "at": "loc_field_kaurava_front",
+      "formation": "makara",
+      "size": 656100,
+      "morale": 66,
+      "chariots": 24,
+      "horse": 30,
+      "elephants": 6,
+      "banners": 14
+    },
+    "stages": {
+      "orders": "form",
+      "carry": {
+        "state": "clash",
+        "volleys": "hero"
+      },
+      "spare": {
+        "state": "fall_back",
+        "foe_morale": 80
+      },
+      "driver_down": {
+        "state": "fall_back",
+        "volleys": "hero"
+      },
+      "wounded_king": {
+        "state": "fall_back",
+        "foe_morale": 85
+      },
+      "tent": "night"
+    }
+  },
   "rewards": {
     "nishka": 12,
     "xp": 700,
@@ -913,5 +1071,16 @@
       "kind": "design",
       "note": "Suketu, Kshema, the Sainik's patti, the arrow runs, the curious soldier and the guard at the tent are our invention. Places: loc_field_arrow_carts_p = the Pandava arrow carts just behind the Pandava front, before settlement pandava_camp; loc_field_middle = the middle of the field near poi kshetra_view; loc_field_kaurava_front = the Kaurava front before kaurava_camp; loc_pandava_council_tent = Yudhishthira's tent in pandava_camp; loc_pandava_camp = settlement pandava_camp. All region kurukshetra."
     }
-  ]
+  ],
+  "fail_tips": {
+    "driver_down_lost": {
+      "en": "Run between the rings.",
+      "hi": "घेरों के बीच से दौड़ो।"
+    },
+    "king_caught": {
+      "en": "Stay between the king and the riders.",
+      "hi": "राजा और सवारों के बीच रहो।"
+    }
+  },
+  "est_minutes": 12
 }

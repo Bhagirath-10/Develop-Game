@@ -188,6 +188,35 @@
           }
         }
       ],
+      "next": "the_ox"
+    },
+    {
+      "id": "the_ox",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "ox", "npc": "npc_x_runaway_ox", "model": "ox_draught", "location": "loc_kampilya_ferry" },
+        { "do": "set_npc_task", "id": "ox", "task": "flee" },
+        { "do": "play_dialogue", "conversation": "c_ox" }
+      ],
+      "objectives": [
+        {
+          "id": "catch_ox",
+          "type": "follow",
+          "hud": { "key": "m.ch05c.o.ox", "en": "An ox bolts off the raft! Catch him", "hi": "एक बैल बेड़े से भागा! पकड़ो" },
+          "target": "obj_ox",
+          "location": "loc_ganga_grama_s",
+          "radius_m": 10,
+          "params": { "catch_m": 3, "lost_flag": "ch05.kc_ox_lost" }
+        }
+      ],
+      "fail": [
+        {
+          "id": "ox_lost",
+          "when": { "type": "flag", "flag": "ch05.kc_ox_lost", "equals": true },
+          "reason": { "key": "m.ch05c.f.ox", "en": "The ox swam back to the far bank.", "hi": "बैल तैरकर उस पार लौट गया।" }
+        }
+      ],
+      "on_exit": [ { "do": "set_npc_task", "id": "ox", "task": "follow_player" } ],
       "next": "escort_carts"
     },
     {
@@ -309,7 +338,8 @@
         {
           "do": "play_dialogue",
           "conversation": "c_well_shouting"
-        }
+        },
+        { "do": "start_timer", "timer": "blades_out", "seconds": 100 }
       ],
       "objectives": [
         {
@@ -344,7 +374,15 @@
         }
       ],
       "complete_when": "any",
-      "next": "the_terms"
+      "next": "the_terms",
+      "fail": [
+        {
+          "id": "blades_out",
+          "when": { "type": "timer_expired", "timer": "blades_out" },
+          "reason": { "key": "m.ch05c.f.blades", "en": "Too slow. Blades came out at the well.", "hi": "देर हो गई। कुएँ पर तलवारें निकल आईं।" }
+        }
+      ],
+      "on_exit": [ { "do": "stop_timer", "timer": "blades_out" } ]
     },
     {
       "id": "the_terms",
@@ -513,8 +551,8 @@
           "mood": "amused",
           "text": {
             "key": "d.ch05_the_kings_camp.c_hired.4",
-            "en": "And every king brings fifty grooms, a hundred cooks and one well's worth of thirst.",
-            "hi": "और हर राजा साथ लाता है पचास साईस, सौ रसोइये, और एक कुएँ भर की प्यास।"
+            "en": "And every king brings fifty grooms, a hundred cooks and one great thirst.",
+            "hi": "और हर राजा साथ लाता है पचास साईस, सौ रसोइए, और एक कुएँ भर की प्यास।"
           }
         },
         {
@@ -743,7 +781,7 @@
         },
         {
           "id": "lots",
-          "text": { "key": "d.ch05_the_kings_camp.c_terms.choice.lots", "en": "Draw lots for the hours, all of you, and the Kuru horses drink last. I will hold the bowl myself.", "hi": "सब लोग पहर के लिए पर्ची डालो, और कुरु के घोड़े सबसे बाद पिएँगे। कटोरा मैं ख़ुद पकड़ूँगा।" },
+          "text": { "key": "d.ch05_the_kings_camp.c_terms.choice.lots", "en": "Throw dice for the hours. Kuru horses drink last. I hold the bowl.", "hi": "पहर के लिए पासे डालो। कुरु के घोड़े सबसे बाद में पिएँगे। कटोरा मैं पकड़ूँगा।" },
           "requires": { "type": "dharma_at_least", "value": 21 },
           "effects": [ { "do": "add_dharma", "amount": 4 }, { "do": "add_standing", "org": "panchala", "amount": 1 }, { "do": "set_flag", "flag": "ch05.well_shared", "value": true }, { "do": "set_flag", "flag": "ch05.well_lots", "value": true } ],
           "then": "c_terms_shared"
@@ -768,8 +806,8 @@
           "mood": "amused",
           "text": {
             "key": "d.ch05_the_kings_camp.c_terms_shared.2",
-            "en": "Fine. The Panchala steward heard you say it. That is worth something too.",
-            "hi": "ठीक है। पांचाल के कारिंदे ने तुम्हें कहते सुना। उसका भी मोल है।"
+            "en": "Fine. The Panchala steward heard you. That is worth something too.",
+            "hi": "ठीक है। पांचाल के प्रबंधक ने तुम्हें कहते सुना। उसका भी मोल है।"
           }
         }
       ]
@@ -848,6 +886,17 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_ox",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_s_navika",
+          "mood": "urgent",
+          "text": { "key": "d.ch05c.ox.1", "en": "The near ox! He jumped! Get him before the water!", "hi": "पास वाला बैल! कूद गया! पानी से पहले पकड़ो!" }
+        }
+      ]
     }
   ],
   "medals": [
@@ -873,8 +922,8 @@
       "id": "fast_tents",
       "text": {
         "key": "m.ch05_the_kings_camp.medal.fast_tents",
-        "en": "Raise the tent in under 150 seconds.",
-        "hi": "150 सेकंड से कम में तंबू खड़ा करो।"
+        "en": "Raise the tent in under 210 seconds.",
+        "hi": "210 सेकंड से कम में तंबू खड़ा करो।"
       },
       "check": {
         "type": "not",
@@ -991,5 +1040,9 @@
       "kind": "design",
       "note": "The king of Kosala at the svayamvara (the epic lists many kings; Kosala is our pick, [CHECK]), his captain Dirghabahu, the ferry, the well quarrel, the herald's words and all pay are our own invention. The Sainik already knows the brothers live: he pushed Baka's cart with Bhima in chapter 4."
     }
-  ]
+  ],
+  "fail_tips": {
+    "ox_lost": { "key": "m.ch05_the_kings_camp.tip.ox_lost", "en": "Run beside him, not behind.", "hi": "उसके पीछे नहीं, बगल में दौड़ो।" },
+    "blades_out": { "key": "m.ch05_the_kings_camp.tip.blades_out", "en": "Go straight between them. Talk first.", "hi": "सीधे बीच में जाओ। पहले बात करो।" }
+  }
 }

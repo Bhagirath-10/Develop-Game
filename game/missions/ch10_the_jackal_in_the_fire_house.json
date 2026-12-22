@@ -17,6 +17,13 @@
   "player": {"start_as": "p_vasanti", "outfit": "own", "loadout": [], "keep_loadout_after": false},
   "kings_men": {"allowed": false, "max_level": 0, "clear_on_start": true},
   "retry": {"from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission"},
+  "fail_tips": {
+    "fire_died": {
+      "key": "m.ch10_the_jackal_in_the_fire_house.tip.fire_died",
+      "en": "The store room is next door. Run.",
+      "hi": "भंडार पास में है। दौड़ो।"
+    }
+  },
   "replay": { "allowed": true},
   "start_stage": "the_howl",
   "stages": [
@@ -70,6 +77,41 @@
         }
       ],
       "on_exit": [{"do": "play_cutscene", "conversation": "c_omen"}],
+      "next": "save_the_fire"
+    },
+    {
+      "id": "save_the_fire",
+      "checkpoint": true,
+      "on_enter": [{ "do": "start_timer", "timer": "fire", "seconds": 90 }, { "do": "play_dialogue", "conversation": "c_fire" }, { "do": "start_timer", "timer": "fire_fast", "seconds": 45 }],
+      "objectives": [
+        {
+          "id": "bring_kusha",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch10_the_jackal_in_the_fire_house.o.bring_kusha",
+            "en": "The jackal scattered the fire. Bring dry kusha (3).",
+            "hi": "सियार ने अग्नि बिखेरी। सूखी कुशा लाओ (3)।"
+          },
+          "target": "obj_dry_kusha",
+          "location": "loc_palace_store_room",
+          "count": 3,
+          "params": { "carry_to": "loc_agnihotra_house" }
+        }
+      ],
+      "fail": [
+        {
+          "id": "fire_died",
+          "when": {
+            "type": "all",
+            "of": [{ "type": "timer_expired", "timer": "fire" }, { "type": "not", "of": [{ "type": "objective_done", "objective": "bring_kusha" }] }]
+          },
+          "reason": {
+            "key": "m.ch10_the_jackal_in_the_fire_house.f.fire_died",
+            "en": "The king's fire went out. A worse omen.",
+            "hi": "राजा की अग्नि बुझ गई। और बुरा शकुन।"
+          }
+        }
+      ],
       "next": "the_corridors"
     },
     {
@@ -132,8 +174,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch10_the_jackal_in_the_fire_house.o.lead_gandhari",
-            "en": "Lead Queen Gandhari to the hall. Walk at her pace and tell her the steps.",
-            "hi": "रानी गांधारी को सभा तक ले चलो। उनकी चाल से चलो और उन्हें सीढ़ियाँ बताओ।"
+            "en": "Lead Queen Gandhari to the hall, slowly.",
+            "hi": "रानी गांधारी को धीरे सभा ले चलो।"
           },
           "target": "npc_gandhari",
           "location": "loc_sabha_hall",
@@ -484,6 +526,22 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_fire",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_x_fire_priest",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch10_the_jackal_in_the_fire_house.c_fire.1",
+            "en": "The fire must not die! Kusha, from the store room!",
+            "hi": "अग्नि बुझनी नहीं चाहिए! भंडार से कुशा!"
+          }
+        }
+      ]
     }
   ],
   "medals": [
@@ -491,8 +549,8 @@
       "id": "swift",
       "text": {
         "key": "m.ch10_the_jackal_in_the_fire_house.medal.swift",
-        "en": "Reach Queen Gandhari within 60 seconds.",
-        "hi": "60 सेकंड के भीतर रानी गांधारी तक पहुँचो।"
+        "en": "Reach Queen Gandhari within 85 seconds.",
+        "hi": "85 सेकंड के भीतर रानी गांधारी तक पहुँचो।"
       },
       "check": {"type": "not", "of": [{"type": "timer_expired", "timer": "corridor_fast"}]}
     },
@@ -504,6 +562,15 @@
         "hi": "रानी को बिना एक भी ठोकर के सभा तक ले चलो।"
       },
       "check": {"type": "not", "of": [{"type": "counter_at_least", "counter": "stumbles", "value": 1}]}
+    },
+    {
+      "id": "quick_kusha",
+      "text": {
+        "key": "m.ch10_the_jackal_in_the_fire_house.medal.quick_kusha",
+        "en": "Feed the fire in under forty-five breaths.",
+        "hi": "पैंतालीस साँसों में अग्नि को कुशा दो।"
+      },
+      "check": { "type": "not", "of": [{ "type": "timer_expired", "timer": "fire_fast" }] }
     }
   ],
   "rewards": {"nishka": 6, "xp": 340, "dharma": 4, "skill_xp": {"gudha": 35, "bala": 15, "vak": 15}, "standing": {"kuru": 1, "pandava": 1}},
@@ -526,6 +593,10 @@
     {
       "kind": "design",
       "note": "Vasanti, Sharada, the fire priest, the run to the fire-house, the corridors, leading Gandhari and the fresh wrap are our own design. In the epic Gandhari and Vidura go to the king; Vasanti only walks beside the queen. The jackal is shown as a real animal and is never harmed. New places: loc_agnihotra_house (the king's fire-house in poi raja_nivesana, Hastinapura), loc_palace_corridor_women, loc_bathing_court and loc_servants_stair (inside the women's quarters of poi raja_nivesana). Reused: loc_sabha_women_gallery, loc_gandhari_quarters, loc_guest_women_quarters, loc_sabha_hall, loc_hastinapura_palace_gate, loc_royal_stables. Extra: npc_x_fire_priest (a_priest)."
+    },
+    {
+      "kind": "design",
+      "note": "Wave 8: keeping the agnihotra fire alive after the jackal is our invention; the omens of the jackal, donkeys and birds are the epic's (Sabha Parva)."
     }
   ]
 }

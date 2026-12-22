@@ -5,7 +5,7 @@
 import { listProfiles, activeProfile, hasProfiles, createProfile, setActive, updateProfile, deleteProfile, MAX_PROFILES, CRESTS, COLORS, reloadProfiles } from './profiles.js';
 import { pw, crestSvg } from './profile_words.js';
 import { journeyState, srcFromGame, srcFromSave, emptySrc, buildJourney, missionCard, curiosity, crestBadge, pctText, playText } from './journey.js';
-import { loadSettings, applyCss, pickLanguage } from './settings.js';
+import { loadSettings, storeSettings, applyCss, pickLanguage } from './settings.js';
 import { CHAIN, chapterFlag } from '../game/campaign.js';
 import { tierOf } from '../game/medals.js';
 import * as SV from './saves.js';
@@ -34,10 +34,12 @@ export class ProfileUi {
   renderWho(layer) {
     const u = this.u; const n = listProfiles().length + 1;
     const v = el('div', 'pf-who', layer);
-    v.innerHTML = `<div class="pf-box"><h2>${esc(this.w('who'))}</h2>` +
-      `<label class="pf-name"><span>${esc(this.w('name'))}</span><input type="text" maxlength="16" autocomplete="off" spellcheck="false" data-ui="who_name" value="${esc(this.w('player_n', { n }))}"></label>` +
+    // (a choice of the language draws the screen again: a name already typed and the crest stay)
+    const K = this.whoKeep || {}; this.whoKeep = null;
+    v.innerHTML = `<div class="pf-box"><div class="pf-head"><h2>${esc(this.w('who'))}</h2><div class="pf-lang" role="radiogroup"></div></div>` +
+      `<label class="pf-name"><span>${esc(this.w('name'))}</span><input type="text" maxlength="16" autocomplete="off" spellcheck="false" data-ui="who_name" value="${esc(K.name || this.w('player_n', { n }))}"></label>` +
       `<div class="pf-crests" role="radiogroup"></div><div class="pf-btns"></div></div>`;
-    const row = v.querySelector('.pf-crests'); let pick = CRESTS[(n - 1) % CRESTS.length];
+    const row = v.querySelector('.pf-crests'); let pick = K.pick || CRESTS[(n - 1) % CRESTS.length];
     const crests = CRESTS.map((c) => {
       const b = el('button', 'pf-cbtn', row, `<span class="pf-badge" style="--pc:${COLORS[CREST_COLOR[c]]}">${crestSvg(c)}</span>`);
       b.type = 'button'; b.dataset.f = 'who'; b.dataset.ui = 'crest_' + c; b.setAttribute('aria-label', this.w('c_' + c));
@@ -47,17 +49,23 @@ export class ProfileUi {
     crests[CRESTS.indexOf(pick)].classList.add('on');
     const inp = v.querySelector('input');
     inp.addEventListener('focus', () => inp.select());
+    const own = this.w('player_n', { n });
+    for (const [l, name] of [['en', 'English'], ['hi', 'हिन्दी']]) {
+      const b = el('button', 'pf-lbtn' + (u.lang === l ? ' on' : ''), v.querySelector('.pf-lang'), name); b.type = 'button'; b.dataset.f = 'who'; b.dataset.ui = 'who_lang_' + l; b.lang = l; b.setAttribute('aria-pressed', String(u.lang === l));
+      b.addEventListener('click', () => { if (u.lang === l) return; audio.ui('tick'); this.whoKeep = { name: inp.value.trim() === own ? null : inp.value, pick }; u.chooseLanguage(l); });
+    }
     const btns = v.querySelector('.pf-btns');
     if (this.whoFrom) { const bk = el('button', 'ui-btn', btns, esc(this.w('cancel'))); bk.type = 'button'; bk.dataset.f = 'who'; bk.dataset.ui = 'who_cancel'; bk.addEventListener('click', () => this.whoBack()); }
     const go = el('button', 'ui-btn gold pf-play', btns, esc(this.w('play'))); go.type = 'button'; go.dataset.f = 'who'; go.dataset.ui = 'who_play';
     go.addEventListener('click', () => {
       const p = createProfile({ name: inp.value, crest: pick, color: CREST_COLOR[pick] }); if (!p) return;
+      storeSettings({ ...loadSettings(null), language: u.lang });       // the language chosen here is this player's
       audio.ui('confirm'); this.applyProfile();
       if (this.whoFrom) { this.whoFrom = null; this.u.stack = ['main']; this.u.setMode('menu'); } else this.u.setMode('title');
     });
     this.whoInput = inp; this.whoGo = go;
     // the crests are a row: left and right (keys, the d-pad) go along it as up and down do
-    return { el: v, group: 'who', innerBack: () => { this.whoBack(); return true; }, left: () => { u.move(-1); return true; }, right: () => { u.move(1); return true; } };
+    return { el: v, group: 'who', focusFirst: () => crests[CRESTS.indexOf(pick)], innerBack: () => { this.whoBack(); return true; }, left: () => { u.move(-1); return true; }, right: () => { u.move(1); return true; } };
   }
   whoBack() { if (!this.whoFrom) return; this.whoFrom = null; this.u.stack = ['main', 'players']; this.u.setMode('menu'); }
   // keys typed into a name box: the box keeps them (Enter plays or saves, Esc leaves the box)
@@ -179,7 +187,7 @@ export class ProfileUi {
     const src = srcFromGame(g, { playTime: u.playTime });
     const after = journeyState(D, src);
     const passed0 = new Map(src.passed); passed0.delete(def.id);
-    const before = journeyState(D, { ...src, passed: passed0, open: null });
+    const before = journeyState(D, { ...src, passed: passed0, open: null, keep: def.id });     // (the mission just passed is counted in both)
     const meta = D.missions.find((m) => m.id === def.id);
     const kind = def.kind || meta?.kind || 'story';
     // what was earned: the purse, Dharma and XP since the start, the things given
@@ -250,6 +258,10 @@ function injectCss() {
   .pf-who { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: radial-gradient(ellipse at center, rgba(14, 10, 6, 0.45), rgba(6, 4, 2, 0.85)); animation: ufade 0.5s; }
   .pf-box { width: min(460px, 92vw); padding: 22px 24px; background: rgba(14, 10, 6, 0.82); border: 1px solid var(--u-line); border-radius: 8px; box-shadow: 0 24px 70px rgba(0, 0, 0, 0.6); text-align: center; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
   .pf-box h2 { margin: 0 0 16px; font: 400 24px/1.2 var(--disp); letter-spacing: 0.04em; color: #fbf0d6; }
+  .pf-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 12px; } .pf-head h2 { margin: 0 !important; text-align: left; }
+  .pf-lang { display: flex; flex: none; gap: 8px; }
+  .pf-lbtn { min-width: 76px; min-height: 48px; padding: 0 12px; border: 1px solid rgba(217, 164, 65, 0.4); border-radius: 6px; background: none; color: var(--u-dim); font: 600 15px/1 var(--sans); cursor: pointer; }
+  .pf-lbtn.on { border-color: var(--u-gold2); background: rgba(224, 173, 79, 0.22); color: #fff; } .pf-lbtn.focus { box-shadow: 0 0 0 2px rgba(243, 208, 138, 0.5); }
   .ui-layer.hi .pf-box h2 { font-family: var(--deva); font-weight: 600; }
   .pf-name { display: flex; align-items: center; gap: 12px; padding: 0 4px 0 14px; border: 1px solid rgba(217, 164, 65, 0.45); border-radius: 6px; background: rgba(0, 0, 0, 0.35); }
   .pf-name:focus-within { border-color: var(--u-gold2); box-shadow: 0 0 0 2px rgba(243, 208, 138, 0.3); }
