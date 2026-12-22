@@ -38,7 +38,7 @@ fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive:
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const SLOW = process.env.CI ? 3 : 1;
 const ONLY = process.env.PROGRESS_ONLY || '';
-const PARTS = process.env.PARTS ? process.env.PARTS.split(',') : null;      // bala,paths,chain,phone
+const PARTS = process.env.PARTS ? process.env.PARTS.split(',') : null;      // accident,bala,paths,chain,phone
 const [CH_A, CH_B] = (process.env.CHAPTERS || '1-3').split('-').map(Number);      // the browser's walk (the node walk takes all 18)
 const T0 = Date.now();
 const report = { started: new Date().toISOString(), checks: [], stalls: [], shots: [], timing: {} };
@@ -561,6 +561,44 @@ async function realPaths() {
 }
 const events = {};
 
+// ------------------------------------------------------------------ an accident in a story fight is not an attack
+// ch01's scuffle (an open defeat objective; the school fails on hurting a prince, hurt_school): an arrow and a blow that
+// stray onto Bhima are accidents (a flinch, "Careful!", no fail, no crime); the same again at once is meant: the mission fails
+async function accident() {
+  const P = await openPage('accident', { viewport: { width: 1280, height: 720 } }, '');
+  await P.page.goto(`http://127.0.0.1:${port}/?q=low&draw=demand&mission=ch01_school_of_arms`, { waitUntil: 'load' });
+  await P.page.waitForFunction(() => window.__preview && (window.__preview.ready || window.__preview.errors.length), null, { timeout: 300000 * SLOW });
+  const { E } = P;
+  await E(() => { const g = window.__preview.game._game; g.triggers.accept('ch01_school_of_arms'); g.hud.card.classList.remove('on'); });
+  await P.frames(3);
+  say('accident: ' + JSON.stringify(await E(() => { const g = window.__preview.game._game, r = g.runner; const a = r.ctx && r.ctx.stageId; const ok = window.__preview.game.card.enterStage('the_shove'); return { a, ok, b: r.ctx && r.ctx.stageId, st: r.state, def: r.ctx && r.ctx.def.id, log: g.log.slice(-4) }; })));
+  // (the fight begins when the words that open it are over; Bhima's body is in)
+  for (let i = 0; i < 120; i++) {
+    const ok = await E(() => { const g = window.__preview.game._game; if (g.runner.ctx && g.runner.ctx.stageId !== 'the_shove') window.__preview.game.card.enterStage('the_shove'); if (g.runner.dialogue.current) g.bus.emit('SkipConversation', {}); const b = [...g.npcs.values()].find((n) => n.npcId === 'npc_bhima'); return g.sys.activeDefeat().length > 0 && !!b && b.loaded; });
+    if (ok) break; await P.frames(2);
+  }
+  const r = await E(() => {
+    const g = window.__preview.game._game, h = window.__preview.hero._h;
+    const bhima = [...g.npcs.values()].find((n) => n.npcId === 'npc_bhima');
+    if (!bhima) return { none: true };
+    const hit = () => { const t = g.arrowTargets().find((x) => x.id === bhima.id && x.onHit); if (t) t.onHit({ owner: 'player' }); };
+    const kripa = [...g.npcs.values()].find((n) => n.npcId === 'npc_kripa');
+    const d0 = g.progress.dharma;
+    hit(); const afterArrow = { hurt: !!bhima.hurt, state: g.runner.state };
+    if (kripa) h.melee.strikeInnocent(h.actorFor('mission', kripa));
+    const afterBlow = { log: h.melee.log.slice(-1)[0], dharma: g.progress.dharma - d0, heat: g.heat ? g.heat.level : 0 };
+    hit(); const again = { hurt: !!bhima.hurt };
+    return { afterArrow, afterBlow, again, fight: g.sys.activeDefeat().length, phase: g.runner.phase, stage: g.runner.ctx && g.runner.ctx.stageId, act: g.runner.tracker.active.map((o) => o.def.type + ':' + o.state), sysctx: !!g.sys.ctx };
+  });
+  for (let i = 0; i < 6; i++) await P.frames(2);
+  const st = await E(() => ({ state: window.__preview.game._game.runner.state, fail: window.__preview.game._game.failInfo && window.__preview.game._game.failInfo.failId }));
+  check('accident: in a story fight an arrow that strays onto a prince is an accident: no hurt, no fail', !r.none && r.fight > 0 && !r.afterArrow.hurt && r.afterArrow.state === 'stage', r);
+  check('accident: a blow that strays onto a bystander in the fight: a flinch, no Dharma, no crime', /^accident/.test(r.afterBlow.log || '') && r.afterBlow.dharma === 0 && r.afterBlow.heat === 0, r.afterBlow);
+  check('accident: the same again at once is meant: hurt, and the mission fails on its rule (hurt_school)', r.again.hurt && st.fail === 'hurt_school', { again: r.again, st });
+  await P.ctx.close();
+  return P.errors;
+}
+
 // ------------------------------------------------------------------ running is free; the dodge still costs
 async function bala() {
   const P = await openPage('bala', { viewport: { width: 1280, height: 720 } }, '');
@@ -617,6 +655,7 @@ async function phone() {
 const errs = [];
 try {
   const want = (k) => !PARTS || PARTS.includes(k);
+  if ((!ONLY || ONLY === 'desktop') && want('accident')) errs.push(...(await accident()));
   if (!ONLY || ONLY === 'desktop') { if (want('bala')) errs.push(...(await bala())); if (want('paths')) errs.push(...(await realPaths())); if (want('chain')) errs.push(...(await desktop())); }
   if ((!ONLY || ONLY === 'phone') && want('phone')) errs.push(...(await phone()));
 } catch (e) { check('the test ran to its end', false, String(e && e.stack || e).slice(0, 800)); }

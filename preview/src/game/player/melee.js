@@ -2,6 +2,7 @@
 // in the window after a parry), dodge-roll, kick, lock-on with target cycling, for fists, sword, mace and spear, with
 // the shield.  Damage goes through the mission's own health model (systems.js damage / hurtHero: defeat objectives,
 // NpcDown, PlayerDied); practice bouts (asked for in the talk menu) are fought with the same rules, non-lethal.
+import { accidental } from '../accident.js';
 import * as THREE from 'three';
 import { MOVES, track, applyPose, addPoses, scalePose, skipped } from './body.js';
 import { HOLD_S } from './input.js';
@@ -216,6 +217,7 @@ export class Melee {
     // striking them costs Dharma (doc 02 B6, a brawl), once in a while
     const h = this.h;
     this.react(a, 'flinch', 0.5); this.knock(a, 0.35);
+    if (h.game && accidental(h.game, a.id)) { this.log.push('accident ' + a.name()); return; }      // a blow that strays in a story fight (accident.js)
     if (this.now() - this.civT > 8) { this.civT = this.now(); h.addDharma(-2, 'struck a person'); }
     h.social && h.social.reply(a, 'r_intimidate');
     if (h.game) h.game.bus.emit('Crime', { kind: 'strike_person', pos: a.pos(V()), victimId: a.id });   // the watch (heat.js) if someone saw it

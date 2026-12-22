@@ -22,6 +22,7 @@ import { Opening } from './opening.js';
 import { EndCards } from './endcards.js';
 import { Heat } from './player/heat.js';
 import { Campaign, CampaignTriggers, CHAIN, bandOf } from './campaign.js';
+import { accidental } from './accident.js';             // an accident in a story fight is not an attack
 import { ProgressGuard } from './progress.js';          // the story never stalls: a watchdog over the campaign
 import { Activities } from './activities.js';
 import { Echoes } from './echoes.js';
@@ -968,7 +969,7 @@ class Game {
       if (n.gone || !n.loaded) continue;
       const base = this.sceneOf(n.pos);
       for (const h of [0.95, 1.45]) out.push({ id: n.id, kind: 'npc', owner: 'npc:' + n.id, centre: base.clone().add(V(0, h, 0)), radius: 0.28, attach: n.obj,
-        onHit: (arrow) => { if (arrow.owner === 'player') { n.hurt = true; this.bus.emit('NpcHurt', { entityId: n.id, byPlayer: true }); } return true; } });
+        onHit: (arrow) => { if (arrow.owner === 'player' && !accidental(this, n.id, this.sys.isFoe(n))) { n.hurt = true; this.bus.emit('NpcHurt', { entityId: n.id, byPlayer: true }); } return true; } });     // (an arrow that strays in a story fight: accident.js)
     }
     return out;
   }
