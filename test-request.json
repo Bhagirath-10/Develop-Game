@@ -1,0 +1,41 @@
+{
+ "preview_run": "51016396781",
+ "tests": [
+  {
+   "name": "mission",
+   "file": "test_mission.mjs",
+   "env": {}
+  },
+  {
+   "name": "missions_a-phone",
+   "file": "test_missions_a.mjs",
+   "env": {
+    "PART": "phone"
+   }
+  },
+  {
+   "name": "missions_a-desktop",
+   "file": "test_missions_a.mjs",
+   "env": {
+    "PART": "desktop"
+   }
+  },
+  {
+   "name": "campaign",
+   "file": "test_campaign.mjs",
+   "env": {}
+  },
+  {
+   "name": "progress-paths",
+   "file": "test_progress.mjs",
+   "env": {
+    "PARTS": "paths"
+   }
+  },
+  {
+   "name": "witness",
+   "file": "test_witness.mjs",
+   "env": {}
+  }
+ ]
+}

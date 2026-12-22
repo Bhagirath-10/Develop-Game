@@ -13,8 +13,8 @@ const CHEST = 1.25;                  // the feet hang this far under the surface
 const JUMP_V = 4.4;                  // m/s up: about a metre of jump
 const G = 9.8;
 export const SPEED = { sneak: 0.95, swim: 1.15, swimFast: 1.9, sprint: 6.6 };
-// bala (doc 08 C1): 100; refill 20 a second after 1 s of rest
-export const BALA = { max: 100, refill: 20, rest: 1.0, sprint: 13, swimFast: 9, jump: 6, vault: 8, climb: 12 };
+// bala (doc 08 C1): 100; refill 20 a second after 1 s of rest; the sprint costs none (wave 9: running is unlimited)
+export const BALA = { max: 100, refill: 20, rest: 1.0, sprint: 0, swimFast: 9, jump: 6, vault: 8, climb: 12 };
 // noise rings (doc 08 C8.2): how far the hero is heard
 export const NOISE = { sneak: 2, walk: 4, run: 12, sprint: 20, swim: 6 };
 
@@ -115,7 +115,7 @@ export class Moves {
 
     const mag = Math.min(1, Math.hypot(inp.f, inp.r));
     const moving = mag > 0.1;
-    // sprint: double tap and hold (keys, pad), or the stick pushed past its edge (touch) while there is bala
+    // sprint: double tap and hold (keys, pad), or the stick pushed past its edge (touch); no bala needed
     // (two taps within 0.6 s, or within ten frames on a slow computer)
     this.frameNo = (this.frameNo || 0) + 1;
     if (inp.sprintTap) { const t = performance.now(); this.sprintTaps = this.sprintTaps.filter((x) => t - x.t < 600 || this.frameNo - x.f <= 10); this.sprintTaps.push({ t, f: this.frameNo }); }
@@ -131,9 +131,10 @@ export class Moves {
       target = moving ? (fast ? SPEED.swimFast : SPEED.swim) * mag : 0; mode = 'swim';
       if (fast && moving) { this.spend(BALA.swimFast * dt); if (this.bala <= 0) this.winded = true; }
     } else if (this.crouch) { target = moving ? SPEED.sneak * mag : 0; mode = moving ? 'sneak' : 'crouch'; }
-    else if (wantSprint && this.bala > 0 && !this.winded) {
+    else if (wantSprint) {
+      // running is free, as in GTA (the owner: "a limit while running is not needed"); the bala is for the special
+      // moves: the dodge-roll, the heavy blow, the shove, the jump and the climb, the fast swim (and the horse's gallop)
       target = SPEED.sprint * mag; mode = 'sprint';
-      this.spend(BALA.sprint * dt); if (this.bala <= 0) { this.winded = true; h.say('out_of_breath', 1.5); }
     } else if (moving && (inp.run || wantSprint)) { target = S.run * mag; mode = 'run'; }
     else { target = moving ? S.walk * Math.min(1, mag * 1.25) : 0; mode = moving ? 'walk' : 'stand'; }
     if (s.fast) { target = moving ? S.fast : 0; mode = 'fast'; }
