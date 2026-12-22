@@ -346,3 +346,25 @@ test('escort: the carts roll only with an escort near, the bandits come on the w
   assert.ok(end, 'the escort ended'); assert.equal(end.why, 'arrived', JSON.stringify(end)); assert.equal(end.won, true);
   assert.ok(C.wave === R.CONTRACTS.escort.waves, 'both ambushes came');
 });
+
+test('the race: a page that rides faster than a horse can is refused, fined, and put out; the honest rider wins', () => {
+  const W = world();
+  const a = W.add('a'), c = W.add('c');
+  for (const p of [a, c]) { W.room.handle(p.id, { t: 'travel', to: 'race' }); W.room.handle(p.id, st(p.p, 0, 'horse')); }
+  const S = V.race.start, P = V.race.post;
+  W.walk(a, [S[0] - 5, S[1] + 10, 0], 3, 'horse'); W.walk(c, [S[0] + 5, S[1] + 10, 0], 3, 'horse');
+  for (const p of [a, c]) W.room.handle(p.id, { t: 'race' });
+  for (const p of [a, c]) W.room.handle(p.id, { t: 'go' });
+  W.wait(R.RACE.countS * 1000 + 100);
+  // c claims 25 m/s, a page step every 0.1 s from where the server last put him
+  let claimed = [...c.p];
+  for (let i = 0; i < 80 && !W.room.race.ents.get('c').done; i++) {
+    W.wait(100); claimed = [claimed[0], claimed[1] - 2.5, 0];
+    if (!W.room.handle('c', st(claimed, 0, 'horse'))) claimed = [...c.p];
+  }
+  assert.ok(W.last('a', (m) => m.e === 'race_out' && m.id === 'c'), 'c is put out');
+  W.walk(a, [S[0] - 5, P[1] + 5, 0], 11.5, 'horse'); W.walk(a, [S[0] - 5, S[1] + 15, 0], 11.5, 'horse');
+  const end = W.last('a', (m) => m.e === 'race_end');
+  assert.deepEqual(end.order.map((o) => o.id), ['a']); assert.deepEqual(end.out, ['c']);
+  assert.equal(c.purse, 0);
+});

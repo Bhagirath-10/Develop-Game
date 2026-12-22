@@ -90,7 +90,8 @@ export class Room {
     if (!R.inMap(m.p) || !R.finite(m.yaw) || !R.MOUNTS.includes(m.mv) || !ARMS.includes(m.w)) return this.no(p.id, 'st', 'bad');
     const mv = m.mv; p.yaw = r3(m.yaw); p.mv = mv; p.w = m.w; p.drawn = !!m.dr; p.blk = !!m.bk; p.low = !!m.lo; p.at = SHOWN.includes(m.at) ? m.at : '';
     if (Number.isInteger(m.seq) && m.seq > p.seq) p.seq = m.seq;
-    const rate = SPEED[mv] * MOVE.k + MOVE.plus, cap = rate * MOVE.holdS;
+    const racing = this.race && this.race.phase === 'run' && this.race.ents.has(p.id) && !this.race.ents.get(p.id).done;
+    const rate = racing ? SPEED[mv] * RACE.k + RACE.plus : SPEED[mv] * MOVE.k + MOVE.plus, cap = rate * MOVE.holdS;
     const prevT = p.moveT; const dt = Math.min(5, Math.max(0, (now - prevT) / 1000)); p.moveT = now;
     p.budget = Math.min(cap, p.budget + rate * dt);
     if (!p.placed) {
@@ -99,7 +100,7 @@ export class Room {
       p.placed = true;
     }
     const d = R.dist2(p.p, m.p);
-    if (d > p.budget + 0.05 || Math.abs(m.p[2] - p.p[2]) > 40 + d) { p.cheat.speed++; return this.fix(p, 'speed'); }
+    if (d > p.budget + 0.05 || Math.abs(m.p[2] - p.p[2]) > 40 + d) { p.cheat.speed++; if (racing) this.raceFoul(p); return this.fix(p, 'speed'); }
     p.budget -= d;
     const prev = p.p; p.p = [r2(m.p[0]), r2(m.p[1]), r2(m.p[2])];
     if (this.race) this.raceMove(p, prev, p.p, prevT, now);
@@ -284,9 +285,16 @@ export class Room {
       }
     }
   }
+  raceFoul(p) {
+    const C = this.race, e = C.ents.get(p.id); e.pen += RACE.penS; e.fouls = (e.fouls || 0) + 1;
+    if (e.fouls >= RACE.outAfter) {
+      e.done = true; e.out = true; this.ev('*', 'race_out', { id: p.id, why: 'speed' });
+      if ([...C.ents.values()].every((x) => x.done)) this.endRace('done');
+    }
+  }
   endRace(why) {
     const C = this.race; if (!C) return;
-    const order = [...C.ents.entries()].filter(([, e]) => e.done).sort((x, y) => x[1].t - y[1].t).map(([id, e]) => ({ id, t: e.t }));
+    const order = [...C.ents.entries()].filter(([, e]) => e.done && !e.out).sort((x, y) => x[1].t - y[1].t).map(([id, e]) => ({ id, t: e.t }));
     const out = [...C.ents.keys()].filter((id) => !order.some((o) => o.id === id));
     order.forEach((o, i) => { const p = this.players.get(o.id); if (!p) return; if (i === 0 && order.length > 1) { p.jaya++; p.kirti += 2; } this.pay(p, [4, 2, 1][i] || 0, 'race'); });
     this.race = null;

@@ -74,7 +74,9 @@ export const DUELS = {
   wrestle: { arms: ['fists'], en: 'Wrestling', hi: 'मल्लयुद्ध', bare: true },  // bahu-yuddha: bare hands (Sabha Parva)
 };
 export const DUEL = { askS: 20, near: 30, leaveM: 60, leaveS: 10, foulsToLose: 1, adharmaToLose: 3, jaya: 1 };
-export const RACE = { laps: 1, postR: 20, lineHalf: 22, lobbyR: 40, countS: 5, maxS: 300, lobbyS: 20 };
+// in a race the speed is held to the mount's own (k 1.02): a page that keeps going faster is refused, each refusal
+// costs a second and the sixth puts him out (the stewards saw it)
+export const RACE = { laps: 1, postR: 20, lineHalf: 22, lobbyR: 40, countS: 5, maxS: 300, lobbyS: 20, k: 1.02, plus: 0.3, penS: 1, outAfter: 6 };
 export const ARCHERY = { arrows: 5, gapS: 1.2, maxV: 43, lineM: 25, maxS: 120, lobbyS: 20, rings: [[0.12, 10], [0.3, 7], [0.6, 4], [1.0, 1]] };
 export const CONTRACTS = {
   raid: { en: 'Bandit raid', hi: 'दस्यु-आक्रमण', bandits: 3, perPlayer: 1, pay: 6 },
