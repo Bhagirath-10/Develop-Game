@@ -26,7 +26,7 @@ const BODY = 'chars/p_sainik/p_sainik.glb';
 // the bandits: dark coarse cloth, a dull red band (as game/encounters.js dresses its dasyus); a chief in better cloth
 const DASYU = { Uttariya: [0.08, 0.08, 0.08], Dhoti: [0.1, 0.08, 0.05], Sash: [0.3, 0.04, 0.02], Choli: [0.12, 0.07, 0.05] };
 const CHIEF = { Uttariya: [0.32, 0.05, 0.03], Dhoti: [0.2, 0.12, 0.05], Sash: [0.7, 0.45, 0.08], Choli: [0.2, 0.05, 0.03] };
-const DHOTI = [null, [0.72, 0.66, 0.52], [0.5, 0.42, 0.3], [0.62, 0.5, 0.36]];               // undyed cloths: two men of one kingdom are told apart
+const UNDYED = [0.72, 0.66, 0.52], DHOTI = [0.75, 0.1, 0.45, 0.25];                        // how deep his waist-cloth is dyed in his kingdom's colour: two men of one kingdom are told apart
 const COATS = [0, 0x6a4a34, 0xd8c8a8, 0x8a6a50, 0xb0a498];
 const SNAP_M = 6;                        // further than this from where he is said to be: put there at once
 const GESTURE = { namaste: ['namaste', 1.8], bow: ['bow_head', 1.8], well_fought: ['cheer', 2.4], follow: ['beckon', 2.4], wait: ['stop', 2.2], ready: ['vow', 1.8], help: ['wave', 3.2] };
@@ -68,6 +68,9 @@ function lay(rig, obj, p, blade) {
   }
   if (p.blade && blade) applyPose(rig, obj, { blade: p.blade }, { blade });
 }
+// what a name may not lie under: the touch buttons and stick, the Sabha's own boxes and buttons
+const BOXES = '.hc-btn.on, .hc-stick, .sb-chip, .sb-bar.on, .sb-judge.on, .sb-riddle.on, .sb-ask.on, .sb-acts .sb-btn';
+const UPV = new THREE.Vector3(0, 1, 0);
 const hash = (s) => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
 const follow = (dt, rate) => 1 - Math.exp(-dt * rate);
 const el = (cls, parent) => { const e = document.createElement('div'); e.className = cls; parent.appendChild(e); return e; };
@@ -91,6 +94,13 @@ function chariotFor(kingdom, rgb) {
   const o = new THREE.Group(), body = carSrc.body.clone(), wheels = carSrc.wheels.clone(); body.geometry = cars.get(kingdom); o.add(body, wheels, groundPatch(2.3, 2.6)); o.name = 'sabha_chariot';
   return { o, wheels };
 }
+// in the saddle the cloth between his legs lies on the horse's back, not through its belly: what hangs near the middle is
+// lifted to the seat (uSeat: its height in the body's own metres; 0 on foot)
+function astride(rig, m) {
+  rig.seat = rig.seat || { value: 0 }; const u = rig.seat, prev = m.onBeforeCompile, key = m.customProgramCacheKey.bind(m);
+  m.onBeforeCompile = (sh, r) => { prev.call(m, sh, r); sh.uniforms.uSeat = u; sh.vertexShader = 'uniform float uSeat;\n' + sh.vertexShader.replace('#include <skinning_vertex>', '#include <skinning_vertex>\nif (uSeat > 0.0) transformed.y = mix(transformed.y, max(transformed.y, uSeat), 1.0 - smoothstep(0.3, 0.44, abs(transformed.x)));'); };
+  m.customProgramCacheKey = () => key() + '|astride'; m.needsUpdate = true;
+}
 function dye(rig, cloth) {
   const near = [];
   rig.root.traverse((o) => {
@@ -98,7 +108,8 @@ function dye(rig, cloth) {
     for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
       const name = (m.name || '').replace(/_(glb|game)$/, '').replace(/\.\d+$/, ''), c = cloth[name]; if (!c || !m.color) continue;
       m.color.setRGB(c[0], c[1], c[2]); if (m.map) { m.map = null; m.needsUpdate = true; }
-      if (name === 'Uttariya' || name === 'Sash') { near.push(o); m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -2; }
+      if (name === 'Dhoti') astride(rig, m);
+      if (name === 'Uttariya' || name === 'Sash' || name === 'Dhoti') { near.push(o); m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -2; }
     }
   });
   // on a phone a man some steps away is one simple mesh in the first man's colours: his kingdom's cloth stays drawn over it
@@ -142,7 +153,7 @@ class Actor {
     P.S.toScene([this.pos[0], this.pos[1], 0], _v);
     if (!this.gAt || Math.hypot(this.gAt[0] - this.pos[0], this.gAt[1] - this.pos[1]) > 0.12 || (this.gT -= dt) < 0) { this.gAt = [this.pos[0], this.pos[1]]; this.gT = 0.7; const g = P.ground(_v); if (g !== null) this.g = g; }
     // his own height where it makes sense (a jump, a roof, a bridge), else the ground here
-    const H = this.pos[2]; let y = this.g ?? H; if (useH && H && H > y + 0.3) y = H;
+    const H = this.pos[2]; let y = this.g ?? (useH ? H : P.S.state.pos.y); if (useH && H && H > y + 0.3) y = H;
     this.swim = useH && this.g !== undefined && this.g < WATER_Y - 1.15 && H < WATER_Y + 0.4 && s.mv === 'foot'; if (this.swim) y = WATER_Y - 0.62;
     this.y = this.y === null ? y : this.y + (y - this.y) * follow(dt, 18);
     this.obj.position.set(_v.x, this.y, _v.z); this.obj.rotation.y = this.yaw;
@@ -313,12 +324,12 @@ export class SabhaPeople {
     const info = this.net.players.get(id) || { name: '?', kingdom: 'kuru' }, K = R.KINGDOMS.find((k) => k.id === info.kingdom) || R.KINGDOMS[0];
     a = new Actor(this, id, 'sb-tag'); a.kingdom = K.id; a.name = info.name; a.seatK = 0;
     a.tag.style.setProperty('--k', `rgb(${K.a.map((x) => Math.round(Math.min(1, x * 1.15 + 0.08) * 255)).join(',')})`); this.avatars.set(id, a);
-    const c = this.manifest.characters.find((x) => x.glb === BODY) || { colours: {} }, dh = DHOTI[hash(id) % DHOTI.length];
+    const c = this.manifest.characters.find((x) => x.glb === BODY) || { colours: {} }, dk = DHOTI[hash(id) % DHOTI.length], dh = UNDYED.map((x, i) => x + (K.a[i] - x) * dk);
     a.ready = () => {
       // the sword at his hip as the hero wears it: hilt in the scabbard, or the empty scabbard
       const root = a.rig.root, k = 1 / Math.max(1e-3, root.scale.x); a.sheath = scabbards().map((g) => { const m = new THREE.Mesh(g, sheathMat); m.name = 'weapon_scabbard'; m.castShadow = !this.phone; m.position.set(0.17 * k, (0.98 + a.rig.footY) * k, 0.02 * k); m.rotation.set(0.25, 0, -0.35); m.scale.setScalar(k); root.add(m); return m; });
     };
-    a.load(BODY, c.colours, { Uttariya: K.a, Sash: K.b, ...(dh ? { Dhoti: dh } : {}) });
+    a.load(BODY, c.colours, { Uttariya: K.a, Sash: K.b, Dhoti: dh });
     this.g.hud.setBlip('sabha:p:' + id, { pos: { x: 0, y: 0 }, kind: 'ally' });
     return a;
   }
@@ -338,7 +349,7 @@ export class SabhaPeople {
 
     // ---- what is in his hand
     const w = last.dr && !down && !mv && WEAPONS[last.w] && last.w !== 'fists' ? last.w : mv === 'horse' && last.dr && last.w !== 'fists' ? last.w : '', arms = w && w !== 'bow' ? w : '';
-    a.hold(a.kneelK > 0.3 ? '' : arms); if (a.sheath) { a.sheath[0].visible = arms !== 'sword' && !a.swim; a.sheath[1].visible = arms === 'sword' && !a.swim; } for (const m of a.bow) m.visible = !(arms === 'spear' || arms === 'mace') && !a.swim;
+    a.hold(a.kneelK > 0.3 ? '' : arms); if (a.sheath) { a.sheath[0].visible = arms !== 'sword' && !a.swim; a.sheath[1].visible = arms === 'sword' && !a.swim; if (mv === 'horse') for (const m of a.sheath) m.visible = false; } for (const m of a.bow) m.visible = !(arms === 'spear' || arms === 'mace') && !a.swim;
 
     // ---- his strike as he says it (the hero's own names and times)
     const at = last.at || '', W = WEAPONS[last.w] && last.dr ? WEAPONS[last.w] : WEAPONS.fists;
@@ -365,8 +376,8 @@ export class SabhaPeople {
     else if (clip === 'bow_draw' || clip === 'bow_hold' || clip === 'bow_release') want = null;
     else if (last.dr && arms && a.speed < 4.5) want = MOVES[W.ready];
     else if (S.bout && S.bout.foe === id && last.w === 'fists' && a.speed < 3) want = MOVES.readyFists;
-    let seatY = 0;
-    if (mv === 'horse') { const H = a.mount.height; seatY = H * 0.6 - a.rig.height * 0.53 + (a.speed > 2.5 ? Math.abs(Math.sin(a.t * (a.speed > 6 ? 9 : 11))) * 0.035 : 0); want = { ...(want || MOVES.ride), legs: MOVES.ride.legs }; }
+    let seatY = 0; if (a.rig.seat) a.rig.seat.value = mv === 'horse' ? a.rig.footY + a.rig.height * 0.47 : 0;
+    if (mv === 'horse') { const H = a.mount.height; seatY = H * 0.6 - a.rig.height * 0.53 + 0.06 + (a.speed > 2.5 ? Math.abs(Math.sin(a.t * (a.speed > 6 ? 9 : 11))) * 0.035 : 0); want = { ...(want || MOVES.ride), legs: MOVES.ride.legs }; }
     else if (mv === 'chariot') { seatY = CHARIOT.deck + 0.04; want = want || { ...MOVES.drive, legs: [0.16, -0.94, 0.3, 0.1, -0.98, -0.18, 0.7] }; }
     if (mv) { seatY *= ease(a.seatK); a.obj.rotation.set(-a.mount.pitch * 0.6, a.yaw, 0, 'YXZ'); } else a.obj.rotation.set(0, a.yaw, 0, 'YXZ');
     // standing near me he looks at me; in a bout at his foe
@@ -447,7 +458,8 @@ export class SabhaPeople {
     if (!armed && !d.lay) { const m = (d.lay = makeProp(d.arms)); if (m) { m.userData.flame && (m.userData.flame.visible = false); m.position.set(0.55, 0.045, 0.55); m.rotation.set(Math.PI / 2, 0, 0.9); d.obj.add(m); } }
     if (armed && d.lay) { d.lay.removeFromParent(); d.lay = null; }
     if ((st === 'bound') !== !!d.rope) { if (d.rope) { d.rope.removeFromParent(); d.rope = null; } else { d.rope = ropeMesh(); d.body.add(d.rope); } }
-    if (d.rope) d.rope.position.set(0, 1.15 * d.rig.height / 1.75, 0.075), d.rope.rotation.x = 0.2;
+    // (round the breast, wherever he leans)
+    if (d.rope) { const B = d.rig.bones, lo = B['DEF-spine.002'] || B['DEF-spine.003'], hi = B['DEF-spine.004'] || B['DEF-spine.005']; if (lo && hi) { lo.getWorldPosition(_p0); hi.getWorldPosition(_p1); d.body.worldToLocal(_p0); d.body.worldToLocal(_p1); _p2.subVectors(_p1, _p0).normalize(); d.rope.position.copy(_p0).lerp(_p1, 0.45).addScaledVector(_p2, -0.075); d.rope.position.z += 0.02; d.rope.quaternion.setFromUnitVectors(UPV, _p2); } }
     // ---- his blow by the server's clock, not 120 ms behind: drawn back from actT, held, and down at the moment it lands,
     // so that what the player sees is what his dodge or guard is judged by
     d.flinch = Math.max(0, d.flinch - dt); d.stunT = Math.max(0, (d.stunT || 0) - dt);
@@ -475,7 +487,7 @@ export class SabhaPeople {
       list.push({ a, d, k: first ? 0 : 1, x: (_v.x * 0.5 + 0.5) * W, y: (-_v.y * 0.5 + 0.5) * H, op: (first ? 1 : 0.92) * (1 - ease((d - far * 0.65) / (far * 0.35))), sc: Math.max(0.78, Math.min(1, 1.08 - d / 90)) });
     };
     // a hand over his head, wherever it is (in the saddle, on his knees, on the ground), without the bob of his steps
-    const over = (a) => { const b = a.rig && a.rig.bones['DEF-spine.006'], y = b ? Math.max(0.3, b.getWorldPosition(_p0).y - a.obj.position.y) + 0.42 : a.body.position.y + 1.9; a.tagY = a.tagY === undefined || Math.abs(a.tagY - y) > 1.2 ? y : a.tagY + (y - a.tagY) * follow(dt, 7); return a.tagY; };
+    const over = (a) => { const b = a.rig && a.rig.bones['DEF-spine.006'], y = b ? Math.max(0.3, b.getWorldPosition(_p0).y - a.obj.position.y) + 0.36 : a.body.position.y + 1.9; a.tagY = a.tagY === undefined || Math.abs(a.tagY - y) > 1.2 ? y : a.tagY + (y - a.tagY) * follow(dt, 7); return a.tagY; };
     for (const a of this.avatars.values()) {
       if (a.sayT > 0) a.sayT -= dt; const down = a.last && a.last.st === 'down' && S.work, isFoe = foe === a.id; a.text(a.name, a.sayT > 0 ? a.say : down ? (hi ? 'उठाओ' : 'Raise him') : ''); a.tag.classList.toggle('foe', isFoe); a.tag.classList.toggle('down', !!down);
       add(a, over(a), isFoe ? 90 : 60, isFoe);
@@ -483,10 +495,12 @@ export class SabhaPeople {
     for (const d of this.dasyus.values()) if (d.st === 'yielded') { d.text(hi ? 'बाँधो' : 'Bind', ''); add(d, over(d), 16, false); } else this.hide(d);
     // the nearest keeps its place, the others move up out of its way
     list.sort((p, q) => p.k - q.k || p.d - q.d); const put = [];
+    // the buttons and boxes of the screen, looked at three times a second: a name that would lie under one is left out
+    if ((this.boxT = (this.boxT || 0) - dt) <= 0) { this.boxT = 0.33; this.boxes = list.length ? [...document.querySelectorAll(BOXES)].map((e) => e.getBoundingClientRect()).filter((r) => r.width > 4 && r.height > 4) : []; }
     for (const t of list) {
       const e = t.a.tag; if (t.a.boxFor !== t.a.tagText) { t.a.boxFor = t.a.tagText; t.a.tagW = e.offsetWidth || 60; t.a.tagH = e.offsetHeight || 16; } const w = t.a.tagW * t.sc, h = t.a.tagH * t.sc; let y = t.y, hit = true;
       for (let n = 0; n < 8 && hit; n++) { hit = false; for (const q of put) if (Math.abs(q.x - t.x) < (q.w + w) / 2 + 4 && y > q.y - q.h - 2 && y - h < q.y + 2) { y = q.y - q.h - 3; hit = true; } }
-      if (t.y - y > 70 || y - h < 0) { this.hide(t.a); continue; }          // a whole crowd in one place: the furthest names wait
+      if (t.y - y > 70 || y - h < 0 || this.boxes.some((r) => t.x + w / 2 > r.left && t.x - w / 2 < r.right && y > r.top && y - h < r.bottom)) { this.hide(t.a); continue; }          // a whole crowd in one place: the furthest names wait
       t.a.lift = t.a.lift === undefined ? 0 : t.a.lift; t.a.lift += (y - t.y - t.a.lift) * follow(dt, 14); put.push({ x: t.x, y, w, h });
       e.style.visibility = ''; e.style.opacity = t.op.toFixed(2); e.style.transform = `translate(${t.x.toFixed(1)}px, ${(t.y + t.a.lift).toFixed(1)}px) translate(-50%, -100%) scale(${t.sc.toFixed(2)})`;
     }
