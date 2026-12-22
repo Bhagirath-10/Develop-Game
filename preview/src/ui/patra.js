@@ -23,7 +23,10 @@ const _p = new THREE.Vector3();
 const TABS = ['msgs', 'contacts', 'tasks'];
 const MEET_H = 0.8;              // a muhurta (48 minutes) of game time: 72 s of free play (campaign.js: an hour is 90 s)
 const MEET_WAIT_H = 3;           // the friend waits this long at the place, then goes home
-const GAP_S = 6;                 // seconds between two letters
+// seconds between two letters (doc 21 E2: several can fall due at once, at a new chapter): one each 3 minutes; the first
+// after a mission passed or of a new chapter comes at once (the story's own news), the rest also wait for the world's
+// one clock of offers (game/comings.js)
+const GAP_S = 180;
 // a palm leaf: a long strip with the two string holes
 export const LEAF_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9.2C2 7.6 3 6.5 4.6 6.5h14.8C21 6.5 22 7.6 22 9.2v5.6c0 1.6-1 2.7-2.6 2.7H4.6C3 17.5 2 16.4 2 14.8z"/><circle cx="6.5" cy="12" r="1"/><circle cx="17.5" cy="12" r="1"/><path d="M9 10.3h6M9 13.7h6"/></svg>';
 
@@ -154,14 +157,17 @@ export class Patra {
     const list = this.due(); if (!list.length) return null;
     if (this.prime) { this.prime = false; for (const L of list) this.st.skipped.push(L.id); return null; }
     const now = performance.now() / 1000;
-    if (!force && (!this.quiet() || now - this.lastAt < GAP_S)) return null;
+    if (g.bus && this.busOn !== g.bus) { this.busOn = g.bus; g.bus.on('MissionEnded', (e) => { if (e && e.passed) this.beat = true; }); }
+    const news = this.beat || (this.lastCh != null && g.progress.chapter !== this.lastCh);
+    if (!force && (!this.quiet() || (!news && now - this.lastAt < GAP_S) || (!news && g.offers && !g.offers.may('letter')))) return null;
     return this.deliver(list[0]);
   }
   deliver(L) {
     const s = this.storyNow();
     let v = -1; (L.alt || []).some((a, i) => { let ok = false; try { ok = !!a.when(s); } catch { ok = false; } if (ok) v = i; return ok; });
     const rec = { id: L.id, v, read: false, ch: s.ch };
-    this.st.got.push(rec); this.lastAt = performance.now() / 1000;
+    this.st.got.push(rec); this.lastAt = performance.now() / 1000; this.beat = false; this.lastCh = s.ch;
+    if (this.g.offers) this.g.offers.took('letter');
     const who = this.w('n_' + this.view(rec).from);
     this.g.hud.toast(this.w('runner_brings', { who }), 4);
     this.lastToast = this.w('runner_brings', { who });

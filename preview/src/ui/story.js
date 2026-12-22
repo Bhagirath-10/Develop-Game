@@ -50,17 +50,20 @@ export class ColdOpen {
     const runTo = g.onGround(g.free(gate.clone().addScaledVector(inward, 1.4), 2, 0.4));
     // (the man who runs out comes after the fight: shot())
     // the camp burning beyond the gate: soft glows (additive sprites, no light)
+    // (the phone adds the glows on the finished picture, without the desktop's tone curve after: a third of the light, or
+    // they burn out to one flat yellow cloud)
+    const dim = g.c.looks && g.c.looks.T.phone ? 0.3 : 1;
     const tex = glowTexture();
     const fire = new THREE.Group(); fire.name = 'cold_open_fire';
     for (let k = 0; k < 9; k++) {
-      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: k % 3 ? 0xff6a1a : 0xffb347, transparent: true, opacity: k > 5 ? 0.35 : 0.6, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: k % 3 ? 0xff6a1a : 0xffb347, transparent: true, opacity: (k > 5 ? 0.35 : 0.6) * dim, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
       const p = gate.clone().addScaledVector(inward, 34 + k * 9).addScaledVector(side, ((k * 37) % 9) * 5 - 20); p.y = (g.ground(p) ?? p.y) + 15 + (k % 3) * 5 + (k > 5 ? 12 : 0);    // over the wall: the glow of the camp on the night sky
       s.position.copy(p); const sc = (k > 5 ? 34 : 18) + (k % 4) * 6; s.scale.set(sc, sc * 0.8, 1); s.userData.base = sc; s.userData.ph = k * 1.7;
       fire.add(s);
     }
     // and nearer: burning tent cloth and spilled embers between the gate and the hero, low on the ground
     for (let k = 0; k < 5; k++) {
-      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: flameTexture(), color: 0xffffff, transparent: true, opacity: 0.9, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: flameTexture(), color: 0xffffff, transparent: true, opacity: dim < 1 ? 0.55 : 0.9, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
       const sc = 1.1 + (k % 3) * 0.35;
       const p = gate.clone().addScaledVector(inward, 9 + k * 4.5).addScaledVector(side, (k % 2 ? 1 : -1) * (5 + k * 1.6)); p.y = (g.ground(p) ?? p.y) + sc * 0.95;
       s.position.copy(p); s.scale.set(sc, sc * 2, 1); s.userData.base = sc; s.userData.ph = k * 2.3; s.userData.low = true;
@@ -153,17 +156,22 @@ export class ColdOpen {
     return true;
   }
 }
-// a flame: hot at the foot, tongues going up (a small canvas, made once)
+// a flame: tongues that taper to a point, hot at the foot (a small canvas, made once; it was four soft ellipses, and five
+// of them in the field looked like paper lanterns hanging in the air)
 let flameTex = null;
 function flameTexture() {
   if (flameTex) return flameTex;
   const c = document.createElement('canvas'); c.width = 64; c.height = 128; const x = c.getContext('2d');
   x.globalCompositeOperation = 'lighter';
-  for (const [cx, w, h, a] of [[32, 26, 120, 0.55], [24, 14, 80, 0.45], [41, 13, 92, 0.45], [32, 12, 60, 0.8]]) {
-    const gr = x.createRadialGradient(cx, 112, 2, cx, 112, h);
-    gr.addColorStop(0, `rgba(255,236,170,${a})`); gr.addColorStop(0.25, `rgba(255,150,40,${a * 0.85})`); gr.addColorStop(0.7, `rgba(220,60,10,${a * 0.35})`); gr.addColorStop(1, 'rgba(160,30,0,0)');
-    x.fillStyle = gr; x.beginPath(); x.ellipse(cx, 120 - h / 2, w, h / 2, 0, 0, Math.PI * 2); x.fill();
+  // [foot x, half width, tip x, height, alpha]
+  for (const [fx, w, tx, h, a] of [[32, 23, 35, 118, 0.42], [21, 12, 12, 74, 0.42], [44, 12, 53, 86, 0.42], [31, 13, 27, 82, 0.6], [35, 8, 38, 50, 0.7]]) {
+    const top = 126 - h, gr = x.createLinearGradient(0, 126, 0, top);
+    gr.addColorStop(0, `rgba(255,214,130,${a})`); gr.addColorStop(0.3, `rgba(255,140,36,${a * 0.9})`); gr.addColorStop(0.75, `rgba(214,56,10,${a * 0.5})`); gr.addColorStop(1, 'rgba(150,26,0,0)');
+    x.fillStyle = gr; x.filter = 'blur(1.5px)';
+    x.beginPath(); x.moveTo(fx - w * 0.6, 125); x.bezierCurveTo(fx - w * 1.35, 126 - h * 0.35, tx - w * 0.2, 126 - h * 0.55, tx, top);
+    x.bezierCurveTo(tx + w * 0.15, 126 - h * 0.6, fx + w * 1.35, 126 - h * 0.35, fx + w * 0.6, 125); x.closePath(); x.fill();
   }
+  x.filter = 'none'; x.globalCompositeOperation = 'source-over';
   flameTex = new THREE.CanvasTexture(c); flameTex.colorSpace = THREE.SRGBColorSpace; return flameTex;
 }
 let glowTex = null;
