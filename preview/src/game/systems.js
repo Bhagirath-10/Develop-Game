@@ -457,24 +457,25 @@ export class MissionWorld {
     if (!v) { const e = c.cleanup.find((x) => x.kind === 'prop' && VEHICLE.test(x.model || '')); if (e) v = e.localId; }
     if (!v) v = 'chariot';
     if (this.vehicle !== v) {
-      this.vehicle = v; const on = () => { if (this.vehicle === v) this.g.bus.emit('PlayerVehicleChanged', { vehicle: v }); };
-      if (P(d, 'cart') === true) this.takeCart(v).then(on, on); else on();
+      this.vehicle = v; if (P(d, 'cart') === true) this.takeCart(v);
+      this.g.bus.emit('PlayerVehicleChanged', { vehicle: v });
     }
     this.gap('systems', 'vehicle', 'no driving or riding: drive_chariot puts the player on the vehicle, which moves with him');
   }
   // params.cart: he drives the village's slow bullock cart, not a chariot (player/rides.js puts a taken cart under him the
   // same way).  His own chariot waits; it is his again when the mission is over and he has stepped down
-  async takeCart(v) {
-    const g = this.g, m = g.c.heroControls && g.c.heroControls.mount; if (!m || this.ox) return;
-    const have = g.world.animals && g.world.animals.src && g.world.animals.src.get('bullock');
-    const src = have ? have.g : await new Promise((ok, fail) => gltfLoader().load(g.c.base + 'animals/bullock.glb', ok, undefined, fail));
-    if (this.vehicle !== v || this.ox) return;
+  takeCart(v) {
+    const g = this.g, m = g.c.heroControls && g.c.heroControls.mount; if (!m) return;
     if (m.riding) m.dismount(true);
-    const C = makeChariot(true), horses = [makeHorse(src), makeHorse(src)];
-    horses.forEach((b, i) => { C.g.add(b.o); b.o.position.set((i ? 1 : -1) * 0.56, 0, CHARIOT.horseZ + 0.1 - b.minZ); });
-    this.ox = { C, own: m.chariot }; m.driving = false; if (m.chariot) m.chariot.state = 'waiting';
+    if (this.ox) { if (!m.driving && m.chariot && m.chariot.C === this.ox.C) { m.chariot.pos.copy(g.state.pos); m.chariot.yaw = g.state.yaw; } return; }      // it stands where he is, also after a retry
+    const C = makeChariot(true), horses = []; this.ox = { C, own: m.chariot }; m.driving = false; if (m.chariot) m.chariot.state = 'waiting';
     m.chariot = { C, horses, pos: g.state.pos.clone(), yaw: g.state.yaw, speed: 0, state: 'waiting', vehicleId: v, wheelA: 0, speeds: OX_SPEED };
     C.g.position.copy(m.chariot.pos); C.g.rotation.y = m.chariot.yaw; m.scene.add(C.g);
+    // the two bullocks are harnessed as soon as their model is there
+    const have = g.world.animals && g.world.animals.src && g.world.animals.src.get('bullock');
+    (have ? Promise.resolve(have.g) : new Promise((ok, fail) => gltfLoader().load(g.c.base + 'animals/bullock.glb', ok, undefined, fail))).then((src) => {
+      for (const x of [-0.56, 0.56]) { const b = makeHorse(src); b.o.position.set(x, 0, CHARIOT.horseZ + 0.1 - b.minZ); C.g.add(b.o); horses.push(b); }
+    }).catch(() => this.g.hub.log('no bullock model'));
   }
   leaveCart() {
     const m = this.g.c.heroControls.mount; if (m.driving) return;
