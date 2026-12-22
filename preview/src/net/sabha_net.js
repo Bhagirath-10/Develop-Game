@@ -1,0 +1,126 @@
+// The page's side of the Sabha's connection (server/sabha, docs/design/19-multiplayer.md): a WebSocket, the room's
+// messages, the server's clock, and each other player's recent places for drawing him smoothly 120 ms in the past
+// (interpolation; a little past the last one when a snapshot is late).  No game code here: sabha_play.js uses it.
+import { PROTO, cleanCode } from '../../../server/sabha/rules.js';
+
+const KEEP = 24;                    // snapshots kept per player
+export const BEHIND_MS = 120;        // how far in the past the others are drawn
+const EXTRA_MS = 250;               // at most this far past the last snapshot (then they stand)
+
+export function serverUrl(input, loc = typeof location !== 'undefined' ? location : null) {
+  let s = String(input || '').trim();
+  if (!s) {
+    if (!loc || !/^https?:$/.test(loc.protocol) || /androidplatform\.net$/.test(loc.hostname)) return '';
+    return `${loc.protocol === 'https:' ? 'wss' : 'ws'}://${loc.host}/sabha`;
+  }
+  if (/^https?:\/\//i.test(s)) s = s.replace(/^http/i, 'ws');
+  if (!/^wss?:\/\//i.test(s)) s = 'ws://' + s;
+  try { const u = new URL(s); if (u.pathname === '/' || !u.pathname) u.pathname = '/sabha'; return u.toString().replace(/\/$/, ''); } catch { return ''; }
+}
+
+export class SabhaNet {
+  constructor() {
+    this.ws = null; this.state = 'off';          // off | connecting | open | room
+    this.id = null; this.code = null; this.players = new Map(); this.venues = null; this.dev = false;
+    this.handlers = new Map(); this.buf = new Map(); this.bandits = new Map(); this.thing = null;
+    this.offset = null; this.rtt = null; this.pingT = 0; this.hour = 8; this.ack = 0; this.lastSnap = 0; this.snaps = 0;
+    this.sent = 0; this.recv = 0; this.log = [];
+  }
+  on(e, fn) { if (!this.handlers.has(e)) this.handlers.set(e, []); this.handlers.get(e).push(fn); }
+  emit(e, x) { for (const fn of [...(this.handlers.get(e) || [])]) { try { fn(x); } catch (err) { console.error(err); } } }
+  now() { return Date.now(); }
+  serverNow() { return this.now() + (this.offset || 0); }
+
+  connect(url) {
+    this.close();
+    return new Promise((ok, fail) => {
+      let ws;
+      try { ws = new WebSocket(url); } catch (e) { fail(e); return; }
+      this.ws = ws; this.state = 'connecting'; this.url = url;
+      const t = setTimeout(() => { if (this.state === 'connecting') { try { ws.close(); } catch { /* gone */ } fail(new Error('timeout')); } }, 8000);
+      ws.onopen = () => { clearTimeout(t); this.state = 'open'; this.ping(); ok(); };
+      ws.onerror = () => { clearTimeout(t); if (this.state === 'connecting') fail(new Error('offline')); };
+      ws.onclose = (e) => { clearTimeout(t); const was = this.state; this.state = 'off'; this.ws = null; if (was === 'room' || was === 'open') this.emit('closed', { code: e.code, reason: e.reason }); this.reset(); };
+      ws.onmessage = (e) => { this.recv++; let m; try { m = JSON.parse(e.data); } catch { return; } this.message(m); };
+    });
+  }
+  reset() { this.id = null; this.code = null; this.owner = null; this.players.clear(); this.buf.clear(); this.bandits.clear(); this.thing = null; }
+  close() { if (this.ws) { try { this.ws.close(1000, 'bye'); } catch { /* gone */ } } this.ws = null; this.state = 'off'; this.reset(); }
+  send(m) { if (!this.ws || this.ws.readyState !== 1) return false; this.ws.send(JSON.stringify(m)); this.sent++; return true; }
+  ping() { this.pingT = this.now(); this.send({ t: 'ping', c: this.pingT }); }
+
+  // make or join a room: resolves with the welcome, rejects with the server's reason
+  enter(kind, { name, kingdom, code, token }) {
+    return new Promise((ok, fail) => {
+      const done = (m) => { this.off('welcome', done); this.off('no', bad); ok(m); };
+      const bad = (m) => { if (m.ref !== kind) return; this.off('welcome', done); this.off('no', bad); fail(new Error(m.why)); };
+      this.on('welcome', done); this.on('no', bad);
+      this.send(kind === 'make' ? { t: 'make', name, kingdom, proto: PROTO } : kind === 'rejoin' ? { t: 'rejoin', code: cleanCode(code), token, proto: PROTO } : { t: 'join', code: cleanCode(code), name, kingdom, proto: PROTO });
+    });
+  }
+  off(e, fn) { const l = this.handlers.get(e); if (l) { const i = l.indexOf(fn); if (i >= 0) l.splice(i, 1); } }
+
+  message(m) {
+    switch (m.t) {
+      case 'pong': {
+        const t = this.now(), rtt = t - m.c;
+        if (rtt >= 0 && (this.rtt === null || rtt <= this.rtt * 1.5)) {
+          const off = m.s - (m.c + rtt / 2);
+          this.offset = this.offset === null ? off : this.offset + (off - this.offset) * 0.3;
+          this.rtt = this.rtt === null ? rtt : this.rtt + (rtt - this.rtt) * 0.3;
+        }
+        return;
+      }
+      case 'welcome':
+        this.state = 'room'; this.id = m.id; this.code = m.code; this.venues = m.venues; this.dev = !!m.dev; this.hour = m.hour; this.token = m.token || this.token; this.owner = m.owner;
+        if (this.offset === null) this.offset = m.now - this.now();
+        this.players.clear(); for (const p of m.players) this.players.set(p.id, { ...p });
+        break;
+      case 'snap': this.snap(m); break;
+      case 'ev':
+        if (m.e === 'joined') this.players.set(m.id, { id: m.id, name: m.name, kingdom: m.kingdom, jaya: 0 });
+        if (m.e === 'left' || m.e === 'away') { this.players.delete(m.id); this.buf.delete(m.id); }
+        if (m.e === 'back') this.players.set(m.id, { id: m.id, name: m.name, kingdom: m.kingdom, jaya: 0 });
+        if (m.e === 'owner') this.owner = m.id;
+        this.log.push(m.e); if (this.log.length > 200) this.log.shift();
+        break;
+      default: break;
+    }
+    this.emit(m.t, m);
+    if (m.t === 'ev') this.emit('ev:' + m.e, m);
+  }
+  snap(m) {
+    const t = m.now - (this.offset || 0);      // when it was, on this page's clock
+    this.hour = m.hour; this.ack = m.ack; this.lastSnap = this.now(); this.snaps++;
+    for (const r of m.ps) {
+      const [id, E, N, H, yaw, mv, w, dr, bk, hp, st, at] = r;
+      if (!this.buf.has(id)) this.buf.set(id, []);
+      const b = this.buf.get(id); b.push({ t, p: [E, N, H], yaw, mv, w, dr: !!dr, bk: !!bk, hp, st, at });
+      if (b.length > KEEP) b.shift();
+    }
+    const seen = new Set();
+    for (const r of m.bs || []) {
+      const [id, E, N, H, yaw, hp, st, hitT] = r; seen.add(id);
+      if (!this.bandits.has(id)) this.bandits.set(id, { id, buf: [] });
+      const b = this.bandits.get(id); b.hp = hp; b.st = st; b.hitT = hitT; b.buf.push({ t, p: [E, N, H], yaw }); if (b.buf.length > KEEP) b.buf.shift();
+    }
+    for (const id of [...this.bandits.keys()]) if (!seen.has(id)) this.bandits.delete(id);
+    this.thing = m.th ? { p: [m.th[0], m.th[1]], hp: m.th[2], kind: m.th[3] } : null;
+  }
+  // where someone is to be drawn now: between the two snapshots round (now - BEHIND_MS)
+  sample(list, at = this.now() - BEHIND_MS) {
+    if (!list || !list.length) return null;
+    let i = list.length - 1;
+    while (i > 0 && list[i - 1].t > at) i--;
+    const b = list[i], a = i > 0 ? list[i - 1] : null;
+    if (!a || at >= b.t) {
+      // past the last one: a little on along its way, then he stands
+      if (a && at > b.t && at - b.t < EXTRA_MS && b.t > a.t) { const k = (at - b.t) / (b.t - a.t); return { ...b, p: lerp3(b.p, b.p.map((x, j) => x + (x - a.p[j]) * k), 1), yaw: b.yaw }; }
+      return b;
+    }
+    const k = Math.max(0, Math.min(1, (at - a.t) / Math.max(1, b.t - a.t)));
+    return { ...b, p: lerp3(a.p, b.p, k), yaw: lerpAngle(a.yaw, b.yaw, k) };
+  }
+}
+const lerp3 = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+function lerpAngle(a, b, k) { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return a + d * k; }

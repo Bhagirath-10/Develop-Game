@@ -1,0 +1,12 @@
+{
+ "preview_run": "50937060077",
+ "tests": [
+  {
+   "name": "multi-move-bout-cheat",
+   "file": "test_multi.mjs",
+   "env": {
+    "MULTI_PARTS": "move,bout,cheat"
+   }
+  }
+ ]
+}

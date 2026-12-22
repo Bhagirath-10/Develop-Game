@@ -61,6 +61,10 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
         s.setCacheMode(WebSettings.LOAD_NO_CACHE);
+        // "Play together" (docs/design/19-multiplayer.md): the page (https, from the APK) may open a WebSocket to a Sabha
+        // server on the home Wi-Fi or a phone's hotspot, which has no certificate (ws://). Only a WebSocket can go out:
+        // every page, script or file from another host is still blocked in shouldInterceptRequest below.
+        s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
         // every page is the game's own, from the APK: no Safe Browsing look-ups (they start a service and check each
         // navigation, for nothing here)
         s.setSafeBrowsingEnabled(false);
