@@ -239,7 +239,7 @@
           "id": "catch_boy",
           "type": "follow",
           "hud": { "key": "m.ch04w.o.boy", "en": "Kanaka's boy runs to the front! Catch him", "hi": "कनक का लड़का आगे भागा! पकड़ो" },
-          "target": "boy",
+          "target": "obj_boy",
           "location": "loc_hastinapura_palace_gate",
           "radius_m": 10,
           "params": { "catch_m": 3, "lost_flag": "ch04.boy_got_close" }

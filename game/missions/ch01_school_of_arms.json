@@ -201,7 +201,7 @@
           "id": "beat_bullies",
           "type": "defeat",
           "hud": { "key": "m.ch01.o.shove", "en": "Knock both bullies down (2)", "hi": "दोनों गुंडों को गिराइए (2)" },
-          "target": "gossip",
+          "target": "obj_gossip",
           "count": 2,
           "params": { "group": ["gossip", "bully"], "non_lethal": true }
         }

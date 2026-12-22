@@ -148,7 +148,7 @@
           "id": "catch_colt",
           "type": "follow",
           "hud": { "key": "m.ch02r.o.colt", "en": "Catch the loose colt", "hi": "छूटे बछेड़े को पकड़िए" },
-          "target": "colt",
+          "target": "obj_colt",
           "location": "loc_market_lane",
           "radius_m": 10,
           "params": { "catch_m": 3, "lost_flag": "ch02_reins.colt_lost" }

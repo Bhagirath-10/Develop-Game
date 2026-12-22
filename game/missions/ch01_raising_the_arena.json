@@ -207,7 +207,7 @@
           "id": "catch_cutter",
           "type": "follow",
           "hud": { "key": "m.ch01a.o.cutter", "en": "The rope was cut! Catch that man", "hi": "रस्सी काटी गई! उस आदमी को पकड़िए" },
-          "target": "cutter",
+          "target": "obj_cutter",
           "location": "loc_suta_quarter",
           "radius_m": 8,
           "params": { "catch_m": 3, "lost_flag": "ch01_arena.cutter_lost" }

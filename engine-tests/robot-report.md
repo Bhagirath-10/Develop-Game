@@ -69,14 +69,14 @@ None found.
 | ch05_the_kings_camp | story | passed | the_herald | v0 passed (outcome shared_well) in 176 s, 8 stages — other plays: v1 passed |
 | ch05_the_potters_guests | story | passed | report | v0 passed (outcome kept_the_door) in 149 s, 8 stages — other plays: v1 passed |
 | ch05_word_of_the_bride | story | passed | the_hall | v0 passed (outcome secret_kept) in 196 s, 8 stages — other plays: v1 passed |
-| ch06_a_bride_comes_to_hastinapura | story | passed | rooms | v0 passed (outcome plain) in 46 s, 3 stages — other plays: v1 passed; v2 passed |
-| ch06_colts_for_the_race | story | passed | cool_down | v0 passed (outcome plain) in 50 s, 4 stages — other plays: v1 passed; v2 passed |
-| ch06_measuring_the_city | story | passed | report | v0 passed (outcome kept_boundary) in 154 s, 8 stages — other plays: v1 passed |
-| ch06_picket_at_the_fire | story | passed | report | v0 passed (outcome spared) in 320 s, 8 stages — other plays: v1 passed |
+| ch06_a_bride_comes_to_hastinapura | story | passed | rooms | v0 passed (outcome plain) in 58 s, 4 stages — other plays: v1 passed; v2 passed |
+| ch06_colts_for_the_race | story | passed | cool_down | v0 passed (outcome plain) in 54 s, 5 stages — other plays: v1 passed; v2 passed |
+| ch06_measuring_the_city | story | passed | report | v0 passed (outcome kept_boundary) in 160 s, 9 stages — other plays: v1 passed |
+| ch06_picket_at_the_fire | story | passed | report | v0 passed (outcome spared) in 370 s, 9 stages — other plays: v1 passed |
 | ch06_prep_dugouts_for_the_nagas | prep | passed | the_ford | v0 passed (outcome done) in 12 s, 2 stages |
-| ch06_race_of_the_new_city | story | passed | the_report | v0 passed (outcome told_true) in 126 s, 6 stages — other plays: v1 passed |
-| ch06_the_half_kingdom | story | passed | report | v0 passed (outcome gold_weighed) in 144 s, 6 stages — other plays: v1 passed; v2 passed |
-| ch06_warn_the_naga_village | story | passed | nila_asks | v0 passed (outcome gap_kept) in 158 s, 7 stages — other plays: v1 passed |
+| ch06_race_of_the_new_city | story | passed | the_report | v0 passed (outcome told_true) in 166 s, 7 stages — other plays: v1 passed |
+| ch06_the_half_kingdom | story | passed | report | v0 passed (outcome gold_weighed) in 146 s, 6 stages — other plays: v1 passed; v2 passed |
+| ch06_warn_the_naga_village | story | passed | nila_asks | v0 passed (outcome gap_kept) in 158 s, 8 stages — other plays: v1 passed |
 | ch07_deed_captive_kings | deed | passed | freedom | v0 passed (outcome clean_hands) in 302 s, 10 stages — other plays: v1 passed |
 | ch07_deed_captive_kings_scout | deed | passed | choose_way | v0 passed (outcome planned) in 158 s, 6 stages — other plays: v1 passed |
 | ch07_gifts_for_the_hall | story | passed | report | v0 passed (outcome told_all) in 152 s, 8 stages — other plays: v1 passed |
@@ -273,8 +273,8 @@ Look at them when a mission behaves differently in the game.
 - **ch01_ekalavya**: escort lead_princes: 'npc_arjuna' has no walk_to task; robot led it to loc_ekalavya_ground (assumed it follows the player)
 - **ch01_iron_for_the_smith**: escort cart_to_lane: 'obj_iron_cart' has no walk_to task; robot led it to loc_market_lane (assumed it follows the player)
 - **ch01_raising_the_arena**: collect grab_ropes: target 'obj_pole_rope' is not spawned by the mission; picked up as a world-tagged group
-- **ch01_teacher_in_the_river**: escort save_bather: 'npc_a_bather' has no walk_to task; robot led it to loc_hastina_steps (assumed it follows the player); escort save_swept: 'swept' has no walk_to task; robot led it to loc_hastina_steps (assumed it follows the player)
-- **ch02_crowd_guard**: escort bring_child: 'child' has no walk_to task; robot led it to loc_arena_stands (assumed it follows the player)
+- **ch01_teacher_in_the_river**: escort save_bather: 'npc_a_bather' has no walk_to task; robot led it to loc_hastina_steps (assumed it follows the player); escort save_swept: 'obj_swept' has no walk_to task; robot led it to loc_hastina_steps (assumed it follows the player)
+- **ch02_crowd_guard**: escort bring_child: 'obj_child' has no walk_to task; robot led it to loc_arena_stands (assumed it follows the player)
 - **ch02_karnas_challenge**: escort bring_father: 'npc_adhiratha' has no walk_to task; robot led it to loc_arena (assumed it follows the player)
 - **ch03_karnas_charge**: follow follow_karna: 'npc_karna' has no walk_to task; robot led it to loc_kampilya_gate (assumed it follows the player)
 - **ch03_march_of_the_levy**: escort escort_carts: 'obj_grain_carts' has no walk_to task; robot led it to loc_doab_waystation (assumed it follows the player); defeat drive_off: count 4 is more than the 1 spawned 'obj_panchala_scouts'; robot assumed the world sends more of them; escort reach_camp: 'obj_grain_carts' has no walk_to task; robot led it to loc_levy_camp (assumed it follows the player)
@@ -285,7 +285,7 @@ Look at them when a mission behaves differently in the game.
 - **ch04_escort_to_varanavata**: escort escort: 'obj_pandava_carts' has no walk_to task; robot led it to loc_hindon_ford (assumed it follows the player); escort through_crowd: 'obj_pandava_carts' has no walk_to task; robot led it to loc_lac_house (assumed it follows the player)
 - **ch04_the_cart_for_baka**: escort to_forest: 'obj_baka_cart' has no walk_to task; robot led it to loc_baka_lair (assumed it follows the player)
 - **ch04_words_in_a_strange_tongue**: follow follow_cart: 'obj_kunti_cart' has no walk_to task; robot led it to loc_great_banyan_kuru (assumed it follows the player)
-- **ch05_the_bow_contest**: defeat break_line: count 4 is more than the 1 spawned 'obj_panchala_guards'; robot assumed the world sends more of them; escort save_boy: 'lost_boy' has no walk_to task; robot led it to loc_field_east_gate (assumed it follows the player); escort lead_out: 'npc_a_priest' has no walk_to task; robot led it to loc_field_east_gate (assumed it follows the player)
+- **ch05_the_bow_contest**: defeat break_line: count 4 is more than the 1 spawned 'obj_panchala_guards'; robot assumed the world sends more of them; escort save_boy: 'obj_lost_boy' has no walk_to task; robot led it to loc_field_east_gate (assumed it follows the player); escort lead_out: 'npc_a_priest' has no walk_to task; robot led it to loc_field_east_gate (assumed it follows the player)
 - **ch05_the_kings_camp**: escort escort: 'obj_gift_cart_1' has no walk_to task; robot led it to loc_kings_camp_kampilya (assumed it follows the player)
 - **ch06_colts_for_the_race**: escort lead_colts: 'npc_s_ashvapala' has no walk_to task; robot led it to loc_arena_road_start (assumed it follows the player)
 - **ch06_measuring_the_city**: escort escort_column: 'obj_settler_carts' has no walk_to task; robot led it to loc_hindon_ford (assumed it follows the player); defeat drive_off_robbers: count 5 is more than the 1 spawned 'obj_ford_bandits'; robot assumed the world sends more of them

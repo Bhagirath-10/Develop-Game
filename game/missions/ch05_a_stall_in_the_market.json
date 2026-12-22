@@ -281,7 +281,7 @@
           "id": "catch_cutpurse",
           "type": "follow",
           "hud": { "key": "m.ch05s.o.cutpurse", "en": "A boy cut your purse! Catch him", "hi": "एक लड़का बटुआ काट ले गया! पकड़ो" },
-          "target": "cutpurse",
+          "target": "obj_cutpurse",
           "location": "loc_kampilya_streets",
           "radius_m": 8,
           "params": { "catch_m": 3, "lost_flag": "ch05.sm_purse_lost" }

@@ -125,7 +125,7 @@
           "id": "catch_page",
           "type": "follow",
           "hud": { "key": "m.ch01r.o.page", "en": "Catch the boy with the cloth", "hi": "कपड़ा ले भागे लड़के को पकड़िए" },
-          "target": "page",
+          "target": "obj_page",
           "location": "loc_hastina_ferry",
           "radius_m": 8,
           "params": { "catch_m": 3, "lost_flag": "ch01r.cloth_lost" }
@@ -193,7 +193,7 @@
           "id": "save_swept",
           "type": "escort",
           "hud": { "key": "m.ch01r.o.second", "en": "Pull the second man out", "hi": "दूसरे आदमी को बाहर खींचिए" },
-          "target": "swept",
+          "target": "obj_swept",
           "location": "loc_hastina_steps",
           "radius_m": 5
         }

@@ -258,7 +258,7 @@
           "id": "catch_madra",
           "type": "follow",
           "hud": { "key": "m.ch05f.o.thief", "en": "A Madra groom runs with your fodder! Catch him", "hi": "मद्र का साईस चारा लेकर भागा! पकड़ो" },
-          "target": "madra_groom",
+          "target": "obj_madra_groom",
           "location": "loc_kings_camp_kampilya",
           "radius_m": 10,
           "params": { "catch_m": 3, "lost_flag": "ch05.fk_fodder_lost" }

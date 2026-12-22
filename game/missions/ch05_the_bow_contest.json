@@ -482,7 +482,7 @@
           "id": "save_boy",
           "type": "escort",
           "hud": { "key": "m.ch05b.o.boy", "en": "The crowd breaks! Get the boy to the east gate", "hi": "भीड़ टूटी! लड़के को पूर्वी द्वार ले जाओ" },
-          "target": "lost_boy",
+          "target": "obj_lost_boy",
           "location": "loc_field_east_gate",
           "radius_m": 8,
           "params": { "max_gap_m": 15 }

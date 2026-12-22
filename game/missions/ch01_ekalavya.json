@@ -142,14 +142,14 @@
           "id": "guard_dog",
           "type": "defend",
           "hud": { "key": "m.ch01e.o.boar", "en": "Keep the boar off the dog", "hi": "सूअर को कुत्ते से दूर रखिए" },
-          "target": "dog",
+          "target": "obj_dog",
           "time_limit_s": 30
         },
         {
           "id": "turn_boar",
           "type": "defeat",
           "hud": { "key": "m.ch01e.o.turn_boar", "en": "Optional: drive the boar off", "hi": "वैकल्पिक: सूअर को भगाइए" },
-          "target": "boar",
+          "target": "obj_boar",
           "count": 1,
           "optional": true,
           "params": { "non_lethal": true }

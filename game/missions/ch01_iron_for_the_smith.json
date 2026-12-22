@@ -118,7 +118,7 @@
           "id": "catch_cart_boy",
           "type": "defeat",
           "hud": { "key": "m.ch01i.o.cart_boy", "en": "Optional: catch the boy at the cart", "hi": "वैकल्पिक: गाड़ी वाले लड़के को पकड़िए" },
-          "target": "cart_boy",
+          "target": "obj_cart_boy",
           "count": 1,
           "optional": true,
           "params": { "non_lethal": true }

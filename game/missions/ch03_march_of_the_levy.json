@@ -247,7 +247,7 @@
           "id": "catch_torch",
           "type": "follow",
           "hud": { "key": "m.ch03m.o.torch", "en": "A porter waves a torch! Catch him", "hi": "एक कुली मशाल हिला रहा है! पकड़ो" },
-          "target": "torchman",
+          "target": "obj_torchman",
           "location": "loc_doab_grama_2",
           "radius_m": 10,
           "params": { "catch_m": 3, "lost_flag": "ch03.torch_signal_seen" }

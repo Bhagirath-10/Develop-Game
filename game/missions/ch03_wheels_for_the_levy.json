@@ -234,7 +234,7 @@
           "id": "catch_snatcher",
           "type": "follow",
           "hud": { "key": "m.ch03w.o.snatch", "en": "A groom took the wheel! Catch him", "hi": "एक साईस पहिया ले भागा! पकड़ो" },
-          "target": "snatcher",
+          "target": "obj_snatcher",
           "location": "loc_market_lane",
           "radius_m": 8,
           "params": { "catch_m": 3, "lost_flag": "ch03.wheel_lost" }

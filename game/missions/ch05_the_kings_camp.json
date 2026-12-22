@@ -203,7 +203,7 @@
           "id": "catch_ox",
           "type": "follow",
           "hud": { "key": "m.ch05c.o.ox", "en": "An ox bolts off the raft! Catch him", "hi": "एक बैल बेड़े से भागा! पकड़ो" },
-          "target": "ox",
+          "target": "obj_ox",
           "location": "loc_ganga_grama_s",
           "radius_m": 10,
           "params": { "catch_m": 3, "lost_flag": "ch05.kc_ox_lost" }

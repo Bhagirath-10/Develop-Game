@@ -416,7 +416,7 @@
           "id": "catch_tail",
           "type": "follow",
           "hud": { "key": "m.ch04e.o.tail", "en": "Purochana's man saw you! Catch him", "hi": "पुरोचन के आदमी ने देख लिया! पकड़ो" },
-          "target": "tail",
+          "target": "obj_tail",
           "location": "loc_purochana_post",
           "radius_m": 8,
           "params": { "catch_m": 3, "lost_flag": "ch04.tail_reached_purochana" }

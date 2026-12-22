@@ -105,7 +105,7 @@
           "id": "bring_child",
           "type": "escort",
           "hud": { "key": "m.ch02g.o.child", "en": "Take the lost child to his mother", "hi": "खोए बच्चे को उसकी माँ तक ले जाइए" },
-          "target": "child",
+          "target": "obj_child",
           "location": "loc_arena_stands",
           "radius_m": 6,
           "params": { "max_gap_m": 12, "crowd_density": "high" }

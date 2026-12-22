@@ -282,7 +282,7 @@
             "en": "The rider saw you! Stop him before Shakuni's door",
             "hi": "सवार ने देख लिया! शकुनि के द्वार से पहले रोको"
           },
-          "target": "kanaka_rider",
+          "target": "obj_kanaka_rider",
           "location": "loc_shakuni_house",
           "radius_m": 8,
           "params": { "catch_m": 3, "lost_flag": "ch04.rider_reached_shakuni" }
