@@ -468,3 +468,70 @@ export class Herd {
     this.scare(x, z, 1); return 'hurt';
   }
 }
+
+// ================================================================ small birds: a flock is one mind
+// how: ground (peck, hop, look), up (they take off together and come down somewhere else or leave), soar (vultures
+// turning high over a battlefield or a dead animal), pass (a flock that crosses the sky)
+export const FLOCKS = {
+  egret: { n: [3, 6], size: 0.4, neck: 1, leg: 0.8, v: 7, beat: 9, amp: 0.75, space: 3.2, notice: [3, 9, 15, 32], body: [0.86, 0.85, 0.8], tip: [0.8, 0.79, 0.74], warm: 1, hours: [5.7, 18.5], call: null },
+  myna: { n: [5, 9], size: 0.15, neck: 0.3, leg: 0.5, v: 9, beat: 21, amp: 0.95, space: 1.5, notice: [2.5, 7, 13, 28], body: [0.1, 0.055, 0.035], tip: [0.03, 0.025, 0.022], warm: 1, hours: [5.8, 18.4], call: 'mynah' },
+  parakeet: { n: [6, 11], size: 0.17, neck: 0.1, leg: 0, v: 13, beat: 24, amp: 0.8, space: 1.6, notice: [0, 0, 0, 0], body: [0.13, 0.36, 0.05], tip: [0.05, 0.22, 0.12], warm: 1, hours: [6, 18.3], call: 'wild_parakeet' },
+  vulture: { n: [4, 7], size: 0.72, neck: 0.35, leg: 0.3, v: 8, beat: 5, amp: 0.4, space: 12, notice: [0, 0, 0, 0], body: [0.1, 0.075, 0.055], tip: [0.035, 0.03, 0.028], warm: 0, hours: [7, 17.8], call: null },
+};
+export class Flock {
+  constructor(kind, how, x, y, z, seed, dir = 0) {
+    this.kind = kind; this.F = FLOCKS[kind]; this.how = how; this.r = rng(seed); this.x = x; this.y = y; this.z = z; this.dir = dir; this.t = 0; this.gone = false; this.flights = 0; this.host = null;
+    const r = this.r, F = this.F, n = F.n[0] + Math.floor(r() * (F.n[1] - F.n[0] + 1));
+    this.b = Array.from({ length: n }, (_, i) => {
+      const a = i * 2.4 + r(), d = F.space * Math.sqrt(i + 0.4), b = { ox: Math.cos(a) * d, oz: Math.sin(a) * d, oy: (r() - 0.5) * F.space * 0.8, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, yaw: r() * TAU, shut: how === 'ground' ? 1 : 0, ph: r() * TAU, beat: 0, neck: 1, bank: 0, wait: r() * 5, late: 0, hop: 0, k: 0.9 + r() * 0.2, gy: NaN };
+      b.x = x + b.ox; b.z = z + b.oz; b.y = how === 'ground' ? y : y + b.oy;
+      if (how === 'soar') { b.a = a; b.R = 13 + r() * 16; b.x = x + Math.cos(a) * b.R; b.z = z + Math.sin(a) * b.R; }
+      if (how === 'pass') { const row = Math.ceil(i / 2), side = i % 2 ? 1 : -1; b.ox = -Math.sin(dir) * row * F.space - Math.cos(dir) * row * side * F.space * 0.8; b.oz = -Math.cos(dir) * row * F.space + Math.sin(dir) * row * side * F.space * 0.8; b.x = x + b.ox; b.z = z + b.oz; b.vx = Math.sin(dir) * F.v; b.vz = Math.cos(dir) * F.v; b.yaw = dir; }
+      return b;
+    });
+  }
+  // up and away from fx, fz; to: where they come down again ({ x, y, z }) or null: they leave
+  start(fx, fz, to) {
+    if (this.how !== 'ground') return false;
+    this.how = 'up'; this.t = 0; this.flights++; this.to = to; this.dir = Math.atan2(this.x - fx, this.z - fz) + (this.r() - 0.5) * 0.5; this.host = null;
+    let min = 1e9; for (const b of this.b) { b.late = Math.hypot(b.x - fx, b.z - fz); min = Math.min(min, b.late); } for (const b of this.b) b.late = Math.min(0.7, (b.late - min) * 0.05) + this.r() * 0.2;
+    return true;
+  }
+  update(dt, env) {
+    dt = Math.min(dt, 0.1); this.t += dt; const F = this.F;
+    if (this.how === 'up') {
+      const to = this.to; let tx, tz;
+      if (to) { tx = to.x; tz = to.z; } else { tx = this.x + Math.sin(this.dir) * 60; tz = this.z + Math.cos(this.dir) * 60; }
+      const go = Math.atan2(tx - this.x, tz - this.z), d = Math.hypot(tx - this.x, tz - this.z); this.dir = wrap(this.dir + clamp(wrap(go - this.dir), -0.75 * dt, 0.75 * dt));
+      const v = to && d < 14 ? F.v * Math.max(0.12, d / 14) : F.v; if (this.t > 0.3) { const s = to && d < 9 && d > 0.01 ? 1 : 0, ux = s ? (tx - this.x) / d : Math.sin(this.dir), uz = s ? (tz - this.z) / d : Math.cos(this.dir); this.x += ux * v * dt; this.z += uz * v * dt; }
+      const high = to ? Math.min(11, d * 0.32) + to.y : this.y + 2.6 * dt; this.y = to ? this.y + clamp(high - this.y, -3 * dt, 3.4 * dt) : high;
+      if (to && d < 0.5 && Math.abs(this.y - to.y) < 0.6) { this.how = 'land'; this.t = 0; this.x = to.x; this.y = to.y; this.z = to.z; }
+      if (!to && this.t > 22) this.gone = true;
+    } else if (this.how === 'land') { if (this.t > 3.5) { this.how = 'ground'; this.t = 0; } } else if (this.how === 'pass') { this.x += Math.sin(this.dir) * F.v * dt; this.z += Math.cos(this.dir) * F.v * dt; this.y += Math.sin(this.t * 0.7) * 0.4 * dt; if (this.t > 60) this.gone = true; }
+    for (const b of this.b) {
+      let flap = 1;
+      if (this.how === 'ground' || ((this.how === 'up' && (b.late -= dt) > 0))) {
+        b.shut += (1 - b.shut) * Math.min(1, dt * 9); b.beat *= 0.8; b.bank *= 0.8; b.vx = b.vy = b.vz = 0;
+        b.wait -= dt;
+        if (b.wait <= 0) { b.wait = 0.7 + this.r() * 4; b.act = this.r(); if (b.act > 0.55) { b.hop = 0.3 + this.r() * 0.35; b.yaw = wrap(b.yaw + (this.r() - 0.5) * 2); const nx = b.x + Math.sin(b.yaw) * 1.2, nz = b.z + Math.cos(b.yaw) * 1.2; if (Math.hypot(nx - this.x, nz - this.z) > F.space * 3.4) b.yaw = Math.atan2(this.x - b.x, this.z - b.z); if (!env.free(b.x + Math.sin(b.yaw) * 0.8, b.z + Math.cos(b.yaw) * 0.8, 0.1)) b.hop = 0; b.gy = NaN; } }
+        if (b.hop > 0) { b.hop -= dt; const s = (F.leg > 0.6 ? 0.55 : 0.9) * dt; b.x += Math.sin(b.yaw) * s; b.z += Math.cos(b.yaw) * s; b.gy = NaN; }
+        if (!(b.gy === b.gy)) { const h = env.h(b.x, b.z); b.gy = h === h ? h : this.y; }
+        b.y = b.gy + (b.hop > 0 && F.leg < 0.6 ? Math.abs(Math.sin(b.hop * 22)) * 0.05 : 0);
+        const peck = b.act < 0.4 && b.wait > 0.5; b.neck += ((peck ? -0.75 : F.neck) - b.neck) * Math.min(1, dt * 7);
+        continue;
+      }
+      let tx, ty, tz, vm = F.v * 1.35 * b.k;
+      if (this.how === 'soar') { b.a += (F.v / b.R) * dt; tx = this.x + Math.cos(b.a) * b.R; tz = this.z + Math.sin(b.a) * b.R; ty = this.y + b.oy + Math.sin(this.t * 0.13 + b.ph) * 2.5; flap = Math.sin(this.t * 0.35 + b.ph * 3) > 0.93 ? 1 : 0; } else { tx = this.x + b.ox * (this.how === 'up' && this.to ? 0.8 : 1); tz = this.z + b.oz * (this.how === 'up' && this.to ? 0.8 : 1); ty = this.y + Math.max(this.how === 'up' ? 0.4 : -9, b.oy); }
+      if (this.how === 'land') { if (!(b.gy === b.gy)) { const h = env.h(tx, tz); b.gy = h === h ? h : this.y; } ty = b.gy; } else b.gy = NaN;
+      const dx = tx - b.x, dy = ty - b.y, dz = tz - b.z, soft = this.how === 'land' ? 2.4 : 1.3; let wx = dx * soft, wy = dy * soft, wz = dz * soft; const w = Math.hypot(wx, wz); if (w > vm) { wx *= vm / w; wz *= vm / w; } wy = clamp(wy, -3, 3.6);
+      if (this.how === 'soar') { wx = -Math.sin(b.a) * F.v + dx * 0.5; wz = Math.cos(b.a) * F.v + dz * 0.5; }
+      const k = Math.min(1, dt * (this.how === 'land' ? 5 : 2.6)); b.vx += (wx - b.vx) * k; b.vy += (wy - b.vy) * k; b.vz += (wz - b.vz) * k;
+      b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt;
+      const v = Math.hypot(b.vx, b.vz); let turn = 0; if (v > 0.6) { const dy2 = wrap(Math.atan2(b.vx, b.vz) - b.yaw); turn = clamp(dy2, -4 * dt, 4 * dt); b.yaw = wrap(b.yaw + turn); }
+      b.bank += (clamp(turn / Math.max(dt, 1e-3), -1.2, 1.2) * 0.55 - b.bank) * Math.min(1, dt * 4);
+      const down = this.how === 'land' && Math.abs(b.y - b.gy) < 0.08 && v < 0.8; b.shut += ((down ? 1 : 0) - b.shut) * Math.min(1, dt * 9);
+      b.neck += ((down ? F.neck : 0) - b.neck) * Math.min(1, dt * 5);
+      b.ph2 = (b.ph2 || b.ph) + dt * F.beat * b.k * (b.vy > 0.8 ? 1.25 : 1); b.beat = flap ? Math.sin(b.ph2) * F.amp : b.beat + (0.12 - b.beat) * Math.min(1, dt * 3);
+    }
+  }
+}
