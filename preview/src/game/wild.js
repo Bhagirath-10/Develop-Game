@@ -342,7 +342,7 @@ export class Wild {
   strike(H, m, points, x, z, deadly) {
     if (!deadly && m.hp - points < 1) points = Math.max(0, m.hp - 1); const r = H.hurt(m, points, x, z);
     this.voice(m.S.call, m, 0.9, 7, 1.1); if (r !== 'dead') return r;
-    m.deadAt = this.t; this.note(`killed ${m.id}`); if (m.S.dharma) { const why = /^(cow|bullock|calf)$/.test(m.id) ? 'wild_cow' : 'wild_kill'; this.h.addDharma(m.S.dharma, why); if (this.g.campaign) { this.toastT = -99; this.toast(why, 2.4); } }          // (the story's Dharma line shows only the number)
+    m.deadAt = this.t; this.note(`killed ${m.id}`); if (m.S.dharma) { const why = /^(cow|bullock|calf)$/.test(m.id) ? 'wild_cow' : 'wild_kill'; this.h.addDharma(m.S.dharma, why); if (this.g.campaign) { this.toastT = -99; this.toast(why, 3); } }          // (the story's Dharma line shows only the number)
     this.carcass = { x: m.x, z: m.z, t: this.t, m }; return r;
   }
   addTargets(out) {
