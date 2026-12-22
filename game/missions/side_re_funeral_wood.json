@@ -153,6 +153,99 @@
           "radius_m": 5
         }
       ],
+      "next": "woodseller"
+    },
+    {
+      "id": "woodseller",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "seller",
+          "npc": "npc_x_woodseller",
+          "model": "merchant",
+          "location": "loc_shmashana_woodpile"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "tough",
+          "npc": "npc_x_woodseller_tough",
+          "model": "drunk_carter",
+          "location": "loc_shmashana_woodpile"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "face_seller",
+          "type": "choose",
+          "params": {
+            "conversation": "c_seller"
+          },
+          "hud": {
+            "key": "m.side_re_funeral_wood.o.face_seller",
+            "en": "The woodseller says you stole his wood.",
+            "hi": "लकड़ी वाला कहता है तुमने उसकी लकड़ी चुराई।"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "re.wood.fought",
+            "equals": true
+          },
+          "goto": "tough"
+        },
+        {
+          "goto": "rites"
+        }
+      ]
+    },
+    {
+      "id": "tough",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "tough",
+          "task": "fight_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "seller",
+          "task": "flee"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "beat_tough",
+          "type": "defeat",
+          "target": "npc_x_woodseller_tough",
+          "count": 1,
+          "params": {
+            "nonlethal": true
+          },
+          "hud": {
+            "key": "m.side_re_funeral_wood.o.beat_tough",
+            "en": "Put his man down. Not near the pyre.",
+            "hi": "उसके आदमी को गिराओ। चिता के पास नहीं।"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "tough_dead",
+          "when": {
+            "type": "npc_dead",
+            "npc": "npc_x_woodseller_tough"
+          },
+          "reason": {
+            "key": "m.side_re_funeral_wood.f.tough_dead",
+            "en": "Blood on the burning ground, at a funeral.",
+            "hi": "अंत्येष्टि में श्मशान पर ख़ून।"
+          }
+        }
+      ],
       "next": "rites"
     },
     {
@@ -243,6 +336,86 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_seller",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_woodseller",
+          "mood": "angry",
+          "text": {
+            "key": "d.side_re_funeral_wood.c_seller.1",
+            "en": "That stack is mine! Pay, or my man takes it back.",
+            "hi": "वह ढेर मेरा है! दाम दो, या मेरा आदमी वापस ले जाएगा।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "shame",
+          "text": {
+            "key": "d.side_re_funeral_wood.c_seller.choice.shame",
+            "en": "You sold this boy wet wood at his father's pyre. Give back his money.",
+            "hi": "तुमने इसके पिता की चिता पर गीली लकड़ी बेची। इसका पैसा लौटाओ।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "re.wood.shamed",
+              "value": true
+            },
+            {
+              "do": "add_standing",
+              "org": "city",
+              "amount": 1
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 10
+            }
+          ]
+        },
+        {
+          "id": "pay",
+          "text": {
+            "key": "d.side_re_funeral_wood.c_seller.choice.pay",
+            "en": "(Pay him for the dry wood.)",
+            "hi": "(सूखी लकड़ी का दाम दे दो।)"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "re.wood.paid",
+              "value": true
+            },
+            {
+              "do": "add_nishka",
+              "amount": -0.3
+            },
+            {
+              "do": "add_dharma",
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "id": "fight",
+          "text": {
+            "key": "d.side_re_funeral_wood.c_seller.choice.fight",
+            "en": "Send your man, then.",
+            "hi": "तो अपने आदमी को भेजो।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "re.wood.fought",
+              "value": true
+            }
+          ]
+        }
+      ]
     }
   ],
   "medals": [
@@ -274,10 +447,23 @@
         "type": "objective_done",
         "objective": "bring"
       }
+    },
+    {
+      "id": "shamed",
+      "text": {
+        "key": "m.side_re_funeral_wood.medal.shamed",
+        "en": "Make the woodseller give the son his money back.",
+        "hi": "लकड़ी वाले से बेटे का पैसा लौटवाओ।"
+      },
+      "check": {
+        "type": "flag",
+        "flag": "re.wood.shamed",
+        "equals": true
+      }
     }
   ],
   "rewards": {
-    "xp": 30,
+    "xp": 45,
     "dharma": 3,
     "skill_xp": {
       "bala": 15
@@ -312,6 +498,17 @@
     {
       "kind": "design",
       "note": "Places: new loc_hastina_shmashana = the cremation ground of Hastinapura (poi hastina_shmashana); new loc_shmashana_woodpile = a woodpile 60 m from it by the road."
+    },
+    {
+      "kind": "design",
+      "note": "Wave 8 twist: the cheating woodseller returns with a hired man; shame him, pay, or fight."
     }
-  ]
+  ],
+  "fail_tips": {
+    "tough_dead": {
+      "key": "m.side_re_funeral_wood.tip.tough_dead",
+      "en": "Fists only at a funeral.",
+      "hi": "अंत्येष्टि में केवल मुक्के।"
+    }
+  }
 }
