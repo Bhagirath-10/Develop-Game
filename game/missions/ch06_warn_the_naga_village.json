@@ -310,7 +310,7 @@
           "hud": {
             "key": "m.ch06_warn_the_naga_village.o.speak_elder",
             "en": "Speak to the village elder.",
-            "hi": "गाँव के बुज़ुर्ग से बात करो।"
+            "hi": "गाँव के वृद्ध से बात करो।"
           },
           "target": "npc_a_naga",
           "location": "loc_naga_village",
@@ -974,7 +974,7 @@
           "text": {
             "key": "d.ch06_warn_the_naga_village.c_secret.2",
             "en": "Now listen. Tomorrow they will put pickets round the burning. If the captains learn of this gap by the pool, it will be closed, and the next ones will not get out. Say nothing.",
-            "hi": "अब सुनो। कल वे जलते वन के चारों ओर पहरे बिठाएँगे। अगर सरदारों को ताल वाले इस रास्ते का पता चला, तो वह बंद कर दिया जाएगा, और अगले लोग नहीं निकल पाएँगे। कुछ मत कहना।"
+            "hi": "अब सुनो। कल वे जलते वन के चारों ओर पहरे बिठाएँगे। अगर नायकों को ताल वाले इस रास्ते का पता चला, तो वह बंद कर दिया जाएगा, और अगले लोग नहीं निकल पाएँगे। कुछ मत कहना।"
           }
         }
       ],
@@ -1009,7 +1009,7 @@
           "text": {
             "key": "d.ch06_warn_the_naga_village.c_secret.choice.report",
             "en": "I am a soldier of the city, Nila. I will have to tell the captain.",
-            "hi": "मैं नगर का सैनिक हूँ, नीला। मुझे सरदार को बताना पड़ेगा।"
+            "hi": "मैं नगर का सैनिक हूँ, नीला। मुझे नायक को बताना पड़ेगा।"
           },
           "effects": [
             {
@@ -1145,7 +1145,7 @@
         {
           "speaker": "npc_o_nila",
           "mood": "afraid",
-          "text": { "key": "d.ch06n.boy.1", "en": "Kalu! Come back! The fire is that way!", "hi": "कालू! लौट आ! आग उधर है!" }
+          "text": { "key": "d.ch06n.boy.1", "en": "Mani! Come back! The fire is that way!", "hi": "मणि! लौट आ! आग उधर है!" }
         }
       ]
     },

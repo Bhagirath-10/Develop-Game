@@ -296,7 +296,7 @@
           "hud": {
             "key": "m.side_w_nishada_boy.o.answer",
             "en": "Huntsmen of a Kuru lord step out of the trees.",
-            "hi": "एक कुरु सरदार के शिकारी पेड़ों से निकल आते हैं।"
+            "hi": "एक कुरु सामंत के शिकारी पेड़ों से निकल आते हैं।"
           },
           "params": {
             "conversation": "c_huntsmen"
@@ -855,7 +855,7 @@
           "text": {
             "key": "d.side_w_nishada_boy.c_home.1",
             "en": "Shabara says a Kuru soldier taught him, and stood between him and the lord's men.",
-            "hi": "शबर कहता है एक कुरु सैनिक ने उसे सिखाया, और सरदार के आदमियों और उसके बीच खड़ा रहा।"
+            "hi": "शबर कहता है एक कुरु सैनिक ने उसे सिखाया, और सामंत के आदमियों और उसके बीच खड़ा रहा।"
           }
         },
         {

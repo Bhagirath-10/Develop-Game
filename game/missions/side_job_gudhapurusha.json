@@ -181,7 +181,7 @@
           "hud": {
             "key": "m.side_job_gudhapurusha.o.sura",
             "en": "Listen behind the sura house, where the retainers drink.",
-            "hi": "सुरा-घर के पीछे सुनो, जहाँ सरदारों के आदमी पीते हैं।"
+            "hi": "सुरा-घर के पीछे सुनो, जहाँ सामंतों के आदमी पीते हैं।"
           },
           "location": "loc_hastinapura_sura_house",
           "radius_m": 6,

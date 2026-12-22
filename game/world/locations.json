@@ -475,8 +475,8 @@
   {
    "id": "loc_bhishma_division_slot_k",
    "name": {
-    "en": "Sainik's slot in Bhishma's division",
-    "hi": "भीष्म की सेना में स्थान"
+    "en": "Sainik's place in Bhishma's division",
+    "hi": "भीष्म की सेना में सैनिक का स्थान"
    },
    "at": {
     "settlement": "kaurava_camp"
@@ -823,7 +823,7 @@
    "id": "loc_ditch_drain",
    "name": {
     "en": "Old drain under the ditch",
-    "hi": "खाई के नीचे की नाली"
+    "hi": "खाई के नीचे की पुरानी नाली"
    },
    "at": {
     "settlement": "pandava_camp"
@@ -864,7 +864,7 @@
    "id": "loc_doab_relay",
    "name": {
     "en": "Courier relay station of the Doab",
-    "hi": "दोआब की डाक-चौकी"
+    "hi": "दोआब का दूत-पड़ाव"
    },
    "at": {
     "poi": "doab_relay"
@@ -1058,7 +1058,7 @@
    "id": "loc_dwaraka_causeway",
    "name": {
     "en": "Low quarter and causeway",
-    "hi": "निचला मोहल्ला और सेतु"
+    "hi": "निचली बस्ती और सेतु"
    },
    "at": {
     "poi": "sea_gate"
@@ -1099,8 +1099,8 @@
   {
    "id": "loc_dwaraka_west_arrival",
    "name": {
-    "en": "Arrival at Dwaraka from the west road",
-    "hi": "द्वारका आगमन"
+    "en": "Dwaraka, from the west road",
+    "hi": "पश्चिमी मार्ग से द्वारका"
    },
    "at": {
     "poi": "west_arrival"
@@ -1278,7 +1278,7 @@
    "id": "loc_field_arrow_carts_k",
    "name": {
     "en": "Kaurava arrow carts",
-    "hi": "कौरवों के बाण-रथ"
+    "hi": "कौरवों की बाण-गाड़ियाँ"
    },
    "at": {
     "settlement": "kaurava_camp"
@@ -1292,7 +1292,7 @@
    "id": "loc_field_arrow_carts_p",
    "name": {
     "en": "Pandava arrow carts",
-    "hi": "पांडवों के बाण-रथ"
+    "hi": "पांडवों की बाण-गाड़ियाँ"
    },
    "at": {
     "settlement": "pandava_camp"
@@ -1432,7 +1432,7 @@
    "id": "loc_gandhara_horse_k",
    "name": {
     "en": "Gandhara horse",
-    "hi": "गांधार अश्वसेना"
+    "hi": "गांधार के घुड़सवार"
    },
    "at": {
     "settlement": "kaurava_camp"
@@ -1776,7 +1776,7 @@
    "id": "loc_hall_crystal_floor",
    "name": {
     "en": "The crystal floor",
-    "hi": "स्फटिक का फर्श"
+    "hi": "स्फटिक का फ़र्श"
    },
    "at": {
     "poi": "maya_sabha"
@@ -1790,7 +1790,7 @@
    "id": "loc_hall_lotus_pool",
    "name": {
     "en": "Lotus pool that seems a floor",
-    "hi": "कमल-ताल जो फर्श लगता है"
+    "hi": "कमल-ताल जो फ़र्श लगता है"
    },
    "at": {
     "poi": "maya_sabha"
@@ -1958,7 +1958,7 @@
    "id": "loc_hastinapura_sura_house",
    "name": {
     "en": "Sura house of the market quarter",
-    "hi": "मदिरालय"
+    "hi": "बाज़ार का सुरा-घर"
    },
    "at": {
     "settlement": "hastinapura"
@@ -2110,7 +2110,7 @@
    "id": "loc_ip_race_line",
    "name": {
     "en": "Race line before the moat gate",
-    "hi": "दौड़ की रेखा"
+    "hi": "खाई-द्वार के आगे दौड़ की रेखा"
    },
    "at": {
     "poi": "ip_moat"
@@ -2372,8 +2372,8 @@
   {
    "id": "loc_karna_krishna_halt",
    "name": {
-    "en": "Milestone where Krishna's chariot stops",
-    "hi": "मील का पत्थर"
+    "en": "Where Krishna's chariot stops",
+    "hi": "जहाँ श्रीकृष्ण का रथ रुकता है"
    },
    "at": {
     "settlement": "varanavata"
@@ -3250,7 +3250,7 @@
    "id": "loc_naga_horse_p",
    "name": {
     "en": "Naga horse of Iravan",
-    "hi": "इरावान की नाग-अश्वसेना"
+    "hi": "इरावान के नाग घुड़सवार"
    },
    "at": {
     "settlement": "pandava_camp"
@@ -3514,7 +3514,7 @@
    "id": "loc_pashupati_festival",
    "name": {
     "en": "Festival ground of Varanavata",
-    "hi": "उत्सव का मैदान"
+    "hi": "वारणावत का उत्सव-मैदान"
    },
    "at": {
     "poi": "pashupati_festival"
@@ -3765,7 +3765,7 @@
    "id": "loc_relay_station_kj",
    "name": {
     "en": "Courier relay of Kurujangala",
-    "hi": "कुरुजांगल की डाक-चौकी"
+    "hi": "कुरुजांगल का दूत-पड़ाव"
    },
    "at": {
     "poi": "relay_station_kj"
@@ -4291,7 +4291,7 @@
    "id": "loc_suta_quarter",
    "name": {
     "en": "Sutas' quarter",
-    "hi": "सूतों का मोहल्ला"
+    "hi": "सूतों की बस्ती"
    },
    "at": {
     "settlement": "hastinapura"
@@ -4457,7 +4457,7 @@
    "id": "loc_upaplavya_parade_ground",
    "name": {
     "en": "Drill ground of Upaplavya",
-    "hi": "उपप्लव्य का कवायद-मैदान"
+    "hi": "उपप्लव्य का अभ्यास-मैदान"
    },
    "at": {
     "settlement": "upaplavya"
@@ -4723,7 +4723,7 @@
    "id": "loc_virata_sura_house",
    "name": {
     "en": "Sura house by the horse market",
-    "hi": "घोड़ा-मंडी के पास मदिरालय"
+    "hi": "घोड़ों के बाज़ार का सुरा-घर"
    },
    "at": {
     "settlement": "viratanagara"
@@ -4821,7 +4821,7 @@
    "id": "loc_west_road_relay",
    "name": {
     "en": "Relay station on the west road",
-    "hi": "पश्चिमी मार्ग की डाक-चौकी"
+    "hi": "पश्चिमी मार्ग का दूत-पड़ाव"
    },
    "at": {
     "poi": "west_gate"

@@ -395,7 +395,7 @@
           "reason": {
             "key": "m.ch06_picket_at_the_fire.f.family_seen",
             "en": "Another picket saw you lead them out, and the captain's men took them.",
-            "hi": "दूसरे पहरे ने तुम्हें उन्हें बाहर ले जाते देख लिया, और सरदार के लोग उन्हें ले गए।"
+            "hi": "दूसरे पहरे ने तुम्हें उन्हें बाहर ले जाते देख लिया, और नायक के लोग उन्हें ले गए।"
           }
         }
       ],
@@ -788,7 +788,7 @@
           "text": {
             "key": "d.ch06_picket_at_the_fire.c_family.choice.obey",
             "en": "Captain! Here!",
-            "hi": "सरदार! यहाँ!"
+            "hi": "नायक! यहाँ!"
           },
           "effects": [
             {
