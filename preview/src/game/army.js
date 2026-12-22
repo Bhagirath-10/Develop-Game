@@ -148,6 +148,7 @@ export class Army {
     // the ring where a volley will fall (only while it is coming)
     this.ring = new THREE.Mesh(new THREE.RingGeometry(3.1, 3.5, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xd23a1c, transparent: true, opacity: 0.7, depthWrite: false }));
     this.ring.visible = false; this.ring.name = 'army_volley_ring'; this.g.root.add(this.ring);
+    this.makeFx();
     this.layout();
     this.bar();
     if (this.meshes.elephant) { if (this.eleph.model) this.eleph.apply(); else this.eleph.want(); }
@@ -157,6 +158,7 @@ export class Army {
     for (const m of Object.values(this.meshes)) if (m) { this.g.root.remove(m); m.geometry.dispose(); m.material.dispose(); }
     if (this.arrowLines) { this.g.root.remove(this.arrowLines); this.arrowLines.geometry.dispose(); this.arrowLines = null; }
     if (this.ring) { this.g.root.remove(this.ring); this.ring = null; }
+    if (this.fx) { this.g.root.remove(this.fx.pts); this.fx.pts.geometry.dispose(); this.fx = null; }
     this.meshes = {}; this.sides = []; this.on = false; this.state = 'none'; this.volley = null; this.arrows = []; this.seeded = false;
     this.sound(false); if (this.barEl) this.barEl.classList.remove('on');
   }
@@ -184,7 +186,7 @@ export class Army {
   layout(forms) {
     if (!this.on) return;
     const F = this.F = this.frame(); const g = this.g; const r = rng(7 + (this.def.id || '').length * 131);
-    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = V(1, 1, 1), up = V(0, 1, 0), col = new THREE.Color();
+    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = V(1, 1, 1), up = V(0, 1, 0), col = new THREE.Color();      // (sc: set per figure in put)
     const at = { foot: 0, chariot: 0, horse: 0, elephant: 0, banner: 0 };
     this.ranges = { foot: [], chariot: [], horse: [], elephant: [], banner: [] };
     for (const s of this.sides) {
@@ -198,10 +200,16 @@ export class Army {
         const mesh = this.meshes[kind]; if (!mesh) return;
         const i = at[kind]++;
         const p = base.clone().addScaledVector(lt, x).addScaledVector(fw, -d); g.onGround(p);
-        q.setFromAxisAngle(up, yaw + faceOff); m4.compose(p, q, sc); mesh.setMatrixAt(i, m4);
+        // no two alike: a man's height and build, a turn of the body, a gap in the ranks now and then (a man not there),
+        // the cloth of his own house: the side's colour darker or lighter, a few in plain undyed linen
+        const man = kind === 'foot', h = man ? 0.92 + r() * 0.16 : 0.96 + r() * 0.08;
+        if (man && r() < 0.05) sc.set(0, 0, 0); else sc.set(h * (man ? 0.94 + r() * 0.12 : 1), h, h);
+        q.setFromAxisAngle(up, yaw + faceOff + (man ? (r() - 0.5) * 0.35 : 0)); m4.compose(p, q, sc); mesh.setMatrixAt(i, m4);
         const A = mesh.geometry.attributes.aA, Bt = mesh.geometry.attributes.aB;
         A.setXYZW(i, r() * Math.PI * 2, s.i, rank, r()); Bt.setXYZW(i, 0, 0, 0, 0);
-        const v = 0.85 + r() * 0.3; col.copy(tint).multiplyScalar(v); mesh.setColorAt(i, col);
+        const u = r(); if (man && u < 0.08) col.setHex(0xd8ccb0).multiplyScalar(0.85 + r() * 0.2);
+        else { col.copy(tint).multiplyScalar(0.7 + r() * 0.5); col.offsetHSL((r() - 0.5) * 0.04, (r() - 0.5) * 0.2, 0); }
+        mesh.setColorAt(i, col);
       };
       const foot = footSlots(s.form, this.counts.foot[s.i], r);
       const maxD = Math.max(1, ...foot.map((f) => f.d));
@@ -316,9 +324,63 @@ export class Army {
       while (s.fallT >= 1) { s.fallT -= 1; this.fall(s); }
     }
     this.reground();
+    this.updateFx(dt, hero);
+    if (FIGHTING.has(st)) for (const sd of this.sides) { sd.wreckT = (sd.wreckT ?? 20 + Math.random() * 20) - dt; if (sd.wreckT <= 0) { sd.wreckT = 25 + Math.random() * 25; this.wreck(sd); } }
     this.updateVolleys(dt, hero);
     this.sound(FIGHTING.has(st) || st === 'rout');
     this.drawBar();
+  }
+  // dust over the press and birds wheeling high above the field (the field of the dead: vultures): one draw of soft points
+  makeFx() {
+    const N = this.fxN = { dust: RQ.phone ? 28 : 56, birds: RQ.phone ? 12 : 22 }; const n = N.dust + N.birds;
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+    geo.setAttribute('aSize', new THREE.BufferAttribute(new Float32Array(n), 1));
+    geo.setAttribute('aCol', new THREE.BufferAttribute(new Float32Array(n * 4), 4));
+    const mat = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false,
+      vertexShader: 'attribute float aSize; attribute vec4 aCol; varying vec4 vCol; void main(){ vCol = aCol; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_PointSize = aSize * 320.0 / max(1.0, -mv.z); gl_Position = projectionMatrix * mv; }',
+      fragmentShader: 'varying vec4 vCol; void main(){ vec2 c = gl_PointCoord - 0.5; float d = length(c); if (d > 0.5) discard; float a = vCol.a * (vCol.a < 0.95 ? smoothstep(0.5, 0.0, d) : 1.0); gl_FragColor = vec4(vCol.rgb, a); }',
+    });
+    const pts = new THREE.Points(geo, mat); pts.frustumCulled = false; pts.name = 'army_dust_birds'; pts.visible = false; this.g.root.add(pts);
+    this.fx = { pts, dust: [], birds: [] };
+    for (let i = 0; i < N.dust; i++) this.fx.dust.push({ p: V(), life: -Math.random() * 6, T: 5 + Math.random() * 4 });
+    for (let i = 0; i < N.birds; i++) this.fx.birds.push({ a: Math.random() * 6.28, r: 25 + Math.random() * 45, h: 28 + Math.random() * 20, w: (0.12 + Math.random() * 0.1) * (Math.random() < 0.5 ? 1 : -1) });
+  }
+  updateFx(dt, hero) {
+    const fx = this.fx; if (!fx) return;
+    const st = this.state, F = this.F, fight = FIGHTING.has(st) || st === 'rout' || st === 'advance', birds = fight || st === 'fallen' || st === 'withdraw';
+    fx.pts.visible = fight || birds; if (!fx.pts.visible) return;
+    const pos = fx.pts.geometry.attributes.position.array, size = fx.pts.geometry.attributes.aSize.array, col = fx.pts.geometry.attributes.aCol.array;
+    const line = F.front.clone().addScaledVector(F.fwd, this.lineS ?? F.D / 2).addScaledVector(F.lat, this.latS || 0);
+    let i = 0;
+    for (const d of fx.dust) {
+      d.life += dt;
+      if (d.life > d.T || d.life < 0 && !fight) { d.life = fight ? 0 : -1; d.p.copy(line).addScaledVector(F.lat, (Math.random() - 0.5) * 220).addScaledVector(F.fwd, (Math.random() - 0.5) * 16); d.p.y = (this.g.ground(d.p) ?? d.p.y) + 0.5; }
+      const u = Math.max(0, d.life) / d.T, on = fight && d.life >= 0;
+      pos[i * 3] = d.p.x; pos[i * 3 + 1] = d.p.y + u * 5; pos[i * 3 + 2] = d.p.z;
+      size[i] = on ? 6 + u * 10 : 0; col.set([0.62, 0.52, 0.38, on ? 0.32 * Math.sin(u * Math.PI) : 0], i * 4); i++;
+    }
+    const c0 = this.state === 'fallen' ? hero : line;
+    for (const b of fx.birds) {
+      b.a += b.w * dt; const y = (this.g.ground(c0) ?? c0.y) + b.h + Math.sin(b.a * 3) * 1.5;
+      pos[i * 3] = c0.x + Math.cos(b.a) * b.r; pos[i * 3 + 1] = y; pos[i * 3 + 2] = c0.z + Math.sin(b.a) * b.r;
+      size[i] = birds ? 0.5 : 0; col.set([0.08, 0.07, 0.06, birds ? 1 : 0], i * 4); i++;
+    }
+    for (const k of ['position', 'aSize', 'aCol']) fx.pts.geometry.attributes[k].needsUpdate = true;
+  }
+  // a chariot of the side broken in the press: laid on its side where it is (one now and then while the armies fight)
+  wreck(sd) {
+    const m = this.meshes.chariot; if (!m || !this.ranges.chariot[sd.i]) return;
+    const [i0, n] = this.ranges.chariot[sd.i]; if (!n) return;
+    const Bt = m.geometry.attributes.aB, m4 = new THREE.Matrix4(), p = V(), q = new THREE.Quaternion(), sc = V();
+    for (let t = 0; t < 6; t++) {
+      const i = i0 + Math.floor(Math.random() * n); if (Bt.getX(i) > 0.5) continue;
+      m.getMatrixAt(i, m4); m4.decompose(p, q, sc); p.add(sd.off); p.y = (this.g.ground(p) ?? p.y) + 0.78;      // (on its side: the near wheel on the ground, not in it)
+      if (p.distanceTo(this.g.heroF0()) < 12) continue;
+      q.multiply(new THREE.Quaternion().setFromAxisAngle(V(0, 0, 1), 1.2)); m4.compose(p, q, sc); m.setMatrixAt(i, m4);
+      Bt.setX(i, 1); m.instanceMatrix.addUpdateRange(i * 16, 16); m.instanceMatrix.needsUpdate = true; Bt.addUpdateRange(i * 4, 4); Bt.needsUpdate = true; return;
+    }
   }
   // feet on the ground where the blocks have walked to (the land rolls: a block moved as one would float or sink):
   // a slice of the figures a frame gets the ground's height under where it stands now (one upload range a frame)
