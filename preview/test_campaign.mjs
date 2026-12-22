@@ -165,7 +165,7 @@ async function teaserAndMap(P, name) {
     .then(() => check(`${name}: the next story mission's giver blip appears (ch01_ekalavya, gold)`, true))
     .catch(async () => check(`${name}: the next story mission's giver blip appears (ch01_ekalavya, gold)`, false, await P.cam()));
   const title = await E(() => window.__preview.game._game.text(window.__preview.game._game.campaign.defs.get('ch01_ekalavya').title));
-  await page.waitForFunction((t) => window.__preview.game.campaign().state().teaser === t, title, { timeout: 30000 }).catch(() => {});
+  await page.waitForFunction((t) => window.__preview.game.campaign().state().teaser === t, title, { timeout: 120000 }).catch(() => {});      // (one text at a time, src/game/one_text.js: the town and the first lessons come before it)
   const st = await P.cam();
   check(`${name}: a teaser card names it ("${title}")`, st.teaser === title, st.teaser);
   check(`${name}: the "Next" line points at it`, /Next/.test(st.next_line || ''), st.next_line);
@@ -197,7 +197,10 @@ async function randomEvent(P, name) {
   // the cue and the marker come in the same tick or a frame apart: give the marker a moment on a slow runner
   // (the cue is one of the feed's lines: a level or Dharma line can come after it, so all lines are read)
   const feedAll = () => E(() => [...document.querySelectorAll('.g-feedline')].map((x) => x.textContent).join(' | '));
-  let st0 = await P.cam(); const cue = `${st0.feed || ''} | ${await feedAll()}`;
+  // (one text at a time: the line stands in the queue until the ones before it are gone)
+  let st0 = await P.cam(), cue = `${st0.feed || ''} | ${await feedAll()}`; const t1 = Date.now();
+  while (!/nearby/.test(cue) && Date.now() - t1 < 60000) { await sleep(500); st0 = await P.cam(); cue = `${st0.feed || ''} | ${await feedAll()}`; }
+  console.log(`     the cue was read after ${((Date.now() - t1) / 1000).toFixed(1)} s`);
   for (let i = 0; i < 40 && !st0.blips.some((b) => b.kind === 'event' && b.mission === live.id); i++) { await sleep(500); st0 = await P.cam(); }
   check(`${name}: it shows as a ${live.colour} marker with a cue`, st0.blips.some((b) => b.kind === 'event' && b.mission === live.id) && /nearby/.test(cue), { blips: st0.blips.filter((b) => b.mission), feed: cue });
   await P.shot('07_event_cue', `a random event (${live.id}) comes up: the cue and its ${live.colour} marker`);
@@ -212,8 +215,9 @@ async function randomEvent(P, name) {
   // the pass screen: Continue, as a player would
   await page.waitForSelector('.g-screen.pass [data-action="continue"]', { timeout: 60000 }).then(() => P.tap('.g-screen.pass [data-action="continue"]')).catch(() => {});
   await sleep(1500);
-  const st = await P.cam();
-  const feed = await E(() => [...document.querySelectorAll('.g-feedline')].map((x) => x.textContent));
+  const st = await P.cam(), lines = () => E(() => [...document.querySelectorAll('.g-feedline')].map((x) => x.textContent)); let feed = await lines(); const t2 = Date.now();
+  while (!feed.some((x) => /^\+\d+ Dharma/.test(x)) && Date.now() - t2 < 60000) { await sleep(400); feed = await lines(); }
+  console.log(`     the Dharma line was read after ${((Date.now() - t2) / 1000).toFixed(1)} s`);
   check(`${name}: the event is played to its end (${live.id})`, a.status === 'passed', { status: a.status, why: a.why, fails: a.fails });
   check(`${name}: helping moved Dharma, and the HUD said so`, st.dharma > d0 && st.helped >= 1 && feed.some((x) => /^\+\d+ Dharma/.test(x)), { before: d0, after: st.dharma, feed, helped: st.helped });
   // the feed fades after a few seconds: for the picture, the line it showed is shown again (the same call the campaign made)
