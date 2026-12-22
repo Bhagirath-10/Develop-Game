@@ -1,0 +1,462 @@
+{
+ "started": "2026-12-22T20:27:38.454Z",
+ "runs": {
+  "phone": {
+   "checks": [
+    {
+     "name": "page loaded",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "Settings > Difficulty is Normal by default (yoddha), the fights read it",
+     "ok": true,
+     "detail": {
+      "body": "yoddha",
+      "diff": "normal",
+      "setting": "yoddha"
+     }
+    },
+    {
+     "name": "Easy / Normal / Hard change turns, wind-up, reaction, numbers and damage, not just health",
+     "ok": true,
+     "detail": {
+      "easy": {
+       "attackers": 1,
+       "windup": 1,
+       "react": 0.42,
+       "dmg": 0.6,
+       "maxEngaged": 3,
+       "hp": 0.85
+      },
+      "normal": {
+       "attackers": 2,
+       "windup": 0.72,
+       "react": 0.24,
+       "dmg": 1,
+       "maxEngaged": 5,
+       "hp": 1
+      },
+      "hard": {
+       "attackers": 3,
+       "windup": 0.5,
+       "react": 0.12,
+       "dmg": 1.45,
+       "maxEngaged": 8,
+       "hp": 1.15
+      }
+     }
+    },
+    {
+     "name": "the first who sees the hero calls the others (a shout, then all four come)",
+     "ok": true,
+     "detail": {
+      "calls": 1,
+      "foes": [
+       [
+        "soldier",
+        "approach",
+        true
+       ],
+       [
+        "soldier",
+        "circle",
+        true
+       ],
+       [
+        "bandit",
+        "approach",
+        true
+       ],
+       [
+        "archer",
+        "circle",
+        true
+       ]
+      ]
+     }
+    },
+    {
+     "name": "the band has a leader (the first soldier of three or more), with a flag on his back",
+     "ok": true,
+     "detail": {
+      "id": "test_band_soldier_1",
+      "kind": "soldier",
+      "state": "approach",
+      "hp": 113,
+      "maxHp": 113,
+      "down": false,
+      "fled": false,
+      "engaged": true,
+      "alerted": false,
+      "token": true,
+      "leader": true,
+      "mounted": false,
+      "d": 8.2,
+      "warn": null,
+      "poise": 70,
+      "ang": -169
+     }
+    },
+    {
+     "name": "phone: the sword comes out by itself when the fight starts (owner's decision a)",
+     "ok": true,
+     "detail": {
+      "before": false,
+      "after": true,
+      "weapon": "sword",
+      "autoDrawn": "sword"
+     }
+    },
+    {
+     "name": "phone: no \"Tap the fist: draw your sword\" hint",
+     "ok": true,
+     "detail": "An archer aims. Keep moving, or raise the shield."
+    },
+    {
+     "name": "turns: never more men striking at once than Normal allows (2, 3 when he reels)",
+     "ok": true,
+     "detail": {
+      "maxStrikers": 2,
+      "maxTokens": 3
+     }
+    },
+    {
+     "name": "the waiting men spread round him (flanks): 60 degrees or more apart",
+     "ok": true,
+     "detail": {
+      "flank": 71
+     }
+    },
+    {
+     "name": "a man striking stands at blow range, not on top of him (0.9 m or more)",
+     "ok": true,
+     "detail": {
+      "minD": 1.4
+     }
+    },
+    {
+     "name": "a sign over a man about to strike (gold: light, red: heavy)",
+     "ok": true,
+     "detail": [
+      "lead",
+      "arrow",
+      "light"
+     ]
+    },
+    {
+     "name": "the archer keeps off and looses real arrows",
+     "ok": true,
+     "detail": {
+      "arrows": 1,
+      "hits": 1,
+      "archer": {
+       "id": "test_band_archer_4",
+       "kind": "archer",
+       "state": "aim",
+       "hp": 60,
+       "maxHp": 60,
+       "down": false,
+       "fled": false,
+       "engaged": true,
+       "alerted": true,
+       "token": true,
+       "leader": false,
+       "mounted": false,
+       "d": 14,
+       "warn": "arrow",
+       "poise": 30,
+       "ang": 163
+      }
+     }
+    },
+    {
+     "name": "the blows of the band land on him (prana down) and are written down",
+     "ok": true,
+     "detail": [
+      "blow test_band_bandit_3 light 6",
+      "blow test_band_soldier_1 light 8",
+      "blow test_band_soldier_1 light 8",
+      "blow test_band_soldier_2 light 8"
+     ]
+    },
+    {
+     "name": "phone: a tap of Strike lands on a foe (or he guards it)",
+     "ok": true,
+     "detail": [
+      "hurt",
+      "hit test_band_bandit_3 20 hp 50"
+     ]
+    },
+    {
+     "name": "a blow that lands holds the world a moment (hit-stop)",
+     "ok": true,
+     "detail": {
+      "stops": [
+       0,
+       1
+      ],
+      "log": [
+       "hurt",
+       "hit test_band_bandit_3 20 hp 50"
+      ]
+     }
+    },
+    {
+     "name": "parry: the guard raised just before the blow takes nothing, a gold flash, the foe reels open",
+     "ok": true,
+     "detail": {
+      "took": 0,
+      "state": "stagger",
+      "open": true,
+      "flash": true,
+      "log": [
+       "hit test_band_bandit_3 20 hp 50",
+       "parry"
+      ]
+     }
+    },
+    {
+     "name": "a heavy blow on a held guard: a part of it gets through and costs much breath (roll instead)",
+     "ok": true,
+     "detail": {
+      "took": 6.3,
+      "bala": 22,
+      "log": [
+       "guard_shaken",
+       "blocked"
+      ]
+     }
+    },
+    {
+     "name": "an arrow on the raised shield does nothing",
+     "ok": true,
+     "detail": {
+      "took": 0
+     }
+    },
+    {
+     "name": "a soldier on guard blocks a light cut; a heavy blow breaks his guard",
+     "ok": true,
+     "detail": {
+      "guard": {
+       "lost": 0,
+       "log": "foe_blocked"
+      },
+      "br": {
+       "lost": 27,
+       "log": [
+        "foe_blocked",
+        "guard_break",
+        "hit test_band_soldier_2 27 hp 63",
+        "foe_open"
+       ],
+       "state": "stagger"
+      }
+     }
+    },
+    {
+     "name": "a wounded bandit falls back for a while (\"Fall back!\")",
+     "ok": true,
+     "detail": {
+      "state": "retreat",
+      "say": "Back, back!"
+     }
+    },
+    {
+     "name": "the leader falls: \"Their leader fell. They lose heart.\"",
+     "ok": true,
+     "detail": {
+      "down": true,
+      "toast": "Their leader fell. They lose heart.",
+      "others": [
+       "waver",
+       "flee",
+       "flee"
+      ]
+     }
+    },
+    {
+     "name": "the rest waver or run when their leader falls",
+     "ok": true,
+     "detail": [
+      [
+       "soldier",
+       "gone",
+       false
+      ],
+      [
+       "soldier",
+       "waver",
+       false
+      ],
+      [
+       "bandit",
+       "flee",
+       false
+      ],
+      [
+       "archer",
+       "flee",
+       false
+      ]
+     ]
+    },
+    {
+     "name": "a man who runs away counts as beaten (NpcDown, fled)",
+     "ok": true,
+     "detail": {
+      "seen": 1,
+      "down": true,
+      "fled": true
+     }
+    },
+    {
+     "name": "sneaking, the camp does not see him at 14 m; at 6 m one sees him, shouts, and the other comes",
+     "ok": true,
+     "detail": {
+      "unseen": true,
+      "near": true,
+      "called": 2,
+      "farAlerted": true,
+      "farEngaged": true
+     }
+    },
+    {
+     "name": "a townsman between and one beside the hero and his foe: ten taps of Strike never strike a townsman",
+     "ok": true,
+     "detail": {
+      "onFoe": 14,
+      "onTown": 0,
+      "log": [
+       "hit test_by_bandit_7 20 hp 9979",
+       "hit test_by_bandit_7 20 hp 9979",
+       "foe_open",
+       "hit test_by_bandit_7 20 hp 9979",
+       "foe_dodged",
+       "foe_dodged",
+       "hit test_by_bandit_7 20 hp 9979",
+       "foe_open"
+      ]
+     }
+    },
+    {
+     "name": "with no foe near, a blow at a townsman still lands on him and is a crime",
+     "ok": true,
+     "detail": {
+      "seen": 1,
+      "log": [
+       "innocent Test by town"
+      ]
+     }
+    },
+    {
+     "name": "Settings: Difficulty: Normal",
+     "ok": true,
+     "detail": {
+      "label": "Difficulty",
+      "value": "Normal",
+      "right": 812,
+      "w": 863
+     }
+    },
+    {
+     "name": "Settings: the arrow turns it to Hard, and the foes fight on Hard",
+     "ok": true,
+     "detail": {
+      "row": {
+       "label": "Difficulty",
+       "value": "Hard",
+       "right": 812,
+       "w": 863
+      },
+      "hardNow": {
+       "body": "maharathi",
+       "diff": "hard"
+      }
+     }
+    },
+    {
+     "name": "Settings: the note is short and says what it does",
+     "ok": true,
+     "detail": "How foes fight: their turns, speed, numbers and blows."
+    },
+    {
+     "name": "Settings in Hindi: कठिनाई: कठिन",
+     "ok": true,
+     "detail": {
+      "label": "कठिनाई",
+      "value": "कठिन",
+      "right": 812,
+      "w": 863
+     }
+    },
+    {
+     "name": "phone: a bandit within 12 m: the sword is drawn by itself (a mission fight never starts with bare fists)",
+     "ok": true,
+     "detail": {
+      "drawn": true,
+      "weapon": "sword"
+     }
+    },
+    {
+     "name": "phone: the fight over, the sword goes back by itself",
+     "ok": true,
+     "detail": {
+      "drawn": false,
+      "log": [
+       "auto_draw sword",
+       "auto_sheathe"
+      ],
+      "calm": 4.0667999999999305
+     }
+    },
+    {
+     "name": "down to 0 outside a story mission (a blow, hurt, any other way): he gets up with 30 (and a little breath back), once",
+     "ok": true,
+     "detail": [
+      {
+       "way": "blow",
+       "hp": 30
+      },
+      {
+       "way": "hurt",
+       "hp": 30
+      },
+      {
+       "way": "set",
+       "hp": 30
+      }
+     ]
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [
+    {
+     "file": "out/combat/phone_band.png",
+     "note": "a band: the leader's flag, the sign over the next striker, the archer at range"
+    },
+    {
+     "file": "out/combat/phone_parry.png",
+     "note": "after a parry: the foe open (the gold star)"
+    },
+    {
+     "file": "out/combat/phone_settings.png",
+     "note": "Settings > Difficulty"
+    },
+    {
+     "file": "out/combat/phone_auto_draw.png",
+     "note": "phone: the sword drawn by itself, the fight buttons (Strike, Block, Kick, Roll)"
+    }
+   ],
+   "time": 941
+  }
+ },
+ "passed": true
+}

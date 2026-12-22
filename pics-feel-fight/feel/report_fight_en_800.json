@@ -1,0 +1,90 @@
+{
+ "lang": "en",
+ "vp": {
+  "width": 800,
+  "height": 360
+ },
+ "checks": [
+  {
+   "name": "fight: the stage begins",
+   "ok": true
+  },
+  {
+   "name": "fight: the Block button glows",
+   "ok": true,
+   "detail": [
+    "Block"
+   ]
+  },
+  {
+   "name": "fight: no hint about the sword",
+   "ok": true,
+   "detail": "Fists only. Block, then strike."
+  },
+  {
+   "name": "fight: block, then strike: won in 40 s",
+   "ok": true,
+   "detail": {
+    "t": 19,
+    "end": 19.116400000000006,
+    "fail": false,
+    "both": 0,
+    "armed": false,
+    "min": 73,
+    "downs": 0,
+    "down": false,
+    "stopped": 5,
+    "st": []
+   }
+  },
+  {
+   "name": "fight: never two at once, no weapons",
+   "ok": true
+  },
+  {
+   "name": "fight: no fail",
+   "ok": true
+  },
+  {
+   "name": "fight: they stand up again",
+   "ok": true
+  },
+  {
+   "name": "fight: only tapping Strike never kills him, and takes longer than the lesson",
+   "ok": true,
+   "detail": {
+    "mash": 31.583000000000013,
+    "learn": 19.116400000000006,
+    "downs": 0
+   }
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [
+  {
+   "file": "fight_en_800_01_start.jpg",
+   "note": "the first moment"
+  },
+  {
+   "file": "fight_en_800_02_wind.jpg",
+   "note": "an arm is up: the Block button glows"
+  },
+  {
+   "file": "fight_en_800_03_learn_end.jpg",
+   "note": "the end"
+  },
+  {
+   "file": "fight_en_800_04_after.jpg",
+   "note": "they stand up again"
+  },
+  {
+   "file": "fight_en_800_05_mash_end.jpg",
+   "note": "the end"
+  }
+ ],
+ "errors": []
+}
