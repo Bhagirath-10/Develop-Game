@@ -125,7 +125,8 @@ function fireFront(long, tall = 7) {
 
 // Drupada's device on the field of the svayamvara: a dais with the great bow on its stand, a mast of 11 m, a wheel with
 // one opening that turns before the target, garlands and a ring of banners.  It stands north of its place, where the
-// people are.  mode: turning | hit (the target lies on the ground, the five arrows in it).  2 draw calls, about 3,000 triangles.
+// people are.  mode: turning | hit (the target lies on the ground, the five arrows in it).  3 draw calls, about 21,000 triangles with
+// the people in the stands.
 function device(mode) {
   const g = new THREE.Group(), P = [], W = [], wood = 0x5a3418, gold = 0xd9a441, red = 0x9c2b1e, Z = -9, hit = mode === 'hit';
   part(P, new THREE.CylinderGeometry(4.6, 5, 0.7, 28), 0xb9a182, 0, 0.1, Z); part(P, new THREE.CylinderGeometry(4.2, 4.2, 0.08, 28), red, 0, 0.48, Z); part(P, new THREE.TorusGeometry(4.6, 0.09, 5, 40), gold, 0, 0.46, Z, Math.PI / 2);
@@ -145,7 +146,34 @@ function device(mode) {
   part(W, new THREE.RingGeometry(0.28, R, 30, 1, Math.PI / 2 + turn / 2, Math.PI * 2 - turn), 0x7a3b1c, 0, 0, 0); part(W, new THREE.TorusGeometry(R, 0.08, 6, 32), gold, 0, 0, 0); part(W, new THREE.TorusGeometry(0.28, 0.07, 5, 14), gold, 0, 0, 0);
   for (let i = 0; i < 6; i++) { const a = Math.PI / 2 + turn / 2 + i / 5 * (Math.PI * 2 - turn); part(W, box(R - 0.3, 0.07, 0.07), wood, Math.cos(a) * 0.76, Math.sin(a) * 0.76, 0.02, 0, 0, a); }
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, side: THREE.DoubleSide, name: 'device' }), wheel = done(W, mat); wheel.position.set(0, 9.35, Z - 2); wheel.onBeforeRender = () => { wheel.rotation.z = performance.now() / 1000 * 0.7; };
-  g.add(done(P, mat), wheel); return g;
+  g.add(done(P, mat), wheel, crowd(hit)); return g;
+}
+
+// The people in the stands of a contest field (land/towns.js, kind contest: four stands 50 m out, 46 m long, three rows):
+// about 390 seated people, 1 draw call, 18,000 triangles; the vertex shader moves them.  glad: they all throw up their arms.
+function crowd(glad) {
+  const P = [], R = rnd(77), add = (geo, kind, arm, x, y, z, rx = 0, rz = 0) => { part(P, geo, 0xffffff, x, y, z, rx, 0, rz); const g = P[P.length - 1], n = g.attributes.position.count; g.setAttribute('bit', new THREE.BufferAttribute(new Float32Array(n * 2).map((_, i) => (i % 2 ? arm : kind)), 2)); };
+  add(box(0.46, 0.17, 0.52), 1, 0, 0, 0.1, -0.2); add(new THREE.CylinderGeometry(0.17, 0.21, 0.52, 5, 1, true), 1, 0, 0, 0.42, 0); add(new THREE.OctahedronGeometry(0.15, 0), 0, 0, 0, 0.83, 0); add(new THREE.ConeGeometry(0.17, 0.16, 5, 1, true), 2, 0, 0, 0.93, 0.02);
+  for (const s of [-1, 1]) add(new THREE.CylinderGeometry(0.045, 0.06, 0.46, 3, 1, true), 0, 1, s * 0.24, 0.42, -0.08, 0.5, s * 0.15);
+  const geo = mergeGeometries(P, false), M = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), at = [], tint = [], cap = [], ph = [], c = new THREE.Color();
+  const cloth = [0xe9dfca, 0xd9c49a, 0xb5532b, 0xd98a1c, 0x8f2d25, 0x35608c, 0x4f7a4a, 0xe3d6b4, 0x7a4a6a], caps = [0xe9dfca, 0xb03a26, 0xd99a2b, 0x1a1412, 0x1a1412, 0x1a1412];
+  for (let side = 0; side < 4; side++) for (let row = 0; row < 3; row++) for (let k = 0; k < 41; k++) {
+    if (R() > 0.8) continue; const a = side * Math.PI / 2, x = (k - 20) * 1.08 + (R() - 0.5) * 0.4, z = 48.35 + row * 1.65 + (R() - 0.5) * 0.25, y = [0.91, 1.77, 2.6][row] - 0.02, s = 0.92 + R() * 0.2;
+    q.setFromAxisAngle(up, a + (R() - 0.5) * 0.5); at.push(M.clone().compose(new THREE.Vector3(x * Math.cos(a) + z * Math.sin(a), y, z * Math.cos(a) - x * Math.sin(a)), q, new THREE.Vector3(s, s, s)));
+    c.set(cloth[Math.floor(R() * cloth.length)]); tint.push(c.r, c.g, c.b); c.set(caps[Math.floor(R() * caps.length)]); cap.push(c.r, c.g, c.b); ph.push(R());
+  }
+  geo.setAttribute('tint', new THREE.InstancedBufferAttribute(new Float32Array(tint), 3)); geo.setAttribute('cap', new THREE.InstancedBufferAttribute(new Float32Array(cap), 3)); geo.setAttribute('ph', new THREE.InstancedBufferAttribute(new Float32Array(ph), 1));
+  const t = { value: 0 }, mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, name: 'stand_crowd' });
+  mat.onBeforeCompile = (sh) => {
+    sh.uniforms.uT = t; sh.uniforms.uGlad = { value: glad ? 1 : 0 };
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 bit; attribute vec3 tint, cap; attribute float ph; uniform float uT, uGlad;')
+      .replace('#include <color_vertex>', '#include <color_vertex>\nvColor.rgb *= bit.x > 1.5 ? cap : bit.x > 0.5 ? tint : vec3(0.23, 0.115, 0.06) * (0.75 + 0.7 * ph);')
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+      { float w = sin(uT * 0.21 + ph * 6.283), up = max(uGlad, smoothstep(0.93, 0.99, w)), b = abs(sin(uT * (4.0 + ph * 2.0) + ph * 20.0));
+        if (bit.y > 0.5) { transformed.y += up * (0.42 + 0.1 * b); transformed.x *= 1.0 + 0.5 * up * b; transformed.z += up * 0.1; }
+        transformed.y += up * 0.12 * b; float k = sin(uT * (0.6 + ph) + ph * 30.0) * 0.05 * transformed.y; transformed.x += k; }`);
+  };
+  const m = new THREE.InstancedMesh(geo, mat, at.length); at.forEach((x, i) => m.setMatrixAt(i, x)); m.name = 'stand_crowd'; m.frustumCulled = false; m.raycast = () => {}; m.onBeforeRender = () => { t.value = (performance.now() / 1000) % 5000; }; for (const g of P) g.dispose(); return m;
 }
 
 export const BIG = /^lac_house_(new|burning|ashes)$|^wood_on_fire(_\d+)?$|^drupada_device_(turning|hit)$/;
