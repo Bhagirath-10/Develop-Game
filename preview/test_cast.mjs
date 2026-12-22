@@ -118,6 +118,8 @@ if (PARTS.includes('models')) {
     if (tris < 20000) why.push('few triangles');
     rows.push({ id: c.id, mb: +(b.length / 1e6).toFixed(1), tris: Math.round(tris), clips: clips.length });
     if (why.length) bad.push([c.id, why]);
+    const por = path.join(path.dirname(f), c.id + '_portrait.jpg');      // the builder's own picture, to look at
+    if (fs.existsSync(por)) { fs.mkdirSync(path.join(OUT, 'portraits'), { recursive: true }); fs.copyFileSync(por, path.join(OUT, 'portraits', c.id + '.jpg')); }
   }
   report.models = rows;
   check(`no model is missing or broken: ${rows.length} characters with skin, eyes, clothes and the clips ${CLIPS.join(', ')}`, rows.length === manifest.characters.length && !bad.length, bad);
