@@ -445,10 +445,10 @@ export class SabhaPlay {
     this.judge.classList.add('on'); clearTimeout(this.judgeT); this.judgeT = setTimeout(() => this.judge.classList.remove('on'), 4500);
   }
   toast(text, secs = 2) { this.g.hud.toast(text, secs); }
-  // the race's order: all of it, or on a phone four lines (the first, and those round this player), clear of the stick
+  // the race's order: all of it, or on a phone three lines (the first, this player and the one before or behind him), clear of the stick
   raceRows(me) {
-    const all = this.race.order.map((id, i) => [id, i]); if (innerHeight > 480 || all.length <= 4) return all;
-    const at = Math.max(0, this.race.order.indexOf(me)), from = Math.max(1, Math.min(at - 1, all.length - 3)); return [all[0], ...all.slice(from, from + 3)];
+    const all = this.race.order.map((id, i) => [id, i]); if (innerHeight > 480 || all.length <= 3) return all;
+    const at = Math.max(0, this.race.order.indexOf(me)), from = Math.max(1, Math.min(at - 1, all.length - 2)); return [all[0], ...all.slice(from, from + 2)];
   }
   banner(text) { this.bannerEl.textContent = text; this.bannerEl.classList.add('on'); clearTimeout(this.bannerT); this.bannerT = setTimeout(() => this.bannerEl.classList.remove('on'), 2600); this.log.push('banner ' + text); }
   buildHud() {
@@ -495,7 +495,7 @@ export class SabhaPlay {
     if (this.bout) {
       const fb = n.buf.get(this.bout.foe), f = fb && fb[fb.length - 1];
       const B = this.bout, pips = (id) => ' ' + '●'.repeat(B.wins[id] || 0) + '○'.repeat(Math.max(0, B.win - (B.wins[id] || 0))), wait = B.till ? Math.max(0, Math.ceil((B.till - n.serverNow()) / 1000)) : 0;
-      bar = `<div class="sb-t">${esc(this.w(B.kind))} · ${esc(this.w('round_n', { n: B.n }))}${wait ? ` ${esc(this.w('in_s', { n: wait }))}` : ''}</div><div class="sb-pips"><b>${pips(n.id)}</b><b>${pips(B.foe)}</b></div>` + hpRow(this.w('you'), this.me.hp, 'me') + hpRow(this.nameOf(this.bout.foe), f ? f.hp : 100, 'foe');
+      bar = `<div class="sb-t">${esc(this.w(B.kind))} · ${esc(this.w('round_n', { n: B.n }))}${wait ? ` · ${esc(this.w('in_s', { n: wait }))}` : ''}</div><div class="sb-pips"><b>${pips(n.id)}</b><b>${pips(B.foe)}</b></div>` + hpRow(this.w('you'), this.me.hp, 'me') + hpRow(this.nameOf(this.bout.foe), f ? f.hp : 100, 'foe');
     } else if (this.work) {
       const th = n.thing; const left = [...n.bandits.values()].filter((b) => b.st === 'fight').length;
       bar = `<div class="sb-t">${esc(this.w('obj_' + this.work.kind))}</div>` + hpRow(this.w('you'), this.me.hp, 'me') + (th ? hpRow(this.w(th.kind === 'cart' ? 'escort' : 'defend'), th.hp, 'foe') : '') + `<div class="sb-n">⚔ ${left}${this.work.wave ? ` · ${esc(this.w('wave_s', { n: this.work.wave, of: this.work.of }))}` : ''}</div>`;
@@ -630,6 +630,6 @@ const CSS = `
   .sb-btn { min-height: 32px; font-size: 13px; padding: 4px 10px; }
   .sb-banner { font-size: 20px; }
   .sb-riddle { padding: 8px 12px; } .sb-rq { font-size: 16px; margin: 5px 0 7px; } .sb-ra { gap: 6px; } .sb-ra .sb-btn { font-size: 14px; } .sb-rs { margin-top: 6px; font-size: 12px; }
-  .sb-judge { font-size: 13px; bottom: 26%; max-width: calc(100vw - 370px); }
+  .sb-judge { font-size: 13px; bottom: 26%; max-width: calc(100vw - 404px); }
 }
 `;
