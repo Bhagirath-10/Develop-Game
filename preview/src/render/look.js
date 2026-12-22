@@ -234,7 +234,7 @@ export class Look {
     this.SU = this.sky.material.uniforms;
     this.clouds = makeClouds();
     scene.add(this.clouds);
-    this.stars = makeStars(); scene.add(this.stars);
+    this.stars = makeStars();         // (in the scene from the first night on)
     if (new URLSearchParams(location.search).get('clouds') === '0') this.clouds.visible = false;   // ?clouds=0: plain sky
 
     // the sun without cascades (low tier) and the warm light bounced off the ground (a little, the environment map
@@ -352,7 +352,7 @@ export class Look {
       c.addPass(new EffectPass(this.camera, ...fx));
     }
     this.resize();
-    this.setTime(this.time, this.mixNow);
+    this.setTime(this.time);
   }
   motesMat() { return this.motes ? this.motes.material : null; }
 
@@ -369,7 +369,7 @@ export class Look {
     this.T = T;
     setGroundTier(this.T.name, this.T.groundDetail === 'min');
     if (this.motes && !this.T.motes) { this.scene.remove(this.motes); this.motes.geometry.dispose(); this.motes.material.dispose(); this.motes = null; }
-    else if (!this.motes && this.T.motes) { this.motes = makeMotes(this.T.motes); this.motes.material.fog = true; this.scene.add(this.motes); this.setTime(this.time, this.mixNow); }
+    else if (!this.motes && this.T.motes) { this.motes = makeMotes(this.T.motes); this.motes.material.fog = true; this.scene.add(this.motes); this.setTime(this.time); }
     if (this.T.sunShadow && this.shadowCleared) {
       const S = this.T.sunShadow, sh = this.sun.shadow;
       this.shadowCleared = false;
@@ -449,7 +449,7 @@ export class Look {
 
   // ------------------------------------------------------------ time of day
   // a mood over every time of day: { sat, contrast, warm, exposure, gain: [r, g, b] } as factors (null: none)
-  setMood(m) { this.mood = m || null; if (this.time) this.setTime(this.time, this.mixNow); }
+  setMood(m) { this.mood = m || null; if (this.time) this.setTime(this.time); }
   // x east, -z north
   dirOf(el, az, v) { const e = THREE.MathUtils.degToRad(el), a = THREE.MathUtils.degToRad(az); return v.set(Math.sin(a) * Math.cos(e), Math.sin(e), -Math.cos(a) * Math.cos(e)).normalize(); }
   setSky(U, t) {
@@ -468,13 +468,13 @@ export class Look {
     return rt;
   }
   // t: a time of the day; or a mix (night.js timeAt, mixTimes): m = { a, b, k }, the two times whose sky light it has
-  setTime(t0, m = null) {
+  setTime(t0, m = t0 === this.time ? this.mixNow : null) {
     this.time = t0; this.mixNow = m;
     const t = whole(t0);
     this.dirOf(t.el, t.az, this.sunDir);
     this.setSky(this.SU, t);
     this.lampLevel = t.lamps;                    // how much of what burns at night burns (lamps.js)
-    this.stars.userData.set(t, this.moonDir);
+    this.stars.userData.set(t, this.moonDir); if (this.stars.visible && !this.stars.parent) this.scene.add(this.stars);
     const sc = new THREE.Color(t.sun[0], t.sun[1], t.sun[2]);
     this.sunColor = sc;
     this.sun.color.copy(sc); this.sun.intensity = t.sunI;

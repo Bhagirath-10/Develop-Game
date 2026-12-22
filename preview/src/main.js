@@ -9,7 +9,7 @@ import { loadCharacter as loadBody, pose, Labels, setClip, turnHead, bodies, pre
 import { startGame, MISSION_CHARS } from './game/game.js';
 import { townCast, dress, setTownLang, work as townWork, townInfo } from './game/townsfolk.js';
 import { Look, TIMES } from './render/look.js';
-import { timeAt, mixTimes, nameAt, hourStep } from './render/night.js';
+import { DayClock } from './render/night.js';
 import { LampField } from './render/lamps.js';
 import { TIERS, RQ, pickTier, FpsGovernor, DynamicRes, StepWatch, isPhoneAgent, isSoftwareGl, probeGpu, gpuStep, phoneTier, MAX_STEP, BATTERY } from './render/quality.js';
 import { Thermal, WARM_NOTE } from './render/thermal.js';
@@ -217,38 +217,13 @@ function updateFarLand() {
 }
 
 // Time of day (src/render/look.js TIMES: afternoon, morning, noon, evening, night): sun, sky, haze, dust and colour
-// grade.  A time is shown by its name (setTime, setTimeName: the title, a story's scene) until the game's clock is set or
-// runs into another part of the day; else it follows the clock (followClock): the evening sinks into the night and the
-// night into the morning by the hour, and where the clock runs over 9, 13 or 17 o'clock the light goes over in 10 s.
-let timeIdx = 0, clock = null, lamps = null;        // clock: { h: the hour shown, ease: { a, b, k } or null }; null: a time by its name
-function setTime(i) {
-  timeIdx = (i + TIMES.length) % TIMES.length; clock = null; looks.hour = { morning: 7, noon: 12, afternoon: 15, evening: 18, night: 21.5 }[TIMES[timeIdx].name];
-  looks.setTime(TIMES[timeIdx]); dustColour();
-}
-function dustColour() {
-  const t = looks.time, d = t.lit === undefined ? 0.5 + 0.5 * Math.sin(THREE.MathUtils.degToRad(t.el)) : (0.5 + 0.5 * t.lit) * (1 - 0.72 * (t.night || 0));
-  if (ground) ground.setDustColour(new THREE.Color(0.62, 0.52, 0.4).multiply(looks.sunColor).multiplyScalar(d));
-}
-// the clock stands at h now: at once when somebody set it, softly when it only ran on
-function setHour(h) {
-  const was = clock ? clock.h : null, q = hourStep(h), T = timeAt(q, TIMES), a = clock && !clock.ease && clock.T.a, ran = was !== null && h >= was && h - was < 0.04;
-  timeIdx = Math.max(0, TIMES.findIndex((t) => t.name === nameAt(h))); looks.hour = h;
-  if (ran && clock.ease && !T.k) { clock.h = h; return; }
-  if (ran && clock.q === q) { clock.h = h; return; }
-  const day = ran && a && clock.T.k === 0 && T.k === 0 && T.a !== a && !a.night && !T.a.night;
-  const same = ran && clock.T.time === T.time;
-  clock = { h, q, T, ease: day ? { a, b: T.a, k: 0 } : null };
-  if (day || same) return;
-  looks.setTime(T.time, T.k ? T : null); dustColour();
-}
-function followClock(dt) {
-  if (!clock || !game) return;
-  if (game.hour !== clock.h) setHour(game.hour);
-  const e = clock.ease; if (!e || !dt) return;
-  e.k = Math.min(1, e.k + Math.min(dt, 0.1) / 10);
-  if (e.k >= 1) { clock.ease = null; looks.setTime(e.b); } else looks.setTime(mixTimes(e.a, e.b, e.k), e);
-  dustColour();
-}
+// grade; by its name or as the game's clock runs (src/render/night.js DayClock).
+let timeIdx = 0, lamps = null;
+const day = new DayClock({ looks, times: TIMES, hour: () => (game ? game.hour : null), shown: (i, t) => {
+  timeIdx = i; const lit = Math.sin(THREE.MathUtils.degToRad(t.el));
+  if (ground) ground.setDustColour(new THREE.Color(0.62, 0.52, 0.4).multiply(looks.sunColor).multiplyScalar(t.night ? (0.5 + 0.5 * t.lit) * (1 - 0.72 * t.night) : 0.5 + 0.5 * lit));
+} });
+const setTime = (i) => day.name(i), setHour = (h) => day.set(h);
 
 // ---------------------------------------------------------------- loading
 const loadText = document.getElementById('loadtext'), loadBar = document.getElementById('loadbar');
@@ -1012,7 +987,7 @@ function frame(now) {
       thermal.slowDown(looks.phoneStep, why); setPhoneStep(thermal.level, why);
     }
   }
-  followClock(frozen ? 0 : dt);
+  day.follow(frozen ? 0 : dt);
   if (lamps) lamps.update(frozen ? 0 : dt, state.pos, api.noLamps ? 0 : looks.lampLevel, looks.hour);
   if (!skip) { looks.render(frozen ? 0 : dt, state.pos, state.ground ?? state.pos.y); api.drawn++; api.drawnAt = now; }
   // the first frame of the title and of play (its picture drawn, or not asked for: ?draw=demand): the load times of
@@ -1083,7 +1058,7 @@ Object.assign(api, {
   three: { scene, camera, renderer, look: looks, dynres },
   setTime, setHour,
   // the time of day as it is shown now (test_night.mjs)
-  light: () => ({ name: TIMES[timeIdx].name, hour: looks.hour, byClock: !!clock, easing: !!(clock && clock.ease), lamps: looks.lampLevel, exposure: looks.time.exposure, sunI: looks.time.sunI, night: looks.time.night || 0, field: lamps && { ...lamps.counts, ms: +lamps.ms.toFixed(3), todo: !!lamps.todo } }),
+  light: () => ({ ...day.state(), field: lamps && lamps.state() }),
   state: () => {
     const km = world.toWorldKm(state.pos);
     return { x_km: km.x, y_km: km.y, y: state.pos.y, ground: world.heightAt(state.pos, false), floor: floorAt(state.pos, state.pos.y),

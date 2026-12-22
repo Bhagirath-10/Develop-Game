@@ -15,6 +15,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { PH_SHADER, phoneUniforms } from './phone.js';
 import { burning } from './burning.js';
+import { staticMaterial } from '../materials.js';        // (the stands' own shader is the one of the land's houses: no new one)
 
 const N = 128, SPAN = 128, HY = 12;      // texels, metres, the height range up and down (m)
 class LampPicture extends THREE.DataTexture { clone() { return this; } }        // (three.js copies a material's uniforms: never this one)
@@ -58,7 +59,7 @@ export class LampField {
   constructor(o) {
     Object.assign(this, o); this.sites = new Map(); this.near = []; this.live = []; this.at = null; this.t = 0; this.scanT = 0; this.paintT = 0; this.level = 0; this.ms = 0; this.counts = { lamps: 0, stands: 0, live: 0 };
     this.I = new Float32Array(N * N); this.X = new Float32Array(N * N); this.Z = new Float32Array(N * N); this.H = new Float32Array(N * N); this.base = [this.I, this.X, this.Z, this.H].map((a) => a.slice());
-    this.flames = this.makeFlames(); this.stands = this.makeStands(); this.scene.add(this.flames, this.stands);
+    this.flames = this.makeFlames(); this.stands = this.makeStands();        // (in the scene from the first night on: their shaders are not made at the start)
   }
   makeFlames() {
     const q = new THREE.InstancedBufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); q.setIndex([0, 1, 2, 0, 2, 3]);
@@ -97,7 +98,7 @@ export class LampField {
   makeStands() {
     const part = (g, hex, y) => { g = g.toNonIndexed(); g.translate(0, y, 0); g.deleteAttribute('uv'); const c = new THREE.Color(hex), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; };
     const P = [part(new THREE.CylinderGeometry(0.05, 0.15, 0.09, 8), 0x5a3a20, 0.045), part(new THREE.CylinderGeometry(0.02, 0.032, 0.8, 6), 0x6a4526, 0.48), part(new THREE.CylinderGeometry(0.05, 0.02, 0.05, 7), 0x5a3a20, 0.7), part(new THREE.CylinderGeometry(0.105, 0.03, 0.075, 9), 0x9a5230, 0.915), part(new THREE.CylinderGeometry(0.09, 0.09, 0.004, 9), 0xd8903a, 0.95)];
-    const im = new THREE.InstancedMesh(mergeGeometries(P, false), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, name: 'lamp_stand' }), STANDS);
+    const im = new THREE.InstancedMesh(mergeGeometries(P, false), staticMaterial('mud'), STANDS);
     im.name = 'lamp_stands'; im.count = 0; im.visible = false; im.receiveShadow = true; im.castShadow = false; im.frustumCulled = true; return im;
   }
 
@@ -174,6 +175,7 @@ export class LampField {
   update(dt, p, level, hour) {
     const t0 = performance.now(); this.t += dt; this.level = level;
     if (level <= 0.001) { if (this.flames.visible || L0.w) { this.flames.visible = this.stands.visible = false; L0.w = 0; this.at = null; } this.ms = 0; return; }
+    if (!this.flames.parent) this.scene.add(this.flames, this.stands);
     const org = this.world().origin, late = hour >= 22.5 || hour < 4, F = this.flames.material.uniforms; F.time.value = this.t % 1000; F.level.value = Math.min(1, level * 1.6);
     L0.w = Math.min(1, level * 1.25) * 1.9 * (1 + 0.025 * Math.sin(this.t * 8.3) + 0.02 * Math.sin(this.t * 13.7));
     this.scanT -= dt; if (this.scanT <= 0) { this.scanT = 1.1; this.scan(); }
@@ -206,6 +208,7 @@ export class LampField {
     this.flames.visible = this.flames.geometry.instanceCount > 0; this.counts.lamps = k || this.flames.geometry.instanceCount; this.counts.live = any;
     this.ms = this.ms * 0.95 + (performance.now() - t0) * 0.05;
   }
+  state() { return { ...this.counts, ms: +this.ms.toFixed(3), todo: !!this.todo }; }
   placeStands(late, level) {
     let n = 0; const m = _m;
     for (const x of this.near) { const K = KIND[x.s.kind]; if (!K.stand || x.d > 75 || n >= STANDS || !this.burns(x.s, level, late)) continue; m.makeScale(K.stand > 1 ? 1.7 : 1.08, K.stand * 1.05, K.stand > 1 ? 1.7 : 1.08); m.setPosition(x.x, x.s.gy, x.z); this.stands.setMatrixAt(n++, m); }

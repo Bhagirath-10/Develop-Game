@@ -87,8 +87,39 @@ export function timeAt(h, times) {
   }
   const t = T(nameAt(h)) || times[0]; return { time: t, a: t, b: t, k: 0 };
 }
-// an hour in steps small enough that none can be seen (a step is a third of a second of the running clock)
-export const hourStep = (h) => Math.round(h * 270) / 270;
+
+// What time of day is shown.  By its name (name, a story's scene or the title) until the game's clock is set or runs
+// into another part of the day; else it follows the clock: the evening sinks into the night and the night into the
+// morning by the hour, and where the clock runs over 9, 13 or 17 o'clock the light goes over in EASE seconds.
+// o: { looks, times: look.js TIMES, hour(): the game's clock or null, shown(i, time): told when the light has changed }
+const EASE = 10, hourStep = (h) => Math.round(h * 270) / 270;        // (a step of the light: a third of a second of the running clock, too small to be seen)
+export class DayClock {
+  constructor(o) { Object.assign(this, o); this.i = 0; this.at = null; }        // at: { h, q, T, ease } or null: a time by its name
+  show(t, m) { this.looks.setTime(t, m); this.shown(this.i, this.looks.time); }
+  name(i) {
+    const n = this.times.length; this.i = (i + n) % n; this.at = null; const t = this.times[this.i];
+    this.looks.hour = { morning: 7, noon: 12, afternoon: 15, evening: 18, night: 21.5 }[t.name]; this.show(t, null);
+  }
+  // the clock stands at h now: at once when somebody set it, softly when it only ran on
+  set(h) {
+    const was = this.at, q = hourStep(h), ran = !!was && h >= was.h && h - was.h < 0.04;
+    this.i = Math.max(0, this.times.findIndex((t) => t.name === nameAt(h))); this.looks.hour = h;
+    if (ran && was.q === q) { was.h = h; return; }
+    const T = timeAt(q, this.times);
+    if (ran && was.T.time === T.time) { was.h = h; was.q = q; return; }           // (the same light; what goes over now goes on)
+    const ease = ran && !was.ease && !was.T.k && !T.k && !was.T.a.night && !T.a.night ? { a: was.T.a, b: T.a, k: 0 } : null;
+    this.at = { h, q, T, ease }; if (!ease) this.show(T.time, T.k ? T : null);
+  }
+  // every frame
+  follow(dt) {
+    const h = this.hour(); if (!this.at || h === null) return;
+    if (h !== this.at.h) this.set(h);
+    const e = this.at.ease; if (!e || !dt) return;
+    e.k = Math.min(1, e.k + Math.min(dt, 0.1) / EASE);
+    if (e.k >= 1) { this.at.ease = null; this.show(e.b, null); } else this.show(mixTimes(e.a, e.b, e.k), { a: e.a, b: e.b, k: e.k });
+  }
+  state() { const t = whole(this.looks.time); return { name: this.times[this.i].name, hour: this.looks.hour, byClock: !!this.at, easing: !!(this.at && this.at.ease), lamps: t.lamps, exposure: t.exposure, sunI: t.sunI, night: t.night }; }
+}
 
 // ---------------------------------------------------------------- the night in the sky's shader (look.js dimSky)
 export function nightSkyUniforms() {
