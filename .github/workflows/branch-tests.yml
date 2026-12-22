@@ -44,7 +44,7 @@ jobs:
               assert re.fullmatch(r'[a-z0-9_-]{1,40}', t['name']), t
               assert re.fullmatch(r'test_[a-z0-9_]+\.mjs', t['file']), t
               env = t.get('env') or {}
-              for k, v in env.items(): assert re.fullmatch(r'[A-Z][A-Z0-9_]*', k) and re.fullmatch(r'[\w.,:=*-]*', str(v)), (k, v)
+              for k, v in env.items(): assert re.fullmatch(r'[A-Z][A-Z0-9_]*', k) and re.fullmatch(r'[\w.,:=*/-]*', str(v)), (k, v)
               out.append({'name': t['name'], 'file': t['file'], 'env': ' '.join(f'{k}={v}' for k, v in env.items())})
           assert 0 < len(out) <= 40 and len({t['name'] for t in out}) == len(out)
           with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
