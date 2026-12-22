@@ -324,13 +324,13 @@ export class Heroes {
     const L = this.lines(id, this.placeWord(T));
     const land = async () => {
       this.become(id, null, 'wheel'); this.clearFigures();
-      if (u && km > 0.03) {
+      if (u && km > 0.002) {
         u.placeKm(T.x, T.y, T.z, T.deg); await this.ground(T.x, T.y); if (this.active !== id) return;
         u.placeKm(T.x, T.y, T.z, T.deg);
         if (!T.left) { const s = this.c.state; s.pos.copy(h.freeSpot(s.pos.clone(), 14, 3)); const y1 = h.floorAt(s.pos, s.pos.y + 1); if (y1 !== null) s.pos.y = y1; }
       }
       const hrs = clockJump(left != null ? (this.playS() - left) / 60 : 0); g.setHour(((g.hour ?? 12) + hrs) % 24); this.jump = hrs;
-      this.figureT = 0; void from;
+      this.tickFigures(true); void from;                 // the one just left stands where he was when the camera comes down
     };
     let p;
     if (this.canFly()) { p = this.fly({ id, A, B: T, plan: skyPlan(km), lines: L.lines, first: L.first, atTop: async () => { await land(); await this.wearBody(); } }); }
@@ -360,13 +360,13 @@ export class Heroes {
     this.figures.set(id, eid);
   }
   clearFigures() { for (const eid of this.figures.values()) this.g.despawnNpc(eid); this.figures.clear(); }
-  tickFigures() {
-    const g = this.g; if (g.runner.busy || this.flight || g.coldOpen || (g.autopilot && g.autopilot.on)) return;
+  tickFigures(now = false) {
+    const g = this.g; if (g.runner.busy || (this.flight && !now) || g.coldOpen || (g.autopilot && g.autopilot.on)) return;
     const me = g.f0ToKm(g.heroF0());
     for (const id of HEROES) {
       if (id === this.active || !this.unlocked(id)) continue;
       const T = this.placeNow(id), d = Math.hypot(T.x - me.x, T.y - me.y) * 1000, on = this.figures.has(id);
-      if (!on && d < 60 && d > 9 && T.word !== 'here') { const p = g.kmToF0({ x: T.x, y: T.y }); if (T.z != null) p.y = T.z; this.figure(id, { pos: T.left ? p : g.free(g.onGround(p), 8, 0.8), yaw: T.deg != null ? Math.PI - (T.deg * Math.PI) / 180 : null }); }
+      if (!on && d < 60 && d > (T.left ? 1.5 : 9) && T.word !== 'here') { const p = g.kmToF0({ x: T.x, y: T.y }); if (T.z != null) p.y = T.z; this.figure(id, { pos: T.left ? p : g.free(g.onGround(p), 8, 0.8), yaw: T.deg != null ? Math.PI - (T.deg * Math.PI) / 180 : null }); }
       else if (on && d > 90) { g.despawnNpc(this.figures.get(id)); this.figures.delete(id); }
     }
   }
@@ -438,7 +438,7 @@ export class Heroes {
     on(h.acts, 'layout', (f, L, act, c) => {
       f(L, act, c);
       if (this.wheel.open) { for (const k of Object.keys(L)) delete L[k]; return; }
-      if (this.focusShown() && !h.bow.aiming) L.third = ['sfocus', 'dhyana', this.w('focus')];
+      if (this.focusShown() && !h.bow.aiming) L.third = ['sfocus', 'dhyana', this.focus ? `${this.w('focus')} ${Math.max(1, Math.ceil((this.focusMeter / 100) * FOCUS.secs))}` : this.w('focus')];
       if (this.count() > 1 && !g.runner.busy && !h.mount.riding && !h.mount.driving && (innerWidth >= 740 || c.trayOpen)) L.heroes = ['heroes', 'heroes', this.w('button')];
     });
     on(h, 'key', (f, e) => { const r = f(e); return r || this.wheel.open || (this.count() > 1 && /^(F5|F6|F7|AltLeft|AltRight)$/.test(e.code)) || (e.code === 'CapsLock' && this.canFocus()); });
