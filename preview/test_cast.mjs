@@ -231,13 +231,9 @@ if (PARTS.includes('page')) {
 if (PARTS.includes('phone')) {
   step('phone');
   // a small page: the first pack's people and a few of each later pack, packed for the phone (all 150 take ten minutes)
-  const SOME = ['p_sainik', 'arjuna', 'drona', 'o_armoury_master', 'b_padati_1', 'b_townswoman_1', 'b_townsman_old', 'krishna', 'draupadi', 'karna', 'gandhari', 'shalya', 'b_townsman_1', 'b_townsman_2', 'b_merchant', 'b_girl'].filter((id) => built.has(id));
-  const W = path.join(HERE, 'out', 'cast_phone'); fs.rmSync(W, { recursive: true, force: true }); const mini = path.join(W, 'site');
-  fs.cpSync(SITE, mini, { recursive: true, dereference: true, filter: (f) => !/assets[/\\]chars[/\\]/.test(f) || SOME.includes(path.relative(path.join(SITE, 'assets/chars'), f).split(path.sep)[0]) });
-  const M = J(path.join(mini, 'assets/manifest.json')); M.characters = M.characters.filter((c) => SOME.includes(c.id)); fs.writeFileSync(path.join(mini, 'assets/manifest.json'), JSON.stringify(M));
+  const W = path.join(HERE, 'out', 'cast_phone'); fs.rmSync(W, { recursive: true, force: true });
   const node = (...a) => { const r = spawnSync(process.execPath, a, { cwd: HERE, encoding: 'utf8', maxBuffer: 1e8 }); if (r.status) { console.log(r.stdout.slice(-2000), r.stderr.slice(-2000)); throw new Error(a[0] + ' failed'); } return r.stdout; };
-  const isPack = !!manifest.phone_pack; const phone = path.join(W, 'phone');
-  if (isPack) fs.renameSync(mini, phone); else node('mobile_pack.mjs', mini, phone);
+  const { thinPhone } = await import('./thin_phone.mjs'); const phone = thinPhone(SITE, W);
   node('pack_split.mjs', phone, path.join(W, 'split'), '--report', path.join(W, 'split.json')); const sp = J(path.join(W, 'split.json'));
   report.phone = { packs: sp.packs.map((p) => ({ id: p.id, mb: p.mb })), first: sp.first_pack.apk_estimate_mb };
   check('the ordinary people come before the story\'s later persons', sp.packs.map((p) => p.id).indexOf('town') === 0, sp.packs.map((p) => p.id));
@@ -256,9 +252,12 @@ if (PARTS.includes('phone')) {
   await P.drawn(20 * SLOW); await new Promise((ok) => setTimeout(ok, 5000 * SLOW));
   const seen = await E(() => { const g = window.__preview.game._game; return [...g.npcs.values()].filter((n) => /^line_/.test(n.id)).map((n) => ({ want: n.charId, wants: n.rig.wants || null })); });
   check('nobody changes his body in plain sight', seen.every((x) => x.wants === x.want), seen);
-  await E(() => { const P = window.__preview, g = P.game._game; g.state.camYaw += Math.PI; g.state.yaw += Math.PI; });
+  // he walks off and looks the other way: turned on the spot the camera only swings round him, and the front row, three
+  // steps away, stands before it on the other side
+  await E(() => { const P = window.__preview, g = P.game._game, s = g.state; window.__back = [s.pos.clone(), s.yaw]; const L = [...g.npcs.values()].filter((n) => /^line_/.test(n.id)); const c = s.pos.clone().set(0, 0, 0); for (const n of L) c.add(g.sceneOf(n.pos)); c.divideScalar(L.length);
+    const d = s.pos.clone().sub(c).setY(0).normalize(); s.pos.copy(P.hero._h.freeSpot(s.pos.clone().addScaledVector(d, 14), 6, 0.6)); s.yaw = s.camYaw = Math.atan2(d.x, d.z); });
   const swapped = await P.page.waitForFunction(() => { const g = window.__preview.game._game; return [...g.npcs.values()].filter((n) => /^line_/.test(n.id)).every((n) => n.rig && !n.rig.wants); }, null, { timeout: 120000 * SLOW }).then(() => true).catch(() => false);
-  await E(() => { const g = window.__preview.game._game; g.state.camYaw += Math.PI; g.state.yaw += Math.PI; });
+  await E(() => { const s = window.__preview.game._game.state; s.pos.copy(window.__back[0]); s.yaw = s.camYaw = window.__back[1]; });
   // what the renderer really draws of each of them in the next frames: his own body's meshes and nobody else's
   await E(() => { const g = window.__preview.game._game; window.__seen = new Map();
     for (const n of g.npcs.values()) if (/^line_/.test(n.id)) { window.__seen.set(n.id, 0); n.obj.traverse((o) => { if (o.isSkinnedMesh) { const own = o.onBeforeRender; o.onBeforeRender = function (...a) { window.__seen.set(n.id, window.__seen.get(n.id) + 1); return own.apply(this, a); }; } }); } });

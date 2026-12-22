@@ -14,6 +14,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { serve } from './serve.mjs';
 import { audit } from './report_acting.mjs';
+import { roleOf } from './src/game/acting_rules.js';
 
 const require = createRequire(import.meta.url);
 let playwright;
@@ -43,7 +44,10 @@ if (want('audit')) {
   for (const t of ['sit', 'sleep', 'pray_at_fire', 'work', 'stand_guard', 'fight_player', 'flee', 'train_archery']) check(`every ${t} task has its act`, (a.fixed['task:' + t] || 0) > 0, a.fixed['task:' + t]);
   const gestures = Object.keys(a.byGesture);
   check('the lines have gestures beyond talk (stern, sad, point, give, bow, bless ...)', gestures.length >= 15 && (a.byGesture.talk || 0) < a.lines * 0.5, a.byGesture);
-  check('only the animals with no model of their own are left (elephants, gharials, birds)', a.notFixed.every((x) => /elephant|gharial|vulture|crow/.test(x.model)), a.notFixed.map((x) => x.model));
+  check('no beast is played by a man any more (elephants, deer, birds, gharials)', a.notFixed.length === 0, a.notFixed.map((x) => x.model));
+  const beasts = { crow_flock: 'crow', vultures_x10: 'vulture', jackal_pack_x6: 'jackal', donkey: 'donkey', chital: 'chital', elephant_tribute_line_6: 'elephant_work', elephant_young_panicked: 'elephant_young', war_elephant_group: 'elephant_war', war_elephant_supratika: 'elephant_war', gharial_group: 'gharial' };
+  const wrong = Object.entries(beasts).filter(([m, id]) => roleOf(m, 'x', 'npc_x').animal !== id).map(([m]) => m);
+  check('each of the ten animals plays its own part, and a mahout or a king on an elephant stays a man', !wrong.length && !roleOf('mahout_hurt', 'x', '').animal && roleOf('king_old_on_elephant', 'x', '').mount === 'elephant' && roleOf('old_king_elephant', 'x', '').mount === 'elephant', wrong);
   check('the directed scenes use perform and line anims', a.performs >= 4 && a.anims >= 7, { performs: a.performs, anims: a.anims });
   fs.writeFileSync(path.join(OUT, 'audit.json'), JSON.stringify(a, null, 1));
 }
@@ -185,6 +189,32 @@ async function scene(P, tag) {
   await E((ids) => { const g = window.__preview.game._game; for (const id of ids) g.despawnNpc(id); g.sys.hpFloor = 0; }, ids);
 }
 
+// the beasts of the missions: each its own model (when this build has it), a herd is a herd, a king rides his elephant,
+// birds take off, a killed elephant falls and its rider is on foot; no man is drawn in a beast's place
+const BEASTS = [['war_elephant_supratika', 9, 0], ['king_old_on_elephant', 9, 0], ['elephant_tribute_line_6', 14, 12], ['vultures_x10', 16, -9], ['jackal_pack_x6', 9, -8], ['chital', 20, 2], ['donkey', 5, 5], ['gharial_group', 5, -4], ['wolf_x3', 8, 8]];
+async function beasts(P, tag) {
+  const { E, frames, waitFor, shot } = P;
+  const sure = async (what, ...a) => { const r = await waitFor(what, ...a); if (r && r.ok) check(what, true); };
+  step(`${tag}: the beasts`);
+  const ids = await E((sc) => { const P = window.__preview; const A = P.game.acting; P.setView('follow'); return sc.map(([m, ahead, side]) => A.spawn(m, { ahead, side, localId: m === 'chital' ? 'herd' : undefined })); }, BEASTS);
+  await waitFor(`${tag}: the beasts are in`, (ids) => { const A = window.__preview.game.acting; const r = ids.map((id) => A.ready(id)); return { ok: r.every(Boolean), r }; }, ids, 300000);
+  await frames(12);
+  const L = await E((ids) => { const g = window.__preview.game._game; const list = g.world.animals.list; return ids.map((id) => { const n = g.npcs.get(id); return { ...window.__preview.game.acting.person(id), man: !!(n.animalObj && n.rig && n.rig.root.parent), has: n.animalId ? !!(list && list.has(n.animalId)) : null }; }); }, ids);
+  const by = (m) => L.find((x) => x.model === m) || {};
+  const b = L.filter((x) => x.animal && x.animal !== 'gharial');
+  check(`${tag}: every beast plays itself (its own model where the build has it) and no man is drawn with it`, b.length === 7 && b.every((x) => x.herd && x.herd.count && !x.man && (!x.has || x.herd.model === x.animal)), b.map((x) => [x.model, x.animal, x.has, x.herd, x.man]));
+  check(`${tag}: a pack, a flock and a line are more than one, and no more than the phone can draw`, ['elephant_tribute_line_6', 'vultures_x10', 'jackal_pack_x6', 'chital', 'wolf_x3'].every((m) => by(m).herd && by(m).herd.count >= 3 && by(m).herd.count <= (tag === 'phone' ? 6 : 10)), b.map((x) => [x.model, x.herd && x.herd.count]));
+  const K = by('king_old_on_elephant');
+  check(`${tag}: the old king sits on the back of his elephant, not beside it or in it`, K.mount === 'elephant' && !!K.rideOn && K.act === 'sit' && K.lift > (by('war_elephant_supratika').has ? 2.2 : 0.8), K);
+  await shot(`${tag}_beasts`, 'war elephant with the old king, a line of work elephants, vultures, jackals, deer, a donkey, gharials');
+  await E((id) => { const P = window.__preview, g = P.game._game, h = P.hero._h; const n = g.npcs.get(id); h.state.pos.copy(g.sceneOf(n.pos)); h.state.pos.x += 1.2; }, ids[3]);
+  await sure(`${tag}: the birds take off when he walks in among them`, (id) => { const p = window.__preview.game.acting.person(id); return { ok: p.herd.up >= 3, p: p.herd }; }, ids[3], 120000);
+  await shot(`${tag}_birds`, 'the vultures take off');
+  await E((id) => { window.__preview.game._game.npcs.get(id).dead = true; }, ids[0]);
+  await sure(`${tag}: a killed elephant falls on its side and its rider is on foot`, ([s, k]) => { const A = window.__preview.game.acting; const p = A.person(s), q = A.person(k); return { ok: p.herd.tip > 0.95 && !q.rideOn && !q.mount && q.rootY < 0.6, p: p.herd, q }; }, [ids[0], ids[1]], 120000);
+  await E((ids) => { const g = window.__preview.game._game; for (const id of ids) g.despawnNpc(id); }, ids);
+}
+
 if (want('desk') || want('phone')) {
   server = await serve(Number(process.env.PORT || 0));
   browser = await playwright.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
@@ -198,6 +228,7 @@ if (want('desk') || want('phone')) {
       const hi = await P.E(() => { const P = window.__preview; const h = P.hero._h; const g = P.game._game; g.hud.lang = 'hi'; const n = P.hero.goToWalker(0); g.hud.lang = 'en'; return n; });
       check('desk: in Hindi the townsman\'s name is Devanagari', DEV.test(hi || ''), hi);
       await scene(P, 'desk');
+      await beasts(P, 'desk');
       await P.ctx.close();
     }
     if (want('phone')) {
@@ -207,6 +238,7 @@ if (want('desk') || want('phone')) {
       check('phone: page loaded', (await P.E(() => window.__preview.errors.length)) === 0, await P.E(() => window.__preview.errors.slice(0, 3)));
       await townsfolk(P, 'phone');
       await scene(P, 'phone');
+      await beasts(P, 'phone');
       const caps = await P.E(() => { const A = window.__preview.game._game.acting; return { ...A.caps, phone: A.phone }; });
       check('phone: horses and chariots under people are capped (2 and 1 on the phone tier, 6 and 3 else)', caps.phone ? caps.horse === 2 && caps.chariot === 1 : caps.horse === 6 && caps.chariot === 3, caps);
       await P.ctx.close();

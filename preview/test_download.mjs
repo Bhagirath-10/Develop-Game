@@ -24,6 +24,8 @@ import { spawn, spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
+import { thinPhone } from './thin_phone.mjs';
+
 const require = createRequire(import.meta.url);
 let playwright;
 try { playwright = require('playwright'); } catch { playwright = require('/opt/node-tools/node_modules/playwright'); }
@@ -46,8 +48,9 @@ const check = (name, ok, detail) => { report.checks.push({ name, ok: !!ok, detai
 // ------------------------------------------------------------------ 1. the phone page with this commit's code, split
 log(`phone pack: ${PHONE}`);
 const SITE = path.join(HERE, 'site');
-const phone = path.join(WORK, 'phone');
-fs.cpSync(PHONE, phone, { recursive: true, dereference: true, filter: (f) => !f.endsWith('.map') });
+let phone = path.join(WORK, 'phone');
+if (PHONE === SITE) phone = thinPhone(SITE, WORK);                 // the whole built page: made small and packed for the phone first
+else fs.cpSync(PHONE, phone, { recursive: true, dereference: true, filter: (f) => !f.endsWith('.map') });
 if (PHONE !== SITE) {
   fs.writeFileSync(path.join(phone, 'app.js'), fs.readFileSync(path.join(SITE, 'app.js'), 'utf8').replace(/\n\/\/# sourceMappingURL=\S+\s*$/, '\n'));
   fs.copyFileSync(path.join(SITE, 'index.html'), path.join(phone, 'index.html'));

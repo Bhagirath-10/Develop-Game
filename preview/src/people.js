@@ -26,7 +26,7 @@ const HANG_BONES = ['DEF-spine.006', 'DEF-spine.004', 'DEF-spine.003', 'DEF-spin
 const CLOTH = /^(dhoti|sash|uttariya|choli|turban|yajnopavita|blouse|kamarband|cloth|shawl|dupatta|lungi|angavastra|veil|sari|skirt|wool|cotton|silk|braid_tie)/i;
 const METAL = /(gold|silver|brass|bronze|copper|steel|iron|metal)/i;
 const HAIR = /^(hair|haircap|beard|brow|lash)/i;
-const SKIN = /^human\.body/i;
+const SKIN = /^human\.body/i, EYE = /^human\.high-poly/i, SKIN_GAIN = 1.8;
 const baseName = (m) => (m.name || '').replace(/_glb/g, '').replace(/\.\d+$/, '').replace(/_mat$/, '');
 
 // Skin: light wraps a little round the terminator and the wrapped part turns red (light scattered under the skin),
@@ -98,14 +98,21 @@ function paint(root, colours) {
       if (c && !m.map && m.color && m.color.r > 0.99 && m.color.g > 0.99 && m.color.b > 0.99) m.color.setRGB(c[0], c[1], c[2]);
       m.envMapIntensity = 1.0;
       // skin: rough enough that the sky's reflection is a soft sheen, not a plastic gloss; cloth dull (cotton reflects little sky)
-      if (SKIN.test(name)) { m.roughness = 0.6; m.metalness = 0; m.envMapIntensity = 0.75; skinShading(m); return m; }
+      if (SKIN.test(name)) {
+        // the skin picture is baked at half the roster's colour (lib_scene.real_skin_mpfb k: Blender's studio lights are
+        // strong): brought back here, or everybody is twice as dark as he was made
+        if (m.map && m.color) m.color.setScalar(SKIN_GAIN);
+        m.roughness = 0.6; m.metalness = 0; m.envMapIntensity = 0.75; skinShading(m); return m;
+      }
+      // the eyes: nothing here darkens the ball under the lids, so the white is taken down, or they stare
+      if (EYE.test(name)) { if (m.map && m.color) m.color.setScalar(0.62); m.roughness = Math.max(0.2, m.roughness ?? 0.2); m.envMapIntensity = 0.6; return m; }
       if (METAL.test(name)) {                               // jewellery and weapons: real metal, shining with the sky
         m.metalness = 1; m.roughness = /gold|brass|bronze|copper/i.test(name) ? 0.26 : 0.34; m.envMapIntensity = 1.4;
         if (/gold/i.test(name) && m.color.r > 0.6) m.color.setRGB(1.0, 0.74, 0.34);
         return m;
       }
       if (CLOTH.test(name)) { m.envMapIntensity = 0.8; return toCloth(m, 0.7); }
-      if (HAIR.test(name)) { m.roughness = Math.max(0.55, Math.min(0.75, m.roughness ?? 0.7)); return toCloth(m, 0.35); }
+      if (HAIR.test(name)) { m.roughness = Math.max(0.62, Math.min(0.78, m.roughness ?? 0.7)); const h = toCloth(m, 0.06); h.envMapIntensity = 0.45; return h; }      // (little sheen, little sky: black hair looked grey and blue)
       if (/leather/i.test(name)) { m.roughness = 0.62; return m; }
       if (/wood/i.test(name)) { m.roughness = 0.7; return m; }
       return m;

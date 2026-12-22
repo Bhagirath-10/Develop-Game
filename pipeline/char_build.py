@@ -70,6 +70,9 @@ def plan(c):
     htx = hair_txt.replace('white cloth', '')
     if 'white' in htx: grey_frac = max(grey_frac, 0.9)
     elif 'grey' in htx or 'gray' in htx: grey_frac = max(grey_frac, 0.35 if any(k in htx for k in ('going grey', 'streak', 'black and grey')) else 0.6)
+    # beard and hair the same colour as the moustache: a grey-haired man of fifty had a black beard under a grey moustache
+    if grey_frac > 0.15:
+        g = 0.03 + 0.34 * grey_frac; hair_col = (g, g * 0.97, g * 0.94)
     height = float(c.get('height_cm', 165 if female else 175))
     return dict(id=c['id'], name=c.get('name', c['id']), model='mb_female' if female else 'mb_male', female=female,
                 body=fem_p if female else male_p, pheno=c.get('phenotype', 'phenotype_south_asian'), age=meta_age, mass=mass, tone=tone,
