@@ -356,7 +356,7 @@
           },
           "target": "obj_hill_hotheads",
           "count": 3,
-          "params": { "nonlethal": true, "count_kills_in": "hotheads_killed" }
+          "params": { "nonlethal_ok": true, "count_kills_in": "hotheads_killed" }
         },
         {
           "id": "keep_elder",

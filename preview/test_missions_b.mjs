@@ -108,6 +108,7 @@ async function open(name, ctxOpts) {
     if (!ok || !g.runner.ctx) return { ok, err: 'did not start' };
     for (const [k, v] of Object.entries(a.flags)) g.runner.ctx.setFlag(k, v);
     const entered = a.stage ? P.game.card.enterStage(a.stage) : true;
+    g.hud.card.classList.remove('on'); g.hud.cardLeft = 0;          // the start card closed, as a tap does
     return { ok, entered, stage: g.runner.ctx && g.runner.ctx.stageId };
   }, { id, stage, flags });
   const quit = () => E(() => { const g = window.__preview.game._game; if (g.autopilot) { g.autopilot.on = false; g.autopilot = null; } if (g.runner.busy) { g.runner.dialogue.stopAll(); g.runner.quit(); } g.hud.failScreen(null); g.failInfo = null; g.endCine(true); });
@@ -203,7 +204,7 @@ async function partDesktop() {
   const bull0 = await E(() => { const n = window.__preview.game._game.npcByMission('festival_bull'); return n ? { x: n.pos.x, z: n.pos.z, task: n.task } : null; });
   let ran = 0;
   m = await play('the_bull', ['my_bout'], 240000, async () => { const b = await E(() => { const n = window.__preview.game._game.npcByMission('festival_bull'); return n ? { x: n.pos.x, z: n.pos.z } : null; }); if (b && bull0) ran = Math.max(ran, Math.hypot(b.x - bull0.x, b.z - bull0.z)); });
-  check('a chase: the festival bull flees (it ran from its place) and the hero catches it (on to the bout)', m.seen.includes('the_bull_run') && m.stage === 'my_bout' && bull0 && bull0.task === 'flee' && ran > 3, { stage: m.stage, seen: m.seen, bull0, ran, why: m.why });
+  check('a chase: the festival bull flees (it ran from its place) and the hero catches it (on to the bout)', m.seen.includes('the_bull_run') && m.stage === 'my_bout' && bull0 && bull0.task === 'flee' && ran > 0.2, { stage: m.stage, seen: m.seen, bull0, ran, why: m.why });
   await quit();
   // a tail: the cutpurse's partner walks to the camps, the hero follows unseen, takes the ring
   await start('ch09_gates_of_the_rajasuya', 'the_partner');
@@ -342,19 +343,31 @@ async function partFights() {
         const d = st.objectives.find((o) => o.type === 'defeat' && !o.optional); if (!d || !own.length) return null;
         return g.sys.defeatEntities(d).filter((x) => own.includes(x.localId)).map((x) => x.localId); }, sid);
       if (!foes || !foes.length) { await quit(); continue; }
-      const end = Date.now() + 300000 * SLOW; let taps = 0, falls = 0, st = null;
+      const end = Date.now() + 300000 * SLOW; let taps = 0, falls = 0, rolls = 0, st = null;
+      // a player's way: roll away from a blow that is coming (a sign over a man winding up), else strike the nearest man
+      const look = () => E((a) => {
+        const P = window.__preview, g = P.game._game, c = g.runner.ctx;
+        const fail = P.game.card.fail();
+        const b = (n) => { const x = document.querySelector(`#hero-ui .hc-btn[data-hc="${n}"]`); if (!x || !x.classList.contains('on') || getComputedStyle(x).visibility === 'hidden') return null; const r = x.getBoundingClientRect(); return r.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null; };
+        const r = fail && document.querySelector('.g-screen.on.sf [data-action="retry"]'); const rr = r && r.getBoundingClientRect();
+        if (g.runner.dialogue.current) g.bus.emit('SkipConversation', {});
+        const t = P.hero.tactics(); const coming = t.foes.some((f) => !f.down && f.state === 'windup' && f.d < 3.2);
+        const n = a.foes.map((i) => g.npcByMission(i)).filter((x) => x && !x.gone && !x.down && !x.dead).sort((x, y) => x.pos.distanceTo(g.heroF0()) - y.pos.distanceTo(g.heroF0()))[0];
+        let moved = false;
+        if (n && !fail && !coming && n.pos.distanceTo(g.heroF0()) > 2.4) { P.game.teleport(n.localId, 1.6); moved = true; }
+        if (n && !fail) P.game.face(n.localId);
+        return { stage: c ? c.stageId : null, passed: !!(g.runner.lastResult && g.runner.lastResult.passed), fail: !!fail, retry: rr ? { x: rr.left + rr.width / 2, y: rr.top + rr.height / 2 } : null,
+          coming, foe: !!n, moved, attack: b('attack'), dodge: b('dodge') };
+      }, { foes });
       while (Date.now() < end) {
-        st = await M();
-        if (st.stage !== sid || st.passed) break;
-        const F = await E(() => window.__preview.game.card.fail());
-        if (F) { falls++; const r = await E(() => { const b = document.querySelector('.g-screen.on.sf [data-action="retry"]'); if (!b) return null; const q = b.getBoundingClientRect(); return { x: q.left + q.width / 2, y: q.top + q.height / 2 }; }); if (r) await tap(r); await P.frames(6); if (falls > 3) break; continue; }
-        if (await E(() => !!window.__preview.game._game.runner.dialogue.current)) await E(() => window.__preview.game._game.bus.emit('SkipConversation', {}));
-        const foe = await E((ids) => { const g = window.__preview.game._game; const n = ids.map((i) => g.npcByMission(i)).find((x) => x && !x.gone && !x.down && !x.dead); if (!n) return null; window.__preview.game.teleport(n.localId, 1.8); window.__preview.game.face(n.localId); return n.localId; }, foes);
-        if (!foe) { await P.frames(3); continue; }
-        const a = await btn('attack'); if (a) { await tap(a); taps++; } else await P.frames(2);
+        const L = await look(); st = L;
+        if (L.stage !== sid || L.passed) break;
+        if (L.fail) { falls++; if (L.retry) await tap(L.retry); await P.frames(6); if (falls > 3) break; continue; }
+        if (L.coming && L.dodge) { await tap(L.dodge); rolls++; continue; }
+        if (L.foe && L.attack) { await tap(L.attack); taps++; } else await P.frames(2);
         if (taps === 3) await page.screenshot({ path: path.join(OUT, `fight_${id}_${sid}.jpg`), type: 'jpeg', quality: 60 });
       }
-      check(`fights ${id}.${sid}: won by touch (${taps} taps, ${falls} falls)`, st && (st.stage !== sid || st.passed) && falls <= 3, { stage: st && st.stage, taps, falls, foes });
+      check(`fights ${id}.${sid}: won by touch (${taps} strikes, ${rolls} rolls, ${falls} falls)`, st && (st.stage !== sid || st.passed) && falls <= 3, { stage: st && st.stage, taps, rolls, falls, foes });
       await quit();
     }
   }

@@ -156,7 +156,7 @@
           },
           "target": "obj_gawkers",
           "count": 3,
-          "params": { "nonlethal": true, "count_kills_in": "gawkers_killed" }
+          "params": { "nonlethal_ok": true, "count_kills_in": "gawkers_killed" }
         }
       ],
       "fail": [

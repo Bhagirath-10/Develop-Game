@@ -339,7 +339,7 @@
           },
           "target": "obj_horse_thieves",
           "count": 2,
-          "params": { "nonlethal": true, "count_kills_in": "thieves_killed" }
+          "params": { "nonlethal_ok": true, "count_kills_in": "thieves_killed" }
         }
       ],
       "fail": [
