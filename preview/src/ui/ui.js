@@ -40,6 +40,7 @@ import { installSuspend, restoreHeat } from './resume.js';     // the suspend sa
 import { ow } from './opening_words.js';                  // the first minutes: the fight at the gate, the title card
 import { FIGHT, openingCss } from './coldfight.js';
 import { makeEve, eveCard, EVE } from './eve.js';                // "The eve of the last day" after an ending (doc 18 CE5)
+import { activeEntry } from '../game/heroes_rules.js';
 import { OB6 } from '../game/endcards.js';                        // "Your deeds will decide how this story ends." (doc 18 OB6)
 import { ew } from '../game/endcards_words.js';
 import { installPadMode, notePad, glyph, setPadLang } from './padmode.js';   // touch / keys / a controller (doc 18 MO7)
@@ -600,7 +601,7 @@ class Ui {
         const md = g && g.runner.missions[m.mission];
         const line = md ? (md.dialogue || []).find((c) => c.id === m.conv)?.lines[m.index] : null;
         if (!line) { li.remove(); continue; }
-        const who = m.speaker === 'narrator' ? '' : m.speaker === 'hero' ? g.hud.name('p_sainik') : g.hud.name(m.speaker);
+        const who = m.speaker === 'narrator' ? '' : m.speaker === 'hero' ? g.hud.name(g.hub.world.heroId) : g.hud.name(m.speaker);
         li.innerHTML = (who ? `<b>${esc(who)}</b> ` : '') + `<span>${esc(this.text(line.text))}</span>`;
       } else if (m.t === 'obj') {
         const md = g && g.runner.missions[m.mission];
@@ -654,7 +655,7 @@ class Ui {
       if (g) for (const [id, b] of g.hud.blips) {
         if (id === 'ui:waypoint') continue;
         const p = g.blipPos(b); if (!p) continue;
-        out.push({ kind: b.kind === 'giver' ? 'giver' : b.kind === 'side' ? 'side' : b.kind === 'event' ? (b.color === 'red' ? 'event_red' : 'event') : b.kind === 'npc' ? 'person' : BLIP_KINDS[b.kind] && b.kind !== 'area' && b.kind !== 'waypoint' ? b.kind : 'objective', x: p.x, y: p.y, letter: b.letter, label: b.label, color: b.color, area: b.area, seen: b.seen, note: b.note });
+        out.push({ kind: b.kind === 'giver' ? 'giver' : b.kind === 'side' ? 'side' : b.kind === 'event' ? (b.color === 'red' ? 'event_red' : 'event') : b.kind === 'npc' ? 'person' : BLIP_KINDS[b.kind] && b.kind !== 'area' && b.kind !== 'waypoint' ? b.kind : 'objective', x: p.x, y: p.y, letter: b.letter, label: b.label, color: b.color, shape: b.shape, area: b.area, seen: b.seen, note: b.note });
       }
       return out;
     };
@@ -907,7 +908,7 @@ class Ui {
     else await this.quitToTitle();
   }
   async playMission(id) {
-    const go = async () => { this.noAutosave = false; await this.fadeOut(); this.session.reset(); this.memory = []; this.playTime = 0; await this.enterPlay(() => this.session.startMission(id)); this.autosave(); };
+    const go = async () => { this.noAutosave = false; await this.fadeOut(); this.session.reset(); this.memory = []; this.playTime = 0; await this.enterPlay(async () => { const ok = this.session.startMission(id); if (this.game && this.game.heroes) await this.game.heroes.settle(); return ok; }); this.autosave(); };
     if (this.mode === 'pause') this.confirm(this.t('new_q'), go); else go();
   }
   async quitToTitle() {
@@ -927,7 +928,7 @@ class Ui {
     const body = { ...snap.body, journal: { remembered: this.memory.slice(-60), waypoint: this.waypoint }, settings: { ...this.settings }, stats: { play_time_s: Math.round(this.playTime) } };
     { const k = heroKit(g); if (k) body.kit = k; }           // the weapon on his back, the quick slots, the horse he rode (saves_safe.js)
     const header = {
-      play_time_s: Math.round(this.playTime), chapter: g ? g.progress.chapter : 1, active_hero: 'p_sainik',
+      play_time_s: Math.round(this.playTime), chapter: g ? g.progress.chapter : 1, active_hero: snap.hero,
       place: poi ? poi.p.id : null, place_name: poi ? { en: poi.p.name, hi: POI_HI[poi.p.id] || null } : null, region: pos.region,
       percent: D ? Math.round((snap.body.missions.passed.length / D.missions.length) * 1000) / 10 : 0, difficulty: this.settings.difficulty,
       mission: snap.active ? snap.active.id : null, checkpoint: snap.active ? snap.active.checkpoint_stage : null, thumbnail: null,
@@ -1184,7 +1185,7 @@ class Ui {
       focused: () => u.focusedKey(), padPolls: () => u.pad.n || 0, lastSave: () => u.lastSave || null, lastLoad: () => u.lastLoad || null,
       // the suspend save (resume.js) and the latest save Continue would load (test_session.mjs)
       lastSuspend: () => u.lastSuspend || null, latestSave: () => { const l = SV.latestSave(); return l ? { slot: l.slot, kind: l.kind, saved_at: l.save.header.saved_at, mission: l.save.header.mission } : null; },
-      saves: () => SV.listSaves().filter((s) => s.save).map((s) => ({ slot: s.slot, kind: s.kind, header: { ...s.save.header, thumbnail: s.save.header.thumbnail ? s.save.header.thumbnail.length : 0 }, position: s.save.body.heroes.p_sainik.position, mission: s.save.body.missions.active, time: s.save.body.world.time })),
+      saves: () => SV.listSaves().filter((s) => s.save).map((s) => ({ slot: s.slot, kind: s.kind, header: { ...s.save.header, thumbnail: s.save.header.thumbnail ? s.save.header.thumbnail.length : 0 }, position: activeEntry(s.save).position, mission: s.save.body.missions.active, time: s.save.body.world.time })),
       memory: () => u.memory.length, introLine: () => u.introIndex ?? null, holdIntro: (on) => { u.introHeld = !!on; }, testTime: () => u.c.timeName(), waypoint: () => u.waypoint, map: () => (u.map ? { ...u.map.view } : null),
       // straight into play (free roam at the start), as ?skipintro=1 would have done: for the phone test
       ending: () => (u.ending ? { id: u.ending.id, step: u.ending.step, cards: u.ending.cards.length, credits: u.ending.step >= u.ending.cards.length, found: foundEndings() } : null),
