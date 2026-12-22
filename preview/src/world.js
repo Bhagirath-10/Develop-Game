@@ -142,6 +142,23 @@ function makeTrees(trees, castShadow) {
   trees.forEach((t, i) => { t.index = i; byModel[Math.min(t.model ?? 0, TREE_MODELS.length - 1)].push(t); });
   group.userData.parts = []; group.userData.near = null; group.userData.cut = null;
   const geos = treeGeos();
+  // the phone: all the tile's trees in one draw, each left out while it is not in view
+  if (trees.length && geos.every((g) => !g.trunk)) {
+    const used = byModel.map((l, mi) => (l.length ? geos[mi].leaves : null)), corners = used.reduce((n, g) => n + (g ? g.attributes.position.count : 0), 0);
+    const one = new THREE.BatchedMesh(trees.length, corners, 0, TREE_MAT_PHONE); one.name = 'far_trees'; one.sortObjects = false; one.frustumCulled = false;
+    one.castShadow = castShadow; one.receiveShadow = true; one.userData.cast0 = castShadow; group.add(one);
+    byModel.forEach((list, mi) => {
+      if (!list.length) return;
+      const id = one.addGeometry(used[mi]), shades = LEAF_COLOURS[TREE_MODELS[mi].kind], at = [];
+      list.forEach((t, i) => {
+        const k = one.addInstance(id); at.push(k); one.setMatrixAt(k, treeMatrix(t, _m4));
+        _col.setHex(shades[i % shades.length]); _col.multiplyScalar(0.85 + ((i * 37) % 10) / 30); one.setColorAt(k, _col);
+      });
+      group.userData.parts.push({ list, one, at });
+    });
+    setFarTrees(group, null);
+    return group;
+  }
   byModel.forEach((list, mi) => {
     if (!list.length) return;
     const g = geos[mi];
@@ -168,8 +185,13 @@ function setFarTrees(group, near, cut) {
   if (near !== undefined) U.near = near;
   if (cut !== undefined) U.cut = cut;
   const nr = U.near, c = U.cut, r2 = c ? c.r * c.r : 0;
-  for (const { list, trunk, leaves, shades } of U.parts) {
+  for (const { list, trunk, leaves, shades, one, at } of U.parts) {
     let n = 0;
+    if (one) {
+      // (a tree the open country took away stands far outside the tile: land.js)
+      list.forEach((t, i) => one.setVisibleAt(at[i], t.pos[0] > -9999 && !(nr && nr.has(t.index)) && !(c && (t.pos[0] - c.x) ** 2 + (-t.pos[1] - c.z) ** 2 > r2)));
+      continue;
+    }
     list.forEach((t, i) => {
       if (nr && nr.has(t.index)) return;
       if (c && (t.pos[0] - c.x) ** 2 + (-t.pos[1] - c.z) ** 2 > r2) return;
@@ -653,7 +675,7 @@ export class World {
       for (const m of Array.isArray(o.material) ? o.material : [o.material]) if (m && (m.map || m.normalMap || m.roughnessMap || m.aoMap)) mats.add(m);
     });
     for (const m of mats) { for (const k of ['map', 'normalMap', 'roughnessMap', 'aoMap', 'metalnessMap']) if (m[k] && !(PLAIN && Object.values(PLAIN).includes(m[k]))) m[k].dispose(); m.dispose(); }
-    if (e.trees) for (const im of e.trees.children) if (im.isInstancedMesh) im.dispose();
+    if (e.trees) for (const im of e.trees.children) if (im.isInstancedMesh || im.isBatchedMesh) im.dispose();
     e.groundLife = null;
     this.nearAt = null; this.cullAt = null;
     return true;

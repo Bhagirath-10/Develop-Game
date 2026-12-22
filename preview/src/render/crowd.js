@@ -31,7 +31,7 @@ const DETAIL = /brow|lash|cornea|feather/i;
 export function track(rig) {
   const detail = [];
   rig.root.traverse((o) => {
-    if (!o.isMesh || o.name === 'contact_shadow' || o.name === 'far_body') return;
+    if (!o.isMesh || o.name === 'contact_shadow' || o.name === 'far_body' || o.userData.joined) return;
     const g = o.geometry; if (!g.boundingBox) g.computeBoundingBox();
     const sz = g.boundingBox.getSize(_p); const m = Array.isArray(o.material) ? o.material[0] : o.material;
     if (Math.max(sz.x, sz.y, sz.z) < 0.16 || DETAIL.test((m && m.name) || '') || DETAIL.test(o.name)) detail.push(o);

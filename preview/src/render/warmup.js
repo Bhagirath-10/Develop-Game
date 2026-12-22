@@ -67,7 +67,7 @@ export class ShaderWarmer {
   todo(root) {
     const out = [], keys = new Set();
     root.traverse((o) => {
-      if (o.userData.chunked) return;                      // a mesh drawn as its pieces (world.js chunkMesh)
+      if (o.userData.chunked || o.userData.inJoined) return;                      // a mesh drawn as its pieces (world.js chunkMesh)
       if (!(o.isMesh || o.isPoints || o.isLine || o.isSprite) || !o.material) return;
       for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
         if (!m || m.visible === false) continue;           // never drawn (the walking colliders)
@@ -107,7 +107,8 @@ export class ShaderWarmer {
       for (const p of r.info.programs.slice(n0)) if (!this.seen.has(p)) fresh.push(p);
       if (fresh.length >= batch || (i === list.length - 1 && fresh.length)) { await this.settle(fresh); drawing.push(this.firstDraws(objs, soon)); fresh = []; objs = []; await pause(); }
     }
-    await Promise.all(drawing); await this.gpuDone();
+    await Promise.all(drawing);
+    if (!this.live()) await this.gpuDone();      // (in a running game that would be a whole frame's wait for each thing loaded)
   }
 
   // waits for the given programs: polled between short sleeps where the browser can tell without waiting, then asked
@@ -162,10 +163,10 @@ export class ShaderWarmer {
   hold(root) {
     const visit = (o) => {
       if (!o.visible || o.isBone) return;
-      if (o.material && !this.known.has(o)) {
+      if (o.material && o.layers.mask && !this.known.has(o)) {
         this.known.add(o);
         const mats = Array.isArray(o.material) ? o.material : [o.material];
-        if (o.layers.mask && mats.some((m) => m && m.visible !== false && !this.done.has(ShaderWarmer.key(o, m)))) {
+        if (mats.some((m) => m && m.visible !== false && !this.done.has(ShaderWarmer.key(o, m)))) {
           const mask = o.layers.mask, back = () => { if (o.layers.mask === 0) o.layers.mask = mask; };
           o.layers.mask = 0; this.stats.held = (this.stats.held || 0) + 1; setTimeout(back, 1000);
           this.run({ traverse: (f) => f(o) }, undefined, true).catch(() => null).then(back);
