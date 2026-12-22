@@ -126,7 +126,7 @@ export class SabhaWork {
       case 'doused': S.toast(w(m.n ? 'doused' : 'doused_all'), 2.5); break;
       case 'call': if (m.to === me) S.ask = { kind: 'call' }; else { if (S.ask && S.ask.kind === 'call') S.ask = null; S.banner(w('called', { name: nm(m.to) })); } S.drawAsk(); S.conch(); break;
       case 'call_off': this.noAsk(); S.toast(w('call_off'), 3); break;
-      case 'call_on': this.noAsk(); S.banner(m.to === me ? w('one_one') : w('he_fights', { name: nm(m.to) })); S.toast(w(m.to === me ? 'stay_ring' : 'obj_hold'), 4); S.conch(); break;
+      case 'call_on': this.noAsk(); S.banner(w('one_one')); S.toast(m.to === me ? w('stay_ring') : w('he_fights', { name: nm(m.to) }), 4); S.conch(); break;
       case 'earnest': S.toast(w('earnest'), 2.5); break;
       case 'call_won': S.banner(w(m.id === me ? 'call_won_me' : 'call_won')); S.toast(w('all_down'), 4); S.conch(); break;
       case 'call_lost': S.banner(w(m.why === 'ring' ? 'call_ring' : 'call_fell', { name: nm(m.id) })); S.toast(w('all_fight'), 4); break;
