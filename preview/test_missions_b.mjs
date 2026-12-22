@@ -320,9 +320,52 @@ async function partPhone() {
   await P.close();
 }
 
+// ------------------------------------------------------------------ phone: every new fight of chapters 7-12 won by touch
+// (MISSIONS_B_PARTS=fights; MISSIONS_B_ONLY=ids for a batch).  The stage is entered, the hero is put beside a foe still
+// standing and the touch Strike button is tapped, again and again, until the stage moves on.  A fall is retried from its
+// checkpoint (counted): the fight must be won within a few minutes of play, by touch alone.
+async function partFights() {
+  const P = await open('fights', { viewport: { width: 800, height: 360 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, userAgent: playwright.devices['Pixel 7 landscape'].userAgent });
+  const { E, M, start, quit, page } = P;
+  const cdp = await page.context().newCDPSession(page);
+  const btn = (n) => E((x) => { const b = document.querySelector(`#hero-ui .hc-btn[data-hc="${x}"]`); if (!b || !b.classList.contains('on') || getComputedStyle(b).visibility === 'hidden' || !b.getBoundingClientRect().width) return null; const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, n);
+  const tap = async (p) => { await Promise.all([cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: p.x, y: p.y, id: 5 }] }), cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })]); await P.frames(2); };
+  for (const [id, stages] of Object.entries(STAGES)) {
+    if (ONLY && !ONLY.includes(id)) continue;
+    for (const sid of stages) {
+      const s0 = await start(id, sid);
+      if (!s0.ok || !s0.entered) continue;
+      await P.frames(3);
+      // a fight: a defeat objective whose foes this stage spawned
+      const foes = await E((sid) => { const g = window.__preview.game._game, c = g.runner.ctx; if (!c || c.stageId !== sid) return null;
+        const st = c.def.stages.find((x) => x.id === sid); const own = (st.on_enter || []).filter((a) => a.do === 'spawn_npc').map((a) => a.id);
+        const d = st.objectives.find((o) => o.type === 'defeat' && !o.optional); if (!d || !own.length) return null;
+        return g.sys.defeatEntities(d).filter((x) => own.includes(x.localId)).map((x) => x.localId); }, sid);
+      if (!foes || !foes.length) { await quit(); continue; }
+      const end = Date.now() + 300000 * SLOW; let taps = 0, falls = 0, st = null;
+      while (Date.now() < end) {
+        st = await M();
+        if (st.stage !== sid || st.passed) break;
+        const F = await E(() => window.__preview.game.card.fail());
+        if (F) { falls++; const r = await E(() => { const b = document.querySelector('.g-screen.on.sf [data-action="retry"]'); if (!b) return null; const q = b.getBoundingClientRect(); return { x: q.left + q.width / 2, y: q.top + q.height / 2 }; }); if (r) await tap(r); await P.frames(6); if (falls > 3) break; continue; }
+        if (await E(() => !!window.__preview.game._game.runner.dialogue.current)) await E(() => window.__preview.game._game.bus.emit('SkipConversation', {}));
+        const foe = await E((ids) => { const g = window.__preview.game._game; const n = ids.map((i) => g.npcByMission(i)).find((x) => x && !x.gone && !x.down && !x.dead); if (!n) return null; window.__preview.game.teleport(n.localId, 1.8); window.__preview.game.face(n.localId); return n.localId; }, foes);
+        if (!foe) { await P.frames(3); continue; }
+        const a = await btn('attack'); if (a) { await tap(a); taps++; } else await P.frames(2);
+        if (taps === 3) await page.screenshot({ path: path.join(OUT, `fight_${id}_${sid}.jpg`), type: 'jpeg', quality: 60 });
+      }
+      check(`fights ${id}.${sid}: won by touch (${taps} taps, ${falls} falls)`, st && (st.stage !== sid || st.passed) && falls <= 3, { stage: st && st.stage, taps, falls, foes });
+      await quit();
+    }
+  }
+  check('fights: no page errors', P.errors.length === 0, P.errors.slice(0, 6));
+  await P.close();
+}
+
 try {
   if (PARTS.includes('desktop')) await partDesktop();
   if (PARTS.includes('phone')) await partPhone();
+  if (PARTS.includes('fights')) await partFights();
 } catch (e) {
   failed = true; console.error('TEST CRASHED', e);
 } finally {
