@@ -217,7 +217,8 @@ export class Heat {
       const down = this.list.filter((n) => n.down || n.dead).sort((a, b) => fd(b.pos, hero) - fd(a.pos, hero))[0];
       if (down && !this.inView(down.pos)) this.park(down); else { this.spawnT = 1; return; }
     }
-    const n = this.spawn(hero); if (n) this.log.push(`spawn ${Math.round(fd(n.pos, hero))} m ${this.inView(n.pos) ? 'in view' : 'unseen'}`);
+    const n = this.spawn(hero); if (!n) { this.spawnT = 0.6; return; }          // no hidden spot just now: look again soon
+    this.log.push(`spawn ${Math.round(fd(n.pos, hero))} m ${this.inView(n.pos) ? 'in view' : 'unseen'}`);
     this.spawnT = this.burst > 0 ? (this.burst--, 1.2) : HEAT.replaceS;
   }
   standingCount() { let k = 0; for (const n of this.list) if (this.standing(n)) k++; return k; }
@@ -228,6 +229,8 @@ export class Heat {
     if (q.z > 1 || q.z < -1 || Math.abs(q.x) > 1.1 || Math.abs(q.y) > 1.1) return false;
     return true;
   }
+  // ... with nothing solid between the camera and it
+  plain(p) { const g = this.g; const s = V().copy(p).add(g.root.position); s.y += 1.0; return g.lineOfSight(g.camera.position.clone(), s); }
   // a spot out of view on open ground: 35-50 m from the hero (away from the last-seen place: round it, 30-70 m off him)
   spawnSpot(hero) {
     const g = this.g; const [r0, r1] = HEAT.spawnR;
@@ -242,7 +245,7 @@ export class Heat {
       if (dh < 30 || dh > 70) continue;
       const gy = g.world.heightAt(g.sceneOf(q), false);
       if (gy !== null && gy < WATER_Y + 0.15) continue;
-      if (k < 10 && this.inView(q)) continue;
+      if (this.inView(q) && this.plain(q)) continue;          // never out of thin air before his eyes: later, or from behind a house
       return q;
     }
     return null;
