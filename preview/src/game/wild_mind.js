@@ -87,6 +87,7 @@ export const HERDS = {
     notice: [26, 34, 42, 50], flee: [0, 0, 0, 0], noise: 0, safe: 60, town: 220, fire: 50, where: { farmland: 1.6, forest: 3, grassland: 1.5, scrub: 0.4, battlefield: 0, other: 0.6 },
   },
   jackals: {
+    few: 0.4,          // (the only ones of the night: not in every place)
     lead: 'jackal', mix: [['jackal', 1, 4]], n: [2, 3], space: 3, temper: 'skulk', hours: 'night',
     notice: [14, 30, 42, 60], flee: [6, 11, 20, 34], noise: 45, safe: 45, town: 90, fire: 26, where: { farmland: 3, forest: 2.5, grassland: 3, scrub: 3, battlefield: 7, other: 3 },
   },
@@ -124,7 +125,7 @@ export function cellPlan(ci, cj, ctx) {
   const x = (ci + 0.2 + 0.6 * r()) * CELL, z = (cj + 0.2 + 0.6 * r()) * CELL;
   const left = [];
   for (const id of HERD_IDS) {
-    const K = HERDS[id]; if (!ctx.has(K.lead)) continue;
+    const K = HERDS[id]; if (!ctx.has(K.lead) || (K.few && r() > K.few)) continue;
     const w = (K.where[ctx.land] ?? K.where.other) * activity(K.hours, ctx.hour);
     if (w > 0.02) left.push([id, w]);
   }
