@@ -156,6 +156,7 @@ export function savesTestApi(u) {
     stuckAfter: (s) => { u.loadStuckS = s; },
     hangNextLoad: () => { const s = u.session; const orig = s.restore.bind(s); s.restore = () => { s.restore = orig; return new Promise(() => {}); }; return true; },
     kit: () => heroKit(u.game),
+    horseBack: () => horseBack(u.game),
     pickContinue: async () => { const p = await pickContinue(); return p ? { slot: p.slot, note: p.note } : null; },
   };
 }
@@ -198,4 +199,15 @@ export function fileRow(u, body) {
   });
   mk('saves_from_file', fw(u.lang, 'from_file'), () => input.click());
   return row;
+}
+
+// after a Retry (the hero put back at the checkpoint) his horse, left far behind, stands beside him again (doc 21 D14)
+export function horseBack(g, far = 30) {
+  const h = g && g.c && g.c.heroControls; const m = h && h.mount; const x = m && m.horse;
+  if (!x || m.riding || m.driving || x.state === 'ridden') return false;
+  const s = h.state; if (x.pos.distanceTo(s.pos) <= far) return false;
+  const side = { x: Math.cos(s.yaw), z: -Math.sin(s.yaw) };
+  const p = h.freeSpot(s.pos.clone().set(s.pos.x + side.x * 2.2, s.pos.y, s.pos.z + side.z * 2.2), 4, 1.2) || s.pos.clone();
+  x.pos.copy(p); x.H.o.position.copy(p); x.yaw = s.yaw; x.state = 'waiting'; x.speed = 0;
+  return true;
 }

@@ -4,7 +4,7 @@
 // camera (title flight, opening shots).  URL flags: ?title=1 always shows the title; ?skipintro=1, ?mission=... or
 // ?title=0 go straight into play as before (and so does a browser driven by a test, navigator.webdriver, unless ?title=1).
 import { pauseNextRow, stuckRetry, stuckWord } from '../game/progress_ui.js';
-import { pickContinue, pickSlot, saveFailed, tickQuietSave, watchLoading, savesCss, sw as saveWord, heroKit, restoreKit, savesTestApi, fileRow } from './saves_safe.js';     // saves that do not lose the game (doc 21 P4)      // the pause menu's "Next" line in free roam
+import { pickContinue, pickSlot, saveFailed, tickQuietSave, watchLoading, savesCss, sw as saveWord, heroKit, restoreKit, savesTestApi, fileRow, horseBack } from './saves_safe.js';     // saves that do not lose the game (doc 21 P4)      // the pause menu's "Next" line in free roam
 import { MedalsUi } from './medals_ui.js';
 import { KirtiUi } from './kirti_ui.js';                 // Kirti, the compendium and its percent (doc 18 MS6)
 import { S, INTRO, TIPS, CREDITS, CREDITS_HI, POI_HI, COLD_OPEN, ENDINGS } from './strings.js';
@@ -969,6 +969,7 @@ class Ui {
       this.autosave();
     });
     b.on('MissionEnded', (e) => { if (e.passed) this.autosave(); });
+    b.on('MissionRetry', () => setTimeout(() => horseBack(g), 400));      // his horse, left far behind, beside him again (saves_safe.js)
     // a big choice is sealed at once (doc 18 CE7); game.js marks it big when it is offered
     let bigNow = false;
     b.on('ChoiceOffered', () => { bigNow = !!g.bigChoice; });

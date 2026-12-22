@@ -138,6 +138,9 @@ async function run(name, ctxOpts) {
   check(`${name}: M9 the weapon on his back and the quick slots come back with the save`, kit0.back === 'mace' && kit1.back === 'mace' && kit1.selected === 'mace' && JSON.stringify(kit1.quick) === JSON.stringify(kit0.quick), { kit0, kit1 });
   check(`${name}: D14 the horse he rode is under him again after the load`, kit1.riding && kit1.d !== null && kit1.d < 4, kit1);
   await shot('kit_back', 'after the load: on his horse, the mace on his back');
+  // D14 on Retry: the horse left far behind comes to stand beside him
+  const hb = await E(() => { const h = window.__preview.hero._h; h.mount.dismount(true); h.mount.horse.pos.x += 200; const ok = window.__preview.ui.saves2.horseBack(); return { ok, d: h.mount.horse.pos.distanceTo(h.state.pos) }; });
+  check(`${name}: D14 after a Retry his horse, left far behind, stands beside him`, hb.ok && hb.d < 4, hb);
 
   // M6: all saves to a file, the browser's storage cleared, the file read back: the same game
   {
