@@ -427,8 +427,11 @@ async function roam(P, name) {
   await P.cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [st] });
   await P.cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...st, y: st.y - 100 }] });
   const sEnd = Date.now() + 90000 * SLOW; let hs = await H();
-  while (Date.now() < sEnd && !(hs.mode === 'sprint' && hs.bala < 95)) { await frames(1); hs = await H(); }
+  while (Date.now() < sEnd && !(hs.mode === 'sprint' && hs.speed > 4)) { await frames(1); hs = await H(); }
+  await frames(4); const hs2 = await H();
+  check(`${name}: a sprint on the stick costs no bala (running is free)`, hs2.mode === 'sprint' && hs2.bala >= 99, { mode: hs2.mode, bala: hs2.bala, speed: hs2.speed });
   await P.cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await E(() => window.__preview.hero.setBala(40));       // (spent by the special moves)
   const b0 = (await H()).bala; const bEnd = Date.now() + 60000 * SLOW; let b1 = b0;
   while (Date.now() < bEnd && b1 <= b0) { await frames(2); b1 = (await H()).bala; }
   check(`${name}: bala fills again at rest after a sprint on the stick`, b1 > b0, { sprint: hs.mode, b0, b1 });
