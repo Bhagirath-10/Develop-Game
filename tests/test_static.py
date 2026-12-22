@@ -82,6 +82,24 @@ for f in sorted(os.listdir(W)):
     loose = [u for u in uses if not u.startswith('./') and not re.fullmatch(r'[\w.-]+/[\w./-]+@[0-9a-f]{40}  # v\d+(\.\d+)+', u)]
     check(not loose, 'workflow %s: outside actions pinned to a commit%s' % (f, ': ' + ', '.join(loose) if loose else ''))
 
+# 7b. who may write to the repository. The APK players download (a release) is replaced by one job only, on the branch game-pipeline
+# only; by default a job may only read; a job that may write runs no action of others and installs nothing with npm.
+if yaml:
+    MAIN = "github.ref == 'refs/heads/game-pipeline'"; writers = []
+    for f in sorted(os.listdir(W)):
+        if not f.endswith('.yml'): continue
+        doc = yaml.safe_load(open(os.path.join(W, f))) or {}
+        check(doc.get('permissions') == {'contents': 'read'}, 'workflow %s: read only unless a job says otherwise' % f)
+        for j, job in (doc.get('jobs') or {}).items():
+            runs = '\n'.join(str(st.get('run', '')) for st in job.get('steps') or [])
+            if re.search(r'gh release (create|upload|edit|delete)|refs/tags/|/releases\b(?!/download/)', runs):
+                writers.append('%s %s' % (f, j))
+                check(re.search(r"\) && \(%s && [^|]*\) \}\}$" % re.escape(MAIN), str(job.get('if'))) is not None, 'workflow %s job %s: a release is written on the branch game-pipeline only' % (f, j))
+            if job.get('steps') and (job.get('permissions') or {}).get('contents') == 'write':
+                bad = [st['uses'] for st in job['steps'] if not st.get('uses', 'actions/').startswith('actions/')] + re.findall(r'\bnp[mx] \w+', runs)
+                check(not bad, 'workflow %s job %s: may write, so it runs no outside action and no npm%s' % (f, j, ': ' + ', '.join(bad) if bad else ''))
+    check(writers == ['android.yml publish'], 'workflows: one job writes a release (%s)' % ', '.join(writers))
+
 # 8. the app's pack list (ContentPacks.java, run on this machine's Java): addresses over https only, plain http only from this machine itself
 JAVA = [os.path.join(REPO, 'android', f) for f in ('app/src/main/java/com/rathayuga/preview/ContentPacks.java', 'test/ContentPacksRun.java')]
 urls = {'https': 'https://github.com/o/r/releases/download/x/a.zip', 'local': 'http://127.0.0.1:8080/a.zip',                  # taken
