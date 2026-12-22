@@ -15,7 +15,7 @@
 //      that never ended.  Each is cleared after a few seconds.
 // What it did is kept in `log` (test_progress.mjs, the debug page) and written to the game's log.
 import { evalCond } from './mission.js';
-import { CHAIN } from './campaign.js';
+import { CHAIN, chapterFlag } from './campaign.js';
 import { syncLevel } from './progress_ui.js';
 
 const STALL_S = 6;           // seconds with no story mission open before the repair
@@ -92,6 +92,7 @@ export class ProgressGuard {
     if (cond.type === 'all') { const out = []; for (const c of cond.of || []) { const f = this.fix(c, ctx, want); if (!f) return null; out.push(...f); } return out; }
     if (cond.type === 'any') { for (const c of cond.of || []) { const f = this.fix(c, ctx, want); if (f) return f; } return null; }
     if (cond.type !== 'flag') return null;
+    if (this.g.flags.get(cond.flag) != null) return null;          // only a flag never set: an answer given is never changed
     const cam = this.cam; const log = this.g.runner.log;
     for (const m of cam.order) {
       if (!log.isPassed(m.id)) continue;
@@ -105,8 +106,10 @@ export class ProgressGuard {
   }
   repair() {
     const g = this.g, cam = this.cam; const ch = cam.chapterNow(); const side = g.flags.get('dharma.side');
-    for (const m of cam.order) {
-      if (!CHAIN.has(m.kind) || cam.passed(m.id) || (m.chapter != null && m.chapter > ch)) continue;
+    // the chapter of now first; never a mission of a chapter that is over (an old prep of another plan)
+    const list = [...cam.order.filter((m) => m.chapter === ch), ...cam.order.filter((m) => m.chapter !== ch && (m.chapter == null || m.chapter < ch) && !g.flags.get(chapterFlag(m.chapter)))];
+    for (const m of list) {
+      if (!CHAIN.has(m.kind) || cam.passed(m.id)) continue;
       if (side && sideGate(m) && sideGate(m) !== side) continue;
       const ctx = cam.stubCtx(m); const flags = [];
       let ok = true;

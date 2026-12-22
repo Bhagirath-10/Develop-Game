@@ -104,6 +104,92 @@ for (const plan of PLANS) {
   check('data: every such flag is known to the progress guard (ui_data.json sets)', guarded, risks.map((r) => r.flag));
 }
 
+// ------------------------------------------------------------------ 0b. the campaign's own code, without a browser
+// campaign.js (next, blips, the offer in the circle), the progress guard (progress.js) and the runner's pass
+// (mission.js) over the whole story, in node: a stand-in world (each place at its own spot), the mission files read
+// from the built site.  It walks as the player does: wait for the offer, walk into the circle, Start, the pass, the
+// card closed; it also leaves ch12's plan unset (as Skip leaves it) and checks the guard opens the story again.
+async function simChain(plan, opts = {}) {
+  const { Campaign, CampaignTriggers } = await import(path.join(HERE, 'src/game/campaign.js'));
+  const { MissionRunner, MissionCtx, Bus } = await import(path.join(HERE, 'src/game/mission.js'));
+  const { ProgressGuard } = await import(path.join(HERE, 'src/game/progress.js'));
+  const { journeyState, srcFromGame } = await import(path.join(HERE, 'src/ui/journey.js'));
+  const MDIR = path.join(HERE, 'site/assets/game/missions');
+  globalThis.fetch = async (url) => { const f = path.join(MDIR, String(url).split('/').pop()); const ok = fs.existsSync(f); return { ok, json: async () => JSON.parse(fs.readFileSync(f, 'utf8')) }; };
+  const noop = new Proxy({}, { get: (t, k) => (k === 'then' ? undefined : () => null) });
+  const hash = (id) => { let h = 2166136261; for (const c of id) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+  const loc = (id) => (id ? { x: 10 + (hash(id) % 50000) / 1000, y: 10 + ((hash(id) >>> 8) % 50000) / 1000 } : null);
+  const hero = { x: 0, y: 0 };
+  const hud = new Proxy({ blips: new Map(), lang: 'en', setBlip(id, i) { this.blips.set(id, i); }, clearBlip(id) { this.blips.delete(id); }, render: {} }, { get: (t, k) => (k in t ? t[k] : () => null) });
+  const flags = new Map([['prologue.done', true]]);
+  const progress = { chapter: 1, dharma: 30, standing: {}, skill: {}, xp: 0, level: 1, grade: 'padati', kingsMen: 0 };
+  const g = { hour: 8, cine: null, passResult: null, passShown: false, endingRunning: false, choice: null, coldOpen: false, failInfo: null, flags, progress, hud,
+    setHour(h) { this.hour = h; }, endCine() {}, location: loc, sys: { builtTile: () => true, day: 1 }, text: (t) => (t && t.en) || '', bus: new Bus() };
+  const hub = { bus: g.bus, flags, progress, hud, lookup: null, log() {}, clock: { get hour() { return g.hour; }, setHour: (h) => { g.hour = h; } },
+    inventory: { count: () => 0, give() {}, take() {}, addNishka() {}, nishka: () => 0 }, npcs: noop,
+    world: { heroId: 'p_sainik', playerPosition: () => hero, resolveLocation: loc, position: () => null } };
+  const runner = new MissionRunner(hub, {}); g.runner = runner; g.hub = hub; hub.missionLog = runner.log;
+  // the stage actions need the 3D world: a start here makes the mission's state, the stages are passed by passNow
+  runner.start = (id) => { if (runner.state !== 'idle' || !runner.missions[id]) return false; const def = runner.missions[id]; runner.ctx = new MissionCtx(def, hub, runner.log, runner); runner.state = 'stage'; runner.lastResult = null; runner.startCp = runner.ctx.takeCheckpoint(def.start_stage); runner.ctx.stageId = def.start_stage; hub.bus.emit('MissionStarted', { missionId: id }); return true; };
+  g.campaign = new Campaign(g, UI);
+  g.triggers = new CampaignTriggers(hub, runner, {}, g.campaign);
+  g.bus.on('MissionPassed', (e) => { g.passResult = e.result; });
+  g.bus.on('MissionEnded', (e) => g.campaign.onEnded(e));
+  const guard = new ProgressGuard(g); const G = guard.testApi();
+  const step = async (s) => { for (let t = 0; t < s; t += 0.5) { g.triggers.tick(0.5); runner.tick(0.5); g.campaign.tick(0.5); guard.tick(0.5); await new Promise((r) => setImmediate(r)); } };
+  const out = { played: [], stalls: [], repairs: 0, inside: 0, journey: [] };
+  let lastCh = 0;
+  for (let i = 0; i < 400; i++) {
+    let ok = false, nx = null;
+    for (let t = 0; t < 40 && !ok; t++) {
+      await step(1); nx = g.campaign.next();
+      if (g.campaign.complete()) break;
+      ok = !!(nx && g.campaign.defs.has(nx.id) && g.campaign.shown.has(nx.id) && g.triggers.available.has(nx.id) && hud.blips.has('giver:' + nx.id));
+    }
+    if (g.campaign.complete()) break;
+    if (!ok) { out.stalls.push({ after: out.played.at(-1), next: nx && nx.id, chapter: g.campaign.chapterNow(), log: G.log().slice(-3) }); break; }
+    if (g.campaign.chapterNow() !== lastCh) {
+      lastCh = g.campaign.chapterNow();
+      const J = journeyState(UI, srcFromGame(g));
+      out.journey.push({ ch: lastCh, jch: J.chapterNow, next: J.next && J.next.id, want: nx.id, done: J.story.done, total: J.story.total, pct: J.story.pct });
+    }
+    // into its circle: Start (after the guard's moment when it opened under his feet)
+    Object.assign(hero, loc(nx.place));
+    let started = false;
+    for (let t = 0; t < 16 && !started; t++) {
+      await step(0.5);
+      if (runner.busy) started = true;
+      else if (g.triggers.offered === nx.id) started = g.triggers.accept(nx.id);
+    }
+    if (!started) { out.stalls.push({ at: 'start', next: nx.id, declined: g.triggers.declined.has(nx.id), offered: g.triggers.offered }); break; }
+    if (G.log().some((e) => e.kind === 'offer_inside' && e.mission === nx.id)) out.inside++;
+    if (!G.passNow(plan)) { out.stalls.push({ at: 'pass', next: nx.id }); break; }
+    out.played.push(nx.id);
+    g.passResult = null;                                    // the card closed (Continue)
+    if (opts.unset && opts.unset[nx.id]) for (const f of opts.unset[nx.id]) flags.delete(f);
+    if (process.env.SIM_DEBUG) { const L = G.log(); if (L.length > (out.logN || 0)) { console.log('   guard after', nx.id, JSON.stringify(L.slice(out.logN || 0))); out.logN = L.length; } }
+  }
+  out.complete = g.campaign.complete(); out.repairs = G.log().filter((e) => e.kind === 'repaired').map((e) => e.mission + ':' + e.flags.map((f) => f.flag).join('+'));
+  out.stalled = G.log().filter((e) => e.kind === 'stalled').length;
+  const J = journeyState(UI, srcFromGame(g)); out.end = { pct: J.story.pct, done: J.story.done, total: J.story.total, next: J.next && J.next.id, level: J.level, rank: J.rank };
+  return out;
+}
+{
+  const t0 = Date.now();
+  for (const [i, plan] of PLANS.entries()) {
+    const unset = i === 0 ? { ch12_deed_herds_scout: ['ch12.herds_plan'], ch04_deed_tunnel_scout: ['ch04.tunnel_plan'] } : i === 1 ? { ch13_sanjayas_embassy_k: ['ch13.envoy_escort_joined'] } : null;
+    const r = await simChain(plan, { unset });
+    const tag = `${plan['dharma.side']}/${plan['ch17.night_choice']}`;
+    check(`campaign code: the whole story walked as a player (${tag}): ${r.played.length} story missions, complete, no stall`, r.complete && !r.stalls.length && !r.stalled, { stalls: r.stalls, played: r.played.length, last: r.played.at(-1) });
+    if (unset) check(`campaign code (${tag}): an answer left unset by Skip (${Object.values(unset).flat().join(', ')}): the guard opened the story again`, r.repairs.length >= 1 && r.complete, r.repairs);
+    const jbad = r.journey.filter((j) => j.jch !== j.ch || j.next !== j.want);
+    check(`campaign code (${tag}): at each chapter the Journey's chapter and next mission are the game's`, jbad.length === 0, jbad.slice(0, 3));
+    check(`campaign code (${tag}): at the end the Journey reads 100 % (${r.end.done}/${r.end.total}), level ${r.end.level} ${r.end.rank}`, r.end.pct === 100 && r.end.next === null, r.end);
+    if (i === 0) say(`campaign code: next mission at the spot of the last one, offered in place ${r.inside} times; ${Math.round((Date.now() - t0) / 1000)} s`);
+  }
+}
+if (process.env.SIM_ONLY) { const n = report.checks.filter((c) => c.ok).length; console.log(`PROGRESS (sim): ${failed ? 'FAILED' : 'ALL PASSED'} (${n}/${report.checks.length})`); process.exit(failed ? 1 : 0); }
+
 // ------------------------------------------------------------------ the browser
 const server = await serve(Number(process.env.PORT || 0));
 const port = server.address().port;
@@ -176,6 +262,7 @@ async function passAndClose(P, plan, label) {
   if (!ok) return false;
   for (let i = 0; i < 40; i++) {
     await P.frames(2);
+    await P.E(() => { const g = window.__preview.game._game; if (g.runner.dialogue.current && !g.runner.dialogue.waitingChoice) g.bus.emit('SkipConversation', {}); });     // (Space: the last words skipped)
     const st = await P.st();
     if (!st.passResult && !st.passShown) break;
     if (await P.page.$('[data-ui="card_continue"]')) { await P.tap('[data-ui="card_continue"]').catch(() => {}); }
