@@ -42,7 +42,7 @@ fs.mkdirSync(OUT, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const SLOW = process.env.CI ? 3 : 1;
 const FIX = process.env.SOLID !== '0';                  // 0: the separation off, as the game was (the "before" numbers)
-const ALL = ['rules', 'detector', 'grooms', 'town', 'follow', 'brawl', 'mount', 'hero', 'place', 'labels', 'missions', 'cost'];
+const ALL = ['rules', 'detector', 'grooms', 'town', 'follow', 'beasts', 'brawl', 'mount', 'hero', 'place', 'labels', 'missions', 'cost'];
 const PARTS = (process.env.SOLID_PARTS || ALL.join(',')).split(',');
 // a sample of every chapter (short ones with people, fights, escorts, cutscenes)
 const SAMPLE = ['ch01_school_of_arms', 'ch02_race_for_anga', 'ch02_crowd_guard', 'ch03_karnas_charge', 'ch04_escort_to_varanavata', 'ch05_the_bow_contest', 'ch06_picket_at_the_fire', 'ch07_the_freed_kings', 'ch08_the_tribute_column',
@@ -310,6 +310,25 @@ async function partFollow() {
   await P.ctx.close();
 }
 
+// ---------------------------------------------------------------- beasts: a herd of the open land, the elephant and his rider
+async function partBeasts() {
+  const P = await openPage('beasts', DESK, '?q=low&wild=1&elephant=1');
+  const { E, roam, frames, shot, run, probe, page } = P;
+  step('beasts'); await roam(); await frames(10);
+  const walk = async (secs) => { await page.keyboard.down('KeyW'); await run(secs); await page.keyboard.up('KeyW'); };
+  await probe.start();
+  // a herd of cattle 9 m before him: he walks into it and through it
+  const herd = await E(async () => { const w = window.__preview.wild; if (!w) return null; w.on(true); const ok = w.put('cattle', 9, 0); for (let i = 0; i < 200 && !w.ready(); i++) await new Promise((r) => setTimeout(r, 100)); w.hold(60); return { ok: !!ok, herds: w.state().herds.length }; }).catch((e) => ({ error: String(e).slice(0, 120) }));
+  await run(2); await walk(7); await shot('beasts_herd', 'the hero walks into a herd of cattle');
+  // the elephant: he stands beside him, climbs up (F), rides on, stops
+  const ele = await E(async () => { const e = window.__preview.hero.elephant; if (!e) return null; const ok = await e.put(); if (ok === false) return { ok: false }; e.beside(1); return { ok: true, state: e.state().there }; }).catch((e) => ({ error: String(e).slice(0, 120) }));
+  if (ele && ele.ok) { await run(2); await page.keyboard.press('KeyF'); await run(4); await walk(6); await run(2); await shot('beasts_elephant', 'the hero on the elephant'); }
+  report.beasts = { herd, ele, riding: ele && ele.ok ? await E(() => window.__preview.hero.elephant.state().on) : null };
+  const r = await probe.stop(); keep('beasts', r); console.log('  beasts', JSON.stringify(brief(r)), JSON.stringify(report.beasts));
+  check('beasts: no body in a body, a wall, a tree or a prop (a herd, the elephant)', bodyFaults(r) === 0, brief(r));
+  await P.ctx.close();
+}
+
 // ---------------------------------------------------------------- brawl: six foes, back to a wall; a narrow lane
 async function partBrawl() {
   for (const lane of [false, true]) {
@@ -550,6 +569,7 @@ try {
   if (PARTS.includes('grooms')) await partGrooms();
   if (PARTS.includes('town')) await partTown();
   if (PARTS.includes('follow')) await partFollow();
+  if (PARTS.includes('beasts')) await partBeasts();
   if (PARTS.includes('brawl')) await partBrawl();
   if (PARTS.includes('mount')) await partMount();
   if (PARTS.includes('hero') && FIX) await partHero();
