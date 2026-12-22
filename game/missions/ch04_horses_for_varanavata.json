@@ -269,7 +269,7 @@
           "target": "obj_buyer",
           "location": "loc_shakuni_house",
           "radius_m": 12,
-          "params": { "keep_distance_m": [6, 40], "detect_flag": "ch04.buyer_saw", "half_seen_flag": "ch04.buyer_half", "lead_m": 22, "settle_s": 12, "looks_back_s": 14, "cut_to_m": 60 }
+          "params": { "keep_distance_m": [6, 40], "detect_flag": "ch04.buyer_saw", "half_seen_flag": "ch04.buyer_half", "lead_m": 22, "settle_s": 12, "looks_back_s": 14, "cut_to_m": 40 }
         }
       ],
       "fail": [

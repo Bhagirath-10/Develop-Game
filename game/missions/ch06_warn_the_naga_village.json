@@ -556,7 +556,7 @@
           },
           "location": "loc_khandava_reed_ford",
           "radius_m": 8,
-          "params": {"cut_to_m": 110, "settle_s": 6}
+          "params": {"cut_to_m": 110, "settle_s": 6, "start_at": "loc_settlers_grama"}
         }
       ],
       "next": "river_down"
