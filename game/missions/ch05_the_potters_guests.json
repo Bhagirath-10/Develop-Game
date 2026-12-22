@@ -218,20 +218,24 @@
           }
         }
       ],
-      "fail": [
+      "fail": [],
+      "next": [ { "if": { "type": "flag", "flag": "ch05.vasanti_seen", "equals": true }, "goto": "bhima_asks" }, { "goto": "at_the_wall" } ]
+    },
+    {
+      "id": "bhima_asks",
+      "checkpoint": true,
+      "on_enter": [ { "do": "set_npc_task", "id": "bhima", "task": "idle" } ],
+      "objectives": [
         {
-          "id": "seen",
-          "when": {
-            "type": "flag",
-            "flag": "ch05.vasanti_seen",
-            "equals": true
-          },
-          "reason": {
-            "key": "m.ch05_the_potters_guests.f.seen",
-            "en": "Bhima turned and looked at you. A garland seller who follows a brahmin home is no garland seller.",
-            "hi": "भीम ने मुड़कर तुम्हें देख लिया। जो मालिन किसी ब्राह्मण के पीछे घर तक जाए, वह मालिन नहीं।"
-          }
+          "id": "answer_bhima",
+          "type": "choose",
+          "hud": { "key": "m.ch05p.o.bhima", "en": "The big brahmin turns round", "hi": "बड़ा ब्राह्मण मुड़ता है" },
+          "params": { "conversation": "c_bhima_asks" }
         }
+      ],
+      "on_exit": [
+        { "do": "set_flag", "flag": "ch05.vasanti_seen", "value": false },
+        { "do": "set_npc_task", "id": "bhima", "task": "walk_to", "location": "loc_potter_house" }
       ],
       "next": "at_the_wall"
     },
@@ -251,7 +255,10 @@
           "npc": "npc_s_potter",
           "model": "artisan",
           "location": "loc_potter_house"
-        }
+        },
+        { "do": "spawn_prop", "id": "sleep_mats_1", "model": "reed_mat_rolled", "location": "loc_potter_house" },
+        { "do": "spawn_prop", "id": "sleep_mats_2", "model": "reed_mat_rolled", "location": "loc_potter_house" },
+        { "do": "spawn_prop", "id": "sleep_mats_3", "model": "reed_mat_rolled", "location": "loc_potter_house" }
       ],
       "objectives": [
         {
@@ -278,6 +285,18 @@
             "detect_meter_s": 1.5,
             "detect_flag": "ch05.vasanti_seen"
           }
+        },
+        {
+          "id": "count_mats",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch05p.o.mats",
+            "en": "Optional: count the sleeping mats by the wall (3)",
+            "hi": "वैकल्पिक: दीवार के पास सोने की चटाइयाँ गिनो (3)"
+          },
+          "target": "obj_sleep_mats",
+          "count": 3,
+          "optional": true
         }
       ],
       "fail": [
@@ -933,6 +952,33 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_bhima_asks",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_bhima",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch05p.bhima.1",
+            "en": "Flower girl. You have walked behind me since the market.",
+            "hi": "फूलवाली। बाज़ार से तुम मेरे पीछे चल रही हो।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "garland",
+          "text": { "key": "d.ch05p.bhima.garland", "en": "A garland for a big brahmin? Half price.", "hi": "बड़े ब्राह्मण के लिए माला? आधे दाम।" },
+          "effects": [ { "do": "set_flag", "flag": "ch05.bhima_fooled", "value": true } ]
+        },
+        {
+          "id": "kitchen",
+          "text": { "key": "d.ch05p.bhima.kitchen", "en": "The Hastinapura kitchens miss you, lord.", "hi": "हस्तिनापुर की रसोई आपको याद करती है, स्वामी।" },
+          "effects": [ { "do": "set_flag", "flag": "ch05.bhima_knows_vasanti", "value": true }, { "do": "add_dharma", "amount": 1 } ]
+        }
+      ]
     }
   ],
   "medals": [
@@ -979,6 +1025,11 @@
         "flag": "ch05.silent_to_kanaka",
         "equals": true
       }
+    },
+    {
+      "id": "counted_mats",
+      "text": { "key": "m.ch05p.medal.mats", "en": "Count the mats: six sleep here", "hi": "चटाइयाँ गिनो: यहाँ छह सोते हैं" },
+      "check": { "type": "objective_done", "objective": "count_mats" }
     }
   ],
   "rewards": {

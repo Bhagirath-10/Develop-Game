@@ -1,0 +1,27 @@
+{
+ "preview_run": "51016396781",
+ "tests": [
+  {
+   "name": "world-desktop",
+   "file": "test_world.mjs",
+   "env": {
+    "WORLD_ONLY": "desktop"
+   }
+  },
+  {
+   "name": "world-phone",
+   "file": "test_world.mjs",
+   "env": {
+    "WORLD_ONLY": "phone"
+   }
+  },
+  {
+   "name": "missions_a-desktop-ch06_race_of_the_",
+   "file": "test_missions_a.mjs",
+   "env": {
+    "PART": "desktop",
+    "MISSIONS": "ch06_race_of_the_new_city,ch02_race_for_anga"
+   }
+  }
+ ]
+}
