@@ -100,6 +100,8 @@ for (const [tag, dir] of sites) {
     for (const [name, s] of Object.entries(SCENES)) {
       await E(({ s }) => { const P = window.__preview, i = ['afternoon', 'morning', 'noon', 'evening'].indexOf(s.time); P.setTime(i); P.teleportKm(s.x, s.y); P.face(s.deg); P.setView('follow'); }, { s });
       await frames(12); await draw(4);
+      // (the game's own clock may have moved the hour meanwhile: the scene's time again, just before the picture)
+      await E(({ s }) => { window.__preview.setTime(['afternoon', 'morning', 'noon', 'evening'].indexOf(s.time)); }, { s });
       await shot(name, `${s.time}`, 3);
       if (after && name === 'street') {
         const sky = await E(() => window.__preview.sky());
