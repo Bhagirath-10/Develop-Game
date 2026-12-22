@@ -41,7 +41,9 @@
     "died": { "key": "m.ch01_teacher_in_the_river.tip.died", "en": "Keep away from the crocodile.", "hi": "मगर से दूर रहें।" },
     "wandered": { "key": "m.ch01_teacher_in_the_river.tip.wandered", "en": "Wait on the steps by his things.", "hi": "उनके सामान के पास सीढ़ियों पर रुकें।" },
     "bather_drowned": { "key": "m.ch01_teacher_in_the_river.tip.bather_drowned", "en": "Swim to him fast.", "hi": "जल्दी तैरकर उसके पास जाएँ।" },
-    "pot_lost": { "key": "m.ch01_teacher_in_the_river.tip.pot_lost", "en": "Chase the pot down the river.", "hi": "बहते घड़े के पीछे जाएँ।" }
+    "pot_lost": { "key": "m.ch01_teacher_in_the_river.tip.pot_lost", "en": "Chase the pot down the river.", "hi": "बहते घड़े के पीछे जाएँ।" },
+    "cloth_lost": { "key": "m.ch01_teacher_in_the_river.tip.cloth_lost", "en": "Sprint. Cut the corner to the ferry.", "hi": "तेज़ दौड़ें। घाट की ओर सीधा जाएँ।" },
+    "swept_drowned": { "key": "m.ch01_teacher_in_the_river.tip.swept_drowned", "en": "Swim straight to him. No stopping.", "hi": "सीधे उसके पास तैरें। रुकें नहीं।" }
   },
 
   "replay": { "allowed": true},
@@ -107,6 +109,36 @@
           "warn_seconds": 10
         }
       ],
+      "next": "cloth_thief"
+    },
+    {
+      "id": "cloth_thief",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "page", "npc": "npc_x_kaurava_page", "model": "townsman", "location": "loc_hastina_steps" },
+        { "do": "set_npc_task", "id": "page", "task": "flee" },
+        { "do": "play_dialogue", "conversation": "c_cloth" },
+        { "do": "show_hint", "text": { "key": "hint.ch01r.run", "en": "Run! Catch him before the ferry.", "hi": "दौड़िए! घाट से पहले पकड़िए।" } }
+      ],
+      "objectives": [
+        {
+          "id": "catch_page",
+          "type": "follow",
+          "hud": { "key": "m.ch01r.o.page", "en": "Catch the boy with the cloth", "hi": "कपड़ा ले भागे लड़के को पकड़िए" },
+          "target": "obj_page",
+          "location": "loc_hastina_ferry",
+          "radius_m": 8,
+          "params": { "catch_m": 3, "lost_flag": "ch01r.cloth_lost" }
+        }
+      ],
+      "fail": [
+        {
+          "id": "cloth_lost",
+          "when": { "type": "flag", "flag": "ch01r.cloth_lost", "equals": true },
+          "reason": { "key": "m.ch01r.f.cloth", "en": "The boy got away with the cloth.", "hi": "लड़का कपड़ा लेकर भाग गया।" }
+        }
+      ],
+      "on_exit": [ { "do": "set_npc_task", "id": "page", "task": "idle" } ],
       "next": "the_crocodile"
     },
     {
@@ -146,6 +178,34 @@
         }
       ],
       "on_exit": [ { "do": "stop_timer", "timer": "drowning" } ],
+      "next": "second_bather"
+    },
+    {
+      "id": "second_bather",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "start_timer", "timer": "swept_drown", "seconds": 50 },
+        { "do": "play_dialogue", "conversation": "c_second" },
+        { "do": "show_hint", "text": { "key": "hint.ch01r.second", "en": "Another one! Swim out again.", "hi": "एक और! फिर तैरिए।" } }
+      ],
+      "objectives": [
+        {
+          "id": "save_swept",
+          "type": "escort",
+          "hud": { "key": "m.ch01r.o.second", "en": "Pull the second man out", "hi": "दूसरे आदमी को बाहर खींचिए" },
+          "target": "obj_swept",
+          "location": "loc_hastina_steps",
+          "radius_m": 5
+        }
+      ],
+      "fail": [
+        {
+          "id": "swept_drowned",
+          "when": { "type": "timer_expired", "timer": "swept_drown" },
+          "reason": { "key": "m.ch01r.f.swept", "en": "The current took the second man.", "hi": "धारा दूसरे आदमी को ले गई।" }
+        }
+      ],
+      "on_exit": [ { "do": "stop_timer", "timer": "swept_drown" } ],
       "next": "chase_pot"
     },
     {
@@ -338,6 +398,37 @@
         { "speaker": "p_sainik", "mood": "calm", "text": { "key": "d.ch01r.kripi.2", "en": "A scratch on the leg, mother. Arjuna shot the crocodile.", "hi": "टाँग पर बस खरोंच है, माँ। अर्जुन ने मगरमच्छ को बाण मारा।" } },
         { "speaker": "npc_kripi", "mood": "amused", "text": { "key": "d.ch01r.kripi.3", "en": "Of course. Sit. Eat. You brought back my pot.", "hi": "बिलकुल। बैठो। खाओ। तुम मेरा घड़ा लौटा लाए।" } }
       ]
+    },
+    {
+      "id": "c_cloth",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_kaurava_page",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch01r.cloth.1",
+            "en": "A cloth for the river! Catch me, potter's boy!",
+            "hi": "नदी के लिए कपड़ा! पकड़ो मुझे, कुम्हार के लड़के!"
+          }
+        },
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "amused",
+          "text": { "key": "d.ch01r.cloth.2", "en": "Run, boy. The teacher will want it dry.", "hi": "दौड़ो लड़के। गुरु को सूखा चाहिए।" }
+        }
+      ]
+    },
+    {
+      "id": "c_second",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_bhima",
+          "mood": "urgent",
+          "text": { "key": "d.ch01r.second.1", "en": "Another one, further out! Go, boy!", "hi": "एक और, और दूर! जाओ लड़के!" }
+        }
+      ]
     }
   ],
 
@@ -351,6 +442,11 @@
       "id": "steady_steps",
       "text": { "key": "m.ch01r.medal.steps", "en": "Wait on the steps", "hi": "घाट पर रुके रहिए" },
       "check": { "type": "objective_done", "objective": "hold_cloth" }
+    },
+    {
+      "id": "both_saved",
+      "text": { "key": "m.ch01r.medal.both", "en": "Save both men from the river", "hi": "नदी से दोनों को बचाइए" },
+      "check": { "type": "objective_done", "objective": "save_swept" }
     }
   ],
 

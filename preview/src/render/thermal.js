@@ -78,7 +78,7 @@ export class Thermal {
 
   // every frame: now in ms (performance.now()); returns true when level, hot or saver changed
   update(now) {
-    const t = now / 1000; this.t = t;
+    const t = now / 1000; this.t = t; this.updates = (this.updates || 0) + 1;
     if (t - this.pollT >= (this.simv ? 0.5 : 2)) { this.pollT = t; this.poll(); }
     const before = `${this.level}|${this.hot}|${this.saver}`;
     const h = this.h ?? 0;
@@ -141,6 +141,7 @@ export class Thermal {
   sim(v) { this.simv = v ? { ...(this.simv || {}), ...v } : null; this.pollT = -1; }
   state() {
     return { level: this.level, floor: this.floor, heatLevel: this.heatLevel, slowLevel: this.slowLevel, heat: this.h, source: this.src, hot: this.hot, saver: this.saver,
-      upHold: this.upHold, noted: this.noted, device: this.dev, web: this.web, log: this.log.slice() };
+      upHold: this.upHold, noted: this.noted, device: this.dev, web: this.web, log: this.log.slice(),
+      updates: this.updates || 0, t: Math.round((this.t || 0) * 10) / 10, saverNow: !!this.saverNow, saverT: this.saverT };
   }
 }
