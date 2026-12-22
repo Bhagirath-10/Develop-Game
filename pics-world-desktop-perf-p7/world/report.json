@@ -1,0 +1,221 @@
+{
+ "started": "2026-12-22T07:32:58.680Z",
+ "runs": {
+  "desktop": {
+   "checks": [
+    {
+     "name": "page loaded with the land",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "the land's own draws stay few (phone 40, desktop 90)",
+     "ok": true,
+     "detail": [
+      78,
+      84,
+      56
+     ]
+    },
+    {
+     "name": "chunks are made in little time (ms a chunk)",
+     "ok": true,
+     "detail": {
+      "chunks": 49,
+      "shown": 17,
+      "bySegs": {
+       "16": 3,
+       "32": 5,
+       "64": 9
+      },
+      "tris": 98048,
+      "farTris": 130400,
+      "built": 75,
+      "avgMs": 5929,
+      "farMs": 2042,
+      "worker": true,
+      "busy": 1
+     }
+    },
+    {
+     "name": "O2: far tiles are let go on a long ride",
+     "ok": true,
+     "detail": {
+      "dropped": 12,
+      "tiles": 4
+     }
+    },
+    {
+     "name": "O2: the second round does not grow the memory (geometries, textures, heap within 10%)",
+     "ok": false,
+     "detail": {
+      "m1": {
+       "geometries": 503,
+       "textures": 385,
+       "heapMB": 242,
+       "tiles": 4,
+       "dropped": 8,
+       "frameMs": 4495.7,
+       "calls": 387
+      },
+      "m2": {
+       "geometries": 617,
+       "textures": 456,
+       "heapMB": 497,
+       "tiles": 4,
+       "dropped": 12,
+       "frameMs": 4547.9,
+       "calls": 661
+      }
+     }
+    },
+    {
+     "name": "O2: the track of his steps stays short",
+     "ok": true
+    },
+    {
+     "name": "N2: a goal no way reaches: the line is dashed (no solid line through a wall)",
+     "ok": false,
+     "detail": {
+      "routeOk": null,
+      "legs": -1,
+      "n": null
+     }
+    },
+    {
+     "name": "P2: a resting worn stick (0.3) does not move him",
+     "ok": true,
+     "detail": {
+      "speed": 0
+     }
+    },
+    {
+     "name": "P2: the stick pushed moves him; at rest after a key, he stands",
+     "ok": true,
+     "detail": {
+      "pushed": 1.39,
+      "after": 0
+     }
+    },
+    {
+     "name": "I3: a body that will not load is another built body, never a grey dummy",
+     "ok": false,
+     "detail": {
+      "rig": false,
+      "dummy": false,
+      "char": "o_armoury_master"
+     }
+    },
+    {
+     "name": "H2: a person turning to him: the same after 1 s at 30 and 120 frames a second (within 5 degrees)",
+     "ok": true,
+     "detail": {
+      "at30": 0.000058228491993471597,
+      "at120": 0.000058228491993471935
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [],
+   "perf": {
+    "loadS": 10,
+    "plain": {
+     "calls": 166,
+     "triangles": 1321139,
+     "fps": 1,
+     "js": 337.5,
+     "tier": "low",
+     "step": null,
+     "land": {
+      "draws": 78,
+      "tris": 473326
+     }
+    },
+    "town": {
+     "calls": 205,
+     "triangles": 2601981,
+     "fps": 0,
+     "js": 172.62,
+     "tier": "low",
+     "step": null,
+     "land": {
+      "draws": 84,
+      "tris": 496624
+     }
+    },
+    "start": {
+     "calls": 532,
+     "triangles": 8440461,
+     "fps": 0,
+     "js": 48.88,
+     "tier": "low",
+     "step": null,
+     "land": {
+      "draws": 56,
+      "tris": 423628
+     }
+    },
+    "terrain": {
+     "chunks": 49,
+     "shown": 17,
+     "bySegs": {
+      "16": 3,
+      "32": 5,
+      "64": 9
+     },
+     "tris": 98048,
+     "farTris": 130400,
+     "built": 75,
+     "avgMs": 5929,
+     "farMs": 2042,
+     "worker": true,
+     "busy": 1
+    },
+    "longRide": {
+     "m1": {
+      "geometries": 503,
+      "textures": 385,
+      "heapMB": 242,
+      "tiles": 4,
+      "dropped": 8,
+      "frameMs": 4495.7,
+      "calls": 387
+     },
+     "m2": {
+      "geometries": 617,
+      "textures": 456,
+      "heapMB": 497,
+      "tiles": 4,
+      "dropped": 12,
+      "frameMs": 4547.9,
+      "calls": 661
+     },
+     "terrain": {
+      "chunks": 49,
+      "shown": 38,
+      "bySegs": {
+       "16": 17,
+       "32": 16,
+       "64": 5
+      },
+      "tris": 100096,
+      "farTris": 129792,
+      "built": 388,
+      "avgMs": 6534,
+      "farMs": 2042,
+      "worker": true,
+      "busy": 0
+     }
+    }
+   }
+  }
+ },
+ "passes": 9,
+ "failed": true
+}

@@ -1,0 +1,137 @@
+{
+ "started": "2026-12-22T08:06:21.701Z",
+ "runs": {
+  "desktop": {
+   "checks": [
+    {
+     "name": "page loaded with the land",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "Indraprastha stands where it should (walls, towers, houses)",
+     "ok": true,
+     "detail": {
+      "places": [
+       "varanavata",
+       "indraprastha",
+       "settlers_grama",
+       "ridge_quarry_camp",
+       "hill_fort_m",
+       "hamlet_7_6"
+      ],
+      "pieces": 4191,
+      "draws": 31,
+      "boats": 4
+     }
+    },
+    {
+     "name": "the gate lets him in",
+     "ok": false,
+     "detail": {
+      "y": 6.42074913998871,
+      "wall": 6.4270000000000005,
+      "blocked": ""
+     }
+    },
+    {
+     "name": "the town wall stops him",
+     "ok": true,
+     "detail": {
+      "y0": 6.4202,
+      "y": 6.4232365971136005,
+      "wall": 6.4270000000000005,
+      "blocked": ""
+     }
+    },
+    {
+     "name": "the forest has trees round him",
+     "ok": true,
+     "detail": {
+      "near": 120,
+      "far": 3753,
+      "chunks": 21
+     }
+    },
+    {
+     "name": "the ferries have a landing on each bank",
+     "ok": true,
+     "detail": 16
+    },
+    {
+     "name": "the river between the landings is too deep to wade",
+     "ok": true,
+     "detail": {
+      "deep": -2.705027320940537
+     }
+    },
+    {
+     "name": "the ferry takes him to the other bank",
+     "ok": true,
+     "detail": {
+      "da": 0.2838104375101953,
+      "db": 0.027810437510195053,
+      "river": "Yamuna"
+     }
+    },
+    {
+     "name": "a ford is shallow enough to wade",
+     "ok": true,
+     "detail": [
+      {
+       "x": 6.997450828295715,
+       "y": 8.363022705340384,
+       "river": "hindon",
+       "w": 44.38078847716522,
+       "h": 0.25
+      },
+      {
+       "x": 7.886936848360312,
+       "y": 11.007178989211512,
+       "river": "krishni",
+       "w": 17.27182562643005,
+       "h": 0.25
+      },
+      {
+       "x": 7.5487146927806235,
+       "y": 11.274903915250384,
+       "river": "hindon",
+       "w": 30.829753641666606,
+       "h": 0.25
+      }
+     ]
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [
+    {
+     "file": "out/world/desktop_indraprastha_gate.png",
+     "note": "street level: the south gate of Indraprastha, the moat, the walls"
+    },
+    {
+     "file": "out/world/desktop_indraprastha_aerial.png",
+     "note": "aerial: Indraprastha, its streets and houses"
+    },
+    {
+     "file": "out/world/desktop_forest.png",
+     "note": "in Hidimba's forest"
+    },
+    {
+     "file": "out/world/desktop_ferry_far_bank.png",
+     "note": "across the river by the ferry"
+    }
+   ],
+   "perf": {
+    "loadS": 7
+   }
+  }
+ },
+ "passes": 9,
+ "failed": true
+}

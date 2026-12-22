@@ -1,0 +1,458 @@
+{
+ "started": "2026-12-22T06:43:31.302Z",
+ "runs": {
+  "phone": {
+   "checks": [
+    {
+     "name": "page loaded",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "ch01: \"Take the bows to the range\" with the bows in hand",
+     "ok": true,
+     "detail": {
+      "stage": "carry_bows",
+      "items": {
+       "item_meal_odana": 2,
+       "item_apupa": 2,
+       "item_saktu": 1,
+       "item_fruit_jujube": 3,
+       "item_water_skin": 1,
+       "item_herb_paste": 1,
+       "item_honey": 1,
+       "item_bow_bundle": 1
+      }
+     }
+    },
+    {
+     "name": "the drop point has a ground ring the size of the place and a light beam",
+     "ok": true,
+     "detail": {
+      "radius": 7,
+      "km": {
+       "x": 8.61,
+       "y": 9.280000000000001
+      },
+      "ring": 7,
+      "beam": true
+     }
+    },
+    {
+     "name": "the radar GPS line ends at the drop point",
+     "ok": true,
+     "detail": {
+      "end": {
+       "x": 8.61,
+       "y": 9.280000000000001
+      },
+      "drop": {
+       "x": 8.61,
+       "y": 9.280000000000001
+      },
+      "routeM": 121
+     }
+    },
+    {
+     "name": "ch01 bows delivered on foot from the east",
+     "ok": true,
+     "detail": {
+      "label": "on foot from the east",
+      "setup": {
+       "d0": 18,
+       "items": {
+        "item_meal_odana": 2,
+        "item_apupa": 2,
+        "item_saktu": 1,
+        "item_fruit_jujube": 3,
+        "item_water_skin": 1,
+        "item_herb_paste": 1,
+        "item_honey": 1,
+        "item_bow_bundle": 1
+       }
+      },
+      "saw": true,
+      "minD": 6.7,
+      "last": {
+       "stage": "set_target",
+       "d": 6.7,
+       "err": 0,
+       "gait": 0,
+       "riding": false,
+       "blocked": "",
+       "items": {
+        "item_meal_odana": 2,
+        "item_apupa": 2,
+        "item_saktu": 1,
+        "item_fruit_jujube": 3,
+        "item_water_skin": 1,
+        "item_herb_paste": 1,
+        "item_honey": 1,
+        "item_bow_bundle": 0,
+        "item_wooden_bird": 1
+       }
+      },
+      "blockedN": 0,
+      "s": 37
+     }
+    },
+    {
+     "name": "ch01 bows delivered on horseback from behind the south fence",
+     "ok": true,
+     "detail": {
+      "label": "on horseback from behind the south fence",
+      "setup": {
+       "d0": 24,
+       "items": {
+        "item_meal_odana": 2,
+        "item_apupa": 2,
+        "item_saktu": 1,
+        "item_fruit_jujube": 3,
+        "item_water_skin": 1,
+        "item_herb_paste": 1,
+        "item_honey": 1,
+        "item_bow_bundle": 1,
+        "item_wooden_bird": 0
+       }
+      },
+      "saw": true,
+      "minD": 6.7,
+      "last": {
+       "stage": "set_target",
+       "d": 6.7,
+       "err": 0.8285519879300127,
+       "gait": 2,
+       "riding": true,
+       "blocked": "",
+       "items": {
+        "item_meal_odana": 2,
+        "item_apupa": 2,
+        "item_saktu": 1,
+        "item_fruit_jujube": 3,
+        "item_water_skin": 1,
+        "item_herb_paste": 1,
+        "item_honey": 1,
+        "item_bow_bundle": 0,
+        "item_wooden_bird": 1
+       }
+      },
+      "blockedN": 0,
+      "s": 40
+     }
+    },
+    {
+     "name": "every loaded tile has its painted map",
+     "ok": true,
+     "detail": [
+      "t_08_10 1024px 50ms",
+      "t_09_10 512px 19ms",
+      "t_08_09 1024px 342ms",
+      "t_09_09 1024px 397ms"
+     ]
+    },
+    {
+     "name": "the painted map is varied colour, not a flat grey grid (sd, grey share)",
+     "ok": true,
+     "detail": {
+      "id": "t_08_09",
+      "n": 262144,
+      "mean": 128,
+      "sd": 34,
+      "road": 1628,
+      "grey": 0,
+      "water": 0,
+      "roof": 57135,
+      "avg": [
+       154,
+       138,
+       92
+      ],
+      "ms": 342,
+      "px": 1024
+     }
+    },
+    {
+     "name": "roads and paths are painted (road-coloured pixels)",
+     "ok": true,
+     "detail": [
+      "t_08_10 road 2887",
+      "t_09_10 road 195",
+      "t_08_09 road 1628",
+      "t_09_09 road 651"
+     ]
+    },
+    {
+     "name": "the town tiles show roofs and the river tile its water",
+     "ok": true,
+     "detail": [
+      "t_08_10 roof 19258 water 0",
+      "t_09_10 roof 1379 water 17673",
+      "t_08_09 roof 57135 water 0",
+      "t_09_09 roof 41350 water 71480"
+     ]
+    },
+    {
+     "name": "a tile is painted in little time (ms, slowest)",
+     "ok": true,
+     "detail": [
+      50,
+      19,
+      342,
+      397
+     ]
+    },
+    {
+     "name": "the radar shows the painted map (varied, little grey)",
+     "ok": true,
+     "detail": {
+      "n": 17665,
+      "sd": 25,
+      "grey": 0
+     }
+    },
+    {
+     "name": "the pause map shows the painted tiles (roads, roofs)",
+     "ok": true,
+     "detail": {
+      "n": 210336,
+      "sd": 47,
+      "road": 299,
+      "roof": 23565
+     }
+    },
+    {
+     "name": "a lone tree to ride at",
+     "ok": true,
+     "detail": {
+      "d": 19.92281559578132,
+      "tx": 602.5945772300468,
+      "tz": -266.4549072009984,
+      "r": 0.6049916673975531,
+      "model": 3,
+      "size": 1.2199666695902125
+     }
+    },
+    {
+     "name": "mounted for the tree ride",
+     "ok": true
+    },
+    {
+     "name": "the horse stops at the trunk (does not ride through it)",
+     "ok": true,
+     "detail": {
+      "minT": 2.46,
+      "trunkR": 0.6049916673975531,
+      "last": {
+       "d": 2.4618725761598625,
+       "speed": 0,
+       "gait": 0,
+       "blocked": "tree"
+      }
+     }
+    },
+    {
+     "name": "the camera stays out of the tree crown",
+     "ok": true,
+     "detail": {
+      "inside": 0,
+      "worst": 1.4,
+      "camDist": 4.8
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [
+    {
+     "file": "out/mapflow/phone_carry_start.png",
+     "note": "ch01: the bows, the beam and the GPS line to the range"
+    },
+    {
+     "file": "out/mapflow/phone_bows_horse.png",
+     "note": "bows delivered on horseback from behind the south fence"
+    },
+    {
+     "file": "out/mapflow/phone_pause_map.png",
+     "note": "the pause map: painted tiles, names"
+    },
+    {
+     "file": "out/mapflow/phone_pause_map_zoom.png",
+     "note": "the pause map closer"
+    },
+    {
+     "file": "out/mapflow/phone_horse_tree.png",
+     "note": "the horse stopped at a tree trunk"
+    },
+    {
+     "file": "out/mapflow/phone_horse_tree_camera.png",
+     "note": "the trunk behind the rider: the camera in front of the crown"
+    }
+   ],
+   "rides": [
+    {
+     "label": "on foot from the east",
+     "setup": {
+      "d0": 18,
+      "items": {
+       "item_meal_odana": 2,
+       "item_apupa": 2,
+       "item_saktu": 1,
+       "item_fruit_jujube": 3,
+       "item_water_skin": 1,
+       "item_herb_paste": 1,
+       "item_honey": 1,
+       "item_bow_bundle": 1
+      }
+     },
+     "saw": true,
+     "minD": 6.7,
+     "last": {
+      "stage": "set_target",
+      "d": 6.7,
+      "err": 0,
+      "gait": 0,
+      "riding": false,
+      "blocked": "",
+      "items": {
+       "item_meal_odana": 2,
+       "item_apupa": 2,
+       "item_saktu": 1,
+       "item_fruit_jujube": 3,
+       "item_water_skin": 1,
+       "item_herb_paste": 1,
+       "item_honey": 1,
+       "item_bow_bundle": 0,
+       "item_wooden_bird": 1
+      }
+     },
+     "blockedN": 0,
+     "s": 37
+    },
+    {
+     "label": "on horseback from behind the south fence",
+     "setup": {
+      "d0": 24,
+      "items": {
+       "item_meal_odana": 2,
+       "item_apupa": 2,
+       "item_saktu": 1,
+       "item_fruit_jujube": 3,
+       "item_water_skin": 1,
+       "item_herb_paste": 1,
+       "item_honey": 1,
+       "item_bow_bundle": 1,
+       "item_wooden_bird": 0
+      }
+     },
+     "saw": true,
+     "minD": 6.7,
+     "last": {
+      "stage": "set_target",
+      "d": 6.7,
+      "err": 0.8285519879300127,
+      "gait": 2,
+      "riding": true,
+      "blocked": "",
+      "items": {
+       "item_meal_odana": 2,
+       "item_apupa": 2,
+       "item_saktu": 1,
+       "item_fruit_jujube": 3,
+       "item_water_skin": 1,
+       "item_herb_paste": 1,
+       "item_honey": 1,
+       "item_bow_bundle": 0,
+       "item_wooden_bird": 1
+      }
+     },
+     "blockedN": 0,
+     "s": 40
+    }
+   ],
+   "maps": {
+    "here": "t_08_09",
+    "stats": {
+     "painted": 4,
+     "ms": 809
+    },
+    "all": [
+     {
+      "id": "t_08_10",
+      "n": 262144,
+      "mean": 125,
+      "sd": 33,
+      "road": 2887,
+      "grey": 0,
+      "water": 0,
+      "roof": 19258,
+      "avg": [
+       144,
+       147,
+       85
+      ],
+      "ms": 50,
+      "px": 1024
+     },
+     {
+      "id": "t_09_10",
+      "n": 65536,
+      "mean": 120,
+      "sd": 33,
+      "road": 195,
+      "grey": 0,
+      "water": 17673,
+      "roof": 1379,
+      "avg": [
+       118,
+       140,
+       103
+      ],
+      "ms": 19,
+      "px": 512
+     },
+     {
+      "id": "t_08_09",
+      "n": 262144,
+      "mean": 128,
+      "sd": 34,
+      "road": 1628,
+      "grey": 0,
+      "water": 0,
+      "roof": 57135,
+      "avg": [
+       154,
+       138,
+       92
+      ],
+      "ms": 342,
+      "px": 1024
+     },
+     {
+      "id": "t_09_09",
+      "n": 262144,
+      "mean": 125,
+      "sd": 37,
+      "road": 651,
+      "grey": 0,
+      "water": 71480,
+      "roof": 41350,
+      "avg": [
+       131,
+       134,
+       110
+      ],
+      "ms": 397,
+      "px": 1024
+     }
+    ]
+   }
+  }
+ },
+ "passes": 18,
+ "failed": false
+}

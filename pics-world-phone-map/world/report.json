@@ -1,0 +1,36 @@
+{
+ "started": "2026-12-22T06:17:07.141Z",
+ "runs": {
+  "phone": {
+   "checks": [
+    {
+     "name": "page loaded with the land",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "the GPS line to Kampilya follows the roads (many bends, no shorter than straight)",
+     "ok": true,
+     "detail": {
+      "n": 93,
+      "routeM": 9248,
+      "straightM": 8006
+     }
+    },
+    {
+     "name": "the land's relief is painted for the map",
+     "ok": true
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [],
+   "perf": {
+    "loadS": 13
+   }
+  }
+ },
+ "fatal": "page.waitForFunction: Timeout 720000ms exceeded.\n    at frames (/home/runner/work/Develop-Game/Develop-Game/preview/test_world.mjs:56:95)\n    at async run (/home/runner/work/Develop-Game/Develop-Game/preview/test_world.mjs:205:65)\n    at async file:///home/runner/work/Develop-Game/Develop-Game/preview/test_world.mjs:320:34",
+ "passes": 3,
+ "failed": true
+}
