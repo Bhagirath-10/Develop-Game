@@ -82,6 +82,11 @@
       "key": "m.side_tale_half_cloth.tip.hurt_innocent",
       "en": "Keep your hands down here",
       "hi": "यहाँ हाथ मत उठाओ"
+    },
+    "seen": {
+      "key": "m.side_tale_half_cloth.tip.seen",
+      "en": "Move when the guard turns away.",
+      "hi": "पहरेदार मुड़े तब चलो।"
     }
   },
   "replay": {
@@ -147,6 +152,76 @@
           "radius_m": 4,
           "params": {
             "conversation": "c_dicer"
+          }
+        }
+      ],
+      "next": "quietly"
+    },
+    {
+      "id": "quietly",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "stable_guard",
+          "npc": "npc_s_doorkeeper",
+          "model": "guard",
+          "location": "loc_royal_stables"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "stable_guard",
+          "task": "stand_guard"
+        },
+        {
+          "do": "start_timer",
+          "timer": "stables_fast",
+          "seconds": 90
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_quiet"
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "stables_fast"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "slip_in",
+          "type": "reach_unseen",
+          "location": "loc_royal_stables",
+          "radius_m": 6,
+          "hud": {
+            "key": "m.side_tale_half_cloth.o.slip_in",
+            "en": "Strangers are thrown out. Slip into the stables unseen.",
+            "hi": "अजनबी निकाले जाते हैं। चुपके से अस्तबल में जाओ।"
+          },
+          "params": {
+            "watchers": [
+              "stable_guard"
+            ],
+            "detect_meter_s": 2.5,
+            "seen_flag": "tale.nala.seen",
+            "half_seen_flag": "tale.nala.half"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "seen",
+          "when": {
+            "type": "flag",
+            "flag": "tale.nala.seen",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.side_tale_half_cloth.f.seen",
+            "en": "The stable guard threw you out. Vasuka heard and hid.",
+            "hi": "अस्तबल के पहरेदार ने निकाल दिया। वसुक सुनकर छिप गया।"
           }
         }
       ],
@@ -526,6 +601,22 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_quiet",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_x_tale_dicer",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_tale_half_cloth.c_quiet.1",
+            "en": "The new groom at the royal stables never speaks. Go softly.",
+            "hi": "राजा के अस्तबल का नया साईस कभी नहीं बोलता। धीरे जाना।"
+          }
+        }
+      ]
     }
   ],
   "medals": [
@@ -541,14 +632,50 @@
         "flag": "tale.nala.bring",
         "equals": true
       }
+    },
+    {
+      "id": "shadow",
+      "text": {
+        "key": "m.side_tale_half_cloth.medal.shadow",
+        "en": "Reach the stables with no meter half full.",
+        "hi": "बिना आधा मीटर भरे अस्तबल पहुँचो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "tale.nala.half",
+            "equals": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "stables_fast",
+      "text": {
+        "key": "m.side_tale_half_cloth.medal.stables_fast",
+        "en": "Slip into the stables within 90 seconds.",
+        "hi": "अस्तबल में 90 सेकंड में चुपके से पहुँचो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "timer_expired",
+            "timer": "stables_fast"
+          }
+        ]
+      }
     }
   ],
   "rewards": {
     "nishka": 1,
-    "xp": 60,
+    "xp": 75,
     "dharma": 2,
     "skill_xp": {
-      "vak": 10
+      "vak": 10,
+      "gudha": 10
     },
     "standing": {
       "city": 1
@@ -590,6 +717,10 @@
     {
       "kind": "design",
       "note": "Doc 18 CU3: a tale told by the wandering suta leads into a short side mission that echoes it in the hero's own town. Places: the lane well, the old dice hall and the royal stables of Hastinapura."
+    },
+    {
+      "kind": "design",
+      "note": "Wave 8 twist: the stables are watched; Nala hid as a groom, so the verse is said there unseen."
     }
   ]
 }
