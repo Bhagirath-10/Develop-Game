@@ -75,7 +75,9 @@
     "skip_after_fails": 2,
     "on_death": "wake_at_healer"
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "meet",
   "stages": [
     {
@@ -146,11 +148,12 @@
           "type": "collect",
           "hud": {
             "key": "m.side_w_physician.o.neem",
-            "en": "Strip a handful of neem leaves from the old tree by the path.",
-            "hi": "रास्ते के पुराने पेड़ से मुट्ठी भर नीम की पत्तियाँ तोड़ो।"
+            "en": "Optional: strip neem leaves from the old tree.",
+            "hi": "वैकल्पिक: पुराने पेड़ से नीम की पत्तियाँ लो।"
           },
           "target": "item_neem_leaves",
-          "count": 1
+          "count": 1,
+          "optional": true
         },
         {
           "id": "bear",
@@ -194,7 +197,11 @@
             "en": "The bear caught you. Bhishak finds you himself, and now he has two patients.",
             "hi": "भालू ने तुम्हें पकड़ लिया। भिषक तुम्हें खुद ढूँढता है, और अब उसके पास दो रोगी हैं।"
           },
-          "warn_first": { "key": "m.side_w_physician.w.mauled", "en": "Keep back.", "hi": "दूर रहो।" },
+          "warn_first": {
+            "key": "m.side_w_physician.w.mauled",
+            "en": "Keep back.",
+            "hi": "दूर रहो।"
+          },
           "warn_seconds": 10
         }
       ],
@@ -348,7 +355,84 @@
           "goto": "confront"
         },
         {
-          "goto": "done_here"
+          "goto": "threat"
+        }
+      ]
+    },
+    {
+      "id": "threat",
+      "checkpoint": true,
+      "next": "done_here",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "thug_1",
+          "npc": "npc_x_retainer_thug",
+          "model": "kaurava_retainer",
+          "location": "loc_physician_lane"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "thug_2",
+          "npc": "npc_x_retainer_thug",
+          "model": "kaurava_retainer",
+          "location": "loc_physician_lane"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "thug_1",
+          "task": "fight_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "thug_2",
+          "task": "fight_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_threat"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "beat_thugs",
+          "type": "defeat",
+          "target": "npc_x_retainer_thug",
+          "count": 2,
+          "params": {
+            "nonlethal": true
+          },
+          "hud": {
+            "key": "m.side_w_physician.o.beat_thugs",
+            "en": "Men come to make Nanda forget the driver.",
+            "hi": "आदमी नंद को चालक भुलवाने आए हैं।"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "nanda_hurt",
+          "when": {
+            "type": "npc_dead",
+            "npc": "npc_x_porter_nanda"
+          },
+          "reason": {
+            "key": "m.side_w_physician.f.nanda_hurt",
+            "en": "They silenced Nanda for good.",
+            "hi": "उन्होंने नंद को सदा के लिए चुप कर दिया।"
+          }
+        },
+        {
+          "id": "thug_dead",
+          "when": {
+            "type": "npc_dead",
+            "npc": "npc_x_retainer_thug"
+          },
+          "reason": {
+            "key": "m.side_w_physician.f.thug_dead",
+            "en": "A dead retainer at the physician's door.",
+            "hi": "वैद्य के द्वार पर मरा सेवक।"
+          }
         }
       ]
     },
@@ -795,6 +879,22 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_threat",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_x_retainer_thug",
+          "mood": "stern",
+          "text": {
+            "key": "d.side_w_physician.c_threat.1",
+            "en": "The porter fell under a cart. Nobody drove it. Yes?",
+            "hi": "कुली गाड़ी के नीचे गिरा। किसी ने नहीं चलाई। ठीक?"
+          }
+        }
+      ]
     }
   ],
   "medals": [
@@ -851,10 +951,27 @@
           }
         ]
       }
+    },
+    {
+      "id": "nanda_safe",
+      "text": {
+        "key": "m.side_w_physician.medal.nanda_safe",
+        "en": "Keep every blow off Nanda.",
+        "hi": "नंद पर एक भी वार न पड़ने दो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_porter_nanda"
+          }
+        ]
+      }
     }
   ],
   "rewards": {
-    "xp": 110,
+    "xp": 130,
     "skill_xp": {
       "bala": 15,
       "gudha": 10,
@@ -863,7 +980,8 @@
     "items": [
       "item_calm_draught",
       "item_herb_paste"
-    ]
+    ],
+    "nishka": 1
   },
   "outcomes": [
     {
@@ -951,6 +1069,22 @@
     {
       "kind": "design",
       "note": "Places: loc_physician_lane = physicians' lane in Hastinapura; new loc_forest_edge_herbs = forest edge between Hastinapura and poi deer_meadow (Kuru hunting forest, near its south rim); loc_hastinapura_sura_house = sura house in the market quarter of Hastinapura; loc_hastina_steps = poi hastina_steps."
+    },
+    {
+      "kind": "design",
+      "note": "Wave 8 twist: kept quiet, the drunk driver's master sends men to frighten the witness all the same."
     }
-  ]
+  ],
+  "fail_tips": {
+    "nanda_hurt": {
+      "key": "m.side_w_physician.tip.nanda_hurt",
+      "en": "Meet them at the door, not the cot.",
+      "hi": "उन्हें द्वार पर रोको, खाट पर नहीं।"
+    },
+    "thug_dead": {
+      "key": "m.side_w_physician.tip.thug_dead",
+      "en": "Fists at a healer's house.",
+      "hi": "वैद्य के घर में मुक्के।"
+    }
+  }
 }

@@ -48,7 +48,7 @@ export const S = {
     s_master: 'Volume', s_music: 'Music volume', s_sfx: 'Effects volume', s_difficulty: 'Difficulty', d_katha: 'Easy', d_yoddha: 'Normal', d_maharathi: 'Hard',
     s_group_lang: 'Language', s_group_display: 'Display', s_group_controls: 'Controls', s_group_sound: 'Sound', s_group_game: 'Game',
     s_music_on: 'Music', s_ambience: 'Ambience volume',
-    s_audio_note: 'Sound starts at your first touch.', s_diff_note: 'Kept in your save.',
+    s_audio_note: 'Sound starts at your first touch.', s_diff_note: 'How foes fight: their turns, speed, numbers and blows.',
     s_reset: 'Reset', s_quality_now: 'now',
     s_perf: 'Show FPS', s_perf_note: 'FPS and load times in a corner',
     // saves
@@ -58,7 +58,7 @@ export const S = {
     saving: 'Saving', in_mission_save: 'Saves at the last checkpoint.', at_checkpoint: 'checkpoint',
     play_time: 'Played', place: 'Place', saves_title: 'Saves', delete_q: 'Delete this save?', delete: 'Delete',
     // credits
-    credits_title: 'Credits', controls: 'Controls',
+    credits_title: 'Credits', privacy: 'Privacy', licences: 'Licences', controls: 'Controls',
   },
   hi: {
     title: 'RATHAYUGA', subtitle: 'महारथी का उदय', press_any: 'कोई भी कुंजी दबाएँ', tap_begin: 'शुरू करने को छुएँ', press_a: 'A दबाएँ',
@@ -99,7 +99,7 @@ export const S = {
     s_master: 'आवाज़', s_music: 'संगीत की आवाज़', s_sfx: 'प्रभावों की आवाज़', s_difficulty: 'कठिनाई', d_katha: 'आसान', d_yoddha: 'सामान्य', d_maharathi: 'कठिन',
     s_group_lang: 'भाषा', s_group_display: 'दृश्य', s_group_controls: 'नियंत्रण', s_group_sound: 'ध्वनि', s_group_game: 'खेल',
     s_music_on: 'संगीत', s_ambience: 'परिवेश की आवाज़',
-    s_audio_note: 'ध्वनि पहले स्पर्श से शुरू होती है।', s_diff_note: 'आपके सहेजे खेल में रहती है।',
+    s_audio_note: 'ध्वनि पहले स्पर्श से शुरू होती है।', s_diff_note: 'शत्रु कैसे लड़ें: उनकी बारी, गति, संख्या और वार।',
     s_reset: 'मूल पर लौटें', s_quality_now: 'अभी',
     s_perf: 'FPS दिखाएँ', s_perf_note: 'कोने में FPS और लोड का समय',
     slot_auto: 'स्वतः सहेजा', slot_manual: 'सहेजा खेल', empty: 'खाली', save_here: 'यहाँ सहेजें', overwrite: 'इसे बदलें?', saved: 'सहेज लिया',
@@ -107,7 +107,7 @@ export const S = {
     new_q: 'नया खेल? बिना सहेजा खेल खो जाएगा।', damaged: 'यह सहेजा खेल खराब है।', no_saves: 'अभी कोई सहेजा खेल नहीं।',
     saving: 'सहेज रहे हैं', in_mission_save: 'पिछले चेकपॉइंट पर सहेजता है।', at_checkpoint: 'चेकपॉइंट',
     play_time: 'खेला', place: 'स्थान', saves_title: 'सहेजे खेल', delete_q: 'इसे मिटाएँ?', delete: 'मिटाएँ',
-    credits_title: 'आभार', controls: 'नियंत्रण',
+    credits_title: 'आभार', privacy: 'निजता', licences: 'लाइसेंस', controls: 'नियंत्रण',
   },
 };
 

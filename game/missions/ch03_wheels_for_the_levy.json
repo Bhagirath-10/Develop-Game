@@ -72,7 +72,13 @@
   },
   "fail_tips": {
     "hurt_friend": { "key": "m.ch03_wheels_for_the_levy.tip.hurt_friend", "en": "Never strike the people you serve.", "hi": "जिनकी सेवा करें, उन पर वार नहीं।" },
-    "died": { "key": "m.ch03_wheels_for_the_levy.tip.died", "en": "Block first, then strike.", "hi": "पहले रोकें, फिर वार करें।" }
+    "died": { "key": "m.ch03_wheels_for_the_levy.tip.died", "en": "Block first, then strike.", "hi": "पहले रोकें, फिर वार करें।" },
+    "levy_left": { "key": "m.ch03_wheels_for_the_levy.tip.levy_left", "en": "Go straight from the maker to the school.", "hi": "रथकार से सीधे शस्त्रशाला जाओ।" },
+    "wheel_lost": {
+      "key": "m.ch03_wheels_for_the_levy.tip.wheel_lost",
+      "en": "Sprint at once. A wheel slows him down.",
+      "hi": "तुरंत दौड़ो। पहिया उसे धीमा करता है।"
+    }
   },
   "replay": {
     "allowed": true
@@ -145,7 +151,8 @@
           "do": "start_timer",
           "timer": "noon",
           "seconds": 900
-        }
+        },
+        { "do": "start_timer", "timer": "levy_leaves", "seconds": 300 }
       ],
       "objectives": [
         {
@@ -205,6 +212,48 @@
           "conversation": "c_wright"
         }
       ],
+      "next": "snatched",
+      "fail": [
+        {
+          "id": "levy_left",
+          "when": { "type": "timer_expired", "timer": "levy_leaves" },
+          "reason": { "key": "m.ch03w.f.left", "en": "The levy rode out. Karna had no wheel.", "hi": "दल निकल गया। कर्ण के पास पहिया नहीं था।" }
+        }
+      ]
+    },
+    {
+      "id": "snatched",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "snatcher", "npc": "npc_x_wheel_snatcher", "model": "groom_gandhara", "location": "loc_suta_quarter" },
+        { "do": "set_npc_task", "id": "snatcher", "task": "flee" },
+        { "do": "play_dialogue", "conversation": "c_snatch" },
+        { "do": "start_timer", "timer": "levy_leaves", "seconds": 150 }
+      ],
+      "objectives": [
+        {
+          "id": "catch_snatcher",
+          "type": "follow",
+          "hud": { "key": "m.ch03w.o.snatch", "en": "A groom took the wheel! Catch him", "hi": "एक साईस पहिया ले भागा! पकड़ो" },
+          "target": "obj_snatcher",
+          "location": "loc_market_lane",
+          "radius_m": 8,
+          "params": { "catch_m": 3, "lost_flag": "ch03.wheel_lost" }
+        }
+      ],
+      "fail": [
+        {
+          "id": "wheel_lost",
+          "when": { "type": "flag", "flag": "ch03.wheel_lost", "equals": true },
+          "reason": { "key": "m.ch03w.f.wheel", "en": "The groom vanished in the market with the wheel.", "hi": "साईस पहिया लेकर बाज़ार में गुम हो गया।" }
+        },
+        {
+          "id": "levy_left",
+          "when": { "type": "timer_expired", "timer": "levy_leaves" },
+          "reason": { "key": "m.ch03w.f.left", "en": "The levy rode out. Karna had no wheel.", "hi": "दल निकल गया। कर्ण के पास पहिया नहीं था।" }
+        }
+      ],
+      "on_exit": [ { "do": "set_npc_task", "id": "snatcher", "task": "idle" }, { "do": "play_dialogue", "conversation": "c_snatch_after" } ],
       "next": "fit"
     },
     {
@@ -243,9 +292,18 @@
         {
           "do": "stop_timer",
           "timer": "noon"
+        },
+        { "do": "stop_timer", "timer": "levy_leaves" }
+      ],
+      "next": "answer",
+      "fail": [
+        {
+          "id": "levy_left",
+          "when": { "type": "timer_expired", "timer": "levy_leaves" },
+          "reason": { "key": "m.ch03w.f.left", "en": "The levy rode out. Karna had no wheel.", "hi": "दल निकल गया। कर्ण के पास पहिया नहीं था।" }
         }
       ],
-      "next": "answer"
+      "on_enter": [ { "do": "start_timer", "timer": "levy_leaves", "seconds": 240 } ]
     },
     {
       "id": "answer",
@@ -469,6 +527,33 @@
             "en": "Then drive. We go first, with the prince. The sons of Pandu wait behind, as if they knew something we do not.",
             "hi": "तो चलाओ। हम राजकुमार के साथ सबसे आगे चलेंगे। पांडु के पुत्र पीछे रुके हैं, जैसे उन्हें कुछ पता हो जो हमें नहीं।"
           }
+        }
+      ]
+    },
+    {
+      "id": "c_snatch",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_wheelwright",
+          "mood": "angry",
+          "text": { "key": "d.ch03w.snatch.1", "en": "Thief! He has your wheel! A Gandhara groom!", "hi": "चोर! वह तुम्हारा पहिया ले गया! गान्धार का साईस!" }
+        }
+      ]
+    },
+    {
+      "id": "c_snatch_after",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_wheel_snatcher",
+          "mood": "afraid",
+          "text": { "key": "d.ch03w.snatch.2", "en": "Ashu said Anga must not ride first. Only that!", "hi": "आशु ने कहा अंग पहले न जाए। बस इतना!" }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "amused",
+          "text": { "key": "d.ch03w.snatch.3", "en": "Tell Ashu the wheel is on. And it is true.", "hi": "आशु से कहना पहिया चढ़ गया। और सीधा भी।" }
         }
       ]
     }
