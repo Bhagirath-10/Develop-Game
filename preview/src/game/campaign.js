@@ -293,11 +293,13 @@ export class Campaign {
     if (this.live) {
       const L = this.live; L.age += dt;
       const p = g.location(L.m.place); const d = p ? flatM(this.hub.world.playerPosition(), p) : 1e9;
+      if (d < 40) L.near = true;           // he came near enough to hear the call (doc 21 E4: only then is walking past a slight)
       if (!L.started && (d > Math.max(Math.max(L.m.radius || 60, 60) + 260, (L.d0 || 0) + 150) || L.age > 180)) this.ignoreEvent(L);
       return;
     }
     this.checkT += dt;
     if (!force && (this.checkT < 4 || this.freeT - this.lastEventT < 75 || this.freeT < 45)) return;
+    if (!force && g.offers && !g.offers.may('event')) return;              // one clock for every offer (comings.js, doc 21 E3)
     this.checkT = 0;
     const list = this.eventCandidates(!!force); if (!list.length) return null;
     const pickOne = force && force.id ? list.find((x) => x.m.id === force.id) : list[0];
@@ -311,6 +313,7 @@ export class Campaign {
     this.live = { id: m.id, m, age: 0, started: false, colour: m.colour || 'blue', d0: at ? flatM(this.hub.world.playerPosition(), at) : 0 };
     this.show([...this.shown, m.id]);
     this.emit('EventSpawned', { mission: m, colour: this.eventColour(m) });
+    if (this.g.offers) this.g.offers.took('event');
     return m.id;
   }
   eventColour(m) { return m.colour === 'red' ? 'red' : m.colour === 'white' ? 'white' : 'blue'; }
@@ -319,7 +322,7 @@ export class Campaign {
     this.live = null; this.lastEventT = this.freeT; this.st.events[L.id] = this.freeT; this.st.ignored++;
     this.shown.delete(L.id); delete this.g.triggers.missions[L.id]; this.g.hud.clearBlip('giver:' + L.id); this.g.triggers.available.delete(L.id);
     const colour = this.eventColour(L.m);
-    if (colour === 'blue') { this.lastReason = { kind: 'ignored', title: L.m.title }; this.g.progress.dharma = Math.max(-100, this.g.progress.dharma - 1); this.watchNumbers(); }
+    if (colour === 'blue' && L.near) { this.lastReason = { kind: 'ignored', title: L.m.title }; this.g.progress.dharma = Math.max(-100, this.g.progress.dharma - 1); this.watchNumbers(); }
     this.emit('EventIgnored', { mission: L.m, colour });
   }
 

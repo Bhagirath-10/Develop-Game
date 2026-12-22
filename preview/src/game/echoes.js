@@ -338,7 +338,9 @@ export class Echoes {
     if (this.ret) { this.stepReturn(s); return; }
     const st = this.st; const p = st.pending[0];
     if (!p || (!p.force && (st.t < p.due || st.t - st.retAt < RETURN_GAP))) return;
+    if (!p.force && this.g.offers && !this.g.offers.may('return')) return;             // one clock for the world's offers (comings.js)
     this.spawnReturner(p);
+    if (this.g.offers) this.g.offers.took('return');
   }
   spawnReturner(p) {
     const g = this.g; const hero = g.heroF0(); const yaw = g.state.camYaw ?? g.state.yaw;

@@ -124,7 +124,10 @@
     },
     {
       "id": "the_test",
-      "on_enter": [ { "do": "play_cutscene", "conversation": "c_the_test" } ],
+      "on_enter": [
+        { "do": "perform", "id": "princes", "act": "aim_bow", "target": "loc_school_tree_target" },
+        { "do": "play_cutscene", "conversation": "c_the_test" }
+      ],
       "objectives": [
         { "id": "watch_test", "type": "watch_cutscene", "hud": { "key": "m.ch01.o.watch_test", "en": "Watch the test" }, "target": "c_the_test", "show_blip": false }
       ],
@@ -134,6 +137,8 @@
       "id": "practice",
       "checkpoint": true,
       "on_enter": [
+        { "do": "perform", "id": "princes", "act": "shoot_bow", "seconds": 1 },
+        { "do": "perform", "id": "drona", "act": "embrace", "target": "arjuna", "seconds": 4 },
         { "do": "give_item", "item": "item_practice_bow" },
         { "do": "give_item", "item": "item_reed_arrows_5" },
         { "do": "play_dialogue", "conversation": "c_kripa_lesson" }
@@ -247,15 +252,15 @@
       "id": "c_the_test",
       "kind": "cutscene",
       "lines": [
-        { "speaker": "npc_drona", "mood": "stern", "text": { "key": "d.ch01.test.1", "en": "Aim at the bird. Wait for my word. Yudhishthira, what do you see?" } },
+        { "speaker": "npc_drona", "mood": "stern", "anim": "point", "text": { "key": "d.ch01.test.1", "en": "Aim at the bird. Wait for my word. Yudhishthira, what do you see?" } },
         { "speaker": "npc_yudhishthira", "mood": "calm", "text": { "key": "d.ch01.test.2", "en": "The tree, teacher. You, my brothers, and the bird." } },
-        { "speaker": "npc_drona", "mood": "stern", "text": { "key": "d.ch01.test.3", "en": "Stand aside. You will not hit it." } },
+        { "speaker": "npc_drona", "mood": "stern", "anim": "stop", "text": { "key": "d.ch01.test.3", "en": "Stand aside. You will not hit it." } },
         { "speaker": "narrator", "text": { "key": "d.ch01.test.4", "en": "The others answer the same. Each is sent away." } },
         { "speaker": "npc_drona", "mood": "calm", "text": { "key": "d.ch01.test.5", "en": "Arjuna. What do you see?" } },
         { "speaker": "npc_arjuna", "mood": "calm", "text": { "key": "d.ch01.test.6", "en": "Only the bird. Not the tree, not you." } },
         { "speaker": "npc_drona", "mood": "calm", "text": { "key": "d.ch01.test.7", "en": "Tell me about the bird." } },
         { "speaker": "npc_arjuna", "mood": "calm", "text": { "key": "d.ch01.test.8", "en": "I see only its head." } },
-        { "speaker": "npc_drona", "mood": "proud", "text": { "key": "d.ch01.test.9", "en": "Shoot." } },
+        { "speaker": "npc_drona", "mood": "proud", "anim": "point", "text": { "key": "d.ch01.test.9", "en": "Shoot." } },
         { "speaker": "narrator", "text": { "key": "d.ch01.test.10", "en": "The bird's head falls. Drona embraces his pupil." } }
       ]
     },
