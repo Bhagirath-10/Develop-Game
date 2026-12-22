@@ -179,6 +179,7 @@
     "poi": "arena_road"
    },
    "offset_m": [0, 0],
+   "clear_radius_m": 40,
    "kind": "road",
    "chapters": [2, 2],
    "note": "Chariot race course. [DESIGN]"
@@ -193,6 +194,7 @@
     "poi": "arena_road"
    },
    "offset_m": [0, -260],
+   "clear_radius_m": 30,
    "kind": "road",
    "chapters": [2, 18],
    "note": "[DESIGN]"
@@ -207,9 +209,100 @@
     "poi": "arena_road"
    },
    "offset_m": [-45, 250],
+   "clear_radius_m": 30,
    "kind": "arena",
    "chapters": [2, 18],
    "note": "[DESIGN]"
+  },
+  {
+   "id": "loc_arena_road_track_n195",
+   "name": {
+    "en": "Arena road",
+    "hi": "रथ-दौड़ का मार्ग"
+   },
+   "at": {
+    "poi": "arena_road"
+   },
+   "offset_m": [0, 195],
+   "clear_radius_m": 35,
+   "kind": "road",
+   "chapters": [2, 18],
+   "note": "Keeps the race track free of houses (pipeline/tile_build.py location_clear_spots). [DESIGN]"
+  },
+  {
+   "id": "loc_arena_road_track_n130",
+   "name": {
+    "en": "Arena road",
+    "hi": "रथ-दौड़ का मार्ग"
+   },
+   "at": {
+    "poi": "arena_road"
+   },
+   "offset_m": [0, 130],
+   "clear_radius_m": 35,
+   "kind": "road",
+   "chapters": [2, 18],
+   "note": "Keeps the race track free of houses (pipeline/tile_build.py location_clear_spots). [DESIGN]"
+  },
+  {
+   "id": "loc_arena_road_track_n65",
+   "name": {
+    "en": "Arena road",
+    "hi": "रथ-दौड़ का मार्ग"
+   },
+   "at": {
+    "poi": "arena_road"
+   },
+   "offset_m": [0, 65],
+   "clear_radius_m": 35,
+   "kind": "road",
+   "chapters": [2, 18],
+   "note": "Keeps the race track free of houses (pipeline/tile_build.py location_clear_spots). [DESIGN]"
+  },
+  {
+   "id": "loc_arena_road_track_s65",
+   "name": {
+    "en": "Arena road",
+    "hi": "रथ-दौड़ का मार्ग"
+   },
+   "at": {
+    "poi": "arena_road"
+   },
+   "offset_m": [0, -65],
+   "clear_radius_m": 35,
+   "kind": "road",
+   "chapters": [2, 18],
+   "note": "Keeps the race track free of houses (pipeline/tile_build.py location_clear_spots). [DESIGN]"
+  },
+  {
+   "id": "loc_arena_road_track_s130",
+   "name": {
+    "en": "Arena road",
+    "hi": "रथ-दौड़ का मार्ग"
+   },
+   "at": {
+    "poi": "arena_road"
+   },
+   "offset_m": [0, -130],
+   "clear_radius_m": 35,
+   "kind": "road",
+   "chapters": [2, 18],
+   "note": "Keeps the race track free of houses (pipeline/tile_build.py location_clear_spots). [DESIGN]"
+  },
+  {
+   "id": "loc_arena_road_track_s195",
+   "name": {
+    "en": "Arena road",
+    "hi": "रथ-दौड़ का मार्ग"
+   },
+   "at": {
+    "poi": "arena_road"
+   },
+   "offset_m": [0, -195],
+   "clear_radius_m": 35,
+   "kind": "road",
+   "chapters": [2, 18],
+   "note": "Keeps the race track free of houses (pipeline/tile_build.py location_clear_spots). [DESIGN]"
   },
   {
    "id": "loc_arena_road_start",
@@ -221,6 +314,7 @@
     "poi": "arena_road"
    },
    "offset_m": [0, 260],
+   "clear_radius_m": 30,
    "kind": "road",
    "chapters": [2, 18],
    "note": "[DESIGN]"
