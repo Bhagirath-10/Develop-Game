@@ -7,7 +7,8 @@
 //   - a meter the player does not know yet (Dharma, respect, level, Kirti) is explained the first time it matters, one
 //     per mission (flags hint.meter_*); the line itself never waits for that: it comes without the explanation, and the
 //     next one explains;
-//   - nothing is dropped but "someone nearby needs help" (its blip stands on the map; after 20 s he is far away),
+//   - "someone nearby needs help" goes before all else: he is near only now;
+//   - nothing is dropped but that line when it is 20 s old (its blip stands on the map),
 //     and the least important line when more than 14 wait.
 // Inside later missions the feed is as it was.  The older tests (no title screen) play on undisturbed: ?next=1 turns it on.
 const W = {
@@ -20,7 +21,7 @@ const W = {
     level: 'हर मिशन से बढ़ता है।', kirti: 'आपका यश: आपने कितना कर लिया।',
   },
 };
-const PRIO = { teaser: 6, mem: 5, dharma: 4, respect: 3, info: 2, level: 1, kirti: 1 };
+const PRIO = { event: 7, teaser: 6, mem: 5, dharma: 4, respect: 3, info: 2, level: 1, kirti: 1 };
 const GAP_S = 0.7, LESSON_S = 8, TEASER_S = 20, STALE_S = 20, OLD_HAND = 5, MOST = 14;
 const on = (e) => !!e && e.classList.contains('on');
 
@@ -48,7 +49,7 @@ export class OneText {
     // a line on the screen is rewritten in place; inside a mission (not the first) known things are said at once
     if (this.knows(m) && ((g.runner.busy && this.passed() > 0) || (key && !g.runner.busy && this.shows(key)))) { this.line(html, kind, secs, key); return; }
     if (key && key !== 'mem') this.q = this.q.filter((x) => x.key !== key);
-    this.add({ k: key === 'mem' ? 'mem' : m || 'info', html, kind, secs, key, meter: m });
+    this.add({ k: key === 'mem' ? 'mem' : /^event_/.test(kind) ? 'event' : m || 'info', html, kind, secs, key, meter: m });
   }
   shows(key) { return [...this.g.hud.feed.children].some((x) => x.dataset.key === key && !x.classList.contains('out')); }
   add(x) { x.at = this.t; x.n = this.n = (this.n || 0) + 1; this.q.push(x); if (this.q.length > MOST) { const least = [...this.q].sort((a, b) => PRIO[a.k] - PRIO[b.k] || a.n - b.n)[0]; this.q = this.q.filter((y) => y !== least); } }
