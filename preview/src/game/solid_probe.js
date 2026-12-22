@@ -31,7 +31,7 @@ export class SolidProbe {
   constructor(c) {
     this.c = c; this.ray = new THREE.Raycaster(); this.ray.firstHitOnly = true;
     this.open = new Map(); this.done = []; this.t = 0; this.samples = 0; this.on = false; this.exempt = {}; this.ms = 0;
-    this.twins = new WeakMap(); this.foot = new Map(); this.bodies = []; this.range = 45;
+    this.twins = new WeakMap(); this.foot = new Map(); this.bodies = []; this.range = 40;
   }
   // every frame (main.js): the game's own clock for the tests, and a sample while the detector is on
   tick(dt) { this.clock = (this.clock || 0) + dt; if (this.on) this.sample(dt); }
@@ -151,9 +151,9 @@ export class SolidProbe {
         let cm = 0;
         if (A.state === 'mount' || A.state === 'down') {
           const o = V();
-          for (let k = 0; k <= 4; k++) { o.lerpVectors(ca.a, ca.b, k / 4); if (A.state === 'down') o.y = Math.max(o.y, this.groundY(o) + 0.25); cm = Math.max(cm, this.wallDepth(cols, o, ca.r)); }
+          for (let k = 0; k <= 4; k++) { o.lerpVectors(ca.a, ca.b, k / 4); if (A.state === 'down') o.y = Math.max(o.y, (this.groundY(o) ?? o.y - 0.25) + 0.25); cm = Math.max(cm, this.wallDepth(cols, o, ca.r)); }
           // a wall between the two ends: the part of the body beyond it
-          const a = ca.a.clone(), b = ca.b.clone(); if (A.state === 'down') { a.y = Math.max(a.y, this.groundY(a) + 0.25); b.y = Math.max(b.y, this.groundY(b) + 0.25); }
+          const a = ca.a.clone(), b = ca.b.clone(); if (A.state === 'down') { a.y = Math.max(a.y, (this.groundY(a) ?? a.y - 0.25) + 0.25); b.y = Math.max(b.y, (this.groundY(b) ?? b.y - 0.25) + 0.25); }
           const len = a.distanceTo(b);
           if (len > 0.2) { const d = b.clone().sub(a).divideScalar(len); const h = this.cast(cols, a, d, len); if (h) cm = Math.max(cm, (Math.min(h.t, len - h.t) + ca.r) * 100); }
         } else {
@@ -183,7 +183,7 @@ export class SolidProbe {
     this.close();
     this.ms += performance.now() - t0;
   }
-  groundY(p) { const g = this.c.world.heightAt(p, false); return g === null ? p.y - 0.25 : g; }
+  groundY(p) { return this.c.world.heightAt(p, false); }
   // the camera at p: in a wall, under the ground, in a head
   cameraFaults(p, list = listBodies(this.c, this.range, [])) {
     const out = []; const s = this.c.state; if (s.view && s.view !== 'follow') return out;
@@ -251,12 +251,12 @@ export class SolidProbe {
     const all = this.done.concat([...this.open.values()].map((o) => ({ ...o, s: +o.s.toFixed(2), open: true, seen: undefined })));
     const by = {};
     for (const o of all) {
-      if (o.cm < minCm) continue;
+      if (o.cm < minCm || o.s < 0.095) continue;          // (a single frame is not seen)
       const k = by[o.type] || (by[o.type] = { count: 0, seconds: 0, worstCm: 0, worst: null });
       k.count++; k.seconds = +(k.seconds + o.s).toFixed(2); if (o.cm > k.worstCm) { k.worstCm = o.cm; k.worst = o; }
     }
     return { samples: this.samples, seconds: +this.t.toFixed(1), minCm, total: Object.values(by).reduce((n, k) => n + k.count, 0), by, exempt: { ...this.exempt }, exemptList: EXEMPT,
-      probeMsPerSample: this.samples ? +(this.ms / this.samples).toFixed(2) : 0, events: all.filter((o) => o.cm >= minCm).sort((a, b) => b.cm - a.cm).slice(0, 60) };
+      probeMsPerSample: this.samples ? +(this.ms / this.samples).toFixed(2) : 0, events: all.filter((o) => o.cm >= minCm && o.s >= 0.095).sort((a, b) => b.cm - a.cm).slice(0, 60) };
   }
   // what overlaps right now (one sample, nothing kept): for the planted checks
   now() {

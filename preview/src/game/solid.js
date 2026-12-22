@@ -1,7 +1,7 @@
 // Solid bodies: nobody stands, walks, fights, falls or is put inside another body, a wall, a tree or a prop.
 // One place for all of it (a player's picture showed the hero standing in a groom, a knocked-down man lying through
 // his legs and against a wall: every mission and every system placed and moved its people by its own rules).
-//   step(dt)     last each frame, for everyone within 26 m of the hero (hero, the mission's people, walkers, foes,
+//   step(dt)     last each frame, for everyone within 42 m of the hero (hero, the mission's people, walkers, foes,
 //                escorts, mounts, animals; solid_bodies.js): bodies that overlap are eased apart (never through a wall,
 //                a trunk or a prop), a man who fights the hero keeps a blow's distance from him and from the next
 //                fighter, a body pressed into a wall is eased out of it, a body that was put somewhere (a spawn, a
@@ -18,7 +18,7 @@ import { listBodies, capsule, segDist, exemptPair, R_PERSON } from './solid_bodi
 import { solidAt } from './player/mountcollide.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
-const RANGE = 26;                 // metres round the hero
+const RANGE = 42;                 // metres round the hero (as far as bodies are told apart in the picture)
 const GAP = 0.06;                 // room kept between two bodies (m)
 const FIGHT_GAP = 1.05;           // a man fighting the hero stands at least this far from him (his blow reaches 1.9 m)
 const FIGHTERS_GAP = 0.85;        // two men fighting the hero, from each other
@@ -197,15 +197,16 @@ export class Solid {
     // 3. pressed into a wall or a trunk: eased out.  The hero every frame at one of the three heights in turn (all
     // three when he touches something), one other body in turn: eight short rays each
     this.tick = (this.tick || 0) + 1;
-    if (!hero.seated && !hero.air && !cine && !hero.robot) { if (this.unpress(hero, dt, WALL_H.slice(this.tick % 3, this.tick % 3 + 1))) this.unpress(hero, dt, WALL_H); }
+    // (while he touches a wall, and for a second after, all three heights every frame, and out at once)
+    if (!hero.seated && !hero.air && !cine && !hero.robot) { const near = this.now - (this.heroWall || -9) < 1; if (this.unpress(hero, dt, near ? WALL_H : WALL_H.slice(this.tick % 3, this.tick % 3 + 1), true)) { this.heroWall = this.now; if (!near) this.unpress(hero, dt, WALL_H, true); } }
     if (list.length > 1) { this.turn = (this.turn + 1) % list.length; const B = list[this.turn]; if (B !== hero && B.state === 'stand' && !B.hiddenBody && !B.seated && this.weight(B, g)) this.unpress(B, dt, WALL_H.slice(1 + (this.tick % 2), 2 + (this.tick % 2))); }
     for (let i = 0; i < list.length; i++) { const B = list[i], was = this.last.get(B.ref); if (was) { was.x = B.pos.x; was.z = B.pos.z; } }
     this.ms += performance.now() - t0; this.steps++;
   }
-  unpress(B, dt, heights) {
+  unpress(B, dt, heights, hard) {
     const press = this.wallPress(B.pos, _c, heights); let moved = false;
     if (press > 0.01) {
-      const k = Math.min(press, Math.max(EASE * dt, press * 8 * dt)) / press; const x = B.pos.x + _c.x * k, z = B.pos.z + _c.z * k;
+      const k = (hard ? Math.max(press - 0.02, Math.min(press, EASE * dt)) : Math.min(press, Math.max(EASE * dt, press * 8 * dt))) / press; const x = B.pos.x + _c.x * k, z = B.pos.z + _c.z * k;
       _o.set(x, B.pos.y, z); if (!this.inSolid(_o)) { this.put(B, x, z); this.counts.wall++; moved = true; }
     }
     // a trunk
@@ -232,7 +233,7 @@ export class Solid {
       const feet0 = B.pos.clone();
       // clear of walls, trunks and people; if there is no such way (a crowd in a lane): clear of walls and trunks, and the
       // people are eased off him
-      for (const people of [true, false]) {
+      for (const people of [1, 2, 0]) {                  // 1: clear of everyone; 2: of the others who lie there; 0: of walls only
         for (const slide of [0, 0.5, 1.0]) {
           for (let k = 0; k < 12 && !best; k++) {
             const yaw = B.yaw + (k % 2 ? -1 : 1) * Math.ceil(k / 2) * (Math.PI / 6);
@@ -241,7 +242,7 @@ export class Solid {
             for (const back of slide ? [1, -1] : [0]) {
               _p.copy(feet0).addScaledVector(_n, -slide * back);
               if (slide && !this.wayClear(feet0, _c.copy(_n).multiplyScalar(-back), slide)) continue;
-              if (this.lieClear(_p, _n, len, people ? list : null, caps, idx)) { best = { yaw, x: _p.x, z: _p.z }; break; }
+              if (this.lieClear(_p, _n, len, people ? list : null, caps, idx, people === 2)) { best = { yaw, x: _p.x, z: _p.z }; break; }
             }
           }
           if (best) break;
@@ -264,7 +265,7 @@ export class Solid {
     B.pos.set(L.x, L.y, L.z); B.yaw = L.yaw; capsule(B, cap);
   }
   // head to feet clear: walls (a ray along him at two heights and to both sides), trunks, the standing people
-  lieClear(feet, dir, len, list, caps, idx) {
+  lieClear(feet, dir, len, list, caps, idx, fallenOnly) {
     const col = this.collider(feet);
     if (col) {
       for (const h of [0.3, 0.75]) { _o.set(feet.x - dir.x * 0.25, feet.y + h, feet.z - dir.z * 0.25); if (this.wallT(col, _o, dir, len + 0.5) >= 0) return false; }
@@ -275,7 +276,7 @@ export class Solid {
     if (!list) return true;
     _a.set(feet.x, feet.y + 0.2, feet.z); _b.copy(_a).addScaledVector(dir, len);
     for (let i = 0; i < list.length; i++) {
-      if (i === idx) continue; const B = list[i]; if (B.hiddenBody || !person(B) && B.kind === 'animal') continue;
+      if (i === idx) continue; const B = list[i]; if (B.hiddenBody || (!person(B) && B.kind === 'animal') || (fallenOnly && B.state !== 'down')) continue;
       if (Math.abs(B.pos.x - feet.x) > 4 || Math.abs(B.pos.z - feet.z) > 4) continue;
       const cb = caps[i]; if (segDist(_a, _b, cb.a, cb.b, _c, _d) < 0.2 + cb.r + GAP) return false;
     }

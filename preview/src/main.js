@@ -800,7 +800,8 @@ function updateCamera(dt) {
       const o = pivot.clone().addScaledVector(right, off);
       ray.set(o, back); ray.far = dist + 0.3;
       const hit = ray.intersectObjects(objs, false)[0];
-      if (hit) d = Math.min(d, Math.max(0.6, hit.distance - 0.3));
+      // (not nearer than 0.6 m to his head, unless the wall itself is nearer: then just before the wall, never in it)
+      if (hit) d = Math.min(d, Math.max(Math.min(0.6, hit.distance - 0.12), hit.distance - 0.3));
     }
   }
   if (!state.fast) d = crownLimit(world, pivot, back, d);          // out of the tree crowns (src/game/player/mountcollide.js)

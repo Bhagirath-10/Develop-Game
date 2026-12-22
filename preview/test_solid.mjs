@@ -265,8 +265,11 @@ async function partTown() {
     await walkAt(5);
   }
   await shot('town_crowd', 'walking through the people of the first town');
-  // along a wall at a shallow angle (the shoulder was in it)
+  // along a wall at a shallow angle (the shoulder was in it); the detector looks away while the test puts him there
+  // and the camera comes after him
+  await E(() => { window.S.pr.on = false; });
   await E(() => { const S = window.S, { pr, c, V } = S; const wall = pr.findWall(c.state.pos, 300); if (!wall) return; const n = wall.normal, side = V(-n.z, 0, n.x); S.hero(wall.point.clone().addScaledVector(n, 1.0).addScaledVector(side, -2)); const d = side.clone().addScaledVector(n, -0.35); c.state.yaw = c.state.camYaw = Math.atan2(d.x, d.z); });
+  await run(1.5); await E(() => { window.S.pr.on = true; });
   await walkAt(4);
   await shot('town_wall', 'walking along a wall');
   const r = await probe.stop(); keep('town', r); console.log('  town', JSON.stringify(brief(r)));

@@ -147,9 +147,9 @@ for (const lane of [false, true]) {
   check('place: clearAt says no in a wall, at a wall, in a trunk, on a man; yes in the open', !so.clearAt(V(100, 0, -98)) && !so.clearAt(V(100, 0, -96.9)) && !so.clearAt(V(60.2, 0, -60)) && !so.clearAt(V(52.2, 0, -30.9 + 0.9)) && so.clearAt(V(30, 0, -30)));
   let bad = 0; for (let i = 0; i < 400; i++) { const p = V(95 + (i % 20) * 0.5, 0, -105 + Math.floor(i / 20) * 0.5); const q = so.safeSpot(p, { maxR: 6 }); if (!so.clearAt(q)) bad++; }
   check('place: 400 spots asked round the house: every answer is free', bad === 0, bad);
-  // people beyond the step's reach (26 m) while one near is placed: the far ones are not mistaken for the near (the
+  // people beyond the step's reach (42 m) while one near is placed: the far ones are not mistaken for the near (the
   // game threw "reading 'r'" every frame: the placing asked a wider list while the step walked its own)
-  { const S3 = scene(); for (let i = 0; i < 5; i++) S3.walker(V(50 + 30 + i * 2, 0, -50)); S3.npc(V(50.1, 0, -50)); S3.npc(V(50.2, 0, -50.1));
+  { const S3 = scene(); for (let i = 0; i < 5; i++) S3.walker(V(50 + 46 + i * 2, 0, -50)); S3.npc(V(50.1, 0, -50)); S3.npc(V(50.2, 0, -50.1));
     let err = null; try { S3.run(0.5); } catch (e) { err = String(e); }
     check('place: people far off and people put on the hero in one step: no error, all free', !err && S3.faults(BODY).length === 0, [err, S3.faults(BODY)]); }
   // a cutscene's end: two it left on one spot are parted (not during it: its places are its director's)

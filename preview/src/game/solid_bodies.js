@@ -40,7 +40,7 @@ export function listBodies(c, range = 45, out = []) {
   const near = (p) => (p.x - hp.x) ** 2 + (p.z - hp.z) ** 2 < r2;
   const m = h && h.mount; const seated = !!(m && (m.riding || m.driving)) || !!(g && g.sys && g.sys.vehicle);
   out.push({ id: 'hero', kind: 'hero', name: 'hero', pos: hp.clone(), yaw: s.yaw, h: (c.hero.rig && c.hero.rig.height) || 1.75, r: R_PERSON, state: 'stand',
-    obj: c.hero.obj, rig: c.hero.rig, ref: s, seated, fly: !!s.fast, air: !!(h && h.moves && (h.moves.air || h.moves.swim)),
+    obj: c.hero.obj, rig: c.hero.rig, ref: s, seated, fly: !!s.fast, air: !!(h && h.moves && (h.moves.air || h.moves.swim || h.moves.action || Math.abs(h.moves.vy || 0) > 0.01)) || Math.abs(s.vy || 0) > 0.01,       // a jump, a vault, a drop off a step, the water
     held: h && h.acts && h.acts.busy && h.acts.busy.kind === 'takedown' ? h.acts.busy.a.ref : null, transit: !!(m && m.transit),
     robot: !!(g && g.autopilot && g.autopilot.on) });        // the tests' mission robot walks him in straight lines, through houses
   // townsmen in the saddle or on the cart's seat (player/rides.js): they sit, they do not stand
@@ -56,7 +56,8 @@ export function listBodies(c, range = 45, out = []) {
         atStall: typeof n.localId === 'string' && n.localId.startsWith('econ_') });
     }
     for (const p of g.props.values()) {
-      if (!p.look || !p.obj || p.obj.visible === false) continue;
+      // a mission's standing chariot or cart (prop_looks.js); every other thing (a jar, a pin, a pyre) is no body
+      if (!p.look || !p.obj || p.obj.visible === false || !/chariot|cart/.test(p.model) || /broken|wheel|sunk|_x\d|column|group|caravan|carter|bound|torch|_\d+$/.test(p.model)) continue;
       p.look.getWorldPosition(_v); if (!near(_v)) continue;
       const cart = !/chariot/.test(p.model);
       out.push({ id: 'prop:' + p.id, kind: cart ? 'cart' : 'chariot', name: p.model, pos: _v.clone(), yaw: p.look.rotation.y, shape: cart ? SHAPE.cart : SHAPE.chariot, state: 'mount', obj: p.look, ref: p, fixed: true });
