@@ -48,6 +48,7 @@ function finish(W, id, type) {
   W.flags.set('go.' + id, true); W.hero = { ...W.places.loc_b }; const b = W.bus;
   if (type === 'race') b.emit('RaceFinished', { objectiveId: id, place: 1 }); if (type === 'minigame' || type === 'hit_targets') { for (let i = 0; i < 3; i++) b.emit('TargetHit', { target: 'q' }); b.emit('MinigameResult', { objectiveId: id, success: true, score: 1 }); }
   if (type === 'defeat') for (let i = 0; i < 6; i++) b.emit('NpcDown', { entityId: 'foe' + i, npcId: 'npc_foe', killed: false });
+  if (type === 'collect') b.emit('ItemPicked', { entityId: 'horse', tag: 'horse' });
   if (type === 'escort') W.npcs.ox.pos = W.places.loc_b;
   W.tick(0.5);
 }
@@ -56,23 +57,23 @@ const ok = (c, s) => { n++; if (!c) failed++; console.log(`${c ? 'ok  ' : 'FAIL'
 
 // c: { param, type, params, extra, at, bad(W, id), good(W, id), want }: want = 'did' for the medals of the kind "do it"
 function family(c) {
-  const name = `${c.name} (${c.param})`; for (const f of [].concat(TALLIES[c.param].on)) seen.add(f);
+  const name = `${c.name} (${c.param})`; const R = TALLIES[c.param]; for (const f of [].concat((R.by && R.by[c.type]) || R.on)) seen.add(f);
   const start = () => { const W = world(mission(c.type, { ...(c.params || {}), [c.param]: (c.params || {})[c.param] ?? 'x' }, c.extra || {}, c.param, c.at || 1)); W.npcs.ox = { pos: { x: 0, y: 0 }, foe: false }; W.npcs.man = { foe: false }; W.npcs.foe = { foe: true }; if (c.setup) c.setup(W); return W; };
   const medal = (W) => (W.runner.state === 'idle' && W.runner.lastResult ? W.runner.lastResult.medals : null);
   const say = (W) => (medal(W) ? `medals ${medal(W).join(',') || 'none'}` : `the mission did not end: ${W.runner.state} ${W.runner.ctx && W.runner.ctx.stageId}`);
   const did = (W) => !!medal(W) && medal(W).includes('did') && !medal(W).includes('clean'), clean = (W) => !!medal(W) && medal(W).includes('clean') && !medal(W).includes('did');
   const rest = (W) => { Object.assign(W.body, { driving: false, riding: false, gait: 0, speed: 0, mode: 'stand', noise: 0, person: null, blade: false }); W.tick(0.3); };
   const good = c.good || ((W) => W.tick(2));
-  let W = start(); good(W, 'o1'); rest(W); finish(W, 'o1', c.type); good(W, 'o2'); rest(W); finish(W, 'o2', c.type); ok(clean(W), `${name}: not done, nothing counted: ${say(W)}`);
-  W = start(); c.bad(W, 'o1'); rest(W); finish(W, 'o1', c.type); good(W, 'o2'); rest(W); finish(W, 'o2', c.type); ok(did(W), `${name}: done, counted: ${say(W)}${W.words.length ? ' "' + W.words[W.words.length - 1] + '"' : ''}`);
+  let W = start(); good(W, 'o1'); rest(W); finish(W, 'o1', c.type); W.hero = { x: 0, y: 0 }; W.tick(); good(W, 'o2'); rest(W); finish(W, 'o2', c.type); ok(clean(W), `${name}: not done, nothing counted: ${say(W)}`);
+  W = start(); c.bad(W, 'o1'); rest(W); finish(W, 'o1', c.type); W.hero = { x: 0, y: 0 }; W.tick(); good(W, 'o2'); rest(W); finish(W, 'o2', c.type); ok(did(W), `${name}: done, counted: ${say(W)}${W.words.length ? ' "' + W.words[W.words.length - 1] + '"' : ''}`);
   // done after the checkpoint, failed, tried again without: the count is as it was at the checkpoint
-  W = start(); good(W, 'o1'); rest(W); finish(W, 'o1', c.type); c.bad(W, 'o2'); W.flags.set('dead', true); W.tick(0.2); const lost = W.runner.state === 'failed'; W.flags.delete('dead'); rest(W);
+  W = start(); good(W, 'o1'); rest(W); finish(W, 'o1', c.type); W.hero = { x: 0, y: 0 }; W.tick(); c.bad(W, 'o2'); W.flags.set('dead', true); W.tick(0.2); const lost = W.runner.state === 'failed'; W.flags.delete('dead'); rest(W);
   if (c.setup) c.setup(W); W.hero = { x: 0, y: 0 }; W.npcs.ox.pos = { x: 0, y: 0 }; W.flags.delete('go.o2'); W.runner.retry(); W.tick(); good(W, 'o2'); rest(W); finish(W, 'o2', c.type); ok(lost && clean(W), `${name}: done, then tried again from the checkpoint without: ${say(W)}`);
 }
 const E = (W, t, e) => W.bus.emit(t, e);
 const knock = (speed, what = 'wall') => (W) => { E(W, 'MountBump', { speed, what, vehicle: true }); W.tick(0.2); };
 const body = (o, s) => (W) => { Object.assign(W.body, o); W.tick(s); };
-const at = (x, y) => (W) => { W.hero = { x, y }; W.tick(0.3); };
+const at = (x, y) => (W) => { for (let i = 0; i < 40; i++) { const dx = x - W.hero.x, dy = y - W.hero.y, d = Math.hypot(dx, dy); if (d < 1e-6) break; const k = Math.min(1, 0.02 / d); W.hero = { x: W.hero.x + dx * k, y: W.hero.y + dy * k }; W.tick(); } W.tick(0.3); };      // he walks there (20 m a step: a longer jump is a road that was cut)
 
 family({ name: 'a jolt', param: 'jolt_counter', type: 'drive_chariot', setup: (W) => E(W, 'PlayerVehicleChanged', { vehicle: 'car' }), bad: knock(5), good: (W) => { knock(1.6)(W); body({ driving: true, gait: 4, speed: 11 }, 3)(W); } });
 family({ name: 'a cart led in haste', param: 'cargo_counter', type: 'escort', extra: { target: 'ox' }, bad: body({ mode: 'sprint', speed: 6 }, 2), good: body({ mode: 'run', speed: 4 }, 3) });
@@ -89,6 +90,7 @@ family({ name: 'a wrong press', param: 'slip_counter', type: 'minigame', extra: 
 family({ name: 'the whip', param: 'whip_counter', type: 'race', at: 2, bad: (W) => { for (const g of [4, 3, 4]) body({ driving: true, gait: g }, 1)(W); }, good: (W) => { for (const g of [3, 2, 3]) body({ driving: true, gait: g }, 1)(W); } });
 family({ name: 'horses driven too hard', param: 'spent_flag', type: 'drive_chariot', setup: (W) => E(W, 'PlayerVehicleChanged', { vehicle: 'car' }), bad: body({ driving: true, gait: 4, speed: 11 }, 30), good: body({ driving: true, gait: 3, speed: 7 }, 30) });
 family({ name: 'off the line', param: 'count_off_line_in', params: { line_m: 10 }, type: 'escort', extra: { target: 'ox' }, bad: (W) => { at(0.05, 0)(W); at(0.08, 0.012)(W); }, good: (W) => { at(0.05, 0.004)(W); at(0.1, -0.004)(W); } });
+family({ name: 'he leaves his post', param: 'left_flag', params: { left_m: 20 }, type: 'defend', extra: { location: 'loc_a' }, bad: at(0.03, 0), good: at(0.012, 0) });
 family({ name: 'he stops on the way', param: 'stop_counter', type: 'escort', extra: { target: 'ox' }, bad: (W) => { body({ speed: 1.4, mode: 'walk' }, 1)(W); body({ speed: 0, mode: 'stand' }, 7)(W); }, good: (W) => { body({ speed: 1.4, mode: 'walk' }, 1)(W); body({ speed: 0 }, 3)(W); } });
 family({ name: 'held up by the crowd', param: 'block_counter', type: 'escort', extra: { target: 'ox' }, bad: body({ person: 'Sage', speed: 0.3 }, 1) });
 family({ name: 'the turning post touched', param: 'post_touch_counter', params: { turning_post: 'loc_post' }, type: 'race', bad: (W) => { W.body.speed = 6; at(0.09, 0)(W); at(0.1, 0.001)(W); }, good: (W) => { W.body.speed = 6; at(0.09, 0)(W); at(0.1, 0.005)(W); } });
@@ -99,7 +101,11 @@ family({ name: 'men let go', param: 'spared_counter', type: 'defeat', at: 20, ex
 family({ name: 'brought down with the bow', param: 'bow_down_counter', type: 'defend', extra: { location: 'loc_a' }, bad: (W) => { W.body.bow = true; E(W, 'NpcDown', { entityId: 'foe' }); W.body.bow = false; }, good: (W) => E(W, 'NpcDown', { entityId: 'foe' }) });
 family({ name: 'a taunt answered', param: 'taunt_counter', type: 'defend', bad: (W) => E(W, 'Commotion', { kind: 'taunt' }), good: (W) => E(W, 'Commotion', { kind: 'horn' }) });
 family({ name: 'a blade drawn', param: 'weapon_drawn_flag', type: 'defend', bad: body({ blade: true }, 0.2) });
-family({ name: 'too near', param: 'near_counter', params: { near_of: 'ox' }, type: 'defend', setup: (W) => { W.npcs.ox = { pos: { x: 0.05, y: 0 }, foe: false }; W.places.ox = W.npcs.ox.pos; }, bad: at(0.048, 0), good: at(0.042, 0) });
+family({ name: 'too near', param: 'near_counter', params: { near_of: 'cow' }, type: 'defend', setup: (W) => { W.npcs.cow = { pos: { x: 0.05, y: 0 }, foe: false }; W.places.cow = W.npcs.cow.pos; }, bad: at(0.048, 0), good: at(0.042, 0) });
+family({ name: 'a beast wounded', param: 'count_wounds_in', type: 'defend', bad: (W) => E(W, 'NpcHurt', { entityId: 'foe', byPlayer: true }), good: (W) => E(W, 'NpcHurt', { entityId: 'foe', byPlayer: false }) });
+family({ name: 'picked at a run', param: 'wrong_pick_flag', type: 'collect', extra: { target: 'horse' }, bad: (W) => { W.body.mode = 'run'; E(W, 'ItemPicked', { entityId: 'horse', tag: 'horse' }); }, good: (W) => { W.body.mode = 'walk'; E(W, 'ItemPicked', { entityId: 'horse', tag: 'horse' }); } });
+family({ name: 'by the short way', param: 'shortcut_flag', params: { shortcut: 'loc_short' }, type: 'go_to', setup: (W) => { W.places.loc_short = { x: 0.1, y: 0.2 }; }, bad: at(0.1, 0.12), good: at(0.1, 0) });
+family({ name: 'the herd left alone', param: 'lost_counter', at: 3, type: 'defend', extra: { location: 'loc_a' }, bad: (W) => { at(0.06, 0)(W); W.tick(13); }, good: (W) => { at(0.06, 0)(W); W.tick(5); at(0, 0)(W); W.tick(5); } });
 family({ name: 'a stranger hired', param: 'hired_flag', params: { hired_flag: { best: ['npc_a'], roles: ['miner'] }, from: 'crew' }, type: 'choose', bad: (W) => E(W, 'CrewChosen', { role: 'miner', npcId: 'npc_b' }), good: (W) => E(W, 'CrewChosen', { role: 'miner', npcId: 'npc_a' }) });
 family({ name: 'a runner killed', param: 'fleeing_killed_flag', type: 'defeat', extra: { target: 'npc_foe' }, bad: (W) => E(W, 'NpcDown', { entityId: 'foe', killed: true }), good: (W) => E(W, 'NpcDown', { entityId: 'foe', killed: false }) });
 
@@ -109,7 +115,7 @@ family({ name: 'a runner killed', param: 'fleeing_killed_flag', type: 'defeat', 
   const W = world(def); W.npcs.man = { foe: false }; E(W, 'Crime', { kind: 'strike_person', victimId: 'mission:man' }); W.tick(0.2); E(W, 'NpcHurt', { entityId: 'man', byPlayer: true });
   ok(W.runner.ctx.getCounter('x.told') === 1, `two objectives with one counter, one blow told twice by the game: counted ${W.runner.ctx.getCounter('x.told')} time(s)`);
 }
-const all = new Set(Object.values(TALLIES).flatMap((r) => r.on)); const left = [...all].filter((f) => !seen.has(f));
+const all = new Set(Object.values(TALLIES).flatMap((r) => [r.on, ...Object.values(r.by || {})].flat())); const left = [...all].filter((f) => !seen.has(f));
 ok(!left.length, `every family has a case here${left.length ? ', but not: ' + left.join(', ') : ''}`);
 const src = fs.readFileSync(path.join(HERE, 'src/game/tallies.js'), 'utf8');
 const mute = Object.entries(TALLIES).filter(([, r]) => r.say && (!tallyWord('en', r.say) || !tallyWord('hi', r.say))).map(([k]) => k); ok(!mute.length && src.length > 0, `every word for the player is there in English and Hindi${mute.length ? ': not for ' + mute.join(', ') : ''}`);

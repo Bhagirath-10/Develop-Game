@@ -9,7 +9,7 @@
 // every flag and counter a medal tests must be named by a param of it, by one mission.js reads, or by an action.
 
 // One line for each param (the check reads them line by line).  on: the family (FAMILIES below), or several;
-// only: the types of objective the param counts in; say: the word for the player (WORDS), when not the family's own;
+// by: another family for some types of objective; only: the types the param counts in; say: the word for the player (WORDS), when not the family's own;
 // the other keys are the family's settings.  A param may be an object: { "counter": "x", "meters": 5 } sets them too.
 export const TALLIES = {
   // the chariot, the cart or what it carries takes a knock; led by hand or on horseback: hurried
@@ -26,17 +26,23 @@ export const TALLIES = {
   count_bolts_in: { on: 'jolt', say: 'shied' },
   loose_counter: { on: 'jolt', say: 'shied' },
   tangle_counter: { on: 'jolt', gallop: true, say: 'tangle' },
-  lost_counter: { on: 'jolt', only: ['escort', 'drive_chariot'], say: 'shied' },
+  lost_counter: { on: 'jolt', by: { defend: 'away' }, only: ['escort', 'drive_chariot', 'defend'], say: 'strayed' },
+  count_losses_in: { on: 'jolt', only: ['escort', 'drive_chariot'], say: 'strayed' },
+  loss_counter: { on: 'jolt', only: ['collect', 'escort'], say: 'strayed' },
+  stray_counter: { on: 'jolt', only: ['escort'], say: 'behind' },
   // on foot with a jar, or an old queen on his arm: he runs or jumps
   spill_counter: { on: 'careful', say: 'spill' },
   spill_flag: { on: 'careful', say: 'spill' },
   stumble_counter: { on: 'careful', say: 'stumble' },
+  count_spills_in: { on: 'careful', say: 'spill' },
   misstep_counter: { on: 'careful', say: 'stumble' },
   // somebody who is no foe is struck, shoved to the ground or run into
   hurt_counter: { on: 'hurt' },
   count_hurt_in: { on: 'hurt' },
   struck_counter: { on: 'hurt' },
   strike_flag: { on: 'hurt' },
+  hurt_flag: { on: 'hurt' },
+  hurt_herder_flag: { on: 'hurt' },
   brush_flag: { on: ['hurt', 'trample'] },
   push_counter: { on: 'hurt', shove: true },
   trample_counter: { on: 'trample' },
@@ -45,6 +51,9 @@ export const TALLIES = {
   struck_fleeing_flag: { on: 'fleeing', say: 'rule' },
   fleeing_killed_flag: { on: 'fleeing', killed: true, say: 'rule' },
   spared_counter: { on: 'spared' },
+  // the hero wounds one he should only drive off
+  count_wounds_in: { on: 'wounds' },
+  count_beast_wounds_in: { on: 'wounds' },
   // blows that land on the hero (nobody else can be hit)
   hit_counter: { on: 'blows' },
   hit_flag: { on: 'blows' },
@@ -53,13 +62,16 @@ export const TALLIES = {
   count_noise_in: { on: 'noise' },
   spook_counter: { on: 'noise', say: 'spook' },
   spook_flag: { on: 'noise', say: 'spook' },
+  count_slips_in: { on: ['noise', 'left'], left_m: 10, say: 'spook' },
+  // things picked up at a run, not looked at (a lame horse among the sound ones)
+  wrong_pick_flag: { on: 'hasty', only: ['collect'], say: 'lame' },
   // the objective took longer than late_after_s
   late_flag: { on: 'late', say: 'late' },
   // a wrong press in a minigame, a wrong word
   spoiled_counter: { on: 'miss', only: ['minigame'] },
   slip_counter: { on: 'miss', only: ['minigame'] },
   pinned_counter: { on: 'miss', only: ['minigame'] },
-  deep_counter: { on: 'miss', only: ['minigame'] },
+  deep_counter: { on: 'miss', by: { escort: 'line' }, only: ['minigame', 'escort'] },
   count_wrong_turns_in: { on: 'miss', only: ['minigame'] },
   count_misses_in: { on: 'miss', only: ['minigame'] },
   mistakes_counter: { on: 'miss', only: ['minigame'] },
@@ -68,10 +80,20 @@ export const TALLIES = {
   whip_counter: { on: 'whip' },
   strain_counter: { on: 'strain', say: 'tired' },
   spent_flag: { on: 'strain', say: 'tired' },
-  // off the straight way between where he started and the place (stakes of a ford, a lane): line_m, else 15 m
+  // off the straight way between where he started and the place (stakes of a ford, a landing): line_m, else 20 m
   off_line_counter: { on: 'line', say: 'line' },
   count_off_line_in: { on: 'line', say: 'line' },
   count_drift_in: { on: 'line', say: 'line' },
+  drift_counter: { on: 'line', say: 'line' },
+  // by the way the file names (shortcut: a place), within 120 m of it
+  shortcut_flag: { on: 'via', say: 'via' },
+  // he goes away from what he holds: farther than left_m (else 25 m) from the place, the target or where he stood
+  left_flag: { on: 'left', say: 'left' },
+  left_counter: { on: 'left', say: 'left' },
+  // away from what he guards, one is taken every four seconds
+  cut_counter: { on: 'away' },
+  // his place in a procession: he stops, or gallops ahead
+  slot_counter: { on: ['halt', 'whip'], say: 'slot' },
   // he stands still on the way; the crowd holds him up
   stop_counter: { on: 'halt' },
   block_counter: { on: ['jam', 'halt'], say: 'jam' },
@@ -168,27 +190,47 @@ const FAMILIES = {
     // the breath of the ridden horse, or of the team (as a horse's: a gallop takes it, a walk gives it back)
     tick(t, s, dt) {
       const st = t.st; if (st.breath === undefined) st.breath = 100;
-      if (s.driving) st.breath = Math.max(0, Math.min(100, st.breath + dt * (s.gait >= 4 ? -3.2 : s.gait === 3 ? 1.5 : 5)));
+      if (s.driving) st.breath = Math.max(0, Math.min(100, st.breath + dt * (s.gait >= 4 ? -5 : s.gait === 3 ? 1.5 : 5)));
       const left = s.riding ? s.stamina : s.driving ? st.breath : 100;
       if (left > 45) st.warned = false; else if (left < 35 && !st.warned) { st.warned = true; t.say('breath'); }
       st.hard = left < 25 && s.gait >= 4 ? (st.hard || 0) + dt : 0;
       if (st.hard > 3) { st.hard = 0; t.tell('strain', 0); }
     },
-    MountBump(t, e) { if (e.speed >= 5) t.tell('strain', 2); },
   },
   line: {
     tick(t, s) {
       const st = t.st, c = t.o.ctx; const p = c.playerPosition(); if (!p) return;
+      if (st.p && Math.hypot(p.x - st.p.x, p.y - st.p.y) > 0.03) { st.from = null; st.out = false; }      // the road was cut (systems.js cutRoad)
+      st.p = { x: p.x, y: p.y };
       if (!st.from) { st.from = { x: p.x, y: p.y }; const id = t.o.placeId; st.to = id ? c.resolveLocation(id) : null; }
       if (!st.to) return;
       const vx = st.to.x - st.from.x, vy = st.to.y - st.from.y, len = Math.hypot(vx, vy); if (len < 0.01) return;
       const along = ((p.x - st.from.x) * vx + (p.y - st.from.y) * vy) / len; if (along < 0 || along > len) return;
-      const off = Math.abs((p.x - st.from.x) * vy - (p.y - st.from.y) * vx) / len * 1000, max = Number(t.param('line_m')) || 15;
+      const off = Math.abs((p.x - st.from.x) * vy - (p.y - st.from.y) * vx) / len * 1000, max = Number(t.param('line_m')) || 20;
       if (off > max * 0.7 && !st.warned) { st.warned = true; t.say('line_near'); }
       if (off < max * 0.5) { st.warned = false; st.out = false; }
       if (off > max && !st.out) { st.out = true; t.tell('line', 1); }
     },
   },
+  left: {
+    tick(t) {
+      const st = t.st, off = t.off(), max = Number(t.param('left_m')) || t.rule.left_m || 25;
+      if (off <= max * 0.7) { st.in = true; st.warned = false; }
+      if (st.in && off > max * 0.85 && !st.warned) { st.warned = true; t.say('left_near'); }
+      if (st.in && off > max) { st.in = false; t.tell('left', 1); }
+    },
+  },
+  away: {
+    say: 'away',
+    tick(t, s, dt) {
+      const st = t.st, max = Number(t.param('left_m')) || 45; const out = t.off() > max;
+      if (!out) { st.in = true; st.t = 0; return; } if (!st.in) return;
+      if (!st.t) t.say('left_near'); st.t += dt; if (st.t >= 4) { st.t = 0.01; t.tell('away', 0); }
+    },
+  },
+  via: { tick(t) { const id = t.param('shortcut'); const d = typeof id === 'string' ? t.o.ctx.playerDistanceTo(id) : null; if (d !== null && d < 120) t.tell('via', 1e9); } },
+  hasty: { ItemPicked(t, e, s) { if (t.mine(e) && (RUN.has(s.mode) || s.gait >= 3)) t.tell('hasty', 1); } },
+  wounds: { say: 'wound', NpcHurt(t, e, s) { const n = e.byPlayer && s.npc(e.entityId); if (n && !n.down) t.tell('v:' + e.entityId, 0.6); } },
   halt: {
     say: 'halt',
     tick(t, s, dt) {
@@ -220,7 +262,7 @@ const FAMILIES = {
   near: {
     tick(t) {
       const id = t.param('near_of') || t.o.def.target; const d = id ? t.o.ctx.playerDistanceTo(id) : null; if (d === null) return;
-      const m = Number(t.rule.meters) || 4;
+      const m = Number(t.rule.meters) || 4; if (!t.st.far) { t.st.far = d > m * 1.3; return; }      // he may start beside it
       if (d < m * 1.4 && !t.st.warned) { t.st.warned = true; t.say('near_now'); }
       if (d > m * 1.8) { t.st.warned = false; t.st.in = false; }
       if (d < m && !t.st.in) { t.st.in = true; t.tell('near', 1); }
@@ -235,11 +277,14 @@ const who = (id) => String(id || '').replace(/^mission:/, '');
 
 // the word for the player: short, on the screen for two seconds
 const WORDS = {
-  jolt: ['A jolt!', 'झटका लगा!'], cargo: ['Something cracked!', 'कुछ चटक गया!'], shied: ['An animal shied! Slower.', 'पशु बिदक गया! धीरे।'],
+  jolt: ['A jolt!', 'झटका लगा!'], cargo: ['Something cracked!', 'कुछ चटक गया!'], shied: ['An animal shied! Slower.', 'पशु बिदक गया! धीरे।'], strayed: ['One strayed! Go slower.', 'एक भटक गया! धीरे चलो।'], behind: ['Too fast! They lose you.', 'बहुत तेज़! वे पीछे छूटे।'],
   tangle: ['The ropes tangle! Slower.', 'रस्सियाँ उलझीं! धीरे।'], spill: ['It spilled! Walk.', 'छलक गया! धीरे चलो।'], stumble: ['A stumble! Walk.', 'ठोकर लगी! धीरे चलो।'],
   hurt: ['You hurt someone!', 'किसी को चोट लगी!'], rule: ['Against the rules of war!', 'युद्ध के नियम के विरुद्ध!'], blow: ['You are hit!', 'वार लगा!'],
   noise: ['Too loud!', 'बहुत शोर!'], quiet: ['Quieter!', 'शोर कम!'], spook: ['The noise scared them!', 'शोर से पशु डर गए!'], late: ['Too late for the medal.', 'पदक के लिए देर हो गई।'],
   tired: ['The horses are spent!', 'घोड़े थक गए!'], breath: ['The horses tire. Slow down.', 'घोड़े हाँफ रहे हैं। धीरे।'], line: ['Off the line!', 'रास्ते से हटे!'], line_near: ['Back to the line!', 'रास्ते पर लौटो!'],
+  away: ['Too far! One is lost.', 'बहुत दूर! एक खो गया।'], via: ['The short way!', 'छोटा रास्ता!'], lame: ['Too quick: this one is lame!', 'जल्दबाज़ी: यह लंगड़ा है!'],
+  slot: ['Keep your place!', 'अपनी जगह रखो!'], wound: ['It is wounded!', 'उसे घाव लगा!'],
+  left: ['You left your post!', 'जगह छोड़ दी!'], left_near: ['Stay at your post!', 'अपनी जगह रहो!'],
   halt: ['Do not stop!', 'रुको मत!'], jam: ['The crowd blocks you!', 'भीड़ ने रोका!'], post: ['You touched the post!', 'खंभा छू गया!'], ram: ['The chariots touched!', 'रथ टकराए!'],
   taunt: ['You answered the taunt.', 'ताने का जवाब दे दिया।'], blade: ['A blade is drawn.', 'शस्त्र निकल आया।'], near: ['Too near!', 'बहुत पास!'], near_now: ['Not so near!', 'इतने पास नहीं!'],
 };
@@ -258,6 +303,14 @@ class Tally {
   near(m) {
     const c = this.o.ctx, d = this.o.def; const a = [d.location, d.target].filter(Boolean).map((id) => c.playerDistanceTo(id)).filter((x) => x !== null);
     return !a.length || Math.min(...a) <= m;
+  }
+  // metres from what the objective holds: its place (one who is led: himself), else where the hero stood
+  off() {
+    const c = this.o.ctx, d = this.o.def, p = c.playerPosition(); if (!p) return 0;
+    if (!this.st.from) this.st.from = { x: p.x, y: p.y };
+    const ids = d.type === 'follow' || d.type === 'escort' ? [d.target] : [d.location, d.target];
+    for (const id of ids) { const m = id ? c.playerDistanceTo(id) : null; if (m !== null) return m; }
+    return Math.hypot(p.x - this.st.from.x, p.y - this.st.from.y) * 1000;
   }
   say(k) { this.own.word(k); }
   tell(key, gap) {
@@ -280,7 +333,7 @@ export class Tallies {
     l = [];
     for (const param of Object.keys(o.def.params || {})) {
       const rule = TALLIES[param]; if (!rule || (rule.only && !rule.only.includes(o.def.type))) continue;
-      for (const f of [].concat(rule.on)) l.push(new Tally(this, o, param, rule, f));
+      for (const f of [].concat((rule.by && rule.by[o.def.type]) || rule.on)) l.push(new Tally(this, o, param, rule, f));
     }
     this.of.set(o, l);
     return l;
