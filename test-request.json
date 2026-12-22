@@ -1,0 +1,51 @@
+{
+ "preview_run": "51016396781",
+ "tests": [
+  {
+   "name": "mission",
+   "file": "test_mission.mjs",
+   "env": {}
+  },
+  {
+   "name": "campaign",
+   "file": "test_campaign.mjs",
+   "env": {}
+  },
+  {
+   "name": "controls-phone",
+   "file": "test_controls.mjs",
+   "env": {
+    "CONTROLS_ONLY": "phone"
+   }
+  },
+  {
+   "name": "progress",
+   "file": "test_progress.mjs",
+   "env": {}
+  },
+  {
+   "name": "saves",
+   "file": "test_saves.mjs",
+   "env": {}
+  },
+  {
+   "name": "acting-phone",
+   "file": "test_acting.mjs",
+   "env": {
+    "ACTING_PARTS": "phone"
+   }
+  },
+  {
+   "name": "witness",
+   "file": "test_witness.mjs",
+   "env": {}
+  },
+  {
+   "name": "missions_a-phone",
+   "file": "test_missions_a.mjs",
+   "env": {
+    "PART": "phone"
+   }
+  }
+ ]
+}
