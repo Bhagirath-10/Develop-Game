@@ -51,7 +51,7 @@ async function run1(name, { at, hour, secs, drive, dt = 1 / 30, n = 13, min = 5,
     clock += 0.01; for (const m of C.live) if (!before.has(m) && !fresh && !C.unseen(m.obj.position, m.sitting ? 0.95 : 1.75, 0.5)) W.pops.push(['in', m.role, +(i * dt).toFixed(1)]);
     for (const [m, p] of before) if (!C.live.includes(m) && !fresh && !C.unseen(p, m.sitting ? 0.95 : 1.75, 0.5)) W.pops.push(['out', m.role, +(i * dt).toFixed(1)]);
     for (const m of C.live) {
-      const p = m.obj.position, s = m.tl, o = s.post; if (i % 10 === 0 && !C.hidden(p, 0.4)) W.view++; W.roles[m.role] = (W.roles[m.role] || 0) + dt; const r = C.net.room(C.wx(p), C.wy(p), o ? o.ex : undefined, o ? o.ey : undefined); if (r < 0.12) W.wall.push([m.role, s.mode, +r.toFixed(2), Math.round(C.wx(p)), Math.round(C.wy(p))]);
+      const p = m.obj.position, s = m.tl, o = s.post; if (i % 10 === 0 && !C.hidden(p, 0.4)) { W.view++; if (Math.hypot(p.x - state.pos.x, p.z - state.pos.z) < 45) W.close = (W.close || 0) + 1; } W.roles[m.role] = (W.roles[m.role] || 0) + dt; const r = C.net.room(C.wx(p), C.wy(p), o ? o.ex : undefined, o ? o.ey : undefined); if (r < 0.12) W.wall.push([m.role, s.mode, +r.toFixed(2), Math.round(C.wx(p)), Math.round(C.wy(p))]);
       for (const q of C.live) if (q !== m && Math.hypot(q.obj.position.x - p.x, q.obj.position.z - p.z) < 0.42) W.one.push([m.role, s.mode, q.role, q.tl.mode, +(i * dt).toFixed(1)]);
       if (s.mode === 'street') { m.standT = s.v < 0.15 && s.waitH === 0 ? (m.standT || 0) + dt : 0; if (m.standT > 6) { W.stuck.push([m.role, Math.round(C.wx(p)), Math.round(C.wy(p)), +(i * dt).toFixed(0)]); m.standT = 0; } } else m.standT = 0;
       if (i % 8 === 0 && s.mode === 'street') W.path.push([m.i, C.wx(p), C.wy(p)]);
@@ -60,7 +60,7 @@ async function run1(name, { at, hour, secs, drive, dt = 1 / 30, n = 13, min = 5,
     if (i % 8 === 0) W.hero.push([C.wx(state.pos), C.wy(state.pos)]);
   }
   Object.defineProperty(performance, 'now', { value: real, configurable: true, writable: true });
-  const info = { people: +(W.sum / W.frames).toFixed(1), least: W.min, want: C.wanted, inPicture: +(W.view / (W.frames / 10)).toFixed(1), ...C.stat, ms: +(ms / N).toFixed(3) }; console.log(`-- ${name}`, JSON.stringify(info), Object.entries(W.roles).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${Math.round(v)}`).join(', '));
+  const info = { people: +(W.sum / W.frames).toFixed(1), least: W.min, want: C.wanted, inPicture: +(W.view / (W.frames / 10)).toFixed(1), close: +((W.close || 0) / (W.frames / 10)).toFixed(1), ...C.stat, ms: +(ms / N).toFixed(3) }; console.log(`-- ${name}`, JSON.stringify(info), Object.entries(W.roles).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${Math.round(v)}`).join(', '));
   check(`${name}: nobody appears or vanishes in view`, !W.pops.length, W.pops.slice(0, 6)); check(`${name}: nobody in a wall or a thing`, !W.wall.length, [W.wall.length, ...W.wall.slice(0, 4)]); check(`${name}: nobody in another`, !W.one.length, [W.one.length, ...W.one.slice(0, 4)]);
   check(`${name}: nobody stands stuck on the street`, W.stuck.length <= Math.ceil(secs / 60), W.stuck.slice(0, 6)); check(`${name}: enough people`, info.people >= min, info.people); void expectMove; return { C, W };
 }
@@ -75,7 +75,7 @@ const L = {
   gate: await run('at the north gate', { at: [8.969, 9.87, 0], hour: 9, secs: 90, min: 6 }),
 };
 if (process.env.CITY_MAP) {
-  const { C, W } = L[process.env.CITY_RUN || 'walk']; const xs = [780, 1060], ys = [200, 470]; const X = (x) => (x - xs[0]) * 4, Y = (y) => (ys[1] - y) * 4; const s = [`<svg xmlns="http://www.w3.org/2000/svg" width="${X(xs[1])}" height="${Y(ys[0])}"><rect width="100%" height="100%" fill="#eee"/>`];
+  const { C, W } = L[process.env.CITY_RUN || 'walk']; const xs = [8780, 9060], ys = [9200, 9470]; const X = (x) => (x - xs[0]) * 4, Y = (y) => (ys[1] - y) * 4; const s = [`<svg xmlns="http://www.w3.org/2000/svg" width="${X(xs[1])}" height="${Y(ys[0])}"><rect width="100%" height="100%" fill="#eee"/>`];
   for (const t of C.tiles.values()) { const seen = new Set(); for (const l of t.S.bins.values()) for (const o of l) { if (seen.has(o)) continue; seen.add(o); if (o.length === 8) { s.push(`<rect x="${o[4] * 4}" y="${-o[7] * 4}" width="${(o[6] - o[4]) * 4}" height="${(o[7] - o[5]) * 4}" fill="#c96" transform="translate(${X(o[0])} ${Y(o[1])}) rotate(${-Math.atan2(o[3], o[2]) * 57.2958})"/>`); } else if (o.length === 4) s.push(`<rect x="${X(o[0])}" y="${Y(o[3])}" width="${(o[2] - o[0]) * 4}" height="${(o[3] - o[1]) * 4}" fill="#bba"/>`); else s.push(`<circle cx="${X(o[0])}" cy="${Y(o[1])}" r="${o[2] * 4}" fill="#8a8"/>`); } }
   const c = ['#d00', '#00d', '#080', '#a0a', '#a60', '#088', '#000', '#f60', '#60f', '#840', '#06a', '#a06', '#555']; for (const [i, x, y] of W.path) s.push(`<circle cx="${X(x)}" cy="${Y(y)}" r="1.6" fill="${c[i % 13]}"/>`); for (const [x, y] of W.hero) s.push(`<circle cx="${X(x)}" cy="${Y(y)}" r="2.6" fill="none" stroke="#f0f"/>`); fs.writeFileSync(process.env.CITY_MAP, s.join('') + '</svg>');
 }

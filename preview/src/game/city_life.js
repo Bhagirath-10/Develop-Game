@@ -150,7 +150,7 @@ export class CityLife extends TownLife {
   // how far each point is by foot from the street the hero looks along: who is wanted there comes the short way
   field() {
     if (this.t - (this.fieldT ?? -9) < 1.2 && this.t > this.fillUntil) return; this.fieldT = this.t; const hp = this.state.pos, v = this.speedNow(); const k = v > 0.8 ? 1 : 0;
-    this.camera.getWorldDirection(_q); const l = Math.hypot(_q.x, _q.z) || 1; const fx = k ? this.dirX : _q.x / l, fz = k ? this.dirZ : _q.z / l; const hx = this.wx(hp), hy = this.wy(hp); let from = null;
+    this.camera.getWorldDirection(_q); const l = Math.hypot(_q.x, _q.z) || 1; const fx = k ? this.dirX : _q.x / l, fz = k ? this.dirZ : _q.z / l; this.goX = fx; this.goY = -fz; const hx = this.wx(hp), hy = this.wy(hp); let from = null;
     const near = this.net.near(hx, hy, 75, 60); this.fieldN = (this.fieldN || 0) + 1;
     for (const d of [16 + v * 3, 10, 0]) { const x = hx + fx * d, y = hy - fz * d; if (d && this.net.way(hx, hy, x, y) < 0.1) continue; from = this.net.nearest(x, y, 9); if (from) break; }
     this.from = from; if (!from) return; const q = this.queue || (this.queue = []); q.length = 0; q.push(from); from.f = this.fieldN; from.far = 0;
@@ -159,7 +159,7 @@ export class CityLife extends TownLife {
   }
   farOf(q) { return q.f === this.fieldN ? q.far : 1e3; }
   // how many the player can see now (counted a few times a second)
-  inSight() { if (this.t - (this.sightT ?? -9) > 0.4) { this.sightT = this.t; let k = 0; for (const n of this.live) if (!this.hidden(n.obj.position, 0.4)) { k++; n.tl.met = true; } this.sight = k; } return this.sight || 0; }
+  inSight() { if (this.t - (this.sightT ?? -9) > 0.4) { this.sightT = this.t; let k = 0; for (const n of this.live) if (!this.hidden(n.obj.position, 0.4)) { const d = flat(n.obj.position, this.state.pos); k += d < 45 ? 1 : d < 75 ? 0.45 : 0.15; if (d < 60) n.tl.met = true; } this.sight = k; } return this.sight || 0; }
 
   // ---------------------------------------------------------------- how many now
   allowed() {
@@ -300,7 +300,7 @@ export class CityLife extends TownLife {
 
   // ---------------------------------------------------------------- coming and going
   crew(dt) {
-    const want = this.want(), hp = this.state.pos, now = this.t < this.fillUntil; this.wanted = want;
+    const want = this.want(), hp = this.state.pos, now = this.t < this.fillUntil || (this.o.playing && !this.o.playing()); this.wanted = want;
     // one a frame is looked at: is he left behind?
     if (this.live.length) {
       const n = this.live[this.look1++ % this.live.length], s = n.tl, p = n.obj.position, d = flat(p, hp);
@@ -329,18 +329,18 @@ export class CityLife extends TownLife {
     const have = this.have(), places = new Set(); for (const p of this.posts) if (!p.taken) places.add(p.kind);
     const animals = new Set(); const src = this.world.animals && this.world.animals.src; for (const a of ['cow', 'goat']) if (src && src.has(a) && this.world.animals.ready) animals.add(a);
     const role = n.want1 || R.roleFor(n.c.cls, { hour: this.hour(), have, places, animals }), D = R.ROLES[role];
-    const wide = Math.max(reach, Math.min(115, this.tiny(0.95) + 28)); const list = []; const score = (x, y, q) => {
+    const wide = Math.max(reach, Math.min(115, this.tiny(0.95) + 28)); const list = []; const score = (x, y, q, post) => {
       const dx = x - hx, dy = y - hy, d = Math.hypot(dx, dy); if (d < least || d > (D.at === 'stall' ? wide : reach)) return -1e9;
       let c = 0; for (const m of this.live) { const e = Math.hypot(this.wx(m.obj.position) - x, this.wy(m.obj.position) - y); if (e < 16) c += 1 - e / 16; }
       const a = (dx * fx - dy * fz) / d;                     // (north is -z)
       if (now) return rnd(0, 0.5) + a * 0.55 - Math.abs(d - 17) / 40 - 0.45 * c;
       // (q: a point of the net: so far on foot from the street before him, he is there soon)
-      const w = q ? Math.min(this.farOf(q), 150) : d + 8; return rnd(0, 0.45) + a * (v > 3 ? 0.9 : 0.35) - Math.abs(w - (14 + v * 6)) / 45 - 0.35 * c;
+      if (!q && post) q = post.q || (post.q = this.net.nearest(x, y, 11)); const w = q ? Math.min(this.farOf(q), 150) : d + 30; return rnd(0, 0.45) + a * (v > 3 ? 0.9 : 0.35) - Math.abs(w - (14 + v * 6)) / 45 - 0.35 * c;
     };
-    if (D.at && D.at !== 'street') { for (const p of this.posts) if (p.kind === D.at && !p.taken && !p.bad) { const s = score(p.x, p.y); if (s > -1e8) list.push({ s, p, x: p.x, y: p.y }); } }
+    if (D.at && D.at !== 'street') { for (const p of this.posts) if (p.kind === D.at && !p.taken && !p.bad) { const s = score(p.x, p.y, null, p); if (s > -1e8) list.push({ s, p, x: p.x, y: p.y }); } }
     else for (const q of this.net.near(hx, hy, reach, now ? 1e9 : 30)) { const s = score(q.x, q.y, q); if (s > -1e8) list.push({ s, q, x: q.x, y: q.y }); }
     // a long straight street: from its far end, a speck still, they come towards him
-    if (!now && !D.at && v < 3 && this.inSight() < this.wanted * 0.4) { const f = this.tiny(1.75); if (f < 135) for (let k = 0; k < 4; k++) { const d = f + 3 + k * 6, x = hx + fx * d, y = hy - fz * d; if (this.net.way(hx + fx * 8, hy - fz * 8, x, y) < 0) break; const q = this.net.nearest(x, y, 9); if (q) list.push({ s: rnd(0.2, 0.8), q, x: q.x, y: q.y, far: true }); } }
+    if (!now && !D.at && v < 3 && this.inSight() < this.wanted * 0.4 && this.live.reduce((k, m) => k + (m.tl.wide && flat(m.obj.position, hp) > 60), 0) < 3) { const f = this.tiny(1.75); if (f < 135) for (let k = 0; k < 4; k++) { const d = f + 3 + k * 6, x = hx + fx * d, y = hy - fz * d; if (this.net.way(hx + fx * 8, hy - fz * 8, x, y) < 0) break; const q = this.net.nearest(x, y, 9); if (q) list.push({ s: rnd(0.2, 0.8), q, x: q.x, y: q.y, far: true }); } }
     list.sort((a, b) => b.s - a.s);
     for (let i = 0; i < Math.min(list.length, now ? 14 : 18); i++) {
       const c = list[i], p = this.toScene(c.x, c.y);
@@ -370,7 +370,7 @@ export class CityLife extends TownLife {
     n.load.set(D.load === 'basket' && Math.random() < 0.5 ? 'fruit' : D.load || null);
     const A = n.rig.anim; if (A) { A.lastPos = null; A.lastT = null; A.speed = 0; } setClip(n.rig, null);
     const s = (n.tl = { mode: 'street', home: p.clone(), homeYaw: 0, homeGroup: null, homeSit: false, timer: 0, q: Math.random(), walking: false, path: [], speed: rnd(...(D.speed || [1, 1.25])), why: '', spot: null, danger: null, calmAt: 0, stumble: 0, blockT: 0, groundT: 0, said: -99,
-      role: n.c.cls === 'guard' ? 'brave' : n.c.cls === 'old' ? 'elder' : 'common', keep: true, gy: p.y, v: 0, aim: 0, aimT: Math.random() * 0.15, off: 0, node: c.q || null, hx: 0, hy: 0, lane: rnd(0.3, 1) * rnd(0.6, 3), post: null, legs: 0, stuck: 0, waitH: 0 });
+      role: n.c.cls === 'guard' ? 'brave' : n.c.cls === 'old' ? 'elder' : 'common', keep: true, gy: p.y, v: 0, aim: 0, aimT: Math.random() * 0.15, off: 0, node: c.q || null, hx: 0, hy: 0, lane: rnd(0.5, 1) * rnd(0.8, 3.2), post: null, legs: 0, stuck: 0, waitH: 0 });
     if (n.c.cls === 'child' && D.run !== true) s.speed *= 0.95;
     this.world.root.add(n.obj); this.live.push(n);
     this.thing(p.x, p.z, 0.32, 0, 0, n);
@@ -391,7 +391,7 @@ export class CityLife extends TownLife {
     let m = null; for (const x of this.slots) if (!x.inUse && x !== n && x.c.cls !== 'child' && x.c.cls !== 'guard') { m = x; break; } if (!m) return false;
     if (this.live.length + 2 > this.wanted + 1) return false;
     const a = Math.random() * 6.28, r = 0.62; const at = (k) => { const e = this.toScene(q.x + Math.cos(a) * r * k, q.y + Math.sin(a) * r * k); e.y = p.y; return e; };
-    const A = at(1), B = at(-1); if (!this.standOk(A) || !this.standOk(B)) return false;
+    const A = at(1), B = at(-1); if (!this.standOk(A) || !this.standOk(B) || (!now && !(this.unseen(A) && this.unseen(B)))) return false;
     for (const [x, e, o] of [[n, A, B], [m, B, A]]) { this.enter(x, 'talk', e, { q }); const s = x.tl; s.mode = 'pair'; s.timer = rnd(...R.ROLES.talk.stay); x.obj.rotation.y = x.baseYaw = Math.atan2(o.x - e.x, o.z - e.z) + rnd(-0.15, 0.15); }
     n.mate = m; m.mate = n; n.turnT = 0; n.speaks = false; m.speaks = false; m.turnT = 1e9; this.note('in', n, now); this.note('in', m, now); return true;
   }
@@ -424,7 +424,7 @@ export class CityLife extends TownLife {
       let pull = clamp((d - 34) / 40, 0, 0.8), gx = tx, gy = ty; if (n.role === 'play') { const k = this.live.find((m) => m !== n && m.role === 'play'); if (k) { gx = this.wx(k.obj.position); gy = this.wy(k.obj.position); pull = 0.7; } }
       if (s.path.length && s.legs > 1 && this.errand(n, q)) return true;
       let e = null; const F = this.farOf(q);
-      if ((s.draw && s.met) || F < 9) s.draw = false;
+      if (s.draw && (s.met || F < 9)) { s.draw = false; if (Math.random() < 0.65) { s.hx = this.goX || 0; s.hy = this.goY || 0; } }          // (into his street, mostly the way he goes: they stay before him)
       if ((s.draw || (F > 55 && F < 1e3)) && n.role !== 'play') { let b = F; for (const x of this.net.next(q)) if (x.ok !== false) { const w = this.farOf(x.n) - Math.min(x.room, 2) * 0.8 + 3.2 * Math.abs(Math.sin(s.q * 91 + x.n.i * 7.3 + x.n.j * 3.1)); if (w < b) { b = w; e = x; } } }
       if (!e) e = R.chooseNext(this.net, q, s.hx, s.hy, { tx: gx, ty: gy, pull }); if (!e) return s.path.length > 0;
       if (e.ok === undefined) {
