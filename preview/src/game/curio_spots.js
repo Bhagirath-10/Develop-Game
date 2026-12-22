@@ -21,7 +21,7 @@ export const STONES = [
   { at: [8.51120, 9.36720], y: 3.0, where: 'arch', rot: 1.57 },                      // Ashlesha (the serpent): under the west gate's arch
   // the middle nine: Magha .. Jyeshtha (the palace, the east market, the river gate, the river tower)
   { at: [9.00000, 9.45200], y: 'ground', where: 'palace', rot: 0 },                 // Magha (the throne): before the palace
-  { at: [9.00950, 9.30060], y: 'ground', where: 'well', rot: -1.57 },               // Purva Phalguni: at the east well
+  { at: [9.01120, 9.30100], y: 'ground', where: 'well', rot: -1.57 },               // Purva Phalguni: at the east well
   { at: [9.01200, 9.29520], y: 'ground', where: 'shrine', rot: -1.57 },             // Uttara Phalguni: at the east square's shrine
   { at: [9.00760, 9.22310], y: 'ground', where: 'tree', rot: -1.57 },               // Hasta (the hand): at the foot of a tree platform
   { at: [9.00820, 9.42240], y: 'ground', where: 'shrine', rot: -1.57 },             // Chitra: at the east market shrine
