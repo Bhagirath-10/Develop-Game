@@ -257,7 +257,8 @@ export class Army {
     this.t += dt; const U = this.U; U.uTime.value = this.t;
     const F = this.F, hero = this.g.heroF0();
     // the hero along the field (0: our front); far off the field the fight stays on it
-    const sH = THREE.MathUtils.clamp(flat(hero).sub(flat(F.front)).dot(F.fwd), -30, F.D + 30);
+    // (a fight goes where he is, even far from the arrays: the mission's people may stand a kilometre off the slots)
+    const sH = THREE.MathUtils.clamp(flat(hero).sub(flat(F.front)).dot(F.fwd), -2000, F.D + 2000);
     const [own, foe] = this.sides; const st = this.state;
     const push = THREE.MathUtils.clamp((own.morale - foe.morale) * 0.15, -8, 8);
     // where each side's front should be along the field (s), its pace and what it does
@@ -273,7 +274,7 @@ export class Army {
     else if (st === 'withdraw') { sOwn = -70; sFoe = F.D + 70; own.turn = 1; foe.turn = 1; vOwn = vFoe = 1.2; }
     // across the field: in a fight both blocks slide to where the hero is (the battle is round him), in the arrays they
     // stand where the file puts them, and going back they go straight back from where they fought
-    const latH = THREE.MathUtils.clamp(flat(hero).sub(flat(F.front)).dot(F.lat), -400, 400);
+    const latH = THREE.MathUtils.clamp(flat(hero).sub(flat(F.front)).dot(F.lat), -2000, 2000);
     const latWant = FIGHTING.has(st) || st === 'rout' ? latH : st === 'withdraw' ? (this.latS ?? 0) : 0;
     if (this.snap && Math.abs(latWant - (this.latS ?? 0)) > 120) this.latS = latWant;
     this.latS = (this.latS ?? 0) + THREE.MathUtils.clamp(latWant - (this.latS ?? 0), -3 * dt, 3 * dt);
