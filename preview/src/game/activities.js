@@ -160,7 +160,7 @@ export class Activities {
     const near = []; const km0 = g.f0ToKm(at);
     for (const m of cam.data.missions || []) {
       if (!m.place || m.kind === 'random_event' || m.ask === false) continue;
-      const raw = g.rawLocation(m.place, 0); if (!raw || flatM(raw, km0) > 80) continue;          // (metres)
+      const raw = g.rawLocation(m.place, 0) ?? g.sys.rawPlace(m.place); if (!raw || flatM(raw, km0) > 80) continue;          // (metres)
       near.push(g.kmToF0(raw));
     }
     const ok = (p) => near.every((q) => flat(p).distanceTo(flat(q)) >= CLEAR_M);
