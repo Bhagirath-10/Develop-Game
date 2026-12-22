@@ -154,7 +154,7 @@ export function buildTrees(fn, x0, y0, cell = 0.013, max = 4000) {
     if (edgeTree) kind = r < 0.45 ? 2 : r < 0.7 ? 0 : r < 0.85 ? 1 : 4;
     else if (o.h > 500) kind = r < 0.8 ? 5 : 6;
     else if (o.forest > 0.85 && o.h < 200) kind = r < 0.45 ? 6 : r < 0.68 ? 2 : r < 0.8 ? 0 : 4;
-    else if (deep > 0.3) kind = r < 0.3 ? 0 : r < 0.45 ? 1 : r < 0.75 ? 2 : r < 0.85 ? 3 : 4;
+    else if (deep > 0.3) kind = r < 0.4 ? 6 : r < 0.65 ? 2 : r < 0.8 ? 3 : r < 0.85 ? 1 : 4;          // (tall trunks, crowns high: one sees under them)
     else if (o.forest < 0.2) kind = r < 0.35 ? 1 : r < 0.7 ? 0 : 4;
     else kind = r < 0.25 ? 0 : r < 0.4 ? 1 : r < 0.75 ? 2 : r < 0.9 ? 3 : 4;
     const sc = 0.8 + hash2(ix, iy, 95) * 0.6 + (kind === 1 && o.forest < 0.2 ? 0.5 : 0);

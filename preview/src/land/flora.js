@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { hash2 } from './noise.js';
 import { gridHeight } from './build.js';
+import { sightCut } from '../render/sightcut.js';
 import { WATER_Y } from './spec.js';
 import { TREE_MODELS, treeGeometries, TRUNK_MAT, LEAF_MAT, TREE_MAT_PHONE, LEAF_COLOURS } from '../world.js';
 
@@ -104,6 +105,9 @@ export class LandFlora {
     this.group = new THREE.Group(); this.group.name = 'land_trees'; o.group.add(this.group);
     this.nearR = this.phone ? 120 : 280; this.farR = this.phone ? 560 : 1250;
     this.maxNear = this.phone ? 500 : 4500; this.maxFar = this.phone ? 3500 : 26000; this.realMax = this.phone ? 4 : 90;
+    // (the follow camera sees through a crown between it and the hero, as with the tiles' trees: render/sightcut.js)
+    // (the phone's material runs the leaves' own hook first, the cut with it: its key told so, no second cut)
+    sightCut(LEAF_MAT); if (!TREE_MAT_PHONE.userData.sight) { TREE_MAT_PHONE.userData.sight = true; TREE_MAT_PHONE.customProgramCacheKey = () => 'far-trees-phone|sight'; TREE_MAT_PHONE.needsUpdate = true; }
     const geos = shapes(this.phone);
     this.near = geos.map((g) => {
       const parts = [];
@@ -223,7 +227,7 @@ export class LandFlora {
       const r = hash2(gx, gy, 83); if (r > (forest - 0.55) * 2.4) continue;
       const h = gridHeight(D, x / 1000, y / 1000); if (h < WATER_Y + 0.4) continue;
       if (this.world.tileAt(x / 1000, y / 1000) || this.fn.spotDist(x / 1000, y / 1000) < 0.035) continue;
-      const q = hash2(gx, gy, 84), kind = q < 0.3 ? 4 : q < 0.5 ? 6 : q < 0.7 ? 3 : q < 0.85 ? 2 : 0, sc = kind === 4 ? 0.35 + r * 0.3 : 0.55 + hash2(gx, gy, 85) * 0.5;
+      const q = hash2(gx, gy, 84), kind = q < 0.3 ? 4 : q < 0.65 ? 6 : q < 0.85 ? 3 : 2, sc = kind === 4 ? 0.35 + r * 0.3 : 0.55 + hash2(gx, gy, 85) * 0.5;
       const sx = x - O.x * 1000, sz = -(y - O.y * 1000), list = lists[SHAPE[kind]]; if (list.length >= this.maxNear * 7) continue;
       list.push(sx, h, sz, sc * SCALE[kind], q * 40, kind, gx * 7 + gy);
       if (d2 < 60 * 60) { if (kind !== 4) { const key = Math.floor(sx / 4) + ',' + Math.floor(sz / 4); let a = this.solid.get(key); if (!a) this.solid.set(key, (a = [])); a.push(sx, sz, TRUNK_R[kind] * sc); } this.crown(sx, h, sz, kind, sc * SCALE[kind]); }
