@@ -57,6 +57,12 @@ jobs:
           python tests/test_game_data.py
           if [ -f game/characters/roster.json ]; then python tests/test_characters.py; fi
           if [ -f game/world/regions.json ]; then python tests/test_world.py; fi
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: The Sabha server (playing together; no dependencies)
+        working-directory: server/sabha
+        run: node --test test/*.test.mjs
 
   engine-core:
     # public repositories only: no job runs in a private repository (owner's rule)
