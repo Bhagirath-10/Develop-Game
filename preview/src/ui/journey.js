@@ -3,6 +3,7 @@
 // ui_data.json (make_data.mjs, from game/missions) in story order, campaign.js CHAIN / SIDE, and what the save or the
 // running game says was passed (missionLog: medals, outcome), the flags (chNN.done, dharma.side), Dharma, the purse,
 // the play time and the side activities' records (activities.js).  No mission list is written here.
+import { activeEntry } from '../game/heroes_rules.js';
 import { CHAIN, SIDE, chapterFlag, bandOf } from '../game/campaign.js';
 import { pw, crestSvg } from './profile_words.js';
 import { COLORS } from './profiles.js';
@@ -28,7 +29,7 @@ export function srcFromGame(g, extra = {}) {
 function openNow(cam) { const o = cam.openChain().map((m) => m.id); const n = cam.next(); if (n && o[0] !== n.id) { o.splice(o.indexOf(n.id), 1); o.unshift(n.id); } return o; }
 export function srcFromSave(save) {
   if (!save || !save.body) return emptySrc();
-  const b = save.body, h = (b.heroes && b.heroes.p_sainik) || {}, flags = (b.world && b.world.flags) || {};
+  const b = save.body, h = activeEntry(save), flags = (b.world && b.world.flags) || {};
   return { passed: new Map((b.missions?.passed || []).map(({ id, ...rec }) => [id, rec])), flag: (k) => flags[k], dharma: h.dharma || 0, xp: h.xp || 0,
     money: (h.purse?.nishka || 0) + (h.purse?.krishnala || 0) / 100, playTime: save.header?.play_time_s || 0,
     jobs: b.jobs && b.jobs.rec ? b.jobs.rec : null, active: b.missions?.active?.id || null, open: null };

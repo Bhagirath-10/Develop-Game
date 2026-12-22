@@ -431,7 +431,7 @@
           "mood": "calm",
           "text": {
             "key": "d.ch04_deed_tunnel_scout.c_inside.2",
-            "en": "Sairandhri? You are up late.",
+            "en": "Sairandhri? Awake so late?",
             "hi": "सैरंध्री? इतनी रात तक जाग रही हो?"
           }
         },
@@ -526,8 +526,8 @@
       "id": "ghost",
       "text": {
         "key": "m.ch04_deed_tunnel_scout.medal.ghost",
-        "en": "Scout without any detect meter filling halfway.",
-        "hi": "किसी भी पहचान-मीटर के आधा भरे बिना टोह लो।"
+        "en": "Let no guard even look up.",
+        "hi": "किसी पहरेदार को भनक तक न लगने दो।"
       },
       "check": {
         "type": "not",

@@ -1,0 +1,11 @@
+{
+  "name": "rathayuga-sabha",
+  "private": true,
+  "description": "The Sabha: the small server for playing together (rooms with join codes, the epic's rules of fair fight). No dependencies.",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/*.test.mjs"
+  }
+}

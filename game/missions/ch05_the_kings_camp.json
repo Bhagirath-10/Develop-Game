@@ -551,8 +551,8 @@
           "mood": "amused",
           "text": {
             "key": "d.ch05_the_kings_camp.c_hired.4",
-            "en": "And every king brings fifty grooms, a hundred cooks and one well's worth of thirst.",
-            "hi": "और हर राजा साथ लाता है पचास साईस, सौ रसोइये, और एक कुएँ भर की प्यास।"
+            "en": "And every king brings fifty grooms, a hundred cooks and one great thirst.",
+            "hi": "और हर राजा साथ लाता है पचास साईस, सौ रसोइए, और एक कुएँ भर की प्यास।"
           }
         },
         {
@@ -781,7 +781,7 @@
         },
         {
           "id": "lots",
-          "text": { "key": "d.ch05_the_kings_camp.c_terms.choice.lots", "en": "Draw lots for the hours, all of you, and the Kuru horses drink last. I will hold the bowl myself.", "hi": "सब लोग पहर के लिए पर्ची डालो, और कुरु के घोड़े सबसे बाद पिएँगे। कटोरा मैं ख़ुद पकड़ूँगा।" },
+          "text": { "key": "d.ch05_the_kings_camp.c_terms.choice.lots", "en": "Throw dice for the hours. Kuru horses drink last. I hold the bowl.", "hi": "पहर के लिए पासे डालो। कुरु के घोड़े सबसे बाद में पिएँगे। कटोरा मैं पकड़ूँगा।" },
           "requires": { "type": "dharma_at_least", "value": 21 },
           "effects": [ { "do": "add_dharma", "amount": 4 }, { "do": "add_standing", "org": "panchala", "amount": 1 }, { "do": "set_flag", "flag": "ch05.well_shared", "value": true }, { "do": "set_flag", "flag": "ch05.well_lots", "value": true } ],
           "then": "c_terms_shared"
@@ -806,8 +806,8 @@
           "mood": "amused",
           "text": {
             "key": "d.ch05_the_kings_camp.c_terms_shared.2",
-            "en": "Fine. The Panchala steward heard you say it. That is worth something too.",
-            "hi": "ठीक है। पांचाल के कारिंदे ने तुम्हें कहते सुना। उसका भी मोल है।"
+            "en": "Fine. The Panchala steward heard you. That is worth something too.",
+            "hi": "ठीक है। पांचाल के प्रबंधक ने तुम्हें कहते सुना। उसका भी मोल है।"
           }
         }
       ]
