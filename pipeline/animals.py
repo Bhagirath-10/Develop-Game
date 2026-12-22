@@ -1891,7 +1891,7 @@ WILD.update(chital=chital_tab, chital_doe=chital_tab, jackal=jackal_tab, donkey=
 # A bird has its wings twice: folded on the flanks (bones fold.L / fold.R) and open (wing1-3.L / .R).  A clip shows one
 # pair by scaling the other down to nothing at the shoulder; the file's rest pose stands with folded wings.
 def vulture_tab(aid):
-    """The Indian vulture: 0.9 m from bill to tail, 2.2 m across the wings; a hunched pale buff body, a long bare dark
+    """The Indian vulture: 0.9 m from bill to tail, 2.4 m across the wings; a hunched pale buff body, a long bare dark
     neck out of a white ruff, a deep hooked bill, dark broad flight feathers with open 'fingers', dark feet."""
     t = Tab(1.0); D = t.D; A = math.radians(40)
     D['torso'] = t.rows([(-0.230, 0.350, 0.292, 0.036, 0.9, 0.9, 0.5), (-0.190, 0.412, 0.270, 0.076, 0.9, 0.9, 0.5), (-0.110, 0.488, 0.262, 0.112, 0.9, 0.9, 0.48), (-0.020, 0.548, 0.272, 0.134, 0.9, 0.9, 0.46),
@@ -1907,7 +1907,7 @@ def vulture_tab(aid):
                      bill=dict(s=0.074, L=0.068, h=(0.0165, 0.0170), w=0.0125, hook=0.019, cere=0.32), bill_col=(0.155, 0.125, 0.085), foot_col=(0.085, 0.078, 0.072),
                      wing=dict(at=(0.086, 0.115, 0.520), L=(0.25, 0.32, 0.17), chord=0.43, prim=0.46, np=8, ns=13, finger=True, thick=0.030), fold=dict(c=(0.104, -0.036, 0.430), r=(0.034, 0.215, 0.096), prim=0.33),
                      ruff=dict(at=0.36, n=15, L=0.070, w=0.026, out=0.60))
-    D['coat'] = dict(base=(0.375, 0.270, 0.170), rough=0.82, hair=0.0, bump=0.55, dust=(0.0, 0.0), belly_z=0.2, feathers=dict(scale=(52.0, 33.0, 52.0), dark=(0.170, 0.110, 0.062), edge=(0.520, 0.410, 0.280), shaft=(0.14, 0.09, 0.05), under=0.26, pencil=0.0, line=0.16, fringe=0.34))
+    D['coat'] = dict(base=(0.375, 0.270, 0.170), rough=0.82, hair=0.0, bump=0.55, dust=(0.0, 0.0), belly_z=0.2, feathers=dict(scale=(52.0, 33.0, 52.0), dark=(0.170, 0.110, 0.062), edge=(0.520, 0.410, 0.280), shaft=(0.14, 0.09, 0.05), under=0.17, pencil=0.0, line=0.16, fringe=0.34))
     skin = (0.060, 0.046, 0.040); D['coat']['bare'] = ('max', t.m_ell((0.0, 0.250, 0.660), (0.055, 0.060, 0.100), 0.3), t.m_ell(t.hp(0.045, 0.0), (0.050, 0.080, 0.050), 0.3), t.m_below(0.150, 0.180))
     t.paint(t.m_ell((0.0, 0.120, 0.420), (0.13, 0.10, 0.16), 0.9), (0.300, 0.200, 0.115), 0.7); t.paint(t.m_ell((0.0, 0.0, 0.265), (0.14, 0.12, 0.10), 0.7), (0.60, 0.53, 0.43), 0.75)
     t.paint(t.m_ell((0.0, 0.158, 0.555), (0.085, 0.062, 0.062), 0.6), (0.72, 0.66, 0.56), 0.9); t.paint(t.m_ell((0.0, 0.250, 0.665), (0.055, 0.060, 0.105), 0.35), skin, 1.0); t.paint(t.m_ell(t.hp(0.040, 0.0), (0.060, 0.090, 0.055), 0.3), skin, 1.0)
@@ -1919,7 +1919,7 @@ def vulture_tab(aid):
     return _bird(t)
 
 def crow_tab(aid):
-    """The house crow: 0.40 m from bill to tail, 0.80 m across the wings; slim, black with a blue gloss, the neck and
+    """The house crow: 0.44 m from bill to tail, 0.85 m across the wings; slim, black with a blue gloss, the neck and
     breast ash grey, a strong arched bill, quick on long feet."""
     t = Tab(1.0); D = t.D; A = math.radians(24)
     D['torso'] = t.rows([(-0.104, 0.146, 0.122, 0.013, 0.9, 0.9, 0.5), (-0.082, 0.166, 0.108, 0.030, 0.9, 0.9, 0.5), (-0.040, 0.187, 0.099, 0.043, 0.9, 0.9, 0.48), (0.004, 0.202, 0.101, 0.0480, 0.9, 0.9, 0.46),
