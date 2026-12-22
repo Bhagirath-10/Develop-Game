@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { setSight, SIGHT } from './render/sightcut.js';
 import { World } from './world.js';
 import { Land } from './land/land.js';
-import { loadCharacter as loadBody, pose, Labels, setClip, turnHead, bodies, prepareCharacter, bodiesKept } from './people.js';
+import { loadCharacter as loadBody, pose, Labels, setClip, turnHead, bodies, prepareCharacter, bodiesKept, farBody } from './people.js';
 import { startGame, MISSION_CHARS } from './game/game.js';
 import { townCast, dress, setTownLang, work as townWork, townInfo } from './game/townsfolk.js';
 import { Look, TIMES } from './render/look.js';
@@ -262,7 +262,7 @@ const ui = createUi({
 api.ui = ui.testApi();
 contentChip(ui, content);          // how far the phone app's download is: a small chip on the title and the menus
 // sound (src/audio): starts at the first key press, click or touch; the camera is the listener
-audio.init({ camera, state, ui, hero: () => hero, world: () => world, game: () => game, timeName: () => TIMES[timeIdx].name, speeds: () => manifest && manifest.speeds_mps, ctl: () => ctl, walkers: () => npcs });
+audio.init({ camera, state, ui, hero: () => hero, world: () => world, game: () => game, timeName: () => TIMES[timeIdx].name, speeds: () => manifest && manifest.speeds_mps, ctl: () => ctl, walkers: () => (game && game.city ? game.city.heard(npcs) : npcs), market: () => !(game && game.city) || game.city.folk.open() });
 api.audio = audio.testApi();
 
 // The start area first: the tile the start is on (the school of arms), the hero and the mission; then the title (or
@@ -371,7 +371,7 @@ async function boot() {
   if (game && ctl) api.guide = attachGuide(game, ctl, { world, state, ground, phone: !!looks.T.phone }).testApi();     // the wind, birds, smoke, clues (src/game/guide.js)
   if (game && ctl) api.sabha = attachSabha(game, ctl, { world, scene, camera, state, manifest, base: BASE, loadCharacter, phone: !!looks.T.phone, teleportKm: (x, y) => api.teleportKm(x, y) }).testApi();     // playing together (src/net, server/sabha)
   if (game && ctl) api.wild = attachWild(game, ctl, { world, state, camera }).testApi();     // herds, birds, jackals, elephants of the open land (src/game/wild.js)
-  if (game && ctl) api.city = attachCity(game, ctl, { world, state, camera, manifest, base: BASE, loadCharacter, bodyHere: (id) => content.bodyHere(id, manifest, BASE), looks, heroId: heroC.id, npcs: () => npcs, wallAhead, treeAt, timeName: () => TIMES[timeIdx].name, warm: (o) => warm(o), ready: () => api.ready, playing: () => ui.mode === 'play' }).testApi();     // the living street (src/game/city_life.js)
+  if (game && ctl) api.city = attachCity(game, ctl, { world, state, camera, manifest, base: BASE, loadCharacter, farBody, bodyHere: (id) => content.bodyHere(id, manifest, BASE), looks, heroId: heroC.id, npcs: () => npcs, wallAhead, treeAt, timeName: () => TIMES[timeIdx].name, warm: (o) => warm(o), ready: () => api.ready, playing: () => ui.mode === 'play' }).testApi();     // the living street (src/game/city_life.js)
   if (P.get('townlife') !== '0') {
     town = new TownLife({ world, state, camera, npcs: () => npcs, groups, game: () => game, hero: () => ctl, wallAhead, treeAt, timeName: () => TIMES[timeIdx].name });
     api.town = town.testApi();

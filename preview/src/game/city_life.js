@@ -27,6 +27,7 @@ import { CITY_WORDS, CITY_NAMES } from './city_words.js';
 import { Wardrobe, Load, actPose } from './city_look.js';
 import * as R from './city_rules.js';
 import { CityDraw } from './city_draw.js';
+import { Market } from './city_market.js';
 import { ROAD_HALF as HALF } from '../land/spec.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -55,7 +56,7 @@ export class CityLife extends TownLife {
     this.on = this.cap !== 0 && (!navigator.webdriver || q != null);
     this.slots = []; this.live = []; this.sub = null; this.one = [null]; this.loading = null; this.failed = new Set();
     this.tiles = new Map(); this.posts = []; this.postsT = -99; this.fillUntil = -1; this.filling = false; this.lastPos = null; this.offT = 0; this.placeT = 0; this.look1 = 0;
-this.draw = new CityDraw(this); this.lands = []; this.strip = null; this.sort = 'town';
+this.draw = new CityDraw(this); this.folk = new Market(this); this.lands = []; this.strip = null; this.sort = 'town';
     this.net = new R.StreetNet((x, y) => {
       const t = this.tiles.get(Math.floor(x / 1000) * 10007 + Math.floor(y / 1000)); if (t) return t.done ? t.S : null;
       for (let i = 0; i < this.lands.length; i++) { const L = this.lands[i]; if (Math.abs(x - L.x0) < L.R && Math.abs(y - L.y0) < L.R) return L.done ? L.S : null; }
@@ -88,7 +89,7 @@ this.draw = new CityDraw(this); this.lands = []; this.strip = null; this.sort = 
   bump(p) {
     for (const n of this.live) { const q = n.obj.position; if ((q.x - p.x) ** 2 + (q.z - p.z) ** 2 < 0.55 ** 2) return n.c.short; }
     for (const a of this.beasts) if ((a.pos.x - p.x) ** 2 + (a.pos.z - p.z) ** 2 < (a.r + 0.3) ** 2) return a.id;
-    return null;
+    return this.folk.bump(p);
   }
 
   // ---------------------------------------------------------------- the land: tiles near the hero read in small pieces
@@ -144,7 +145,7 @@ this.draw = new CityDraw(this); this.lands = []; this.strip = null; this.sort = 
       const own = { ex: t.x0 + it.x, ey: t.y0 + it.y, id: it.k }; const s = Math.sin(it.rot), c = Math.cos(it.rot); // (its front is (s, -c) east, north)
       if (it.k === 'stall') {
         // (the ring of stalls: the buyers inside it, the seller behind his counter)
-        const l = R.hyp(it.x, it.y + 20) || 1, ux = it.x / l, uy = (it.y + 20) / l, k = ux * s - uy * c > 0 ? 1 : -1, fx = s * k, fy = -c * k;
+        const l = R.hyp(it.x, it.y + 20) || 1, ux = it.x / l, uy = (it.y + 20) / l, k = ux * s - uy * c > 0 ? 1 : -1, fx = s * k, fy = -c * k; (t.stalls || (t.stalls = [])).push({ x: own.ex, y: own.ey, yaw: Math.atan2(-fx, fy), id: 'stall', land: true, base: (t.s.h ?? null) === null ? undefined : t.s.h - 0.05 });
         put('stall', it.x + fx * 1.25, it.y + fy * 1.25, -fx, -fy, own); for (const a of [-0.8, 0.8]) put('counter', it.x - fx * 1.95 + c * a, it.y - fy * 1.95 + s * a, fx, fy, own);
       } else if (it.k === 'well') for (const a of [0.6, 2.4, 4.4]) put('well', it.x + Math.cos(a) * 2.15, it.y + Math.sin(a) * 2.15, -Math.cos(a), -Math.sin(a), { ...own, still: true });
       else if (/^(flat|thatch|tall|round)$/.test(it.k) && it.w < 20) {
@@ -182,6 +183,7 @@ this.draw = new CityDraw(this); this.lands = []; this.strip = null; this.sort = 
       const s = Math.sin(l.rot || 0), c = Math.cos(l.rot || 0), [x, y] = l.pos; const at = (a, b) => [x + a * c - b * s, y + a * s + b * c];
       const own = { ex: t.x0 + x, ey: t.y0 + y, id: l.id }; const from = out.length;
       if (/^stall_/.test(l.id)) {
+        (t.stalls || (t.stalls = [])).push({ x: t.x0 + x, y: t.y0 + y, yaw: l.rot || 0, id: l.id });      // (city_market.js: his seller, his buyers)
         // the seller sits on his cushion at the back of the platform (pipeline/props.py _stall); buyers before the goods
         put('stall', ...at(1.1, 0.5), s, -c, { ...own, seat: 0.63 });
         for (const a of [-0.75, 0.55]) put('counter', ...at(a, -2.0), -s, c, own);
@@ -250,6 +252,8 @@ this.draw = new CityDraw(this); this.lands = []; this.strip = null; this.sort = 
     const town = g.townlife; const quiet = town && town.quiet ? 1 - 0.7 * town.quiet : 1;
     const busy = g.runner && g.runner.busy ? 0.75 : 1;
     const full = R.density(this.hour()) * alive * quiet * busy * (this.market && this.hour() < 12 ? 1.1 : 1);
+    // (in a market some of the places are kept for the still people who come near: city_market.js)
+    if (this.market && this.folk.live()) k -= Math.min(2, this.folk.fulls());
     return Math.max(0, Math.round(Math.min(k, k * full) - near));
   }
 
@@ -264,9 +268,9 @@ this.draw = new CityDraw(this); this.lands = []; this.strip = null; this.sort = 
     const hr = this.hour(), dh = Math.abs(hr - (this.lastHr ?? hr)); this.lastHr = hr; if (Math.min(dh, 24 - dh) > 1) this.fill('hours');
     const ok = this.allowed(); if (ok !== this.was) { this.was = ok; if (ok) this.fill('on'); }
     this.dt = dt; this.land(); this.fillWait(); if (this.t - (this.settleT ?? -9) > 1 || this.t < this.fillUntil) { this.settleT = this.t; this.alive = this.settled(); }
-    if (!ok || (!this.alive && !this.live.length)) { while (!ok && this.live.length) this.dismiss(this.live[this.live.length - 1], 'off'); this.offT += dt; if (this.offT > 40 && this.slots.length) this.release(); this.stat.ms = performance.now() - t0; return; }
+    if (!ok || (!this.alive && !this.live.length)) { this.folk.hideAll(); while (!ok && this.live.length) this.dismiss(this.live[this.live.length - 1], 'off'); this.offT += dt; if (this.offT > 40 && this.slots.length) this.release(); this.stat.ms = performance.now() - t0; return; }
     this.offT = 0; this.cineStage(); if (this.t < this.fillUntil) this.sightT = -9;
-    this.nearPosts(); this.field(); this.load(); this.gather(dt); this.crew(dt);
+    this.nearPosts(); this.field(); this.load(); this.gather(dt); this.folk.frame(dt); this.crew(dt);
     for (const n of this.live) this.act(n, dt);
     // blows, bumps and the horse are for those on their feet
     const feet = this.feet || (this.feet = []); feet.length = 0; for (const n of this.live) if (!n.sitting && !n.squat) feet.push(n);
@@ -340,10 +344,10 @@ this.draw = new CityDraw(this); this.lands = []; this.strip = null; this.sort = 
     if (lang === 'hi') return N[f ? 2 : 1]; return n.c.cls === 'old' && f ? 'Old woman' : N[0];
   }
   scrap(n) { const i = this.slots.indexOf(n); if (i >= 0) this.slots.splice(i, 1); n.ward.dispose(); releaseBody(n.rig); if (n.obj.parent) n.obj.parent.remove(n.obj); }
-  release() { for (const n of [...this.slots]) if (!n.inUse) this.scrap(n); for (const f of this.fallen) this.world.root.remove(f.m); this.fallen.length = 0; this.draw.dispose(); this.net.cells.clear(); this.log.push('all given back'); }
+  release() { for (const n of [...this.slots]) if (!n.inUse) this.scrap(n); for (const f of this.fallen) this.world.root.remove(f.m); this.fallen.length = 0; this.draw.dispose(); this.folk.release(); this.net.cells.clear(); this.log.push('all given back'); }
 
   // ---------------------------------------------------------------- who and what is in the way
-  thing(x, z, r, vx, vz, ref) { const i = this.nThings++; const o = this.things[i] || (this.things[i] = {}); o.x = x; o.z = z; o.r = r; o.vx = vx; o.vz = vz; o.ref = ref; }
+  thing(x, z, r, vx, vz, ref, of = null) { const i = this.nThings++; const o = this.things[i] || (this.things[i] = {}); o.x = x; o.z = z; o.r = r; o.vx = vx; o.vz = vz; o.ref = ref; o.of = of; }
   gather() {
     this.nThings = 0; const s = this.state, h = this.h, g = this.g;
     const m = h.mount, x = m && (m.riding ? m.horse : m.driving ? m.chariot : null);
@@ -355,7 +359,10 @@ this.draw = new CityDraw(this); this.lands = []; this.strip = null; this.sort = 
     for (const n of g.npcs.values()) if (!n.gone && n.obj) { _p.copy(n.pos).add(g.root.position); if (flat(_p, s.pos) < 90) this.thing(_p.x, _p.z, n.horse ? 1.1 : 0.36, 0, 0, null); }
     for (const a of this.beasts) this.thing(a.pos.x, a.pos.z, a.r, 0, 0, a);
     const E = g.economy; if (E && E.built && E.stalls) for (const st of E.stalls) if (st.pos) { _p.copy(st.pos).add(g.root.position); this.thing(_p.x, _p.z, 1.3, 0, 0, null); }
+    this.folk.gather();
   }
+  // whom the sound hears (src/audio): the town's walkers, the street's people, the nearest of the market's still ones
+  heard(npcs) { const l = this.ears || (this.ears = []); l.length = 0; for (const n of npcs) l.push(n); for (const n of this.live) l.push(n); this.folk.ears(l); return l; }
   crowded(q, self, r = 0.95) {
     for (let i = 0; i < this.nThings; i++) { const o = this.things[i]; if (o.ref === self && self) continue; if (self && o.ref && o.ref.by === self) continue; const k = r - 0.34 + o.r; if ((o.x - q.x) ** 2 + (o.z - q.z) ** 2 < k * k) return true; }
     return false;
@@ -409,7 +416,7 @@ this.draw = new CityDraw(this); this.lands = []; this.strip = null; this.sort = 
   place1(n, now) {
     const hp = this.state.pos, v = this.speedNow(), hx = this.wx(hp), hy = this.wy(hp); const reach = now ? 58 : 66 + v * 4, least = now ? 4.5 : 15;
     let fx = this.dirX, fz = this.dirZ; if (v < 0.8) { this.camera.getWorldDirection(_q); const l = R.hyp(_q.x, _q.z) || 1; fx = _q.x / l; fz = _q.z / l; }
-    const have = this.have(), places = new Set(); for (const p of this.posts) if (!p.taken) places.add(p.kind);
+    const have = this.have(), places = new Set(); for (const p of this.posts) if (!p.taken) places.add(p.kind); if (this.folk.live()) places.delete('counter'), places.delete('stall');
     const animals = new Set(); const src = this.world.animals && this.world.animals.src; for (const a of ['cow', 'goat']) if (src && src.has(a) && this.world.animals.ready) animals.add(a);
     // (a market has its sellers and buyers first)
     const cls = n.c.cls, trade = this.market && !R.isNight(this.hour()) && cls !== 'child' && cls !== 'guard' && (now || (v > 3 ? this.t > (this.noTrade || 0) : Math.random() < 0.6)) ? ((have.seller || 0) < (v > 3 ? Math.max(3, this.wanted >> 1) : 3 + (this.wanted > 10)) && places.has('stall') ? 'seller' : (have.buyer || 0) < 2 && places.has('counter') ? 'buyer' : null) : null;
@@ -452,7 +459,7 @@ this.draw = new CityDraw(this); this.lands = []; this.strip = null; this.sort = 
   // dressed and set down at p with his part
   enter(n, role, p, c = {}) {
     const D = R.ROLES[role], t0 = performance.now(); n.role = role; n.want1 = null;
-    const look = R.lookFor(n.body, n.c.cls, this.live.map((m) => m.look)); if (role === 'sweeper' || role === 'water') look.shawl = false; if (D.load === 'yoke') look.shawl = false;
+    const look = c.look || R.lookFor(n.body, n.c.cls, this.live.map((m) => m.look)); if (role === 'sweeper' || role === 'water') look.shawl = false; if (D.load === 'yoke') look.shawl = false;
     n.look = look; n.ward.wear(look); this.stat.dressMs = performance.now() - t0;
     n.busy = false; n.down = n.dead = false; n.busyUntil = 0; n.sitting = false; n.squat = false; n.lift = 0; n.moving = true; n.away = false; n.inUse = true; n.loadDown = false; n.head = n.pitch = 0; n.nod = 0;
     n.obj.rotation.set(0, 0, 0); n.obj.position.copy(p); n.obj.visible = true; n.rig.root.rotation.x = 0;
@@ -467,7 +474,7 @@ this.draw = new CityDraw(this); this.lands = []; this.strip = null; this.sort = 
     return n;
   }
   dismiss(n, why) {
-    const i = this.live.indexOf(n); if (i < 0) return; if (why !== 'no way') this.note('out', n, why !== 'left');
+    const i = this.live.indexOf(n); if (i < 0) return; if (n.still) this.folk.lost(n); if (why !== 'no way') this.note('out', n, why !== 'left');
     this.live.splice(i, 1); const s = n.tl; if (s.post && s.post.taken === n) s.post.taken = null;
     if (n.mate) { const m = n.mate; n.mate = m.mate = null; if (m.tl && m.tl.mode === 'pair') { m.tl.timer = Math.min(m.tl.timer, rnd(0.5, 3)); } }
     this.freeBeast(n); if (n.obj.parent) n.obj.parent.remove(n.obj); n.inUse = false; n.away = true; n.busy = n.down = n.dead = false; n.obj.rotation.z = 0; n.freed = this.t; this.forget(n);
@@ -498,7 +505,7 @@ this.draw = new CityDraw(this); this.lands = []; this.strip = null; this.sort = 
     const s = n.tl, p = s.post, D = R.ROLES[n.role]; s.mode = 'post'; s.walking = false; s.v = 0; n.amount = 0; s.path.length = 0;
     this.toScene(p.x, p.y, _r); n.obj.position.x = _r.x; n.obj.position.z = _r.z; n.baseYaw = p.yaw; if (s.timer <= 0) s.timer = rnd(...(D.stay || [20, 60]));
     n.sitting = !!p.seat; n.squat = p.kind === 'work'; if (n.rig.anim) setClip(n.rig, p.seat && n.rig.anim.by.sit_cross ? 'sit_cross' : p.kind === 'counter' ? 'talk' : null);
-    s.fixed = !!p.seat || p.kind === 'work' || p.kind === 'gate'; if (n.role === 'water') n.loadDown = true;
+    s.fixed = !!p.seat || !!p.fixed || p.kind === 'work' || p.kind === 'gate'; if (n.role === 'water') n.loadDown = true;
     if (!n.obj.rotation.y && s.fixed) n.obj.rotation.y = p.yaw; else if (this.t < this.fillUntil || !s.legs) n.obj.rotation.y = p.yaw;
   }
   // on with the day: into the street
@@ -667,6 +674,7 @@ this.draw = new CityDraw(this); this.lands = []; this.strip = null; this.sort = 
     if (s.why === 'post') { s.why = ''; this.stand(n); return; }
     super.arrive(n); if (s.why === 'dodge') s.timer = rnd(0.8, 2.2); if (s.why === 'flee') n.moving = true; n.moving = true;
   }
+  alarm(pos, radius, kind) { super.alarm(pos, radius, kind); this.folk.alarm(pos, radius); }
   goBack(n) {
     const s = n.tl; s.spot = null; s.joinGroup = null; const P = s.post;
     if (P && s.fixed && !P.taken) P.taken = n;
@@ -741,7 +749,8 @@ this.draw = new CityDraw(this); this.lands = []; this.strip = null; this.sort = 
       n.lift += (lift - n.lift) * Math.min(1, s.legs ? dt * 6 : 1); rig.root.position.y = -rig.footY + n.lift;
       if (skipped(rig)) continue;
       if (!fear && !(s.stumble > 0) && !n.down) {
-        if (post && !n.busy) {
+        if (post && !n.busy && n.still) this.folk.pose(n);
+        else if (post && !n.busy) {
           const kind = post.kind;
           if (kind === 'stall') { if (n.hail > 0) applyPose(rig, n.obj, ACTS.beckon.pose.keys[Math.floor(n.actT * 3) % 2][1]); }
           else if (kind === 'work') actPose(rig, n.obj, 'tend', n.actT);
@@ -788,7 +797,7 @@ this.draw = new CityDraw(this); this.lands = []; this.strip = null; this.sort = 
   testApi() {
     const C = this;
     return {
-      on: () => C.on, state: () => ({ t: +C.t.toFixed(2), on: C.on, allowed: C.was, place: C.place, alive: C.alive, market: !!C.market, hour: C.hour(), want: C.wanted, live: C.live.length, slots: C.slots.length, most: C.most(), loading: C.loading, failed: [...C.failed], posts: C.posts.length, nodes: C.net.cells.size, stat: { ...C.stat }, counts: { ...C.counts }, line: C.lastLine || null, log: C.log.slice(-12), beasts: C.beasts.length, fallen: C.fallen.length }),
+      market: C.folk.testApi(), on: () => C.on, state: () => ({ t: +C.t.toFixed(2), on: C.on, allowed: C.was, place: C.place, alive: C.alive, market: !!C.market, hour: C.hour(), want: C.wanted, live: C.live.length, slots: C.slots.length, most: C.most(), loading: C.loading, failed: [...C.failed], posts: C.posts.length, nodes: C.net.cells.size, stat: { ...C.stat }, counts: { ...C.counts }, line: C.lastLine || null, log: C.log.slice(-12), beasts: C.beasts.length, fallen: C.fallen.length }),
       people: () => C.live.map((n) => {
         const p = n.obj.position, s = n.tl, P = s.post; const g = C.world.heightAt(p, false), top = C.world.heightAt(p, true); const wx = C.wx(p), wy = C.wy(p);
         return { id: n.c.id, body: n.body, cls: n.c.cls, role: n.role, load: n.load.id, mode: s.mode, x: +p.x.toFixed(2), y: +p.y.toFixed(2), z: +p.z.toFixed(2), wx: +wx.toFixed(2), wy: +wy.toFixed(2), yaw: +n.obj.rotation.y.toFixed(2), v: +(s.v || 0).toFixed(2), walking: !!s.walking, sitting: n.sitting, d: +flat(p, C.state.pos).toFixed(1), room: +C.net.room(wx, wy, P ? P.ex : undefined, P ? P.ey : undefined).toFixed(2),

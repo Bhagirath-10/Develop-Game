@@ -195,7 +195,8 @@ export class Ambience {
   // props that sound all the time: the three nearest within 16 m keep a looping voice each
   props() {
     const s = this.s, cam = s.c.camera.position;
-    const want = this.near.props.filter((q) => PROP_LOOPS[q.id] && (q.x - cam.x) ** 2 + (q.z - cam.z) ** 2 < 16 * 16)
+    const open = !s.c.market || s.c.market();          // (no talk at a closed stall)
+    const want = this.near.props.filter((q) => PROP_LOOPS[q.id] && (open || !q.id.startsWith('stall_')) && (q.x - cam.x) ** 2 + (q.z - cam.z) ** 2 < 16 * 16)
       .sort((a, b) => ((a.x - cam.x) ** 2 + (a.z - cam.z) ** 2) - ((b.x - cam.x) ** 2 + (b.z - cam.z) ** 2)).slice(0, 3);
     for (const l of this.loops) if (!want.some((q) => q.key === l.q.key) || !s.voices.includes(l.v)) { s.stop(l.v, 0.6); l.v = null; }
     this.loops = this.loops.filter((l) => l.v);

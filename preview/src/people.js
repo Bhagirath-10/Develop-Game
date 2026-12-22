@@ -178,7 +178,7 @@ function averageColour(m) {
   }
   return c.multiply(a);
 }
-async function farBody(root) {
+export async function farBody(root) {
   try { await MeshoptSimplifier.ready; } catch { return null; }
   root.updateMatrixWorld(true);
   const skinned = []; root.traverse((o) => { if (o.isSkinnedMesh && o.geometry.index && !Array.isArray(o.material)) skinned.push(o); });
