@@ -29,7 +29,7 @@ const metres = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) * 1000;
 const byWheel = (o) => { const p = o.params || {}; return o.type === 'drive_chariot' || o.type === 'race' || ['vehicle', 'by_chariot', 'on_horse', 'mount', 'drive'].some((k) => p[k]); };
 function roadM(o, a, b, talk) {
   let d = metres(a, b); const cut = Number((o.params || {}).cut_to_m) || 0;
-  if (cut && d > cut + 80) d = cut + (o.type === 'race' ? 0 : Math.min(talk ? TALK_M : QUIET_M, d - cut));
+  if (cut && d > cut + Math.min(80, 2 * cut)) d = cut + (o.type === 'race' ? 0 : Math.min(talk ? TALK_M : QUIET_M, d - cut));
   return d;
 }
 // [minutes of the objective for a player who stands at `at`, the place he stands at afterwards]

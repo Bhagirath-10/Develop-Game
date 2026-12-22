@@ -133,7 +133,7 @@ def talks(s): return any(a.get('do') == 'play_dialogue' for a in s.get('on_enter
 def road_m(o, a, b, talk=True):
     """Metres of the road from a to b that are really gone: a long one with cut_to_m is cut."""
     d = metres(a, b); cut = num((o.get('params') or {}).get('cut_to_m'))
-    if cut and d > cut + 80: d = cut + (0 if o['type'] == 'race' else min(TALK_M if talk else QUIET_M, d - cut))
+    if cut and d > cut + min(80, 2 * cut): d = cut + (0 if o['type'] == 'race' else min(TALK_M if talk else QUIET_M, d - cut))
     return d
 def obj_min(o, at=None, talk=True):
     """(minutes of the objective for a player who stands at `at`, the place he stands at afterwards)"""

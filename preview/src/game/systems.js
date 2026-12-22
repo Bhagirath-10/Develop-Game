@@ -33,6 +33,7 @@ const WORDS = {
   near_place: { en: 'Near: {p}', hi: '{p} के पास' },
   got_him: { en: 'He holds on. Back to the steps!', hi: 'उसने पकड़ लिया। अब घाट पर!' },
 };
+const cutFrom = (m) => m + Math.min(80, 2 * m);       // a road longer than this is cut to its last m metres
 const say = (lang, k, a = {}) => (WORDS[k][lang] || WORDS[k].en).replace(/\{(\w+)\}/g, (_, x) => a[x]);
 const RIDE_TOP = 12.2;                      // nobody is led faster than the hero's horse gallops (player/mount.js)
 // follow params with which the led one keeps his own speed: the player tails him, or must keep a distance from him
@@ -242,7 +243,7 @@ export class MissionWorld {
       const tp = c.positionOf(d.target); const timer = this.stageFailTimer();
       if (goal && tp && timer && timer.left > 0) {
         const way = flatM(tp, goal), cut = Number(P(d, 'cut_to_m')) || 0;      // a road that is cut is not run
-        const need = ((cut && way > cut + 80 ? cut + 150 : way) / timer.left) * 1.33;
+        const need = ((cut && way > cutFrom(cut) ? cut + 150 : way) / timer.left) * 1.33;
         if (need > speed) { speed = Math.min(SPEED.chariot, need); this.gap('systems', 'lead:' + d.id, `follow ${d.id}: ${d.target} has no pace in the data; the preview leads it at ${speed.toFixed(1)} m/s to beat the stage timer`); }
       }
       const same = (x) => x.task === 'walk_to' && x.taskArgs && x.taskArgs.location === where;
@@ -295,7 +296,7 @@ export class MissionWorld {
   planCut(d) {
     const g = this.g, id = d.location ?? (/^loc_/.test(d.target || '') ? d.target : null); const km = id && this.ctx.resolveLocation(id); if (!km) return;
     const k = { d, id, goal: g.kmToF0(km), m: Number(P(d, 'cut_to_m')), from: g.heroF0(), t: 0, fade: null };
-    if (this.roadLeft(k) <= k.m + 80) return;
+    if (this.roadLeft(k) <= cutFrom(k.m)) return;
     if (d.type === 'race') { this.cutRoad(k); return; }
     this.cuts.push(k);
   }
@@ -314,7 +315,7 @@ export class MissionWorld {
     const k = this.cuts[0]; if (!k || !this.ctx) return;
     if (k.fade != null) { k.fade += dt; if (k.fade >= 0.3) { this.cuts.shift(); this.cutRoad(k); } return; }
     const hero = flat(this.g.heroF0()); k.t += dt;
-    if (this.roadLeft(k) <= k.m + 80) { this.cuts.shift(); return; }
+    if (this.roadLeft(k) <= cutFrom(k.m)) { this.cuts.shift(); return; }
     const talk = this.ctx.runner.dialogue; const talking = !!(this.g.cine || (talk.current && !talk.paused) || talk.queue.length);
     const gone = hero.distanceTo(flat(k.from));
     if (gone < 150 && (k.t < 3 || talking || (k.d.type === 'reach_unseen' && gone < 60))) return;      // unseen: first away from the watchers

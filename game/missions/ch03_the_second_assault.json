@@ -9,8 +9,8 @@
   },
   "summary": {
     "key": "m.ch03_the_second_assault.summary",
-    "en": "Now the sons of Pandu go in. March behind Bhima to the gate, hold the spear line when Satyajit's chariots come, see Drupada taken, and keep the levy's hands off the city that surrendered.",
-    "hi": "अब पांडु के पुत्र भीतर जाते हैं। भीम के पीछे द्वार तक चलो, सत्यजित के रथ आएँ तो भालों की पंक्ति थामो, द्रुपद को पकड़े जाते देखो, और हार मान चुके नगर पर दल के हाथ मत उठने दो।"
+    "en": "Now the sons of Pandu go in. Follow Bhima to the gate and hold the spear line.",
+    "hi": "अब पांडु के पुत्र भीतर जाते हैं। भीम के पीछे द्वार तक चलिए और भालों की पंक्ति थामिए।"
   },
   "chapter": 3,
   "kingdom": "kuru",
@@ -522,8 +522,17 @@
           "mood": "calm",
           "text": {
             "key": "d.ch03_the_second_assault.c_order.1",
-            "en": "The sons of Dhritarashtra have tried. Now we go. Elder brother, stay here with the teacher. You will not fight today.",
-            "hi": "धृतराष्ट्र के पुत्रों ने प्रयास कर लिया। अब हम चलेंगे। बड़े भैया, आप यहीं गुरुदेव के साथ रहिए। आज आप युद्ध नहीं करेंगे।"
+            "en": "The sons of Dhritarashtra have tried. Now we go.",
+            "hi": "धृतराष्ट्र के पुत्रों ने प्रयास कर लिया। अब हम चलेंगे।"
+          }
+        },
+        {
+          "speaker": "npc_arjuna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch03_the_second_assault.c_order.1b",
+            "en": "Elder brother, stay here with the teacher. You will not fight today.",
+            "hi": "बड़े भैया, आप यहीं गुरुदेव के साथ रहिए। आज आप युद्ध नहीं करेंगे।"
           }
         },
         {
@@ -558,8 +567,17 @@
           "mood": "stern",
           "text": {
             "key": "d.ch03_the_second_assault.c_order.5",
-            "en": "Levy! You heard the prince. We follow Bhima to the gate. Spears low, shields up.",
-            "hi": "दल! राजकुमार की बात सुनी। हम भीम के पीछे द्वार तक चलेंगे। भाले नीचे, ढाल ऊपर।"
+            "en": "Levy! You heard the prince. We follow Bhima to the gate.",
+            "hi": "दल! राजकुमार की बात सुनी। हम भीम के पीछे द्वार तक चलेंगे।"
+          }
+        },
+        {
+          "speaker": "npc_o_bhadra",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch03_the_second_assault.c_order.5b",
+            "en": "Spears low, shields up.",
+            "hi": "भाले नीचे, ढाल ऊपर।"
           }
         },
         {
@@ -679,8 +697,17 @@
           "mood": "stern",
           "text": {
             "key": "d.ch03_the_second_assault.c_capture.6",
-            "en": "Stop, Bhima! The king of Panchala is kin to the Kurus. We came for the teacher's fee, not for his people. Spare his army.",
-            "hi": "रुको, भीम! पांचालराज कुरुओं के संबंधी हैं। हम गुरु की दक्षिणा लेने आए हैं, उनकी प्रजा को मारने नहीं। उनकी सेना को छोड़ दो।"
+            "en": "Stop, Bhima! The king of Panchala is kin to the Kurus.",
+            "hi": "रुको, भीम! पांचालराज कुरुओं के संबंधी हैं।"
+          }
+        },
+        {
+          "speaker": "npc_arjuna",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch03_the_second_assault.c_capture.6b",
+            "en": "We came for the teacher's fee, not for his people. Spare his army.",
+            "hi": "हम गुरु की दक्षिणा लेने आए हैं, उनकी प्रजा को मारने नहीं। उनकी सेना को छोड़ दो।"
           }
         },
         {
@@ -703,8 +730,17 @@
           "mood": "amused",
           "text": {
             "key": "d.ch03_the_second_assault.c_loot.1",
-            "en": "This house is empty. The owners ran. There is a gold neck-piece in the chest. Nobody will miss it.",
-            "hi": "यह घर खाली है। मालिक भाग गए। संदूक में सोने का निष्क है। किसी को पता नहीं चलेगा।"
+            "en": "This house is empty. The owners ran.",
+            "hi": "यह घर खाली है। मालिक भाग गए।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch03_the_second_assault.c_loot.1b",
+            "en": "There is a gold neck-piece in the chest. Nobody will miss it.",
+            "hi": "संदूक में सोने का निष्क है। किसी को पता नहीं चलेगा।"
           }
         },
         {
@@ -712,8 +748,17 @@
           "mood": "afraid",
           "text": {
             "key": "d.ch03_the_second_assault.c_loot.2",
-            "en": "That is my mother's house. Take what you want. Only do not burn it.",
-            "hi": "यह मेरी माँ का घर है। जो चाहो ले लो। बस इसे जलाना मत।"
+            "en": "That is my mother's house. Take what you want.",
+            "hi": "यह मेरी माँ का घर है। जो चाहो ले लो।"
+          }
+        },
+        {
+          "speaker": "npc_s_padati",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch03_the_second_assault.c_loot.2b",
+            "en": "Only do not burn it.",
+            "hi": "बस इसे जलाना मत।"
           }
         },
         {
