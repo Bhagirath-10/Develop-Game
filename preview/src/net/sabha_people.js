@@ -109,7 +109,7 @@ function dye(rig, cloth) {
       const name = (m.name || '').replace(/_(glb|game)$/, '').replace(/\.\d+$/, ''), c = cloth[name]; if (!c || !m.color) continue;
       m.color.setRGB(c[0], c[1], c[2]); if (m.map) { m.map = null; m.needsUpdate = true; }
       if (name === 'Dhoti') astride(rig, m);
-      if (name === 'Uttariya' || name === 'Sash') { near.push(o); m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -2; }
+      if (name === 'Uttariya' || name === 'Sash' || name === 'Dhoti') { near.push(o); m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -2; }
     }
   });
   // on a phone a man some steps away is one simple mesh in the first man's colours: his kingdom's cloth stays drawn over it
