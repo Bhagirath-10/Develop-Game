@@ -246,7 +246,7 @@ export class SkyLife {
         for (const s of [-1, 1]) {
           const q = { x: p.x + s * 0.007, y: p.y + 0.002 }; const lq = w.toLocal(q.x, q.y);
           // only on a wall, a gate or a roof (a pole alone in a field looked lost)
-          const g0 = w.heightAt(lq, false), top = w.heightAt(lq, true); if (g0 == null || top == null || top - g0 < 1.5 || top - g0 > 16) continue;
+          const g0 = w.heightAt(lq, false), top = w.heightAt(lq, true); if (g0 == null || top == null || top - g0 < 1.5 || top - g0 > 30) continue;
           this.places.banners.push({ ...q, h: top, s: this.places.banners.length });
         }
         added = true;

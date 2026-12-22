@@ -215,7 +215,9 @@ for (const [tag, dir] of sites) {
         const H = window.__preview.hero._h, P = window.__preview.hero._h.patra;
         H.mount.riding = true;
         P.prime = false; P.st.skipped = [];            // (a new game's first look primes the letters already due: here they come)
-        const id = P.check(true);
+        let id = P.check(true);
+        // (one came already in this run: the latest, as if it came now)
+        if (!id && P.st.got.length) { const r = P.st.got[P.st.got.length - 1]; r.read = false; id = r.id; window.__preview.game._game.bus.emit('PatraLetter', { id, from: P.view(r).from }); }
         await new Promise((r) => setTimeout(r, 300));
         const st = window.__preview.feel.state();
         return { id, call: st.call, n: st.n.call };

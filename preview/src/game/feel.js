@@ -420,7 +420,7 @@ function css() {
   .fx-bars i:first-child { top: 0; } .fx-bars i:last-child { bottom: 0; }
   .fx-bars.on i { height: 8vh; }
   /* the place stamp: lower left on a computer, above the stick on a phone */
-  .fx-stamp { position: fixed; left: max(24px, 4vw); bottom: 15vh; max-width: 46vw; opacity: 0; transform: translateX(-18px); transition: opacity 0.7s, transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1); text-shadow: 0 2px 10px rgba(0,0,0,0.85), 0 0 2px #000; }
+  .fx-stamp { position: fixed; left: max(24px, 4vw); bottom: 27vh; max-width: 30vw; opacity: 0; transform: translateX(-18px); transition: opacity 0.7s, transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1); text-shadow: 0 2px 10px rgba(0,0,0,0.85), 0 0 2px #000; }
   .fx-stamp.on { opacity: 1; transform: none; }
   .fx-stamp b { display: block; font: 400 34px/1.05 var(--disp, Georgia, serif); color: #fff6df; letter-spacing: 0.01em; }
   .fx-stamp span { display: block; margin-top: 6px; padding-top: 6px; border-top: 2px solid rgba(240, 194, 74, 0.85); width: fit-content; font: 600 13px/1.2 var(--sans, system-ui); letter-spacing: 0.2em; text-transform: uppercase; color: #f3d08a; }
@@ -454,7 +454,7 @@ function css() {
   .fx-bs span[data-fx="money"] b { color: #f6d36b; }
   .fx-band.fail .fx-bw, .fx-band.faint .fx-bw, .fx-band.seized .fx-bw, .fx-band.joblose .fx-bw { background-image: linear-gradient(100deg, #e5583b 20%, #ffd3c4 45%, #e5583b 70%); }
   .fx-band.fail, .fx-band.faint, .fx-band.seized, .fx-band.joblose { background: linear-gradient(90deg, transparent, rgba(24, 4, 2, 0.84) 18%, rgba(24, 4, 2, 0.84) 82%, transparent); }
-  .fx-band.job .fx-bw { font-size: 46px; background-image: linear-gradient(100deg, #6fa6ea 20%, #e4f0ff 45%, #6fa6ea 70%); }
+  .fx-band.job .fx-bw { font-size: 46px; background-image: linear-gradient(100deg, #86bdf7 20%, #f4f9ff 45%, #86bdf7 70%); }
   .fx-band.job { top: 24%; }
   @media (max-height: 500px) { .fx-band { top: 30%; padding: 12px 4vw 14px; } .fx-bw { font-size: 38px; } .fx-band.job .fx-bw { font-size: 32px; } .fx-bl { font-size: 17px; margin-top: 5px; } .fx-bs { margin-top: 8px; gap: 16px; } .fx-bs b { font-size: 20px; } }
   /* under a band the screen's own card waits a moment, then comes in */
