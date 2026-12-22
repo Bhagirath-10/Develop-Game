@@ -60,5 +60,6 @@ export function applyCss(s) {
   b.classList.toggle('no-speaker', !s.speaker_names);
   b.dataset.hudMode = ['classic', 'fade', 'compass'].includes(s.hud_mode) ? s.hud_mode : 'fade';      // src/ui/hudmode.js
   b.dataset.guidance = ['path', 'wind', 'clues'].includes(s.guidance) ? s.guidance : 'path';           // src/ui/guidance.js
+  b.dataset.difficulty = ['katha', 'yoddha', 'maharathi'].includes(s.difficulty) ? s.difficulty : 'yoddha';   // how foes fight (game/player/tactics.js)
   applyAccess(s);                                                                                      // src/ui/access.js
 }
