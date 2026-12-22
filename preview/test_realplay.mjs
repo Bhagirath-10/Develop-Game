@@ -656,7 +656,12 @@ async function handFight(P, tag) {
     if (fs[0].d > 2) { await walkTo(P, target, 12, 1.9); continue; }
     const hp0 = fs[0].hp; const id0 = fs[0].id;
     await tapBtn('attack', 0, 5000); out.taps++; await frames(3);
-    const after = await E((i) => { const g = window.__preview.game._game; const n = g.npcs.get(i); return n ? { hp: Math.round(n.hp ?? 100), down: !!n.down } : null; }, id0);
+    const after = await E((i) => { const g = window.__preview.game._game; const n = g.npcs.get(i); if (!n) return null;
+      // how far his head is from over his feet (a struck man bent over like a hinge, more with each blow)
+      const H = n.rig && n.rig.bones && n.rig.bones['DEF-spine.006']; let lean = null;
+      if (H && !n.down) { const v = H.getWorldPosition(n.obj.position.clone()), o = n.obj.getWorldPosition(n.obj.position.clone()); lean = Math.round(Math.hypot(v.x - o.x, v.z - o.z) * 100) / 100; }
+      return { hp: Math.round(n.hp ?? 100), down: !!n.down, lean }; }, id0);
+    if (after && after.lean != null) out.lean = Math.max(out.lean || 0, after.lean);
     if (after && (after.hp < hp0 || after.down)) out.hits++;
     if (after && after.down) out.downs++;
     if (!pic && out.taps >= 3) { pic = true; await shot(`${tag}_fight_hit`, 'in the fight: Strike tapped'); }
@@ -666,6 +671,7 @@ async function handFight(P, tag) {
   out.hero = await E(() => { const s = window.__preview.hero.state(); return { weapon: s.weapon, drawn: s.drawn, melee: s.melee.slice(-6), lock: s.lock }; });
   await shot(`${tag}_fight_end`, `after the fight: ${out.downs} down`);
   check(`later ${tag}: taps on Strike land in a mission fight`, out.taps > 0 && out.hits > 0, out);
+  if (out.lean != null) check(`later ${tag}: a struck man stays upright (his head within 0.45 m of over his feet)`, out.lean < 0.45, out.lean);
   await E(() => window.__preview.game.autopilot().configure({ on: true, leave: [] }));
   return out;
 }
