@@ -200,6 +200,20 @@ async function beasts(P, tag) {
   await waitFor(`${tag}: the beasts are in`, (ids) => { const A = window.__preview.game.acting; const r = ids.map((id) => A.ready(id)); return { ok: r.every(Boolean), r }; }, ids, 300000);
   await frames(12);
   const L = await E((ids) => { const g = window.__preview.game._game; const list = g.world.animals.list; return ids.map((id) => { const n = g.npcs.get(id); return { ...window.__preview.game.acting.person(id), man: !!(n.animalObj && n.rig && n.rig.root.parent), has: n.animalId ? !!(list && list.has(n.animalId)) : null }; }); }, ids);
+  // one body of a beast is drawn, its full model or its light one, never both (the mission's beasts, the street's, a
+  // rider's horse), and all the animals together need no more than two kinds of material (each is a shader to make)
+  const one = await E(async (ids) => {
+    const P = window.__preview, g = P.game._game, A = g.world.animals; const bad = [], kinds = new Set(); let seen = 0;
+    const look = (o, who) => { const on = [0, 0]; o.traverse((c) => { if (!c.isMesh || !/_LOD[01](_\d+)?$/.test(c.name)) return; for (const m of [].concat(c.material)) kinds.add([m.type, !!m.map, !!m.normalMap, m.alphaTest > 0, m.transparent, m.side].join()); let v = true; for (let p = c; p && p !== o.parent; p = p.parent) if (!p.visible && p !== o) v = false; if (v) on[/_LOD1/.test(c.name) ? 1 : 0]++; }); seen++; if ((on[0] > 0) === (on[1] > 0)) bad.push([who, on]); };
+    for (const id of ids) { const n = g.npcs.get(id); if (n.animal) for (const m of n.animal.m) look(m.o, n.model); }
+    for (const [k, a] of A.live) look(a.o, 'street ' + a.id + ' ' + k);
+    for (const id of ['cow', 'bullock', 'calf', 'goat', 'horse', 'dog', 'chicken']) { const s = await A.need(id); if (s) look(A.take(id).o, 'new ' + id); }
+    const rider = A && g.npcs.get(window.__preview.game.acting.spawn('horseman', { ahead: 6, side: 9, id: 'beast_rider' })); for (let i = 0; i < 600 && !(rider.horse); i++) await new Promise((ok) => setTimeout(ok, 100));
+    if (rider.horse) look(rider.horse.o, 'the rider\'s horse'); g.despawnNpc(rider.id);
+    return { seen, bad, kinds: [...kinds], rider: !!rider.horse };
+  }, ids);
+  check(`${tag}: one body is drawn for each beast (the full model or the light one, never both)`, one.seen >= 20 && one.rider && !one.bad.length, one);
+  check(`${tag}: the animals need no more than two kinds of material`, one.kinds.length <= 2 && !one.kinds.some((k) => /Physical/.test(k)), one.kinds);
   const by = (m) => L.find((x) => x.model === m) || {};
   const b = L.filter((x) => x.animal && x.animal !== 'gharial' && x.has !== false);       // (a page without the model keeps the man: nothing to see here)
   check(`${tag}: every beast plays itself (its own model where the build has it) and no man is drawn with it`, (b.length >= 1 || !by('war_elephant_supratika').has) && b.every((x) => x.herd && x.herd.count && !x.man && (!x.has || x.herd.model === x.animal)), b.map((x) => [x.model, x.animal, x.has, x.herd, x.man]));

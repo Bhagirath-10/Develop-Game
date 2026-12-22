@@ -12,6 +12,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { MeshoptSimplifier } from 'meshoptimizer/simplifier';
 import { gltfLoader } from './gltf.js';
+import { plain } from './render/plain.js';
 import { RQ } from './render/quality.js';
 import { track, skip, crowd, holdBone, unpose } from './render/crowd.js';
 import { timed, span } from './render/perf.js';
@@ -50,7 +51,7 @@ function skinShading(m) {
 // cloth: a soft sheen at grazing angles (cotton and silk), rough; physical material keeps name and colour for recolouring.
 // The phone tier (RQ.phone) keeps the plain standard material: the sheen is a second light model in every pixel.
 function toCloth(m, sheen) {
-  if (RQ.phone) {
+  if (RQ.phone || !sheen) {
     const c = new THREE.MeshStandardMaterial({
       name: m.name, color: m.color.clone(), map: m.map, normalMap: m.normalMap, roughnessMap: m.roughnessMap, aoMap: m.aoMap,
       roughness: Math.max(0.78, m.roughness ?? 0.9), metalness: 0, side: THREE.DoubleSide,
@@ -70,25 +71,10 @@ function toCloth(m, sheen) {
   return c;
 }
 
-// The phone tier (RQ.phone): the glTF's physical materials (KHR_materials_specular, sheen) as standard ones (the same
-// look at a phone's size: their specular is the standard one), and see-through two-sided parts (hair cards, the eyes'
-// cornea) drawn in one pass: each kind of material a shader less to make at load, and less work in every pixel.
-const phonePlain = new WeakMap();
-function forPhone(m) {
-  if (!RQ.phone) return m;
-  if (m.isMeshPhysicalMaterial) {
-    let c = phonePlain.get(m);
-    if (!c) { c = new THREE.MeshStandardMaterial().copy(m); phonePlain.set(m, c); }
-    m = c;
-  }
-  if (m.transparent && m.side === THREE.DoubleSide) m.forceSinglePass = true;
-  return m;
-}
-
 function paint(root, colours) {
   root.traverse((o) => {
     if (!o.isMesh) return;
-    const list = (Array.isArray(o.material) ? o.material : [o.material]).map(forPhone);
+    const list = (Array.isArray(o.material) ? o.material : [o.material]).map(plain);
     const out = list.map((m) => {
       const key = (m.name || '').replace(/\.\d+$/, '');
       const name = baseName(m);
@@ -112,7 +98,7 @@ function paint(root, colours) {
         return m;
       }
       if (CLOTH.test(name)) { m.envMapIntensity = 0.8; return toCloth(m, 0.7); }
-      if (HAIR.test(name)) { m.roughness = Math.max(0.62, Math.min(0.78, m.roughness ?? 0.7)); const h = toCloth(m, 0.06); h.envMapIntensity = 0.45; return h; }      // (little sheen, little sky: black hair looked grey and blue)
+      if (HAIR.test(name)) { m.roughness = Math.max(0.62, Math.min(0.78, m.roughness ?? 0.7)); const h = toCloth(m, 0); h.envMapIntensity = 0.45; return h; }      // (no sheen and little sky: black hair looked grey and blue)
       if (/leather/i.test(name)) { m.roughness = 0.62; return m; }
       if (/wood/i.test(name)) { m.roughness = 0.7; return m; }
       return m;
