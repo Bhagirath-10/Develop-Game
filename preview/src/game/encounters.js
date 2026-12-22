@@ -242,7 +242,10 @@ export class Encounters {
   attempt() {
     const ids = SCENE_IDS.filter((id) => !this.recent.includes(id) && !this.refusal(id));
     if (!ids.length) { this.lastRefusal = this.refusal(SCENE_IDS[0]) || 'none'; return null; }
-    return this.start(ids[Math.floor(Math.random() * ids.length)]);
+    if (this.g.offers && !this.g.offers.may('encounter')) { this.lastRefusal = 'offer_clock'; return null; }     // one clock for the world's offers (comings.js)
+    const id = this.start(ids[Math.floor(Math.random() * ids.length)]);
+    if (id && this.g.offers) this.g.offers.took('encounter');
+    return id;
   }
 
   // ------------------------------------------------------------ a scene starts: its spot, people, animals, props, cue
@@ -260,7 +263,7 @@ export class Encounters {
       const dq = flatD(q, hero); if (dq < NEAR_M[0] || dq > NEAR_M[1]) continue;
       const cand = { at: q, d: dq, off: Math.abs(THREE.MathUtils.radToDeg(Math.atan2(Math.sin(yawTo(hero, q) - way), Math.cos(yawTo(hero, q) - way)))), inView: this.inView(q) };
       if (!cand.inView) return cand;
-      fallback = fallback || cand;
+      if (!fallback && !g.lineOfSight(g.camera.position.clone(), g.sceneOf(q).setY(g.sceneOf(q).y + 1.5))) fallback = cand;      // in the picture, but behind a house
     }
     return fallback;
   }

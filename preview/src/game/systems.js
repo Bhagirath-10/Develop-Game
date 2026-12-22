@@ -11,6 +11,7 @@
 //     hit_targets away from the school range, approach and crew boards, hero switch and rest days for wait.
 // Every stand-in is reported in `gaps` (shown by the automatic test of all missions, test_all_missions.mjs) so the
 // report keeps content gaps apart from logic bugs.  Nothing here knows a mission id.
+import { Detour } from './detour.js';
 import * as THREE from 'three';
 import { flatM, isChase, routeEnd } from './mission.js';
 import { strawTarget } from './archery.js';
@@ -18,11 +19,28 @@ import { mgw, reciteWord } from './minigame_words.js';
 import { audio } from '../audio/audio.js';
 import { rideRival, unrideRival } from './prop_looks.js';       // a race's rivals on chariots
 import { PlanCard } from './approach.js';      // the plan card of a mission's approaches (doc 18 MS9)
+import { faint } from './player/faint.js';
+import { drawCourse, removeCourse, laneShift } from './race_course.js';      // flags along a race's course, rivals in lanes
+import { stepDownForFight } from './fight_on_foot.js';      // off the chariot for a fight on foot
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const flat = (v) => V(v.x, 0, v.z);
 export const STAND_Y = 3.3;                  // the far plain (main.js farLand) is at 3.2 m
 export const SPEED = { walk: 1.35, run: 3.6, chariot: 7.5 };
+// the clothes of a stand-in (linear rgb by material): a few plain dyes of the period (madder, indigo, turmeric, earth)
+const DYES = [
+  { Dhoti: [0.55, 0.5, 0.38], Uttariya: [0.35, 0.05, 0.03], Sash: [0.3, 0.2, 0.05] }, { Dhoti: [0.45, 0.4, 0.3], Uttariya: [0.05, 0.08, 0.25], Sash: [0.4, 0.3, 0.05] },
+  { Dhoti: [0.6, 0.55, 0.42], Uttariya: [0.55, 0.35, 0.03], Sash: [0.2, 0.06, 0.03] }, { Dhoti: [0.35, 0.27, 0.18], Uttariya: [0.25, 0.2, 0.12], Sash: [0.5, 0.1, 0.04] },
+  { Dhoti: [0.5, 0.45, 0.35], Uttariya: [0.08, 0.2, 0.1], Sash: [0.45, 0.3, 0.08] }, { Dhoti: [0.62, 0.58, 0.48], Uttariya: [0.4, 0.12, 0.2], Sash: [0.12, 0.1, 0.08] },
+];
+// the built bodies by their look (preview/site/assets/chars; six were built without clips: they cannot move)
+const NO_CLIPS = new Set(['bhima', 'bhishma', 'karna', 'dhritarashtra', 'ghatotkacha', 'p_vasanti']);
+const WHITE_BEARD = new Set(['bhishma', 'drona', 'kripa', 'vyasa', 'dhritarashtra', 'o_armoury_master']);
+const ROYAL_BODY = new Set(['duryodhana', 'yudhishthira', 'krishna', 'jarasandha', 'karna', 'dhritarashtra', 'gandhari', 'draupadi', 'kunti', 'chitrangada']);
+const PLAIN_BODY = new Set(['o_bahu', 'o_gauri', 'o_shona', 'ekalavya', 'jayadratha', 'arjuna', 'o_armoury_master', 'vyasa']);
+const ROYAL_PART = /king|queen|prince|princess|royal|raja|rani|noble|minister|lord|chief/;
+const OLD_PART = /old|elder|ascetic|sage|priest|guru|acharya|grand|patriarch|hermit|rishi|brahmin/;
+export { NO_CLIPS, ROYAL_PART };
 const FEMALE = /queen|woman|women|wife|maid|mother|princess|girl|lady|ladies|dasi|female|daughter|sister|sairandhri|bride|nurse|widow|weaver_w/;
 const VEHICLE = /chariot|cart|wagon|horse|boat|raft|mule|bullock|elephant|car\b/;
 const hash = (s) => { let h = 2166136261; for (const ch of String(s)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
@@ -108,10 +126,24 @@ export class MissionWorld {
     const r = want && this.roster.get(want);
     const female = r ? r.sex === 'female' : FEMALE.test(`${req.model || ''} ${req.localId || ''} ${want || ''}`);
     const pool = built.filter((c) => c.id !== heroId && (c.sex ? (c.sex === 'female') === female : !female));
-    const pick = (pool.length ? pool : built.filter((c) => c.id !== heroId))[hash(want || req.model || req.localId) % Math.max(1, pool.length || built.length - 1)];
+    // (doc 20 #12: a groom, a wrestler, a boy wore a king's body, crown and white beard): the plain bodies first, a
+    // royal body only for a royal part, a white beard only for an old one, never a body that has no clips (it stands
+    // stiff); the crowns, the gold and the weapons of the epic's people are put away on a stand-in (game.loadBody)
+    const s = `${req.model || ''} ${req.localId || ''} ${want || ''}`.toLowerCase();
+    const royal = ROYAL_PART.test(s), old = OLD_PART.test(s);
+    const fit = (c) => !NO_CLIPS.has(c.id) && (old || !WHITE_BEARD.has(c.id)) && (royal || !ROYAL_BODY.has(c.id));
+    const plainFirst = (l) => [...l.filter((c) => fit(c) && PLAIN_BODY.has(c.id)), ...l.filter((c) => fit(c) && !PLAIN_BODY.has(c.id))];
+    const ok = plainFirst(pool);
+    const list = ok.length ? ok : pool.length ? pool : built.filter((c) => c.id !== heroId);
+    let pick = list[hash(want || req.model || req.localId) % Math.max(1, list.length)];
+    // never the same body twice within 15 m (doc 21 G5): the next one of the list not standing near by; and a stand-in
+    // wears his own dyes (two of one body still differ in their clothes)
+    const near = new Set(); if (req.at) for (const n of this.g.npcs.values()) if (!n.gone && n.pos.distanceTo(req.at) < 15) near.add(n.charId || (n.spec && ((n.spec.fallback && n.spec.fallback.char) || n.spec.char)));
+    for (let i = 0, k = list.indexOf(pick); i < list.length && pick && near.has(pick.id); i++) pick = list[(k + i + 1) % list.length];
+    const dye = DYES[hash((want || '') + (req.model || '') + (req.localId || '') + (req.entityId || '')) % DYES.length];
     const key = want || `model ${req.model || '?'}`;
     this.gap('characters', key, `${r ? 'not built' : want ? 'not in the roster' : 'no roster id'}: stand-in body ${pick ? pick.id : 'none'}`);
-    return { char: want, fallback: { char: pick ? pick.id : null } };
+    return { char: want, fallback: { char: pick ? pick.id : null, colours: dye } };
   }
   // a person or thing the objective needs that the mission did not spawn (a world NPC): placed by the preview
   ensureEntity(target, near, why, def = null) {
@@ -193,13 +225,16 @@ export class MissionWorld {
     if (t === 'hit_targets' || (t === 'minigame' && d.minigame === 'archery')) this.setupTargets(d);
     if (t === 'choose' && (P(d, 'from') ?? (d.target === 'approaches' || d.target === 'crew' ? d.target : null))) this.showBoard(d);
     if (t === 'wait' && P(d, 'switch_to')) this.boards.push({ kind: 'switch', objectiveId: d.id, hero: P(d, 'switch_to') });
+    if (t === 'defeat') stepDownForFight(this.g, d, c.stage);
     if (t === 'defeat') for (const x of this.defeatEntities(d)) {
       if (x.hp == null) x.hp = 100; x.hostileFor = d.id;
       // PREVIEW: foes spawned at a far place of the stand-in field (ch14: "the foot soldiers in front of your prong" stood
       // 1.2 km off, the marker at the hero) come to 20 m in front of him, so a player can find the fight
       if (!this.isProp(x) && !x.down && !x.gone) {
         const h = this.g.heroF0(); const to = flat(x.pos).sub(flat(h)); const dist = to.length();
-        if (dist > 150) { to.normalize(); this.moveThing(x, this.g.onGround(this.g.free(h.clone().addScaledVector(to, 20), 6, 0.8))); this.gap('places', 'foe:' + d.id, `defeat ${d.id}: its foes stood ${Math.round(dist)} m away; brought to 20 m from the player`); }
+        // (each on his own place of an arc before him, 3 m apart: they were all brought to one spot and stood in each other)
+        if (dist > 150) { to.normalize(); const k = (this.broughtN = (this.broughtFor === d.id ? this.broughtN + 1 : 0)); this.broughtFor = d.id; const a = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.15; to.applyAxisAngle(V(0, 1, 0), a);
+          const at = h.clone().addScaledVector(to, 20 + (Math.ceil(k / 2) % 3) * 1.5); this.moveThing(x, this.g.onGround(this.g.world.heightAt(this.g.sceneOf(at), false) !== null ? this.g.free(at, 6, 0.8) : at)); this.gap('places', 'foe:' + d.id, `defeat ${d.id}: its foes stood ${Math.round(dist)} m away; brought to 20 m from the player`); }
       }
     }
   }
@@ -326,6 +361,7 @@ export class MissionWorld {
     this.race = { objectiveId: d.id, route, next: 0, t: 0, len, rivals, start, onFoot: !!P(d, 'on_foot'), laps, perLap: Math.max(1, Math.round(route.length / laps)) };
     this.gap('systems', 'race', 'race: the rivals are timed (route length / their speed), the player wins by reaching each mark of the route first');
     g.hud.toast(mgw(g.hud.lang, laps > 1 ? 'race_go_laps' : 'race_go', { n: laps }), 3);
+    this.race.course = drawCourse(g, this.race);
     this.raceMark(this.race);
   }
   // the race's next mark is the objective's marker (radar, map, the ring and the distance); "Lap 2 / 3" as one ends
@@ -341,11 +377,11 @@ export class MissionWorld {
     const mark = r.route[r.next];
     if (mark && flatM(me, mark.km) <= 12) { r.next++; this.raceMark(r); }
     // the rivals' bodies move along the route at their pace
-    for (const rv of r.rivals) {
+    for (const [ri, rv] of r.rivals.entries()) {
       const f = Math.min(1, r.t / rv.time); const ents = this.entities(rv.id);
       if (!ents.length) continue;
       const p = this.along(r, f * r.len); const q = p && this.along(r, Math.min(r.len, f * r.len + 25));
-      if (p) for (const x of ents) { const to = this.g.onGround(this.g.kmToF0(p)); if (!this.isProp(x) && !r.onFoot) rideRival(x, q && this.g.onGround(this.g.kmToF0(q)), this.g.c.heroControls); this.moveThing(x, to); }
+      if (p) for (const x of ents) { const to = this.g.onGround(laneShift(this.g.kmToF0(p), q && this.g.kmToF0(q), ri)); if (!this.isProp(x) && !r.onFoot) rideRival(x, q && this.g.onGround(this.g.kmToF0(q)), this.g.c.heroControls); this.moveThing(x, to); }
     }
     if (r.next >= r.route.length) {
       r.done = true;
@@ -361,7 +397,7 @@ export class MissionWorld {
     for (const k of r.route) { const d = flatM(prev, k.km); if (m <= d) { const f = d > 0 ? m / d : 1; return { x: prev.x + (k.km.x - prev.x) * f, y: prev.y + (k.km.y - prev.y) * f }; } m -= d; prev = k.km; }
     return prev;
   }
-  endRace() { if (this.race) for (const rv of this.race.rivals) for (const x of this.entities(rv.id)) unrideRival(x); this.race = null; }
+  endRace() { if (this.race) removeCourse(this.g, this.race.course); if (this.race) for (const rv of this.race.rivals) for (const x of this.entities(rv.id)) unrideRival(x); this.race = null; }
 
   // ---- archery for hit_targets: the school range when close by, else three straw butts in front of the player
   setupTargets(d) {
@@ -501,7 +537,8 @@ export class MissionWorld {
     let el = this.mgEl;
     if (!el) {
       el = this.mgEl = document.createElement('div'); el.className = 'g-minigame';
-      el.style.cssText = 'position:fixed;left:50%;top:58%;transform:translateX(-50%);min-width:320px;padding:10px 14px;background:rgba(12,9,6,0.88);border:1px solid rgba(217,164,65,0.6);border-radius:6px;color:#fff;font:15px system-ui;pointer-events:auto;text-align:center';
+      // (on a phone higher up: "Say it back" lay over the very words he has to say back)
+      el.style.cssText = 'position:fixed;left:50%;top:min(58%, calc(100% - 205px));transform:translateX(-50%);min-width:320px;padding:10px 14px;background:rgba(12,9,6,0.88);border:1px solid rgba(217,164,65,0.6);border-radius:6px;color:#fff;font:15px system-ui;pointer-events:auto;text-align:center';
       (document.getElementById('game-ui') || document.body).appendChild(el);
     }
     // a short title and the round in the player's language; no key numbers on a phone (src/game/minigame_words.js)
@@ -580,9 +617,10 @@ export class MissionWorld {
     if (n.lead && n.lead.goal) return this.walkTo(n, this.g.onGround(this.g.kmToF0(n.lead.goal)), dt, n.lead.speed, n.lead.location);
     const a = n.taskArgs || {};
     if (n.task === 'walk_to' && a.x_km != null) return this.walkTo(n, this.g.onGround(this.g.kmToF0({ x: a.x_km, y: a.y_km })), dt, a.run ? SPEED.run : SPEED.walk, a.location);
+    if (n.task === 'fight_player' && !n.loaded) return true;             // nobody strikes before he can be seen
     if (n.task === 'fight_player') {
       const d = flat(n.pos).distanceTo(flat(hero));
-      if (d > 1.6 && d < 60) this.step(n, hero, dt, SPEED.run * 0.8, 1.6);
+      if (d > 1.6 && d < 160) this.step(n, hero, dt, SPEED.run * 0.8, 1.6);        // (a foe 60 to 150 m off stood for ever: he comes)
       n.hitT = (n.hitT ?? 1.5) - dt;
       if (d <= 1.9 && n.hitT <= 0) { n.hitT = 1.8; this.hurtHero(3); }
       n.faceTarget = hero.clone();
@@ -599,10 +637,17 @@ export class MissionWorld {
   }
   passengerOf(n) { return this.vehicle && this.passengers().includes(n); }
   keepNear(n, hero, dt, gap) {
+    // (a cart or chariot that comes with him keeps its own length off: it drove in his chariot's body, solid.js)
+    if (this.g.solid && this.g.solid.on && n.look && /chariot|cart/.test(n.model || '')) gap = Math.max(gap, this.vehicle ? 6 : 3.6);
     const d = flat(n.pos).distanceTo(flat(hero));
-    if (d > 14) { this.moveThing(n, this.g.onGround(hero.clone().add(V(Math.sin(this.g.state.yaw + Math.PI) * gap, 0, Math.cos(this.g.state.yaw + Math.PI) * gap)))); return true; }
+    if (d > 14) {
+      // left behind: he catches up behind the hero (where the camera is, not before his eyes), on a free spot (solid.js)
+      const at = hero.clone().add(V(Math.sin(this.g.state.yaw + Math.PI) * gap, 0, Math.cos(this.g.state.yaw + Math.PI) * gap));
+      const built = this.g.solid && this.g.solid.on && !this.isProp(n) && this.g.world.heightAt(this.g.sceneOf(at), false) !== null;
+      this.moveThing(n, this.g.onGround(built ? this.g.free(at, 3, 0.4) : at)); return true;
+    }
     if (d > gap) this.step(n, hero, dt, this.vehicle ? SPEED.chariot : Math.max(SPEED.walk, Math.min(SPEED.run, d - gap + 1)), gap);
-    else if (d < 1.2 && !this.vehicle) {
+    else if (d < 1.2 && !this.vehicle && !(this.g.solid && this.g.solid.on)) {      // (solid.js keeps them apart, never into a wall)
       // one who walks with him never stands inside him (after a cutscene both stand on one spot): a step aside
       const away = flat(n.pos).sub(flat(hero)); if (away.lengthSq() < 1e-4) away.set(-Math.sin(this.g.state.yaw), 0, -Math.cos(this.g.state.yaw));
       this.moveThing(n, this.g.onGround(n.pos.clone().addScaledVector(away.normalize(), Math.min(1.2 - d, 1.5 * dt))));
@@ -626,9 +671,12 @@ export class MissionWorld {
     if (len <= 1e-3) return;
     const s = Math.min(len, speed * dt);
     if (n.rig !== undefined && this.g.world.heightAt(this.g.sceneOf(n.pos), false) !== null && s < 1.5) {
+      if (n.detour && n.detour.path && this.g.detour && this.g.solid && this.g.solid.on && this.g.detour.walk(n, goal, dt, speed)) return;      // on his way round (detour.js)
       const tgt = n.pos.clone().addScaledVector(to.normalize(), s);
       if (this.g.moveToward(n, tgt, dt, speed)) return;
-      if ((n.blocked || 0) < 2) return;                       // stuck at a wall for 2 s: go straight on (no path finding)
+      if ((n.blocked || 0) < 2) { if (n.detour && !n.detour.path) n.detour = null; return; }
+      // held up for 2 s: a way round over the radar's walk grid (detour.js); straight on only out of sight or as the last resort
+      if (this.g.solid && this.g.solid.on && (this.g.detour || (this.g.detour = new Detour(this.g))).walk(n, goal, dt, speed)) return;
     }
     const next = n.pos.clone().addScaledVector(to.normalize(), s);
     this.moveThing(n, this.g.onGround(next)); n.speed = speed; n.walkDir = to;
@@ -645,6 +693,7 @@ export class MissionWorld {
       if (p.escort || (this.vehicle && this.passengers().includes(p))) this.keepNear(p, hero, dt, 2.2);
       else if (p.lead && p.lead.goal) this.walkTo(p, g.onGround(g.kmToF0(p.lead.goal)), dt, p.lead.speed, p.lead.location);
     }
+    faint(this, dt);          // beaten outside a mission: he gets up again (player/faint.js)
     if (this.heroHp > 0 && this.heroHp < 100 && !this.foes().some((f) => f.task === 'fight_player' && flat(f.pos).distanceTo(flat(hero)) < 6)) this.heroHp = Math.min(100, this.heroHp + dt * 4);
     if (this.board && !g.choice && !g.hud.choiceBox?.classList?.contains('on') && !this.plan.open) this.drawBoard();
   }

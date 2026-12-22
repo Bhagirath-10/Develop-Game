@@ -1,0 +1,36 @@
+{
+ "preview_run": "51016396781",
+ "tests": [
+  {
+   "name": "solid-grooms-brawl",
+   "file": "test_solid.mjs",
+   "env": {
+    "SOLID_PARTS": "grooms,brawl"
+   }
+  },
+  {
+   "name": "solid-missions-ch03_karnas_charge-si",
+   "file": "test_solid.mjs",
+   "env": {
+    "SOLID_PARTS": "missions",
+    "SOLID_MISSIONS": "ch03_karnas_charge,side_re_stuck_wheel",
+    "SOLID_MISSION_S": "60",
+    "SOLID_SHOTS": "1"
+   }
+  },
+  {
+   "name": "controls-desktop",
+   "file": "test_controls.mjs",
+   "env": {
+    "CONTROLS_ONLY": "desktop"
+   }
+  },
+  {
+   "name": "controls-phone",
+   "file": "test_controls.mjs",
+   "env": {
+    "CONTROLS_ONLY": "phone"
+   }
+  }
+ ]
+}

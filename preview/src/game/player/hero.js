@@ -177,7 +177,12 @@ export class HeroControl {
     if (this.satchelOpen) { this.satchelOpen = false; this.ui.showSatchel(false); return true; }
     return false;
   }
-  shift(d) { this.mount.shift(d); this.rides.shift(d); this.carry.shift(d); this.hero.obj.position.add(d); }
+  shift(d) {
+    this.mount.shift(d); this.rides.shift(d); this.carry.shift(d); this.hero.obj.position.add(d);
+    // a vault under way, a seat, a prayer, a hold keep scene points of their own: they come along (he was thrown a km)
+    const a = this.moves.action; if (a) { a.from.add(d); a.to.add(d); }
+    const b = this.acts.busy; if (b) for (const k of ['pos', 'from']) if (b[k] && b[k].isVector3) b[k].add(d);
+  }
   ownsTouch() { return true; }
 
   // ---- the context: what the buttons mean now
@@ -548,7 +553,15 @@ export class HeroControl {
       goToWalker: (i = 0, dist = 1.5) => {
         const list = h.walkers().filter((n) => !n.sitting); const n = list[i % list.length]; if (!n) return null;
         const a = h.actorFor('walker', n); const p = a.pos(V()); const away = h.state.pos.clone().sub(p).setY(0); if (away.lengthSq() < 1e-4) away.set(1, 0, 0);
-        const q = h.freeSpot(p.clone().addScaledVector(away.normalize(), dist), 2, 0.3); h.state.pos.copy(q); h.state.yaw = h.state.camYaw = Math.atan2(p.x - q.x, p.z - q.z);
+        // the side of him where he is the nearest one (his group stands close round him: the talk, a blow, goes to him)
+        const base = Math.atan2(away.x, away.z); let q = null, best = -1e9;
+        for (let k = 0; k < 8; k++) {
+          const ang = base + k * Math.PI / 4; const c = h.freeSpot(p.clone().add(V(Math.sin(ang) * dist, 0, Math.cos(ang) * dist)), 1, 0.3);
+          let other = 9; for (const b of h.actorsNear(c, 4)) if (b.id !== a.id && !b.down) other = Math.min(other, b.pos(V()).distanceTo(c));
+          const margin = other - c.distanceTo(p); if (margin > best + 0.05) { best = margin; q = c; }
+          if (margin > 1.2) break;
+        }
+        h.state.pos.copy(q); h.state.yaw = h.state.camYaw = Math.atan2(p.x - q.x, p.z - q.z);
         return a.name();
       },
       stones: () => h.carry.things.map((t) => ({ kind: t.kind, dist: r1(t.pos.distanceTo(h.state.pos)) })),
