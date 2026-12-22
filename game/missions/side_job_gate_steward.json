@@ -23,7 +23,7 @@
   "giver": {
     "npc": "npc_o_sudatta",
     "office": "kshattri",
-    "location": "loc_gift_gate",
+    "location": "loc_gift_table",
     "blip": {
       "icon": "job",
       "letter": "G",
@@ -57,7 +57,7 @@
   "trigger": {
     "type": "talk_to_npc",
     "npc": "npc_o_sudatta",
-    "location": "loc_gift_gate",
+    "location": "loc_gift_table",
     "radius_m": 5,
     "ask_to_start": true
   },
@@ -86,13 +86,13 @@
           "id": "sudatta",
           "npc": "npc_o_sudatta",
           "model": "steward",
-          "location": "loc_gift_gate"
+          "location": "loc_gift_table"
         },
         {
           "do": "spawn_prop",
           "id": "jars",
           "model": "jars_x4",
-          "location": "loc_gift_gate"
+          "location": "loc_gift_table"
         },
         {
           "do": "spawn_prop",
@@ -138,7 +138,7 @@
             "en": "Take your place at the gate.",
             "hi": "द्वार पर अपनी जगह लो।"
           },
-          "location": "loc_gift_gate",
+          "location": "loc_gift_table",
           "radius_m": 8
         }
       ],
@@ -164,26 +164,26 @@
           "id": "steward_k",
           "npc": "npc_x_vassal_steward",
           "model": "steward",
-          "location": "loc_gift_gate"
+          "location": "loc_gift_table"
         },
         {
           "do": "spawn_npc",
           "id": "hunter",
           "npc": "npc_x_old_hunter",
           "model": "hunter_old",
-          "location": "loc_gift_gate"
+          "location": "loc_gift_table"
         },
         {
           "do": "spawn_prop",
           "id": "umbrella",
           "model": "royal_umbrella",
-          "location": "loc_gift_gate"
+          "location": "loc_gift_table"
         },
         {
           "do": "spawn_prop",
           "id": "gold",
           "model": "gold_jars_x2",
-          "location": "loc_gift_gate"
+          "location": "loc_gift_table"
         }
       ],
       "objectives": [
@@ -275,7 +275,7 @@
             "en": "Back to the gate.",
             "hi": "द्वार पर लौटो।"
           },
-          "location": "loc_gift_gate",
+          "location": "loc_gift_table",
           "radius_m": 8
         }
       ],
@@ -289,7 +289,7 @@
           "do": "spawn_prop",
           "id": "jar",
           "model": "gold_jar",
-          "location": "loc_gift_gate"
+          "location": "loc_gift_table"
         },
         {
           "do": "show_hint",
@@ -338,7 +338,7 @@
           "id": "girl",
           "npc": "npc_x_village_girl",
           "model": "village_girl",
-          "location": "loc_gift_gate"
+          "location": "loc_gift_table"
         },
         {
           "do": "set_npc_task",
@@ -441,21 +441,21 @@
           "id": "drv_a",
           "npc": "npc_x_kosala_driver",
           "model": "suta_red",
-          "location": "loc_gift_gate"
+          "location": "loc_gift_table"
         },
         {
           "do": "spawn_npc",
           "id": "drv_b",
           "npc": "npc_x_madra_driver",
           "model": "suta",
-          "location": "loc_gift_gate"
+          "location": "loc_gift_table"
         },
         {
           "do": "spawn_npc",
           "id": "brahmin",
           "npc": "npc_x_old_brahmin",
           "model": "brahmin_old",
-          "location": "loc_gift_gate"
+          "location": "loc_gift_table"
         }
       ],
       "objectives": [
@@ -602,7 +602,7 @@
           "do": "spawn_prop",
           "id": "basket",
           "model": "rice_sack",
-          "location": "loc_gift_gate"
+          "location": "loc_gift_table"
         },
         {
           "do": "play_dialogue",

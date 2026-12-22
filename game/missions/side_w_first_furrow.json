@@ -357,7 +357,7 @@
           "do": "spawn_npc",
           "id": "mare",
           "npc": "npc_x_war_mare",
-          "model": "horse_grey",
+          "model": "horse_bay",
           "location": "loc_potters_field"
         },
         {

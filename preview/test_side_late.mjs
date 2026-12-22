@@ -2,7 +2,7 @@
 // (test_all_missions.mjs takes only the start, the middle and the end).
 //   PLAYS="side_a;side_b:1;side_c:0:job.water.turn=voice,dharma.side=pandava" node test_side_late.mjs
 // Each play: the mission, the answer the robot picks (default 0), flags set before it starts (a repeatable job shows
-// another evening).  Env: PICS=0 (no pictures), LANG2=hi (Hindi words), SIZE=800x360, PLAY_TIME_S (default 240).
+// another evening).  Env: PICS=0 (no pictures), LANG2=hi (Hindi words), SIZE=800x360, PLAY_TIME_S (default 240), WHO=1 (who stands where, in every stage).
 // Pictures: out/side_late/<mission>_<n>_<stage>.jpg.  Exit code 1 when a play does not end in MISSION PASSED.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -63,7 +63,7 @@ for (const [n, p] of plays.entries()) {
     for (;;) {
       st = await status(); const ready = await page.evaluate(() => { const r = window.__late.ready; window.__late.ready = null; return r; });
       for (const x of await page.evaluate(() => window.__late.seen.splice(0))) seen.push(x);
-      if (ready) await shot(ready);
+      if (ready) { await shot(ready); if (process.env.WHO) console.log(`      ${ready}: ${await page.evaluate(() => window.__preview.game.autopilot().peek((g) => [...g.npcs.values()].filter((x) => !x.gone && !/^npc_[as]_town|walker/.test(x.id)).map((x) => { let vis = !!x.obj; for (let o = x.obj; o; o = o.parent) vis = vis && o.visible; return `${x.id}=${x.animal || x.charId || x.spec?.char || '?'}${vis ? '' : '(hidden)'}@${Math.round(Math.hypot(x.pos.x - g.state.pos.x, x.pos.z - g.state.pos.z))}m`; }).join(' ')))}`); }
       if (['passed', 'failed', 'softlock'].includes(st.status) || errors.some((e) => !e.startsWith('picture')) || Date.now() - t0 > LIMIT) break;
       await sleep(120);
     }

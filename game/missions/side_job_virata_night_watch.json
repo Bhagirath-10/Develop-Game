@@ -363,7 +363,7 @@
           "do": "spawn_npc",
           "id": "mare",
           "npc": "npc_x_palace_mare",
-          "model": "horse_grey",
+          "model": "horse_bay",
           "location": "loc_virata_east_gate"
         }
       ],

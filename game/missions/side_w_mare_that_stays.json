@@ -9,8 +9,8 @@
   },
   "summary": {
     "key": "m.side_w_mare_that_stays.summary",
-    "en": "A grey war horse stands over her fallen rider and lets nobody near. An old groom asks Bhanu to bring her in.",
-    "hi": "एक सलेटी घोड़ी अपने गिरे सवार पर खड़ी है और किसी को पास नहीं आने देती। एक बूढ़ा साईस भानु से उसे लाने को कहता है।"
+    "en": "A war horse stands over her fallen rider and lets nobody near. An old groom asks Bhanu to bring her in.",
+    "hi": "एक युद्ध-घोड़ी अपने गिरे सवार पर खड़ी है और किसी को पास नहीं आने देती। एक बूढ़ा साईस भानु से उसे लाने को कहता है।"
   },
   "tags": [
     "wanderer",
@@ -109,7 +109,7 @@
           "do": "spawn_npc",
           "id": "mare",
           "npc": "npc_x_war_mare",
-          "model": "horse_grey",
+          "model": "horse_bay",
           "location": "loc_mare_spot"
         },
         {
@@ -700,8 +700,8 @@
           "mood": "calm",
           "text": {
             "key": "d.side_w_mare_that_stays.c_warns.1",
-            "en": "Easy, grey one. I am only a driver. I have no rope.",
-            "hi": "शांत, सलेटी। मैं बस सारथी हूँ। मेरे पास रस्सी नहीं।"
+            "en": "Easy, girl. I am only a driver. I have no rope.",
+            "hi": "शांत, बेटी। मैं बस सारथी हूँ। मेरे पास रस्सी नहीं।"
           }
         },
         {

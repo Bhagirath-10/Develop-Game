@@ -74,7 +74,7 @@
           "do": "spawn_npc",
           "id": "mother",
           "npc": "npc_x_soldier_mother",
-          "model": "village_woman_grey",
+          "model": "village_woman_old",
           "location": "loc_kshetra_river_path"
         },
         {

@@ -5665,7 +5665,7 @@
   "at": {
    "settlement": "kshetra_grama"
   },
-  "offset_m": [-105, -60],
+  "offset_m": [-170, -45],
   "kind": "field",
   "chapters": [18, 18],
   "note": "Side work after the war: the field of the emptied village, full of iron. [DESIGN]"
@@ -5679,7 +5679,7 @@
   "at": {
    "settlement": "kshetra_grama"
   },
-  "offset_m": [-215, -75],
+  "offset_m": [-275, -45],
   "kind": "field",
   "chapters": [18, 18],
   "note": "Side work after the war: where the first furrow ends. [DESIGN]"
@@ -5741,20 +5741,6 @@
   "note": "Side work before the war: the drum on the bare part of the drill ground (the crops of the land stand round loc_upaplavya_parade_ground). [DESIGN]"
  },
  {
-  "id": "loc_gift_gate",
-  "name": {
-   "en": "Gate of the gifts",
-   "hi": "भेंट-द्वार"
-  },
-  "at": {
-   "poi": "rajasuya_ground"
-  },
-  "offset_m": [-150, 45],
-  "kind": "field",
-  "chapters": [9, 9],
-  "note": "Side work at the rajasuya: where the common people bring their gifts, on the dry ground before the moat crossing (loc_rajasuya_gate stands in the Yamuna on the big land). [DESIGN]"
- },
- {
   "id": "loc_gift_cook_fires",
   "name": {
    "en": "Cook fires before the ground",
@@ -5795,6 +5781,20 @@
   "kind": "road",
   "chapters": [7, 9],
   "note": "Side work: the turning post of the road race, 400 m out on the north-west road of Dwaraka. [DESIGN]"
+ },
+ {
+  "id": "loc_gift_table",
+  "name": {
+   "en": "Table of the gifts",
+   "hi": "भेंट की चौकी"
+  },
+  "at": {
+   "poi": "rajasuya_ground"
+  },
+  "offset_m": [-150, 45],
+  "kind": "field",
+  "chapters": [9, 9],
+  "note": "Side work at the rajasuya: where the common people bring their gifts, on the dry ground before the moat crossing (loc_rajasuya_gate stands in the Yamuna on the big land). [DESIGN]"
  }
 ]
 }
