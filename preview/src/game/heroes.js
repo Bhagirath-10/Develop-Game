@@ -419,7 +419,8 @@ export class Heroes {
     // seen from less far (Vasanti); blows given and taken
     on(g, 'watcherSees', (f, w, p) => { const d = f(w, p); if (d === null || p || this.play.seen === 1) return d; if (d > 45 * this.play.seen) return null; return d < 15 ? d / this.play.seen : d; });
     on(g.sys, 'damage', (f, n, dmg, byHero, ...r) => f(n, byHero && this.play.hit !== 1 ? Math.round(dmg * this.play.hit) : dmg, byHero, ...r));
-    on(h.melee, 'incoming', (f, a, att) => { const d = f(a, att); return d > 0 && this.play.hurt !== 1 ? Math.round(d * this.play.hurt * 10) / 10 : d; });
+    on(h.melee, 'incoming', (f, a, ...r) => { const d = f(a, ...r);      // (all of it: the kind of blow too, tactics.js)
+      return d > 0 && this.play.hurt !== 1 ? Math.round(d * this.play.hurt * 10) / 10 : d; });
     // the town's talk names the Sainik (echoes_words.js): what the other two do is counted, not cried out in his name (OURS)
     if (g.echoes) on(g.echoes, 'add', (f, kind, o = {}) => f(kind, this.active === FIRST ? o : { ...o, quiet: true }));
     // every frame: the wheel slows the time, the camera at this one's height
