@@ -73,10 +73,16 @@ try {
     if (part === 'look') {
       await go(AT.market); await E(() => { const c = window.__preview.game._game.city; c.h.hero.obj.visible = false; window.__preview.city.lineup([], 0.86, 1.1); }); await frames(6); await shot('look_near'); if (process.env.CITY_BACK) { await E(() => { for (const n of window.__preview.game._game.city.slots) n.obj.rotation.y += 2.4; }); await frames(6); await shot('look_back'); } await E(() => window.__preview.city.far(true)); await frames(2); await shot('look_far'); await E(() => { window.__preview.city.endLineup(); window.__preview.game._game.city.h.hero.obj.visible = true; window.__preview.city.fill(); }); await frames(3);
     } else if (part === 'cost') {
-      // with and without, the same place and picture
-      const one = async (at) => { await go(at); await until((s) => s.live >= s.want - 1, 20000); await frames(10); const q = async () => { await frames(24); return E(() => { const a = window.__preview, q = a.quality(), r = a.game._game.c.renderer.info; return { calls: q.calls ?? r.render.calls, tris: q.triangles ?? r.render.triangles, js: q.js, fps: q.fps, geo: r.memory.geometries, tex: r.memory.textures, ms: +(a.game._game.city.stat.avg || 0).toFixed(2), live: a.game._game.city.live.length }; }); };
-        const on = await q(); await E(() => window.__preview.city.setOn(false)); await frames(3); const off = await q(); await E(() => window.__preview.city.setOn(true)); return { on, off }; };
-      report.numbers.cost = { market: await one(AT.market2), lane: await one(AT.lane) }; console.log(JSON.stringify(report.numbers.cost, null, 1));
+      // with and without, the same place, the same picture, the medians of 40 frames; the people counted that are drawn
+      const sample = () => E(() => new Promise((done) => {
+        const a = window.__preview, C = a.game._game.city, r = a.game._game.c.renderer, L = { calls: [], tris: [], city: [], drawn: [], near: [] }; let k = 0, f0 = a.frames;
+        const f = () => { if (a.frames !== f0) { f0 = a.frames; const q = a.quality(); L.calls.push(q.calls ?? r.info.render.calls); L.tris.push(q.triangles ?? r.info.render.triangles); L.city.push(C.stat.ms); L.drawn.push(C.live.filter((n) => !C.hidden(n.obj.position, 0.4)).length); L.near.push(C.live.filter((n) => !C.hidden(n.obj.position, 0.4) && n.obj.position.distanceTo(C.state.pos) < 11).length); if (++k >= 40) { const m = (l) => l.sort((x, y) => x - y)[l.length >> 1]; done({ calls: m(L.calls), tris: m(L.tris), cityMs: +m(L.city).toFixed(2), cityMsMean: +(L.city.reduce((x, y) => x + y) / k).toFixed(2), inPicture: m(L.drawn), within11m: m(L.near), geo: r.info.memory.geometries, tex: r.info.memory.textures }); return; } } requestAnimationFrame(f); }; f();
+      }));
+      const one = async (at) => { await go(at); await E(() => window.__preview.city.fill()); await until((s) => s.live >= s.want - 1, 20000); await frames(6); const on = await sample(); await E(() => window.__preview.city.setOn(false)); await frames(4); const off = await sample(); await E(() => window.__preview.city.setOn(true)); return { on, off }; };
+      const C0 = { market: await one(AT.market), lane: await one(AT.lane) };
+      // the worst there is: all of them in a row before him
+      await go(AT.market); await E(() => window.__preview.city.lineup([], 0.86, 1.1)); await frames(8); const row = await sample(); await E(() => { window.__preview.city.endLineup && window.__preview.city.endLineup(); window.__preview.city.setOn(false); }); await frames(4); C0.row = { on: row, off: await sample() }; await E(() => window.__preview.city.setOn(true));
+      report.numbers.cost = C0; console.log(JSON.stringify(C0));
     } else {
       const run = { market: [AT.market, 9], lane: [AT.lane, 10], gate: [AT.gate, 9], night: [AT.market, 22], horse: [AT.market, 10], fear: [AT.lane, 10], scene: [AT.lane, 10] }[part]; await hour(run[1]); await go(run[0]);
       let s = await until((x) => x.live >= Math.max(2, x.want - 1), 25000); await frames(6); await shot(part + '_1'); const seen1 = await inView(); console.log('  ' + JSON.stringify(s)); await watch(true);

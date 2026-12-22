@@ -342,7 +342,7 @@ export class CityLife extends TownLife {
     const have = this.have(), places = new Set(); for (const p of this.posts) if (!p.taken) places.add(p.kind);
     const animals = new Set(); const src = this.world.animals && this.world.animals.src; for (const a of ['cow', 'goat']) if (src && src.has(a) && this.world.animals.ready) animals.add(a);
     // (a market has its sellers and buyers first)
-    const cls = n.c.cls, trade = this.market && !R.isNight(this.hour()) && cls !== 'child' && cls !== 'guard' && (now || Math.random() < 0.6) ? ((have.seller || 0) < 3 && places.has('stall') ? 'seller' : (have.buyer || 0) < 2 && places.has('counter') ? 'buyer' : null) : null;
+    const cls = n.c.cls, trade = this.market && !R.isNight(this.hour()) && cls !== 'child' && cls !== 'guard' && (now || (v > 3 ? this.t > (this.noTrade || 0) : Math.random() < 0.6)) ? ((have.seller || 0) < (v > 3 ? Math.max(3, this.wanted >> 1) : 3 + (this.wanted > 10)) && places.has('stall') ? 'seller' : (have.buyer || 0) < 2 && places.has('counter') ? 'buyer' : null) : null;
     const role = n.want1 || trade || (cls === 'guard' && places.has('gate') && 'guard') || R.roleFor(n.c.cls, { hour: this.hour(), have, places, animals }), D = R.ROLES[role];
     const wide = Math.max(reach, Math.min(115, this.tiny(0.95) + 28)); const list = []; const score = (x, y, q, post) => {
       const dx = x - hx, dy = y - hy, d = R.hyp(dx, dy); if (d < least || d > (D.at === 'stall' ? wide : reach)) return -1e9;
@@ -373,6 +373,7 @@ export class CityLife extends TownLife {
       if (c.q) { n.obj.rotation.y = Math.atan2(n.tl.path[0].x - p.x, n.tl.path[0].z - p.z); n.tl.v = n.tl.speed; if (D.animal) this.lead(n, D.animal); }
       this.note('in', n, now); return true;
     }
+    if (trade) this.noTrade = this.t + 1.2;            // (no stall out of view: walkers for now)
     return false;
   }
   note(what, n, now) { this.stat[what === 'in' ? 'placed' : 'gone']++; const p = n.obj.position; this.trace.push({ what, id: n.c.id, role: n.role, now: !!now, t: +this.t.toFixed(2), d: Math.round(flat(p, this.state.pos)), seen: !this.unseen(p, n.sitting ? 0.95 : 1.75, 0.9) }); if (this.trace.length > 80) this.trace.shift(); }
