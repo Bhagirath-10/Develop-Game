@@ -224,7 +224,7 @@ export function buildPath(body, ui) {
   left.innerHTML = `<div class="pth-wheel" data-band="${band.id}" style="--a:${(Math.max(-100, Math.min(100, p.dharma)) / 100) * 150}deg">${dharmaWheelSvg()}</div>` +
     `<div class="pth-band"><small>${esc(t('p_dharma'))} ${p.dharma > 0 ? '+' : ''}${Math.round(p.dharma)}</small><b>${esc(g.hud.t('band_' + band.id))}</b><p>${esc(t('p_band_note_' + band.id))}</p></div>` +
     `<div class="pth-bands">${BANDS.map((b) => `<i class="${b.id}${b.id === band.id ? ' on' : ''}" title="${esc(g.hud.t('band_' + b.id))}"></i>`).join('')}</div>` +
-    `<div class="pth-row"><span>${esc(t('p_chapter'))}</span><b>${p.chapter} ${esc(t('p_of'))} 18${ch ? ` · ${esc(T(ch.title))}` : ''}</b></div>` +
+    `<div class="pth-row"><span>${esc(t('p_chapter'))}</span><b>${L === 'hi' ? `18 ${esc(t('p_of'))} ${p.chapter}` : `${p.chapter} ${esc(t('p_of'))} 18`}${ch ? ` · ${esc(T(ch.title))}` : ''}</b></div>` +
     `<div class="pth-row"><span>${esc(t('p_side'))}</span><b>${esc(side === 'pandava' ? t('p_side_pandava') : side === 'kaurava' ? t('p_side_kaurava') : t('p_side_none'))}</b></div>` +
     (() => { const b = bondRow(g); return `<div class="pth-row" data-ui="path_bonds"><span>${esc(b.label)}</span><b>${esc(b.text)}</b></div>`; })() +
     `<div class="pth-row"><span>${esc(t('p_events'))}</span><b>${cam.st.helped} ${esc(t('p_helped'))} · ${cam.st.ignored} ${esc(t('p_ignored'))}</b></div>` +
