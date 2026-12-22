@@ -24,7 +24,8 @@ export class Rings {
     const mt = g.c.heroControls && g.c.heroControls.mount; if (mt && mt.driving) mt.leaveChariot(); else if (mt && mt.riding) mt.dismount(true);      // he works on foot
     const near = (ids) => { for (const i of [].concat(ids)) if (typeof i === 'string') { const x = this.sys.entities(i)[0]; if (x) return x.pos; } return null; };
     const at = near(Array.isArray(c) ? c : []) || near([d.target || '', this.sys.vehicle || '']) || (d.location && this.sys.ctx.resolveLocation(d.location) && g.kmToF0(this.sys.ctx.resolveLocation(d.location))) || g.heroF0();
-    this.on = { d, kind: s ? 'spark' : 'shy', c: s || {}, at: flat(at).distanceTo(flat(g.heroF0())) < 60 ? at.clone() : g.heroF0(), t: s ? 1.5 : 4, list: [], bad: 0, n: 0 }; this.say(s ? 'spark' : 'shy', 3);
+    const who = Array.isArray(c) && typeof c[0] === 'string' ? c[0] : null;
+    this.on = { d, who, kind: s ? 'spark' : 'shy', c: s || {}, at: flat(at).distanceTo(flat(g.heroF0())) < 60 ? at.clone() : g.heroF0(), t: s ? 1.5 : 4, list: [], bad: 0, n: 0 }; this.say(s ? 'spark' : 'shy', 3);
   }
   end() { if (this.on) for (const r of this.on.list) this.free(r); this.on = null; }
   free(r) { r.o.visible = false; this.pool.push(r.o); }
@@ -36,6 +37,7 @@ export class Rings {
   }
   update(dt) {
     const O = this.on; if (!O) return; const g = this.g, hero = g.heroF0(), spark = O.kind === 'spark'; O.t -= dt;
+    if (O.who && O.t <= 0) { const x = this.sys.entities(O.who)[0]; if (x && flat(x.pos).distanceTo(flat(hero)) < 60) O.at = x.pos.clone(); }      // the beast may be on its way
     if (O.t <= 0 && O.list.length < (spark ? 3 : 1)) {
       O.n++; const a = O.n * 2.39996, m = spark ? 3 + ((O.n * 37) % 100) / 100 * (O.c.around_m || 13) : 3.1, p = g.onGround(g.free(O.at.clone().add(V(Math.sin(a) * m, 0, Math.cos(a) * m)), 4, 0.6)); const o = this.make(O.kind); o.position.copy(p);
       O.list.push({ o, p, left: spark ? 13 : 5.5, max: spark ? 13 : 5.5, in: 0 }); O.t = spark ? Math.max(2.6, 5.2 - O.n * 0.22) : 7.5; if (!spark) { this.say('shy'); audio.ui('objective'); }

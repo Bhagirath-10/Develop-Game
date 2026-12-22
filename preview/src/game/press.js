@@ -12,7 +12,7 @@ import { audio } from '../audio/audio.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), flat = (v) => V(v.x, 0, v.z), P = (d, k) => (d && d.params ? d.params[k] : undefined);
 const WORDS = {
   press: { en: 'They push forward! Stand in their way.', hi: 'लोग आगे धकेल रहे हैं! बीच में खड़े हो जाओ।' }, through: { en: 'One got through!', hi: 'एक निकल गया!' },
-  run: { en: 'The crowd runs! Keep out of its way.', hi: 'भीड़ भाग रही है! उससे बचो।' }, behind: { en: 'He walks behind you. Run, lose him!', hi: 'वह पीछे है। भागो, उसे छकाओ!' }, lost: { en: 'You lost him. Go on.', hi: 'वह छूट गया। आगे बढ़ो।' }, still: { en: 'He is still behind you!', hi: 'वह अब भी पीछे है!' },
+  beasts: { en: 'Deer flee the fire! Keep out of their way.', hi: 'हिरन आग से भाग रहे हैं! रास्ता छोड़ो।' }, run: { en: 'The crowd runs! Keep out of its way.', hi: 'भीड़ भाग रही है! उससे बचो।' }, behind: { en: 'He walks behind you. Run, lose him!', hi: 'वह पीछे है। भागो, उसे छकाओ!' }, lost: { en: 'You lost him. Go on.', hi: 'वह छूट गया। आगे बढ़ो।' }, still: { en: 'He is still behind you!', hi: 'वह अब भी पीछे है!' },
 };
 export class Press {
   constructor(sys) {
@@ -27,7 +27,7 @@ export class Press {
   begin(d) {
     const p = P(d, 'press'), s = P(d, 'stampede'), f = P(d, 'shadow'); if (!d) return;
     if (p && p.who) { this.on = { d, c: p, kind: 'press', list: [], got: 0, t: 0 }; this.fill(); this.say('press', 3); }
-    if (s && s.who) { this.on = { d, c: s, kind: 'run', list: [], t: 0 }; this.fill(); this.say('run', 3); }
+    if (s && s.who) { this.on = { d, c: s, kind: 'run', list: [], t: 0 }; this.fill(); this.say(WORDS[s.words] ? s.words : 'run', 3); }
     if (f && f.who) { const n = this.sys.entities(f.who)[0]; if (n && !this.sys.isProp(n)) { const S = this.g.state, h = this.g.heroF0(); n.path = null; this.sys.moveThing(n, this.g.onGround(this.g.free(h.clone().add(V(-Math.sin(S.yaw), 0, -Math.cos(S.yaw)).multiplyScalar(f.gap_m || 15)), 4, 0.6))); this.sh = { d, c: f, n, away: 0, lost: false }; n.ai = (x, hero, dt) => this.follow(x, hero, dt); this.say('behind', 3); } }
   }
   end(id) {

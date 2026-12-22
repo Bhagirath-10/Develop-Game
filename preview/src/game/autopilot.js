@@ -279,6 +279,8 @@ export class Autopilot {
     const to = flat(p).sub(flat(hero)); const len = to.length();
     if (len <= stop) return true;
     if (this.opts.honest && g.speedCap) speed = Math.min(speed, g.speedCap(SPEED));
+    const B = g.sys.boat; if (B.on && !B.aboard) { this.why = `${why}: into the boat`; g.state.speed = 0; return false; }
+    if (B.aboard) { const by = B.steer(hero, p); if (by) to.copy(flat(by).sub(flat(hero))); }
     if (len > LONG_M && !this.opts.honest) {
       const q = p.clone().addScaledVector(to.normalize(), -Math.min(200, len - stop)); this.skippedKm += (len - 200) / 1000;
       this.note('journey', 'roads over 1.5 km are skipped to their last 200 m (as the engine\'s skip journey)');
@@ -286,7 +288,7 @@ export class Autopilot {
     }
     if (this.opts.honest && !g.sys.vehicle) { const deep = 0.65 - g.state.pos.y; speed = deep > 1.15 ? Math.min(speed, SWIM) : deep > 0.45 ? speed * 0.6 : speed; }      // he swims, he wades (player/moves.js)
     const s = Math.min(len - stop, speed * dt);
-    const q = hero.clone().addScaledVector(to.normalize(), s); g.onGround(q);
+    const q = hero.clone().addScaledVector(to.normalize(), s); if (B.aboard) { if (!B.wet(q)) q.copy(hero); q.y = hero.y; } else g.onGround(q);
     g.state.pos.copy(g.sceneOf(q)); g.state.speed = speed;
     g.state.yaw = g.state.camYaw = Math.atan2(to.x, to.z); this.withMount();
     this.why = `${why} ${Math.round(len)} m to go`;

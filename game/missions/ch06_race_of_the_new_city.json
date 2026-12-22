@@ -228,8 +228,8 @@
           "type": "race",
           "hud": {
             "key": "m.ch06_race_of_the_new_city.o.win",
-            "en": "Win the race: twice round the walls of Indraprastha.",
-            "hi": "दौड़ जीतो: इंद्रप्रस्थ की दीवारों के दो चक्कर।"
+            "en": "Win the race: two laps along the west wall!",
+            "hi": "दौड़ जीतो: पश्चिमी दीवार के साथ दो चक्कर!"
           },
           "target": "npc_o_ashu",
           "location": "loc_ip_race_line",
@@ -237,7 +237,7 @@
           "params": {
             "laps": 2,
             "vehicle": "obj_bhanu_chariot",
-            "turning_post": "loc_ip_ferry",
+            "turning_post": "loc_ip_race_post",
             "rivals": ["ashu", "rival_vrishni", "rival_matsya"],
             "lost_flag": "ch06.ashu_won",
             "loose_wheel_unless_flag": "ch06.found_loose_pin",
@@ -256,7 +256,11 @@
           "target": "obj_city_gates",
           "count": 4,
           "params": {
-            "spot_by": "look_while_driving"
+            "spot_by": "look_while_driving",
+            "trail_from": "loc_ip_race_line",
+            "trail_to": "loc_ip_race_post",
+            "short_m": 30,
+            "trail_look": "gate_marker"
           }
         },
         {
@@ -271,7 +275,8 @@
           "count": 1,
           "optional": true,
           "params": {
-            "spot_by": "look_while_driving"
+            "spot_by": "look_while_driving",
+            "see_m": 90
           }
         }
       ],
@@ -381,7 +386,9 @@
           "location": "loc_raja_nivesana",
           "radius_m": 12,
           "params": {
-            "allow_skip_travel": true
+            "allow_skip_travel": true,
+            "cut_to_m": 220,
+            "settle_s": 8
           }
         },
         {
@@ -393,7 +400,8 @@
             "hi": "दुर्योधन को बताओ कि तुमने क्या देखा।"
           },
           "params": {
-            "conversation": "c_report"
+            "conversation": "c_report",
+            "after": "drive_home"
           }
         }
       ],
@@ -495,8 +503,8 @@
           "mood": "proud",
           "text": {
             "key": "d.ch06_race_of_the_new_city.c_start.1",
-            "en": "People of Indraprastha! For the wedding of Arjuna and the Vrishni princess, a race of chariots round your new walls! Twice round, and the turning post at the Yamuna gate!",
-            "hi": "इंद्रप्रस्थ के लोगो! अर्जुन और वृष्णि राजकुमारी के विवाह के उपलक्ष्य में, तुम्हारी नई दीवारों के चारों ओर रथों की दौड़! दो चक्कर, और यमुना-द्वार पर मोड़ का स्तंभ!"
+            "en": "People of Indraprastha! For the wedding of Arjuna and the Vrishni princess, a race of chariots under your new walls! Two laps, and the turning post at the north tower!",
+            "hi": "इंद्रप्रस्थ के लोगो! अर्जुन और वृष्णि राजकुमारी के विवाह के उपलक्ष्य में, तुम्हारी नई दीवारों के नीचे रथों की दौड़! दो चक्कर, और उत्तरी बुर्ज पर मोड़ का स्तंभ!"
           }
         },
         {

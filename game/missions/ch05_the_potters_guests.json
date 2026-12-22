@@ -215,8 +215,8 @@
               10,
               50
             ],
-            "cut_to_m": 105,
-            "settle_s": 20,
+            "cut_to_m": 80,
+            "settle_s": 16,
             "looks_back_s": 9,
             "lead_m": 16
           }

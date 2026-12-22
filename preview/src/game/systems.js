@@ -24,6 +24,7 @@ import { drawCourse, removeCourse, laneShift } from './race_course.js';      // 
 import { Dangers } from './dangers.js';  // who comes and goes, burning wood that falls, a fire that comes after him
 import { plainProp } from './prop_plain.js';
 import { Press } from './press.js';      // people who press forward, run across, walk behind him
+import { BoatRide } from './boat.js';      // a boat he rows himself
 import { Rings } from './rings.js';      // a horse to calm, sparks to beat out
 import { Tow } from './tow.js';          // a boat pulled along the bank (params.tow)
 import { Works } from './works.js';      // work with the hands: the pose and the bar (params.activity)
@@ -85,7 +86,7 @@ export class MissionWorld {
     this.g = game;
     this.gaps = { places: {}, characters: {}, props: {}, systems: {}, notes: [] };
     this.pickups = []; this.mg = null; this.race = null; this.boards = []; this.cuts = []; this.dark = null;
-    this.plan = new PlanCard(game); this.loads = new Loads(this); this.works = new Works(this); this.dangers = new Dangers(this); this.tow = new Tow(this); this.press = new Press(this); this.rings = new Rings(this);
+    this.plan = new PlanCard(game); this.loads = new Loads(this); this.works = new Works(this); this.dangers = new Dangers(this); this.tow = new Tow(this); this.press = new Press(this); this.rings = new Rings(this); this.boat = new BoatRide(this);
     this.heroHp = 100; this.day = 1; this.vehicle = null; this.standIns = new Map();
     this.rigs = 0;
     const self = this;
@@ -437,7 +438,8 @@ export class MissionWorld {
     }
     const drift = P(d, 'drift');      // { from: a place, out_m, toward: a place, mps, prop }: the thing floats down the river to the objective's place
     if (drift && spots.length) this.setDrift(spots[0], drift);
-    for (const s of spots) this.addPickup({ ...s, objectiveId: d.id });
+    const see = P(d, 'spot_by') ? Number(P(d, 'see_m')) || 16 : 0;      // seen from a chariot, not picked up by hand
+    for (const s of spots) this.addPickup({ ...s, objectiveId: d.id, see });
     this.loads.begin(d);
     void c;
   }
@@ -474,7 +476,7 @@ export class MissionWorld {
         for (const x of p.drift.prop ? this.entities(p.drift.prop) : []) this.moveThing(x, p.pos.clone());
       }
       if (p.drift) p.drift.t = t;
-      if (flat(p.pos).distanceTo(flat(hero)) > 1.3) continue;
+      if (flat(p.pos).distanceTo(flat(hero)) > (p.see || 1.3)) continue;
       if (this.loads.carries(p)) { this.loads.take(p); continue; }
       p.taken = true; this.g.root.remove(p.mesh);
       if (p.itemId) this.g.hub.inventory.give(p.itemId, 1);
@@ -932,7 +934,7 @@ export class MissionWorld {
   // ------------------------------------------------------------ every logic step
   update(dt, t) {
     const g = this.g; const hero = g.heroF0();
-    this.updateCut(dt); this.dropFarTalk(dt); this.loads.update(dt); this.works.update(dt); this.dangers.update(dt); this.tow.update(dt); this.rings.update(dt);
+    this.updateCut(dt); this.dropFarTalk(dt); this.loads.update(dt); this.works.update(dt); this.dangers.update(dt); this.tow.update(dt); this.rings.update(dt); this.boat.update(dt);
     if (this.ox && !g.runner.ctx) this.leaveCart();
     const seat = g.c.heroControls && (g.c.heroControls.mount.riding || g.c.heroControls.mount.driving);
     for (const n of g.npcs.values()) if (n.pace) this.paceCar(n, !!seat);

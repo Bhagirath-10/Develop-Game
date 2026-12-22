@@ -2107,6 +2107,20 @@
    "note": "[EPIC] the moat \"wide as the sea\"."
   },
   {
+   "id": "loc_ip_race_post",
+   "name": {
+    "en": "Turning post under the west wall",
+    "hi": "पश्चिमी दीवार का मोड़-स्तंभ"
+   },
+   "at": {
+    "poi": "ip_moat"
+   },
+   "offset_m": [-60, 190],
+   "kind": "road",
+   "chapters": [6, 6],
+   "note": "A straight course of 300 m along the moat, past the west gate. [DESIGN]"
+  },
+  {
    "id": "loc_ip_race_line",
    "name": {
     "en": "Race line before the moat gate",
@@ -2550,6 +2564,34 @@
    "kind": "river",
    "chapters": [13, 13],
    "note": "300 m downstream; west edge of region varanavata. [DESIGN]"
+  },
+  {
+   "id": "loc_khandava_fire_line",
+   "name": {
+    "en": "Edge of the burning wood",
+    "hi": "जलते वन का किनारा"
+   },
+   "at": {
+    "poi": "fire_start"
+   },
+   "offset_m": [420, -252],
+   "kind": "forest",
+   "chapters": [6, 6],
+   "note": "The wall of fire in front of the firebreak. [DESIGN]"
+  },
+  {
+   "id": "loc_khandava_water",
+   "name": {
+    "en": "Water jars of the picket",
+    "hi": "पहरे के पानी के घड़े"
+   },
+   "at": {
+    "poi": "fire_start"
+   },
+   "offset_m": [480, -366],
+   "kind": "forest",
+   "chapters": [6, 6],
+   "note": "Behind the picket line. [DESIGN]"
   },
   {
    "id": "loc_khandava_firebreak",
@@ -3178,6 +3220,20 @@
    "note": "Between the Kuru camp and the city. [DESIGN]"
   },
   {
+   "id": "loc_maya_fire",
+   "name": {
+    "en": "Burning trees by the river path",
+    "hi": "नदी-पथ के जलते पेड़"
+   },
+   "at": {
+    "poi": "maya_escape"
+   },
+   "offset_m": [0, 42],
+   "kind": "forest",
+   "chapters": [6, 6],
+   "note": "Behind Maya as he runs out. [DESIGN]"
+  },
+  {
    "id": "loc_maya_escape",
    "name": {
     "en": "Where Maya escapes the fire",
@@ -3260,6 +3316,20 @@
    "kind": "field",
    "chapters": [14, 14],
    "note": "Right (south) edge of the Pandava line facing east. [EPIC] Iravan on day 8; place [DESIGN]"
+  },
+  {
+   "id": "loc_naga_fire",
+   "name": {
+    "en": "The fire behind the village",
+    "hi": "गाँव के पीछे की आग"
+   },
+   "at": {
+    "settlement": "naga_village"
+   },
+   "offset_m": [-20, -130],
+   "kind": "forest",
+   "chapters": [6, 6],
+   "note": "The great fire comes from the south. [DESIGN]"
   },
   {
    "id": "loc_naga_village",
@@ -4119,7 +4189,7 @@
    "offset_m": [0, 0],
    "kind": "river",
    "chapters": [6, 6],
-   "note": "[DESIGN]"
+   "note": "A quiet water of the Yamuna under the trees, where boats can land. [DESIGN]"
   },
   {
    "id": "loc_servants_stair",

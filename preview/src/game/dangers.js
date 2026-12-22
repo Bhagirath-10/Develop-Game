@@ -10,6 +10,7 @@
 import * as THREE from 'three';
 import { audio } from '../audio/audio.js';
 import { bigProp, makeFire } from './big_scenes.js';
+import { WATER_Y } from './player/moves.js';
 
 const flat = (v) => new THREE.Vector3(v.x, 0, v.z);
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -86,7 +87,7 @@ export class Dangers {
     if (!this.ring) this.build(); b.t -= dt;
     if (b.t <= 0 && !this.drop) {
       const S = g.state, ahead = V(Math.sin(S.yaw), 0, Math.cos(S.yaw)).multiplyScalar(Math.min(4.5, (S.speed || 0) * 1.2)); this.drop = { at: g.onGround(hero.clone().add(ahead).add(V(Math.random() - 0.5, 0, Math.random() - 0.5))), t: 0 }; b.t = b.every * (0.8 + Math.random() * 0.4);
-      this.ring.position.copy(this.drop.at).add(V(0, 0.09, 0)); this.ring.visible = true; this.beam.rotation.y = Math.random() * 6.3;
+      if (this.drop.at.y < WATER_Y) this.drop.at.y = WATER_Y; this.ring.position.copy(this.drop.at).add(V(0, 0.09, 0)); this.ring.visible = true; this.beam.rotation.y = Math.random() * 6.3;
     }
     const D = this.drop; if (!D) return; D.t += dt; this.ring.material.opacity = 0.45 + 0.4 * Math.sin(D.t * 14);
     if (D.t > 1.25 && !D.down) { const k = (D.t - 1.25) / 0.35; this.beam.visible = true; this.beam.position.copy(D.at).add(V(0, Math.max(0.2, 9 * (1 - k * k)), 0)); if (k >= 1) { D.down = true; this.ring.visible = false; audio.play && audio.play('hit_wood', { pos: g.sceneOf(D.at), gain: 0.8 }); if (flat(hero).distanceTo(flat(D.at)) < 1.7) { this.sys.hurtHero(20); this.g.sys.shake && this.g.sys.shake(); } } }

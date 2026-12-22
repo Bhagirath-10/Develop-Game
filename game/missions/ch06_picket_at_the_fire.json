@@ -86,6 +86,7 @@
           "do": "set_weather",
           "value": "smoke"
         },
+        {"do": "spawn_prop", "id": "fire_line", "model": "wood_on_fire_110", "location": "loc_khandava_fire_line"},
         {
           "do": "spawn_npc",
           "id": "vishvaka",
@@ -123,7 +124,8 @@
           },
           "show_blip": false,
           "params": {
-            "conversation": "c_muster"
+            "conversation": "c_muster",
+            "start_at": "loc_khandava_firebreak"
           }
         }
       ],
@@ -144,7 +146,8 @@
           },
           "target": "obj_firebreak_brush",
           "count": 8,
-          "location": "loc_khandava_firebreak"
+          "location": "loc_khandava_firebreak",
+          "params": {"trail_from": "loc_khandava_firebreak", "trail_to": "loc_khandava_edge", "short_m": 205, "trail_look": "brush"}
         }
       ],
       "on_exit": [
@@ -176,27 +179,29 @@
           "type": "defend",
           "hud": {
             "key": "m.ch06_picket_at_the_fire.o.beat_sparks",
-            "en": "Beat out the sparks that land in the barley. Keep the fields from catching.",
-            "hi": "जौ में गिरती चिंगारियाँ बुझाओ। खेतों में आग न पकड़ने दो।"
+            "en": "Sparks fall in the barley! Beat out each fire.",
+            "hi": "जौ में चिनगारियाँ गिर रही हैं! हर आग बुझाओ।"
           },
           "target": "obj_settlers_fields",
-          "time_limit_s": 180,
+          "time_limit_s": 70,
           "params": {
             "left_m": 40,
             "tool": "item_wet_blanket",
-            "left_flag": "ch06.left_the_field"
+            "left_flag": "ch06.left_the_field",
+            "sparks": {"limit": 6, "around_m": 13, "lost_flag": "ch06.barley_burnt"}
           }
         }
       ],
-      "next": "wind_turns"
+      "next": "wind_turns",
+      "fail": [{ "id": "barley_burnt", "when": { "type": "flag", "flag": "ch06.barley_burnt", "equals": true }, "reason": { "key": "m.ch06_picket_at_the_fire.f.barley_burnt", "en": "The barley caught fire. The settlers lost their harvest.", "hi": "जौ में आग लग गई। बसने वालों की फ़सल जल गई।" } }]
     },
     {
       "id": "wind_turns",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_prop", "id": "water_jars_1", "model": "water_jar_clay", "location": "loc_khandava_edge" },
-        { "do": "spawn_prop", "id": "water_jars_2", "model": "water_jar_clay", "location": "loc_khandava_edge" },
-        { "do": "spawn_prop", "id": "water_jars_3", "model": "water_jar_clay", "location": "loc_khandava_edge" },
+        { "do": "spawn_prop", "id": "water_jars_1", "model": "water_jar_clay", "location": "loc_khandava_water" },
+        { "do": "spawn_prop", "id": "water_jars_2", "model": "water_jar_clay", "location": "loc_khandava_water" },
+        { "do": "spawn_prop", "id": "water_jars_3", "model": "water_jar_clay", "location": "loc_khandava_water" },
         { "do": "play_dialogue", "conversation": "c_wind" },
         { "do": "start_timer", "timer": "wind_fast", "seconds": 60 }
       ],
@@ -204,7 +209,7 @@
         {
           "id": "fetch_water",
           "type": "collect",
-          "hud": { "key": "m.ch06p.o.water", "en": "The wind turns! Bring water from the edge (3)", "hi": "हवा पलटी! किनारे से पानी लाओ (3)" },
+          "hud": { "key": "m.ch06p.o.water", "en": "The wind turns! Bring water (3). Mind the burning branches.", "hi": "हवा मुड़ी! पानी लाओ (3)। जलती डालियों से बचो।" },
           "target": "obj_water_jars",
           "count": 3
         },
@@ -214,7 +219,7 @@
           "hud": { "key": "m.ch06p.o.hold", "en": "Keep the barley from catching", "hi": "जौ में आग न पकड़ने दो" },
           "target": "obj_settlers_fields",
           "time_limit_s": 50,
-          "params": {}
+          "params": {"falling_branches": {"at": "loc_khandava_firebreak", "within_m": 70, "every_s": 6}}
         }
       ],
       "on_exit": [ { "do": "stop_timer", "timer": "wind_fast" } ],
@@ -224,6 +229,7 @@
       "id": "run_north",
       "checkpoint": true,
       "on_enter": [
+        {"do": "spawn_prop", "id": "maya_fire", "model": "wood_on_fire_70", "location": "loc_maya_fire"},
         {
           "do": "spawn_npc",
           "id": "maya",
@@ -252,11 +258,12 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch06_picket_at_the_fire.o.to_north_end",
-            "en": "A shout from the north end of the line. Run there.",
-            "hi": "पंक्ति के उत्तरी छोर से पुकार। वहाँ दौड़ो।"
+            "en": "A shout from the north! Run, the fire is behind you.",
+            "hi": "उत्तर से पुकार! भागो, आग पीछे है।"
           },
           "location": "loc_maya_escape",
-          "radius_m": 60
+          "radius_m": 14,
+          "params": {"cut_to_m": 230, "settle_s": 5, "fire_front": {"model": "wood_on_fire_70", "speed": 3.1, "behind_m": 34}}
         },
         {
           "id": "see_maya",
@@ -268,7 +275,8 @@
           },
           "show_blip": false,
           "params": {
-            "conversation": "c_maya"
+            "conversation": "c_maya",
+            "after": "to_north_end"
           }
         }
       ],
@@ -284,6 +292,8 @@
       "id": "the_family",
       "checkpoint": true,
       "on_enter": [
+        {"do": "despawn", "id": "fire_line"},
+        {"do": "spawn_prop", "id": "fire_line", "model": "wood_on_fire_110", "location": "loc_khandava_fire_line"},
         {
           "do": "set_time",
           "hour": 23
@@ -317,7 +327,8 @@
             "hi": "रात। धुएँ में से कोई तुम्हारी चौकी की ओर आ रहा है।"
           },
           "params": {
-            "conversation": "c_family"
+            "conversation": "c_family",
+            "start_at": "loc_khandava_firebreak"
           }
         }
       ],
@@ -351,7 +362,7 @@
           "id": "picket_men",
           "npc": "npc_s_padati",
           "model": "guard",
-          "location": "loc_khandava_firebreak"
+          "location": "loc_ip_ferry"
         },
         {
           "do": "spawn_prop",
@@ -366,8 +377,8 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch06_picket_at_the_fire.o.lead_unseen",
-            "en": "Lead the family along the river path to the Yamuna ferry, past the other pickets.",
-            "hi": "परिवार को दूसरे पहरों से बचाते हुए नदी के रास्ते यमुना घाट तक ले चलो।"
+            "en": "Lead the family to the ferry. Wait when the picket comes!",
+            "hi": "परिवार को घाट तक ले चलो। पहरा आए तो रुको!"
           },
           "target": "obj_naga_family",
           "location": "loc_ip_ferry",
@@ -381,7 +392,11 @@
               "naga_father"
             ],
             "detect_flag": "ch06.family_seen",
-            "half_seen_flag": "ch06.family_half_seen"
+            "half_seen_flag": "ch06.family_half_seen",
+            "cut_to_m": 140,
+            "settle_s": 18,
+            "sight_m": 22,
+            "comes_and_goes": {"who": "picket_men", "at": "loc_ip_ferry", "away_m": 36, "gone_s": 14, "stay_s": 5}
           }
         }
       ],
@@ -418,15 +433,17 @@
           "type": "escort",
           "hud": {
             "key": "m.ch06_picket_at_the_fire.o.lead_to_pool",
-            "en": "Bring the family round the fire's edge to the pool of the Nagas. Quickly: the wind is turning.",
-            "hi": "परिवार को आग के किनारे-किनारे नागों के ताल तक ले चलो। जल्दी: हवा मुड़ रही है।"
+            "en": "Bring the family to the pool. The fire is close behind!",
+            "hi": "परिवार को सरोवर तक ले चलो। आग ठीक पीछे है!"
           },
           "target": "obj_naga_family",
           "location": "loc_serpent_pool",
           "radius_m": 12,
           "params": {
-            "fire_front": "west",
-            "lost_flag": "ch06.family_lost_at_pool"
+            "fire_front": {"model": "wood_on_fire_70", "speed": 1.5, "behind_m": 42},
+            "lost_flag": "ch06.family_lost_at_pool",
+            "cut_to_m": 190,
+            "settle_s": 14
           }
         }
       ],
@@ -466,7 +483,8 @@
           },
           "show_blip": false,
           "params": {
-            "conversation": "c_rain"
+            "conversation": "c_rain",
+            "start_at": "loc_khandava_firebreak"
           }
         }
       ],
@@ -475,6 +493,10 @@
     {
       "id": "report",
       "on_enter": [
+        {"do": "despawn", "id": "kshema"},
+        {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "guard", "location": "loc_settlers_grama"},
+        {"do": "despawn", "id": "vishvaka"},
+        {"do": "spawn_npc", "id": "vishvaka", "npc": "npc_o_vishvaka", "model": "artisan", "location": "loc_settlers_grama"},
         {
           "do": "set_blip",
           "id": "npc_o_vishvaka"
@@ -491,7 +513,8 @@
           },
           "target": "npc_o_vishvaka",
           "location": "loc_settlers_grama",
-          "radius_m": 4
+          "radius_m": 4,
+          "params": {"start_at": "loc_settlers_grama"}
         }
       ],
       "on_exit": [
@@ -569,7 +592,9 @@
             "key": "d.ch06_picket_at_the_fire.c_muster.1",
             "en": "Wind from the west, and the fire with it. Between the forest and our barley there is one line, and it is us.",
             "hi": "पश्चिम से हवा, और उसके साथ आग। वन और हमारे जौ के बीच एक ही रेखा है, और वह हम हैं।"
-          }
+          },
+          "view": "fire_line",
+          "view_m": 34
         },
         {
           "speaker": "npc_o_vishvaka",
@@ -587,7 +612,9 @@
             "key": "d.ch06_picket_at_the_fire.c_muster.3",
             "en": "And hear the word that came down the line: nothing comes out of the forest. Whatever comes, turn it back.",
             "hi": "और पंक्ति में आया आदेश सुनो: वन से कुछ भी बाहर नहीं आएगा। जो भी आए, वापस लौटा दो।"
-          }
+          },
+          "view": "captain",
+          "view_m": 4
         },
         {
           "speaker": "npc_o_kshema",
@@ -623,7 +650,9 @@
             "key": "d.ch06_picket_at_the_fire.c_muster.7",
             "en": "The city needed land, and the fire needed food. I measure walls, soldier. I did not measure this.",
             "hi": "नगर को भूमि चाहिए थी, और आग को भोजन। मैं दीवारें नापता हूँ, सैनिक। यह मैंने नहीं नापा था।"
-          }
+          },
+          "view": "fire_line",
+          "view_m": 28
         }
       ]
     },
@@ -638,7 +667,10 @@
             "key": "d.ch06_picket_at_the_fire.c_maya.1",
             "en": "Arjuna! Son of Kunti! Save me! Save me!",
             "hi": "अर्जुन! कुंतीपुत्र! मुझे बचाओ! मुझे बचाओ!"
-          }
+          },
+          "view": "maya",
+          "view_m": 6,
+          "acts": [{"id": "maya", "act": "flee"}]
         },
         {
           "speaker": "npc_o_kshema",
@@ -647,7 +679,10 @@
             "key": "d.ch06_picket_at_the_fire.c_maya.2",
             "en": "A man ran out of the fire, there, and the Vrishni chief has raised his discus.",
             "hi": "आग से एक आदमी भागकर निकला, वहाँ, और वृष्णि-प्रमुख ने अपना चक्र उठा लिया है।"
-          }
+          },
+          "view": "krishna",
+          "view_m": 5,
+          "acts": [{"id": "krishna", "act": "angry", "target": "maya"}]
         },
         {
           "speaker": "npc_arjuna",
@@ -656,7 +691,10 @@
             "key": "d.ch06_picket_at_the_fire.c_maya.3",
             "en": "Do not fear. You will live.",
             "hi": "डरो मत। तुम जीवित रहोगे।"
-          }
+          },
+          "view": "arjuna",
+          "view_m": 5,
+          "acts": [{"id": "arjuna", "act": "stop"}]
         },
         {
           "speaker": "p_sainik",
@@ -665,7 +703,10 @@
             "key": "d.ch06_picket_at_the_fire.c_maya.4",
             "en": "And the discus came down, and the man lived. Arjuna had given his word, and Krishna would not break it.",
             "hi": "और चक्र नीचे आ गया, और वह मनुष्य जीवित रहा। अर्जुन ने वचन दे दिया था, और कृष्ण उसे तोड़ने वाले नहीं थे।"
-          }
+          },
+          "view": "maya_fire",
+          "view_m": 24,
+          "acts": [{"id": "maya", "act": "touch_feet", "target": "arjuna"}]
         },
         {
           "speaker": "npc_maya",

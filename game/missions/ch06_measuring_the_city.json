@@ -154,7 +154,9 @@
           "radius_m": 15,
           "params": {
             "road": "road_hastina_indraprastha",
-            "damage_flag": "ch06.cart_damaged"
+            "damage_flag": "ch06.cart_damaged",
+            "cut_to_m": 150,
+            "settle_s": 30
           }
         }
       ],
@@ -223,7 +225,8 @@
             "hi": "उन्हें गाड़ियों से दूर रखो।"
           },
           "target": "obj_settler_carts",
-          "time_limit_s": 90
+          "time_limit_s": 90,
+          "params": {"until_objective": "drive_off_robbers"}
         }
       ],
       "complete_when": "any",
@@ -232,6 +235,10 @@
     {
       "id": "arrive",
       "on_enter": [
+        {"do": "despawn", "id": "kshema"},
+        {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "guard", "location": "loc_indraprastha"},
+        {"do": "despawn", "id": "vishvaka"},
+        {"do": "spawn_npc", "id": "vishvaka", "npc": "npc_o_vishvaka", "model": "artisan", "location": "loc_indraprastha"},
         {
           "do": "fade_out"
         },
@@ -281,7 +288,8 @@
             "hi": "यमुना तट पर खांडवप्रस्थ पहुँचो।"
           },
           "location": "loc_indraprastha",
-          "radius_m": 60
+          "radius_m": 30,
+          "params": {"start_at": "loc_ip_royal_road", "cut_to_m": 110, "settle_s": 5}
         },
         {
           "id": "watch_rites",
@@ -293,7 +301,8 @@
           },
           "show_blip": false,
           "params": {
-            "conversation": "c_arrive"
+            "conversation": "c_arrive",
+            "after": "reach_site"
           }
         }
       ],
@@ -315,15 +324,19 @@
           "type": "collect",
           "hud": {
             "key": "m.ch06_measuring_the_city.o.pegs",
-            "en": "Drive the boundary pegs where Vishvaka points (8).",
-            "hi": "जहाँ विश्वक इशारा करे, वहाँ सीमा की खूँटियाँ गाड़ो (8)।"
+            "en": "Carry the cord in a straight line. Drive in each peg (8).",
+            "hi": "रस्सी सीधी रेखा में ले चलो। हर खूँटी गाड़ो (8)।"
           },
           "target": "obj_wall_pegs",
           "count": 8,
           "location": "loc_indraprastha",
           "params": {
             "cord_item": "item_measuring_cord",
-            "keep_cord_straight": true
+            "keep_cord_straight": true,
+            "trail_from": "loc_indraprastha",
+            "trail_to": "loc_ip_royal_road",
+            "short_m": 130,
+            "trail_look": "boundary_peg"
           }
         }
       ],
@@ -356,7 +369,7 @@
           "target": "obj_peg_boy",
           "location": "loc_khandava_edge",
           "radius_m": 10,
-          "params": { "catch_m": 3, "lost_flag": "ch06.pegs_gone" }
+          "params": { "catch_m": 3, "lost_flag": "ch06.pegs_gone", "head_start_m": 28, "lose_distance_m": 100 }
         }
       ],
       "fail": [
@@ -376,6 +389,10 @@
     {
       "id": "dig_the_moat",
       "on_enter": [
+        {"do": "despawn", "id": "kshema"},
+        {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "guard", "location": "loc_ip_moat"},
+        {"do": "despawn", "id": "vishvaka"},
+        {"do": "spawn_npc", "id": "vishvaka", "npc": "npc_o_vishvaka", "model": "artisan", "location": "loc_ip_moat"},
         {
           "do": "spawn_prop",
           "id": "obj_earth_baskets",
@@ -389,15 +406,16 @@
           "type": "collect",
           "hud": {
             "key": "m.ch06_measuring_the_city.o.baskets",
-            "en": "Carry baskets of earth from the moat to the rampart (10).",
-            "hi": "खाई से परकोटे तक मिट्टी की टोकरियाँ ढोओ (10)।"
+            "en": "Carry earth from the moat to the new wall (4 baskets).",
+            "hi": "खाई की मिट्टी नई दीवार तक ले जाओ (4 टोकरियाँ)।"
           },
           "target": "obj_earth_baskets",
-          "count": 10,
+          "count": 4,
           "location": "loc_ip_moat",
           "params": {
             "carry_to": "loc_ip_moat",
-            "heavy": true
+            "heavy": true,
+            "start_at": "loc_ip_moat"
           }
         }
       ],
@@ -407,6 +425,8 @@
       "id": "the_quarrel",
       "checkpoint": true,
       "on_enter": [
+        {"do": "despawn", "id": "kshema"},
+        {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "guard", "location": "loc_khandava_edge"},
         {
           "do": "spawn_npc",
           "id": "nila",
@@ -439,7 +459,8 @@
             "hi": "वन के किनारे शोर। जाकर देखो।"
           },
           "location": "loc_khandava_edge",
-          "radius_m": 8
+          "radius_m": 8,
+          "params": {"cut_to_m": 120, "settle_s": 6}
         },
         {
           "id": "settle",
@@ -450,7 +471,8 @@
             "hi": "बसने वालों और निषादों का झगड़ा सुलझाओ।"
           },
           "params": {
-            "conversation": "c_quarrel"
+            "conversation": "c_quarrel",
+            "after": "to_edge"
           }
         }
       ],
@@ -464,6 +486,7 @@
     },
     {
       "id": "report",
+      "on_enter": [{"do": "despawn", "id": "kshema"}, {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "guard", "location": "loc_ip_moat"}],
       "objectives": [
         {
           "id": "back_to_vishvaka",
@@ -475,7 +498,8 @@
           },
           "target": "npc_o_vishvaka",
           "location": "loc_ip_moat",
-          "radius_m": 4
+          "radius_m": 4,
+          "params": {"cut_to_m": 80, "settle_s": 5}
         }
       ],
       "on_exit": [
@@ -675,7 +699,10 @@
             "key": "d.ch06_measuring_the_city.c_arrive.2",
             "en": "The ground is clean and the fire is lit. Mark it, and the city will stand.",
             "hi": "भूमि शुद्ध है और अग्नि प्रज्वलित है। चिह्न लगाओ, और नगर खड़ा होगा।"
-          }
+          },
+          "view": "dhaumya",
+          "view_m": 5,
+          "acts": [{"id": "dhaumya", "act": "pray_fire"}]
         },
         {
           "speaker": "npc_krishna",
@@ -684,7 +711,10 @@
             "key": "d.ch06_measuring_the_city.c_arrive.3",
             "en": "Walls to the clouds, a moat like the sea. Begin small, build true.",
             "hi": "समुद्र-सी खाई, विश्वक, और मेघों को छूती दीवारें। छोटे से आरंभ करो, पर पक्का बनाओ।"
-          }
+          },
+          "view": "krishna",
+          "view_m": 5,
+          "acts": [{"id": "krishna", "act": "point"}]
         },
         {
           "speaker": "npc_o_vishvaka",
