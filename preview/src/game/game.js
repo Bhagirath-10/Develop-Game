@@ -510,7 +510,7 @@ class Game {
       const loc = def && (def.trigger?.location ?? def.giver?.location); const l = loc && this.locs.get(loc);
       const place = l && l.name ? T(l.name) : '';
       hud.teaser({ head: `${hud.t('next_story')}${m.chapter ? ` · ${hud.t('chapter')} ${m.chapter}` : ''}`, title: this.text(m.title), line, letter: m.letter || def?.giver?.blip?.letter,
-        where: `${hud.t('next_go')} ${m.letter || ''}${place ? ' · ' + place : ''}` });
+        where: `${hud.t('next_go')} ${[m.letter, place].filter(Boolean).join(' · ')}` });       // (no letter: "Go to Field village", not "Go to  · Field village")
       audio.ui('objective');
     });
     cam.on('EventSpawned', (e) => {

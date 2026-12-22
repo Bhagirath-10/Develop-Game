@@ -60,7 +60,7 @@ const words = (s) => String(s || '').trim().split(/\s+/).filter(Boolean).length;
 export function oneLine(def, text, summary) {
   const s = summary != null ? summary : def && def.summary ? text(def.summary) : '';
   if (s && words(s) <= 14) return s;
-  const f = firstSentence(s); if (f && words(f) <= 14) return f;
+  const f = firstSentence(s); if (f && words(f) >= 3 && words(f) <= 14) return f;      // ("Deed scouting." says nothing to a player)
   const st = def && (def.stages || []).find((x) => x.id === def.start_stage);
   const o = st && (st.objectives || []).find((x) => !x.optional && x.hud);
   return o ? text(o.hud) : '';
