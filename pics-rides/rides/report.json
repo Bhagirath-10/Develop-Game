@@ -1,0 +1,364 @@
+{
+  "started": "2026-12-22T10:05:29.763Z",
+  "checks": [
+    {
+      "name": "page loaded",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "a world horse (pack horse) exists near the start, with its keeper",
+      "ok": true,
+      "detail": [
+        {
+          "id": "ride1",
+          "role": "tether",
+          "kind": "pack",
+          "dist": 11.4,
+          "speed": 0,
+          "taken": false,
+          "left": false,
+          "owner": {
+            "state": "hold",
+            "id": "rides_ride1",
+            "dist": 12.7,
+            "toHorse": 1.3,
+            "loaded": true,
+            "task": null,
+            "said": null
+          }
+        },
+        {
+          "id": "ride2",
+          "role": "cart",
+          "kind": "cart",
+          "dist": 69.3,
+          "speed": 0.5,
+          "taken": false,
+          "left": false,
+          "owner": {
+            "state": "drive",
+            "id": "rides_ride2",
+            "dist": 69.3,
+            "toHorse": 0.1,
+            "loaded": false,
+            "task": null,
+            "said": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "few world mounts near the hero (the cap)",
+      "ok": true,
+      "detail": {
+        "n": 2,
+        "max": 3
+      }
+    },
+    {
+      "name": "the context button offers \"Take the horse\"",
+      "ok": true,
+      "detail": {
+        "context": "take_horse"
+      }
+    },
+    {
+      "name": "the prompt says \"Take horse\"",
+      "ok": true,
+      "detail": "E Take horse"
+    },
+    {
+      "name": "F takes the horse: he is in its saddle",
+      "ok": true,
+      "detail": {
+        "mount": {
+          "riding": true,
+          "driving": false,
+          "gait": 0,
+          "horse": {
+            "state": "ridden",
+            "dist": 0,
+            "speed": 0,
+            "stamina": 100
+          },
+          "chariot": null
+        },
+        "taken": "ride1"
+      }
+    },
+    {
+      "name": "a Crime { kind: horse_theft } is emitted, seen (the keeper was there)",
+      "ok": true,
+      "detail": [
+        {
+          "kind": "horse_theft",
+          "victimId": "mission:rides_ride1",
+          "witnessed": true,
+          "vehicle": "horse"
+        }
+      ]
+    },
+    {
+      "name": "the keeper is pulled down and shouts",
+      "ok": true,
+      "detail": {
+        "owner": {
+          "state": "shoved",
+          "id": "rides_ride1",
+          "dist": 1.5,
+          "toHorse": 1.5,
+          "loaded": true,
+          "task": null,
+          "said": "Thief! My horse!"
+        },
+        "line": "Thief! My horse!"
+      }
+    },
+    {
+      "name": "Dharma goes down for the theft",
+      "ok": true,
+      "detail": {
+        "before": 0,
+        "after": -5
+      }
+    },
+    {
+      "name": "the taken horse moves much faster than walking",
+      "ok": true,
+      "detail": {
+        "speed": 4.5,
+        "walk": 1.39,
+        "gait": 3
+      }
+    },
+    {
+      "name": "a pack horse is slower than the hero's own horse (its canter under 7.2 m/s)",
+      "ok": true,
+      "detail": {
+        "speed": 4.5
+      }
+    },
+    {
+      "name": "dismount: the taken horse stays where it was left, his own horse slot is his again",
+      "ok": true,
+      "detail": {
+        "left": {
+          "id": "ride1",
+          "role": "tether",
+          "kind": "pack",
+          "dist": 1.1,
+          "speed": 0,
+          "taken": false,
+          "left": true,
+          "owner": {
+            "state": "fetch",
+            "id": "rides_ride1",
+            "dist": 12.2,
+            "toHorse": 12.1,
+            "loaded": true,
+            "task": "walk_to",
+            "said": "Bring back my horse!"
+          }
+        },
+        "mount": {
+          "riding": false,
+          "driving": false,
+          "gait": 0,
+          "horse": null,
+          "chariot": null
+        }
+      }
+    },
+    {
+      "name": "the owner walks to the left horse (or has it back)",
+      "ok": true,
+      "detail": {
+        "id": "ride1",
+        "role": "tether",
+        "kind": "pack",
+        "dist": 1.1,
+        "speed": 0,
+        "taken": false,
+        "left": true,
+        "owner": {
+          "state": "fetch",
+          "id": "rides_ride1",
+          "dist": 12.2,
+          "toHorse": 12.1,
+          "loaded": true,
+          "task": "walk_to",
+          "said": "Bring back my horse!"
+        }
+      }
+    },
+    {
+      "name": "his own horse still comes to the whistle",
+      "ok": true,
+      "detail": {
+        "riding": false,
+        "driving": false,
+        "gait": 0,
+        "horse": {
+          "state": "waiting",
+          "dist": 1.8,
+          "speed": 0,
+          "stamina": 100
+        },
+        "chariot": null
+      }
+    },
+    {
+      "name": "by his own horse the context is Mount (not take)",
+      "ok": true,
+      "detail": {
+        "context": "mount"
+      }
+    },
+    {
+      "name": "he rides his own horse again",
+      "ok": true,
+      "detail": {
+        "riding": true,
+        "driving": false,
+        "gait": 0,
+        "horse": {
+          "state": "ridden",
+          "dist": 0,
+          "speed": 0,
+          "stamina": 100
+        },
+        "chariot": null
+      }
+    },
+    {
+      "name": "a carter and his bullock cart",
+      "ok": true,
+      "detail": "ride4"
+    },
+    {
+      "name": "the context button offers \"Take the cart\"",
+      "ok": true,
+      "detail": {
+        "context": "take_cart"
+      }
+    },
+    {
+      "name": "the carter halts for the hero beside his cart",
+      "ok": true,
+      "detail": {
+        "id": "ride4",
+        "role": "cart",
+        "kind": "cart",
+        "dist": 1.8,
+        "speed": 0,
+        "taken": false,
+        "left": false,
+        "owner": {
+          "state": "drive",
+          "id": "rides_ride4",
+          "dist": 1.8,
+          "toHorse": 0.1,
+          "loaded": true,
+          "task": null,
+          "said": "Out of the way!"
+        }
+      }
+    },
+    {
+      "name": "taking the cart: a theft (vehicle cart), the carter pulled down",
+      "ok": true,
+      "detail": [
+        {
+          "kind": "horse_theft",
+          "victimId": "mission:rides_ride1",
+          "witnessed": true,
+          "vehicle": "horse"
+        },
+        {
+          "kind": "theft",
+          "victimId": "mission:rides_ride4",
+          "witnessed": true,
+          "vehicle": "cart"
+        }
+      ]
+    },
+    {
+      "name": "the cart is slow (oxen: under 3 m/s at its fastest)",
+      "ok": true,
+      "detail": {
+        "state": "driven",
+        "dist": 0,
+        "speed": 1.8,
+        "vehicle": "cart"
+      }
+    },
+    {
+      "name": "step down: the cart stays, his own chariot slot is his again",
+      "ok": true,
+      "detail": {
+        "riding": false,
+        "driving": false,
+        "gait": 0,
+        "horse": {
+          "state": "waiting",
+          "dist": 55.5,
+          "speed": 0,
+          "stamina": 100
+        },
+        "chariot": null
+      }
+    },
+    {
+      "name": "no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "errors": [],
+  "console": [],
+  "shots": [
+    {
+      "file": "out/rides/1_world_horse.png",
+      "note": "a pack horse at a tie post, its keeper beside it"
+    },
+    {
+      "file": "out/rides/2_taken.png",
+      "note": "the horse taken: the keeper pushed back, shouting"
+    },
+    {
+      "file": "out/rides/3_riding.png",
+      "note": "riding the stolen pack horse at a canter"
+    },
+    {
+      "file": "out/rides/4_cart.png",
+      "note": "a bullock cart and its carter on the road"
+    },
+    {
+      "file": "out/rides/5_cart_driven.png",
+      "note": "driving the stolen bullock cart"
+    }
+  ],
+  "perf": {
+    "start": {
+      "tier": "low",
+      "calls": 532
+    },
+    "end": {
+      "tier": "low",
+      "calls": 441
+    }
+  },
+  "log": [
+    "spawned ride1 tether 11 m",
+    "spawned ride2 cart 69 m",
+    "spawned ride3 rider 97 m",
+    "took ride1 (pack, owner pulled down, seen)",
+    "left ride1",
+    "reclaimed ride1",
+    "spawned ride4 cart 31 m",
+    "took ride4 (cart, owner pulled down, seen)",
+    "left ride4"
+  ],
+  "seconds": 745
+}

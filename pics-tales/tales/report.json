@@ -1,0 +1,474 @@
+{
+ "started": "2026-12-22T09:34:22.271Z",
+ "checks": [
+  {
+   "name": "page loaded with the suta and the job post",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "four tales, each with its side mission",
+   "ok": true,
+   "detail": [
+    {
+     "id": "nala",
+     "mission": "side_tale_half_cloth",
+     "place": "loc_lodging_lane_well",
+     "lines": 6,
+     "words": 12
+    },
+    {
+     "id": "savitri",
+     "mission": "side_tale_banyan_vow",
+     "place": "loc_pramana_banyan",
+     "lines": 6,
+     "words": 12
+    },
+    {
+     "id": "shakuntala",
+     "mission": "side_tale_garland_witness",
+     "place": "loc_sabha_hall_door",
+     "lines": 7,
+     "words": 12
+    },
+    {
+     "id": "churning",
+     "mission": "side_tale_churning_rope",
+     "place": "loc_hastina_steps",
+     "lines": 6,
+     "words": 12
+    }
+   ]
+  },
+  {
+   "name": "every tale line is 12 words or fewer",
+   "ok": true,
+   "detail": [
+    [
+     "nala",
+     12
+    ],
+    [
+     "savitri",
+     12
+    ],
+    [
+     "shakuntala",
+     12
+    ],
+    [
+     "churning",
+     12
+    ]
+   ]
+  },
+  {
+   "name": "the tale missions load, 5-8 minutes, with Hindi text",
+   "ok": true,
+   "detail": [
+    {
+     "id": "side_tale_half_cloth",
+     "est": 6,
+     "kind": "wanderer",
+     "hi": true
+    },
+    {
+     "id": "side_tale_banyan_vow",
+     "est": 6,
+     "kind": "wanderer",
+     "hi": true
+    },
+    {
+     "id": "side_tale_garland_witness",
+     "est": 6,
+     "kind": "wanderer",
+     "hi": true
+    },
+    {
+     "id": "side_tale_churning_rope",
+     "est": 5,
+     "kind": "wanderer",
+     "hi": true
+    }
+   ]
+  },
+  {
+   "name": "he keeps hours: steps in the morning, market at midday, sutas' quarter in the evening, nowhere at night",
+   "ok": true,
+   "detail": [
+    "loc_hastina_steps",
+    "loc_market_lane",
+    "loc_suta_quarter",
+    null
+   ]
+  },
+  {
+   "name": "the prompt says Listen",
+   "ok": true,
+   "detail": "Listen: Kirtiman"
+  },
+  {
+   "name": "the first tale is Nala's",
+   "ok": true,
+   "detail": {
+    "tale": "nala",
+    "line": 0,
+    "lines": 8
+   }
+  },
+  {
+   "name": "the tale was told in several short lines (12 words or fewer)",
+   "ok": true,
+   "detail": [
+    "Sit, friend. A suta's tale costs nothing.",
+    "Hear of Nala, king of Nishadha, best of horsemen.",
+    "A swan carried his name to Damayanti. She chose him over gods.",
+    "Then Kali got into his dice. Nala lost his kingdom.",
+    "In the forest he cut her one cloth in two, and left.",
+    "She sent a verse to every hall. A king's charioteer answered.",
+    "Bahuka the charioteer was Nala. He won it all back.",
+    "A woman at the lane well says that verse. Go to her."
+   ]
+  },
+  {
+   "name": "the tale is heard (flag set)",
+   "ok": true,
+   "detail": {
+    "hour": 13.145366666666687,
+    "spot": "loc_market_lane",
+    "person": true,
+    "offered": true,
+    "prompt": "Listen: Kirtiman",
+    "telling": null,
+    "subtitle": null,
+    "heard": [
+     "nala"
+    ],
+    "next": "savitri",
+    "blip": true,
+    "log": [
+     {
+      "t": "told",
+      "id": "nala"
+     }
+    ]
+   }
+  },
+  {
+   "name": "the tale mission opens after the tale",
+   "ok": true
+  },
+  {
+   "name": "the way mark goes to the one the tale named",
+   "ok": true,
+   "detail": {
+    "wp0": null,
+    "wp1": {
+     "x": 8.780545033765298,
+     "y": 9.21436495996373
+    }
+   }
+  },
+  {
+   "name": "the post prompt says Read",
+   "ok": true,
+   "detail": "Read: Job post"
+  },
+  {
+   "name": "both posts are on the map",
+   "ok": true,
+   "detail": [
+    {
+     "id": "post:gate",
+     "kind": "post"
+    },
+    {
+     "id": "post:market",
+     "kind": "post"
+    }
+   ]
+  },
+  {
+   "name": "at most four rows at once",
+   "ok": true,
+   "detail": 4
+  },
+  {
+   "name": "every row has minutes and a house token",
+   "ok": true,
+   "detail": [
+    {
+     "id": "side_tale_half_cloth",
+     "kind": "tale",
+     "title": "The Half Cloth",
+     "min": 6,
+     "pay": "1",
+     "xp": 60,
+     "house": "suta"
+    },
+    {
+     "id": "act:courier",
+     "kind": "job",
+     "title": "Palace courier",
+     "min": 3,
+     "pay": "1-3",
+     "house": "kuru"
+    },
+    {
+     "id": "act:malla",
+     "kind": "job",
+     "title": "Wrestling bout",
+     "min": 2,
+     "pay": "2+",
+     "house": "kuru"
+    },
+    {
+     "id": "act:archery",
+     "kind": "job",
+     "title": "Archery contest",
+     "min": 2,
+     "pay": "2+",
+     "house": "kuru"
+    }
+   ]
+  },
+  {
+   "name": "the tale's mission is on the post, first, with its minutes",
+   "ok": true,
+   "detail": {
+    "id": "side_tale_half_cloth",
+    "kind": "tale",
+    "title": "The Half Cloth",
+    "min": 6,
+    "pay": "1",
+    "xp": 60,
+    "house": "suta"
+   }
+  },
+  {
+   "name": "side jobs are listed with their pay",
+   "ok": true,
+   "detail": {
+    "all": 7,
+    "rows": [
+     {
+      "id": "side_tale_half_cloth",
+      "kind": "tale",
+      "title": "The Half Cloth",
+      "min": 6,
+      "pay": "1",
+      "xp": 60,
+      "house": "suta"
+     },
+     {
+      "id": "act:courier",
+      "kind": "job",
+      "title": "Palace courier",
+      "min": 3,
+      "pay": "1-3",
+      "house": "kuru"
+     },
+     {
+      "id": "act:malla",
+      "kind": "job",
+      "title": "Wrestling bout",
+      "min": 2,
+      "pay": "2+",
+      "house": "kuru"
+     },
+     {
+      "id": "act:archery",
+      "kind": "job",
+      "title": "Archery contest",
+      "min": 2,
+      "pay": "2+",
+      "house": "kuru"
+     }
+    ]
+   }
+  },
+  {
+   "name": "the post shows four house tokens and \"About N min\"",
+   "ok": true,
+   "detail": {
+    "rows": 4,
+    "tokens": 4,
+    "text": "WORK ON THE POST\nClose\nK\n0\nS\n0\nN\n0\nT\n0\nS\nTALE · SUTAS\nThe Half Cloth\nAbout 6 min\n1 nishka\nK\nJOB · KURU COURT\nPalace courier\nAbout 3 min\n1-3 nishka\nK\nJOB · KURU COURT\nWrestling bout\nAbout 2 min\n2+ nishka\nK\nJOB · KURU COURT\nArchery contest\nAbout 2 min\n2+ nishka\nMore · 1/2"
+   }
+  },
+  {
+   "name": "More shows the next rows",
+   "ok": true,
+   "detail": [
+    {
+     "id": "act:race",
+     "kind": "job",
+     "title": "Horse race",
+     "min": 3,
+     "pay": "3+",
+     "house": "suta"
+    },
+    {
+     "id": "side_job_navika",
+     "kind": "side",
+     "title": "Navika: Three Loads Across",
+     "min": 8,
+     "pay": null,
+     "xp": 35,
+     "house": "nishada"
+    },
+    {
+     "id": "act:bounty",
+     "kind": "job",
+     "title": "Bandit bounty",
+     "min": 5,
+     "pay": "4-8",
+     "house": "kuru"
+    }
+   ]
+  },
+  {
+   "name": "the post in Hindi",
+   "ok": true,
+   "detail": "स्तंभ पर काम\nबंद करो\nकु\n0\nसू\n0\nनि\n0\nमं\n0\nसू\nकथा · सूत\nआधा वस्त्र\nलगभग 6 मिनट\n1 निष्क\nकु\nकाम · कुरु सभा\nराजमहल का दूत\nलगभ"
+  },
+  {
+   "name": "the row sets the way mark at its place",
+   "ok": true,
+   "detail": {
+    "picked": {
+     "id": "side_tale_half_cloth",
+     "km": {
+      "x": 8.780545033765298,
+      "y": 9.21436495996373
+     }
+    },
+    "wp2": {
+     "x": 8.780545033765298,
+     "y": 9.21436495996373
+    }
+   }
+  },
+  {
+   "name": "on a phone the post fits the screen with rows of 44 px or more",
+   "ok": true,
+   "detail": {
+    "top": 40,
+    "bottom": 342,
+    "left": 192,
+    "right": 652,
+    "w": 844,
+    "h": 390,
+    "minRow": 44
+   }
+  },
+  {
+   "name": "a click on a row marks it",
+   "ok": true,
+   "detail": {
+    "id": "act:bounty",
+    "km": {
+     "x": 8.3,
+     "y": 9.5
+    }
+   }
+  },
+  {
+   "name": "offered with a Start prompt",
+   "ok": true,
+   "detail": {
+    "offered": "side_tale_half_cloth"
+   }
+  },
+  {
+   "name": "side_tale_half_cloth passes with the autopilot",
+   "ok": true,
+   "detail": {
+    "status": "passed",
+    "stage": "home",
+    "why": "skipping null",
+    "fails": [],
+    "choices": [
+     "c_groom: bring"
+    ],
+    "sim_s": 346
+   }
+  },
+  {
+   "name": "a side job done gives a token of its house",
+   "ok": true,
+   "detail": {
+    "house": "suta",
+    "tok0": {
+     "kuru": 0,
+     "suta": 0,
+     "nishada": 0,
+     "temple": 0
+    },
+    "tok1": {
+     "kuru": 0,
+     "suta": 1,
+     "nishada": 0,
+     "temple": 0
+    }
+   }
+  },
+  {
+   "name": "no page errors",
+   "ok": true
+  }
+ ],
+ "errors": [],
+ "console": [],
+ "shots": [
+  {
+   "file": "out/tales/1_suta_morning.png",
+   "note": "the suta at the river steps in the morning, Listen"
+  },
+  {
+   "file": "out/tales/2_tale_told.png",
+   "note": "a line of the tale of Nala"
+  },
+  {
+   "file": "out/tales/3_job_post.png",
+   "note": "the job post at the market: side work with minutes, pay and house tokens"
+  },
+  {
+   "file": "out/tales/3b_job_post_hi.png",
+   "note": "the job post in Hindi"
+  },
+  {
+   "file": "out/tales/4_gate_post.png",
+   "note": "the job post at the west gate"
+  },
+  {
+   "file": "out/tales/4b_gate_post_phone.png",
+   "note": "the job post on a phone in landscape"
+  },
+  {
+   "file": "out/tales/5_offer.png",
+   "note": "side_tale_half_cloth: offered at its giver"
+  },
+  {
+   "file": "out/tales/6_passed.png",
+   "note": "side_tale_half_cloth: passed"
+  }
+ ],
+ "autopilot": {
+  "status": "passed",
+  "stages": [
+   "meet",
+   "dice",
+   "stables",
+   "walk_home",
+   "home"
+  ],
+  "choices": [
+   "c_groom: bring"
+  ],
+  "sim_s": 346,
+  "notes": {}
+ },
+ "passed": 27,
+ "failed": 0
+}

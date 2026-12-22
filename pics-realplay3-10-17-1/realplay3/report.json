@@ -1,0 +1,1822 @@
+{
+  "started": "2026-12-22T09:40:11.127Z",
+  "checks": [
+    {
+      "name": "later: a long line of speech is shown in pages of 13 words or less, every word kept",
+      "ok": true,
+      "detail": [
+        [
+          "Eat. Then eat again. Nobody fights well on an empty belly,",
+          "and nobody knows when the next meal is."
+        ],
+        [
+          "Standing guard at the door of the hall, the Sainik hears Krishna's counsel:",
+          "before any rajasuya, Jarasandha of Magadha and his",
+          "eighty-six captive kings must be dealt with."
+        ],
+        [
+          "आज रात अपने स्वामी के रथ के पास सोना।",
+          "कोई पट्टा काट सकता है और फिर हम",
+          "सब हार जाएँगे इस दौड़ में कल सुबह।"
+        ]
+      ]
+    },
+    {
+      "name": "later: Kirti opens from the Journey and fits",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "later: Kirti's story list fits",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "long": []
+      }
+    },
+    {
+      "name": "later: Kirti's people list fits",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "long": []
+      }
+    },
+    {
+      "name": "later: Kirti's stones list fits",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "long": []
+      }
+    },
+    {
+      "name": "later: a blow seen: a witness runs for the watch, and the screen says so",
+      "ok": true,
+      "detail": {
+        "who": "Bhishma",
+        "runners": [
+          {
+            "id": 1,
+            "name": "Bhanu",
+            "kind": "strike_person",
+            "state": "run",
+            "how": null,
+            "actor": "walker",
+            "dist": 12,
+            "left": 31.8,
+            "mark": true,
+            "blip": true,
+            "post": true,
+            "mode": "report"
+          }
+        ],
+        "said": [
+          "Catch him before he gets there",
+          "A witness runs to the guards!"
+        ],
+        "level": 0,
+        "chase": {
+          "ch": {
+            "d0": 30.35075319856358,
+            "d": 39.061727183837505
+          },
+          "parley": null,
+          "level": 1,
+          "runners": []
+        }
+      }
+    },
+    {
+      "name": "later: no page errors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "later: the chapters screen fits (chapter 10; nothing cut or off the screen)",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "later: chapter 10 has its Play button (its save is kept)",
+      "ok": true
+    },
+    {
+      "name": "later ch10: the story's next mission is ch10_the_road_to_exile",
+      "ok": true,
+      "detail": {
+        "next": "ch10_the_road_to_exile",
+        "chapter": 10
+      }
+    },
+    {
+      "name": "later ch10: a chapter loads with the hero on foot (not on the chariot of the last mission)",
+      "ok": true,
+      "detail": "Go there"
+    },
+    {
+      "name": "later ch10: back in the chapter, far from the mission, the context button offers Travel (none when it is near)",
+      "ok": true,
+      "detail": {
+        "word": "Go there",
+        "near": false,
+        "waited_s": 0,
+        "hud": {
+          "objective": null,
+          "prompt": "Go there",
+          "chapter": null
+        }
+      }
+    },
+    {
+      "name": "later ch10: at the marker the context button offers the mission",
+      "ok": true,
+      "detail": {
+        "word": "Start",
+        "walk": {
+          "d0": 7.499999999999944,
+          "d": 2.9594260000016472
+        }
+      }
+    },
+    {
+      "name": "later ch10: ch10_the_road_to_exile is played to its end",
+      "ok": true,
+      "detail": {
+        "status": "passed",
+        "why": "skipping null",
+        "stage": "the_oath",
+        "seen": [
+          "the_walk",
+          "the_gate"
+        ],
+        "fails": []
+      }
+    },
+    {
+      "name": "later ch10: the Start at the story marker starts the story mission (not a side job on the same spot)",
+      "ok": true,
+      "detail": {
+        "def": "ch10_the_road_to_exile",
+        "last": "ch10_the_road_to_exile"
+      }
+    },
+    {
+      "name": "later ch10: the great choice is staged (\"This choice is remembered\")",
+      "ok": true,
+      "detail": [
+        {
+          "big": false,
+          "title": null,
+          "rows": [
+            "(Catch his wrist.) Not today, uncle. Today they walk out in peace. Let the man on the balcony shame himself.",
+            "(Look the other way.)"
+          ]
+        },
+        {
+          "big": true,
+          "title": "This choice is remembered",
+          "rows": [
+            "I go with the Pandavas into the forest.",
+            "I stay. I serve the Kuru court."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "later ch10: an answer list fits (no cut, no overlap, short lines)",
+      "ok": true,
+      "detail": {
+        "cam": {
+          "ang": "none",
+          "cine": false,
+          "cam": [
+            1076.62,
+            6.35,
+            -271.1
+          ],
+          "head": [
+            1077.31,
+            6.3,
+            -270.78
+          ],
+          "dist": 0.76,
+          "los": true,
+          "roof": 0,
+          "loc": "the_walk",
+          "moved": [
+            "loc_maids_hall"
+          ]
+        },
+        "title": null,
+        "big": false,
+        "rows": [
+          "(Catch his wrist.) Not today, uncle. Today they walk out in peace. Let the man on the balcony shame himself.",
+          "(Look the other way.)"
+        ],
+        "audit": {
+          "cut": [],
+          "overlap": [],
+          "long": [
+            "14 words: A potter has a stone in his hand and his eyes on the balcony.",
+            "20 words: (Catch his wrist.) Not today, uncle. Today they walk out in peace. Let the man on the balc"
+          ],
+          "off": []
+        }
+      }
+    },
+    {
+      "name": "later ch10: an answer list fits (no cut, no overlap, short lines)",
+      "ok": true,
+      "detail": {
+        "cam": {
+          "ang": 0.9,
+          "cine": false,
+          "cam": [
+            302.68,
+            5.79,
+            -898.28
+          ],
+          "head": [
+            301.8,
+            5.77,
+            -899.56
+          ],
+          "dist": 1.56,
+          "los": true,
+          "roof": 0,
+          "loc": "the_choice",
+          "moved": [
+            "loc_maids_hall"
+          ]
+        },
+        "title": "This choice is remembered",
+        "big": true,
+        "rows": [
+          "I go with the Pandavas into the forest.",
+          "I stay. I serve the Kuru court."
+        ],
+        "audit": {
+          "cut": [],
+          "overlap": [],
+          "long": [
+            "13 words: I marched with you to Kampilya when you could barely hold a spear."
+          ],
+          "off": []
+        }
+      }
+    },
+    {
+      "name": "later ch10: the Mission complete card fits",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": []
+      }
+    },
+    {
+      "name": "later: the chapters screen fits (chapter 17; nothing cut or off the screen)",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "later: chapter 17 has its Play button (its save is kept)",
+      "ok": true
+    },
+    {
+      "name": "later ch17: the story's next mission is ch17_the_guest_by_night",
+      "ok": true,
+      "detail": {
+        "next": "ch17_the_guest_by_night",
+        "chapter": 17
+      }
+    },
+    {
+      "name": "later ch17: a chapter loads with the hero on foot (not on the chariot of the last mission)",
+      "ok": true,
+      "detail": "Go there"
+    },
+    {
+      "name": "later ch17: back in the chapter, far from the mission, the context button offers Travel (none when it is near)",
+      "ok": true,
+      "detail": {
+        "word": "Go there",
+        "near": false,
+        "waited_s": 0,
+        "hud": {
+          "objective": null,
+          "prompt": "Go there",
+          "chapter": "Chapter 11The Forest YearsVana ParvaGandharvas capture Duryodhana on the cattle expedition. Jayadratha abducts Draupadi and is caught."
+        }
+      }
+    },
+    {
+      "name": "later ch17: at the marker the context button offers the mission",
+      "ok": true,
+      "detail": {
+        "word": "Start",
+        "walk": {
+          "d0": 6.172385516220788,
+          "d": 2.6333703322553204
+        }
+      }
+    },
+    {
+      "name": "later ch17: ch17_the_guest_by_night is played to its end",
+      "ok": true,
+      "detail": {
+        "status": "passed",
+        "why": "skipping c_vidura",
+        "stage": "report",
+        "seen": [
+          "lamps",
+          "the_guest",
+          "the_stables",
+          "the_streets",
+          "report"
+        ],
+        "fails": []
+      }
+    },
+    {
+      "name": "later ch17: the Start at the story marker starts the story mission (not a side job on the same spot)",
+      "ok": true,
+      "detail": {
+        "def": "ch17_the_guest_by_night",
+        "last": "ch17_the_guest_by_night"
+      }
+    },
+    {
+      "name": "later ch17: an answer list fits (no cut, no overlap, short lines)",
+      "ok": true,
+      "detail": {
+        "cam": {
+          "ang": "none",
+          "cine": false,
+          "cam": [
+            1245.11,
+            8.37,
+            -257.55
+          ],
+          "head": [
+            1247.98,
+            7.33,
+            -254.66
+          ],
+          "dist": 4.2,
+          "los": true,
+          "roof": 0,
+          "loc": "the_streets",
+          "moved": [
+            "loc_maids_hall",
+            "loc_suta_quarter",
+            "loc_royal_stables"
+          ]
+        },
+        "title": null,
+        "big": false,
+        "rows": [
+          "Vidura, the king's minister, orders the gate open for his guest.",
+          "Look who sits in the chariot. Do you want to be the man who kept him in?"
+        ],
+        "audit": {
+          "cut": [],
+          "overlap": [],
+          "long": [
+            "17 words: Look who sits in the chariot. Do you want to be the man who kept him in?"
+          ],
+          "off": []
+        }
+      }
+    },
+    {
+      "name": "later ch17: an answer list fits (no cut, no overlap, short lines)",
+      "ok": true,
+      "detail": {
+        "cam": {
+          "ang": "none",
+          "cine": false,
+          "cam": [
+            1086.18,
+            7.72,
+            -267.08
+          ],
+          "head": [
+            1082.12,
+            6.7,
+            -266.88
+          ],
+          "dist": 4.19,
+          "los": true,
+          "roof": 7.82,
+          "loc": "report",
+          "moved": [
+            "loc_maids_hall",
+            "loc_suta_quarter",
+            "loc_royal_stables"
+          ]
+        },
+        "title": null,
+        "big": false,
+        "rows": [
+          "All of it. He is the king, and it is his nephews and his teacher's son.",
+          "Let him have one night without a new grief. Tell him in the morning."
+        ],
+        "audit": {
+          "cut": [],
+          "overlap": [],
+          "long": [
+            "16 words: All of it. He is the king, and it is his nephews and his teacher's son.",
+            "14 words: Let him have one night without a new grief. Tell him in the morning."
+          ],
+          "off": []
+        }
+      }
+    },
+    {
+      "name": "later ch17: the Mission complete card fits",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": []
+      }
+    },
+    {
+      "name": "later: the credits fit the phone",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": []
+      }
+    },
+    {
+      "name": "later: Keep playing brings the world after the war, with a line that says so",
+      "ok": true,
+      "detail": {
+        "chapter": "HastinapuraAfter the warEndings found 0 / 4",
+        "obj": null,
+        "next": "ch17_deed_night_raid_scout"
+      }
+    },
+    {
+      "name": "later: the HUD after the war has no overlap",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "name": "later_small: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/realplay3/later_01_journey.png",
+      "note": "the Journey later in the story",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 82
+      }
+    },
+    {
+      "file": "out/realplay3/later_02_kirti.png",
+      "note": "Kirti: the groups and the percent",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 62
+      }
+    },
+    {
+      "file": "out/realplay3/later_03_kirti_story.png",
+      "note": "Kirti: the story list",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 62
+      }
+    },
+    {
+      "file": "out/realplay3/later_04_kirti_people.png",
+      "note": "Kirti: the people list",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 68
+      }
+    },
+    {
+      "file": "out/realplay3/later_05_kirti_stones.png",
+      "note": "Kirti: the stones list",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 68
+      }
+    },
+    {
+      "file": "out/realplay3/later_06_witness_runs.png",
+      "note": "a witness runs for the watch (struck: Bhishma)",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/realplay3/later_07_witness_chase.png",
+      "note": "after the witness: caught or not",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/realplay3/later_small_01_title.png",
+      "note": "the title with a save: Continue, Menu, the player",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 9
+      }
+    },
+    {
+      "file": "out/realplay3/later_small_02_menu.png",
+      "note": "the main menu with saves: Continue first",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/realplay3/later_small_03_ch10_select.png",
+      "note": "Chapters: chapter 10 chosen",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "21 words: Shakuni plays for Duryodhana. Draupadi is dragged into the hall. The exile is set: twelve ",
+          "65 words: Duryodhana comes home from the rajasuya pale and sleepless, and his uncle takes him to the",
+          "54 words: Dhritarashtra has ordered a hall of a thousand pillars built for a friendly game of dice, ",
+          "72 words: Dhritarashtra's new hall is finished, and the blind king sends Vidura to Indraprastha to i",
+          "66 words: The Pandavas are guests in Hastinapura and Draupadi has been taken into the women's quarte",
+          "78 words: The game begins in the new hall and the Sainik keeps its door. Hold back the crowd that ga",
+          "79 words: Behind the gallery screen Vasanti has seen everything. Then, at midday, a jackal cries in ",
+          "72 words: The Pandavas are free and on the road home, and Duryodhana has talked his father into one ",
+          "77 words: The Pandavas leave Hastinapura in deerskins, with Draupadi's hair unbound and the priest D"
+        ],
+        "n": 88
+      }
+    },
+    {
+      "file": "out/realplay3/later_small_04_ch10_loading.png",
+      "note": "loading chapter 10",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [
+          "div.label.poi \"Wrestling bout\" x div.label.poi \"Armoury of the school\""
+        ],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/realplay3/later_small_05_ch10_back.png",
+      "note": "chapter 10 loaded: what a returning player sees",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/realplay3/later_small_06_ch10_travelled.png",
+      "note": "after Travel: by the mission",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/realplay3/later_small_07_ch10_marker.png",
+      "note": "at the marker: the start prompt",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/realplay3/later_small_08_ch10_card.png",
+      "note": "the mission start card",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/realplay3/later_small_09_ch10_talk.png",
+      "note": "the first talk: the line, the speaker",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/realplay3/later_small_10_ch10_choice1.png",
+      "note": "an answer to pick: (Catch his wrist.) Not today, uncle. Today they walk out in peace. Let the man on the balcony shame himself. | (Look the",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "14 words: A potter has a stone in his hand and his eyes on the balcony.",
+          "20 words: (Catch his wrist.) Not today, uncle. Today they walk out in peace. Let the man on the balc"
+        ],
+        "n": 22
+      }
+    },
+    {
+      "file": "out/realplay3/later_small_11_ch10_the_gate.png",
+      "note": "stage the_gate: The west gate.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: I marched with you to Kampilya when you could barely hold a spear."
+        ],
+        "n": 6
+      }
+    },
+    {
+      "file": "out/realplay3/later_small_12_ch10_choice2.png",
+      "note": "an answer to pick: I go with the Pandavas into the forest. | I stay. I serve the Kuru court.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: I marched with you to Kampilya when you could barely hold a spear."
+        ],
+        "n": 6
+      }
+    },
+    {
+      "file": "out/realplay3/later_small_13_ch10_done.png",
+      "note": "Mission complete",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/realplay3/later_small_14_ch10_after.png",
+      "note": "after the mission: the next goal",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/realplay3/later_small_15_ch17_select.png",
+      "note": "Chapters: chapter 17 chosen",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "25 words: Day 18, sunset. Karna is dead and the army is gone. Find Karna's last horses and drive the",
+          "22 words: Under the banyan an owl kills the sleeping crows. Drive Ashvatthama to the Pandava camp by",
+          "65 words: Hastinapura, the night after the last battle. The palace is full of widows. Krishna himsel",
+          "96 words: You walked home from the burning gate. Now the blind king goes out to the field of his dea",
+          "80 words: Morning after the night raid. Draupadi comes from Upaplavya and swears to sit without food",
+          "62 words: The women of both houses walk onto Kurukshetra to find their dead. Vyasa gives the blindfo",
+          "59 words: Yudhishthira orders every one of the dead burned with the rites, those with kin and those ",
+          "66 words: Yudhishthira orders the dead of both armies burned with honour, and Yuyutsu lets the sutas"
+        ],
+        "n": 94
+      }
+    },
+    {
+      "file": "out/realplay3/later_small_16_ch17_loading.png",
+      "note": "loading chapter 17",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/realplay3/later_small_17_ch17_back.png",
+      "note": "chapter 17 loaded: what a returning player sees",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/realplay3/later_small_18_ch17_travelled.png",
+      "note": "after Travel: by the mission",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/realplay3/later_small_19_ch17_marker.png",
+      "note": "at the marker: the start prompt",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/realplay3/later_small_20_ch17_card.png",
+      "note": "the mission start card",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: Sanjaya has come back from the field. The king has heard it all."
+        ],
+        "n": 7
+      }
+    },
+    {
+      "file": "out/realplay3/later_small_21_ch17_talk.png",
+      "note": "the first talk: the line, the speaker",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: Sanjaya has come back from the field. The king has heard it all."
+        ],
+        "n": 7
+      }
+    },
+    {
+      "file": "out/realplay3/later_small_22_ch17_the_guest.png",
+      "note": "stage the_guest: Lead Krishna through the corridors to the queen. Keep the lamp high.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/realplay3/later_small_23_ch17_the_stables.png",
+      "note": "stage the_stables: Run down the servants' stair to the royal stables.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "17 words: Look who sits in the chariot. Do you want to be the man who kept him in?"
+        ],
+        "n": 22
+      }
+    },
+    {
+      "file": "out/realplay3/later_small_24_ch17_choice1.png",
+      "note": "an answer to pick: Vidura, the king's minister, orders the gate open for his guest. | Look who sits in the chariot. Do you want to be the m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "17 words: Look who sits in the chariot. Do you want to be the man who kept him in?"
+        ],
+        "n": 22
+      }
+    },
+    {
+      "file": "out/realplay3/later_small_25_ch17_the_streets.png",
+      "note": "stage the_streets: Run ahead of the chariot with the torch to the west gate.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/realplay3/later_small_26_ch17_choice2.png",
+      "note": "an answer to pick: All of it. He is the king, and it is his nephews and his teacher's son. | Let him have one night without a new grief. Te",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "16 words: All of it. He is the king, and it is his nephews and his teacher's son.",
+          "14 words: Let him have one night without a new grief. Tell him in the morning."
+        ],
+        "n": 23
+      }
+    },
+    {
+      "file": "out/realplay3/later_small_27_ch17_report.png",
+      "note": "stage report: Go to Vidura's house.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/realplay3/later_small_28_ch17_done.png",
+      "note": "Mission complete",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/realplay3/later_small_29_ch17_after.png",
+      "note": "after the mission: the next goal",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/realplay3/later_small_30_guide_path.png",
+      "note": "the Guide set to path: how the way to the next mission is shown",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/realplay3/later_small_31_guide_wind.png",
+      "note": "the Guide set to wind: how the way to the next mission is shown",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/realplay3/later_small_32_guide_clues.png",
+      "note": "the Guide set to clues: how the way to the next mission is shown",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/realplay3/later_small_33_ending.png",
+      "note": "the ending: its first card",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "19 words: He became master of arms at the old school. He taught the boys to keep the rules, even uns"
+        ],
+        "n": 5
+      }
+    },
+    {
+      "file": "out/realplay3/later_small_34_credits.png",
+      "note": "the credits: endings found, the eve, Keep playing",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "24 words: Because at “The Guest by Night” you said: “All of it. He is the king, and it is his nephew",
+          "13 words: A game of the Mahabharata, still in the making. This is its preview.",
+          "13 words: After the Mahabharata of Vyasa. The hero and his friends are our own.",
+          "24 words: three.js (MIT) · postprocessing (zlib) · N8AO (ISC) · three-mesh-bvh (MIT) · esbuild (MIT)"
+        ],
+        "n": 32
+      }
+    },
+    {
+      "file": "out/realplay3/later_small_35_after_war.png",
+      "note": "Keep playing: the world after the war",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/realplay3/later_small_36_after_walk.png",
+      "note": "a walk after the war",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "later_01_journey.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 82
+    },
+    {
+      "file": "later_02_kirti.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 62
+    },
+    {
+      "file": "later_03_kirti_story.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 62
+    },
+    {
+      "file": "later_04_kirti_people.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 68
+    },
+    {
+      "file": "later_05_kirti_stones.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 68
+    },
+    {
+      "file": "later_06_witness_runs.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "later_07_witness_chase.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "later_small_01_title.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 9
+    },
+    {
+      "file": "later_small_02_menu.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "later_small_03_ch10_select.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "21 words: Shakuni plays for Duryodhana. Draupadi is dragged into the hall. The exile is set: twelve ",
+        "65 words: Duryodhana comes home from the rajasuya pale and sleepless, and his uncle takes him to the",
+        "54 words: Dhritarashtra has ordered a hall of a thousand pillars built for a friendly game of dice, ",
+        "72 words: Dhritarashtra's new hall is finished, and the blind king sends Vidura to Indraprastha to i",
+        "66 words: The Pandavas are guests in Hastinapura and Draupadi has been taken into the women's quarte",
+        "78 words: The game begins in the new hall and the Sainik keeps its door. Hold back the crowd that ga",
+        "79 words: Behind the gallery screen Vasanti has seen everything. Then, at midday, a jackal cries in ",
+        "72 words: The Pandavas are free and on the road home, and Duryodhana has talked his father into one ",
+        "77 words: The Pandavas leave Hastinapura in deerskins, with Draupadi's hair unbound and the priest D"
+      ],
+      "n": 88
+    },
+    {
+      "file": "later_small_04_ch10_loading.png",
+      "cut": [],
+      "off": [],
+      "overlap": [
+        "div.label.poi \"Wrestling bout\" x div.label.poi \"Armoury of the school\""
+      ],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "later_small_05_ch10_back.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "later_small_06_ch10_travelled.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "later_small_07_ch10_marker.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "later_small_08_ch10_card.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "later_small_09_ch10_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "later_small_10_ch10_choice1.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "14 words: A potter has a stone in his hand and his eyes on the balcony.",
+        "20 words: (Catch his wrist.) Not today, uncle. Today they walk out in peace. Let the man on the balc"
+      ],
+      "n": 22
+    },
+    {
+      "file": "later_small_11_ch10_the_gate.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: I marched with you to Kampilya when you could barely hold a spear."
+      ],
+      "n": 6
+    },
+    {
+      "file": "later_small_12_ch10_choice2.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: I marched with you to Kampilya when you could barely hold a spear."
+      ],
+      "n": 6
+    },
+    {
+      "file": "later_small_13_ch10_done.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "later_small_14_ch10_after.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "later_small_15_ch17_select.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "25 words: Day 18, sunset. Karna is dead and the army is gone. Find Karna's last horses and drive the",
+        "22 words: Under the banyan an owl kills the sleeping crows. Drive Ashvatthama to the Pandava camp by",
+        "65 words: Hastinapura, the night after the last battle. The palace is full of widows. Krishna himsel",
+        "96 words: You walked home from the burning gate. Now the blind king goes out to the field of his dea",
+        "80 words: Morning after the night raid. Draupadi comes from Upaplavya and swears to sit without food",
+        "62 words: The women of both houses walk onto Kurukshetra to find their dead. Vyasa gives the blindfo",
+        "59 words: Yudhishthira orders every one of the dead burned with the rites, those with kin and those ",
+        "66 words: Yudhishthira orders the dead of both armies burned with honour, and Yuyutsu lets the sutas"
+      ],
+      "n": 94
+    },
+    {
+      "file": "later_small_16_ch17_loading.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "later_small_17_ch17_back.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "later_small_18_ch17_travelled.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "later_small_19_ch17_marker.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "later_small_20_ch17_card.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: Sanjaya has come back from the field. The king has heard it all."
+      ],
+      "n": 7
+    },
+    {
+      "file": "later_small_21_ch17_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: Sanjaya has come back from the field. The king has heard it all."
+      ],
+      "n": 7
+    },
+    {
+      "file": "later_small_22_ch17_the_guest.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "later_small_23_ch17_the_stables.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "17 words: Look who sits in the chariot. Do you want to be the man who kept him in?"
+      ],
+      "n": 22
+    },
+    {
+      "file": "later_small_24_ch17_choice1.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "17 words: Look who sits in the chariot. Do you want to be the man who kept him in?"
+      ],
+      "n": 22
+    },
+    {
+      "file": "later_small_25_ch17_the_streets.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "later_small_26_ch17_choice2.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "16 words: All of it. He is the king, and it is his nephews and his teacher's son.",
+        "14 words: Let him have one night without a new grief. Tell him in the morning."
+      ],
+      "n": 23
+    },
+    {
+      "file": "later_small_27_ch17_report.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "later_small_28_ch17_done.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "later_small_29_ch17_after.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "later_small_30_guide_path.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "later_small_31_guide_wind.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "later_small_32_guide_clues.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "later_small_33_ending.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "19 words: He became master of arms at the old school. He taught the boys to keep the rules, even uns"
+      ],
+      "n": 5
+    },
+    {
+      "file": "later_small_34_credits.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "24 words: Because at “The Guest by Night” you said: “All of it. He is the king, and it is his nephew",
+        "13 words: A game of the Mahabharata, still in the making. This is its preview.",
+        "13 words: After the Mahabharata of Vyasa. The hero and his friends are our own.",
+        "24 words: three.js (MIT) · postprocessing (zlib) · N8AO (ISC) · three-mesh-bvh (MIT) · esbuild (MIT)"
+      ],
+      "n": 32
+    },
+    {
+      "file": "later_small_35_after_war.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "later_small_36_after_walk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    }
+  ],
+  "kirti": {
+    "pct": "3%",
+    "groups": [
+      "StoryThe great tale, chapter by chapter.0 of 172",
+      "Side jobsWork for the people of the land.0 of 32",
+      "Side talesOld stories told by the suta Kirtiman.0 of 4›",
+      "Star stonesTwenty-seven stars, the wives of the Moon.0 of 27›",
+      "Animals and high placesFollow the animals. Climb up high.0 of 7›",
+      "Mounts riddenEvery mount you have ridden.0 of 5›",
+      "WeaponsThe arms you have owned.5 of 7›",
+      "People metThe great ones you have met.0 of 27›",
+      "Rumours followedTalk of the town, followed up.0 of 7›",
+      "Gold medalsMissions won with every medal.0 of 167",
+      "Strange thingsThings seen, never explained.0 of 8›"
+    ]
+  },
+  "witness": {
+    "who": "Bhishma",
+    "runners": [
+      {
+        "id": 1,
+        "name": "Bhanu",
+        "kind": "strike_person",
+        "state": "run",
+        "how": null,
+        "actor": "walker",
+        "dist": 12,
+        "left": 31.8,
+        "mark": true,
+        "blip": true,
+        "post": true,
+        "mode": "report"
+      }
+    ],
+    "said": [
+      "Catch him before he gets there",
+      "A witness runs to the guards!"
+    ],
+    "level": 0,
+    "chase": {
+      "ch": {
+        "d0": 30.35075319856358,
+        "d": 39.061727183837505
+      },
+      "parley": null,
+      "level": 1,
+      "runners": []
+    }
+  },
+  "times": {
+    "chapter_10_load_s": 1.8,
+    "chapter_17_load_s": 15.5
+  },
+  "later": [
+    {
+      "id": "ch10_the_road_to_exile",
+      "chapter": 10,
+      "next": "ch10_the_road_to_exile",
+      "hud": {
+        "objective": null,
+        "prompt": "Go there",
+        "chapter": null
+      },
+      "loadedOn": "Go there",
+      "travelWord": "Go there",
+      "travelWaitS": 0,
+      "walk": {
+        "d0": 7.499999999999944,
+        "d": 2.9594260000016472
+      },
+      "startWord": "Start",
+      "card": null,
+      "firstLine": {
+        "speaker": "npc_kunti",
+        "text": "you have the strength of a good house."
+      },
+      "talkTaps": 14,
+      "seconds": 159,
+      "status": "passed",
+      "why": "skipping null",
+      "fails": [],
+      "stages": [
+        "the_walk",
+        "the_gate"
+      ],
+      "choices": [
+        {
+          "cam": {
+            "ang": "none",
+            "cine": false,
+            "cam": [
+              1076.62,
+              6.35,
+              -271.1
+            ],
+            "head": [
+              1077.31,
+              6.3,
+              -270.78
+            ],
+            "dist": 0.76,
+            "los": true,
+            "roof": 0,
+            "loc": "the_walk",
+            "moved": [
+              "loc_maids_hall"
+            ]
+          },
+          "title": null,
+          "big": false,
+          "rows": [
+            "(Catch his wrist.) Not today, uncle. Today they walk out in peace. Let the man on the balcony shame himself.",
+            "(Look the other way.)"
+          ],
+          "audit": {
+            "cut": [],
+            "overlap": [],
+            "long": [
+              "14 words: A potter has a stone in his hand and his eyes on the balcony.",
+              "20 words: (Catch his wrist.) Not today, uncle. Today they walk out in peace. Let the man on the balc"
+            ],
+            "off": []
+          }
+        },
+        {
+          "cam": {
+            "ang": 0.9,
+            "cine": false,
+            "cam": [
+              302.68,
+              5.79,
+              -898.28
+            ],
+            "head": [
+              301.8,
+              5.77,
+              -899.56
+            ],
+            "dist": 1.56,
+            "los": true,
+            "roof": 0,
+            "loc": "the_choice",
+            "moved": [
+              "loc_maids_hall"
+            ]
+          },
+          "title": "This choice is remembered",
+          "big": true,
+          "rows": [
+            "I go with the Pandavas into the forest.",
+            "I stay. I serve the Kuru court."
+          ],
+          "audit": {
+            "cut": [],
+            "overlap": [],
+            "long": [
+              "13 words: I marched with you to Kampilya when you could barely hold a spear."
+            ],
+            "off": []
+          }
+        }
+      ],
+      "simSeconds": 227,
+      "notes": {
+        "talk-direct": "talk: another person stood closer, the TalkedTo of E was sent for the wanted one"
+      },
+      "doneCard": "Mission completeThe Road to ExileGoldKeep the lane open without the crowd blocking it once.NewStop the stone before it leaves the potter's hand.New+25 Nishka+3 Dharma+500 XPChapter 108 / 8Chapter done · Story 49%Continue",
+      "after": {
+        "next": "ch11_shadow_on_the_forest_road_k",
+        "feed": []
+      }
+    },
+    {
+      "id": "ch17_the_guest_by_night",
+      "chapter": 17,
+      "next": "ch17_the_guest_by_night",
+      "hud": {
+        "objective": null,
+        "prompt": "Go there",
+        "chapter": "Chapter 11The Forest YearsVana ParvaGandharvas capture Duryodhana on the cattle expedition. Jayadratha abducts Draupadi and is caught."
+      },
+      "loadedOn": "Go there",
+      "travelWord": "Go there",
+      "travelWaitS": 0,
+      "walk": {
+        "d0": 6.172385516220788,
+        "d": 2.6333703322553204
+      },
+      "startWord": "Start",
+      "card": "Chapter 17 · The Night RaidThe Guest by NightHastinapura, the night after the last battle.About 11 min",
+      "firstLine": {
+        "speaker": "npc_o_sharada",
+        "text": "Sanjaya has come back from the field. The king has heard it all."
+      },
+      "talkTaps": 26,
+      "seconds": 268,
+      "status": "passed",
+      "why": "skipping c_vidura",
+      "fails": [],
+      "stages": [
+        "lamps",
+        "the_guest",
+        "the_stables",
+        "the_streets",
+        "report"
+      ],
+      "choices": [
+        {
+          "cam": {
+            "ang": "none",
+            "cine": false,
+            "cam": [
+              1245.11,
+              8.37,
+              -257.55
+            ],
+            "head": [
+              1247.98,
+              7.33,
+              -254.66
+            ],
+            "dist": 4.2,
+            "los": true,
+            "roof": 0,
+            "loc": "the_streets",
+            "moved": [
+              "loc_maids_hall",
+              "loc_suta_quarter",
+              "loc_royal_stables"
+            ]
+          },
+          "title": null,
+          "big": false,
+          "rows": [
+            "Vidura, the king's minister, orders the gate open for his guest.",
+            "Look who sits in the chariot. Do you want to be the man who kept him in?"
+          ],
+          "audit": {
+            "cut": [],
+            "overlap": [],
+            "long": [
+              "17 words: Look who sits in the chariot. Do you want to be the man who kept him in?"
+            ],
+            "off": []
+          }
+        },
+        {
+          "cam": {
+            "ang": "none",
+            "cine": false,
+            "cam": [
+              1086.18,
+              7.72,
+              -267.08
+            ],
+            "head": [
+              1082.12,
+              6.7,
+              -266.88
+            ],
+            "dist": 4.19,
+            "los": true,
+            "roof": 7.82,
+            "loc": "report",
+            "moved": [
+              "loc_maids_hall",
+              "loc_suta_quarter",
+              "loc_royal_stables"
+            ]
+          },
+          "title": null,
+          "big": false,
+          "rows": [
+            "All of it. He is the king, and it is his nephews and his teacher's son.",
+            "Let him have one night without a new grief. Tell him in the morning."
+          ],
+          "audit": {
+            "cut": [],
+            "overlap": [],
+            "long": [
+              "16 words: All of it. He is the king, and it is his nephews and his teacher's son.",
+              "14 words: Let him have one night without a new grief. Tell him in the morning."
+            ],
+            "off": []
+          }
+        }
+      ],
+      "simSeconds": 792,
+      "notes": {
+        "talk-direct": "talk: another person stood closer, the TalkedTo of E was sent for the wanted one"
+      },
+      "doneCard": "Mission completeThe Guest by NightSilverQuiet every woman in the corridor before the guest arrives.Have the chariot ready before Krishna reaches the stables.NewListen at the curtain without being noticed.New+6 Nishka+2 Dharma+500 XPChapter 173 / 11Story 89%ReplayContinue",
+      "after": {
+        "next": "ch17_deed_night_raid_scout",
+        "feed": []
+      }
+    }
+  ],
+  "guide_path": {
+    "radar": false,
+    "obj": null,
+    "body": "path"
+  },
+  "guide_wind": {
+    "radar": false,
+    "obj": null,
+    "body": "wind"
+  },
+  "guide_clues": {
+    "radar": false,
+    "obj": null,
+    "body": "clues"
+  },
+  "after": {
+    "chapter": "HastinapuraAfter the warEndings found 0 / 4",
+    "obj": null,
+    "next": "ch17_deed_night_raid_scout"
+  },
+  "passed": true,
+  "passes": 34,
+  "fails": 0,
+  "seconds": 3204
+}

@@ -1,0 +1,564 @@
+{
+ "started": "2026-12-22T10:01:57.605Z",
+ "checks": [
+  {
+   "name": "desk: page loaded",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "each job's spot (courier, archery, race, wrestling) is 11 m or more from every mission's place and blip (no two rings on one spot)",
+   "ok": true,
+   "detail": {
+    "bad": [],
+    "dist": {
+     "courier": {
+      "place": {
+       "d": 14,
+       "id": "side_courier_palace"
+      },
+      "blip": {
+       "d": 1000000000,
+       "id": null
+      }
+     },
+     "archery": {
+      "place": {
+       "d": 15.2,
+       "id": "side_act_archery_contest"
+      },
+      "blip": {
+       "d": 1000000000,
+       "id": null
+      }
+     },
+     "race": {
+      "place": {
+       "d": 14,
+       "id": "side_act_chariot_race"
+      },
+      "blip": {
+       "d": 1000000000,
+       "id": null
+      }
+     },
+     "malla": {
+      "place": {
+       "d": 22.6,
+       "id": "ch03_wheels_for_the_levy"
+      },
+      "blip": {
+       "d": 1000000000,
+       "id": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "on the courier job's spot the job is offered (E: its prompt), no mission with it",
+   "ok": true,
+   "detail": {
+    "offered": "courier",
+    "prompt": "Accept: Palace courier",
+    "mission": null
+   }
+  },
+  {
+   "name": "on the archery job's spot the job is offered (E: its prompt), no mission with it",
+   "ok": true,
+   "detail": {
+    "offered": "archery",
+    "prompt": "Bet: Archery contest",
+    "mission": null
+   }
+  },
+  {
+   "name": "at the palace gate (the chamberlain's side mission) the courier job is not offered",
+   "ok": true,
+   "detail": {
+    "offered": null,
+    "mission": null
+   }
+  },
+  {
+   "name": "a whistled horse stops at the hero's side (1.2 m or more to his side, not behind him; within reach to mount), turned his way",
+   "ok": true,
+   "detail": [
+    {
+     "waited": true,
+     "side": 1.8,
+     "ahead": -0.1,
+     "camDist": 4.2,
+     "turn": 0,
+     "dist": 1.8
+    },
+    {
+     "waited": true,
+     "side": 1.7,
+     "ahead": -0.1,
+     "camDist": 4.2,
+     "turn": 0,
+     "dist": 1.7
+    }
+   ]
+  },
+  {
+   "name": "a whistled horse does not stand at the camera (2 m or more from it)",
+   "ok": true,
+   "detail": [
+    4.2,
+    4.2
+   ]
+  },
+  {
+   "name": "a mission person and a walker put inside the waiting horse are pushed out of its body (0.6 m or more from its line)",
+   "ok": true,
+   "detail": {
+    "master": 0.72,
+    "walker": 0.72,
+    "riding": false
+   }
+  },
+  {
+   "name": "on horseback: a person put in the horse is pushed out too",
+   "ok": true,
+   "detail": {
+    "master": 0.72,
+    "walker": 0.72,
+    "riding": true
+   }
+  },
+  {
+   "name": "desktop: a low tree crown round the rider's head: the leaves on the line from the camera to his head are left out",
+   "ok": true,
+   "detail": {
+    "tree": {
+     "x": 700.1971068566193,
+     "z": -249.36944672395543,
+     "d": 37,
+     "low": 2.1,
+     "r": 2.1,
+     "drawn": true,
+     "k": 0.35,
+     "pitch": -0.35
+    },
+    "trees": [
+     [
+      2.1,
+      true,
+      37
+     ],
+     [
+      2.3,
+      false,
+      69
+     ],
+     [
+      2.3,
+      false,
+      69
+     ],
+     [
+      2.2,
+      false,
+      83
+     ]
+    ],
+    "sight": {
+     "cands": 17,
+     "camToHead": 4.83,
+     "on": true,
+     "hits": [
+      {
+       "what": "near_trees",
+       "at": 3.64,
+       "cut": true
+      },
+      {
+       "what": "near_trees",
+       "at": 3.67,
+       "cut": true
+      },
+      {
+       "what": "near_trees",
+       "at": 3.73,
+       "cut": true
+      },
+      {
+       "what": "near_trees",
+       "at": 3.83,
+       "cut": true
+      },
+      {
+       "what": "near_trees",
+       "at": 3.85,
+       "cut": true
+      },
+      {
+       "what": "near_trees",
+       "at": 3.87,
+       "cut": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "desktop: on horseback by a market stall, the awning on the line from the camera to his head is left out",
+   "ok": true,
+   "detail": {
+    "id": "healer",
+    "pitch": 0.3,
+    "cands": 21,
+    "camToHead": 2.99,
+    "on": true,
+    "hits": [
+     {
+      "what": "stall_healer",
+      "at": 1.99,
+      "cut": true
+     }
+    ]
+   }
+  },
+  {
+   "name": "an echo line (the man he spared) is said once: a subtitle, no bubble over him with the same words",
+   "ok": true,
+   "detail": {
+    "sub": "You could have killed me, and you did not.",
+    "subWords": 9,
+    "bubble": null,
+    "text": "You could have killed me, and you did not. Hear this: men wait for you near the arena. Go armed."
+   }
+  },
+  {
+   "name": "the echo subtitle shows 12 words at most at a time",
+   "ok": true,
+   "detail": {
+    "sub": "You could have killed me, and you did not.",
+    "words": 9
+   }
+  },
+  {
+   "name": "the rest of a long echo follows as its next line",
+   "ok": true,
+   "detail": {
+    "first": "You could have killed me, and you did not.",
+    "next": "Hear this: men wait for you near the arena. Go armed."
+   }
+  },
+  {
+   "name": "a person speaking in a bubble has no name tag under it",
+   "ok": true,
+   "detail": {
+    "tag": "none",
+    "bubble": "Namaskara. Be well."
+   }
+  },
+  {
+   "name": "the crier's lines as shown (every deed, English and Hindi, a rumour) are 12 words at most",
+   "ok": true,
+   "detail": {
+    "n": 178,
+    "max": 12,
+    "bad": []
+   }
+  },
+  {
+   "name": "the palace courier's lines (\"Listen well…\") are 12 words at most, in English and Hindi",
+   "ok": true,
+   "detail": {
+    "n": 14,
+    "bad": []
+   }
+  },
+  {
+   "name": "the stall prompt fits on one line (the keeper looking or not), 6 words or fewer (\"Trade: Healer · Hold: steal (watching you)\" wrapped)",
+   "ok": true,
+   "detail": [
+    {
+     "text": "F Trade: Food seller · Seen",
+     "lines": 1,
+     "h": 21,
+     "fs": 15,
+     "words": 5
+    },
+    {
+     "text": "F Trade: Food seller · Hold: steal",
+     "lines": 1,
+     "h": 21,
+     "fs": 15,
+     "words": 6
+    }
+   ]
+  },
+  {
+   "name": "a guard by a Crooked hero warns him within 3 s (game time) of his body loading, though a passer-by whispered first",
+   "ok": true,
+   "detail": {
+    "t0": {
+     "t": 51.74900000000043,
+     "tone": "feared",
+     "sus": 1.4500000000000002
+    },
+    "loaded": 55.298700000000146,
+    "got": {
+     "b": {
+      "who": "Dridha",
+      "text": "I know your face. Keep your hands where I can see them.",
+      "kind": "guard",
+      "t": 55
+     },
+     "barks": [
+      {
+       "who": "Bhanu",
+       "text": "(whispers) That is him. Do not look.",
+       "kind": "pass",
+       "tone": "feared",
+       "t": 53
+      },
+      {
+       "who": "Dridha",
+       "text": "I know your face. Keep your hands where I can see them.",
+       "kind": "guard",
+       "t": 55
+      }
+     ],
+     "t": 55.298700000000146
+    }
+   }
+  },
+  {
+   "name": "the man he struck (a walker) will not talk as the mission's same person either; someone else still talks",
+   "ok": true,
+   "detail": {
+    "walker": true,
+    "mission": true,
+    "other": false
+   }
+  },
+  {
+   "name": "in Hindi a person with no name of his own is named in Hindi (\"बूढ़ा कंचुकी\", not \"Old chamberlain\"); English stays \"Old chamberlain\"",
+   "ok": true,
+   "detail": {
+    "hi": [
+     "बूढ़ा कंचुकी",
+     "मुख्य नाविक",
+     "अश्वशाला लड़का",
+     "वैद्य"
+    ],
+    "en": "Old chamberlain"
+   }
+  },
+  {
+   "name": "a job's objective is written again at once when the language changes (Hindi, then English)",
+   "ok": true,
+   "detail": {
+    "en": "Take the letter to the river steps",
+    "hi": "पत्र गंगा घाट तक ले जाएँ",
+    "back": "Take the letter to the river steps"
+   }
+  },
+  {
+   "name": "in Hindi the words to say back are Hindi words",
+   "ok": true,
+   "detail": {
+    "words": [
+     "chamberlain",
+     "asks",
+     "head_boatman",
+     "twenty",
+     "boats",
+     "at",
+     "eastern_steps",
+     "before",
+     "dawn",
+     "king's_herds",
+     "cross"
+    ],
+    "buttons": [
+     "नावें",
+     "माँगते",
+     "कंचुकी"
+    ],
+    "text": "दोहराएँ दौर 1 / 11 …1. नावें2. माँगते3. कंचुकी"
+   }
+  },
+  {
+   "name": "a mission's objective is in the new language at once (the pause menu shows it before the next step)",
+   "ok": true,
+   "detail": {
+    "en": "Listen, then say the message back to the steward.",
+    "hi": "सुनो, फिर कारिंदे को संदेश दोहराकर सुनाओ।"
+   }
+  },
+  {
+   "name": "phone: page loaded",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "phone: a low tree crown round the rider's head: the leaves on the line from the camera to his head are left out",
+   "ok": true,
+   "detail": {
+    "tree": {
+     "x": 700.1971068566193,
+     "z": -249.36944672395543,
+     "d": 37,
+     "low": 2.1,
+     "r": 2.1,
+     "drawn": true,
+     "k": 0.35,
+     "pitch": -0.35
+    },
+    "trees": [
+     [
+      2.1,
+      true,
+      37
+     ],
+     [
+      2.3,
+      false,
+      69
+     ],
+     [
+      2.3,
+      false,
+      69
+     ],
+     [
+      2.2,
+      false,
+      83
+     ]
+    ],
+    "sight": {
+     "cands": 17,
+     "camToHead": 4.85,
+     "on": true,
+     "hits": [
+      {
+       "what": "near_trees",
+       "at": 3.66,
+       "cut": true
+      },
+      {
+       "what": "near_trees",
+       "at": 3.68,
+       "cut": true
+      },
+      {
+       "what": "near_trees",
+       "at": 3.75,
+       "cut": true
+      },
+      {
+       "what": "near_trees",
+       "at": 3.85,
+       "cut": true
+      },
+      {
+       "what": "near_trees",
+       "at": 3.86,
+       "cut": true
+      },
+      {
+       "what": "near_trees",
+       "at": 3.88,
+       "cut": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "phone: on horseback by a market stall, the awning on the line from the camera to his head is left out",
+   "ok": true,
+   "detail": {
+    "id": "healer",
+    "pitch": 0.3,
+    "cands": 21,
+    "camToHead": 3.12,
+    "on": true,
+    "hits": [
+     {
+      "what": "stall_healer",
+      "at": 2.1,
+      "cut": true
+     }
+    ]
+   }
+  },
+  {
+   "name": "phone: the title's Continue line shows a long mission title and the time whole (not \"… · 1…\")",
+   "ok": true,
+   "detail": {
+    "text": "Last time Chapter 1 · Archery Contest at the School Range · just now",
+    "cutX": false,
+    "cutY": false,
+    "agoIn": true,
+    "w": 382
+   }
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [
+  {
+   "file": "out/roamfix/desk_spot_courier.png",
+   "note": "the courier job's spot: one ring"
+  },
+  {
+   "file": "out/roamfix/desk_spot_archery.png",
+   "note": "the archery job's spot: one ring"
+  },
+  {
+   "file": "out/roamfix/desk_horse_side.png",
+   "note": "a whistled horse at the hero's side"
+  },
+  {
+   "file": "out/roamfix/desk_keepout_waiting.png",
+   "note": "the master and a walker beside the horse, not in it"
+  },
+  {
+   "file": "out/roamfix/desk_tree.png",
+   "note": "on horseback with the head in a low crown: the camera sees him"
+  },
+  {
+   "file": "out/roamfix/desk_awning.png",
+   "note": "on horseback at a stall, the camera under the awning: the awning between is left out"
+  },
+  {
+   "file": "out/roamfix/desk_bubble.png",
+   "note": "a talk answer in a bubble, no name tag under it"
+  },
+  {
+   "file": "out/roamfix/desk_stall_prompt.png",
+   "note": "the stall prompt on one line"
+  },
+  {
+   "file": "out/roamfix/desk_recite_hindi.png",
+   "note": "say it back, in Hindi"
+  },
+  {
+   "file": "out/roamfix/phone_tree.png",
+   "note": "on horseback with the head in a low crown: the camera sees him"
+  },
+  {
+   "file": "out/roamfix/phone_awning.png",
+   "note": "on horseback at a stall, the camera under the awning: the awning between is left out"
+  },
+  {
+   "file": "out/roamfix/phone_title.png",
+   "note": "the title with a long mission title on Continue"
+  }
+ ],
+ "errors": [],
+ "passes": 29,
+ "failed": false
+}

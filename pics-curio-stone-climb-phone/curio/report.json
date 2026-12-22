@@ -1,0 +1,380 @@
+{
+ "started": "2026-12-22T09:43:34.851Z",
+ "runs": {
+  "desktop": {
+   "checks": [
+    {
+     "name": "page loaded (first)",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "noon: no glint",
+     "ok": true,
+     "detail": 0
+    },
+    {
+     "name": "dusk: the stones glint",
+     "ok": true,
+     "detail": {
+      "g18": 0.8916117002228816,
+      "glint": 0.37
+     }
+    },
+    {
+     "name": "the hero's context action is \"take_stone\"",
+     "ok": true,
+     "detail": "take_stone"
+    },
+    {
+     "name": "taken with the context key: counted, kept in the flag, gone from the world",
+     "ok": true,
+     "detail": {
+      "n": {
+       "stones": 1,
+       "stones_max": 27,
+       "animals": 0,
+       "animals_max": 3,
+       "views": 0,
+       "views_max": 4,
+       "secret": false
+      },
+      "flag": "{\"ver\":1,\"s\":[3],\"g\":[],\"a\":{},\"up\":{},\"k\":{},\"c\":{},\"x\":0}"
+     }
+    },
+    {
+     "name": "a toast with its name and the count (\"Rohini · 1/27\")",
+     "ok": true,
+     "detail": [
+      "Rohini · 1/27"
+     ]
+    },
+    {
+     "name": "nine found: the first nine's gift (+2 nishka, 2 honey, 2 salves)",
+     "ok": true,
+     "detail": {
+      "before": {
+       "money": 0,
+       "honey": 1,
+       "paste": 1
+      },
+      "after": {
+       "money": 2,
+       "honey": 3,
+       "paste": 3
+      },
+      "g": [
+       0
+      ]
+     }
+    },
+    {
+     "name": "nine found: a feed line says so",
+     "ok": true,
+     "detail": [
+      "Ashlesha · 9/27",
+      "✦ The first nine stars: all found — The Ashvins heal. Honey and salve.",
+      "+2 nishka"
+     ]
+    },
+    {
+     "name": "in Hindi: \"मघा · 10/27\"",
+     "ok": true,
+     "detail": [
+      "+2 nishka",
+      "मघा · 10/27"
+     ]
+    },
+    {
+     "name": "climbed up v_west_gate: the hero stands on the top (11.3 m)",
+     "ok": true,
+     "detail": {
+      "y": 11.25,
+      "top": 11.254818239235135,
+      "base": 4.292923903465294
+     }
+    },
+    {
+     "name": "the view draws new rough circles (1-3), not pins",
+     "ok": true,
+     "detail": [
+      {
+       "id": "echo:rumour",
+       "kind": "rumour",
+       "area": 239,
+       "note": "a healing root?"
+      },
+      {
+       "id": "curio:a_dog",
+       "kind": "rumour",
+       "area": 70,
+       "note": "a stray dog?"
+      },
+      {
+       "id": "curio:a_crow",
+       "kind": "rumour",
+       "area": 70,
+       "note": "a white crow?"
+      },
+      {
+       "id": "curio:view:v_west_gate",
+       "kind": "view",
+       "area": 0,
+       "note": null
+      },
+      {
+       "id": "curio:view:v_ne_tower",
+       "kind": "view",
+       "area": 0,
+       "note": null
+      },
+      {
+       "id": "curio:view:v_sw_tower",
+       "kind": "view",
+       "area": 0,
+       "note": null
+      },
+      {
+       "id": "curio:view:v_varana_gate",
+       "kind": "view",
+       "area": 0,
+       "note": null
+      }
+     ]
+    },
+    {
+     "name": "the view marks the high places near on the map (kind view)",
+     "ok": true,
+     "detail": [
+      "echo:rumour",
+      "curio:a_dog",
+      "curio:a_crow",
+      "curio:view:v_west_gate",
+      "curio:view:v_ne_tower",
+      "curio:view:v_sw_tower",
+      "curio:view:v_varana_gate"
+     ]
+    },
+    {
+     "name": "the view feed line (\"You see far from here\")",
+     "ok": true,
+     "detail": [
+      "मघा · 10/27",
+      "? Rumour: a healing root?",
+      "◭ You see far from here — 3 new marks on the map"
+     ]
+    },
+    {
+     "name": "climbed: kept in the flag",
+     "ok": true,
+     "detail": {
+      "v_west_gate": 1
+     }
+    },
+    {
+     "name": "gone down: the hero is on the ground by the ladder",
+     "ok": true,
+     "detail": {
+      "y": 4.29,
+      "base": 4.292923903465294
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [
+    {
+     "file": "out/curio/desktop_stone_dusk.png",
+     "note": "a star stone by the well at dusk, its glint"
+    },
+    {
+     "file": "out/curio/desktop_ladder.png",
+     "note": "the ladder at the foot of the wall / tower"
+    },
+    {
+     "file": "out/curio/desktop_view_pan.png",
+     "note": "from the high place: the slow pan over the town"
+    },
+    {
+     "file": "out/curio/desktop_map_marks.png",
+     "note": "the map: rough circles from the high place, the high places"
+    }
+   ]
+  },
+  "phone": {
+   "checks": [
+    {
+     "name": "page loaded (first)",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "noon: no glint",
+     "ok": true,
+     "detail": 0
+    },
+    {
+     "name": "dusk: the stones glint",
+     "ok": true,
+     "detail": {
+      "g18": 0.9537213657747476,
+      "glint": 0.96
+     }
+    },
+    {
+     "name": "the hero's context action is \"take_stone\"",
+     "ok": true,
+     "detail": "take_stone"
+    },
+    {
+     "name": "taken with the context key: counted, kept in the flag, gone from the world",
+     "ok": true,
+     "detail": {
+      "n": {
+       "stones": 1,
+       "stones_max": 27,
+       "animals": 0,
+       "animals_max": 3,
+       "views": 0,
+       "views_max": 4,
+       "secret": false
+      },
+      "flag": "{\"ver\":1,\"s\":[3],\"g\":[],\"a\":{},\"up\":{},\"k\":{},\"c\":{},\"x\":0}"
+     }
+    },
+    {
+     "name": "a toast with its name and the count (\"Rohini · 1/27\")",
+     "ok": true,
+     "detail": [
+      "Rohini · 1/27"
+     ]
+    },
+    {
+     "name": "climbed up v_ne_tower: the hero stands on the top (17.8 m)",
+     "ok": true,
+     "detail": {
+      "y": 17.75,
+      "top": 17.751746781902067,
+      "base": 6.898174295425406
+     }
+    },
+    {
+     "name": "the view draws new rough circles (1-3), not pins",
+     "ok": true,
+     "detail": [
+      {
+       "id": "echo:rumour",
+       "kind": "rumour",
+       "area": 221,
+       "note": "a hermit's secret?"
+      },
+      {
+       "id": "curio:s14",
+       "kind": "rumour",
+       "area": 40,
+       "note": "a star stone?"
+      },
+      {
+       "id": "curio:s17",
+       "kind": "rumour",
+       "area": 40,
+       "note": "a star stone?"
+      },
+      {
+       "id": "curio:a_kingfisher",
+       "kind": "rumour",
+       "area": 70,
+       "note": "a kingfisher?"
+      },
+      {
+       "id": "curio:view:v_west_gate",
+       "kind": "view",
+       "area": 0,
+       "note": null
+      },
+      {
+       "id": "curio:view:v_ne_tower",
+       "kind": "view",
+       "area": 0,
+       "note": null
+      },
+      {
+       "id": "curio:view:v_sw_tower",
+       "kind": "view",
+       "area": 0,
+       "note": null
+      }
+     ]
+    },
+    {
+     "name": "the view marks the high places near on the map (kind view)",
+     "ok": true,
+     "detail": [
+      "echo:rumour",
+      "curio:s14",
+      "curio:s17",
+      "curio:a_kingfisher",
+      "curio:view:v_west_gate",
+      "curio:view:v_ne_tower",
+      "curio:view:v_sw_tower"
+     ]
+    },
+    {
+     "name": "the view feed line (\"You see far from here\")",
+     "ok": true,
+     "detail": [
+      "Rohini · 1/27",
+      "? Rumour: a hermit's secret?",
+      "◭ You see far from here — 4 new marks on the map"
+     ]
+    },
+    {
+     "name": "climbed: kept in the flag",
+     "ok": true,
+     "detail": {
+      "v_ne_tower": 1
+     }
+    },
+    {
+     "name": "gone down: the hero is on the ground by the ladder",
+     "ok": true,
+     "detail": {
+      "y": 6.9,
+      "base": 6.898174295425406
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [
+    {
+     "file": "out/curio/phone_stone_dusk.png",
+     "note": "a star stone by the well at dusk, its glint"
+    },
+    {
+     "file": "out/curio/phone_stone_take.png",
+     "note": "the context button says Take"
+    },
+    {
+     "file": "out/curio/phone_ladder.png",
+     "note": "the ladder at the foot of the wall / tower"
+    },
+    {
+     "file": "out/curio/phone_view_pan.png",
+     "note": "from the high place: the slow pan over the town"
+    }
+   ]
+  }
+ },
+ "finished": "2026-12-22T09:56:00.260Z"
+}

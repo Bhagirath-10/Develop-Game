@@ -1,0 +1,2188 @@
+{
+  "started": "2026-12-22T10:19:03.002Z",
+  "checks": [
+    {
+      "name": "later: a long line of speech is shown in pages of 13 words or less, every word kept",
+      "ok": true,
+      "detail": [
+        [
+          "Eat. Then eat again. Nobody fights well on an empty belly,",
+          "and nobody knows when the next meal is."
+        ],
+        [
+          "Standing guard at the door of the hall, the Sainik hears Krishna's counsel:",
+          "before any rajasuya, Jarasandha of Magadha and his",
+          "eighty-six captive kings must be dealt with."
+        ],
+        [
+          "आज रात अपने स्वामी के रथ के पास सोना।",
+          "कोई पट्टा काट सकता है और फिर हम",
+          "सब हार जाएँगे इस दौड़ में कल सुबह।"
+        ]
+      ]
+    },
+    {
+      "name": "later: the chapters screen fits (chapter 2; nothing cut or off the screen)",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "later: chapter 2 has its Play button (its save is kept)",
+      "ok": true
+    },
+    {
+      "name": "later ch02: the story's next mission is ch02_race_for_anga",
+      "ok": true,
+      "detail": {
+        "next": "ch02_race_for_anga",
+        "chapter": 2
+      }
+    },
+    {
+      "name": "later ch02: a chapter loads with the hero on foot (not on the chariot of the last mission)",
+      "ok": true,
+      "detail": "Go there"
+    },
+    {
+      "name": "later ch02: back in the chapter, far from the mission, the context button offers Travel (none when it is near)",
+      "ok": true,
+      "detail": {
+        "word": "Go there",
+        "near": false,
+        "waited_s": 0,
+        "hud": {
+          "objective": null,
+          "prompt": "Go there",
+          "chapter": null
+        }
+      }
+    },
+    {
+      "name": "later ch02: at the marker the context button offers the mission",
+      "ok": true,
+      "detail": {
+        "word": "Start",
+        "walk": {
+          "d0": 7.4999999999999405,
+          "d": 2.756324949862749
+        }
+      }
+    },
+    {
+      "name": "later ch02: the chariot moves on the stick and Faster (the mark comes nearer)",
+      "ok": true,
+      "detail": {
+        "first": {
+          "d": 513,
+          "gait": 4,
+          "speed": 10.7
+        },
+        "min": 15,
+        "driving": true
+      }
+    },
+    {
+      "name": "later ch02: ch02_race_for_anga is played to its end",
+      "ok": true,
+      "detail": {
+        "status": "passed",
+        "why": "talk_karna: talking to npc_karna",
+        "stage": "karna_word",
+        "seen": [
+          "intro",
+          "sneak_in",
+          "race"
+        ],
+        "fails": []
+      }
+    },
+    {
+      "name": "later ch02: the Start at the story marker starts the story mission (not a side job on the same spot)",
+      "ok": true,
+      "detail": {
+        "def": "ch02_race_for_anga",
+        "last": "ch02_race_for_anga"
+      }
+    },
+    {
+      "name": "later ch02: an answer list fits (no cut, no overlap, short lines)",
+      "ok": true,
+      "detail": {
+        "cam": {
+          "ang": 0.45,
+          "cine": false,
+          "cam": [
+            1253.37,
+            7.78,
+            -258.3
+          ],
+          "head": [
+            1253.53,
+            7.76,
+            -259.87
+          ],
+          "dist": 1.59,
+          "los": true,
+          "roof": 5.35,
+          "loc": "revenge",
+          "moved": [
+            "loc_royal_stables",
+            "loc_gandhara_stable"
+          ]
+        },
+        "title": "This choice is remembered",
+        "big": true,
+        "rows": [
+          "Leave it. Beat him on the road, where everyone can see.",
+          "Cut the strap halfway. Let his horses decide."
+        ],
+        "audit": {
+          "cut": [],
+          "overlap": [],
+          "long": [],
+          "off": []
+        }
+      }
+    },
+    {
+      "name": "later ch02: the Mission complete card fits",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": []
+      }
+    },
+    {
+      "name": "later: the chapters screen fits (chapter 7; nothing cut or off the screen)",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "later: chapter 7 has its Play button (its save is kept)",
+      "ok": true
+    },
+    {
+      "name": "later ch07: the story's next mission is ch07_the_road_to_girivraja",
+      "ok": true,
+      "detail": {
+        "next": "ch07_the_road_to_girivraja",
+        "chapter": 7
+      }
+    },
+    {
+      "name": "later ch07: a chapter loads with the hero on foot (not on the chariot of the last mission)",
+      "ok": true,
+      "detail": "Go there"
+    },
+    {
+      "name": "later ch07: back in the chapter, far from the mission, the context button offers Travel (none when it is near)",
+      "ok": true,
+      "detail": {
+        "word": "Go there",
+        "near": false,
+        "waited_s": 0,
+        "hud": {
+          "objective": null,
+          "prompt": "Go there",
+          "chapter": null
+        }
+      }
+    },
+    {
+      "name": "later ch07: at the marker the context button offers the mission",
+      "ok": true,
+      "detail": {
+        "word": "Start",
+        "walk": {
+          "d0": 7.500000000000172,
+          "d": 2.6814260000001773
+        }
+      }
+    },
+    {
+      "name": "later ch07: taps on Strike land in a mission fight",
+      "ok": true,
+      "detail": {
+        "dbg": {
+          "ad": [
+            {
+              "id": "beat_robbers",
+              "target": "obj_robbers",
+              "ents": [
+                {
+                  "id": "npc28",
+                  "local": "obj_robbers",
+                  "down": false,
+                  "gone": false,
+                  "dead": false,
+                  "task": "fight_player",
+                  "hp": 100
+                }
+              ]
+            }
+          ],
+          "npcs": [
+            "krishna",
+            "yudhishthira",
+            "bhima",
+            "arjuna",
+            "shona",
+            "obj_robbers"
+          ]
+        },
+        "foes0": 1,
+        "nearest0": {
+          "id": "npc28",
+          "hp": 100,
+          "d": 1.6
+        },
+        "taps": 61,
+        "hits": 51,
+        "downs": 0,
+        "heroHp0": 88,
+        "foesLeft": 1,
+        "heroHp": 0,
+        "hero": {
+          "weapon": "fists",
+          "drawn": false,
+          "melee": [
+            "hurt",
+            "hurt",
+            "hurt",
+            "hurt",
+            "hurt",
+            "hurt"
+          ],
+          "lock": "Bandit"
+        }
+      }
+    },
+    {
+      "name": "later ch07: ch07_the_road_to_girivraja is played to its end",
+      "ok": true,
+      "detail": {
+        "status": "passed",
+        "why": "skipping null",
+        "stage": "the_valley",
+        "seen": [
+          "door_guard",
+          "ride_east",
+          "to_the_gate"
+        ],
+        "fails": [
+          {
+            "stage": "night_camp",
+            "failId": "died",
+            "reason": "You died.",
+            "at_s": 334
+          },
+          {
+            "stage": "night_camp",
+            "failId": "died",
+            "reason": "You died.",
+            "at_s": 346
+          }
+        ]
+      }
+    },
+    {
+      "name": "later ch07: the Start at the story marker starts the story mission (not a side job on the same spot)",
+      "ok": true,
+      "detail": {
+        "def": "ch07_the_road_to_girivraja",
+        "last": "ch07_the_road_to_girivraja"
+      }
+    },
+    {
+      "name": "later ch07: an answer list fits (no cut, no overlap, short lines)",
+      "ok": true,
+      "detail": {
+        "cam": {
+          "ang": 0.9,
+          "cine": false,
+          "cam": [
+            197.72,
+            4.99,
+            -401.12
+          ],
+          "head": [
+            196.22,
+            4.97,
+            -400.54
+          ],
+          "dist": 1.61,
+          "los": true,
+          "roof": 0,
+          "loc": "the_beggar",
+          "moved": [
+            "loc_royal_stables",
+            "loc_gandhara_stable",
+            "loc_suta_quarter"
+          ]
+        },
+        "title": "This choice is remembered",
+        "big": true,
+        "rows": [
+          "Go. And take this grain, so you do not come back to this road.",
+          "Hands. You will walk to the village headman and he will judge you.",
+          "(Strike him down.)"
+        ],
+        "audit": {
+          "cut": [],
+          "overlap": [],
+          "long": [
+            "14 words: Go. And take this grain, so you do not come back to this road.",
+            "13 words: Hands. You will walk to the village headman and he will judge you."
+          ],
+          "off": []
+        }
+      }
+    },
+    {
+      "name": "later ch07: the Mission complete card fits",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": []
+      }
+    },
+    {
+      "name": "later: no page errors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "later: the chapters screen fits (chapter 4; nothing cut or off the screen)",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "later: chapter 4 has its Play button (its save is kept)",
+      "ok": true
+    },
+    {
+      "name": "later ch04: the story's next mission is ch04_the_buyers_of_lac",
+      "ok": true,
+      "detail": {
+        "next": "ch04_the_buyers_of_lac",
+        "chapter": 4
+      }
+    },
+    {
+      "name": "later ch04: a chapter loads with the hero on foot (not on the chariot of the last mission)",
+      "ok": true,
+      "detail": "Gesture"
+    },
+    {
+      "name": "later ch04: back in the chapter, far from the mission, the context button offers Travel (none when it is near)",
+      "ok": true,
+      "detail": {
+        "word": "Gesture",
+        "near": true,
+        "waited_s": 5.8,
+        "hud": {
+          "objective": null,
+          "prompt": "Gesture",
+          "chapter": null
+        }
+      }
+    },
+    {
+      "name": "later ch04: at the marker the context button offers the mission",
+      "ok": true,
+      "detail": {
+        "word": "Start",
+        "walk": {
+          "d0": 0,
+          "d": 0
+        }
+      }
+    },
+    {
+      "name": "later ch04: ch04_the_buyers_of_lac is played to its end",
+      "ok": true,
+      "detail": {
+        "status": "running",
+        "why": "skipping c_vidura",
+        "stage": "to_vidura",
+        "seen": [
+          "brief",
+          "follow_buyer",
+          "listen"
+        ],
+        "fails": []
+      }
+    },
+    {
+      "name": "later ch04: the Start at the story marker starts the story mission (not a side job on the same spot)",
+      "ok": true,
+      "detail": {
+        "def": "ch04_the_buyers_of_lac",
+        "last": "ch04_the_buyers_of_lac"
+      }
+    },
+    {
+      "name": "later ch04: an answer list fits (no cut, no overlap, short lines)",
+      "ok": true,
+      "detail": {
+        "cam": {
+          "ang": "none",
+          "cine": false,
+          "cam": [
+            1077.44,
+            7.18,
+            -270.41
+          ],
+          "head": [
+            1079.99,
+            6.3,
+            -267.97
+          ],
+          "dist": 3.63,
+          "los": true,
+          "roof": 0,
+          "loc": "market",
+          "moved": [
+            "loc_suta_quarter",
+            "loc_royal_stables"
+          ]
+        },
+        "title": null,
+        "big": false,
+        "rows": [
+          "(Sit by her and comb out her hair while she talks.) Who was he? A buyer who does not haggle is a strange buyer.",
+          "(Give her a nishka for her loss.) Who bought it, mother?"
+        ],
+        "audit": {
+          "cut": [],
+          "overlap": [],
+          "long": [
+            "24 words: (Sit by her and comb out her hair while she talks.) Who was he? A buyer who does not haggl"
+          ],
+          "off": []
+        }
+      }
+    },
+    {
+      "name": "later ch04: an answer list fits (no cut, no overlap, short lines)",
+      "ok": true,
+      "detail": {
+        "cam": {
+          "ang": "none",
+          "cine": false,
+          "cam": [
+            852.88,
+            7.42,
+            -561.41
+          ],
+          "head": [
+            849.1,
+            6.38,
+            -559.92
+          ],
+          "dist": 4.2,
+          "los": true,
+          "roof": 0,
+          "loc": "to_vidura",
+          "moved": [
+            "loc_suta_quarter",
+            "loc_royal_stables",
+            "loc_shakuni_house",
+            "loc_royal_storehouse"
+          ]
+        },
+        "title": null,
+        "big": false,
+        "rows": [
+          "The doorkeeper looked my way once. I do not think he knew me.",
+          "No one, master."
+        ],
+        "audit": {
+          "cut": [],
+          "overlap": [],
+          "long": [
+            "13 words: The doorkeeper looked my way once. I do not think he knew me."
+          ],
+          "off": []
+        }
+      }
+    },
+    {
+      "name": "later ch04: the Mission complete card fits",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": []
+      }
+    },
+    {
+      "name": "later_small: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/realplay3/later_01_title.png",
+      "note": "the title with a save: Continue, Menu, the player",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 9
+      }
+    },
+    {
+      "file": "out/realplay3/later_02_menu.png",
+      "note": "the main menu with saves: Continue first",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/realplay3/later_03_ch2_select.png",
+      "note": "Chapters: chapter 2 chosen",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "18 words: The princes show their skill before the city. Karna challenges Arjuna and Duryodhana makes",
+          "13 words: Meet Bhanu, a young driver. Try the new horses, race Ashu, fetch Karna.",
+          "14 words: The day of the display of arms. Hold the gate. Keep the crowd back.",
+          "13 words: Someone broke your axle pin. Take it back, then win the chariot race."
+        ],
+        "n": 79
+      }
+    },
+    {
+      "file": "out/realplay3/later_04_ch2_loading.png",
+      "note": "loading chapter 2",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 5
+      }
+    },
+    {
+      "file": "out/realplay3/later_05_ch02_back.png",
+      "note": "chapter 2 loaded: what a returning player sees",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/realplay3/later_06_ch02_travelled.png",
+      "note": "after Travel: by the mission",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/realplay3/later_07_ch02_marker.png",
+      "note": "at the marker: the start prompt",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/realplay3/later_08_ch02_card.png",
+      "note": "the mission start card",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: Someone broke your axle pin. Take it back, then win the chariot race."
+        ],
+        "n": 7
+      }
+    },
+    {
+      "file": "out/realplay3/later_09_ch02_talk.png",
+      "note": "the first talk: the line, the speaker",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: Someone broke your axle pin. Take it back, then win the chariot race."
+        ],
+        "n": 7
+      }
+    },
+    {
+      "file": "out/realplay3/later_10_ch02_sneak_in.png",
+      "note": "stage sneak_in: Sneak into the Gandhara stable",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 6
+      }
+    },
+    {
+      "file": "out/realplay3/later_11_ch02_choice1.png",
+      "note": "an answer to pick: Leave it. Beat him on the road, where everyone can see. | Cut the strap halfway. Let his horses decide.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 6
+      }
+    },
+    {
+      "file": "out/realplay3/later_12_ch02_drive_on.png",
+      "note": "on the chariot: before it moves",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/realplay3/later_13_ch02_driving1.png",
+      "note": "driving: 448 m to the mark",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/realplay3/later_14_ch02_driving2.png",
+      "note": "driving: 477 m to the mark",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/realplay3/later_15_ch02_driving3.png",
+      "note": "driving: 430 m to the mark",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/realplay3/later_16_ch02_race.png",
+      "note": "stage race: Race three laps",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/realplay3/later_17_ch02_done.png",
+      "note": "Mission complete",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/realplay3/later_18_ch02_after.png",
+      "note": "after the mission: the next goal",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/realplay3/later_19_ch7_select.png",
+      "note": "Chapters: chapter 7 chosen",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "17 words: Maya builds the great hall in fourteen months. Bhima kills Jarasandha of Magadha in a wres",
+          "48 words: Bhanu's father says a suta who cannot sing the line of his masters is half a suta. Fetch o",
+          "47 words: Maya the builder is raising a hall for Yudhishthira at Indraprastha. Load stone and beams ",
+          "52 words: Duryodhana sends Bhanu to Indraprastha with the Kuru court's gifts for the new hall, and w",
+          "54 words: Standing guard at the door of the hall, the Sainik hears Krishna's counsel: before any raj",
+          "59 words: One of the freed kings is too weak for the road home, but he wants to give his word to Yud"
+        ],
+        "n": 81
+      }
+    },
+    {
+      "file": "out/realplay3/later_20_ch7_loading.png",
+      "note": "loading chapter 7",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 5
+      }
+    },
+    {
+      "file": "out/realplay3/later_21_ch07_back.png",
+      "note": "chapter 7 loaded: what a returning player sees",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/realplay3/later_22_ch07_travelled.png",
+      "note": "after Travel: by the mission",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/realplay3/later_23_ch07_marker.png",
+      "note": "at the marker: the start prompt",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/realplay3/later_24_ch07_card.png",
+      "note": "the mission start card",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 7
+      }
+    },
+    {
+      "file": "out/realplay3/later_25_ch07_talk.png",
+      "note": "the first talk: the line, the speaker",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 7
+      }
+    },
+    {
+      "file": "out/realplay3/later_26_ch07_ride_east.png",
+      "note": "stage ride_east: Ride with Shona down the road to Kampilya and on to the east road village.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/realplay3/later_27_ch07_fight.png",
+      "note": "a fight: 1 foes, the nearest 1.6 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/realplay3/later_28_ch07_fight_hit.png",
+      "note": "in the fight: Strike tapped",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/realplay3/later_29_ch07_fight_end.png",
+      "note": "after the fight: 0 down",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 12
+      }
+    },
+    {
+      "file": "out/realplay3/later_30_ch07_choice1.png",
+      "note": "an answer to pick: Go. And take this grain, so you do not come back to this road. | Hands. You will walk to the village headman and he will",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "14 words: Go. And take this grain, so you do not come back to this road.",
+          "13 words: Hands. You will walk to the village headman and he will judge you."
+        ],
+        "n": 7
+      }
+    },
+    {
+      "file": "out/realplay3/later_31_ch07_to_the_gate.png",
+      "note": "stage to_the_gate: Ride on to the end of the east road.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/realplay3/later_32_ch07_done.png",
+      "note": "Mission complete",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/realplay3/later_33_ch07_after.png",
+      "note": "after the mission: the next goal",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 26
+      }
+    },
+    {
+      "file": "out/realplay3/later_small_01_title.png",
+      "note": "the title with a save: Continue, Menu, the player",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 9
+      }
+    },
+    {
+      "file": "out/realplay3/later_small_02_menu.png",
+      "note": "the main menu with saves: Continue first",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/realplay3/later_small_03_ch4_select.png",
+      "note": "Chapters: chapter 4 chosen",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "22 words: Purochana builds a house of lac for Duryodhana. Vidura sends a miner who digs a tunnel, an",
+          "65 words: In three days the lac sellers of Hastinapura have sold out, and resin, hemp and ghee are g",
+          "37 words: Duryodhana's builder needs the fastest driver in Hastinapura and a closed mouth. Load his ",
+          "47 words: The sons of Pandu leave for Varanavata tomorrow, and Vidura's steward asks Karna's driver ",
+          "40 words: Your first secret work for Vidura. When the sons of Pandu leave for Varanavata, Vidura wil",
+          "42 words: Vidura's steward puts you among the guards who take the sons of Pandu to Varanavata. Bring",
+          "42 words: Morning over the ashes. The town finds six bodies and believes the sons of Pandu are dead.",
+          "51 words: Vidura sends you to Ekachakra as a farmhand, to watch over the poor brahmin's guests. It i"
+        ],
+        "n": 87
+      }
+    },
+    {
+      "file": "out/realplay3/later_small_04_ch4_loading.png",
+      "note": "loading chapter 4",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 5
+      }
+    },
+    {
+      "file": "out/realplay3/later_small_05_ch04_back.png",
+      "note": "chapter 4 loaded: what a returning player sees",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 22
+      }
+    },
+    {
+      "file": "out/realplay3/later_small_06_ch04_marker.png",
+      "note": "at the marker: the start prompt",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/realplay3/later_small_07_ch04_card.png",
+      "note": "the mission start card",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 7
+      }
+    },
+    {
+      "file": "out/realplay3/later_small_08_ch04_talk.png",
+      "note": "the first talk: the line, the speaker",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 7
+      }
+    },
+    {
+      "file": "out/realplay3/later_small_09_ch04_choice1.png",
+      "note": "an answer to pick: (Sit by her and comb out her hair while she talks.) Who was he? A buyer who does not haggle is a strange buyer. | (Give ",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "24 words: (Sit by her and comb out her hair while she talks.) Who was he? A buyer who does not haggl"
+        ],
+        "n": 22
+      }
+    },
+    {
+      "file": "out/realplay3/later_small_10_ch04_follow_buyer.png",
+      "note": "stage follow_buyer: The buyer is loading the last jars. Follow his cart at a distance.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/realplay3/later_small_11_ch04_listen.png",
+      "note": "stage listen: Listen at the window. Stay where you are.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: The doorkeeper looked my way once. I do not think he knew me."
+        ],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/realplay3/later_small_12_ch04_choice2.png",
+      "note": "an answer to pick: The doorkeeper looked my way once. I do not think he knew me. | No one, master.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: The doorkeeper looked my way once. I do not think he knew me."
+        ],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/realplay3/later_small_13_ch04_done.png",
+      "note": "Mission complete",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/realplay3/later_small_14_ch04_after.png",
+      "note": "after the mission: the next goal",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "later_01_title.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 9
+    },
+    {
+      "file": "later_02_menu.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "later_03_ch2_select.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "18 words: The princes show their skill before the city. Karna challenges Arjuna and Duryodhana makes",
+        "13 words: Meet Bhanu, a young driver. Try the new horses, race Ashu, fetch Karna.",
+        "14 words: The day of the display of arms. Hold the gate. Keep the crowd back.",
+        "13 words: Someone broke your axle pin. Take it back, then win the chariot race."
+      ],
+      "n": 79
+    },
+    {
+      "file": "later_04_ch2_loading.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 5
+    },
+    {
+      "file": "later_05_ch02_back.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "later_06_ch02_travelled.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "later_07_ch02_marker.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "later_08_ch02_card.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: Someone broke your axle pin. Take it back, then win the chariot race."
+      ],
+      "n": 7
+    },
+    {
+      "file": "later_09_ch02_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: Someone broke your axle pin. Take it back, then win the chariot race."
+      ],
+      "n": 7
+    },
+    {
+      "file": "later_10_ch02_sneak_in.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 6
+    },
+    {
+      "file": "later_11_ch02_choice1.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 6
+    },
+    {
+      "file": "later_12_ch02_drive_on.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "later_13_ch02_driving1.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "later_14_ch02_driving2.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "later_15_ch02_driving3.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "later_16_ch02_race.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "later_17_ch02_done.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "later_18_ch02_after.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "later_19_ch7_select.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "17 words: Maya builds the great hall in fourteen months. Bhima kills Jarasandha of Magadha in a wres",
+        "48 words: Bhanu's father says a suta who cannot sing the line of his masters is half a suta. Fetch o",
+        "47 words: Maya the builder is raising a hall for Yudhishthira at Indraprastha. Load stone and beams ",
+        "52 words: Duryodhana sends Bhanu to Indraprastha with the Kuru court's gifts for the new hall, and w",
+        "54 words: Standing guard at the door of the hall, the Sainik hears Krishna's counsel: before any raj",
+        "59 words: One of the freed kings is too weak for the road home, but he wants to give his word to Yud"
+      ],
+      "n": 81
+    },
+    {
+      "file": "later_20_ch7_loading.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 5
+    },
+    {
+      "file": "later_21_ch07_back.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "later_22_ch07_travelled.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "later_23_ch07_marker.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "later_24_ch07_card.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 7
+    },
+    {
+      "file": "later_25_ch07_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 7
+    },
+    {
+      "file": "later_26_ch07_ride_east.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "later_27_ch07_fight.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "later_28_ch07_fight_hit.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "later_29_ch07_fight_end.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 12
+    },
+    {
+      "file": "later_30_ch07_choice1.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "14 words: Go. And take this grain, so you do not come back to this road.",
+        "13 words: Hands. You will walk to the village headman and he will judge you."
+      ],
+      "n": 7
+    },
+    {
+      "file": "later_31_ch07_to_the_gate.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "later_32_ch07_done.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "later_33_ch07_after.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 26
+    },
+    {
+      "file": "later_small_01_title.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 9
+    },
+    {
+      "file": "later_small_02_menu.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "later_small_03_ch4_select.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "22 words: Purochana builds a house of lac for Duryodhana. Vidura sends a miner who digs a tunnel, an",
+        "65 words: In three days the lac sellers of Hastinapura have sold out, and resin, hemp and ghee are g",
+        "37 words: Duryodhana's builder needs the fastest driver in Hastinapura and a closed mouth. Load his ",
+        "47 words: The sons of Pandu leave for Varanavata tomorrow, and Vidura's steward asks Karna's driver ",
+        "40 words: Your first secret work for Vidura. When the sons of Pandu leave for Varanavata, Vidura wil",
+        "42 words: Vidura's steward puts you among the guards who take the sons of Pandu to Varanavata. Bring",
+        "42 words: Morning over the ashes. The town finds six bodies and believes the sons of Pandu are dead.",
+        "51 words: Vidura sends you to Ekachakra as a farmhand, to watch over the poor brahmin's guests. It i"
+      ],
+      "n": 87
+    },
+    {
+      "file": "later_small_04_ch4_loading.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 5
+    },
+    {
+      "file": "later_small_05_ch04_back.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 22
+    },
+    {
+      "file": "later_small_06_ch04_marker.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "later_small_07_ch04_card.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 7
+    },
+    {
+      "file": "later_small_08_ch04_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 7
+    },
+    {
+      "file": "later_small_09_ch04_choice1.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "24 words: (Sit by her and comb out her hair while she talks.) Who was he? A buyer who does not haggl"
+      ],
+      "n": 22
+    },
+    {
+      "file": "later_small_10_ch04_follow_buyer.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "later_small_11_ch04_listen.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: The doorkeeper looked my way once. I do not think he knew me."
+      ],
+      "n": 21
+    },
+    {
+      "file": "later_small_12_ch04_choice2.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: The doorkeeper looked my way once. I do not think he knew me."
+      ],
+      "n": 21
+    },
+    {
+      "file": "later_small_13_ch04_done.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "later_small_14_ch04_after.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    }
+  ],
+  "times": {
+    "chapter_2_load_s": 1.7,
+    "chapter_7_load_s": 1.7,
+    "chapter_4_load_s": 1.6
+  },
+  "later": [
+    {
+      "id": "ch02_race_for_anga",
+      "chapter": 2,
+      "next": "ch02_race_for_anga",
+      "hud": {
+        "objective": null,
+        "prompt": "Go there",
+        "chapter": null
+      },
+      "loadedOn": "Go there",
+      "travelWord": "Go there",
+      "travelWaitS": 0,
+      "walk": {
+        "d0": 7.4999999999999405,
+        "d": 2.756324949862749
+      },
+      "startWord": "Start",
+      "card": "Chapter 2 · The Display of ArmsThe Race on the Arena RoadSomeone broke your axle pin. Take it back, then win the chariot race.About 10 min",
+      "firstLine": {
+        "speaker": "npc_o_arena_master",
+        "text": "Hear, Hastinapura! A race at sunrise, for the king of Anga!"
+      },
+      "talkTaps": 40,
+      "drive": {
+        "word0": "Get off",
+        "driving0": true,
+        "driving": true,
+        "path": [
+          {
+            "d": 513,
+            "gait": 4,
+            "speed": 10.7
+          },
+          {
+            "d": 461,
+            "gait": 4,
+            "speed": 11.1
+          },
+          {
+            "d": 426,
+            "gait": 4,
+            "speed": 11.1
+          },
+          {
+            "d": 381,
+            "gait": 4,
+            "speed": 11.1
+          },
+          {
+            "d": 353,
+            "gait": 4,
+            "speed": 11.1
+          },
+          {
+            "d": 299,
+            "gait": 4,
+            "speed": 11.1
+          },
+          {
+            "d": 252,
+            "gait": 4,
+            "speed": 11.1
+          },
+          {
+            "d": 206,
+            "gait": 4,
+            "speed": 11.1
+          },
+          {
+            "d": 164,
+            "gait": 4,
+            "speed": 11.1
+          },
+          {
+            "d": 139,
+            "gait": 4,
+            "speed": 11.1
+          },
+          {
+            "d": 113,
+            "gait": 4,
+            "speed": 11.1
+          },
+          {
+            "d": 87,
+            "gait": 4,
+            "speed": 11.1
+          },
+          {
+            "d": 67,
+            "gait": 4,
+            "speed": 11.1
+          },
+          {
+            "d": 45,
+            "gait": 4,
+            "speed": 11.1
+          },
+          {
+            "d": 523,
+            "gait": 4,
+            "speed": 11.1
+          },
+          {
+            "d": 503,
+            "gait": 4,
+            "speed": 11.1
+          },
+          {
+            "d": 448,
+            "gait": 4,
+            "speed": 11.1
+          },
+          {
+            "d": 366,
+            "gait": 4,
+            "speed": 11.1
+          },
+          {
+            "d": 311,
+            "gait": 4,
+            "speed": 11.1
+          },
+          {
+            "d": 258,
+            "gait": 4,
+            "speed": 11.1
+          },
+          {
+            "d": 208,
+            "gait": 4,
+            "speed": 11.1
+          },
+          {
+            "d": 169,
+            "gait": 4,
+            "speed": 11.1
+          },
+          {
+            "d": 113,
+            "gait": 4,
+            "speed": 11.1
+          },
+          {
+            "d": 77,
+            "gait": 4,
+            "speed": 11.1
+          },
+          {
+            "d": 37,
+            "gait": 4,
+            "speed": 11.1
+          },
+          {
+            "d": 529,
+            "gait": 4,
+            "speed": 11.1
+          },
+          {
+            "d": 485,
+            "gait": 4,
+            "speed": 11.1
+          },
+          {
+            "d": 433,
+            "gait": 4,
+            "speed": 11.1
+          },
+          {
+            "d": 393,
+            "gait": 4,
+            "speed": 11.1
+          },
+          {
+            "d": 350,
+            "gait": 4,
+            "speed": 11.1
+          },
+          {
+            "d": 317,
+            "gait": 4,
+            "speed": 11.1
+          },
+          {
+            "d": 281,
+            "gait": 4,
+            "speed": 11.1
+          },
+          {
+            "d": 240,
+            "gait": 4,
+            "speed": 11.1
+          },
+          {
+            "d": 213,
+            "gait": 4,
+            "speed": 11.1
+          },
+          {
+            "d": 191,
+            "gait": 4,
+            "speed": 11.1
+          },
+          {
+            "d": 172,
+            "gait": 4,
+            "speed": 11.1
+          },
+          {
+            "d": 147,
+            "gait": 4,
+            "speed": 11.1
+          },
+          {
+            "d": 122,
+            "gait": 4,
+            "speed": 11.1
+          },
+          {
+            "d": 91,
+            "gait": 4,
+            "speed": 11.1
+          },
+          {
+            "d": 64,
+            "gait": 4,
+            "speed": 11.1
+          }
+        ],
+        "race": {
+          "next": 3,
+          "marks": 6,
+          "t": 218,
+          "len": 3119
+        },
+        "mount": {
+          "riding": false,
+          "driving": true,
+          "gait": 4,
+          "horse": null,
+          "chariot": {
+            "state": "driven",
+            "dist": 0,
+            "speed": 11.1,
+            "vehicle": "obj_bhanu_chariot_race"
+          }
+        }
+      },
+      "seconds": 280,
+      "status": "passed",
+      "why": "talk_karna: talking to npc_karna",
+      "fails": [],
+      "stages": [
+        "intro",
+        "sneak_in",
+        "race"
+      ],
+      "choices": [
+        {
+          "cam": {
+            "ang": 0.45,
+            "cine": false,
+            "cam": [
+              1253.37,
+              7.78,
+              -258.3
+            ],
+            "head": [
+              1253.53,
+              7.76,
+              -259.87
+            ],
+            "dist": 1.59,
+            "los": true,
+            "roof": 5.35,
+            "loc": "revenge",
+            "moved": [
+              "loc_royal_stables",
+              "loc_gandhara_stable"
+            ]
+          },
+          "title": "This choice is remembered",
+          "big": true,
+          "rows": [
+            "Leave it. Beat him on the road, where everyone can see.",
+            "Cut the strap halfway. Let his horses decide."
+          ],
+          "audit": {
+            "cut": [],
+            "overlap": [],
+            "long": [],
+            "off": []
+          }
+        }
+      ],
+      "simSeconds": 211,
+      "notes": {
+        "stealth-bolt": "reach unseen: no way round the watchers opened in 8 s of empty meters; the autopilot ran for it"
+      },
+      "doneCard": "Mission completeThe Race on the Arena RoadSilverWin the race.NewStay unseen in the stableNever touch the turning post.New+4 Nishka+3 Dharma+220 XPChapter 24 / 5Story 5.2%ReplayContinue",
+      "after": {
+        "next": "ch02_the_dice_hall",
+        "feed": []
+      }
+    },
+    {
+      "id": "ch07_the_road_to_girivraja",
+      "chapter": 7,
+      "next": "ch07_the_road_to_girivraja",
+      "hud": {
+        "objective": null,
+        "prompt": "Go there",
+        "chapter": null
+      },
+      "loadedOn": "Go there",
+      "travelWord": "Go there",
+      "travelWaitS": 0,
+      "walk": {
+        "d0": 7.500000000000172,
+        "d": 2.6814260000001773
+      },
+      "startWord": "Start",
+      "card": "Chapter 7 · The Hall of MayaThe Road to GirivrajaTake your post at the door of the council room.About 10 min",
+      "firstLine": {
+        "speaker": "npc_yudhishthira",
+        "text": "The sage has spoken of the rajasuya, and my father's wish."
+      },
+      "talkTaps": 40,
+      "fight": {
+        "dbg": {
+          "ad": [
+            {
+              "id": "beat_robbers",
+              "target": "obj_robbers",
+              "ents": [
+                {
+                  "id": "npc28",
+                  "local": "obj_robbers",
+                  "down": false,
+                  "gone": false,
+                  "dead": false,
+                  "task": "fight_player",
+                  "hp": 100
+                }
+              ]
+            }
+          ],
+          "npcs": [
+            "krishna",
+            "yudhishthira",
+            "bhima",
+            "arjuna",
+            "shona",
+            "obj_robbers"
+          ]
+        },
+        "foes0": 1,
+        "nearest0": {
+          "id": "npc28",
+          "hp": 100,
+          "d": 1.6
+        },
+        "taps": 61,
+        "hits": 51,
+        "downs": 0,
+        "heroHp0": 88,
+        "foesLeft": 1,
+        "heroHp": 0,
+        "hero": {
+          "weapon": "fists",
+          "drawn": false,
+          "melee": [
+            "hurt",
+            "hurt",
+            "hurt",
+            "hurt",
+            "hurt",
+            "hurt"
+          ],
+          "lock": "Bandit"
+        }
+      },
+      "seconds": 245,
+      "status": "passed",
+      "why": "skipping null",
+      "fails": [
+        {
+          "stage": "night_camp",
+          "failId": "died",
+          "reason": "You died.",
+          "at_s": 334
+        },
+        {
+          "stage": "night_camp",
+          "failId": "died",
+          "reason": "You died.",
+          "at_s": 346
+        }
+      ],
+      "stages": [
+        "door_guard",
+        "ride_east",
+        "to_the_gate"
+      ],
+      "choices": [
+        {
+          "cam": {
+            "ang": 0.9,
+            "cine": false,
+            "cam": [
+              197.72,
+              4.99,
+              -401.12
+            ],
+            "head": [
+              196.22,
+              4.97,
+              -400.54
+            ],
+            "dist": 1.61,
+            "los": true,
+            "roof": 0,
+            "loc": "the_beggar",
+            "moved": [
+              "loc_royal_stables",
+              "loc_gandhara_stable",
+              "loc_suta_quarter"
+            ]
+          },
+          "title": "This choice is remembered",
+          "big": true,
+          "rows": [
+            "Go. And take this grain, so you do not come back to this road.",
+            "Hands. You will walk to the village headman and he will judge you.",
+            "(Strike him down.)"
+          ],
+          "audit": {
+            "cut": [],
+            "overlap": [],
+            "long": [
+              "14 words: Go. And take this grain, so you do not come back to this road.",
+              "13 words: Hands. You will walk to the village headman and he will judge you."
+            ],
+            "off": []
+          }
+        }
+      ],
+      "simSeconds": 402,
+      "notes": {
+        "stealth-bolt": "reach unseen: no way round the watchers opened in 8 s of empty meters; the autopilot ran for it",
+        "journey": "roads over 1.5 km are skipped to their last 200 m (as the engine's skip journey)"
+      },
+      "doneCard": "Mission completeThe Road to GirivrajaSilverShona takes no wound in the ambush.NewDrive off three robbers with the bow.+6 Nishka+5 Dharma+260 XPChapter 74 / 10Story 27%ReplayContinue",
+      "after": {
+        "next": "ch07_deed_captive_kings_scout",
+        "feed": [
+          "The man on the road will remember this.",
+          "+5 Dharma"
+        ]
+      }
+    },
+    {
+      "id": "ch04_the_buyers_of_lac",
+      "chapter": 4,
+      "next": "ch04_the_buyers_of_lac",
+      "hud": {
+        "objective": null,
+        "prompt": "Gesture",
+        "chapter": null
+      },
+      "loadedOn": "Gesture",
+      "travelWord": "Gesture",
+      "travelWaitS": 5.8,
+      "walk": {
+        "d0": 0,
+        "d": 0
+      },
+      "startWord": "Start",
+      "card": "Chapter 4 · The House of LacThe Buyers of LacHear Sumukha, Vidura's steward.About 9 min",
+      "firstLine": {
+        "speaker": "npc_o_sumukha",
+        "text": "The lac sellers of the market have sold out in three days."
+      },
+      "talkTaps": 40,
+      "seconds": 102,
+      "status": "running",
+      "why": "skipping c_vidura",
+      "fails": [],
+      "stages": [
+        "brief",
+        "follow_buyer",
+        "listen"
+      ],
+      "choices": [
+        {
+          "cam": {
+            "ang": "none",
+            "cine": false,
+            "cam": [
+              1077.44,
+              7.18,
+              -270.41
+            ],
+            "head": [
+              1079.99,
+              6.3,
+              -267.97
+            ],
+            "dist": 3.63,
+            "los": true,
+            "roof": 0,
+            "loc": "market",
+            "moved": [
+              "loc_suta_quarter",
+              "loc_royal_stables"
+            ]
+          },
+          "title": null,
+          "big": false,
+          "rows": [
+            "(Sit by her and comb out her hair while she talks.) Who was he? A buyer who does not haggle is a strange buyer.",
+            "(Give her a nishka for her loss.) Who bought it, mother?"
+          ],
+          "audit": {
+            "cut": [],
+            "overlap": [],
+            "long": [
+              "24 words: (Sit by her and comb out her hair while she talks.) Who was he? A buyer who does not haggl"
+            ],
+            "off": []
+          }
+        },
+        {
+          "cam": {
+            "ang": "none",
+            "cine": false,
+            "cam": [
+              852.88,
+              7.42,
+              -561.41
+            ],
+            "head": [
+              849.1,
+              6.38,
+              -559.92
+            ],
+            "dist": 4.2,
+            "los": true,
+            "roof": 0,
+            "loc": "to_vidura",
+            "moved": [
+              "loc_suta_quarter",
+              "loc_royal_stables",
+              "loc_shakuni_house",
+              "loc_royal_storehouse"
+            ]
+          },
+          "title": null,
+          "big": false,
+          "rows": [
+            "The doorkeeper looked my way once. I do not think he knew me.",
+            "No one, master."
+          ],
+          "audit": {
+            "cut": [],
+            "overlap": [],
+            "long": [
+              "13 words: The doorkeeper looked my way once. I do not think he knew me."
+            ],
+            "off": []
+          }
+        }
+      ],
+      "simSeconds": 454,
+      "notes": {},
+      "doneCard": "Mission completeThe Buyers of LacCopperReach Shakuni's window without the doorkeeper's eye even half on you.Tell Vidura what you learned without a single mistake.NewSet the lac seller's stall up again.+5 Nishka+2 Dharma+260 XPChapter 41 / 12Story 9.9%ReplayContinue",
+      "after": {
+        "next": "ch04_purochanas_mule_car",
+        "feed": []
+      }
+    }
+  ],
+  "passed": true,
+  "passes": 36,
+  "fails": 0,
+  "seconds": 1649
+}
