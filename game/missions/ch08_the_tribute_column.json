@@ -37,6 +37,18 @@
 
   "kings_men": { "allowed": true, "max_level": 1, "clear_on_start": true },
   "retry": { "from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission" },
+  "fail_tips": {
+    "driver_drowned": {
+      "key": "m.ch08_the_tribute_column.tip.driver_drowned",
+      "en": "Sprint along the bank. Do not swim.",
+      "hi": "किनारे-किनारे दौड़ो। तैरो मत।"
+    },
+    "left_carts": {
+      "key": "m.ch08_the_tribute_column.tip.left_carts",
+      "en": "Fight by the carts. Let them come.",
+      "hi": "गाड़ियों के पास लड़ो। उन्हें आने दो।"
+    }
+  },
 
   "replay": { "allowed": true},
   "start_stage": "muster",
@@ -119,6 +131,52 @@
       "objectives": [
         { "id": "lead_column", "type": "escort", "hud": { "key": "m.ch08_the_tribute_column.o.ford", "en": "Lead the column across the upper Yamuna ford along the stakes.", "hi": "खूँटों के सहारे काफ़िले को ऊपरी यमुना के घाट से पार ले चलो।" }, "target": "obj_column_carts", "location": "loc_yamuna_upper_ford", "radius_m": 30, "params": { "path": "obj_ford_stakes", "count_drift_in": "carts_drifting" } }
       ],
+      "next": "swept_away"
+    },
+    {
+      "id": "swept_away",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "swept_driver", "npc": "npc_x_swept_driver", "model": "carter", "location": "loc_ghosha_1" },
+        { "do": "start_timer", "timer": "swept", "seconds": 110 },
+        { "do": "start_timer", "timer": "swept_fast", "seconds": 75 },
+        { "do": "play_dialogue", "conversation": "c_swept" }
+      ],
+      "objectives": [
+        {
+          "id": "run_bank",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch08_the_tribute_column.o.run_bank",
+            "en": "A driver is swept away! Run downstream!",
+            "hi": "एक गाड़ीवान बह गया! नीचे की ओर दौड़ो!"
+          },
+          "location": "loc_ghosha_1",
+          "radius_m": 12
+        }
+      ],
+      "fail": [
+        {
+          "id": "driver_drowned",
+          "when": {
+            "type": "all",
+            "of": [{ "type": "timer_expired", "timer": "swept" }, { "type": "not", "of": [{ "type": "objective_done", "objective": "run_bank" }] }]
+          },
+          "reason": { "key": "m.ch08_the_tribute_column.f.driver_drowned", "en": "The river took the driver.", "hi": "नदी गाड़ीवान को बहा ले गई।" }
+        }
+      ],
+      "next": "pull_out"
+    },
+    {
+      "id": "pull_out",
+      "objectives": [
+        {
+          "id": "pull_driver",
+          "type": "wait",
+          "hud": { "key": "m.ch08_the_tribute_column.o.pull_driver", "en": "Pull him out (hold).", "hi": "उसे बाहर खींचो (दबाए रखो)।" },
+          "params": { "seconds": 6, "hold_button_s": 6, "uses_core": "bala" }
+        }
+      ],
       "next": "camp_fire"
     },
     {
@@ -130,6 +188,47 @@
       "objectives": [
         { "id": "to_camp", "type": "go_to", "hud": { "key": "m.ch08_the_tribute_column.o.camp", "en": "Make camp at the herders' camp of the Yamuna.", "hi": "यमुना के चरवाहों के डेरे पर पड़ाव डालो।" }, "location": "loc_ghosha_1", "radius_m": 20 },
         { "id": "which_road", "type": "choose", "hud": { "key": "m.ch08_the_tribute_column.o.road", "en": "Talk with Kshema by the fire.", "hi": "आग के पास क्षेम से बात करो।" }, "target": "npc_o_kshema", "params": { "conversation": "c_fire" } }
+      ],
+      "next": "night_raid"
+    },
+    {
+      "id": "night_raid",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 23 },
+        { "do": "spawn_npc", "id": "cart_raiders_1", "npc": "npc_x_cart_raiders_tall", "model": "bandit", "location": "loc_ghosha_1" },
+        { "do": "spawn_npc", "id": "cart_raiders_2", "npc": "npc_x_cart_raiders_old", "model": "bandit", "location": "loc_ghosha_1_east" },
+        { "do": "spawn_npc", "id": "cart_raiders_3", "npc": "npc_x_cart_raiders_young", "model": "bandit", "location": "loc_ghosha_1_west" },
+        { "do": "spawn_npc", "id": "cart_raiders_4", "npc": "npc_x_cart_raiders_bearded", "model": "bandit", "location": "loc_ghosha_1_north" },
+        { "do": "set_npc_task", "id": "cart_raiders", "task": "fight_player" },
+        { "do": "play_dialogue", "conversation": "c_raid" }
+      ],
+      "objectives": [
+        {
+          "id": "beat_raiders",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch08_the_tribute_column.o.beat_raiders",
+            "en": "Raiders at the carts! Drive them off (4).",
+            "hi": "गाड़ियों पर हमलावर! उन्हें भगाओ (4)।"
+          },
+          "target": "obj_cart_raiders",
+          "count": 4,
+          "params": { "count_kills_in": "raiders_killed" }
+        }
+      ],
+      "fail": [
+        {
+          "id": "left_carts",
+          "when": { "type": "distance_greater", "location": "loc_ghosha_1", "meters": 150 },
+          "reason": {
+            "key": "m.ch08_the_tribute_column.f.left_carts",
+            "en": "You left the carts to the raiders.",
+            "hi": "तुमने गाड़ियाँ हमलावरों पर छोड़ दीं।"
+          },
+          "warn_first": { "key": "m.ch08_the_tribute_column.w.left_carts", "en": "Back to the carts!", "hi": "गाड़ियों के पास लौटो!" },
+          "warn_seconds": 10
+        }
       ],
       "next": "pass"
     }
@@ -252,13 +351,54 @@
       "lines": [
         { "speaker": "npc_o_bhadra", "mood": "amused", "text": { "key": "d.ch08_the_tribute_column.c_fire_end.1", "en": "Dreaming, you two? Then dream of the north. Arjuna has met a king with elephants, and has been fighting him for a week. We march at dawn.", "hi": "सपने देख रहे हो, दोनों? तो उत्तर के सपने देखो। अर्जुन का सामना हाथियों वाले एक राजा से हुआ है, और एक हफ़्ते से लड़ाई चल रही है। भोर में कूच है।" } }
       ]
+    },
+    {
+      "id": "c_swept",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch08_the_tribute_column.c_swept.1",
+            "en": "The last cart rolled! The driver is in the current!",
+            "hi": "आख़िरी गाड़ी पलटी! गाड़ीवान धारा में है!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_raid",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch08_the_tribute_column.c_raid.1",
+            "en": "Torches in the dark! They want the barley!",
+            "hi": "अँधेरे में मशालें! इन्हें जौ चाहिए!"
+          }
+        }
+      ]
     }
   ],
 
   "medals": [
     { "id": "word_perfect", "text": { "key": "m.ch08_the_tribute_column.medal.word", "en": "Recite the queen's tally without a mistake.", "hi": "रानी की सूची बिना एक भी भूल के दोहराओ।" }, "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "tally_mistakes", "value": 1 } ] } },
     { "id": "fast_load", "text": { "key": "m.ch08_the_tribute_column.medal.load", "en": "Load the barley in under two and a half minutes.", "hi": "ढाई मिनट से कम में जौ लादो।" }, "check": { "type": "not", "of": [ { "type": "timer_expired", "timer": "load_fast" } ] } },
-    { "id": "dry_ford", "text": { "key": "m.ch08_the_tribute_column.medal.ford", "en": "Cross the ford without a cart leaving the stakes.", "hi": "किसी गाड़ी के खूँटों से हटे बिना घाट पार करो।" }, "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "carts_drifting", "value": 1 } ] } }
+    { "id": "dry_ford", "text": { "key": "m.ch08_the_tribute_column.medal.ford", "en": "Cross the ford without a cart leaving the stakes.", "hi": "किसी गाड़ी के खूँटों से हटे बिना घाट पार करो।" }, "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "carts_drifting", "value": 1 } ] } },
+    {
+      "id": "quick_bank",
+      "text": {
+        "key": "m.ch08_the_tribute_column.medal.quick_bank",
+        "en": "Reach the swept driver in time to spare.",
+        "hi": "बहते गाड़ीवान तक समय रहते पहुँचो।"
+      },
+      "check": { "type": "not", "of": [{ "type": "timer_expired", "timer": "swept_fast" }] }
+    }
   ],
 
   "rewards": {
@@ -293,6 +433,7 @@
     { "kind": "fact", "note": "Before the rajasuya Yudhishthira sends his brothers to conquer the four quarters (digvijaya): Arjuna north, Bhima east, Sahadeva south, Nakula west. Sabha Parva (docs/research/story.txt, event 13)." },
     { "kind": "fact", "note": "Draupadi says she alone knew the income and expenditure of the Pandava household (Vana Parva, her talk with Satyabhama; from memory, to be checked). That is why she gives the tally here." },
     { "kind": "fact", "note": "Messages are spoken, not written (docs/research/story.txt, section 4)." },
-    { "kind": "design", "note": "Bhadra's tribute column, the tally words, the oxen at the cattle fair, the ford stakes and Kshema's question are our invention. The 'choose a road' of docs/design/02 B2 becomes a free choice at the fire (flag ch08.favourite_road) that later missions may echo; the whole map opens in this chapter." }
+    { "kind": "design", "note": "Bhadra's tribute column, the tally words, the oxen at the cattle fair, the ford stakes and Kshema's question are our invention. The 'choose a road' of docs/design/02 B2 becomes a free choice at the fire (flag ch08.favourite_road) that later missions may echo; the whole map opens in this chapter." },
+    { "kind": "design", "note": "Wave 8: the driver swept down the Yamuna and the night raid on the barley carts are our invention." }
   ]
 }

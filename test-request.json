@@ -1,0 +1,26 @@
+{
+ "preview_run": "51016396781",
+ "tests": [
+  {
+   "name": "missions_b-desktop",
+   "file": "test_missions_b.mjs",
+   "env": {
+    "MISSIONS_B_PARTS": "desktop"
+   }
+  },
+  {
+   "name": "missions_b-phone",
+   "file": "test_missions_b.mjs",
+   "env": {
+    "MISSIONS_B_PARTS": "phone"
+   }
+  },
+  {
+   "name": "approach-phone",
+   "file": "test_approach.mjs",
+   "env": {
+    "APPROACH_PARTS": "phone"
+   }
+  }
+ ]
+}

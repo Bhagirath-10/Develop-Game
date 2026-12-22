@@ -22,6 +22,14 @@
   "player": {"start_as": "p_bhanu", "outfit": "own", "loadout": ["item_goad"], "keep_loadout_after": true},
   "kings_men": {"allowed": true, "max_level": 2, "clear_on_start": true},
   "retry": {"from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission"},
+  "fail_tips": {
+    "usher_down": {
+      "key": "m.ch10_the_second_summons.tip.usher_down",
+      "en": "Stand between the usher and the stones.",
+      "hi": "हरकारे और पत्थरों के बीच खड़े रहो।"
+    },
+    "hall_waits": { "key": "m.ch10_the_second_summons.tip.hall_waits", "en": "Press when the wheel lines up.", "hi": "जब पहिया सीध में हो, तब दबाओ।" }
+  },
   "replay": { "allowed": true},
   "start_stage": "stable_yard",
   "stages": [
@@ -130,6 +138,42 @@
           "params": {"conversation": "c_recall"}
         }
       ],
+      "next": "angry_road"
+    },
+    {
+      "id": "angry_road",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "stone_men_1", "npc": "npc_x_angry_follower_tall", "model": "townsman", "location": "loc_hindon_ford" },
+        { "do": "spawn_npc", "id": "stone_men_2", "npc": "npc_x_angry_follower_old", "model": "townsman", "location": "loc_hindon_ford_east" },
+        { "do": "spawn_npc", "id": "stone_men_3", "npc": "npc_x_angry_follower_young", "model": "townsman", "location": "loc_hindon_ford_west" },
+        { "do": "set_npc_task", "id": "stone_men", "task": "fight_player" },
+        { "do": "play_dialogue", "conversation": "c_stones" }
+      ],
+      "objectives": [
+        {
+          "id": "hold_road",
+          "type": "survive",
+          "hud": {
+            "key": "m.ch10_the_second_summons.o.hold_road",
+            "en": "The followers stone the usher. Hold them off.",
+            "hi": "अनुयायी हरकारे पर पत्थर फेंकते हैं। रोको।"
+          },
+          "target": "npc_x_pratikamin",
+          "params": { "seconds": 45 }
+        }
+      ],
+      "fail": [
+        {
+          "id": "usher_down",
+          "when": { "type": "npc_dead", "npc": "npc_x_pratikamin" },
+          "reason": {
+            "key": "m.ch10_the_second_summons.f.usher_down",
+            "en": "The usher is dead. The king's call dies on the road.",
+            "hi": "हरकारा मर गया। राजा का बुलावा राह में मर गया।"
+          }
+        }
+      ],
       "next": "lead_back"
     },
     {
@@ -149,6 +193,40 @@
           "location": "loc_sabha_hall_door",
           "radius_m": 20,
           "params": {"lead": true, "road": ["road_hastina_indraprastha"], "leash_m": 120, "lost_flag": "ch10.lost_column", "fast_travel_after_km": 3}
+        }
+      ],
+      "next": "the_wheel"
+    },
+    {
+      "id": "the_wheel",
+      "checkpoint": true,
+      "on_enter": [{ "do": "start_timer", "timer": "wheel", "seconds": 90 }, { "do": "start_timer", "timer": "wheel_fast", "seconds": 45 }],
+      "objectives": [
+        {
+          "id": "fit_wheel",
+          "type": "minigame",
+          "hud": {
+            "key": "m.ch10_the_second_summons.o.fit_wheel",
+            "en": "A wheel cracks at the gate. Fit the spare.",
+            "hi": "द्वार पर पहिया चटका। अतिरिक्त लगाओ।"
+          },
+          "target": "obj_karna_chariot",
+          "minigame": "wheel_fitting",
+          "params": { "difficulty": 3 }
+        }
+      ],
+      "fail": [
+        {
+          "id": "hall_waits",
+          "when": {
+            "type": "all",
+            "of": [{ "type": "timer_expired", "timer": "wheel" }, { "type": "not", "of": [{ "type": "objective_done", "objective": "fit_wheel" }] }]
+          },
+          "reason": {
+            "key": "m.ch10_the_second_summons.f.hall_waits",
+            "en": "The hall waited too long. Shakuni sends another driver.",
+            "hi": "सभा ने बहुत राह देखी। शकुनि ने दूसरा सारथी भेजा।"
+          }
         }
       ],
       "next": "the_last_throw"
@@ -562,6 +640,23 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_stones",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_x_angry_follower_tall",
+          "mood": "angry",
+          "text": { "key": "d.ch10_the_second_summons.c_stones.1", "en": "Again? You call them back to lose again?", "hi": "फिर? फिर हारने को बुलाते हो?" }
+        },
+        {
+          "speaker": "npc_bhima",
+          "mood": "stern",
+          "text": { "key": "d.ch10_the_second_summons.c_stones.2", "en": "Let the man speak. Then we will see.", "hi": "आदमी को बोलने दो। फिर देखेंगे।" }
+        }
+      ]
     }
   ],
   "medals": [
@@ -582,6 +677,11 @@
         "hi": "बरगद वाली पगडंडी लो और मोड़ काटो।"
       },
       "check": {"type": "flag", "flag": "ch10.took_banyan_track", "equals": true}
+    },
+    {
+      "id": "quick_wheel",
+      "text": { "key": "m.ch10_the_second_summons.medal.quick_wheel", "en": "Fit the wheel in under a minute.", "hi": "एक मिनट से कम में पहिया लगाओ।" },
+      "check": { "type": "not", "of": [{ "type": "timer_expired", "timer": "wheel_fast" }] }
     }
   ],
   "rewards": {"nishka": 8, "xp": 360, "skill_xp": {"ratha": 70, "vak": 5}, "standing": {"kuru": 1}},
@@ -614,6 +714,10 @@
     {
       "kind": "design",
       "note": "Bhanu driving the usher, the crowds on the road, the talk between two sutas, Karna's short words in the yard, Kanaka's share and the choice are our own design. Karna's inner feelings are not stated; his words in the hall are not explained away. Reused places: loc_royal_stables, loc_hastinapura_west_gate, loc_great_banyan_kuru, loc_hindon_ford, loc_sabha_hall_door, loc_dice_board_sabha, loc_sabha_hall. Extra: npc_x_pratikamin (s_herald)."
+    },
+    {
+      "kind": "design",
+      "note": "Wave 8: the stones on the road and the cracked wheel at the gate are our invention; the citizens' grief at the recall fits the epic (Sabha Parva)."
     }
   ]
 }

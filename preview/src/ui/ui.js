@@ -3,6 +3,7 @@
 // gamepad (Gamepad API) and touch.  main.js asks it each frame whether the world is frozen and whether it moves the
 // camera (title flight, opening shots).  URL flags: ?title=1 always shows the title; ?skipintro=1, ?mission=... or
 // ?title=0 go straight into play as before (and so does a browser driven by a test, navigator.webdriver, unless ?title=1).
+import { pauseNextRow, stuckRetry, stuckWord } from '../game/progress_ui.js';      // the pause menu's "Next" line in free roam
 import { MedalsUi } from './medals_ui.js';
 import { KirtiUi } from './kirti_ui.js';                 // Kirti, the compendium and its percent (doc 18 MS6)
 import { S, INTRO, TIPS, CREDITS, CREDITS_HI, POI_HI, COLD_OPEN, ENDINGS } from './strings.js';
@@ -18,6 +19,7 @@ import './guide_words.js';
 import { TitleCam, IntroCam, SHOTS, lineSeconds } from './cine.js';
 import { Session } from './session.js';
 import { textOf } from '../game/mission.js';
+import { lastChapter, closingWord } from '../game/closing.js';
 import { HI } from '../game/text.js';
 import { loadDevanagari } from '../game/hud.js';
 import { audio } from '../audio/audio.js';
@@ -539,7 +541,8 @@ class Ui {
     const tname = this.c.timeName();
     const money = g ? g.money : 0;
     v.innerHTML = `<div class="pz-shade"></div><div class="pz-col"><div class="pz-head"><small>${esc(this.t('paused'))}</small><b>${ch ? `${esc(this.t('chapter'))} ${ch.n} · ${esc(this.lt(ch.title))}` : 'RATHAYUGA'}</b></div><nav class="pz-list"></nav></div>` +
-      `<aside class="pz-info"><div class="pz-row"><span>${esc(this.t('mission'))}</span><b>${r ? esc(this.text(r.ctx.def.title)) : esc(this.t('free_roam'))}</b></div>` +
+      `<aside class="pz-info"><div class="pz-row"><span>${esc(this.t('mission'))}</span><b data-ui="pause_mission">${r ? esc(this.text(r.ctx.def.title)) : esc(this.t('free_roam'))}</b></div>` +
+      pauseNextRow(this, g, r, esc) +
       (g && g.hud.render.objective ? `<div class="pz-row obj"><span>${esc(this.t('objective'))}</span><b>${esc(g.hud.render.objective)}</b></div>` : '') +
       `<div class="pz-row"><span>${esc(this.t('time_of_day'))}</span><b>${esc(this.t(tname))}${g ? ` · ${esc(this.t('muhurta'))} ${Math.floor(((g.hour - 6 + 24) % 24) / 0.8) + 1}/30` : ''}</b></div>` +
       `<div class="pz-row"><span>${esc(this.t('play_time'))}</span><b>${esc(this.fmtPlay(this.playTime))}</b></div>` +
@@ -547,6 +550,7 @@ class Ui {
     const list = v.querySelector('.pz-list');
     const add = (id, label, fn) => { const b = el('button', 'mm-item', list, `<span>${esc(label)}</span>`); b.type = 'button'; b.dataset.f = 'main'; b.dataset.ui = id; b.addEventListener('click', fn); };
     add('resume', this.t('resume'), () => this.resume());
+    if (r && r.state === 'stage') add('stuck', stuckWord(this.lang, 'stuck'), () => { this.resume(); setTimeout(() => stuckRetry(g), 60); });     // a way out of a mission that cannot go on (progress_ui.js)
     add('map', this.t('map'), () => this.push('map'));
     add('journal', this.t('journal'), () => this.push('journal'));
     add('path', this.t('path'), () => this.push('path'));
@@ -599,6 +603,13 @@ class Ui {
         if (m.t === 'chapter') { const ch = D && D.chapters[m.n - 1]; li.innerHTML = `<em>${esc(this.t('chapter'))} ${m.n}</em> <span>${ch ? esc(this.lt(ch.title)) : ''}</span>`; continue; }
         li.innerHTML = `<em>${esc(this.t(m.t === 'start' ? 'j_started' : m.t === 'pass' ? 'j_passed' : m.t === 'fail' ? 'j_failed' : 'j_checkpoint'))}</em> <span>${def ? esc(this.tx(def.title)) : ''}</span>`;
       }
+    }
+    // the open tales that close at a chapter (closing.js, doc 21 D16)
+    const closing = g && g.campaign ? g.campaign.openSide().map((m) => ({ m, last: lastChapter(m) })).filter((x) => x.last != null) : [];
+    if (closing.length) {
+      const sec = el('section', 'jr-ms jr-closing', body); el('h4', 'jr-h', sec, esc(closingWord(this.lang, 'tales')));
+      const ul = el('ul', 'jr-list', sec);
+      for (const { m, last } of closing.sort((a, b) => a.last - b.last)) el('li', 'open', ul, `<i></i><span>${esc(this.tx(m.title))}</span><small data-ui="jr_until">${esc(closingWord(this.lang, 'until', { n: last }))}</small>`);
     }
     // missions by chapter
     const ms = el('section', 'jr-ms', body);

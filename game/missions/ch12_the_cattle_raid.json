@@ -99,6 +99,30 @@
         }
       ],
       "on_exit": [ { "do": "play_cutscene", "conversation": "c_cowherds_run" } ],
+      "next": "the_slingers"
+    },
+    {
+      "id": "the_slingers",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "slingers_1", "npc": "npc_x_matsya_slinger_tall", "model": "cowherd", "location": "loc_matsya_north_pastures" },
+        { "do": "spawn_npc", "id": "slingers_2", "npc": "npc_x_matsya_slinger_old", "model": "cowherd", "location": "loc_matsya_north_pastures_east" },
+        { "do": "spawn_npc", "id": "slingers_3", "npc": "npc_x_matsya_slinger_young", "model": "cowherd", "location": "loc_matsya_north_pastures_west" },
+        { "do": "set_npc_task", "id": "slingers", "task": "fight_player" },
+        { "do": "play_dialogue", "conversation": "c_slings" }
+      ],
+      "objectives": [
+        {
+          "id": "weather_slings",
+          "type": "survive",
+          "hud": {
+            "key": "m.ch12_the_cattle_raid.o.weather_slings",
+            "en": "The cowherds fight back with slings. Hold on.",
+            "hi": "ग्वाले गोफन से लड़ते हैं। टिके रहो।"
+          },
+          "params": { "seconds": 40 }
+        }
+      ],
       "next": "the_prince"
     },
     {
@@ -509,6 +533,22 @@
           "effects": [ { "do": "set_flag", "flag": "ch12.bhanu_word", "value": "silent" } ]
         }
       ]
+    },
+    {
+      "id": "c_slings",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_the_cattle_raid.c_slings.1",
+            "en": "Brave boys. Do not kill them, Bhanu. Drive past.",
+            "hi": "साहसी लड़के। इन्हें मत मारो, भानु। आगे निकलो।"
+          }
+        }
+      ]
     }
   ],
   "medals": [
@@ -520,6 +560,15 @@
         "hi": "बिना दिखे शमी वृक्ष को देखो।"
       },
       "check": { "type": "not", "of": [ { "type": "flag", "flag": "ch12.bhanu_seen", "equals": true } ] }
+    },
+    {
+      "id": "no_herder_hurt",
+      "text": {
+        "key": "m.ch12_the_cattle_raid.medal.no_herder_hurt",
+        "en": "Turn the herds without hurting a cowherd.",
+        "hi": "किसी ग्वाले को चोट पहुँचाए बिना झुंड मोड़ो।"
+      },
+      "check": { "type": "not", "of": [{ "type": "flag", "flag": "ch12.bhanu_hurt_gopa", "equals": true }] }
     }
   ],
   "rewards": { "xp": 250, "skill_xp": { "ratha": 20, "ashva": 10, "gudha": 10 }, "nishka": 10, "unlocks": ["mission:ch12_the_northern_raid"] },
@@ -541,6 +590,10 @@
     {
       "kind": "design",
       "note": "Split in two for phones (doc 18 MS4): the raid and the shami tree are ch12_the_cattle_raid; Arjuna's conch and the duel stay ch12_the_northern_raid."
+    },
+    {
+      "kind": "design",
+      "note": "Wave 8: the cowherds' slings are our invention; the gopas running to the city for help is the epic's (Virata Parva, go-grahana)."
     }
   ]
 }

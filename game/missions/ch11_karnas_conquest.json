@@ -28,6 +28,13 @@
   "kings_men": { "allowed": true, "max_level": 1, "clear_on_start": true },
 
   "retry": { "from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission" },
+  "fail_tips": {
+    "karna_down": {
+      "key": "m.ch11_karnas_conquest.tip.karna_down",
+      "en": "Keep the chariot moving. Circle, do not stop.",
+      "hi": "रथ चलाते रहो। घेरा बनाओ, रुको मत।"
+    }
+  },
 
   "replay": { "allowed": true},
   "start_stage": "vow",
@@ -185,6 +192,50 @@
             "key": "m.ch11_karnas_conquest.f.karna_unhorsed", "en": "Karna fell from your chariot at the ford.",
             "hi": "घाट पर कर्ण तुम्हारे रथ से गिर गए।"
           }
+        }
+      ],
+      "next": "the_sons"
+    },
+    {
+      "id": "the_sons",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "chief_sons_1", "npc": "npc_x_ford_chief_son_tall", "model": "spearman_village", "location": "loc_reed_bed_hindon" },
+        {
+          "do": "spawn_npc",
+          "id": "chief_sons_2",
+          "npc": "npc_x_ford_chief_son_old",
+          "model": "spearman_village",
+          "location": "loc_reed_bed_hindon_east"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "chief_sons_3",
+          "npc": "npc_x_ford_chief_son_young",
+          "model": "spearman_village",
+          "location": "loc_reed_bed_hindon_west"
+        },
+        { "do": "set_npc_task", "id": "chief_sons", "task": "fight_player" },
+        { "do": "play_dialogue", "conversation": "c_sons" }
+      ],
+      "objectives": [
+        {
+          "id": "hold_sons",
+          "type": "survive",
+          "hud": {
+            "key": "m.ch11_karnas_conquest.o.hold_sons",
+            "en": "The chief's sons ride from the reeds. Keep Karna's back.",
+            "hi": "सरदार के बेटे सरकंडों से आए। कर्ण की पीठ बचाओ।"
+          },
+          "target": "npc_karna",
+          "params": { "seconds": 45 }
+        }
+      ],
+      "fail": [
+        {
+          "id": "karna_down",
+          "when": { "type": "npc_dead", "npc": "npc_karna" },
+          "reason": { "key": "m.ch11_karnas_conquest.f.karna_down", "en": "Karna fell from the chariot box.", "hi": "कर्ण रथ से गिर पड़े।" }
         }
       ],
       "next": "tribute"
@@ -463,6 +514,22 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_sons",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_karnas_conquest.c_sons.1",
+            "en": "Behind us, Bhanu. Turn the horses. Let them see my face.",
+            "hi": "पीछे, भानु। घोड़े मोड़ो। उन्हें मेरा मुख देखने दो।"
+          }
+        }
+      ]
     }
   ],
 
@@ -509,6 +576,10 @@
     {
       "kind": "design",
       "note": "The chief of the ford, the fight at the ford and the terms are our own design: one small scene for a campaign the epic tells in a list of kings. Bhanu drives as Karna's second driver (doc 03 chapters 11-16). Inserted after ch11_the_gandharva_grove (doc 16 item 5, hero balance). Krita is our character (roster o_krita)."
+    },
+    {
+      "kind": "design",
+      "note": "Wave 8: the ford chief's sons riding from the reeds are our invention; Karna's conquest of the quarters is the epic's (Vana Parva, ghosha-yatra aftermath)."
     }
   ]
 }
