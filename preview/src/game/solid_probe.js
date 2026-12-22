@@ -13,7 +13,7 @@
 //   camera          inside a solid (a back face first towards the hero), under the ground, or within 25 cm of a head
 // Deliberate contact is left out through solid_bodies.js exemptPair (the list EXEMPT) and counted apart.
 import * as THREE from 'three';
-import { listBodies, capsule, segDist, exemptPair, EXEMPT, R_PERSON } from './solid_bodies.js';
+import { listBodies, capsule, segDist, exemptPair, EXEMPT, R_PERSON, footprint, boxDepth } from './solid_bodies.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const HEIGHTS = [0.75, 1.15, 1.55];
@@ -77,17 +77,7 @@ export class SolidProbe {
     const h = this.ray.intersectObjects([e.ground, e.collider].filter(Boolean), false)[0];
     return h ? h.point.y : w.heightAt(p, false);
   }
-  // a prop's footprint in its own frame: the box of its model between knee and head height (once per model)
-  footprint(id) {
-    if (this.foot.has(id)) return this.foot.get(id);
-    const md = this.c.world.props && this.c.world.props.models.get(id); let box = null;
-    if (md) {
-      const b = new THREE.Box3(), p = V();
-      for (const { im, local } of md.lod[0]) { const a = im.geometry.attributes.position; for (let i = 0; i < a.count; i++) { p.fromBufferAttribute(a, i).applyMatrix4(local); if (p.y > 0.35 && p.y < 1.5) b.expandByPoint(p); } }
-      if (!b.isEmpty()) box = { x0: b.min.x, x1: b.max.x, z0: b.min.z, z1: b.max.z };
-    }
-    this.foot.set(id, box); return box;
-  }
+  footprint(id) { return footprint(this.c.world, id); }
   // trunks and props near a body: the deepest one, { cm, what }
   solidDepth(body, r) {
     const w = this.c.world, p = body.pos; const km = w.toWorldKm(p); const e = w.tileAt(km.x, km.y); if (!e) return null;
@@ -104,12 +94,7 @@ export class SolidProbe {
       if (body.state === 'sit' && SEAT.test(l.id)) { this.exempt.seated = (this.exempt.seated || 0) + 1; continue; }
       if (body.atStall && /^stall_/.test(l.id)) { this.exempt.keeper = (this.exempt.keeper || 0) + 1; continue; }
       const f = this.footprint(l.id); if (!f) continue;
-      // the body's place in the prop's frame (three.js: x east, z south = -y; turned by rot about up)
-      const rot = l.rot || 0, cs = Math.cos(rot), sn = Math.sin(rot); const wx = dx, wz = -dy;
-      const px = wx * cs - wz * sn, pz = wx * sn + wz * cs;
-      // how far the circle reaches into the box (the least way out), 0 outside
-      const ix = Math.min(px + r - f.x0, f.x1 - (px - r)), iz = Math.min(pz + r - f.z0, f.z1 - (pz - r));
-      if (ix > 0 && iz > 0) take(Math.min(ix, iz) * 100, l.id);
+      take(boxDepth(f, dx, dy, l.rot || 0, r) * 100, l.id);
     }
     return best;
   }

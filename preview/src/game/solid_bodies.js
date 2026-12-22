@@ -89,6 +89,30 @@ export function listBodies(c, range = 45, out = []) {
   return out;
 }
 
+// A prop's footprint in its own frame: the box of its model between knee and head height (once per model); null: no model.
+const FOOT = new Map();
+export function footprint(world, id) {
+  if (FOOT.has(id)) return FOOT.get(id);
+  const md = world.props && world.props.models && world.props.models.get(id); if (!md) return null;          // (not loaded yet: asked again)
+  const b = new THREE.Box3(), p = new THREE.Vector3();
+  for (const { im, local } of md.lod[0]) { const a = im.geometry.attributes.position; for (let i = 0; i < a.count; i++) { p.fromBufferAttribute(a, i).applyMatrix4(local); if (p.y > 0.35 && p.y < 1.5) b.expandByPoint(p); } }
+  const box = b.isEmpty() ? null : { x0: b.min.x, x1: b.max.x, z0: b.min.z, z1: b.max.z };
+  FOOT.set(id, box); return box;
+}
+// How deep a circle of radius r is in a prop's footprint (m, 0 = outside), and the level way out of it (tile
+// coordinates: x east, y north) in out.  dx, dy: the circle's centre from the prop's own point; rot: the prop's turn.
+export function boxDepth(f, dx, dy, rot, r, out) {
+  const cs = Math.cos(rot), sn = Math.sin(rot); const wx = dx, wz = -dy;
+  const px = wx * cs - wz * sn, pz = wx * sn + wz * cs;          // in the prop's frame (three.js x, z)
+  const ax = px + r - f.x0, bx = f.x1 - (px - r), az = pz + r - f.z0, bz = f.z1 - (pz - r);
+  const ix = Math.min(ax, bx), iz = Math.min(az, bz); if (!(ix > 0 && iz > 0)) return 0;
+  if (out) {
+    let ox = 0, oz = 0; if (ix < iz) ox = ax < bx ? -ix : ix; else oz = az < bz ? -iz : iz;
+    const X = ox * cs + oz * sn, Z = -ox * sn + oz * cs; out.x = X; out.y = -Z;          // back to the tile's frame
+  }
+  return Math.min(ix, iz);
+}
+
 // an animal's capsule from its model's box (once per kind)
 const ANIMAL = new Map();
 function animalShape(a) {

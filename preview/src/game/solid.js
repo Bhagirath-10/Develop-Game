@@ -14,8 +14,8 @@
 // Cheap: a few dozen distance tests a frame and a few short rays (only for a body that is moved, one that was put
 // somewhere, the hero, and two others in turn).
 import * as THREE from 'three';
-import { listBodies, capsule, segDist, exemptPair, R_PERSON } from './solid_bodies.js';
-import { solidAt } from './player/mountcollide.js';
+import { listBodies, capsule, segDist, exemptPair, R_PERSON, footprint, boxDepth } from './solid_bodies.js';
+import { solidsRound } from './player/mountcollide.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const RANGE = 42;                 // metres round the hero (as far as bodies are told apart in the picture)
@@ -51,7 +51,19 @@ export class Solid {
     return !this.trunkAt(_o, 0) || !!this.trunkAt(p, 0);          // (one who stands in a prop's circle may walk out of it)
   }
   // a tree trunk or a dressed place's solid at p (their radius already holds a person's); the big props too
-  trunkAt(p, pad) { let k = solidAt(this.c.world, p, pad - 0.05); if (k === 'prop') k = solidAt(this.c.world, p, pad - 0.6); return k; }
+  // (a prop by its footprint: the box of its model between knee and head; out: the level way out, in the tile's frame)
+  trunkAt(p, pad, out) {
+    const c = solidsRound(this.c.world, p); if (!c) return null;
+    for (const s of c.list) {
+      const dx = c.lx - s.x, dy = c.ly - s.y;
+      if (s.kind !== 'prop') { const r = s.r + pad - 0.05; if (r > 0 && dx * dx + dy * dy < r * r) { if (out) { const d = Math.hypot(dx, dy) || 1; out.x = dx / d * (r - d + GAP); out.y = dy / d * (r - d + GAP); } return s.kind; } continue; }
+      if (Math.abs(dx) > 4 || Math.abs(dy) > 4 || /^(stool|hearth|tether_post|pot_stack|basket_stack)/.test(s.id)) continue;          // (small things are stepped over)
+      const f = footprint(this.c.world, s.id);
+      if (!f) { const r = s.r - 0.6 + pad; if (r > 0 && dx * dx + dy * dy < r * r) { if (out) { const d = Math.hypot(dx, dy) || 1; out.x = dx / d * (r - d + GAP); out.y = dy / d * (r - d + GAP); } return 'prop'; } continue; }
+      if (boxDepth(f, dx, dy, s.rot, R_PERSON + pad, out) > 0.02) return 'prop';
+    }
+    return null;
+  }
   // on top of or inside a house (a roof or a wall's top over the ground there)
   inSolid(p) {
     const w = this.c.world; const g = w.heightAt(p, false); if (g === null) return false;
@@ -209,15 +221,10 @@ export class Solid {
       const k = (hard ? Math.max(press - 0.02, Math.min(press, EASE * dt)) : Math.min(press, Math.max(EASE * dt, press * 8 * dt))) / press; const x = B.pos.x + _c.x * k, z = B.pos.z + _c.z * k;
       _o.set(x, B.pos.y, z); if (!this.inSolid(_o)) { this.put(B, x, z); this.counts.wall++; moved = true; }
     }
-    // a trunk
-    const w = this.c.world, km = w.toWorldKm(B.pos), e = w.tileAt(km.x, km.y); if (!e) return;
-    const lx = B.pos.x - e.group.position.x, ly = -(B.pos.z - e.group.position.z);
-    for (const t of e.place.trees || []) {
-      const dx = lx - t.pos[0], dy = ly - t.pos[1]; if (Math.abs(dx) > 1.2 || Math.abs(dy) > 1.2) continue;
-      const need = 0.225 * (t.size || 1) + R_PERSON + GAP, d = Math.hypot(dx, dy); if (d >= need) continue;
-      const k = Math.min(need - d, Math.max(EASE * dt, (need - d) * 8 * dt)); const ux = d > 1e-3 ? dx / d : 1, uy = d > 1e-3 ? dy / d : 0;
-      this.ease(B, ux * k, -uy * k); return true;
-    }
+    // a trunk, a hut, a cart, a well (the town's own people keep the spots the town gave them, at a stall or a well)
+    if (B.kind === 'walker' || B.atStall) return moved;
+    const k = this.trunkAt(B.pos, 0, _b);
+    if (k) { const len = Math.hypot(_b.x, _b.y); if (len > 1e-3) { const s = Math.min(len, hard ? len : Math.max(EASE * dt, len * 8 * dt)) / len; if (this.ease(B, _b.x * s, -_b.y * s)) return true; } }
     return moved;
   }
 
