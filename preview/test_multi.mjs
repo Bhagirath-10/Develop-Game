@@ -15,7 +15,9 @@
 //   - archery at the bird (A), a bandit raid begun at the Sabha (all three): the bandits drawn, they strike, A strikes back;
 //   - the phone's line is cut in the raid: it comes back by itself, same purse and team (doc 21 Q6);
 //   - C leaves; the others see him go.  No page error anywhere.
-//   node preview/test_multi.mjs          (after: npm run build)    MULTI_PARTS=move,bout,wrestle,cheat,race,archery,riddle,raid (some only)
+//   - the village and the carts (defend, escort) from start to pay by three pages that play for themselves: the third comes
+//     late, one falls and is raised; everyone on the ground, the carts on the road; then once more, lost;
+//   node preview/test_multi.mjs          (after: npm run build)    MULTI_PARTS=move,bout,wrestle,cheat,race,archery,riddle,raid,defend,escort (some only)
 // Writes preview/out/multi/report.json and pictures; exits 1 on a failed check or a page error.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -33,7 +35,7 @@ fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const SLOW = process.env.CI ? 3 : 1;
-const PARTS = (process.env.MULTI_PARTS || 'move,bout,wrestle,cheat,race,archery,riddle,raid').split(',');
+const PARTS = (process.env.MULTI_PARTS || 'move,bout,wrestle,cheat,race,archery,riddle,raid,defend,escort').split(',');
 const report = { started: new Date().toISOString(), checks: [], errors: [], shots: [] };
 let failed = false;
 const t0 = Date.now();
@@ -326,6 +328,127 @@ if (PARTS.includes('raid')) {
   await B.shot('raid', 'the phone: the bandit raid');
   for (const P of [A, B, C]) await P.S('send', [{ t: 'quit' }]);
 }
+
+// ---------------------------------------------------------------- the village and the carts, from start to pay and once lost
+// The pages play by themselves (pilot): each hero runs by his own keys, turns, strikes, rolls away and kneels with the game's
+// own moves, as a player would; the server is asked only to look on.  mode: fight | stand (where he is, no guard) | off (away
+// from the carts or the store, no fight) | raise (to the fallen friend) | none.
+const PILOT = (name) => {
+  if (window.__pilot) return; const P0 = (window.__pilot = { mode: 'none', beats: 0, hits: 0, rolls: 0 });
+  const g = window.__preview.game._game, S = g.sabha, h = S.h, st = S.state, held = {}, seen = new Set(), n = { desktop: 0, phone: 1, third: 2 }[name];
+  const key = (c, on) => { if (!!held[c] === on) return; held[c] = on; window.dispatchEvent(new KeyboardEvent(on ? 'keydown' : 'keyup', { code: c, bubbles: true })); };
+  const d2 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  const halt = () => { key('KeyW', false); key('ShiftLeft', false); };
+  // to a place: he looks that way and runs (keys)
+  const go = (q, near, run) => { const me = S.myMetres(), d = d2(me, q); if (d <= near) { halt(); return true; } st.camYaw = Math.atan2(q[0] - me[0], -(q[1] - me[1])); key('KeyW', true); key('ShiftLeft', !!run || d > 7); return false; };
+  const face = (q) => { const me = S.myMetres(); st.yaw = st.camYaw = Math.atan2(q[0] - me[0], -(q[1] - me[1])); };
+  const last = (b) => (b.buf.length ? b.buf[b.buf.length - 1].p : null);
+  window.__pilotT = setInterval(() => {
+    P0.beats++; if (!S.on || !S.work || P0.mode === 'none' || S.me.st !== 'ok') { halt(); return; }
+    const me = S.myMetres(), th = S.net.thing, home = th ? th.p : Array.isArray(S.work.at[0]) ? S.work.at[0] : S.work.at;
+    if (P0.mode === 'stand') { halt(); return; }
+    if (P0.mode === 'off') { const a = n * 2.1 + 0.4; go([home[0] + Math.cos(a) * 22, home[1] + Math.sin(a) * 22], 2, true); return; }
+    const bs = [...S.net.bandits.values()].filter((b) => last(b)), near = (l) => l.sort((x, y) => d2(last(x), me) - d2(last(y), me))[0];
+    const down = [...S.net.buf].filter(([id, b]) => id !== S.net.id && b.length && b[b.length - 1].st === 'down').map(([, b]) => b[b.length - 1].p).sort((x, y) => d2(x, me) - d2(y, me))[0];
+    if (P0.mode === 'raise' && down) { if (go(down, 1.4, true)) face(down); return; }
+    if (h.weapons.current !== 'sword' || !h.weapons.drawn) { if (!h.melee.attack) h.weapons.choose('sword'); }
+    const now = S.net.serverNow(), at = bs.find((b) => b.st === 'fight' && b.act === 'wind' && d2(last(b), me) < 2.6 && !seen.has(b.id + b.actT) && now - b.actT > 250);
+    if (at) { seen.add(at.id + at.actT); if (Math.random() < 0.65) { const q = last(at); halt(); h.melee.startDodge(st.pos.clone().set(me[0] - q[0], 0, -(me[1] - q[1]))); P0.rolls++; return; } }
+    const foe = near(bs.filter((b) => b.st === 'fight' && d2(last(b), home) < 60)), kneel = near(bs.filter((b) => b.st === 'yielded'));
+    if (down && d2(down, me) < 15 && (!foe || d2(last(foe), me) > 4)) { if (go(down, 1.4, true)) face(down); return; }
+    if (kneel && d2(last(kneel), me) < 25 && (!foe || d2(last(foe), me) > 6)) { if (go(last(kneel), 1.3)) face(last(kneel)); return; }
+    if (!foe) { const a = n * 2.1 + 0.4, r = th && th.kind === 'store' ? 4.5 : 3.5; go([home[0] + Math.cos(a) * r, home[1] + Math.sin(a) * r], 1.2); return; }
+    const q = last(foe); if (!go(q, 1.7, true)) return;
+    face(q); if (!h.melee.attack && !h.melee.dodge && h.melee.flinch <= 0) { if (Math.random() < 0.3) h.melee.heavy(); else h.melee.light(); P0.hits++; }
+  }, 70);
+};
+// what stands wrongly on a page now: a man, a bandit, the carts or the store in the earth, in the air, in a wall or a tree
+const PROBE = () => {
+  const g = window.__preview.game._game, S = g.sabha, W = S.world, P = S.people, out = [], me = S.state.pos, r = (x) => Math.round(x * 100) / 100; let n = 0;
+  const y = (x, z) => W.heightAt(me.clone().set(x, 0, z), false), top = (x, z) => W.heightAt(me.clone().set(x, 0, z), true);
+  const on = (what, o, up = 0.25) => { n++; const a = y(o.x, o.z); if (a === null) { out.push(what + ': no ground'); return; } const t = top(o.x, o.z); if (o.y < a - 0.12) out.push(`${what}: ${r(a - o.y)} m in the earth`); else if (o.y > Math.max(a, t ?? a) + up) out.push(`${what}: ${r(o.y - a)} m in the air`); if (t !== null && t - a > 0.6) out.push(what + ': in a wall'); if (S.h.treeAt(o, -0.1)) out.push(what + ': in a tree'); };
+  if (!S.h.moves.air) on('he himself', me, 0.4);
+  for (const a of P.avatars.values()) if (a.rig && a.y !== null) on(a.name, a.obj.position, 0.6);
+  for (const d of P.dasyus.values()) if (d.rig && d.y !== null) on('a bandit (' + d.kind + ')', d.obj.position);
+  const th = P.things.thing; let wheels = null;
+  if (th) {
+    const o = th.obj; on(th.kind, o.position); o.updateMatrixWorld(true);
+    // the cart's wheels and the beasts' feet, the store's edge: each against the ground under it
+    const pts = th.kind === 'cart' ? [[0.8, 0], [-0.8, 0], [0.56, 2.36], [-0.56, 2.36]] : [[1.9, 0], [-1.9, 0], [0, 1.9], [0, -1.9]];
+    wheels = pts.map(([x, z]) => { const v = me.clone().set(x, 0, z).applyMatrix4(o.matrixWorld), a = y(v.x, v.z); return a === null ? null : r(v.y - a); });
+    if (wheels.some((w) => w === null || w < -0.2 || w > 0.2)) out.push(`${th.kind}: its feet are off the ground by ${wheels}`);
+  }
+  return { bad: out, n, wheels, bandits: P.dasyus.size, thing: th ? { kind: th.kind, at: S.net.thing && S.net.thing.p } : null };
+};
+async function coop(kind) {
+  const room = server.rooms.get(code), K = kind === 'escort' ? 'cart' : 'store', all = [A, B, C], T0 = Date.now();
+  const mode = (P, m) => P.E((x) => { window.__pilot.mode = x; }, m), work = () => room.contract, thing = () => work() && (work().cart || work().store);
+  const bads = new Map(); let looks = 0, seenMost = 0;
+  // look on: what the server says 5 times a second, how it stands on the pages every second or two, till fn is true
+  const watch = async (fn, secs, pages = all) => { const end = Date.now() + secs * 1000 * SLOW; let k = 0; while (Date.now() < end) { const v = fn(); if (v) return v; await sleep(200); if (k++ % 8 === 0) for (const P of pages) { const s = await P.E(PROBE).catch(() => null); if (!s) continue; looks += s.n; seenMost = Math.max(seenMost, s.bandits); for (const b of s.bad) bads.set(P.name + ' ' + b.replace(/[\d.-]+ m/, 'x m'), P.name + ' ' + b); } } return null; };
+  for (const P of all) await P.E(PILOT, P.name);
+  const go = async (P) => { const f = (await P.st()).fixes; check(`${kind}: ${P.name} is offered to go there, and goes`, await P.wait(() => !!document.querySelector('[data-ui="sabha_to_work"]'), null, 30000)); await P.E(() => document.querySelector('[data-ui="sabha_to_work"]').click()); await P.wait((x) => window.__preview.sabha.state().fixes > x, f, 20000); };
+  const begin = async () => {
+    await A.S('send', [{ t: 'dev', hour: 8 }]);
+    for (const P of all) if ((await P.st()).on) { await P.wait(() => !window.__preview.sabha.state().work); await P.S('travel', ['sabha']); }
+    await sleep(1500); let ok = false; for (let i = 0; i < 12 && !ok; i++) { if (room.inSabha(room.players.get(ids.A)) && room.inSabha(room.players.get(ids.B))) { await A.S('startWork', [kind]); ok = await watch(() => !!work(), 3, []); } else { for (const P of all) if ((await P.st()).on) await P.S('travel', ['sabha']); await sleep(2500); } }
+    return ok;
+  };
+
+  // C is not in the room when it begins: he comes late
+  await C.S('leave'); await watch(() => room.size === 2, 20, []);
+  check(`${kind}: the work begins for the two in the Sabha`, await begin() && work().team.size === 2, { team: work() && work().team.size });
+  await go(A); await go(B);
+  const at0 = kind === 'escort' ? V.escort.route[0] : V.defend.at;
+  check(`${kind}: both are there, on the ground`, await watch(() => [ids.A, ids.B].every((i) => d2(room.players.get(i).p, at0) < 30), 20, [A, B]), [ids.A, ids.B].map((i) => room.players.get(i).p));
+  for (const P of [A, B]) await P.wait((k) => { const t = window.__preview.game._game.sabha.people.things.thing; return t && t.kind === k; }, K, 30000);
+  await A.shot(`${kind}_start`, 'the desktop: at the start of the work'); await B.shot(`${kind}_start`, 'the phone: at the start of the work');
+  await mode(A, 'fight'); await mode(B, 'fight');
+  check(`${kind}: the first bandits come`, await watch(() => work() && work().wave >= 1, 90, [A, B]) && await A.wait(() => window.__preview.sabha.state().bandits.length > 0, null, 20000), { wave: work() && work().wave });
+  await A.wait(() => [...window.__preview.game._game.sabha.people.dasyus.values()].some((d) => d.rig), null, 30000); await B.shot(`${kind}_first`, 'the phone: the first bandits');
+  // C comes late, in the middle of it
+  await watch(() => !work() || work().wave >= 2, 200, [A, B]);
+  const cj2 = await C.S('enter', ['join', { name: 'Chandra', kingdom: 'panchala', code, server: '' }]); ids.C = cj2.id;
+  check(`${kind}: the third comes late and is offered to join`, cj2.ok && await C.wait(() => !!document.querySelector('[data-ui="sabha_call"]'), null, 20000), { wave: work() && work().wave, log: (await C.st()).log.slice(-4) });
+  await C.E(() => { const b = document.querySelector('[data-ui="sabha_call"]'); if (b) b.click(); }); await C.wait(() => !!window.__preview.sabha.state().work, null, 20000); await go(C);
+  check(`${kind}: he stands by the others, where the ${K} is now`, await watch(() => thing() && d2(room.players.get(ids.C).p, thing().p) < 20, 15), { him: room.players.get(ids.C).p, thing: thing() && thing().p });
+  await mode(C, 'fight');
+  // one stands without a guard among them and falls; a friend raises him
+  let fell = false;
+  for (let i = 0; i < 6 && !fell && work(); i++) {
+    await watch(() => !work() || (room.fighters().length >= 2 && room.fighters().some((b) => R2(b, ids.A) < 12)), 120); if (!work()) break;
+    await mode(A, 'stand'); await mode(B, 'off'); await mode(C, 'off');
+    fell = !!(await watch(() => !work() || room.players.get(ids.A).st === 'down' || !room.fighters().length, 60)) && !!work() && room.players.get(ids.A).st === 'down'; if (!fell) for (const P of all) await mode(P, 'fight');
+  }
+  function R2(b, id) { return d2(b.p, room.players.get(id).p); }
+  check(`${kind}: he who does not guard himself falls`, fell && await A.waitLog('banner You fell', 10000), room.players.get(ids.A).hp);
+  if (fell) {
+    const t = Date.now(); await mode(B, 'raise'); await mode(C, 'fight');
+    check(`${kind}: the phone reads "Raise him" by the fallen`, await B.wait(() => !!document.querySelector('[data-ui="sabha_raise"]'), null, 25000)); await B.shot(`${kind}_raise`, 'the phone: a friend lies, Raise him');
+    const by = await watch(() => !work() || room.players.get(ids.A).st === 'ok', 30); check(`${kind}: his friend raises him`, by && !!work() && (await A.st()).netLog.includes('raised'), { s: (Date.now() - t) / 1000, hp: room.players.get(ids.A).hp });
+  }
+  for (const P of all) await mode(P, 'fight');
+  await watch(() => !work() || work().wave >= Math.max(3, work().of - 1), 240); if (work()) { await sleep(2500); await A.shot(`${kind}_fight`, 'the desktop: in the middle of it'); await C.shot(`${kind}_fight`, 'the one who came late'); }
+  await watch(() => !work(), 420);
+  const end = await A.wait(() => (window.__preview.sabha.state().result || {}).kind === 'work', null, 20000), st = await Promise.all(all.map((P) => P.st()));
+  check(`${kind}: won, on all three pages`, end && st.every((s) => s.result && s.result.won) && await B.waitLog('banner Done well', 5000), st.map((s) => s.result));
+  check(`${kind}: all three are paid what the server says`, st.every((s) => s.purse > 0 && s.purse === room.players.get(s.id).purse), st.map((s) => s.purse));
+  await B.shot(`${kind}_end`, 'the phone: the work is done');
+  const pil = await Promise.all(all.map((P) => P.E(() => ({ ...window.__pilot })))); step(`${kind}: ${Math.round((Date.now() - T0) / 1000)} s, the pages' own blows and rolls ${pil.map((p) => `${p.hits}/${p.rolls} in ${p.beats}`).join(', ')}`);
+
+  // and once lost: nobody guards it
+  const purse = st.map((s) => s.purse); for (const P of all) await mode(P, 'none'); await sleep(1000); await A.E(() => { window.__preview.sabha.state().result = null; window.__preview.game._game.sabha.result = null; });
+  await begin(); for (const P of all) { if ((await P.st()).work) await go(P); } if (kind === 'escort') { await mode(A, 'fight'); await watch(() => !work() || work().wave >= 1, 120); }
+  for (const P of all) await mode(P, 'off');
+  const lost = await watch(() => !work(), 260);
+  const s2 = await A.wait(() => (window.__preview.sabha.state().result || {}).kind === 'work', null, 20000) && await A.st();
+  check(`${kind}: left alone, the ${K} is lost: they read it, no pay`, lost && s2 && !s2.result.won && s2.result.why === K && (await A.waitLog('banner It failed', 5000)) && (await A.st()).purse === purse[0], s2 && s2.result);
+  await B.shot(`${kind}_lost`, 'the phone: it is lost');
+  check(`${kind}: afterwards nothing of it is left on the pages, and all are whole`, await A.wait(() => { const s = window.__preview.sabha.state(), g = window.__preview.game._game.sabha; return !s.work && s.me.st === 'ok' && s.me.hp === 100 && !g.people.things.thing && !g.hud?.blips?.has?.('sabha:work'); }, null, 60000), (await A.st()).me);
+  check(`${kind}: nobody and nothing stood in the earth, in the air, in a wall or a tree (${looks} looks)`, bads.size === 0 && looks > 100 && seenMost >= 2, [...bads.values()]);
+  for (const P of all) await mode(P, 'none');
+}
+for (const kind of ['defend', 'escort']) if (PARTS.includes(kind)) await coop(kind);
 
 // ---------------------------------------------------------------- C leaves
 await C.S('leave');

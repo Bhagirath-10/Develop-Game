@@ -119,6 +119,7 @@ export class SabhaPlay {
       try { if (r && r.state === 'stage') { r.dialogue.stopAll(); r.quit(); this.g.hud.failScreen(null); this.g.failInfo = null; } } catch { /* none */ }
       this.placeAt(m.you.p, true);
       this.hudRoot.classList.add('on');
+      if (this.running) this.invite('work');       // the others are at work already: he may join them at once
       this.say('sabha', 'line_sabha', 'judge_kripa');
     });
     n.on('closed', (e) => {
