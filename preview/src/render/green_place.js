@@ -43,7 +43,7 @@ export class GreenPlace {
   constructor(world, renderer) {
     this.world = world; this.land = world.land; this.fn = this.land.fn; this.plots = new Plots(renderer, this.land); this.layers = [];
     this.gi = new Int32Array(NB2).fill(2 ** 30); this.gj = new Int32Array(NB2); this.gv = new Float32Array(NB2 * FN); this.look = {}; this.e = new Float32Array(FN); this.vary = new Uint8Array(FN); this.varyN = 0; this.sq = new Int32Array(4);
-    this.bare = 1e9; this.sig = ''; this.againT = 0; this.index = new WeakMap(); this.g = { h: 0, sx: 0, sz: 0, r: 0, g: 0, b: 0 };
+    this.bare = 1e9; this.askTile = false; this.sig = ''; this.againT = 0; this.index = new WeakMap(); this.g = { h: 0, sx: 0, sz: 0, r: 0, g: 0, b: 0 };
     this.tr = new Float32Array(3 * 96); this.trN = 0; this.legs = new Float64Array(5 * 48); this.legN = 0; this.sp = new Float32Array(2 * 24); this.spN = 0; this.places = []; this.box = new Float64Array(6 * 64); this.boxN = 0;
   }
   setLevel(L) {
@@ -88,7 +88,7 @@ this.layers = [new Layer(8, L.r, [Math.ceil(L.n * 0.8), Math.ceil(L.n * 0.4), Ma
     const xk = Math.floor(x / 1000), yk = Math.floor(-z / 1000), key = xk * 4096 + yk;
     if (this.lastKey === key && this.lastSig === this.sig) return this.lastG;
     const e = this.world.tileAt(xk + 0.5, yk + 0.5); let g = null;
-    if (e) g = e.groundLife || null; else { const c = this.land.terrain.chunks.get(xk + ',' + yk); g = c && c.data && (c.treeList || !c.trees) ? c.data : null; }
+    if (e) { g = e.groundLife || null; if (!g) this.askTile = true; } else { const c = this.land.terrain.chunks.get(xk + ',' + yk); g = c && c.data && (c.treeList || !c.trees) ? c.data : null; }
     if (g) { this.lastKey = key; this.lastSig = this.sig; this.lastG = g; } return g;
   }
   // the numbers of the 8 m grid at a corner (kept)
@@ -245,7 +245,7 @@ this.layers = [new Layer(8, L.r, [Math.ceil(L.n * 0.8), Math.ceil(L.n * 0.4), Ma
         else this.tint(0.27 + 0.1 * r3, 0.29 + 0.05 * r3, 0.1, 0.25), this.put(G_, x, z, y, 0.46 * s, 0.34 * s, fade);
       } else if (r1 < grazed) {                  // cropped short by the herds, with a few flowers they leave
         if (r2 > (n2 > 0.58 ? 0.86 : 0.985)) this.tint(1, 1, 1, 0), this.put(F_, x, z, y, 0.36 * s, 0.3 * s, fade);
-        else this.grass(lush + 0.18, r2, 0.5), this.put(G_, x, z, y, 0.46 * s, (0.13 + 0.1 * r3) * (0.8 + 0.6 * patch), fade);
+        else this.grass(lush + 0.18, r2, 0.5), this.put(G_, x, z, y, 0.46 * s, (0.16 + 0.12 * r3) * (0.8 + 0.6 * patch), fade);
       } else {
         const tall = smooth(0.5, 0.72, patch) * (1 - smooth(0.42, 0.56, big)), t = r2 * 0.6 + n2 * 0.4;
         if (!low && r3 < tall * 0.7) {
@@ -259,9 +259,10 @@ this.layers = [new Layer(8, L.r, [Math.ceil(L.n * 0.8), Math.ceil(L.n * 0.4), Ma
     }
     // lying flat: leaves under the trees, lotus where water stands still
     for (let q = 0; q < L.flat; q++) {
-      seed = this.base + Math.imul(q + 5000, 0x9e3779b1); const u = (q + 0.5) / L.flat, x = x0 + rnd() * 8, z = z0 + rnd() * 8, r0 = rnd(), r1 = rnd(), r2 = rnd(), fade = R * 0.62 * Math.min(1, Math.pow(0.3 / u, 0.8)), free = this.open(G, x, z); if (!free) continue;
-      const g = this.g, e = this.in8((x - x0) / 8, (z - z0) / 8), up = g.h - WATER_Y;
-      if (up < -0.12) { if (e[STILL] > 0.6 && up > -2.6 && vnoise(x / 11, z / 11, 221) > 0.5 && r0 < 0.75) { this.r = 0.75 + 0.25 * r2; this.gg = 0.95; this.b = 0.85; this.put(H_, x, z, WATER_Y - 0.05, 1 + 0.9 * r1, r1 < 0.4 ? -0.5 : -0.32, R * 0.95, true); } continue; }
+      seed = this.base + Math.imul(q + 5000, 0x9e3779b1); const u = (q + 0.5) / L.flat, x = x0 + rnd() * 8, z = z0 + rnd() * 8, r0 = rnd(), r1 = rnd(), r2 = rnd(), fade = R * 0.62 * Math.min(1, Math.pow(0.3 / u, 0.8)), e = this.in8((x - x0) / 8, (z - z0) / 8), g = this.g;
+      // (also in the moat of a town, where nothing else of ours grows)
+      if (e[STILL] > 0.6 && G.col) { if (r0 < 0.75 && vnoise(x / 11, z / 11, 221) > 0.5 && this.drawn(G, x, z) && g.h < WATER_Y - 0.4 && g.h > WATER_Y - 2.6) { this.r = 0.75 + 0.25 * r2; this.gg = 0.95; this.b = 0.85; this.put(H_, x, z, WATER_Y - 0.05, 1 + 0.9 * r1, r1 < 0.4 ? -0.5 : -0.32, R * 0.95, true); } continue; }
+      if (!this.open(G, x, z)) continue; const up = g.h - WATER_Y;
       if (up < 0.4 || !G.col) continue; const f = this.field(x, z, e, 0.7); if (r0 > f) continue;
       const wood = smooth(0.3, 0.7, e[FOREST]), leafy = Math.max(this.shade, wood * 0.42 * vnoise(x / 9, z / 9, 222));
       if (r1 < leafy * 1.3) { const k = 0.55 + 0.45 * r2; this.r = k; this.gg = k * 0.95; this.b = k * 0.9; this.put(F_, x, z, g.h - 0.012, 0.8 + 0.5 * r2, -0.25, fade); }
@@ -304,7 +305,7 @@ this.layers = [new Layer(8, L.r, [Math.ceil(L.n * 0.8), Math.ceil(L.n * 0.4), Ma
   tint(r, g, b, k) { const G = this.g; this.r = r + (G.r * 2.1 - r) * k; this.gg = g + (G.g * 2.1 - g) * k; this.b = b + (G.b * 2.1 - b) * k; }
   // grass between straw (0) and green (1)
   grass(l, r, k) { const t = clamp(l * 0.9 + (r - 0.5) * 0.45, 0, 1); this.tint(0.45 + (0.235 - 0.45) * t, 0.36 + (0.315 - 0.36) * t, 0.165 + (0.085 - 0.165) * t, k); }
-  rock(r) { const k = 0.16 + 0.16 * r; this.tint(k * 1.06, k * 0.95, k * 0.8, 0.25); }
+  rock(r) { const k = 0.3 + 0.2 * r; this.tint(k * 1.06, k * 0.95, k * 0.8, 0.25); }
 
   // every plant within r of a point (absolute metres): [draw, x, z, y, width, height, how far it is seen]
   list(x, z, r) {

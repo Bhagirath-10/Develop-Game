@@ -69,6 +69,7 @@ function stoneQuads() {
 
 const _f = new THREE.Vector3(), _q = new THREE.Vector3(), _m4 = new THREE.Matrix4();
 const ss = (a, b, x) => { const t = x <= a ? 0 : x >= b ? 1 : (x - a) / (b - a); return t * t * (3 - 2 * t); };
+const p0 = (p) => ({ x: p.x, y: p.y, z: p.z }), pause = () => new Promise((ok) => requestAnimationFrame(() => setTimeout(ok, 0)));
 const NEAR = 4;          // m: cells whose edge is this near him or the camera are written each frame
 
 export class Green {
@@ -133,6 +134,8 @@ export class Green {
       made = this.place.fill(cx, cz, this.t, this.place.bare < 35 ? 3.2 : Math.min(3, this.L.ms * Math.max(1, dt * 30)));
     }
     const f1 = performance.now();
+    // a built tile near by without the map of its own ground: made now in small pieces (else only once he stands on it)
+    if (this.place.askTile) { this.place.askTile = false; if (!this.asking && ground && ground.prepareAsync && !ground.lazy) { this.asking = true; ground.prepareAsync(world, p0(this.state.pos), pause).catch(() => null).then(() => { this.asking = false; }); } }
     if (made) { this.dirty = true; S.cells += made; }
     S.fill += f1 - f0; S.fillMax = Math.max(S.fillMax, f1 - f0);
     // hand over what is in the picture when he turned 6 degrees or moved 2 m, when cells came in and while they grow
