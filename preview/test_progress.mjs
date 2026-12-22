@@ -109,7 +109,7 @@ for (const plan of PLANS) {
 // (mission.js) over the whole story, in node: a stand-in world (each place at its own spot), the mission files read
 // from the built site.  It walks as the player does: wait for the offer, walk into the circle, Start, the pass, the
 // card closed; it also leaves ch12's plan unset (as Skip leaves it) and checks the guard opens the story again.
-async function simChain(plan, opts = {}) {
+async function makeSim(saved) {
   const { Campaign, CampaignTriggers } = await import(path.join(HERE, 'src/game/campaign.js'));
   const { MissionRunner, MissionCtx, Bus } = await import(path.join(HERE, 'src/game/mission.js'));
   const { ProgressGuard } = await import(path.join(HERE, 'src/game/progress.js'));
@@ -136,7 +136,17 @@ async function simChain(plan, opts = {}) {
   g.bus.on('MissionPassed', (e) => { g.passResult = e.result; });
   g.bus.on('MissionEnded', (e) => g.campaign.onEnded(e));
   const guard = new ProgressGuard(g); const G = guard.testApi();
+  if (saved) { for (const [k, v] of saved.flags) flags.set(k, v); for (const [k, v] of saved.passed) runner.log.markPassed(k, v); Object.assign(progress, saved.progress); g.campaign.fromJson(saved.campaign); }
   const step = async (s) => { for (let t = 0; t < s; t += 0.5) { g.triggers.tick(0.5); runner.tick(0.5); g.campaign.tick(0.5); guard.tick(0.5); await new Promise((r) => setImmediate(r)); } };
+  // the next story mission offered: its file, the campaign's list, the trigger, the blip
+  const offered = async (maxS = 40) => { let nx = null; for (let t = 0; t < maxS; t++) { await step(1); nx = g.campaign.next(); if (g.campaign.complete()) return { done: true }; if (nx && g.campaign.defs.has(nx.id) && g.campaign.shown.has(nx.id) && g.triggers.available.has(nx.id) && hud.blips.has('giver:' + nx.id)) return { nx }; } return { nx, stalled: true }; };
+  // into its circle: Start
+  const start = async (nx) => { Object.assign(hero, loc(nx.place)); for (let t = 0; t < 16; t++) { await step(0.5); if (runner.busy) return true; if (g.triggers.offered === nx.id && g.triggers.accept(nx.id)) return true; } return false; };
+  const save = () => ({ flags: [...flags], passed: [...runner.log.passed], progress: JSON.parse(JSON.stringify(progress)), campaign: g.campaign.toJson() });
+  return { g, hub, runner, guard, G, step, hero, loc, flags, progress, hud, offered, start, save, journeyState, srcFromGame };
+}
+async function simChain(plan, opts = {}) {
+  const { g, runner, G, step, hero, loc, flags, hud, journeyState, srcFromGame } = await makeSim();
   const out = { played: [], stalls: [], repairs: 0, inside: 0, journey: [] };
   let lastCh = 0;
   for (let i = 0; i < 400; i++) {
@@ -173,6 +183,57 @@ async function simChain(plan, opts = {}) {
   out.stalled = G.log().filter((e) => e.kind === 'stalled').length;
   const J = journeyState(UI, srcFromGame(g)); out.end = { pct: J.story.pct, done: J.story.done, total: J.story.total, next: J.next && J.next.id, level: J.level, rank: J.rank };
   return out;
+}
+// the ways it used to stall, with the campaign's own code: a quit (the fail card's Quit, Prep first), a fail and Retry,
+// a save and its load, night, a side job between two story missions, a mission whose words go on after its pass
+async function simPaths() {
+  const S = await makeSim(); const { g, runner, G, step } = S; const res = {};
+  let o = await S.offered(); await S.start(o.nx); G.passNow(PLANS[0]); g.passResult = null;          // ch01's first
+  // quit: the same mission is offered again where he stands
+  o = await S.offered(); await S.start(o.nx); runner.quit(); g.passResult = null;
+  let o2 = await S.offered(); let back = false;
+  for (let t = 0; t < 8 && !back; t++) { await step(0.5); back = g.triggers.offered === o.nx.id; }
+  res.quit = o2.nx && o2.nx.id === o.nx.id && back;
+  // a fail, Retry, then the pass
+  await S.start(o.nx); runner.failMission('test', 'test', false); g.failInfo = { test: true };
+  await step(6); res.failCardKept = !!g.failInfo;                      // (the card stays while the mission waits on it)
+  g.failInfo = null; runner.quit(); o2 = await S.offered(); res.failQuit = !!(o2.nx && o2.nx.id === o.nx.id);
+  await S.start(o.nx); G.passNow(PLANS[0]); g.passResult = null;
+  // night: the next story mission is offered at any hour; Start moves the clock into its hours
+  g.hour = 23; o = await S.offered(); const started = await S.start(o.nx);
+  const h = o.nx && o.nx.availability && o.nx.availability.hours; res.night = started && (!h || (g.hour >= h.from && g.hour < h.to + 0.5));
+  G.passNow(PLANS[0]); g.passResult = null;
+  // a side job between two: the story mission is still offered after it
+  await step(2);
+  const side = g.campaign.openSide()[0]; res.sideId = side && side.id;
+  if (side) { await g.campaign.load(side.id); await step(1); S.hero.x = S.loc(side.place).x; S.hero.y = S.loc(side.place).y; let ok = false; for (let t = 0; t < 12 && !ok; t++) { await step(0.5); if (g.triggers.offered === side.id) ok = g.triggers.accept(side.id); } if (ok) { G.passNow({}); g.passResult = null; } res.sidePlayed = ok; }
+  o = await S.offered(); res.afterSide = !!(o.nx && !o.stalled);
+  // a save and its load (campaign.fromJson): the same next mission
+  const want = o.nx && o.nx.id; const S2 = await makeSim(S.save()); const o3 = await S2.offered(); res.load = !!(o3.nx && o3.nx.id === want);
+  // the pass card waits for the last words; words whose speaker walked away (paused) never end: the guard ends them
+  await S.start(o.nx);
+  const conv = { id: 'c_far', kind: 'scripted', lines: [{ speaker: 'npc_far', text: { en: 'Wait.' } }, { speaker: 'npc_far', text: { en: 'More.' } }] };
+  G.passNow(PLANS[0]);
+  runner.dialogue.play(conv, runner.lastCtx); runner.dialogue.paused = true;
+  const sp = runner.dialogue.speakerTooFar; runner.dialogue.speakerTooFar = () => true;
+  let cleared = false; for (let t = 0; t < 10 && !cleared; t++) { await step(0.5); cleared = !runner.dialogue.current; }
+  runner.dialogue.speakerTooFar = sp; g.passResult = null;
+  res.passWords = cleared && G.log().some((e) => e.kind === 'pass_words');
+  // a choice left on screen with no one waiting, a journey cut that never ended
+  g.choice = { conversation: 'x', choiceIds: [] }; g.campaign.travelling = true;
+  for (let t = 0; t < 30; t++) await step(0.5);
+  res.leftovers = !g.choice && !g.campaign.travelling;
+  return res;
+}
+{
+  const r = await simPaths();
+  check('campaign code: a quit mission is offered again where he stands', r.quit, r);
+  check('campaign code: a fail card stays while its mission waits; after Quit the mission is offered again', r.failCardKept && r.failQuit, r);
+  check('campaign code: at night the next story mission is offered; Start moves the clock into its hours', r.night, r);
+  check(`campaign code: after a side job (${r.sideId}) the story mission is offered`, r.sidePlayed && r.afterSide, r);
+  check('campaign code: a save loaded (campaign.fromJson): the same next mission is offered', r.load, r);
+  check('campaign code: the pass card no longer waits for words whose speaker walked away', r.passWords, r);
+  check('campaign code: answers with no one waiting and a journey cut that never ended are cleared', r.leftovers, r);
 }
 {
   const t0 = Date.now();
