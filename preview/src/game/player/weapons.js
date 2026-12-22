@@ -6,9 +6,11 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { RQ } from '../../render/quality.js';
 
-// doc 08 C5.2 (light / heavy damage, reach m, seconds a light strike, bala light / heavy), C5.7
+// doc 08 C5.2 (light / heavy damage, reach m, seconds a light strike, bala light / heavy), C5.7; the foes' health is doc
+// 08 C14.1's (tactics.js: a bandit 70, four cuts of the sword).  PREVIEW: the fists strike 12 / 24, not 4 / 10: bare
+// fists against a man of 70-100 took 20 to 30 blows (a play-tester's 32 blows downed no one); now six or seven
 export const WEAPONS = {
-  fists: { id: 'fists', kind: 'melee', dmg: [4, 10], reach: 0.95, speed: 0.45, bala: [4, 10], lethal: false, moves: ['jabR', 'jabL', 'hook'], heavy: 'hook', guard: 'guardFists', ready: 'readyFists', oneHand: false },
+  fists: { id: 'fists', kind: 'melee', dmg: [12, 24], reach: 0.95, speed: 0.45, bala: [4, 10], lethal: false, moves: ['jabR', 'jabL', 'hook'], heavy: 'hook', guard: 'guardFists', ready: 'readyFists', oneHand: false },
   sword: { id: 'sword', item: 'item_sword_copper', slot: 'waist', kind: 'melee', dmg: [20, 34], reach: 1.25, speed: 0.55, bala: [8, 18], lethal: true, moves: ['cut', 'cut', 'thrust'], heavy: 'chop', guard: 'guardBlade', ready: 'readyBlade', oneHand: true },
   mace: { id: 'mace', item: 'item_mace', slot: 'back', kind: 'melee', dmg: [30, 55], reach: 1.4, speed: 0.9, bala: [12, 26], lethal: true, moves: ['cut', 'chop'], heavy: 'smash', guard: 'guardStaff', ready: 'readyStaff', breaksBlock: true, oneHand: false },
   spear: { id: 'spear', item: 'item_spear', slot: 'back', kind: 'melee', dmg: [26, 38], reach: 2.4, speed: 0.7, bala: [9, 20], lethal: true, moves: ['thrust', 'thrust'], heavy: 'sweep', guard: 'guardStaff', ready: 'readyStaff', oneHand: true },
