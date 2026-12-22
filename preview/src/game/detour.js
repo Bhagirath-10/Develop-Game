@@ -2,7 +2,7 @@
 // slide along what is in the way (game.js freeDir); held up for 2 s they used to walk straight on, through the house.
 // Now the walk grid the radar's route uses (nav.js: 3 m cells made from the tiles' own colliders) is asked for a way
 // round, a millisecond or two a step, and he walks it.  Straight on stays as the last resort only: out of the hero's
-// sight, or after 20 s with no way at all; and a man out of sight who made no way for 15 s is set at his goal's free
+// sight, or after 6 s more with no way at all (and is then put out of the wall he ends in: solid.js); a man out of sight who made no way for 8 s is set at his goal's free
 // spot, so a mission never waits for ever for someone it needs.
 import { Nav } from './nav.js';
 
@@ -44,10 +44,10 @@ export class Detour {
     // no way on the grid: wait while the player can see him, then straight on; out of sight for long: set at the goal
     d.wait = (d.wait || 0) + dt;
     const seen = flat2(n.pos, g.heroF0()) < SIGHT;
-    if (!seen && d.wait > 13 && g.solid) {
+    if (!seen && d.wait > 8 && g.solid) {
       const q = g.solid.safeSpot(g.sceneOf(goal), { self: n, maxR: 6 }).sub(g.root.position); g.placeNpc(n, g.onGround(q)); n.detour = null; n.blocked = 0; this.counts.set++; return true;
     }
-    if (seen && d.wait < 18) return true;
+    if (seen && d.wait < 6) return true;
     this.counts.through++;
     return false;
   }

@@ -170,6 +170,9 @@ for (const lane of [false, true]) {
   // a man pressed 15 cm into a wall is eased out; the hero walking along a wall keeps his shoulder out of it
   const p = S.npc(V(110, 0, -96.9)); S.g.npcs.delete(a.id); S.g.npcs.delete(b.id); S.run(2);
   check('a man pressed into a wall is eased out of it', S.faults(/wall/).length === 0, S.faults(/wall/)); void p;
+  // a man walked into the body of the house by a rule that goes straight on (2 m inside): he is put out of it
+  { const S4 = scene(); S4.state.pos.set(100, 0, -92); const m = S4.npc(V(104, 0, -92)); S4.run(0.3); let t = 0; S4.run(1.5, (dt) => { if ((t += dt) < 0.6) { m.pos.x = 100; m.pos.z = -92 - 5 * t * 2; } }); S4.run(2.5);
+    check('a man walked into the body of a house is put out of it', S4.faults(/wall/).length === 0 && !(Math.abs(m.pos.x - 100) < 3 && Math.abs(m.pos.z + 100) < 3), [S4.faults(/wall/), m.pos.x, m.pos.z]); }
   S.state.pos.set(90, 0, -119.3); let deep = 0; S.run(3, (dt) => { S.state.pos.x += 1.4 * dt; S.state.pos.z -= 0.3 * dt; deep = Math.max(deep, S.cm('person/wall')); });
   check('the hero walking along a wall, leaning into it: his shoulder never 5 cm in it', deep <= 5, deep);
 }

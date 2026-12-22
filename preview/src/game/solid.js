@@ -29,14 +29,16 @@ const DIR8 = Array.from({ length: 8 }, (_, i) => V(Math.sin(i * Math.PI / 4), 0,
 const DIR8B = Array.from({ length: 8 }, (_, i) => V(Math.sin((i + 0.5) * Math.PI / 4), 0, Math.cos((i + 0.5) * Math.PI / 4)));     // the ways between: a post 20 cm wide slips between eight rays
 const DIR16 = DIR8.concat(DIR8B);
 const JUMP = 1.2;                 // moved further than this in one step: put there, not walked (m)
-const _a = V(), _b = V(), _c = V(), _d = V(), _n = V(), _o = V(), _p = V();
+const _a = V(), _b = V(), _c = V(), _d = V(), _n = V(), _o = V(), _p = V(), _q = V();
+const _q2 = V(), _q3 = V();
+const BOTH = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
 const person = (b) => b.state !== 'mount';
 
 export class Solid {
   // c: { state, hero, world, game(), ctl(), npcs(), floorAt(p, y) }
   constructor(c) {
     this.c = c; this.on = true; this.ray = new THREE.Raycaster(); this.ray.firstHitOnly = true;
-    this.bodies = []; this.caps = []; this.cap1 = {}; this.last = new WeakMap(); this.turn = 0; this.wasCine = false; this.ms = 0; this.steps = 0;
+    this.bodies = []; this.caps = []; this.cap1 = {}; this.twins = new WeakMap(); this.last = new WeakMap(); this.turn = 0; this.wasCine = false; this.ms = 0; this.steps = 0;
     this.counts = { eased: 0, placed: 0, laid: 0, wall: 0 };
   }
 
@@ -48,9 +50,8 @@ export class Solid {
   wayClear(p, d, len, r = WALL_R) {
     const col = this.collider(p);
     if (col) for (const h of WALL_H) { _o.set(p.x, p.y + h, p.z); if (this.wallT(col, _o, d, len + r) >= 0) return false; }
-    _o.set(p.x + d.x * len, p.y, p.z + d.z * len);
-    if (this.inSolid(_o)) return false;
-    return !this.trunkAt(_o, 0) || !!this.trunkAt(p, 0);          // (one who stands in a prop's circle may walk out of it)
+    _q2.set(p.x + d.x * len, p.y, p.z + d.z * len);          // (into a wall's body he cannot step: the rays above met its face)
+    return !this.trunkAt(_q2, 0) || !!this.trunkAt(p, 0);          // (one who stands in a prop's circle may walk out of it)
   }
   // a tree trunk or a dressed place's solid at p (their radius already holds a person's); the big props too
   // (a prop by its footprint: the box of its model between knee and head; out: the level way out, in the tile's frame)
@@ -66,10 +67,18 @@ export class Solid {
     }
     return null;
   }
-  // on top of or inside a house (a roof or a wall's top over the ground there)
+  // Inside a solid (the body of a wall, a house that is one block): only back faces round him at chest height, seen
+  // with both faces of the collider (the game's own rays see front faces only: from inside they see nothing).
+  // A room or a hall with a roof is not that: people stand there.
   inSolid(p) {
-    const w = this.c.world; const g = w.heightAt(p, false); if (g === null) return false;
-    const top = w.heightAt(p, true); return top !== null && top - g > 0.25 && Math.abs(top - p.y) > 0.3;
+    const col = this.collider(p); if (!col) return false;
+    let m = this.twins.get(col); if (!m) { m = new THREE.Mesh(col.geometry, BOTH); m.matrixAutoUpdate = false; this.twins.set(col, m); } m.matrixWorld = col.matrixWorld;
+    let backs = 0;
+    for (const d of DIR8) {
+      _o.set(p.x, p.y + 1.15, p.z); this.ray.set(_o, d); this.ray.far = 3; const h = this.ray.intersectObject(m, false)[0]; if (!h) continue;
+      _q.copy(h.face.normal).transformDirection(m.matrixWorld); if (_q.dot(d) <= 0) return false; backs++;
+    }
+    return backs >= 3;
   }
   // how far a body at p is pressed into the walls round it, as the way out: out (level vector), its length returned
   wallPress(p, out, heights = WALL_H, r = WALL_R, dirs = DIR8) {
@@ -218,11 +227,16 @@ export class Solid {
     this.ms += performance.now() - t0; this.steps++;
   }
   unpress(B, dt, heights, hard) {
+    // in the body of a wall or a house (walked there by a rule that goes straight on, or put there): out to the free spot
+    if ((!hard || this.tick % 12 === 0) && this.inSolid(B.pos)) {
+      const o = { self: B.ref, props: !B.atStall, maxR: 8 }; const q = this.safeSpot(B.pos, o);
+      if (q.distanceToSquared(B.pos) > 1e-6) { this.put(B, q.x, q.z); this.counts.placed++; return true; }
+    }
     // (the hero touching a wall: sixteen ways round; else eight, the other eight on the next turn)
     const press = this.wallPress(B.pos, _c, heights, WALL_R, hard && heights.length > 1 ? DIR16 : this.tick % 2 ? DIR8B : DIR8); let moved = false;
     if (press > 0.01) {
       const k = (hard ? Math.max(press - 0.02, Math.min(press, EASE * dt)) : Math.min(press, Math.max(EASE * dt, press * 8 * dt))) / press; const x = B.pos.x + _c.x * k, z = B.pos.z + _c.z * k;
-      _o.set(x, B.pos.y, z); if (!this.inSolid(_o)) { this.put(B, x, z); this.counts.wall++; moved = true; }
+      _q3.set(x, B.pos.y, z); if (!this.inSolid(_q3)) { this.put(B, x, z); this.counts.wall++; moved = true; }
     }
     // a trunk, a hut, a cart, a well (the town's own people keep the spots the town gave them, at a stall or a well)
     if (B.kind === 'walker' || B.atStall) return moved;
@@ -282,7 +296,7 @@ export class Solid {
       _d.set(-dir.z, 0, dir.x);
       for (const k of [0, 0.5, 1]) for (const s of [1, -1]) { _o.set(feet.x + dir.x * len * k, feet.y + 0.3, feet.z + dir.z * len * k); _c.copy(_d).multiplyScalar(s); if (this.wallT(col, _o, _c, 0.3) >= 0) return false; }
     }
-    for (const k of [0, 0.35, 0.7, 1]) { _o.set(feet.x + dir.x * len * k, feet.y, feet.z + dir.z * len * k); if (this.trunkAt(_o, -0.05) || this.inSolid(_o)) return false; }
+    for (const k of [0, 0.35, 0.7, 1]) { _q3.set(feet.x + dir.x * len * k, feet.y, feet.z + dir.z * len * k); if (this.trunkAt(_q3, -0.05) || this.inSolid(_q3)) return false; }
     if (!list) return true;
     _a.set(feet.x, feet.y + 0.2, feet.z); _b.copy(_a).addScaledVector(dir, len);
     for (let i = 0; i < list.length; i++) {
