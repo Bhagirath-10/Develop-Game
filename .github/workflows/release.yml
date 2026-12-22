@@ -19,6 +19,7 @@
 # The key: two secrets in the environment "play-release" of the public repository (Settings, Environments), which only
 # the branch named there may use.  They reach two steps in all, as environment variables, are never printed (GitHub also
 # hides them in the log), and the file made from them is deleted when the job ends, passed or failed.
+# Next to them are two open values, DEVELOPER_NAME and CONTACT_EMAIL, which players read in the privacy policy.
 name: Release bundle
 
 on:
@@ -60,6 +61,8 @@ jobs:
       code: ${{ steps.version.outputs.code }}
       name: ${{ steps.version.outputs.name }}
       sha: ${{ steps.run.outputs.sha }}
+      maker: ${{ steps.who.outputs.maker }}
+      mail: ${{ steps.who.outputs.mail }}
     steps:
       - name: The key's secrets (only whether they are set)
         id: key
@@ -73,6 +76,18 @@ jobs:
               echo "The owner's signing key is not set up yet, so the release is skipped. This is not an error."; echo
               echo 'How to set it up: `docs/release/02-build-and-key.md`.'; } >> "$GITHUB_STEP_SUMMARY"
           fi
+      - name: Who makes the game (stands in the privacy policy inside the app; the store asks for it)
+        id: who
+        if: ${{ steps.key.outputs.have == 'yes' }}
+        env:
+          MAKER: ${{ vars.DEVELOPER_NAME }}
+          MAIL: ${{ vars.CONTACT_EMAIL }}
+        run: |
+          set -e
+          [[ -n "$MAKER" && "$MAKER" != *[\<\>\&\|\\]* ]] || { echo "::error::the variable DEVELOPER_NAME is not set, or has one of < > & | \\ in it (docs/release/02-build-and-key.md, part C)"; exit 1; }
+          [[ "$MAIL" =~ ^[A-Za-z0-9._+-]+@[A-Za-z0-9.-]+$ ]] || { echo "::error::the variable CONTACT_EMAIL is not set or not an e-mail address (docs/release/02-build-and-key.md, part C)"; exit 1; }
+          echo "maker=$MAKER" >> "$GITHUB_OUTPUT"
+          echo "mail=$MAIL" >> "$GITHUB_OUTPUT"
       - name: The version of this build
         id: version
         env:
@@ -125,8 +140,11 @@ jobs:
           node-version: "22"
           cache: npm
           cache-dependency-path: preview/package-lock.json
-      - name: Phone pack (as in android.yml) and the licences of others' work
+      - name: Phone pack (as in android.yml), the licences of others' work, the privacy policy
         working-directory: preview
+        env:
+          MAKER: ${{ needs.key.outputs.maker }}
+          MAIL: ${{ needs.key.outputs.mail }}
         run: |
           set -e
           test -f licences.mjs || { echo "::error::the tested commit is older than the release setup: test a newer one"; exit 1; }
@@ -134,6 +152,8 @@ jobs:
           npm run build            # only so that licences.mjs can read what is in the bundle; the page is the tested one
           node mobile_pack.mjs ../res/site ../res/page --report ../res/pack_report.json | sed -n '/^phone pack/,$p'
           node licences.mjs ../res/page
+          sed -e "s|{{DEVELOPER_NAME}}|$MAKER|g" -e "s|{{CONTACT_EMAIL}}|$MAIL|g" -e "s|{{POLICY_DATE}}|$(date -u +%Y-%m-%d)|g" ../docs/release/privacy.html > ../res/page/privacy.html
+          if grep -q '{{' ../res/page/privacy.html; then echo "::error::the privacy policy still has an empty place in it"; exit 1; fi
           test -f ../res/page/fonts/noto-sans-devanagari.woff2 && test -f ../res/page/assets/manifest.json
           rm -f ../res/page/sw.js      # the browser's offline store: the app never uses it (src/ui/offline.js)
           find ../res/page -name '*.map' -delete
@@ -322,6 +342,7 @@ jobs:
           $B dump manifest --bundle="$AAB" --module=page | grep -q 'install-time'
           unzip -l "$AAB" | grep -q ' page/assets/site/index.html$'
           unzip -l "$AAB" | grep -q ' page/assets/site/licences.txt$'
+          unzip -l "$AAB" | grep -q ' page/assets/site/privacy.html$'
           if unzip -l "$AAB" | grep -E '\.(map|p12|jks|keystore)$'; then echo "::error::a file that must not be in the bundle"; exit 1; fi
           mkdir -p out && cp "$AAB" "out/rathayuga-$VERSION.aab"
           { echo '### The bundle is ready'; echo
