@@ -319,7 +319,8 @@ if (PARTS.includes('raid')) {
   await B.S('cutLine');
   check('B loses the line: the others see him go away', await A.wait((id) => !window.__preview.sabha.state().players.some((p) => p.id === id), ids.B, 20000));
   const tCut = Date.now();
-  const back = await B.waitLog('resume', 30000);
+  // (an earlier part cut a line too: only a return after THIS cut counts)
+  const back = await B.wait(() => { const st = window.__preview.sabha.state(), at = (w) => st.log.findLastIndex((l) => l.startsWith(w)); return st.on && at('closed') >= 0 && at('resume') > at('closed'); }, null, 30000);
   const pb1 = await B.st();
   check('B is back by itself within 10 s: the same id, purse and team (doc 21 Q6)', back && Date.now() - tCut < 10000 * SLOW && pb1.id === ids.B && pb1.purse === pb0.purse && pb1.work && pb1.work.kind === 'raid',
     { s: Math.round((Date.now() - tCut) / 1000), id: pb1.id, purse: [pb0.purse, pb1.purse], work: pb1.work, log: pb1.log.slice(-5) });

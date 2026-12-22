@@ -27,7 +27,7 @@ export function loadVenues(file = path.join(HERE, '..', '..', 'game', 'world', '
   const m = (id, dE = 0, dN = 0) => [Math.round(P[id][0] * 1000 + dE), Math.round(P[id][1] * 1000 + dN)];
   return {
     // the Sabha: where the players gather, pick contracts, and where no one fights (the assembly is a place of peace)
-    sabha: { at: m('sabha_hall', 0, -48), r: 45, name: { en: 'Sabha', hi: 'सभा' } },
+    sabha: { at: m('sabha_hall', 0, -59), r: 45, name: { en: 'Sabha', hi: 'सभा' } },
     // Hastinapura's houses stand on the map's arena and festival ground, and its arena road is not built yet: these places
     // are on the open plain west of the wall, 50 m and more from any wall or tree (checked by preview/test_multi_ui.mjs)
     // the arena of the display of arms (Adi Parva): archery at the wooden bird, mace and wrestling bouts
