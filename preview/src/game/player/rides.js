@@ -30,9 +30,9 @@ const KINDS = {
 };
 // the owners: the body (a built commoner) and the name (rides_words.js NAMES)
 const OWNER = {
-  tether: { body: 'npc_o_bahu', name: 'npc_o_ashvapala', cloth: { Dhoti: [0.55, 0.47, 0.33], Uttariya: [0.3, 0.12, 0.04], Sash: [0.3, 0.12, 0.04] } },
-  rider: { body: 'npc_o_armoury_master', name: 'npc_o_sadi', cloth: { Dhoti: [0.5, 0.44, 0.32], Uttariya: [0.36, 0.03, 0.02], Sash: [0.36, 0.03, 0.02] } },
-  cart: { body: 'npc_o_bahu', name: 'npc_o_shakatika', cloth: { Dhoti: [0.62, 0.58, 0.48], Uttariya: [0.1, 0.16, 0.2], Sash: [0.1, 0.16, 0.2] } },
+  tether: { body: 'npc_x_ride_groom', name: 'npc_o_ashvapala', cloth: { Dhoti: [0.55, 0.47, 0.33], Uttariya: [0.3, 0.12, 0.04], Sash: [0.3, 0.12, 0.04] } },
+  rider: { body: 'npc_x_ride_horseman', name: 'npc_o_sadi', cloth: { Dhoti: [0.5, 0.44, 0.32], Uttariya: [0.36, 0.03, 0.02], Sash: [0.36, 0.03, 0.02] } },
+  cart: { body: 'npc_x_ride_carter', name: 'npc_o_shakatika', cloth: { Dhoti: [0.62, 0.58, 0.48], Uttariya: [0.1, 0.16, 0.2], Sash: [0.1, 0.16, 0.2] } },
 };
 const FAR = 170;                 // further than this from the hero (and not his now): taken away
 const TAKE_HORSE = 2.6, TAKE_CART = 3.4;

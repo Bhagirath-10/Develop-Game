@@ -9,6 +9,9 @@ import { Hud } from './hud.js';
 import { HI, NAMES, ORGS } from './text.js';
 import { ArrowFlight, aimDirection, strawTarget, woodenBird, arrowMesh } from './archery.js';
 import { MissionWorld, STAND_Y } from './systems.js';
+import { cast, castFor } from './cast.js';
+import { BodySwap } from './swap.js';
+import { releaseBody } from '../people.js';
 import { Autopilot } from './autopilot.js';
 import { propLook, hideDriven } from './prop_looks.js';      // a mission's chariot or cart, not a box
 import { Opening } from './opening.js';
@@ -36,11 +39,10 @@ const SCAN_S = 6;      // a guard at his post looks a quarter turn aside every S
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const lerpAngle = (a, b, k) => { let d = b - a; d = Math.atan2(Math.sin(d), Math.cos(d)); return a + d * k; };
 
-// The mission's people and the built characters (game/characters/roster.json ids, pipeline/out/chars/<id>/<id>.glb) that
-// play them.  The two extras of ch01 have no roster entry of their own: the armoury master is o_armoury_master (Shanku),
-// the Kaurava retainer is played by o_bahu (a Kaurava-side man at arms, style "guard").  Only when a character's .glb
-// was not built does the person become a stand-in: another built body with the "fallback" clothes colours, marked
-// "stand-in" over the head.  .github/workflows/preview.yml builds all of MISSION_CHARS for the preview.
+// The people of the cold open and chapter 1 and the built characters (game/characters/roster.json ids) that play them:
+// preview/pack_split.mjs puts these into the phone's first download.  Everybody else is found by cast.js: a named person
+// in his own body, all others in an ordinary one (game/characters/bodies.json).  The fallback colours are for a page
+// built without a character.
 const PEOPLE = {
   npc_arjuna: { char: 'arjuna' },
   npc_bhima: { char: 'bhima' },
@@ -50,15 +52,13 @@ const PEOPLE = {
   npc_yudhishthira: { char: 'yudhishthira', fallback: { char: 'arjuna', colours: { Dhoti: [0.66, 0.6, 0.45], Uttariya: [0.7, 0.45, 0.03], Sash: [0.7, 0.45, 0.03] } } },
   npc_duryodhana: { char: 'duryodhana', fallback: { char: 'bhima', colours: { Dhoti: [0.42, 0.27, 0.02], Uttariya: [0.14, 0.01, 0.12], Sash: [0.14, 0.01, 0.12] } } },
   npc_o_armoury_master: { char: 'o_armoury_master', fallback: { char: 'bhima', colours: { Dhoti: [0.14, 0.09, 0.05], Uttariya: [0.07, 0.045, 0.025], Sash: [0.04, 0.03, 0.02] } } },
-  npc_x_kaurava_retainer: { char: 'o_bahu', fallback: { char: 'arjuna', colours: { Dhoti: [0.04, 0.04, 0.045], Uttariya: [0.22, 0.015, 0.015], Sash: [0.03, 0.03, 0.03] } } },
-  // the town watch of the wanted level (player/heat.js): the built soldier's body in the watch's clothes
-  npc_x_watchman: { char: 'p_sainik', fallback: { char: 'o_bahu', colours: { Dhoti: [0.5, 0.45, 0.36], Uttariya: [0.3, 0.025, 0.012], Sash: [0.55, 0.36, 0.03] } } },
-  // the cold open (ui story.js): a man running out of the burning camp, unarmed (no roster entry of his own: played by o_bahu)
-  // the cold open's fight (ui coldfight.js): men of the burning camp who run at the gate (the commoner's body, dyed dark)
-  npc_x_camp_soldier: { char: 'o_bahu', fallback: { char: 'arjuna', colours: { Dhoti: [0.1, 0.075, 0.05], Uttariya: [0.24, 0.035, 0.02], Sash: [0.07, 0.06, 0.05] } } },
-  npc_x_fleeing_soldier: { char: 'o_bahu', fallback: { char: 'arjuna', colours: { Dhoti: [0.05, 0.045, 0.04], Uttariya: [0.03, 0.03, 0.035], Sash: [0.12, 0.02, 0.01] } } },
+  // no roster entry of their own: ordinary bodies (cast.js picks a soldier, a watchman ...); the fallback is for a page without them
+  npc_x_kaurava_retainer: { char: null, fallback: { char: 'o_bahu', colours: { Dhoti: [0.04, 0.04, 0.045], Uttariya: [0.22, 0.015, 0.015], Sash: [0.03, 0.03, 0.03] } } },
+  npc_x_watchman: { char: null, fallback: { char: 'o_bahu', colours: { Dhoti: [0.5, 0.45, 0.36], Uttariya: [0.3, 0.025, 0.012], Sash: [0.55, 0.36, 0.03] } } },     // the town watch (player/heat.js)
+  npc_x_camp_soldier: { char: null, fallback: { char: 'o_bahu', colours: { Dhoti: [0.1, 0.075, 0.05], Uttariya: [0.24, 0.035, 0.02], Sash: [0.07, 0.06, 0.05] } } },        // the cold open's fight (ui coldfight.js)
+  npc_x_fleeing_soldier: { char: null, fallback: { char: 'o_bahu', colours: { Dhoti: [0.05, 0.045, 0.04], Uttariya: [0.03, 0.03, 0.035], Sash: [0.12, 0.02, 0.01] } } },   // a man running out of the burning camp (ui story.js)
 };
-export const MISSION_CHARS = [...new Set(Object.values(PEOPLE).map((p) => p.char))];
+export const MISSION_CHARS = [...new Set(Object.values(PEOPLE).map((p) => p.char).filter(Boolean))];
 // how much room (m) a mission place needs around it when it is snapped to open ground
 const ROOM = { loc_school_range: 5, loc_school_tree_target: 4.5, loc_school_armoury: 1.5 };
 const BODY_R = 0.3;              // a person's radius for walking into other people (m); the hero is blocked at 0.55 m
@@ -147,7 +147,7 @@ class Game {
     };
     const game = this;
     // the generic world systems for every mission file (systems.js): stand-in places and people, tasks, fights, races ...
-    this.sys = new MissionWorld(this); this.simT = 0; hideDriven(this);
+    this.sys = new MissionWorld(this); this.simT = 0; hideDriven(this); this.swap = new BodySwap(this);
     await this.sys.init();
     this.heat = new Heat(this);          // the wanted level and the town watch (player/heat.js)
     this.runner = new MissionRunner(hub, { [mission.id]: mission });
@@ -295,7 +295,7 @@ class Game {
   spawnNpc(req) {
     const id = req.entityId || `npc${this.nextId++}`;
     const pos = this.slotFor(req);
-    const spec = PEOPLE[req.npcId] || this.sys.specFor(req);
+    const spec = castFor(this, req, PEOPLE[req.npcId] || this.sys.specFor(req), pos);      // who plays him (cast.js)
     const n = { id, npcId: req.npcId, localId: req.localId, model: req.model, spec, pos, yaw: this.rangeDir ? Math.atan2(this.rangeDir.x, this.rangeDir.z) : 0, home: pos.clone(),
       obj: new THREE.Group(), rig: null, standIn: false, task: req.task || null, hurt: false, dead: false, gone: false, phase: 0, breath: Math.random() * 6, speed: 0, path: null, meter: 0, headTurn: 0, nextTurn: 4 + Math.random() * 6, shootT: 2 + Math.random() * 5 };
     if (req.model === 'prince') n.yaw = Math.atan2(this.rangeDir.x, this.rangeDir.z);
@@ -321,32 +321,37 @@ class Game {
     return this.onGround(this.free(p, 4, 0.5));
   }
   async loadBody(n) {
-    // the person's own built character; a stand-in (another built body, other clothes) only when it was not built
+    // his own built character (cast.js); a stand-in (another built body, other clothes) only when it was not built
     const c = this.manifest.characters; const own = n.spec.char && c.find((x) => x.id === n.spec.char);
     const fb = n.spec.fallback || {};
-    const ch = own || c.find((x) => x.id === fb.char) || c.find((x) => x.sex === 'male' && x.id !== this.c.hero.c.id);
-    n.standIn = !own; n.charId = ch ? ch.id : null;
+    const ch = own || c.find((x) => x.id === fb.char) || c.find((x) => (cast.on ? cast.isBody(x.id) : x.sex === 'male' && x.id !== this.c.hero.c.id));
+    n.standIn = !own; n.charId = ch ? ch.id : null; n.dye = own ? n.spec.dye || null : fb.colours || null;
     if (!own) this.hub.log(`${n.npcId}: character ${n.spec.char || '?'} not built, stand-in on ${n.charId || 'a plain body'}`);
-    const colours = own ? null : fb.colours;
     let rig = null;
     if (ch) {
-      try { rig = await this.c.loadCharacter(this.c.base + ch.glb, ch.colours); } catch (e) { this.hub.log('character ' + ch.id + ': ' + e.message); }
+      try { rig = await this.bodyFor(n, ch.id); } catch (e) { this.hub.log('character ' + ch.id + ': ' + e.message); }
     }
     if (n.gone) return;
-    if (rig) {
-      if (colours) rig.root.traverse((o) => {
-        if (!o.isMesh) return;
-        for (const m of Array.isArray(o.material) ? o.material : [o.material]) { const col = colours[(m.name || '').replace(/\.\d+$/, '')]; if (col && m.color) m.color.setRGB(col[0], col[1], col[2]); }
-      });
-      rig.root.position.y = -rig.footY; n.obj.add(rig.root); n.rig = rig; n.height = rig.height;
-    } else {
+    if (rig) this.wear(n, rig);
+    else {
       // no built body at all: a plain mannequin
       const m = new THREE.Mesh(new THREE.CapsuleGeometry(0.25, 1.2, 4, 10), new THREE.MeshStandardMaterial({ color: 0x8a6a4a })); m.position.y = 0.85; m.castShadow = true;
       n.obj.add(m); n.height = 1.75;
     }
     n.loaded = true;
   }
-  despawnNpc(id) { const n = this.npcs.get(id); if (!n) return; n.gone = true; this.root.remove(n.obj); this.npcs.delete(id); const t = this.tags.get(id); if (t) { t.remove(); this.tags.delete(id); } }
+  // a new copy of a built character, in this person's dyes
+  async bodyFor(n, id) {
+    const ch = this.manifest.characters.find((x) => x.id === id);
+    const rig = await this.c.loadCharacter(this.c.base + ch.glb, ch.colours);
+    if (n.dye) rig.root.traverse((o) => {
+      if (!o.isMesh) return;
+      for (const m of Array.isArray(o.material) ? o.material : [o.material]) { const col = n.dye[(m.name || '').replace(/_(glb|game)$/, '').replace(/\.\d+$/, '')]; if (col && m.color) { m.color.setRGB(col[0], col[1], col[2]); if (m.map) { m.map = null; m.needsUpdate = true; } } }      // (the woven pattern has the old dye in it)
+    });
+    return rig;
+  }
+  wear(n, rig) { rig.root.position.y = -rig.footY; n.obj.add(rig.root); n.rig = rig; n.height = rig.height; }
+  despawnNpc(id) { const n = this.npcs.get(id); if (!n) return; n.gone = true; this.root.remove(n.obj); releaseBody(n.rig); this.npcs.delete(id); const t = this.tags.get(id); if (t) { t.remove(); this.tags.delete(id); } }
   npcByMission(id) { const ctx = this.runner.ctx || this.runner.lastCtx; const ent = ctx ? ctx.entityIdOf(id) : id; return this.npcs.get(ent) || [...this.npcs.values()].find((n) => n.npcId === id || n.localId === id) || null; }
   headOf(n) { return this.sceneOf(n.pos).add(V(0, (n.height || 1.75) * 0.93, 0)); }
   heroHead() { return this.state.pos.clone().add(V(0, (this.c.hero.rig.height || 1.75) * 0.93, 0)); }
@@ -1111,7 +1116,7 @@ class Game {
     this.hud.tickCard(gdt);
     this.triggers.tick(gdt);
     this.runner.tick(gdt);
-    this.updateNpcs(gdt);
+    this.updateNpcs(gdt); this.swap.update(gdt);
     this.updateStealth(gdt);
     this.flight.update(gdt);
     this.updateFalling(gdt);

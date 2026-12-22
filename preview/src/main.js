@@ -4,7 +4,7 @@ import { crownLimit } from './game/player/mountcollide.js';
 import * as THREE from 'three';
 import { setSight, SIGHT } from './render/sightcut.js';
 import { World } from './world.js';
-import { loadCharacter as loadBody, pose, Labels, setClip, turnHead } from './people.js';
+import { loadCharacter as loadBody, pose, Labels, setClip, turnHead, bodies } from './people.js';
 import { startGame, MISSION_CHARS } from './game/game.js';
 import { Look, TIMES } from './render/look.js';
 import { TIERS, RQ, pickTier, FpsGovernor, DynamicRes, StepWatch, isPhoneAgent, isSoftwareGl, probeGpu, gpuStep, phoneTier, MAX_STEP, BATTERY } from './render/quality.js';
@@ -24,6 +24,7 @@ import { attachGuide } from './game/guide.js';
 import { TownLife } from './game/townlife.js';
 import { audio } from './audio/audio.js';
 import { registerOffline } from './ui/offline.js';       // the service worker: plays offline after the first load (doc 18 MO5)
+import { cast, townWalkers } from './game/cast.js';
 import { content } from './ui/content.js';                // the phone app's first pack and the rest it downloads (doc 18 MO4)
 import { contentChip } from './ui/content_chip.js';
 
@@ -41,7 +42,12 @@ registerOffline(P, api);
 // (and what of the world is in: tiles, prop and animal models, the near trees)
 api.content = () => ({ ...content.state(), world: world ? { tiles: [...world.tiles.keys()], props: world.props ? world.props.models.size : 0, animals: world.animals ? world.animals.src.size : 0, trees: !!(world.near && world.near.ready) } : null });
 // a person's body; while it is still to come in the phone app's download, one that is here in their colours (content.js)
-const loadCharacter = (url, colours) => loadBody(content.bodyUrl(url, manifest, BASE), colours);
+async function loadCharacter(url, colours) {
+  const use = content.bodyUrl(url, manifest, BASE); const of = (u) => manifest.characters.find((c) => BASE + c.glb === u);
+  const rig = await loadBody(use, use === url ? colours : (of(use) || {}).colours);
+  if (use !== url) rig.wants = (of(url) || {}).id || null;          // his own body is still to come (src/game/swap.js)
+  return rig;
+}
 // ?draw=demand: the world is drawn only when asked (api.draw(n): the next n frames; api.drawLeft counts them down),
 // for the screens test in software WebGL, where one frame takes seconds; the logic, menus and camera run on as usual.
 // api.drawOnDemand switches it at any time.
@@ -271,7 +277,7 @@ async function pause() {
 async function boot() {
   manifest = await fetch(BASE + 'manifest.json').then((r) => { if (!r.ok) throw new Error('no manifest.json: run build_assets.py'); return r.json(); });
   if (!manifest.tiles.length) throw new Error('no built tiles in the manifest');
-  await content.init(BASE, manifest);
+  await Promise.all([content.init(BASE, manifest), cast.load(BASE, manifest)]);
   mark('manifest');
   world = new World(manifest, BASE);
   world.applyTier(looks.T);
@@ -295,7 +301,8 @@ async function boot() {
   const heroC = manifest.characters.find((c) => c.id === heroId) || manifest.characters[0];
   const GAME = P.get('mission') !== '0';
   // with the mission on, the people it brings (Arjuna, Drona, the armoury master ...) are not also standing at the start
-  const others = manifest.characters.filter((c) => c !== heroC && !(GAME && MISSION_CHARS.includes(c.id))).slice(0, 6);
+  // (ordinary townsfolk: a named person of the epic does not stand about in the street)
+  const others = townWalkers(manifest, heroC, 6) || manifest.characters.filter((c) => c !== heroC && !(GAME && MISSION_CHARS.includes(c.id))).slice(0, 6);
   const heroP = loadCharacter(BASE + heroC.glb, heroC.colours);
   const othersP = STREAM ? null : Promise.all(others.map((c) => loadCharacter(BASE + c.glb, c.colours)));
   heroP.catch(() => null); if (othersP) othersP.catch(() => null);
@@ -327,7 +334,7 @@ async function boot() {
   if (GAME) {
     progress(0.95, loadW('story'));
     game = await startGame({ world, scene, camera, renderer, state, manifest, hero, freeSpot, loadCharacter, base: BASE, params: P, canvas, setTime, TIMES, looks,
-      wallAhead, treeAt, labels,      // the hero's own collision (tile colliders, tree trunks), reused for the mission's people
+      walkers: () => npcs, bodyHere: (id) => content.bodyHere(id, manifest, BASE), wallAhead, treeAt, labels,      // the hero's own collision (tile colliders, tree trunks), reused for the mission's people
       // the one place that moves a mission person's body (people.js may change how characters are animated)
       animate: (rig, phase, amount, breath) => pose(rig, phase, amount, breath) });
     api.game = game.testApi();
@@ -448,7 +455,7 @@ async function loadRest(rest, others, startPos, startYaw) {
 // waits for a pile of them at once (on a phone with software graphics, the emulator, one pile took 27 s); pictures
 // uploaded to the GPU one at a time.
 const warmer = new ShaderWarmer({ renderer, scene, camera, target: () => (looks.composer ? looks.composer.inputBuffer : null) });
-api.warmer = warmer.stats;
+api.warmer = warmer.stats; api.bodies = bodies; api.gpu = () => ({ ...renderer.info.memory });
 // a break for a frame when the work has had its share of the time, also under the loading screen (pause() above only
 // gives one once the world is on screen)
 async function warmPause() {
