@@ -230,6 +230,7 @@ for f in sorted(os.listdir(mdir)):
     tips = m.get('fail_tips') or {}
     if tips:
         ids = {x['id'] for x in m.get('global_fail', [])} | {x['id'] for s in m.get('stages', []) for x in s.get('fail', [])}
+        ids |= {'objective_' + o['id'] for s in m.get('stages', []) for o in s.get('objectives', [])}      # a failed objective (mission.js)
         bad = sorted(k for k in tips if k != 'any' and k not in ids)
         check(not bad, '%s: every fail_tips key is a fail of the mission' % f + ('' if not bad else ' (unknown: %s)' % ', '.join(bad)))
 # remembered choices and their payoffs (doc 18 CE2): a choice someone will remember names at least one payoff; every

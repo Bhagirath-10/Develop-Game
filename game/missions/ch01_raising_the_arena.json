@@ -40,6 +40,7 @@
   "fail_tips": {
     "hurt_people": { "key": "m.ch01_raising_the_arena.tip.hurt_people", "en": "Never strike a worker.", "hi": "मज़दूरों पर कभी वार न करें।" },
     "died": { "key": "m.ch01_raising_the_arena.tip.died", "en": "Block first, then strike.", "hi": "पहले रोकें, फिर वार करें।" },
+    "objective_hold_cord": { "key": "m.ch01_raising_the_arena.tip.hold_cord", "en": "Stay ten steps behind Drona.", "hi": "द्रोण से दस क़दम पीछे रहें।" },
     "disturbed": { "key": "m.ch01_raising_the_arena.tip.disturbed", "en": "Stay by the fire until it ends.", "hi": "अंत तक अग्नि के पास रहें।" },
     "post_fell": { "key": "m.ch01_raising_the_arena.tip.post_fell", "en": "Guard the post and the carpenter.", "hi": "खंभे और बढ़ई की रक्षा करें।" }
   },
@@ -96,6 +97,7 @@
         { "do": "spawn_npc", "id": "drona", "npc": "npc_drona", "model": "guru", "location": "loc_arena" },
         { "do": "set_npc_task", "id": "drona", "task": "walk_to", "location": "loc_arena_boundary" },
         { "do": "give_item", "item": "item_measuring_cord" },
+        { "do": "show_hint", "text": { "key": "hint.ch01a.cord", "en": "Stay ten steps behind Drona", "hi": "द्रोण से दस क़दम पीछे रहिए" } },
         { "do": "play_dialogue", "conversation": "c_measure" }
       ],
       "objectives": [
@@ -103,7 +105,7 @@
           "id": "hold_cord", "type": "follow",
           "hud": { "key": "m.ch01a.o.cord", "en": "Hold the cord. Follow Drona.", "hi": "रस्सी पकड़िए। द्रोण के पीछे चलिए।" },
           "target": "npc_drona", "location": "loc_arena_boundary", "radius_m": 6,
-          "params": { "keep_between_m": [8, 14], "slack_counter": "slack" }
+          "params": { "keep_between_m": [8, 14], "settle_s": 20, "slack_counter": "slack" }
         }
       ],
       "on_exit": [ { "do": "take_item", "item": "item_measuring_cord" } ],
@@ -235,6 +237,8 @@
       "id": "the_seats",
       "checkpoint": true,
       "on_enter": [
+        { "do": "despawn", "id": "vidura" },
+        { "do": "spawn_npc", "id": "vidura", "npc": "npc_vidura", "model": "minister", "location": "loc_arena_gate" },
         { "do": "spawn_npc", "id": "retainer", "npc": "npc_x_kaurava_retainer", "model": "guard", "location": "loc_arena_stands" },
         { "do": "play_dialogue", "conversation": "c_seats" }
       ],
