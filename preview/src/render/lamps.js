@@ -26,7 +26,7 @@ const PIC = new LampPicture(px, N, N, THREE.RGBAFormat); PIC.minFilter = PIC.mag
 const L0 = { x: 0, y: 0, z: 1 / SPAN, w: 0 }, L1 = { x: 0, y: 0, z: 0, w: 0 };
 for (const lib of Object.values(THREE.ShaderLib)) if (lib && lib.uniforms && lib.uniforms.directionalLights) Object.assign(lib.uniforms, { lampPic: { value: PIC }, lampAt: { value: L0 }, lampH: { value: L1 } });
 const C = THREE.ShaderChunk;
-C.lights_pars_begin += `
+C.normal_pars_fragment += `        // (not lights_pars_begin: the desktop's shadows, CSM, put their own in its place)
 uniform sampler2D lampPic;
 uniform vec4 lampAt;
 uniform vec4 lampH;`;

@@ -117,9 +117,13 @@ async function cost() {
 // missions that happen at night by their own data: started as a player would, the picture of their first stage
 async function mission() {
   for (const id of (process.env.NIGHT_MISSIONS || 'ch12_the_night_watch').split(',')) {
-    const ctx = await open(`&title=0&mission=${id}`); await frames(20);
-    const s = await E(() => { const g = window.__preview.game._game; return { hour: g.hour, mission: g.runner.state, stage: g.runner.ctx && g.runner.ctx.stageId, light: window.__preview.light() }; }); console.log('  ' + JSON.stringify(s)); if (s.hour < 19 && s.hour >= 4) await hour(22); await frames(20);
-    const v = await shot(`mission_${id}`); const L = await E(() => window.__preview.light()); check(`mission ${id}: the night is shown`, L.night > 0.9, { ...s, now: L }); judge(`mission ${id}`, v); await ctx.close();
+    const ctx = await open(`&title=0`); await frames(10);
+    await E((x) => window.__preview.game.campaign().jumpToMission(x), id); await frames(10); await E((x) => window.__preview.game.campaign().start(x), id);
+    // the stages by the autopilot until the mission's own clock says night; then a player's view of it
+    await page.evaluate(() => window.__preview.game.autopilot({ simPerFrame: 0.5 })); const night = () => E(() => { const g = window.__preview.game._game; return { hour: g.hour, state: g.runner.state, light: window.__preview.light().name }; });
+    let s; for (let i = 0; i < 90; i++) { s = await night(); if ((s.hour >= 19.9 || s.hour < 4) && s.state !== 'idle') break; await frames(6); }
+    await frames(12); await E(() => window.__preview.game.autopilot().pause(true)); await frames(4); console.log('  ' + JSON.stringify(s));
+    const v = await shot(`mission_${id}`), L = await E(() => window.__preview.light()); check(`mission ${id}: its own clock says night and the night is shown`, L.night > 0.9 && L.name === 'night', { ...s, now: L.name }); judge(`mission ${id}`, v); await ctx.close();
   }
 }
 try {
