@@ -21,7 +21,8 @@ const N = 128, SPAN = 128, HY = 12;      // texels, metres, the height range up 
 class LampPicture extends THREE.DataTexture { clone() { return this; } }        // (three.js copies a material's uniforms: never this one)
 const px = new Uint8Array(N * N * 4); for (let i = 0; i < N * N; i++) { px[i * 4] = px[i * 4 + 1] = px[i * 4 + 3] = 128; }
 const PIC = new LampPicture(px, N, N, THREE.RGBAFormat); PIC.minFilter = PIC.magFilter = THREE.LinearFilter; PIC.wrapS = PIC.wrapT = THREE.ClampToEdgeWrapping; PIC.needsUpdate = true;
-// the middle of the picture (scene x, z), 1 / its size, the light's strength (0: none, nothing is read); the height of its middle
+// the middle of the picture (scene x, z), 1 / its size, the light's strength; the height of its middle, how much what
+// stands is lifted out of the dark (0: day, nothing of this is done)
 const L0 = { x: 0, y: 0, z: 1 / SPAN, w: 0 }, L1 = { x: 0, y: 0, z: 0, w: 0 };
 for (const lib of Object.values(THREE.ShaderLib)) if (lib && lib.uniforms && lib.uniforms.directionalLights) Object.assign(lib.uniforms, { lampPic: { value: PIC }, lampAt: { value: L0 }, lampH: { value: L1 } });
 const C = THREE.ShaderChunk;
@@ -30,13 +31,16 @@ uniform sampler2D lampPic;
 uniform vec4 lampAt;
 uniform vec4 lampH;`;
 C.lights_fragment_end += `
-if ( lampAt.w > 0.0 ) {
+if ( lampH.y > 0.0 ) {
+  vec3 lpN = ( vec4( normal, 0.0 ) * viewMatrix ).xyz;
+  // what stands (people, foes, animals, trunks) a little out of the dark, brightest at its edge: the ground gets none
+  float lpS = length( vViewPosition ), lpE = 1.0 - clamp( dot( normal, vViewPosition ) / max( lpS, 0.01 ), 0.0, 1.0 );
+  reflectedLight.directDiffuse += ( diffuseColor.rgb * 0.8 + 0.022 ) * vec3( 0.52, 0.72, 1.0 ) * ( lampH.y * ( 1.0 - abs( lpN.y ) ) * ( 0.42 + 1.5 * lpE * lpE * lpE ) * ( 1.0 - 0.8 * smoothstep( 12.0, 45.0, lpS ) ) );
   vec3 lpW = ( vec4( - vViewPosition, 0.0 ) * viewMatrix ).xyz + cameraPosition;
   vec4 lpT = texture2D( lampPic, ( lpW.xz - lampAt.xy ) * lampAt.z + 0.5 );
   if ( lpT.b > 0.012 ) {
     vec2 lpD = lpT.rg * 2.0 - 1.004;
     float lpY = ( lpT.a * 2.0 - 1.004 ) * ${HY.toFixed(1)} + lampH.x - lpW.y;
-    vec3 lpN = ( vec4( normal, 0.0 ) * viewMatrix ).xyz;
     float lpR = min( dot( lpD, lpD ), 1.0 );
     float lpC = dot( lpN, vec3( lpD.x, clamp( lpY * 1.4, -1.0, 1.0 ) * sqrt( 1.0 - lpR * 0.8 ), lpD.y ) );
     float lpL = lpT.b * lpT.b * clamp( 0.22 + 0.78 * lpC, 0.0, 1.0 ) / ( 1.0 + 0.10 * lpY * lpY );
@@ -52,7 +56,7 @@ const KIND = {
   hand: { r: 6.5, p: 0.66, y: 0, f: 0, g: 0 }, torch: { r: 9.5, p: 0.9, y: 0, f: 0, g: 2.2 },
 };
 const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
-const SEEN = 170, CELL = 48, MAX = 220, STANDS = 72;
+const FILL = 0.34, SEEN = 170, CELL = 48, MAX = 220, STANDS = 72;
 
 export class LampField {
   // o: { scene, world(), game(), land(), looks }
@@ -172,8 +176,8 @@ export class LampField {
   burns(s, level, late) { return s.ok && level > s.on * 0.8 && (!late || s.late); }
 
   // every frame.  p: the hero (scene), level: how much burns (looks.lampLevel), hour: the clock's
-  update(dt, p, level, hour) {
-    const t0 = performance.now(); this.t += dt; this.level = level;
+  update(dt, p, level, hour, night) {
+    const t0 = performance.now(); this.t += dt; this.level = level; L1.y = night * FILL;
     if (level <= 0.001) { if (this.flames.visible || L0.w) { this.flames.visible = this.stands.visible = false; L0.w = 0; this.at = null; } this.ms = 0; return; }
     if (!this.flames.parent) this.scene.add(this.flames, this.stands);
     const org = this.world().origin, late = hour >= 22.5 || hour < 4, F = this.flames.material.uniforms; F.time.value = this.t % 1000; F.level.value = Math.min(1, level * 1.6);

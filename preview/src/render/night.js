@@ -15,11 +15,11 @@ import * as THREE from 'three';
 //   cloud: the clouds' brightness; night: how much of the sky is the night's; top, low: the night sky overhead and at the
 //   horizon; band: the last or first light at the horizon where the sun is; moon: the moon's disc; lamps: how much burns
 export const NIGHT = {
-  name: 'night', el: 44, az: 138, exposure: 1.12, sunEl: -14, sunAz: 290,
-  sun: [0.60, 0.74, 1.0], sunI: 1.15, env: 1.0, turbidity: 2, rayleigh: 1, mie: 0.004, mieG: 0.8,
-  fog: [0.058, 0.088, 0.155], fogD: 0.0011, glow: 0.035, skyHaze: 0.75, motes: 0.05,
-  lit: 0.25, bounce: 0.2, cloud: 0.11, night: 1, top: [0.020, 0.040, 0.105], low: [0.075, 0.115, 0.205], band: [0, 0, 0], moon: 1, lamps: 1,
-  grade: { sat: 0.92, vib: 0.1, contrast: 1.05, warm: [0.022, 0.008, -0.018], cool: [-0.012, 0.004, 0.034], gain: [0.98, 1.0, 1.06] },
+  name: 'night', el: 33, az: 138, exposure: 1.1, sunEl: -14, sunAz: 290,
+  sun: [0.38, 0.59, 1.0], sunI: 1.75, env: 0.95, turbidity: 2, rayleigh: 1, mie: 0.004, mieG: 0.8,
+  fog: [0.040, 0.082, 0.165], fogD: 0.0011, glow: 0.035, skyHaze: 0.75, motes: 0.05,
+  lit: 0.25, bounce: 0.2, cloud: 0.11, night: 1, top: [0.016, 0.042, 0.125], low: [0.055, 0.115, 0.235], band: [0, 0, 0], moon: 1, lamps: 1,
+  grade: { sat: 0.98, vib: 0.1, contrast: 1.05, warm: [0.022, 0.008, -0.018], cool: [-0.012, 0.004, 0.034], gain: [0.98, 1.0, 1.06] },
 };
 // the sun on the horizon, red; the first lamps
 const DUSK = {
@@ -152,7 +152,7 @@ vec3 nightSky( vec3 day, vec3 rd, vec3 sun ) {
       float lit = smoothstep( -0.12, 0.3, dot( n, vec3( -0.52, 0.18, 0.835 ) ) );
       float sea = 0.30 * smoothstep( 0.42, 0.1, length( p - vec2( -0.28, 0.30 ) ) ) + 0.26 * smoothstep( 0.36, 0.08, length( p - vec2( 0.22, 0.34 ) ) )
         + 0.22 * smoothstep( 0.34, 0.1, length( p - vec2( 0.36, -0.02 ) ) ) + 0.18 * smoothstep( 0.4, 0.1, length( p - vec2( -0.45, -0.18 ) ) );
-      c = mix( c, vec3( 1.9, 1.88, 1.72 ) * ( 1.0 - sea ) * ( 0.12 + 0.88 * lit ), smoothstep( 1.0, 0.9, d ) * min( nLow.w * 1.4, 1.0 ) );
+      c = mix( c, vec3( 1.25, 1.24, 1.12 ) * ( 1.0 - 1.35 * sea ) * ( 0.12 + 0.88 * lit ), smoothstep( 1.0, 0.9, d ) * min( nLow.w * 1.4, 1.0 ) );
     }
   }
   return mix( day, c, nTop.w );

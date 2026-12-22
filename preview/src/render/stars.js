@@ -31,8 +31,8 @@ export function makeStars() {
   // J2000 to the time of the war: along the ecliptic by the precession of 5000 years, with the pole's tilt of then
   const pre = new THREE.Matrix4().makeRotationX(24.0 * D).multiply(new THREE.Matrix4().makeRotationZ(-69.5 * D)).multiply(new THREE.Matrix4().makeRotationX(-23.44 * D));
   const put = (v, mag, warm, k = 1) => {
-    v.applyMatrix4(pre); P.push(v.x, v.y, v.z); const c = new THREE.Color(0.74, 0.85, 1.0).lerp(new THREE.Color(1.0, 0.72, 0.45), warm), b = Math.pow(10, -0.4 * 0.62 * (mag - 1.2)) * k; C.push(c.r * b, c.g * b, c.b * b);
-    Z.push(THREE.MathUtils.clamp(3.1 - mag * 0.42, 1.25, 3.7));
+    v.applyMatrix4(pre); P.push(v.x, v.y, v.z); const c = new THREE.Color(0.74, 0.85, 1.0).lerp(new THREE.Color(1.0, 0.72, 0.45), warm), b = Math.pow(10, -0.4 * 0.62 * (mag - 1.9)) * k; C.push(c.r * b, c.g * b, c.b * b);
+    Z.push(THREE.MathUtils.clamp(3.9 - mag * 0.5, 1.8, 4.4));
   };
   for (let i = 0; i < S.length; i += 4) put(dir(S[i], S[i + 1]), S[i + 2], S[i + 3]);
   const gal = dir(12.857, 27.13), ga = dir(17.761, -28.94), gb = new THREE.Vector3().crossVectors(gal, ga);       // the Milky Way's pole and its middle

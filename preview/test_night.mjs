@@ -125,7 +125,7 @@ async function mission() {
 try {
   if (PARTS.includes('rules')) rules();
   if (PARTS.some((p) => p !== 'mission' && p !== 'rules')) {
-    await open('&title=0&mission=0' + (process.env.NIGHT_URL || ''));
+    await open(process.env.NIGHT_URL || '');
     for (const part of PARTS) {
       if (part === 'look') for (const a of ALL) { for (const h of (process.env.NIGHT_HOURS || '22').split(',').map(Number)) { await hour(h); await go(AT[a]); await frames(6); const v = await shot(`${a}_${h}`); if (h >= 20 || h < 4) judge(`${a} ${h}:00`, v); } }
       if (part === 'clock') await clock();
