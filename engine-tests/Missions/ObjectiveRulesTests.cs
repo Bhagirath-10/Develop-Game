@@ -193,6 +193,30 @@ namespace Rathayuga.Tests.Missions
         }
 
         [Fact]
+        public void FollowSettle_NothingCountsBeforeThePlayerWasInsideTheBand_ForAtMostSettleS()
+        {
+            using (var r = new Run("{ 'id': 's', 'on_enter': [ " + Thief + " ], 'objectives': [ " +
+                "{ 'id': 'f', 'type': 'follow', 'hud': { 'en': 'Follow.' }, 'target': 'thief', 'location': 'loc_b', 'params': { 'keep_between_m': [8, 14], 'lost_after_s': 2, 'settle_s': 10, 'slack_counter': 'slack' } } ], 'next': 'pass' }"))
+            {
+                r.Start();
+                r.W.MovePlayerTo("loc_a", 3, 0);
+                r.Tick(1);
+                Assert.Equal(0, r.Ctx.GetCounter("slack"));    // he starts beside the target
+                r.W.MovePlayerTo("loc_a", 30, 0);
+                r.Tick(4);
+                Assert.False(r.Failed);                        // not inside the band yet
+                r.W.MovePlayerTo("loc_a", 10, 0);
+                r.Tick(0.5);
+                r.W.MovePlayerTo("loc_a", 5, 0);
+                r.Tick(0.5);
+                Assert.Equal(1, r.Ctx.GetCounter("slack"));    // now both count
+                r.W.MovePlayerTo("loc_a", 30, 0);
+                r.Tick(2.5);
+                Assert.True(r.Failed);
+            }
+        }
+
+        [Fact]
         public void FollowKeepDistanceBand_IsAMinAndALeash_LikeKeepBetween()
         {
             using (var r = new Run("{ 'id': 's', 'on_enter': [ " + Thief + " ], 'objectives': [ " +
