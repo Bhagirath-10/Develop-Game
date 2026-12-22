@@ -48,7 +48,8 @@
   "fail_tips": {
     "hurt_people": { "key": "m.ch01_ekalavya.tip.hurt_people", "en": "Keep your weapon away on the hunt.", "hi": "शिकार पर हथियार दूर रखें।" },
     "died": { "key": "m.ch01_ekalavya.tip.died", "en": "Block first, then strike.", "hi": "पहले रोकें, फिर वार करें।" },
-    "fell_behind": { "key": "m.ch01_ekalavya.tip.fell_behind", "en": "Sprint after the chariots.", "hi": "रथों के पीछे तेज़ दौड़ें।" }
+    "fell_behind": { "key": "m.ch01_ekalavya.tip.fell_behind", "en": "Sprint after the chariots.", "hi": "रथों के पीछे तेज़ दौड़ें।" },
+    "dog_killed": { "key": "m.ch01_ekalavya.tip.dog_killed", "en": "Strike the boar, never the dog.", "hi": "सूअर पर वार करें, कुत्ते पर नहीं।" }
   },
 
   "replay": { "allowed": true},
@@ -121,6 +122,47 @@
         }
       ],
       "on_exit": [ { "do": "take_item", "item": "item_hunt_nets" } ],
+      "next": "the_boar"
+    },
+    {
+      "id": "the_boar",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "boar", "npc": "npc_wild_boar", "model": "wild_boar", "location": "loc_deer_meadow" },
+        { "do": "set_npc_task", "id": "boar", "task": "fight_player" },
+        { "do": "set_npc_task", "id": "dog", "task": "follow_player" },
+        { "do": "play_dialogue", "conversation": "c_boar" },
+        {
+          "do": "show_hint",
+          "text": { "key": "hint.ch01e.boar", "en": "Stand by the dog. Strike, step back.", "hi": "कुत्ते के पास रहिए। मारिए, पीछे हटिए।" }
+        }
+      ],
+      "objectives": [
+        {
+          "id": "guard_dog",
+          "type": "defend",
+          "hud": { "key": "m.ch01e.o.boar", "en": "Keep the boar off the dog", "hi": "सूअर को कुत्ते से दूर रखिए" },
+          "target": "obj_dog",
+          "time_limit_s": 30
+        },
+        {
+          "id": "turn_boar",
+          "type": "defeat",
+          "hud": { "key": "m.ch01e.o.turn_boar", "en": "Optional: drive the boar off", "hi": "वैकल्पिक: सूअर को भगाइए" },
+          "target": "obj_boar",
+          "count": 1,
+          "optional": true,
+          "params": { "non_lethal": true }
+        }
+      ],
+      "fail": [
+        {
+          "id": "dog_killed",
+          "when": { "type": "npc_dead", "npc": "npc_dog_hunting" },
+          "reason": { "key": "m.ch01e.f.dog_killed", "en": "The princes' dog is dead.", "hi": "राजकुमारों का कुत्ता मर गया।" }
+        }
+      ],
+      "on_exit": [ { "do": "set_npc_task", "id": "boar", "task": "flee" } ],
       "next": "dog_runs"
     },
     {
@@ -402,6 +444,22 @@
         { "speaker": "npc_o_armoury_master", "mood": "calm", "text": { "key": "d.ch01e.rep.3", "en": "Do not tell me. I see it on your face.", "hi": "मत बताओ। तुम्हारे चेहरे पर दिखता है।" } },
         { "speaker": "npc_o_armoury_master", "mood": "neutral", "text": { "key": "d.ch01e.rep.4", "en": "Eat. Sleep. Tomorrow iron comes up the river.", "hi": "खाओ। सो जाओ। कल नदी से लोहा आएगा।" } }
       ]
+    },
+    {
+      "id": "c_boar",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_bhima",
+          "mood": "urgent",
+          "text": { "key": "d.ch01e.boar.1", "en": "Boar! Boy, keep him off the dog!", "hi": "सूअर! लड़के, उसे कुत्ते से दूर रखो!" }
+        },
+        {
+          "speaker": "npc_arjuna",
+          "mood": "calm",
+          "text": { "key": "d.ch01e.boar.2", "en": "Do not run. A boar chases what runs.", "hi": "भागो मत। सूअर भागने वाले के पीछे जाता है।" }
+        }
+      ]
     }
   ],
 
@@ -415,6 +473,11 @@
       "id": "read_the_herd",
       "text": { "key": "m.ch01e.medal.herd", "en": "Find the deer tracks", "hi": "हिरनों के निशान ढूँढिए" },
       "check": { "type": "objective_done", "objective": "track_herd" }
+    },
+    {
+      "id": "turned_boar",
+      "text": { "key": "m.ch01e.medal.boar", "en": "Drive the boar off", "hi": "सूअर को भगाइए" },
+      "check": { "type": "objective_done", "objective": "turn_boar" }
     }
   ],
 
