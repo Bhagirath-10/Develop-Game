@@ -5,7 +5,7 @@ const rng = (s) => () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>
 for (const kind of KS) for (const n of NS) {
   let won = 0, mins = 0, wm = 0; const why = {}, x = {}, add = (k, v = 1) => { x[k] = (x[k] || 0) + v; };
   for (let g = 0; g < G; g++) {
-    let T = 1e6; const rand = rng(77 + g * 31 + n); let end = null; const evs = {}; const room = new Room({ code: 'K7Q2M', venues: V, now: () => T, rand, send: (id, m) => { if (id === 'p0' && m.t === 'ev') { evs[m.e] = (evs[m.e] || 0) + 1; if (m.e === 'contract_end') end = m; } } }); room.hour = 7;
+    let T = 1e6; const rand = rng(900001 + g * 7919 + n * 13); let end = null; const evs = {}; const room = new Room({ code: 'K7Q2M', venues: V, now: () => T, rand, send: (id, m) => { if (id === 'p0' && m.t === 'ev') { evs[m.e] = (evs[m.e] || 0) + 1; if (m.e === 'contract_end') end = m; } } }); room.hour = 7;
     const ps = []; for (let i = 0; i < n; i++) ps.push(room.add({ id: 'p' + i, name: 'V' + i, kingdom: 'kuru' })); const W = { room, get t() { return T; } }; const st = (p) => room.handle(p.id, { t: 'st', seq: 1, p: [...p.p], yaw: 0, mv: 'foot', w: 'sword', dr: 1 }); ps.forEach(st);
     room.handle('p0', { t: 'contract', kind }); const C = room.contract, bots = ps.map((p) => bot(W, p, SK, rand)); for (const p of ps) { room.handle(p.id, { t: 'travel', to: kind }); st(p); }
     const t0 = T; while (room.contract && T - t0 < 16 * 60000) { T += 50; room.tick(); if ((T / 50) % 2 === 0 && room.contract) { const at = C.cart ? C.cart.p : room.workAt(kind); bots.forEach((b, i) => b([at[0] + 3 + i * 0.8, at[1] + 1, 0])); } }

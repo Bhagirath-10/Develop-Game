@@ -59,14 +59,15 @@ nishka each for everyone: *one against one* (the chief beaten in the ring), *mer
 blow at one who kneels), and *grain saved* / *carts whole* (80 % left) or *herdsmen free*. "Again" starts the same work once
 more at the place itself (60 s). When all have fallen, the last one rises by himself, once in a work.
 
-How hard it is (practice players of `test/bot.mjs`, 40 games each, `node test/sim.mjs 40 0.35`, 22 December 2026):
+How hard it is (practice players of `test/bot.mjs`, 100 games each, `node test/sim.mjs 100 0.35`, 22 December 2026; not
+the games the numbers were tuned on; people may do better or worse):
 
 | practice players | won by 1 | by 2 | by 4 | by 8 | minutes |
 |---|---|---|---|---|---|
-| Bandit raid, middling | 60 % | 78 % | 93 % | 95 % | 2.7 to 4.0 |
-| Guard the village, middling | 88 % | 100 % | 80 % | 100 % | 3.0 to 3.6 |
-| Escort the carts, middling | 70 % | 80 % | 98 % | 95 % | 4.4 to 5.3 |
-| all three, good (they turn aside or dodge six blows of ten) | 100 % | 100 % | 93 to 100 % | 100 % | 2.6 to 5.3 |
+| Bandit raid, middling | 64 % | 79 % | 85 % | 98 % | 2.7 to 4.0 |
+| Guard the village, middling | 82 % | 100 % | 85 % | 100 % | 3.1 to 3.7 |
+| Escort the carts, middling | 61 % | 78 % | 93 % | 100 % | 4.4 to 5.2 |
+| all three, good (they turn aside or dodge six blows of ten) | 98 to 100 % | 100 % | 97 to 100 % | 100 % | 2.6 to 5.3 |
 
 The good ones lose the chief's duel one time in ten, and keep the grain nearly whole about seven times in ten.
 
