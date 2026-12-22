@@ -813,14 +813,21 @@ class Tracker {
       if (!T) { ctx.info('unknown objective type ' + def.type); continue; }   // PREVIEW: types this page cannot play are skipped
       this.active.push(new T(def, ctx));
     }
-    for (const o of this.active) {
+    // params.after (the id of an objective of this stage): it begins only when that one is done (the others begin together)
+    for (const o of this.active) if (P(o.def, 'after') && !ctx.doneObjectives.has(o.def.id) && !ctx.doneObjectives.has(P(o.def, 'after'))) o.state = 'waiting';
+    for (const o of this.active) if (o.state !== 'waiting') this.begin(o);
+    this.updateHud();
+  }
+  begin(o) {
+      const ctx = this.ctx;
       // PREVIEW: the page sets up what the engine's systems would (pickups, a race, a minigame panel, who walks where)
       if (!ctx.doneObjectives.has(o.def.id)) ctx.hub.bus.emit('ObjectiveStarted', { missionId: ctx.def.id, objectiveId: o.def.id, type: o.def.type, def: o.def });
       o.begin();
-    }
+  }
+  tick(dt) {
+    for (const o of this.active) { if (o.state === 'waiting' && this.ctx.doneObjectives.has(P(o.def, 'after'))) { o.state = 'active'; this.begin(o); } o.tick(dt); }
     this.updateHud();
   }
-  tick(dt) { for (const o of this.active) o.tick(dt); this.updateHud(); }
   get complete() {
     if (!this.stage) return false;
     const req = this.active.filter((o) => !o.def.optional);

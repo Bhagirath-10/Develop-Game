@@ -627,10 +627,7 @@
      "id": "lac_house",
      "name": "The house of lac (\"Shiva\")",
      "kind": "story_place",
-     "pos_km": [
-      7.5,
-      9.4
-     ],
+     "pos_km": [7.66, 9.4],
      "basis": "EPIC"
     },
     {

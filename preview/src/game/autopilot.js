@@ -550,6 +550,7 @@ export class Autopilot {
   do_choose(o) { if (!this.conversationTarget(o)) this.why = `${o.def.id}: waiting for the choice`; }
   do_collect(o, dt) {
     const g = this.g;
+    const L = g.sys.loads; if (L.on) { const to = L.goal(); if (to) this.travel(to, SPEED.walk, dt, 1.6, `${o.def.id}: carrying it over`); return; }
     const mine = g.sys.pickups.filter((p) => !p.taken && p.objectiveId === o.def.id);
     const arrows = g.spent ? g.spent.pickups.filter((x) => !x.taken) : [];
     const list = mine.length ? mine : arrows;
@@ -627,6 +628,7 @@ export class Autopilot {
   do_follow(o, dt) {
     const d = o.def; const g = this.g; const tgt = g.sys.entities(d.target)[0];
     if (!tgt) { this.why = `${d.id}: nobody to follow (${d.target})`; return; }
+    if (tgt.lead && tgt.lead.back && (tgt.lead.t || 0) % tgt.lead.back > tgt.lead.back - 2.7) { g.state.speed = 0; this.why = `${d.id}: he looks back, standing still`; return; }
     const lead = tgt.lead; const goal = lead && lead.goal ? g.onGround(g.kmToF0(lead.goal)) : this.posOf(routeEnd(d, g.runner.ctx));
     const behind = goal ? flat(tgt.pos).sub(flat(goal)) : V(1, 0, 0); if (behind.lengthSq() < 1e-6) behind.set(1, 0, 0);
     const catchM = isChase(d) ? Number(P(d, 'catch_m')) || 3 : 0;

@@ -1,0 +1,151 @@
+// The big things a mission puts on the ground (spawn_prop) that must look big: the house of lac, new, burning and in
+// ashes, a wood on fire, a long line of fire.  prop_plain.js asks here first.
+//   bigProp(model) -> THREE.Group or null
+// Fire: one draw call for all flames, sparks, smoke and the light on the ground (instanced cards that turn to the
+// camera; the vertex shader moves them, nothing is worked out on the processor).  A house on fire is 3 draw calls and
+// about 3,000 triangles, a line of fire 70 m long 2 draw calls and 1,700.  Our own shapes, no files.
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+
+const rnd = (seed) => { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; };
+
+// ---------------------------------------------------------------- fire
+let puff = null;
+function puffTexture() {           // a soft uneven ball
+  if (puff) return puff;
+  const N = 64, a = new Uint8Array(N * N * 4), h = (x, y) => { const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return v - Math.floor(v); };
+  const n = (x, y) => { const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, s = u * u * (3 - 2 * u), t = v * v * (3 - 2 * v); return (h(i, j) * (1 - s) + h(i + 1, j) * s) * (1 - t) + (h(i, j + 1) * (1 - s) + h(i + 1, j + 1) * s) * t; };
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const x = (i + 0.5) / N * 2 - 1, y = (j + 0.5) / N * 2 - 1, r = Math.hypot(x, y); const f = 0.6 * n(i / 9, j / 9) + 0.4 * n(i / 4 + 7, j / 4 + 3);
+    const v = Math.max(0, Math.min(1, (1 - r) * 1.7 - (1 - f) * 0.75 * Math.min(1, r * 1.6))); const k = (j * N + i) * 4; a[k] = a[k + 1] = a[k + 2] = 255; a[k + 3] = Math.round(255 * v * v * (3 - 2 * v));
+  }
+  puff = new THREE.DataTexture(a, N, N); puff.magFilter = puff.minFilter = THREE.LinearFilter; puff.needsUpdate = true; return puff;
+}
+const VERT = `
+attribute vec3 at; attribute vec4 how; attribute vec3 more;   // how: phase, seconds, size, kind; more: rise, sway, turn
+uniform float t; varying vec2 u; varying float life, kind, seed;
+void main() {
+  kind = how.w; seed = how.x; life = fract(t / how.y + how.x); u = uv; vec3 p = at; float s = how.z;
+  if (kind > 2.5) {                                            // the light on the ground, lying flat
+    s *= 0.93 + 0.07 * sin(t * 9.0 + how.x * 40.0) * sin(t * 5.3); life = 0.0;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(p + vec3(position.x * s, 0.0, -position.y * s), 1.0); return;
+  }
+  float w = kind < 0.5 ? 1.0 - 0.75 * life : kind < 1.5 ? 0.45 + 1.5 * life : 1.0;
+  p.y += more.x * (kind < 0.5 ? life : sqrt(life) * 0.6 + life * 0.4);
+  float a = how.x * 31.0 + t * (kind < 0.5 ? 2.3 : 0.35);
+  p.x += sin(a) * more.y * life; p.z += cos(a * 0.8 + 1.0) * more.y * life;
+  if (kind > 0.5 && kind < 1.5) p.x += more.x * 0.35 * life * life;      // the wind takes the smoke
+  float r = more.z + t * (kind < 0.5 ? 0.0 : 0.15) * (how.x - 0.5); vec2 q = position.xy * s * w; q.y *= kind < 0.5 ? 1.7 : 1.0;
+  q = vec2(q.x * cos(r) - q.y * sin(r), q.x * sin(r) + q.y * cos(r));
+  vec4 v = modelViewMatrix * vec4(p, 1.0); v.xy += q; gl_Position = projectionMatrix * v;
+}`;
+const FRAG = `
+precision mediump float; uniform sampler2D map; uniform float power; varying vec2 u; varying float life, kind, seed;
+void main() {
+  float a = texture2D(map, u).a;
+  if (kind > 2.5) { float r = length(u * 2.0 - 1.0); float g = max(0.0, 1.0 - r); gl_FragColor = vec4(vec3(0.62, 0.22, 0.05) * g * g * power, 0.0); }
+  else if (kind > 1.5) { float r = length(u * 2.0 - 1.0); gl_FragColor = vec4(vec3(1.0, 0.55, 0.15) * max(0.0, 1.0 - r) * (1.0 - life) * 1.6 * power, 0.0); }
+  else if (kind > 0.5) { float k = a * smoothstep(0.0, 0.12, life) * (1.0 - life) * 0.5 * min(1.0, power + 0.4); vec3 c = mix(vec3(0.34, 0.13, 0.05), vec3(0.07, 0.065, 0.065), smoothstep(0.0, 0.3, life)); gl_FragColor = vec4(c * k, k); }
+  else { float k = a * smoothstep(0.0, 0.1, life) * (1.0 - life * life) * power; vec3 c = mix(vec3(1.0, 0.72, 0.28), vec3(0.95, 0.22, 0.03), smoothstep(0.05, 0.7, life + (1.0 - a) * 0.35)); gl_FragColor = vec4(c * k, k * 0.25); }
+}`;
+// spots: [x, y, z, half width, half depth, height of the flames, share]; o: { flames, smoke, sparks, rise (m of smoke), glow: [[x, z, m]], power }
+export function makeFire(spots, o = {}) {
+  const R = rnd(o.seed || 7), at = [], how = [], more = []; const sum = spots.reduce((s, q) => s + (q[6] || 1), 0);
+  const pick = () => { let k = R() * sum; for (const q of spots) { k -= q[6] || 1; if (k <= 0) return q; } return spots[0]; };
+  const put = (q, y, s) => { at.push(q[0] + (R() * 2 - 1) * q[3], q[1] + y, q[2] + (R() * 2 - 1) * q[4]); how.push(...s); };
+  for (const [x, z, m] of o.glow || []) { at.push(x, 0.12, z); how.push(R(), 1, m, 3); more.push(0, 0, 0); }
+  for (let i = 0; i < (o.smoke ?? 20); i++) { const q = pick(), h = q[5]; put(q, h * 0.7, [R(), 7 + R() * 4, 2.2 + h * (0.5 + R() * 0.4), 1]); more.push(o.rise ?? 16, 2.5, R() * 6.3); }
+  for (let i = 0; i < (o.flames ?? 70); i++) { const q = pick(), h = q[5] * (0.6 + R() * 0.6); put(q, 0, [R(), 0.7 + R() * 0.7, 0.5 + h * 0.32, 0]); more.push(h, 0.25 + h * 0.06, (R() - 0.5) * 0.7); }
+  for (let i = 0; i < (o.sparks ?? 24); i++) { const q = pick(); put(q, q[5] * 0.5, [R(), 2 + R() * 2.5, 0.07 + R() * 0.06, 2]); more.push(q[5] * 2.2, 1.6, 0); }
+  const g = new THREE.InstancedBufferGeometry(), c = new THREE.PlaneGeometry(2, 2); g.index = c.index; g.attributes.position = c.attributes.position; g.attributes.uv = c.attributes.uv;
+  g.setAttribute('at', new THREE.InstancedBufferAttribute(new Float32Array(at), 3)); g.setAttribute('how', new THREE.InstancedBufferAttribute(new Float32Array(how), 4)); g.setAttribute('more', new THREE.InstancedBufferAttribute(new Float32Array(more), 3)); g.instanceCount = at.length / 3;
+  const m = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { t: { value: 0 }, map: { value: puffTexture() }, power: { value: o.power ?? 1 } }, transparent: true, depthWrite: false,
+    blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, name: 'big_fire' });
+  const f = new THREE.Mesh(g, m); f.name = 'big_fire'; f.frustumCulled = false; f.renderOrder = 5; f.onBeforeRender = () => { m.uniforms.t.value = (performance.now() / 1000) % 5000; }; return f;
+}
+
+// ---------------------------------------------------------------- the house
+function part(P, geo, colour, x, y, z, rx = 0, ry = 0, rz = 0) {
+  const g = geo.index ? geo.toNonIndexed() : geo; g.deleteAttribute('uv'); g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(1, 1, 1)));
+  const c = new THREE.Color(colour), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const s = 0.93 + 0.07 * ((Math.floor(i / 6) * 7) % 5) / 4; a.set([c.r * s, c.g * s, c.b * s], i * 3); }
+  g.setAttribute('color', new THREE.BufferAttribute(a, 3)); P.push(g);
+}
+const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+function hip(w, d, h, top) {         // a hipped roof with a ridge `top` long, open below
+  const a = [[-w, 0, -d], [w, 0, -d], [w, 0, d], [-w, 0, d], [-top, h, 0], [top, h, 0]], f = [[3, 2, 5], [3, 5, 4], [1, 0, 4], [1, 4, 5], [2, 1, 5], [0, 3, 4]], p = []; for (const t of f) for (const i of t) p.push(...a[i]);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(p), 3)); g.computeVertexNormals(); return g;
+}
+const done = (P, mat) => { const m = new THREE.Mesh(mergeGeometries(P, false), mat); m.castShadow = m.receiveShadow = true; for (const g of P) g.dispose(); return m; };
+// The house of lac: a long hall of 20 x 12 m with a porch on painted posts.  It stands north of its place (loc_lac_house,
+// the yard before the porch); its door is at 6 m east, where the inner room begins (loc_lac_house_inner).
+//   mode: new | burning | ashes
+const CX = 4, CZ = -11.2, HW = 10, HD = 6, DOOR = 6;
+function lacHouse(mode) {
+  const g = new THREE.Group(), P = [], S = [], old = mode !== 'new', ash = mode === 'ashes'; const wall = ash ? 0x1c1714 : old ? 0x3a2114 : 0xb5502c, beam = old ? 0x120d0a : 0x5a2d17, gold = old ? 0x2a1a10 : 0xd9a441, roof = old ? 0x17100c : 0x8a5a2b;
+  const R = rnd(31), high = 3.6, front = CZ + HD, back = CZ - HD, bit = (x, z, w, d) => { const h = ash ? 0.25 + R() * 0.9 : high; part(S, box(w, h + 1, d), wall, x, h / 2 - 0.5, z); };
+  part(P, box(HW * 2 + 1, 0.3, HD * 2 + 4), old ? 0x241d18 : 0x9a7a52, CX, -0.09, CZ + 1.4);          // the floor of beaten earth, 6 cm high
+  // the walls, in pieces: in the ashes each stands at its own height; the door is open
+  for (let x = CX - HW; x < CX + HW - 0.1; x += 2) { bit(x + 1, back, 2, 0.35); if (Math.abs(x + 1 - DOOR) > 1.6) bit(x + 1, front, 2, 0.35); }
+  for (let z = back; z < front - 0.1; z += 2) { bit(CX - HW, z + 1, 0.35, 2); bit(CX + HW, z + 1, 0.35, 2); }
+  for (let i = 0; i < 9; i++) {              // the porch: posts with a gold ring, the lintel over them
+    const x = CX - HW + i * 2.5, h = ash ? 0.4 + R() * 1.6 : 3.1; part(P, new THREE.CylinderGeometry(0.15, 0.19, h + 0.5, 8), beam, x, h / 2 - 0.25, front + 2.4, ash ? (R() - 0.5) * 0.3 : 0, 0, ash ? (R() - 0.5) * 0.3 : 0);
+    if (!ash) for (const y of [0.5, 2.7]) part(P, new THREE.CylinderGeometry(0.21, 0.21, 0.14, 8), gold, x, y, front + 2.4);
+  }
+  if (!ash) {
+    part(P, box(HW * 2 + 1, 0.28, 0.3), beam, CX, 3.2, front + 2.4); part(P, box(HW * 2 + 0.6, 0.3, 0.45), gold, CX, high + 0.05, front);
+    for (const s of [-1, 1]) part(P, box(0.22, 2.9, 0.5), gold, DOOR + s * 1.75, 1.45, front); part(P, box(3.8, 0.3, 0.55), gold, DOOR, 2.95, front);
+    for (const x of [-4, -1, 11.5]) { part(P, box(1.1, 1.1, 0.42), beam, x, 1.9, front); part(P, box(1.3, 0.12, 0.5), gold, x, 2.52, front); }          // the windows
+  } else for (let i = 0; i < 16; i++) part(P, box(0.22, 0.2, 2 + R() * 3.5), beam, CX + (R() * 2 - 1) * 8.5, 0.15 + R() * 0.5, CZ + (R() * 2 - 1) * 5, (R() - 0.5) * 0.5, R() * 3.1, 0);
+  if (mode === 'new') { part(P, hip(HW + 1.2, HD + 1.2, 3.4, 6), roof, CX, high, CZ); part(P, box(HW * 2 + 1.6, 0.14, 3.4), roof, CX, 3.55, front + 1.4, 0.16); part(P, box(12.4, 0.22, 0.4), gold, CX, high + 3.4, CZ); for (const s of [-1, 1]) part(P, new THREE.ConeGeometry(0.22, 0.9, 8), gold, CX + s * 6, high + 3.9, CZ); }
+  if (mode === 'burning') {                  // the roof is gone: black rafters against the flames
+    for (let i = 0; i <= 8; i++) { const x = CX - HW + i * 2.5; for (const s of [-1, 1]) if ((i * 5 + s) % 7) part(P, box(0.2, 0.22, 7.2), beam, x, high + 1.6, CZ + s * 3, s * 0.52); }
+    part(P, box(13, 0.26, 0.26), beam, CX - 1.5, high + 3.3, CZ, 0, 0, 0.05);
+  }
+  const lac = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: old ? 0.95 : 0.22, metalness: 0, name: 'lac_wall' }), wood = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, side: THREE.DoubleSide, name: 'lac_wood' });
+  g.add(done(S, lac), done(P, wood));                 // the walls shine: lac, ghee and resin
+  if (mode === 'burning') g.add(makeFire([[CX, 0.3, CZ, 9, 5, 5.5, 5], [CX, high, CZ, 10, 5.5, 5, 6], [CX, high, front, 10, 0.4, 2.6, 3], [CX, 2.9, front + 2.4, 10, 0.3, 1.8, 2], [CX - HW, 1, CZ, 0.3, 5, 3, 1], [CX + HW, 1, CZ, 0.3, 5, 3, 1]],
+    { flames: 190, smoke: 34, sparks: 60, rise: 34, glow: [[CX, front + 6, 26], [CX, CZ, 30]] }));
+  if (ash) g.add(makeFire([[CX, 0.1, CZ, 9, 5, 0.5, 1]], { flames: 16, smoke: 16, sparks: 14, rise: 14, power: 0.55, glow: [[CX - 3, CZ, 4], [CX + 5, CZ - 2, 3]] }));
+  return g;
+}
+
+// a wood on fire: a line of flames `long` metres along x, black trunks burning in it
+function fireFront(long, tall = 7) {
+  const g = new THREE.Group(), P = [], R = rnd(long * 13 + 5), n = Math.round(long / 4), spots = [];
+  for (let i = 0; i < n; i++) {
+    const x = (i / (n - 1) - 0.5) * long, z = (R() - 0.5) * 7, h = 5 + R() * 5; part(P, new THREE.CylinderGeometry(0.07, 0.24, h + 1, 6), 0x140e0a, x, h / 2 - 0.5, z, (R() - 0.5) * 0.12, 0, (R() - 0.5) * 0.12);
+    for (let b = 0; b < 3; b++) { const a = R() * 6.3, y = h * (0.5 + R() * 0.4), l = 1 + R() * 1.6; part(P, new THREE.CylinderGeometry(0.02, 0.07, l, 4), 0x140e0a, x + Math.sin(a) * l * 0.4, y + l * 0.25, z + Math.cos(a) * l * 0.4, Math.cos(a) * 0.95, 0, -Math.sin(a) * 0.95); }
+    spots.push([x, 0, z, 2.6, 1.6, tall * (0.55 + R() * 0.6), 1]);
+  }
+  g.add(done(P, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, name: 'burnt_wood' })));
+  g.add(makeFire(spots, { flames: Math.round(long * 3.2), smoke: Math.round(long * 0.55), sparks: long, rise: 26, seed: long, glow: spots.filter((_, i) => i % 4 === 1).map((q) => [q[0], q[2] + 3, 17]) }));
+  return g;
+}
+
+export const BIG = /^lac_house_(new|burning|ashes)$|^wood_on_fire(_\d+)?$/;
+export function bigProp(model) {
+  if (!BIG.test(model)) return null;
+  const house = /^lac_house_(\w+)/.exec(model), g = house ? lacHouse(house[1]) : fireFront(Math.min(120, Number((/_(\d+)$/.exec(model) || [])[1] || 60)));
+  g.name = 'big:' + model; g.userData.big = true; g.userData.mid = house ? [CX, 0, CZ] : [0, 0, 0]; return g;
+}
+// how far such a thing keeps the cutscene's camera away (line.view of a mission file): [m back, m up, m up of the point looked at]
+export function viewOf(model) { return /^lac_house_burning/.test(model) ? [30, 4.5, 4.5] : /^lac_house/.test(model) ? [24, 4, 2.5] : /^wood_on_fire/.test(model) ? [26, 5, 5] : [9, 2.6, 1.2]; }
+
+// ---------------------------------------------------------------- a cutscene's line that shows a thing, not a face
+// line.view: the id of a prop, a person or a place; the camera stands back from it on the hero's side (view_m metres),
+// and comes slowly closer.  line.acts: [{ id, act, target }]: what others do while the line is said.
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+export function lineActs(g, line) { for (const a of (line && line.acts) || []) { const n = g.npcByMission(a.id); if (n) g.acting.perform(n.id, a.act, { target: a.target, seconds: a.seconds || 6 }); } }
+export function viewShot(g, w) {
+  const conv = g.def.dialogue.find((d) => d.id === w.e.conversation), line = conv && conv.lines[w.e.index]; if (!line || !line.view) return null;
+  if (!w.view) {
+    const n = g.npcByMission(line.view), p = n ? null : [...g.props.values()].find((x) => x.localId === line.view), km = n || p ? null : g.location(line.view); const at = n ? n.pos : p ? p.pos : km ? g.kmToF0(km) : null; if (!at) return null;
+    const mid = p && p.look && p.look.userData.mid; const c = at.clone(); if (mid) c.add(V(...mid)); const [back, up, look] = n ? [4.2, 1.9, 1.1] : viewOf(p ? p.model : ''); const m = line.view_m || back;
+    const d = g.heroF0().sub(c).setY(0); if (d.length() < 2 || mid) d.set(0.45, 0, 1); d.normalize(); const cam = c.clone().addScaledVector(d, m); const gy = g.ground(cam); cam.y = Math.max(c.y + up * Math.max(0.6, m / back), (gy ?? c.y) + 1.5);
+    w.view = { cam, look: c.clone().add(V(0, look, 0)), t: performance.now() };
+  }
+  const k = 1 - 0.1 * Math.min(1, (performance.now() - w.view.t) / 7000); return { pos: g.sceneOf(w.view.look.clone().lerp(w.view.cam, k)), look: g.sceneOf(w.view.look) };
+}
+// people of the epic who are bigger than others: Baka, the forest chief who eats a cart of rice
+const TALL = { npc_baka: 1.3 };
+export const tallness = (npcId) => TALL[npcId] || 1;

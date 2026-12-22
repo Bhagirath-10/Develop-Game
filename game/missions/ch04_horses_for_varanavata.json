@@ -124,7 +124,8 @@
           "id": "obj_chariots",
           "model": "chariot_two_horse_plain",
           "location": "loc_royal_stables"
-        }
+        },
+        {"do": "spawn_prop", "id": "obj_axles", "model": "clue_marker_group_3", "location": "loc_royal_stables"}
       ],
       "objectives": [
         {
@@ -136,11 +137,12 @@
             "hi": "राजकीय अश्वशाला जाओ।"
           },
           "location": "loc_royal_stables",
-          "radius_m": 8
+          "radius_m": 8,
+          "params": {"cut_to_m": 80}
         },
         {
           "id": "ask_master",
-          "type": "talk_to",
+          "type": "watch_cutscene",
           "hud": {
             "key": "m.ch04_horses_for_varanavata.o.ask_master",
             "en": "Speak to the stable master.",
@@ -148,22 +150,21 @@
           },
           "target": "npc_x_stable_master",
           "location": "loc_royal_stables",
-          "radius_m": 3
+          "radius_m": 3,
+          "params": {"conversation": "c_master", "after": "to_stables"}
         },
         {
           "id": "check_axles",
-          "type": "wait",
+          "type": "collect",
           "hud": {
             "key": "m.ch04_horses_for_varanavata.o.check_axles",
-            "en": "Check the axles and pins of the Pandava chariots.",
-            "hi": "पांडवों के रथों की धुरियाँ और कीलें जाँचो।"
+            "en": "Look at the wheels of the chariots (3).",
+            "hi": "रथों के पहिए देखो (3)।"
           },
           "location": "loc_royal_stables",
-          "radius_m": 5,
-          "params": {
-            "seconds": 20,
-            "activity": "check_axles"
-          }
+          "params": {"look_mode": true, "clues": ["bright_new_bronze", "scratches_on_the_hub", "a_soft_copper_pin"], "after": "ask_master"},
+          "target": "obj_axles",
+          "count": 3
         }
       ],
       "on_exit": [
@@ -201,19 +202,21 @@
           "type": "follow",
           "hud": {
             "key": "m.ch04_horses_for_varanavata.o.catch_groom",
-            "en": "The groom drops his grease pot and runs for the market. Run him down before he loses you in the lanes.",
-            "hi": "साईस चिकनाई का बर्तन गिराकर बाज़ार की ओर भागता है। गलियों में खोने से पहले उसे पकड़ो।"
+            "en": "The groom runs for the market. Catch him!",
+            "hi": "साईस बाज़ार की ओर भागा। उसे पकड़ो!"
           },
           "target": "npc_x_pin_groom",
           "location": "loc_market_lane",
           "radius_m": 4,
           "params": {
-            "catch": true,
-            "lose_distance_m": 120,
-            "lost_flag": "ch04.hv_groom_gone"
+            "lose_distance_m": 110,
+            "lost_flag": "ch04.hv_groom_gone",
+            "catch_m": 2.5,
+            "head_start_m": 32
           }
         }
       ],
+      "on_exit": [{"do": "set_npc_task", "id": "pin_groom", "task": "idle"}],
       "fail": [
         {
           "id": "gone",
@@ -253,6 +256,7 @@
       "id": "the_buyer",
       "checkpoint": true,
       "on_enter": [
+        {"do": "set_npc_task", "id": "pin_groom", "task": "follow_player"},
         { "do": "spawn_npc", "id": "buyer", "npc": "npc_x_pin_buyer", "model": "spy_merchant", "location": "loc_market_lane" },
         { "do": "set_npc_task", "id": "buyer", "task": "walk_to", "location": "loc_shakuni_house" },
         { "do": "play_dialogue", "conversation": "c_buyer" }
@@ -261,11 +265,11 @@
         {
           "id": "tail_buyer",
           "type": "follow",
-          "hud": { "key": "m.ch04h.o.buyer", "en": "Follow the pin buyer. Do not be seen", "hi": "कील ख़रीदार का पीछा करो। दिखो मत" },
+          "hud": { "key": "m.ch04h.o.buyer", "en": "Follow the pin buyer. Stand still when he looks back.", "hi": "कील के ख़रीदार के पीछे जाओ। वह मुड़े तो रुक जाओ।" },
           "target": "obj_buyer",
           "location": "loc_shakuni_house",
           "radius_m": 12,
-          "params": { "keep_distance_m": [6, 40], "detect_flag": "ch04.buyer_saw", "half_seen_flag": "ch04.buyer_half" }
+          "params": { "keep_distance_m": [6, 40], "detect_flag": "ch04.buyer_saw", "half_seen_flag": "ch04.buyer_half", "lead_m": 22, "settle_s": 20, "looks_back_s": 14, "cut_to_m": 110 }
         }
       ],
       "fail": [
@@ -282,6 +286,7 @@
       "id": "fodder",
       "checkpoint": true,
       "on_enter": [
+        {"do": "despawn", "id": "pin_groom"},
         {
           "do": "spawn_prop",
           "id": "obj_fodder",
@@ -291,7 +296,7 @@
         {
           "do": "start_timer",
           "timer": "dusk",
-          "seconds": 900
+          "seconds": 240
         }
       ],
       "objectives": [
@@ -300,13 +305,14 @@
           "type": "collect",
           "hud": {
             "key": "m.ch04_horses_for_varanavata.o.cut_fodder",
-            "en": "Bring green fodder from the pasture by the old tank (3).",
-            "hi": "पुराने तालाब के पास वाले चरागाह से हरा चारा लाओ (3)।"
+            "en": "Cut green fodder by the old tank (3).",
+            "hi": "पुराने तालाब के पास हरा चारा काटो (3)।"
           },
           "target": "obj_fodder",
           "count": 3,
           "location": "loc_kuru_pasture",
-          "radius_m": 8
+          "radius_m": 8,
+          "params": {"cut_to_m": 45}
         },
         {
           "id": "feed",
@@ -318,7 +324,8 @@
           },
           "target": "obj_fodder",
           "location": "loc_royal_stables",
-          "radius_m": 5
+          "radius_m": 5,
+          "params": {"after": "cut_fodder", "cut_to_m": 60}
         },
         {
           "id": "groom",
@@ -333,7 +340,8 @@
           "radius_m": 5,
           "params": {
             "seconds": 15,
-            "activity": "brush_horse"
+            "activity": "brush_horse",
+            "after": "feed"
           }
         }
       ],
@@ -359,19 +367,21 @@
           "npc": "npc_yudhishthira",
           "model": "prince",
           "location": "loc_hastinapura_palace_gate"
-        }
+        },
+        {"do": "spawn_prop", "id": "obj_kunti_chariot", "model": "chariot_two_horse_plain", "location": "loc_royal_stables"}
       ],
       "objectives": [
         {
           "id": "to_gate",
-          "type": "go_to",
+          "type": "drive_chariot",
           "hud": {
             "key": "m.ch04_horses_for_varanavata.o.to_gate",
-            "en": "Bring the chariots round to the palace gate.",
-            "hi": "रथों को महल के द्वार तक ले आओ।"
+            "en": "Drive Kunti's chariot to the palace gate yourself.",
+            "hi": "कुंती का रथ स्वयं महल के द्वार तक हाँको।"
           },
           "location": "loc_hastinapura_palace_gate",
-          "radius_m": 10
+          "radius_m": 10,
+          "params": {"vehicle": "obj_kunti_chariot"}
         },
         {
           "id": "watch_yudhi",
@@ -383,7 +393,8 @@
           },
           "show_blip": false,
           "params": {
-            "conversation": "c_yudhi"
+            "conversation": "c_yudhi",
+            "after": "to_gate"
           }
         },
         {
@@ -395,7 +406,8 @@
             "hi": "कुंती के रथ के लिए जोड़ी चुनो।"
           },
           "params": {
-            "conversation": "c_pair"
+            "conversation": "c_pair",
+            "after": "watch_yudhi"
           }
         },
         {
@@ -408,7 +420,8 @@
           },
           "show_blip": false,
           "params": {
-            "conversation": "c_end"
+            "conversation": "c_end",
+            "after": "pick_pair"
           }
         }
       ],
@@ -740,7 +753,8 @@
           }
         }
       ]
-    }
+    },
+    {"id": "c_master", "kind": "cutscene", "lines": [{"speaker": "npc_x_stable_master", "text": {"key": "m.ch04h.d.master.1", "en": "The princes' chariots, all greased this morning. Look for yourself, driver.", "hi": "राजकुमारों के रथ। आज सुबह ही चिकनाई लगी है। खुद देख लो, सारथी।"}}, {"speaker": "p_bhanu", "text": {"key": "m.ch04h.d.master.2", "en": "New grease can hide an old trick.", "hi": "नई चिकनाई पुरानी चाल छिपा सकती है।"}}]}
   ],
   "medals": [
     {

@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { gltfLoader } from '../gltf.js';
 import { makeHorse, makeChariot } from './player/mount.js';
+import { bigProp, BIG } from './big_scenes.js';
 
 const WOOD = 0x6b4a2c, DARK = 0x4a321e, CLAY = 0x9a5b3a, JUTE = 0xb09468, STRAW = 0xc2a45c, LINEN = 0xe6dcc4, STONE = 0x8d8574, EARTH = 0x7d6242,
   IRON = 0x6a6a70, GOLD = 0xc9973a, LEAF = 0x55692f, RED = 0x9c2f22;
@@ -105,6 +106,7 @@ function animal(kind, hc) {
 
 // what a model's name is drawn as: { shape, n, gap } or { animal, n }, { cart, n }, { none } (tests read it)
 export function plainKind(model) {
+  if (BIG.test(model)) return { big: true, n: 1 };
   const n = countOf(model);
   if (/^(ox_cart|caravan_carts|settler_cart|mule_car|chariot_war)/.test(model) && !/wheel/.test(model)) return { cart: true, n: Math.min(n, 4) };
   if (!/cart|dead|marker|spare/.test(model) || /horse_dead/.test(model)) for (const [re, kind] of ANIMALS) if (re.test(model) && !/horse_dead|(^|_)pen(_|$)|drum/.test(model)) return { animal: kind, n: Math.min(n, 6) };
@@ -115,6 +117,7 @@ export function plainKind(model) {
 export function plainProp(model, hc) {
   const k = plainKind(model), g = new THREE.Group(); g.name = 'plain:' + model;
   if (k.none) return g;
+  if (k.big) return bigProp(model);
   if (k.cart) { places(k.n, 4.5).forEach(([x, z]) => { const C = makeChariot(true); C.g.position.set(x, 0, z); g.add(C.g); }); return g; }
   if (k.animal) {
     if (hc && hc.base) animal(k.animal, hc).then((a) => places(k.n, 2.6).forEach(([x, z], i) => { const h = makeHorse(a); h.mixer.update(0.3 + i * 0.7); h.o.position.set(x, 0, z); h.o.rotation.y = Math.sin(i * 5) * 0.9; g.add(h.o); })).catch(() => {});
