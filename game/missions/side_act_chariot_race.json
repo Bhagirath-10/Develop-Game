@@ -71,7 +71,9 @@
     "skip_after_fails": 0,
     "on_death": "wake_at_healer"
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "entry",
   "stages": [
     {
@@ -140,12 +142,12 @@
           "type": "minigame",
           "hud": {
             "key": "m.side_act_chariot_race.o.check",
-            "en": "Check your wheels and pins before the drum.",
-            "hi": "ढोल से पहले अपने पहिए और कीलें जाँचो।"
+            "en": "Someone was at your wheel. Check the pins.",
+            "hi": "किसी ने तुम्हारे पहिये को छुआ। कीलें जाँचो।"
           },
           "target": "obj_race_chariot",
           "minigame": "wheel_fitting",
-          "optional": true,
+          "optional": false,
           "params": {
             "variant": "pre_race_check",
             "pin_check_flag": "act.race.pins_checked"
@@ -169,7 +171,13 @@
           "conversation": "c_drum"
         }
       ],
-      "next": "race"
+      "next": "race",
+      "on_enter": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_tamper"
+        }
+      ]
     },
     {
       "id": "race",
@@ -216,6 +224,82 @@
             "en": "Your wheel came off at the post. You are out of the race.",
             "hi": "खंभे पर तुम्हारा पहिया निकल गया। तुम दौड़ से बाहर हो।"
           }
+        }
+      ],
+      "next": "grooms"
+    },
+    {
+      "id": "grooms",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "groom_1",
+          "npc": "npc_x_gandhara_groom",
+          "model": "groom",
+          "location": "loc_arena_road_start"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "groom_2",
+          "npc": "npc_x_gandhara_groom",
+          "model": "groom",
+          "location": "loc_arena_road_start"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "groom_1",
+          "task": "fight_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "groom_2",
+          "task": "fight_player"
+        },
+        {
+          "do": "start_timer",
+          "timer": "grooms_fast",
+          "seconds": 45
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_grooms"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "beat_grooms",
+          "type": "defeat",
+          "target": "npc_x_gandhara_groom",
+          "count": 2,
+          "hud": {
+            "key": "m.side_act_chariot_race.o.beat_grooms",
+            "en": "Ashu's grooms want your purse. Put them down.",
+            "hi": "आशु के साईस तुम्हारी थैली चाहते हैं। उन्हें गिराओ।"
+          },
+          "params": {
+            "nonlethal": true
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "groom_dead",
+          "when": {
+            "type": "npc_dead",
+            "npc": "npc_x_gandhara_groom"
+          },
+          "reason": {
+            "key": "m.side_act_chariot_race.f.groom_dead",
+            "en": "A groom is dead on the race road. No prize for blood.",
+            "hi": "दौड़ की सड़क पर एक साईस मरा पड़ा है। ख़ून का कोई इनाम नहीं।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "grooms_fast"
         }
       ],
       "next": "results"
@@ -428,6 +512,38 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_tamper",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_o_arena_master",
+          "mood": "afraid",
+          "text": {
+            "key": "d.side_act_chariot_race.c_tamper.1",
+            "en": "A Gandhara groom was bent over your wheel. Look before the drum.",
+            "hi": "एक गांधार साईस तुम्हारे पहिये पर झुका था। ढोल से पहले देख लो।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_grooms",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_x_gandhara_groom",
+          "mood": "angry",
+          "text": {
+            "key": "d.side_act_chariot_race.c_grooms.1",
+            "en": "Ashu says the prize was his. Hand it over.",
+            "hi": "आशु कहता है इनाम उसका था। दे दो।"
+          }
+        }
+      ]
     }
   ],
   "medals": [
@@ -489,13 +605,31 @@
           }
         ]
       }
+    },
+    {
+      "id": "grooms_fast",
+      "text": {
+        "key": "m.side_act_chariot_race.medal.grooms_fast",
+        "en": "Put Ashu's grooms down within 45 seconds.",
+        "hi": "आशु के साईसों को 45 सेकंड में गिराओ।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "timer_expired",
+            "timer": "grooms_fast"
+          }
+        ]
+      }
     }
   ],
   "rewards": {
-    "xp": 40,
+    "xp": 60,
     "skill_xp": {
       "ratha": 35,
-      "ashva": 10
+      "ashva": 10,
+      "malla": 10
     }
   },
   "outcomes": [
@@ -548,6 +682,17 @@
     {
       "kind": "design",
       "note": "Places: loc_arena_road_start, loc_arena_road_post, loc_arena_road_stand = start line, turning post and stand on poi arena_road (Hastinapura), as used in ch02_race_for_anga."
+    },
+    {
+      "kind": "design",
+      "note": "Wave 8 twist: the wheel tampered before the drum (the pin check is required) and Ashu's grooms jump the winner."
     }
-  ]
+  ],
+  "fail_tips": {
+    "groom_dead": {
+      "key": "m.side_act_chariot_race.tip.groom_dead",
+      "en": "Fists only after the race.",
+      "hi": "दौड़ के बाद केवल मुक्के।"
+    }
+  }
 }
