@@ -1,0 +1,21 @@
+{
+ "preview_run": "51016396781",
+ "tests": [
+  {
+   "name": "feel-desk-before",
+   "file": "test_feel.mjs",
+   "env": {
+    "FEEL_TIERS": "desk",
+    "FEEL_AS": "before"
+   }
+  },
+  {
+   "name": "feel-phone-before",
+   "file": "test_feel.mjs",
+   "env": {
+    "FEEL_TIERS": "phone",
+    "FEEL_AS": "before"
+   }
+  }
+ ]
+}
