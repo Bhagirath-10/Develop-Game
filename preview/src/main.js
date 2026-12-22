@@ -779,6 +779,8 @@ function updateCamera(dt) {
   if (!state.fast) d = crownLimit(world, pivot, back, d);          // out of the tree crowns (src/game/player/mountcollide.js)
   cam.d = d < cam.d ? d : cam.d + (d - cam.d) * Math.min(1, dt * 2.5);
   camera.position.copy(pivot).addScaledVector(back, cam.d);
+  // pulled in close by a wall: up over his head, looking down past it (not on his neck; doc 20 #5)
+  if (cam.d < 1.6 && !state.fast) camera.position.y += (1.6 - cam.d) * 0.6;
   // steps: a small bob and sway, more when running (not while aiming the bow or in fast travel)
   const moving = THREE.MathUtils.clamp(state.speed / S.walk, 0, 3.2) * (state.fast ? 0 : 1) * tune.shake;
   cam.bob += dt * (state.speed > 0.1 ? 4.2 + state.speed * 1.4 : 0);

@@ -4,6 +4,7 @@
 // cameras), draws blips and the waypoint, and has hooks for the automatic test (window.__preview.game).
 import { makeMarker, poseMarker } from './marker.js';
 import * as THREE from 'three';
+import { lineShot } from './cine_shot.js';
 import { Bus, MissionRunner, TriggerManager, MissionLog, flatM, textOf } from './mission.js';
 import { Hud } from './hud.js';
 import { HI, NAMES, ORGS } from './text.js';
@@ -1054,10 +1055,7 @@ class Game {
       return { pos: this.sceneOf(st.spot).addScaledVector(st.toTree, -7).add(V(0, 2.6, 0)).addScaledVector(st.side, 2), look: bird.clone().add(V(0, -1.2, 0)) };
     }
     const S = pos(speaker), L = pos(listener);
-    if (S && L) {
-      const d = flat(S.clone().sub(L)).normalize(); const right = V(-d.z, 0, d.x);
-      return { pos: L.clone().addScaledVector(d, -0.95).addScaledVector(right, 0.55).add(V(0, 0.12, 0)), look: S.clone().add(V(0, -0.08, 0)) };
-    }
+    if (S && L) { const ob = (x) => (x === 'hero' ? this.c.hero.obj : x && x.obj); return lineShot(this, S, L, ob(speaker), ob(listener), `${e.conversation}:${e.index}`); }     // (the speaker seen, nothing before his face: cine_shot.js)
     if (S) return { pos: S.clone().add(V(2, 0.3, 2)), look: S };
     return null;
   }

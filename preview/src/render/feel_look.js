@@ -31,6 +31,8 @@ for (const k of ['standard', 'physical']) {
   vec3 rimS = normalize( ( viewMatrix * vec4( phRimDir.xyz, 0.0 ) ).xyz );
   float rimSide = 0.3 + 0.7 * clamp( dot( normal, rimS ) * 0.5 + 0.5, 0.0, 1.0 );
   outgoingLight += phRimCol.rgb * ( rimF * rimF * rimF * rimSide * phRimCol.w ) * ( 0.4 + 0.6 * diffuseColor.rgb );
+  // a soft fill on people (faces with the sun behind them were nearly black: doc 20 #28)
+  outgoingLight += diffuseColor.rgb * phRimCol.rgb * phRimDir.w;
 }
 #endif
 ` + C.opaque_fragment;
@@ -47,7 +49,7 @@ export function rimLight(root) {
 }
 // the rim's colour and the sun's direction for the time of day (look.js setTime)
 export function setRim(sunDir, sunColor, el) {
-  Object.assign(RIM.dir, { x: sunDir.x, y: sunDir.y, z: sunDir.z });
+  Object.assign(RIM.dir, { x: sunDir.x, y: sunDir.y, z: sunDir.z, w: 0.05 + 0.12 * (1 - Math.min(1, Math.max(0, el) / 60)) });
   const low = 1 - Math.min(1, Math.max(0, el) / 60);           // a low sun draws a stronger rim
   const k = 0.6 + 1.3 * low;
   Object.assign(RIM.col, { x: sunColor.r * k, y: sunColor.g * k, z: sunColor.b * k, w: 1 });

@@ -373,6 +373,15 @@ export class Feel {
       _q1.copy(cam.quaternion);
       cam.position.lerpVectors(p0, cam.position, k); cam.quaternion.slerpQuaternions(_q0, _q1, k);
     }
+    // answers on the screen (not a great choice, which has its own close shot): the camera rises and looks down a
+    // little, so the hero and the one who asks stand in the upper half, above the answers (doc 20 #14)
+    const want = this.g.choice && !this.g.bigChoice && !this.g.cine ? 1 : 0;
+    this.choiceK = (this.choiceK || 0) + (want - (this.choiceK || 0)) * Math.min(1, dt * 4);
+    if (this.choiceK > 0.01) {
+      const k = this.choiceK; cam.position.y += 0.75 * k;
+      cam.position.add(_b.set(1, 0, 0).applyQuaternion(cam.quaternion).multiplyScalar(0.35 * k));
+      cam.rotateX(-0.2 * k);
+    }
     // shake: a quick noise on the camera's own right and up, a little roll
     if (this.shakeA > 0.002) {
       this.shakeP += dt * 38;
@@ -387,7 +396,7 @@ export class Feel {
   testApi() {
     const f = this;
     return {
-      state: () => ({ n: { ...f.n }, log: f.log.slice(), slow: f.timeScale(), shake: Math.round(f.shakeA * 1000) / 1000, sweep: !!f.sweep, bars: f.bars.classList.contains('on'),
+      state: () => ({ n: { ...f.n }, log: f.log.slice(), slow: f.timeScale(), shake: Math.round(f.shakeA * 1000) / 1000, sweep: !!f.sweep, bars: f.bars.classList.contains('on'), choiceK: Math.round((f.choiceK || 0) * 100) / 100, shotPlans: f.g.shotPlans || 0, plan: f.g.cine && f.g.cine.plan ? f.g.cine.plan.slice(0, 2) : null,
         stamp: f.stampEl.classList.contains('on') ? f.lastStamp : null, lastStamp: f.lastStamp || null, lastBand: f.lastBand || null, band: f.bandNow ? { ...f.bandNow, shown: f.bandEl.classList.contains('on') } : null,
         call: f.call ? { id: f.call.id, who: f.call.who, page: f.call.pages[f.call.i], pages: f.call.pages.length } : null, grade: f.fxNow ? { ...f.fxNow } : null, stats: f.lastStats || null, cheered: f.cheered ?? null }),
       slowmo: (k, s) => f.slowmo(k, s, 'test'), shake: (a) => f.shake(a), faint: () => f.onFaint(), seized: (fine) => f.onSeized({ fine }),
@@ -458,7 +467,7 @@ function css() {
   .fx-band.job { top: 24%; }
   @media (max-height: 500px) { .fx-band { top: 30%; padding: 12px 4vw 14px; } .fx-bw { font-size: 38px; } .fx-band.job .fx-bw { font-size: 32px; } .fx-bl { font-size: 17px; margin-top: 5px; } .fx-bs { margin-top: 8px; gap: 16px; } .fx-bs b { font-size: 20px; } }
   /* under a band the screen's own card waits a moment, then comes in */
-  body.fx-passed #game-ui .g-screen.pass > * { animation: fxcard 0.6s 2.25s both cubic-bezier(0.2, 0.8, 0.2, 1); }
+  body.fx-passed #game-ui .g-screen.pass > * { animation: fxcard 0.5s 2.55s both cubic-bezier(0.2, 0.8, 0.2, 1); }
   body.fx-hold #game-ui .g-screen > * { animation-play-state: paused !important; }
   body.fx-failed #game-ui .g-screen.fail > * { animation: fxcard 0.45s 1.0s both cubic-bezier(0.2, 0.8, 0.2, 1); }
   @keyframes fxcard { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }

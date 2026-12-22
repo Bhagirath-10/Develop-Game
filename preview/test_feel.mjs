@@ -143,6 +143,12 @@ for (const [tag, dir] of sites) {
         check(`${tier}: the start: the place stamp with the town, black bars`, f.n.intro === 1 && /Armoury|शस्त्रागार/.test(f.lastStamp || '') && /Hastinapura|हस्तिनापुर/.test(f.lastStamp || '') && (f.bars || (await S()).conversation), { n: f.n.intro, stamp: f.lastStamp, bars: f.bars, log: f.log });
       }
       await shot('mission_start', 'the start of a mission', 2);
+      if (after) {
+        const f = await F();
+        check(`${tier}: the cutscene line's camera is planned (speaker seen, nothing before his face)`, f.shotPlans >= 1 && !!f.plan, { plans: f.shotPlans, plan: f.plan });
+        await E(() => window.__preview.game.next()); await frames(4);
+        await shot('cutscene_line', 'the next line of the start scene', 2);
+      }
       // the intro cutscene skipped, the first objective slides in
       await E(() => window.__preview.game.skip());
       await until('an objective', (x) => !!x.objective && !x.conversation, 90000);
