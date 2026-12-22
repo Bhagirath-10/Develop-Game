@@ -358,7 +358,7 @@ export class Solid {
     for (let i = 0; i < list.length; i++) {
       if (i === idx) continue; const B = list[i]; if (B.hiddenBody || (!person(B) && B.kind === 'animal') || (fallenOnly && B.state !== 'down')) continue;
       if (Math.abs(B.pos.x - feet.x) > 4 || Math.abs(B.pos.z - feet.z) > 4) continue;
-      const cb = caps[i]; if (segDist(_a, _b, cb.a, cb.b, _c, _d) < 0.2 + cb.r + GAP) return false;
+      const cb = caps[i]; if (segDist(_a, _b, cb.a, cb.b, _c, _d) < 0.2 + cb.r + GAP + (B.state === 'down' ? 0.15 : 0)) return false;          // (his bones lie up to 20 cm off the plan's line)
     }
     return true;
   }
