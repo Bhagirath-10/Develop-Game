@@ -37,8 +37,8 @@
   },
   {
    "id": "town_chowki_veeru",
-   "en": "Veeru",
-   "hi": "वीरू",
+   "en": "Vira",
+   "hi": "वीर",
    "sex": "male",
    "age": 35,
    "work": "spear_guard",
@@ -67,8 +67,8 @@
   },
   {
    "id": "town_priest_haridas",
-   "en": "Haridas",
-   "hi": "हरिदास",
+   "en": "Agnidatta",
+   "hi": "अग्निदत्त",
    "sex": "male",
    "age": 62,
    "work": "pray_fire",

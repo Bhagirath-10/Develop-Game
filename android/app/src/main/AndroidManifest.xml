@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- INTERNET: only the app's own downloader (ContentPacks) uses it, once, to fetch the rest of the game's files from
-     the public repository's release (their size and SHA-256 are in the APK). The page itself never reaches the network:
-     MainActivity blocks every other host. -->
+<!-- INTERNET: the app's own downloader (ContentPacks) uses it, once, to fetch the rest of the game's files from
+     the public repository's release (their size and SHA-256 are in the APK); and "Play together" connects to the Sabha
+     server the player types in (a WebSocket only: MainActivity still blocks every page or file from another host).
+     usesCleartextTraffic: a Sabha on the home Wi-Fi or a hotspot (ws://192.168.x.x:8787) has no certificate, and
+     Android cannot allow a range of addresses here. The app does it: MainActivity (NetBridge) and the page
+     (preview/src/net/sabha_net.js) let ws:// go only to home-network addresses; an internet server must be wss://
+     (docs/design/19-multiplayer.md). ContentPacks only ever asks https addresses. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
@@ -12,6 +16,7 @@
         android:hardwareAccelerated="true"
         android:largeHeap="true"
         android:allowBackup="false"
+        android:usesCleartextTraffic="true"
         android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen">
         <activity
             android:name=".MainActivity"

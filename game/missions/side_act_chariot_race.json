@@ -9,8 +9,8 @@
   },
   "summary": {
     "key": "m.side_act_chariot_race.summary",
-    "en": "Three laps of the arena road against Ashu and four other drivers. Round the turning post on the inside, mind your wheels, and do not flog the horses to death for a prize of three nishka.",
-    "hi": "आशु और चार और सारथियों के ख़िलाफ़ रंगभूमि मार्ग के तीन चक्कर। मोड़ के खंभे को भीतर से घेरो, अपने पहियों का ध्यान रखो, और तीन निष्क के इनाम के लिए घोड़ों को मार-मारकर अधमरा मत करो।"
+    "en": "Three laps against Ashu and four others. Keep inside the post, and spare the horses.",
+    "hi": "आशु और चार सारथियों से तीन चक्कर की दौड़। खंभे को भीतर से घेरो, घोड़ों पर दया रखो।"
   },
   "kingdom": "city",
   "tags": [
@@ -142,8 +142,8 @@
           "type": "minigame",
           "hud": {
             "key": "m.side_act_chariot_race.o.check",
-            "en": "Someone was at your wheel. Check the pins.",
-            "hi": "किसी ने तुम्हारे पहिये को छुआ। कीलें जाँचो।"
+            "en": "Someone touched your wheel. Check the pins.",
+            "hi": "किसी ने तुम्हारे पहिए को छेड़ा है। कीलें जाँचो।"
           },
           "target": "obj_race_chariot",
           "minigame": "wheel_fitting",
@@ -291,8 +291,8 @@
           },
           "reason": {
             "key": "m.side_act_chariot_race.f.groom_dead",
-            "en": "A groom is dead on the race road. No prize for blood.",
-            "hi": "दौड़ की सड़क पर एक साईस मरा पड़ा है। ख़ून का कोई इनाम नहीं।"
+            "en": "A groom is dead. No prize for blood.",
+            "hi": "एक साईस मारा गया। रक्त का कोई पुरस्कार नहीं।"
           }
         }
       ],
@@ -373,8 +373,8 @@
           "mood": "amused",
           "text": {
             "key": "d.side_act_chariot_race.c_entry.2",
-            "en": "Bhanu. I hoped you would come. I need someone to look at from in front.",
-            "hi": "भानु। मुझे उम्मीद थी तुम आओगे। मुझे आगे से पीछे देखने के लिए कोई चाहिए।"
+            "en": "Bhanu. I hoped you would come. Someone has to eat my dust.",
+            "hi": "भानु। मुझे आशा थी तुम आओगे। मेरी धूल खाने वाला भी तो कोई चाहिए।"
           }
         },
         {
@@ -391,8 +391,8 @@
           "mood": "stern",
           "text": {
             "key": "d.side_act_chariot_race.c_entry.4",
-            "en": "Last time the post was kind to you. Today I drive the greys of Gandhara.",
-            "hi": "पिछली बार खंभा तुम पर मेहरबान था। आज मैं गांधार के सलेटी घोड़े हाँक रहा हूँ।"
+            "en": "The post was kind to you once. Today I drive Gandhara's greys.",
+            "hi": "पिछली बार खंभे ने तुम्हें बचा लिया। आज मैं गांधार के सलेटी घोड़े हाँक रहा हूँ।"
           }
         },
         {
@@ -400,8 +400,8 @@
           "mood": "amused",
           "text": {
             "key": "d.side_act_chariot_race.c_entry.5",
-            "en": "Then I will wave to them as I pass.",
-            "hi": "तब मैं गुज़रते हुए उन्हें हाथ हिलाऊँगा।"
+            "en": "Then I will greet them as I pass.",
+            "hi": "तब आगे निकलते हुए मैं उन्हें प्रणाम कर लूँगा।"
           }
         },
         {
@@ -489,8 +489,8 @@
           "mood": "proud",
           "text": {
             "key": "d.side_act_chariot_race.c_results.1",
-            "en": "The road is run! The crowd has seen a race!",
-            "hi": "सड़क दौड़ ली गई! भीड़ ने एक दौड़ देखी!"
+            "en": "The race is run! Hastinapura will talk of it tonight!",
+            "hi": "दौड़ पूरी हुई! आज रात हस्तिनापुर इसी की बात करेगा!"
           }
         },
         {
@@ -498,8 +498,8 @@
           "mood": "calm",
           "text": {
             "key": "d.side_act_chariot_race.c_results.2",
-            "en": "Prizes for the first; for the others, the dust and the next time.",
-            "hi": "पहले के लिए इनाम; बाक़ियों के लिए धूल और अगली बार।"
+            "en": "Gold for the first. For the rest, dust and another day.",
+            "hi": "जो पहला आया, उसे सोना। बाकियों को धूल, और फिर कोई दिन।"
           }
         },
         {
@@ -524,7 +524,7 @@
           "text": {
             "key": "d.side_act_chariot_race.c_tamper.1",
             "en": "A Gandhara groom was bent over your wheel. Look before the drum.",
-            "hi": "एक गांधार साईस तुम्हारे पहिये पर झुका था। ढोल से पहले देख लो।"
+            "hi": "एक गांधार साईस तुम्हारे पहिए पर झुका था। ढोल से पहले देख लो।"
           }
         }
       ]
@@ -540,7 +540,7 @@
           "text": {
             "key": "d.side_act_chariot_race.c_grooms.1",
             "en": "Ashu says the prize was his. Hand it over.",
-            "hi": "आशु कहता है इनाम उसका था। दे दो।"
+            "hi": "आशु कहता है पुरस्कार उसका था। दे दो।"
           }
         }
       ]

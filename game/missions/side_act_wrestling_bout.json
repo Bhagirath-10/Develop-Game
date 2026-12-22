@@ -405,7 +405,7 @@
           "reason": {
             "key": "m.side_act_wrestling_bout.f.tough_dead",
             "en": "A man died in the arena tunnel.",
-            "hi": "रंगभूमि की सुरंग में एक आदमी मर गया।"
+            "hi": "रंगभूमि की सुरंग में एक आदमी मारा गया।"
           }
         }
       ],
@@ -482,7 +482,7 @@
           "text": {
             "key": "d.side_act_wrestling_bout.c_ring.1",
             "en": "People of Hastinapura! A soldier of the levy wants to try the sand!",
-            "hi": "हस्तिनापुर के लोगो! सेना का एक सैनिक रेत आज़माना चाहता है!"
+            "hi": "हस्तिनापुर के लोगो! सेना का एक सैनिक अखाड़े में उतरना चाहता है!"
           }
         },
         {
@@ -491,7 +491,7 @@
           "text": {
             "key": "d.side_act_wrestling_bout.c_ring.2",
             "en": "He will be eating it soon enough!",
-            "hi": "जल्दी ही रेत खाएगा!"
+            "hi": "अभी धूल चाटेगा!"
           }
         },
         {
@@ -581,8 +581,8 @@
           "mood": "proud",
           "text": {
             "key": "d.side_act_wrestling_bout.c_go_on_2.1",
-            "en": "Two bouts! The crowd wants the champion. Mahakaya wants you. Do you want Mahakaya?",
-            "hi": "दो कुश्तियाँ! भीड़ विजेता चाहती है। महाकाय तुम्हें चाहता है। क्या तुम महाकाय को चाहते हो?"
+            "en": "Two bouts! The crowd wants the champion. Will you face Mahakaya?",
+            "hi": "दो कुश्तियाँ! भीड़ विजेता को देखना चाहती है। महाकाय से लड़ोगे?"
           }
         }
       ],
@@ -621,8 +621,8 @@
           "mood": "proud",
           "text": {
             "key": "d.side_act_wrestling_bout.c_champion.1",
-            "en": "Soldier. I have broken bigger men than you before breakfast.",
-            "hi": "सैनिक। मैंने नाश्ते से पहले तुमसे बड़े आदमी तोड़े हैं।"
+            "en": "Soldier. I throw bigger men than you before I eat.",
+            "hi": "सैनिक। तुमसे बड़ों को मैं सुबह खाने से पहले पछाड़ देता हूँ।"
           }
         },
         {
@@ -671,7 +671,7 @@
           "text": {
             "key": "d.side_act_wrestling_bout.c_tunnel.1",
             "en": "We bet our cattle on Mahakaya. You owe us.",
-            "hi": "हमने महाकाय पर अपने पशु लगाए थे। तुम पर हमारा कर्ज़ है।"
+            "hi": "हमने महाकाय पर अपने पशु लगाए थे। तुम पर हमारा ऋण है।"
           }
         }
       ]
@@ -695,8 +695,8 @@
       "id": "never_pinned",
       "text": {
         "key": "m.side_act_wrestling_bout.medal.never_pinned",
-        "en": "Win all three without being thrown once.",
-        "hi": "एक बार भी पटके बिना तीनों जीतो।"
+        "en": "Win all three without being thrown.",
+        "hi": "बिना एक बार भी गिरे तीनों कुश्तियाँ जीतो।"
       },
       "check": {
         "type": "all",
