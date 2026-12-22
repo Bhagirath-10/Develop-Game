@@ -502,9 +502,11 @@ export class SabhaPlay {
       // ride a course (server metres) at a speed, as on a horse or a chariot: the hero is moved and the server told ten
       // times a second from the page's own timer (a slow software-drawn page makes few frames); resolves at the end
       drive: (pts, speed, mv = 'horse') => new Promise((done) => {
+        if (S.driveT) S.driveT.stop();
         S.mvOverride = mv; S.driving = true; let i = 0;
+        const stop = () => { clearInterval(t); S.driving = false; S.driveT = null; done(S.myMetres()); };
         const step = () => {
-          if (!S.on || i >= pts.length) { clearInterval(t); S.driving = false; done(S.myMetres()); return; }
+          if (!S.on || i >= pts.length) { stop(); return; }
           const me = S.myMetres(), to = pts[i], d = R.dist2(me, to), s = speed * 0.1;
           const q = d <= s ? [to[0], to[1], 0] : [me[0] + (to[0] - me[0]) * s / d, me[1] + (to[1] - me[1]) * s / d, 0];
           if (d <= s) i++;
@@ -512,9 +514,9 @@ export class SabhaPlay {
           S.state.yaw = Math.atan2(to[0] - me[0], -(to[1] - me[1]));
           S.net.send({ t: 'st', seq: ++S.seq, p: S.myMetres(), yaw: Math.round(S.state.yaw * 1000) / 1000, mv, w: 'fists', dr: 0, bk: 0, lo: 0, at: '' });
         };
-        const t = setInterval(step, 100);
+        const t = setInterval(step, 100); S.driveT = { stop };
       }),
-      stopDrive: () => { S.mvOverride = null; S.driving = false; },
+      stopDrive: () => { if (S.driveT) S.driveT.stop(); S.mvOverride = null; S.driving = false; },
       // a shot at the bird: the arrow from his launch point, aimed with gravity to fly 1 s (err: metres to the side)
       shootBird: (err = 0) => {
         const g = S.g, V = S.net.venues; if (!g.flight || !V) return false;
