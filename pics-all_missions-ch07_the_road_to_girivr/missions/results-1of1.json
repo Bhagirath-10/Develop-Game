@@ -1,0 +1,799 @@
+{
+ "shard": "1/1",
+ "quality": "low",
+ "limit_s": 420,
+ "started": "2026-12-22T14:58:24.968Z",
+ "seconds": 960,
+ "crashed": null,
+ "results": [
+  {
+   "id": "ch07_the_road_to_girivraja",
+   "kind": "story",
+   "chapter": 7,
+   "title": "The Road to Girivraja",
+   "stages": 9,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch07_the_road_to_girivraja_1_start.jpg",
+     "note": "started (direct (trigger enter_blip)), stage door_guard"
+    },
+    {
+     "file": "shots/ch07_the_road_to_girivraja_2_mid.jpg",
+     "note": "stage the_beggar: fighting npc_a_bandit (hp -2)"
+    },
+    {
+     "file": "shots/ch07_the_road_to_girivraja_4_end.jpg",
+     "note": "passed: stage past_the_scouts - slip_in: a quick run unseen, 10 m to go"
+    }
+   ],
+   "load_s": 10,
+   "stage": "past_the_scouts",
+   "stages_reached": [
+    "door_guard",
+    "meet_shona",
+    "ride_east",
+    "night_camp",
+    "the_beggar",
+    "to_the_gate",
+    "the_valley",
+    "past_the_scouts"
+   ],
+   "objectives": [],
+   "why": "slip_in: a quick run unseen, 10 m to go",
+   "fails": [],
+   "start": "direct (trigger enter_blip)",
+   "result": {
+    "missionId": "ch07_the_road_to_girivraja",
+    "passed": true,
+    "medals": [
+     "shona_unhurt"
+    ],
+    "outcome": "merciful",
+    "seconds": 140
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_maya_sabha": "not built (tile t_05_07): flat stand-in ground",
+     "loc_hall_council_door": "not built (tile t_05_07): flat stand-in ground",
+     "loc_ip_ghat": "not built (tile t_06_06): flat stand-in ground",
+     "loc_east_grama": "not built (tile t_15_02): flat stand-in ground",
+     "loc_east_gate": "not built (tile t_15_00): flat stand-in ground",
+     "loc_magadha_grama": "not built (tile t_21_12): flat stand-in ground",
+     "loc_magadha_grama_east": "not built (tile t_21_12): flat stand-in ground",
+     "loc_magadha_grama_west": "not built (tile t_20_12): flat stand-in ground"
+    },
+    "characters": {
+     "a_bandit": "not built: stand-in body sahadeva",
+     "x_magadha_scout_tall": "not in the roster: stand-in body shikhandi",
+     "x_magadha_scout_old": "not in the roster: stand-in body daruka",
+     "x_magadha_scout_young": "not in the roster: stand-in body ekachakra_brahmin"
+    },
+    "props": {
+     "riding_horse_x2": "no model in the preview: a plain shape",
+     "campfire_small": "no model in the preview: a plain shape"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {
+    "talk-direct": "talk: another person stood closer, the TalkedTo of E was sent for the wanted one",
+    "journey": "roads over 1.5 km are skipped to their last 200 m (as the engine's skip journey)"
+   },
+   "choices": [
+    "c_mercy: spare"
+   ],
+   "prereqs": [
+    "start: flag ch07_gifts_for_the_hall.done = true"
+   ],
+   "sim_s": 144,
+   "teleports": 6,
+   "skipped_km": 11.5,
+   "log": [
+    "[gap] places loc_maya_sabha: not built (tile t_05_07): flat stand-in ground",
+    "[gap] places loc_hall_council_door: not built (tile t_05_07): flat stand-in ground",
+    "[gap] places loc_ip_ghat: not built (tile t_06_06): flat stand-in ground",
+    "[gap] props riding_horse_x2: no model in the preview: a plain shape",
+    "[gap] places loc_east_grama: not built (tile t_15_02): flat stand-in ground",
+    "[gap] props campfire_small: no model in the preview: a plain shape",
+    "[gap] characters a_bandit: not built: stand-in body sahadeva",
+    "[gap] places loc_east_gate: not built (tile t_15_00): flat stand-in ground",
+    "[gap] places loc_magadha_grama: not built (tile t_21_12): flat stand-in ground",
+    "[gap] characters x_magadha_scout_tall: not in the roster: stand-in body shikhandi",
+    "[gap] places loc_magadha_grama_east: not built (tile t_21_12): flat stand-in ground",
+    "[gap] characters x_magadha_scout_old: not in the roster: stand-in body daruka",
+    "[gap] places loc_magadha_grama_west: not built (tile t_20_12): flat stand-in ground",
+    "[gap] characters x_magadha_scout_young: not in the roster: stand-in body ekachakra_brahmin"
+   ],
+   "seconds": 70
+  },
+  {
+   "id": "ch08_the_nishada_king",
+   "kind": "story",
+   "chapter": 8,
+   "title": "The Nishada King",
+   "stages": 11,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch08_the_nishada_king_1_start.jpg",
+     "note": "started (direct (trigger enter_blip)), stage the_crossing"
+    },
+    {
+     "file": "shots/ch08_the_nishada_king_2_mid.jpg",
+     "note": "stage loud_way: skipping c_plan"
+    },
+    {
+     "file": "shots/ch08_the_nishada_king_3_fail.jpg",
+     "note": "mission failed at stage the_contest"
+    },
+    {
+     "file": "shots/ch08_the_nishada_king_4_end.jpg",
+     "note": "passed: stage return_cart - report_sahadeva: talking to npc_sahadeva"
+    }
+   ],
+   "load_s": 14,
+   "stage": "return_cart",
+   "stages_reached": [
+    "meet_sahadeva",
+    "the_crossing",
+    "dusk_raid",
+    "the_ruts",
+    "the_hunters",
+    "loud_way",
+    "robber_chief",
+    "the_contest",
+    "return_cart"
+   ],
+   "objectives": [],
+   "why": "report_sahadeva: talking to npc_sahadeva",
+   "fails": [
+    {
+     "stage": "the_contest",
+     "failId": "objective_shoot",
+     "reason": "You failed: Shoot at the gourds in the firelight with Ekalavya (5 arrows).",
+     "at_s": 201
+    }
+   ],
+   "start": "direct (trigger enter_blip)",
+   "result": {
+    "missionId": "ch08_the_nishada_king",
+    "passed": true,
+    "medals": [
+     "on_the_line",
+     "true_tracker",
+     "five_gourds"
+    ],
+    "outcome": "forest_justice",
+    "seconds": 201
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_charmanvati_ford": "not built (tile t_11_00): flat stand-in ground",
+     "loc_gharial_bank": "not built (tile t_10_00): flat stand-in ground",
+     "loc_ravine_ruts": "not built (tile t_11_00): flat stand-in ground",
+     "loc_robber_fort": "not built (tile t_13_00): flat stand-in ground",
+     "loc_nishada_fire": "not built (tile t_13_01): flat stand-in ground",
+     "loc_robber_fort_pens": "not built (tile t_13_00): flat stand-in ground",
+     "foe:storm_gully": "defeat storm_gully: its foes stood 193 m away; brought to 20 m from the player"
+    },
+    "characters": {
+     "s_cart_driver": "not built: stand-in body indra_brahmin",
+     "gharial": "not built: stand-in body o_sudatta",
+     "a_bandit": "not built: stand-in body sahadeva",
+     "a_nishada": "not built: stand-in body o_dridha",
+     "dog_hunting": "not built: stand-in body b_padati_old",
+     "x_robber_chief": "not in the roster: stand-in body b_gopa_old"
+    },
+    "props": {
+     "ox_cart_column_x6": "no model in the preview: a plain shape",
+     "ford_stake_line": "no model in the preview: a plain shape",
+     "gourd_targets_x5": "no model in the preview: a plain shape"
+    },
+    "systems": {
+     "minigame:tracking": "minigame tracking: preview timing stand-in (stop the marker in the zone, best of 3)",
+     "targets:shoot": "hit_targets shoot: 'obj_fire_targets' is shot as straw butts 30 m in front of the player"
+    },
+    "notes": []
+   },
+   "notes": {
+    "talk-direct": "talk: another person stood closer, the TalkedTo of E was sent for the wanted one"
+   },
+   "choices": [
+    "c_plan: loud",
+    "c_chief: forest_law"
+   ],
+   "prereqs": [
+    "start: flag ch08_the_western_march.done = true"
+   ],
+   "sim_s": 205,
+   "teleports": 9,
+   "skipped_km": 0,
+   "log": [
+    "road of lead_across cut: 120 m, on to loc_ravine_ruts from 150 m",
+    "[gap] characters a_bandit: not built: stand-in body sahadeva",
+    "[gap] systems minigame:tracking: minigame tracking: preview timing stand-in (stop the marker in the zone, best of 3)",
+    "[gap] places loc_robber_fort: not built (tile t_13_00): flat stand-in ground",
+    "minigame tracking: won (2 wins, 0 mistakes)",
+    "[gap] places loc_nishada_fire: not built (tile t_13_01): flat stand-in ground",
+    "[gap] characters a_nishada: not built: stand-in body o_dridha",
+    "[gap] characters dog_hunting: not built: stand-in body b_padati_old",
+    "[gap] places loc_robber_fort_pens: not built (tile t_13_00): flat stand-in ground",
+    "[gap] places foe:storm_gully: defeat storm_gully: its foes stood 193 m away; brought to 20 m from the player",
+    "[gap] characters x_robber_chief: not in the roster: stand-in body b_gopa_old",
+    "talked to npc17",
+    "[gap] props gourd_targets_x5: no model in the preview: a plain shape",
+    "[gap] systems targets:shoot: hit_targets shoot: 'obj_fire_targets' is shot as straw butts 30 m in front of the player",
+    "arrow: npc npc17",
+    "arrow: npc npc17",
+    "arrow: npc npc17",
+    "arrow: npc npc17",
+    "arrow: npc npc17",
+    "arrow: straw straw_t1",
+    "arrow: straw straw_t2",
+    "arrow: straw straw_t3",
+    "arrow: straw straw_t1",
+    "arrow: straw straw_t2",
+    "talked to npc23"
+   ],
+   "seconds": 118
+  },
+  {
+   "id": "ch09_the_crystal_floor",
+   "kind": "story",
+   "chapter": 9,
+   "title": "The Crystal Floor",
+   "stages": 6,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch09_the_crystal_floor_1_start.jpg",
+     "note": "started (direct (trigger enter_blip)), stage the_floor"
+    },
+    {
+     "file": "shots/ch09_the_crystal_floor_2_mid.jpg",
+     "note": "stage the_door: skipping c_choice"
+    },
+    {
+     "file": "shots/ch09_the_crystal_floor_4_end.jpg",
+     "note": "passed: stage the_dice_keeper - tell_krita: talking to npc_o_krita"
+    }
+   ],
+   "load_s": 10,
+   "stage": "the_dice_keeper",
+   "stages_reached": [
+    "the_hall",
+    "the_floor",
+    "the_door",
+    "night_road",
+    "the_yoke",
+    "the_dice_keeper"
+   ],
+   "objectives": [],
+   "why": "tell_krita: talking to npc_o_krita",
+   "fails": [],
+   "start": "direct (trigger enter_blip)",
+   "result": {
+    "missionId": "ch09_the_crystal_floor",
+    "passed": true,
+    "medals": [
+     "smooth",
+     "shadow",
+     "quick_pin"
+    ],
+    "outcome": "shielded",
+    "seconds": 12
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_maya_sabha": "not built (tile t_05_07): flat stand-in ground",
+     "loc_hall_crystal_floor": "not built (tile t_05_07): flat stand-in ground",
+     "loc_hall_lotus_pool": "not built (tile t_05_07): flat stand-in ground",
+     "loc_hall_steps": "not built (tile t_05_07): flat stand-in ground"
+    },
+    "characters": {
+     "s_attendant": "not built: stand-in body sudeshna"
+    },
+    "props": {
+     "garland": "no model in the preview: a plain shape"
+    },
+    "systems": {
+     "vehicle": "no driving or riding: drive_chariot puts the player on the vehicle, which moves with him",
+     "minigame:wheel_fitting": "minigame wheel_fitting: preview timing stand-in (stop the marker in the zone, best of 3)"
+    },
+    "notes": []
+   },
+   "notes": {
+    "talk-direct": "talk: another person stood closer, the TalkedTo of E was sent for the wanted one"
+   },
+   "choices": [
+    "c_choice: shield_him",
+    "c_herd: wait"
+   ],
+   "prereqs": [
+    "start: flag ch09_the_ladies_of_chedi.done = true"
+   ],
+   "sim_s": 17,
+   "teleports": 5,
+   "skipped_km": 0,
+   "log": [
+    "[gap] places loc_maya_sabha: not built (tile t_05_07): flat stand-in ground",
+    "[gap] characters s_attendant: not built: stand-in body sudeshna",
+    "[gap] places loc_hall_crystal_floor: not built (tile t_05_07): flat stand-in ground",
+    "[gap] places loc_hall_lotus_pool: not built (tile t_05_07): flat stand-in ground",
+    "talked to npc1",
+    "[gap] places loc_hall_steps: not built (tile t_05_07): flat stand-in ground",
+    "[gap] props garland: no model in the preview: a plain shape",
+    "[mission ch09_the_crystal_floor] set_weather: the preview has one weather",
+    "[gap] systems vehicle: no driving or riding: drive_chariot puts the player on the vehicle, which moves with him",
+    "talked to npc1",
+    "[gap] systems minigame:wheel_fitting: minigame wheel_fitting: preview timing stand-in (stop the marker in the zone, best of 3)",
+    "minigame wheel_fitting: won (2 wins, 0 mistakes)",
+    "place loc_dice_hall: designed spot under a house, moved 1.5 m to open ground"
+   ],
+   "seconds": 110
+  },
+  {
+   "id": "ch10_cushions_for_the_new_hall",
+   "kind": "story",
+   "chapter": 10,
+   "title": "Cushions for the New Hall",
+   "stages": 6,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch10_cushions_for_the_new_hall_1_start.jpg",
+     "note": "started (start blip (E)), stage carpet_thief"
+    },
+    {
+     "file": "shots/ch10_cushions_for_the_new_hall_2_mid.jpg",
+     "note": "stage carpet_thief: carpet_thief_go: waiting"
+    },
+    {
+     "file": "shots/ch10_cushions_for_the_new_hall_4_end.jpg",
+     "note": "passed: stage cushions - set_cushions: waiting"
+    }
+   ],
+   "load_s": 27,
+   "stage": "cushions",
+   "stages_reached": [
+    "brief",
+    "weavers",
+    "carpet_thief",
+    "carpet_thief_run",
+    "hall",
+    "cushions"
+   ],
+   "objectives": [],
+   "why": "set_cushions: waiting",
+   "fails": [],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "ch10_cushions_for_the_new_hall",
+    "passed": true,
+    "medals": [
+     "in_time",
+     "fair_pay",
+     "quick_hands"
+    ],
+    "outcome": "plain",
+    "seconds": 25
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {},
+    "characters": {
+     "x_weaver": "not in the roster: stand-in body town_smith_bhola",
+     "x_carpet_thief": "not in the roster: stand-in body ekalavya",
+     "a_cook": "not built: stand-in body o_kshema",
+     "a_physician": "not built: stand-in body drupada",
+     "s_karmara": "not built: stand-in body shveta",
+     "a_horse_trader": "not built: stand-in body o_w_gambler",
+     "x_hall_steward": "not in the roster: stand-in body shatanika"
+    },
+    "props": {
+     "carpet_rolls": "no model in the preview: a plain shape"
+    },
+    "systems": {
+     "vehicle": "no driving or riding: drive_chariot puts the player on the vehicle, which moves with him"
+    },
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_weaver: own_coin"
+   ],
+   "prereqs": [
+    "start: flag ch10_the_pale_prince.done = true"
+   ],
+   "sim_s": 26,
+   "teleports": 5,
+   "skipped_km": 0,
+   "log": [
+    "[gap] characters x_weaver: not in the roster: stand-in body town_smith_bhola",
+    "[gap] props carpet_rolls: no model in the preview: a plain shape",
+    "[gap] systems vehicle: no driving or riding: drive_chariot puts the player on the vehicle, which moves with him",
+    "talked to npc3",
+    "[gap] characters x_carpet_thief: not in the roster: stand-in body ekalavya",
+    "[gap] characters a_cook: not built: stand-in body o_kshema",
+    "[gap] characters a_physician: not built: stand-in body drupada",
+    "[gap] characters s_karmara: not built: stand-in body shveta",
+    "[gap] characters a_horse_trader: not built: stand-in body o_w_gambler",
+    "place loc_sabha_hall_door: designed spot under a house, moved 1.5 m to open ground",
+    "[gap] characters x_hall_steward: not in the roster: stand-in body shatanika",
+    "place loc_dice_board_sabha: designed spot under a house, moved 1.5 m to open ground"
+   ],
+   "seconds": 179
+  },
+  {
+   "id": "ch10_the_road_to_exile",
+   "kind": "story",
+   "chapter": 10,
+   "title": "The Road to Exile",
+   "stages": 11,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch10_the_road_to_exile_1_start.jpg",
+     "note": "started (start blip (E)), stage the_walk"
+    },
+    {
+     "file": "shots/ch10_the_road_to_exile_2_mid.jpg",
+     "note": "stage jeerer_run: jeerer_go: waiting"
+    },
+    {
+     "file": "shots/ch10_the_road_to_exile_4_end.jpg",
+     "note": "passed: stage into_the_forest - skipping null"
+    }
+   ],
+   "load_s": 25,
+   "stage": "into_the_forest",
+   "stages_reached": [
+    "the_farewell",
+    "the_walk",
+    "the_gate",
+    "the_followers",
+    "jeerer",
+    "jeerer_run",
+    "the_mother",
+    "the_choice",
+    "into_the_forest"
+   ],
+   "objectives": [],
+   "why": "skipping null",
+   "fails": [],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "ch10_the_road_to_exile",
+    "passed": true,
+    "medals": [
+     "open_lane",
+     "no_stone",
+     "gentle"
+    ],
+    "outcome": "pandava_side",
+    "seconds": 57
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {},
+    "characters": {
+     "a_townsman": "not built: stand-in body b_merchant",
+     "x_kaurava_retainer_balcony": "not in the roster: stand-in body indra_brahmin",
+     "x_angry_potter": "not in the roster: stand-in body o_dyuman",
+     "x_follower_old_old_man": "not in the roster: stand-in body satyaki",
+     "x_follower_old_old_woman": "not in the roster: stand-in body town_sweeper_kamla",
+     "x_follower_old_child": "not in the roster: stand-in body dhrishtaketu",
+     "x_follower_old": "not in the roster: stand-in body b_padati_old",
+     "x_kaurava_jeerer": "not in the roster: stand-in body b_groom",
+     "a_brahmin_student": "not built: stand-in body b_guard_palace"
+    },
+    "props": {},
+    "systems": {
+     "world:npc_x_follower_old": "world person npc_x_follower_old (talk_to) placed by the preview at loc_hastinapura_west_gate"
+    },
+    "notes": []
+   },
+   "notes": {
+    "talk-direct": "talk: another person stood closer, the TalkedTo of E was sent for the wanted one"
+   },
+   "choices": [
+    "c_stone: stop_him",
+    "c_choice: pandava"
+   ],
+   "prereqs": [
+    "start: flag ch10_the_second_summons.done = true"
+   ],
+   "sim_s": 58,
+   "teleports": 8,
+   "skipped_km": 0,
+   "log": [
+    "[gap] characters a_townsman: not built: stand-in body b_merchant",
+    "[gap] characters x_kaurava_retainer_balcony: not in the roster: stand-in body indra_brahmin",
+    "[gap] characters x_angry_potter: not in the roster: stand-in body o_dyuman",
+    "road of keep_lane cut: 434 m, on to loc_hastinapura_west_gate from 150 m",
+    "talked to npc13",
+    "[gap] characters x_follower_old_old_man: not in the roster: stand-in body satyaki",
+    "[gap] characters x_follower_old_old_woman: not in the roster: stand-in body town_sweeper_kamla",
+    "[gap] characters x_follower_old_child: not in the roster: stand-in body dhrishtaketu",
+    "[gap] characters x_follower_old: not in the roster: stand-in body b_padati_old",
+    "[gap] systems world:npc_x_follower_old: world person npc_x_follower_old (talk_to) placed by the preview at loc_hastinapura_west_gate",
+    "[gap] characters x_kaurava_jeerer: not in the roster: stand-in body b_groom",
+    "[gap] characters a_brahmin_student: not built: stand-in body b_guard_palace"
+   ],
+   "seconds": 138
+  },
+  {
+   "id": "ch11_the_cattle_expedition",
+   "kind": "story",
+   "chapter": 11,
+   "title": "The Cattle Expedition",
+   "stages": 10,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch11_the_cattle_expedition_1_start.jpg",
+     "note": "started (start blip (E)), stage the_wheel"
+    },
+    {
+     "file": "shots/ch11_the_cattle_expedition_2_mid.jpg",
+     "note": "stage the_wheel: skipping null"
+    },
+    {
+     "file": "shots/ch11_the_cattle_expedition_4_end.jpg",
+     "note": "passed: stage the_ask - skipping null"
+    }
+   ],
+   "load_s": 26,
+   "stage": "the_ask",
+   "stages_reached": [
+    "harness",
+    "procession",
+    "count_the_herds",
+    "the_grove",
+    "battle",
+    "the_wheel",
+    "the_escape",
+    "the_message",
+    "the_ask"
+   ],
+   "objectives": [],
+   "why": "skipping null",
+   "fails": [],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "ch11_the_cattle_expedition",
+    "passed": true,
+    "medals": [
+     "in_place",
+     "steady_hands",
+     "unseen_escape"
+    ],
+    "outcome": "humble",
+    "seconds": 15
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_kaurava_cattle_camp": "not built (tile t_04_07): flat stand-in ground",
+     "loc_dvaita_pastures": "not built (tile t_04_08): flat stand-in ground",
+     "loc_dvaita_lake": "not built (tile t_03_08): flat stand-in ground",
+     "loc_dvaita_ashrama": "not built (tile t_03_08): flat stand-in ground"
+    },
+    "characters": {
+     "c_kaurava_brother": "not built: stand-in body o_w_nishada_boy",
+     "s_gopa": "not built: stand-in body o_ashu",
+     "a_gandharva": "not built: stand-in body iravan",
+     "x_gandharva_captain": "not in the roster: stand-in body p_bhanu",
+     "x_old_kuru_minister": "not in the roster: stand-in body o_ashu"
+    },
+    "props": {
+     "tack_set_x3": "no model in the preview: a plain shape",
+     "cattle_herd_x4": "no model in the preview: a plain shape"
+    },
+    "systems": {
+     "vehicle": "no driving or riding: drive_chariot puts the player on the vehicle, which moves with him",
+     "race": "race: the rivals are timed (route length / their speed), the player wins by reaching each mark of the route first",
+     "minigame:chariot_race": "minigame chariot_race: preview timing stand-in (stop the marker in the zone, best of 3)",
+     "minigame:wheel_fitting": "minigame wheel_fitting: preview timing stand-in (stop the marker in the zone, best of 3)"
+    },
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_ask: kneel"
+   ],
+   "prereqs": [
+    "start: flag ch11_the_kings_regret.done = true"
+   ],
+   "sim_s": 17,
+   "teleports": 5,
+   "skipped_km": 0,
+   "log": [
+    "place loc_royal_stables: designed spot under a house, moved 4.5 m to open ground",
+    "[gap] props tack_set_x3: no model in the preview: a plain shape",
+    "[gap] characters c_kaurava_brother: not built: stand-in body o_w_nishada_boy",
+    "[gap] places loc_kaurava_cattle_camp: not built (tile t_04_07): flat stand-in ground",
+    "[gap] systems vehicle: no driving or riding: drive_chariot puts the player on the vehicle, which moves with him",
+    "[gap] places loc_dvaita_pastures: not built (tile t_04_08): flat stand-in ground",
+    "[gap] props cattle_herd_x4: no model in the preview: a plain shape",
+    "[gap] characters s_gopa: not built: stand-in body o_ashu",
+    "[gap] places loc_dvaita_lake: not built (tile t_03_08): flat stand-in ground",
+    "[gap] systems race: race: the rivals are timed (route length / their speed), the player wins by reaching each mark of the route first",
+    "[gap] systems minigame:chariot_race: minigame chariot_race: preview timing stand-in (stop the marker in the zone, best of 3)",
+    "minigame chariot_race: won (2 wins, 0 mistakes)",
+    "[gap] characters a_gandharva: not built: stand-in body iravan",
+    "[gap] characters x_gandharva_captain: not in the roster: stand-in body p_bhanu",
+    "[gap] systems minigame:wheel_fitting: minigame wheel_fitting: preview timing stand-in (stop the marker in the zone, best of 3)",
+    "[mission ch11_the_cattle_expedition] conversation c_battle cut: its speaker is too far",
+    "minigame wheel_fitting: won (2 wins, 0 mistakes)",
+    "[gap] characters x_old_kuru_minister: not in the roster: stand-in body o_ashu",
+    "[gap] places loc_dvaita_ashrama: not built (tile t_03_08): flat stand-in ground"
+   ],
+   "seconds": 92
+  },
+  {
+   "id": "ch11_vidura_sent_away",
+   "kind": "story",
+   "chapter": 11,
+   "title": "The King's Regret",
+   "stages": 4,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch11_vidura_sent_away_1_start.jpg",
+     "note": "started (start blip (E)), stage ladies_hair"
+    },
+    {
+     "file": "shots/ch11_vidura_sent_away_2_mid.jpg",
+     "note": "stage to_vidura: work: waiting"
+    },
+    {
+     "file": "shots/ch11_vidura_sent_away_4_end.jpg",
+     "note": "passed: stage getting_out - slip_out: a quick run unseen, 4 m to go"
+    }
+   ],
+   "load_s": 15,
+   "stage": "getting_out",
+   "stages_reached": [
+    "ladies_hair",
+    "to_vidura",
+    "kings_night",
+    "getting_out"
+   ],
+   "objectives": [],
+   "why": "slip_out: a quick run unseen, 4 m to go",
+   "fails": [],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "ch11_vidura_sent_away",
+    "passed": true,
+    "medals": [
+     "in_time",
+     "unseen_night"
+    ],
+    "outcome": "done",
+    "seconds": 79
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {},
+    "characters": {
+     "s_queen_attendants": "not built: stand-in body kripi",
+     "s_palace_guard": "not built: stand-in body o_sudatta"
+    },
+    "props": {},
+    "systems": {},
+    "notes": []
+   },
+   "notes": {},
+   "choices": [],
+   "prereqs": [
+    "start: flag ch11_kirmiras_road_p.done = true"
+   ],
+   "sim_s": 80,
+   "teleports": 5,
+   "skipped_km": 0,
+   "log": [
+    "[gap] characters s_queen_attendants: not built: stand-in body kripi",
+    "[gap] characters s_palace_guard: not built: stand-in body o_sudatta",
+    "place loc_servants_stair: designed spot under a house, moved 4.5 m to open ground"
+   ],
+   "seconds": 169
+  },
+  {
+   "id": "ch12_the_northern_raid",
+   "kind": "story",
+   "chapter": 12,
+   "title": "The Conch at the Shami Tree",
+   "stages": 6,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch12_the_northern_raid_1_start.jpg",
+     "note": "started (start blip (E)), stage karna_fight"
+    },
+    {
+     "file": "shots/ch12_the_northern_raid_2_mid.jpg",
+     "note": "stage get_out: skipping null"
+    },
+    {
+     "file": "shots/ch12_the_northern_raid_4_end.jpg",
+     "note": "passed: stage drive_home - skipping null"
+    }
+   ],
+   "load_s": 25,
+   "stage": "drive_home",
+   "stages_reached": [
+    "the_conch",
+    "karna_fight",
+    "get_out",
+    "the_wheel_off",
+    "the_sleep",
+    "drive_home"
+   ],
+   "objectives": [],
+   "why": "skipping null",
+   "fails": [],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "ch12_the_northern_raid",
+    "passed": true,
+    "medals": [
+     "steady",
+     "few_hits",
+     "quick_wheel"
+    ],
+    "outcome": "plain",
+    "seconds": 16
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_matsya_north_pastures": "not built (tile t_02_03): flat stand-in ground",
+     "loc_kuru_camp_matsya": "not built (tile t_02_03): flat stand-in ground"
+    },
+    "characters": {
+     "s_padati": "not built: stand-in body o_w_ascetic"
+    },
+    "props": {},
+    "systems": {
+     "minigame:chariot_race": "minigame chariot_race: preview timing stand-in (stop the marker in the zone, best of 3)",
+     "vehicle": "no driving or riding: drive_chariot puts the player on the vehicle, which moves with him",
+     "minigame:wheel_fitting": "minigame wheel_fitting: preview timing stand-in (stop the marker in the zone, best of 3)"
+    },
+    "notes": []
+   },
+   "notes": {},
+   "choices": [],
+   "prereqs": [
+    "start: flag ch12_the_cattle_raid.done = true"
+   ],
+   "sim_s": 17,
+   "teleports": 2,
+   "skipped_km": 0,
+   "log": [
+    "[gap] places loc_matsya_north_pastures: not built (tile t_02_03): flat stand-in ground",
+    "[gap] characters s_padati: not built: stand-in body o_w_ascetic",
+    "[gap] systems minigame:chariot_race: minigame chariot_race: preview timing stand-in (stop the marker in the zone, best of 3)",
+    "minigame chariot_race: won (2 wins, 0 mistakes)",
+    "[gap] systems vehicle: no driving or riding: drive_chariot puts the player on the vehicle, which moves with him",
+    "[gap] places loc_kuru_camp_matsya: not built (tile t_02_03): flat stand-in ground",
+    "[gap] systems minigame:wheel_fitting: minigame wheel_fitting: preview timing stand-in (stop the marker in the zone, best of 3)",
+    "minigame wheel_fitting: won (2 wins, 0 mistakes)"
+   ],
+   "seconds": 83
+  }
+ ]
+}
