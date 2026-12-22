@@ -153,13 +153,16 @@ export class LandFn {
         const w = 1 - smooth(R * 0.8, R * 1.3, dd);
         if (s.walled) keep = Math.max(keep, 1 - smooth(s.wallS + 0.045, s.wallS + 0.09, Math.max(Math.abs(dx), Math.abs(dy))));
         if (w > 0) { h = lerp(h, s.h + o.small * 0.25, w); o.town = Math.max(o.town, w); }
-        if (s.kind !== 'ashrama' && s.kind !== 'camp' && s.kind !== 'war_camp' && s.kind !== 'hill_fort') farmNear = Math.max(farmNear, 1 - smooth(R * 1.1 + 0.25, R * 1.1 + 0.65, d));
+        if (s.kind !== 'ashrama' && s.kind !== 'camp' && s.kind !== 'war_camp' && s.kind !== 'hill_fort' && s.kind !== 'contest') farmNear = Math.max(farmNear, 1 - smooth(R * 1.1 + 0.25, R * 1.1 + 0.65, d));
         if (s.walled && s.kind !== 'hill_fort') {
           // the moat outside the wall, with a causeway at each gate (the middle of each side)
           const ax = Math.abs(dx), ay = Math.abs(dy), cheb = Math.max(ax, ay), S = s.wallS;
           const m = smooth(S + 0.010, S + 0.016, cheb) * (1 - smooth(S + 0.030, S + 0.036, cheb));
           const gate = 1 - smooth(0.008, 0.012, Math.min(ax, ay));
-          if (m > 0 && gate < 1) { const mm = m * (1 - gate); h = lerp(h, WATER_Y - 1.5, mm); o.moat = Math.max(o.moat, mm); }
+          if (m > 0 && gate < 1) {
+            // (no moat where a mission stands: a causeway of earth there)
+            const mm = m * (1 - gate) * smooth(0.025, 0.05, this.spotDist(x, y)); h = lerp(h, WATER_Y - 1.5, mm); o.moat = Math.max(o.moat, mm);
+          }
           o.street = Math.max(o.street, 1 - smooth(S - 0.004, S + 0.004, cheb));
         }
       }

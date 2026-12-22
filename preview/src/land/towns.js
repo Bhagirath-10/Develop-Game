@@ -59,6 +59,8 @@ const PIECES = {
   banner: () => merge([box(0.06, 1, 0.06, 0, 0, 0, WOOD), box(0.02, 0.22, 0.4, 0, 0.74, 0.2, CLOTH_R)]),
   logs: () => merge([0, 1, 2].map((i) => paint(new THREE.CylinderGeometry(0.15, 0.15, 1, 6).rotateZ(Math.PI / 2).translate(0, 0.15 + i * 0.25, (i - 1) * 0.15), WOOD))),
   stone: () => box(1, 1, 1, 0, 0, 0, STONE),
+  // the stands of a contest field: three tiers of planks on posts, a cloth awning over the top one
+  stand: () => merge([box(1, 0.35, 0.34, 0, 0, -0.33, WOOD), box(1, 0.68, 0.33, 0, 0, 0, WOOD), box(1, 1, 0.33, 0, 0, 0.33, WOOD), box(1, 0.05, 0.4, 0, 1.55, 0.3, CLOTH_R), box(0.03, 0.6, 0.03, 0.48, 1, 0.48, WOOD), box(0.03, 0.6, 0.03, -0.48, 1, 0.48, WOOD)]),
 };
 let GEO = null;
 const geo = (k) => { if (!GEO) GEO = {}; return GEO[k] || (GEO[k] = PIECES[k]()); };
@@ -69,7 +71,7 @@ const geo = (k) => { if (!GEO) GEO = {}; return GEO[k] || (GEO[k] = PIECES[k]())
 export function layout(s, chapter = 1, spots = []) {
   const R = (i) => hash2(Math.round(s.x * 997) + i * 13, Math.round(s.y * 991) - i * 7, 77);
   const items = [], solids = [], streets = [];
-  const near = spots.filter((p) => Math.abs(p[0] - s.x) < s.size + 0.2 && Math.abs(p[1] - s.y) < s.size + 0.2).map((p) => [(p[0] - s.x) * 1000, (p[1] - s.y) * 1000]);
+  const near = spots.filter((p) => Math.abs(p[0] - s.x) < s.size + 0.2 && Math.abs(p[1] - s.y) < s.size + 0.2).map((p) => [(p[0] - s.x) * 1000, (p[1] - s.y) * 1000, p[2]]);
   const KEEP = new Set(['wall', 'tower', 'post', 'well', 'altar', 'banner']);
   const add = (k, x, y, rot, w, h, d, solid = true) => {
     if (!KEEP.has(k) && near.some(([px, py]) => Math.hypot(px - x, py - y) < Math.max(w, d) / 2 + 9)) return;
@@ -119,6 +121,16 @@ export function layout(s, chapter = 1, spots = []) {
       const inPal = s.kind !== 'hill_fort' && s.kind !== 'fort' && Math.abs((x0 + x1) / 2) < pw / 2 + blk / 2 && Math.abs((y0 + y1) / 2 - py) < pd / 2 + blk / 2;
       const inMkt = Math.abs((x0 + x1) / 2) < blk && Math.abs((y0 + y1) / 2 + 20) < blk * 0.9;
       if (inPal || inMkt) continue;
+      // a block a mission uses is an open ground (a field, a yard; an arena or contest field gets stands round it)
+      const used = near.filter(([px, py]) => px > x0 - 25 && px < x1 + 25 && py > y0 - 25 && py < y1 + 25);
+      if (used.length) {
+        if (used.some((u) => u[2] === 'arena' || u[2] === 'field')) for (const [sx, sy, rot] of [[(x0 + x1) / 2, y0 + 4, 0], [(x0 + x1) / 2, y1 - 4, Math.PI], [x0 + 4, (y0 + y1) / 2, -Math.PI / 2], [x1 - 4, (y0 + y1) / 2, Math.PI / 2]]) {
+          const along = Math.abs(Math.sin(rot)) > 0.5 ? y1 - y0 : x1 - x0;
+          if (near.some(([px, py]) => Math.hypot(px - sx, py - sy) < 12)) continue;
+          items.push({ k: 'stand', x: sx, y: sy, rot, w: along - 16, h: 2.6, d: 5 }); solids.push({ x: sx, y: sy, hw: (along - 16) / 2, hd: 2.6, rot });
+        }
+        continue;
+      }
       // the main streets keep wider
       const m = (v0, v1) => [v0 === 0 ? 8 : 3.5, v1 === 0 ? -8 : -3.5];
       const [ax, bx] = m(x0, x1), [ay, by] = m(y0, y1);
@@ -144,6 +156,12 @@ export function layout(s, chapter = 1, spots = []) {
   }
   // ---------------------------------------------------------------- open places
   const kind = s.kind;
+  if (kind === 'contest') {
+    // stands on four sides of the field, banners at the corners (the field itself kept open)
+    for (const [sx, sy, rot] of [[0, -42, 0], [0, 42, Math.PI], [-42, 0, -Math.PI / 2], [42, 0, Math.PI / 2]]) add('stand', sx, sy, rot, 46, 2.6, 5);
+    for (const [bx, by] of [[-36, -36], [36, -36], [-36, 36], [36, 36]]) add('banner', bx, by, 0, 1, 8, 1, false);
+    return { items, solids, streets, R: 60 };
+  }
   if (kind === 'war_camp') {
     if (chapter < 13) return { items, solids, streets, R: Rm };
     const nx = Math.round(Rm / 18), ny = Math.round(Rm / 14);
