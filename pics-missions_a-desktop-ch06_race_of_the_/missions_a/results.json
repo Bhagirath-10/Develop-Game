@@ -1,0 +1,30 @@
+[
+ {
+  "name": "ch02_race_for_anga: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch02_race_for_anga: reaches its new stages (twists inside old stages)",
+  "ok": true
+ },
+ {
+  "name": "ch02_race_for_anga: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch06_race_of_the_new_city: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch06_race_of_the_new_city: reaches its new stages ashus_grooms",
+  "ok": true
+ },
+ {
+  "name": "ch06_race_of_the_new_city: no page error",
+  "ok": true
+ },
+ {
+  "name": "no page errors",
+  "ok": true
+ }
+]
