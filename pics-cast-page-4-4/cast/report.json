@@ -1,0 +1,63 @@
+{
+ "started": "2026-12-22T10:46:24.063Z",
+ "checks": [
+  {
+   "name": "the page loads without errors (/?q=low)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "the people at the start are townsfolk, no person of the epic",
+   "ok": true,
+   "detail": [
+    "town_vendor_champa",
+    "town_water_ganga",
+    "town_chowki_veeru",
+    "town_smith_bhola",
+    "town_cowherd_gopu",
+    "town_priest_haridas",
+    "town_sweeper_kamla"
+   ]
+  },
+  {
+   "name": "every character stands in the page with his body, his clips and his height (37)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "no page error",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [
+  {
+   "file": "out/cast/people_4_01.png",
+   "note": "arjuna, b_bandit, b_farmer, b_gopa_old, b_maid, b_noble_lady"
+  },
+  {
+   "file": "out/cast/people_4_02.png",
+   "note": "b_padati_2, b_steward, b_townsman_young, b_village_woman, balarama, bhishma"
+  },
+  {
+   "file": "out/cast/people_4_03.png",
+   "note": "dhaumya, draupadi, duhshasana, gandhari, jarasandha, khanaka"
+  },
+  {
+   "file": "out/cast/people_4_04.png",
+   "note": "kripi, maya, o_ashu, o_dirghabahu, o_kanaka, o_nila"
+  },
+  {
+   "file": "out/cast/people_4_05.png",
+   "note": "o_suketu, o_w_cowherd_widow, o_w_old_charioteer, p_vasanti, rukmini, satyajit"
+  },
+  {
+   "file": "out/cast/people_4_06.png",
+   "note": "shatanika, shveta, town_chowki_veeru, town_sweeper_kamla, ulupi, vidura"
+  },
+  {
+   "file": "out/cast/people_4_07.png",
+   "note": "vyasa"
+  }
+ ]
+}

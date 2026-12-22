@@ -1,0 +1,232 @@
+{
+ "started": "2026-12-22T10:47:41.881Z",
+ "checks": [
+  {
+   "name": "the ordinary people come before the story's later persons",
+   "ok": true,
+   "detail": [
+    "town",
+    "world",
+    "people1",
+    "people2"
+   ]
+  },
+  {
+   "name": "the page loads without errors (/)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "while the packs are still to come a named person is an ordinary body of his sex, never a king, never nothing",
+   "ok": true,
+   "detail": {
+    "a": [
+     [
+      "krishna",
+      "krishna"
+     ],
+     [
+      "draupadi",
+      "draupadi"
+     ],
+     [
+      "karna",
+      "karna"
+     ],
+     [
+      "shalya",
+      "shalya"
+     ]
+    ],
+    "st": [
+     {
+      "want": "krishna",
+      "body": "b_padati_1"
+     },
+     {
+      "want": "krishna",
+      "body": "b_padati_1"
+     },
+     {
+      "want": "krishna",
+      "body": "b_padati_1"
+     },
+     {
+      "want": "b_girl",
+      "body": "b_townswoman_1"
+     },
+     {
+      "want": "krishna",
+      "body": "b_padati_1"
+     },
+     {
+      "want": "draupadi",
+      "body": "b_townswoman_1"
+     },
+     {
+      "want": "karna",
+      "body": "b_padati_1"
+     },
+     {
+      "want": "shalya",
+      "body": "b_townsman_old"
+     }
+    ]
+   }
+  },
+  {
+   "name": "nobody changes his body in plain sight",
+   "ok": true,
+   "detail": [
+    {
+     "want": "krishna",
+     "wants": "krishna"
+    },
+    {
+     "want": "draupadi",
+     "wants": "draupadi"
+    },
+    {
+     "want": "karna",
+     "wants": "karna"
+    },
+    {
+     "want": "shalya",
+     "wants": "shalya"
+    }
+   ]
+  },
+  {
+   "name": "looked away: each has his own body, one only",
+   "ok": false,
+   "detail": [
+    {
+     "want": "krishna",
+     "wants": "krishna",
+     "on": true,
+     "bodies": 0
+    },
+    {
+     "want": "draupadi",
+     "wants": "draupadi",
+     "on": true,
+     "bodies": 0
+    },
+    {
+     "want": "karna",
+     "wants": "karna",
+     "on": true,
+     "bodies": 0
+    },
+    {
+     "want": "shalya",
+     "wants": null,
+     "on": true,
+     "bodies": 0
+    }
+   ]
+  },
+  {
+   "name": "twelve people cost at most 25 draws and 30 000 triangles each on the phone",
+   "ok": true,
+   "detail": {
+    "empty": {
+     "calls": 167,
+     "triangles": 469235,
+     "geometries": 334,
+     "textures": 193,
+     "tier": "phone",
+     "step": "phone-low",
+     "kept": 9,
+     "loads": 15,
+     "copies": 28
+    },
+    "full": {
+     "calls": 230,
+     "triangles": 608644,
+     "geometries": 359,
+     "textures": 216,
+     "tier": "phone",
+     "step": "phone-low",
+     "kept": 9,
+     "loads": 16,
+     "copies": 40
+    },
+    "crowd_ms": 14070
+   }
+  },
+  {
+   "name": "twelve people are twelve copies of a few bodies (one download and one set of pictures each)",
+   "ok": true,
+   "detail": {
+    "loads": 1,
+    "people": 12
+   }
+  },
+  {
+   "name": "no page error on the phone",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [
+  {
+   "file": "out/cast/phone_before.png",
+   "note": "their own bodies are still being downloaded"
+  },
+  {
+   "file": "out/cast/phone_after.png",
+   "note": "the same four in their own bodies"
+  },
+  {
+   "file": "out/cast/phone_crowd.png",
+   "note": "twelve people close by on the phone"
+  }
+ ],
+ "phone": {
+  "packs": [
+   {
+    "id": "town",
+    "mb": 1.64
+   },
+   {
+    "id": "world",
+    "mb": 13.12
+   },
+   {
+    "id": "people1",
+    "mb": 1.24
+   },
+   {
+    "id": "people2",
+    "mb": 1.63
+   }
+  ],
+  "first": 14.36,
+  "cost": {
+   "empty": {
+    "calls": 167,
+    "triangles": 469235,
+    "geometries": 334,
+    "textures": 193,
+    "tier": "phone",
+    "step": "phone-low",
+    "kept": 9,
+    "loads": 15,
+    "copies": 28
+   },
+   "full": {
+    "calls": 230,
+    "triangles": 608644,
+    "geometries": 359,
+    "textures": 216,
+    "tier": "phone",
+    "step": "phone-low",
+    "kept": 9,
+    "loads": 16,
+    "copies": 40
+   },
+   "crowd_ms": 14070
+  }
+ }
+}

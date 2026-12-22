@@ -1,0 +1,71 @@
+{
+ "started": "2026-12-22T10:48:41.748Z",
+ "checks": [
+  {
+   "name": "the page loads without errors (/?q=low)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "the people at the start are townsfolk, no person of the epic",
+   "ok": true,
+   "detail": [
+    "town_vendor_champa",
+    "town_water_ganga",
+    "town_chowki_veeru",
+    "town_smith_bhola",
+    "town_cowherd_gopu",
+    "town_priest_haridas",
+    "town_sweeper_kamla"
+   ]
+  },
+  {
+   "name": "every character stands in the page with his body, his clips and his height (37)",
+   "ok": false,
+   "detail": [
+    [
+     "o_w_nishada_boy",
+     "o_w_nishada_boy",
+     1.18,
+     1.5,
+     ""
+    ]
+   ]
+  },
+  {
+   "name": "no page error",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [
+  {
+   "file": "out/cast/people_3_01.png",
+   "note": "alambusha, b_ascetic, b_driver, b_gopa, b_horseman, b_navika"
+  },
+  {
+   "file": "out/cast/people_3_02.png",
+   "note": "b_padati_1, b_porter, b_townsman_old, b_vassal_king, baka, bhima"
+  },
+  {
+   "file": "out/cast/people_3_03.png",
+   "note": "daruka, dhritarashtra, duhshala, ekalavya, iravan, karna"
+  },
+  {
+   "file": "out/cast/people_3_04.png",
+   "note": "kripa, kunti, o_armoury_master, o_bhadra, o_gauri, o_matsya_chamberlain"
+  },
+  {
+   "file": "out/cast/people_3_05.png",
+   "note": "o_sudatta, o_w_ascetic, o_w_nishada_boy, p_bhanu, radha, sanjaya"
+  },
+  {
+   "file": "out/cast/people_3_06.png",
+   "note": "shalya, shrutayu_kalinga, susharma, town_smith_bhola, uluka, vasudeva_elder"
+  },
+  {
+   "file": "out/cast/people_3_07.png",
+   "note": "vrishasena"
+  }
+ ]
+}
