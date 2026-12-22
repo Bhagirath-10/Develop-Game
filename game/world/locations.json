@@ -4616,7 +4616,7 @@
    "at": {
     "settlement": "viratanagara"
    },
-   "offset_m": [320, 235],
+   "offset_m": [344, 0],
    "kind": "gate",
    "chapters": [12, 12],
    "note": "On road_indraprastha_virata. [DESIGN]"
