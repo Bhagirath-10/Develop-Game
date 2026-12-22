@@ -1,0 +1,112 @@
+{
+ "preview_run": "50937060077",
+ "tests": [
+  {
+   "name": "encounters",
+   "file": "test_encounters.mjs",
+   "env": {}
+  },
+  {
+   "name": "endings",
+   "file": "test_endings.mjs",
+   "env": {}
+  },
+  {
+   "name": "guide",
+   "file": "test_guide.mjs",
+   "env": {}
+  },
+  {
+   "name": "hud",
+   "file": "test_hud.mjs",
+   "env": {}
+  },
+  {
+   "name": "moves-desktop",
+   "file": "test_moves.mjs",
+   "env": {
+    "MOVES_ONLY": "desktop"
+   }
+  },
+  {
+   "name": "moves-phone",
+   "file": "test_moves.mjs",
+   "env": {
+    "MOVES_ONLY": "phone"
+   }
+  },
+  {
+   "name": "rides",
+   "file": "test_rides.mjs",
+   "env": {}
+  },
+  {
+   "name": "roamfix",
+   "file": "test_roamfix.mjs",
+   "env": {}
+  },
+  {
+   "name": "roamqa",
+   "file": "test_roamqa.mjs",
+   "env": {}
+  },
+  {
+   "name": "tales",
+   "file": "test_tales.mjs",
+   "env": {}
+  },
+  {
+   "name": "talk",
+   "file": "test_talk.mjs",
+   "env": {}
+  },
+  {
+   "name": "witness",
+   "file": "test_witness.mjs",
+   "env": {}
+  },
+  {
+   "name": "realplay3-14",
+   "file": "test_realplay3.mjs",
+   "env": {
+    "LATER_CH": "14"
+   }
+  },
+  {
+   "name": "realplay3-2-7-4",
+   "file": "test_realplay3.mjs",
+   "env": {
+    "LATER_CH": "2,7,4"
+   }
+  },
+  {
+   "name": "realplay3-10-17-1",
+   "file": "test_realplay3.mjs",
+   "env": {
+    "LATER_CH": "10,17",
+    "LATER_EXTRAS": "1"
+   }
+  },
+  {
+   "name": "curio-stone-climb-phone",
+   "file": "test_curio.mjs",
+   "env": {
+    "CURIO_PARTS": "stone,climb,phone"
+   }
+  },
+  {
+   "name": "controls-phone",
+   "file": "test_controls.mjs",
+   "env": {
+    "CONTROLS_ONLY": "phone"
+   }
+  },
+  {
+   "name": "controls-desktop",
+   "file": "test_controls.mjs",
+   "env": {
+    "CONTROLS_ONLY": "desktop"
+   }
+  }
+ ]
+}

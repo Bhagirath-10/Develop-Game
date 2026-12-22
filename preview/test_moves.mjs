@@ -44,20 +44,22 @@ async function run(name, opts) {
   const S = () => E(() => window.__preview.hero.state());
   const until = async (what, fn, ms = 60000) => {
     const end = Date.now() + ms * (process.env.CI ? 3 : 1);
-    for (;;) { const s = await S(); let ok = false; try { ok = fn(s); } catch { ok = false; } if (ok) return s; if (Date.now() > end) { check(what, false, { menu: s.menu, drawn: s.drawn, crouch: s.crouch, ctx: s.ctx, mode: s.mode, busy: s.busy, context: s.context, spot: s.spot, td: s.td, acts: s.acts, log: s.actLog, toast: s.toast }); return s; } await frames(1); }
+    for (;;) { const s = await S(); let ok = false; try { ok = fn(s); } catch { ok = false; } if (ok) return s; if (Date.now() > end) { check(what, false, { first: s.first, menu: s.menu, drawn: s.drawn, crouch: s.crouch, ctx: s.ctx, mode: s.mode, busy: s.busy, context: s.context, spot: s.spot, td: s.td, acts: s.acts, log: s.actLog, toast: s.toast }); return s; } await frames(1); }
   };
   const step = (s) => console.log(`  [${name} ${Math.round((Date.now() - t0) / 1000)} s] ${s}`);
   const shot = async (file, note) => { if ((await E(() => window.__preview.ui.mode())) === 'play') await frames(2); else await sleep(600); const f = path.join(OUT, `${name}_${file}.png`); await page.screenshot({ path: f, timeout: 300000 }); R.shots.push({ file: path.relative(HERE, f), note }); };
   const key = async (k) => { await page.keyboard.press(k); await frames(2); };
   const cdp = touch ? await ctx.newCDPSession(page) : null;
   const vp = page.viewportSize();
-  const btn = async (n) => E((x) => { const b = document.querySelector(`#hero-ui .hc-btn[data-hc="${x}"]`); if (!b || !b.classList.contains('on')) return null; const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, text: b.textContent }; }, n);
+  const btn = async (n) => E((x) => { const b = document.querySelector(`#hero-ui .hc-btn[data-hc="${x}"]`); if (!b || !b.classList.contains('on')) return null; const r = b.getBoundingClientRect(), x0 = r.left + r.width / 2, y0 = r.top + r.height / 2; const top = document.elementFromPoint(x0, y0); if (!top || !b.contains(top)) return null; return { x: x0, y: y0, text: b.textContent }; }, n);   // (shown, and a finger there meets this button)
   const touchAt = async (p) => { await Promise.all([cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: p.x, y: p.y, id: 5 }] }), cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })]); await frames(2); };
   const tapBtn = async (n) => {
     let p = await btn(n);
     // the view button sits in the top bar's tray: "more" opens it (src/ui/controls.js)
     if (!p && n === 'view') { const m = await btn('more'); if (m) { await touchAt(m); await frames(2); p = await btn(n); } }
-    const end = Date.now() + 60000; while (!p && Date.now() < end) { await frames(1); p = await btn(n); }
+    const end = Date.now() + 60000 * (process.env.CI ? 3 : 1); while (!p && Date.now() < end) { await frames(1); p = await btn(n); }
+    // where it stands once the layout is still (a tray that slides open)
+    for (let k = 0, q; p && k < 10; k++) { await frames(1); q = await btn(n); if (q && Math.hypot(q.x - p.x, q.y - p.y) < 1) break; if (q) p = q; }
     if (!p) { check(`touch button ${n} shown`, false); return false; } await touchAt(p); return true;
   };
   const stick = async (dy, on = true) => {

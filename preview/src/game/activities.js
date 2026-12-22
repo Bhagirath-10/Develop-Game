@@ -144,7 +144,9 @@ export class Activities {
       if (off) base = g.free(base.add(V(off[0], 0, -off[1])), 25, 3);
     }
     const km0 = g.f0ToKm(base);
-    if (!g.world.tileAt(km0.x, km0.y)) return km0;                    // (the tile is not there yet: the plain spot for now)
+    // the tile is on its way: the plain spot for now.  A place on no built tile (the arena road in a small build) never
+    // gets one: cleared of the missions' places as it is
+    if (!g.world.tileAt(km0.x, km0.y) && g.sys.builtTile(km0)) return km0;
     const km = kind === 'bounty' ? km0 : g.f0ToKm(this.clearOf(kind, g.onGround(base)));
     (this.spotCache = this.spotCache || {})[kind] = km;                // kept once its tile is there
     return km;
@@ -158,7 +160,7 @@ export class Activities {
     const near = []; const km0 = g.f0ToKm(at);
     for (const m of cam.data.missions || []) {
       if (!m.place || m.kind === 'random_event' || m.ask === false) continue;
-      const raw = g.rawLocation(m.place, 0); if (!raw || flatM(raw, km0) > 80) continue;          // (metres)
+      const raw = g.rawLocation(m.place, 0) ?? g.sys.rawPlace(m.place); if (!raw || flatM(raw, km0) > 80) continue;          // (metres)
       near.push(g.kmToF0(raw));
     }
     const ok = (p) => near.every((q) => flat(p).distanceTo(flat(q)) >= CLEAR_M);
@@ -168,7 +170,7 @@ export class Activities {
     if (kind === 'race') { const P = g.locF0('loc_arena_road_post'); if (P) { const back = flat(at).sub(flat(P)).normalize(); dirs = [back, ...dirs]; } }
     for (const dist of [CLEAR_M + 2, CLEAR_M + 6, CLEAR_M + 10]) for (const d of dirs) {
       const q = at.clone().addScaledVector(d, dist);
-      const p = kind === 'archery' ? q : g.free(q, 4, 2);
+      const p = kind === 'archery' || !g.world.tileAt(km0.x, km0.y) ? q : g.free(q, 4, 2);
       if (ok(p) && flat(p).distanceTo(flat(q)) < 4.5) return g.onGround(p);
     }
     return at;

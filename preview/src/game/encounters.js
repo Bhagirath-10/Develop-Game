@@ -371,7 +371,10 @@ export class Encounters {
   slow(L, s) {
     const g = this.g; L.age += s; const hero = g.heroF0(); const d = flatD(hero, L.at);
     // a mission, a scene or the wanted level before he came: the scene goes quietly
-    if (L.phase === 'cue' && this.blocked()) { this.end('blocked'); return; }
+    if (L.phase === 'cue' && this.blocked()) {
+      const h = this.hc;       // (what stopped it, for the state and the test's report)
+      this.end('blocked', { by: this.blocked(), mission: g.runner.busy ? g.runner.state : null, cine: !!g.cine, choice: !!g.choice, fail: !!g.failInfo, pass: !!g.passShown, heat: g.heat?.level || 0, job: !!(g.jobs && g.jobs.run), event: !!(g.campaign && g.campaign.live), swim: !!(h && h.moves && h.moves.swim) }); return;
+    }
     // the hint on the mini-map, only close
     const hint = d < HINT_M && L.phase !== 'after';
     if (hint !== L.hint) { L.hint = hint; if (hint) g.hud.setBlip('enc:stir', { pos: g.f0ToKm(L.at), kind: 'stir' }); else g.hud.clearBlip('enc:stir'); }
@@ -581,7 +584,7 @@ export class Encounters {
   }
 
   // ------------------------------------------------------------ the end: everything taken away, the cooldown
-  end(why) {
+  end(why, detail = null) {
     const L = this.live; if (!L) return;
     const g = this.g; this.live = null; this.closeMenu();
     const h = this.hc;
@@ -593,7 +596,7 @@ export class Encounters {
     g.hud.clearBlip('enc:stir'); this.clearSub();
     // the next one: after the cooldown (a scene he never came to: sooner)
     this.nextAt = this.freeT + (why === 'missed' || why === 'blocked' ? rnd(60, 90) : rnd(COOL[0], COOL[1]));
-    this.lastEnd = { id: L.id, why, result: L.result };
+    this.lastEnd = { id: L.id, why, result: L.result, ...detail };
     this.note(`${L.id}: ended (${why})`);
   }
   note(s) { this.log.push(s); if (this.log.length > 40) this.log.shift(); this.g.hub.log('encounter ' + s); }
