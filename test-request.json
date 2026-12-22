@@ -1,0 +1,57 @@
+{
+ "preview_run": "50937060077",
+ "tests": [
+  {
+   "name": "saves",
+   "file": "test_saves.mjs",
+   "env": {}
+  },
+  {
+   "name": "session",
+   "file": "test_session.mjs",
+   "env": {}
+  },
+  {
+   "name": "campaign",
+   "file": "test_campaign.mjs",
+   "env": {}
+  },
+  {
+   "name": "economy",
+   "file": "test_economy.mjs",
+   "env": {}
+  },
+  {
+   "name": "medals",
+   "file": "test_medals.mjs",
+   "env": {}
+  },
+  {
+   "name": "profile",
+   "file": "test_profile.mjs",
+   "env": {}
+  },
+  {
+   "name": "kirti",
+   "file": "test_kirti.mjs",
+   "env": {}
+  },
+  {
+   "name": "endcards",
+   "file": "test_endcards.mjs",
+   "env": {}
+  },
+  {
+   "name": "text",
+   "file": "test_text.mjs",
+   "env": {}
+  },
+  {
+   "name": "progress-paths",
+   "file": "test_progress.mjs",
+   "env": {
+    "PARTS": "paths"
+   }
+  }
+ ]
+}
