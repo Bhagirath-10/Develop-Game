@@ -162,8 +162,8 @@ export class Mount {
     const pos = dist > 0 ? this.startSpot(dist) : h.state.pos.clone();
     const c = { C, horses, pos, yaw: h.state.yaw, speed: 0, state: 'waiting', vehicleId: id, wheelA: 0 };
     C.g.position.copy(pos); C.g.rotation.y = h.state.yaw; this.scene.add(C.g);
-    this.log.push('chariot spawned');
     const R = h.rides; if (R && R.taken && R.taken.kind === 'cart') R.stashC = c; else this.chariot = c;      // (on a stranger's cart: rides.js)
+    this.log.push('chariot spawned');
     return c;
   }
   comeTo(x) { x.state = 'coming'; x.side = 0; x.comeT = 0; }
@@ -174,7 +174,11 @@ export class Mount {
     if (!this.chariot) await this.spawnChariot(id, 0);
     if (this.wanted !== id || !this.chariot) return;          // the mission let it go while the models came in: he stays on foot
     this.chariot.vehicleId = id;
-    if (!this.driving) this.board(true);
+    if (this.driving) return;
+    // the one he left somewhere else is brought to him (board() took him to where it stood, a kilometre back)
+    const c = this.chariot, s = this.h.state;
+    if (c.pos.distanceTo(s.pos) > 3.4) { c.pos.copy(s.pos); c.yaw = s.yaw; }
+    this.board(true);
   }
   // ---- getting on and off
   horseNear(r = 3) { return !!(this.horse && this.horse.state !== 'ridden' && this.horse.pos.distanceTo(this.h.state.pos) < r) || (this.riding && r > 3); }
@@ -213,10 +217,6 @@ export class Mount {
     this.log.push('stepped down');
     return true;
   }
-  faster() { this.gait = Math.min(4, this.gait + 1); if (this.gait === 4 && this.horse && this.riding && this.horse.stamina < 10) { this.gait = 3; this.h.say('horse_tired', 1.2); } }
-  slower() { this.gait = Math.max(0, this.gait - 1); }
-  // sway of the bow from the saddle (doc 08 C10): trot x1.8, gallop x2.5
-  swayFactor() { if (!this.riding && !this.driving) return 1; return [1, 1.3, 1.8, 2.2, 2.5][this.gait] || 1; }
   // where he stands when he gets off x: the first of the spots ([to its left, ahead] m) with no wall between, no tree,
   // no person and no deep water (a man set down in a trunk or in a bystander could not take a step)
   footSpot(x, spots) {
@@ -229,6 +229,10 @@ export class Mount {
     }
     return h.freeSpot(x.pos.clone().addScaledVector(left, 1.1), 3, 0.4);
   }
+  faster() { this.gait = Math.min(4, this.gait + 1); if (this.gait === 4 && this.horse && this.riding && this.horse.stamina < 10) { this.gait = 3; this.h.say('horse_tired', 1.2); } }
+  slower() { this.gait = Math.max(0, this.gait - 1); }
+  // sway of the bow from the saddle (doc 08 C10): trot x1.8, gallop x2.5
+  swayFactor() { if (!this.riding && !this.driving) return 1; return [1, 1.3, 1.8, 2.2, 2.5][this.gait] || 1; }
 
   // ---- a ridden or driven mount moves the hero (state.pos stays on the ground under him; the camera rises)
   drive(dt, steer) {
@@ -292,7 +296,12 @@ export class Mount {
           // close to the spot it slides in straight (a stable hand leads the team), turned the way the hero faces
           const want = d > 4 ? Math.atan2(to.x, to.z) : s.yaw; let dy = want - c.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); c.yaw += dy * Math.min(1, dt * 2);
           c.speed = Math.max(1.2, Math.min(5, d * 1.2));   // no endless creep at the end
-          if (d > 4) c.pos.addScaledVector(V(Math.sin(c.yaw), 0, Math.cos(c.yaw)), c.speed * dt); else c.pos.addScaledVector(to.normalize(), Math.min(d, c.speed * dt));
+          const way = d > 4 ? V(Math.sin(c.yaw), 0, Math.cos(c.yaw)) : to.normalize(), go = d > 4 ? c.speed * dt : Math.min(d, c.speed * dt);
+          // never through a house or a trunk: a wall in its way (or 20 s on the road) and it stands on open ground near him
+          c.comeT = (c.comeT || 0) + dt;
+          if (c.comeT > 20 || h.wallAhead(c.pos, way, go + 0.9) || h.treeAt(c.pos.clone().addScaledVector(way, go), 0.9)) {
+            c.pos.copy(h.freeSpot(goal, 14, 2.4)); c.yaw = s.yaw; c.state = 'waiting'; c.speed = 0; c.comeT = 0; h.say('chariot_here', 1.5);
+          } else c.pos.addScaledVector(way, go);
           const gy = h.world.heightAt(c.pos, false); if (gy !== null) c.pos.y = gy;
         }
       } else if (c.state === 'waiting') c.speed = 0;
