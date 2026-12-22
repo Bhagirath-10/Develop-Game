@@ -10,7 +10,7 @@ import { rng, N, sr, between, filt, white, brown, tone, voice, formants, smooth,
 
 const EW = {
   en: {
-    ride_elephant: 'Climb on', ele_trumpet: 'Call', ele_calm: 'Calm', ele_charge: 'Charge',
+    ride_elephant: 'Climb on', ele_trumpet: 'Call', ele_calm: 'Calm', ele_charge: 'Charge', ele_sweep: 'Swing',
     ele_g2: 'Fast walk', ele_g3: 'Charge!', ele_afraid: 'Afraid', ele_bolts: 'Runs wild', ele_refuses: 'Will not go', ele_wind: 'He warns',
     ele_hello: 'Sit behind his ears. Never strike him.', ele_hint: 'Heavy and slow to turn. A charge tires him.',
     ele_warn: 'He is afraid. Calm him!', ele_bolt: 'He runs wild! Hold on!', ele_settled: 'He is calm again.', ele_spent: 'He has stopped. Give him rest.',
@@ -23,7 +23,7 @@ const EW = {
     why_trampled_a_person: 'your elephant trampled a person', why_a_frightened_elephant_hurt_a_person: 'your frightened elephant hurt a person', why_knocked_a_person_down: 'your elephant knocked a person aside',
   },
   hi: {
-    ride_elephant: 'चढ़ें', ele_trumpet: 'चिंघाड़', ele_calm: 'शांत करें', ele_charge: 'धावा',
+    ride_elephant: 'चढ़ें', ele_trumpet: 'चिंघाड़', ele_calm: 'शांत करें', ele_charge: 'धावा', ele_sweep: 'सूँड़ मारें',
     ele_g2: 'तेज़ चाल', ele_g3: 'धावा!', ele_afraid: 'डरा हुआ', ele_bolts: 'बेकाबू', ele_refuses: 'नहीं चलेगा', ele_wind: 'चेताता है',
     ele_hello: 'कानों के पीछे बैठो। इसे कभी मत मारना।', ele_hint: 'भारी है, धीरे मुड़ता है। धावा थकाता है।',
     ele_warn: 'यह डर गया है। शांत करें!', ele_bolt: 'यह बेकाबू है! कसकर पकड़ें!', ele_settled: 'यह फिर शांत है।', ele_spent: 'यह रुक गया। इसे आराम दें।',

@@ -20,7 +20,7 @@ import { ICON } from '../../ui/controls.js';
 import { MOVES } from './body.js';
 import { solidAt } from './mountcollide.js';
 import { WATER_Y } from './moves.js';
-import { BODY, TRUMPET, Elephant, impact, inBody, placeSteps } from './elephant_rules.js';
+import { BODY, SWEEP, TRUMPET, Elephant, impact, inBody, placeSteps } from './elephant_rules.js';
 import { Beast } from './elephant_body.js';
 import { ELE_WORDS, installSounds } from './elephant_words.js';
 
@@ -46,6 +46,7 @@ Object.assign(MOVES, {
 ICON.elephant = '<path d="M3 19v-7a5 5 0 0 1 5-5h5a5 5 0 0 1 5 5c0 3 0 6 3 6M3 19h3v-3h5v3h3v-5M13 8c-2 2-2 5 1 6"/><circle cx="16.4" cy="11" r=".6"/>';
 ICON.ele_trumpet = '<path d="M3 15c5 0 7-2 8-6 1-3 4-4 6-2M11 9c1 3 0 6-3 9M17 11l4-2M17 14h4M16 17l4 2"/>';
 ICON.ele_calm = '<path d="M7 20c-2-3-3-5-3-7l2-1 2 2V6a1.3 1.3 0 0 1 2.6 0v5V4.5a1.3 1.3 0 0 1 2.6 0V11 5.5a1.3 1.3 0 0 1 2.6 0V12 8a1.3 1.3 0 0 1 2.6 0v6c0 3-1 5-3 6z"/>';
+ICON.ele_sweep = '<path d="M4 7c5-3 10-1 11 4 .6 3-1 6-4 7M11 18l4 .5M11 18l1-3.6M18 5c2 3 2.6 6 1.6 10"/>';
 ICON.ele_charge = '<path d="M4 18l6-6-6-6M12 18l6-6-6-6"/>';
 
 export class Elephants {
@@ -81,7 +82,7 @@ export class Elephants {
     wrap(h, 'update', (orig, dt, real) => { orig(dt, real); me.update(dt); });
     wrap(h, 'move', (orig, dt) => { const r = orig(dt); me.camera(dt); return r; });
     wrap(h.acts, 'layout', (orig, L, ctx, ui) => { orig(L, ctx, ui); me.layout(L, ctx); });
-    for (const k of ['light', 'heavy']) wrap(h.melee, k, (orig, ...a) => (me.on ? false : orig(...a)));      // no arm reaches the ground from up there
+    for (const k of ['light', 'heavy']) wrap(h.melee, k, (orig, ...a) => (me.on ? me.sweep() : orig(...a)));      // no arm reaches the ground from up there: the elephant strikes
     wrap(m, 'drive', (orig, dt, s) => (me.on && m.riding ? me.drive(dt, s) : orig(dt, s)));
     // while he sits up there, mount.js looks after his own horse (it waits, or is still coming), not the elephant
     wrap(m, 'update', (orig, dt) => { if (!me.on) return orig(dt); const x = m.horse; m.horse = me.stash; m.riding = false; try { orig(dt); } finally { me.stash = m.horse; m.horse = x; m.riding = true; } });
@@ -110,8 +111,9 @@ export class Elephants {
     if (ctx === 'ride_elephant' && L.context) L.context[1] = 'elephant';
     if (!this.on || this.h.wheelOpen) return;
     const w = (k) => this.h.w(k), R = this.R; delete L.whistle;
-    if (L.attack && L.attack[0] !== 'draw') delete L.attack;
+    if (!L.attack || L.attack[0] !== 'draw') L.attack = ['attack', 'ele_sweep', w('ele_sweep')];
     if (this.climb) { for (const k of ['faster', 'slower', 'attack', 'third', 'context', 'second']) delete L[k]; return; }
+    if (this.uneasy() && L.attack[0] === 'attack') delete L.attack;
     if (R.mode === 'bolt' || R.mode === 'refuse') { delete L.faster; delete L.slower; if (R.mode === 'bolt') delete L.context; }
     else if (L.faster && R.gait >= 2) { if (R.gait === 3 || R.mode === 'wind') delete L.faster; else L.faster = ['faster', 'ele_charge', w('ele_charge')]; }
     if (!this.h.bow.aiming) L.third = this.uneasy() ? ['ele_calm', 'ele_calm', w('ele_calm')] : ['ele_trumpet', 'ele_trumpet', w('ele_trumpet')];
@@ -160,7 +162,7 @@ export class Elephants {
   leave(at = null) {
     const h = this.h, m = h.mount, E = this.E; if (!this.on) return;
     const L = at ? { p: at } : this.landing(), p = L ? L.p : h.freeSpot(this.step(V(), 1, 0.5, 2.2), 8, 0.5);
-    this.on = false; this.climb = null; this.wantOff = false; m.riding = false; m.gait = 0; m.horse = this.stash; this.stash = null; E.x.state = 'left'; E.x.speed = 0; E.left = true; E.leftT = 0; E.R.stop();
+    this.on = false; this.climb = null; this.sw = null; this.wantOff = false; m.riding = false; m.gait = 0; m.horse = this.stash; this.stash = null; E.x.state = 'left'; E.x.speed = 0; E.left = true; E.leftT = 0; E.R.stop();
     h.state.pos.copy(p); h.state.speed = 0; h.sound('land'); this.log.push('down');
   }
 
@@ -187,7 +189,7 @@ export class Elephants {
     m.gait = R.gait; x.stamina = R.stamina; x.speed = Math.max(0, x.v);
     s.yaw = x.yaw; s.speed = x.speed; s.pos.copy(x.pos);
     if (this.climb) this.climbPos(s.pos, true);
-    this.pushPeople(dt); this.heard(R.events()); this.show(dt);
+    this.swing(dt); this.pushPeople(dt); this.heard(R.events()); this.show(dt);
   }
   // he goes where his feet can: walls, trunks, deep water and banks stop him; stuck, he steps back
   moveBody(dt, R, x, was, pushed) {
@@ -285,6 +287,18 @@ export class Elephants {
       else if (e.kind === 'crash') { this.play('hit_wood', 0.9); this.h.buzz(90); this.kick = 1; }
     }
   }
+  sweep() {
+    if (this.climb || !this.R.sweep()) return false; const x = this.E.x; this.sw = { t: 0, s: (this.swS = -(this.swS || 1)), done: false };
+    this.play('ele_snort', 0.8, { rate: 1.15 }); try { audio.play('arrow_whoosh', { pos: _d.copy(x.pos).setY(x.pos.y + 1.5).clone(), gain: 0.7, ref: 6, prio: 2, rate: 0.55, delay: 0.28, as: 'ele_swing' }); } catch { /* */ } return true;
+  }
+  swing(dt) {
+    const S = this.sw; if (!S) return; S.t += dt; if (S.t >= SWEEP.dur) { this.sw = null; return; } if (S.done || S.t < SWEEP.hit) return; S.done = true;
+    const h = this.h, x = this.E.x, c = Math.cos(x.yaw), s = Math.sin(x.yaw); let n = 0;
+    for (const a of h.actorsNear(_b.set(x.pos.x + s * 2.6, x.pos.y, x.pos.z + c * 2.6).clone(), 3.4)) {
+      if (a.down || a.gone || this.tosses.some((T) => T.a === a)) continue; const p = a.pos(_a), b = inBody(p.x - x.pos.x, p.z - x.pos.z, x.yaw); if (b.along < 0.9 || b.along > BODY.front + SWEEP.reach || Math.abs(b.side) > 2.3 || Math.abs(p.y - x.pos.y) > 2) continue;
+      this.strike(a, 'sweep', { ...b, side: S.s }); if (++n >= 4) break;
+    }
+  }
   // the nearest fire: a burning thing of the mission, a man with a torch, a hearth of a yard (that he fears only close by)
   fireNear(p) {
     const g = this.g; let best = null; const see = (q, k) => { const d = Math.hypot(q.x - p.x, q.z - p.z) * k; if (d < 7 && (!best || d < best.d)) best = { d, x: q.x - p.x, z: q.z - p.z }; };
@@ -327,7 +341,7 @@ export class Elephants {
     if (!g) return;
     if (r.dmg) g.sys.damage(a.ref, r.dmg, true, false);
     if (r.crime) g.bus.emit('Crime', { kind: r.crime, pos: from.clone(), victimId: a.id, witnessed: undefined, vehicle: 'elephant' });
-    if (r.dharma && this.t - this.crimeT > (how === 'fast' ? 6 : 0.4)) { this.crimeT = this.t; h.addDharma(r.dharma, how === 'fast' ? 'knocked a person down' : how === 'bolt' ? 'a frightened elephant hurt a person' : 'trampled a person'); }
+    if (r.dharma && this.t - this.crimeT > (how === 'fast' || how === 'sweep' ? 6 : 0.4)) { this.crimeT = this.t; h.addDharma(r.dharma, how === 'fast' || how === 'sweep' ? 'knocked a person down' : how === 'bolt' ? 'a frightened elephant hurt a person' : 'trampled a person'); }
     if (r.down && how === 'charge') this.angryAt = performance.now() / 1000;
     if (r.crime) this.noise(20, 'hit');
   }
@@ -371,7 +385,7 @@ export class Elephants {
     E.pitch = near(E.pitch || 0, clamp(-Math.atan2(f - b, 1.75), -0.4, 0.4), k); E.roll = near(E.roll || 0, clamp(Math.atan2(l - r, 1.1), -0.12, 0.12), k); E.y = near(E.y ?? x.pos.y, (f + b) / 2, E.y === undefined ? 1 : dt * 14);
     B.o.position.set(x.pos.x, E.y, x.pos.z); B.o.rotation.set(E.pitch, x.yaw, E.roll);
     const uneasy = R.uneasy || R.mode === 'bolt' || R.mode === 'wind', c = this.climb && this.on ? this.climb : null, v = x.v || 0;
-    B.animate(dt, { v, w: R.yawRate, graze: !this.on && !E.left && E.grazeT > 0, alarm: R.mode === 'charge' ? 0.8 : uneasy ? 1 : 0, lift: c && c.up && c.t / c.dur < 0.72 ? (c.s > 0 ? 'L' : 'R') : null, shake: R.mode === 'refuse' ? 1 : R.uneasy && Math.abs(v) < 0.5 ? 0.5 : 0 });
+    B.animate(dt, { v, w: R.yawRate, graze: !this.on && !E.left && E.grazeT > 0, alarm: R.mode === 'charge' ? 0.8 : uneasy ? 1 : 0, sweep: this.sw ? { k: this.sw.t / SWEEP.dur, s: this.sw.s } : null, lift: c && c.up && c.t / c.dur < 0.72 ? (c.s > 0 ? 'L' : 'R') : null, shake: R.mode === 'refuse' ? 1 : R.uneasy && Math.abs(v) < 0.5 ? 0.5 : 0 });
     // the weight of a foot coming down: the sound, the dust, at a charge the ground
     if (B.stepped.length) for (const q of B.stepped) {
       const fast = clamp((v - 1.6) / 4, 0, 1), p = V(x.pos.x + fx * (q.z + 0.3), x.pos.y, x.pos.z + fz * (q.z + 0.3));

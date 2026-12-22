@@ -12,6 +12,7 @@ export const BODY = {
 };
 export const CHARGE = { wind: 1.15, drain: 7.5, need: 28, regen: 4.2, regenWalk: 2.4, tired: 30 };
 export const FEAR = { warn: 55, calm: 32, bolt: 100, warnS: 1.7, boltS: 6.5, after: 38, refuseS: 3.8, fireM: 7, fire: 40, blow: 1.3, bump: 18, goad: 11, rest: 6.5, walk: 3.2, quiet: 1.4 };
+export const SWEEP = { every: 1.7, dur: 0.95, hit: 0.42, reach: 2.7 };          // the trunk and the tusks swung at who stands before him (reach: m from his forehead)
 export const TRUMPET = { every: 7, s: 3.97, radius: 16, foeM: 11 };
 
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
@@ -85,6 +86,11 @@ export class Elephant {
     if (this.mode === 'bolt' || this.mode === 'wind' || this.clock - this.trumpetT < TRUMPET.every) return false;
     this.trumpetT = this.clock; this.say('trumpet'); return true;
   }
+  // he swings his trunk and tusks at who stands before him: not while he is afraid, and not twice a second
+  sweep() {
+    if ((this.mode !== 'free' && this.mode !== 'charge') || this.uneasy || this.clock - (this.sweepT ?? -99) < SWEEP.every) return false;
+    this.sweepT = this.clock; this.stamina = Math.max(0, this.stamina - 2); this.say('sweep'); return true;
+  }
   // the rider's hand on his head and a low word
   calm() {
     if (this.clock - this.calmT < 1.1) return false; this.calmT = this.clock;
@@ -156,15 +162,16 @@ export class Elephant {
 }
 
 // ================================================================ whom he runs into
-// who: { foe, revered, story } (story: somebody the mission or the book needs); how: 'charge' | 'fast' | 'bolt' | 'walk'.
+// who: { foe, revered, story } (story: somebody the mission or the book needs); how: 'charge' | 'fast' | 'bolt' | 'walk' |
+// 'sweep' (the trunk).
 // toss: metres thrown aside; dmg: on a foe's 100; down: he lies a while; crime and dharma: harm done to the peaceful
 // (adharma, and the king's justice if somebody saw it: heat.js).  What a frightened elephant does weighs less: the
 // rider was warned, but he did not order it.  The revered and the story's people always get out of the way unhurt.
 export function impact(who, how) {
   if (how === 'walk') return { toss: 0, dmg: 0, down: false, crime: null, dharma: 0 };
   if (who.revered || who.story) return { toss: 1.6, dmg: 0, down: false, crime: null, dharma: 0, aside: true };
-  const hard = how !== 'fast';
-  if (who.foe) return { toss: hard ? 3.2 : 1.3, dmg: hard ? 62 : 22, down: false, crime: null, dharma: 0 };
+  const hard = how !== 'fast' && how !== 'sweep';
+  if (who.foe) return { toss: hard ? 3.2 : how === 'sweep' ? 2.2 : 1.3, dmg: hard ? 62 : how === 'sweep' ? 34 : 22, down: false, crime: null, dharma: 0 };
   if (!hard) return { toss: 1.2, dmg: 0, down: false, crime: 'strike_person', dharma: -2 };
   return { toss: 2.8, dmg: 0, down: true, crime: 'down_person', dharma: how === 'bolt' ? -3 : -8 };
 }

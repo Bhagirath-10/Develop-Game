@@ -28,7 +28,7 @@ export class Beast {
     const t = THREE.AnimationClip.findByName(src.g.animations, 'trumpet');
     const up = new THREE.AnimationClip('trumpet_up', t.duration, t.tracks.filter((k) => UPPER.test(k.name)));
     const a = add('trumpet', up); a.setLoop(THREE.LoopOnce); a.clampWhenFinished = true; a.stop();
-    this.ph = Math.random(); this.grazing = 0; this.tr = null; this.lead = 0; this.ears = 0; this.lift = { L: 0, R: 0 }; this.shake = 0; this.trunk = 0; this.t = Math.random() * 9;
+    this.ph = Math.random(); this.grazing = 0; this.tr = null; this.lead = 0; this.ears = 0; this.lift = { L: 0, R: 0 }; this.t = Math.random() * 9;
     this.keep = new Map(); this.seat = this.bones.seat_mahout; this.stepped = [];
     this.acts.idle.time = Math.random() * 9;
   }
@@ -40,7 +40,8 @@ export class Beast {
     _ax.copy(axis).applyQuaternion(this.o.quaternion); b.parent.getWorldQuaternion(_p); _w.setFromAxisAngle(_ax, angle);
     b.quaternion.premultiply(_q.copy(_p).invert().multiply(_w).multiply(_p));
   }
-  // c: { v (m/s along his way, behind him < 0), w (rad/s), graze, alarm 0..1, lift: 'L' | 'R' | null, shake, trunk }
+  // c: { v (m/s along his way, behind him < 0), w (rad/s), graze, alarm 0..1, lift: 'L' | 'R' | null, shake, sweep: null or
+  // { k 0..1, s 1 | -1 } (the head draws back to one side and swings the trunk across) }
   animate(dt, c) {
     this.t += dt; const A = this.acts;
     for (const [b, q] of this.keep) b.quaternion.copy(q); this.keep.clear();
@@ -60,6 +61,11 @@ export class Beast {
     this.lead = near(this.lead, clamp((c.w || 0) * 0.7, -0.42, 0.42), dt * 3);
     this.turn('neck1', Y, this.lead * 0.35); this.turn('head', Y, this.lead * 0.65 + (c.shake ? Math.sin(this.t * 5.2) * 0.3 * c.shake : 0));
     if (this.lead) for (const [i, k] of [[2, 0.2], [4, 0.25]]) this.turn('trunk' + i, Y, this.lead * k);
+    if (c.sweep) {
+      const { k, s } = c.sweep, a = k < 0.3 ? -0.45 * (k / 0.3) : k < 0.62 ? -0.45 + 1.25 * ((k - 0.3) / 0.32) : 0.8 * (1 - (k - 0.62) / 0.38), up = Math.sin(Math.min(1, k * 1.3) * Math.PI);
+      this.turn('neck2', Y, a * s * 0.45); this.turn('head', Y, a * s * 0.5); this.turn('head', X, 0.22 * up);
+      for (const i of [1, 2, 3]) this.turn('trunk' + i, Y, a * s * 0.28); for (const i of [2, 3]) this.turn('trunk' + i, X, -0.42 * up);
+    }
     this.ears = near(this.ears, c.alarm || 0, dt * 4);
     if (this.ears > 0.01) { const e = this.ears * (0.62 + 0.2 * Math.sin(this.t * 7)); this.turn('earL', Y, e); this.turn('earR', Y, -e); }
     if (m.hz > 0 && Math.abs(c.w || 0) > 0.01) for (const f of FEET) this.turn(bone(f.n), Z, clamp(sideStep(f, this.ph, c.w * Math.sign(c.v || 1), m.hz) / HIP, -0.3, 0.3) * Math.min(1, m.w.idle < 1 ? 1 - m.w.idle : 0));
