@@ -18,6 +18,9 @@ self.onmessage = ({ data }) => {
       const trees = data.trees ? buildTrees(fn, data.x0, data.y0, data.trees.cell, data.trees.max) : null;
       const tr = [c.pos.buffer, c.nrm.buffer, c.col.buffer, c.aux.buffer, c.h.buffer]; if (trees) tr.push(trees.buffer);
       self.postMessage({ id: data.id, chunk: c, trees }, tr);
+    } else if (data.type === 'trees') {
+      const trees = buildTrees(fn, data.x0, data.y0, data.trees.cell, data.trees.max);
+      self.postMessage({ id: data.id, trees }, [trees.buffer]);
     } else if (data.type === 'paint') {
       const px = paintLand(fn, data.box, data.w, data.h);
       self.postMessage({ id: data.id, px }, [px.buffer]);

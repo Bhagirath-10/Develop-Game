@@ -38,7 +38,7 @@ fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive:
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const SLOW = process.env.CI ? 3 : 1;
 const ONLY = process.env.PROGRESS_ONLY || '';
-const PARTS = process.env.PARTS ? process.env.PARTS.split(',') : null;      // bala,paths,chain,phone
+const PARTS = process.env.PARTS ? process.env.PARTS.split(',') : null;      // accident,bala,paths,chain,phone
 const [CH_A, CH_B] = (process.env.CHAPTERS || '1-3').split('-').map(Number);      // the browser's walk (the node walk takes all 18)
 const T0 = Date.now();
 const report = { started: new Date().toISOString(), checks: [], stalls: [], shots: [], timing: {} };
@@ -528,8 +528,16 @@ async function realPaths() {
     check('paths: a chapter loaded from the menu offers its first story mission', ok && c5.chapter === 5, c5);
     // the "What next" card after a load in free roam: its story line is the next story mission
     let nc = null; for (let i = 0; i < 40 && !nc; i++) { await P.frames(2); nc = await E(() => window.__preview.ui.medals.next()); }
+    // (it waits for a quiet moment, 25 s at most: on a slow runner townsfolk talking near him can take all of it; then the
+    // card is asked for as the load asks, and what it offers is checked)
+    // (one text on the screen at a time, g.oneText: the card waits for a hint or a line to go; the wait is the card's own, 60 s)
+    if (!nc) { say('(the What-next card did not come by itself after the load: asked for) ' + JSON.stringify(await E(() => { const g = window.__preview.game._game; return { one: g.oneText ? g.oneText.state() : null, pending: window.__preview.ui.medals.pending(), log: window.__preview.ui.medals.log().slice(-4), feed: [...g.hud.feed.children].map((x) => x.textContent + (x.classList.contains('out') ? ' (out)' : '')), hint: g.hud.hintBox && g.hud.hintBox.classList.contains('on') ? g.hud.hintBox.textContent : null, teaser: g.hud.teaserBox.classList.contains('on') }; }))); await E(() => window.__preview.ui.medals.showNext('resume'));
+      const end = Date.now() + 90000 * SLOW; while (!nc && Date.now() < end) { await P.frames(2); nc = await E(() => window.__preview.ui.medals.next()); } }
+    const why = nc ? null : await E(() => { const u = window.__preview.ui, g = window.__preview.game._game, h = g.c && g.c.heroControls;
+      return { mode: u.mode(), busy: g.runner.busy, pass: !!g.passShown || !!g.passResult, fail: !!g.failInfo, choice: !!g.choice, locked: g.inputLocked(), sub: g.hud.render.sub && g.hud.render.sub.text, dial: g.runner.dialogue.current,
+        opening: g.opening && g.opening.step, heat: g.heat && g.heat.level, speed: h && h.state.speed, chapter: g.hud.chapterBox.classList.contains('on'), oneText: g.oneText ? { clear: g.oneText.clear(), what: g.oneText.state ? g.oneText.state() : null } : null, pending: u.medals.pending() }; });
     const story = nc && nc.opts.find((x) => x.kind === 'story');
-    check('paths: the What-next card after a load offers the next story mission', !!story && story.id === c5.next, { card: nc, next: c5.next });
+    check('paths: the What-next card after a load offers the next story mission', !!story && story.id === c5.next, { card: nc, next: c5.next, why });
     if (nc) await P.shot('next_card', 'the What-next card after a load: the next story mission first, with its minutes');
     await E(() => window.__preview.ui.medals.hideNext());
   }
@@ -554,6 +562,69 @@ async function realPaths() {
   return P.errors;
 }
 const events = {};
+
+// ------------------------------------------------------------------ an accident in a story fight is not an attack
+// ch01's scuffle (an open defeat objective; the school fails on hurting a prince, hurt_school): an arrow and a blow that
+// stray onto Bhima are accidents (a flinch, "Careful!", no fail, no crime); the same again at once is meant: the mission fails
+async function accident() {
+  const P = await openPage('accident', { viewport: { width: 1280, height: 720 } }, '');
+  await P.page.goto(`http://127.0.0.1:${port}/?q=low&draw=demand&mission=ch01_school_of_arms`, { waitUntil: 'load' });
+  await P.page.waitForFunction(() => window.__preview && (window.__preview.ready || window.__preview.errors.length), null, { timeout: 300000 * SLOW });
+  const { E } = P;
+  await E(() => { const g = window.__preview.game._game; g.triggers.accept('ch01_school_of_arms'); g.hud.card.classList.remove('on'); });
+  await P.frames(3);
+  say('accident: ' + JSON.stringify(await E(() => { const g = window.__preview.game._game, r = g.runner; const a = r.ctx && r.ctx.stageId; const ok = window.__preview.game.card.enterStage('the_shove'); return { a, ok, b: r.ctx && r.ctx.stageId, st: r.state, def: r.ctx && r.ctx.def.id, log: g.log.slice(-4) }; })));
+  // (the fight begins when the words that open it are over; Bhima's body is in)
+  for (let i = 0; i < 120; i++) {
+    const ok = await E(() => { const g = window.__preview.game._game; if (g.runner.ctx && g.runner.ctx.stageId !== 'the_shove') window.__preview.game.card.enterStage('the_shove'); if (g.runner.dialogue.current) g.bus.emit('SkipConversation', {}); const b = [...g.npcs.values()].find((n) => n.npcId === 'npc_bhima'); return g.sys.activeDefeat().length > 0 && !!b && b.loaded; });
+    if (ok) break; await P.frames(2);
+  }
+  // the bow drawn at a foe with the prince in the line: he steps out of it
+  const line0 = await E(() => {
+    const g = window.__preview.game._game, h = window.__preview.hero._h;
+    const b = [...g.npcs.values()].find((n) => n.npcId === 'npc_bhima'); const f = g.sys.foes()[0]; if (!b || !f) return null;
+    const me = g.heroF0(); const yaw = Math.atan2(f.pos.x - me.x, f.pos.z - me.z); h.state.camYaw = yaw; h.state.yaw = yaw;
+    const mid = me.clone().lerp(f.pos, 0.5); mid.y = b.pos.y; g.placeNpc(b, mid); b.task = null; g.aiming = true; window.__lineYaw = yaw;
+    return { d: Math.round(me.distanceTo(f.pos) * 10) / 10 };
+  });
+  for (let i = 0; i < 12; i++) { await E(() => { const g = window.__preview.game._game; g.aiming = true; window.__preview.hero._h.state.camYaw = window.__lineYaw; }); await P.frames(2); }
+  const line1 = await E(() => { const g = window.__preview.game._game; const b = [...g.npcs.values()].find((n) => n.npcId === 'npc_bhima'); const me = g.heroF0(); const y = window.__lineYaw;
+    g.aiming = false; const vx = b.pos.x - me.x, vz = b.pos.z - me.z; return Math.round(Math.abs(vx * -Math.cos(y) + vz * Math.sin(y)) * 100) / 100; });
+  check('accident: with the bow drawn at a foe, the prince in the line steps out of it', line0 && line1 >= 1.2, { line0, side: line1 });
+  const r = await E(() => {
+    const g = window.__preview.game._game, h = window.__preview.hero._h;
+    const bhima = [...g.npcs.values()].find((n) => n.npcId === 'npc_bhima');
+    const kripa = [...g.npcs.values()].find((n) => n.npcId === 'npc_kripa');
+    const foes = g.sys.foes(); if (!bhima || !foes.length) return { none: true, foes: foes.length };
+    const me = g.heroF0(); const f = foes[0];
+    const toF = { x: f.pos.x - me.x, z: f.pos.z - me.z };
+    const ang = (d) => Math.min(...foes.map((x) => { const vx = x.pos.x - me.x, vz = x.pos.z - me.z; return Math.acos(Math.max(-1, Math.min(1, (vx * d.x + vz * d.z) / Math.hypot(vx, vz) / Math.hypot(d.x, d.z)))) * 180 / Math.PI; }));
+    let away = null, best = -1; for (let k = 0; k < 16; k++) { const t = (k / 16) * Math.PI * 2; const d = { x: Math.sin(t), z: Math.cos(t) }; const a = ang(d); if (a > best) { best = a; away = d; } }
+    const arrow = (d) => { const t = g.arrowTargets().find((x) => x.id === bhima.id && x.onHit); if (t) t.onHit({ owner: 'player', vel: { x: d.x * 40, y: 0, z: d.z * 40 } }); return !!t; };
+    const d0 = g.progress.dharma;
+    let shots = 0; for (let i = 0; i < 10; i++) if (arrow(toF)) shots++;
+    const tenAtFoe = { shots, hurt: !!bhima.hurt, state: g.runner.state, dharma: g.progress.dharma - d0 };
+    // a swing toward a foe that lands on Kripa beside him
+    h.state.yaw = Math.atan2(toF.x, toF.z); const d1 = g.progress.dharma;
+    if (kripa) h.melee.strikeInnocent(h.actorFor('mission', kripa));
+    const blow = { log: h.melee.log.slice(-1)[0], dharma: g.progress.dharma - d1, heat: g.heat ? g.heat.level : 0 };
+    // two arrows at the prince with no foe near the line
+    window.__fight2 = g.sys.activeDefeat().length; arrow(away); const one = { hurt: !!bhima.hurt, log: (g.accidentLog || []).length }; arrow(away);
+    return { tenAtFoe, blow, one, two: { hurt: !!bhima.hurt }, awayDeg: Math.round(best), fight: g.sys.activeDefeat().length, alog: (g.accidentLog || []).slice(-3), lock: !!(h.melee.lock), fight2: window.__fight2 };
+  });
+  for (let i = 0; i < 6; i++) await P.frames(2);
+  const st = await E(() => ({ state: window.__preview.game._game.runner.state, fail: window.__preview.game._game.failInfo && window.__preview.game._game.failInfo.failId }));
+  check('accident: ten arrows at a foe that hit a prince in the line never fail the mission (Dharma -1 from the third: careless)', !r.none && r.fight > 0 && r.tenAtFoe.shots === 10 && !r.tenAtFoe.hurt && r.tenAtFoe.state === 'stage' && r.tenAtFoe.dharma === -8, r);
+  check('accident: a swing at a foe that lands on a bystander: a flinch, no Dharma, no crime', /^accident/.test(r.blow.log || '') && r.blow.dharma === 0 && r.blow.heat === 0, r.blow);
+  check('accident: two arrows at the prince with no foe near the line: the second is meant, the mission fails (hurt_school)', r.awayDeg > 10 && !r.one.hurt && r.two.hurt && st.fail === 'hurt_school', { r, st });
+  // every place set in a town is found, its tile loaded or not (the big land's towns: rawLocation fell to null)
+  const towns = await E(() => { const g = window.__preview.game._game; const out = { n: 0, bad: [] };
+    for (const [id, l] of g.locs) { const at = l && typeof l.at === 'object' ? l.at : null; if (!at || !at.settlement) continue; out.n++; if (!g.rawLocation(id, 0)) out.bad.push(id); }
+    return out; });
+  check(`accident: every place in a town is found, its tile loaded or not (${towns.n})`, towns.n > 0 && towns.bad.length === 0, towns.bad.slice(0, 8));
+  await P.ctx.close();
+  return P.errors;
+}
 
 // ------------------------------------------------------------------ running is free; the dodge still costs
 async function bala() {
@@ -611,6 +682,7 @@ async function phone() {
 const errs = [];
 try {
   const want = (k) => !PARTS || PARTS.includes(k);
+  if ((!ONLY || ONLY === 'desktop') && want('accident')) errs.push(...(await accident()));
   if (!ONLY || ONLY === 'desktop') { if (want('bala')) errs.push(...(await bala())); if (want('paths')) errs.push(...(await realPaths())); if (want('chain')) errs.push(...(await desktop())); }
   if ((!ONLY || ONLY === 'phone') && want('phone')) errs.push(...(await phone()));
 } catch (e) { check('the test ran to its end', false, String(e && e.stack || e).slice(0, 800)); }

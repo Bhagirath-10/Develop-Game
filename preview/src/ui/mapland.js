@@ -40,10 +40,15 @@ export class MapLand {
     this.painting = (async () => {
       const outer = await job(D, phone ? 5 : 7);
       // the outer picture fades out over its last few km (into the painted Bharata)
-      const x = outer.cv.getContext('2d'); const g = x.createRadialGradient(outer.cv.width / 2, outer.cv.height / 2, outer.cv.width * 0.36, outer.cv.width / 2, outer.cv.height / 2, outer.cv.width * 0.72);
+      const x = outer.cv.getContext('2d'); const g = x.createRadialGradient(outer.cv.width / 2, outer.cv.height / 2, outer.cv.width * 0.24, outer.cv.width / 2, outer.cv.height / 2, outer.cv.width * 0.5);
       g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.globalCompositeOperation = 'destination-in'; x.fillStyle = g; x.fillRect(0, 0, outer.cv.width, outer.cv.height); x.globalCompositeOperation = 'source-over';
       this.pics = { outer, heart: null };
-      this.pics.heart = await job(HEART_BOX, phone ? 24 : 34);
+      const heart = await job(HEART_BOX, phone ? 24 : 34);
+      // (its edges feathered into the picture round it: no hard square)
+      { const c = heart.cv, hx = c.getContext('2d'), m = document.createElement('canvas'); m.width = c.width; m.height = c.height; const mx = m.getContext('2d'), f = Math.round(c.width * 0.06);
+        mx.filter = `blur(${Math.round(f / 2)}px)`; mx.fillStyle = '#fff'; mx.fillRect(f, f, c.width - 2 * f, c.height - 2 * f);
+        hx.globalCompositeOperation = 'destination-in'; hx.drawImage(m, 0, 0); hx.globalCompositeOperation = 'source-over'; }
+      this.pics.heart = heart;
       if (this.onPainted) this.onPainted();
       return this.pics;
     })().catch(() => { this.painting = null; return null; });
@@ -58,7 +63,9 @@ export class MapLand {
     const x = cv.getContext('2d'), img = x.createImageData(FOG_NX, FOG_NY), d = img.data;
     for (let j = 0; j < FOG_NY; j++) for (let i = 0; i < FOG_NX; i++) {
       const k = ((FOG_NY - 1 - j) * FOG_NX + i) * 4, seen = E.seen[j * FOG_NX + i];
-      d[k] = 38; d[k + 1] = 30; d[k + 2] = 20; d[k + 3] = seen ? 0 : 168;
+      // (thinning out over the drawn land's last 8 km, as its painting does: no hard square on the Bharata map)
+      const e = Math.min(i, j, FOG_NX - 1 - i, FOG_NY - 1 - j) / (FOG_NX / 8), edge = Math.min(1, e * e * (3 - 2 * Math.min(1, e)));
+      d[k] = 46; d[k + 1] = 40; d[k + 2] = 30; d[k + 3] = seen ? 0 : Math.round(150 * edge);
     }
     x.putImageData(img, 0, 0); this.fog = cv;
     return cv;
@@ -69,10 +76,11 @@ export class MapLand {
   drawBase(ctx, M, w, h) {
     const s = M.view.s;
     // Bharata: the sea, the land, the mountains, the desert, the rivers (strongest zoomed out)
-    ctx.fillStyle = '#4d7f92'; ctx.fillRect(0, 0, w, h);
-    this.poly(ctx, M, COAST, '#c9b58a'); this.poly(ctx, M, LANKA, '#c9b58a');
-    this.poly(ctx, M, DESERT, 'rgba(222,196,140,0.85)');
-    this.poly(ctx, M, HIMAVAT, '#9c917c');
+    ctx.fillStyle = '#4f7f90'; ctx.fillRect(0, 0, w, h);
+    // (the colours of the painted land, so the two meet without a seam)
+    this.poly(ctx, M, COAST, '#8f8a62'); this.poly(ctx, M, LANKA, '#8f8a62');
+    this.poly(ctx, M, DESERT, 'rgba(190,164,118,0.9)');
+    this.poly(ctx, M, HIMAVAT, '#8b8574');
     if (s < 60) {
       // snow along the high band, hill lines, rivers
       ctx.save(); ctx.strokeStyle = 'rgba(250,250,255,0.75)'; ctx.lineWidth = Math.max(2, s * 0.9); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
@@ -168,12 +176,14 @@ export class MapLand {
   drawFog(ctx, M) {
     const f = this.fogPic(); const D = DOMAIN;
     const [x0, y0] = M.toScreen(D.x0, D.y1), [x1, y1] = M.toScreen(D.x1, D.y0);
-    ctx.save(); ctx.imageSmoothingEnabled = true; ctx.filter = M.view.s > 400 ? 'blur(6px)' : 'none'; ctx.drawImage(f, x0, y0, x1 - x0, y1 - y0); ctx.restore();
+    // (none over all Bharata; it comes in as one zooms to the Kuru land)
+    const k = Math.min(1, Math.max(0, (M.view.s - 12) / 30)); if (k <= 0) return;
+    ctx.save(); ctx.globalAlpha = k; ctx.imageSmoothingEnabled = true; ctx.filter = M.view.s > 400 ? 'blur(6px)' : 'none'; ctx.drawImage(f, x0, y0, x1 - x0, y1 - y0); ctx.restore();
   }
   // the land's places: icons (the found ones one can ride to in gold), names in the map's language with the other below
   places(M, w, h) {
     const s = M.view.s, L = this.land, out = [];
-    if (s < 30) return out;
+    if (s < 60) return out;
     for (const t of L.spec.settlements) {
       if (!t.name) continue;
       const big = BIG.has(t.kind);
@@ -211,22 +221,33 @@ export class MapLand {
   drawBharataNames(ctx, M, lang, w, h) {
     const s = M.view.s; if (s >= 60) return;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    // names never over one another: each takes its box, one that would overlap a box taken already is left out
+    // (in this order: the Kuru land's frame, the capitals, the lands and seas, the other towns)
+    const taken = [], free = (x, y, bw, bh) => { const b = [x - bw / 2 - 3, y - bh / 2 - 2, x + bw / 2 + 3, y + bh / 2 + 2]; if (taken.some((t) => b[0] < t[2] && b[2] > t[0] && b[1] < t[3] && b[3] > t[1])) return false; taken.push(b); return true; };
+    const [x0, y0] = M.toScreen(0, 16), [x1, y1] = M.toScreen(16, 0);
+    taken.push([x0 - 2, y0 - 34, x1 + 2, y1 + 2]);
+    const far = FAR_PLACES.slice().sort((a, b) => (b.kind === 'capital') - (a.kind === 'capital'));
+    const farName = (f, x, y) => { const sz = f.kind === 'capital' ? 13 : 11; ctx.font = `600 ${sz}px ${SERIF(lang)}`; const tw = ctx.measureText(lang === 'hi' ? f.hi : f.en).width; return free(x, y - 8, tw, sz * 2.4 + 4); };
+    const shown = [];
+    for (const f of far.filter((q) => q.kind === 'capital')) { const k = geoKm(f.lon, f.lat); const [x, y] = M.toScreen(k.x, k.y); if (x < -40 || y < -20 || x > w + 40 || y > h + 20) continue; if (farName(f, x, y)) shown.push([f, x, y]); }
     for (const n of LAND_NAMES) {
       const k = geoKm(n.lon, n.lat); const [x, y] = M.toScreen(k.x, k.y);
+      const sz = Math.round(Math.max(11, Math.min(22, s * 4.5 * n.size)));
+      ctx.font = `italic ${sz}px ${SERIF(lang)}`; const tw = ctx.measureText(lang === 'hi' ? n.hi : n.en).width;
+      const c = Math.abs(Math.cos(n.rot)), sn = Math.abs(Math.sin(n.rot)), bw = tw * c + sz * 2 * sn, bh = tw * sn + sz * 2.2 * c;
+      if (!free(x, y + sz * 0.5, bw, bh)) continue;
       ctx.save(); ctx.translate(x, y); ctx.rotate(n.rot);
-      ctx.font = `italic ${Math.round(Math.max(11, Math.min(22, s * 4.5 * n.size)))}px ${SERIF(lang)}`;
       ctx.fillStyle = n.river ? 'rgba(24,62,74,0.85)' : 'rgba(58,40,22,0.75)'; ctx.fillText(lang === 'hi' ? n.hi : n.en, 0, 0);
       ctx.font = `italic ${Math.round(Math.max(9, Math.min(15, s * 3 * n.size)))}px ${SERIF('hi')}`; ctx.fillText(lang === 'hi' ? n.en : n.hi, 0, Math.max(12, s * 4));
       ctx.restore();
     }
-    for (const f of FAR_PLACES) {
-      const k = geoKm(f.lon, f.lat); const [x, y] = M.toScreen(k.x, k.y); if (x < -40 || y < -20 || x > w + 40 || y > h + 20) continue;
+    for (const f of far.filter((q) => q.kind !== 'capital')) { const k = geoKm(f.lon, f.lat); const [x, y] = M.toScreen(k.x, k.y); if (x < -40 || y < -20 || x > w + 40 || y > h + 20) continue; if (farName(f, x, y)) shown.push([f, x, y]); }
+    for (const [f, x, y] of shown) {
       ctx.fillStyle = '#1b140d'; ctx.beginPath(); ctx.arc(x, y, f.kind === 'capital' ? 4 : 3, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#f4ead6'; ctx.beginPath(); ctx.arc(x, y, f.kind === 'capital' ? 2 : 1.4, 0, Math.PI * 2); ctx.fill();
       this.drawName(ctx, lang === 'hi' ? f.hi : f.en, lang === 'hi' ? f.en : f.hi, x, y - 13, f.kind === 'capital' ? 13 : 11, f.kind === 'capital');
     }
     // the heartland's frame
-    const [x0, y0] = M.toScreen(0, 16), [x1, y1] = M.toScreen(16, 0);
     ctx.strokeStyle = 'rgba(227,167,47,0.95)'; ctx.lineWidth = 2; ctx.strokeRect(x0, y0, x1 - x0, y1 - y0);
     this.drawName(ctx, lw(lang, 'heartland').toUpperCase(), lang === 'hi' ? 'KURU LAND' : 'कुरु देश', (x0 + x1) / 2, y0 - 16, 13, true);
   }

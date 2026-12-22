@@ -75,7 +75,9 @@
     ],
     "keep_loadout_after": true
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "the_queen",
   "stages": [
     {
@@ -205,7 +207,10 @@
             "hi": "पंक्तियों से घोड़ा लो और भीम के पीछे चलो।"
           },
           "location": "loc_pandava_horse_lines",
-          "radius_m": 15
+          "radius_m": 15,
+          "params": {
+            "cut_to_m": 78
+          }
         },
         {
           "id": "track",
@@ -262,7 +267,8 @@
           "location": "loc_ganga_hermitage_ford",
           "params": {
             "on_horse": true,
-            "max_distance_m": 300
+            "max_distance_m": 300,
+            "cut_to_m": 265
           }
         }
       ],
@@ -336,6 +342,19 @@
           },
           "target": "npc_x_ford_headman",
           "optional": true
+        },
+        {
+          "id": "horse_water",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch17_the_jewel_p.o.horse_water",
+            "en": "Optional: water your horse at the ford.",
+            "hi": "वैकल्पिक: घाट पर घोड़े को पानी पिलाओ।"
+          },
+          "target": "item_water_skin",
+          "location": "loc_ganga_hermitage_ford",
+          "count": 1,
+          "optional": true
         }
       ],
       "next": "the_river"
@@ -376,6 +395,11 @@
         {
           "do": "play_cutscene",
           "conversation": "c_weapons"
+        },
+        {
+          "do": "start_timer",
+          "timer": "t_ford",
+          "seconds": 150
         }
       ],
       "objectives": [
@@ -390,7 +414,8 @@
           "location": "loc_vyasa_ganga_hermitage",
           "radius_m": 40,
           "params": {
-            "on_horse": true
+            "on_horse": true,
+            "cut_to_m": 370
           }
         },
         {
@@ -407,7 +432,27 @@
           }
         }
       ],
-      "next": "the_bank"
+      "next": "the_bank",
+      "fail": [
+        {
+          "id": "too_late",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_ford"
+          },
+          "reason": {
+            "key": "m.ch17_the_jewel_p.f.too_late",
+            "en": "Drona's son reached the hermitage first.",
+            "hi": "द्रोणपुत्र पहले आश्रम पहुँच गया।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "t_ford"
+        }
+      ]
     },
     {
       "id": "the_bank",
@@ -426,7 +471,8 @@
           "location": "loc_ganga_hermitage_ford",
           "radius_m": 25,
           "params": {
-            "counter": "saved"
+            "counter": "saved",
+            "cut_to_m": 183
           }
         },
         {
@@ -486,7 +532,8 @@
           "location": "loc_oghavati_bank",
           "radius_m": 20,
           "params": {
-            "on_horse": true
+            "on_horse": true,
+            "cut_to_m": 265
           }
         },
         {
@@ -562,9 +609,18 @@
             "type": "npc_hurt_by_player",
             "npc": "npc_o_nila"
           },
-          { "type": "npc_hurt_by_player", "npc": "npc_a_brahmin_student" },
-          { "type": "npc_hurt_by_player", "npc": "npc_a_farmer" },
-          { "type": "npc_hurt_by_player", "npc": "npc_cow" }
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_a_brahmin_student"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_a_farmer"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_cow"
+          }
         ]
       },
       "reason": {
@@ -965,6 +1021,18 @@
           }
         ]
       }
+    },
+    {
+      "id": "horse_kind",
+      "text": {
+        "key": "m.ch17_the_jewel_p.medal.horse_kind",
+        "en": "Watered the horse",
+        "hi": "घोड़े को पानी पिलाया"
+      },
+      "check": {
+        "type": "objective_done",
+        "objective": "horse_water"
+      }
     }
   ],
   "rewards": {
@@ -1023,5 +1091,16 @@
       "kind": "design",
       "note": "Narration lines are spoken by Ruru the singing suta (roster o_w_singing_suta), the bard who collects stories, as the sutas tell the story in the epic itself. He is a voice over the scene, not present in it."
     }
-  ]
+  ],
+  "fail_tips": {
+    "too_late": {
+      "en": "Ride hard. Do not stop at the ford.",
+      "hi": "तेज़ चलो। घाट पर मत रुको।"
+    },
+    "lost_bhima": {
+      "en": "Keep Bhima's chariot in sight.",
+      "hi": "भीम का रथ नज़र में रखो।"
+    }
+  },
+  "est_minutes": 12
 }

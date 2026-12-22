@@ -196,6 +196,45 @@ export function makeSpec(regions, locs) {
     spec.roads.push({ id: 'track_' + s.id, name: null, cls, pts: chaikin([[r.x, r.y], [mx, my], [s.x, s.y]], 2), to: s.id });
   }
 
+  // a ring road round each walled capital, a little outside its moat (the race of ch06 goes twice round the walls)
+  for (const t of walled) {
+    if (t.kind !== 'capital' && t.kind !== 'city') continue;
+    const R = t.size * 0.5 * 0.86 + 0.06, c = 0.06, pts = [];
+    for (let k = 0; k < 4; k++) {
+      const a0 = k * Math.PI / 2;
+      const cx = t.x + (k === 0 || k === 3 ? 1 : -1) * (R - c), cy = t.y + (k < 2 ? 1 : -1) * (R - c);
+      for (let q = 0; q <= 4; q++) { const a = a0 + (q / 4) * Math.PI / 2; pts.push([cx + Math.cos(a) * c, cy + Math.sin(a) * c]); }
+    }
+    pts.push(pts[0]);
+    spec.roads.push({ id: 'ring_' + t.id, name: null, cls: 'village_track', race: true, pts });
+  }
+
+  // life along the roads: about every 200 m something by the way (a well under a shade tree, a parked cart, a sacred
+  // tree on its stone platform, a stone seat, a milestone every krosha, a seller's awning near a village), on one side
+  spec.roadside = []; spec.roadTrees = [];
+  for (const r of spec.roads) {
+    if (r.cls === 'track' || r.race || !/kings_road|village_track/.test(r.cls)) continue;
+    const hw = (ROAD_HALF[r.cls] || 2) / 1000; let walked = 0, next = 0.12 + hash2(r.id.length, 3, 71) * 0.1, mile = 0.9;
+    for (let i = 0; i < r.pts.length - 1; i++) {
+      const a = r.pts[i], b = r.pts[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (!L) continue;
+      const ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L;
+      for (let t = 0; t < L; t += 0.01) {
+        walked += 0.01; const x = a[0] + ux * t, y = a[1] + uy * t;
+        if (x < DOMAIN.x0 + 1 || y < DOMAIN.y0 + 1 || x > DOMAIN.x1 - 1 || y > DOMAIN.y1 - 1) continue;
+        const k = Math.round(walked * 100), side = hash2(k, r.pts.length, 72) < 0.5 ? -1 : 1, off = hw + 0.007 + hash2(k, 1, 73) * 0.004;
+        const px = x - uy * off * side, py = y + ux * off * side, rot = Math.atan2(ux, -uy) + (side > 0 ? Math.PI : 0);
+        if (walked >= mile) { mile += 3.2; spec.roadside.push({ x: x - uy * (hw + 0.003) * side, y: y + ux * (hw + 0.003) * side, kind: 'mile', rot }); }
+        if (walked < next) continue;
+        next = walked + 0.17 + hash2(k, 2, 74) * 0.08;
+        const near = spec.settlements.some((s) => Math.hypot(s.x - px, s.y - py) < s.size * 0.5 + 0.25);
+        const h = hash2(k, 3, 75), kind = near ? (h < 0.5 ? 'stall' : h < 0.75 ? 'cart' : 'well') : h < 0.28 ? 'well' : h < 0.5 ? 'cart' : h < 0.7 ? 'shrine' : h < 0.85 ? 'seat' : 'grove';
+        spec.roadside.push({ x: px, y: py, kind, rot });
+        // a shade tree by the well, the seat and the grove; a sacred fig on the shrine's platform
+        if (kind !== 'cart' && kind !== 'stall') spec.roadTrees.push([px - uy * side * 0.006, py + ux * side * 0.006, kind === 'shrine' ? 1 : hash2(k, 4, 76) < 0.5 ? 0 : 1, kind === 'shrine' ? [px, py] : null]);
+      }
+    }
+  }
+
   // where a road crosses a river: a ford where the water is narrow (under 140 m), else a ferry on both banks
   for (const road of spec.roads) for (let i = 0; i < road.pts.length - 1; i++) {
     const a = road.pts[i], b = road.pts[i + 1];

@@ -2,7 +2,8 @@
 - no maker's words or raw ids in a line of the player ("Activity unlocked", item_..., HUD);
 - one Hindi spelling for the names and words that had two (पांडव, दंड, इंद्र, गांधार, शांति ...), no चेकपॉइंट, no डायरी;
 - nobody is called blind as an insult;
-- every item a mission names (reward card, carry chip, "Dropped") has a name in English and Hindi (hud.item).
+- every item a mission names (reward card, carry chip, "Dropped") has a name in English and Hindi (hud.item);
+- every outcome the "Your path" page can show has its line in English and Hindi (game/ui/how_it_went.json), and no line is left over.
 The chapters of LATER still have old lines: there the faults are notes; take a chapter out of the list when it is done."""
 import json, os, re, sys
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); SRC = os.path.join(REPO, 'preview', 'src')
@@ -27,6 +28,22 @@ for f in sorted(os.listdir(mdir)):
     for t, lang in texts(m):
         bad = FAULTS.search(t)
         if bad: (notes if f[:4] in LATER else fails).append('%s: "%s" in: %s' % (f, bad.group(0), t[:90]))
+# "How it went" on the "Your path" page (ui/story.js buildPath): the outcomes campaign.js keeps, but for the plain ones
+WENT = 'game/ui/how_it_went.json'; went = json.load(open(os.path.join(REPO, WENT), encoding='utf-8')); shown = set()
+for f in sorted(os.listdir(mdir)):
+    if not f.endswith('.json'): continue
+    m = json.load(open(os.path.join(mdir, f), encoding='utf-8'))
+    if m['kind'] in ('story', 'deed', 'prep', 'random_event'):
+        shown |= {(m['id'], o['id']) for o in m.get('outcomes', []) if o['id'] not in ('done', 'fallback', 'plain', 'other')}
+for m, o in sorted(shown - {(m, o) for m in went for o in went[m]}):
+    fails.append('mission %s, outcome %s has no line for "How it went": add  "%s": {"en": "You ...", "hi": "आपने ..."}  under "%s" in %s (what the player did, at most 9 English words)' % (m, o, o, m, WENT))
+for m in went:
+    for o, t in went[m].items():
+        check((m, o) in shown, '%s: a line for mission %s, outcome %s, which is not there (any more): take it out, or give it the new id' % (WENT, m, o))
+        check(re.search('[a-z]', t.get('en', '')) and re.search('[\u0900-\u097f]', t.get('hi', '')), '%s: %s, %s needs both "en" and "hi"' % (WENT, m, o))
+        check(len(t.get('en', '').split()) <= 9, '%s: %s, %s has more than 9 English words' % (WENT, m, o))
+        for s in t.values():
+            bad = FAULTS.search(s); check(not bad, '%s: %s, %s: "%s" in: %s' % (WENT, m, o, bad and bad.group(0), s))
 read = lambda p: open(os.path.join(SRC, *p.split('/')), encoding='utf-8').read()
 tables = ''.join(read(p) for p in ('game/item_names.js', 'game/text.js', 'game/player/words.js', 'game/economy_words.js'))
 for i, f in sorted(items.items()):
@@ -41,5 +58,6 @@ for d, ds, fs in os.walk(SRC):
             bad = FAULTS.search(s)
             check(not bad, '%s: "%s" in: %s' % (os.path.relpath(os.path.join(d, f), REPO), bad and bad.group(0), s[:90]))
 for x in fails: print('FAIL  ' + x)
+print('%d outcomes have their line on "Your path"' % len(shown))
 print('%d mission items named, %d old lines in the chapters still to do' % (len(items), len(notes)))
 print('%d checks failed' % len(fails) if fails else 'all checks passed'); sys.exit(1 if fails else 0)
