@@ -520,7 +520,7 @@ export class Controls {
     this.btn.weapon.classList.toggle('keep', !!h.wheelOpen);
     // the tray closes by itself after 5 s, and not before it has been on screen for some frames (a slow phone draws a
     // frame in a second or more: it was gone before a finger could reach it)
-    if (this.trayOpen && now - this.trayAt > 5000 && this.trayN > 12) { this.trayOpen = false; this.lastKey = ''; }
+    if (this.trayOpen && now - this.trayAt > 5000 && this.trayN > 40) { this.trayOpen = false; this.lastKey = ''; }
     const set = (k, v, on = true) => { const e = this.barEls[k]; e.style.display = on ? '' : 'none'; e.style.setProperty('--v', Math.max(0, Math.min(100, v)) + '%'); e.classList.toggle('low', v < 25); };
     set('prana', h.hp()); set('bala', h.moves.bala); set('dhyana', h.bow.dhyana);
     const horse = h.mount.horse; set('horse', horse ? horse.stamina : 0, !!(horse && h.mount.riding));
@@ -537,9 +537,12 @@ export class Controls {
     // the desktop prompt: what F / Space would do here (the mission's own prompt is shown by the mission)
     const ctxAct = h.contextAction(); const g = h.game;
     const ob = !h.moves.air && !h.mount.riding && !h.mount.driving ? h.moves.obstacle(new THREE.Vector3(Math.sin(s.yaw), 0, Math.cos(s.yaw))) : null;
+    // (none in a cutscene, over answers or behind a pass / fail card: "F Talk: Armoury master" stood in the black bar while
+    // he was talking, once this box had moved into the mission's own column, where the rule for cutscenes did not reach it)
+    const shut = !!(g && g.inputLocked && g.inputLocked());
     let ptxt = '';
-    if (ob) ptxt = `${keyCap('Space', 'X')}${esc(this.t(ob.kind))}`;
-    else if (ctxAct && ctxAct !== 'mission' && !(g && g.hud.lastPrompt) && !h.shopOpen && !h.social.menu) ptxt = `${keyCap('F', 'Y')}${esc(this.t(ctxAct))}${ctxAct === 'talk' && h.social.nearest() ? ': ' + esc(h.social.nearest().name()) : ctxAct === 'pick_up' ? ': ' + esc(this.t(h.carry.nearest().kind)) : ''}`;
+    if (ob && !shut) ptxt = `${keyCap('Space', 'X')}${esc(this.t(ob.kind))}`;
+    else if (!shut && ctxAct && ctxAct !== 'mission' && !(g && g.hud.lastPrompt) && !h.shopOpen && !h.social.menu) ptxt = `${keyCap('F', 'Y')}${esc(this.t(ctxAct))}${ctxAct === 'talk' && h.social.nearest() ? ': ' + esc(h.social.nearest().name()) : ctxAct === 'pick_up' ? ': ' + esc(this.t(h.carry.nearest().kind)) : ''}`;
     if (this.prompt.innerHTML !== ptxt) this.prompt.innerHTML = ptxt;
     this.prompt.classList.toggle('on', !!ptxt);
     this.obstacleNow = ob;
@@ -595,6 +598,7 @@ export class Controls {
     if (ctxAct === 'mission') L.context = ['context', 'mission', verbOf(mp) || this.t('interact')];
     else if (ctxAct) L.context = ['context', CTX_ICON[ctxAct] || null, this.t(ctxAct === 'talk' ? 'talk' : ctxAct)];
     else if (mp && !arch) L.context = ['gprompt', 'mission', verbOf(mp) || this.t('interact')];
+    if (g && (g.choice || (g.sys && g.sys.mg))) delete L.context;           // answers (or "Say it back") are up: no Talk, Trade or Use button beside or under them
     // the quick-use slot: the first quick item and how many
     const qid = h.satchel.quick.find((id) => h.satchel.count(id) > 0);
     if (qid) L.quick = ['quick', 'meal', `<span class="q">${qid === 'item_water_skin' ? h.satchel.waterUses : h.satchel.count(qid)}</span>`];

@@ -331,6 +331,34 @@
         {
           "do": "play_dialogue",
           "conversation": "c_door"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "robber_3",
+          "npc": "npc_x_pyre_robber",
+          "model": "robber_night",
+          "location": "loc_hastina_ghat"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "robber_4",
+          "npc": "npc_x_pyre_robber",
+          "model": "robber_night",
+          "location": "loc_hastina_ghat"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "robber_3",
+          "task": "fight_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "robber_4",
+          "task": "fight_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_returners"
         }
       ],
       "objectives": [
@@ -349,6 +377,21 @@
             "stay_in_radius_m": 8,
             "moved_flag": "wan.midwife.left_door",
             "activity": "keep_door"
+          }
+        },
+        {
+          "id": "hold_door",
+          "type": "defeat",
+          "target": "npc_x_pyre_robber",
+          "count": 2,
+          "optional": true,
+          "params": {
+            "nonlethal": true
+          },
+          "hud": {
+            "key": "m.side_w_midwife.o.hold_door",
+            "en": "The pyre thieves followed! Put them down at the door.",
+            "hi": "चिता-चोर पीछे आए! द्वार पर उन्हें गिराओ।"
           }
         }
       ],
@@ -879,6 +922,22 @@
           "mood": "sad"
         }
       ]
+    },
+    {
+      "id": "c_returners",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_x_pyre_robber",
+          "mood": "angry",
+          "text": {
+            "key": "d.side_w_midwife.c_returners.1",
+            "en": "The old crow has gold on her wrists. Move, sainik.",
+            "hi": "बूढ़ी के हाथों में सोना है। हटो, सैनिक।"
+          }
+        }
+      ]
     }
   ],
   "medals": [
@@ -916,14 +975,27 @@
           }
         ]
       }
+    },
+    {
+      "id": "door_held",
+      "text": {
+        "key": "m.side_w_midwife.medal.door_held",
+        "en": "Put both returning thieves down without leaving the door.",
+        "hi": "द्वार छोड़े बिना लौटे दोनों चोरों को गिराओ।"
+      },
+      "check": {
+        "type": "objective_done",
+        "objective": "hold_door"
+      }
     }
   ],
   "rewards": {
-    "xp": 120,
+    "xp": 140,
     "skill_xp": {
       "bala": 15,
       "vak": 10
-    }
+    },
+    "nishka": 1
   },
   "outcomes": [
     {
@@ -991,6 +1063,10 @@
     {
       "kind": "design",
       "note": "Objectives: talk, escort against a birth timer (two legs, the journey can be skipped after 250 m / 200 m), a fight with a knife-man while his partner runs, a post at the door (wait with a stay radius), and a three-way choice: the law (city standing, a nishka), pay her yourself and say nothing (Dharma +3, a free ferry later), keep the gold (three nishka, Dharma -5). Places: loc_suta_quarter, loc_hastina_shmashana, loc_hastina_ghat."
+    },
+    {
+      "kind": "design",
+      "note": "Wave 8 twist: the robber who fled comes back with a friend while the child is being born; the door must be kept all the same."
     }
   ]
 }

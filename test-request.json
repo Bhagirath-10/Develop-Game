@@ -1,0 +1,101 @@
+{
+ "preview_run": "51016396781",
+ "tests": [
+  {
+   "name": "guide-desktop",
+   "file": "test_guide.mjs",
+   "env": {
+    "GUIDE_PARTS": "desktop"
+   }
+  },
+  {
+   "name": "guide-phone",
+   "file": "test_guide.mjs",
+   "env": {
+    "GUIDE_PARTS": "phone"
+   }
+  },
+  {
+   "name": "moves-phone",
+   "file": "test_moves.mjs",
+   "env": {
+    "MOVES_ONLY": "phone"
+   }
+  },
+  {
+   "name": "moves-desktop",
+   "file": "test_moves.mjs",
+   "env": {
+    "MOVES_ONLY": "desktop"
+   }
+  },
+  {
+   "name": "talk-desktop",
+   "file": "test_talk.mjs",
+   "env": {
+    "TALK_ONLY": "desktop"
+   }
+  },
+  {
+   "name": "talk-phone",
+   "file": "test_talk.mjs",
+   "env": {
+    "TALK_ONLY": "phone"
+   }
+  },
+  {
+   "name": "witness",
+   "file": "test_witness.mjs",
+   "env": {}
+  },
+  {
+   "name": "controls-phone",
+   "file": "test_controls.mjs",
+   "env": {
+    "CONTROLS_ONLY": "phone"
+   }
+  },
+  {
+   "name": "curio-audit-stone-climb",
+   "file": "test_curio.mjs",
+   "env": {
+    "CURIO_PARTS": "audit,stone,climb"
+   }
+  },
+  {
+   "name": "curio-animals",
+   "file": "test_curio.mjs",
+   "env": {
+    "CURIO_PARTS": "animals"
+   }
+  },
+  {
+   "name": "curio-all-save-phone",
+   "file": "test_curio.mjs",
+   "env": {
+    "CURIO_PARTS": "all,save,phone"
+   }
+  },
+  {
+   "name": "mystery-audit-find",
+   "file": "test_mystery.mjs",
+   "env": {
+    "MYSTERY_PARTS": "audit,find"
+   }
+  },
+  {
+   "name": "mystery-off-books-save-phone",
+   "file": "test_mystery.mjs",
+   "env": {
+    "MYSTERY_PARTS": "off,books,save,phone"
+   }
+  },
+  {
+   "name": "realplay3-14",
+   "file": "test_realplay3.mjs",
+   "env": {
+    "LATER_CH": "14"
+   }
+  }
+ ]
+}
