@@ -349,6 +349,7 @@ export class LandTowns {
     const hx = km ? (km.x - s.x) * 1000 : 0, hy = km ? (km.y - s.y) * 1000 : 0, near2 = 260 * 260;
     for (const it of L.items) {
       if (this.phone && s.walled && km && HOUSE.test(it.k) && (it.x - hx) ** 2 + (it.y - hy) ** 2 > near2) continue;
+      if (this.phone && (it.k === 'door' || it.k === 'banner')) continue;          // (the phone: two draws fewer a town)
       let a = by.get(it.k); if (!a) by.set(it.k, (a = [])); a.push(it);
     }
     const base = s.h ?? this.fn.height(s.x, s.y);

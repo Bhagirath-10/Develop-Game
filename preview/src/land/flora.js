@@ -100,7 +100,7 @@ export class LandFlora {
     Object.assign(this, { world: o.world, phone: !!o.phone });
     this.group = new THREE.Group(); this.group.name = 'land_trees'; o.group.add(this.group);
     this.nearR = this.phone ? 120 : 280; this.farR = this.phone ? 560 : 1250;
-    this.maxNear = this.phone ? 1200 : 4500; this.maxFar = this.phone ? 3500 : 26000; this.realMax = this.phone ? 12 : 90;
+    this.maxNear = this.phone ? 1200 : 4500; this.maxFar = this.phone ? 3500 : 26000; this.realMax = this.phone ? 4 : 90;
     const geos = shapes(this.phone);
     this.near = geos.map((g) => {
       const parts = [];
@@ -137,7 +137,7 @@ export class LandFlora {
     this.at = p.clone(); if (doFar) this.farAt = p.clone(); this.O = O.x + ',' + O.y;
     const nR2 = this.nearR * this.nearR, fR2 = this.farR * this.farR;
     // the trees nearest him are drawn by the built tiles' real tree models (world.js NearTrees), the rest here
-    const NT = this.world.near, realR = NT && NT.ready ? NT.near + 30 : 0, rR2 = realR * realR;
+    const NT = this.world.near, realR = NT && NT.ready ? NT.near + (this.phone ? 8 : 30) : 0, rR2 = realR * realR;
     this.realList = [];
     const lists = this.near.map(() => []); const far = [];
     this.solid.clear();

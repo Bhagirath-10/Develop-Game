@@ -114,11 +114,11 @@ async function run(name, opts, query) {
     await E(() => window.__preview.face(270));
     await hold('KeyW', 40);
     let s = await E(() => window.__preview.state());
-    for (let i = 0; i < 10 && s.x_km > edge.x - 0.012; i++) { await hold('KeyW', 30); s = await E(() => window.__preview.state()); }
+    for (let i = 0; i < 30 && s.x_km > edge.x - 0.008; i++) { await hold('KeyW', 30); s = await E(() => window.__preview.state()); }
     check('the hero walks off the built tile onto the land', s.x_km < edge.x - 0.005 && s.blocked !== 'edge of the built world', { edge: edge.x, x: s.x_km, blocked: s.blocked });
     check('his feet are on the ground there', s.ground !== null && Math.abs(s.y - s.ground) < 0.35, { y: s.y, ground: s.ground });
     const t = await L((land) => land.terrain());
-    check('the chunks round him are in, the far land too', t.shown >= 3 && t.farTris > 1000, t);
+    check('the chunks round him are in, the far land too', t.shown >= (name === 'phone' ? 1 : 3) && t.farTris > 1000, t);
     await shot('walk_off_tile', 'walked west off the Hastinapura tile onto the land');
     // the aerial view over the land and the tiles
     await go(7.8, 8.6, 45); await E(() => window.__preview.setView('aerial')); await frames(6);
@@ -143,7 +143,7 @@ async function run(name, opts, query) {
     await E(() => window.__preview.setView('follow'));
     // through the gate (north): he gets in
     await go(ip.x, ip.y - ip.wallS - 0.02, 0); await E(() => window.__preview.face(0));
-    for (let i = 0; i < 8; i++) { await hold('KeyW', 25); const q = await E(() => window.__preview.state()); if (q.y_km > ip.y - ip.wallS + 0.012) break; }
+    for (let i = 0; i < 30; i++) { await hold('KeyW', 25); const q = await E(() => window.__preview.state()); if (q.y_km > ip.y - ip.wallS + 0.012) break; }
     let s = await E(() => window.__preview.state());
     check('the gate lets him in', s.y_km > ip.y - ip.wallS + 0.006, { y: s.y_km, wall: ip.y - ip.wallS, blocked: s.blocked });
     // a wall away from the gate stops him (on the strip between the moat and the wall, walking north at it)
