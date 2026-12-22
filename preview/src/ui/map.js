@@ -339,9 +339,12 @@ export class PauseMap {
     }
     // the land's towns and camps: icons (gold: found, a ride there) and names in both languages; Bharata's names
     if (this.ml) {
+      const tilePlaces = tm ? tm.places() : [];
       for (const p of this.ml.places(this, w, h)) {
-        const at = take(p.x, p.y, p.big ? 12 : 10); this.ml.drawPlaceIcon(ctx, p, at[0], at[1]);
-        if (!this.labels || (!p.big && s < 700) || (tm && tm.places().some((q) => Math.hypot(q.x - p.t.x, q.y - p.t.y) < 0.4))) continue;
+        // a town of the built tiles has its name there already: its icon goes under the name
+        const onTile = tilePlaces.some((q) => Math.hypot(q.x - p.t.x, q.y - p.t.y) < 0.4);
+        const at = take(p.x, p.y + (onTile ? 26 : 0), p.big ? 12 : 10); this.ml.drawPlaceIcon(ctx, p, at[0], at[1]);
+        if (!this.labels || (!p.big && s < 700) || onTile) continue;
         const [a, b] = this.ml.nameOf(p.t, lang); const size = p.big ? Math.round(Math.min(20, Math.max(12, s * 0.018))) : 12;
         this.ml.drawName(ctx, p.big ? a.toUpperCase() : a, s >= 90 ? b : null, at[0], at[1] - (p.big ? 22 : 17), size, p.big);
       }

@@ -91,7 +91,7 @@ function landMaterial(far = false) {
           crop = mix(crop, diffuseColor.rgb, 0.3);
           // furrows along each plot (a few per metre, gone into their mean far off), lighter bunds at its edges
           float dd = length(fwidth(q));
-          float fur = mix(0.82 + 0.18 * sin(q.y * 5.0 + hs * 6.0), 0.91, smoothstep(0.15, 0.6, dd));
+          float fur = mix(0.9 + 0.1 * sin(q.y * 5.0 + hs * 6.0), 0.95, smoothstep(0.08, 0.35, dd));
           vec2 e = min(f, 1.0 - f) * sz;
           float bund = 1.0 - smoothstep(0.6, 1.4 + dd, min(e.x, e.y));
           vec3 fieldC = crop * fur * (1.0 + 0.1 * (lHash(id + 0.5) - 0.5));
