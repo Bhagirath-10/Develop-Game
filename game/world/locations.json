@@ -5515,6 +5515,118 @@
   "chapters": [12, 12],
   "clear_radius_m": 8,
   "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
+ },
+ {
+  "id": "loc_water_row_near",
+  "name": {
+   "en": "Among the fallen, near the water cart",
+   "hi": "पानी की गाड़ी के पास, घायलों के बीच"
+  },
+  "at": {
+   "poi": "kshetra_view"
+  },
+  "offset_m": [140, -128],
+  "kind": "field",
+  "chapters": [14, 16],
+  "note": "Side work after sunset: a place on the battlefield about 45 m from the water cart (loc_field_middle). [DESIGN]"
+ },
+ {
+  "id": "loc_water_row_far",
+  "name": {
+   "en": "Among the fallen, on the far side",
+   "hi": "दूसरी ओर के घायलों के बीच"
+  },
+  "at": {
+   "poi": "kshetra_view"
+  },
+  "offset_m": [52, -110],
+  "kind": "field",
+  "chapters": [14, 16],
+  "note": "Side work after sunset: a place on the battlefield about 60 m from the water cart. [DESIGN]"
+ },
+ {
+  "id": "loc_water_gully",
+  "name": {
+   "en": "Dry gully on the battlefield",
+   "hi": "रणभूमि की सूखी नाली"
+  },
+  "at": {
+   "poi": "kshetra_view"
+  },
+  "offset_m": [118, -232],
+  "kind": "field",
+  "chapters": [14, 16],
+  "note": "Side work after sunset: a shallow dry gully about 85 m from the water cart. [DESIGN]"
+ },
+ {
+  "id": "loc_grooms_fire",
+  "name": {
+   "en": "Grooms' fire on the battlefield",
+   "hi": "रणभूमि में साईसों की आग"
+  },
+  "at": {
+   "poi": "kshetra_view"
+  },
+  "offset_m": [-6, -262],
+  "kind": "field",
+  "chapters": [14, 16],
+  "note": "Side work after sunset: the fire of the grooms who look for horses, 200 m from the water cart. [DESIGN]"
+ },
+ {
+  "id": "loc_mare_spot",
+  "name": {
+   "en": "Where the mare stands",
+   "hi": "जहाँ घोड़ी खड़ी है"
+  },
+  "at": {
+   "poi": "kshetra_view"
+  },
+  "offset_m": [34, -318],
+  "kind": "field",
+  "chapters": [14, 16],
+  "note": "Side work after sunset: a mare stands over her rider, 70 m from the grooms' fire. [DESIGN]"
+ },
+ {
+  "id": "loc_fodder_stacks_k",
+  "name": {
+   "en": "Fodder stacks of the Kaurava camp",
+   "hi": "कौरव शिविर के चारे के ढेर"
+  },
+  "at": {
+   "settlement": "kaurava_camp"
+  },
+  "offset_m": [262, -62],
+  "kind": "camp",
+  "chapters": [14, 16],
+  "note": "Side work before dawn: the fodder stacks between the store tents and the women's tents, where a boy hides. [DESIGN]"
+ },
+ {
+  "id": "loc_river_ring",
+  "name": {
+   "en": "Wrestling ring by the Hiranvati",
+   "hi": "हिरण्वती के किनारे का अखाड़ा"
+  },
+  "at": {
+   "poi": "hiranvati"
+  },
+  "offset_m": [78, 24],
+  "kind": "field",
+  "chapters": [14, 16],
+  "note": "Side work in the evenings of the war: a ring of river sand between the two camps, where men of both armies wrestle. [DESIGN]"
+ },
+ {
+  "id": "loc_reed_hut",
+  "name": {
+   "en": "Reed hut by the stream",
+   "hi": "धारा के पास सरकंडों की झोंपड़ी"
+  },
+  "at": {
+   "settlement": "kshetra_grama"
+  },
+  "offset_m": [-890, -165],
+  "kind": "house",
+  "chapters": [17, 18],
+  "note": "Side work after the war: a hut in the reeds, 270 m down the footpath from the Pandava camp. [DESIGN]"
  }
 ]
 }
