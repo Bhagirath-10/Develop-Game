@@ -70,7 +70,9 @@
     ],
     "keep_loadout_after": true
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "oath",
   "stages": [
     {
@@ -139,7 +141,8 @@
           "location": "loc_field_pandava_front",
           "radius_m": 25,
           "params": {
-            "lead_unit": "patti"
+            "lead_unit": "patti",
+            "cut_to_m": 183
           }
         },
         {
@@ -337,6 +340,45 @@
           }
         }
       ],
+      "next": "guard_captain"
+    },
+    {
+      "id": "guard_captain",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "obj_guard_captain",
+          "npc": "npc_x_pragjyotisha_captain",
+          "model": "soldier",
+          "location": "loc_field_pandava_front"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "obj_guard_captain",
+          "task": "fight_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_guard_captain"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "guard_captain_win",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch15_the_elephant_screen_p.o.guard_captain_win",
+            "en": "The elephant's guard captain comes at Kshema. Stop him.",
+            "hi": "हाथी-रक्षकों का नायक क्षेम पर झपटा। उसे रोको।"
+          },
+          "target": "obj_guard_captain",
+          "count": 1,
+          "params": {
+            "champion": true
+          }
+        }
+      ],
       "next": "mercy"
     },
     {
@@ -442,7 +484,8 @@
           "location": "loc_pandava_healers",
           "radius_m": 15,
           "params": {
-            "carry": 2
+            "carry": 2,
+            "cut_to_m": 183
           }
         }
       ],
@@ -472,7 +515,10 @@
           },
           "target": "npc_o_suketu",
           "location": "loc_pandava_camp",
-          "radius_m": 5
+          "radius_m": 5,
+          "params": {
+            "cut_to_m": 129
+          }
         },
         {
           "id": "names",
@@ -793,7 +839,10 @@
               "counter": "fair_war_broken",
               "amount": 1
             },
-            { "do": "unlock_mission", "mission": "side_act_prayaschitta" },
+            {
+              "do": "unlock_mission",
+              "mission": "side_act_prayaschitta"
+            },
             {
               "do": "show_hint",
               "text": {
@@ -889,6 +938,21 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_guard_captain",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        {
+          "speaker": "npc_o_kshema",
+          "text": {
+            "en": "Behind you! Their captain!",
+            "hi": "तुम्हारे पीछे! उनका नायक!"
+          },
+          "mood": "urgent"
+        }
+      ]
     }
   ],
   "medals": [
@@ -942,6 +1006,46 @@
       }
     }
   ],
+  "army": {
+    "own": {
+      "side": "pandava",
+      "at": "loc_field_pandava_front",
+      "formation": "ardhachandra",
+      "size": 1312200,
+      "morale": 60,
+      "chariots": 22,
+      "horse": 30,
+      "elephants": 4,
+      "banners": 12
+    },
+    "foe": {
+      "side": "pragjyotisha",
+      "at": "loc_field_kaurava_front",
+      "formation": "line",
+      "size": 1749600,
+      "morale": 66,
+      "chariots": 20,
+      "horse": 30,
+      "elephants": 22,
+      "banners": 12
+    },
+    "stages": {
+      "oath": "form",
+      "hold_gap": "hold",
+      "elephant": {
+        "state": "fall_back",
+        "foe_morale": 85,
+        "fall": 1.5
+      },
+      "guard_captain": "clash",
+      "mercy": "hold",
+      "arjuna": {
+        "state": "push",
+        "own_morale": 80
+      },
+      "dusk": "withdraw"
+    }
+  },
   "rewards": {
     "nishka": 12,
     "xp": 650,
@@ -1065,5 +1169,16 @@
       "kind": "design",
       "note": "Places: loc_pandava_camp = settlement pandava_camp; loc_pandava_healers = the healers' tents at the rear of pandava_camp; loc_field_pandava_front = the Pandava front line before pandava_camp; loc_field_middle = the middle of the field near poi kshetra_view; loc_field_south_flank = the south of the field where the Samshaptakas fight (all region kurukshetra)."
     }
-  ]
+  ],
+  "fail_tips": {
+    "trampled_kshema": {
+      "en": "Keep Kshema out of her path.",
+      "hi": "क्षेम को उसके रास्ते से दूर रखो।"
+    },
+    "deserted": {
+      "en": "Stay near your patti.",
+      "hi": "अपनी पत्ति के पास रहो।"
+    }
+  },
+  "est_minutes": 10
 }
