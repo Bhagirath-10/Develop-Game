@@ -29,7 +29,8 @@ const browser = await playwright.chromium.launch({ args: ['--use-angle=swiftshad
 const t0 = Date.now(), step = (s) => console.log(`  [${Math.round((Date.now() - t0) / 1000)} s] ${s}`);
 let page;
 const E = (fn, a) => page.evaluate(fn, a);
-const frames = async (k) => { const f0 = await E(() => window.__preview.drawn); await page.waitForFunction((f) => window.__preview.drawn >= f, f0 + k, { timeout: 240000 }); };
+let auto = false;         // (the autopilot of a mission draws only the pictures it is asked for)
+const frames = async (k) => { if (auto) await E((n) => window.__preview.game.autopilot().render(n + 2), k); const f0 = await E(() => window.__preview.drawn); await page.waitForFunction((f) => window.__preview.drawn >= f, f0 + k, { timeout: 240000 }); };
 async function open(extra = '') {
   const ctx = await browser.newContext({ viewport: { width: W, height: H }, isMobile: PHONE, hasTouch: PHONE, deviceScaleFactor: 1 }); page = await ctx.newPage(); page.setDefaultTimeout(240000);
   page.on('pageerror', (e) => report.errors.push(String((e && e.stack) || e))); page.on('console', (m) => { if (m.type() === 'error') report.errors.push(m.text().slice(0, 600)); });
@@ -120,10 +121,10 @@ async function mission() {
     const ctx = await open(`&title=0`); await frames(10);
     await E((x) => window.__preview.game.campaign().jumpToMission(x), id); await frames(10); await E((x) => window.__preview.game.campaign().start(x), id);
     // the stages by the autopilot until the mission's own clock says night; then a player's view of it
-    await page.evaluate(() => window.__preview.game.autopilot({ simPerFrame: 0.5 })); const night = () => E(() => { const g = window.__preview.game._game; return { hour: g.hour, state: g.runner.state, light: window.__preview.light().name }; });
-    let s; for (let i = 0; i < 90; i++) { s = await night(); if ((s.hour >= 19.9 || s.hour < 4) && s.state !== 'idle') break; await frames(6); }
+    await page.evaluate(() => window.__preview.game.autopilot({ simPerFrame: 0.5 })); auto = true; const night = () => E(() => { const g = window.__preview.game._game; return { hour: g.hour, state: g.runner.state, light: window.__preview.light().name }; });
+    let s; for (let i = 0; i < 120; i++) { s = await night(); if ((s.hour >= 19.9 || s.hour < 4) && s.state !== 'idle') break; await page.waitForTimeout(1000); }
     await frames(12); await E(() => window.__preview.game.autopilot().pause(true)); await frames(4); console.log('  ' + JSON.stringify(s));
-    const v = await shot(`mission_${id}`), L = await E(() => window.__preview.light()); check(`mission ${id}: its own clock says night and the night is shown`, L.night > 0.9 && L.name === 'night', { ...s, now: L.name }); judge(`mission ${id}`, v); await ctx.close();
+    const v = await shot(`mission_${id}`), L = await E(() => window.__preview.light()); check(`mission ${id}: its own clock says night and the night is shown`, L.night > 0.9 && L.name === 'night', { ...s, now: L.name }); judge(`mission ${id}`, v); auto = false; await ctx.close();
   }
 }
 try {

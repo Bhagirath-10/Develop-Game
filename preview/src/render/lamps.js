@@ -34,8 +34,12 @@ C.lights_fragment_end += `
 if ( lampH.y > 0.0 ) {
   vec3 lpN = ( vec4( normal, 0.0 ) * viewMatrix ).xyz;
   // what stands (people, foes, animals, trunks) a little out of the dark, brightest at its edge: the ground gets none
+  float lpG = 0.8, lpU = 0.5;
+  #ifdef USE_ALPHATEST
+    lpG = 0.35; lpU = 0.25;        // (leaves: less, and greyer)
+  #endif
   float lpS = length( vViewPosition ), lpE = 1.0 - clamp( dot( normal, vViewPosition ) / max( lpS, 0.01 ), 0.0, 1.0 );
-  reflectedLight.directDiffuse += ( mix( vec3( dot( diffuseColor.rgb, vec3( 0.3, 0.6, 0.1 ) ) ), diffuseColor.rgb, 0.5 ) * 0.8 + 0.022 ) * vec3( 0.52, 0.72, 1.0 ) * ( lampH.y * ( 1.0 - abs( lpN.y ) ) * ( 0.42 + 1.5 * lpE * lpE * lpE ) * ( 1.0 - 0.8 * smoothstep( 12.0, 45.0, lpS ) ) );
+  reflectedLight.directDiffuse += ( mix( vec3( dot( diffuseColor.rgb, vec3( 0.3, 0.6, 0.1 ) ) ), diffuseColor.rgb, lpU ) * lpG + 0.022 * lpG ) * vec3( 0.52, 0.72, 1.0 ) * ( lampH.y * ( 1.0 - abs( lpN.y ) ) * ( 0.42 + 1.5 * lpE * lpE * lpE ) * ( 1.0 - 0.8 * smoothstep( 12.0, 45.0, lpS ) ) );
   vec3 lpW = ( vec4( - vViewPosition, 0.0 ) * viewMatrix ).xyz + cameraPosition;
   vec4 lpT = texture2D( lampPic, ( lpW.xz - lampAt.xy ) * lampAt.z + 0.5 );
   if ( lpT.b > 0.012 ) {

@@ -489,7 +489,7 @@ export class Look {
     for (const [k, rt] of this.envs) if (k !== A && k !== B) { rt.dispose(); this.envs.delete(k); }
     if (B === A) this.envMix.free();
     this.scene.environment = (B === A ? ea : this.envMix.mix(ea, eb, m.k)).texture;
-    this.scene.environmentIntensity = t.env;
+    this.scene.environmentIntensity = t.env * (this.T.phone ? 1 : 1 + 0.5 * t.night);        // (the desktop's shadows are real ones: more of the night sky in them)
     // haze, exposure, grade
     const U = this.atmos.uniforms;
     U.get('fogCol').value.setRGB(t.fog[0], t.fog[1], t.fog[2]).multiplyScalar(1.1 + 1.1 * t.lit);
