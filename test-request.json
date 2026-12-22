@@ -1,0 +1,40 @@
+{
+ "preview_run": "50937060077",
+ "tests": [
+  {
+   "name": "approach-phone",
+   "file": "test_approach.mjs",
+   "env": {
+    "APPROACH_PARTS": "phone"
+   }
+  },
+  {
+   "name": "thermal-heat",
+   "file": "test_thermal.mjs",
+   "env": {
+    "THERMAL_ONLY": "heat"
+   }
+  },
+  {
+   "name": "thermal-battery",
+   "file": "test_thermal.mjs",
+   "env": {
+    "THERMAL_ONLY": "battery"
+   }
+  },
+  {
+   "name": "patra-desktop",
+   "file": "test_patra.mjs",
+   "env": {
+    "PATRA_ONLY": "desktop"
+   }
+  },
+  {
+   "name": "patra-phone",
+   "file": "test_patra.mjs",
+   "env": {
+    "PATRA_ONLY": "phone"
+   }
+  }
+ ]
+}
