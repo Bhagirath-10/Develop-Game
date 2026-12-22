@@ -5,6 +5,8 @@ import { UI, NAMES, ITEMS, SKILLS, ORGS } from './text.js';
 import { startCard, renderFail } from './mission_card.js';     // the start card with minutes, the fail card that teaches
 import { NAMES_PLAIN } from './names_plain.js';      // names for ids that read badly
 import { nameHi } from './names_hi.js';
+import { ITEM_NAMES } from './item_names.js';      // what missions give and have carried
+import { ITEM } from './player/words.js';
 import { keyCap, inputMode } from '../ui/padmode.js';
 import { subtitlePages, shortObjective } from './subpages.js';      // a long hint in pages, a long objective's last sentence
 
@@ -55,7 +57,7 @@ export class Hud {
   // (the roster id without its one-letter group, s_ servants, a_ ambient, o_ office, x_ extras: npc_s_old_chamberlain is
   // "Old chamberlain", not "S old chamberlain")
   name(id) { const n = NAMES[id]; return n ? (n[this.lang] ?? n.en) : (NAMES_PLAIN[id] && NAMES_PLAIN[id][this.lang]) || (this.lang === 'hi' && nameHi(id)) || (id || '').replace(/^(?:npc_|p_)(?:[a-z]_)*/, '').replace(/_(?:k|p|ip)$/, '').replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase()); }   // (no name of his own: from the id, in Hindi word by word, names_hi.js)
-  item(id) { const n = ITEMS[id]; return n ? (n[this.lang] ?? n.en) : id; }
+  item(id) { const n = ITEMS[id] || ITEM_NAMES[id] || ITEM[id]; return n ? (n[this.lang] ?? n.en) : id; }
   setLang(l) {
     this.lang = l; document.documentElement.lang = l; this.root.classList.toggle('hi', l === 'hi');
     if (l === 'hi') loadDevanagari();
