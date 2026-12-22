@@ -1,0 +1,258 @@
+{
+ "started": "2026-12-22T20:22:10.010Z",
+ "runs": {
+  "phone": {
+   "checks": [
+    {
+     "name": "page loaded with the land",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "the land meets the built tiles' edges (3 m apart, the step under 0.8 m)",
+     "ok": true,
+     "detail": {
+      "n": 12,
+      "worst": 0.03,
+      "seam": [
+       {
+        "id": "t_09_10",
+        "x": 9.7,
+        "y": 11,
+        "d": 0.01
+       },
+       {
+        "id": "t_09_10",
+        "x": 10,
+        "y": 10.6,
+        "d": 0.01
+       },
+       {
+        "id": "t_07_08",
+        "x": 7.3,
+        "y": 8,
+        "d": -0.01
+       },
+       {
+        "id": "t_07_08",
+        "x": 7,
+        "y": 8.4,
+        "d": -0.03
+       },
+       {
+        "id": "t_08_10",
+        "x": 8.7,
+        "y": 11,
+        "d": -0.01
+       },
+       {
+        "id": "t_08_10",
+        "x": 8,
+        "y": 10.4,
+        "d": 0
+       },
+       {
+        "id": "t_08_08",
+        "x": 8.3,
+        "y": 8,
+        "d": -0.01
+       },
+       {
+        "id": "t_07_09",
+        "x": 7.7,
+        "y": 10,
+        "d": 0
+       }
+      ]
+     }
+    },
+    {
+     "name": "the hero walks off the built tile onto the land",
+     "ok": false,
+     "detail": {
+      "edge": 7,
+      "x": 7.004550434976777,
+      "stops": {
+       "tree": 13
+      },
+      "stuck": true
+     }
+    },
+    {
+     "name": "his feet are on the ground there",
+     "ok": true,
+     "detail": {
+      "y": 5.380151966529938,
+      "ground": 5.380151966529979
+     }
+    },
+    {
+     "name": "the chunks round him are in, the far land too",
+     "ok": true,
+     "detail": {
+      "chunks": 9,
+      "shown": 1,
+      "bySegs": {
+       "32": 1
+      },
+      "tris": 2560,
+      "farTris": 32752,
+      "built": 13,
+      "avgMs": 46,
+      "farMs": 1079,
+      "worker": true,
+      "busy": 0
+     }
+    },
+    {
+     "name": "foot: every side of every built tile can be crossed both ways (nothing at the seam)",
+     "ok": true,
+     "detail": {
+      "stopped": 0,
+      "seam": 0,
+      "why": {},
+      "seamAt": []
+     }
+    },
+    {
+     "name": "horse: every side of every built tile can be crossed both ways (nothing at the seam)",
+     "ok": true,
+     "detail": {
+      "stopped": 0,
+      "seam": 0,
+      "why": {},
+      "seamAt": []
+     }
+    },
+    {
+     "name": "chariot: every side of every built tile can be crossed both ways (nothing at the seam)",
+     "ok": true,
+     "detail": {
+      "stopped": 0,
+      "seam": 0,
+      "why": {},
+      "seamAt": []
+     }
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [
+    {
+     "file": "out/world/phone_walk_off_tile.png",
+     "note": "walked west off the Hastinapura tile onto the land"
+    },
+    {
+     "file": "out/world/phone_aerial_hastinapura.png",
+     "note": "aerial: the land meeting the Hastinapura tiles"
+    },
+    {
+     "file": "out/world/phone_north_himavat.png",
+     "note": "from the hill village, looking north to the Himavat"
+    }
+   ],
+   "perf": {
+    "loadS": 12
+   },
+   "seam": [
+    {
+     "id": "t_09_10",
+     "x": 9.7,
+     "y": 11,
+     "d": 0.01
+    },
+    {
+     "id": "t_09_10",
+     "x": 10,
+     "y": 10.6,
+     "d": 0.01
+    },
+    {
+     "id": "t_07_08",
+     "x": 7.3,
+     "y": 8,
+     "d": -0.01
+    },
+    {
+     "id": "t_07_08",
+     "x": 7,
+     "y": 8.4,
+     "d": -0.03
+    },
+    {
+     "id": "t_08_10",
+     "x": 8.7,
+     "y": 11,
+     "d": -0.01
+    },
+    {
+     "id": "t_08_10",
+     "x": 8,
+     "y": 10.4,
+     "d": 0
+    },
+    {
+     "id": "t_08_08",
+     "x": 8.3,
+     "y": 8,
+     "d": -0.01
+    },
+    {
+     "id": "t_07_09",
+     "x": 7.7,
+     "y": 10,
+     "d": 0
+    },
+    {
+     "id": "t_07_09",
+     "x": 7,
+     "y": 9.4,
+     "d": 0
+    },
+    {
+     "id": "t_09_08",
+     "x": 9.3,
+     "y": 8,
+     "d": -0.02
+    },
+    {
+     "id": "t_09_08",
+     "x": 10,
+     "y": 8.6,
+     "d": -0.02
+    },
+    {
+     "id": "t_09_09",
+     "x": 10,
+     "y": 9.6,
+     "d": 0.01
+    }
+   ],
+   "edges": {
+    "tiles": 0,
+    "lines": 0,
+    "foot": {
+     "stopped": 0,
+     "seam": 0,
+     "why": {},
+     "seamAt": []
+    },
+    "horse": {
+     "stopped": 0,
+     "seam": 0,
+     "why": {},
+     "seamAt": []
+    },
+    "chariot": {
+     "stopped": 0,
+     "seam": 0,
+     "why": {},
+     "seamAt": []
+    }
+   }
+  }
+ },
+ "fatal": "page.evaluate: TypeError: Cannot read properties of undefined (reading 'filter')\n    at eval (eval at <anonymous> (eval at evaluate (:311:30)), <anonymous>:1:33)\n    at eval (eval at evaluate (:311:30), <anonymous>:1:25)\n    at UtilityScript.evaluate (<anonymous>:313:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)\n    at E (/home/runner/work/Develop-Game/Develop-Game/preview/test_world.mjs:51:29)\n    at L (/home/runner/work/Develop-Game/Develop-Game/preview/test_world.mjs:62:24)\n    at run (/home/runner/work/Develop-Game/Develop-Game/preview/test_world.mjs:204:25)\n    at async file:///home/runner/work/Develop-Game/Develop-Game/preview/test_world.mjs:421:34",
+ "passes": 7,
+ "failed": true
+}
