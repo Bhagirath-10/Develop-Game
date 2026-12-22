@@ -355,7 +355,7 @@ class Ring {
   build() {
     const P = this.T.P, r = this.r, c = P.S.toScene([this.at[0], this.at[1], 0], V()), y0 = P.ground(c); if (y0 === null) return;
     const rad = [0, r * 0.4, r * 0.75, r - 0.05, r + 0.16, r + 0.36, r + 0.62], lift = [0.05, 0.05, 0.05, 0.05, 0.19, 0.17, -0.03], n = 40, pos = [], col = [], uv = [], idx = [];
-    const tone = [[1.0, 0.72, 0.52], [1.02, 0.73, 0.52], [0.98, 0.7, 0.5], [0.86, 0.6, 0.43], [1.35, 1.08, 0.82], [1.3, 1.05, 0.8], [0.8, 0.66, 0.52]];
+    const tone = [[1.0, 0.8, 0.62], [1.02, 0.81, 0.62], [0.98, 0.78, 0.6], [0.84, 0.65, 0.5], [1.32, 1.14, 0.92], [1.26, 1.09, 0.88], [0.84, 0.74, 0.62]];
     for (let j = 0; j < rad.length; j++) for (let i = 0; i <= n; i++) {
       const a = (i / n) * Math.PI * 2, x = Math.cos(a) * rad[j], z = Math.sin(a) * rad[j], g = i === n ? null : P.ground(_v.set(c.x + x, 0, c.z + z));
       const y = i === n ? pos[(j * (n + 1)) * 3 + 1] : (g === null ? 0 : g - y0) + lift[j], k = 0.94 + 0.1 * Math.sin(i * 7.3 + j * 3.1);

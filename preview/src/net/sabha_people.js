@@ -76,7 +76,7 @@ const el = (cls, parent) => { const e = document.createElement('div'); e.classNa
 let ropeGeo = null, ropeMat = null, sheathGeo = null, sheathMat = null;
 function scabbards() { if (!sheathGeo) { const m = ['scabbard', 'scabbard_empty'].map(makeWeaponMesh); sheathMat = m[0].material; sheathGeo = m.map((x) => x.geometry); } return sheathGeo; }
 function ropeMesh() {               // three turns of rope round the arms and the chest
-  if (!ropeGeo) { ropeGeo = mergeGeometries([0, 0.075, 0.15].map((y, i) => new THREE.TorusGeometry(0.235, 0.014, 5, 22).rotateX(Math.PI / 2 + (i - 1) * 0.05).scale(1.05, 1, 0.78).translate(0, y, 0))); ropeMat = new THREE.MeshStandardMaterial({ color: 0xa88a58, roughness: 1, name: 'sabha_rope' }); }
+  if (!ropeGeo) { ropeGeo = mergeGeometries([0, 0.075, 0.15].map((y, i) => new THREE.TorusGeometry(0.21, 0.013, 5, 22).rotateX(Math.PI / 2 + (i - 1) * 0.05).scale(1.05, 1, 0.78).translate(0, y, 0))); ropeMat = new THREE.MeshStandardMaterial({ color: 0xa88a58, roughness: 1, name: 'sabha_rope' }); }
   return new THREE.Mesh(ropeGeo, ropeMat);
 }
 // the hero's chariot (mount.js), its banner in the kingdom's colour: one body shape for each kingdom, one pair of wheels
@@ -104,6 +104,13 @@ function dye(rig, cloth) {
   // on a phone a man some steps away is one simple mesh in the first man's colours: his kingdom's cloth stays drawn over it
   if (rig.far) rig.far.hide = rig.far.hide.filter((o) => !near.includes(o));
 }
+
+// k 0 (on his feet) .. 1 (lying): the knees give, he goes over backwards and lies; getting up is the same way back, slower
+function fall(rig, k) {
+  const scale = rig.height / 1.75, give = ease(k / 0.42) * (1 - ease((k - 0.42) / 0.5)), over = ease((k - 0.3) / 0.7), want = blend(BUCKLE, LIE, ease((k - 0.35) / 0.4));
+  return { rx: -(Math.PI / 2) * over, y: -give * 0.42 * scale + over * (0.13 * scale + rig.footY), z: over * 0.45, want: k < 0.2 ? scalePose(want, k / 0.2) : want };
+}
+const fallStep = (k, down, dt) => Math.max(0, Math.min(1, k + (down ? dt / 0.85 : -dt / 1.15)));
 
 // ---------------------------------------------------------------- one body: a player or a bandit
 class Actor {
@@ -178,11 +185,9 @@ class Actor {
     let y = o.seatY || 0, rx = 0, z = o.seat === 'horse' ? -0.12 : o.seat === 'chariot' ? 0.05 : 0;
     if (this.roll > 0) { const k = 1 - this.roll / 0.4, s = Math.sin(k * Math.PI); rx = s * 0.55; y -= s * 0.25; }
     if (this.flinch > 0 && !this.downK) rx -= 0.16 * Math.sin((this.flinch / this.flinchDur) * Math.PI) * this.flinchK;
+    if (o.lunge) z += o.lunge;              // he leans back from the blow, then steps into it
     if (this.kneelK) y -= ease(this.kneelK) * DROP.kneel * scale;
-    if (this.downK) {
-      // the knees give, he goes over backwards and lies; getting up is the same way back, slower
-      const k = this.downK, give = ease(k / 0.42) * (1 - ease((k - 0.42) / 0.5)), over = ease((k - 0.3) / 0.7); rx = -(Math.PI / 2) * over; y += -give * 0.42 * scale + over * (0.13 * scale + rig.footY); z = over * 0.45;
-    }
+    if (this.downK) { const f = fall(rig, this.downK); rx = f.rx; y += f.y; z = f.z; }
     if (this.swim) { rx = this.speed > 0.3 ? 1.15 : 0.25; z = this.speed > 0.3 ? -0.55 : 0; }
     this.body.position.set(0, y, 0); root.position.set(0, -rig.footY, z); root.rotation.set(rx, this.legs, 0);
     if (rig.contact) { if (o.seat || this.swim || this.downK > 0.5) rig.contact.visible = false; else if (!crowd.on) rig.contact.visible = true; }       // (crowd.js shows it by distance on a phone)
@@ -197,12 +202,11 @@ class Actor {
     if (Math.abs(this.look) > 0.02 && !this.downK) turnHead(rig, this.look, 0);
   }
   // the strike's picture now, or null when it is over
-  swing(dt, hold) {
+  swing(dt) {
     const s = this.strike; if (!s) return null;
     const keys = s.move === 'torch' ? TORCH_HIT : MOVES[s.move]; if (!Array.isArray(keys)) { this.strike = null; return null; }
     if (this.P.freeze !== null) return track(keys, this.P.freeze);
-    s.t += dt; const k = s.t / s.dur, back = BACK[s.move] || 0.4;
-    if (hold) return track(keys, Math.min(back, k));
+    s.t += dt; const k = s.t / s.dur;
     if (k >= 1) { this.strike = null; return null; }
     return track(keys, k);
   }
@@ -268,7 +272,16 @@ export class SabhaPeople {
     const seen = new Set();
     for (const [id, buf] of this.net.buf) if (id !== this.net.id) { seen.add(id); this.drawOther(id, buf, dt); }
     for (const id of [...this.avatars.keys()]) if (!seen.has(id)) this.drop(id);
-    this.drawDasyus(dt); this.things.update(dt); this.drawTags(dt);
+    this.drawDasyus(dt); this.things.update(dt); this.drawTags(dt); this.ownFall(dt);
+  }
+  // this player's own hero, beaten: he falls and lies as the others see him (hero.js has posed him already in this frame)
+  ownFall(dt) {
+    const S = this.S, h = S.h, hero = h && h.hero, rig = hero && hero.rig; if (!rig) return; const was = this.ownK || 0, down = S.on && S.me && S.me.st === 'down' && !(h.mount && (h.mount.riding || h.mount.driving)) && !h.moves.swim;
+    const k = (this.ownK = fallStep(was, down, dt)); if (!k) { if (was) { rig.root.position.y = this.ownY; rig.root.position.z = 0; rig.root.rotation.x = 0; } return; }
+    if (!was) this.ownY = rig.root.position.y;
+    const f = fall(rig, k); rig.root.rotation.x = f.rx; rig.root.position.y = this.ownY + f.y; rig.root.position.z = f.z; lay(rig, hero.obj, f.want, null);
+    // what hangs on him and is not a part of his body would stand in the air (hero.js shows it again when he is up)
+    for (const key of ['back', 'shield', 'waist', 'hand']) { const a = h.weapons.attached[key]; if (a) a.mesh.visible = k < 0.12; }
   }
   dropAll() { for (const id of [...this.avatars.keys()]) this.drop(id); }
   clear() {
@@ -319,7 +332,7 @@ export class SabhaPeople {
     a.on = mv ? a.mount : null; if (a.mount) { a.mount.update(a, dt, !!mv); if (!mv && (Math.hypot(a.mount.at[0] - a.pos[0], a.mount.at[1] - a.pos[1]) > 45 || a.mount.leftT > 90)) { a.mount.free(); a.mount = null; } }
     a.seatK = mv ? Math.min(1, a.seatK + dt / 0.45) : 0;
     if (!a.rig) return;
-    const down = s.st === 'down'; a.downK = Math.max(0, Math.min(1, a.downK + (down ? dt / 0.85 : -dt / 1.15))); if (this.freeze !== null && down) a.downK = 1;
+    const down = s.st === 'down'; a.downK = fallStep(a.downK, down, dt); if (this.freeze !== null && down) a.downK = 1;
     const kneel = a.yieldT > 0 && !down && !mv; a.yieldT = Math.max(0, (a.yieldT || 0) - dt); a.kneelK = Math.max(0, Math.min(1, a.kneelK + (kneel ? dt / 0.45 : -dt / 0.6)));
 
     // ---- what is in his hand
@@ -340,7 +353,7 @@ export class SabhaPeople {
 
     // ---- the pose over the clip, the strongest thing first
     let want = null, fast = false; const swing = a.strike && !down ? a.swing(dt) : null;
-    if (a.downK > 0) { want = blend(BUCKLE, LIE, ease((a.downK - 0.35) / 0.4)); if (a.downK < 0.2 && !down) want = scalePose(want, a.downK / 0.2); }
+    if (a.downK > 0) want = fall(a.rig, a.downK).want;
     else if (a.kneelK > 0.05) want = YIELD;
     else if (swing) { want = swing; fast = true; }
     else if (a.flinch > 0) { want = last.bk ? { ...MOVES[W.guard], spine: [0, -0.15, 0] } : scalePose(MOVES.flinch, Math.min(1, a.flinchK + 0.2)); fast = true; }
@@ -380,20 +393,20 @@ export class SabhaPeople {
       case 'miss': case 'dodged': { const by = who(m.by); if (by) this.land(by, m); break; }
       case 'parry': { const by = who(m.by), to = who(m.to); this.sparks(to || by, 26); if (by) { by.strike = null; by.flinchNow(1.2); by.stunT = 0.7; } if (to && to.kingdom) to.hit('cut', 0.45); break; }
       case 'said': { const a = who(m.id), W = R.WORDS[m.w]; if (a && W) { a.say = W[this.S.lang()] || W.en; a.sayT = 3.2; this.gesture(a, m.w); } else if (m.id === me) this.ownGesture(m.w); break; }
+      case 'round': { const a = m.lose && who(m.lose); if (a && /yield/.test(m.why || '')) a.yieldT = 2; break; }
       case 'duel_end': {
         // the one who yields kneels; the winner joins his hands to him
         const a = m.lose && who(m.lose), w = m.win && who(m.win); if (a && /yield/.test(m.why || '')) a.yieldT = 2.4; if (w) this.gesture(w, 'namaste'); break;
       }
-      case 'arrow': if (m.by !== me) { const a = who(m.by); if (a && this.net.venues) { a.looseT = 0.7; this.things.arrowAt(a.chest(_v), m.miss ?? 1); } } break;
-      case 'bound': { const b = who(m.id ?? m.b ?? m.to); if (b) b.boundNow = true; break; }
-      case 'contract_end': for (const d of this.dasyus.values()) d.over = true; break;
+      case 'arrow': if (m.by !== me) { const a = this.avatars.get(m.by); if (a && this.net.venues) { a.looseT = 0.7; this.things.arrowAt(a.chest(_v), m.miss ?? 1); } } break;
       default: break;
     }
   }
   // the blow is felt now: the arm that gives it is at its end
   land(a, m) {
-    let s = a.strike; if (!s) { const W = WEAPONS[m.w] || WEAPONS[a.last && a.last.w] || WEAPONS.sword; if (a.kingdom) this.begin(a, m.kind === 'kick' ? 'kick' : m.kind === 'heavy' ? W.heavy || 'chop' : (W.moves || ['cut'])[0], W); else a.hit(this.blow(a), 0.75); s = a.strike; }
-    if (!s) return; s.t = Math.max(s.t, s.dur * (LAND[s.move] || 0.6) - 0.05); a.wind = false;
+    if (!a.kingdom) return;              // a bandit's blow runs by the server's clock (drawDasyu)
+    let s = a.strike; if (!s) { const W = WEAPONS[m.w] || WEAPONS[a.last && a.last.w] || WEAPONS.sword; this.begin(a, m.kind === 'kick' ? 'kick' : m.kind === 'heavy' ? W.heavy || 'chop' : (W.moves || ['cut'])[0], W); s = a.strike; }
+    if (!s) return; s.t = Math.max(s.t, s.dur * (LAND[s.move] || 0.6) - 0.05);
   }
   sparks(a, n) { if (a) this.things.bits.burst(a.chest(_v), n || 16); }
   ownGesture(w) { const h = this.S.h; if (!h || !HERO_GESTURE[w] || !MOVES[HERO_GESTURE[w]] || this.S.bout || (h.mount && (h.mount.riding || h.mount.driving)) || h.melee.attack || h.melee.blocking) return; h.gesture = { kind: HERO_GESTURE[w], t: 0, dur: GESTURE[w][1] }; }
@@ -427,26 +440,29 @@ export class SabhaPeople {
   inView(a) { _v.copy(a.obj.position); _v.y += 0.5; _v.project(this.S.camera); return _v.z < 1 && Math.abs(_v.x) < 1.15 && Math.abs(_v.y) < 1.2; }
   drawDasyu(d, b, dt, now) {
     const st = b.st, act = b.act || '', down = st === 'down', kneel = st === 'yielded' || st === 'bound';
-    d.downK = Math.max(0, Math.min(1, d.downK + (down ? dt / 0.85 : -dt / 1.15))); d.kneelK = Math.max(0, Math.min(1, d.kneelK + (kneel ? dt / 0.6 : -dt / 0.6))); if (this.freeze !== null) { if (down) d.downK = 1; if (kneel) d.kneelK = 1; }
+    d.downK = fallStep(d.downK, down, dt); d.kneelK = Math.max(0, Math.min(1, d.kneelK + (kneel ? dt / 0.6 : -dt / 0.6))); if (this.freeze !== null) { if (down) d.downK = 1; if (kneel) d.kneelK = 1; }
     // ---- his weapon: in his hand while he fights; thrown down before him when he yields or falls
     const armed = st === 'fight'; d.hold(armed ? d.arms : '');
-    if (!armed && !d.lay && !d.over0) { const m = (d.lay = makeProp(d.arms)); if (m) { m.userData.flame && (m.userData.flame.visible = false); m.position.set(0.55, 0.045, 0.55); m.rotation.set(Math.PI / 2, 0, 0.9); d.obj.add(m); } }
+    if (!armed && !d.lay) { const m = (d.lay = makeProp(d.arms)); if (m) { m.userData.flame && (m.userData.flame.visible = false); m.position.set(0.55, 0.045, 0.55); m.rotation.set(Math.PI / 2, 0, 0.9); d.obj.add(m); } }
     if (armed && d.lay) { d.lay.removeFromParent(); d.lay = null; }
     if ((st === 'bound') !== !!d.rope) { if (d.rope) { d.rope.removeFromParent(); d.rope = null; } else { d.rope = ropeMesh(); d.body.add(d.rope); } }
     if (d.rope) d.rope.position.set(0, 1.15 * d.rig.height / 1.75, 0.075), d.rope.rotation.x = 0.2;
-    // ---- his blow: drawn back while the server says so, then let go
-    d.stunT = Math.max(0, (d.stunT || 0) - dt); d.flinch = Math.max(0, d.flinch - dt); const windS = ((R.BANDITS && R.BANDITS[d.kind]) || {}).windS || 0.6, wind = armed && act === 'wind';
-    if (wind && d.windT !== b.actT) { d.windT = b.actT; const mv = this.blow(d), back = BACK[mv] || 0.4; d.hit(mv, (windS * 0.8) / back); d.wind = true; if (b.actT) d.strike.t = Math.max(0, Math.min(windS * 0.8, (now - b.actT) / 1000)); }
-    if (d.wind && d.strike && !wind) { d.wind = false; const k = Math.min(1, d.strike.t / d.strike.dur); d.strike.dur = 0.62; d.strike.t = Math.max(k, BACK[d.strike.move] || 0.4) * 0.62; }
-    if (b.hitT && b.hitT !== d.hitT) { if (d.hitT !== undefined && now - b.hitT < 700) this.land(d, {}); d.hitT = b.hitT; } else if (d.hitT === undefined) d.hitT = b.hitT || 0;
-    let want = null, fast = false; const swing = armed && d.strike && act !== 'stun' ? d.swing(dt, d.wind) : null;
-    if (d.downK > 0) want = blend(BUCKLE, LIE, ease((d.downK - 0.35) / 0.4));
+    // ---- his blow by the server's clock, not 120 ms behind: drawn back from actT, held, and down at the moment it lands,
+    // so that what the player sees is what his dodge or guard is judged by
+    d.flinch = Math.max(0, d.flinch - dt); d.stunT = Math.max(0, (d.stunT || 0) - dt);
+    const windS = ((R.BANDITS && R.BANDITS[d.kind]) || {}).windS || 0.6;
+    if (armed && act === 'wind' && b.actT && d.windT !== b.actT) { d.windT = b.actT; d.blowOf = { move: this.blow(d), from: b.actT, windS }; d.count = (d.count || 0) + 1; }
+    if (!armed || act === 'stun' || act === 'flee') d.blowOf = null;
+    let swing = null; if (d.blowOf) { const q = d.blowOf, e = (now - q.from) / 1000, at = BACK[q.move] || 0.4, hit = LAND[q.move] || 0.65, go = q.windS - 0.17, u = e < go ? at * ease(e / (go * 0.72)) : e < q.windS ? at + (hit - at) * ((e - go) / 0.17) : hit + (1 - hit) * ((e - q.windS) / 0.42); if (u >= 1) d.blowOf = null; else swing = track(q.move === 'torch' ? TORCH_HIT : MOVES[q.move], this.freeze ?? Math.max(0, u)); d.lunge = e < go ? -0.1 * ease(e / go) : e < q.windS ? 0.3 * ((e - go) / 0.17) : 0.3 * Math.max(0, 1 - (e - q.windS) / 0.42); } else d.lunge = 0;
+    let want = null, fast = false;
+    if (d.downK > 0) want = fall(d.rig, d.downK).want;
     else if (st === 'bound') want = BOUND; else if (d.kneelK > 0.05) want = YIELD;
     else if (act === 'stun' || d.stunT > 0) { const q = Math.sin(d.t * 5) * 0.1; want = { ...STUN, spine: [STUN.spine[0] + q, STUN.spine[1], STUN.spine[2] - q] }; }
-    else if (d.flinch > 0) { want = scalePose(MOVES.flinch, Math.min(1, d.flinchK)); fast = true; } else if (swing) { want = swing; fast = true; }
+    else if (swing) { want = swing; fast = true; } else if (d.flinch > 0) { want = scalePose(MOVES.flinch, Math.min(1, d.flinchK)); fast = true; }
     else if (act === 'flee') want = null; else if (d.arms === 'torch') want = TORCH;
+    else if (d.kind === 'chief' && d.speed < 1.2) want = MOVES.guardStaff;      // a chief guards himself between his blows
     else want = d.speed < 4 ? MOVES[(WEAPONS[d.arms] || WEAPONS.sword).ready] : null;
-    d.draw(dt, { clip: null, want, fast });
+    d.draw(dt, { clip: null, want, fast, lunge: d.lunge });
   }
 
   // ---------------------------------------------------------------- names over heads: quiet, never one on another
