@@ -13,6 +13,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { MeshoptSimplifier } from 'meshoptimizer/simplifier';
 import { gltfLoader } from './gltf.js';
 import { plain } from './render/plain.js';
+import { joinParts, wireJoined } from './render/joined.js';
 import { RQ } from './render/quality.js';
 import { track, skip, crowd, holdBone, unpose } from './render/crowd.js';
 import { timed, span } from './render/perf.js';
@@ -51,7 +52,7 @@ function skinShading(m) {
 // cloth: a soft sheen at grazing angles (cotton and silk), rough; physical material keeps name and colour for recolouring.
 // The phone tier (RQ.phone) keeps the plain standard material: the sheen is a second light model in every pixel.
 function toCloth(m, sheen) {
-  if (RQ.phone || !sheen) {
+  if (RQ.light || !sheen) {
     const c = new THREE.MeshStandardMaterial({
       name: m.name, color: m.color.clone(), map: m.map, normalMap: m.normalMap, roughnessMap: m.roughnessMap, aoMap: m.aoMap,
       roughness: Math.max(0.78, m.roughness ?? 0.9), metalness: 0, side: THREE.DoubleSide,
@@ -170,6 +171,19 @@ function averageColour(m) {
     _avg.set(t.uuid, a);
   }
   return c.multiply(a);
+}
+// the phone: a moustache, beard or hair made of hundreds of loose strands (11 000 triangles, as many as the whole
+// body) with about a fifth of them; the simplifier drops corners only, so the shape and the skin weights stay
+async function fewerStrands(root) {
+  try { await MeshoptSimplifier.ready; } catch { return; }
+  root.traverse((o) => {
+    if (!o.isSkinnedMesh || Array.isArray(o.material) || !o.geometry.index || o.material.map || !/^(moustache|beard|hair)/i.test(o.name)) return;
+    const g = o.geometry, n = g.index.count; if (n < 9000) return;
+    const p = g.attributes.position, F = new Float32Array(p.count * 3);
+    for (let i = 0; i < p.count; i++) { F[i * 3] = p.getX(i); F[i * 3 + 1] = p.getY(i); F[i * 3 + 2] = p.getZ(i); }
+    const keep = /^moustache/i.test(o.name) ? [0.18, 0.04] : [0.35, 0.02];
+    try { const [x] = MeshoptSimplifier.simplify(new Uint32Array(g.index.array), F, 3, Math.floor((n * keep[0]) / 3) * 3, keep[1], []); if (x && x.length >= 3) g.setIndex(new THREE.BufferAttribute(p.count > 65535 ? x : new Uint16Array(x), 1)); } catch { /* keep all */ }
+  });
 }
 async function farBody(root) {
   try { await MeshoptSimplifier.ready; } catch { return null; }
@@ -370,10 +384,12 @@ async function readBody(url, colours) {
   const g = await new Promise((ok, fail) => gltf.load(url, ok, undefined, fail));
   const root = g.scene;
   timed('char_merge', () => { mergeSkinned(root); paint(root, colours || {}); });
+  if (RQ.light) await fewerStrands(root);
   const tf = performance.now();
-  const far = RQ.phone ? await farBody(root) : null;
+  const far = RQ.light ? await farBody(root) : null;
   span('char_far_body', performance.now() - tf);
   if (far) { far.mesh.userData.far = true; for (const o of far.hide) o.userData.farHide = true; }
+  if (RQ.light) joinParts(root);
   root.updateMatrixWorld(true);
   return { root, clips: (g.animations || []).filter((c) => c.tracks.length), far: !!far };
 }
@@ -389,16 +405,18 @@ function copyBody(src) {
     if (m.forceSinglePass) c.forceSinglePass = true;
     mats.set(m, c); return c;
   };
-  let far = null; const hide = [];
+  let far = null; const hide = [], join = [];
   for (const [o, c] of pair) {
-    if (o.isMesh) c.material = Array.isArray(o.material) ? o.material.map(mat) : mat(o.material);
+    if (o.isMesh && !o.userData.joined) c.material = Array.isArray(o.material) ? o.material.map(mat) : mat(o.material);
     if (o.isSkinnedMesh) {
       let s = skel.get(o.skeleton);
       if (!s) { s = new THREE.Skeleton(o.skeleton.bones.map((b) => pair.get(b) || b), o.skeleton.boneInverses); skel.set(o.skeleton, s); }
       c.bind(s, o.bindMatrix);
     }
+    if (o.userData.joined) join.push([o, c]);
     if (o.userData.far) far = c; if (o.userData.farHide) hide.push(c);
   }
+  for (const [o, c] of join) wireJoined(c, o.parts.map((p) => pair.get(p)));
   return { root, far: far ? { mesh: far, hide } : null };
 }
 

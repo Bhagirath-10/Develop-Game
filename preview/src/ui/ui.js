@@ -387,6 +387,7 @@ class Ui {
       ...this.perfRows(),
       ['group', 's_group_controls'],
       ['invert_look', 'toggle'],
+      ['mount_camera', 'choice', [['on', 'mc_on'], ['slow', 'mc_slow'], ['off', 's_off']], 's_mountcam_note'],
       ['touch_button_opacity', 'slider', 20, 100, 5, '%'],
       ['touch_button_scale', 'slider', 75, 150, 5, '%'],
       ['touch_layout', 'button', 's_touch_edit', null, null, null, 's_touch_note'],
@@ -407,7 +408,7 @@ class Ui {
     ];
   }
   static LABEL = { language: 's_language', subtitles: 's_subtitles', subtitle_size: 's_sub_size', subtitle_bg_opacity: 's_sub_bg', speaker_names: 's_speaker', quality: 's_quality',
-    hud_scale: 's_hud', camera_shake: 's_shake', invert_look: 's_invert', touch_button_opacity: 's_touch_op', touch_button_scale: 's_touch_scale', hud_mode: 's_hud_mode', guidance: 's_guidance', touch_layout: 's_touch_layout',
+    hud_scale: 's_hud', camera_shake: 's_shake', invert_look: 's_invert', mount_camera: 's_mountcam', touch_button_opacity: 's_touch_op', touch_button_scale: 's_touch_scale', hud_mode: 's_hud_mode', guidance: 's_guidance', touch_layout: 's_touch_layout',
     master_volume: 's_master', music: 's_music_on', music_volume: 's_music', sfx_volume: 's_sfx', ambience_volume: 's_ambience', difficulty: 's_difficulty', show_perf: 's_perf',
     aim_assist: 's_aim', big_text: 's_big_text', reduce_motion: 's_calm', color_marks: 's_marks', hold_to_toggle: 's_taps' };
   buildSettings(body, res) {
@@ -468,7 +469,7 @@ class Ui {
       const l = pickLanguage(s, this.P);
       if (l !== this.lang) { this.lang = l; setPadLang(l); document.documentElement.lang = l; if (this.game) this.game.hud.setLang(l); if (!quiet) { const f = this.focusedKey(); this.render(); this.refocus(f); } }
     } else if (key === 'quality') { this.applyQuality(false); if (!quiet) { const f = this.focusedKey(); this.render(); this.refocus(f); } }
-    else if (key === 'invert_look' || key === 'camera_shake') this.applyTune();
+    else if (key === 'invert_look' || key === 'camera_shake' || key === 'mount_camera') this.applyTune();
     else if (key === 'reduce_motion') { this.applyTune(); applyCss(s); }
     else if (key === 'show_perf') this.applyPerf();
     else if (key === 'music' || /_volume$/.test(key)) audio.setVolumes(s);
@@ -481,7 +482,7 @@ class Ui {
   }
   focusedKey() { const f = this.layer.querySelector('[data-f].focus'); return f && f.dataset.ui; }
   refocus(id) { const f = id && this.layer.querySelector(`[data-ui="${id}"]`); if (f) this.focusEl(f); }
-  applyTune() { const calm = this.settings.reduce_motion ? 0 : 1; this.c.tune.invertY = !!this.settings.invert_look; this.c.tune.shake = (this.settings.camera_shake / 100) * calm; this.c.tune.motion = calm; }
+  applyTune() { const calm = this.settings.reduce_motion ? 0 : 1; this.c.tune.invertY = !!this.settings.invert_look; this.c.tune.swing = { slow: 0.35, off: 0 }[this.settings.mount_camera] ?? 1; this.c.tune.shake = (this.settings.camera_shake / 100) * calm; this.c.tune.motion = calm; }
   // the performance readout (src/ui/perf.js): FPS, frame time, tier, drawing size, draws, GPU, load times
   perfRows() { return [['show_perf', 'toggle', null, null, null, null, 's_perf_note']]; }
   applyPerf() { if (this.c.showPerf) this.c.showPerf(!!this.settings.show_perf || this.P.get('perf') === '1'); }
@@ -1212,7 +1213,6 @@ class Ui {
       openingPlan: () => ({ cold: COLD_OPEN.map((L) => lineSeconds(u.tx(L))), cards: 0.7 + 1.4 + 0.45 + TITLE_S + 0.45, intro: INTRO.map((L) => lineSeconds(u.tx(L))), loading: 0.4 + 0.4, fight: FIGHT.maxS - 5 }),
       // the cold open's fight: its state, and the end of it (as holding Skip does)
       fight: () => u.cold.fight.state(), fightResult: () => u.fightResult || null, skipFight: () => { if (u.cold.fight.on) u.cold.fight.finish('skipped'); return true; },
-      saveTo: (slot) => u.saveTo(slot), loadSlot: (slot) => u.loadSlot(slot),      // the market test (test_economy.mjs): a save and its load
       _quit: () => u.quitToTitle(),        // (test_realplay.mjs: when the pause menu cannot be reached)
       skipToPlay: () => { u.introToken = null; u.stack = []; u.closeMap(); u.showLoading(false); u.setMode('play'); u.fade.classList.remove('on'); },
     };
