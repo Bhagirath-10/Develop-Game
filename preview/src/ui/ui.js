@@ -220,12 +220,18 @@ class Ui {
     v.innerHTML = `<div class="t-vig"></div><div class="t-mid">${wheelSvg('t-wheel')}<h1 class="t-name" data-ui="title">RATHAYUGA</h1>` +
       `<div class="t-rule"><i></i><b></b><i></i></div><div class="t-sub">${esc(this.t('subtitle'))}</div></div>` +
       `<div class="t-press">${esc(press)}</div><div class="t-endings" data-ui="title_endings">${esc(this.t('endings_found'))} <b>${foundEndings().length} / 4</b></div><div class="t-foot">${esc(this.t('preview_note'))}</div>`;
-    v.addEventListener('pointerdown', (e) => { e.preventDefault(); this.device = e.pointerType === 'touch' ? 'touch' : this.device === 'pad' ? 'pad' : 'kb'; this.toMenu(); });
+    // the menu opens when the finger goes up (data-tap: tap.js clicks it and drops the browser's own click of that touch):
+    // opened on the press, the rest of the same tap pressed whatever the menu had under the finger
+    v.dataset.tap = '1';
+    v.addEventListener('pointerdown', (e) => { this.device = e.pointerType === 'touch' ? 'touch' : this.device === 'pad' ? 'pad' : 'kb'; });
+    v.addEventListener('click', () => { this.toMenu(); if (this.device === 'touch') this.shieldTaps(400); });
     const go = titleContinue(this, v);   // a save: Continue first and focused, then Menu
     this.prof.chip(v);                   // who is playing: tap to switch
     return { el: v, group: go ? 'title' : null };
   }
   toMenu() { audio.ui('confirm'); this.stack = ['main']; this.setMode('menu'); }
+  // a second quick tap of an impatient thumb lands on nothing (the menu was just built under it)
+  shieldTaps(ms) { const d = el('div', 'ui-shield', this.root); d.style.cssText = 'position:absolute;inset:0;z-index:50;pointer-events:auto'; setTimeout(() => d.remove(), ms); }
 
   // ---------------------------------------------------------------- main menu and its screens
   renderMenuStack() {
