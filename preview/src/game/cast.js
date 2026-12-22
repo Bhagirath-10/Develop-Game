@@ -75,7 +75,7 @@ export function pickBody(part, key, near = new Map(), here = null) {
 export function castFor(g, req, spec, at) {
   if (!T.on) return spec;
   const id = String(req.npcId || '').replace(/^npc_/, '');
-  if (T.named.has(id) && T.built.has(id)) return { char: id };
+  if ((T.named.has(id) || T.bodies.has(id)) && T.built.has(id)) return { char: id };
   if (T.named.has(id) && spec && spec.char === id) {              // a person of the epic who was not built: his like, marked a stand-in
     const c = T.named.get(id); const b = pickBody({ text: `${c.style || ''}_${id}`, sex: c.sex || 'male', age: ageOf(c.age || 30), royal: false }, id);
     return b ? { char: id, fallback: { char: b.id } } : spec;
