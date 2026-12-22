@@ -332,6 +332,7 @@ export class MissionWorld {
     this.putHero(at, yaw, side);
     [...led, ...along].forEach((n, i) => this.moveThing(n, g.onGround(at.clone().addScaledVector(back, -6 + 1.6 * Math.ceil(i / 2)).addScaledVector(side, (i % 2 ? 1 : -1) * 1.5 * Math.ceil(i / 2)))));
     const l = g.locs.get(k.id); if (l && l.name) g.hud.toast(say(g.hud.lang, 'near_place', { p: g.hud.lang === 'hi' ? l.name.hi || l.name.en : l.name.en }), 3);
+    const talk = this.ctx.runner.dialogue; if (talk.current && talk.paused) g.bus.emit('SkipConversation', {});      // its speaker stayed behind
     this.dim(built ? km : null);
     g.hub.log(`road of ${k.d.id} cut: ${Math.round(flat(was).distanceTo(flat(at)))} m, on to ${k.id} from ${k.m} m`);
   }

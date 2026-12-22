@@ -69,11 +69,14 @@
       "id": "carry",
       "on_enter": [
         { "do": "spawn_npc", "id": "drona", "npc": "npc_drona", "model": "guru", "location": "loc_hastina_steps" },
-        { "do": "spawn_npc", "id": "ashvatthama", "npc": "npc_ashvatthama", "model": "prince", "location": "loc_school_of_arms" },
-        { "do": "spawn_npc", "id": "duryodhana", "npc": "npc_duryodhana", "model": "prince", "location": "loc_school_of_arms" },
-        { "do": "spawn_npc", "id": "bhima", "npc": "npc_bhima", "model": "prince", "location": "loc_school_of_arms" },
-        { "do": "spawn_npc", "id": "arjuna", "npc": "npc_arjuna", "model": "prince", "location": "loc_school_of_arms" },
-        { "do": "set_npc_task", "id": "ashvatthama", "task": "walk_to", "location": "loc_hastina_steps" },
+        { "do": "spawn_npc", "id": "ashvatthama", "npc": "npc_ashvatthama", "model": "prince", "location": "loc_school_kitchen" },
+        { "do": "spawn_npc", "id": "duryodhana", "npc": "npc_duryodhana", "model": "prince", "location": "loc_school_kitchen" },
+        { "do": "spawn_npc", "id": "bhima", "npc": "npc_bhima", "model": "prince", "location": "loc_school_kitchen" },
+        { "do": "spawn_npc", "id": "arjuna", "npc": "npc_arjuna", "model": "prince", "location": "loc_school_kitchen" },
+        { "do": "set_npc_task", "id": "ashvatthama", "task": "follow_player" },
+        { "do": "set_npc_task", "id": "duryodhana", "task": "follow_player" },
+        { "do": "set_npc_task", "id": "bhima", "task": "follow_player" },
+        { "do": "set_npc_task", "id": "arjuna", "task": "follow_player" },
         { "do": "play_dialogue", "conversation": "c_walk" }
       ],
       "objectives": [
@@ -91,6 +94,10 @@
       "on_enter": [
         { "do": "spawn_npc", "id": "bathers", "npc": "npc_a_bather", "model": "townsman", "location": "loc_hastina_steps" },
         { "do": "set_npc_task", "id": "drona", "task": "pray_at_fire" },
+        { "do": "set_npc_task", "id": "ashvatthama", "task": "idle" },
+        { "do": "set_npc_task", "id": "duryodhana", "task": "idle" },
+        { "do": "set_npc_task", "id": "bhima", "task": "idle" },
+        { "do": "set_npc_task", "id": "arjuna", "task": "idle" },
         { "do": "show_hint", "text": { "key": "hint.ch01r.wait", "en": "Wait on the steps. Eyes down.", "hi": "घाट पर रुकिए। आँखें नीची।" } }
       ],
       "objectives": [
