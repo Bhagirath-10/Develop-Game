@@ -321,6 +321,8 @@ async function offeredNow(P, label, maxS = 40) {
 }
 // walk into its circle: the offer (Start), then E as a player starts it
 async function startNext(P, s, label) {
+  // (off a horse or a chariot first: the mount keeps its rider where it stands, so a jump would be undone)
+  await P.E(() => { const m = window.__preview.hero && window.__preview.hero._h && window.__preview.hero._h.mount; if (m) { if (m.riding) m.dismount(true); if (m.driving) m.leaveChariot(); } });
   await P.E((p) => window.__preview.game.teleport(p, 0.5), s.place);
   let o = await P.st();
   for (let t = 0; t < 12 && o.offered !== s.next && o.runner === 'idle'; t++) { await P.tick(0.5); await P.frames(1); o = await P.st(); }
