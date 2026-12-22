@@ -82,5 +82,25 @@ for f in sorted(os.listdir(W)):
     loose = [u for u in uses if not u.startswith('./') and not re.fullmatch(r'[\w.-]+/[\w./-]+@[0-9a-f]{40}  # v\d+(\.\d+)+', u)]
     check(not loose, 'workflow %s: outside actions pinned to a commit%s' % (f, ': ' + ', '.join(loose) if loose else ''))
 
+# 8. the app's pack list (ContentPacks.java, run on this machine's Java): addresses over https only, plain http only from this machine itself
+JAVA = [os.path.join(REPO, 'android', f) for f in ('app/src/main/java/com/rathayuga/preview/ContentPacks.java', 'test/ContentPacksRun.java')]
+urls = {'https': 'https://github.com/o/r/releases/download/x/a.zip', 'local': 'http://127.0.0.1:8080/a.zip',                  # taken
+        'plain': 'http://github.com/a.zip', 'looks1': 'http://127.0.0.1.example.com/a.zip', 'looks2': 'http://127.0.0.1@example.com/a.zip',
+        'looks3': 'http://127.0.0.1:80@example.com/a.zip', 'noslash': 'httpsx.example.com/a.zip', 'ftp': 'ftp://example.com/a.zip', 'file': 'file:///a.zip'}
+with tempfile.TemporaryDirectory() as tmp:
+    try:
+        r = subprocess.run(['javac', '-nowarn', '-d', tmp] + JAVA, capture_output=True, text=True); err = r.stderr[-400:] if r.returncode else ''
+    except FileNotFoundError: err = 'javac not found (needs a JDK 17)'
+    check(not err, 'pack list: the downloader compiles' + (': ' + err if err else ''))
+    if not err:
+        with open(os.path.join(tmp, 'content.txt'), 'w') as f:
+            f.write('# id\tbytes\tsha256\turl\n' + ''.join('%s\t1\t%s\t%s\n' % (k, 'a' * 64, u) for k, u in urls.items()))
+        # no "online" file, so it asks no address: the first line it prints is the list it took
+        p = subprocess.Popen(['java', '-cp', tmp, 'ContentPacksRun', os.path.join(tmp, 'content.txt'), os.path.join(tmp, 'files'), os.path.join(tmp, 'online')],
+                             stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+        line = p.stdout.readline(); p.kill(); p.wait()
+        took = re.findall(r'"id":"(\w+)"', line)
+        check(took == ['https', 'local'], 'pack list: plain http is refused (taken: %s)' % (', '.join(took) or 'none: ' + line[:200]))
+
 print('\n%d checks failed' % len(fails) if fails else '\nall checks passed')
 sys.exit(1 if fails else 0)
