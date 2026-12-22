@@ -1,0 +1,59 @@
+{
+ "preview_run": "51016396781",
+ "tests": [
+  {
+   "name": "solid-rules-detector-grooms-town-fol",
+   "file": "test_solid.mjs",
+   "env": {
+    "SOLID_PARTS": "rules,detector,grooms,town,follow,labels"
+   }
+  },
+  {
+   "name": "solid-brawl-mount-hero-place-cost",
+   "file": "test_solid.mjs",
+   "env": {
+    "SOLID_PARTS": "brawl,mount,hero,place,cost"
+   }
+  },
+  {
+   "name": "solid-missions-1-2-60-1",
+   "file": "test_solid.mjs",
+   "env": {
+    "SOLID_PARTS": "missions",
+    "SOLID_SHARD": "1/2",
+    "SOLID_MISSION_S": "60",
+    "SOLID_SHOTS": "1"
+   }
+  },
+  {
+   "name": "solid-missions-2-2-60-1",
+   "file": "test_solid.mjs",
+   "env": {
+    "SOLID_PARTS": "missions",
+    "SOLID_SHARD": "2/2",
+    "SOLID_MISSION_S": "60",
+    "SOLID_SHOTS": "1"
+   }
+  },
+  {
+   "name": "mission",
+   "file": "test_mission.mjs",
+   "env": {}
+  },
+  {
+   "name": "roamfix",
+   "file": "test_roamfix.mjs",
+   "env": {}
+  },
+  {
+   "name": "heat",
+   "file": "test_heat.mjs",
+   "env": {}
+  },
+  {
+   "name": "crowd",
+   "file": "test_crowd.mjs",
+   "env": {}
+  }
+ ]
+}

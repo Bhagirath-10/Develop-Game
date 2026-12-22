@@ -3,6 +3,7 @@
 // Layout after doc 11 C1 (objective and subtitles bottom centre, prompts bottom right) in our own look.
 import { UI, NAMES, ITEMS, SKILLS, ORGS } from './text.js';
 import { startCard, renderFail } from './mission_card.js';     // the start card with minutes, the fail card that teaches
+import { NAMES_PLAIN } from './names_plain.js';      // names for ids that read badly
 import { nameHi } from './names_hi.js';
 import { keyCap, inputMode } from '../ui/padmode.js';
 import { subtitlePages, shortObjective } from './subpages.js';      // a long hint in pages, a long objective's last sentence
@@ -53,7 +54,7 @@ export class Hud {
   t(k) { return (UI[this.lang] && UI[this.lang][k]) || UI.en[k] || k; }
   // (the roster id without its one-letter group, s_ servants, a_ ambient, o_ office, x_ extras: npc_s_old_chamberlain is
   // "Old chamberlain", not "S old chamberlain")
-  name(id) { const n = NAMES[id]; return n ? (n[this.lang] ?? n.en) : (this.lang === 'hi' && nameHi(id)) || (id || '').replace(/^(?:npc_|p_)(?:[a-z]_)*/, '').replace(/_(?:k|p|ip)$/, '').replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase()); }   // (no name of his own: from the id, in Hindi word by word, names_hi.js)
+  name(id) { const n = NAMES[id]; return n ? (n[this.lang] ?? n.en) : (NAMES_PLAIN[id] && NAMES_PLAIN[id][this.lang]) || (this.lang === 'hi' && nameHi(id)) || (id || '').replace(/^(?:npc_|p_)(?:[a-z]_)*/, '').replace(/_(?:k|p|ip)$/, '').replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase()); }   // (no name of his own: from the id, in Hindi word by word, names_hi.js)
   item(id) { const n = ITEMS[id]; return n ? (n[this.lang] ?? n.en) : id; }
   setLang(l) {
     this.lang = l; document.documentElement.lang = l; this.root.classList.toggle('hi', l === 'hi');
@@ -70,7 +71,7 @@ export class Hud {
     this.objBox.classList.toggle('on', !!text);
     if (text) { this.objBox.classList.remove('new'); void this.objBox.offsetWidth; this.objBox.classList.add('new'); }
   }
-  objectiveDistance(m) { const d = this.objBox.querySelector('.d'); if (d) d.textContent = m == null ? '' : ` · ${Math.round(m)} ${this.t('m')}`; }
+  objectiveDistance(m) { const d = this.objBox.querySelector('.d'); if (d) d.textContent = m == null ? '' : ` · ${Math.round(m)}\u00a0${this.t('m')}`; }
   showSubtitle(speaker, text, secs, info) {
     this.render.sub = speaker === null && text == null ? null : { speaker, text, info };
     if (!this.render.sub) { this.subBox.classList.remove('on'); this.subBox.innerHTML = ''; return; }
@@ -103,6 +104,8 @@ export class Hud {
     this.warnBox.innerHTML = text ? `${esc(text)}${left > 0 ? ` <b>${Math.ceil(left)}</b>` : ''}` : '';
     this.lastWarning = text || null;
   }
+  // the one he follows or walks with is getting away (mission.js TargetReachesPlace): the seconds left, or null: close again
+  farWarning(left) { this.showWarning(left === null ? null : this.lang === 'hi' ? 'दूर हो रहे हैं! पास जाएँ' : 'Too far! Get closer', left || 0); }
   // one toast at a time, short: a new one takes the old one's place (they never stack)
   holdFeed(item) {
     (this._held = this._held || []).push(item);
@@ -246,20 +249,23 @@ export class Hud {
     this.nextBox.innerHTML = text ? `<i>${esc(letter || '!')}</i><span class="t">${esc(text)}</span><span class="d"></span>` : '';
     this.nextBox.classList.toggle('on', !!text);
   }
-  nextDistance(m) { const d = this.nextBox.querySelector('.d'); if (d) { const t = m == null ? '' : m >= 1000 ? ` · ${(m / 1000).toFixed(1)} km` : ` · ${Math.round(m)} ${this.t('m')}`; if (d.textContent !== t) d.textContent = t; } }
+  nextDistance(m) { const d = this.nextBox.querySelector('.d'); if (d) { const t = m == null ? '' : m >= 1000 ? ` · ${(m / 1000).toFixed(1)}\u00a0km` : ` · ${Math.round(m)}\u00a0${this.t('m')}`; if (d.textContent !== t) d.textContent = t; } }
   // a new story mission on the map: a short card with its first lines
   teaser(info) {
     clearTimeout(this._teaserT);
+    // (the new chapter's title first, then the new mission's card: both lay on the middle of the screen)
+    if (this.chapterBox.classList.contains('on')) { this._teaserT = setTimeout(() => { if (!this.render.objective) this.teaser(info); }, 400); return; }
     this.teaserBox.innerHTML = `<small>${esc(info.head)}</small><b>${esc(info.title)}</b><p>${esc(info.line)}</p><em><i>${esc(info.letter || '!')}</i>${esc(info.where)}</em>`;
     this.teaserBox.classList.remove('on'); void this.teaserBox.offsetWidth; this.teaserBox.classList.add('on');
     this._teaserT = setTimeout(() => this.teaserBox.classList.remove('on'), (info.secs || 9) * 1000);
-    this.lastTeaser = info.title;
+    this.lastTeaser = info.title; this._teaserInfo = info;
   }
   // a new chapter: its number, name, book of the epic and what happens in it
   chapterCard(info) {
     clearTimeout(this._chapT);
     this.chapterBox.innerHTML = `<small>${esc(this.t('chapter'))} ${info.n}</small><h1>${esc(info.title)}</h1><p>${esc(info.parva)}</p><em>${esc(info.event)}</em>`;
     this.chapterBox.classList.remove('on'); void this.chapterBox.offsetWidth; this.chapterBox.classList.add('on');
+    if (this.teaserBox.classList.contains('on')) { this.teaserBox.classList.remove('on'); this.teaser(this._teaserInfo); }       // one up already: again after the title
     this._chapT = setTimeout(() => this.chapterBox.classList.remove('on'), (info.secs || 7) * 1000);
   }
 }
