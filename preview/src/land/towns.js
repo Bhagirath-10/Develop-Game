@@ -65,10 +65,16 @@ const geo = (k) => { if (!GEO) GEO = {}; return GEO[k] || (GEO[k] = PIECES[k]())
 
 // ---------------------------------------------------------------- a place's layout (metres east, north of its middle)
 // items: { k: piece, x, y, rot, w, h, d } ; solids: { x, y, hw, hd, rot } (boxes the hero bumps into)
-export function layout(s, chapter = 1) {
+// spots: [x, y] km of the places missions use (locations.json): no house, hut or stall stands on one (9 m round it)
+export function layout(s, chapter = 1, spots = []) {
   const R = (i) => hash2(Math.round(s.x * 997) + i * 13, Math.round(s.y * 991) - i * 7, 77);
   const items = [], solids = [], streets = [];
-  const add = (k, x, y, rot, w, h, d, solid = true) => { items.push({ k, x, y, rot, w, h, d }); if (solid) solids.push({ x, y, hw: w / 2 + 0.15, hd: d / 2 + 0.15, rot }); };
+  const near = spots.filter((p) => Math.abs(p[0] - s.x) < s.size + 0.2 && Math.abs(p[1] - s.y) < s.size + 0.2).map((p) => [(p[0] - s.x) * 1000, (p[1] - s.y) * 1000]);
+  const KEEP = new Set(['wall', 'tower', 'post', 'well', 'altar', 'banner']);
+  const add = (k, x, y, rot, w, h, d, solid = true) => {
+    if (!KEEP.has(k) && near.some(([px, py]) => Math.hypot(px - x, py - y) < Math.max(w, d) / 2 + 9)) return;
+    items.push({ k, x, y, rot, w, h, d }); if (solid) solids.push({ x, y, hw: w / 2 + 0.15, hd: d / 2 + 0.15, rot });
+  };
   const Rm = s.size * 500;
   if (s.walled) {
     const S = s.wallS * 1000, gate = 7, cap = s.kind === 'capital' || s.kind === 'city';
@@ -190,7 +196,7 @@ export class LandTowns {
     this.t = 0;
     this.boats = null;
   }
-  lay(s) { const k = s.id + ':' + (s.kind === 'war_camp' ? (this.chapter() >= 13 ? 1 : 0) : 0); let l = this.cache.get(k); if (!l) { l = layout(s, this.chapter()); this.cache.set(k, l); } return l; }
+  lay(s) { const k = s.id + ':' + (s.kind === 'war_camp' ? (this.chapter() >= 13 ? 1 : 0) : 0); let l = this.cache.get(k); if (!l) { l = layout(s, this.chapter(), this.spec.spots); this.cache.set(k, l); } return l; }
   // every few frames: places within reach made (one a frame), those far off taken away
   update(km) {
     const O = this.world.origin;

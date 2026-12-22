@@ -132,6 +132,18 @@ export class LandRoads {
   route(a, b) {
     const straight = Math.hypot(b.x - a.x, b.y - a.y);
     if (straight < 0.45) return null;
+    // the same way mark and the hero still on the last route: that route from where he is (no new search)
+    const last = this.last;
+    if (last && Math.hypot(last.b.x - b.x, last.b.y - b.y) < 0.01) {
+      let bi = -1, bd = 0.15;
+      for (let i = 0; i < last.path.length; i++) { const d = Math.hypot(last.path[i].x - a.x, last.path[i].y - a.y); if (d < bd) { bd = d; bi = i; } }
+      if (bi >= 0) return [{ x: a.x, y: a.y }, ...last.path.slice(bi + 1)];
+    }
+    const r = this.search(a, b, straight);
+    this.last = r ? { b: { x: b.x, y: b.y }, path: r.slice(1) } : null;
+    return r;
+  }
+  search(a, b, straight) {
     if (!this.graph) this.buildGraph();
     const G = this.graph, OFF = 1.6;
     let starts = this.nodesNear(a.x, a.y, 1.5), ends = this.nodesNear(b.x, b.y, 1.5);

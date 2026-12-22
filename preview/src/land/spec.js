@@ -99,7 +99,7 @@ export function outerBiome(cx, cy) {
 // ---------------------------------------------------------------- the plan
 // regions: game/world/regions.json; locs: game/world/locations.json (optional: its fords)
 export function makeSpec(regions, locs) {
-  const spec = { domain: DOMAIN, heart: HEART, rivers: [], roads: [], settlements: [], pois: [], fords: [], ferries: [], biome: new Map() };
+  const spec = { domain: DOMAIN, heart: HEART, rivers: [], roads: [], settlements: [], pois: [], fords: [], ferries: [], spots: [], biome: new Map() };
   // biomes of the heartland squares
   for (const t of regions.tiles || []) if (t.map === 'heartland') spec.biome.set(t.x + ',' + t.y, t.biome);
   spec.biomeAt = (ix, iy) => spec.biome.get(ix + ',' + iy) || outerAt(ix, iy);
@@ -230,6 +230,10 @@ export function makeSpec(regions, locs) {
       if (!base) return null; const o = Array.isArray(l.offset_m) ? l.offset_m : [0, 0];
       return [base[0] + (o[0] || 0) / 1000, base[1] + (o[1] || 0) / 1000];
     };
+    // every place of the missions and the world (a town's houses keep off them: towns.js)
+    spec.spots = [];
+    for (const l of locs.locations) { const p = pos(l); if (p) spec.spots.push(p); }
+    for (const p of spec.pois) spec.spots.push([p.x, p.y]);
     for (const l of locs.locations) if (l.kind === 'ford') {
       const p = pos(l); if (!p) continue; const [d, w] = riverDist(p[0], p[1]);
       if (d < 0.2 && w * 2000 < 300 && !spec.fords.some((f) => Math.hypot(f.x - p[0], f.y - p[1]) < 0.1)) spec.fords.push({ x: p[0], y: p[1], r: w + 0.03, river: null, road: null, loc: l.id, w: w * 2000 });

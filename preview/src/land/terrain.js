@@ -50,20 +50,26 @@ export class LandWorker {
 // ---------------------------------------------------------------- the ground's look
 // the built tiles' ground (materials.js groundMaterial: a sand photo, the slow patches and grain of render/terrain.js)
 // with the land's own: fields of other crops in plots (ploughed furrows, bunds between them), darker under the trees
-function landMaterial() {
+// far: the low mesh of the whole land.  On the phone (its haze closes at the view distance, render/phone.js) only its
+// high ground is drawn, through a thinner haze by height: the Himavat stands over the haze as from the plain.
+function landMaterial(far = false) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.97, metalness: 0 });
   const sand = photoTexture('sand');
   m.onBeforeCompile = (sh) => {
     sh.uniforms.landPhoto = { value: sand };
     sh.uniforms.uLandOrigin = GROUND_U.uOrigin;
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute vec4 aux;\nvarying vec4 vAux;\nvarying vec2 vLandAbs;\nuniform vec2 uLandOrigin;')
-      .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n{ vec4 lw = modelMatrix * vec4(transformed, 1.0); vLandAbs = vec2(lw.x, -lw.z) + uLandOrigin; vAux = aux; }');
+      .replace('#include <common>', '#include <common>\nattribute vec4 aux;\nvarying vec4 vAux;\nvarying vec2 vLandAbs;\nvarying float vLandH;\nuniform vec2 uLandOrigin;')
+      .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n{ vec4 lw = modelMatrix * vec4(transformed, 1.0); vLandAbs = vec2(lw.x, -lw.z) + uLandOrigin; vAux = aux; vLandH = lw.y; }');
+    if (far) sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', THREE.ShaderChunk.opaque_fragment).replace('outgoingLight = phHazeApply( outgoingLight, vFogDir );',
+      `if ( vLandH < 230.0 ) discard;
+      outgoingLight = mix( outgoingLight, phScatter( normalize( vFogDir ) ), clamp( 0.9 - 0.5 * smoothstep( 250.0, 3000.0, vLandH ), 0.0, 1.0 ) );`);
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>
         uniform sampler2D landPhoto;
         varying vec4 vAux;
         varying vec2 vLandAbs;
+        varying float vLandH;
         float lHash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       {
@@ -92,7 +98,7 @@ function landMaterial() {
         }
       }`);
   };
-  m.customProgramCacheKey = () => 'land-ground';
+  m.customProgramCacheKey = () => (far ? 'land-ground-far' : 'land-ground');
   addGroundDetail(m, { layer: 'base' });
   m.name = 'land_ground';
   return m;
@@ -105,7 +111,7 @@ export class LandTerrain {
   constructor(o) {
     Object.assign(this, { world: o.world, fn: o.fn, worker: o.worker, phone: !!o.phone });
     this.group = new THREE.Group(); this.group.name = 'land'; o.scene.add(this.group);
-    this.mat = landMaterial();
+    this.mat = landMaterial(); this.farMat = landMaterial(true);
     this.chunks = new Map();             // "x,y" -> { x, y, segs, mesh, data, want, busy }
     this.R = this.phone ? 1 : 3;         // rings of chunks round the hero
     this.onTrees = o.onTrees || null;
@@ -129,7 +135,7 @@ export class LandTerrain {
     const r = await this.worker.run({ type: 'chunk', x0: D.x0, y0: D.y0, size, segs, skirt: 0 });
     const g = this.geometry(r.chunk, false);
     if (this.far) { this.group.remove(this.far); this.far.geometry.dispose(); }
-    this.far = new THREE.Mesh(g, this.mat); this.far.name = 'land_far'; this.far.receiveShadow = false; this.far.frustumCulled = false;
+    this.far = new THREE.Mesh(g, this.farMat); this.far.name = 'land_far'; this.far.renderOrder = 1; this.far.receiveShadow = false; this.far.frustumCulled = false;
     this.far.userData = { x0: D.x0, y0: D.y0, segs, cell: size / segs, fullIndex: g.index.array };
     this.group.add(this.far);
     this.stats.far = Math.round(performance.now() - t0);
