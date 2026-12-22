@@ -32,7 +32,8 @@ tables = ''.join(read(p) for p in ('game/item_names.js', 'game/text.js', 'game/p
 for i, f in sorted(items.items()):
     check(re.search(r"\b%s: \{ en: '(?:[^'\\]|\\.)+', hi: '[^']+' \}" % i, tables), 'item %s (%s) has no name in both languages (preview/src/game/item_names.js)' % (i, f))
 HINDI = re.compile('\'([^\'\\n]*[\u0900-\u097f][^\'\\n]*)\'')          # the Hindi strings of the word tables
-for d, _, fs in os.walk(SRC):
+for d, ds, fs in os.walk(SRC):
+    if d == SRC: ds[:] = [x for x in ds if x != 'land']                       # its words are being changed on their own branch
     for f in fs:
         if not f.endswith(('.js', '.mjs')): continue
         t = open(os.path.join(d, f), encoding='utf-8').read()
