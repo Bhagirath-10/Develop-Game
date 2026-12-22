@@ -133,6 +133,8 @@ export function startServer(opts = {}) {
       if (m.t === 'rejoin') return rejoin(c, m);
       return reply(c, { t: 'no', ref: m.t.slice(0, 16), why: 'no_room' });
     }
+    // a page that slept speaks again: back in his place
+    if (c.quiet) { c.quiet = false; if (!c.room.rejoin(c.pid, crypto.randomBytes(18).toString('base64url'))) return c.ws.close(1001, 'gone'); if (m.t === 'st') return; }
     if (m.t === 'make' || m.t === 'join' || m.t === 'rejoin') return reply(c, { t: 'no', ref: m.t, why: 'in_room' });
     if (m.t === 'leave') { c.left = true; c.ws.close(1000, 'bye'); return; }
     if (m.t === 'board') return reply(c, { t: 'board', list: c.room.board(c.pid) });
@@ -215,7 +217,8 @@ export function startServer(opts = {}) {
       try {
         room.tick();
         if (n % 2 === 0) for (const id of room.players.keys()) {
-          const c = conns.get(id); if (!c) continue;
+          const c = conns.get(id); if (!c || c.quiet) continue;
+          if (t - c.seen > L.quietS * 1000) { c.quiet = true; room.drop(id); continue; }
           if (c.ws.waiting > L.snapQueue) { stats.skipped++; continue; }        // a phone that falls behind: the next one, fresh
           c.ws.send(JSON.stringify(room.snapshot(id)));
         }

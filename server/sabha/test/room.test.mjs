@@ -64,12 +64,12 @@ test('moving: a walk, a sprint and a gallop pass; a speed hack is put back and c
   const start = [...a.p]; let claimed = [...a.p]; let refused = 0;
   W.clear();
   for (let i = 0; i < 20; i++) { W.wait(100); claimed = away(claimed, 0, 4); if (!W.room.handle('a', st(claimed, 0))) refused++; }
-  const got = R.dist2(start, a.p), cap = (R.SPEED.foot * R.MOVE.k + R.MOVE.plus) * (2 + R.MOVE.holdS);
-  assert.ok(refused >= 14, `refused ${refused} of 20`);
+  const got = R.dist2(start, a.p), cap = (R.SPEED.foot * R.MOVE.k + R.MOVE.plus) * (2 + R.MOVE.holdFarS);
+  assert.ok(refused >= 10, `refused ${refused} of 20`);
   assert.ok(got <= cap, `the server let him go ${got.toFixed(1)} m of the 80 he claimed (a sprint's budget ${cap.toFixed(1)})`);
   const fix = W.last('a', (m) => m.t === 'fix');
   assert.equal(fix.why, 'speed'); assert.deepEqual(fix.p, a.p, 'the page is told where he really is');
-  assert.ok(a.cheat.speed >= 14);
+  assert.ok(a.cheat.speed >= 10);
   // a late update (half a second of nothing, then the whole way at once) is fine: the budget holds 1.5 s
   W.wait(600); assert.equal(W.room.handle('a', st(away(a.p, 0, 3.5), 0)), true);
   // travel to a known place (the race's start line), then not again at once

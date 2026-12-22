@@ -37,9 +37,11 @@ export class Room {
 
   // ---------------------------------------------------------------- players
   add({ id, name, kingdom, token = null }) {
-    const s = this.V.sabha.at, a = (this.players.size / R.LIMITS.players) * Math.PI * 2;
+    // the first of the eight places round the Sabha's floor where nobody stands
+    const s = this.V.sabha.at, spot = (i) => { const a = (i / R.LIMITS.players) * Math.PI * 2; return [r2(s[0] + Math.cos(a) * 4), r2(s[1] + Math.sin(a) * 4), 0]; };
+    let n = 0; while (n < R.LIMITS.players - 1 && [...this.players.values()].some((q) => R.dist2(q.p, spot(n)) < 1.5)) n++;
     const p = {
-      id, name, kingdom, p: [r2(s[0] + Math.cos(a) * 4), r2(s[1] + Math.sin(a) * 4), 0], yaw: 0, mv: 'foot', w: 'fists', drawn: false, blk: false, low: false,
+      id, name, kingdom, p: spot(n), yaw: 0, mv: 'foot', w: 'fists', drawn: false, blk: false, low: false,
       seq: 0, moveT: this.now(), budget: 0, hp: HIT.hp, st: 'ok', duel: null, ask: null, lastHit: 0, sayT: 0, fixT: 0, travelT: 0,
       at: '', purse: 0, paidT: {}, up: 0, sheathT: 0, unfit: 0, tokenOld: null, jaya: 0, kirti: 0, adharma: 0, cheat: { speed: 0, hit: 0, money: 0, origin: 0, wall: 0 }, placed: false, raise: null, upAt: 0,
       token, away: false, awayT: 0, breath: 100, guardBroken: false, lowerT: 0, asked: new Map(), dnd: false, wl: [],
@@ -62,7 +64,7 @@ export class Room {
   drop(id) {
     const p = this.players.get(id); if (!p || p.away) return;
     p.away = true; p.awayT = this.now(); p.blk = false;
-    if (p.duel) { const d = this.duels.get(p.duel); if (d) this.endDuel(d, null, 'dropped'); }
+    if (p.duel) { const d = this.duels.get(p.duel); if (d) { const f = this.players.get(d.a === id ? d.b : d.a); this.endDuel(d, f && f.hp >= p.hp + DUEL.ahead ? f.id : null, 'dropped'); } }      // no line cut to save a lost bout
     for (const d of [...this.duels.values()]) if (!d.on && (d.a === id || d.b === id)) this.duels.delete(d.id);
     this.leaveContests(id);
     this.ev('*', 'away', { id, name: p.name });
@@ -145,14 +147,14 @@ export class Room {
     p.wl = Array.isArray(m.wl) ? m.wl.filter((x) => typeof x === 'string').slice(0, R.LIMITS.players) : []; p.at = SHOWN.includes(m.at) ? m.at : '';
     if (Number.isSafeInteger(m.seq) && m.seq > p.seq) p.seq = m.seq;
     const racing = this.race && this.race.phase === 'run' && this.race.ents.has(p.id) && !this.race.ents.get(p.id).done;
-    const rate = racing ? SPEED[mv] * RACE.k + RACE.plus : SPEED[mv] * MOVE.k + MOVE.plus, cap = rate * MOVE.holdS;
+    const rate = racing ? SPEED[mv] * RACE.k + RACE.plus : SPEED[mv] * MOVE.k + MOVE.plus, cap = rate * (racing || p.duel ? MOVE.holdS : MOVE.holdFarS);        // a phone's updates come late and all at once; tight where it counts
     const prevT = p.moveT; const dt = Math.min(5, Math.max(0, (now - prevT) / 1000)); p.moveT = now;
     p.budget = Math.min(cap, p.budget + rate * dt); p.up = Math.min(MOVE.upHold, p.up + MOVE.up * dt);
     if (!p.placed) {
       // the first update after the welcome or a travel: the page has put him on the ground near the spot (a free place
       // a few metres off, at the ground's height, which the server does not know)
       if (R.dist2(m.p, p.p) > 25) return this.fix(p, 'start');
-      p.placed = true; p.p = [r2(m.p[0]), r2(m.p[1]), r2(m.p[2])]; p.budget = 0; p.up = 0;
+      p.placed = true; p.p = [r2(m.p[0]), r2(m.p[1]), r2(m.p[2])]; p.budget = rate; p.up = 2;          // (a second's worth: his next ones may come all at once)
       return true;
     }
     const d = R.dist2(p.p, m.p);

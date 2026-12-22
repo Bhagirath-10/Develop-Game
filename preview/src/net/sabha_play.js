@@ -16,6 +16,7 @@ const SEND_S = 0.1;                 // state updates: ten a second
 const HUD_S = 0.25;
 const SAVE = 'rathayuga.sabha';
 const RETRY_S = 2;                  // a dropped line: try again this often, for as long as the server holds the place (R.HOLD.s)
+const SILENT_S = 6;                 // the server speaks ten times a second: this long without a word (counted while the page runs) is a dead line
 const WALL_S = 0.5;                 // walls toward the players near, twice a second (doc 21 Q8)
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const el = (tag, cls, parent, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; };
@@ -275,6 +276,8 @@ export class SabhaPlay {
   update(dt) {
     if (!this.on) return;
     const h = this.h, n = this.net;
+    // no word from the server for a while of play: the line is dead, back by itself on a new one
+    if (n.snaps !== this.seenSnaps) { this.seenSnaps = n.snaps; this.silent = 0; } else if ((this.silent = (this.silent || 0) + Math.min(dt, 0.1)) > SILENT_S) { this.silent = 0; this.log.push('silent'); n.lost(); return; }
     // what he does now, ten times a second
     this.acc += dt;
     if (this.acc >= SEND_S && !this.driving) {

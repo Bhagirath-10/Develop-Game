@@ -84,6 +84,12 @@ export class SabhaNet {
     });
   }
   reset() { this.id = null; this.code = null; this.owner = null; this.players.clear(); this.buf.clear(); this.bandits.clear(); this.thing = null; }
+  // the line is open but dead (a tunnel, a changed network): the browser may not tell for minutes. Let go, as if it had closed.
+  lost() {
+    const ws = this.ws; if (!ws) return; const was = this.state;
+    ws.onopen = ws.onerror = ws.onclose = ws.onmessage = null; try { ws.close(4998, 'silent'); } catch { /* gone */ }
+    this.ws = null; this.state = 'off'; if (was === 'room') this.emit('closed', { code: 4998, reason: 'silent' }); this.reset();
+  }
   close() {
     if (this.ws) { try { this.ws.close(1000, 'bye'); } catch { /* gone */ } }
     this.ws = null; this.state = 'off'; this.reset();

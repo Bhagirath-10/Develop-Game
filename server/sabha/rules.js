@@ -18,6 +18,8 @@ export const LIMITS = {
   joinPerMin: 20,             // tries to join or make a room from one address a minute (codes cannot be guessed)
   makePerMin: 6,
   idleS: 120,                 // a page that sends nothing for this long is let go
+  quietS: 10,                 // a page in a room says something ten times a second: silent this long, it is asleep (a call, the
+                              // screen off, no signal): out of the others' sight, its place kept; it is back with its next word
   lobbyS: 30,                 // a page that opened a line but entered no room
   conns: 2000,                // lines on one server (200 rooms of 8, and a few at the door)
   look: 100, sweep: 600,      // steps (20 a second) between two looks at silent lines, and at addresses to forget
@@ -64,7 +66,7 @@ export const HIT = {
 // fine and a speed hack is not.
 export const SPEED = { foot: 7.0, horse: 12.2, chariot: 11.1 };
 // up: climbing, stairs and jumps (m/s, and the most held); down is a fall, never held back
-export const MOVE = { k: 1.25, plus: 0.5, holdS: 1.5, travelGapS: 10, up: 6, upHold: 9, down: 60 };
+export const MOVE = { k: 1.25, plus: 0.5, holdS: 1.5, holdFarS: 3, travelGapS: 10, up: 6, upHold: 9, down: 60 };
 export const yawOf = (y) => (Number.isFinite(y) ? Math.atan2(Math.sin(y), Math.cos(y)) : 0);         // any angle as -pi..pi
 export const MOUNTS = ['foot', 'horse', 'chariot'];
 
@@ -85,7 +87,7 @@ export const DUELS = {
 // all (it fades slowly) and he has yielded, so no one can hide behind the rule against striking the unarmed
 // (counted only with the foe within unfitM metres).  A bout not settled in maxS goes to the one with more prana left.  A blow
 // already on its way when he puts it away (sheathS) is refused but not held against the striker.
-export const DUEL = { askS: 20, near: 30, leaveM: 60, leaveH: 3.5, leaveS: 10, warnS: 3, unfitS: 8, unfitM: 8, maxS: 240, sheathS: 0.6, foulsToLose: 1, adharmaToLose: 3, jaya: 1 };
+export const DUEL = { askS: 20, near: 30, leaveM: 60, leaveH: 3.5, leaveS: 10, warnS: 3, unfitS: 8, unfitM: 8, maxS: 240, sheathS: 0.6, foulsToLose: 1, adharmaToLose: 3, jaya: 1, ahead: 30 };
 // the same contest pays the same player again only after this long (s): no nishka made by one friend yielding to another
 export const PAYGAP = { bout: 120, archery: 120, race: 60 };
 // in a race the speed is held to the mount's own (k 1.02): a page that keeps going faster is refused, each refusal
