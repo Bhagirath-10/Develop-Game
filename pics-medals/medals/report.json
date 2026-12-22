@@ -1,0 +1,526 @@
+{
+ "started": "2026-12-22T23:51:44.454Z",
+ "runs": {
+  "desktop": {
+   "checks": [
+    {
+     "name": "page loaded",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "pass 1: the mission passes (test hook)",
+     "ok": true
+    },
+    {
+     "name": "pass 1: the card shows the metal and each medal (copper: 1 of 3)",
+     "ok": true,
+     "detail": {
+      "got": 1,
+      "tier": "copper",
+      "medals": [
+       "no",
+       "new",
+       "no"
+      ]
+     }
+    },
+    {
+     "name": "pass 1: a story mission offers Replay on its card",
+     "ok": true
+    },
+    {
+     "name": "pass 1: few words on the card",
+     "ok": true,
+     "detail": {
+      "card": 39,
+      "names": 3
+     }
+    },
+    {
+     "name": "after pass 1: the Next card comes with three choices, each with its minutes",
+     "ok": true,
+     "detail": [
+      "story:The Dog and the Archer:12",
+      "job:Archery Contest at the School Range:7",
+      "rumour:A root that stops bleeding:3"
+     ]
+    },
+    {
+     "name": "after pass 1: the first choice is the next story mission",
+     "ok": true,
+     "detail": {
+      "kind": "story",
+      "id": "ch01_ekalavya",
+      "title": "The Dog and the Archer",
+      "min": 12,
+      "km": {
+       "x": 8.725999999999999,
+       "y": 9.316
+      }
+     }
+    },
+    {
+     "name": "Next: Story marks the next mission's giver on the map",
+     "ok": true,
+     "detail": {
+      "wp": {
+       "x": 8.725999999999999,
+       "y": 9.316
+      },
+      "want": {
+       "x": 8.725999999999999,
+       "y": 9.316
+      }
+     }
+    },
+    {
+     "name": "Journey: the passed mission has a copper coin and Replay",
+     "ok": true
+    },
+    {
+     "name": "Replay: the mission starts again, and its start card says Replay",
+     "ok": true,
+     "detail": {
+      "on": true,
+      "title": "The School of Arms",
+      "line": "Carry the bows, hide a target, earn a horse.",
+      "minutes": 7,
+      "text": "About 7 min",
+      "head": "Replay · Chapter 1 · The School of Arms"
+     }
+    },
+    {
+     "name": "pass 2 (replay): the mission passes (test hook)",
+     "ok": true
+    },
+    {
+     "name": "replay: the card stacks the medals (two new, one kept: gold)",
+     "ok": true,
+     "detail": {
+      "got": 3,
+      "run": 2,
+      "tier": "gold",
+      "medals": [
+       "new",
+       "kept",
+       "new"
+      ]
+     }
+    },
+    {
+     "name": "replay: no rewards and no progress on its card; \"Again\" and Continue",
+     "ok": true
+    },
+    {
+     "name": "replay: no save is written while it runs",
+     "ok": true
+    },
+    {
+     "name": "after the replay: the story is exactly as it was (money, Dharma, XP, flags, passed, the mark)",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "after the replay: the best medals are kept (all three)",
+     "ok": true,
+     "detail": {
+      "hero": "p_sainik",
+      "medals": [
+       "unseen",
+       "five_hits",
+       "quick_fists"
+      ],
+      "outcome": null,
+      "seconds": 1,
+      "best_s": 1
+     }
+    },
+    {
+     "name": "after the replay: the story with its new medals is saved once it is back",
+     "ok": true
+    },
+    {
+     "name": "after the replay: the Next card comes with three choices, each with its minutes",
+     "ok": true,
+     "detail": [
+      "story:The Dog and the Archer:12",
+      "job:Archery Contest at the School Range:7",
+      "rumour:A root that stops bleeding:3"
+     ]
+    },
+    {
+     "name": "after the replay: the Next card has a side job and a rumour",
+     "ok": true,
+     "detail": [
+      "story",
+      "job",
+      "rumour"
+     ]
+    },
+    {
+     "name": "Next: Rumour tells the rumour and marks its place",
+     "ok": true,
+     "detail": {
+      "r": {
+       "wp": {
+        "x": 8.67,
+        "y": 9.82
+       },
+       "told": {
+        "id": "healer_root",
+        "x": 8.67,
+        "y": 9.82,
+        "cx": 8.62490610258169,
+        "cy": 9.780800473017818,
+        "r": 239,
+        "day": 1,
+        "seen": false
+       }
+      },
+      "want": "healer_root"
+     }
+    },
+    {
+     "name": "Next: Side job marks the job's place",
+     "ok": true,
+     "detail": {
+      "wp": {
+       "x": 8.61,
+       "y": 9.280000000000001
+      },
+      "want": {
+       "x": 8.61,
+       "y": 9.280000000000001
+      },
+      "id": "side_act_archery_contest"
+     }
+    },
+    {
+     "name": "Journey: the mission now has a gold coin",
+     "ok": true
+    },
+    {
+     "name": "a replay quit from the fail card: the story is back as it was",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "a replay quit: the medals stay",
+     "ok": true
+    },
+    {
+     "name": "Chronicle: missions, medals by metal, replays",
+     "ok": true,
+     "detail": {
+      "story": 1,
+      "medals": 3,
+      "tiers": {
+       "gold": 1,
+       "silver": 0,
+       "copper": 0
+      },
+      "numbers": {
+       "foot_m": 0,
+       "ride_m": 0,
+       "chariot_m": 0,
+       "spared": 0,
+       "slain": 0,
+       "fled": 0,
+       "missions_tried": 1,
+       "fails": 0,
+       "replays": 2
+      }
+     }
+    },
+    {
+     "name": "Chronicle: the road and the foes are shown",
+     "ok": true
+    },
+    {
+     "name": "after the title and Continue: the stacked medals are kept",
+     "ok": true,
+     "detail": {
+      "hero": "p_sainik",
+      "medals": [
+       "unseen",
+       "five_hits",
+       "quick_fists"
+      ],
+      "outcome": null,
+      "seconds": 1,
+      "best_s": 1
+     }
+    },
+    {
+     "name": "Continue (resume): the Next card comes with three choices, each with its minutes",
+     "ok": true,
+     "detail": [
+      "story:The Dog and the Archer:12",
+      "job:Archery Contest at the School Range:7",
+      "rumour:A root that stops bleeding:3"
+     ]
+    },
+    {
+     "name": "Continue: the Next card comes when not in a mission",
+     "ok": true,
+     "detail": "resume"
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [
+    {
+     "file": "out/medals/desktop_pass1.png",
+     "note": "pass 1: Silver, the medal won and the one not yet, rewards, the chapter bar, Replay / Continue"
+    },
+    {
+     "file": "out/medals/desktop_next.png",
+     "note": "the Next card: story, side job, rumour, each with minutes"
+    },
+    {
+     "file": "out/medals/desktop_journey.png",
+     "note": "Journey: the done mission with its coin, stars and Replay; the Chronicle button"
+    },
+    {
+     "file": "out/medals/desktop_pass2_replay.png",
+     "note": "the replay's card: Gold, one medal new and one kept, the story stays the same"
+    },
+    {
+     "file": "out/medals/desktop_chronicle.png",
+     "note": "the Chronicle: missions, medals by metal, the road, foes, records"
+    },
+    {
+     "file": "out/medals/desktop_next_resume.png",
+     "note": "the Next card on Continue"
+    }
+   ],
+   "pass": 30
+  },
+  "phone": {
+   "checks": [
+    {
+     "name": "page loaded",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "pass 1: the mission passes (test hook)",
+     "ok": true
+    },
+    {
+     "name": "pass 1: the card shows the metal and each medal (copper: 1 of 3)",
+     "ok": true,
+     "detail": {
+      "got": 1,
+      "tier": "copper",
+      "medals": [
+       "no",
+       "new",
+       "no"
+      ]
+     }
+    },
+    {
+     "name": "pass 1: a story mission offers Replay on its card",
+     "ok": true
+    },
+    {
+     "name": "pass 1: few words on the card",
+     "ok": true,
+     "detail": {
+      "card": 39,
+      "names": 3
+     }
+    },
+    {
+     "name": "after pass 1: the Next card comes with three choices, each with its minutes",
+     "ok": true,
+     "detail": [
+      "story:The Dog and the Archer:12",
+      "job:Archery Contest at the School Range:7",
+      "rumour:A root that stops bleeding:3"
+     ]
+    },
+    {
+     "name": "after pass 1: the first choice is the next story mission",
+     "ok": true,
+     "detail": {
+      "kind": "story",
+      "id": "ch01_ekalavya",
+      "title": "The Dog and the Archer",
+      "min": 12,
+      "km": {
+       "x": 8.725999999999999,
+       "y": 9.316
+      }
+     }
+    },
+    {
+     "name": "Next: Story marks the next mission's giver on the map",
+     "ok": true,
+     "detail": {
+      "wp": {
+       "x": 8.725999999999999,
+       "y": 9.316
+      },
+      "want": {
+       "x": 8.725999999999999,
+       "y": 9.316
+      }
+     }
+    },
+    {
+     "name": "Journey: the passed mission has a copper coin and Replay",
+     "ok": true
+    },
+    {
+     "name": "Replay: the mission starts again, and its start card says Replay",
+     "ok": true,
+     "detail": {
+      "on": true,
+      "title": "The School of Arms",
+      "line": "Carry the bows, hide a target, earn a horse.",
+      "minutes": 7,
+      "text": "About 7 min",
+      "head": "Replay · Chapter 1 · The School of Arms"
+     }
+    },
+    {
+     "name": "pass 2 (replay): the mission passes (test hook)",
+     "ok": true
+    },
+    {
+     "name": "replay: the card stacks the medals (two new, one kept: gold)",
+     "ok": true,
+     "detail": {
+      "got": 3,
+      "run": 2,
+      "tier": "gold",
+      "medals": [
+       "new",
+       "kept",
+       "new"
+      ]
+     }
+    },
+    {
+     "name": "replay: no rewards and no progress on its card; \"Again\" and Continue",
+     "ok": true
+    },
+    {
+     "name": "replay: no save is written while it runs",
+     "ok": true
+    },
+    {
+     "name": "after the replay: the story is exactly as it was (money, Dharma, XP, flags, passed, the mark)",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "after the replay: the best medals are kept (all three)",
+     "ok": true,
+     "detail": {
+      "hero": "p_sainik",
+      "medals": [
+       "unseen",
+       "five_hits",
+       "quick_fists"
+      ],
+      "outcome": null,
+      "seconds": 1,
+      "best_s": 1
+     }
+    },
+    {
+     "name": "after the replay: the story with its new medals is saved once it is back",
+     "ok": true
+    },
+    {
+     "name": "after the replay: the Next card comes with three choices, each with its minutes",
+     "ok": true,
+     "detail": [
+      "story:The Dog and the Archer:12",
+      "job:Archery Contest at the School Range:7",
+      "rumour:A root that stops bleeding:3"
+     ]
+    },
+    {
+     "name": "after the replay: the Next card has a side job and a rumour",
+     "ok": true,
+     "detail": [
+      "story",
+      "job",
+      "rumour"
+     ]
+    },
+    {
+     "name": "Next: Rumour tells the rumour and marks its place",
+     "ok": true,
+     "detail": {
+      "r": {
+       "wp": {
+        "x": 8.67,
+        "y": 9.82
+       },
+       "told": {
+        "id": "healer_root",
+        "x": 8.67,
+        "y": 9.82,
+        "cx": 8.62490610258169,
+        "cy": 9.780800473017818,
+        "r": 239,
+        "day": 1,
+        "seen": false
+       }
+      },
+      "want": "healer_root"
+     }
+    },
+    {
+     "name": "Next: Side job marks the job's place",
+     "ok": true,
+     "detail": {
+      "wp": {
+       "x": 8.61,
+       "y": 9.280000000000001
+      },
+      "want": {
+       "x": 8.61,
+       "y": 9.280000000000001
+      },
+      "id": "side_act_archery_contest"
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [
+    {
+     "file": "out/medals/phone_pass1.png",
+     "note": "pass 1: Silver, the medal won and the one not yet, rewards, the chapter bar, Replay / Continue"
+    },
+    {
+     "file": "out/medals/phone_next.png",
+     "note": "the Next card: story, side job, rumour, each with minutes"
+    },
+    {
+     "file": "out/medals/phone_pass2_replay.png",
+     "note": "the replay's card: Gold, one medal new and one kept, the story stays the same"
+    }
+   ],
+   "pass": 22
+  }
+ },
+ "passed": true
+}
