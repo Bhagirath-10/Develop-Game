@@ -205,6 +205,41 @@
       }
     },
 
+    "army": {
+      "description": "Optional (wave 8; preview/src/game/army.js). Whole armies on the field: many figures for a few draw calls; only the people near the hero are real fighters. It is the look of the field: no objective depends on it (the C# runtime has no army). stages: what the armies do in each stage (a stage not named keeps the last state): form = stand in the array, advance, clash = fight where the hero is, push = our side gains ground, hold, fall_back = our line gives way, rout = the foe runs, withdraw = both go back at sunset, night = only the fallen, fallen = the field after the war (the dead lie where the armies stood), camp, none.",
+      "type": "object",
+      "required": ["own", "foe", "stages"],
+      "additionalProperties": false,
+      "properties": {
+        "own": { "$ref": "#/$defs/army_side" },
+        "foe": { "$ref": "#/$defs/army_side" },
+        "front": { "$ref": "#/$defs/location_id", "description": "Where the two fronts meet, when the foe has no 'at'." },
+        "gap_m": { "type": "number", "minimum": 60, "maximum": 2000, "description": "The most room between the fronts when they stand in their arrays (default 320 m)." },
+        "stages": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/local_id" },
+          "additionalProperties": {
+            "oneOf": [
+              { "$ref": "#/$defs/army_state" },
+              {
+                "type": "object", "required": ["state"], "additionalProperties": false,
+                "properties": {
+                  "state": { "$ref": "#/$defs/army_state" },
+                  "formation": { "enum": ["camp"], "description": "camp: both sides stand about their camps this stage." },
+                  "formation_own": { "$ref": "#/$defs/army_formation" },
+                  "formation_foe": { "$ref": "#/$defs/army_formation" },
+                  "own_morale": { "type": "number", "minimum": 0, "maximum": 100 },
+                  "foe_morale": { "type": "number", "minimum": 0, "maximum": 100 },
+                  "volleys": { "oneOf": [{ "type": "boolean" }, { "const": "hero" }], "description": "false: no arrows over the field; hero: volleys fall where the hero stands (a red ring warns first): keep moving." },
+                  "fall": { "type": "number", "minimum": 0, "maximum": 5, "description": "How fast men fall this stage (default 1)." }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+
     "rewards": { "$ref": "#/$defs/rewards" },
 
     "outcomes": {
@@ -249,6 +284,23 @@
   },
 
   "$defs": {
+    "army_state": { "enum": ["none", "camp", "form", "advance", "clash", "push", "hold", "fall_back", "rout", "withdraw", "night", "fallen"] },
+    "army_formation": { "enum": ["line", "vajra", "krauncha", "garuda", "shyena", "makara", "chakra", "padma", "mandala", "suchi", "shakata", "ardhachandra", "wedge", "column", "camp"], "description": "The array (vyuha) of the epic." },
+    "army_side": {
+      "type": "object", "required": ["side"], "additionalProperties": false,
+      "properties": {
+        "side": { "type": "string", "pattern": "^[a-z_]+$", "description": "Whose army (its colour): pandava, kuru, gandhara, madra, matsya, panchala, sindhu, naga, rakshasa, trigarta, vrishni, manipura, kalinga ..." },
+        "at": { "$ref": "#/$defs/location_id", "description": "Where the army stands in its array (own: the hero's place; the front rank stands ahead_m in front of it)." },
+        "ahead_m": { "type": "number", "minimum": 0, "maximum": 60, "description": "Own side: how far the front rank stands in front of 'at' (default 8: the hero is a few ranks back)." },
+        "formation": { "$ref": "#/$defs/army_formation" },
+        "size": { "type": "integer", "minimum": 10, "maximum": 5000000, "description": "Men in the army (each side's share of the figures)." },
+        "morale": { "type": "number", "minimum": 0, "maximum": 100, "description": "Heart at the start (default 60). The hero's deeds move it; the side with less loses more men and gives ground." },
+        "chariots": { "type": "integer", "minimum": 0, "maximum": 200 },
+        "horse": { "type": "integer", "minimum": 0, "maximum": 300 },
+        "elephants": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "banners": { "type": "integer", "minimum": 0, "maximum": 100 }
+      }
+    },
     "mission_id": { "type": "string", "pattern": "^(ch(0[1-9]|1[0-8])|side|deed|prep|wan|job|act|re)_[a-z0-9_]+$" },
     "local_id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
     "payoff_id": { "type": "string", "pattern": "^po_[a-z0-9_]+$" },
