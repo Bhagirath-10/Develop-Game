@@ -505,8 +505,10 @@ export class Controls {
     // (a far one not in the top band: a witness's "Help! I saw it!" sat on the radar, and his subtitle says it too)
     bs.forEach((b, i) => { const e = this.bubbles.children[i]; let p = this.screen(b.a.head(_v).add(new THREE.Vector3(0, 0.45, 0))); if (p && inTopBand(p.y) && b.a.pos(new THREE.Vector3()).distanceTo(this.h.state.pos) > 6) p = null; e.style.display = p ? 'block' : 'none'; if (p) { e.style.left = p.x + 'px'; e.style.top = p.y + 'px'; } if (e.textContent !== b.text) e.textContent = b.text; });
     if (this.trayOpen) this.trayN = (this.trayN || 0) + 1;          // frames the tray has been drawn open
-    // the rest ten times a second
-    if (now - this.tick < 100) return; this.tick = now;
+    // the rest ten times a second, and at once when what he does changed (a pot picked up, on the horse, sat down): for up
+    // to a tenth of a second the buttons still meant what they did before, and a quick Drop was taken as Sneak or Block
+    const doing = `${h.ctxNow}|${h.moves.crouch}|${h.acts && h.acts.busy ? h.acts.busy.kind : ''}`;
+    if (now - this.tick < 100 && doing === this.doing) return; this.tick = now; this.doing = doing;
     this.hudMode.update(now);
     this.checkLatches();
     this.place();
