@@ -248,7 +248,7 @@ export class Market {
   swapIn(p) {
     const C = this.C, n = this.pool.find((x) => !x.inUse && x.body === p.kit.id); if (!n) { this.wantBody = p.kit; return false; }
     const at = C.toScene(p.x, p.y); at.y = p.g; p.post.x = p.x; p.post.y = p.y; p.post.yaw = p.yaw; p.post.taken = null; const fear = p.mode === 'duck';
-    C.enter(n, p.role === 'buyer' ? 'buyer' : 'seller', at, { p: p.post, look: p.look }); n.still = p; p.n = n; n.tl.timer = 1e9; n.obj.rotation.y = n.baseYaw = p.yaw; n.lift = p.seat; n.head = p.head; n.pitch = 0; n.actT = 0; n.glanceT = p.headT; n.glancing = false; n.lookAround = p.headTo || 0;
+    C.enter(n, p.role === 'buyer' ? 'buyer' : 'seller', at, { p: p.post, look: p.look }); n.still = p; n.wasStill = false; p.n = n; n.tl.timer = 1e9; n.obj.rotation.y = n.baseYaw = p.yaw; n.lift = p.seat; n.head = p.head; n.pitch = 0; n.actT = 0; n.glanceT = p.headT; n.glancing = false; n.lookAround = p.headTo || 0;
     // (the clip whole at once, not faded in from standing; drawn from this frame on, as the far body until the street's own rule says otherwise)
     const A = n.rig.anim, clip = clipOf(p.a); setClip(n.rig, clip === 'idle' || !A.by[clip] ? null : clip); for (const k in A.w) A.w[k] = k === clip ? 1 : 0; if (A.w[clip] === undefined && A.act.idle) A.w.idle = 1;
     const rig = n.rig; rig.lod = null; rig.root.visible = true; rig.root.matrixWorldAutoUpdate = true; if (rig.far && crowd.on) { rig.detailOn = false; n.whole = false; for (const o of rig.detail || []) o.visible = false; for (const o of rig.far.hide) o.visible = false; rig.far.mesh.visible = true; }
@@ -260,7 +260,7 @@ export class Market {
   }
   swapOut(p) {
     const C = this.C, n = p.n; p.n = null; n.still = null; p.head = n.head; p.yaw = n.obj.rotation.y; p.x = C.wx(n.obj.position); p.y = C.wy(n.obj.position); p.mode = 'post'; p.yawTo = p.homeYaw; n.tl.fixed = false; n.tl.post = null; if (n.toolM && n.toolM.parent) n.toolM.parent.remove(n.toolM);
-    C.dismiss(n, 'still'); this.stat.back++; this.trace.push({ in: false, id: p.id, d: +R.hyp(p.x - C.wx(C.state.pos), p.y - C.wy(C.state.pos)).toFixed(1), t: +C.t.toFixed(2) });
+    n.wasStill = true; C.dismiss(n, 'still'); this.stat.back++; this.trace.push({ in: false, id: p.id, d: +R.hyp(p.x - C.wx(C.state.pos), p.y - C.wy(C.state.pos)).toFixed(1), t: +C.t.toFixed(2) });
   }
   // the street took the full one away (he ran off and was left behind): his place is empty until nobody looks
   lost(n) { const p = n.still; if (!p) return; n.still = null; p.n = null; if (n.toolM && n.toolM.parent) n.toolM.parent.remove(n.toolM); if (p.x_ && this.people.includes(p)) { p.empty = this.C.t + 12; p.x = p.homeX; p.y = p.homeY; p.yaw = p.homeYaw; p.mode = 'post'; this.start(p, p.seat ? 's' : 't'); } }
