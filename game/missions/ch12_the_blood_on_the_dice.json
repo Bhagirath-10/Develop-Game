@@ -69,6 +69,13 @@
     "skip_after_fails": 2,
     "on_death": "fail_mission"
   },
+  "fail_tips": {
+    "blood_fell": {
+      "key": "m.ch12_the_blood_on_the_dice.tip.blood_fell",
+      "en": "The kitchen is next to the court. Run.",
+      "hi": "रसोई सभा के पास है। दौड़ो।"
+    }
+  },
   "replay": { "allowed": true},
   "start_stage": "garlands",
   "stages": [
@@ -204,6 +211,42 @@
           "params": {
             "conversation": "c_dice"
           }
+        }
+      ],
+      "next": "the_blood"
+    },
+    {
+      "id": "the_blood",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_prop", "id": "water_bowl", "model": "bronze_bowl", "location": "loc_virata_kitchen" },
+        { "do": "start_timer", "timer": "blood", "seconds": 60 },
+        { "do": "play_dialogue", "conversation": "c_blood" },
+        { "do": "start_timer", "timer": "blood_fast", "seconds": 30 }
+      ],
+      "objectives": [
+        {
+          "id": "fetch_bowl",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch12_the_blood_on_the_dice.o.fetch_bowl",
+            "en": "Fetch a bowl and water from the kitchen.",
+            "hi": "रसोई से कटोरा और पानी लाओ।"
+          },
+          "target": "obj_water_bowl",
+          "location": "loc_virata_kitchen",
+          "count": 1,
+          "params": { "carry_to": "loc_virata_sabha" }
+        }
+      ],
+      "fail": [
+        {
+          "id": "blood_fell",
+          "when": {
+            "type": "all",
+            "of": [{ "type": "timer_expired", "timer": "blood" }, { "type": "not", "of": [{ "type": "objective_done", "objective": "fetch_bowl" }] }]
+          },
+          "reason": { "key": "m.ch12_the_blood_on_the_dice.f.blood_fell", "en": "Kanka's blood touched the floor.", "hi": "कंक का रक्त धरती पर गिरा।" }
         }
       ],
       "next": "the_door"
@@ -1098,6 +1141,22 @@
           ]
         }
       ]
+    },
+    {
+      "id": "c_blood",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_draupadi",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch12_the_blood_on_the_dice.c_blood.1",
+            "en": "A bowl, Vasanti! Not one drop on the floor!",
+            "hi": "कटोरा, वसंती! एक बूँद भी धरती पर नहीं!"
+          }
+        }
+      ]
     }
   ],
   "medals": [
@@ -1149,6 +1208,15 @@
           }
         ]
       }
+    },
+    {
+      "id": "not_a_drop",
+      "text": {
+        "key": "m.ch12_the_blood_on_the_dice.medal.not_a_drop",
+        "en": "Bring the bowl in under thirty breaths.",
+        "hi": "तीस साँसों में कटोरा लाओ।"
+      },
+      "check": { "type": "not", "of": [{ "type": "timer_expired", "timer": "blood_fast" }] }
     }
   ],
   "rewards": {
@@ -1244,6 +1312,10 @@
     {
       "kind": "design",
       "note": "Places: loc_viratanagara = settlement viratanagara; loc_virata_sabha = Virata's assembly hall; loc_virata_palace_gate = main palace gate; loc_virata_sura_house = drinking house of Viratanagara; loc_virata_east_gate = east gate of Viratanagara; loc_sudeshna_quarters = queen Sudeshna's quarters (all from earlier ch12 missions)."
+    },
+    {
+      "kind": "design",
+      "note": "The sairandhri catches Kanka's blood in a vessel so it does not fall on the ground (Virata Parva; from memory). Wave 8: Vasanti fetches the bowl against time."
     }
   ]
 }

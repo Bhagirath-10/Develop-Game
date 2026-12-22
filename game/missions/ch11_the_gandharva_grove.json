@@ -385,6 +385,30 @@
           "optional": true
         }
       ],
+      "next": "p_second_wave"
+    },
+    {
+      "id": "p_second_wave",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "tree_archers_1", "npc": "npc_x_gandharva_archer", "model": "gandharva", "location": "loc_gandharva_grove" },
+        { "do": "spawn_npc", "id": "tree_archers_2", "npc": "npc_x_gandharva_archer", "model": "gandharva", "location": "loc_gandharva_grove" },
+        { "do": "spawn_npc", "id": "tree_archers_3", "npc": "npc_x_gandharva_archer", "model": "gandharva", "location": "loc_gandharva_grove" },
+        { "do": "set_npc_task", "id": "tree_archers", "task": "fight_player" },
+        { "do": "play_dialogue", "conversation": "c_archers" }
+      ],
+      "objectives": [
+        {
+          "id": "hold_archers",
+          "type": "survive",
+          "hud": {
+            "key": "m.ch11_the_gandharva_grove.o.hold_archers",
+            "en": "Archers in the trees! Hold by Arjuna's chariot.",
+            "hi": "पेड़ों में धनुर्धर! अर्जुन के रथ के पास टिको।"
+          },
+          "params": { "seconds": 40, "stay_in_radius_m": 25 }
+        }
+      ],
       "next": "p_chitrasena"
     },
     {
@@ -977,6 +1001,32 @@
           "target": "obj_stuck_calf",
           "count": 3,
           "optional": true
+        }
+      ],
+      "next": "k_looters"
+    },
+    {
+      "id": "k_looters",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "tent_looters_1", "npc": "npc_x_camp_looter", "model": "townsman_rough", "location": "loc_kaurava_cattle_camp" },
+        { "do": "spawn_npc", "id": "tent_looters_2", "npc": "npc_x_camp_looter", "model": "townsman_rough", "location": "loc_kaurava_cattle_camp" },
+        { "do": "spawn_npc", "id": "tent_looters_3", "npc": "npc_x_camp_looter", "model": "townsman_rough", "location": "loc_kaurava_cattle_camp" },
+        { "do": "set_npc_task", "id": "tent_looters", "task": "fight_player" },
+        { "do": "play_dialogue", "conversation": "c_looters" }
+      ],
+      "objectives": [
+        {
+          "id": "stop_looters",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch11_the_gandharva_grove.o.stop_looters",
+            "en": "Camp followers loot the prince's tent. Stop them (3).",
+            "hi": "शिविर के लोग राजकुमार का तंबू लूट रहे हैं। रोको (3)।"
+          },
+          "target": "obj_tent_looters",
+          "count": 3,
+          "params": { "nonlethal_ok": true }
         }
       ],
       "next": "k_rescue"
@@ -1885,6 +1935,38 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_archers",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_arjuna",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch11_the_gandharva_grove.c_archers.1",
+            "en": "Stay by the wheels. Let them waste their arrows.",
+            "hi": "पहियों के पास रहो। उन्हें तीर गँवाने दो।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_looters",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_o_bahu",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch11_the_gandharva_grove.c_looters.1",
+            "en": "While the prince is bound, his own men rob him!",
+            "hi": "राजकुमार बँधा है, और उसके अपने लूट रहे हैं!"
+          }
+        }
+      ]
     }
   ],
   "medals": [
@@ -2064,6 +2146,7 @@
     {
       "kind": "design",
       "note": "The three ways of the Pandava side (doc 18 MS9): beside Arjuna as before; cutting the ropes while Arjuna asks; going ahead with Arjuna's name to Chitrasena, his teacher of music and dance in Indra's hall in the epic (Vana Parva). The two new ways are our invention."
-    }
+    },
+    { "kind": "design", "note": "Wave 8: the archers' second wave in the grove and the looters in the Kuru camp are our invention." }
   ]
 }

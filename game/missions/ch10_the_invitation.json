@@ -17,6 +17,13 @@
   "player": {"start_as": "p_sainik", "outfit": "warrior", "loadout": ["item_spear", "item_shield_hide", "item_spare_wheel"], "keep_loadout_after": false},
   "kings_men": {"allowed": true, "max_level": 2, "clear_on_start": true},
   "retry": {"from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission"},
+  "fail_tips": {
+    "horses_gone": {
+      "key": "m.ch10_the_invitation.tip.horses_gone",
+      "en": "Fight at the horse line. Do not chase.",
+      "hi": "घोड़ों की कतार पर लड़ो। पीछा मत करो।"
+    }
+  },
   "replay": { "allowed": true},
   "start_stage": "summons",
   "stages": [
@@ -130,6 +137,46 @@
           "hud": {"key": "m.ch10_the_invitation.o.by_the_fire", "en": "Sit with Vidura at the fire.", "hi": "आग के पास विदुर के साथ बैठो।"},
           "target": "npc_vidura",
           "params": {"conversation": "c_fire"}
+        }
+      ],
+      "next": "horse_thieves"
+    },
+    {
+      "id": "horse_thieves",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 1 },
+        { "do": "spawn_npc", "id": "night_thieves_1", "npc": "npc_a_bandit", "model": "bandit", "location": "loc_varanavata" },
+        { "do": "spawn_npc", "id": "night_thieves_2", "npc": "npc_a_bandit", "model": "bandit", "location": "loc_varanavata" },
+        { "do": "spawn_npc", "id": "night_thieves_3", "npc": "npc_a_bandit", "model": "bandit", "location": "loc_varanavata" },
+        { "do": "set_npc_task", "id": "night_thieves", "task": "fight_player" },
+        { "do": "play_dialogue", "conversation": "c_thieves" }
+      ],
+      "objectives": [
+        {
+          "id": "stop_thieves",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch10_the_invitation.o.stop_thieves",
+            "en": "Thieves at Vidura's horses! Drive them off (3).",
+            "hi": "विदुर के घोड़ों पर चोर! भगाओ (3)।"
+          },
+          "target": "obj_night_thieves",
+          "count": 3,
+          "params": { "count_kills_in": "thieves_killed" }
+        }
+      ],
+      "fail": [
+        {
+          "id": "horses_gone",
+          "when": { "type": "distance_greater", "location": "loc_varanavata", "meters": 150 },
+          "reason": {
+            "key": "m.ch10_the_invitation.f.horses_gone",
+            "en": "You left the horses. Vidura walks to Indraprastha.",
+            "hi": "तुमने घोड़े छोड़ दिए। विदुर पैदल चलेंगे।"
+          },
+          "warn_first": { "key": "m.ch10_the_invitation.w.horses_gone", "en": "Back to the horses!", "hi": "घोड़ों के पास लौटो!" },
+          "warn_seconds": 10
         }
       ],
       "next": "the_answer"
@@ -552,6 +599,23 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_thieves",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_vidura",
+          "mood": "calm",
+          "text": { "key": "d.ch10_the_invitation.c_thieves.1", "en": "Soldier. Someone is at the horses.", "hi": "सैनिक। घोड़ों के पास कोई है।" }
+        },
+        {
+          "speaker": "npc_a_bandit",
+          "mood": "angry",
+          "text": { "key": "d.ch10_the_invitation.c_thieves.2", "en": "Old man's horses! Cut the ropes!", "hi": "बूढ़े के घोड़े! रस्सियाँ काटो!" }
+        }
+      ]
     }
   ],
   "medals": [
@@ -564,6 +628,11 @@
       "id": "fast_rider",
       "text": {"key": "m.ch10_the_invitation.medal.fast_rider", "en": "Reach Hastinapura within 5 minutes.", "hi": "5 मिनट के भीतर हस्तिनापुर पहुँचो।"},
       "check": {"type": "not", "of": [{"type": "timer_expired", "timer": "ride_fast"}]}
+    },
+    {
+      "id": "no_blood",
+      "text": { "key": "m.ch10_the_invitation.medal.no_blood", "en": "Drive the thieves off without a death.", "hi": "बिना मौत के चोरों को भगाओ।" },
+      "check": { "type": "not", "of": [{ "type": "counter_at_least", "counter": "thieves_killed", "value": 1 }] }
     }
   ],
   "rewards": {"nishka": 6, "xp": 300, "skill_xp": {"ashva": 45, "bala": 15, "vak": 10}, "standing": {"kuru": 1}},
@@ -582,6 +651,7 @@
     {
       "kind": "design",
       "note": "The Sainik as Vidura's rider, the broken wheel, the fire, the question and the ride ahead are our own design. Reused places: loc_vidura_house, loc_royal_stables, loc_hindon_ford, loc_varanavata, loc_indraprastha, loc_maya_sabha. Extra: npc_x_vidura_driver (s_sarathi)."
-    }
+    },
+    { "kind": "design", "note": "Wave 8: the night thieves at the rest house of Varanavata are our invention." }
   ]
 }

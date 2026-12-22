@@ -37,6 +37,13 @@
 
   "kings_men": { "allowed": false, "max_level": 0, "clear_on_start": true },
   "retry": { "from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission" },
+  "fail_tips": {
+    "broke_peace": {
+      "key": "m.ch08_the_elephant_king.tip.broke_peace",
+      "en": "Strike to knock down, never to kill.",
+      "hi": "गिराने के लिए वार करो, मारने के लिए नहीं।"
+    }
+  },
 
   "replay": { "allowed": true},
   "start_stage": "arrival",
@@ -69,7 +76,7 @@
         { "do": "play_dialogue", "conversation": "c_line" }
       ],
       "objectives": [
-        { "id": "hold", "type": "survive", "hud": { "key": "m.ch08_the_elephant_king.o.hold", "en": "Hold the foot line in the tall grass while Arjuna's chariot fights (3 charges).", "hi": "जब तक अर्जुन का रथ लड़ रहा है, ऊँची घास में पैदल पंक्ति थामे रहो (3 धावे)।" }, "time_limit_s": 150, "params": { "waves": 3, "torch_turns_charge": true, "count_beast_wounds_in": "elephants_wounded", "count_breaks_in": "line_breaks" } }
+        { "id": "hold", "type": "survive", "hud": { "key": "m.ch08_the_elephant_king.o.hold", "en": "Hold the foot line in the tall grass while Arjuna's chariot fights (3 charges).", "hi": "जब तक अर्जुन का रथ लड़ रहा है, ऊँची घास में पैदल पंक्ति थामे रहो (3 धावे)।" }, "time_limit_s": 105, "params": { "waves": 3, "torch_turns_charge": true, "count_beast_wounds_in": "elephants_wounded", "count_breaks_in": "line_breaks" } }
       ],
       "next": "the_peace"
     },
@@ -82,6 +89,42 @@
       ],
       "objectives": [
         { "id": "watch_peace", "type": "watch_cutscene", "hud": { "key": "m.ch08_the_elephant_king.o.peace", "en": "Two warriors lower their weapons.", "hi": "दो योद्धा अपने शस्त्र नीचे करते हैं।" }, "show_blip": false, "params": { "conversation": "c_peace" } }
+      ],
+      "next": "the_hotheads"
+    },
+    {
+      "id": "the_hotheads",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "hot_riders_1", "npc": "npc_x_pragjyotisha_rider", "model": "mahout", "location": "loc_rhino_grass" },
+        { "do": "spawn_npc", "id": "hot_riders_2", "npc": "npc_x_pragjyotisha_rider", "model": "mahout", "location": "loc_rhino_grass" },
+        { "do": "set_npc_task", "id": "hot_riders", "task": "fight_player" },
+        { "do": "play_dialogue", "conversation": "c_hotheads" }
+      ],
+      "objectives": [
+        {
+          "id": "stop_riders",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch08_the_elephant_king.o.stop_riders",
+            "en": "Stop the young riders, but kill no one (2).",
+            "hi": "युवा सवारों को रोको, पर किसी को न मारो (2)।"
+          },
+          "target": "obj_hot_riders",
+          "count": 2,
+          "params": { "nonlethal": true, "count_kills_in": "riders_killed" }
+        }
+      ],
+      "fail": [
+        {
+          "id": "broke_peace",
+          "when": { "type": "counter_at_least", "counter": "riders_killed", "value": 1 },
+          "reason": {
+            "key": "m.ch08_the_elephant_king.f.broke_peace",
+            "en": "You killed a man after the kings made peace.",
+            "hi": "राजाओं की संधि के बाद तुमने एक आदमी मार दिया।"
+          }
+        }
       ],
       "next": "runaway"
     },
@@ -307,6 +350,27 @@
         { "speaker": "p_sainik", "mood": "calm", "text": { "key": "d.ch08_the_elephant_king.c_report.2", "en": "And the young one?", "hi": "और वह छोटा वाला?" } },
         { "speaker": "npc_o_bhadra", "mood": "amused", "text": { "key": "d.ch08_the_elephant_king.c_report.3", "en": "Found his mother in the stockade. Even elephants come home in the end. Rest; the east is Bhima's business, and the west is ours next.", "hi": "बाड़े में अपनी माँ से मिल गया। अंत में हाथी भी घर लौट आते हैं। आराम करो; पूर्व भीम का काम है, और पश्चिम अब हमारा।" } }
       ]
+    },
+    {
+      "id": "c_hotheads",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_x_pragjyotisha_rider",
+          "mood": "angry",
+          "text": { "key": "d.ch08_the_elephant_king.c_hotheads.1", "en": "Our king bows? Not us!", "hi": "हमारे राजा झुके? हम नहीं!" }
+        },
+        {
+          "speaker": "npc_o_bhadra",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch08_the_elephant_king.c_hotheads.2",
+            "en": "Peace is made. Knock them down. No blood.",
+            "hi": "संधि हो गई। गिराओ उन्हें। ख़ून नहीं।"
+          }
+        }
+      ]
     }
   ],
 
@@ -345,6 +409,7 @@
     { "kind": "fact", "note": "In the northern campaign Arjuna fights Bhagadatta of Pragjyotisha for eight days; Bhagadatta, saying he is a friend of Indra and was a friend of Pandu, is pleased with Arjuna and agrees to pay tribute to Yudhishthira. Sabha Parva (Ganguli section 26; from memory, to be checked). The dialogue is our paraphrase." },
     { "kind": "fact", "note": "Bhagadatta is famous for his elephants; his elephant Supratika fights in the war (Drona Parva)." },
     { "kind": "guess", "note": "Pragjyotisha lies far to the east (Assam) and is not on our map; the battle is played on the edge of the Panchala terai, where wild elephants are caught (regions.json, panchala_terai). War elephants this early are uncertain (docs/design/02 B6)." },
-    { "kind": "design", "note": "The foot line with torches and drums, the runaway young elephant, the boy in the lane, the wounded driver and the chests are our invention. The game never lets the player harm a child (docs/design/02 B7)." }
+    { "kind": "design", "note": "The foot line with torches and drums, the runaway young elephant, the boy in the lane, the wounded driver and the chests are our invention. The game never lets the player harm a child (docs/design/02 B7)." },
+    { "kind": "design", "note": "Wave 8: two young riders of Pragjyotisha who will not accept the peace are our invention." }
   ]
 }

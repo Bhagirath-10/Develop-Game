@@ -184,6 +184,51 @@
           "conversation": "c_cook"
         }
       ],
+      "next": "the_lane"
+    },
+    {
+      "id": "the_lane",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "lane_men_1", "npc": "npc_x_kichaka_retainer", "model": "guard", "location": "loc_virata_palace" },
+        { "do": "spawn_npc", "id": "lane_men_2", "npc": "npc_x_kichaka_retainer", "model": "guard", "location": "loc_virata_palace" },
+        { "do": "set_npc_task", "id": "lane_men", "task": "stand_guard" },
+        { "do": "play_dialogue", "conversation": "c_lane" }
+      ],
+      "objectives": [
+        {
+          "id": "past_men",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch12_the_queens_brother.o.past_men",
+            "en": "Kichaka's men idle in the lane. Pass unseen.",
+            "hi": "कीचक के आदमी गली में बैठे हैं। छिपकर निकलो।"
+          },
+          "location": "loc_virata_palace",
+          "radius_m": 6,
+          "params": { "watchers": ["lane_men"], "detect_meter_s": 2.0, "seen_flag": "ch12.qb_lane_seen", "half_seen_flag": "ch12.qb_lane_half" }
+        }
+      ],
+      "next": [{ "if": { "type": "flag", "flag": "ch12.qb_lane_seen", "equals": true }, "goto": "spilled" }, { "goto": "bath" }]
+    },
+    {
+      "id": "spilled",
+      "checkpoint": true,
+      "on_enter": [{ "do": "play_dialogue", "conversation": "c_spilled" }],
+      "objectives": [
+        {
+          "id": "refill",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch12_the_queens_brother.o.refill",
+            "en": "They spilled the water. Fetch it again (2).",
+            "hi": "उन्होंने पानी गिरा दिया। फिर से लाओ (2)।"
+          },
+          "target": "obj_water",
+          "location": "loc_virata_kitchen",
+          "count": 2
+        }
+      ],
       "next": "bath"
     },
     {
@@ -459,6 +504,38 @@
           ]
         }
       ]
+    },
+    {
+      "id": "c_lane",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_bhima",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_the_queens_brother.c_lane.1",
+            "en": "Go round them, little one. They have nothing to do but trouble.",
+            "hi": "उनसे बचकर जाओ। उन्हें परेशान करने के सिवा कोई काम नहीं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_spilled",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_x_kichaka_retainer",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch12_the_queens_brother.c_spilled.1",
+            "en": "Oops. The queen bathes cold today.",
+            "hi": "अरे। आज रानी ठंडे पानी से नहाएँगी।"
+          }
+        }
+      ]
     }
   ],
   "medals": [
@@ -491,6 +568,15 @@
         "flag": "ch12.qb_answer",
         "equals": "gandharvas"
       }
+    },
+    {
+      "id": "unseen_lane",
+      "text": {
+        "key": "m.ch12_the_queens_brother.medal.unseen_lane",
+        "en": "Pass Kichaka's men without a glance.",
+        "hi": "बिना किसी नज़र के कीचक के आदमियों से निकलो।"
+      },
+      "check": { "type": "not", "of": [{ "type": "flag", "flag": "ch12.qb_lane_half", "equals": true }] }
     }
   ],
   "rewards": {
@@ -528,6 +614,7 @@
     {
       "kind": "design",
       "note": "The bath, the herbs and Vasanti's answer are our invention; ch12_wine_from_kichakas_house follows."
-    }
+    },
+    { "kind": "design", "note": "Wave 8: Kichaka's men in the palace lane are our invention; being seen spills the hot water." }
   ]
 }

@@ -23,6 +23,9 @@
   "kings_men": { "allowed": true, "max_level": 1, "clear_on_start": true },
 
   "retry": { "from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission" },
+  "fail_tips": {
+    "axle_failed": { "key": "m.ch12_the_spies_return.tip.axle_failed", "en": "Press when the pin lines up.", "hi": "जब कील सीध में हो, तब दबाओ।" }
+  },
 
   "replay": { "allowed": true},
   "start_stage": "orders",
@@ -118,6 +121,40 @@
           "params": { "conversation": "c_boy" }
         }
       ],
+      "next": "the_axle"
+    },
+    {
+      "id": "the_axle",
+      "checkpoint": true,
+      "on_enter": [{ "do": "start_timer", "timer": "axle", "seconds": 80 }, { "do": "play_dialogue", "conversation": "c_axle" }, { "do": "start_timer", "timer": "axle_fast", "seconds": 40 }],
+      "objectives": [
+        {
+          "id": "fix_axle",
+          "type": "minigame",
+          "hud": {
+            "key": "m.ch12_the_spies_return.o.fix_axle",
+            "en": "The axle pin is loose. Fix it before the road.",
+            "hi": "धुरे की कील ढीली है। राह से पहले ठीक करो।"
+          },
+          "target": "obj_chariot",
+          "minigame": "wheel_fitting",
+          "params": { "difficulty": 3, "variant": "axle_pin" }
+        }
+      ],
+      "fail": [
+        {
+          "id": "axle_failed",
+          "when": {
+            "type": "all",
+            "of": [{ "type": "timer_expired", "timer": "axle" }, { "type": "not", "of": [{ "type": "objective_done", "objective": "fix_axle" }] }]
+          },
+          "reason": {
+            "key": "m.ch12_the_spies_return.f.axle_failed",
+            "en": "Kanaka took the spies home on horses. Your word comes too late.",
+            "hi": "कनक जासूसों को घोड़ों पर ले गया। तुम्हारी बात देर से पहुँचेगी।"
+          }
+        }
+      ],
       "next": "home"
     },
     {
@@ -140,6 +177,30 @@
           "hud": { "key": "m.ch12_the_spies_return.o.gentle_home", "en": "Keep the horses fresh.", "hi": "घोड़ों को ताज़ा रखो।" },
           "optional": true,
           "params": { "horse_stamina_above": 0.5, "sets_flag_on_fail": "ch12.sr_horses_spent" }
+        }
+      ],
+      "next": "trigarta_riders"
+    },
+    {
+      "id": "trigarta_riders",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "trigarta_riders_1", "npc": "npc_x_trigarta_rider", "model": "horseman", "location": "loc_hastinapura_west_gate" },
+        { "do": "spawn_npc", "id": "trigarta_riders_2", "npc": "npc_x_trigarta_rider", "model": "horseman", "location": "loc_hastinapura_west_gate" },
+        { "do": "spawn_npc", "id": "trigarta_riders_3", "npc": "npc_x_trigarta_rider", "model": "horseman", "location": "loc_hastinapura_west_gate" },
+        { "do": "set_npc_task", "id": "trigarta_riders", "task": "fight_player" },
+        { "do": "play_dialogue", "conversation": "c_riders" }
+      ],
+      "objectives": [
+        {
+          "id": "hold_riders",
+          "type": "survive",
+          "hud": {
+            "key": "m.ch12_the_spies_return.o.hold_riders",
+            "en": "Trigarta riders shadow the chariot. Keep them off.",
+            "hi": "त्रिगर्त सवार रथ के पीछे। उन्हें दूर रखो।"
+          },
+          "params": { "seconds": 45 }
         }
       ],
       "next": "council"
@@ -394,6 +455,38 @@
           "effects": [ { "do": "set_flag", "flag": "ch12.sr_answer", "value": "doubt" }, { "do": "add_dharma", "amount": 1 } ]
         }
       ]
+    },
+    {
+      "id": "c_axle",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_o_kanaka",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch12_the_spies_return.c_axle.1",
+            "en": "Your wheels wobble, suta. Like the prince's hopes.",
+            "hi": "तुम्हारे पहिये डगमगाते हैं, सूत। राजकुमार की आशा जैसे।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_riders",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_o_kanaka",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch12_the_spies_return.c_riders.1",
+            "en": "Trigarta men. Susharma wants Virata's cattle, not us. Drive!",
+            "hi": "त्रिगर्त के आदमी। सुशर्मा को विराट की गायें चाहिए, हमें नहीं। चलाओ!"
+          }
+        }
+      ]
     }
   ],
 
@@ -407,6 +500,15 @@
       "id": "the_short_way",
       "text": { "key": "m.ch12_the_spies_return.medal.the_short_way", "en": "Send the cowherd boy home on the relay horse.", "hi": "ग्वाले लड़के को पड़ाव के घोड़े पर घर भेजो।" },
       "check": { "type": "flag", "flag": "ch12.sr_boy_home", "equals": true }
+    },
+    {
+      "id": "quick_pin",
+      "text": {
+        "key": "m.ch12_the_spies_return.medal.quick_pin",
+        "en": "Fix the axle pin in under forty breaths.",
+        "hi": "चालीस साँसों में धुरे की कील ठीक करो।"
+      },
+      "check": { "type": "not", "of": [{ "type": "timer_expired", "timer": "axle_fast" }] }
     }
   ],
 
@@ -431,6 +533,10 @@
     {
       "kind": "design",
       "note": "Bhanu fetching the spies, the relay station, Kanaka as their leader, the cowherd boy and the talk on the road are our own design. Duryodhana's reason (the Pandavas will show themselves to defend their host's cattle) follows the epic's council in spirit. Inserted after ch12_the_night_watch, before ch12_deed_herds_scout and ch12_the_northern_raid (doc 16 item 5, hero balance)."
+    },
+    {
+      "kind": "design",
+      "note": "Wave 8: the loose axle at the relay and the Trigarta riders on the road are our invention; Susharma of the Trigartas asks for Virata's cattle in the epic (Virata Parva)."
     }
   ]
 }
