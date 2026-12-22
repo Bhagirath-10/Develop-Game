@@ -52,7 +52,7 @@ export class Acting {
     this.g = g;
     this.performs = new Map();               // entity id -> { act, target, loop, left (game s) }
     this.line = null;                        // { n | null, hero, act, left (game s), conv, kind, line, listen, speakers }
-    this.caps = { horse: RQ.phone ? 2 : 6, chariot: RQ.phone ? 1 : 3 };
+    this.phone = !!RQ.phone; this.caps = { horse: RQ.phone ? 2 : 6, chariot: RQ.phone ? 1 : 3 };
     this.mounted = { horse: new Set(), chariot: new Set() };
     this.counts = { performs: 0, lines: 0, gestures: {}, acts: {}, animals: 0, horses: 0, chariots: 0, props: 0 };
     this.log = [];

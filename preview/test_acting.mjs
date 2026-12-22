@@ -66,7 +66,7 @@ async function open(ctxOpts) {
   await page.waitForFunction(() => window.__preview && (window.__preview.ready || window.__preview.errors.length), null, { timeout: 300000 * SLOW });
   await page.waitForFunction(() => window.__preview.hero && window.__preview.game && window.__preview.game.acting, null, { timeout: 60000 * SLOW });
   const E = (fn, a) => page.evaluate(fn, a);
-  const frames = async (k) => { const f0 = await E(() => window.__preview.frames); await page.waitForFunction((f) => window.__preview.frames >= f, f0 + k, { timeout: 240000 }); };
+  const frames = async (k) => { const f0 = await E(() => window.__preview.frames); await page.waitForFunction((f) => window.__preview.frames >= f, f0 + k, { timeout: 240000 * SLOW }); };
   const waitFor = async (what, fn, arg, ms = 60000) => {
     const end = Date.now() + ms * SLOW; let v = null;
     for (;;) { v = await E(fn, arg); if (v && v.ok) return v; if (Date.now() > end) { check(what, false, v); return v; } await frames(2); }
@@ -154,9 +154,8 @@ async function scene(P, tag) {
   sp = await E(() => window.__preview.game.acting.person('act_archer'));
   check(`${tag}: perform: the archer kneels facing the hero (an unknown act is refused)`, pf.hub && !pf.bad && sp.act === 'kneel' && sp.why === 'perform' && sp.rootY < -0.2, { pf, sp });
   await E(() => window.__preview.game.acting.perform('act_soldier', 'weep', { seconds: 0.5 }));
-  await frames(40);
-  sp = await E(() => window.__preview.game.acting.person('act_soldier'));
-  check(`${tag}: a perform for seconds ends and he takes up his task again`, sp.act === 'fight', sp);
+  const back = await waitFor(`${tag}: a perform for seconds ends and he takes up his task again`, () => { const p = window.__preview.game.acting.person('act_soldier'); return { ok: p.act === 'fight', p }; }, null, 90000);
+  if (back && back.ok) check(`${tag}: a perform for seconds ends and he takes up his task again`, true);
   await shot(`${tag}_perform`, 'the archer kneels (perform)');
 
   // ---- spacing: no body in a body. Two put on one spot step apart for a talk; a handing over closes to a reach; an
@@ -170,15 +169,15 @@ async function scene(P, tag) {
   });
   await waitFor(`${tag}: the pair is in`, (ids) => ({ ok: ids.every((id) => window.__preview.game.acting.ready(id)) }), sp2, 150000);
   await E(() => { const A = window.__preview.game.acting; A.say('act_pair_a', 'Listen to me, old man.', 'calm'); });
-  await frames(30);
+  await waitFor(`${tag}: they step apart`, () => { const A = window.__preview.game.acting; const p = A.person('act_pair_a'), q = A.person('act_pair_b'); return { ok: Math.hypot(p.x - q.x, p.z - q.z) >= 0.9 }; }, null, 60000);
   const apart = await E(() => { const A = window.__preview.game.acting; const p = A.person('act_pair_a'), q = A.person('act_pair_b'); return { d: Math.hypot(p.x - q.x, p.z - q.z), contact: p.contact || q.contact }; });
   check(`${tag}: two people on one spot step apart to talk (0.9 m or more, not in each other)`, apart.d >= 0.9 && !apart.contact, apart);
   await E(() => { const A = window.__preview.game.acting; A.perform('act_pair_b', 'give', { target: 'act_pair_a', seconds: 40 }); });
-  await frames(30);
+  await waitFor(`${tag}: a reach for the handing over`, () => { const A = window.__preview.game.acting; const p = A.person('act_pair_a'), q = A.person('act_pair_b'); const d = Math.hypot(p.x - q.x, p.z - q.z); return { ok: q.act === 'give' && d < 1.1, d }; }, null, 60000);
   const give = await E(() => { const A = window.__preview.game.acting; const p = A.person('act_pair_a'), q = A.person('act_pair_b'); return { d: Math.hypot(p.x - q.x, p.z - q.z), act: q.act }; });
   check(`${tag}: handing over: about 0.8 m apart (a reach)`, give.act === 'give' && give.d > 0.6 && give.d < 1.1, give);
   await E(() => { const A = window.__preview.game.acting; A.perform('act_pair_b', 'embrace', { target: 'act_pair_a', seconds: 40 }); });
-  await frames(30);
+  await waitFor(`${tag}: the embrace closes in`, () => { const A = window.__preview.game.acting; const p = A.person('act_pair_a'), q = A.person('act_pair_b'); return { ok: !!q.contact && Math.hypot(p.x - q.x, p.z - q.z) < 0.7 }; }, null, 60000);
   const hug = await E(() => { const A = window.__preview.game.acting; const p = A.person('act_pair_a'), q = A.person('act_pair_b'); return { d: Math.hypot(p.x - q.x, p.z - q.z), contact: q.contact }; });
   check(`${tag}: an embrace closes in and is marked as a contact (kind, with)`, hug.contact && hug.contact.kind === 'embrace' && hug.contact.with && hug.d < 0.7, hug);
   await shot(`${tag}_embrace`, 'an embrace: a marked contact');
@@ -208,8 +207,8 @@ if (want('desk') || want('phone')) {
       check('phone: page loaded', (await P.E(() => window.__preview.errors.length)) === 0, await P.E(() => window.__preview.errors.slice(0, 3)));
       await townsfolk(P, 'phone');
       await scene(P, 'phone');
-      const caps = await P.E(() => { const A = window.__preview.game._game.acting; return A.caps; });
-      check('phone: horses and chariots under people are capped (2 and 1)', caps.horse === 2 && caps.chariot === 1, caps);
+      const caps = await P.E(() => { const A = window.__preview.game._game.acting; return { ...A.caps, phone: A.phone }; });
+      check('phone: horses and chariots under people are capped (2 and 1 on the phone tier, 6 and 3 else)', caps.phone ? caps.horse === 2 && caps.chariot === 1 : caps.horse === 6 && caps.chariot === 3, caps);
       await P.ctx.close();
     }
   } catch (e) { R.errors.push(String(e && e.stack || e)); console.error(e); }

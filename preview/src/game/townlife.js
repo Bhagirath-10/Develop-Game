@@ -159,7 +159,8 @@ export class TownLife {
       role: n.c && n.c.sex !== 'female' && BRAVE.test(n.c.id || '') ? 'brave' : ELDER.test((n.c && n.c.id) || '') ? 'elder' : 'common' };
     n.phase = 0; n.amount = 0;
     const brave = this.people().filter((x) => x.tl && x.tl.role === 'brave');
-    n.tl.keep = n.tl.role === 'brave' && brave.indexOf(n) < (crowd.on ? 1 : 2);
+    // (out at night: the town's watchman of townsfolk.js, else the first brave ones)
+    n.tl.keep = n.c && n.c.town ? n.c.town.work === 'spear_guard' : n.tl.role === 'brave' && brave.indexOf(n) < (crowd.on ? 1 : 2);
   }
 
   // ---------------------------------------------------------------- the places to go
