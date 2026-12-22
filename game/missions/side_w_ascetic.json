@@ -65,7 +65,9 @@
     "skip_after_fails": 2,
     "on_death": "wake_at_healer"
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "meet",
   "stages": [
     {
@@ -261,8 +263,8 @@
           "type": "escort",
           "hud": {
             "key": "m.side_w_ascetic.o.walk",
-            "en": "He wishes to bathe at the river steps of Hastinapura. Walk with him; he is slow.",
-            "hi": "वह हस्तिनापुर के घाट पर स्नान करना चाहता है। उसके साथ चलो; वह धीरे चलता है।"
+            "en": "Walk with him to the river. Slowly.",
+            "hi": "उनके साथ घाट तक धीरे-धीरे चलो।"
           },
           "target": "npc_o_w_ascetic",
           "location": "loc_hastina_steps",
@@ -295,8 +297,146 @@
           },
           "reason": {
             "key": "m.side_w_ascetic.f.killed_snake",
-            "en": "You killed the cobra that was only sleeping in the sun. The ascetic walks on without you.",
-            "hi": "तुमने धूप में सोते नाग को मार दिया। तपस्वी तुम्हारे बिना आगे चल देता है।"
+            "en": "You killed a sleeping cobra. The ascetic leaves.",
+            "hi": "तुमने सोते नाग को मार दिया। तपस्वी चले गए।"
+          }
+        }
+      ],
+      "next": "false_pilgrim"
+    },
+    {
+      "id": "false_pilgrim",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "false_pilgrim",
+          "npc": "npc_x_smiling_pilgrim",
+          "model": "pilgrim",
+          "location": "loc_hastina_steps"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "answer_pilgrim",
+          "type": "choose",
+          "params": {
+            "conversation": "c_pilgrim"
+          },
+          "hud": {
+            "key": "m.side_w_ascetic.o.answer_pilgrim",
+            "en": "A pilgrim offers to carry his bundle.",
+            "hi": "एक यात्री तपस्वी की गठरी उठाना चाहता है। उत्तर दो।"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "wan.ascetic.let_help",
+            "equals": true
+          },
+          "goto": "bundle_chase"
+        },
+        {
+          "goto": "knife"
+        }
+      ]
+    },
+    {
+      "id": "bundle_chase",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "false_pilgrim",
+          "task": "flee"
+        },
+        {
+          "do": "start_timer",
+          "timer": "bundle_fast",
+          "seconds": 35
+        }
+      ],
+      "objectives": [
+        {
+          "id": "catch_pilgrim",
+          "type": "follow",
+          "target": "npc_x_smiling_pilgrim",
+          "location": "loc_hastina_ghat",
+          "radius_m": 4,
+          "hud": {
+            "key": "m.side_w_ascetic.o.catch_pilgrim",
+            "en": "He runs with the bundle! Catch him.",
+            "hi": "वह गठरी लेकर भागा! पकड़ो।"
+          },
+          "params": {
+            "catch": true,
+            "lose_distance_m": 130,
+            "lost_flag": "wan.ascetic.bundle_lost"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "bundle_lost",
+          "when": {
+            "type": "flag",
+            "flag": "wan.ascetic.bundle_lost",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.side_w_ascetic.f.bundle_lost",
+            "en": "The thief took the old man's bundle.",
+            "hi": "चोर तपस्वी की गठरी ले गया।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "bundle_fast"
+        }
+      ],
+      "next": "parting"
+    },
+    {
+      "id": "knife",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "false_pilgrim",
+          "task": "fight_player"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "disarm",
+          "type": "defeat",
+          "target": "npc_x_smiling_pilgrim",
+          "count": 1,
+          "params": {
+            "nonlethal": true
+          },
+          "hud": {
+            "key": "m.side_w_ascetic.o.disarm",
+            "en": "He draws a knife. Take it from him.",
+            "hi": "उसने छुरा निकाला। छीन लो।"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "pilgrim_dead",
+          "when": {
+            "type": "npc_dead",
+            "npc": "npc_x_smiling_pilgrim"
+          },
+          "reason": {
+            "key": "m.side_w_ascetic.f.pilgrim_dead",
+            "en": "Blood on the steps, before a holy man.",
+            "hi": "तपस्वी की आँखों के सामने घाट पर रक्त बहा।"
           }
         }
       ],
@@ -546,7 +686,7 @@
           "text": {
             "key": "d.side_w_ascetic.c_q2.a_debts",
             "en": "A gambler's debts.",
-            "hi": "जुआरी के कर्ज़।"
+            "hi": "जुआरी के ऋण।"
           }
         }
       ]
@@ -648,8 +788,8 @@
           "id": "both",
           "text": {
             "key": "d.side_w_ascetic.c_q4.both",
-            "en": "To open it, and then stand in it himself, so the gate is still guarded.",
-            "hi": "खोलना, और फिर खुद उसमें खड़े हो जाना, ताकि द्वार फिर भी सुरक्षित रहे।"
+            "en": "Open it, and stand in it himself. The gate stays guarded.",
+            "hi": "खोलना, और ख़ुद उसमें खड़े हो जाना, ताकि पहरा बना रहे।"
           },
           "requires": {
             "type": "skill_at_least",
@@ -762,6 +902,58 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_pilgrim",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_smiling_pilgrim",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_ascetic.c_pilgrim.1",
+            "en": "Let me carry it, holy one. My own father was a hermit.",
+            "hi": "मुझे उठाने दें, महात्मा। मेरे पिता भी तपस्वी थे।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "let",
+          "text": {
+            "key": "d.side_w_ascetic.c_pilgrim.choice.let",
+            "en": "That is kind. Take it.",
+            "hi": "बड़ी कृपा। ले लो।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "wan.ascetic.let_help",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "refuse",
+          "text": {
+            "key": "d.side_w_ascetic.c_pilgrim.choice.refuse",
+            "en": "His hands are clean. Yours are not. Go.",
+            "hi": "इनका मन साफ़ है, तुम्हारा नहीं। जाओ।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "wan.ascetic.saw_through",
+              "value": true
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 10
+            }
+          ]
+        }
+      ]
     }
   ],
   "medals": [
@@ -790,10 +982,23 @@
         "from": 6,
         "to": 10
       }
+    },
+    {
+      "id": "saw_through",
+      "text": {
+        "key": "m.side_w_ascetic.medal.saw_through",
+        "en": "See through the false pilgrim.",
+        "hi": "झूठे तीर्थयात्री को पहचानो।"
+      },
+      "check": {
+        "type": "flag",
+        "flag": "wan.ascetic.saw_through",
+        "equals": true
+      }
     }
   ],
   "rewards": {
-    "xp": 90,
+    "xp": 110,
     "dharma": 3,
     "skill_xp": {
       "vak": 30,
@@ -801,7 +1006,8 @@
     },
     "items": [
       "item_gift_kusha"
-    ]
+    ],
+    "nishka": 1
   },
   "outcomes": [
     {
@@ -866,6 +1072,22 @@
     {
       "kind": "design",
       "note": "New places: loc_doab_station_well = well at settlement doab_waystation (Road station, Doab); loc_doab_grama_2 = settlement doab_grama_2 (Well-tank village); loc_doab_cobra_path = footpath about 1 km north of doab_waystation on the way to poi hastina_steps."
+    },
+    {
+      "kind": "design",
+      "note": "Wave 8 twist: a stranger's errand turns into a trap: a false pilgrim at the steps."
     }
-  ]
+  ],
+  "fail_tips": {
+    "bundle_lost": {
+      "key": "m.side_w_ascetic.tip.bundle_lost",
+      "en": "Do not lose him on the steps.",
+      "hi": "सीढ़ियों पर उसे खोने मत दो।"
+    },
+    "pilgrim_dead": {
+      "key": "m.side_w_ascetic.tip.pilgrim_dead",
+      "en": "Fists, before a holy man.",
+      "hi": "तपस्वी के सामने केवल मुक्के।"
+    }
+  }
 }
