@@ -80,7 +80,9 @@
     "skip_after_fails": 2,
     "on_death": "wake_at_healer"
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "meet",
   "stages": [
     {
@@ -137,11 +139,12 @@
           "type": "collect",
           "hud": {
             "key": "m.side_w_nishada_boy.o.hang",
-            "en": "Hang three gourds in the trees at 15, 25 and 35 paces.",
-            "hi": "पेड़ों पर 15, 25 और 35 कदम पर तीन लौकियाँ टाँगो।"
+            "en": "Optional: hang the gourds at 15, 25 and 35 paces.",
+            "hi": "वैकल्पिक: लौकियाँ 15, 25 और 35 कदम पर टाँगो।"
           },
           "target": "obj_gourd_targets",
-          "count": 3
+          "count": 3,
+          "optional": true
         },
         {
           "id": "show",
@@ -166,11 +169,12 @@
           "type": "wait",
           "hud": {
             "key": "m.side_w_nishada_boy.o.watch_him",
-            "en": "Watch Shabara shoot, and correct his stance.",
-            "hi": "शबर को निशाना लगाते देखो, और उसकी मुद्रा ठीक करो।"
+            "en": "Optional: watch Shabara shoot and correct his stance.",
+            "hi": "वैकल्पिक: शबर को चलाते देखो और मुद्रा सुधारो।"
           },
           "time_limit_s": 25,
-          "show_blip": false
+          "show_blip": false,
+          "optional": true
         }
       ],
       "next": "track"
@@ -218,8 +222,8 @@
           "type": "hit_targets",
           "hud": {
             "key": "m.side_w_nishada_boy.o.shot",
-            "en": "One clean shot. Let the boy see how a hunter kills without cruelty.",
-            "hi": "एक साफ़ तीर। लड़के को दिखाओ कि शिकारी बिना क्रूरता के कैसे मारता है।"
+            "en": "Optional: one clean shot, without cruelty.",
+            "hi": "वैकल्पिक: एक साफ़ तीर, बिना क्रूरता।"
           },
           "target": "obj_chital",
           "count": 1,
@@ -228,7 +232,8 @@
             "target_animal": "chital",
             "max_shots": 3,
             "clean_kill_flag": "wan.nishada_boy.clean_kill"
-          }
+          },
+          "optional": true
         }
       ],
       "fail": [
@@ -308,7 +313,65 @@
           "goto": "brawl"
         },
         {
-          "goto": "home"
+          "goto": "dogs"
+        }
+      ]
+    },
+    {
+      "id": "dogs",
+      "checkpoint": true,
+      "next": "home",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "dogs",
+          "npc": "npc_x_hunt_dog",
+          "model": "dog_hunting_x2",
+          "location": "loc_deer_meadow"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "shabara",
+          "task": "follow_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_dogs"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "keep_dogs",
+          "type": "defend",
+          "target": "npc_o_w_nishada_boy",
+          "time_limit_s": 35,
+          "hud": {
+            "key": "m.side_w_nishada_boy.o.keep_dogs",
+            "en": "The lord's dogs were loosed. Keep them off Shabara.",
+            "hi": "स्वामी के कुत्ते छोड़े गए। उन्हें शबर से दूर रखो।"
+          },
+          "params": {
+            "attackers": "npc_x_hunt_dog",
+            "count": 2,
+            "scare_with": [
+              "shout",
+              "staff"
+            ]
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "boy_bitten",
+          "when": {
+            "type": "npc_dead",
+            "npc": "npc_o_w_nishada_boy"
+          },
+          "reason": {
+            "key": "m.side_w_nishada_boy.f.boy_bitten",
+            "en": "The dogs pulled Shabara down.",
+            "hi": "कुत्तों ने शबर को गिरा दिया।"
+          }
         }
       ]
     },
@@ -365,7 +428,7 @@
             "hi": "शबर को लड़ाई से दूर रखो।"
           },
           "target": "npc_o_w_nishada_boy",
-          "time_limit_s": 60,
+          "time_limit_s": 30,
           "show_blip": false
         }
       ],
@@ -823,6 +886,22 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_dogs",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_o_w_nishada_boy",
+          "mood": "afraid",
+          "text": {
+            "key": "d.side_w_nishada_boy.c_dogs.1",
+            "en": "The dogs! They let the dogs go!",
+            "hi": "कुत्ते! उन्होंने कुत्ते छोड़ दिए!"
+          }
+        }
+      ]
     }
   ],
   "medals": [
@@ -864,10 +943,27 @@
         "flag": "wan.nishada_boy.talked_down",
         "equals": true
       }
+    },
+    {
+      "id": "dogs_spared",
+      "text": {
+        "key": "m.side_w_nishada_boy.medal.dogs_spared",
+        "en": "Drive the dogs off without killing one.",
+        "hi": "बिना मारे कुत्तों को भगाओ।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "npc_dead",
+            "npc": "npc_x_hunt_dog"
+          }
+        ]
+      }
     }
   ],
   "rewards": {
-    "xp": 140,
+    "xp": 160,
     "skill_xp": {
       "dhanus": 25,
       "mriga": 25,
@@ -951,6 +1047,17 @@
     {
       "kind": "design",
       "note": "Places: loc_nishada_village = settlement nishada_village (Forest of the Nishadas); loc_deer_meadow = poi deer_meadow (Kuru hunting forest), where the king's forest begins."
+    },
+    {
+      "kind": "design",
+      "note": "Wave 8 twist: talked down, the huntsmen loose their dogs on the boy as they go; the lesson's setting-up and the shot at the chital are optional (the shot keeps its medal)."
     }
-  ]
+  ],
+  "fail_tips": {
+    "boy_bitten": {
+      "key": "m.side_w_nishada_boy.tip.boy_bitten",
+      "en": "Stay at his side; shout at the dogs.",
+      "hi": "उसके पास रहो; कुत्तों पर चिल्लाओ।"
+    }
+  }
 }
