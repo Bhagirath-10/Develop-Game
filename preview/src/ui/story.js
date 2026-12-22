@@ -243,16 +243,21 @@ export function buildPath(body, ui) {
       `<span>“${esc(T(c.text))}”</span><div class="chips">${chips.join('')}</div></li>`;
   }
   html += '</ol>';
-  const outs = cam.st.outcomes.slice().reverse().filter((o) => !/^(done|fallback|plain|other)$/.test(o.outcome)).slice(0, 12);
+  const outs = cam.st.outcomes.slice().reverse().filter((o) => !/^(done|fallback|plain|other)$/.test(o.outcome) && cam.meta(o.mission)).slice(0, 12);
   if (outs.length) {
     html += `<h4>${esc(t('p_outcomes'))}</h4><ul class="pth-outs">`;
-    for (const o of outs) { const m = cam.meta(o.mission); html += `<li><b>${esc(m ? T(m.title) : o.mission)}</b> <span>${esc(o.outcome.replace(/_/g, ' '))}</span></li>`; }
+    for (const o of outs) html += `<li><b>${esc(T(cam.meta(o.mission).title))}</b> <span></span></li>`;
     html += '</ul>';
   }
   html += deedsHtml(g);
   right.innerHTML = html;
   for (const li of right.querySelectorAll('.pth-list li')) { li.tabIndex = -1; li.dataset.f = 'p'; }
+  // one line of what came of each; a mission without a line keeps its title alone (the ids are never shown)
+  if (outs.length) howItWent(ui.c.base).then((W) => { right.querySelectorAll('.pth-outs span').forEach((e, i) => { const o = outs[i]; e.textContent = T(W[o.mission]?.[o.outcome]); }); });
 }
+// the lines of "How it went" (game/ui/how_it_went.json): read when the page first needs them, not at the start
+let went = null;
+const howItWent = (base) => (went ||= fetch(base + 'game/ui/how_it_went.json').then((r) => (r.ok ? r.json() : Promise.reject(r.status))).catch(() => { went = null; return {}; }));
 
 // the ending sequence's view (ui.js mode 'ending'): a card, or the credits
 export function renderEnding(layer, ui) {
