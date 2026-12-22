@@ -1,0 +1,138 @@
+{
+ "started": "2026-12-22T06:29:14.570Z",
+ "checks": [
+  {
+   "name": "no page error (?step=0)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "no page error (?step=2)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "lite step: phone-lite, pictures at 512 px at most (shrunk as they went to the GPU)",
+   "ok": true,
+   "detail": {
+    "step": "phone-lite",
+    "maxSize": 512,
+    "shrunk": 49
+   }
+  },
+  {
+   "name": "lite step: clearly fewer draws (-25 %) and triangles (-25 %) than the phone tier",
+   "ok": true,
+   "detail": {
+    "phone": [
+     184,
+     1263668
+    ],
+    "lite": [
+     99,
+     632299
+    ]
+   }
+  },
+  {
+   "name": "lite step: fewer textures and clearly less texture memory (under 60 %)",
+   "ok": true,
+   "detail": {
+    "phone": [
+     277,
+     "203.5 MB"
+    ],
+    "lite": [
+     263,
+     "90.4 MB"
+    ]
+   }
+  },
+  {
+   "name": "lite step: no grass, a smaller picture",
+   "ok": true,
+   "detail": {
+    "grass": {
+     "grass": 0,
+     "stone": 0,
+     "leaf": 0,
+     "flower": 0
+    },
+    "buffer": [
+     [
+      1121,
+      468
+     ],
+     [
+      863,
+      360
+     ]
+    ]
+   }
+  }
+ ],
+ "shots": [
+  "out/thermal/lite_step0.png",
+  "out/thermal/lite_step2.png"
+ ],
+ "lite": {
+  "0": {
+   "draws": 184,
+   "triangles": 1263668,
+   "js": 25.59,
+   "textures": 277,
+   "geometries": 281,
+   "programs": 52,
+   "mb": 203.5,
+   "maxSize": 8192,
+   "shrunk": 0,
+   "inScene": 132,
+   "stepName": "phone",
+   "buffer": [
+    1121,
+    468
+   ],
+   "crowd": {
+    "drawn": 7,
+    "hidden": 0,
+    "slow": 2,
+    "capped": 0
+   },
+   "grass": {
+    "grass": 25,
+    "stone": 27,
+    "leaf": 13,
+    "flower": 2
+   }
+  },
+  "2": {
+   "draws": 99,
+   "triangles": 632299,
+   "js": 11.68,
+   "textures": 263,
+   "geometries": 229,
+   "programs": 37,
+   "mb": 90.4,
+   "maxSize": 512,
+   "shrunk": 49,
+   "inScene": 76,
+   "stepName": "phone-lite",
+   "buffer": [
+    863,
+    360
+   ],
+   "crowd": {
+    "drawn": 7,
+    "hidden": 0,
+    "slow": 6,
+    "capped": 0
+   },
+   "grass": {
+    "grass": 0,
+    "stone": 0,
+    "leaf": 0,
+    "flower": 0
+   }
+  }
+ }
+}

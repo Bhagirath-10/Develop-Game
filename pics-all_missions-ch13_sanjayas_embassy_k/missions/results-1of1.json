@@ -1,0 +1,1016 @@
+{
+ "shard": "1/1",
+ "quality": "low",
+ "limit_s": 480,
+ "started": "2026-12-22T08:19:39.605Z",
+ "seconds": 1145,
+ "crashed": null,
+ "results": [
+  {
+   "id": "ch13_sanjayas_embassy_k",
+   "kind": "story",
+   "chapter": 13,
+   "title": "The Night Road",
+   "stages": 6,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch13_sanjayas_embassy_k_1_start.jpg",
+     "note": "started (start blip (E)), stage night_road"
+    },
+    {
+     "file": "shots/ch13_sanjayas_embassy_k_2_mid.jpg",
+     "note": "stage kings_door: cutpurse_catch: following npc_x_dasyu_boy"
+    },
+    {
+     "file": "shots/ch13_sanjayas_embassy_k_4_end.jpg",
+     "note": "passed: stage assembly - guard_door: holding on (61 / 60 s)"
+    }
+   ],
+   "load_s": 9,
+   "stage": "assembly",
+   "stages_reached": [
+    "night_road",
+    "cutpurse",
+    "kings_door",
+    "kings_call",
+    "vidura_run",
+    "assembly"
+   ],
+   "objectives": [],
+   "why": "guard_door: holding on (61 / 60 s)",
+   "fails": [],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "ch13_sanjayas_embassy_k",
+    "passed": true,
+    "medals": [
+     "gift_back"
+    ],
+    "outcome": "plain",
+    "seconds": 529
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_upaplavya_gate": "not built (tile t_03_03): flat stand-in ground",
+     "loc_envoy_road_thicket": "not built (tile t_03_04): flat stand-in ground",
+     "foe:dasyus": "defeat dasyus: its foes stood 1466 m away; brought to 20 m from the player"
+    },
+    "characters": {
+     "sanjaya": "not built: stand-in body o_armoury_master",
+     "o_dridha": "not built: stand-in body drona",
+     "x_dasyu": "not in the roster: stand-in body duryodhana",
+     "x_dasyu_chief": "not in the roster: stand-in body arjuna",
+     "x_dasyu_boy": "not in the roster: stand-in body yudhishthira",
+     "dhritarashtra": "not built: stand-in body duryodhana",
+     "vidura": "not built: stand-in body arjuna",
+     "karna": "not built: stand-in body bhishma"
+    },
+    "props": {
+     "horse_riding_bay": "no model in the preview: a box"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {
+    "journey": "roads over 1.5 km are skipped to their last 200 m (as the engine's skip journey)"
+   },
+   "choices": [
+    "c_dridha: yes"
+   ],
+   "prereqs": [
+    "start: flag ch13_the_envoys_road_k.done = true",
+    "start: flag dharma.side = \"kaurava\""
+   ],
+   "sim_s": 531,
+   "teleports": 7,
+   "skipped_km": 6.9,
+   "log": [
+    "[gap] places loc_upaplavya_gate: not built (tile t_03_03): flat stand-in ground",
+    "[gap] characters sanjaya: not built: stand-in body o_armoury_master",
+    "npc_sanjaya: character sanjaya not built, stand-in on o_armoury_master",
+    "npc_sanjaya: character sanjaya not built, stand-in on o_armoury_master",
+    "[gap] props horse_riding_bay: no model in the preview: a box",
+    "[gap] characters o_dridha: not built: stand-in body drona",
+    "npc_o_dridha: character o_dridha not built, stand-in on drona",
+    "[mission ch13_sanjayas_embassy_k] set_weather: the preview has one weather",
+    "[gap] places loc_envoy_road_thicket: not built (tile t_03_04): flat stand-in ground",
+    "[gap] characters x_dasyu: not in the roster: stand-in body duryodhana",
+    "npc_x_dasyu: character x_dasyu not built, stand-in on duryodhana",
+    "[gap] characters x_dasyu_chief: not in the roster: stand-in body arjuna",
+    "npc_x_dasyu_chief: character x_dasyu_chief not built, stand-in on arjuna",
+    "[gap] places foe:dasyus: defeat dasyus: its foes stood 1466 m away; brought to 20 m from the player",
+    "[gap] characters x_dasyu_boy: not in the roster: stand-in body yudhishthira",
+    "npc_x_dasyu_boy: character x_dasyu_boy not built, stand-in on yudhishthira",
+    "[gap] characters dhritarashtra: not built: stand-in body duryodhana",
+    "npc_dhritarashtra: character dhritarashtra not built, stand-in on duryodhana",
+    "[gap] characters vidura: not built: stand-in body arjuna",
+    "npc_vidura: character vidura not built, stand-in on arjuna",
+    "talked to npc9",
+    "place loc_sabha_hall: designed spot under a house, moved 1.5 m to open ground",
+    "[gap] characters karna: not built: stand-in body bhishma",
+    "npc_karna: character karna not built, stand-in on bhishma",
+    "place loc_sabha_hall_door: designed spot under a house, moved 1.5 m to open ground"
+   ],
+   "seconds": 119
+  },
+  {
+   "id": "ch13_the_two_guests_at_dwaraka",
+   "kind": "story",
+   "chapter": 13,
+   "title": "The Two Guests at Dwaraka",
+   "stages": 9,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch13_the_two_guests_at_dwaraka_1_start.jpg",
+     "note": "started (start blip (E)), stage race"
+    },
+    {
+     "file": "shots/ch13_the_two_guests_at_dwaraka_2_mid.jpg",
+     "note": "stage race: race_gate mark 1/1 188 m to go"
+    },
+    {
+     "file": "shots/ch13_the_two_guests_at_dwaraka_4_end.jpg",
+     "note": "passed: stage home - skipping c_karna"
+    }
+   ],
+   "load_s": 31,
+   "stage": "home",
+   "stages_reached": [
+    "orders",
+    "drive_west",
+    "relay_night",
+    "loose_team",
+    "race",
+    "the_door",
+    "balarama",
+    "kritavarma",
+    "home"
+   ],
+   "objectives": [],
+   "why": "skipping c_karna",
+   "fails": [],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "ch13_the_two_guests_at_dwaraka",
+    "passed": true,
+    "medals": [
+     "clean_race"
+    ],
+    "outcome": "plain",
+    "seconds": 28
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_west_road_relay": "not built (tile t_00_00): flat stand-in ground",
+     "loc_dwaraka_west_arrival": "not built (tile t_21_08): flat stand-in ground",
+     "loc_krishna_house_dwaraka": "not built (tile t_19_08): flat stand-in ground",
+     "loc_krishna_house_door": "not built (tile t_19_08): flat stand-in ground",
+     "loc_dwaraka_stables": "not built (tile t_18_08): flat stand-in ground",
+     "loc_balarama_house_dwaraka": "not built (tile t_18_08): flat stand-in ground"
+    },
+    "characters": {
+     "karna": "not built: stand-in body bhishma",
+     "o_ashu": "not built: stand-in body arjuna",
+     "x_pandava_driver": "not in the roster: stand-in body duryodhana",
+     "x_relay_horses": "not in the roster: stand-in body bhishma",
+     "krishna": "not built: stand-in body yudhishthira",
+     "daruka": "not built: stand-in body yudhishthira",
+     "balarama": "not built: stand-in body duryodhana",
+     "kritavarma": "not built: stand-in body kripa"
+    },
+    "props": {},
+    "systems": {
+     "vehicle": "no driving or riding: drive_chariot puts the player on the vehicle, which moves with him",
+     "race": "race: the rivals are timed (route length / their speed), the player wins by reaching each mark of the route first"
+    },
+    "notes": []
+   },
+   "notes": {
+    "journey": "roads over 1.5 km are skipped to their last 200 m (as the engine's skip journey)"
+   },
+   "choices": [
+    "c_ashu: refuse",
+    "c_karna: truth"
+   ],
+   "prereqs": [
+    "start: flag ch13_the_wedding_at_upaplavya.done = true"
+   ],
+   "sim_s": 30,
+   "teleports": 6,
+   "skipped_km": 22.5,
+   "log": [
+    "npc_karna: character karna not built, stand-in on bhishma",
+    "[gap] systems vehicle: no driving or riding: drive_chariot puts the player on the vehicle, which moves with him",
+    "[gap] places loc_west_road_relay: not built (tile t_00_00): flat stand-in ground",
+    "[gap] characters o_ashu: not built: stand-in body arjuna",
+    "npc_o_ashu: character o_ashu not built, stand-in on arjuna",
+    "[gap] characters x_pandava_driver: not in the roster: stand-in body duryodhana",
+    "npc_x_pandava_driver: character x_pandava_driver not built, stand-in on duryodhana",
+    "[gap] characters x_relay_horses: not in the roster: stand-in body bhishma",
+    "npc_x_relay_horses: character x_relay_horses not built, stand-in on bhishma",
+    "[gap] places loc_dwaraka_west_arrival: not built (tile t_21_08): flat stand-in ground",
+    "[gap] systems race: race: the rivals are timed (route length / their speed), the player wins by reaching each mark of the route first",
+    "race over in 25.4 s: place 1",
+    "[gap] places loc_krishna_house_dwaraka: not built (tile t_19_08): flat stand-in ground",
+    "[gap] characters krishna: not built: stand-in body yudhishthira",
+    "npc_krishna: character krishna not built, stand-in on yudhishthira",
+    "[gap] places loc_krishna_house_door: not built (tile t_19_08): flat stand-in ground",
+    "[gap] places loc_dwaraka_stables: not built (tile t_18_08): flat stand-in ground",
+    "[gap] characters daruka: not built: stand-in body yudhishthira",
+    "npc_daruka: character daruka not built, stand-in on yudhishthira",
+    "[gap] places loc_balarama_house_dwaraka: not built (tile t_18_08): flat stand-in ground",
+    "[gap] characters balarama: not built: stand-in body duryodhana",
+    "npc_balarama: character balarama not built, stand-in on duryodhana",
+    "[mission ch13_the_two_guests_at_dwaraka] conversation c_daruka cut: its speaker is too far",
+    "[gap] characters kritavarma: not built: stand-in body kripa",
+    "npc_kritavarma: character kritavarma not built, stand-in on kripa"
+   ],
+   "seconds": 135
+  },
+  {
+   "id": "ch14_the_grandsires_secret_k",
+   "kind": "story",
+   "chapter": 14,
+   "title": "The Grandsire's Secret (The Night Guard)",
+   "stages": 6,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch14_the_grandsires_secret_k_1_start.jpg",
+     "note": "started (direct (trigger enter_blip)), stage day9"
+    },
+    {
+     "file": "shots/ch14_the_grandsires_secret_k_2_mid.jpg",
+     "note": "stage the_visit: watch: waiting"
+    },
+    {
+     "file": "shots/ch14_the_grandsires_secret_k_4_end.jpg",
+     "note": "passed: stage bed - ring: holding on (60 / 60 s)"
+    }
+   ],
+   "load_s": 23,
+   "stage": "bed",
+   "stages_reached": [
+    "day9",
+    "night",
+    "the_visit",
+    "wheel_guard",
+    "day10",
+    "bed"
+   ],
+   "objectives": [],
+   "why": "ring: holding on (60 / 60 s)",
+   "fails": [],
+   "start": "direct (trigger enter_blip)",
+   "result": {
+    "missionId": "ch14_the_grandsires_secret_k",
+    "passed": true,
+    "medals": [
+     "clean",
+     "kept_word",
+     "bowed",
+     "left_held"
+    ],
+    "outcome": "done",
+    "seconds": 270
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_kaurava_camp": "not built (tile t_04_12): flat stand-in ground",
+     "loc_bhishma_division_slot_k": "not built (tile t_04_12): flat stand-in ground",
+     "loc_kurukshetra_middle": "not built (tile t_03_12): flat stand-in ground",
+     "foe:raiders": "defeat raiders: its foes stood 599 m away; brought to 20 m from the player",
+     "loc_bhishma_tent_k": "not built (tile t_04_12): flat stand-in ground",
+     "foe:wheel_guard_win": "defeat wheel_guard_win: its foes stood 1456 m away; brought to 20 m from the player",
+     "loc_bed_of_arrows": "not built (tile t_03_11): flat stand-in ground"
+    },
+    "characters": {
+     "o_bhadra": "not built: stand-in body kripa",
+     "o_kshema": "not built: stand-in body p_bhanu",
+     "s_padati": "not built: stand-in body arjuna",
+     "krishna": "not built: stand-in body yudhishthira",
+     "x_pandava_footman": "not in the roster: stand-in body o_armoury_master",
+     "s_sarathi": "not built: stand-in body kripa",
+     "nakula": "not built: stand-in body kripa",
+     "sahadeva": "not built: stand-in body arjuna",
+     "x_panchala_rathin": "not in the roster: stand-in body o_bahu",
+     "shikhandi": "not built: stand-in body duryodhana",
+     "duhshasana": "not built: stand-in body kripa"
+    },
+    "props": {
+     "bed_of_arrows": "no model in the preview: a box"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_choice: keep",
+    "c_leave: bow"
+   ],
+   "prereqs": [
+    "start: flag ch14_the_idle_chariot.done = true",
+    "start: flag dharma.side = \"kaurava\""
+   ],
+   "sim_s": 274,
+   "teleports": 6,
+   "skipped_km": 0,
+   "log": [
+    "[gap] places loc_bhishma_tent_k: not built (tile t_04_12): flat stand-in ground",
+    "[gap] characters s_sarathi: not built: stand-in body kripa",
+    "npc_s_sarathi: character s_sarathi not built, stand-in on kripa",
+    "[gap] characters nakula: not built: stand-in body kripa",
+    "npc_nakula: character nakula not built, stand-in on kripa",
+    "[gap] characters sahadeva: not built: stand-in body arjuna",
+    "npc_sahadeva: character sahadeva not built, stand-in on arjuna",
+    "npc_krishna: character krishna not built, stand-in on yudhishthira",
+    "army: night",
+    "army: clash",
+    "[gap] characters x_panchala_rathin: not in the roster: stand-in body o_bahu",
+    "npc_x_panchala_rathin: character x_panchala_rathin not built, stand-in on o_bahu",
+    "[gap] places foe:wheel_guard_win: defeat wheel_guard_win: its foes stood 1456 m away; brought to 20 m from the player",
+    "army: fall_back",
+    "[gap] characters shikhandi: not built: stand-in body duryodhana",
+    "npc_shikhandi: character shikhandi not built, stand-in on duryodhana",
+    "npc_krishna: character krishna not built, stand-in on yudhishthira",
+    "[gap] characters duhshasana: not built: stand-in body kripa",
+    "npc_duhshasana: character duhshasana not built, stand-in on kripa",
+    "npc_s_padati: character s_padati not built, stand-in on arjuna",
+    "army: withdraw",
+    "[mission ch14_the_grandsires_secret_k] despawn: nothing called yudhishthira",
+    "[gap] places loc_bed_of_arrows: not built (tile t_03_11): flat stand-in ground",
+    "[gap] props bed_of_arrows: no model in the preview: a box",
+    "npc_s_padati: character s_padati not built, stand-in on arjuna"
+   ],
+   "seconds": 106
+  },
+  {
+   "id": "ch15_ashvatthama_is_dead_k",
+   "kind": "story",
+   "chapter": 15,
+   "title": "A Hundred Paces (Kaurava side)",
+   "stages": 8,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch15_ashvatthama_is_dead_k_1_start.jpg",
+     "note": "started (direct (trigger enter_blip)), stage dawn"
+    },
+    {
+     "file": "shots/ch15_ashvatthama_is_dead_k_2_mid.jpg",
+     "note": "stage barred: find: talking to npc_ashvatthama"
+    },
+    {
+     "file": "shots/ch15_ashvatthama_is_dead_k_4_end.jpg",
+     "note": "passed: stage dusk - skipping null"
+    }
+   ],
+   "load_s": 18,
+   "stage": "dusk",
+   "stages_reached": [
+    "dawn",
+    "ride",
+    "north",
+    "barred",
+    "ride_back",
+    "the_end",
+    "narayana",
+    "dusk"
+   ],
+   "objectives": [],
+   "why": "skipping null",
+   "fails": [],
+   "start": "direct (trigger enter_blip)",
+   "result": {
+    "missionId": "ch15_ashvatthama_is_dead_k",
+    "passed": true,
+    "medals": [
+     "fast_ride",
+     "held",
+     "wheel",
+     "driver"
+    ],
+    "outcome": "held",
+    "seconds": 372
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_kaurava_camp": "not built (tile t_04_12): flat stand-in ground",
+     "loc_field_middle": "not built (tile t_03_12): flat stand-in ground",
+     "loc_field_pandava_front": "not built (tile t_03_11): flat stand-in ground",
+     "foe:foot": "defeat foot: its foes stood 1446 m away; brought to 20 m from the player",
+     "foe:driver_guard": "defeat driver_guard: its foes stood 1443 m away; brought to 20 m from the player",
+     "loc_field_kaurava_front": "not built (tile t_04_12): flat stand-in ground",
+     "loc_field_north_flank": "not built (tile t_03_13): flat stand-in ground",
+     "loc_kaurava_council_tent": "not built (tile t_04_12): flat stand-in ground"
+    },
+    "characters": {
+     "o_bhadra": "not built: stand-in body kripa",
+     "o_kshema": "not built: stand-in body p_bhanu",
+     "s_padati": "not built: stand-in body arjuna",
+     "drupada": "not built: stand-in body arjuna",
+     "virata": "not built: stand-in body duryodhana",
+     "x_panchala_footman": "not in the roster: stand-in body bhima",
+     "x_kaurava_runner_k": "not in the roster: stand-in body duryodhana",
+     "horse_riding": "not built: stand-in body duryodhana",
+     "ashvatthama": "not built: stand-in body o_bahu",
+     "s_rathin": "not built: stand-in body drona",
+     "x_panchala_rider": "not in the roster: stand-in body yudhishthira",
+     "dhrishtadyumna": "not built: stand-in body bhishma",
+     "karna": "not built: stand-in body bhishma"
+    },
+    "props": {},
+    "systems": {
+     "race": "race: the rivals are timed (route length / their speed), the player wins by reaching each mark of the route first"
+    },
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_narayana: hold"
+   ],
+   "prereqs": [
+    "start: flag ch15_the_night_of_torches.done = true",
+    "start: flag dharma.side = \"kaurava\""
+   ],
+   "sim_s": 376,
+   "teleports": 6,
+   "skipped_km": 0,
+   "log": [
+    "[gap] places loc_field_kaurava_front: not built (tile t_04_12): flat stand-in ground",
+    "[gap] characters horse_riding: not built: stand-in body duryodhana",
+    "npc_horse_riding: character horse_riding not built, stand-in on duryodhana",
+    "[gap] places loc_field_north_flank: not built (tile t_03_13): flat stand-in ground",
+    "[gap] characters ashvatthama: not built: stand-in body o_bahu",
+    "npc_ashvatthama: character ashvatthama not built, stand-in on o_bahu",
+    "[gap] characters s_rathin: not built: stand-in body drona",
+    "npc_s_rathin: character s_rathin not built, stand-in on drona",
+    "army: hold",
+    "[gap] systems race: race: the rivals are timed (route length / their speed), the player wins by reaching each mark of the route first",
+    "race over in 82.9 s: place 1",
+    "talked to npc12",
+    "army: clash",
+    "[gap] characters x_panchala_rider: not in the roster: stand-in body yudhishthira",
+    "npc_x_panchala_rider: character x_panchala_rider not built, stand-in on yudhishthira",
+    "army: clash",
+    "race over in 123.5 s: place 1",
+    "army: fall_back",
+    "[gap] characters dhrishtadyumna: not built: stand-in body bhishma",
+    "npc_dhrishtadyumna: character dhrishtadyumna not built, stand-in on bhishma",
+    "army: push",
+    "army: withdraw",
+    "[gap] places loc_kaurava_council_tent: not built (tile t_04_12): flat stand-in ground",
+    "[gap] characters karna: not built: stand-in body bhishma",
+    "npc_karna: character karna not built, stand-in on bhishma"
+   ],
+   "seconds": 105
+  },
+  {
+   "id": "ch15_the_horse_lines_at_night",
+   "kind": "story",
+   "chapter": 15,
+   "title": "The Horse Lines at Night",
+   "stages": 5,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch15_the_horse_lines_at_night_1_start.jpg",
+     "note": "started (direct (trigger enter_blip)), stage river"
+    },
+    {
+     "file": "shots/ch15_the_horse_lines_at_night_2_mid.jpg",
+     "note": "stage loose: lead_horses 5 m to go"
+    },
+    {
+     "file": "shots/ch15_the_horse_lines_at_night_4_end.jpg",
+     "note": "passed: stage bind - bind: waiting"
+    }
+   ],
+   "load_s": 20,
+   "stage": "bind",
+   "stages_reached": [
+    "brief",
+    "river",
+    "loose",
+    "salve",
+    "bind"
+   ],
+   "objectives": [],
+   "why": "bind: waiting",
+   "fails": [],
+   "start": "direct (trigger enter_blip)",
+   "result": {
+    "missionId": "ch15_the_horse_lines_at_night",
+    "passed": true,
+    "medals": [
+     "before_dawn",
+     "no_side"
+    ],
+    "outcome": "plain",
+    "seconds": 71
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_karna_tent": "not built (tile t_04_12): flat stand-in ground",
+     "loc_hiranvati": "not built (tile t_02_12): flat stand-in ground",
+     "loc_kaurava_camp": "not built (tile t_04_12): flat stand-in ground"
+    },
+    "characters": {
+     "karna": "not built: stand-in body bhishma",
+     "s_ashvapala": "not built: stand-in body o_armoury_master",
+     "x_loose_stallion": "not in the roster: stand-in body o_bahu",
+     "x_horse_vaidya": "not in the roster: stand-in body duryodhana",
+     "x_camp_groom": "not in the roster: stand-in body o_armoury_master"
+    },
+    "props": {
+     "salve_pot": "no model in the preview: a box"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {
+    "journey": "roads over 1.5 km are skipped to their last 200 m (as the engine's skip journey)"
+   },
+   "choices": [
+    "c_stray: treat"
+   ],
+   "prereqs": [
+    "start: flag ch15_karna_takes_the_field.done = true"
+   ],
+   "sim_s": 75,
+   "teleports": 5,
+   "skipped_km": 2.2,
+   "log": [
+    "[gap] places loc_karna_tent: not built (tile t_04_12): flat stand-in ground",
+    "[gap] characters karna: not built: stand-in body bhishma",
+    "npc_karna: character karna not built, stand-in on bhishma",
+    "npc_karna: character karna not built, stand-in on bhishma",
+    "[gap] characters s_ashvapala: not built: stand-in body o_armoury_master",
+    "npc_s_ashvapala: character s_ashvapala not built, stand-in on o_armoury_master",
+    "[gap] places loc_hiranvati: not built (tile t_02_12): flat stand-in ground",
+    "[gap] characters x_loose_stallion: not in the roster: stand-in body o_bahu",
+    "npc_x_loose_stallion: character x_loose_stallion not built, stand-in on o_bahu",
+    "[gap] places loc_kaurava_camp: not built (tile t_04_12): flat stand-in ground",
+    "[gap] characters x_horse_vaidya: not in the roster: stand-in body duryodhana",
+    "npc_x_horse_vaidya: character x_horse_vaidya not built, stand-in on duryodhana",
+    "[gap] props salve_pot: no model in the preview: a box",
+    "[gap] characters x_camp_groom: not in the roster: stand-in body o_armoury_master",
+    "npc_x_camp_groom: character x_camp_groom not built, stand-in on o_armoury_master",
+    "talked to npc4"
+   ],
+   "seconds": 86
+  },
+  {
+   "id": "ch16_the_arrow_carrier_p",
+   "kind": "story",
+   "chapter": 16,
+   "title": "The Arrow Carrier (Pandava side)",
+   "stages": 7,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch16_the_arrow_carrier_p_1_start.jpg",
+     "note": "started (direct (trigger enter_blip)), stage carry"
+    },
+    {
+     "file": "shots/ch16_the_arrow_carrier_p_2_mid.jpg",
+     "note": "stage driver_down: rear 13 m to go"
+    },
+    {
+     "file": "shots/ch16_the_arrow_carrier_p_4_end.jpg",
+     "note": "passed: stage tent - turn_away: talking to npc_s_padati"
+    }
+   ],
+   "load_s": 17,
+   "stage": "tent",
+   "stages_reached": [
+    "orders",
+    "carry",
+    "spare",
+    "driver_down",
+    "driver_down_out",
+    "wounded_king",
+    "tent"
+   ],
+   "objectives": [],
+   "why": "turn_away: talking to npc_s_padati",
+   "fails": [],
+   "start": "direct (trigger enter_blip)",
+   "result": {
+    "missionId": "ch16_the_arrow_carrier_p",
+    "passed": true,
+    "medals": [
+     "no_loss",
+     "discreet",
+     "carriers_safe"
+    ],
+    "outcome": "plain",
+    "seconds": 1173
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_pandava_camp": "not built (tile t_02_11): flat stand-in ground",
+     "loc_field_arrow_carts_p": "not built (tile t_02_11): flat stand-in ground",
+     "loc_field_middle": "not built (tile t_03_12): flat stand-in ground",
+     "loc_field_kaurava_front": "not built (tile t_04_12): flat stand-in ground",
+     "loc_kurukshetra_middle": "not built (tile t_03_12): flat stand-in ground",
+     "foe:riders": "defeat riders: its foes stood 648 m away; brought to 20 m from the player",
+     "loc_pandava_council_tent": "not built (tile t_02_11): flat stand-in ground"
+    },
+    "characters": {
+     "o_suketu": "not built: stand-in body o_armoury_master",
+     "o_kshema": "not built: stand-in body p_bhanu",
+     "s_padati": "not built: stand-in body arjuna",
+     "nakula": "not built: stand-in body kripa",
+     "s_archer": "not built: stand-in body arjuna",
+     "karna": "not built: stand-in body bhishma",
+     "s_cavalry": "not built: stand-in body o_bahu",
+     "krishna": "not built: stand-in body yudhishthira",
+     "x_curious_soldier": "not in the roster: stand-in body yudhishthira"
+    },
+    "props": {
+     "suta_wounded": "no model in the preview: a box"
+    },
+    "systems": {
+     "deliver:runs": "deliver runs: item_arrow_bundles_6 is picked up at loc_field_arrow_carts_p (preview pickup)"
+    },
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_gossip: deny"
+   ],
+   "prereqs": [
+    "start: flag ch16_water_for_the_womens_tents.done = true",
+    "start: flag dharma.side = \"pandava\""
+   ],
+   "sim_s": 1177,
+   "teleports": 10,
+   "skipped_km": 0,
+   "log": [
+    "[gap] characters nakula: not built: stand-in body kripa",
+    "npc_nakula: character nakula not built, stand-in on kripa",
+    "[gap] places loc_field_kaurava_front: not built (tile t_04_12): flat stand-in ground",
+    "[gap] characters s_archer: not built: stand-in body arjuna",
+    "npc_s_archer: character s_archer not built, stand-in on arjuna",
+    "[gap] systems deliver:runs: deliver runs: item_arrow_bundles_6 is picked up at loc_field_arrow_carts_p (preview pickup)",
+    "army: fall_back",
+    "[gap] characters karna: not built: stand-in body bhishma",
+    "npc_karna: character karna not built, stand-in on bhishma",
+    "army: fall_back (volleys hero)",
+    "[gap] places loc_kurukshetra_middle: not built (tile t_03_12): flat stand-in ground",
+    "[gap] props suta_wounded: no model in the preview: a box",
+    "army: fall_back",
+    "[gap] characters s_cavalry: not built: stand-in body o_bahu",
+    "npc_s_cavalry: character s_cavalry not built, stand-in on o_bahu",
+    "[gap] places foe:riders: defeat riders: its foes stood 648 m away; brought to 20 m from the player",
+    "army: night",
+    "[gap] places loc_pandava_council_tent: not built (tile t_02_11): flat stand-in ground",
+    "[gap] characters krishna: not built: stand-in body yudhishthira",
+    "npc_krishna: character krishna not built, stand-in on yudhishthira",
+    "[gap] characters x_curious_soldier: not in the roster: stand-in body yudhishthira",
+    "npc_x_curious_soldier: character x_curious_soldier not built, stand-in on yudhishthira",
+    "talked to npc3",
+    "talked to npc3",
+    "talked to npc3"
+   ],
+   "seconds": 110
+  },
+  {
+   "id": "ch17_the_blind_kings_road_k",
+   "kind": "story",
+   "chapter": 17,
+   "title": "The Blind King's Road",
+   "stages": 6,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch17_the_blind_kings_road_k_1_start.jpg",
+     "note": "started (start blip (E)), stage the_road"
+    },
+    {
+     "file": "shots/ch17_the_blind_kings_road_k_2_mid.jpg",
+     "note": "stage road_bandits: citizens: talking to npc_a_townsman"
+    },
+    {
+     "file": "shots/ch17_the_blind_kings_road_k_4_end.jpg",
+     "note": "passed: stage the_meeting - skipping null"
+    }
+   ],
+   "load_s": 18,
+   "stage": "the_meeting",
+   "stages_reached": [
+    "muster",
+    "the_road",
+    "road_bandits",
+    "the_three",
+    "the_iron",
+    "the_meeting"
+   ],
+   "objectives": [],
+   "why": "skipping null",
+   "fails": [],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "ch17_the_blind_kings_road_k",
+    "passed": true,
+    "medals": [
+     "together",
+     "on_time"
+    ],
+    "outcome": "done",
+    "seconds": 99
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_kurujangala_road_shrine": "not built (tile t_06_12): flat stand-in ground",
+     "foe:road_bandits_foes": "defeat road_bandits_foes: its foes stood 3723 m away; brought to 20 m from the player",
+     "loc_duryodhana_practice_yard": "not built (tile t_04_12): flat stand-in ground",
+     "loc_kaurava_camp": "not built (tile t_04_12): flat stand-in ground",
+     "loc_kurukshetra_meeting_ground": "not built (tile t_03_12): flat stand-in ground"
+    },
+    "characters": {
+     "vidura": "not built: stand-in body arjuna",
+     "dhritarashtra": "not built: stand-in body duryodhana",
+     "gandhari": "not built: stand-in body p_vasanti",
+     "sanjaya": "not built: stand-in body o_armoury_master",
+     "yuyutsu": "not built: stand-in body drona",
+     "s_cart_driver": "not built: stand-in body o_armoury_master",
+     "a_widow": "not built: stand-in body p_vasanti",
+     "a_cook": "not built: stand-in body bhima",
+     "a_physician": "not built: stand-in body o_bahu",
+     "s_karmara": "not built: stand-in body o_armoury_master",
+     "a_horse_trader": "not built: stand-in body drona",
+     "a_townsman": "not built: stand-in body duryodhana",
+     "a_bandit": "not built: stand-in body kripa",
+     "kritavarma": "not built: stand-in body kripa",
+     "ashvatthama": "not built: stand-in body o_bahu",
+     "satyaki": "not built: stand-in body drona",
+     "ox_draught": "not built: stand-in body o_armoury_master",
+     "krishna": "not built: stand-in body yudhishthira"
+    },
+    "props": {
+     "iron_statue_bhima": "no model in the preview: a box"
+    },
+    "systems": {
+     "minigame:wheel_fitting": "minigame wheel_fitting: preview timing stand-in (stop the marker in the zone, best of 3)"
+    },
+    "notes": []
+   },
+   "notes": {
+    "journey": "roads over 1.5 km are skipped to their last 200 m (as the engine's skip journey)"
+   },
+   "choices": [
+    "c_spear: lay_down"
+   ],
+   "prereqs": [
+    "start: flag ch17_the_guest_by_night.done = true",
+    "start: flag ch17_deed_night_raid.done = true",
+    "start: flag dharma.side = \"kaurava\""
+   ],
+   "sim_s": 100,
+   "teleports": 9,
+   "skipped_km": 4.1,
+   "log": [
+    "npc_a_townsman: character a_townsman not built, stand-in on duryodhana",
+    "[gap] systems minigame:wheel_fitting: minigame wheel_fitting: preview timing stand-in (stop the marker in the zone, best of 3)",
+    "[gap] places loc_kurujangala_road_shrine: not built (tile t_06_12): flat stand-in ground",
+    "minigame wheel_fitting: won (2 wins, 0 mistakes)",
+    "talked to npc9",
+    "talked to npc9",
+    "talked to npc9",
+    "[gap] characters a_bandit: not built: stand-in body kripa",
+    "npc_a_bandit: character a_bandit not built, stand-in on kripa",
+    "[gap] places foe:road_bandits_foes: defeat road_bandits_foes: its foes stood 3723 m away; brought to 20 m from the player",
+    "[gap] characters kritavarma: not built: stand-in body kripa",
+    "npc_kritavarma: character kritavarma not built, stand-in on kripa",
+    "[gap] characters ashvatthama: not built: stand-in body o_bahu",
+    "npc_ashvatthama: character ashvatthama not built, stand-in on o_bahu",
+    "[gap] characters satyaki: not built: stand-in body drona",
+    "npc_satyaki: character satyaki not built, stand-in on drona",
+    "[gap] places loc_duryodhana_practice_yard: not built (tile t_04_12): flat stand-in ground",
+    "[gap] props iron_statue_bhima: no model in the preview: a box",
+    "[gap] places loc_kaurava_camp: not built (tile t_04_12): flat stand-in ground",
+    "[gap] characters ox_draught: not built: stand-in body o_armoury_master",
+    "npc_ox_draught: character ox_draught not built, stand-in on o_armoury_master",
+    "[gap] places loc_kurukshetra_meeting_ground: not built (tile t_03_12): flat stand-in ground",
+    "talked to npc14",
+    "[gap] characters krishna: not built: stand-in body yudhishthira",
+    "npc_krishna: character krishna not built, stand-in on yudhishthira"
+   ],
+   "seconds": 135
+  },
+  {
+   "id": "ch18_a_month_by_the_ganga",
+   "kind": "story",
+   "chapter": 18,
+   "title": "A Month by the Ganga",
+   "stages": 5,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch18_a_month_by_the_ganga_1_start.jpg",
+     "note": "started (start blip (E)), stage camp"
+    },
+    {
+     "file": "shots/ch18_a_month_by_the_ganga_2_mid.jpg",
+     "note": "stage current: fetch_water: waiting"
+    },
+    {
+     "file": "shots/ch18_a_month_by_the_ganga_4_end.jpg",
+     "note": "passed: stage gandhari - go_gandhari: talking to npc_gandhari"
+    }
+   ],
+   "load_s": 17,
+   "stage": "gandhari",
+   "stages_reached": [
+    "brief",
+    "camp",
+    "current",
+    "current_out",
+    "gandhari"
+   ],
+   "objectives": [],
+   "why": "go_gandhari: talking to npc_gandhari",
+   "fails": [],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "ch18_a_month_by_the_ganga",
+    "passed": true,
+    "medals": [
+     "before_heat",
+     "shade"
+    ],
+    "outcome": "plain",
+    "seconds": 21
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {},
+    "characters": {
+     "kunti": "not built: stand-in body p_vasanti",
+     "gandhari": "not built: stand-in body p_vasanti"
+    },
+    "props": {
+     "reed_bundle_x6": "no model in the preview: a box",
+     "suta_wounded": "no model in the preview: a box"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_gandhari: little"
+   ],
+   "prereqs": [
+    "start: flag ch17.done = true"
+   ],
+   "sim_s": 22,
+   "teleports": 5,
+   "skipped_km": 0,
+   "log": [
+    "[gap] characters kunti: not built: stand-in body p_vasanti",
+    "npc_kunti: character kunti not built, stand-in on p_vasanti",
+    "npc_kunti: character kunti not built, stand-in on p_vasanti",
+    "[gap] props reed_bundle_x6: no model in the preview: a box",
+    "[gap] props suta_wounded: no model in the preview: a box",
+    "[gap] characters gandhari: not built: stand-in body p_vasanti",
+    "npc_gandhari: character gandhari not built, stand-in on p_vasanti",
+    "talked to npc4"
+   ],
+   "seconds": 147
+  },
+  {
+   "id": "ch18_the_turning_of_the_sun",
+   "kind": "story",
+   "chapter": 18,
+   "title": "The Turning of the Sun",
+   "stages": 5,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch18_the_turning_of_the_sun_1_start.jpg",
+     "note": "started (start blip (E)), stage the_road"
+    },
+    {
+     "file": "shots/ch18_the_turning_of_the_sun_2_mid.jpg",
+     "note": "stage the_bed: skipping null"
+    },
+    {
+     "file": "shots/ch18_the_turning_of_the_sun_4_end.jpg",
+     "note": "passed: stage the_offer - skipping c_offer"
+    }
+   ],
+   "load_s": 32,
+   "stage": "the_offer",
+   "stages_reached": [
+    "the_road",
+    "cutpurse",
+    "the_bed",
+    "the_solstice",
+    "the_offer"
+   ],
+   "objectives": [],
+   "why": "skipping c_offer",
+   "fails": [],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "ch18_the_turning_of_the_sun",
+    "passed": true,
+    "medals": [
+     "staff",
+     "teaching"
+    ],
+    "outcome": "kept",
+    "seconds": 466
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_bed_of_arrows": "not built (tile t_03_11): flat stand-in ground",
+     "loc_kshetra_grama": "not built (tile t_03_11): flat stand-in ground"
+    },
+    "characters": {
+     "vidura": "not built: stand-in body arjuna",
+     "dhritarashtra": "not built: stand-in body duryodhana",
+     "dhaumya": "not built: stand-in body bhishma",
+     "a_townsman": "not built: stand-in body duryodhana",
+     "x_road_widow": "not in the roster: stand-in body p_vasanti",
+     "x_cutpurse": "not in the roster: stand-in body yudhishthira",
+     "krishna": "not built: stand-in body yudhishthira",
+     "a_ascetic": "not built: stand-in body kripa",
+     "a_pilgrim": "not built: stand-in body drona",
+     "kunti": "not built: stand-in body p_vasanti",
+     "gandhari": "not built: stand-in body p_vasanti"
+    },
+    "props": {
+     "listeners_mats_x5": "no model in the preview: a box",
+     "bier_silk_garlands": "no model in the preview: a box"
+    },
+    "systems": {
+     "lead:cutpurse_catch": "follow cutpurse_catch: npc_x_cutpurse has no pace in the data; the preview leads it at 3.0 m/s to beat the stage timer",
+     "recite:learn": "recite learn: no words in the file (params.words / message_text / message_flag): placeholder words"
+    },
+    "notes": []
+   },
+   "notes": {
+    "journey": "roads over 1.5 km are skipped to their last 200 m (as the engine's skip journey)"
+   },
+   "choices": [
+    "c_offer: keep"
+   ],
+   "prereqs": [
+    "start: flag ch18_a_month_by_the_ganga.done = true"
+   ],
+   "sim_s": 467,
+   "teleports": 5,
+   "skipped_km": 6.9,
+   "log": [
+    "[gap] characters a_townsman: not built: stand-in body duryodhana",
+    "npc_a_townsman: character a_townsman not built, stand-in on duryodhana",
+    "[gap] characters x_road_widow: not in the roster: stand-in body p_vasanti",
+    "npc_x_road_widow: character x_road_widow not built, stand-in on p_vasanti",
+    "talked to npc6",
+    "[gap] characters x_cutpurse: not in the roster: stand-in body yudhishthira",
+    "npc_x_cutpurse: character x_cutpurse not built, stand-in on yudhishthira",
+    "place loc_shakuni_house: designed spot under a house, moved 1.5 m to open ground",
+    "[gap] systems lead:cutpurse_catch: follow cutpurse_catch: npc_x_cutpurse has no pace in the data; the preview leads it at 3.0 m/s to beat the stage timer",
+    "[gap] places loc_bed_of_arrows: not built (tile t_03_11): flat stand-in ground",
+    "[gap] characters krishna: not built: stand-in body yudhishthira",
+    "npc_krishna: character krishna not built, stand-in on yudhishthira",
+    "[gap] characters a_ascetic: not built: stand-in body kripa",
+    "npc_a_ascetic: character a_ascetic not built, stand-in on kripa",
+    "[gap] places loc_kshetra_grama: not built (tile t_03_11): flat stand-in ground",
+    "[gap] characters a_pilgrim: not built: stand-in body drona",
+    "npc_a_pilgrim: character a_pilgrim not built, stand-in on drona",
+    "[gap] props listeners_mats_x5: no model in the preview: a box",
+    "[gap] systems recite:learn: recite learn: no words in the file (params.words / message_text / message_flag): placeholder words",
+    "minigame recite_message: won (0 wins, 0 mistakes)",
+    "[gap] props bier_silk_garlands: no model in the preview: a box",
+    "[gap] characters kunti: not built: stand-in body p_vasanti",
+    "npc_kunti: character kunti not built, stand-in on p_vasanti",
+    "[gap] characters gandhari: not built: stand-in body p_vasanti",
+    "npc_gandhari: character gandhari not built, stand-in on p_vasanti"
+   ],
+   "seconds": 201
+  }
+ ]
+}
