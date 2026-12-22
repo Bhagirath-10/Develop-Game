@@ -101,7 +101,7 @@ const RUN = {
       await P.E(() => { const v = window.__preview, G = v.green.green, up = G.update.bind(G), st = G.state, R = (window.__ride = { late: 0, near: 1e9, v: 0, n: 0, dts: 0, from: st.pos.x + G.place.world.origin.x * 1000, m: 0, on: true }); const m = v.hero._h.mount; v.green.reset();
         G.update = (dt, w, g) => { if (R.on) { m.gait = 4; if (m.horse) m.horse.stamina = 60; } up(dt, w, g); if (!R.on) return; R.n++; R.dts += dt; R.v = Math.max(R.v, st.speed); R.m = Math.max(R.m, Math.abs(st.pos.x + w.origin.x * 1000 - R.from)); const Y = G.place.layers[0], cx = G.last.x, cz = G.last.z; for (const c of Y.cells) if (c.born === G.t) { R.late++; R.near = Math.min(R.near, Math.hypot((c.i + 0.5) * 8 - cx, (c.j + 0.5) * 8 - cz)); } }; });
       for (let i = 0; i < 9; i++) { await P.frames(10); if (i === 5) await P.shot('ride_' + what, false); }
-      const r = await P.E(() => { window.__ride.on = false; return { ...window.__ride, ...window.__preview.green.state() }; }); info(what, { v: +r.v.toFixed(1), m: Math.round(r.m), frames: r.n, step: +(r.dts / r.n).toFixed(3), late: r.late, near: r.near, ms: r.ms, max: r.max, fillMax: r.fillMax, cellMs: r.cellMs, collect: r.collect, touch: r.touch, uploads: r.uploads });
+      const r = await P.E(() => { window.__ride.on = false; return { ...window.__preview.green.state(), ...window.__ride, near: window.__ride.late ? window.__ride.near : 999, counts: window.__preview.green.state().near }; }); info(what, { v: +r.v.toFixed(1), m: Math.round(r.m), frames: r.n, step: +(r.dts / r.n).toFixed(3), late: r.late, near: r.near, ms: r.ms, max: r.max, fillMax: r.fillMax, cellMs: r.cellMs, collect: r.collect, touch: r.touch, uploads: r.uploads });
       check(`${what} at full speed: no grass comes late near him`, r.m > 110 && r.v > 9 && (r.late === 0 || r.near > 45), { late: r.late, near: Math.round(r.near), m: Math.round(r.m), v: +r.v.toFixed(1) });
       await P.E((what) => { const m = window.__preview.hero._h.mount; if (what === 'horse') m.dismount(true); else m.leaveChariot(); }, what);
     }
@@ -129,16 +129,22 @@ const RUN = {
     }
     // inside a town: nothing of ours, the town's own meshes as they were
     { await P.go(8.68, 9.28, 90); const read = async (on) => { await P.E((on) => window.__preview.green.show(on), on); await P.frames(3); return P.E(() => { const q = window.__preview.quality(), s = window.__preview.green.state(); return { calls: q.calls, tris: q.triangles, ground: q.ground, ours: s.ours, big: s.shown.big }; }); };
-      const off = await read(false), on = await read(true); check('in the town of the school: +0 draws, +0 triangles', !on.ours && on.big === 0 && JSON.stringify(on.ground) === JSON.stringify(off.ground), [off, on]); await P.shot('town', false); }
+      const sum = (g) => Object.values(g).reduce((a, b) => a + b, 0); let w = await read(true); for (let i = 0; i < 40 && !(sum(w.ground) > 0); i++) { await P.page.waitForTimeout(1000); w = await read(true); }
+      const rows = []; for (let i = 0; i < 3; i++) rows.push(await read(false), await read(true)); const g0 = JSON.stringify(rows[0].ground), drawn = await P.E(() => { const m = window.__preview.green.green.meshes; return { grass: m[0].count, stone: m[3].count, leaf: m[2].count, flower: m[1].count }; });
+      check("in the town of the school: nothing of ours, the town's own plants as they were (+0 draws, +0 triangles)", sum(rows[0].ground) > 0 && rows.every((r) => !r.ours && r.big === 0 && JSON.stringify(r.ground) === g0) && Object.entries(drawn).every(([k, n]) => n === rows[0].ground[k]), { ground: rows[0].ground, drawn, off: rows.filter((_, i) => !(i & 1)).map((r) => [r.calls, r.tris]), on: rows.filter((_, i) => i & 1).map((r) => [r.calls, r.tris]) }); await P.shot('town', false); }
     // our time a frame, 30 a second, walking and at a gallop, 40 s each over ground that comes in: our own turn called
-    // by itself (this machine draws with its processor: a frame's clock would count that too), three lanes 150 m apart.
-    // What is slow by itself is slow on every lane; a lane alone was held up by another program.
-    await P.go(8.3, -7.3, 90); const lanes = await P.E(() => { const v = window.__preview, G = v.green.green, W = G.place.world, p = G.state.pos, cam = G.camera, p0 = p.clone(), c0 = cam.position.clone(), out = {};
-      for (const [what, speed] of [['walk', 3], ['gallop', 12.2]]) for (let lane = 0; lane < 3; lane++) { let v = speed; const n = 1200, ms = new Float64Array(n), z = lane * 150; let cells = G.stats.cells, up = G.stats.uploads; p.copy(p0); cam.position.copy(c0); p.z += z; cam.position.z += z; for (let i = 0; i < 40; i++) G.update(1 / 30, W, null);
-        cells = G.stats.cells; up = G.stats.uploads; for (let i = 0; i < n; i++) { p.x += v / 30; cam.position.x += v / 30; if (v > 5 && i === n >> 1) v = -v; const t = performance.now(); G.update(1 / 30, W, null); ms[i] = performance.now() - t; }
-        const sum = ms.reduce((a, b) => a + b, 0); ms.sort(); (out[what] = out[what] || []).push({ avg: +(sum / n).toFixed(3), p99: +ms[Math.floor(n * 0.99)].toFixed(2), max: +ms[n - 1].toFixed(2), over4: ms.filter((q) => q > 4).length, cells: G.stats.cells - cells, uploads: G.stats.uploads - up }); }
-      p.copy(p0); cam.position.copy(c0); return out; });
-    info('our time', lanes); for (const [what, L] of Object.entries(lanes)) { const b = (k) => Math.min(...L.map((q) => q[k])); check(`${what}: our code under 0.3 ms a frame on average, no frame over 4 ms of its own`, b('avg') < 0.3 * SLOW && b('max') < 4 * SLOW, L); }
+    // by itself (this machine draws with its processor: a frame's clock would count that too).  Other programs hold
+    // this one up at any moment, so the same ride is made five times with no limit of time on the filling (each frame
+    // has the same work each time, and more of it than in the game) and a frame's time is its best of the five: what is
+    // slow by itself is slow each time.  `raw` is the slowest of each ride as the clock had it.
+    await P.go(8.3, -7.3, 90); const rides = await P.E(() => { const v = window.__preview, G = v.green.green, W = G.place.world, gr = G.hers, p = G.state.pos, cam = G.camera, p0 = p.clone(), c0 = cam.position.clone(), out = {}, n = 1200;
+      for (const [what, speed] of [['walk', 3], ['gallop', 12.2]]) { const best = new Float64Array(n).fill(1e9), raw = [], avg = []; let cells = 0, same = true;
+        for (let k = 0; k < 5; k++) { p.copy(p0); cam.position.copy(c0); G.level = ''; G.update(1 / 30, W, gr); G.L = { ...G.L, ms: 1e6 }; for (let i = 0; i < 40; i++) G.update(1 / 30, W, gr); let q = speed, max = 0, sum = 0; const had = G.stats.cells;
+          for (let i = 0; i < n; i++) { p.x += q / 30; cam.position.x += q / 30; if (speed > 5 && i === n >> 1) q = -q; const t = performance.now(); G.update(1 / 30, W, gr); const ms = performance.now() - t; sum += ms; if (ms > max) max = ms; if (ms < best[i]) best[i] = ms; }
+          const c = G.stats.cells - had; if (k && c !== cells) same = false; cells = c; raw.push(+max.toFixed(1)); avg.push(+(sum / n).toFixed(3)); }
+        out[what] = { avg: Math.max(...avg), avgs: avg, max: +Math.max(...best).toFixed(2), over4: best.filter((x) => x > 4).length, raw, cells, same }; }
+      p.copy(p0); cam.position.copy(c0); G.level = ''; return out; });
+    for (const [what, r] of Object.entries(rides)) check(`${what}: our code under 0.3 ms a frame on average, no frame over 4 ms of its own`, r.cells > 100 && r.same && r.avg < 0.3 * SLOW && r.max < 4 * SLOW, r);
     await P.ctx.close();
   },
 };
