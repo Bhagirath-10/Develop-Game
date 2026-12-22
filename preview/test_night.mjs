@@ -128,6 +128,8 @@ try {
     await open(process.env.NIGHT_URL || '');
     for (const part of PARTS) {
       if (part === 'look') for (const a of ALL) { for (const h of (process.env.NIGHT_HOURS || '22').split(',').map(Number)) { await hour(h); await go(AT[a]); await frames(6); const v = await shot(`${a}_${h}`); if (h >= 20 || h < 4) judge(`${a} ${h}:00`, v); } }
+      // foes at night: the hero, two of them, their red rings and the marks on the map
+      if (part === 'foes') { await go(AT.lane); await hour(22); await E(() => { const h = window.__preview.hero; h.spawnFoe(4); h.spawnFoe(8); }); await frames(20); for (const k of [1, 2, 3]) { await frames(10); await shot(`foes${k}`); } }
       if (part === 'clock') await clock();
       if (part === 'cost') await cost();
       if (part === 'times') { const L = []; for (const h of [7, 11, 15, 17.5, 18.5, 19, 19.5, 21, 3, 4.4, 4.8]) { await hour(h); await go(AT.market); await frames(3); L.push([h, await shot(`times_${h}`)]); } }

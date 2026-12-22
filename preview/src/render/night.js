@@ -32,7 +32,7 @@ const DUSK = {
 // the blue hour: no light but the sky's; here the sun's light has gone and the moon's has not come yet
 const BLUE = {
   name: 'night', el: 1.6, az: 272, exposure: 1.3, sunEl: -4, sunAz: 276,
-  sun: [0.8, 0.6, 0.7], sunI: 0, env: 1.05, turbidity: 5, rayleigh: 2.4, mie: 0.008, mieG: 0.85,
+  sun: [0.8, 0.6, 0.7], sunI: 0, env: 1.4, turbidity: 5, rayleigh: 2.4, mie: 0.008, mieG: 0.85,
   fog: [0.15, 0.15, 0.21], fogD: 0.00095, glow: 0, skyHaze: 0.7, motes: 0.1,
   lit: 0.16, bounce: 0.28, cloud: 0.24, night: 1, top: [0.035, 0.060, 0.150], low: [0.17, 0.165, 0.25], band: [0.34, 0.115, 0.05], moon: 0.55, lamps: 0.9,
   grade: { sat: 0.98, vib: 0.15, contrast: 1.06, warm: [0.032, 0.01, -0.022], cool: [-0.016, 0.002, 0.042], gain: [0.99, 0.99, 1.02] },
