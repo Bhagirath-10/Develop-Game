@@ -21,6 +21,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { MOVE, SPEED } from '../server/sabha/rules.js';
 import { startServer } from '../server/sabha/server.js';
 
 const require = createRequire(import.meta.url);
@@ -206,7 +207,7 @@ if (PARTS.includes('cheat')) {
   await C.S('stopDrive');
   const hackS = (Date.now() - tHack) / 1000;
   // the most the server lets anyone on foot go: its budget, 125 % of a sprint (+0.5 m/s), plus the 1.5 s it holds
-  const allowed = (7 * 1.25 + 0.5) * (hackS + 1.5) + 2, claimed = 40 * hackS;
+  const allowed = (SPEED.foot * MOVE.k + MOVE.plus) * (hackS + MOVE.holdFarS) + 2, claimed = 40 * hackS;
   await sleep(1500);
   const cs = await C.st();
   const jump = await A.E(() => { clearInterval(window.__jumpT); return window.__maxJump; });
