@@ -83,10 +83,10 @@ SPEC = {
     'elephant_work':  dict(roster='elephant_work', name='Working elephant (rope girths and a sack pad)', tris=13200, max_tris=14000, tex=1024, voxel=0.0135, clips=ELE, walk=(1.6, 1.35), trot=(4.2, 0.76), charge=(5.6, 0.66), zones=[]),
     'elephant_war':   dict(roster='elephant_war', name='War elephant (caparison, pad, bells, tusk rings)', tris=14600, max_tris=15000, tex=1024, voxel=0.0135, clips=ELE, walk=(1.6, 1.35), trot=(4.2, 0.76), charge=(5.6, 0.66), zones=[]),
     'elephant_young': dict(roster='elephant_work', name='Young elephant (no tusks)', tris=9600, max_tris=10000, tex=1024, voxel=0.0085, clips=ELE, walk=(1.2, 1.1), trot=(3.2, 0.60), charge=(4.4, 0.50), zones=[]),
-    'chital':         dict(roster='chital', name='Chital stag (spotted deer, antlers)', tris=9600, max_tris=10000, tex=1024, voxel=0.0052, clips=['idle', 'walk', 'trot', 'run', 'graze'], walk=(1.1, 1.0), trot=(3.0, 0.60), run=(8.0, 0.4667), slivers=True, zones=[]),
-    'chital_doe':     dict(roster='chital', name='Chital doe (spotted deer)', tris=8600, max_tris=9000, tex=1024, voxel=0.0046, clips=['idle', 'walk', 'trot', 'run', 'graze'], walk=(1.0, 0.9333), trot=(2.8, 0.5667), run=(7.6, 0.4333), slivers=True, zones=[]),
-    'jackal':         dict(roster='jackal', name='Golden jackal', tris=7700, max_tris=8000, tex=1024, voxel=0.0034, clips=['idle', 'walk', 'trot', 'run', 'sniff', 'howl'], walk=(0.9, 0.6667), trot=(2.2, 0.40), run=(6.0, 0.3667), uv_angle=66, slivers=True, zones=[]),
-    'donkey':         dict(roster='donkey', name='Donkey (grey, dark cross on the back)', tris=10600, max_tris=11000, tex=1024, voxel=0.0064, clips=['idle', 'walk', 'trot', 'graze'], walk=(1.2, 1.0333), trot=(2.8, 0.60), slivers=True, zones=[]),
+    'chital':         dict(roster='chital', name='Chital stag (spotted deer, antlers)', tris=9600, max_tris=10000, tex=1024, voxel=0.0046, clips=['idle', 'walk', 'trot', 'run', 'graze'], walk=(1.1, 1.0), trot=(3.0, 0.60), run=(8.0, 0.4667), zones=[]),
+    'chital_doe':     dict(roster='chital', name='Chital doe (spotted deer)', tris=8600, max_tris=9000, tex=1024, voxel=0.0038, clips=['idle', 'walk', 'trot', 'run', 'graze'], walk=(1.0, 0.9333), trot=(2.8, 0.5667), run=(7.6, 0.4333), zones=[]),
+    'jackal':         dict(roster='jackal', name='Golden jackal', tris=7700, max_tris=8000, tex=1024, voxel=0.0034, clips=['idle', 'walk', 'trot', 'run', 'sniff', 'howl'], walk=(0.9, 0.6667), trot=(2.2, 0.40), run=(6.0, 0.3667), uv_angle=66, zones=[]),
+    'donkey':         dict(roster='donkey', name='Donkey (grey, dark cross on the back)', tris=10600, max_tris=11000, tex=1024, voxel=0.0064, clips=['idle', 'walk', 'trot', 'graze'], walk=(1.2, 1.0333), trot=(2.8, 0.60), zones=[]),
     'vulture':        dict(roster='vulture', name='Indian vulture', tris=5600, max_tris=6000, tex=1024, voxel=0.0044, clips=['idle', 'walk', 'hop', 'peck', 'takeoff', 'fly', 'glide'], walk=(0.55, 0.9), hop=(1.3, 0.50), fly=(11.0, 0.50), glide=(12.0, 6.0), zones=[]),
     'crow':           dict(roster='crow', name='House crow (grey neck)', tris=3900, max_tris=4000, tex=512, voxel=0.0019, clips=['idle', 'walk', 'hop', 'peck', 'takeoff', 'fly', 'glide'], walk=(0.40, 0.5333), hop=(1.0, 0.3333), fly=(9.0, 0.30), glide=(9.0, 4.0), zones=[]),
 }
@@ -1684,11 +1684,11 @@ def chital_tab(aid):
     t.head((0.500, 1.130), 36, 0.272, [(0.0, 0.034, 0.036, 0.036, 0.85, 0.85), (0.036, 0.050, 0.062, 0.054, 0.85, 0.8), (0.082, 0.053, 0.066, 0.058, 0.85, 0.75), (0.130, 0.047, 0.052, 0.045, 0.8, 0.7), (0.180, 0.038, 0.038, 0.033, 0.8, 0.7),
                                        (0.225, 0.031, 0.031, 0.027, 0.85, 0.72), (0.252, 0.025, 0.025, 0.024, 0.9, 0.75), (0.267, 0.012, 0.013, 0.014, 0.9, 0.8)]); m = 0.255
     D['front'] = dict(x=0.068 * k, pts=t.rows([(0.235, 0.800), (0.345, 0.620), (0.262, 0.510), (0.284, 0.300), (0.289, 0.085), (0.301, 0.043), (0.330, 0.0)], 2),
-                      flesh=t.rows([(0.320, 0.620, 0.040, 0.058, 0.060), (0.283, 0.540, 0.045, 0.053, 0.055), (0.268, 0.460, 0.039, 0.050, 0.045), (0.276, 0.380, 0.0285, 0.0330, 0.0270), (0.283, 0.305, 0.0230, 0.0220, 0.0210), (0.286, 0.240, 0.0155, 0.0150, 0.0185),
-                                    (0.288, 0.140, 0.0148, 0.0145, 0.0180), (0.291, 0.090, 0.0185, 0.0165, 0.0205), (0.298, 0.055, 0.0155, 0.0145, 0.0155), (0.301, 0.043, 0.0155, 0.0145, 0.0145)], 5))
+                      flesh=t.rows([(0.320, 0.620, 0.040, 0.058, 0.060), (0.283, 0.540, 0.045, 0.053, 0.055), (0.268, 0.460, 0.039, 0.050, 0.045), (0.276, 0.380, 0.0285, 0.0330, 0.0270), (0.283, 0.305, 0.0230, 0.0220, 0.0210), (0.286, 0.240, 0.0180, 0.0172, 0.0205),
+                                    (0.288, 0.140, 0.0172, 0.0165, 0.0200), (0.291, 0.090, 0.0185, 0.0165, 0.0205), (0.298, 0.055, 0.0155, 0.0145, 0.0155), (0.301, 0.043, 0.0155, 0.0145, 0.0145)], 5))
     D['hind'] = dict(x=0.066 * k, pts=t.rows([(-0.340, 0.720), (-0.222, 0.530), (-0.415, 0.335), (-0.375, 0.085), (-0.357, 0.043), (-0.328, 0.0)], 2),
-                     flesh=t.rows([(-0.330, 0.700, 0.055, 0.080, 0.082), (-0.275, 0.600, 0.059, 0.062, 0.088), (-0.262, 0.510, 0.053, 0.054, 0.092), (-0.325, 0.425, 0.036, 0.036, 0.058), (-0.398, 0.345, 0.0235, 0.0205, 0.031), (-0.398, 0.250, 0.0165, 0.0160, 0.0210),
-                                   (-0.386, 0.140, 0.0150, 0.0145, 0.0185), (-0.376, 0.090, 0.0185, 0.0165, 0.0205), (-0.362, 0.055, 0.0155, 0.0145, 0.0155), (-0.357, 0.043, 0.0155, 0.0145, 0.0145)], 5))
+                     flesh=t.rows([(-0.330, 0.700, 0.055, 0.080, 0.082), (-0.275, 0.600, 0.059, 0.062, 0.088), (-0.262, 0.510, 0.053, 0.054, 0.092), (-0.325, 0.425, 0.036, 0.036, 0.058), (-0.398, 0.345, 0.0235, 0.0205, 0.031), (-0.398, 0.250, 0.0185, 0.0180, 0.0225),
+                                   (-0.386, 0.140, 0.0172, 0.0165, 0.0205), (-0.376, 0.090, 0.0185, 0.0165, 0.0205), (-0.362, 0.055, 0.0155, 0.0145, 0.0155), (-0.357, 0.043, 0.0155, 0.0145, 0.0145)], 5))
     D['hoof'] = dict(hoof_spec('cloven', 0.040 * k, 0.056 * k, 0.0125 * k, 0.003 * k, 0.8))
     D['tail'] = t.rows([(-0.470, 0.815, 0.027, 0.022, 0.022), (-0.520, 0.765, 0.027, 0.020, 0.020), (-0.548, 0.680, 0.025, 0.018, 0.018), (-0.558, 0.600, 0.014, 0.011, 0.011)], 5)
     t.mus((0.085, 0.29, 0.66), (0.045, 0.08, 0.13), 0.019); t.mus((0.085, -0.345, 0.68), (0.055, 0.12, 0.15), 0.022); t.mus((0.0, 0.385, 0.60), (0.05, 0.05, 0.06), 0.008)
@@ -1722,7 +1722,7 @@ def chital_tab(aid):
     er = np.array(t.hp(0.012, 0.022, 0.044)) + unit((0.85, -0.22, 0.72)) * 0.08; t.paint(t.m_ell(tuple(er + np.array([0, 0.03, 0.0])), (0.075, 0.030, 0.055), 0.6), cream, 0.65)
     t.paint(('below', 0.040 * k, 0.047 * k), (0.022, 0.019, 0.018), 1.0); t.rough(t.m_ell(t.hp(m * 1.03, 0.004, 0.0), (0.022, 0.016, 0.018), 0.4), 0.25); t.rough(('below', 0.040 * k, 0.047 * k), 0.4)
     D['damp'] = {'hind_upper': t.sc((-0.21, -0.08, 0.50, 0.62)), 'hind_lower': t.sc((-0.25, -0.12, 0.50, 0.60)), 'front_upper': t.sc((0.24, 0.08, 0.50, 0.60))}
-    D['wild'] = dict(bones=quad_bones, pieces=beast_pieces, frames=beast_frames, smooth=12, even=7, gates=skull_gates(D))
+    D['wild'] = dict(bones=quad_bones, pieces=beast_pieces, frames=beast_frames, smooth=12, even=6, gates=skull_gates(D))
     D['moves'] = dict(tail='deer', nod=0.035, size=0.90 * k, alert=0.0, ears=0.35, bob=1.0, graze='goat')
     return t
 
