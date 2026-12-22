@@ -27,7 +27,7 @@ export class View {
     const m = h.mount.riding ? h.mount.horse : h.mount.driving ? h.mount.chariot : null;
     if (seat && m && Math.abs(m.speed || 0) > 1 && this.lookT > VIEW.follow && !h.bow.aiming && s.view === 'follow') {
       let d = seat.yaw - s.camYaw; d = Math.atan2(Math.sin(d), Math.cos(d));
-      s.camYaw += d * Math.min(1, dt * VIEW.swing * Math.min(1, this.lookT - VIEW.follow));
+      s.camYaw += d * Math.min(1, dt * VIEW.swing * (h.c.tune.swing ?? 1) * Math.min(1, this.lookT - VIEW.follow));      // (Settings > Mount camera: On, Slow, Off)
     }
     if (this.first) h.hero.obj.visible = s.view !== 'follow';
     this.lastYaw = s.camYaw;

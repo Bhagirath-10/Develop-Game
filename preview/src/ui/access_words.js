@@ -12,6 +12,7 @@ export const AW = {
     s_taps: 'Tap, not hold', s_taps_note: 'Tap to block or draw. Tap twice for heavy.',
     s_aim: 'Aim assist', s_aim_note: 'The bow pulls to a foe near the aim', a_low: 'Low', a_high: 'High',
     tap_again: 'Tap again',
+    s_mountcam: 'Riding camera', s_mountcam_note: 'The view turns behind the horse by itself', mc_on: 'On', mc_slow: 'Slow',
   },
   hi: {
     s_group_access: 'सुविधा',
@@ -21,6 +22,7 @@ export const AW = {
     s_taps: 'थामें नहीं, छुएँ', s_taps_note: 'रोकने या खींचने को छुएँ। भारी वार को दो बार।',
     s_aim: 'निशाना सहायता', s_aim_note: 'धनुष पास के शत्रु की ओर मुड़ता है', a_low: 'कम', a_high: 'ज़्यादा',
     tap_again: 'फिर छुएँ',
+    s_mountcam: 'सवारी का कैमरा', s_mountcam_note: 'दृश्य अपने आप घोड़े के पीछे आता है', mc_on: 'चालू', mc_slow: 'धीमा',
   },
 };
 for (const l of ['en', 'hi']) if (S[l]) for (const [k, v] of Object.entries(AW[l])) if (S[l][k] === undefined) S[l][k] = v;
