@@ -94,7 +94,7 @@ if __name__ == '__main__':
         todo = [i for i in args if not have(i)]; t = time.time()
         if any(kind(i) == 'tile' for i in todo):          # the shared textures once, not by two tiles at a time
             import pbr_lib; pbr_lib.ensure(os.path.join(OUT, 'world', 'textures'))
-        with cf.ThreadPoolExecutor(int(os.environ.get('JOBS', '2'))) as ex: list(ex.map(build_one, todo))
+        with cf.ThreadPoolExecutor(int(os.environ.get('JOBS', '1'))) as ex: list(ex.map(build_one, todo))
         names = {i.replace(':', '_') for i in args}; lost = []
         for d in os.listdir(STORE) if os.path.isdir(STORE) else []:
             if d not in names: shutil.rmtree(os.path.join(STORE, d), ignore_errors=True)

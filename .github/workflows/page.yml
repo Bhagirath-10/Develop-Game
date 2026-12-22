@@ -111,12 +111,12 @@ jobs:
           git -C vendor/mh sparse-checkout set makehuman/data/eyes makehuman/data/skins
           git -C vendor/mh fetch -q --depth 1 --filter=blob:none origin "$MAKEHUMAN_SHA" && git -C vendor/mh checkout -q FETCH_HEAD
           mkdir -p vendor/makehuman && mv vendor/mh/makehuman/data vendor/makehuman/data && rm -rf vendor/mh
-      - name: Build what is missing, reuse the rest (two at a time)
+      - name: Build what is missing, reuse the rest (one at a time: Blender takes all four cores; two at once took 130 s each instead of about 80)
         id: build
         env:
           IDS: ${{ matrix.p.ids }}
           MPFB_DIR: ${{ github.workspace }}/vendor/mpfb2/src/mpfb
-          JOBS: "2"
+          JOBS: "1"
         run: python pipeline/page_build.py build $IDS
       - name: Keep what is built (also when one of them failed)
         if: ${{ !cancelled() && steps.need.outputs.n != '0' }}
