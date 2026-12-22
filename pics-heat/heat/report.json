@@ -1,0 +1,385 @@
+{
+  "started": "2026-12-22T07:38:46.036Z",
+  "checks": [
+    {
+      "name": "page loaded with the game and the hero",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "no heat at the start, the marks hidden",
+      "ok": true,
+      "detail": {
+        "level": 0,
+        "seen": false,
+        "unseenT": 0,
+        "lose": 12,
+        "searchRadius": 40,
+        "lastSeen": null,
+        "guards": [],
+        "pool": 0,
+        "parley": null,
+        "canYield": false,
+        "busting": false,
+        "log": [],
+        "hud": null,
+        "money": 0,
+        "hp": 100,
+        "hour": 8.010368888888891,
+        "day": 1,
+        "shout": null,
+        "eyes": {
+          "desc": null,
+          "matching": [],
+          "chip": "",
+          "lines": [],
+          "queued": 0,
+          "hot": [],
+          "inHot": false,
+          "knownT": 0,
+          "log": []
+        },
+        "wit": {
+          "counts": {
+            "ran": 0,
+            "told": 0,
+            "conch": 0,
+            "caught": 0,
+            "paid": 0,
+            "scared": 0,
+            "stopped": 0,
+            "unseen": 0
+          },
+          "log": [],
+          "line": null,
+          "said": [],
+          "parley": null,
+          "runners": []
+        }
+      }
+    },
+    {
+      "name": "people stand about to see it",
+      "ok": true,
+      "detail": [
+        {
+          "name": "Bhishma",
+          "dist": 7.1,
+          "sitting": false
+        },
+        {
+          "name": "Bhanu",
+          "dist": 7.7,
+          "sitting": false
+        },
+        {
+          "name": "Vasanti",
+          "dist": 9.4,
+          "sitting": false
+        }
+      ]
+    },
+    {
+      "name": "striking Bhishma in view of others: level 1, the crime seen",
+      "ok": true,
+      "detail": {
+        "level": 1,
+        "log": [
+          "strike_person witness",
+          "strike_person witness",
+          "strike_person seen",
+          "told",
+          "spawn 43 m unseen"
+        ],
+        "shout": "shout_halt"
+      }
+    },
+    {
+      "name": "two watchmen come for level 1, 30-70 m off and out of the camera's view",
+      "ok": true,
+      "detail": {
+        "spawns": [
+          "spawn 43 m unseen",
+          "spawn 46 m unseen"
+        ],
+        "guards": [
+          {
+            "id": "watch_1",
+            "mode": "chase",
+            "sees": true,
+            "task": "fight_player",
+            "down": false,
+            "hp": 100,
+            "loaded": true,
+            "dist": 38.2,
+            "inView": false
+          },
+          {
+            "id": "watch_2",
+            "mode": "search",
+            "sees": false,
+            "task": "fight_player",
+            "down": false,
+            "hp": 100,
+            "loaded": false,
+            "dist": 46.4,
+            "inView": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "the HUD: one staff of five filled",
+      "ok": true,
+      "detail": {
+        "on": true,
+        "filled": 1,
+        "unseen": false
+      }
+    },
+    {
+      "name": "chased: a watchman sees the hero (the marks solid)",
+      "ok": true,
+      "detail": {
+        "seen": true,
+        "guards": [
+          {
+            "id": "watch_1",
+            "mode": "chase",
+            "sees": true,
+            "task": "fight_player",
+            "down": false,
+            "hp": 100,
+            "loaded": true,
+            "dist": 19.6,
+            "inView": false
+          },
+          {
+            "id": "watch_2",
+            "mode": "chase",
+            "sees": true,
+            "task": "fight_player",
+            "down": false,
+            "hp": 100,
+            "loaded": true,
+            "dist": 28.6,
+            "inView": false
+          }
+        ],
+        "hud": {
+          "on": true,
+          "filled": 1,
+          "unseen": false
+        }
+      }
+    },
+    {
+      "name": "striking a watchman: level 2 at least (strike_guard)",
+      "ok": true,
+      "detail": {
+        "before": 1,
+        "level": 2,
+        "log": [
+          "strike_person witness",
+          "strike_person witness",
+          "strike_person seen",
+          "told",
+          "spawn 43 m unseen",
+          "spawn 46 m unseen",
+          "strike_guard seen",
+          "spawn 42 m unseen"
+        ]
+      }
+    },
+    {
+      "name": "next to a watchman the context button is Yield",
+      "ok": true,
+      "detail": "yield"
+    },
+    {
+      "name": "the yield box: pay the fine, a bribe (level 2), run",
+      "ok": true,
+      "detail": [
+        "fine",
+        "bribe",
+        "run"
+      ]
+    },
+    {
+      "name": "the fine paid: 2 nishka, level 0, Dharma +1",
+      "ok": true,
+      "detail": {
+        "money": 8,
+        "level": 0,
+        "dharma": [
+          -4,
+          -3
+        ],
+        "log": [
+          "strike_person witness",
+          "strike_person witness",
+          "strike_person seen",
+          "told",
+          "spawn 43 m unseen",
+          "spawn 46 m unseen",
+          "strike_guard seen",
+          "spawn 42 m unseen",
+          "yield",
+          "fined",
+          "cleared"
+        ]
+      }
+    },
+    {
+      "name": "the watch walks off (no longer foes)",
+      "ok": true,
+      "detail": [
+        {
+          "id": "watch_1",
+          "mode": "leave",
+          "sees": false,
+          "task": null,
+          "down": false,
+          "hp": 96,
+          "loaded": true,
+          "dist": 2.3,
+          "inView": true
+        },
+        {
+          "id": "watch_2",
+          "mode": "leave",
+          "sees": false,
+          "task": null,
+          "down": false,
+          "hp": 100,
+          "loaded": true,
+          "dist": 2.3,
+          "inView": true
+        },
+        {
+          "id": "watch_3",
+          "mode": "leave",
+          "sees": false,
+          "task": null,
+          "down": false,
+          "hp": 100,
+          "loaded": true,
+          "dist": 23.3,
+          "inView": false
+        }
+      ]
+    },
+    {
+      "name": "seized: no death, prana 60 (then it heals as ever), fined all up to 2 per level, level 0, the watch gone",
+      "ok": true,
+      "detail": {
+        "hp": 61,
+        "money": 0,
+        "guards": 0,
+        "mission": [
+          "idle",
+          "idle"
+        ],
+        "log": [
+          "strike_person seen",
+          "told",
+          "spawn 43 m unseen",
+          "spawn 46 m unseen",
+          "strike_guard seen",
+          "spawn 42 m unseen",
+          "yield",
+          "fined",
+          "cleared",
+          "strike_guard seen",
+          "busted",
+          "cleared"
+        ]
+      }
+    },
+    {
+      "name": "out of their sight the marks flash, the search area is round the last-seen place",
+      "ok": true,
+      "detail": {
+        "seen": false,
+        "hud": {
+          "on": true,
+          "filled": 1,
+          "unseen": true
+        },
+        "lastSeen": 227.1,
+        "searchRadius": 65
+      }
+    },
+    {
+      "name": "lost them: level 0 (18 s unseen at level 1, twice as fast outside the search area)",
+      "ok": true,
+      "detail": {
+        "secs": 124,
+        "log": [
+          "spawn 46 m unseen",
+          "strike_guard seen",
+          "spawn 42 m unseen",
+          "yield",
+          "fined",
+          "cleared",
+          "strike_guard seen",
+          "busted",
+          "cleared",
+          "strike_person seen",
+          "spawn 38 m unseen",
+          "lost"
+        ],
+        "hud": {
+          "on": false,
+          "filled": 1,
+          "unseen": true
+        }
+      }
+    },
+    {
+      "name": "no money: no bribe offered",
+      "ok": true,
+      "detail": [
+        "fine",
+        "run"
+      ]
+    },
+    {
+      "name": "a night in the cells: morning, the next day, the things kept, level 0",
+      "ok": true,
+      "detail": {
+        "hour": 6.002777777777778,
+        "day": [
+          1,
+          2
+        ],
+        "items": true
+      }
+    },
+    {
+      "name": "no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "errors": [],
+  "console": [],
+  "shots": [
+    {
+      "file": "out/heat/chase.png",
+      "note": "the watch running at the hero; the staff marks under the minimap, red dots on it"
+    },
+    {
+      "file": "out/heat/chase_level2.png",
+      "note": "level 2: three watchmen; two staves filled"
+    },
+    {
+      "file": "out/heat/yield.png",
+      "note": "the yield box next to a watchman"
+    },
+    {
+      "file": "out/heat/search.png",
+      "note": "unseen: the staff flashes, the red search area on the minimap"
+    }
+  ]
+}
