@@ -73,6 +73,7 @@ jobs:
         run: |
           npm ci --silent
           node test_gps_land.mjs
+          node test_places.mjs
 
   engine-core:
     # public repositories only: no job runs in a private repository (owner's rule)
