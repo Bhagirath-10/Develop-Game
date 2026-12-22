@@ -71,7 +71,7 @@
           "hud": {
             "key": "m.ch12_the_spies_return.o.drive",
             "en": "Drive to the relay station.",
-            "hi": "डाक-चौकी तक रथ चलाओ।"
+            "hi": "दूत-पड़ाव तक रथ चलाओ।"
           },
           "target": "obj_chariot",
           "location": "loc_relay_station_kj",
@@ -287,7 +287,7 @@
           "text": {
             "key": "d.ch12_the_spies_return.c_orders.1",
             "en": "The thirteenth year is almost over, Bhanu, and my spies have searched every forest, every hermitage and every river town from here to the sea. If the sons of Pandu are found before the year ends, they go back to the forest for twelve more.",
-            "hi": "तेरहवाँ वर्ष लगभग पूरा हो चला है, भानु, और मेरे गुप्तचरों ने यहाँ से समुद्र तक हर वन, हर आश्रम और हर नदी-नगर छान मारा है। यदि वर्ष पूरा होने से पहले पाण्डु के पुत्र मिल गए, तो वे बारह वर्ष और वन जाएँगे।"
+            "hi": "तेरहवाँ वर्ष लगभग पूरा हो चला है, भानु, और मेरे गुप्तचरों ने यहाँ से समुद्र तक हर वन, हर आश्रम और हर नदी-नगर छान मारा है। यदि वर्ष पूरा होने से पहले पांडु के पुत्र मिल गए, तो वे बारह वर्ष और वन जाएँगे।"
           }
         },
         { "speaker": "p_bhanu", "mood": "neutral", "text": { "key": "d.ch12_the_spies_return.c_orders.2", "en": "And the spies, lord?", "hi": "और गुप्तचर, स्वामी?" } },
@@ -415,7 +415,7 @@
           "text": {
             "key": "d.ch12_the_spies_return.c_council.1",
             "en": "Lord, we have searched every forest and every town. We have not found the sons of Pandu. Perhaps they are dead. But in Matsya the general Kichaka was killed by night, with his brothers, and they say by Gandharvas who guard a woman of the queen.",
-            "hi": "स्वामी, हमने हर वन और हर नगर छान मारा। हमें पाण्डु के पुत्र नहीं मिले। शायद वे मर गए। पर मत्स्य में सेनापति कीचक को उसके भाइयों के साथ रात में मारा गया, और कहते हैं, रानी की एक स्त्री की रक्षा करने वाले गंधर्वों ने।"
+            "hi": "स्वामी, हमने हर वन और हर नगर छान मारा। हमें पांडु के पुत्र नहीं मिले। शायद वे मर गए। पर मत्स्य में सेनापति कीचक को उसके भाइयों के साथ रात में मारा गया, और कहते हैं, रानी की एक स्त्री की रक्षा करने वाले गंधर्वों ने।"
           }
         },
         {
@@ -433,7 +433,7 @@
           "text": {
             "key": "d.ch12_the_spies_return.c_council.3",
             "en": "Yes. And if the sons of Pandu are hiding in Matsya, they will not stand by and watch the cattle of their host driven away. They will come out, before the year is over.",
-            "hi": "हाँ। और यदि पाण्डु के पुत्र मत्स्य में छिपे हैं, तो वे अपने आश्रयदाता के पशुओं को हाँके जाते नहीं देखेंगे। वे बाहर आएँगे, वर्ष पूरा होने से पहले।"
+            "hi": "हाँ। और यदि पांडु के पुत्र मत्स्य में छिपे हैं, तो वे अपने आश्रयदाता के पशुओं को हाँके जाते नहीं देखेंगे। वे बाहर आएँगे, वर्ष पूरा होने से पहले।"
           }
         }
       ]
