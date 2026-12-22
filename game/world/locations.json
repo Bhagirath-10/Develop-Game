@@ -4898,6 +4898,7 @@
   "offset_m": [32, 6],
   "kind": "other",
   "chapters": [6, 18],
+  "clear_radius_m": 8,
   "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
  },
  {
@@ -4912,6 +4913,7 @@
   "offset_m": [-30, -8],
   "kind": "other",
   "chapters": [6, 18],
+  "clear_radius_m": 8,
   "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
  },
  {
@@ -4926,6 +4928,7 @@
   "offset_m": [32, 6],
   "kind": "camp",
   "chapters": [2, 18],
+  "clear_radius_m": 8,
   "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
  },
  {
@@ -4940,6 +4943,7 @@
   "offset_m": [-30, -8],
   "kind": "camp",
   "chapters": [2, 18],
+  "clear_radius_m": 8,
   "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
  },
  {
@@ -4954,6 +4958,7 @@
   "offset_m": [32, 6],
   "kind": "other",
   "chapters": [7, 8],
+  "clear_radius_m": 8,
   "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
  },
  {
@@ -4968,6 +4973,7 @@
   "offset_m": [-30, -8],
   "kind": "other",
   "chapters": [7, 8],
+  "clear_radius_m": 8,
   "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
  },
  {
@@ -4982,6 +4988,7 @@
   "offset_m": [54, 28],
   "kind": "hall",
   "chapters": [7, 7],
+  "clear_radius_m": 8,
   "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
  },
  {
@@ -4996,6 +5003,7 @@
   "offset_m": [-8, 14],
   "kind": "hall",
   "chapters": [7, 7],
+  "clear_radius_m": 8,
   "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
  },
  {
@@ -5010,6 +5018,7 @@
   "offset_m": [292, -154],
   "kind": "camp",
   "chapters": [8, 8],
+  "clear_radius_m": 8,
   "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
  },
  {
@@ -5024,6 +5033,7 @@
   "offset_m": [230, -168],
   "kind": "camp",
   "chapters": [8, 8],
+  "clear_radius_m": 8,
   "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
  },
  {
@@ -5038,6 +5048,7 @@
   "offset_m": [32, 6],
   "kind": "field",
   "chapters": [8, 8],
+  "clear_radius_m": 8,
   "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
  },
  {
@@ -5052,6 +5063,7 @@
   "offset_m": [32, 6],
   "kind": "field",
   "chapters": [4, 13],
+  "clear_radius_m": 8,
   "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
  },
  {
@@ -5066,6 +5078,7 @@
   "offset_m": [32, 6],
   "kind": "stable",
   "chapters": [3, 13],
+  "clear_radius_m": 8,
   "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
  },
  {
@@ -5080,6 +5093,7 @@
   "offset_m": [-218, -94],
   "kind": "road",
   "chapters": [6, 8],
+  "clear_radius_m": 8,
   "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
  },
  {
@@ -5094,6 +5108,7 @@
   "offset_m": [32, 6],
   "kind": "camp",
   "chapters": [3, 12],
+  "clear_radius_m": 8,
   "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
  },
  {
@@ -5108,6 +5123,7 @@
   "offset_m": [-30, -8],
   "kind": "camp",
   "chapters": [3, 12],
+  "clear_radius_m": 8,
   "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
  },
  {
@@ -5122,6 +5138,7 @@
   "offset_m": [4, 34],
   "kind": "camp",
   "chapters": [3, 12],
+  "clear_radius_m": 8,
   "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
  },
  {
@@ -5136,6 +5153,7 @@
   "offset_m": [32, 246],
   "kind": "gate",
   "chapters": [8, 8],
+  "clear_radius_m": 8,
   "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
  },
  {
@@ -5150,6 +5168,7 @@
   "offset_m": [-30, 232],
   "kind": "gate",
   "chapters": [8, 8],
+  "clear_radius_m": 8,
   "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
  },
  {
@@ -5164,6 +5183,7 @@
   "offset_m": [32, 6],
   "kind": "other",
   "chapters": [8, 8],
+  "clear_radius_m": 8,
   "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
  },
  {
@@ -5178,6 +5198,7 @@
   "offset_m": [-30, -8],
   "kind": "other",
   "chapters": [8, 8],
+  "clear_radius_m": 8,
   "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
  },
  {
@@ -5192,6 +5213,7 @@
   "offset_m": [32, -144],
   "kind": "gate",
   "chapters": [1, 18],
+  "clear_radius_m": 8,
   "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
  },
  {
@@ -5206,6 +5228,7 @@
   "offset_m": [-30, -158],
   "kind": "gate",
   "chapters": [1, 18],
+  "clear_radius_m": 8,
   "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
  },
  {
@@ -5220,6 +5243,7 @@
   "offset_m": [32, 6],
   "kind": "other",
   "chapters": [4, 10],
+  "clear_radius_m": 8,
   "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
  },
  {
@@ -5234,6 +5258,7 @@
   "offset_m": [-30, -8],
   "kind": "other",
   "chapters": [4, 10],
+  "clear_radius_m": 8,
   "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
  },
  {
@@ -5248,6 +5273,7 @@
   "offset_m": [-563, 66],
   "kind": "gate",
   "chapters": [4, 18],
+  "clear_radius_m": 8,
   "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
  },
  {
@@ -5262,6 +5288,7 @@
   "offset_m": [-625, 52],
   "kind": "gate",
   "chapters": [4, 18],
+  "clear_radius_m": 8,
   "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
  },
  {
@@ -5276,6 +5303,7 @@
   "offset_m": [32, 6],
   "kind": "ford",
   "chapters": [4, 13],
+  "clear_radius_m": 8,
   "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
  },
  {
@@ -5290,6 +5318,7 @@
   "offset_m": [-30, -8],
   "kind": "ford",
   "chapters": [4, 13],
+  "clear_radius_m": 8,
   "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
  },
  {
@@ -5304,6 +5333,7 @@
   "offset_m": [-58, -54],
   "kind": "river",
   "chapters": [4, 4],
+  "clear_radius_m": 8,
   "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
  },
  {
@@ -5318,6 +5348,7 @@
   "offset_m": [-120, -68],
   "kind": "river",
   "chapters": [4, 4],
+  "clear_radius_m": 8,
   "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
  },
  {
@@ -5332,6 +5363,7 @@
   "offset_m": [1132, -394],
   "kind": "road",
   "chapters": [11, 11],
+  "clear_radius_m": 8,
   "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
  },
  {
@@ -5346,6 +5378,7 @@
   "offset_m": [1070, -408],
   "kind": "road",
   "chapters": [11, 11],
+  "clear_radius_m": 8,
   "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
  },
  {
@@ -5360,6 +5393,7 @@
   "offset_m": [32, 6],
   "kind": "camp",
   "chapters": [11, 11],
+  "clear_radius_m": 8,
   "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
  },
  {
@@ -5374,6 +5408,7 @@
   "offset_m": [32, 6],
   "kind": "forest",
   "chapters": [11, 11],
+  "clear_radius_m": 8,
   "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
  },
  {
@@ -5388,6 +5423,7 @@
   "offset_m": [-30, -8],
   "kind": "forest",
   "chapters": [11, 11],
+  "clear_radius_m": 8,
   "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
  },
  {
@@ -5402,6 +5438,7 @@
   "offset_m": [-30, -8],
   "kind": "camp",
   "chapters": [11, 11],
+  "clear_radius_m": 8,
   "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
  },
  {
@@ -5416,6 +5453,7 @@
   "offset_m": [32, 6],
   "kind": "temple_grove",
   "chapters": [11, 11],
+  "clear_radius_m": 8,
   "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
  },
  {
@@ -5430,6 +5468,7 @@
   "offset_m": [432, 1006],
   "kind": "field",
   "chapters": [12, 12],
+  "clear_radius_m": 8,
   "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
  },
  {
@@ -5444,6 +5483,7 @@
   "offset_m": [370, 992],
   "kind": "field",
   "chapters": [12, 12],
+  "clear_radius_m": 8,
   "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
  },
  {
@@ -5458,6 +5498,7 @@
   "offset_m": [62, 66],
   "kind": "gate",
   "chapters": [12, 12],
+  "clear_radius_m": 8,
   "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
  },
  {
@@ -5472,6 +5513,7 @@
   "offset_m": [62, 126],
   "kind": "palace",
   "chapters": [12, 12],
+  "clear_radius_m": 8,
   "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
  }
 ]
