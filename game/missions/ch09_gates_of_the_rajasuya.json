@@ -101,7 +101,7 @@
           "target": "obj_tribute_elephants",
           "location": "loc_elephant_lines",
           "radius_m": 25,
-          "params": {"walk_ahead": true, "crowd": "dense", "push_with": "staff", "bump_counter": "bumps", "drum_spots": 2}
+          "params": { "walk_ahead": true, "crowd": "dense", "push_with": "staff", "bump_counter": "bumps", "drum_spots": 2, "cut_to_m": 150 }
         }
       ],
       "next": "the_quarrel"
@@ -120,6 +120,7 @@
           "id": "back_to_gate",
           "type": "go_to",
           "hud": {"key": "m.ch09_gates_of_the_rajasuya.o.back_to_gate", "en": "Shouting at the gate. Go back quickly.", "hi": "द्वार पर शोर है। जल्दी लौटो।"},
+          "params": { "cut_to_m": 150 },
           "location": "loc_rajasuya_gate",
           "radius_m": 10
         },
@@ -288,7 +289,8 @@
             "detect_meter_s": 2.5,
             "seen_flag": "ch09.gr_tail_seen",
             "half_seen_flag": "ch09.gr_tail_half",
-            "lost_flag": "ch09.gr_tail_lost"
+            "lost_flag": "ch09.gr_tail_lost",
+            "cut_to_m": 40
           }
         }
       ],
@@ -353,6 +355,7 @@
           "id": "to_sudatta",
           "type": "talk_to",
           "hud": {"key": "m.ch09_gates_of_the_rajasuya.o.to_sudatta", "en": "Report to Sudatta.", "hi": "सुदत्त को सूचना दो।"},
+          "params": { "cut_to_m": 150 },
           "target": "npc_o_sudatta",
           "location": "loc_rajasuya_gate",
           "radius_m": 3

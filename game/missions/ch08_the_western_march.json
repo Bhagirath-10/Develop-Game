@@ -82,7 +82,7 @@
             "hi": "प्रस्थल के पीछे की बकरी-पगडंडी से बगल के द्वार तक चढ़ो। मशालों के नीचे रहो।"
           },
           "location": "loc_prasthala_side_gate", "radius_m": 6,
-          "params": { "count_spotted_in": "spotted", "crouch_hint": true }
+          "params": { "count_spotted_in": "spotted", "crouch_hint": true, "cut_to_m": 150 }
         }
       ],
       "fail": [
@@ -221,7 +221,7 @@
         {"do": "spawn_npc", "id": "nakula_riders", "npc": "npc_s_cavalry", "model": "horseman_group", "location": "loc_prasthala"}
       ],
       "objectives": [
-        {"id": "ride_to_gate", "type": "go_to", "hud": {"key": "m.ch08_the_western_march.o.ride_to_gate", "en": "Ride to the front gate with Nakula.", "hi": "नकुल के साथ सामने के द्वार तक चलो।"}, "location": "loc_prasthala", "radius_m": 60}
+        {"id": "ride_to_gate", "type": "go_to", "hud": {"key": "m.ch08_the_western_march.o.ride_to_gate", "en": "Ride to the front gate with Nakula.", "hi": "नकुल के साथ सामने के द्वार तक चलो।"}, "params": { "cut_to_m": 150 }, "location": "loc_prasthala", "radius_m": 60}
       ],
       "next": "storm_gate"
     },
@@ -300,7 +300,7 @@
         {"do": "set_npc_task", "id": "gate_watch", "task": "stand_guard"}
       ],
       "objectives": [
-        {"id": "ride_to_elder", "type": "go_to", "hud": {"key": "m.ch08_the_western_march.o.ride_to_elder", "en": "Meet the elder at the foot of the hill.", "hi": "पहाड़ी के नीचे बुज़ुर्ग से मिलो।"}, "location": "loc_prasthala_goat_path", "radius_m": 25}
+        {"id": "ride_to_elder", "type": "go_to", "hud": {"key": "m.ch08_the_western_march.o.ride_to_elder", "en": "Meet the elder at the foot of the hill.", "hi": "पहाड़ी के नीचे बुज़ुर्ग से मिलो।"}, "params": { "cut_to_m": 150 }, "location": "loc_prasthala_goat_path", "radius_m": 25}
       ],
       "fail": [
         {"id": "broke_truce", "when": {"type": "any", "of": [{"type": "npc_hurt_by_player", "npc": "npc_x_trigarta_guard"}, {"type": "npc_hurt_by_player", "npc": "npc_x_trigarta_lord"}, {"type": "npc_hurt_by_player", "npc": "npc_x_trigarta_youth"}, {"type": "npc_hurt_by_player", "npc": "npc_x_abhira_elder"}]}, "reason": {"key": "m.ch08_the_western_march.f.truce", "en": "You struck a hill man. The talks are over.", "hi": "तुमने एक पहाड़ी आदमी पर वार किया। बात ख़त्म।"}}
@@ -315,7 +315,7 @@
         {"do": "play_dialogue", "conversation": "c_parley_walk"}
       ],
       "objectives": [
-        {"id": "walk_elder", "type": "escort", "hud": {"key": "m.ch08_the_western_march.o.walk_elder", "en": "Walk the elder up to the fort.", "hi": "बुज़ुर्ग को दुर्ग तक ले चलो।"}, "target": "npc_x_abhira_elder", "location": "loc_prasthala", "radius_m": 15, "params": {"max_gap_m": 40}}
+        {"id": "walk_elder", "type": "escort", "hud": {"key": "m.ch08_the_western_march.o.walk_elder", "en": "Walk the elder up to the fort.", "hi": "बुज़ुर्ग को दुर्ग तक ले चलो।"}, "target": "npc_x_abhira_elder", "location": "loc_prasthala", "radius_m": 15, "params": { "max_gap_m": 40, "cut_to_m": 150 }}
       ],
       "fail": [
         {"id": "broke_truce", "when": {"type": "any", "of": [{"type": "npc_hurt_by_player", "npc": "npc_x_trigarta_guard"}, {"type": "npc_hurt_by_player", "npc": "npc_x_trigarta_lord"}, {"type": "npc_hurt_by_player", "npc": "npc_x_trigarta_youth"}, {"type": "npc_hurt_by_player", "npc": "npc_x_abhira_elder"}]}, "reason": {"key": "m.ch08_the_western_march.f.truce", "en": "You struck a hill man. The talks are over.", "hi": "तुमने एक पहाड़ी आदमी पर वार किया। बात ख़त्म।"}},
@@ -425,7 +425,7 @@
         { "do": "show_hint", "text": { "key": "hint.ch08_the_western_march.herd", "en": "Ride behind the herd, never in front of it. Ponies that bolt come back to the lead mare; keep her calm.", "hi": "झुंड के पीछे चलो, कभी आगे नहीं। भागे हुए टट्टू अगुआ घोड़ी के पास लौट आते हैं; उसे शांत रखो।" } }
       ],
       "objectives": [
-        { "id": "drive_ponies", "type": "escort", "hud": { "key": "m.ch08_the_western_march.o.ponies", "en": "Drive the Trigarta tribute of hill ponies down to the column at Kurukshetra (8).", "hi": "त्रिगर्तों के कर के पहाड़ी टट्टुओं को हाँककर कुरुक्षेत्र में काफ़िले तक ले जाओ (8)।" }, "target": "obj_hill_ponies", "location": "loc_kshetra_grama", "radius_m": 30, "count": 8, "params": { "herd": true, "count_losses_in": "ponies_lost" } },
+        { "id": "drive_ponies", "type": "escort", "hud": { "key": "m.ch08_the_western_march.o.ponies", "en": "Drive the Trigarta tribute of hill ponies down to the column at Kurukshetra (8).", "hi": "त्रिगर्तों के कर के पहाड़ी टट्टुओं को हाँककर कुरुक्षेत्र में काफ़िले तक ले जाओ (8)।" }, "target": "obj_hill_ponies", "location": "loc_kshetra_grama", "radius_m": 30, "count": 8, "params": { "herd": true, "count_losses_in": "ponies_lost", "cut_to_m": 150 } },
         { "id": "report_bhadra", "type": "talk_to", "hud": { "key": "m.ch08_the_western_march.o.report", "en": "Report to Bhadra.", "hi": "भद्र को सूचना दो।" }, "target": "npc_o_bhadra", "location": "loc_kshetra_grama", "radius_m": 4 }
       ],
       "on_exit": [ { "do": "play_dialogue", "conversation": "c_report" } ],

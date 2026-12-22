@@ -205,7 +205,8 @@
             "detect_meter_s": 2.5,
             "seen_flag": "ch09.ss_seen",
             "half_seen_flag": "ch09.ss_half",
-            "lost_flag": "ch09.ss_lost"
+            "lost_flag": "ch09.ss_lost",
+            "cut_to_m": 40
           }
         }
       ],
@@ -307,7 +308,7 @@
           },
           "location": "loc_tribute_store",
           "radius_m": 4,
-          "params": { "watchers": ["store_man"], "detect_meter_s": 2.0, "seen_flag": "ch09.ss_store_seen", "half_seen_flag": "ch09.ss_store_half" }
+          "params": { "watchers": ["store_man"], "detect_meter_s": 2.0, "seen_flag": "ch09.ss_store_seen", "half_seen_flag": "ch09.ss_store_half", "cut_to_m": 150 }
         }
       ],
       "next": [{ "if": { "type": "flag", "flag": "ch09.ss_store_seen", "equals": true }, "goto": "store_thief" }, { "goto": "store" }]

@@ -220,10 +220,7 @@
           },
           "location": "loc_kuru_camp_matsya",
           "radius_m": 40,
-          "params": {
-            "under_fire": true,
-            "damage_counter": "chariot_hits"
-          }
+          "params": { "under_fire": true, "damage_counter": "chariot_hits", "cut_to_m": 300 }
         }
       ],
       "next": "the_wheel_off"

@@ -147,9 +147,7 @@
           "target": "npc_s_cart_driver",
           "location": "loc_pramana_banyan",
           "radius_m": 15,
-          "params": {
-            "fast_travel_after_km": 4
-          }
+          "params": { "fast_travel_after_km": 4, "cut_to_m": 150 }
         },
         {
           "id": "water_oxen",
@@ -177,9 +175,7 @@
           "target": "npc_s_cart_driver",
           "location": "loc_kaurava_cattle_camp",
           "radius_m": 15,
-          "params": {
-            "fast_travel_after_km": 4
-          }
+          "params": { "fast_travel_after_km": 4, "cut_to_m": 150 }
         }
       ],
       "next": "stuck_wheel"
@@ -313,9 +309,7 @@
           "target": "npc_s_cart_driver",
           "location": "loc_hastinapura_palace_gate",
           "radius_m": 15,
-          "params": {
-            "fast_travel_after_km": 6
-          }
+          "params": { "fast_travel_after_km": 6, "cut_to_m": 150 }
         }
       ],
       "on_exit": [

@@ -140,7 +140,8 @@
             "detect_meter_s": 2.0,
             "blend_with": "crowd",
             "seen_flag": "ch11.v_seen_by_kanaka",
-            "half_seen_flag": "ch11.v_kanaka_glanced"
+            "half_seen_flag": "ch11.v_kanaka_glanced",
+            "cut_to_m": 60
           }
         }
       ],
@@ -349,14 +350,7 @@
           "count": 3,
           "location": "loc_royal_stables",
           "radius_m": 40,
-          "params": {
-            "unseen": true,
-            "watchers": [
-              "grooms"
-            ],
-            "detect_meter_s": 2.0,
-            "seen_flag": "ch11.v_seen_in_stables"
-          }
+          "params": { "unseen": true, "watchers": ["grooms"], "detect_meter_s": 2.0, "seen_flag": "ch11.v_seen_in_stables", "cut_to_m": 150 }
         },
         {
           "id": "bhanu",

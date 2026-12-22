@@ -230,13 +230,12 @@
           "params": {
             "min_gap_m": 150,
             "max_gap_m": 500,
-            "watchers": [
-              "rear_guard"
-            ],
+            "watchers": ["rear_guard"],
             "detect_meter_s": 3.0,
             "seen_flag": "ch11.k_seen_on_road",
             "half_seen_flag": "ch11.k_half_seen",
-            "lost_flag": "ch11.k_lost_column"
+            "lost_flag": "ch11.k_lost_column",
+            "cut_to_m": 40
           }
         },
         {
@@ -395,10 +394,7 @@
           },
           "location": "loc_kamyaka_watch_tree",
           "radius_m": 4,
-          "params": {
-            "fast_travel_after_km": 3,
-            "climb": true
-          }
+          "params": { "fast_travel_after_km": 3, "climb": true, "cut_to_m": 150 }
         },
         {
           "id": "see_kirmira",
@@ -443,12 +439,7 @@
           },
           "location": "loc_kamyaka_forest_road",
           "radius_m": 30,
-          "params": {
-            "watchers": [
-              "clan"
-            ],
-            "detect_meter_s": 1.5
-          }
+          "params": { "watchers": ["clan"], "detect_meter_s": 1.5, "cut_to_m": 150 }
         },
         {
           "id": "the_clansman",
@@ -504,10 +495,7 @@
           },
           "location": "loc_kuru_goshtha",
           "radius_m": 10,
-          "params": {
-            "mount": "horse_riding",
-            "fast_travel_after_km": 4
-          }
+          "params": { "mount": "horse_riding", "fast_travel_after_km": 4, "cut_to_m": 300 }
         },
         {
           "id": "quick",

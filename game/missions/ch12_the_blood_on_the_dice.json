@@ -341,6 +341,7 @@
             "en": "Kanaka the Kaurava spy is in the city. Vidura's word: keep him from the court until the third day.",
             "hi": "कौरव भेदिया कनक नगर में है। विदुर का संदेश: तीसरे दिन तक उसे सभा से दूर रखो।"
           },
+          "params": { "cut_to_m": 150 },
           "location": "loc_virata_sura_house",
           "radius_m": 10
         },
@@ -386,11 +387,7 @@
           "target": "npc_o_kanaka",
           "location": "loc_virata_east_gate",
           "radius_m": 15,
-          "params": {
-            "min_gap_m": 30,
-            "max_gap_m": 120,
-            "seen_flag": "ch12.kanaka_saw_tail"
-          }
+          "params": { "min_gap_m": 30, "max_gap_m": 120, "seen_flag": "ch12.kanaka_saw_tail", "cut_to_m": 30 }
         }
       ],
       "fail": [

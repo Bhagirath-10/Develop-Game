@@ -102,7 +102,8 @@
             "crowd": "obj_mourners",
             "block_counter": "blocks",
             "pace": "slow",
-            "nonlethal": true
+            "nonlethal": true,
+            "cut_to_m": 150
           }
         },
         {
@@ -257,6 +258,7 @@
             "en": "Go home to your mother in the potters' village.",
             "hi": "कुम्हारों के गाँव में अपनी माँ के पास घर जाओ।"
           },
+          "params": { "cut_to_m": 150 },
           "location": "loc_kumbha_grama",
           "radius_m": 10
         },
@@ -291,6 +293,7 @@
             "en": "Go to the great banyan at the crossroads at dusk.",
             "hi": "साँझ को चौराहे के बड़े बरगद पर जाओ।"
           },
+          "params": { "cut_to_m": 150 },
           "location": "loc_great_banyan_kuru",
           "radius_m": 12
         },
@@ -323,7 +326,7 @@
           },
           "location": "loc_pramana_banyan",
           "radius_m": 20,
-          "params": {"with": ["kshema_b", "vishvaka", "followers"]}
+          "params": { "with": ["kshema_b", "vishvaka", "followers"], "cut_to_m": 150 }
         },
         {
           "id": "watch_first_night",
@@ -352,6 +355,7 @@
             "en": "Go with Bhadra to the levy hall by the palace.",
             "hi": "भद्र के साथ महल के पास सेना-भवन जाओ।"
           },
+          "params": { "cut_to_m": 150 },
           "location": "loc_kuru_levy_hall",
           "radius_m": 8
         },

@@ -176,6 +176,7 @@
             "en": "Bring it to old Ruru in the sutas' quarter.",
             "hi": "उसे सूतों के मोहल्ले में बूढ़े रुरु के पास ले जाओ।"
           },
+          "params": { "cut_to_m": 150 },
           "target": "obj_lute",
           "location": "loc_suta_quarter",
           "radius_m": 5

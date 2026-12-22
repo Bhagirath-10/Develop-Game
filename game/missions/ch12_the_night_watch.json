@@ -379,7 +379,7 @@
           "target": "obj_bier",
           "location": "loc_virata_shmashana",
           "radius_m": 40,
-          "params": { "min_gap_m": 40, "max_gap_m": 150, "watchers": ["upakichakas"], "detect_meter_s": 2.2, "count_spotted_in": "bier_spotted" }
+          "params": { "min_gap_m": 40, "max_gap_m": 150, "watchers": ["upakichakas"], "detect_meter_s": 2.2, "count_spotted_in": "bier_spotted", "cut_to_m": 40 }
         }
       ],
       "fail": [
@@ -472,12 +472,7 @@
           "target": "npc_draupadi",
           "location": "loc_sudeshna_quarters",
           "radius_m": 8,
-          "params": {
-            "avoid": "crowd",
-            "route": "river_path",
-            "walk_behind": true,
-            "seen_flag": "ch12.crowd_saw_her"
-          }
+          "params": { "avoid": "crowd", "route": "river_path", "walk_behind": true, "seen_flag": "ch12.crowd_saw_her", "cut_to_m": 150 }
         }
       ],
       "next": [
@@ -568,13 +563,7 @@
           },
           "location": "loc_banganga_ford",
           "radius_m": 8,
-          "params": {
-            "watchers": [
-              "night_watch"
-            ],
-            "detect_meter_s": 2.5,
-            "seen_flag": "ch12.k_seen_at_ford"
-          }
+          "params": { "watchers": ["night_watch"], "detect_meter_s": 2.5, "seen_flag": "ch12.k_seen_at_ford", "cut_to_m": 150 }
         },
         {
           "id": "k_answer",

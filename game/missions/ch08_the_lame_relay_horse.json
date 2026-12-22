@@ -142,6 +142,7 @@
             "en": "Go to the horse physician in the market lane.",
             "hi": "बाज़ार की गली में घोड़ों के वैद्य के पास जाओ।"
           },
+          "params": { "cut_to_m": 150 },
           "location": "loc_market_lane",
           "radius_m": 8
         },
@@ -207,9 +208,7 @@
           },
           "location": "loc_doab_relay",
           "radius_m": 15,
-          "params": {
-            "fast_travel_after_km": 4
-          }
+          "params": { "fast_travel_after_km": 4, "cut_to_m": 150 }
         },
         {
           "id": "see_master",

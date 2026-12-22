@@ -282,10 +282,7 @@
           "target": "obj_arjuna_chariot",
           "location": "loc_gandharva_grove",
           "radius_m": 40,
-          "params": {
-            "max_gap_m": 80,
-            "sprint_stamina": true
-          }
+          "params": { "max_gap_m": 80, "sprint_stamina": true, "cut_to_m": 150 }
         }
       ],
       "next": "p_parley"
@@ -505,11 +502,7 @@
           "target": "obj_ladies_carts",
           "location": "loc_kaurava_cattle_camp",
           "radius_m": 30,
-          "params": {
-            "max_gap_m": 30,
-            "respect_rule": "keep_distance_from_women",
-            "rude_counter": "rude"
-          }
+          "params": { "max_gap_m": 30, "respect_rule": "keep_distance_from_women", "rude_counter": "rude", "cut_to_m": 150 }
         }
       ],
       "next": "p_end"
@@ -580,14 +573,7 @@
           "count": 6,
           "location": "loc_gandharva_grove",
           "radius_m": 60,
-          "params": {
-            "unseen": true,
-            "watchers": [
-              "gandharvas"
-            ],
-            "detect_meter_s": 2.0,
-            "seen_flag": "ch11.p_seen_at_ropes"
-          }
+          "params": { "unseen": true, "watchers": ["gandharvas"], "detect_meter_s": 2.0, "seen_flag": "ch11.p_seen_at_ropes", "cut_to_m": 150 }
         }
       ],
       "fail": [
@@ -676,11 +662,7 @@
           "target": "obj_ladies_carts",
           "location": "loc_kaurava_cattle_camp",
           "radius_m": 30,
-          "params": {
-            "max_gap_m": 30,
-            "respect_rule": "keep_distance_from_women",
-            "rude_counter": "rude"
-          }
+          "params": { "max_gap_m": 30, "respect_rule": "keep_distance_from_women", "rude_counter": "rude", "cut_to_m": 150 }
         }
       ],
       "next": "p_end"
@@ -722,6 +704,7 @@
             "en": "Walk into the grove. Bow down.",
             "hi": "कुंज में जाओ। धनुष नीचे।"
           },
+          "params": { "cut_to_m": 150 },
           "location": "loc_gandharva_grove",
           "radius_m": 20
         },
@@ -985,10 +968,7 @@
           "count": 3,
           "location": "loc_dvaita_pastures",
           "radius_m": 500,
-          "params": {
-            "turn_herd": true,
-            "loss_counter": "cattle_lost"
-          }
+          "params": { "turn_herd": true, "loss_counter": "cattle_lost", "cut_to_m": 150 }
         },
         {
           "id": "calf",
@@ -1134,9 +1114,7 @@
           },
           "location": "loc_karna_roadside_camp",
           "radius_m": 15,
-          "params": {
-            "mount": "horse_riding"
-          }
+          "params": { "mount": "horse_riding", "cut_to_m": 300 }
         }
       ],
       "next": "k_karna"
@@ -1153,6 +1131,7 @@
             "en": "Bring Karna back to the prince's tent.",
             "hi": "कर्ण को राजकुमार के डेरे तक वापस लाओ।"
           },
+          "params": { "cut_to_m": 150 },
           "target": "npc_karna",
           "location": "loc_kaurava_cattle_camp",
           "radius_m": 10

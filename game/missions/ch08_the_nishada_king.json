@@ -77,7 +77,7 @@
         { "do": "show_hint", "text": { "key": "hint.ch08_the_nishada_king.ford", "en": "Walk at the lead ox's head and keep it between the stakes. Downstream is the sandbank where the gharials lie; they will not trouble a cart that keeps moving.", "hi": "आगे वाले बैल के सिर के पास चलो और उसे खूँटों के बीच रखो। नीचे की ओर वह रेतीला टापू है जहाँ घड़ियाल पड़े रहते हैं; चलती गाड़ी को वे परेशान नहीं करेंगे।" } }
       ],
       "objectives": [
-        { "id": "lead_across", "type": "escort", "hud": { "key": "m.ch08_the_nishada_king.o.ford", "en": "Lead the six carts and the covered cart of pearls across the Charmanvati ford.", "hi": "छह गाड़ियों और मोतियों की ढकी गाड़ी को चर्मण्वती के घाट से पार ले चलो।" }, "target": "obj_pearl_cart", "location": "loc_ravine_ruts", "radius_m": 25, "params": { "lead_animal": "npc_ox_draught", "stay_in": "obj_ford_stakes", "count_off_line_in": "off_line" } }
+        { "id": "lead_across", "type": "escort", "hud": { "key": "m.ch08_the_nishada_king.o.ford", "en": "Lead the six carts and the covered cart of pearls across the Charmanvati ford.", "hi": "छह गाड़ियों और मोतियों की ढकी गाड़ी को चर्मण्वती के घाट से पार ले चलो।" }, "target": "obj_pearl_cart", "location": "loc_ravine_ruts", "radius_m": 25, "params": { "lead_animal": "npc_ox_draught", "stay_in": "obj_ford_stakes", "count_off_line_in": "off_line", "cut_to_m": 150 } }
       ],
       "next": "dusk_raid"
     },
@@ -300,6 +300,7 @@
         {
           "id": "report_sahadeva", "type": "talk_to",
           "hud": { "key": "m.ch08_the_nishada_king.o.report", "en": "Report to Sahadeva.", "hi": "सहदेव को सूचना दो।" },
+          "params": { "cut_to_m": 150 },
           "target": "npc_sahadeva", "location": "loc_charmanvati_ford", "radius_m": 4
         }
       ],

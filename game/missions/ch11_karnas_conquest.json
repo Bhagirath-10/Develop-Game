@@ -78,6 +78,7 @@
             "en": "Ask old Krita for the four best horses in the stable.",
             "hi": "बूढ़े कृत से अश्वशाला के चार सबसे अच्छे घोड़े माँगो।"
           },
+          "params": { "cut_to_m": 150 },
           "target": "npc_o_krita", "location": "loc_royal_stables", "radius_m": 3
         },
         {
@@ -119,7 +120,7 @@
           "target": "obj_war_chariot",
           "location": "loc_kj_road_tamarisk",
           "radius_m": 12,
-          "params": { "passenger": "karna", "horse_stamina": true, "fast_travel_after_km": 4 }
+          "params": { "passenger": "karna", "horse_stamina": true, "fast_travel_after_km": 4, "cut_to_m": 300 }
         },
         {
           "id": "gentle",
@@ -149,7 +150,7 @@
             "hi": "घाट के सरदार ने अपने आदमी दूसरे किनारे पर खड़े किए हैं। कर्ण को पानी के किनारे तक ले चलो।"
           },
           "target": "obj_war_chariot", "location": "loc_hindon_ford", "radius_m": 12,
-          "params": { "passenger": "karna" }
+          "params": { "passenger": "karna", "cut_to_m": 300 }
         }
       ],
       "fail": [
@@ -279,7 +280,7 @@
           "target": "obj_war_chariot",
           "location": "loc_hastinapura_west_gate",
           "radius_m": 12,
-          "params": { "passenger": "karna", "fast_travel_after_km": 4 }
+          "params": { "passenger": "karna", "fast_travel_after_km": 4, "cut_to_m": 300 }
         },
         {
           "id": "welcome",

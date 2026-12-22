@@ -68,7 +68,7 @@
         { "do": "show_hint", "text": { "key": "hint.ch07_the_freed_kings.gentle", "en": "Your passenger's strength is shown above the reins. Jolts and long gallops drain it; slow stretches let him rest.", "hi": "तुम्हारे सवार का बल लगाम के ऊपर दिखता है। झटके और लंबी सरपट दौड़ उसे घटाते हैं; धीमे हिस्से उसे आराम देते हैं।" } }
       ],
       "objectives": [
-        { "id": "drive_valley", "type": "drive_chariot", "hud": { "key": "m.ch07_the_freed_kings.o.valley", "en": "Drive the old king down the valley road and out by the east road.", "hi": "बूढ़े राजा को घाटी की सड़क से नीचे और पूर्वी राह से बाहर ले चलो।" }, "target": "obj_kings_chariot", "location": "loc_east_arrival", "radius_m": 30, "params": { "road": "road_magadha", "passenger_strength": true, "count_jolts_in": "jolts", "then_far_map": "heartland" } }
+        { "id": "drive_valley", "type": "drive_chariot", "hud": { "key": "m.ch07_the_freed_kings.o.valley", "en": "Drive the old king down the valley road and out by the east road.", "hi": "बूढ़े राजा को घाटी की सड़क से नीचे और पूर्वी राह से बाहर ले चलो।" }, "target": "obj_kings_chariot", "location": "loc_east_arrival", "radius_m": 30, "params": { "road": "road_magadha", "passenger_strength": true, "count_jolts_in": "jolts", "then_far_map": "heartland", "cut_to_m": 300 } }
       ],
       "fail": [
         { "id": "too_rough", "when": { "type": "counter_at_least", "counter": "jolts", "value": 8 }, "reason": { "key": "m.ch07_the_freed_kings.f.rough", "en": "The old king has fainted. The healer said he would not stand a rough road.", "hi": "बूढ़े राजा बेहोश हो गए। वैद्य ने कहा था कि वे कठोर रास्ता नहीं सह पाएँगे।" } }
@@ -86,7 +86,7 @@
         { "do": "play_dialogue", "conversation": "c_ferry" }
       ],
       "objectives": [
-        { "id": "reach_ferry", "type": "drive_chariot", "hud": { "key": "m.ch07_the_freed_kings.o.ferry", "en": "Drive on to the Ganga ferry of Kampilya.", "hi": "आगे कांपिल्य के गंगा-घाट तक चलो।" }, "target": "obj_kings_chariot", "location": "loc_kampilya_ferry", "radius_m": 20, "params": { "road": "road_east" } },
+        { "id": "reach_ferry", "type": "drive_chariot", "hud": { "key": "m.ch07_the_freed_kings.o.ferry", "en": "Drive on to the Ganga ferry of Kampilya.", "hi": "आगे कांपिल्य के गंगा-घाट तक चलो।" }, "target": "obj_kings_chariot", "location": "loc_kampilya_ferry", "radius_m": 20, "params": { "road": "road_east", "cut_to_m": 300 } },
         { "id": "calm_horse", "type": "wait", "hud": { "key": "m.ch07_the_freed_kings.o.calm", "en": "The near horse panics on the ferry boat. Hold its head and talk it calm until the far bank.", "hi": "नाव पर पास वाला घोड़ा घबरा गया है। दूसरे किनारे तक उसका सिर थामे रहो और उसे शांत करते रहो।" }, "time_limit_s": 70, "params": { "hold_button_s": 3, "repeat": 6, "skill": "ashva", "count_slips_in": "horse_slips" } }
       ],
       "next": "fever_night"
@@ -99,7 +99,7 @@
         { "do": "spawn_prop", "id": "obj_neem_branches", "model": "neem_branch_low_x3", "location": "loc_doab_tank" }
       ],
       "objectives": [
-        { "id": "to_station", "type": "drive_chariot", "hud": { "key": "m.ch07_the_freed_kings.o.station", "en": "The king is burning with fever. Stop at the road station.", "hi": "राजा ज्वर से तप रहे हैं। सड़क की चौकी पर रुको।" }, "target": "obj_kings_chariot", "location": "loc_doab_waystation", "radius_m": 20 },
+        { "id": "to_station", "type": "drive_chariot", "hud": { "key": "m.ch07_the_freed_kings.o.station", "en": "The king is burning with fever. Stop at the road station.", "hi": "राजा ज्वर से तप रहे हैं। सड़क की चौकी पर रुको।" }, "params": { "cut_to_m": 300 }, "target": "obj_kings_chariot", "location": "loc_doab_waystation", "radius_m": 20 },
         { "id": "neem", "type": "collect", "hud": { "key": "m.ch07_the_freed_kings.o.neem", "en": "Fetch neem leaves and cool water from the village tank, as the healer told you (3).", "hi": "वैद्य के कहे अनुसार गाँव के तालाब से नीम की पत्तियाँ और ठंडा पानी लाओ (3)।" }, "target": "obj_neem_branches", "count": 3 },
         { "id": "tend", "type": "talk_to", "hud": { "key": "m.ch07_the_freed_kings.o.tend", "en": "Sit with the king by the fire.", "hi": "आग के पास राजा के साथ बैठो।" }, "target": "npc_x_captive_king", "location": "loc_doab_waystation", "radius_m": 3 }
       ],
@@ -173,7 +173,7 @@
         { "do": "play_dialogue", "conversation": "c_morning" }
       ],
       "objectives": [
-        { "id": "drive_ip", "type": "drive_chariot", "hud": { "key": "m.ch07_the_freed_kings.o.ip", "en": "Drive the king to the Hall of Maya.", "hi": "राजा को मय की सभा तक ले चलो।" }, "target": "obj_kings_chariot", "location": "loc_maya_sabha", "radius_m": 25, "params": { "count_jolts_in": "jolts" } }
+        { "id": "drive_ip", "type": "drive_chariot", "hud": { "key": "m.ch07_the_freed_kings.o.ip", "en": "Drive the king to the Hall of Maya.", "hi": "राजा को मय की सभा तक ले चलो।" }, "target": "obj_kings_chariot", "location": "loc_maya_sabha", "radius_m": 25, "params": { "count_jolts_in": "jolts", "cut_to_m": 300 } }
       ],
       "next": "the_hall"
     },

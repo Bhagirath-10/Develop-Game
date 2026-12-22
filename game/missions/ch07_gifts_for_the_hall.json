@@ -68,7 +68,7 @@
         { "do": "spawn_npc", "id": "ruru", "npc": "npc_o_w_singing_suta", "model": "bard", "location": "loc_royal_stables" }
       ],
       "objectives": [
-        { "id": "reach_stables", "type": "go_to", "hud": { "key": "m.ch07_gifts_for_the_hall.o.stables", "en": "Go to the royal stables and take the loaded chariot.", "hi": "शाही अस्तबल जाओ और लदा हुआ रथ लो।" }, "location": "loc_royal_stables", "radius_m": 6 }
+        { "id": "reach_stables", "type": "go_to", "hud": { "key": "m.ch07_gifts_for_the_hall.o.stables", "en": "Go to the royal stables and take the loaded chariot.", "hi": "शाही अस्तबल जाओ और लदा हुआ रथ लो।" }, "params": { "cut_to_m": 150 }, "location": "loc_royal_stables", "radius_m": 6 }
       ],
       "next": "the_kings_road"
     },
@@ -84,7 +84,7 @@
         }
       ],
       "objectives": [
-        { "id": "drive_ip", "type": "drive_chariot", "hud": { "key": "m.ch07_gifts_for_the_hall.o.drive", "en": "Drive the gifts to Indraprastha by the king's road.", "hi": "भेंट को राजमार्ग से इंद्रप्रस्थ ले चलो।" }, "target": "obj_gift_chariot", "location": "loc_indraprastha", "radius_m": 40, "params": { "road": "road_hastina_indraprastha", "cargo": "fragile", "count_breaks_in": "broken_jars" } },
+        { "id": "drive_ip", "type": "drive_chariot", "hud": { "key": "m.ch07_gifts_for_the_hall.o.drive", "en": "Drive the gifts to Indraprastha by the king's road.", "hi": "भेंट को राजमार्ग से इंद्रप्रस्थ ले चलो।" }, "target": "obj_gift_chariot", "location": "loc_indraprastha", "radius_m": 40, "params": { "road": "road_hastina_indraprastha", "cargo": "fragile", "count_breaks_in": "broken_jars", "cut_to_m": 300 } },
         { "id": "help_carter", "type": "go_to", "optional": true, "hud": { "key": "m.ch07_gifts_for_the_hall.o.carter", "en": "A farmer's cart has lost a wheel near Varanavata. Stop and help (optional).", "hi": "वारणावत के पास एक किसान की गाड़ी का पहिया निकल गया है। रुककर मदद करो (ऐच्छिक)।" }, "location": "loc_varanavata", "radius_m": 20, "params": { "event": "cart_wheel_off", "costs_time_s": 40 } }
       ],
       "on_exit": [ { "do": "stop_timer", "timer": "road_fast" } ],
@@ -188,7 +188,7 @@
         { "do": "play_dialogue", "conversation": "c_ruru_news" }
       ],
       "objectives": [
-        { "id": "drive_home", "type": "drive_chariot", "hud": { "key": "m.ch07_gifts_for_the_hall.o.home", "en": "Drive back to Hastinapura before the gates close.", "hi": "द्वार बंद होने से पहले हस्तिनापुर लौटो।" }, "target": "obj_gift_chariot", "location": "loc_hastinapura", "radius_m": 60 }
+        { "id": "drive_home", "type": "drive_chariot", "hud": { "key": "m.ch07_gifts_for_the_hall.o.home", "en": "Drive back to Hastinapura before the gates close.", "hi": "द्वार बंद होने से पहले हस्तिनापुर लौटो।" }, "params": { "cut_to_m": 300 }, "target": "obj_gift_chariot", "location": "loc_hastinapura", "radius_m": 60 }
       ],
       "next": "report"
     },

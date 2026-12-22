@@ -76,7 +76,7 @@
           "target": "obj_chariot",
           "location": "loc_relay_station_kj",
           "radius_m": 12,
-          "params": { "fast_travel_after_km": 4, "horse_stamina": true }
+          "params": { "fast_travel_after_km": 4, "horse_stamina": true, "cut_to_m": 300 }
         },
         {
           "id": "gentle",
@@ -169,7 +169,7 @@
           "target": "obj_chariot",
           "location": "loc_hastinapura_west_gate",
           "radius_m": 12,
-          "params": { "passenger": "kanaka", "fast_travel_after_km": 4, "horse_stamina": true }
+          "params": { "passenger": "kanaka", "fast_travel_after_km": 4, "horse_stamina": true, "cut_to_m": 300 }
         },
         {
           "id": "gentle_home",
@@ -231,6 +231,7 @@
           "id": "to_hall",
           "type": "go_to",
           "hud": { "key": "m.ch12_the_spies_return.o.to_hall", "en": "Bring Kanaka into the assembly hall.", "hi": "कनक को सभा-भवन में ले चलो।" },
+          "params": { "cut_to_m": 150 },
           "location": "loc_sabha_hall",
           "radius_m": 10
         },

@@ -160,7 +160,8 @@
             "event_at": "loc_varanavata",
             "event": "herd_on_road",
             "hurt_flag": "ch09.ran_down_herder",
-            "fast_travel_after_km": 3
+            "fast_travel_after_km": 3,
+            "cut_to_m": 300
           }
         },
         {

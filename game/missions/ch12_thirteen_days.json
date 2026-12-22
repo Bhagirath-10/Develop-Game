@@ -235,7 +235,7 @@
           "target": "npc_x_kuru_stranger",
           "location": "loc_virata_east_gate",
           "radius_m": 10,
-          "params": { "min_gap_m": 10, "max_gap_m": 70, "detect_meter_s": 2.5, "seen_flag": "ch12.td_tail_seen", "lost_flag": "ch12.td_tail_lost" }
+          "params": { "min_gap_m": 10, "max_gap_m": 70, "detect_meter_s": 2.5, "seen_flag": "ch12.td_tail_seen", "lost_flag": "ch12.td_tail_lost", "cut_to_m": 40 }
         }
       ],
       "fail": [
@@ -268,6 +268,7 @@
             "en": "Give her the queen's message.",
             "hi": "उसे रानी का संदेश दो।"
           },
+          "params": { "cut_to_m": 150 },
           "target": "npc_draupadi",
           "location": "loc_virata_kitchen_garden",
           "radius_m": 3

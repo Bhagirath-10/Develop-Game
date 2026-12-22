@@ -68,6 +68,7 @@
           "id": "mount",
           "type": "go_to",
           "hud": {"key": "m.ch10_the_invitation.o.mount", "en": "Take your horse at the royal stables.", "hi": "शाही अस्तबल से अपना घोड़ा लो।"},
+          "params": { "cut_to_m": 150 },
           "location": "loc_royal_stables",
           "radius_m": 6
         },
@@ -87,7 +88,8 @@
             "mount": "obj_riding_horse",
             "leash_m": 60,
             "lost_flag": "ch10.vidura_left_behind",
-            "fast_travel_after_km": 2
+            "fast_travel_after_km": 2,
+            "cut_to_m": 300
           }
         }
       ],
@@ -127,6 +129,7 @@
             "en": "Bring Vidura to the rest house at Varanavata.",
             "hi": "विदुर को वारणावत के विश्राम-गृह तक ले चलो।"
           },
+          "params": { "cut_to_m": 150 },
           "target": "obj_vidura_chariot",
           "location": "loc_varanavata",
           "radius_m": 30
@@ -200,7 +203,7 @@
           "target": "obj_vidura_chariot",
           "location": "loc_maya_sabha",
           "radius_m": 20,
-          "params": {"road": ["road_hastina_indraprastha"]}
+          "params": { "road": ["road_hastina_indraprastha"], "cut_to_m": 150 }
         },
         {
           "id": "watch_answer",
@@ -228,7 +231,7 @@
           },
           "location": "loc_vidura_house",
           "radius_m": 8,
-          "params": {"mount": "obj_riding_horse", "road": ["road_hastina_indraprastha"], "fast_travel_after_km": 4, "horse_stamina": true}
+          "params": { "mount": "obj_riding_horse", "road": ["road_hastina_indraprastha"], "fast_travel_after_km": 4, "horse_stamina": true, "cut_to_m": 300 }
         },
         {
           "id": "tell_sumukha",

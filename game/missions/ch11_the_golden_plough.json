@@ -79,6 +79,7 @@
           "id": "to_market",
           "type": "go_to",
           "hud": { "key": "m.ch11_the_golden_plough.o.to_market", "en": "Go to the goldsmiths' row in the market lane.", "hi": "बाज़ार की गली में सुनारों की पंक्ति तक जाओ।" },
+          "params": { "cut_to_m": 150 },
           "location": "loc_market_lane",
           "radius_m": 10
         },
@@ -184,7 +185,8 @@
             "detect_meter_s": 2.2,
             "seen_flag": "ch11.gp_fence_seen",
             "half_seen_flag": "ch11.gp_fence_half",
-            "lost_flag": "ch11.gp_fence_lost"
+            "lost_flag": "ch11.gp_fence_lost",
+            "cut_to_m": 30
           }
         }
       ],
@@ -232,6 +234,7 @@
             "en": "Go out to the barley field by the city, where the ground of the sacrifice is to be ploughed.",
             "hi": "नगर के पास जौ के खेत पर जाओ, जहाँ यज्ञ की भूमि जोती जानी है।"
           },
+          "params": { "cut_to_m": 150 },
           "location": "loc_kuru_pasture_barley",
           "radius_m": 15
         },
@@ -258,6 +261,7 @@
           "id": "go_vidura",
           "type": "go_to",
           "hud": { "key": "m.ch11_the_golden_plough.o.go_vidura", "en": "Take Bhima's answer to Vidura.", "hi": "भीम का उत्तर विदुर तक ले जाओ।" },
+          "params": { "cut_to_m": 150 },
           "location": "loc_vidura_house",
           "radius_m": 5
         },

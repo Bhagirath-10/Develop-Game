@@ -68,8 +68,8 @@
         { "do": "spawn_prop", "id": "obj_light_chariot", "model": "chariot_two_horse_light", "location": "loc_royal_stables" }
       ],
       "objectives": [
-        { "id": "take_chariot", "type": "go_to", "hud": { "key": "m.ch08_word_from_anga.o.stables", "en": "Take the light chariot from the royal stables.", "hi": "शाही अस्तबल से हल्का रथ लो।" }, "location": "loc_royal_stables", "radius_m": 6 },
-        { "id": "to_gate", "type": "drive_chariot", "hud": { "key": "m.ch08_word_from_anga.o.east", "en": "Drive down the Kampilya road and out along the east road to its end.", "hi": "कांपिल्य की सड़क से होकर पूर्वी राह के छोर तक रथ चलाओ।" }, "target": "obj_light_chariot", "location": "loc_east_gate", "radius_m": 40, "params": { "road": ["road_hastina_kampilya", "road_east"], "fast_travel_after_km": 4, "then_far_map": "magadha" } }
+        { "id": "take_chariot", "type": "go_to", "hud": { "key": "m.ch08_word_from_anga.o.stables", "en": "Take the light chariot from the royal stables.", "hi": "शाही अस्तबल से हल्का रथ लो।" }, "params": { "cut_to_m": 150 }, "location": "loc_royal_stables", "radius_m": 6 },
+        { "id": "to_gate", "type": "drive_chariot", "hud": { "key": "m.ch08_word_from_anga.o.east", "en": "Drive down the Kampilya road and out along the east road to its end.", "hi": "कांपिल्य की सड़क से होकर पूर्वी राह के छोर तक रथ चलाओ।" }, "target": "obj_light_chariot", "location": "loc_east_gate", "radius_m": 40, "params": { "road": ["road_hastina_kampilya", "road_east"], "fast_travel_after_km": 4, "then_far_map": "magadha", "cut_to_m": 300 } }
       ],
       "next": "bhimas_camp"
     },
@@ -87,7 +87,7 @@
         { "do": "spawn_npc", "id": "east_army", "npc": "npc_s_padati", "model": "soldier", "location": "loc_magadha_grama" }
       ],
       "objectives": [
-        { "id": "reach_camp", "type": "drive_chariot", "hud": { "key": "m.ch08_word_from_anga.o.camp", "en": "Drive up the valley road to Bhima's camp below Girivraja.", "hi": "घाटी की सड़क से गिरिव्रज के नीचे भीम के डेरे तक चलो।" }, "target": "obj_light_chariot", "location": "loc_magadha_grama", "radius_m": 30 },
+        { "id": "reach_camp", "type": "drive_chariot", "hud": { "key": "m.ch08_word_from_anga.o.camp", "en": "Drive up the valley road to Bhima's camp below Girivraja.", "hi": "घाटी की सड़क से गिरिव्रज के नीचे भीम के डेरे तक चलो।" }, "params": { "cut_to_m": 300 }, "target": "obj_light_chariot", "location": "loc_magadha_grama", "radius_m": 30 },
         { "id": "watch_tribute", "type": "watch_cutscene", "hud": { "key": "m.ch08_word_from_anga.o.tribute", "en": "The king of Magadha before Bhima.", "hi": "भीम के सामने मगध का राजा।" }, "show_blip": false, "params": { "conversation": "c_magadha" } },
         { "id": "find_shona", "type": "talk_to", "hud": { "key": "m.ch08_word_from_anga.o.shona", "en": "Find Shona in the crowd. He will know what happened in Anga.", "hi": "भीड़ में शोण को खोजो। उसे पता होगा कि अंग में क्या हुआ।" }, "target": "npc_o_shona", "location": "loc_magadha_grama", "radius_m": 3 }
       ],
@@ -143,7 +143,16 @@
         { "do": "show_hint", "text": { "key": "hint.ch08_word_from_anga.relay", "en": "Horses tire. Change them at the relay stations on the road; a fresh pair is worth more than a whip.", "hi": "घोड़े थकते हैं। सड़क की डाक-चौकियों पर उन्हें बदलो; ताज़ा जोड़ी चाबुक से ज़्यादा काम की है।" } }
       ],
       "objectives": [
-        { "id": "race_home", "type": "race", "hud": { "key": "m.ch08_word_from_anga.o.race", "en": "Beat Shakuni's man to the palace at Hastinapura.", "hi": "शकुनि के आदमी से पहले हस्तिनापुर के महल पहुँचो।" }, "target": "npc_o_kanaka", "location": "loc_raja_nivesana", "radius_m": 20, "params": { "rival": "kanaka", "place": 1, "road": ["road_magadha", "road_east", "road_hastina_kampilya"], "relays": ["loc_east_grama", "loc_doab_relay"], "stamina": "horses", "fast_travel_between_relays": true, "lead_flag": { "flag": "ch08.big_lead", "meters": 500 } } },
+        { "id": "race_home", "type": "race", "hud": { "key": "m.ch08_word_from_anga.o.race", "en": "Beat Shakuni's man to the palace at Hastinapura.", "hi": "शकुनि के आदमी से पहले हस्तिनापुर के महल पहुँचो।" }, "target": "npc_o_kanaka", "location": "loc_raja_nivesana", "radius_m": 20, "params": {
+          "rival": "kanaka",
+          "place": 1,
+          "road": ["road_magadha", "road_east", "road_hastina_kampilya"],
+          "relays": ["loc_east_grama", "loc_doab_relay"],
+          "stamina": "horses",
+          "fast_travel_between_relays": true,
+          "lead_flag": { "flag": "ch08.big_lead", "meters": 500 },
+          "cut_to_m": 1500
+        } },
         { "id": "change_horses", "type": "go_to", "optional": true, "hud": { "key": "m.ch08_word_from_anga.o.relay", "en": "Change horses at the Doab relay station.", "hi": "दोआब की डाक-चौकी पर घोड़े बदलो।" }, "location": "loc_doab_relay", "radius_m": 15 }
       ],
       "fail": [
@@ -152,7 +161,7 @@
       "next": "report"
     },
     {
-      "id": "report",
+      "id": "report", "checkpoint": true,
       "on_enter": [
         { "do": "set_time", "hour": 18 },
         { "do": "spawn_npc", "id": "duryodhana_eve", "npc": "npc_duryodhana", "model": "prince", "location": "loc_raja_nivesana" }

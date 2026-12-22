@@ -266,6 +266,7 @@
             "en": "Walk with the lady to the assembly enclosure.",
             "hi": "देवी के साथ सभा-मंडप तक चलो।"
           },
+          "params": { "cut_to_m": 150 },
           "target": "npc_x_chedi_lady",
           "location": "loc_rajasuya_sadas",
           "radius_m": 10

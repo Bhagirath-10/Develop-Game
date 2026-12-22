@@ -176,13 +176,11 @@
           "location": "loc_kaurava_cattle_camp",
           "radius_m": 40,
           "params": {
-            "road": [
-              "road_hastina_kurukshetra",
-              "road_indraprastha_kurukshetra"
-            ],
+            "road": ["road_hastina_kurukshetra", "road_indraprastha_kurukshetra"],
             "keep_slot": "behind_duryodhana",
             "slot_counter": "out_of_place",
-            "fast_travel_after_km": 4
+            "fast_travel_after_km": 4,
+            "cut_to_m": 300
           }
         },
         {
@@ -241,10 +239,7 @@
           "count": 4,
           "location": "loc_dvaita_pastures",
           "radius_m": 400,
-          "params": {
-            "circle_herd": true,
-            "max_speed": "trot"
-          }
+          "params": { "circle_herd": true, "max_speed": "trot", "cut_to_m": 150 }
         },
         {
           "id": "boys_race",
@@ -404,14 +399,7 @@
           },
           "location": "loc_kaurava_cattle_camp",
           "radius_m": 30,
-          "params": {
-            "watchers": [
-              "gandharvas"
-            ],
-            "detect_meter_s": 1.5,
-            "mounted": true,
-            "seen_flag": "ch11.b_taken_prisoner"
-          }
+          "params": { "watchers": ["gandharvas"], "detect_meter_s": 1.5, "mounted": true, "seen_flag": "ch11.b_taken_prisoner", "cut_to_m": 150 }
         }
       ],
       "fail": [],
@@ -484,10 +472,7 @@
           },
           "location": "loc_dvaita_ashrama",
           "radius_m": 15,
-          "params": {
-            "mount": "bareback",
-            "route_hint": "lake_shore"
-          }
+          "params": { "mount": "bareback", "route_hint": "lake_shore", "cut_to_m": 300 }
         }
       ],
       "next": "the_ask"

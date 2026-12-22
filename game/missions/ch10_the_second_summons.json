@@ -192,7 +192,14 @@
           "target": "obj_pandava_column",
           "location": "loc_sabha_hall_door",
           "radius_m": 20,
-          "params": {"lead": true, "road": ["road_hastina_indraprastha"], "leash_m": 120, "lost_flag": "ch10.lost_column", "fast_travel_after_km": 3}
+          "params": {
+            "lead": true,
+            "road": ["road_hastina_indraprastha"],
+            "leash_m": 120,
+            "lost_flag": "ch10.lost_column",
+            "fast_travel_after_km": 3,
+            "cut_to_m": 150
+          }
         }
       ],
       "next": "the_wheel"

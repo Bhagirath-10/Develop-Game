@@ -77,6 +77,7 @@
             "en": "Walk through the kings' camps to the camp of Chedi.",
             "hi": "राजाओं के डेरों से होकर चेदि के डेरे तक चलो।"
           },
+          "params": { "cut_to_m": 150 },
           "location": "loc_chedi_camp",
           "radius_m": 20
         },
@@ -251,7 +252,8 @@
             "detect_meter_s": 2.5,
             "seen_flag": "ch09.kanaka_followed",
             "glance_flag": "ch09.kanaka_glanced",
-            "disguise_swap": "loc_cook_lines_ip"
+            "disguise_swap": "loc_cook_lines_ip",
+            "cut_to_m": 150
           }
         }
       ],

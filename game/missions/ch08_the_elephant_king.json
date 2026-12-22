@@ -150,6 +150,7 @@
             "en": "A young elephant has bolted toward the terai village. Get there first.",
             "hi": "एक युवा हाथी तराई के गाँव की ओर भाग निकला है। पहले वहाँ पहुँचो।"
           },
+          "params": { "cut_to_m": 150 },
           "location": "loc_terai_grama", "radius_m": 20
         },
         {
@@ -195,7 +196,7 @@
             "hi": "महावत के साथ-साथ चलो और मशाल से हाथी को बाड़े की ओर मोड़ो।"
           },
           "target": "npc_s_mahout", "location": "loc_kheda_stockade", "radius_m": 12,
-          "params": { "herd_target": "young_elephant", "torch_steers": true }
+          "params": { "herd_target": "young_elephant", "torch_steers": true, "cut_to_m": 150 }
         }
       ],
       "fail": [
@@ -227,7 +228,7 @@
         { "do": "spawn_npc", "id": "enemy_mahout", "npc": "npc_x_wounded_mahout", "model": "mahout_hurt", "location": "loc_rhino_grass" }
       ],
       "objectives": [
-        { "id": "find_wounded", "type": "go_to", "hud": { "key": "m.ch08_the_elephant_king.o.wounded", "en": "Walk back through the battle grass. Someone is calling for water.", "hi": "युद्ध की घास से वापस चलो। कोई पानी माँग रहा है।" }, "location": "loc_rhino_grass", "radius_m": 10 },
+        { "id": "find_wounded", "type": "go_to", "hud": { "key": "m.ch08_the_elephant_king.o.wounded", "en": "Walk back through the battle grass. Someone is calling for water.", "hi": "युद्ध की घास से वापस चलो। कोई पानी माँग रहा है।" }, "params": { "cut_to_m": 150 }, "location": "loc_rhino_grass", "radius_m": 10 },
         { "id": "decide", "type": "choose", "hud": { "key": "m.ch08_the_elephant_king.o.decide", "en": "A wounded driver of Bhagadatta's elephants.", "hi": "भगदत्त के हाथियों का एक घायल महावत।" }, "target": "npc_x_wounded_mahout", "params": { "conversation": "c_wounded" } }
       ],
       "next": [
@@ -239,7 +240,7 @@
       "id": "carry_mahout",
       "checkpoint": true,
       "objectives": [
-        { "id": "carry", "type": "deliver", "hud": { "key": "m.ch08_the_elephant_king.o.carry", "en": "Carry the driver on your back to the healers in the elephant catchers' camp.", "hi": "महावत को पीठ पर उठाकर हाथी पकड़ने वालों के डेरे में वैद्यों तक ले चलो।" }, "target": "npc_x_wounded_mahout", "location": "loc_kheda_camp", "radius_m": 8, "params": { "carry_on_back": true, "walk_only": true } }
+        { "id": "carry", "type": "deliver", "hud": { "key": "m.ch08_the_elephant_king.o.carry", "en": "Carry the driver on your back to the healers in the elephant catchers' camp.", "hi": "महावत को पीठ पर उठाकर हाथी पकड़ने वालों के डेरे में वैद्यों तक ले चलो।" }, "target": "npc_x_wounded_mahout", "location": "loc_kheda_camp", "radius_m": 8, "params": { "carry_on_back": true, "walk_only": true, "cut_to_m": 150 } }
       ],
       "next": "load_tribute"
     },
@@ -253,7 +254,7 @@
       ],
       "objectives": [
         { "id": "load", "type": "collect", "hud": { "key": "m.ch08_the_elephant_king.o.load", "en": "Load the chests of Pragjyotisha's tribute onto the column (5). Count each one with the captain.", "hi": "प्राग्ज्योतिष के कर की पेटियाँ काफ़िले पर लादो (5)। हर एक नायक के साथ गिनो।" }, "target": "obj_tribute_chests", "count": 5, "params": { "carry_to": "obj_column_carts", "walk_only": true } },
-        { "id": "report", "type": "talk_to", "hud": { "key": "m.ch08_the_elephant_king.o.report", "en": "Report to Bhadra.", "hi": "भद्र को सूचना दो।" }, "target": "npc_o_bhadra", "location": "loc_kheda_camp", "radius_m": 4 }
+        { "id": "report", "type": "talk_to", "hud": { "key": "m.ch08_the_elephant_king.o.report", "en": "Report to Bhadra.", "hi": "भद्र को सूचना दो।" }, "params": { "cut_to_m": 150 }, "target": "npc_o_bhadra", "location": "loc_kheda_camp", "radius_m": 4 }
       ],
       "on_exit": [ { "do": "play_dialogue", "conversation": "c_report" } ],
       "next": "pass"

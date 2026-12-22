@@ -79,7 +79,8 @@
       "key": "m.ch12_the_festival_of_brahma.tip.the_bull_gone",
       "en": "Sprint at its side, not behind it.",
       "hi": "उसके पीछे नहीं, बग़ल में दौड़ो।"
-    }
+    },
+    "bull_escaped": { "key": "m.ch12_the_festival_of_brahma.tip.bull_escaped", "en": "Catch it before the west gate crowd.", "hi": "पश्चिमी द्वार की भीड़ से पहले पकड़ो।" }
   },
   "replay": { "allowed": true},
   "start_stage": "start",
@@ -200,13 +201,7 @@
           },
           "location": "loc_banganga_ford",
           "radius_m": 8,
-          "params": {
-            "watchers": [
-              "washermen"
-            ],
-            "detect_meter_s": 2.5,
-            "seen_flag": "ch12.k_seen_at_ford"
-          }
+          "params": { "watchers": ["washermen"], "detect_meter_s": 2.5, "seen_flag": "ch12.k_seen_at_ford", "cut_to_m": 150 }
         },
         {
           "id": "orders",
@@ -313,11 +308,7 @@
           "count": 4,
           "location": "loc_virata_arena",
           "radius_m": 60,
-          "params": {
-            "verb": "calm",
-            "count_in": "calmed",
-            "struck_counter": "struck_drunks"
-          }
+          "params": { "verb": "calm", "count_in": "calmed", "struck_counter": "struck_drunks", "cut_to_m": 150 }
         },
         {
           "id": "thief",
@@ -370,7 +361,8 @@
             "hi": "उत्सव का साँड़ छूटा! उसकी रस्सी पकड़ो!"
           },
           "target": "npc_x_festival_bull",
-          "params": { "catch_m": 2.5 }
+          "location": "loc_west_gate",
+          "params": { "catch_m": 2.5, "lost_flag": "ch12.bull_escaped" }
         }
       ],
       "fail": [
@@ -379,6 +371,15 @@
           "when": { "type": "timer_expired", "timer": "the_bull" },
           "reason": {
             "key": "m.ch12_the_festival_of_brahma.f.the_bull_gone",
+            "en": "The bull ran into the crowd. People are hurt.",
+            "hi": "साँड़ भीड़ में घुस गया। लोग घायल हैं।"
+          }
+        },
+        {
+          "id": "bull_escaped",
+          "when": { "type": "flag", "flag": "ch12.bull_escaped", "equals": true },
+          "reason": {
+            "key": "m.ch12_the_festival_of_brahma.f.bull_escaped",
             "en": "The bull ran into the crowd. People are hurt.",
             "hi": "साँड़ भीड़ में घुस गया। लोग घायल हैं।"
           }
@@ -603,13 +604,7 @@
           },
           "location": "loc_banganga_ford",
           "radius_m": 8,
-          "params": {
-            "watchers": [
-              "night_watch"
-            ],
-            "detect_meter_s": 2.5,
-            "seen_flag": "ch12.k_seen_at_ford"
-          }
+          "params": { "watchers": ["night_watch"], "detect_meter_s": 2.5, "seen_flag": "ch12.k_seen_at_ford", "cut_to_m": 150 }
         },
         {
           "id": "what_to_say",

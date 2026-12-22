@@ -234,10 +234,7 @@
           "target": "obj_exile_carts",
           "location": "loc_pramana_banyan",
           "radius_m": 25,
-          "params": {
-            "max_gap_m": 40,
-            "walk_speed": "slow"
-          }
+          "params": { "max_gap_m": 40, "walk_speed": "slow", "cut_to_m": 150 }
         },
         {
           "id": "send_home",
@@ -393,11 +390,7 @@
           "target": "obj_exile_carts",
           "location": "loc_kamyaka_forest_road",
           "radius_m": 30,
-          "params": {
-            "fast_travel_after_km": 3,
-            "road": "road_hastina_kurukshetra",
-            "arrive_hour": 21
-          }
+          "params": { "fast_travel_after_km": 3, "road": "road_hastina_kurukshetra", "arrive_hour": 21, "cut_to_m": 150 }
         },
         {
           "id": "torches",
@@ -605,6 +598,7 @@
             "en": "Cut reeds at the forest pool for the huts (8).",
             "hi": "झोंपड़ियों के लिए वन-सरोवर से सरकंडे काटो (8)।"
           },
+          "params": { "cut_to_m": 150 },
           "target": "item_mat_reed_bundle",
           "count": 8,
           "location": "loc_kamyaka_pool",

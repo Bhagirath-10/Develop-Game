@@ -159,6 +159,7 @@
             "en": "Go to the Chedi camp for Dhrishtaketu.",
             "hi": "धृष्टकेतु के लिए चेदि के डेरे पर जाओ।"
           },
+          "params": { "cut_to_m": 150 },
           "location": "loc_chedi_camp",
           "radius_m": 15
         },
@@ -173,7 +174,7 @@
           "target": "npc_dhrishtaketu",
           "location": "loc_sadas_door",
           "radius_m": 5,
-          "params": {"attackers": "obj_hotheads", "attack_waves": 2, "nonlethal": true, "leash_m": 15, "hit_counter": "prince_hits"}
+          "params": { "attackers": "obj_hotheads", "attack_waves": 2, "nonlethal": true, "leash_m": 15, "hit_counter": "prince_hits", "cut_to_m": 150 }
         }
       ],
       "fail": [

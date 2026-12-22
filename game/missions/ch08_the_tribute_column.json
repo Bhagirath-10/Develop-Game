@@ -83,7 +83,7 @@
       ],
       "objectives": [
         { "id": "hear_tally", "type": "watch_cutscene", "hud": { "key": "m.ch08_the_tribute_column.o.hear", "en": "Hear the queen's tally of stores.", "hi": "रानी की भंडार-सूची सुनो।" }, "show_blip": false, "params": { "conversation": "c_tally" } },
-        { "id": "go_carts", "type": "go_to", "hud": { "key": "m.ch08_the_tribute_column.o.carts", "en": "Go to the cart masters at the settlers' village.", "hi": "बसने वालों के गाँव में गाड़ीवानों के पास जाओ।" }, "location": "loc_settlers_grama", "radius_m": 15 },
+        { "id": "go_carts", "type": "go_to", "hud": { "key": "m.ch08_the_tribute_column.o.carts", "en": "Go to the cart masters at the settlers' village.", "hi": "बसने वालों के गाँव में गाड़ीवानों के पास जाओ।" }, "params": { "cut_to_m": 150 }, "location": "loc_settlers_grama", "radius_m": 15 },
         { "id": "say_tally", "type": "recite", "hud": { "key": "m.ch08_the_tribute_column.o.recite", "en": "Tell the cart masters the queen's tally, word for word.", "hi": "गाड़ीवानों को रानी की सूची शब्दशः बताओ।" }, "target": "npc_s_cart_driver", "minigame": "recite_message", "params": { "words": ["twelve", "carts", "barley", "four", "carts", "ghee", "and", "oil", "two", "of", "hides", "one", "of", "arrows", "every", "cart", "counted", "going", "and", "coming"], "mistakes_counter": "tally_mistakes" } }
       ],
       "fail": [
@@ -115,7 +115,7 @@
         { "do": "play_dialogue", "conversation": "c_short_oxen" }
       ],
       "objectives": [
-        { "id": "ride_fair", "type": "go_to", "hud": { "key": "m.ch08_the_tribute_column.o.fair", "en": "Ride ahead to the cattle fair of the Kurujangala. The column is four oxen short.", "hi": "आगे कुरुजांगल के पशु-मेले तक जाओ। काफ़िले में चार बैल कम हैं।" }, "location": "loc_cattle_fair", "radius_m": 20 },
+        { "id": "ride_fair", "type": "go_to", "hud": { "key": "m.ch08_the_tribute_column.o.fair", "en": "Ride ahead to the cattle fair of the Kurujangala. The column is four oxen short.", "hi": "आगे कुरुजांगल के पशु-मेले तक जाओ। काफ़िले में चार बैल कम हैं।" }, "params": { "cut_to_m": 150 }, "location": "loc_cattle_fair", "radius_m": 20 },
         { "id": "oxen_deal", "type": "choose", "hud": { "key": "m.ch08_the_tribute_column.o.oxen", "en": "Get four oxen from the herdsman.", "hi": "चरवाहे से चार बैल लो।" }, "target": "npc_s_gopa", "params": { "conversation": "c_oxen" } }
       ],
       "next": "the_ford"
@@ -129,7 +129,7 @@
         { "do": "show_hint", "text": { "key": "hint.ch08_the_tribute_column.ford", "en": "Keep the lead cart between the stakes. Off the line the water is deep and the current takes carts.", "hi": "आगे वाली गाड़ी को खूँटों के बीच रखो। रेखा से हटते ही पानी गहरा है और धारा गाड़ियाँ बहा ले जाती है।" } }
       ],
       "objectives": [
-        { "id": "lead_column", "type": "escort", "hud": { "key": "m.ch08_the_tribute_column.o.ford", "en": "Lead the column across the upper Yamuna ford along the stakes.", "hi": "खूँटों के सहारे काफ़िले को ऊपरी यमुना के घाट से पार ले चलो।" }, "target": "obj_column_carts", "location": "loc_yamuna_upper_ford", "radius_m": 30, "params": { "path": "obj_ford_stakes", "count_drift_in": "carts_drifting" } }
+        { "id": "lead_column", "type": "escort", "hud": { "key": "m.ch08_the_tribute_column.o.ford", "en": "Lead the column across the upper Yamuna ford along the stakes.", "hi": "खूँटों के सहारे काफ़िले को ऊपरी यमुना के घाट से पार ले चलो।" }, "target": "obj_column_carts", "location": "loc_yamuna_upper_ford", "radius_m": 30, "params": { "path": "obj_ford_stakes", "count_drift_in": "carts_drifting", "cut_to_m": 150 } }
       ],
       "next": "swept_away"
     },
@@ -151,6 +151,7 @@
             "en": "A driver is swept away! Run downstream!",
             "hi": "एक गाड़ीवान बह गया! नीचे की ओर दौड़ो!"
           },
+          "params": { "cut_to_m": 150 },
           "location": "loc_ghosha_1",
           "radius_m": 12
         }

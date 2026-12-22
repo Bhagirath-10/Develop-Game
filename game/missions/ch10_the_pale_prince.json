@@ -117,7 +117,8 @@
             "cover": ["wall_shadow", "well", "cart"],
             "detect_meter_s": 1.6,
             "seen_flag": "ch10.pp_seen",
-            "half_seen_flag": "ch10.pp_half_seen"
+            "half_seen_flag": "ch10.pp_half_seen",
+            "cut_to_m": 150
           }
         }
       ],

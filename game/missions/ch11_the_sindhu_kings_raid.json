@@ -260,6 +260,7 @@
             "en": "Catch up with the priest who is following the chariots on foot.",
             "hi": "पैदल रथों के पीछे जा रहे पुरोहित तक पहुँचो।"
           },
+          "params": { "cut_to_m": 150 },
           "location": "loc_sindhu_road_kamyaka",
           "radius_m": 15
         }
@@ -439,11 +440,7 @@
           "target": "obj_sindhu_chariot",
           "location": "loc_exile_ashrama",
           "radius_m": 20,
-          "params": {
-            "lead_on_foot": true,
-            "gentle": true,
-            "jolt_counter": "jolts"
-          }
+          "params": { "lead_on_foot": true, "gentle": true, "jolt_counter": "jolts", "cut_to_m": 150 }
         },
         {
           "id": "stragglers_off",
@@ -534,9 +531,7 @@
           "target": "obj_sindhu_train",
           "location": "loc_exile_ashrama",
           "radius_m": 60,
-          "params": {
-            "walk_ahead": true
-          }
+          "params": { "walk_ahead": true, "cut_to_m": 150 }
         }
       ],
       "next": "k_guests"
@@ -663,9 +658,7 @@
           "target": "npc_dhaumya",
           "location": "loc_sindhu_road_kamyaka",
           "radius_m": 20,
-          "params": {
-            "shortcut": true
-          }
+          "params": { "shortcut": true, "cut_to_m": 150 }
         },
         {
           "id": "mark_trail",
@@ -817,13 +810,7 @@
           },
           "location": "loc_sindhu_thicket",
           "radius_m": 15,
-          "params": {
-            "watchers": [
-              "bhima",
-              "arjuna"
-            ],
-            "detect_meter_s": 3.0
-          }
+          "params": { "watchers": ["bhima", "arjuna"], "detect_meter_s": 3.0, "cut_to_m": 150 }
         }
       ],
       "next": "judgment"

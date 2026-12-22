@@ -158,14 +158,7 @@
           "target": "obj_cloth_caravan",
           "location": "loc_viratanagara",
           "radius_m": 60,
-          "params": {
-            "road": [
-              "road_hastina_indraprastha",
-              "road_indraprastha_virata"
-            ],
-            "fast_travel_after_km": 3,
-            "ride_on_cart": true
-          }
+          "params": { "road": ["road_hastina_indraprastha", "road_indraprastha_virata"], "fast_travel_after_km": 3, "ride_on_cart": true, "cut_to_m": 150 }
         }
       ],
       "next": "hill_robbers"
@@ -385,6 +378,7 @@
             "en": "Kanaka is at the sura house, buying drinks for palace grooms. Go there.",
             "hi": "कनक मदिरालय में महल के साईसों को मदिरा पिला रहा है। वहाँ जाओ।"
           },
+          "params": { "cut_to_m": 150 },
           "location": "loc_virata_sura_house",
           "radius_m": 6
         },
@@ -411,12 +405,7 @@
           "target": "npc_o_kanaka",
           "location": "loc_virata_east_gate",
           "radius_m": 15,
-          "params": {
-            "min_gap_m": 15,
-            "max_gap_m": 70,
-            "blend_with": "crowd",
-            "seen_flag": "ch12.v_kanaka_saw_tail"
-          }
+          "params": { "min_gap_m": 15, "max_gap_m": 70, "blend_with": "crowd", "seen_flag": "ch12.v_kanaka_saw_tail", "cut_to_m": 30 }
         }
       ],
       "fail": [

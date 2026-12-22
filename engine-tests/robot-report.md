@@ -34,22 +34,22 @@ None found.
 
 | mission | kind | result | stage | detail |
 |---|---|---|---|---|
-| ch01_ekalavya | story | passed | report | v0 passed (outcome stayed_with_ekalavya) in 184 s, 12 stages — other plays: v1 passed |
+| ch01_ekalavya | story | passed | report | v0 passed (outcome stayed_with_ekalavya) in 186 s, 14 stages — other plays: v1 passed |
 | ch01_iron_for_the_smith | story | passed | report | v0 passed (outcome full_weight) in 90 s, 9 stages — other plays: v1 passed |
-| ch01_raising_the_arena | story | passed | go_home | v0 passed (outcome the_kings_field) in 170 s, 14 stages — other plays: v1 passed; v2 passed |
+| ch01_raising_the_arena | story | passed | go_home | v0 passed (outcome the_kings_field) in 167 s, 13 stages — other plays: v1 passed; v2 passed |
 | ch01_school_of_arms | story | passed | the_shove | v0 passed (outcome honest_boy) in 86 s, 7 stages — other plays: v1 passed |
-| ch01_teacher_in_the_river | story | passed | return_pot | v0 passed (outcome told_truth) in 132 s, 11 stages — other plays: v1 passed |
+| ch01_teacher_in_the_river | story | passed | return_pot | v0 passed (outcome told_truth) in 140 s, 12 stages — other plays: v1 passed |
 | ch02_crowd_guard | story | passed | the_stranger | v0 passed (outcome gentle_guard) in 315 s, 9 stages — other plays: v1 passed |
 | ch02_karnas_challenge | story | passed | lamps | v0 passed (outcome sang) in 140 s, 9 stages — other plays: v1 passed; v2 passed |
 | ch02_race_for_anga | story | passed | karna_word | v0 passed (outcome won_fair) in 95 s, 9 stages — other plays: v1 passed |
 | ch02_sons_of_the_reins | story | passed | drive_karna | v0 passed (outcome beat_ashu) in 109 s, 9 stages — other plays: v1 passed |
 | ch02_the_dice_hall | story | passed | news | v0 passed (outcome exposed_the_cheat) in 158 s, 9 stages — other plays: v1 passed; v2 passed |
-| ch03_karnas_charge | story | passed | blame | v0 passed (outcome silent) in 202 s, 7 stages — other plays: v1 passed |
-| ch03_march_of_the_levy | story | passed | to_camp | v0 passed (outcome merciful) in 359 s, 9 stages — other plays: v1 passed; v2 passed |
-| ch03_the_new_border | story | passed | standard | v0 passed (outcome peaceful_crossing) in 236 s, 9 stages — other plays: v1 passed |
-| ch03_the_second_assault | story | passed | stop_looters | v0 passed (outcome kept_hands_clean) in 228 s, 7 stages — other plays: v1 passed; v2 passed; cruel passed |
-| ch03_wheels_for_the_levy | story | passed | answer | v0 passed (outcome plain) in 70 s, 5 stages — other plays: v1 passed; v2 passed |
-| ch03_word_to_hastinapura | story | passed | say_it | v0 passed (outcome true_word) in 100 s, 7 stages — other plays: v1 passed |
+| ch03_karnas_charge | story | passed | blame | v0 passed (outcome silent) in 210 s, 7 stages — other plays: v1 passed |
+| ch03_march_of_the_levy | story | passed | to_camp | v0 passed (outcome merciful) in 390 s, 9 stages — other plays: v1 passed; v2 passed |
+| ch03_the_new_border | story | passed | standard | v0 passed (outcome peaceful_crossing) in 250 s, 9 stages — other plays: v1 passed |
+| ch03_the_second_assault | story | passed | stop_looters | v0 passed (outcome kept_hands_clean) in 237 s, 7 stages — other plays: v1 passed; v2 passed; cruel passed |
+| ch03_wheels_for_the_levy | story | passed | answer | v0 passed (outcome plain) in 80 s, 5 stages — other plays: v1 passed; v2 passed |
+| ch03_word_to_hastinapura | story | passed | say_it | v0 passed (outcome true_word) in 118 s, 7 stages — other plays: v1 passed |
 | ch04_ashes_of_varanavata | story | passed | report | v0 passed (outcome plain) in 186 s, 5 stages — other plays: v1 passed |
 | ch04_deed_the_tunnel | deed | passed | be_seen | v0 passed (outcome unseen) in 156 s, 7 stages — other plays: v1 passed |
 | ch04_deed_tunnel_scout | deed | passed | choose_way | v0 passed (outcome planned) in 75 s, 4 stages — other plays: v1 passed |
@@ -261,7 +261,7 @@ and this play really got to (the availability gate, a reply, an outcome).
 
 | mission | Dharma at start | Dharma at end | result | reached |
 |---|---|---|---|---|
-| ch03_the_second_assault | -21 | -29 | cruel passed (outcome looted) in 226 s, 6 stages | reply c_loot=take_all |
+| ch03_the_second_assault | -21 | -29 | cruel passed (outcome looted) in 234 s, 6 stages | reply c_loot=take_all |
 | ch18_the_caravan_from_dwaraka | -21 | -21 | cruel passed (outcome ending_shadow) in 358 s, 7 stages | outcome ending_shadow |
 | side_act_prayaschitta | -21 | -13 | cruel passed (outcome tirtha) in 74 s, 5 stages | availability {"type":"dharma_at_most","value":-21} (open) |
 
@@ -271,9 +271,8 @@ Things a real world would do that the FakeWorld does not model; the robot did th
 Look at them when a mission behaves differently in the game.
 
 - **ch01_ekalavya**: escort lead_princes: 'npc_arjuna' has no walk_to task; robot led it to loc_ekalavya_ground (assumed it follows the player)
-- **ch01_iron_for_the_smith**: escort cart_to_lane: 'obj_iron_cart' has no walk_to task; robot led it to loc_market_lane (assumed it follows the player)
 - **ch01_raising_the_arena**: collect grab_ropes: target 'obj_pole_rope' is not spawned by the mission; picked up as a world-tagged group
-- **ch01_teacher_in_the_river**: escort save_bather: 'npc_a_bather' has no walk_to task; robot led it to loc_hastina_steps (assumed it follows the player); escort save_swept: 'obj_swept' has no walk_to task; robot led it to loc_hastina_steps (assumed it follows the player)
+- **ch01_teacher_in_the_river**: escort save_bather: 'obj_swept' has no walk_to task; robot led it to loc_hastina_steps (assumed it follows the player); escort save_swept: 'obj_third' has no walk_to task; robot led it to loc_hastina_steps (assumed it follows the player)
 - **ch02_crowd_guard**: escort bring_child: 'obj_child' has no walk_to task; robot led it to loc_arena_stands (assumed it follows the player)
 - **ch02_karnas_challenge**: escort bring_father: 'npc_adhiratha' has no walk_to task; robot led it to loc_arena (assumed it follows the player)
 - **ch03_karnas_charge**: follow follow_karna: 'npc_karna' has no walk_to task; robot led it to loc_kampilya_gate (assumed it follows the player)

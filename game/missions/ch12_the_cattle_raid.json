@@ -79,7 +79,7 @@
             "hi": "कुरु पंक्ति के साथ कर्ण का रथ उत्तरी चरागाहों में उतारो।"
           },
           "location": "loc_matsya_north_pastures", "radius_m": 60,
-          "params": { "formation": "line", "keep_within_m": 50 }
+          "params": { "formation": "line", "keep_within_m": 50, "cut_to_m": 300 }
         },
         {
           "id": "herd", "type": "collect",
@@ -149,7 +149,7 @@
             "hi": "कर्ण जानना चाहते हैं वह कौन है। कर्ण के तेज़ घोड़े पर दूरी रखकर रथ के पीछे चलो।"
           },
           "target": "npc_uttara", "location": "loc_shami_tree", "radius_m": 50,
-          "params": { "min_gap_m": 60, "max_gap_m": 250, "mount": "horse_riding", "seen_flag": "ch12.bhanu_seen" }
+          "params": { "min_gap_m": 60, "max_gap_m": 250, "mount": "horse_riding", "seen_flag": "ch12.bhanu_seen", "cut_to_m": 60 }
         }
       ],
       "fail": [
@@ -223,6 +223,7 @@
         {
           "id": "ride_back", "type": "go_to",
           "hud": { "key": "m.ch12_the_northern_raid.o.ride_back", "en": "Ride back to the Kuru line, fast.", "hi": "तेज़ी से कुरु पंक्ति तक लौटो।" },
+          "params": { "cut_to_m": 150 },
           "location": "loc_matsya_north_pastures", "radius_m": 40
         },
         {

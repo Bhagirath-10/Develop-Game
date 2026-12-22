@@ -69,7 +69,7 @@
         { "do": "spawn_prop", "id": "obj_horses", "model": "riding_horse_x2", "location": "loc_ip_ghat" }
       ],
       "objectives": [
-        { "id": "find_shona", "type": "talk_to", "hud": { "key": "m.ch07_the_road_to_girivraja.o.shona", "en": "Meet the man from Magadha at the Yamuna steps.", "hi": "यमुना घाट पर मगध के आदमी से मिलो।" }, "target": "npc_o_shona", "location": "loc_ip_ghat", "radius_m": 3 },
+        { "id": "find_shona", "type": "talk_to", "hud": { "key": "m.ch07_the_road_to_girivraja.o.shona", "en": "Meet the man from Magadha at the Yamuna steps.", "hi": "यमुना घाट पर मगध के आदमी से मिलो।" }, "params": { "cut_to_m": 150 }, "target": "npc_o_shona", "location": "loc_ip_ghat", "radius_m": 3 },
         { "id": "hear_shona", "type": "watch_cutscene", "hud": { "key": "m.ch07_the_road_to_girivraja.o.hear", "en": "Hear Shona.", "hi": "शोण की बात सुनो।" }, "show_blip": false, "params": { "conversation": "c_shona" } }
       ],
       "on_exit": [ { "do": "play_cutscene", "conversation": "c_shona" } ],
@@ -84,7 +84,7 @@
         { "do": "show_hint", "text": { "key": "hint.ch07_the_road_to_girivraja.ride", "en": "No stirrups, no saddle: a long gallop tires you and the horse. Trot on the long straights.", "hi": "न रकाब, न काठी: लंबी सरपट सवारी तुम्हें और घोड़े दोनों को थकाती है। लंबे सीधे रास्ते पर दुलकी चलो।" } }
       ],
       "objectives": [
-        { "id": "escort_shona", "type": "escort", "hud": { "key": "m.ch07_the_road_to_girivraja.o.escort", "en": "Ride with Shona down the road to Kampilya and on to the east road village.", "hi": "शोण के साथ कांपिल्य की राह और आगे पूर्वी राह के गाँव तक घोड़ा दौड़ाओ।" }, "target": "npc_o_shona", "location": "loc_east_grama", "radius_m": 25, "params": { "mount": "horse_riding", "road": ["road_hastina_kampilya", "road_east"], "fast_travel_after_km": 3 } }
+        { "id": "escort_shona", "type": "escort", "hud": { "key": "m.ch07_the_road_to_girivraja.o.escort", "en": "Ride with Shona down the road to Kampilya and on to the east road village.", "hi": "शोण के साथ कांपिल्य की राह और आगे पूर्वी राह के गाँव तक घोड़ा दौड़ाओ।" }, "target": "npc_o_shona", "location": "loc_east_grama", "radius_m": 25, "params": { "mount": "horse_riding", "road": ["road_hastina_kampilya", "road_east"], "fast_travel_after_km": 3, "cut_to_m": 300 } }
       ],
       "fail": [
         { "id": "left_shona", "when": { "type": "distance_greater", "location": "loc_east_grama", "meters": 12000 }, "reason": { "key": "m.ch07_the_road_to_girivraja.f.lost", "en": "You lost Shona on the road.", "hi": "तुमने शोण को रास्ते में खो दिया।" }, "warn_first": { "key": "m.ch07_the_road_to_girivraja.w.lost", "en": "Stay with Shona.", "hi": "शोण के साथ रहो।" }, "warn_seconds": 20 }
@@ -123,7 +123,7 @@
       "checkpoint": true,
       "on_enter": [ { "do": "set_time", "hour": 6 } ],
       "objectives": [
-        { "id": "reach_gate", "type": "escort", "hud": { "key": "m.ch07_the_road_to_girivraja.o.gate", "en": "Ride on to the end of the east road.", "hi": "पूर्वी राह के छोर तक बढ़ो।" }, "target": "npc_o_shona", "location": "loc_east_gate", "radius_m": 30, "params": { "mount": "horse_riding", "then_far_map": "magadha" } }
+        { "id": "reach_gate", "type": "escort", "hud": { "key": "m.ch07_the_road_to_girivraja.o.gate", "en": "Ride on to the end of the east road.", "hi": "पूर्वी राह के छोर तक बढ़ो।" }, "target": "npc_o_shona", "location": "loc_east_gate", "radius_m": 30, "params": { "mount": "horse_riding", "then_far_map": "magadha", "cut_to_m": 300 } }
       ],
       "fail": [
         { "id": "shona_dead_road", "when": { "type": "npc_dead", "npc": "npc_o_shona" }, "reason": { "key": "m.ch07_the_road_to_girivraja.f.shona_dead", "en": "Shona is dead. No one will lead you into Girivraja now.", "hi": "शोण मारा गया। अब तुम्हें गिरिव्रज में कोई नहीं ले जाएगा।" } }
@@ -184,7 +184,7 @@
           },
           "location": "loc_magadha_grama",
           "radius_m": 10,
-          "params": { "watchers": ["magadha_scouts"], "detect_meter_s": 2.0, "seen_flag": "ch07.rg_seen", "half_seen_flag": "ch07.rg_half" }
+          "params": { "watchers": ["magadha_scouts"], "detect_meter_s": 2.0, "seen_flag": "ch07.rg_seen", "half_seen_flag": "ch07.rg_half", "cut_to_m": 150 }
         }
       ],
       "next": [{ "if": { "type": "flag", "flag": "ch07.rg_seen", "equals": true }, "goto": "scout_fight" }, { "goto": "pass" }]
