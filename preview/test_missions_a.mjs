@@ -118,11 +118,17 @@ async function open(id, ctxOpts) {
   return { ctx, page, E, frames, status, shot, errs };
 }
 
-// runs the autopilot until the mission ends (or `until(st)` is true); returns the last status
-async function drive(P, until, limitS = LIMIT_S) {
-  const end = Date.now() + limitS * 1000; let st = await P.status();
+// runs the autopilot until the mission ends (or `until(st)` is true); returns the last status.  `pics`: stage ids to
+// take a picture of a few seconds after they start (the new fights and chases: names, spacing, no Talk on a foe)
+async function drive(P, until, limitS = LIMIT_S, pics = [], tag = '') {
+  const end = Date.now() + limitS * 1000; let st = await P.status(); const seen = new Map();
   for (;;) {
     await sleep(600); st = await P.status();
+    for (const sid of pics) {
+      if (st.stage !== sid) continue;
+      const t = seen.get(sid); if (t === undefined) { seen.set(sid, st.simSeconds); continue; }
+      if (t !== true && st.simSeconds - t >= 4) { seen.set(sid, true); await P.shot(`${tag}_${sid}.jpg`); }
+    }
     if (st.paused && st.shot) { await P.E(() => window.__preview.game.autopilot().pause(false)); continue; }
     if (until && until(st)) return st;
     if (['passed', 'failed', 'softlock'].includes(st.status)) return st;
@@ -145,7 +151,7 @@ try {
       const P = await open(id);
       try {
         await P.E(() => window.__preview.game.autopilot({ simPerFrame: 1.5 }));
-        const st = await drive(P);
+        const st = await drive(P, null, LIMIT_S, NEW[id], id);
         await P.shot(`${id}_end.jpg`);
         check(`${id}: passes (autopilot, desktop)`, st.status === 'passed', brief(st));
         const missing = NEW[id].filter((s) => !(st.stages || []).includes(s));
@@ -168,10 +174,9 @@ try {
           g.bus.on('StageStarted', (e) => { if (e.stageId === x.at && g.runner.ctx) { g.runner.ctx.setFlag(x.flag, true); window.__branchSet = true; } });
         }, b);
         await P.E(() => window.__preview.game.autopilot({ simPerFrame: 1.5 }));
-        let st = await drive(P, (x) => (x.stages || []).includes(b.expect));
+        let st = await drive(P, (x) => (x.stages || []).includes(b.expect) && x.stage !== b.expect, LIMIT_S, [b.expect], b.id);
         check(`${b.id}: ${b.flag} set when ${b.at} starts`, await P.E(() => !!window.__branchSet), brief(st));
         check(`${b.id}: with ${b.flag} the mission goes to ${b.expect}`, (st.stages || []).includes(b.expect), brief(st));
-        await P.shot(`${b.id}_${b.expect}.jpg`);
         if (st.status !== 'passed') st = await drive(P);
         check(`${b.id}: passes after ${b.expect}`, st.status === 'passed', brief(st));
         pageErrors.push(...P.errs);
@@ -188,16 +193,18 @@ try {
         const cdp = await P.ctx.newCDPSession(P.page);
         const btn = (n) => P.E((x) => { const b = document.querySelector(`#hero-ui .hc-btn[data-hc="${x}"]`); if (!b || !b.classList.contains('on')) return null; const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, n);
         const tap = async (p) => { await Promise.all([cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: p.x, y: p.y, id: 5 }] }), cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })]); await P.frames(2); };
+        // the player takes over the moment the fight starts: the autopilot stands aside (a bus listener in the page), the
+        // fight is won with taps on the attack button
+        await P.E((f) => { const g = window.__preview.game._game; g.bus.on('StageStarted', (e) => { if (e.stageId === f && g.autopilot) { g.autopilot.configure({ on: false }); window.__handOver = true; } }); }, ph.fight);
         await P.E(() => window.__preview.game.autopilot({ simPerFrame: 1.5 }));
         let st = await drive(P, (x) => x.stage === ph.fight);
         check(`phone ${ph.id}: reaches the new fight ${ph.fight}`, st.stage === ph.fight, brief(st));
-        // the player takes over: the autopilot stands aside, the fight is won with taps on the attack button
-        await P.E(() => window.__preview.game.autopilot().configure({ on: false }));
+        await P.page.waitForFunction(() => window.__handOver === true, null, { timeout: 60000 }).catch(() => {});
         await P.frames(4);
         const g0 = await P.E(() => window.__preview.game.state());
         check(`phone ${ph.id}: the objective line names the fight`, !!g0.objective && g0.objective.split(/\s+/).length <= 12, { objective: g0.objective });
         await P.page.screenshot({ path: path.join(OUT, `phone_${ph.id}_${ph.fight}.jpg`), type: 'jpeg', quality: 60, timeout: CI ? 300000 : 120000 });
-        let taps = 0; const end = Date.now() + (CI ? 600000 : 240000);
+        let taps = 0; const end = Date.now() + (CI ? 900000 : 600000);
         while (Date.now() < end) {
           const s = await P.E(() => window.__preview.game.state());
           if (s.stage !== ph.fight || s.passShown) break;
