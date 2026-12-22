@@ -234,6 +234,10 @@
       "id": "the_streets",
       "checkpoint": true,
       "on_enter": [
+        { "do": "despawn", "id": "duryodhana" },
+        { "do": "spawn_npc", "id": "duryodhana", "npc": "npc_duryodhana", "model": "prince_armoured", "location": "loc_kampilya_gate" },
+        { "do": "despawn", "id": "ashu" },
+        { "do": "spawn_npc", "id": "ashu", "npc": "npc_o_ashu", "model": "suta", "location": "loc_kampilya_gate" },
         {
           "do": "spawn_npc",
           "id": "citizens",
@@ -456,6 +460,12 @@
     {
       "id": "blame",
       "on_enter": [
+        { "do": "despawn", "id": "duryodhana" },
+        { "do": "spawn_npc", "id": "duryodhana", "npc": "npc_duryodhana", "model": "prince_armoured", "location": "loc_levy_camp" },
+        { "do": "despawn", "id": "karna" },
+        { "do": "spawn_npc", "id": "karna", "npc": "npc_karna", "model": "karna_armoured", "location": "loc_levy_camp" },
+        { "do": "despawn", "id": "ashu" },
+        { "do": "spawn_npc", "id": "ashu", "npc": "npc_o_ashu", "model": "suta", "location": "loc_levy_camp" },
         {
           "do": "play_dialogue",
           "conversation": "c_blame"

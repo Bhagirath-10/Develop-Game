@@ -459,16 +459,22 @@ export class MissionWorld {
     if (!v) v = 'chariot';
     if (this.vehicle !== v) {
       this.vehicle = v; if (P(d, 'cart') === true) this.takeCart(v);
+      this.carHere();
       this.g.bus.emit('PlayerVehicleChanged', { vehicle: v });
     }
     this.gap('systems', 'vehicle', 'no driving or riding: drive_chariot puts the player on the vehicle, which moves with him');
+  }
+  // his chariot is brought to him: getting on puts him where it stands (player/mount.js), and he left it on another road
+  carHere() {
+    const g = this.g, m = g.c.heroControls && g.c.heroControls.mount; if (!m || m.driving || !m.chariot) return;
+    m.chariot.pos.copy(g.state.pos); m.chariot.yaw = g.state.yaw;
   }
   // params.cart: he drives the village's slow bullock cart, not a chariot (player/rides.js puts a taken cart under him the
   // same way).  His own chariot waits; it is his again when the mission is over and he has stepped down
   takeCart(v) {
     const g = this.g, m = g.c.heroControls && g.c.heroControls.mount; if (!m) return;
     if (m.riding) m.dismount(true);
-    if (this.ox) { if (!m.driving && m.chariot && m.chariot.C === this.ox.C) { m.chariot.pos.copy(g.state.pos); m.chariot.yaw = g.state.yaw; } return; }      // it stands where he is, also after a retry
+    if (this.ox) return;
     const C = makeChariot(true), horses = []; this.ox = { C, own: m.chariot }; m.driving = false; if (m.chariot) m.chariot.state = 'waiting';
     m.chariot = { C, horses, pos: g.state.pos.clone(), yaw: g.state.yaw, speed: 0, state: 'waiting', vehicleId: v, wheelA: 0, speeds: OX_SPEED };
     C.g.position.copy(m.chariot.pos); C.g.rotation.y = m.chariot.yaw; m.scene.add(C.g);
@@ -517,7 +523,7 @@ export class MissionWorld {
     const rivals = []; for (let i = 0; i < nRivals; i++) rivals.push({ id: rivalIds[i] || `rival_${i + 1}`, time: (len / (SPEED.chariot * factor)) * (1 + 0.04 * i) + 2 });
     if (!this.vehicle && (P(d, 'vehicle') || P(d, 'by_chariot') || /chariot/.test(d.target || '') || !P(d, 'on_foot'))) {
       const v = typeof P(d, 'vehicle') === 'string' ? P(d, 'vehicle') : d.target && /^obj_/.test(d.target) && !rivalIds.includes(d.target) ? d.target : 'chariot';
-      this.vehicle = v; this.g.bus.emit('PlayerVehicleChanged', { vehicle: v });
+      this.vehicle = v; this.carHere(); this.g.bus.emit('PlayerVehicleChanged', { vehicle: v });
     }
     this.race = { objectiveId: d.id, route, next: 0, t: 0, len, rivals, start, onFoot: !!P(d, 'on_foot'), laps, perLap: Math.max(1, Math.round(route.length / laps)) };
     this.gap('systems', 'race', 'race: the rivals are timed (route length / their speed), the player wins by reaching each mark of the route first');

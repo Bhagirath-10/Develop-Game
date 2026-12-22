@@ -364,6 +364,7 @@
     },
     {
       "id": "c_race_calls",
+      "max_distance_m": 1000,
       "kind": "scripted",
       "interrupt": "drop",
       "lines": [
