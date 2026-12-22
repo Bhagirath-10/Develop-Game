@@ -1,0 +1,21 @@
+{
+ "preview_run": "50937060077",
+ "tests": [
+  {
+   "name": "progress-chain-11-18",
+   "file": "test_progress.mjs",
+   "env": {
+    "PARTS": "chain",
+    "CHAPTERS": "11-18"
+   }
+  },
+  {
+   "name": "progress-chain-4-10",
+   "file": "test_progress.mjs",
+   "env": {
+    "PARTS": "chain",
+    "CHAPTERS": "4-10"
+   }
+  }
+ ]
+}
