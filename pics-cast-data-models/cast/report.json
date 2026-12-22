@@ -1,0 +1,1308 @@
+{
+ "started": "2026-12-22T11:22:33.838Z",
+ "checks": [
+  {
+   "name": "every named person of the missions has his own model in the page (107 persons, 208 missions)",
+   "ok": true,
+   "detail": {
+    "missing": []
+   }
+  },
+  {
+   "name": "every ordinary body is in the page (43)",
+   "ok": true,
+   "detail": {
+    "missing": []
+   }
+  },
+  {
+   "name": "every character of the manifest has its file",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "nobody ordinary wears a named person's body, and every named person his own (1911 spawns of the missions and the page's own people)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "men, women, children, the old and kings are played by their like",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "no body plays more than a tenth of the ordinary people",
+   "ok": true,
+   "detail": {
+    "bodies": 43,
+    "top": [
+     [
+      "b_townsman_2",
+      58
+     ],
+     [
+      "b_padati_3",
+      56
+     ],
+     [
+      "b_padati_1",
+      49
+     ],
+     [
+      "b_padati_2",
+      48
+     ],
+     [
+      "b_bandit",
+      47
+     ],
+     [
+      "b_guard_palace",
+      45
+     ]
+    ],
+    "of": 849
+   }
+  },
+  {
+   "name": "no scene of the page asks for a named person to play a nobody",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "every place a mission or the page uses is on the map",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "every secret and strange sight stands on a tile of the page (72 spots)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "the whole town of Hastinapura (all four sides) and Varanavata are tiles of the page",
+   "ok": true,
+   "detail": {
+    "tiles": [
+     "t_07_08",
+     "t_07_09",
+     "t_08_08",
+     "t_08_09",
+     "t_08_10",
+     "t_09_08",
+     "t_09_09",
+     "t_09_10"
+    ],
+    "missing": []
+   }
+  },
+  {
+   "name": "no model is missing or broken: 151 characters with skin, eyes, clothes and the clips idle, walk, run, talk, sit_cross, carry",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [],
+ "notes": [
+  {
+   "off_tiles": 240,
+   "run_time_land": false,
+   "nowhere": 240,
+   "most_used": [
+    [
+     "loc_field_middle",
+     [
+      3.4,
+      12.25
+     ],
+     20
+    ],
+    [
+     "loc_kaurava_camp",
+     [
+      4.8,
+      12.6
+     ],
+     16
+    ],
+    [
+     "loc_pandava_camp",
+     [
+      2.2,
+      11.4
+     ],
+     12
+    ],
+    [
+     "loc_karna_tent",
+     [
+      4.72,
+      12.92
+     ],
+     10
+    ],
+    [
+     "loc_maya_sabha",
+     [
+      5.5,
+      7.1
+     ],
+     8
+    ]
+   ]
+  }
+ ],
+ "places": {
+  "used": 341,
+  "off_tiles": [
+   "loc_field_middle",
+   "loc_kaurava_camp",
+   "loc_pandava_camp",
+   "loc_karna_tent",
+   "loc_maya_sabha",
+   "loc_field_pandava_front",
+   "loc_magadha_grama",
+   "loc_kshetra_grama",
+   "loc_samantapanchaka",
+   "loc_hiranvati",
+   "loc_kaurava_council_tent",
+   "loc_kurukshetra_middle",
+   "loc_field_kaurava_front",
+   "loc_kampilya_market",
+   "loc_indraprastha",
+   "loc_ip_ferry",
+   "loc_sudeshna_quarters",
+   "loc_upaplavya_gate",
+   "loc_levy_camp",
+   "loc_doab_station_well",
+   "loc_khandava_reed_ford",
+   "loc_ip_ghat",
+   "loc_cattle_fair",
+   "loc_banganga_ford",
+   "loc_viratanagara",
+   "loc_virata_kitchen",
+   "loc_kampilya_ferry",
+   "loc_doab_relay",
+   "loc_ip_moat",
+   "loc_cook_lines_ip",
+   "loc_virata_palace_gate",
+   "loc_pandava_camp_ditch",
+   "loc_pandava_council_tent",
+   "loc_bed_of_arrows",
+   "loc_field_south_flank",
+   "loc_pandava_camp_gate",
+   "loc_pandava_horse_lines",
+   "loc_raiders_banyan",
+   "loc_kampilya_streets",
+   "loc_kampilya_well",
+   "loc_doab_waystation",
+   "loc_doab_road_bend",
+   "loc_kampilya_steps",
+   "loc_kings_camp_kampilya",
+   "loc_svayamvara_field",
+   "loc_potter_house",
+   "loc_khandava_edge",
+   "loc_settlers_grama",
+   "loc_girivraja_gate",
+   "loc_chaityaka_peak",
+   "loc_chaityaka_goat_path",
+   "loc_wrestling_pit",
+   "loc_hot_springs",
+   "loc_rajasuya_gate",
+   "loc_kings_camps_ip",
+   "loc_vidura_lodging_ip",
+   "loc_kamyaka_forest_road",
+   "loc_kaurava_cattle_camp",
+   "loc_raiders_pass",
+   "loc_virata_east_gate",
+   "loc_virata_kitchen_garden",
+   "loc_relay_station_kj",
+   "loc_vajra_slot_p",
+   "loc_bhishma_division_slot_k",
+   "loc_bhishma_tent_k",
+   "loc_kaurava_women_quarter",
+   "loc_kaurava_stores",
+   "loc_ditch_drain",
+   "loc_pandava_gate_reeds",
+   "loc_kurukshetra_meeting_ground",
+   "loc_deer_meadow",
+   "loc_ekalavya_ground",
+   "loc_kampilya_gate",
+   "loc_doab_grama_2",
+   "loc_kampilya",
+   "loc_kuru_camp_kampilya",
+   "loc_kings_camp_well",
+   "loc_serpent_pool",
+   "loc_ip_royal_road",
+   "loc_girivraja_stable_yard",
+   "loc_prison_grate",
+   "loc_captive_kings",
+   "loc_girivraja",
+   "loc_hall_crystal_floor",
+   "loc_hall_lotus_pool",
+   "loc_east_arrival",
+   "loc_east_grama",
+   "loc_east_gate",
+   "loc_kshetra_grain_bin",
+   "loc_abhira_ghosha",
+   "loc_ghosha_1",
+   "loc_rajasuya_ground",
+   "loc_rajasuya_sadas",
+   "loc_chedi_camp",
+   "loc_chedi_ladies_tent",
+   "loc_tribute_store",
+   "loc_kirmira_glade",
+   "loc_exile_ashrama",
+   "loc_kamyaka_watch_tree",
+   "loc_dvaita_pastures",
+   "loc_dvaita_lake",
+   "loc_dvaita_ashrama",
+   "loc_matsya_ghosha_1",
+   "loc_virata_palace",
+   "loc_trigarta_night_camp",
+   "loc_matsya_ghosha_2",
+   "loc_virata_sabha",
+   "loc_virata_sura_house",
+   "loc_kuru_camp_matsya",
+   "loc_matsya_north_pastures",
+   "loc_shami_tree",
+   "loc_dance_hall",
+   "loc_khandava_far_bank",
+   "loc_vrikasthala_pavilions",
+   "loc_envoy_road_thicket",
+   "loc_upaplavya_hall",
+   "loc_upaplavya_guest_house",
+   "loc_dwaraka_west_arrival",
+   "loc_krishna_house_dwaraka",
+   "loc_gandhara_horse_k",
+   "loc_naga_horse_p",
+   "loc_kaurava_healers",
+   "loc_field_north_flank",
+   "loc_field_arrow_carts_k",
+   "loc_chakravyuha_mouth",
+   "loc_chakravyuha_inner",
+   "loc_pandava_healers",
+   "loc_jayadratha_rear",
+   "loc_dvaipayana_lake",
+   "loc_dvaipayana_reeds",
+   "loc_dhrishtadyumna_tent",
+   "loc_pandava_cook_lines",
+   "loc_oghavati_bank",
+   "loc_kurukshetra_pyre_grounds",
+   "loc_nishada_village",
+   "loc_deer_meadow_netline",
+   "loc_ahi_road_grove",
+   "loc_ahichchhatra",
+   "loc_ahi_rampart",
+   "loc_ekachakra",
+   "loc_baka_lair",
+   "loc_baka_ridge",
+   "loc_archery_range_p",
+   "loc_kosala_seat",
+   "loc_field_east_gate",
+   "loc_ganga_grama_s",
+   "loc_khandava_firebreak",
+   "loc_maya_escape",
+   "loc_ip_race_line",
+   "loc_khandava_overlook",
+   "loc_naga_village",
+   "loc_fire_start",
+   "loc_prison_door",
+   "loc_vaihara_lookout",
+   "loc_vaihara_goat_path",
+   "loc_hall_painted_door",
+   "loc_chaityaka_inner_slope",
+   "loc_doab_tank",
+   "loc_hall_council_door",
+   "loc_ridge_quarry_camp",
+   "loc_hall_scaffold",
+   "loc_sarasvati_tirtha_1",
+   "loc_kheda_camp",
+   "loc_rhino_grass",
+   "loc_terai_grama",
+   "loc_kheda_stockade",
+   "loc_charmanvati_ford",
+   "loc_gharial_bank",
+   "loc_ravine_ruts",
+   "loc_robber_fort",
+   "loc_nishada_fire",
+   "loc_robber_fort_pens",
+   "loc_ip_rooftop",
+   "loc_ip_treasury",
+   "loc_yamuna_upper_ford",
+   "loc_prasthala_goat_path",
+   "loc_prasthala_side_gate",
+   "loc_prasthala",
+   "loc_elephant_lines",
+   "loc_hall_steps",
+   "loc_sadas_door",
+   "loc_tribute_paddock",
+   "loc_chedi_council_tent",
+   "loc_kamyaka_pool",
+   "loc_gandharva_grove",
+   "loc_karna_roadside_camp",
+   "loc_nilgai_plain",
+   "loc_sindhu_road_kamyaka",
+   "loc_sindhu_thicket",
+   "loc_ridge_top_m",
+   "loc_virata_ratha_shala",
+   "loc_west_gate",
+   "loc_virata_ashvashala",
+   "loc_virata_arena",
+   "loc_virata_shmashana",
+   "loc_kichaka_house",
+   "loc_ferry_watchers_camp",
+   "loc_upaplavya_parade_ground",
+   "loc_matsya_border_stone",
+   "loc_kaurava_camp_ditch",
+   "loc_west_road_relay",
+   "loc_krishna_house_door",
+   "loc_dwaraka_stables",
+   "loc_balarama_house_dwaraka",
+   "loc_shakuni_tent",
+   "loc_kalinga_king_chariot",
+   "loc_garuda_right_wing_k",
+   "loc_garuda_right_wing_rear_k",
+   "loc_arrow_bed",
+   "loc_field_arrow_carts_p",
+   "loc_road_hastina_kurukshetra_mid",
+   "loc_hunters_hut",
+   "loc_karna_arjuna_ground",
+   "loc_sunken_wheel_ground",
+   "loc_draupadeya_tents",
+   "loc_kurujangala_road_shrine",
+   "loc_duryodhana_practice_yard",
+   "loc_ganga_hermitage_ford",
+   "loc_vyasa_ganga_hermitage",
+   "loc_karna_fall",
+   "loc_dwaraka_assembly",
+   "loc_dwaraka_sea_gate",
+   "loc_dwaraka_causeway",
+   "loc_west_road_five_rivers",
+   "loc_gangadvara_forest",
+   "loc_elders_hermitage",
+   "loc_vidura_tree",
+   "loc_gangadvara_ghat",
+   "loc_east_road_escort_camp",
+   "loc_manipura_river_ford",
+   "loc_manipura_gate",
+   "loc_manipura_field",
+   "loc_kurujangala_marsh",
+   "loc_kurujangala_horse_village",
+   "loc_trigarta_pass_road",
+   "loc_sindhu_border_camp",
+   "loc_ganga_far_landing",
+   "loc_kshetra_river_path",
+   "loc_own_camp_gate",
+   "loc_doab_cobra_path"
+  ]
+ },
+ "models": [
+  {
+   "id": "abhimanyu",
+   "mb": 10,
+   "tris": 205410,
+   "clips": 11
+  },
+  {
+   "id": "adhiratha",
+   "mb": 13.3,
+   "tris": 254536,
+   "clips": 11
+  },
+  {
+   "id": "alambusha",
+   "mb": 10.4,
+   "tris": 210590,
+   "clips": 11
+  },
+  {
+   "id": "arjuna",
+   "mb": 11.5,
+   "tris": 216004,
+   "clips": 11
+  },
+  {
+   "id": "ashvatthama",
+   "mb": 11.6,
+   "tris": 216230,
+   "clips": 11
+  },
+  {
+   "id": "b_archer",
+   "mb": 10.1,
+   "tris": 208794,
+   "clips": 11
+  },
+  {
+   "id": "b_ascetic",
+   "mb": 10.3,
+   "tris": 192560,
+   "clips": 11
+  },
+  {
+   "id": "b_bandit",
+   "mb": 10.2,
+   "tris": 203356,
+   "clips": 11
+  },
+  {
+   "id": "b_boy_small",
+   "mb": 8.8,
+   "tris": 171168,
+   "clips": 11
+  },
+  {
+   "id": "b_brahmin",
+   "mb": 8.4,
+   "tris": 185620,
+   "clips": 11
+  },
+  {
+   "id": "b_driver",
+   "mb": 12.1,
+   "tris": 249866,
+   "clips": 11
+  },
+  {
+   "id": "b_farmer",
+   "mb": 10.8,
+   "tris": 214980,
+   "clips": 11
+  },
+  {
+   "id": "b_fighter_forest",
+   "mb": 10.4,
+   "tris": 209696,
+   "clips": 11
+  },
+  {
+   "id": "b_girl",
+   "mb": 14.8,
+   "tris": 305750,
+   "clips": 11
+  },
+  {
+   "id": "b_gopa",
+   "mb": 11.1,
+   "tris": 237514,
+   "clips": 11
+  },
+  {
+   "id": "b_gopa_old",
+   "mb": 13.9,
+   "tris": 272822,
+   "clips": 11
+  },
+  {
+   "id": "b_groom",
+   "mb": 9.6,
+   "tris": 195652,
+   "clips": 11
+  },
+  {
+   "id": "b_guard_palace",
+   "mb": 12.2,
+   "tris": 258460,
+   "clips": 11
+  },
+  {
+   "id": "b_horseman",
+   "mb": 11.4,
+   "tris": 244444,
+   "clips": 11
+  },
+  {
+   "id": "b_maid",
+   "mb": 14.8,
+   "tris": 310392,
+   "clips": 11
+  },
+  {
+   "id": "b_malla",
+   "mb": 9,
+   "tris": 174796,
+   "clips": 11
+  },
+  {
+   "id": "b_merchant",
+   "mb": 12.3,
+   "tris": 240492,
+   "clips": 11
+  },
+  {
+   "id": "b_navika",
+   "mb": 10.7,
+   "tris": 225932,
+   "clips": 11
+  },
+  {
+   "id": "b_noble_lady",
+   "mb": 17.4,
+   "tris": 390868,
+   "clips": 11
+  },
+  {
+   "id": "b_noble_young",
+   "mb": 12,
+   "tris": 255608,
+   "clips": 11
+  },
+  {
+   "id": "b_old_woman",
+   "mb": 17.7,
+   "tris": 392130,
+   "clips": 11
+  },
+  {
+   "id": "b_padati_1",
+   "mb": 11.4,
+   "tris": 231650,
+   "clips": 11
+  },
+  {
+   "id": "b_padati_2",
+   "mb": 9.9,
+   "tris": 186606,
+   "clips": 11
+  },
+  {
+   "id": "b_padati_3",
+   "mb": 11.6,
+   "tris": 251564,
+   "clips": 11
+  },
+  {
+   "id": "b_padati_old",
+   "mb": 13,
+   "tris": 245900,
+   "clips": 11
+  },
+  {
+   "id": "b_porter",
+   "mb": 9.1,
+   "tris": 178316,
+   "clips": 11
+  },
+  {
+   "id": "b_steward",
+   "mb": 11.2,
+   "tris": 232804,
+   "clips": 11
+  },
+  {
+   "id": "b_townsman_1",
+   "mb": 9.9,
+   "tris": 200800,
+   "clips": 11
+  },
+  {
+   "id": "b_townsman_2",
+   "mb": 11.2,
+   "tris": 227280,
+   "clips": 11
+  },
+  {
+   "id": "b_townsman_old",
+   "mb": 12.4,
+   "tris": 234714,
+   "clips": 11
+  },
+  {
+   "id": "b_townsman_young",
+   "mb": 8.8,
+   "tris": 171060,
+   "clips": 11
+  },
+  {
+   "id": "b_townswoman_1",
+   "mb": 14.5,
+   "tris": 303982,
+   "clips": 11
+  },
+  {
+   "id": "b_townswoman_2",
+   "mb": 14.4,
+   "tris": 296764,
+   "clips": 11
+  },
+  {
+   "id": "b_vassal_king",
+   "mb": 10.7,
+   "tris": 223188,
+   "clips": 11
+  },
+  {
+   "id": "b_village_woman",
+   "mb": 13.8,
+   "tris": 292974,
+   "clips": 11
+  },
+  {
+   "id": "b_widow",
+   "mb": 15.8,
+   "tris": 335322,
+   "clips": 11
+  },
+  {
+   "id": "babhruvahana",
+   "mb": 11.6,
+   "tris": 241156,
+   "clips": 11
+  },
+  {
+   "id": "baka",
+   "mb": 10.7,
+   "tris": 217682,
+   "clips": 11
+  },
+  {
+   "id": "balarama",
+   "mb": 11.8,
+   "tris": 224646,
+   "clips": 11
+  },
+  {
+   "id": "bhagadatta",
+   "mb": 12.5,
+   "tris": 229328,
+   "clips": 11
+  },
+  {
+   "id": "bhanumati",
+   "mb": 14.2,
+   "tris": 308402,
+   "clips": 11
+  },
+  {
+   "id": "bhima",
+   "mb": 11.8,
+   "tris": 219582,
+   "clips": 11
+  },
+  {
+   "id": "bhishma",
+   "mb": 14,
+   "tris": 269940,
+   "clips": 11
+  },
+  {
+   "id": "chitrangada",
+   "mb": 15,
+   "tris": 316410,
+   "clips": 11
+  },
+  {
+   "id": "chitrasena",
+   "mb": 10.9,
+   "tris": 214110,
+   "clips": 11
+  },
+  {
+   "id": "daruka",
+   "mb": 12.3,
+   "tris": 261796,
+   "clips": 11
+  },
+  {
+   "id": "dhaumya",
+   "mb": 11.3,
+   "tris": 203564,
+   "clips": 11
+  },
+  {
+   "id": "dhrishtadyumna",
+   "mb": 10.6,
+   "tris": 207980,
+   "clips": 11
+  },
+  {
+   "id": "dhrishtaketu",
+   "mb": 11.3,
+   "tris": 228488,
+   "clips": 11
+  },
+  {
+   "id": "dhritarashtra",
+   "mb": 13.8,
+   "tris": 273712,
+   "clips": 11
+  },
+  {
+   "id": "draupadi",
+   "mb": 15.4,
+   "tris": 329434,
+   "clips": 11
+  },
+  {
+   "id": "drona",
+   "mb": 13.1,
+   "tris": 243976,
+   "clips": 11
+  },
+  {
+   "id": "drupada",
+   "mb": 13.5,
+   "tris": 263512,
+   "clips": 11
+  },
+  {
+   "id": "duhshala",
+   "mb": 15.6,
+   "tris": 333138,
+   "clips": 11
+  },
+  {
+   "id": "duhshasana",
+   "mb": 10.3,
+   "tris": 213722,
+   "clips": 11
+  },
+  {
+   "id": "duryodhana",
+   "mb": 11.7,
+   "tris": 223854,
+   "clips": 11
+  },
+  {
+   "id": "ekachakra_brahmin",
+   "mb": 12.8,
+   "tris": 243538,
+   "clips": 11
+  },
+  {
+   "id": "ekalavya",
+   "mb": 10,
+   "tris": 200630,
+   "clips": 11
+  },
+  {
+   "id": "gandhari",
+   "mb": 18.5,
+   "tris": 410224,
+   "clips": 11
+  },
+  {
+   "id": "ghatotkacha",
+   "mb": 10.1,
+   "tris": 207660,
+   "clips": 11
+  },
+  {
+   "id": "indra_brahmin",
+   "mb": 14.3,
+   "tris": 282810,
+   "clips": 11
+  },
+  {
+   "id": "iravan",
+   "mb": 10.1,
+   "tris": 203532,
+   "clips": 11
+  },
+  {
+   "id": "jarasandha",
+   "mb": 12.5,
+   "tris": 270888,
+   "clips": 11
+  },
+  {
+   "id": "jayadratha",
+   "mb": 13.1,
+   "tris": 282704,
+   "clips": 11
+  },
+  {
+   "id": "jimuta",
+   "mb": 9,
+   "tris": 174828,
+   "clips": 11
+  },
+  {
+   "id": "karna",
+   "mb": 13.4,
+   "tris": 250518,
+   "clips": 11
+  },
+  {
+   "id": "khanaka",
+   "mb": 12.2,
+   "tris": 269764,
+   "clips": 11
+  },
+  {
+   "id": "kichaka",
+   "mb": 12,
+   "tris": 248096,
+   "clips": 11
+  },
+  {
+   "id": "kirmira",
+   "mb": 11,
+   "tris": 220888,
+   "clips": 11
+  },
+  {
+   "id": "kripa",
+   "mb": 14.4,
+   "tris": 284344,
+   "clips": 11
+  },
+  {
+   "id": "kripi",
+   "mb": 14.8,
+   "tris": 303220,
+   "clips": 11
+  },
+  {
+   "id": "krishna",
+   "mb": 10.5,
+   "tris": 220360,
+   "clips": 11
+  },
+  {
+   "id": "kritavarma",
+   "mb": 13,
+   "tris": 249012,
+   "clips": 11
+  },
+  {
+   "id": "kunti",
+   "mb": 16.5,
+   "tris": 349798,
+   "clips": 11
+  },
+  {
+   "id": "maya",
+   "mb": 12.1,
+   "tris": 253888,
+   "clips": 11
+  },
+  {
+   "id": "nakula",
+   "mb": 11.6,
+   "tris": 220022,
+   "clips": 11
+  },
+  {
+   "id": "o_arena_master",
+   "mb": 12.3,
+   "tris": 261894,
+   "clips": 11
+  },
+  {
+   "id": "o_armoury_master",
+   "mb": 12.9,
+   "tris": 242878,
+   "clips": 11
+  },
+  {
+   "id": "o_ashu",
+   "mb": 11.7,
+   "tris": 240136,
+   "clips": 11
+  },
+  {
+   "id": "o_ashvajit",
+   "mb": 12,
+   "tris": 254934,
+   "clips": 11
+  },
+  {
+   "id": "o_bahu",
+   "mb": 12.3,
+   "tris": 258334,
+   "clips": 11
+  },
+  {
+   "id": "o_bhadra",
+   "mb": 12.8,
+   "tris": 247722,
+   "clips": 11
+  },
+  {
+   "id": "o_dirghabahu",
+   "mb": 12.4,
+   "tris": 260738,
+   "clips": 11
+  },
+  {
+   "id": "o_dridha",
+   "mb": 11.6,
+   "tris": 237088,
+   "clips": 11
+  },
+  {
+   "id": "o_dyuman",
+   "mb": 13.1,
+   "tris": 248128,
+   "clips": 11
+  },
+  {
+   "id": "o_gauri",
+   "mb": 16.6,
+   "tris": 356058,
+   "clips": 11
+  },
+  {
+   "id": "o_kanaka",
+   "mb": 12.5,
+   "tris": 267154,
+   "clips": 11
+  },
+  {
+   "id": "o_krita",
+   "mb": 9.5,
+   "tris": 181334,
+   "clips": 11
+  },
+  {
+   "id": "o_kshema",
+   "mb": 11.3,
+   "tris": 242916,
+   "clips": 11
+  },
+  {
+   "id": "o_matsya_chamberlain",
+   "mb": 14,
+   "tris": 282364,
+   "clips": 11
+  },
+  {
+   "id": "o_nila",
+   "mb": 10.1,
+   "tris": 212456,
+   "clips": 11
+  },
+  {
+   "id": "o_sharada",
+   "mb": 18.2,
+   "tris": 402272,
+   "clips": 11
+  },
+  {
+   "id": "o_shona",
+   "mb": 14.7,
+   "tris": 305520,
+   "clips": 11
+  },
+  {
+   "id": "o_sudatta",
+   "mb": 12.6,
+   "tris": 240816,
+   "clips": 11
+  },
+  {
+   "id": "o_suketu",
+   "mb": 12.5,
+   "tris": 261966,
+   "clips": 11
+  },
+  {
+   "id": "o_sumukha",
+   "mb": 11,
+   "tris": 229392,
+   "clips": 11
+  },
+  {
+   "id": "o_vishvaka",
+   "mb": 12.4,
+   "tris": 262124,
+   "clips": 11
+  },
+  {
+   "id": "o_w_ascetic",
+   "mb": 10.9,
+   "tris": 193860,
+   "clips": 11
+  },
+  {
+   "id": "o_w_cowherd_widow",
+   "mb": 16.1,
+   "tris": 345796,
+   "clips": 11
+  },
+  {
+   "id": "o_w_gambler",
+   "mb": 12.8,
+   "tris": 274596,
+   "clips": 11
+  },
+  {
+   "id": "o_w_horse_trader",
+   "mb": 12.3,
+   "tris": 273140,
+   "clips": 11
+  },
+  {
+   "id": "o_w_nishada_boy",
+   "mb": 11.3,
+   "tris": 239586,
+   "clips": 11
+  },
+  {
+   "id": "o_w_old_charioteer",
+   "mb": 13.9,
+   "tris": 268780,
+   "clips": 11
+  },
+  {
+   "id": "o_w_physician",
+   "mb": 12.9,
+   "tris": 242000,
+   "clips": 11
+  },
+  {
+   "id": "o_w_singing_suta",
+   "mb": 13.1,
+   "tris": 248238,
+   "clips": 11
+  },
+  {
+   "id": "p_bhanu",
+   "mb": 11.7,
+   "tris": 242612,
+   "clips": 11
+  },
+  {
+   "id": "p_sainik",
+   "mb": 10.1,
+   "tris": 203330,
+   "clips": 11
+  },
+  {
+   "id": "p_vasanti",
+   "mb": 14.8,
+   "tris": 311204,
+   "clips": 11
+  },
+  {
+   "id": "parikshit",
+   "mb": 11.4,
+   "tris": 233026,
+   "clips": 11
+  },
+  {
+   "id": "purochana",
+   "mb": 12.7,
+   "tris": 274072,
+   "clips": 11
+  },
+  {
+   "id": "radha",
+   "mb": 15.6,
+   "tris": 339718,
+   "clips": 11
+  },
+  {
+   "id": "rukmini",
+   "mb": 14.9,
+   "tris": 325370,
+   "clips": 11
+  },
+  {
+   "id": "sahadeva",
+   "mb": 11,
+   "tris": 200754,
+   "clips": 11
+  },
+  {
+   "id": "sahadeva_magadha",
+   "mb": 10.7,
+   "tris": 213816,
+   "clips": 11
+  },
+  {
+   "id": "sanjaya",
+   "mb": 12,
+   "tris": 251072,
+   "clips": 11
+  },
+  {
+   "id": "satyajit",
+   "mb": 12.2,
+   "tris": 253086,
+   "clips": 11
+  },
+  {
+   "id": "satyaki",
+   "mb": 11.6,
+   "tris": 232836,
+   "clips": 11
+  },
+  {
+   "id": "shakuni",
+   "mb": 12.9,
+   "tris": 243480,
+   "clips": 11
+  },
+  {
+   "id": "shalya",
+   "mb": 11,
+   "tris": 224800,
+   "clips": 11
+  },
+  {
+   "id": "shatanika",
+   "mb": 10.5,
+   "tris": 215176,
+   "clips": 11
+  },
+  {
+   "id": "shikhandi",
+   "mb": 10.7,
+   "tris": 222410,
+   "clips": 11
+  },
+  {
+   "id": "shishupala",
+   "mb": 10.8,
+   "tris": 216592,
+   "clips": 11
+  },
+  {
+   "id": "shrutayu_kalinga",
+   "mb": 12.1,
+   "tris": 230934,
+   "clips": 11
+  },
+  {
+   "id": "shveta",
+   "mb": 10.2,
+   "tris": 198260,
+   "clips": 11
+  },
+  {
+   "id": "subhadra",
+   "mb": 14.9,
+   "tris": 313698,
+   "clips": 11
+  },
+  {
+   "id": "sudeshna",
+   "mb": 16.6,
+   "tris": 360864,
+   "clips": 11
+  },
+  {
+   "id": "susharma",
+   "mb": 13.1,
+   "tris": 246942,
+   "clips": 11
+  },
+  {
+   "id": "town_chowki_veeru",
+   "mb": 11.6,
+   "tris": 237280,
+   "clips": 11
+  },
+  {
+   "id": "town_cowherd_gopu",
+   "mb": 8.8,
+   "tris": 171180,
+   "clips": 11
+  },
+  {
+   "id": "town_priest_haridas",
+   "mb": 10.4,
+   "tris": 198536,
+   "clips": 11
+  },
+  {
+   "id": "town_smith_bhola",
+   "mb": 9.6,
+   "tris": 193540,
+   "clips": 11
+  },
+  {
+   "id": "town_sweeper_kamla",
+   "mb": 15.9,
+   "tris": 347368,
+   "clips": 11
+  },
+  {
+   "id": "town_vendor_champa",
+   "mb": 14.6,
+   "tris": 301618,
+   "clips": 11
+  },
+  {
+   "id": "town_water_ganga",
+   "mb": 14.5,
+   "tris": 299656,
+   "clips": 11
+  },
+  {
+   "id": "uluka",
+   "mb": 12.7,
+   "tris": 271088,
+   "clips": 11
+  },
+  {
+   "id": "ulupi",
+   "mb": 15.1,
+   "tris": 319044,
+   "clips": 11
+  },
+  {
+   "id": "uttara",
+   "mb": 9.7,
+   "tris": 194486,
+   "clips": 11
+  },
+  {
+   "id": "uttaraa",
+   "mb": 16.2,
+   "tris": 348366,
+   "clips": 11
+  },
+  {
+   "id": "vasudeva_elder",
+   "mb": 13,
+   "tris": 242532,
+   "clips": 11
+  },
+  {
+   "id": "vidura",
+   "mb": 13,
+   "tris": 240728,
+   "clips": 11
+  },
+  {
+   "id": "vikarna",
+   "mb": 11.3,
+   "tris": 215182,
+   "clips": 11
+  },
+  {
+   "id": "virata",
+   "mb": 12.4,
+   "tris": 265496,
+   "clips": 11
+  },
+  {
+   "id": "vrishasena",
+   "mb": 11,
+   "tris": 218594,
+   "clips": 11
+  },
+  {
+   "id": "vyasa",
+   "mb": 11,
+   "tris": 202390,
+   "clips": 11
+  },
+  {
+   "id": "yudhishthira",
+   "mb": 11,
+   "tris": 233630,
+   "clips": 11
+  },
+  {
+   "id": "yuyutsu",
+   "mb": 11,
+   "tris": 204158,
+   "clips": 11
+  }
+ ]
+}
