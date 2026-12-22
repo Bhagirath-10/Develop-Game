@@ -24,7 +24,7 @@ export function installSuspend(ui) {
 }
 
 export function suspendSave(ui, why = 'test') {
-  if (!(ui.mode === 'play' || ui.mode === 'pause') || ui.restoring) return null;        // in the game only
+  if (!(ui.mode === 'play' || ui.mode === 'pause') || ui.restoring || ui.noAutosave) return null;        // in the game only
   if (ui.direct && navigator.webdriver && ui.P.get('autosave') !== '1') return null;      // the older tests keep their storage clean
   const t0 = performance.now();
   try {
