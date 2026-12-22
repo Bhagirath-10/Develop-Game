@@ -700,7 +700,7 @@ this.draw = new CityDraw(this); this.lands = []; this.strip = null; this.sort = 
   }
   beastSlow(n) { const b = n.beast; return b && !b.loose && flat(b.pos, n.obj.position) > b.len + 0.25; }
   freeBeast(n) {
-    const b = n.beast; if (!b) return; n.beast = null; const i = this.beasts.indexOf(b); if (i >= 0) this.beasts.splice(i, 1); const A = this.world.animals; b.a.mixer.stopAllAction(); if (b.a.o.parent) b.a.o.parent.remove(b.a.o); this.world.root.remove(b.rope); if (!A.free.has(b.id)) A.free.set(b.id, []); A.free.get(b.id).push(b.a);
+    const b = n.beast; if (!b) return; n.beast = null; if (b.thin) for (const [o, g] of b.a.whole) o.geometry = g; const i = this.beasts.indexOf(b); if (i >= 0) this.beasts.splice(i, 1); const A = this.world.animals; b.a.mixer.stopAllAction(); if (b.a.o.parent) b.a.o.parent.remove(b.a.o); this.world.root.remove(b.rope); if (!A.free.has(b.id)) A.free.set(b.id, []); A.free.get(b.id).push(b.a);
   }
   herd(dt) {
     for (const b of this.beasts) {
@@ -792,7 +792,7 @@ this.draw = new CityDraw(this); this.lands = []; this.strip = null; this.sort = 
         const st = C.state, fx = Math.sin(st.yaw), fz = Math.cos(st.yaw); C.on = false; const ids = ['pot', 'staff', 'sack', 'basket', null, 'staff', 'yoke', 'wood', 'spear', 'bundle', 'lamp', 'fruit', null, null]; const out = []; const others = [];
         while (C.live.length) C.dismiss(C.live[0], 'off');
         C.slots.forEach((n, i) => { const k = i - (C.slots.length - 1) / 2; const p = V(st.pos.x + fx * dist - fz * k * gap, st.pos.y, st.pos.z + fz * dist + fx * k * gap); const g = C.world.heightAt(p, false); p.y = g ?? p.y; n.look = R.lookFor(n.body, n.c.cls, others); others.push(n.look); n.ward.wear(n.look); n.obj.position.copy(p); n.obj.rotation.y = st.yaw + Math.PI; C.world.root.add(n.obj); n.load.set(ids[i % ids.length]); out.push({ id: n.c.id, body: n.body, look: n.look }); });
-        C.show = () => { for (const n of C.slots) { n.breath += 0.03; poseBody(n.rig, 0, 0, n.breath); if (n.load.def && n.load.def.pose) applyPose(n.rig, n.obj, n.load.def.pose); n.ward.pose(); n.load.place(); } }; const f = C.frame; C.frame = () => C.show(); C.unshow = () => { C.frame = f; for (const n of C.slots) if (n.obj.parent) n.obj.parent.remove(n.obj); C.on = true; }; return out;
+        C.show = () => { for (const n of C.slots) { n.breath += 0.03; poseBody(n.rig, 0, 0, n.breath); if (n.load.def && n.load.def.pose) applyPose(n.rig, n.obj, n.load.def.pose); n.ward.pose(); n.load.place(); } C.lined = C.slots; C.draw.frame(C.wholeOnes()); }; const f = C.frame; C.frame = () => C.show(); C.unshow = () => { C.lined = null; C.frame = f; for (const n of C.slots) if (n.obj.parent) n.obj.parent.remove(n.obj); C.on = true; }; return out;
       },
       endLineup: () => C.unshow && C.unshow(), far: (on) => { for (const n of C.slots) if (n.rig.far) { for (const o of n.rig.far.hide) o.visible = !on; n.rig.far.mesh.visible = on; n.rig.detailOn = !on; } },
     };

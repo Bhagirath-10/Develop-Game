@@ -4,8 +4,9 @@
 // drawn.  And on the phone tier only the few nearest wear the whole body, the others the far one of people.js (one draw).
 import * as THREE from 'three';
 import { crowd } from '../render/crowd.js';
+import { thinMesh } from './city_look.js';
 
-const MAX = 96, WHITE = new THREE.Color(1, 1, 1), NONE = 0;
+const THIN = 17, BEAST = 12, BEAST_TRIS = 2200, MAX = 96, WHITE = new THREE.Color(1, 1, 1), NONE = 0;
 // position, normal, colour, index: what a batch wants of each piece alike
 function plain(g, uv) {
   const n = g.attributes.position.count, o = new THREE.BufferGeometry(); const copy = (a, k) => { const f = new Float32Array(n * k); for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) f[i * k + j] = a.getComponent(i, j); return new THREE.BufferAttribute(f, k); };
@@ -32,25 +33,34 @@ class Batch {
 
 export class CityDraw {
   constructor(life) { this.life = life; this.things = null; this.feet = null; this.near = []; }
+  // (the test's row of all of them, or those in the street)
+  who() { return this.life.lined || this.life.live; }
   // (once there is somebody)
   make() {
     let top = this.life.world.root; while (top.parent) top = top.parent; const L = this.life;
     this.things = new Batch('city_things', MAX, 16000, 60000, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.86, metalness: 0, side: THREE.DoubleSide, name: 'acting_props' }), (b) => {
-      for (const n of L.live) { if (!n.rig.root.visible || !n.obj.visible) continue; this.one(b, n.load.mesh); this.one(b, n.ward.veil); this.one(b, n.ward.shawl); }
+      for (const n of this.who()) { if (!n.rig.root.visible || !n.obj.visible) continue; this.one(b, n.load.mesh); this.one(b, n.ward.veil); this.one(b, n.ward.shawl); }
       for (const f of L.fallen) this.one(b, f.m); for (const q of L.beasts) if (q.rope && q.rope.visible) this.one(b, q.rope);
     });
-    this.things.mesh.castShadow = !crowd.on; const c = L.live.find((n) => n.rig.contact); top.add(this.things.mesh);
-    if (c) { this.feet = new Batch('city_feet', 24, 8, 12, c.rig.contact.material.clone(), (b) => { for (const n of L.live) { const m = n.rig.contact; if (m && m.visible && n.rig.root.visible && n.obj.visible) { m.layers.mask = NONE; b.put(this.flat || (this.flat = m.geometry), m.matrixWorld); } } }, true); this.feet.mesh.renderOrder = 1; top.add(this.feet.mesh); }
+    this.things.mesh.castShadow = !crowd.on; const c = this.who().find((n) => n.rig.contact); top.add(this.things.mesh);
+    if (c) { this.feet = new Batch('city_feet', 24, 8, 12, c.rig.contact.material.clone(), (b) => { for (const n of this.who()) { const m = n.rig.contact; if (m && m.visible && n.rig.root.visible && n.obj.visible) { m.layers.mask = NONE; b.put(this.flat || (this.flat = m.geometry), m.matrixWorld); } } }, true); this.feet.mesh.renderOrder = 1; top.add(this.feet.mesh); }
   }
   one(b, m) { if (!m || !m.parent || m.visible === false) return; m.layers.mask = NONE; b.put(m.geometry, m.matrixWorld, m.material.vertexColors ? null : m.material.color); }
   // before the picture: what is not drawn by itself, who wears the whole body
   frame(most) {
-    const L = this.life; if (!this.things) { if (!L.live.length) return; this.make(); }
-    this.things.mesh.visible = L.live.length > 0 || L.fallen.length > 0; if (this.feet) this.feet.mesh.visible = L.live.length > 0;
-    for (const n of L.live) { for (const m of [n.load.mesh, n.ward.veil, n.ward.shawl, n.rig.contact]) if (m) m.layers.mask = NONE; }
+    const L = this.life, W = this.who(); if (!this.things) { if (!W.length) return; this.make(); }
+    this.things.mesh.visible = W.length > 0 || L.fallen.length > 0; if (this.feet) this.feet.mesh.visible = W.length > 0;
+    for (const n of W) { for (const m of [n.load.mesh, n.ward.veil, n.ward.shawl, n.rig.contact]) if (m) m.layers.mask = NONE; }
     if (!crowd.on) return;
+    // further off: a third of the far body's triangles, and of the led animal's (a step back before it is whole again)
+    for (const n of W) { const d = n.obj.position.distanceTo(crowd.cam); n.ward.further(n.ward.thin ? d > THIN - 2 : d > THIN); }
+    for (const b of L.beasts) {
+      const d = b.pos.distanceTo(crowd.cam), on = b.thin ? d > BEAST - 1.5 : d > BEAST; if (on === !!b.thin) continue; b.thin = on;
+      if (!b.a.whole) { b.a.whole = []; b.a.o.traverse((o) => { if (o.isMesh && o.geometry.index) b.a.whole.push([o, o.geometry]); }); }
+      for (const [o, g] of b.a.whole) { o.geometry = on && !/hair/i.test(o.material.name || '') ? thinMesh(g, BEAST_TRIS) : g; }
+    }
     // the nearest few in view keep the whole body (one who has it keeps it until another is a good step nearer)
-    const l = this.near; l.length = 0; for (const n of L.live) if (n.rig.far && n.rig.root.visible && n.rig.detailOn !== false) { n.camD = n.obj.position.distanceTo(crowd.cam) - (n.whole ? 1.3 : 0); l.push(n); } else n.whole = false;
+    const l = this.near; l.length = 0; for (const n of W) if (n.rig.far && n.rig.root.visible && n.rig.detailOn !== false) { n.camD = n.obj.position.distanceTo(crowd.cam) - (n.whole ? 1.3 : 0); l.push(n); } else n.whole = false;
     if (l.length > 1) l.sort(byCam); for (let i = 0; i < l.length; i++) { const n = l[i], rig = n.rig; n.whole = i < most; if (n.whole) continue; rig.detailOn = false; for (const o of rig.detail || []) o.visible = false; for (const o of rig.far.hide) o.visible = false; rig.far.mesh.visible = true; }
   }
   dispose() { for (const b of [this.things, this.feet]) if (b) b.dispose(); this.things = this.feet = null; }

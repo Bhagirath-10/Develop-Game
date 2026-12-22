@@ -8,6 +8,7 @@
 // work).  A person's far version (people.js far_body: one mesh with the colours in its corners) is dyed the same, so he
 // does not change his clothes at eleven metres.  The meshes' corners are shared by all copies; only the colours (3 bytes a
 // corner) and the list of triangles are a person's own, and they are written over, not made again, when he is dressed anew.
+import { MeshoptSimplifier } from 'meshoptimizer/simplifier';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { applyPose, track } from './player/body.js';
@@ -49,6 +50,19 @@ function hairVariant(geo, headY, headZ, keep) {
 // (metres of the body: the head bone sits at the skull's base, about the height of the ear's lower end)
 const isBeard = (y, z, hy, hz) => y < hy + 0.045 && z > hz + 0.02;
 const isChin = (y, hy) => y < hy + 0.0;
+
+// fewer triangles over the same corners (the simplifier's own error in parts of the size; what it cannot do stays whole)
+const thins = new Map();
+export function fewer(ix, pos, tris, err = 0.05) {
+  let out = thins.get(ix); if (out) return out; out = ix.array;
+  if (ix.count / 3 > tris) try {
+    const F = new Float32Array(pos.count * 3); for (let i = 0; i < pos.count; i++) { F[i * 3] = pos.getX(i); F[i * 3 + 1] = pos.getY(i); F[i * 3 + 2] = pos.getZ(i); }
+    const [l] = MeshoptSimplifier.simplify(new Uint32Array(ix.array), F, 3, tris * 3, err, []); if (l && l.length >= 300) out = l;
+  } catch { /* whole */ }
+  thins.set(ix, out); return out;
+}
+// an animal's mesh with fewer triangles, for one further off (made once for all of its kind)
+export function thinMesh(g, tris) { const ix = g.index; if (!ix) return g; let t = thins.get(g); if (!t) { const a = fewer(ix, g.attributes.position, tris); t = g; if (a !== ix.array) { t = new THREE.BufferGeometry(); for (const [k, x] of Object.entries(g.attributes)) t.setAttribute(k, x); t.setIndex(new THREE.BufferAttribute(g.attributes.position.count > 65535 ? new Uint32Array(a) : new Uint16Array(a), 1)); t.boundingBox = g.boundingBox; t.boundingSphere = g.boundingSphere; } thins.set(g, t); } return t; }
 
 // the far body: which run of corners belongs to which part's material (people.js puts part after part, each in one colour)
 function farRuns(rig) {
@@ -111,6 +125,7 @@ function shawlGeo() {
 
 // ---------------------------------------------------------------- the wardrobe of one copy
 const _c = new THREE.Color();
+const FAR_TRIS = 1300;
 export class Wardrobe {
   constructor(rig, body) {
     this.rig = rig; this.body = body; this.look = null;
@@ -136,7 +151,8 @@ export class Wardrobe {
       const s = far.geometry, g = new THREE.BufferGeometry();
       for (const k of ['position', 'normal', 'skinIndex', 'skinWeight']) g.setAttribute(k, s.attributes[k]);
       g.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(s.attributes.position.count * 3), 3, true));
-      this.farIx = s.index; g.setIndex(new THREE.BufferAttribute(s.attributes.position.count > 65535 ? new Uint32Array(s.index.count) : new Uint16Array(s.index.count), 1));
+      this.farIx = s.index; this.thinIx = fewer(s.index, s.attributes.position, FAR_TRIS); const all = s.index.count + this.thinIx.length;      // (both one after the other: the far one, and for further off a third of it)
+      g.setIndex(new THREE.BufferAttribute(s.attributes.position.count > 65535 ? new Uint32Array(all) : new Uint16Array(all), 1));
       g.boundingSphere = s.boundingSphere; g.boundingBox = s.boundingBox; far.geometry = g; this.farGeo = g;
       if (!this.runs.of) { const of = (this.runs.of = new Uint8Array(s.attributes.position.count)); this.runs.forEach((r, i) => of.fill(i, r.v0, r.v1)); }
     }
@@ -219,14 +235,18 @@ export class Wardrobe {
       const a = Math.min(255, Math.round(q[0] * 255)), b = Math.min(255, Math.round(q[1] * 255)), e = Math.min(255, Math.round(q[2] * 255));
       for (let v = r.v0; v < r.v1; v++) { col.array[v * 3] = a; col.array[v * 3 + 1] = b; col.array[v * 3 + 2] = e; }
     });
-    const src = this.farIx.array, out = g.index.array, of = runs.of; let n = 0;
+    const out = g.index.array, of = runs.of; let n = 0; this.cut = 0;
+    for (const src of [this.farIx.array, this.thinIx]) { if (src === this.thinIx) this.cut = n;
     for (let t = 0; t < src.length; t += 3) {
       const k = keep[of[src[t]]]; if (!k) continue;
       if (k === 2) { const i = src[t]; if (isBeard(pos.getY(i), pos.getZ(i), hy, hz)) continue; }
       out[n++] = src[t]; out[n++] = src[t + 1]; out[n++] = src[t + 2];
     }
-    g.setDrawRange(0, n); g.index.needsUpdate = true; col.needsUpdate = true;
+    }
+    this.all = n; this.thin = null; this.further(false); g.index.needsUpdate = true; col.needsUpdate = true;
   }
+  // further off: the thin one of the two
+  further(on) { if (!this.farGeo || this.thin === on) return; this.thin = on; if (on) this.farGeo.setDrawRange(this.cut, this.all - this.cut); else this.farGeo.setDrawRange(0, this.cut); }
   // after the clip has posed him: a small person's larger head
   pose() { if (this.headK !== 1) { const b = this.rig.bones['DEF-spine.006']; if (b) b.scale.setScalar(this.headK); } }
   dispose() {
