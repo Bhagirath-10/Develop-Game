@@ -111,7 +111,7 @@ jobs:
           git -C vendor/mh sparse-checkout set makehuman/data/eyes makehuman/data/skins
           git -C vendor/mh fetch -q --depth 1 --filter=blob:none origin "$MAKEHUMAN_SHA" && git -C vendor/mh checkout -q FETCH_HEAD
           mkdir -p vendor/makehuman && mv vendor/mh/makehuman/data vendor/makehuman/data && rm -rf vendor/mh
-      - name: Build what is missing, reuse the rest (one at a time: Blender takes all four cores; two at once took 130 s each instead of about 80)
+      - name: Build what is missing, reuse the rest (one at a time, as Blender takes all four cores)
         id: build
         env:
           IDS: ${{ matrix.p.ids }}
