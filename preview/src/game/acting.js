@@ -385,10 +385,11 @@ export class Acting {
       // a person of the given model and ids, spawned near the hero (dx, dz m), with an optional task
       spawn: (model, opts = {}) => {
         const id = g.spawnNpc({ npcId: opts.npcId || null, model, localId: opts.localId || 'act_' + model, entityId: opts.id || 'act_' + model + '_' + g.nextId, location: null });
-        const n = g.npcs.get(id); const h = g.heroF0();
-        const p = g.onGround(h.clone().add(V(opts.dx ?? 2, 0, opts.dz ?? 3))); g.placeNpc(n, p); n.home = p.clone();
+        // ahead m in front of the hero, side m to his right (his facing: g.state.yaw)
+        const n = g.npcs.get(id); const h = g.heroF0(); const y = g.state.yaw; const f = V(Math.sin(y), 0, Math.cos(y)), r = V(-f.z, 0, f.x);
+        const p = g.onGround(g.free(h.clone().addScaledVector(f, opts.ahead ?? 4).addScaledVector(r, opts.side ?? 0), 1.5, 0.4)); g.placeNpc(n, p); n.home = p.clone();
+        n.yaw = opts.yaw ?? y + Math.PI; n.obj.rotation.y = n.yaw;
         if (opts.task) { n.task = opts.task; n.taskArgs = {}; }
-        if (opts.yaw !== undefined) { n.yaw = opts.yaw; n.obj.rotation.y = opts.yaw; }
         return id;
       },
       ready: (id) => { const n = g.npcs.get(id); return !!(n && n.loaded && n.act && (!n.animalObj || n.animal || n.animalId === 'snake' || n.animalId === 'chariot') && (!n.mountObj || n.role.mount !== 'horse' || n.horse)); },

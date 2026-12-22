@@ -6,7 +6,7 @@ import { setSight, SIGHT } from './render/sightcut.js';
 import { World } from './world.js';
 import { loadCharacter as loadBody, pose, Labels, setClip, turnHead } from './people.js';
 import { startGame, MISSION_CHARS } from './game/game.js';
-import { townCast, dress, setTownLang, work as townWork } from './game/townsfolk.js';
+import { townCast, dress, setTownLang, work as townWork, townInfo } from './game/townsfolk.js';
 import { Look, TIMES } from './render/look.js';
 import { TIERS, RQ, pickTier, FpsGovernor, DynamicRes, StepWatch, isPhoneAgent, isSoftwareGl, probeGpu, gpuStep, phoneTier, MAX_STEP, BATTERY } from './render/quality.js';
 import { Thermal, WARM_NOTE } from './render/thermal.js';
@@ -37,6 +37,7 @@ const BASE = 'assets/';
 const errors = [];
 // live: the world is drawn and the menus or play run (the start area is loaded); ready: everything is loaded
 const api = (window.__preview = { live: false, ready: false, errors, frames: 0, drawn: 0, perf });
+api.townsfolk = () => npcs.map(townInfo);          // the town's people at their work (townsfolk.js, test_acting.mjs)
 mark('script');
 registerOffline(P, api);
 // (and what of the world is in: tiles, prop and animal models, the near trees)
@@ -297,7 +298,7 @@ async function boot() {
   const GAME = P.get('mission') !== '0';
   // the town's own people (a seller, a water carrier, a smith ...: src/game/townsfolk.js), played by bodies the mission
   // does not bring where it can be (the epic's people appear only in their story scenes)
-  setTownLang(() => (api.ui && api.ui.lang && api.ui.lang()) || 'en');
+  setTownLang(() => (game && game.hud && game.hud.lang) || (api.ui && api.ui.lang && api.ui.lang()) || 'en');
   const others = townCast(manifest, heroC, GAME ? MISSION_CHARS : []);
   const heroP = loadCharacter(BASE + heroC.glb, heroC.colours);
   const othersP = STREAM ? null : Promise.all(others.map((c) => loadCharacter(BASE + c.glb, c.colours)));
