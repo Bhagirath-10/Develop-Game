@@ -385,7 +385,7 @@
         },
         {
           "id": "out_gate",
-          "type": "drive_chariot",
+          "type": "drive_chariot", "params": {"damage_flag": "ch03.bhanu_wheel_damaged"},
           "hud": {
             "key": "m.ch03_karnas_charge.o.out_gate",
             "en": "Get out before the gate shuts",
@@ -443,6 +443,7 @@
           "location": "loc_levy_camp",
           "radius_m": 25,
           "params": {
+            "damage_flag": "ch03.bhanu_wheel_damaged",
             "pursuers": "obj_panchala_chariots",
             "cut_to_m": 1000
           }
@@ -838,8 +839,8 @@
       "id": "no_scratch",
       "text": {
         "key": "m.ch03_karnas_charge.medal.whole",
-        "en": "Bring the chariot back unbroken",
-        "hi": "रथ को बिना टूटे वापस लाइए"
+        "en": "Bring the chariot back without a crash",
+        "hi": "रथ को बिना टक्कर के वापस लाइए"
       },
       "check": {
         "type": "not",

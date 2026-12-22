@@ -471,7 +471,7 @@
     },
     {
       "id": "before_light",
-      "text": { "key": "m.ch02d.medal.light", "en": "Return the spear in 100 seconds", "hi": "100 सेकंड में भाला लौटाइए" },
+      "text": { "key": "m.ch02d.medal.light", "en": "Return the spear in 140 seconds", "hi": "140 सेकंड में भाला लौटाइए" },
       "check": { "type": "not", "of": [ { "type": "timer_expired", "timer": "count_fast" } ] }
     },
     {

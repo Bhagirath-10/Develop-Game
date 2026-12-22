@@ -314,7 +314,7 @@
         },
         {
           "id": "save_carts",
-          "type": "defend",
+          "type": "defend", "params": {"left_m": 40, "left_flag": "ch03.left_the_carts"},
           "hud": {
             "key": "m.ch03_march_of_the_levy.o.save_carts",
             "en": "Keep the grain carts from burning.",
@@ -386,7 +386,7 @@
         },
         {
           "id": "carts_again",
-          "type": "defend",
+          "type": "defend", "params": {"left_m": 40, "left_flag": "ch03.left_the_carts"},
           "hud": { "key": "m.ch03m.o.carts_again", "en": "Keep the carts from burning", "hi": "गाड़ियों को जलने से बचाओ" },
           "target": "obj_grain_carts",
           "time_limit_s": 60
@@ -1091,8 +1091,8 @@
       "id": "fast_defence",
       "text": {
         "key": "m.ch03_march_of_the_levy.medal.fast",
-        "en": "Drive off the scouts within 75 seconds",
-        "hi": "75 सेकंड में भेदियों को भगाइए"
+        "en": "Drive off the scouts within 105 seconds",
+        "hi": "105 सेकंड में भेदियों को भगाइए"
       },
       "check": {
         "type": "not",
@@ -1121,19 +1121,10 @@
       "id": "no_damage",
       "text": {
         "key": "m.ch03_march_of_the_levy.medal.carts",
-        "en": "Bring every cart to camp unburnt",
-        "hi": "हर गाड़ी बिना जले शिविर तक लाइए"
+        "en": "Never leave the carts in the raid",
+        "hi": "हमले में गाड़ियों को कभी न छोड़िए"
       },
-      "check": {
-        "type": "not",
-        "of": [
-          {
-            "type": "flag",
-            "flag": "ch03.cart_scorched",
-            "equals": true
-          }
-        ]
-      }
+      "check": {"type": "not", "of": [{"type": "flag", "flag": "ch03.left_the_carts", "equals": true}]}
     },
     {
       "id": "caught_traitor",
