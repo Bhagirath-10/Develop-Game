@@ -110,65 +110,6 @@
           }
         }
       ],
-      "next": "listen_close"
-    },
-    {
-      "id": "listen_close",
-      "checkpoint": true,
-      "on_enter": [
-        {
-          "do": "spawn_npc",
-          "id": "obj_tent_guard",
-          "npc": "npc_x_council_guard",
-          "model": "guard",
-          "location": "loc_kaurava_stores"
-        },
-        {
-          "do": "set_npc_task",
-          "id": "obj_tent_guard",
-          "task": "stand_guard"
-        },
-        {
-          "do": "play_dialogue",
-          "conversation": "c_listen_close"
-        }
-      ],
-      "objectives": [
-        {
-          "id": "listen_close_slip",
-          "type": "reach_unseen",
-          "hud": {
-            "key": "m.ch16_kripas_counsel.o.listen_close_slip",
-            "en": "Slip to the back of the tent, unseen.",
-            "hi": "छिपकर तंबू के पीछे जाओ।"
-          },
-          "location": "loc_kaurava_council_tent",
-          "radius_m": 8,
-          "params": {
-            "watchers": [
-              "obj_tent_guard"
-            ],
-            "detect_meter_s": 2.0,
-            "seen_flag": "ch16.listen_close_seen",
-            "cut_to_m": 78
-          }
-        }
-      ],
-      "fail": [
-        {
-          "id": "listen_close_seen",
-          "when": {
-            "type": "flag",
-            "flag": "ch16.listen_close_seen",
-            "equals": true
-          },
-          "reason": {
-            "key": "m.ch16_kripas_counsel.f.listen_close_seen",
-            "en": "The guard caught you listening.",
-            "hi": "पहरेदार ने तुम्हें सुनते पकड़ लिया।"
-          }
-        }
-      ],
       "next": "oil"
     },
     {
@@ -260,6 +201,61 @@
           "show_blip": false,
           "params": {
             "conversation": "c_council"
+          }
+        }
+      ],
+      "next": "listen_close"
+    },
+    {
+      "id": "listen_close",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "obj_tent_guard",
+          "npc": "npc_x_council_guard",
+          "model": "guard",
+          "location": "loc_kaurava_council_tent"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "obj_tent_guard",
+          "task": "stand_guard"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "listen_close_slip",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch16_kripas_counsel.o.listen_close_slip",
+            "en": "Slip out past the guard, unseen.",
+            "hi": "पहरेदार से छिपकर बाहर निकलो।"
+          },
+          "location": "loc_kaurava_women_quarter",
+          "radius_m": 8,
+          "params": {
+            "watchers": [
+              "obj_tent_guard"
+            ],
+            "detect_meter_s": 2.0,
+            "seen_flag": "ch16.listen_close_seen",
+            "cut_to_m": 78
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "listen_close_seen",
+          "when": {
+            "type": "flag",
+            "flag": "ch16.listen_close_seen",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch16_kripas_counsel.f.listen_close_seen",
+            "en": "The guard saw you leave the tent.",
+            "hi": "पहरेदार ने तुम्हें तंबू से निकलते देख लिया।"
           }
         }
       ],
@@ -467,21 +463,6 @@
               "value": "spare"
             }
           ]
-        }
-      ]
-    },
-    {
-      "id": "c_listen_close",
-      "kind": "scripted",
-      "interrupt": "next_line",
-      "lines": [
-        {
-          "speaker": "npc_bhanumati",
-          "text": {
-            "en": "Hear every word, but let no one see you.",
-            "hi": "हर शब्द सुनो, पर कोई तुम्हें न देखे।"
-          },
-          "mood": "calm"
         }
       ]
     }

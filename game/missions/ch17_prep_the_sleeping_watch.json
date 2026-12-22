@@ -64,7 +64,9 @@
     ],
     "keep_loadout_after": false
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "start",
   "stages": [
     {
@@ -416,7 +418,10 @@
             "type": "npc_hurt_by_player",
             "npc": "npc_p_bhanu"
           },
-          { "type": "npc_hurt_by_player", "npc": "npc_x_gate_watchman" }
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_gate_watchman"
+          }
         ]
       },
       "reason": {
@@ -628,13 +633,16 @@
               "counter": "fair_war_broken",
               "amount": 1
             },
-            { "do": "unlock_mission", "mission": "side_act_prayaschitta" },
+            {
+              "do": "unlock_mission",
+              "mission": "side_act_prayaschitta"
+            },
             {
               "do": "show_hint",
               "text": {
                 "key": "hint.ch17_prep_the_sleeping_watch.prayaschitta.c_k_conch.kill",
-                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
-                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+                "en": "To atone, see the old river priest.",
+                "hi": "प्रायश्चित्त के लिए घाट के पुरोहित से मिलो।"
               }
             }
           ],

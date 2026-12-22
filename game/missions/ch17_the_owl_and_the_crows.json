@@ -844,8 +844,8 @@
               "do": "show_hint",
               "text": {
                 "key": "hint.ch17_the_owl_and_the_crows.prayaschitta.c_runner.call",
-                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
-                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+                "en": "To atone, see the old river priest.",
+                "hi": "प्रायश्चित्त के लिए घाट के पुरोहित से मिलो।"
               }
             }
           ],
@@ -986,8 +986,8 @@
           "mood": "sad",
           "text": {
             "key": "d.ch17_the_owl_and_the_crows.c_dawn.4",
-            "en": "Now we part. I go to Hastinapura. Kritavarma to his own country. And you, nephew?",
-            "hi": "अब हम अलग होते हैं। मैं हस्तिनापुर जाता हूँ। कृतवर्मा अपने देश। और तुम, भांजे?"
+            "en": "We go to the old king first, and tell him. Then we part. And you, nephew?",
+            "hi": "पहले हम बूढ़े राजा के पास जाकर उन्हें बताएँगे। फिर बिछड़ेंगे। और तुम, भांजे?"
           }
         },
         {
@@ -995,8 +995,8 @@
           "mood": "sad",
           "text": {
             "key": "d.ch17_the_owl_and_the_crows.c_dawn.5",
-            "en": "To the Ganga. To Vyasa. Somewhere they cannot follow.",
-            "hi": "गंगा की ओर। व्यास के पास। कहीं जहाँ वे पीछा न कर सकें।"
+            "en": "Then to the Ganga. To Vyasa. Somewhere they cannot follow.",
+            "hi": "फिर गंगा की ओर। व्यास के पास। कहीं जहाँ वे पीछा न कर सकें।"
           }
         },
         {

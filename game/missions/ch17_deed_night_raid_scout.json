@@ -10,7 +10,7 @@
   "summary": {
     "key": "m.ch17_deed_night_raid_scout.summary",
     "en": "Deed scouting. The evening of the eighteenth day. Nila finds you in the emptied field village. If you serve the sons of Pandu, walk the rounds of a camp that is asleep for the first time in eighteen days, and learn its gate, its tents, its horse lines and the old drain under the ditch. If you served the Kuru throne, hide in the scrub with the last of the beaten army, follow a chariot without lights, and be caught by Kritavarma, who sends you to look at the Pandava ditch for him.",
-    "hi": "अभियान की टोह। अठारहवें दिन की संध्या। नील तुम्हें खाली हुए मैदानी गाँव में पाता है। यदि तुम पांडुपुत्रों की सेवा करते हो, तो अठारह दिनों में पहली बार सोए शिविर का चक्कर लगाओ, और उसका फाटक, तंबू, अश्व-पंक्तियाँ और खाई के नीचे की पुरानी नाली जानो। यदि तुमने कुरु सिंहासन की सेवा की, तो हारी सेना के अंतिम लोगों के साथ झाड़ियों में छिपो, बिना दीपक के रथ का पीछा करो, और कृतवर्मा द्वारा पकड़े जाओ, जो तुम्हें अपने लिए पांडव खाई देखने भेजता है।"
+    "hi": "अभियान की टोह। अठारहवें दिन की संध्या। नीला तुम्हें खाली हुए मैदानी गाँव में पाती है। यदि तुम पांडुपुत्रों की सेवा करते हो, तो अठारह दिनों में पहली बार सोए शिविर का चक्कर लगाओ, और उसका फाटक, तंबू, अश्व-पंक्तियाँ और खाई के नीचे की पुरानी नाली जानो। यदि तुमने कुरु सिंहासन की सेवा की, तो हारी सेना के अंतिम लोगों के साथ झाड़ियों में छिपो, बिना दीपक के रथ का पीछा करो, और कृतवर्मा द्वारा पकड़े जाओ, जो तुम्हें अपने लिए पांडव खाई देखने भेजता है।"
   },
   "chapter": 17,
   "kingdom": "kuru",
@@ -77,7 +77,9 @@
     ],
     "keep_loadout_after": true
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "sunset",
   "stages": [
     {
