@@ -17,6 +17,7 @@ import { audio } from '../../audio/audio.js';
 import { Input, HOLD_S } from './input.js';
 import { Moves, WATER_Y } from './moves.js';
 import { Melee } from './melee.js';
+import { Tactics } from './tactics.js';
 import { Weapons } from './weapons.js';
 import { Bow } from './bow.js';
 import { Mount } from './mount.js';
@@ -49,7 +50,7 @@ export class HeroControl {
     this.floorAt = (p, y) => { const f = c.floorAt(p, y); if (f !== null) return f; const g = this.game; return g && g.standInGround ? g.standInGround(p) : null; };
     this.wallAhead = c.wallAhead; this.bumpInto = c.bumpInto; this.treeAt = c.treeAt; this.freeSpot = c.freeSpot; this.solidsNear = c.solidsNear; this.ray = c.ray;
     this.input = new Input();
-    this.moves = new Moves(this); this.melee = new Melee(this); this.weapons = new Weapons(this); this.bow = new Bow(this);
+    this.moves = new Moves(this); this.melee = new Melee(this); this.tactics = new Tactics(this); this.weapons = new Weapons(this); this.bow = new Bow(this);
     this.mount = new Mount(this); this.satchel = new Satchel(this); this.carry = new Carry(this); this.social = new Social(this);
     this.rides = new Rides(this);        // other people's horses and carts (rides.js)
     this.acts = new Acts(this); this.view = new View(this);      // sit, pray, drink, gestures, shove, takedown; first person
@@ -126,10 +127,10 @@ export class HeroControl {
     g.interact = () => (this.seatAction() ? this.doContext() : this.social.interact(origInteract));
     this.origHurt = g.sys.hurtHero.bind(g.sys);
     g.sys.hurtHero = (amount) => {
-      // the foe that struck: the nearest one fighting within 2.5 m
-      let att = null, bd = 2.6;
-      for (const x of g.sys.foes()) if (x.task === 'fight_player' && x.obj) { const d = g.sceneOf(x.pos).distanceTo(this.state.pos); if (d < bd) { bd = d; att = this.actorFor('mission', x); } }
-      const dmg = this.melee.incoming(amount, att);
+      // the foe that struck: the one tactics.js names (with the kind of blow), else the nearest one fighting within 2.5 m
+      let att = g.sys.hitBy && g.sys.hitBy.obj ? this.actorFor('mission', g.sys.hitBy) : null, bd = 2.6;
+      if (!att) for (const x of g.sys.foes()) if (x.task === 'fight_player' && x.obj) { const d = g.sceneOf(x.pos).distanceTo(this.state.pos); if (d < bd) { bd = d; att = this.actorFor('mission', x); } }
+      const dmg = this.melee.incoming(amount, att, g.sys.hitKind || 'light');
       if (dmg > 0) { this.origHurt(dmg); this.ui.flash(); }
     };
     // the mission's talk prompt is not shown over a foe (the context there is the fight); none in a cutscene, a choice or
@@ -280,11 +281,8 @@ export class HeroControl {
     if (this.patra.open) { f = 0; r = 0; }
     const P = (n) => !locked && inp.pressed(n), D = (n) => !locked && inp.down(n), T = (n) => !locked && inp.tapped(n), Rl = (n) => !locked && inp.released(n);
     const ctx = this.context();
-    // a mission fight with bare fists (4 a blow; a robber stands 100, and a player on a phone died tapping Strike):
-    // once, how to draw the sword (hud.hintOnce keeps it to one time for the player)
-    if (g && !this.drawHinted && !locked && !this.weapons.drawn && g.sys && g.sys.activeDefeat().length && this.melee.foes().length) {
-      this.drawHinted = true; g.hud.showHint(this.w(this.input.device === 'touch' ? 'draw_hint_touch' : this.input.device === 'pad' ? 'draw_hint_pad' : 'draw_hint_kb'), 5, 'hint.draw_sword');
-    }
+    // (a mission fight with bare fists: a robber stood 100 to 4 a blow, and a player on a phone died tapping Strike; the
+    // main weapon now comes out by itself when a fight starts, on every device: tactics.js autoDraw; no "draw" hint)
     this.ctxNow = ctx;
     this.padNav.step(inp, this.lang(), !!this.c.ui && this.c.ui.mode === 'play');      // a card or choices up: the pad's d-pad, A and B are theirs
     this.padNav.talkLine(inp, g, locked);
@@ -312,6 +310,7 @@ export class HeroControl {
       if (up) this.closeWheel(this.wheelPick);
     }
     this.timeScale = this.wheelOpen ? 0.2 : this.bow.focus ? 0.3 : this.patra.leaf.timeScale();      // a letter read on a phone: half speed
+    this.timeScale *= this.tactics.slow();         // a hit-stop (tactics.js)
 
     // ---- the body moves
     this.mount.update(dt);
@@ -488,6 +487,7 @@ export class HeroControl {
     if (g && g.mystery) g.mystery.update(dt);       // strange things (mystery.js)
     if (g && g.guide) g.guide.update(dt);           // the wind, the birds, the smoke, the clues (guide.js)
     this.acts.update(dt);
+    this.tactics.safe('frame', () => { this.tactics.frame(dt); this.tactics.pose(); });       // the fight's signs, auto-draw, the foes' bodies (tactics.js)
     this.melee.posePeople(); this.social.pose(); this.acts.posePeople();
     // the noise of the hero's feet (doc 08 C8.2): a watcher who hears a sprint or a run turns to look
     if (g && this.moves.noise >= 12) for (const w of g.stealthWatchers().keys()) { const d = g.sceneOf(w.pos).distanceTo(this.state.pos); if (d < this.moves.noise && !w.faceTarget) { w.faceTarget = g.heroF0(); w.lookAtNoise = performance.now() + 2500; } }
@@ -536,10 +536,11 @@ export class HeroControl {
         for (let dx = -r; dx <= r; dx += 0.004) for (let dy = -r; dy <= r; dy += 0.004) { const hh = h.c.heightAtKm(x0 + dx, y0 + dy); if (hh !== null && hh < WATER_Y - 1.6) { const d = Math.hypot(dx, dy); if (!best || d < best.d) best = { x_km: x0 + dx, y_km: y0 + dy, d, h: hh }; } }
         return best;
       },
-      spawnFoe: (dist = 4) => {
+      // (a soldier of tactics.js: 90 prana, five cuts of the sword; a light, a heavy and a kick leave him standing)
+      spawnFoe: (dist = 4, model = 'soldier') => {
         const g = h.game; if (!g) return null;
         const at = h.state.pos.clone().addScaledVector(V(Math.sin(h.state.yaw), 0, Math.cos(h.state.yaw)), dist);
-        const id = g.spawnNpc({ npcId: null, model: 'bandit', localId: 'test_bandit', entityId: 'test_bandit_' + (g.nextId), location: null });
+        const id = g.spawnNpc({ npcId: null, model, localId: 'test_bandit', entityId: 'test_bandit_' + (g.nextId), location: null });
         const n = g.npcs.get(id); n.pos.copy(at.sub(g.root.position)); n.obj.position.copy(n.pos); n.task = 'fight_player'; n.hp = 100;
         return id;
       },
@@ -570,6 +571,7 @@ export class HeroControl {
         if (!p) return null; p.project(h.camera); return { x: (p.x * 0.5 + 0.5) * innerWidth, y: (-p.y * 0.5 + 0.5) * innerHeight };
       },
       rides: h.rides.testApi(),
+      tactics: () => h.tactics.info(),
       talk: h.social.testApi(),
       _h: h,
     };

@@ -1,0 +1,43 @@
+{
+ "preview_run": "50937060077",
+ "tests": [
+  {
+   "name": "combat-desktop",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_ONLY": "desktop"
+   }
+  },
+  {
+   "name": "combat-phone",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_ONLY": "phone"
+   }
+  },
+  {
+   "name": "controls-phone",
+   "file": "test_controls.mjs",
+   "env": {
+    "CONTROLS_ONLY": "phone"
+   }
+  },
+  {
+   "name": "controls-desktop",
+   "file": "test_controls.mjs",
+   "env": {
+    "CONTROLS_ONLY": "desktop"
+   }
+  },
+  {
+   "name": "mission",
+   "file": "test_mission.mjs",
+   "env": {}
+  },
+  {
+   "name": "campaign",
+   "file": "test_campaign.mjs",
+   "env": {}
+  }
+ ]
+}
