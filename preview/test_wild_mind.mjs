@@ -8,7 +8,7 @@ const check = (what, ok, d) => { if (!ok) failed++; console.log(`${ok ? 'PASS' :
 const CL = {
   cow: { walk: { speed: 1.05 } }, bullock: { walk: { speed: 1 } }, calf: { walk: { speed: 0.9 } }, goat: { walk: { speed: 0.9 }, trot: { speed: 2 } }, horse: { walk: { speed: 1.6 }, trot: { speed: 3.6 } },
   donkey: { walk: { speed: 1.2 }, trot: { speed: 2.8 } }, chital: { walk: { speed: 1.1 }, trot: { speed: 3 }, run: { speed: 8 } }, chital_doe: { walk: { speed: 1 }, trot: { speed: 2.8 }, run: { speed: 7.6 } },
-  jackal: { walk: { speed: 0.9 }, trot: { speed: 2.2 }, run: { speed: 6 } }, elephant: { walk: { speed: 1.6 }, trot: { speed: 4.2 } }, elephant_young: { walk: { speed: 1.4 }, trot: { speed: 3.6 } }, vulture: {}, crow: {},
+  jackal: { walk: { speed: 0.9 }, trot: { speed: 2.2 }, run: { speed: 6 } }, elephant: { walk: { speed: 1.6 }, trot: { speed: 4.2 } }, elephant_young: { walk: { speed: 1.4 }, trot: { speed: 3.6 } }, vulture: { walk: { speed: 0.55 }, hop: { speed: 1.3 }, takeoff: { seconds: 1.167 }, fly: { speed: 11 }, glide: { speed: 12 } }, crow: { walk: { speed: 0.4 }, hop: { speed: 1 }, takeoff: { seconds: 0.767 }, fly: { speed: 9 } },
 };
 const G = {}; for (const k of Object.keys(SPECIES)) G[k] = gaits(CL[k] || {}); const gOf = (id) => G[id];
 // land: solids are discs and walls (boxes); a slope; edges far off
@@ -116,7 +116,7 @@ check('the kinds of land', landOf('battlefield_plain') === 'battlefield' && land
     if (H.state === 'charge') hits++;
   }
   check('a man who runs is not caught (40 tries)', hits === 0, { hits, mock });
-  mock = 0; for (let s = 1; s <= 10; s++) { H = mk(s * 5); he = hero(-7, 0, 2, 2.6); run(H, env, he, 12, (t, dt) => { if (H.state === 'charge') { const a = Math.atan2(he.x - H.cx, he.z - H.cz); he.x += Math.sin(a) * 2.6 * dt; he.z += Math.cos(a) * 2.6 * dt; } for (const e of H.events) { if (e === 'hit') hits++; if (e === 'mock') mock++; } H.events.length = 0; }); }
+  mock = 0; for (let s = 1; s <= 10; s++) { let first = true; H = mk(s * 5); he = hero(-7, 0, 2, 2.6); run(H, env, he, 12, (t, dt) => { if (H.state === 'charge') { const a = Math.atan2(he.x - H.cx, he.z - H.cz); he.x += Math.sin(a) * 2.6 * dt; he.z += Math.cos(a) * 2.6 * dt; } for (const e of H.events) { if (e === 'hit' && first) hits++; if (e === 'mock') { if (first) mock++; first = false; } } H.events.length = 0; }); }
   check('the first charge stops short of a man who only backs away', mock >= 8 && hits === 0, { mock, hits });
   H = mk(8); const m = H.m[0]; const r = H.hurt(m, 200, -30, 0); check('an arrow does not kill an elephant, it charges', r === 'angry' && H.state === 'charge' && !m.dead);
   let max = 0; he = hero(-30, 0, 2, 5); run(H, env, he, 20, (t, dt) => { he.x -= 5 * dt; const g = H.m[0]; max = Math.max(max, Math.hypot(g.x, g.z)); }); check('it gives up within 45 m of the herd and goes back', max < 45 && H.state !== 'charge', +max.toFixed(1));
@@ -130,6 +130,8 @@ check('the kinds of land', landOf('battlefield_plain') === 'battlefield' && land
 // ---- birds of a model with wings leave for good
 {
   const env = land(), H = new Herd('vultures', ['vulture', 'vulture', 'vulture'], 0, 0, 5, gOf, env); run(H, env, hero(20, 0, 3, 12), 14);
+  { const V = new Herd('vultures', ['vulture', 'vulture'], 0, 0, 5, gOf, env), h2 = hero(9, 0, 3, 12); let first = 0; run(V, env, h2, 3, (t) => { if (!first && V.m[0].alt > 0) first = V.m[0].air; }); check('a vulture leaves the ground a quarter into its spring', first > 1.167 * 0.25 && first < 0.4, +first.toFixed(2)); }
+  { let most = 0, least = 9; for (let q = 0; q < 200; q++) { const m = musterOf('deer', rng(q), () => true), n = m.filter((x) => x === 'chital').length; most = Math.max(most, n); least = Math.min(least, n); } check('a herd of chital: one or two stags, the others does', most === 2 && least === 1, [least, most]); }
   check('vultures take off and are gone', H.gone && H.m.every((m) => m.alt > 12), { gone: H.gone, alt: H.m.map((m) => +m.alt.toFixed(0)) });
 }
 // ---- the cost: 24 animals for a minute

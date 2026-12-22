@@ -39,9 +39,9 @@ function wildSkin(mat, tex, fade, key) {
 
 // ---------------------------------------------------------------- one kind of animal
 export class SkinHerd {
-  // src: { scene, animations } of the model; info: the manifest's clips { name: { speed, loop } }; cap: most drawn at once
-  constructor(id, src, info, { cap = 16, shadows = false } = {}) {
-    this.id = id; this.src = src; this.info = info || {}; this.cap = cap; this.shadows = shadows;
+  // cap: most drawn at once
+  constructor(id, { cap = 16, shadows = false } = {}) {
+    this.id = id; this.src = null; this.info = {}; this.cap = cap; this.shadows = shadows;
     this.group = new THREE.Group(); this.group.name = 'wild_' + id;
     this.clips = {}; this.bones = 0; this.ready = false; this.sets = [[], [], []]; this.counts = [0, 0, 0]; this.free = []; this.gone = false; this.bakeMs = 0; this.tris = [0, 0, 0];
     for (let i = cap - 1; i >= 0; i--) this.free.push(i);
@@ -49,8 +49,10 @@ export class SkinHerd {
   // the clips' names and speeds, before anything is made (the herd's gaits)
   static info(src, info) { const out = {}; for (const c of src.animations) out[c.name] = { speed: (info && info[c.name] && info[c.name].speed) || 0, loop: info && info[c.name] ? info[c.name].loop !== false : !ONCE.test(c.name), seconds: c.duration }; return out; }
 
-  // everything made, a few milliseconds at a time (pause(): a frame's break)
-  async build(pause) {
+  // everything made, a few milliseconds at a time (pause(): a frame's break).  src: { scene, animations } of the model;
+  // info: the manifest's clips { name: { speed, loop } }
+  async build(src, info, pause) {
+    this.src = src; this.info = info || {};
     const parts = [[], []]; let skel = null;
     this.src.scene.updateMatrixWorld(true);
     this.src.scene.traverse((o) => { if (!o.isSkinnedMesh) return; const n = this.lodOf(o); if (n > 1) return; parts[n].push(o); if (!skel) skel = o.skeleton; });
@@ -128,13 +130,16 @@ export class SkinHerd {
   }
   row() { return this.free.length ? this.free.pop() : -1; }
   back(row) { if (row >= 0) this.free.push(row); }
-  dispose() {
-    this.gone = true; this.ready = false; this.group.removeFromParent();
+  // all: nobody else uses the model (not an animal of the streets): its own corners and pictures leave the graphics memory too
+  // (they go up again by themselves when a herd of the kind comes back)
+  dispose(all = false) {
+    this.gone = true; this.ready = false; this.group.removeFromParent(); if (!this.src) return;
+    if (all) this.src.scene.traverse((o) => { if (!o.isMesh) return; o.geometry.dispose(); for (const v of Object.values(o.material)) if (v && v.isTexture) v.dispose(); });
     const model = new Set(); this.src.scene.traverse((o) => { if (o.isMesh) { for (const a of Object.values(o.geometry.attributes)) model.add(a); if (o.geometry.index) model.add(o.geometry.index); } });
     for (const set of this.sets) for (const { im } of set) {
       const g = im.geometry;          // the shared corners stay with the model: only ours go
-      for (const [name, a] of Object.entries(g.attributes)) if (model.has(a)) g.deleteAttribute(name);
-      if (g.index && model.has(g.index)) g.setIndex(null);
+      for (const [name, a] of Object.entries(g.attributes)) if (model.has(a) && !all) g.deleteAttribute(name);
+      if (g.index && model.has(g.index) && !all) g.setIndex(null);
       g.dispose(); im.material.dispose(); if (im.customDepthMaterial) im.customDepthMaterial.dispose(); im.dispose();
     }
     this.sets = [[], [], []]; if (this.tex) this.tex.dispose(); this.tex = this.data = null; this.clips = {};

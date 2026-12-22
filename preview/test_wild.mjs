@@ -5,14 +5,15 @@
 //   night     jackals howl, keep off towns and fires, cattle are gone
 //   elephant  the warning (words in English and Hindi, 12 at most, nothing of the HUD covered), the charge, the blow,
 //             the way out
+//   vultures  over a dead animal or an old battlefield: on the ground, in circles above, their take-off
 //   kill      a killed peaceful animal costs Dharma, once, brings nothing, and falls on its side; arrows; fists do not kill
 //   off       off under a test driver, in a cutscene, in a room with others, in a mission with animals of its own
 //   spawn     nobody appears in the picture; the cap holds; memory is given back
 //   heap      (only when asked for) which functions leave garbage, and how much the whole page does
 //   measure   draw calls, triangles and the main thread's time with and without them
 //   node preview/test_wild.mjs      (after: npm run build)     WILD_PARTS=herd,flee ...
-// Species whose model is not in the pack's manifest are lent one for the test: from WILD_DRAFTS (a folder of unfinished
-// models) or, without it, another animal's body (the report's `lent` says which): only the behaviour counts then.
+// Species whose model is not in the pack's manifest are lent one for the test: from WILD_DRAFTS (a folder of
+// models with its catalogue.json, e.g. pipeline/out/animals) or, without it, another animal's body (the report's `lent` says which): only the behaviour counts then.
 // Writes preview/out/wild/<part>.json and pictures at 640x360 and 800x360; exits 1 on a failed check or a page error.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -24,13 +25,13 @@ const require = createRequire(import.meta.url);
 let playwright;
 try { playwright = require('playwright'); } catch { playwright = require('/opt/node-tools/node_modules/playwright'); }
 const HERE = path.dirname(fileURLToPath(import.meta.url)), OUT = path.join(HERE, 'out', 'wild'); fs.mkdirSync(OUT, { recursive: true });
-const PARTS = (process.env.WILD_PARTS || 'herd,flee,night,elephant,kill,off,spawn,measure').split(','), SLOW = process.env.CI ? 3 : 1, DRAFTS = process.env.WILD_DRAFTS || '', Q = process.env.WILD_Q || 'phone';
+const PARTS = (process.env.WILD_PARTS || 'herd,flee,night,vultures,elephant,kill,off,spawn,measure').split(','), SLOW = process.env.CI ? 3 : 1, DRAFTS = process.env.WILD_DRAFTS || '', Q = process.env.WILD_Q || 'phone';
 const report = { started: new Date().toISOString(), parts: PARTS, tier: Q, lent: {}, checks: [], errors: [], numbers: {} }; let failed = 0;
 const check = (what, ok, d) => { report.checks.push({ what, ok: !!ok, d }); if (!ok) failed++; console.log(`${ok ? 'PASS' : 'FAIL'} ${what}${d !== undefined ? ' ' + JSON.stringify(d).slice(0, 420) : ''}`); };
 const info = (what, d) => { report.numbers[what] = d; console.log(`INFO ${what} ${JSON.stringify(d).slice(0, 1500)}`); };
 const server = await serve(Number(process.env.PORT || 0)), base = `http://127.0.0.1:${server.address().port}`;
 const browser = await playwright.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-precise-memory-info', '--js-flags=--expose-gc'] });
-const STAND = { chital: 'goat', chital_doe: 'goat', jackal: 'dog', elephant: 'bullock' };
+const STAND = { chital: 'goat', chital_doe: 'goat', jackal: 'dog', elephant: 'bullock', elephant_young: 'calf', vulture: 'chicken' };
 const drafts = DRAFTS && fs.existsSync(path.join(DRAFTS, 'catalogue.json')) ? JSON.parse(fs.readFileSync(path.join(DRAFTS, 'catalogue.json'))).animals : [];
 
 async function open(query = 'wild=1', W = 800) {
@@ -43,7 +44,7 @@ async function open(query = 'wild=1', W = 800) {
     const r = await route.fetch(), m = await r.json(), A = m.life && m.life.animals; delete m.content;          // (the app's list of files still to download: here they are all on the disk)
     if (A) for (const [id, body] of Object.entries(STAND)) {
       if (A.catalogue.some((a) => a.id === id)) continue; const d = drafts.find((a) => a.id === id);
-      if (d) { A.catalogue.push({ id, clips: d.clips }); report.lent[id] = 'draft'; } else { const b = A.catalogue.find((a) => a.id === body); if (b) { A.catalogue.push({ id, clips: b.clips }); report.lent[id] = body; } }
+      if (d) { A.catalogue.push({ id, clips: d.clips }); report.lent[id] = 'folder'; } else { const b = A.catalogue.find((a) => a.id === body); if (b) { A.catalogue.push({ id, clips: b.clips }); report.lent[id] = body; } }
     }
     await route.fulfill({ response: r, json: m });
   });
@@ -105,10 +106,15 @@ const RUN = {
     const P = await open(); await P.wild('still', true); await P.hour(22); await P.go(...MEADOW, 90); await P.wild('blind', true); await P.wild('clear'); const plans = await P.wild('plans', 23); const kinds = {}; for (const t of Object.values(plans)) for (const [k] of t.at) kinds[k] = (kinds[k] || 0) + 1; check('at night jackals are about, cattle and goats are not', kinds.jackals > 5 && !kinds.cattle && !kinds.goats, kinds);
     const near = await P.E((pl) => { const env = window.__preview.wild._wild.env; let t = 1e9, f = 1e9; for (const T of Object.values(pl)) for (const [k, x, y] of T.at) if (k === 'jackals') { t = Math.min(t, env.town(x * 1000, -y * 1000)); f = Math.min(f, env.fire(x * 1000, -y * 1000)); } return { t, f }; }, plans); check('they keep 90 m off houses and 40 m off fires', near.t >= 90 && near.f >= 40, near);
     await P.wild('put', 'jackals', 11, 3, ['jackal', 'jackal', 'jackal']); await P.loaded(); await P.frames(15); await P.shot('jackals'); await P.wild('clear'); await P.wild('put', 'jackals', 29, 3, ['jackal', 'jackal', 'jackal']); await P.frames(6); await P.E(() => { window.__preview.wild._wild.herds[0].callT = 0; });
-    const s = await P.until((x) => x.log.includes('jackals: howl'), 20000), howls = await P.until((x) => x.herds[0].m.filter((m) => m.act === 'howl' && (m.clip === 'howl' || report.lent.jackal !== 'draft')).length >= 2, 20000); check('they howl, one after the other', !!s && !!howls, (await P.S()).log.slice(-4)); await P.frames(6); await P.shot('jackals_howl', false); await P.ctx.close();
+    const s = await P.until((x) => x.log.includes('jackals: howl'), 20000), howls = await P.until((x) => x.herds[0].m.filter((m) => m.act === 'howl' && (m.clip === 'howl' || report.lent.jackal !== 'folder')).length >= 2, 20000); check('they howl, one after the other', !!s && !!howls, (await P.S()).log.slice(-4)); await P.frames(6); await P.shot('jackals_howl', false); await P.ctx.close();
+  },
+  async vultures() {
+    const P = await open(); await P.hour(12); await P.wild('still', true); await P.go(...MEADOW, 90); await P.wild('blind', true); await P.wild('clear'); let s = await P.S(); check('no model but those of the streets is loaded before a herd wants it', !s.loaded.some((x) => /chital|elephant|jackal|vulture|crow|donkey/.test(x)), s.loaded);
+    await P.wild('put', 'vultures', 8, 6, ['vulture', 'vulture', 'vulture', 'vulture']); await P.wild('birds', 'vulture', 'soar', 45, 0, 24); await P.loaded(); await P.frames(15); s = await P.S(); check('vultures on the ground, others turn above; only their model came', s.herds[0].m.length === 4 && s.flocks[0].how === 'soar' && s.loaded.includes('vulture') && !s.loaded.includes('elephant') && !s.loaded.includes('chital'), s.loaded); await P.shot('vultures');
+    await P.wild('blind', false); await P.E(() => { window.__preview.wild._wild.herds[0].scare(window.__preview.wild._wild.hero.x, window.__preview.wild._wild.hero.z, 1); }); const clips = new Set(); const up = await P.until((x) => { x.herds[0] && x.herds[0].m.forEach((m) => clips.add(m.clip)); return clips.has('fly') || (report.lent.vulture === 'chicken' && x.t > 0); }, 30000); await P.shot('vultures_up', false); check('they spring up and fly off', !!up && (report.lent.vulture === 'chicken' || clips.has('takeoff')), [...clips]); const gone = await P.until((x) => !x.herds.length, 60000); check('and are gone', !!gone); await P.ctx.close();
   },
   async elephant() {
-    const P = await open(); await P.hour(10); await P.wild('still', true); await P.go(...MEADOW, 90); await P.wild('blind', true); await P.wild('clear'); await P.wild('put', 'elephants', 19, 3, ['elephant', 'elephant', 'elephant']); await P.loaded(); await P.frames(15); await P.shot('elephants');
+    const P = await open(); await P.hour(10); await P.wild('still', true); await P.go(...MEADOW, 90); await P.wild('blind', true); await P.wild('clear'); await P.wild('put', 'elephants', 19, 3, ['elephant', 'elephant_young', 'elephant']); await P.loaded(); await P.frames(15); await P.shot('elephants');
     await P.wild('blind', false); const hp0 = await P.E(() => window.__preview.game._game.sys.heroHp); let s = await P.until((x) => x.log.includes('elephants: warn'), 30000); check('near: the warning', !!s && s.toast === 'warn', s && s.log.slice(-2)); await P.frames(4); const t = await P.E(hudHits); check('the warning is on the screen, 12 words at most, over nothing', t.text && t.text.split(/\s+/).length <= 12 && !t.out.length, t); await P.shot('elephant_warn');
     // he comes closer and stands there
     await P.E(() => { const v = window.__preview, W = v.wild._wild, H = W.herds[0], m = H.m[H.guard < 0 ? 0 : H.guard], st = v.game._game.state, dx = st.pos.x + W.env.ox() - m.x, dz = st.pos.z + W.env.oz() - m.z, d = Math.hypot(dx, dz); const p = W.world.toLocal((m.x + (dx / d) * 9) / 1000, -(m.z + (dz / d) * 9) / 1000); p.y = W.world.heightAt(p, false); st.pos.copy(p); W.herds[0].charged = true; });

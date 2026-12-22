@@ -8,13 +8,16 @@
 //                  herds round the hero, and tells the game what happened
 // Started by one line in main.js (attachWild); it takes its turn behind hero.js's own update, so it stands still with the
 // menus.  The kinds of animals are those of the manifest: a species of wild_mind.js SPECIES comes by itself as soon
-// as its model is there.  Nothing is written into the save.
+// as its model is there; the model is fetched (world.animals.need) when a herd of it is chosen, one kind after the other,
+// and the herd waits unseen until it is in.  Nothing is written into the save.
 // Off: in a room with other players (g.sabha), in cutscenes, the cold open and the endings; in a mission no dangerous
 // animals come, and none at all where the mission has animals of its own.  Off under a test driver unless ?wild=1.
 // ?wild=0 turns them off.
 import * as THREE from 'three';
 import { audio } from '../audio/audio.js';
 import { RQ } from '../render/quality.js';
+import { content } from '../ui/content.js';
+import { STREET_ANIMALS } from '../life.js';
 import { ShaderWarmer } from '../render/warmup.js';
 import { SPECIES, HERDS, FLOCKS, CLIPS, CELL, Herd, Flock, activity, cellPlan, fits, gaits, gaitAt, hash, landOf, musterOf, partOfDay, rng, wrap } from './wild_mind.js';
 import { SkinHerd, Blobs, Birds } from './wild_draw.js';
@@ -40,7 +43,7 @@ const OWN_SCENE = /elephant|cattle|\bcows?\b|\bherds?\b|deer|chital|\bboar|\bhun
 const PROP_R = { cart_solid: 1.4, cart_spoked: 1.4, straw_heap: 1.5, well: 1.3, fodder_trough: 0.8, water_trough: 0.9, tree_platform: 1.9, shrine: 1.1, fence_wattle: 1.2, fence_rail: 1.2, hearth: 0.6, charpai: 1, cloth_line: 1.3, dung_wall: 1, hitching_rail: 1.2, firewood_stack: 0.8, chicken_coop: 0.6, archery_target: 0.7 };
 const HOME = /^(charpai|hearth|water_pot|pot_|mortar|chicken_coop|stall_|storage_jar|grain_|cloth_line|shrine)/;
 const FIRE = /^(hearth|fire_|lamp_|pyre|torch)/;
-const UP = { horse: 1.15, cow: 0.95, bullock: 1, donkey: 0.8, chital: 0.65, chital_doe: 0.6, elephant: 1.9, elephant_young: 1.1, calf: 0.6, goat: 0.42, jackal: 0.3, vulture: 0.35, crow: 0.15 };      // the middle of the body over the ground
+const UP = { horse: 1.15, cow: 0.95, bullock: 1, donkey: 0.8, chital: 0.65, chital_doe: 0.6, elephant: 1.6, elephant_young: 0.95, calf: 0.6, goat: 0.42, jackal: 0.33, vulture: 0.35, crow: 0.15 };      // the middle of the body over the ground
 
 // ================================================================ what the animals know of the land (absolute metres: x
 // east, z south; the floating origin does not move them)
@@ -144,7 +147,8 @@ export class Wild {
     g.bus.on('Commotion', (e) => { if (e && e.pos) this.noise(e.pos.x, e.pos.z, e.radius || 20); });
   }
   limits() { return RQ.lite ? LIMITS.lite : RQ.phone ? (RQ.low ? LIMITS.low : LIMITS.phone) : LIMITS.desk; }
-  has(id) { const a = this.world.animals; return !!(a && a.src.has(id)); }
+  // is there a model of it, and is its file here (the phone app fetches some later)?
+  has(id) { const a = this.world.animals, l = a && a.list; return !!(l && l.has(id) && !(this.bad && this.bad.has(id)) && (a.src.has(id) || content.has(a.base + id + '.glb'))); }
   lang() { return this.g.hud.lang === 'hi' ? 'hi' : 'en'; }
   note(s) { this.log.push(s); if (this.log.length > 40) this.log.shift(); }
   hour() { return this.g.hour ?? 12; }
@@ -173,7 +177,7 @@ export class Wild {
     const t0 = performance.now(), off = this.off();
     if (off !== this.wasOff) { if (!off && this.wasOff === undefined) this.fresh(); this.wasOff = off; this.group.visible = !off; if (off === 'off') this.clear(); }
     if (off || dt <= 0) { if (off === 'off' && this.models.size) this.tidy(dt || 0.03); return; }
-    if (!this.world.animals || !this.world.animals.src.size) return;
+    if (!this.world.animals || !this.world.animals.list) return;
     this.t += dt; this.frame++; const L = this.limits(); this.L = L;
     this.look(dt);
     if ((this.spawnT -= dt) <= 0) { this.spawnT = 0.4; if (!this.still) { this.prune(L); this.settle(L); } this.tidy(0.4); }
@@ -254,11 +258,11 @@ export class Wild {
     const H = new Herd(kind, ids, x, z, seed, (id) => this.gaitsOf(id), this.env);
     H.cell = key || null; H.ci = ci; H.cj = cj; H.shown = false; H.thinkT = 0; H.acc = 0; H.voiceT = 3 + r() * 14; H.vis = 0; this.herds.push(H); for (const id of new Set(ids)) this.model(id); this.note(`${kind} ${ids.length} at ${Math.round(this.dist(x, z))} m`); return H;
   }
-  gaitsOf(id) { const K = this.gait || (this.gait = {}); if (!K[id]) { const s = this.world.animals.src.get(id); K[id] = gaits(SkinHerd.info(s.g, s.clips)); } return K[id]; }
+  gaitsOf(id) { const K = this.gait || (this.gait = {}); if (!K[id]) K[id] = gaits(this.world.animals.list.get(id).clips || {}); return K[id]; }
   model(id) {
-    let K = this.models.get(id); if (K) return K; const s = this.world.animals.src.get(id); if (!s) return null;
-    K = new SkinHerd(id, s.g, s.clips, { cap: 14, shadows: !RQ.phone && !!this.world.animals.shadows }); K.idle = 0; this.models.set(id, K); this.group.add(K.group);
-    K.building = (this.lane || Promise.resolve()).then(() => K.gone ? null : K.build(() => new Promise((ok) => setTimeout(ok, 24)))).then(() => this.warm(K.group)).then(() => { K.warm = true; }).catch((e) => { K.failed = true; this.note(`model ${id}: ${e.message || e}`); console.warn('wild:', id, e); });
+    let K = this.models.get(id); if (K) return K;
+    K = new SkinHerd(id, { cap: 14, shadows: !RQ.phone && !!this.world.animals.shadows }); K.idle = 0; this.models.set(id, K); this.group.add(K.group);
+    K.building = (this.lane || Promise.resolve()).then(() => (K.gone ? null : this.world.animals.need(id))).then((s) => { if (K.gone) return null; if (!s) throw new Error('no model'); return K.build(s.g, s.clips, () => new Promise((ok) => setTimeout(ok, 24))); }).then(() => (K.gone ? null : this.warm(K.group))).then(() => { K.warm = !K.gone; }).catch((e) => { K.failed = true; (this.bad || (this.bad = new Set())).add(id); this.note(`model ${id}: ${e.message || e}`); console.warn('wild:', id, e); });
     this.lane = K.building; return K;
   }
   warm(root) {
@@ -267,7 +271,8 @@ export class Wild {
     return this.warmer.warm(root, () => new Promise((ok) => setTimeout(ok, 20)));
   }
   // a kind that nobody needs any more gives its memory back after half a minute
-  tidy(dt) { for (const [id, K] of this.models) { let used = false; for (const H of this.herds) if (H.m.some((m) => m.id === id)) used = true; K.idle = used ? 0 : K.idle + dt; if (K.idle > 30) { K.dispose(); this.models.delete(id); } } if (!this.flocks.length && this.birds && (this.birdIdle = (this.birdIdle || 0) + dt) > 40) { this.birds.dispose(); this.birds = null; } else if (this.flocks.length) this.birdIdle = 0; }
+  tidy(dt) { for (const [id, K] of this.models) { let used = false; for (const H of this.herds) if (H.m.some((m) => m.id === id)) used = true; K.idle = used ? 0 : K.idle + dt; if (K.idle > 30) { K.dispose(!STREET_ANIMALS.has(id) && !this.townHas(id)); this.models.delete(id); } } if (!this.flocks.length && this.birds && (this.birdIdle = (this.birdIdle || 0) + dt) > 40) { this.birds.dispose(); this.birds = null; } else if (this.flocks.length) this.birdIdle = 0; }
+  townHas(id) { const a = this.world.animals; if (a.free.has(id)) return true; for (const x of a.live.values()) if (x.id === id) return true; return false; }
   clear() { while (this.herds.length) this.drop(this.herds[0]); this.flocks.length = 0; }
 
   // ------------------------------------------------------------ a herd's turn
@@ -275,7 +280,8 @@ export class Wild {
     const d = this.dist(H.cx, H.cz); H.d = d;
     // its models are made while it waits; it is there from the first moment nobody is looking (or past the distance they
     // are drawn at), never out of nothing before his eyes
-    if (!H.live) { H.asleep = true; H.shown = false; if (!H.m.every((m) => { const K = this.models.get(m.id); return K && (K.warm || K.failed); })) return; if (!H.forced && this.t > this.freshT && d < L.show * 0.98 && this.seen(H.cx, (this.env.h(H.cx, H.cz) || 2) + 1, H.cz, 14)) return; H.live = true; }
+    if (!H.live) { H.asleep = true; H.shown = false; if (!H.m.every((m) => { const K = this.models.get(m.id); return K && (K.warm || K.failed); })) return;
+      if (H.m.some((m) => this.models.get(m.id).failed)) { H.m = H.m.filter((m) => !this.models.get(m.id).failed); H.m.forEach((m, i) => { m.i = i; }); if (!H.m.length) { H.gone = true; return; } } if (!H.forced && this.t > this.freshT && d < L.show * 0.98 && this.seen(H.cx, (this.env.h(H.cx, H.cz) || 2) + 1, H.cz, 14)) return; H.live = true; }
     if (d > L.show + 20 && H.state !== 'flee') { H.asleep = true; H.shown = false; return; }          // asleep: nobody sees it
     H.asleep = false; const he = this.hero, calm = H.state === 'calm' || H.state === 'look';
     const quiet = this.mission() && H.K.temper === 'danger'; const was = he.there; if (quiet) he.there = false;
@@ -361,6 +367,7 @@ export class Wild {
     // vultures over a dead animal (after a while), or turning over the old battlefield
     const c = this.carcass; if (c && this.t - c.t > 240) this.carcass = null;
     if (can('vulture') && ((c && this.t - c.t > 14) || (land === 'battlefield' && r() < 0.5))) { const x = c ? c.x : he.x + (r() - 0.5) * 160, z = c ? c.z : he.z + (r() - 0.5) * 160, y = this.env.h(x, z); if (y === y) { this.flock('vulture', 'soar', x, y + 34 + r() * 14, z); return; } }
+    if (c && this.t - c.t > 30 && this.has('vulture') && activity('day', hour) > 0.5 && !this.herds.some((H) => H.kind === 'vultures') && this.dist(c.x, c.z) > 32 && !this.seen(c.x, c.m.y || 2, c.z, 8) && this.awake() < L.max - 2) { this.make('vultures', c.x + 1.6, c.z + 1.2, hash(c.x, c.z), null, L); return; }
     // white egrets walk with grazing cattle
     if (can('egret')) for (const H of this.herds) if (H.kind === 'cattle' && H.state === 'calm' && !H.birds && H.d > 25 && (!H.shown || H.d > L.show * 0.7 || this.t < this.freshT)) { H.birds = true; const y = this.env.h(H.cx, H.cz); if (y === y && this.env.free(H.cx + 3, H.cz + 3, 0.3)) { const F = this.flock('egret', 'ground', H.cx + 3, y, H.cz + 3); F.host = H; return; } }
     if (can('parakeet') && land !== 'battlefield' && r() < 0.05) { const a = r() * TAU, d = r() < 0.5 ? 1 : -1, x = he.x + Math.sin(a) * 25 - Math.cos(a) * d * 130, z = he.z + Math.cos(a) * 25 + Math.sin(a) * d * 130, y = this.env.h(he.x, he.z); if (y === y && !this.seen(x, y + 16, z, 6)) { this.flock('parakeet', 'pass', x, y + 13 + r() * 5, z, Math.atan2(Math.cos(a) * d, -Math.sin(a) * d)); return; } }
@@ -438,9 +445,9 @@ export class Wild {
     if (m.dead) { want = m.clip || 'idle'; rate = 0; } else if (m.v > 0.12 && !m.flying) { const g = m.act === 'charge' && C.charge && m.v > 3 ? CHARGE(C) : gaitAt(m.G, m.v, m.clip); want = g.clip; rate = clamp(m.v / g.v, 0.35, 2); m.once = false; } else if (Math.abs(m.turn || 0) > 0.25 && !m.flying) { want = C.walk ? 'walk' : 'idle'; rate = 0.75; m.once = false; } else { const list = CLIPS[m.act] || CLIPS.idle; want = 'idle'; for (const c of list) if (C[c]) { want = c; break; } }
     if (!C[want]) want = C.idle ? 'idle' : Object.keys(C)[0];
     if (want !== m.clip || (m.once && m.onceOf !== m.act)) {
-      const a = C[m.clip], b = C[want]; m.from = m.clip || want; m.fromT = m.clipT || 0; m.fade = m.clip ? 1 : 0; const gait = a && b && a.speed > 0 && b.speed > 0; m.clipT = !b.loop ? 0 : gait ? ((m.clipT || 0) / a.dur) * b.dur : m.ph * b.dur; m.clip = want; m.fadeFor = m.v > 2 ? 0.16 : 0.34; m.onceOf = m.act;
+      const a = C[m.clip], b = C[want]; m.from = m.clip || want; m.fromT = m.clipT || 0; m.fade = m.clip ? 1 : 0; const gait = a && b && a.speed > 0 && b.speed > 0; m.clipT = !b.loop ? 0 : gait ? ((m.clipT || 0) / a.dur) * b.dur : m.ph * b.dur; m.clip = want; m.fadeFor = m.flying ? 0.12 : m.v > 2 ? 0.16 : 0.34; m.onceOf = m.act;
     }
-    const c = C[m.clip]; m.clipT += dt * rate; if (c.loop) m.clipT %= c.dur; else if (m.clipT >= c.dur) { m.clipT = c.dur; m.once = false; if (m.act === m.onceOf) m.act = 'idle'; }
+    const c = C[m.clip]; m.clipT += dt * rate; if (c.loop) m.clipT %= c.dur; else if (m.clipT >= c.dur) { m.clipT = c.dur; m.once = false; if (m.act === m.onceOf && !m.flying) m.act = 'idle'; }
     if (m.fade > 0) { m.fade = Math.max(0, m.fade - dt / m.fadeFor); const a = C[m.from]; m.fromT += dt * rate; if (a.loop) m.fromT %= a.dur; else m.fromT = Math.min(m.fromT, a.dur); }
   }
   pose(m, K) { K.pose(m.row, m.clip, m.clipT, m.from, m.fromT, smooth(m.fade)); }
@@ -450,7 +457,7 @@ export class Wild {
     const W = this, abs = (H) => ({ kind: H.kind, state: H.state, n: H.m.length, alive: H.alive(), d: Math.round(H.d ?? W.dist(H.cx, H.cz)), shown: H.shown, asleep: !!H.asleep, km: [+(H.cx / 1000).toFixed(4), +(-H.cz / 1000).toFixed(4)], m: H.m.map((m) => ({ id: m.id, clip: m.clip, act: m.act, v: +m.v.toFixed(2), d: +W.dist(m.x, m.z).toFixed(1), lod: m.was, dead: m.dead, hp: m.hp, y: m.y })) });
     return {
       on: (v = true) => { W.on = v; W.fresh(); return W.on; }, still: (v = true) => { W.still = v; }, blind: (v = true) => { W.blind = v; }, clear: () => { W.clear(); },
-      state: () => ({ on: W.on, off: W.off(), t: +W.t.toFixed(1), awake: W.awake(), shown: W.shown || 0, herds: W.herds.map(abs), flocks: W.flocks.map((F) => ({ kind: F.kind, how: F.how, n: F.b.length, d: Math.round(W.dist(F.x, F.z)), y: +F.y.toFixed(1) })), models: [...W.models].map(([id, K]) => ({ id, ready: K.ready && !!K.warm, bakeMs: +K.bakeMs.toFixed(1), tris: K.tris, failed: !!K.failed, now: K.counts.slice() })), species: Object.keys(SPECIES).filter((s) => W.has(s)), ms: +W.ms.toFixed(3), msMax: +(W.msMax || 0).toFixed(2), rays: W.env.rays, toast: W.lastToast || null, log: W.log.slice(), hero: { ...W.hero } }),
+      state: () => ({ on: W.on, off: W.off(), t: +W.t.toFixed(1), awake: W.awake(), shown: W.shown || 0, herds: W.herds.map(abs), flocks: W.flocks.map((F) => ({ kind: F.kind, how: F.how, n: F.b.length, d: Math.round(W.dist(F.x, F.z)), y: +F.y.toFixed(1) })), models: [...W.models].map(([id, K]) => ({ id, ready: K.ready && !!K.warm, bakeMs: +K.bakeMs.toFixed(1), tris: K.tris, failed: !!K.failed, now: K.counts.slice() })), species: Object.keys(SPECIES).filter((s) => W.has(s)), loaded: [...W.world.animals.src.keys()], ms: +W.ms.toFixed(3), msMax: +(W.msMax || 0).toFixed(2), rays: W.env.rays, toast: W.lastToast || null, log: W.log.slice(), hero: { ...W.hero } }),
       // a herd put down `d` metres off at `deg` from where he looks (0 ahead, 90 to his right), on the nearest good ground
       put: (kind, d = 25, deg = 0, ids = null) => { const a = W.state.camYaw - THREE.MathUtils.degToRad(deg); let spot = null; for (let k = 0; k < 60 && !spot; k++) { const b = a + (k % 2 ? 1 : -1) * Math.floor(k / 2) * 0.09, x = W.hero.x + Math.sin(b) * d, z = W.hero.z + Math.cos(b) * d; if (W.env.free(x, z, 1.2)) spot = [x, z]; } if (!spot) return null; const H = W.make(kind, spot[0], spot[1], 77 + W.herds.length, null, W.limits()); if (ids) { W.herds.pop(); const H2 = new Herd(kind, ids, spot[0], spot[1], 78, (id) => W.gaitsOf(id), W.env); H2.shown = false; H2.thinkT = 0; H2.acc = 0; H2.voiceT = 9; W.herds.push(H2); for (const id of new Set(ids)) W.model(id); H2.forced = true; return abs(H2); } H.forced = true; return abs(H); },
       birds: (kind, how = 'ground', d = 20, deg = 0, up = 0) => { const a = W.state.camYaw - THREE.MathUtils.degToRad(deg), x = W.hero.x + Math.sin(a) * d, z = W.hero.z + Math.cos(a) * d; const F = W.flock(kind, how, x, W.env.h(x, z) + up, z, a + 1.57); return { kind, how, n: F.b.length }; },

@@ -28,19 +28,19 @@ export const SPECIES = {
   goat: { r: 0.32, len: 0.55, hp: 25, dharma: -2, turn: 2.6, call: 'bleat', tint: 0.2 },
   horse: { r: 0.55, len: 1.2, hp: 80, dharma: -4, turn: 1.6, solid: true, call: 'snort', tint: 0.16 },
   donkey: { r: 0.42, len: 0.9, hp: 45, dharma: -2, turn: 1.9, solid: true, call: 'snort', tint: 0.12 },
-  chital: { r: 0.38, len: 0.7, hp: 30, dharma: -2, turn: 2.8, call: 'wild_alarm', tint: 0.1 },
-  chital_doe: { r: 0.34, len: 0.65, hp: 26, dharma: -2, turn: 3, call: 'wild_alarm', tint: 0.1 },
-  elephant: { r: 1.15, len: 2.0, hp: 1e9, dharma: 0, turn: 0.8, solid: true, tough: true, call: 'wild_trumpet', tint: 0.1 },
-  elephant_young: { r: 0.75, len: 1.3, hp: 1e9, dharma: 0, turn: 1.1, solid: true, tough: true, call: 'wild_trumpet', tint: 0.1 },
-  jackal: { r: 0.28, len: 0.45, hp: 22, dharma: -1, turn: 3.2, call: 'wild_howl', tint: 0.12 },
-  vulture: { r: 0.4, len: 0.45, hp: 12, dharma: -1, turn: 2.4, call: null, tint: 0.1 },
+  chital: { r: 0.32, len: 0.65, hp: 30, dharma: -2, turn: 2.8, call: 'wild_alarm', tint: 0.1 },
+  chital_doe: { r: 0.28, len: 0.56, hp: 26, dharma: -2, turn: 3, call: 'wild_alarm', tint: 0.1 },
+  elephant: { r: 0.92, len: 2.0, hp: 1e9, dharma: 0, turn: 0.8, solid: true, tough: true, call: 'wild_trumpet', tint: 0.1 },
+  elephant_young: { r: 0.58, len: 1.1, hp: 1e9, dharma: 0, turn: 1.1, solid: true, tough: true, call: 'wild_trumpet', tint: 0.1 },
+  jackal: { r: 0.24, len: 0.42, hp: 22, dharma: -1, turn: 3.2, call: 'wild_howl', tint: 0.12 },
+  vulture: { r: 0.3, len: 0.4, hp: 12, dharma: -1, turn: 2.4, call: null, tint: 0.1 },
   crow: { r: 0.18, len: 0.2, hp: 5, dharma: -1, turn: 4, call: 'crow', tint: 0.05 },
 };
 
 // what an animal does -> the first of these clips that its model has
 export const CLIPS = {
-  graze: ['graze', 'feed', 'peck', 'sniff', 'idle'], idle: ['idle'], walk: ['walk', 'hop', 'idle'], trot: ['trot', 'walk'], run: ['run', 'trot', 'walk'],
-  charge: ['charge', 'run', 'trot', 'walk'], trumpet: ['trumpet', 'idle'], howl: ['howl', 'idle'], sniff: ['sniff', 'graze', 'idle'], takeoff: ['takeoff', 'fly', 'idle'], fly: ['fly', 'flap', 'soar', 'glide', 'takeoff', 'idle'],
+  graze: ['graze', 'peck', 'sniff', 'idle'], idle: ['idle'], walk: ['walk', 'hop', 'idle'], trot: ['trot', 'walk'], run: ['run', 'trot', 'walk'],
+  charge: ['charge', 'run', 'trot', 'walk'], trumpet: ['trumpet', 'idle'], howl: ['howl', 'idle'], sniff: ['sniff', 'graze', 'idle'], takeoff: ['takeoff', 'fly', 'idle'], fly: ['fly', 'glide', 'idle'], glide: ['glide', 'fly', 'idle'],
 };
 
 // when a kind of animal is about, by the hour (doc 12 C13.1): [hour, share] points
@@ -79,7 +79,7 @@ export const HERDS = {
     notice: [10, 24, 36, 55], flee: [3, 9, 18, 30], noise: 50, safe: 70, town: 120, fire: 20, where: { farmland: 0.8, forest: 0.4, grassland: 3, scrub: 4, battlefield: 1, other: 1 },
   },
   deer: {
-    lead: 'chital', mix: [['chital_doe', 4, 9], ['chital', 1, 3]], n: [5, 9], space: 2.8, temper: 'shy', hours: 'dawn_dusk', cover: 3,
+    lead: 'chital', mix: [['chital_doe', 4, 9], ['chital', 0.6, 2]], n: [5, 9], space: 2.8, temper: 'shy', hours: 'dawn_dusk', cover: 3,
     notice: [14, 34, 48, 75], flee: [5, 18, 28, 46], noise: 70, safe: 95, town: 110, fire: 35, where: { farmland: 2.6, forest: 7, grassland: 3, scrub: 2, battlefield: 1, other: 2 },
   },
   elephants: {
@@ -171,10 +171,12 @@ export function musterOf(id, r, has, cap = 99) {
 // as fast; the feet keep to the ground (the clip's own speed / the animal's)
 export function gaits(clips) {
   const list = [];
-  for (const k of ['walk', 'trot', 'run']) if (clips[k] && clips[k].speed > 0) list.push({ clip: k, v: clips[k].speed });
+  for (const k of ['walk', 'hop', 'trot', 'run']) if (clips[k] && clips[k].speed > 0) list.push({ clip: k, v: clips[k].speed });
   if (!list.length) list.push({ clip: 'walk', v: 1 });
   const last = list[list.length - 1];
-  return { list, top: last.v * (last.clip === 'walk' ? 1.75 : last.clip === 'trot' ? 1.7 : 1.05), walk: list[0].v, jog: list.length > 1 ? list[1].v : list[0].v * 1.5 };
+  return { list, top: last.v * (last.clip === 'walk' ? 1.75 : last.clip === 'trot' ? 1.7 : last.clip === 'hop' ? 1.3 : 1.05),
+    // a bird: how fast it flies, and how long its spring into the air takes (it leaves the ground a quarter into the clip)
+    fly: (clips.fly && clips.fly.speed) || 9, up: (clips.takeoff && clips.takeoff.seconds) || 0.8, walk: list[0].v, jog: list.length > 1 ? list[1].v : list[0].v * 1.5 };
 }
 export function gaitAt(G, v, now = null) {
   let best = 0;
@@ -461,9 +463,9 @@ export class Herd {
   // a big bird (a model with wings): up and away over the trees
   fly(m, dt, wait, env) {
     if (wait) return;
-    m.air += dt; m.act = m.air < 0.8 ? 'takeoff' : 'fly';
+    m.air += dt; const up = m.G.up; m.act = m.air < up ? 'takeoff' : m.alt > 9 && Math.sin(m.air * 0.9 + m.ph * 6) > 0.2 ? 'glide' : 'fly'; if (m.air < up * 0.25) { m.v = 0; return; }
     const yw = Math.atan2(Math.cos(this.dir + (m.ph - 0.5) * 0.9), Math.sin(this.dir + (m.ph - 0.5) * 0.9)); m.yaw = wrap(m.yaw + clamp(wrap(yw - m.yaw), -2.6 * dt, 2.6 * dt));
-    m.v = Math.min(9 * m.pace, m.v + 7 * dt); m.x += Math.sin(m.yaw) * m.v * dt; m.z += Math.cos(m.yaw) * m.v * dt; m.alt += Math.min(4.2, m.air * 3.2) * dt;
+    m.v = Math.min(m.G.fly * m.pace, m.v + 8 * dt); m.x += Math.sin(m.yaw) * m.v * dt; m.z += Math.cos(m.yaw) * m.v * dt; m.alt += Math.min(4.2, 1 + m.air * 2.4) * (m.act === 'glide' ? 0.35 : 1) * dt;
     void env;
   }
   // hurt by the hero (points); returns 'dead', 'hurt' or 'angry'
