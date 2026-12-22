@@ -107,7 +107,8 @@ export class Acting {
       const a = n.act; a.t += dt;
       // what he does now
       const pf = this.performs.get(n.id) || (n.localId && this.performs.get(n.localId)) || (n.npcId && this.performs.get(n.npcId));
-      if (pf && !pf.loop && now > pf.until) this.performs.delete(n.id);
+      if (pf && !pf.loop && now > pf.until) { for (const k of [n.id, n.localId, n.npcId]) if (this.performs.get(k) === pf) this.performs.delete(k); }
+      a.pf = pf && (pf.loop || now <= pf.until) ? pf : null;
       const moving = n.speed > 0.05;
       let want = null, why = '';
       const L = this.line;
@@ -124,6 +125,8 @@ export class Acting {
         else if (d && d.ground) want = 'idle';
       }
       if (want !== a.id) this.begin(n, want, why);
+      // a speaker who kneels, sits or lies (a perform, his task, his part) gestures from there: the line's arms over it
+      a.over = L && L.n === n && why !== 'line' && ACTS[want] && ACTS[want].ground && ACTS[L.act] && !ACTS[L.act].ground && ACTS[L.act].pose ? L.act : null;
       // the people of a talk turn to the speaker (the speaker to the one he talks to)
       this.look(n, L, sp, hero, dt);
       this.pose(n, dt);
@@ -257,8 +260,14 @@ export class Acting {
   look(n, L, sp, hero, dt) {
     const a = n.act; const now = performance.now();
     let at = null;
-    const pf = this.performs.get(n.id);
-    if (pf && pf.target) { const t = pf.target === 'hero' || pf.target === 'player' ? hero : (this.g.npcByMission(pf.target) || {}).pos; if (t) at = t; }
+    const pf = a.pf;
+    if (pf && pf.target) {
+      let t = null;
+      if (pf.target === 'hero' || pf.target === 'player') t = hero;
+      else if (pf.target.startsWith('loc_')) { const km = this.g.location(pf.target); if (km) t = pf.at || (pf.at = this.g.kmToF0(km)); }
+      else t = (this.g.npcByMission(pf.target) || {}).pos;
+      if (t) at = t;
+    }
     if (!at && L && sp) {
       if (L.n === n) {
         // the speaker: at the one he speaks to (the next other speaker of the talk near him, else the player)
@@ -322,6 +331,7 @@ export class Acting {
     if (n.horse) p = p ? (p.legs ? p : { ...p, legs: MOVES.ride.legs }) : MOVES.ride;     // astride the horse whatever he does
     const blade = def.blade && a.props.R ? a.props.R.mesh : null;
     if (p) applyPose(rig, n.obj, p, { blade });
+    if (a.over) { const o = ACTS[a.over].pose; const q = o.keys ? track(o.keys, (a.t / o.period) % 1) : o; applyPose(rig, n.obj, { armR: q.armR, armL: q.armL }); }
     // things held upright: their up and forward in his frame
     if (def.orient) for (const k of ['R', 'L']) if (def.orient[k] && a.props[k]) this.orient(a.props[k].mesh, n.obj, def.orient[k], def.sway ? Math.sin((a.t / def.pose.period) * Math.PI * 2) * def.sway : 0);
     if (a.props.head) this.orient(a.props.head.mesh, n.obj, UPRIGHT, 0);

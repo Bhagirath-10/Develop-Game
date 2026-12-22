@@ -26,8 +26,8 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _d = new THREE.Vector3();
 const WALK = 1.3, RUN = 3.9;                 // m/s
 const WATER_Y = 0.65;                        // river surface (tile_build.py)
-const BRAVE = /arjuna|bhima|duryodhana|karna|yudhishthira|o_bahu|ekalavya|jayadratha|jarasandha|ghatotkacha|drona|kripa|guard|soldier|retainer/;
-const ELDER = /bhishma|vyasa|dhritarashtra|gandhari|kunti|o_armoury_master/;
+const BRAVE = /arjuna|bhima|duryodhana|karna|yudhishthira|o_bahu|ekalavya|jayadratha|jarasandha|ghatotkacha|drona|kripa|guard|soldier|retainer|chowki|smith/;
+const ELDER = /bhishma|vyasa|dhritarashtra|gandhari|kunti|o_armoury_master|priest/;
 // what a person does at each kind of place: how far from its middle he stands, and how long (s)
 const SPOT = {
   dodge: { r: 0, stay: [4, 8] },

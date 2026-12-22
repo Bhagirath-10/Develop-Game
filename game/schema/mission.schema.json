@@ -249,6 +249,10 @@
   },
 
   "$defs": {
+    "act": {
+      "description": "A scene act (preview/src/game/acting_rules.js ACT_IDS, C# PerformAction.Acts): a gesture, a way to stand, sit, kneel or lie, a trade, a bow or a weapon in hand.",
+      "enum": ["idle", "talk", "listen", "nod", "point", "beckon", "stop", "give", "receive", "namaste", "bow_head", "touch_feet", "bless", "vow", "wave", "cheer", "laugh", "weep", "mourn", "sad", "afraid", "cower", "flee", "angry", "stern", "proud", "urgent", "think", "embrace", "kneel", "sit", "lie", "sleep", "dead", "wounded", "bound", "pray", "pray_fire", "teach", "stately", "attend", "shoot_bow", "aim_bow", "hold_bow", "fight", "hold_weapon", "spear_guard", "hold_torch", "drum", "conch", "dance", "wrestle", "carry", "carry_pot", "hammer", "sweep", "draw_water", "sell", "herd", "wash", "row", "cook", "play", "read_scroll", "tend", "proclaim", "ride", "drive"]
+    },
     "mission_id": { "type": "string", "pattern": "^(ch(0[1-9]|1[0-8])|side|deed|prep|wan|job|act|re)_[a-z0-9_]+$" },
     "local_id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
     "payoff_id": { "type": "string", "pattern": "^po_[a-z0-9_]+$" },
@@ -426,7 +430,7 @@
       "additionalProperties": false,
       "properties": {
         "do": {
-          "enum": ["spawn_npc", "spawn_prop", "despawn", "set_flag", "add_counter", "give_item", "take_item", "add_nishka", "add_cattle", "add_dharma", "add_standing", "add_skill_xp", "add_xp", "play_cutscene", "play_dialogue", "set_kings_men", "set_time", "set_weather", "show_hint", "start_timer", "stop_timer", "set_blip", "remove_blip", "open_area", "unlock_mission", "send_message", "fade_out", "fade_in", "set_npc_task", "lock_area"]
+          "enum": ["spawn_npc", "spawn_prop", "despawn", "set_flag", "add_counter", "give_item", "take_item", "add_nishka", "add_cattle", "add_dharma", "add_standing", "add_skill_xp", "add_xp", "play_cutscene", "play_dialogue", "set_kings_men", "set_time", "set_weather", "show_hint", "start_timer", "stop_timer", "set_blip", "remove_blip", "open_area", "unlock_mission", "send_message", "fade_out", "fade_in", "set_npc_task", "lock_area", "perform"]
         },
         "id": { "type": "string", "description": "Entity id given to what is spawned, or the id of the thing the action works on." },
         "npc": { "$ref": "#/$defs/npc_id" },
@@ -446,7 +450,10 @@
         "hour": { "type": "number", "minimum": 0, "maximum": 24 },
         "text": { "$ref": "#/$defs/text" },
         "task": { "enum": ["idle", "stand_guard", "walk_to", "follow_player", "flee", "fight_player", "train_archery", "work", "sit", "pray_at_fire", "sleep"] },
-        "outfit": { "$ref": "#/$defs/outfit" }
+        "outfit": { "$ref": "#/$defs/outfit" },
+        "act": { "$ref": "#/$defs/act", "description": "perform: what the person does (a gesture, kneeling, the bow drawn, his trade ...)." },
+        "target": { "type": "string", "description": "perform: who he faces while he acts (an entity id, a roster id, or 'hero')." },
+        "loop": { "type": "boolean", "description": "perform: keep the act until another perform or the mission's end (the default when no seconds are given)." }
       }
     },
 
@@ -477,7 +484,7 @@
               "text": { "$ref": "#/$defs/text" },
               "audio": { "type": "string", "description": "Audio file id. Left out until the line is recorded." },
               "mood": { "enum": ["neutral", "calm", "angry", "afraid", "proud", "sad", "amused", "stern", "urgent"] },
-              "anim": { "type": "string" }
+              "anim": { "$ref": "#/$defs/act", "description": "The speaker's act for this line (else one is read from the line and its mood: preview/src/game/acting_rules.js)." }
             }
           }
         },

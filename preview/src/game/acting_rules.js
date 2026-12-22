@@ -14,7 +14,7 @@ export const ACT_IDS = [
   'idle', 'talk', 'listen', 'nod', 'point', 'beckon', 'stop', 'give', 'receive', 'namaste', 'bow_head', 'touch_feet', 'bless',
   'vow', 'wave', 'cheer', 'laugh', 'weep', 'mourn', 'sad', 'afraid', 'cower', 'flee', 'angry', 'stern', 'proud', 'urgent', 'think',
   'embrace', 'kneel', 'sit', 'lie', 'sleep', 'dead', 'wounded', 'bound', 'pray', 'pray_fire', 'teach', 'stately', 'attend',
-  'shoot_bow', 'hold_bow', 'fight', 'hold_weapon', 'spear_guard', 'hold_torch', 'drum', 'conch', 'dance', 'wrestle', 'carry',
+  'shoot_bow', 'aim_bow', 'hold_bow', 'fight', 'hold_weapon', 'spear_guard', 'hold_torch', 'drum', 'conch', 'dance', 'wrestle', 'carry',
   'carry_pot', 'hammer', 'sweep', 'draw_water', 'sell', 'herd', 'wash', 'row', 'cook', 'play', 'read_scroll', 'tend', 'proclaim',
   'ride', 'drive',
 ];
@@ -68,16 +68,19 @@ const ROLES = [
   [/archer|archers|bowman|levy_archer|hunter|nishada_tracker|forest_tracker/, { act: 'hold_bow', L: 'bow' }],
   [/torch/, { act: 'hold_torch', R: 'torch' }],
   [/watchman/, { act: 'idle' }],
-  [/guard|sentry|(^|_)watch(_|$)|doorkeeper|gatekeeper|keykeeper|jailer|picket|pickets/, { act: 'spear_guard', R: 'spear' }],
+  [/guard|spearman|sentry|(^|_)watch(_|$)|doorkeeper|gatekeeper|keykeeper|jailer|picket|pickets/, { act: 'spear_guard', R: 'spear' }],
   [/warrior_prince|prince_war|warrior_young|young_warrior|prince_young/, { act: 'stately' }],
   [/axes/, { act: 'hold_weapon', R: 'mace' }],
   [/shield_wall/, { act: 'hold_weapon', R: 'spear', L: 'shield' }],
-  [/soldier|warrior|footmen|padati|(^|_)host(_|$)|_foot_|raider|bandit|robber|mugger|deserter|swordsman|stragglers|retainer_x|kshatriya|band_x/, { act: 'hold_weapon', R: 'sword' }],
-  [/(^|_)king|prince|queen|princess|noble|minister|chamberlain/, { act: 'stately' }],
+  [/soldier|captain|warrior|footmen|padati|(^|_)host(_|$)|_foot_|raider|bandit|robber|mugger|deserter|swordsman|stragglers|retainer_x|kshatriya|band_x/, { act: 'hold_weapon', R: 'sword' }],
+  [/arena_master/, { act: 'proclaim' }],
+  [/brihannala/, { act: 'teach' }],
+  [/(^|_)(kanka|sairandhri|suta|sutas)(_|$)/, { act: 'attend' }],
+  [/(^|_)king|prince|queen|princess|noble|minister|chamberlain|royal|(^|_)(karna|krishna|balarama|bhishma|arjuna|bhima|ballava|granthika|tantipala)(_|$)|exile|gandharva|_chief|_lord(_|$)|(^|_)rakshasa/, { act: 'stately' }],
   [/smith|wheelwright|builder|carpenter|artisan|apprentice/, { act: 'hammer', R: 'hammer', front: 'anvil' }],
   [/potter/, { act: 'cook', front: 'pots' }],
   [/farmer|farm_family|ploughman/, { act: 'herd', R: 'staff' }],
-  [/herdsman|cowherd|shepherd|herder|(^|_)gopa|abhira|drovers/, { act: 'herd', R: 'staff' }],
+  [/herdsman|cowherd|shepherd|herder|(^|_)gopa|abhira|drovers|(^|_)carter(_|$)|stable_master|horse_master/, { act: 'herd', R: 'staff' }],
   [/water_carrier|water_bearer/, { act: 'carry_pot', head: 'pot' }],
   [/washerwom/, { act: 'wash', R: 'cloth' }],
   [/boatman|ferryman|navika|fisherman|(^|_)fisher/, { act: 'row', R: 'pole' }],
@@ -96,7 +99,7 @@ const cache = new Map();
 export function roleOf(model, localId, npcId) {
   const key = `${model || ''}|${localId || ''}|${npcId || ''}`;
   let r = cache.get(key); if (r) return r;
-  const m = String(model || '').toLowerCase(), s = `${m} ${localId || ''} ${String(npcId || '').replace(/^npc_/, '')}`.toLowerCase();
+  const m = String(model || '').toLowerCase(), s = `${m}_${localId || ''}_${String(npcId || '').replace(/^npc_/, '')}`.toLowerCase();
   r = { act: 'idle', mount: null, animal: null, stand: null, child: false, noModel: false, props: {} };
   // an animal: the spawn's model says it (its ids may name a person who keeps it: "karna_spare_horse")
   if (!PERSON.test(m)) for (const [re, a] of ANIMALS) if (re.test(m)) { r.animal = a.animal; r.stand = a.stand || null; r.act = 'idle'; break; }

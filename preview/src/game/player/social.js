@@ -14,8 +14,8 @@ import { aw } from '../../ui/access_words.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const _a = new THREE.Vector3();
-const ELDER = /drona|kripa|bhishma|vyasa|dhritarashtra|gandhari|kunti|o_armoury_master/;
-const WARRIOR = /arjuna|bhima|duryodhana|karna|yudhishthira|o_bahu|ekalavya|jayadratha|jarasandha|ghatotkacha|guard|soldier|retainer|scout|bandit/;
+const ELDER = /drona|kripa|bhishma|vyasa|dhritarashtra|gandhari|kunti|o_armoury_master|priest/;
+const WARRIOR = /arjuna|bhima|duryodhana|karna|yudhishthira|o_bahu|ekalavya|jayadratha|jarasandha|ghatotkacha|guard|soldier|retainer|scout|bandit|chowki|smith/;
 const DAY_S = 24 * 60;                        // a game day of the preview's daily limits (real seconds)
 
 // objective types (besides talk_to) whose target the hero talks to with E: the mission's interact, not the talk menu

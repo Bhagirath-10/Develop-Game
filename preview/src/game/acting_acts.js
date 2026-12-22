@@ -73,6 +73,7 @@ export const ACTS = {
   stately: { pose: { ...BEHIND, spine: [0, -0.05, 0] } },
   attend: { pose: FOLDED, head: 0.12 },
   shoot_bow: { cycle: [['bow_draw', 1.1], ['bow_hold', 1.3], ['bow_release', 0.7], [null, 2.2]], props: { L: 'bow' }, orient: { L: [[0, 1, 0.05], [0, 0, 1]] } },
+  aim_bow: { clip: 'bow_hold', props: { L: 'bow' }, orient: { L: [[0, 1, 0.05], [0, 0, 1]] } },
   hold_bow: { pose: { armL: A([-0.3, -0.85, 0.4], [0.05, -0.3, 0.95], 0.8) }, props: { L: 'bow' }, orient: { L: [[0.05, 1, 0.1], [0, 0, 1]] }, walk: true },
   fight: { pose: MOVES.readyBlade, props: { R: 'sword' }, blade: true, walk: true },
   hold_weapon: { pose: { armR: A([0.2, -0.9, 0.3], [0.1, -0.5, 0.85], 0.7), blade: [0.1, -0.35, 0.95, 1] }, props: { R: 'sword' }, blade: true, walk: true },
