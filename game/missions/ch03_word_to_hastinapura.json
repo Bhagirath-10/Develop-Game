@@ -9,8 +9,8 @@
   },
   "summary": {
     "key": "m.ch03_word_to_hastinapura.summary",
-    "en": "Watch Drona take his fee and give half of it back. Then carry Kripa's spoken message to the herald at the palace gate of Hastinapura, faster than Ashu, who carries a different story for Shakuni.",
-    "hi": "द्रोण को अपनी दक्षिणा लेते और उसका आधा लौटाते देखो। फिर कृप का मौखिक संदेश हस्तिनापुर के राजद्वार के घोषक तक पहुँचाओ, आशु से तेज़, जो शकुनि के लिए दूसरी कहानी ले जा रहा है।"
+    "en": "Drona gives back half of his fee. Carry the news to Hastinapura, faster than Ashu.",
+    "hi": "द्रोण अपनी दक्षिणा का आधा लौटाते हैं। यह समाचार आशु से पहले हस्तिनापुर पहुँचाइए।"
   },
   "chapter": 3,
   "kingdom": "kuru",
@@ -158,8 +158,8 @@
           "type": "recite",
           "hud": {
             "key": "m.ch03_word_to_hastinapura.o.learn",
-            "en": "Listen, then say Kripa's message back to him.",
-            "hi": "सुनो, फिर कृप को उनका संदेश दोहराकर सुनाओ।"
+            "en": "Listen, then say the message back",
+            "hi": "सुनिए, फिर संदेश दोहराइए"
           },
           "target": "npc_kripa",
           "minigame": "recite_message",
@@ -201,13 +201,14 @@
           "type": "race",
           "hud": {
             "key": "m.ch03_word_to_hastinapura.o.to_relay",
-            "en": "Race Ashu to the courier relay of the Doab and change horses there.",
-            "hi": "आशु से दौड़ लगाकर दोआब के दूत-पड़ाव तक पहुँचो और वहाँ घोड़े बदलो।"
+            "en": "Beat Ashu to the relay",
+            "hi": "आशु से पहले दूत-पड़ाव पहुँचिए"
           },
           "target": "npc_o_ashu",
           "location": "loc_doab_relay",
           "radius_m": 12,
           "params": {
+            "cut_to_m": 900,
             "vehicle": "obj_bhanu_chariot",
             "rival_rams": true
           }
@@ -222,8 +223,8 @@
           },
           "reason": {
             "key": "m.ch03_word_to_hastinapura.f.wrecked",
-            "en": "Ashu forced you off the road. The chariot is wrecked.",
-            "hi": "आशु ने तुम्हें सड़क से धकेल दिया। रथ टूट गया।"
+            "en": "Ashu forced you off the road.",
+            "hi": "आशु ने आपको सड़क से धकेल दिया।"
           }
         }
       ],
@@ -263,6 +264,29 @@
           }
         }
       ],
+      "next": [ { "if": { "type": "flag", "flag": "ch03.word_sold", "equals": true }, "goto": "race_home" }, { "goto": "road_block" } ]
+    },
+    {
+      "id": "road_block",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "blocker_1", "npc": "npc_x_rider_whip", "model": "gandhara", "location": "loc_doab_road_bend" },
+        { "do": "spawn_npc", "id": "blocker_2", "npc": "npc_x_rider_lance", "model": "gandhara", "location": "loc_doab_road_bend" },
+        { "do": "set_npc_task", "id": "blocker_1", "task": "fight_player" },
+        { "do": "set_npc_task", "id": "blocker_2", "task": "fight_player" },
+        { "do": "play_dialogue", "conversation": "c_block" },
+        { "do": "start_timer", "timer": "block_fast", "seconds": 50 }
+      ],
+      "objectives": [
+        {
+          "id": "clear_block",
+          "type": "defeat",
+          "hud": { "key": "m.ch03h.o.block", "en": "Shakuni's riders! Clear the road (2)", "hi": "शकुनि के सवार! रास्ता साफ़ कीजिए (2)" },
+          "target": "obj_blocker",
+          "count": 2
+        }
+      ],
+      "on_exit": [ { "do": "stop_timer", "timer": "block_fast" } ],
       "next": "race_home"
     },
     {
@@ -287,6 +311,7 @@
           "location": "loc_hastinapura_palace_gate",
           "radius_m": 8,
           "params": {
+            "cut_to_m": 900,
             "vehicle": "obj_bhanu_chariot",
             "ford": "loc_hastina_ferry",
             "win_flag": "ch03.ashu_beaten_home"
@@ -313,8 +338,8 @@
           "type": "recite",
           "hud": {
             "key": "m.ch03_word_to_hastinapura.o.recite",
-            "en": "Say the message to the herald, word for word.",
-            "hi": "घोषक को संदेश शब्दशः सुनाओ।"
+            "en": "Say the message to the herald",
+            "hi": "घोषक को संदेश सुनाइए"
           },
           "target": "npc_s_herald",
           "minigame": "recite_message",
@@ -345,8 +370,8 @@
       },
       "reason": {
         "key": "m.ch03_word_to_hastinapura.f.forgot",
-        "en": "You forgot the message. A suta who forgets is no suta.",
-        "hi": "तुम संदेश भूल गए। जो सूत भूल जाए, वह सूत नहीं।"
+        "en": "You forgot the message.",
+        "hi": "आप संदेश भूल गए।"
       }
     },
     {
@@ -371,8 +396,17 @@
           "mood": "calm",
           "text": {
             "key": "d.ch03_word_to_hastinapura.c_fee_paid.1",
-            "en": "Drupada. Do you know me? You said a king cannot be the friend of a man without a kingdom.",
-            "hi": "द्रुपद। मुझे पहचानते हो? तुमने कहा था, राजा उसका मित्र नहीं हो सकता जिसके पास राज्य न हो।"
+            "en": "Drupada. Do you know me?",
+            "hi": "द्रुपद। मुझे पहचानते हो?"
+          }
+        },
+        {
+          "speaker": "npc_drona",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch03_word_to_hastinapura.c_fee_paid.1b",
+            "en": "You said: no king is the friend of a man without a kingdom.",
+            "hi": "तुमने कहा था, राजा उसका मित्र नहीं हो सकता जिसके पास राज्य न हो।"
           }
         },
         {
@@ -380,8 +414,17 @@
           "mood": "calm",
           "text": {
             "key": "d.ch03_word_to_hastinapura.c_fee_paid.2",
-            "en": "Now your kingdom is mine. But I do not want your life. I want what you once promised me: friendship, and half.",
-            "hi": "अब तुम्हारा राज्य मेरा है। पर मुझे तुम्हारे प्राण नहीं चाहिए। मुझे वही चाहिए जिसका तुमने कभी वचन दिया था: मित्रता, और आधा।"
+            "en": "Now your kingdom is mine. But I do not want your life.",
+            "hi": "अब तुम्हारा राज्य मेरा है। पर मुझे तुम्हारे प्राण नहीं चाहिए।"
+          }
+        },
+        {
+          "speaker": "npc_drona",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch03_word_to_hastinapura.c_fee_paid.2b",
+            "en": "I want what you once promised me: friendship, and half.",
+            "hi": "मुझे वही चाहिए जिसका तुमने कभी वचन दिया था: मित्रता, और आधा।"
           }
         },
         {
@@ -389,8 +432,17 @@
           "mood": "stern",
           "text": {
             "key": "d.ch03_word_to_hastinapura.c_fee_paid.3",
-            "en": "I keep the land north of the Ganga. You rule the south. Now we are equals, and equals can be friends.",
-            "hi": "गंगा के उत्तर की भूमि मैं रखूँगा। दक्षिण पर तुम राज करो। अब हम बराबर हैं, और बराबर वाले मित्र हो सकते हैं।"
+            "en": "I keep the land north of the Ganga. You rule the south.",
+            "hi": "गंगा के उत्तर की भूमि मैं रखूँगा। दक्षिण पर तुम राज करो।"
+          }
+        },
+        {
+          "speaker": "npc_drona",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch03_word_to_hastinapura.c_fee_paid.3b",
+            "en": "Now we are equals, and equals can be friends.",
+            "hi": "अब हम बराबर हैं, और बराबर वाले मित्र हो सकते हैं।"
           }
         },
         {
@@ -407,8 +459,17 @@
           "mood": "sad",
           "text": {
             "key": "d.ch03_word_to_hastinapura.c_fee_paid.5",
-            "en": "Arjuna took him, and the song will be Arjuna's. Remember that we went in first, Bhanu, even if no one sings it.",
-            "hi": "उसे अर्जुन ने पकड़ा, और गीत भी अर्जुन का ही होगा। याद रखना कि पहले हम भीतर गए थे, भानु, चाहे कोई न गाए।"
+            "en": "Arjuna took him, and the song will be Arjuna's.",
+            "hi": "उसे अर्जुन ने पकड़ा, और गीत भी अर्जुन का ही होगा।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch03_word_to_hastinapura.c_fee_paid.5b",
+            "en": "Remember that we went in first, Bhanu, even if no one sings it.",
+            "hi": "याद रखना कि पहले हम भीतर गए थे, भानु, चाहे कोई न गाए।"
           }
         },
         {
@@ -425,8 +486,17 @@
           "mood": "neutral",
           "text": {
             "key": "d.ch03_word_to_hastinapura.c_fee_paid.7",
-            "en": "Suta! You, the driver of Anga. They tell me you have the fastest pair in the camp. Come here.",
-            "hi": "सूत! तुम, अंग के सारथी। सुना है छावनी की सबसे तेज़ जोड़ी तुम्हारे पास है। इधर आओ।"
+            "en": "Suta! You, the driver of Anga.",
+            "hi": "सूत! तुम, अंग के सारथी।"
+          }
+        },
+        {
+          "speaker": "npc_kripa",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch03_word_to_hastinapura.c_fee_paid.7b",
+            "en": "They tell me you have the fastest pair in the camp. Come here.",
+            "hi": "सुना है छावनी की सबसे तेज़ जोड़ी तुम्हारे पास है। इधर आओ।"
           }
         }
       ]
@@ -441,8 +511,17 @@
           "mood": "stern",
           "text": {
             "key": "d.ch03_word_to_hastinapura.c_message.1",
-            "en": "Carry this to Hastinapura, to the herald at the palace gate. Say it as I say it.",
-            "hi": "यह हस्तिनापुर ले जाओ, राजद्वार के घोषक तक। जैसा मैं कहूँ, वैसा ही कहना।"
+            "en": "Carry this to Hastinapura, to the herald at the palace gate.",
+            "hi": "यह हस्तिनापुर ले जाओ, राजद्वार के घोषक तक।"
+          }
+        },
+        {
+          "speaker": "npc_kripa",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch03_word_to_hastinapura.c_message.1b",
+            "en": "Say it as I say it.",
+            "hi": "जैसा मैं कहूँ, वैसा ही कहना।"
           }
         },
         {
@@ -450,8 +529,26 @@
           "mood": "calm",
           "text": {
             "key": "d.ch03_word_to_hastinapura.c_message.2",
-            "en": "Drupada is taken alive. The teacher's fee is paid. The land north of the Ganga is Drona's. The princes come home in ten days.",
-            "hi": "द्रुपद जीवित पकड़ा गया। गुरुदक्षिणा चुका दी गई। गंगा के उत्तर की भूमि द्रोण की है। राजकुमार दस दिन में लौटेंगे।"
+            "en": "Drupada is taken alive. The teacher's fee is paid.",
+            "hi": "द्रुपद जीवित पकड़ा गया। गुरुदक्षिणा चुका दी गई।"
+          }
+        },
+        {
+          "speaker": "npc_kripa",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch03_word_to_hastinapura.c_message.2b",
+            "en": "The land north of the Ganga is Drona's.",
+            "hi": "गंगा के उत्तर की भूमि द्रोण की है।"
+          }
+        },
+        {
+          "speaker": "npc_kripa",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch03_word_to_hastinapura.c_message.2c",
+            "en": "The princes come home in ten days.",
+            "hi": "राजकुमार दस दिन में लौटेंगे।"
           }
         },
         {
@@ -483,8 +580,26 @@
           "mood": "calm",
           "text": {
             "key": "d.ch03_word_to_hastinapura.c_trade.2",
-            "en": "Your message says the princes come home. Mine says the sons of Dhritarashtra broke the gate, and the sons of Pandu only walked in after.",
-            "hi": "तुम्हारा संदेश कहता है राजकुमार लौट रहे हैं। मेरा कहता है धृतराष्ट्र के पुत्रों ने द्वार तोड़ा, और पांडु के पुत्र बाद में बस भीतर चले आए।"
+            "en": "Your message says the princes come home.",
+            "hi": "तुम्हारा संदेश कहता है राजकुमार लौट रहे हैं।"
+          }
+        },
+        {
+          "speaker": "npc_o_ashu",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch03_word_to_hastinapura.c_trade.2b",
+            "en": "Mine says the sons of Dhritarashtra broke the gate.",
+            "hi": "मेरा कहता है धृतराष्ट्र के पुत्रों ने द्वार तोड़ा।"
+          }
+        },
+        {
+          "speaker": "npc_o_ashu",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch03_word_to_hastinapura.c_trade.2c",
+            "en": "The sons of Pandu only walked in after.",
+            "hi": "पांडु के पुत्र बाद में बस भीतर चले आए।"
           }
         },
         {
@@ -492,8 +607,17 @@
           "mood": "amused",
           "text": {
             "key": "d.ch03_word_to_hastinapura.c_trade.3",
-            "en": "Say it my way, and Shakuni of Gandhara remembers you. Four nishka now, more later.",
-            "hi": "मेरे ढंग से कहो, और गांधार के शकुनि तुम्हें याद रखेंगे। अभी चार निष्क, बाद में और।"
+            "en": "Say it my way, and Shakuni of Gandhara remembers you.",
+            "hi": "मेरे ढंग से कहो, और गांधार के शकुनि तुम्हें याद रखेंगे।"
+          }
+        },
+        {
+          "speaker": "npc_o_ashu",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch03_word_to_hastinapura.c_trade.3b",
+            "en": "Four nishka now, more later.",
+            "hi": "अभी चार निष्क, बाद में और।"
           }
         },
         {
@@ -588,8 +712,17 @@
           "mood": "proud",
           "text": {
             "key": "d.ch03_word_to_hastinapura.c_herald.1",
-            "en": "Hear, people of Hastinapura! Drupada of Panchala is taken! The teacher's fee is paid!",
-            "hi": "सुनो, हस्तिनापुर के लोगो! पांचाल के द्रुपद पकड़े गए! गुरुदक्षिणा चुका दी गई!"
+            "en": "Hear, people of Hastinapura! Drupada of Panchala is taken!",
+            "hi": "सुनो, हस्तिनापुर के लोगो! पांचाल के द्रुपद पकड़े गए!"
+          }
+        },
+        {
+          "speaker": "npc_s_herald",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch03_word_to_hastinapura.c_herald.1b",
+            "en": "The teacher's fee is paid!",
+            "hi": "गुरुदक्षिणा चुका दी गई!"
           }
         },
         {
@@ -609,6 +742,22 @@
             "en": "In ten days! Sweep the roads for them!",
             "hi": "दस दिन में! उनके लिए रास्ते बुहारो!"
           }
+        }
+      ]
+    },
+    {
+      "id": "c_block",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_rider_whip",
+          "mood": "stern",
+          "text": { "key": "d.ch03h.block.1", "en": "The road is closed, driver. Ashu goes first.", "hi": "रास्ता बंद है, सारथी। आशु पहले जाएगा।" }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "angry",
+          "text": { "key": "d.ch03h.block.2", "en": "The king's road closed by Gandhara? Move.", "hi": "गान्धार राजा की सड़क बंद करेगा? हटो।" }
         }
       ]
     }
@@ -643,6 +792,14 @@
         "type": "flag",
         "flag": "ch03.ashu_beaten_home",
         "equals": true
+      }
+    },
+    {
+      "id": "quick_block",
+      "text": { "key": "m.ch03h.medal.block", "en": "Clear the road in 50 seconds", "hi": "50 सेकंड में रास्ता साफ़ करो" },
+      "check": {
+        "type": "all",
+        "of": [ { "type": "objective_done", "objective": "clear_block" }, { "type": "not", "of": [ { "type": "timer_expired", "timer": "block_fast" } ] } ]
       }
     }
   ],
@@ -682,8 +839,8 @@
           "do": "send_message",
           "text": {
             "key": "m.ch03_word_to_hastinapura.msg.sold",
-            "en": "A runner from Kripa: the teacher heard two stories in the market. He asks which one a suta of Anga carried.",
-            "hi": "कृप का एक धावक: गुरु ने बाज़ार में दो कहानियाँ सुनीं। वे पूछते हैं कि अंग के सूत ने कौन-सी कहानी पहुँचाई।"
+            "en": "The teacher asks: which of the two stories did you carry?",
+            "hi": "गुरु पूछते हैं: दोनों में से कौन-सी कहानी आपने पहुँचाई?"
           }
         }
       ]

@@ -1,0 +1,27 @@
+{
+ "preview_run": "51016396781",
+ "tests": [
+  {
+   "name": "medals",
+   "file": "test_medals.mjs",
+   "env": {}
+  },
+  {
+   "name": "patra",
+   "file": "test_patra.mjs",
+   "env": {}
+  },
+  {
+   "name": "moves",
+   "file": "test_moves.mjs",
+   "env": {}
+  },
+  {
+   "name": "multi-move-bout",
+   "file": "test_multi.mjs",
+   "env": {
+    "MULTI_PARTS": "move,bout"
+   }
+  }
+ ]
+}

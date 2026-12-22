@@ -9,8 +9,8 @@
   },
   "summary": {
     "key": "m.side_act_chariot_race.summary",
-    "en": "Three laps of the arena road against Ashu and four other drivers. Round the turning post on the inside, mind your wheels, and do not flog the horses to death for a prize of three nishka.",
-    "hi": "आशु और चार और सारथियों के ख़िलाफ़ रंगभूमि मार्ग के तीन चक्कर। मोड़ के खंभे को भीतर से घेरो, अपने पहियों का ध्यान रखो, और तीन निष्क के इनाम के लिए घोड़ों को मार-मारकर अधमरा मत करो।"
+    "en": "Three laps against Ashu and four others. Keep inside the post, and spare the horses.",
+    "hi": "आशु और चार सारथियों से तीन चक्कर की दौड़। खंभे को भीतर से घेरो, घोड़ों पर दया रखो।"
   },
   "kingdom": "city",
   "tags": [
@@ -71,7 +71,9 @@
     "skip_after_fails": 0,
     "on_death": "wake_at_healer"
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "entry",
   "stages": [
     {
@@ -140,12 +142,12 @@
           "type": "minigame",
           "hud": {
             "key": "m.side_act_chariot_race.o.check",
-            "en": "Check your wheels and pins before the drum.",
-            "hi": "ढोल से पहले अपने पहिए और कीलें जाँचो।"
+            "en": "Someone touched your wheel. Check the pins.",
+            "hi": "किसी ने तुम्हारे पहिए को छेड़ा है। कीलें जाँचो।"
           },
           "target": "obj_race_chariot",
           "minigame": "wheel_fitting",
-          "optional": true,
+          "optional": false,
           "params": {
             "variant": "pre_race_check",
             "pin_check_flag": "act.race.pins_checked"
@@ -169,7 +171,13 @@
           "conversation": "c_drum"
         }
       ],
-      "next": "race"
+      "next": "race",
+      "on_enter": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_tamper"
+        }
+      ]
     },
     {
       "id": "race",
@@ -216,6 +224,82 @@
             "en": "Your wheel came off at the post. You are out of the race.",
             "hi": "खंभे पर तुम्हारा पहिया निकल गया। तुम दौड़ से बाहर हो।"
           }
+        }
+      ],
+      "next": "grooms"
+    },
+    {
+      "id": "grooms",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "groom_1",
+          "npc": "npc_x_gandhara_groom",
+          "model": "groom",
+          "location": "loc_arena_road_start"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "groom_2",
+          "npc": "npc_x_gandhara_groom",
+          "model": "groom",
+          "location": "loc_arena_road_start"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "groom_1",
+          "task": "fight_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "groom_2",
+          "task": "fight_player"
+        },
+        {
+          "do": "start_timer",
+          "timer": "grooms_fast",
+          "seconds": 45
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_grooms"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "beat_grooms",
+          "type": "defeat",
+          "target": "npc_x_gandhara_groom",
+          "count": 2,
+          "hud": {
+            "key": "m.side_act_chariot_race.o.beat_grooms",
+            "en": "Ashu's grooms want your purse. Put them down.",
+            "hi": "आशु के साईस तुम्हारी थैली चाहते हैं। उन्हें गिराओ।"
+          },
+          "params": {
+            "nonlethal": true
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "groom_dead",
+          "when": {
+            "type": "npc_dead",
+            "npc": "npc_x_gandhara_groom"
+          },
+          "reason": {
+            "key": "m.side_act_chariot_race.f.groom_dead",
+            "en": "A groom is dead. No prize for blood.",
+            "hi": "एक साईस मारा गया। रक्त का कोई पुरस्कार नहीं।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "grooms_fast"
         }
       ],
       "next": "results"
@@ -289,8 +373,8 @@
           "mood": "amused",
           "text": {
             "key": "d.side_act_chariot_race.c_entry.2",
-            "en": "Bhanu. I hoped you would come. I need someone to look at from in front.",
-            "hi": "भानु। मुझे उम्मीद थी तुम आओगे। मुझे आगे से पीछे देखने के लिए कोई चाहिए।"
+            "en": "Bhanu. I hoped you would come. Someone has to eat my dust.",
+            "hi": "भानु। मुझे आशा थी तुम आओगे। मेरी धूल खाने वाला भी तो कोई चाहिए।"
           }
         },
         {
@@ -307,8 +391,8 @@
           "mood": "stern",
           "text": {
             "key": "d.side_act_chariot_race.c_entry.4",
-            "en": "Last time the post was kind to you. Today I drive the greys of Gandhara.",
-            "hi": "पिछली बार खंभा तुम पर मेहरबान था। आज मैं गांधार के सलेटी घोड़े हाँक रहा हूँ।"
+            "en": "The post was kind to you once. Today I drive Gandhara's greys.",
+            "hi": "पिछली बार खंभे ने तुम्हें बचा लिया। आज मैं गांधार के सलेटी घोड़े हाँक रहा हूँ।"
           }
         },
         {
@@ -316,8 +400,8 @@
           "mood": "amused",
           "text": {
             "key": "d.side_act_chariot_race.c_entry.5",
-            "en": "Then I will wave to them as I pass.",
-            "hi": "तब मैं गुज़रते हुए उन्हें हाथ हिलाऊँगा।"
+            "en": "Then I will greet them as I pass.",
+            "hi": "तब आगे निकलते हुए मैं उन्हें प्रणाम कर लूँगा।"
           }
         },
         {
@@ -405,8 +489,8 @@
           "mood": "proud",
           "text": {
             "key": "d.side_act_chariot_race.c_results.1",
-            "en": "The road is run! The crowd has seen a race!",
-            "hi": "सड़क दौड़ ली गई! भीड़ ने एक दौड़ देखी!"
+            "en": "The race is run! Hastinapura will talk of it tonight!",
+            "hi": "दौड़ पूरी हुई! आज रात हस्तिनापुर इसी की बात करेगा!"
           }
         },
         {
@@ -414,8 +498,8 @@
           "mood": "calm",
           "text": {
             "key": "d.side_act_chariot_race.c_results.2",
-            "en": "Prizes for the first; for the others, the dust and the next time.",
-            "hi": "पहले के लिए इनाम; बाक़ियों के लिए धूल और अगली बार।"
+            "en": "Gold for the first. For the rest, dust and another day.",
+            "hi": "जो पहला आया, उसे सोना। बाकियों को धूल, और फिर कोई दिन।"
           }
         },
         {
@@ -425,6 +509,38 @@
             "key": "d.side_act_chariot_race.c_results.3",
             "en": "Next time, suta.",
             "hi": "अगली बार, सूत।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_tamper",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_o_arena_master",
+          "mood": "afraid",
+          "text": {
+            "key": "d.side_act_chariot_race.c_tamper.1",
+            "en": "A Gandhara groom was bent over your wheel. Look before the drum.",
+            "hi": "एक गांधार साईस तुम्हारे पहिए पर झुका था। ढोल से पहले देख लो।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_grooms",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_x_gandhara_groom",
+          "mood": "angry",
+          "text": {
+            "key": "d.side_act_chariot_race.c_grooms.1",
+            "en": "Ashu says the prize was his. Hand it over.",
+            "hi": "आशु कहता है पुरस्कार उसका था। दे दो।"
           }
         }
       ]
@@ -489,13 +605,31 @@
           }
         ]
       }
+    },
+    {
+      "id": "grooms_fast",
+      "text": {
+        "key": "m.side_act_chariot_race.medal.grooms_fast",
+        "en": "Put Ashu's grooms down within 45 seconds.",
+        "hi": "आशु के साईसों को 45 सेकंड में गिराओ।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "timer_expired",
+            "timer": "grooms_fast"
+          }
+        ]
+      }
     }
   ],
   "rewards": {
-    "xp": 40,
+    "xp": 60,
     "skill_xp": {
       "ratha": 35,
-      "ashva": 10
+      "ashva": 10,
+      "malla": 10
     }
   },
   "outcomes": [
@@ -548,6 +682,17 @@
     {
       "kind": "design",
       "note": "Places: loc_arena_road_start, loc_arena_road_post, loc_arena_road_stand = start line, turning post and stand on poi arena_road (Hastinapura), as used in ch02_race_for_anga."
+    },
+    {
+      "kind": "design",
+      "note": "Wave 8 twist: the wheel tampered before the drum (the pin check is required) and Ashu's grooms jump the winner."
     }
-  ]
+  ],
+  "fail_tips": {
+    "groom_dead": {
+      "key": "m.side_act_chariot_race.tip.groom_dead",
+      "en": "Fists only after the race.",
+      "hi": "दौड़ के बाद केवल मुक्के।"
+    }
+  }
 }
