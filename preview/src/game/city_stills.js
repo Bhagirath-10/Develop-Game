@@ -188,7 +188,7 @@ class Bones {
 const HALF = (x) => THREE.DataUtils.toHalfFloat(x);
 export class Stills {
   // people, things: how many at most, vmax, tmax: corners of the largest; material: the far bodies' own (people.js farBody)
-  constructor({ people = 96, things = 80, vmax = 1500, tmax = 420, tris = 34000, shadows = false, material } = {}) {
+  constructor({ people = 96, things = 80, vmax = 1500, tmax = 460, tris = 34000, shadows = false, material } = {}) {
     this.P = people; this.cap = people + things; this.vmax = vmax; this.tmax = tmax; this.list = new Array(this.cap).fill(null); this.freeP = []; this.freeT = []; for (let i = this.cap - 1; i >= 0; i--) (i < people ? this.freeP : this.freeT).push(i);
     const n = people * vmax + things * tmax, g = (this.geo = new THREE.BufferGeometry()), A = (this.at = { position: new THREE.BufferAttribute(new Float32Array(n * 3), 3), normal: new THREE.BufferAttribute(new Int8Array(n * 4), 4, true), color: new THREE.Float16BufferAttribute(new Uint16Array(n * 3), 3), skinIndex: new THREE.BufferAttribute(new Uint16Array(n * 4), 4), skinWeight: new THREE.BufferAttribute(new Uint8Array(n * 4), 4, true) }); for (const k in A) { A[k].setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, A[k]); }
     this.ix = new THREE.BufferAttribute(new Uint32Array(tris * 3), 1); this.ix.setUsage(THREE.DynamicDrawUsage); g.setIndex(this.ix); g.setDrawRange(0, 0); g.boundingSphere = new THREE.Sphere(V(), 1e6);
