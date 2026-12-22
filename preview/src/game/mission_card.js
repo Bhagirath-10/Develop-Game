@@ -18,33 +18,58 @@ export const OBJ_MIN = {
   hit_targets: 1.5, reach_unseen: 1.5,
 };
 const ALONG = new Set(['defend', 'survive']);       // beside other objectives they run alongside them
-function objMin(o) {
-  const t = o.time_limit_s || (o.params && o.params.seconds) || 0;
-  if ((ALONG.has(o.type) || o.type === 'wait') && typeof t === 'number' && t > 0) return t / 60;
-  return OBJ_MIN[o.type] ?? 1.0;
+// The road to an objective's place counts as it is run: metres / speed and a little for the deed itself, when both places
+// are known (setPlaces: the game gives the designed spots); a road with params.cut_to_m is cut (systems.js planCut).
+const RUN_MPS = 3.6, DRIVE_MPS = 7, RACE_MPS = 9.5, OX_MPS = 2.8, TALK_M = 120, QUIET_M = 15;
+const ROAD_BASE = { go_to: 0.1, deliver: 0.2, escort: 0.3, follow: 0.3, talk_to: 0.4, reach_unseen: 0.8, drive_chariot: 0.3, race: 0.3, collect: 0.7 };
+let places = null;                                 // (loc id) => { x, y } in km, or null
+export function setPlaces(fn) { places = fn; }
+const place = (id) => (places && typeof id === 'string' && id.startsWith('loc_') ? places(id) : null);
+const metres = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) * 1000;
+const byWheel = (o) => { const p = o.params || {}; return o.type === 'drive_chariot' || o.type === 'race' || ['vehicle', 'by_chariot', 'on_horse', 'mount', 'drive'].some((k) => p[k]); };
+function roadM(o, a, b, talk) {
+  let d = metres(a, b); const cut = Number((o.params || {}).cut_to_m) || 0;
+  if (cut && d > cut + Math.min(80, 2 * cut)) d = cut + (o.type === 'race' ? 0 : Math.min(talk ? TALK_M : QUIET_M, d - cut));
+  return d;
 }
-// a stage: the objectives that must be done (the shortest one of an "any" stage)
-export function stageMinutes(s) {
-  const req = (s.objectives || []).filter((o) => !o.optional);
-  if (!req.length) return 0;
-  if (s.complete_when === 'any') return Math.min(...req.map(objMin));
+// [minutes of the objective for a player who stands at `at`, the place he stands at afterwards]
+function objMin(o, at, talk) {
+  const p = o.params || {}; at = place(p.start_at) || at;
+  const t = o.time_limit_s || p.seconds || 0;
+  if ((ALONG.has(o.type) || o.type === 'wait') && typeof t === 'number' && t > 0) return [t / 60, at];
+  const guess = OBJ_MIN[o.type] ?? 1.0, to = place(o.location || o.target);
+  if (ROAD_BASE[o.type] == null || !at || !to) return [guess, to || at];
+  if (Number(p.catch_m) > 0 || p.chase === true || p.catch === true) return [0.5, to];
+  const post = place(p.turning_post);
+  const way = post ? metres(at, post) + metres(post, to) + (Math.max(1, Number(p.laps) || 1) - 1) * 2 * metres(post, to) : roadM(o, at, to, talk);
+  return [ROAD_BASE[o.type] + way / (p.cart ? OX_MPS : o.type === 'race' || p.pursuers ? RACE_MPS : byWheel(o) ? DRIVE_MPS : RUN_MPS) / 60, to];
+}
+// a stage: the objectives that must be done (the shortest one of an "any" stage); a stage a counter plays N times
+// counts N times.  [minutes, the place the player stands at afterwards]
+function stageMinutes(s, at) {
+  const req = (s.objectives || []).filter((o) => !o.optional), talk = (s.on_enter || []).some((a) => a.do === 'play_dialogue');
+  if (!req.length) return [0, at];
+  const v = req.map((o) => { const [n, to] = objMin(o, at, talk); at = to; return n; });
+  if (s.complete_when === 'any') return [Math.min(...v), at];
   let rest = 0, along = 0, nRest = 0, sumAlong = 0;
-  for (const o of req) { const v = objMin(o); if (ALONG.has(o.type)) { along = Math.max(along, v); sumAlong += v; } else { rest += v; nRest++; } }
-  return nRest && along ? Math.max(rest, along) : rest + sumAlong;
+  req.forEach((o, i) => { if (ALONG.has(o.type)) { along = Math.max(along, v[i]); sumAlong += v[i]; } else { rest += v[i]; nRest++; } });
+  const nx = Array.isArray(s.next) && s.next.some((b) => b.goto === s.id) ? s.next : [];
+  const times = Math.max(1, ...nx.map((b) => (b.if && b.if.type === 'counter_at_least' && Number(b.if.value)) || 1));
+  return [(nRest && along ? Math.max(rest, along) : rest + sumAlong) * times, at];
 }
 // the mission: the longest way through its stages (a player plays one branch of every fork)
 export function estMinutes(def) {
   if (def && typeof def.est_minutes === 'number' && def.est_minutes > 0) return Math.round(def.est_minutes);
   const st = new Map(((def && def.stages) || []).map((s) => [s.id, s]));
   let best = 0;
-  const go = (id, t, seen) => {             // every way through (a loop back ends it); the stage graphs are small
+  const go = (id, t, seen, at) => {             // every way through (a loop back ends it); the stage graphs are small
     const s = st.get(id); if (!s || seen.has(id)) { best = Math.max(best, t); return; }
     seen.add(id);
-    const n = typeof s.next === 'string' ? [s.next] : (s.next || []).map((b) => b.goto);
-    for (const x of n) go(x, t + stageMinutes(s), seen);
+    const n = typeof s.next === 'string' ? [s.next] : (s.next || []).map((b) => b.goto); const [m, to] = stageMinutes(s, at);
+    for (const x of n) go(x, t + m, seen, to);
     seen.delete(id);
   };
-  go(def && def.start_stage, 0, new Set());
+  go(def && def.start_stage, 0, new Set(), def && place((def.trigger || {}).location || (def.giver || {}).location));
   return Math.max(2, Math.round(best));
 }
 
@@ -129,7 +154,7 @@ export function failCard(g, e) {
 
 // the hero's place at the start, for Restart; the start card closes at a tap
 export function wireMissionCard(g) {
-  const b = g.bus;
+  const b = g.bus; setPlaces((id) => g.sys.rawPlace(id));
   b.on('MissionStarted', () => { g.startHero = null; });
   b.on('StageStarted', (e) => {
     const ctx = g.runner.ctx;
