@@ -22,8 +22,11 @@ import { Radar } from './ui/radar.js';
 import { HeroControl } from './game/player/hero.js';
 import { attachEconomy } from './game/economy.js';
 import { attachCurio } from './game/curio.js';
+import { attachHeroes } from './game/heroes.js';
 import { attachMystery } from './game/mystery.js';
 import { attachGuide } from './game/guide.js';
+import { attachSabha } from './net/sabha_play.js';
+import { attachWild } from './game/wild.js';
 import { TownLife } from './game/townlife.js';
 import { audio } from './audio/audio.js';
 import { registerOffline } from './ui/offline.js';       // the service worker: plays offline after the first load (doc 18 MO5)
@@ -363,9 +366,12 @@ async function boot() {
     api.hero = ctl.testApi();
   }
   if (game) api.econ = attachEconomy(game, ctl).testApi();          // the purse and the market (src/game/economy.js)
+  if (game && ctl) api.heroes = attachHeroes(game, ctl, { world, state, camera }).testApi();     // the three heroes: whose mission it is, the hero wheel (src/game/heroes.js)
   if (game && ctl) api.curio = attachCurio(game, ctl, { world, state }).testApi();     // star stones, animals that lead, high places (src/game/curio.js)
   if (game && ctl) api.mystery = attachMystery(game, ctl, { world, state, camera }).testApi();     // strange things, never explained (src/game/mystery.js)
   if (game && ctl) api.guide = attachGuide(game, ctl, { world, state, ground, phone: !!looks.T.phone }).testApi();     // the wind, birds, smoke, clues (src/game/guide.js)
+  if (game && ctl) api.sabha = attachSabha(game, ctl, { world, scene, camera, state, manifest, base: BASE, loadCharacter, phone: !!looks.T.phone, teleportKm: (x, y) => api.teleportKm(x, y) }).testApi();     // playing together (src/net, server/sabha)
+  if (game && ctl) api.wild = attachWild(game, ctl, { world, state, camera }).testApi();     // herds, birds, jackals, elephants of the open land (src/game/wild.js)
   if (P.get('townlife') !== '0') {
     town = new TownLife({ world, state, camera, npcs: () => npcs, groups, game: () => game, hero: () => ctl, wallAhead, treeAt, timeName: () => TIMES[timeIdx].name });
     api.town = town.testApi();
@@ -969,7 +975,7 @@ function frame(now) {
     ground.update(dt, world, state.view === 'overview' || state.view === 'aerial' ? state.pos : state.pos, camera);
     if (!state.fast) ground.feet(dt, state.pos, state.speed);
   }
-  if (frozen && !ui.wantsRender()) { api.drawLeft = 0; return; }   // behind the pause menu nothing changes: no new picture
+  if (frozen && !ui.wantsRender()) { api.drawLeft = 0; warmer.noFrame(); return; }   // behind the pause menu nothing changes: no new picture
   // depth of field in cutscenes: focus on the one the shot looks at
   const shot = game && game.cine && game.shot && game.shot();
   looks.focus = shot ? shot.look : null;
@@ -995,7 +1001,7 @@ function frame(now) {
     }
   }
   if (!skip && !api.drawOnDemand && P.get('hold') !== '0') warmer.hold(scene);
-  if (!skip) warmer.tick();       // one first draw of a new shader, before the picture (which clears it)
+  if (skip) warmer.noFrame(); else warmer.tick();       // one first draw of a new shader, before the picture (which clears it)
   if (!skip) { looks.render(frozen ? 0 : dt, state.pos, state.ground ?? state.pos.y); api.drawn++; api.drawnAt = now; }
   // the first frame of the title and of play (its picture drawn, or not asked for: ?draw=demand): the load times of
   // the performance readout and the tests

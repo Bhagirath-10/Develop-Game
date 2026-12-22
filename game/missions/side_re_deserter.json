@@ -5,12 +5,12 @@
   "title": {
     "key": "m.side_re_deserter.title",
     "en": "The Boy in the Empty House",
-    "hi": "ख़ाली घर में लड़का"
+    "hi": "खाली घर में लड़का"
   },
   "summary": {
     "key": "m.side_re_deserter.summary",
-    "en": "In the emptied field village behind the lines, a boy of your own army hides in a grain bin. His brother died today. He begs you not to give him up.",
-    "hi": "मोर्चे के पीछे ख़ाली पड़े खेत-गाँव में, तुम्हारी अपनी सेना का एक लड़का अनाज की कोठी में छिपा है। उसका भाई आज मारा गया। वह गिड़गिड़ाता है कि उसे पकड़वाओ मत।"
+    "en": "Behind the lines, a boy of your own army hides in a grain bin. His brother died today.",
+    "hi": "मोर्चे के पीछे तुम्हारी ही सेना का एक लड़का अनाज की कोठी में छिपा है। आज उसका भाई मारा गया।"
   },
   "chapter": 14,
   "tags": [
@@ -453,7 +453,7 @@
           "text": {
             "key": "d.side_re_deserter.c_found.hand_in",
             "en": "Running is running. You will answer to the captain.",
-            "hi": "भागना भागना है। तुम्हें कप्तान को जवाब देना होगा।"
+            "hi": "भागना तो भागना है। तुम्हें नायक को जवाब देना होगा।"
           },
           "effects": [
             {
@@ -508,8 +508,8 @@
           "mood": "calm",
           "text": {
             "key": "d.side_re_deserter.c_path.2",
-            "en": "There will be enough dead on this field without one more mother's son. Quiet now, the torches.",
-            "hi": "इस मैदान पर बिना एक और माँ के बेटे के भी काफ़ी मरेंगे। अब चुप, मशालें।"
+            "en": "Enough mothers will weep over this field. Quiet now. Torches.",
+            "hi": "इस मैदान पर बहुत माताएँ रोएँगी। एक कम रोए। अब चुप। मशालें।"
           }
         }
       ]
@@ -549,8 +549,8 @@
           "mood": "afraid",
           "text": {
             "key": "d.side_re_deserter.c_bolt.1",
-            "en": "They will hang me like a thief! I cannot!",
-            "hi": "वे मुझे चोर की तरह फाँसी देंगे! मैं नहीं जा सकता!"
+            "en": "They will kill me like a thief! I cannot go!",
+            "hi": "वे मुझे चोर की तरह मार डालेंगे! मैं नहीं जा सकता!"
           }
         }
       ]
@@ -606,8 +606,8 @@
       "id": "no_meter",
       "text": {
         "key": "m.side_re_deserter.medal.no_meter",
-        "en": "Pass the three pickets with no meter half full.",
-        "hi": "तीनों पहरों को बिना आधा मीटर भरे पार करो।"
+        "en": "Pass the three pickets unnoticed.",
+        "hi": "तीनों पहरे किसी की नज़र में आए बिना पार करो।"
       },
       "check": {
         "type": "all",

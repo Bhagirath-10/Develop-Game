@@ -35,7 +35,7 @@ export class ShaderWarmer {
     this.parallel = !!gl.getExtension('KHR_parallel_shader_compile');
     this.seen = new WeakSet();             // programs waited for
     this.done = new Set();                 // object + material keys compiled (the object, its material, its version)
-    this.stats = { calls: 0, programs: 0, waitMs: 0, slices: 0, firstDraws: 0, firstDrawMs: 0, worstDrawMs: 0 };
+    this.stats = { calls: 0, programs: 0, waitMs: 0, slices: 0, firstDraws: 0, firstDrawMs: 0 };
   }
 
   // a stand-in scene with copies of the real one's lights (as many, of the same kinds, casting shadows the same way),
@@ -93,6 +93,7 @@ export class ShaderWarmer {
     const st = this.stage();
     const batch = this.parallel ? 3 : 1;       // made side by side where the GPU side can
     let fresh = [], objs = [];
+    const drawing = [];                        // first draws under way: they go on while the next shaders are made
     for (let i = 0; i < list.length; i++) {
       const { o, k } = list[i];
       const n0 = r.info.programs.length, t = performance.now();
@@ -104,8 +105,9 @@ export class ShaderWarmer {
       this.done.add(k); this.stats.calls++; objs.push(o);
       span('shader_queue', performance.now() - t);
       for (const p of r.info.programs.slice(n0)) if (!this.seen.has(p)) fresh.push(p);
-      if (fresh.length >= batch || (i === list.length - 1 && fresh.length)) { await this.settle(fresh); await this.firstDraws(objs, soon); fresh = []; objs = []; await pause(); }
+      if (fresh.length >= batch || (i === list.length - 1 && fresh.length)) { await this.settle(fresh); drawing.push(this.firstDraws(objs, soon)); fresh = []; objs = []; await pause(); }
     }
+    await Promise.all(drawing); await this.gpuDone();
   }
 
   // waits for the given programs: polled between short sleeps where the browser can tell without waiting, then asked
@@ -121,25 +123,24 @@ export class ShaderWarmer {
     span('shader_wait', ms); this.stats.programs += list.length; this.stats.waitMs += ms; this.stats.slices++;
   }
 
-  // one draw with each program of these objects that was not drawn with yet
+  // One draw with each program of these objects that was not drawn with yet.  Under the loading screen eight at once
+  // (the driver makes several side by side, and nobody waits for a frame), in a running game one a frame.
   async firstDraws(objs, soon = false) {
-    for (const o of objs) {
-      const mats = Array.isArray(o.material) ? o.material : [o.material];
-      if (mats.every((m) => { const p = this.renderer.properties.get(m).currentProgram; return !p || this.drawn.has(p); })) continue;
-      const t = performance.now(); let ok = true;
-      if (!this.live()) this.drawOne(o);
-      else if (this.missed > 1) return;                    // no frames are drawn now (a menu, a test that draws on demand)
-      else ok = await new Promise((done) => {
-        const job = { o, done }; if (soon) this.waiting.unshift(job); else this.waiting.push(job);
-        setTimeout(() => { const i = this.waiting.indexOf(job); if (i >= 0) { this.waiting.splice(i, 1); done(false); } }, 400);
-      });
-      if (!ok) { this.missed++; continue; }
-      this.missed = 0;
-      await this.gpuDone();
-      const ms = performance.now() - t;
-      this.stats.firstDraws++; this.stats.firstDrawMs += ms; this.stats.worstDrawMs = Math.max(this.stats.worstDrawMs, ms);
-      span('first_draw', ms);
+    const todo = [];
+    for (const o of objs) for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
+      const p = this.renderer.properties.get(m).currentProgram;
+      if (p && !this.drawn.has(p)) { this.drawn.add(p); todo.push(o); break; }
     }
+    const t = performance.now();
+    if (!this.live()) {
+      for (const o of todo) { this.drawOne(o); if (++this.stats.firstDraws % 8 === 0) await this.gpuDone(); }
+    } else {
+      await Promise.all(todo.map((o) => new Promise((done) => {
+        if (this.missed > 1) { done(); return; }           // no frames are drawn now (a menu, a test that draws on demand)
+        const job = { o, done }; if (soon) this.waiting.unshift(job); else this.waiting.push(job); this.stats.firstDraws++;
+      })));
+    }
+    if (todo.length) { const ms = performance.now() - t; this.stats.firstDrawMs += ms; span('first_draw', ms); }
   }
   // Once a frame: what came into the world since (a horse, a cart, a pot) with a shader that is not made yet is left out
   // of the picture until it is (a frame or a few, one second at most), instead of the picture standing still for it.
@@ -160,7 +161,9 @@ export class ShaderWarmer {
     visit(root);
   }
   // in a frame, before its picture is made (the picture clears what is drawn here): one waiting draw
-  tick() { this.missed = 0; const j = this.waiting.shift(); if (j) { this.drawOne(j.o); j.done(true); } }
+  tick() { this.missed = 0; const j = this.waiting.shift(); if (j) { this.drawOne(j.o); j.done(); } }
+  // (a frame that is not drawn: after a few of them nobody is kept waiting)
+  noFrame() { if (this.waiting.length && ++this.missed > 5) for (const j of this.waiting.splice(0)) j.done(); }
   // one triangle of an object, in the stand-in scene, into what the frame is drawn into
   drawOne(o) {
     const r = this.renderer, st = this.stage(), g = o.geometry; if (!g) return;
