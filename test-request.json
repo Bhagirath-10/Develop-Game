@@ -1,0 +1,58 @@
+{
+ "preview_run": "51041439011",
+ "tests": [
+  {
+   "name": "acting-audit-desk",
+   "file": "test_acting.mjs",
+   "env": {
+    "ACTING_PARTS": "audit,desk"
+   }
+  },
+  {
+   "name": "acting-phone",
+   "file": "test_acting.mjs",
+   "env": {
+    "ACTING_PARTS": "phone"
+   }
+  },
+  {
+   "name": "cast-phone",
+   "file": "test_cast.mjs",
+   "env": {
+    "CAST_PARTS": "phone"
+   }
+  },
+  {
+   "name": "cast-data-models",
+   "file": "test_cast.mjs",
+   "env": {
+    "CAST_PARTS": "data,models"
+   }
+  },
+  {
+   "name": "download",
+   "file": "test_download.mjs",
+   "env": {}
+  },
+  {
+   "name": "crowd",
+   "file": "test_crowd.mjs",
+   "env": {}
+  },
+  {
+   "name": "look",
+   "file": "test_look.mjs",
+   "env": {}
+  },
+  {
+   "name": "blank",
+   "file": "test_blank.mjs",
+   "env": {}
+  },
+  {
+   "name": "world",
+   "file": "test_world.mjs",
+   "env": {}
+  }
+ ]
+}
