@@ -15,7 +15,7 @@ export class BodySwap {
     _p.project(cam); return _p.z < 1 && _p.z > -1 && Math.abs(_p.x) < 1.25 && Math.abs(_p.y) < 1.4;
   }
   // the missions' people and the town's walkers (main.js)
-  waiting() { return [...this.g.npcs.values(), ...this.g.c.walkers()].filter((n) => !n.gone && n.rig && n.rig.wants && this.g.c.bodyHere(n.rig.wants)); }
+  waiting() { return [...this.g.npcs.values(), ...this.g.c.walkers()].filter((n) => !n.gone && n.rig && !n.animalObj && n.rig.wants && this.g.c.bodyHere(n.rig.wants)); }
   update(dt) {
     this.t -= dt; if (this.t > 0 || this.busy) return; this.t = EVERY;
     const list = this.waiting(); if (!list.length) return;
@@ -29,6 +29,7 @@ export class BodySwap {
     const old = n.rig, rig = n.rig2; n.rig2 = null;
     n.obj.remove(old.root); this.g.wear(n, rig);
     if (n.sitting) setClip(rig, 'sit_cross');
+    if (n.act) n.act = null; if (n.work) n.work = null;                // his act begins anew on the new body (acting.js, townsfolk.js)
     this.done.push(n.id || n.c.id); if (this.done.length > 60) this.done.shift();
     if (this.g.bus) this.g.bus.emit('BodySwapped', { id: n.id });    // (what hung in the old hands is put into the new ones: acting.js)
   }
