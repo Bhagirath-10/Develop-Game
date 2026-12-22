@@ -292,7 +292,7 @@ export class Heat {
       // walks off, away from the hero, at a walk
       const away = _a.set(n.pos.x - hero.x, 0, n.pos.z - hero.z); if (away.lengthSq() < 1e-4) away.set(1, 0, 0);
       if (!n.goal) n.goal = V();
-      n.goal.copy(n.pos).addScaledVector(away.normalize(), 6);
+      if (g.sys.ways.on) n.goal.copy(g.sys.ways.fleeTo(n, hero, 6)); else n.goal.copy(n.pos).addScaledVector(away.normalize(), 6);
       g.sys.step(n, n.goal, dt, 1.35, 0); n.faceTarget = null;
       return true;
     }

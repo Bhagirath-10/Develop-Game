@@ -1,0 +1,25 @@
+{
+ "preview_run": "51016396781",
+ "tests": [
+  {
+   "name": "walls",
+   "file": "test_walls.mjs",
+   "env": {}
+  },
+  {
+   "name": "opening",
+   "file": "test_opening.mjs",
+   "env": {}
+  },
+  {
+   "name": "heat",
+   "file": "test_heat.mjs",
+   "env": {}
+  },
+  {
+   "name": "missions_a",
+   "file": "test_missions_a.mjs",
+   "env": {}
+  }
+ ]
+}

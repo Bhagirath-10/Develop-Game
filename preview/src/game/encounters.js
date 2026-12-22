@@ -242,7 +242,10 @@ export class Encounters {
   attempt() {
     const ids = SCENE_IDS.filter((id) => !this.recent.includes(id) && !this.refusal(id));
     if (!ids.length) { this.lastRefusal = this.refusal(SCENE_IDS[0]) || 'none'; return null; }
-    return this.start(ids[Math.floor(Math.random() * ids.length)]);
+    if (this.g.offers && !this.g.offers.may('encounter')) { this.lastRefusal = 'offer_clock'; return null; }     // one clock for the world's offers (comings.js)
+    const id = this.start(ids[Math.floor(Math.random() * ids.length)]);
+    if (id && this.g.offers) this.g.offers.took('encounter');
+    return id;
   }
 
   // ------------------------------------------------------------ a scene starts: its spot, people, animals, props, cue
@@ -351,7 +354,7 @@ export class Encounters {
       if (A.goal) {
         const to = _v.copy(A.goal).sub(A.pos).setY(0); const d = to.length();
         if (d < 0.6) { A.goal = null; this.animClip(A, 'idle'); if (A.hideAtGoal) { A.o.visible = false; } }
-        else { A.pos.addScaledVector(to.normalize(), Math.min(d, A.speed * dt)); g.onGround(A.pos); A.yaw = Math.atan2(to.x, to.z); }
+        else { const c = g.sys.ways.turn(A, A.pos, A.goal, dt); if (c) to.copy(c).sub(A.pos).setY(0); const l = to.length(); if (l > 1e-3 && c !== null) A.pos.addScaledVector(to.multiplyScalar(1 / l), Math.min(l, A.speed * dt)); g.onGround(A.pos); A.yaw = Math.atan2(to.x, to.z); }
       }
       A.o.position.copy(A.pos); A.o.rotation.y = A.yaw;
       if (flatD(A.pos, g.heroF0()) < 90) A.mixer.update(dt);
