@@ -16,7 +16,7 @@ import { content } from '../ui/content.js';
 
 const SEND_S = 0.1;                 // state updates: ten a second
 const HUD_S = 0.25;
-const GROUND = [[8, 9], [9, 9], [9, 8]];      // the km squares he plays on (server/sabha/venues.js)
+const GROUND = [[8, 9], [9, 9]];      // the km squares he plays on (server/sabha/venues.js)
 const SAVE = 'rathayuga.sabha';
 const RETRY_S = 2;                  // a dropped line: try again this often, for as long as the server holds the place (R.HOLD.s)
 const SILENT_S = 6;                 // the server speaks ten times a second: this long without a word (counted while the page runs) is a dead line

@@ -11,6 +11,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { startServer } from '../server/sabha/server.js';
 import { connect } from '../server/sabha/test/client.mjs';
+import { loadVenues } from '../server/sabha/venues.js';
 import { PROTO } from '../server/sabha/rules.js';
 import { RIDDLES } from '../server/sabha/riddles.js';
 
@@ -98,6 +99,22 @@ const panelShots = async (n) => { for (const [w, h] of SIZES) for (const l of LA
   check(`${n} ${w}x${h} ${l} (${parts} screens long)`, bad.length === 0, bad.length ? bad : undefined);
 } check(`${n}: back to play`, await toPlay() === 'play'); };
 await panelShots('door');
+{
+  // the places he is sent to (server/sabha/venues.js): built, dry ground, and no house, wall or tree in the way
+  const V = loadVenues(), at = (f) => fetch(`http://127.0.0.1:${server.port}/assets/${f}`).then((r) => r.json()), solid = [];
+  for (const t of (await at('manifest.json')).tiles) {
+    const p = await at(`tiles/${t.id}/${t.id}_placements.json`), E0 = t.x * 1000, N0 = t.y * 1000;
+    for (const b of p.buildings) { const [x0, y0, x1, y1] = b.box || [b.pos[0] - 6, b.pos[1] - 6, b.pos[0] + 6, b.pos[1] + 6]; if (b.kind !== 'palace' && b.kind !== 'gate') solid.push([x0 + E0, y0 + N0, x1 + E0, y1 + N0]); }
+    for (const q of p.trees) solid.push([q.pos[0] + E0, q.pos[1] + N0, q.pos[0] + E0, q.pos[1] + N0]);
+  }
+  const free = ([x, y]) => Math.min(...solid.map(([a, b, c, d]) => Math.hypot(Math.max(a - x, 0, x - c), Math.max(b - y, 0, y - d))));
+  const line = (a, b) => { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 10); return Array.from({ length: n + 1 }, (_, i) => [a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n]); };
+  const R = V.escort.route, places = { sabha: [[V.sabha.at], 10], arena: [[V.arena.at, V.arena.line, V.arena.bird], 40], race: [line(V.race.start, V.race.post), 25], school: [[V.school.at], 30], raid: [[V.raid.at], 40], defend: [[V.defend.at], 40], escort: [R.slice(1).flatMap((p, i) => line(R[i], p)), 9] };
+  for (const [id, [pts, m]] of Object.entries(places)) {
+    const low = await E((a) => { const w = window.__preview.game._game.sabha.world; return a.map(([x, y]) => w.heightAt(w.toLocal(x / 1000, y / 1000), false)).map((h) => (h === null ? 'not built' : h < 1 ? 'water' : null)).find((x) => x) || null; }, pts);
+    const d = Math.min(...pts.map(free)); check(`the ground at ${id} is built, dry and open`, !low && d >= m, { low, free_m: Math.round(d), want_m: m });
+  }
+}
 const made = await E(() => window.__preview.sabha.enter('make', { name: 'Veerabhadra Vira', kingdom: 'kuru', server: '' })); check('a room', made.ok, made);
 const NAMES = ['Mrigankamouli Va', 'Vishwanathan Ram', 'वीरभद्र सिंह', 'Bala', 'Chandrashekharan', 'शिवनारायण', 'Om'], friends = [];
 for (const [i, name] of NAMES.entries()) { const c = await connect(server.port); c.send({ t: 'join', code: made.code, name, kingdom: ["panchala","matsya","vrishni","magadha","gandhara","madra","kashi"][i], proto: PROTO }); const w = await c.next((m) => m.t === 'welcome' || m.t === 'no'); if (w.t !== 'welcome') check('joined: ' + name, false, w.why); c.w = w; c.p = [9000 + i * 1.5 - 5, 9455, 4.3]; c.seq = 0; c.send({ t: 'st', seq: ++c.seq, p: w.you.p, yaw: 0, mv: 'foot', w: 'fists', dr: 0 }); friends.push(c); }
