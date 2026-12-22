@@ -1,0 +1,568 @@
+{
+ "started": "2026-12-22T21:20:55.529Z",
+ "runs": {
+  "desktop": {
+   "checks": [
+    {
+     "name": "page loaded",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "V: through the hero's eyes (camera at his head, his body hidden)",
+     "ok": true,
+     "detail": {
+      "dxz": 0.18,
+      "dy": 1.69,
+      "visible": false,
+      "camYaw": 3.141592653589793
+     }
+    },
+    {
+     "name": "the view again: over the shoulder (the camera behind, the body shown)",
+     "ok": true,
+     "detail": {
+      "dxz": 4.07,
+      "dy": 2.71,
+      "visible": true,
+      "camYaw": 3.141592653589793
+     }
+    },
+    {
+     "name": "Shift+V keeps the review flight view",
+     "ok": true,
+     "detail": "aerial"
+    },
+    {
+     "name": "tap B: namaskara (folded hands)",
+     "ok": true,
+     "detail": "g_namaste"
+    },
+    {
+     "name": "hold B: the gesture wheel; let go on one: the hero slaps his arms (a challenge)",
+     "ok": true,
+     "detail": {
+      "busy": "g_taunt",
+      "wheel": false
+     }
+    },
+    {
+     "name": "meditate (the wheel): he sits cross-legged and dhyana comes back",
+     "ok": true,
+     "detail": {
+      "busy": "g_meditate",
+      "clip": "sit_cross",
+      "dhyana": 28.6,
+      "context": "stand_up"
+     }
+    },
+    {
+     "name": "walking gets him up",
+     "ok": true,
+     "detail": null
+    },
+    {
+     "name": "F by a charpai: he sits on it (sit_cross, on the seat)",
+     "ok": true,
+     "detail": {
+      "y0": 4.62,
+      "y": 5.05,
+      "clip": "sit_cross",
+      "context": "stand_up",
+      "at": {
+       "dist": 48,
+       "edge": 0.55
+      }
+     }
+    },
+    {
+     "name": "moving stands him up",
+     "ok": true,
+     "detail": null
+    },
+    {
+     "name": "F at a shrine: he prays, dhyana fills (+40), Dharma +1 once a day",
+     "ok": true,
+     "detail": {
+      "dhyana": 55.6,
+      "dharma": [
+       0,
+       1
+      ],
+      "toast": "Focus restored",
+      "at": {
+       "dist": 188,
+       "edge": 0.65
+      }
+     }
+    },
+    {
+     "name": "F at a well: he drinks: prana +15, bala up",
+     "ok": true,
+     "detail": {
+      "hp": [
+       61,
+       84.5
+      ],
+      "bala": 97.3,
+      "at": {
+       "dist": 216,
+       "edge": 0.8
+      }
+     }
+    },
+    {
+     "name": "the context is \"drink\" at the river",
+     "ok": false,
+     "detail": {
+      "menu": null,
+      "drawn": false,
+      "crouch": false,
+      "ctx": "foot",
+      "mode": "stand",
+      "busy": null,
+      "context": "mission",
+      "spot": "well",
+      "td": null,
+      "acts": {
+       "sit": 1,
+       "pray": 1,
+       "drink": 1,
+       "gesture": 3,
+       "shove": 0,
+       "takedown": 0,
+       "kill": 0
+      },
+      "log": [
+       "gesture g_namaste",
+       "gesture g_taunt",
+       "gesture g_meditate",
+       "sit",
+       "pray",
+       "drink"
+      ],
+      "toast": "Health and stamina up"
+     }
+    },
+    {
+     "name": "drinking from the river",
+     "ok": false,
+     "detail": {
+      "menu": null,
+      "drawn": false,
+      "crouch": false,
+      "ctx": "foot",
+      "mode": "stand",
+      "busy": null,
+      "context": null,
+      "spot": null,
+      "td": null,
+      "acts": {
+       "sit": 1,
+       "pray": 1,
+       "drink": 1,
+       "gesture": 3,
+       "shove": 0,
+       "takedown": 0,
+       "kill": 0
+      },
+      "log": [
+       "gesture g_namaste",
+       "gesture g_taunt",
+       "gesture g_meditate",
+       "sit",
+       "pray",
+       "drink"
+      ],
+      "toast": "Health and stamina up"
+     }
+    },
+    {
+     "name": "F at the river's edge: he kneels and drinks",
+     "ok": false,
+     "detail": {
+      "sit": 1,
+      "pray": 1,
+      "drink": 1,
+      "gesture": 3,
+      "shove": 0,
+      "takedown": 0,
+      "kill": 0
+     }
+    },
+    {
+     "name": "G: shove the person in front (he steps back, says something)",
+     "ok": true,
+     "detail": {
+      "before": {
+       "name": "Champa",
+       "dist": 1,
+       "sitting": false
+      },
+      "after": {
+       "name": "Champa",
+       "dist": 2.2,
+       "sitting": false
+      },
+      "line": "Ow! Why?",
+      "log": [
+       "gesture g_namaste",
+       "gesture g_taunt",
+       "gesture g_meditate",
+       "sit",
+       "pray",
+       "drink",
+       "shove Champa"
+      ]
+     }
+    },
+    {
+     "name": "walking into Vira shoves him out of the way",
+     "ok": true,
+     "detail": {
+      "log": [
+       "gesture g_namaste",
+       "gesture g_taunt",
+       "gesture g_meditate",
+       "sit",
+       "pray",
+       "drink",
+       "shove Champa",
+       "shove Vira"
+      ]
+     }
+    },
+    {
+     "name": "F behind him, sneaking: the choke knocks him out (not dead); a crime (down_guard)",
+     "ok": true,
+     "detail": {
+      "npc": {
+       "down": true,
+       "dead": false,
+       "loaded": true,
+       "hp": -9899
+      },
+      "crimes": [
+       "down_guard"
+      ],
+      "log": [
+       "gesture g_meditate",
+       "sit",
+       "pray",
+       "drink",
+       "shove Champa",
+       "shove Vira",
+       "takedown",
+       "knocked out Test mark 1"
+      ]
+     }
+    },
+    {
+     "name": "the knocked-out man wakes again (after two minutes)",
+     "ok": true,
+     "detail": {
+      "down": false,
+      "dead": false,
+      "loaded": true,
+      "hp": 100
+     }
+    },
+    {
+     "name": "a strike behind him with a blade: he dies silently; a crime (kill_guard), Dharma -10",
+     "ok": true,
+     "detail": {
+      "npc": {
+       "down": true,
+       "dead": true,
+       "loaded": true,
+       "hp": -9899
+      },
+      "crimes": [
+       "kill_guard",
+       "brandish"
+      ],
+      "dharma": [
+       1,
+       -9
+      ]
+     }
+    },
+    {
+     "name": "bala fills half as fast with prana under 30",
+     "ok": true,
+     "detail": [
+      10,
+      20
+     ]
+    },
+    {
+     "name": "riding: the look is free, and the camera swings back behind the horse by itself",
+     "ok": true,
+     "detail": {
+      "off0": 1.6,
+      "off1": 0.5215145198236439
+     }
+    },
+    {
+     "name": "the Controls page has a row for every new action",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "shots": [
+    {
+     "file": "out/moves/desktop_first_person.png",
+     "note": "the first-person view"
+    },
+    {
+     "file": "out/moves/desktop_gesture_wheel.png",
+     "note": "the gesture wheel (B held, the mouse picks)"
+    },
+    {
+     "file": "out/moves/desktop_taunt.png",
+     "note": "slapping the arms (taal thokna)"
+    },
+    {
+     "file": "out/moves/desktop_meditate.png",
+     "note": "meditating (sit_cross, folded hands)"
+    },
+    {
+     "file": "out/moves/desktop_sit.png",
+     "note": "sitting on a charpai"
+    },
+    {
+     "file": "out/moves/desktop_pray.png",
+     "note": "praying at a shrine (folded hands, a bow)"
+    },
+    {
+     "file": "out/moves/desktop_drink_river.png",
+     "note": "drinking from the river (crouched, a hand to the mouth)"
+    },
+    {
+     "file": "out/moves/desktop_takedown_prompt.png",
+     "note": "sneaking up behind a guard: the takedown prompt"
+    },
+    {
+     "file": "out/moves/desktop_choke.png",
+     "note": "the choke from behind"
+    },
+    {
+     "file": "out/moves/desktop_silent_kill.png",
+     "note": "the silent kill with the copper sword"
+    },
+    {
+     "file": "out/moves/desktop_horse.png",
+     "note": "riding: the camera back behind the horse"
+    },
+    {
+     "file": "out/moves/desktop_controls.png",
+     "note": "the Controls page with the deeds on foot"
+    }
+   ],
+   "seconds": 2381
+  },
+  "phone": {
+   "checks": [
+    {
+     "name": "page loaded",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "first person on",
+     "ok": false,
+     "detail": {
+      "menu": null,
+      "drawn": false,
+      "crouch": false,
+      "ctx": "foot",
+      "mode": "stand",
+      "busy": null,
+      "context": "gesture",
+      "spot": null,
+      "td": null,
+      "acts": {
+       "sit": 0,
+       "pray": 0,
+       "drink": 0,
+       "gesture": 0,
+       "shove": 0,
+       "takedown": 0,
+       "kill": 0
+      },
+      "log": [],
+      "toast": null
+     }
+    },
+    {
+     "name": "the view button: through the hero's eyes (camera at his head, his body hidden)",
+     "ok": false,
+     "detail": {
+      "dxz": 4.07,
+      "dy": 2.71,
+      "visible": true,
+      "camYaw": 3.141592653589793
+     }
+    },
+    {
+     "name": "the view again: over the shoulder (the camera behind, the body shown)",
+     "ok": true,
+     "detail": {
+      "dxz": 4.07,
+      "dy": 2.71,
+      "visible": true,
+      "camYaw": 3.141592653589793
+     }
+    },
+    {
+     "name": "phone: standing still with nothing about, the context button is \"Gesture\"",
+     "ok": true,
+     "detail": {
+      "x": 721,
+      "y": 218,
+      "text": "Gesture"
+     }
+    },
+    {
+     "name": "phone: tap a gesture on the wheel: the hero waves",
+     "ok": true,
+     "detail": {
+      "busy": "g_wave",
+      "wheel": false
+     }
+    },
+    {
+     "name": "the context button by a stool: he sits on it (sit_cross, on the seat)",
+     "ok": true,
+     "detail": {
+      "y0": 4.49,
+      "y": 4.65,
+      "clip": "sit_cross",
+      "context": "stand_up",
+      "at": {
+       "dist": 67,
+       "edge": 0.58
+      }
+     }
+    },
+    {
+     "name": "moving stands him up",
+     "ok": true,
+     "detail": null
+    },
+    {
+     "name": "walking into Vira shoves him out of the way",
+     "ok": true,
+     "detail": {
+      "log": [
+       "gesture g_wave",
+       "sit",
+       "shove Vira"
+      ]
+     }
+    },
+    {
+     "name": "the context button behind him, sneaking: the choke knocks him out (not dead); a crime (down_guard)",
+     "ok": true,
+     "detail": {
+      "npc": {
+       "down": true,
+       "dead": false,
+       "loaded": true,
+       "hp": -9899
+      },
+      "crimes": [
+       "down_guard"
+      ],
+      "log": [
+       "gesture g_wave",
+       "sit",
+       "shove Vira",
+       "takedown",
+       "knocked out Test mark 1"
+      ]
+     }
+    },
+    {
+     "name": "the knocked-out man wakes again (after two minutes)",
+     "ok": true,
+     "detail": {
+      "down": false,
+      "dead": false,
+      "loaded": true,
+      "hp": 100
+     }
+    },
+    {
+     "name": "phone: the Strike button reads \"Silent kill\"",
+     "ok": true,
+     "detail": {
+      "x": 799,
+      "y": 296,
+      "text": "Silent kill"
+     }
+    },
+    {
+     "name": "Silent kill behind him with a blade: he dies silently; a crime (kill_guard), Dharma -10",
+     "ok": true,
+     "detail": {
+      "npc": {
+       "down": true,
+       "dead": true,
+       "loaded": true,
+       "hp": -9899
+      },
+      "crimes": [
+       "kill_guard",
+       "brandish"
+      ],
+      "dharma": [
+       0,
+       -10
+      ]
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "shots": [
+    {
+     "file": "out/moves/phone_first_person.png",
+     "note": "the first-person view"
+    },
+    {
+     "file": "out/moves/phone_gesture_wheel.png",
+     "note": "the gesture wheel (the context button while standing still; tap one)"
+    },
+    {
+     "file": "out/moves/phone_sit.png",
+     "note": "sitting on a stool"
+    },
+    {
+     "file": "out/moves/phone_takedown_prompt.png",
+     "note": "sneaking up behind a guard: the takedown prompt"
+    },
+    {
+     "file": "out/moves/phone_choke.png",
+     "note": "the choke from behind"
+    },
+    {
+     "file": "out/moves/phone_silent_kill.png",
+     "note": "the silent kill with the copper sword"
+    }
+   ],
+   "seconds": 1223
+  }
+ },
+ "passed": false
+}
