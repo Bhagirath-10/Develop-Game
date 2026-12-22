@@ -809,7 +809,10 @@ export class Tactics {
   // how many blows of a weapon put a fresh foe of a kind down on a difficulty (no guard, no open or back bonus)
   testHits(model, weapon = 'sword', heavy = false, diff = null) {
     const g = this.g, h = this.h; const keep = this.diff; if (diff) this.diff = diff;
-    const id = this.testSpawn(model, 70, Math.PI, 'test_hits_' + model); const n = g.npcs.get(id); const T = this.init(n);
+    // (a body-less stand-in, not a spawned person: sixty character loads at once held a slow test machine for minutes)
+    const id = 'test_hits_' + model + '_' + (this.seq = (this.seq || 0) + 1);
+    const n = { id, model, localId: 'test_hits_' + model, pos: g.heroF0().add(V(0, 0, 70)), yaw: 0, task: 'fight_player', hp: 100, obj: new THREE.Group() };
+    const T = this.init(n);
     const a = h.actorFor('mission', n); const w = WEAPONS[weapon];
     const at = { kind: heavy ? 'heavy' : 'light', weapon, move: heavy ? w.heavy : w.moves[0], counter: false };
     let hits = 0;
@@ -819,7 +822,7 @@ export class Tactics {
       h.melee.hitMission(a, heavy ? w.dmg[1] : w.dmg[0], at, w); hits++;
     }
     const out = { kind: T.kind, hp: n.maxHp, hits };
-    g.despawnNpc(id); this.diff = keep;
+    this.diff = keep;
     return out;
   }
   info() {
