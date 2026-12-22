@@ -356,9 +356,11 @@ export class CityLife extends TownLife {
   hidden(p, wide = 1.6) {
     const cam = this.camera; cam.getWorldPosition(_w);
     if (!inPicture(cam, p, wide, 400)) return R.hyp(p.x - _w.x, p.z - _w.z) > 6;
-    // in the picture: only when houses stand before all of him
-    const dx = p.x - _w.x, dz = p.z - _w.z, l = R.hyp(dx, dz) || 1; const sx = -dz / l * 0.75, sz = dx / l * 0.75;
-    return this.behind(p.x, p.y + 1.75, p.z) && this.behind(p.x + sx, p.y + 1.2, p.z + sz) && this.behind(p.x - sx, p.y + 1.2, p.z - sz);
+    // in the picture: only when houses stand before all of him (with some room to spare for one who is put there or goes:
+    // he may be at a corner's edge and come out with his first step)
+    const e = wide > 1 ? 1.1 : 0.75, top = wide > 1 ? 1.95 : 1.75;
+    const dx = p.x - _w.x, dz = p.z - _w.z, l = R.hyp(dx, dz) || 1; const sx = -dz / l * e, sz = dx / l * e;
+    return this.behind(p.x, p.y + top, p.z) && this.behind(p.x + sx, p.y + 1.2, p.z + sz) && this.behind(p.x - sx, p.y + 1.2, p.z - sz);
   }
   // so far away that a body this tall is no more than five rows of the picture: a speck in the haze
   tiny(tall) { const c = this.camera, px = (c.userData.pxScale || 0.5) * 720; return (px * tall) / (5 * 2 * Math.tan((c.fov * Math.PI) / 360)); }
