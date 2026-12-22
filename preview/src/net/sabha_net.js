@@ -121,7 +121,7 @@ export class SabhaNet {
         return;
       }
       case 'welcome':
-        this.state = 'room'; this.id = m.id; this.code = m.code; this.venues = m.venues; this.dev = !!m.dev; this.hour = m.hour; this.token = m.token || this.token; this.owner = m.owner;
+        this.state = 'room'; this.id = m.id; this.code = m.code; this.venues = m.venues; this.dev = !!m.dev; this.hour = Number(m.hour) || 0; m.you.purse = num(m.you.purse, 1e6); m.you.jaya = num(m.you.jaya, 1e6); this.token = m.token || this.token; this.owner = m.owner;
         if (this.offset === null) this.offset = m.now - this.now();
         this.players.clear(); for (const p of m.players) this.players.set(p.id, { ...p });
         break;
@@ -135,6 +135,7 @@ export class SabhaNet {
         break;
       default: break;
     }
+    if (m.t === 'ev') clean(m);
     this.emit(m.t, m);
     if (m.t === 'ev') this.emit('ev:' + m.e, m);
   }
@@ -170,6 +171,17 @@ export class SabhaNet {
     const k = Math.max(0, Math.min(1, (at - a.t) / Math.max(1, b.t - a.t)));
     return { ...b, p: lerp3(a.p, b.p, k), yaw: lerpAngle(a.yaw, b.yaw, k) };
   }
+}
+// A Sabha may be anybody's: what it sends is taken as small whole numbers where the page counts, pays or repeats a sign
+const num = (x, max) => Math.max(0, Math.min(max, Math.floor(Number(x)) || 0));
+const nums = (o, max) => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).slice(0, 16).map(([k, v]) => [k, num(v, max)]));
+const CAPS = { paid: 60, gave: 500, got: 500, round: 9, round_go: 9, wave: 99, arrow: 99, riddle_q: 99, riddle_a: 99, race_post: 99 };
+export function clean(m) {
+  if (m.n !== undefined) m.n = num(m.n, CAPS[m.e] ?? 999);
+  for (const k of ['purse', 'score', 'left', 'arrows', 'of', 'caps', 's', 'win']) if (typeof m[k] === 'number' || (m[k] !== undefined && !['win'].includes(k) && typeof m[k] !== 'object')) m[k] = num(m[k], k === 'purse' ? 1e6 : k === 'win' || k === 'arrows' ? 20 : 9999);
+  for (const k of ['wins', 'got', 'score', 'pays']) if (m[k] && typeof m[k] === 'object') m[k] = nums(m[k], k === 'wins' ? 9 : 9999);
+  if (Array.isArray(m.order)) m.order = m.order.slice(0, 16).map((o) => (o && typeof o === 'object' ? { ...o, score: num(o.score, 9999), t: Math.max(0, Math.min(9999, Number(o.t) || 0)) } : String(o)));
+  return m;
 }
 const lerp3 = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
 export function lerpAngle(a, b, k) { const d = b - a; return Number.isFinite(d) ? a + Math.atan2(Math.sin(d), Math.cos(d)) * k : 0; }       // (no loop: a huge angle would hold the page up)

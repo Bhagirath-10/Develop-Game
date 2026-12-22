@@ -14,6 +14,8 @@ export const LIMITS = {
   msgPerSec: 40,              // messages a second from one page (token bucket), a burst of msgBurst
   msgBurst: 80,
   stateHz: 20,                // state updates a second that count (the page sends 10)
+  emptyS: 15,                 // a place kept for a dropped line may go to a newcomer in a full room after this long
+  sockPerIp: 100,             // sockets of any kind from one address (12 pages, and the page's own files)
   connPerIp: 12,              // pages from one address (a home or a hotspot shares one)
   joinPerMin: 20,             // tries to join or make a room from one address a minute (codes cannot be guessed)
   makePerMin: 6,
@@ -66,7 +68,7 @@ export const HIT = {
 // fine and a speed hack is not.
 export const SPEED = { foot: 7.0, horse: 12.2, chariot: 11.1 };
 // up: climbing, stairs and jumps (m/s, and the most held); down is a fall, never held back
-export const MOVE = { k: 1.25, plus: 0.5, holdS: 1.5, holdFarS: 3, travelGapS: 10, up: 6, upHold: 9, down: 60 };
+export const MOVE = { startH: 25, k: 1.25, plus: 0.5, holdS: 1.5, holdFarS: 3, travelGapS: 10, up: 6, upHold: 9, down: 60 };
 export const yawOf = (y) => (Number.isFinite(y) ? Math.atan2(Math.sin(y), Math.cos(y)) : 0);         // any angle as -pi..pi
 export const MOUNTS = ['foot', 'horse', 'chariot'];
 
@@ -125,7 +127,7 @@ export const HOLD = { s: 120 };
 // rollS lets it pass.  Neither can be held or repeated without end (freshS down first, breath for each; rollGapS).
 // the guard (doc 21 Q2): holding it costs breath (30 a second, back at 20); out of breath the guard breaks until 40;
 // a blow lowers the guard for 0.6 s (no striking from behind a raised guard)
-export const GUARD = { drain: 30, refill: 20, back: 40, lowerS: 0.6, parryS: 0.35, freshS: 0.5, parryCost: 12, stagS: 1.0, rollS: 0.5, rollGapS: 0.9 };
+export const GUARD = { drain: 30, refill: 20, back: 40, lowerS: 0.6, parryS: 0.35, freshS: 0.5, parryCost: 12, stagS: 1.0, rollS: 0.5, rollGapS: 0.9, rollCost: 25 };
 // asking again (doc 21 Q4): 30 s between two challenges to the same player; "do not disturb" refuses them all
 export const ASK = { againS: 30 };
 // walls (doc 21 Q8): each page says which players within this many metres it sees through a wall
@@ -183,14 +185,15 @@ export function cleanName(raw) {
   if (!/^[A-Za-z0-9\u0900-\u097F .'-]+$/.test(s) || !/[A-Za-z\u0904-\u0939\u0958-\u0961\u0972-\u097F]/.test(s)) return { ok: false, why: 'chars' };
   // Hindi signs only on a letter and at most three together (no towers of marks over the others' names)
   if (/(^|[^\u0904-\u0939\u0958-\u0961\u0972-\u097F\u0900-\u0903\u093A-\u094F\u0951-\u0957\u0962\u0963])[\u0900-\u0903\u093A-\u093C\u093E-\u094F\u0951-\u0957\u0962\u0963]|[\u0900-\u0903\u093A-\u093C\u093E-\u094F\u0951-\u0957\u0962\u0963]{4,}/.test(s)) return { ok: false, why: 'chars' };
-  const f = foldName(s), flat = f.replace(/[^a-z\u0900-\u097F]/g, '');
+  if ((s.match(/[0-9\u0966-\u096F]/g) || []).length > 3) return { ok: false, why: 'chars' };
+  const f = foldName(s), flat = f.replace(/[^a-z\u0900-\u097F]/g, ''), bare = foldName(s.replace(/[0-9\u0966-\u096F]/g, '')).replace(/[^a-z\u0900-\u097F]/g, '');
   if (BAD.some((w) => flat.includes(foldName(w).replace(/[^a-z\u0900-\u097F]/g, '')))) return { ok: false, why: 'rude' };
   const words = f.split(/[^a-z\u0900-\u097F]+/).filter(Boolean);
   const badW = BAD_WORDS.map(foldName);
   if (words.some((w) => badW.includes(w))) return { ok: false, why: 'rude' };
   const story = STORY_NAMES.map(foldName);
-  if (words.some((w) => story.includes(w)) || story.includes(flat)) return { ok: false, why: 'story' };
-  if (RESERVED.includes(flat)) return { ok: false, why: 'reserved' };
+  if (words.some((w) => story.includes(w)) || story.includes(flat) || story.includes(bare)) return { ok: false, why: 'story' };
+  if (RESERVED.includes(flat) || RESERVED.includes(bare)) return { ok: false, why: 'reserved' };
   return { ok: true, name: s };
 }
 

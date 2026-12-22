@@ -67,7 +67,7 @@ export class Room {
   drop(id) {
     const p = this.players.get(id); if (!p || p.away) return;
     p.away = true; p.awayT = this.now(); p.blk = false;
-    if (p.duel) { const d = this.duels.get(p.duel); if (d) { const f = this.players.get(d.a === id ? d.b : d.a); this.endDuel(d, f && f.hp >= p.hp + DUEL.ahead ? f.id : null, 'dropped'); } }      // no line cut to save a lost bout
+    if (p.duel) { const d = this.duels.get(p.duel); if (d) { const f = this.players.get(d.a === id ? d.b : d.a); this.endDuel(d, f && (d.wins[f.id] - d.wins[id]) * HIT.hp + f.hp - p.hp >= DUEL.ahead ? f.id : null, 'dropped'); } }      // no line cut to save a lost bout
     for (const d of [...this.duels.values()]) if (!d.on && (d.a === id || d.b === id)) this.duels.delete(d.id);
     this.leaveContests(id);
     this.ev('*', 'away', { id, name: p.name });
@@ -116,6 +116,7 @@ export class Room {
   handle(pid, m) {
     const p = this.players.get(pid); if (!p || p.away || !m || typeof m.t !== 'string') return false;
     p.tokenOld = null;
+    if (['race', 'archery', 'riddle', 'contract', 'join_contract', 'quit'].includes(m.t)) { const t = this.now(); p.acts = (p.acts || []).filter((x) => t - x < 10000); if (p.acts.length >= 6) return this.no(pid, m.t, 'soon'); p.acts.push(t); }
     switch (m.t) {
       case 'st': return this.state(p, m);
       case 'hit': return this.strike(p, m);
@@ -149,21 +150,21 @@ export class Room {
   state(p, m) {
     const now = this.now();
     if (!R.inMap(m.p) || !R.finite(m.yaw) || !R.MOUNTS.includes(m.mv) || !ARMS.includes(m.w)) return this.no(p.id, 'st', 'bad');
-    const mv = m.mv; p.yaw = r3(R.yawOf(m.yaw)); p.mv = mv; p.w = m.w; if (p.drawn && !m.dr) p.sheathT = now; p.drawn = !!m.dr; p.low = !!m.lo;
+    const mv = m.mv, was = p.mv; p.yaw = r3(R.yawOf(m.yaw)); p.mv = mv; p.w = m.w; if (p.drawn && !m.dr) p.sheathT = now; p.drawn = !!m.dr; p.low = !!m.lo;
     const up = !!m.bk && now >= p.lowerT;          // a blow just struck lowered the guard (doc 21 Q2)
     if (up && !p.blk) { if (now - p.guardDownT >= GUARD.freshS * 1000 && p.breath >= GUARD.parryCost && !p.guardBroken) { p.guardT = now; p.breath -= GUARD.parryCost; } else p.guardT = 0; }
     if (!up && p.blk) p.guardDownT = now;
-    p.blk = up; if (m.at === 'roll' && p.at !== 'roll' && now - p.rollT >= GUARD.rollGapS * 1000) p.rollT = now;
+    p.blk = up; if (m.at === 'roll' && p.at !== 'roll' && now - p.rollT >= GUARD.rollGapS * 1000 && p.breath >= GUARD.rollCost && !p.guardBroken) { p.rollT = now; p.breath -= GUARD.rollCost; }
     p.wl = Array.isArray(m.wl) ? m.wl.filter((x) => typeof x === 'string').slice(0, R.LIMITS.players) : []; p.at = SHOWN.includes(m.at) ? m.at : '';
     if (Number.isSafeInteger(m.seq) && m.seq > p.seq) p.seq = m.seq;
     const racing = this.race && this.race.phase === 'run' && this.race.ents.has(p.id) && !this.race.ents.get(p.id).done;
-    const rate = racing ? SPEED[mv] * RACE.k + RACE.plus : SPEED[mv] * MOVE.k + MOVE.plus, cap = rate * (racing || p.duel ? MOVE.holdS : MOVE.holdFarS);        // a phone's updates come late and all at once; tight where it counts
+    const sp = Math.min(SPEED[mv], SPEED[was], racing ? SPEED[this.race.cls] : Infinity), rate = racing ? sp * RACE.k + RACE.plus : sp * MOVE.k + MOVE.plus, cap = rate * (racing || p.duel ? MOVE.holdS : MOVE.holdFarS);        // a phone's updates come late and all at once; tight where it counts
     const prevT = p.moveT; const dt = Math.min(5, Math.max(0, (now - prevT) / 1000)); p.moveT = now;
     p.budget = Math.min(cap, p.budget + rate * dt); p.up = Math.min(MOVE.upHold, p.up + MOVE.up * dt);
     if (!p.placed) {
       // the first update after the welcome or a travel: the page has put him on the ground near the spot (a free place
       // a few metres off, at the ground's height, which the server does not know)
-      if (R.dist2(m.p, p.p) > 25) return this.fix(p, 'start');
+      if (R.dist2(m.p, p.p) > 25 || Math.abs(m.p[2] - p.p[2]) > MOVE.startH) return this.fix(p, 'start');
       p.placed = true; p.p = [r2(m.p[0]), r2(m.p[1]), r2(m.p[2])]; p.budget = rate; p.up = 2;          // (a second's worth: his next ones may come all at once)
       return true;
     }
@@ -172,6 +173,8 @@ export class Room {
     if (p.st === 'down') return d <= DOWN.crawlM && Math.abs(m.p[2] - p.p[2]) < 1 ? true : this.fix(p, 'down');
     const rise = m.p[2] - p.p[2];
     if (d > p.budget + 0.05 || rise > p.up + 1 || rise < -MOVE.down) { p.cheat.speed++; if (racing) this.raceFoul(p); return this.fix(p, 'speed'); }
+    const W = this.race, along = W && W.phase !== 'run' && W.ents.has(p.id) ? this.overLine(m.p) : 0;
+    if (along > 5 && along > this.overLine(p.p)) return this.fix(p, 'line');
     p.budget -= d; if (rise > 0) p.up = Math.max(0, p.up - rise);
     const prev = p.p; p.p = [r2(m.p[0]), r2(m.p[1]), r2(m.p[2])];
     if (this.race) this.raceMove(p, prev, p.p, prevT, now);
@@ -188,8 +191,9 @@ export class Room {
     // in a contract he may go straight to where it is (the start of the escort, the banyan, the festival ground)
     const own = this.contract && this.contract.team.has(p.id) && m.to === this.contract.kind && !p.duel;
     if (this.busy(p) && !own) return this.no(p.id, 'travel', 'busy');
-    const now = this.now(); if (now - p.travelT < (own ? 2 : MOVE.travelGapS) * 1000) return this.no(p.id, 'travel', 'soon');
     if (own && this.contract.cart) to = this.contract.cart.p;          // the carts have rolled on: to where they are
+    // (to his own work from far off: at once)
+    const now = this.now(); if ((!own || R.dist2(p.p, to) < 60) && now - p.travelT < MOVE.travelGapS * 1000) return this.no(p.id, 'travel', 'soon');
     p.travelT = now; p.placed = false; p.budget = 0;
     const a = this.rand() * Math.PI * 2;
     p.p = [r2(to[0] + Math.cos(a) * 3), r2(to[1] + Math.sin(a) * 3), p.p[2]];
@@ -204,7 +208,7 @@ export class Room {
     const tid = str(m.target);
     const t = this.players.get(tid) || (this.contract && this.contract.bandits.get(tid));
     if (!t || t === p) return this.no(p.id, 'hit', 'who');
-    if (now < p.stagT) return this.no(p.id, 'hit', 'stagger');
+    if (now < p.stagT || now - p.rollT < GUARD.rollS * 1000) return this.no(p.id, 'hit', 'stagger');
     if (p.st !== 'ok' || p.hp <= 0) return this.no(p.id, 'hit', 'down');
     const W = kind === 'kick' ? WEAPONS.kick : WEAPONS[p.w];
     if (!W) return this.no(p.id, 'hit', 'arms');
@@ -279,7 +283,7 @@ export class Room {
     if (!this.day()) return this.no(p.id, 'duel', 'night');
     if (this.busy(p) || this.busy(t)) return this.no(p.id, 'duel', 'busy');
     if (this.inSabha(p) || this.inSabha(t)) return this.no(p.id, 'duel', 'sabha');
-    if (R.dist2(p.p, t.p) > DUEL.near) return this.no(p.id, 'duel', 'far');
+    if (R.dist2(p.p, t.p) > DUEL.near || Math.abs(p.p[2] - t.p[2]) > DUEL.leaveH) return this.no(p.id, 'duel', 'far');
     if (p.st !== 'ok' || t.st !== 'ok') return this.no(p.id, 'duel', 'down');
     if (t.away) return this.no(p.id, 'duel', 'who');
     if (p.mv !== 'foot') return this.no(p.id, 'duel', 'dismount');
@@ -307,7 +311,7 @@ export class Room {
     if (p.mv !== 'foot') return this.no(p.id, 'answer', 'dismount');           // he may get down and answer again
     if (a.mv !== 'foot') { this.duels.delete(D.id); return this.no(p.id, 'answer', 'mounted'); }
     if (this.inSabha(a) || this.inSabha(p)) { this.duels.delete(D.id); return this.no(p.id, 'answer', 'sabha'); }
-    if (a.away || a.st !== 'ok' || p.st !== 'ok' || R.dist2(a.p, p.p) > DUEL.near * 2) { this.duels.delete(D.id); return this.no(p.id, 'answer', 'far'); }
+    if (a.away || a.st !== 'ok' || p.st !== 'ok' || R.dist2(a.p, p.p) > DUEL.near * 2 || Math.abs(a.p[2] - p.p[2]) > DUEL.leaveH) { this.duels.delete(D.id); return this.no(p.id, 'answer', 'far'); }
     D.on = true; D.onT = this.now(); D.at = [(a.p[0] + p.p[0]) / 2, (a.p[1] + p.p[1]) / 2]; D.z = (a.p[2] + p.p[2]) / 2;
     D.wins = { [a.id]: 0, [p.id]: 0 }; D.round = 1; D.restT = 0; D.fellT = 0; D.ring = DUELS[D.kind].bare ? { at: D.at.map(r2), r: RING.r } : null; D.out = { [a.id]: 0, [p.id]: 0 };
     D.bout = R.dist2(D.at, this.V.arena.at) <= this.V.arena.r;      // in the arena: a tournament bout, Drona judges
@@ -347,7 +351,7 @@ export class Room {
     if (!this.day()) return this.no(p.id, 'race', 'night');
     if (this.busy(p)) return this.no(p.id, 'race', 'busy');
     if (p.mv !== 'chariot' && p.mv !== 'horse') return this.no(p.id, 'race', 'mount');
-    if (R.dist2(p.p, V.start) > RACE.lobbyR) return this.no(p.id, 'race', 'far');
+    if (R.dist2(p.p, V.start) > RACE.lobbyR || this.overLine(p.p) > 5) return this.no(p.id, 'race', 'far');
     if (this.race && this.race.phase !== 'lobby') return this.no(p.id, 'race', 'running');
     if (!this.race) this.race = { phase: 'lobby', ents: new Map(), openT: this.now(), goT: 0, cls: p.mv, results: [] };
     if (this.race.cls !== p.mv) return this.no(p.id, 'race', 'class');       // chariots race chariots, horses horses
@@ -391,7 +395,7 @@ export class Room {
       const f = R.crossed(a, b, V.start, line, RACE.lineHalf);
       if (f >= 0 && (b[0] - a[0]) * along[0] + (b[1] - a[1]) * along[1] < 0) {
         e.done = true; e.t = Math.round((t0 + (now - t0) * f - C.goT) / 10) / 100 + e.pen;
-        this.ev('*', 'race_finish', { id: p.id, t: e.t });
+        this.ev('*', 'race_finish', { id: p.id, secs: e.t });
         if ([...C.ents.values()].every((x) => x.done)) this.endRace('done');
       }
     }
@@ -402,6 +406,7 @@ export class Room {
     const at = (id, e) => { if (e.done) return e.out ? -1e9 : 1e6 - e.t; const p = this.players.get(id).p, s = (p[0] - V.start[0]) * along[0] + (p[1] - V.start[1]) * along[1]; return e.post ? 10000 - s : s; };
     return [...this.race.ents.entries()].map(([id, e]) => [id, at(id, e)]).sort((a, b) => b[1] - a[1]).map(([id]) => id);
   }
+  overLine(q) { const V = this.V.race, u = unit(V.post[0] - V.start[0], V.post[1] - V.start[1]); return (q[0] - V.start[0]) * u[0] + (q[1] - V.start[1]) * u[1]; }       // metres past the start line
   raceFoul(p) {
     const C = this.race, e = C.ents.get(p.id); e.pen += RACE.penS; e.fouls = (e.fouls || 0) + 1;
     if (e.fouls >= RACE.outAfter) {
@@ -587,12 +592,12 @@ export class Room {
         const fled = off(a) > off(b) ? a : b;
         if (D.far < DUEL.warnS && D.far + dt >= DUEL.warnS) this.ev(fled.id, 'come_back', { left: DUEL.leaveS - DUEL.warnS });
         D.far += dt;
-        if (D.far > DUEL.leaveS) { this.endDuel(D, fled === a ? b.id : a.id, 'fled'); continue; }
+        if (D.far > DUEL.leaveS) { this.endDuel(D, Math.abs(off(a) - off(b)) < 1 ? null : fled === a ? b.id : a.id, 'fled'); continue; }      // (as far as each other: nobody's win)
       } else D.far = 0;
       // his weapon put away, or on a mount: a while of it and he has yielded
       const close = R.dist2(a.p, b.p) < DUEL.unfitM;
       for (const x of [a, b]) {
-        const unfit = close && (x.mv !== 'foot' || (!DUELS[D.kind].bare && !x.drawn)), was = x.unfit;
+        const unfit = x.mv !== 'foot' || (close && !DUELS[D.kind].bare && !x.drawn), was = x.unfit;
         x.unfit = Math.max(0, x.unfit + (unfit ? dt : -dt / 4));
         if (was < DUEL.warnS && x.unfit >= DUEL.warnS) this.ev(x.id, x.mv !== 'foot' ? 'get_down' : 'take_arms', { left: DUEL.unfitS - DUEL.warnS });
         if (x.unfit > DUEL.unfitS) { this.endDuel(D, x === a ? b.id : a.id, 'laid_down'); break; }

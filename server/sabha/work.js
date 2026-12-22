@@ -22,7 +22,7 @@ export const Work = {
     if (this.busy(p)) return this.no(p.id, 'contract', 'busy');
     if (!this.inSabha(p)) return this.no(p.id, 'contract', 'work_sabha');     // contracts are taken at the Sabha
     const team = new Set([p.id]);
-    for (const q of this.players.values()) if (q !== p && !q.away && this.inSabha(q) && !this.busy(q)) team.add(q.id);
+    for (const q of this.players.values()) if (q !== p && !q.away && !q.dnd && this.inSabha(q) && !this.busy(q)) team.add(q.id);
     const V = this.V;
     const C = { kind, team, bandits: new Map(), wave: 0, of: K.waves.length, startT: this.now(), restT: 0, adharma: new Map(), caps: 0, more: null, was: new Map(), came: new Map(), cart: null, store: null, begun: false };
     this.contract = C; const hp = K.hp && Math.round(K.hp * (1 + 0.1 * (team.size - 1)));
@@ -65,7 +65,7 @@ export const Work = {
     while (kinds.length && n < room) {
       const kind = kinds.shift(), T = BANDITS[kind], a = (n / Math.min(room, kinds.length + n + 1)) * Math.PI * 2 + this.rand(), rr = ring * (0.6 + 0.4 * this.rand());
       const hp = Math.round(T.hp * (1 + more * (T.guard ? 0.3 : BANDIT.tougher)));
-      const b = { id: this.id('b'), bandit: true, kind, p: [r2(at[0] + Math.cos(a) * rr), r2(at[1] + Math.sin(a) * rr), 0], yaw: 0, hp, max: hp, st: 'fight', act: '', actT: 0, hitT: 0, readyT: this.now() + 800 + this.rand() * 1500, side: n % 2 ? 1 : -1, foe: null, outT: 0 };
+      const b = { id: this.id('b'), bandit: true, kind, p: [r2(at[0] + Math.cos(a) * rr), r2(at[1] + Math.sin(a) * rr), this.groundBy(at, 0)], yaw: 0, hp, max: hp, st: 'fight', act: '', actT: 0, hitT: 0, readyT: this.now() + 800 + this.rand() * 1500, side: n % 2 ? 1 : -1, foe: null, outT: 0 };
       C.bandits.set(b.id, b); n++;
     }
     if (!kinds.length) C.more = null;
@@ -206,6 +206,9 @@ export const Work = {
   // a breath between two waves: some prana back
   rest(team, s) { for (const p of team) if (p.st === 'ok' && !p.away) p.hp = Math.min(HIT.hp, p.hp + BANDIT.restHp); this.ev('*', 'rest', { s, hp: BANDIT.restHp }); },
 
+  // the height of the ground here: the server has no map of it, so it is where the nearest of the team stands (else as it was)
+  groundBy(at, was) { let d = 60, z = was; for (const id of this.contract.team) { const p = this.players.get(id); if (!p || p.away) continue; const e = R.dist2(at, p.p); if (e < d) { d = e; z = p.p[2] || 0; } } return z; },
+
   stepBandits(dt, now, team) {
     const C = this.contract, thing = C.cart || C.store, all = this.fighters();
     const onto = new Map();                  // how many are at each player now
@@ -236,7 +239,7 @@ export const Work = {
       else mv = press ? [0, 0] : [-u[1] * b.side * v * 0.45, u[0] * b.side * v * 0.45];
       // not into one another
       for (const o of all) if (o !== b) { const e = R.dist2(b.p, o.p); if (e < 1.1) { const w = e > 0.01 ? unit(b.p[0] - o.p[0], b.p[1] - o.p[1]) : [b.side, 0]; mv = [mv[0] + w[0] * v * 0.7, mv[1] + w[1] * v * 0.7]; } }
-      b.p = [r2(b.p[0] + mv[0]), r2(b.p[1] + mv[1]), (foe ? tgt.p[2] : 0) || 0];
+      b.p = [r2(b.p[0] + mv[0]), r2(b.p[1] + mv[1]), foe ? tgt.p[2] || 0 : this.groundBy(b.p, b.p[2])];
       if (press && d <= reach && now >= b.readyT) { this.setAct(b, 'wind'); b.aim = tgt; }
     }
   },
