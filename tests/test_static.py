@@ -75,5 +75,12 @@ if yaml:
                                 for i, st in enumerate(job.get('steps') or []) for k in ('with', 'env') if k in st and not st[k]]
         check(not empty, 'workflow %s: no empty with:/env: in a step%s' % (f, ': ' + ', '.join(empty) if empty else ''))
 
+# 7. actions from outside are pinned to a full commit id, with the version behind it as a comment (a tag can be moved by others)
+for f in sorted(os.listdir(W)):
+    if not f.endswith('.yml'): continue
+    uses = re.findall(r'^\s*(?:- )?uses:\s*(.+?)\s*$', open(os.path.join(W, f)).read(), re.M)
+    loose = [u for u in uses if not u.startswith('./') and not re.fullmatch(r'[\w.-]+/[\w./-]+@[0-9a-f]{40}  # v\d+(\.\d+)+', u)]
+    check(not loose, 'workflow %s: outside actions pinned to a commit%s' % (f, ': ' + ', '.join(loose) if loose else ''))
+
 print('\n%d checks failed' % len(fails) if fails else '\nall checks passed')
 sys.exit(1 if fails else 0)
