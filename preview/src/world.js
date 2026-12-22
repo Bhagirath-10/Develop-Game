@@ -357,7 +357,6 @@ async function chunkMesh(mesh, group, cell = PIECE, pause = () => null) {
     let list = buckets.get(key); if (!list) buckets.set(key, (list = []));
     list.push(t);
   }
-  if (buckets.size < 2 && !SHORT[mesh.material.name]) return [];
   const ia = new (nv > 65535 ? Uint32Array : Uint16Array)(n), boxes = [], ranges = [], bounds = []; let at = 0;
   for (const list of buckets.values()) {
     await brk();
@@ -502,7 +501,8 @@ async function finishTile(group, ground, st, place, opts, groundBvh) {
     group.traverse((o) => {
       if (!o.isMesh || o === collider || o.userData.chunk) return;
       const tris = (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3;
-      if (isStatic(o, st.scene) && (tris > PIECE_MIN || SHORT[o.material.name])) big.push(o);
+      // the town (every material, so they share one shader) and the ground with its layers; the water stays whole
+      if (isStatic(o, st.scene) ? !WATERS.has(o.material.name) : tris > PIECE_MIN && (o.userData.isGround || (o.parent && o.parent.name === 'ground_layers'))) { big.push(o); if (tile.static_pbr) sameShader(o.material); }
       // a ground layer or the water, seen from above only: one pass (a two-sided see-through material is otherwise
       // drawn twice, with two shaders)
       if (o.material.transparent && o.material.side === THREE.DoubleSide && (o.userData.isGround || !isStatic(o, st.scene) || WATERS.has(o.material.name))) o.material.forceSinglePass = true;
@@ -513,6 +513,18 @@ async function finishTile(group, ground, st, place, opts, groundBvh) {
   }
   await groundBvh; await colliderBvh;
   return { group, ground, collider, place, trees, dressed, pieces };
+}
+// A town material without a picture (cloth, gold, goods) gets plain ones, so the phone makes one shader for the whole
+// town instead of one for each mix of pictures; it looks the same (white, flat, and 1 for the shine).
+let PLAIN = null;
+function sameShader(m) {
+  if (!m.isMeshStandardMaterial || !m.flatShading || Object.prototype.hasOwnProperty.call(m, 'onBeforeCompile') || (m.map && m.normalMap && m.roughnessMap && m.metalnessMap && m.aoMap)) return;
+  if (!PLAIN) {
+    const one = (...c) => { const t = new THREE.DataTexture(new Uint8Array([...c, 255]), 1, 1); t.needsUpdate = true; return t; };
+    PLAIN = { map: one(255, 255, 255), normalMap: one(128, 128, 255), orm: one(255, 255, 255) }; PLAIN.map.colorSpace = THREE.SRGBColorSpace;
+  }
+  m.map = m.map || PLAIN.map; m.normalMap = m.normalMap || PLAIN.normalMap;
+  for (const k of ['roughnessMap', 'metalnessMap', 'aoMap']) m[k] = m[k] || PLAIN.orm;
 }
 const isStatic = (o, root) => { for (let p = o; p; p = p.parent) if (p === root) return true; return false; };
 
@@ -640,7 +652,7 @@ export class World {
       if (o.geometry) { if (o.geometry.boundsTree) o.geometry.disposeBoundsTree(); o.geometry.dispose(); }
       for (const m of Array.isArray(o.material) ? o.material : [o.material]) if (m && (m.map || m.normalMap || m.roughnessMap || m.aoMap)) mats.add(m);
     });
-    for (const m of mats) { for (const k of ['map', 'normalMap', 'roughnessMap', 'aoMap', 'metalnessMap']) if (m[k]) m[k].dispose(); m.dispose(); }
+    for (const m of mats) { for (const k of ['map', 'normalMap', 'roughnessMap', 'aoMap', 'metalnessMap']) if (m[k] && !(PLAIN && Object.values(PLAIN).includes(m[k]))) m[k].dispose(); m.dispose(); }
     if (e.trees) for (const im of e.trees.children) if (im.isInstancedMesh) im.dispose();
     e.groundLife = null;
     this.nearAt = null; this.cullAt = null;

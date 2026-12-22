@@ -1006,7 +1006,7 @@ function frame(now) {
     }
   }
   if (!skip && !api.drawOnDemand && P.get('hold') !== '0') warmer.hold(scene);
-  if (skip) warmer.noFrame(); else warmer.tick();       // one first draw of a new shader, before the picture (which clears it)
+  if (skip) warmer.noFrame(); else warmer.tick(rawDt * 1000);       // one first draw of a new shader, before the picture (which clears it)
   if (!skip) { looks.render(frozen ? 0 : dt, state.pos, state.ground ?? state.pos.y); api.drawn++; api.drawnAt = now; }
   // the first frame of the title and of play (its picture drawn, or not asked for: ?draw=demand): the load times of
   // the performance readout and the tests

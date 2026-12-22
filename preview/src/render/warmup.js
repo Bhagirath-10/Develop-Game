@@ -142,14 +142,14 @@ export class ShaderWarmer {
     }
     if (todo.length) { const ms = performance.now() - t; this.stats.firstDrawMs += ms; span('first_draw', ms); }
   }
-  // under the loading screen: those the first picture shows, six at once (the driver makes several side by side), so
+  // under the loading screen: those the first picture shows, fourteen at once (the driver makes several side by side), so
   // the wait for them is cut in pieces
   async drawView() {
     this.camera.updateMatrixWorld();
     const f = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(this.camera.projectionMatrix, this.camera.matrixWorldInverse));
     const seen = (o) => { for (let x = o; x; x = x.parent) if (!x.visible) return false; return !o.frustumCulled || o.isBatchedMesh || f.intersectsObject(o); };
     const now = this.later.filter(seen); this.later = this.later.filter((o) => !now.includes(o)); let n = 0;
-    for (const o of now) { this.drawOne(o); this.stats.firstDraws++; if (++n % 6 === 0) await this.gpuDone(); }
+    for (const o of now) { this.drawOne(o); this.stats.firstDraws++; if (++n % 14 === 0) await this.gpuDone(); }
     await this.gpuDone();
   }
   // the others, one a frame
@@ -175,8 +175,12 @@ export class ShaderWarmer {
     };
     visit(root);
   }
-  // in a frame, before its picture is made (the picture clears what is drawn here): one waiting draw
-  tick() { this.missed = 0; const j = this.waiting.shift(); if (j) { this.drawOne(j.o); j.done(); } }
+  // in a frame, before its picture is made (the picture clears what is drawn here): the next waiting draw
+  tick(frameMs = 0) {
+    this.missed = 0;
+    // (where a frame takes most of a second anyway, a few: one a frame would keep the loading waiting for minutes)
+    for (const j of this.waiting.splice(0, frameMs > 400 ? 3 : 1)) { this.drawOne(j.o); j.done(); }
+  }
   // (a frame that is not drawn: after a few of them nobody is kept waiting)
   noFrame() { if (this.waiting.length && ++this.missed > 5) for (const j of this.waiting.splice(0)) j.done(); }
   // one triangle of an object, in the stand-in scene, into what the frame is drawn into
