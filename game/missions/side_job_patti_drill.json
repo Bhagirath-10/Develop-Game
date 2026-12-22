@@ -224,7 +224,15 @@
           },
           "minigame": "recite_message",
           "params": {
-            "message_text": "low|high|ready|north|drive|cross|home",
+            "words": [
+              "low",
+              "high",
+              "ready",
+              "north",
+              "drive",
+              "cross",
+              "home"
+            ],
             "mistakes_counter": "missed_calls",
             "max_mistakes": 4
           }
@@ -402,12 +410,61 @@
           }
         }
       ],
+      "next": "to_post"
+    },
+    {
+      "id": "to_post",
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "matsya",
+          "task": "follow_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "panchala",
+          "task": "follow_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "farmer",
+          "task": "follow_player"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to_far",
+          "type": "go_to",
+          "hud": {
+            "key": "m.side_job_patti_drill.o.to_far",
+            "en": "Walk out to the far post.",
+            "hi": "दूसरे खंभे तक चलो।"
+          },
+          "location": "loc_parade_ground_far",
+          "radius_m": 9
+        }
+      ],
       "next": "volley"
     },
     {
       "id": "volley",
       "checkpoint": true,
       "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "matsya",
+          "task": "idle"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "panchala",
+          "task": "idle"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "farmer",
+          "task": "idle"
+        },
         {
           "do": "show_hint",
           "text": {
@@ -427,7 +484,7 @@
             "en": "Hit three straw butts. They watch you.",
             "hi": "तीन पुतलों पर निशाना लगाओ। वे देख रहे हैं।"
           },
-          "location": "loc_upaplavya_parade_ground",
+          "location": "loc_parade_ground_far",
           "count": 3,
           "minigame": "archery",
           "params": {

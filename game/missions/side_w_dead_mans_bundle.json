@@ -392,7 +392,17 @@
           "target": "npc_x_captain_widow",
           "minigame": "recite_message",
           "params": {
-            "message_text": "wells|are|low|drive|herds|home|before|full|moon",
+            "words": [
+              "wells",
+              "are",
+              "low",
+              "drive",
+              "herds",
+              "home",
+              "before",
+              "full",
+              "moon"
+            ],
             "mistakes_counter": "late_slips",
             "max_mistakes": 4
           }

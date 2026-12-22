@@ -18,13 +18,13 @@ any play got stuck, else **passed** if any play passed (a reply may fail a missi
 
 | result | missions |
 |---|---|
-| passed | 208 |
+| passed | 225 |
 | stuck | 0 |
 | failed | 0 |
 | exception | 0 |
-| **total** | **208** |
+| **total** | **225** |
 
-499 plays in all. Plays that did not pass: 0.
+547 plays in all. Plays that did not pass: 0.
 
 ## Mission-data problems
 
@@ -50,33 +50,33 @@ None found.
 | ch03_the_second_assault | story | passed | stop_looters | v0 passed (outcome kept_hands_clean) in 237 s, 7 stages — other plays: v1 passed; v2 passed; cruel passed |
 | ch03_wheels_for_the_levy | story | passed | answer | v0 passed (outcome plain) in 80 s, 5 stages — other plays: v1 passed; v2 passed |
 | ch03_word_to_hastinapura | story | passed | say_it | v0 passed (outcome true_word) in 118 s, 7 stages — other plays: v1 passed |
-| ch04_ashes_of_varanavata | story | passed | report | v0 passed (outcome plain) in 186 s, 5 stages — other plays: v1 passed |
-| ch04_deed_the_tunnel | deed | passed | be_seen | v0 passed (outcome unseen) in 156 s, 7 stages — other plays: v1 passed |
-| ch04_deed_tunnel_scout | deed | passed | choose_way | v0 passed (outcome planned) in 75 s, 4 stages — other plays: v1 passed |
+| ch04_ashes_of_varanavata | story | passed | report | v0 passed (outcome plain) in 184 s, 5 stages — other plays: v1 passed |
+| ch04_deed_the_tunnel | deed | passed | be_seen | v0 passed (outcome unseen) in 152 s, 7 stages — other plays: v1 passed |
+| ch04_deed_tunnel_scout | deed | passed | choose_way | v0 passed (outcome planned) in 74 s, 4 stages — other plays: v1 passed |
 | ch04_escort_to_varanavata | story | passed | contact | v0 passed (outcome paid_by_purochana) in 122 s, 7 stages — other plays: v1 passed |
-| ch04_horses_for_varanavata | story | passed | gate | v0 passed (outcome steady) in 114 s, 7 stages — other plays: v1 passed |
+| ch04_horses_for_varanavata | story | passed | gate | v0 passed (outcome steady) in 108 s, 7 stages — other plays: v1 passed |
 | ch04_prep_digging_tools | prep | passed | carry | v0 passed (outcome done) in 88 s, 5 stages — other plays: v1 passed |
 | ch04_prep_guard_watches | prep | passed | report | v0 passed (outcome done) in 77 s, 4 stages |
-| ch04_prep_hide_the_boat | prep | passed | back | v0 passed (outcome trusted) in 52 s, 5 stages — other plays: v1 passed; v2 passed |
+| ch04_prep_hide_the_boat | prep | passed | back | v0 passed (outcome trusted) in 50 s, 5 stages — other plays: v1 passed; v2 passed |
 | ch04_purochanas_mule_car | story | passed | home | v0 passed (outcome told) in 138 s, 6 stages — other plays: v1 passed |
 | ch04_the_buyers_of_lac | story | passed | to_vidura | v0 passed (outcome clean) in 92 s, 7 stages — other plays: v1 passed |
-| ch04_the_cart_for_baka | story | passed | home | v0 passed (outcome secret_kept) in 152 s, 8 stages — other plays: v1 passed; v2 passed |
-| ch04_words_in_a_strange_tongue | story | passed | join_train | v0 passed (outcome suspicious) in 155 s, 6 stages |
-| ch05_a_stall_in_the_market | story | passed | cutpurse | v0 passed (outcome plain) in 70 s, 4 stages — other plays: v1 passed |
+| ch04_the_cart_for_baka | story | passed | home | v0 passed (outcome secret_kept) in 150 s, 8 stages — other plays: v1 passed; v2 passed |
+| ch04_words_in_a_strange_tongue | story | passed | join_train | v0 passed (outcome suspicious) in 152 s, 6 stages |
+| ch05_a_stall_in_the_market | story | passed | cutpurse | v0 passed (outcome plain) in 68 s, 4 stages — other plays: v1 passed |
 | ch05_fodder_at_kampilya | story | passed | answer | v0 passed (outcome plain) in 72 s, 5 stages — other plays: v1 passed; v2 passed |
-| ch05_karna_at_the_bow | story | passed | night_fire | v0 passed (outcome true_song) in 332 s, 9 stages — other plays: v1 passed; v2 passed |
-| ch05_the_bow_contest | story | passed | aftermath | v0 passed (outcome with_the_kings) in 315 s, 10 stages — other plays: v1 passed |
-| ch05_the_kings_camp | story | passed | the_herald | v0 passed (outcome shared_well) in 176 s, 8 stages — other plays: v1 passed |
-| ch05_the_potters_guests | story | passed | report | v0 passed (outcome kept_the_door) in 149 s, 8 stages — other plays: v1 passed |
-| ch05_word_of_the_bride | story | passed | the_hall | v0 passed (outcome secret_kept) in 196 s, 8 stages — other plays: v1 passed |
-| ch06_a_bride_comes_to_hastinapura | story | passed | rooms | v0 passed (outcome plain) in 58 s, 4 stages — other plays: v1 passed; v2 passed |
-| ch06_colts_for_the_race | story | passed | cool_down | v0 passed (outcome plain) in 54 s, 5 stages — other plays: v1 passed; v2 passed |
-| ch06_measuring_the_city | story | passed | report | v0 passed (outcome kept_boundary) in 160 s, 9 stages — other plays: v1 passed |
-| ch06_picket_at_the_fire | story | passed | report | v0 passed (outcome spared) in 370 s, 9 stages — other plays: v1 passed |
+| ch05_karna_at_the_bow | story | passed | night_fire | v0 passed (outcome true_song) in 322 s, 9 stages — other plays: v1 passed; v2 passed |
+| ch05_the_bow_contest | story | passed | aftermath | v0 passed (outcome with_the_kings) in 310 s, 10 stages — other plays: v1 passed |
+| ch05_the_kings_camp | story | passed | the_herald | v0 passed (outcome shared_well) in 174 s, 8 stages — other plays: v1 passed |
+| ch05_the_potters_guests | story | passed | report | v0 passed (outcome kept_the_door) in 142 s, 8 stages — other plays: v1 passed |
+| ch05_word_of_the_bride | story | passed | the_hall | v0 passed (outcome secret_kept) in 190 s, 8 stages — other plays: v1 passed |
+| ch06_a_bride_comes_to_hastinapura | story | passed | rooms | v0 passed (outcome plain) in 56 s, 4 stages — other plays: v1 passed; v2 passed |
+| ch06_colts_for_the_race | story | passed | cool_down | v0 passed (outcome plain) in 49 s, 5 stages — other plays: v1 passed; v2 passed |
+| ch06_measuring_the_city | story | passed | report | v0 passed (outcome kept_boundary) in 150 s, 9 stages — other plays: v1 passed |
+| ch06_picket_at_the_fire | story | passed | report | v0 passed (outcome spared) in 365 s, 9 stages — other plays: v1 passed |
 | ch06_prep_dugouts_for_the_nagas | prep | passed | the_ford | v0 passed (outcome done) in 12 s, 2 stages |
-| ch06_race_of_the_new_city | story | passed | the_report | v0 passed (outcome told_true) in 166 s, 7 stages — other plays: v1 passed |
-| ch06_the_half_kingdom | story | passed | report | v0 passed (outcome gold_weighed) in 146 s, 6 stages — other plays: v1 passed; v2 passed |
-| ch06_warn_the_naga_village | story | passed | nila_asks | v0 passed (outcome gap_kept) in 158 s, 8 stages — other plays: v1 passed |
+| ch06_race_of_the_new_city | story | passed | the_report | v0 passed (outcome told_true) in 164 s, 7 stages — other plays: v1 passed |
+| ch06_the_half_kingdom | story | passed | report | v0 passed (outcome gold_weighed) in 138 s, 6 stages — other plays: v1 passed; v2 passed |
+| ch06_warn_the_naga_village | story | passed | nila_asks | v0 passed (outcome gap_kept) in 156 s, 8 stages — other plays: v1 passed |
 | ch07_deed_captive_kings | deed | passed | freedom | v0 passed (outcome clean_hands) in 302 s, 10 stages — other plays: v1 passed |
 | ch07_deed_captive_kings_scout | deed | passed | choose_way | v0 passed (outcome planned) in 158 s, 6 stages — other plays: v1 passed |
 | ch07_gifts_for_the_hall | story | passed | report | v0 passed (outcome told_all) in 159 s, 9 stages — other plays: v1 passed |
@@ -206,42 +206,59 @@ None found.
 | ch18_the_song_for_karna | story | passed | after | v0 passed (outcome plain) in 66 s, 6 stages — other plays: v1 passed; v2 passed |
 | ch18_the_turning_of_the_sun | story | passed | the_offer | v0 passed (outcome kept) in 347 s, 5 stages — other plays: v1 passed |
 | ch18_the_white_horse | story | passed | sindhu | v0 passed (outcome done) in 223 s, 6 stages — other plays: v1 passed; v2 passed |
-| side_act_archery_contest | activity | passed | results | v0 passed (outcome silver) in 56 s, 6 stages — other plays: v1 passed |
-| side_act_chariot_race | activity | passed | results | v0 passed (outcome won) in 40 s, 5 stages — other plays: v1 passed |
-| side_act_prayaschitta | activity | passed | the_gift | v0 passed (outcome tirtha) in 74 s, 5 stages — other plays: v1 passed; cruel passed |
-| side_act_wrestling_bout | activity | passed | done | v0 passed (outcome champion) in 53 s, 8 stages — other plays: v1 passed |
+| side_act_archery_contest | activity | passed | results | v0 passed (outcome silver) in 54 s, 6 stages — other plays: v1 passed |
+| side_act_chariot_race | activity | passed | results | v0 passed (outcome won) in 38 s, 5 stages — other plays: v1 passed |
+| side_act_prayaschitta | activity | passed | the_gift | v0 passed (outcome tirtha) in 68 s, 5 stages — other plays: v1 passed; cruel passed |
+| side_act_sea_road_race | activity | passed | end_two | v0 passed (outcome helped) in 65 s, 7 stages — other plays: v1 passed |
+| side_act_wrestling_bout | activity | passed | done | v0 passed (outcome champion) in 52 s, 8 stages — other plays: v1 passed |
+| side_act_wrestling_by_the_river | activity | passed | hill_after | v0 passed (outcome hill) in 27 s, 4 stages — other plays: v1 passed; v2 passed |
 | side_courier_palace | job | passed | return | v0 passed (outcome honest) in 28 s, 7 stages — other plays: v1 passed |
+| side_job_gate_steward | job | passed | end | v0 passed (outcome quiet) in 76 s, 9 stages — other plays: v1 passed; v2 passed |
 | side_job_gopa | job | passed | bring_in | v0 passed (outcome all_home) in 108 s, 5 stages |
-| side_job_gudhapurusha | job | passed | report | v0 passed (outcome plain) in 84 s, 5 stages — other plays: v1 passed; v2 passed |
+| side_job_gudhapurusha | job | passed | report | v0 passed (outcome plain) in 80 s, 5 stages — other plays: v1 passed; v2 passed |
 | side_job_navika | job | passed | paid | v0 passed (outcome kind) in 59 s, 4 stages — other plays: v1 passed |
 | side_job_palagala_relay | job | passed | answer | v0 passed (outcome perfect) in 7 s, 5 stages |
-| side_job_suta_driver | job | passed | drive_back | v0 passed (outcome steady) in 75 s, 6 stages — other plays: v1 passed |
-| side_re_atithi_guest | random_event | passed | hide_him | v0 passed (outcome welcomed) in 90 s, 5 stages — other plays: v1 passed; v2 passed |
-| side_re_cattle_thief | random_event | passed | calf_home | v0 passed (outcome other) in 50 s, 4 stages — other plays: v1 passed; v2 passed |
+| side_job_patti_drill | job | passed | after | v0 passed (outcome first) in 62 s, 7 stages — other plays: v1 passed; v2 passed |
+| side_job_suta_driver | job | passed | drive_back | v0 passed (outcome steady) in 74 s, 6 stages — other plays: v1 passed |
+| side_job_virata_night_watch | job | passed | report | v0 passed (outcome mare) in 69 s, 9 stages — other plays: v1 passed; v2 passed |
+| side_job_water_after_sunset | job | passed | pots_end | v0 passed (outcome youth) in 120 s, 8 stages — other plays: v1 passed; v2 passed |
+| side_job_wheels_before_dawn | job | passed | done | v0 passed (outcome father) in 90 s, 9 stages — other plays: v1 passed; v2 passed |
+| side_re_atithi_guest | random_event | passed | hide_him | v0 passed (outcome welcomed) in 84 s, 5 stages — other plays: v1 passed; v2 passed |
+| side_re_cattle_thief | random_event | passed | calf_home | v0 passed (outcome other) in 48 s, 4 stages — other plays: v1 passed; v2 passed |
+| side_re_deer_on_the_field | random_event | passed | end_free | v0 passed (outcome free) in 24 s, 4 stages — other plays: v1 passed |
 | side_re_deserter | random_event | passed | river_path | v0 passed (outcome hid_k) in 31 s, 2 stages — other plays: v1 passed; v2 passed |
 | side_re_dice_cheat | random_event | passed | return | v0 passed (outcome exposed) in 22 s, 4 stages — other plays: v1 passed; v2 passed |
+| side_re_eyes_of_the_road | random_event | passed | inside | v0 passed (outcome truth) in 64 s, 6 stages — other plays: v1 passed |
 | side_re_flood_at_the_ferry | random_event | passed | landing | v0 passed (outcome plain) in 4 s, 5 stages |
-| side_re_funeral_wood | random_event | passed | rites | v0 passed (outcome done) in 37 s, 4 stages — other plays: v1 passed; v2 passed |
+| side_re_funeral_wood | random_event | passed | rites | v0 passed (outcome done) in 32 s, 4 stages — other plays: v1 passed; v2 passed |
 | side_re_loose_horse | random_event | passed | lead | v0 passed (outcome returned) in 18 s, 4 stages — other plays: v1 passed |
 | side_re_lost_child | random_event | passed | together | v0 passed (outcome done) in 32 s, 4 stages — other plays: v1 passed |
 | side_re_pot_thief | random_event | passed | pot_back | v0 passed (outcome to_watch) in 18 s, 4 stages — other plays: v1 passed; v2 passed |
-| side_re_runaway_bull | random_event | passed | lead_home | v0 passed (outcome done) in 54 s, 3 stages — other plays: v1 passed; v2 passed |
-| side_re_stuck_wheel | random_event | passed | thanks | v0 passed (outcome done) in 32 s, 4 stages — other plays: v1 passed; v2 passed |
+| side_re_runaway_bull | random_event | passed | lead_home | v0 passed (outcome done) in 52 s, 3 stages — other plays: v1 passed; v2 passed |
+| side_re_stuck_wheel | random_event | passed | thanks | v0 passed (outcome done) in 28 s, 4 stages — other plays: v1 passed; v2 passed |
+| side_re_supper_for_the_wrong_side | random_event | passed | cook | v0 passed (outcome shared) in 47 s, 4 stages — other plays: v1 passed; v2 passed |
 | side_re_sura_brawl | random_event | passed | settle | v0 passed (outcome calmed) in 16 s, 3 stages — other plays: v1 passed |
-| side_re_wounded_traveller | random_event | passed | deliver | v0 passed (outcome delivered) in 98 s, 5 stages — other plays: v1 passed; v2 passed |
+| side_re_wounded_traveller | random_event | passed | deliver | v0 passed (outcome delivered) in 96 s, 5 stages — other plays: v1 passed; v2 passed |
 | side_tale_banyan_vow | wanderer | passed | dawn | v0 passed (outcome carried) in 84 s, 6 stages — other plays: v1 passed |
 | side_tale_churning_rope | wanderer | passed | share | v0 passed (outcome shared) in 66 s, 7 stages — other plays: v1 passed |
 | side_tale_garland_witness | wanderer | passed | court | v0 passed (outcome before_court) in 58 s, 6 stages — other plays: v1 passed |
 | side_tale_half_cloth | wanderer | passed | home | v0 passed (outcome brought_home) in 75 s, 6 stages — other plays: v1 passed |
 | side_w_ascetic | wanderer | passed | parting | v0 passed (outcome some_wise) in 120 s, 7 stages — other plays: v1 passed; v2 passed |
-| side_w_gambler | wanderer | passed | the_wife | v0 passed (outcome to_wife) in 102 s, 6 stages — other plays: v1 passed; v2 passed |
-| side_w_horse_trader | wanderer | passed | deliver | v0 passed (outcome returned) in 114 s, 6 stages — other plays: v1 passed |
-| side_w_midwife | wanderer | passed | end_keeper | v0 passed (outcome keeper) in 136 s, 8 stages — other plays: v1 passed; v2 passed |
-| side_w_nishada_boy | wanderer | passed | home | v0 passed (outcome fought) in 134 s, 6 stages — other plays: v1 passed |
-| side_w_old_charioteer | wanderer | passed | after_truth | v0 passed (outcome truth) in 138 s, 9 stages — other plays: v1 passed |
-| side_w_physician | wanderer | passed | done_here | v0 passed (outcome reported) in 104 s, 7 stages — other plays: v1 passed; v2 passed |
-| side_w_singing_suta | wanderer | passed | paid | v0 passed (outcome stole) in 164 s, 7 stages — other plays: v1 passed |
-| side_w_snake_catcher | wanderer | passed | back | v0 passed (outcome keeper) in 108 s, 9 stages — other plays: v1 passed; v2 passed |
+| side_w_dead_mans_bundle | wanderer | passed | close | v0 passed (outcome witness) in 109 s, 9 stages — other plays: v1 passed; v2 passed |
+| side_w_fire_from_the_hearth | wanderer | passed | new_fire | v0 passed (outcome fire) in 76 s, 8 stages — other plays: v1 passed; v2 passed |
+| side_w_first_furrow | wanderer | passed | hearth_new | v0 passed (outcome ploughshare) in 94 s, 10 stages — other plays: v1 passed; v2 passed |
+| side_w_gambler | wanderer | passed | the_wife | v0 passed (outcome to_wife) in 99 s, 6 stages — other plays: v1 passed; v2 passed |
+| side_w_horse_trader | wanderer | passed | deliver | v0 passed (outcome returned) in 104 s, 6 stages — other plays: v1 passed |
+| side_w_last_deer | wanderer | passed | fire | v0 passed (outcome spared) in 70 s, 8 stages — other plays: v1 passed; v2 passed |
+| side_w_mare_that_stays | wanderer | passed | handed | v0 passed (outcome stayed) in 104 s, 9 stages — other plays: v1 passed; v2 passed |
+| side_w_midwife | wanderer | passed | end_keeper | v0 passed (outcome keeper) in 113 s, 8 stages — other plays: v1 passed; v2 passed |
+| side_w_nishada_boy | wanderer | passed | home | v0 passed (outcome fought) in 124 s, 6 stages — other plays: v1 passed |
+| side_w_old_charioteer | wanderer | passed | after_truth | v0 passed (outcome truth) in 124 s, 9 stages — other plays: v1 passed |
+| side_w_physician | wanderer | passed | done_here | v0 passed (outcome reported) in 90 s, 7 stages — other plays: v1 passed; v2 passed |
+| side_w_singing_suta | wanderer | passed | paid | v0 passed (outcome stole) in 136 s, 7 stages — other plays: v1 passed |
+| side_w_snake_catcher | wanderer | passed | back | v0 passed (outcome keeper) in 96 s, 9 stages — other plays: v1 passed; v2 passed |
+| side_w_the_old_envoy | wanderer | passed | farewell | v0 passed (outcome stood) in 72 s, 7 stages — other plays: v1 passed; v2 passed |
+| side_w_two_bowls | wanderer | passed | table_end | v0 passed (outcome table) in 90 s, 8 stages — other plays: v1 passed; v2 passed |
 
 ## Hero balance
 
@@ -263,7 +280,7 @@ and this play really got to (the availability gate, a reply, an outcome).
 |---|---|---|---|---|
 | ch03_the_second_assault | -21 | -29 | cruel passed (outcome looted) in 234 s, 6 stages | reply c_loot=take_all |
 | ch18_the_caravan_from_dwaraka | -21 | -21 | cruel passed (outcome ending_shadow) in 358 s, 7 stages | outcome ending_shadow |
-| side_act_prayaschitta | -21 | -13 | cruel passed (outcome tirtha) in 74 s, 5 stages | availability {"type":"dharma_at_most","value":-21} (open) |
+| side_act_prayaschitta | -21 | -13 | cruel passed (outcome tirtha) in 68 s, 5 stages | availability {"type":"dharma_at_most","value":-21} (open) |
 
 ## Robot assumptions
 
@@ -372,10 +389,16 @@ Look at them when a mission behaves differently in the game.
 - **ch18_the_old_kings_gifts**: escort lead_carts: 'obj_gift_carts' has no walk_to task; robot led it to loc_ganga_rites_ghat (assumed it follows the player); defeat grabbers_foes: count 2 is more than the 1 spawned 'obj_gift_grabbers'; robot assumed the world sends more of them
 - **ch18_the_turning_of_the_sun**: escort bier: 'obj_bhishma_bier' has no walk_to task; robot led it to loc_ganga_rites_ghat (assumed it follows the player)
 - **ch18_the_white_horse**: follow follow: 'npc_horse_ashvamedha' has no walk_to task; robot led it to loc_kurujangala_marsh (assumed it follows the player); defeat hold: count 10 is more than the 1 spawned 'obj_trigartas'; robot assumed the world sends more of them
+- **side_job_gate_steward**: escort walk: 'npc_x_old_hunter' has no walk_to task; robot led it to loc_rajasuya_ground (assumed it follows the player)
 - **side_job_gopa**: escort drive_out: 'obj_kuru_herd' has no walk_to task; robot led it to loc_kuru_pasture (assumed it follows the player); escort home: 'obj_kuru_herd' has no walk_to task; robot led it to loc_kuru_goshtha (assumed it follows the player)
 - **side_job_navika**: escort board: 'npc_a_pilgrim' has no walk_to task; robot led it to loc_hastina_ferry (assumed it follows the player); collect swimmer: target 'obj_goat_swimming' is not spawned by the mission; picked up as a world-tagged group
+- **side_job_patti_drill**: escort last_man: 'npc_x_young_farmer' has no walk_to task; robot led it to loc_parade_ground_far (assumed it follows the player)
+- **side_job_virata_night_watch**: escort see: 'npc_x_hungry_boy' has no walk_to task; robot led it to loc_virata_east_gate (assumed it follows the player)
+- **side_job_wheels_before_dawn**: escort walk: 'npc_x_young_wheelwright' has no walk_to task; robot led it to loc_kaurava_stores (assumed it follows the player)
 - **side_re_cattle_thief**: escort calf: 'obj_calf' has no walk_to task; robot led it to loc_kuru_goshtha (assumed it follows the player)
+- **side_re_deer_on_the_field**: defeat dogs: count 3 is more than the 1 spawned 'npc_jackal'; robot assumed the world sends more of them
 - **side_re_deserter**: escort lead: 'npc_x_young_deserter' has no walk_to task; robot led it to loc_kshetra_river_path (assumed it follows the player); escort walk: 'npc_x_young_deserter' has no walk_to task; robot led it to loc_own_camp_gate (assumed it follows the player)
+- **side_re_eyes_of_the_road**: escort arena: 'npc_x_blind_soldier' has no walk_to task; robot led it to loc_arena_gate (assumed it follows the player); escort door: 'npc_x_blind_soldier' has no walk_to task; robot led it to loc_suta_quarter (assumed it follows the player)
 - **side_re_flood_at_the_ferry**: escort people: 'npc_a_farmer' has no walk_to task; robot led it to loc_ganga_sandbar_hastina (assumed it follows the player); escort cow: 'obj_family_cow' has no walk_to task; robot led it to loc_hastina_ferry (assumed it follows the player)
 - **side_re_loose_horse**: escort stable: 'npc_x_bay_mare' has no walk_to task; robot led it to loc_gandhara_stable (assumed it follows the player)
 - **side_re_lost_child**: escort take_him: 'npc_x_lost_boy' has no walk_to task; robot led it to loc_ganga_eastern_steps (assumed it follows the player)
@@ -385,8 +408,13 @@ Look at them when a mission behaves differently in the game.
 - **side_tale_garland_witness**: escort bring: 'npc_x_tale_milk_woman' has no walk_to task; robot led it to loc_sabha_hall_door (assumed it follows the player)
 - **side_tale_half_cloth**: escort bring: 'npc_x_tale_vasuka_groom' has no walk_to task; robot led it to loc_lodging_lane_well (assumed it follows the player)
 - **side_w_ascetic**: escort walk: 'npc_o_w_ascetic' has no walk_to task; robot led it to loc_hastina_steps (assumed it follows the player)
+- **side_w_dead_mans_bundle**: escort walk: 'npc_x_wounded_soldier' has no walk_to task; robot led it to loc_lodging_lane_well (assumed it follows the player)
+- **side_w_fire_from_the_hearth**: escort out: 'npc_x_potter_mother' has no walk_to task; robot led it to loc_kshetra_grama (assumed it follows the player)
+- **side_w_first_furrow**: escort furrow: 'npc_x_village_potter' has no walk_to task; robot led it to loc_potters_field_end (assumed it follows the player)
 - **side_w_gambler**: escort drive: 'obj_kitava_cows' has no walk_to task; robot led it to loc_kumbha_grama (assumed it follows the player)
 - **side_w_midwife**: escort walk_pushkala: 'npc_x_pushkala' has no walk_to task; robot led it to loc_hastina_shmashana (assumed it follows the player); escort walk_on: 'npc_x_pushkala' has no walk_to task; robot led it to loc_hastina_ghat (assumed it follows the player)
 - **side_w_nishada_boy**: escort escort: 'npc_o_w_nishada_boy' has no walk_to task; robot led it to loc_nishada_village (assumed it follows the player)
 - **side_w_physician**: escort cart: 'obj_handcart' has no walk_to task; robot led it to loc_physician_lane (assumed it follows the player)
+- **side_w_the_old_envoy**: escort lane: 'npc_x_drupada_priest' has no walk_to task; robot led it to loc_market_lane (assumed it follows the player); escort to_well: 'npc_x_drupada_priest' has no walk_to task; robot led it to loc_lodging_lane_well (assumed it follows the player); escort west: 'npc_x_drupada_priest' has no walk_to task; robot led it to loc_hastinapura_west_gate (assumed it follows the player)
+- **side_w_two_bowls**: escort lead: 'npc_x_soldier_mother' has no walk_to task; robot led it to loc_reed_hut (assumed it follows the player); escort walk: 'npc_x_young_deserter' has no walk_to task; robot led it to loc_kshetra_river_path (assumed it follows the player)
 

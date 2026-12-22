@@ -454,7 +454,17 @@
           "target": "npc_x_wounded_captain",
           "minigame": "recite_message",
           "params": {
-            "message_text": "wells|are|low|drive|herds|home|before|full|moon",
+            "words": [
+              "wells",
+              "are",
+              "low",
+              "drive",
+              "herds",
+              "home",
+              "before",
+              "full",
+              "moon"
+            ],
             "mistakes_counter": "word_slips",
             "max_mistakes": 4
           }
@@ -1705,7 +1715,7 @@
     },
     {
       "kind": "design",
-      "note": "Remembered later: job.water.message (the captain’s words for his wife) is told in side_w_dead_mans_bundle; job.water.ring and job.water.driver_free there and in side_w_ring_of_dust."
+      "note": "Remembered later: job.water.message (the captain’s words for his wife) is told in side_w_dead_mans_bundle; job.water.ring and job.water.driver_free are kept for later missions."
     }
   ]
 }

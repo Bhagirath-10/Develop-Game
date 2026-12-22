@@ -95,7 +95,7 @@
         {
           "do": "spawn_npc",
           "id": "priest",
-          "npc": "npc_x_drupada_priest",
+          "npc": "npc_x_old_priest",
           "model": "priest_old",
           "location": "loc_hastinapura_palace_gate"
         },
@@ -157,9 +157,12 @@
             "en": "Walk him through the market lane.",
             "hi": "उन्हें हाट की गली से ले चलो।"
           },
-          "target": "npc_x_drupada_priest",
+          "target": "npc_x_old_priest",
           "location": "loc_market_lane",
-          "radius_m": 9
+          "radius_m": 9,
+          "params": {
+            "cut_to_m": 120
+          }
         }
       ],
       "next": "stones"
@@ -178,7 +181,7 @@
         {
           "do": "spawn_npc",
           "id": "hot_b",
-          "npc": "npc_x_hothead_spearman",
+          "npc": "npc_x_hothead_brother",
           "model": "townsman_young",
           "location": "loc_market_lane"
         },
@@ -266,7 +269,7 @@
           "params": {
             "group": [
               "npc_x_hothead",
-              "npc_x_hothead_spearman"
+              "npc_x_hothead_brother"
             ],
             "nonlethal": true
           }
@@ -363,7 +366,7 @@
             "en": "Bring him to the lane well.",
             "hi": "उन्हें गली के कुएँ तक लाओ।"
           },
-          "target": "npc_x_drupada_priest",
+          "target": "npc_x_old_priest",
           "location": "loc_lodging_lane_well",
           "radius_m": 9
         },
@@ -405,7 +408,7 @@
             "en": "He asks you something.",
             "hi": "वे तुमसे कुछ पूछते हैं।"
           },
-          "target": "npc_x_drupada_priest",
+          "target": "npc_x_old_priest",
           "params": {
             "conversation": "c_question"
           }
@@ -452,7 +455,7 @@
             "en": "Walk him to the west gate.",
             "hi": "उन्हें पश्चिमी द्वार तक ले चलो।"
           },
-          "target": "npc_x_drupada_priest",
+          "target": "npc_x_old_priest",
           "location": "loc_hastinapura_west_gate",
           "radius_m": 10,
           "params": {
@@ -473,7 +476,7 @@
             "en": "Help him into the cart.",
             "hi": "गाड़ी पर चढ़ने में मदद करो।"
           },
-          "target": "npc_x_drupada_priest",
+          "target": "npc_x_old_priest",
           "params": {
             "conversation": "c_farewell"
           }
@@ -487,7 +490,7 @@
       "id": "hurt_priest",
       "when": {
         "type": "npc_hurt_by_player",
-        "npc": "npc_x_drupada_priest"
+        "npc": "npc_x_old_priest"
       },
       "reason": {
         "key": "m.side_w_the_old_envoy.f.hurt_priest",
@@ -544,7 +547,7 @@
       "kind": "scripted",
       "lines": [
         {
-          "speaker": "npc_x_drupada_priest",
+          "speaker": "npc_x_old_priest",
           "mood": "calm",
           "text": {
             "key": "d.side_w_the_old_envoy.c_walk.1",
@@ -562,7 +565,7 @@
           }
         },
         {
-          "speaker": "npc_x_drupada_priest",
+          "speaker": "npc_x_old_priest",
           "mood": "amused",
           "text": {
             "key": "d.side_w_the_old_envoy.c_walk.3",
@@ -586,7 +589,7 @@
           }
         },
         {
-          "speaker": "npc_x_hothead_spearman",
+          "speaker": "npc_x_hothead_brother",
           "mood": "angry",
           "text": {
             "key": "d.side_w_the_old_envoy.c_stones.2",
@@ -657,7 +660,7 @@
       "kind": "scripted",
       "lines": [
         {
-          "speaker": "npc_x_drupada_priest",
+          "speaker": "npc_x_old_priest",
           "mood": "amused",
           "text": {
             "key": "d.side_w_the_old_envoy.c_round.1",
@@ -672,7 +675,7 @@
       "kind": "choice",
       "lines": [
         {
-          "speaker": "npc_x_drupada_priest",
+          "speaker": "npc_x_old_priest",
           "mood": "calm",
           "text": {
             "key": "d.side_w_the_old_envoy.c_question.1",
@@ -681,7 +684,7 @@
           }
         },
         {
-          "speaker": "npc_x_drupada_priest",
+          "speaker": "npc_x_old_priest",
           "mood": "neutral",
           "text": {
             "key": "d.side_w_the_old_envoy.c_question.2",
@@ -751,7 +754,7 @@
       "kind": "cutscene",
       "lines": [
         {
-          "speaker": "npc_x_drupada_priest",
+          "speaker": "npc_x_old_priest",
           "mood": "calm",
           "text": {
             "key": "d.side_w_the_old_envoy.c_farewell.1",
@@ -769,7 +772,7 @@
           }
         },
         {
-          "speaker": "npc_x_drupada_priest",
+          "speaker": "npc_x_old_priest",
           "mood": "sad",
           "text": {
             "key": "d.side_w_the_old_envoy.c_farewell.3",

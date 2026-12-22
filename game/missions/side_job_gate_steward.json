@@ -470,7 +470,16 @@
           },
           "minigame": "recite_message",
           "params": {
-            "message_text": "twelve|carts|barley|four|carts|ghee|two|hides",
+            "words": [
+              "twelve",
+              "carts",
+              "barley",
+              "four",
+              "carts",
+              "ghee",
+              "two",
+              "hides"
+            ],
             "mistakes_counter": "wrong_counts",
             "max_mistakes": 4
           }

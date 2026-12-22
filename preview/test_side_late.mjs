@@ -27,24 +27,45 @@ for (const [n, p] of plays.entries()) {
   page.setDefaultTimeout(120000);
   page.on('pageerror', (e) => errors.push(String(e).slice(0, 300)));
   const status = () => page.evaluate(() => window.__preview.game.autopilot().status());
-  let st = {}, k = 0, last = null; const seen = [];
+  let st = {}, k = 0; const seen = [];
   const shot = async (tag) => {
     if (!PICS) return;
     try {
-      await page.evaluate(() => { const a = window.__preview.game.autopilot(); a.pause(true); a.render(3); });
+      // a wide look at the people of the scene, without the title card over them; a moment for bodies still loading
+      await page.evaluate(() => window.__preview.game.autopilot().peek((g, ap) => {
+        ap.paused = true; const s = g.state, near = [...g.npcs.values()].filter((n) => n.pos && !n.gone && Math.hypot(n.pos.x - s.pos.x, n.pos.z - s.pos.z) < 25);
+        const far = near.filter((n) => Math.hypot(n.pos.x - s.pos.x, n.pos.z - s.pos.z) > 0.7), m = far.length ? far : near;
+        if (m.length) { const x = m.reduce((a, n) => a + n.pos.x, 0) / m.length - s.pos.x, z = m.reduce((a, n) => a + n.pos.z, 0) / m.length - s.pos.z; if (Math.hypot(x, z) > 0.3) s.camYaw = s.yaw = Math.atan2(x, z) + 0.35; }
+        s.camDist = 7; s.camPitch = -0.3; ap.renderLeft = 3;
+        if (!document.getElementById('late-css')) document.head.append(Object.assign(document.createElement('style'), { id: 'late-css', textContent: '.mc{display:none!important}' }));
+      }));
+      await sleep(1200); await page.evaluate(() => window.__preview.game.autopilot().render(4));
       const f0 = await page.evaluate(() => window.__preview.frames); await page.waitForFunction((f) => window.__preview.frames >= f, f0 + 3, { timeout: 60000 });
       await page.screenshot({ path: path.join(OUT, `${p.id}_${n}_${String(k++).padStart(2, '0')}_${tag}.jpg`), type: 'jpeg', quality: 70 });
     } catch (e) { errors.push('picture: ' + String(e).slice(0, 160)); } finally { await page.evaluate(() => window.__preview.game.autopilot().pause(false)).catch(() => {}); }
   };
   try {
-    await page.goto(`http://127.0.0.1:${port}/?q=low&mission=${p.id}&autopilot=1&apchoice=${p.choice}${process.env.LANG2 === 'hi' ? '&lang=hi' : ''}`, { waitUntil: 'load' });
-    await page.waitForFunction(() => window.__preview && (window.__preview.ready || window.__preview.errors.length), null, { timeout: 240000 });
-    await page.evaluate((fl) => { const g = window.__preview.game; for (const [f, v] of fl) g.flags.set(f, v === 'true' ? true : v === 'false' ? false : v); g.autopilot({ simPerFrame: 0.35 }); }, p.flags);
+    // the page starts without the robot: first the hour and the flags of this play, then the robot, which stops by itself
+    // as every stage begins, for its picture
+    await page.goto(`http://127.0.0.1:${port}/?q=low&mission=${p.id}${process.env.LANG2 === 'hi' ? '&lang=hi' : ''}`, { waitUntil: 'load' });
+    await page.waitForFunction(() => window.__preview && window.__preview.game && (window.__preview.ready || window.__preview.errors.length), null, { timeout: 240000 });
+    await page.evaluate(({ fl, choice, pics }) => {
+      window.__preview.game.autopilot({ simPerFrame: 0.6, choice }).peek((g, ap) => {
+        for (const [f, v] of fl) g.flags.set(f, v === 'true' ? true : v === 'false' ? false : v);
+        const h = g.def?.availability?.hours, at = g.hub.clock.hour; if (h && !(at >= h.from && at < h.to)) g.hub.clock.setHour(h.from + 0.25);
+        window.__late = { want: null, ready: null, t: 0, seen: [] };
+        g.bus.on('StageStarted', (e) => { window.__late.seen.push(e.stageId); window.__late.want = e.stageId; window.__late.t = ap.simT; });
+        if (g.runner.ctx?.stageId) window.__late.want = g.runner.ctx.stageId;
+        const watch = ap.watch.bind(ap);
+        ap.watch = () => { watch(); const l = window.__late; if (pics && l.want && ap.simT - l.t >= 0.05) { l.ready = l.want; l.want = null; ap.paused = true; ap.renderLeft = 3; } };
+      });
+    }, { fl: p.flags, choice: p.choice, pics: PICS });
     for (;;) {
-      st = await status();
-      if (st.stage && st.stage !== last) { last = st.stage; seen.push(last); await page.evaluate(() => window.__preview.game.autopilot({ simPerFrame: 0.35 })); await sleep(1500); await shot(last); await page.evaluate(() => window.__preview.game.autopilot({ simPerFrame: 1.2 })); }
+      st = await status(); const ready = await page.evaluate(() => { const r = window.__late.ready; window.__late.ready = null; return r; });
+      for (const x of await page.evaluate(() => window.__late.seen.splice(0))) seen.push(x);
+      if (ready) await shot(ready);
       if (['passed', 'failed', 'softlock'].includes(st.status) || errors.some((e) => !e.startsWith('picture')) || Date.now() - t0 > LIMIT) break;
-      await sleep(350);
+      await sleep(120);
     }
     await shot('end_' + st.status);
   } catch (e) { errors.push(String(e && e.message || e).slice(0, 300)); }
