@@ -1,0 +1,31 @@
+{
+ "preview_run": "51092513419",
+ "tests": [
+  {
+   "name": "controls-phone",
+   "file": "test_controls.mjs",
+   "env": {
+    "CONTROLS_ONLY": "phone"
+   }
+  },
+  {
+   "name": "talk-desktop",
+   "file": "test_talk.mjs",
+   "env": {
+    "TALK_ONLY": "desktop"
+   }
+  },
+  {
+   "name": "witness",
+   "file": "test_witness.mjs",
+   "env": {}
+  },
+  {
+   "name": "moves-phone",
+   "file": "test_moves.mjs",
+   "env": {
+    "MOVES_ONLY": "phone"
+   }
+  }
+ ]
+}

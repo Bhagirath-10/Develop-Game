@@ -36,6 +36,13 @@
 
   "kings_men": { "allowed": true, "max_level": 2, "clear_on_start": true },
   "retry": { "from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission" },
+  "fail_tips": {
+    "traces_cut": {
+      "key": "m.ch08_word_from_anga.tip.traces_cut",
+      "en": "Run to the chariot at once. Knock him down.",
+      "hi": "तुरंत रथ की ओर दौड़ो। उसे गिराओ।"
+    }
+  },
 
   "replay": { "allowed": true},
   "start_stage": "orders",
@@ -61,8 +68,8 @@
         { "do": "spawn_prop", "id": "obj_light_chariot", "model": "chariot_two_horse_light", "location": "loc_royal_stables" }
       ],
       "objectives": [
-        { "id": "take_chariot", "type": "go_to", "hud": { "key": "m.ch08_word_from_anga.o.stables", "en": "Take the light chariot from the royal stables.", "hi": "शाही अस्तबल से हल्का रथ लो।" }, "location": "loc_royal_stables", "radius_m": 6 },
-        { "id": "to_gate", "type": "drive_chariot", "hud": { "key": "m.ch08_word_from_anga.o.east", "en": "Drive down the Kampilya road and out along the east road to its end.", "hi": "कांपिल्य की सड़क से होकर पूर्वी राह के छोर तक रथ चलाओ।" }, "target": "obj_light_chariot", "location": "loc_east_gate", "radius_m": 40, "params": { "road": ["road_hastina_kampilya", "road_east"], "fast_travel_after_km": 4, "then_far_map": "magadha" } }
+        { "id": "take_chariot", "type": "go_to", "hud": { "key": "m.ch08_word_from_anga.o.stables", "en": "Take the light chariot from the royal stables.", "hi": "शाही अस्तबल से हल्का रथ लो।" }, "params": { "cut_to_m": 150 }, "location": "loc_royal_stables", "radius_m": 6 },
+        { "id": "to_gate", "type": "drive_chariot", "hud": { "key": "m.ch08_word_from_anga.o.east", "en": "Drive out along the east road.", "hi": "पूर्वी राह पर रथ चलाओ।" }, "target": "obj_light_chariot", "location": "loc_east_gate", "radius_m": 40, "params": { "road": ["road_hastina_kampilya", "road_east"], "fast_travel_after_km": 4, "then_far_map": "magadha", "cut_to_m": 300 } }
       ],
       "next": "bhimas_camp"
     },
@@ -80,11 +87,51 @@
         { "do": "spawn_npc", "id": "east_army", "npc": "npc_s_padati", "model": "soldier", "location": "loc_magadha_grama" }
       ],
       "objectives": [
-        { "id": "reach_camp", "type": "drive_chariot", "hud": { "key": "m.ch08_word_from_anga.o.camp", "en": "Drive up the valley road to Bhima's camp below Girivraja.", "hi": "घाटी की सड़क से गिरिव्रज के नीचे भीम के डेरे तक चलो।" }, "target": "obj_light_chariot", "location": "loc_magadha_grama", "radius_m": 30 },
+        { "id": "reach_camp", "type": "drive_chariot", "hud": { "key": "m.ch08_word_from_anga.o.camp", "en": "Drive up the valley road to Bhima's camp below Girivraja.", "hi": "घाटी की सड़क से गिरिव्रज के नीचे भीम के डेरे तक चलो।" }, "params": { "cut_to_m": 300 }, "target": "obj_light_chariot", "location": "loc_magadha_grama", "radius_m": 30 },
         { "id": "watch_tribute", "type": "watch_cutscene", "hud": { "key": "m.ch08_word_from_anga.o.tribute", "en": "The king of Magadha before Bhima.", "hi": "भीम के सामने मगध का राजा।" }, "show_blip": false, "params": { "conversation": "c_magadha" } },
         { "id": "find_shona", "type": "talk_to", "hud": { "key": "m.ch08_word_from_anga.o.shona", "en": "Find Shona in the crowd. He will know what happened in Anga.", "hi": "भीड़ में शोण को खोजो। उसे पता होगा कि अंग में क्या हुआ।" }, "target": "npc_o_shona", "location": "loc_magadha_grama", "radius_m": 3 }
       ],
       "on_exit": [ { "do": "play_cutscene", "conversation": "c_news" } ],
+      "next": "the_saboteur"
+    },
+    {
+      "id": "the_saboteur",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "knife_groom", "npc": "npc_x_kanaka_groom", "model": "groom", "location": "loc_magadha_grama" },
+        { "do": "set_npc_task", "id": "knife_groom", "task": "fight_player" },
+        { "do": "start_timer", "timer": "traces", "seconds": 40 },
+        { "do": "play_dialogue", "conversation": "c_saboteur" },
+        { "do": "start_timer", "timer": "traces_fast", "seconds": 20 }
+      ],
+      "objectives": [
+        {
+          "id": "stop_groom",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch08_word_from_anga.o.stop_groom",
+            "en": "A groom is at your horses with a knife!",
+            "hi": "एक साईस चाकू लेकर तुम्हारे घोड़ों के पास!"
+          },
+          "target": "obj_knife_groom",
+          "count": 1,
+          "params": { "nonlethal": true }
+        }
+      ],
+      "fail": [
+        {
+          "id": "traces_cut",
+          "when": {
+            "type": "all",
+            "of": [{ "type": "timer_expired", "timer": "traces" }, { "type": "not", "of": [{ "type": "objective_done", "objective": "stop_groom" }] }]
+          },
+          "reason": {
+            "key": "m.ch08_word_from_anga.f.traces_cut",
+            "en": "He cut the traces. The race is lost before it starts.",
+            "hi": "उसने रस्सियाँ काट दीं। दौड़ शुरू से पहले हार गए।"
+          }
+        }
+      ],
       "next": "the_race"
     },
     {
@@ -96,7 +143,16 @@
         { "do": "show_hint", "text": { "key": "hint.ch08_word_from_anga.relay", "en": "Horses tire. Change them at the relay stations on the road; a fresh pair is worth more than a whip.", "hi": "घोड़े थकते हैं। सड़क की डाक-चौकियों पर उन्हें बदलो; ताज़ा जोड़ी चाबुक से ज़्यादा काम की है।" } }
       ],
       "objectives": [
-        { "id": "race_home", "type": "race", "hud": { "key": "m.ch08_word_from_anga.o.race", "en": "Beat Shakuni's man to the palace at Hastinapura.", "hi": "शकुनि के आदमी से पहले हस्तिनापुर के महल पहुँचो।" }, "target": "npc_o_kanaka", "location": "loc_raja_nivesana", "radius_m": 20, "params": { "rival": "kanaka", "place": 1, "road": ["road_magadha", "road_east", "road_hastina_kampilya"], "relays": ["loc_east_grama", "loc_doab_relay"], "stamina": "horses", "fast_travel_between_relays": true, "lead_flag": { "flag": "ch08.big_lead", "meters": 500 } } },
+        { "id": "race_home", "type": "race", "hud": { "key": "m.ch08_word_from_anga.o.race", "en": "Beat Shakuni's man to the palace at Hastinapura.", "hi": "शकुनि के आदमी से पहले हस्तिनापुर के महल पहुँचो।" }, "target": "npc_o_kanaka", "location": "loc_raja_nivesana", "radius_m": 20, "params": {
+          "rival": "kanaka",
+          "place": 1,
+          "road": ["road_magadha", "road_east", "road_hastina_kampilya"],
+          "relays": ["loc_east_grama", "loc_doab_relay"],
+          "stamina": "horses",
+          "fast_travel_between_relays": true,
+          "lead_flag": { "flag": "ch08.big_lead", "meters": 500 },
+          "cut_to_m": 1500
+        } },
         { "id": "change_horses", "type": "go_to", "optional": true, "hud": { "key": "m.ch08_word_from_anga.o.relay", "en": "Change horses at the Doab relay station.", "hi": "दोआब की डाक-चौकी पर घोड़े बदलो।" }, "location": "loc_doab_relay", "radius_m": 15 }
       ],
       "fail": [
@@ -105,7 +161,7 @@
       "next": "report"
     },
     {
-      "id": "report",
+      "id": "report", "checkpoint": true,
       "on_enter": [
         { "do": "set_time", "hour": 18 },
         { "do": "spawn_npc", "id": "duryodhana_eve", "npc": "npc_duryodhana", "model": "prince", "location": "loc_raja_nivesana" }
@@ -217,12 +273,33 @@
         { "speaker": "npc_duryodhana", "mood": "neutral", "text": { "key": "d.ch08_word_from_anga.c_report_hide.1", "en": "A treaty. Good. Good. Go, suta.", "hi": "संधि। अच्छा। अच्छा। जाओ, सूत।" } },
         { "speaker": "npc_o_kanaka", "mood": "amused", "text": { "key": "d.ch08_word_from_anga.c_report_hide.2", "en": "A treaty, he says! I will be glad to tell the prince's uncle how the treaty was signed, with Karna on his back in the dust.", "hi": "संधि, कहता है! मैं राजकुमार के मामा को ख़ुशी से बताऊँगा कि संधि कैसे हुई, कर्ण धूल में पीठ के बल पड़ा था।" } }
       ]
+    },
+    {
+      "id": "c_saboteur",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_o_shona",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch08_word_from_anga.c_saboteur.1",
+            "en": "Bhanu! Kanaka's groom is at your traces!",
+            "hi": "भानु! कनक का साईस तुम्हारी रस्सियों पर है!"
+          }
+        }
+      ]
     }
   ],
 
   "medals": [
     { "id": "big_lead", "text": { "key": "m.ch08_word_from_anga.medal.lead", "en": "Reach the palace with Kanaka out of sight behind you.", "hi": "ऐसे महल पहुँचो कि कनक पीछे दिखे भी नहीं।" }, "check": { "type": "flag", "flag": "ch08.big_lead", "equals": true } },
-    { "id": "relay", "text": { "key": "m.ch08_word_from_anga.medal.relay", "en": "Change horses at the Doab relay.", "hi": "दोआब की डाक-चौकी पर घोड़े बदलो।" }, "check": { "type": "objective_done", "objective": "change_horses" } }
+    { "id": "relay", "text": { "key": "m.ch08_word_from_anga.medal.relay", "en": "Change horses at the Doab relay.", "hi": "दोआब की डाक-चौकी पर घोड़े बदलो।" }, "check": { "type": "objective_done", "objective": "change_horses" } },
+    {
+      "id": "quick_hands",
+      "text": { "key": "m.ch08_word_from_anga.medal.quick_hands", "en": "Stop the groom in under twenty breaths.", "hi": "बीस साँसों में साईस को रोको।" },
+      "check": { "type": "not", "of": [{ "type": "timer_expired", "timer": "traces_fast" }] }
+    }
   ],
 
   "rewards": {
@@ -259,6 +336,7 @@
     { "kind": "fact", "note": "In the eastern campaign Bhima receives the submission of Sahadeva son of Jarasandha in Magadha, then defeats Karna and brings Anga under tribute, among many eastern kings. Sabha Parva (Ganguli sections 29-30; from memory, to be checked)." },
     { "kind": "fact", "note": "Karna is king of Anga and Duryodhana's friend (Adi Parva). Relay messengers and chariot horses: 40-60 km a day sustained, 80+ for a relay (docs/research/story.txt, section 3)." },
     { "kind": "guess", "note": "Anga lies east of Magadha and is not on our map; the fight with Karna is told by Shona, not shown. Karna is not on screen in this chapter (roster: chapters 2, 3, 5, 9...)." },
-    { "kind": "design", "note": "Duryodhana's errand, Shona's report, Kanaka's race and Bhanu's three ways of telling are our invention." }
+    { "kind": "design", "note": "Duryodhana's errand, Shona's report, Kanaka's race and Bhanu's three ways of telling are our invention." },
+    { "kind": "design", "note": "Wave 8: Kanaka's groom at the traces before the race is our invention." }
   ]
 }
