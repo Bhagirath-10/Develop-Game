@@ -35,7 +35,9 @@ const wrap = (x) => Math.atan2(Math.sin(x), Math.cos(x));
 const CHILD = 0.72;                          // a child's size against the grown body he is played by
 const WALK_CLIPS = new Set(['carry']);       // clips that also walk (the others stop while he walks)
 const LISTEN_R = 9;
-const UPRIGHT = [[0, 1, 0], [0, 0, 1]];                          // those this near the speaker turn to him
+const UPRIGHT = [[0, 1, 0], [0, 0, 1]];
+// what a man on a horse or in a chariot can do there (else he rides or drives)
+const MOUNT_ACTS = new Set(['fight', 'hold_bow', 'aim_bow', 'shoot_bow', 'talk', 'point', 'beckon', 'stop', 'angry', 'stern', 'urgent', 'proud', 'vow', 'drive', 'ride', 'hold_torch', 'conch', 'cheer', 'proclaim']);                          // those this near the speaker turn to him
 const loadGlb = (url) => new Promise((ok, fail) => gltfLoader().load(url, ok, undefined, fail));
 const animalSrc = new Map();
 
@@ -96,7 +98,7 @@ export class Acting {
 
   // ---------------------------------------------------------------- every logic step, after updateNpcs
   update(dt) {
-    const g = this.g; const now = performance.now();
+    const g = this.g;
     if (this.line && (this.line.left -= dt) <= 0) this.line = null;
     for (const pf of this.performs.values()) if (!pf.loop) pf.left -= dt;
     const sp = this.speakerPos(); const hero = g.heroF0();
@@ -112,14 +114,17 @@ export class Acting {
       if (pf && !pf.loop && pf.left <= 0) { for (const k of [n.id, n.localId, n.npcId]) if (this.performs.get(k) === pf) this.performs.delete(k); }
       a.pf = pf && (pf.loop || pf.left > 0) ? pf : null;
       const moving = n.speed > 0.05;
-      let want = null, why = '';
-      const L = this.line;
+      // his own act now: a perform, a fight or a flight, his task, his part
+      let want, why;
       if (a.pf) { want = pf.act; why = 'perform'; }
-      else if (n.task === 'fight_player' || n.task === 'flee') { want = taskAct(n.task, role); why = 'task'; }
-      else if (L && L.n === n) { want = role.mount && !['point', 'beckon', 'stop', 'talk', 'angry', 'stern', 'urgent', 'proud', 'vow'].includes(L.act) ? 'talk' : L.act; why = 'line'; }
       else if (n.task && taskAct(n.task, role)) { want = taskAct(n.task, role); why = 'task'; }
       else { want = role.act; why = 'role'; }
-      if (role.mount && n.mountObj && !['fight', 'hold_bow', 'shoot_bow', 'talk', 'point', 'beckon', 'stop', 'angry', 'stern', 'urgent', 'proud', 'vow', 'drive'].includes(want)) want = role.mount === 'horse' ? 'ride' : 'drive';
+      // the speaker's gesture for his line, unless he kneels, sits or lies there (then the gesture is laid over it)
+      const L = this.line; const speaking = !!(L && L.n === n);
+      if (speaking && why !== 'perform' && n.task !== 'fight_player' && n.task !== 'flee' && !(ACTS[want] && ACTS[want].ground)) {
+        want = role.mount && !MOUNT_ACTS.has(L.act) ? 'talk' : L.act; why = 'line';
+      }
+      if (role.mount && n.mountObj && !MOUNT_ACTS.has(want)) want = role.mount === 'horse' ? 'ride' : 'drive';
       // under way: his trade and his ground acts wait (a line's gesture and a perform go on, without their clip)
       if (moving && !n.mountObj) {
         const d = ACTS[want];
@@ -128,7 +133,7 @@ export class Acting {
       }
       if (want !== a.id) this.begin(n, want, why);
       // a speaker who kneels, sits or lies (a perform, his task, his part) gestures from there: the line's arms over it
-      a.over = L && L.n === n && why !== 'line' && ACTS[want] && ACTS[want].ground && ACTS[L.act] && !ACTS[L.act].ground && ACTS[L.act].pose ? L.act : null;
+      a.over = speaking && why !== 'line' && ACTS[want] && ACTS[want].ground && ACTS[want].ground !== 'lie' && ACTS[L.act] && !ACTS[L.act].ground && ACTS[L.act].pose ? L.act : null;
       // the people of a talk turn to the speaker (the speaker to the one he talks to)
       this.look(n, L, sp, hero, dt);
       this.pose(n, dt);
