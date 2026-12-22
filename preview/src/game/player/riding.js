@@ -93,8 +93,14 @@ export function sitHeight(rig) {
   return rig.hipY * SIT * (rig.root.scale.y || 1) - rig.footY;
 }
 // where the rider's origin (his soles, standing) goes, so that he sits on the animal's back; at a gallop he rises a little
-// off it (the back works 3 to 5 cm up and down under him there)
-export function sitOn(out, sd, rig, speed = 0) { saddlePoint(out, sd); out.y += 0.03 * smooth((Math.abs(speed) - 5) / 5) - sitHeight(rig); return out; }
+// off it (the back works up and down under him there)
+export function sitOn(out, sd, rig, speed = 0) { saddlePoint(out, sd); out.y += 0.012 * smooth((Math.abs(speed) - 5) / 5) - hipsNow(rig); return out; }
+// (the clip lowers the hips a little, a walk more than standing: as high as they are now, within reason)
+function hipsNow(rig) {
+  const h = sitHeight(rig), l = rig.bones['DEF-thigh.L'], r = rig.bones['DEF-thigh.R']; if (!l || !r) return h;
+  const k = rig.root.scale.y || 1, y = (l.matrixWorld.elements[13] + r.matrixWorld.elements[13]) / 2 - rig.root.matrixWorld.elements[13];
+  return h + clamp(y - rig.hipY * k, -0.12, 0.02);
+}
 // getting on: his legs from together (0) to astride (1), once he is on the animal's back (mount.js seat())
 export const astride = (k) => blend({ ...MOVES.getOn, legs: [0.03, -1, 0.08, 0, -1, -0.08, 1] }, MOVES.ride, k);
 const restOf = (sk, i, out) => out.setFromMatrixPosition(_m.copy(sk.boneInverses[i]).invert());
@@ -409,7 +415,7 @@ function layOne(rig, g, { sd, legs, want, k }) {
       for (const s of ['L', 'R']) for (const b of ['thigh', 'shin', 'foot']) J[`${b}.${s}`] = V().setFromMatrixPosition(rig.bones[`DEF-${b}.${s}`].matrixWorld).applyMatrix4(inv);
       const cRest = restOf(sk, i('DEF-thigh.L'), V()).add(restOf(sk, i('DEF-thigh.R'), V())).multiplyScalar(0.5), parts = [];
       rig.root.traverse((q) => { if (q.isSkinnedMesh && SKINNED.test((q.material && q.material.name) || '')) { const leg = q.skeleton.bones.map((b) => /^DEF-(thigh|shin)/.test(nameOf(b))), I = q.geometry.attributes.skinIndex; parts.push({ o: q, C: skinned(q, Aof(q), (n) => leg[I.getX(n)]) }); } });
-      const inside = solids(parts, J, sd, { x: 0, y: rig.hipY * SIT, z: 0, k });
+      const inside = solids(parts, J, sd, { x: 0, y: (J['thigh.L'].y + J['thigh.R'].y) / 2 - rig.hipY * (1 - SIT), z: 0, k });
       now = { inside, J, cRest };
     }
   } finally { put(); }
