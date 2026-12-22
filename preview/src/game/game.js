@@ -83,7 +83,7 @@ export async function startGame(ctx) {
   return g;
 }
 
-class Game {
+export class Game {
   constructor(c) {
     Object.assign(this, { c, world: c.world, scene: c.scene, camera: c.camera, state: c.state, manifest: c.manifest });
     this.params = c.params;
@@ -754,7 +754,7 @@ class Game {
       const seated = !!(this.sys.vehicle || this.c.heroControls?.mount.riding || this.c.heroControls?.mount.driving);
       if (!this.cine && !seated && !n.down && !n.gone && !n.ai && !n.vehicle && dHero < 0.75 && !this.sys.isProp(n)) {
         const away = flat(n.pos).sub(flat(hero)); if (away.lengthSq() < 1e-4) away.set(Math.sin(n.yaw + Math.PI), 0, Math.cos(n.yaw + Math.PI));
-        away.normalize(); n.pos.addScaledVector(away, Math.min(0.75 - dHero, 1.4 * dt)); this.onGround(n.pos); n.speed = Math.max(n.speed, 0.8); n.walkDir = away;
+        away.normalize(); const q = this.onGround(n.pos.clone().addScaledVector(away, Math.min(0.75 - dHero, 1.4 * dt))); if (this.sys.ways.clear(n.pos, q, 0.25)) n.pos.copy(q); n.speed = Math.max(n.speed, 0.8); n.walkDir = away;
       }
       // where he looks
       let face = null;
@@ -781,6 +781,7 @@ class Game {
   moveToward(n, target, dt, speed = 1.35) {
     const d = flat(target).sub(flat(n.pos)); const len = d.length();
     if (len < 1e-3) return true;
+    if (len > 8 && this.sys.ways.on) { this.sys.ways.walk(n, target, dt, speed, 0); return false; }      // the next point of his path is far: by the way there (ways.js)
     if (len > 8) { n.pos.copy(target); this.onGround(n.pos); return true; }      // the track jumps (teleport): he catches up out of sight
     const step = Math.min(len, speed * dt); d.divideScalar(len);
     // the way on: straight, else along the wall, else a step to either side round a person, a trunk or a corner
@@ -826,6 +827,7 @@ class Game {
   }
   followTrail(n, hero, dt) {
     const d = flat(n.pos).distanceTo(flat(hero));
+    if (d > 15 && this.sys.ways.on) { this.sys.ways.follow(n, hero, dt, 2.4, Math.max(4.5, (this.state.speed || 0) * 1.15)); n.trailAt = this.trail.length - 1; return; }
     if (d > 15) {
       // the player jumped ahead (test teleport, fast travel): he catches up out of sight, a few steps behind
       const back = V(-Math.sin(this.state.yaw), 0, -Math.cos(this.state.yaw));
@@ -925,6 +927,7 @@ class Game {
   lineOfSight(a, b) {
     const ray = new THREE.Raycaster(); ray.firstHitOnly = true; const d = b.clone().sub(a); const len = d.length();
     ray.set(a, d.normalize()); ray.far = len - 0.3;
+    const T = this.world.land && this.world.land.towns; if (T && len > 0.3 && T.rayDist(a, d, len - 0.3) < Infinity) return false;          // a wall or a house of the big land between them
     return ray.intersectObjects(this.solidsAt(a), false).length === 0;
   }
   solidsAt(p) {

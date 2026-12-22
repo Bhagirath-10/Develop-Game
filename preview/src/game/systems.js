@@ -11,6 +11,7 @@
 //     hit_targets away from the school range, approach and crew boards, hero switch and rest days for wait.
 // Every stand-in is reported in `gaps` (shown by the automatic test of all missions, test_all_missions.mjs) so the
 // report keeps content gaps apart from logic bugs.  Nothing here knows a mission id.
+import { Ways } from './ways.js';
 import * as THREE from 'three';
 import { flatM, isChase, routeEnd, between } from './mission.js';
 import { strawTarget } from './archery.js';
@@ -78,7 +79,7 @@ export class MissionWorld {
     this.pickups = []; this.mg = null; this.race = null; this.boards = []; this.cuts = []; this.dark = null;
     this.plan = new PlanCard(game);
     this.heroHp = 100; this.day = 1; this.vehicle = null; this.standIns = new Map();
-    this.rigs = 0;
+    this.rigs = 0; this.ways = new Ways(game);          // everybody's way round walls, houses and water (ways.js)
     const self = this;
     // the clock gets game days (wait params.game_days) and the hero can be switched (wait params.switch_to)
     Object.defineProperty(game.hub.clock, 'day', { get: () => self.day, configurable: true });
@@ -277,7 +278,7 @@ export class MissionWorld {
     const g = this.g, hero = g.heroF0(), goal = g.kmToF0(x.lead.goal); const way = flat(goal).sub(flat(hero)); const L = way.length();
     const m = Math.min(Number(P(d, 'head_start_m')), L * 0.35);
     if (!this.isProp(x)) x.path = null;
-    this.moveThing(x, g.onGround(g.free(hero.clone().addScaledVector(way.normalize(), m), 4, 0.6)));
+    this.moveThing(x, g.onGround(g.free(this.ways.before(hero, goal, m) || hero.clone().addScaledVector(way.normalize(), m), 4, 0.6)));          // (m metres on along the way he will run)
     x.lead.run = { t: 0, f: Math.max(0.55, Math.min(1, (L - m - (d.radius_m || 8)) / 80)) };
   }
   // params.fetch_m (an escort): the person is fetch_m from the end of the way, on the side where the mission put him (a
@@ -323,14 +324,15 @@ export class MissionWorld {
   }
   cutRoad(k) {
     const g = this.g, was = g.heroF0(); const back = flat(this.farthest(k)).sub(flat(k.goal)).normalize(), side = V(-back.z, 0, back.x);
-    let at = g.onGround(k.goal.clone().addScaledVector(back, k.m)); const km = g.f0ToKm(at), built = !!this.builtTile(km);
+    const onWay = this.ways.before(k.goal, this.farthest(k), k.m);          // on the way there, not straight behind it: never in a house or behind a wall
+    let at = g.onGround(onWay || k.goal.clone().addScaledVector(back, k.m)); const km = g.f0ToKm(at), built = !!this.builtTile(km);
     if (built && g.world.tileAt(km.x, km.y)) at = g.onGround(g.free(at, 30, 1));
     const yaw = Math.atan2(-back.x, -back.z);
     // who is on this road with him (one who follows him or is escorted comes by himself: keepNear)
     const led = [...new Set([...(k.d.type === 'follow' ? this.entities(k.d.target) : []), ...[...g.npcs.values()].filter((n) => !n.gone && n.lead && n.lead.location === k.id)])];
     const along = [...g.npcs.values()].filter((n) => !n.gone && !led.includes(n) && n.task === 'walk_to' && n.taskArgs && n.taskArgs.location === k.id);
     this.putHero(at, yaw, side);
-    [...led, ...along].forEach((n, i) => this.moveThing(n, g.onGround(at.clone().addScaledVector(back, -6 + 1.6 * Math.ceil(i / 2)).addScaledVector(side, (i % 2 ? 1 : -1) * 1.5 * Math.ceil(i / 2)))));
+    [...led, ...along].forEach((n, i) => this.moveThing(n, this.ways.beside(at, at.clone().addScaledVector(back, -6 + 1.6 * Math.ceil(i / 2)).addScaledVector(side, (i % 2 ? 1 : -1) * 1.5 * Math.ceil(i / 2)))));
     const l = g.locs.get(k.id); if (l && l.name) g.hud.toast(say(g.hud.lang, 'near_place', { p: g.hud.lang === 'hi' ? l.name.hi || l.name.en : l.name.en }), 3);
     const talk = this.ctx.runner.dialogue; if (talk.current && talk.paused) g.bus.emit('SkipConversation', {});      // its speaker stayed behind
     this.dim(built ? km : null);
@@ -353,7 +355,7 @@ export class MissionWorld {
     const g = this.g, km = this.ctx.resolveLocation(id); if (!km) return;
     const to = g.kmToF0(km); if (flat(to).distanceTo(flat(g.heroF0())) < 40) return;
     const loaded = !!g.world.tileAt(km.x, km.y); const at = to.clone().add(V(0, 0, 3.2));
-    this.putHero(g.onGround(loaded ? g.free(at, 8, 0.6) : at), Math.PI, V(1, 0, 0));
+    this.putHero(g.onGround(loaded || g.world.land ? g.free(at, 8, 0.6) : at), Math.PI, V(1, 0, 0));
     this.dim(this.builtTile(km) ? km : null); g.hub.log(`the player is brought to ${id}`);
   }
   dim(km) { if (this.g.fadeEl) this.g.fadeEl.classList.add('on'); this.dark = { t: 0, km, snap: !!km && !this.g.world.tileAt(km.x, km.y) }; }
@@ -818,7 +820,7 @@ export class MissionWorld {
     if (n.task === 'flee') {
       const away = flat(n.pos).sub(flat(hero)); if (away.lengthSq() < 1e-4) away.set(1, 0, 0);
       const d = away.length();
-      if (d < 45) this.step(n, n.pos.clone().addScaledVector(away.normalize(), 5), dt, SPEED.run, 0);
+      if (d < 45) this.step(n, this.ways.fleeTo(n, hero), dt, SPEED.run, 0);
       else if (!n.fled && this.isFoe(n)) { n.fled = true; n.down = true; this.g.bus.emit('NpcDown', { entityId: n.id, npcId: n.npcId ?? null, tag: n.localId ?? null, fled: true, killed: false }); }
       return true;
     }
@@ -839,19 +841,22 @@ export class MissionWorld {
   passengerOf(n) { return this.vehicle && this.passengers().includes(n); }
   keepNear(n, hero, dt, gap) {
     const d = flat(n.pos).distanceTo(flat(hero));
+    if (d > 14 && this.ways.on) return this.ways.follow(n, hero, dt, gap, Math.max(this.vehicle ? SPEED.chariot : SPEED.run * 1.25, Math.min(RIDE_TOP, this.g.state.speed || 0) * 1.15));      // he runs; out of sight he has caught up
+    n.farT = 0;
     if (d > 14) { this.moveThing(n, this.g.onGround(hero.clone().add(V(Math.sin(this.g.state.yaw + Math.PI) * gap, 0, Math.cos(this.g.state.yaw + Math.PI) * gap)))); return true; }
     const s = Math.min(RIDE_TOP, this.g.state.speed || 0) * 1.1;          // a hero who sprints or rides is kept up with
     if (d > gap) this.step(n, hero, dt, this.vehicle ? Math.max(SPEED.chariot, s) : Math.max(SPEED.walk, Math.min(Math.max(SPEED.run, s), (d - gap + 1) * (s > SPEED.run * 1.2 ? 2 : 1))), gap);
     else if (d < 1.2 && !this.vehicle) {
       // one who walks with him never stands inside him (after a cutscene both stand on one spot): a step aside
       const away = flat(n.pos).sub(flat(hero)); if (away.lengthSq() < 1e-4) away.set(-Math.sin(this.g.state.yaw), 0, -Math.cos(this.g.state.yaw));
-      this.moveThing(n, this.g.onGround(n.pos.clone().addScaledVector(away.normalize(), Math.min(1.2 - d, 1.5 * dt))));
+      const at = this.g.onGround(n.pos.clone().addScaledVector(away.normalize(), Math.min(1.2 - d, 1.5 * dt)));
+      if (!this.ways.on || this.ways.clear(n.pos, at, 0.25)) this.moveThing(n, at);
     }
     return true;
   }
   walkTo(n, goal, dt, speed, locationId) {
     const d = flat(n.pos).distanceTo(flat(goal));
-    if (d < 1.0) {
+    if (d < 1.0 || this.ways.atEnd(n, goal)) {          // (or as near as a man can stand: the place is a well, a door)
       if (!n.arrived || n.arrivedAt !== locationId) { n.arrived = true; n.arrivedAt = locationId; this.g.bus.emit('NpcArrived', { entityId: n.id, locationId: locationId ?? null }); }
       if (n.task === 'walk_to') n.task = null;
       return true;
@@ -860,8 +865,9 @@ export class MissionWorld {
     this.step(n, goal, dt, speed, 0);
     return true;
   }
-  // a straight step (the preview's people have no path finding; on the built tiles game.moveToward walks round walls)
+  // a step toward the goal: ways.js; what is below it is for things on the water (a boat) and with ways.on = false
   step(n, goal, dt, speed, stopAt) {
+    if (this.ways.walk(n, goal, dt, speed, stopAt)) return;          // through the gates and streets, never through a wall (ways.js)
     const to = flat(goal).sub(flat(n.pos)); const len = to.length() - stopAt;
     if (len <= 1e-3) return;
     const s = Math.min(len, speed * dt);
@@ -877,7 +883,7 @@ export class MissionWorld {
   // ------------------------------------------------------------ every logic step
   update(dt, t) {
     const g = this.g; const hero = g.heroF0();
-    this.updateCut(dt);
+    this.ways.tick(dt); this.updateCut(dt);
     if (this.ox && !g.runner.ctx) this.leaveCart();
     const seat = g.c.heroControls && (g.c.heroControls.mount.riding || g.c.heroControls.mount.driving);
     for (const n of g.npcs.values()) if (n.pace) this.paceCar(n, !!seat);

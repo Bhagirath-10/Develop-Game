@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { setSight, SIGHT } from './render/sightcut.js';
 import { World } from './world.js';
 import { Land } from './land/land.js';
+import { landRoom } from './game/ways_land.js';
 import { loadCharacter as loadBody, pose, Labels, setClip, turnHead, bodies, prepareCharacter, bodiesKept } from './people.js';
 import { startGame, MISSION_CHARS } from './game/game.js';
 import { townCast, dress, setTownLang, work as townWork, townInfo } from './game/townsfolk.js';
@@ -524,7 +525,7 @@ async function precompile() {
 // A spot on open ground near p (not inside or on top of a house, nothing solid within `room` metres around it),
 // searched in a widening spiral.
 function clearAround(q, room) {
-  const km = world.toWorldKm(q); const e = world.tileAt(km.x, km.y); if (!e || !e.collider) return true;
+  const km = world.toWorldKm(q); const e = world.tileAt(km.x, km.y); if (!e && land) return landRoom(world, q, room); if (!e || !e.collider) return true;      // (the big land's walls and houses too)
   for (let k = 0; k < 8; k++) {
     const a = (k / 8) * Math.PI * 2;
     ray.set(new THREE.Vector3(q.x, q.y + 1.0, q.z), new THREE.Vector3(Math.cos(a), 0, Math.sin(a))); ray.far = room;
