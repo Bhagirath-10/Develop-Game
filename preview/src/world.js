@@ -634,7 +634,7 @@ export class World {
   heightAt(v, solids = false, fromY = 400) {
     const km = this.toWorldKm(v);
     const e = this.tileAt(km.x, km.y);
-    if (!e) return null;
+    if (!e) return this.land ? this.land.heightAt(v) : null;          // off the built tiles: the land (src/land)
     this.ray.set(new THREE.Vector3(v.x, fromY, v.z), new THREE.Vector3(0, -1, 0));
     this.ray.far = fromY + 100;
     const targets = solids && e.collider ? [e.ground, e.collider] : [e.ground];
@@ -655,3 +655,5 @@ export class World {
     return d;
   }
 }
+// the tree shapes and their materials, for the land's own trees round the built tiles (src/land/flora.js)
+export { TREE_MODELS, treeGeometries, TRUNK_MAT, LEAF_MAT, TREE_MAT_PHONE, LEAF_COLOURS };
