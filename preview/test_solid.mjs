@@ -319,12 +319,16 @@ async function partBeasts() {
   await probe.start();
   // a herd of cattle 9 m before him: he walks into it and through it
   const herd = await E(async () => { const w = window.__preview.wild; if (!w) return null; w.on(true); const ok = w.put('cattle', 9, 0); for (let i = 0; i < 200 && !w.ready(); i++) await new Promise((r) => setTimeout(r, 100)); w.hold(60); return { ok: !!ok, herds: w.state().herds.length }; }).catch((e) => ({ error: String(e).slice(0, 120) }));
-  await run(2); await walk(7); await shot('beasts_herd', 'the hero walks into a herd of cattle');
+  await run(2); const seenHerd = await E(() => window.__preview.solid.kinds().wild || 0); await walk(7); await shot('beasts_herd', 'the hero walks into a herd of cattle');
+  // the elephant stands on open ground: the field south of the town (test_elephant.mjs)
+  await E(() => { window.S.pr.on = false; window.__preview.teleportKm(9.35, 10.45); }); await run(2); await E(() => { window.S.pr.on = true; });
   // the elephant: he stands beside him, climbs up (F), rides on, stops
   const ele = await E(async () => { const e = window.__preview.hero.elephant; if (!e) return null; const ok = await e.put(); if (ok === false) return { ok: false }; e.beside(1); return { ok: true, state: e.state().there }; }).catch((e) => ({ error: String(e).slice(0, 120) }));
   if (ele && ele.ok) { await run(2); await page.keyboard.press('KeyF'); await run(4); await walk(6); await run(2); await shot('beasts_elephant', 'the hero on the elephant'); }
-  report.beasts = { herd, ele, riding: ele && ele.ok ? await E(() => window.__preview.hero.elephant.state().on) : null };
+  const seenEle = await E(() => window.__preview.solid.kinds().elephant || 0);
+  report.beasts = { herd, ele, seenHerd, seenEle, riding: ele && ele.ok ? await E(() => window.__preview.hero.elephant.state().on) : null };
   const r = await probe.stop(); keep('beasts', r); console.log('  beasts', JSON.stringify(brief(r)), JSON.stringify(report.beasts));
+  if (!seenHerd) console.log('  beasts: NOT JUDGED, no herd came (its models are not in this page)'); if (!seenEle) console.log('  beasts: NOT JUDGED, no elephant came (no model, or no open place)');
   check('beasts: no body in a body, a wall, a tree or a prop (a herd, the elephant)', bodyFaults(r) === 0, brief(r));
   await P.ctx.close();
 }
@@ -526,7 +530,7 @@ async function partMissions() {
       await E(() => { const P = window.__preview; P.game.autopilot({ simPerFrame: 1.0, pictures: false }); const pr = P.solidProbe(); pr.reset(); pr.start(); });
       const end = Date.now() + LIMIT * 1000; let st;
       for (;;) { await sleep(1500); st = await E(() => { const s = window.__preview.game.autopilot().status(); return { status: s.status, stage: s.stage, sim: s.simSeconds }; }); // (SOLID_DEBUG=<stage>: once in that stage, where the mission's carts and the hero's own chariot stand)
-        if (process.env.SOLID_DEBUG === st.stage && !out._dbg) { out._dbg = 1; console.log('  debug', JSON.stringify(await E(() => { const P = window.__preview, g = P.game, h = g.c.heroControls, m = h && h.mount; const r = (v) => v && [Math.round(v.x * 10) / 10, Math.round(v.z * 10) / 10];
+        if (process.env.SOLID_DEBUG === st.stage && !out._dbg) { out._dbg = 1; console.log('  debug', JSON.stringify(await E(() => { const P = window.__preview, g = P.game._game, h = P.hero._h, m = h && h.mount; const r = (v) => v && [Math.round(v.x * 10) / 10, Math.round(v.z * 10) / 10];
           return { vehicle: g.sys.vehicle, hero: r(g.heroF0()), props: [...g.props.values()].filter((p) => p.look).map((p) => ({ model: p.model, localId: p.localId, vis: p.obj.visible, driven: !!p.driven, pos: r(p.pos), look: r(p.look.position), escort: p.escort || null })),
             chariot: m && m.chariot ? { pos: r(g.toF0 ? g.toF0(m.chariot.pos) : m.chariot.pos), scene: r(m.chariot.pos), root: r(g.root.position), driving: m.driving, vehicleId: m.chariot.vehicleId || null, vis: m.chariot.C && m.chariot.C.g.visible } : null }; }))); }
         if (['passed', 'failed', 'softlock'].includes(st.status) || Date.now() > end) break; }

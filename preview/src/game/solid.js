@@ -371,6 +371,7 @@ export class Solid {
   testApi() {
     return { on: (v) => { if (v !== undefined) this.on = !!v; return this.on; }, counts: () => ({ ...this.counts }), msPerStep: () => (this.steps ? +(this.ms / this.steps).toFixed(3) : 0),
       reset: () => { this.ms = 0; this.steps = 0; }, bodies: () => this.bodies.length,
+      kinds: () => { const o = {}; for (const B of this.bodies) { const k = B.id.split(':')[0]; o[k] = (o[k] || 0) + 1; } return o; },
       // each fallen body: where the plan lays his feet and head, and where his bones really are (m)
       lies: () => this.bodies.filter((B) => B.state === 'down' && B.ref._lie).map((B) => { const L = B.ref._lie, c = capsule(B, {}), len = Math.max(1.2, B.h); const hx = L.x - Math.cos(L.yaw) * len, hz = L.z + Math.sin(L.yaw) * len;
         return { id: B.id, fix: L.fix || 0, feetOff: +Math.hypot(c.b.x - L.x, c.b.z - L.z).toFixed(2), headOff: +Math.hypot(c.a.x - hx, c.a.z - hz).toFixed(2), boneLen: +Math.hypot(c.a.x - c.b.x, c.a.z - c.b.z).toFixed(2), len: +len.toFixed(2) }; }),
