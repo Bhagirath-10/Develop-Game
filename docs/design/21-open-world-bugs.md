@@ -486,6 +486,15 @@ Also done here, from the pictures of the merged mission branches: foes that a fi
 
 Deliberate contact that stays (solid_bodies.js `EXEMPT`): the hero on his horse or chariot, a chariot's passengers, a townsman on his own horse or cart, the swing into the saddle, the hold of a takedown, a chariot and its team, a person sitting on a seat, a keeper in his stall.
 
+Later on the same branch, from pictures of the full page:
+
+- A fallen man is checked by his real bones a few times a second: an end that lies in a wall slides him back out (`game/solid.js` lie). In a lane 2.3 m wide the worst case went from 25 cm for 6 s to 5 cm for 0.15 s.
+- The standing copy of a chariot the hero has driven stays away for the rest of the mission (`game/prop_looks.js` hideDriven): it came back on the spot of his own chariot, two in one.
+- A race rival's chariot is a body of its own for the detector (`game/solid_bodies.js`). **Still open:** rivals are timed along the course and drive through trees beside it, and at the start through the hero's chariot.
+- The rider sits 6 cm higher (`game/player/mount.js` seat).
+- An act of touch that the story asks for (`n.contact` of `game/acting.js`) is on the list of deliberate contact (`EXEMPT.touch`).
+- **Still open:** a townsman's cart that stands with its pole in a wall; a follower of the test robot, which walks through houses.
+
 ## 5 · Searched, but no source found
 
 Left out of the list, as asked, because no search gave a page for them: basketball and gym glitches; getting in at the wrong door in GTA IV; "sticky" cover in GTA IV; ragdoll on GTA V's stairs; Chop the dog stuck; slow motion that stays; motion sickness in GTA; a dead body's legs through a wall as such (A2 rests on the wiki's note on stiff bodies and on patch notes for bodies in beds); police seeing through walls as a proven rule (players say so, no developer does).
