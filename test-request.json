@@ -1,0 +1,60 @@
+{
+ "preview_run": "51092513419",
+ "tests": [
+  {
+   "name": "missions_b-desktop",
+   "file": "test_missions_b.mjs",
+   "env": {
+    "MISSIONS_B_PARTS": "desktop"
+   }
+  },
+  {
+   "name": "missions_b-fights-ch07_the_freed_kin",
+   "file": "test_missions_b.mjs",
+   "env": {
+    "MISSIONS_B_PARTS": "fights",
+    "MISSIONS_B_ONLY": "ch07_the_freed_kings,ch07_timber_for_the_hall"
+   }
+  },
+  {
+   "name": "missions_b-fights-ch08_the_abhira_we",
+   "file": "test_missions_b.mjs",
+   "env": {
+    "MISSIONS_B_PARTS": "fights",
+    "MISSIONS_B_ONLY": "ch08_the_abhira_wells,ch08_the_elephant_king"
+   }
+  },
+  {
+   "name": "missions_b-fights-ch08_the_kamboja_h",
+   "file": "test_missions_b.mjs",
+   "env": {
+    "MISSIONS_B_PARTS": "fights",
+    "MISSIONS_B_ONLY": "ch08_the_kamboja_horses,ch08_the_lame_relay_horse"
+   }
+  },
+  {
+   "name": "missions_b-fights-ch08_the_tribute_c",
+   "file": "test_missions_b.mjs",
+   "env": {
+    "MISSIONS_B_PARTS": "fights",
+    "MISSIONS_B_ONLY": "ch08_the_tribute_column,ch08_word_from_anga"
+   }
+  },
+  {
+   "name": "missions_b-fights-ch08_the_western_m",
+   "file": "test_missions_b.mjs",
+   "env": {
+    "MISSIONS_B_PARTS": "fights",
+    "MISSIONS_B_ONLY": "ch08_the_western_march"
+   }
+  },
+  {
+   "name": "missions_b-fights-ch10_the_doorkeepe",
+   "file": "test_missions_b.mjs",
+   "env": {
+    "MISSIONS_B_PARTS": "fights",
+    "MISSIONS_B_ONLY": "ch10_the_doorkeeper,ch10_the_invitation,ch11_the_gandharva_grove"
+   }
+  }
+ ]
+}

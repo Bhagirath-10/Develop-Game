@@ -76,6 +76,13 @@
     "skip_after_fails": 2,
     "on_death": "fail_mission"
   },
+  "fail_tips": {
+    "queen_hurt": {
+      "key": "m.ch11_the_sindhu_kings_raid.tip.queen_hurt",
+      "en": "Stay by the horses' heads. Strike first.",
+      "hi": "घोड़ों के मुँह के पास रहो। पहले वार करो।"
+    }
+  },
   "replay": { "allowed": true},
   "start_stage": "start",
   "stages": [
@@ -253,6 +260,7 @@
             "en": "Catch up with the priest who is following the chariots on foot.",
             "hi": "पैदल रथों के पीछे जा रहे पुरोहित तक पहुँचो।"
           },
+          "params": { "cut_to_m": 150 },
           "location": "loc_sindhu_road_kamyaka",
           "radius_m": 15
         }
@@ -341,8 +349,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch11_the_sindhu_kings_raid.o.footmen",
-            "en": "The sons of Pandu are coming up in their chariots. Break the Sindhu foot soldiers at the rear of the column (10).",
-            "hi": "पांडु के पुत्र रथों में आ रहे हैं। काफ़िले के पिछले भाग के सिंधु पैदल सैनिकों को तोड़ो (10)।"
+            "en": "Break the Sindhu foot soldiers (10).",
+            "hi": "सिंधु के पैदल सैनिकों को तोड़ो (10)।"
           },
           "target": "npc_s_padati",
           "count": 10,
@@ -415,7 +423,10 @@
           "id": "obj_sindhu_chariot",
           "model": "chariot_two_horse_light",
           "location": "loc_sindhu_road_kamyaka"
-        }
+        },
+        { "do": "spawn_npc", "id": "stragglers_1", "npc": "npc_x_sindhu_straggler_tall", "model": "soldier", "location": "loc_exile_ashrama" },
+        { "do": "spawn_npc", "id": "stragglers_2", "npc": "npc_x_sindhu_straggler_old", "model": "soldier", "location": "loc_exile_ashrama_east" },
+        { "do": "set_npc_task", "id": "stragglers", "task": "fight_player" }
       ],
       "objectives": [
         {
@@ -423,17 +434,31 @@
           "type": "escort",
           "hud": {
             "key": "m.ch11_the_sindhu_kings_raid.o.lead_horses",
-            "en": "Jayadratha has jumped down and run. Lead the horses of the chariot that carries Draupadi back to the hermitage, with Dhaumya and the twins.",
-            "hi": "जयद्रथ कूदकर भाग गया है। द्रौपदी को ले जा रहे रथ के घोड़ों को धौम्य और जुड़वाँ भाइयों के साथ आश्रम तक वापस ले चलो।"
+            "en": "Lead Draupadi's chariot back home.",
+            "hi": "द्रौपदी का रथ वापस ले चलो।"
           },
           "target": "obj_sindhu_chariot",
           "location": "loc_exile_ashrama",
           "radius_m": 20,
-          "params": {
-            "lead_on_foot": true,
-            "gentle": true,
-            "jolt_counter": "jolts"
-          }
+          "params": { "lead_on_foot": true, "gentle": true, "jolt_counter": "jolts", "cut_to_m": 150 }
+        },
+        {
+          "id": "stragglers_off",
+          "type": "defend",
+          "hud": {
+            "key": "m.ch11_the_sindhu_kings_raid.o.stragglers_off",
+            "en": "Keep the Sindhu stragglers off the queen's chariot.",
+            "hi": "सिंधु के भगोड़ों को रानी के रथ से दूर रखो।"
+          },
+          "target": "npc_draupadi",
+          "params": { "seconds": 45 }
+        }
+      ],
+      "fail": [
+        {
+          "id": "queen_hurt",
+          "when": { "type": "npc_dead", "npc": "npc_draupadi" },
+          "reason": { "key": "m.ch11_the_sindhu_kings_raid.f.queen_hurt", "en": "The stragglers reached the queen.", "hi": "भगोड़े रानी तक पहुँच गए।" }
         }
       ],
       "next": "judgment"
@@ -506,9 +531,7 @@
           "target": "obj_sindhu_train",
           "location": "loc_exile_ashrama",
           "radius_m": 60,
-          "params": {
-            "walk_ahead": true
-          }
+          "params": { "walk_ahead": true, "cut_to_m": 150 }
         }
       ],
       "next": "k_guests"
@@ -629,23 +652,21 @@
           "type": "escort",
           "hud": {
             "key": "m.ch11_the_sindhu_kings_raid.o.lead_priest",
-            "en": "Take Dhaumya by the hunters' short cut so he keeps the chariots in sight.",
-            "hi": "धौम्य को शिकारियों के छोटे रास्ते से ले चलो ताकि रथ उनकी नज़र में रहें।"
+            "en": "Take Dhaumya by the short cut.",
+            "hi": "धौम्य को छोटे रास्ते से ले चलो।"
           },
           "target": "npc_dhaumya",
           "location": "loc_sindhu_road_kamyaka",
           "radius_m": 20,
-          "params": {
-            "shortcut": true
-          }
+          "params": { "shortcut": true, "cut_to_m": 150 }
         },
         {
           "id": "mark_trail",
           "type": "collect",
           "hud": {
             "key": "m.ch11_the_sindhu_kings_raid.o.mark_trail",
-            "en": "Break branches at the forks for the sons of Pandu to follow (3).",
-            "hi": "दोराहों पर डालियाँ तोड़ो ताकि पांडु के पुत्र पीछे आ सकें (3)।"
+            "en": "Break branches at the forks (3).",
+            "hi": "मोड़ों पर टहनियाँ तोड़ो (3)।"
           },
           "target": "obj_trail_fork",
           "count": 3
@@ -685,8 +706,8 @@
           "type": "wait",
           "hud": {
             "key": "m.ch11_the_sindhu_kings_raid.o.hands_up",
-            "en": "The chariots of the sons of Pandu are on the road. Stand still with your spear down.",
-            "hi": "पांडु के पुत्रों के रथ रास्ते पर हैं। भाला नीचे करके खड़े रहो।"
+            "en": "Stand still. Spear down.",
+            "hi": "स्थिर खड़े रहो। भाला नीचे।"
           },
           "params": {
             "seconds": 10,
@@ -765,8 +786,8 @@
           "type": "survive",
           "hud": {
             "key": "m.ch11_the_sindhu_kings_raid.o.survive",
-            "en": "The sons of Pandu fall on the Sindhu column. Get out of it alive, and do not raise your spear against them (60 s).",
-            "hi": "पांडु के पुत्र सिंधु काफ़िले पर टूट पड़े। जीवित निकलो, और उन पर भाला मत उठाओ (60 से.)।"
+            "en": "Get out alive. Do not fight them (60 s).",
+            "hi": "जीवित निकलो। उनसे मत लड़ो (60 से)।"
           },
           "time_limit_s": 60,
           "params": {
@@ -789,13 +810,7 @@
           },
           "location": "loc_sindhu_thicket",
           "radius_m": 15,
-          "params": {
-            "watchers": [
-              "bhima",
-              "arjuna"
-            ],
-            "detect_meter_s": 3.0
-          }
+          "params": { "watchers": ["bhima", "arjuna"], "detect_meter_s": 3.0, "cut_to_m": 150 }
         }
       ],
       "next": "judgment"
@@ -1338,8 +1353,8 @@
               "do": "show_hint",
               "text": {
                 "key": "hint.ch11_the_sindhu_kings_raid.prayaschitta.c_k_choice.hold_horses",
-                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
-                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+                "en": "To atone, see the old river priest.",
+                "hi": "प्रायश्चित्त के लिए घाट के पुरोहित से मिलो।"
               }
             }
           ]
@@ -1691,6 +1706,7 @@
     {
       "kind": "design",
       "note": "Places: loc_exile_ashrama = settlement exile_ashrama (Kamyaka); loc_nilgai_plain = poi nilgai_plain; loc_kamyaka_forest_road = east entry road of Kamyaka; loc_sindhu_road_kamyaka = the forest road 2 km west of exile_ashrama toward the Sarasvati (region kamyaka); loc_sindhu_thicket = thicket beside that road, 150 m north of it."
-    }
+    },
+    { "kind": "design", "note": "Wave 8: Sindhu stragglers on the way back to the hermitage are our invention." }
   ]
 }

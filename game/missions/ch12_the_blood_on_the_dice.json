@@ -10,7 +10,7 @@
   "summary": {
     "key": "m.ch12_the_blood_on_the_dice.summary",
     "en": "Matsya celebrates the prince who beat the Kurus alone. At the king's dice board, Kanka says one sentence too many, and Vasanti must run to the door. Then two days of keeping Kanaka from the court, and on the third morning, five men in royal white on the thrones of kings.",
-    "hi": "मत्स्य उस राजकुमार का उत्सव मनाता है जिसने अकेले कुरुओं को हराया। राजा की चौसर पर कंक एक वाक्य अधिक कह देते हैं, और वासंती को द्वार की ओर दौड़ना पड़ता है। फिर दो दिन कनक को सभा से दूर रखना, और तीसरी सुबह, राजाओं के आसनों पर राजसी श्वेत में पाँच पुरुष।"
+    "hi": "मत्स्य उस राजकुमार का उत्सव मनाता है जिसने अकेले कुरुओं को हराया। राजा की चौसर पर कंक एक वाक्य अधिक कह देते हैं, और वसंती को द्वार की ओर दौड़ना पड़ता है। फिर दो दिन कनक को सभा से दूर रखना, और तीसरी सुबह, राजाओं के आसनों पर राजसी श्वेत में पाँच पुरुष।"
   },
   "chapter": 12,
   "kingdom": "matsya",
@@ -69,6 +69,13 @@
     "skip_after_fails": 2,
     "on_death": "fail_mission"
   },
+  "fail_tips": {
+    "blood_fell": {
+      "key": "m.ch12_the_blood_on_the_dice.tip.blood_fell",
+      "en": "The kitchen is next to the court. Run.",
+      "hi": "रसोई सभा के पास है। दौड़ो।"
+    }
+  },
   "replay": { "allowed": true},
   "start_stage": "garlands",
   "stages": [
@@ -108,8 +115,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch12_the_blood_on_the_dice.o.garlands",
-            "en": "The king is home and the prince has won. Hang victory garlands along the king's road (6).",
-            "hi": "राजा घर आ गए और राजकुमार जीत गए। राजमार्ग पर विजय-मालाएँ टाँगो (6)।"
+            "en": "Hang victory garlands on the road (6).",
+            "hi": "राह पर विजय-मालाएँ टाँगो (6)।"
           },
           "target": "obj_garland_post",
           "count": 6,
@@ -125,8 +132,8 @@
           "type": "deliver",
           "hud": {
             "key": "m.ch12_the_blood_on_the_dice.o.flowers",
-            "en": "Bring the queen's flower-basket to the court for the king's game of dice.",
-            "hi": "राजा के पासों के खेल के लिए रानी की फूलों की टोकरी सभा में ले जाओ।"
+            "en": "Bring the queen's flowers to court.",
+            "hi": "रानी के फूल सभा तक लाओ।"
           },
           "target": "npc_sudeshna",
           "location": "loc_virata_sabha",
@@ -206,6 +213,42 @@
           }
         }
       ],
+      "next": "the_blood"
+    },
+    {
+      "id": "the_blood",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_prop", "id": "water_bowl", "model": "bronze_bowl", "location": "loc_virata_kitchen" },
+        { "do": "start_timer", "timer": "blood", "seconds": 60 },
+        { "do": "play_dialogue", "conversation": "c_blood" },
+        { "do": "start_timer", "timer": "blood_fast", "seconds": 30 }
+      ],
+      "objectives": [
+        {
+          "id": "fetch_bowl",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch12_the_blood_on_the_dice.o.fetch_bowl",
+            "en": "Fetch a bowl and water from the kitchen.",
+            "hi": "रसोई से कटोरा और पानी लाओ।"
+          },
+          "target": "obj_water_bowl",
+          "location": "loc_virata_kitchen",
+          "count": 1,
+          "params": { "carry_to": "loc_virata_sabha" }
+        }
+      ],
+      "fail": [
+        {
+          "id": "blood_fell",
+          "when": {
+            "type": "all",
+            "of": [{ "type": "timer_expired", "timer": "blood" }, { "type": "not", "of": [{ "type": "objective_done", "objective": "fetch_bowl" }] }]
+          },
+          "reason": { "key": "m.ch12_the_blood_on_the_dice.f.blood_fell", "en": "Kanka's blood touched the floor.", "hi": "कंक का रक्त धरती पर गिरा।" }
+        }
+      ],
       "next": "the_door"
     },
     {
@@ -244,8 +287,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch12_the_blood_on_the_dice.o.run",
-            "en": "Get to the outer door before the prince and his charioteer come in.",
-            "hi": "राजकुमार और उनके सारथी के भीतर आने से पहले बाहरी द्वार तक पहुँचो।"
+            "en": "Run to the outer door first.",
+            "hi": "पहले बाहरी द्वार तक दौड़ो।"
           },
           "location": "loc_virata_palace_gate",
           "radius_m": 5,
@@ -295,9 +338,10 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch12_the_blood_on_the_dice.o.find",
-            "en": "Kanaka the Kaurava spy is in the city. Vidura's word: keep him from the court until the third day.",
-            "hi": "कौरव भेदिया कनक नगर में है। विदुर का संदेश: तीसरे दिन तक उसे सभा से दूर रखो।"
+            "en": "Find Kanaka. Keep him from the court.",
+            "hi": "कनक को ढूँढो। उसे सभा से दूर रखो।"
           },
+          "params": { "cut_to_m": 150 },
           "location": "loc_virata_sura_house",
           "radius_m": 10
         },
@@ -337,17 +381,13 @@
           "type": "follow",
           "hud": {
             "key": "m.ch12_the_blood_on_the_dice.o.east_road",
-            "en": "He believes you. Make sure he takes the east road out of the city.",
-            "hi": "उसने तुम पर विश्वास किया। सुनिश्चित करो कि वह नगर से पूर्वी मार्ग से निकले।"
+            "en": "See him onto the east road.",
+            "hi": "देखो वह पूर्वी राह पकड़े।"
           },
           "target": "npc_o_kanaka",
           "location": "loc_virata_east_gate",
           "radius_m": 15,
-          "params": {
-            "min_gap_m": 30,
-            "max_gap_m": 120,
-            "seen_flag": "ch12.kanaka_saw_tail"
-          }
+          "params": { "min_gap_m": 30, "max_gap_m": 120, "seen_flag": "ch12.kanaka_saw_tail", "cut_to_m": 30 }
         }
       ],
       "fail": [
@@ -385,8 +425,8 @@
           "type": "survive",
           "hud": {
             "key": "m.ch12_the_blood_on_the_dice.o.two_days",
-            "en": "Two days. Keep Kanaka away from the palace gate (he must not get within 50 paces).",
-            "hi": "दो दिन। कनक को महल के द्वार से दूर रखो (वह 50 कदम के भीतर न आए)।"
+            "en": "Keep Kanaka from the palace gate.",
+            "hi": "कनक को महल के द्वार से दूर रखो।"
           },
           "location": "loc_viratanagara",
           "radius_m": 400,
@@ -547,8 +587,8 @@
           "type": "watch_cutscene",
           "hud": {
             "key": "m.ch12_the_blood_on_the_dice.o.reveal",
-            "en": "Five men in royal white are sitting on the thrones of the kings.",
-            "hi": "राजसी श्वेत वस्त्रों में पाँच पुरुष राजाओं के आसनों पर बैठे हैं।"
+            "en": "Five men in white sit on the thrones.",
+            "hi": "सफ़ेद वस्त्र में पाँच पुरुष सिंहासनों पर।"
           },
           "show_blip": false,
           "params": {
@@ -745,7 +785,7 @@
           "text": {
             "key": "d.ch12_the_blood_on_the_dice.c_dice.9",
             "en": "(Very low, to Vasanti, while the king is turned away:) Girl. Run to the door. Let the prince in alone. Do not let Brihannala in until this is gone. She has sworn to kill anyone who sheds my blood outside of battle.",
-            "hi": "(बहुत धीरे, वासंती से, जब राजा मुँह फेरे हैं:) लड़की। द्वार तक दौड़ो। राजकुमार को अकेले आने दो। जब तक यह न मिटे ब्रिहन्नला को भीतर मत आने दो। उसने शपथ ली है कि युद्ध के बाहर जो मेरा रक्त बहाए उसे मार डालेगी।"
+            "hi": "(बहुत धीरे, वसंती से, जब राजा मुँह फेरे हैं:) लड़की। द्वार तक दौड़ो। राजकुमार को अकेले आने दो। जब तक यह न मिटे ब्रिहन्नला को भीतर मत आने दो। उसने शपथ ली है कि युद्ध के बाहर जो मेरा रक्त बहाए उसे मार डालेगी।"
           }
         }
       ]
@@ -1043,7 +1083,7 @@
           "text": {
             "key": "d.ch12_the_blood_on_the_dice.c_choice.1",
             "en": "Vasanti. We go to Upaplavya, and then there will be messengers, and perhaps a war. You came here for Vidura. You may go back to him with all of this, or you may stay with me.",
-            "hi": "वासंती। हम उपप्लव्य जा रहे हैं, फिर दूत आएँगे, और शायद युद्ध। तुम विदुर के लिए यहाँ आई थीं। तुम यह सब लेकर उनके पास लौट सकती हो, या मेरे साथ रह सकती हो।"
+            "hi": "वसंती। हम उपप्लव्य जा रहे हैं, फिर दूत आएँगे, और शायद युद्ध। तुम विदुर के लिए यहाँ आई थीं। तुम यह सब लेकर उनके पास लौट सकती हो, या मेरे साथ रह सकती हो।"
           }
         },
         {
@@ -1098,6 +1138,22 @@
           ]
         }
       ]
+    },
+    {
+      "id": "c_blood",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_draupadi",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch12_the_blood_on_the_dice.c_blood.1",
+            "en": "A bowl, Vasanti! Not one drop on the floor!",
+            "hi": "कटोरा, वसंती! एक बूँद भी धरती पर नहीं!"
+          }
+        }
+      ]
     }
   ],
   "medals": [
@@ -1149,6 +1205,15 @@
           }
         ]
       }
+    },
+    {
+      "id": "not_a_drop",
+      "text": {
+        "key": "m.ch12_the_blood_on_the_dice.medal.not_a_drop",
+        "en": "Bring the bowl in under thirty breaths.",
+        "hi": "तीस साँसों में कटोरा लाओ।"
+      },
+      "check": { "type": "not", "of": [{ "type": "timer_expired", "timer": "blood_fast" }] }
     }
   ],
   "rewards": {
@@ -1244,6 +1309,10 @@
     {
       "kind": "design",
       "note": "Places: loc_viratanagara = settlement viratanagara; loc_virata_sabha = Virata's assembly hall; loc_virata_palace_gate = main palace gate; loc_virata_sura_house = drinking house of Viratanagara; loc_virata_east_gate = east gate of Viratanagara; loc_sudeshna_quarters = queen Sudeshna's quarters (all from earlier ch12 missions)."
+    },
+    {
+      "kind": "design",
+      "note": "The sairandhri catches Kanka's blood in a vessel so it does not fall on the ground (Virata Parva; from memory). Wave 8: Vasanti fetches the bowl against time."
     }
   ]
 }

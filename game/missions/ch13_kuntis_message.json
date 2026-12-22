@@ -2,7 +2,11 @@
   "schema_version": "1.0",
   "id": "ch13_kuntis_message",
   "kind": "story",
-  "title": { "key": "m.ch13_kuntis_message.title", "en": "The Mother's Message", "hi": "माँ का संदेश" },
+  "title": {
+    "key": "m.ch13_kuntis_message.title",
+    "en": "The Mother's Message",
+    "hi": "माँ का संदेश"
+  },
   "summary": {
     "key": "m.ch13_kuntis_message.summary",
     "en": "Krishna's peace has failed, and he takes leave of Kunti in Vidura's house. Hear the message she sends her sons, then the question she asks only Vasanti: where does Karna pray in the morning? Find out from the old suta without saying why, walk the river path before dawn where Kanaka's men watch, and lead the veiled queen to the top of the steps.",
@@ -10,39 +14,107 @@
   },
   "chapter": 13,
   "kingdom": "kuru",
-  "tags": ["vasanti", "udyoga", "stealth", "escort", "kunti", "karna", "hastinapura"],
-
-  "giver": { "npc": "npc_kunti", "location": "loc_vidura_house", "blip": { "icon": "story", "letter": "V", "color": "gold" } },
-
+  "tags": [
+    "vasanti",
+    "udyoga",
+    "stealth",
+    "escort",
+    "kunti",
+    "karna",
+    "hastinapura"
+  ],
+  "giver": {
+    "npc": "npc_kunti",
+    "location": "loc_vidura_house",
+    "blip": {
+      "icon": "story",
+      "letter": "V",
+      "color": "gold"
+    }
+  },
   "availability": {
-    "requires": [ { "type": "flag", "flag": "ch13_the_plot_in_the_hall.done", "equals": true } ],
-    "hours": { "from": 17, "to": 22 },
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch13_the_plot_in_the_hall.done",
+        "equals": true
+      }
+    ],
+    "hours": {
+      "from": 17,
+      "to": 22
+    },
     "repeatable": false,
     "max_kings_men": 0
   },
-
-  "trigger": { "type": "enter_blip", "location": "loc_vidura_house", "radius_m": 4, "ask_to_start": true },
-
-  "player": { "start_as": "p_vasanti", "outfit": "own", "loadout": ["item_comb_of_ivory"], "keep_loadout_after": false },
-
-  "kings_men": { "allowed": true, "max_level": 1, "clear_on_start": true },
-
-  "retry": { "from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission" },
-
-  "replay": { "allowed": true},
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_vidura_house",
+    "radius_m": 4,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_vasanti",
+    "outfit": "own",
+    "loadout": [
+      "item_comb_of_ivory"
+    ],
+    "keep_loadout_after": false
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 1,
+    "clear_on_start": true
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 2,
+    "on_death": "fail_mission"
+  },
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "the_leave",
-
   "stages": [
     {
       "id": "the_leave",
       "checkpoint": true,
       "on_enter": [
-        { "do": "set_time", "hour": 19 },
-        { "do": "spawn_npc", "id": "kunti", "npc": "npc_kunti", "model": "queen_widow", "location": "loc_vidura_house" },
-        { "do": "spawn_npc", "id": "krishna", "npc": "npc_krishna", "model": "krishna", "location": "loc_vidura_house" },
-        { "do": "spawn_npc", "id": "vidura", "npc": "npc_vidura", "model": "minister", "location": "loc_vidura_house" },
-        { "do": "spawn_prop", "id": "obj_lamp", "model": "oil_lamp", "location": "loc_vidura_house" },
-        { "do": "play_cutscene", "conversation": "c_leave" }
+        {
+          "do": "set_time",
+          "hour": 19
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kunti",
+          "npc": "npc_kunti",
+          "model": "queen_widow",
+          "location": "loc_vidura_house"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "krishna",
+          "npc": "npc_krishna",
+          "model": "krishna",
+          "location": "loc_vidura_house"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "vidura",
+          "npc": "npc_vidura",
+          "model": "minister",
+          "location": "loc_vidura_house"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_lamp",
+          "model": "oil_lamp",
+          "location": "loc_vidura_house"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_leave"
+        }
       ],
       "objectives": [
         {
@@ -54,7 +126,9 @@
             "hi": "कृष्ण के विदा लेते समय कुंती की सेवा में रहो।"
           },
           "show_blip": false,
-          "params": { "conversation": "c_leave" }
+          "params": {
+            "conversation": "c_leave"
+          }
         }
       ],
       "next": "the_question"
@@ -62,7 +136,12 @@
     {
       "id": "the_question",
       "checkpoint": true,
-      "on_enter": [ { "do": "set_time", "hour": 21 } ],
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 21
+        }
+      ],
       "objectives": [
         {
           "id": "kunti_asks",
@@ -73,7 +152,9 @@
             "hi": "अतिथि के जाने के बाद कुंती तुम्हें वापस बुलाती हैं।"
           },
           "target": "npc_kunti",
-          "params": { "conversation": "c_question" }
+          "params": {
+            "conversation": "c_question"
+          }
         }
       ],
       "next": "suta_quarter"
@@ -82,9 +163,25 @@
       "id": "suta_quarter",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_npc", "id": "adhiratha", "npc": "npc_adhiratha", "model": "suta_old", "location": "loc_suta_quarter" },
-        { "do": "spawn_npc", "id": "sutas", "npc": "npc_s_sarathi", "model": "suta_driver", "location": "loc_suta_quarter" },
-        { "do": "set_npc_task", "id": "sutas", "task": "sit" }
+        {
+          "do": "spawn_npc",
+          "id": "adhiratha",
+          "npc": "npc_adhiratha",
+          "model": "suta_old",
+          "location": "loc_suta_quarter"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "sutas",
+          "npc": "npc_s_sarathi",
+          "model": "suta_driver",
+          "location": "loc_suta_quarter"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "sutas",
+          "task": "sit"
+        }
       ],
       "objectives": [
         {
@@ -96,14 +193,23 @@
             "hi": "सूतों की बस्ती जाओ, जहाँ कर्ण के पिता रहते हैं।"
           },
           "location": "loc_suta_quarter",
-          "radius_m": 10
+          "radius_m": 10,
+          "params": {
+            "cut_to_m": 183
+          }
         },
         {
           "id": "ask_adhiratha",
           "type": "choose",
-          "hud": { "key": "m.ch13_kuntis_message.o.ask_adhiratha", "en": "Ask old Adhiratha where his son prays.", "hi": "बूढ़े अधिरथ से पूछो कि उनका पुत्र कहाँ पूजा करता है।" },
+          "hud": {
+            "key": "m.ch13_kuntis_message.o.ask_adhiratha",
+            "en": "Ask old Adhiratha where his son prays.",
+            "hi": "बूढ़े अधिरथ से पूछो कि उनका पुत्र कहाँ पूजा करता है।"
+          },
           "target": "npc_adhiratha",
-          "params": { "conversation": "c_adhiratha" }
+          "params": {
+            "conversation": "c_adhiratha"
+          }
         }
       ],
       "next": "the_path"
@@ -112,9 +218,22 @@
       "id": "the_path",
       "checkpoint": true,
       "on_enter": [
-        { "do": "set_time", "hour": 3 },
-        { "do": "spawn_npc", "id": "kanaka_man", "npc": "npc_s_spy", "model": "spy", "location": "loc_karna_prayer_place" },
-        { "do": "set_npc_task", "id": "kanaka_man", "task": "stand_guard" },
+        {
+          "do": "set_time",
+          "hour": 3
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kanaka_man",
+          "npc": "npc_s_spy",
+          "model": "spy",
+          "location": "loc_karna_prayer_place"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "kanaka_man",
+          "task": "stand_guard"
+        },
         {
           "do": "show_hint",
           "text": {
@@ -136,18 +255,29 @@
           "location": "loc_karna_prayer_place",
           "radius_m": 6,
           "params": {
-            "watchers": ["kanaka_man"],
-            "cover": ["reeds", "ghat_wall", "boats"],
+            "watchers": [
+              "kanaka_man"
+            ],
+            "cover": [
+              "reeds",
+              "ghat_wall",
+              "boats"
+            ],
             "detect_meter_s": 1.8,
             "seen_flag": "ch13.km_seen",
-            "half_seen_flag": "ch13.km_half_seen"
+            "half_seen_flag": "ch13.km_half_seen",
+            "cut_to_m": 183
           }
         }
       ],
       "fail": [
         {
           "id": "seen",
-          "when": { "type": "flag", "flag": "ch13.km_seen", "equals": true },
+          "when": {
+            "type": "flag",
+            "flag": "ch13.km_seen",
+            "equals": true
+          },
           "reason": {
             "key": "m.ch13_kuntis_message.f.seen",
             "en": "Kanaka's man saw Vidura's attendant scouting the way to Karna's bathing place.",
@@ -160,14 +290,31 @@
     {
       "id": "the_veil",
       "checkpoint": true,
-      "on_enter": [ { "do": "set_time", "hour": 5 }, { "do": "set_npc_task", "id": "kunti", "task": "follow_player" } ],
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 5
+        },
+        {
+          "do": "set_npc_task",
+          "id": "kunti",
+          "task": "follow_player"
+        }
+      ],
       "objectives": [
         {
           "id": "back_home",
           "type": "go_to",
-          "hud": { "key": "m.ch13_kuntis_message.o.back_home", "en": "Go back to Vidura's house for the queen.", "hi": "रानी के लिए विदुर के घर लौटो।" },
+          "hud": {
+            "key": "m.ch13_kuntis_message.o.back_home",
+            "en": "Go back to Vidura's house for the queen.",
+            "hi": "रानी के लिए विदुर के घर लौटो।"
+          },
           "location": "loc_vidura_house",
-          "radius_m": 5
+          "radius_m": 5,
+          "params": {
+            "cut_to_m": 183
+          }
         },
         {
           "id": "lead_kunti",
@@ -180,7 +327,79 @@
           "target": "npc_kunti",
           "location": "loc_karna_prayer_place",
           "radius_m": 15,
-          "params": { "walk_ahead": true }
+          "params": {
+            "walk_ahead": true,
+            "cut_to_m": 183
+          }
+        }
+      ],
+      "next": "the_spy"
+    },
+    {
+      "id": "the_spy",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "obj_kanaka_runner",
+          "npc": "npc_x_kanaka_runner",
+          "model": "townsman",
+          "location": "loc_karna_prayer_place"
+        },
+        {
+          "do": "start_timer",
+          "timer": "t_the_spy",
+          "seconds": 90
+        }
+      ],
+      "objectives": [
+        {
+          "id": "the_spy_catch",
+          "type": "follow",
+          "hud": {
+            "key": "m.ch13_kuntis_message.o.the_spy_catch",
+            "en": "Kanaka's runner saw the queen. Catch him!",
+            "hi": "कनक के धावक ने रानी को देखा। उसे पकड़ो!"
+          },
+          "target": "npc_x_kanaka_runner",
+          "params": {
+            "catch_m": 3,
+            "lost_flag": "ch13.the_spy_escaped"
+          },
+          "location": "loc_hastinapura_water_gate"
+        }
+      ],
+      "fail": [
+        {
+          "id": "the_spy_escaped",
+          "when": {
+            "type": "flag",
+            "flag": "ch13.the_spy_escaped",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch13_kuntis_message.f.the_spy_escaped",
+            "en": "He ran off to tell Duryodhana.",
+            "hi": "वह दुर्योधन को बताने भाग गया।"
+          }
+        },
+        {
+          "id": "the_spy_escaped_late",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_the_spy"
+          },
+          "reason": {
+            "key": "m.ch13_kuntis_message.f.the_spy_escaped_late",
+            "en": "He ran off to tell Duryodhana.",
+            "hi": "वह दुर्योधन को बताने भाग गया।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "t_the_spy"
         }
       ],
       "next": "the_steps"
@@ -189,37 +408,79 @@
       "id": "the_steps",
       "checkpoint": true,
       "on_enter": [
-        { "do": "set_time", "hour": 6 },
-        { "do": "spawn_npc", "id": "karna", "npc": "npc_karna", "model": "karna_bathing", "location": "loc_karna_prayer_place" },
-        { "do": "set_npc_task", "id": "karna", "task": "pray_at_fire" },
-        { "do": "play_dialogue", "conversation": "c_sun" }
+        {
+          "do": "set_time",
+          "hour": 6
+        },
+        {
+          "do": "spawn_npc",
+          "id": "karna",
+          "npc": "npc_karna",
+          "model": "karna_bathing",
+          "location": "loc_karna_prayer_place"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "karna",
+          "task": "pray_at_fire"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_sun"
+        }
       ],
       "objectives": [
         {
           "id": "at_the_steps",
           "type": "choose",
-          "hud": { "key": "m.ch13_kuntis_message.o.at_the_steps", "en": "At the top of the steps Kunti stops.", "hi": "सीढ़ियों के ऊपर कुंती रुक जाती हैं।" },
+          "hud": {
+            "key": "m.ch13_kuntis_message.o.at_the_steps",
+            "en": "At the top of the steps Kunti stops.",
+            "hi": "सीढ़ियों के ऊपर कुंती रुक जाती हैं।"
+          },
           "target": "npc_kunti",
-          "params": { "conversation": "c_steps" }
+          "params": {
+            "conversation": "c_steps"
+          }
         }
       ],
       "next": "pass"
     }
   ],
-
   "global_fail": [
     {
       "id": "hurt_people",
       "when": {
         "type": "any",
         "of": [
-          { "type": "npc_hurt_by_player", "npc": "npc_kunti" },
-          { "type": "npc_hurt_by_player", "npc": "npc_krishna" },
-          { "type": "npc_hurt_by_player", "npc": "npc_vidura" },
-          { "type": "npc_hurt_by_player", "npc": "npc_adhiratha" },
-          { "type": "npc_hurt_by_player", "npc": "npc_karna" },
-          { "type": "npc_hurt_by_player", "npc": "npc_s_sarathi" },
-          { "type": "npc_hurt_by_player", "npc": "npc_s_spy" }
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_kunti"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_krishna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_vidura"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_adhiratha"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_karna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_s_sarathi"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_s_spy"
+          }
         ]
       },
       "reason": {
@@ -228,9 +489,18 @@
         "hi": "विदुर की सेविका ने किसी पर हाथ उठाया, और पूरी बस्ती जाग गई।"
       }
     },
-    { "id": "died", "when": { "type": "player_dead" }, "reason": { "key": "m.ch13_kuntis_message.f.died", "en": "You died.", "hi": "तुम्हारी मृत्यु हो गई।" } }
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch13_kuntis_message.f.died",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
   ],
-
   "dialogue": [
     {
       "id": "c_leave",
@@ -296,12 +566,33 @@
             "en": "I will find out, mother, and no one will know who asked.",
             "hi": "मैं पता करूँगी, माँ, और किसी को पता नहीं चलेगा कि किसने पूछा।"
           },
-          "effects": [ { "do": "set_flag", "flag": "ch13.km_promise", "value": "quiet" } ]
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch13.km_promise",
+              "value": "quiet"
+            }
+          ]
         },
         {
           "id": "why",
-          "text": { "key": "d.ch13_kuntis_message.c_question.why", "en": "Karna, mother? Of all the men in Hastinapura?", "hi": "कर्ण, माँ? हस्तिनापुर के सब लोगों में से?" },
-          "effects": [ { "do": "set_flag", "flag": "ch13.km_promise", "value": "asked_why" }, { "do": "add_skill_xp", "skill": "vak", "amount": 5 } ]
+          "text": {
+            "key": "d.ch13_kuntis_message.c_question.why",
+            "en": "Karna, mother? Of all the men in Hastinapura?",
+            "hi": "कर्ण, माँ? हस्तिनापुर के सब लोगों में से?"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch13.km_promise",
+              "value": "asked_why"
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 5
+            }
+          ]
         }
       ]
     },
@@ -327,7 +618,18 @@
             "en": "Nothing, father. The household wants to send flowers for the sun, and I do not know where he bathes.",
             "hi": "कुछ नहीं, बाबा। घर के लोग सूर्य के लिए फूल भेजना चाहते हैं, और मुझे नहीं पता वे कहाँ नहाते हैं।"
           },
-          "effects": [ { "do": "set_flag", "flag": "ch13.km_adhiratha", "value": "lied" }, { "do": "add_skill_xp", "skill": "vak", "amount": 10 } ]
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch13.km_adhiratha",
+              "value": "lied"
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 10
+            }
+          ]
         },
         {
           "id": "coin",
@@ -336,7 +638,21 @@
             "en": "(Put a silver piece by his fire.) Only the place, father. Nothing more.",
             "hi": "(उसकी आग के पास चाँदी का एक टुकड़ा रखो।) बस जगह, बाबा। और कुछ नहीं।"
           },
-          "effects": [ { "do": "set_flag", "flag": "ch13.km_adhiratha", "value": "paid" }, { "do": "add_nishka", "amount": -1 }, { "do": "add_dharma", "amount": -1 } ]
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch13.km_adhiratha",
+              "value": "paid"
+            },
+            {
+              "do": "add_nishka",
+              "amount": -1
+            },
+            {
+              "do": "add_dharma",
+              "amount": -1
+            }
+          ]
         },
         {
           "id": "truth",
@@ -345,11 +661,25 @@
             "en": "A lady who once loved your son wants to bless him before the war, father. She will not harm him. On my life.",
             "hi": "एक स्त्री, जिसने कभी आपके बेटे से प्रेम किया था, युद्ध से पहले उसे आशीर्वाद देना चाहती है, बाबा। वे उसे कोई हानि नहीं पहुँचाएँगी। मेरी जान की सौगंध।"
           },
-          "requires": { "type": "dharma_at_least", "value": 21 },
+          "requires": {
+            "type": "dharma_at_least",
+            "value": 21
+          },
           "effects": [
-            { "do": "set_flag", "flag": "ch13.km_adhiratha", "value": "truth" },
-            { "do": "set_flag", "flag": "ch13.km_told_truth", "value": true },
-            { "do": "add_dharma", "amount": 3 }
+            {
+              "do": "set_flag",
+              "flag": "ch13.km_adhiratha",
+              "value": "truth"
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch13.km_told_truth",
+              "value": true
+            },
+            {
+              "do": "add_dharma",
+              "amount": 3
+            }
           ]
         }
       ]
@@ -393,7 +723,13 @@
             "en": "(Bow, and go back up the path without looking round.)",
             "hi": "(प्रणाम करो, और बिना मुड़े रास्ते पर ऊपर लौट जाओ।)"
           },
-          "effects": [ { "do": "set_flag", "flag": "ch13.km_left", "value": "at_once" } ]
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch13.km_left",
+              "value": "at_once"
+            }
+          ]
         },
         {
           "id": "wait_top",
@@ -402,12 +738,21 @@
             "en": "I will wait at the top of the path, mother. No one will come down it.",
             "hi": "मैं रास्ते के ऊपर प्रतीक्षा करूँगी, माँ। कोई नीचे नहीं आएगा।"
           },
-          "effects": [ { "do": "set_flag", "flag": "ch13.km_left", "value": "kept_watch" }, { "do": "add_dharma", "amount": 1 } ]
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch13.km_left",
+              "value": "kept_watch"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 1
+            }
+          ]
         }
       ]
     }
   ],
-
   "medals": [
     {
       "id": "ghost",
@@ -416,28 +761,78 @@
         "en": "Walk the path to the river without a watcher's eye even half on you.",
         "hi": "किसी गुप्तचर की आधी नज़र भी पड़े बिना नदी तक का रास्ता चलो।"
       },
-      "check": { "type": "not", "of": [ { "type": "flag", "flag": "ch13.km_half_seen", "equals": true } ] }
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch13.km_half_seen",
+            "equals": true
+          }
+        ]
+      }
     },
     {
       "id": "true_word",
-      "text": { "key": "m.ch13_kuntis_message.medal.true_word", "en": "Tell old Adhiratha the truth.", "hi": "बूढ़े अधिरथ को सच बताओ।" },
-      "check": { "type": "flag", "flag": "ch13.km_told_truth", "equals": true }
+      "text": {
+        "key": "m.ch13_kuntis_message.medal.true_word",
+        "en": "Tell old Adhiratha the truth.",
+        "hi": "बूढ़े अधिरथ को सच बताओ।"
+      },
+      "check": {
+        "type": "flag",
+        "flag": "ch13.km_told_truth",
+        "equals": true
+      }
     }
   ],
-
-  "rewards": { "nishka": 4, "xp": 300, "skill_xp": { "gudha": 45, "vak": 30 }, "standing": { "kuru": 1 } },
-
+  "rewards": {
+    "nishka": 4,
+    "xp": 300,
+    "skill_xp": {
+      "gudha": 45,
+      "vak": 30
+    },
+    "standing": {
+      "kuru": 1
+    }
+  },
   "outcomes": [
     {
       "id": "truth",
-      "when": { "type": "flag", "flag": "ch13.km_told_truth", "equals": true },
-      "actions": [ { "do": "set_flag", "flag": "ch13_kuntis_message.done", "value": true }, { "do": "set_flag", "flag": "npc.adhiratha.trusts_vasanti", "value": true } ]
+      "when": {
+        "type": "flag",
+        "flag": "ch13.km_told_truth",
+        "equals": true
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch13_kuntis_message.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.adhiratha.trusts_vasanti",
+          "value": true
+        }
+      ]
     },
-    { "id": "done", "actions": [ { "do": "set_flag", "flag": "ch13_kuntis_message.done", "value": true } ] }
+    {
+      "id": "done",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch13_kuntis_message.done",
+          "value": true
+        }
+      ]
+    }
   ],
-
-  "cleanup": { "despawn_mission_entities": true, "keep": [] },
-
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
   "sources": [
     {
       "kind": "fact",
@@ -447,5 +842,20 @@
       "kind": "design",
       "note": "Vasanti carrying Kunti's question, the visit to Adhiratha, the scouting of the path and leading the veiled queen to the river are our own design: the epic says only that Kunti went to Karna. It runs alongside ch13_the_mother_at_the_river (Bhanu, the same two days seen from the bank) and ends at the top of the steps, the moment where Bhanu sees the veiled lady come down. Inserted after ch13_the_plot_in_the_hall (doc 16 item 5, hero balance)."
     }
-  ]
+  ],
+  "fail_tips": {
+    "the_spy_escaped": {
+      "en": "Run now, along the river wall.",
+      "hi": "अभी दौड़ो, नदी की दीवार के साथ।"
+    },
+    "the_spy_escaped_late": {
+      "en": "Run now, along the river wall.",
+      "hi": "अभी दौड़ो, नदी की दीवार के साथ।"
+    },
+    "seen": {
+      "en": "Use the reeds and the boats.",
+      "hi": "सरकंडों और नावों की आड़ लो।"
+    }
+  },
+  "est_minutes": 6
 }

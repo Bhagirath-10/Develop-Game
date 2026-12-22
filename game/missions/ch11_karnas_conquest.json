@@ -28,6 +28,13 @@
   "kings_men": { "allowed": true, "max_level": 1, "clear_on_start": true },
 
   "retry": { "from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission" },
+  "fail_tips": {
+    "karna_down": {
+      "key": "m.ch11_karnas_conquest.tip.karna_down",
+      "en": "Keep the chariot moving. Circle, do not stop.",
+      "hi": "रथ चलाते रहो। घेरा बनाओ, रुको मत।"
+    }
+  },
 
   "replay": { "allowed": true},
   "start_stage": "vow",
@@ -71,6 +78,7 @@
             "en": "Ask old Krita for the four best horses in the stable.",
             "hi": "बूढ़े कृत से अश्वशाला के चार सबसे अच्छे घोड़े माँगो।"
           },
+          "params": { "cut_to_m": 150 },
           "target": "npc_o_krita", "location": "loc_royal_stables", "radius_m": 3
         },
         {
@@ -106,13 +114,13 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch11_karnas_conquest.o.drive_out",
-            "en": "Drive Karna out of the west gate and down the road to the tamarisk post.",
-            "hi": "कर्ण को पश्चिमी द्वार से निकालकर झाऊ वाली चौकी तक ले चलो।"
+            "en": "Drive Karna to the tamarisk post.",
+            "hi": "कर्ण को झाऊ चौकी तक ले चलो।"
           },
           "target": "obj_war_chariot",
           "location": "loc_kj_road_tamarisk",
           "radius_m": 12,
-          "params": { "passenger": "karna", "horse_stamina": true, "fast_travel_after_km": 4 }
+          "params": { "passenger": "karna", "horse_stamina": true, "fast_travel_after_km": 4, "cut_to_m": 300 }
         },
         {
           "id": "gentle",
@@ -138,11 +146,11 @@
           "id": "drive_ford", "type": "drive_chariot",
           "hud": {
             "key": "m.ch11_karnas_conquest.o.drive_ford",
-            "en": "The chief of the ford has drawn up his men on the far bank. Drive Karna to the water's edge.",
-            "hi": "घाट के सरदार ने अपने आदमी दूसरे किनारे पर खड़े किए हैं। कर्ण को पानी के किनारे तक ले चलो।"
+            "en": "Drive Karna to the water's edge.",
+            "hi": "कर्ण को पानी के किनारे तक ले चलो।"
           },
           "target": "obj_war_chariot", "location": "loc_hindon_ford", "radius_m": 12,
-          "params": { "passenger": "karna" }
+          "params": { "passenger": "karna", "cut_to_m": 300 }
         }
       ],
       "fail": [
@@ -187,6 +195,50 @@
           }
         }
       ],
+      "next": "the_sons"
+    },
+    {
+      "id": "the_sons",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "chief_sons_1", "npc": "npc_x_ford_chief_son_tall", "model": "spearman_village", "location": "loc_reed_bed_hindon" },
+        {
+          "do": "spawn_npc",
+          "id": "chief_sons_2",
+          "npc": "npc_x_ford_chief_son_old",
+          "model": "spearman_village",
+          "location": "loc_reed_bed_hindon_east"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "chief_sons_3",
+          "npc": "npc_x_ford_chief_son_young",
+          "model": "spearman_village",
+          "location": "loc_reed_bed_hindon_west"
+        },
+        { "do": "set_npc_task", "id": "chief_sons", "task": "fight_player" },
+        { "do": "play_dialogue", "conversation": "c_sons" }
+      ],
+      "objectives": [
+        {
+          "id": "hold_sons",
+          "type": "survive",
+          "hud": {
+            "key": "m.ch11_karnas_conquest.o.hold_sons",
+            "en": "The chief's sons ride from the reeds. Keep Karna's back.",
+            "hi": "सरदार के बेटे सरकंडों से आए। कर्ण की पीठ बचाओ।"
+          },
+          "target": "npc_karna",
+          "params": { "seconds": 45 }
+        }
+      ],
+      "fail": [
+        {
+          "id": "karna_down",
+          "when": { "type": "npc_dead", "npc": "npc_karna" },
+          "reason": { "key": "m.ch11_karnas_conquest.f.karna_down", "en": "Karna fell from the chariot box.", "hi": "कर्ण रथ से गिर पड़े।" }
+        }
+      ],
       "next": "tribute"
     },
     {
@@ -222,13 +274,13 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch11_karnas_conquest.o.drive_home",
-            "en": "Drive home ahead of the tribute carts and bring Karna to the prince.",
-            "hi": "भेंट की गाड़ियों से आगे चलकर कर्ण को राजकुमार के पास वापस लाओ।"
+            "en": "Drive Karna home to the prince.",
+            "hi": "कर्ण को राजकुमार तक घर ले चलो।"
           },
           "target": "obj_war_chariot",
           "location": "loc_hastinapura_west_gate",
           "radius_m": 12,
-          "params": { "passenger": "karna", "fast_travel_after_km": 4 }
+          "params": { "passenger": "karna", "fast_travel_after_km": 4, "cut_to_m": 300 }
         },
         {
           "id": "welcome",
@@ -274,7 +326,7 @@
           "text": {
             "key": "d.ch11_karnas_conquest.c_vow.1",
             "en": "My enemies saved me from the hill people, Karna. I am alive by the mercy of the sons of Pandu. How do I sit on a throne after that?",
-            "hi": "मेरे शत्रुओं ने मुझे पहाड़ी लोगों से बचाया, कर्ण। मैं पाण्डु के पुत्रों की दया से जीवित हूँ। उसके बाद मैं सिंहासन पर कैसे बैठूँ?"
+            "hi": "मेरे शत्रुओं ने मुझे पहाड़ी लोगों से बचाया, कर्ण। मैं पांडु के पुत्रों की दया से जीवित हूँ। उसके बाद मैं सिंहासन पर कैसे बैठूँ?"
           }
         },
         {
@@ -463,6 +515,22 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_sons",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_karnas_conquest.c_sons.1",
+            "en": "Behind us, Bhanu. Turn the horses. Let them see my face.",
+            "hi": "पीछे, भानु। घोड़े मोड़ो। उन्हें मेरा मुख देखने दो।"
+          }
+        }
+      ]
     }
   ],
 
@@ -509,6 +577,10 @@
     {
       "kind": "design",
       "note": "The chief of the ford, the fight at the ford and the terms are our own design: one small scene for a campaign the epic tells in a list of kings. Bhanu drives as Karna's second driver (doc 03 chapters 11-16). Inserted after ch11_the_gandharva_grove (doc 16 item 5, hero balance). Krita is our character (roster o_krita)."
+    },
+    {
+      "kind": "design",
+      "note": "Wave 8: the ford chief's sons riding from the reeds are our invention; Karna's conquest of the quarters is the epic's (Vana Parva, ghosha-yatra aftermath)."
     }
   ]
 }

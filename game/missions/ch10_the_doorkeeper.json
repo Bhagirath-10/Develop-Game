@@ -22,6 +22,13 @@
   "player": {"start_as": "p_sainik", "outfit": "guard", "loadout": ["item_guard_staff"], "keep_loadout_after": false},
   "kings_men": {"allowed": true, "max_level": 1, "clear_on_start": true},
   "retry": {"from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission"},
+  "fail_tips": {
+    "blood_at_door": {
+      "key": "m.ch10_the_doorkeeper.tip.blood_at_door",
+      "en": "Push with the staff. Never strike to kill.",
+      "hi": "दंड से धकेलो। मारने का वार कभी नहीं।"
+    }
+  },
   "replay": { "allowed": false, "reason": "A story-critical choice that can never be skipped or undone (doc 02 B11); it is never replayed." },
   "start_stage": "the_door",
   "stages": [
@@ -114,6 +121,55 @@
           "params": {"conversation": "c_brothers"}
         }
       ],
+      "next": "the_push"
+    },
+    {
+      "id": "the_push",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "gawkers_1", "npc": "npc_x_hall_retainer_tall", "model": "s_palace_guard", "location": "loc_hastinapura_palace_gate" },
+        {
+          "do": "spawn_npc",
+          "id": "gawkers_2",
+          "npc": "npc_x_hall_retainer_old",
+          "model": "s_palace_guard",
+          "location": "loc_hastinapura_palace_gate_east"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "gawkers_3",
+          "npc": "npc_x_hall_retainer_young",
+          "model": "s_palace_guard",
+          "location": "loc_hastinapura_palace_gate_west"
+        },
+        { "do": "set_npc_task", "id": "gawkers", "task": "fight_player" },
+        { "do": "play_dialogue", "conversation": "c_push" }
+      ],
+      "objectives": [
+        {
+          "id": "hold_push",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch10_the_doorkeeper.o.hold_push",
+            "en": "Men push to see the queen staked. Hold them (3).",
+            "hi": "रानी का दाँव देखने को धक्का। रोको (3)।"
+          },
+          "target": "obj_gawkers",
+          "count": 3,
+          "params": { "nonlethal_ok": true, "count_kills_in": "gawkers_killed" }
+        }
+      ],
+      "fail": [
+        {
+          "id": "blood_at_door",
+          "when": { "type": "counter_at_least", "counter": "gawkers_killed", "value": 1 },
+          "reason": {
+            "key": "m.ch10_the_doorkeeper.f.blood_at_door",
+            "en": "Blood on the door of the hall. You are taken away.",
+            "hi": "सभा के द्वार पर ख़ून। तुम्हें ले जाया गया।"
+          }
+        }
+      ],
       "next": "the_usher"
     },
     {
@@ -196,6 +252,43 @@
           },
           "target": "npc_x_young_courier",
           "params": {"conversation": "c_runner"}
+        }
+      ],
+      "next": [{ "if": { "type": "flag", "flag": "ch10.sainik_let_courier_go", "equals": true }, "goto": "courier_chase" }, { "goto": "pass" }]
+    },
+    {
+      "id": "courier_chase",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "kanaka_men_1",
+          "npc": "npc_x_kanaka_hireling_tall",
+          "model": "townsman_rough",
+          "location": "loc_hastinapura_palace_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kanaka_men_2",
+          "npc": "npc_x_kanaka_hireling_old",
+          "model": "townsman_rough",
+          "location": "loc_hastinapura_palace_gate_east"
+        },
+        { "do": "set_npc_task", "id": "kanaka_men", "task": "fight_player" },
+        { "do": "play_dialogue", "conversation": "c_chasers" }
+      ],
+      "objectives": [
+        {
+          "id": "stop_chasers",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch10_the_doorkeeper.o.stop_chasers",
+            "en": "Kanaka's men run after the courier. Stop them (2).",
+            "hi": "कनक के आदमी हरकारे के पीछे। रोको (2)।"
+          },
+          "target": "obj_kanaka_men",
+          "count": 2,
+          "params": { "nonlethal": true, "count_kills_in": "chasers_killed" }
         }
       ],
       "next": "pass"
@@ -807,6 +900,39 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_push",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_x_hall_retainer_tall",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch10_the_doorkeeper.c_push.1",
+            "en": "Let us see! The king stakes his queen!",
+            "hi": "देखने दो! राजा रानी को दाँव पर लगाता है!"
+          }
+        },
+        {
+          "speaker": "npc_s_doorkeeper",
+          "mood": "stern",
+          "text": { "key": "d.ch10_the_doorkeeper.c_push.2", "en": "Staff across. No one passes.", "hi": "दंड आड़ा। कोई नहीं जाएगा।" }
+        }
+      ]
+    },
+    {
+      "id": "c_chasers",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_o_kanaka",
+          "mood": "angry",
+          "text": { "key": "d.ch10_the_doorkeeper.c_chasers.1", "en": "Bring that boy back!", "hi": "उस लड़के को वापस लाओ!" }
+        }
+      ]
     }
   ],
   "medals": [
@@ -823,6 +949,11 @@
       "id": "gentle",
       "text": {"key": "m.ch10_the_doorkeeper.medal.gentle", "en": "Hold the crowd without hurting anyone.", "hi": "किसी को चोट पहुँचाए बिना भीड़ को रोको।"},
       "check": {"type": "not", "of": [{"type": "counter_at_least", "counter": "townsfolk_hurt", "value": 1}]}
+    },
+    {
+      "id": "clean_staff",
+      "text": { "key": "m.ch10_the_doorkeeper.medal.clean_staff", "en": "Hold the door without a death.", "hi": "बिना मौत के द्वार थामो।" },
+      "check": { "type": "not", "of": [{ "type": "counter_at_least", "counter": "gawkers_killed", "value": 1 }] }
     }
   ],
   "rewards": {"nishka": 5, "xp": 380, "skill_xp": {"shakti": 25, "bala": 25}},
@@ -865,6 +996,10 @@
     {
       "kind": "design",
       "note": "The Sainik, the old doorkeeper, the crowd, the choice at the doorway and the young courier are our own design; the doorway choice cannot change what happens. New places: loc_sabha_hall_door and loc_dice_board_sabha (see ch10_the_eve_of_the_game). Reused: loc_sabha_hall, loc_hastinapura_palace_gate. Extras: npc_x_pratikamin (the epic's usher, s_herald; he has no roster entry), npc_x_city_woman (a_townswoman), npc_x_young_courier (s_courier)."
+    },
+    {
+      "kind": "design",
+      "note": "Wave 8: the retainers who push at the door when the queen is staked, and Kanaka's men after the courier, are our invention."
     }
   ]
 }
