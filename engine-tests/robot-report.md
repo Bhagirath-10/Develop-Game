@@ -153,17 +153,17 @@ None found.
 | ch13_the_plot_in_the_hall | story | passed | alibi | v0 passed (outcome told_gandhari) in 230 s, 8 stages — other plays: v1 passed |
 | ch13_the_two_guests_at_dwaraka | story | passed | home | v0 passed (outcome plain) in 267 s, 8 stages — other plays: v1 passed; v2 passed |
 | ch13_the_wedding_at_upaplavya | story | passed | bride | v0 passed (outcome plain) in 43 s, 4 stages — other plays: v1 passed |
-| ch14_linen_for_the_field | story | passed | tear | v0 passed (outcome plain) in 72 s, 5 stages — other plays: v1 passed; v2 passed |
-| ch14_the_eighth_day_k | story | passed | sunset | v0 passed (outcome done) in 177 s, 4 stages — other plays: v1 passed; v2 passed |
-| ch14_the_eighth_day_p | story | passed | sunset | v0 passed (outcome done) in 106 s, 5 stages — other plays: v1 passed; v2 passed |
-| ch14_the_first_morning_k | story | passed | sunset | v0 passed (outcome done) in 372 s, 7 stages — other plays: v1 passed; v2 passed |
-| ch14_the_first_morning_p | story | passed | sunset | v0 passed (outcome done) in 330 s, 7 stages — other plays: v1 passed |
-| ch14_the_grandsires_secret_k | story | passed | bed | v0 passed (outcome done) in 318 s, 5 stages — other plays: v1 passed; v2 passed |
-| ch14_the_grandsires_secret_p | story | passed | bed | v0 passed (outcome done) in 348 s, 8 stages — other plays: v1 passed; v2 passed |
-| ch14_the_healers_for_the_grandsire | story | passed | the_wounded | v0 passed (outcome done) in 88 s, 6 stages — other plays: v1 passed |
-| ch14_the_idle_chariot | story | passed | to_bhishma | v0 passed (outcome done) in 82 s, 5 stages — other plays: v1 passed |
-| ch14_the_kalinga_day | story | passed | evening | v0 passed (outcome plain) in 94 s, 7 stages — other plays: v1 passed; v2 passed |
-| ch14_the_news_at_night | story | passed | gandhari | v0 passed (outcome done) in 193 s, 5 stages — other plays: v1 passed; v2 passed |
+| ch14_linen_for_the_field | story | passed | tear | v0 passed (outcome plain) in 102 s, 6 stages — other plays: v1 passed; v2 passed |
+| ch14_the_eighth_day_k | story | passed | sunset | v0 passed (outcome done) in 227 s, 5 stages — other plays: v1 passed; v2 passed |
+| ch14_the_eighth_day_p | story | passed | sunset | v0 passed (outcome done) in 106 s, 6 stages — other plays: v1 passed; v2 passed |
+| ch14_the_first_morning_k | story | passed | sunset | v0 passed (outcome done) in 358 s, 8 stages — other plays: v1 passed; v2 passed |
+| ch14_the_first_morning_p | story | passed | sunset | v0 passed (outcome done) in 376 s, 8 stages — other plays: v1 passed |
+| ch14_the_grandsires_secret_k | story | passed | bed | v0 passed (outcome done) in 322 s, 6 stages — other plays: v1 passed; v2 passed |
+| ch14_the_grandsires_secret_p | story | passed | bed | v0 passed (outcome done) in 352 s, 9 stages — other plays: v1 passed; v2 passed |
+| ch14_the_healers_for_the_grandsire | story | passed | the_wounded | v0 passed (outcome done) in 122 s, 7 stages — other plays: v1 passed |
+| ch14_the_idle_chariot | story | passed | to_bhishma | v0 passed (outcome done) in 86 s, 6 stages — other plays: v1 passed |
+| ch14_the_kalinga_day | story | passed | evening | v0 passed (outcome plain) in 98 s, 8 stages — other plays: v1 passed; v2 passed |
+| ch14_the_news_at_night | story | passed | gandhari | v0 passed (outcome done) in 197 s, 6 stages — other plays: v1 passed; v2 passed |
 | ch15_a_draught_for_the_king | story | passed | king | v0 passed (outcome plain) in 61 s, 4 stages — other plays: v1 passed; v2 passed |
 | ch15_ashvatthama_is_dead_k | story | passed | dusk | v0 passed (outcome held) in 256 s, 7 stages — other plays: v1 passed |
 | ch15_ashvatthama_is_dead_p | story | passed | dusk | v0 passed (outcome plain) in 281 s, 5 stages — other plays: v1 passed; v2 passed |
@@ -331,12 +331,14 @@ Look at them when a mission behaves differently in the game.
 - **ch13_the_envoys_road_k**: escort escort: 'obj_sanjaya_chariot' has no walk_to task; robot led it to loc_ip_ferry (assumed it follows the player); escort reach: 'obj_sanjaya_chariot' has no walk_to task; robot led it to loc_upaplavya_gate (assumed it follows the player)
 - **ch13_the_mother_at_the_river**: follow follow_krishna: 'obj_krishna_chariot' has no walk_to task; robot led it to loc_karna_krishna_halt (assumed it follows the player)
 - **ch13_the_plot_in_the_hall**: escort lead_queen: 'npc_gandhari' has no walk_to task; robot led it to loc_sabha_women_gallery (assumed it follows the player)
-- **ch14_the_eighth_day_k**: defeat riders: count 6 is more than the 1 spawned 'npc_a_naga'; robot assumed the world sends more of them
+- **ch14_linen_for_the_field**: defeat the_door_foes: count 2 is more than the 1 spawned 'obj_cloth_thieves'; robot assumed the world sends more of them
+- **ch14_the_eighth_day_k**: defeat riders: count 6 is more than the 1 spawned 'npc_a_naga'; robot assumed the world sends more of them; defeat gap_foes: count 5 is more than the 1 spawned 'obj_naga_breakers'; robot assumed the world sends more of them
 - **ch14_the_eighth_day_p**: defeat gandhara: count 8 is more than the 1 spawned 'obj_gandhara_horse'; robot assumed the world sends more of them; escort body: 'obj_iravan_bier' has no walk_to task; robot led it to loc_vajra_slot_p (assumed it follows the player)
 - **ch14_the_first_morning_k**: defeat followers: count 10 is more than the 1 spawned 'obj_enemy_foot'; robot assumed the world sends more of them
-- **ch14_the_first_morning_p**: defeat advance: count 12 is more than the 1 spawned 'obj_enemy_foot'; robot assumed the world sends more of them; escort prince: 'obj_stretcher' has no walk_to task; robot led it to loc_vajra_slot_p (assumed it follows the player)
+- **ch14_the_first_morning_p**: defeat advance: count 12 is more than the 1 spawned 'obj_enemy_foot'; robot assumed the world sends more of them; defeat breach_foes: count 6 is more than the 1 spawned 'obj_madra_foot'; robot assumed the world sends more of them; escort prince: 'obj_stretcher' has no walk_to task; robot led it to loc_vajra_slot_p (assumed it follows the player)
+- **ch14_the_grandsires_secret_k**: defeat raiders: count 4 is more than the 1 spawned 'obj_left_raiders'; robot assumed the world sends more of them
 - **ch14_the_grandsires_secret_p**: escort lead: 'krishna' has no walk_to task; robot led it to loc_bhishma_tent_k (assumed it follows the player)
-- **ch14_the_healers_for_the_grandsire**: escort lead_surgeons: 'npc_x_arrow_surgeon' has no walk_to task; robot led it to loc_bed_of_arrows (assumed it follows the player)
+- **ch14_the_healers_for_the_grandsire**: defeat the_rush_foes: count 3 is more than the 1 spawned 'obj_desperate_wounded'; robot assumed the world sends more of them; escort lead_surgeons: 'npc_x_arrow_surgeon' has no walk_to task; robot led it to loc_bed_of_arrows (assumed it follows the player)
 - **ch14_the_idle_chariot**: defeat looters: count 2 is more than the 1 spawned 'npc_x_field_looter'; robot assumed the world sends more of them
 - **ch14_the_news_at_night**: escort escort: 'sanjaya' has no walk_to task; robot led it to loc_kings_chamber (assumed it follows the player)
 - **ch15_ashvatthama_is_dead_k**: defeat foot: count 10 is more than the 2 spawned 'npc_s_padati'; robot assumed the world sends more of them
