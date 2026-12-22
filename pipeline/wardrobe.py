@@ -965,17 +965,17 @@ def mace(rig, mat, name='mace'):
     _, h, t = O.bone_world(rig, 'DEF-spine.003'); up = (t - h).normalized()
     back = V((0, 1, 0)); back = (back - up * back.dot(up)).normalized(); right = V((-1, 0, 0)); right = (right - up * right.dot(up)).normalized()
     ax = (up * 0.80 + right * 0.60).normalized(); mid = h + up * 0.08 + back * 0.140
-    top = mid + ax * 0.44; low = mid - ax * 0.40; R = 0.098
-    out = [O.cyl(low, top, 0.017, O.mat_wood('MaceShaft', (0.07, 0.035, 0.015)), name, 12)]
+    top = mid + ax * 0.44; low = mid - ax * 0.40; R = 0.066
+    out = [O.cyl(low, top, 0.014, O.mat_wood('MaceShaft', (0.07, 0.035, 0.015)), name, 12)]
     q = V((0, 0, 1)).rotation_difference(ax)
     bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=12, radius=R, location=top); hd = bpy.context.object; hd.name = name + '_head'
     hd.scale = (1, 1, 1.15); hd.rotation_mode = 'QUATERNION'; hd.rotation_quaternion = q; hd.data.materials.append(mat); bpy.ops.object.shade_smooth(); out.append(hd)
     e1 = ax.orthogonal().normalized(); e2 = ax.cross(e1)
     for i in range(8):
         a = i / 8 * 2 * math.pi; o = (e1 * math.cos(a) + e2 * math.sin(a)) * R * 0.95
-        out.append(O.cyl(top + o - ax * R * 0.42, top + o + ax * R * 0.42, 0.012, mat, name + '_rib', 8))
-    out.append(O.cyl(top + ax * R * 1.05, top + ax * (R * 1.05 + 0.05), 0.016, mat, name + '_tip', 10))
-    out.append(O.cyl(low - ax * 0.015, low + ax * 0.02, 0.026, mat, name + '_pommel', 10))
+        out.append(O.cyl(top + o - ax * R * 0.42, top + o + ax * R * 0.42, 0.0085, mat, name + '_rib', 8))
+    out.append(O.cyl(top + ax * R * 1.05, top + ax * (R * 1.05 + 0.035), 0.011, mat, name + '_tip', 10))
+    out.append(O.cyl(low - ax * 0.015, low + ax * 0.02, 0.021, mat, name + '_pommel', 10))
     for o in out: o['ry_bone'] = 'DEF-spine.003'
     return out
 
@@ -1227,7 +1227,8 @@ def tuck_under(skirt, bands, room=0.007, reach=0.04):
             while hit is None and z > max(lo, p.z - reach):           # (over the band's edge: the edge itself)
                 hit = bvh.ray_cast(Vector((c[0], c[1], z)), d)[3]; z -= 0.004
             if hit is None or r <= hit - room: continue
-            v.co = Wi @ Vector((c[0] + d.x * (hit - room), c[1] + d.y * (hit - room), p.z)); n += 1
+            # (z is now one step under the ring that was hit: what stood over the band's edge goes down behind it)
+            v.co = Wi @ Vector((c[0] + d.x * (hit - room), c[1] + d.y * (hit - room), min(p.z, z if z < p.z - 0.006 else p.z))); n += 1
     skirt.data.update(); print('tucked under the waist band:', n, 'of', len(skirt.data.vertices))
 
 def dress(body, rig, st, sim=True, seed=3):
@@ -1337,7 +1338,7 @@ def moustache_group(body, name='cm_moustache'):
     vg = body.vertex_groups.get(name) or body.vertex_groups.new(name=name); n = 0
     for v in me.vertices:
         x, y, z = v.co; y -= dy; z -= dz; ax = abs(x); w = 0.0
-        if ax < 0.038 and 1.5385 < z < 1.548 and y < -0.134: w = 1.0
+        if ax < 0.031 and 1.5385 < z < 1.5465 - 0.0045 * max(0.0, ax - 0.012) / 0.019 and y < -0.134: w = 1.0      # thinner to the corners
         if ax < 0.030 and y > -0.136: w = 0.0
         if w: vg.add([v.index], w, 'REPLACE'); n += 1
     print(name, n)
@@ -1359,14 +1360,14 @@ def facial_hair_plan(cid, beard, years=30, style='', head_kind=''):
         elif years >= 60: opts = (('droop', 0.4), ('full', 0.4), ('trim', 0.2))
         else: opts = (('curl', 0.32), ('full', 0.28), ('trim', 0.22), ('droop', 0.18))
         k = r.choice(len(opts), p=np.array([p for _, p in opts]) / sum(p for _, p in opts)); st = opts[k][0]
-        base = dict(thin=0.012, trim=0.012, full=0.017, curl=0.020, droop=0.022)[st]
+        base = dict(thin=0.008, trim=0.0085, full=0.011, curl=0.013, droop=0.0145)[st]
         d.update(m_style=st, m_len=base * (0.85 + 0.35 * u()), m_density=(0.75 + 0.5 * u()) * (1.4 if style == 'rakshasa' else 1.0),
                  m_spread=0.85 + 0.25 * u())
     elif beard == 'full':
         age_k = 0.8 + 0.5 * min(1.0, max(0.0, (years - 25) / 40))
         d.update(normal=0.0028 * age_k * (0.6 + 0.9 * u()) * (1.5 if style == 'rakshasa' else 1.0), count=int(2800 + 1600 * u()),
                  clump=0.35 * u(), rough=0.002 + 0.004 * u() + (0.006 if style == 'rakshasa' else 0.0), down=0.6 + 0.8 * u())
-        if u() < 0.5: d.update(m_style=('full', 'curl', 'droop')[int(u() * 3)], m_len=0.016 + 0.008 * u(), m_density=0.8 + 0.4 * u(), m_spread=1.0)
+        if u() < 0.5: d.update(m_style=('full', 'curl', 'droop')[int(u() * 3)], m_len=0.011 + 0.005 * u(), m_density=0.8 + 0.4 * u(), m_spread=1.0)
     elif beard == 'stubble':
         d.update(normal=0.0012 * (0.7 + 0.6 * u()), count=int(1800 + 1400 * u()))
     elif beard == 'long':
@@ -1384,7 +1385,7 @@ def head(body, rig, kind='short', beard='full', hair_col=None, turban_col=(0.46,
     fh = facial_hair_plan(cid, beard, years, style, kind); print('facial hair', cid, fh)
     seed = int(_rng(cid, 'hair').integers(1, 2 ** 31))
     if kind in ('short', 'crown'):
-        L.add_hair(body, scalp, 'hair', count=4500, length=1.0, normal=0.020, align=(0, 0.016, -0.004), children=45, mat=hm, rough=0.004, radius=0.00013, clump=0.35, len_group=L.hair_length_group(body))
+        L.add_hair(body, scalp, 'hair', count=4500, length=1.0, normal=(0.018 if years >= 50 else 0.022 + 0.014 * _rng(cid, 'hairtop').random()), align=(0, 0.016, -0.004), children=45, mat=hm, rough=0.004, radius=0.00013, clump=0.35, len_group=L.hair_length_group(body))
     elif kind == 'turban':
         L.add_hair(body, scalp, 'hair', count=3000, length=1.0, normal=0.008, align=(0, 0.004, -0.008), children=20, mat=hm, rough=0.004, radius=0.00014)
     elif kind == 'jata':

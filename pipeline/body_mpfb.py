@@ -80,7 +80,11 @@ def macros(p):
              weight=min(1.0, max(0.0, 0.42 + 0.45 * p['mass'] + dw)),
              height=min(1.0, max(0.0, 0.5 + (p['height'] - h_ref) / 120.0)),
              proportions=prop, cupsize=0.5, firmness=0.5 if p['age'] < 0.3 else 0.35)
-    m['race'] = {'caucasian': 0.55, 'african': 0.30, 'asian': 0.15}
+    # the peoples of the north, the hills, the south and the forest: the mix goes a little one way or the other
+    import hashlib
+    d = np.random.default_rng(int(hashlib.md5(('people:' + p['id']).encode()).hexdigest()[:12], 16)).uniform(-1, 1, 2)
+    af, si = 0.30 + 0.16 * float(d[0]), 0.15 + 0.12 * float(d[1])
+    m['race'] = {'caucasian': round(1 - af - si, 3), 'african': round(af, 3), 'asian': round(si, 3)}
     return m
 
 # ---------------------------------------------------------------- face
@@ -101,6 +105,16 @@ FACE_AXES = [
     ('eyebrows', 'eyebrows-angle', 'down', 'up', 0.4), ('ears', '%s-ear-scale', 'decr', 'incr', 0.4),
     ('head', 'head-scale-horiz', 'decr', 'incr', 0.3),
 ]
+# what tells one man from the next across a street: the profile, the jaw, the brow, how full the face is (own seed)
+FACE_MORE = [
+    ('nose', 'nose-curve', 'concave', 'convex', 0.6), ('nose', 'nose-scale-depth', 'decr', 'incr', 0.6), ('nose', 'nose-point', 'down', 'up', 0.5),
+    ('nose', 'nose-width2', 'decr', 'incr', 0.6), ('chin', 'chin-jaw-drop', 'decr', 'incr', 0.5), ('chin', 'chin-prognathism', 'decr', 'incr', 0.35),
+    ('eyebrows', 'eyebrows-trans', 'backward', 'forward', 0.5), ('eyebrows', 'eyebrows-trans', 'down', 'up', 0.4), ('eyes', '%s-eye-trans', 'in', 'out', 0.45),
+    ('eyes', '%s-eye-corner1', 'down', 'up', 0.45), ('cheek', '%s-cheek-trans', 'down', 'up', 0.5), ('cheek', '%s-cheek-inner', 'decr', 'incr', 0.5),
+    ('head', 'head-fat', 'decr', 'incr', 0.55), ('head', 'head-scale-vert', 'decr', 'incr', 0.35), ('forehead', 'forehead-nubian', 'decr', 'incr', 0.45),
+    ('mouth', 'mouth-trans', 'down', 'up', 0.35), ('mouth', 'mouth-scale-vert', 'decr', 'incr', 0.45),
+]
+FACE_GAIN = 1.45                             # (at the old strength, under a moustache and a turban, all the men were brothers)
 HEAD_SHAPES = ('head-oval', 'head-round', 'head-square', 'head-rectangular', 'head-diamond', 'head-triangular', 'head-invertedtriangular')
 
 def face_targets(p):
@@ -118,13 +132,18 @@ def face_targets(p):
     asym = os.environ.get('FACE_ASYM', '1') == '1'
     for folder, name, neg, pos, mx in FACE_AXES:
         base = name.replace('%s-', '')
-        v = float(np.clip(rng.normal(lean.get(base, 0.0), 0.6), -1.0, 1.0)) * mx
+        v = float(np.clip(rng.normal(lean.get(base, 0.0), 0.6), -1.0, 1.0)) * mx * (FACE_GAIN if p.get('years', 30) >= 15 else 1.0)
         if abs(v) < 0.04: continue
         end = pos if v > 0 else neg
         for side in (('l', 'r') if '%s' in name else (None,)):
             nm = (name % side) if side else name
             k = float(np.clip(1.0 + ra.normal(0, 0.18), 0.6, 1.4)) if (side and asym) else 1.0
             out.append(('%s/%s-%s.target.gz' % (folder, nm, end), round(min(1.0, abs(v) * k), 3)))
+    rm = np.random.default_rng(int(hashlib.md5(('face2:' + p['id']).encode()).hexdigest()[:12], 16))
+    for folder, name, neg, pos, mx in (FACE_MORE if p.get('years', 30) >= 15 else ()):
+        v = float(np.clip(rm.normal(0, 0.62), -1.0, 1.0)) * mx * (0.75 if fem else 1.0)
+        for side in (('l', 'r') if '%s' in name else (None,)):
+            if abs(v) >= 0.04: out.append(('%s/%s-%s.target.gz' % (folder, (name % side) if side else name, pos if v > 0 else neg), round(abs(v), 3)))
     if asym:
         sd = 'l' if ra.random() < 0.5 else 'r'
         out.append(('eyes/%s-eye-trans-up.target.gz' % sd, round(float(ra.uniform(0.08, 0.18)), 3)))
@@ -133,7 +152,7 @@ def face_targets(p):
     if fem:          # women are always dressed: a flat nipple keeps the blouse front smooth, as real cloth falls
         out += [('breast/nipple-point-decr.target.gz', 1.0), ('breast/nipple-size-decr.target.gz', 1.0)]
     shape = HEAD_SHAPES[int(rng.integers(len(HEAD_SHAPES)))]
-    out.append(('head/%s.target.gz' % shape, round(float(rng.uniform(0.2, 0.55)), 3)))
+    out.append(('head/%s.target.gz' % shape, round(float(rng.uniform(0.35, 0.8)), 3)))
     merged = {}                                          # one weight per target (the asymmetry may add to one already there)
     for rel, w in out: merged[rel] = round(min(1.0, merged.get(rel, 0.0) + w), 3)
     return list(merged.items())
@@ -326,7 +345,7 @@ def make_body(p):
                          seed=int(hashlib.md5(('skin:' + p['id']).encode()).hexdigest()[:8], 16))
     else: L.tune_skin_mpfb(body, p['skin'])
     L.fix_eyes_mpfb()
-    L.scalp_group_mpfb(body, rig, 'hair_Caucasian')
+    L.scalp_group_mpfb(body, rig, 'hair_Caucasian', cid=p['id'], years=p.get('years', 30.0), female=p['female'])
     L.eyebrows(body, color=p.get('hair_col'), thin=0.75 if p['female'] else 1.0, rig=rig, female=p['female'],
                grey=min(0.85, p.get('grey', 0.0) ** 1.5 * 0.9), seed=int(hashlib.md5(('brow:' + p['id']).encode()).hexdigest()[:8], 16) % 100000)
     if p['female'] and p['head'] == 'own':

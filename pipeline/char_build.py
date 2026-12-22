@@ -576,7 +576,13 @@ def _skin_to_rig(objs, body, rig):
         V = np.array([v.co[:] for v in ob.data.vertices]); P = V @ Mo[:3, :3].T + Mo[:3, 3]
         cloth = ob.name.split('.')[0].startswith(SKIN_CLOTH + ('hair_long', 'hair_wild', 'hair_jata'))
         near = np.array([(kd2 if cloth else kd).find(p)[1] for p in P])
-        if cloth: Wv = W[near]
+        if cloth:
+            Wv = W[near]
+            if ob.get('ry_smooth') and len(ob.data.edges):                # a loose cloth: its own even weights, not each point its nearest skin's
+                E_ = np.array([e.vertices[:] for e in ob.data.edges]); cnt = np.bincount(E_.ravel(), minlength=len(V))[:, None].astype(np.float32)
+                for _ in range(int(ob['ry_smooth'])):
+                    S_ = np.zeros_like(Wv); np.add.at(S_, E_[:, 0], Wv[E_[:, 1]]); np.add.at(S_, E_[:, 1], Wv[E_[:, 0]]); Wv = 0.5 * Wv + 0.5 * S_ / np.maximum(cnt, 1)
+                Wv = Wv / np.maximum(Wv.sum(1, keepdims=True), 1e-6)
         else:
             j = int(np.argmax(W[near].sum(0)))
             if ob.get('ry_bone') in [g.name for g in defs]: j = [g.name for g in defs].index(ob['ry_bone'])   # hair: the head
