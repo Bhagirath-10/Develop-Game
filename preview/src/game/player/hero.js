@@ -221,7 +221,7 @@ export class HeroControl {
     // a thing to pick up or a person to meet: the nearer one, the one he faces first (a stone at his side does not
     // take the button from the person he turned to)
     const thing = !this.carry.held ? this.carry.nearest() : null, person = this.social.nearest();
-    if (thing && person) return this.faceScore(person.pos(_a)) < this.faceScore(thing.pos) + 0.3 ? 'talk' : 'pick_up';
+    if (thing && person) return this.faceScore(person.pos(_a)) < this.faceScore(thing.pos) + 0.8 ? 'talk' : 'pick_up';
     if (thing) return 'pick_up';
     if (person) return 'talk';
     if (g && g.travelNow()) return 'mission';          // far from the next story mission: Travel (game.js interact), before the gestures
