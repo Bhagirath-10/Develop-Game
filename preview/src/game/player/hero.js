@@ -97,7 +97,7 @@ export class HeroControl {
   hurt(n) {
     if (this.game) this.origHurt(n); else this.localHp = Math.max(0, this.localHp - n);
     this.ui.flash();
-    if (this.hp() <= 0) { this.say('hero_down', 2.5); this.melee.flinch = 1.2; setTimeout(() => this.heal(30), 1500); }
+    if (this.hp() <= 0 && !this.game) { this.say('hero_down', 2.5); this.melee.flinch = 1.2; setTimeout(() => this.heal(30), 1500); }
   }
   sound(kind, pos) {
     const p = pos || this.state.pos.clone().add(V(0, 1.2, 0));
