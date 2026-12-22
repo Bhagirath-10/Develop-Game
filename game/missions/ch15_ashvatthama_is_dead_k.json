@@ -170,6 +170,8 @@
           "location": "loc_field_middle",
           "radius_m": 15,
           "params": {
+            "left_m": 40,
+            "left_counter": "drona_left",
             "seconds": 120
           }
         },
@@ -1057,19 +1059,10 @@
       "id": "wheel",
       "text": {
         "key": "m.ch15_ashvatthama_is_dead_k.medal.wheel",
-        "en": "The teacher's chariot takes no damage at dawn.",
-        "hi": "भोर में आचार्य के रथ को कोई क्षति न हो।"
+        "en": "Never leave the teacher's chariot at dawn.",
+        "hi": "भोर में आचार्य का रथ कभी न छोड़ो।"
       },
-      "check": {
-        "type": "not",
-        "of": [
-          {
-            "type": "counter_at_least",
-            "counter": "drona_chariot_hits",
-            "value": 1
-          }
-        ]
-      }
+      "check": {"type": "not", "of": [{"type": "counter_at_least", "counter": "drona_left", "value": 1}]}
     },
     {
       "id": "driver",

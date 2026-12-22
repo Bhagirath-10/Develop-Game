@@ -596,8 +596,8 @@
       "id": "sound_horses",
       "text": {
         "key": "m.ch13_prep_fresh_horses.medal.sound_horses",
-        "en": "Pick nine sound horses with no lame one among them.",
-        "hi": "नौ स्वस्थ घोड़े चुनो, उनमें एक भी लंगड़ा न हो।"
+        "en": "Look at every horse: pick no lame one.",
+        "hi": "हर घोड़े को देखो: कोई लंगड़ा न चुनो।"
       },
       "check": {
         "type": "not",

@@ -403,6 +403,7 @@
           },
           "target": "obj_ferry_ropes",
           "params": {
+            "left_m": 25,
             "seconds": 90,
             "cut_counter": "ropes_cut"
           }
