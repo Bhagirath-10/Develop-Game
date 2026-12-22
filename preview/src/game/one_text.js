@@ -5,7 +5,8 @@
 //   - before the first free roam (the opening battle, the first mission) nothing of it is shown: it waits;
 //   - first the horse alone (opening.js): the "Next" line hides, the next mission's card comes 20 s after the town opened;
 //   - a meter the player does not know yet (Dharma, respect, level, Kirti) is explained the first time it matters, one
-//     per mission; the lines of the others wait for their turn, always with the newest number (flags hint.meter_*);
+//     per mission (flags hint.meter_*); the line itself never waits for that: it comes without the explanation, and the
+//     next one explains;
 //   - nothing is dropped but "someone nearby needs help" (its blip stands on the map; after 20 s he is far away),
 //     and the least important line when more than 14 wait.
 // Inside later missions the feed is as it was.  The older tests (no title screen) play on undisturbed: ?next=1 turns it on.
@@ -72,15 +73,15 @@ export class OneText {
     const x = this.ready().sort((a, b) => PRIO[b.k] - PRIO[a.k] || a.n - b.n)[0]; if (!x) return;
     this.q = this.q.filter((y) => y !== x); this.gap = 0; this.show(x);
   }
-  // what may be shown now (a meter not known yet waits for its turn, the next mission's card for a while of freedom)
+  // what may be shown now (the next mission's card waits for a while of freedom)
   ready() {
     const o = this.g.opening;
-    return this.q.filter((x) => (x.k !== 'teaser' || (this.sinceTown >= TEASER_S && !(o && o.step === 'town'))) && (this.knows(x.meter) || this.mayTeach()));
+    return this.q.filter((x) => x.k !== 'teaser' || (this.sinceTown >= TEASER_S && !(o && o.step === 'town')));
   }
   show(x) {
-    const g = this.g; this.log.push(x.k + (this.knows(x.meter) ? '' : '!')); if (this.log.length > 40) this.log.shift();
+    const g = this.g; const teach = !this.knows(x.meter) && this.mayTeach(); this.log.push(x.k + (teach ? '!' : '')); if (this.log.length > 40) this.log.shift();
     if (x.k === 'teaser') { this.card(x.info); return; }
-    if (this.knows(x.meter)) { this.line(x.html, x.kind, x.secs, x.key); return; }
+    if (!teach) { this.line(x.html, x.kind, x.secs, x.key); return; }
     g.flags.set('hint.meter_' + x.meter, true); g.flags.set('hint.meter_at', this.passed());
     this.line(`${x.html}<span class="ot-why">${(W[g.hud.lang] || W.en)[x.meter]}</span>`, x.kind, LESSON_S, x.key);
   }
