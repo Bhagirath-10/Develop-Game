@@ -352,8 +352,9 @@ export class Mount {
   seat() {
     if (this.riding && this.horse) {
       const x = this.horse, Hh = x.H.height;
-      // the hips on the horse's back (the body's origin is at the feet, the hips about 0.53 of the height above them)
-      const p = x.pos.clone().add(V(0, Hh * (this.h.seatK ?? 0.6) - this.h.hero.rig.height * 0.53, 0)).addScaledVector(V(Math.sin(x.yaw), 0, Math.cos(x.yaw)), -0.12);
+      // the hips on the horse's back (the body's origin is at the feet, the hips about 0.53 of the height above them;
+      // 6 cm up: he sat in the back, and his cloth hung through the belly)
+      const p = x.pos.clone().add(V(0, Hh * (this.h.seatK ?? 0.6) - this.h.hero.rig.height * 0.53 + 0.06, 0)).addScaledVector(V(Math.sin(x.yaw), 0, Math.cos(x.yaw)), -0.12);
       if (this.transit) { const k = this.transit.t / this.transit.dur; p.lerpVectors(this.transit.from, p, k * k * (3 - 2 * k)); }
       p.y += x.speed > 2.5 ? Math.abs(Math.sin(performance.now() / (this.gait >= 4 ? 95 : 160))) * 0.05 : 0;
       return { pos: p, yaw: x.yaw, pose: 'ride' };

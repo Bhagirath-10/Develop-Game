@@ -48,7 +48,7 @@ const PARTS = (process.env.SOLID_PARTS || ALL.join(',')).split(',');
 const SAMPLE = ['ch01_school_of_arms', 'ch02_race_for_anga', 'ch02_crowd_guard', 'ch03_karnas_charge', 'ch04_escort_to_varanavata', 'ch05_the_bow_contest', 'ch06_picket_at_the_fire', 'ch07_the_freed_kings', 'ch08_the_tribute_column',
   'ch09_gates_of_the_rajasuya', 'ch10_the_doorkeeper', 'ch11_karnas_conquest', 'ch12_the_cattle_raid', 'ch13', 'ch14', 'ch15_the_horse_lines_at_night', 'ch16', 'ch17_the_guest_by_night', 'ch18',
   // and the ones whose pictures showed bodies in bodies, in wheels, in the ground (docs: the picture review)
-  'ch08_the_elephant_king', 'side_act_chariot_race', 'side_act_wrestling_bout', 'side_re_deserter',
+  'ch08_the_elephant_king', 'side_act_chariot_race', 'side_act_wrestling_bout', 'side_re_deserter', 'side_re_stuck_wheel', 'side_tale_banyan_vow',
   // companions close behind the hero, foes brought near on the open field
   'ch03_march_of_the_levy', 'ch03_the_second_assault', 'ch06_race_of_the_new_city'];
 const TAG = FIX ? 'after' : 'before';
@@ -274,6 +274,13 @@ async function partTown() {
   await run(1.5); await E(() => { window.S.pr.on = true; });
   await walkAt(4);
   await shot('town_wall', 'walking along a wall');
+  // an animal of the town and he on one spot (a cow stood through him in the market): he is put on it, then stands, then walks into it
+  const beast = await E(() => { const S = window.S, { c, V } = S; const an = c.world.animals; let best = null, bd = 1e9; if (an && an.live) for (const a of an.live.values()) { if (!a.o.visible) continue; const d = a.o.position.distanceTo(c.state.pos); if (d < bd) { bd = d; best = a; } }
+    if (!best) return null; const p = best.o.position.clone(); S.hero(p.clone().add(V(0.15, 0, 0.1))); S.beast = best; return { id: best.id, d: Math.round(bd) }; });
+  if (beast) { await run(3);
+    await E(() => { const S = window.S, { c, V } = S; const p = S.beast.o.position; const from = p.clone().add(V(2.5, 0, 0)); S.hero(from); c.state.yaw = c.state.camYaw = Math.atan2(p.x - from.x, p.z - from.z); });
+    await walkAt(3); await shot('town_beast', 'the hero walks into an animal of the town'); }
+  report.beast = beast;
   const r = await probe.stop(); keep('town', r); console.log('  town', JSON.stringify(brief(r)));
   check('town: no body in a body, a wall, a tree or a prop', bodyFaults(r) === 0, brief(r));
   await P.ctx.close();
