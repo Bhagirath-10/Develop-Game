@@ -278,14 +278,6 @@
       ],
       "objectives": [
         {
-          "id": "reach_bend",
-          "type": "drive_chariot",
-          "hud": { "key": "m.ch03h.o.bend", "en": "Drive on to the road bend", "hi": "सड़क के मोड़ तक चलो" },
-          "target": "obj_bhanu_chariot",
-          "location": "loc_doab_road_bend",
-          "radius_m": 20
-        },
-        {
           "id": "clear_block",
           "type": "defeat",
           "hud": { "key": "m.ch03h.o.block", "en": "Shakuni's riders block the road! Clear it (2)", "hi": "शकुनि के सवारों ने रास्ता रोका! हटाओ (2)" },
