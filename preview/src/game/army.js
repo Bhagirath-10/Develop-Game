@@ -309,9 +309,28 @@ export class Army {
       s.fallT = (s.fallT || 0) + dt * rate;
       while (s.fallT >= 1) { s.fallT -= 1; this.fall(s); }
     }
+    this.reground();
     this.updateVolleys(dt, hero);
     this.sound(FIGHTING.has(st) || st === 'rout');
     this.drawBar();
+  }
+  // feet on the ground where the blocks have walked to (the land rolls: a block moved as one would float or sink):
+  // a slice of the figures a frame gets the ground's height under where it stands now (one upload range a frame)
+  reground() {
+    const kinds = ['foot', 'chariot', 'horse', 'elephant', 'banner'].filter((k) => this.meshes[k]); if (!kinds.length) return;
+    const per = RQ.phone ? 70 : 180;
+    this.rg = this.rg || { k: 0, i: 0 };
+    const m = this.meshes[kinds[this.rg.k % kinds.length]];
+    const n = m.count, i0 = this.rg.i, i1 = Math.min(n, i0 + per);
+    const arr = m.instanceMatrix.array, A = m.geometry.attributes.aA.array, B = m.geometry.attributes.aB.array, p = V();
+    for (let i = i0; i < i1; i++) {
+      if (B[i * 4] > 0.5) continue;                                  // the fallen keep the ground they fell on
+      const off = this.sides[A[i * 4 + 1] > 0.5 ? 1 : 0].off;
+      p.set(arr[i * 16 + 12] + off.x, 0, arr[i * 16 + 14] + off.z);
+      const h = this.g.ground(p); if (h !== null) arr[i * 16 + 13] = h;
+    }
+    m.instanceMatrix.addUpdateRange(i0 * 16, (i1 - i0) * 16); m.instanceMatrix.needsUpdate = true;
+    if (i1 >= n) { this.rg.i = 0; this.rg.k++; } else this.rg.i = i1;
   }
   // one of the front ranks of side s falls where he stands now (his matrix laid down, no longer moved by the side)
   fall(s) {
