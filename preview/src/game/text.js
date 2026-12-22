@@ -10,7 +10,7 @@ export const UI = {
     cont: 'Continue', chapter: 'Chapter', start_prompt: 'to start', press: 'Press', talk: 'Talk', place: 'Place',
     pick: 'Pick up', medals: 'Medals', rewards: 'Rewards', nishka: 'Nishka', xp: 'XP', skill_xp: 'Skills', standing: 'Respect',
     items: 'Items', unlocked: 'Unlocked', outcome: 'Outcome', time: 'Time', checkpoint: 'Checkpoint', carrying: 'Carrying',
-    arrows: 'Arrows', hits: 'Hits', aim_help: 'Right mouse: aim · Left: draw, let go',
+    arrows: 'Arrows', hits: 'Hits', aim_help: 'Right mouse: aim · Left: shoot',
     aim_touch: 'Hold Draw, let go', next_line: 'Enter: next · Space: skip', next_line_touch: 'Tap: next', tap: 'TAP', too_far: '(Too far. Go closer.)',
     seen: 'Seen!', noticing: 'sees you', drop: 'G: drop', you: 'You', lang: 'हिं', target: 'Target',
     m: 'm', lost_items: 'Dropped', hit: 'Hit!', miss: 'Miss', wrong_target: 'Wrong target', checkpoint_saved: 'Checkpoint',

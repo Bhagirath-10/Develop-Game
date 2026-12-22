@@ -90,7 +90,7 @@ export const EW = {
     },
     gift_toast: 'A gift: {what}', money_word: '{n} krishnala of gold',
     ambush_toast: 'Ambush! You were warned.', ambush_mark: 'Ambush: near the {place}', ambush_bark: ['There he is! Take him!', 'For the one you wronged!'], ambush_done: 'The ambush is beaten.',
-    rumour_mark: 'Rumour: {place}', rumour_found: 'You found what the rumour told of.',
+    rumour_mark: 'Rumour: {place}', rumour_found: 'You found the rumour\'s place.',
     because_head: 'Because you…', deeds_head: 'Deeds remembered', deeds_none: 'Nothing the town talks of yet.',
     because: {
       side_pandava: 'Because you went into exile with the sons of Pandu.', side_kaurava: 'Because you stayed with the Kuru court.',
@@ -174,7 +174,7 @@ export const EW = {
     },
     gift_toast: 'एक उपहार: {what}', money_word: '{n} कृष्णल सोना',
     ambush_toast: 'घात! तुम्हें चेताया गया था।', ambush_mark: 'घात: {place} के पास', ambush_bark: ['वह रहा! पकड़ो उसे!', 'जिसके साथ तुमने अन्याय किया, उसके लिए!'], ambush_done: 'घात विफल हुई।',
-    rumour_mark: 'अफ़वाह: {place}', rumour_found: 'अफ़वाह जिसकी बात करती थी, वह तुमने पा लिया।',
+    rumour_mark: 'अफ़वाह: {place}', rumour_found: 'अफ़वाह का भेद मिल गया।',
     because_head: 'क्योंकि तुमने…', deeds_head: 'याद रखे गए कर्म', deeds_none: 'अभी नगर में तुम्हारी कोई चर्चा नहीं।',
     because: {
       side_pandava: 'क्योंकि तुम पांडु-पुत्रों के साथ वनवास गए।', side_kaurava: 'क्योंकि तुम कुरु-सभा के साथ रहे।',

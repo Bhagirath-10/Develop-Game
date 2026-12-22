@@ -8,7 +8,7 @@
 export const PW = {
   en: {
     patra: 'Patra', patra_long: 'Patra · messages', tab_msgs: 'Messages', tab_contacts: 'Friends', tab_tasks: 'Tasks',
-    runner_brings: 'Message from {who}', no_msgs: 'No messages yet.',
+    runner_brings: 'News from {who}', no_msgs: 'No messages yet.',
     new: 'new', from: 'From', chapter: 'Chapter', back: 'Back', close: 'Close', mark_place: 'Mark it', waymark_set: 'Marked: {place}',
     help_kb: 'B or Esc: close · Q / E: tabs · ↑ ↓: choose · Enter: open · Backspace: back', help_pad: 'Back or B: close · LB / RB: tabs · A: open', help_touch: 'Tap to read',
     // contacts (a doota, a messenger, carries the word)
@@ -19,7 +19,7 @@ export const PW = {
     c_no_mount: 'Not while riding',
     meet_sent: '{friend} will meet you', meet_waiting: '{friend}: {place}', meet_soon: 'soon', meet_there: 'waiting now',
     meet_arrived: '{friend} is here', meet_gone: '{friend} went home', place_here: 'here', place_mark: 'your mark',
-    meet_line_kshema: '“You called, I came. Here, eat.”', meet_line_nila: '“I came by the river path. Eat this.”',
+    meet_line_kshema: '“I came. Here, eat.”', meet_line_nila: '“I came. Eat this.”',
     friend_says: '{friend} sends word', help_mission: '“Keep to the work: {obj}.”', help_next: '“Next: {title}. Find the gold {letter}.”',
     help_side: '“For coin: {title}.”', help_none: '“Walk the town. Someone needs help.”', help_low: '“You look hurt. Eat something.”',
     help_heat: '“Guards want you. Keep off the main roads.”',
@@ -27,11 +27,11 @@ export const PW = {
     t_mission: 'Mission', t_none: 'No mission now.', t_next: 'Next', t_side: 'Side work', t_way: 'Mark', t_meet: 'Meeting',
     t_way_none: 'No mark. Set one on the map.', t_clear: 'Remove', t_mark: 'Mark', t_away: 'away',
     // who sends the letters
-    n_shanku: 'Shanku, armoury master', n_drona: 'Drona', n_nishada: 'A Nishada runner', n_kshema: 'Kshema', n_mother: 'Your mother', n_adhiratha: 'Adhiratha',
-    n_krita: 'Krita, keeper of the dice', n_karna: 'Karna', n_arena: 'Master of the arena', n_bhadra: 'Bhadra, captain of the levy', n_kripa: 'Kripa',
-    n_pilgrim: 'A pilgrim', n_sumukha: 'Sumukha, Vidura\'s steward', n_vidura: 'Vidura', n_physician: 'Bhishak the healer', n_herald: 'A herald of Panchala',
-    n_nila: 'Nila', n_paktha: 'Paktha the horse trader', n_priest: 'An old priest of the river steps', n_cowherd: 'A cowherd of Matsya', n_sanjaya: 'Sanjaya',
-    n_palace: 'The palace chamberlain', n_horse: 'Your horse', n_chariot: 'Your charioteer',
+    n_shanku: 'Shanku the armourer', n_drona: 'Drona', n_nishada: 'A Nishada runner', n_kshema: 'Kshema', n_mother: 'Your mother', n_adhiratha: 'Adhiratha',
+    n_krita: 'Krita of the dice', n_karna: 'Karna', n_arena: 'Master of the arena', n_bhadra: 'Captain Bhadra', n_kripa: 'Kripa',
+    n_pilgrim: 'A pilgrim', n_sumukha: 'Sumukha the steward', n_vidura: 'Vidura', n_physician: 'Bhishak the healer', n_herald: 'A herald of Panchala',
+    n_nila: 'Nila', n_paktha: 'Paktha the trader', n_priest: 'An old river priest', n_cowherd: 'A cowherd of Matsya', n_sanjaya: 'Sanjaya',
+    n_palace: 'The chamberlain', n_horse: 'Your horse', n_chariot: 'Your charioteer',
   },
   hi: {
     patra: 'पत्र', patra_long: 'पत्र · संदेश', tab_msgs: 'संदेश', tab_contacts: 'परिचित', tab_tasks: 'काम',
@@ -43,8 +43,8 @@ export const PW = {
     c_help: '{friend} से पूछो', c_help_sub: 'सलाह लो',
     c_meet: '{friend} से मिलो', c_meet_here: 'यहीं, जल्दी', c_meet_way: 'चिह्न पर, जल्दी',
     c_no_mount: 'सवारी में नहीं',
-    meet_sent: '{friend} मिलने आएगा', meet_waiting: '{friend}: {place}', meet_soon: 'जल्दी', meet_there: 'प्रतीक्षा में',
-    meet_arrived: '{friend} आ गया', meet_gone: '{friend} घर गया', place_here: 'यहाँ', place_mark: 'तुम्हारा चिह्न',
+    meet_sent: '{friend} से भेंट होगी', meet_waiting: '{friend}: {place}', meet_soon: 'जल्दी', meet_there: 'प्रतीक्षा में',
+    meet_arrived: '{friend} यहाँ है', meet_gone: '{friend} अब यहाँ नहीं', place_here: 'यहाँ', place_mark: 'तुम्हारा चिह्न',
     meet_line_kshema: '“तुमने बुलाया, मैं आया। लो, खाओ।”', meet_line_nila: '“मैं नदी के रास्ते आई। यह खाओ।”',
     friend_says: '{friend} का संदेश', help_mission: '“काम पर ध्यान दो: {obj}।”', help_next: '“अगला: {title}। सुनहरा {letter} ढूँढो।”',
     help_side: '“कमाई के लिए: {title}।”', help_none: '“नगर में घूमो। किसी को सहायता चाहिए।”', help_low: '“तुम घायल लगते हो। कुछ खाओ।”',
