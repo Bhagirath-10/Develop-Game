@@ -67,7 +67,7 @@ export class Feet {
   // ---------------------------------------------------------------- one step toward p; stop: metres before it
   go(p, speed, dt, stop) {
     const g = this.g, s = g.state, h = g.heroF0(), c = this.corner(p, dt), x = s.pos.x, z = s.pos.z; const len = d2(h, c), last = c === p;
-    if (len > 1e-3) { const dir = V((c.x - h.x) / len, 0, (c.z - h.z) / len); if (this.seat) this.ride(dir, last ? Math.max(0, len - stop) : len, speed, dt); else this.foot(dir, Math.min(last ? len - stop : len, speed * dt), speed); }
+    if (len > 1e-3) { const dir = V((c.x - h.x) / len, 0, (c.z - h.z) / len); if (this.seat) this.ride(dir, last ? Math.max(0, len - stop) : len, speed, dt); else this.foot(dir, Math.min(last ? Math.max(0, len - stop) + 0.02 : len, speed * dt), speed); }
     // no headway for 5 s: the way again, then a few steps to a side; what held him is counted
     const S = this.stuck || (this.stuck = { x, z, t: 0, k: 0 }); if (Math.hypot(s.pos.x - S.x, s.pos.z - S.z) > 1) { this.stuck = null; return; }
     S.t += dt; if (S.t > 5) { S.t = 0; S.k++; if (this.way) this.way.again = true; this.way && (this.way.look = 0); const by = s.blocked || 'nothing'; this.blocked[by] = (this.blocked[by] || 0) + 1; this.side = { t: 1.2, a: (S.k % 2 ? 1 : -1) * (1.2 + 0.4 * (S.k % 3)) }; }
