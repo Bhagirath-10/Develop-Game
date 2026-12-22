@@ -75,7 +75,7 @@ renderer.setSize(window.innerWidth, window.innerHeight, false);
 const tierPick = pickTier(renderer, P);
 tierPick.autoTier = tierPick.tier;
 // what the models are loaded as (src/render/quality.js RQ): the phone's lighter versions when it starts on the phone tier
-RQ.phone = tierPick.tier === 'phone'; RQ.aniso = RQ.phone ? 2 : 8;
+RQ.phone = tierPick.tier === 'phone'; RQ.light = RQ.phone || tierPick.tier === 'low'; RQ.aniso = RQ.phone ? 2 : 8;
 // the phone tier's step (quality.js PHONE_STEPS): its low step for a weak GPU, by the GPU's name
 const stepPick = RQ.phone ? gpuStep(tierPick.gpu, P) : { step: 0, why: '' };
 RQ.low = stepPick.step >= 1; RQ.lite = stepPick.step === 2;
@@ -92,7 +92,7 @@ const T0 = RQ.phone ? phoneTier(stepPick.step) : TIERS[tierPick.tier];
 const thermal = new Thermal({ floor: RQ.phone ? stepPick.step : 0, maxStep: MAX_STEP });
 // the Graphics setting (Settings > Display): auto | high | balanced | battery (setQualityMode below)
 let qmode = 'auto';
-const OPT = { shadows: !NO_SHADOWS, nearTrees: T0.nearTrees, nearProps: T0.nearProps, nearAnimals: T0.nearAnimals, propsLod0: RQ.phone ? 14 : undefined };
+const OPT = { shadows: !NO_SHADOWS, nearTrees: T0.nearTrees, nearProps: T0.nearProps, nearAnimals: T0.nearAnimals, propsLod0: RQ.light ? 14 : undefined };
 
 const scene = new THREE.Scene();
 const LAND = P.get('land') !== '0';         // the land round the built tiles (src/land); ?land=0: the old flat plain
@@ -114,7 +114,7 @@ function setQuality(name) {
   looks.dynScale = 1; dynres.scale = 1; dynres.reset();
   looks.setTier(name);
   dynres.min = looks.T.minScale || 0.72;
-  setCrowdPhone(!!looks.T.phone);
+  setCrowdPhone(!!looks.T.phone || looks.tier === 'low', looks.T.crowdShadows);
   applyCounts(looks.T);
   governor.reset(); stepWatch.reset(); fitCamera();
   return looks.tier;
@@ -134,7 +134,7 @@ function applyCounts(T) {
   OPT.nearTrees = T.nearTrees; OPT.nearProps = T.nearProps; OPT.nearAnimals = T.nearAnimals;
   setCrowdStep(T.phone ? T.crowd : null);
 }
-setCrowdPhone(!!looks.T.phone); setCrowdStep(looks.T.crowd);
+setCrowdPhone(!!looks.T.phone || looks.tier === 'low', looks.T.crowdShadows); setCrowdStep(looks.T.crowd);
 // The phone tier's low step in play (quality.js PHONE_STEPS), without making every shader again: no sun shadow map,
 // a shorter view, a plainer ground, less grass, fewer real trees and props round the hero, people animated less often,
 // a lower floor for the dynamic resolution.  Kept for the rest of the run (also when the tier changes).

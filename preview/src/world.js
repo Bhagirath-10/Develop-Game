@@ -79,7 +79,7 @@ function treeGeometries(model, seed, low = false) {
 
 const TREE_GEOS = TREE_MODELS.map((m, i) => treeGeometries(m, 77 + i * 31));
 let TREE_GEOS_LOW = null;
-const treeGeos = () => (RQ.phone ? (TREE_GEOS_LOW || (TREE_GEOS_LOW = TREE_MODELS.map((m, i) => treeGeometries(m, 77 + i * 31, true)))) : TREE_GEOS);
+const treeGeos = () => (RQ.light ? (TREE_GEOS_LOW || (TREE_GEOS_LOW = TREE_MODELS.map((m, i) => treeGeometries(m, 77 + i * 31, true)))) : TREE_GEOS);
 const TRUNK_MAT = new THREE.MeshStandardMaterial({ color: 0x3a2a1c, roughness: 0.95 });
 const LEAF_MAT = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 });
 // the far leaf clumps get a pattern of lighter leaf sprays and dark gaps (a small picture laid on at a slant),
@@ -292,7 +292,7 @@ class NearTrees {
           // the phone: the trunk and its branches with about a quarter of their triangles (3k-12k each; the bark at a
           // phone's size shows no difference), and half the leaf cards, larger (a phone's low step: less again)
           let geo = src.geometry;
-          if (RQ.phone) geo = part === 'trunk' ? await lighter(geo, RQ.low ? 0.18 : 0.25, 0.006) : thinCards(geo, RQ.low ? 0.4 : 0.5);
+          if (RQ.light) geo = part === 'trunk' ? await lighter(geo, RQ.low ? 0.18 : 0.25, 0.006) : thinCards(geo, RQ.low ? 0.4 : 0.5);
           const im = new THREE.InstancedMesh(geo, mats[src.material.name] || mats.leaf_neem, NEAR_MAX);
           im.count = 0; im.castShadow = castShadow; im.receiveShadow = true; im.frustumCulled = false;
           // the colours from the start, so the shader made before the first update is the one it draws with
@@ -337,7 +337,7 @@ class NearTrees {
       let nShadow = 0;
       list.forEach((it, n) => { if (it.d2 < SHADOW_NEAR * SHADOW_NEAR) nShadow = n + 1; for (const im of this.meshes[k]) { im.setMatrixAt(n, it.m); im.setColorAt(n, col.setScalar(it.shade)); } });
       for (const im of this.meshes[k]) {
-        im.count = list.length; im.visible = list.length > 0; im.userData.nShadow = RQ.phone ? nShadow : list.length;
+        im.count = list.length; im.visible = list.length > 0; im.userData.nShadow = RQ.light ? nShadow : list.length;
         im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true;
       }
     });
@@ -516,9 +516,9 @@ async function finishTile(group, ground, st, place, opts, groundBvh) {
 
   const trees = makeTrees(place.trees || [], opts.shadows);
   group.add(trees);
-  // the phone: the ground layers and the town's big meshes in pieces (see chunkMesh)
+  // the phone and the low tier: the ground layers and the town's big meshes in pieces (see chunkMesh)
   const pieces = [];
-  if (RQ.phone) {
+  if (RQ.light) {
     const big = [];
     group.traverse((o) => {
       if (!o.isMesh || o === collider || o.userData.chunk) return;

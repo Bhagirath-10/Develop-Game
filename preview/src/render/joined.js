@@ -70,6 +70,14 @@ export function wireJoined(mesh, parts) {
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor = vShine.y;');
   };
   m.customProgramCacheKey = () => 'joined';
+  // (its shadow: the hidden and the taken off parts throw none)
+  const dm = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide });
+  dm.onBeforeCompile = (sh) => {
+    sh.uniforms.uPart = part;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\nattribute float part;\nuniform vec4 uPart[${MOST}];`)
+      .replace('#include <project_vertex>', '#include <project_vertex>\nif (uPart[int(part + 0.5)].w < 0.5) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);');
+  };
+  dm.customProgramCacheKey = () => 'joined-shadow'; mesh.customDepthMaterial = dm;
   mesh.material = m; mesh.userData = { joined: true, farHide: true };
   const shape = parts.map((o) => o.geometry);
   mesh.onBeforeRender = () => {

@@ -52,7 +52,7 @@ function skinShading(m) {
 // cloth: a soft sheen at grazing angles (cotton and silk), rough; physical material keeps name and colour for recolouring.
 // The phone tier (RQ.phone) keeps the plain standard material: the sheen is a second light model in every pixel.
 function toCloth(m, sheen) {
-  if (RQ.phone || !sheen) {
+  if (RQ.light || !sheen) {
     const c = new THREE.MeshStandardMaterial({
       name: m.name, color: m.color.clone(), map: m.map, normalMap: m.normalMap, roughnessMap: m.roughnessMap, aoMap: m.aoMap,
       roughness: Math.max(0.78, m.roughness ?? 0.9), metalness: 0, side: THREE.DoubleSide,
@@ -384,12 +384,12 @@ async function readBody(url, colours) {
   const g = await new Promise((ok, fail) => gltf.load(url, ok, undefined, fail));
   const root = g.scene;
   timed('char_merge', () => { mergeSkinned(root); paint(root, colours || {}); });
-  if (RQ.phone) await fewerStrands(root);
+  if (RQ.light) await fewerStrands(root);
   const tf = performance.now();
-  const far = RQ.phone ? await farBody(root) : null;
+  const far = RQ.light ? await farBody(root) : null;
   span('char_far_body', performance.now() - tf);
   if (far) { far.mesh.userData.far = true; for (const o of far.hide) o.userData.farHide = true; }
-  if (RQ.phone) joinParts(root);
+  if (RQ.light) joinParts(root);
   root.updateMatrixWorld(true);
   return { root, clips: (g.animations || []).filter((c) => c.tracks.length), far: !!far };
 }
