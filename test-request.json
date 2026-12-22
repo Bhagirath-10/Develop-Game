@@ -1,0 +1,95 @@
+{
+ "preview_run": "50937060077",
+ "tests": [
+  {
+   "name": "blank",
+   "file": "test_blank.mjs",
+   "env": {}
+  },
+  {
+   "name": "pose",
+   "file": "test_pose.mjs",
+   "env": {}
+  },
+  {
+   "name": "hud-phone",
+   "file": "test_hud.mjs",
+   "env": {
+    "HUD_ONLY": "phone"
+   }
+  },
+  {
+   "name": "hud-desktop",
+   "file": "test_hud.mjs",
+   "env": {
+    "HUD_ONLY": "desktop"
+   }
+  },
+  {
+   "name": "realplay-first",
+   "file": "test_realplay.mjs",
+   "env": {
+    "REALPLAY_PARTS": "first"
+   }
+  },
+  {
+   "name": "realplay-small",
+   "file": "test_realplay.mjs",
+   "env": {
+    "REALPLAY_PARTS": "small"
+   }
+  },
+  {
+   "name": "realplay-later-10",
+   "file": "test_realplay.mjs",
+   "env": {
+    "REALPLAY_PARTS": "later",
+    "LATER_CH": "10"
+   }
+  },
+  {
+   "name": "realplay-later-14",
+   "file": "test_realplay.mjs",
+   "env": {
+    "REALPLAY_PARTS": "later",
+    "LATER_CH": "14"
+   }
+  },
+  {
+   "name": "endcards",
+   "file": "test_endcards.mjs",
+   "env": {}
+  },
+  {
+   "name": "moves-desktop",
+   "file": "test_moves.mjs",
+   "env": {
+    "MOVES_ONLY": "desktop"
+   }
+  },
+  {
+   "name": "moves-phone",
+   "file": "test_moves.mjs",
+   "env": {
+    "MOVES_ONLY": "phone"
+   }
+  },
+  {
+   "name": "witness",
+   "file": "test_witness.mjs",
+   "env": {}
+  },
+  {
+   "name": "talk",
+   "file": "test_talk.mjs",
+   "env": {}
+  },
+  {
+   "name": "all_missions-ch08_the_abhira_wells-c",
+   "file": "test_all_missions.mjs",
+   "env": {
+    "MISSIONS": "ch08_the_abhira_wells,ch10_the_road_to_exile,side_courier_palace"
+   }
+  }
+ ]
+}
