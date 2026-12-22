@@ -4,6 +4,7 @@ site/app.js
 site/app.js.map
 site/sw.js
 site/fonts/
+site/licences.txt
 src/workers/*.gen.txt
 out/
 node_modules/
