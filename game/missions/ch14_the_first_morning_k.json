@@ -70,7 +70,9 @@
     ],
     "keep_loadout_after": true
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "dawn",
   "stages": [
     {
@@ -186,7 +188,8 @@
           "radius_m": 8,
           "params": {
             "lead_unit": "patti",
-            "formation": "unknown_k_day1"
+            "formation": "unknown_k_day1",
+            "cut_to_m": 183
           }
         },
         {
@@ -236,7 +239,7 @@
             "hi": "अर्जुन का रथ दोनों सेनाओं के बीच चला गया है, और रुक गया है। अपना स्थान थामे रहो।"
           },
           "params": {
-            "seconds": 60,
+            "seconds": 30,
             "stay_in_radius_m": 8
           }
         },
@@ -412,6 +415,230 @@
           }
         }
       ],
+      "next": "pressure"
+    },
+    {
+      "id": "pressure",
+      "checkpoint": true,
+      "on_enter": [],
+      "objectives": [
+        {
+          "id": "pressure_pick",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch14_the_first_morning_k.o.pressure_pick",
+            "en": "Choose, now.",
+            "hi": "अभी चुनो।"
+          },
+          "params": {
+            "conversation": "c_pressure"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "ch14.d1_saved_banner",
+            "equals": true
+          },
+          "goto": "the_banner"
+        },
+        {
+          "goto": "the_line"
+        }
+      ]
+    },
+    {
+      "id": "the_line",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "obj_line_breakers",
+          "npc": "npc_x_pandava_footman",
+          "model": "soldier",
+          "location": "loc_bhishma_division_slot_k"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "obj_line_breakers",
+          "task": "fight_player"
+        },
+        {
+          "do": "start_timer",
+          "timer": "t_the_line",
+          "seconds": 95
+        }
+      ],
+      "objectives": [
+        {
+          "id": "the_line_hold",
+          "type": "defend",
+          "hud": {
+            "key": "m.ch14_the_first_morning_k.o.the_line_hold",
+            "en": "Hold the line with Bhadra.",
+            "hi": "भद्र के साथ पंक्ति थामो।"
+          },
+          "location": "loc_bhishma_division_slot_k",
+          "radius_m": 30,
+          "params": {
+            "seconds": 50
+          }
+        },
+        {
+          "id": "the_line_foes",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch14_the_first_morning_k.o.the_line_foes",
+            "en": "Throw back the breakers (6).",
+            "hi": "घुसने वालों को पीछे फेंको (6)।"
+          },
+          "target": "obj_line_breakers",
+          "count": 6
+        }
+      ],
+      "fail": [
+        {
+          "id": "the_line_broke",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_the_line"
+          },
+          "reason": {
+            "key": "m.ch14_the_first_morning_k.f.the_line_broke",
+            "en": "The line broke.",
+            "hi": "पंक्ति टूट गई।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "t_the_line"
+        }
+      ],
+      "next": "the_turn"
+    },
+    {
+      "id": "the_banner",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_palm_banner",
+          "model": "standard_kuru",
+          "location": "loc_field_kaurava_front"
+        },
+        {
+          "do": "start_timer",
+          "timer": "t_the_banner",
+          "seconds": 160
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_the_banner"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "obj_banner_takers",
+          "npc": "npc_x_pandava_footman",
+          "model": "soldier",
+          "location": "loc_field_kaurava_front"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "obj_banner_takers",
+          "task": "fight_player"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "the_banner_reach",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch14_the_first_morning_k.o.the_banner_reach",
+            "en": "Get to the banner, fast!",
+            "hi": "जल्दी ध्वज तक पहुँचो!"
+          },
+          "location": "loc_field_kaurava_front",
+          "radius_m": 4,
+          "params": {
+            "cut_to_m": 78
+          }
+        },
+        {
+          "id": "banner_guard",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch14_the_first_morning_k.o.banner_guard",
+            "en": "Optional: drive off the banner-takers (4).",
+            "hi": "वैकल्पिक: ध्वज छीनने वालों को भगाओ (4)।"
+          },
+          "target": "obj_banner_takers",
+          "count": 4,
+          "optional": true
+        }
+      ],
+      "fail": [
+        {
+          "id": "the_banner_lost",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_the_banner"
+          },
+          "reason": {
+            "key": "m.ch14_the_first_morning_k.f.the_banner_lost",
+            "en": "The Pandavas took the palm banner.",
+            "hi": "पांडवों ने ताड़-ध्वज ले लिया।"
+          }
+        }
+      ],
+      "next": "the_banner_out"
+    },
+    {
+      "id": "the_banner_out",
+      "checkpoint": false,
+      "on_enter": [],
+      "objectives": [
+        {
+          "id": "the_banner_carry",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch14_the_first_morning_k.o.the_banner_carry",
+            "en": "Abhimanyu cut down the palm banner! Carry it back.",
+            "hi": "अभिमन्यु ने ताड़-ध्वज काट दिया! उसे वापस लाओ।"
+          },
+          "target": "obj_palm_banner",
+          "location": "loc_bhishma_division_slot_k",
+          "radius_m": 15,
+          "count": 1,
+          "params": {
+            "carry": true,
+            "cut_to_m": 129
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "the_banner_lost",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_the_banner"
+          },
+          "reason": {
+            "key": "m.ch14_the_first_morning_k.f.the_banner_lost",
+            "en": "The Pandavas took the palm banner.",
+            "hi": "पांडवों ने ताड़-ध्वज ले लिया।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "t_the_banner"
+        }
+      ],
       "next": "the_turn"
     },
     {
@@ -530,7 +757,10 @@
           "target": "obj_wounded",
           "count": 3,
           "location": "loc_kaurava_camp",
-          "radius_m": 20
+          "radius_m": 20,
+          "params": {
+            "cut_to_m": 183
+          }
         },
         {
           "id": "roll_call",
@@ -562,8 +792,14 @@
             "type": "npc_hurt_by_player",
             "npc": "npc_o_bhadra"
           },
-          { "type": "npc_hurt_by_player", "npc": "npc_yudhishthira" },
-          { "type": "npc_hurt_by_player", "npc": "npc_yuyutsu" }
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_yudhishthira"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_yuyutsu"
+          }
         ]
       },
       "reason": {
@@ -1154,6 +1390,65 @@
           ]
         }
       ]
+    },
+    {
+      "id": "c_the_banner",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        {
+          "speaker": "npc_o_bhadra",
+          "text": {
+            "en": "The grandsire's banner is down! Bring it back!",
+            "hi": "पितामह का ध्वज गिर गया! उसे लाओ!"
+          },
+          "mood": "urgent"
+        }
+      ]
+    },
+    {
+      "id": "c_pressure",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_o_bhadra",
+          "text": {
+            "en": "The palm banner is down! And our line breaks!",
+            "hi": "ताड़-ध्वज गिर गया! और हमारी पंक्ति टूट रही है!"
+          },
+          "mood": "urgent"
+        }
+      ],
+      "choices": [
+        {
+          "id": "to_banner",
+          "text": {
+            "en": "Save the banner",
+            "hi": "ध्वज बचाओ"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch14.d1_saved_banner",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "to_line",
+          "text": {
+            "en": "Hold the line",
+            "hi": "पंक्ति थामो"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch14.d1_saved_banner",
+              "value": false
+            }
+          ]
+        }
+      ]
     }
   ],
   "medals": [
@@ -1197,8 +1492,65 @@
           }
         ]
       }
+    },
+    {
+      "id": "banner",
+      "text": {
+        "key": "m.ch14_the_first_morning_k.medal.banner",
+        "en": "Kept the banner-takers off",
+        "hi": "ध्वज छीनने वालों को भगाया"
+      },
+      "check": {
+        "type": "objective_done",
+        "objective": "banner_guard"
+      }
     }
   ],
+  "army": {
+    "own": {
+      "side": "kuru",
+      "at": "loc_bhishma_division_slot_k",
+      "formation": "line",
+      "size": 2405700,
+      "morale": 62,
+      "chariots": 30,
+      "horse": 30,
+      "elephants": 10,
+      "banners": 16
+    },
+    "foe": {
+      "side": "pandava",
+      "at": "loc_vajra_slot_p",
+      "formation": "vajra",
+      "size": 1530900,
+      "morale": 60,
+      "chariots": 24,
+      "horse": 30,
+      "elephants": 6,
+      "banners": 14
+    },
+    "stages": {
+      "dawn": {
+        "state": "camp",
+        "formation": "camp"
+      },
+      "array": "form",
+      "stillness": "form",
+      "the_walk": "form",
+      "clash": "clash",
+      "the_banner": {
+        "state": "fall_back",
+        "volleys": "hero"
+      },
+      "the_turn": "hold",
+      "sunset": "withdraw",
+      "pressure": "clash",
+      "the_line": {
+        "state": "fall_back",
+        "foe_morale": 75
+      }
+    }
+  },
   "rewards": {
     "nishka": 10,
     "xp": 650,
@@ -1257,5 +1609,20 @@
       "kind": "design",
       "note": "Places: loc_pandava_camp / loc_kaurava_camp (settlements, region kurukshetra); loc_vajra_slot_p = the Sainik's slot in the left prong of the Pandava Vajra, 600 m east of settlement pandava_camp; loc_bhishma_division_slot_k = the Sainik's slot in the front of Bhishma's division, 600 m west of settlement kaurava_camp; loc_kurukshetra_middle = the open ground between the armies by poi samantapanchaka."
     }
-  ]
+  ],
+  "fail_tips": {
+    "the_banner_lost": {
+      "en": "Grab it, then run straight back.",
+      "hi": "उठाओ, फिर सीधे लौटो।"
+    },
+    "the_line_broke": {
+      "en": "Fight at the line. Do not chase.",
+      "hi": "पंक्ति पर लड़ो। पीछा मत करो।"
+    },
+    "deserted": {
+      "en": "Stay near your patti.",
+      "hi": "अपनी पत्ति के पास रहो।"
+    }
+  },
+  "est_minutes": 12
 }
