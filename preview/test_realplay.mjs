@@ -158,14 +158,14 @@ async function openPhone(name, vp, query, opts = {}) {
 }
 
 // the hero walks with the stick toward a point (F0 metres) for a while, steering by the camera
-async function walkTo(P, getTarget, maxFrames = 40) {
+async function walkTo(P, getTarget, maxFrames = 40, near = 3) {
   const { E, cdp, frames, vp } = P;
   const st = { x: vp.width * 0.16, y: vp.height * 0.72, id: 1 };
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [st] });
   let d0 = null, d = null;
   for (let i = 0; i < maxFrames; i++) {
     const s = await E(getTarget);
-    if (!s) break; d = s.d; if (d0 === null) d0 = d; if (d < 3) break;
+    if (!s) break; d = s.d; if (d0 === null) d0 = d; if (d < near) break;
     // the target's bearing against the camera's yaw: the stick's x, y
     const a = s.bearing - s.camYaw; const sx = -Math.sin(a), sy = -Math.cos(a);
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...st, x: st.x + sx * 48, y: st.y + sy * 48 }] });
@@ -645,9 +645,12 @@ async function handFight(P, tag) {
   const target = () => { const g = window.__preview.game._game; const me = g.heroF0(); const f = g.sys.foes().sort((x, y) => Math.hypot(x.pos.x - me.x, x.pos.z - me.z) - Math.hypot(y.pos.x - me.x, y.pos.z - me.z))[0]; if (!f) return null;
     return { d: Math.hypot(f.pos.x - me.x, f.pos.z - me.z), bearing: Math.atan2(f.pos.x - me.x, f.pos.z - me.z), camYaw: g.state.camYaw }; };
   let pic = false;
-  for (const end = Date.now() + 240000 * SLOW; Date.now() < end;) {
+  // (counted in frames, at least 300 of them: a slow runner draws one in 4 to 12 s and he walked 20 m for ten minutes)
+  const f00 = await E(() => window.__preview.frames), drawn = async () => (await E(() => window.__preview.frames)) - f00;
+  for (const end = Date.now() + 240000, last = Date.now() + 2400000; (Date.now() < end || (await drawn()) < 300) && Date.now() < last;) {
     const fs = await foes(); if (!fs.length) break;
-    if (fs[0].d > 2.2) { await walkTo(P, target, 12); continue; }
+    // (to a blow's reach: the walk stopped at 3 m, and between 3 and 2.2 m he neither walked nor struck)
+    if (fs[0].d > 2) { await walkTo(P, target, 12, 1.9); continue; }
     const hp0 = fs[0].hp; const id0 = fs[0].id;
     await tapBtn('attack', 0, 5000); out.taps++; await frames(3);
     const after = await E((i) => { const g = window.__preview.game._game; const n = g.npcs.get(i); return n ? { hp: Math.round(n.hp ?? 100), down: !!n.down } : null; }, id0);

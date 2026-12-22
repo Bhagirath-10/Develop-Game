@@ -222,7 +222,11 @@ async function run(name, opts) {
         await shot('smoke_column', 'Smoke: a column over a chance meeting on the road');
       }
       await E(() => window.__preview.game.encounters().goTo()); await frames(4);
-      await until('Smoke: it goes once the hero is there', async () => !(await GD('smoke')), 60000);
+      // (it fades over 5 s of the game: 20 frames and more, and a slow runner drew one in 12 s here)
+      const f0 = await E(() => window.__preview.frames); let gone = null;
+      for (const end = Date.now() + 1200000; Date.now() < end;) { gone = !(await GD('smoke')); if (gone || (await E(() => window.__preview.frames)) - f0 > 80) break; await frames(1); }
+      const met = await E(() => { const s = window.__preview.game.encounters().state(); return { live: s.live && { phase: s.live.phase, dist: s.live.dist }, end: s.lastEnd }; });
+      check('Smoke: it goes once the hero is there', gone, { met, smoke: await GD('smoke') });
       await E(() => window.__preview.game.encounters().finish()); await frames(2);
     }
 
