@@ -786,7 +786,7 @@
         "en": "Rouse all four men within 150 seconds.",
         "hi": "150 सेकंड में चारों आदमियों को जगाओ।"
       },
-      "check": {"type": "not", "of": [{"type": "flag", "flag": "ch17.watch_late", "equals": true}]}
+      "check": {"type": "all", "of": [{"type": "objective_done", "objective": "men"}, {"type": "not", "of": [{"type": "flag", "flag": "ch17.watch_late", "equals": true}]}]}
     },
     {
       "id": "no_noise",

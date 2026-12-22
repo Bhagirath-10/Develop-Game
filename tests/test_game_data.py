@@ -358,6 +358,6 @@ sys.path.insert(0, os.path.join(REPO, 'tests'))
 import test_medals_true
 seen, untrue = test_medals_true.faults()
 for b in untrue: check(False, b[-1])
-check(seen > 500, 'medals and outcomes: %d looked at, %d test something that nothing sets' % (seen, len(untrue)))
+check(seen > 500, 'medals and outcomes: %d looked at, %d faults' % (seen, len(untrue)))
 print('\n%d checks failed, %d notes' % (len(fails), len(warns)) if fails else '\nall checks passed (%d notes)' % len(warns))
 sys.exit(1 if fails else 0)

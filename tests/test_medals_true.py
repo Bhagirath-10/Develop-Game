@@ -3,7 +3,7 @@ outcome of a mission tests must be set by something: an action of the missions (
 flags of a reward), or an objective of the mission whose parameter the running code really reads for that type.  What the
 code reads is taken from the code itself: preview/src/game/mission.js (countInto, setFlagParam, the flag lists) class by
 class, and the table TALLIES of preview/src/game/tallies.js.  Run: python3 tests/test_medals_true.py  (test_game_data.py
-runs it too)."""
+runs it too).  And: a medal that names a time runs that clock, and no way through a mission gives one for nothing."""
 import glob, json, os, re, sys
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(REPO, 'preview', 'src')
@@ -107,6 +107,26 @@ def times(m):
             if isinstance(p.get('late_flag'), str): out[('flag', p['late_flag'])] = p.get('late_after_s')
     return out
 
+def free_ways(m):
+    """(medal, kind, name) of the "do not" medals that a way through the mission gives for nothing: every stage where the
+    thing can happen can be gone round (a branch, another approach, the other side).  Such a medal also asks for the
+    objective it speaks of: { all: [ objective_done, not ... ] }.  A count of the killed is true on every way."""
+    stages = {s['id']: s for s in m.get('stages', [])}; talk = json.dumps(m.get('dialogue', []))
+    def passes(avoid):
+        seen, todo = set(), [m.get('start_stage')]
+        while todo:
+            x = todo.pop()
+            if x == 'pass': return True
+            if x in avoid or x in seen or x not in stages: continue
+            n = stages[x].get('next'); seen.add(x); todo += [n] if isinstance(n, str) else [b.get('goto') for b in n or []]
+        return False
+    for x in m.get('medals') or []:
+        c = x.get('check') or {}
+        for what, name in sorted(set(tested(c))) if c.get('type') == 'not' else []:
+            q = json.dumps(name)
+            if what == 'objective' or q in talk or str(name).endswith('.half_seen') or re.search(r'"(?:count_kills_in|kill_counter)": ' + re.escape(q), json.dumps(m)): continue
+            if passes({i for i, s in stages.items() if q in json.dumps(s)}): yield x.get('id'), what, name
+
 def faults():
     """sentences about medals and outcomes that test something nothing sets"""
     reads, tallies = mission_params(), tally_params()
@@ -129,6 +149,7 @@ def faults():
                 p = o.get('params') or {}
                 for k, needs in (('late_flag', 'late_after_s'), ('shortcut_flag', 'shortcut')):
                     if k in p and not p.get(needs): out.append((m['id'], 'objective', o.get('id'), 'param', k, "%s: the objective '%s' has %s but no %s, so nothing sets it" % (m['id'], o.get('id'), k, needs)))
+        for mid, what, name in free_ways(m): out.append((m['id'], 'medal', mid, 'free', name, "%s: the medal '%s' is given for nothing on a way that never meets the %s %s (ask for its objective_done too)" % (m['id'], mid, what, name)))
         for x in m.get('medals') or []:
             say = said_seconds((x.get('text') or {}).get('en', '')); asked = [clock[t[:2]] for t in tested(x.get('check')) if clock.get(t[:2])]
             if say and asked and say not in asked: out.append((m['id'], 'medal', x.get('id'), 'time', '', "%s: the medal '%s' says %g seconds, but its clock runs %s" % (m['id'], x.get('id'), say, ' / '.join('%g' % a for a in asked))))
@@ -144,5 +165,5 @@ def faults():
 if __name__ == '__main__':
     n, bad = faults()
     for b in bad: print('FAIL  ' + b[-1])
-    print('%s: %d medals and outcomes looked at, %d test something that nothing sets' % ('FAILED' if bad else 'PASSED', n, len(bad)))
+    print('%s: %d medals and outcomes looked at, %d faults' % ('FAILED' if bad else 'PASSED', n, len(bad)))
     sys.exit(1 if bad else 0)

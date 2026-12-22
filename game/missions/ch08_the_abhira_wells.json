@@ -594,7 +594,7 @@
         "en": "Carry the water without spilling a jar.",
         "hi": "एक भी घड़ा छलकाए बिना पानी लाओ।"
       },
-      "check": { "type": "not", "of": [{ "type": "counter_at_least", "counter": "jars_spilled", "value": 1 }] }
+      "check": {"type": "all", "of": [{"type": "objective_done", "objective": "haul"}, {"type": "not", "of": [{"type": "counter_at_least", "counter": "jars_spilled", "value": 1}]}]}
     },
     {
       "id": "fast_thief",

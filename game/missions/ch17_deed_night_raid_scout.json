@@ -1023,19 +1023,10 @@
       "id": "ghost",
       "text": {
         "key": "m.ch17_deed_night_raid_scout.medal.ghost",
-        "en": "Never be seen by a picket.",
-        "hi": "किसी पहरेदार द्वारा कभी मत देखे जाओ।"
+        "en": "Kaurava side: let no picket see you.",
+        "hi": "कौरव पक्ष: कोई पहरेदार तुम्हें न देखे।"
       },
-      "check": {
-        "type": "not",
-        "of": [
-          {
-            "type": "counter_at_least",
-            "counter": "seen_by_pickets",
-            "value": 1
-          }
-        ]
-      }
+      "check": {"type": "all", "of": [{"type": "flag", "flag": "dharma.side", "equals": "kaurava"}, {"type": "not", "of": [{"type": "counter_at_least", "counter": "seen_by_pickets", "value": 1}]}]}
     }
   ],
   "rewards": {

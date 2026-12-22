@@ -1203,16 +1203,7 @@
         "en": "Leave no family behind.",
         "hi": "कोई परिवार पीछे न छूटे।"
       },
-      "check": {
-        "type": "not",
-        "of": [
-          {
-            "type": "flag",
-            "flag": "ch06.family_lost",
-            "equals": true
-          }
-        ]
-      }
+      "check": {"type": "all", "of": [{"type": "objective_done", "objective": "lead_out"}, {"type": "not", "of": [{"type": "flag", "flag": "ch06.family_lost", "equals": true}]}]}
     }
   ],
   "rewards": {

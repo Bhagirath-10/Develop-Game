@@ -442,15 +442,7 @@
         "en": "Put the horse thieves down within 45 seconds.",
         "hi": "घोड़ा-चोरों को 45 सेकंड में गिराओ।"
       },
-      "check": {
-        "type": "not",
-        "of": [
-          {
-            "type": "timer_expired",
-            "timer": "thieves_fast"
-          }
-        ]
-      }
+      "check": {"type": "all", "of": [{"type": "objective_done", "objective": "beat_thieves"}, {"type": "not", "of": [{"type": "timer_expired", "timer": "thieves_fast"}]}]}
     }
   ],
   "rewards": {
