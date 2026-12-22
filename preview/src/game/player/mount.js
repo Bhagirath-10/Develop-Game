@@ -12,7 +12,8 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { gltfLoader } from '../../gltf.js';
 import { mountBlocked } from './mountcollide.js';
 import { keepOut } from './keepout.js';
-import { saddleOf, sitOn } from './riding.js';
+import { MOVES } from './body.js';
+import { saddleOf, sitOn, layAhead } from './riding.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 // gaits (m/s): a country horse gallops 44 km/h on a road (doc 09 C3); the chariot 40 km/h (C5)
@@ -277,6 +278,7 @@ export class Mount {
       for (const hz of c.horses) animateHorse(hz, c.speed, dt);
     }
     if (this.transit) { this.transit.t += dt; if (this.transit.t >= this.transit.dur) this.transit = null; }
+    if (x && !this.riding && h.hero && h.hero.rig && !h.hero.rig.ahead && x.pos.distanceTo(h.state.pos) < 15) layAhead(h.hero.rig, saddleOf(x.H.o), MOVES.ride.legs);   // his clothes for the saddle, before he mounts
     if (x || c) this.pushed = keepOut(h, this);               // nobody stands inside the horse or the chariot (keepout.js)
   }
   // a called horse comes up beside the hero: to his side (the side it comes from, or the open one by a wall), 1.8 m off,

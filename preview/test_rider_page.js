@@ -53,7 +53,7 @@ function horseSolid() {
   const bvh = new MeshBVH(g); const ray = new THREE.Ray(); const dirs = [V(0.31, 0.9, 0.3).normalize(), V(-0.93, 0.21, 0.3).normalize(), V(0.88, -0.3, 0.35).normalize()];
   const hit = {}; const box = new THREE.Box3().setFromBufferAttribute(g.attributes.position);
   // inside: the ray's crossings are odd in two of three directions; deep: how far from the skin (m)
-  return { pos, inside(p) { if (!box.containsPoint(p)) return 0; let k = 0; for (const d of dirs) { ray.origin.copy(p); ray.direction.copy(d); if (bvh.raycast(ray, THREE.DoubleSide).length % 2) k++; } if (k < 2) return 0; bvh.closestPointToPoint(p, hit); return hit.distance; },
+  return { pos, dist(p) { bvh.closestPointToPoint(p, hit); return hit.distance; }, inside(p) { if (!box.containsPoint(p)) return 0; let k = 0; for (const d of dirs) { ray.origin.copy(p); ray.direction.copy(d); if (bvh.raycast(ray, THREE.DoubleSide).length % 2) k++; } if (k < 2) return 0; bvh.closestPointToPoint(p, hit); return hit.distance; },
     top(x, z) { ray.origin.set(x, 3, z); ray.direction.set(0, -1, 0); const r = bvh.raycastFirst(ray, THREE.DoubleSide); return r ? 3 - r.distance : null; },
     belly(z) { let y = 9; ray.origin.set(0, 0, z); ray.direction.set(0, 1, 0); const r = bvh.raycastFirst(ray, THREE.DoubleSide); if (r) y = r.distance; return y; } };
 }
@@ -76,10 +76,21 @@ function measure(after, gait) {
     for (const p of skin) { if (p.y > hy + 0.02 || p.y < hy - 0.7) continue; bn++; if (S.inside(p) > 0.01) body++; if (Math.abs(p.x) < 0.05 && Math.abs(p.z - hips.z) < 0.09) { const t = S.top(p.x, p.z); if (t !== null) gap = Math.min(gap, p.y - t); } }
     seatErr.push(gap * 100);
   }
-  return { cloth_in_pct: +(100 * inside / n).toFixed(1), deepest_cm: +(deep * 100).toFixed(1), hem_over_belly_cm: +((low - belly) * 100).toFixed(1), legs_in_pct: +(100 * body / bn).toFixed(1), seat_cm: seatErr.map((x) => +x.toFixed(1)) };
+  return { cloth_in_pct: +(100 * inside / n).toFixed(1), deepest_cm: +(deep * 100).toFixed(1), hem_over_belly_cm: +((low - belly) * 100).toFixed(1), legs_in_pct: +(100 * body / bn).toFixed(1), bare_thigh_pct: bare(), seat_cm: seatErr.map((x) => +x.toFixed(1)) };
 }
-const VIEW = { left: [3.6, 0.5, 0.0], right: [-3.6, 0.5, 0], front: [0.6, 0.55, 3.7], back: [-0.6, 0.6, -3.7], high: [2.2, 2.4, 1.6], low: [2.4, -0.75, 0.9] };
+// the thighs' skin that no cloth covers (looking from outside toward the bone), as a share: nobody rides with bare thighs
+function bare(where) {
+  const spots = [];
+  const pos = [], idx = [], v = V(); rig.root.traverse((o) => { if (!o.isSkinnedMesh || !/^(dhoti|skirt|sari|antariya|waist|belt)/i.test(o.name)) return; const b = pos.length / 3, n = o.geometry.attributes.position.count; for (let i = 0; i < n; i++) { o.getVertexPosition(i, v).applyMatrix4(o.matrixWorld); pos.push(v.x, v.y, v.z); } for (const i of o.geometry.index.array) idx.push(i + b); });
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); const bvh = new MeshBVH(g), ray = new THREE.Ray();
+  const S = horseSolid(), skin = clothPoints(/^mb_/), B = (n) => rig.bones[n].getWorldPosition(V()); let n = 0, open = 0;
+  for (const s of ['L', 'R']) { const a = B('DEF-thigh.' + s), k = B('DEF-shin.' + s), d = k.clone().sub(a), len = d.length(); d.divideScalar(len);
+    for (const p of skin) { if ((p.x > 0) !== (s === 'L')) continue; const e = p.clone().sub(a), t = e.dot(d); if (t < len * 0.08 || t > len * 0.92) continue; e.addScaledVector(d, -t); if (e.length() > 0.14) continue; e.normalize(); if (S.inside(p) > 0) continue; n++; ray.origin.copy(p).addScaledVector(e, -0.0005); ray.direction.copy(e); const r = bvh.raycastFirst(ray, THREE.DoubleSide); if (!r) { const q = p.clone().addScaledVector(e, 0.25); if (S.inside(q) > 0) n--; else { open++; if (where) spots.push([s, +(t / len).toFixed(2), ...p.toArray().map((x) => +x.toFixed(2)), ...e.toArray().map((x) => +x.toFixed(1))]); } } } }
+  if (where) return spots;
+  return n ? +(100 * open / n).toFixed(1) : 0;
+}
+const VIEW = { croup: [0.7, 0.9, -1.5], top: [0.1, 1.9, -0.6], left: [3.9, 0.3, 0.0], right: [-3.9, 0.3, 0], front: [1.5, 0.7, 3.5], back: [-1.4, 0.7, -3.5], close: [1.7, 0.35, 0.9], closeb: [1.6, 0.6, -1.1], high: [2.2, 2.4, 1.6], low: [2.4, -0.75, 0.9] };
 function show(after, view, gait = 'stand') {
-  settle(after, gait); const c = V(0, 1.35 + mount.horse.pos.y, 0.05), d = VIEW[view]; cam.position.copy(c).add(V(...d)); cam.lookAt(c); renderer.render(scene, cam); return renderer.info.render.calls;
+  settle(after, gait); const c = V(0, (/close|croup|top/.test(view) ? 1.4 : 1.25) + mount.horse.pos.y, 0.05), d = VIEW[view]; cam.position.copy(c).add(V(...d)); cam.lookAt(c); renderer.render(scene, cam); return renderer.info.render.calls;
 }
-window.lab = { oldPose: { ...MOVES.ride, legs: [0.4, -0.25, 0.9, 0.12, -1, 0.05, 1] }, layCost, load, solid: horseSolid, pts: clothPoints, measure, show, step, THREE, get rig() { return rig; }, get H() { return H; }, scene, cam, renderer };
+window.lab = { bare, oldPose: { ...MOVES.ride, legs: [0.4, -0.25, 0.9, 0.12, -1, 0.05, 1] }, layCost, load, solid: horseSolid, pts: clothPoints, measure, show, step, THREE, get rig() { return rig; }, get H() { return H; }, scene, cam, renderer };

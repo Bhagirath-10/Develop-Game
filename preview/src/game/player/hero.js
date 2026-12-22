@@ -20,6 +20,7 @@ import { Melee } from './melee.js';
 import { Weapons } from './weapons.js';
 import { Bow } from './bow.js';
 import { Mount } from './mount.js';
+import { wearRiding, swayRiding } from './riding.js';
 import { Rides } from './rides.js';
 import { Satchel, Carry } from './satchel.js';
 import { Social } from './social.js';
@@ -472,7 +473,9 @@ export class HeroControl {
     if (this.gesture) { this.gesture.t += dt; const k = this.gesture.t / this.gesture.dur; ps.push(scalePose(MOVES[this.gesture.kind], Math.min(1, Math.sin(Math.min(1, k) * Math.PI) * 5))); if (k >= 1) this.gesture = null; }
     const lp = this.patra.leaf.pose(dt); if (lp) ps.push(lp);          // the palm leaf in his hands (src/ui/patra_leaf.js)
     if (this.debugPose) { ps.length = 0; ps.push(this.debugPose); }
+    wearRiding(rig, seat && seat.saddle, seat && MOVES[seat.pose].legs);          // his long clothes over the saddle, or as they were
     if (ps.length) applyPose(rig, obj, addPoses(...ps), { blade: this.weapons.handMesh() });
+    if (seat && seat.saddle) swayRiding(rig, this.state.speed, performance.now() / 1000);
     this.weapons.orientShield(obj, this.melee.blocking);
   }
 
