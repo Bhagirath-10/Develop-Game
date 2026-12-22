@@ -1,0 +1,34 @@
+{
+ "preview_run": "50937060077",
+ "tests": [
+  {
+   "name": "missions_a-phone",
+   "file": "test_missions_a.mjs",
+   "env": {
+    "PART": "phone"
+   }
+  },
+  {
+   "name": "missions_a-desktop-ch03_karnas_charg",
+   "file": "test_missions_a.mjs",
+   "env": {
+    "PART": "desktop",
+    "MISSIONS": "ch03_karnas_charge,ch03_march_of_the_levy,ch03_the_new_border,ch03_the_second_assault,ch03_wheels_for_the_levy,ch03_word_to_hastinapura"
+   }
+  },
+  {
+   "name": "campaign-phone",
+   "file": "test_campaign.mjs",
+   "env": {
+    "ONLY": "phone"
+   }
+  },
+  {
+   "name": "controls-phone",
+   "file": "test_controls.mjs",
+   "env": {
+    "CONTROLS_ONLY": "phone"
+   }
+  }
+ ]
+}
