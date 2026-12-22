@@ -1,0 +1,85 @@
+// The page of test_rider.mjs: one horse, one rider, the game's own code for the body, the pose, the seat and the clothes.
+import * as THREE from 'three';
+import { MeshBVH } from 'three-mesh-bvh';
+import { RQ } from './src/render/quality.js';
+import { loadCharacter, pose } from './src/people.js';
+import { applyPose, MOVES } from './src/game/player/body.js';
+import { wearRiding, swayRiding, layCost } from './src/game/player/riding.js';
+import { loadHorse, makeHorse, animateHorse, Mount } from './src/game/player/mount.js';
+
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+const P = new URLSearchParams(location.search); RQ.phone = P.get('q') === 'phone';
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); renderer.setSize(800, 360); document.body.appendChild(renderer.domElement);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.shadowMap.enabled = true;
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0xb9c4cc);
+scene.add(new THREE.HemisphereLight(0xdfe8ff, 0x8a7355, 2.2)); const sun = new THREE.DirectionalLight(0xfff0dd, 2.6); sun.position.set(3, 6, 4); sun.castShadow = true; sun.shadow.camera.left = sun.shadow.camera.bottom = -3; sun.shadow.camera.right = sun.shadow.camera.top = 3; scene.add(sun);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(40, 40).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xb09a78, roughness: 1 })); ground.receiveShadow = true; scene.add(ground);
+const cam = new THREE.PerspectiveCamera(30, 800 / 360, 0.05, 50);
+const manifest = await (await fetch('assets/manifest.json')).json();
+
+const SPEED = { stand: 0, walk: 1.6, trot: 3.6, gallop: 12.2, jump: 7.2 }, GAIT = { stand: 0, walk: 1, trot: 2, gallop: 4, jump: 3 };
+let H = null, rig = null, obj = null, h = null, mount = null, clock = 0;
+const oldNow = performance.now.bind(performance); let fake = 0; performance.now = () => oldNow() + fake;      // (the clips and the bounce go by the clock)
+
+async function load(id) {
+  if (!H) { const g = await loadHorse('assets/', {}); H = makeHorse(g); scene.add(H.o); }
+  if (obj) scene.remove(obj);
+  const c = manifest.characters.find((x) => x.id === id); rig = await loadCharacter('assets/' + c.glb, c.colours); rig.isHero = true;
+  obj = new THREE.Group(); obj.add(rig.root); rig.root.position.y = -rig.footY; scene.add(obj);
+  h = { hero: { rig, obj }, game: null }; mount = new Mount(h); mount.riding = true; mount.horse = { H, pos: V(), yaw: 0, speed: 0, state: 'ridden', stamina: 100 };
+  const parts = []; rig.root.traverse((o) => { if (o.isSkinnedMesh) parts.push(o.name); });
+  return { height: +rig.height.toFixed(3), cm: c.height_cm, horse: +H.height.toFixed(3), parts: parts.length };
+}
+// one frame at a gait: the horse's clip, the seat, the pose, as hero.js does it (a jump: the horse pitched and off the ground)
+function step(after, gait, dt = 0.05) {
+  fake += dt * 1000; clock += dt; const x = mount.horse; x.speed = SPEED[gait]; mount.gait = GAIT[gait];
+  animateHorse(H, x.speed, dt); H.o.position.copy(x.pos); H.o.rotation.set(gait === 'gallop' ? Math.sin(performance.now() / 95) * 0.035 : 0, x.yaw, 0);
+  if (gait === 'jump') { const k = (clock % 0.9) / 0.9; x.pos.y = Math.sin(k * Math.PI) * 0.6; H.o.position.y = x.pos.y; } else x.pos.y = 0;
+  const seat = mount.seat();
+  if (!after) seat.pos.set(x.pos.x, x.pos.y + H.height * 0.6 - rig.height * 0.53 + (x.speed > 2.5 ? Math.abs(Math.sin(performance.now() / (gait === 'gallop' ? 95 : 160))) * 0.05 : 0), x.pos.z - 0.12);   // (as it was until 22 December)
+  obj.position.copy(seat.pos); obj.rotation.y = seat.yaw;
+  pose(rig, 0, 0, 0); wearRiding(rig, after ? seat.saddle : null, MOVES.ride.legs); applyPose(rig, obj, after ? MOVES.ride : window.lab.oldPose);
+  if (after) swayRiding(rig, x.speed, performance.now() / 1000);
+  scene.updateMatrixWorld(true);
+}
+const settle = (after, gait) => { for (let i = 0; i < 14; i++) step(after, gait); };
+
+// ---- measuring: the horse's body as a solid (its first mesh, posed on the CPU)
+function horseSolid() {
+  const list = []; H.o.traverse((o) => { if (o.isSkinnedMesh && o.visible && !/_LOD1/.test(o.name) && !/_LOD1/.test(o.parent.name) && !/hair/.test(o.material.name)) list.push(o); });
+  const pos = [], idx = []; const v = V();
+  for (const o of list) { const base = pos.length / 3, n = o.geometry.attributes.position.count; for (let i = 0; i < n; i++) { o.getVertexPosition(i, v).applyMatrix4(o.matrixWorld); pos.push(v.x, v.y, v.z); } const I = o.geometry.index.array; for (let i = 0; i < I.length; i++) idx.push(I[i] + base); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
+  const bvh = new MeshBVH(g); const ray = new THREE.Ray(); const dirs = [V(0.31, 0.9, 0.3).normalize(), V(-0.93, 0.21, 0.3).normalize(), V(0.88, -0.3, 0.35).normalize()];
+  const hit = {}; const box = new THREE.Box3().setFromBufferAttribute(g.attributes.position);
+  // inside: the ray's crossings are odd in two of three directions; deep: how far from the skin (m)
+  return { pos, inside(p) { if (!box.containsPoint(p)) return 0; let k = 0; for (const d of dirs) { ray.origin.copy(p); ray.direction.copy(d); if (bvh.raycast(ray, THREE.DoubleSide).length % 2) k++; } if (k < 2) return 0; bvh.closestPointToPoint(p, hit); return hit.distance; },
+    top(x, z) { ray.origin.set(x, 3, z); ray.direction.set(0, -1, 0); const r = bvh.raycastFirst(ray, THREE.DoubleSide); return r ? 3 - r.distance : null; },
+    belly(z) { let y = 9; ray.origin.set(0, 0, z); ray.direction.set(0, 1, 0); const r = bvh.raycastFirst(ray, THREE.DoubleSide); if (r) y = r.distance; return y; } };
+}
+const CLOTH = /^(dhoti|skirt|sari|antariya)/i;
+function clothPoints(name = CLOTH) {
+  const out = []; const v = V();
+  rig.root.traverse((o) => { if (!o.isSkinnedMesh || !name.test(o.name)) return; const n = o.geometry.attributes.position.count; for (let i = 0; i < n; i++) out.push(o.getVertexPosition(i, v).applyMatrix4(o.matrixWorld).clone()); });
+  return out;
+}
+const YB = V();
+function measure(after, gait) {
+  settle(after, gait);
+  let inside = 0, n = 0, deep = 0, low = 9, belly = 9, body = 0, bn = 0; const seatErr = [];
+  for (let k = 0; k < (gait === 'stand' ? 1 : 5); k++) {
+    step(after, gait, 0.11); const S = horseSolid();
+    const pts = clothPoints(); for (const p of pts) { n++; const d = S.inside(p); if (d > 0.004) { inside++; deep = Math.max(deep, d); } low = Math.min(low, p.y - mount.horse.pos.y); }
+    belly = Math.min(belly, S.belly(obj.position.z) - mount.horse.pos.y);
+    // the legs' skin inside the horse, and the seat: the lowest point of the pelvis over the horse's back there
+    const skin = clothPoints(/^mb_/); const hips = rig.bones['DEF-thigh.L'].getWorldPosition(YB).clone(), hy = hips.y; let gap = 9;
+    for (const p of skin) { if (p.y > hy + 0.02 || p.y < hy - 0.7) continue; bn++; if (S.inside(p) > 0.01) body++; if (Math.abs(p.x) < 0.05 && Math.abs(p.z - hips.z) < 0.09) { const t = S.top(p.x, p.z); if (t !== null) gap = Math.min(gap, p.y - t); } }
+    seatErr.push(gap * 100);
+  }
+  return { cloth_in_pct: +(100 * inside / n).toFixed(1), deepest_cm: +(deep * 100).toFixed(1), hem_over_belly_cm: +((low - belly) * 100).toFixed(1), legs_in_pct: +(100 * body / bn).toFixed(1), seat_cm: seatErr.map((x) => +x.toFixed(1)) };
+}
+const VIEW = { left: [3.6, 0.5, 0.0], right: [-3.6, 0.5, 0], front: [0.6, 0.55, 3.7], back: [-0.6, 0.6, -3.7], high: [2.2, 2.4, 1.6], low: [2.4, -0.75, 0.9] };
+function show(after, view, gait = 'stand') {
+  settle(after, gait); const c = V(0, 1.35 + mount.horse.pos.y, 0.05), d = VIEW[view]; cam.position.copy(c).add(V(...d)); cam.lookAt(c); renderer.render(scene, cam); return renderer.info.render.calls;
+}
+window.lab = { oldPose: { ...MOVES.ride, legs: [0.4, -0.25, 0.9, 0.12, -1, 0.05, 1] }, layCost, load, solid: horseSolid, pts: clothPoints, measure, show, step, THREE, get rig() { return rig; }, get H() { return H; }, scene, cam, renderer };

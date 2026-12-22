@@ -12,6 +12,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { gltfLoader } from '../../gltf.js';
 import { mountBlocked } from './mountcollide.js';
 import { keepOut } from './keepout.js';
+import { saddleOf, sitOn } from './riding.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 // gaits (m/s): a country horse gallops 44 km/h on a road (doc 09 C3); the chariot 40 km/h (C5)
@@ -317,12 +318,11 @@ export class Mount {
   // where the hero's body goes: in the saddle, on the platform (null on foot)
   seat() {
     if (this.riding && this.horse) {
-      const x = this.horse, Hh = x.H.height;
-      // the hips on the horse's back (the body's origin is at the feet, the hips about 0.53 of the height above them)
-      const p = x.pos.clone().add(V(0, Hh * (this.h.seatK ?? 0.6) - this.h.hero.rig.height * 0.53, 0)).addScaledVector(V(Math.sin(x.yaw), 0, Math.cos(x.yaw)), -0.12);
+      const x = this.horse;
+      // on the horse's back, which carries him in every gait (riding.js)
+      const saddle = saddleOf(x.H.o), p = sitOn(V(), saddle, this.h.hero.rig);
       if (this.transit) { const k = this.transit.t / this.transit.dur; p.lerpVectors(this.transit.from, p, k * k * (3 - 2 * k)); }
-      p.y += x.speed > 2.5 ? Math.abs(Math.sin(performance.now() / (this.gait >= 4 ? 95 : 160))) * 0.05 : 0;
-      return { pos: p, yaw: x.yaw, pose: 'ride' };
+      return { pos: p, yaw: x.yaw, pose: 'ride', saddle };
     }
     if (this.driving && this.chariot) {
       const c = this.chariot; const p = c.pos.clone().add(V(0, CHARIOT.deck + 0.04, 0)).addScaledVector(V(Math.sin(c.yaw), 0, Math.cos(c.yaw)), 0.05);

@@ -31,7 +31,7 @@ function aim(b, c, dir, w) {
   b.quaternion.premultiply(_q.copy(_pq).invert().multiply(_wq).multiply(_pq));
   b.updateMatrixWorld(true);
 }
-function turnAbout(b, axis, angle) {
+export function turnAbout(b, axis, angle) {
   if (!b || !b.parent || !angle) return;
   b.parent.getWorldQuaternion(_pq); _wq.setFromAxisAngle(axis, angle);
   b.quaternion.premultiply(_q.copy(_pq).invert().multiply(_wq).multiply(_pq)); b.updateMatrixWorld(true);
