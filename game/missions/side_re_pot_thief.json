@@ -147,6 +147,71 @@
           "timer": "catch"
         }
       ],
+      "next": "friends"
+    },
+    {
+      "id": "friends",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "tough_1",
+          "npc": "npc_x_lane_tough",
+          "model": "drunk_carter",
+          "location": "loc_milk_sellers_yard"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "tough_2",
+          "npc": "npc_x_lane_tough",
+          "model": "drunk_carter",
+          "location": "loc_milk_sellers_yard"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "tough_1",
+          "task": "fight_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "tough_2",
+          "task": "fight_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_friends"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "beat_toughs",
+          "type": "defeat",
+          "target": "npc_x_lane_tough",
+          "count": 2,
+          "params": {
+            "nonlethal": true
+          },
+          "hud": {
+            "key": "m.side_re_pot_thief.o.beat_toughs",
+            "en": "His lane friends come to take the pot. Fists.",
+            "hi": "उसके गली के साथी घड़ा लेने आते हैं। मुक्के।"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "tough_dead",
+          "when": {
+            "type": "npc_dead",
+            "npc": "npc_x_lane_tough"
+          },
+          "reason": {
+            "key": "m.side_re_pot_thief.f.tough_dead",
+            "en": "A dead man in the milk yard, over a pot.",
+            "hi": "एक घड़े के लिए दूध के आँगन में मरा आदमी।"
+          }
+        }
+      ],
       "next": "judge"
     },
     {
@@ -321,6 +386,22 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_friends",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_x_lane_tough",
+          "mood": "angry",
+          "text": {
+            "key": "d.side_re_pot_thief.c_friends.1",
+            "en": "The pot is ours now, stranger. Walk on.",
+            "hi": "घड़ा अब हमारा है, परदेसी। चलते बनो।"
+          }
+        }
+      ]
     }
   ],
   "medals": [
@@ -353,13 +434,31 @@
         "flag": "re.pot.mercy",
         "equals": true
       }
+    },
+    {
+      "id": "no_blow_thief",
+      "text": {
+        "key": "m.side_re_pot_thief.medal.no_blow_thief",
+        "en": "Never strike the thin thief himself.",
+        "hi": "उस दुबले चोर पर कभी हाथ मत उठाओ।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_pot_thief"
+          }
+        ]
+      }
     }
   ],
   "rewards": {
-    "xp": 35,
+    "xp": 50,
     "skill_xp": {
       "bala": 15
-    }
+    },
+    "krishnala": 20
   },
   "outcomes": [
     {
@@ -413,6 +512,17 @@
     {
       "kind": "design",
       "note": "Places: loc_lodging_lane_well (the lane well by the Sainik's lodging) and loc_milk_sellers_yard."
+    },
+    {
+      "kind": "design",
+      "note": "Wave 8 twist: the thief runs to his lane friends, who fight for the pot."
     }
-  ]
+  ],
+  "fail_tips": {
+    "tough_dead": {
+      "key": "m.side_re_pot_thief.tip.tough_dead",
+      "en": "Fists only in the lanes.",
+      "hi": "गलियों में केवल मुक्के।"
+    }
+  }
 }
