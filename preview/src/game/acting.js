@@ -15,6 +15,7 @@
 //      hammers, an archer holds his bow, a captive kneels bound, a wounded man clutches his side, the dead lie.
 // The acts themselves are acting_acts.js (clip + pose + ground + props), the props acting_props.js.  Phone first: a
 // person not posed this frame (src/render/crowd.js) is left alone; horses and chariots under people are capped.
+import { seatAt } from './crown.js';
 import * as THREE from 'three';
 import { setClip, turnHead } from '../people.js';
 import { applyPose, track, skipped, MOVES } from './player/body.js';
@@ -391,11 +392,12 @@ export class Acting {
       const o = (def.orient && def.orient[k]) || (!(def.props && def.props[k]) && own.orient && own.orient[k]);
       if (o) this.orient(a.props[k].mesh, n.obj, o, def.sway && def.orient && def.orient[k] ? Math.sin((a.t / def.pose.period) * Math.PI * 2) * def.sway : 0);
     }
-    if (a.props.head) { this.orient(a.props.head.mesh, n.obj, UPRIGHT, 0); onHead(a.props.head.mesh, n.obj, (n.height || 1.75) / 1.75); }
     // flames flicker
     for (const k of ['R', 'front']) { const f = a.props[k] && a.props[k].mesh.userData.flame; if (f) f.scale.set(1, 0.85 + 0.3 * Math.abs(Math.sin(a.t * 9 + n.id.length)), 1); }
     // the head: at the speaker, a little down when he grieves, prays or listens
     if (Math.abs(a.head) > 0.01 || Math.abs(a.pitch) > 0.01) turnHead(rig, a.head, a.pitch);
+    // what he carries on it stands on his hair, as his head is now
+    if (a.props.head) { this.orient(a.props.head.mesh, n.obj, UPRIGHT, 0); onHead(a.props.head.mesh, n.obj, rig, (n.height || 1.75) / 1.75); }
   }
   // a fighter: his guard, the blow when it lands (systems.js: hitT jumps back up when he hurts the hero)
   fightPose(n, dt) {
@@ -463,10 +465,10 @@ export class Acting {
 
 // a thing carried on the head sits on top of it, upright, whatever the head's bone does (the clip's nod and turn)
 const _h = new THREE.Vector3(), _u = new THREE.Vector3();
-export function onHead(mesh, obj, k = 1) {
+export function onHead(mesh, obj, rig, k = 1) {
   const bone = mesh.parent; if (!bone) return;
-  bone.getWorldPosition(_h); _u.set(0, 1, 0).applyQuaternion(obj.getWorldQuaternion(_oq));
-  _h.addScaledVector(_u, 0.2 * k); bone.worldToLocal(_h); mesh.position.copy(_h);
+  if (!rig || !seatAt(rig, _h)) { bone.getWorldPosition(_h); _u.set(0, 1, 0).applyQuaternion(obj.getWorldQuaternion(_oq)); _h.addScaledVector(_u, 0.17 * k); }
+  bone.updateWorldMatrix(true, false); bone.worldToLocal(_h); mesh.position.copy(_h);
 }
 
 // a cobra (a tube along a spiral; encounters.js has the same on a well's rim)

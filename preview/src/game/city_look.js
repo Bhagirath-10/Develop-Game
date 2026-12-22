@@ -8,6 +8,7 @@
 // work).  A person's far version (people.js far_body: one mesh with the colours in its corners) is dyed the same, so he
 // does not change his clothes at eleven metres.  The meshes' corners are shared by all copies; only the colours (3 bytes a
 // corner) and the list of triangles are a person's own, and they are written over, not made again, when he is dressed anew.
+import { seatAt } from './crown.js';
 import { MeshoptSimplifier } from 'meshoptimizer/simplifier';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -266,7 +267,7 @@ function part(g, hex, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) {
   const c = col(hex), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; }
   g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g;
 }
-const ring = (y) => part(new THREE.TorusGeometry(0.085, 0.022, 5, 12), 0x9a7a45, 0, y, 0, Math.PI / 2);
+const ring = (y) => part(new THREE.TorusGeometry(0.075, 0.022, 5, 12), 0x9a7a45, 0, y + 0.02, 0, Math.PI / 2);
 const basketOf = (fill) => {
   const P = [part(new THREE.CylinderGeometry(0.23, 0.15, 0.15, 14, 1, true), 0x9d7f45, 0, 0.09, 0), part(new THREE.CylinderGeometry(0.235, 0.235, 0.02, 14, 1, true), 0x7a5f30, 0, 0.165, 0), part(new THREE.CircleGeometry(0.21, 14), fill[0], 0, 0.145, 0, -Math.PI / 2)];
   for (let i = 0; i < 9; i++) { const a = i * 2.4, r = 0.045 * Math.sqrt(i) + 0.02; P.push(part(new THREE.IcosahedronGeometry(0.05 + 0.012 * (i % 3), 0), fill[i % fill.length], Math.cos(a) * r, 0.17 - r * 0.12 + 0.02 * (i % 2), Math.sin(a) * r)); }
@@ -344,7 +345,7 @@ export class Load {
     if (d.on === 'front') { const k = n.rig.height / 1.72; m.position.set(d.at[0], d.at[1] * k, d.at[2]); return; }
     const b = d.on === 'head' ? B['DEF-spine.006'] : d.on === 'shoulder' ? B['DEF-upper_arm.R'] : (B['socket_hand_' + d.on] || B['DEF-hand.' + d.on]); if (!b) return;
     b.getWorldPosition(_p); n.obj.worldToLocal(_p);
-    if (d.on === 'head') { _p.y += (n.ward ? n.ward.crown() : 0.2); m.position.copy(_p); return; }
+    if (d.on === 'head') { if (seatAt(n.rig, _s)) n.obj.worldToLocal(_p.copy(_s)); else _p.y += 0.17; if (n.ward && n.ward.veil && n.ward.veil.parent) _p.y += 0.012; m.position.copy(_p); return; }
     if (d.on === 'shoulder') { _p.y += 0.055; _p.x += 0.035; m.position.copy(_p); return; }
     m.position.copy(_p); if (!d.orient) return;
     const [u, f] = d.orient; _U.set(-u[0], u[1], u[2]).normalize(); _F.set(-f[0], f[1], f[2]); _F.addScaledVector(_U, -_F.dot(_U)).normalize().negate(); _x.crossVectors(_U, _F).normalize();
@@ -352,7 +353,6 @@ export class Load {
   }
   flicker(t) { if (this.id === 'lamp' && this.mesh) { const k = 0.85 + 0.15 * Math.sin(t * 11) + 0.1 * Math.sin(t * 23.7); this.mesh.children[0].scale.set(1, k, 1); this.mesh.children[1].scale.setScalar(0.8 + 0.12 * k); } }
 }
-Wardrobe.prototype.crown = function crown() { return (this.look && this.look.head && this.look.cls !== 'child' && !this.veil ? 0.235 : 0.215) * this.k * (this.headK > 1 ? 1.25 : 1); };
 // the pose of an act of acting_acts.js at its time t
 export function actPose(rig, obj, act, t) { const d = ACTS[act]; if (d && d.pose) applyPose(rig, obj, d.pose.keys ? track(d.pose.keys, (t / d.pose.period) % 1) : d.pose); }
 void [_q, _pq, _oq, _a, _b, _R, _s];
