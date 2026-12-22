@@ -1,0 +1,575 @@
+{
+ "started": "2026-12-22T09:52:42.279Z",
+ "runs": {
+  "desktop": {
+   "checks": [
+    {
+     "name": "page loaded (first start)",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "title first",
+     "ok": true
+    },
+    {
+     "name": "no save: no Continue on the title",
+     "ok": true
+    },
+    {
+     "name": "start card: the title, a line and the minutes",
+     "ok": true,
+     "detail": {
+      "on": true,
+      "title": "The School of Arms",
+      "line": "Carry the bows, hide a target, earn a horse.",
+      "minutes": 6,
+      "text": "About 6 min"
+     }
+    },
+    {
+     "name": "start card: minutes from the objectives (2-12 for this story mission)",
+     "ok": true,
+     "detail": 6
+    },
+    {
+     "name": "start card: a tap closes it",
+     "ok": true
+    },
+    {
+     "name": "the start place is kept for Restart",
+     "ok": true,
+     "detail": {
+      "x": 726.2831406589138,
+      "z": -313.4965363552836
+     }
+    },
+    {
+     "name": "fail 1: the stage fails with its own fail",
+     "ok": true
+    },
+    {
+     "name": "fail card: why in a few words",
+     "ok": true,
+     "detail": "The princes saw you."
+    },
+    {
+     "name": "fail card: one tip from the mission data",
+     "ok": true,
+     "detail": "TipWait until the princes look away."
+    },
+    {
+     "name": "fail card: Retry (checkpoint), Restart (start), Quit; no Skip after one fail",
+     "ok": true,
+     "detail": [
+      "retry",
+      "restart",
+      "quit"
+     ]
+    },
+    {
+     "name": "Retry goes back to the checkpoint",
+     "ok": true
+    },
+    {
+     "name": "fail 2: the stage fails again",
+     "ok": true
+    },
+    {
+     "name": "fail card: Skip after 2 fails at the same checkpoint",
+     "ok": true,
+     "detail": {
+      "actions": [
+       "retry",
+       "restart",
+       "skip",
+       "quit"
+      ],
+      "fails": 2
+     }
+    },
+    {
+     "name": "Restart: the start stage, the hero at the start place",
+     "ok": true,
+     "detail": {
+      "back0": {
+       "x": 726.2831406589138,
+       "z": -313.4965363552836
+      },
+      "start0": {
+       "x": 726.2831406589138,
+       "z": -313.4965363552836
+      }
+     }
+    },
+    {
+     "name": "Skip goes on to the next stage",
+     "ok": true,
+     "detail": "the_test"
+    },
+    {
+     "name": "the watch is after the hero before it is put away",
+     "ok": true,
+     "detail": 1
+    },
+    {
+     "name": "put away: the suspend save is written at once (< 150 ms)",
+     "ok": true,
+     "detail": {
+      "why": "hidden",
+      "ok": true,
+      "ms": 2.7,
+      "position": {
+       "region": "hastinapura",
+       "x_km": 8.583,
+       "y_km": 9.2945,
+       "z_m": 4.62,
+       "heading_deg": 120
+      },
+      "mission": null,
+      "checkpoint": null,
+      "time": "noon",
+      "money": {
+       "nishka": 7,
+       "krishnala": 25
+      },
+      "items": 1,
+      "heat": 1,
+      "saved_at": "2026-12-22T09:55:29.757Z"
+     }
+    },
+    {
+     "name": "the suspend save is the one Continue offers",
+     "ok": true,
+     "detail": {
+      "slot": "suspend",
+      "kind": "suspend",
+      "saved_at": "2026-12-22T09:55:29.757Z",
+      "mission": null
+     }
+    },
+    {
+     "name": "page loaded (reload)",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "title: Continue is the first, focused item",
+     "ok": true,
+     "detail": {
+      "focused": true,
+      "first": true,
+      "line": "Continue\nLast time Chapter 1 · School of arms of Drona · just now",
+      "menu": true
+     }
+    },
+    {
+     "name": "title: Continue says where and when (\"Last time ... ago\")",
+     "ok": true,
+     "detail": "Continue\nLast time Chapter 1 · School of arms of Drona · just now"
+    },
+    {
+     "name": "Continue: the same spot (< 1.5 m)",
+     "ok": true,
+     "detail": {
+      "before": {
+       "x": 8.582999999999998,
+       "y": 9.294500000000001,
+       "money": 7.25,
+       "items": {
+        "item_reed_arrows_5": 2
+       },
+       "time": "noon",
+       "heat": 1,
+       "mission": "idle"
+      },
+      "after": {
+       "x": 8.583,
+       "y": 9.2945,
+       "money": 7.25,
+       "items": {
+        "item_reed_arrows_5": 2
+       },
+       "time": "noon",
+       "heat": 1,
+       "mission": "idle"
+      },
+      "m": 0
+     }
+    },
+    {
+     "name": "Continue: the same money and things",
+     "ok": true,
+     "detail": {
+      "before": [
+       7.25,
+       {
+        "item_reed_arrows_5": 2
+       }
+      ],
+      "after": [
+       7.25,
+       {
+        "item_reed_arrows_5": 2
+       }
+      ]
+     }
+    },
+    {
+     "name": "Continue: the same time of day",
+     "ok": true,
+     "detail": {
+      "before": "noon",
+      "after": "noon"
+     }
+    },
+    {
+     "name": "Continue: the wanted level comes back",
+     "ok": true,
+     "detail": {
+      "before": 1,
+      "after": 1
+     }
+    },
+    {
+     "name": "the service worker controls the page and has the files",
+     "ok": true,
+     "detail": {
+      "state": "ready",
+      "version": "846084d64036",
+      "assets": "e3b0c44298fc",
+      "cached": 144,
+      "controlled": true,
+      "error": null
+     }
+    },
+    {
+     "name": "page loaded (offline reload)",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "offline: the title with Continue",
+     "ok": true
+    },
+    {
+     "name": "offline: Continue plays at the same spot",
+     "ok": true,
+     "detail": {
+      "m": 0
+     }
+    },
+    {
+     "name": "offline: no load errors",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [
+    {
+     "file": "out/session/desktop_start_card.png",
+     "note": "mission start card: title, one line, About N min"
+    },
+    {
+     "file": "out/session/desktop_fail_1.png",
+     "note": "fail card: why, a tip, Retry from the checkpoint, Restart, Quit"
+    },
+    {
+     "file": "out/session/desktop_fail_2_skip.png",
+     "note": "fail card after two fails: Skip offered"
+    },
+    {
+     "file": "out/session/desktop_title_continue.png",
+     "note": "title with a save: dark, Continue first and focused, Menu"
+    },
+    {
+     "file": "out/session/desktop_continued.png",
+     "note": "play again at the same spot after the reload"
+    },
+    {
+     "file": "out/session/desktop_offline.png",
+     "note": "offline: the server stopped, the network cut, still playing"
+    }
+   ],
+   "pass": 32
+  },
+  "phone": {
+   "checks": [
+    {
+     "name": "page loaded (first start)",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "title first",
+     "ok": true
+    },
+    {
+     "name": "no save: no Continue on the title",
+     "ok": true
+    },
+    {
+     "name": "start card: the title, a line and the minutes",
+     "ok": true,
+     "detail": {
+      "on": true,
+      "title": "The School of Arms",
+      "line": "Carry the bows, hide a target, earn a horse.",
+      "minutes": 6,
+      "text": "About 6 min"
+     }
+    },
+    {
+     "name": "start card: minutes from the objectives (2-12 for this story mission)",
+     "ok": true,
+     "detail": 6
+    },
+    {
+     "name": "start card: a tap closes it",
+     "ok": true
+    },
+    {
+     "name": "the start place is kept for Restart",
+     "ok": true,
+     "detail": {
+      "x": 726.2831406589138,
+      "z": -313.4965363552836
+     }
+    },
+    {
+     "name": "fail 1: the stage fails with its own fail",
+     "ok": true
+    },
+    {
+     "name": "fail card: why in a few words",
+     "ok": true,
+     "detail": "The princes saw you."
+    },
+    {
+     "name": "fail card: one tip from the mission data",
+     "ok": true,
+     "detail": "TipWait until the princes look away."
+    },
+    {
+     "name": "fail card: Retry (checkpoint), Restart (start), Quit; no Skip after one fail",
+     "ok": true,
+     "detail": [
+      "retry",
+      "restart",
+      "quit"
+     ]
+    },
+    {
+     "name": "Retry goes back to the checkpoint",
+     "ok": true
+    },
+    {
+     "name": "fail 2: the stage fails again",
+     "ok": true
+    },
+    {
+     "name": "fail card: Skip after 2 fails at the same checkpoint",
+     "ok": true,
+     "detail": {
+      "actions": [
+       "retry",
+       "restart",
+       "skip",
+       "quit"
+      ],
+      "fails": 2
+     }
+    },
+    {
+     "name": "fail card in Hindi: why, tip and buttons",
+     "ok": true,
+     "detail": {
+      "tip": "सुझावराजकुमारों के मुड़ने तक रुकें।",
+      "why": "राजकुमारों ने आपको देख लिया।"
+     }
+    },
+    {
+     "name": "Restart: the start stage, the hero at the start place",
+     "ok": true,
+     "detail": {
+      "back0": {
+       "x": 726.2831406589138,
+       "z": -313.4965363552836
+      },
+      "start0": {
+       "x": 726.2831406589138,
+       "z": -313.4965363552836
+      }
+     }
+    },
+    {
+     "name": "Skip goes on to the next stage",
+     "ok": true,
+     "detail": "the_test"
+    },
+    {
+     "name": "the watch is after the hero before it is put away",
+     "ok": true,
+     "detail": 1
+    },
+    {
+     "name": "put away: the suspend save is written at once (< 150 ms)",
+     "ok": true,
+     "detail": {
+      "why": "app",
+      "ok": true,
+      "ms": 5.9,
+      "position": {
+       "region": "hastinapura",
+       "x_km": 8.583,
+       "y_km": 9.2945,
+       "z_m": 4.62,
+       "heading_deg": 120
+      },
+      "mission": null,
+      "checkpoint": null,
+      "time": "noon",
+      "money": {
+       "nishka": 7,
+       "krishnala": 25
+      },
+      "items": 1,
+      "heat": 1,
+      "saved_at": "2026-12-22T09:59:54.316Z"
+     }
+    },
+    {
+     "name": "the suspend save is the one Continue offers",
+     "ok": true,
+     "detail": {
+      "slot": "suspend",
+      "kind": "suspend",
+      "saved_at": "2026-12-22T09:59:54.316Z",
+      "mission": null
+     }
+    },
+    {
+     "name": "page loaded (reload)",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "title: Continue is the first, focused item",
+     "ok": true,
+     "detail": {
+      "focused": true,
+      "first": true,
+      "line": "Continue\nLast time Chapter 1 · School of arms of Drona · just now",
+      "menu": true
+     }
+    },
+    {
+     "name": "title: Continue says where and when (\"Last time ... ago\")",
+     "ok": true,
+     "detail": "Continue\nLast time Chapter 1 · School of arms of Drona · just now"
+    },
+    {
+     "name": "Continue: the same spot (< 1.5 m)",
+     "ok": true,
+     "detail": {
+      "before": {
+       "x": 8.582999999999998,
+       "y": 9.294500000000001,
+       "money": 7.25,
+       "items": {
+        "item_reed_arrows_5": 2
+       },
+       "time": "noon",
+       "heat": 1,
+       "mission": "idle"
+      },
+      "after": {
+       "x": 8.583,
+       "y": 9.2945,
+       "money": 7.25,
+       "items": {
+        "item_reed_arrows_5": 2
+       },
+       "time": "noon",
+       "heat": 1,
+       "mission": "idle"
+      },
+      "m": 0
+     }
+    },
+    {
+     "name": "Continue: the same money and things",
+     "ok": true,
+     "detail": {
+      "before": [
+       7.25,
+       {
+        "item_reed_arrows_5": 2
+       }
+      ],
+      "after": [
+       7.25,
+       {
+        "item_reed_arrows_5": 2
+       }
+      ]
+     }
+    },
+    {
+     "name": "Continue: the same time of day",
+     "ok": true,
+     "detail": {
+      "before": "noon",
+      "after": "noon"
+     }
+    },
+    {
+     "name": "Continue: the wanted level comes back",
+     "ok": true,
+     "detail": {
+      "before": 1,
+      "after": 1
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [
+    {
+     "file": "out/session/phone_start_card.png",
+     "note": "mission start card: title, one line, About N min"
+    },
+    {
+     "file": "out/session/phone_fail_1.png",
+     "note": "fail card: why, a tip, Retry from the checkpoint, Restart, Quit"
+    },
+    {
+     "file": "out/session/phone_fail_2_skip.png",
+     "note": "fail card after two fails: Skip offered (Hindi)"
+    },
+    {
+     "file": "out/session/phone_title_continue.png",
+     "note": "title with a save: dark, Continue first and focused, Menu"
+    },
+    {
+     "file": "out/session/phone_continued.png",
+     "note": "play again at the same spot after the reload"
+    }
+   ],
+   "pass": 28
+  }
+ },
+ "passed": true
+}

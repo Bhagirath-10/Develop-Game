@@ -1,0 +1,596 @@
+{
+ "started": "2026-12-22T09:44:32.867Z",
+ "runs": {
+  "desktop": {
+   "checks": [
+    {
+     "name": "page loaded (title=1&who=1&q=low)",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "first launch: \"Who is playing?\"",
+     "ok": true,
+     "detail": "who"
+    },
+    {
+     "name": "first launch: no player yet",
+     "ok": true
+    },
+    {
+     "name": "typing a name moves nothing in the menus",
+     "ok": true
+    },
+    {
+     "name": "one player made, with the name and crest picked",
+     "ok": true,
+     "detail": [
+      {
+       "id": "pf_t05d2xooz",
+       "name": "Arjun",
+       "crest": "bow",
+       "color": "indigo",
+       "ns": "",
+       "summary": null,
+       "cloud": null
+      }
+     ]
+    },
+    {
+     "name": "the first player owns the plain keys (old saves kept), no cloud id yet",
+     "ok": true,
+     "detail": {
+      "id": "pf_t05d2xooz",
+      "name": "Arjun",
+      "crest": "bow",
+      "color": "indigo",
+      "ns": "",
+      "summary": null,
+      "cloud": null
+     }
+    },
+    {
+     "name": "the player chip on the title",
+     "ok": true
+    },
+    {
+     "name": "Journey opens from the main menu",
+     "ok": true
+    },
+    {
+     "name": "Journey: nothing done, chapter 1 is now",
+     "ok": true,
+     "detail": {
+      "pct": 0,
+      "now": 1,
+      "next": "ch01_school_of_arms"
+     }
+    },
+    {
+     "name": "Journey: drawn from the mission data (18 chapters, every story mission)",
+     "ok": true,
+     "detail": {
+      "chapters": 18,
+      "total": 159
+     }
+    },
+    {
+     "name": "player 1: the test hook passes the mission",
+     "ok": true
+    },
+    {
+     "name": "player 1: the Mission complete card shows",
+     "ok": true,
+     "detail": {
+      "id": "ch01_school_of_arms",
+      "title": "The School of Arms",
+      "got": 1,
+      "run": 1,
+      "max": 2,
+      "tier": "silver",
+      "medals": [
+       "no",
+       "new"
+      ],
+      "replay": false,
+      "canReplay": true,
+      "earned": [
+       [
+        "+1",
+        "Nishka"
+       ],
+       [
+        "+120",
+        "XP"
+       ],
+       [
+        "+1",
+        "Item"
+       ]
+      ],
+      "before": 0,
+      "after": 0.6,
+      "sideBefore": 0,
+      "sideAfter": 0,
+      "chapter": 1,
+      "chapterDone": false,
+      "next": "ch01_ekalavya",
+      "nextLine": "Follow the princes on the hunt.",
+      "closed": false,
+      "shown": true
+     }
+    },
+    {
+     "name": "player 1: the card's progress moves up",
+     "ok": true,
+     "detail": {
+      "before": 0,
+      "after": 0.6
+     }
+    },
+    {
+     "name": "player 1: medals as stars and a next mission with a short line",
+     "ok": true,
+     "detail": {
+      "got": 1,
+      "max": 2,
+      "next": "ch01_ekalavya",
+      "line": "Follow the princes on the hunt."
+     }
+    },
+    {
+     "name": "player 1: few words on the card",
+     "ok": true,
+     "detail": {
+      "stars": 2,
+      "pct": "0.6%",
+      "words": 32
+     }
+    },
+    {
+     "name": "Continue closes the card",
+     "ok": true
+    },
+    {
+     "name": "Journey opens from the pause menu",
+     "ok": true
+    },
+    {
+     "name": "Journey: the finished mission is done (data and node)",
+     "ok": true,
+     "detail": {
+      "state": "done",
+      "node": "done",
+      "done": 1,
+      "pct": 0.6
+     }
+    },
+    {
+     "name": "Journey: the next mission is now",
+     "ok": true,
+     "detail": {
+      "next": "ch01_ekalavya"
+     }
+    },
+    {
+     "name": "the player card keeps the progress",
+     "ok": true,
+     "detail": {
+      "chapter": 1,
+      "story_pct": 0.6,
+      "done": 1,
+      "play_time_s": 0,
+      "dharma": 0,
+      "money": 1,
+      "saved_at": "2026-12-22T09:45:57.987Z"
+     }
+    },
+    {
+     "name": "the chip opens the players",
+     "ok": true
+    },
+    {
+     "name": "second player made and playing, in its own key space",
+     "ok": true,
+     "detail": [
+      {
+       "id": "pf_t05d2xooz",
+       "name": "Arjun",
+       "crest": "bow",
+       "color": "indigo",
+       "ns": "",
+       "summary": {
+        "chapter": 1,
+        "story_pct": 0.6,
+        "done": 1,
+        "play_time_s": 0,
+        "dharma": 0,
+        "money": 1,
+        "saved_at": "2026-12-22T09:45:57.987Z"
+       },
+       "cloud": null
+      },
+      {
+       "id": "pf_0hhcg8d3r",
+       "name": "Bhima",
+       "crest": "mace",
+       "color": "teal",
+       "ns": "p.pf_0hhcg8d3r.",
+       "summary": null,
+       "cloud": null
+      }
+     ]
+    },
+    {
+     "name": "second player: no saves (no Continue)",
+     "ok": true
+    },
+    {
+     "name": "second player: nothing done",
+     "ok": true,
+     "detail": {
+      "pct": 0,
+      "state": "now"
+     }
+    },
+    {
+     "name": "second player: the Journey in Hindi",
+     "ok": true
+    },
+    {
+     "name": "player 2: the test hook passes the mission",
+     "ok": true
+    },
+    {
+     "name": "player 2: the Mission complete card shows",
+     "ok": true,
+     "detail": {
+      "id": "ch01_school_of_arms",
+      "title": "शस्त्र-विद्यालय",
+      "got": 1,
+      "run": 1,
+      "max": 2,
+      "tier": "silver",
+      "medals": [
+       "no",
+       "new"
+      ],
+      "replay": false,
+      "canReplay": true,
+      "earned": [
+       [
+        "+1",
+        "निष्क"
+       ],
+       [
+        "+120",
+        "अनुभव"
+       ],
+       [
+        "+1",
+        "वस्तु"
+       ]
+      ],
+      "before": 0,
+      "after": 0.6,
+      "sideBefore": 0,
+      "sideAfter": 0,
+      "chapter": 1,
+      "chapterDone": false,
+      "next": "ch01_ekalavya",
+      "nextLine": "शिकार पर राजकुमारों के पीछे चलिए।",
+      "closed": false,
+      "shown": true
+     }
+    },
+    {
+     "name": "player 2: the card's progress moves up",
+     "ok": true,
+     "detail": {
+      "before": 0,
+      "after": 0.6
+     }
+    },
+    {
+     "name": "player 2: medals as stars and a next mission with a short line",
+     "ok": true,
+     "detail": {
+      "got": 1,
+      "max": 2,
+      "next": "ch01_ekalavya",
+      "line": "शिकार पर राजकुमारों के पीछे चलिए।"
+     }
+    },
+    {
+     "name": "player 2: few words on the card",
+     "ok": true,
+     "detail": {
+      "stars": 2,
+      "pct": "0.6%",
+      "words": 28
+     }
+    },
+    {
+     "name": "player 2: the card starts from 0 (not the first player's progress)",
+     "ok": true
+    },
+    {
+     "name": "switched back to the first player",
+     "ok": true
+    },
+    {
+     "name": "the first player's language comes back (English)",
+     "ok": true
+    },
+    {
+     "name": "the first player's saves come back (Continue)",
+     "ok": true
+    },
+    {
+     "name": "the first player's progress comes back",
+     "ok": true,
+     "detail": {
+      "pct": 0.6
+     }
+    },
+    {
+     "name": "rename",
+     "ok": true
+    },
+    {
+     "name": "delete: the player and its saves are gone, the first one stays",
+     "ok": true,
+     "detail": {
+      "list": [
+       "Arjun"
+      ],
+      "leftKeys": []
+     }
+    },
+    {
+     "name": "page loaded (title=1&who=1&q=low)",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "reload: straight to the title (the player is remembered)",
+     "ok": true
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [
+    {
+     "file": "out/profile/desktop_who.png",
+     "note": "first launch: who is playing (a name, a crest)"
+    },
+    {
+     "file": "out/profile/desktop_title.png",
+     "note": "title with the player chip"
+    },
+    {
+     "file": "out/profile/desktop_journey_empty.png",
+     "note": "Journey before any progress"
+    },
+    {
+     "file": "out/profile/desktop_card.png",
+     "note": "Mission complete: medals, earned, the progress bar, the next mission"
+    },
+    {
+     "file": "out/profile/desktop_journey.png",
+     "note": "Journey in the pause menu: chapter 1 with the first mission done"
+    },
+    {
+     "file": "out/profile/desktop_journey_hi_p2.png",
+     "note": "the second player: Journey in Hindi, nothing done"
+    },
+    {
+     "file": "out/profile/desktop_players.png",
+     "note": "the players: two cards, the one playing marked"
+    }
+   ],
+   "pass": 40
+  },
+  "phone": {
+   "checks": [
+    {
+     "name": "page loaded (title=1&who=1&q=phone)",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "first launch: \"Who is playing?\"",
+     "ok": true,
+     "detail": "who"
+    },
+    {
+     "name": "first launch: no player yet",
+     "ok": true
+    },
+    {
+     "name": "one player made, with the name and crest picked",
+     "ok": true,
+     "detail": [
+      {
+       "id": "pf_oojwhpph9",
+       "name": "Player 1",
+       "crest": "lotus",
+       "color": "crimson",
+       "ns": "",
+       "summary": null,
+       "cloud": null
+      }
+     ]
+    },
+    {
+     "name": "the first player owns the plain keys (old saves kept), no cloud id yet",
+     "ok": true,
+     "detail": {
+      "id": "pf_oojwhpph9",
+      "name": "Player 1",
+      "crest": "lotus",
+      "color": "crimson",
+      "ns": "",
+      "summary": null,
+      "cloud": null
+     }
+    },
+    {
+     "name": "the player chip on the title",
+     "ok": true
+    },
+    {
+     "name": "Journey opens from the main menu",
+     "ok": true
+    },
+    {
+     "name": "Journey: nothing done, chapter 1 is now",
+     "ok": true,
+     "detail": {
+      "pct": 0,
+      "now": 1,
+      "next": "ch01_school_of_arms"
+     }
+    },
+    {
+     "name": "Journey: drawn from the mission data (18 chapters, every story mission)",
+     "ok": true,
+     "detail": {
+      "chapters": 18,
+      "total": 159
+     }
+    },
+    {
+     "name": "player 1: the test hook passes the mission",
+     "ok": true
+    },
+    {
+     "name": "player 1: the Mission complete card shows",
+     "ok": true,
+     "detail": {
+      "id": "ch01_school_of_arms",
+      "title": "The School of Arms",
+      "got": 1,
+      "run": 1,
+      "max": 2,
+      "tier": "silver",
+      "medals": [
+       "no",
+       "new"
+      ],
+      "replay": false,
+      "canReplay": true,
+      "earned": [
+       [
+        "+1",
+        "Nishka"
+       ],
+       [
+        "+120",
+        "XP"
+       ],
+       [
+        "+1",
+        "Item"
+       ]
+      ],
+      "before": 0,
+      "after": 0.6,
+      "sideBefore": 0,
+      "sideAfter": 0,
+      "chapter": 1,
+      "chapterDone": false,
+      "next": "ch01_ekalavya",
+      "nextLine": "Follow the princes on the hunt.",
+      "closed": false,
+      "shown": true
+     }
+    },
+    {
+     "name": "player 1: the card's progress moves up",
+     "ok": true,
+     "detail": {
+      "before": 0,
+      "after": 0.6
+     }
+    },
+    {
+     "name": "player 1: medals as stars and a next mission with a short line",
+     "ok": true,
+     "detail": {
+      "got": 1,
+      "max": 2,
+      "next": "ch01_ekalavya",
+      "line": "Follow the princes on the hunt."
+     }
+    },
+    {
+     "name": "player 1: few words on the card",
+     "ok": true,
+     "detail": {
+      "stars": 2,
+      "pct": "0.6%",
+      "words": 32
+     }
+    },
+    {
+     "name": "Continue closes the card",
+     "ok": true
+    },
+    {
+     "name": "Journey opens from the pause menu",
+     "ok": true
+    },
+    {
+     "name": "Journey: the finished mission is done (data and node)",
+     "ok": true,
+     "detail": {
+      "state": "done",
+      "node": "done",
+      "done": 1,
+      "pct": 0.6
+     }
+    },
+    {
+     "name": "Journey: the next mission is now",
+     "ok": true,
+     "detail": {
+      "next": "ch01_ekalavya"
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [
+    {
+     "file": "out/profile/phone_who.png",
+     "note": "first launch: who is playing (a name, a crest)"
+    },
+    {
+     "file": "out/profile/phone_title.png",
+     "note": "title with the player chip"
+    },
+    {
+     "file": "out/profile/phone_card.png",
+     "note": "Mission complete: medals, earned, the progress bar, the next mission"
+    },
+    {
+     "file": "out/profile/phone_journey.png",
+     "note": "Journey in the pause menu: chapter 1 with the first mission done"
+    }
+   ],
+   "pass": 19
+  }
+ },
+ "passed": true
+}

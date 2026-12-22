@@ -1,0 +1,1001 @@
+{
+ "started": "2026-12-22T10:37:40.918Z",
+ "runs": {
+  "desktop": {
+   "checks": [
+    {
+     "name": "page loaded",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "eleven groups with their totals from the data",
+     "ok": true,
+     "detail": {
+      "story": 159,
+      "side": 32,
+      "tales": 4,
+      "stones": 27,
+      "wild": 7,
+      "horses": 5,
+      "weapons": 7,
+      "people": 27,
+      "rumours": 7,
+      "gold": 155,
+      "strange": 8
+     }
+    },
+    {
+     "name": "a new game: only the weapons he carries (bow, copper sword, spear, mace, hide shield)",
+     "ok": true,
+     "detail": {
+      "done": 5,
+      "total": 7,
+      "got": [
+       "item_practice_bow",
+       "item_sword_copper",
+       "item_spear",
+       "item_mace",
+       "item_shield_hide"
+      ]
+     }
+    },
+    {
+     "name": "the first look sets the told percent quietly (no toast)",
+     "ok": true,
+     "detail": {
+      "flag": {
+       "v": 1,
+       "rode": [],
+       "wp": [
+        "item_sword_copper",
+        "item_spear",
+        "item_mace",
+        "item_shield_hide"
+       ],
+       "top": 3
+      },
+      "lines": []
+     }
+    },
+    {
+     "name": "his own horse ridden is noted (Mounts ridden)",
+     "ok": true,
+     "detail": [
+      "owns item_sword_copper",
+      "owns item_spear",
+      "owns item_mace",
+      "owns item_shield_hide",
+      "rode own"
+     ]
+    },
+    {
+     "name": "a weapon bought is noted, and still counts once sold (6 of 7)",
+     "ok": true,
+     "detail": {
+      "done": 6,
+      "total": 7,
+      "got": [
+       "item_practice_bow",
+       "item_sword_copper",
+       "item_sword_iron",
+       "item_spear",
+       "item_mace",
+       "item_shield_hide"
+      ]
+     }
+    },
+    {
+     "name": "a story mission passed with every medal: story 1, gold 1, its people met",
+     "ok": true,
+     "detail": {
+      "story": {
+       "done": 1,
+       "total": 159
+      },
+      "gold": {
+       "done": 1,
+       "total": 155
+      },
+      "people": {
+       "done": 7,
+       "total": 27,
+       "got": [
+        "kripa",
+        "drona",
+        "duryodhana",
+        "yudhishthira",
+        "bhima",
+        "arjuna",
+        "o_armoury_master"
+       ]
+      },
+      "cast": [
+       "o_armoury_master",
+       "drona",
+       "kripa",
+       "arjuna",
+       "yudhishthira",
+       "duryodhana",
+       "bhima"
+      ]
+     }
+    },
+    {
+     "name": "star stones, an animal and a high place from the curio flag (3 of 27, 2 of 7)",
+     "ok": true,
+     "detail": {
+      "stones": {
+       "done": 3,
+       "total": 27,
+       "got": [
+        "0",
+        "1",
+        "2"
+       ]
+      },
+      "wild": {
+       "done": 2,
+       "total": 7,
+       "got": [
+        "dog",
+        "v_west_gate"
+       ]
+      }
+     }
+    },
+    {
+     "name": "a rumour followed (echoes) and a side tale done (its mission passed)",
+     "ok": true,
+     "detail": {
+      "rumours": {
+       "done": 1,
+       "total": 7,
+       "got": [
+        "hermit_river"
+       ]
+      },
+      "tales": {
+       "done": 1,
+       "total": 4,
+       "got": [
+        "nala"
+       ]
+      }
+     }
+    },
+    {
+     "name": "Kirti % is the groups by weight",
+     "ok": true,
+     "detail": {
+      "pct": 12.7,
+      "want": 12.66691704747091
+     }
+    },
+    {
+     "name": "the toast comes once, for the new whole percent",
+     "ok": true,
+     "detail": {
+      "lines": [
+       "Kirti 12%"
+      ],
+      "log": [
+       {
+        "t": "up",
+        "from": 5,
+        "to": 12
+       }
+      ],
+      "from": 3,
+      "to": 12
+     }
+    },
+    {
+     "name": "the toast is short and on the screen",
+     "ok": true,
+     "detail": {
+      "x": 10,
+      "y": 62,
+      "w": 113.4375,
+      "h": 26.1875,
+      "W": 1280,
+      "H": 720,
+      "words": 2
+     }
+    },
+    {
+     "name": "no second toast for the same percent",
+     "ok": true,
+     "detail": [
+      {
+       "t": "up",
+       "from": 3,
+       "to": 5
+      },
+      {
+       "t": "up",
+       "from": 5,
+       "to": 12
+      }
+     ]
+    },
+    {
+     "name": "the Journey has a Kirti button with the percent, beside the Chronicle (not over it)",
+     "ok": true,
+     "detail": {
+      "pct": "12%",
+      "over": false,
+      "h": 44
+     }
+    },
+    {
+     "name": "it opens the Kirti page",
+     "ok": true
+    },
+    {
+     "name": "each group shows \"N of M\" as the numbers say",
+     "ok": true,
+     "detail": {
+      "story": {
+       "done": 1,
+       "total": 159,
+       "text": "1 of 159"
+      },
+      "side": {
+       "done": 0,
+       "total": 32,
+       "text": "0 of 32"
+      },
+      "tales": {
+       "done": 1,
+       "total": 4,
+       "text": "1 of 4"
+      },
+      "stones": {
+       "done": 3,
+       "total": 27,
+       "text": "3 of 27"
+      },
+      "wild": {
+       "done": 2,
+       "total": 7,
+       "text": "2 of 7"
+      },
+      "horses": {
+       "done": 1,
+       "total": 5,
+       "text": "1 of 5"
+      },
+      "weapons": {
+       "done": 6,
+       "total": 7,
+       "text": "6 of 7"
+      },
+      "people": {
+       "done": 7,
+       "total": 27,
+       "text": "7 of 27"
+      },
+      "rumours": {
+       "done": 1,
+       "total": 7,
+       "text": "1 of 7"
+      },
+      "gold": {
+       "done": 1,
+       "total": 155,
+       "text": "1 of 155"
+      },
+      "strange": {
+       "done": 0,
+       "total": 8,
+       "text": "0 of 8"
+      }
+     }
+    },
+    {
+     "name": "the ring shows Kirti %",
+     "ok": true
+    },
+    {
+     "name": "the groups: all eleven, none over another, inside the screen, no key letters",
+     "ok": true,
+     "detail": {
+      "n": 11,
+      "over": 0,
+      "out": 0,
+      "kbd": 0,
+      "W": 1280,
+      "H": 720
+     }
+    },
+    {
+     "name": "one short line per group (at most 12 words)",
+     "ok": true,
+     "detail": [
+      6,
+      7,
+      7,
+      7,
+      6,
+      5,
+      5,
+      6,
+      6,
+      5,
+      4
+     ]
+    },
+    {
+     "name": "Star stones: 27 entries, 3 found with their lore, the others \"Not found yet\"",
+     "ok": true,
+     "detail": [
+      {
+       "cls": "got",
+       "name": "Ashvini",
+       "lore": "The horse-head star of the healer twins."
+      },
+      {
+       "cls": "got",
+       "name": "Bharani",
+       "lore": "The star of Yama, lord of death."
+      },
+      {
+       "cls": "got",
+       "name": "Krittika",
+       "lore": "Agni's star: the six who nursed Skanda."
+      },
+      {
+       "cls": "no",
+       "name": "Rohini",
+       "lore": "Not found yet"
+      },
+      {
+       "cls": "no",
+       "name": "Mrigashira",
+       "lore": "Not found yet"
+      },
+      {
+       "cls": "no",
+       "name": "Ardra",
+       "lore": "Not found yet"
+      }
+     ]
+    },
+    {
+     "name": "the list shows \"3 of 27\"",
+     "ok": true
+    },
+    {
+     "name": "every lore line is short (at most 12 words)",
+     "ok": true
+    },
+    {
+     "name": "Back goes to the groups first",
+     "ok": true
+    },
+    {
+     "name": "People met: the people of the mission named with a line; the others without a name",
+     "ok": true,
+     "detail": [
+      {
+       "cls": "no",
+       "name": "· · ·",
+       "lore": "Not met yet"
+      },
+      {
+       "cls": "no",
+       "name": "· · ·",
+       "lore": "Not met yet"
+      },
+      {
+       "cls": "no",
+       "name": "· · ·",
+       "lore": "Not met yet"
+      },
+      {
+       "cls": "no",
+       "name": "· · ·",
+       "lore": "Not met yet"
+      },
+      {
+       "cls": "no",
+       "name": "· · ·",
+       "lore": "Not met yet"
+      },
+      {
+       "cls": "got",
+       "name": "Kripa",
+       "lore": "The first teacher of arms to the princes."
+      },
+      {
+       "cls": "got",
+       "name": "Drona",
+       "lore": "The great teacher. Arjuna is his best pupil."
+      },
+      {
+       "cls": "no",
+       "name": "· · ·",
+       "lore": "Not met yet"
+      }
+     ]
+    },
+    {
+     "name": "the list: none over another, inside the screen",
+     "ok": true,
+     "detail": {
+      "n": 27,
+      "over": 0,
+      "out": 0,
+      "kbd": 0,
+      "W": 1280,
+      "H": 720
+     }
+    },
+    {
+     "name": "Mounts: five, his own horse ridden",
+     "ok": true,
+     "detail": [
+      "got:Your horse",
+      "no:Pack horse",
+      "no:War horse",
+      "no:Chariot",
+      "no:Bullock cart"
+     ]
+    },
+    {
+     "name": "the Chronicle has a Kirti card with the percent",
+     "ok": true
+    },
+    {
+     "name": "the card opens the Kirti page",
+     "ok": true
+    },
+    {
+     "name": "Hindi: the page in Devanagari (\"27 में से 3\")",
+     "ok": true,
+     "detail": {
+      "title": "कीर्ति",
+      "n": "27 में से 3",
+      "g": "जिनसे मिले"
+     }
+    },
+    {
+     "name": "after the title, the latest save of this player has the same Kirti",
+     "ok": true,
+     "detail": {
+      "title": 12.7,
+      "play": 12.7
+     }
+    },
+    {
+     "name": "another player has his own Kirti (nothing done yet)",
+     "ok": true,
+     "detail": {
+      "other": "pf_j6vd42qw2",
+      "pct": 3.6
+     }
+    },
+    {
+     "name": "back to the first player: his Kirti again",
+     "ok": true,
+     "detail": 12.7
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [
+    {
+     "file": "out/kirti/desktop_toast.png",
+     "note": "play: the feed line \"Kirti N%\" after progress"
+    },
+    {
+     "file": "out/kirti/desktop_page.png",
+     "note": "the Kirti page: the ring and eleven groups with counts"
+    },
+    {
+     "file": "out/kirti/desktop_stones.png",
+     "note": "Star stones: three found"
+    },
+    {
+     "file": "out/kirti/desktop_people.png",
+     "note": "People met"
+    },
+    {
+     "file": "out/kirti/desktop_chronicle.png",
+     "note": "the Chronicle with its Kirti card"
+    },
+    {
+     "file": "out/kirti/desktop_hindi.png",
+     "note": "the Kirti page in Hindi"
+    }
+   ]
+  },
+  "phone": {
+   "checks": [
+    {
+     "name": "page loaded",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "eleven groups with their totals from the data",
+     "ok": true,
+     "detail": {
+      "story": 159,
+      "side": 32,
+      "tales": 4,
+      "stones": 27,
+      "wild": 7,
+      "horses": 5,
+      "weapons": 7,
+      "people": 27,
+      "rumours": 7,
+      "gold": 155,
+      "strange": 8
+     }
+    },
+    {
+     "name": "a new game: only the weapons he carries (bow, copper sword, spear, mace, hide shield)",
+     "ok": true,
+     "detail": {
+      "done": 5,
+      "total": 7,
+      "got": [
+       "item_practice_bow",
+       "item_sword_copper",
+       "item_spear",
+       "item_mace",
+       "item_shield_hide"
+      ]
+     }
+    },
+    {
+     "name": "the first look sets the told percent quietly (no toast)",
+     "ok": true,
+     "detail": {
+      "flag": {
+       "v": 1,
+       "rode": [],
+       "wp": [
+        "item_sword_copper",
+        "item_spear",
+        "item_mace",
+        "item_shield_hide"
+       ],
+       "top": 3
+      },
+      "lines": []
+     }
+    },
+    {
+     "name": "a story mission passed with every medal: story 1, gold 1, its people met",
+     "ok": true,
+     "detail": {
+      "story": {
+       "done": 1,
+       "total": 159
+      },
+      "gold": {
+       "done": 1,
+       "total": 155
+      },
+      "people": {
+       "done": 7,
+       "total": 27,
+       "got": [
+        "kripa",
+        "drona",
+        "duryodhana",
+        "yudhishthira",
+        "bhima",
+        "arjuna",
+        "o_armoury_master"
+       ]
+      },
+      "cast": [
+       "o_armoury_master",
+       "drona",
+       "kripa",
+       "arjuna",
+       "yudhishthira",
+       "duryodhana",
+       "bhima"
+      ]
+     }
+    },
+    {
+     "name": "star stones, an animal and a high place from the curio flag (3 of 27, 2 of 7)",
+     "ok": true,
+     "detail": {
+      "stones": {
+       "done": 3,
+       "total": 27,
+       "got": [
+        "0",
+        "1",
+        "2"
+       ]
+      },
+      "wild": {
+       "done": 2,
+       "total": 7,
+       "got": [
+        "dog",
+        "v_west_gate"
+       ]
+      }
+     }
+    },
+    {
+     "name": "a rumour followed (echoes) and a side tale done (its mission passed)",
+     "ok": true,
+     "detail": {
+      "rumours": {
+       "done": 1,
+       "total": 7,
+       "got": [
+        "hermit_river"
+       ]
+      },
+      "tales": {
+       "done": 1,
+       "total": 4,
+       "got": [
+        "nala"
+       ]
+      }
+     }
+    },
+    {
+     "name": "Kirti % is the groups by weight",
+     "ok": true,
+     "detail": {
+      "pct": 11,
+      "want": 10.952631333185199
+     }
+    },
+    {
+     "name": "the toast comes once, for the new whole percent",
+     "ok": true,
+     "detail": {
+      "lines": [
+       "Kirti 10%"
+      ],
+      "log": [
+       {
+        "t": "up",
+        "from": 3,
+        "to": 10
+       }
+      ],
+      "from": 3,
+      "to": 10
+     }
+    },
+    {
+     "name": "the toast is short and on the screen",
+     "ok": true,
+     "detail": {
+      "x": 12.569986343383789,
+      "y": 66,
+      "w": 113.4375,
+      "h": 26.1875,
+      "W": 640,
+      "H": 360,
+      "words": 2
+     }
+    },
+    {
+     "name": "no second toast for the same percent",
+     "ok": true,
+     "detail": [
+      {
+       "t": "up",
+       "from": 3,
+       "to": 10
+      }
+     ]
+    },
+    {
+     "name": "the Journey has a Kirti button with the percent, beside the Chronicle (not over it)",
+     "ok": true,
+     "detail": {
+      "pct": "10%",
+      "over": false,
+      "h": 44
+     }
+    },
+    {
+     "name": "it opens the Kirti page",
+     "ok": true
+    },
+    {
+     "name": "each group shows \"N of M\" as the numbers say",
+     "ok": true,
+     "detail": {
+      "story": {
+       "done": 1,
+       "total": 159,
+       "text": "1 of 159"
+      },
+      "side": {
+       "done": 0,
+       "total": 32,
+       "text": "0 of 32"
+      },
+      "tales": {
+       "done": 1,
+       "total": 4,
+       "text": "1 of 4"
+      },
+      "stones": {
+       "done": 3,
+       "total": 27,
+       "text": "3 of 27"
+      },
+      "wild": {
+       "done": 2,
+       "total": 7,
+       "text": "2 of 7"
+      },
+      "horses": {
+       "done": 0,
+       "total": 5,
+       "text": "0 of 5"
+      },
+      "weapons": {
+       "done": 5,
+       "total": 7,
+       "text": "5 of 7"
+      },
+      "people": {
+       "done": 7,
+       "total": 27,
+       "text": "7 of 27"
+      },
+      "rumours": {
+       "done": 1,
+       "total": 7,
+       "text": "1 of 7"
+      },
+      "gold": {
+       "done": 1,
+       "total": 155,
+       "text": "1 of 155"
+      },
+      "strange": {
+       "done": 0,
+       "total": 8,
+       "text": "0 of 8"
+      }
+     }
+    },
+    {
+     "name": "the ring shows Kirti %",
+     "ok": true
+    },
+    {
+     "name": "the groups: all eleven, none over another, inside the screen, no key letters",
+     "ok": true,
+     "detail": {
+      "n": 11,
+      "over": 0,
+      "out": 0,
+      "kbd": 0,
+      "W": 640,
+      "H": 360
+     }
+    },
+    {
+     "name": "one short line per group (at most 12 words)",
+     "ok": true,
+     "detail": [
+      6,
+      7,
+      7,
+      7,
+      6,
+      5,
+      5,
+      6,
+      6,
+      5,
+      4
+     ]
+    },
+    {
+     "name": "Star stones: 27 entries, 3 found with their lore, the others \"Not found yet\"",
+     "ok": true,
+     "detail": [
+      {
+       "cls": "got",
+       "name": "Ashvini",
+       "lore": "The horse-head star of the healer twins."
+      },
+      {
+       "cls": "got",
+       "name": "Bharani",
+       "lore": "The star of Yama, lord of death."
+      },
+      {
+       "cls": "got",
+       "name": "Krittika",
+       "lore": "Agni's star: the six who nursed Skanda."
+      },
+      {
+       "cls": "no",
+       "name": "Rohini",
+       "lore": "Not found yet"
+      },
+      {
+       "cls": "no",
+       "name": "Mrigashira",
+       "lore": "Not found yet"
+      },
+      {
+       "cls": "no",
+       "name": "Ardra",
+       "lore": "Not found yet"
+      }
+     ]
+    },
+    {
+     "name": "the list shows \"3 of 27\"",
+     "ok": true
+    },
+    {
+     "name": "every lore line is short (at most 12 words)",
+     "ok": true
+    },
+    {
+     "name": "Back goes to the groups first",
+     "ok": true
+    },
+    {
+     "name": "People met: the people of the mission named with a line; the others without a name",
+     "ok": true,
+     "detail": [
+      {
+       "cls": "no",
+       "name": "· · ·",
+       "lore": "Not met yet"
+      },
+      {
+       "cls": "no",
+       "name": "· · ·",
+       "lore": "Not met yet"
+      },
+      {
+       "cls": "no",
+       "name": "· · ·",
+       "lore": "Not met yet"
+      },
+      {
+       "cls": "no",
+       "name": "· · ·",
+       "lore": "Not met yet"
+      },
+      {
+       "cls": "no",
+       "name": "· · ·",
+       "lore": "Not met yet"
+      },
+      {
+       "cls": "got",
+       "name": "Kripa",
+       "lore": "The first teacher of arms to the princes."
+      },
+      {
+       "cls": "got",
+       "name": "Drona",
+       "lore": "The great teacher. Arjuna is his best pupil."
+      },
+      {
+       "cls": "no",
+       "name": "· · ·",
+       "lore": "Not met yet"
+      }
+     ]
+    },
+    {
+     "name": "the list: none over another, inside the screen",
+     "ok": true,
+     "detail": {
+      "n": 27,
+      "over": 0,
+      "out": 0,
+      "kbd": 0,
+      "W": 640,
+      "H": 360
+     }
+    },
+    {
+     "name": "Mounts: five, none ridden yet on this phone",
+     "ok": true,
+     "detail": [
+      "no:Your horse",
+      "no:Pack horse",
+      "no:War horse",
+      "no:Chariot",
+      "no:Bullock cart"
+     ]
+    },
+    {
+     "name": "800x360: the groups, none over another, inside the screen",
+     "ok": true,
+     "detail": {
+      "n": 11,
+      "over": 0,
+      "out": 0,
+      "kbd": 0,
+      "W": 800,
+      "H": 360
+     }
+    },
+    {
+     "name": "800x360 Rumours: one followed with what it was, inside the screen",
+     "ok": true,
+     "detail": {
+      "ru": [
+       "got:Drona waited to see who would act.",
+       "no:Not done yet",
+       "no:Not done yet",
+       "no:Not done yet",
+       "no:Not done yet",
+       "no:Not done yet",
+       "no:Not done yet"
+      ],
+      "lay4": {
+       "n": 7,
+       "over": 0,
+       "out": 0,
+       "kbd": 0,
+       "W": 800,
+       "H": 360
+      }
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [
+    {
+     "file": "out/kirti/phone_toast.png",
+     "note": "play: the feed line \"Kirti N%\" after progress"
+    },
+    {
+     "file": "out/kirti/phone_page.png",
+     "note": "the Kirti page: the ring and eleven groups with counts"
+    },
+    {
+     "file": "out/kirti/phone_stones.png",
+     "note": "Star stones: three found"
+    },
+    {
+     "file": "out/kirti/phone_people.png",
+     "note": "People met"
+    },
+    {
+     "file": "out/kirti/phone_page_800.png",
+     "note": "the Kirti page at 800x360"
+    },
+    {
+     "file": "out/kirti/phone_rumours_800.png",
+     "note": "Rumours followed at 800x360"
+    }
+   ]
+  }
+ },
+ "finished": "2026-12-22T10:42:47.686Z"
+}
