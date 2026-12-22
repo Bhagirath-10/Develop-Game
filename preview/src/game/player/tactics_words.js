@@ -7,6 +7,7 @@ const TW = {
   en: {
     t_help: ['To me!', 'Here! Help!', 'He is here!'], t_back: ['Fall back!', 'Back, back!'], t_run: ['Run!', 'Flee!', 'It is lost!'],
     t_leader_down: 'Their leader fell. They lose heart.',
+    t_fell: 'You fell.',
     t_hint_light: 'Gold sign: he strikes. Block as it fills.',
     t_hint_heavy: 'Red sign: a heavy blow. Roll away, then strike.',
     t_hint_arrow: 'An archer aims. Keep moving, or raise the shield.',
@@ -19,6 +20,7 @@ const TW = {
   hi: {
     t_help: ['इधर आओ!', 'मदद! यहाँ!', 'वह यहाँ है!'], t_back: ['पीछे हटो!', 'हटो, हटो!'], t_run: ['भागो!', 'भाग चलो!', 'सब गया!'],
     t_leader_down: 'उनका नायक गिरा। उनका साहस टूटा।',
+    t_fell: 'आप गिर पड़े।',
     t_hint_light: 'सुनहरा निशान: वार आता है। भरते ही रोको।',
     t_hint_heavy: 'लाल निशान: भारी वार। लुढ़को, फिर मारो।',
     t_hint_arrow: 'धनुर्धर निशाना साधे है। चलते रहो या ढाल उठाओ।',

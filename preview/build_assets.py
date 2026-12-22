@@ -70,7 +70,7 @@ TEXTURE = {'mud': ('plaster', 2.2), 'lime': ('plaster', 2.8), 'ochre': ('plaster
            'timber': ('wood', 1.1), 'thatch': ('straw', 1.6), 'road': ('sand', 4.8), 'yard': ('sand', 3.7), 'sand': ('sand', 5.2),
            'street': ('sand', 3.0), 'earthwork': ('sand', 2.5), 'cloth': ('wool', 0.15), 'crop': ('sand', 6.0)}
 WATER = ('river', 'water', 'moat')
-TEX_SRC = {'plaster': 'PaintedPlaster017_Color.jpg', 'wood': 'Wood049_Color.jpg', 'sand': 'sand_albedo.jpg', 'wool': 'wool_albedo.jpg', 'straw': 'WoodFloor050_Color.jpg'}
+TEX_SRC = {'plaster': 'PaintedPlaster017_Color.jpg', 'wood': 'Wood049_Color.jpg', 'sand': 'sand.jpg', 'wool': 'wool.jpg', 'straw': 'WoodFloor050_Color.jpg'}
 
 def palette_colour(mat, t):
     P = PALETTES.get(mat, [(0.3, 0.3, 0.3)])
