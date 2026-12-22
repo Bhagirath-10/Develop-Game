@@ -425,11 +425,7 @@
           },
           "location": "loc_matsya_ghosha_1",
           "radius_m": 30,
-          "params": {
-            "formation": "column",
-            "keep_within_m": 40,
-            "crew_role": "suta_driver"
-          }
+          "params": { "formation": "column", "keep_within_m": 40, "crew_role": "suta_driver", "cut_to_m": 300 }
         }
       ],
       "next": [
@@ -575,6 +571,7 @@
             "en": "Ride ahead with Nila to the bends below the pass. The cowherds are waiting there with the drums.",
             "hi": "नीला के साथ आगे दर्रे के नीचे के मोड़ों तक जाओ। ग्वाले वहाँ ढोल लिए प्रतीक्षा कर रहे हैं।"
           },
+          "params": { "cut_to_m": 150 },
           "location": "loc_raiders_pass",
           "radius_m": 60
         },
@@ -881,10 +878,7 @@
           },
           "location": "loc_banganga_ford",
           "radius_m": 30,
-          "params": {
-            "herding": true,
-            "with": "herd"
-          }
+          "params": { "herding": true, "with": "herd", "cut_to_m": 150 }
         },
         {
           "id": "hold",
@@ -972,10 +966,7 @@
           "target": "npc_cow",
           "location": "loc_matsya_ghosha_1",
           "radius_m": 30,
-          "params": {
-            "herding": true,
-            "count_in_counter": "cows_home"
-          }
+          "params": { "herding": true, "count_in_counter": "cows_home", "cut_to_m": 150 }
         },
         {
           "id": "counted",

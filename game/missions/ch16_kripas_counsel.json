@@ -110,6 +110,65 @@
           }
         }
       ],
+      "next": "listen_close"
+    },
+    {
+      "id": "listen_close",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "obj_tent_guard",
+          "npc": "npc_x_council_guard",
+          "model": "guard",
+          "location": "loc_kaurava_stores"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "obj_tent_guard",
+          "task": "stand_guard"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_listen_close"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "listen_close_slip",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch16_kripas_counsel.o.listen_close_slip",
+            "en": "Slip to the back of the tent, unseen.",
+            "hi": "छिपकर तंबू के पीछे जाओ।"
+          },
+          "location": "loc_kaurava_council_tent",
+          "radius_m": 8,
+          "params": {
+            "watchers": [
+              "obj_tent_guard"
+            ],
+            "detect_meter_s": 2.0,
+            "seen_flag": "ch16.listen_close_seen",
+            "cut_to_m": 78
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "listen_close_seen",
+          "when": {
+            "type": "flag",
+            "flag": "ch16.listen_close_seen",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch16_kripas_counsel.f.listen_close_seen",
+            "en": "The guard caught you listening.",
+            "hi": "पहरेदार ने तुम्हें सुनते पकड़ लिया।"
+          }
+        }
+      ],
       "next": "oil"
     },
     {
@@ -156,7 +215,10 @@
           "target": "obj_oil",
           "count": 1,
           "location": "loc_kaurava_stores",
-          "radius_m": 8
+          "radius_m": 8,
+          "params": {
+            "cut_to_m": 183
+          }
         },
         {
           "id": "to_tent",
@@ -167,7 +229,10 @@
             "hi": "दुर्योधन के सभा-तंबू जाओ।"
           },
           "location": "loc_kaurava_council_tent",
-          "radius_m": 6
+          "radius_m": 6,
+          "params": {
+            "cut_to_m": 183
+          }
         },
         {
           "id": "fill_lamps",
@@ -180,7 +245,7 @@
           "location": "loc_kaurava_council_tent",
           "radius_m": 5,
           "params": {
-            "seconds": 25,
+            "seconds": 10,
             "activity": "fill_lamps"
           }
         },
@@ -213,7 +278,10 @@
             "hi": "स्त्रियों के तंबुओं में लौटो।"
           },
           "location": "loc_kaurava_women_quarter",
-          "radius_m": 6
+          "radius_m": 6,
+          "params": {
+            "cut_to_m": 183
+          }
         },
         {
           "id": "tell_queen",
@@ -401,6 +469,21 @@
           ]
         }
       ]
+    },
+    {
+      "id": "c_listen_close",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        {
+          "speaker": "npc_bhanumati",
+          "text": {
+            "en": "Hear every word, but let no one see you.",
+            "hi": "हर शब्द सुनो, पर कोई तुम्हें न देखे।"
+          },
+          "mood": "calm"
+        }
+      ]
     }
   ],
   "medals": [
@@ -463,5 +546,16 @@
       "kind": "design",
       "note": "Vasanti filling the lamps and her report to Bhanumati are our invention; ch16_the_road_of_the_women follows the next day."
     }
-  ]
+  ],
+  "fail_tips": {
+    "listen_close_seen": {
+      "en": "Move when he looks away.",
+      "hi": "जब वह दूसरी ओर देखे, तब चलो।"
+    },
+    "hurt_friend": {
+      "en": "Be gentle with the queen.",
+      "hi": "रानी के साथ कोमल रहो।"
+    }
+  },
+  "est_minutes": 7
 }
