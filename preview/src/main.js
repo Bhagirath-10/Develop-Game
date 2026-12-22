@@ -22,8 +22,12 @@ import { Radar } from './ui/radar.js';
 import { HeroControl } from './game/player/hero.js';
 import { attachEconomy } from './game/economy.js';
 import { attachCurio } from './game/curio.js';
+import { attachHeroes } from './game/heroes.js';
 import { attachMystery } from './game/mystery.js';
 import { attachGuide } from './game/guide.js';
+import { attachSabha } from './net/sabha_play.js';
+import { attachWild } from './game/wild.js';
+import { attachCity } from './game/city_life.js';
 import { TownLife } from './game/townlife.js';
 import { audio } from './audio/audio.js';
 import { registerOffline } from './ui/offline.js';       // the service worker: plays offline after the first load (doc 18 MO5)
@@ -364,9 +368,13 @@ async function boot() {
     api.hero = ctl.testApi();
   }
   if (game) api.econ = attachEconomy(game, ctl).testApi();          // the purse and the market (src/game/economy.js)
+  if (game && ctl) api.heroes = attachHeroes(game, ctl, { world, state, camera }).testApi();     // the three heroes: whose mission it is, the hero wheel (src/game/heroes.js)
   if (game && ctl) api.curio = attachCurio(game, ctl, { world, state }).testApi();     // star stones, animals that lead, high places (src/game/curio.js)
   if (game && ctl) api.mystery = attachMystery(game, ctl, { world, state, camera }).testApi();     // strange things, never explained (src/game/mystery.js)
   if (game && ctl) api.guide = attachGuide(game, ctl, { world, state, ground, phone: !!looks.T.phone }).testApi();     // the wind, birds, smoke, clues (src/game/guide.js)
+  if (game && ctl) api.sabha = attachSabha(game, ctl, { world, scene, camera, state, manifest, base: BASE, loadCharacter, phone: !!looks.T.phone, teleportKm: (x, y) => api.teleportKm(x, y) }).testApi();     // playing together (src/net, server/sabha)
+  if (game && ctl) api.wild = attachWild(game, ctl, { world, state, camera }).testApi();     // herds, birds, jackals, elephants of the open land (src/game/wild.js)
+  if (game && ctl) api.city = attachCity(game, ctl, { world, state, camera, manifest, base: BASE, loadCharacter, bodyHere: (id) => content.bodyHere(id, manifest, BASE), looks, heroId: heroC.id, npcs: () => npcs, wallAhead, treeAt, timeName: () => TIMES[timeIdx].name, warm: (o) => warm(o), ready: () => api.ready, playing: () => ui.mode === 'play' }).testApi();     // the living street (src/game/city_life.js)
   if (P.get('townlife') !== '0') {
     town = new TownLife({ world, state, camera, npcs: () => npcs, groups, game: () => game, hero: () => ctl, wallAhead, treeAt, timeName: () => TIMES[timeIdx].name });
     api.town = town.testApi();

@@ -22,6 +22,7 @@ import { Opening } from './opening.js';
 import { EndCards } from './endcards.js';
 import { Heat } from './player/heat.js';
 import { Campaign, CampaignTriggers, CHAIN, bandOf } from './campaign.js';
+import { accidental, clearLine } from './accident.js';             // an accident in a story fight is not an attack
 import { ProgressGuard } from './progress.js';          // the story never stalls: a watchdog over the campaign
 import { Activities } from './activities.js';
 import { Echoes } from './echoes.js';
@@ -37,6 +38,9 @@ import { inTopBand, inFeed } from '../ui/labelzone.js';
 import { clueHidesMarker } from '../ui/guidance.js';
 import { Acting } from './acting.js';
 import { Leavers, OfferClock } from './comings.js';
+import { BowLesson } from './bow_lesson.js';
+import { OneText } from './one_text.js';
+import { goalTip } from './fail_tips.js';
 import { warnClosing } from './closing.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -199,6 +203,7 @@ class Game {
     if (this.campaign) this.opening = new Opening(this);         // the first freedom: the master's horse, the town opens (opening.js)
     if (this.campaign) this.endcards = new EndCards(this);       // the title at the gate, the wheel at the first choice, after the war (endcards.js)
     if (this.campaign) this.progressGuard = new ProgressGuard(this);   // nothing open, no blip, a card left behind: put right (progress.js)
+    this.oneText = new OneText(this);       // one text at a time in free roam (one_text.js)
     this.setupInput();
     this.setHelp();
     this.onItems();
@@ -244,6 +249,10 @@ class Game {
     if (!base && at.location) base = this.rawLocation(at.location, depth + 1);
     if (!base && at.settlement) {
       for (const e of this.world.tiles.values()) for (const s of e.place.settlements || []) if (s.id === at.settlement) base = { x: e.tile.x + s.pos[0] / 1000, y: e.tile.y + s.pos[1] / 1000 };
+      // a town whose tile is not loaded (the big land's towns): the land's plan, else the regions' list - a mission, the
+      // map and the travel lost the place (null) and the mission could not be started
+      if (!base) { const t = this.world.land && this.world.land.spec && (this.world.land.spec.settlements || []).find((x) => x.id === at.settlement); if (t) base = { x: t.x, y: t.y }; }
+      if (!base && this.sys && this.sys.settlements && this.sys.settlements.has(at.settlement)) { const q = this.sys.settlements.get(at.settlement); base = { x: q[0], y: q[1] }; }
     }
     if (!base) return null;
     const o = Array.isArray(l.offset_m) ? l.offset_m : l.offset_m ? [l.offset_m.east ?? l.offset_m.x ?? 0, l.offset_m.north ?? l.offset_m.y ?? 0] : [0, 0];
@@ -494,6 +503,7 @@ class Game {
       audio.ui('failed');
       this.endCine(true); this.stopArchery(); this.stealth = null; this.choice = null; hud.choices(null);
       const { info, acts } = failCard(this, e);          // why, one tip, Retry / Restart / Skip / Quit (mission_card.js)
+      goalTip(this, info);                               // (no tip for this reason: one by the goal, fail_tips.js)
       this.failInfo = info;
       hud.failScreen(this.failInfo, acts);
     });
@@ -522,7 +532,7 @@ class Game {
     // the feed is short: "+2 Dharma", "Respect −2: Armoury master".  The same kind of change within a few seconds
     // adds up on one line instead of stacking new ones (sum: the running total of that line).
     const sums = new Map();
-    const sum = (key, d) => { const now = performance.now(), s = sums.get(key); const v = s && s.until > now ? s.v + d : d; sums.set(key, { v, until: now + 5000 }); return v; };
+    const sum = (key, d) => { const now = performance.now(), s = sums.get(key); const v = s && (s.until > now || (hud.waits && hud.waits(key))) ? s.v + d : d; sums.set(key, { v, until: now + 5000 }); if (!v && hud.forget) hud.forget(key); return v; };
     const sgn = (n) => `${n > 0 ? '+' : '−'}${Math.abs(n)}`;
     cam.on('Dharma', (e) => {
       const was = bandOf(e.from), now = bandOf(e.to); const v = sum('dharma', e.delta);
@@ -903,8 +913,7 @@ class Game {
   startArchery(e) {
     this.arch = { objectiveId: e.objectiveId, target: this.runner.ctx?.stage?.objectives.find((o) => o.id === e.objectiveId)?.target, minigame: e.minigame, total: e.params.arrows || e.params.max_shots || 5, left: e.params.arrows || e.params.max_shots || 5, hits: 0, need: this.runner.ctx?.stage?.objectives.find((o) => o.id === e.objectiveId)?.count || 1, inFlight: 0, done: false, draw: 0, drawing: false };
     this.flight.wind.copy(this.rangePerp).multiplyScalar((e.params.wind || 0) * 4);
-    this.hud.toast(this.hud.t('aim_help'), 6);
-    this.touchButtons(true);
+    this.touchButtons(true); this.bowLesson.begin();
   }
   stopArchery() { if (this.arch && this.arch.drawing) audio.bowCancel(); this.arch = null; this.aiming = false; this.hud.archery(null); this.flight.wind.set(0, 0, 0); this.touchButtons(false); if (this.nocked) { this.c.hero.obj.remove(this.nocked); this.nocked = null; } this.arc && (this.arc.visible = false); }
   aimDir() { const y = this.state.camYaw, p = this.state.camPitch; return V(Math.sin(y) * Math.cos(p), Math.sin(p), Math.cos(y) * Math.cos(p)); }
@@ -927,7 +936,7 @@ class Game {
   }
   shoot() {
     const a = this.arch; if (!a || a.left <= 0 || a.done) return;
-    const draw = a.draw; a.draw = 0; a.drawing = false;
+    const draw = a.draw; a.draw = 0; a.drawing = false; this.bowLesson.shot(draw);
     if (draw < 0.25) { audio.bowCancel(); return; }
     a.left--; a.inFlight++;
     const { from, vel } = this.shotVelocity(draw);
@@ -968,7 +977,7 @@ class Game {
       if (n.gone || !n.loaded) continue;
       const base = this.sceneOf(n.pos);
       for (const h of [0.95, 1.45]) out.push({ id: n.id, kind: 'npc', owner: 'npc:' + n.id, centre: base.clone().add(V(0, h, 0)), radius: 0.28, attach: n.obj,
-        onHit: (arrow) => { if (arrow.owner === 'player') { n.hurt = true; this.bus.emit('NpcHurt', { entityId: n.id, byPlayer: true }); } return true; } });
+        onHit: (arrow) => { if (arrow.owner === 'player' && !accidental(this, n.id, this.sys.isFoe(n), { x: arrow.vel ? arrow.vel.x : 0, z: arrow.vel ? arrow.vel.z : 0 })) { n.hurt = true; this.bus.emit('NpcHurt', { entityId: n.id, byPlayer: true }); } return true; } });     // (an arrow that strays in a story fight: accident.js)
     }
     return out;
   }
@@ -1172,9 +1181,11 @@ class Game {
     if (this.encounters) this.encounters.tick(gdt);
     if (this.tales) { this.tales.tick(gdt); this.jobpost.tick(gdt); }
     if (this.opening) this.opening.tick(gdt);
+    this.oneText.tick(gdt);
     if (this.endcards) this.endcards.tick(gdt);
     if (this.campaign) { this.campaign.tick(gdt); this.giverT = (this.giverT || 0) + gdt; if (this.giverT > 1) { this.giverT = 0; this.updateGivers(); } }
     if (this.progressGuard) this.progressGuard.tick(gdt);
+    clearLine(this, gdt);                 // the scene's people step out of the line of fire (accident.js)
   }
   updatePickups() {
     const p = this.spent; if (!p || !this.runner.ctx) return;
@@ -1209,6 +1220,7 @@ class Game {
       this.arc.geometry.attributes.position.needsUpdate = true;
     }
     this.hud.archery({ total: a.total, left: a.left, hits: a.hits, need: a.need, aiming: this.aiming, draw: a.draw });
+    this.bowLesson.update();
   }
   // the person to greet: close by, in front of the hero, and someone the objective asks for first
   nearestTalkable(max = 3) {
@@ -1328,16 +1340,7 @@ class Game {
     if (e.button === 2 && this.rmbAim) { this.rmbAim = false; this.aiming = false; this.arch.drawing = false; this.arch.draw = 0; return; }
     if (e.button === 0 && this.arch.drawing) this.shoot();
   }
-  touchButtons(on) {
-    const box = this.hud.touch; box.innerHTML = '';
-    if (!on) return;
-    const mk = (label, cls) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'g-tbtn ' + cls; b.textContent = label; box.appendChild(b); return b; };
-    const aim = mk('AIM', 'aim'), draw = mk('DRAW', 'draw');
-    draw.dataset.down = '';            // acts on the press itself (src/ui/tap.js leaves it alone)
-    aim.addEventListener('click', () => { this.aiming = !this.aiming; aim.classList.toggle('on', this.aiming); });
-    draw.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!this.aiming) { this.aiming = true; aim.classList.add('on'); } if (this.arch) this.arch.drawing = true; });
-    draw.addEventListener('pointerup', () => { if (this.arch && this.arch.drawing) this.shoot(); });
-  }
+  touchButtons(on) { (this.bowLesson = this.bowLesson || new BowLesson(this)).buttons(on); }      // (bow_lesson.js)
   setHelp() {
     const h = document.getElementById('help'); if (!h) return;
     const hi = this.hud.lang === 'hi';

@@ -4,6 +4,7 @@
 // runner calls the slice's own retry uses (MissionRunner.restoreTo, then MissionRetry and enterStage).
 import { cpToJson, cpFromJson } from './saves.js';
 import { activeProfile } from './profiles.js';
+import { readHeroes } from '../game/heroes_rules.js';
 
 const PROGRESS0 = () => ({ chapter: 1, dharma: 0, standing: {}, skill: {}, xp: 0, level: 1, grade: 'padati', kingsMen: 0 });
 export const yawToDeg = (yaw) => ((((Math.PI - yaw) * 180) / Math.PI) % 360 + 360) % 360;
@@ -45,6 +46,7 @@ export class Session {
       if (g.opening) g.opening.reset();
       if (g.patra) g.patra.reset();
       if (g.echoes) g.echoes.reset();
+      if (g.heroes) g.heroes.reset();
       g.setHour(8);
     }
     const m = this.c.manifest();
@@ -90,10 +92,12 @@ export class Session {
     const tile = w.tileAt(position.x_km, position.y_km); position.region = tile ? tile.tile.region : null;
     const hour = g ? g.hour : null; const timeName = this.c.timeName();
     const money = g ? g.money : 0;
+    const H = g && g.heroes ? g.heroes.toSave(position) : null;
     const body = {
       world: { day: 1, minute: hour != null ? Math.round(hour * 60) : null, time: timeName, chapter: g ? g.progress.chapter : 1, side: g ? g.flags.get('dharma.side') ?? null : null,
         flags: g ? Object.fromEntries([...g.flags].filter(([, v]) => v !== undefined)) : {} },
-      heroes: { p_sainik: {
+      // the three heroes, each with what is his own (src/game/heroes.js; without it: a page with no hero controls)
+      heroes: H ? H.heroes : { p_sainik: {
         unlocked: true, name: null, position,
         purse: { nishka: Math.floor(money + 1e-9), krishnala: Math.round((money - Math.floor(money + 1e-9)) * 100) },
         inventory: g ? [...g.items].filter(([, n]) => n > 0).map(([id, count]) => ({ id, count })) : [],
@@ -116,22 +120,24 @@ export class Session {
       profile: (() => { const p = activeProfile(); return p ? { id: p.id, name: p.name } : null; })(),
       ...extra.body,
     };
-    return { body, position, active };
+    return { body, position, active, hero: H ? H.active : 'p_sainik' };
   }
 
   // ------------------------------------------------------------ put a save back
   async restore(save, progress = () => {}) {
-    const g = this.game, b = save.body, h = b.heroes.p_sainik, pos = h.position;
+    const g = this.game, b = save.body, who = readHeroes(save), h = who.recs[who.active];
+    const m0 = this.c.manifest().start, pos = h.place || { x_km: m0.x_km, y_km: m0.y_km, z_m: null, heading_deg: 0 };        // (no hero's place can be read: the start)
     progress(0.1);
     this.reset();
     await this.c.loadAroundKm(pos.x_km, pos.y_km, (f) => progress(0.1 + 0.6 * f));
     progress(0.75);
     if (g) {
-      for (const it of h.inventory || []) g.items.set(it.id, it.count);
-      g.money = (h.purse?.nishka || 0) + (h.purse?.krishnala || 0) / 100; g.onItems();
+      for (const [id, n] of Object.entries(h.items)) g.items.set(id, n);
+      g.money = h.money; g.onItems();
       g.flags.clear(); for (const [k, v] of Object.entries(b.world.flags || {})) g.flags.set(k, v);
       if (!g.flags.has('prologue.done')) g.flags.set('prologue.done', true);
-      Object.assign(g.progress, PROGRESS0(), { chapter: b.world.chapter || 1, xp: h.xp || 0, level: h.level || 1, grade: h.grade || 'padati', dharma: h.dharma || 0, standing: { ...(h.standing || {}) }, skill: { ...(h.skills || {}) } });
+      Object.assign(g.progress, PROGRESS0(), { chapter: b.world.chapter || 1, xp: h.xp, level: h.level, grade: h.grade, dharma: h.dharma, standing: { ...h.standing }, skill: { ...h.skill }, kingsMen: h.kingsMen });
+      if (g.heroes) g.heroes.fromSave(save);           // who is played, and what the other two have (src/game/heroes.js)
       const log = g.hub.missionLog;
       for (const p of b.missions.passed || []) { const { id, ...rec } = p; log.markPassed(id, rec); }
       for (const [k, n] of Object.entries(b.missions.fails || {})) log.fails.set(k, n);
@@ -147,6 +153,8 @@ export class Session {
     const hm = g && g.c && g.c.heroControls && g.c.heroControls.mount;
     if (hm) { if (hm.riding) hm.dismount(true); if (hm.driving) hm.leaveChariot(); }
     this.c.placeKm(pos.x_km, pos.y_km, pos.z_m, pos.heading_deg);
+    // far out on the land (src/land): its ground is made round him, then he is set on it
+    if (this.c.world.land && !this.c.world.tileAt(pos.x_km, pos.y_km)) { await this.c.world.land.ready({ x: pos.x_km, y: pos.y_km }, 15000); this.c.placeKm(pos.x_km, pos.y_km, pos.z_m, pos.heading_deg); }
     const a = b.missions.active;
     if (g && g.campaign && a && !g.runner.missions[a.id]) await g.campaign.load(a.id);
     let mission = null;
@@ -169,6 +177,7 @@ export class Session {
     // the time of day of the save (after the mission's own start, which sets its hour)
     if (g && b.world.minute != null) g.hour = b.world.minute / 60;
     if (b.world.time) this.c.setTimeName(b.world.time); else if (g) g.setHour(g.hour);
+    if (g && g.heroes) await g.heroes.settle();        // his body is on before the loading screen goes
     progress(1);
     return { mission };
   }

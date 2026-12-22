@@ -98,7 +98,7 @@
           "hud": {
             "key": "m.ch06_a_bride_comes_to_hastinapura.o.watch_brief",
             "en": "Hear Vidura's steward.",
-            "hi": "विदुर के कारिंदे की बात सुनो।"
+            "hi": "विदुर के प्रबंधक की बात सुनो।"
           },
           "show_blip": false,
           "params": {
@@ -254,7 +254,7 @@
         {
           "id": "move_lamps",
           "type": "collect",
-          "hud": { "key": "m.ch06b.o.lamps", "en": "Optional: move the lamps from the curtains (3)", "hi": "वैकल्पिक: दीपक पर्दों से हटाओ (3)" },
+          "hud": { "key": "m.ch06b.o.lamps", "en": "Optional: move the lamps from the curtains (3)", "hi": "चाहो तो: दीपक पर्दों से हटाओ (3)" },
           "target": "obj_lamps",
           "count": 3,
           "optional": true
@@ -436,7 +436,7 @@
           "text": {
             "key": "d.ch06_a_bride_comes_to_hastinapura.c_draupadi.choice.elders",
             "en": "The grandsire, the teacher, and my master Vidura. Count on them.",
-            "hi": "पितामह, आचार्य, और मेरे स्वामी विदुर। इन पर भरोसा करना।"
+            "hi": "पितामह, आचार्य, और मेरे स्वामी विदुर। इन पर भरोसा कीजिएगा।"
           },
           "effects": [
             {
@@ -455,7 +455,7 @@
           "text": {
             "key": "d.ch06_a_bride_comes_to_hastinapura.c_draupadi.choice.warn",
             "en": "Fewer than are smiling today, queen. Watch the uncle from Gandhara.",
-            "hi": "जितने आज मुस्करा रहे हैं, उनसे कम, रानी। गांधार वाले मामा पर नज़र रखना।"
+            "hi": "जितने आज मुस्करा रहे हैं, उनसे कम, रानी। गांधार वाले मामा पर नज़र रखिएगा।"
           },
           "effects": [
             {
@@ -505,8 +505,8 @@
           "mood": "calm",
           "text": {
             "key": "d.ch06_a_bride_comes_to_hastinapura.c_end.1",
-            "en": "Then I know whom to thank, and whom to watch. Come again tomorrow, sairandhri. My hair is long and this house is longer.",
-            "hi": "तो मैं जानती हूँ किसे धन्यवाद देना है, और किस पर नज़र रखनी है। कल फिर आना, सैरंध्री। मेरे केश लंबे हैं और यह घर उनसे भी लंबा।"
+            "en": "I know whom to trust, and whom to watch. Come again tomorrow, sairandhri.",
+            "hi": "तो मैं जान गई, किस पर भरोसा करूँ और किस पर नज़र रखूँ। कल फिर आना, सैरंध्री।"
           }
         }
       ]
@@ -518,7 +518,7 @@
         {
           "speaker": "npc_x_townswoman",
           "mood": "angry",
-          "text": { "key": "d.ch06b.cut.1", "en": "The garland! That boy cut it with a knife!", "hi": "माला! उस लड़के ने चाकू से काट दी!" }
+          "text": { "key": "d.ch06b.cut.1", "en": "The garland! That boy cut it with a knife!", "hi": "माला! उस लड़के ने छुरी से काट दी!" }
         }
       ]
     },
@@ -544,8 +544,8 @@
       "id": "before_them",
       "text": {
         "key": "m.ch06_a_bride_comes_to_hastinapura.medal.before_them",
-        "en": "Have the garlands up before the procession arrives.",
-        "hi": "जुलूस आने से पहले मालाएँ टाँग दो।"
+        "en": "Hang the garlands before the procession comes.",
+        "hi": "शोभायात्रा आने से पहले मालाएँ टाँग दो।"
       },
       "check": {
         "type": "not",
@@ -632,7 +632,7 @@
     "garland_shame": {
       "key": "m.ch06_a_bride_comes_to_hastinapura.tip.garland_shame",
       "en": "Run at once. He makes for the market.",
-      "hi": "तुरंत दौड़ो। वह बाज़ार की ओर भागता है।"
+      "hi": "तुरंत दौड़ो। वह बाज़ार की ओर भाग रहा है।"
     }
   }
 }
