@@ -1,0 +1,799 @@
+{
+ "shard": "1/1",
+ "quality": "low",
+ "limit_s": 480,
+ "started": "2026-12-22T11:34:37.689Z",
+ "seconds": 539,
+ "crashed": null,
+ "results": [
+  {
+   "id": "ch13_the_mother_at_the_river",
+   "kind": "story",
+   "chapter": 13,
+   "title": "The Mother at the River",
+   "stages": 7,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch13_the_mother_at_the_river_1_start.jpg",
+     "note": "started (start blip (E)), stage farewell"
+    },
+    {
+     "file": "shots/ch13_the_mother_at_the_river_2_mid.jpg",
+     "note": "stage the_bank: skipping c_drive"
+    },
+    {
+     "file": "shots/ch13_the_mother_at_the_river_4_end.jpg",
+     "note": "passed: stage the_last - skipping null"
+    }
+   ],
+   "load_s": 8,
+   "stage": "the_last",
+   "stages_reached": [
+    "farewell",
+    "the_wait",
+    "drive_home",
+    "the_bank",
+    "the_lady",
+    "the_cart",
+    "the_last"
+   ],
+   "objectives": [],
+   "why": "skipping null",
+   "fails": [],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "ch13_the_mother_at_the_river",
+    "passed": true,
+    "medals": [
+     "quiet_wheels",
+     "unseen"
+    ],
+    "outcome": "silent_driver",
+    "seconds": 256
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "foe:reeds": "defeat reeds: its foes stood 572 m away; brought to 20 m from the player"
+    },
+    "characters": {
+     "a_mendicant": "not built: stand-in body duhshasana",
+     "a_townsman": "not built: stand-in body b_merchant"
+    },
+    "props": {
+     "sal_post_tall": "no model in the preview: a plain shape"
+    },
+    "systems": {
+     "vehicle": "no driving or riding: drive_chariot puts the player on the vehicle, which moves with him"
+    },
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_drive: silent",
+    "c_lady: let_pass"
+   ],
+   "prereqs": [
+    "start: flag ch13_kuntis_message.done = true"
+   ],
+   "sim_s": 257,
+   "teleports": 7,
+   "skipped_km": 0,
+   "log": [
+    "place loc_suta_quarter: designed spot under a house, moved 4.5 m to open ground",
+    "[mission ch13_the_mother_at_the_river] set_weather: the preview has one weather",
+    "[gap] props sal_post_tall: no model in the preview: a plain shape",
+    "[gap] systems vehicle: no driving or riding: drive_chariot puts the player on the vehicle, which moves with him",
+    "[gap] characters a_mendicant: not built: stand-in body duhshasana",
+    "[gap] places foe:reeds: defeat reeds: its foes stood 572 m away; brought to 20 m from the player",
+    "[gap] characters a_townsman: not built: stand-in body b_merchant"
+   ],
+   "seconds": 101
+  },
+  {
+   "id": "ch14_the_first_morning_k",
+   "kind": "story",
+   "chapter": 14,
+   "title": "The First Morning (Under the Grandsire)",
+   "stages": 11,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch14_the_first_morning_k_1_start.jpg",
+     "note": "started (direct (trigger enter_blip)), stage dawn"
+    },
+    {
+     "file": "shots/ch14_the_first_morning_k_2_mid.jpg",
+     "note": "stage pressure: hold_line: holding on (120 / 120 s)"
+    },
+    {
+     "file": "shots/ch14_the_first_morning_k_4_end.jpg",
+     "note": "passed: stage sunset - skipping c_roll"
+    }
+   ],
+   "load_s": 16,
+   "stage": "sunset",
+   "stages_reached": [
+    "dawn",
+    "array",
+    "stillness",
+    "the_walk",
+    "clash",
+    "pressure",
+    "the_banner",
+    "the_banner_out",
+    "the_turn",
+    "sunset"
+   ],
+   "objectives": [],
+   "why": "skipping c_roll",
+   "fails": [],
+   "start": "direct (trigger enter_blip)",
+   "result": {
+    "missionId": "ch14_the_first_morning_k",
+    "passed": true,
+    "medals": [
+     "clean",
+     "remember"
+    ],
+    "outcome": "done",
+    "seconds": 214
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_kaurava_camp": "not built (tile t_04_12): flat stand-in ground",
+     "loc_bhishma_division_slot_k": "not built (tile t_04_12): flat stand-in ground",
+     "loc_kurukshetra_middle": "not built (tile t_03_12): flat stand-in ground",
+     "foe:followers": "defeat followers: its foes stood 714 m away; brought to 20 m from the player",
+     "loc_field_kaurava_front": "not built (tile t_04_12): flat stand-in ground",
+     "foe:banner_guard": "defeat banner_guard: its foes stood 221 m away; brought to 20 m from the player"
+    },
+    "characters": {
+     "s_padati": "not built: stand-in body adhiratha",
+     "s_herald": "not built: stand-in body o_ashvajit",
+     "x_hothead_spearman": "not in the roster: stand-in body b_noble_young",
+     "s_rathin": "not built: stand-in body b_padati_old",
+     "x_pandava_footman": "not in the roster: stand-in body nakula"
+    },
+    "props": {
+     "standard_kuru": "no model in the preview: a plain shape",
+     "suta_wounded": "no model in the preview: a plain shape"
+    },
+    "systems": {
+     "collect:arm": "collect arm: 'item_shield_hide' is not a spawned thing and has no place: pickups put next to the player"
+    },
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_yuyutsu_k: let_go",
+    "c_pressure: to_banner",
+    "c_roll: search"
+   ],
+   "prereqs": [
+    "start: flag ch13.done = true",
+    "start: flag dharma.side = \"kaurava\""
+   ],
+   "sim_s": 218,
+   "teleports": 10,
+   "skipped_km": 0,
+   "log": [
+    "[gap] places loc_kaurava_camp: not built (tile t_04_12): flat stand-in ground",
+    "army: camp",
+    "[mission ch14_the_first_morning_k] set_weather: the preview has one weather",
+    "[gap] characters s_padati: not built: stand-in body adhiratha",
+    "[gap] characters s_herald: not built: stand-in body o_ashvajit",
+    "[gap] systems collect:arm: collect arm: 'item_shield_hide' is not a spawned thing and has no place: pickups put next to the player",
+    "army: form",
+    "[gap] places loc_bhishma_division_slot_k: not built (tile t_04_12): flat stand-in ground",
+    "[gap] props standard_kuru: no model in the preview: a plain shape",
+    "army: form",
+    "[gap] places loc_kurukshetra_middle: not built (tile t_03_12): flat stand-in ground",
+    "[mission ch14_the_first_morning_k] conversation c_waiting cut: its speaker is too far",
+    "army: form",
+    "[gap] characters x_hothead_spearman: not in the roster: stand-in body b_noble_young",
+    "army: clash",
+    "[gap] characters s_rathin: not built: stand-in body b_padati_old",
+    "[gap] places foe:followers: defeat followers: its foes stood 714 m away; brought to 20 m from the player",
+    "army: clash",
+    "army: fall_back (volleys hero)",
+    "[gap] places loc_field_kaurava_front: not built (tile t_04_12): flat stand-in ground",
+    "[gap] characters x_pandava_footman: not in the roster: stand-in body nakula",
+    "[gap] places foe:banner_guard: defeat banner_guard: its foes stood 221 m away; brought to 20 m from the player",
+    "army: hold",
+    "army: withdraw",
+    "[gap] props suta_wounded: no model in the preview: a plain shape"
+   ],
+   "seconds": 66
+  },
+  {
+   "id": "ch14_the_news_at_night",
+   "kind": "story",
+   "chapter": 14,
+   "title": "The News at Night",
+   "stages": 6,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch14_the_news_at_night_1_start.jpg",
+     "note": "started (direct (trigger enter_blip)), stage whispers"
+    },
+    {
+     "file": "shots/ch14_the_news_at_night_2_mid.jpg",
+     "note": "stage gate: light: waiting"
+    },
+    {
+     "file": "shots/ch14_the_news_at_night_4_end.jpg",
+     "note": "passed: stage gandhari - skipping null"
+    }
+   ],
+   "load_s": 10,
+   "stage": "gandhari",
+   "stages_reached": [
+    "whispers",
+    "lamps",
+    "gate",
+    "chamber",
+    "listener",
+    "gandhari"
+   ],
+   "objectives": [],
+   "why": "skipping null",
+   "fails": [],
+   "start": "direct (trigger enter_blip)",
+   "result": {
+    "missionId": "ch14_the_news_at_night",
+    "passed": true,
+    "medals": [
+     "kind_words",
+     "quick_lamps",
+     "clear_way",
+     "unstopped"
+    ],
+    "outcome": "done",
+    "seconds": 83
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {},
+    "characters": {
+     "s_queen_attendants": "not built: stand-in body kripi",
+     "s_attendant": "not built: stand-in body sudeshna",
+     "s_palace_guard": "not built: stand-in body o_sudatta",
+     "s_old_chamberlain": "not built: stand-in body b_townsman_2",
+     "x_palace_listener": "not in the roster: stand-in body o_kanaka"
+    },
+    "props": {
+     "clay_lamps_with_oil": "no model in the preview: a plain shape"
+    },
+    "systems": {
+     "lead:listener_catch": "follow listener_catch: npc_x_palace_listener has no pace in the data; the preview leads it at 2.5 m/s to beat the stage timer"
+    },
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_maids: work",
+    "c_queen_choice: self"
+   ],
+   "prereqs": [
+    "start: flag ch14_the_grandsires_secret_p.done = true"
+   ],
+   "sim_s": 87,
+   "teleports": 2,
+   "skipped_km": 0,
+   "log": [
+    "place loc_maids_hall: designed spot under a house, moved 6.0 m to open ground",
+    "[mission ch14_the_news_at_night] set_weather: the preview has one weather",
+    "[gap] characters s_queen_attendants: not built: stand-in body kripi",
+    "[gap] props clay_lamps_with_oil: no model in the preview: a plain shape",
+    "place loc_palace_corridor: designed spot under a house, moved 6.0 m to open ground",
+    "[gap] characters s_attendant: not built: stand-in body sudeshna",
+    "[gap] characters s_palace_guard: not built: stand-in body o_sudatta",
+    "[gap] characters s_old_chamberlain: not built: stand-in body b_townsman_2",
+    "[mission ch14_the_news_at_night] conversation c_corridor cut: its speaker is too far",
+    "[mission ch14_the_news_at_night] conversation c_door cut: its speaker is too far",
+    "[gap] characters x_palace_listener: not in the roster: stand-in body o_kanaka",
+    "[gap] systems lead:listener_catch: follow listener_catch: npc_x_palace_listener has no pace in the data; the preview leads it at 2.5 m/s to beat the stage timer"
+   ],
+   "seconds": 101
+  },
+  {
+   "id": "ch15_the_elephant_screen_k",
+   "kind": "story",
+   "chapter": 15,
+   "title": "The Elephant of Pragjyotisha (Kaurava side)",
+   "stages": 9,
+   "status": "failed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch15_the_elephant_screen_k_1_start.jpg",
+     "note": "started (direct (trigger enter_blip)), stage screen"
+    },
+    {
+     "file": "shots/ch15_the_elephant_screen_k_3_fail.jpg",
+     "note": "mission failed at stage the_axes"
+    },
+    {
+     "file": "shots/ch15_the_elephant_screen_k_4_end.jpg",
+     "note": "failed: stage the_axes - fighting npc_s_padati (hp 100)"
+    }
+   ],
+   "load_s": 16,
+   "stage": "the_axes",
+   "stages_reached": [
+    "oath",
+    "screen",
+    "the_axes"
+   ],
+   "objectives": [],
+   "why": "fighting npc_s_padati (hp 100)",
+   "fails": [
+    {
+     "stage": "the_axes",
+     "failId": "died",
+     "reason": "You died.",
+     "at_s": 482
+    },
+    {
+     "stage": "the_axes",
+     "failId": "died",
+     "reason": "You died.",
+     "at_s": 494
+    },
+    {
+     "stage": "the_axes",
+     "failId": "died",
+     "reason": "You died.",
+     "at_s": 506
+    }
+   ],
+   "start": "direct (trigger enter_blip)",
+   "result": {
+    "missionId": "ch15_the_elephant_screen_k",
+    "passed": false,
+    "failId": "died",
+    "failReason": "You died.",
+    "stage": "the_axes",
+    "checkpoint": "the_axes"
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_kaurava_camp": "not built (tile t_04_12): flat stand-in ground",
+     "loc_field_kaurava_front": "not built (tile t_04_12): flat stand-in ground",
+     "loc_field_south_flank": "not built (tile t_03_11): flat stand-in ground",
+     "loc_field_middle": "not built (tile t_03_12): flat stand-in ground"
+    },
+    "characters": {
+     "s_padati": "not built: stand-in body adhiratha",
+     "elephant_supratika": "not built: stand-in body b_navika",
+     "s_mahout": "not built: stand-in body b_townsman_young",
+     "x_pandava_axe_captain": "not in the roster: stand-in body b_townsman_2"
+    },
+    "props": {
+     "oath_fire_group_6": "no model in the preview: a plain shape"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {},
+   "choices": [],
+   "prereqs": [
+    "start: flag ch15_the_horse_lines_at_night.done = true",
+    "start: flag dharma.side = \"kaurava\""
+   ],
+   "sim_s": 506,
+   "teleports": 4,
+   "skipped_km": 0,
+   "log": [
+    "[gap] places loc_kaurava_camp: not built (tile t_04_12): flat stand-in ground",
+    "army: form",
+    "[mission ch15_the_elephant_screen_k] set_weather: the preview has one weather",
+    "[gap] places loc_field_kaurava_front: not built (tile t_04_12): flat stand-in ground",
+    "[gap] characters s_padati: not built: stand-in body adhiratha",
+    "[gap] characters elephant_supratika: not built: stand-in body b_navika",
+    "[gap] characters s_mahout: not built: stand-in body b_townsman_young",
+    "[gap] places loc_field_south_flank: not built (tile t_03_11): flat stand-in ground",
+    "[gap] props oath_fire_group_6: no model in the preview: a plain shape",
+    "army: advance",
+    "[gap] places loc_field_middle: not built (tile t_03_12): flat stand-in ground",
+    "army: clash",
+    "[gap] characters x_pandava_axe_captain: not in the roster: stand-in body b_townsman_2",
+    "army: clash",
+    "army: clash"
+   ],
+   "seconds": 71
+  },
+  {
+   "id": "ch16_shalya_takes_the_reins",
+   "kind": "story",
+   "chapter": 16,
+   "title": "Shalya Takes the Reins",
+   "stages": 7,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch16_shalya_takes_the_reins_1_start.jpg",
+     "note": "started (direct (trigger enter_blip)), stage harness"
+    },
+    {
+     "file": "shots/ch16_shalya_takes_the_reins_2_mid.jpg",
+     "note": "stage vrishasena: hold: holding on (45 / 45 s)"
+    },
+    {
+     "file": "shots/ch16_shalya_takes_the_reins_4_end.jpg",
+     "note": "passed: stage charge - skipping null"
+    }
+   ],
+   "load_s": 10,
+   "stage": "charge",
+   "stages_reached": [
+    "harness",
+    "drive_out",
+    "duhshasana",
+    "vrishasena",
+    "cut_off",
+    "bring_home",
+    "charge"
+   ],
+   "objectives": [],
+   "why": "skipping null",
+   "fails": [],
+   "start": "direct (trigger enter_blip)",
+   "result": {
+    "missionId": "ch16_shalya_takes_the_reins",
+    "passed": true,
+    "medals": [
+     "perfect_wheels",
+     "no_trample",
+     "gentle"
+    ],
+    "outcome": "plain",
+    "seconds": 287
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_karna_tent": "not built (tile t_04_12): flat stand-in ground",
+     "loc_kaurava_council_tent": "not built (tile t_04_12): flat stand-in ground",
+     "loc_field_middle": "not built (tile t_03_12): flat stand-in ground",
+     "loc_field_pandava_front": "not built (tile t_03_11): flat stand-in ground",
+     "loc_kurukshetra_middle": "not built (tile t_03_12): flat stand-in ground"
+    },
+    "characters": {
+     "horse_chariot": "not built: stand-in body b_townsman_young",
+     "s_padati": "not built: stand-in body o_w_ascetic",
+     "x_panchala_rathin": "not in the roster: stand-in body b_horseman"
+    },
+    "props": {
+     "harness_marker_x4": "no model in the preview: a plain shape"
+    },
+    "systems": {
+     "vehicle": "no driving or riding: drive_chariot puts the player on the vehicle, which moves with him",
+     "race": "race: the rivals are timed (route length / their speed), the player wins by reaching each mark of the route first"
+    },
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_shalya: respect"
+   ],
+   "prereqs": [
+    "start: flag ch16_the_arrow_carrier_p.done = true"
+   ],
+   "sim_s": 291,
+   "teleports": 6,
+   "skipped_km": 0,
+   "log": [
+    "[gap] places loc_karna_tent: not built (tile t_04_12): flat stand-in ground",
+    "army: camp",
+    "[mission ch16_shalya_takes_the_reins] set_weather: the preview has one weather",
+    "[gap] places loc_kaurava_council_tent: not built (tile t_04_12): flat stand-in ground",
+    "[gap] characters horse_chariot: not built: stand-in body b_townsman_young",
+    "[gap] props harness_marker_x4: no model in the preview: a plain shape",
+    "army: advance",
+    "[gap] places loc_field_middle: not built (tile t_03_12): flat stand-in ground",
+    "army: fall_back",
+    "[gap] places loc_field_pandava_front: not built (tile t_03_11): flat stand-in ground",
+    "[gap] characters s_padati: not built: stand-in body o_w_ascetic",
+    "[gap] systems vehicle: no driving or riding: drive_chariot puts the player on the vehicle, which moves with him",
+    "army: clash",
+    "[gap] systems race: race: the rivals are timed (route length / their speed), the player wins by reaching each mark of the route first",
+    "race over in 0.1 s: place 1",
+    "army: clash (volleys hero)",
+    "[gap] characters x_panchala_rathin: not in the roster: stand-in body b_horseman",
+    "[gap] places loc_kurukshetra_middle: not built (tile t_03_12): flat stand-in ground",
+    "army: hold",
+    "army: clash"
+   ],
+   "seconds": 58
+  },
+  {
+   "id": "ch16_water_for_the_womens_tents",
+   "kind": "story",
+   "chapter": 16,
+   "title": "Water for the Women's Tents",
+   "stages": 4,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch16_water_for_the_womens_tents_1_start.jpg",
+     "note": "started (start blip (E)), stage river"
+    },
+    {
+     "file": "shots/ch16_water_for_the_womens_tents_2_mid.jpg",
+     "note": "stage river: lead_maids 191 m to go"
+    },
+    {
+     "file": "shots/ch16_water_for_the_womens_tents_4_end.jpg",
+     "note": "passed: stage stores - meet_widow: talking to npc_x_young_widow"
+    }
+   ],
+   "load_s": 9,
+   "stage": "stores",
+   "stages_reached": [
+    "brief",
+    "river",
+    "jars",
+    "stores"
+   ],
+   "objectives": [],
+   "why": "meet_widow: talking to npc_x_young_widow",
+   "fails": [],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "ch16_water_for_the_womens_tents",
+    "passed": true,
+    "medals": [
+     "before_heat",
+     "kind"
+    ],
+    "outcome": "plain",
+    "seconds": 85
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_kaurava_women_quarter": "not built (tile t_05_12): flat stand-in ground",
+     "loc_hiranvati": "not built (tile t_02_12): flat stand-in ground",
+     "loc_kaurava_stores": "not built (tile t_05_12): flat stand-in ground"
+    },
+    "characters": {
+     "s_queen_attendants": "not built: stand-in body kripi",
+     "x_thirsty_deserter": "not in the roster: stand-in body b_driver",
+     "x_young_widow": "not in the roster: stand-in body uttaraa"
+    },
+    "props": {
+     "rice_sacks": "no model in the preview: a plain shape"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {
+    "journey": "roads over 1.5 km are skipped to their last 200 m (as the engine's skip journey)",
+    "talk-direct": "talk: another person stood closer, the TalkedTo of E was sent for the wanted one"
+   },
+   "choices": [
+    "c_widow: let_go"
+   ],
+   "prereqs": [
+    "start: flag ch15.done = true"
+   ],
+   "sim_s": 87,
+   "teleports": 6,
+   "skipped_km": 2.4,
+   "log": [
+    "[gap] places loc_kaurava_women_quarter: not built (tile t_05_12): flat stand-in ground",
+    "[gap] characters s_queen_attendants: not built: stand-in body kripi",
+    "[gap] places loc_hiranvati: not built (tile t_02_12): flat stand-in ground",
+    "[gap] characters x_thirsty_deserter: not in the roster: stand-in body b_driver",
+    "[gap] places loc_kaurava_stores: not built (tile t_05_12): flat stand-in ground",
+    "[gap] props rice_sacks: no model in the preview: a plain shape",
+    "[gap] characters x_young_widow: not in the roster: stand-in body uttaraa"
+   ],
+   "seconds": 48
+  },
+  {
+   "id": "ch17_the_women_on_the_field",
+   "kind": "story",
+   "chapter": 17,
+   "title": "The Women on the Field",
+   "stages": 6,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch17_the_women_on_the_field_1_start.jpg",
+     "note": "started (direct (trigger enter_blip)), stage the_field"
+    },
+    {
+     "file": "shots/ch17_the_women_on_the_field_2_mid.jpg",
+     "note": "stage loose_horse: water 4 m to go"
+    },
+    {
+     "file": "shots/ch17_the_women_on_the_field_4_end.jpg",
+     "note": "passed: stage the_curse - skipping null"
+    }
+   ],
+   "load_s": 11,
+   "stage": "the_curse",
+   "stages_reached": [
+    "the_queen",
+    "the_field",
+    "loose_horse",
+    "the_looter",
+    "the_lake",
+    "the_curse"
+   ],
+   "objectives": [],
+   "why": "skipping null",
+   "fails": [],
+   "start": "direct (trigger enter_blip)",
+   "result": {
+    "missionId": "ch17_the_women_on_the_field",
+    "passed": true,
+    "medals": [
+     "no_beast",
+     "never_stumble"
+    ],
+    "outcome": "done",
+    "seconds": 1191
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_kurukshetra_meeting_ground": "not built (tile t_03_12): flat stand-in ground",
+     "loc_field_middle": "not built (tile t_03_12): flat stand-in ground",
+     "loc_field_south_flank": "not built (tile t_03_11): flat stand-in ground",
+     "loc_samantapanchaka": "not built (tile t_03_12): flat stand-in ground"
+    },
+    "characters": {
+     "a_widow": "not built: stand-in body b_townswoman_1",
+     "jackal": "not built: stand-in body arjuna",
+     "vulture": "not built: stand-in body shrutayu_kalinga",
+     "x_riderless_horse": "not in the roster: stand-in body b_driver",
+     "x_field_widow_looter": "not in the roster: stand-in body duhshala",
+     "s_palace_guard": "not built: stand-in body o_sudatta"
+    },
+    "props": {
+     "field_dead_covered_x5": "no model in the preview: a plain shape"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_looter: food"
+   ],
+   "prereqs": [
+    "start: flag ch17_the_jewel_p.done = true"
+   ],
+   "sim_s": 1195,
+   "teleports": 2,
+   "skipped_km": 0,
+   "log": [
+    "[gap] places loc_kurukshetra_meeting_ground: not built (tile t_03_12): flat stand-in ground",
+    "army: fallen",
+    "[mission ch17_the_women_on_the_field] set_weather: the preview has one weather",
+    "army: fallen",
+    "[gap] places loc_field_middle: not built (tile t_03_12): flat stand-in ground",
+    "[gap] characters a_widow: not built: stand-in body b_townswoman_1",
+    "[gap] characters jackal: not built: stand-in body arjuna",
+    "[gap] characters vulture: not built: stand-in body shrutayu_kalinga",
+    "[gap] props field_dead_covered_x5: no model in the preview: a plain shape",
+    "army: fallen",
+    "[gap] characters x_riderless_horse: not in the roster: stand-in body b_driver",
+    "army: fallen",
+    "[gap] places loc_field_south_flank: not built (tile t_03_11): flat stand-in ground",
+    "[gap] characters x_field_widow_looter: not in the roster: stand-in body duhshala",
+    "[gap] characters s_palace_guard: not built: stand-in body o_sudatta",
+    "army: fallen",
+    "[gap] places loc_samantapanchaka: not built (tile t_03_12): flat stand-in ground",
+    "army: fallen"
+   ],
+   "seconds": 69
+  },
+  {
+   "id": "ch18_the_son_at_manipura",
+   "kind": "story",
+   "chapter": 18,
+   "title": "The Son at Manipura",
+   "stages": 8,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch18_the_son_at_manipura_4_end.jpg",
+     "note": "passed: stage the_gem - skipping c_song"
+    }
+   ],
+   "load_s": 10,
+   "stage": "the_gem",
+   "stages_reached": [
+    "east_road",
+    "the_ford",
+    "the_gifts",
+    "cut_off",
+    "the_battle",
+    "the_horses",
+    "bring_back",
+    "the_gem"
+   ],
+   "objectives": [],
+   "why": "skipping c_song",
+   "fails": [],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "ch18_the_son_at_manipura",
+    "passed": true,
+    "medals": [
+     "no_scratch",
+     "fast_catch"
+    ],
+    "outcome": "done",
+    "seconds": 2
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_east_road_escort_camp": "not built (tile t_15_01): flat stand-in ground",
+     "loc_manipura_river_ford": "not built (tile t_21_13): flat stand-in ground",
+     "loc_manipura_gate": "not built (tile t_21_13): flat stand-in ground",
+     "loc_manipura_field": "not built (tile t_21_13): flat stand-in ground"
+    },
+    "characters": {
+     "x_vrishaketu": "not in the roster: stand-in body alambusha",
+     "horse_ashvamedha": "not built: stand-in body kirmira",
+     "s_archer": "not built: stand-in body o_w_nishada_boy",
+     "s_cavalry": "not built: stand-in body town_chowki_veeru"
+    },
+    "props": {},
+    "systems": {
+     "vehicle": "no driving or riding: drive_chariot puts the player on the vehicle, which moves with him"
+    },
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_song: son"
+   ],
+   "prereqs": [
+    "start: flag ch18_the_white_horse.done = true"
+   ],
+   "sim_s": 3,
+   "teleports": 7,
+   "skipped_km": 0,
+   "log": [
+    "[gap] places loc_east_road_escort_camp: not built (tile t_15_01): flat stand-in ground",
+    "army: none",
+    "[mission ch18_the_son_at_manipura] set_weather: the preview has one weather",
+    "[gap] characters x_vrishaketu: not in the roster: stand-in body alambusha",
+    "[gap] characters horse_ashvamedha: not built: stand-in body kirmira",
+    "[gap] systems vehicle: no driving or riding: drive_chariot puts the player on the vehicle, which moves with him",
+    "[gap] places loc_manipura_river_ford: not built (tile t_21_13): flat stand-in ground",
+    "army: none",
+    "[gap] places loc_manipura_gate: not built (tile t_21_13): flat stand-in ground",
+    "army: form",
+    "[gap] characters s_archer: not built: stand-in body o_w_nishada_boy",
+    "army: fall_back (volleys hero)",
+    "[gap] places loc_manipura_field: not built (tile t_21_13): flat stand-in ground",
+    "army: fall_back",
+    "[gap] characters s_cavalry: not built: stand-in body town_chowki_veeru",
+    "[mission ch18_the_son_at_manipura] conversation c_battle cut: its speaker is too far",
+    "army: hold",
+    "army: hold",
+    "army: hold"
+   ],
+   "seconds": 25
+  }
+ ]
+}

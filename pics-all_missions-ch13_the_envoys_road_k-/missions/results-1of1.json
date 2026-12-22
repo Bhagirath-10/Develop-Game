@@ -1,0 +1,803 @@
+{
+ "shard": "1/1",
+ "quality": "low",
+ "limit_s": 480,
+ "started": "2026-12-22T11:42:43.415Z",
+ "seconds": 975,
+ "crashed": null,
+ "results": [
+  {
+   "id": "ch13_the_envoys_road_k",
+   "kind": "story",
+   "chapter": 13,
+   "title": "Sanjaya's Embassy",
+   "stages": 7,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch13_the_envoys_road_k_1_start.jpg",
+     "note": "started (start blip (E)), stage ride_out"
+    },
+    {
+     "file": "shots/ch13_the_envoys_road_k_2_mid.jpg",
+     "note": "stage river_toughs: skipping c_ferry"
+    },
+    {
+     "file": "shots/ch13_the_envoys_road_k_4_end.jpg",
+     "note": "passed: stage the_message - skipping null"
+    }
+   ],
+   "load_s": 13,
+   "stage": "the_message",
+   "stages_reached": [
+    "orders",
+    "ride_out",
+    "ferry",
+    "river_toughs",
+    "camp_wait",
+    "gate_wait",
+    "the_message"
+   ],
+   "objectives": [],
+   "why": "skipping null",
+   "fails": [],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "ch13_the_envoys_road_k",
+    "passed": true,
+    "medals": [
+     "perfect_escort",
+     "steady_at_gate"
+    ],
+    "outcome": "done",
+    "seconds": 237
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_ip_ferry": "not built (tile t_06_07): flat stand-in ground",
+     "loc_ip_ghat": "not built (tile t_06_06): flat stand-in ground",
+     "loc_upaplavya_gate": "not built (tile t_03_03): flat stand-in ground"
+    },
+    "characters": {
+     "x_ferryman_ip": "not in the roster: stand-in body b_boy_small",
+     "x_ip_townsfolk": "not in the roster: stand-in body o_ashu",
+     "x_ghat_tough": "not in the roster: stand-in body maya",
+     "x_pandava_soldier": "not in the roster: stand-in body o_w_horse_trader"
+    },
+    "props": {
+     "horse_riding_bay": "no model in the preview: a plain shape"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {
+    "journey": "roads over 1.5 km are skipped to their last 200 m (as the engine's skip journey)"
+   },
+   "choices": [
+    "c_ferry: honest",
+    "c_jeers: calm"
+   ],
+   "prereqs": [
+    "start: flag ch13_the_two_guests_at_dwaraka.done = true",
+    "start: flag dharma.side = \"kaurava\""
+   ],
+   "sim_s": 238,
+   "teleports": 5,
+   "skipped_km": 7.5,
+   "log": [
+    "[mission ch13_the_envoys_road_k] set_weather: the preview has one weather",
+    "[gap] props horse_riding_bay: no model in the preview: a plain shape",
+    "[gap] places loc_ip_ferry: not built (tile t_06_07): flat stand-in ground",
+    "[gap] characters x_ferryman_ip: not in the roster: stand-in body b_boy_small",
+    "[gap] characters x_ip_townsfolk: not in the roster: stand-in body o_ashu",
+    "[gap] places loc_ip_ghat: not built (tile t_06_06): flat stand-in ground",
+    "[gap] characters x_ghat_tough: not in the roster: stand-in body maya",
+    "[gap] places loc_upaplavya_gate: not built (tile t_03_03): flat stand-in ground",
+    "[gap] characters x_pandava_soldier: not in the roster: stand-in body o_w_horse_trader",
+    "minigame recite_message: won (0 wins, 0 mistakes)"
+   ],
+   "seconds": 112
+  },
+  {
+   "id": "ch14_the_eighth_day_p",
+   "kind": "story",
+   "chapter": 14,
+   "title": "The Eighth Day (Iravan's Charge)",
+   "stages": 7,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch14_the_eighth_day_p_1_start.jpg",
+     "note": "started (direct (trigger enter_blip)), stage charge"
+    },
+    {
+     "file": "shots/ch14_the_eighth_day_p_2_mid.jpg",
+     "note": "stage cut_off: fighting npc_s_cavalry (hp -2)"
+    },
+    {
+     "file": "shots/ch14_the_eighth_day_p_4_end.jpg",
+     "note": "passed: stage sunset - skipping c_dusk"
+    }
+   ],
+   "load_s": 28,
+   "stage": "sunset",
+   "stages_reached": [
+    "dawn",
+    "charge",
+    "break_horse",
+    "cut_off",
+    "cut_off_out",
+    "the_turn",
+    "sunset"
+   ],
+   "objectives": [],
+   "why": "skipping c_dusk",
+   "fails": [],
+   "start": "direct (trigger enter_blip)",
+   "result": {
+    "missionId": "ch14_the_eighth_day_p",
+    "passed": true,
+    "medals": [
+     "clean",
+     "searcher"
+    ],
+    "outcome": "done",
+    "seconds": 91
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_pandava_camp": "not built (tile t_02_11): flat stand-in ground",
+     "loc_naga_horse_p": "not built (tile t_02_11): flat stand-in ground",
+     "loc_gandhara_horse_k": "not built (tile t_04_12): flat stand-in ground",
+     "loc_field_arrow_carts_k": "not built (tile t_04_12): flat stand-in ground",
+     "loc_vajra_slot_p": "not built (tile t_02_11): flat stand-in ground",
+     "loc_kurukshetra_middle": "not built (tile t_03_12): flat stand-in ground"
+    },
+    "characters": {
+     "s_cavalry": "not built: stand-in body town_chowki_veeru",
+     "a_naga": "not built: stand-in body jimuta",
+     "x_gandhara_captain": "not in the roster: stand-in body abhimanyu",
+     "a_rakshasa_clan": "not built: stand-in body abhimanyu",
+     "x_enemy_searcher": "not in the roster: stand-in body dhrishtaketu"
+    },
+    "props": {
+     "horse_riding_bay": "no model in the preview: a plain shape",
+     "suta_wounded": "no model in the preview: a plain shape",
+     "litter_with_great_mace": "no model in the preview: a plain shape"
+    },
+    "systems": {
+     "race": "race: the rivals are timed (route length / their speed), the player wins by reaching each mark of the route first"
+    },
+    "notes": []
+   },
+   "notes": {
+    "journey": "roads over 1.5 km are skipped to their last 200 m (as the engine's skip journey)"
+   },
+   "choices": [
+    "c_dusk: help"
+   ],
+   "prereqs": [
+    "start: flag ch14_the_kalinga_day.done = true",
+    "start: flag dharma.side = \"pandava\""
+   ],
+   "sim_s": 95,
+   "teleports": 7,
+   "skipped_km": 2.9,
+   "log": [
+    "[gap] places loc_pandava_camp: not built (tile t_02_11): flat stand-in ground",
+    "army: form",
+    "[mission ch14_the_eighth_day_p] set_weather: the preview has one weather",
+    "[gap] characters s_cavalry: not built: stand-in body town_chowki_veeru",
+    "[gap] places loc_naga_horse_p: not built (tile t_02_11): flat stand-in ground",
+    "[gap] characters a_naga: not built: stand-in body jimuta",
+    "[gap] props horse_riding_bay: no model in the preview: a plain shape",
+    "army: advance",
+    "[gap] places loc_gandhara_horse_k: not built (tile t_04_12): flat stand-in ground",
+    "[gap] systems race: race: the rivals are timed (route length / their speed), the player wins by reaching each mark of the route first",
+    "race over in 25.6 s: place 1",
+    "army: clash",
+    "[gap] characters x_gandhara_captain: not in the roster: stand-in body abhimanyu",
+    "army: fall_back (volleys hero)",
+    "[gap] places loc_field_arrow_carts_k: not built (tile t_04_12): flat stand-in ground",
+    "[gap] props suta_wounded: no model in the preview: a plain shape",
+    "army: fall_back",
+    "[gap] characters a_rakshasa_clan: not built: stand-in body abhimanyu",
+    "[gap] places loc_vajra_slot_p: not built (tile t_02_11): flat stand-in ground",
+    "[gap] props litter_with_great_mace: no model in the preview: a plain shape",
+    "army: withdraw",
+    "[gap] places loc_kurukshetra_middle: not built (tile t_03_12): flat stand-in ground",
+    "[gap] characters x_enemy_searcher: not in the roster: stand-in body dhrishtaketu"
+   ],
+   "seconds": 129
+  },
+  {
+   "id": "ch14_the_kalinga_day",
+   "kind": "story",
+   "chapter": 14,
+   "title": "The Kalinga Day",
+   "stages": 8,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch14_the_kalinga_day_1_start.jpg",
+     "note": "started (direct (trigger enter_blip)), stage lent"
+    },
+    {
+     "file": "shots/ch14_the_kalinga_day_2_mid.jpg",
+     "note": "stage clash: skipping null"
+    },
+    {
+     "file": "shots/ch14_the_kalinga_day_4_end.jpg",
+     "note": "passed: stage evening - skipping null"
+    }
+   ],
+   "load_s": 21,
+   "stage": "evening",
+   "stages_reached": [
+    "lent",
+    "to_wing",
+    "the_order",
+    "clash",
+    "bhima",
+    "cut_off",
+    "to_healers",
+    "evening"
+   ],
+   "objectives": [],
+   "why": "skipping null",
+   "fails": [],
+   "start": "direct (trigger enter_blip)",
+   "result": {
+    "missionId": "ch14_the_kalinga_day",
+    "passed": true,
+    "medals": [
+     "clean_driving",
+     "whole_wheels"
+    ],
+    "outcome": "plain",
+    "seconds": 4
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_karna_tent": "not built (tile t_04_12): flat stand-in ground",
+     "loc_kalinga_king_chariot": "not built (tile t_04_11): flat stand-in ground",
+     "loc_garuda_right_wing_k": "not built (tile t_04_11): flat stand-in ground",
+     "loc_kaurava_healers": "not built (tile t_04_12): flat stand-in ground",
+     "loc_garuda_right_wing_rear_k": "not built (tile t_04_12): flat stand-in ground"
+    },
+    "characters": {
+     "x_kalinga_rathin": "not in the roster: stand-in body maya",
+     "s_padati": "not built: stand-in body adhiratha",
+     "elephant_war": "not built: stand-in body o_dirghabahu",
+     "s_courier": "not built: stand-in body o_arena_master",
+     "s_rathin": "not built: stand-in body b_padati_old",
+     "a_physician": "not built: stand-in body drupada",
+     "x_kalinga_driver": "not in the roster: stand-in body o_matsya_chamberlain"
+    },
+    "props": {
+     "suta_wounded": "no model in the preview: a plain shape"
+    },
+    "systems": {
+     "vehicle": "no driving or riding: drive_chariot puts the player on the vehicle, which moves with him",
+     "targets:hits": "hit_targets hits: 'obj_chariot' is shot as straw butts 15 m in front of the player",
+     "lead:cut_off_catch": "follow cut_off_catch: npc_x_kalinga_driver has no pace in the data; the preview leads it at 6.2 m/s to beat the stage timer"
+    },
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_report: all"
+   ],
+   "prereqs": [
+    "start: flag ch14_linen_for_the_field.done = true"
+   ],
+   "sim_s": 8,
+   "teleports": 8,
+   "skipped_km": 0,
+   "log": [
+    "army: camp",
+    "[mission ch14_the_kalinga_day] set_weather: the preview has one weather",
+    "[gap] characters x_kalinga_rathin: not in the roster: stand-in body maya",
+    "army: form",
+    "[gap] places loc_kalinga_king_chariot: not built (tile t_04_11): flat stand-in ground",
+    "[gap] places loc_garuda_right_wing_k: not built (tile t_04_11): flat stand-in ground",
+    "[gap] characters s_padati: not built: stand-in body adhiratha",
+    "[gap] characters elephant_war: not built: stand-in body o_dirghabahu",
+    "[gap] characters s_courier: not built: stand-in body o_arena_master",
+    "[gap] systems vehicle: no driving or riding: drive_chariot puts the player on the vehicle, which moves with him",
+    "army: form",
+    "minigame recite_message: won (0 wins, 0 mistakes)",
+    "army: clash",
+    "[gap] characters s_rathin: not built: stand-in body b_padati_old",
+    "[gap] systems targets:hits: hit_targets hits: 'obj_chariot' is shot as straw butts 15 m in front of the player",
+    "army: fall_back",
+    "[gap] props suta_wounded: no model in the preview: a plain shape",
+    "[gap] places loc_kaurava_healers: not built (tile t_04_12): flat stand-in ground",
+    "[gap] characters a_physician: not built: stand-in body drupada",
+    "[gap] places loc_garuda_right_wing_rear_k: not built (tile t_04_12): flat stand-in ground",
+    "army: fall_back (volleys hero)",
+    "[gap] characters x_kalinga_driver: not in the roster: stand-in body o_matsya_chamberlain",
+    "[gap] systems lead:cut_off_catch: follow cut_off_catch: npc_x_kalinga_driver has no pace in the data; the preview leads it at 6.2 m/s to beat the stage timer",
+    "army: hold",
+    "army: withdraw"
+   ],
+   "seconds": 96
+  },
+  {
+   "id": "ch15_outside_the_wheel_p",
+   "kind": "story",
+   "chapter": 15,
+   "title": "Outside the Wheel (Pandava side)",
+   "stages": 9,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch15_outside_the_wheel_p_1_start.jpg",
+     "note": "started (direct (trigger enter_blip)), stage charge"
+    },
+    {
+     "file": "shots/ch15_outside_the_wheel_p_2_mid.jpg",
+     "note": "stage pinned: pull_wounded 10 m to go"
+    },
+    {
+     "file": "shots/ch15_outside_the_wheel_p_4_end.jpg",
+     "note": "passed: stage vow - guard_tent: holding on (30 / 30 s)"
+    }
+   ],
+   "load_s": 19,
+   "stage": "vow",
+   "stages_reached": [
+    "dawn",
+    "charge",
+    "the_wall",
+    "outside",
+    "pinned",
+    "pinned_out",
+    "dusk",
+    "carry_home",
+    "vow"
+   ],
+   "objectives": [],
+   "why": "guard_tent: holding on (30 / 30 s)",
+   "fails": [],
+   "start": "direct (trigger enter_blip)",
+   "result": {
+    "missionId": "ch15_outside_the_wheel_p",
+    "passed": true,
+    "medals": [
+     "bearers",
+     "wounded"
+    ],
+    "outcome": "kept_peace",
+    "seconds": 470
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_pandava_camp": "not built (tile t_02_11): flat stand-in ground",
+     "loc_field_middle": "not built (tile t_03_12): flat stand-in ground",
+     "loc_chakravyuha_mouth": "not built (tile t_03_12): flat stand-in ground",
+     "loc_chakravyuha_inner": "not built (tile t_03_12): flat stand-in ground",
+     "loc_pandava_council_tent": "not built (tile t_02_11): flat stand-in ground"
+    },
+    "characters": {
+     "s_padati": "not built: stand-in body adhiratha",
+     "x_sumitra": "not in the roster: stand-in body susharma",
+     "s_archer": "not built: stand-in body o_w_nishada_boy",
+     "s_stretcher": "not built: stand-in body vasudeva_elder",
+     "x_kaurava_jeerer": "not in the roster: stand-in body jayadratha"
+    },
+    "props": {
+     "chakravyuha_rings": "no model in the preview: a plain shape",
+     "suta_wounded": "no model in the preview: a plain shape",
+     "broken_chariot_wheel_gold": "no model in the preview: a plain shape",
+     "torch_ring_tent": "no model in the preview: a plain shape"
+    },
+    "systems": {
+     "race": "race: the rivals are timed (route length / their speed), the player wins by reaching each mark of the route first"
+    },
+    "notes": []
+   },
+   "notes": {
+    "journey": "roads over 1.5 km are skipped to their last 200 m (as the engine's skip journey)"
+   },
+   "choices": [
+    "c_jeer: silent"
+   ],
+   "prereqs": [
+    "start: flag ch15_a_draught_for_the_king.done = true",
+    "start: flag dharma.side = \"pandava\""
+   ],
+   "sim_s": 474,
+   "teleports": 10,
+   "skipped_km": 1.6,
+   "log": [
+    "[gap] places loc_pandava_camp: not built (tile t_02_11): flat stand-in ground",
+    "army: form",
+    "[mission ch15_outside_the_wheel_p] set_weather: the preview has one weather",
+    "[gap] places loc_field_middle: not built (tile t_03_12): flat stand-in ground",
+    "[gap] characters s_padati: not built: stand-in body adhiratha",
+    "[gap] characters x_sumitra: not in the roster: stand-in body susharma",
+    "[gap] places loc_chakravyuha_mouth: not built (tile t_03_12): flat stand-in ground",
+    "[gap] props chakravyuha_rings: no model in the preview: a plain shape",
+    "army: advance",
+    "[gap] systems race: race: the rivals are timed (route length / their speed), the player wins by reaching each mark of the route first",
+    "race over in 28.1 s: place 1",
+    "army: clash",
+    "army: hold (volleys hero)",
+    "[gap] characters s_archer: not built: stand-in body o_w_nishada_boy",
+    "army: fall_back (volleys hero)",
+    "[gap] props suta_wounded: no model in the preview: a plain shape",
+    "army: withdraw",
+    "[gap] characters s_stretcher: not built: stand-in body vasudeva_elder",
+    "[gap] places loc_chakravyuha_inner: not built (tile t_03_12): flat stand-in ground",
+    "[gap] characters x_kaurava_jeerer: not in the roster: stand-in body jayadratha",
+    "[gap] props broken_chariot_wheel_gold: no model in the preview: a plain shape",
+    "army: withdraw",
+    "army: night",
+    "[gap] places loc_pandava_council_tent: not built (tile t_02_11): flat stand-in ground",
+    "[gap] props torch_ring_tent: no model in the preview: a plain shape"
+   ],
+   "seconds": 115
+  },
+  {
+   "id": "ch16_kripas_counsel",
+   "kind": "story",
+   "chapter": 16,
+   "title": "Kripa's Counsel",
+   "stages": 4,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch16_kripas_counsel_1_start.jpg",
+     "note": "started (direct (trigger enter_blip)), stage listen_close"
+    },
+    {
+     "file": "shots/ch16_kripas_counsel_2_mid.jpg",
+     "note": "stage listen_close: skipping c_listen_close"
+    },
+    {
+     "file": "shots/ch16_kripas_counsel_4_end.jpg",
+     "note": "passed: stage report - skipping c_queen"
+    }
+   ],
+   "load_s": 21,
+   "stage": "report",
+   "stages_reached": [
+    "brief",
+    "listen_close",
+    "oil",
+    "report"
+   ],
+   "objectives": [],
+   "why": "skipping c_queen",
+   "fails": [],
+   "start": "direct (trigger enter_blip)",
+   "result": {
+    "missionId": "ch16_kripas_counsel",
+    "passed": true,
+    "medals": [
+     "whole_truth",
+     "unseen"
+    ],
+    "outcome": "plain",
+    "seconds": 43
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_kaurava_women_quarter": "not built (tile t_05_12): flat stand-in ground",
+     "loc_kaurava_stores": "not built (tile t_05_12): flat stand-in ground",
+     "loc_kaurava_council_tent": "not built (tile t_04_12): flat stand-in ground"
+    },
+    "characters": {
+     "x_council_guard": "not in the roster: stand-in body b_gopa"
+    },
+    "props": {
+     "oil_jar": "no model in the preview: a plain shape"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_queen: all"
+   ],
+   "prereqs": [
+    "start: flag ch16_the_sunken_wheel.done = true"
+   ],
+   "sim_s": 47,
+   "teleports": 5,
+   "skipped_km": 0,
+   "log": [
+    "[gap] places loc_kaurava_women_quarter: not built (tile t_05_12): flat stand-in ground",
+    "[mission ch16_kripas_counsel] set_weather: the preview has one weather",
+    "[gap] places loc_kaurava_stores: not built (tile t_05_12): flat stand-in ground",
+    "[gap] characters x_council_guard: not in the roster: stand-in body b_gopa",
+    "[gap] places loc_kaurava_council_tent: not built (tile t_04_12): flat stand-in ground",
+    "[gap] props oil_jar: no model in the preview: a plain shape"
+   ],
+   "seconds": 113
+  },
+  {
+   "id": "ch16_the_sunken_wheel",
+   "kind": "story",
+   "chapter": 16,
+   "title": "The Sunken Wheel",
+   "stages": 8,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch16_the_sunken_wheel_1_start.jpg",
+     "note": "started (direct (trigger enter_blip)), stage duel_ground"
+    },
+    {
+     "file": "shots/ch16_the_sunken_wheel_2_mid.jpg",
+     "note": "stage take_home: skipping null"
+    },
+    {
+     "file": "shots/ch16_the_sunken_wheel_4_end.jpg",
+     "note": "passed: stage camp - skipping c_secret"
+    }
+   ],
+   "load_s": 28,
+   "stage": "camp",
+   "stages_reached": [
+    "duel_ground",
+    "crown",
+    "wheel",
+    "take_home",
+    "escort_k",
+    "the_looter",
+    "camp"
+   ],
+   "objectives": [],
+   "why": "skipping c_secret",
+   "fails": [],
+   "start": "direct (trigger enter_blip)",
+   "result": {
+    "missionId": "ch16_the_sunken_wheel",
+    "passed": true,
+    "medals": [
+     "fast_bundle",
+     "promise",
+     "no_blow"
+    ],
+    "outcome": "kept",
+    "seconds": 167
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_karna_tent": "not built (tile t_04_12): flat stand-in ground",
+     "loc_karna_arjuna_ground": "not built (tile t_03_11): flat stand-in ground",
+     "loc_sunken_wheel_ground": "not built (tile t_03_11): flat stand-in ground",
+     "loc_field_middle": "not built (tile t_03_12): flat stand-in ground",
+     "loc_field_kaurava_front": "not built (tile t_04_12): flat stand-in ground",
+     "loc_kaurava_council_tent": "not built (tile t_04_12): flat stand-in ground"
+    },
+    "characters": {
+     "s_padati": "not built: stand-in body o_w_ascetic",
+     "x_pandava_looter": "not in the roster: stand-in body o_dirghabahu"
+    },
+    "props": {
+     "chariot_wheel_sunk": "no model in the preview: a plain shape",
+     "bow_vijaya": "no model in the preview: a plain shape"
+    },
+    "systems": {
+     "vehicle": "no driving or riding: drive_chariot puts the player on the vehicle, which moves with him",
+     "race": "race: the rivals are timed (route length / their speed), the player wins by reaching each mark of the route first"
+    },
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_secret: keep"
+   ],
+   "prereqs": [
+    "start: flag ch16_shalya_takes_the_reins.done = true"
+   ],
+   "sim_s": 171,
+   "teleports": 7,
+   "skipped_km": 0,
+   "log": [
+    "[gap] places loc_karna_tent: not built (tile t_04_12): flat stand-in ground",
+    "army: hold",
+    "[mission ch16_the_sunken_wheel] set_weather: the preview has one weather",
+    "[gap] places loc_karna_arjuna_ground: not built (tile t_03_11): flat stand-in ground",
+    "[gap] characters s_padati: not built: stand-in body o_w_ascetic",
+    "[gap] systems vehicle: no driving or riding: drive_chariot puts the player on the vehicle, which moves with him",
+    "army: hold",
+    "army: hold",
+    "[gap] places loc_sunken_wheel_ground: not built (tile t_03_11): flat stand-in ground",
+    "[gap] props chariot_wheel_sunk: no model in the preview: a plain shape",
+    "[gap] systems race: race: the rivals are timed (route length / their speed), the player wins by reaching each mark of the route first",
+    "race over in 0.1 s: place 1",
+    "army: withdraw",
+    "[gap] props bow_vijaya: no model in the preview: a plain shape",
+    "[gap] places loc_field_middle: not built (tile t_03_12): flat stand-in ground",
+    "[gap] characters x_pandava_looter: not in the roster: stand-in body o_dirghabahu",
+    "[gap] places loc_field_kaurava_front: not built (tile t_04_12): flat stand-in ground",
+    "[gap] places loc_kaurava_council_tent: not built (tile t_04_12): flat stand-in ground"
+   ],
+   "seconds": 121
+  },
+  {
+   "id": "ch17_the_owl_and_the_crows",
+   "kind": "story",
+   "chapter": 17,
+   "title": "The Owl and the Crows",
+   "stages": 7,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch17_the_owl_and_the_crows_1_start.jpg",
+     "note": "started (start blip (E)), stage the_watch"
+    },
+    {
+     "file": "shots/ch17_the_owl_and_the_crows_2_mid.jpg",
+     "note": "stage pickets: wake: talking to npc_kripa"
+    },
+    {
+     "file": "shots/ch17_the_owl_and_the_crows_4_end.jpg",
+     "note": "passed: stage the_dawn - skipping null"
+    }
+   ],
+   "load_s": 25,
+   "stage": "the_dawn",
+   "stages_reached": [
+    "the_banyan",
+    "the_watch",
+    "council",
+    "pickets",
+    "the_gate",
+    "the_runner",
+    "the_dawn"
+   ],
+   "objectives": [],
+   "why": "skipping null",
+   "fails": [],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "ch17_the_owl_and_the_crows",
+    "passed": true,
+    "medals": [
+     "quiet_horses"
+    ],
+    "outcome": "hid_groom",
+    "seconds": 232
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_samantapanchaka": "not built (tile t_03_12): flat stand-in ground",
+     "loc_raiders_banyan": "not built (tile t_05_13): flat stand-in ground",
+     "loc_pandava_gate_reeds": "not built (tile t_02_11): flat stand-in ground",
+     "loc_pandava_camp_gate": "not built (tile t_02_11): flat stand-in ground"
+    },
+    "characters": {
+     "horse_chariot": "not built: stand-in body b_townsman_young",
+     "x_pandava_picket": "not in the roster: stand-in body b_horseman",
+     "x_panchala_groom": "not in the roster: stand-in body uluka"
+    },
+    "props": {
+     "owl_and_crows_roost": "no model in the preview: a plain shape"
+    },
+    "systems": {
+     "vehicle": "no driving or riding: drive_chariot puts the player on the vehicle, which moves with him",
+     "minigame:wheel_fitting": "minigame wheel_fitting: preview timing stand-in (stop the marker in the zone, best of 3)"
+    },
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_speak: speak",
+    "c_runner: hide"
+   ],
+   "prereqs": [
+    "start: flag ch17_the_last_chariot.done = true"
+   ],
+   "sim_s": 233,
+   "teleports": 6,
+   "skipped_km": 0,
+   "log": [
+    "[gap] places loc_samantapanchaka: not built (tile t_03_12): flat stand-in ground",
+    "[gap] characters horse_chariot: not built: stand-in body b_townsman_young",
+    "[mission ch17_the_owl_and_the_crows] set_weather: the preview has one weather",
+    "[gap] places loc_raiders_banyan: not built (tile t_05_13): flat stand-in ground",
+    "[gap] props owl_and_crows_roost: no model in the preview: a plain shape",
+    "[gap] systems vehicle: no driving or riding: drive_chariot puts the player on the vehicle, which moves with him",
+    "[gap] systems minigame:wheel_fitting: minigame wheel_fitting: preview timing stand-in (stop the marker in the zone, best of 3)",
+    "minigame wheel_fitting: won (2 wins, 0 mistakes)",
+    "talked to npc1",
+    "[gap] places loc_pandava_gate_reeds: not built (tile t_02_11): flat stand-in ground",
+    "[gap] characters x_pandava_picket: not in the roster: stand-in body b_horseman",
+    "[gap] places loc_pandava_camp_gate: not built (tile t_02_11): flat stand-in ground",
+    "[gap] characters x_panchala_groom: not in the roster: stand-in body uluka"
+   ],
+   "seconds": 117
+  },
+  {
+   "id": "ch18_the_old_kings_vow",
+   "kind": "story",
+   "chapter": 18,
+   "title": "The Old King's Vow",
+   "stages": 4,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch18_the_old_kings_vow_1_start.jpg",
+     "note": "started (start blip (E)), stage beds"
+    },
+    {
+     "file": "shots/ch18_the_old_kings_vow_2_mid.jpg",
+     "note": "stage beds: make_beds: waiting"
+    },
+    {
+     "file": "shots/ch18_the_old_kings_vow_4_end.jpg",
+     "note": "passed: stage beds - make_beds: waiting"
+    }
+   ],
+   "load_s": 25,
+   "stage": "beds",
+   "stages_reached": [
+    "brief",
+    "kusha",
+    "servants",
+    "beds"
+   ],
+   "objectives": [],
+   "why": "make_beds: waiting",
+   "fails": [],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "ch18_the_old_kings_vow",
+    "passed": true,
+    "medals": [
+     "unseen",
+     "meal"
+    ],
+    "outcome": "plain",
+    "seconds": 21
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {},
+    "characters": {
+     "x_kings_servant": "not in the roster: stand-in body adhiratha"
+    },
+    "props": {
+     "kusha_bundles": "no model in the preview: a plain shape"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_queen: rite"
+   ],
+   "prereqs": [
+    "start: flag ch18_the_son_at_manipura.done = true"
+   ],
+   "sim_s": 22,
+   "teleports": 4,
+   "skipped_km": 0,
+   "log": [
+    "[gap] props kusha_bundles: no model in the preview: a plain shape",
+    "[gap] characters x_kings_servant: not in the roster: stand-in body adhiratha"
+   ],
+   "seconds": 172
+  }
+ ]
+}
