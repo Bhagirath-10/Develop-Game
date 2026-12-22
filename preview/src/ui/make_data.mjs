@@ -79,6 +79,23 @@ for (const f of fs.readdirSync(path.join(REPO, 'game/missions')).sort()) {
     const v = Math.max(0, ...(deps.get(id) || []).filter((x) => deps.has(x)).map((x) => d(x, seen) + 1)); depth.set(id, v); return v; };
   missions.sort((a, b) => (a.chapter ?? 99) - (b.chapter ?? 99) || d(a.id) - d(b.id) || a.id.localeCompare(b.id));
 }
+// the flags each mission can set that a story mission waits for (rewards, outcomes, stage actions, answers), with the
+// values: the campaign's progress guard (src/game/progress.js) sets a missing one from a mission the player passed
+{
+  const CH = new Set(['story', 'deed', 'prep']); const files = new Map();
+  for (const f of fs.readdirSync(path.join(REPO, 'game/missions'))) if (f.endsWith('.json')) { const m = read(`game/missions/${f}`); files.set(m.id, m); }
+  const need = new Set();
+  const walkReq = (r) => { if (!r || typeof r !== 'object') return; if (Array.isArray(r)) { r.forEach(walkReq); return; } if (r.type === 'flag' && r.flag) need.add(r.flag); walkReq(r.of); };
+  for (const m of files.values()) if (CH.has(m.kind)) walkReq(m.availability?.requires);
+  for (const meta of missions) {
+    const m = files.get(meta.id); if (!m) continue; const out = []; const seen = new Set();
+    const add = (k, v) => { const key = k + '=' + JSON.stringify(v); if (need.has(k) && !seen.has(key)) { seen.add(key); out.push([k, v]); } };
+    for (const [k, v] of Object.entries(m.rewards?.flags || {})) add(k, v);
+    const walk = (o) => { if (Array.isArray(o)) o.forEach(walk); else if (o && typeof o === 'object') { if (o.do === 'set_flag' && o.flag) add(o.flag, o.value ?? true); if (o.flags && typeof o.flags === 'object' && !Array.isArray(o.flags)) for (const [k, v] of Object.entries(o.flags)) add(k, v); Object.values(o).forEach(walk); } };
+    walk(m.outcomes); walk(m.stages); walk(m.dialogue);
+    if (out.length) meta.sets = out;
+  }
+}
 const regions = read('game/world/regions.json');
 const ui = read('game/ui/ui.json');
 const data = {
