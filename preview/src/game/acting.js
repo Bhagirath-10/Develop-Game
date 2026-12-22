@@ -42,8 +42,8 @@ const animalSrc = new Map();
 export class Acting {
   constructor(g) {
     this.g = g;
-    this.performs = new Map();               // entity id -> { act, target, until, loop, from }
-    this.line = null;                        // { n | 'hero', act, until, conv, kind, speakerId, line }
+    this.performs = new Map();               // entity id -> { act, target, loop, left (game s) }
+    this.line = null;                        // { n | null, hero, act, left (game s), conv, kind, line, listen, speakers }
     this.caps = { horse: RQ.phone ? 2 : 6, chariot: RQ.phone ? 1 : 3 };
     this.mounted = { horse: new Set(), chariot: new Set() };
     this.counts = { performs: 0, lines: 0, gestures: {}, acts: {}, animals: 0, horses: 0, chariots: 0, props: 0 };
@@ -60,7 +60,7 @@ export class Acting {
   perform(id, act, args = {}) {
     if (!ACT_IDS.includes(act)) { this.g.hub.log(`perform: no act '${act}'`); return false; }
     const loop = args.loop !== undefined ? !!args.loop : !args.seconds;
-    this.performs.set(id, { act, target: args.target || null, loop, until: loop ? Infinity : performance.now() + (args.seconds || 3) * 1000, t: 0 });
+    this.performs.set(id, { act, target: args.target || null, loop, left: loop ? Infinity : (args.seconds || 3), t: 0 });
     this.counts.performs++; this.log.push(`perform ${id} ${act}`); if (this.log.length > 60) this.log.shift();
     const n = this.g.npcs.get(id); if (n && n.act) n.act.t = 0;
     return true;
@@ -77,7 +77,8 @@ export class Acting {
     const n = hero || e.speaker === 'narrator' ? null : g.npcByMission(e.speaker);
     const words = (line.text && line.text.en ? line.text.en : '').split(/\s+/).length;
     const secs = Math.max(2, Math.min(8, 1.5 + 0.3 * words));
-    this.line = { n, hero, act, until: performance.now() + secs * 1000 + 400, conv: conv.id, kind: conv.kind, line, listen: listenAct(line), speakers: new Set(conv.lines.map((l) => l.speaker)) };
+    // (the line ends with the next line or the talk's end; else after its own time, in game time)
+    this.line = { n, hero, act, left: secs + 2, conv: conv.id, kind: conv.kind, line, listen: listenAct(line), speakers: new Set(conv.lines.map((l) => l.speaker)) };
     this.counts.lines++; this.counts.gestures[act] = (this.counts.gestures[act] || 0) + 1;
     // the hero's own gesture (a held pose for the line)
     const hc = g.c.heroControls;
@@ -88,7 +89,7 @@ export class Acting {
   endLine() { this.line = null; }
   // where the speaker is (F0), or null
   speakerPos() {
-    const L = this.line; if (!L || performance.now() > L.until) return null;
+    const L = this.line; if (!L || L.left <= 0) return null;
     if (L.hero) return this.g.heroF0();
     return L.n && !L.n.gone ? L.n.pos : null;
   }
@@ -96,7 +97,8 @@ export class Acting {
   // ---------------------------------------------------------------- every logic step, after updateNpcs
   update(dt) {
     const g = this.g; const now = performance.now();
-    if (this.line && now > this.line.until) this.line = null;
+    if (this.line && (this.line.left -= dt) <= 0) this.line = null;
+    for (const pf of this.performs.values()) if (!pf.loop) pf.left -= dt;
     const sp = this.speakerPos(); const hero = g.heroF0();
     for (const n of g.npcs.values()) {
       if (n.gone || !n.loaded || !n.rig) continue;
@@ -107,12 +109,12 @@ export class Acting {
       const a = n.act; a.t += dt;
       // what he does now
       const pf = this.performs.get(n.id) || (n.localId && this.performs.get(n.localId)) || (n.npcId && this.performs.get(n.npcId));
-      if (pf && !pf.loop && now > pf.until) { for (const k of [n.id, n.localId, n.npcId]) if (this.performs.get(k) === pf) this.performs.delete(k); }
-      a.pf = pf && (pf.loop || now <= pf.until) ? pf : null;
+      if (pf && !pf.loop && pf.left <= 0) { for (const k of [n.id, n.localId, n.npcId]) if (this.performs.get(k) === pf) this.performs.delete(k); }
+      a.pf = pf && (pf.loop || pf.left > 0) ? pf : null;
       const moving = n.speed > 0.05;
       let want = null, why = '';
       const L = this.line;
-      if (pf && (pf.loop || now <= pf.until)) { want = pf.act; why = 'perform'; }
+      if (a.pf) { want = pf.act; why = 'perform'; }
       else if (n.task === 'fight_player' || n.task === 'flee') { want = taskAct(n.task, role); why = 'task'; }
       else if (L && L.n === n) { want = role.mount && !['point', 'beckon', 'stop', 'talk', 'angry', 'stern', 'urgent', 'proud', 'vow'].includes(L.act) ? 'talk' : L.act; why = 'line'; }
       else if (n.task && taskAct(n.task, role)) { want = taskAct(n.task, role); why = 'task'; }
@@ -333,8 +335,13 @@ export class Acting {
     if (p) applyPose(rig, n.obj, p, { blade });
     if (a.over) { const o = ACTS[a.over].pose; const q = o.keys ? track(o.keys, (a.t / o.period) % 1) : o; applyPose(rig, n.obj, { armR: q.armR, armL: q.armL }); }
     // things held upright: their up and forward in his frame
-    if (def.orient) for (const k of ['R', 'L']) if (def.orient[k] && a.props[k]) this.orient(a.props[k].mesh, n.obj, def.orient[k], def.sway ? Math.sin((a.t / def.pose.period) * Math.PI * 2) * def.sway : 0);
-    if (a.props.head) this.orient(a.props.head.mesh, n.obj, UPRIGHT, 0);
+    const own = ACTS[n.role.act] || {};          // a prop of his part kept through a gesture is held the way his part holds it
+    for (const k of ['R', 'L']) {
+      if (!a.props[k]) continue;
+      const o = (def.orient && def.orient[k]) || (!(def.props && def.props[k]) && own.orient && own.orient[k]);
+      if (o) this.orient(a.props[k].mesh, n.obj, o, def.sway && def.orient && def.orient[k] ? Math.sin((a.t / def.pose.period) * Math.PI * 2) * def.sway : 0);
+    }
+    if (a.props.head) { this.orient(a.props.head.mesh, n.obj, UPRIGHT, 0); onHead(a.props.head.mesh, n.obj, (n.height || 1.75) / 1.75); }
     // flames flicker
     for (const k of ['R', 'front']) { const f = a.props[k] && a.props[k].mesh.userData.flame; if (f) f.scale.set(1, 0.85 + 0.3 * Math.abs(Math.sin(a.t * 9 + n.id.length)), 1); }
     // the head: at the speaker, a little down when he grieves, prays or listens
@@ -402,6 +409,14 @@ export class Acting {
       },
     };
   }
+}
+
+// a thing carried on the head sits on top of it, upright, whatever the head's bone does (the clip's nod and turn)
+const _h = new THREE.Vector3(), _u = new THREE.Vector3();
+export function onHead(mesh, obj, k = 1) {
+  const bone = mesh.parent; if (!bone) return;
+  bone.getWorldPosition(_h); _u.set(0, 1, 0).applyQuaternion(obj.getWorldQuaternion(_oq));
+  _h.addScaledVector(_u, 0.2 * k); bone.worldToLocal(_h); mesh.position.copy(_h);
 }
 
 // a cobra (a tube along a spiral; encounters.js has the same on a well's rim)

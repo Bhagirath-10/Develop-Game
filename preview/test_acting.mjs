@@ -108,7 +108,10 @@ async function scene(P, tag) {
   const { E, frames, waitFor, shot } = P;
   step(`${tag}: a scene of many parts`);
   // (the fighter's blows do not wear the hero down in the test)
-  await E(() => { const P = window.__preview; const g = P.game._game; if (g.heat && g.heat.clear) g.heat.clear(true); g.sys.hpFloor = 60; P.setView('follow'); });
+  // (the scene away from the townsfolk: the hero turns his back on them and walks 12 m on)
+  await E(() => { const P = window.__preview; const g = P.game._game; if (g.heat && g.heat.clear) g.heat.clear(true); g.sys.hpFloor = 60; P.setView('follow');
+    const h = P.hero._h, s = h.state; const w = h.walkers(); const c = w.length ? w[0].obj.position : s.pos; const d = s.pos.clone().sub(c).setY(0); if (d.lengthSq() < 0.01) d.set(0, 0, 1); d.normalize();
+    const q = h.freeSpot(s.pos.clone().addScaledVector(d, 12), 6, 0.6); s.pos.copy(q); s.yaw = s.camYaw = Math.atan2(d.x, d.z); });
   await frames(4);
   const ids = await E((sc) => { const A = window.__preview.game.acting; return sc.map(([m, task, ahead, side]) => A.spawn(m, { task, ahead, side })); }, SCENE);
   const ready = await waitFor(`${tag}: everyone of the scene is in (bodies, horses, chariots, animals)`, (ids) => { const A = window.__preview.game.acting; const r = ids.map((id) => A.ready(id)); return { ok: r.every(Boolean), r }; }, ids, 150000);
@@ -131,7 +134,7 @@ async function scene(P, tag) {
   // ---- the talk: the speaker's gesture by his line; those near turn to him
   step(`${tag}: talk`);
   const g1 = await E(() => window.__preview.game.acting.say('act_archer', 'Look! There, on the hill.', 'urgent'));
-  await frames(25);
+  await frames(8);
   let sp = await E(() => window.__preview.game.acting.person('act_archer'));
   const near = await E(() => window.__preview.game.acting.person('act_drummer'));
   check(`${tag}: "Look! There..." makes the speaker point`, g1 === 'point' && sp.act === 'point' && sp.why === 'line', { g1, sp });

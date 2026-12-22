@@ -11,6 +11,7 @@ import { setClip, turnHead } from '../people.js';
 import { applyPose, track, skipped } from './player/body.js';
 import { ACTS } from './acting_acts.js';
 import { makeProp } from './acting_props.js';
+import { onHead } from './acting.js';
 
 // body: the built character; colours: the clothes dyed (linear rgb, by material); hide: the meshes / materials put away
 const JEWELS = /^(gold|ruby|emerald|pearl|silver|capcloth|feather|forest_feather|quill|quiverleather|arrow_wood|bone|bead)/i;
@@ -102,8 +103,9 @@ export function work(n, dt, talking) {
   if (def.hop) n.rig.root.position.y = -n.rig.footY + Math.max(0, Math.sin(W.t * 6)) * 0.06;
   for (const k of ['R', 'L', 'head']) {
     const p = W.props[k]; if (!p) continue;
-    const o = k === 'head' ? [[0, 1, 0], [0, 0, 1]] : def.orient && def.orient[k];
+    const o = k === 'head' ? [[0, 1, 0], [0, 0, 1]] : (def.orient && def.orient[k]) || (ACTS[t.work].orient && ACTS[t.work].orient[k]);
     if (o) orient(p, n.obj, o, def.sway && def.pose ? Math.sin((W.t / def.pose.period) * Math.PI * 2) * def.sway : 0);
+    if (k === 'head') onHead(p, n.obj, t.child ? 0.72 : 1);
   }
   const f = W.props.front && W.props.front.userData.flame; if (f) f.scale.set(1, 0.85 + 0.3 * Math.abs(Math.sin(W.t * 9)), 1);
   if (def.head && !talking) turnHead(n.rig, 0, def.head * 0.5);
