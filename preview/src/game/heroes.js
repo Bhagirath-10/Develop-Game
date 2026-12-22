@@ -16,7 +16,7 @@ import { HeroWheel } from '../ui/hero_wheel.js';
 import { HORSE_STAMINA } from './player/mount.js';
 import { TAKEDOWN } from './player/acts.js';
 import { HEAT } from './player/heat.js';
-import { HEROES, FIRST, HERO, KIT, PLAY, FOCUS, OWN, SWITCH, STAYS_MIN, heroOf, missionHero, isUnlocked, blipLook, waiting, whyNot, skyPlan, clockJump, homesOf, startRecord, toEntry, readHeroes } from './heroes_rules.js';
+import { HEROES, FIRST, HERO, KIT, PLAY, FOCUS, OWN, SWITCH, STAYS_MIN, heroOf, missionHero, isUnlocked, blipLook, waiting, whyNot, skyPlan, clockJump, homesOf, homeFrom, startRecord, toEntry, readHeroes } from './heroes_rules.js';
 import { heroName, heroWord, PLACE_WORD } from './heroes_words.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -214,8 +214,10 @@ export class Heroes {
   // the hero changes where he stands, or at `place` (F0) of the mission: the numbers now, the rest while the camera is up
   change(id, o = {}) {
     if (this.active !== id || o.rec) this.become(id, o.rec, o.why);
-    const L = this.lines(id, o.line), put = () => { if (o.place) this.g.placeHero(this.g.onGround(o.place.pos), o.place.yaw ?? this.c.state.yaw); };
-    if (!this.canFly()) { put(); if (L.first) this.g.hud.toast(L.lines[0], 5); return this.wearBody(); }
+    const L = this.lines(id, o.line), set = () => { if (o.place) this.g.placeHero(this.g.onGround(o.place.pos), o.place.yaw ?? this.c.state.yaw); };
+    // a place far off: he is put there, the ground is made, and he is set on it
+    const put = async () => { set(); if (!o.place) return; const k = this.g.f0ToKm(o.place.pos), n = this.switches; await this.ground(k.x, k.y); if (n === this.switches && this.active === id) set(); };
+    if (!this.canFly()) { const on = put(); if (L.first) this.g.hud.toast(L.lines[0], 5); const body = this.wearBody(); return on.then(() => body); }
     const g = this.g, A = g.f0ToKm(g.heroF0()), B = o.place ? g.f0ToKm(o.place.pos) : A;
     const p = this.fly({ id, A, B, plan: skyPlan(Math.hypot(A.x - B.x, A.y - B.y)), lines: L.lines, first: L.first, atTop: put });
     this.wearBody(this.flight.top);
@@ -289,14 +291,26 @@ export class Heroes {
   placeNow(id) {
     const g = this.g, r = this.recs[id];
     if (r && r.place && r.left != null && (this.playS() - r.left) / 60 < STAYS_MIN) return { x: r.place.x_km, y: r.place.y_km, z: r.place.z_m, deg: r.place.heading_deg, word: 'at_left', left: true };
-    for (const loc of homesOf(id, this.chapter, g.hour ?? 12)) { const p = g.locs.has(loc) && g.location(loc); if (p && g.sys.builtTile(p)) return { x: p.x, y: p.y, z: null, deg: null, word: PLACE_WORD[loc] || 'here' }; }
+    const land = this.c.world.land, list = [];
+    for (const loc of homesOf(id, this.chapter, g.hour ?? 12, g.flags.get('dharma.side'))) {
+      if (loc[0] === '@') { const s = land && land.spec.settlements.find((q) => q.id === loc.slice(1)); if (s) { const p = land.explore.gateOf(s); list.push({ x: p.x, y: p.y, z: null, deg: p.deg, word: 'town', town: s }); } continue; }
+      const p = g.locs.has(loc) && g.location(loc); if (p && g.sys.builtTile(p)) list.push({ x: p.x, y: p.y, z: null, deg: null, word: PLACE_WORD[loc] || 'here' });
+    }
+    const T = homeFrom(list, r && r.left != null && r.place ? { x: r.place.x_km, y: r.place.y_km } : null); if (T) return T;
     const k = g.f0ToKm(g.heroF0()); return { x: k.x, y: k.y, z: null, deg: null, word: 'here' };
+  }
+  placeWord(T) { return T.town ? this.c.world.land.explore.name(T.town) : this.w(T.word); }
+  // the ground at a far place, made before the camera comes down on it: the built tiles, and the land round the hero
+  // (src/land makes it round where he stands, so he is put there first and set on the finished ground after)
+  async ground(x, y) {
+    const u = this.ui && this.ui.c, land = this.c.world.land; if (u) await u.loadAroundKm(x, y);
+    if (land && !(this.c.world.tileAt(x, y))) { await land.ready({ x, y }, 15000); land.towns.update({ x, y }); }
   }
   wheelItems() {
     const g = this.g, n = waiting(g.campaign && !g.runner.busy ? g.campaign.openChain().map((m) => ({ hero: m.hero })) : []); const F = this.facts();
     return HEROES.map((id) => {
       const y = whyNot(id, F), cur = id === this.active, k = n[id] || 0; if (!cur && !y) this.prepare(id);
-      const line = cur ? this.w('you') : this.w(this.placeNow(id).word);
+      const line = cur ? this.w('you') : this.placeWord(this.placeNow(id));
       return { ...this.card(id), slot: HERO[id].slot, current: cur, why: y && !cur ? this.w(y) : null, line, waiting: this.unlocked(id) ? k : 0, label: `${this.name(id)}: ${y && !cur ? this.w(y) : line}${k ? `, ${k} ${this.w(k === 1 ? 'mission' : 'missions')}` : ''}` };
     });
   }
@@ -307,11 +321,11 @@ export class Heroes {
     if (y) { this.g.hud.toast(this.w(y), 1.8); try { audio.ui('back'); } catch { /* */ } return false; }
     const g = this.g, h = this.h, u = this.ui && this.ui.c, from = this.active;
     const A = g.f0ToKm(g.heroF0()), T = this.placeNow(id), km = Math.hypot(A.x - T.x, A.y - T.y), left = this.recs[id] && this.recs[id].left;
-    const L = this.lines(id, this.w(T.word));
+    const L = this.lines(id, this.placeWord(T));
     const land = async () => {
       this.become(id, null, 'wheel'); this.clearFigures();
       if (u && km > 0.03) {
-        await u.loadAroundKm(T.x, T.y); if (this.active !== id) return;
+        u.placeKm(T.x, T.y, T.z, T.deg); await this.ground(T.x, T.y); if (this.active !== id) return;
         u.placeKm(T.x, T.y, T.z, T.deg);
         if (!T.left) { const s = this.c.state; s.pos.copy(h.freeSpot(s.pos.clone(), 14, 3)); const y1 = h.floorAt(s.pos, s.pos.y + 1); if (y1 !== null) s.pos.y = y1; }
       }

@@ -16,8 +16,13 @@ const items = J('game/items/items.json').items; const it = (id) => items.find((x
 ok(it('item_dagger').stats.damage_light === 14 && it('item_goad').stats.reach_m === 1.5 && it('item_dagger').heroes.includes('p_vasanti') && it('item_goad').heroes.includes('p_bhanu'), 'their weapons are theirs in items.json');
 for (const id of R.HEROES) for (const a of Object.values(R.KIT[id].arms).flat()) if (typeof a === 'string') ok(!!it(a), `${id}: ${a} is an item`);
 const locs = new Set(J('game/world/locations.json').locations.map((l) => l.id));
-for (const id of R.HEROES) for (const hr of [2, 7, 12, 22]) for (const l of R.homesOf(id, 5, hr)) if (!locs.has(l)) ok(false, `${id}: ${l} is not a place`);
-ok(true, 'the places of the others are in locations.json');
+const towns = new Set(); const walk = (o) => { if (Array.isArray(o)) o.forEach(walk); else if (o && typeof o === 'object') { if (o.id && o.pos_km) towns.add(o.id); Object.values(o).forEach(walk); } }; walk(J('game/world/regions.json'));
+let none = 0; for (const id of R.HEROES) for (let c = 1; c <= 18; c++) for (const side of [null, 'pandava', 'kaurava']) for (const hr of [2, 7, 12, 22]) for (const l of R.homesOf(id, c, hr, side)) if (l[0] === '@' ? !towns.has(l.slice(1)) : !locs.has(l)) { none++; console.log('     ', id, c, l); }
+ok(!none, 'the places of the others are on the map');
+{ // where the design has a home for the chapter, he can be there (ui.json homes)
+  const miss = []; for (const h of U.homes) for (const id of h.heroes) for (let c = Math.max(h.from_chapter, R.HERO[id].chapter); c <= h.to_chapter; c++) { if (h.features.includes('paid') || h.features.includes('guest')) continue; const L = ['pandava', 'kaurava'].flatMap((s) => R.homesOf(id, c, 12, s)); if (h.place !== 'hastinapura' && h.place !== 'raja_nivesana' && !L.includes('@' + h.place)) miss.push(`${id} ${c} ${h.id}`); }
+  ok(!miss.length, `the homes of the design by chapter ${miss}`);
+  ok(R.homeFrom([{ x: 5, y: 7 }, { x: 9, y: 9 }], { x: 8, y: 9 }).x === 9 && R.homeFrom([{ x: 5, y: 7 }, { x: 9, y: 9 }], null).x === 5 && R.homeFrom([], { x: 1, y: 1 }) === null, 'of his homes the one nearest to where he was left'); }
 
 // ---- whose mission
 const count = {}; let odd = [];

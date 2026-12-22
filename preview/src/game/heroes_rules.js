@@ -53,16 +53,29 @@ export function skyPlan(km, up = SWITCH.up, down = SWITCH.down) {
 export function clockJump(minutes) { return Math.max(SWITCH.clockMin, Math.min(SWITCH.clockMax, (Number(minutes) || 0) / 10)); }
 
 // ---------------------------------------------------------------- where the ones who are not played are
-// Left a short time ago: where they were left.  Longer, or never played: at their work or their home (OURS, from the homes
-// of doc 11, C11.1 and the places of locations.json): the Sainik at his lodging (from chapter 7 on his house stands in
-// Indraprastha, which not every download has: the caller takes the first place that is built), Bhanu by day in the royal
-// stables and at night in the sutas' lane, Vasanti by day at the palace gate, in the morning on the river steps.
+// Left a short time ago: where they were left.  Longer, or never played: at the home of doc 11 C11.2 (ui.json homes) for the
+// chapter, or in Hastinapura; of these the one nearest to where the player left him, so nobody is found far from his work
+// (OURS).  Bhanu by day in the royal stables and at night in the sutas' lane, Vasanti by day at the palace gate, in the
+// morning on the river steps (OURS).  '@id' is a settlement of the land (src/land), found at its gate or on its road.
 export const STAYS_MIN = 10;
-export function homesOf(id, chapter = 1, hour = 12) {
-  const night = hour >= 19 || hour < 6;
-  if (id === 'p_bhanu') return night ? ['loc_suta_quarter', 'loc_royal_stables'] : ['loc_royal_stables', 'loc_suta_quarter'];
-  if (id === 'p_vasanti') return !night && hour < 10 ? ['loc_hastina_steps', 'loc_hastinapura_palace_gate'] : ['loc_hastinapura_palace_gate', 'loc_hastina_steps'];
-  return ['loc_sainik_lodging', 'loc_hastinapura_west_gate'];
+const camp = (c, side) => (c <= 17 ? (side === 'kaurava' && c <= 16 ? '@kaurava_camp' : side === 'kaurava' ? null : '@pandava_camp') : null);
+export function homesOf(id, chapter = 1, hour = 12, side = null) {
+  const night = hour >= 19 || hour < 6, c = chapter;
+  if (id === 'p_bhanu') {
+    const town = night ? ['loc_suta_quarter', 'loc_royal_stables'] : ['loc_royal_stables', 'loc_suta_quarter'];
+    const away = c === 3 ? '@levy_camp' : c === 5 ? '@kampilya' : c === 11 ? '@kaurava_cattle_camp' : c >= 13 && c <= 16 ? '@kaurava_camp' : null;
+    return away ? [...town, away] : town;
+  }
+  if (id === 'p_vasanti') return [...(!night && hour < 10 ? ['loc_hastina_steps', 'loc_hastinapura_palace_gate'] : ['loc_hastinapura_palace_gate', 'loc_hastina_steps']), ...(c === 4 ? ['@varanavata'] : [])];
+  const away = c === 3 ? '@levy_camp' : c === 4 ? '@varanavata' : c === 5 ? '@kampilya' : c === 6 ? '@settlers_grama' : c === 11 ? (side === 'kaurava' ? '@kaurava_cattle_camp' : '@exile_ashrama') : c === 12 ? '@viratanagara'
+    : c === 13 && side !== 'kaurava' ? '@upaplavya' : c >= 13 ? camp(c, side) : null;
+  return [c >= 7 ? '@indraprastha' : null, away, c === 13 ? camp(c, side) : null, 'loc_sainik_lodging', 'loc_hastinapura_west_gate'].filter(Boolean);
+}
+// of these places [{ x, y, ... }] the first, or the one nearest to where he was left (km)
+export function homeFrom(places, left) {
+  if (!left || !Number.isFinite(left.x) || !places.length) return places[0] || null;
+  let best = null, bd = 1e9; for (const p of places) { const d = Math.hypot(p.x - left.x, p.y - left.y); if (d < bd - 0.2) { bd = d; best = p; } }
+  return best;
 }
 
 // ---------------------------------------------------------------- what is each one's own (doc 11 C11.1, decision "one body, three heroes")

@@ -2,7 +2,7 @@
 // mission, the hero wheel in free roam, saves on each hero and an old save, never one of them twice; how long a change
 // takes and what it leaves in memory; pictures of each one.
 //   node preview/test_heroes.mjs          (after: npm run build)
-// Env: HEROES_PARTS=mission,vasanti,inside,wheel,saves,others,looks,close,measure (default: all), HEROES_DPR=2, HEROES_SIZE=800x360, HEROES_LANG=en
+// Env: HEROES_PARTS=mission,vasanti,inside,wheel,saves,others,far,looks,close,measure (default: all), HEROES_DPR=2, HEROES_SIZE=800x360, HEROES_LANG=en
 // Writes preview/out/heroes/report.json and pictures; exits 1 on a failed check or a page error.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -14,7 +14,7 @@ const require = createRequire(import.meta.url);
 let playwright; try { playwright = require('playwright'); } catch { playwright = require('/opt/node-tools/node_modules/playwright'); }
 const HERE = path.dirname(fileURLToPath(import.meta.url)), OUT = path.join(HERE, 'out', 'heroes');
 fs.mkdirSync(OUT, { recursive: true });
-const PARTS = (process.env.HEROES_PARTS || 'mission,vasanti,inside,wheel,saves,others,looks,close,measure').split(',');
+const PARTS = (process.env.HEROES_PARTS || 'mission,vasanti,inside,wheel,saves,others,far,looks,close,measure').split(',');
 const [W, H] = (process.env.HEROES_SIZE || '800x360').split('x').map(Number), LANG = process.env.HEROES_LANG || 'en';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const report = { parts: PARTS, size: [W, H], lang: LANG, checks: [], errors: [], numbers: {} };
@@ -193,6 +193,21 @@ try {
       await E(() => { const c = window.__preview.game._game.c.heroControls; c.mount.leaveChariot(); window.__preview.game._game.camOverride = null; });
     }
     await E(() => window.__preview.heroes.fly(true));
+  }
+
+  if (PARTS.includes('far')) {
+    // far out on the land: the ground is there before the camera comes down, he stands on it; a save out there comes back
+    await chapter(12); await E(() => { const h = window.__preview.heroes; h.quiet(); h.fly(false); }); s = await hs(); if (s.active !== 'p_bhanu') await E(async () => { const h = window.__preview.heroes; h.go('p_bhanu'); await h.goDone(); await h.settle(); });
+    const stand = () => E(() => { const p = window.__preview, g = p.game._game, w = g.c.world, st = p.state(); const L = w.land, c = L.terrain.chunks.get(Math.floor(st.x_km) + ',' + Math.floor(st.y_km)); return { x: st.x_km, y: st.y_km, off: +(g.state.pos.y - w.heightAt(g.state.pos)).toFixed(2), ground: w.tileAt(st.x_km, st.y_km) ? 'tile' : c && c.segs ? 'land ' + c.segs : 'none', height: +w.heightAt(g.state.pos).toFixed(1) }; });
+    await E(() => { window.__preview.heroes.fly(true); const r = window.__preview.heroes.rec('p_sainik'); r.left = -99999; r.place = { region: null, x_km: 1.9, y_km: 2.3, z_m: null, heading_deg: 0 }; });
+    const T = await E(() => window.__preview.heroes.wheelItems().find((x) => x.id === 'p_sainik').label); check('chapter 12: the Sainik is in Viratanagara', /Viratanagara|विराटनगर/.test(T), T);
+    await E(() => window.__preview.heroes.go('p_sainik')); await wait('over', () => window.__preview.heroes.state().flying === 'over'); await shot('far_1_sky', 1);
+    let low = null; await wait('down', () => window.__preview.heroes.state().flying !== 'over'); low = await stand(); await landed(); s = await hs(); let q = await stand();
+    check('the ground is there before the camera comes down', low.ground !== 'none' && Math.abs(low.off) < 0.3, low); check('he stands on it', s.active === 'p_sainik' && s.body === 'p_sainik' && Math.hypot(q.x - 1.8, q.y - 2.0) < 1 && Math.abs(q.off) < 0.3, { q, times: s.times.at(-1) }); report.numbers.far_change = s.times.at(-1);
+    await sleep(1500); await shot('far_2_viratanagara');
+    await E(() => window.__preview.ui.saveTo('manual_09')); await E(() => { window.__preview.heroes.fly(false); window.__preview.heroes.go('p_vasanti'); }); await E(() => window.__preview.heroes.goDone()); q = await stand(); check('Vasanti in the city again', (await hs()).active === 'p_vasanti' && q.ground === 'tile' && Math.abs(q.off) < 0.6, q);
+    const at = low; await E(() => window.__preview.ui.loadSlot('manual_09')); await wait('play again', () => window.__preview.ui.mode() === 'play'); q = await stand(); s = await hs(); check('the save out on the land: he stands there again', s.active === 'p_sainik' && Math.hypot(q.x - at.x, q.y - at.y) < 0.02 && Math.abs(q.off) < 0.3 && q.ground !== 'none', q);
+    await E(() => window.__preview.heroes.fly(true)); const w = await watched(); check('no frame without a body, with two, or beside himself', !w.none && !w.two && !w.twice, w);
   }
 
   if (PARTS.includes('others')) {
