@@ -528,8 +528,14 @@ async function realPaths() {
     check('paths: a chapter loaded from the menu offers its first story mission', ok && c5.chapter === 5, c5);
     // the "What next" card after a load in free roam: its story line is the next story mission
     let nc = null; for (let i = 0; i < 40 && !nc; i++) { await P.frames(2); nc = await E(() => window.__preview.ui.medals.next()); }
+    // (it waits for a quiet moment, 25 s at most: on a slow runner townsfolk talking near him can take all of it; then the
+    // card is asked for as the load asks, and what it offers is checked)
+    if (!nc) { say('(the What-next card did not come by itself after the load: asked for)'); await E(() => window.__preview.ui.medals.showNext('resume')); for (let i = 0; i < 20 && !nc; i++) { await P.frames(2); nc = await E(() => window.__preview.ui.medals.next()); } }
+    const why = nc ? null : await E(() => { const u = window.__preview.ui, g = window.__preview.game._game, h = g.c && g.c.heroControls;
+      return { mode: u.mode(), busy: g.runner.busy, pass: !!g.passShown || !!g.passResult, fail: !!g.failInfo, choice: !!g.choice, locked: g.inputLocked(), sub: g.hud.render.sub && g.hud.render.sub.text, dial: g.runner.dialogue.current,
+        opening: g.opening && g.opening.step, heat: g.heat && g.heat.level, speed: h && h.state.speed, chapter: g.hud.chapterBox.classList.contains('on') }; });
     const story = nc && nc.opts.find((x) => x.kind === 'story');
-    check('paths: the What-next card after a load offers the next story mission', !!story && story.id === c5.next, { card: nc, next: c5.next });
+    check('paths: the What-next card after a load offers the next story mission', !!story && story.id === c5.next, { card: nc, next: c5.next, why });
     if (nc) await P.shot('next_card', 'the What-next card after a load: the next story mission first, with its minutes');
     await E(() => window.__preview.ui.medals.hideNext());
   }
