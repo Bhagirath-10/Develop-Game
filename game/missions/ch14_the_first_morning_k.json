@@ -468,7 +468,7 @@
         {
           "do": "start_timer",
           "timer": "t_the_line",
-          "seconds": 95
+          "seconds": 90
         }
       ],
       "objectives": [
@@ -483,7 +483,7 @@
           "location": "loc_bhishma_division_slot_k",
           "radius_m": 30,
           "params": {
-            "seconds": 50
+            "seconds": 45
           }
         },
         {
@@ -491,11 +491,11 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch14_the_first_morning_k.o.the_line_foes",
-            "en": "Throw back the breakers (6).",
-            "hi": "घुसने वालों को पीछे फेंको (6)।"
+            "en": "Throw back the breakers (4).",
+            "hi": "घुसने वालों को पीछे फेंको (4)।"
           },
           "target": "obj_line_breakers",
-          "count": 6
+          "count": 4
         }
       ],
       "fail": [

@@ -557,7 +557,7 @@
         {
           "do": "start_timer",
           "timer": "t_breach",
-          "seconds": 105
+          "seconds": 90
         },
         {
           "do": "play_dialogue",
@@ -576,7 +576,7 @@
           "location": "loc_vajra_slot_p",
           "radius_m": 30,
           "params": {
-            "seconds": 60
+            "seconds": 45
           }
         },
         {
@@ -584,11 +584,11 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch14_the_first_morning_p.o.breach_foes",
-            "en": "Stop the Madra spearmen (6).",
-            "hi": "मद्र के भालाधारियों को रोको (6)।"
+            "en": "Stop the Madra spearmen (4).",
+            "hi": "मद्र के भालाधारियों को रोको (4)।"
           },
           "target": "obj_madra_foot",
-          "count": 6
+          "count": 4
         }
       ],
       "fail": [
