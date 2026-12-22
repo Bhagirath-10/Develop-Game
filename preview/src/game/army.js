@@ -307,7 +307,7 @@ export class Army {
     U.uMode0.value = own.mode; U.uMode1.value = foe.mode; U.uTurn0.value = own.turn; U.uTurn1.value = foe.turn;
     // the bubbles: round the hero, and round the real people of the mission near him
     const B = U.uBub.value; let k = 0;
-    const heroR = FIGHTING.has(st) ? 7 : st === 'form' || st === 'camp' ? 2.2 : 4;
+    const heroR = FIGHTING.has(st) ? 7 : 5;      // (the figures are for the middle distance: none right at his shoulder)
     B[k++].set(hero.x, hero.y, hero.z, heroR);
     const near = [];
     for (const n of this.g.npcs.values()) { if (n.gone) continue; const d = flat(n.pos).distanceTo(flat(hero)); if (d < 90) near.push([d, n]); }

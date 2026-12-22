@@ -44,14 +44,24 @@ function cyl(r, len, x, y, z, rgb, seg = 8) {
 }
 const SKIN = [0.42, 0.27, 0.17], WOOD = [0.36, 0.25, 0.15], BRONZE = [0.62, 0.46, 0.22], HIDE = [0.48, 0.35, 0.2], WHITE = [1, 1, 1], HORSE = [0.4, 0.28, 0.18], GREY = [0.36, 0.34, 0.33];
 
-// a foot soldier facing +z: legs, dhoti and coat in the side's colour, a shield, a long spear
+// any shape with its part, colour and cloth share (non-indexed, no uv)
+function prim(g, rgb, part = 0, cloth = 0) {
+  g.deleteAttribute('uv'); const n = g.attributes.position.count;
+  const col = new Float32Array(n * 3), pa = new Float32Array(n).fill(part), cl = new Float32Array(n).fill(cloth);
+  for (let i = 0; i < n; i++) { col[i * 3] = rgb[0]; col[i * 3 + 1] = rgb[1]; col[i * 3 + 2] = rgb[2]; }
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setAttribute('aPart', new THREE.BufferAttribute(pa, 1)); g.setAttribute('aCloth', new THREE.BufferAttribute(cl, 1));
+  return g.index ? g.toNonIndexed() : g;
+}
+const tube = (rTop, rBot, h, seg, x, y, z) => new THREE.CylinderGeometry(rTop, rBot, h, seg, 1).translate(x, y, z);
+// a foot soldier facing +z (about 180 triangles): round limbs tapering to the ankle, a wrapped dhoti and a quilted coat
+// in the side's colour, a round hide shield like the hero's, a bronze cap, a long bamboo spear
 export function soldierGeometry() {
   return mergeGeometries([
-    box(0.13, 0.8, 0.14, -0.1, 0.4, 0, SKIN, 1), box(0.13, 0.8, 0.14, 0.1, 0.4, 0, SKIN, 2),
-    box(0.36, 0.3, 0.24, 0, 0.88, 0, WHITE, 0, 1), box(0.34, 0.48, 0.22, 0, 1.26, 0, [0.78, 0.78, 0.78], 0, 1),
-    box(0.2, 0.24, 0.22, 0, 1.62, 0, SKIN), box(0.23, 0.1, 0.25, 0, 1.77, 0, BRONZE),
-    box(0.06, 0.52, 0.42, -0.27, 1.15, 0.1, HIDE),
-    box(0.09, 0.46, 0.09, 0.24, 1.2, 0.08, SKIN, 3), box(0.035, 2.3, 0.035, 0.27, 1.35, 0.22, WOOD, 3), box(0.06, 0.16, 0.06, 0.27, 2.55, 0.22, BRONZE, 3),
+    prim(tube(0.075, 0.05, 0.82, 5, -0.1, 0.41, 0), SKIN, 1), prim(tube(0.075, 0.05, 0.82, 5, 0.1, 0.41, 0), SKIN, 2),
+    prim(tube(0.17, 0.2, 0.34, 6, 0, 0.86, 0), WHITE, 0, 1), prim(tube(0.19, 0.16, 0.5, 6, 0, 1.25, 0), [0.78, 0.78, 0.78], 0, 1),
+    prim(new THREE.IcosahedronGeometry(0.115, 0).translate(0, 1.63, 0.01), SKIN), prim(new THREE.ConeGeometry(0.13, 0.16, 6).translate(0, 1.76, 0), BRONZE),
+    prim(new THREE.CylinderGeometry(0.27, 0.27, 0.05, 8).rotateZ(Math.PI / 2).translate(-0.29, 1.18, 0.12), HIDE),
+    prim(tube(0.045, 0.04, 0.5, 4, 0.24, 1.2, 0.08), SKIN, 3), prim(tube(0.018, 0.018, 2.3, 3, 0.27, 1.35, 0.22), WOOD, 3), prim(new THREE.ConeGeometry(0.035, 0.2, 3).translate(0.27, 2.6, 0.22), BRONZE, 3),
   ]);
 }
 // a horse facing +z (legs 1 front pair / 2 back pair), used by the chariot and the horseman

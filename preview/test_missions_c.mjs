@@ -229,7 +229,7 @@ try {
       const armyTris = a.meshes.reduce((s, m) => s + m.tris, 0);
       check('phone: the armies add at most 7 draw calls', withArmy.calls - without.calls <= 7, { with: withArmy, without });
       check('phone: a battle stays inside the phone budget (under 220 draws a frame)', withArmy.calls < 220, withArmy);
-      check('phone: the army is under 80 k triangles', armyTris < 80000, { armyTris });
+      check('phone: the army is under 100 k triangles', armyTris < 100000, { armyTris });
       report.phone = { with: withArmy, without, armyTris, foot };
       // the tug bar sits at the top centre and covers no button or line of the HUD
       const lap = await E(() => {
