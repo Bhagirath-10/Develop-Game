@@ -224,7 +224,7 @@ export function buildPath(body, ui) {
   left.innerHTML = `<div class="pth-wheel" data-band="${band.id}" style="--a:${(Math.max(-100, Math.min(100, p.dharma)) / 100) * 150}deg">${dharmaWheelSvg()}</div>` +
     `<div class="pth-band"><small>${esc(t('p_dharma'))} ${p.dharma > 0 ? '+' : ''}${Math.round(p.dharma)}</small><b>${esc(g.hud.t('band_' + band.id))}</b><p>${esc(t('p_band_note_' + band.id))}</p></div>` +
     `<div class="pth-bands">${BANDS.map((b) => `<i class="${b.id}${b.id === band.id ? ' on' : ''}" title="${esc(g.hud.t('band_' + b.id))}"></i>`).join('')}</div>` +
-    `<div class="pth-row"><span>${esc(t('p_chapter'))}</span><b>${p.chapter} ${esc(t('p_of'))} 18${ch ? ` · ${esc(T(ch.title))}` : ''}</b></div>` +
+    `<div class="pth-row"><span>${esc(t('p_chapter'))}</span><b>${L === 'hi' ? `18 ${esc(t('p_of'))} ${p.chapter}` : `${p.chapter} ${esc(t('p_of'))} 18`}${ch ? ` · ${esc(T(ch.title))}` : ''}</b></div>` +
     `<div class="pth-row"><span>${esc(t('p_side'))}</span><b>${esc(side === 'pandava' ? t('p_side_pandava') : side === 'kaurava' ? t('p_side_kaurava') : t('p_side_none'))}</b></div>` +
     (() => { const b = bondRow(g); return `<div class="pth-row" data-ui="path_bonds"><span>${esc(b.label)}</span><b>${esc(b.text)}</b></div>`; })() +
     `<div class="pth-row"><span>${esc(t('p_events'))}</span><b>${cam.st.helped} ${esc(t('p_helped'))} · ${cam.st.ignored} ${esc(t('p_ignored'))}</b></div>` +
@@ -243,16 +243,21 @@ export function buildPath(body, ui) {
       `<span>“${esc(T(c.text))}”</span><div class="chips">${chips.join('')}</div></li>`;
   }
   html += '</ol>';
-  const outs = cam.st.outcomes.slice().reverse().filter((o) => !/^(done|fallback|plain|other)$/.test(o.outcome)).slice(0, 12);
+  const outs = cam.st.outcomes.slice().reverse().filter((o) => !/^(done|fallback|plain|other)$/.test(o.outcome) && cam.meta(o.mission)).slice(0, 12);
   if (outs.length) {
     html += `<h4>${esc(t('p_outcomes'))}</h4><ul class="pth-outs">`;
-    for (const o of outs) { const m = cam.meta(o.mission); html += `<li><b>${esc(m ? T(m.title) : o.mission)}</b> <span>${esc(o.outcome.replace(/_/g, ' '))}</span></li>`; }
+    for (const o of outs) html += `<li><b>${esc(T(cam.meta(o.mission).title))}</b> <span></span></li>`;
     html += '</ul>';
   }
   html += deedsHtml(g);
   right.innerHTML = html;
   for (const li of right.querySelectorAll('.pth-list li')) { li.tabIndex = -1; li.dataset.f = 'p'; }
+  // one line of what came of each; a mission without a line keeps its title alone (the ids are never shown)
+  if (outs.length) howItWent(ui.c.base).then((W) => { right.querySelectorAll('.pth-outs span').forEach((e, i) => { const o = outs[i]; e.textContent = T(W[o.mission]?.[o.outcome]); }); });
 }
+// the lines of "How it went" (game/ui/how_it_went.json): read when the page first needs them, not at the start
+let went = null;
+const howItWent = (base) => (went ||= fetch(base + 'game/ui/how_it_went.json').then((r) => (r.ok ? r.json() : Promise.reject(r.status))).catch(() => { went = null; return {}; }));
 
 // the ending sequence's view (ui.js mode 'ending'): a card, or the credits
 export function renderEnding(layer, ui) {
