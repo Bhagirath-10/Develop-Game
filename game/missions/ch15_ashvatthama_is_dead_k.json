@@ -245,7 +245,7 @@
         {
           "do": "start_timer",
           "timer": "ride_gold",
-          "seconds": 255
+          "seconds": 270
         },
         {
           "do": "play_dialogue",
@@ -1029,8 +1029,8 @@
       "id": "fast_ride",
       "text": {
         "key": "m.ch15_ashvatthama_is_dead_k.medal.fast_ride",
-        "en": "Ride there and back in under 255 seconds.",
-        "hi": "255 सेकंड से कम में वहाँ जाकर लौटो।"
+        "en": "Ride both ways within four and a half minutes.",
+        "hi": "साढ़े चार मिनट में जाकर लौट आओ।"
       },
       "check": {
         "type": "not",

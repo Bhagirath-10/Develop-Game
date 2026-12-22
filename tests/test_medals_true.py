@@ -88,13 +88,20 @@ def param_names(m, reads, tallies):
                 if seen and not any(k in p for k in ('half_seen_flag', 'half_flag', 'glance_flag')): live[seen.split('.')[0] + '.half_seen'] = 'flag'
     return live, dead
 
-NUM = {'one': 1, 'two': 2, 'three': 3, 'four': 4, 'five': 5, 'six': 6, 'seven': 7, 'eight': 8, 'nine': 9, 'ten': 10}
+NUM = {w: i for i, w in enumerate('zero one two three four five six seven eight nine ten'.split())}
+HNUM = dict(zip('एक दो तीन चार पाँच छह सात आठ नौ दस'.split(), range(1, 11)))
 def said_seconds(text):
-    """the time a medal's text names, in seconds (within two minutes, in 45 seconds), else None"""
-    m = re.search(r"\b(?:in|within|under)\s+(?:under\s+)?(\d+(?:\.\d+)?|[a-z]+)\s+(second|minute)s?\b", text.lower())
+    """the time a medal's text names, in seconds (in 45 seconds, within two and a half minutes), else None"""
+    m = re.search(r"\b(?:in|within|under)\s+(?:under\s+)?(half a|\d+(?:\.\d+)?|[a-z]+)( and a half)?\s+(second|minute)s?\b", text.lower())
     if not m: return None
-    v = float(m.group(1)) if m.group(1)[0].isdigit() else 1 if m.group(1) == 'a' else NUM.get(m.group(1))
-    return None if v is None else v * (60 if m.group(2) == 'minute' else 1)
+    v = 0.5 if m.group(1) == 'half a' else float(m.group(1)) if m.group(1)[0].isdigit() else 1 if m.group(1) == 'a' else NUM.get(m.group(1))
+    return None if v is None else (v + (0.5 if m.group(2) else 0)) * (60 if m.group(3) == 'minute' else 1)
+def said_seconds_hi(text):
+    """the same in the Hindi text (45 सेकंड, ढाई मिनट, साढ़े तीन मिनट); a time to spare (बचाकर) is another"""
+    m = re.search(r"(साढ़े )?(\d+|आधे|डेढ़|ढाई|%s) (सेकंड|मिनट)" % '|'.join(HNUM), text)
+    if not m or 'बचाकर' in text: return None
+    v = float(m.group(2)) if m.group(2).isdigit() else {'आधे': 0.5, 'डेढ़': 1.5, 'ढाई': 2.5}.get(m.group(2)) or HNUM[m.group(2)]
+    return (v + (0.5 if m.group(1) else 0)) * (60 if m.group(3) == 'मिनट' else 1)
 
 def times(m):
     """{('timer' | 'flag', name): seconds} of the timers and late flags of a mission"""
@@ -151,8 +158,9 @@ def faults():
                     if k in p and not p.get(needs): out.append((m['id'], 'objective', o.get('id'), 'param', k, "%s: the objective '%s' has %s but no %s, so nothing sets it" % (m['id'], o.get('id'), k, needs)))
         for mid, what, name in free_ways(m): out.append((m['id'], 'medal', mid, 'free', name, "%s: the medal '%s' is given for nothing on a way that never meets the %s %s (ask for its objective_done too)" % (m['id'], mid, what, name)))
         for x in m.get('medals') or []:
-            say = said_seconds((x.get('text') or {}).get('en', '')); asked = [clock[t[:2]] for t in tested(x.get('check')) if clock.get(t[:2])]
-            if say and asked and say not in asked: out.append((m['id'], 'medal', x.get('id'), 'time', '', "%s: the medal '%s' says %g seconds, but its clock runs %s" % (m['id'], x.get('id'), say, ' / '.join('%g' % a for a in asked))))
+            asked = [clock[t[:2]] for t in tested(x.get('check')) if clock.get(t[:2])]
+            for say in (said_seconds((x.get('text') or {}).get('en', '')), said_seconds_hi((x.get('text') or {}).get('hi', ''))):
+                if say and asked and say not in asked: out.append((m['id'], 'medal', x.get('id'), 'time', '', "%s: the medal '%s' says %g seconds, but its clock runs %s" % (m['id'], x.get('id'), say, ' / '.join('%g' % a for a in asked))))
         objectives = {o.get('id') for s in m.get('stages', []) for o in s.get('objectives', [])}
         for kind, list_, key in (('medal', m.get('medals'), 'check'), ('outcome', m.get('outcomes'), 'when')):
             for x in list_ or []:

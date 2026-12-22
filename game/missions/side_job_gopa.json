@@ -87,6 +87,7 @@
       "id": "take_herd",
       "checkpoint": true,
       "on_enter": [
+        { "do": "show_hint", "text": { "key": "hint.side_job_gopa.herd", "en": "Walk with the herd. If you run, the cows stray.", "hi": "झुंड के साथ चलो। दौड़ोगे तो गायें भटकेंगी।" } },
         {
           "do": "spawn_npc",
           "id": "chief",
@@ -327,12 +328,12 @@
       "when": {
         "type": "counter_at_least",
         "counter": "lost",
-        "value": 4
+        "value": 6
       },
       "reason": {
         "key": "m.side_job_gopa.f.herd_lost",
-        "en": "You lost a third of the herd. The chief takes the staff from your hand.",
-        "hi": "तुमने एक तिहाई झुंड खो दिया। मुखिया तुम्हारे हाथ से लाठी ले लेता है।"
+        "en": "You lost half the herd. The chief takes the staff from your hand.",
+        "hi": "तुमने आधा झुंड खो दिया। मुखिया तुम्हारे हाथ से लाठी ले लेता है।"
       }
     },
     {
@@ -608,6 +609,7 @@
     }
   ],
   "fail_tips": {
+    "herd_lost": { "key": "m.side_job_gopa.tip.herd_lost", "en": "Walk behind the cows. Do not sprint.", "hi": "गायों के पीछे चलो। तेज़ मत दौड़ो।" },
     "rustled": {
       "key": "m.side_job_gopa.tip.rustled",
       "en": "Run him down before the barley.",

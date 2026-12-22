@@ -132,7 +132,7 @@
     {
       "id": "firebreak",
       "checkpoint": true,
-      "on_enter": [ { "do": "give_item", "item": "item_axe" }, { "do": "spawn_prop", "id": "obj_firebreak_brush", "model": "brush_stretch_8", "location": "loc_khandava_firebreak" }, { "do": "start_timer", "timer": "brush_fast", "seconds": 225 } ],
+      "on_enter": [ { "do": "give_item", "item": "item_axe" }, { "do": "spawn_prop", "id": "obj_firebreak_brush", "model": "brush_stretch_8", "location": "loc_khandava_firebreak" }, { "do": "start_timer", "timer": "brush_fast", "seconds": 240 } ],
       "objectives": [
         {
           "id": "cut_brush",
@@ -1004,8 +1004,8 @@
       "id": "fast_break",
       "text": {
         "key": "m.ch06_picket_at_the_fire.medal.fast_break",
-        "en": "Cut the firebreak in under 225 seconds.",
-        "hi": "225 सेकंड से कम में आग रोकने की पट्टी काटो।"
+        "en": "Cut the firebreak within four minutes.",
+        "hi": "चार मिनट में आग रोकने की पट्टी काटो।"
       },
       "check": {
         "type": "not",

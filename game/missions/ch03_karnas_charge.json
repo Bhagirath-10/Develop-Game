@@ -866,7 +866,7 @@
     },
     {
       "id": "outran",
-      "text": { "key": "m.ch03k.medal.outran", "en": "Reach the camp in 120 seconds", "hi": "120 सेकंड में छावनी पहुँचो" },
+      "text": { "key": "m.ch03k.medal.outran", "en": "Reach the camp in two minutes", "hi": "दो मिनट में छावनी पहुँचो" },
       "check": {
         "type": "all",
         "of": [

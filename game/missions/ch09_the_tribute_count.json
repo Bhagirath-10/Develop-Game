@@ -23,6 +23,7 @@
   "kings_men": {"allowed": true, "max_level": 2, "clear_on_start": true},
   "retry": {"from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission"},
   "fail_tips": {
+    "bad_tally": { "key": "m.ch09_the_tribute_count.tip.bad_tally", "en": "Wait for the marker to reach the middle.", "hi": "निशान के बीच में आने तक रुको।" },
     "pearls_gone": {
       "key": "m.ch09_the_tribute_count.tip.pearls_gone",
       "en": "Mount the chariot first, then cut him off.",
@@ -60,7 +61,7 @@
       "on_enter": [
         { "do": "spawn_prop", "id": "obj_gift_cart", "model": "cart_chariot_two_horse_freight", "location": "loc_tribute_store" },
         { "do": "spawn_npc", "id": "boatmen", "npc": "npc_s_navika", "model": "boatman", "location": "loc_ip_ghat" },
-        { "do": "start_timer", "timer": "sun_fast", "seconds": 590 },
+        { "do": "start_timer", "timer": "sun_fast", "seconds": 600 },
         {
           "do": "show_hint",
           "text": {
@@ -579,8 +580,8 @@
       "id": "early",
       "text": {
         "key": "m.ch09_the_tribute_count.medal.early",
-        "en": "Bring all three loads up in under 590 seconds.",
-        "hi": "तीनों खेप 590 सेकंड से कम में ऊपर लाओ।"
+        "en": "Bring all three loads up within ten minutes.",
+        "hi": "तीनों खेप दस मिनट में ऊपर लाओ।"
       },
       "check": {"type": "not", "of": [{"type": "timer_expired", "timer": "sun_fast"}]}
     },
@@ -606,8 +607,8 @@
       "id": "fast_wheels",
       "text": {
         "key": "m.ch09_the_tribute_count.medal.fast_wheels",
-        "en": "Catch the pearl thief in half a minute.",
-        "hi": "आधे मिनट में मोती-चोर पकड़ो।"
+        "en": "Catch the pearl thief within 35 seconds.",
+        "hi": "35 सेकंड में मोती-चोर पकड़ो।"
       },
       "check": { "type": "not", "of": [{ "type": "timer_expired", "timer": "pearls_fast" }] }
     }
