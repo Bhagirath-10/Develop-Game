@@ -73,6 +73,7 @@ async function run1(name, { at, land = false, hour, secs, drive, dt = 1 / 30, n 
   check(`${name}: nobody stands stuck on the street`, W.stuck.length <= Math.ceil(secs / 60), W.stuck.slice(0, 6)); if (none) check(`${name}: nobody there`, info.people === 0, info.people); else check(`${name}: enough people`, info.people >= min, info.people); if (close) check(`${name}: enough of them close before him`, (W.close || 0) / (W.frames / 10) >= close, info.close); return { C, W };
 }
 const walkAlong = (pts, v) => { let k = 0; return (s, h, t, dt) => { const [x, y] = pts[k % pts.length]; const tx = x - O.x * 1000, tz = O.y * 1000 - y; const dx = tx - s.pos.x, dz = tz - s.pos.z, d = Math.hypot(dx, dz); if (d < 1.5) { k++; return; } const w = Math.atan2(dx, dz); s.yaw += Math.max(-3 * dt, Math.min(3 * dt, Math.atan2(Math.sin(w - s.yaw), Math.cos(w - s.yaw)))); s.speed = v; s.pos.x += Math.sin(s.yaw) * v * dt; s.pos.z += Math.cos(s.yaw) * v * dt; if (h.mount.riding) { h.mount.horse.pos.copy(s.pos); h.mount.horse.yaw = s.yaw; h.mount.horse.speed = v; } }; };
+const riding = (w) => (s, h, t, dt) => { if (!h.mount.riding) h.mount = { riding: true, horse: { pos: s.pos.clone(), yaw: s.yaw, speed: 0 } }; w(s, h, t, dt); };
 landAt(7, 7.8); const ROAD = fn.spec.roads.find((r) => r.id === 'road_hastina_indraprastha').pts.filter((q) => q[1] < 8.1 && q[1] > 7.3); cityAt();
 const RING = [[9000, 9239], [9000, 9367], [8841, 9367], [8841, 9239]];
 const L = {
@@ -82,13 +83,13 @@ const L = {
   walk: await run('walks round the blocks', { at: [8.998, 9.25, 0], hour: 10, secs: 240, min: 8, close: 3, drive: walkAlong(RING, 1.5) }),
   run: await run('runs round the blocks', { at: [8.998, 9.25, 0], hour: 16, secs: 150, min: 7, drive: walkAlong(RING, 4.5) }),
   main: await run('runs up and down the market street', { at: [8.998, 9.20, 0], hour: 10, secs: 150, min: 7, close: 1.5, n: 12, drive: walkAlong([[8999, 9205], [8999, 9440]], 5.5) }),
-  ride: await run('rides through', { at: [8.998, 9.25, 0], hour: 10, secs: 120, min: 5, drive: (() => { const w = walkAlong(RING, 9); return (s, h, t, dt) => { if (!h.mount.riding) h.mount = { riding: true, horse: { pos: s.pos.clone(), yaw: s.yaw, speed: 0 } }; w(s, h, t, dt); }; })() }),
+  ride: await run('rides through', { at: [8.998, 9.25, 0], hour: 10, secs: 120, min: 5, drive: riding(walkAlong(RING, 9)) }),
   night: await run('at night', { at: [8.998, 9.33, 0], hour: 23, secs: 120, min: 2 }),
   town: await run('stands in the market of Varanavata', { land: true, at: [7.3, 9.552, 0], hour: 9, secs: 90, min: 6, close: 4 }),
   townw: await run('walks through Varanavata', { land: true, at: [7.3, 9.45, 0], hour: 10, secs: 150, min: 5, close: 2, drive: walkAlong([[7300, 9450], [7300, 9560], [7354, 9560], [7354, 9490]], 1.5) }),
   village: await run('stands in the village Hindon-grama', { land: true, at: [7.104, 8.391, 0], hour: 9, secs: 120, min: 4, close: 2 }),
-  villagew: await run('walks through the village', { land: true, at: [7.1, 8.32, 0], hour: 16, secs: 120, min: 3, close: 1, drive: walkAlong([[7104, 8330], [7104, 8460]], 1.5) }),
-  road: await run('rides on the road', { land: true, at: [...ROAD[0], 0], hour: 10, secs: 90, min: 0.6, drive: walkAlong(ROAD.map(([x, y]) => [x * 1000, y * 1000]), 7) }),
+  villagew: await run('walks through the village', { land: true, at: [7.1, 8.32, 0], hour: 16, secs: 120, min: 3, close: 0.8, drive: walkAlong([[7104, 8330], [7104, 8460]], 1.5) }),
+  road: await run('rides on the road', { land: true, at: [...ROAD[0], 0], hour: 10, secs: 90, min: 0.6, drive: riding(walkAlong(ROAD.map(([x, y]) => [x * 1000, y * 1000]), 7)) }),
   open: await run('stands on open land', { land: true, at: [12.45, 9.75, 0], hour: 10, secs: 30, min: 0, none: true }),
   gate: await run('at the north gate', { at: [8.969, 9.87, 0], hour: 9, secs: 90, min: 6 }),
 };

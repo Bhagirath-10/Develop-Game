@@ -34,6 +34,7 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = (l) => l[Math.floor(Math.random() * l.length)];
 const wrap = (d) => Math.atan2(Math.sin(d), Math.cos(d));
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const SLIM = [0, 0.75, -0.75], WIDE = [0, 0.75, -0.75, 1.15, -1.15];
 const flat = (a, b) => R.hyp(a.x - b.x, a.z - b.z);
 const FEAR = new Set(['flee', 'afraid', 'cower', 'brave', 'stepping']);
 const OWN = new Set(['street', 'post', 'pair', 'rest']);          // the modes of this file; the others are townlife.js's
@@ -358,9 +359,9 @@ export class CityLife extends TownLife {
     if (!inPicture(cam, p, wide, 400)) return R.hyp(p.x - _w.x, p.z - _w.z) > 6;
     // in the picture: only when houses stand before all of him (with some room to spare for one who is put there or goes:
     // he may be at a corner's edge and come out with his first step)
-    const e = wide > 1 ? 1.1 : 0.75, top = wide > 1 ? 1.95 : 1.75;
-    const dx = p.x - _w.x, dz = p.z - _w.z, l = R.hyp(dx, dz) || 1; const sx = -dz / l * e, sz = dx / l * e;
-    return this.behind(p.x, p.y + top, p.z) && this.behind(p.x + sx, p.y + 1.2, p.z + sz) && this.behind(p.x - sx, p.y + 1.2, p.z - sz);
+    const dx = p.x - _w.x, dz = p.z - _w.z, l = R.hyp(dx, dz) || 1, ax = -dz / l, az = dx / l;
+    for (const e of wide > 1 ? WIDE : SLIM) if (!this.behind(p.x + ax * e, p.y + (e ? 1.2 : 1.75), p.z + az * e)) return false;
+    return wide <= 1 || this.behind(p.x, p.y + 1.95, p.z);
   }
   // so far away that a body this tall is no more than five rows of the picture: a speck in the haze
   tiny(tall) { const c = this.camera, px = (c.userData.pxScale || 0.5) * 720; return (px * tall) / (5 * 2 * Math.tan((c.fov * Math.PI) / 360)); }
@@ -405,11 +406,11 @@ export class CityLife extends TownLife {
     // (a market has its sellers and buyers first)
     const cls = n.c.cls, trade = this.market && !R.isNight(this.hour()) && cls !== 'child' && cls !== 'guard' && (now || (v > 3 ? this.t > (this.noTrade || 0) : Math.random() < 0.6)) ? ((have.seller || 0) < (v > 3 ? Math.max(3, this.wanted >> 1) : 3 + (this.wanted > 10)) && places.has('stall') ? 'seller' : (have.buyer || 0) < 2 && places.has('counter') ? 'buyer' : null) : null;
     const role = n.want1 || trade || (cls === 'guard' && places.has('gate') && 'guard') || R.roleFor(n.c.cls, { hour: this.hour(), have, places, animals, sort: this.sort }), D = R.ROLES[role];
-    const wide = Math.max(reach, Math.min(115, this.tiny(0.95) + 28)); const list = []; const score = (x, y, q, post) => {
+    const wide = Math.max(reach, Math.min(115, this.tiny(0.95) + 28)); const list = [], mid = this.live.length % 5 < 3 ? 15 : 40; const score = (x, y, q, post) => {      // (mid: most near him, the others up the street he will walk)
       const dx = x - hx, dy = y - hy, d = R.hyp(dx, dy); if (d < least || d > (D.at === 'stall' ? wide : reach)) return -1e9;
       let c = 0; for (const m of this.live) { const e = R.hyp(this.wx(m.obj.position) - x, this.wy(m.obj.position) - y); if (e < 16) c += 1 - e / 16; }
       const a = (dx * fx - dy * fz) / d;                     // (north is -z)
-      if (now) return rnd(0, 0.4) + a * (this.market ? 0.8 : 0.6) - Math.abs(d - (this.market ? 15 : 17)) / (this.market ? 26 : 36) - (this.market ? 0.3 : 0.4) * c;
+      if (now) return rnd(0, 0.4) + a * (this.market ? 0.8 : 0.6) - Math.abs(d - mid) / (this.market ? 26 : 36) - (this.market ? 0.3 : 0.4) * c;
       // (q: a point of the net: so far on foot from the street before him, he is there soon)
       if (!q && post) q = post.q || (post.q = this.net.nearest(x, y, 11)); const w = q ? Math.min(this.farOf(q), 150) : d + 30; return rnd(0, 0.45) + a * (v > 3 ? 0.9 : 0.35) - Math.abs(w - (14 + v * 6)) / 45 - 0.35 * c;
     };
@@ -432,7 +433,7 @@ export class CityLife extends TownLife {
       // from his place there must be a way into the street
       if (c.p && !c.p.seat && c.p.way === undefined) { const q = this.net.nearest(c.x, c.y, 13); c.p.way = !!q && this.net.way(c.x, c.y, q.x, q.y, c.p.ex, c.p.ey) > 0.24; if (!c.p.way) { c.p.bad = true; continue; } }
       if (D.pair) { if (this.pairUp(n, c.q, p, now)) return true; continue; }
-      this.enter(n, role, p, c); n.tl.draw = !now && !!c.q; if (c.far || D.at === 'stall') n.tl.wide = Math.max(150, c.far ? this.tiny(1.75) + 45 : 0); if (c.q && !this.plan(n)) { this.dismiss(n, 'no way'); continue; }
+      this.enter(n, role, p, c); n.tl.draw = !now && !!c.q; if (now && c.q && Math.random() < 0.6) { n.tl.hx = fx; n.tl.hy = -fz; } if (c.far || D.at === 'stall') n.tl.wide = Math.max(150, c.far ? this.tiny(1.75) + 45 : 0); if (c.q && !this.plan(n)) { this.dismiss(n, 'no way'); continue; }
       if (c.q) { n.obj.rotation.y = Math.atan2(n.tl.path[0].x - p.x, n.tl.path[0].z - p.z); n.tl.v = n.tl.speed; if (D.animal) this.lead(n, D.animal); }
       this.note('in', n, now); return true;
     }
@@ -628,7 +629,7 @@ export class CityLife extends TownLife {
       for (let i = 0; i < this.nThings; i++) {
         const t = this.things[i]; if (t.ref === n || (t.ref && t.ref.by === n)) continue; const rx = t.x - p.x, rz = t.z - p.z; if (rx * rx + rz * rz > (t.r > 1 ? 80 : 26)) continue;
         const vx = sx * sp - t.vx, vz = sz * sp - t.vz, vv = vx * vx + vz * vz; const tt = vv > 0.01 ? clamp((rx * vx + rz * vz) / vv, 0, 2.4) : 0;
-        const mx = rx - vx * tt, mz = rz - vz * tt, m = R.hyp(mx, mz), need = 0.42 + t.r; if (m < need) c += ((need - m) / need) * 2.2 * (3 - tt) + (tt < 0.8 ? 0.8 : 0.1);
+        const mx = rx - vx * tt, mz = rz - vz * tt, m = R.hyp(mx, mz), need = 0.42 + t.r; if (tt > 0 && rx * rx + rz * rz < need * need) c += 2.5; if (m < need) c += ((need - m) / need) * 2.2 * (3 - tt) + (tt < 0.8 ? 0.8 : 0.1);
       }
       if (c < best) { best = c; off = a; }
     }

@@ -61,7 +61,10 @@ try {
     if (part !== 'scene') check(`${part}: nobody appears or vanishes in the picture`, w.nPops === 0, w.pops); check(`${part}: nobody in a wall or a thing`, w.nWall === 0, w.inWall); check(`${part}: nobody in another person`, w.nOne === 0, w.inOne); check(`${part}: nobody walks on the spot`, w.spot.length === 0, w.spot);
     const p = await P(); let near = 99, pair = null; for (let i = 0; i < p.length; i++) for (let j = 0; j < i; j++) { const u = unlike(p[i].look, p[j].look); if (u < near) { near = u; pair = [p[i].id, p[j].id, +u.toFixed(2)]; } }
     check(`${part}: no two look alike`, near > TWINS, pair); check(`${part}: the street lives`, p.length >= few, { people: p.length, inPicture: { mean: w.mean, max: w.max }, roles: p.map((x) => x.role + (x.seen ? '*' : '')).join(' ') });
-    check(`${part}: nobody under a roof or off the ground`, p.every((x) => !x.house && x.ground !== null && Math.abs(x.y - x.ground) < 0.5), p.filter((x) => x.house || Math.abs(x.y - x.ground) >= 0.5).map((x) => [x.id, x.role, x.y, x.ground]));
+    // (the way through a gate has a roof too)
+    const gates = await E(() => { const C = window.__preview.game._game.city, l = []; for (const t of C.tiles.values()) for (const b of (t.e.place && t.e.place.buildings) || []) if (b.kind === 'gate' && b.pos) l.push([t.x0 + b.pos[0], t.y0 + b.pos[1]]); return l; }); const inGate = (x) => gates.some(([a, b]) => Math.hypot(x.x - a, x.y0 - b) < 8);
+    const at = await E(() => { const C = window.__preview.game._game.city; return C.live.map((n) => [n.c.id, C.wx(n.obj.position), C.wy(n.obj.position)]); }); for (const x of p) { const q = at.find((l) => l[0] === x.id); x.x = q ? q[1] : 0; x.y0 = q ? q[2] : 0; }
+    const off = p.filter((x) => (x.house && !inGate(x)) || x.ground === null || Math.abs(x.y - x.ground) >= 0.5); check(`${part}: nobody under a roof or off the ground`, !off.length, off.map((x) => [x.id, x.role, x.y, x.ground, Math.round(x.x), Math.round(x.y0)]));
   };
   // who stands before the hero, as far as he would call it his street
   const inView = () => E(() => window.__preview.city.people().filter((x) => x.seen && x.d < 50).map((x) => `${x.role} ${Math.round(x.d)}`));
