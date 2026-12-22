@@ -140,7 +140,7 @@
       "objectives": [
         {
           "id": "strays",
-          "type": "collect",
+          "type": "collect", "params": {"late_after_s": 90, "late_flag": "job.gopa.strays_late"},
           "hud": {
             "key": "m.side_job_gopa.o.strays",
             "en": "Two cows have wandered into the barley. Turn them back before the farmer sees.",
@@ -500,8 +500,8 @@
       "id": "all_home",
       "text": {
         "key": "m.side_job_gopa.medal.all_home",
-        "en": "Bring all twelve cows home.",
-        "hi": "बारहों गायें घर लाओ।"
+        "en": "Drive all twelve cows without scaring one.",
+        "hi": "एक भी गाय को डराए बिना बारहों हाँको।"
       },
       "check": {
         "type": "not",
@@ -518,19 +518,10 @@
       "id": "no_crop",
       "text": {
         "key": "m.side_job_gopa.medal.no_crop",
-        "en": "Turn the strays back before the barley.",
-        "hi": "गायें जौ ख़राब करें, उससे पहले लौटाओ।"
+        "en": "Turn the strays back within 90 seconds.",
+        "hi": "90 सेकंड में भटकी गायों को लौटाओ।"
       },
-      "check": {
-        "type": "not",
-        "of": [
-          {
-            "type": "counter_at_least",
-            "counter": "crop_damage",
-            "value": 1
-          }
-        ]
-      }
+      "check": {"type": "not", "of": [{"type": "flag", "flag": "job.gopa.strays_late", "equals": true}]}
     },
     {
       "id": "rustler_fast",

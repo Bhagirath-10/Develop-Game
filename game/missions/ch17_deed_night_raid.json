@@ -537,8 +537,8 @@
             "via": "loc_ditch_drain",
             "fallback_if_closed": "palisade_climb",
             "counter": "saved",
-            "bad_route": "loc_pandava_camp_gate",
-            "bad_counter": "led_to_gate"
+            "near_of": "loc_pandava_camp_gate",
+            "near_counter": {"counter": "led_to_gate", "meters": 40}
           }
         },
         {

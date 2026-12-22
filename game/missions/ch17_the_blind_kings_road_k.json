@@ -187,6 +187,7 @@
           "location": "loc_hastinapura_palace_gate",
           "radius_m": 5,
           "params": {
+            "stumble_counter": "king_hurried",
             "walk_only": true,
             "hand_on_arm": true
           }
@@ -1069,19 +1070,10 @@
       "id": "together",
       "text": {
         "key": "m.ch17_the_blind_kings_road_k.medal.together",
-        "en": "Keep the carts together all the way.",
-        "hi": "पूरे रास्ते गाड़ियों को साथ रखो।"
+        "en": "Lead the blind king slowly; never hurry him.",
+        "hi": "अंधे राजा को धीरे ले चलो; कभी जल्दी न करो।"
       },
-      "check": {
-        "type": "not",
-        "of": [
-          {
-            "type": "counter_at_least",
-            "counter": "convoy_spread",
-            "value": 1
-          }
-        ]
-      }
+      "check": {"type": "not", "of": [{"type": "counter_at_least", "counter": "king_hurried", "value": 1}]}
     },
     {
       "id": "on_time",

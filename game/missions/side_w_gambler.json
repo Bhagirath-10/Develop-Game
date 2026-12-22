@@ -1015,8 +1015,8 @@
       "id": "all_cows",
       "text": {
         "key": "m.side_w_gambler.medal.all_cows",
-        "en": "Bring all three cows to the village.",
-        "hi": "तीनों गायें गाँव तक पहुँचाओ।"
+        "en": "Bring the three cows home without scaring one.",
+        "hi": "एक को भी डराए बिना तीनों गायें घर लाओ।"
       },
       "check": {
         "type": "not",

@@ -201,6 +201,7 @@
           "target": "npc_horse_ashvamedha",
           "location": "loc_kurujangala_marsh",
           "params": {
+            "near_counter": "horse_crowded",
             "on_horse": true,
             "min_distance_m": 20,
             "max_distance_m": 200,
@@ -443,6 +444,7 @@
           "target": "obj_trigartas",
           "count": 10,
           "params": {
+            "kill_counter": "killed_on_pass",
             "nonlethal_bonus": true
           }
         }
