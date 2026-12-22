@@ -22,6 +22,7 @@ import { Opening } from './opening.js';
 import { EndCards } from './endcards.js';
 import { Heat } from './player/heat.js';
 import { Campaign, CampaignTriggers, CHAIN, bandOf } from './campaign.js';
+import { accidental, clearLine } from './accident.js';             // an accident in a story fight is not an attack
 import { ProgressGuard } from './progress.js';          // the story never stalls: a watchdog over the campaign
 import { Activities } from './activities.js';
 import { Echoes } from './echoes.js';
@@ -248,6 +249,10 @@ class Game {
     if (!base && at.location) base = this.rawLocation(at.location, depth + 1);
     if (!base && at.settlement) {
       for (const e of this.world.tiles.values()) for (const s of e.place.settlements || []) if (s.id === at.settlement) base = { x: e.tile.x + s.pos[0] / 1000, y: e.tile.y + s.pos[1] / 1000 };
+      // a town whose tile is not loaded (the big land's towns): the land's plan, else the regions' list - a mission, the
+      // map and the travel lost the place (null) and the mission could not be started
+      if (!base) { const t = this.world.land && this.world.land.spec && (this.world.land.spec.settlements || []).find((x) => x.id === at.settlement); if (t) base = { x: t.x, y: t.y }; }
+      if (!base && this.sys && this.sys.settlements && this.sys.settlements.has(at.settlement)) { const q = this.sys.settlements.get(at.settlement); base = { x: q[0], y: q[1] }; }
     }
     if (!base) return null;
     const o = Array.isArray(l.offset_m) ? l.offset_m : l.offset_m ? [l.offset_m.east ?? l.offset_m.x ?? 0, l.offset_m.north ?? l.offset_m.y ?? 0] : [0, 0];
@@ -972,7 +977,7 @@ class Game {
       if (n.gone || !n.loaded) continue;
       const base = this.sceneOf(n.pos);
       for (const h of [0.95, 1.45]) out.push({ id: n.id, kind: 'npc', owner: 'npc:' + n.id, centre: base.clone().add(V(0, h, 0)), radius: 0.28, attach: n.obj,
-        onHit: (arrow) => { if (arrow.owner === 'player') { n.hurt = true; this.bus.emit('NpcHurt', { entityId: n.id, byPlayer: true }); } return true; } });
+        onHit: (arrow) => { if (arrow.owner === 'player' && !accidental(this, n.id, this.sys.isFoe(n), { x: arrow.vel ? arrow.vel.x : 0, z: arrow.vel ? arrow.vel.z : 0 })) { n.hurt = true; this.bus.emit('NpcHurt', { entityId: n.id, byPlayer: true }); } return true; } });     // (an arrow that strays in a story fight: accident.js)
     }
     return out;
   }
@@ -1180,6 +1185,7 @@ class Game {
     if (this.endcards) this.endcards.tick(gdt);
     if (this.campaign) { this.campaign.tick(gdt); this.giverT = (this.giverT || 0) + gdt; if (this.giverT > 1) { this.giverT = 0; this.updateGivers(); } }
     if (this.progressGuard) this.progressGuard.tick(gdt);
+    clearLine(this, gdt);                 // the scene's people step out of the line of fire (accident.js)
   }
   updatePickups() {
     const p = this.spent; if (!p || !this.runner.ctx) return;
