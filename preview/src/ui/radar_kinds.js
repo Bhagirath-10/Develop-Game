@@ -73,7 +73,7 @@ export function drawBlip(ctx, kind, x, y, s = 1, b = {}, now = 0) {
   let r = spec.size * s; if (spec.pulse && !access.calm) r *= 1 + 0.22 * Math.sin(now / 160);
   ctx.save(); ctx.translate(x, y);
   ctx.lineWidth = 3.5 * s; ctx.strokeStyle = DARK; ctx.lineJoin = 'round';
-  switch (spec.shape) {
+  switch (b.shape || spec.shape) {      // (b.shape: a story mission in its hero's shape, heroes.js)
     case 'pin':
       ctx.scale(r / 10, r / 10); ctx.translate(0, -6); ctx.fillStyle = col; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.moveTo(0, 10); ctx.bezierCurveTo(-3, 3, -8, -1, -8, -5); ctx.arc(0, -5, 8, Math.PI, 0); ctx.bezierCurveTo(8, -1, 3, 3, 0, 10); ctx.closePath(); ctx.stroke(); ctx.fill();
@@ -92,7 +92,7 @@ export function drawBlip(ctx, kind, x, y, s = 1, b = {}, now = 0) {
       ctx.fillStyle = col; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill(); break;
     case 'diamond':
       ctx.fillStyle = col; ctx.rotate(Math.PI / 4); ctx.beginPath(); ctx.rect(-r * 0.8, -r * 0.8, r * 1.6, r * 1.6); ctx.stroke(); ctx.fill(); ctx.rotate(-Math.PI / 4);
-      if (spec.letter) { ctx.fillStyle = DARK; ctx.font = `bold ${Math.round(r * 1.2)}px system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(spec.letter, 0, 1); }
+      if (spec.letter) { ctx.fillStyle = DARK; ctx.font = `bold ${Math.round(r * 1.2)}px system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText((b.shape && b.letter) || spec.letter, 0, 1); }
       break;
     case 'tri':
       ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(0, -r * 1.1); ctx.lineTo(r * 1.05, r * 0.8); ctx.lineTo(-r * 1.05, r * 0.8); ctx.closePath(); ctx.stroke(); ctx.fill(); break;
@@ -109,7 +109,7 @@ export function drawBlip(ctx, kind, x, y, s = 1, b = {}, now = 0) {
       (glyphs[spec.glyph] || glyphs.bang)(ctx); break;
     default:
       ctx.fillStyle = col; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke(); ctx.fill();
-      if (spec.letter) { ctx.fillStyle = '#fff'; ctx.font = `bold ${Math.round(r * 1.3)}px system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(spec.letter, 0, 1); }
+      if (spec.letter) { ctx.fillStyle = b.shape ? DARK : '#fff'; ctx.font = `bold ${Math.round(r * 1.3)}px system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText((b.shape && b.letter) || spec.letter, 0, 1); }
   }
   ctx.restore();
 }

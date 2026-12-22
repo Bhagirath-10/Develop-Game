@@ -115,7 +115,7 @@ export class Melee {
   }
   startDodge(dir) {
     const h = this.h;
-    if (this.dodge || h.moves.air) return;
+    if (this.dodge || h.moves.air || (h.fair && h.fair.down)) return;
     if (!h.moves.spend(DODGE.bala)) { h.say('out_of_breath', 1); return; }
     this.attack = null; this.charge = 0;
     this.dodge = { t: 0, dir: dir.clone().setY(0).normalize() };
@@ -209,8 +209,11 @@ export class Melee {
     const h = this.h, g = h.game, n = a.ref;
     if (h.tactics && h.tactics.heroHits(a, dmg, at, w)) return;          // a foe of tactics.js: guard, dodge, poise, stagger
     const lethal = !!w.lethal && !this.practiceOnly;
+    // a lesson fight (fair_fight.js): little against a raised guard, double when he is open
+    const worth = h.fair ? h.fair.worth(n, at.kind === 'heavy' || at.weapon === 'kick') : 1; dmg *= worth;
     g.sys.damage(n, dmg, true, lethal);
     this.log.push(`hit ${n.id} ${Math.round(dmg)} hp ${Math.round(n.hp)}`);
+    if (worth < 1 && !n.down) { this.react(a, 'block', 0.3); h.sound('block'); return; }
     this.knock(a, at.kind === 'heavy' ? 0.7 : 0.3);
     if (!n.down) this.stagger(a, at.kind === 'heavy' || at.weapon === 'kick' ? 0.8 : 0.4);
     if (n.down && this.lock === a) this.lock = null;

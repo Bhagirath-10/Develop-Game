@@ -264,7 +264,7 @@
           "hud": {
             "key": "m.side_re_runaway_bull.o.reward",
             "en": "The owner wants to thank you.",
-            "hi": "मालिक तुम्हें धन्यवाद देना चाहता है।"
+            "hi": "साँड वाला तुम्हें कुछ देना चाहता है।"
           },
           "params": {
             "conversation": "c_owner"
@@ -304,8 +304,8 @@
       },
       "reason": {
         "key": "m.side_re_runaway_bull.f.killed_bull",
-        "en": "You killed a man's bull in the middle of the market. Its owner wails for the king's men.",
-        "hi": "तुमने बाज़ार के बीच किसी का साँड मार डाला। मालिक राजा के सिपाहियों को पुकारता है।"
+        "en": "You killed a man's bull in the market.",
+        "hi": "तुमने बाज़ार में किसी का साँड मार डाला।"
       }
     }
   ],
@@ -353,8 +353,8 @@
           "mood": "sad",
           "text": {
             "key": "d.side_re_runaway_bull.c_owner.1",
-            "en": "He is gentle, I swear it, gentle as a calf. A dog bit his heel and he went mad.",
-            "hi": "वह शांत है, क़सम से, बछड़े जैसा शांत। एक कुत्ते ने एड़ी पर काटा और वह पागल हो गया।"
+            "en": "He is gentle, I swear, as a calf. A dog bit his heel.",
+            "hi": "वह शांत है, मेरी सौगंध, बछड़े जैसा। कुत्ते ने एड़ी पर काटा, तो भड़क गया।"
           }
         },
         {
@@ -464,7 +464,7 @@
           "text": {
             "key": "d.side_re_runaway_bull.c_cutter.1",
             "en": "That rope was cut with a knife! Him, by the stall!",
-            "hi": "रस्सी चाकू से काटी गई! वो, दुकान के पास!"
+            "hi": "रस्सी छुरी से काटी गई! वही, दुकान के पास!"
           }
         }
       ]

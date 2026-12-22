@@ -9,8 +9,8 @@
   },
   "summary": {
     "key": "m.side_job_gopa.summary",
-    "en": "Take twelve of the king's cows from the pens to the grazing ground at dawn, keep the strays together, guard them when the wolves come at dusk, and count every one back in.",
-    "hi": "भोर में राजा की बारह गायों को बाड़े से चरागाह ले जाओ, भटकने वालियों को साथ रखो, शाम को भेड़िए आएँ तो उनकी रक्षा करो, और हर एक को गिनकर वापस लाओ।"
+    "en": "Take twelve cows to graze at dawn. Keep them safe from wolves. Bring all twelve home.",
+    "hi": "भोर में बारह गायें चराने ले जाओ। भेड़ियों से बचाओ। बारहों को घर लाओ।"
   },
   "kingdom": "kuru",
   "tags": [
@@ -360,8 +360,8 @@
           "mood": "calm",
           "text": {
             "key": "d.side_job_gopa.c_morning.1",
-            "en": "Twelve, counted twice. The one with the broken horn leads; the others follow her, not you.",
-            "hi": "बारह, दो बार गिनी हुई। टूटे सींग वाली आगे चलती है; बाक़ी उसके पीछे चलती हैं, तुम्हारे नहीं।"
+            "en": "Twelve, counted twice. The broken horn leads; they follow her, not you.",
+            "hi": "बारह, दो बार गिनी हुई। टूटे सींग वाली आगे चलती है; बाकी उसके पीछे, तुम्हारे नहीं।"
           }
         },
         {
@@ -405,8 +405,8 @@
           "mood": "stern",
           "text": {
             "key": "d.side_job_gopa.c_morning.6",
-            "en": "Do not strike them. A cow remembers the hand that hit her, and gives less milk to the whole pen.",
-            "hi": "उन्हें मारना मत। गाय मारने वाले हाथ को याद रखती है, और पूरे बाड़े को कम दूध देती है।"
+            "en": "Never strike them. A cow remembers, and her milk dries up.",
+            "hi": "उन्हें मारना मत। गाय मारने वाला हाथ नहीं भूलती, और दूध रोक लेती है।"
           }
         }
       ]
@@ -518,8 +518,8 @@
       "id": "no_crop",
       "text": {
         "key": "m.side_job_gopa.medal.no_crop",
-        "en": "Turn the strays back before they spoil the barley.",
-        "hi": "भटकी गायों को जौ खराब करने से पहले लौटाओ।"
+        "en": "Turn the strays back before the barley.",
+        "hi": "गायें जौ ख़राब करें, उससे पहले लौटाओ।"
       },
       "check": {
         "type": "not",

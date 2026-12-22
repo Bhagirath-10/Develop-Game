@@ -745,7 +745,8 @@ export class Tactics {
   autoDraw(near, any, dt) {
     const h = this.h, w = h.weapons;
     if (this.declined) { if (!near) { this.calmT += dt; if (this.calmT > 4) { this.declined = false; this.calmT = 0; } } else this.calmT = 0; return; }
-    const busy = h.mount.riding || h.mount.driving || h.moves.swim || h.carry.held || h.melee.practiceOnly || h.wheelOpen || h.bow.aiming || (this.g.inputLocked && this.g.inputLocked());
+    const busy = h.mount.riding || h.mount.driving || h.moves.swim || h.carry.held || h.melee.practiceOnly || h.wheelOpen || h.bow.aiming || (this.g.inputLocked && this.g.inputLocked())
+      || !!(h.fair && h.fair.fists && h.fair.fists());          // a lesson with bare fists (fair_fight.js): no weapon comes out
     if (near && !w.drawn && !busy) {
       const main = w.selected && w.selected !== 'bow' && w.selected !== 'fists' && w.carried(w.selected) ? w.selected : w.waist === 'sword' ? 'sword' : w.back !== 'bow' ? w.back : null;
       if (main && w.choose(main)) { this.autoDrawn = main; this.calmT = 0; h.say(main, 1); this.log.push('auto_draw ' + main); }
