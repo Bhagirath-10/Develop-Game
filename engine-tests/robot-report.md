@@ -112,17 +112,17 @@ None found.
 | ch10_the_pale_prince | story | passed | to_vidura | v0 passed (outcome clean) in 144 s, 8 stages — other plays: v1 passed |
 | ch10_the_road_to_exile | story | passed | into_the_forest | v0 passed (outcome pandava_side) in 256 s, 9 stages — other plays: v1 passed |
 | ch10_the_second_summons | story | passed | the_share | v0 passed (outcome took) in 205 s, 8 stages — other plays: v1 passed |
-| ch11_karnas_conquest | story | passed | home | v0 passed (outcome harsh) in 101 s, 7 stages — other plays: v1 passed |
+| ch11_karnas_conquest | story | passed | home | v0 passed (outcome harsh) in 116 s, 8 stages — other plays: v1 passed |
 | ch11_kirmiras_road_p | story | passed | the_hermitage | v0 passed (outcome spared) in 347 s, 9 stages — other plays: v1 passed; v2 passed |
-| ch11_shadow_on_the_forest_road_k | story | passed | report | v0 passed (outcome honest_eyes) in 194 s, 8 stages — other plays: v1 passed; v2 passed |
-| ch11_the_armour_and_the_earrings | story | passed | evening | v0 passed (outcome song_on_the_steps) in 303 s, 7 stages — other plays: v1 passed; v2 passed |
+| ch11_shadow_on_the_forest_road_k | story | passed | report | v0 passed (outcome honest_eyes) in 234 s, 9 stages — other plays: v1 passed; v2 passed |
+| ch11_the_armour_and_the_earrings | story | passed | evening | v0 passed (outcome song_on_the_steps) in 311 s, 8 stages — other plays: v1 passed; v2 passed |
 | ch11_the_cattle_expedition | story | passed | the_ask | v0 passed (outcome humble) in 237 s, 9 stages — other plays: v1 passed |
-| ch11_the_gandharva_grove | story | passed | p_end | v0 passed (outcome plain) in 172 s, 8 stages — other plays: v1 passed; v2 passed |
-| ch11_the_golden_plough | story | passed | to_vidura | v0 passed (outcome clean) in 117 s, 6 stages — other plays: v1 passed |
-| ch11_the_kings_regret | story | passed | the_sage | v0 passed (outcome friend_kept) in 166 s, 5 stages — other plays: v1 passed |
-| ch11_the_sindhu_kings_raid | story | passed | judgment | v0 passed (outcome plain) in 216 s, 8 stages |
-| ch11_the_womens_carts | story | passed | camp | v0 passed (outcome plain) in 62 s, 3 stages — other plays: v1 passed; v2 passed |
-| ch11_vidura_sent_away | story | passed | kings_night | v0 passed (outcome done) in 120 s, 3 stages |
+| ch11_the_gandharva_grove | story | passed | p_end | v0 passed (outcome plain) in 206 s, 9 stages — other plays: v1 passed; v2 passed |
+| ch11_the_golden_plough | story | passed | to_vidura | v0 passed (outcome clean) in 122 s, 7 stages — other plays: v1 passed |
+| ch11_the_kings_regret | story | passed | the_sage | v0 passed (outcome friend_kept) in 169 s, 6 stages — other plays: v1 passed |
+| ch11_the_sindhu_kings_raid | story | passed | judgment | v0 passed (outcome plain) in 261 s, 8 stages |
+| ch11_the_womens_carts | story | passed | rumour_run | v0 passed (outcome plain) in 70 s, 6 stages — other plays: v1 passed; v2 passed |
+| ch11_vidura_sent_away | story | passed | getting_out | v0 passed (outcome done) in 122 s, 4 stages |
 | ch12_deed_herds_of_matsya | deed | passed | drive_home | v0 passed (outcome herd_whole) in 297 s, 7 stages — other plays: v1 passed |
 | ch12_deed_herds_scout | deed | passed | report | v0 passed (outcome plain) in 156 s, 6 stages — other plays: v1 passed |
 | ch12_prep_chariot_wheels | prep | passed | done_talk | v0 passed (outcome plain) in 84 s, 5 stages |
@@ -310,7 +310,7 @@ Look at them when a mission behaves differently in the game.
 - **ch10_the_jackal_in_the_fire_house**: collect bring_kusha: target 'obj_dry_kusha' is not spawned by the mission; picked up as a world-tagged group; escort lead_gandhari: 'npc_gandhari' has no walk_to task; robot led it to loc_sabha_hall (assumed it follows the player)
 - **ch10_the_road_to_exile**: defeat break_it_up: count 5 is more than the 2 spawned 'obj_riot'; robot assumed the world sends more of them
 - **ch11_karnas_conquest**: defeat break_line: count 4 is more than the 1 spawned 'npc_x_ford_spearman'; robot assumed the world sends more of them
-- **ch11_kirmiras_road_p**: escort walk_column: 'obj_exile_carts' has no walk_to task; robot led it to loc_pramana_banyan (assumed it follows the player); escort to_kamyaka: 'obj_exile_carts' has no walk_to task; robot led it to loc_kamyaka_forest_road (assumed it follows the player)
+- **ch11_kirmiras_road_p**: escort walk_column: 'obj_exile_carts' has no walk_to task; robot led it to loc_pramana_banyan (assumed it follows the player); escort to_kamyaka: 'obj_exile_carts' has no walk_to task; robot led it to loc_kamyaka_forest_road (assumed it follows the player); defeat down_warriors: count 4 is more than the 1 spawned 'obj_clan'; robot assumed the world sends more of them
 - **ch11_shadow_on_the_forest_road_k**: follow keep_distance: 'obj_exile_carts' has no walk_to task; robot led it to loc_pramana_banyan (assumed it follows the player)
 - **ch11_the_armour_and_the_earrings**: deliver physician: the world gave item_herb_paste at the pick-up place loc_physician_lane (params pick-up, not run by the engine)
 - **ch11_the_gandharva_grove**: follow follow_arjuna: 'obj_arjuna_chariot' has no walk_to task; robot led it to loc_gandharva_grove (assumed it follows the player); defeat hold_flank: count 8 is more than the 1 spawned 'npc_a_gandharva'; robot assumed the world sends more of them; escort ladies: 'obj_ladies_carts' has no walk_to task; robot led it to loc_kaurava_cattle_camp (assumed it follows the player); escort ladies_quiet: 'obj_ladies_carts' has no walk_to task; robot led it to loc_kaurava_cattle_camp (assumed it follows the player)

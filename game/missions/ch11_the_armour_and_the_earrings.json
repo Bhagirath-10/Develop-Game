@@ -70,6 +70,13 @@
     "skip_after_fails": 2,
     "on_death": "fail_mission"
   },
+  "fail_tips": {
+    "child_lost": {
+      "key": "m.ch11_the_armour_and_the_earrings.tip.child_lost",
+      "en": "Sprint along the steps, then jump in.",
+      "hi": "सीढ़ियों पर दौड़ो, फिर कूदो।"
+    }
+  },
   "replay": { "allowed": true},
   "start_stage": "the_dream",
   "stages": [
@@ -246,6 +253,40 @@
             "en": "An old man is pushed into the river and the current takes him. The worship is broken off.",
             "hi": "एक बूढ़ा धक्के से नदी में गिरा और धारा उसे बहा ले गई। उपासना टूट गई।"
           }
+        }
+      ],
+      "next": "child_in_river"
+    },
+    {
+      "id": "child_in_river",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "river_child", "npc": "npc_x_river_child", "model": "child_town", "location": "loc_hastina_current" },
+        { "do": "start_timer", "timer": "child", "seconds": 70 },
+        { "do": "start_timer", "timer": "child_fast", "seconds": 45 },
+        { "do": "play_dialogue", "conversation": "c_child" }
+      ],
+      "objectives": [
+        {
+          "id": "reach_child",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch11_the_armour_and_the_earrings.o.reach_child",
+            "en": "A child slipped into the current! Run!",
+            "hi": "एक बच्चा धारा में फिसला! दौड़ो!"
+          },
+          "location": "loc_hastina_current",
+          "radius_m": 8
+        }
+      ],
+      "fail": [
+        {
+          "id": "child_lost",
+          "when": {
+            "type": "all",
+            "of": [{ "type": "timer_expired", "timer": "child" }, { "type": "not", "of": [{ "type": "objective_done", "objective": "reach_child" }] }]
+          },
+          "reason": { "key": "m.ch11_the_armour_and_the_earrings.f.child_lost", "en": "The river took the child.", "hi": "नदी बच्चे को बहा ले गई।" }
         }
       ],
       "next": "the_brahmin"
@@ -949,6 +990,27 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_child",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_a_townswoman",
+          "mood": "afraid",
+          "text": { "key": "d.ch11_the_armour_and_the_earrings.c_child.1", "en": "My boy! The current has him!", "hi": "मेरा बेटा! धारा उसे ले गई!" }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch11_the_armour_and_the_earrings.c_child.2",
+            "en": "Bhanu, go! I may not leave the water till noon.",
+            "hi": "भानु, जाओ! दोपहर तक मैं जल नहीं छोड़ सकता।"
+          }
+        }
+      ]
     }
   ],
   "medals": [
@@ -999,6 +1061,15 @@
         "type": "objective_done",
         "objective": "gifts"
       }
+    },
+    {
+      "id": "quick_rescue",
+      "text": {
+        "key": "m.ch11_the_armour_and_the_earrings.medal.quick_rescue",
+        "en": "Reach the child with time to spare.",
+        "hi": "समय रहते बच्चे तक पहुँचो।"
+      },
+      "check": { "type": "not", "of": [{ "type": "timer_expired", "timer": "child_fast" }] }
     }
   ],
   "rewards": {
@@ -1120,6 +1191,7 @@
     {
       "kind": "design",
       "note": "Places: loc_karna_house = Karna's house in the suta quarter of Hastinapura, near the royal stables; loc_hastina_steps = poi hastina_steps; loc_physician_lane = the healers' house in the potters' lane at the edge of Hastinapura (toward settlement kumbha_grama)."
-    }
+    },
+    { "kind": "design", "note": "Wave 8: the child in the current at the river steps is our invention." }
   ]
 }

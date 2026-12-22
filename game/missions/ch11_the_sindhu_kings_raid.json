@@ -76,6 +76,13 @@
     "skip_after_fails": 2,
     "on_death": "fail_mission"
   },
+  "fail_tips": {
+    "queen_hurt": {
+      "key": "m.ch11_the_sindhu_kings_raid.tip.queen_hurt",
+      "en": "Stay by the horses' heads. Strike first.",
+      "hi": "घोड़ों के मुँह के पास रहो। पहले वार करो।"
+    }
+  },
   "replay": { "allowed": true},
   "start_stage": "start",
   "stages": [
@@ -415,7 +422,10 @@
           "id": "obj_sindhu_chariot",
           "model": "chariot_two_horse_light",
           "location": "loc_sindhu_road_kamyaka"
-        }
+        },
+        { "do": "spawn_npc", "id": "stragglers_1", "npc": "npc_x_sindhu_straggler", "model": "soldier", "location": "loc_exile_ashrama" },
+        { "do": "spawn_npc", "id": "stragglers_2", "npc": "npc_x_sindhu_straggler", "model": "soldier", "location": "loc_exile_ashrama" },
+        { "do": "set_npc_task", "id": "stragglers", "task": "fight_player" }
       ],
       "objectives": [
         {
@@ -434,6 +444,24 @@
             "gentle": true,
             "jolt_counter": "jolts"
           }
+        },
+        {
+          "id": "stragglers_off",
+          "type": "defend",
+          "hud": {
+            "key": "m.ch11_the_sindhu_kings_raid.o.stragglers_off",
+            "en": "Keep the Sindhu stragglers off the queen's chariot.",
+            "hi": "सिंधु के भगोड़ों को रानी के रथ से दूर रखो।"
+          },
+          "target": "npc_draupadi",
+          "params": { "seconds": 45 }
+        }
+      ],
+      "fail": [
+        {
+          "id": "queen_hurt",
+          "when": { "type": "npc_dead", "npc": "npc_draupadi" },
+          "reason": { "key": "m.ch11_the_sindhu_kings_raid.f.queen_hurt", "en": "The stragglers reached the queen.", "hi": "भगोड़े रानी तक पहुँच गए।" }
         }
       ],
       "next": "judgment"
@@ -1691,6 +1719,7 @@
     {
       "kind": "design",
       "note": "Places: loc_exile_ashrama = settlement exile_ashrama (Kamyaka); loc_nilgai_plain = poi nilgai_plain; loc_kamyaka_forest_road = east entry road of Kamyaka; loc_sindhu_road_kamyaka = the forest road 2 km west of exile_ashrama toward the Sarasvati (region kamyaka); loc_sindhu_thicket = thicket beside that road, 150 m north of it."
-    }
+    },
+    { "kind": "design", "note": "Wave 8: Sindhu stragglers on the way back to the hermitage are our invention." }
   ]
 }
