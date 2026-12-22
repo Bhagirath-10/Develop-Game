@@ -141,10 +141,22 @@ export class Ways {
   // ------------------------------------------------------------------ one who goes with the player and is far behind
   follow(n, hero, dt, gap, speed) {
     const far = d2(n.pos, hero); n.farT = (n.farT || 0) + dt;
-    if ((far > 40 || n.farT > 2.5) && (n.joinT = (n.joinT || 0) - dt) <= 0) { n.joinT = 0.5; if ((far > 90 || !this.seen(n.pos)) && this.rejoin(n, hero, gap)) { n.farT = 0; return true; } }
+    if ((far > 40 || n.farT > 2.5) && (n.joinT = (n.joinT || 0) - dt) <= 0) { n.joinT = 0.5; if ((far > 90 || !this.seen(n.pos)) && this.onward(n, hero, gap, far)) return true; }
     return this.walk(n, hero, dt, speed, gap);
   }
-  // out of sight he has caught up: on the player's own track, or round him where nothing stands between them
+  // out of sight he goes faster: on along his own way (round the wall, through the gate) as far as the player cannot see;
+  // from a long way off, when there is a way, he has caught up with the player
+  onward(n, hero, gap, far) {
+    const w = n.way; if (!w || w.none || !(w.straight || (w.path && w.path.length))) return false;
+    if (far > 300) return this.rejoin(n, hero, gap);
+    let at = { x: n.pos.x, y: n.pos.y, z: n.pos.z }, best = null, gone = 0, used = 0; const pts = w.straight ? [hero] : w.path;
+    for (let i = 0; i < pts.length && gone < 300; i++) for (;;) {
+      const p = pts[i], d = d2(at, p); if (d < 0.05) { used = i + 1; break; } const s = Math.min(4, d), q = { x: at.x + (p.x - at.x) * s / d, y: at.y, z: at.z + (p.z - at.z) * s / d };
+      if (d2(q, hero) < Math.max(6, gap * 1.5) || !this.clear(at, q, 0.1, w.swim)) { i = pts.length; break; } at = q; gone += s; if (!this.seen(q)) best = { q, gone, i };
+    }
+    if (!best || best.gone < 3) return false; this.put(n, new THREE.Vector3(best.q.x, best.q.y, best.q.z), !!w.swim, 0, 0, 1); if (w.path) w.path = w.path.slice(best.i); this.counts.rejoined++; return true;
+  }
+  // on the player's own track, or round him where nothing stands between them
   rejoin(n, hero, gap) {
     const g = this.g, ok = (p) => { const d = d2(p, hero); if (d < Math.max(1.5, gap * 0.8) || d > 14 || this.seen(p)) return false; const k = this.km(p); return !this.walls.at(k.x, k.y, 0.5) && !this.walls.wet(k.x, k.y) && this.clear(hero, p, 0.1); };
     let at = null; const T = g.trail || []; for (let i = T.length - 1; i >= Math.max(0, T.length - 40) && !at; i -= 2) if (ok(T[i])) at = T[i].clone();
@@ -163,6 +175,16 @@ export class Ways {
   planNow(a, b, swim = true, horizon) {
     if (this.job) { this.queue.unshift({ ...this.job, run: null }); this.job = null; }          // (one plan at a time: theirs begins again)
     const run = this.planner.plan(a, b, { swim, horizon }); let r; do r = run.next(); while (!r.done); return r.value;
+  }
+  // the course of a race with the walls and rivers in it gone round: the marks' points with the corners between (km)
+  course(start, marks) {
+    const out = [], known = new Map(); let a = start;
+    for (const b of marks) {
+      const k = [a.x, a.y, b.x, b.y].join(); let c = known.get(k);
+      if (!c) { c = []; if (this.on && !this.walls.clear(a, b, 0.7, false)) { let at = a; for (let i = 0; i < 20; i++) { const r = this.planNow(at, b, false); if (!r.ok) { this.noWay.push(`race to ${b.x},${b.y}: ${r.why}`); c = []; break; } c.push(...r.path.slice(1)); if (!r.more) break; at = r.end; } } known.set(k, c); }
+      out.push(...c.filter((p) => Math.hypot(p.x - b.x, p.y - b.y) > 0.002).map((km) => ({ km })), { km: b }); a = b;
+    }
+    return out;
   }
   // the spot m metres before the goal on the way from `from` (frame 0): where a cut road goes on
   before(goal, from, m) {

@@ -84,11 +84,11 @@ const free = (x, y) => fn.height(x, y) > 0.3 && !new Ways(game()).walls.at(x, y,
   for (const s of places.filter((q) => q.walled).slice(0, 12)) {
     open(s); const S = s.wallS * 1000; for (const [ux, uy] of [[1, 0.35], [-0.4, 1], [0.3, -1]]) {
       const k = (m) => { const q = Math.abs(ux) === 1 ? { x: s.x + ux * (S + m) / 1000, y: s.y + uy * S / 1000 } : { x: s.x + ux * S / 1000, y: s.y + uy * (S + m) / 1000 }; return q; }, g = game(), W = g.sys.ways, inn = W.walls.free(k(-9)), oo = W.walls.free(k(6)); if (!inn || !oo || !W.walls.cross(oo, inn, 0)) continue;
-      setHero(g, inn, 0); const c = person(g, oo, { task: 'follow_player' }), f = person(g, { ...oo, x: oo.x + 0.0012 }, { task: 'fight_player', dryRule: true }); n++; foes++; camera.position.set(1e6, 0, 0); camera.updateMatrixWorld();
-      let t = 0; for (; t < 400; t += DT) { step(g, g.heroF0(), 'across a wall'); if (Math.hypot(c.pos.x - g.heroF0().x, c.pos.z - g.heroF0().z) < 3.2) { came++; break; } } if (t >= 400) bad.push([s.id, ux, uy, Math.round(Math.hypot(c.pos.x - g.heroF0().x, c.pos.z - g.heroF0().z)), c.way && c.way.none]);
+      setHero(g, inn, 0); const c = person(g, oo, { task: 'follow_player' }), f = person(g, { ...oo, x: oo.x + 0.0012 }, { task: 'fight_player', dryRule: true }); n++; foes++; camera.position.set(1e6, 0, 0); camera.updateMatrixWorld(); if (n % 2) W.seen = () => true;          // (every second one before the player's eyes: he walks all of it)
+      const far0 = Math.hypot(oo.x - inn.x, oo.y - inn.y) * 1000; let t = 0, walked = 0; const at0 = c.pos.clone(); for (; t < 400; t += DT) { step(g, g.heroF0(), 'across a wall'); walked += c.pos.distanceTo(at0); at0.copy(c.pos); if (Math.hypot(c.pos.x - g.heroF0().x, c.pos.z - g.heroF0().z) < 3.2) { came++; if (walked < far0 * 1.2) bad.push([s.id, ux, uy, 'too short a way', Math.round(walked), Math.round(far0)]); break; } } if (t >= 400) bad.push([s.id, ux, uy, Math.round(Math.hypot(c.pos.x - g.heroF0().x, c.pos.z - g.heroF0().z)), c.way && c.way.none]);
     }
   }
-  check(`across the town wall: ${n} companions come round`, n >= 4 && came === n, { came, foes, bad: bad.slice(0, 8) });
+  check(`across the town wall: ${n} companions come round`, n >= 4 && came === n && !bad.length, { came, foes, bad: bad.slice(0, 8) });
 }
 // ---------------------------------------------------------------- 4. one who runs from the player in a street; the watch at a river
 {
