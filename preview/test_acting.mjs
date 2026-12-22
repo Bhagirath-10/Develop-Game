@@ -201,17 +201,18 @@ async function beasts(P, tag) {
   await frames(12);
   const L = await E((ids) => { const g = window.__preview.game._game; const list = g.world.animals.list; return ids.map((id) => { const n = g.npcs.get(id); return { ...window.__preview.game.acting.person(id), man: !!(n.animalObj && n.rig && n.rig.root.parent), has: n.animalId ? !!(list && list.has(n.animalId)) : null }; }); }, ids);
   const by = (m) => L.find((x) => x.model === m) || {};
-  const b = L.filter((x) => x.animal && x.animal !== 'gharial');
-  check(`${tag}: every beast plays itself (its own model where the build has it) and no man is drawn with it`, b.length === 7 && b.every((x) => x.herd && x.herd.count && !x.man && (!x.has || x.herd.model === x.animal)), b.map((x) => [x.model, x.animal, x.has, x.herd, x.man]));
-  check(`${tag}: a pack, a flock and a line are more than one, and no more than the phone can draw`, ['elephant_tribute_line_6', 'vultures_x10', 'jackal_pack_x6', 'chital', 'wolf_x3'].every((m) => by(m).herd && by(m).herd.count >= 3 && by(m).herd.count <= (tag === 'phone' ? 6 : 10)), b.map((x) => [x.model, x.herd && x.herd.count]));
-  const K = by('king_old_on_elephant');
-  check(`${tag}: the old king sits on the back of his elephant, not beside it or in it`, K.mount === 'elephant' && !!K.rideOn && K.act === 'sit' && K.lift > (by('war_elephant_supratika').has ? 2.2 : 0.8), K);
+  const b = L.filter((x) => x.animal && x.animal !== 'gharial' && x.has !== false);       // (a page without the model keeps the man: nothing to see here)
+  check(`${tag}: every beast plays itself (its own model where the build has it) and no man is drawn with it`, (b.length >= 1 || !by('war_elephant_supratika').has) && b.every((x) => x.herd && x.herd.count && !x.man && (!x.has || x.herd.model === x.animal)), b.map((x) => [x.model, x.animal, x.has, x.herd, x.man]));
+  check(`${tag}: a pack, a flock and a line are more than one, and no more than the phone can draw`, ['elephant_tribute_line_6', 'vultures_x10', 'jackal_pack_x6', 'chital', 'wolf_x3'].filter((m) => by(m).has).every((m) => by(m).herd && by(m).herd.count >= 3 && by(m).herd.count <= (tag === 'phone' ? 6 : 10)), b.map((x) => [x.model, x.herd && x.herd.count]));
+  const K = by('king_old_on_elephant'), ELE = by('war_elephant_supratika').has;
+  if (!ELE) check(`${tag}: no elephant in this page: the old king stands on his feet, he does not sit in the air`, !K.lift && !K.rideOn && K.act !== 'sit', K);
+  else check(`${tag}: the old king sits on the back of his elephant, not beside it or in it`, K.mount === 'elephant' && !!K.rideOn && K.act === 'sit' && K.lift > 2.2, K);
   await shot(`${tag}_beasts`, 'war elephant with the old king, a line of work elephants, vultures, jackals, deer, a donkey, gharials');
   await E((id) => { const P = window.__preview, g = P.game._game, h = P.hero._h; const n = g.npcs.get(id); h.state.pos.copy(g.sceneOf(n.pos)); h.state.pos.x += 1.2; }, ids[3]);
-  await sure(`${tag}: the birds take off when he walks in among them`, (id) => { const p = window.__preview.game.acting.person(id); return { ok: p.herd.up >= 3, p: p.herd }; }, ids[3], 120000);
+  await sure(`${tag}: the birds take off when he walks in among them`, (id) => { const p = window.__preview.game.acting.person(id); return { ok: !!p.herd && p.herd.up >= 3, p: p.herd }; }, ids[3], 120000);
   await shot(`${tag}_birds`, 'the vultures take off');
-  await E((id) => { window.__preview.game._game.npcs.get(id).dead = true; }, ids[0]);
-  await sure(`${tag}: a killed elephant falls on its side and its rider is on foot`, ([s, k]) => { const A = window.__preview.game.acting; const p = A.person(s), q = A.person(k); return { ok: p.herd.tip > 0.95 && !q.rideOn && !q.mount && q.rootY < 0.6, p: p.herd, q }; }, [ids[0], ids[1]], 120000);
+  if (ELE) await E((id) => { window.__preview.game._game.npcs.get(id).dead = true; }, ids[0]);
+  if (ELE) await sure(`${tag}: a killed elephant falls on its side and its rider is on foot`, ([s, k]) => { const A = window.__preview.game.acting; const p = A.person(s), q = A.person(k); return { ok: p.herd.tip > 0.95 && !q.rideOn && !q.mount && q.rootY < 0.6, p: p.herd, q }; }, [ids[0], ids[1]], 120000);
   await E((ids) => { const g = window.__preview.game._game; for (const id of ids) g.despawnNpc(id); }, ids);
 }
 

@@ -191,11 +191,12 @@ export class Acting {
   }
   onElephant(n, dt) {
     const S = n.rideOn, a = n.act; if (!a) return;
-    if (S && (S.gone || S.dead || S.down)) {                 // his elephant is dead: he stands beside it
+    // his elephant is dead, or this build has no model of it (a man stands there in its place): he stands beside it
+    if (S && (S.gone || S.dead || S.down || (S.act && !S.animalObj))) {
       n.rideOn = null; n.obj.remove(n.mountObj); n.mountObj = null; a.lift = 0; a.seatZ = 0; n.height = a.baseH; n.pos.set(S.pos.x + 2.4, S.pos.y, S.pos.z); this.g.onGround(n.pos); n.obj.position.copy(n.pos); return;
     }
     if (S) { n.pos.copy(S.pos); n.yaw = S.yaw; n.speed = S.speed; n.obj.position.copy(S.obj.position); n.obj.rotation.y = S.obj.rotation.y; n.obj.updateMatrixWorld(true); }
-    const H = S ? S.animal : n.elephant; if (!H) { a.lift = S ? 2.8 : 0; return; }
+    const H = S ? S.animal : n.elephant; if (!H) { a.lift = 0; return; }
     if (!S) H.update(dt);
     if (H.seat(_a)) { a.lift = _a.y; a.seatZ = _a.z; n.height = a.baseH * 0.52 + a.lift; }
   }
