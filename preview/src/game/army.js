@@ -22,6 +22,7 @@ import { audio } from '../audio/audio.js';
 import { armyUniforms, armyMaterial, soldierGeometry, chariotGeometry, horsemanGeometry, elephantGeometry, bannerGeometry, BUBBLES, MODE } from './army_look.js';
 import { AW } from './army_words.js';
 import { Twists } from './mission_twists.js';     // carried comrades, champions (the wave-8 twists)
+import { ArmyElephants } from './army_elephants.js';   // the real war elephant (ranks instanced, the near one full)
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const flat = (v) => V(v.x, 0, v.z);
@@ -101,7 +102,7 @@ export class Army {
   constructor(g) {
     this.g = g; this.on = false; this.U = armyUniforms(); this.t = 0;
     this.meshes = {}; this.sides = []; this.state = 'none'; this.spec = null; this.volley = null; this.arrows = []; this.hits = 0;
-    this.twists = new Twists(g);
+    this.twists = new Twists(g); this.eleph = new ArmyElephants(this);
     const b = g.bus;
     b.on('MissionStarted', (e) => this.setup(e.missionId));
     b.on('StageStarted', (e) => this.stage(e.stageId));
@@ -149,8 +150,10 @@ export class Army {
     this.ring.visible = false; this.ring.name = 'army_volley_ring'; this.g.root.add(this.ring);
     this.layout();
     this.bar();
+    if (this.meshes.elephant) { if (this.eleph.model) this.eleph.apply(); else this.eleph.want(); }
   }
   clear() {
+    if (this.eleph) this.eleph.clear();
     for (const m of Object.values(this.meshes)) if (m) { this.g.root.remove(m); m.geometry.dispose(); m.material.dispose(); }
     if (this.arrowLines) { this.g.root.remove(this.arrowLines); this.arrowLines.geometry.dispose(); this.arrowLines = null; }
     if (this.ring) { this.g.root.remove(this.ring); this.ring = null; }
@@ -221,6 +224,8 @@ export class Army {
     }
     for (const m of Object.values(this.meshes)) if (m) { m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; m.geometry.attributes.aA.needsUpdate = true; m.geometry.attributes.aB.needsUpdate = true; }
   }
+
+  colourOf(i) { return new THREE.Color(COLOUR[this.sides[i] ? this.sides[i].cfg.side : ''] ?? 0x887766); }
 
   // ------------------------------------------------------------ the stage says what the armies do
   stageSpec(id) {
@@ -300,6 +305,7 @@ export class Army {
     for (const n of this.g.npcs.values()) { if (n.gone) continue; const d = flat(n.pos).distanceTo(flat(hero)); if (d < 90) near.push([d, n]); }
     for (const p of this.g.props.values()) { if (p.gone || !p.pos) continue; const d = flat(p.pos).distanceTo(flat(hero)); if (d < 90) near.push([d, p, 3.2]); }
     near.sort((a, b) => a[0] - b[0]);
+    for (const q of this.eleph.tick(dt)) if (k < BUBBLES) B[k++].set(q.x, q.y, q.z, 2.6);        // the near elephant is the full model
     for (const [, n, r] of near) { if (k >= BUBBLES) break; B[k++].set(n.pos.x, n.pos.y, n.pos.z, r || 1.5); }
     while (k < BUBBLES) B[k++].set(0, -999, 0, 0);
     // the fallen: the side with less heart loses more (front ranks), at most a third of a side
