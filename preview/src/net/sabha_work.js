@@ -106,7 +106,7 @@ export class SabhaWork {
   mayStrike(id) { const D = this.net.duel; return !D || (D.on && (id === D.chief) === (this.net.id === D.to)); }
   objective() {
     const D = this.net.duel, S = this.S, me = this.net.id, name = D ? S.nameOf(D.to) : '';
-    if (D && !D.on) return S.w('obj_call', { name, n: D.left }); if (D) return D.to === me ? S.w('obj_duel') : S.w('obj_hold', { name });
+    if (D && !D.on) return S.w('obj_call', { name, n: D.left }); if (D) return D.to === me ? S.w('obj_duel') : S.w('obj_hold');
     if (this.jobsNow('wheel').length) return S.w('obj_wheel'); if (this.jobsNow('fire').length) { const m = this.net.mine(); return S.w(m && m.pot ? 'obj_pour' : 'obj_fire'); }
     const f = this.jobsNow('free'); if (f.length) return S.w('obj_free', { n: Math.min(...f.map((j) => j.left)) });
     return null;
@@ -126,7 +126,7 @@ export class SabhaWork {
       case 'doused': S.toast(w(m.n ? 'doused' : 'doused_all'), 2.5); break;
       case 'call': if (m.to === me) S.ask = { kind: 'call' }; else { if (S.ask && S.ask.kind === 'call') S.ask = null; S.banner(w('called', { name: nm(m.to) })); } S.drawAsk(); S.conch(); break;
       case 'call_off': this.noAsk(); S.toast(w('call_off'), 3); break;
-      case 'call_on': this.noAsk(); S.banner(w('one_one')); S.toast(m.to === me ? w('stay_ring') : w('obj_hold', { name: nm(m.to) }), 4); S.conch(); break;
+      case 'call_on': this.noAsk(); S.banner(m.to === me ? w('one_one') : w('he_fights', { name: nm(m.to) })); S.toast(w(m.to === me ? 'stay_ring' : 'obj_hold'), 4); S.conch(); break;
       case 'earnest': S.toast(w('earnest'), 2.5); break;
       case 'call_won': S.banner(w(m.id === me ? 'call_won_me' : 'call_won')); S.toast(w('all_down'), 4); S.conch(); break;
       case 'call_lost': S.banner(w(m.why === 'ring' ? 'call_ring' : 'call_fell', { name: nm(m.id) })); S.toast(w('all_fight'), 4); break;
@@ -141,7 +141,7 @@ export class SabhaWork {
     // his card goes when the time to answer is over (or he came back on a new line and is still asked)
     const D = on ? net.duel : null; if (D && !D.on && D.to === net.id) { if (!S.ask && !this.said) { S.ask = { kind: 'call' }; S.drawAsk(); } } else { this.said = false; this.noAsk(); }
     for (const [id, x] of this.jobs) if (!on || !net.jobs.has(id)) { this.jobs.delete(id); S.g.hud.clearBlip('sabha:j:' + id); this.leave(x, on); }
-    if (on) for (const j of net.jobs.values()) { let x = this.jobs.get(j.id); if (!x) { x = new Job(this, j); this.jobs.set(j.id, x); } x.update(dt, j); this.label(x, j); if (j.kind !== 'wheel' && j.kind !== 'well') S.g.hud.setBlip('sabha:j:' + j.id, { pos: S.km(j.p), kind: 'objective' }); }
+    if (on) for (const j of net.jobs.values()) { let x = this.jobs.get(j.id); if (!x) { x = new Job(this, j); this.jobs.set(j.id, x); } x.update(dt, j); this.label(x, j); if (j.kind === 'free') S.g.hud.setBlip('sabha:j:' + j.id, { pos: S.km(j.p), kind: 'objective' }); }
     for (let i = this.leaving.length - 1; i >= 0; i--) { const x = this.leaving[i]; x.update(dt, null); if (x.t - x.t0 > 10) { x.free(); this.leaving.splice(i, 1); } }
     // the cart leans till the wheel is on again
     const wheel = on && this.jobsNow('wheel')[0], th = this.P.things.thing; this.tilt += ((wheel ? TILT * (1 - 0.7 * wheel.k) : 0) - this.tilt) * Math.min(1, dt * 5);
@@ -185,8 +185,8 @@ export class SabhaWork {
 
   // ---------------------------------------------------------------- the end: the honours of the work and a word for each
   tally(m) {
-    const S = this.S, me = this.net.id; this.closeTally(); const c = (this.card = el('sb-tally on', S.hudRoot)); c.dataset.ui = 'sabha_tally';
-    const pay = m.pays && m.pays[me]; el('sb-ty-t', c, S.w(m.won ? 'c_won' : 'c_lost') + (m.s ? ` · ${Math.floor(m.s / 60)}:${String(m.s % 60).padStart(2, '0')}` : '') + (pay ? ` · ${S.w('paid', { n: pay })}` : ''));
+    const S = this.S, me = this.net.id; this.closeTally(); S.bannerEl.classList.remove('on'); const c = (this.card = el('sb-tally on', S.hudRoot)); c.dataset.ui = 'sabha_tally';
+    const pay = m.pays && m.pays[me]; const why = 'c_why_' + m.why; el('sb-ty-t', c, S.w(m.won ? 'c_won' : S.w(why) !== why ? why : 'c_lost') + (m.s ? ` · ${Math.floor(m.s / 60)}:${String(m.s % 60).padStart(2, '0')}` : '') + (pay ? ` · ${S.w('paid', { n: pay })}` : ''));
     if (m.won) { const row = el('sb-ty-h', c); for (const k of m.all || []) { const has = (m.honours || []).includes(k); el(has ? 'has' : '', row, (has ? '✦ ' : '✧ ') + S.w('h_' + k + (k === 'whole' ? '_' + m.kind : ''))); } }
     const g = el('sb-ty-l', c); for (const [id, k, n] of (m.tally || []).slice(0, 8)) { const r = el(id === me ? 'me' : '', g); el('n', r, id === me ? S.w('you') : S.nameOf(id)); el('p', r, S.w('p_' + k, { n })); }
     const row = el('sb-row', c); if (S.again) S.button(row, 'sabha_tally_again', S.w('again'), () => { this.closeTally(); S.playAgain(); }).classList.add('gold'); S.button(row, 'sabha_tally_ok', S.w('good'), () => this.closeTally());
@@ -202,12 +202,12 @@ export class SabhaWork {
     if (document.getElementById('sabha-work-css')) return; const s = document.createElement('style'); s.id = 'sabha-work-css';
     s.textContent = `.sb-job { position: absolute; left: 0; top: 0; padding: 2px 8px 3px; border-radius: 9px; background: rgba(20, 14, 8, 0.72); border: 1px solid rgba(243, 208, 138, 0.55); color: #ffe9b0; font-size: 12px; font-weight: 600; white-space: nowrap; pointer-events: none; }
 .sb-job-b { height: 4px; margin-top: 2px; border-radius: 2px; background: rgba(255,255,255,.2); overflow: hidden; } .sb-job-b div { height: 100%; background: #e8933a; }
-.sb-tally { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(520px, 76vw); padding: 12px 16px; border-radius: 14px; background: rgba(20, 14, 8, 0.92); border: 1px solid rgba(243, 208, 138, 0.35); color: #f3e6c8; pointer-events: auto; }
+.sb-tally { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(520px, 76vw); padding: 12px 16px; border-radius: 14px; background: rgba(20, 14, 8, 0.95); border: 1px solid rgba(243, 208, 138, 0.35); color: #f3e6c8; pointer-events: auto; }
 .sb-ty-t { text-align: center; font-size: 18px; font-weight: 700; color: #f3d08a; }
 .sb-ty-h { display: flex; justify-content: center; gap: 14px; margin: 4px 0 8px; font-size: 13px; color: rgba(243, 230, 200, 0.5); } .sb-ty-h .has { color: #ffd77a; font-weight: 600; }
 .sb-ty-l { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 18px; margin-bottom: 10px; font-size: 13px; line-height: 1.25; } .sb-ty-l .n { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .sb-ty-l .p { color: rgba(243, 230, 200, 0.75); font-size: 12px; } .sb-ty-l .me .n { color: #f3d08a; }
 .sb-ty-l .n::first-letter { text-transform: uppercase; }
-@media (max-height: 420px) { /* between the stick and the buttons of a phone, under the top row */ .sb-tally { left: 182px; right: 112px; top: 60px; transform: none; width: auto; padding: 5px 10px 6px; } .sb-ty-t { font-size: 15px; line-height: 1.2; } .sb-ty-h { gap: 10px; margin: 1px 0 4px; font-size: 11.5px; } .sb-ty-l { gap: 2px 10px; font-size: 12px; line-height: 1.15; margin-bottom: 5px; } .sb-ty-l .p { font-size: 11px; } }`;
+@media (max-height: 420px) { /* between the stick and the buttons of a phone, under the top row */ .sb-tally { left: 180px; right: 180px; top: 60px; transform: none; width: auto; padding: 5px 10px 6px; } .sb-ty-t { font-size: 15px; line-height: 1.2; } .sb-ty-h { gap: 10px; margin: 1px 0 4px; font-size: 11.5px; } .sb-ty-l { gap: 2px 10px; font-size: 12px; line-height: 1.15; margin-bottom: 5px; } .sb-ty-l .p { font-size: 11px; } }`;
     document.head.appendChild(s);
   }
 }

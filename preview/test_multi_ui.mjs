@@ -65,7 +65,7 @@ const measure = () => E(() => {
   for (const x of mine) if (x.r.left < -1 || x.r.right > innerWidth + 1 || (!panel && (x.r.top < -1 || x.r.bottom > innerHeight + 1))) out.push('off the screen: ' + x.n);
   for (const x of panel ? box('.sb-p button, .sb-pl span, .sb-lab, .sb-h') : box('.sb-btn, .sb-t, .sb-hp span, .sb-rq, .sb-n, .sb-banner.on, .sb-ask-t, .sb-job, .sb-ty-t, .sb-ty-h div, .sb-ty-l .n, .sb-ty-l .p')) if (x.e.scrollWidth > x.e.clientWidth + 2 && getComputedStyle(x.e).display !== 'inline' && !x.e.matches('.sb-pl span, .sb-hp span')) out.push('words cut: ' + x.n);
   if (panel) { const b = box('.sb-p button, .sb-p input'); for (let i = 0; i < b.length; i++) for (let j = i + 1; j < b.length; j++) if (!b[i].e.contains(b[j].e) && hit(b[i].r, b[j].r)) out.push(`over: ${b[i].n} / ${b[j].n}`); for (const x of b) if (x.r.height < 30) out.push('too small to touch: ' + x.n); return out; }
-  const solid = mine.filter((x) => !x.e.matches('.sb-banner')); const riddle = solid.some((x) => x.e.matches('.sb-riddle, .sb-tally'));
+  const solid = mine.filter((x) => !x.e.matches('.sb-banner')); const riddle = solid.some((x) => x.e.matches('.sb-riddle'));
   for (let i = 0; i < solid.length; i++) for (let j = i + 1; j < solid.length; j++) { const pair = [solid[i], solid[j]]; if (pair.some((x) => x.e.matches('.sb-riddle, .sb-tally')) && pair.some((x) => x.e.matches('.sb-chip, .sb-judge'))) continue; if (hit(solid[i].r, solid[j].r)) out.push(`over: ${solid[i].n} / ${solid[j].n}`); }
   if (!riddle) for (const t of box('.hc-btn.on, .ui-pausebtn, .g-btn, .g-stick, .hc-stick, #stick')) for (const x of solid) if (!x.e.contains(t.e) && hit(x.r, t.r, 4)) out.push(`on a touch control: ${x.n} / ${t.n}`);
   for (const x of box('.sb-btn')) if (x.r.height < 32) out.push('too small to touch: ' + x.n);
@@ -78,7 +78,7 @@ async function shoot(n, l) {
     await E((x) => { const g = window.__preview.game._game, S = g.sabha; g.hud.setLang(x); S.actKey = null; S.drawAsk(); S.drawRiddle(); S.drawHud(); }, l);
     await E(() => window.__preview.draw(2)); await page.waitForFunction(() => window.__preview.drawLeft === 0); await sleep(300);
     const bad = await measure(), st = await E(() => ({ mode: window.__preview.ui.mode(), btns: document.querySelectorAll('#hero-ui .hc-btn.on').length }));
-    if (st.mode !== 'play' || (!st.btns && !/riddle|tally/.test(n))) bad.push('not in play: ' + JSON.stringify(st));
+    if (st.mode !== 'play' || (!st.btns && !/riddle/.test(n))) bad.push('not in play: ' + JSON.stringify(st));
     const file = `${n}_${w}_${l}.png`; await page.screenshot({ path: path.join(OUT, file) }); report.screens.push({ file, bad });
     check(`${n} ${w}x${h} ${l}`, bad.length === 0, bad.length ? bad : undefined);
   }
@@ -150,7 +150,7 @@ const moments = {
   tally_lost: async () => { await atWork('escort'); await put([{ e: 'contract_end', kind: 'escort', won: false, why: 'cart', caps: 2, s: 201, pays: { [me]: 0 }, honours: [], all: ['word', 'mercy', 'whole'], tally: [[me, 'beat', 3], [F[1], 'stood', 0]] }]); },
 };
 // taken as it comes while the pictures are made: no word of the server's in between, he stands where he is
-const atWork = async (kind) => { await put([{ e: 'contract_on', kind, team: [me, ...F], at: [9000, 9452], of: 5 }]); await E(() => { const S = window.__preview.game._game.sabha; S.net.snap = () => {}; S.closeBy = () => {}; S.bannerEl.classList.remove('on'); }); };
+const atWork = async (kind) => { await put([{ e: 'contract_on', kind, team: [me, ...F], at: [9000, 9452], of: 5 }]); await E(() => { const S = window.__preview.game._game.sabha; S.net.snap = () => { S.net.snaps++; }; S.closeBy = () => {}; S.bannerEl.classList.remove('on'); }); };
 const duel = (to, on) => E(([x, y]) => { const S = window.__preview.game._game.sabha, p = S.myMetres(); S.net.bandits.set('c1', { id: 'c1', hp: 190, st: 'fight', kind: 'chief', act: '', hitT: 0, buf: [{ t: 0, p: [p[0], p[1] + 5, p[2]], yaw: 3.14 }] }); S.net.duel = { chief: 'c1', to: x, on: y, at: [p[0], p[1] + 4], r: 6, left: 9 }; }, [to, on]);
 const jobs = (l, near) => E(([list, id]) => { const S = window.__preview.game._game.sabha, p = S.myMetres(), a = S.state.camYaw, f = [Math.sin(a), -Math.cos(a)]; S.net.jobs.clear(); for (const [i, kind, x, y, k] of list) S.net.jobs.set(i, { id: i, kind, p: [p[0] + f[0] * y - f[1] * x, p[1] + f[1] * y + f[0] * x], k: k / 100, n: k ? 1 : 0, left: 62 }); S.near = { t: 0, id, kind: 'help', sent: true }; }, [l, near]);
 const only = (process.env.UI_ONLY || '').split(',').filter(Boolean);       // e.g. UI_ONLY=race_run,ask

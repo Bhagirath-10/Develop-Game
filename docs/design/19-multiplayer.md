@@ -57,11 +57,18 @@ chooses Bhima for his bout, Sabha Parva); bandits who do so, the ring and the he
 (beat the chief, raised friends, put out fires, helping hands, bound, beaten, stood firm); and three honours of the work, one
 nishka each for everyone: *one against one* (the chief beaten in the ring), *mercy* (two of three who knelt were bound, and no
 blow at one who kneels), and *grain saved* / *carts whole* (80 % left) or *herdsmen free*. "Again" starts the same work once
-more at the place itself (60 s). Alone or in two, when all have fallen the last one rises once by himself.
+more at the place itself (60 s). When all have fallen, the last one rises by himself, once in a work.
 
-How hard it is (practice players of `test/bot.mjs`, 40 games each, 22 December 2026):
+How hard it is (practice players of `test/bot.mjs`, 40 games each, `node test/sim.mjs 40 0.35`, 22 December 2026):
 
-WINTABLE
+| practice players | won by 1 | by 2 | by 4 | by 8 | minutes |
+|---|---|---|---|---|---|
+| Bandit raid, middling | 60 % | 78 % | 93 % | 95 % | 2.7 to 4.0 |
+| Guard the village, middling | 88 % | 100 % | 80 % | 100 % | 3.0 to 3.6 |
+| Escort the carts, middling | 70 % | 80 % | 98 % | 95 % | 4.4 to 5.3 |
+| all three, good (they turn aside or dodge six blows of ten) | 100 % | 100 % | 93 to 100 % | 100 % | 2.6 to 5.3 |
+
+The good ones lose the chief's duel one time in ten, and keep the grain nearly whole about seven times in ten.
 
 ### The rules of fair fight (dharma-yuddha), as the server enforces them
 

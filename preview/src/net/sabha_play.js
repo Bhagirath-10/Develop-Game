@@ -264,7 +264,7 @@ export class SabhaPlay {
       case 'chief_down': if (this.work) this.banner(this.w('chief_down')); break;
       case 'bind_them': if (this.work) this.toast(this.w('bind_them', { s: m.s }), 4); break;
       case 'second_wind': this.toast(this.w('second_wind'), 4); break;
-      case 'contract_end': this.running = null; if (this.call && this.call.kind === 'work') this.call = null; if (this.work) { this.banner(this.w(m.won ? 'c_won' : 'c_lost')); if (!m.won && ['c_why_cart', 'c_why_store', 'c_why_fallen', 'c_why_time'].includes('c_why_' + m.why)) this.toast(this.w('c_why_' + m.why), 4); this.result = { kind: 'work', won: m.won, why: m.why, caps: m.caps, honours: m.honours, tally: m.tally }; this.work = null; if (m.why !== 'sunset' && m.why !== 'left') this.offerAgain('work', null, m.kind); this.hands.tally(m); this.g.hud.clearBlip('sabha:work'); this.me.hp = 100; this.me.st = 'ok'; } break;
+      case 'contract_end': this.running = null; if (this.call && this.call.kind === 'work') this.call = null; if (this.work) { this.banner(this.w(m.won ? 'c_won' : 'c_lost')); this.result = { kind: 'work', won: m.won, why: m.why, caps: m.caps, honours: m.honours, tally: m.tally }; this.work = null; if (m.why !== 'sunset' && m.why !== 'left') this.offerAgain('work', null, m.kind); this.hands.tally(m); this.g.hud.clearBlip('sabha:work'); this.me.hp = 100; this.me.st = 'ok'; } break;
       case 'bound': if (m.by === me) this.toast(this.w('bound')); break;
       case 'raised': if (m.id === me) { this.me.st = 'ok'; this.me.hp = m.by ? 50 : 30; this.toast(this.w('raised')); } break;
       case 'paid': this.purse = m.purse; if (!this.work) this.toast(this.w('paid', { n: m.n }), 3);       /* (the work's pay is on its card) */ if (this.g.purse) this.g.purse.earn(m.n, 'sabha'); else this.g.money += m.n; break;
@@ -539,7 +539,7 @@ export class SabhaPlay {
       if (far) this.button(this.actions, 'sabha_to_work', this.w('to_work'), () => this.travel(this.work.kind)).classList.add('gold');
       if (this.again && this.me.st === 'ok' && !this.hands.card) this.button(this.actions, 'sabha_again', this.w('again'), () => this.playAgain()).classList.add('gold');
       if (lobby) this.button(this.actions, 'sabha_ready', this.w('ready'), () => this.ready()).classList.add('gold');
-      if (this.near.id) this.button(this.actions, 'sabha_' + this.near.kind, this.w(this.near.kind === 'help' ? 'job_' + this.jobKind() : this.near.kind), () => this.net.send({ t: this.near.kind, target: this.near.id }));
+      if (this.near.id && (this.near.kind !== 'help' || this.jobKind())) this.button(this.actions, 'sabha_' + this.near.kind, this.w(this.near.kind === 'help' ? 'job_' + this.jobKind() : this.near.kind), () => this.net.send({ t: this.near.kind, target: this.near.id }));
     }
   }
   jobKind() { const j = this.near.kind === 'help' && this.net.jobs.get(this.near.id); return j ? j.kind : ''; }

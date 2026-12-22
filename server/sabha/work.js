@@ -73,7 +73,7 @@ export const Work = {
     while (kinds.length && n < room) {
       const kind = kinds.shift(), T = BANDITS[kind], a = (n / Math.min(room, kinds.length + n + 1)) * Math.PI * 2 + this.rand(), rr = ring * (0.6 + 0.4 * this.rand());
       const hp = Math.round(T.hp * (1 + more * (T.guard ? 0.3 : BANDIT.tougher)));
-      const b = { id: this.id('b'), bandit: true, kind, p: [r2(at[0] + Math.cos(a) * rr), r2(at[1] + Math.sin(a) * rr), this.groundBy(at, 0)], yaw: 0, hp, max: hp, st: 'fight', hard: 1 + more * BANDIT.harder, act: '', actT: 0, hitT: 0, readyT: this.now() + 800 + this.rand() * 1500, side: n % 2 ? 1 : -1, foe: null, outT: 0 };
+      const b = { id: this.id('b'), bandit: true, kind, p: [r2(at[0] + Math.cos(a) * rr), r2(at[1] + Math.sin(a) * rr), this.groundBy(at, 0)], yaw: 0, hp, max: hp, st: 'fight', hard: more ? 1 + more * BANDIT.harder : BANDIT.alone, act: '', actT: 0, hitT: 0, readyT: this.now() + 800 + this.rand() * 1500, side: n % 2 ? 1 : -1, foe: null, outT: 0 };
       C.bandits.set(b.id, b); n++;
     }
     if (!kinds.length) C.more = null;
@@ -193,8 +193,8 @@ export const Work = {
     // lost when all who are at the work lie fallen (one who idles elsewhere does not keep it alive)
     const there = team.filter((p) => !p.away && R.dist2(p.p, at) < 120);
     if (there.length && there.every((p) => p.st === 'down')) {
-      // one alone, or two, have nobody left to raise them: once the one who fell last rises by himself
-      if (there.length > 2 || (C.alone && now > C.alone + 6000)) return this.endContract(false, 'fallen');
+      // nobody is left to raise them: once in a work the one who fell last rises by himself
+      if (C.alone && now > C.alone + 6000) return this.endContract(false, 'fallen');
       if (!C.alone) { const p = there.reduce((x, y) => (y.downT > x.downT ? y : x)); C.alone = now; p.downT = now - (DOWN.alone - 5) * 1000; this.ev(p.id, 'second_wind', { s: 5 }); }
     }
     if (now - C.startT > K.maxS * 1000) return this.endContract(false, 'time');

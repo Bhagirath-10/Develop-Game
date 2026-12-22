@@ -118,8 +118,8 @@ export const BANDITS = {
 };
 for (const b of Object.values(BANDITS)) b.burn ??= 6;
 // atOnce: so many press one player, the rest go round him ringM off; most: on their feet at once (the rest of a wave comes as they fall);
-// tougher, harder: so much more prana and force for each further player; the unbound slip away, at the end after endS; captureBonus: for each bound, shared by the team
-export const BANDIT = { sight: 45, bindM: 2.4, captureBonus: 1, captureMost: 6, atOnce: 2, ringM: 4, most: 12, tougher: 0.1, harder: 0.05, slipS: 25, endS: 15, lieS: 12, restHp: 40 };
+// tougher, harder: so much more prana and force for each further player (alone: their force against one man); the unbound slip away, at the end after endS; captureBonus: for each bound, shared by the team
+export const BANDIT = { sight: 45, bindM: 2.4, captureBonus: 1, captureMost: 6, atOnce: 2, ringM: 4, most: 12, tougher: 0.1, harder: 0.09, alone: 0.85, slipS: 25, endS: 15, lieS: 12, restHp: 40 };
 export const DOWN = { reviveM: 2.5, reviveS: 2, alone: 20, crawlM: 0.6 };      // a fallen ally is raised by a friend (or rises alone)
 // The hands (doc 19 "The middle of the work"): something goes wrong that no sword mends, and one who mends it cannot fight, so the
 // others cover him.  one / two: seconds for one man, and for two or more together; m: how near.  A blow he does not turn aside
