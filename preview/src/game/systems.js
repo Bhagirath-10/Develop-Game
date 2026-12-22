@@ -501,7 +501,8 @@ export class MissionWorld {
     let el = this.mgEl;
     if (!el) {
       el = this.mgEl = document.createElement('div'); el.className = 'g-minigame';
-      el.style.cssText = 'position:fixed;left:50%;top:58%;transform:translateX(-50%);min-width:320px;padding:10px 14px;background:rgba(12,9,6,0.88);border:1px solid rgba(217,164,65,0.6);border-radius:6px;color:#fff;font:15px system-ui;pointer-events:auto;text-align:center';
+      // (on a phone higher up: "Say it back" lay over the very words he has to say back)
+      el.style.cssText = 'position:fixed;left:50%;top:min(58%, calc(100% - 205px));transform:translateX(-50%);min-width:320px;padding:10px 14px;background:rgba(12,9,6,0.88);border:1px solid rgba(217,164,65,0.6);border-radius:6px;color:#fff;font:15px system-ui;pointer-events:auto;text-align:center';
       (document.getElementById('game-ui') || document.body).appendChild(el);
     }
     // a short title and the round in the player's language; no key numbers on a phone (src/game/minigame_words.js)
