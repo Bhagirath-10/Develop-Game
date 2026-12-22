@@ -44,7 +44,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        key: [heat, crowd, economy, jobs, rides, patra, radar, echoes, moves, speed, playtest, sound, missions, text, hud, profile, mapflow, talk, look, encounters, session, opening, thermal, medals, endings, hudmode, roamqa, tales, curio, assist, roamfix, download, endcards, guide, kirti, witness, realplay, approach, mystery, padpatra, realplay3, progress, missions_a, pose, blank, acting, comings, cast, saves, sides, world, multi, missions_b, missions_c]
+        key: [heat, crowd, economy, jobs, rides, patra, radar, echoes, moves, speed, playtest, sound, missions, text, hud, profile, mapflow, talk, look, encounters, session, opening, thermal, medals, endings, hudmode, roamqa, tales, curio, assist, roamfix, download, endcards, guide, kirti, witness, realplay, approach, mystery, padpatra, realplay3, progress, missions_a, pose, blank, acting, comings, cast, saves, sides, world, multi, missions_b, missions_c, combat]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
       - name: The tested page (artifact preview-site of this run)
