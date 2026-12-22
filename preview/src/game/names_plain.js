@@ -111,4 +111,12 @@ export const NAMES_PLAIN = {
   npc_x_tale_priest: { en: 'Priest', hi: 'पुरोहित' },
   npc_x_tale_revati_wife: { en: 'Revati', hi: 'रेवती' },
   npc_x_tale_vasuka_groom: { en: 'Vasuka', hi: 'वासुक' },
+  // the town's own people (townsfolk.js), when one of them speaks the news
+  town_vendor_champa: { en: 'Champa', hi: 'चम्पा' },
+  town_water_ganga: { en: 'Ganga', hi: 'गंगा' },
+  town_chowki_veeru: { en: 'Vira', hi: 'वीर' },
+  town_smith_bhola: { en: 'Bhola', hi: 'भोला' },
+  town_cowherd_gopu: { en: 'Gopu', hi: 'गोपू' },
+  town_priest_haridas: { en: 'Agnidatta', hi: 'अग्निदत्त' },
+  town_sweeper_kamla: { en: 'Kamla', hi: 'कमला' },
 };
