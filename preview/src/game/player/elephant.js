@@ -164,7 +164,7 @@ export class Elephants {
   leave(at = null) {
     const h = this.h, m = h.mount, E = this.E; if (!this.on) return;
     const L = at ? { p: at } : this.landing(), p = L ? L.p : h.freeSpot(this.step(V(), 1, 0.5, 2.2), 8, 0.5);
-    this.on = false; this.climb = null; this.sw = null; this.wantOff = false; m.riding = false; m.gait = 0; m.horse = this.stash; this.stash = null; E.x.state = 'left'; E.x.speed = 0; E.left = true; E.leftT = 0; E.R.stop();
+    this.on = false; this.climb = null; this.sw = null; this.lastPos = null; this.wantOff = false; m.riding = false; m.gait = 0; m.horse = this.stash; this.stash = null; E.x.state = 'left'; E.x.speed = 0; E.left = true; E.leftT = 0; E.R.stop();
     h.state.pos.copy(p); h.state.speed = 0; h.sound('land'); this.log.push('down');
   }
 
@@ -172,6 +172,8 @@ export class Elephants {
   drive(dt, steer) {
     const h = this.h, s = h.state, m = h.mount, E = this.E, R = E.R, x = E.x; this.driven = true;
     const inp = h.input;
+    // somebody else moved the hero (a journey, a scene, a saved game): he is there, the elephant is not
+    if (this.lastPos && !this.climb && flat(s.pos, this.lastPos) > 6) { this.log.push('taken away'); this.leave(s.pos.clone()); return; }
     if (this.climb) this.climbing(dt);
     else {
       if (inp.pressed('t:ele_trumpet') || inp.pressed('t:ele_calm') || inp.pressed('k:Space') || inp.pressed('p:2') || inp.pressed('k:KeyT')) { if (this.uneasy()) this.calm(); else this.trumpet(); }
@@ -190,7 +192,7 @@ export class Elephants {
     this.moveBody(dt, R, x, was, free && (steer.dir || steer.turn || steer.hold));
     m.gait = R.gait; x.stamina = R.stamina; x.speed = Math.max(0, x.v);
     s.yaw = x.yaw; s.speed = x.speed; s.pos.copy(x.pos);
-    if (this.climb) this.climbPos(s.pos, true);
+    if (this.climb) this.climbPos(s.pos, true); (this.lastPos = this.lastPos || V()).copy(s.pos);
     this.swing(dt); this.pushPeople(dt); this.heard(R.events()); this.show(dt);
   }
   // he goes where his feet can: walls, trunks, deep water and banks stop him; stuck, he steps back
@@ -516,6 +518,7 @@ export class Elephants {
   }
   shift(d) {
     const E = this.E; if (E) { E.x.pos.add(d); E.home.pos.add(d); E.B.o.position.add(d); if (E.y !== undefined) E.y += d.y; }
+    if (this.lastPos) this.lastPos.add(d);
     if (this.climb) { if (this.climb.from) this.climb.from.add(d); if (this.climb.to) this.climb.to.add(d); }
     for (const T of this.tosses) { T.from.add(d); T.to.add(d); } for (const q of this.testFires || []) q.add(d);
   }
