@@ -425,6 +425,10 @@
           "hour": 17
         },
         {
+          "do": "set_weather",
+          "value": "clear_no_moon"
+        },
+        {
           "do": "spawn_prop",
           "id": "obj_dancing_girls",
           "model": "girls_group_x6",

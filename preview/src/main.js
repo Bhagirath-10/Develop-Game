@@ -224,7 +224,7 @@ const day = new DayClock({ looks, times: TIMES, hour: () => (game ? game.hour : 
   timeIdx = i; setDull(1 - 0.84 * (t.night || 0)); const lit = Math.sin(THREE.MathUtils.degToRad(t.el));
   if (ground) ground.setDustColour(new THREE.Color(0.62, 0.52, 0.4).multiply(looks.sunColor).multiplyScalar(t.night ? (0.5 + 0.5 * t.lit) * (1 - 0.72 * t.night) : 0.5 + 0.5 * lit));
 } });
-const setTime = (i) => day.name(i), setHour = (h) => day.set(h);
+const setTime = (i) => day.name(i), setHour = (h) => day.set(h), setMoon = (on) => day.setMoon(on);
 
 // ---------------------------------------------------------------- loading
 const loadText = document.getElementById('loadtext'), loadBar = document.getElementById('loadbar');
@@ -254,7 +254,7 @@ const ui = createUi({
   world: () => world, manifest: () => manifest, game: () => game, gameApi: () => api.game,
   setView: (v) => setView(v), setQuality, setQualityMode, quality: () => api.quality(),
   heroPad: () => !!ctl, heroBack: () => !!(ctl && ctl.back()) || !!(game && game.jobs && game.jobs.back()) || !!(game && game.encounters && game.encounters.back()) || !!(game && game.tales && (game.tales.back() || game.jobpost.back())),     // the hero's gamepad buttons and Esc (src/game/player/hero.js)
-  timeName: () => TIMES[timeIdx].name, setTimeName: (n) => { const i = TIMES.findIndex((t) => t.name === n); if (i >= 0) setTime(i); },
+  timeName: () => TIMES[timeIdx].name, setMoon, setTimeName: (n) => { const i = TIMES.findIndex((t) => t.name === n); if (i >= 0) setTime(i); },
   placeKm: (x, y, z, deg) => placeKm(x, y, z, deg),
   // play waits for the streamed rest (under the loading screen); the performance readout (Settings)
   whenLoaded: () => loaded, showPerf: (on) => perfOverlay.show(on),
@@ -354,7 +354,7 @@ async function boot() {
   const early = STREAM ? warmer.warm(scene, warmPause) : null;
   if (GAME) {
     progress(0.95, loadW('story'));
-    game = await startGame({ world, scene, camera, renderer, state, manifest, hero, freeSpot, loadCharacter, base: BASE, params: P, canvas, setTime, setHour, TIMES, looks,
+    game = await startGame({ world, scene, camera, renderer, state, manifest, hero, freeSpot, loadCharacter, base: BASE, params: P, canvas, setTime, setHour, setMoon, TIMES, looks,
       walkers: () => npcs, prepareCharacter, bodiesKept, bodyHere: (id) => content.bodyHere(id, manifest, BASE), wallAhead, treeAt, labels,      // the hero's own collision (tile colliders, tree trunks), reused for the mission's people
       // the one place that moves a mission person's body (people.js may change how characters are animated)
       animate: (rig, phase, amount, breath) => pose(rig, phase, amount, breath) });
@@ -1065,7 +1065,7 @@ Object.assign(api, {
   qualityMode: (m) => setQualityMode(m),
   look,
   three: { scene, camera, renderer, look: looks, dynres },
-  setTime, setHour,
+  setTime, setHour, setMoon,
   // the time of day as it is shown now (test_night.mjs)
   light: () => ({ ...day.state(), field: lamps && lamps.state() }),
   state: () => {

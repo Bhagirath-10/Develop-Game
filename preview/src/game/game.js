@@ -156,7 +156,7 @@ class Game {
       bus: this.bus, flags: this.flags, progress: this.progress, hud: this.hud, missionLog: new MissionLog(),
       lookup: (key, t) => (this.hud.lang === 'hi' ? HI[key] ?? t.hi ?? null : null),
       log: (m) => { this.log.push(m); if (this.log.length > 200) this.log.shift(); },
-      clock: { get hour() { return game.hour; }, setHour: (h) => this.setHour(h) },
+      clock: { get hour() { return game.hour; }, setHour: (h) => this.setHour(h), setMoon: (on) => this.setMoon(on) },
       inventory: {
         count: (i) => this.items.get(i) || 0,
         give: (i, n = 1) => { this.items.set(i, (this.items.get(i) || 0) + n); this.onItems(); },
@@ -717,6 +717,7 @@ class Game {
     return true;
   }
   choose(id) { if (this.choice) this.bus.emit('PlayerChoseOption', { conversation: this.choice.conversation, choiceId: id }); }
+  setMoon(on) { if (this.c.setMoon) this.c.setMoon(on); }        // tonight's moon, or none (the missions' weather clear_no_moon)
   setHour(h) {
     this.hour = h;
     this.c.setHour(h);          // the light of the hour (main.js, src/render/night.js)

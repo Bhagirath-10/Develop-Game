@@ -478,7 +478,7 @@ export class Look {
     const sc = new THREE.Color(t.sun[0], t.sun[1], t.sun[2]);
     this.sunColor = sc;
     this.sun.color.copy(sc); this.sun.intensity = t.sunI;
-    for (const l of [this.sun, ...(this.csm ? this.csm.lights : [])]) l.shadow.intensity = 1 - 0.35 * t.night;        // (the moon's shadows are soft: what stands in them is still seen)
+    for (const l of [this.sun, ...(this.csm ? this.csm.lights : [])]) l.shadow.intensity = t.shade;        // (the moon's shadows are soft: what stands in them is still seen)
     if (this.csm) {
       this.csm.lightDirection.copy(this.sunDir).negate();
       for (const l of this.csm.lights) { l.color.copy(sc); l.intensity = t.sunI; }

@@ -71,14 +71,14 @@ export class LampField {
     const Q = (k) => [-1, -1, k, 1, -1, k, 1, 1, k, -1, 1, k];           // z: 0 the flame, 1 the stand under it
     const q = new THREE.InstancedBufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute([...Q(1), ...Q(0)], 3)); q.setIndex([0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7]);
     this.fa = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 4), 4); this.fb = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 4), 4); this.fa.setUsage(THREE.DynamicDrawUsage); this.fb.setUsage(THREE.DynamicDrawUsage);
-    q.setAttribute('at', this.fa); q.setAttribute('kind', this.fb); q.instanceCount = 0;           // at: x, y, z, how bright; kind: flame size, glow size, phase, the stand's height (0: none)
+    q.setAttribute('at', this.fa); q.setAttribute('kind', this.fb); q.instanceCount = 0;           // at: x, y, z, how bright; kind: flame size, glow size, phase, the stand's height; without a stand minus the flame's height over the ground
     const m = new THREE.ShaderMaterial({
       // (the fire adds its light to the picture, alpha 0; the stand covers it, alpha 1)
       transparent: true, depthWrite: false, blending: THREE.NormalBlending, premultipliedAlpha: true, fog: false, uniforms: { time: { value: 0 }, level: { value: 0 }, ...phoneUniforms() },
       vertexShader: /* glsl */ `
-        uniform float time; attribute vec4 at; attribute vec4 kind; varying vec2 vQ; varying vec4 vK; varying float vT; varying vec2 vS;
+        uniform float time; attribute vec4 at; attribute vec4 kind; varying vec2 vQ; varying vec4 vK; varying float vT; varying vec2 vS; varying float vG;
         void main() {
-          vec4 mv = viewMatrix * vec4(at.xyz, 1.0); float d = length(mv.xyz); vS = vec2(0.0); vT = time * 6.0 + kind.z;
+          vec4 mv = viewMatrix * vec4(at.xyz, 1.0); float d = length(mv.xyz); vS = vec2(0.0); vT = time * 6.0 + kind.z; vG = 1.0;
           if (position.z > 0.5) {
             float H = kind.w, W = H > 1.5 ? 0.27 : 0.17, a = 1.0 - smoothstep(${(STAND * 0.8).toFixed(1)}, ${STAND.toFixed(1)}, d);
             if (H <= 0.0 || a <= 0.0) { gl_Position = vec4(0.0, 0.0, 2.0, 1.0); vQ = vec2(0.0); vK = vec4(0.0, 1.0, 0.0, 1.0); return; }
@@ -90,10 +90,12 @@ export class LampField {
           float s = max(kind.y * (0.93 + 0.07 * fl), d * 0.012);
           mv.xyz *= 1.0 - min(0.55, d * 0.4) / max(d, 0.01);           // (a little towards the eye: the wall behind does not cut the glow)
           mv.xy += position.xy * s; vQ = position.xy * s; vK = vec4(kind.x, s, at.w * smoothstep(${SEEN.toFixed(1)}, ${(SEEN * 0.7).toFixed(1)}, d), fl);
+          // how high over the ground, in heights of the flame: the glow has faded away where the picture of it meets the ground
+          float H = max(abs(kind.w), 0.12); vG = 1.0 + dot(mv.xyz - (viewMatrix * vec4(at.xyz, 1.0)).xyz, (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz) / H;
           gl_Position = projectionMatrix * mv;
         }`,
       fragmentShader: /* glsl */ `
-        uniform float level; varying vec2 vQ; varying vec4 vK; varying float vT; varying vec2 vS;
+        uniform float level; varying vec2 vQ; varying vec4 vK; varying float vT; varying vec2 vS; varying float vG;
         ${PH_SHADER}
         void main() {
           if (vS.x > 0.0) {
@@ -106,7 +108,7 @@ export class LampField {
             gl_FragColor = vec4(col * a, a);
           } else {
             float r = length(vQ) / vK.y; if (r >= 1.0) discard;
-            float g = 1.0 - r; vec3 c = vec3(1.0, 0.46, 0.14) * (0.16 * g * g + 0.42 * pow(g, 7.0));
+            float g = 1.0 - r; vec3 c = vec3(1.0, 0.46, 0.14) * (0.16 * g * g + 0.42 * pow(g, 7.0)) * smoothstep(0.0, 0.95, vG);
             // the tongue: wide at the foot, drawn out to a point that leans in the air
             if (vK.x > 0.0) { vec2 p = vQ / vK.x; p.y = p.y / vK.w + 0.35; p.x += 0.10 * sin(vT) * max(p.y, 0.0);
               float w = 0.34 * sqrt(max(p.y + 0.28, 0.0)) * (1.0 - smoothstep(0.0, 1.25, p.y)); float e = 1.0 - smoothstep(w * 0.45, w, abs(p.x));
@@ -144,6 +146,7 @@ export class LampField {
     for (const it of (pl.lay && pl.lay.items) || []) {
       const ox = Math.sin(it.rot || 0), oy = -Math.cos(it.rot || 0), side = 0.24 * it.w;
       if (/^(flat|thatch|tall|round|leaf|tent|tentR)$/.test(it.k)) { if (hash(it.x, it.y + 5) < 0.6) put('door', it.x + ox * (it.d / 2 + 0.45) - oy * side, it.y + oy * (it.d / 2 + 0.45) + ox * side); } else if (it.k === 'fire' || it.k === 'altar') put('fire', it.x, it.y); else if (it.k === 'stall') put('stall', it.x + ox * 1.8, it.y + oy * 1.8);
+      else if (it.k === 'gatehouse') for (const v of [-1, 1]) for (const u of [-1, 1]) { const a = u * (it.w / 2 - 5), b = v * (it.d / 2 + 2.5); put('gate', it.x - oy * a + ox * b, it.y + ox * a + oy * b); }
     }
     return { cells, n, id: s.id };
   }
@@ -167,6 +170,11 @@ export class LampField {
     s.gy = g; if (!KIND[s.kind].stand) return;
     const over = (x, z) => { v.set(x, 0, z); const t = W.heightAt(v, true); return t !== null && t - g > 0.4; };
     if (over(n.x, n.z)) { s.ok = false; for (const [dx, dz] of [[0.7, 0], [-0.7, 0], [0, 0.7], [0, -0.7], [1.4, 0], [-1.4, 0], [0, 1.4], [0, -1.4]]) if (!over(n.x + dx, n.z + dz)) { s.x += dx; s.y -= dz; n.x += dx; n.z += dz; s.ok = true; break; } }
+  }
+  // how high a flame of the scene is over the ground (looked up again when it has moved)
+  over(c, x, y, z) {
+    const g = c.o.userData; if (!g.lampG || Math.hypot(g.lampG.x - x, g.lampG.z - z) > 1.5) g.lampG = { x, z, y: this.world().heightAt(_v.set(x, y, z), false) };
+    return g.lampG.y === null || g.lampG.y === undefined ? 1.2 : THREE.MathUtils.clamp(y - g.lampG.y, 0.12, 3);
   }
   // the flames of people and things (burning.js) that are in the scene now
   scan() { this.live = burning(this.scene).map((x) => ({ o: x.o, k: KIND[x.kind] })); }
@@ -217,11 +225,11 @@ export class LampField {
       if (!c.o.parent) continue; let on = true; for (let q = c.o; q; q = q.parent) if (!q.visible) { on = false; break; } if (!on) continue;
       const m = c.o.matrixWorld.elements, x = m[12], y = m[13], z = m[14], d = Math.hypot(x - p.x, z - p.z); if (d > 90) continue; any++;
       if (now && d < SPAN / 2) this.add([this.I, this.X, this.Z, this.H], x, y + 0.2, z, c.k.r, c.k.p);
-      if (c.k.g && k < MAX) { const i = k++ * 4; a[i] = x; a[i + 1] = y; a[i + 2] = z; a[i + 3] = 1; b[i] = 0; b[i + 1] = c.k.g; b[i + 2] = c.o.id % 40; b[i + 3] = 0; }
+      if (c.k.g && k < MAX) { const i = k++ * 4; a[i] = x; a[i + 1] = y; a[i + 2] = z; a[i + 3] = 1; b[i] = 0; b[i + 1] = c.k.g; b[i + 2] = c.o.id % 40; b[i + 3] = -this.over(c, x, y, z); }
     }
     if (now && (paint || any || this.hadAny)) { this.encode([this.I, this.X, this.Z, this.H]); this.hadAny = any > 0; }
     if (paint || k || this.hadK) {
-      for (const x of this.near) { if (k >= MAX) break; if (!this.burns(x.s, level, late)) continue; const K = KIND[x.s.kind], i = k++ * 4; a[i] = x.x; a[i + 1] = x.s.gy + K.y; a[i + 2] = x.z; a[i + 3] = 1; b[i] = K.f; b[i + 1] = K.g; b[i + 2] = x.s.ph; b[i + 3] = K.stand ? K.y - 0.04 : 0; }
+      for (const x of this.near) { if (k >= MAX) break; if (!this.burns(x.s, level, late)) continue; const K = KIND[x.s.kind], i = k++ * 4; a[i] = x.x; a[i + 1] = x.s.gy + K.y; a[i + 2] = x.z; a[i + 3] = 1; b[i] = K.f; b[i + 1] = K.g; b[i + 2] = x.s.ph; b[i + 3] = K.stand ? K.y - 0.04 : -K.y; }
       this.flames.geometry.instanceCount = k; this.fa.needsUpdate = this.fb.needsUpdate = true; this.hadK = any > 0;
     }
     this.flames.visible = this.flames.geometry.instanceCount > 0; this.counts.lamps = k || this.flames.geometry.instanceCount; this.counts.live = any;

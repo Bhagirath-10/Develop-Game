@@ -22,7 +22,7 @@ const HUD = process.env.NIGHT_HUD !== '0';
 const report = { q: Q, checks: [], errors: [], numbers: {} }; let failed = false;
 const check = (what, ok, detail) => { report.checks.push({ name: what, ok: !!ok, detail }); if (!ok) failed = true; console.log(`${ok ? 'PASS' : 'FAIL'} ${what}${detail !== undefined ? ' ' + JSON.stringify(detail).slice(0, 600) : ''}`); };
 // places (km) and the way the camera looks (0 north, 90 east)
-const AT = { market: [8.9975, 9.26, 0], street: [9.0, 9.345, 180], lane: [8.836, 9.33, 0], gate: [8.9692, 9.846, 0], gateout: [8.9692, 9.93, 180], village: [8.4905, 10.262, 0], open: [6.86, 7.95, 200], river: [9.688, 9.84, 60], school: [8.68, 9.28, 0], forest: [9.51, 10.05, 0], ...JSON.parse(process.env.NIGHT_PLACES || '{}') };
+const AT = { market: [8.9975, 9.26, 0], street: [9.0, 9.345, 180], lane: [8.836, 9.33, 0], gate: [8.9692, 9.846, 0], gateout: [8.9692, 9.93, 180], village: [8.4905, 10.262, 0], town: [7.3, 9.555, 0], towngate: [7.3, 9.345, 0], camp: [8.5985, 11.878, 0], bigcity: [5.5, 6.84, 0], open: [6.86, 7.95, 200], river: [9.688, 9.84, 60], school: [8.68, 9.28, 0], forest: [9.51, 10.05, 0], ...JSON.parse(process.env.NIGHT_PLACES || '{}') };
 const ALL = (process.env.NIGHT_AT || 'market,lane,gate,village,open,river,forest').split(',');
 const server = await serve(Number(process.env.PORT || 0)); const port = server.address().port;
 const browser = await playwright.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
@@ -42,7 +42,11 @@ async function open(extra = '') {
   return ctx;
 }
 const hour = (h) => E((x) => { const g = window.__preview.game; if (g.campaign && g.campaign() && g.campaign().setHour) g.campaign().setHour(x); else g._game.setHour(x); }, h);
-const go = async ([x, y, deg]) => { await E(([a, b, d]) => { window.__preview.placeKm(a, b, null, d); window.__preview.face(d); }, [x, y, deg]); await frames(8); };
+const go = async ([x, y, deg]) => {
+  await E(([a, b, d]) => { window.__preview.placeKm(a, b, null, d); window.__preview.face(d); }, [x, y, deg]); await frames(8);
+  // off the built tiles: the land's towns are made a few pieces at a time
+  if (![[8, 9], [8, 10], [9, 9], [9, 10]].some(([i, j]) => Math.floor(x) === i && Math.floor(y) === j)) { for (let i = 0; i < 6; i++) { await page.waitForTimeout(1500); await frames(4); } await E(([a, b, d]) => { window.__preview.placeKm(a, b, null, d); window.__preview.face(d); }, [x, y, deg]); await frames(8); }
+};
 const hide = (on) => E((v) => { let s = document.getElementById('nohud'); if (!s) { s = document.createElement('style'); s.id = 'nohud'; document.head.appendChild(s); } s.textContent = v ? 'body > *:not(#view) { visibility: hidden !important; } #view, #view * { visibility: visible !important; }' : ''; }, on);
 // where in the picture the hero is, and the ground 15 m before him
 const marks = () => E(() => {
