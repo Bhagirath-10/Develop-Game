@@ -20,6 +20,7 @@ import { NAMES, ORGS } from './text.js';
 import { JW } from './activities_words.js';
 import { loadHorse, makeHorse, animateHorse } from './player/mount.js';
 import { MOVES, applyPose, skipped } from './player/body.js';
+import { saddleOf, sitOn, wearRiding, swayRiding } from './player/riding.js';
 import { inTopBand } from '../ui/labelzone.js';
 import { ActivityTwists } from './activities_twists.js';
 
@@ -533,12 +534,12 @@ export class Activities {
     if (x) {
       x.yaw += Math.atan2(Math.sin(yaw - x.yaw), Math.cos(yaw - x.yaw)) * Math.min(1, dt * 4);
       x.H.o.position.copy(p); x.H.o.rotation.y = x.yaw; animateHorse(x.H, speed, dt);
-      // the rider in the saddle (the hero's own seat, mount.js seat())
-      const rig = n.rig; const hh = rig ? rig.height : 1.75;
-      n.pos.copy(p).add(V(0, x.H.height * 0.6 - hh * 0.53, 0)).addScaledVector(V(Math.sin(x.yaw), 0, Math.cos(x.yaw)), -0.12);
+      // the rider in the saddle (player/riding.js)
+      const rig = n.rig, sd = rig && saddleOf(x.H.o);
+      if (sd) g.root.worldToLocal(sitOn(n.pos, sd, rig, speed)); else n.pos.copy(p).add(V(0, 0.4, 0));
       n.yaw = x.yaw; n.faceTarget = n.pos.clone().add(V(Math.sin(x.yaw) * 10, 0, Math.cos(x.yaw) * 10));
       n.obj.position.copy(n.pos); n.obj.rotation.y = n.yaw;
-      if (rig && !skipped(rig)) applyPose(rig, n.obj, MOVES.ride);
+      if (rig && !skipped(rig)) { wearRiding(rig, sd, MOVES.ride.legs); applyPose(rig, n.obj, MOVES.ride); swayRiding(rig, speed, performance.now() / 1000); }
     } else { n.pos.copy(p); n.obj.position.copy(p); }
   }
   clearHorse() { if (this.horse) { this.g.root.remove(this.horse.H.o); this.horse = null; } }
