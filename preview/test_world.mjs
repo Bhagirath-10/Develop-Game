@@ -201,10 +201,14 @@ async function run(name, opts, query) {
     const pix = (box) => E((b) => {
       const cv = document.querySelector('.map-canvas'); const r = cv.width / cv.clientWidth; const d = cv.getContext('2d').getImageData(Math.round(b[0] * r), Math.round(b[1] * r), Math.round(b[2] * r), Math.round(b[3] * r)).data;
       let n = 0, s1 = 0, s2 = 0, blue = 0, dark = 0, gold = 0, light = 0;
-      for (let i = 0; i < d.length; i += 16) { const R = d[i], G = d[i + 1], B = d[i + 2]; n++; const m = (R + G + B) / 3; s1 += m; s2 += m * m; if (B > R + 12 && B > 90) blue++; if (m < 60) dark++; if (R > 200 && G > 150 && B < 110) gold++; if (R > 220 && G > 205 && B > 150) light++; }
+      for (let i = 0; i < d.length; i += 16) { const R = d[i], G = d[i + 1], B = d[i + 2]; n++; const m = (R + G + B) / 3; s1 += m; s2 += m * m; if (B > R + 12 && B > 90) blue++; if (m < 60) dark++; if (Math.abs(R - 242) < 30 && Math.abs(G - 193) < 30 && Math.abs(B - 78) < 30) gold++; if (R > 220 && G > 205 && B > 150) light++; }
       const mean = s1 / n; return { n, mean: Math.round(mean), sd: Math.round(Math.sqrt(Math.max(0, s2 / n - mean * mean))), blue, dark, gold, light };
     }, box);
     const vw = await E(() => ({ w: document.querySelector('.map-canvas').clientWidth, h: document.querySelector('.map-canvas').clientHeight }));
+    await page.waitForTimeout(1200);
+    const gold0 = await pix([0, 0, vw.w, vw.h]);
+    check('the pause map draws the gold GPS line (as it opens)', gold0.gold > 60, gold0);
+    await shot('map_open', 'the pause map as it opens: the GPS line to Kampilya');
     // Bharata, zoomed right out
     await L((land, h) => land.mapView(17, -28, h / 150), vw.h); await tick(2);
     const bh = await pix([0, 0, vw.w, vw.h]);
