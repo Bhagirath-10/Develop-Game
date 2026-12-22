@@ -100,7 +100,7 @@
       "id": "the_key",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_npc", "id": "key_steward", "npc": "npc_x_hall_steward", "model": "steward", "location": "loc_sabha_hall_side_door" },
+        { "do": "spawn_npc", "id": "key_steward", "npc": "npc_x_hall_steward", "model": "steward", "location": "loc_maids_hall" },
         { "do": "set_npc_task", "id": "key_steward", "task": "stand_guard" }
       ],
       "objectives": [
@@ -109,10 +109,10 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch10_the_eve_of_the_game.o.take_key",
-            "en": "Steal the gallery key by the side door, unseen.",
-            "hi": "बगल के द्वार से दीर्घा की चाबी चुराओ, छिपकर।"
+            "en": "Steal the gallery key in the maids' hall, unseen.",
+            "hi": "दासियों के कक्ष से दीर्घा की चाबी चुराओ, छिपकर।"
           },
-          "location": "loc_sabha_hall_side_door",
+          "location": "loc_maids_hall",
           "radius_m": 3,
           "params": { "watchers": ["key_steward"], "detect_meter_s": 1.8, "seen_flag": "ch10.vasanti_key_seen", "half_seen_flag": "ch10.vasanti_key_half" }
         }
