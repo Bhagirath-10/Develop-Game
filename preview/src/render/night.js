@@ -15,10 +15,10 @@ import * as THREE from 'three';
 //   cloud: the clouds' brightness; night: how much of the sky is the night's; top, low: the night sky overhead and at the
 //   horizon; band: the last or first light at the horizon where the sun is; moon: the moon's disc; lamps: how much burns
 export const NIGHT = {
-  name: 'night', el: 33, az: 138, exposure: 1.1, sunEl: -14, sunAz: 290,
+  name: 'night', el: 33, az: 138, exposure: 1.18, sunEl: -14, sunAz: 290,
   sun: [0.38, 0.59, 1.0], sunI: 1.75, env: 0.95, turbidity: 2, rayleigh: 1, mie: 0.004, mieG: 0.8,
   fog: [0.040, 0.082, 0.165], fogD: 0.0011, glow: 0.035, skyHaze: 0.75, motes: 0.05,
-  lit: 0.25, bounce: 0.2, cloud: 0.11, night: 1, top: [0.016, 0.042, 0.125], low: [0.055, 0.115, 0.235], band: [0, 0, 0], moon: 1, lamps: 1,
+  lit: 0.25, bounce: 0.2, cloud: 0.11, night: 1, top: [0.016, 0.042, 0.125], low: [0.047, 0.100, 0.208], band: [0, 0, 0], moon: 1, lamps: 1,
   grade: { sat: 0.98, vib: 0.1, contrast: 1.05, warm: [0.022, 0.008, -0.018], cool: [-0.012, 0.004, 0.034], gain: [0.98, 1.0, 1.06] },
 };
 // the sun on the horizon, red; the first lamps

@@ -22,7 +22,7 @@ const HUD = process.env.NIGHT_HUD !== '0';
 const report = { q: Q, checks: [], errors: [], numbers: {} }; let failed = false;
 const check = (what, ok, detail) => { report.checks.push({ name: what, ok: !!ok, detail }); if (!ok) failed = true; console.log(`${ok ? 'PASS' : 'FAIL'} ${what}${detail !== undefined ? ' ' + JSON.stringify(detail).slice(0, 600) : ''}`); };
 // places (km) and the way the camera looks (0 north, 90 east)
-const AT = { market: [8.9975, 9.26, 0], street: [9.0, 9.345, 180], lane: [8.836, 9.33, 0], gate: [8.9692, 9.846, 0], gateout: [8.9692, 9.93, 180], village: [8.4905, 10.262, 0], open: [6.86, 7.95, 200], river: [9.72, 9.42, 90], school: [8.68, 9.28, 0], forest: [8.35, 9.62, 300], ...JSON.parse(process.env.NIGHT_PLACES || '{}') };
+const AT = { market: [8.9975, 9.26, 0], street: [9.0, 9.345, 180], lane: [8.836, 9.33, 0], gate: [8.9692, 9.846, 0], gateout: [8.9692, 9.93, 180], village: [8.4905, 10.262, 0], open: [6.86, 7.95, 200], river: [9.688, 9.84, 60], school: [8.68, 9.28, 0], forest: [9.51, 10.05, 0], ...JSON.parse(process.env.NIGHT_PLACES || '{}') };
 const ALL = (process.env.NIGHT_AT || 'market,lane,gate,village,open,river,forest').split(',');
 const server = await serve(Number(process.env.PORT || 0)); const port = server.address().port;
 const browser = await playwright.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });

@@ -35,7 +35,7 @@ if ( lampH.y > 0.0 ) {
   vec3 lpN = ( vec4( normal, 0.0 ) * viewMatrix ).xyz;
   // what stands (people, foes, animals, trunks) a little out of the dark, brightest at its edge: the ground gets none
   float lpS = length( vViewPosition ), lpE = 1.0 - clamp( dot( normal, vViewPosition ) / max( lpS, 0.01 ), 0.0, 1.0 );
-  reflectedLight.directDiffuse += ( diffuseColor.rgb * 0.8 + 0.022 ) * vec3( 0.52, 0.72, 1.0 ) * ( lampH.y * ( 1.0 - abs( lpN.y ) ) * ( 0.42 + 1.5 * lpE * lpE * lpE ) * ( 1.0 - 0.8 * smoothstep( 12.0, 45.0, lpS ) ) );
+  reflectedLight.directDiffuse += ( mix( vec3( dot( diffuseColor.rgb, vec3( 0.3, 0.6, 0.1 ) ) ), diffuseColor.rgb, 0.5 ) * 0.8 + 0.022 ) * vec3( 0.52, 0.72, 1.0 ) * ( lampH.y * ( 1.0 - abs( lpN.y ) ) * ( 0.42 + 1.5 * lpE * lpE * lpE ) * ( 1.0 - 0.8 * smoothstep( 12.0, 45.0, lpS ) ) );
   vec3 lpW = ( vec4( - vViewPosition, 0.0 ) * viewMatrix ).xyz + cameraPosition;
   vec4 lpT = texture2D( lampPic, ( lpW.xz - lampAt.xy ) * lampAt.z + 0.5 );
   if ( lpT.b > 0.012 ) {
@@ -113,6 +113,7 @@ export class LampField {
     const free = (x, y, d) => { const i = Math.floor(x / CELL), j = Math.floor(y / CELL); for (let a = i - 1; a <= i + 1; a++) for (let b = j - 1; b <= j + 1; b++) for (const s of cells.get(a + ',' + b) || []) if (Math.hypot(s.x - x, s.y - y) < d) return false; return true; };
     const put = (kind, x, y, z, gap) => { if (gap && !free(x, y, gap)) return; const k = Math.floor(x / CELL) + ',' + Math.floor(y / CELL), h = hash(x, y), s = { x, y, z, kind, on: h * 0.7, late: kind === 'gate' || kind === 'shrine' || kind === 'fire' || h < 0.5, ph: h * 40 }; let c = cells.get(k); if (!c) cells.set(k, (c = [])); c.push(s); all.push(s); };
     for (const b of pl.buildings || []) if (b.kind === 'gate' && b.pos) { const c = Math.cos(b.rot || 0), s = Math.sin(b.rot || 0); for (const v of [-9.5, 6.5]) for (const u of [-1, 1]) put('gate', b.pos[0] + u * 4.3 * c - v * s, b.pos[1] + u * 4.3 * s + v * c, null); }
+      else if (b.kind === 'hut' && b.pos) put('door', b.pos[0] + 3 * Math.sin(b.rot || 0) + 0.9 * Math.cos(b.rot || 0), b.pos[1] - 3 * Math.cos(b.rot || 0) + 0.9 * Math.sin(b.rot || 0), b.z ?? null);
       else if (b.kind === 'palace' && b.pos) for (let i = 0; i < 8; i++) put('gate', b.pos[0] - 28 + i * 8, b.pos[1] - 34, null);
     const L = pl.life || [], near = (l, a, b) => { const s = Math.sin(l.rot || 0), c = Math.cos(l.rot || 0); return [l.pos[0] + a * c - b * s, l.pos[1] + a * s + b * c]; };
     for (const l of L) if (l.type === 'prop') {
