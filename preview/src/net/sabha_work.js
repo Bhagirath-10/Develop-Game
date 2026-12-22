@@ -21,11 +21,11 @@ const TILT = 0.17;                  // the cart leans on the side of the wheel t
 const puff = lazy(() => { const cv = document.createElement('canvas'); cv.width = cv.height = 64; const g = cv.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.5, 'rgba(255,255,255,0.45)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(cv); });
 // a fire at the foot of the thatch: seven tongues and three clouds of smoke
 class Fire {
-  constructor(at) {
+  constructor(at, phone) {             // (over the bright sky of the finer tiers the fire has to be brighter to be seen, and drawn after the sky)
     this.at = at; this.t = 0; this.list = [];
     for (let i = 0; i < 10; i++) {
       const smoke = i > 6, m = new THREE.SpriteMaterial({ map: puff(), color: smoke ? 0x4c453f : i % 2 ? 0xff7a18 : 0xffb43a, transparent: true, depthWrite: false, opacity: 0, blending: smoke ? THREE.NormalBlending : THREE.AdditiveBlending, fog: smoke });
-      const s = new THREE.Sprite(m); s.userData = { smoke, p: (i * 0.37) % 1, a: i * 2.4 }; at.add(s); this.list.push(s);
+      if (!smoke && !phone) m.color.multiplyScalar(3); const s = new THREE.Sprite(m); s.renderOrder = smoke ? 4 : 5; s.userData = { smoke, p: (i * 0.37) % 1, a: i * 2.4 }; at.add(s); this.list.push(s);
     }
   }
   step(dt) {
@@ -53,7 +53,7 @@ class Job {
     this.W = W; this.id = j.id; this.kind = j.kind; this.obj = new THREE.Group(); this.obj.name = 'sabha_job_' + j.kind; W.group.add(this.obj); this.t = 0; this.look = 0; this.y = null;
     this.tag = el('sb-job', W.S.hudLayer); this.word = el('sb-job-w', this.tag); this.bar = el('', el('sb-job-b', this.tag)); this.tag.style.visibility = 'hidden';
     const P = W.P;
-    if (j.kind === 'fire') this.fire = new Fire(this.obj);
+    if (j.kind === 'fire') this.fire = new Fire(this.obj, P.phone);
     if (j.kind === 'well') { prop(P, 'well', this.obj); const pot = new THREE.Group(); pot.position.set(1.9, 0, 1.3); prop(P, 'water_pot', pot); this.obj.add(pot); }
     if (j.kind === 'free') this.man(P);
   }
