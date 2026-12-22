@@ -362,7 +362,7 @@ export async function loadCharacter(url, colours) {
   relaxForearms(root, bones);    // 3. then let the forearms hang naturally; the bracers go with them
   const box = new THREE.Box3().setFromObject(root);
   const rig = { root, bones, height: bodyHeight(root, bones, box), footY: box.min.y, rest: {} };
-  for (const n of ['DEF-thigh.L', 'DEF-thigh.R', 'DEF-shin.L', 'DEF-shin.R', 'DEF-upper_arm.L', 'DEF-upper_arm.R', 'DEF-forearm.L', 'DEF-forearm.R', 'DEF-spine.003', 'DEF-foot.L', 'DEF-foot.R']) {
+  for (const n of ['DEF-thigh.L', 'DEF-thigh.R', 'DEF-shin.L', 'DEF-shin.R', 'DEF-upper_arm.L', 'DEF-upper_arm.R', 'DEF-forearm.L', 'DEF-forearm.R', ...BACK, 'DEF-spine.003', 'DEF-foot.L', 'DEF-foot.R']) {
     if (bones[n]) rig.rest[n] = bones[n].quaternion.clone();
   }
   contactShadow(rig);
@@ -467,6 +467,10 @@ export function stepPhase(rig, phase) {
 }
 
 // Fallback walk cycle: phase in radians, amount 0 (standing) .. 1 (walking) .. 1.6 (running).
+// The two lower back bones are not swung here, but a pose laid over the body (player/body.js applyPose: fear, a flinch,
+// a guard) bends them a little more each frame from where they are: they are put back first, or a man without clips
+// (Bhishma, Bhima, Karna ...) folded in half within ten frames, his head under his hips, and stayed so.
+const BACK = ['DEF-spine.001', 'DEF-spine.002'];
 const X = new THREE.Vector3(1, 0, 0), Z = new THREE.Vector3(0, 0, 1);
 const tmp = new THREE.Quaternion();
 function turn(rig, name, axis, angle) {
@@ -479,6 +483,7 @@ function turn(rig, name, axis, angle) {
 export function pose(rig, phase, amount, breath = 0) {
   if (skip(rig)) return;                 // the phone tier: out of view or far, not this frame (src/render/crowd.js)
   if (rig.anim) { updateAnimator(rig, amount > 0 ? amount * (rig.anim.loco[0] ? rig.anim.loco[0].v : 1.4) : 0); return; }
+  for (const n of BACK) if (rig.bones[n] && rig.rest[n]) rig.bones[n].quaternion.copy(rig.rest[n]);
   const s = Math.sin(phase), k = Math.min(1.6, amount);
   const legSwing = 0.38 * k, kneeBend = 0.55 * k, armSwing = 0.32 * k;
   turn(rig, 'DEF-thigh.L', X, legSwing * s);
