@@ -1412,10 +1412,10 @@
    "at": {
     "poi": "hastina_steps"
    },
-   "offset_m": [0, 40],
+   "offset_m": [-32, 40],
    "kind": "river",
    "chapters": [1, 18],
-   "note": "Head boatman's end of the steps (side_courier_palace). Same steps as loc_hastina_steps. [DESIGN]"
+   "note": "Moved onto dry ground (the point lay in the river, waist-deep; wave 8). Head boatman's end of the steps (side_courier_palace). Same steps as loc_hastina_steps. [DESIGN]"
   },
   {
    "id": "loc_ganga_far_landing",
@@ -1481,10 +1481,10 @@
    "at": {
     "poi": "hastina_ferry"
    },
-   "offset_m": [120, -300],
+   "offset_m": [154, -300],
    "kind": "river",
    "chapters": [1, 18],
-   "note": "About 300 m downstream. [DESIGN]"
+   "note": "Moved onto dry ground (the point lay in the river, waist-deep; wave 8). About 300 m downstream. [DESIGN]"
   },
   {
    "id": "loc_gangadvara_forest",
@@ -1757,10 +1757,10 @@
    "at": {
     "poi": "hastina_ferry"
    },
-   "offset_m": [0, 0],
+   "offset_m": [-116, 0],
    "kind": "ford",
    "chapters": [1, 18],
-   "note": "Ferry landing; kind ford = any river crossing."
+   "note": "Moved onto dry ground (the point lay in the river, waist-deep; wave 8). Ferry landing; kind ford = any river crossing."
   },
   {
    "id": "loc_hastina_ghat",
@@ -1799,10 +1799,10 @@
    "at": {
     "poi": "hastina_steps"
    },
-   "offset_m": [0, 0],
+   "offset_m": [-26, 0],
    "kind": "river",
    "chapters": [1, 18],
-   "note": "[DESIGN]"
+   "note": "Moved onto dry ground (the point lay in the river, waist-deep; wave 8). [DESIGN]"
   },
   {
    "id": "loc_hastinapura",

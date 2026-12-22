@@ -213,6 +213,16 @@ export class ActivityTwists {
     if (r.kind === 'race' && r.tw.off) r.tw.off.set(0, 0, 0);
   }
 
+  // the wrestler and the suta rider wear a lent body (o_bahu) whose spear (the nodes 'spear' and its head 'Cone') is put
+  // away: a spear in a "fists only" bout and on a racing horse (twice a second, from activities.js slow())
+  dress() {
+    for (const k of ['malla', 'race']) {
+      const n = this.j.people.get(k); if (!n || n.dressed || !n.obj) continue;
+      let hid = 0; n.obj.traverse((o) => { if (/^(spear|Cone|Cylinder)([._]?\d+)?$/i.test(o.userData.name || o.name || '')) { o.visible = false; hid++; } });
+      if (hid >= 2) n.dressed = true;
+    }
+  }
+
   // ------------------------------------------------------------ hooks for the automatic test (test_sides.mjs)
   testApi() {
     const t = this, j = this.j, g = this.g;
