@@ -326,7 +326,7 @@ class Course {
     s.y = y; const yawF = this.yaw + 0.55;      // the wind lies across the road: a rider sees each cloth's face
     _q.setFromAxisAngle(UP, yawF); _m.compose(_v.set(s.x, y, s.z), _q, ONE);
     if (s.kind === 'gate') { this.gates.setMatrixAt(s.i, _m); this.gates.instanceMatrix.needsUpdate = true; _m.compose(_v.set(s.x, y + 4.7, s.z), _q, ONE); this.gateFlags.setMatrixAt(s.i, _m); this.gateFlags.instanceMatrix.needsUpdate = true; const g = this.spots.filter((x) => x.kind === 'gate' && x.y !== null); this.toran.position.y = Math.max(...g.map((x) => x.y)); return; }
-    if (s.kind === 'staff') { this.staff.position.set(s.x, y - 0.1, s.z); this.staffFlag.position.set(s.x, y + 10.9, s.z); this.staffFlag.rotation.y = this.yaw + 0.25; return; }
+    if (s.kind === 'staff') { this.staff.position.set(s.x, y - 0.1, s.z); this.staffY = y; this.staffFlag.position.set(s.x, y + 10.9, s.z); this.staffFlag.rotation.y = this.yaw + 0.25; return; }
     this.poles.setMatrixAt(s.i, _m); this.poles.instanceMatrix.needsUpdate = true;
     const f = s.kind === 'red' ? this.red : this.yellow; _m.compose(_v.set(s.x, y + 3.1, s.z), _q, ONE); f.setMatrixAt(s.j, _m); f.instanceMatrix.needsUpdate = true;
   }
@@ -337,6 +337,8 @@ class Course {
       const s = this.spots[this.next++ % this.spots.length], y = P.ground(_v.set(this.obj.position.x + s.x, 0, this.obj.position.z + s.z));
       const q = y ?? (s.y === null ? P.S.state.pos.y : s.y); if (s.y === null || Math.abs(q - s.y) > 0.03) this.place(s, q);
     }
+    // half a kilometre off a true banner is three dots: it is let grow with the way to it, so the turn is seen from the line
+    if (this.staffY !== undefined) { const s = this.staffFlag, k = Math.max(1, Math.min(2.6, Math.hypot(camAt.x - this.obj.position.x - s.position.x, camAt.z - this.obj.position.z - s.position.z) / 120)); s.scale.set(k, k, 1); s.position.y = this.staffY + 12.6 - 1.6 * k; }
     if ((this.lineT -= dt) < 0) {
       this.lineT = this.lineMesh.visible ? 6 : 0.5; const a = this.lineMesh.geometry.attributes.position; let ok = 0;
       this.line.forEach(([x, z], i) => { const y = P.ground(_v.set(this.obj.position.x + x, 0, this.obj.position.z + z)); if (y !== null) { a.setY(i, y + 0.035); ok++; } });

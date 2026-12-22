@@ -474,12 +474,13 @@ export class SabhaPeople {
       if (!(_v.z < 1 && _v.z > -1 && Math.abs(_v.x) < 1 && _v.y < 1.02 && _v.y > -1 && d < far)) { this.hide(a); return; }
       list.push({ a, d, k: first ? 0 : 1, x: (_v.x * 0.5 + 0.5) * W, y: (-_v.y * 0.5 + 0.5) * H, op: (first ? 1 : 0.92) * (1 - ease((d - far * 0.65) / (far * 0.35))), sc: Math.max(0.78, Math.min(1, 1.08 - d / 90)) });
     };
-    const height = (a) => (a.rig ? a.rig.height * (a.size || 1) : 1.75);
+    // a hand over his head, wherever it is (in the saddle, on his knees, on the ground), without the bob of his steps
+    const over = (a) => { const b = a.rig && a.rig.bones['DEF-spine.006'], y = b ? Math.max(0.3, b.getWorldPosition(_p0).y - a.obj.position.y) + 0.42 : a.body.position.y + 1.9; a.tagY = a.tagY === undefined || Math.abs(a.tagY - y) > 1.2 ? y : a.tagY + (y - a.tagY) * follow(dt, 7); return a.tagY; };
     for (const a of this.avatars.values()) {
       if (a.sayT > 0) a.sayT -= dt; const down = a.last && a.last.st === 'down' && S.work, isFoe = foe === a.id; a.text(a.name, a.sayT > 0 ? a.say : down ? (hi ? 'उठाओ' : 'Raise him') : ''); a.tag.classList.toggle('foe', isFoe); a.tag.classList.toggle('down', !!down);
-      add(a, a.body.position.y + (a.downK > 0.5 ? 0.75 : height(a) - a.kneelK * 0.45) + 0.14, isFoe ? 90 : 60, isFoe);
+      add(a, over(a), isFoe ? 90 : 60, isFoe);
     }
-    for (const d of this.dasyus.values()) if (d.st === 'yielded') { d.text(hi ? 'बाँधो' : 'Bind', ''); add(d, 1.45, 16, false); } else this.hide(d);
+    for (const d of this.dasyus.values()) if (d.st === 'yielded') { d.text(hi ? 'बाँधो' : 'Bind', ''); add(d, over(d), 16, false); } else this.hide(d);
     // the nearest keeps its place, the others move up out of its way
     list.sort((p, q) => p.k - q.k || p.d - q.d); const put = [];
     for (const t of list) {
