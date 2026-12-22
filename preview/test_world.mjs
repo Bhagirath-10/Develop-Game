@@ -181,6 +181,9 @@ async function run(name, opts, query) {
   // ---------------------------------------------------------------- 4. the GPS on the roads; the pause map
   if (PARTS.includes('map')) {
     step('map');
+    // Indraprastha found (its card offers the ride), then back home
+    const ip0 = await L((land) => land.place('indraprastha'));
+    await go(ip0.x, ip0.y - ip0.wallS - 0.035, 0); await frames(6);
     await go(home.x, home.y, 0);
     const kam = await L((land) => land.place('kampilya'));
     await E((t) => window.__preview.radar.setWaypoint(t), { x: kam.x, y: kam.y - kam.wallS - 0.03 });
