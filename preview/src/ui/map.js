@@ -129,7 +129,7 @@ export class PauseMap {
     if (opts.lang() === 'hi' && document.fonts && document.fonts.load) document.fonts.load('italic 14px "Tiro Devanagari Hindi"', 'हि').then(() => this.redraw(), () => {});
   }
   destroy() { this.ro.disconnect(); this.cv.remove(); this.closeCard(); if (this.ml && this.ml.pm === this) this.ml.pm = null; }
-  centreOnPlayer() { const p = this.o.player(); if (p) { this.view.x = p.x; this.view.y = p.y; } this.redraw(); }
+  centreOnPlayer() { const p = this.o.player(); if (p) { this.view.x = p.x; this.view.y = p.y; } this.draw(); }      // (drawn at once: the map is there the moment it opens)
   get size() { return { w: this.cv.clientWidth, h: this.cv.clientHeight }; }
   toScreen(x, y) { const { w, h } = this.size; return [w / 2 + (x - this.view.x) * this.view.s, h / 2 - (y - this.view.y) * this.view.s]; }
   toKm(px, py) { const { w, h } = this.size; return { x: this.view.x + (px - w / 2) / this.view.s, y: this.view.y - (py - h / 2) / this.view.s }; }
