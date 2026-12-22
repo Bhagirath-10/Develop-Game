@@ -3,7 +3,7 @@
 export const LW = {
   en: {
     travel: 'Ride there', travel_to: 'Ride to {p}', travel_mins: '{m} min ride', travel_far: 'Find it first', travel_busy: 'Not now',
-    travel_wanted: 'The watch is after you', riding: 'Riding to {p}…', arrived: '{p}', ferry: 'Ferry', ferry_cross: 'Crossing the {r}…', ford: 'Ford',
+    travel_wanted: 'The watch is after you', travel_from: 'Ride from a town or camp', riding: 'Riding to {p}…', arrived: '{p}', ferry: 'Ferry', ferry_cross: 'Crossing the {r}…', ford: 'Ford',
     capital: 'Capital', town: 'Town', city: 'City', village: 'Village', hamlet: 'Hamlet', camp: 'Camp', herders_camp: 'Herders', ashrama: 'Hermitage',
     war_camp: 'War camp', fort: 'Fort', hill_fort: 'Hill fort', ghat_village: 'Ferry village', forest_village: 'Forest village',
     unexplored: 'Not seen yet', found: 'Found: {p}', bharata: 'Bharata', heartland: 'Kuru land', to_gate: 'To {p}',
@@ -11,7 +11,7 @@ export const LW = {
   },
   hi: {
     travel: 'वहाँ चलें', travel_to: '{p} चलें', travel_mins: '{m} मिनट की सवारी', travel_far: 'पहले वहाँ जाएँ', travel_busy: 'अभी नहीं',
-    travel_wanted: 'पहरेदार पीछे हैं', riding: '{p} की ओर…', arrived: '{p}', ferry: 'नाव घाट', ferry_cross: '{r} पार…', ford: 'उथला घाट',
+    travel_wanted: 'पहरेदार पीछे हैं', travel_from: 'किसी नगर या डेरे से चलें', riding: '{p} की ओर…', arrived: '{p}', ferry: 'नाव घाट', ferry_cross: '{r} पार…', ford: 'उथला घाट',
     capital: 'राजधानी', town: 'नगर', city: 'नगर', village: 'गाँव', hamlet: 'पुरवा', camp: 'डेरा', herders_camp: 'गोप डेरा', ashrama: 'आश्रम',
     war_camp: 'युद्ध शिविर', fort: 'दुर्ग', hill_fort: 'पहाड़ी दुर्ग', ghat_village: 'घाट गाँव', forest_village: 'वन गाँव',
     unexplored: 'अभी नहीं देखा', found: 'मिला: {p}', bharata: 'भारत', heartland: 'कुरु देश', to_gate: '{p} की ओर',

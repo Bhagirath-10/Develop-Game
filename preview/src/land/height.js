@@ -136,7 +136,7 @@ export class LandFn {
     this.macro(x, y, o);
     let h = o.h; const flat = h - o.small;
     o.road = 0; o.town = 0; o.wet = 0; o.sand = 0; o.moat = 0; o.street = 0; o.tile = 0;
-    let farmNear = 0;
+    let farmNear = 0, keep = 0;            // keep: a walled town here, no river cuts into it
     const c = this.cell(x, y);
     if (c) {
       // places: levelled round their middle; fields round villages and towns
@@ -144,7 +144,10 @@ export class LandFn {
         const dx = x - it.ax, dy = y - it.ay, d = Math.sqrt(dx * dx + dy * dy);
         if (it.p) { const w = 1 - smooth(0.03, 0.07, d); if (w > 0) h = lerp(h, flat, w * 0.8); continue; }
         const s = it.s, R = s.R;
-        const w = 1 - smooth(R * 0.8, R * 1.3, d);
+        // (a walled town is levelled as its square, a little past its moat; the rest round their middle)
+        const dd = s.walled ? Math.max(Math.abs(dx), Math.abs(dy)) * 1.12 : d;
+        const w = 1 - smooth(R * 0.8, R * 1.3, dd);
+        if (s.walled) keep = Math.max(keep, 1 - smooth(s.wallS + 0.045, s.wallS + 0.09, Math.max(Math.abs(dx), Math.abs(dy))));
         if (w > 0) { h = lerp(h, s.h + o.small * 0.25, w); o.town = Math.max(o.town, w); }
         if (s.kind !== 'ashrama' && s.kind !== 'camp' && s.kind !== 'war_camp' && s.kind !== 'hill_fort') farmNear = Math.max(farmNear, 1 - smooth(R * 1.1 + 0.25, R * 1.1 + 0.65, d));
         if (s.walled && s.kind !== 'hill_fort') {
@@ -187,7 +190,9 @@ export class LandFn {
           const d = Math.hypot(x - it.ax, y - it.ay), f = 1 - smooth(it.f.r * 0.55, it.f.r, d);
           if (f > 0 && prof < WATER_Y - 0.4) prof = lerp(prof, WATER_Y - 0.4, f);
         }
+        if (keep > 0) prof = lerp(prof, Math.max(prof, h), keep);
         if (prof < h) h = prof;
+        if (keep > 0) { o.sand *= 1 - keep; o.wet *= 1 - keep; }
       }
     }
     o.farm = Math.max(o.farm * (1 - o.town) * 0.9, farmNear * 0.95) * (1 - o.road) * (1 - o.sand) * (1 - smooth(25, 60, h));

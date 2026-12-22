@@ -14,6 +14,7 @@ import { LandFlora } from './flora.js';
 import { LandTowns } from './towns.js';
 import { LandRoads } from './roads.js';
 import { LandExplore } from './explore.js';
+import { setMapLand, mapLand } from '../ui/mapland.js';
 
 const CSS = `
 .land-ride{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(14,10,6,0.0);pointer-events:none;transition:background .35s}
@@ -24,6 +25,15 @@ const CSS = `
 .land-ride i s{display:block;height:100%;width:0;background:#f2c14e;transition:width 1.7s linear}
 .land-ride.on i s{width:100%}
 .land-ride small{display:block;font:500 clamp(12px,2.6vmin,16px) system-ui,sans-serif;color:#d9c9a8}
+.mp-card{position:absolute;z-index:5;min-width:150px;max-width:220px;padding:9px 11px 10px;background:rgba(22,16,10,0.94);border:1px solid rgba(227,167,47,0.7);border-radius:8px;color:#f4ead6;box-shadow:0 4px 14px rgba(0,0,0,0.45);font:500 13px system-ui,sans-serif}
+.mp-card b{display:block;font:700 16px Georgia,"Noto Serif",serif}
+.mp-card i{display:block;font:600 14px "Tiro Devanagari Hindi","Noto Serif Devanagari",serif;color:#e9d7b0;font-style:normal}
+.mp-card small{display:block;margin-top:3px;color:#d9c9a8}
+.mp-card small.why{color:#f39c1f}
+.mp-card-b{display:flex;gap:6px;margin-top:8px}
+.mp-card-b button{flex:1;min-height:34px;padding:4px 8px;border-radius:6px;border:1px solid rgba(244,234,214,0.35);background:rgba(244,234,214,0.1);color:#f4ead6;font:600 13px system-ui,sans-serif}
+.mp-card-b button[data-ui=map_ride]{background:#e3a72f;color:#1b140d;border-color:#e3a72f}
+.mp-card-b button:disabled{opacity:0.45}
 `;
 
 export class Land {
@@ -46,11 +56,13 @@ export class Land {
     const group = this.terrain.group;
     this.flora = new LandFlora({ world: o.world, group, phone: this.phone, shadows: o.shadows });
     this.towns = new LandTowns({ world: o.world, group, fn, spec, phone: this.phone, chapter: o.chapter });
-    this.roads = new LandRoads({ world: o.world, group, fn, spec, phone: this.phone });
+    this.roads = new LandRoads({ world: o.world, group, fn, spec, phone: this.phone, heightKm: (x, y) => this.terrain.heightKm(x, y) });
+    setTimeout(() => { if (!this.roads.graph) this.roads.buildGraph(); }, 4000);       // the GPS's road network, in a quiet moment after the start
     this.explore = new LandExplore({ land: this, world: o.world, state: o.state, game: o.game, ctl: o.ctl, place: o.place, lang: o.lang });
     this.landings();
     this.tileKeys = ''; this.townT = 0; this.ray = new THREE.Raycaster(); this.ray.firstHitOnly = true;
     o.world.land = this;
+    setMapLand(this);              // the pause map and the radar paint the land (src/ui/mapland.js)
   }
   // the two banks of each ferry: walking out from the river's middle each way to dry ground
   landings() {
@@ -109,7 +121,7 @@ export class Land {
     for (const id of had) { this.fn.setTile(id, 0, 0, null); list.push({ id, x: 0, y: 0, edges: null }); }
     this.worker.tiles(list);
     this.roads.tilesChanged();
-    clearTimeout(this.farT); this.farT = setTimeout(() => this.terrain.buildFar(), 1500);
+    this.flora.at = null; this.flora.farAt = null;          // (no trees of the land on a tile now in)
   }
   // a tile's ground along its four edges every 10 m (heights, and colours where its ground has them)
   edgesOf(e) {
@@ -150,6 +162,15 @@ export class Land {
       travel: (id) => { const s = this.spec.settlements.find((q) => q.id === id); const km = this.world.toWorldKm(this.o.state.pos); return s ? this.explore.travel(s, km) : null; },
       reveal: (x, y, r) => this.explore.reveal(x, y, r),
       ready: (x, y) => this.ready({ x, y }),
+      // the land's own draws now (chunks, far mesh, water, roads, trees, towns) and its triangles
+      draws: () => {
+        let n = 0, tris = 0; this.terrain.group.traverse((o) => { if ((o.isMesh || o.isInstancedMesh) && o.visible && (!o.isInstancedMesh || o.count > 0)) { let p = o, vis = true; while (p) { if (!p.visible) { vis = false; break; } p = p.parent; } if (!vis) return; n++; const ic = o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count; tris += (ic / 3) * (o.isInstancedMesh ? o.count : 1); } });
+        return { draws: n, tris: Math.round(tris) };
+      },
+      // the pause map (open): its view; a tap on a km point; the card's buttons
+      mapView: (x, y, s) => { const m = mapLand(), pm = m && m.pm; if (!pm) return null; if (s) { pm.view.x = x; pm.view.y = y; pm.view.s = s; pm.clamp(); pm.draw(); } return { ...pm.view, painted: !!m.pics }; },
+      mapTap: (x, y) => { const pm = mapLand() && mapLand().pm; if (!pm) return null; const [px, py] = pm.toScreen(x, y); pm.click(px, py); return pm.cardEl ? pm.cardEl.innerText : null; },
+      mapPainted: () => !!(mapLand() && mapLand().pics && mapLand().pics.heart),
     };
   }
 }

@@ -12,7 +12,7 @@ const STEP = 0.008;                       // km between the strip's cross sectio
 export class LandRoads {
   // o: { world, group, fn, spec, phone }
   constructor(o) {
-    Object.assign(this, { world: o.world, fn: o.fn, spec: o.spec, phone: !!o.phone });
+    Object.assign(this, { world: o.world, fn: o.fn, spec: o.spec, phone: !!o.phone, heightKm: o.heightKm || null });
     this.R = this.phone ? 0.9 : 3.2;        // km of road drawn round the hero
     this.mat = new THREE.MeshStandardMaterial({ vertexColors: true, transparent: true, depthWrite: false, roughness: 0.98, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 });
     this.mat.name = 'land_road';
@@ -39,6 +39,7 @@ export class LandRoads {
     this.at = { x: km.x, y: km.y }; this.O = O.x + ',' + O.y; this.tk = tk;
     const pos = [], col = [], idx = [];
     const R = this.R, R2 = R * R;
+    let budget = this.phone ? 150 : 1200, more = false;         // new heights a frame (the rest the next frames)
     for (const L of this.lines) {
       const b = L.box; if (km.x < b[0] - R || km.x > b[2] + R || km.y < b[1] - R || km.y > b[3] + R) continue;
       const hw = (ROAD_HALF[L.r.cls] || 1.5), c = COL[L.r.cls] || COL.track, kings = L.r.cls === 'kings_road';
@@ -51,7 +52,8 @@ export class LandRoads {
         const x = L.P[i], y = L.P[i + 1];
         const on = (x - km.x) ** 2 + (y - km.y) ** 2 < R2 && !this.fn.inTile(x, y) && !this.world.tileAt(x, y);
         if (!on) { prev = -1; continue; }
-        const j = i / 2; if (Number.isNaN(L.H[j])) L.H[j] = this.fn.height(x, y);
+        const j = i / 2;
+        if (Number.isNaN(L.H[j])) { if (budget-- <= 0) { more = true; prev = -1; continue; } L.H[j] = this.heightKm ? this.heightKm(x, y) : this.fn.height(x, y); }
         const xa = L.P[Math.max(0, i - 2)], ya = L.P[Math.max(1, i - 1)], xb = L.P[Math.min(L.P.length - 2, i + 2)], yb = L.P[Math.min(L.P.length - 1, i + 3)];
         let tx = xb - xa, ty = yb - ya; const tl = Math.hypot(tx, ty) || 1; tx /= tl; ty /= tl;
         const nx = -ty, ny = tx;           // left (km frame)
@@ -72,31 +74,40 @@ export class LandRoads {
     g.setIndex(pos.length / 3 > 65535 ? new THREE.Uint32BufferAttribute(idx, 1) : new THREE.Uint16BufferAttribute(idx, 1));
     this.mesh.geometry.dispose(); this.mesh.geometry = g;
     this.tris = idx.length / 3;
+    if (more) this.at = null;
   }
   // a built tile came in: its edges' heights are new
   tilesChanged() { for (const L of this.lines) L.H = null; this.at = null; }
 
   // ---------------------------------------------------------------- the road network for the GPS
   buildGraph() {
-    const nodes = [], adj = [], key = new Map();
-    const cellOf = (x, y) => Math.floor(x / 0.04) + ',' + Math.floor(y / 0.04);
+    const nodes = [], adj = [], key = new Map(), onRoads = [];
+    const cellOf = (x, y) => KEY(Math.floor(x / 0.04), Math.floor(y / 0.04));
     const nodeAt = (x, y) => {
       const cx = Math.floor(x / 0.04), cy = Math.floor(y / 0.04);
-      for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const n of key.get((cx + i) + ',' + (cy + j)) || []) if (Math.hypot(nodes[n][0] - x, nodes[n][1] - y) < 0.035) return n;
-      const n = nodes.length; nodes.push([x, y]); adj.push([]); const k = cellOf(x, y); let l = key.get(k); if (!l) key.set(k, (l = [])); l.push(n); return n;
+      for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const n of key.get(KEY(cx + i, cy + j)) || []) if (Math.hypot(nodes[n][0] - x, nodes[n][1] - y) < 0.035) return n;
+      const n = nodes.length; nodes.push([x, y]); adj.push([]); onRoads.push(new Set()); const k = cellOf(x, y); let l = key.get(k); if (!l) key.set(k, (l = [])); l.push(n); return n;
     };
-    for (const L of this.lines) {
+    this.lines.forEach((L, li) => {
       const P = L.P, every = 12, f = L.r.cls === 'kings_road' ? 0.85 : L.r.cls === 'track' ? 1.15 : 1;
       let prev = -1, acc = 0, px = P[0], py = P[1];
       for (let i = 0; i < P.length; i += 2) {
         if (i) acc += Math.hypot(P[i] - px, P[i + 1] - py); px = P[i]; py = P[i + 1];
         if (i !== 0 && i !== P.length - 2 && (i / 2) % every) continue;
-        const n = nodeAt(P[i], P[i + 1]);
+        const n = nodeAt(P[i], P[i + 1]); onRoads[n].add(li);
         if (prev >= 0 && prev !== n) { adj[prev].push([n, acc * f]); adj[n].push([prev, acc * f]); }
         prev = n; acc = 0;
       }
-    }
-    this.graph = { nodes, adj, key };
+    });
+    const coarse = new Map();
+    nodes.forEach((p, n) => { const k = KEY(Math.floor(p[0] / 0.25), Math.floor(p[1] / 0.25)); let l = coarse.get(k); if (!l) coarse.set(k, (l = [])); l.push(n); });
+    this.graph = { nodes, adj, key, coarse };
+    // a road that ends near another road (the plan's roads meet at a place, not always at one point): joined
+    this.lines.forEach((L, li) => { for (const end of [[L.P[0], L.P[1]], [L.P[L.P.length - 2], L.P[L.P.length - 1]]]) {
+      const n = nodeAt(end[0], end[1]); let best = -1, bd = 1.0;
+      for (const [k, d] of this.nodesNear(end[0], end[1], 1.0)) { if (k === n || adj[n].some(([m]) => m === k)) continue; if (d < bd && !onRoads[k].has(li)) { bd = d; best = k; } }
+      if (best >= 0) { adj[n].push([best, bd * 1.3]); adj[best].push([n, bd * 1.3]); }
+    } });
   }
   nearestNode(x, y, max = 2.5) {
     const G = this.graph; let best = -1, bd = max;
@@ -104,34 +115,46 @@ export class LandRoads {
     // a ring search outward (near points first)
     for (let ring = 0; ring <= r; ring++) {
       for (let i = -ring; i <= ring; i++) for (const j of ring === 0 ? [0] : (Math.abs(i) === ring ? range(-ring, ring) : [-ring, ring])) {
-        for (const n of G.key.get((cx + i) + ',' + (cy + j)) || []) { const d = Math.hypot(G.nodes[n][0] - x, G.nodes[n][1] - y); if (d < bd) { bd = d; best = n; } }
+        for (const n of G.key.get(KEY(cx + i, cy + j)) || []) { const d = Math.hypot(G.nodes[n][0] - x, G.nodes[n][1] - y); if (d < bd) { bd = d; best = n; } }
       }
       if (best >= 0 && bd < (ring - 1) * 0.04) break;
     }
     return best;
   }
-  // a route along the roads (km points from `a` to `b`), or null when a road would not help
+  // the road nodes within r km of a point, with their distance
+  nodesNear(x, y, r) {
+    const G = this.graph, out = [], cx = Math.floor(x / 0.25), cy = Math.floor(y / 0.25), n = Math.ceil(r / 0.25);
+    for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) for (const k of G.coarse.get(KEY(cx + i, cy + j)) || []) { const d = Math.hypot(G.nodes[k][0] - x, G.nodes[k][1] - y); if (d < r) out.push([k, d]); }
+    return out;
+  }
+  // a route along the roads (km points from `a` to `b`), or null when a road would not help.  Off the road at either
+  // end counts more than on it (the cross-country legs at 1.6x), so it takes the road that serves both ends best.
   route(a, b) {
     const straight = Math.hypot(b.x - a.x, b.y - a.y);
     if (straight < 0.45) return null;
     if (!this.graph) this.buildGraph();
-    const G = this.graph, s = this.nearestNode(a.x, a.y), t = this.nearestNode(b.x, b.y);
-    if (s < 0 || t < 0 || s === t) return null;
-    const ds = Math.hypot(G.nodes[s][0] - a.x, G.nodes[s][1] - a.y), dt = Math.hypot(G.nodes[t][0] - b.x, G.nodes[t][1] - b.y);
-    if (ds + dt > straight * 0.9) return null;            // the roads are no nearer than the straight way
-    // Dijkstra (a small binary heap)
+    const G = this.graph, OFF = 1.6;
+    let starts = this.nodesNear(a.x, a.y, 1.5), ends = this.nodesNear(b.x, b.y, 1.5);
+    if (!starts.length) { const s = this.nearestNode(a.x, a.y, 3); if (s >= 0) starts = [[s, Math.hypot(G.nodes[s][0] - a.x, G.nodes[s][1] - a.y)]]; }
+    if (!ends.length) { const t = this.nearestNode(b.x, b.y, 3); if (t >= 0) ends = [[t, Math.hypot(G.nodes[t][0] - b.x, G.nodes[t][1] - b.y)]]; }
+    if (!starts.length || !ends.length) return null;
     const N = G.nodes.length, dist = new Float64Array(N).fill(Infinity), from = new Int32Array(N).fill(-1);
-    const heap = [[0, s]]; dist[s] = 0;
+    const heap = [];
     const push = (e) => { heap.push(e); let i = heap.length - 1; while (i > 0) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } };
     const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let i = 0; for (;;) { const l = 2 * i + 1, r = l + 1; let m = i; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === i) break; [heap[m], heap[i]] = [heap[i], heap[m]]; i = m; } } return top; };
+    for (const [k, d] of starts) if (d * OFF < dist[k]) { dist[k] = d * OFF; push([d * OFF, k]); }
+    const endCost = new Map(ends.map(([k, d]) => [k, d * OFF]));
+    let best = -1, bestC = Infinity;
     while (heap.length) {
-      const [d, n] = pop(); if (d > dist[n]) continue; if (n === t) break;
+      const [d, n] = pop(); if (d > dist[n]) continue; if (d >= bestC) break;
+      const ec = endCost.get(n); if (ec !== undefined && d + ec < bestC) { bestC = d + ec; best = n; }
       for (const [m, w] of G.adj[n]) if (d + w < dist[m]) { dist[m] = d + w; from[m] = n; push([d + w, m]); }
     }
-    if (!Number.isFinite(dist[t]) || dist[t] + ds + dt > straight * 3.2 + 1) return null;
-    const path = []; for (let n = t; n >= 0; n = from[n]) path.push({ x: G.nodes[n][0], y: G.nodes[n][1] });
+    if (best < 0 || bestC > straight * OFF * 0.98 || bestC > straight * 3.2 + 1) return null;      // the roads do not help
+    const path = []; for (let n = best; n >= 0; n = from[n]) path.push({ x: G.nodes[n][0], y: G.nodes[n][1] });
     path.reverse();
     return [{ x: a.x, y: a.y }, ...path, { x: b.x, y: b.y }];
   }
 }
+const KEY = (i, j) => (i + 20000) * 40000 + (j + 20000);
 const range = (a, b) => { const o = []; for (let i = a; i <= b; i++) o.push(i); return o; };

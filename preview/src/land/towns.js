@@ -139,9 +139,9 @@ export function layout(s, chapter = 1) {
   const kind = s.kind;
   if (kind === 'war_camp') {
     if (chapter < 13) return { items, solids, streets, R: Rm };
-    const n = Math.round(Rm / 9);
-    for (let j = -n; j <= n; j++) for (let i = -n; i <= n; i++) {
-      if (Math.hypot(i, j) > n || R(i * 31 + j) < 0.25) continue;
+    const nx = Math.round(Rm / 18), ny = Math.round(Rm / 14);
+    for (let j = -ny; j <= ny; j++) for (let i = -nx; i <= nx; i++) {
+      if (Math.hypot(i / nx, j / ny) > 1 || R(i * 31 + j) < 0.25) continue;
       const x = i * 18 + (R(i + j * 7) - 0.5) * 4, y = j * 14 + (R(i * 3 + j) - 0.5) * 4;
       if ((i + j) % 5 === 0) add('banner', x, y, 0, 1, 7, 1, false); else add(R(i - j) < 0.3 ? 'tentR' : 'tent', x, y, R(i + 9 * j) * 0.4, 5, 3, 7);
     }
@@ -200,12 +200,13 @@ export class LandTowns {
       const reach = (s.walled ? (this.phone ? 1.4 : 3.4) : (this.phone ? 0.9 : 1.9)) + s.size * 0.5;
       const d = Math.hypot(s.x - km.x, s.y - km.y);
       const have = this.places.get(s.id);
-      const built = this.world.tileAt(s.x, s.y);          // a built tile has the place itself
+      const built = this.world.tileAt(s.x, s.y) || this.builtSquare(s.x, s.y);          // a built tile has the place itself (also one still to come in)
       if (have && (d > reach + 0.5 || built)) { this.remove(have); this.places.delete(s.id); continue; }
       if (!have && d < reach && !built && made < 1) { this.make(s); made++; }
     }
     this.updateBoats(km);
   }
+  builtSquare(x, y) { const T = this.world.m && this.world.m.tiles; return !!(T && T.some((t) => x >= t.x && x < t.x + 1 && y >= t.y && y < t.y + 1)); }
   make(s) {
     const L = this.lay(s); const g = new THREE.Group(); g.name = 'town_' + s.id;
     const by = new Map();
@@ -215,7 +216,8 @@ export class LandTowns {
       const m = new THREE.InstancedMesh(geo(k), this.mat, list.length);
       list.forEach((it, i) => {
         // each piece on the ground under it (the place is levelled; its edge may not be)
-        const y = it.lift ?? (this.fn.height(s.x + it.x / 1000, s.y + it.y / 1000) - 0.05);
+        const inner = s.walled && Math.abs(it.x) < s.wallS * 1000 - 12 && Math.abs(it.y) < s.wallS * 1000 - 12;      // (inside the walls the ground is level)
+        const y = inner ? base - 0.05 : this.fn.height(s.x + it.x / 1000, s.y + it.y / 1000) - 0.05;
         _p.set(it.x, (it.lift ? base + it.lift : y), -it.y); _q.setFromAxisAngle(_up, it.rot); _s.set(it.w, it.h, it.d);
         m.setMatrixAt(i, _m.compose(_p, _q, _s));
       });

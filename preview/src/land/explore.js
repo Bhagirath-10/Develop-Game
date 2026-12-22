@@ -17,7 +17,7 @@ export class LandExplore {
     this.seen = new Uint8Array(NX * NY);
     this.found = new Set();
     this.flagT = 0; this.dirty = false; this.flagSeen = null;
-    this.ferryT = 0; this.busy = false;
+    this.ferryT = 0; this.busy = false; this.rev = 0;
   }
   idx(x, y) { const i = Math.floor((x - DOMAIN.x0) / CELL), j = Math.floor((y - DOMAIN.y0) / CELL); return i < 0 || j < 0 || i >= NX || j >= NY ? -1 : j * NX + i; }
   seenAt(x, y) { const k = this.idx(x, y); return k >= 0 && this.seen[k] > 0; }
@@ -29,7 +29,7 @@ export class LandExplore {
       if ((cx - x) ** 2 + (cy - y) ** 2 > r * r) continue;
       const k = j * NX + i; if (!this.seen[k]) { this.seen[k] = 1; n++; }
     }
-    if (n) this.dirty = true;
+    if (n) { this.dirty = true; this.rev++; }
     return n;
   }
   // every frame (cheap): the cells round the hero, the places he comes to, the save's flag now and then
@@ -43,7 +43,7 @@ export class LandExplore {
     if (!this.lastAt || Math.hypot(km.x - this.lastAt.x, km.y - this.lastAt.y) > 0.05) { this.lastAt = { x: km.x, y: km.y }; this.reveal(km.x, km.y, r); }
     for (const s of this.land.spec.settlements) {
       if (this.found.has(s.id) || !s.name) continue;
-      if (Math.hypot(s.x - km.x, s.y - km.y) < s.size * 0.5 + 0.35) { this.found.add(s.id); this.dirty = true; if (g && g.hud && g.hud.toast && TRAVEL_KINDS.has(s.kind)) g.hud.toast(lw(this.lang(), 'found', { p: this.name(s) }), 2.5); }
+      if (Math.hypot(s.x - km.x, s.y - km.y) < s.size * 0.5 + 0.35) { this.found.add(s.id); this.dirty = true; this.rev++; if (g && g.hud && g.hud.toast && TRAVEL_KINDS.has(s.kind)) g.hud.toast(lw(this.lang(), 'found', { p: this.name(s) }), 2.5); }
     }
     this.flagT += dt;
     if (this.dirty && this.flagT > 4 && g && g.flags) { this.flagT = 0; this.dirty = false; this.flagSeen = this.toFlag(); g.flags.set('mapseen', this.flagSeen); }
@@ -58,7 +58,7 @@ export class LandExplore {
     return (this.seen[0] ? '1' : '0') + ':' + out.join('.') + '|' + [...this.found].join(',');
   }
   fromFlag(f) {
-    this.seen.fill(0); this.found.clear();
+    this.seen.fill(0); this.found.clear(); this.rev++;
     if (typeof f !== 'string' || !f.includes(':')) return;
     try {
       const [cells, found] = f.split('|'); let v = cells[0] === '1' ? 1 : 0, k = 0;

@@ -55,10 +55,10 @@ function landMaterial() {
   const sand = photoTexture('sand');
   m.onBeforeCompile = (sh) => {
     sh.uniforms.landPhoto = { value: sand };
-    sh.uniforms.uOrigin = GROUND_U.uOrigin;
+    sh.uniforms.uLandOrigin = GROUND_U.uOrigin;
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute vec4 aux;\nvarying vec4 vAux;\nvarying vec2 vLandAbs;\nuniform vec2 uOrigin;')
-      .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n{ vec4 lw = modelMatrix * vec4(transformed, 1.0); vLandAbs = vec2(lw.x, -lw.z) + uOrigin; vAux = aux; }');
+      .replace('#include <common>', '#include <common>\nattribute vec4 aux;\nvarying vec4 vAux;\nvarying vec2 vLandAbs;\nuniform vec2 uLandOrigin;')
+      .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n{ vec4 lw = modelMatrix * vec4(transformed, 1.0); vLandAbs = vec2(lw.x, -lw.z) + uLandOrigin; vAux = aux; }');
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>
         uniform sampler2D landPhoto;

@@ -134,10 +134,30 @@ export function makeSpec(regions, locs) {
     for (const p of reg.poi || []) if (p.pos_km) spec.pois.push({ id: p.id, name: p.name, kind: p.kind, x: p.pos_km[0], y: p.pos_km[1] });
   }
 
-  // roads: the plan's own (not the far realms'), carried on past the gates
+  // roads: the plan's own (not the far realms'), carried on past the gates; a road that ends in a walled town comes
+  // in at its nearest gate and goes up the main street to the middle (not across the houses)
+  const walled = spec.settlements.filter((s) => ['capital', 'city', 'town', 'hill_fort', 'fort'].includes(s.kind));
+  const toGates = (pts) => {
+    for (const end of [0, 1]) {
+      const P = end ? pts.slice().reverse() : pts.slice();
+      const t = walled.find((s) => Math.max(Math.abs(P[0][0] - s.x), Math.abs(P[0][1] - s.y)) < s.size * 0.5 * 0.86 + 0.02);
+      if (!t) { pts = end ? P.reverse() : P; continue; }
+      const S = t.size * 0.5 * 0.86, out = S + 0.07;
+      // the first point outside the wall (the leg crossing it cut there)
+      let k = 1; while (k < P.length && Math.max(Math.abs(P[k][0] - t.x), Math.abs(P[k][1] - t.y)) < out) k++;
+      if (k >= P.length) { pts = end ? P.reverse() : P; continue; }
+      const q = P[k], ang = Math.atan2(q[1] - t.y, q[0] - t.x);
+      // the gate on that side (east, north, west, south)
+      const side = Math.round(ang / (Math.PI / 2)) & 3, gx = [1, 0, -1, 0][side], gy = [0, 1, 0, -1][side];
+      const gate = [t.x + gx * S, t.y + gy * S], before = [t.x + gx * out, t.y + gy * out];
+      const np = [[t.x, t.y], gate, before, ...P.slice(k)];
+      pts = end ? np.reverse() : np;
+    }
+    return pts;
+  };
   for (const r of feat.roads || []) {
     if (r.points.every((p) => p[0] > 16.5)) continue;
-    const pts = [...r.points.map((p) => [p[0], p[1]]), ...(ROAD_EXT[r.id] || [])];
+    const pts = toGates([...r.points.map((p) => [p[0], p[1]]), ...(ROAD_EXT[r.id] || [])]);
     spec.roads.push({ id: r.id, name: r.name || r.id, cls: r.cls, pts: meander(chaikin(pts, 2), r.cls === 'kings_road' ? 0.02 : 0.035, r.id.length) });
   }
   // a quick index of the river legs (1 km cells) for the distances below

@@ -9,6 +9,7 @@ import { Nav } from '../game/nav.js';
 import { blipSpec, drawBlip, drawRumourArea } from './radar_kinds.js';
 import { access } from './access.js';
 import { TileMapPainter } from './mappaint.js';
+import { mapLand } from './mapland.js';
 import { showsRoute, clueArea, drawClueArea } from './guidance.js';
 
 const GOLD = '#f2c14e', DARK = '#1b140d';
@@ -73,7 +74,10 @@ export class Radar {
     // a plan still running while the hero has gone far from where it started (a gallop, a slow phone): start again
     if (this.job && moved > 50) this.job = null;
     if (!this.job && want && (now - P.t > 400 || !(tMoved < 6) || force)) {
-      this.job = this.nav.plan({ x: me.x, y: me.y }, { x: tg.x, y: tg.y }); this.jobT = now;
+      // far, or off the built tiles: along the land's roads (src/land/roads.js); near in the town: the walk grid
+      const land = o_land(this), far = land && (Math.hypot(tg.x - me.x, tg.y - me.y) > 1.2 || !this.o.world.tileAt(me.x, me.y) || !this.o.world.tileAt(tg.x, tg.y));
+      const lr = far ? land.route(me, tg) : null;
+      if (lr) { this.route = lr; this.routeOk = true; this.job = null; } else { this.job = this.nav.plan({ x: me.x, y: me.y }, { x: tg.x, y: tg.y }); this.jobT = now; }
       P.t = now; P.x = me.x; P.y = me.y; P.tx = tg.x; P.ty = tg.y;
     }
     if (this.job) {
@@ -144,6 +148,7 @@ export class Radar {
     ctx.save(); ctx.translate(c, c); ctx.rotate(-th); ctx.scale(k, k);
     ctx.imageSmoothingEnabled = true;
     const reach = this.R * 1.5;
+    const ml = mapLand(); if (ml) ml.drawRadar(ctx, mx, my, reach);          // the land round the tiles (src/ui/mapland.js)
     for (const e of o.world.tiles.values()) {
       const t = e.tile; const x = t.x * 1000 - mx, y = -((t.y + 1) * 1000 - my);
       if (x > reach || y > reach || x + 1000 < -reach || y + 1000 < -reach) continue;
@@ -275,3 +280,4 @@ export class Radar {
     };
   }
 }
+const o_land = (r) => r.o.world && r.o.world.land;
