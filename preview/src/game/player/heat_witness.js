@@ -238,7 +238,8 @@ export class Witnesses {
         const moved = fd(p, r.lastP); r.lastP.copy(p); r.stuckT = 0;
         if (moved < 1 || (s && !s.walking)) {
           r.replans++;
-          if (r.replans > 3 || !this.replan(r, p, post)) { this.arrive(r); continue; }
+          // (doc 21 F6: a witness walled in gives up, unless the watch is within 15 m of him)
+          if (r.replans > 3 || !this.replan(r, p, post)) { if (left < 15) this.arrive(r); else { this.log.push('gave up'); this.end(r, 'stuck'); } continue; }
         }
       }
       if (r.t > r.eta * 3 + 10) { this.arrive(r); continue; }
