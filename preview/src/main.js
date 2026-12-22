@@ -949,6 +949,8 @@ function frame(now) {
   const t0 = performance.now();
   // the menus (src/ui): paused or loading, the world stands still; the title and the opening move the camera themselves
   const frozen = ui.frozen();
+  crowd.staged = !game || !!(game.cine || game.endingRunning || (game.coldOpen && !game.coldFight)) || (api.ui ? api.ui.mode() !== 'play' : false);      // (a shot chosen near a face)
+  crowd.eyes = !!(ctl && ctl.view && ctl.view.first);
   updateCrowd(camera);            // the phone tier: who is in view, who is animated this frame (src/render/crowd.js)
   if (!frozen) {
     updateHero(dt);

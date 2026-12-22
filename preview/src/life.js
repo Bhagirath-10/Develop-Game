@@ -130,8 +130,9 @@ export class NearAnimals {
   take(id) {
     const pool = this.free.get(id); if (pool && pool.length) return pool.pop();
     const s = this.src.get(id); const o = cloneSkinned(s.g.scene);
-    o.traverse((c) => { if (c.isMesh) { c.castShadow = this.shadows; c.receiveShadow = true; c.frustumCulled = false; } });
-    return { o, mixer: new THREE.AnimationMixer(o), id };
+    const full = [], simple = [];
+    o.traverse((c) => { if (c.isMesh) { c.castShadow = this.shadows; c.receiveShadow = true; c.frustumCulled = false; (/_LOD1(_\d+)?$/.test(c.name) ? simple : full).push(c); } });
+    return { o, mixer: new THREE.AnimationMixer(o), id, full, simple, far: false };
   }
 
   update(world, centre) {
@@ -175,6 +176,11 @@ export class NearAnimals {
         a.wait = ((a.wait ?? Math.floor(Math.random() * 4)) + 1) % v.k;
         if (a.wait !== 0) continue;
       } else a.o.visible = true;
+      // a few steps away its simple version does (a third of the triangles)
+      if (a.simple.length) {
+        const far = a.o.position.distanceTo(crowd.cam) > (crowd.on ? 10 : 26) - (a.far ? 1.5 : 0);
+        if (far !== a.far) { a.far = far; for (const c of a.full) c.visible = !far; for (const c of a.simple) c.visible = far; }
+      }
       const step = Math.min(a.acc, 0.3); a.acc = 0;
       a.mixer.update(step);
       const p = a.pace; if (!p) continue;
