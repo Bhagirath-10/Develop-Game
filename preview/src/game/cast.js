@@ -40,6 +40,8 @@ export const cast = {
   },
   get on() { return T.on; },
   isNamed: (id) => T.named.has(id),
+  // a body made as a child's (never made smaller a second time)
+  isChild: (id) => ageOf((T.bodies.get(id) || T.named.get(id) || { age: 30 }).age || 30) === 'child',
   isBody: (id) => T.bodies.has(id),
   body: (id) => T.bodies.get(id) || null,
 };

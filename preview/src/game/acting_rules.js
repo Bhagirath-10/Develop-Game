@@ -20,29 +20,48 @@ export const ACT_IDS = [
 ];
 
 // ---------------------------------------------------------------- who he is (the spawn's model / ids)
-// An animal the mission spawned as a "person": the animal's own model in place of a body (animals/*.glb: cow, bullock,
-// calf, goat, dog, chicken, horse).  stand: a near animal stands in for one the preview has no model of.
+// An animal the mission spawned as a "person": the animal's own model in place of a body (animals/*.glb, played by
+// acting_animals.js).  stand: a near animal stands in for one the preview has no model of (look: its size and shade).
 const ANIMALS = [
   [/(^|_)(chariot_two_horse|horse_chariot|chariot_horse)/, { animal: 'chariot' }],
   [/(^|_)(horse|horses|pony|mare|stallion|pair_bay|pair_grey)(_|$)|spare_horse|horse_string|horse_white|horse_bay/, { animal: 'horse' }],
   [/(^|_)(bull|bullock|ox|oxen)(_|$)|bull_zebu|ox_cart/, { animal: 'bullock' }],
   [/(^|_)(cow|cows|cattle|calf)(_|$)|(^|_)herd(_x|_penned|_stolen|$)|hermitage_cow/, { animal: 'cow' }],
   [/(^|_)(goat|goats|sheep)(_|$)/, { animal: 'goat' }],
-  [/(^|_)(chital|deer)(_|$)/, { animal: 'calf', stand: 'deer' }],
-  [/(^|_)(donkey|ass)(_|$)/, { animal: 'calf', stand: 'donkey' }],
+  [/(^|_)elephants?_young|young_elephant/, { animal: 'elephant_young' }],
+  [/(^|_)war_elephants?|(^|_)elephants?_war|supratika/, { animal: 'elephant_war' }],
+  [/(^|_)elephants?(_|$)/, { animal: 'elephant_work' }],
+  [/(^|_)(chital|deer)(_|$)/, { animal: 'chital', mates: ['chital_doe'] }],
+  [/(^|_)(donkeys?|ass)(_|$)/, { animal: 'donkey' }],
+  [/(^|_)vultures?(_|$)/, { animal: 'vulture' }],
+  [/(^|_)crows?(_|$)/, { animal: 'crow' }],
+  [/(^|_)jackals?(_|$)/, { animal: 'jackal' }],
+  [/(^|_)gharials?(_|$)/, { animal: 'gharial' }],
+  [/(^|_)(wild_boar|boar)(_|$)/, { animal: 'calf', stand: 'wild boar', look: { scale: 0.66, tint: [0.16, 0.13, 0.11] } }],
   [/(^|_)(dog|dogs|hunting_dog)(_|$)|dog_/, { animal: 'dog' }],
-  [/(^|_)(wolf|jackal)(_|$)/, { animal: 'dog', stand: 'wolf' }],
-  [/(^|_)(leopard|sloth_bear|bear)(_|$)/, { animal: 'dog', stand: 'wild beast' }],
+  [/(^|_)(wolf|wolves)(_|$)/, { animal: 'jackal', stand: 'wolf', look: { scale: 1.3, tint: [0.5, 0.5, 0.52] } }],
+  [/(^|_)leopard(_|$)/, { animal: 'jackal', stand: 'leopard', look: { scale: 1.35, tint: [1.0, 0.78, 0.42] } }],
+  [/(^|_)(sloth_bear|bear)(_|$)/, { animal: 'calf', stand: 'bear', look: { scale: 0.8, tint: [0.07, 0.06, 0.06] } }],
   [/(^|_)(chicken|hen|cock)(_|$)/, { animal: 'chicken' }],
   [/(^|_)(cobra|snake)(_|$)/, { animal: 'snake' }],
 ];
 // a person whose model names his animal ("horse_master", "cowherd_elder", "arjuna_war_white_horses"): not an animal
 const PERSON = /horseman|horsemen|rider|escort|master|trader|keeper|groom|herdsm|cowherd|herder|drover|mahout|charioteer|driver|captain|king|prince|arjuna|_war_|warrior/;
 // no model at all yet: the audit lists them (not fixed); the body stays, plain
-export const NO_MODEL = /(^|_)(elephant|elephants|gharial|vultures|crow_flock|crow)(_|$)/;
+export const NO_MODEL = /(^|_)(gharials?|rhino|tiger|python)(_|$)/;
+// how many the scene speaks of: "vultures_x10", "elephant_tribute_line_6", a herd, a pack, a flock
+export function groupOf(model, localId) {
+  const m = String(model || ''), x = /_x(\d+)|_line_(\d+)/.exec(m); const line = /_line(_|$)/.test(m);
+  if (x) return { count: Number(x[1] || x[2]), line };
+  if (/flock/.test(m)) return { count: 9, line };
+  if (/(^|_)(herd|pack)(_|$)/.test(m) || /(^|_)herd$/.test(localId || '')) return { count: 6, line };
+  if (/_group(_|$)/.test(m) || /(^|_)(wolves|donkeys|jackals|crows|vultures|deer|goats|cows|horses|gharials)$/.test(localId || '')) return { count: 3, line };
+  return { count: 1, line };
+}
 
 // what he rides (a horse under him, or a chariot); before the acts, so "archer_chariot" stands in his car with a bow
 const MOUNTS = [
+  [/on_elephant|(^|_)king_elephant/, 'elephant'],
   [/horseman|horsemen|(^|_)riders?(_|$)|cavalry|horse_escort|captain_horse|mounted|on_horse|gandhara_rider/, 'horse'],
   [/chariot|charioteer|(^|_)driver(_|$)|suta_driver|suta_with_chariot|_driver$|white_horses/, 'chariot'],
 ];
@@ -102,7 +121,7 @@ export function roleOf(model, localId, npcId) {
   const m = String(model || '').toLowerCase(), s = `${m}_${localId || ''}_${String(npcId || '').replace(/^npc_/, '')}`.toLowerCase();
   r = { act: 'idle', mount: null, animal: null, stand: null, child: false, noModel: false, props: {} };
   // an animal: the spawn's model says it (its ids may name a person who keeps it: "karna_spare_horse")
-  if (!PERSON.test(m)) for (const [re, a] of ANIMALS) if (re.test(m)) { r.animal = a.animal; r.stand = a.stand || null; r.act = 'idle'; break; }
+  if (!PERSON.test(m)) for (const [re, a] of ANIMALS) if (re.test(m)) { r.animal = a.animal; r.stand = a.stand || null; r.look = a.look || null; r.mates = a.mates || null; Object.assign(r, groupOf(m, String(localId || '').toLowerCase())); r.act = 'idle'; break; }
   if (!r.animal && NO_MODEL.test(m) && !/mahout|old_king|king_old|rider|on_elephant/.test(m)) r.noModel = true;
   if (!r.animal) {
     for (const [re, mt] of MOUNTS) if (re.test(m)) { r.mount = mt; break; }
