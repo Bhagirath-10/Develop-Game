@@ -1,0 +1,215 @@
+// The light of what burns at night: lamps at doors and stalls, hearths, torches at the gates, camp fires, the lamps and
+// torches people carry.  No real lights (each would cost every surface in the picture, on a phone most of all).
+//
+//   the light    a small picture of the ground round the hero, seen from above (128 x 128 m, one texel a metre): how bright
+//                the fire light is there, from which side it comes and how high it burns.  Every lit material reads it once
+//                a pixel (lights_fragment_end below), so forty lamps cost what one costs, and by day nothing: walls, people
+//                and the road are lit warm from the lamp's side.  Painted anew when he has walked 6 m, and a few times a
+//                second while somebody carries a flame near
+//   the flames   one draw: a small tongue of flame and its glow in the air for every fire within 170 m, as quads
+//   the stands   one draw: a lamp on a turned wooden stand at the doors and stalls, a taller one at the gates and shrines
+//
+// Where: the things the world already has (placements.json: hearths, stalls, shrines, the pots by the house doors, the
+// gates; the land's towns and camps, src/land/towns.js) and whatever else burns in the scene (burning.js).
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { PH_SHADER, phoneUniforms } from './phone.js';
+import { burning } from './burning.js';
+
+const N = 128, SPAN = 128, HY = 12;      // texels, metres, the height range up and down (m)
+class LampPicture extends THREE.DataTexture { clone() { return this; } }        // (three.js copies a material's uniforms: never this one)
+const px = new Uint8Array(N * N * 4); for (let i = 0; i < N * N; i++) { px[i * 4] = px[i * 4 + 1] = px[i * 4 + 3] = 128; }
+const PIC = new LampPicture(px, N, N, THREE.RGBAFormat); PIC.minFilter = PIC.magFilter = THREE.LinearFilter; PIC.wrapS = PIC.wrapT = THREE.ClampToEdgeWrapping; PIC.needsUpdate = true;
+// the middle of the picture (scene x, z), 1 / its size, the light's strength (0: none, nothing is read); the height of its middle
+const L0 = { x: 0, y: 0, z: 1 / SPAN, w: 0 }, L1 = { x: 0, y: 0, z: 0, w: 0 };
+for (const lib of Object.values(THREE.ShaderLib)) if (lib && lib.uniforms && lib.uniforms.directionalLights) Object.assign(lib.uniforms, { lampPic: { value: PIC }, lampAt: { value: L0 }, lampH: { value: L1 } });
+const C = THREE.ShaderChunk;
+C.lights_pars_begin += `
+uniform sampler2D lampPic;
+uniform vec4 lampAt;
+uniform vec4 lampH;`;
+C.lights_fragment_end += `
+if ( lampAt.w > 0.0 ) {
+  vec3 lpW = ( vec4( - vViewPosition, 0.0 ) * viewMatrix ).xyz + cameraPosition;
+  vec4 lpT = texture2D( lampPic, ( lpW.xz - lampAt.xy ) * lampAt.z + 0.5 );
+  if ( lpT.b > 0.012 ) {
+    vec2 lpD = lpT.rg * 2.0 - 1.004;
+    float lpY = ( lpT.a * 2.0 - 1.004 ) * ${HY.toFixed(1)} + lampH.x - lpW.y;
+    vec3 lpN = ( vec4( normal, 0.0 ) * viewMatrix ).xyz;
+    float lpR = min( dot( lpD, lpD ), 1.0 );
+    float lpC = dot( lpN, vec3( lpD.x, clamp( lpY * 1.4, -1.0, 1.0 ) * sqrt( 1.0 - lpR * 0.8 ), lpD.y ) );
+    float lpL = lpT.b * lpT.b * clamp( 0.22 + 0.78 * lpC, 0.0, 1.0 ) / ( 1.0 + 0.10 * lpY * lpY );
+    reflectedLight.directDiffuse += diffuseColor.rgb * vec3( 1.0, 0.47, 0.155 ) * ( lpL * lampAt.w );
+  }
+}`;
+
+// ---------------------------------------------------------------- the kinds of fire
+// r: how far its light reaches (m), p: how strong, y: the flame's height over the ground, f: the flame's size (m), g: its glow's (m)
+const KIND = {
+  door: { r: 7.5, p: 0.72, y: 1.02, f: 0.17, g: 1.5, stand: 1 }, stall: { r: 8, p: 0.8, y: 1.02, f: 0.18, g: 1.6, stand: 1 }, shrine: { r: 8, p: 0.8, y: 1.02, f: 0.2, g: 1.7, stand: 1 },
+  gate: { r: 13, p: 1.0, y: 1.98, f: 0.5, g: 3.4, stand: 1.85 }, hearth: { r: 7.5, p: 0.75, y: 0.28, f: 0.34, g: 1.9 }, fire: { r: 13, p: 1.0, y: 0.45, f: 0.9, g: 4.2 },
+  hand: { r: 6.5, p: 0.66, y: 0, f: 0, g: 0 }, torch: { r: 9.5, p: 0.9, y: 0, f: 0, g: 2.2 },
+};
+const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
+const SEEN = 170, CELL = 48, MAX = 220, STANDS = 72;
+
+export class LampField {
+  // o: { scene, world(), game(), land(), looks }
+  constructor(o) {
+    Object.assign(this, o); this.sites = new Map(); this.near = []; this.live = []; this.at = null; this.t = 0; this.scanT = 0; this.paintT = 0; this.level = 0; this.ms = 0; this.counts = { lamps: 0, stands: 0, live: 0 };
+    this.I = new Float32Array(N * N); this.X = new Float32Array(N * N); this.Z = new Float32Array(N * N); this.H = new Float32Array(N * N); this.base = [this.I, this.X, this.Z, this.H].map((a) => a.slice());
+    this.flames = this.makeFlames(); this.stands = this.makeStands(); this.scene.add(this.flames, this.stands);
+  }
+  makeFlames() {
+    const q = new THREE.InstancedBufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); q.setIndex([0, 1, 2, 0, 2, 3]);
+    this.fa = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 4), 4); this.fb = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 4), 4); this.fa.setUsage(THREE.DynamicDrawUsage); this.fb.setUsage(THREE.DynamicDrawUsage);
+    q.setAttribute('at', this.fa); q.setAttribute('kind', this.fb); q.instanceCount = 0;           // at: x, y, z, how bright; kind: flame size, glow size, phase, 0
+    const m = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, uniforms: { time: { value: 0 }, level: { value: 0 }, ...phoneUniforms() },
+      vertexShader: /* glsl */ `
+        uniform float time; attribute vec4 at; attribute vec4 kind; varying vec2 vQ; varying vec4 vK; varying float vT;
+        void main() {
+          vec4 mv = viewMatrix * vec4(at.xyz, 1.0); float d = length(mv.xyz);
+          float fl = 1.0 + 0.10 * sin(time * 9.1 + kind.z) + 0.07 * sin(time * 17.3 + kind.z * 2.3);
+          // far off a flame keeps a size that can be seen: a point of light down the street
+          float s = max(kind.y * (0.93 + 0.07 * fl), d * 0.012);
+          mv.xyz *= 1.0 - min(0.55, d * 0.4) / max(d, 0.01);           // (a little towards the eye: the wall behind does not cut the glow)
+          mv.xy += position.xy * s; vQ = position.xy * s; vK = vec4(kind.x, s, at.w * smoothstep(${SEEN.toFixed(1)}, ${(SEEN * 0.7).toFixed(1)}, d), fl); vT = time * 6.0 + kind.z;
+          gl_Position = projectionMatrix * mv;
+        }`,
+      fragmentShader: /* glsl */ `
+        uniform float level; varying vec2 vQ; varying vec4 vK; varying float vT;
+        ${PH_SHADER}
+        void main() {
+          float r = length(vQ) / vK.y; if (r >= 1.0) discard;
+          float g = 1.0 - r; vec3 c = vec3(1.0, 0.46, 0.14) * (0.16 * g * g + 0.42 * pow(g, 7.0));
+          // the tongue: wide at the foot, drawn out to a point that leans in the air
+          if (vK.x > 0.0) { vec2 p = vQ / vK.x; p.y = p.y / vK.w + 0.35; p.x += 0.10 * sin(vT) * max(p.y, 0.0);
+            float w = 0.34 * sqrt(max(p.y + 0.28, 0.0)) * (1.0 - smoothstep(0.0, 1.25, p.y)); float e = 1.0 - smoothstep(w * 0.45, w, abs(p.x));
+            c += mix(vec3(3.4, 1.9, 0.62), vec3(2.6, 0.85, 0.16), smoothstep(0.0, 0.9, p.y)) * e * step(-0.28, p.y) * step(p.y, 1.25); }
+          gl_FragColor = vec4(c * vK.z * level, 1.0);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }`,
+    });
+    const o = new THREE.Mesh(q, m); o.name = 'night_flames'; o.frustumCulled = false; o.renderOrder = 6; o.visible = false; return o;
+  }
+  makeStands() {
+    const part = (g, hex, y) => { g = g.toNonIndexed(); g.translate(0, y, 0); g.deleteAttribute('uv'); const c = new THREE.Color(hex), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; };
+    const P = [part(new THREE.CylinderGeometry(0.05, 0.15, 0.09, 8), 0x5a3a20, 0.045), part(new THREE.CylinderGeometry(0.02, 0.032, 0.8, 6), 0x6a4526, 0.48), part(new THREE.CylinderGeometry(0.05, 0.02, 0.05, 7), 0x5a3a20, 0.7), part(new THREE.CylinderGeometry(0.105, 0.03, 0.075, 9), 0x9a5230, 0.915), part(new THREE.CylinderGeometry(0.09, 0.09, 0.004, 9), 0xd8903a, 0.95)];
+    const im = new THREE.InstancedMesh(mergeGeometries(P, false), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, name: 'lamp_stand' }), STANDS);
+    im.name = 'lamp_stands'; im.count = 0; im.visible = false; im.receiveShadow = true; im.castShadow = false; im.frustumCulled = true; return im;
+  }
+
+  // ---------------------------------------------------------------- where the fires are
+  // the sites of a tile, in cells of 48 m, made once: { x, y (tile metres), kind, on (which part of the evening it is lit), late (burns through the night) }
+  tileSites(e) {
+    const cells = new Map(), pl = e.place || {}, all = [];
+    const free = (x, y, d) => { const i = Math.floor(x / CELL), j = Math.floor(y / CELL); for (let a = i - 1; a <= i + 1; a++) for (let b = j - 1; b <= j + 1; b++) for (const s of cells.get(a + ',' + b) || []) if (Math.hypot(s.x - x, s.y - y) < d) return false; return true; };
+    const put = (kind, x, y, z, gap) => { if (gap && !free(x, y, gap)) return; const k = Math.floor(x / CELL) + ',' + Math.floor(y / CELL), h = hash(x, y), s = { x, y, z, kind, on: h * 0.7, late: kind === 'gate' || kind === 'shrine' || kind === 'fire' || h < 0.5, ph: h * 40 }; let c = cells.get(k); if (!c) cells.set(k, (c = [])); c.push(s); all.push(s); };
+    for (const b of pl.buildings || []) if (b.kind === 'gate' && b.pos) { const c = Math.cos(b.rot || 0), s = Math.sin(b.rot || 0); for (const v of [-9.5, 6.5]) for (const u of [-1, 1]) put('gate', b.pos[0] + u * 4.3 * c - v * s, b.pos[1] + u * 4.3 * s + v * c, null); }
+      else if (b.kind === 'palace' && b.pos) for (let i = 0; i < 8; i++) put('gate', b.pos[0] - 28 + i * 8, b.pos[1] - 34, null);
+    const L = pl.life || [], near = (l, a, b) => { const s = Math.sin(l.rot || 0), c = Math.cos(l.rot || 0); return [l.pos[0] + a * c - b * s, l.pos[1] + a * s + b * c]; };
+    for (const l of L) if (l.type === 'prop') {
+      if (l.id === 'hearth') put('hearth', l.pos[0], l.pos[1], l.z, 9); else if (/^stall_/.test(l.id)) put('stall', ...near(l, 1.55, -0.95), l.z, 5); else if (l.id === 'shrine') put('shrine', ...near(l, 0.75, -0.6), l.z, 4);
+    }
+    for (const l of L) if (l.type === 'prop' && l.zone === 'house_front' && /^(water_pot|pot_stack|grain_basket|storage_jar)$/.test(l.id)) put('door', ...near(l, 0.62, 0.05), l.z, 11);
+    for (const s of pl.dressSpots || []) if (s.kind === 'shrine' || s.kind === 'door') put('door', s.x, s.y, null, 9);
+    return { cells, all };
+  }
+  // the same for a town or camp of the land (its layout: metres round its middle)
+  townSites(pl) {
+    const cells = new Map(), s = pl.s; let n = 0;
+    const put = (kind, x, y) => { const k = Math.floor(x / CELL) + ',' + Math.floor(y / CELL), h = hash(x + 3, y), c = cells.get(k) || []; if (!cells.has(k)) cells.set(k, c); if (c.some((o) => Math.hypot(o.x - x, o.y - y) < 10)) return; c.push({ x, y, z: null, kind, on: h * 0.7, late: kind !== 'door' || h < 0.5, ph: h * 40 }); n++; };
+    for (const it of (pl.lay && pl.lay.items) || []) {
+      const ox = Math.sin(it.rot || 0), oy = -Math.cos(it.rot || 0), side = 0.24 * it.w;
+      if (/^(flat|thatch|tall|round|leaf|tent|tentR)$/.test(it.k)) { if (hash(it.x, it.y + 5) < 0.6) put('door', it.x + ox * (it.d / 2 + 0.45) - oy * side, it.y + oy * (it.d / 2 + 0.45) + ox * side); } else if (it.k === 'fire' || it.k === 'altar') put('fire', it.x, it.y); else if (it.k === 'stall') put('stall', it.x + ox * 1.8, it.y + oy * 1.8);
+    }
+    return { cells, n, id: s.id };
+  }
+  // the sites near the hero with their places in the scene (heights looked up once, a few at a time)
+  gather(p) {
+    const out = this.near; out.length = 0; const W = this.world(), land = this.land && this.land();
+    const take = (S, ox, oz, key) => {
+      const x = p.x - ox, y = -(p.z - oz), r = Math.ceil(SEEN / CELL), ci = Math.floor(x / CELL), cj = Math.floor(y / CELL);
+      for (let i = ci - r; i <= ci + r; i++) for (let j = cj - r; j <= cj + r; j++) for (const s of S.cells.get(i + ',' + j) || []) { const d = Math.hypot(s.x - x, s.y - y); if (d < SEEN) out.push({ s, x: ox + s.x, z: oz - s.y, d, key }); }
+    };
+    const used = new Set();
+    for (const [id, e] of W.tiles) { const k = 't' + id; used.add(k); let S = this.sites.get(k); if (!S || S.life !== (e.place && e.place.life)) { S = this.tileSites(e); S.life = e.place && e.place.life; this.sites.set(k, S); } take(S, e.group.position.x, e.group.position.z, k); }
+    if (land && land.towns && land.towns.places) for (const [id, pl] of land.towns.places) { const k = 'l' + id; used.add(k); let S = this.sites.get(k); if (!S || S.lay !== pl.lay) { S = this.townSites(pl); S.lay = pl.lay; this.sites.set(k, S); } take(S, (pl.s.x - W.origin.x) * 1000, -(pl.s.y - W.origin.y) * 1000, k); }
+    for (const k of this.sites.keys()) if (!used.has(k)) this.sites.delete(k);
+    out.sort((a, b) => a.d - b.d); if (out.length > MAX - 24) out.length = MAX - 24;
+  }
+  // the ground under a site and whether something stands there already (a stand inside a wall is moved off or left out)
+  settle(n) {
+    const s = n.s, W = this.world(), v = _v.set(n.x, 0, n.z); s.ok = true;
+    const g = W.heightAt(v, false); if (g === null || g === undefined) { s.gy = s.z ?? 0; s.ok = s.z !== null; return; }
+    s.gy = g; if (!KIND[s.kind].stand) return;
+    const over = (x, z) => { v.set(x, 0, z); const t = W.heightAt(v, true); return t !== null && t - g > 0.4; };
+    if (over(n.x, n.z)) { s.ok = false; for (const [dx, dz] of [[0.7, 0], [-0.7, 0], [0, 0.7], [0, -0.7], [1.4, 0], [-1.4, 0], [0, 1.4], [0, -1.4]]) if (!over(n.x + dx, n.z + dz)) { s.x += dx; s.y -= dz; n.x += dx; n.z += dz; s.ok = true; break; } }
+  }
+  // the flames of people and things (burning.js) that are in the scene now
+  scan() { this.live = burning(this.scene).map((x) => ({ o: x.o, k: KIND[x.kind] })); }
+
+  // ---------------------------------------------------------------- the picture of the light
+  add(A, x, y, z, r, p) {
+    const [I, X, Z, H] = A, u = (x - L0.x) / SPAN * N + N / 2 - 0.5, v = (z - L0.y) / SPAN * N + N / 2 - 0.5, m = SPAN / N, R = r / m;
+    const i0 = Math.max(1, Math.ceil(u - R)), i1 = Math.min(N - 2, Math.floor(u + R)), j0 = Math.max(1, Math.ceil(v - R)), j1 = Math.min(N - 2, Math.floor(v + R));
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+      const dx = (u - i) * m, dz = (v - j) * m, d2 = dx * dx + dz * dz, q = 1 - d2 / (r * r); if (q <= 0) continue;
+      const w = p * q * q / (1 + d2 * 0.16), k = j * N + i, l = w / Math.sqrt(d2 + 0.8); I[k] += w; X[k] += dx * l; Z[k] += dz * l; H[k] += (y - L1.x) * w;
+    }
+  }
+  encode(A) {
+    const [I, X, Z, H] = A;
+    for (let k = 0, o = 0; k < N * N; k++, o += 4) {
+      const w = I[k]; if (w <= 0) { if (px[o + 2]) { px[o] = px[o + 1] = px[o + 3] = 128; px[o + 2] = 0; } continue; }
+      px[o] = 128 + 127 * X[k] / w; px[o + 1] = 128 + 127 * Z[k] / w; px[o + 2] = Math.min(255, 255 * Math.sqrt(Math.min(1, w))); px[o + 3] = Math.max(0, Math.min(255, 128 + 127 * H[k] / w / HY));
+    }
+    PIC.needsUpdate = true;
+  }
+  burns(s, level, late) { return s.ok && level > s.on * 0.8 && (!late || s.late); }
+
+  // every frame.  p: the hero (scene), level: how much burns (looks.lampLevel), hour: the clock's
+  update(dt, p, level, hour) {
+    const t0 = performance.now(); this.t += dt; this.level = level;
+    if (level <= 0.001) { if (this.flames.visible || L0.w) { this.flames.visible = this.stands.visible = false; L0.w = 0; this.at = null; } this.ms = 0; return; }
+    const org = this.world().origin, late = hour >= 22.5 || hour < 4, F = this.flames.material.uniforms; F.time.value = this.t % 1000; F.level.value = Math.min(1, level * 1.6);
+    L0.w = Math.min(1, level * 1.25) * 1.9 * (1 + 0.025 * Math.sin(this.t * 8.3) + 0.02 * Math.sin(this.t * 13.7));
+    this.scanT -= dt; if (this.scanT <= 0) { this.scanT = 1.1; this.scan(); }
+    const A = this.at, moved = !A || Math.hypot(A.x - p.x, A.z - p.z) > 6 || A.o !== org.x + ',' + org.y || A.tiles !== this.world().tiles.size || A.late !== late || Math.abs(A.level - level) > 0.02 || this.todo;
+    let paint = false;
+    if (moved && (!A || !this.todo || Math.hypot(A.x - p.x, A.z - p.z) > 6 || this.t > this.todoT)) {
+      this.gather(p); L0.x = Math.round(p.x); L0.y = Math.round(p.z); L1.x = Math.round(p.y);
+      let n = 0; this.todo = false; const most = A ? 6 : 400;
+      for (const x of this.near) if (x.s.ok === undefined) { if (n++ >= most) { this.todo = true; break; } this.settle(x); }
+      this.todoT = this.t + 0.12;
+      for (const a of this.base) a.fill(0);
+      for (const x of this.near) if (x.d < SPAN * 0.62 && this.burns(x.s, level, late)) { const K = KIND[x.s.kind]; this.add(this.base, x.x, x.s.gy + K.y + 0.15, x.z, K.r, K.p); }
+      this.at = { x: p.x, z: p.z, o: org.x + ',' + org.y, tiles: this.world().tiles.size, late, level }; this.placeStands(late, level); paint = true;
+    }
+    // what is carried, and the flames of the story: their places now
+    const carried = this.live, a = this.fa.array, b = this.fb.array; let k = 0, any = 0;
+    this.paintT -= dt; const now = paint || (carried.length && this.paintT <= 0);
+    if (now) { this.paintT = 0.14; this.I.set(this.base[0]); this.X.set(this.base[1]); this.Z.set(this.base[2]); this.H.set(this.base[3]); }
+    for (const c of carried) {
+      if (!c.o.parent) continue; let on = true; for (let q = c.o; q; q = q.parent) if (!q.visible) { on = false; break; } if (!on) continue;
+      const m = c.o.matrixWorld.elements, x = m[12], y = m[13], z = m[14], d = Math.hypot(x - p.x, z - p.z); if (d > 90) continue; any++;
+      if (now && d < SPAN / 2) this.add([this.I, this.X, this.Z, this.H], x, y + 0.2, z, c.k.r, c.k.p);
+      if (c.k.g && k < MAX) { const i = k++ * 4; a[i] = x; a[i + 1] = y; a[i + 2] = z; a[i + 3] = 1; b[i] = 0; b[i + 1] = c.k.g; b[i + 2] = c.o.id % 40; b[i + 3] = 0; }
+    }
+    if (now && (paint || any || this.hadAny)) { this.encode([this.I, this.X, this.Z, this.H]); this.hadAny = any > 0; }
+    if (paint || k || this.hadK) {
+      for (const x of this.near) { if (k >= MAX) break; if (!this.burns(x.s, level, late)) continue; const K = KIND[x.s.kind], i = k++ * 4; a[i] = x.x; a[i + 1] = x.s.gy + K.y; a[i + 2] = x.z; a[i + 3] = 1; b[i] = K.f; b[i + 1] = K.g; b[i + 2] = x.s.ph; b[i + 3] = 0; }
+      this.flames.geometry.instanceCount = k; this.fa.needsUpdate = this.fb.needsUpdate = true; this.hadK = any > 0;
+    }
+    this.flames.visible = this.flames.geometry.instanceCount > 0; this.counts.lamps = k || this.flames.geometry.instanceCount; this.counts.live = any;
+    this.ms = this.ms * 0.95 + (performance.now() - t0) * 0.05;
+  }
+  placeStands(late, level) {
+    let n = 0; const m = _m;
+    for (const x of this.near) { const K = KIND[x.s.kind]; if (!K.stand || x.d > 75 || n >= STANDS || !this.burns(x.s, level, late)) continue; m.makeScale(K.stand > 1 ? 1.7 : 1.08, K.stand * 1.05, K.stand > 1 ? 1.7 : 1.08); m.setPosition(x.x, x.s.gy, x.z); this.stands.setMatrixAt(n++, m); }
+    this.stands.count = n; this.stands.visible = n > 0; this.stands.instanceMatrix.needsUpdate = true; if (n) this.stands.computeBoundingSphere(); this.counts.stands = n;
+  }
+}
+const _v = new THREE.Vector3(), _m = new THREE.Matrix4();

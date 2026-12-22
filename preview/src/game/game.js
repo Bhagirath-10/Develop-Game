@@ -688,8 +688,7 @@ class Game {
   choose(id) { if (this.choice) this.bus.emit('PlayerChoseOption', { conversation: this.choice.conversation, choiceId: id }); }
   setHour(h) {
     this.hour = h;
-    const name = h >= 5 && h < 9 ? 'morning' : h >= 9 && h < 13 ? 'noon' : h >= 13 && h < 17 ? 'afternoon' : 'evening';
-    const i = this.c.TIMES.findIndex((t) => t.name === name); if (i >= 0) this.c.setTime(i);
+    this.c.setHour(h);          // the light of the hour (main.js, src/render/night.js)
   }
 
   // ------------------------------------------------------------ NPC behaviour

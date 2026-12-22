@@ -31,7 +31,7 @@ export const S = {
     side_pandava: 'Pandava side', side_kaurava: 'Kaurava side', free_world: 'Side work', no_chapter: 'Any chapter',
     // pause header
     paused: 'Paused', free_roam: 'Free roam', mission: 'Mission', objective: 'Objective', time_of_day: 'Time', purse: 'Purse', nishka: 'nishka', krishnala: 'krishnala',
-    morning: 'Morning', noon: 'Midday', afternoon: 'Afternoon', evening: 'Evening', muhurta: 'muhurta',
+    morning: 'Morning', noon: 'Midday', afternoon: 'Afternoon', evening: 'Evening', night: 'Night', muhurta: 'muhurta',
     // map
     map_help: 'Drag: move · Wheel: zoom · Click: mark', map_help_touch: 'Drag: move · Pinch: zoom · Tap: mark',
     side_blip: 'Side work', event_blip: 'Chance meeting', you: 'You', giver: 'Story', objective_blip: 'Objective', person: 'Person', waypoint: 'Mark', tirtha: 'Bathing place',
@@ -85,7 +85,7 @@ export const S = {
     kind_prep: 'तैयारियाँ', kind_deed: 'पराक्रम', kind_job: 'काम', kind_activity: 'खेल', kind_wanderer: 'राही', kind_random_event: 'अचानक भेंटें',
     side_pandava: 'पांडव पक्ष', side_kaurava: 'कौरव पक्ष', free_world: 'अन्य काम', no_chapter: 'कोई भी अध्याय',
     paused: 'विराम', free_roam: 'खुला घूमना', mission: 'मिशन', objective: 'लक्ष्य', time_of_day: 'समय', purse: 'थैली', nishka: 'निष्क', krishnala: 'कृष्णल',
-    morning: 'सुबह', noon: 'दोपहर', afternoon: 'तीसरा पहर', evening: 'संध्या', muhurta: 'मुहूर्त',
+    morning: 'सुबह', noon: 'दोपहर', afternoon: 'तीसरा पहर', evening: 'संध्या', night: 'रात', muhurta: 'मुहूर्त',
     map_help: 'खींचें: सरकाएँ · पहिया: ज़ूम · क्लिक: चिह्न', map_help_touch: 'खींचें: सरकाएँ · चुटकी: ज़ूम · छुएँ: चिह्न',
     side_blip: 'अन्य काम', event_blip: 'अचानक भेंट', you: 'आप', giver: 'कथा', objective_blip: 'लक्ष्य', person: 'व्यक्ति', waypoint: 'चिह्न', tirtha: 'स्नान-घाट',
     ferry: 'नाव-घाट', landmark: 'प्रमुख स्थान', activity: 'खेल', story_place: 'कथा-स्थान', viewpoint: 'दृश्य-स्थल', home: 'घर',

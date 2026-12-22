@@ -9,6 +9,8 @@ import { loadCharacter as loadBody, pose, Labels, setClip, turnHead, bodies, pre
 import { startGame, MISSION_CHARS } from './game/game.js';
 import { townCast, dress, setTownLang, work as townWork, townInfo } from './game/townsfolk.js';
 import { Look, TIMES } from './render/look.js';
+import { timeAt, mixTimes, nameAt, hourStep } from './render/night.js';
+import { LampField } from './render/lamps.js';
 import { TIERS, RQ, pickTier, FpsGovernor, DynamicRes, StepWatch, isPhoneAgent, isSoftwareGl, probeGpu, gpuStep, phoneTier, MAX_STEP, BATTERY } from './render/quality.js';
 import { Thermal, WARM_NOTE } from './render/thermal.js';
 import { updateCrowd, setCrowdPhone, setCrowdStep, crowd } from './render/crowd.js';
@@ -214,12 +216,38 @@ function updateFarLand() {
   farLand.position.y = 3.2;
 }
 
-// Time of day (src/render/look.js TIMES: afternoon, morning, noon, evening): sun, sky, haze, dust and colour grade.
-let timeIdx = 0;
+// Time of day (src/render/look.js TIMES: afternoon, morning, noon, evening, night): sun, sky, haze, dust and colour
+// grade.  A time is shown by its name (setTime, setTimeName: the title, a story's scene) until the game's clock is set or
+// runs into another part of the day; else it follows the clock (followClock): the evening sinks into the night and the
+// night into the morning by the hour, and where the clock runs over 9, 13 or 17 o'clock the light goes over in 10 s.
+let timeIdx = 0, clock = null, lamps = null;        // clock: { h: the hour shown, ease: { a, b, k } or null }; null: a time by its name
 function setTime(i) {
-  timeIdx = (i + TIMES.length) % TIMES.length;
-  looks.setTime(TIMES[timeIdx]);
-  if (ground) ground.setDustColour(new THREE.Color(0.62, 0.52, 0.4).multiply(looks.sunColor).multiplyScalar(0.5 + 0.5 * Math.sin(THREE.MathUtils.degToRad(TIMES[timeIdx].el))));
+  timeIdx = (i + TIMES.length) % TIMES.length; clock = null; looks.hour = { morning: 7, noon: 12, afternoon: 15, evening: 18, night: 21.5 }[TIMES[timeIdx].name];
+  looks.setTime(TIMES[timeIdx]); dustColour();
+}
+function dustColour() {
+  const t = looks.time, d = t.lit === undefined ? 0.5 + 0.5 * Math.sin(THREE.MathUtils.degToRad(t.el)) : (0.5 + 0.5 * t.lit) * (1 - 0.72 * (t.night || 0));
+  if (ground) ground.setDustColour(new THREE.Color(0.62, 0.52, 0.4).multiply(looks.sunColor).multiplyScalar(d));
+}
+// the clock stands at h now: at once when somebody set it, softly when it only ran on
+function setHour(h) {
+  const was = clock ? clock.h : null, q = hourStep(h), T = timeAt(q, TIMES), a = clock && !clock.ease && clock.T.a, ran = was !== null && h >= was && h - was < 0.04;
+  timeIdx = Math.max(0, TIMES.findIndex((t) => t.name === nameAt(h))); looks.hour = h;
+  if (ran && clock.ease && !T.k) { clock.h = h; return; }
+  if (ran && clock.q === q) { clock.h = h; return; }
+  const day = ran && a && clock.T.k === 0 && T.k === 0 && T.a !== a && !a.night && !T.a.night;
+  const same = ran && clock.T.time === T.time;
+  clock = { h, q, T, ease: day ? { a, b: T.a, k: 0 } : null };
+  if (day || same) return;
+  looks.setTime(T.time, T.k ? T : null); dustColour();
+}
+function followClock(dt) {
+  if (!clock || !game) return;
+  if (game.hour !== clock.h) setHour(game.hour);
+  const e = clock.ease; if (!e || !dt) return;
+  e.k = Math.min(1, e.k + Math.min(dt, 0.1) / 10);
+  if (e.k >= 1) { clock.ease = null; looks.setTime(e.b); } else looks.setTime(mixTimes(e.a, e.b, e.k), e);
+  dustColour();
 }
 
 // ---------------------------------------------------------------- loading
@@ -299,6 +327,7 @@ async function boot() {
   ground = new GroundLife(scene, looks.T.grass);
   ground.lazy = STREAM;          // its masks are made in pieces after the title (loadRest)
   setTime(0);
+  lamps = new LampField({ scene, world: () => world, land: () => land });
 
   const start = manifest.start;
   world.origin = { x: Math.floor(start.x_km), y: Math.floor(start.y_km) };
@@ -349,7 +378,7 @@ async function boot() {
   const early = STREAM ? warmer.warm(scene, warmPause) : null;
   if (GAME) {
     progress(0.95, loadW('story'));
-    game = await startGame({ world, scene, camera, renderer, state, manifest, hero, freeSpot, loadCharacter, base: BASE, params: P, canvas, setTime, TIMES, looks,
+    game = await startGame({ world, scene, camera, renderer, state, manifest, hero, freeSpot, loadCharacter, base: BASE, params: P, canvas, setTime, setHour, TIMES, looks,
       walkers: () => npcs, prepareCharacter, bodiesKept, bodyHere: (id) => content.bodyHere(id, manifest, BASE), wallAhead, treeAt, labels,      // the hero's own collision (tile colliders, tree trunks), reused for the mission's people
       // the one place that moves a mission person's body (people.js may change how characters are animated)
       animate: (rig, phase, amount, breath) => pose(rig, phase, amount, breath) });
@@ -983,6 +1012,8 @@ function frame(now) {
       thermal.slowDown(looks.phoneStep, why); setPhoneStep(thermal.level, why);
     }
   }
+  followClock(frozen ? 0 : dt);
+  if (lamps) lamps.update(frozen ? 0 : dt, state.pos, api.noLamps ? 0 : looks.lampLevel, looks.hour);
   if (!skip) { looks.render(frozen ? 0 : dt, state.pos, state.ground ?? state.pos.y); api.drawn++; api.drawnAt = now; }
   // the first frame of the title and of play (its picture drawn, or not asked for: ?draw=demand): the load times of
   // the performance readout and the tests
@@ -1050,7 +1081,9 @@ Object.assign(api, {
   qualityMode: (m) => setQualityMode(m),
   look,
   three: { scene, camera, renderer, look: looks, dynres },
-  setTime,
+  setTime, setHour,
+  // the time of day as it is shown now (test_night.mjs)
+  light: () => ({ name: TIMES[timeIdx].name, hour: looks.hour, byClock: !!clock, easing: !!(clock && clock.ease), lamps: looks.lampLevel, exposure: looks.time.exposure, sunI: looks.time.sunI, night: looks.time.night || 0, field: lamps && { ...lamps.counts, ms: +lamps.ms.toFixed(3), todo: !!lamps.todo } }),
   state: () => {
     const km = world.toWorldKm(state.pos);
     return { x_km: km.x, y_km: km.y, y: state.pos.y, ground: world.heightAt(state.pos, false), floor: floorAt(state.pos, state.pos.y),

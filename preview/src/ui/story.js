@@ -13,6 +13,7 @@ import { ColdFight } from './coldfight.js';
 import { variantCards, bondRow } from '../game/endings.js';
 import { hasEve } from './eve.js';                                // the eve of the last day (doc 18 CE5)
 import { ew } from '../game/endcards_words.js';
+import { burns } from '../render/burning.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const flat = (v) => V(v.x, 0, v.z);
@@ -67,7 +68,7 @@ export class ColdOpen {
       const sc = 1.1 + (k % 3) * 0.35;
       const p = gate.clone().addScaledVector(inward, 9 + k * 4.5).addScaledVector(side, (k % 2 ? 1 : -1) * (5 + k * 1.6)); p.y = (g.ground(p) ?? p.y) + sc * 0.95;
       s.position.copy(p); s.scale.set(sc, sc * 2, 1); s.userData.base = sc; s.userData.ph = k * 2.3; s.userData.low = true;
-      fire.add(s);
+      fire.add(burns(s, 'fire'));
     }
     g.root.add(fire);
     this.staged = { gate, inward, side, hero, kripa, runner: null, runFrom, runTo, fire, weapons, was };
