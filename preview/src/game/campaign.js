@@ -162,6 +162,14 @@ export class Campaign {
     return out;
   }
 
+  // the side work whose conditions hold now, at any hour (the mission card shows what a mission opened: "New on your map").
+  // The chapter's number follows its flag only a moment later: taken as it will be.
+  sideMet() {
+    const p = this.g.progress, ch = p.chapter; p.chapter = Math.max(ch, this.chapterNow());
+    const first = (m) => (m.kind === 'activity' ? 0 : m.kind === 'job' ? 1 : 2);          // contests, work, then people with a story
+    try { return new Set(this.order.filter((m) => SIDE.has(m.kind) && !this.passed(m.id) && this.requiresMet(m)).sort((a, b) => first(a) - first(b)).map((m) => m.id)); } finally { p.chapter = ch; }
+  }
+
   // ---------------------------------------------------------------- mission files (fetched when their blip is shown)
   async load(id) {
     if (this.defs.has(id)) return this.defs.get(id);

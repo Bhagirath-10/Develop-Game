@@ -175,7 +175,7 @@ export class ProfileUi {
 
   // ---------------------------------------------------------------- the game: the "Mission complete" card
   listen(g) {
-    g.bus.on('MissionStarted', () => { this.atStart = { money: g.money, dharma: g.progress.dharma, xp: g.progress.xp }; });
+    g.bus.on('MissionStarted', () => { this.atStart = { money: g.money, dharma: g.progress.dharma, xp: g.progress.xp, side: g.campaign ? g.campaign.sideMet() : null }; });
     const hud = g.hud; const orig = hud.passedScreen.bind(hud);
     hud.passedScreen = (result, def, text, onContinue) => {
       try { this.card(g, result, def, text, onContinue); } catch (e) { console.warn('mission card', e); orig(result, def, text, onContinue); }
@@ -206,15 +206,17 @@ export class ProfileUi {
     const run = new Set(result.medals); const rec = g.hub.missionLog.passed.get(def.id); const best = new Set(rec && rec.medals ? rec.medals : result.medals);
     const medals = (def.medals || []).map((m) => ({ id: m.id, text: text(m.text), state: run.has(m.id) ? (at.has(m.id) ? 'got' : 'new') : best.has(m.id) ? 'kept' : 'no' }));
     const max = (def.medals || []).length, got = medals.filter((m) => m.state !== 'no').length;
+    // what it opened: work, contests and tales that wait on the map now and did not before
+    const opened = !replay && s0.side && g.campaign ? [...g.campaign.sideMet()].filter((id) => !s0.side.has(id) && id !== def.id).map((id) => u.tx(g.campaign.meta(id).title)) : [];
     const closed = () => { this.lastCard = { ...this.lastCard, closed: true }; onContinue(); };
-    const info = { id: def.id, lang, title: text(def.title), kind, got, max, earned: replay ? [] : earned.slice(0, 4), before, after, chapter, medals, tier: tierOf(got, max), replay,
+    const info = { id: def.id, lang, title: text(def.title), kind, got, max, earned: replay ? [] : earned.slice(0, 4), opened, before, after, chapter, medals, tier: tierOf(got, max), replay,
       chapterDone: !!(chapter && g.flags.get(chapterFlag(chapter))), nextTitle: '', nextLine: nx && nx.id !== def.id ? curiosity(u.tx(nx.summary)) : '',
       onContinue: () => { closed(); if (M) M.cardClosed(def); },
       onReplay: replay ? () => { closed(); M.again(); } : M && M.canReplay(def.id, g) ? () => { closed(); M.replay(def.id); } : null };
     g.hud.card.classList.remove('on'); g.hud.cardLeft = 0;          // a start card still fading goes at once
     missionCard(g.hud.screen, info);
     this.lastCard = { id: def.id, title: info.title, got, run: result.medals.length, max, tier: info.tier, medals: medals.map((m) => m.state), replay, canReplay: !!info.onReplay,
-      earned: info.earned, before: before.story.pct, after: after.story.pct, sideBefore: before.side.done, sideAfter: after.side.done, chapter, chapterDone: info.chapterDone, next: nx ? nx.id : null, nextLine: info.nextLine, closed: false };
+      earned: info.earned, opened, before: before.story.pct, after: after.story.pct, sideBefore: before.side.done, sideAfter: after.side.done, chapter, chapterDone: info.chapterDone, next: nx ? nx.id : null, nextLine: info.nextLine, closed: false };
     this.atStart = null;
   }
 
@@ -373,6 +375,7 @@ function injectCss() {
   .pfc-earn { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 12px 0 14px; }
   .pfc-earn span { padding: 5px 12px; border: 1px solid rgba(224, 173, 79, 0.4); border-radius: 999px; background: rgba(224, 173, 79, 0.12); font-size: 14px; color: var(--u-dim); }
   .pfc-earn b { color: #fff; }
+  .pfc-new { margin: -4px 0 14px; font-size: 14px; line-height: 1.35; color: var(--u-dim); } .pfc-new b { color: #7fc4e8; font-weight: 600; }
   .pfc-prog { text-align: left; }
   .pfc-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--u-dim); }
   .pfc-row b { font: 600 18px/1 var(--sans); letter-spacing: 0; color: var(--u-gold2); }
@@ -395,10 +398,10 @@ function injectCss() {
   /* a phone held sideways: two columns (what was earned | the progress and the next mission), Continue below */
   @media (max-height: 500px) {
     .pfc { width: min(720px, 94vw); display: grid; grid-template-columns: 1fr 1fr; column-gap: 26px; align-items: start; padding: 14px 22px 12px; }
-    .pfc-k, .g-screen .pfc h2, .pfc-stars, .pfc-earn { grid-column: 1; }
+    .pfc-k, .g-screen .pfc h2, .pfc-stars, .pfc-earn, .pfc-new { grid-column: 1; }
     .pfc-prog { grid-column: 2; grid-row: 1 / 4; margin-top: 4px; } .pfc-next { grid-column: 2; grid-row: 4 / 6; margin-top: 8px; padding-top: 8px; }
     .pfc .btns { grid-column: 1 / -1; margin-top: 10px; }
-    .g-screen .pfc h2 { font-size: 22px; } .pfc-stars { font-size: 20px; } .pfc-earn { margin: 8px 0 0; } .pfc-earn span { font-size: 13px; padding: 4px 10px; }
+    .g-screen .pfc h2 { font-size: 22px; } .pfc-stars { font-size: 20px; } .pfc-earn { margin: 8px 0 0; } .pfc-earn span { font-size: 13px; padding: 4px 10px; } .pfc-new { margin: 6px 0 0; font-size: 13px; }
     .pfc-nodes { margin-top: 8px; } .pfc .g-btn { padding: 10px 22px; font-size: 16px; }
   }
   `;
