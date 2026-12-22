@@ -341,7 +341,7 @@
           "when": { "type": "flag", "flag": "ch03.child_hurt", "equals": true },
           "reason": {
             "key": "m.ch03k.f.child2",
-            "en": "You drove into a child. A suta who does that is no suta.",
+            "en": "You drove into a child. Such a suta is no suta.",
             "hi": "तुम्हारा रथ एक बच्चे से टकरा गया। ऐसा सूत, सूत नहीं।"
           }
         }
