@@ -124,7 +124,7 @@
       "on_enter": [
         { "do": "spawn_prop", "id": "obj_mule_car", "model": "mule_car_closed", "location": "loc_royal_storehouse" },
         { "do": "spawn_prop", "id": "obj_sealed_jars", "model": "jar_sealed_x6", "location": "loc_royal_storehouse" },
-        { "do": "start_timer", "timer": "load_fast", "seconds": 85 },
+        { "do": "start_timer", "timer": "load_fast", "seconds": 90 },
         { "do": "show_hint", "text": { "key": "hint.ch04_purochanas_mule_car.jars", "en": "The jars are heavy and slippery. Walk; a dropped jar breaks.", "hi": "घड़े भारी और फिसलन वाले हैं। चलो; गिरा घड़ा टूटता है।" } }
       ],
       "objectives": [
@@ -679,8 +679,8 @@
       "id": "fast_load",
       "text": {
         "key": "m.ch04_purochanas_mule_car.medal.load",
-        "en": "Load the car in under 85 seconds.",
-        "hi": "85 सेकंड से कम में गाड़ी लादो।"
+        "en": "Load the car in under 90 seconds.",
+        "hi": "90 सेकंड से कम में गाड़ी लादो।"
       },
       "check": {
         "type": "not",

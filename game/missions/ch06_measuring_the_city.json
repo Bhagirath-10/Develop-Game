@@ -308,7 +308,7 @@
     {
       "id": "walk_the_cord",
       "checkpoint": true,
-      "on_enter": [ { "do": "give_item", "item": "item_measuring_cord" }, { "do": "spawn_prop", "id": "obj_wall_pegs", "model": "boundary_peg_set_8", "location": "loc_indraprastha" }, { "do": "start_timer", "timer": "pegs_fast", "seconds": 255 } ],
+      "on_enter": [ { "do": "give_item", "item": "item_measuring_cord" }, { "do": "spawn_prop", "id": "obj_wall_pegs", "model": "boundary_peg_set_8", "location": "loc_indraprastha" }, { "do": "start_timer", "timer": "pegs_fast", "seconds": 270 } ],
       "objectives": [
         {
           "id": "pegs",
@@ -1012,8 +1012,8 @@
       "id": "fast_pegs",
       "text": {
         "key": "m.ch06_measuring_the_city.medal.fast_pegs",
-        "en": "Drive all the pegs in under 255 seconds.",
-        "hi": "255 सेकंड से कम में सारी खूँटियाँ गाड़ो।"
+        "en": "Drive the pegs within four and a half minutes.",
+        "hi": "साढ़े चार मिनट में सारी खूँटियाँ गाड़ो।"
       },
       "check": {
         "type": "not",

@@ -256,7 +256,7 @@
         {
           "do": "start_timer",
           "timer": "ring_fast",
-          "seconds": 675
+          "seconds": 690
         },
         {
           "do": "set_npc_task",
@@ -500,7 +500,7 @@
         {
           "do": "start_timer",
           "timer": "ring_fast",
-          "seconds": 560
+          "seconds": 570
         },
         {
           "do": "spawn_prop",
