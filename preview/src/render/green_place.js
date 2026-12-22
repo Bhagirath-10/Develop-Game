@@ -9,28 +9,28 @@ import { vnoise, smooth, clamp } from '../land/noise.js';
 import { gridHeight } from '../land/build.js';
 import { WATER_Y } from '../land/spec.js';
 import { Plots } from './green_plots.js';
-import { K } from './green_paint.js';
 
 export const F_IN = 0.68;              // a plant begins to sink at this part of its distance
 const SPREAD = 0.24, POW = 0.86;       // a quarter of the grass goes on to the full reach, the rest ends sooner
 const FRINGE = 75;                     // m of a built tile's edge where ours thin out
 const NB = 48, NB2 = NB * NB, FN = 13; // the grid of what the land says (8 m, rolls with him) and its numbers:
 const FARM = 0, FOREST = 1, TOWN = 2, WET = 3, SAND = 4, DUNE = 5, ROCK = 6, LUSH = 7, STILL = 8, GULLY = 9, ROAD = 10, N15 = 11, N90 = 12;          // (and two slow noises: patches of 15 m, pastures of 90 m)
-const T_ = 0, B_ = 1, F_ = 2, S_ = 3;  // the four draws: tufts, bushes, flat things, stones
+const G_ = 0, H_ = 1, B_ = 2, F_ = 3;  // the four draws: grass, tall things, bushes, flowers (green.js: what each shows turned round)
 
 const hash = (i, j, k) => { let h = (Math.imul(i, 374761393) + Math.imul(j, 668265263) + Math.imul(k, 1274126177)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return (h ^ (h >>> 16)) >>> 0; };
-const byte = (v) => (v <= 0 ? 0 : v >= 1 ? 255 : Math.round(Math.sqrt(v) * 255));          // (a colour's part as its root: finer in the dark)
+const byte = (v) => (v <= 0 ? 0 : v >= 1 ? 255 : Math.round(v * 255));
 let seed = 1;
 const rnd = () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const mod = (a, n) => ((a % n) + n) % n;
 
 class Layer {
   // caps: how many of each draw a cell can hold
-  constructor(size, R, caps, sorted) {
-    this.size = size; this.R = R; this.sorted = sorted; this.caps = caps; const c = caps[0] + caps[1] + caps[2] + caps[3];
+  constructor(size, R, caps) {
+    this.size = size; this.R = R; this.caps = caps; const c = caps[0] + caps[1] + caps[2] + caps[3];
     this.M = R ? Math.ceil((2 * R) / size) + 3 : 0; this.cells = [];
-    const all = new Float32Array(this.M * this.M * c * 8), off = [0, caps[0], caps[0] + caps[1], caps[0] + caps[1] + caps[2]];
-    for (let k = 0; k < this.M * this.M; k++) this.cells.push({ i: 2 ** 30, j: 0, ok: false, n: [0, 0, 0, 0], off, buf: all.subarray(k * c * 8, (k + 1) * c * 8), total: 0, y: 0, up: 0, born: -1, src: null, trees: null });
+    const T = this.M * this.M, M = new Float32Array(T * c * 16), C = new Uint32Array(T * c), F = new Float32Array(T * c), off = [0, caps[0], caps[0] + caps[1], caps[0] + caps[1] + caps[2]];
+    // a cell: a matrix, a colour and how far it is seen for each plant, of each draw the ones seen farthest first
+    for (let k = 0; k < T; k++) this.cells.push({ i: 2 ** 30, j: 0, ok: false, n: [0, 0, 0, 0], off, M: M.subarray(k * c * 16, (k + 1) * c * 16), C: C.subarray(k * c, (k + 1) * c), F: F.subarray(k * c, (k + 1) * c), ox: 0, oz: 0, total: 0, y: 0, up: 0, born: -1, src: null });
     // the cells round him, the nearest first
     const r = Math.ceil(R / size) + 1, o = []; for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { const d = Math.hypot(Math.max(0, Math.abs(i) - 1), Math.max(0, Math.abs(j) - 1)) * size; if (R && d <= R) o.push([i, j, Math.hypot(i, j)]); }
     o.sort((a, b) => a[2] - b[2]); this.ring = new Int16Array(o.length * 2); o.forEach((q, k) => { this.ring[k * 2] = q[0]; this.ring[k * 2 + 1] = q[1]; });
@@ -48,12 +48,12 @@ export class GreenPlace {
   }
   setLevel(L) {
     this.L = L;
-    this.layers = [new Layer(8, L.r, [Math.ceil(L.n * 0.85), 0, L.flat, L.stone], true), new Layer(25, L.big, [Math.ceil(L.m * 0.8), Math.ceil(L.m * 0.8), 0, Math.ceil(L.m * 0.5)], false)];
+this.layers = [new Layer(8, L.r, [Math.ceil(L.n * 0.8), Math.ceil(L.n * 0.4), Math.ceil(L.n * 0.12) + L.stone, Math.ceil(L.n * 0.12) + L.flat]), new Layer(25, L.big, [Math.ceil(L.m * 0.5), Math.ceil(L.m * 0.8), L.m, 0])];
     this.sig = '';
   }
-  // cells still to come round a point
   // the small cells within r m of him that wait for their ground
   holes(r) { const Y = this.layers[0]; let n = 0; for (const c of Y.cells) if (Math.hypot(c.i - Y.ci, c.j - Y.cj) * Y.size < r && !c.ok) n++; return n; }
+  // cells still to come round him
   left() { let n = 0; if (this.layers.some((Y) => Y.R && Number.isNaN(Y.ci))) return -1; for (const Y of this.layers) for (let k = 0; k < Y.ring.length; k += 2) { const i = Y.ci + Y.ring[k], j = Y.cj + Y.ring[k + 1], c = Y.cell(i, j); if (c.i !== i || c.j !== j || !c.seen) n++; } return n; }
 
   // fills missing cells round x, z (absolute metres, x east, z south), the nearest first, for at most `ms`; how many
@@ -71,7 +71,7 @@ export class GreenPlace {
         if (c.i === i && c.j === j && c.seen && c.src === g) { Y.at += 2; continue; }
         if (performance.now() - t0 > ms) { if (Y === this.layers[0]) this.bare = Math.hypot((i + 0.5) * Y.size - x, (j + 0.5) * Y.size - z); return made; }
         const same = c.i === i && c.j === j && c.seen;
-        if (!g) { if (!same) { c.i = i; c.j = j; c.ok = false; c.seen = false; c.total = 0; } Y.holes = true; Y.at += 2; continue; }
+        if (!g) { if (!same || this.world.tileAt((i + 0.5) * Y.size / 1000, -(j + 0.5) * Y.size / 1000)) { c.i = i; c.j = j; c.ok = false; c.seen = false; c.total = 0; } Y.holes = true; Y.at += 2; continue; }
         c.i = i; c.j = j; c.src = g; c.seen = true; c.ok = true; this.cell(Y, c, g); made++;
         // one that comes late, inside the reach, grows out of the ground
         const d = Math.hypot((i + 0.5) * Y.size - x, (j + 0.5) * Y.size - z); if (!same) c.born = d < Y.R * 0.8 ? t : -1;
@@ -180,15 +180,18 @@ export class GreenPlace {
   }
 
   // ------------------------------------------------------------ a cell
-  put(k, x, z, y, w, h, kind, fade, r, g, b) {
-    const c = this.c, Y = this.Y; if (c.n[k] >= Y.caps[k]) return; const q = (c.off[k] + c.n[k]++) * 8, B = c.buf, s = this.g; c.total++;
-    const sx = clamp(Math.round((s.sx + 1) * 127.5), 0, 255), sz = clamp(Math.round((s.sz + 1) * 127.5), 0, 255), lie = kind === K.LOTUS || kind === K.FLOWER;
-    B[q] = x - c.i * Y.size; B[q + 1] = y; B[q + 2] = z - c.j * Y.size; B[q + 3] = Math.floor(rnd() * 256) + (lie ? 128 : sx) * 256 + (lie ? 128 : sz) * 65536;
-    B[q + 4] = w; B[q + 5] = h; B[q + 6] = kind + 32 * Math.min(1000, Math.round(fade)); B[q + 7] = byte(r) + byte(g) * 256 + byte(b) * 65536;
-    this.lo = Math.min(this.lo, y); this.hi = Math.max(this.hi, y + h);
+  // k: which draw; h below 0: the thing that is shown turned round; it lies on the slope (level: on water)
+  put(k, x, z, y, w, h, fade, level = false) {
+    const c = this.c, Y = this.Y; let i = c.n[k]; if (i >= Y.caps[k]) return; c.n[k]++; c.total++; const o0 = c.off[k], F = c.F, C = c.C, M = c.M;
+    // in its place by how far it is seen
+    let o = o0 + i; while (i > 0 && F[o - 1] < fade) { F[o] = F[o - 1]; C[o] = C[o - 1]; const q = o * 16; for (let e = 0; e < 16; e++) M[q + e] = M[q - 16 + e]; o--; i--; }
+    const a = rnd() * 6.2832, cw = Math.cos(a) * w, sw = Math.sin(a) * w, sx = level ? 0 : this.g.sx, sz = level ? 0 : this.g.sz, q = o * 16;
+    M[q] = cw; M[q + 1] = sx * cw - sz * sw; M[q + 2] = -sw; M[q + 3] = 0; M[q + 4] = 0; M[q + 5] = h; M[q + 6] = 0; M[q + 7] = 0; M[q + 8] = sw; M[q + 9] = sx * sw + sz * cw; M[q + 10] = cw; M[q + 11] = 0; M[q + 12] = x - c.ox; M[q + 13] = y; M[q + 14] = z - c.oz; M[q + 15] = 1;
+    const f = k < 2 && !level ? 1.28 : 1; F[o] = fade; C[o] = byte(this.r * f) + (byte(this.gg * f) << 8) + (byte(this.b * f) << 16);
+    this.lo = Math.min(this.lo, y); this.hi = Math.max(this.hi, y + Math.abs(h));
   }
   cell(Y, c, G) {
-    this.Y = Y; this.c = c; c.n[0] = c.n[1] = c.n[2] = c.n[3] = 0; c.total = 0; this.lo = 1e9; this.hi = -1e9;
+    this.Y = Y; this.c = c; c.n[0] = c.n[1] = c.n[2] = c.n[3] = 0; c.total = 0; this.lo = 1e9; this.hi = -1e9; c.ox = this.world.origin.x * 1000; c.oz = -this.world.origin.y * 1000;
     const x0 = c.i * Y.size, z0 = c.j * Y.size, D = this.land.spec.domain; this.base = hash(c.i, c.j, Y.size);
     if (x0 > D.x0 * 1000 + 300 && x0 < D.x1 * 1000 - 300 && z0 < -D.y0 * 1000 - 300 && z0 > -D.y1 * 1000 + 300) { this.around(x0, z0, Y.size); if (Y.size === 8) this.small(x0, z0, G, Y.R); else this.large(x0, z0, G, Y.R); }
     if (c.total) { c.y = (this.lo + this.hi) / 2; c.up = (this.hi - this.lo) / 2; }
@@ -222,8 +225,8 @@ export class GreenPlace {
       // ------------ the water's edge
       if (up < 0.75) {
         if (up < -0.45) continue; const stand = vnoise(x / 24, z / 24, 211) * 0.7 + n2 * 0.3; if (this.low || stand < (up < 0.1 ? 0.52 : 0.46) || r0 > 0.75 * free) continue;
-        if (up < 0.12 || r1 < 0.35) this.tint(0.17 + 0.05 * r2, 0.24 + 0.05 * r3, 0.08, 0.1), this.put(T_, x, z, g.h - 0.05, 0.6 + 0.4 * r1, 1.0 + 0.9 * stand * (0.5 + r2), K.RUSH, fade, this.r, this.gg, this.b);
-        else this.tint(0.3 + 0.06 * r2, 0.34 + 0.05 * r3, 0.14, 0.12), this.put(T_, x, z, g.h - 0.04, 0.4 + 0.3 * r1, 0.3 + 0.35 * r2, K.KUSHA, fade, this.r, this.gg, this.b);
+        if (up < 0.12 || r1 < 0.35) this.tint(0.21 + 0.05 * r2, 0.29 + 0.05 * r3, 0.1, 0.1), this.put(H_, x, z, g.h - 0.05, 0.6 + 0.4 * r1, 1.0 + 0.9 * stand * (0.5 + r2), fade);
+        else this.tint(0.3 + 0.06 * r2, 0.36 + 0.05 * r3, 0.14, 0.12), this.put(G_, x, z, g.h - 0.04, 0.4 + 0.3 * r1, 0.3 + 0.35 * r2, fade);
         continue;
       }
       // how thick: in patches, thin on sand, dunes and under the trees
@@ -233,39 +236,39 @@ export class GreenPlace {
       dens *= (1 - 0.86 * sand) * (1 - 0.35 * wood) * (1 - 0.45 * this.shade) * (1 - 0.4 * e[ROCK]) * (this.bund ? 1.5 : 1) * free * (0.3 + 0.7 * smooth(0.25, 1.6, this.rd)); if (r0 > dens) continue;
       const y = g.h - 0.03, s = 0.75 + 0.5 * r3, low = this.low;
       if (sand > 0.35 && dune < 0.3) {          // the bank: kasa and munja in stands, else a few dry tufts
-        if (!low && patch > 0.52 && r1 < 0.6) { this.tint(0.4, 0.43, 0.26, 0.05); this.put(T_, x, z, y, 0.7 * s, 1.15 + 0.75 * r2, r1 < 0.34 ? K.KASA : K.KASA2, fade, this.r, this.gg, this.b); } else { this.tint(0.42, 0.38, 0.2, 0.15); this.put(T_, x, z, y, 0.42 * s, 0.24 + 0.2 * r2, K.DRY, fade, this.r, this.gg, this.b); }
+        if (!low && patch > 0.52 && r1 < 0.6) this.tint(0.42, 0.45, 0.28, 0.05), this.put(H_, x, z, y, 0.7 * s, 1.15 + 0.75 * r2, fade); else this.tint(0.42, 0.38, 0.2, 0.15), this.put(G_, x, z, y, 0.42 * s, 0.24 + 0.2 * r2, fade);
       } else if (dune > 0.4) {                    // the desert: tussocks of sewan
-        this.tint(0.46 + 0.1 * r2, 0.36 + 0.07 * r2, 0.17, 0.2); this.put(T_, x, z, y, (0.6 + 0.45 * r3) * (r1 < 0.7 ? 1 : 0.6), r1 < 0.7 ? 0.32 + 0.26 * r2 : 0.2, r1 < 0.7 ? K.SEWAN : K.DRY, fade, this.r, this.gg, this.b);
-      } else if (wood > 0.45 && (this.shade > 0.1 || r1 < wood * 0.55)) {          // the forest's floor
-        if (r2 < 0.34) this.tint(0.17, 0.25, 0.065, 0.18), this.put(T_, x, z, y, 0.62 * s, 0.34 * s, K.FERN, fade, this.r, this.gg, this.b);
-        else if (r2 < 0.6) this.tint(0.17 + 0.06 * r3, 0.24 + 0.06 * r3, 0.07, 0.15), this.put(T_, x, z, y, 0.5 * s, 0.36 * s, K.BROAD, fade, this.r, this.gg, this.b);
-        else this.tint(0.24 + 0.1 * r3, 0.25 + 0.05 * r3, 0.09, 0.2), this.put(T_, x, z, y, 0.46 * s, 0.34 * s, K.KUSHA, fade, this.r, this.gg, this.b);
+        this.tint(0.46 + 0.1 * r2, 0.36 + 0.07 * r2, 0.17, 0.2); this.put(G_, x, z, y, (0.6 + 0.45 * r3) * (r1 < 0.7 ? 1 : 0.6), r1 < 0.7 ? 0.32 + 0.26 * r2 : 0.2, fade);
+      } else if (wood > 0.45 && (this.shade > 0.1 || r1 < wood * 0.55)) {          // the forest's floor: low leafy things and thin grass
+        if (r2 < 0.12) this.tint(0.17 + 0.06 * r3, 0.25 + 0.06 * r3, 0.07, 0.15), this.put(B_, x, z, y, 0.62 * s, 0.4 * s, fade * 0.8);
+        else if (r2 < 0.55) this.tint(0.18 + 0.05 * r3, 0.26 + 0.05 * r3, 0.07, 0.2), this.put(G_, x, z, y, 0.62 * s, 0.26 * s, fade);
+        else this.tint(0.27 + 0.1 * r3, 0.29 + 0.05 * r3, 0.1, 0.25), this.put(G_, x, z, y, 0.46 * s, 0.34 * s, fade);
       } else if (r1 < grazed) {                  // cropped short by the herds, with a few flowers they leave
-        if (r2 > (n2 > 0.58 ? 0.86 : 0.985)) this.tint(1, 1, 1, 0), this.put(T_, x, z, y, 0.3 * s, 0.26 * s, r3 < 0.5 ? K.YELLOW : K.WHITE, fade, this.r, this.gg, this.b);
-        else this.grass(lush + 0.18, r2, 0.5), this.put(T_, x, z, y, 0.42 * s, (0.13 + 0.1 * r3) * (0.8 + 0.6 * patch), K.TURF, fade, this.r, this.gg, this.b);
+        if (r2 > (n2 > 0.58 ? 0.86 : 0.985)) this.tint(1, 1, 1, 0), this.put(F_, x, z, y, 0.36 * s, 0.3 * s, fade);
+        else this.grass(lush + 0.18, r2, 0.5), this.put(G_, x, z, y, 0.46 * s, (0.13 + 0.1 * r3) * (0.8 + 0.6 * patch), fade);
       } else {
         const tall = smooth(0.5, 0.72, patch) * (1 - smooth(0.42, 0.56, big)), t = r2 * 0.6 + n2 * 0.4;
         if (!low && r3 < tall * 0.7) {
-          if (lush > 0.55 && r1 > 0.2) this.grass(lush, r2, 0.15), this.put(T_, x, z, y, 0.66 * s, (0.6 + 0.55 * tall * lush) * (0.75 + 0.5 * r2), K.TALLGREEN, fade, this.r, this.gg, this.b);
-          else this.tint(0.47 + 0.08 * r2, 0.38 + 0.06 * r2, 0.18, 0.18), this.put(T_, x, z, y, 0.6 * s, (0.6 + 0.3 * tall) * (0.8 + 0.4 * r1), K.STRAW, fade, this.r, this.gg, this.b);
-        } else if (r1 > (n2 > 0.56 ? 0.925 : 0.985) && lush > 0.25) this.tint(1, 1, 1, 0), this.put(T_, x, z, y, 0.36 * s, 0.4 * s, n1 < 0.5 ? K.YELLOW : K.WHITE, fade, this.r, this.gg, this.b);
-        else if (r1 > 0.9) this.grass(lush + 0.25, r2, 0.1), this.put(T_, x, z, y, 0.42 * s, 0.26 * s, K.BROAD, fade, this.r, this.gg, this.b);
-        else if (t > 0.18 + lush * 0.75) this.grass(lush - 0.25, r2, 0.22), this.put(T_, x, z, y, 0.6 * s, (0.26 + 0.2 * patch) * (0.8 + 0.5 * r3), K.DRY, fade, this.r, this.gg, this.b);
-        else this.grass(lush, r2, 0.22), this.put(T_, x, z, y, 0.48 * s, (0.25 + 0.22 * patch) * (0.8 + 0.5 * r3), t < 0.2 ? K.TURF : K.KUSHA, fade, this.r, this.gg, this.b);
+          if (lush > 0.55 && r1 > 0.2) this.grass(lush, r2, 0.15), this.put(G_, x, z, y, 0.66 * s, (0.6 + 0.55 * tall * lush) * (0.75 + 0.5 * r2), fade);
+          else this.tint(0.47 + 0.08 * r2, 0.38 + 0.06 * r2, 0.18, 0.18), this.put(G_, x, z, y, 0.6 * s, (0.6 + 0.3 * tall) * (0.8 + 0.4 * r1), fade);
+        } else if (r1 > (n2 > 0.56 ? 0.925 : 0.985) && lush > 0.25) this.tint(1, 1, 1, 0), this.put(F_, x, z, y, 0.42 * s, 0.42 * s, fade);
+        else if (r1 > 0.9) this.grass(lush + 0.25, r2, 0.2), this.put(G_, x, z, y, 0.55 * s, 0.22 * s, fade);
+        else if (t > 0.18 + lush * 0.75) this.grass(lush - 0.25, r2, 0.22), this.put(G_, x, z, y, 0.6 * s, (0.26 + 0.2 * patch) * (0.8 + 0.5 * r3), fade);
+        else this.grass(lush, r2, 0.22), this.put(G_, x, z, y, 0.5 * s, (0.25 + 0.22 * patch) * (0.8 + 0.5 * r3), fade);
       }
     }
-    // lying flat: leaves under the trees, a mat of durva on cropped ground, lotus where water stands still
+    // lying flat: leaves under the trees, lotus where water stands still
     for (let q = 0; q < L.flat; q++) {
       seed = this.base + Math.imul(q + 5000, 0x9e3779b1); const u = (q + 0.5) / L.flat, x = x0 + rnd() * 8, z = z0 + rnd() * 8, r0 = rnd(), r1 = rnd(), r2 = rnd(), fade = R * 0.62 * Math.min(1, Math.pow(0.3 / u, 0.8)), free = this.open(G, x, z); if (!free) continue;
       const g = this.g, e = this.in8((x - x0) / 8, (z - z0) / 8), up = g.h - WATER_Y;
-      if (up < -0.12) { if (e[STILL] > 0.6 && up > -2.6 && vnoise(x / 11, z / 11, 221) > 0.5 && r0 < 0.75) { this.tint(1, 1, 1, 0); const s = 0.9 + 0.8 * r1; this.put(F_, x, z, WATER_Y + 0.012, s, 0, K.LOTUS, R * 0.95, 0.75 + 0.25 * r2, 0.85, 0.75); if (r1 < 0.3) this.put(T_, x, z, WATER_Y - 0.05, 0.42, 0.42, K.FLOWER, R * 0.8, 1, 1, 1); } continue; }
+      if (up < -0.12) { if (e[STILL] > 0.6 && up > -2.6 && vnoise(x / 11, z / 11, 221) > 0.5 && r0 < 0.75) { this.r = 0.75 + 0.25 * r2; this.gg = 0.95; this.b = 0.85; this.put(H_, x, z, WATER_Y - 0.05, 1 + 0.9 * r1, r1 < 0.4 ? -0.5 : -0.32, R * 0.95, true); } continue; }
       if (up < 0.4 || !G.col) continue; const f = this.field(x, z, e, 0.7); if (r0 > f) continue;
       const wood = smooth(0.3, 0.7, e[FOREST]), leafy = Math.max(this.shade, wood * 0.42 * vnoise(x / 9, z / 9, 222));
-      if (r1 < leafy * 1.3) { const k = 0.55 + 0.45 * r2; this.put(F_, x, z, g.h, 0.8 + 0.5 * r2, 0, K.LITTER, fade, k, k * 0.95, k * 0.9); } else if (e[DUNE] < 0.2 && e[SAND] < 0.3 && r1 > 0.45 && vnoise(x / 7, z / 7, 223) > 0.42) { this.grass(e[LUSH] + 0.3, r2, 0.62); this.put(F_, x, z, g.h, 0.9 + 0.6 * r2, 0, K.DURVA, fade, this.r, this.gg, this.b); }
+      if (r1 < leafy * 1.3) { const k = 0.55 + 0.45 * r2; this.r = k; this.gg = k * 0.95; this.b = k * 0.9; this.put(F_, x, z, g.h - 0.012, 0.8 + 0.5 * r2, -0.25, fade); }
     }
     for (let q = 0; q < L.stone; q++) {
       seed = this.base + Math.imul(q + 9000, 0x9e3779b1); const x = x0 + rnd() * 8, z = z0 + rnd() * 8, r0 = rnd(), r1 = rnd(), r2 = rnd(), free = this.open(G, x, z); if (!free) continue; const g = this.g, e = this.in8((x - x0) / 8, (z - z0) / 8); if (g.h < WATER_Y + 0.05 || this.field(x, z, e, 0.9) < 1) continue;
-      if (r0 > (0.14 + 0.75 * e[ROCK] + 0.3 * e[GULLY] + 0.35 * smooth(0.1, 0.4, e[SAND])) * (1 - 0.75 * e[DUNE])) continue; const s = 0.06 + 0.16 * r1 * r1; this.rock(r2); this.put(S_, x, z, g.h, s * 1.3, s, 0, R * (0.16 + 1.6 * s), this.r, this.gg, this.b);
+      if (r0 > (0.14 + 0.75 * e[ROCK] + 0.3 * e[GULLY] + 0.35 * smooth(0.1, 0.4, e[SAND])) * (1 - 0.75 * e[DUNE])) continue; const s = 0.06 + 0.16 * r1 * r1; this.rock(r2); this.put(B_, x, z, g.h - 0.03, s * 2.6, -s * 1.7, R * (0.16 + 1.6 * s));
     }
   }
   // the big things: bushes, thorn scrub, clumps of munja and kasa, saplings, rocks
@@ -275,25 +278,25 @@ export class GreenPlace {
       seed = this.base + Math.imul(q, 0x9e3779b1); const x = x0 + rnd() * 25, z = z0 + rnd() * 25, r0 = rnd(), r1 = rnd(), r2 = rnd(), r3 = rnd(), free = this.open(G, x, z); if (!free || this.low) continue;
       const g = this.g, e = this.env(x, z); this.bund = false; const f = this.field(x, z, e, 1.3); if (!f || r0 > f) continue; if (this.rd < 1.1) continue;
       const clump = vnoise(x / 42, z / 42, 231) * 0.6 + vnoise(x / 13, z / 13, 232) * 0.4, dune = e[DUNE], wood = smooth(0.3, 0.7, e[FOREST]), sand = e[SAND], wet = e[WET] * (1 - sand), up = g.h - WATER_Y, y = g.h - 0.06, s = 0.75 + 0.5 * r3, lush = clamp(e[LUSH] + wet * 0.7 - dune * 0.4, 0, 1), fade = R * (0.62 + 0.38 * r1), rock = e[ROCK] + 0.35 * e[GULLY];
-      if (up < 0.7) { if (up > -0.4 && clump > 0.5 && r0 < 0.8) { this.tint(0.17, 0.24, 0.08, 0.1); this.put(T_, x, z, y, 1.3 * s, 1.5 + 0.7 * r2, K.RUSH, fade * 0.9, this.r, this.gg, this.b); } continue; }
-      if (rock > 0.12 && r2 < rock * 0.42) { const w = 0.3 + 0.75 * r1 * r1; this.rock(r3); this.put(S_, x, z, g.h - 0.04, w * 1.3, w * 0.8, 0, R * Math.min(1, 0.35 + 0.6 * w), this.r, this.gg, this.b); continue; }
+      if (up < 0.7) { if (up > -0.4 && clump > 0.5 && r0 < 0.8) { this.tint(0.17, 0.24, 0.08, 0.1); this.put(H_, x, z, y, 1.3 * s, 1.5 + 0.7 * r2, fade * 0.9); } continue; }
+      if (rock > 0.12 && r2 < rock * 0.42) { const w = 0.3 + 0.75 * r1 * r1; this.rock(r3); this.put(B_, x, z, g.h - 0.08, w * 1.6, -w * 0.95, R * Math.min(1, 0.35 + 0.6 * w)); continue; }
       const river = Math.max(sand * 0.9, wet);
       if (river > 0.25 && r1 < 0.7) {               // by the river: munja and white kasa
         if (r0 > 1.35 * smooth(0.44, 0.62, clump)) continue; const kasa = vnoise(x / 60, z / 60, 233) > 0.5;
-        if (kasa) this.tint(0.42, 0.45, 0.28, 0.05); else this.tint(0.42 + 0.05 * r2, 0.4, 0.2, 0.1); this.put(T_, x, z, y, 1.35 * s, 1.7 + 0.7 * r2, kasa ? (r3 < 0.5 ? K.KASA : K.KASA2) : r3 < 0.5 ? K.MUNJA : K.MUNJA2, fade, this.r, this.gg, this.b); continue;
+        if (kasa) this.tint(0.42, 0.45, 0.28, 0.05); else this.tint(0.42 + 0.05 * r2, 0.4, 0.2, 0.1); this.put(H_, x, z, y, 1.35 * s, 1.7 + 0.7 * r2, fade); continue;
       }
       let p = 0.1 + 0.75 * smooth(0.5, 0.68, clump); p *= (1 - 0.7 * this.graze) * (1 - 0.5 * smooth(0.52, 0.64, e[N90])) * free; if (dune > 0.3) p = 0.07 + 0.5 * smooth(0.52, 0.7, clump); if (this.bund) p = 0.55; if (wood > 0.4) p = 0.3 + 0.6 * smooth(0.4, 0.62, clump); if (r0 > p) continue;
       if (dune > 0.3 || (lush < 0.12 && r2 < 0.55)) {          // thorn scrub: karira, ber, dry twigs
-        const w = (0.95 + 0.9 * r1) * s; if (r2 < 0.42) this.tint(0.2, 0.25, 0.09, 0.1), this.put(B_, x, z, y, w * 1.25, w * 1.05, K.KARIRA, fade, this.r, this.gg, this.b); else if (r2 < 0.7) this.tint(0.22, 0.24, 0.11, 0.15), this.put(B_, x, z, y, w * 1.35, w * 0.9, K.BER, fade, this.r, this.gg, this.b); else if (r2 < 0.86) this.tint(0.34, 0.28, 0.19, 0.15), this.put(B_, x, z, y, w, w * 0.8, K.TWIGS, fade * 0.8, this.r, this.gg, this.b); else this.tint(0.48, 0.38, 0.18, 0.2), this.put(T_, x, z, y, 1.2 * s, 0.75 * s, K.SEWAN, fade * 0.8, this.r, this.gg, this.b);
+        const w = (0.95 + 0.9 * r1) * s; if (r2 < 0.42) this.tint(0.2, 0.25, 0.09, 0.1), this.put(B_, x, z, y, w * 1.25, w * 1.05, fade); else if (r2 < 0.7) this.tint(0.22, 0.24, 0.11, 0.15), this.put(B_, x, z, y, w * 1.35, w * 0.9, fade); else if (r2 < 0.86) this.tint(0.34, 0.28, 0.19, 0.15), this.put(B_, x, z, y, w, w * 0.8, fade * 0.8); else this.tint(0.48, 0.38, 0.18, 0.2), this.put(G_, x, z, y, 1.2 * s, 0.75 * s, fade * 0.8);
       } else if (wood > 0.4) {                    // under the trees: vasa bushes, saplings
-        const w = (0.8 + 0.9 * r1) * s; if (r2 < 0.62) this.tint(0.17, 0.245, 0.075, 0.12), this.put(B_, x, z, y, w * 1.3, w, K.VASA, fade, this.r, this.gg, this.b); else if (r2 < 0.82) this.tint(0.15, 0.21, 0.06, 0.1), this.put(T_, x, z, y, 0.95 * s, 0.75 + 0.4 * r1, K.STALKS, fade * 0.8, this.r, this.gg, this.b); else this.tint(0.19, 0.22, 0.09, 0.15), this.put(B_, x, z, y, w * 1.3, w * 0.9, K.BER, fade, this.r, this.gg, this.b);
+        const w = (0.8 + 0.9 * r1) * s; if (r2 < 0.62) this.tint(0.17, 0.245, 0.075, 0.12), this.put(B_, x, z, y, w * 1.3, w, fade); else if (r2 < 0.82) this.tint(0.15, 0.21, 0.06, 0.1), this.put(G_, x, z, y, 0.95 * s, 0.75 + 0.4 * r1, fade * 0.8); else this.tint(0.19, 0.22, 0.09, 0.15), this.put(B_, x, z, y, w * 1.3, w * 0.9, fade);
       } else {
         const w = (0.85 + 0.8 * r1) * s;
-        if (r2 < 0.42) this.tint(0.2, 0.24, 0.1, 0.12), this.put(B_, x, z, y, w * 1.4, w * 0.95, K.BER, fade, this.r, this.gg, this.b);
-        else if (r2 < 0.54 && lush > 0.3) this.tint(0.15, 0.21, 0.06, 0.1), this.put(B_, x, z, y, w * 1.25, w, K.VASA, fade, this.r, this.gg, this.b);
-        else if (r2 < 0.62) this.tint(0.36, 0.3, 0.2, 0.15), this.put(B_, x, z, y, w, w * 0.75, K.TWIGS, fade * 0.8, this.r, this.gg, this.b);
-        else if (lush > 0.6 && r3 < 0.5) this.grass(lush, r1, 0.1), this.put(T_, x, z, y, 1.25 * s, 1.15 + 0.5 * r1, K.TALLGREEN, fade * 0.8, this.r, this.gg, this.b);
-        else this.tint(0.44 + 0.06 * r1, 0.39, 0.2, 0.12), this.put(T_, x, z, y, 1.25 * s, 1.2 + 0.6 * r1, r3 < 0.5 ? K.MUNJA : K.MUNJA2, fade * 0.9, this.r, this.gg, this.b);
+        if (r2 < 0.42) this.tint(0.2, 0.24, 0.1, 0.12), this.put(B_, x, z, y, w * 1.4, w * 0.95, fade);
+        else if (r2 < 0.54 && lush > 0.3) this.tint(0.15, 0.21, 0.06, 0.1), this.put(B_, x, z, y, w * 1.25, w, fade);
+        else if (r2 < 0.62) this.tint(0.36, 0.3, 0.2, 0.15), this.put(B_, x, z, y, w, w * 0.75, fade * 0.8);
+        else if (lush > 0.6 && r3 < 0.5) this.grass(lush, r1, 0.1), this.put(H_, x, z, y, 1.25 * s, 1.15 + 0.5 * r1, fade * 0.8);
+        else this.tint(0.44 + 0.06 * r1, 0.39, 0.2, 0.12), this.put(H_, x, z, y, 1.25 * s, 1.2 + 0.6 * r1, fade * 0.9);
       }
     }
   }
@@ -303,10 +306,10 @@ export class GreenPlace {
   grass(l, r, k) { const t = clamp(l * 0.9 + (r - 0.5) * 0.45, 0, 1); this.tint(0.45 + (0.235 - 0.45) * t, 0.36 + (0.315 - 0.36) * t, 0.165 + (0.085 - 0.165) * t, k); }
   rock(r) { const k = 0.16 + 0.16 * r; this.tint(k * 1.06, k * 0.95, k * 0.8, 0.25); }
 
-  // every plant within r of a point (absolute metres): [draw, x, z, y, width, height, kind, fade]
+  // every plant within r of a point (absolute metres): [draw, x, z, y, width, height, how far it is seen]
   list(x, z, r) {
     const out = [];
-    for (const Y of this.layers) for (const c of Y.cells) { if (!c.ok || !c.total || Math.hypot(c.i - Y.ci, c.j - Y.cj) * Y.size > Y.R + Y.size * 2 || Math.abs((c.i + 0.5) * Y.size - x) > r + Y.size || Math.abs((c.j + 0.5) * Y.size - z) > r + Y.size) continue; for (let k = 0; k < 4; k++) for (let i = 0; i < c.n[k]; i++) { const q = (c.off[k] + i) * 8, B = c.buf, px = c.i * Y.size + B[q], pz = c.j * Y.size + B[q + 2]; if (Math.hypot(px - x, pz - z) < r) out.push([k, px, pz, B[q + 1], B[q + 4], B[q + 5], B[q + 6] % 32, Math.floor(B[q + 6] / 32)]); } }
+    for (const Y of this.layers) for (const c of Y.cells) { if (!c.ok || !c.total || Math.hypot(c.i - Y.ci, c.j - Y.cj) * Y.size > Y.R + Y.size * 2 || Math.abs((c.i + 0.5) * Y.size - x) > r + Y.size || Math.abs((c.j + 0.5) * Y.size - z) > r + Y.size) continue; for (let k = 0; k < 4; k++) for (let i = 0; i < c.n[k]; i++) { const o = c.off[k] + i, q = o * 16, M = c.M, px = M[q + 12] + c.ox, pz = M[q + 14] + c.oz; if (Math.hypot(px - x, pz - z) < r) out.push([k, px, pz, M[q + 13], Math.hypot(M[q], M[q + 2]), M[q + 5], c.F[o]]); } }
     return out;
   }
 }
