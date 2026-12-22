@@ -60,10 +60,16 @@ const words = (s) => String(s || '').trim().split(/\s+/).filter(Boolean).length;
 export function oneLine(def, text, summary) {
   const s = summary != null ? summary : def && def.summary ? text(def.summary) : '';
   if (s && words(s) <= 14) return s;
-  const f = firstSentence(s); if (f && words(f) >= 3 && words(f) <= 14) return f;      // ("Deed scouting." says nothing to a player)
+  const f = firstSentence(s), label = !!f && words(f) < 4;           // "Day 12." or "Deed scouting." is a heading, not a line
+  if (f && !label && words(f) <= 14) return f;
+  // a heading: a day stays before what follows, "Deed scouting." says nothing to a player and goes (its Hindi too)
+  const day = label && !/^(Deed|कारनाम|अभियान)/.test(f) ? f + ' ' : '';
+  const g = label ? firstSentence(s.slice(f.length)) : '';
+  if (g && words(day + g) <= 14) return day + g;
   const st = def && (def.stages || []).find((x) => x.id === def.start_stage);
   const o = st && (st.objectives || []).find((x) => !x.optional && x.hud);
-  return o ? text(o.hud) : '';
+  const h = o ? text(o.hud) : '';
+  return h && h !== f ? day + h : h || f;
 }
 
 // the tip for a fail: the mission's own, else a plain one by the kind of fail
