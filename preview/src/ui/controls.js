@@ -128,13 +128,15 @@ body.hero-touch .hc-prompt { display: none !important; }
 body.hero-touch #hero-ui kbd, body.hero-touch #game-ui kbd { display: none !important; }
 body:not(.hero-touch) .hc-wpn .ic { display: block; }
 body.hero-touch .hc-row { min-height: 46px; }
-.hc-btn { position: fixed; transform: translate(-50%, -50%); width: var(--s, 60px); height: var(--s, 60px); border-radius: 50%; border: 1px solid var(--hud-line); background: rgba(14,11,8,0.5); color: var(--hud-ink);
-  display: none; flex-direction: column; align-items: center; justify-content: center; font: 600 10px/1.05 inherit; pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; opacity: var(--bo, max(var(--touch-op, 0.6), 0.72)); padding: 0; box-sizing: border-box; }
-.hc-btn.on { display: flex; } .hc-btn.down, .hc-btn.lit { background: var(--hud-gold); color: #1b140d; border-color: var(--hud-gold); opacity: 1; } .hc-btn svg { width: 44%; height: 44%; margin-bottom: 1px; }
-.hc-btn.big { font-size: 11px; border-color: rgba(227,173,74,0.75); } .hc-btn.big svg { width: 40%; height: 40%; }
-.hc-btn[data-hc="context"] { font-size: 11px; border-color: rgba(227,173,74,0.75); } .hc-btn[data-hc="context"] svg { width: 38%; height: 38%; }
+/* see-through by its colours (--op), not by 'opacity': that makes each button a picture of its own on the graphics chip, ten
+   a frame on a phone, and where the driver used one again too early a button showed parts of its neighbour */
+.hc-btn { --op: var(--bo, max(var(--touch-op, 0.6), 0.72)); position: fixed; transform: translate(-50%, -50%); width: var(--s, 60px); height: var(--s, 60px); border-radius: 50%; border: 1px solid rgba(255,244,222,calc(var(--op) * 0.22)); background: rgba(14,11,8,calc(var(--op) * 0.5)); color: rgba(246,238,221,var(--op));
+  display: none; flex-direction: column; align-items: center; justify-content: center; font: 600 10px/1.05 inherit; pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; padding: 0; box-sizing: border-box; }
+.hc-btn.on { display: flex; } .hc-btn.down, .hc-btn.lit { background: var(--hud-gold); color: #1b140d; border-color: var(--hud-gold); } .hc-btn svg { width: 44%; height: 44%; margin-bottom: 1px; }
+.hc-btn.big { font-size: 11px; border-color: rgba(227,173,74,calc(var(--op) * 0.75)); } .hc-btn.big svg { width: 40%; height: 40%; }
+.hc-btn[data-hc="context"] { font-size: 11px; border-color: rgba(227,173,74,calc(var(--op) * 0.75)); } .hc-btn[data-hc="context"] svg { width: 38%; height: 38%; }
 #hero-ui.hi .hc-btn { font-size: 12px; line-height: 1.15; } #hero-ui.hi .hc-btn small { font-size: 11px; }
-.hc-touch.swap .hc-btn.on { animation: hcswap 0.15s; } @keyframes hcswap { from { opacity: 0.2; } }
+.hc-touch.swap .hc-btn.on { animation: hcswap 0.15s; } @keyframes hcswap { from { color: rgba(246,238,221,0.15); background: rgba(14,11,8,0.1); } }
 .hc-safe { position: fixed; left: 0; top: 0; width: 0; height: 0; visibility: hidden; pointer-events: none; padding: var(--safe-t, 0px) var(--safe-r, 0px) var(--safe-b, 0px) var(--safe-l, 0px); }
 .hc-btn.ico svg { width: 52%; height: 52%; margin: 0; } .hc-btn.ico > span:not(.q):not(.pt-badge) { display: none; }
 .hc-btn small { font-size: 9px; font-weight: 400; opacity: 0.85; }
@@ -142,8 +144,8 @@ body.hero-touch .hc-row { min-height: 46px; }
 .hc-btn .q { position: absolute; right: -3px; bottom: -3px; min-width: 18px; height: 18px; border-radius: 9px; background: var(--hud-ink); color: #1b140d; font: 700 11px/18px system-ui; text-align: center; }
 .hc-btn .dot { position: absolute; right: 2px; top: 2px; width: 10px; height: 10px; border-radius: 50%; background: #e2553a; display: none; }
 .hc-btn.badge .dot { display: block; }
-.hc-stick { position: fixed; width: ${STICK_R * 2}px; height: ${STICK_R * 2}px; margin: -${STICK_R}px 0 0 -${STICK_R}px; border-radius: 50%; border: 1px solid rgba(255,244,222,0.3); background: rgba(14,11,8,0.18); pointer-events: none; opacity: var(--touch-op, 0.6); box-sizing: border-box; }
-.hc-stick i { position: absolute; left: 50%; top: 50%; width: 48px; height: 48px; margin: -24px 0 0 -24px; border-radius: 50%; background: rgba(255,244,222,0.5); }
+.hc-stick { position: fixed; width: ${STICK_R * 2}px; height: ${STICK_R * 2}px; margin: -${STICK_R}px 0 0 -${STICK_R}px; border-radius: 50%; border: 1px solid rgba(255,244,222,calc(var(--touch-op, 0.6) * 0.3)); background: rgba(14,11,8,calc(var(--touch-op, 0.6) * 0.18)); pointer-events: none; box-sizing: border-box; }
+.hc-stick i { position: absolute; left: 50%; top: 50%; width: 48px; height: 48px; margin: -24px 0 0 -24px; border-radius: 50%; background: rgba(255,244,222,calc(var(--touch-op, 0.6) * 0.5)); }
 .hc-stick.sprint { border-color: var(--hud-gold); } .hc-stick.sprint i { background: var(--hud-gold); }
 /* a menu with the screen (satchel, wheels, a stall, the Patra): the play HUD steps aside */
 body.hc-modal #minimap, body.hc-modal .ui-pausebtn, body.hc-modal #hero-ui .hc-bars, body.hc-modal #hero-ui .hc-status, body.hc-modal #hero-ui .hc-stick,
