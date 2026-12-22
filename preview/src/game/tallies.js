@@ -5,7 +5,8 @@
 // from a checkpoint puts them back with the rest (mission.js takeCheckpoint).  The player is told at once in a word.
 //
 // This module knows no three.js and no page: it is given the bus, the runner, sense() (what the hero does just now) and
-// say(text); gameSenses(g) at the end reads them from the running game.  tests/test_medals_true.py reads the table:
+// say(text).  A count that a fail rule limits (counter_at_least in the stage's fail or in global_fail) is told in time, whoever
+// counts it: at the last but one the player reads "One more and it is over!".  gameSenses(g) at the end reads them from the running game.  tests/test_medals_true.py reads the table:
 // every flag and counter a medal tests must be named by a param of it, by one mission.js reads, or by an action.
 
 // One line for each param (the check reads them line by line).  on: the family (FAMILIES below), or several;
@@ -287,6 +288,7 @@ const WORDS = {
   left: ['You left your post!', 'जगह छोड़ दी!'], left_near: ['Stay at your post!', 'अपनी जगह रहो!'],
   halt: ['Do not stop!', 'रुको मत!'], jam: ['The crowd blocks you!', 'भीड़ ने रोका!'], post: ['You touched the post!', 'खंभा छू गया!'], ram: ['The chariots touched!', 'रथ टकराए!'],
   taunt: ['You answered the taunt.', 'ताने का जवाब दे दिया।'], blade: ['A blade is drawn.', 'शस्त्र निकल आया।'], near: ['Too near!', 'बहुत पास!'], near_now: ['Not so near!', 'इतने पास नहीं!'],
+  last: ['One more and it is over!', 'एक और, तो सब ख़त्म!'],
 };
 export const tallyWord = (lang, k) => (WORDS[k] ? WORDS[k][lang === 'hi' ? 1 : 0] : '');
 
@@ -332,12 +334,24 @@ export function runFlags(def) {
   return [...asked].filter((f) => !f.startsWith('npc.') && (set.has(f) || /\.half_seen$/.test(f)));
 }
 
+// the counts at which the mission fails now: counter -> count (a fail with other conditions besides is not certain: left out)
+function limits(def, stage) {
+  const out = new Map();
+  const walk = (w) => {
+    if (!w) return; if (w.type === 'any') (w.of || []).forEach(walk);
+    else if (w.type === 'counter_at_least') out.set(w.counter, Math.min(w.value, out.get(w.counter) ?? Infinity));
+  };
+  for (const f of [...((stage && stage.fail) || []), ...(def.global_fail || [])]) walk(f.when);
+  return out;
+}
+
 export class Tallies {
   // bus, runner: the mission's; sense(): what the hero does now (gameSenses); say(text): a short word on the screen
   constructor({ bus, runner, sense, say = () => {}, lang = () => 'en' }) {
     this.bus = bus; this.runner = runner; this.sense = sense; this.show = say; this.lang = lang;
-    this.time = 0; this.of = new WeakMap(); this.last = new Map(); this.log = []; this.downAt = new Map();
-    bus.on('MissionStarted', (e) => this.fresh(e.missionId));
+    this.time = 0; this.of = new WeakMap(); this.last = new Map(); this.log = []; this.downAt = new Map(); this.edge = new Map();
+    bus.on('MissionStarted', (e) => { this.edge.clear(); this.fresh(e.missionId); });
+    bus.on('MissionRetry', () => this.edge.clear());
     bus.on('MissionEnded', (e) => { if (!e.passed && this.old) for (const [f, v] of this.old) this.runner.hub.flags.set(f, v); this.old = null; });
     for (const type of EVENTS) bus.on(type, (e) => this.event(type, e || {}));
   }
@@ -357,11 +371,24 @@ export class Tallies {
     return r.tracker.active.filter((o) => o.state === 'active' && o.def.params).flatMap((o) => this.list(o));
   }
   update(dt) {
-    this.time += dt;
+    this.time += dt; this.warn();
     const l = this.running(); if (!l.length) return;
     const s = this.sense();
     for (const t of l) { const f = FAMILIES[t.family]; if (f.tick && t.o.state === 'active') f.tick(t, s, dt); }
   }
+  // one more and the mission fails: true once for each time a count comes there (of: only this counter)
+  atEdge(of) {
+    const r = this.runner, c = r && r.state === 'stage' && r.ctx; if (!c || !c.stage) return false;
+    if (this.limitOf !== c.stage) { this.limitOf = c.stage; this.limit = limits(c.def, c.stage); }
+    let yes = false;
+    for (const [name, n] of this.limit) {
+      if (of !== undefined && of !== name) continue;
+      const v = c.getCounter(name); if (v > 0 && v === n - 1 && this.edge.get(name) !== v) yes = true;
+      this.edge.set(name, v);
+    }
+    return yes;
+  }
+  warn() { if (this.atEdge()) this.word('last'); }
   // he lies there: not the arrow that was in the air as he fell
   fallen(id, n) { return !!n && n.down && this.time - (this.downAt.get(who(id)) ?? -9) > 1.5; }
   // a mission played again: what its medals and endings ask about starts blank (the flags of the last time are still
@@ -384,9 +411,10 @@ export class Tallies {
     const flag = t.name.includes('flag'), c = t.o.ctx; const had = flag && c.getFlag(t.what) === true;
     this.bus.emit('ObjectiveIncident', { objectiveId: t.o.def.id, param: t.name, amount: 1 });
     this.log.push(`${t.o.def.id}:${t.name}`); if (this.log.length > 60) this.log.shift();
-    if (!had) this.word(t.rule.say || FAMILIES[t.family].say);
+    const last = !flag && this.atEdge(t.what);
+    if (!had) this.word(t.rule.say || FAMILIES[t.family].say, last && 'last');
   }
-  word(k) { const w = tallyWord(this.lang(), k); if (w) this.show(w, 2); }
+  word(...ks) { const w = ks.map((k) => k && tallyWord(this.lang(), k)).filter(Boolean).join(' '); if (w) this.show(w, 2); }
 }
 
 // what the hero does just now, read from the running game (game.js); every part may be missing (a test page)

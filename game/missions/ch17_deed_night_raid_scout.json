@@ -425,6 +425,21 @@
     {
       "id": "k_caught",
       "checkpoint": true,
+      "fail": [
+        {
+          "id": "seen",
+          "when": {
+            "type": "counter_at_least",
+            "counter": "seen_by_pickets",
+            "value": 3
+          },
+          "reason": {
+            "key": "m.ch17_deed_night_raid_scout.f.seen",
+            "en": "The Pandava pickets found the stragglers.",
+            "hi": "पांडव पहरेदारों ने भटके सैनिकों को खोज लिया।"
+          }
+        }
+      ],
       "on_enter": [
         {
           "do": "spawn_npc",
@@ -1000,6 +1015,9 @@
       ]
     }
   ],
+  "fail_tips": {
+    "seen": { "key": "m.ch17_deed_night_raid_scout.tip.seen", "en": "Crouch. Stay out of their sight.", "hi": "झुककर चलो। उनकी नज़र से दूर रहो।" }
+  },
   "medals": [
     {
       "id": "all_points",

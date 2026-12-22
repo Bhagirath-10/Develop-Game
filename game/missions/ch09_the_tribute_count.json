@@ -23,6 +23,7 @@
   "kings_men": {"allowed": true, "max_level": 2, "clear_on_start": true},
   "retry": {"from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission"},
   "fail_tips": {
+    "bad_tally": { "key": "m.ch09_the_tribute_count.tip.bad_tally", "en": "Wait for the marker to reach the middle.", "hi": "निशान के बीच में आने तक रुको।" },
     "pearls_gone": {
       "key": "m.ch09_the_tribute_count.tip.pearls_gone",
       "en": "Mount the chariot first, then cut him off.",

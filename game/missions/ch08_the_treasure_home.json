@@ -39,6 +39,7 @@
   "kings_men": { "allowed": true, "max_level": 2, "clear_on_start": true },
   "retry": { "from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission" },
   "fail_tips": {
+    "crowd_struck": { "key": "m.ch08_the_treasure_home.tip.crowd_struck", "en": "Walk, do not run. No blows near the crowd.", "hi": "चलो, दौड़ो मत। भीड़ के पास वार मत करो।" },
     "crowd_at_gold": {
       "key": "m.ch08_the_treasure_home.tip.crowd_at_gold",
       "en": "Fit the pin fast. Kshema holds the crowd.",
@@ -77,7 +78,7 @@
       "checkpoint": true,
       "on_enter": [
         { "do": "spawn_npc", "id": "running_boy", "npc": "npc_a_child", "model": "child_town", "location": "loc_ip_royal_road" },
-        { "do": "show_hint", "text": { "key": "hint.ch08_the_treasure_home.crowd", "en": "Walk beside the lead cart and push the crowd back with the shaft of your spear, never the point. These people are cheering you.", "hi": "आगे वाली गाड़ी के साथ चलो और भीड़ को भाले के डंडे से पीछे धकेलो, नोक से कभी नहीं। ये लोग तुम्हारी जयकार कर रहे हैं।" } },
+        { "do": "show_hint", "text": { "key": "hint.ch08_the_treasure_home.crowd", "en": "Walk beside the lead cart. Push gently and hurt no one.", "hi": "आगे वाली गाड़ी के साथ चलो। धीरे हटाओ, किसी को चोट न लगे।" } },
         { "do": "play_dialogue", "conversation": "c_crowd" },
         { "do": "spawn_npc", "id": "pickpocket_1", "npc": "npc_x_cart_pickpocket_tall", "model": "townsman", "location": "loc_ip_royal_road" },
         { "do": "spawn_npc", "id": "pickpocket_2", "npc": "npc_x_cart_pickpocket_old", "model": "townsman", "location": "loc_ip_royal_road_east" }
@@ -101,7 +102,7 @@
         }
       ],
       "fail": [
-        { "id": "crowd_struck", "when": { "type": "counter_at_least", "counter": "crowd_hurt", "value": 3 }, "reason": { "key": "m.ch08_the_treasure_home.f.crowd", "en": "You hurt the people who came to cheer the king's brothers.", "hi": "तुमने उन्हीं लोगों को चोट पहुँचाई जो राजा के भाइयों की जयकार करने आए थे।" }, "warn_first": { "key": "m.ch08_the_treasure_home.w.crowd", "en": "Gently! Use the shaft.", "hi": "धीरे! डंडे से।" }, "warn_seconds": 3 }
+        { "id": "crowd_struck", "when": { "type": "counter_at_least", "counter": "crowd_hurt", "value": 5 }, "reason": { "key": "m.ch08_the_treasure_home.f.crowd", "en": "You hurt the people who came to cheer the king's brothers.", "hi": "तुमने उन्हीं लोगों को चोट पहुँचाई जो राजा के भाइयों की जयकार करने आए थे।" } }
       ],
       "next": "broken_wheel"
     },

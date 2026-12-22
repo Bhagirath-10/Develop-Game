@@ -38,6 +38,7 @@
   "kings_men": { "allowed": true, "max_level": 1, "clear_on_start": true },
   "retry": { "from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission" },
   "fail_tips": {
+    "wrong_tally": { "key": "m.ch08_the_tribute_column.tip.wrong_tally", "en": "Say the lines in the order you heard.", "hi": "सुने हुए क्रम में बोलो।" },
     "driver_drowned": {
       "key": "m.ch08_the_tribute_column.tip.driver_drowned",
       "en": "Sprint along the bank. Do not swim.",
