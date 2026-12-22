@@ -816,13 +816,19 @@ export class Tactics {
     const a = h.actorFor('mission', n); const w = WEAPONS[weapon];
     const at = { kind: heavy ? 'heavy' : 'light', weapon, move: heavy ? w.heavy : w.moves[0], counter: false };
     let hits = 0;
+    // (nothing of it reaches the world: no NpcDown, no Crime, no toast; a sword's 70 "killings" made the town's watch
+    // and witnesses hunt the hero for the rest of the test)
+    const emit = g.bus.emit, toast = h.toast, hint = this.hint;
+    g.bus.emit = () => {}; h.toast = () => {}; this.hint = () => {};
+    try {
     while (!n.down && hits < 80) {
       if (['guard', 'parry', 'dodge'].includes(T.state)) T.state = 'circle';
       T.openUntil = 0; n.yaw = Math.atan2(h.state.pos.x - g.sceneOf(n.pos).x, h.state.pos.z - g.sceneOf(n.pos).z);
       h.melee.hitMission(a, heavy ? w.dmg[1] : w.dmg[0], at, w); hits++;
     }
+    } finally { g.bus.emit = emit; h.toast = toast; delete this.hint; void hint; h.melee.reacts.delete(a.id); }
     const out = { kind: T.kind, hp: n.maxHp, hits };
-    this.diff = keep;
+    this.diff = keep; this.stopUntil = 0;
     return out;
   }
   info() {
