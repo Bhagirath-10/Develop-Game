@@ -187,14 +187,18 @@ if (PARTS.includes('cheat')) {
   // A watches where he draws C: never further from where C stood than a sprint's held budget (C claims 100 m)
   const watch = A.E(([id, c]) => { window.__maxJump = 0; window.__jumpT = setInterval(() => { const d = window.__preview.sabha.drawn(id); if (!d) return; window.__maxJump = Math.max(window.__maxJump, Math.hypot(d.x - c[0], d.y - c[1])); }, 100); }, [ids.C, c0]);
   await watch;
+  const tHack = Date.now();
   C.S('drive', [[far], 40, 'foot']);
   await sleep(2500);
   await C.S('stopDrive');
+  const hackS = (Date.now() - tHack) / 1000;
+  // the most the server lets anyone on foot go: its budget, 125 % of a sprint (+0.5 m/s), plus the 1.5 s it holds
+  const allowed = (7 * 1.25 + 0.5) * (hackS + 1.5) + 2, claimed = 40 * hackS;
   await sleep(1500);
   const cs = await C.st();
   const jump = await A.E(() => { clearInterval(window.__jumpT); return window.__maxJump; });
-  check("C's speed hack (40 m/s) is put back by the server", cs.fixes > 3 && cs.lastFix && cs.lastFix.why === 'speed' && d2(cs.me.p, c0) < 30, { fixes: cs.fixes, moved: d2(cs.me.p, c0) });
-  check('A never sees C get away (at most the held budget, ~14 m, of the 100 m he claimed)', jump < 20, { jump });
+  check("C's speed hack (40 m/s) is put back by the server: no further than a sprint's budget", cs.fixes > 3 && cs.lastFix && cs.lastFix.why === 'speed' && d2(cs.me.p, c0) <= allowed && d2(cs.me.p, c0) < claimed / 2, { fixes: cs.fixes, moved: d2(cs.me.p, c0), allowed, claimed });
+  check('A never sees C further than that budget', jump <= allowed, { jump, allowed });
   await C.S('send', [{ t: 'hit', target: ids.A, kind: 'heavy', dmg: 999 }]);
   check("C's fake blow at A from far off is refused", await C.waitLog('no hit (far|fast)', 15000), (await C.st()).log.slice(-4));
   await C.S('send', [{ t: 'earn', n: 1000 }]);
