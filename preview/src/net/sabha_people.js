@@ -448,7 +448,7 @@ export class SabhaPeople {
     for (let i = this.leaving.length - 1; i >= 0; i--) {
       const d = this.leaving[i]; d.leaveT += dt; const me = this.S.myMetres(), far = d.pos ? R.dist2(me, d.pos) : 1e9, still = d.st !== 'fight';
       if (!d.rig || !d.pos || d.leaveT > (still ? 40 : 7) || far > 70 || (still && d.leaveT > 6 && far > 14 && !this.inView(d))) { d.free(); this.leaving.splice(i, 1); continue; }
-      if (!still) { const u = R.unit ? R.unit(d.pos[0] - me[0], d.pos[1] - me[1]) : [(d.pos[0] - me[0]) / Math.max(0.1, far), (d.pos[1] - me[1]) / Math.max(0.1, far)]; d.run = d.run || [...d.pos]; const v = Math.min(5.2, 2 + d.leaveT * 2); d.run[0] += u[0] * v * dt; d.run[1] += u[1] * v * dt; d.move({ p: d.run, yaw: Math.atan2(u[0], -u[1]) }, dt, false); d.act = 'flee'; }
+      if (!still) { const u = [(d.pos[0] - me[0]) / Math.max(0.1, far), (d.pos[1] - me[1]) / Math.max(0.1, far)]; d.run = d.run || [...d.pos]; const v = Math.min(5.2, 2 + d.leaveT * 2); d.run[0] += u[0] * v * dt; d.run[1] += u[1] * v * dt; d.move({ p: d.run, yaw: Math.atan2(u[0], -u[1]) }, dt, false); d.act = 'flee'; }
       else d.move({ p: d.pos, yaw: d.yaw }, dt, false);
       this.drawDasyu(d, { st: d.st, hitT: 0, act: d.act }, dt, now);
     }

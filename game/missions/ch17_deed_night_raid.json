@@ -537,8 +537,8 @@
             "via": "loc_ditch_drain",
             "fallback_if_closed": "palisade_climb",
             "counter": "saved",
-            "bad_route": "loc_pandava_camp_gate",
-            "bad_counter": "led_to_gate"
+            "near_of": "loc_pandava_camp_gate",
+            "near_counter": {"counter": "led_to_gate", "meters": 40}
           }
         },
         {
@@ -1570,8 +1570,8 @@
               "do": "show_hint",
               "text": {
                 "key": "hint.ch17_deed_night_raid.prayaschitta.c_p_prisoner.stand_by",
-                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
-                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+                "en": "To atone, see the old river priest.",
+                "hi": "प्रायश्चित्त के लिए घाट के पुरोहित से मिलो।"
               }
             }
           ],
@@ -1606,8 +1606,8 @@
               "do": "show_hint",
               "text": {
                 "key": "hint.ch17_deed_night_raid.prayaschitta.c_p_prisoner.strike",
-                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
-                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+                "en": "To atone, see the old river priest.",
+                "hi": "प्रायश्चित्त के लिए घाट के पुरोहित से मिलो।"
               }
             }
           ],
@@ -1859,8 +1859,8 @@
               "do": "show_hint",
               "text": {
                 "key": "hint.ch17_deed_night_raid.prayaschitta.c_k_gate.stand_by",
-                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
-                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+                "en": "To atone, see the old river priest.",
+                "hi": "प्रायश्चित्त के लिए घाट के पुरोहित से मिलो।"
               }
             }
           ],
@@ -1895,8 +1895,8 @@
               "do": "show_hint",
               "text": {
                 "key": "hint.ch17_deed_night_raid.prayaschitta.c_k_gate.strike",
-                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
-                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+                "en": "To atone, see the old river priest.",
+                "hi": "प्रायश्चित्त के लिए घाट के पुरोहित से मिलो।"
               }
             }
           ],
@@ -2051,8 +2051,8 @@
               "do": "show_hint",
               "text": {
                 "key": "hint.ch17_deed_night_raid.prayaschitta.c_k_ditch.turn_back",
-                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
-                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+                "en": "To atone, see the old river priest.",
+                "hi": "प्रायश्चित्त के लिए घाट के पुरोहित से मिलो।"
               }
             }
           ]
@@ -2086,8 +2086,8 @@
               "do": "show_hint",
               "text": {
                 "key": "hint.ch17_deed_night_raid.prayaschitta.c_k_ditch.strike",
-                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
-                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+                "en": "To atone, see the old river priest.",
+                "hi": "प्रायश्चित्त के लिए घाट के पुरोहित से मिलो।"
               }
             }
           ]
@@ -2174,8 +2174,8 @@
               "do": "show_hint",
               "text": {
                 "key": "hint.ch17_deed_night_raid.prayaschitta.c_k_staked.stand",
-                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
-                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+                "en": "To atone, see the old river priest.",
+                "hi": "प्रायश्चित्त के लिए घाट के पुरोहित से मिलो।"
               }
             }
           ]
@@ -2279,16 +2279,7 @@
         "en": "Lead no one towards the gate.",
         "hi": "किसी को फाटक की ओर मत ले जाओ।"
       },
-      "check": {
-        "type": "not",
-        "of": [
-          {
-            "type": "counter_at_least",
-            "counter": "led_to_gate",
-            "value": 1
-          }
-        ]
-      }
+      "check": {"type": "all", "of": [{"type": "objective_done", "objective": "lead_out"}, {"type": "not", "of": [{"type": "counter_at_least", "counter": "led_to_gate", "value": 1}]}]}
     },
     {
       "id": "clean",

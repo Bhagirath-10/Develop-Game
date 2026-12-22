@@ -209,6 +209,7 @@
           "location": "loc_servants_stair",
           "radius_m": 5,
           "params": {
+            "half_seen_flag": "ch15.wv_half_seen",
             "seen_flag": "ch15.wv_seen",
             "watchers": "corridor_guards"
           }
@@ -246,6 +247,7 @@
           "location": "loc_hastinapura_palace_gate",
           "radius_m": 8,
           "params": {
+            "half_seen_flag": "ch15.wv_half_seen",
             "seen_flag": "ch15.wv_seen",
             "wait_for": "watch_change",
             "cut_to_m": 129
@@ -514,6 +516,7 @@
           "location": "loc_palace_corridor_women",
           "radius_m": 5,
           "params": {
+            "half_seen_flag": "ch15.wv_half_seen",
             "seen_flag": "ch15.wv_seen"
           }
         }
@@ -976,8 +979,8 @@
       "id": "ghost",
       "text": {
         "key": "m.ch15_word_for_the_house_of_vidura.medal.ghost",
-        "en": "Never fill a watcher's meter half way.",
-        "hi": "किसी पहरेदार का मापक आधा भी न भरे।"
+        "en": "Come and go without anyone growing suspicious.",
+        "hi": "आओ-जाओ, किसी को शक न हो।"
       },
       "check": {
         "type": "not",

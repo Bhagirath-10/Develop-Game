@@ -189,12 +189,7 @@
             "key": "m.ch08_the_nishada_king.f.seen",
             "en": "The robbers saw you and put their knives to the drivers' throats.",
             "hi": "लुटेरों ने तुम्हें देख लिया और गाड़ीवानों के गलों पर चाकू रख दिए।"
-          },
-          "warn_first": {
-            "key": "m.ch08_the_nishada_king.w.seen", "en": "Someone turned toward the pens. Stay still.",
-            "hi": "कोई बाड़ों की ओर मुड़ा। स्थिर रहो।"
-          },
-          "warn_seconds": 4
+          }
         }
       ],
       "next": "free_drivers"
@@ -243,12 +238,7 @@
             "key": "m.ch08_the_nishada_king.f.seen",
             "en": "The robbers saw you and put their knives to the drivers' throats.",
             "hi": "लुटेरों ने तुम्हें देख लिया और गाड़ीवानों के गलों पर चाकू रख दिए।"
-          },
-          "warn_first": {
-            "key": "m.ch08_the_nishada_king.w.seen", "en": "Someone turned toward the pens. Stay still.",
-            "hi": "कोई बाड़ों की ओर मुड़ा। स्थिर रहो।"
-          },
-          "warn_seconds": 4
+          }
         }
       ],
       "next": "robber_chief"
@@ -433,8 +423,8 @@
                     "do": "show_hint",
                     "text": {
                     "key": "hint.ch08_the_nishada_king.prayaschitta.c_chief.kill",
-                    "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
-                    "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+                    "en": "To atone, see the old river priest.",
+                    "hi": "प्रायश्चित्त के लिए घाट के पुरोहित से मिलो।"
                     }
                     } ]
         }
@@ -474,7 +464,7 @@
   ],
 
   "medals": [
-    { "id": "on_the_line", "text": { "key": "m.ch08_the_nishada_king.medal.line", "en": "Take every cart across without leaving the stakes.", "hi": "खूँटों से हटे बिना हर गाड़ी पार कराओ।" }, "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "off_line", "value": 1 } ] } },
+    { "id": "on_the_line", "text": { "key": "m.ch08_the_nishada_king.medal.line", "en": "Lead the pearl cart straight across the ford.", "hi": "मोती की गाड़ी सीधे घाट पार ले जाओ।" }, "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "off_line", "value": 1 } ] } },
     { "id": "true_tracker", "text": { "key": "m.ch08_the_nishada_king.medal.track", "en": "Follow the ruts without a wrong turn.", "hi": "बिना ग़लत मोड़ लिए लीकों का पीछा करो।" }, "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "wrong_turns", "value": 1 } ] } },
     { "id": "five_gourds", "text": { "key": "m.ch08_the_nishada_king.medal.gourds", "en": "Hit all five gourds in the firelight.", "hi": "आग की रोशनी में पाँचों लौकियों पर निशाना लगाओ।" }, "check": { "type": "counter_at_least", "counter": "fire_hits", "value": 5 } },
     {

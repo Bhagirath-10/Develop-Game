@@ -161,6 +161,7 @@
       "id": "charge",
       "checkpoint": true,
       "on_enter": [
+        { "do": "show_hint", "text": { "key": "hint.ch14_the_eighth_day_k.rules", "en": "Strike no one who flees or has fallen.", "hi": "जो भागे या गिर जाए, उस पर वार मत करो।" } },
         {
           "do": "set_weather",
           "value": "battle_dust"

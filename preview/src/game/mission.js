@@ -531,7 +531,7 @@ class HitTargets extends Objective {
     this.requestMinigame(this.def.minigame);
     this.listen('TargetHit', (h) => {
       if (this.def.target != null && h.target != null && h.target !== this.def.target && !this.ctx.matches(this.def.target, h.entityId, null, h.target)) return;
-      this.hits++; this.countInto(1, 'count_hits_in'); this.check();
+      this.hits++; this.countInto(PNum(this.def, 'hit_value', 1), 'count_hits_in'); this.check();
     });
     this.listen('MinigameResult', (r) => {
       if (!this.isMine(r, this.def.minigame)) return;
