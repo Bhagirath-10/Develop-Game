@@ -12,6 +12,7 @@ import { applyPose, track, skipped } from './player/body.js';
 import { ACTS } from './acting_acts.js';
 import { makeProp } from './acting_props.js';
 import { onHead } from './acting.js';
+import { NAMES_PLAIN } from './names_plain.js';
 
 // body: the built character (the first built of the list; the last one is the fallback of game/characters/scene_cast.json); colours: the clothes dyed (linear rgb, by material); hide: the meshes / materials put away
 const JEWELS = /^(gold|ruby|emerald|pearl|silver|capcloth|feather|forest_feather|quill|quiverleather|arrow_wood|bone|bead)/i;
@@ -32,6 +33,8 @@ export const TOWNSFOLK = [
   { id: 'town_sweeper_kamla', en: 'Kamla', hi: 'कमला', what: { en: 'housewife', hi: 'गृहिणी' }, sex: 'female', body: ['kunti', 'o_gauri', 'o_shona', 'p_vasanti'], work: 'sweep', group: 3,
     colours: { Veil: [0.55, 0.3, 0.06], Uttariya: [0.55, 0.3, 0.06], Choli: [0.3, 0.07, 0.05], Dhoti: [0.45, 0.4, 0.3] } },
 ];
+// their names for every line and card (hud.name): the gossip stood there as "Town water ganga"
+for (const t of TOWNSFOLK) NAMES_PLAIN[t.id] = { en: t.en, hi: t.hi };
 
 let langOf = () => 'en';
 export function setTownLang(fn) { langOf = fn; }
