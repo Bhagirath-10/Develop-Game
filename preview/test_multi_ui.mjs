@@ -102,7 +102,7 @@ const moments = {
   work: async () => { await put([{ e: 'contract_on', kind: 'defend', team: [me, ...F], at: [9400, 9452], of: 5 }, { e: 'wave', n: 5, of: 5, chief: true, torch: true, from: 'sw' }]); await E(() => { const S = window.__preview.game._game.sabha; S.net.thing = { p: [9400, 9452], hp: 63, kind: 'store' }; S.net.snap = () => {}; }); },
   bind: async () => { await put([{ e: 'contract_on', kind: 'raid', team: [me, ...F], at: [9000, 9452], of: 5 }, { e: 'wave', n: 2, of: 5, chief: false, torch: false, from: 'ne' }]); await E(() => { const S = window.__preview.game._game.sabha; S.near = { t: 0, id: 'b1', kind: 'raise', sent: true }; S.closeBy = () => {}; }); },
 };
-const only = (process.env.UI_ONLY || '').split(',').filter(Boolean);
+const only = (process.env.UI_ONLY || '').split(',').filter(Boolean);       // e.g. UI_ONLY=race_run,ask
 for (const [n, fn] of Object.entries(moments)) for (const l of LANGS) {
   if (only.length && !only.includes(n)) continue;
   await wipe(); await E((x) => window.__preview.game._game.hud.setLang(x), l); await fn();
