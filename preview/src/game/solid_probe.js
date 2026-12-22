@@ -17,7 +17,7 @@ import { listBodies, capsule, segDist, exemptPair, EXEMPT, R_PERSON, footprint, 
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const HEIGHTS = [0.75, 1.15, 1.55];
-const DIRS = Array.from({ length: 8 }, (_, i) => V(Math.sin(i * Math.PI / 4), 0, Math.cos(i * Math.PI / 4)));
+const DIRS = Array.from({ length: 16 }, (_, i) => V(Math.sin(i * Math.PI / 8), 0, Math.cos(i * Math.PI / 8)));       // sixteen ways round: a post 20 cm wide is not missed
 const MIN_CM = 2;                     // shallower than this is touching, not overlapping
 const GAP_S = 0.35;                   // an overlap not seen for this long has ended
 const DS = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
@@ -61,13 +61,13 @@ export class SolidProbe {
   }
   // how deep a circle of radius r about the point o (scene, at the height to test) is in a wall: cm, 0 = clear
   wallDepth(cols, o, r) {
-    let deep = 0, backs = 0, nearBack = 1e9;
+    let deep = 0, backs = 0, fronts = 0, nearBack = 1e9;
     for (const d of DIRS) {
       const h = this.cast(cols, o, d, 3); if (!h) continue;
-      if (h.back) { backs++; nearBack = Math.min(nearBack, h.t); }
+      if (h.back) { backs++; nearBack = Math.min(nearBack, h.t); } else fronts++;
       if (h.t < r) deep = Math.max(deep, r - h.t);
     }
-    if (backs >= 5) deep = Math.max(deep, r + Math.min(nearBack, 1));        // inside a solid: its radius and the way out
+    if (backs >= 4 && !fronts) deep = Math.max(deep, r + Math.min(nearBack, 1));        // only back faces round him: inside a solid, by his radius and the way out
     return deep * 100;
   }
   // the floor under a point: the highest face not more than 0.65 m over y (what a walker steps onto), ground and solids

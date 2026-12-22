@@ -16,11 +16,13 @@ export class Detour {
   walk(n, goal, dt, speed) {
     const g = this.g; let d = n.detour;
     if (d && d.goal && flat2(d.goal, goal) > 6) d = n.detour = null;          // the goal moved on (the hero walked): anew
-    if (!d) d = n.detour = { goal: goal.clone(), job: this.nav.plan(g.f0ToKm(n.pos), g.f0ToKm(goal)), path: null, held: 0 };
+    if (!d) d = n.detour = { goal: goal.clone(), job: null, asked: false, path: null, held: 0 };
+    // one plan at a time (the walk grid's planner builds a tile's grid while it plans: two at once trip over each other)
+    if (!d.asked) { if (this.busy && this.busy !== n && !this.busy.gone && this.busy.detour && this.busy.detour.job) return true; this.busy = n; d.asked = true; d.job = this.nav.plan(g.f0ToKm(n.pos), g.f0ToKm(goal)); }
     if (d.job) {
       const t0 = performance.now();
       for (;;) {
-        const r = d.job.next();
+        let r; try { r = d.job.next(); } catch { r = { done: true, value: null }; }
         if (r.done) {
           d.job = null;
           if (r.value && r.value.length > 2) { d.path = r.value.slice(1, -1).map((p) => g.onGround(g.kmToF0(p))); d.path.push(goal.clone()); this.counts.planned++; } else { d.none = true; this.counts.none++; }

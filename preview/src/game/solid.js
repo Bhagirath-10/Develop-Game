@@ -26,6 +26,8 @@ const EASE = 2.4;                 // how fast an overlap is eased apart (m/s); a
 const WALL_H = [0.75, 1.15, 1.55];          // the heights a body is tested against walls (above what he steps onto)
 const WALL_R = R_PERSON + 0.04;
 const DIR8 = Array.from({ length: 8 }, (_, i) => V(Math.sin(i * Math.PI / 4), 0, Math.cos(i * Math.PI / 4)));
+const DIR8B = Array.from({ length: 8 }, (_, i) => V(Math.sin((i + 0.5) * Math.PI / 4), 0, Math.cos((i + 0.5) * Math.PI / 4)));     // the ways between: a post 20 cm wide slips between eight rays
+const DIR16 = DIR8.concat(DIR8B);
 const JUMP = 1.2;                 // moved further than this in one step: put there, not walked (m)
 const _a = V(), _b = V(), _c = V(), _d = V(), _n = V(), _o = V(), _p = V();
 const person = (b) => b.state !== 'mount';
@@ -70,10 +72,10 @@ export class Solid {
     const top = w.heightAt(p, true); return top !== null && top - g > 0.25 && Math.abs(top - p.y) > 0.3;
   }
   // how far a body at p is pressed into the walls round it, as the way out: out (level vector), its length returned
-  wallPress(p, out, heights = WALL_H, r = WALL_R) {
+  wallPress(p, out, heights = WALL_H, r = WALL_R, dirs = DIR8) {
     out.set(0, 0, 0); const col = this.collider(p); if (!col) return 0;
     let deep = 0;                          // the deepest one; a corner comes right over a few frames
-    for (const h of heights) for (const d of DIR8) {
+    for (const h of heights) for (const d of dirs) {
       _o.set(p.x, p.y + h, p.z); const t = this.wallT(col, _o, d, r); if (t < 0) continue;
       if (r - t > deep) { deep = r - t; out.set(-d.x * deep, 0, -d.z * deep); }
     }
@@ -216,7 +218,8 @@ export class Solid {
     this.ms += performance.now() - t0; this.steps++;
   }
   unpress(B, dt, heights, hard) {
-    const press = this.wallPress(B.pos, _c, heights); let moved = false;
+    // (the hero touching a wall: sixteen ways round; else eight, the other eight on the next turn)
+    const press = this.wallPress(B.pos, _c, heights, WALL_R, hard && heights.length > 1 ? DIR16 : this.tick % 2 ? DIR8B : DIR8); let moved = false;
     if (press > 0.01) {
       const k = (hard ? Math.max(press - 0.02, Math.min(press, EASE * dt)) : Math.min(press, Math.max(EASE * dt, press * 8 * dt))) / press; const x = B.pos.x + _c.x * k, z = B.pos.z + _c.z * k;
       _o.set(x, B.pos.y, z); if (!this.inSolid(_o)) { this.put(B, x, z); this.counts.wall++; moved = true; }
