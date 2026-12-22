@@ -453,6 +453,7 @@ function placePeople(npcRigs, others, startPos, startYaw) {
 // and its pictures uploaded one at a time, between frames.
 async function loadRest(rest, others, startPos, startYaw) {
   const t0 = performance.now();
+  const restDrawn = warmer.drawRest();       // (first draws of what the first picture did not show)
   const npcP = Promise.all(others.map((c) => loadCharacter(BASE + c.glb, c.colours).catch((e) => { errors.push(`character ${c.id}: ${e.message || e}`); return null; })));
   world.startLife(OPT);
   // each part's shaders and pictures are made before it is put into the world (a frame drawn in between would make
@@ -471,7 +472,7 @@ async function loadRest(rest, others, startPos, startYaw) {
   placePeople(rigs, others, startPos, startYaw);
   mark('people');
   if (ground) { await ground.prepareAsync(world, state.pos, pause); ground.lazy = false; ground.at = null; await warm(ground.group); }
-  await warm(scene);                       // anything else (the mission's people that came in meanwhile)
+  await restDrawn; await warm(scene);                       // anything else (the mission's people that came in meanwhile)
   mark('grass');
   span('stream', performance.now() - t0);
 }
@@ -513,9 +514,11 @@ async function precompile() {
     await warm(scene, warmPause);
     // one whole frame from the hero, sun shadow map included (its depth shaders are made when it is first drawn)
     updateCamera(1 / 30); world.cullAt = null; world.cull(camera.position); renderer.shadowMap.needsUpdate = true;
+    await warmer.drawView();
     const t1 = performance.now();
     looks.render(0, state.pos, state.ground ?? state.pos.y);
     span('first_frame', performance.now() - t1);
+    await warmer.gpuDone(20000);
     warmer.markAll();
   } catch (e) { console.warn('precompile', e); }
   api.precompileMs = Math.round(performance.now() - t0);
