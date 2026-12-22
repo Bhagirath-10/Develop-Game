@@ -60,7 +60,8 @@ this.layers = [new Layer(8, L.r, [Math.ceil(L.n * 0.8), Math.ceil(L.n * 0.4), Ma
   fill(x, z, t, ms) {
     const T = this.land.terrain, sig = `${T.stats.built},${this.land.tileKeys}`, t0 = performance.now(); let made = 0;
     // the ground was made again somewhere, or a tile came or went: every cell is looked at once more
-    if (sig !== this.sig) { if (this.land.tileKeys !== this.keys) { this.keys = this.land.tileKeys; this.gi.fill(2 ** 30); this.changed = true; } this.sig = sig; for (const Y of this.layers) Y.at = 0; }
+    if (sig !== this.sig || this.fn.tiles !== this.keys) { if (this.fn.tiles !== this.keys) { this.keys = this.fn.tiles;          // (a new list each time: also when a tile's colours come in after it)
+      this.gi.fill(2 ** 30); this.changed = true; } this.sig = sig; for (const Y of this.layers) Y.at = 0; }
     if (this.changed) { this.changed = false; for (const Y of this.layers) for (const c of Y.cells) c.src = undefined; }
     if (t > this.againT) { this.againT = t + 1; for (const Y of this.layers) if (Y.holes) { Y.holes = false; Y.at = 0; } }
     for (const Y of this.layers) {
