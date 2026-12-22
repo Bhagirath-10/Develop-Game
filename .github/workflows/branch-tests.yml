@@ -53,6 +53,7 @@ jobs:
 
   test:
     needs: plan
+    if: ${{ (github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game') }}
     name: ${{ matrix.t.name }}
     runs-on: ubuntu-latest
     timeout-minutes: 150
@@ -117,7 +118,7 @@ jobs:
 
   pictures:
     needs: [plan, test]
-    if: ${{ !cancelled() && needs.plan.result == 'success' }}
+    if: ${{ (((github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game')) && (!cancelled() && needs.plan.result == 'success')) }}
     name: Pictures to a branch
     runs-on: ubuntu-latest
     timeout-minutes: 15
