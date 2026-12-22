@@ -427,8 +427,8 @@
           "id": "pursuers",
           "task": "fight_player"
         },
-        { "do": "start_timer", "timer": "caught_by_cars", "seconds": 240 },
-        { "do": "start_timer", "timer": "outran_fast", "seconds": 165 },
+        { "do": "start_timer", "timer": "caught_by_cars", "seconds": 200 },
+        { "do": "start_timer", "timer": "outran_fast", "seconds": 120 },
         { "do": "show_hint", "text": { "key": "hint.ch03k.chase", "en": "Do not stop. Keep to open road.", "hi": "रुकिए मत। खुली सड़क पर रहिए।" } }
       ],
       "objectives": [
@@ -443,7 +443,8 @@
           "location": "loc_levy_camp",
           "radius_m": 25,
           "params": {
-            "pursuers": "obj_panchala_chariots"
+            "pursuers": "obj_panchala_chariots",
+            "cut_to_m": 1000
           }
         }
       ],
@@ -861,7 +862,7 @@
     },
     {
       "id": "outran",
-      "text": { "key": "m.ch03k.medal.outran", "en": "Reach the camp in 165 seconds", "hi": "165 सेकंड में छावनी पहुँचो" },
+      "text": { "key": "m.ch03k.medal.outran", "en": "Reach the camp in 120 seconds", "hi": "120 सेकंड में छावनी पहुँचो" },
       "check": {
         "type": "all",
         "of": [
