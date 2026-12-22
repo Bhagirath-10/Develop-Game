@@ -22,7 +22,7 @@ export const Work = {
     if (this.busy(p)) return this.no(p.id, 'contract', 'busy');
     if (!this.inSabha(p)) return this.no(p.id, 'contract', 'work_sabha');     // contracts are taken at the Sabha
     const team = new Set([p.id]);
-    for (const q of this.players.values()) if (q !== p && !q.away && this.inSabha(q) && !this.busy(q)) team.add(q.id);
+    for (const q of this.players.values()) if (q !== p && !q.away && !q.dnd && this.inSabha(q) && !this.busy(q)) team.add(q.id);
     const V = this.V;
     const C = { kind, team, bandits: new Map(), wave: 0, of: K.waves.length, startT: this.now(), restT: 0, adharma: new Map(), caps: 0, more: null, was: new Map(), came: new Map(), cart: null, store: null, begun: false };
     this.contract = C; const hp = K.hp && Math.round(K.hp * (1 + 0.1 * (team.size - 1)));

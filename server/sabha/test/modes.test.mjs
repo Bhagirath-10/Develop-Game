@@ -132,3 +132,31 @@ for (const kind of ['raid', 'escort', 'defend']) for (const n of [1, 3, 8]) test
   }
   assert.ok(won >= 2, `won ${won} of 4`); const m = mins.reduce((x, y) => x + y) / 4; assert.ok(m > 1.5 && m < 8, 'minutes ' + mins.map((x) => x.toFixed(1)));
 });
+
+// ---------------------------------------------------------------- the holes the review of 22 Dec found, closed
+test('no win from the air: a height far off after a travel is refused, and no bout is asked or taken from above', () => {
+  const { W, ps: [a, b] } = world(2), at = [V.sabha.at[0], V.sabha.at[1] - 90]; a.placed = false;
+  assert.equal(W.st(a, { p: [a.p[0], a.p[1], 2500] }), false); assert.ok(Math.abs(a.p[2]) < 30); assert.ok(W.st(a));
+  W.put(a, [at[0], at[1], 8 + R.DUEL.leaveH]); W.put(b, [at[0] + 1, at[1], 0]); W.room.handle('p0', { t: 'duel', to: 'p1', kind: 'sword' }); assert.equal(W.why('p0'), 'far');
+  W.put(a, [at[0], at[1], 0]); W.face(a, b); W.face(b, a); assert.ok(W.room.handle('p0', { t: 'duel', to: 'p1', kind: 'sword' })); W.put(a, [at[0], at[1], 20]);
+  assert.equal(W.room.handle('p1', { t: 'answer', id: W.last('p1', 'duel_ask').id, yes: true }), false);
+});
+
+test('he who strikes once and rides off loses; rolls cost breath and no blow falls out of a roll', () => {
+  const { W, a, b } = bout(); hit(W, a, b); W.put(a, [a.p[0] - 20, a.p[1], 0]); W.wait(9000, () => W.st(a, { mv: 'horse' })); assert.equal(W.last('p0', 'duel_end').win, 'p1');
+  const g = bout(); let n = 0; for (let i = 0; i < 60; i++) { g.W.wait(100); g.W.face(g.b, g.a, { at: i % 5 < 2 ? 'roll' : '' }); if (g.W.t - g.b.rollT < 60) { n++; assert.equal(hit(g.W, g.b, g.a), false); assert.equal(g.W.why('p1'), 'stagger'); } }
+  assert.ok(n >= 3 && n < 9, 'rolls in six seconds: ' + n);
+});
+
+test('the race: nobody rides ahead before the conch; the work leaves out who wants no disturbance; joining and leaving is not a drum', () => {
+  const { W, ps: [a, b] } = world(2), { start: S, post: P } = V.race, u = [(P[0] - S[0]) / R.dist2(S, P), (P[1] - S[1]) / R.dist2(S, P)];
+  W.room.handle('p1', { t: 'dnd', on: true }); assert.ok(W.room.handle('p0', { t: 'contract', kind: 'raid' })); assert.ok(!W.room.contract.team.has('p1')); assert.ok(W.room.handle('p0', { t: 'quit' }));
+  let ok = 0; for (let i = 0; i < 20; i++) { W.wait(100); if (W.room.handle('p0', { t: 'contract', kind: 'raid' })) ok++; W.room.handle('p0', { t: 'quit' }); } assert.ok(ok <= 3, 'began ' + ok); W.wait(11000);
+  W.put(a, [S[0], S[1], 0]); W.st(a, { mv: 'horse' }); assert.ok(W.room.handle('p0', { t: 'race' })); let along = 0;
+  for (let i = 1; i < 60; i++) { W.wait(100); const q = [a.p[0] + u[0], a.p[1] + u[1], 0]; W.st(a, { mv: 'horse', p: q }); along = Math.max(along, W.room.overLine(a.p)); } assert.ok(along < 6, 'past the line: ' + along); void b;
+});
+
+test('names: a story or office name with digits is the same name; a phone number is no name', () => {
+  for (const n of ['Admin1', 'Sabha 1', 'Krishna7', '9876543210a', 'Arjuna १']) assert.equal(R.cleanName(n).ok, false, n);
+  for (const n of ['Veer 2', 'Bala07', 'वीर १']) assert.equal(R.cleanName(n).ok, true, n);
+});

@@ -42,7 +42,7 @@ export class SabhaPlay {
     this.me = { hp: 100, st: 'ok' }; this.purse = 0; this.jaya = 0;
     this.fixes = 0; this.lastFix = null; this.log = []; this.lines = [];
     this.prefs = this.loadPrefs();
-    this.css(); this.buildHud(); this.people = new SabhaPeople(this); this.wire(); this.wrapArrows();      // people: everyone and everything drawn (sabha_people.js)
+    this.css(); this.buildHud(); this.people = new SabhaPeople(this); this.wire(); this.wrapArrows(); this.holdStory();      // people: everyone and everything drawn (sabha_people.js)
   }
   lang() { return this.g.hud.lang === 'hi' ? 'hi' : 'en'; }
   w(k, o) { return sw(this.lang(), k, o); }
@@ -205,7 +205,7 @@ export class SabhaPlay {
       case 'race_false': if (m.id === me) this.toast(this.w('race_false')); break;
       case 'race_post': if (this.race) { this.race.post = true; this.toast(this.w('race_post')); this.g.hud.clearBlip('sabha:post'); this.g.hud.setBlip('sabha:start', { pos: this.km(this.net.venues.race.start), kind: 'objective' }); } break;
       case 'race_pos': if (this.race) this.race.order = m.order; break;
-      case 'race_finish': if (m.id === me) this.toast(`${m.t} s`); break;
+      case 'race_finish': if (m.id === me) this.toast(`${Number(m.secs) || 0} s`); break;
       case 'race_out': if (m.id === me) { this.banner(this.w('race_out')); } else this.toast(this.w('race_out') + ': ' + nm(m.id)); break;
       case 'race_end': {
         const i = m.order.findIndex((o) => o.id === me);
@@ -414,6 +414,13 @@ export class SabhaPlay {
   conch() { try { audio.play('start', { bus: 'sfx', gain: 0.5, prio: 3, as: 'conch' }); } catch { /* no sound yet */ } }
   flinch() { const m = this.h.melee; m.flinch = Math.max(m.flinch, 0.3); m.hitFlash = 0.35; this.h.buzz(40); this.h.sound('punch'); }
 
+  // the story waits while he plays with others: for the free roam's offers (the next mission, jobs, meetings, travel) it is
+  // as if a mission were running
+  holdStory() {
+    const r = this.g.runner; if (!r || r.__sabha) return; r.__sabha = true;
+    Object.defineProperty(r, 'busy', { configurable: true, get: () => r.state !== 'idle' || this.on });
+  }
+
   // ---------------------------------------------------------------- arrows in the archery: the server flies them again
   wrapArrows() {
     const f = this.g.flight; if (!f || f.__sabha) return;
@@ -441,7 +448,7 @@ export class SabhaPlay {
   banner(text) { this.bannerEl.textContent = text; this.bannerEl.classList.add('on'); clearTimeout(this.bannerT); this.bannerT = setTimeout(() => this.bannerEl.classList.remove('on'), 2600); this.log.push('banner ' + text); }
   buildHud() {
     const r = this.hudRoot = el('div', 'sb-hud', document.body); r.id = 'sabha-hud';
-    this.hudLayer = el('div', 'sb-tags', r);
+    this.hudLayer = el('div', 'sb-tags', document.body);        // the names over the heads: under the game's own words
     this.chip = el('div', 'sb-chip', r); this.chip.dataset.ui = 'sabha_chip';
     this.bar = el('div', 'sb-bar', r); this.bar.dataset.ui = 'sabha_bar';
     this.actions = el('div', 'sb-acts', r);
@@ -483,17 +490,17 @@ export class SabhaPlay {
     if (this.bout) {
       const fb = n.buf.get(this.bout.foe), f = fb && fb[fb.length - 1];
       const B = this.bout, pips = (id) => ' ' + '●'.repeat(B.wins[id] || 0) + '○'.repeat(Math.max(0, B.win - (B.wins[id] || 0))), wait = B.till ? Math.max(0, Math.ceil((B.till - n.serverNow()) / 1000)) : 0;
-      bar = `<div class="sb-k">${esc(this.w(B.kind))} · ${esc(this.w('round_n', { n: B.n }))}${wait ? ` · ${wait}` : ''}</div><div class="sb-pips"><b>${pips(n.id)}</b><b>${pips(B.foe)}</b></div>` + hpRow(this.w('you'), this.me.hp, 'me') + hpRow(this.nameOf(this.bout.foe), f ? f.hp : 100, 'foe');
+      bar = `<div class="sb-t">${esc(this.w(B.kind))} · ${esc(this.w('round_n', { n: B.n }))}${wait ? ` · ${wait}` : ''}</div><div class="sb-pips"><b>${pips(n.id)}</b><b>${pips(B.foe)}</b></div>` + hpRow(this.w('you'), this.me.hp, 'me') + hpRow(this.nameOf(this.bout.foe), f ? f.hp : 100, 'foe');
     } else if (this.work) {
       const th = n.thing; const left = [...n.bandits.values()].filter((b) => b.st === 'fight').length;
-      bar = `<div class="sb-k">${esc(this.w('obj_' + this.work.kind))}</div>` + hpRow(this.w('you'), this.me.hp, 'me') + (th ? hpRow(this.w(th.kind === 'cart' ? 'escort' : 'defend'), th.hp, 'foe') : '') + `<div class="sb-n">⚔ ${left}${this.work.wave ? ` · ${esc(this.w('wave_s', { n: this.work.wave, of: this.work.of }))}` : ''}</div>`;
+      bar = `<div class="sb-t">${esc(this.w('obj_' + this.work.kind))}</div>` + hpRow(this.w('you'), this.me.hp, 'me') + (th ? hpRow(this.w(th.kind === 'cart' ? 'escort' : 'defend'), th.hp, 'foe') : '') + `<div class="sb-n">⚔ ${left}${this.work.wave ? ` · ${esc(this.w('wave_s', { n: this.work.wave, of: this.work.of }))}` : ''}</div>`;
     } else if (this.race) {
       const left = this.race.phase === 'count' ? Math.max(0, Math.ceil((this.race.goAt - n.serverNow()) / 1000)) : null;
-      bar = `<div class="sb-k">${esc(this.w(this.race.phase === 'lobby' ? 'race_lobby' : this.race.phase === 'count' ? 'race_count' : 'obj_race'))}</div>` + (left !== null ? `<div class="sb-big">${left}</div>` : '') + (this.race.phase === 'run' && this.race.order && this.race.order.length > 1 ? `<div class="sb-n">${this.race.order.map((id, i) => `<span class="${id === n.id ? 'me' : ''}">${i + 1}. ${esc(this.nameOf(id))}</span>`).join('<br>')}</div>` : '');
+      bar = `<div class="sb-t">${esc(this.w(this.race.phase === 'lobby' ? 'race_lobby' : this.race.phase === 'count' ? 'race_count' : 'obj_race'))}</div>` + (left !== null ? `<div class="sb-big">${left}</div>` : '') + (this.race.phase === 'run' && this.race.order && this.race.order.length > 1 ? `<div class="sb-n">${this.race.order.map((id, i) => `<span class="${id === n.id ? 'me' : ''}">${i + 1}. ${esc(this.nameOf(id))}</span>`).join('<br>')}</div>` : '');
     } else if (this.riddle && this.riddle.phase === 'lobby') {
-      bar = `<div class="sb-k">${esc(this.w('riddle'))}</div><div class="sb-n">${this.riddle.ents.map((id) => esc(this.nameOf(id))).join(', ')}</div>`;
+      bar = `<div class="sb-t">${esc(this.w('riddle'))}</div><div class="sb-n">${this.riddle.ents.map((id) => esc(this.nameOf(id))).join(', ')}</div>`;
     } else if (this.arch) {
-      bar = `<div class="sb-k">${esc(this.w('obj_arch'))}</div><div class="sb-n">🎯 ${this.arch.score} · ${'➶'.repeat(Math.max(0, this.arch.left))}</div>`;
+      bar = `<div class="sb-t">${esc(this.w('obj_arch'))}</div><div class="sb-n">🎯 ${this.arch.score} · ${'➶'.repeat(Math.max(0, this.arch.left))}</div>`;
     }
     if (this.bar.innerHTML !== bar) this.bar.innerHTML = bar;
     this.bar.classList.toggle('on', !!bar);
@@ -571,7 +578,8 @@ export class SabhaPlay {
 const CSS = `
 .sb-hud { position: fixed; inset: 0; pointer-events: none; z-index: 3; display: none; font-family: inherit; }
 .sb-hud.on { display: block; }
-.sb-tags { position: absolute; inset: 0; overflow: hidden; }
+.sb-tags { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 2; display: none; font-family: inherit; }
+.sb-hud.on ~ .sb-tags { display: block; }
 .sb-tag { position: absolute; left: 0; top: 0; padding: 1px 7px; border-radius: 9px; font-size: 12px; line-height: 16px; color: #fff; background: rgba(20, 14, 8, 0.62); border-left: 3px solid var(--k, #c8443a); white-space: nowrap; will-change: transform; }
 .sb-tag.dasyu { border: 0; background: rgba(20, 14, 8, 0.5); font-size: 14px; }
 .sb-chip { position: absolute; left: 10px; top: calc(env(safe-area-inset-top, 0px) + 104px); display: flex; gap: 6px; align-items: center; padding: 3px 9px; border-radius: 12px; background: rgba(20, 14, 8, 0.6); color: #f3e6c8; font-size: 12px; }
@@ -580,9 +588,9 @@ const CSS = `
 .sb-chip i.moon { background: #9db4e8; }
 .sb-bar { position: absolute; left: 10px; top: calc(env(safe-area-inset-top, 0px) + 130px); width: 178px; padding: 5px 8px; border-radius: 10px; background: rgba(20, 14, 8, 0.6); color: #f3e6c8; font-size: 12px; display: none; }
 .sb-bar.on { display: block; }
-.sb-k { color: #f3d08a; font-weight: 600; margin-bottom: 3px; }
+.sb-t { color: #f3d08a; font-weight: 600; margin-bottom: 3px; }
 .sb-hp { display: flex; gap: 6px; align-items: center; margin: 2px 0; }
-.sb-hp span { width: 62px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sb-hp span::first-letter { text-transform: uppercase; } .sb-hp span { width: 62px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sb-hp em { flex: 1; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.15); overflow: hidden; }
 .sb-hp em i { display: block; height: 100%; background: #e8933a; }
 .sb-hp.foe em i { background: #c8443a; }

@@ -66,8 +66,10 @@ export function startServer(opts = {}) {
   const within = (list, ms, max) => { const t = now(); while (list.length && t - list[0] > ms) list.shift(); if (list.length >= max) return false; list.push(t); return true; };
 
   // ---------------------------------------------------------------- http: health, and the game's page when asked
-  const server = http.createServer({ headersTimeout: 10000, requestTimeout: 20000 }, (req, res) => { try { page(req, res); } catch (e) { fault('http', e); try { if (!res.headersSent) res.writeHead(500); res.end(); } catch { /* gone */ } } });
+  const server = http.createServer({ headersTimeout: 10000, requestTimeout: 20000, connectionsCheckingInterval: 2000 }, (req, res) => { try { page(req, res); } catch (e) { fault('http', e); try { if (!res.headersSent) res.writeHead(500); res.end(); } catch { /* gone */ } } });
   server.maxConnections = L.conns + 200;
+  const socks = new Map();                 // address -> open sockets (of any kind)
+  server.on('connection', (s) => { const a = addressKey(s.remoteAddress); if (trustProxy && atHome(a)) return; const k = (socks.get(a) || 0) + 1; if (k > L.sockPerIp) return s.destroy(); socks.set(a, k); s.on('close', () => { const j = socks.get(a) - 1; if (j > 0) socks.set(a, j); else socks.delete(a); }); });
   function page(req, res) {
     const no = (code) => { res.writeHead(code, { 'Content-Length': 0 }); res.end(); };
     const p = pathOf(req); if (p === null) return no(400);
@@ -88,6 +90,7 @@ export function startServer(opts = {}) {
       if (err || !st.isFile()) return no(404);
       res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream', 'Content-Length': st.size, 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff' });
       if (req.method === 'HEAD') return res.end();
+      res.setTimeout(20000, () => res.destroy());
       pipeline(fs.createReadStream(f), res, () => { /* the page went away or the file could not be read: both ends are closed */ });
     });
     give(file, true);
@@ -153,7 +156,7 @@ export function startServer(opts = {}) {
   function enter(c, room, name, kingdom) {
     let nm = name; const taken = new Set([...room.players.values()].map((p) => p.name.toLowerCase()));
     for (let i = 2; taken.has(nm.toLowerCase()); i++) nm = `${name.slice(0, 13)} ${i}`;
-    c.pid = newId(); c.room = room; conns.set(c.pid, c); room.emptyT = 0;
+    c.pid = newId(); room.addr.set(c.pid, c.ip); c.room = room; conns.set(c.pid, c); room.emptyT = 0;
     // the secret that lets this page take its place back after a dropped line: only he is told it
     room.add({ id: c.pid, name: nm, kingdom, token: crypto.randomBytes(18).toString('base64url') });
   }
@@ -174,7 +177,11 @@ export function startServer(opts = {}) {
     const room = R.validCode(code) && rooms.get(code);
     if (!room) return reply(c, { t: 'no', ref: 'join', why: 'code' });
     if (room.banned.has(c.ip)) return reply(c, { t: 'no', ref: 'join', why: 'sent_away' });
-    if (room.size >= L.players) return reply(c, { t: 'no', ref: 'join', why: 'full' });
+    // empty places kept for dropped lines: two at the most for one address, and in a full room the one longest empty goes to
+    // the newcomer (nobody fills a room by joining and cutting his line)
+    const empty = [...room.players.values()].filter((p) => p.away).sort((a, b) => a.awayT - b.awayT), his = empty.filter((p) => room.addr.get(p.id) === c.ip);
+    if (room.size >= L.players) { const old = his[0] || empty.find((p) => now() - p.awayT > L.emptyS * 1000); if (!old) return reply(c, { t: 'no', ref: 'join', why: 'full' }); room.remove(old.id); }
+    else if (his.length > 1) room.remove(his[0].id);
     const name = who(c, m); if (!name) return;
     if (room.banned.has(c.ip + ' ' + R.foldName(name))) return reply(c, { t: 'no', ref: 'join', why: 'sent_away' });
     enter(c, room, name, m.kingdom);
@@ -182,14 +189,14 @@ export function startServer(opts = {}) {
 
   function newRoom(code) {
     const room = new Room({ code, venues, now, dev, send: sendTo, kick: (pid) => {
-      const k = conns.get(pid); if (!k) return;
+      const k = conns.get(pid); if (!k) { const ip = room.addr.get(pid), q = room.players.get(pid); if (ip && q) room.banned.add(ip + ' ' + R.foldName(q.name)); return; }
       // the whole address is kept out, but not when friends still in the room share it (one home, one hotspot, one mobile
       // network): then only that name from it
       const shared = [...room.players.keys()].some((id) => id !== pid && conns.get(id) && conns.get(id).ip === k.ip);
       const p = room.players.get(pid);
       room.banned.add(shared && p ? k.ip + ' ' + R.foldName(p.name) : k.ip); k.left = true; conns.delete(pid); k.ws.close(4001, 'sent away');
     } });
-    room.banned = new Set();            // addresses sent away from this room (in memory, for the room's life)
+    room.addr = new Map(); room.banned = new Set();            // addresses sent away from this room (in memory, for the room's life)
     return room;
   }
   // back after a dropped line: the room's code and the secret token of the welcome
