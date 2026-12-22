@@ -109,6 +109,9 @@ async function open(name, ctxOpts) {
     for (const [k, v] of Object.entries(a.flags)) g.runner.ctx.setFlag(k, v);
     const entered = a.stage ? P.game.card.enterStage(a.stage) : true;
     g.hud.card.classList.remove('on'); g.hud.cardLeft = 0;          // the start card closed, as a tap does
+    // the hero where that stage begins in play (by the place its people come to), not where the mission started
+    const st = a.stage && def.stages.find((x) => x.id === a.stage); const sp = st && (st.on_enter || []).find((x) => x.do === 'spawn_npc' && x.location);
+    if (sp) P.game.teleport(sp.location, 8);
     return { ok, entered, stage: g.runner.ctx && g.runner.ctx.stageId };
   }, { id, stage, flags });
   const quit = () => E(() => { const g = window.__preview.game._game; if (g.autopilot) { g.autopilot.on = false; g.autopilot = null; } if (g.runner.busy) { g.runner.dialogue.stopAll(); g.runner.quit(); } g.hud.failScreen(null); g.failInfo = null; g.endCine(true); });
