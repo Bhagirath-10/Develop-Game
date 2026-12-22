@@ -162,10 +162,16 @@ function averageColour(m) {
   if (!a) {
     a = new THREE.Color(1, 1, 1);
     try {
-      const cv = document.createElement('canvas'); cv.width = cv.height = 8; const g = cv.getContext('2d', { willReadFrequently: true });
-      g.drawImage(t.image, 0, 0, 8, 8); const d = g.getImageData(0, 0, 8, 8).data;
+      const cv = document.createElement('canvas'); cv.width = cv.height = 64; const g = cv.getContext('2d', { willReadFrequently: true });
+      g.drawImage(t.image, 0, 0, 64, 64); const d = g.getImageData(0, 0, 64, 64).data;
+      // the empty places between the pieces of the picture are black: left out, or a man far away looks nearly black
+      // (a picture that is black all over keeps its black).  64 points a side: at 8 the black runs into the pieces
       let r = 0, gg = 0, b = 0, n = 0;
-      for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 128) continue; r += d[i]; gg += d[i + 1]; b += d[i + 2]; n++; }
+      for (const floor of [24, -1]) {
+        for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 128 || d[i] + d[i + 1] + d[i + 2] <= floor) continue; r += d[i]; gg += d[i + 1]; b += d[i + 2]; n++; }
+        if (n > d.length / 80) break;      // (a twentieth of the picture)
+        r = gg = b = n = 0;
+      }
       if (n) a.setRGB(r / n / 255, gg / n / 255, b / n / 255, t.colorSpace === THREE.SRGBColorSpace ? THREE.SRGBColorSpace : THREE.LinearSRGBColorSpace);
     } catch { /* a picture that cannot be read: the material's colour alone */ }
     _avg.set(t.uuid, a);
