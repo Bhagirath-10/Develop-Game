@@ -448,7 +448,9 @@ export class Army {
       line: this.lineS == null ? null : Math.round(this.lineS), gap: this.F ? Math.round(this.F.D) : null,
       bar: this.barEl ? this.barEl.classList.contains('on') : false,
       start: (id) => g.runner.start(id || g.def.id),
-      jump: (stage) => { if (g.runner.dialogue.current) g.bus.emit('SkipConversation', {}); g.runner.enterStage(stage); return g.runner.ctx && g.runner.ctx.stageId; },
+      jump: (stage) => { if (g.runner.dialogue.current) g.bus.emit('SkipConversation', {}); if (g.failInfo) { g.hud.failScreen(null); g.failInfo = null; } g.runner.enterStage(stage); return g.runner.ctx && g.runner.ctx.stageId; },
+      // tests: the hero cannot fall (the fight test is about the armies, not his blood)
+      steady: (on = true) => { g.sys.hpFloor = on ? 1 : 0; g.sys.heroHp = 100; },
       morale: (own, foe) => { if (own != null) this.sides[0].morale = own; if (foe != null) this.sides[1].morale = foe; },
       hero: (() => { if (!this.F) return null; const h = this.g.heroF0(); return Math.round(flat(h).sub(flat(this.F.front)).dot(this.F.fwd)); })(),
     };

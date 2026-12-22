@@ -145,20 +145,23 @@ try {
     const o = await open(`http://127.0.0.1:${port}/?q=low&mission=ch14_the_first_morning_p`, { viewport: { width: 1280, height: 720 } });
     const { E, A, jump, until, draws, armyVisible, page } = o;
     check('desktop: the mission starts', await E(() => window.__preview.game.army().start()));
+    await E(() => window.__preview.game.army().steady(true));
     await jump('array', 'loc_vajra_slot_p', 8);
     let a = await A();
     check('desktop: two armies stand in their arrays', a.on && a.state === 'form' && a.sides.length === 2 && a.sides[0].form === 'vajra' && a.instances >= 600, { state: a.state, instances: a.instances, sides: a.sides });
     check('desktop: the armies are a handful of meshes (one draw each)', a.meshes.length <= 5 && a.meshes.every((m) => m.count > 0), a.meshes);
-    await E(() => window.__preview.face('loc_bhishma_division_slot_k'));
+    await E(() => window.__preview.game.face('loc_bhishma_division_slot_k'));
     await o.drawn(3);
     await page.screenshot({ path: path.join(OUT, 'desktop_1_array.png') });
     await jump('clash', null, 6);
     const r = await until('desktop: the armies charge and fight round the hero', (x) => x.state === 'clash' && x.sides.every((s) => s.mode === 3) && x.bar, 90);
     if (r) {
       a = r.a;
+      const foes = (await o.S()).npcs.filter((n) => /enemy_foot/.test(n.local || '') && n.dist < 45);
+      check('desktop: the battle goal has its men there (several real foes near the hero)', foes.length >= 4, foes);
       check('desktop: the fight is where the hero is (the line a few metres ahead of him)', a.line != null && Math.abs(a.line - a.hero) < 25, { line: a.line, hero: a.hero });
       await until('desktop: men fall in the fight', (x) => x.sides[0].fallen + x.sides[1].fallen >= 4, 60);
-      await E(() => window.__preview.face('loc_bhishma_division_slot_k')); await o.drawn(3);
+      await E(() => window.__preview.game.face('loc_bhishma_division_slot_k')); await o.drawn(3);
       await page.screenshot({ path: path.join(OUT, 'desktop_2_clash.png') });
       const withArmy = await draws(6); await armyVisible(false); const without = await draws(6); await armyVisible(true);
       check('desktop: the armies add at most 7 draw calls', withArmy.calls - without.calls <= 7, { with: withArmy, without });
@@ -166,7 +169,7 @@ try {
       // the hero brings foes down: their heart sinks, ours rises
       const m0 = (await A()).sides.map((s) => s.morale);
       await E(() => { const P = window.__preview; const st = P.game.state(); const foe = st.npcs.find((n) => n.local === 'obj_enemy_foot' || n.npc === 'npc_s_padati'); if (foe) P.game.teleport(foe.local || foe.npc); });
-      for (let i = 0; i < 4; i++) { await page.keyboard.press('KeyX'); await o.drawn(2); }
+      for (let i = 0; i < 4; i++) { await page.keyboard.press('KeyX'); await sleep(700 * SLOW); }
       const m1 = (await A()).sides.map((s) => s.morale);
       check('desktop: the morale bar moves with the hero\'s blows (foe heart lower, or unchanged if no foe was in reach)', m1[1] <= m0[1], { before: m0, after: m1 });
     }
@@ -187,13 +190,14 @@ try {
     const o = await open(`http://127.0.0.1:${port}/?q=phone&mission=ch14_the_first_morning_k`, { ...playwright.devices['Pixel 7 landscape'] });
     const { E, A, S, jump, until, draws, armyVisible, page } = o;
     check('phone: the mission starts', await E(() => window.__preview.game.army().start()));
+    await E(() => window.__preview.game.army().steady(true));
     await jump('clash', 'loc_bhishma_division_slot_k', 8);
     const r = await until('phone: the armies fight round the hero', (x) => x.state === 'clash' && x.sides.every((s) => s.mode === 3), 120);
     let a = await A();
     const foot = (a.meshes.find((m) => m.kind === 'foot') || {}).count || 0;
     check('phone: the phone draws a smaller army (at most 420 soldiers)', foot > 150 && foot <= 420, { foot, meshes: a.meshes });
     if (r) {
-      await E(() => window.__preview.face('loc_vajra_slot_p')); await o.drawn(3);
+      await E(() => window.__preview.game.face('loc_vajra_slot_p')); await o.drawn(3);
       await page.screenshot({ path: path.join(OUT, 'phone_1_clash.png') });
       const withArmy = await draws(8); await armyVisible(false); const without = await draws(8); await armyVisible(true);
       const armyTris = a.meshes.reduce((s, m) => s + m.tris, 0);
@@ -227,7 +231,7 @@ try {
       await until('phone: the banner carried home, the mission goes on to the next stage', (x, st) => st.stage === 'the_turn', 90);
     }
     // a twist's fail teaches: the timer runs out, the fail card has the mission's own tip
-    await jump('the_banner', null, 2);
+    await jump('the_banner', 'loc_bhishma_division_slot_k', 2);
     await E(() => { const g = window.__preview.game; g.tick(200, 1); });
     const f = await until('phone: letting the timer run out fails the banner stage', (x, st) => !!st.fail || st.mission !== 'stage', 30);
     if (f) {
