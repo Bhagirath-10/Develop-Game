@@ -3,7 +3,7 @@
 // the shield.  Damage goes through the mission's own health model (systems.js damage / hurtHero: defeat objectives,
 // NpcDown, PlayerDied); practice bouts (asked for in the talk menu) are fought with the same rules, non-lethal.
 import * as THREE from 'three';
-import { MOVES, track, applyPose, addPoses, scalePose, skipped } from './body.js';
+import { MOVES, track, applyPose, addPoses, scalePose, skipped, settlePoses } from './body.js';
 import { HOLD_S } from './input.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -318,6 +318,7 @@ export class Melee {
   }
   // the people's bodies: flinch, wind-up, strike, guard
   posePeople() {
+    settlePoses();
     for (const r of this.reacts.values()) {
       const a = r.a; const rig = a.rig; if (!rig || skipped(rig)) continue;
       const k = Math.max(0, r.t / r.dur);
