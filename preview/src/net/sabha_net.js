@@ -7,15 +7,52 @@ const KEEP = 24;                    // snapshots kept per player
 export const BEHIND_MS = 120;        // how far in the past the others are drawn
 const EXTRA_MS = 250;               // at most this far past the last snapshot (then they stand)
 
-export function serverUrl(input, loc = typeof location !== 'undefined' ? location : null) {
+// Unencrypted ws:// is only for a Sabha at home: this computer, or a private address of the Wi-Fi or hotspot (10/8,
+// 172.16/12, 192.168/16, 169.254/16).  Everything else must be wss://.  Asked of the host as the browser's own URL
+// parser wrote it, so 0x7f.1 or 3232235777 are seen for what they are; a name (other than localhost) is never "home",
+// since a name can point anywhere.
+export function homeHost(host) {
+  const h = String(host || '').toLowerCase();
+  if (h === 'localhost' || h === '[::1]') return true;
+  const m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(h); if (!m) return false;
+  const [a, b, c, d] = m.slice(1).map(Number); if ([a, b, c, d].some((x) => x > 255)) return false;
+  return a === 127 || a === 10 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 169 && b === 254);
+}
+// may the page open this address?  The last gate, asked again right before every connection.
+export function safeUrl(url) {
+  let u; try { u = new URL(url); } catch { return false; }
+  if (u.username || u.password || !u.hostname) return false;
+  return u.protocol === 'wss:' || (u.protocol === 'ws:' && homeHost(u.hostname));
+}
+// what the player typed -> { url } or { why }: 'server' (not an address), 'unsafe' (an internet server without wss://)
+export function readServer(input, loc = typeof location !== 'undefined' ? location : null) {
   let s = String(input || '').trim();
   if (!s) {
-    if (!loc || !/^https?:$/.test(loc.protocol) || /androidplatform\.net$/.test(loc.hostname)) return '';
-    return `${loc.protocol === 'https:' ? 'wss' : 'ws'}://${loc.host}/sabha`;
+    if (!loc || !/^https?:$/.test(loc.protocol) || /androidplatform\.net$/.test(loc.hostname)) return { why: 'server' };
+    s = `${loc.protocol === 'https:' ? 'wss' : 'ws'}://${loc.host}`;
   }
-  if (/^https?:\/\//i.test(s)) s = s.replace(/^http/i, 'ws');
-  if (!/^wss?:\/\//i.test(s)) s = 'ws://' + s;
-  try { const u = new URL(s); if (u.pathname === '/' || !u.pathname) u.pathname = '/sabha'; return u.toString().replace(/\/$/, ''); } catch { return ''; }
+  if (s.length > 200 || /[\s\\\u0000-\u001f]/.test(s)) return { why: 'server' };
+  s = s.replace(/^http(s?):\/\//i, 'ws$1://');
+  const typed = /^wss?:\/\//i.test(s);
+  if (!typed && /^[a-z][a-z0-9+.-]*:\/\//i.test(s)) return { why: 'server' };        // ftp://, file:// ...
+  let u; try { u = new URL(typed ? s : 'ws://' + s); } catch { return { why: 'server' }; }
+  if (u.username || u.password || !u.hostname) return { why: 'server' };
+  // no ws:// or wss:// typed: a home address is plain, any other is encrypted
+  if (!typed && !homeHost(u.hostname)) { try { u = new URL('wss://' + s); } catch { return { why: 'server' }; } }
+  u.hash = ''; u.search = ''; if (u.pathname === '/' || !u.pathname) u.pathname = '/sabha';
+  const url = u.toString().replace(/\/$/, '');
+  return safeUrl(url) ? { url } : { why: 'unsafe' };
+}
+export const serverUrl = (input, loc) => readServer(input, loc).url || '';
+
+// The Android app keeps plain ws:// shut and opens it only for a home address, which it checks itself (MainActivity,
+// NetBridge); a browser has no such lock.
+async function openHome(url) {
+  const B = typeof window !== 'undefined' && window.RathayugaNet;
+  if (!B || !B.home) return;
+  const u = new URL(url), plain = u.protocol === 'ws:';
+  if (!B.home(plain ? u.hostname : '') && plain) throw new Error('unsafe');
+  if (plain) await new Promise((r) => setTimeout(r, 250));      // the WebView takes the new setting a moment later
 }
 
 export class SabhaNet {
@@ -31,8 +68,10 @@ export class SabhaNet {
   now() { return Date.now(); }
   serverNow() { return this.now() + (this.offset || 0); }
 
-  connect(url) {
+  async connect(url) {
     this.close();
+    if (!safeUrl(url)) throw new Error('unsafe');          // whatever the way here: no plain line to the internet
+    await openHome(url);
     return new Promise((ok, fail) => {
       let ws;
       try { ws = new WebSocket(url); } catch (e) { fail(e); return; }
@@ -45,7 +84,11 @@ export class SabhaNet {
     });
   }
   reset() { this.id = null; this.code = null; this.owner = null; this.players.clear(); this.buf.clear(); this.bandits.clear(); this.thing = null; }
-  close() { if (this.ws) { try { this.ws.close(1000, 'bye'); } catch { /* gone */ } } this.ws = null; this.state = 'off'; this.reset(); }
+  close() {
+    if (this.ws) { try { this.ws.close(1000, 'bye'); } catch { /* gone */ } }
+    this.ws = null; this.state = 'off'; this.reset();
+    if (typeof window !== 'undefined' && window.RathayugaNet && window.RathayugaNet.home) window.RathayugaNet.home('');      // the app's lock shut again
+  }
   send(m) { if (!this.ws || this.ws.readyState !== 1) return false; this.ws.send(JSON.stringify(m)); this.sent++; return true; }
   ping() { this.pingT = this.now(); this.send({ t: 'ping', c: this.pingT }); }
 

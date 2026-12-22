@@ -5,7 +5,7 @@
 // The server (server/sabha) decides everything that counts; this page only shows it.  Hooks: main.js (attach),
 // hero.js update (one line), ui.js (the pause menu's "Play together" panel, sabha_ui.js).
 import * as THREE from 'three';
-import { SabhaNet, serverUrl } from './sabha_net.js';
+import { SabhaNet, readServer } from './sabha_net.js';
 import { sw } from './sabha_words.js';
 import * as R from '../../../server/sabha/rules.js';
 import { pose } from '../people.js';
@@ -63,11 +63,11 @@ export class SabhaPlay {
     name = name ?? this.prefs.name; kingdom = kingdom || this.prefs.kingdom; server = server ?? this.prefs.server;
     const clean = R.cleanName(name);
     if (!clean.ok) throw new Error('name_' + clean.why);
-    const url = serverUrl(server);
-    if (!url) throw new Error('server');
+    const { url, why } = readServer(server);
+    if (!url) throw new Error(why);
     this.savePrefs({ name: clean.name, kingdom, server, code: kind === 'join' ? R.cleanCode(code) : this.prefs.code });
     this.leaving = false; this.stopRetry();
-    try { await this.net.connect(url); } catch { throw new Error('offline'); }
+    try { await this.net.connect(url); } catch (e) { throw new Error(e && e.message === 'unsafe' ? 'unsafe' : 'offline'); }
     const w = await this.net.enter(kind, { name: clean.name, kingdom, code });
     this.savePrefs({ code: w.code, token: w.token || '' });
     return w;
