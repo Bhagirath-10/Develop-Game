@@ -26,6 +26,7 @@ const SIGHT_GAP = 0.6;            // a companion keeps this far from the line be
 const EASE = 2.4;                 // how fast an overlap is eased apart (m/s); a deep one faster
 const WALL_H = [0.75, 1.15, 1.55];          // the heights a body is tested against walls (above what he steps onto)
 const WALL_R = R_PERSON + 0.04;
+const LAND = { land: true };
 const DIR8 = Array.from({ length: 8 }, (_, i) => V(Math.sin(i * Math.PI / 4), 0, Math.cos(i * Math.PI / 4)));
 const DIR8B = Array.from({ length: 8 }, (_, i) => V(Math.sin((i + 0.5) * Math.PI / 4), 0, Math.cos((i + 0.5) * Math.PI / 4)));     // the ways between: a post 20 cm wide slips between eight rays
 const DIR16 = DIR8.concat(DIR8B);
@@ -44,9 +45,10 @@ export class Solid {
   }
 
   // ---------------------------------------------------------------- walls, trunks, props
-  collider(p) { const w = this.c.world; const km = w.toWorldKm(p); const e = w.tileAt(km.x, km.y); return e && e.collider ? e.collider : null; }
+  // (off the built tiles: the walls and houses of the wide land's places, src/land/towns.js, asked through LAND)
+  collider(p) { const w = this.c.world; const km = w.toWorldKm(p); const e = w.tileAt(km.x, km.y); return e ? e.collider || null : w.land && w.land.towns && w.land.towns.rayDist ? LAND : null; }
   // a wall within `far` of the point o (at its own height) along d: the distance, or -1
-  wallT(col, o, d, far) { this.ray.set(o, d); this.ray.far = far; const h = this.ray.intersectObject(col, false)[0]; return h ? h.distance : -1; }
+  wallT(col, o, d, far) { if (col === LAND) { const t = this.c.world.land.towns.rayDist(o, d, far); return t <= far ? t : -1; } this.ray.set(o, d); this.ray.far = far; const h = this.ray.intersectObject(col, false)[0]; return h ? h.distance : -1; }
   // may a body at p (feet) move `len` along d (level, unit)?  rays at three heights, as far as the step and his radius
   wayClear(p, d, len, r = WALL_R) {
     const col = this.collider(p);
@@ -72,7 +74,7 @@ export class Solid {
   // with both faces of the collider (the game's own rays see front faces only: from inside they see nothing).
   // A room or a hall with a roof is not that: people stand there.
   inSolid(p) {
-    const col = this.collider(p); if (!col) return false;
+    const col = this.collider(p); if (!col || col === LAND) return false;
     let m = this.twins.get(col); if (!m) { m = new THREE.Mesh(col.geometry, BOTH); m.matrixAutoUpdate = false; this.twins.set(col, m); } m.matrixWorld = col.matrixWorld;
     let backs = 0, fronts = 0;
     for (const d of DIR8) {

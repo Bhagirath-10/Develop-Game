@@ -22,13 +22,17 @@ if [ -n "${JAVA_DIR:-}" ]; then
   extra+=(-v "$JAVA_DIR:/java:ro" -e JAVA_HOME=/java)
 fi
 
+# On GitHub's machines the output is public, and the engine's tools quote the engine's source in it: only what
+# public_log.py knows to be ours passes. On your own computer you see everything.
+show() { if [ "${GITHUB_ACTIONS:-}" = true ]; then python3 "$(dirname "${BASH_SOURCE[0]}")/public_log.py"; else cat; fi; }
+
+status=0      # of the command in the container (pipefail)
 docker run --rm --init \
   -v "$WORK:/work" -w /work \
   -e HOME=/work/home \
   -e UE-LocalDataCachePath=/work/ddc \
   -e uebp_LogFolder=/work/out/uatlogs \
   "${extra[@]}" \
-  "$UE_IMAGE" bash -c "$*"
-status=$?
+  "$UE_IMAGE" bash -c "$*" 2>&1 | show || status=$?
 chmod -R a+rwX "$WORK/out" 2>/dev/null || true
 exit $status

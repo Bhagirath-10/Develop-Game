@@ -46,8 +46,8 @@ jobs:
     outputs:
       parts: ${{ steps.p.outputs.parts }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
           python-version: "3.11"
       - id: p
@@ -69,14 +69,14 @@ jobs:
       matrix:
         p: ${{ fromJSON(needs.plan.outputs.parts) }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
           python-version: "3.11"
           cache: pip
       - name: What was built before
         id: store
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830  # v4.3.0
         with:
           path: pipeline/out/store
           key: page-${{ matrix.p.part }}-${{ matrix.p.key }}
@@ -93,7 +93,7 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq --no-install-recommends libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1
           pip install -q -r requirements.txt
-      - uses: actions/cache@v4
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830  # v4.3.0
         id: mp
         if: ${{ steps.need.outputs.n != '0' && startsWith(matrix.p.part, 'chars') }}
         with:
@@ -120,11 +120,11 @@ jobs:
         run: python pipeline/page_build.py build $IDS
       - name: Keep what is built (also when one of them failed)
         if: ${{ !cancelled() && steps.need.outputs.n != '0' }}
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830  # v4.3.0
         with:
           path: pipeline/out/store
           key: page-${{ matrix.p.part }}-${{ matrix.p.key }}${{ steps.build.outcome != 'success' && format('-part-{0}-{1}', github.run_id, github.run_attempt) || '' }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
         if: ${{ !cancelled() }}
         with:
           name: page-part-${{ matrix.p.part }}
@@ -145,17 +145,17 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
           python-version: "3.11"
           cache: pip
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4.4.0
         with:
           node-version: "22"
           cache: npm
           cache-dependency-path: preview/package-lock.json
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4.3.0
         with:
           pattern: page-part-*
           path: pipeline/out
@@ -184,7 +184,7 @@ jobs:
           npm ci
           npm run build
           du -sh site
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
         with:
           name: ${{ inputs.artifact || 'preview-site' }}
           path: |
@@ -204,7 +204,7 @@ jobs:
           mkdir -p sizes/pics; cp pipeline/out/chars/*/*.jpg sizes/pics/ 2>/dev/null || true
           cp pipeline/out/chars/*/*.json sizes/pics/ 2>/dev/null || true
           for t in pipeline/out/world/t_*; do cp $t/*_map.jpg $t/${t##*/}.json sizes/pics/ 2>/dev/null || true; done
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
         if: ${{ !cancelled() }}
         with:
           name: page-pictures
