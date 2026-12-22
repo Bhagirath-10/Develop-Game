@@ -5,7 +5,7 @@
   "title": {
     "key": "m.ch04_escort_to_varanavata.title",
     "en": "Escort to Varanavata",
-    "hi": "वारणावत तक रक्षा"
+    "hi": "वारणावत की राह"
   },
   "summary": {
     "key": "m.ch04_escort_to_varanavata.summary",
@@ -185,7 +185,7 @@
           "hud": {
             "key": "m.ch04_escort_to_varanavata.o.send_home",
             "en": "Optional: gently turn the mourners back home (5).",
-            "hi": "वैकल्पिक: शोक करते लोगों को प्यार से घर लौटाओ (5)।"
+            "hi": "चाहो तो: रोते लोगों को प्यार से घर लौटाओ (5)।"
           },
           "target": "npc_a_townsman",
           "count": 5,
@@ -415,7 +415,7 @@
         {
           "id": "catch_tail",
           "type": "follow",
-          "hud": { "key": "m.ch04e.o.tail", "en": "Purochana's man saw you! Catch him", "hi": "पुरोचन के आदमी ने देख लिया! पकड़ो" },
+          "hud": { "key": "m.ch04e.o.tail", "en": "Purochana's man saw you! Catch him", "hi": "पुरोचन के आदमी ने देख लिया! उसे पकड़ो" },
           "target": "obj_tail",
           "location": "loc_purochana_post",
           "radius_m": 8,
@@ -426,7 +426,7 @@
         {
           "id": "tail_told",
           "when": { "type": "flag", "flag": "ch04.tail_reached_purochana", "equals": true },
-          "reason": { "key": "m.ch04e.f.tail", "en": "He reached Purochana. The steward walks away.", "hi": "वह पुरोचन तक पहुँच गया। कारिंदा चला गया।" }
+          "reason": { "key": "m.ch04e.f.tail", "en": "He reached Purochana. The steward walks away.", "hi": "वह पुरोचन तक पहुँच गया। प्रबंधक चला गया।" }
         }
       ],
       "on_exit": [ { "do": "set_npc_task", "id": "tail", "task": "idle" } ],
@@ -484,8 +484,8 @@
           "mood": "neutral",
           "text": {
             "key": "d.ch04_escort_to_varanavata.c_vidura_man.2",
-            "en": "Your master is the chamberlain. What does he want with a potter's son?",
-            "hi": "आपके स्वामी क्षत्ता हैं। उन्हें एक कुम्हार के बेटे से क्या काम?"
+            "en": "What does the king's minister want with a potter's son?",
+            "hi": "राजा के मंत्री को एक कुम्हार के बेटे से क्या काम?"
           }
         },
         {
@@ -682,7 +682,7 @@
           "text": {
             "key": "d.ch04_escort_to_varanavata.c_purochana.choice.double",
             "en": "Gladly, sir. You will hear everything. (And Sumukha will hear it first.)",
-            "hi": "खुशी से, श्रीमान। आपको सब सुनने को मिलेगा। (और सुमुख को पहले।)"
+            "hi": "ख़ुशी से, श्रीमान। आपको सब सुनने को मिलेगा। (और सुमुख को पहले।)"
           },
           "requires": {
             "type": "skill_at_least",
@@ -780,7 +780,7 @@
         {
           "speaker": "npc_o_sumukha",
           "mood": "urgent",
-          "text": { "key": "d.ch04e.tail.1", "en": "That man is Purochana's. Stop him, or we are done.", "hi": "वह पुरोचन का आदमी है। रोको, वरना सब ख़त्म।" }
+          "text": { "key": "d.ch04e.tail.1", "en": "That man is Purochana's. Stop him, or we are done.", "hi": "वह पुरोचन का आदमी है। रोको, वरना सब समाप्त।" }
         }
       ]
     }
@@ -818,7 +818,7 @@
     },
     {
       "id": "unseen_contact",
-      "text": { "key": "m.ch04e.medal.contact", "en": "Reach the meeting unseen", "hi": "बिना देखे मिलन तक पहुँचो" },
+      "text": { "key": "m.ch04e.medal.contact", "en": "Reach the meeting unseen", "hi": "बिना किसी को दिखे भेंट की जगह पहुँचो" },
       "check": { "type": "not", "of": [ { "type": "flag", "flag": "ch04.followed_to_contact", "equals": true } ] }
     }
   ],
@@ -911,6 +911,6 @@
     }
   ],
   "fail_tips": {
-    "tail_told": { "key": "m.ch04_escort_to_varanavata.tip.tail_told", "en": "Sprint. He runs for the gatehouse.", "hi": "तेज़ दौड़ो। वह फाटक-घर की ओर भागता है।" }
+    "tail_told": { "key": "m.ch04_escort_to_varanavata.tip.tail_told", "en": "Sprint. He runs for the gatehouse.", "hi": "तेज़ दौड़ो। वह द्वार की ओर भाग रहा है।" }
   }
 }

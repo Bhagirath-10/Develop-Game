@@ -9,8 +9,8 @@
   },
   "summary": {
     "key": "m.ch06_warn_the_naga_village.summary",
-    "en": "Nila runs into the builders' camp: Krishna and Arjuna are closing a ring of fire round Khandava. Reach the Naga village by the forest paths or down the river, and bring the families out before the fire comes.",
-    "hi": "नीला निर्माताओं के शिविर में दौड़ती आती है: कृष्ण और अर्जुन खांडव के चारों ओर आग का घेरा बंद कर रहे हैं। वन की पगडंडियों से या नदी के रास्ते नाग गाँव पहुँचो, और आग आने से पहले परिवारों को बाहर निकालो।"
+    "en": "Fire closes round Khandava. Reach the Naga village and bring the families out.",
+    "hi": "खांडव को आग घेर रही है। नाग गाँव पहुँचो और परिवारों को बाहर निकालो।"
   },
   "chapter": 6,
   "kingdom": "forest",
@@ -462,8 +462,8 @@
           "type": "wait",
           "hud": {
             "key": "m.ch06_warn_the_naga_village.o.ferry",
-            "en": "Hold the bank while the boats cross, three at a time.",
-            "hi": "जब तक नावें एक बार में तीन पार करें, किनारा संभाले रहो।"
+            "en": "Hold the bank while the boats cross.",
+            "hi": "नावें पार होने तक किनारा सँभाले रहो।"
           },
           "params": {
             "seconds": 45,
@@ -550,7 +550,7 @@
           "hud": {
             "key": "m.ch06_warn_the_naga_village.o.pole_down",
             "en": "Pole down the river to the village.",
-            "hi": "नदी में डंडा चलाकर गाँव तक जाओ।"
+            "hi": "डोंगी खेकर नदी से गाँव तक जाओ।"
           },
           "location": "loc_naga_village",
           "radius_m": 12,
@@ -777,8 +777,8 @@
           "mood": "calm",
           "text": {
             "key": "d.ch06_warn_the_naga_village.c_overlook.2",
-            "en": "The brahmin gave them a bow, I saw it. A great bow, and quivers. And to the dark chief, a discus.",
-            "hi": "ब्राह्मण ने उन्हें एक धनुष दिया, मैंने देखा। एक विशाल धनुष, और तरकश। और साँवले प्रमुख को एक चक्र।"
+            "en": "The brahmin gave them a great bow. To the dark chief, a discus.",
+            "hi": "ब्राह्मण ने उन्हें एक विशाल धनुष दिया। और साँवले प्रमुख को एक चक्र।"
           }
         },
         {
@@ -964,8 +964,8 @@
           "mood": "calm",
           "text": {
             "key": "d.ch06_warn_the_naga_village.c_secret.1",
-            "en": "They are across. Most of them.",
-            "hi": "वे पार हो गए। अधिकांश।"
+            "en": "They are across. Not all of them.",
+            "hi": "वे पार हो गए। सब नहीं।"
           }
         },
         {

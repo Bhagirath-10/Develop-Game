@@ -185,8 +185,8 @@
           "type": "minigame",
           "hud": {
             "key": "m.ch06_race_of_the_new_city.o.check_wheels",
-            "en": "Check the wheels and pins before the start. Ashu's grooms were near your chariot.",
-            "hi": "दौड़ से पहले पहिये और कीलें जाँचो। आशु के साईस तुम्हारे रथ के पास थे।"
+            "en": "Check wheels and pins before the race.",
+            "hi": "दौड़ से पहले पहिए और कीलें जाँचो।"
           },
           "target": "obj_bhanu_chariot",
           "minigame": "wheel_fitting",
@@ -341,7 +341,7 @@
         {
           "id": "keep_chariot",
           "type": "survive",
-          "hud": { "key": "m.ch06r.o.chariot", "en": "Keep the prize chariot whole", "hi": "इनाम का रथ बचाओ" },
+          "hud": { "key": "m.ch06r.o.chariot", "en": "Keep the prize chariot whole", "hi": "पुरस्कार का रथ बचाओ" },
           "target": "obj_bhanu_chariot",
           "time_limit_s": 40
         }
@@ -436,8 +436,8 @@
       },
       "reason": {
         "key": "m.ch06_race_of_the_new_city.f.hurt_hosts",
-        "en": "A guest who strikes his hosts is sent home in chains.",
-        "hi": "जो अतिथि अपने मेज़बानों पर हाथ उठाए, उसे बेड़ियों में घर भेजा जाता है।"
+        "en": "You struck your hosts. They send you home.",
+        "hi": "जिनके अतिथि थे, तुमने उन्हीं पर हाथ उठाया।"
       }
     },
     {
@@ -480,8 +480,8 @@
           "mood": "amused",
           "text": {
             "key": "d.ch06_race_of_the_new_city.c_karna_word.3",
-            "en": "That is all the message. He said you would ask if there is more. There is not.",
-            "hi": "संदेश इतना ही है। उन्होंने कहा था तुम पूछोगे कि और कुछ है। और कुछ नहीं।"
+            "en": "That is all. He said you would ask for more. There is none.",
+            "hi": "संदेश इतना ही है। उन्होंने कहा था, तुम और पूछोगे। और कुछ नहीं है।"
           }
         }
       ]
@@ -514,7 +514,7 @@
           "text": {
             "key": "d.ch06_race_of_the_new_city.c_start.3",
             "en": "Then they will be slow and heavy, Ashu. Thank you for telling me.",
-            "hi": "तो वे धीमे और भारी होंगे, आशु। बताने के लिए धन्यवाद।"
+            "hi": "तो वे धीमे और भारी होंगे, आशु। अच्छा हुआ, बता दिया।"
           }
         },
         {
@@ -541,7 +541,7 @@
           "text": {
             "key": "d.ch06_race_of_the_new_city.c_start.6",
             "en": "A prince who knows horses. Thank you, lord.",
-            "hi": "घोड़ों को जानने वाला राजकुमार। धन्यवाद, प्रभु।"
+            "hi": "घोड़ों को जानने वाला राजकुमार। आपका उपकार, स्वामी।"
           }
         },
         {
@@ -689,7 +689,7 @@
           "text": {
             "key": "d.ch06_race_of_the_new_city.c_report.choice.flatter",
             "en": "Mud, lord. A ditch for frogs, and gates a goat could push open.",
-            "hi": "मिट्टी, प्रभु। मेंढकों का गड्ढा, और ऐसे द्वार जिन्हें बकरी धकेल दे।"
+            "hi": "मिट्टी है, स्वामी। मेंढकों का गड्ढा, और ऐसे द्वार जिन्हें बकरी धकेल दे।"
           },
           "effects": [
             {
@@ -770,7 +770,7 @@
         {
           "speaker": "npc_x_ashu_groom_goad",
           "mood": "amused",
-          "text": { "key": "d.ch06r.grooms.1", "en": "Ashu says the prize goes home in pieces.", "hi": "आशु कहता है इनाम टुकड़ों में घर जाएगा।" }
+          "text": { "key": "d.ch06r.grooms.1", "en": "Ashu says the prize goes home in pieces.", "hi": "आशु कहता है पुरस्कार टुकड़ों में घर जाएगा।" }
         },
         {
           "speaker": "p_bhanu",
@@ -789,8 +789,8 @@
       "id": "found_pin",
       "text": {
         "key": "m.ch06_race_of_the_new_city.medal.found_pin",
-        "en": "Find the loosened pin before the start.",
-        "hi": "दौड़ से पहले ढीली की गई कील ढूँढ़ो।"
+        "en": "Find the loose pin before the start.",
+        "hi": "दौड़ से पहले ढीली की गई कील ढूँढो।"
       },
       "check": {
         "type": "flag",
