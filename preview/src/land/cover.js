@@ -78,7 +78,7 @@ export class LandCover {
     for (let gy = Math.floor((PY - Rc) / cc); gy <= Math.ceil((PY + Rc) / cc); gy++) for (let gx = Math.floor((PX - Rc) / cc); gx <= Math.ceil((PX + Rc) / cc); gx++) {
       const x = (gx + 0.2 + hash2(gx, gy, 31) * 0.6) * cc, y = (gy + 0.2 + hash2(gx, gy, 32) * 0.6) * cc;
       if ((x - PX) ** 2 + (y - PY) ** 2 > Rc * Rc) continue;
-      const L = this.look(x / 1000, y / 1000); if (!L || L.farm < 0.45 || L.road > 0.3 || L.h < 1 || onTile(x, y)) continue;
+      const L = this.look(x / 1000, y / 1000); if (!L || L.farm < 0.45 || L.forest > 0.35 || L.road > 0.3 || L.h < 1 || onTile(x, y)) continue;          // (no crop under the forest)
       const pl = landPlot(x, y); if (pl.edge < 0.7) continue;
       const t = CROP[pl.kind];
       if (!t) {          // fallow: short dry stubble in tufts; ploughed: bare

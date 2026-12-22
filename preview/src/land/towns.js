@@ -70,7 +70,7 @@ export const PIECES = {
   post: () => box(1, 1, 1, 0, 0, 0, WOOD),
   well: () => merge([paint(new THREE.CylinderGeometry(0.5, 0.5, 0.7, 10, 1, true).translate(0, 0.35, 0), BRICK), box(1.1, 0.06, 0.06, 0, 1.2, 0, WOOD), box(0.06, 1.25, 0.06, 0.5, 0, 0, WOOD), box(0.06, 1.25, 0.06, -0.5, 0, 0, WOOD)]),
   altar: () => merge([box(1, 0.2, 1, 0, 0, 0, BRICK), box(0.6, 0.2, 0.6, 0, 0.2, 0, BRICK)]),
-  banner: () => merge([box(0.06, 1, 0.06, 0, 0, 0, WOOD), box(0.02, 0.22, 0.4, 0, 0.74, 0.2, CLOTH_R)]),
+  banner: () => merge([box(0.1, 1, 0.1, 0, 0, 0, WOOD), box(0.03, 0.32, 1.0, 0, 0.64, 0.52, CLOTH_R), box(0.035, 0.05, 1.02, 0, 0.6, 0.52, C(220, 180, 60))]),
   logs: () => merge([0, 1, 2].map((i) => paint(new THREE.CylinderGeometry(0.15, 0.15, 1, 6).rotateZ(Math.PI / 2).translate(0, 0.15 + i * 0.25, (i - 1) * 0.15), WOOD))),
   stone: () => box(1, 1, 1, 0, 0, 0, STONE),
   // by the road: a parked bullock cart (bed, two spoked wheels as discs, the yoke pole), the stone platform round a
@@ -218,7 +218,9 @@ export function layout(s, chapter = 1, spots = []) {
       add('gatehouse', lx, ly, ang, gate * 2 + 8, 4.2, 9, false); items[items.length - 1].lift = H + 3.1;
       for (const sg of [-1, 1]) {
         const [bx, by] = P(sg * (gate + 5), -S - 2); add('banner', bx, by, ang, 1, 7, 1, false); items[items.length - 1].lift = H + 5;
-        const [dx, dy] = P(sg * (gate - 0.25), -S + 3 + gate / 2); add('door', dx, dy, ang + Math.PI / 2, gate - 0.6, H - 1, 0.3, false);
+        // the door leaves hinged at the opening's sides on the outer face, swung in 70 degrees (seen from the road)
+        { const Ld = gate - 0.4, a = (70 * Math.PI) / 180, du = -sg * Math.cos(a), dv = Math.sin(a);
+          const [dx, dy] = P(sg * gate + du * Ld / 2, -S - 2.5 + dv * Ld / 2); add('door', dx, dy, ang + Math.atan2(dv, du), Ld, H - 1.5, 0.35, false); }
         // the guards' places: a roofed post on each side, inside the gate
         const [gx, gy] = P(sg * (gate + 4), -S + 9); add('guard', gx, gy, ang, 2.4, 2.8, 2.4);
         // banners down the road outside
