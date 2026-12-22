@@ -36,6 +36,12 @@ const CHILD = 0.72;                          // a child's size against the grown
 const WALK_CLIPS = new Set(['carry']);       // clips that also walk (the others stop while he walks)
 const LISTEN_R = 9;
 const UPRIGHT = [[0, 1, 0], [0, 0, 1]];
+// how far apart two people stand for an act done together (m, body centre to body centre): a talk at arm's length, a
+// thing handed over at a reach; the acts of touch (an embrace, touching the feet, a hold) are marked n.contact so
+// the separation of bodies (ui10/solid) leaves them be.  near: closer than this they step apart
+export const SPACING = { talk: [1.2, 0.95], listen: [1.2, 0.95], give: [0.8, 0.62], receive: [0.8, 0.62], bless: [0.9, 0.7], namaste: [1.3, 1.0], bow_head: [1.2, 0.9],
+  point: [1.2, 0.95], stern: [1.2, 0.95], angry: [1.1, 0.9], embrace: [0.42, 0], touch_feet: [0.6, 0] };
+export const CONTACT = new Set(['embrace', 'touch_feet']);
 // what a man on a horse or in a chariot can do there (else he rides or drives)
 const MOUNT_ACTS = new Set(['fight', 'hold_bow', 'aim_bow', 'shoot_bow', 'talk', 'point', 'beckon', 'stop', 'angry', 'stern', 'urgent', 'proud', 'vow', 'drive', 'ride', 'hold_torch', 'conch', 'cheer', 'proclaim']);                          // those this near the speaker turn to him
 const loadGlb = (url) => new Promise((ok, fail) => gltfLoader().load(url, ok, undefined, fail));
@@ -135,6 +141,7 @@ export class Acting {
       // a speaker who kneels, sits or lies (a perform, his task, his part) gestures from there: the line's arms over it
       a.over = speaking && why !== 'line' && ACTS[want] && ACTS[want].ground && ACTS[want].ground !== 'lie' && ACTS[L.act] && !ACTS[L.act].ground && ACTS[L.act].pose ? L.act : null;
       // the people of a talk turn to the speaker (the speaker to the one he talks to)
+      this.space(n, L, sp, hero, dt);
       this.look(n, L, sp, hero, dt);
       this.pose(n, dt);
     }
@@ -260,7 +267,33 @@ export class Acting {
     this.props(n, {});
     n.rig.root.rotation.x = 0; n.rig.root.position.set(0, a.base, 0);
     if (n.actFace) { n.faceTarget = null; n.actFace = false; }
-    a.id = null;
+    n.contact = null; a.id = null;
+  }
+
+  // ---------------------------------------------------------------- how far from the one he acts with
+  // The one he acts with: a perform's target, else in a talk the speaker (for those who hear him) or the one he speaks
+  // to.  Too close (bodies in bodies): he steps back to the act's distance; a perform of touch or of handing over
+  // closes in to it (within 2.5 m).  Each small step is checked like a walk (walls, trunks, other people:
+  // game.stepClear); he does not turn for it.  The acts of touch set n.contact = { kind, with } (else null).
+  space(n, L, sp, hero, dt) {
+    const a = n.act; if (!a || n.mountObj || n.speed > 0.05 || n.task === 'fight_player' || n.task === 'flee') { n.contact = null; return; }
+    let other = null, otherId = null, act = a.id;
+    if (a.pf && a.pf.target) {
+      const t = a.pf.target;
+      if (t === 'hero' || t === 'player') { other = hero; otherId = 'hero'; } else if (!t.startsWith('loc_')) { const m = this.g.npcByMission(t); if (m && !m.gone && m !== n) { other = m.pos; otherId = m.id; } }
+    } else if (L && sp && L.n !== n && Math.hypot(sp.x - n.pos.x, sp.z - n.pos.z) < 2.5) { other = sp; otherId = L.hero ? 'hero' : L.n && L.n.id; act = 'listen'; }
+    const S = SPACING[act];
+    n.contact = other && CONTACT.has(act) ? { kind: act, with: otherId } : null;
+    if (!other || !S) return;
+    const d = Math.hypot(other.x - n.pos.x, other.z - n.pos.z);
+    let move = 0;
+    if (d < S[1] - 0.02 && !CONTACT.has(act)) move = -(S[0] - d);                       // apart
+    else if (a.pf && a.pf.target && d > S[0] + 0.15 && d < 2.5 && (CONTACT.has(act) || act === 'give' || act === 'receive')) move = d - S[0];   // closer
+    if (!move) return;
+    const dir = _a.set(other.x - n.pos.x, 0, other.z - n.pos.z); if (dir.lengthSq() < 1e-6) dir.set(Math.sin(n.yaw + Math.PI), 0, Math.cos(n.yaw + Math.PI)); dir.normalize();
+    if (move < 0) dir.negate();
+    const step = Math.min(Math.abs(move), 0.9 * dt);
+    if (CONTACT.has(act) || !this.g.stepClear || this.g.stepClear(n, dir, step)) { n.pos.addScaledVector(dir, step); this.g.onGround(n.pos); n.obj.position.copy(n.pos); }
   }
 
   // ---------------------------------------------------------------- where he looks
@@ -390,7 +423,7 @@ export class Acting {
       props: n.act ? Object.fromEntries(Object.entries(n.act.props).filter(([, v]) => v).map(([k, v]) => [k, v.id])) : {}, role: n.role ? n.role.act : null,
       mount: n.mountObj ? n.role.mount : null, horse: !!n.horse, animal: n.animalId || null, animalLoaded: !!n.animal, child: !!(n.role && n.role.child),
       head: n.act ? +n.act.head.toFixed(2) : 0, lift: n.act && n.act.lift ? +n.act.lift.toFixed(2) : 0, rootY: n.rig ? +n.rig.root.position.y.toFixed(2) : null, lying: !!(n.rig && n.rig.root.rotation.x < -1.5),
-      faceTarget: !!n.faceTarget, yaw: +n.yaw.toFixed(2), task: n.task || null, height: +(n.height || 0).toFixed(2) });
+      faceTarget: !!n.faceTarget, yaw: +n.yaw.toFixed(2), contact: n.contact || null, x: +n.pos.x.toFixed(2), z: +n.pos.z.toFixed(2), task: n.task || null, height: +(n.height || 0).toFixed(2) });
     return {
       people: () => [...g.npcs.values()].filter((n) => !n.gone).map(info),
       person: (id) => { const n = g.npcs.get(id) || g.npcByMission(id); return n ? info(n) : null; },

@@ -158,6 +158,31 @@ async function scene(P, tag) {
   sp = await E(() => window.__preview.game.acting.person('act_soldier'));
   check(`${tag}: a perform for seconds ends and he takes up his task again`, sp.act === 'fight', sp);
   await shot(`${tag}_perform`, 'the archer kneels (perform)');
+
+  // ---- spacing: no body in a body. Two put on one spot step apart for a talk; a handing over closes to a reach; an
+  // embrace is a marked contact (n.contact) that the separation of bodies leaves alone
+  step(`${tag}: spacing`);
+  const sp2 = await E(() => {
+    const A = window.__preview.game.acting, g = window.__preview.game._game;
+    const a = A.spawn('townsman', { ahead: 5, side: 4, id: 'act_pair_a' }), b = A.spawn('townsman_old', { ahead: 5, side: 4, id: 'act_pair_b' });
+    const na = g.npcs.get(a), nb = g.npcs.get(b); nb.pos.copy(na.pos).add(new na.pos.constructor(0.3, 0, 0)); nb.obj.position.copy(nb.pos);
+    return [a, b];
+  });
+  await waitFor(`${tag}: the pair is in`, (ids) => ({ ok: ids.every((id) => window.__preview.game.acting.ready(id)) }), sp2, 150000);
+  await E(() => { const A = window.__preview.game.acting; A.say('act_pair_a', 'Listen to me, old man.', 'calm'); });
+  await frames(30);
+  const apart = await E(() => { const A = window.__preview.game.acting; const p = A.person('act_pair_a'), q = A.person('act_pair_b'); return { d: Math.hypot(p.x - q.x, p.z - q.z), contact: p.contact || q.contact }; });
+  check(`${tag}: two people on one spot step apart to talk (0.9 m or more, not in each other)`, apart.d >= 0.9 && !apart.contact, apart);
+  await E(() => { const A = window.__preview.game.acting; A.perform('act_pair_b', 'give', { target: 'act_pair_a', seconds: 40 }); });
+  await frames(30);
+  const give = await E(() => { const A = window.__preview.game.acting; const p = A.person('act_pair_a'), q = A.person('act_pair_b'); return { d: Math.hypot(p.x - q.x, p.z - q.z), act: q.act }; });
+  check(`${tag}: handing over: about 0.8 m apart (a reach)`, give.act === 'give' && give.d > 0.6 && give.d < 1.1, give);
+  await E(() => { const A = window.__preview.game.acting; A.perform('act_pair_b', 'embrace', { target: 'act_pair_a', seconds: 40 }); });
+  await frames(30);
+  const hug = await E(() => { const A = window.__preview.game.acting; const p = A.person('act_pair_a'), q = A.person('act_pair_b'); return { d: Math.hypot(p.x - q.x, p.z - q.z), contact: q.contact }; });
+  check(`${tag}: an embrace closes in and is marked as a contact (kind, with)`, hug.contact && hug.contact.kind === 'embrace' && hug.contact.with && hug.d < 0.7, hug);
+  await shot(`${tag}_embrace`, 'an embrace: a marked contact');
+  await E((ids) => { const g = window.__preview.game._game; for (const id of ids) g.despawnNpc(id); }, sp2);
   await E((ids) => { const g = window.__preview.game._game; for (const id of ids) g.despawnNpc(id); g.sys.hpFloor = 0; }, ids);
 }
 
