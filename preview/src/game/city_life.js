@@ -22,6 +22,7 @@ import { ACTS, DROP } from './acting_acts.js';
 import { crowd, animalView } from '../render/crowd.js';
 import { inPicture } from './comings.js';
 import { TownLife } from './townlife.js';
+import { NAMES } from './text.js';
 import { CITY_WORDS, CITY_NAMES } from './city_words.js';
 import { Wardrobe, Load, actPose } from './city_look.js';
 import * as R from './city_rules.js';
@@ -249,15 +250,17 @@ export class CityLife extends TownLife {
     const c = { id: `city_${b.cls}_${i}`, sex: R.sexOf(b.body), cls: b.cls, body: b.body };
     const n = { i, body: b.body, rig, c, obj, breath: i * 1.7, head: 0, pitch: 0, glanceT: rnd(1, 4), baseYaw: 0, sitting: false, busy: false, moving: true, away: true, amount: 0, phase: 0, tl: null, inUse: false, actT: rnd(0, 6), lift: 0, city: true };
     Object.defineProperty(c, 'short', { get: () => life.nameOf(n), enumerable: true }); Object.defineProperty(c, 'name', { get: () => life.nameOf(n), enumerable: true });
+    // (the subtitles and the crier name a person by his id)
+    NAMES['npc_' + c.id] = NAMES[c.id] = { get en() { return life.nameOf(n, 'en'); }, get hi() { return life.nameOf(n, 'hi'); } };
     n.ward = new Wardrobe(rig, b.body); n.load = new Load(n);
     if (rig.anim) rig.anim.mixer.timeScale = 0.88 + 0.26 * ((i * 0.618) % 1);
     // (dressed once now, so the veil's and the shawl's shaders are made with the rest)
     n.ward.wear({ ...R.randomLook(b.body, b.cls, Math.random), head: 'madder', shawl: true });
     return n;
   }
-  nameOf(n) {
+  nameOf(n, lang = this.lang()) {
     const N = CITY_NAMES[n.role] || CITY_NAMES[n.c.cls] || CITY_NAMES.man; const f = n.c.sex === 'female';
-    if (this.lang() === 'hi') return N[f ? 2 : 1]; return n.c.cls === 'old' && f ? 'Old woman' : N[0];
+    if (lang === 'hi') return N[f ? 2 : 1]; return n.c.cls === 'old' && f ? 'Old woman' : N[0];
   }
   scrap(n) { const i = this.slots.indexOf(n); if (i >= 0) this.slots.splice(i, 1); n.ward.dispose(); releaseBody(n.rig); if (n.obj.parent) n.obj.parent.remove(n.obj); }
   release() { for (const n of [...this.slots]) if (!n.inUse) this.scrap(n); for (const f of this.fallen) this.world.root.remove(f.m); this.fallen.length = 0; this.net.cells.clear(); this.log.push('all given back'); }
@@ -381,8 +384,16 @@ export class CityLife extends TownLife {
     const i = this.live.indexOf(n); if (i < 0) return; if (why !== 'no way') this.note('out', n, why !== 'left');
     this.live.splice(i, 1); const s = n.tl; if (s.post && s.post.taken === n) s.post.taken = null;
     if (n.mate) { const m = n.mate; n.mate = m.mate = null; if (m.tl && m.tl.mode === 'pair') { m.tl.timer = Math.min(m.tl.timer, rnd(0.5, 3)); } }
-    this.freeBeast(n); if (n.obj.parent) n.obj.parent.remove(n.obj); n.inUse = false; n.away = true; n.busy = n.down = n.dead = false; n.obj.rotation.z = 0; n.freed = this.t;
+    this.freeBeast(n); if (n.obj.parent) n.obj.parent.remove(n.obj); n.inUse = false; n.away = true; n.busy = n.down = n.dead = false; n.obj.rotation.z = 0; n.freed = this.t; this.forget(n);
     if (n.ward.look) n.look = null;
+  }
+
+  // the next one in this body is another man: what the hero did to the last is not remembered of him
+  forget(n) {
+    const id = n.c.id, h = this.h, g = this.g, w = 'walker:' + id; if (h.actors && h.actors.delete) h.actors.delete(n);
+    const S = h.social; if (S) { if (S.bubbles) S.bubbles.delete(w); if (S.greetedToday) for (const k of S.greetedToday.keys()) if (k.endsWith(':' + id)) S.greetedToday.delete(k); }
+    const st = g.echoes && g.echoes.st && g.echoes.st.people; if (st) { delete st[w]; delete st[id]; }
+    if (g.progress && g.progress.standing) delete g.progress.standing[id];
   }
 
   // ---------------------------------------------------------------- two who stand and talk

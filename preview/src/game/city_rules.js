@@ -74,7 +74,7 @@ export function randomLook(body, cls, r) {
     head: child ? null : woman ? (r() < 0.62 ? pick(F.head, r) : null) : cls === 'guard' || r() < 0.6 ? pick(F.head, r) : null,
     beard: child || woman ? 'none' : old ? 'grey' : r() < (cls === 'guard' ? 0.7 : 0.4) ? 'dark' : r() < 0.5 ? 'moustache' : 'none',
     shawl: !child && cls !== 'guard' && r() < (old ? 0.75 : 0.4),
-    skin: 0.72 + r() * 0.42,
+    skin: 0.95 + r() * 0.55,
     tall: (child ? 0.62 + r() * 0.1 : (woman ? 0.95 : 0.96) + r() * 0.1 - (old ? 0.03 : 0)), wide: child ? 1 : old ? 0.93 + r() * 0.08 : 0.92 + r() * 0.2,
   };
 }

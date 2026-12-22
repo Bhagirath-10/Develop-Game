@@ -163,7 +163,7 @@ export class Wardrobe {
       if (cards && !woman) this.show(e, beard === 'dark' || beard === 'grey' || beard === 'moustache');
       else if (cards) this.show(e, !hd || !this.canVeil());
       else e.o.geometry = beard === 'dark' || beard === 'grey' || woman ? e.geo : hairVariant(e.geo, this.head.y, this.head.z, beard);
-      if (grey) e.m.color.setRGB(7, 7, 7.4); else e.m.color.copy(e.base);
+      if (grey) e.m.color.setRGB(3.6, 3.6, 3.8); else e.m.color.copy(e.base);
     }
     // the made cloth
     this.made('veil', woman && !!hd && !P.wrap.some((e) => /veil/i.test(e.mn)), 'DEF-spine.006', veilGeo, hd, child);
