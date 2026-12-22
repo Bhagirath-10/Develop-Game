@@ -293,7 +293,13 @@ export class Tactics {
         if (T.t <= 0) this.toCircle(n);
         break;
       }
-      case 'stagger': if (T.openUntil > now()) T.warn = 'open'; if (T.t <= 0) this.toCircle(n); break;
+      case 'stagger':
+        if (T.openUntil > now()) T.warn = 'open';
+        if (T.t <= 0) {
+          if (T.fallBack) { T.fallBack = false; T.retreated = true; T.state = 'retreat'; T.t = D.retreatT; this.counts.retreats++; this.say(n, 't_back', 1.4); }
+          else this.toCircle(n);
+        }
+        break;
       case 'relieve': {
         // a body that stands for more men (systems.damage): he lies a moment, then "the next man" comes in from the side,
         // at least 6 m off (doc 21 C6), at full strength
@@ -548,7 +554,12 @@ export class Tactics {
     if (n.hp > before || T.state === 'relieve') return true;        // he fell; the next man comes (restand)
     // poise: what it takes to make him reel
     T.poise -= at.kind === 'heavy' ? 55 : at.weapon === 'kick' ? 45 : 25 * (at.counter ? 1.5 : 1);
-    if (T.poise <= 0) { this.breakPoise(n, a); return true; }
+    if (T.poise <= 0) {
+      this.breakPoise(n, a);
+      // wounded as well: he reels first (open to the hero), then falls back
+      if (!T.retreated && T.K.retreatAt && n.hp / (n.maxHp || 100) < T.K.retreatAt && !T.mounted) T.fallBack = true;
+      return true;
+    }
     const committed = T.state === 'windup' || T.state === 'strike';
     const stops = T.kind === 'bandit' || T.kind === 'archer' || T.kind === 'beast' || ((T.kind === 'soldier' || T.kind === 'rider') && (breaks || at.counter)) || (T.kind === 'champion' && !T.heavy && breaks);
     if (!committed || stops) {

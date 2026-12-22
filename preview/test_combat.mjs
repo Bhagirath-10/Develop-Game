@@ -174,7 +174,7 @@ async function run(name, opts) {
     foe.tac.state = 'guard'; foe.tac.t = 1; const fh1 = foe.hp; h.melee.hitMission(a, w.dmg[1], { kind: 'heavy', weapon: 'sword', move: 'chop' }, w); r.guardBreak = { lost: Math.round(fh1 - foe.hp), log: h.melee.log.slice(-4), state: foe.tac.state };
     // wounded: he falls back
     const b = g.sys.foes().find((n) => n.tac && n.tac.kind === 'bandit');
-    if (b) { b.tac.state = 'circle'; b.tac.retreated = false; b.hp = Math.round(b.maxHp * 0.4); h.melee.hitMission(h.actorFor('mission', b), 6, { kind: 'light', weapon: 'sword', move: 'cut' }, w); r.retreat = { state: b.tac.state, say: b.tac.say && b.tac.say.text }; }
+    if (b) { b.tac.state = 'circle'; b.tac.retreated = false; b.tac.poise = b.tac.K.poise; b.hp = Math.round(b.maxHp * 0.4); h.melee.hitMission(h.actorFor('mission', b), 6, { kind: 'light', weapon: 'sword', move: 'cut' }, w); r.retreat = { state: b.tac.state, say: b.tac.say && b.tac.say.text }; }
     return r;
   });
   check('parry: the guard raised just before the blow takes nothing, a gold flash, the foe reels open', P.parry.took === 0 && P.parry.state === 'stagger' && P.parry.open && P.parry.flash, P.parry);
@@ -215,8 +215,10 @@ async function run(name, opts) {
     h.moves.crouch = true;
     const near = tc.testSpawn('bandit', 14, 0, 'test_camp'), far = tc.testSpawn('bandit', 24, 0.15, 'test_camp');
     const N = g.npcs.get(near), F = g.npcs.get(far);
+    // (a man fights once his body is there: systems.npcTask; wait for both, up to 60 s)
+    for (let k = 0; k < 1200 && !(N.loaded && F.loaded); k++) await new Promise((r) => setTimeout(r, 50));
     for (let i = 0; i < 10; i++) g.step(0.1);
-    const unseen = !N.tac.engaged && !F.tac.engaged;
+    const unseen = !(N.tac && N.tac.engaged) && !(F.tac && F.tac.engaged);
     // he creeps closer: seen at 9 m (Normal), the man shouts, the other comes
     const p = g.sceneOf(N.pos); const to = h.state.pos.clone().sub(p).setY(0).normalize(); h.state.pos.copy(p.clone().addScaledVector(to, 6));
     for (let i = 0; i < 25; i++) g.step(0.1);
@@ -333,6 +335,7 @@ async function run(name, opts) {
         // C4: a foe behind the house at 10 m stays idle for 20 s
         g.despawnNpc(oid); g.despawnNpc(fid);
         const iid = tc.testSpawn('bandit', 2, 0, 'test_idle'); const idle = put(iid, behind(10));
+        for (let k = 0; k < 1200 && !idle.loaded; k++) await new Promise((r) => setTimeout(r, 50));      // (driven once his body is there)
         for (let i = 0; i < 200; i++) g.step(0.1);
         out.c4 = { engaged: !!(idle.tac && idle.tac.engaged), seesLine: idle.tac ? idle.tac.los : null };
         g.despawnNpc(iid);
@@ -366,7 +369,7 @@ async function run(name, opts) {
       check('doc 21 C3: 30 blows each way through a wall: no hit', P3.c3.wall && P3.c3.foeLost === 0 && P3.c3.heroLost === 0, P3.c3);
       check('doc 21 C3: 30 arrows at a wall: none gets through, they stop at it', P3.c3arrows.hits === 0 && P3.c3arrows.stopped >= 20, P3.c3arrows);
       check('doc 21 C2: the lock takes the open foe at 9 m, not the one behind the wall at 5 m', P3.c2.first === P3.c2.open && !P3.c2.behindLock, P3.c2);
-      check('doc 21 C4: a foe behind the house at 10 m stays idle for 20 s', !P3.c4.engaged, P3.c4);
+      check('doc 21 C4: a foe behind the house at 10 m stays idle for 20 s (his sight asked, and blocked)', !P3.c4.engaged && P3.c4.seesLine === false, P3.c4);
       check('doc 21 C5: a watchman 1.5 m away through a wall does not see him', P3.c5.sees === false, P3.c5);
       check('doc 21 C1: a foe at 1.3 m and a townsman at 0.9 m: the foe takes 50 of 50 blows', P3.c1.foe === 50 && P3.c1.innocent === 0, P3.c1);
       check('doc 21 C8: struck while holding a man: both are free at once', P3.c8.held && !P3.c8.busyAfter && !P3.c8.heldDown, P3.c8);
