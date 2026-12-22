@@ -54,14 +54,14 @@ None found.
 | ch04_deed_the_tunnel | deed | passed | be_seen | v0 passed (outcome unseen) in 156 s, 7 stages — other plays: v1 passed |
 | ch04_deed_tunnel_scout | deed | passed | choose_way | v0 passed (outcome planned) in 75 s, 4 stages — other plays: v1 passed |
 | ch04_escort_to_varanavata | story | passed | contact | v0 passed (outcome paid_by_purochana) in 122 s, 7 stages — other plays: v1 passed |
-| ch04_horses_for_varanavata | story | passed | gate | v0 passed (outcome steady) in 110 s, 6 stages — other plays: v1 passed |
+| ch04_horses_for_varanavata | story | passed | gate | v0 passed (outcome steady) in 114 s, 7 stages — other plays: v1 passed |
 | ch04_prep_digging_tools | prep | passed | carry | v0 passed (outcome done) in 88 s, 5 stages — other plays: v1 passed |
 | ch04_prep_guard_watches | prep | passed | report | v0 passed (outcome done) in 77 s, 4 stages |
 | ch04_prep_hide_the_boat | prep | passed | back | v0 passed (outcome trusted) in 52 s, 5 stages — other plays: v1 passed; v2 passed |
-| ch04_purochanas_mule_car | story | passed | home | v0 passed (outcome told) in 98 s, 5 stages — other plays: v1 passed |
+| ch04_purochanas_mule_car | story | passed | home | v0 passed (outcome told) in 138 s, 6 stages — other plays: v1 passed |
 | ch04_the_buyers_of_lac | story | passed | to_vidura | v0 passed (outcome clean) in 92 s, 7 stages — other plays: v1 passed |
-| ch04_the_cart_for_baka | story | passed | home | v0 passed (outcome secret_kept) in 148 s, 7 stages — other plays: v1 passed; v2 passed |
-| ch04_words_in_a_strange_tongue | story | passed | join_train | v0 passed (outcome suspicious) in 154 s, 5 stages |
+| ch04_the_cart_for_baka | story | passed | home | v0 passed (outcome secret_kept) in 152 s, 8 stages — other plays: v1 passed; v2 passed |
+| ch04_words_in_a_strange_tongue | story | passed | join_train | v0 passed (outcome suspicious) in 155 s, 6 stages |
 | ch05_a_stall_in_the_market | story | passed | market | v0 passed (outcome plain) in 68 s, 3 stages — other plays: v1 passed |
 | ch05_fodder_at_kampilya | story | passed | answer | v0 passed (outcome plain) in 69 s, 4 stages — other plays: v1 passed; v2 passed |
 | ch05_karna_at_the_bow | story | passed | night_fire | v0 passed (outcome true_song) in 292 s, 8 stages — other plays: v1 passed; v2 passed |
