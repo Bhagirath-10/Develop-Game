@@ -1224,9 +1224,10 @@ def tuck_under(skirt, bands, room=0.007, reach=0.04):
             d = Vector((p.x - c[0], p.y - c[1], 0.0)); r = d.length
             if r < 1e-4: continue
             d /= r; z = p.z; hit = None
-            while hit is None and z > max(lo, p.z - reach):           # (over the band's edge: the edge itself)
+            while hit is None and z > max(lo, p.z - 0.14):            # (over the band's edge, lower in front than behind: the edge itself)
                 hit = bvh.ray_cast(Vector((c[0], c[1], z)), d)[3]; z -= 0.004
-            if hit is None or r <= hit - room: continue
+            if hit is None or (r <= hit - room and z > p.z - 0.006): continue
+            hit = min(hit, r + room)
             # (z is now one step under the ring that was hit: what stood over the band's edge goes down behind it)
             v.co = Wi @ Vector((c[0] + d.x * (hit - room), c[1] + d.y * (hit - room), min(p.z, z if z < p.z - 0.006 else p.z))); n += 1
     skirt.data.update(); print('tucked under the waist band:', n, 'of', len(skirt.data.vertices))

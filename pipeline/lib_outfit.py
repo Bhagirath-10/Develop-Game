@@ -612,13 +612,14 @@ def shawl(body, rig, mat, seed=5, name='shawl', under=None):
     _, nh, nt = bone_world(rig, 'DEF-spine.004'); _, s2h, _ = bone_world(rig, 'DEF-spine.002'); _, s1h, _ = bone_world(rig, 'DEF-spine.001')
     shs = [bone_world(rig, 'DEF-upper_arm.' + s)[1] for s in 'LR']
     half = abs(shs[0].x - shs[1].x) / 2; cx = (shs[0].x + shs[1].x) / 2; zs_ = (shs[0].z + shs[1].z) / 2
-    sel = (arm < 0.2) & (~head) & ((upper < 0.5) | (co[:, 2] > zs_ - 0.07))
+    sel = (arm < 0.2) & (~head) & (co[:, 2] < nh.z + 0.004) & ((upper < 0.5) | (co[:, 2] > zs_ - 0.07))
     P = co[sel]
     if under is not None: P = np.concatenate([P, under[under[:, 2] > s2h.z - 0.2]])
     neck = co[(~head) & (np.abs(co[:, 2] - (nh.z + 0.02)) < 0.012) & (np.abs(co[:, 0] - cx) < 0.12) & (upper < 0.1)]
     xn = (np.abs(neck[:, 0] - cx).max() if len(neck) else 0.055) + 0.004
     rng = np.random.default_rng(seed); obs_v, faces, uvs = [], [], []
-    z_f = s1h.z + 0.035 + rng.uniform(0, 0.03); z_b = s2h.z - 0.03; xo = half + 0.022
+    z_f = s1h.z + 0.05; z_b = s2h.z - 0.03; short = int(rng.integers(0, 2)) * 2 - 1; by = rng.uniform(0.06, 0.14)          # (one end hangs lower than the other)
+    xo = half + 0.022
     NU, NS = 34, 44; ph = rng.uniform(0, 6.28, 4); k_f = rng.integers(3, 5)
     def cut(x, lo_f, lo_b):
         """the line of the cloth at this x: front hem -> shoulder -> back hem, (y, z)"""
@@ -642,14 +643,14 @@ def shawl(body, rig, mat, seed=5, name='shawl', under=None):
         return np.c_[np.interp(q, d, L_[:, 0]), np.interp(q, d, L_[:, 1])]
     xs = np.linspace(0, xo, 40)
     for sg in (1, -1):
-        prof = [cut(cx + sg * x, z_f, z_b) for x in xs]
+        prof = [cut(cx + sg * x, z_f + (by if sg == short else 0.0), z_b) for x in xs]
         good = [k for k, p_ in enumerate(prof) if p_ is not None]
         prof = np.array([prof[min(good, key=lambda g: abs(g - k))] for k in range(len(xs))])          # (x, s, yz)
         for _ in range(3): prof[1:-1] = (prof[:-2] + 2 * prof[1:-1] + prof[2:]) / 4
         G = np.zeros((NU, NS + 1, 3)); m = NS // 2
         for j in range(NS + 1):
             f = j / m - 1                                         # -1 front hem, 0 on the shoulder, 1 back hem
-            if f <= 0: x0 = xn + (0.052 - xn) * min(1, -f * 1.6) ** 1.5; x1 = xo + (0.150 / 0.19 * half - xo) * (-f) ** 1.3
+            if f <= 0: x0 = xn + (0.040 - xn) * min(1, -f * 1.6) ** 1.5; x1 = xo + (0.66 * half - xo) * (-f) ** 0.9
             else: x0 = xn * (1 - min(1, f * 2.2) ** 0.7); x1 = xo + (half * 0.92 - xo) * f ** 1.5
             for i in range(NU):
                 u = i / (NU - 1); x = x0 + (x1 - x0) * u; k = x / xo * (len(xs) - 1); a = min(int(k), len(xs) - 2)
