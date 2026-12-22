@@ -37,7 +37,7 @@ export class SabhaUi {
   door(body, S) {
     const P = S.prefs;
     const col = el('div', 'sb-col', body);
-    el('label', 'sb-lab', col, esc(this.w('name')));
+    el('label', 'sb-lab', col, `${esc(this.w('name'))} <small>(${esc(this.w('not_real'))})</small>`);
     const name = el('input', 'sb-in', col); name.value = P.name; name.maxLength = 16; name.dataset.ui = 'sabha_name'; name.autocomplete = 'off';
     el('label', 'sb-lab', col, esc(this.w('kingdom')));
     const ks = el('div', 'sb-ks', col);
@@ -124,6 +124,7 @@ function css() {
 .sb-col { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .sb-lab, .sb-h { font-size: 13px; color: var(--u-gold2, #f3d08a); margin: 4px 0 0; font-weight: 600; }
 .sb-in { font: inherit; font-size: 16px; padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(243, 208, 138, 0.4); background: rgba(0, 0, 0, 0.35); color: #f3e6c8; min-width: 0; }
+.sb-lab small { font-weight: 400; opacity: 0.8; margin-left: 4px; }
 .sb-in.code { width: 8.4em; letter-spacing: 0.2em; text-transform: uppercase; } .sb-in.code::placeholder { letter-spacing: 0.06em; }
 .sb-ks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .sb-k { font: inherit; font-size: 13px; padding: 6px 4px; border-radius: 8px; border: 1px solid rgba(243, 208, 138, 0.25); background: rgba(0, 0, 0, 0.25); color: #f3e6c8; display: flex; gap: 5px; align-items: center; justify-content: center; white-space: nowrap; overflow: hidden; }
