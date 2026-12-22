@@ -441,7 +441,7 @@
    },
    "offset_m": [0, -400],
    "kind": "road",
-   "chapters": [3, 9],
+   "chapters": [3, 13],
    "note": "About 400 m south of the great banyan on the road from the city. [DESIGN]"
   },
   {
@@ -1009,7 +1009,7 @@
    },
    "offset_m": [-300, -250],
    "kind": "temple_grove",
-   "chapters": [11, 11],
+   "chapters": [11, 12],
    "note": "On the south-west shore as the notes say (they also say 'near poi dvaita_view', which is north-east: south-west taken). [DESIGN]"
   },
   {
@@ -2450,7 +2450,7 @@
    },
    "offset_m": [-340, 0],
    "kind": "gate",
-   "chapters": [13, 13],
+   "chapters": [13, 16],
    "note": "Facing the field to the west. [DESIGN]"
   },
   {
@@ -2769,7 +2769,7 @@
    },
    "offset_m": [20, -15],
    "kind": "house",
-   "chapters": [8, 14],
+   "chapters": [8, 18],
    "note": "[DESIGN]"
   },
   {
@@ -2797,7 +2797,7 @@
    },
    "offset_m": [-1100, 0],
    "kind": "road",
-   "chapters": [14, 14],
+   "chapters": [14, 18],
    "note": "Notes: 600 m west of the village; the stream is 1.2 km west, so put on its bank. [DESIGN]"
   },
   {
@@ -2866,7 +2866,7 @@
    },
    "offset_m": [130, -40],
    "kind": "hall",
-   "chapters": [10, 10],
+   "chapters": [10, 18],
    "note": "Beside the palace; muster of the levy. [DESIGN]"
   },
   {
@@ -3034,7 +3034,7 @@
    },
    "offset_m": [-215, -185],
    "kind": "other",
-   "chapters": [1, 13],
+   "chapters": [1, 18],
    "note": "Well about 50 m from the Sainik's lodging. [DESIGN]"
   },
   {
@@ -3117,7 +3117,7 @@
    },
    "offset_m": [80, -130],
    "kind": "shop",
-   "chapters": [1, 17],
+   "chapters": [1, 18],
    "note": "Main market street south of the palace. [DESIGN]"
   },
   {
@@ -3479,7 +3479,7 @@
    },
    "offset_m": [250, -150],
    "kind": "river",
-   "chapters": [17, 17],
+   "chapters": [17, 18],
    "note": "Reed bed on the Hiranvati 150 m south of the gate. [DESIGN]"
   },
   {
@@ -4298,7 +4298,7 @@
    },
    "offset_m": [310, -320],
    "kind": "house",
-   "chapters": [1, 13],
+   "chapters": [1, 18],
    "note": "Charioteer-bards' quarter between the royal stables and the arena. [DESIGN]"
   },
   {
@@ -5627,6 +5627,104 @@
   "kind": "house",
   "chapters": [17, 18],
   "note": "Side work after the war: a hut in the reeds, 270 m down the footpath from the Pandava camp. [DESIGN]"
+ },
+ {
+  "id": "loc_ghosha_2",
+  "name": {
+   "en": "Herders' camp of the east pastures",
+   "hi": "पूर्वी चरागाह का घोष"
+  },
+  "at": {
+   "settlement": "ghosha_2"
+  },
+  "offset_m": [0, 0],
+  "kind": "camp",
+  "chapters": [13, 13],
+  "note": "Where the potter's family of Kurukshetra waits out the war. [DESIGN]"
+ },
+ {
+  "id": "loc_levy_barrier",
+  "name": {
+   "en": "Levy barrier on the east road",
+   "hi": "पूर्वी मार्ग पर सेना की चौकी"
+  },
+  "at": {
+   "settlement": "kshetra_grama"
+  },
+  "offset_m": [230, 20],
+  "kind": "road",
+  "chapters": [13, 13],
+  "note": "A few soldiers stop carts here before the war. [DESIGN]"
+ },
+ {
+  "id": "loc_potters_field",
+  "name": {
+   "en": "The potter's field",
+   "hi": "कुम्हार का खेत"
+  },
+  "at": {
+   "settlement": "kshetra_grama"
+  },
+  "offset_m": [-105, -60],
+  "kind": "field",
+  "chapters": [18, 18],
+  "note": "Side work after the war: the field of the emptied village, full of iron. [DESIGN]"
+ },
+ {
+  "id": "loc_potters_field_end",
+  "name": {
+   "en": "Far end of the potter's field",
+   "hi": "कुम्हार के खेत का दूसरा छोर"
+  },
+  "at": {
+   "settlement": "kshetra_grama"
+  },
+  "offset_m": [-215, -75],
+  "kind": "field",
+  "chapters": [18, 18],
+  "note": "Side work after the war: where the first furrow ends. [DESIGN]"
+ },
+ {
+  "id": "loc_parade_ground_far",
+  "name": {
+   "en": "Far post of the parade ground",
+   "hi": "अभ्यास-भूमि का दूसरा खंभा"
+  },
+  "at": {
+   "settlement": "upaplavya"
+  },
+  "offset_m": [-125, -300],
+  "kind": "field",
+  "chapters": [13, 13],
+  "note": "Side work before the war: the far post of the drill ground, 135 m from the drum. [DESIGN]"
+ },
+ {
+  "id": "loc_deer_hollow",
+  "name": {
+   "en": "Deer hollow of Dvaita",
+   "hi": "द्वैत वन की मृग-घाटी"
+  },
+  "at": {
+   "poi": "dvaita_lake"
+  },
+  "offset_m": [-210, -60],
+  "kind": "forest",
+  "chapters": [11, 12],
+  "note": "Side work in the exile years: the last deer drink here. [DESIGN]"
+ },
+ {
+  "id": "loc_beaters_camp",
+  "name": {
+   "en": "Beaters' camp in Dvaita",
+   "hi": "द्वैत वन में हाँका वालों का डेरा"
+  },
+  "at": {
+   "poi": "dvaita_lake"
+  },
+  "offset_m": [-110, -150],
+  "kind": "camp",
+  "chapters": [11, 12],
+  "note": "Side work in the exile years: hunters from the city with nets. [DESIGN]"
  }
 ]
 }
