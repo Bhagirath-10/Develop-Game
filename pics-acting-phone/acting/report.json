@@ -1,0 +1,900 @@
+{
+ "started": "2026-12-22T16:17:16.591Z",
+ "checks": [
+  {
+   "name": "phone: page loaded",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "phone: the walkers are townsfolk (7), none of the epic's people",
+   "ok": true,
+   "detail": [
+    "town_vendor_champa Champa",
+    "town_water_ganga Ganga",
+    "town_chowki_veeru Veeru",
+    "town_smith_bhola Bhola",
+    "town_cowherd_gopu Gopu",
+    "town_priest_haridas Haridas",
+    "town_sweeper_kamla Kamla"
+   ]
+  },
+  {
+   "name": "phone: each has a Hindi name",
+   "ok": true,
+   "detail": [
+    "चम्पा",
+    "गंगा",
+    "वीरू",
+    "भोला",
+    "गोपू",
+    "हरिदास",
+    "कमला"
+   ]
+  },
+  {
+   "name": "phone: their daily work: selling, carrying water, a watch, hammering, herding, the household fire, sweeping",
+   "ok": true,
+   "detail": [
+    "sell",
+    "carry_pot",
+    "spear_guard",
+    "hammer",
+    "herd",
+    "pray_fire",
+    "sweep"
+   ]
+  },
+  {
+   "name": "phone: the smith hammers at his anvil, hammer in hand",
+   "ok": true,
+   "detail": {
+    "id": "town_smith_bhola",
+    "name": "Bhola",
+    "en": "Bhola",
+    "hi": "भोला",
+    "work": "hammer",
+    "act": "hammer",
+    "props": {
+     "R": "hammer",
+     "front": "anvil"
+    },
+    "sitting": false,
+    "child": false,
+    "mode": "home"
+   }
+  },
+  {
+   "name": "phone: the seller has her basket of greens",
+   "ok": true,
+   "detail": {
+    "id": "town_vendor_champa",
+    "name": "Champa",
+    "en": "Champa",
+    "hi": "चम्पा",
+    "work": "sell",
+    "act": "sell",
+    "props": {
+     "front": "basket"
+    },
+    "sitting": false,
+    "child": false,
+    "mode": "home"
+   }
+  },
+  {
+   "name": "phone: the water carrier has a pot on her head",
+   "ok": true,
+   "detail": {
+    "id": "town_water_ganga",
+    "name": "Ganga",
+    "en": "Ganga",
+    "hi": "गंगा",
+    "work": "carry_pot",
+    "act": "talk",
+    "props": {
+     "head": "pot"
+    },
+    "sitting": false,
+    "child": false,
+    "mode": "home"
+   }
+  },
+  {
+   "name": "phone: the priest sits at the household fire",
+   "ok": true,
+   "detail": {
+    "id": "town_priest_haridas",
+    "name": "Haridas",
+    "en": "Haridas",
+    "hi": "हरिदास",
+    "work": "pray_fire",
+    "act": "pray_fire",
+    "props": {
+     "front": "hearth"
+    },
+    "sitting": true,
+    "child": false,
+    "mode": "home"
+   }
+  },
+  {
+   "name": "phone: the cowherd is a boy with a staff",
+   "ok": true,
+   "detail": {
+    "id": "town_cowherd_gopu",
+    "name": "Gopu",
+    "en": "Gopu",
+    "hi": "गोपू",
+    "work": "herd",
+    "act": "talk",
+    "props": {
+     "R": "staff"
+    },
+    "sitting": false,
+    "child": true,
+    "mode": "home"
+   }
+  },
+  {
+   "name": "phone: a fighter holds a sword and stands his guard",
+   "ok": true,
+   "detail": {
+    "id": "act_soldier_1",
+    "npcId": null,
+    "model": "soldier",
+    "act": "fight",
+    "why": "task",
+    "clip": null,
+    "props": {
+     "R": "sword"
+    },
+    "role": "hold_weapon",
+    "mount": null,
+    "horse": false,
+    "animal": null,
+    "animalLoaded": false,
+    "herd": null,
+    "rideOn": null,
+    "elephant": false,
+    "child": false,
+    "head": 0,
+    "lift": 0,
+    "rootY": 0,
+    "lying": false,
+    "faceTarget": true,
+    "yaw": 3.65,
+    "contact": null,
+    "x": 681.87,
+    "z": -268.62,
+    "task": "fight_player",
+    "height": 1.82
+   }
+  },
+  {
+   "name": "phone: a guard holds his spear upright",
+   "ok": true,
+   "detail": {
+    "id": "act_guard_night_1",
+    "npcId": null,
+    "model": "guard_night",
+    "act": "spear_guard",
+    "why": "task",
+    "clip": null,
+    "props": {
+     "R": "spear"
+    },
+    "role": "spear_guard",
+    "mount": null,
+    "horse": false,
+    "animal": null,
+    "animalLoaded": false,
+    "herd": null,
+    "rideOn": null,
+    "elephant": false,
+    "child": false,
+    "head": 0,
+    "lift": 0,
+    "rootY": 0,
+    "lying": false,
+    "faceTarget": false,
+    "yaw": 3.81,
+    "contact": null,
+    "x": 685.35,
+    "z": -264.59,
+    "task": "stand_guard",
+    "height": 1.8
+   }
+  },
+  {
+   "name": "phone: an archer holds his bow",
+   "ok": true,
+   "detail": {
+    "id": "act_archer_1",
+    "npcId": null,
+    "model": "archer",
+    "act": "hold_bow",
+    "why": "role",
+    "clip": null,
+    "props": {
+     "L": "bow"
+    },
+    "role": "hold_bow",
+    "mount": null,
+    "horse": false,
+    "animal": null,
+    "animalLoaded": false,
+    "herd": null,
+    "rideOn": null,
+    "elephant": false,
+    "child": false,
+    "head": 0,
+    "lift": 0,
+    "rootY": 0,
+    "lying": false,
+    "faceTarget": false,
+    "yaw": 3.55,
+    "contact": null,
+    "x": 683.57,
+    "z": -264.32,
+    "task": null,
+    "height": 1.73
+   }
+  },
+  {
+   "name": "phone: a drummer drums",
+   "ok": true,
+   "detail": {
+    "id": "act_drummer_1",
+    "npcId": null,
+    "model": "drummer",
+    "act": "drum",
+    "why": "role",
+    "clip": null,
+    "props": {
+     "front": "drum"
+    },
+    "role": "drum",
+    "mount": null,
+    "horse": false,
+    "animal": null,
+    "animalLoaded": false,
+    "herd": null,
+    "rideOn": null,
+    "elephant": false,
+    "child": false,
+    "head": 0,
+    "lift": 0,
+    "rootY": 0,
+    "lying": false,
+    "faceTarget": false,
+    "yaw": 3.22,
+    "contact": null,
+    "x": 681.59,
+    "z": -264.02,
+    "task": null,
+    "height": 1.76
+   }
+  },
+  {
+   "name": "phone: a smith set to work hammers at his anvil",
+   "ok": true,
+   "detail": {
+    "id": "act_smith_1",
+    "npcId": null,
+    "model": "smith",
+    "act": "hammer",
+    "why": "task",
+    "clip": null,
+    "props": {
+     "R": "hammer",
+     "front": "anvil"
+    },
+    "role": "hammer",
+    "mount": null,
+    "horse": false,
+    "animal": null,
+    "animalLoaded": false,
+    "herd": null,
+    "rideOn": null,
+    "elephant": false,
+    "child": false,
+    "head": 0,
+    "lift": 0,
+    "rootY": 0,
+    "lying": false,
+    "faceTarget": false,
+    "yaw": 2.91,
+    "contact": null,
+    "x": 679.61,
+    "z": -263.72,
+    "task": "work",
+    "height": 1.72
+   }
+  },
+  {
+   "name": "phone: a mourner grieves, head down",
+   "ok": true,
+   "detail": {
+    "id": "act_mourning_citizens_x40_1",
+    "npcId": null,
+    "model": "mourning_citizens_x40",
+    "act": "mourn",
+    "why": "role",
+    "clip": null,
+    "props": {},
+    "role": "mourn",
+    "mount": null,
+    "horse": false,
+    "animal": null,
+    "animalLoaded": false,
+    "herd": null,
+    "rideOn": null,
+    "elephant": false,
+    "child": false,
+    "head": 0,
+    "lift": 0,
+    "rootY": 0,
+    "lying": false,
+    "faceTarget": false,
+    "yaw": 3.29,
+    "contact": null,
+    "x": 684.93,
+    "z": -262,
+    "task": null,
+    "height": 1.74
+   }
+  },
+  {
+   "name": "phone: a captive kneels bound (lower than standing)",
+   "ok": true,
+   "detail": {
+    "captive": {
+     "id": "act_captive_kings_group_1",
+     "npcId": null,
+     "model": "captive_kings_group",
+     "act": "bound",
+     "why": "role",
+     "clip": null,
+     "props": {},
+     "role": "bound",
+     "mount": null,
+     "horse": false,
+     "animal": null,
+     "animalLoaded": false,
+     "herd": null,
+     "rideOn": null,
+     "elephant": false,
+     "child": false,
+     "head": 0,
+     "lift": 0,
+     "rootY": -0.47,
+     "lying": false,
+     "faceTarget": false,
+     "yaw": 3.29,
+     "contact": null,
+     "x": 682.95,
+     "z": -261.7,
+     "task": null,
+     "height": 1.83
+    },
+    "archer": 0
+   }
+  },
+  {
+   "name": "phone: a sleeper lies down",
+   "ok": true,
+   "detail": {
+    "id": "act_sleeping_soldiers_x30_1",
+    "npcId": null,
+    "model": "sleeping_soldiers_x30",
+    "act": "sleep",
+    "why": "role",
+    "clip": null,
+    "props": {},
+    "role": "sleep",
+    "mount": null,
+    "horse": false,
+    "animal": null,
+    "animalLoaded": false,
+    "herd": null,
+    "rideOn": null,
+    "elephant": false,
+    "child": false,
+    "head": 0,
+    "lift": 0,
+    "rootY": 0.13,
+    "lying": true,
+    "faceTarget": false,
+    "yaw": 3.29,
+    "contact": null,
+    "x": 680.78,
+    "z": -261.37,
+    "task": null,
+    "height": 1.71
+   }
+  },
+  {
+   "name": "phone: a horseman sits a horse (astride, his spear in hand)",
+   "ok": true,
+   "detail": {
+    "id": "act_horseman_1",
+    "npcId": null,
+    "model": "horseman",
+    "act": "ride",
+    "why": "role",
+    "clip": "idle",
+    "props": {
+     "R": "spear"
+    },
+    "role": "hold_weapon",
+    "mount": "horse",
+    "horse": true,
+    "animal": null,
+    "animalLoaded": false,
+    "herd": null,
+    "rideOn": null,
+    "elephant": false,
+    "child": false,
+    "head": 0,
+    "lift": 0.25,
+    "rootY": 0.25,
+    "lying": false,
+    "faceTarget": false,
+    "yaw": 3.29,
+    "contact": null,
+    "x": 686.83,
+    "z": -258.74,
+    "task": null,
+    "height": 2.08
+   }
+  },
+  {
+   "name": "phone: a chariot warrior stands in his car with his bow",
+   "ok": true,
+   "detail": {
+    "id": "act_warrior_chariot_1",
+    "npcId": null,
+    "model": "warrior_chariot",
+    "act": "hold_bow",
+    "why": "role",
+    "clip": "idle",
+    "props": {
+     "L": "bow"
+    },
+    "role": "hold_bow",
+    "mount": "chariot",
+    "horse": false,
+    "animal": null,
+    "animalLoaded": false,
+    "herd": null,
+    "rideOn": null,
+    "elephant": false,
+    "child": false,
+    "head": 0,
+    "lift": 0.78,
+    "rootY": 0.78,
+    "lying": false,
+    "faceTarget": false,
+    "yaw": 3.29,
+    "contact": null,
+    "x": 679.49,
+    "z": -257.13,
+    "task": null,
+    "height": 2.49
+   }
+  },
+  {
+   "name": "phone: a herd is cattle, not a man",
+   "ok": true,
+   "detail": {
+    "id": "act_herd_x40_1",
+    "npcId": null,
+    "model": "herd_x40",
+    "act": null,
+    "why": "",
+    "clip": null,
+    "props": {},
+    "role": "idle",
+    "mount": null,
+    "horse": false,
+    "animal": "cow",
+    "animalLoaded": true,
+    "herd": {
+     "count": 9,
+     "model": "cow",
+     "clip": "graze",
+     "height": 1.35,
+     "up": 0,
+     "tip": 0,
+     "low": 0
+    },
+    "rideOn": null,
+    "elephant": false,
+    "child": false,
+    "head": 0,
+    "lift": 0,
+    "rootY": 0,
+    "lying": false,
+    "faceTarget": false,
+    "yaw": 3.29,
+    "contact": null,
+    "x": 682.73,
+    "z": -259.14,
+    "task": null,
+    "height": 1.35
+   }
+  },
+  {
+   "name": "phone: \"Look! There...\" makes the speaker point",
+   "ok": true,
+   "detail": {
+    "g1": "point",
+    "sp": {
+     "id": "act_archer_1",
+     "npcId": null,
+     "model": "archer",
+     "act": "point",
+     "why": "line",
+     "clip": "talk",
+     "props": {
+      "L": "bow"
+     },
+     "role": "hold_bow",
+     "mount": null,
+     "horse": false,
+     "animal": null,
+     "animalLoaded": false,
+     "herd": null,
+     "rideOn": null,
+     "elephant": false,
+     "child": false,
+     "head": 0,
+     "lift": 0,
+     "rootY": 0,
+     "lying": false,
+     "faceTarget": true,
+     "yaw": 3.55,
+     "contact": null,
+     "x": 683.57,
+     "z": -264.32,
+     "task": null,
+     "height": 1.73
+    }
+   }
+  },
+  {
+   "name": "phone: a listener near by turns to the speaker",
+   "ok": true,
+   "detail": {
+    "id": "act_drummer_1",
+    "npcId": null,
+    "model": "drummer",
+    "act": "drum",
+    "why": "role",
+    "clip": null,
+    "props": {
+     "front": "drum"
+    },
+    "role": "drum",
+    "mount": null,
+    "horse": false,
+    "animal": null,
+    "animalLoaded": false,
+    "herd": null,
+    "rideOn": null,
+    "elephant": false,
+    "child": false,
+    "head": -1.1,
+    "lift": 0,
+    "rootY": 0,
+    "lying": false,
+    "faceTarget": false,
+    "yaw": 3.22,
+    "contact": null,
+    "x": 681.59,
+    "z": -264.02,
+    "task": null,
+    "height": 1.76
+   }
+  },
+  {
+   "name": "phone: the gesture follows the line: sad, angry, give, bless, a stage direction, a line's own anim",
+   "ok": true,
+   "detail": {
+    "sad": "sad",
+    "angry": "angry",
+    "give": "give",
+    "bless": "bless",
+    "kneel": "kneel",
+    "anim": "beckon"
+   }
+  },
+  {
+   "name": "phone: the hero's own line moves his hands too",
+   "ok": true,
+   "detail": "act_namaste"
+  },
+  {
+   "name": "phone: perform: the archer kneels facing the hero (an unknown act is refused)",
+   "ok": true,
+   "detail": {
+    "pf": {
+     "hub": true,
+     "bad": false
+    },
+    "sp": {
+     "id": "act_archer_1",
+     "npcId": null,
+     "model": "archer",
+     "act": "kneel",
+     "why": "perform",
+     "clip": null,
+     "props": {},
+     "role": "hold_bow",
+     "mount": null,
+     "horse": false,
+     "animal": null,
+     "animalLoaded": false,
+     "herd": null,
+     "rideOn": null,
+     "elephant": false,
+     "child": false,
+     "head": 0,
+     "lift": 0,
+     "rootY": -0.45,
+     "lying": false,
+     "faceTarget": false,
+     "yaw": 3.55,
+     "contact": null,
+     "x": 683.57,
+     "z": -264.32,
+     "task": null,
+     "height": 1.73
+    }
+   }
+  },
+  {
+   "name": "phone: a perform for seconds ends and he takes up his task again",
+   "ok": true
+  },
+  {
+   "name": "phone: two people on one spot step apart to talk (0.9 m or more, not in each other)",
+   "ok": true,
+   "detail": {
+    "d": 0.9400000000000546,
+    "contact": null
+   }
+  },
+  {
+   "name": "phone: handing over: about 0.8 m apart (a reach)",
+   "ok": true,
+   "detail": {
+    "d": 0.9400000000000546,
+    "act": "give"
+   }
+  },
+  {
+   "name": "phone: an embrace closes in and is marked as a contact (kind, with)",
+   "ok": true,
+   "detail": {
+    "d": 0.43000000000006366,
+    "contact": {
+     "kind": "embrace",
+     "with": "act_pair_a"
+    }
+   }
+  },
+  {
+   "name": "phone: every beast plays itself (its own model where the build has it) and no man is drawn with it",
+   "ok": false,
+   "detail": [
+    [
+     "war_elephant_supratika",
+     "elephant_war",
+     false,
+     null,
+     false
+    ],
+    [
+     "elephant_tribute_line_6",
+     "elephant_work",
+     false,
+     null,
+     false
+    ],
+    [
+     "vultures_x10",
+     "vulture",
+     false,
+     {
+      "count": 10,
+      "model": "chicken",
+      "clip": "idle",
+      "height": 0.46,
+      "up": 10,
+      "tip": 0,
+      "low": 0
+     },
+     false
+    ],
+    [
+     "jackal_pack_x6",
+     "jackal",
+     false,
+     {
+      "count": 6,
+      "model": "dog",
+      "clip": "idle",
+      "height": 0.79,
+      "up": 0,
+      "tip": 0,
+      "low": 1
+     },
+     false
+    ],
+    [
+     "chital",
+     "chital",
+     false,
+     {
+      "count": 6,
+      "model": "calf",
+      "clip": "graze",
+      "height": 0.81,
+      "up": 0,
+      "tip": 0,
+      "low": 0
+     },
+     false
+    ],
+    [
+     "donkey",
+     "donkey",
+     false,
+     {
+      "count": 1,
+      "model": "calf",
+      "clip": "graze",
+      "height": 0.81,
+      "up": 0,
+      "tip": 0,
+      "low": 0
+     },
+     false
+    ],
+    [
+     "wolf_x3",
+     "jackal",
+     false,
+     {
+      "count": 3,
+      "model": "dog",
+      "clip": "sniff",
+      "height": 1.02,
+      "up": 0,
+      "tip": 0,
+      "low": 0
+     },
+     false
+    ]
+   ]
+  },
+  {
+   "name": "phone: a pack, a flock and a line are more than one, and no more than the phone can draw",
+   "ok": false,
+   "detail": [
+    [
+     "war_elephant_supratika",
+     null
+    ],
+    [
+     "elephant_tribute_line_6",
+     null
+    ],
+    [
+     "vultures_x10",
+     10
+    ],
+    [
+     "jackal_pack_x6",
+     6
+    ],
+    [
+     "chital",
+     6
+    ],
+    [
+     "donkey",
+     1
+    ],
+    [
+     "wolf_x3",
+     3
+    ]
+   ]
+  },
+  {
+   "name": "phone: the old king sits on the back of his elephant, not beside it or in it",
+   "ok": true,
+   "detail": {
+    "id": "act_king_old_on_elephant_1",
+    "npcId": null,
+    "model": "king_old_on_elephant",
+    "act": "sit",
+    "why": "task",
+    "clip": "sit_cross",
+    "props": {},
+    "role": "stately",
+    "mount": "elephant",
+    "horse": false,
+    "animal": null,
+    "animalLoaded": false,
+    "herd": null,
+    "rideOn": "act_war_elephant_supratika_1",
+    "elephant": false,
+    "child": false,
+    "head": 0,
+    "lift": 2.8,
+    "rootY": 2.8,
+    "lying": false,
+    "faceTarget": false,
+    "yaw": 3.65,
+    "contact": null,
+    "x": 685.47,
+    "z": -262.15,
+    "task": null,
+    "height": 1.83,
+    "man": false,
+    "has": null
+   }
+  },
+  {
+   "name": "phone: the birds take off when he walks in among them",
+   "ok": true
+  },
+  {
+   "name": "no page errors",
+   "ok": false,
+   "detail": [
+    "page.evaluate: TypeError: Cannot read properties of null (reading 'tip')\n    at eval (eval at evaluate (:311:30), <anonymous>:1:115)\n    at UtilityScript.evaluate (<anonymous>:313:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)\n    at E (/home/runner/work/Develop-Game/Develop-Game/preview/test_acting.mjs:72:29)\n    at waitFor (/home/runner/work/Develop-Game/Develop-Game/preview/test_acting.mjs:76:26)\n    at sure (/home/runner/work/Develop-Game/Develop-Game/preview/test_acting.mjs:197:56)\n    at beasts (/home/runner/work/Develop-Game/Develop-Game/preview/test_acting.mjs:214:9)\n    at async file:///home/runner/work/Develop-Game/Develop-Game/preview/test_acting.mjs:241:7"
+   ]
+  }
+ ],
+ "errors": [
+  "page.evaluate: TypeError: Cannot read properties of null (reading 'tip')\n    at eval (eval at evaluate (:311:30), <anonymous>:1:115)\n    at UtilityScript.evaluate (<anonymous>:313:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)\n    at E (/home/runner/work/Develop-Game/Develop-Game/preview/test_acting.mjs:72:29)\n    at waitFor (/home/runner/work/Develop-Game/Develop-Game/preview/test_acting.mjs:76:26)\n    at sure (/home/runner/work/Develop-Game/Develop-Game/preview/test_acting.mjs:197:56)\n    at beasts (/home/runner/work/Develop-Game/Develop-Game/preview/test_acting.mjs:214:9)\n    at async file:///home/runner/work/Develop-Game/Develop-Game/preview/test_acting.mjs:241:7"
+ ],
+ "console": [],
+ "shots": [
+  {
+   "file": "out/acting/phone_townsfolk.png",
+   "note": "the townsfolk at their work"
+  },
+  {
+   "file": "out/acting/phone_scene.png",
+   "note": "a fighter, a guard, an archer, a drummer, a smith, a mourner, a captive, a sleeper, a rider, a chariot, a herd"
+  },
+  {
+   "file": "out/acting/phone_talk_point.png",
+   "note": "the archer points; the others turn to him"
+  },
+  {
+   "file": "out/acting/phone_perform.png",
+   "note": "the archer kneels (perform)"
+  },
+  {
+   "file": "out/acting/phone_embrace.png",
+   "note": "an embrace: a marked contact"
+  },
+  {
+   "file": "out/acting/phone_beasts.png",
+   "note": "war elephant with the old king, a line of work elephants, vultures, jackals, deer, a donkey, gharials"
+  },
+  {
+   "file": "out/acting/phone_birds.png",
+   "note": "the vultures take off"
+  }
+ ],
+ "passed": 31,
+ "failed": 3
+}
