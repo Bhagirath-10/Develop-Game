@@ -1169,6 +1169,7 @@ class Game {
     let best = null, bs = 1e9;
     for (const n of this.npcs.values()) {
       if (n.gone) continue; const to = flat(n.pos).sub(flat(hero)); const d = to.length(); if (d > max) continue;
+      if ((n.down || n.dead || n.task === 'fight_player' || n.task === 'flee') && !wanted.has(n.npcId) && !wanted.has(n.localId)) continue;   // no Talk to one who fights, runs or lies down
       const score = d + (1 - fwd.dot(to.normalize())) * 0.8 - (wanted.has(n.npcId) || wanted.has(n.localId) ? 1.5 : 0);
       if (score < bs) { bs = score; best = n; }
     }
