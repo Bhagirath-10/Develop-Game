@@ -1,0 +1,18 @@
+{
+ "at": "2026-12-22T16:06:02.146Z",
+ "runs": {
+  "phone_before": {
+   "checks": [],
+   "cost": {
+    "draws": 189,
+    "triangles": 909885,
+    "js": 14.54,
+    "jsMax": 143.6,
+    "frameMs": 2560.2,
+    "step": "phone",
+    "programs": 71
+   },
+   "errors": []
+  }
+ }
+}
