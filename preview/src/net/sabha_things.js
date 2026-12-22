@@ -76,7 +76,7 @@ export function coat(H, tint) {
 // near: the full beast; far (and past a few steps on a phone): its simple version.  Unseen on a phone: not drawn.
 export function beast(src, { tint = 0, shadow = true } = {}) {
   const H = makeHorse(src); coat(H, tint); H.full = []; H.simple = [];
-  H.o.traverse((c) => { if (!c.isMesh) return; (c.name.endsWith('_LOD1') ? H.simple : H.full).push(c); c.castShadow = shadow; });
+  H.o.traverse((c) => { if (!c.isMesh) return; (/_LOD1(_\d+)?$/.test(c.name) ? H.simple : H.full).push(c); c.castShadow = shadow; });
   H.lod = 0; H.wait = 0;
   return H;
 }

@@ -53,14 +53,11 @@ const out = [
   '- Human bodies: made with MPFB2 and MakeHuman data (makehumancommunity.org), CC0 1.0.',
   '- Plaster, timber and straw photos: ambientCG (ambientcg.com), CC0 1.0. Bark photos: ambientCG, by way of ez-tree, CC0 1.0.',
   '- Tree shapes and leaf pictures: ez-tree by Daniel Greenheck, MIT licence (below).',
-  '- Sand and wool photos: from the Godot demo projects, MIT licence (below).',
-  '- Everything else (towns, clothes, animals, props, movements, music and sounds): made for this game.',
+  '- Everything else (sand and wool pictures, towns, clothes, animals, props, movements, music and sounds): made for this game.',
   '',
   ...[...list, ...inside].flatMap((p) => ['='.repeat(100), `${p.pkg}${p.version && ' ' + p.version} (${p.license}) ${p.home}`, '='.repeat(100), p.text, '']),
   '='.repeat(100), 'ez-tree (MIT) https://github.com/dgreenheck/ez-tree', '='.repeat(100), mit('MIT License', 'Copyright (c) 2024 Daniel Greenheck'), '',
-  '='.repeat(100), 'Godot demo projects (MIT) https://github.com/godotengine/godot-demo-projects', '='.repeat(100),
-  mit('MIT License', 'Copyright (c) 2014-present Godot Engine contributors.\nCopyright (c) 2007-2014 Juan Linietsky, Ariel Manzur.'), '',
-  'The text of the MIT License for both:', '',
+  'The text of the MIT License:', '',
   `Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation
 files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy,
 modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the
@@ -74,4 +71,4 @@ WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEM
 COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
 ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.`, ''];
 fs.writeFileSync(path.join(site, 'licences.txt'), out.join('\n'));
-console.log(`licences: ${list.length + inside.length + 2} -> ${path.join(site, 'licences.txt')}`);
+console.log(`licences: ${list.length + inside.length + 1} -> ${path.join(site, 'licences.txt')}`);
