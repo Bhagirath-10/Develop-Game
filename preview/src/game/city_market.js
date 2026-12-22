@@ -78,7 +78,7 @@ export class Market {
   // still people at most (the slow steps of the phone tier: fewer), full ones in their place, triangles
   most() { return this.phone ? [110, 96, 48][this.step] ?? 96 : 110; }
   fulls() { return this.phone ? [3, 2, 1][this.step] ?? 2 : 4; }
-  budget() { return this.phone ? [26000, 21000, 11000][this.step] ?? 21000 : 60000; }
+  budget() { return this.phone ? [11500, 11500, 8000][this.step] ?? 11500 : 60000; }
   // is there a market round him that these people serve?
   live() { return this.on && this.S && this.S.mesh && this.kits.size > 0 && this.sites.size > 0; }
   open() { return !R.isNight(this.C.hour()) && !/night/i.test(this.C.c.timeName ? this.C.c.timeName() || '' : ''); }
@@ -100,7 +100,7 @@ export class Market {
     if (!this.S) {
       for (const k in THINGS) this.things[k] = thingKit(k, THINGS[k]()); this.S = {};
     }
-    this.busyKit = next; this.loading = this.bring(next).then((n) => { if (!this.S.mesh) this.mesh(n.rig.far.mesh.material); this.making = makeKit(n); }).catch((e) => { this.bad.add(next.body); C.log.push(`market ${next.body}: ${e && e.message}`); }).finally(() => { this.loading = null; });
+    this.busyKit = next; this.loading = this.bring(next).then((n) => { if (!this.S) { this.pool = this.pool.filter((x) => x !== n); C.scrap(n); return; } if (!this.S.mesh) this.mesh(n.rig.far.mesh.material); this.making = makeKit(n); }).catch((e) => { this.bad.add(next.body); C.log.push(`market ${next.body}: ${e && e.message}`); }).finally(() => { this.loading = null; });
   }
 
   // the one mesh, in the far bodies' material (no shader of its own)
@@ -300,7 +300,7 @@ export class Market {
     }
     this.force = false;
     // too much for the machine: every step of detail a little nearer; room again: a little further
-    const B = this.budget(); if (sum > B) this.near = Math.max(0.35, near * 0.94); else if (sum < B * 0.8 && near < 1.25) this.near = Math.min(1.25, near * 1.02);
+    const B = this.budget(); if (sum > B) this.near = Math.max(0.35, near * (sum > B * 1.15 ? 0.85 : 0.95)); else if (sum < B * 0.8 && near < 1.25) this.near = Math.min(1.25, near * 1.02);
     this.full(out); if (S.dirty) for (const o of this.out) { o.seen = false; S.set(o.x_, -1); } S.end(); this.stat.ms = performance.now() - t0; this.stat.avg = this.stat.avg * 0.97 + this.stat.ms * 0.03; this.stat.tris = S.tris;
   }
   lod(o, x_, x, y, d, r, k) {

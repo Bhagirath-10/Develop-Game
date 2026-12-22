@@ -104,7 +104,7 @@ function lighter(ix, F, tris) {
   for (const flags of [['Permissive', 'Prune'], []]) try { const [l] = MeshoptSimplifier.simplify(ix, F, 3, tris * 3, 0.3, flags); if (l && l.length) return l; } catch { /* the plain way, or as it is */ }
   return ix;
 }
-export const LOD_TRIS = [1250, 560, 260, 160], BONES = 34;
+export const LOD_TRIS = [1250, 520, 270, 150], BONES = 34, CORNERS = 1200;
 const PARTS = 16, DEEP = /spine\.?00[56]|head|face|jaw|ear|eye/i, NECK = /spine\.?004|neck/i, boneName = (b) => (b.userData && b.userData.name) || b.name;
 // a body: { nv, P, N, SI, SW: its corners, lists: [Uint16Array x 4], run: which part each corner is of, parts, nb, M: the bones' twelve numbers for each pose }
 export function* makeKit(n) {
@@ -113,7 +113,7 @@ export function* makeKit(n) {
   // the parts nobody here ever wears are left out before anything is made lighter
   const probe = { skin: 1, shawl: true, beard: 'dark' }, dressed = { up: [1, 1, 1], lo: [1, 1, 1], hd: [1, 1, 1], woman, beard: 'dark', grey: false }, rgb = [0, 0, 0];
   const worn = runs.map((r) => runDress(r, probe, dressed, rgb) > 0), of = runs.of; const clean = []; for (let t = 0; t < full.length; t += 3) if (worn[of[full[t]]]) clean.push(full[t], full[t + 1], full[t + 2]);
-  const L = []; let ix = new Uint32Array(clean); for (const k of LOD_TRIS) { ix = lighter(ix, F0, k - 60); L.push(ix); yield; }
+  const L = []; let ix = new Uint32Array(clean); for (const k of LOD_TRIS) { let l = lighter(ix, F0, k - 60); for (let less = k * 0.8; !L.length && less > 300 && new Set(l).size > CORNERS - 240; less *= 0.8) l = lighter(ix, F0, less); ix = l; L.push(ix); yield; }      // (240: the veil, the shawl and what is held)
   // the corners that are used, in a new order; parts: runs of the same cloth together
   const now = new Map(), order = []; for (const l of L) for (const v of l) if (!now.has(v)) { now.set(v, order.length); order.push(v); }
   const parts = [], partOf = runs.map((r, i) => { if (!worn[i]) return -1; let k = parts.findIndex((p) => p.r.mat === r.mat && p.r.c[0] === r.c[0] && p.r.c[1] === r.c[1]); if (k < 0 && parts.length >= PARTS - 5) k = 0; if (k < 0) { k = parts.length; parts.push({ r }); } return k; });
@@ -188,7 +188,7 @@ class Bones {
 const HALF = (x) => THREE.DataUtils.toHalfFloat(x);
 export class Stills {
   // people, things: how many at most, vmax, tmax: corners of the largest; material: the far bodies' own (people.js farBody)
-  constructor({ people = 96, things = 80, vmax = 1500, tmax = 460, tris = 34000, shadows = false, material } = {}) {
+  constructor({ people = 96, things = 80, vmax = CORNERS, tmax = 460, tris = 34000, shadows = false, material } = {}) {
     this.P = people; this.cap = people + things; this.vmax = vmax; this.tmax = tmax; this.list = new Array(this.cap).fill(null); this.freeP = []; this.freeT = []; for (let i = this.cap - 1; i >= 0; i--) (i < people ? this.freeP : this.freeT).push(i);
     const n = people * vmax + things * tmax, g = (this.geo = new THREE.BufferGeometry()), A = (this.at = { position: new THREE.BufferAttribute(new Float32Array(n * 3), 3), normal: new THREE.BufferAttribute(new Int8Array(n * 4), 4, true), color: new THREE.Float16BufferAttribute(new Uint16Array(n * 3), 3), skinIndex: new THREE.BufferAttribute(new Uint16Array(n * 4), 4), skinWeight: new THREE.BufferAttribute(new Uint8Array(n * 4), 4, true) }); for (const k in A) { A[k].setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, A[k]); }
     this.ix = new THREE.BufferAttribute(new Uint32Array(tris * 3), 1); this.ix.setUsage(THREE.DynamicDrawUsage); g.setIndex(this.ix); g.setDrawRange(0, 0); g.boundingSphere = new THREE.Sphere(V(), 1e6);
