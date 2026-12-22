@@ -372,7 +372,7 @@ export class Acting {
     if (n.horse) {
       // he goes with the horse's back in every gait
       animateHorse(n.horse, n.speed || 0, dt);
-      if (!skipped(rig)) { n.obj.worldToLocal(sitOn(_a, n.saddle, rig)); rig.root.position.set(_a.x, a.base + _a.y, _a.z); }
+      if (!skipped(rig)) { n.obj.worldToLocal(sitOn(_a, n.saddle, rig, n.speed || 0)); rig.root.position.set(_a.x, a.base + _a.y, _a.z); }
     }
     if (!rig.anim || skipped(rig)) return;
     // the pose (held or keyframes), the blade in a fighter's hand

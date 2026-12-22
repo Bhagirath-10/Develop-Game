@@ -2,10 +2,11 @@
 import * as THREE from 'three';
 import { MeshBVH } from 'three-mesh-bvh';
 import { RQ } from './src/render/quality.js';
-import { loadCharacter, pose } from './src/people.js';
-import { applyPose, MOVES } from './src/game/player/body.js';
+import { loadCharacter, pose, setClip } from './src/people.js';
+import { applyPose, blend, MOVES } from './src/game/player/body.js';
 import { wearRiding, swayRiding, layCost } from './src/game/player/riding.js';
-import { loadHorse, makeHorse, animateHorse, Mount } from './src/game/player/mount.js';
+import { unpose } from './src/render/crowd.js';
+import { loadHorse, makeHorse, animateHorse, Mount, makeChariot, CHARIOT } from './src/game/player/mount.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const P = new URLSearchParams(location.search); RQ.phone = P.get('q') === 'phone';
@@ -36,10 +37,11 @@ function step(after, gait, dt = 0.05) {
   animateHorse(H, x.speed, dt); H.o.position.copy(x.pos); H.o.rotation.set(gait === 'gallop' ? Math.sin(performance.now() / 95) * 0.035 : 0, x.yaw, 0);
   if (gait === 'jump') { const k = (clock % 0.9) / 0.9; x.pos.y = Math.sin(k * Math.PI) * 0.6; H.o.position.y = x.pos.y; } else x.pos.y = 0;
   const seat = mount.seat();
-  if (!after) seat.pos.set(x.pos.x, x.pos.y + H.height * 0.6 - rig.height * 0.53 + (x.speed > 2.5 ? Math.abs(Math.sin(performance.now() / (gait === 'gallop' ? 95 : 160))) * 0.05 : 0), x.pos.z - 0.12);   // (as it was until 22 December)
+  if (!after && !mount.transit) seat.pos.set(x.pos.x, x.pos.y + H.height * 0.6 - rig.height * 0.53 + (x.speed > 2.5 ? Math.abs(Math.sin(performance.now() / (gait === 'gallop' ? 95 : 160))) * 0.05 : 0), x.pos.z - 0.12);   // (as it was until 22 December)
   obj.position.copy(seat.pos); obj.rotation.y = seat.yaw;
-  pose(rig, 0, 0, 0); wearRiding(rig, after ? seat.saddle : null, MOVES.ride.legs); applyPose(rig, obj, after ? MOVES.ride : window.lab.oldPose);
-  if (after) swayRiding(rig, x.speed, performance.now() / 1000);
+  const m = after ? MOVES[seat.pose] : window.lab.oldPose; pose(rig, 0, 0, 0); wearRiding(rig, after && seat.saddle ? seat.saddle : null, MOVES.ride.legs);
+  applyPose(rig, obj, after && seat.astride < 1 ? blend(MOVES.getOn, MOVES.ride, seat.astride) : m);
+  if (after && seat.saddle) swayRiding(rig, x.speed, performance.now() / 1000);
   scene.updateMatrixWorld(true);
 }
 const settle = (after, gait) => { for (let i = 0; i < 14; i++) step(after, gait); };
@@ -93,4 +95,29 @@ const VIEW = { croup: [0.7, 0.9, -1.5], top: [0.1, 1.9, -0.6], left: [3.9, 0.3, 
 function show(after, view, gait = 'stand') {
   settle(after, gait); const c = V(0, (/close|croup|top/.test(view) ? 1.4 : 1.25) + mount.horse.pos.y, 0.05), d = VIEW[view]; cam.position.copy(c).add(V(...d)); cam.lookAt(c); renderer.render(scene, cam); return renderer.info.render.calls;
 }
-window.lab = { bare, oldPose: { ...MOVES.ride, legs: [0.4, -0.25, 0.9, 0.12, -1, 0.05, 1] }, layCost, load, solid: horseSolid, pts: clothPoints, measure, show, step, THREE, get rig() { return rig; }, get H() { return H; }, scene, cam, renderer };
+// the same body off the horse: on the car (drive), on a seat 44 cm high (sit) or on his feet (stand), as the game puts him
+const seatBox = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.44, 1.9), new THREE.MeshStandardMaterial({ color: 0x7a5a38 })); seatBox.position.y = 0.22; let car = null;
+function stage(kind, view) {
+  H.o.visible = false; if (!car) { car = makeChariot().g; scene.add(car); } scene.add(seatBox); car.visible = kind === 'drive'; seatBox.visible = kind === 'sit';
+  setClip(rig, kind === 'sit' ? 'sit_cross' : 'idle'); wearRiding(rig, null);
+  for (let i = 0; i < 30; i++) { fake += 50; obj.rotation.y = 0; obj.position.set(0, kind === 'drive' ? CHARIOT.deck + 0.04 : kind === 'sit' ? 0.44 : 0, kind === 'drive' ? 0.05 : kind === 'sit' ? 0.2 : 0); pose(rig, 0, 0, 0.05); if (kind === 'drive') applyPose(rig, obj, MOVES.drive); }
+  scene.updateMatrixWorld(true); const c = V(0, 1.1, 0), d = VIEW[view]; cam.position.copy(c).add(V(...d)); cam.lookAt(c); renderer.render(scene, cam);
+  if (kind !== 'drive') { car.visible = false; } H.o.visible = true; setClip(rig, null);
+}
+// getting on (mount.js: 0.45 s from the ground beside the horse) and off again: the share of bare thigh on the way, the
+// meshes back in their own corners after it, and what the second set of corners weighs
+function onAndOff() {
+  settle(false, 'stand'); const bareGoing = []; mount.transit = { t: 0, dur: 0.45, from: V(1.1, 0, 0) };
+  for (let k = 0; k <= 4; k++) { mount.transit.t = 0.45 * k / 4; mount.transit.dur = 0.45; step(true, 'stand', 0.01); bareGoing.push(bare()); } mount.transit = null; step(true, 'stand');
+  const G = rig.garment, laid = G.filter((g) => g.o.geometry !== g.own).length; let bytes = 0; for (const g of G) if (g.o.geometry !== g.own) for (const k of ['position', 'normal', 'skinIndex', 'skinWeight']) bytes += g.o.geometry.attributes[k].array.byteLength;
+  const shared = G.every((g) => g.o.geometry === g.own || (g.o.geometry.index === g.own.index && g.o.geometry.attributes.uv === g.own.attributes.uv));
+  wearRiding(rig, null); return { meshes: G.length, laid, back: G.every((g) => g.o.geometry === g.own), shared, kb: Math.round(bytes / 1024), bareGoing };
+}
+function way(k, eye) { mount.transit = { t: 0.45 * k, dur: 0.45, from: V(1.1, 0, 0) }; step(true, 'stand', 0.01); mount.transit = null; cam.position.set(...eye); cam.lookAt(0.6, 1, 0); renderer.render(scene, cam); }
+// what it costs: the laying (once a body), and a frame of the rider with and without it (draw calls, triangles)
+function cost(id) {
+  const c = layCost(), f = (after) => { settle(after, 'walk'); cam.position.set(3.9, 1.6, 0); cam.lookAt(0, 1.3, 0); renderer.render(scene, cam); return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }; };
+  const t = (after) => { settle(after, 'walk'); const s = rig.garment && after ? MOVES.ride.legs : null, sd = mount.seat().saddle, t0 = oldNow(); for (let i = 0; i < 2000; i++) { wearRiding(rig, s ? sd : null, s); if (s) { swayRiding(rig, 5, i); unpose(rig); } } return +((oldNow() - t0) / 2000).toFixed(4); };
+  return { lay_ms: +c.last.toFixed(1), most_ms: +c.ms.toFixed(1), made: c.made, before: f(false), after: f(true), frame_ms: t(true) };
+}
+window.lab = { way, onAndOff, cost, stage, bare, oldPose: { ...MOVES.ride, legs: [0.4, -0.25, 0.9, 0.12, -1, 0.05, 1] }, layCost, load, solid: horseSolid, pts: clothPoints, measure, show, step, THREE, get rig() { return rig; }, get H() { return H; }, scene, cam, renderer };

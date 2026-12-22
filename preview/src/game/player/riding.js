@@ -9,7 +9,7 @@
 // any other mesh, so nothing is worked out per frame.  Off the horse the mesh gets its own corners back.
 //
 //   saddleOf(H.o, at)           the seat on an animal's back, bound to its spine: { bone, p, shape }
-//   sitOn(out, saddle, rig, o)  the scene point of the rider's feet origin, so that his seat rests there
+//   sitOn(out, saddle, rig, speed)  the scene point of the rider's feet origin, so that his seat rests there
 //   wearRiding(rig, saddle, legs)  lays the clothes for the saddle; wearRiding(rig, null) puts them back
 // The garment is known by its bones (skirt_front, skirt_L ... of pipeline/anim.py), not by its name or material.
 import * as THREE from 'three';
@@ -90,8 +90,9 @@ export function sitHeight(rig) {
   }
   return rig.hipY * SIT * (rig.root.scale.y || 1) - rig.footY;
 }
-// where the rider's origin (his soles, standing) goes, so that he sits on the animal's back
-export function sitOn(out, sd, rig) { saddlePoint(out, sd); out.y -= sitHeight(rig); return out; }
+// where the rider's origin (his soles, standing) goes, so that he sits on the animal's back; at a gallop he rises a little
+// off it (the back works 3 to 5 cm up and down under him there)
+export function sitOn(out, sd, rig, speed = 0) { saddlePoint(out, sd); out.y += 0.03 * smooth((Math.abs(speed) - 5) / 5) - sitHeight(rig); return out; }
 const restOf = (sk, i, out) => out.setFromMatrixPosition(_m.copy(sk.boneInverses[i]).invert());
 
 // ---------------------------------------------------------------- the clothes
@@ -154,7 +155,7 @@ function solids(parts, J, sd, seat) {
     list.push((x, y, z, m) => { x -= g.a.x; y -= g.a.y; z -= g.a.z; const t = x * g.d.x + y * g.d.y + z * g.d.z; if (t < 0 || t > g.len) return false; const p = x * g.u.x + y * g.u.y + z * g.u.z, q = x * g.w.x + y * g.w.y + z * g.w.z, r2 = p * p + q * q; const far = g.T.max + gap.body + m, near = g.T.min + gap.body + m; if (r2 > far * far) return false; if (r2 < near * near && near > 0) return true; const R = g.T.at(t, Math.atan2(q, p)) + gap.body + m; return r2 < R * R; });
   }
   const { tube } = sd.S, k = seat.k;
-  list.push((x, y, z, m) => { x = (x - seat.x) * k; y = (y - seat.y) * k + 0.3; z = (z - seat.z) * k + 0.75; if (z < 0 || z > 1.5) return false; const r = Math.hypot(x, y); if (r > tube.max + 0.05 + m) return false; if (r < tube.min) return true; const a = Math.atan2(x, y); return r < tube.at(z, a) + gap.beast * Math.min(1, 0.6 + Math.abs(a)) + 0.012 * smooth((Math.abs(z - 0.75) - 0.15) / 0.25) + m; });
+  list.push((x, y, z, m) => { x = (x - seat.x) * k; y = (y - seat.y) * k + 0.3; z = (z - seat.z) * k + 0.75; if (z < 0 || z > 1.5) return false; const r = Math.hypot(x, y); if (r > tube.max + 0.05 + m) return false; if (r < tube.min) return true; const a = Math.atan2(x, y); return r < tube.at(z, a) + gap.beast * Math.min(1.5, 0.5 + 0.9 * Math.abs(a)) + (0.012 + 0.015 * smooth((Math.abs(a) - 0.5) / 0.5)) * smooth((Math.abs(z - 0.75) - 0.15) / 0.25) + m; });
   return (x, y, z, m = 0) => { for (const f of list) if (f(x, y, z, m)) return true; return false; };
 }
 

@@ -38,10 +38,20 @@ try {
       const m = await E(([a, g]) => window.lab.measure(a, g), [after, gait]);
       (r[after ? 'after' : 'before'] || (r[after ? 'after' : 'before'] = {}))[gait] = m; console.log(' ', after ? 'after ' : 'before', gait.padEnd(6), JSON.stringify(m));
     }
+    for (const [gait, m] of Object.entries(r.after)) {
+      check(`${id} ${gait}: under 2 in 100 of the cloth in the horse, none deeper than 3 cm`, m.cloth_in_pct < 2 && m.deepest_cm < 3, { before: [r.before[gait].cloth_in_pct, r.before[gait].deepest_cm], after: [m.cloth_in_pct, m.deepest_cm] });
+      check(`${id} ${gait}: the hem ends above the belly`, m.hem_over_belly_cm > 10, { before: r.before[gait].hem_over_belly_cm, after: m.hem_over_belly_cm });
+      check(`${id} ${gait}: he sits on the back (within 6 cm)`, m.seat_cm.every((x) => Math.abs(x) < 6), { before: r.before[gait].seat_cm, after: m.seat_cm });
+      check(`${id} ${gait}: his thighs are covered`, m.bare_thigh_pct < 12, { before: r.before[gait].bare_thigh_pct, after: m.bare_thigh_pct });
+    }
+    r.off = await E(() => window.lab.onAndOff());
+    check(`${id}: covered on the way up, and off the horse his clothes are as they were made`, r.off.laid > 0 && r.off.back && r.off.shared && r.off.bareGoing.every((x) => x < 12), r.off);
+    r.cost = await E(() => window.lab.cost()); check(`${id}: no draw call and no triangle more`, r.cost.after.calls <= r.cost.before.calls && r.cost.after.triangles <= r.cost.before.triangles, r.cost);
     if (SHOTS) for (const after of process.env.AFTER ? [true] : [false, true]) for (const view of (process.env.VIEWS || 'left,right,front,back').split(',')) {
       await E(([a, v, g]) => window.lab.show(a, v, g), [after, view, process.env.GAIT || 'stand']);
       await page.screenshot({ path: path.join(OUT, `${id}_${after ? 'after' : 'before'}_${view}.jpg`), type: 'jpeg', quality: 88 });
     }
   }
+  check('no page errors', !R.errors.length, R.errors);
 } finally { fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify(R, null, 1)); await browser.close(); server.close(); }
 console.log(failed || R.errors.length ? 'FAILED' : 'PASSED'); process.exit(failed || R.errors.length ? 1 : 0);

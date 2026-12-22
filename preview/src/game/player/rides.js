@@ -304,7 +304,7 @@ export class Rides {
         const fwd = _a.set(Math.sin(x.yaw), 0, Math.cos(x.yaw));
         const rh = o.height || 1.75;
         const sd = R.os === 'ride' && o.rig ? saddleOf(x.H.o) : null;
-        const p = R.os === 'ride' ? (sd ? sitOn(V(), sd, o.rig) : x.pos.clone().add(V(0, x.H.height * 0.6 - rh * 0.53, 0))) : x.pos.clone().add(V(0, CHARIOT.deck + 0.04, 0)).addScaledVector(fwd, 0.05);
+        const p = R.os === 'ride' ? (sd ? sitOn(V(), sd, o.rig, x.speed) : x.pos.clone().add(V(0, x.H.height * 0.6 - rh * 0.53, 0))) : x.pos.clone().add(V(0, CHARIOT.deck + 0.04, 0)).addScaledVector(fwd, 0.05);
         o.pos.copy(p).sub(g.root.position); o.obj.position.copy(o.pos); o.yaw = x.yaw; o.obj.rotation.y = x.yaw;
         if (o.rig && !skipped(o.rig)) { wearRiding(o.rig, sd, MOVES.ride.legs); applyPose(o.rig, o.obj, MOVES[R.os === 'ride' ? 'ride' : 'drive']); if (sd) swayRiding(o.rig, x.speed, this.t); }
         break;

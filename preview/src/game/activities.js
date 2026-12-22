@@ -534,7 +534,7 @@ export class Activities {
       x.H.o.position.copy(p); x.H.o.rotation.y = x.yaw; animateHorse(x.H, speed, dt);
       // the rider in the saddle (player/riding.js)
       const rig = n.rig, sd = rig && saddleOf(x.H.o);
-      if (sd) g.root.worldToLocal(sitOn(n.pos, sd, rig)); else n.pos.copy(p).add(V(0, 0.4, 0));
+      if (sd) g.root.worldToLocal(sitOn(n.pos, sd, rig, speed)); else n.pos.copy(p).add(V(0, 0.4, 0));
       n.yaw = x.yaw; n.faceTarget = n.pos.clone().add(V(Math.sin(x.yaw) * 10, 0, Math.cos(x.yaw) * 10));
       n.obj.position.copy(n.pos); n.obj.rotation.y = n.yaw;
       if (rig && !skipped(rig)) { wearRiding(rig, sd, MOVES.ride.legs); applyPose(rig, n.obj, MOVES.ride); swayRiding(rig, speed, performance.now() / 1000); }

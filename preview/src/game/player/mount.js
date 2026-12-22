@@ -322,9 +322,13 @@ export class Mount {
     if (this.riding && this.horse) {
       const x = this.horse;
       // on the horse's back, which carries him in every gait (riding.js)
-      const saddle = saddleOf(x.H.o), p = sitOn(V(), saddle, this.h.hero.rig);
-      if (this.transit) { const k = this.transit.t / this.transit.dur; p.lerpVectors(this.transit.from, p, k * k * (3 - 2 * k)); }
-      return { pos: p, yaw: x.yaw, pose: 'ride', saddle };
+      const saddle = saddleOf(x.H.o), p = sitOn(V(), saddle, this.h.hero.rig, x.speed);
+      if (!this.transit) return { pos: p, yaw: x.yaw, pose: 'ride', saddle };
+      // getting on: up beside the horse with his legs together and his clothes hanging, down on its back, and only there
+      // his legs part and the clothes lie round them (nobody sees under them on the way)
+      const k = Math.min(1, this.transit.t / this.transit.dur), y = THREE.MathUtils.lerp(this.transit.from.y, p.y, THREE.MathUtils.smoothstep(k, 0, 0.55)) + 0.3 * Math.sin(Math.PI * Math.min(1, k / 0.72));
+      p.lerpVectors(this.transit.from, p, THREE.MathUtils.smoothstep(k, 0.08, 0.6)); p.y = y;
+      return k < 0.7 ? { pos: p, yaw: x.yaw, pose: 'getOn' } : { pos: p, yaw: x.yaw, pose: 'ride', saddle, astride: THREE.MathUtils.smoothstep(k, 0.62, 0.95) };
     }
     if (this.driving && this.chariot) {
       const c = this.chariot; const p = c.pos.clone().add(V(0, CHARIOT.deck + 0.04, 0)).addScaledVector(V(Math.sin(c.yaw), 0, Math.cos(c.yaw)), 0.05);
