@@ -1,0 +1,123 @@
+{
+ "checks": [
+  {
+   "name": "page loaded (?q=low&mission=ch14_the_first_morning_p)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "desktop: the mission starts",
+   "ok": true
+  },
+  {
+   "name": "desktop: two armies stand in their arrays",
+   "ok": true,
+   "detail": {
+    "state": "form",
+    "instances": 841,
+    "sides": [
+     {
+      "side": "pandava",
+      "form": "vajra",
+      "foot": 272,
+      "fallen": 0,
+      "morale": 60,
+      "mode": 0,
+      "turn": 0,
+      "off": [
+       0,
+       0
+      ]
+     },
+     {
+      "side": "kuru",
+      "form": "line",
+      "foot": 428,
+      "fallen": 0,
+      "morale": 62,
+      "mode": 0,
+      "turn": 0,
+      "off": [
+       0,
+       0
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "desktop: the armies are a handful of meshes (one draw each)",
+   "ok": true,
+   "detail": [
+    {
+     "kind": "foot",
+     "count": 700,
+     "visible": true,
+     "tris": 84000
+    },
+    {
+     "kind": "chariot",
+     "count": 43,
+     "visible": true,
+     "tris": 14276
+    },
+    {
+     "kind": "horse",
+     "count": 53,
+     "visible": true,
+     "tris": 6996
+    },
+    {
+     "kind": "elephant",
+     "count": 15,
+     "visible": true,
+     "tris": 2160
+    },
+    {
+     "kind": "banner",
+     "count": 30,
+     "visible": true,
+     "tris": 1080
+    }
+   ]
+  },
+  {
+   "name": "desktop: the fight is where the hero is (the line a few metres ahead of him)",
+   "ok": true,
+   "detail": {
+    "line": -2,
+    "hero": -8
+   }
+  },
+  {
+   "name": "desktop: the armies add at most 7 draw calls",
+   "ok": true,
+   "detail": {
+    "with": {
+     "calls": 611,
+     "tris": 8730161
+    },
+    "without": {
+     "calls": 606,
+     "tris": 8621649
+    }
+   }
+  },
+  {
+   "name": "the test ran without a crash",
+   "ok": false,
+   "detail": "page.waitForFunction: Timeout 720000ms exceeded.\n    at Object.drawn (/home/runner/work/Develop-Game/Develop-Game/preview/test_missions_c.mjs:111:93)\n    at async file:///home/runner/work/Develop-Game/Develop-Game/preview/test_missions_c.mjs:169:72"
+  }
+ ],
+ "desktop": {
+  "with": {
+   "calls": 611,
+   "tris": 8730161
+  },
+  "without": {
+   "calls": 606,
+   "tris": 8621649
+  },
+  "instances": 841
+ }
+}
