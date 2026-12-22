@@ -240,7 +240,7 @@ export class Market {
   }
   runFrom(p, x, y) {
     const dx = p.x - x, dy = p.y - y, d = R.hyp(dx, dy) || 1, a0 = Math.atan2(dx / d, dy / d), out = [p.site.x + (p.x - p.site.x) * 1.7, p.site.y + (p.y - p.site.y) * 1.7];
-    for (const far of [19, 13, 8]) for (const da of Math.random() < 0.5 ? AWAY : BACK) { const q0 = [p.x + Math.sin(a0 + da) * far, p.y + Math.cos(a0 + da) * far], q1 = [out[0] + Math.sin(a0 + da) * far, out[1] + Math.cos(a0 + da) * far]; for (const path of [[q0], [out, q1]]) { const q = path[path.length - 1]; let ax = p.x, ay = p.y, ok = true; for (const s of path) { if (!this.clearWay(p, ax, ay, s[0], s[1], false)) { ok = false; break; } ax = s[0]; ay = s[1]; } if (ok && !this.crowdedAt(q[0], q[1], 0.7)) { if (!p.away && p.mode === 'post' || !p.trail) p.trail = []; p.trail.push([p.x, p.y]); for (const s of path.slice(0, -1)) p.trail.push(s); this.send(p, path.map((s) => [s[0], s[1]]), rnd(3.9, 4.8), 'flee'); return true; } } }
+    for (const far of [19, 13, 8]) for (const da of Math.random() < 0.5 ? AWAY : BACK) { const q0 = [p.x + Math.sin(a0 + da) * far, p.y + Math.cos(a0 + da) * far], q1 = [out[0] + Math.sin(a0 + da) * far, out[1] + Math.cos(a0 + da) * far]; for (const path of [[q0], [out, q1]]) { const q = path[path.length - 1]; let ax = p.x, ay = p.y, ok = true; for (const s of path) { if (!this.clearWay(p, ax, ay, s[0], s[1], false)) { ok = false; break; } ax = s[0]; ay = s[1]; } if (ok && !this.crowdedAt(q[0], q[1], 0.75) && !this.people.some((o) => o !== p && o.path && o.path.length && R.hyp(o.path[o.path.length - 1][0] - q[0], o.path[o.path.length - 1][1] - q[1]) < 0.75)) { if (!p.away && p.mode === 'post' || !p.trail) p.trail = []; p.trail.push([p.x, p.y]); for (const s of path.slice(0, -1)) p.trail.push(s); this.send(p, path.map((s) => [s[0], s[1]]), rnd(3.9, 4.8), 'flee'); return true; } } }
     return false;
   }
 
@@ -305,7 +305,7 @@ export class Market {
   }
   lod(o, x_, x, y, d, r, k) {
     // (in the picture: a little before he is in it, and out of the list only when he is well out of it)
-    const C = this.C; if (k < 0.42 && d > (x_.lod < 0 ? 78 : 82)) { o.seen = false; this.S.set(x_, -1); return; }      // (a full street on a phone: a person there is eight pixels high)
+    const C = this.C; if (this.phone && d > (x_.lod < 0 ? 86 : 90)) { o.seen = false; this.S.set(x_, -1); return; }      // (on a phone a person there is eight pixels high)
     _s.center.set(x - C.ox, C.state.pos.y + 0.8, C.oy - y); _s.radius = r + 0.9; if (!_f.intersectsSphere(_s)) { if (x_.lod < 0) { o.seen = false; return; } _s.radius = r + 4; if (!_f.intersectsSphere(_s)) { this.out.push(o); return; } }
     o.seen = true; let l = 0; for (let i = 0; i < 3; i++) if (d > LOD[i] * k * (x_.lod >= 0 && x_.lod <= i ? 1.07 : 0.95)) l = i + 1; if (this.step === 2 && l === 0) l = 1; this.S.set(x_, l);
   }
