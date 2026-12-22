@@ -197,8 +197,8 @@
       "id": "both_sides",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_npc", "id": "fan_1", "npc": "npc_x_fan_shouting", "model": "townsman_rough", "location": "loc_arena_gate" },
-        { "do": "spawn_npc", "id": "fan_2", "npc": "npc_x_fan_bald", "model": "townsman_rough", "location": "loc_arena_gate" },
+        { "do": "spawn_npc", "id": "fan_1", "npc": "npc_x_fan_shouting", "model": "townsman_rough", "location": "loc_arena_stands" },
+        { "do": "spawn_npc", "id": "fan_2", "npc": "npc_x_fan_bald", "model": "townsman_rough", "location": "loc_arena_boundary" },
         { "do": "set_npc_task", "id": "fan_1", "task": "fight_player" },
         { "do": "set_npc_task", "id": "fan_2", "task": "fight_player" },
         { "do": "play_dialogue", "conversation": "c_other_side" }
