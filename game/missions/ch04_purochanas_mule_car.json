@@ -235,6 +235,37 @@
           "amount": 5
         }
       ],
+      "next": "closed_mouths"
+    },
+    {
+      "id": "closed_mouths",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 20 },
+        { "do": "spawn_npc", "id": "thug_1", "npc": "npc_x_thug_knife", "model": "townsman_rough", "location": "loc_varanavata" },
+        { "do": "spawn_npc", "id": "thug_2", "npc": "npc_x_thug_club", "model": "townsman_rough", "location": "loc_varanavata" },
+        { "do": "set_npc_task", "id": "thug_1", "task": "fight_player" },
+        { "do": "set_npc_task", "id": "thug_2", "task": "fight_player" },
+        { "do": "play_dialogue", "conversation": "c_thugs" },
+        { "do": "start_timer", "timer": "thugs_fast", "seconds": 45 }
+      ],
+      "objectives": [
+        {
+          "id": "beat_thugs",
+          "type": "defeat",
+          "hud": { "key": "m.ch04p.o.thugs", "en": "Kanaka's men want you silent! Fight (2)", "hi": "कनक के आदमी तुम्हें चुप कराना चाहते हैं! लड़ो (2)" },
+          "target": "obj_thug",
+          "count": 2
+        },
+        {
+          "id": "keep_car",
+          "type": "survive",
+          "hud": { "key": "m.ch04p.o.car", "en": "Keep the mule car", "hi": "खच्चर-गाड़ी बचाओ" },
+          "target": "obj_mule_car",
+          "time_limit_s": 40
+        }
+      ],
+      "on_exit": [ { "do": "stop_timer", "timer": "thugs_fast" } ],
       "next": "home"
     },
     {
@@ -274,7 +305,7 @@
           "hud": {
             "key": "m.ch04_purochanas_mule_car.o.talk_vasanti",
             "en": "Vasanti is waiting at the stables.",
-            "hi": "वसंती अस्तबल पर प्रतीक्षा कर रही है।"
+            "hi": "वसंती अश्वशाला में प्रतीक्षा कर रही है।"
           },
           "params": {
             "conversation": "c_vasanti"
@@ -430,7 +461,7 @@
           "text": {
             "key": "d.ch04_purochanas_mule_car.c_road.4",
             "en": "And it takes a flame so well.",
-            "hi": "और आग भी कितनी अच्छी पकड़ता है।"
+            "hi": "और आग भी कितनी जल्दी पकड़ती है।"
           }
         },
         {
@@ -505,7 +536,7 @@
           "text": {
             "key": "d.ch04_purochanas_mule_car.c_vasanti.1",
             "en": "Bhanu! Gone six days and back with mules. Has Karna sold his horses?",
-            "hi": "भानु! छह दिन गायब, और खच्चरों के साथ लौटे। क्या कर्ण ने अपने घोड़े बेच दिए?"
+            "hi": "भानु! छह दिन ग़ायब, और खच्चरों के साथ लौटे। क्या कर्ण ने अपने घोड़े बेच दिए?"
           }
         },
         {
@@ -514,7 +545,7 @@
           "text": {
             "key": "d.ch04_purochanas_mule_car.c_vasanti.2",
             "en": "A job for Duryodhana's builder. Jars to Varanavata.",
-            "hi": "दुर्योधन के कारीगर का काम था। वारणावत तक घड़े।"
+            "hi": "दुर्योधन के निर्माता का काम था। वारणावत तक घड़े।"
           }
         },
         {
@@ -602,6 +633,26 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_thugs",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_thug_knife",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch04p.thugs.1",
+            "en": "Kanaka pays for closed mouths. This way is cheaper.",
+            "hi": "कनक बंद मुँह के दाम देता है। यह तरीका सस्ता है।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "angry",
+          "text": { "key": "d.ch04p.thugs.2", "en": "Five nishka, and a knife after. Fine builders.", "hi": "पाँच निष्क, फिर छुरा। वाह रे निर्माता।" }
+        }
+      ]
     }
   ],
   "medals": [
@@ -638,6 +689,14 @@
             "timer": "load_fast"
           }
         ]
+      }
+    },
+    {
+      "id": "quick_thugs",
+      "text": { "key": "m.ch04p.medal.thugs", "en": "Beat Kanaka's men in 45 seconds", "hi": "45 सेकंड में कनक के आदमियों को हराओ" },
+      "check": {
+        "type": "all",
+        "of": [ { "type": "objective_done", "objective": "beat_thugs" }, { "type": "not", "of": [ { "type": "timer_expired", "timer": "thugs_fast" } ] } ]
       }
     }
   ],

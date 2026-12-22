@@ -1,0 +1,26 @@
+{
+ "preview_run": "51016396781",
+ "tests": [
+  {
+   "name": "combat-desktop",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_ONLY": "desktop"
+   }
+  },
+  {
+   "name": "combat-phone",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_ONLY": "phone"
+   }
+  },
+  {
+   "name": "feel-fight",
+   "file": "test_feel.mjs",
+   "env": {
+    "FEEL_PARTS": "fight"
+   }
+  }
+ ]
+}
