@@ -509,7 +509,7 @@ export class Labels {
       const far = it.cls.includes('poi') ? (this.poiFar || 600) : 60;
       const show = this.visible && (!this.filter || this.filter(it)) && (this.poi !== false || !it.cls.includes('poi')) && v.z < 1 && v.z > -1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1 && dist < far;
       it.d.style.display = show ? 'block' : 'none';
-      if (show) it.d.style.left = `${(v.x * 0.5 + 0.5) * w}px`, it.d.style.top = `${(-v.y * 0.5 + 0.5) * h}px`;
+      if (show) it.d.style.left = `${(v.x * 0.5 + 0.5) * w}px`, it.d.style.top = `${(-v.y * 0.5 + 0.5) * h}px`, it.d._dist = dist;
     }
   }
 }

@@ -1,5 +1,8 @@
 // Rathayuga review preview: walk the built world tiles with a built character.
 // This is a viewer for the pipeline outputs, NOT the game (the game is made in Unity, docs/design/14-engine-plan.md).
+import { SolidProbe } from './game/solid_probe.js';
+import { Solid } from './game/solid.js';
+import { declutter } from './ui/label_declutter.js';
 import { crownLimit } from './game/player/mountcollide.js';
 import * as THREE from 'three';
 import { setSight, SIGHT } from './render/sightcut.js';
@@ -36,6 +39,8 @@ const BASE = 'assets/';
 const errors = [];
 // live: the world is drawn and the menus or play run (the start area is loaded); ready: everything is loaded
 const api = (window.__preview = { live: false, ready: false, errors, frames: 0, drawn: 0, perf });
+let solid = null;               // nobody inside anybody, a wall or a tree (game/solid.js); ?solid=0: off, as it was
+let solidProbe = null;          // the tests' overlap detector (game/solid_probe.js), made when a test asks for it
 mark('script');
 registerOffline(P, api);
 // (and what of the world is in: tiles, prop and animal models, the near trees)
@@ -341,6 +346,8 @@ async function boot() {
       floorAt, wallAhead, bumpInto, treeAt, freeSpot, solidsNear, ray, heightAtKm: (x, y) => world.heightAt(world.toLocal(x, y), false) });
     api.hero = ctl.testApi();
   }
+  solid = new Solid({ state, hero, world, game: () => game, ctl: () => ctl, npcs: () => npcs, floorAt, frame: () => api.frames });
+  solid.on = P.get('solid') !== '0'; api.solid = solid.testApi(); if (game) game.solid = solid;
   if (game) api.econ = attachEconomy(game, ctl).testApi();          // the purse and the market (src/game/economy.js)
   if (game && ctl) api.curio = attachCurio(game, ctl, { world, state }).testApi();     // star stones, animals that lead, high places (src/game/curio.js)
   if (game && ctl) api.mystery = attachMystery(game, ctl, { world, state, camera }).testApi();     // strange things, never explained (src/game/mystery.js)
@@ -507,7 +514,8 @@ function freeSpot(p, maxR = 60, room = 3) {
       const g = world.heightAt(q, false); if (g === null) continue;
       const top = world.heightAt(q, true);
       q.y = g;
-      if (top !== null && top - g < 0.25 && clearAround(q, room)) return q;
+      // (and free for a body at three heights, of trunks, props and people: game/solid.js; the hero himself is not in the way)
+      if (top !== null && top - g < 0.25 && clearAround(q, room) && (!solid || !solid.on || solid.clearAt(q, { r: Math.min(room, 0.6), self: state }))) return q;
     }
   }
   const q = p.clone(); q.y = world.heightAt(q, false) ?? 0; return q;
@@ -901,8 +909,10 @@ function frame(now) {
     updatePeople(dt);
     if (town) town.pose();
     if (ctl) ctl.update(dt, realDt);
+    if (solid) solid.step(dt);          // last: bodies out of each other, out of walls (game/solid.js)
   }
   if (!ui.update(dt) && !(game && game.cameraUpdate(dt))) updateCamera(dt);
+  if (solidProbe && solidProbe.on && !frozen && !(game && game.autopilot && game.autopilot.on)) solidProbe.sample(dt);   // the tests' overlap detector (game/solid_probe.js)
   audio.update();
   world.updateTrees(state.view === 'overview' ? camera.position : state.pos);
   world.cull(camera.position);
@@ -927,6 +937,7 @@ function frame(now) {
   ui.afterRender(renderer.domElement);
   labels.poi = state.view !== 'npc'; labels.poiFar = state.view === 'overview' ? 4000 : 600;
   labels.update(camera, innerWidth, innerHeight);
+  declutter(labels.el);           // no name on top of another (ui/label_declutter.js)
   updateHud(now);
   // the minimap ten times a second on the phone tier (it is a canvas the browser composites anew each time)
   if (!(looks.T.phone || looks.T.miniEvery) || now - miniT > (looks.T.miniEvery || 95)) { miniT = now; drawMinimap(); }
@@ -978,6 +989,8 @@ function placeKm(x, y, z, deg) {
 
 // ---------------------------------------------------------------- hooks for the automatic test (test_preview.mjs)
 Object.assign(api, {
+  // the overlap detector (test_solid.mjs): made when a test asks for it; with the autopilot it samples every logic step
+  solidProbe: () => { if (!solidProbe) { solidProbe = new SolidProbe({ state, hero, world, camera, game: () => game, ctl: () => ctl, npcs: () => npcs, town: () => town, solid: () => solid }); if (game) game.afterStep = (gdt) => { if (solidProbe.on && game.autopilot && game.autopilot.on) solidProbe.sample(gdt); }; } return solidProbe; },
   setView,
   // quality tier: setQuality('low' | 'medium' | 'high') returns the tier now in use; quality() what is on
   setQuality,
