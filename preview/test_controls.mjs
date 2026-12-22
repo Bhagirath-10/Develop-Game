@@ -436,8 +436,14 @@ async function run(name, opts) {
   await E(() => window.__preview.hero.goToThing('pot')); await frames(3);
   if (touch) await tapBtn('context'); else await key('KeyF');
   await until('a pot in the hand', (x) => x.held === 'pot', 30000);
+  // (what lies under the finger and whether the game takes any button: one run in GitHub's queue kept the pot, cause unknown)
+  const look = () => E(() => { const w = window.__preview, g = w.game && w.game._game, b = document.querySelector('#hero-ui .hc-btn[data-hc="second"]'), r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, u = document.elementFromPoint(x, y);
+    return { word: b.innerText, on: b.classList.contains('on'), under: u && (u.dataset.hc || u.closest('.hc-btn')?.dataset.hc || u.id || u.className), locked: !!(g && g.inputLocked && g.inputLocked()), choice: !!(g && g.choice), ui: w.ui.mode(), body: document.body.className, crouch: w.hero.state().crouch }; });
+  const seen = [await look()];
   if (touch) await tapBtn('second'); else await key('KeyG');
+  seen.push(await look());
   s = await until('dropped', (x) => !x.held, 30000);
+  if (s.held) console.log('  the pot stays in the hand:', JSON.stringify([...seen, await look()]));
   check('drop it (G / Drop)', !s.held && s.carryLog.some((l) => l.startsWith('dropped')), s.carryLog);
 
   // ---------------------------------------------------------------- 12. performance with the controls on, and the Controls page
