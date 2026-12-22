@@ -11,6 +11,7 @@ import { ArrowFlight, aimDirection, strawTarget, woodenBird, arrowMesh } from '.
 import { MissionWorld, STAND_Y } from './systems.js';
 import { Autopilot } from './autopilot.js';
 import { propLook, hideDriven } from './prop_looks.js';      // a mission's chariot or cart, not a box
+import { plainProp } from './prop_plain.js';                // every other thing: jars, logs, a pyre, cows
 import { Opening } from './opening.js';
 import { EndCards } from './endcards.js';
 import { Heat } from './player/heat.js';
@@ -377,8 +378,10 @@ class Game {
     } else if ((p.look = propLook(model, this.c.heroControls))) {
       p.look.position.copy(p.pos); p.look.rotation.y = Math.random() * Math.PI * 2; p.obj.add(p.look);       // a chariot or a cart (prop_looks.js)
     } else {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.4, 0.4), new THREE.MeshStandardMaterial({ color: 0x8a6a4a })); m.position.copy(p.pos).add(V(0, 0.2, 0)); p.obj.add(m);
-      this.sys.gap('props', model, 'no model in the preview: a box');
+      // the plain shape of what it is, not a brown box (prop_plain.js); put down before the hero, not under his feet
+      p.look = plainProp(model, this.c.heroControls); p.look.position.copy(p.pos); p.obj.add(p.look);
+      if (flat(p.pos).distanceTo(flat(this.heroF0())) < 1.4) p.look.position.copy(this.onGround(this.free(this.heroF0().addScaledVector(V(Math.sin(this.state.yaw), 0, Math.cos(this.state.yaw)), 1.9), 3, 0.4)));
+      this.sys.gap('props', model, 'no model in the preview: a plain shape');
     }
     this.root.add(p.obj); this.props.set(id, p);
     return id;
@@ -510,7 +513,7 @@ class Game {
       const loc = def && (def.trigger?.location ?? def.giver?.location); const l = loc && this.locs.get(loc);
       const place = l && l.name ? T(l.name) : '';
       hud.teaser({ head: `${hud.t('next_story')}${m.chapter ? ` · ${hud.t('chapter')} ${m.chapter}` : ''}`, title: this.text(m.title), line, letter: m.letter || def?.giver?.blip?.letter,
-        where: `${hud.t('next_go')} ${m.letter || ''}${place ? ' · ' + place : ''}` });
+        where: `${hud.t('next_go')} ${[m.letter, place].filter(Boolean).join(' · ')}` });       // (no letter: "Go to Field village", not "Go to  · Field village")
       audio.ui('objective');
     });
     cam.on('EventSpawned', (e) => {
@@ -520,7 +523,13 @@ class Game {
     cam.on('TimePassed', () => hud.toast(hud.t('time_passes'), 2));
     cam.on('ChapterStarted', (e) => {
       const ch = cam.data.chapters[e.chapter - 1]; if (!ch) return;
-      hud.chapterCard({ n: e.chapter, title: T(ch.title), parva: T(ch.parva), event: T(ch.event) });
+      // after the pass card, never over it: "The Forest Years" was written across "Mission complete" on a phone
+      const show = () => {
+        clearTimeout(this.chapT);
+        if (this.passResult || this.passShown || this.failInfo) { this.chapT = setTimeout(show, 300); return; }
+        hud.chapterCard({ n: e.chapter, title: T(ch.title), parva: T(ch.parva), event: T(ch.event) });
+      };
+      show();
     });
   }
   // per frame (cheap: the HUD writes only on a change): the wheel and the "Next" line
@@ -1188,11 +1197,11 @@ class Game {
     const tp = this.tales && (this.tales.promptText() ?? this.jobpost.promptText()); if (typeof tp === 'string') { hud.prompt('E', tp || null); return; }
     const drop = this.droppedNear(); if (drop) { hud.prompt('E', `${hud.t('pick')}: ${hud.item(drop.item)}`); return; }
     const n = this.nearestTalkable(); if (n) { hud.prompt('E', `${hud.t('talk')}: ${hud.name(n.npcId)}`); return; }
-    const tv = this.travelNow(); if (tv) { hud.prompt('E', `${hud.t('travel')}: ${this.text(tv.mission.title)} · ${tv.km.toFixed(1)} km`); return; }
+    const tv = this.travelNow(); if (tv) { hud.prompt('E', `${hud.t('travel')}: ${this.text(tv.mission.title)} · ${tv.km.toFixed(1)}\u00a0km`); return; }
     hud.prompt(null);
   }
   travelNow() {
-    if (!this.campaign || this.runner.busy || this.campaign.travelling || this.endingRunning) return null;
+    if (!this.campaign || this.runner.busy || this.campaign.travelling || this.endingRunning || (this.jobs && this.jobs.run)) return null;      // (not in the middle of a job: "Go there" stood under a running clock)
     this.tvT = (this.tvT || 0) + 1; if (this.tvT % 10 && this.tvCache !== undefined) return this.tvCache;     // a few times a second is enough
     this.tvCache = this.campaign.travelOffer(); return this.tvCache;
   }

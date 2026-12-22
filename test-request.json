@@ -1,0 +1,79 @@
+{
+ "preview_run": "50937060077",
+ "tests": [
+  {
+   "name": "pose",
+   "file": "test_pose.mjs",
+   "env": {}
+  },
+  {
+   "name": "jobs",
+   "file": "test_jobs.mjs",
+   "env": {}
+  },
+  {
+   "name": "profile",
+   "file": "test_profile.mjs",
+   "env": {}
+  },
+  {
+   "name": "medals",
+   "file": "test_medals.mjs",
+   "env": {}
+  },
+  {
+   "name": "mission",
+   "file": "test_mission.mjs",
+   "env": {}
+  },
+  {
+   "name": "campaign",
+   "file": "test_campaign.mjs",
+   "env": {}
+  },
+  {
+   "name": "realplay",
+   "file": "test_realplay.mjs",
+   "env": {}
+  },
+  {
+   "name": "hud",
+   "file": "test_hud.mjs",
+   "env": {}
+  },
+  {
+   "name": "text",
+   "file": "test_text.mjs",
+   "env": {}
+  },
+  {
+   "name": "approach",
+   "file": "test_approach.mjs",
+   "env": {}
+  },
+  {
+   "name": "talk",
+   "file": "test_talk.mjs",
+   "env": {}
+  },
+  {
+   "name": "encounters",
+   "file": "test_encounters.mjs",
+   "env": {}
+  },
+  {
+   "name": "controls-phone",
+   "file": "test_controls.mjs",
+   "env": {
+    "CONTROLS_ONLY": "phone"
+   }
+  },
+  {
+   "name": "controls-desktop",
+   "file": "test_controls.mjs",
+   "env": {
+    "CONTROLS_ONLY": "desktop"
+   }
+  }
+ ]
+}
