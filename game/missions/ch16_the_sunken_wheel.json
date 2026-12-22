@@ -65,7 +65,9 @@
     ],
     "keep_loadout_after": true
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "duel_ground",
   "stages": [
     {
@@ -182,6 +184,19 @@
           "params": {
             "deliver_to": "karna"
           }
+        },
+        {
+          "id": "second",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch16_the_sunken_wheel.o.second",
+            "en": "Optional: run in a second bundle.",
+            "hi": "वैकल्पिक: दूसरा गट्ठर भी पहुँचाओ।"
+          },
+          "target": "item_arrow_bundles_6",
+          "location": "loc_karna_arjuna_ground",
+          "count": 2,
+          "optional": true
         }
       ],
       "next": "crown"
@@ -424,7 +439,7 @@
           }
         }
       ],
-      "next": "camp"
+      "next": "the_looter"
     },
     {
       "id": "escort_k",
@@ -464,6 +479,70 @@
           "params": {
             "walk_pace": true
           }
+        }
+      ],
+      "next": "the_looter"
+    },
+    {
+      "id": "the_looter",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "obj_sword_looter",
+          "npc": "npc_x_pandava_looter",
+          "model": "soldier",
+          "location": "loc_field_kaurava_front"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "obj_sword_looter",
+          "task": "flee"
+        },
+        {
+          "do": "start_timer",
+          "timer": "t_the_looter",
+          "seconds": 60
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_the_looter"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "the_looter_catch",
+          "type": "follow",
+          "hud": {
+            "key": "m.ch16_the_sunken_wheel.o.the_looter_catch",
+            "en": "A looter grabbed Karna's sword. Get it back!",
+            "hi": "एक लुटेरा कर्ण की तलवार ले भागा। उसे वापस लाओ!"
+          },
+          "target": "npc_x_pandava_looter",
+          "params": {
+            "catch_m": 3,
+            "chase": true
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "the_looter_escaped_late",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_the_looter"
+          },
+          "reason": {
+            "key": "m.ch16_the_sunken_wheel.f.the_looter_escaped_late",
+            "en": "Karna's sword was lost.",
+            "hi": "कर्ण की तलवार खो गई।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "t_the_looter"
         }
       ],
       "next": "camp"
@@ -964,7 +1043,10 @@
               "do": "add_dharma",
               "amount": -10
             },
-            { "do": "unlock_mission", "mission": "side_act_prayaschitta" },
+            {
+              "do": "unlock_mission",
+              "mission": "side_act_prayaschitta"
+            },
             {
               "do": "show_hint",
               "text": {
@@ -990,6 +1072,21 @@
             "en": "Liar! He was the son of a suta, and my friend, and the best of all of them. Get out of my sight.",
             "hi": "झूठा! वे एक सूत के पुत्र थे, और मेरे मित्र, और उन सबमें सर्वश्रेष्ठ। मेरी आँखों से दूर हो जाओ।"
           }
+        }
+      ]
+    },
+    {
+      "id": "c_the_looter",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        {
+          "speaker": "npc_shalya",
+          "text": {
+            "en": "His sword, boy! Do not let them have it!",
+            "hi": "उसकी तलवार, लड़के! उन्हें मत लेने दो!"
+          },
+          "mood": "urgent"
         }
       ]
     }
@@ -1043,8 +1140,56 @@
           }
         ]
       }
+    },
+    {
+      "id": "two",
+      "text": {
+        "key": "m.ch16_the_sunken_wheel.medal.two",
+        "en": "Ran in two bundles",
+        "hi": "दो गट्ठर पहुँचाए"
+      },
+      "check": {
+        "type": "objective_done",
+        "objective": "second"
+      }
     }
   ],
+  "army": {
+    "own": {
+      "side": "kuru",
+      "at": "loc_field_kaurava_front",
+      "formation": "line",
+      "size": 656100,
+      "morale": 55,
+      "chariots": 20,
+      "horse": 20,
+      "elephants": 4,
+      "banners": 12
+    },
+    "foe": {
+      "side": "pandava",
+      "at": "loc_field_pandava_front",
+      "formation": "line",
+      "size": 874800,
+      "morale": 65,
+      "chariots": 20,
+      "horse": 20,
+      "elephants": 4,
+      "banners": 12
+    },
+    "gap_m": 260,
+    "stages": {
+      "duel_ground": {
+        "state": "hold",
+        "fall": 0.2
+      },
+      "crown": "hold",
+      "wheel": "hold",
+      "take_home": {
+        "state": "withdraw"
+      }
+    }
+  },
   "rewards": {
     "nishka": 15,
     "xp": 850,
@@ -1154,5 +1299,16 @@
       "kind": "design",
       "note": "Places: loc_karna_arjuna_ground = the open ground in the middle of the field where both armies drew back to watch the duel of day 17, south of poi kshetra_view; loc_sunken_wheel_ground = the spot inside that ground where Karna's wheel sank (a small story place for later visits); loc_field_middle = the middle of the field near poi kshetra_view; loc_field_kaurava_front = the Kaurava front before settlement kaurava_camp; loc_karna_tent and loc_kaurava_council_tent = tents in kaurava_camp. All region kurukshetra."
     }
-  ]
+  ],
+  "fail_tips": {
+    "the_looter_escaped_late": {
+      "en": "Jump down and run him down.",
+      "hi": "नीचे कूदो और उसे पकड़ो।"
+    },
+    "hurt_arjuna": {
+      "en": "Your fight is the wheel, not Arjuna.",
+      "hi": "तुम्हारा काम पहिया है, अर्जुन नहीं।"
+    }
+  },
+  "est_minutes": 12
 }

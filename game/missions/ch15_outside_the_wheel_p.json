@@ -35,7 +35,11 @@
   },
   "availability": {
     "requires": [
-      { "type": "flag", "flag": "ch15_a_draught_for_the_king.done", "equals": true },
+      {
+        "type": "flag",
+        "flag": "ch15_a_draught_for_the_king.done",
+        "equals": true
+      },
       {
         "type": "flag",
         "flag": "dharma.side",
@@ -67,7 +71,9 @@
     ],
     "keep_loadout_after": true
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "dawn",
   "stages": [
     {
@@ -321,6 +327,99 @@
           "conversation": "c_inside"
         }
       ],
+      "next": "pinned"
+    },
+    {
+      "id": "pinned",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_pinned_archer",
+          "model": "suta_wounded",
+          "location": "loc_chakravyuha_mouth"
+        },
+        {
+          "do": "start_timer",
+          "timer": "t_pinned",
+          "seconds": 150
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_pinned"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "pinned_reach",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch15_outside_the_wheel_p.o.pinned_reach",
+            "en": "Get to him, fast!",
+            "hi": "जल्दी उसके पास पहुँचो!"
+          },
+          "location": "loc_chakravyuha_mouth",
+          "radius_m": 4
+        }
+      ],
+      "fail": [
+        {
+          "id": "pinned_lost",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_pinned"
+          },
+          "reason": {
+            "key": "m.ch15_outside_the_wheel_p.f.pinned_lost",
+            "en": "The Sindhu shields closed over him.",
+            "hi": "सिंधु ढालों ने उसे घेर लिया।"
+          }
+        }
+      ],
+      "next": "pinned_out"
+    },
+    {
+      "id": "pinned_out",
+      "checkpoint": false,
+      "on_enter": [],
+      "objectives": [
+        {
+          "id": "pinned_carry",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch15_outside_the_wheel_p.o.pinned_carry",
+            "en": "An archer is pinned at the door. Pull him out.",
+            "hi": "एक धनुर्धर द्वार पर दबा है। उसे निकालो।"
+          },
+          "target": "obj_pinned_archer",
+          "location": "loc_field_middle",
+          "radius_m": 15,
+          "count": 1,
+          "params": {
+            "carry": true
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "pinned_lost",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_pinned"
+          },
+          "reason": {
+            "key": "m.ch15_outside_the_wheel_p.f.pinned_lost",
+            "en": "The Sindhu shields closed over him.",
+            "hi": "सिंधु ढालों ने उसे घेर लिया।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "t_pinned"
+        }
+      ],
       "next": "dusk"
     },
     {
@@ -540,7 +639,10 @@
             "type": "npc_hurt_by_player",
             "npc": "npc_x_sumitra"
           },
-          { "type": "npc_hurt_by_player", "npc": "npc_abhimanyu" }
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_abhimanyu"
+          }
         ]
       },
       "reason": {
@@ -858,7 +960,10 @@
               "counter": "fair_war_broken",
               "amount": 1
             },
-            { "do": "unlock_mission", "mission": "side_act_prayaschitta" },
+            {
+              "do": "unlock_mission",
+              "mission": "side_act_prayaschitta"
+            },
             {
               "do": "show_hint",
               "text": {
@@ -930,6 +1035,21 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_pinned",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        {
+          "speaker": "npc_o_kshema",
+          "text": {
+            "en": "One of ours is under the shields!",
+            "hi": "हमारा एक आदमी ढालों के नीचे है!"
+          },
+          "mood": "urgent"
+        }
+      ]
     }
   ],
   "medals": [
@@ -983,6 +1103,46 @@
       }
     }
   ],
+  "army": {
+    "own": {
+      "side": "pandava",
+      "at": "loc_field_pandava_front",
+      "formation": "line",
+      "size": 1093500,
+      "morale": 64,
+      "chariots": 22,
+      "horse": 30,
+      "elephants": 4,
+      "banners": 12
+    },
+    "foe": {
+      "side": "kuru",
+      "at": "loc_chakravyuha_mouth",
+      "formation": "chakra",
+      "size": 1530900,
+      "morale": 66,
+      "chariots": 26,
+      "horse": 30,
+      "elephants": 10,
+      "banners": 16
+    },
+    "stages": {
+      "dawn": "form",
+      "charge": "advance",
+      "the_wall": "clash",
+      "outside": {
+        "state": "hold",
+        "volleys": "hero"
+      },
+      "pinned": {
+        "state": "fall_back",
+        "volleys": "hero"
+      },
+      "dusk": "withdraw",
+      "carry_home": "withdraw",
+      "vow": "night"
+    }
+  },
   "rewards": {
     "nishka": 12,
     "xp": 700,
@@ -1085,5 +1245,16 @@
       "kind": "design",
       "note": "Places: loc_chakravyuha_mouth = the door of the wheel array on day 13, in the middle of the field just east of poi kshetra_view; loc_chakravyuha_inner = the inner ring of the array, a little further east; loc_field_middle = the middle of the field near poi kshetra_view; loc_pandava_council_tent = Yudhishthira's council tent in settlement pandava_camp; loc_pandava_camp = settlement pandava_camp. All in region kurukshetra."
     }
-  ]
+  ],
+  "fail_tips": {
+    "pinned_lost": {
+      "en": "Run in, lift, run out.",
+      "hi": "दौड़कर जाओ, उठाओ, निकलो।"
+    },
+    "deserted": {
+      "en": "Stay near your patti.",
+      "hi": "अपनी पत्ति के पास रहो।"
+    }
+  },
+  "est_minutes": 12
 }

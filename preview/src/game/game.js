@@ -9,6 +9,7 @@ import { Hud } from './hud.js';
 import { HI, NAMES, ORGS } from './text.js';
 import { ArrowFlight, aimDirection, strawTarget, woodenBird, arrowMesh } from './archery.js';
 import { MissionWorld, STAND_Y } from './systems.js';
+import { Army } from './army.js';            // whole armies on the field, few draw calls (army.js)
 import { Autopilot } from './autopilot.js';
 import { propLook, hideDriven } from './prop_looks.js';      // a mission's chariot or cart, not a box
 import { Opening } from './opening.js';
@@ -150,6 +151,7 @@ class Game {
     this.sys = new MissionWorld(this); this.simT = 0; hideDriven(this);
     await this.sys.init();
     this.heat = new Heat(this);          // the wanted level and the town watch (player/heat.js)
+    this.army = new Army(this);          // a mission's armies on the field (army.js)
     this.runner = new MissionRunner(hub, { [mission.id]: mission });
     // the page follows the mission that is started (its people, places and screens); this.def is that mission's file
     const start0 = this.runner.start.bind(this.runner);
@@ -1118,6 +1120,7 @@ class Game {
     this.updatePickups();
     this.updateArchery(gdt);
     this.sys.update(gdt, (this.simT += gdt));
+    this.army.tick(gdt);
     if (this.jobs) this.jobs.tick(gdt);
     this.heat.update(gdt);
     if (this.echoes) this.echoes.tick(gdt);
@@ -1418,6 +1421,7 @@ class Game {
     const g = this;
     return {
       heat: g.heat.testApi(),
+      army: () => g.army.testApi(),       // the armies on the field (army.js)
       card: missionCardTest(g),           // the start and fail cards (mission_card.js)
       state: () => {
         const r = g.runner, ctx = r.ctx;

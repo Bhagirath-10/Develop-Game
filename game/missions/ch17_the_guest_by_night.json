@@ -63,7 +63,9 @@
     ],
     "keep_loadout_after": false
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "lamps",
   "stages": [
     {
@@ -227,6 +229,60 @@
             "hi": "अतिथि की प्रतीक्षा करो।"
           },
           "warn_seconds": 15
+        }
+      ],
+      "next": "curtain"
+    },
+    {
+      "id": "curtain",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "obj_door_keeper",
+          "npc": "npc_x_queen_doorkeeper",
+          "model": "guard",
+          "location": "loc_palace_corridor_women"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "obj_door_keeper",
+          "task": "stand_guard"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "curtain_slip",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch17_the_guest_by_night.o.curtain_slip",
+            "en": "Reach the curtain without the doorkeeper seeing.",
+            "hi": "द्वारपाल की नज़र से बचकर पर्दे तक पहुँचो।"
+          },
+          "location": "loc_gandhari_quarters",
+          "radius_m": 8,
+          "params": {
+            "watchers": [
+              "obj_door_keeper"
+            ],
+            "detect_meter_s": 2.0,
+            "seen_flag": "ch17.curtain_seen"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "curtain_seen",
+          "when": {
+            "type": "flag",
+            "flag": "ch17.curtain_seen",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch17_the_guest_by_night.f.curtain_seen",
+            "en": "The doorkeeper sent you away.",
+            "hi": "द्वारपाल ने तुम्हें भेज दिया।"
+          }
         }
       ],
       "next": "the_door"
@@ -472,7 +528,10 @@
             "type": "npc_hurt_by_player",
             "npc": "npc_o_sharada"
           },
-          { "type": "npc_hurt_by_player", "npc": "npc_a_widow" }
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_a_widow"
+          }
         ]
       },
       "reason": {
@@ -963,5 +1022,16 @@
       "kind": "design",
       "note": "Narration lines are spoken by Ruru the singing suta (roster o_w_singing_suta), the bard who collects stories, as the sutas tell the story in the epic itself. He is a voice over the scene, not present in it."
     }
-  ]
+  ],
+  "fail_tips": {
+    "curtain_seen": {
+      "en": "Move while he trims the lamp.",
+      "hi": "जब वह दीया ठीक करे, तब चलो।"
+    },
+    "lost_guest": {
+      "en": "Stay close to Krishna.",
+      "hi": "कृष्ण के पास रहो।"
+    }
+  },
+  "est_minutes": 12
 }
