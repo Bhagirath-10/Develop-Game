@@ -6,10 +6,12 @@
 //   elephant  the warning (words in English and Hindi, 12 at most, nothing of the HUD covered), the charge, the blow,
 //             the way out
 //   vultures  over a dead animal or an old battlefield: on the ground, in circles above, their take-off
+//   land      eight places of the big land (src/land): who comes there, on what ground, how it looks
 //   kill      a killed peaceful animal costs Dharma, once, brings nothing, and falls on its side; arrows; fists do not kill
 //   off       off under a test driver, in a cutscene, in a room with others, in a mission with animals of its own
 //   spawn     nobody appears in the picture; the cap holds; memory is given back
 //   heap      (only when asked for) which functions leave garbage, and how much the whole page does
+//   cost      draws, triangles and ms of a far herd, a near one, the birds and all together, on the open land
 //   measure   draw calls, triangles and the main thread's time with and without them
 //   node preview/test_wild.mjs      (after: npm run build)     WILD_PARTS=herd,flee ...
 // Species whose model is not in the pack's manifest are lent one for the test: from WILD_DRAFTS (a folder of
@@ -25,7 +27,7 @@ const require = createRequire(import.meta.url);
 let playwright;
 try { playwright = require('playwright'); } catch { playwright = require('/opt/node-tools/node_modules/playwright'); }
 const HERE = path.dirname(fileURLToPath(import.meta.url)), OUT = path.join(HERE, 'out', 'wild'); fs.mkdirSync(OUT, { recursive: true });
-const PARTS = (process.env.WILD_PARTS || 'herd,flee,night,vultures,elephant,kill,off,spawn,measure').split(','), SLOW = process.env.CI ? 3 : 1, DRAFTS = process.env.WILD_DRAFTS || '', Q = process.env.WILD_Q || 'phone';
+const PARTS = (process.env.WILD_PARTS || 'herd,flee,night,vultures,land,elephant,kill,off,spawn,measure').split(','), SLOW = process.env.CI ? 3 : 1, DRAFTS = process.env.WILD_DRAFTS || '', Q = process.env.WILD_Q || 'phone';
 const report = { started: new Date().toISOString(), parts: PARTS, tier: Q, lent: {}, checks: [], errors: [], numbers: {} }; let failed = 0;
 const check = (what, ok, d) => { report.checks.push({ what, ok: !!ok, d }); if (!ok) failed++; console.log(`${ok ? 'PASS' : 'FAIL'} ${what}${d !== undefined ? ' ' + JSON.stringify(d).slice(0, 420) : ''}`); };
 const info = (what, d) => { report.numbers[what] = d; console.log(`INFO ${what} ${JSON.stringify(d).slice(0, 1500)}`); };
@@ -72,6 +74,9 @@ async function open(query = 'wild=1', W = 800) {
 const hudHits = () => { const t = document.querySelector('.g-toastline, .g-toast'), out = []; const r = t && t.getBoundingClientRect(); if (!r || r.width < 2) return { text: t ? t.textContent : null, out: ['no toast'] }; for (const s of ['#minimap', '.ui-pausebtn', '.g-objective', '.g-dharma', '.hc-btn', '.hc-wpn', '.hc-prompt', '.g-sub']) for (const e of document.querySelectorAll(s)) { if (!e.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) continue; const b = e.getBoundingClientRect(); if (b.width < 2) continue; if (Math.min(r.right, b.right) - Math.max(r.left, b.left) > 1 && Math.min(r.bottom, b.bottom) - Math.max(r.top, b.top) > 1) out.push(s); } if (r.left < 0 || r.right > innerWidth || r.top < 0) out.push('off screen'); return { text: t.textContent.trim(), out }; };
 const MEADOW = (process.env.WILD_AT || '9.35,10.45').split(',').map(Number);
 
+// places of the big land: [name, x, y (km), hour]
+const LANDS = [['sal_forest', 10.72, 13.08, 8], ['elephant_river', 6.39, 8.547, 12], ['farmland', 14.5, 3.658, 9], ['aravalli', 4.332, 2.968, 17], ['terai', 26.461, 16.468, 8], ['desert', -17.401, 11.942, 8], ['foothills', 11.928, 18.599, 8], ['grassland', 8.152, -7.663, 9]];
+
 const RUN = {
   async scout() {
     const P = await open(); for (const h of [6.5, 11, 17.5, 22]) info(`plans at ${h}`, await P.wild('plans', h));
@@ -116,6 +121,22 @@ const RUN = {
     await P.wild('still', true); await P.wild('clear'); const away = await P.E(() => { const W = window.__preview.wild._wild; W.tidy(20); W.tidy(20); return W.models.has('vulture'); }); await P.frames(5);
     await P.wild('blind', true); await P.wild('put', 'vultures', 6, 3, ['vulture', 'vulture', 'vulture']); await P.loaded(); await P.frames(12); s = await P.S(); check('their model is given back when nobody needs it, and comes again', !away && s.shown >= 1, { away, shown: s.shown, models: s.models }); await P.shot('vultures_again', false); await P.ctx.close();
   },
+  // the big land round the built tiles (src/land): herds come by themselves in its forests, by its rivers, in its hills and
+  // desert, stand on its ground as it is drawn and keep off its trees, villages and roads
+  async land() {
+    const P = await open(); if (!(await P.E(() => !!window.__preview.land))) { check('the land of src/land is there', false); return; } const kinds = {}; let badAll = [], feet = 0, ms = 0, seen = 0;
+    for (const [name, x, y, hour] of (process.env.WILD_LAND ? JSON.parse(process.env.WILD_LAND) : LANDS)) {
+      await P.wild('still', true); await P.wild('clear'); await P.hour(hour); await P.E(([a, b]) => window.__preview.land.ready(a, b), [x, y]); await P.go(x, y, 90); await P.frames(3); await P.E(([a, b]) => window.__preview.land.ready(a, b), [x, y]);
+      await P.E(() => { const W = window.__preview.wild._wild; W.msMax = 0; W.still = false; W.done.clear(); W.fresh(); }); await P.until((z) => z.herds.length && z.herds.every((H) => H.shown || H.asleep || H.d > 60), 25000); await P.frames(12);
+      const s = await P.S(), c = await P.wild('check'), w = await P.E(() => { const W = window.__preview.wild._wild, e = W.env.tile(W.hero.x, W.hero.z); return { land: W.landAt(W.hero.x, W.hero.z), biome: e && e.land ? e.land.spec.biomeAt(e.tile.x, e.tile.y) : 'tile', town: Math.round(W.env.home(W.hero.x, W.hero.z)), max: +W.msMax.toFixed(1), off: W.herds.filter((H) => W.env.town(H.cx, H.cz) < H.K.town * 0.8 || (H.K.road && W.env.road(H.cx, H.cz, H.K.road * 0.5))).map((H) => H.kind) }; });
+      for (const H of s.herds) kinds[H.kind] = (kinds[H.kind] || 0) + 1; seen += s.herds.length; badAll = badAll.concat(c.bad.map((b) => [name, ...b]), w.off.map((k) => [name, k, 'too near people or on a road'])); feet = Math.max(feet, c.feet); ms = Math.max(ms, w.max);
+      info(name, { ...w, herds: s.herds.map((H) => `${H.kind} ${H.n} ${H.d} m`), birds: s.flocks.map((F) => `${F.kind} ${F.how}`) });
+      // the picture: he looks at the nearest herd from 14 m
+      await P.wild('blind', true); await P.wild('still', true); const H = s.herds.slice().sort((a, b) => a.d - b.d)[0]; if (H) { const to = await P.E((k) => { const W = window.__preview.wild._wild, h = W.herds.find((q) => q.kind === k); if (!h) return null; for (let i = 0; i < 24; i++) { const a = i * 0.26, px = h.cx + Math.sin(a) * 15, pz = h.cz + Math.cos(a) * 15; let clear = W.env.free(px, pz, 0.6); for (let q = 3; q < 14 && clear; q += 2) if (!W.env.free(px - Math.sin(a) * q, pz - Math.cos(a) * q, 0.4)) clear = false; if (clear) return [px / 1000, -pz / 1000, (Math.atan2(h.cx - px, -(h.cz - pz)) * 180) / Math.PI]; } return null; }, H.kind); if (to) { await P.go(to[0], to[1], to[2]); await P.frames(10); } }
+      await P.shot('land_' + name, false); await P.wild('blind', false);
+    }
+    info('kinds that came', kinds); check('herds come by themselves in most places of the land', seen >= (process.env.WILD_LAND ? 1 : 7), seen); check('several kinds, by the land', Object.keys(kinds).length >= (process.env.WILD_LAND ? 1 : 4), kinds); check('none in a tree, a house or deep water, off villages and roads; feet on the ground (0.12 m)', !badAll.length && feet < 0.12, { bad: badAll.slice(0, 6), feet }); info('longest moment of ours, ms', ms); await P.ctx.close();
+  },
   async elephant() {
     const P = await open(); await P.hour(10); await P.wild('still', true); await P.go(...MEADOW, 90); await P.wild('blind', true); await P.wild('clear'); await P.wild('put', 'elephants', 19, 3, ['elephant', 'elephant_young', 'elephant']); await P.loaded(); await P.frames(15); await P.shot('elephants');
     await P.wild('blind', false); const hp0 = await P.E(() => window.__preview.game._game.sys.heroHp); let s = await P.until((x) => x.log.includes('elephants: warn'), 30000); check('near: the warning', !!s && s.toast === 'warn', s && s.log.slice(-2)); await P.frames(4); const t = await P.E(hudHits); check('the warning is on the screen, 12 words at most, over nothing', t.text && t.text.split(/\s+/).length <= 12 && !t.out.length, t); await P.shot('elephant_warn');
@@ -153,6 +174,22 @@ const RUN = {
     const made = await P.E(() => window.__preview.wild._wild.seenMade); info('herds that came by themselves', { made: made.map((m) => `${m.k} ${m.d} m`), kinds: [...seen], flocks: (await P.S()).flocks }); check('herds come by themselves, each made once', made.length >= 4 && made.length <= 16, made.length); check('nobody appears where he looks', !made.some((m) => m.bad), made.filter((m) => m.bad)); check(`never more than ${L.max} awake, ${L.herds} herds`, cap <= L.max && herds <= L.herds, { cap, herds }); check('all of them on good ground, feet on it', !bad.length && feet < 0.15, { bad: bad.slice(0, 4), feet });
     // memory
     const m0 = await P.wild('memory'); await P.wild('on', false); await P.frames(3); await P.E(() => { const W = window.__preview.wild._wild; for (const K of W.models.values()) K.idle = 99; W.tidy(1); }); await P.frames(3); const m1 = await P.wild('memory'), s = await P.S(); check('off: the models are given back', !s.models.length && m1.textures < m0.textures && m1.geometries < m0.geometries, { m0, m1 }); await P.ctx.close();
+  },
+  // what each thing costs in one picture of the open land (the grassland of src/land; its tier: WILD_Q)
+  async cost() {
+    const P = await open(), at = JSON.parse(process.env.WILD_COST || '[8.152,-7.663]'); await P.hour(9); await P.wild('still', true); await P.wild('clear'); await P.go(at[0], at[1], 90); await P.E(([a, b]) => window.__preview.land && window.__preview.land.ready(a, b), at); await P.wild('blind', true); await P.frames(40);
+    const COWS = ['cow', 'cow', 'calf', 'cow', 'bullock', 'calf', 'cow', 'cow'], DEER = ['chital', 'chital_doe', 'chital_doe', 'chital_doe', 'chital_doe', 'chital'];
+    const cases = { 'without': [], 'far herd of 8 cattle, 60 m': [['put', 'cattle', 60, 0, COWS]], 'far: 8 cattle and 6 deer': [['put', 'cattle', 60, 0, COWS], ['put', 'deer', 55, 22, DEER]], 'near herd of 8 cattle, 9 m': [['put', 'cattle', 9, 0, COWS]], 'near herd of 6 deer, 9 m': [['put', 'deer', 9, 0, DEER]], 'two flocks of birds': [['birds', 'egret', 'ground', 14, 6], ['birds', 'myna', 'ground', 18, -8]], 'all: near cattle, far deer, birds': [['put', 'cattle', 9, 0, COWS], ['put', 'deer', 55, 12, DEER], ['birds', 'egret', 'ground', 14, 6], ['birds', 'myna', 'ground', 18, -8]] };
+    const out = {}; for (const [name, list] of Object.entries(cases)) {
+      await P.wild('clear'); for (const c of list) await P.wild(...c); if (list.some((c) => c[0] === 'put')) await P.loaded(); await P.frames(14);
+      // the same picture with our things drawn and not drawn, turn about, so nothing else that moves is counted
+      const see = async (on) => { await P.E((on) => { window.__preview.wild._wild.group.visible = on; }, on); await P.frames(4); const t = Date.now(); await P.frames(8); const f = (Date.now() - t) / 8; return { ...(await P.E(() => { const x = window.__preview.quality(); return { calls: x.calls, tris: x.triangles }; })), f }; };
+      const A = [], B = []; for (let i = 0; i < 5; i++) { B.push(await see(false)); A.push(await see(true)); } const m = (L, k) => L.map((x) => x[k]).sort((x, y) => x - y)[2];
+      const ours = await P.E(() => { const W = window.__preview.wild._wild, a = []; for (let i = 0; i < 300; i++) { const t = performance.now(); W.update(1 / 30); a.push(performance.now() - t); } a.sort((x, y) => x - y); return +(a.reduce((x, y) => x + y, 0) / 300).toFixed(3); });
+      out[name] = { calls: m(A, 'calls'), triangles: m(A, 'tris'), more_calls: m(A, 'calls') - m(B, 'calls'), more_triangles: m(A, 'tris') - m(B, 'tris'), ours_ms: ours, frame_ms_here: Math.round(m(A, 'f')), frame_ms_here_without: Math.round(m(B, 'f')) }; info(name, { ...out[name], drawn: (await P.S()).models.filter((x) => x.now.some((n) => n)).map((x) => [x.id, x.now]) }); await P.shot('cost_' + Object.keys(out).length, false);
+    }
+    const d = (k) => out[k].more_calls, full = 'all: near cattle, far deer, birds'; check('a far herd is one draw, also two herds of five kinds', d('far herd of 8 cattle, 60 m') === 1 && d('far: 8 cattle and 6 deer') === 1, [d('far herd of 8 cattle, 60 m'), d('far: 8 cattle and 6 deer')]); check('all birds are one draw', d('two flocks of birds') === 1, d('two flocks of birds'));
+    check('the fullest picture: at most 10 draws and 30 000 triangles more', d(full) <= 10 && out[full].more_triangles <= 30000, { calls: d(full), triangles: out[full].more_triangles }); await P.ctx.close();
   },
   async heap() {
     const P = await open(); await P.hour(9); await P.wild('still', true); await P.go(...MEADOW, 90); await P.wild('blind', true); await P.wild('clear'); await P.wild('put', 'cattle', 18, -8, ['cow', 'cow', 'calf', 'bullock', 'cow']); await P.wild('put', 'deer', 35, 12, ['chital', 'chital_doe', 'chital_doe', 'chital_doe']); await P.wild('put', 'horses', 50, 0, ['horse', 'horse', 'horse']); await P.wild('birds', 'egret', 'ground', 12, 5); await P.loaded(); await P.frames(8);

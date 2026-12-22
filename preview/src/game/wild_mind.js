@@ -8,6 +8,8 @@
 //   open(x, z)       good ground for grazing (not a road, a yard, a field of crops, a street)
 //   town(x, z)       metres to the nearest house (1e9: none near)
 //   fire(x, z)       metres to the nearest fire
+//   home(x, z)       metres to the nearest village, town or camp of the whole land (may be missing)
+//   road(x, z, r)    is there a road within r? (may be missing)
 //   water(x, z, r)   is there water within r?      cover(x, z, r)   the number of trees within r
 // Nothing here makes garbage while it runs: herds and their members are made once, points are written into fields.
 
@@ -60,36 +62,37 @@ export function activity(pattern, hour) {
 // mix: [species, share, at most]; lead: the one that must be there and leads; n: how many; space: m between two;
 // notice / flee: how far off they look up / run, by how the hero comes (sneak, walk, run, gallop); safe: they stop this
 // far off; town, fire: they keep this far from houses and fires; where: how likely by the land (`other`: any biome not
-// named); water, cover: needs water or trees near
+// named); water, cover: needs water or trees near; home: people's own animals, at most this far from a village or camp;
+// road: this far off the roads; high: not on ground above this (m)
 export const HERDS = {
   cattle: {
     lead: 'cow', mix: [['cow', 6, 9], ['calf', 2, 3], ['bullock', 1.4, 2]], n: [5, 8], space: 3.4, temper: 'tame', hours: 'domestic',
-    notice: [5, 9, 14, 30], flee: [0, 0, 4, 11], noise: 30, safe: 26, town: 55, fire: 8, where: { farmland: 5, forest: 0.6, grassland: 4, scrub: 2, battlefield: 0, other: 2 },
+    notice: [5, 9, 14, 30], flee: [0, 0, 4, 11], noise: 30, safe: 26, town: 55, fire: 8, home: 1700, road: 9, high: 700, where: { farmland: 5, forest: 0.6, grassland: 4, scrub: 2, battlefield: 0, other: 2 },
   },
   goats: {
     lead: 'goat', mix: [['goat', 1, 12]], n: [5, 9], space: 2, temper: 'tame', hours: 'domestic',
-    notice: [6, 10, 16, 32], flee: [0, 1.8, 7, 16], noise: 40, safe: 30, town: 50, fire: 8, where: { farmland: 3, forest: 0.8, grassland: 3, scrub: 5, battlefield: 0, other: 2 },
+    notice: [6, 10, 16, 32], flee: [0, 1.8, 7, 16], noise: 40, safe: 30, town: 50, fire: 8, home: 1300, road: 9, high: 1500, where: { farmland: 3, forest: 0.8, grassland: 3, scrub: 5, battlefield: 0, other: 2 },
   },
   horses: {
     lead: 'horse', mix: [['horse', 1, 6]], n: [3, 5], space: 4, temper: 'shy', hours: 'domestic',
-    notice: [10, 22, 34, 50], flee: [2, 6, 13, 24], noise: 50, safe: 70, town: 90, fire: 20, where: { farmland: 1, forest: 0.2, grassland: 2.5, scrub: 1, battlefield: 0, other: 0.6 },
+    notice: [10, 22, 34, 50], flee: [2, 6, 13, 24], noise: 50, safe: 70, town: 90, fire: 20, road: 15, high: 900, where: { farmland: 1, forest: 0.2, grassland: 2.5, scrub: 1, battlefield: 0, other: 0.6 },
   },
   donkeys: {
     lead: 'donkey', mix: [['donkey', 1, 7]], n: [3, 6], space: 3, temper: 'shy', hours: 'day',
-    notice: [10, 24, 36, 55], flee: [3, 9, 18, 30], noise: 50, safe: 70, town: 120, fire: 20, where: { farmland: 0.8, forest: 0.4, grassland: 3, scrub: 4, battlefield: 1, other: 1 },
+    notice: [10, 24, 36, 55], flee: [3, 9, 18, 30], noise: 50, safe: 70, town: 120, fire: 20, road: 25, high: 900, where: { farmland: 0.8, forest: 0.4, grassland: 3, scrub: 4, battlefield: 1, other: 1 },
   },
   deer: {
     lead: 'chital', mix: [['chital_doe', 4, 9], ['chital', 0.6, 2]], n: [5, 9], space: 2.8, temper: 'shy', hours: 'dawn_dusk', cover: 3,
-    notice: [14, 34, 48, 75], flee: [5, 18, 28, 46], noise: 70, safe: 95, town: 110, fire: 35, where: { farmland: 2.6, forest: 7, grassland: 3, scrub: 2, battlefield: 1, other: 2 },
+    notice: [14, 34, 48, 75], flee: [5, 18, 28, 46], noise: 70, safe: 95, town: 110, fire: 35, road: 40, high: 1200, where: { farmland: 2.6, forest: 7, grassland: 3, scrub: 2, battlefield: 1, other: 2 },
   },
   elephants: {
-    lead: 'elephant', mix: [['elephant', 2, 3], ['elephant_young', 1, 2]], n: [2, 4], space: 7, temper: 'danger', hours: 'day', water: 55,
-    notice: [26, 34, 42, 50], flee: [0, 0, 0, 0], noise: 0, safe: 60, town: 220, fire: 50, where: { farmland: 1.6, forest: 3, grassland: 1.5, scrub: 0.4, battlefield: 0, other: 0.6 },
+    lead: 'elephant', mix: [['elephant', 2, 3], ['elephant_young', 1, 2]], n: [2, 4], space: 7, temper: 'danger', hours: 'day', water: 130,
+    notice: [26, 34, 42, 50], flee: [0, 0, 0, 0], noise: 0, safe: 60, town: 220, fire: 50, road: 60, high: 900, where: { farmland: 1.6, forest: 4.5, grassland: 3, scrub: 0.6, battlefield: 0, other: 0.6 },
   },
   jackals: {
     few: 0.4,          // (the only ones of the night: not in every place)
     lead: 'jackal', mix: [['jackal', 1, 4]], n: [2, 3], space: 3, temper: 'skulk', hours: 'night',
-    notice: [14, 30, 42, 60], flee: [6, 11, 20, 34], noise: 45, safe: 45, town: 90, fire: 26, where: { farmland: 3, forest: 2.5, grassland: 3, scrub: 3, battlefield: 7, other: 3 },
+    notice: [14, 30, 42, 60], flee: [6, 11, 20, 34], noise: 45, safe: 45, town: 90, fire: 26, road: 20, high: 1500, where: { farmland: 3, forest: 2.5, grassland: 3, scrub: 3, battlefield: 7, other: 3 },
   },
   vultures: {
     lead: 'vulture', mix: [['vulture', 1, 6]], n: [3, 5], space: 1.8, temper: 'bird', hours: 'day',
@@ -106,9 +109,9 @@ export const HERD_IDS = Object.keys(HERDS);
 export function landOf(biome) {
   const b = String(biome || '');
   if (/battle/.test(b)) return 'battlefield';
-  if (/forest|foothill/.test(b)) return 'forest';
+  if (/forest|foothill|himal/.test(b)) return 'forest';
   if (/grass|terai/.test(b)) return 'grassland';
-  if (/scrub|ravine|thar|rocky|upland/.test(b)) return 'scrub';
+  if (/scrub|ravine|thar|desert|rocky|upland|vindhya/.test(b)) return 'scrub';
   if (/farm|city|river/.test(b)) return 'farmland';
   return 'other';
 }
@@ -145,6 +148,9 @@ export function fits(id, x, z, env) {
   const h = env.h(x, z); if (!(h === h)) return 'no_land';
   if (env.town(x, z) < K.town) return 'town';
   if (env.fire(x, z) < K.fire * 1.6) return 'fire';
+  if (K.high && h > K.high) return 'high';
+  if (K.home && env.home && env.home(x, z) > K.home) return 'far';
+  if (K.road && env.road && env.road(x, z, K.road)) return 'road';
   if (K.water && !env.water(x, z, K.water)) return 'dry';
   if (K.cover && env.cover(x, z, 70) < K.cover) return 'bare';
   let ok = 0; const R = K.space * 2.2;

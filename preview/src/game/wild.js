@@ -18,13 +18,16 @@ import { audio } from '../audio/audio.js';
 import { RQ } from '../render/quality.js';
 import { content } from '../ui/content.js';
 import { STREET_ANIMALS } from '../life.js';
+import { gridHeight } from '../land/build.js';
+
 import { ShaderWarmer } from '../render/warmup.js';
 import { SPECIES, HERDS, FLOCKS, CLIPS, CELL, Herd, Flock, activity, cellPlan, fits, gaits, gaitAt, hash, landOf, musterOf, partOfDay, rng, wrap } from './wild_mind.js';
-import { SkinHerd, Blobs, Birds } from './wild_draw.js';
+import { SkinHerd, Blobs, Birds, Bones, Far } from './wild_draw.js';
 import { installWild, ww } from './wild_words.js';
 import { WATER_Y } from './player/moves.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+const KINDS = Object.keys(SPECIES);          // (each kind's place in the table of the far draw)
 const REACH = 14;          // herds are made up to this far past the distance they are drawn at, and given up for a nearer one beyond it
 const TAU = Math.PI * 2, clamp = THREE.MathUtils.clamp;
 const _p = V(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _s = V(1, 1, 1), _m = new THREE.Matrix4(), _b = new THREE.Matrix4(), _e = new THREE.Euler(0, 0, 0, 'YXZ'), _v = V(), _w = V();
@@ -41,26 +44,66 @@ const LIMITS = {
 // a mission that brings animals of its own, a hunt or a burning forest: ours keep out of it
 const OWN_SCENE = /elephant|cattle|\bcows?\b|\bherds?\b|deer|chital|\bboar|\bhunt|jackal|vulture|khandava|forest_fire|burning/i;
 const PROP_R = { cart_solid: 1.4, cart_spoked: 1.4, straw_heap: 1.5, well: 1.3, fodder_trough: 0.8, water_trough: 0.9, tree_platform: 1.9, shrine: 1.1, fence_wattle: 1.2, fence_rail: 1.2, hearth: 0.6, charpai: 1, cloth_line: 1.3, dung_wall: 1, hitching_rail: 1.2, firewood_stack: 0.8, chicken_coop: 0.6, archery_target: 0.7 };
+// a trunk's half width at scale 1, by the land's kinds of trees (src/land/flora.js TRUNK_R)
+const TRUNK = [0.45, 0.5, 0.4, 0.3, 0.9, 0.3, 0.32];          // (4: a bush, wide at the foot)
 const HOME = /^(charpai|hearth|water_pot|pot_|mortar|chicken_coop|stall_|storage_jar|grain_|cloth_line|shrine)/;
 const FIRE = /^(hearth|fire_|lamp_|pyre|torch)/;
 const UP = { horse: 1.15, cow: 0.95, bullock: 1, donkey: 0.8, chital: 0.65, chital_doe: 0.6, elephant: 1.6, elephant_young: 0.95, calf: 0.6, goat: 0.42, jackal: 0.33, vulture: 0.35, crow: 0.15 };      // the middle of the body over the ground
 
 // ================================================================ what the animals know of the land (absolute metres: x
-// east, z south; the floating origin does not move them)
+// east, z south; the floating origin does not move them).  Two sources: the built tiles (their meshes, asked by rays and
+// kept in a window of points), and round them the land of src/land (its ground as it is drawn, its trunks, houses, walls,
+// pens, fires, fields and roads from its plan).  A square of the land is given out like a tile: { land, tile, c, trees }.
 const NB = 8, NS = 1 << NB, NM = NS - 1;          // a window of 256 x 256 one-metre points that rolls with the herds
 class Sense {
   constructor(world) {
     this.w = world; this.key = new Int32Array(NS * NS * 2).fill(2 ** 31 - 1); this.H = new Float32Array(NS * NS); this.F = new Uint8Array(NS * NS);
-    this.ray = new THREE.Raycaster(); this.ray.firstHitOnly = true; this.o = V(); this.hits = []; this.tiles = new Map(); this.far = new Map(); this.rays = 0;
+    this.ray = new THREE.Raycaster(); this.ray.firstHitOnly = true; this.o = V(); this.hits = []; this.tiles = new Map(); this.far = new Map(); this.rays = 0; this.lands = new Map(); this.homes = new Map(); this.gen = 1; this.tileKey = 0; this.look = {};
   }
   ox() { return this.w.origin.x * 1000; }
   oz() { return -this.w.origin.y * 1000; }
-  tile(x, z) { const e = this.last; const xk = x / 1000, yk = -z / 1000; if (e && xk >= e.tile.x && xk < e.tile.x + 1 && yk >= e.tile.y && yk < e.tile.y + 1 && this.w.tiles.get(e.tile.id) === e) return e; return (this.last = this.w.tileAt(xk, yk)); }
+  tile(x, z) {
+    const e = this.last, xk = x / 1000, yk = -z / 1000;
+    if (e && xk >= e.tile.x && xk < e.tile.x + 1 && yk >= e.tile.y && yk < e.tile.y + 1 && (e.land ? e.gen === this.gen : this.w.tiles.get(e.tile.id) === e)) return e;
+    return (this.last = this.w.tileAt(xk, yk) || this.square(Math.floor(xk), Math.floor(yk)));
+  }
+  // a square of the land round the tiles, once its ground and trees are in
+  square(i, j) {
+    const L = this.w.land; if (!L) return null; const id = i * 4096 + j; let e = this.lands.get(id);
+    if (e && e.gen === this.gen) return e;
+    const key = `${i},${j}`, c = L.terrain.chunks.get(key), f = L.flora.chunks.get(key); if (!c || !c.data || !f) return null;
+    const cell = L.fn.cell(i + 0.5, j + 0.5), S = []; if (cell) for (const it of cell.sett) if (it.s) S.push(it.s);
+    e = { land: L, gen: this.gen, tile: { id: 'land' + key, x: i, y: j }, c, trees: f.list, sett: S, roads: cell ? cell.road : [] }; this.lands.set(id, e); return e;
+  }
+  // tiles that came in or went, squares of the land made or let go: what is known of the ground is asked again
+  changed() {
+    let n = this.w.tiles.size; for (const e of this.w.tiles.values()) n = (n * 31 + e.tile.x * 64 + e.tile.y) | 0;
+    if (n !== this.tileKey) { this.tileKey = n; this.gen++; this.lands.clear(); this.forget(); return true; }
+    const L = this.w.land; if (L) for (const [id, e] of this.lands) { const k = `${e.tile.x},${e.tile.y}`, f = L.flora.chunks.get(k); if (L.terrain.chunks.get(k) !== e.c || !f || f.list !== e.trees) { this.lands.delete(id); this.tiles.delete(e.tile.id); this.gen++; this.lands.clear(); this.forget(); return true; } }
+    return false;
+  }
+  // the land's ground as it is drawn there (its own heightKm answers for the finest squares only)
+  landH(e, x, z) { const xk = x / 1000, yk = -z / 1000; return e.c.data ? gridHeight(e.c.data, xk, yk) : e.land.fn.height(xk, yk); }
+  // a house, a wall, a pen or a tent of the land's places on this point?
+  solid(e, x, z) {
+    const xk = x / 1000, yk = -z / 1000;
+    for (const s of e.sett) {
+      const dx = (xk - s.x) * 1000, dy = (yk - s.y) * 1000, reach = s.size * 500 + 110; if (Math.abs(dx) > reach || Math.abs(dy) > reach) continue;
+      for (const b of e.land.towns.lay(s).solids) {
+        const qx = dx - b.x, qy = dy - b.y;
+        if (b.ring) { if (Math.abs(Math.hypot(qx, qy) - b.ring) < 0.7) return true; continue; }
+        const r = b.hw + b.hd + 1; if (Math.abs(qx) > r || Math.abs(qy) > r) continue;
+        const c = Math.cos(b.rot), n = Math.sin(b.rot); if (Math.abs(qx * c + qy * n) < b.hw + 0.5 && Math.abs(-qx * n + qy * c) < b.hd + 0.5) return true;
+      }
+    }
+    return false;
+  }
   one(obj, far) { this.hits.length = 0; this.rays++; this.ray.far = far; this.ray.intersectObject(obj, false, this.hits); return this.hits.length ? this.hits[0] : null; }
   // the point ix, iz: its height, and whether something solid stands there (a wall, a house, a high step)
   node(ix, iz) {
     const k = ((iz & NM) << NB) | (ix & NM); if (this.key[k * 2] === ix && this.key[k * 2 + 1] === iz) return k;
     const e = this.tile(ix, iz); if (!e) return -1;
+    if (e.land) { const h = this.landH(e, ix, iz); this.key[k * 2] = ix; this.key[k * 2 + 1] = iz; this.H[k] = h; this.F[k] = (this.solid(e, ix, iz) ? 1 : 0) | (h < WATER_Y - 0.3 ? 2 : 0); return k; }
     this.o.set(ix - this.ox(), 400, iz - this.oz()); this.ray.set(this.o, DOWN); const g = this.one(e.ground, 600); if (!g) return -1;
     const h = g.point.y; let f = 0;
     if (e.collider) {
@@ -74,6 +117,7 @@ class Sense {
     this.key[k * 2] = ix; this.key[k * 2 + 1] = iz; this.H[k] = h; this.F[k] = f; return k;
   }
   h(x, z) {
+    const e = this.tile(x, z); if (e && e.land) return this.landH(e, x, z);
     const i = Math.floor(x), j = Math.floor(z), u = x - i, v = z - j, a = this.node(i, j), b = this.node(i + 1, j), c = this.node(i, j + 1), d = this.node(i + 1, j + 1); if (a < 0 || b < 0 || c < 0 || d < 0) return NaN;
     return (this.H[a] * (1 - u) + this.H[b] * u) * (1 - v) + (this.H[c] * (1 - u) + this.H[d] * u) * v;
   }
@@ -85,9 +129,10 @@ class Sense {
   }
   // trunks, huts, wells, carts, fences: circles in 8 m squares, made once a tile (again when its things change)
   place(e) {
-    const P = e.place || {}, n = (P.trees || []).length * 7 + (P.life || []).length * 3 + (P.dressSolids || []).length; let T = this.tiles.get(e.tile.id); if (T && T.e === e && T.n === n) return T;
+    const P = e.place || {}, n = e.land ? e.trees.length : (P.trees || []).length * 7 + (P.life || []).length * 3 + (P.dressSolids || []).length; let T = this.tiles.get(e.tile.id); if (T && T.e === e && T.n === n) return T;
     T = { e, n, cells: new Map(), homes: [], fires: [], trees: [], fields: [] }; this.tiles.set(e.tile.id, T); this.far.clear();
     const X = e.tile.x * 1000, Z = -e.tile.y * 1000;
+    if (e.land) return this.landPlace(e, T, X, Z);
     const put = (lx, ly, r) => { const x = X + lx, z = Z - ly; for (let j = Math.floor((z - r) / 8); j <= Math.floor((z + r) / 8); j++) for (let i = Math.floor((x - r) / 8); i <= Math.floor((x + r) / 8); i++) { const k = i * 65536 + j; let a = T.cells.get(k); if (!a) T.cells.set(k, (a = [])); a.push(x, z, r); } };
     for (const t of P.trees || []) { put(t.pos[0], t.pos[1], 0.3 + 0.25 * (t.size || 1)); T.trees.push(X + t.pos[0], Z - t.pos[1]); }
     for (const s of P.dressSolids || []) { put(s.x, s.y, s.r); T.homes.push(X + s.x, Z - s.y); }
@@ -99,13 +144,25 @@ class Sense {
     for (const f of P.fields || []) if (f.pos && f.size) T.fields.push([X + f.pos[0], Z - f.pos[1], f.size[0] / 2 + 1, f.size[1] / 2 + 1, f.rot || 0]);
     return T;
   }
+  // the trunks of a square of the land ([x, height, z, scale, turn, kind] each, src/land/build.js buildTrees)
+  landPlace(e, T, X, Z) {
+    const A = e.trees; T.n = A.length;
+    for (let q = 0; q < A.length; q += 6) {
+      const x = X + A[q], z = Z + A[q + 2], r = TRUNK[A[q + 5] | 0] * A[q + 3] + 0.1; T.trees.push(x, z);
+      for (let j = Math.floor((z - r) / 8); j <= Math.floor((z + r) / 8); j++) for (let i = Math.floor((x - r) / 8); i <= Math.floor((x + r) / 8); i++) { const k = i * 65536 + j; let a = T.cells.get(k); if (!a) T.cells.set(k, (a = [])); a.push(x, z, r); }
+    }
+    return T;
+  }
   disc(x, z, r) {
     const e = this.tile(x, z); if (!e) return true; const T = this.place(e);
     for (let j = Math.floor((z - r) / 8); j <= Math.floor((z + r) / 8); j++) for (let i = Math.floor((x - r) / 8); i <= Math.floor((x + r) / 8); i++) { const a = T.cells.get(i * 65536 + j); if (a) for (let k = 0; k < a.length; k += 3) { const R = r + a[k + 2]; if ((a[k] - x) ** 2 + (a[k + 1] - z) ** 2 < R * R) return true; } }
     return false;
   }
   open(x, z) {
-    const e = this.tile(x, z); if (!e) return false; const m = e.groundLife;
+    const e = this.tile(x, z); if (!e) return false;
+    // the land: not on a road or a street, nor in the fields right round a village
+    if (e.land) { const o = e.land.fn.sample(x / 1000, -z / 1000, this.look); return o.road < 0.25 && o.street < 0.3 && o.farm < 0.9; }
+    const m = e.groundLife;
     if (m) { const v = m.mask[clamp(Math.floor(-z - e.tile.y * 1000), 0, m.N - 1) * m.N + clamp(Math.floor(x - e.tile.x * 1000), 0, m.N - 1)]; return v < 2; }
     for (const [fx, fz, a, b, rot] of this.place(e).fields) { const c = Math.cos(rot), s = Math.sin(rot), dx = x - fx, dz = z - fz; if (Math.abs(dx * c - dz * s) < a && Math.abs(dx * s + dz * c) < b) return false; }
     return true;
@@ -115,13 +172,33 @@ class Sense {
     const i = Math.floor(x / 10), j = Math.floor(z / 10), key = (i * 65536 + j) * 2 + (what === 'fires' ? 1 : 0); let d = this.far.get(key); if (d !== undefined) return d;
     const cx = i * 10 + 5, cz = j * 10 + 5; d = 1e9;
     for (const e of this.w.tiles.values()) { const X = e.tile.x * 1000, Z = -e.tile.y * 1000; if (cx < X - 300 || cx > X + 1300 || cz > Z + 300 || cz < Z - 1300) continue; const a = this.place(e)[what]; for (let k = 0; k < a.length; k += 2) { const q = (a[k] - cx) ** 2 + (a[k + 1] - cz) ** 2; if (q < d) d = q; } }
-    d = Math.sqrt(d); if (this.far.size > 6000) this.far.clear(); this.far.set(key, d); return d;
+    d = Math.sqrt(d); if (this.w.land) d = Math.min(d, this.places(cx, cz, what));
+    if (this.far.size > 6000) this.far.clear(); this.far.set(key, d); return d;
+  }
+  // the same for the land's own places: to their edge, or to the fire in the middle of a camp or a hermitage.  A place
+  // that stands on a built tile is the tile's own affair (`all`: these too)
+  places(x, z, what, all = false) {
+    const L = this.w.land, xk = x / 1000, yk = -z / 1000, war = L.o && L.o.chapter ? L.o.chapter() >= 13 : true; let d = 1e9;
+    for (const s of L.spec.settlements) {
+      if (Math.abs(s.x - xk) > (all ? 4 : 1.8) || Math.abs(s.y - yk) > (all ? 4 : 1.8) || (s.kind === 'war_camp' && !war)) continue;
+      const dx = Math.abs(s.x - xk) * 1000, dy = Math.abs(s.y - yk) * 1000; let q;
+      if (what === 'fires') { if (!/^(ashrama|camp|herders_camp|war_camp)$/.test(s.kind)) continue; q = Math.hypot(dx, dy); } else q = Math.max(0, s.walled ? Math.max(dx, dy) - s.wallS * 1000 : Math.hypot(dx, dy) - s.size * 500);
+      if (q < d && (all || !L.towns.builtSquare(s.x, s.y))) d = q;
+    }
+    return d;
+  }
+  // to the nearest place of people in the whole land, looked up once a 50 m square
+  home(x, z) { if (!this.w.land) return 0; const i = Math.floor(x / 50), j = Math.floor(z / 50), k = i * 65536 + j; let d = this.homes.get(k); if (d === undefined) { d = Math.min(this.nearest(x, z, 'homes'), this.places(i * 50 + 25, j * 50 + 25, 'homes', true)); if (this.homes.size > 3000) this.homes.clear(); this.homes.set(k, d); } return d; }
+  road(x, z, r) {
+    const e = this.tile(x, z); if (!e || !e.land) return false; const xk = x / 1000, yk = -z / 1000;
+    for (const it of e.roads) { const dx = it.bx - it.ax, dy = it.by - it.ay, L2 = dx * dx + dy * dy, t = L2 > 0 ? clamp(((xk - it.ax) * dx + (yk - it.ay) * dy) / L2, 0, 1) : 0; if (Math.hypot(it.ax + dx * t - xk, it.ay + dy * t - yk) * 1000 < r + it.hw * 1000) return true; }
+    return false;
   }
   town(x, z) { return this.nearest(x, z, 'homes'); }
   fire(x, z) { return this.nearest(x, z, 'fires'); }
   cover(x, z, r) { const e = this.tile(x, z); if (!e) return 0; const a = this.place(e).trees; let n = 0; for (let k = 0; k < a.length; k += 2) if ((a[k] - x) ** 2 + (a[k + 1] - z) ** 2 < r * r) n++; return n; }
-  water(x, z, r) { for (let q = r; q > 8; q -= 16) for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU, k = this.node(Math.round(x + Math.cos(a) * q), Math.round(z + Math.sin(a) * q)); if (k >= 0 && this.H[k] < WATER_Y - 0.1) return true; } return false; }
-  forget() { this.key.fill(2 ** 31 - 1); this.far.clear(); this.last = null; }
+  water(x, z, r) { for (let q = r; q > 8; q -= 16) for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU, px = x + Math.cos(a) * q, pz = z + Math.sin(a) * q, e = this.tile(px, pz); if (e && e.land) { if (this.landH(e, px, pz) < WATER_Y - 0.1) return true; continue; } const k = this.node(Math.round(px), Math.round(pz)); if (k >= 0 && this.H[k] < WATER_Y - 0.1) return true; } return false; }
+  forget() { this.key.fill(2 ** 31 - 1); this.far.clear(); this.homes.clear(); this.last = null; for (const [id, T] of this.tiles) if (T.e.land) this.tiles.delete(id); }
 }
 
 // ================================================================ the wild
@@ -180,7 +257,7 @@ export class Wild {
     if (!this.world.animals || !this.world.animals.list) return;
     this.t += dt; this.frame++; const L = this.limits(); this.L = L;
     this.look(dt);
-    if ((this.spawnT -= dt) <= 0) { this.spawnT = 0.4; if (!this.still) { this.prune(L); this.settle(L); } this.tidy(0.4); }
+    if ((this.spawnT -= dt) <= 0) { this.spawnT = 0.4; if (this.env.changed()) this.moved(); if (!this.still) { this.prune(L); this.settle(L); } this.tidy(0.4); }
     if ((this.flockT -= dt) <= 0) { this.flockT = 1; if (!this.still) this.birdsCome(L); }
     this.camera.updateMatrixWorld(); _m.multiplyMatrices(this.camera.projectionMatrix, this.camera.matrixWorldInverse); this.fr.setFromProjectionMatrix(_m);
     for (const H of this.herds) this.tickHerd(H, dt, L);
@@ -209,6 +286,13 @@ export class Wild {
   seen(x, y, z, r) { this.sph.center.set(x - this.env.ox(), y, z - this.env.oz()); this.sph.radius = r; return this.fr.intersectsSphere(this.sph); }
   dist(x, z) { return Math.hypot(x - this.hero.x, z - this.hero.z); }
 
+  // the ground changed under some of them (a tile came in over the land, or went): a herd that would stand in something
+  // is given up when nobody sees it, the others feel for the ground again
+  moved() {
+    this.lands = null;
+    for (let i = this.herds.length - 1; i >= 0; i--) { const H = this.herds[i], y = this.env.h(H.cx, H.cz); for (const m of H.m) m.still = 0; if (!H.shown && (!(y === y) || !this.env.free(H.cx, H.cz, 1) || this.env.town(H.cx, H.cz) < H.K.town * 0.5)) this.drop(H); }
+  }
+
   // ------------------------------------------------------------ who comes, who goes
   prune(L) {
     const mis = this.mission(), hour = this.hour();
@@ -221,16 +305,17 @@ export class Wild {
     }
     if (this.done.size > 300) this.done.clear();
   }
-  drop(H) { const i = this.herds.indexOf(H); if (i >= 0) this.herds.splice(i, 1); for (const m of H.m) { const K = this.models.get(m.id); if (K && m.row !== undefined) K.back(m.row); m.row = undefined; if (m.pin) { m.pin.clear(); m.pin.removeFromParent(); m.pin = null; } } }
+  drop(H) { const i = this.herds.indexOf(H); if (i >= 0) this.herds.splice(i, 1); for (const m of H.m) { const K = this.models.get(m.id); if (K && m.row !== undefined) this.table.back(m.row); m.row = undefined; if (m.pin) { m.pin.clear(); m.pin.removeFromParent(); m.pin = null; } } }
   awake() { let n = 0; for (const H of this.herds) n += H.m.length; return n; }
   settle(L) {
     if (this.herds.length >= L.herds || this.awake() >= L.max - 2) { if (this.herds.length) this.makeRoom(L); if (this.herds.length >= L.herds || this.awake() >= L.max - 2) return; }
     const he = this.hero, R = L.show + REACH, hour = this.hour(), part = partOfDay(hour), day = this.day(), mis = this.mission(); const c0 = Math.floor((he.x - R) / CELL), c1 = Math.floor((he.x + R) / CELL), r0 = Math.floor((he.z - R) / CELL), r1 = Math.floor((he.z + R) / CELL);
-    const list = [];
+    const list = []; let read = 0;
     for (let j = r0; j <= r1; j++) for (let i = c0; i <= c1; i++) {
       const key = `${i},${j},${day},${part}`; if (this.done.has(key)) continue; let q = false; for (const H of this.herds) if (H.cell === key || (H.ci === i && H.cj === j)) q = true; if (q) continue;
-      const e = this.env.tile((i + 0.5) * CELL, (j + 0.5) * CELL); if (!e) continue;
-      const plan = cellPlan(i, j, { seed: this.seed, day, hour, land: this.landAt(e), has: (s) => this.has(s) }); if (!plan) { this.done.set(key, this.t); continue; }
+      const cx = (i + 0.5) * CELL, cz = (j + 0.5) * CELL, e = this.env.tile(cx, cz); if (!e) continue; if (e.land && !this.env.tiles.has(e.tile.id) && read++) continue;          // (the trunks of one new square of the land a turn)
+      const land = this.landAt(cx, cz);
+      const plan = cellPlan(i, j, { seed: this.seed, day, hour, land, has: (s) => this.has(s) }); if (!plan) { this.done.set(key, this.t); continue; }
       const d = this.dist(plan.x, plan.z); if (d < 34 || d > R) continue; list.push({ d, plan, key, i, j });
     }
     list.sort((a, b) => a.d - b.d);
@@ -252,7 +337,17 @@ export class Wild {
   // a herd far behind him gives its place to one near by
   makeRoom(L) { let far = null, fd = L.show + REACH + 10; for (const H of this.herds) { const d = this.dist(H.cx, H.cz); if (d > fd && !H.shown && !H.forced) { fd = d; far = H; } } if (far) this.drop(far); }
   crowdNear(x, z, r) { const c = this.crowd; for (let i = 0; i < c.n; i++) if ((c.x[i] - x) ** 2 + (c.z[i] - z) ** 2 < r * r) return true; return false; }
-  landAt(e) { if (e.wildLand === undefined) { const t = e.tile, war = (e.place.markers || []).some((m) => /battle|field_of|arrow_bed|samanta|kurukshetra/i.test(`${m.id} ${m.kind}`)); e.wildLand = war ? 'battlefield' : landOf(/city|farm/.test(t.biome || '') ? t.biome : t.biome || t.region); } return e.wildLand; }
+  // the kind of land there: a tile's biome; on the land round the tiles the biome of the square, its forest only where the
+  // trees really stand, and the field of Kurukshetra a battlefield only once the war has been
+  landAt(x, z) {
+    const e = this.env.tile(x, z); if (!e) return null; if (!e.land) return this.tileLand(e);
+    const i = Math.floor(x / CELL), j = Math.floor(z / CELL), k = i * 65536 + j, M = this.lands || (this.lands = new Map()); let l = M.get(k); if (l) return l;
+    l = landOf(e.land.spec.biomeAt(e.tile.x, e.tile.y)); const trees = this.env.cover(x, z, 60);
+    if (trees >= 9) l = 'forest'; else if (l === 'forest') l = trees >= 4 ? 'forest' : 'grassland';
+    if (l === 'battlefield' && !(this.g.progress && this.g.progress.chapter >= 14)) l = 'grassland';
+    if (M.size > 2000) M.clear(); M.set(k, l); return l;
+  }
+  tileLand(e) { if (e.wildLand === undefined) { const t = e.tile, war = (e.place.markers || []).some((m) => /battle|field_of|arrow_bed|samanta|kurukshetra/i.test(`${m.id} ${m.kind}`)); e.wildLand = war ? 'battlefield' : landOf(/city|farm/.test(t.biome || '') ? t.biome : t.biome || t.region); } return e.wildLand; }
   make(kind, x, z, seed, key, L, ci, cj) {
     const r = rng(seed), ids = musterOf(kind, r, (s) => this.has(s), Math.max(2, L.max - this.awake()));
     const H = new Herd(kind, ids, x, z, seed, (id) => this.gaitsOf(id), this.env);
@@ -261,7 +356,8 @@ export class Wild {
   gaitsOf(id) { const K = this.gait || (this.gait = {}); if (!K[id]) K[id] = gaits(this.world.animals.list.get(id).clips || {}); return K[id]; }
   model(id) {
     let K = this.models.get(id); if (K) return K;
-    K = new SkinHerd(id, { cap: 14, shadows: !RQ.phone && !!this.world.animals.shadows }); K.idle = 0; this.models.set(id, K); this.group.add(K.group);
+    if (!this.table) { this.table = new Bones(LIMITS.desk.max + 6); this.farDraw = new Far(KINDS.length, LIMITS.desk.max + 6, this.table); this.group.add(this.farDraw.mesh); this.lane = Promise.resolve(this.warm(this.farDraw.mesh)).catch(() => null); }
+    K = new SkinHerd(id, { bones: this.table, far: this.farDraw, slot: KINDS.indexOf(id), cap: 14, shadows: !RQ.phone && !!this.world.animals.shadows }); K.idle = 0; this.models.set(id, K); this.group.add(K.group);
     K.building = (this.lane || Promise.resolve()).then(() => (K.gone ? null : this.world.animals.need(id))).then((s) => { if (K.gone) return null; if (!s) throw new Error('no model'); return K.build(s.g, s.clips, () => new Promise((ok) => setTimeout(ok, 24))); }).then(() => (K.gone ? null : this.warm(K.group))).then(() => { K.warm = !K.gone; }).catch((e) => { K.failed = true; (this.bad || (this.bad = new Set())).add(id); this.note(`model ${id}: ${e.message || e}`); console.warn('wild:', id, e); });
     this.lane = K.building; return K;
   }
@@ -271,7 +367,7 @@ export class Wild {
     return this.warmer.warm(root, () => new Promise((ok) => setTimeout(ok, 20)));
   }
   // a kind that nobody needs any more gives its memory back after half a minute
-  tidy(dt) { for (const [id, K] of this.models) { let used = false; for (const H of this.herds) if (H.m.some((m) => m.id === id)) used = true; K.idle = used ? 0 : K.idle + dt; if (K.idle > 30) { K.dispose(!STREET_ANIMALS.has(id) && !this.townHas(id)); this.models.delete(id); } } if (!this.flocks.length && this.birds && (this.birdIdle = (this.birdIdle || 0) + dt) > 40) { this.birds.dispose(); this.birds = null; } else if (this.flocks.length) this.birdIdle = 0; }
+  tidy(dt) { for (const [id, K] of this.models) { let used = false; for (const H of this.herds) if (H.m.some((m) => m.id === id)) used = true; K.idle = used ? 0 : K.idle + dt; if (K.idle > 30) { K.dispose(!STREET_ANIMALS.has(id) && !this.townHas(id)); this.models.delete(id); } } if (!this.models.size && this.farDraw) { this.farDraw.dispose(); this.table.dispose(); this.farDraw = this.table = null; } if (!this.flocks.length && this.birds && (this.birdIdle = (this.birdIdle || 0) + dt) > 40) { this.birds.dispose(); this.birds = null; } else if (this.flocks.length) this.birdIdle = 0; }
   townHas(id) { const a = this.world.animals; if (a.free.has(id)) return true; for (const x of a.live.values()) if (x.id === id) return true; return false; }
   clear() { while (this.herds.length) this.drop(this.herds[0]); this.flocks.length = 0; }
 
@@ -363,7 +459,7 @@ export class Wild {
   // ------------------------------------------------------------ small birds
   birdsCome(L) {
     if (this.flocks.length >= L.flocks) return; let n = 0; for (const F of this.flocks) n += F.b.length; if (n > L.birds - 4) return;
-    const he = this.hero, r = Math.random, hour = this.hour(), can = (k) => hour > FLOCKS[k].hours[0] && hour < FLOCKS[k].hours[1] && !this.flocks.some((F) => F.kind === k), e = this.env.tile(he.x, he.z); if (!e) return; const land = this.landAt(e);
+    const he = this.hero, r = Math.random, hour = this.hour(), can = (k) => hour > FLOCKS[k].hours[0] && hour < FLOCKS[k].hours[1] && !this.flocks.some((F) => F.kind === k), land = this.landAt(he.x, he.z); if (!land) return;
     // vultures over a dead animal (after a while), or turning over the old battlefield
     const c = this.carcass; if (c && this.t - c.t > 240) this.carcass = null;
     if (can('vulture') && ((c && this.t - c.t > 14) || (land === 'battlefield' && r() < 0.5))) { const x = c ? c.x : he.x + (r() - 0.5) * 160, z = c ? c.z : he.z + (r() - 0.5) * 160, y = this.env.h(x, z); if (y === y) { this.flock('vulture', 'soar', x, y + 34 + r() * 14, z); return; } }
@@ -383,6 +479,7 @@ export class Wild {
       if (!fright) for (const H of this.herds) if (H.state === 'flee' && Math.hypot(H.cx - F.x, H.cz - F.z) < 22) { fright = true; break; }
       if (fright) { F.start(he.x, he.z, F.flights < 2 ? this.landing(F) : null); this.birdSound(F); }
     }
+    if (F.how === 'up' || F.how === 'pass') { const g = this.env.h(F.x, F.z); if (F.y < g + 4 && !(F.to && Math.hypot(F.to.x - F.x, F.to.z - F.z) < 25)) F.y += Math.min(g + 4 - F.y, 8 * dt); }          // (over the hills, not through them)
     F.update(dt, this.env);
     if (F.how === 'soar' && (this.hour() > 18.2 || d > 420)) F.gone = true;
     if (F.gone || (F.how !== 'soar' && d > L.show * 1.25) || (this.hour() > 19.2 && F.how === 'ground' && d > 40)) { if (F.how === 'soar' && F.b.some((b) => this.seen(b.x, b.y, b.z, 2))) { F.y += 3 * dt; if (F.y < 130) return; } this.flocks.splice(this.flocks.indexOf(F), 1); }
@@ -394,13 +491,13 @@ export class Wild {
   // ------------------------------------------------------------ the picture
   draw(dt, L) {
     const cam = this.camera.position, ox = this.env.ox(), oz = this.env.oz(), near = this.near; if (!this.blobs) { this.blobs = new Blobs(40); this.group.add(this.blobs.mesh); }
-    for (const K of this.models.values()) if (K.ready) K.begin(); this.blobs.begin(); near.length = 0; let shown = 0;
+    for (const K of this.models.values()) if (K.ready) K.begin(); if (this.farDraw) this.farDraw.begin(); this.blobs.begin(); near.length = 0; let shown = 0;
     if (this.pinned && this.pinned.length) { for (const [m, mesh] of this.pinned) if (m.pin) { this.matrix(m, ox, oz); m.pin.matrix.copy(_m); m.pin.matrixAutoUpdate = false; m.pin.updateMatrixWorld(true); m.pin.attach(mesh); } this.pinned.length = 0; }
     for (const H of this.herds) {
       H.shown = false; if (H.asleep) continue;
       for (const m of H.m) {
         const K = this.models.get(m.id); if (!K || !K.ready || !K.warm) continue;
-        if (m.row === undefined) { m.row = K.row(); if (m.row < 0) { m.row = undefined; continue; } }
+        if (m.row === undefined) { m.row = this.table.row(); if (m.row < 0) { m.row = undefined; continue; } }
         this.animate(m, K, dt);
         const dx = m.x - ox - cam.x, dz = m.z - oz - cam.z, d = Math.hypot(dx, dz); m.camD = d; m.lod = -1;
         if (d > L.show || (m.flying && m.alt > 45)) continue; this.groundY(m, dt); if (!(m.y === m.y)) continue;
@@ -417,9 +514,10 @@ export class Wild {
       const every = d < 18 ? 1 : d < 45 ? 2 : 3; if (m.posed === undefined || (this.frame + m.row) % (L.slow ? every : Math.min(2, every)) === 0) { this.pose(m, K); m.posed = true; }
       this.matrix(m, ox, oz); const f = clamp((L.show - d) / (L.show * 0.2), 0, 1); m.vis = Math.min(1, (m.vis ?? 1) + dt); if (k < 2 || f > 0.02) K.put(k, m.row, _m, k === 2 ? f : 1, 1 + (m.ph - 0.5) * 2 * m.S.tint);
       if (m.pin) { m.pin.matrix.copy(_m); m.pin.matrixAutoUpdate = false; m.pin.updateMatrixWorld(true); }
-      if (d < 60 && !m.flying) { const s = m.S; _e.set(-m.pitch, m.yaw, 0); _q.setFromEuler(_e); _b.compose(_p.set(m.x - ox, m.y + 0.04, m.z - oz), _q, _s.set(s.r * 2.6 + (m.dead ? s.r * 2 * m.fall : 0), 1, s.len * 2.3)); this.blobs.put(_b); }
+      if (d < 48 && !m.flying) { const s = m.S, near = Math.min(1, (48 - d) / 10);          // (they shrink away towards 48 m, so a far herd is one draw)
+        _e.set(-m.pitch, m.yaw, 0); _q.setFromEuler(_e); _b.compose(_p.set(m.x - ox, m.y + 0.04, m.z - oz), _q, _s.set((s.r * 2.6 + (m.dead ? s.r * 2 * m.fall : 0)) * near, 1, s.len * 2.3 * near)); this.blobs.put(_b); }
     }
-    for (const K of this.models.values()) if (K.ready) K.end(); this.blobs.end(); this.shown = shown;
+    for (const K of this.models.values()) if (K.ready) K.end(); if (this.farDraw) { this.farDraw.end(); this.table.end(); } this.blobs.end(); this.shown = shown;
     if (this.birds) {
       this.birds.begin();
       for (const F of this.flocks) for (const b of F.b) {
@@ -431,7 +529,7 @@ export class Wild {
   }
   // the ground under it and how it slopes along the body
   groundY(m, dt) {
-    if (m.y !== undefined && (m.dead || (m.x === m.gx && m.z === m.gz && m.yaw === m.ga && m.still > 20))) return m.y; m.still = m.x === m.gx && m.z === m.gz && m.yaw === m.ga ? (m.still || 0) + 1 : 0; m.gx = m.x; m.gz = m.z; m.ga = m.yaw; const l = m.S.len * 0.65, s = Math.sin(m.yaw) * l, c = Math.cos(m.yaw) * l, a = this.env.h(m.x + s, m.z + c), b = this.env.h(m.x - s, m.z - c); let y = (a + b) / 2, p = Math.atan2(a - b, 2 * l); if (!(y === y)) { y = this.env.h(m.x, m.z); p = 0; } if (!(y === y)) { if (m.y === undefined) m.y = NaN; return NaN; }
+    if (m.y !== undefined && (m.dead || (m.x === m.gx && m.z === m.gz && m.yaw === m.ga && m.still > 20 && m.still % 40))) { m.still++; return m.y; } m.still = m.x === m.gx && m.z === m.gz && m.yaw === m.ga ? (m.still || 0) + 1 : 0; m.gx = m.x; m.gz = m.z; m.ga = m.yaw; const l = m.S.len * 0.65, s = Math.sin(m.yaw) * l, c = Math.cos(m.yaw) * l, a = this.env.h(m.x + s, m.z + c), b = this.env.h(m.x - s, m.z - c); let y = (a + b) / 2, p = Math.atan2(a - b, 2 * l); if (!(y === y)) { y = this.env.h(m.x, m.z); p = 0; } if (!(y === y)) { if (m.y === undefined) m.y = NaN; return NaN; }
     if (m.y === undefined || !(m.y === m.y)) { m.y = y; m.pitch = p; } else { const k = Math.min(1, dt * 12); m.y += (y - m.y) * k; if (Math.abs(y - m.y) > 0.6) m.y = y; m.pitch += (clamp(p, -0.5, 0.5) - m.pitch) * k; } return m.y;
   }
   matrix(m, ox, oz) {
@@ -464,8 +562,8 @@ export class Wild {
       ready: () => [...W.models.values()].every((K) => (K.ready && K.warm) || K.failed), hit: (i = 0, j = 0, points = 99) => W.strike(W.herds[i], W.herds[i].m[j], points, W.hero.x, W.hero.z, true),
       scare: (i = 0) => W.herds[i].scare(W.hero.x, W.hero.z, 0), hold: (secs) => { W.herds.forEach((H) => { H.homeT = secs; }); }, at: (i, j) => { const m = W.herds[i].m[j]; return { x: m.x - W.env.ox(), y: m.y, z: m.z - W.env.oz(), yaw: m.yaw }; },
       // every animal awake: is it on the land, off trees and walls, on its feet?
-      check: () => { const bad = []; let feet = 0; for (const H of W.herds) for (const m of H.m) { if (m.gone || m.flying || H.asleep || m.dead) continue; if (!W.env.free(m.x, m.z, m.S.r * 0.85)) bad.push([H.kind, m.id, 'in something']); if (m.y !== undefined) { const p = V(m.x - W.env.ox(), 0, m.z - W.env.oz()), y = W.world.heightAt(p, false); if (y !== null) feet = Math.max(feet, Math.abs(y - m.y)); } } return { bad, feet: +feet.toFixed(3) }; },
-      plans: (hour) => { const out = {}; const L = W.limits(); void L; for (const e of W.world.tiles.values()) for (let i = Math.floor(e.tile.x * 8); i < e.tile.x * 8 + 8; i++) for (let j = -e.tile.y * 8 - 8; j < -e.tile.y * 8; j++) { const p = cellPlan(i, j, { seed: W.seed, day: W.day(), hour, land: W.landAt(e), has: (s) => W.has(s) }); if (!p) continue; let got = 'none'; for (const k of p.kinds) if (fits(k, p.x, p.z, W.env) === true) { got = k; break; } const T = (out[e.tile.id] = out[e.tile.id] || { land: W.landAt(e), at: [] }); T[got] = (T[got] || 0) + 1; if (got !== 'none') T.at.push([got, +(p.x / 1000).toFixed(3), +(-p.z / 1000).toFixed(3)]); } return out; },
+      check: () => { const bad = []; let feet = 0; for (const H of W.herds) for (const m of H.m) { if (m.gone || m.flying || H.asleep || m.dead) continue; if (!W.env.free(m.x, m.z, m.S.r * 0.85)) bad.push([H.kind, m.id, 'in something']); if (m.y !== undefined) { const p = V(m.x - W.env.ox(), 0, m.z - W.env.oz()), E2 = W.env.tile(m.x, m.z), y = E2 && E2.land ? W.env.landH(E2, m.x, m.z) : W.world.heightAt(p, false); if (y !== null) feet = Math.max(feet, Math.abs(y - m.y)); } } return { bad, feet: +feet.toFixed(3) }; },
+      plans: (hour) => { const out = {}; const L = W.limits(); void L; for (const e of W.world.tiles.values()) for (let i = Math.floor(e.tile.x * 8); i < e.tile.x * 8 + 8; i++) for (let j = -e.tile.y * 8 - 8; j < -e.tile.y * 8; j++) { const p = cellPlan(i, j, { seed: W.seed, day: W.day(), hour, land: W.tileLand(e), has: (s) => W.has(s) }); if (!p) continue; let got = 'none'; for (const k of p.kinds) if (fits(k, p.x, p.z, W.env) === true) { got = k; break; } const T = (out[e.tile.id] = out[e.tile.id] || { land: W.tileLand(e), at: [] }); T[got] = (T[got] || 0) + 1; if (got !== 'none') T.at.push([got, +(p.x / 1000).toFixed(3), +(-p.z / 1000).toFixed(3)]); } return out; },
       memory: () => ({ ...W.g.c.renderer.info.memory }), noise: (r) => W.noise(W.state.pos.x + 5, W.state.pos.z, r), _wild: W,
     };
   }
