@@ -16,6 +16,7 @@
 // What it did is kept in `log` (test_progress.mjs, the debug page) and written to the game's log.
 import { evalCond } from './mission.js';
 import { CHAIN } from './campaign.js';
+import { syncLevel } from './progress_ui.js';
 
 const STALL_S = 6;           // seconds with no story mission open before the repair
 const INSIDE_S = 2;          // seconds standing in the next mission's circle before it is offered
@@ -43,6 +44,7 @@ export class ProgressGuard {
     const g = this.g, cam = this.cam; if (!cam) return;
     this.screens(dt);
     this.acc += dt; if (this.acc < 1) return; const step = this.acc; this.acc = 0;
+    const lv = syncLevel(g); if (lv) this.note('level', lv);           // the level and rank follow the XP
     if (cam.complete() || g.endingRunning || g.runner.busy) { this.noneT = 0; this.insideT = 0; return; }
     if (!this.free()) { this.insideT = 0; return; }
     const nx = cam.next();

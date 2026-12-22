@@ -16,7 +16,7 @@
 //   4. running costs no bala (the owner: "a limit while running is not needed"), the dodge still does;
 //   5. a phone held sideways (touch): a pass, its card, the next offer tapped, the Journey; pictures.
 //   cd preview && npm run build && node test_progress.mjs
-// Env: PROGRESS_ONLY=desktop|phone, CHAPTERS=1-18 (the chapters walked in part 2), CI=1 (slow-runner waits).
+// Env: PROGRESS_ONLY=desktop|phone, PARTS=bala,paths,chain,phone, CHAPTERS=1-18 (the chapters walked in part 2), CI=1 (slow-runner waits).
 // Writes preview/out/progress/report.json and pictures; exits 1 on a failed check or a page error.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -34,6 +34,7 @@ fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive:
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const SLOW = process.env.CI ? 3 : 1;
 const ONLY = process.env.PROGRESS_ONLY || '';
+const PARTS = process.env.PARTS ? process.env.PARTS.split(',') : null;      // bala,paths,chain,phone
 const [CH_A, CH_B] = (process.env.CHAPTERS || '1-18').split('-').map(Number);
 const T0 = Date.now();
 const report = { started: new Date().toISOString(), checks: [], stalls: [], shots: [], timing: {} };
@@ -444,8 +445,9 @@ async function phone() {
 
 const errs = [];
 try {
-  if (!ONLY || ONLY === 'desktop') { errs.push(...(await bala())); errs.push(...(await realPaths())); errs.push(...(await desktop())); }
-  if (!ONLY || ONLY === 'phone') errs.push(...(await phone()));
+  const want = (k) => !PARTS || PARTS.includes(k);
+  if (!ONLY || ONLY === 'desktop') { if (want('bala')) errs.push(...(await bala())); if (want('paths')) errs.push(...(await realPaths())); if (want('chain')) errs.push(...(await desktop())); }
+  if ((!ONLY || ONLY === 'phone') && want('phone')) errs.push(...(await phone()));
 } catch (e) { check('the test ran to its end', false, String(e && e.stack || e).slice(0, 800)); }
 check('no page errors', errs.length === 0, errs.slice(0, 8));
 await browser.close(); server.close();

@@ -9,6 +9,7 @@ import { COLORS } from './profiles.js';
 import { tierOf } from '../game/medals.js';
 import { mw, coinSvg } from './medals_words.js';
 import { evalCond } from '../game/mission.js';
+import { levelOf, rankOf, lw } from '../game/progress_ui.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const el = (tag, cls, parent, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; };
@@ -17,16 +18,16 @@ const SIDE_KINDS = new Set([...SIDE, 'random_event']);
 const sideGate = (m) => { for (const r of m.availability?.requires || []) if (r && r.type === 'flag' && r.flag === 'dharma.side') return r.equals; return null; };
 
 // ---------------------------------------------------------------- where the numbers come from
-export const emptySrc = () => ({ passed: new Map(), flag: () => undefined, dharma: 0, money: 0, playTime: 0, jobs: null, active: null, open: null });
+export const emptySrc = () => ({ passed: new Map(), flag: () => undefined, dharma: 0, xp: 0, money: 0, playTime: 0, jobs: null, active: null, open: null });
 export function srcFromGame(g, extra = {}) {
   if (!g) return emptySrc();
-  return { passed: new Map(g.hub.missionLog.passed), flag: (k) => g.flags.get(k), dharma: g.progress.dharma || 0, money: g.money || 0,
+  return { passed: new Map(g.hub.missionLog.passed), flag: (k) => g.flags.get(k), dharma: g.progress.dharma || 0, xp: g.progress.xp || 0, money: g.money || 0,
     jobs: g.jobs ? g.jobs.rec : null, open: g.campaign ? g.campaign.openChain().map((m) => m.id) : null, playTime: 0, active: null, ...extra };
 }
 export function srcFromSave(save) {
   if (!save || !save.body) return emptySrc();
   const b = save.body, h = (b.heroes && b.heroes.p_sainik) || {}, flags = (b.world && b.world.flags) || {};
-  return { passed: new Map((b.missions?.passed || []).map(({ id, ...rec }) => [id, rec])), flag: (k) => flags[k], dharma: h.dharma || 0,
+  return { passed: new Map((b.missions?.passed || []).map(({ id, ...rec }) => [id, rec])), flag: (k) => flags[k], dharma: h.dharma || 0, xp: h.xp || 0,
     money: (h.purse?.nishka || 0) + (h.purse?.krishnala || 0) / 100, playTime: save.header?.play_time_s || 0,
     jobs: b.jobs && b.jobs.rec ? b.jobs.rec : null, active: b.missions?.active?.id || null, open: null };
 }
@@ -84,6 +85,7 @@ export function journeyState(D, src) {
   const sideDone = sideAll.filter((m) => src.passed.has(m.id)).length;
   return { chapters, chapterNow, complete, next: nextM, story: { done: storyDone, total: chain.length, pct: chain.length ? Math.round((storyDone / chain.length) * 1000) / 10 : 0 },
     side: { done: sideDone, total: sideAll.length }, medals: { got: medalsGot, max: medalsMax }, dharma: src.dharma, band: bandOf(src.dharma || 0).id,
+    level: levelOf(src.xp || 0), rank: rankOf(levelOf(src.xp || 0)).id,
     money: src.money, playTime: src.playTime, records: records(src.jobs), any: storyDone > 0 || sideDone > 0 || src.playTime > 0 };
 }
 // the side activities' best records (activities.js rec), only the ones played
@@ -123,10 +125,12 @@ export function buildJourney(body, res, u, J, profile) {
   const top = el('div', 'jy-top', body);
   if (profile) el('div', 'jy-who', top, `${crestBadge(profile)}<b data-ui="journey_name">${esc(profile.name)}</b>`);
   const stat = (k, v, cls = '', ui = '') => el('div', 'jy-stat ' + cls, top, `<small>${esc(w(k))}</small><b${ui ? ` data-ui="${ui}"` : ''}>${v}</b>`);
+  const stat2 = (label, v, ui) => el('div', 'jy-stat', top, `<small>${esc(label)}</small><b data-ui="${ui}">${v}</b>`);
   stat('story', `<span class="jy-ring" style="--p:${J.story.pct}"></span>${esc(pctText(J.story.pct))}`, 'big', 'journey_pct');
   stat('medals', `<span class="jy-star">★</span>${J.medals.got}<small>/${J.medals.max}</small>`);
   stat('time', esc(playText(u.lang, J.playTime)));
   stat('dharma', `<span class="jy-band b-${J.band}"></span>${esc(w('band_' + J.band))}`);
+  { const r = rankOf(J.level); stat2(lw(u.lang, 'level'), `${J.level} <small>${esc(u.lang === 'hi' ? r.hi : r.en)}</small>`, 'journey_level'); }
   stat('purse', `${Math.floor(J.money + 1e-9)} <small>${esc(w('nishka'))}</small>`);
   // the chapters as a path of nodes
   const path = el('div', 'jy-path', body);
