@@ -1,0 +1,20 @@
+{
+ "preview_run": "51016396781",
+ "tests": [
+  {
+   "name": "speed",
+   "file": "test_speed.mjs",
+   "env": {}
+  },
+  {
+   "name": "campaign",
+   "file": "test_campaign.mjs",
+   "env": {}
+  },
+  {
+   "name": "mission",
+   "file": "test_mission.mjs",
+   "env": {}
+  }
+ ]
+}

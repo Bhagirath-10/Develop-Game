@@ -142,11 +142,12 @@
           "type": "collect",
           "hud": {
             "key": "m.side_w_old_charioteer.o.fit_harness",
-            "en": "Dhruvaka's spare car has rotten reins. Fetch new reins, a yoke pin and a breast strap from the stable racks (3).",
-            "hi": "ध्रुवक के दूसरे रथ की रासें सड़ी हैं। अस्तबल की खूँटियों से नई रासें, जुए का कीला और छाती का पट्टा लाओ (3)।"
+            "en": "Optional: fetch new reins, yoke pin and strap.",
+            "hi": "वैकल्पिक: नई लगाम, जुए की कील और पट्टा लाओ।"
           },
           "target": "obj_old_harness",
-          "count": 3
+          "count": 3,
+          "optional": true
         }
       ],
       "next": "to_line"
@@ -266,7 +267,75 @@
           "goto": "brawl"
         },
         {
-          "goto": "home"
+          "goto": "halter_thief"
+        }
+      ]
+    },
+    {
+      "id": "halter_thief",
+      "checkpoint": true,
+      "next": "home",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "halter_thief",
+          "npc": "npc_x_halter_thief",
+          "model": "groom",
+          "location": "loc_arena_road_start"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "halter_thief",
+          "task": "flee"
+        },
+        {
+          "do": "start_timer",
+          "timer": "thief_fast",
+          "seconds": 35
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_halter"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "catch_thief",
+          "type": "follow",
+          "target": "npc_x_halter_thief",
+          "location": "loc_arena_road_post",
+          "radius_m": 4,
+          "hud": {
+            "key": "m.side_w_old_charioteer.o.catch_thief",
+            "en": "A groom runs off with the old mare's halter. Catch him!",
+            "hi": "एक साईस बूढ़ी घोड़ी की रस्सी लेकर भागा। पकड़ो!"
+          },
+          "params": {
+            "catch": true,
+            "lose_distance_m": 140,
+            "lost_flag": "wan.dhruvaka.mare_taken"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "mare_taken",
+          "when": {
+            "type": "flag",
+            "flag": "wan.dhruvaka.mare_taken",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.side_w_old_charioteer.f.mare_taken",
+            "en": "The old mare is in the Gandhara yard tonight.",
+            "hi": "बूढ़ी घोड़ी आज रात गांधार के बाड़े में है।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "thief_fast"
         }
       ]
     },
@@ -800,6 +869,22 @@
           "mood": "sad"
         }
       ]
+    },
+    {
+      "id": "c_halter",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_x_dhruvaka",
+          "mood": "angry",
+          "text": {
+            "key": "d.side_w_old_charioteer.c_halter.1",
+            "en": "Ashu smiles, and his boy takes my mare! Stop him!",
+            "hi": "आशु मुस्कुराता है, और उसका लड़का मेरी घोड़ी ले जाता है! रोको!"
+          }
+        }
+      ]
     }
   ],
   "medals": [
@@ -833,15 +918,64 @@
           }
         ]
       }
+    },
+    {
+      "id": "new_harness",
+      "text": {
+        "key": "m.side_w_old_charioteer.medal.new_harness",
+        "en": "Fit the old car with a new harness first.",
+        "hi": "पहले पुराने रथ में नया साज़ लगाओ।"
+      },
+      "check": {
+        "type": "objective_done",
+        "objective": "fit_harness"
+      }
+    },
+    {
+      "id": "thief_fast",
+      "text": {
+        "key": "m.side_w_old_charioteer.medal.thief_fast",
+        "en": "Catch the halter thief within 35 seconds.",
+        "hi": "रस्सी-चोर को 35 सेकंड में पकड़ो।"
+      },
+      "check": {
+        "type": "any",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "wan.dhruvaka.way",
+            "equals": "fought"
+          },
+          {
+            "type": "all",
+            "of": [
+              {
+                "type": "objective_done",
+                "objective": "catch_thief"
+              },
+              {
+                "type": "not",
+                "of": [
+                  {
+                    "type": "timer_expired",
+                    "timer": "thief_fast"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "rewards": {
-    "xp": 120,
+    "xp": 140,
     "skill_xp": {
       "ratha": 30,
       "ashva": 10,
       "vak": 10
-    }
+    },
+    "nishka": 1
   },
   "outcomes": [
     {
@@ -890,6 +1024,17 @@
     {
       "kind": "design",
       "note": "Objectives: talk, collect, drive, race, a choice (pay the debt or fight the grooms, needing 2 nishka to pay), a fist fight, an escort, and the choice of the song: truth (Dharma, vak, Dhruvaka's horses open later) or legend (city standing, a nishka). Places: loc_royal_stables, loc_arena_road_start / _post, loc_suta_quarter."
+    },
+    {
+      "kind": "design",
+      "note": "Wave 8 twist: answered with words, Ashu lets his boy run off with the old mare anyway (fought: the brawl)."
     }
-  ]
+  ],
+  "fail_tips": {
+    "mare_taken": {
+      "key": "m.side_w_old_charioteer.tip.mare_taken",
+      "en": "He runs for the post. Cut across.",
+      "hi": "वह खंभे की ओर भागता है। बीच से काटो।"
+    }
+  }
 }
