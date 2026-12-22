@@ -18,7 +18,7 @@ import { inPicture } from '../comings.js';
 import { registerBlipKind } from '../../ui/radar_kinds.js';
 import { ICON } from '../../ui/controls.js';
 import { MOVES } from './body.js';
-import { solidAt } from './mountcollide.js';
+import { solidAt as tileSolid } from './mountcollide.js';
 import { WATER_Y } from './moves.js';
 import { BODY, SWEEP, TRUMPET, Elephant, impact, inBody, placeSteps } from './elephant_rules.js';
 import { Beast } from './elephant_body.js';
@@ -28,7 +28,9 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = THREE.Mat
 const _a = V(), _b = V(), _c = V(), _d = V();
 const flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), ease = (k) => k * k * (3 - 2 * k);
 const near = (a, b, k) => a + (b - a) * Math.min(1, k);
-// where a keeper brings his elephant: the river steps, the roadside under the banyans; the last two are on land still to come
+// a trunk, a prop or a solid thing at a place: of the built tile, or a tree of the land round the tiles (src/land)
+const solidAt = (w, p, pad) => { if (!w.land) return tileSolid(w, p, pad); const k = w.toWorldKm(p); return w.tileAt(k.x, k.y) ? tileSolid(w, p, pad) : w.land.treeAt(p, pad); };
+// where a keeper brings his elephant: the river steps, the roadside under the banyans, the elephant lines by the Yamuna, the catchers' camp
 const PLACES = ['loc_hastina_ghat', 'loc_banyan_road_cutting', 'loc_elephant_lines', 'loc_kheda_camp'];
 const SEEN = 170, FAR = 230, SIGN = 600;               // m: he comes; he is taken away; his mark is on the map
 const UP_S = 2.5, DOWN_S = 1.5, REACH = 1.7;
@@ -466,7 +468,12 @@ export class Elephants {
 
   // ================================================================ where he is to be found
   quiet() { const g = this.g; return !!g && !g.runner.busy && !g.cine && !(g.autopilot && g.autopilot.on) && !g.inputLocked() && !this.inRoom(); }
-  km(id) { const g = this.g, d = this.none.get(id); if (d !== undefined && d !== 'tried') return d; let p = null; try { p = g.rawLocation(id, 0); } catch { /* not in this data */ } if (p && Number.isFinite(p.x) && this.h.world.tileAt(p.x, p.y)) { p = { x: p.x, y: p.y, id }; this.none.set(id, p); } return p; }
+  // a place whose town or spot is on the land round the tiles (rawLocation knows the towns of the loaded tiles only)
+  onLand(id) {
+    const L = this.h.world.land, l = this.g.locs.get(id), at = l && l.at; if (!L || !at) return null; const S = L.spec, b = S.settlements.find((q) => q.id === at.settlement) || S.pois.find((q) => q.id === at.poi); if (!b) return null;
+    const o = Array.isArray(l.offset_m) ? l.offset_m : [0, 0]; return { x: b.x + o[0] / 1000, y: b.y + o[1] / 1000 };
+  }
+  km(id) { const g = this.g, d = this.none.get(id); if (d !== undefined && d !== 'tried') return d; let p = null; try { p = g.rawLocation(id, 0) || this.onLand(id); } catch { /* not in this data */ } if (p && Number.isFinite(p.x) && (this.h.world.tileAt(p.x, p.y) || (this.h.world.land && this.h.world.land.inside(p.x, p.y)))) { p = { x: p.x, y: p.y, id }; this.none.set(id, p); } return p; }
   places() {
     const h = this.h, g = this.g; if (!g || this.off) return; const s = h.state, E = this.E;
     if (E) {
