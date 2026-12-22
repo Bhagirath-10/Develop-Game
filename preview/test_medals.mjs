@@ -169,7 +169,7 @@ async function run(name, opts) {
   }
   if (job) {
     await MD('showNext', ['test']);
-    await page.waitForSelector('[data-ui="next_job"]', { state: 'visible', timeout: 60000 });
+    await page.waitForSelector('.nx:not(.out) [data-ui="next_job"]', { state: 'visible', timeout: 60000 });      // (the new card, not the one that fades out; it waits until the rumour's text is gone)
     const jb = (await MD('next')).opts.find((o) => o.kind === 'job');
     await press('next_job');
     const wp = await E(() => window.__preview.ui.waypoint());
