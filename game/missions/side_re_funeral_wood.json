@@ -242,7 +242,7 @@
           "reason": {
             "key": "m.side_re_funeral_wood.f.tough_dead",
             "en": "Blood on the burning ground, at a funeral.",
-            "hi": "अंत्येष्टि में श्मशान पर ख़ून।"
+            "hi": "श्मशान में, अंतिम संस्कार के समय रक्त बहा।"
           }
         }
       ],
@@ -298,8 +298,8 @@
           "mood": "sad",
           "text": {
             "key": "d.side_re_funeral_wood.c_son.1",
-            "en": "He sold me wet wood and half of what I paid for. It will not burn, and the sun is going.",
-            "hi": "उसने मुझे गीली लकड़ी बेची और जितने का दाम लिया उसकी आधी। यह जलेगी नहीं, और सूरज ढल रहा है।"
+            "en": "He sold me half the wood, and wet. The sun is going down.",
+            "hi": "उसने मुझे गीली लकड़ी दी, वह भी आधी। यह जलेगी नहीं, और सूरज ढल रहा है।"
           }
         },
         {
@@ -331,8 +331,8 @@
           "mood": "sad",
           "text": {
             "key": "d.side_re_funeral_wood.c_rites.2",
-            "en": "He made pots for forty years. Every house in our lane drinks from his hands. Thank you for carrying him the last of it.",
-            "hi": "उन्होंने चालीस वर्ष घड़े बनाए। हमारी गली का हर घर उनके हाथों का पानी पीता है। धन्यवाद कि तुमने उनके लिए यह अंतिम बोझ उठाया।"
+            "en": "Our whole lane drinks from his pots. You carried his last load.",
+            "hi": "हमारी पूरी गली उन्हीं के घड़ों से पानी पीती है। उनका अंतिम बोझ तुमने उठाया।"
           }
         }
       ]
@@ -356,8 +356,8 @@
           "id": "shame",
           "text": {
             "key": "d.side_re_funeral_wood.c_seller.choice.shame",
-            "en": "You sold this boy wet wood at his father's pyre. Give back his money.",
-            "hi": "तुमने इसके पिता की चिता पर गीली लकड़ी बेची। इसका पैसा लौटाओ।"
+            "en": "You sold him wet wood for his father's pyre. Give it back.",
+            "hi": "तुमने इसे पिता की चिता के लिए गीली लकड़ी बेची। दाम लौटाओ।"
           },
           "effects": [
             {
@@ -452,8 +452,8 @@
       "id": "shamed",
       "text": {
         "key": "m.side_re_funeral_wood.medal.shamed",
-        "en": "Make the woodseller give the son his money back.",
-        "hi": "लकड़ी वाले से बेटे का पैसा लौटवाओ।"
+        "en": "Make the woodseller return the son's money.",
+        "hi": "लकड़ी वाले से बेटे के दाम लौटवाओ।"
       },
       "check": {
         "type": "flag",
@@ -508,7 +508,7 @@
     "tough_dead": {
       "key": "m.side_re_funeral_wood.tip.tough_dead",
       "en": "Fists only at a funeral.",
-      "hi": "अंत्येष्टि में केवल मुक्के।"
+      "hi": "श्मशान में केवल मुक्के।"
     }
   }
 }
