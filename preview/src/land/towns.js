@@ -168,6 +168,14 @@ export function layout(s, chapter = 1, spots = []) {
     if (!KEEP.has(k) && near.some(([px, py]) => Math.hypot(px - x, py - y) < Math.max(w, d) / 2 + 9)) return;
     items.push({ k, x, y, rot, w, h, d }); if (solid) solids.push({ x, y, hw: w / 2 + 0.15, hd: d / 2 + 0.15, rot, h, see: SEE_THROUGH.has(k) || Math.min(w, d) < 0.8 });
   };
+  // the middle's well, altar or fire: about 6 m aside where a mission's place lies within 3 m of it (nobody set
+  // there stands in the well), on the side away from the places
+  const aside = (x, y) => {
+    if (!near.some(([px, py]) => Math.hypot(px - x, py - y) < 3 + 1.4)) return [x, y];
+    let best = [x + 6, y], bd = -1;
+    for (let k = 0; k < 12; k++) { const a = (k / 12) * Math.PI * 2, cx = x + Math.cos(a) * 6.5, cy = y + Math.sin(a) * 6.5, d = Math.min(...near.map(([px, py]) => Math.hypot(px - cx, py - cy))); if (d > bd) { bd = d; best = [cx, cy]; } }
+    return best;
+  };
   const Rm = s.size * 500;
   if (s.walled) {
     const S = s.wallS * 1000, gate = 7, cap = s.kind === 'capital' || s.kind === 'city';
@@ -212,7 +220,7 @@ export function layout(s, chapter = 1, spots = []) {
       // the market's stalls
       const mk = cap ? 34 : 22;
       for (let i = 0; i < (cap ? 18 : 8); i++) { const a = (i / (cap ? 18 : 8)) * Math.PI * 2; add('stall', Math.cos(a) * mk, -20 + Math.sin(a) * mk * 0.7, -a + Math.PI / 2, 4, 2.6, 3); }
-      add('well', 0, -20, 0, 2.4, 1.1, 2.4);
+      { const [wx, wy] = aside(0, -20); add('well', wx, wy, 0, 2.4, 1.1, 2.4); }
     }
     // houses along the streets: blocks of 60-80 m between streets of 7 m (the two main ones 16 m)
     const blk = cap ? 66 : 54, half = Math.floor(S / blk);
@@ -284,9 +292,10 @@ export function layout(s, chapter = 1, spots = []) {
   const huts = kind === 'ashrama' ? 3 + Math.round(R(1) * 3) : kind === 'camp' ? 6 + Math.round(R(1) * 6) : kind === 'herders_camp' ? 6 + Math.round(R(1) * 6) : Math.max(8, Math.min(34, Math.round((Rm * Rm) / 520)));
   const piece = kind === 'ashrama' ? 'leaf' : kind === 'camp' ? 'tent' : kind === 'herders_camp' ? 'round' : kind === 'forest_village' ? 'round' : null;
   // the open ground in the middle: a well (a fire altar at a hermitage)
-  if (kind === 'ashrama') add('altar', 0, 0, 0, 2.2, 1, 2.2);
-  else if (kind === 'camp' || kind === 'herders_camp') { add('fire', 0, 0, 0, 2, 1, 2, false); add('logs', 4, 2, 0.6, 3, 1, 1.2); }
-  else add('well', 0, 0, 0, 2.4, 1.1, 2.4);
+  const [mx, my] = aside(0, 0);
+  if (kind === 'ashrama') add('altar', mx, my, 0, 2.2, 1, 2.2);
+  else if (kind === 'camp' || kind === 'herders_camp') { add('fire', mx, my, 0, 2, 1, 2, false); const [lx, ly] = aside(mx + 4, my + 2); add('logs', lx, ly, 0.6, 3, 1, 1.2); }
+  else add('well', mx, my, 0, 2.4, 1.1, 2.4);
   const ring0 = kind === 'ashrama' ? 14 : 16;
   for (let i = 0; i < huts; i++) {
     const a = (i / huts) * Math.PI * 2 + R(i + 40) * 0.5, r = ring0 + R(i + 60) * Math.max(10, Rm * 0.55);

@@ -210,6 +210,7 @@ export class Land {
     return {
       terrain: () => this.terrain.testApi(), towns: () => this.towns.testApi(), flora: () => ({ ...this.flora.counts, chunks: this.flora.chunks.size }), cover: () => ({ ...this.cover.counts }),
       roads: () => ({ tris: this.roads.tris || 0, nodes: this.roads.graph ? this.roads.graph.nodes.length : 0 }), explore: () => this.explore.testApi(), cleared: () => this.cleared || 0,
+      walledTowns: () => this.spec.settlements.filter((s) => s.walled && !this.world.tileAt(s.x, s.y) && !this.towns.builtSquare(s.x, s.y)).map((s) => ({ id: s.id, x: s.x, y: s.y, S: s.wallS })),
       spec: () => ({ rivers: this.spec.rivers.length, roads: this.spec.roads.length, settlements: this.spec.settlements.length, named: this.spec.settlements.filter((s) => s.name).length, fords: this.spec.fords.length, ferries: this.spec.ferries.length, domain: DOMAIN, initMs: this.initMs }),
       height: (x, y) => this.fn.height(x, y), heightKm: (x, y) => this.terrain.heightKm(x, y),
       place: (id) => { const s = this.spec.settlements.find((q) => q.id === id); return s ? { id: s.id, name: s.name, kind: s.kind, x: s.x, y: s.y, size: s.size, walled: !!s.walled, wallS: s.wallS, h: s.h } : null; },

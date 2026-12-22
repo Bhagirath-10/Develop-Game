@@ -201,15 +201,19 @@ async function run(name, opts, query) {
     }
     R.edges = R0;
     // the gates of the land's walled towns, both ways, on foot and in the chariot
-    const towns = await L((land) => land.spec.settlements.filter((s) => ['capital', 'city', 'town', 'hill_fort', 'fort'].includes(s.kind) && !land.world.tileAt(s.x, s.y) && !land.towns.builtSquare(s.x, s.y)).map((s) => ({ id: s.id, x: s.x, y: s.y, S: s.wallS })));
-    const gates = [];
+    const towns = await L((land) => land.walledTowns());
+    const gates = [], walls = [];
     for (const t of towns) {
       await go(t.x, t.y - t.S - 0.06, 0);
       await until('town made ' + t.id, (id) => window.__preview.land.towns().places.includes(id), 60000, t.id);
       const lines = [[0, -1], [1, 0], [0, 1], [-1, 0]].map(([dx, dy], i) => ({ id: `${t.id} ${'SENW'[i]}`, ax: t.x + dx * (t.S + 0.04), ay: t.y + dy * (t.S + 0.04), bx: t.x + dx * (t.S - 0.04), by: t.y + dy * (t.S - 0.04), edge: 40 }));
       const all = lines.concat(lines.map((l) => ({ ...l, id: l.id + ' out', ax: l.bx, ay: l.by, bx: l.ax, by: l.ay })));
       for (const mode of ['foot', 'chariot']) for (const r of await sweep(all, mode)) gates.push({ ...r, mode });
+      // (and the sweep sees a wall: 45 m east of the south gate he is stopped)
+      const [w] = await sweep([{ id: t.id + ' wall', ax: t.x + 0.045, ay: t.y - t.S - 0.03, bx: t.x + 0.045, by: t.y - t.S + 0.03, edge: 30 }], 'foot');
+      walls.push(w);
     }
+    check('the sweep sees the town walls (beside each south gate he is stopped)', walls.length && walls.every((w) => w.why === 'wall'), walls.map((w) => `${w.id} ${w.why} @${w.at}`));
     const shut = gates.filter((g) => g.why && g.why !== 'deep');
     check('every gate of every walled town on the land lets him through, on foot and in the chariot, both ways', towns.length >= 5 && shut.length === 0, { towns: towns.map((t) => t.id), gates: gates.length, shut: shut.slice(0, 10).map((g) => `${g.id} ${g.mode} ${g.why} @${g.at}`) });
   }
@@ -354,8 +358,10 @@ async function run(name, opts, query) {
     // O2: twice round the land (far tiles are let go after a few seconds in this test: ?dropms=4000)
     const round = async (k) => {
       for (const [x, y] of [[5.5, 6.35], [13.0, 2.4], [7.0, 1.6], [13.8, 8.25], [home.x, home.y]]) { await go(x, y, 0); await page.waitForTimeout(5000); await frames(6); }
-      await frames(30);
-      return E(() => { const Q = window.__preview.quality(); return { ...Q.memory, frameMs: Q.frameMs, calls: Q.calls }; });
+      // (measured at home once the land has nothing left to make: the last 60 frames' median, the calls and triangles)
+      await until('the land idle', () => { const t = window.__preview.land.terrain(); return t.busy === 0; }, 60000);
+      await frames(70);
+      return E(() => { const Q = window.__preview.quality(); return { ...Q.memory, frameMs: Q.frameMed ?? Q.frameMs, frameMean: Q.frameMs, calls: Q.calls, tris: Q.triangles }; });
     };
     const m1 = await round(1), m2 = await round(2);
     R.perf.longRide = { m1, m2, terrain: await L((land) => land.terrain()) };
@@ -363,7 +369,9 @@ async function run(name, opts, query) {
     check('O2: far tiles are let go on a long ride', m2.dropped > 0, { dropped: m2.dropped, tiles: m2.tiles });
     // (the JS heap is reported, not checked: a browser collects its garbage when it likes)
     check('O2: the second round does not grow the memory on the GPU (geometries, textures within 10%)', m2.geometries <= m1.geometries * 1.1 + 20 && m2.textures <= m1.textures * 1.1 + 4, { m1, m2 });
-    check('O2: the frame time does not grow on the second round', !m1.frameMs || m2.frameMs <= m1.frameMs * 1.25 + 30, { m1: m1.frameMs, m2: m2.frameMs });
+    // (the same picture both times: the same calls and triangles within 10 %, and the frame's median time; a software
+    // renderer on a shared machine varies, so the time is given 35 % more and the draws decide)
+    check('O2: the frame time does not grow on the second round', !m1.frameMs || (m2.calls <= m1.calls * 1.1 + 5 && m2.tris <= m1.tris * 1.1 && m2.frameMs <= m1.frameMs * 1.35 + 30), { m1: { ms: m1.frameMs, mean: m1.frameMean, calls: m1.calls, tris: m1.tris }, m2: { ms: m2.frameMs, mean: m2.frameMean, calls: m2.calls, tris: m2.tris } });
     check('O2: the track of his steps stays short', (await E(() => window.__preview.game && window.__preview.game._game ? window.__preview.game._game.trail.length : 0)) <= 360);
     // N2: a goal inside a closed building: no solid line through the walls (dashed, "no road")
     await go(home.x, home.y, 0);
