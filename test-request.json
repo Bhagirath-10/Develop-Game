@@ -1,0 +1,100 @@
+{
+ "preview_run": "51092513419",
+ "tests": [
+  {
+   "name": "acting-audit-desk",
+   "file": "test_acting.mjs",
+   "env": {
+    "ACTING_PARTS": "audit,desk"
+   }
+  },
+  {
+   "name": "acting-phone",
+   "file": "test_acting.mjs",
+   "env": {
+    "ACTING_PARTS": "phone"
+   }
+  },
+  {
+   "name": "cast-data-models",
+   "file": "test_cast.mjs",
+   "env": {
+    "CAST_PARTS": "data,models"
+   }
+  },
+  {
+   "name": "cast-phone",
+   "file": "test_cast.mjs",
+   "env": {
+    "CAST_PARTS": "phone"
+   }
+  },
+  {
+   "name": "cast-page-1-4",
+   "file": "test_cast.mjs",
+   "env": {
+    "CAST_PARTS": "page",
+    "CAST_PAGE": "1/4"
+   }
+  },
+  {
+   "name": "cast-page-2-4",
+   "file": "test_cast.mjs",
+   "env": {
+    "CAST_PARTS": "page",
+    "CAST_PAGE": "2/4"
+   }
+  },
+  {
+   "name": "cast-page-3-4",
+   "file": "test_cast.mjs",
+   "env": {
+    "CAST_PARTS": "page",
+    "CAST_PAGE": "3/4"
+   }
+  },
+  {
+   "name": "cast-page-4-4",
+   "file": "test_cast.mjs",
+   "env": {
+    "CAST_PARTS": "page",
+    "CAST_PAGE": "4/4"
+   }
+  },
+  {
+   "name": "look",
+   "file": "test_look.mjs",
+   "env": {}
+  },
+  {
+   "name": "crowd",
+   "file": "test_crowd.mjs",
+   "env": {}
+  },
+  {
+   "name": "download",
+   "file": "test_download.mjs",
+   "env": {}
+  },
+  {
+   "name": "blank",
+   "file": "test_blank.mjs",
+   "env": {}
+  },
+  {
+   "name": "world",
+   "file": "test_world.mjs",
+   "env": {}
+  },
+  {
+   "name": "mount",
+   "file": "test_mount.mjs",
+   "env": {}
+  },
+  {
+   "name": "encounters",
+   "file": "test_encounters.mjs",
+   "env": {}
+  }
+ ]
+}

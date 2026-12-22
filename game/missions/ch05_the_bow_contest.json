@@ -400,7 +400,7 @@
           }
         }
       ],
-      "next": "peace"
+      "next": "the_stampede"
     },
     {
       "id": "shield_brahmins",
@@ -462,6 +462,40 @@
           }
         }
       ],
+      "next": "the_stampede"
+    },
+    {
+      "id": "the_stampede",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "lost_boy", "npc": "npc_x_trampled_boy", "model": "townsman", "location": "loc_svayamvara_field" },
+        { "do": "start_timer", "timer": "crush", "seconds": 60 },
+        { "do": "start_timer", "timer": "crush_fast", "seconds": 30 },
+        { "do": "play_dialogue", "conversation": "c_stampede" },
+        {
+          "do": "show_hint",
+          "text": { "key": "hint.ch05b.stampede", "en": "Get him out. The crowd runs east.", "hi": "उसे निकालो। भीड़ पूरब भाग रही है।" }
+        }
+      ],
+      "objectives": [
+        {
+          "id": "save_boy",
+          "type": "escort",
+          "hud": { "key": "m.ch05b.o.boy", "en": "The crowd breaks! Get the boy to the east gate", "hi": "भीड़ टूटी! लड़के को पूर्वी द्वार ले जाओ" },
+          "target": "obj_lost_boy",
+          "location": "loc_field_east_gate",
+          "radius_m": 8,
+          "params": { "max_gap_m": 15 }
+        }
+      ],
+      "fail": [
+        {
+          "id": "boy_trampled",
+          "when": { "type": "timer_expired", "timer": "crush" },
+          "reason": { "key": "m.ch05b.f.boy", "en": "You lost the boy in the crowd.", "hi": "भीड़ में लड़का खो गया।" }
+        }
+      ],
+      "on_exit": [ { "do": "stop_timer", "timer": "crush" }, { "do": "stop_timer", "timer": "crush_fast" } ],
       "next": "peace"
     },
     {
@@ -605,8 +639,8 @@
           "mood": "amused",
           "text": {
             "key": "d.ch05_the_bow_contest.c_wager.1",
-            "en": "Fifteen days the kings have feasted, and fifteen days their men have argued who is the best shot. Today we settle it.",
-            "hi": "पंद्रह दिन राजाओं ने भोज किया, और पंद्रह दिन उनके लोग बहस करते रहे कि सबसे अच्छा निशानेबाज़ कौन है। आज फ़ैसला होगा।"
+            "en": "Fifteen days we argued: who is the best shot? Today we settle it.",
+            "hi": "पंद्रह दिन सब बहस करते रहे कि सबसे अच्छा निशानेबाज़ कौन है। आज निर्णय होगा।"
           }
         },
         {
@@ -683,8 +717,8 @@
           "mood": "calm",
           "text": {
             "key": "d.ch05_the_bow_contest.c_contest.3",
-            "en": "One by one the kings came down to the bow. Many could not even bring it to the string. The bow threw them, and their crowns rolled in the dust.",
-            "hi": "एक-एक कर राजा धनुष तक आए। बहुत-से तो उस पर प्रत्यंचा तक न ला सके। धनुष ने उन्हें पटक दिया, और उनके मुकुट धूल में लुढ़क गए।"
+            "en": "One by one the kings failed. The bow threw them into the dust.",
+            "hi": "एक-एक कर राजा आए। बहुत-से प्रत्यंचा भी न चढ़ा सके। धनुष ने उन्हें धूल में पटक दिया।"
           }
         },
         {
@@ -851,7 +885,7 @@
           "text": {
             "key": "d.ch05_the_bow_contest.c_order.choice.shield",
             "en": "Let the kings fight their own quarrel. I go to the brahmins.",
-            "hi": "राजा अपना झगड़ा खुद लड़ें। मैं ब्राह्मणों के पास जाता हूँ।"
+            "hi": "राजा अपना झगड़ा ख़ुद लड़ें। मैं ब्राह्मणों के पास जाता हूँ।"
           },
           "effects": [
             {
@@ -1011,7 +1045,7 @@
           "text": {
             "key": "d.ch05_the_bow_contest.c_aftermath.3",
             "en": "Here. Your pay, as promised.",
-            "hi": "लो। तुम्हारा वेतन, जैसा वादा था।"
+            "hi": "लो। तुम्हारा वेतन, जैसा कहा था।"
           }
         },
         {
@@ -1031,6 +1065,26 @@
             "en": "Then the potter is having a better week than our king.",
             "hi": "तो कुम्हार का सप्ताह हमारे राजा से अच्छा जा रहा है।"
           }
+        }
+      ]
+    },
+    {
+      "id": "c_stampede",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch05b.stampede.1",
+            "en": "The big brahmin tore up a tree! They are running!",
+            "hi": "उस बड़े ब्राह्मण ने पेड़ उखाड़ लिया! सब भाग रहे हैं!"
+          }
+        },
+        {
+          "speaker": "npc_x_trampled_boy",
+          "mood": "afraid",
+          "text": { "key": "d.ch05b.stampede.2", "en": "Mother! Mother, where are you?", "hi": "माँ! माँ, तुम कहाँ हो?" }
         }
       ]
     }
@@ -1077,6 +1131,14 @@
       "check": {
         "type": "objective_done",
         "objective": "pull_fallen"
+      }
+    },
+    {
+      "id": "quick_boy",
+      "text": { "key": "m.ch05b.medal.boy", "en": "Get the boy out in 30 seconds", "hi": "30 सेकंड में लड़के को निकालो" },
+      "check": {
+        "type": "all",
+        "of": [ { "type": "objective_done", "objective": "save_boy" }, { "type": "not", "of": [ { "type": "timer_expired", "timer": "crush_fast" } ] } ]
       }
     }
   ],
@@ -1174,5 +1236,8 @@
       "kind": "design",
       "note": "The retainers' copy of the device, the wager, the Kosala king and captain, the crowd and the choice between the captain and the brahmins are our own invention."
     }
-  ]
+  ],
+  "fail_tips": {
+    "boy_trampled": { "key": "m.ch05_the_bow_contest.tip.boy_trampled", "en": "Go now. Keep him close behind you.", "hi": "अभी चलो। उसे अपने पीछे पास रखो।" }
+  }
 }
