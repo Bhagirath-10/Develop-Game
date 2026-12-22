@@ -78,7 +78,9 @@
     "skip_after_fails": 0,
     "on_death": "wake_at_healer"
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "rules",
   "stages": [
     {
@@ -194,6 +196,46 @@
             "moving": "pendulum",
             "swing_s": 2.5,
             "count_hits_in": "score"
+          }
+        }
+      ],
+      "next": "gust"
+    },
+    {
+      "id": "gust",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "m.side_act_archery_contest.h.gust",
+            "en": "A gust off the river. Aim into the wind.",
+            "hi": "नदी से झोंका। हवा की ओर निशाना साधो।"
+          }
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_gust"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "gust_round",
+          "type": "hit_targets",
+          "target": "obj_straw_targets",
+          "count": 1,
+          "hud": {
+            "key": "m.side_act_archery_contest.o.gust_round",
+            "en": "Shoot-off in the gust: three arrows, one must hit.",
+            "hi": "झोंके में मुकाबला: तीन तीर, एक लगना ही चाहिए।"
+          },
+          "params": {
+            "arrows": 3,
+            "distance_m": 25,
+            "wind": 0.55,
+            "gusting": true,
+            "count_hits_in": "gust_hits",
+            "rings": true
           }
         }
       ],
@@ -488,6 +530,22 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_gust",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_act_archery_contest.c_gust.1",
+            "en": "The wind took my last arrow. Let us see it take yours.",
+            "hi": "हवा मेरा आख़िरी तीर ले गई। देखें तुम्हारा लेती है या नहीं।"
+          }
+        }
+      ]
     }
   ],
   "medals": [
@@ -539,13 +597,27 @@
           }
         ]
       }
+    },
+    {
+      "id": "gust_three",
+      "text": {
+        "key": "m.side_act_archery_contest.medal.gust_three",
+        "en": "All three arrows home in the gust.",
+        "hi": "झोंके में तीनों तीर निशाने पर।"
+      },
+      "check": {
+        "type": "counter_at_least",
+        "counter": "gust_hits",
+        "value": 3
+      }
     }
   ],
   "rewards": {
-    "xp": 40,
+    "xp": 60,
     "skill_xp": {
       "dhanus": 30
-    }
+    },
+    "nishka": 1
   },
   "outcomes": [
     {
@@ -624,6 +696,10 @@
     {
       "kind": "design",
       "note": "Places: loc_school_range = range of poi school_of_arms (Hastinapura); loc_school_tree_target = the tree at the end of the range used in ch01_school_of_arms."
+    },
+    {
+      "kind": "design",
+      "note": "Wave 8 twist: a shoot-off in a river gust before the bird; a miss with all three fails the round (checkpoint)."
     }
   ]
 }
