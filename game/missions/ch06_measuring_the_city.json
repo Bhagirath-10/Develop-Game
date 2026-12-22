@@ -337,6 +337,40 @@
           "item": "item_measuring_cord"
         }
       ],
+      "next": "pulled_pegs"
+    },
+    {
+      "id": "pulled_pegs",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "peg_boy", "npc": "npc_x_nishada_boy", "model": "forest", "location": "loc_indraprastha" },
+        { "do": "set_npc_task", "id": "peg_boy", "task": "flee" },
+        { "do": "play_dialogue", "conversation": "c_pegs" },
+        { "do": "start_timer", "timer": "pegs_boy_fast", "seconds": 35 }
+      ],
+      "objectives": [
+        {
+          "id": "catch_peg_boy",
+          "type": "follow",
+          "hud": { "key": "m.ch06m.o.pegboy", "en": "A boy pulls up the pegs! Catch him", "hi": "एक लड़का खूँटियाँ उखाड़ रहा है! पकड़ो" },
+          "target": "obj_peg_boy",
+          "location": "loc_khandava_edge",
+          "radius_m": 10,
+          "params": { "catch_m": 3, "lost_flag": "ch06.pegs_gone" }
+        }
+      ],
+      "fail": [
+        {
+          "id": "pegs_gone",
+          "when": { "type": "flag", "flag": "ch06.pegs_gone", "equals": true },
+          "reason": { "key": "m.ch06m.f.pegs", "en": "The pegs vanished into the forest.", "hi": "खूँटियाँ जंगल में ग़ायब हो गईं।" }
+        }
+      ],
+      "on_exit": [
+        { "do": "stop_timer", "timer": "pegs_boy_fast" },
+        { "do": "set_npc_task", "id": "peg_boy", "task": "idle" },
+        { "do": "play_dialogue", "conversation": "c_pegs_after" }
+      ],
       "next": "dig_the_moat"
     },
     {
@@ -926,6 +960,33 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_pegs",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_o_vishvaka",
+          "mood": "angry",
+          "text": { "key": "d.ch06m.pegs.1", "en": "The pegs! Someone pulls up the line!", "hi": "खूँटियाँ! कोई रेखा उखाड़ रहा है!" }
+        }
+      ]
+    },
+    {
+      "id": "c_pegs_after",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_nishada_boy",
+          "mood": "angry",
+          "text": { "key": "d.ch06m.pegs.2", "en": "Your line ran over my grandfather's grave!", "hi": "तुम्हारी रेखा मेरे दादा की समाधि पर से गई!" }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": { "key": "d.ch06m.pegs.3", "en": "Then show me where. The cord can bend.", "hi": "तो दिखाओ कहाँ। रस्सी मुड़ सकती है।" }
+        }
+      ]
     }
   ],
   "medals": [
@@ -979,6 +1040,17 @@
             "flag": "ch06.killed_fleeing",
             "equals": true
           }
+        ]
+      }
+    },
+    {
+      "id": "quick_peg_boy",
+      "text": { "key": "m.ch06m.medal.pegboy", "en": "Catch the peg boy in 35 seconds", "hi": "35 सेकंड में खूँटी वाले लड़के को पकड़ो" },
+      "check": {
+        "type": "all",
+        "of": [
+          { "type": "objective_done", "objective": "catch_peg_boy" },
+          { "type": "not", "of": [ { "type": "timer_expired", "timer": "pegs_boy_fast" } ] }
         ]
       }
     }
@@ -1099,5 +1171,8 @@
       "kind": "design",
       "note": "Vishvaka, Nila, the settlers' column, the robbers at the ford, the pegs and baskets and the quarrel over the stream are our own invention."
     }
-  ]
+  ],
+  "fail_tips": {
+    "pegs_gone": { "key": "m.ch06_measuring_the_city.tip.pegs_gone", "en": "Chase at once, before the trees.", "hi": "पेड़ों से पहले, तुरंत पीछा करो।" }
+  }
 }

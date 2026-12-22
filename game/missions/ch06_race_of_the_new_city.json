@@ -205,12 +205,6 @@
       "on_enter": [
         {
           "do": "spawn_prop",
-          "id": "obj_rival_chariots",
-          "model": "chariot_two_horse_pair",
-          "location": "loc_ip_race_line"
-        },
-        {
-          "do": "spawn_prop",
           "id": "obj_city_gates",
           "model": "gate_markers_4",
           "location": "loc_indraprastha"
@@ -224,7 +218,9 @@
         {
           "do": "play_dialogue",
           "conversation": "c_counting"
-        }
+        },
+        { "do": "spawn_npc", "id": "rival_vrishni", "npc": "npc_x_driver_vrishni", "model": "suta", "location": "loc_ip_race_line" },
+        { "do": "spawn_npc", "id": "rival_matsya", "npc": "npc_x_driver_matsya", "model": "suta", "location": "loc_ip_race_line" }
       ],
       "objectives": [
         {
@@ -242,10 +238,7 @@
             "laps": 2,
             "vehicle": "obj_bhanu_chariot",
             "turning_post": "loc_ip_ferry",
-            "rivals": [
-              "ashu",
-              "obj_rival_chariots"
-            ],
+            "rivals": ["ashu", "rival_vrishni", "rival_matsya"],
             "lost_flag": "ch06.ashu_won",
             "loose_wheel_unless_flag": "ch06.found_loose_pin",
             "ram_flag": "ch06.rammed_ashu",
@@ -323,6 +316,44 @@
           }
         }
       ],
+      "next": "ashus_grooms"
+    },
+    {
+      "id": "ashus_grooms",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "ashu_groom_1", "npc": "npc_x_ashu_groom_goad", "model": "groom_gandhara", "location": "loc_ip_royal_road" },
+        { "do": "spawn_npc", "id": "ashu_groom_2", "npc": "npc_x_ashu_groom_club", "model": "groom_gandhara", "location": "loc_ip_royal_road" },
+        { "do": "set_npc_task", "id": "ashu_groom_1", "task": "fight_player" },
+        { "do": "set_npc_task", "id": "ashu_groom_2", "task": "fight_player" },
+        { "do": "play_dialogue", "conversation": "c_grooms" },
+        { "do": "start_timer", "timer": "grooms_fast", "seconds": 45 }
+      ],
+      "objectives": [
+        {
+          "id": "beat_ashu_grooms",
+          "type": "defeat",
+          "hud": { "key": "m.ch06r.o.grooms", "en": "Ashu's grooms wait on the road! Fight (2)", "hi": "आशु के साईस सड़क पर! लड़ो (2)" },
+          "target": "obj_ashu_groom",
+          "count": 2,
+          "params": { "non_lethal": true }
+        },
+        {
+          "id": "keep_chariot",
+          "type": "survive",
+          "hud": { "key": "m.ch06r.o.chariot", "en": "Keep the prize chariot whole", "hi": "इनाम का रथ बचाओ" },
+          "target": "obj_bhanu_chariot",
+          "time_limit_s": 40
+        }
+      ],
+      "fail": [
+        {
+          "id": "killed_groom",
+          "when": { "type": "any", "of": [ { "type": "npc_dead", "npc": "npc_x_ashu_groom_goad" }, { "type": "npc_dead", "npc": "npc_x_ashu_groom_club" } ] },
+          "reason": { "key": "m.ch06r.f.killed", "en": "Blood at the wedding feast. Anga is shamed.", "hi": "विवाह-उत्सव में रक्त। अंग लज्जित हुआ।" }
+        }
+      ],
+      "on_exit": [ { "do": "stop_timer", "timer": "grooms_fast" } ],
       "next": "the_report"
     },
     {
@@ -731,6 +762,26 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_grooms",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_ashu_groom_goad",
+          "mood": "amused",
+          "text": { "key": "d.ch06r.grooms.1", "en": "Ashu says the prize goes home in pieces.", "hi": "आशु कहता है इनाम टुकड़ों में घर जाएगा।" }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch06r.grooms.2",
+            "en": "Ashu loses on the road, and wins in the dark. Come.",
+            "hi": "आशु सड़क पर हारता है, अँधेरे में जीतता है। आओ।"
+          }
+        }
+      ]
     }
   ],
   "medals": [
@@ -776,6 +827,17 @@
         "type": "flag",
         "flag": "ch06.won_clear",
         "equals": true
+      }
+    },
+    {
+      "id": "quick_grooms",
+      "text": { "key": "m.ch06r.medal.grooms", "en": "Beat Ashu's grooms in 45 seconds", "hi": "45 सेकंड में आशु के साईसों को हराओ" },
+      "check": {
+        "type": "all",
+        "of": [
+          { "type": "objective_done", "objective": "beat_ashu_grooms" },
+          { "type": "not", "of": [ { "type": "timer_expired", "timer": "grooms_fast" } ] }
+        ]
       }
     }
   ],
@@ -867,5 +929,8 @@
       "kind": "design",
       "note": "The race, Vegavat, Ashu and the loosened pin, the counting of the gates, Karna's message and Bhanu's report to Duryodhana are our own invention. The number of gates (four) is a game choice."
     }
-  ]
+  ],
+  "fail_tips": {
+    "killed_groom": { "key": "m.ch06_race_of_the_new_city.tip.killed_groom", "en": "Goad and fists only. No blades.", "hi": "केवल अंकुश और मुक्के। शस्त्र नहीं।" }
+  }
 }

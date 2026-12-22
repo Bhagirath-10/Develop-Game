@@ -1,0 +1,45 @@
+{
+ "preview_run": "51016396781",
+ "tests": [
+  {
+   "name": "feel-desk",
+   "file": "test_feel.mjs",
+   "env": {
+    "FEEL_TIERS": "desk"
+   }
+  },
+  {
+   "name": "feel-phone",
+   "file": "test_feel.mjs",
+   "env": {
+    "FEEL_TIERS": "phone"
+   }
+  },
+  {
+   "name": "session-desktop",
+   "file": "test_session.mjs",
+   "env": {
+    "SESSION_ONLY": "desktop"
+   }
+  },
+  {
+   "name": "session-phone",
+   "file": "test_session.mjs",
+   "env": {
+    "SESSION_ONLY": "phone"
+   }
+  },
+  {
+   "name": "mission",
+   "file": "test_mission.mjs",
+   "env": {}
+  },
+  {
+   "name": "controls-desktop",
+   "file": "test_controls.mjs",
+   "env": {
+    "CONTROLS_ONLY": "desktop"
+   }
+  }
+ ]
+}
