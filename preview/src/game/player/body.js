@@ -26,7 +26,7 @@ function aim(b, c, dir, w) {
   if (!b || !c || !b.parent || w <= 0.001) return;
   b.getWorldPosition(_a); c.getWorldPosition(_b);
   _d.subVectors(_b, _a); if (_d.lengthSq() < 1e-8) return; _d.normalize();
-  _wq.setFromUnitVectors(_d, dir); if (w < 1) _wq.slerpQuaternions(ID, _wq, w);
+  _wq.setFromUnitVectors(_d, dir); if (w < 1) _wq.slerp(ID, 1 - w);      // (slerpQuaternions(ID, _wq, w) overwrites _wq first: no turn at all)
   b.parent.getWorldQuaternion(_pq);
   b.quaternion.premultiply(_q.copy(_pq).invert().multiply(_wq).multiply(_pq));
   b.updateMatrixWorld(true);
