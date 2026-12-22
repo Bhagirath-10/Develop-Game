@@ -165,6 +165,7 @@
       "id": "the_gate",
       "checkpoint": true,
       "on_enter": [
+        { "do": "set_npc_task", "id": "bhadra", "task": "follow_player" },
         {
           "do": "set_npc_task",
           "id": "bhima",

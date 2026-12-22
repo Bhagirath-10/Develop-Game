@@ -189,6 +189,7 @@
       "id": "march",
       "checkpoint": true,
       "on_enter": [
+        { "do": "set_npc_task", "id": "bhadra", "task": "follow_player" },
         {
           "do": "spawn_prop",
           "id": "obj_grain_carts",
