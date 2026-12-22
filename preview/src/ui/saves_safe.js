@@ -14,8 +14,8 @@ import * as SV from './saves.js';
 const W = {
   en: { opened_copy: 'Broken save: its copy opened', opened_older: 'Broken save: older one opened', load_failed: 'This save could not be opened. Your saves are kept.',
     not_saved: 'Not saved. Free some space.', newer_game: 'This save is from a newer game.', still_loading: 'Still loading…', back_title: 'Back to title' },
-  hi: { opened_copy: 'खराब सेव: उसकी प्रति खुली', opened_older: 'खराब सेव: पुराना खुला', load_failed: 'यह सेव नहीं खुला। आपके सेव सुरक्षित हैं।',
-    not_saved: 'सेव नहीं हुआ। जगह खाली करें।', newer_game: 'यह सेव नए खेल का है।', still_loading: 'अभी लोड हो रहा है…', back_title: 'शीर्षक पर लौटें' },
+  hi: { opened_copy: 'सेव ख़राब था: उसकी प्रति खुली', opened_older: 'सेव ख़राब था: पुराना वाला खुला', load_failed: 'यह सेव नहीं खुला। बाकी सेव सुरक्षित हैं।',
+    not_saved: 'सेव नहीं हुआ। थोड़ी जगह खाली करें।', newer_game: 'यह सेव खेल के नए संस्करण का है।', still_loading: 'खेल अभी खुल रहा है…', back_title: 'मुख्य पर्दे पर लौटें' },
 };
 export const sw = (lang, k) => (W[lang] || W.en)[k] || W.en[k];
 export const AUTOSAVE_QUIET_S = 300;
@@ -164,8 +164,8 @@ export function savesTestApi(u) {
 // ---------------------------------------------------------------- a copy in a file (doc 21 M6)
 // The saves live in this browser only: clearing it, or removing the app, lost everything.  The Load screen can now
 // write all the player's saves to one file and read them back (each one checked; broken ones are left out).
-const FW = { en: { to_file: 'To file', from_file: 'From file', file_q: 'Replace saves with the file?', file_bad: 'No good save in this file.', file_ok: 'Saves read from the file.' },
-  hi: { to_file: 'फ़ाइल में', from_file: 'फ़ाइल से', file_q: 'सेव फ़ाइल वाले से बदलें?', file_bad: 'फ़ाइल में कोई ठीक सेव नहीं।', file_ok: 'फ़ाइल से सेव आए।' } };
+const FW = { en: { to_file: 'To a file', from_file: 'From a file', file_q: 'Replace saves with the file?', file_bad: 'No good save in this file.', file_ok: 'Saves read from the file.' },
+  hi: { to_file: 'फ़ाइल में रखें', from_file: 'फ़ाइल से लाएँ', file_q: 'अपने सेव हटाकर फ़ाइल वाले रखें?', file_bad: 'इस फ़ाइल में कोई सही सेव नहीं।', file_ok: 'फ़ाइल के सेव आ गए।' } };
 const fw = (lang, k) => (FW[lang] || FW.en)[k] || FW.en[k];
 export function savesFile() {
   const saves = {};

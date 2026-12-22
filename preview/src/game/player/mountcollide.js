@@ -47,7 +47,7 @@ const lenOf = (e) => ((e.place && e.place.trees) || []).length * 7 + ((e.place &
 
 // a circle of radius `pad` at the scene point p hits a trunk, a solid or a prop: its kind, else null
 export function solidAt(world, p, pad) {
-  const km = world.toWorldKm(p); const e = world.tileAt(km.x, km.y); if (!e) return null;
+  const km = world.toWorldKm(p); const e = world.tileAt(km.x, km.y); if (!e) return world.land ? world.land.treeAt(p, pad) : null;       // off the tiles: the trunks of the land (src/land)
   const lx = p.x - e.group.position.x, ly = -(p.z - e.group.position.z);
   const g = gridOf(e); const a = g.cells.get(Math.floor(lx / CELL) * 4096 + Math.floor(ly / CELL)); if (!a) return null;
   for (const s of a) { const r = s.r + pad; if ((s.x - lx) ** 2 + (s.y - ly) ** 2 < r * r) return s.kind; }

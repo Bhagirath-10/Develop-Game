@@ -5,6 +5,8 @@ import { UI, NAMES, ITEMS, SKILLS, ORGS } from './text.js';
 import { startCard, renderFail } from './mission_card.js';     // the start card with minutes, the fail card that teaches
 import { NAMES_PLAIN } from './names_plain.js';      // names for ids that read badly
 import { nameHi } from './names_hi.js';
+import { ITEM_NAMES } from './item_names.js';      // what missions give and have carried
+import { ITEM } from './player/words.js';
 import { keyCap, inputMode } from '../ui/padmode.js';
 import { subtitlePages, shortObjective } from './subpages.js';      // a long hint in pages, a long objective's last sentence
 
@@ -55,7 +57,7 @@ export class Hud {
   // (the roster id without its one-letter group, s_ servants, a_ ambient, o_ office, x_ extras: npc_s_old_chamberlain is
   // "Old chamberlain", not "S old chamberlain")
   name(id) { const n = NAMES[id]; return n ? (n[this.lang] ?? n.en) : (NAMES_PLAIN[id] && NAMES_PLAIN[id][this.lang]) || (this.lang === 'hi' && nameHi(id)) || (id || '').replace(/^(?:npc_|p_)(?:[a-z]_)*/, '').replace(/_(?:k|p|ip)$/, '').replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase()); }   // (no name of his own: from the id, in Hindi word by word, names_hi.js)
-  item(id) { const n = ITEMS[id]; return n ? (n[this.lang] ?? n.en) : id; }
+  item(id) { const n = ITEMS[id] || ITEM_NAMES[id] || ITEM[id]; return n ? (n[this.lang] ?? n.en) : id; }
   setLang(l) {
     this.lang = l; document.documentElement.lang = l; this.root.classList.toggle('hi', l === 'hi');
     if (l === 'hi') loadDevanagari();
@@ -242,14 +244,15 @@ export class Hud {
     const tick = () => { if (!d.isConnected) return; if (!this.screen.classList.contains('on')) d._left -= 250; if (d._left > 0) { d._t = setTimeout(tick, 250); return; } d.classList.add('out'); setTimeout(() => d.remove(), 600); };
     d._t = setTimeout(tick, 250);
   }
-  // "Next: <mission> · go to the gold A · 230 m" while no mission runs
+  // "A  Next: <mission>  230 m" while no mission runs: one line.  On a phone the name goes after some seconds and the
+  // letter and the distance stay (index.html .g-next); it comes again with a new goal and when the line comes back
   setNext(text, letter) {
     if (text === this._next && letter === this._nextL) return;
-    this._next = text; this._nextL = letter;
-    this.nextBox.innerHTML = text ? `<i>${esc(letter || '!')}</i><span class="t">${esc(text)}</span><span class="d"></span>` : '';
+    this._next = text; this._nextL = letter; const pre = `${this.t('next')}: `;
+    this.nextBox.innerHTML = text ? `<i>${esc(letter || '!')}</i><span class="t">${text.startsWith(pre) ? `<em>${esc(pre)}</em>${esc(text.slice(pre.length))}` : esc(text)}</span><span class="d"></span>` : '';
     this.nextBox.classList.toggle('on', !!text);
   }
-  nextDistance(m) { const d = this.nextBox.querySelector('.d'); if (d) { const t = m == null ? '' : m >= 1000 ? ` · ${(m / 1000).toFixed(1)}\u00a0km` : ` · ${Math.round(m)}\u00a0${this.t('m')}`; if (d.textContent !== t) d.textContent = t; } }
+  nextDistance(m) { const d = this.nextBox.querySelector('.d'); if (d) { const t = m == null ? '' : m >= 1000 ? `${(m / 1000).toFixed(1)}\u00a0${this.t('km')}` : `${Math.round(m)}\u00a0${this.t('m')}`; if (d.textContent !== t) d.textContent = t; } }
   // a new story mission on the map: a short card with its first lines
   teaser(info) {
     clearTimeout(this._teaserT);

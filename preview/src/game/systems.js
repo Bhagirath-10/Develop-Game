@@ -34,7 +34,7 @@ const DYES = [
   { Dhoti: [0.5, 0.45, 0.35], Uttariya: [0.08, 0.2, 0.1], Sash: [0.45, 0.3, 0.08] }, { Dhoti: [0.62, 0.58, 0.48], Uttariya: [0.4, 0.12, 0.2], Sash: [0.12, 0.1, 0.08] },
 ];
 // the built bodies by their look (preview/site/assets/chars; six were built without clips: they cannot move)
-const NO_CLIPS = new Set(['bhima', 'bhishma', 'karna', 'dhritarashtra', 'ghatotkacha', 'p_vasanti']);
+const NO_CLIPS = new Set(['bhima', 'bhishma', 'karna', 'dhritarashtra', 'ghatotkacha']);
 const WHITE_BEARD = new Set(['bhishma', 'drona', 'kripa', 'vyasa', 'dhritarashtra', 'o_armoury_master']);
 const ROYAL_BODY = new Set(['duryodhana', 'yudhishthira', 'krishna', 'jarasandha', 'karna', 'dhritarashtra', 'gandhari', 'draupadi', 'kunti', 'chitrangada']);
 const PLAIN_BODY = new Set(['o_bahu', 'o_gauri', 'o_shona', 'ekalavya', 'jayadratha', 'arjuna', 'o_armoury_master', 'vyasa']);
@@ -125,7 +125,7 @@ export class MissionWorld {
     if (want && built.some((c) => c.id === want)) return { char: want };
     const r = want && this.roster.get(want);
     const female = r ? r.sex === 'female' : FEMALE.test(`${req.model || ''} ${req.localId || ''} ${want || ''}`);
-    const pool = built.filter((c) => c.id !== heroId && (c.sex ? (c.sex === 'female') === female : !female));
+    const pool = built.filter((c) => c.id !== heroId && !/^p_/.test(c.id) && (c.sex ? (c.sex === 'female') === female : !female));
     // (doc 20 #12: a groom, a wrestler, a boy wore a king's body, crown and white beard): the plain bodies first, a
     // royal body only for a royal part, a white beard only for an old one, never a body that has no clips (it stands
     // stiff); the crowns, the gold and the weapons of the epic's people are put away on a stand-in (game.loadBody)
@@ -456,6 +456,7 @@ export class MissionWorld {
   switchHero(id) {
     const w = this.g.hub.world; if (w.heroId === id) { this.boards = this.boards.filter((b) => !(b.kind === 'switch' && b.hero === id)); return; }
     this.boards = this.boards.filter((b) => !(b.kind === 'switch' && b.hero === id));
+    if (this.g.heroes && this.g.heroes.missionSwitch(id)) return;       // his body, his things, his place (heroes.js)
     w.heroId = id; this.gap('systems', 'switch', 'hero switch: only the hero id changes (the body stays the same)');
     this.g.hud.toast(`→ ${this.g.hud.name(id)}`, 2);
   }
