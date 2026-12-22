@@ -267,6 +267,7 @@ async function partPhone() {
   await P.frames(3);
   const hpOf = () => E((id) => { const n = window.__preview.game._game.npcs.get(id); return n ? (n.hp ?? 100) : null; }, fid);
   const hp0 = await hpOf(); let hp1 = hp0;
+  if (!(await E(() => window.__preview.hero.state().drawn))) { const w = await btn('weapon'); if (w) await tap(w); await P.frames(3); }
   for (let k = 0; k < 8 && hp1 >= hp0; k++) { await near(); const a = await btn('attack'); if (a) await tap(a); await P.frames(4); await sleep(300); hp1 = await hpOf(); }
   check('phone: Strike by touch hurts the loyalist', hp1 !== null && hp0 !== null && hp1 < hp0, { hp0, hp1 });
   const ob = await objBox(); const bs = await buttons();

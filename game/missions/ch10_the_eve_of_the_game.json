@@ -100,22 +100,20 @@
       "id": "the_key",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_npc", "id": "key_steward", "npc": "npc_x_hall_steward", "model": "steward", "location": "loc_sabha_hall_door" },
-        { "do": "set_npc_task", "id": "key_steward", "task": "stand_guard" },
-        { "do": "spawn_prop", "id": "gallery_key", "model": "bronze_key", "location": "loc_sabha_hall_door" }
+        { "do": "spawn_npc", "id": "key_steward", "npc": "npc_x_hall_steward", "model": "steward", "location": "loc_sabha_hall_side_door" },
+        { "do": "set_npc_task", "id": "key_steward", "task": "stand_guard" }
       ],
       "objectives": [
         {
           "id": "take_key",
-          "type": "collect",
+          "type": "reach_unseen",
           "hud": {
             "key": "m.ch10_the_eve_of_the_game.o.take_key",
-            "en": "Take the gallery key from the steward's stool.",
-            "hi": "प्रबंधक की चौकी से दीर्घा की चाबी लो।"
+            "en": "Steal the gallery key by the side door, unseen.",
+            "hi": "बगल के द्वार से दीर्घा की चाबी चुराओ, छिपकर।"
           },
-          "target": "obj_gallery_key",
-          "location": "loc_sabha_hall_door",
-          "count": 1,
+          "location": "loc_sabha_hall_side_door",
+          "radius_m": 3,
           "params": { "watchers": ["key_steward"], "detect_meter_s": 1.8, "seen_flag": "ch10.vasanti_key_seen", "half_seen_flag": "ch10.vasanti_key_half" }
         }
       ],

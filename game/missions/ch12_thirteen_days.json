@@ -292,14 +292,14 @@
       "id": "the_return",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_npc", "id": "return_watch", "npc": "npc_x_kuru_stranger_friend", "model": "traveller", "location": "loc_virata_palace_gate" },
+        { "do": "spawn_npc", "id": "return_watch", "npc": "npc_x_kuru_stranger_friend", "model": "traveller", "location": "loc_sudeshna_quarters" },
         { "do": "set_npc_task", "id": "return_watch", "task": "stand_guard" }
       ],
       "objectives": [
         {
           "id": "back_unseen",
           "type": "reach_unseen",
-          "hud": { "key": "m.ch12_thirteen_days.o.back_unseen", "en": "Back to the queen's rooms, unseen.", "hi": "रानी के कमरों तक लौटो, छिपकर।" },
+          "hud": { "key": "m.ch12_thirteen_days.o.back_unseen", "en": "His friend watches the queen's door. Get in unseen.", "hi": "उसका साथी रानी के द्वार पर है। छिपकर अंदर जाओ।" },
           "location": "loc_sudeshna_quarters",
           "radius_m": 5,
           "params": { "watchers": ["return_watch"], "detect_meter_s": 2.2, "seen_flag": "ch12.td_back_seen" }

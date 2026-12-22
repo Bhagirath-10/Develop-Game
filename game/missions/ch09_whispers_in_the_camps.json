@@ -195,7 +195,7 @@
       "id": "the_search",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_npc", "id": "search_guard", "npc": "npc_s_palace_guard", "model": "guard_chedi", "location": "loc_chedi_council_tent" },
+        { "do": "spawn_npc", "id": "search_guard", "npc": "npc_s_palace_guard", "model": "guard_chedi", "location": "loc_chedi_ladies_tent" },
         { "do": "set_npc_task", "id": "search_guard", "task": "stand_guard" },
         { "do": "play_dialogue", "conversation": "c_search" }
       ],
@@ -210,7 +210,7 @@
           },
           "location": "loc_chedi_ladies_tent",
           "radius_m": 4,
-          "params": { "watchers": ["search_guard", "watch"], "detect_meter_s": 1.6, "seen_flag": "ch09.vasanti_caught_out" }
+          "params": { "watchers": ["search_guard"], "detect_meter_s": 2.0, "seen_flag": "ch09.vasanti_caught_out" }
         }
       ],
       "fail": [

@@ -178,12 +178,7 @@
           "hud": { "key": "m.ch11_vidura_sent_away.o.slip_out", "en": "Slip out by the servants' stair.", "hi": "सेवकों की सीढ़ी से छिपकर निकलो।" },
           "location": "loc_servants_stair",
           "radius_m": 4,
-          "params": {
-            "watchers": ["palace_guards", "kanaka"],
-            "detect_meter_s": 2.0,
-            "seen_flag": "ch11.v_caught_leaving",
-            "half_seen_flag": "ch11.v_half_leaving"
-          }
+          "params": { "watchers": ["kanaka"], "detect_meter_s": 2.0, "seen_flag": "ch11.v_caught_leaving", "half_seen_flag": "ch11.v_half_leaving" }
         }
       ],
       "fail": [

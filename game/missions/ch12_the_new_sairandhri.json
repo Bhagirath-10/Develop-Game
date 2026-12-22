@@ -74,13 +74,13 @@
   "fail_tips": {
     "jewels_seen": {
       "key": "m.ch12_the_new_sairandhri.tip.jewels_seen",
-      "en": "Hide them when the robbers look away.",
-      "hi": "जब लुटेरे दूसरी ओर देखें, तब छिपाओ।"
+      "en": "Move when the robbers look away.",
+      "hi": "जब लुटेरे दूसरी ओर देखें, तब चलो।"
     },
     "search_came": {
       "key": "m.ch12_the_new_sairandhri.tip.search_came",
-      "en": "Be quick. Two boxes, then back.",
-      "hi": "जल्दी करो। दो डिब्बे, फिर पीछे।"
+      "en": "Do not wait too long. Go now.",
+      "hi": "बहुत देर मत रुको। अभी जाओ।"
     },
     "groom_run_gone": { "key": "m.ch12_the_new_sairandhri.tip.groom_run_gone", "en": "Sprint. He is slow on foot.", "hi": "दौड़ो। वह पैदल धीमा है।" }
   },
@@ -174,26 +174,23 @@
       "id": "hill_robbers",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_npc", "id": "road_robbers_1", "npc": "npc_a_bandit", "model": "bandit", "location": "loc_viratanagara" },
-        { "do": "spawn_npc", "id": "road_robbers_2", "npc": "npc_a_bandit", "model": "bandit", "location": "loc_viratanagara" },
+        { "do": "spawn_npc", "id": "road_robbers_1", "npc": "npc_a_bandit", "model": "bandit", "location": "loc_virata_palace_gate" },
+        { "do": "spawn_npc", "id": "road_robbers_2", "npc": "npc_a_bandit", "model": "bandit", "location": "loc_virata_palace_gate" },
         { "do": "set_npc_task", "id": "road_robbers", "task": "stand_guard" },
-        { "do": "spawn_prop", "id": "jewel_box_1", "model": "jewel_box", "location": "loc_viratanagara" },
-        { "do": "spawn_prop", "id": "jewel_box_2", "model": "jewel_box", "location": "loc_viratanagara" },
-        { "do": "start_timer", "timer": "robbers", "seconds": 75 },
+        { "do": "start_timer", "timer": "robbers", "seconds": 120 },
         { "do": "play_dialogue", "conversation": "c_robbers" }
       ],
       "objectives": [
         {
           "id": "hide_jewels",
-          "type": "collect",
+          "type": "reach_unseen",
           "hud": {
             "key": "m.ch12_the_new_sairandhri.o.hide_jewels",
-            "en": "Robbers stop the carts. Hide her jewels (2).",
-            "hi": "लुटेरों ने गाड़ियाँ रोकीं। उसके गहने छिपाओ (2)।"
+            "en": "Robbers on the gate road. Slip her jewels past them.",
+            "hi": "द्वार की राह पर लुटेरे। उसके गहने छिपाकर निकालो।"
           },
-          "target": "obj_jewel_box",
-          "location": "loc_viratanagara",
-          "count": 2,
+          "location": "loc_virata_palace_gate",
+          "radius_m": 4,
           "params": { "watchers": ["road_robbers"], "detect_meter_s": 2.0, "seen_flag": "ch12.v_jewels_seen" }
         }
       ],
@@ -203,8 +200,8 @@
           "when": { "type": "flag", "flag": "ch12.v_jewels_seen", "equals": true },
           "reason": {
             "key": "m.ch12_the_new_sairandhri.f.jewels_seen",
-            "en": "A robber saw you hide the jewels.",
-            "hi": "एक लुटेरे ने तुम्हें गहने छिपाते देख लिया।"
+            "en": "A robber saw the jewels under your shawl.",
+            "hi": "एक लुटेरे ने तुम्हारी ओढ़नी के नीचे गहने देख लिए।"
           }
         },
         {
@@ -215,8 +212,8 @@
           },
           "reason": {
             "key": "m.ch12_the_new_sairandhri.f.search_came",
-            "en": "The robbers searched the cart first.",
-            "hi": "लुटेरों ने पहले गाड़ी की तलाशी ली।"
+            "en": "The robbers searched the carts and found them.",
+            "hi": "लुटेरों ने गाड़ियाँ खोजीं और गहने पा लिए।"
           }
         }
       ],
