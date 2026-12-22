@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { makeWeaponMesh } from './player/weapons.js';
 import { RQ } from '../render/quality.js';
+import { burns } from '../render/burning.js';
 
 const col = (hex) => new THREE.Color(hex);
 function paint(g, c) {
@@ -80,7 +81,7 @@ export function makeProp(id) {
   const m = new THREE.Mesh(g, mat()); m.name = 'prop_' + id; m.castShadow = !RQ.phone; m.frustumCulled = false;
   if (id === 'torch' || id === 'hearth') {           // a flame: a soft cone that flickers (acting.js)
     const f = new THREE.Mesh(new THREE.ConeGeometry(id === 'torch' ? 0.06 : 0.13, id === 'torch' ? 0.22 : 0.4, 7), flameMat());
-    f.position.y = id === 'torch' ? 0.66 : 0.22; f.name = 'flame'; m.add(f); m.userData.flame = f;
+    f.position.y = id === 'torch' ? 0.66 : 0.22; f.name = 'flame'; m.add(f); m.userData.flame = burns(f, id);
   }
   return m;
 }

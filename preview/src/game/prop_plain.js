@@ -9,6 +9,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { gltfLoader } from '../gltf.js';
 import { makeHorse, makeChariot } from './player/mount.js';
 import { bigProp, BIG } from './big_scenes.js';
+import { burns } from '../render/burning.js';
 
 const WOOD = 0x6b4a2c, DARK = 0x4a321e, CLAY = 0x9a5b3a, JUTE = 0xb09468, STRAW = 0xc2a45c, LINEN = 0xe6dcc4, STONE = 0x8d8574, EARTH = 0x7d6242,
   IRON = 0x6a6a70, GOLD = 0xc9973a, LEAF = 0x55692f, RED = 0x9c2f22;
@@ -126,6 +127,6 @@ export function plainProp(model, hc) {
   const P = []; P.flames = [];
   for (const [x, z] of places(k.n, k.gap)) S[k.shape](P, x, z);
   const m = new THREE.Mesh(mergeGeometries(P, false), mat); m.castShadow = m.receiveShadow = true; g.add(m); for (const q of P) q.dispose();
-  for (const [x, y, z, h] of P.flames) { const f = new THREE.Mesh(new THREE.ConeGeometry(h * 0.32, h, 8), flameMat); f.position.set(x, y + h / 2, z); g.add(f); }
+  for (const [x, y, z, h] of P.flames) { const f = new THREE.Mesh(new THREE.ConeGeometry(h * 0.32, h, 8), flameMat); f.position.set(x, y + h / 2, z); g.add(burns(f, h > 0.45 ? 'fire' : h > 0.2 ? 'torch' : 'hand')); }
   return g;
 }

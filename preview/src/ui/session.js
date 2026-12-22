@@ -175,8 +175,9 @@ export class Session {
       mission = { id: a.id, stage: r.ctx ? r.ctx.stageId : null };
     } else if (a) mission = { id: a.id, missing: true };
     // the time of day of the save (after the mission's own start, which sets its hour)
-    if (g && b.world.minute != null) g.hour = b.world.minute / 60;
-    if (b.world.time) this.c.setTimeName(b.world.time); else if (g) g.setHour(g.hour);
+    if (g && b.world.minute != null) g.setHour(b.world.minute / 60);
+    // (a time shown by its name against the clock, a story's; a save from before the night was called evening then)
+    const was = b.world.time, now = this.c.timeName(); if (was && was !== now && !(was === 'evening' && now === 'night')) this.c.setTimeName(was);
     if (g && g.heroes) await g.heroes.settle();        // his body is on before the loading screen goes
     progress(1);
     return { mission };

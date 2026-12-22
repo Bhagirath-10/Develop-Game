@@ -86,7 +86,7 @@ export class MissionWorld {
     this.g = game;
     this.gaps = { places: {}, characters: {}, props: {}, systems: {}, notes: [] };
     this.pickups = []; this.mg = null; this.race = null; this.boards = []; this.cuts = []; this.dark = null;
-    this.plan = new PlanCard(game); this.loads = new Loads(this); this.works = new Works(this); this.dangers = new Dangers(this); this.tow = new Tow(this); this.press = new Press(this); this.rings = new Rings(this); this.boat = new BoatRide(this);
+    this.plan = new PlanCard(game); this.loads = new Loads(this); this.works = new Works(this); this.dangers = new Dangers(this); this.tow = new Tow(this); this.crowdPress = new Press(this); this.rings = new Rings(this); this.boat = new BoatRide(this);
     this.heroHp = 100; this.day = 1; this.vehicle = null; this.standIns = new Map();
     this.rigs = 0;
     const self = this;

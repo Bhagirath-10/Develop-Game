@@ -72,7 +72,7 @@ export class TownLife {
   hour() {
     if (this.hourSet !== null) return this.hourSet;
     const g = this.game; if (g && typeof g.hour === 'number') return g.hour;
-    return { morning: 7, noon: 11, afternoon: 15, evening: 18.5 }[this.c.timeName()] ?? 12;
+    return { morning: 7, noon: 11, afternoon: 15, evening: 18.5, night: 21.5 }[this.c.timeName()] ?? 12;
   }
   isNight() { const h = this.hour(); return h >= 20 || h < 5; }
 
