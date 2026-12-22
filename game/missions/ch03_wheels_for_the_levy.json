@@ -152,7 +152,7 @@
           "timer": "noon",
           "seconds": 900
         },
-        { "do": "start_timer", "timer": "levy_leaves", "seconds": 600 }
+        { "do": "start_timer", "timer": "levy_leaves", "seconds": 300 }
       ],
       "objectives": [
         {
@@ -227,7 +227,8 @@
       "on_enter": [
         { "do": "spawn_npc", "id": "snatcher", "npc": "npc_x_wheel_snatcher", "model": "groom_gandhara", "location": "loc_suta_quarter" },
         { "do": "set_npc_task", "id": "snatcher", "task": "flee" },
-        { "do": "play_dialogue", "conversation": "c_snatch" }
+        { "do": "play_dialogue", "conversation": "c_snatch" },
+        { "do": "start_timer", "timer": "levy_leaves", "seconds": 150 }
       ],
       "objectives": [
         {
@@ -301,7 +302,8 @@
           "when": { "type": "timer_expired", "timer": "levy_leaves" },
           "reason": { "key": "m.ch03w.f.left", "en": "The levy rode out. Karna had no wheel.", "hi": "दल निकल गया। कर्ण के पास पहिया नहीं था।" }
         }
-      ]
+      ],
+      "on_enter": [ { "do": "start_timer", "timer": "levy_leaves", "seconds": 240 } ]
     },
     {
       "id": "answer",

@@ -129,7 +129,8 @@
         }
       ],
       "on_exit": [ { "do": "stop_timer", "timer": "rites_late" }, { "do": "stop_timer", "timer": "rites_fast" }, { "do": "take_item", "item": "item_consecration_things" } ],
-      "next": "consecration"
+      "next": "consecration",
+      "on_enter": [ { "do": "start_timer", "timer": "rites_late", "seconds": 200 } ]
     },
     {
       "id": "consecration",
