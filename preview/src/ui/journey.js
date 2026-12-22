@@ -8,6 +8,7 @@ import { pw, crestSvg } from './profile_words.js';
 import { COLORS } from './profiles.js';
 import { tierOf } from '../game/medals.js';
 import { mw, coinSvg } from './medals_words.js';
+import { evalCond } from '../game/mission.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const el = (tag, cls, parent, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; };
@@ -30,24 +31,48 @@ export function srcFromSave(save) {
     jobs: b.jobs && b.jobs.rec ? b.jobs.rec : null, active: b.missions?.active?.id || null, open: null };
 }
 
+// a story mission that will not be played on this path: the prep of the other plan (ch04's tunnel by land or by river),
+// one open only until a later mission is passed (ch06's dugouts), anything of a chapter that is over.  Such missions
+// are not counted, so a whole story reads 100 % and a whole chapter n / n (they read 154 / 159 before: never full).
+export function closedOnPath(m, src) {
+  if (src.passed.has(m.id) || src.keep === m.id) return false;
+  if (m.chapter && src.flag(chapterFlag(m.chapter))) return true;
+  for (const r of m.availability?.requires || []) {
+    if (!r) continue;
+    if (r.type === 'flag' && r.equals !== undefined && r.equals !== true && r.flag !== 'dharma.side') { const v = src.flag(r.flag); if (v != null && v !== r.equals) return true; }
+    if (r.type === 'not') for (const c of r.of || []) if (c && c.type === 'mission_passed' && src.passed.has(c.mission)) return true;
+  }
+  return false;
+}
+// the story missions open now, from the save's flags and passes alone (the title's Journey has no running game)
+export function openOf(D, src, chapterNow) {
+  const log = { isPassed: (id) => src.passed.has(id), failsAt: () => 0, passed: src.passed };
+  const ctx = { getFlag: (k) => src.flag(k), log, progress: { chapter: chapterNow, dharma: src.dharma || 0, standing: {}, skill: {}, level: 1, grade: 'padati', kingsMen: 0 },
+    hub: { inventory: { nishka: () => src.money || 0, count: () => 0 }, clock: { hour: 12 } }, doneObjectives: new Set(), stagesReached: new Set(), timerExpired: () => false, getCounter: () => 0 };
+  const ok = (m) => { try { return (m.availability?.requires || []).every((r) => evalCond(r, ctx)); } catch { return false; } };
+  return D.missions.filter((m) => CHAIN.has(m.kind) && !src.passed.has(m.id) && ok(m)).map((m) => m.id);
+}
+
 // ---------------------------------------------------------------- the state of the journey
 export function journeyState(D, src) {
   const side = src.flag('dharma.side') ?? null;
-  const skipped = (m) => { const s = sideGate(m); return !!(s && side && s !== side); };
-  const chain = D.missions.filter((m) => CHAIN.has(m.kind) && m.chapter && !skipped(m));
+  // before the side is taken (chapter 10) the Pandava road is counted: the other's missions come in its place after
+  const skipped = (m) => { const s = sideGate(m); return !!(s && (side ? s !== side : s === 'kaurava')); };
+  const chain = D.missions.filter((m) => CHAIN.has(m.kind) && m.chapter && !skipped(m) && !closedOnPath(m, src));
   let chapterNow = D.chapters.length;
   for (const ch of D.chapters) if (!src.flag(chapterFlag(ch.n))) { chapterNow = ch.n; break; }
   const complete = !!src.flag('game.complete');
-  const open = src.open ? new Set(src.open) : null;
+  const openIds = src.open || (complete ? [] : openOf(D, src, chapterNow));
+  const open = new Set(openIds);
   const nextM = complete ? null : (src.active && chain.find((m) => m.id === src.active))
-    || (src.open && src.open.length ? D.missions.find((m) => m.id === src.open[0]) : null)
+    || (openIds.length ? D.missions.find((m) => m.id === openIds[0]) : null)
     || chain.find((m) => !src.passed.has(m.id) && m.chapter >= chapterNow) || null;
   let medalsGot = 0, medalsMax = 0;
   const chapters = D.chapters.map((ch) => {
     const missions = chain.filter((m) => m.chapter === ch.n).map((m) => {
       const rec = src.passed.get(m.id); const got = rec && Array.isArray(rec.medals) ? rec.medals.length : 0; const max = m.medals || 0;
       medalsMax += max; medalsGot += got;
-      const state = rec ? 'done' : nextM && m.id === nextM.id ? 'now' : open && open.has(m.id) ? 'open' : 'locked';
+      const state = rec ? 'done' : nextM && m.id === nextM.id ? 'now' : open.has(m.id) ? 'open' : 'locked';
       return { id: m.id, m, state, got, max, tier: tierOf(got, max), jump: !!(rec && rec.jump) };
     });
     const done = missions.filter((x) => x.state === 'done').length;

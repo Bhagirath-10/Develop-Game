@@ -101,7 +101,7 @@ export class Campaign {
     this.freeT = 0; this.checkT = 0; this.live = null; this.lastEventT = -1e9; this.recentDone = new Map();
     this.shown.clear(); this.teased.clear(); this.endingPending = null; this.lastReason = null;
     this.shownDharma = this.g.progress ? this.g.progress.dharma : 0; this.shownStanding = { ...(this.g.progress?.standing || {}) };
-    this.clockBucket = null; this.travelling = false; this.acc = 1;
+    this.clockBucket = null; this.travelling = false; this.acc = 1; this.prefer = null;
   }
   toJson() { return JSON.parse(JSON.stringify({ ...this.st })); }
   fromJson(j) {
@@ -139,7 +139,12 @@ export class Campaign {
     for (const m of this.order) if (CHAIN.has(m.kind) && !this.passed(m.id) && this.requiresMet(m)) out.push(m);
     return out;
   }
-  next() { return this.openChain()[0] || null; }
+  // the first in story order; a prep the plan card sent the player to ("Prep first", approach.js) while it is open
+  next() {
+    const open = this.openChain();
+    if (this.prefer) { const p = open.find((m) => m.id === this.prefer); if (p) return p; this.prefer = null; }
+    return open[0] || null;
+  }
   openSide() {
     const out = [];
     for (const m of this.order) {
@@ -201,7 +206,7 @@ export class Campaign {
     const chain = this.openChain(); const side = this.openSide();
     this.show([...chain.map((m) => m.id), ...side.map((m) => m.id)]);
     // a teaser for each new story mission (the first one only, once)
-    const nx = chain[0];
+    const nx = this.prefer ? this.next() : chain[0];
     if (nx && !this.teased.has(nx.id) && this.defs.has(nx.id) && idle && !g.choice) { this.teased.add(nx.id); this.emit('Teaser', { mission: nx }); }
     if (idle) this.tickEvents(0.5);
   }
