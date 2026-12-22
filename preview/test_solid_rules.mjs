@@ -104,8 +104,10 @@ for (const on of [false, true]) {
   check(`${tag}: nobody was pushed through the wall (all still south of it)`, g1.pos.z > -119.75 + 0.24 && S.state.pos.z > -119.75 + 0.24 && g2.pos.z > -119.75, [g1.pos.z, S.state.pos.z, g2.pos.z]);
   const yaw0 = g2.yaw; S.state.pos.set(98, 0, -117); S.run(1); check(`${tag}: the fallen man lies still (he does not turn to face the hero)`, Math.abs(g2.yaw - yaw0) < 1e-6);
   // the hero walks at him: he is eased round the body, not through it
-  S.state.pos.set(g2.pos.x + 1.5, 0, g2.pos.z + 0.1); let deep = 0;
-  S.run(2, (dt) => { S.state.pos.x -= 1.4 * dt; deep = Math.max(deep, S.cm('person/fallen')); });
+  // (from 1.5 m beside his middle, square on to the way he lies: solid.js lie keeps the plan in _lie)
+  const L = g2._lie, hx = -Math.cos(L.yaw), hz = Math.sin(L.yaw), mx = L.x + hx * 0.85, mz = L.z + hz * 0.85; let sx = -hz, sz = hx; if (mz + sz * 1.5 < -119.75 + 0.5) { sx = -sx; sz = -sz; }          // (the side away from the wall)
+  S.state.pos.set(mx + sx * 1.5, 0, mz + sz * 1.5); let deep = 0;
+  S.run(2, (dt) => { S.state.pos.x -= sx * 1.4 * dt; S.state.pos.z -= sz * 1.4 * dt; deep = Math.max(deep, S.cm('person/fallen')); });
   check(`${tag}: walking at the fallen man the hero is never more than 5 cm in him`, deep <= 5, deep);
   g2.down = false; g2.obj.rotation.z = 0; S.run(0.2); check(`${tag}: he gets up: upright, his feet on the ground`, g2.obj.rotation.z === 0 && Math.abs(g2.pos.y) < 1e-6 && !g2._lie, [g2.obj.rotation.z, g2.pos.y]);
 }

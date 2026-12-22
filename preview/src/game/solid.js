@@ -270,7 +270,7 @@ export class Solid {
     const ref = B.ref, obj = B.obj; let L = ref._lie;
     if (!L) {
       const len = Math.max(1.2, B.h); let best = null;
-      const feet0 = B.pos.clone();
+      const feet0 = this.offWall(B.pos.clone());          // (knocked against a wall, or a hand's breadth behind its face: out first)
       // clear of walls, trunks and people; if there is no such way (a crowd in a lane): clear of walls and trunks, and the
       // people are eased off him
       for (const people of [1, 2, 0]) {                  // 1: clear of everyone; 2: of the others who lie there; 0: of walls only
@@ -323,16 +323,31 @@ export class Solid {
       if (col) for (const e of [cap.a, cap.b]) {
         _q.copy(cap.a).add(cap.b).multiplyScalar(0.5); _d.copy(e).sub(_q); _d.y = 0; const len = _d.length(); if (len < 0.05) continue; _d.multiplyScalar(1 / len);
         const t = this.wallT(col, _q, _d, len + cap.r); if (t < 0) continue;
-        const k = Math.min(0.6, len + cap.r - t + 0.03); L.x -= _d.x * k; L.z -= _d.z * k; L.fix = (L.fix || 0) + 1; this.counts.relaid = (this.counts.relaid || 0) + 1; break;
+        const k = Math.min(0.6, len + cap.r - t + 0.03); _n.copy(_d).negate(); if (!this.wayClear(B.pos, _n, k + 0.2)) { L.fix = 5; break; } L.x -= _d.x * k; L.z -= _d.z * k; L.fix = (L.fix || 0) + 1; this.counts.relaid = (this.counts.relaid || 0) + 1; break;
       }
     }
   }
   // head to feet clear: walls (a ray along him at two heights and to both sides), trunks, the standing people
+  // p moved off the walls round it to 0.4 m: seen with both faces of the collider, so a point a little behind a
+  // wall's face (pushed there) comes out through that face, not deeper
+  offWall(p) {
+    const col = this.collider(p); if (!col || col === LAND) return p;
+    let m = this.twins.get(col); if (!m) { m = new THREE.Mesh(col.geometry, BOTH); m.matrixAutoUpdate = false; this.twins.set(col, m); } m.matrixWorld = col.matrixWorld;
+    for (let n = 0; n < 2; n++) {
+      let best = null, bt = 0.4, back = false;
+      for (const d of DIR16) { _o.set(p.x, p.y + 0.5, p.z); this.ray.set(_o, d); this.ray.far = 0.4; const h = this.ray.intersectObject(m, false)[0]; if (!h || h.distance >= bt) continue;
+        _q.copy(h.face.normal).transformDirection(m.matrixWorld); bt = h.distance; best = d; back = _q.dot(d) > 0; }
+      if (!best) break;
+      if (back) { p.x += best.x * (bt + 0.4); p.z += best.z * (bt + 0.4); } else { p.x -= best.x * (0.4 - bt); p.z -= best.z * (0.4 - bt); }
+    }
+    return p;
+  }
   lieClear(feet, dir, len, list, caps, idx, fallenOnly) {
     const col = this.collider(feet);
     if (col) {
-      for (const h of [0.3, 0.75]) { _o.set(feet.x - dir.x * 0.25, feet.y + h, feet.z - dir.z * 0.25); if (this.wallT(col, _o, dir, len + 0.5) >= 0) return false; }
       _d.set(-dir.z, 0, dir.x);
+      // along him: down his middle at two heights, and along both his sides (a post, a wall's end, a wall at a slant)
+      for (const [h, off] of [[0.3, 0], [0.75, 0], [0.3, 0.22], [0.3, -0.22]]) { _o.set(feet.x - dir.x * 0.25 + _d.x * off, feet.y + h, feet.z - dir.z * 0.25 + _d.z * off); if (this.wallT(col, _o, dir, len + 0.5) >= 0) return false; }
       for (const k of [0, 0.5, 1]) for (const s of [1, -1]) { _o.set(feet.x + dir.x * len * k, feet.y + 0.3, feet.z + dir.z * len * k); _c.copy(_d).multiplyScalar(s); if (this.wallT(col, _o, _c, 0.3) >= 0) return false; }
     }
     for (const k of [0, 0.35, 0.7, 1]) { _q3.set(feet.x + dir.x * len * k, feet.y, feet.z + dir.z * len * k); if (this.trunkAt(_q3, -0.05) || this.inSolid(_q3)) return false; }

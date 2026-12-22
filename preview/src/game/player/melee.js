@@ -213,6 +213,7 @@ export class Melee {
     const p = a.pos(_b).addScaledVector(to.normalize(), m);
     if (h.wallAhead(a.pos(_a), to, m)) return;
     const gy = h.world.heightAt(p, false); if (gy !== null) p.y = gy;
+    const sol = h.game && h.game.solid; if (sol && sol.on && !sol.clearAt(p, { people: false })) return;          // not against a wall's face, not into a trunk (solid.js)
     a.setPos(p);
   }
   strikeInnocent(a) {
