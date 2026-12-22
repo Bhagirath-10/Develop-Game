@@ -249,8 +249,13 @@ export class Autopilot {
     const g = this.g; const q = p.clone(); g.onGround(q);
     if (this.opts.honest) { const d = flat(q).distanceTo(flat(g.heroF0())); if (d > 0.35) return this.travel(q, SPEED.run, this.opts.step, 0.3, 'on foot'); }
     g.state.pos.copy(g.sceneOf(q)); g.state.vy = 0; g.state.speed = 0;
-    this.teleports++;
+    this.teleports++; this.withMount();
     return true;
+  }
+  // the horse or the chariot under him is where he is: each frame the page puts him where it stands (player/mount.js)
+  withMount() {
+    const s = this.g.state, m = this.g.c.heroControls && this.g.c.heroControls.mount; const x = m && (m.riding ? m.horse : m.driving ? m.chariot : null);
+    if (x) { x.pos.copy(s.pos); x.yaw = s.yaw; }
   }
   // go next to a place / person (within r metres); far: in one jump
   near(id, r, why) {
@@ -279,7 +284,7 @@ export class Autopilot {
     const s = Math.min(len - stop, speed * dt);
     const q = hero.clone().addScaledVector(to.normalize(), s); g.onGround(q);
     g.state.pos.copy(g.sceneOf(q)); g.state.speed = speed;
-    g.state.yaw = g.state.camYaw = Math.atan2(to.x, to.z);
+    g.state.yaw = g.state.camYaw = Math.atan2(to.x, to.z); this.withMount();
     this.why = `${why} ${Math.round(len)} m to go`;
     return false;
   }
@@ -593,6 +598,7 @@ export class Autopilot {
   do_survive(o, dt) { this.guard(o, dt); }
   fight(foe) {
     const g = this.g; const h = g.heroF0();
+    if (this.opts.honest && foe.task === 'flee' && flat(foe.pos).distanceTo(flat(h)) > 4) { this.travel(foe.pos, SPRINT, this.opts.step, 1.5, 'after ' + (foe.npcId || foe.id)); return; }      // a player sprints after him
     if (flat(foe.pos).distanceTo(flat(h)) > 2.0) { const dir = flat(h).sub(flat(foe.pos)); if (dir.lengthSq() < 1e-6) dir.set(1, 0, 0); this.jump(foe.pos.clone().addScaledVector(dir.normalize(), 1.3)); }
     this.face(foe.pos);
     // to kill only when the objective needs him dead (its done_when asks npc_dead / entity_destroyed), else he goes down

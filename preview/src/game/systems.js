@@ -275,10 +275,11 @@ export class MissionWorld {
   // of the way.  He runs fast, then loses his breath: a sprint catches him in a few seconds, a jog in about twenty.
   headStart(x, d) {
     const g = this.g, hero = g.heroF0(), goal = g.kmToF0(x.lead.goal); const way = flat(goal).sub(flat(hero)); const L = way.length();
-    const m = Math.min(Number(P(d, 'head_start_m')), L * 0.35);
+    const mt = g.c.heroControls && g.c.heroControls.mount; const rides = !!(this.vehicle || (mt && (mt.riding || mt.driving))) ? 1.7 : 1;      // after somebody on wheels: a longer start, a faster runner
+    const m = Math.min(Number(P(d, 'head_start_m')) * rides * rides, L * 0.35);
     if (!this.isProp(x)) x.path = null;
     this.moveThing(x, g.onGround(g.free(hero.clone().addScaledVector(way.normalize(), m), 4, 0.6)));
-    x.lead.run = { t: 0, f: Math.max(0.55, Math.min(1, (L - m - (d.radius_m || 8)) / 80)) };
+    x.lead.run = { t: 0, f: rides * Math.max(0.55, Math.min(1, (L - m - (d.radius_m || 8)) / (80 * rides))) };
   }
   // params.fetch_m (an escort): the person is fetch_m from the end of the way, on the side where the mission put him (a
   // man in the river), and stays there until the player has come to him; then he holds on and is led to the place

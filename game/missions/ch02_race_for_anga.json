@@ -110,7 +110,7 @@
         {
           "id": "take_pin", "type": "collect",
           "hud": { "key": "m.ch02a.o.take", "en": "Take back your axle pin.", "hi": "अपनी धुरी की कील वापस लो।" },
-          "target": "item_axle_pin", "count": 1
+          "target": "item_axle_pin", "location": "loc_gandhara_stable", "radius_m": 3, "count": 1
         }
       ],
       "fail": [],
