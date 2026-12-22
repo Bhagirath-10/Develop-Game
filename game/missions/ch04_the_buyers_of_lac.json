@@ -148,18 +148,39 @@
           }
         }
       ],
-      "fail": [
+      "fail": [],
+      "next": [ { "if": { "type": "flag", "flag": "ch04.lb_seen", "equals": true }, "goto": "run_from_door" }, { "goto": "listen" } ]
+    },
+    {
+      "id": "run_from_door",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_npc_task", "id": "doorkeeper", "task": "fight_player" },
+        { "do": "start_timer", "timer": "door_catch", "seconds": 60 },
+        { "do": "play_dialogue", "conversation": "c_run" },
         {
-          "id": "seen",
-          "when": { "type": "flag", "flag": "ch04.lb_seen", "equals": true },
-          "reason": {
-            "key": "m.ch04_the_buyers_of_lac.f.seen",
-            "en": "The doorkeeper caught the queens' sairandhri under Shakuni's window.",
-            "hi": "द्वारपाल ने रानियों की सैरंध्री को शकुनि की खिड़की के नीचे पकड़ लिया।"
-          }
+          "do": "show_hint",
+          "text": { "key": "hint.ch04l.run", "en": "Run for the market crowd. Do not stop.", "hi": "बाज़ार की भीड़ की ओर भागो। रुको मत।" }
         }
       ],
-      "next": "listen"
+      "objectives": [
+        {
+          "id": "lose_doorkeeper",
+          "type": "go_to",
+          "hud": { "key": "m.ch04l.o.run", "en": "The doorkeeper saw you! Lose him in the market", "hi": "द्वारपाल ने देख लिया! बाज़ार में खो जाओ" },
+          "location": "loc_market_lane",
+          "radius_m": 15
+        }
+      ],
+      "fail": [
+        {
+          "id": "doorkeeper_caught",
+          "when": { "type": "timer_expired", "timer": "door_catch" },
+          "reason": { "key": "m.ch04l.f.caught", "en": "The doorkeeper caught the queens' sairandhri.", "hi": "द्वारपाल ने रानियों की सैरंध्री को पकड़ लिया।" }
+        }
+      ],
+      "on_exit": [ { "do": "stop_timer", "timer": "door_catch" }, { "do": "set_npc_task", "id": "doorkeeper", "task": "idle" } ],
+      "next": "storehouse"
     },
     {
       "id": "listen",
@@ -450,6 +471,17 @@
           "effects": [ { "do": "set_flag", "flag": "ch04.lb_told_vidura", "value": "no_one" } ]
         }
       ]
+    },
+    {
+      "id": "c_run",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_s_doorkeeper",
+          "mood": "angry",
+          "text": { "key": "d.ch04l.run.1", "en": "You! Under the master's window! Stop!", "hi": "तुम! मालिक की खिड़की के नीचे! रुको!" }
+        }
+      ]
     }
   ],
 
@@ -505,5 +537,12 @@
       "kind": "design",
       "note": "Vasanti's errand, the lac seller, the buyer, the overheard talk at Shakuni's house and the storehouse are our own design: they show how Vidura could have learned the plan, which the epic does not say. Kanaka is our character (roster o_kanaka). Inserted in the chapter chain before ch04_purochanas_mule_car (doc 16 item 5, hero balance)."
     }
-  ]
+  ],
+  "fail_tips": {
+    "doorkeeper_caught": {
+      "key": "m.ch04_the_buyers_of_lac.tip.doorkeeper_caught",
+      "en": "Wait for the doorkeeper to turn. Then move.",
+      "hi": "द्वारपाल के मुड़ने तक रुको। फिर चलो।"
+    }
+  }
 }

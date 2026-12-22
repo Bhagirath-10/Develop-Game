@@ -247,6 +247,35 @@
           }
         }
       ],
+      "next": "the_buyer"
+    },
+    {
+      "id": "the_buyer",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "buyer", "npc": "npc_x_pin_buyer", "model": "spy_merchant", "location": "loc_market_lane" },
+        { "do": "set_npc_task", "id": "buyer", "task": "walk_to", "location": "loc_shakuni_house" },
+        { "do": "play_dialogue", "conversation": "c_buyer" }
+      ],
+      "objectives": [
+        {
+          "id": "tail_buyer",
+          "type": "follow",
+          "hud": { "key": "m.ch04h.o.buyer", "en": "Follow the pin buyer. Do not be seen", "hi": "कील ख़रीदार का पीछा करो। दिखो मत" },
+          "target": "obj_buyer",
+          "location": "loc_shakuni_house",
+          "radius_m": 12,
+          "params": { "keep_distance_m": [6, 40], "detect_flag": "ch04.buyer_saw", "half_seen_flag": "ch04.buyer_half" }
+        }
+      ],
+      "fail": [
+        {
+          "id": "buyer_saw",
+          "when": { "type": "flag", "flag": "ch04.buyer_saw", "equals": true },
+          "reason": { "key": "m.ch04h.f.buyer", "en": "The buyer saw you and slipped away.", "hi": "ख़रीदार ने देख लिया और खिसक गया।" }
+        }
+      ],
+      "on_exit": [ { "do": "play_dialogue", "conversation": "c_buyer_end" } ],
       "next": "fodder"
     },
     {
@@ -681,6 +710,36 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_buyer",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_pin_groom",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch04h.buyer.1",
+            "en": "That one, in the striped cloth. He pays for the pins.",
+            "hi": "वह, धारीदार कपड़े वाला। वही कीलों के दाम देता है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_buyer_end",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "p_bhanu",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04h.buyer.2",
+            "en": "Shakuni's door. Pins for Purochana, paid from Gandhara.",
+            "hi": "शकुनि का द्वार। पुरोचन के लिए कीलें, गान्धार के पैसे से।"
+          }
+        }
+      ]
     }
   ],
   "medals": [
@@ -724,6 +783,11 @@
         "type": "objective_done",
         "objective": "catch_groom"
       }
+    },
+    {
+      "id": "shadow_buyer",
+      "text": { "key": "m.ch04h.medal.buyer", "en": "Follow the buyer without a glance back", "hi": "बिना नज़र पड़े ख़रीदार का पीछा करो" },
+      "check": { "type": "not", "of": [ { "type": "flag", "flag": "ch04.buyer_half", "equals": true } ] }
     }
   ],
   "rewards": {
@@ -831,5 +895,8 @@
       "kind": "design",
       "note": "Vidura's steward asking Bhanu to check the horses, the groom who sells the princes' bronze pins to Purochana's builders, and the choice of the pair are our invention. Nothing is sabotaged: the danger is in Varanavata, as in the epic; the builder buying bronze in a hurry is only a hint of the house."
     }
-  ]
+  ],
+  "fail_tips": {
+    "buyer_saw": { "key": "m.ch04_horses_for_varanavata.tip.buyer_saw", "en": "Stay far back. Stop when he turns.", "hi": "दूर रहो। वह मुड़े तो रुको।" }
+  }
 }
