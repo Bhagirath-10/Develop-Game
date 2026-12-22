@@ -151,12 +151,16 @@ if (part('heat')) {
   const before = await sample(o, 4);
   await page.screenshot({ path: path.join(OUT, 'heat_0_cool.png') }); report.shots.push('out/thermal/heat_0_cool.png');
 
-  await sim({ heat: 0.75 });
+  // (a step is made on frames: where a runner draws one every 10-27 s, as the cooling checks below saw, the limit
+  // gets two of its longest frame gaps on top, as those checks do)
+  await gapStart(); await sim({ heat: 0.75 });
   let r = await until('heat 0.75: step 1 within 6 s', (x) => x.step === 1, 6 * SLOW);
-  if (r) check('heat 0.75 (warm): the phone tier steps down to step 1 (phone-low) within seconds', r.q.step === 1 && r.s <= 6 * SLOW, { seconds: r.s, game_s: r.ts, step: r.q.stepName });
-  await sim({ heat: 0.88 });
+  let gap = await gapMax();
+  if (r) check('heat 0.75 (warm): the phone tier steps down to step 1 (phone-low) within seconds', r.q.step === 1 && r.s <= 6 * SLOW + 2 * gap, { seconds: r.s, game_s: r.ts, frameGap: gap, step: r.q.stepName });
+  await gapStart(); await sim({ heat: 0.88 });
   r = await until('heat 0.88: step 2 within 6 s', (x) => x.step === 2, 6 * SLOW);
-  if (r) check('heat 0.88 (hot): down to step 2 (phone-lite) within seconds', r.q.step === 2 && r.s <= 6 * SLOW, { seconds: r.s, game_s: r.ts, step: r.q.stepName });
+  gap = await gapMax();
+  if (r) check('heat 0.88 (hot): down to step 2 (phone-lite) within seconds', r.q.step === 2 && r.s <= 6 * SLOW + 2 * gap, { seconds: r.s, game_s: r.ts, frameGap: gap, step: r.q.stepName });
   await sim({ heat: 0.93 });
   r = await until('heat 0.93: the 24 fps cap within 6 s', (x) => x.cap === 24 && x.warm, 6 * SLOW);
   if (r) {
