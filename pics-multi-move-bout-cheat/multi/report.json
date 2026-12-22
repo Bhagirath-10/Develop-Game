@@ -1,0 +1,267 @@
+{
+ "started": "2026-12-22T06:06:28.226Z",
+ "checks": [
+  {
+   "name": "[desktop] page loaded",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "[phone] page loaded",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "[third] page loaded",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "A makes a room (a five-letter code)",
+   "ok": true,
+   "detail": {
+    "ok": true,
+    "code": "PBKE4",
+    "id": "a57285e98e7f"
+   }
+  },
+  {
+   "name": "A starts at the Sabha",
+   "ok": true,
+   "detail": {
+    "me": [
+     9000,
+     9463.94,
+     4.37
+    ],
+    "sabha": [
+     9000,
+     9466
+    ]
+   }
+  },
+  {
+   "name": "the panel on a phone: nothing overlaps or runs off the screen, no key letters",
+   "ok": true,
+   "detail": {
+    "n": 13,
+    "over": 0,
+    "out": 0,
+    "kbd": 0
+   }
+  },
+  {
+   "name": "B joins by the code (taps)",
+   "ok": true,
+   "detail": {
+    "on": true,
+    "code": "PBKE4",
+    "log": [
+     "welcome PBKE4"
+    ]
+   }
+  },
+  {
+   "name": "C joins by the code",
+   "ok": true,
+   "detail": {
+    "ok": true,
+    "code": "PBKE4",
+    "id": "ffb41fa2368b"
+   }
+  },
+  {
+   "name": "three players in the room, on every page",
+   "ok": true,
+   "detail": {
+    "A": [
+     "Veer",
+     "Bala",
+     "Chandra"
+    ],
+    "C": 3
+   }
+  },
+  {
+   "name": "A walked (keys)",
+   "ok": true,
+   "detail": {
+    "moved": 3.029999999998836
+   }
+  },
+  {
+   "name": "B draws A where A is (within 0.8 m) with his body",
+   "ok": true,
+   "detail": {
+    "drawn": {
+     "x": 9000,
+     "y": 9466.97,
+     "rig": true,
+     "visible": true
+    },
+    "after": [
+     9000,
+     9466.97,
+     4.39
+    ]
+   }
+  },
+  {
+   "name": "A's name over his head on B's screen",
+   "ok": true,
+   "detail": [
+    {
+     "text": "Veer",
+     "vis": true
+    },
+    {
+     "text": "Chandra",
+     "vis": true
+    }
+   ]
+  },
+  {
+   "name": "B is asked (a card with Accept and Decline)",
+   "ok": true
+  },
+  {
+   "name": "the bout begins on both pages, judged by Drona in the arena",
+   "ok": true,
+   "detail": {
+    "id": "d1",
+    "foe": "eb6a108962de",
+    "kind": "sword",
+    "bout": true
+   }
+  },
+  {
+   "name": "a blow at a man with his sword put away is refused (adharma)",
+   "ok": true,
+   "detail": [
+    "welcome PBKE4",
+    "fix travel",
+    "banner Bout begins",
+    "hit eb6a108962de",
+    "no hit adharma_unarmed"
+   ]
+  },
+  {
+   "name": "B's prana is whole and he is told",
+   "ok": true
+  },
+  {
+   "name": "C's blow into the bout is refused (one fights one)",
+   "ok": true,
+   "detail": [
+    "welcome PBKE4",
+    "fix travel",
+    "hit eb6a108962de",
+    "no hit adharma_one"
+   ]
+  },
+  {
+   "name": "A wins the bout on every page; B fell (spared)",
+   "ok": true,
+   "detail": {
+    "A": [
+     "hit eb6a108962de",
+     "no hit adharma_unarmed",
+     "hit eb6a108962de",
+     "hit eb6a108962de",
+     "hit eb6a108962de",
+     "banner You won the bout"
+    ],
+    "B": [
+     "welcome PBKE4",
+     "fix travel",
+     "banner Bout begins",
+     "banner You lost the bout"
+    ]
+   }
+  },
+  {
+   "name": "B rises after the bout",
+   "ok": true
+  },
+  {
+   "name": "the sun sets: the bout stops on both pages, no one wins",
+   "ok": true
+  },
+  {
+   "name": "C's speed hack (40 m/s) is put back by the server",
+   "ok": false,
+   "detail": {
+    "fixes": 11,
+    "moved": 32
+   }
+  },
+  {
+   "name": "A never sees C get away (at most the held budget, ~14 m, of the 100 m he claimed)",
+   "ok": false,
+   "detail": {
+    "jump": 32
+   }
+  },
+  {
+   "name": "C's fake blow at A from far off is refused",
+   "ok": true,
+   "detail": [
+    "fix speed",
+    "fix speed",
+    "fix speed",
+    "no hit far"
+   ]
+  },
+  {
+   "name": "C's claim of money is refused; his purse stays",
+   "ok": true
+  },
+  {
+   "name": "C leaves: the others see him go",
+   "ok": true
+  },
+  {
+   "name": "no page error",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "errors": [],
+ "shots": [
+  {
+   "file": "out/multi/phone_panel.png",
+   "note": "the phone: Play together (name, kingdom, server, New room, the code, Join, the rules)"
+  },
+  {
+   "file": "out/multi/phone_sees_a.png",
+   "note": "the phone sees A's Sainik (Kuru colours) and his name"
+  },
+  {
+   "file": "out/multi/desktop_sabha.png",
+   "note": "the desktop at the Sabha with B and C"
+  },
+  {
+   "file": "out/multi/phone_asked.png",
+   "note": "the phone: a bout is asked"
+  },
+  {
+   "file": "out/multi/phone_bout.png",
+   "note": "the phone in the bout: the two prana bars, Drona's line"
+  },
+  {
+   "file": "out/multi/desktop_won.png",
+   "note": "the desktop: You won the bout"
+  },
+  {
+   "file": "out/multi/phone_sunset.png",
+   "note": "the phone: sunset, the bout stops"
+  }
+ ],
+ "server": {
+  "conns": 3,
+  "msgs": 931,
+  "dropped": 0,
+  "kicked": 0
+ },
+ "finished": "2026-12-22T06:09:16.299Z"
+}

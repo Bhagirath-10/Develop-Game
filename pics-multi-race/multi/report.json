@@ -1,0 +1,168 @@
+{
+ "started": "2026-12-22T06:06:12.783Z",
+ "checks": [
+  {
+   "name": "[desktop] page loaded",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "[phone] page loaded",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "[third] page loaded",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "A makes a room (a five-letter code)",
+   "ok": true,
+   "detail": {
+    "ok": true,
+    "code": "6GETR",
+    "id": "e14e45807c72"
+   }
+  },
+  {
+   "name": "A starts at the Sabha",
+   "ok": true,
+   "detail": {
+    "me": [
+     9000,
+     9463.94,
+     4.37
+    ],
+    "sabha": [
+     9000,
+     9466
+    ]
+   }
+  },
+  {
+   "name": "the panel on a phone: nothing overlaps or runs off the screen, no key letters",
+   "ok": true,
+   "detail": {
+    "n": 13,
+    "over": 0,
+    "out": 0,
+    "kbd": 0
+   }
+  },
+  {
+   "name": "B joins by the code (taps)",
+   "ok": true,
+   "detail": {
+    "on": true,
+    "code": "6GETR",
+    "log": [
+     "welcome 6GETR"
+    ]
+   }
+  },
+  {
+   "name": "C joins by the code",
+   "ok": true,
+   "detail": {
+    "ok": true,
+    "code": "6GETR",
+    "id": "4125a25ee2d0"
+   }
+  },
+  {
+   "name": "three players in the room, on every page",
+   "ok": true,
+   "detail": {
+    "A": [
+     "Veer",
+     "Bala",
+     "Chandra"
+    ],
+    "C": 3
+   }
+  },
+  {
+   "name": "the race lobby: Ready on the phone",
+   "ok": true
+  },
+  {
+   "name": "the conch: the race starts on all pages",
+   "ok": true
+  },
+  {
+   "name": "the race ends with the server's order: A, then B; C (too fast) is out",
+   "ok": true,
+   "detail": {
+    "kind": "race",
+    "order": [
+     {
+      "id": "e14e45807c72",
+      "t": 88.25
+     },
+     {
+      "id": "5fe118f4674c",
+      "t": 100.7
+     }
+    ]
+   }
+  },
+  {
+   "name": "every page shows the same order",
+   "ok": true,
+   "detail": [
+    [
+     "e14e45807c72",
+     "5fe118f4674c"
+    ],
+    [
+     "e14e45807c72",
+     "5fe118f4674c"
+    ],
+    [
+     "e14e45807c72",
+     "5fe118f4674c"
+    ]
+   ]
+  },
+  {
+   "name": "C was put out of the race for riding faster than a horse",
+   "ok": true
+  },
+  {
+   "name": "A is paid from the room's purse",
+   "ok": true
+  },
+  {
+   "name": "C leaves: the others see him go",
+   "ok": true
+  },
+  {
+   "name": "no page error",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "errors": [],
+ "shots": [
+  {
+   "file": "out/multi/phone_panel.png",
+   "note": "the phone: Play together (name, kingdom, server, New room, the code, Join, the rules)"
+  },
+  {
+   "file": "out/multi/phone_race.png",
+   "note": "the phone in the race"
+  },
+  {
+   "file": "out/multi/desktop_race_end.png",
+   "note": "the desktop: the race won"
+  }
+ ],
+ "server": {
+  "conns": 3,
+  "msgs": 3714,
+  "dropped": 0,
+  "kicked": 0
+ },
+ "finished": "2026-12-22T06:09:19.413Z"
+}

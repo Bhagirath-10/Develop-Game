@@ -1,0 +1,248 @@
+{
+ "started": "2026-12-22T06:06:29.749Z",
+ "checks": [
+  {
+   "name": "[desktop] page loaded",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "[phone] page loaded",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "[third] page loaded",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "A makes a room (a five-letter code)",
+   "ok": true,
+   "detail": {
+    "ok": true,
+    "code": "D23J5",
+    "id": "62424ff8cadc"
+   }
+  },
+  {
+   "name": "A starts at the Sabha",
+   "ok": true,
+   "detail": {
+    "me": [
+     9000,
+     9463.94,
+     4.37
+    ],
+    "sabha": [
+     9000,
+     9466
+    ]
+   }
+  },
+  {
+   "name": "the panel on a phone: nothing overlaps or runs off the screen, no key letters",
+   "ok": true,
+   "detail": {
+    "n": 13,
+    "over": 0,
+    "out": 0,
+    "kbd": 0
+   }
+  },
+  {
+   "name": "B joins by the code (taps)",
+   "ok": true,
+   "detail": {
+    "on": true,
+    "code": "D23J5",
+    "log": [
+     "welcome D23J5"
+    ]
+   }
+  },
+  {
+   "name": "C joins by the code",
+   "ok": true,
+   "detail": {
+    "ok": true,
+    "code": "D23J5",
+    "id": "0ebad8a86aa7"
+   }
+  },
+  {
+   "name": "three players in the room, on every page",
+   "ok": true,
+   "detail": {
+    "A": [
+     "Veer",
+     "Bala",
+     "Chandra"
+    ],
+    "C": 3
+   }
+  },
+  {
+   "name": "the archery begins (Drona: only the eye)",
+   "ok": true
+  },
+  {
+   "name": "the server scored the five arrows (four in the eye, one close)",
+   "ok": true,
+   "detail": {
+    "kind": "archery",
+    "order": [
+     {
+      "id": "62424ff8cadc",
+      "score": 44
+     }
+    ]
+   }
+  },
+  {
+   "name": "the raid begins for all three (they stood in the Sabha)",
+   "ok": true
+  },
+  {
+   "name": "the bandits are there (the server's)",
+   "ok": true,
+   "detail": [
+    {
+     "id": "b1",
+     "st": "fight",
+     "hp": 60,
+     "p": [
+      8291.8,
+      9907.48,
+      4.09
+     ]
+    },
+    {
+     "id": "b2",
+     "st": "fight",
+     "hp": 60,
+     "p": [
+      8289.17,
+      9899.73,
+      4.08
+     ]
+    },
+    {
+     "id": "b3",
+     "st": "fight",
+     "hp": 60,
+     "p": [
+      8312.06,
+      9900.26,
+      4.09
+     ]
+    },
+    {
+     "id": "b4",
+     "st": "fight",
+     "hp": 60,
+     "p": [
+      8295.13,
+      9910.1,
+      4.09
+     ]
+    },
+    {
+     "id": "b5",
+     "st": "fight",
+     "hp": 60,
+     "p": [
+      8292.12,
+      9909.45,
+      4.09
+     ]
+    }
+   ]
+  },
+  {
+   "name": "the bandits strike",
+   "ok": true
+  },
+  {
+   "name": "A's blows land on a bandit (the server's word)",
+   "ok": true,
+   "detail": [
+    "fix travel",
+    "fix start",
+    "hit b2",
+    "hit b2",
+    "hit b2",
+    "no hit adharma_yielded"
+   ]
+  },
+  {
+   "name": "B loses the line: the others see him go away",
+   "ok": true
+  },
+  {
+   "name": "B is back by itself within 10 s: the same id, purse and team (doc 21 Q6)",
+   "ok": true,
+   "detail": {
+    "s": 0,
+    "id": "b1a63866440c",
+    "purse": [
+     0,
+     0
+    ],
+    "work": {
+     "kind": "raid",
+     "at": [
+      8300,
+      9900
+     ]
+    },
+    "log": [
+     "fix start",
+     "closed 4999",
+     "retry 1",
+     "resume D23J5",
+     "banner Back in the room"
+    ]
+   }
+  },
+  {
+   "name": "the others see him again",
+   "ok": true
+  },
+  {
+   "name": "C leaves: the others see him go",
+   "ok": true
+  },
+  {
+   "name": "no page error",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "errors": [],
+ "shots": [
+  {
+   "file": "out/multi/phone_panel.png",
+   "note": "the phone: Play together (name, kingdom, server, New room, the code, Join, the rules)"
+  },
+  {
+   "file": "out/multi/desktop_archery.png",
+   "note": "the desktop: the bird on its pole, the score"
+  },
+  {
+   "file": "out/multi/desktop_raid.png",
+   "note": "the desktop: the bandit raid at the great banyan"
+  },
+  {
+   "file": "out/multi/phone_raid.png",
+   "note": "the phone: the bandit raid"
+  }
+ ],
+ "server": {
+  "conns": 4,
+  "msgs": 1964,
+  "dropped": 0,
+  "kicked": 0
+ },
+ "finished": "2026-12-22T06:10:11.651Z"
+}
