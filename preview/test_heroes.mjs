@@ -2,7 +2,7 @@
 // mission, the hero wheel in free roam, saves on each hero and an old save, never one of them twice; how long a change
 // takes and what it leaves in memory; pictures of each one.
 //   node preview/test_heroes.mjs          (after: npm run build)
-// Env: HEROES_PARTS=mission,vasanti,inside,wheel,saves,looks,measure (default: all), HEROES_SIZE=800x360, HEROES_LANG=en
+// Env: HEROES_PARTS=mission,vasanti,inside,wheel,saves,looks,close,measure (default: all), HEROES_DPR=2, HEROES_SIZE=800x360, HEROES_LANG=en
 // Writes preview/out/heroes/report.json and pictures; exits 1 on a failed check or a page error.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -14,7 +14,7 @@ const require = createRequire(import.meta.url);
 let playwright; try { playwright = require('playwright'); } catch { playwright = require('/opt/node-tools/node_modules/playwright'); }
 const HERE = path.dirname(fileURLToPath(import.meta.url)), OUT = path.join(HERE, 'out', 'heroes');
 fs.mkdirSync(OUT, { recursive: true });
-const PARTS = (process.env.HEROES_PARTS || 'mission,vasanti,inside,wheel,saves,looks,measure').split(',');
+const PARTS = (process.env.HEROES_PARTS || 'mission,vasanti,inside,wheel,saves,looks,close,measure').split(',');
 const [W, H] = (process.env.HEROES_SIZE || '800x360').split('x').map(Number), LANG = process.env.HEROES_LANG || 'en';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const report = { parts: PARTS, size: [W, H], lang: LANG, checks: [], errors: [], numbers: {} };
@@ -23,7 +23,7 @@ const t0 = Date.now(); const step = (s) => console.log(`  [${Math.round((Date.no
 
 const browser = await playwright.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--js-flags=--expose-gc'] });
 const server = await serve(0); const port = server.address().port;
-const ctx = await browser.newContext({ viewport: { width: W, height: H }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
+const ctx = await browser.newContext({ viewport: { width: W, height: H }, hasTouch: true, isMobile: true, deviceScaleFactor: Number(process.env.HEROES_DPR || 1) });
 const page = await ctx.newPage(); page.setDefaultTimeout(240000);
 page.on('pageerror', (e) => { report.errors.push(String(e)); console.log('PAGE ERROR ' + e); });
 page.on('console', (m) => { if (m.type() === 'error' && !/404|Failed to load/.test(m.text())) console.log('  console: ' + m.text().slice(0, 200)); });
@@ -195,10 +195,30 @@ try {
     await E(() => window.__preview.heroes.fly(true));
   }
 
+  if (PARTS.includes('close')) {
+    // near: what hangs on the body and lies in the hand, on open ground, without the HUD
+    await chapter(5); await E(() => { const h = window.__preview.heroes; h.fly(false); h.quiet(); const st = document.createElement('style'); st.textContent = '#hero-ui,#game-ui,#labels,#minimap,.ui-pausebtn,.hm-strip{opacity:0!important}'; document.head.appendChild(st); window.__home = { ...window.__preview.state() }; });
+    const cam = (side, dist, h, at) => E(([d, r, y, l]) => { const g = window.__preview.game._game, s = g.state; g.camOverride = () => { const p = g.c.hero.obj.position, a = s.yaw + d; const c = p.clone(); c.x += Math.sin(a) * r; c.z += Math.cos(a) * r; c.y += y; const k = p.clone(); k.y += l; return { pos: c, look: k }; }; }, [side, dist, h, at]);
+    const c0 = 'const g = window.__preview.game._game, c = g.c.heroControls, a = c.melee;';
+    const strike = (t) => page.evaluate(`(() => { ${c0} a.combo = 0; a.light(); clearInterval(window.__sk); window.__sk = setInterval(() => { if (a.attack) a.attack.t = a.attack.dur * ${t}; }, 5); setTimeout(() => clearInterval(window.__sk), 3500); })()`);
+    for (const id of ['p_sainik', 'p_bhanu', 'p_vasanti']) {
+      await E(async (x) => { const h = window.__preview.heroes; if (h.state().active !== x) { h.go(x); await h.goDone(); } await h.settle(); const p = window.__home; window.__preview.game._game.placeHero(window.__preview.game._game.onGround(window.__preview.game._game.kmToF0({ x: p.x_km, y: p.y_km }))); window.__preview.game._game.state.yaw = 2.2; }, id); await sleep(500);
+      const n = id.slice(2); console.log('  ' + n, JSON.stringify((await hs()).attached));
+      await cam(0.5, 2.1, 1.35, 1.05); await sleep(300); await shot(`close_${n}_1`); await cam(-0.9, 1.7, 1.2, 0.95); await sleep(300); await shot(`close_${n}_2`); await cam(3.5, 2.1, 1.35, 1.05); await sleep(300); await shot(`close_${n}_3`);
+      const arms = await page.evaluate(`(() => { ${c0} return c.weapons.wheelItems().filter((x) => x.carried && x.id !== 'fists' && x.id !== 'shield' && x.id !== 'bow').map((x) => x.id); })()`); console.log('  carries', arms.join(' '));
+      for (const w of arms) { await page.evaluate(`(() => { ${c0} c.weapons.choose('${w}'); })()`); await cam(-0.9, 1.9, 1.3, 1.1); await sleep(700); await shot(`close_${n}_${w}`); await strike(0.55); await sleep(250); await shot(`close_${n}_${w}_hit`); await sleep(3600); }
+      await page.evaluate(`(() => { ${c0} c.weapons.holster(); })()`);
+    }
+    await E(() => { window.__preview.game._game.camOverride = null; window.__preview.heroes.fly(true); });
+  }
+
   if (PARTS.includes('measure')) {
     await chapter(5); await E(() => { window.__preview.heroes.quiet(); window.__preview.heroes.fly(true); });
-    const mem = () => E(() => { if (window.gc) { window.gc(); window.gc(); } const p = window.__preview, i = p.renderer ? p.renderer().info : p.game._game.c.renderer.info; return { heapMB: Math.round(performance.memory.usedJSHeapSize / 1e6), geometries: i.memory.geometries, textures: i.memory.textures, programs: i.programs.length }; });
+    const mem = () => E(() => { if (window.gc) { window.gc(); window.gc(); } const p = window.__preview, i = p.renderer ? p.renderer().info : p.game._game.c.renderer.info; return { heapMB: Math.round(performance.memory.usedJSHeapSize / 1e6), geometries: i.memory.geometries, textures: i.memory.textures, programs: i.programs.length, bodies: window.__preview.bodies.list.length, heroes: window.__preview.bodies.list.filter((b) => /p_(sainik|bhanu|vasanti)/.test(b.url)).length }; });
     const turn = async (k) => { for (let i = 0; i < k; i++) { await E(async (x) => { const h = window.__preview.heroes; const id = ['p_bhanu', 'p_vasanti', 'p_sainik'].filter((y) => y !== h.state().active)[x % 2]; h.go(id); await h.goDone(); await h.settle(); }, i); await landed(); if (i % 5 === 4) step(`change ${i + 1}`); } };
+    // the first time a body is read (nothing of it in memory): how long that takes here
+    report.numbers.first_read = await E(async () => { const c = window.__preview.game._game.c, out = {}; for (const id of ['p_bhanu', 'p_vasanti']) { const ch = window.__preview.game._game.manifest.characters.find((x) => x.id === id); const t = performance.now(); const kept = window.__preview.bodies.list.some((b) => b.url.endsWith(ch.glb)); await c.prepareCharacter(c.base + ch.glb + '?cold', ch.colours); out[id] = { ms: Math.round(performance.now() - t), kept }; } return out; });
+    console.log('  first read ' + JSON.stringify(report.numbers.first_read));
     await turn(3); await draw(2); await sleep(500); const a = await mem(); await turn(20); await draw(2); await sleep(500); const c = await mem(); s = await hs();
     const ms = s.times.slice(-20).map((x) => x.ms).sort((x, y) => x - y), rd = s.times.slice(-20).map((x) => x.ready - x.top).sort((x, y) => x - y);
     report.numbers.twenty = { before: a, after: c, change_ms: { min: ms[0], median: ms[10], max: ms[19] }, work_at_the_top_ms: { min: rd[0], median: rd[10], max: rd[19] } };

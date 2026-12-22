@@ -165,13 +165,13 @@ export class Weapons {
   put(key, id, bone, pos, rot, scaleFix = true) {
     const cur = this.attached[key];
     if (cur && cur.id === id && cur.bone === bone) return;
-    if (cur && cur.mesh.parent) cur.mesh.parent.remove(cur.mesh);
+    if (cur && cur.mesh.parent === cur.bone) cur.bone.remove(cur.mesh);        // (gone to the hand from the back or the belt: it stays there)
     this.attached[key] = null;
     if (!id || !bone) return;
     const m = this.get(id); if (!m) return;
     bone.add(m);
     m.position.set(...pos); m.rotation.set(...rot);
-    if (scaleFix) { bone.updateWorldMatrix(true, false); const s = new THREE.Vector3(); bone.getWorldScale(s); m.scale.setScalar(1 / Math.max(1e-3, s.x)); }
+    if (scaleFix) { bone.updateWorldMatrix(true, false); const s = new THREE.Vector3(); bone.getWorldScale(s); m.scale.setScalar(1 / Math.max(1e-3, s.x)); } else m.scale.setScalar(1);
     this.attached[key] = { id, bone, mesh: m };
   }
   // the wrist: 0 = the weapon up from the fist, 1 = out along the arm (strikes, the spear's thrust)
