@@ -365,7 +365,7 @@
       "checkpoint": true,
       "on_enter": [
         { "do": "spawn_npc", "id": "torch_1", "npc": "npc_x_torchman_spear", "model": "panchala_scout", "location": "loc_doab_station_well" },
-        { "do": "spawn_npc", "id": "torch_2", "npc": "npc_x_torchman_axe", "model": "panchala_scout", "location": "loc_doab_station_well" },
+        { "do": "spawn_npc", "id": "torch_2", "npc": "npc_x_torchman_axe", "model": "panchala_scout", "location": "loc_doab_waystation" },
         { "do": "spawn_npc", "id": "torch_3", "npc": "npc_x_torchman_club", "model": "panchala_scout", "location": "loc_doab_station_well" },
         { "do": "set_npc_task", "id": "torch_1", "task": "fight_player" },
         { "do": "set_npc_task", "id": "torch_2", "task": "fight_player" },

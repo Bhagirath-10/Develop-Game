@@ -311,8 +311,8 @@
       "checkpoint": true,
       "on_enter": [
         { "do": "spawn_npc", "id": "roof_1", "npc": "npc_x_archer_old", "model": "panchala_archer", "location": "loc_kampilya_streets" },
-        { "do": "spawn_npc", "id": "roof_2", "npc": "npc_x_archer_young", "model": "panchala_archer", "location": "loc_kampilya_streets" },
-        { "do": "spawn_npc", "id": "roof_3", "npc": "npc_x_archer_red", "model": "panchala_archer", "location": "loc_kampilya_streets" },
+        { "do": "spawn_npc", "id": "roof_2", "npc": "npc_x_archer_young", "model": "panchala_archer", "location": "loc_kampilya_well" },
+        { "do": "spawn_npc", "id": "roof_3", "npc": "npc_x_archer_red", "model": "panchala_archer", "location": "loc_kampilya_market" },
         { "do": "set_npc_task", "id": "roof_1", "task": "fight_player" },
         { "do": "set_npc_task", "id": "roof_2", "task": "fight_player" },
         { "do": "set_npc_task", "id": "roof_3", "task": "fight_player" },

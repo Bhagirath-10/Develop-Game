@@ -301,7 +301,7 @@
       "checkpoint": true,
       "on_enter": [
         { "do": "spawn_npc", "id": "flank_1", "npc": "npc_x_spearman_white", "model": "panchala_guard", "location": "loc_kampilya_market" },
-        { "do": "spawn_npc", "id": "flank_2", "npc": "npc_x_spearman_old", "model": "panchala_guard", "location": "loc_kampilya_market" },
+        { "do": "spawn_npc", "id": "flank_2", "npc": "npc_x_spearman_old", "model": "panchala_guard", "location": "loc_kampilya_well" },
         { "do": "spawn_npc", "id": "flank_3", "npc": "npc_x_spearman_tall", "model": "panchala_guard", "location": "loc_kampilya_market" },
         { "do": "set_npc_task", "id": "flank_1", "task": "fight_player" },
         { "do": "set_npc_task", "id": "flank_2", "task": "fight_player" },
