@@ -17,6 +17,19 @@ export const hyp = (a, b) => Math.sqrt(a * a + b * b);
 export const isNight = (hour) => hour >= 19.5 || hour < 5.2;
 // how alive a settlement of this kind is (0: no city people)
 export const SETTLED = { capital: 1, city: 1, town: 0.9, fort: 0.5, hill_fort: 0.5, village: 0.5, ghat_village: 0.5, hamlet: 0.3 };
+// how a settlement of the land lives (src/land): the walled ones as towns, the small ones as farm villages and herders'
+// camps; hermitages, war camps and contest grounds have no passers-by (their people are the story's)
+export const SORT = { village: 'village', ghat_village: 'village', forest_village: 'village', hamlet: 'village', camp: 'camp', herders_camp: 'herd' };
+Object.assign(SETTLED, { forest_village: 0.42, herders_camp: 0.35, camp: 0.3 });
+export const ROAD = { kings_road: 0.25, village_track: 0.14, track: 0.14, pilgrim_path: 0.14 };      // a few travellers
+// what is done more or less there than in a town (not named: as in a town)
+const DONE = {
+  village: { patrol: 0, guard: 0, seller: 0, buyer: 0, hurry: 0.4, porter: 0.6, basket: 1.5, water: 1.4, wood: 1.5, cow: 2.4, goat: 2.4, play: 1.2 },
+  herd: { patrol: 0, guard: 0, seller: 0, buyer: 0, hurry: 0.2, porter: 0.2, basket: 0.4, yoke: 0.6, cow: 5, goat: 5 },
+  camp: { patrol: 0, guard: 0, seller: 0, buyer: 0, play: 0, water: 0.6, wood: 4, porter: 2, yoke: 1.5 },
+  road: { stroll: 1, bundle: 3, staff: 1.5, porter: 1.6, yoke: 1.4, basket: 1, wood: 0.8, cow: 1.2, hurry: 0.6, lamp: 0.5 },
+};
+
 // the most people round the hero on each kind of machine
 export function budget(T) {
   let n = !T ? 12 : T.phone ? [14, 12, 7][T.step || 0] ?? 12 : T.name === 'high' ? 20 : T.name === 'medium' ? 15 : 11;
@@ -135,14 +148,15 @@ export const ROLES = {
 export const isPost = (role) => !!ROLES[role].at;
 // a role for a person of this class: weighted, the ones already done by many (have: role -> how many) less, only the
 // places there are (places: Set of kinds free near by)
-export function roleFor(cls, { hour = 10, have = {}, places = new Set(), animals = new Set(), r = Math.random } = {}) {
-  const night = isNight(hour); const list = []; let sum = 0;
+export function roleFor(cls, { hour = 10, have = {}, places = new Set(), animals = new Set(), sort = 'town', r = Math.random } = {}) {
+  const night = isNight(hour), done = DONE[sort]; const list = []; let sum = 0;
   for (const [id, R] of Object.entries(ROLES)) {
     if (!R.who.includes(cls)) continue;
     if (R.at && R.at !== 'street' && !places.has(R.at)) continue;
     if (R.animal && !animals.has(R.animal)) continue;
     const n = have[id] || 0; if (R.max && n >= R.max) continue;
     let w = night ? R.night ?? 0 : R.w * (hour < 12 ? R.morning || 1 : 1);
+    if (done) w *= done[id] ?? (sort === 'road' ? 0 : 1);
     if (!w) continue;
     w /= 1 + n * 1.3; sum += w; list.push([id, w]);
   }
@@ -210,6 +224,44 @@ export function* fillSolids(S, place, ox, oy) {
     if (b) { const x = ox + t.pos[0], y = oy + t.pos[1], R0 = hyp(Math.max(-b[0], b[2]), Math.max(-b[1], b[3])); S.put(x - R0, y - R0, x + R0, y + R0, [x, y, Math.cos(t.rot || 0), Math.sin(t.rot || 0), ...b]); if (++n % 150 === 0) yield; continue; }
     disc(ox + t.pos[0], oy + t.pos[1], (PROP_R[t.id] ?? 0.6) + (t.type === 'animal' && /walk|trot/.test(t.clip || '') ? 1.5 : 0)); if (++n % 150 === 0) yield; }
   for (const s of place.dressSolids || []) disc(ox + s.x, oy + s.y, s.r);
+}
+// a settlement of the land (src/land/towns.js layout): its walls, houses and stalls as turned boxes, a pen as a disc
+export function* fillLay(S, lay, ox, oy) {
+  let n = 0; for (const b of lay.solids) {
+    const x = ox + b.x, y = oy + b.y, R0 = b.ring ? b.ring + 0.4 : hyp(b.hw, b.hd);
+    S.put(x - R0, y - R0, x + R0, y + R0, b.ring ? [x, y, R0] : [x, y, Math.cos(b.rot), Math.sin(b.rot), -b.hw, -b.hd, b.hw, b.hd]); if (++n % 150 === 0) yield;
+  }
+}
+// what hides a man: the walls and houses of such a place (not the stalls, the wells, the tents), a little smaller than
+// they are, up to where their roofs lean in: x, y, cos, sin, half width, half depth, top
+export class Blocks {
+  constructor(lay, ox, oy, base) {
+    this.b = []; for (const it of lay.items) if (/^(wall|tower|flat|tall|thatch|round)$/.test(it.k) && !it.lift && it.h >= 3) { const q = it.k === 'round' ? 0.35 : 0.47; this.b.push(ox + it.x, oy + it.y, Math.cos(it.rot), Math.sin(it.rot), it.w * q, it.k === 'wall' ? it.d * 0.25 : it.d * q, base + it.h * (it.k === 'thatch' || it.k === 'round' ? 0.72 : 0.95)); }
+  }
+  // is the line from (ax, ay, height az) to (bx, by, bz) stopped?  (one that starts inside a house is not)
+  hide(ax, ay, az, bx, by, bz) {
+    const B = this.b, dx = bx - ax, dy = by - ay;
+    for (let i = 0; i < B.length; i += 7) {
+      const hw = B[i + 4], hd = B[i + 5], r = hw + hd, cx = B[i], cy = B[i + 1]; if ((cx + r < ax && cx + r < bx) || (cx - r > ax && cx - r > bx) || (cy + r < ay && cy + r < by) || (cy - r > ay && cy - r > by)) continue;
+      const c = B[i + 2], s = B[i + 3], px = (ax - cx) * c + (ay - cy) * s, py = (ay - cy) * c - (ax - cx) * s, ux = dx * c + dy * s, uy = dy * c - dx * s; let t0 = 0, t1 = 1;
+      if (Math.abs(ux) < 1e-9) { if (Math.abs(px) > hw) continue; } else { const a = (-hw - px) / ux, b = (hw - px) / ux; t0 = Math.max(t0, Math.min(a, b)); t1 = Math.min(t1, Math.max(a, b)); }
+      if (Math.abs(uy) < 1e-9) { if (Math.abs(py) > hd) continue; } else { const a = (-hd - py) / uy, b = (hd - py) / uy; t0 = Math.max(t0, Math.min(a, b)); t1 = Math.min(t1, Math.max(a, b)); }
+      if (t0 > 0 && t0 < t1 && Math.max(az + (bz - az) * t0, az + (bz - az) * t1) < B[i + 6]) return true;
+    }
+    return false;
+  }
+}
+// a road of the land as a narrow street: room is how far one is from its edge; below 0 off it (segs: ax, ay, bx, by, half)
+export class Strip {
+  constructor() { this.segs = []; }
+  room(x, y) {
+    let best = -FAR; const L = this.segs;
+    for (let i = 0; i < L.length; i += 5) {
+      const ax = L[i], ay = L[i + 1], h = L[i + 4], dx = L[i + 2] - ax, dy = L[i + 3] - ay, px = x - ax, py = y - ay; const l2 = dx * dx + dy * dy; let t = l2 > 0 ? (px * dx + py * dy) / l2 : 0; t = t < 0 ? 0 : t > 1 ? 1 : t;
+      const ex = px - dx * t, ey = py - dy * t, v = h - Math.sqrt(ex * ex + ey * ey); if (v > best) best = v;
+    }
+    return best > FAR ? FAR : best;
+  }
 }
 export function solidsOf(place, ox, oy) { const S = new Solids(); for (const _ of fillSolids(S, place, ox, oy)); return S; }
 // The net: at most one point in each 8 m square, where there is the most room; two points are joined when a person can

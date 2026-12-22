@@ -23,7 +23,7 @@ const server = await serve(Number(process.env.PORT || 0)); const port = server.a
 const browser = await playwright.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const t0 = Date.now(); const step = (s) => console.log(`  [${Math.round((Date.now() - t0) / 1000)} s] ${s}`);
 // places of the capital in km (the test's own; the game finds its streets itself)
-const AT = { market: [8.9975, 9.26, 0], market2: [9.0, 9.345, 180], lane: [8.836, 9.33, 0], gate: [8.9692, 9.862, 0], south: [8.9692, 9.93, 180], start: null };
+const AT = { market: [8.9975, 9.26, 0], market2: [9.0, 9.345, 180], lane: [8.836, 9.33, 0], gate: [8.9692, 9.862, 0], south: [8.9692, 9.93, 180], start: null, town: [7.3, 9.552, 0], village: [7.104, 8.391, 0], road: [6.86, 7.95, 200] };
 try {
   const ctx = await browser.newContext({ viewport: { width: W, height: H }, isMobile: PHONE, hasTouch: PHONE, deviceScaleFactor: 1 }); const page = await ctx.newPage(); page.setDefaultTimeout(240000);
   page.on('pageerror', (e) => report.errors.push(String((e && e.stack) || e))); page.on('console', (m) => { if (m.type() === 'error') report.errors.push(m.text().slice(0, 300)); });
@@ -65,7 +65,7 @@ try {
   };
   // who stands before the hero, as far as he would call it his street
   const inView = () => E(() => window.__preview.city.people().filter((x) => x.seen && x.d < 50).map((x) => `${x.role} ${Math.round(x.d)}`));
-  const NEED = { market: 6, lane: 3, horse: 6, gate: 3, night: 1, fear: 3, scene: 3 };
+  const NEED = { market: 6, lane: 3, horse: 6, gate: 3, night: 1, fear: 3, scene: 3, town: 5, village: 3, road: 0 };
   const walk = async (s, keys = ['KeyW']) => { for (const k of keys) await page.keyboard.down(k); const end = Date.now() + s * 1000; while (Date.now() < end) await frames(2); for (const k of keys) await page.keyboard.up(k); };
   const st0 = await until((s) => s.slots >= s.most || (s.failed.length && !s.loading), 90000); step(`bodies ${st0.slots} of ${st0.most}`); check('the bodies are in', st0.slots >= st0.most, st0); await hour(9);
   for (const part of PARTS) {
@@ -84,7 +84,7 @@ try {
       await go(AT.market); await E(() => window.__preview.city.lineup([], 0.86, 1.1)); await frames(8); const row = await sample(); await E(() => { window.__preview.city.endLineup && window.__preview.city.endLineup(); window.__preview.city.setOn(false); }); await frames(4); C0.row = { on: row, off: await sample() }; await E(() => window.__preview.city.setOn(true));
       report.numbers.cost = C0; console.log(JSON.stringify(C0));
     } else {
-      const run = { market: [AT.market, 9], lane: [AT.lane, 10], gate: [AT.gate, 9], night: [AT.market, 22], horse: [AT.market, 10], fear: [AT.lane, 10], scene: [AT.lane, 10] }[part]; await hour(run[1]); await go(run[0]);
+      const run = { market: [AT.market, 9], lane: [AT.lane, 10], gate: [AT.gate, 9], night: [AT.market, 22], horse: [AT.market, 10], fear: [AT.lane, 10], scene: [AT.lane, 10], town: [AT.town, 9], village: [AT.village, 9], road: [AT.road, 10] }[part]; await hour(run[1]); await go(run[0]);
       let s = await until((x) => x.live >= Math.max(2, x.want - 1), 25000); await frames(6); await shot(part + '_1'); const seen1 = await inView(); console.log('  ' + JSON.stringify(s)); await watch(true);
       if (part === 'horse') {
         const ok = await E(async () => { const h = window.__preview.game._game.city.h, m = h.mount; if (!m.horse) await m.spawnHorse(); m.horse.pos.copy(h.state.pos); m.horse.yaw = h.state.yaw; m.horse.state = 'waiting'; m.mount(); m.gait = 2; return !!m.riding; }); check('horse: he is on the horse', ok);
@@ -93,9 +93,9 @@ try {
         const mid = await E(() => { const C = window.__preview.game._game.city; const n = C.live.slice().sort((a, b) => a.obj.position.distanceTo(C.state.pos) - b.obj.position.distanceTo(C.state.pos)); const p = C.state.pos.clone(); C.bus.emit('Commotion', { pos: p, radius: 30, kind: 'fight' }); return n.length; }); await frames(12); await shot('fear_2'); const pp = await P(); check('fear: they run, cower or stand up', pp.filter((x) => /flee|afraid|cower|brave|stepping/.test(x.mode)).length >= 1, pp.map((x) => [x.role, x.mode, x.d])); await E(() => window.__preview.city.calmNow()); await walk(6); const p2 = await P(); check('fear: then the day goes on', p2.filter((x) => /flee|afraid|cower/.test(x.mode)).length <= 1, p2.map((x) => [x.role, x.mode])); void mid;
       } else if (part === 'scene') {
         await E(() => { window.__preview.game._game.sabha = { on: true }; }); await frames(3); check('scene: nobody in a room with other players', (await S()).live === 0); await E(() => { window.__preview.game._game.sabha = null; }); await frames(6); check('scene: and back after it', (await S()).live > 2, (await S()).live);
-      } else { await walk(Number(process.env.CITY_S || 14)); await shot(part + '_2'); const seen2 = await inView(); check(`${part}: enough in view after a walk`, seen2.length >= Math.max(1, NEED[part] - (part === 'horse' ? 4 : 1)), seen2); await walk(Number(process.env.CITY_S || 14) / 2, ['KeyW', 'ShiftLeft']); await shot(part + '_3'); console.log('  third picture', JSON.stringify(await inView()), JSON.stringify(await E(() => { const C = window.__preview.game._game.city, p = C.state.pos; return { at: [Math.round(C.wx(p)), Math.round(C.wy(p))], v: C.speedNow(), riding: !!C.h.mount.riding }; })));
+      } else { await walk(Number(process.env.CITY_S || 14)); await shot(part + '_2'); const seen2 = await inView(); check(`${part}: enough in view after a walk`, seen2.length >= Math.max(part === 'road' ? 0 : 1, NEED[part] - (part === 'horse' ? 4 : 1)), seen2); await walk(Number(process.env.CITY_S || 14) / 2, ['KeyW', 'ShiftLeft']); await shot(part + '_3'); console.log('  third picture', JSON.stringify(await inView()), JSON.stringify(await E(() => { const C = window.__preview.game._game.city, p = C.state.pos; return { at: [Math.round(C.wx(p)), Math.round(C.wy(p))], v: C.speedNow(), riding: !!C.h.mount.riding }; })));
         if (part === 'horse') await E(() => window.__preview.game._game.city.h.mount.dismount(true)); }
-      check(`${part}: in view when he arrives`, seen1.length >= NEED[part], seen1); const w = await watch(false); await judge(part, w, part === 'night' ? 2 : part === 'gate' ? 3 : 5); report.numbers[part] = { ...w, state: await S() }; console.log('  ' + JSON.stringify((await S()).stat));
+      check(`${part}: in view when he arrives`, seen1.length >= NEED[part], seen1); const w = await watch(false); await judge(part, w, part === 'night' ? 2 : part === 'road' ? 1 : part === 'gate' || part === 'village' ? 3 : 5); report.numbers[part] = { ...w, state: await S() }; console.log('  ' + JSON.stringify((await S()).stat));
     }
   }
   check('no error in the page', !report.errors.filter((e) => !/404|Failed to load/.test(e)).length, report.errors.slice(0, 5));
