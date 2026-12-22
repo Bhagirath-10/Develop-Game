@@ -12,7 +12,7 @@
     "en": "Malini married a merchant's son by garlands at the spring fair, with no priest and no fire. Now he says he never saw her. Find someone who did.",
     "hi": "मालिनी ने वसंत मेले में एक व्यापारी के बेटे से मालाओं से विवाह किया, न पुरोहित, न अग्नि। अब वह कहता है उसने उसे देखा ही नहीं। कोई साक्षी ढूँढो।"
   },
-  "est_minutes": 6,
+  "est_minutes": 7,
   "kingdom": "kuru",
   "tags": [
     "wanderer",
@@ -82,6 +82,11 @@
       "key": "m.side_tale_garland_witness.tip.hurt_innocent",
       "en": "Keep your hands down here",
       "hi": "यहाँ हाथ मत उठाओ"
+    },
+    "witness_hurt": {
+      "key": "m.side_tale_garland_witness.tip.witness_hurt",
+      "en": "Fight away from her, not around her.",
+      "hi": "उससे दूर लड़ो, उसके आसपास नहीं।"
     }
   },
   "replay": {
@@ -147,6 +152,71 @@
           "radius_m": 4,
           "params": {
             "conversation": "c_witness"
+          }
+        }
+      ],
+      "next": "intercept"
+    },
+    {
+      "id": "intercept",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "guard_1",
+          "npc": "npc_x_merchant_guard",
+          "model": "guard",
+          "location": "loc_milk_sellers_yard"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "guard_2",
+          "npc": "npc_x_merchant_guard",
+          "model": "guard",
+          "location": "loc_milk_sellers_yard"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "guard_1",
+          "task": "fight_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "guard_2",
+          "task": "fight_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_intercept"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "beat_guards",
+          "type": "defeat",
+          "target": "npc_x_merchant_guard",
+          "count": 2,
+          "params": {
+            "nonlethal": true
+          },
+          "hud": {
+            "key": "m.side_tale_garland_witness.o.beat_guards",
+            "en": "The merchant's men want her silent. Stop them.",
+            "hi": "व्यापारी के आदमी उसे चुप कराना चाहते हैं। रोको।"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "witness_hurt",
+          "when": {
+            "type": "npc_dead",
+            "npc": "npc_x_tale_milk_woman"
+          },
+          "reason": {
+            "key": "m.side_tale_garland_witness.f.witness_hurt",
+            "en": "The only witness is dead.",
+            "hi": "एकमात्र साक्षी मर गई।"
           }
         }
       ],
@@ -300,7 +370,7 @@
       "reason": {
         "key": "m.side_tale_garland_witness.f.hurt_innocent",
         "en": "You hurt the people you came to help.",
-        "hi": "तुमने उन्हीं को चोट दी जिनकी मदद करने आए थे।"
+        "hi": "तुमने उन्हीं को चोट दी जिनकी सहायता करने आए थे।"
       }
     }
   ],
@@ -501,6 +571,22 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_intercept",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_x_merchant_guard",
+          "mood": "stern",
+          "text": {
+            "key": "d.side_tale_garland_witness.c_intercept.1",
+            "en": "Old woman, you saw nothing at the fair. Nothing.",
+            "hi": "सुन बुढ़िया, तूने मेले में कुछ नहीं देखा। कुछ नहीं।"
+          }
+        }
+      ]
     }
   ],
   "medals": [
@@ -516,14 +602,54 @@
         "flag": "tale.shakuntala.court",
         "equals": true
       }
+    },
+    {
+      "id": "witness_safe",
+      "text": {
+        "key": "m.side_tale_garland_witness.medal.witness_safe",
+        "en": "Keep every blow off the milk seller.",
+        "hi": "दूध वाली पर एक भी वार न पड़ने दो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_tale_milk_woman"
+          }
+        ]
+      }
+    },
+    {
+      "id": "to_court_clean",
+      "text": {
+        "key": "m.side_tale_garland_witness.medal.to_court_clean",
+        "en": "After the fight, reach the court.",
+        "hi": "लड़ाई के बाद उसकी गवाही सभा तक पहुँचाओ।"
+      },
+      "check": {
+        "type": "all",
+        "of": [
+          {
+            "type": "objective_done",
+            "objective": "beat_guards"
+          },
+          {
+            "type": "flag",
+            "flag": "tale.shakuntala.court",
+            "equals": true
+          }
+        ]
+      }
     }
   ],
   "rewards": {
     "nishka": 1,
-    "xp": 60,
+    "xp": 75,
     "dharma": 2,
     "skill_xp": {
-      "vak": 15
+      "vak": 15,
+      "malla": 10
     }
   },
   "outcomes": [
@@ -567,6 +693,10 @@
     {
       "kind": "design",
       "note": "Doc 18 CU3. Places: the main door of the assembly hall (the sabha gate), the milk sellers' yard and the market lane of Hastinapura."
+    },
+    {
+      "kind": "design",
+      "note": "Wave 8 twist: the merchant's men try to frighten the witness off before she reaches the door."
     }
   ]
 }

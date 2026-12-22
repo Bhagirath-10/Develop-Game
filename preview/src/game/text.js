@@ -2,16 +2,18 @@
 // ch01_school_of_arms that its file has only in English (looked up by the same "key" the engine's
 // Localization table uses).  PREVIEW TRANSLATION: made for the review page, not yet checked by a translator.
 
+import { MISSION_A_NAMES } from './names_missions_a.js';      // the people of the chapter 1-6 fights (wave 8)
+
 export const UI = {
   en: {
     mission_passed: 'Mission passed', mission_failed: 'Mission failed', retry: 'Retry', skip: 'Skip', quit: 'Quit',
     cont: 'Continue', chapter: 'Chapter', start_prompt: 'to start', press: 'Press', talk: 'Talk', place: 'Place',
     pick: 'Pick up', medals: 'Medals', rewards: 'Rewards', nishka: 'Nishka', xp: 'XP', skill_xp: 'Skills', standing: 'Respect',
     items: 'Items', unlocked: 'Unlocked', outcome: 'Outcome', time: 'Time', checkpoint: 'Checkpoint', carrying: 'Carrying',
-    arrows: 'Arrows', hits: 'Hits', aim_help: 'Right mouse: aim · Left: draw, let go',
+    arrows: 'Arrows', hits: 'Hits', aim_help: 'Right mouse: aim · Left: shoot',
     aim_touch: 'Hold Draw, let go', next_line: 'Enter: next · Space: skip', next_line_touch: 'Tap: next', tap: 'TAP', too_far: '(Too far. Go closer.)',
     seen: 'Seen!', noticing: 'sees you', drop: 'G: drop', you: 'You', lang: 'हिं', target: 'Target',
-    m: 'm', lost_items: 'Dropped', hit: 'Hit!', miss: 'Miss', wrong_target: 'Wrong target', checkpoint_saved: 'Checkpoint',
+    m: 'm', km: 'km', lost_items: 'Dropped', hit: 'Hit!', miss: 'Miss', wrong_target: 'Wrong target', checkpoint_saved: 'Checkpoint',
     start: 'Start', no_run: 'Walk while carrying', school: 'School of arms',
     // the story campaign (campaign.js)
     dharma: 'Dharma', remembered_q: 'This choice is remembered', remembered: 'Remembered',
@@ -25,18 +27,18 @@ export const UI = {
   hi: {
     mission_passed: 'मिशन पूरा', mission_failed: 'मिशन विफल', retry: 'फिर से', skip: 'छोड़ें', quit: 'बाहर',
     cont: 'आगे', chapter: 'अध्याय', start_prompt: 'शुरू करें', press: 'दबाएँ', talk: 'बात', place: 'रखें',
-    pick: 'उठाएँ', medals: 'पदक', rewards: 'इनाम', nishka: 'निष्क', xp: 'अनुभव', skill_xp: 'कौशल', standing: 'सम्मान',
-    items: 'वस्तुएँ', unlocked: 'खुला', outcome: 'परिणाम', time: 'समय', checkpoint: 'चेकपॉइंट', carrying: 'उठाए हुए',
+    pick: 'उठाएँ', medals: 'पदक', rewards: 'पुरस्कार', nishka: 'निष्क', xp: 'अनुभव', skill_xp: 'कौशल', standing: 'सम्मान',
+    items: 'वस्तुएँ', unlocked: 'खुला', outcome: 'परिणाम', time: 'समय', checkpoint: 'पड़ाव', carrying: 'उठाए हुए',
     arrows: 'बाण', hits: 'निशाने', aim_help: 'दायाँ माउस: निशाना · बायाँ: खींचें, छोड़ें',
     aim_touch: 'खींचें दबाएँ, छोड़ें', next_line: 'Enter: आगे · Space: छोड़ें', next_line_touch: 'छुएँ: आगे', tap: 'छुएँ', too_far: '(बहुत दूर। पास जाएँ।)',
     seen: 'देख लिया!', noticing: 'देख रहा है', drop: 'G: गिराएँ', you: 'आप', lang: 'EN', target: 'लक्ष्य',
-    m: 'मी', lost_items: 'गिरा', hit: 'लगा!', miss: 'चूका', wrong_target: 'गलत लक्ष्य', checkpoint_saved: 'चेकपॉइंट',
+    m: 'मी', km: 'किमी', lost_items: 'गिर गया', hit: 'लगा!', miss: 'चूका', wrong_target: 'ग़लत लक्ष्य', checkpoint_saved: 'पड़ाव',
     start: 'शुरू', no_run: 'बोझ के साथ चलिए', school: 'शस्त्र-विद्यालय',
     dharma: 'धर्म', remembered_q: 'यह चुनाव याद रहेगा', remembered: 'याद रहेगा',
     travel: 'वहाँ चलें', travelled: 'आप पहुँचे', next: 'आगे', next_go: 'जाएँ', next_story: 'नया मिशन',
     band_cruel: 'क्रूर', band_crooked: 'कुटिल', band_ordinary: 'साधारण', band_upright: 'सज्जन', band_righteous: 'धर्मात्मा',
     band_into: 'अब आप', standing_word: 'सम्मान', respect: 'सम्मान', walked_past: 'अनदेखा किया', time_passes: 'समय बीता',
-    event_blue: 'पास में किसी को मदद चाहिए', event_red: 'पास में झगड़ा', event_white: 'पास में कोई बुलाता है',
+    event_blue: 'पास में किसी को सहायता चाहिए', event_red: 'पास में झगड़ा', event_white: 'पास में कोई बुलाता है',
     event_where: 'नीला चिह्न', event_where_red: 'लाल चिह्न',
     kind_job: 'काम', kind_activity: 'खेल', kind_wanderer: 'राही', kind_random_event: 'अचानक भेंट', side_open: 'अन्य काम खुला',
   },
@@ -118,10 +120,11 @@ export const HI = {
 
 // the organisations of standing (doc 02 B5), for the feed and the "Your path" page
 export const ORGS = {
-  kuru: { en: 'Kuru court', hi: 'कुरु सभा' }, pandava: { en: 'House of Pandu', hi: 'पाण्डु का घर' }, panchala: { en: 'Panchala', hi: 'पांचाल' },
-  vrishni: { en: 'Vrishni league', hi: 'वृष्णि संघ' }, magadha: { en: 'Magadha', hi: 'मगध' }, gandhara: { en: 'Gandhara', hi: 'गान्धार' },
+  kuru: { en: 'Kuru court', hi: 'कुरु सभा' }, pandava: { en: 'House of Pandu', hi: 'पांडु का घर' }, panchala: { en: 'Panchala', hi: 'पांचाल' },
+  vrishni: { en: 'Vrishni league', hi: 'वृष्णि संघ' }, magadha: { en: 'Magadha', hi: 'मगध' }, gandhara: { en: 'Gandhara', hi: 'गांधार' },
   matsya: { en: 'Matsya', hi: 'मत्स्य' }, trigarta: { en: 'Trigarta', hi: 'त्रिगर्त' }, forest: { en: 'Forest folk', hi: 'वनवासी' },
   city: { en: 'The city', hi: 'नगर' }, anga: { en: 'Anga', hi: 'अंग' }, chedi: { en: 'Chedi', hi: 'चेदि' },
 };
 
 export const SKILLS = { dhanus: { en: 'Archery', hi: 'धनुर्विद्या' }, gudha: { en: 'Stealth', hi: 'छिपना' }, bala: { en: 'Strength', hi: 'बल' } };
+Object.assign(NAMES, MISSION_A_NAMES);
