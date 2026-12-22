@@ -110,16 +110,11 @@ async function run(name, opts, query) {
     check('the land meets the built tiles\' edges (3 m apart, the step under 0.8 m)', seam.length >= 4 && worst < 0.8, { n: seam.length, worst, seam: seam.slice(0, 8) });
     // walk west off the west edge of the built tiles (the westmost loaded tile, in the middle of its west edge)
     const edge = await E(() => { const t = window.__preview.state().tiles.map((id) => id.slice(2).split('_').map(Number)).sort((a, b) => a[0] - b[0] || a[1] - b[1])[0]; return { x: t[0], y: t[1] + 0.5 }; });
-    // (a tree may stand right in his way on one line: then the next line, 30 m on)
-    let s;
-    for (const dy of [0, 0.03, -0.03, 0.07]) {
-      await go(edge.x + 0.02, edge.y + dy, 270);
-      await E(() => window.__preview.face(270));
-      await hold('KeyW', 40);
-      s = await E(() => window.__preview.state());
-      for (let i = 0, last = 1e9; i < 10 && s.x_km > edge.x - 0.012 && last - s.x_km > 0.0005; i++) { last = s.x_km; await hold('KeyW', 30); s = await E(() => window.__preview.state()); }
-      if (s.x_km < edge.x - 0.005) break;
-    }
+    await go(edge.x + 0.02, edge.y, 270);
+    await E(() => window.__preview.face(270));
+    await hold('KeyW', 40);
+    let s = await E(() => window.__preview.state());
+    for (let i = 0; i < 10 && s.x_km > edge.x - 0.012; i++) { await hold('KeyW', 30); s = await E(() => window.__preview.state()); }
     check('the hero walks off the built tile onto the land', s.x_km < edge.x - 0.005 && s.blocked !== 'edge of the built world', { edge: edge.x, x: s.x_km, blocked: s.blocked });
     check('his feet are on the ground there', s.ground !== null && Math.abs(s.y - s.ground) < 0.35, { y: s.y, ground: s.ground });
     const t = await L((land) => land.terrain());
