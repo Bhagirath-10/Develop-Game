@@ -9,6 +9,7 @@
 // Older .glb files have no clips: then, as before, the rigid clothes and props are hung on the bones they sit on and a
 // few bones are swung in code (the fallback walk cycle below).
 import * as THREE from 'three';
+import { rimLight } from './render/feel_look.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { MeshoptSimplifier } from 'meshoptimizer/simplifier';
 import { gltfLoader } from './gltf.js';
@@ -343,7 +344,7 @@ export async function loadCharacter(url, colours) {
   const root = g.scene;
   const bones = {};
   root.traverse((o) => { if (o.isBone) bones[o.userData.name || o.name] = o; });   // GLTFLoader drops the dots from names; userData keeps them
-  timed('char_merge', () => { mergeSkinned(root); paint(root, colours || {}); });
+  timed('char_merge', () => { mergeSkinned(root); paint(root, colours || {}); rimLight(root); });     // (the rim: render/feel_look.js)
   const tf = performance.now();
   const far = RQ.phone ? await farBody(root) : null;
   span('char_far_body', performance.now() - tf);

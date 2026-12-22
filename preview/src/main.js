@@ -21,6 +21,8 @@ import { attachEconomy } from './game/economy.js';
 import { attachCurio } from './game/curio.js';
 import { attachMystery } from './game/mystery.js';
 import { attachGuide } from './game/guide.js';
+import { attachFeel } from './game/feel.js';            // the feel of missions and work: intros, bands, slow motion, shake (Dec 22)
+import { SkyLife } from './render/feel_look.js';        // birds, kitchen smoke, banners in the wind, the river's waves
 import { TownLife } from './game/townlife.js';
 import { audio } from './audio/audio.js';
 import { registerOffline } from './ui/offline.js';       // the service worker: plays offline after the first load (doc 18 MO5)
@@ -220,6 +222,7 @@ let world, manifest, hero, npcs = [], ground = null;
 let game = null;            // the playable mission (src/game); ?mission=0 for the plain walker
 let ctl = null;             // the hero's controls (src/game/player): moves, fights, weapons, mounts, satchel, people; ?controls=0: the plain walker
 let town = null;            // the walker's people live a day and react (src/game/townlife.js); ?townlife=0: they stand in their groups
+let feel = null, sky = null; // the moments' feel (src/game/feel.js), the sky's life (src/render/feel_look.js)
 const groups = [];           // walker people standing together (boot)
 const state = {
   pos: new THREE.Vector3(), vy: 0, yaw: 0, camYaw: 0, camPitch: -0.28, camDist: 4.2,
@@ -244,6 +247,7 @@ const ui = createUi({
   },
 });
 api.ui = ui.testApi();
+api.titleCam = { state: () => ui.titleCam.state(), next: () => { ui.titleCam.st = 1e9; return true; } };     // the title's film over the city (src/ui/cine.js)
 contentChip(ui, content);          // how far the phone app's download is: a small chip on the title and the menus
 // sound (src/audio): starts at the first key press, click or touch; the camera is the listener
 audio.init({ camera, state, ui, hero: () => hero, world: () => world, game: () => game, timeName: () => TIMES[timeIdx].name, speeds: () => manifest && manifest.speeds_mps, ctl: () => ctl, walkers: () => npcs });
@@ -277,6 +281,7 @@ async function boot() {
   world.applyTier(looks.T);
   scene.add(world.root);
   ground = new GroundLife(scene, looks.T.grass);
+  sky = new SkyLife({ scene, world, game: () => game }); sky.setTier(looks.T); looks.onTier = (T) => sky.setTier(T); api.sky = () => sky.state();
   ground.lazy = STREAM;          // its masks are made in pieces after the title (loadRest)
   setTime(0);
 
@@ -345,6 +350,7 @@ async function boot() {
   if (game && ctl) api.curio = attachCurio(game, ctl, { world, state }).testApi();     // star stones, animals that lead, high places (src/game/curio.js)
   if (game && ctl) api.mystery = attachMystery(game, ctl, { world, state, camera }).testApi();     // strange things, never explained (src/game/mystery.js)
   if (game && ctl) api.guide = attachGuide(game, ctl, { world, state, ground, phone: !!looks.T.phone }).testApi();     // the wind, birds, smoke, clues (src/game/guide.js)
+  if (game) { feel = attachFeel(game, ctl, { camera, state, looks, tune, ui, world, walkers: () => npcs.filter((n) => !n.away), timeName: () => TIMES[timeIdx].name, uiData: () => ui.data }); api.feel = feel.testApi(); }
   if (P.get('townlife') !== '0') {
     town = new TownLife({ world, state, camera, npcs: () => npcs, groups, game: () => game, hero: () => ctl, wallAhead, treeAt, timeName: () => TIMES[timeIdx].name });
     api.town = town.testApi();
@@ -882,7 +888,7 @@ function frame(now) {
   if (cap && now - last < 1000 / cap - 4) return;
   const rawDt = (now - last) / 1000;
   const realDt = Math.min(0.25, rawDt); last = now;
-  const dt = realDt * (ctl ? ctl.timeScale : 1);       // slow time: the weapon wheel (0.2), dhyana (0.3)
+  const dt = realDt * (ctl ? ctl.timeScale : 1) * (feel ? feel.timeScale() : 1);       // slow time: the weapon wheel (0.2), dhyana (0.3), the last blow (feel.js)
   if (!api.live) return;
   perfOverlay.tick(now);
   // heat and the battery saver (thermal.js): a step, the battery overlay or the warm cap of 24 frames a second
@@ -901,8 +907,10 @@ function frame(now) {
     updatePeople(dt);
     if (town) town.pose();
     if (ctl) ctl.update(dt, realDt);
+    if (feel) feel.update(realDt);
   }
-  if (!ui.update(dt) && !(game && game.cameraUpdate(dt))) updateCamera(dt);
+  if (!ui.update(dt) && !(game && game.cameraUpdate(dt))) { updateCamera(dt); if (feel) feel.camera(realDt); }
+  if (sky) sky.update(frozen ? 0 : dt, state.pos);
   audio.update();
   world.updateTrees(state.view === 'overview' ? camera.position : state.pos);
   world.cull(camera.position);
