@@ -19,7 +19,7 @@ fs.writeFileSync(entry, `export * as THREE from ${JSON.stringify(path.join(HERE,
 await build({ entryPoints: [entry], outfile: out, bundle: true, format: 'esm', platform: 'browser', logLevel: 'error', nodePaths: [path.join(HERE, 'node_modules')], alias: { three: path.join(HERE, 'node_modules/three') }, loader: { '.glsl': 'text' } });
 const { THREE, CityLife, R } = await import(pathToFileURL(out)); fs.rmSync(dir, { recursive: true, force: true });
 let failed = 0; const check = (w, ok, d) => { if (!ok) failed++; console.log(`${ok ? 'PASS' : 'FAIL'} ${w}${d !== undefined ? ' ' + JSON.stringify(d).slice(0, 700) : ''}`); };
-let seed = 11; Math.random = () => { seed = (seed * 48271) % 2147483647; return seed / 2147483647; };
+let seed = Number(process.env.CITY_SEED) || 11; Math.random = () => { seed = (seed * 48271) % 2147483647; return seed / 2147483647; };
 
 // ---- the town: the placements' houses as boxes, flat ground
 const O = { x: 8, y: 9 }, tiles = new Map(), G = 4;
@@ -46,7 +46,7 @@ async function run1(name, { at, hour, secs, drive, dt = 1 / 30, n = 13, min = 5,
   cam(); for (let i = 0; i < 40; i++) { clock += 20; h.update(0.02); await new Promise((r) => setImmediate(r)); } C.fill('jump');
   const W = { pops: [], wall: [], one: [], stuck: [], min: 99, sum: 0, frames: 0, view: 0, roles: {}, path: [], hero: [] }; const N = Math.round(secs / dt); let ms = 0;
   for (let i = 0; i < N; i++) {
-    clock += dt * 1000; if (drive) drive(state, h, i * dt, dt, C); cam(); const before = new Map(C.live.map((m) => [m, m.obj.position.clone()])); const f = C.stat.fills, filling = C.t < C.fillUntil; const a = real(); h.update(dt); ms += real() - a; const fresh = filling || C.t < C.fillUntil || f !== C.stat.fills; if (i % 30 === 0) await new Promise((r) => setImmediate(r));
+    clock += dt * 1000; if (drive) drive(state, h, i * dt, dt, C); cam(); const before = new Map(C.live.map((m) => [m, m.obj.position.clone()])); const f = C.stat.fills, filling = C.t < C.fillUntil; const a = real(), m0 = process.env.CITY_HEAP ? process.memoryUsage().heapUsed : 0; h.update(dt); if (m0) { const m1 = process.memoryUsage().heapUsed - m0; if (m1 > 0) { W.heap = (W.heap || 0) + m1; (W.heaps || (W.heaps = [])).push(m1); } } ms += real() - a; const fresh = filling || C.t < C.fillUntil || f !== C.stat.fills; if (i % 30 === 0) await new Promise((r) => setImmediate(r));
     if (i * dt < 1) continue; W.frames++; W.sum += C.live.length; W.min = Math.min(W.min, C.live.length);
     clock += 0.01; for (const m of C.live) if (!before.has(m) && !fresh && !C.unseen(m.obj.position, m.sitting ? 0.95 : 1.75, 0.5)) W.pops.push(['in', m.role, +(i * dt).toFixed(1)]);
     for (const [m, p] of before) if (!C.live.includes(m) && !fresh && !C.unseen(p, m.sitting ? 0.95 : 1.75, 0.5)) W.pops.push(['out', m.role, +(i * dt).toFixed(1)]);
@@ -60,7 +60,7 @@ async function run1(name, { at, hour, secs, drive, dt = 1 / 30, n = 13, min = 5,
     if (i % 8 === 0) W.hero.push([C.wx(state.pos), C.wy(state.pos)]);
   }
   Object.defineProperty(performance, 'now', { value: real, configurable: true, writable: true });
-  const info = { people: +(W.sum / W.frames).toFixed(1), least: W.min, want: C.wanted, inPicture: +(W.view / (W.frames / 10)).toFixed(1), close: +((W.close || 0) / (W.frames / 10)).toFixed(1), ...C.stat, ms: +(ms / N).toFixed(3) }; console.log(`-- ${name}`, JSON.stringify(info), Object.entries(W.roles).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${Math.round(v)}`).join(', '));
+  const info = { people: +(W.sum / W.frames).toFixed(1), least: W.min, want: C.wanted, inPicture: +(W.view / (W.frames / 10)).toFixed(1), ...(W.heaps ? { kbFrame: +(W.heap / W.heaps.length / 1024).toFixed(1), kbMedian: +(W.heaps.sort((x, y) => x - y)[W.heaps.length >> 1] / 1024).toFixed(1) } : {}), close: +((W.close || 0) / (W.frames / 10)).toFixed(1), ...C.stat, ms: +(ms / N).toFixed(3) }; console.log(`-- ${name}`, JSON.stringify(info), Object.entries(W.roles).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${Math.round(v)}`).join(', '));
   check(`${name}: nobody appears or vanishes in view`, !W.pops.length, W.pops.slice(0, 6)); check(`${name}: nobody in a wall or a thing`, !W.wall.length, [W.wall.length, ...W.wall.slice(0, 4)]); check(`${name}: nobody in another`, !W.one.length, [W.one.length, ...W.one.slice(0, 4)]);
   check(`${name}: nobody stands stuck on the street`, W.stuck.length <= Math.ceil(secs / 60), W.stuck.slice(0, 6)); check(`${name}: enough people`, info.people >= min, info.people); if (close) check(`${name}: enough of them close before him`, (W.close || 0) / (W.frames / 10) >= close, info.close); return { C, W };
 }
@@ -68,8 +68,9 @@ const walkAlong = (pts, v) => { let k = 0; return (s, h, t, dt) => { const [x, y
 const RING = [[9000, 9239], [9000, 9367], [8841, 9367], [8841, 9239]];
 const L = {
   stand: await run('stands in the market', { at: [8.998, 9.33, 0], hour: 9, secs: 150, min: 9, close: 6 }),
-  few: await run('stands in the market with ten', { at: [8.998, 9.27, 0], hour: 9, secs: 150, min: 7, n: 10, close: 5 }),
-  walk: await run('walks round the blocks', { at: [8.998, 9.25, 0], hour: 10, secs: 240, min: 8, close: 3.5, drive: walkAlong(RING, 1.5) }),
+  // (close: in the picture within 40 m, the mean: 6 in the market, 3 on a walk; six seeds gave 6.3 to 8.8 and 3.4 to 4.4)
+  few: await run('stands in the market with ten', { at: [8.998, 9.27, 0], hour: 9, secs: 150, min: 7, n: 10, close: 6 }),
+  walk: await run('walks round the blocks', { at: [8.998, 9.25, 0], hour: 10, secs: 240, min: 8, close: 3, drive: walkAlong(RING, 1.5) }),
   run: await run('runs round the blocks', { at: [8.998, 9.25, 0], hour: 16, secs: 150, min: 7, drive: walkAlong(RING, 4.5) }),
   main: await run('runs up and down the market street', { at: [8.998, 9.20, 0], hour: 10, secs: 150, min: 7, close: 1.5, n: 12, drive: walkAlong([[8999, 9205], [8999, 9440]], 5.5) }),
   ride: await run('rides through', { at: [8.998, 9.25, 0], hour: 10, secs: 120, min: 5, drive: (() => { const w = walkAlong(RING, 9); return (s, h, t, dt) => { if (!h.mount.riding) h.mount = { riding: true, horse: { pos: s.pos.clone(), yaw: s.yaw, speed: 0 } }; w(s, h, t, dt); }; })() }),

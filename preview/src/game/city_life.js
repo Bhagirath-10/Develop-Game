@@ -33,7 +33,7 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = (l) => l[Math.floor(Math.random() * l.length)];
 const wrap = (d) => Math.atan2(Math.sin(d), Math.cos(d));
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
-const flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+const flat = (a, b) => R.hyp(a.x - b.x, a.z - b.z);
 const FEAR = new Set(['flee', 'afraid', 'cower', 'brave', 'stepping']);
 const OWN = new Set(['street', 'post', 'pair', 'rest']);          // the modes of this file; the others are townlife.js's
 const TURNS = [0, 0.28, -0.28, 0.6, -0.6, 1.0, -1.0, 1.5, -1.5];     // the ways he weighs (rad off his own)
@@ -51,7 +51,7 @@ export class CityLife extends TownLife {
     this.cap = q !== null && q !== undefined && /^\d+$/.test(q) ? +q : null;
     this.on = this.cap !== 0 && (!navigator.webdriver || q != null);
     this.slots = []; this.live = []; this.sub = null; this.one = [null]; this.loading = null; this.failed = new Set();
-    this.tiles = new Map(); this.posts = []; this.postsT = -9; this.fillUntil = -1; this.filling = false; this.lastPos = null; this.offT = 0; this.placeT = 0; this.look1 = 0;
+    this.tiles = new Map(); this.posts = []; this.postsT = -99; this.fillUntil = -1; this.filling = false; this.lastPos = null; this.offT = 0; this.placeT = 0; this.look1 = 0;
     this.net = new R.StreetNet((x, y) => { const t = this.tiles.get(Math.floor(x / 1000) * 10007 + Math.floor(y / 1000)); return t && t.done ? t.S : null; });
     this.things = []; this.nThings = 0;              // who and what is in the way this frame (reused)
     this.beasts = []; this.fallen = []; this.ray = new THREE.Raycaster(); this.ray.firstHitOnly = true;
@@ -91,7 +91,7 @@ export class CityLife extends TownLife {
     const hx = this.wx(this.state.pos), hy = this.wy(this.state.pos); let work = null;
     for (const e of this.world.tiles.values()) {
       const x0 = e.tile.x * 1000, y0 = e.tile.y * 1000;
-      const d = Math.hypot(Math.max(x0 - hx, hx - x0 - 1000, 0), Math.max(y0 - hy, hy - y0 - 1000, 0)); const k = e.tile.x * 10007 + e.tile.y;
+      const d = R.hyp(Math.max(x0 - hx, hx - x0 - 1000, 0), Math.max(y0 - hy, hy - y0 - 1000, 0)); const k = e.tile.x * 10007 + e.tile.y;
       let t = this.tiles.get(k);
       if (d > 145) { if (t && d > 400) this.tiles.delete(k); continue; }
       const pl = e.place || {}, sum = (pl.buildings || []).length * 7919 + (pl.life || []).length * 31 + (pl.dressSolids || []).length + (pl.trees || []).length * 13;
@@ -100,7 +100,7 @@ export class CityLife extends TownLife {
       t = { e, sum, done: false, S: new R.Solids(), x0, y0, posts: null }; t.gen = R.fillSolids(t.S, pl, x0, y0); this.tiles.set(k, t);
       this.net.cells.clear(); if (!work) work = t;
     }
-    if (work) { const t0 = performance.now(); do { if (work.gen.next().done) { work.done = true; work.gen = null; this.findPosts(work); this.postsT = -9; break; } } while (performance.now() - t0 < 1.2 || this.t < this.fillUntil); }
+    if (work) { const t0 = performance.now(); do { if (work.gen.next().done) { work.done = true; work.gen = null; this.findPosts(work); this.postsT = -99; break; } } while (performance.now() - t0 < 1.2 || this.t < this.fillUntil); }
     // (the points far behind are forgotten)
     if (this.net.cells.size > 1800) this.net.prune(hx, hy, 160);
   }
@@ -109,7 +109,7 @@ export class CityLife extends TownLife {
     const hx = this.wx(this.state.pos), hy = this.wy(this.state.pos); let k = 0; this.place = null;
     for (const t of this.tiles.values()) for (const s of (t.e.place && t.e.place.settlements) || []) {
       const v = R.SETTLED[s.kind] ?? 0; if (v <= k || !s.pos) continue;
-      if (Math.hypot(t.x0 + s.pos[0] - hx, t.y0 + s.pos[1] - hy) < (s.radius || 80) * 1.1 + 20) { k = v; this.place = s.id; }
+      if (R.hyp(t.x0 + s.pos[0] - hx, t.y0 + s.pos[1] - hy) < (s.radius || 80) * 1.1 + 20) { k = v; this.place = s.id; }
     }
     return k;
   }
@@ -142,8 +142,9 @@ export class CityLife extends TownLife {
     }
   }
   nearPosts() {
-    if (this.t - this.postsT < 1.5) return; this.postsT = this.t;
-    const hx = this.wx(this.state.pos), hy = this.wy(this.state.pos); this.posts.length = 0;
+    if (this.t - this.postsT < 1.5) return; const hx = this.wx(this.state.pos), hy = this.wy(this.state.pos);
+    if (this.t - this.postsT < 12 && R.hyp(hx - this.postsX, hy - this.postsY) < 7) return;      // (he stands: nothing new)
+    this.postsT = this.t; this.postsX = hx; this.postsY = hy; this.posts.length = 0;
     for (const t of this.tiles.values()) if (t.posts) for (const p of t.posts) if (!p.bad && (p.x - hx) ** 2 + (p.y - hy) ** 2 < 118 * 118) this.posts.push(p);
     this.market = this.posts.reduce((n, p) => n + (p.kind === 'stall'), 0) >= 3;
   }
@@ -151,11 +152,11 @@ export class CityLife extends TownLife {
   // how far each point is by foot from the street the hero looks along: who is wanted there comes the short way
   field() {
     if (this.t - (this.fieldT ?? -9) < 1.2 && this.t > this.fillUntil) return; this.fieldT = this.t; const hp = this.state.pos, v = this.speedNow(); const k = v > 0.8 ? 1 : 0;
-    this.camera.getWorldDirection(_q); const l = Math.hypot(_q.x, _q.z) || 1; const fx = k ? this.dirX : _q.x / l, fz = k ? this.dirZ : _q.z / l; this.goX = fx; this.goY = -fz; const hx = this.wx(hp), hy = this.wy(hp); let from = null;
+    this.camera.getWorldDirection(_q); const l = R.hyp(_q.x, _q.z) || 1; const fx = k ? this.dirX : _q.x / l, fz = k ? this.dirZ : _q.z / l; this.goX = fx; this.goY = -fz; const hx = this.wx(hp), hy = this.wy(hp); let from = null;
     const near = this.net.near(hx, hy, 75, 60); this.fieldN = (this.fieldN || 0) + 1;
     for (const d of [16 + v * 3, 10, 0]) { const x = hx + fx * d, y = hy - fz * d; if (d && this.net.way(hx, hy, x, y) < 0.1) continue; from = this.net.nearest(x, y, 9); if (from) break; }
     this.from = from; if (!from) return; const q = this.queue || (this.queue = []); q.length = 0; q.push(from); from.f = this.fieldN; from.far = 0;
-    for (let i = 0; i < q.length && i < 420; i++) for (const e of this.net.next(q[i])) if (e.ok !== false && e.n.f !== this.fieldN && Math.hypot(e.n.x - hx, e.n.y - hy) < 95 + (near.wide || 0)) { e.n.f = this.fieldN; e.n.far = q[i].far + e.d; q.push(e.n); }
+    for (let i = 0; i < q.length && i < 420; i++) for (const e of this.net.next(q[i])) if (e.ok !== false && e.n.f !== this.fieldN && R.hyp(e.n.x - hx, e.n.y - hy) < 95 + (near.wide || 0)) { e.n.f = this.fieldN; e.n.far = q[i].far + e.d; q.push(e.n); }
     void near;
   }
   few() { this.inSight(); return this.close < Math.min(this.market ? 7 : 5, (this.wanted || 0) * 0.6); }
@@ -216,7 +217,7 @@ export class CityLife extends TownLife {
   fillWait() {
     if (!this.filling) return; const hx = Math.floor(this.wx(this.state.pos) / 1000), hy = Math.floor(this.wy(this.state.pos) / 1000), t = this.tiles.get(hx * 10007 + hy);
     const ready = t && t.done && (this.filled || (this.slots.length >= this.most() && !this.loading)); if (!this.o.ready || this.o.ready()) this.fillT = (this.fillT || 0) + this.dt;
-    if (!ready && this.fillT < 9) { this.fillUntil = this.t + 0.3; return; } this.filled = this.filled || this.slots.length > 0; this.filling = false; this.fillUntil = this.t + 0.6; this.settleT = -9; this.postsT = -9; this.fieldT = -9;
+    if (!ready && this.fillT < 9) { this.fillUntil = this.t + 0.3; return; } this.filled = this.filled || this.slots.length > 0; this.filling = false; this.fillUntil = this.t + 0.6; this.settleT = -9; this.postsT = -99; this.fieldT = -9;
   }
   fill(why) { this.filling = true; this.fillT = 0; this.fillUntil = this.t + 0.6; this.stat.fills++; this.log.push('fill ' + why); this.placeT = 0; while (why === 'jump' && this.live.length) this.dismiss(this.live[this.live.length - 1], 'jump'); }
   // a talk filmed in the street: nobody stands in the picture's middle; they go at the cut
@@ -239,12 +240,12 @@ export class CityLife extends TownLife {
   }
   load() {
     if (this.loading || (this.o.ready && !this.o.ready())) return;
-    const most = this.most();
+    if (this.t < (this.loadT || 0)) return; const most = this.most();
     if (this.slots.length > most + 1) { const n = this.slots.find((x) => !x.inUse && x.i >= most); if (n) this.scrap(n); }
     let i = -1; for (let k = 0; k < most; k++) if (!this.slots.some((n) => n.i === k)) { i = k; break; }
     // (the town's own bodies came in with the phone app's download: worn from the next time he is not in use)
     let old = null; if (i < 0 && this.t - (this.betterT || 0) > 4) { this.betterT = this.t; for (const n of this.slots) if (!n.inUse) { const b = this.bodyOf(n.i); if (b && b.body !== n.body) { i = n.i; old = n; break; } } }
-    if (i < 0) return;
+    if (i < 0) { this.loadT = this.t + 0.3; return; }
     const b = this.bodyOf(i); if (!b) return;
     const c = this.o.manifest.characters.find((x) => x.id === b.body); this.loading = b.body;
     (async () => {
@@ -296,14 +297,14 @@ export class CityLife extends TownLife {
   // ---------------------------------------------------------------- can the player see a body at p?
   hidden(p, wide = 1.6) {
     const cam = this.camera; cam.getWorldPosition(_w);
-    if (!inPicture(cam, p, wide, 400)) return Math.hypot(p.x - _w.x, p.z - _w.z) > 6;
+    if (!inPicture(cam, p, wide, 400)) return R.hyp(p.x - _w.x, p.z - _w.z) > 6;
     // in the picture: only when houses stand before all of him
-    const dx = p.x - _w.x, dz = p.z - _w.z, l = Math.hypot(dx, dz) || 1; const sx = -dz / l * 0.75, sz = dx / l * 0.75;
+    const dx = p.x - _w.x, dz = p.z - _w.z, l = R.hyp(dx, dz) || 1; const sx = -dz / l * 0.75, sz = dx / l * 0.75;
     return this.behind(p.x, p.y + 1.75, p.z) && this.behind(p.x + sx, p.y + 1.2, p.z + sz) && this.behind(p.x - sx, p.y + 1.2, p.z - sz);
   }
   // so far away that a body this tall is no more than five rows of the picture: a speck in the haze
   tiny(tall) { const c = this.camera, px = (c.userData.pxScale || 0.5) * 720; return (px * tall) / (5 * 2 * Math.tan((c.fov * Math.PI) / 360)); }
-  unseen(p, tall = 1.75, wide) { this.camera.getWorldPosition(_w); return Math.hypot(p.x - _w.x, p.z - _w.z) > this.tiny(tall) || this.hidden(p, wide); }
+  unseen(p, tall = 1.75, wide) { this.camera.getWorldPosition(_w); return R.hyp(p.x - _w.x, p.z - _w.z) > this.tiny(tall) || this.hidden(p, wide); }
   behind(x, y, z) {
     _d.set(x - _w.x, y - _w.y, z - _w.z); const d = _d.length(); _d.divideScalar(d); this.ray.set(_w, _d); this.ray.far = d - 0.4;
     for (const t of this.tiles.values()) if (t.e.collider && this.ray.intersectObject(t.e.collider, false).length) return true;
@@ -337,15 +338,15 @@ export class CityLife extends TownLife {
   // put one on the street; now: the picture is new (a journey's end), so also where it can be seen
   place1(n, now) {
     const hp = this.state.pos, v = this.speedNow(), hx = this.wx(hp), hy = this.wy(hp); const reach = now ? 58 : 66 + v * 4, least = now ? 4.5 : 15;
-    let fx = this.dirX, fz = this.dirZ; if (v < 0.8) { this.camera.getWorldDirection(_q); const l = Math.hypot(_q.x, _q.z) || 1; fx = _q.x / l; fz = _q.z / l; }
+    let fx = this.dirX, fz = this.dirZ; if (v < 0.8) { this.camera.getWorldDirection(_q); const l = R.hyp(_q.x, _q.z) || 1; fx = _q.x / l; fz = _q.z / l; }
     const have = this.have(), places = new Set(); for (const p of this.posts) if (!p.taken) places.add(p.kind);
     const animals = new Set(); const src = this.world.animals && this.world.animals.src; for (const a of ['cow', 'goat']) if (src && src.has(a) && this.world.animals.ready) animals.add(a);
     // (a market has its sellers and buyers first)
     const cls = n.c.cls, trade = this.market && !R.isNight(this.hour()) && cls !== 'child' && cls !== 'guard' && (now || Math.random() < 0.6) ? ((have.seller || 0) < 3 && places.has('stall') ? 'seller' : (have.buyer || 0) < 2 && places.has('counter') ? 'buyer' : null) : null;
     const role = n.want1 || trade || (cls === 'guard' && places.has('gate') && 'guard') || R.roleFor(n.c.cls, { hour: this.hour(), have, places, animals }), D = R.ROLES[role];
     const wide = Math.max(reach, Math.min(115, this.tiny(0.95) + 28)); const list = []; const score = (x, y, q, post) => {
-      const dx = x - hx, dy = y - hy, d = Math.hypot(dx, dy); if (d < least || d > (D.at === 'stall' ? wide : reach)) return -1e9;
-      let c = 0; for (const m of this.live) { const e = Math.hypot(this.wx(m.obj.position) - x, this.wy(m.obj.position) - y); if (e < 16) c += 1 - e / 16; }
+      const dx = x - hx, dy = y - hy, d = R.hyp(dx, dy); if (d < least || d > (D.at === 'stall' ? wide : reach)) return -1e9;
+      let c = 0; for (const m of this.live) { const e = R.hyp(this.wx(m.obj.position) - x, this.wy(m.obj.position) - y); if (e < 16) c += 1 - e / 16; }
       const a = (dx * fx - dy * fz) / d;                     // (north is -z)
       if (now) return rnd(0, 0.5) + a * 0.55 - Math.abs(d - 17) / 40 - 0.45 * c;
       // (q: a point of the net: so far on foot from the street before him, he is there soon)
@@ -443,11 +444,11 @@ export class CityLife extends TownLife {
     const s = n.tl; if (!s.node) return false; const hp = this.state.pos, tx = this.wx(hp), ty = this.wy(hp);
     s.walking = true; s.why = 'street'; s.mode = 'street';
     for (let tries = 0; s.path.length < 2 && tries < 5; tries++) {
-      const q = s.node, d = Math.hypot(q.x - tx, q.y - ty);
+      const q = s.node, d = R.hyp(q.x - tx, q.y - ty);
       let pull = clamp((d - 34) / 40, 0, 0.8), gx = tx, gy = ty; if (n.role === 'play') { const k = this.live.find((m) => m !== n && m.role === 'play'); if (k) { gx = this.wx(k.obj.position); gy = this.wy(k.obj.position); pull = 0.7; } }
       if (s.path.length && s.legs > 1 && this.errand(n, q)) return true;
       let e = null; const F = this.farOf(q);
-      if (s.draw && ((s.met && F < 24) || F < 9)) { s.draw = false; if (Math.random() < 0.65) { s.hx = this.goX || 0; s.hy = this.goY || 0; } }          // (into his street, mostly the way he goes: they stay before him)
+      if (s.draw && ((s.met && F < 24) || F < 9)) { s.draw = false; if (Math.random() < 0.85) { s.hx = this.goX || 0; s.hy = this.goY || 0; } }          // (into his street, mostly the way he goes: they stay before him)
       // (too few before the hero: who has gone on some way comes back past him; the street round him does not run dry)
       if (!s.draw && F > 20 && F < 1e3 && this.few()) s.draw = true;
       if ((s.draw || (F > 55 && F < 1e3)) && (n.role !== 'play' || F > 30)) { let b = F; for (const x of this.net.next(q)) if (x.ok !== false) { const w = this.farOf(x.n) - Math.min(x.room, 2) * 0.8 + 3.2 * Math.abs(Math.sin(s.q * 91 + x.n.i * 7.3 + x.n.j * 3.1)); if (w < b) { b = w; e = x; } } }
@@ -468,7 +469,7 @@ export class CityLife extends TownLife {
   // a run away or a step aside also keeps out of the things on the street
   clear(a, b) {
     const n = this.live.find((m) => m.obj.position === a || flat(m.obj.position, a) < 0.05); const o = n && n.tl && (n.tl.post || n.tl.from), p = o && o.seat ? o : null; const ax = this.wx(a), ay = this.wy(a), bx = this.wx(b), by = this.wy(b);
-    const m0 = this.net.room(ax, ay, p ? p.ex : undefined, p ? p.ey : undefined), l = Math.hypot(bx - ax, by - ay), k = Math.ceil(l / 0.7); for (let i = 1; i <= k; i++) { const m = this.net.room(ax + (bx - ax) * i / k, ay + (by - ay) * i / k, p ? p.ex : undefined, p ? p.ey : undefined); if (m < 0.24 && m < m0 + 0.02) return false; }
+    const m0 = this.net.room(ax, ay, p ? p.ex : undefined, p ? p.ey : undefined), l = R.hyp(bx - ax, by - ay), k = Math.ceil(l / 0.7); for (let i = 1; i <= k; i++) { const m = this.net.room(ax + (bx - ax) * i / k, ay + (by - ay) * i / k, p ? p.ex : undefined, p ? p.ey : undefined); if (m < 0.24 && m < m0 + 0.02) return false; }
     return super.clear(a, b);
   }
   // something to do on the way: a look at a stall, the well, a prayer
@@ -477,7 +478,7 @@ export class CityLife extends TownLife {
     const water = n.role === 'water';
     for (const p of this.posts) {
       if (p.taken || p.bad || !(water ? p.kind === 'well' : p.kind === 'counter' || (p.kind === 'shrine' && !n.load.id))) continue;
-      const d = Math.hypot(p.x - q.x, p.y - q.y); if (d > 11 || d < 0.6 || this.net.room(p.x, p.y, p.ex, p.ey) < 0.35) continue;
+      const d = R.hyp(p.x - q.x, p.y - q.y); if (d > 11 || d < 0.6 || this.net.room(p.x, p.y, p.ex, p.ey) < 0.35) continue;
       const a = this.toScene(q.x, q.y), b = this.toScene(p.x, p.y); if (this.crowded(b, n) || !this.wayClear(a, b)) { p.bad = !this.crowded(b, n); continue; }
       p.taken = n; n.tl.post = p; n.tl.path.push(b); return true;
     }
@@ -520,12 +521,12 @@ export class CityLife extends TownLife {
   steer(n, dt) {
     const s = n.tl, p = n.obj.position, st = this.state, run = s.speed > 2; if (s.path.length < 2 && !s.post) this.plan(n);
     let t = s.path[0]; if (!t) { this.arrive(n); return; }
-    let dx = t.x - p.x, dz = t.z - p.z, d = Math.hypot(dx, dz);
+    let dx = t.x - p.x, dz = t.z - p.z, d = R.hyp(dx, dz);
     if (s.path.length > 1) {
-      const u = s.path[1]; if (d < (run ? 1.6 : 1.0) || (d < 2.8 && dx * (u.x - t.x) + dz * (u.z - t.z) < 0)) { s.path.shift(); s.from = null; if (n.role === 'play' && s.legs % 5 === 4 && Math.random() < 0.6) { this.rest(n, rnd(1.5, 4)); return; } if (n.role === 'stroll' && Math.random() < 0.04) { this.rest(n, rnd(3, 6)); return; } t = s.path[0]; dx = t.x - p.x; dz = t.z - p.z; d = Math.hypot(dx, dz); }
+      const u = s.path[1]; if (d < (run ? 1.6 : 1.0) || (d < 2.8 && dx * (u.x - t.x) + dz * (u.z - t.z) < 0)) { s.path.shift(); s.from = null; if (n.role === 'play' && s.legs % 5 === 4 && Math.random() < 0.6) { this.rest(n, rnd(1.5, 4)); return; } if (n.role === 'stroll' && Math.random() < 0.04) { this.rest(n, rnd(3, 6)); return; } t = s.path[0]; dx = t.x - p.x; dz = t.z - p.z; d = R.hyp(dx, dz); }
     } else if (d < (s.post ? 0.14 : 0.5)) { s.path.shift(); this.arrive(n); return; }
     // the hero has come to talk: he stands before him and looks at him; a moment's courtesy
-    const hx = st.pos.x - p.x, hz = st.pos.z - p.z, dh = Math.hypot(hx, hz);
+    const hx = st.pos.x - p.x, hz = st.pos.z - p.z, dh = R.hyp(hx, hz);
     if (!run && dh < 1.9 && st.speed < 0.3 && !this.riding() && -(hx * Math.sin(st.yaw) + hz * Math.cos(st.yaw)) > 0.75 * dh && s.waitH < 5) { s.waitH += dt; s.v = 0; this.face(n, Math.atan2(hx, hz), dt * 1.4); if (s.waitH > 4.6 && s.waitH < 4.6 + dt * 1.5) this.say(n, 'way'); return; }
     if (dh > 4) s.waitH = 0;
     const want = Math.atan2(dx, dz), yaw = n.obj.rotation.y;
@@ -556,25 +557,26 @@ export class CityLife extends TownLife {
   choose(n, want, dist, run) {
     const s = n.tl, p = n.obj.position, sp = Math.max(0.7, s.speed), o = s.post || s.from, ex = o ? o.ex : undefined, ey = o ? o.ey : undefined; let best = 1e9, off = 0;
     const far = run ? 2 : 1.4;
-    for (const a of TURNS) {
+    for (let q = 0; q < TURNS.length; q++) {
+      const a = TURNS[q];
       const y = want + a, sx = Math.sin(y), sz = Math.cos(y); let c = Math.abs(a) * 0.7 + Math.abs(a - s.off) * 0.22 + (a < 0 ? 0 : 0.02);
-      for (const k of [0.6, far]) { if (k > dist + 0.3) break; const m = this.net.room(p.x + this.ox + sx * k, this.oy - p.z - sz * k, ex, ey); if (m < 0.28) c += k < 1 ? 5 : 2.2; else if (m < 0.6) c += (0.6 - m) * 1.6; }
+      for (let j = 0; j < 2; j++) { const k = j ? far : 0.6; if (k > dist + 0.3) break; const m = this.net.room(p.x + this.ox + sx * k, this.oy - p.z - sz * k, ex, ey); if (m < 0.28) c += k < 1 ? 5 : 2.2; else if (m < 0.6) c += (0.6 - m) * 1.6; }
       for (let i = 0; i < this.nThings; i++) {
         const t = this.things[i]; if (t.ref === n || (t.ref && t.ref.by === n)) continue; const rx = t.x - p.x, rz = t.z - p.z; if (rx * rx + rz * rz > (t.r > 1 ? 80 : 26)) continue;
         const vx = sx * sp - t.vx, vz = sz * sp - t.vz, vv = vx * vx + vz * vz; const tt = vv > 0.01 ? clamp((rx * vx + rz * vz) / vv, 0, 2.4) : 0;
-        const mx = rx - vx * tt, mz = rz - vz * tt, m = Math.hypot(mx, mz), need = 0.42 + t.r; if (m < need) c += ((need - m) / need) * 2.2 * (3 - tt) + (tt < 0.8 ? 0.8 : 0.1);
+        const mx = rx - vx * tt, mz = rz - vz * tt, m = R.hyp(mx, mz), need = 0.42 + t.r; if (m < need) c += ((need - m) / need) * 2.2 * (3 - tt) + (tt < 0.8 ? 0.8 : 0.1);
       }
       if (c < best) { best = c; off = a; }
     }
     // a way aside is tried against the real wall too
     if (off && best < 4) { _d.set(Math.sin(want + off), 0, Math.cos(want + off)); if (this.c.wallAhead(p, _d, 0.7)) best = 9; }
-    s.off = off; s.slow = best > 4.2 ? 0 : best > 2.6 ? 0.45 : 1;
+    s.off = off; s.slow = best > 4.2 ? (s.stuck > 1.2 ? 0.35 : 0) : best > 2.6 ? 0.45 : 1;      // (long shut in: the least bad way, step by step)
   }
   // no way on: back where he came from, or any other way
   turnBack(n) {
     const s = n.tl; if (s.post) { if (s.post.taken === n) s.post.taken = null; s.post = null; } s.path.length = 0; s.hx = -s.hx; s.hy = -s.hy; s.off = 0; s.lost = s.turnN > 4;
     const p = n.obj.position, x = this.wx(p), y = this.wy(p); let best = null, bs = 1e9;
-    for (const q of this.net.near(x, y, 14, 20)) { const d = Math.hypot(q.x - x, q.y - y); if (d < 1.5 || this.net.way(x, y, q.x, q.y) < 0.2) continue; const k = d - 5 * ((q.x - x) * s.hx + (q.y - y) * s.hy) / d + rnd(0, 3); if (k < bs) { bs = k; best = q; } }
+    for (const q of this.net.near(x, y, 14, 20)) { const d = R.hyp(q.x - x, q.y - y); if (d < 1.5 || this.net.way(x, y, q.x, q.y) < 0.2) continue; const k = d - 5 * ((q.x - x) * s.hx + (q.y - y) * s.hy) / d + rnd(0, 3); if (k < bs) { bs = k; best = q; } }
     if (!best) { this.rest(n, rnd(2, 4)); return; }
     s.node = best; const e = this.toScene(best.x, best.y); e.y = p.y; if (!this.wayClear(p, e)) { this.rest(n, rnd(1.5, 3)); return; } s.path.push(e); this.plan(n);
   }
@@ -632,7 +634,7 @@ export class CityLife extends TownLife {
   }
   herd(dt) {
     for (const b of this.beasts) {
-      const h = b.by.obj.position; const dx = h.x - b.pos.x, dz = h.z - b.pos.z, d = Math.hypot(dx, dz) || 1; const over = b.loose ? 0 : d - b.len; const vt = over > 0 ? Math.min(2.6, over * 4 + 0.35) : 0;
+      const h = b.by.obj.position; const dx = h.x - b.pos.x, dz = h.z - b.pos.z, d = R.hyp(dx, dz) || 1; const over = b.loose ? 0 : d - b.len; const vt = over > 0 ? Math.min(2.6, over * 4 + 0.35) : 0;
       b.v += clamp(vt - b.v, -3 * dt, 3 * dt); if (b.v < 0.04) b.v = 0;
       if (b.v > 0) { const want = Math.atan2(dx, dz); b.yaw += clamp(wrap(want - b.yaw), -1.6 * dt, 1.6 * dt); const m = Math.min(b.v * dt, 0.3); b.pos.x += (Math.sin(b.yaw) * 0.6 + (dx / d) * 0.4) * m; b.pos.z += (Math.cos(b.yaw) * 0.6 + (dz / d) * 0.4) * m; }
       b.gT -= dt; if (b.gT <= 0) { b.gT = 0.2; const g = this.world.heightAt(b.pos, false); if (g !== null) b.gy = g; } b.pos.y += (b.gy - b.pos.y) * Math.min(1, dt * 8);

@@ -12,6 +12,8 @@ export function density(hour) {
   for (let i = 0; i < HOURS.length - 1; i++) { const [a, x] = HOURS[i], [b, y] = HOURS[i + 1]; if (h <= b) return x + (y - x) * ((h - a) / (b - a)); }
   return HOURS[0][1];
 }
+// (Math.hypot makes garbage in a loop)
+export const hyp = (a, b) => Math.sqrt(a * a + b * b);
 export const isNight = (hour) => hour >= 19.5 || hour < 5.2;
 // how alive a settlement of this kind is (0: no city people)
 export const SETTLED = { capital: 1, city: 1, town: 0.9, fort: 0.5, hill_fort: 0.5, village: 0.5, ghat_village: 0.5, hamlet: 0.3 };
@@ -79,7 +81,7 @@ export function randomLook(body, cls, r) {
   };
 }
 // how unlike two people look (0: twins).  What the eye takes first from ten metres: the cloth's colours, the head, size
-const hue = (a, b) => { if (a === b) return 0; if (!a || !b) return 1; const p = DYES[a], q = DYES[b]; return Math.min(1, 1.9 * Math.hypot(Math.sqrt(p[0]) - Math.sqrt(q[0]), Math.sqrt(p[1]) - Math.sqrt(q[1]), Math.sqrt(p[2]) - Math.sqrt(q[2])) + 0.1); };
+const hue = (a, b) => { if (a === b) return 0; if (!a || !b) return 1; const p = DYES[a], q = DYES[b]; return Math.min(1, 1.9 * hyp(Math.sqrt(p[0]) - Math.sqrt(q[0]), Math.sqrt(p[1]) - Math.sqrt(q[1]), Math.sqrt(p[2]) - Math.sqrt(q[2])) + 0.1); };
 export function unlike(a, b) {
   let d = 2 * hue(a.lower, b.lower) + 1.2 * hue(a.upper, b.upper) + 1.4 * hue(a.head, b.head);
   if ((a.cls === 'child') !== (b.cls === 'child')) d += 2.5;
@@ -177,16 +179,16 @@ export class Solids {
   // (ex, ey: a thing that is not counted, by its middle: the stall he stands at)
   room(x, y, ex, ey) {
     const l = this.bins.get(Math.floor(x / BIN) * 100003 + Math.floor(y / BIN)); let d = FAR; if (!l) return d;
-    for (const o of l) {
-      let v;
+    for (let n = 0; n < l.length; n++) {
+      const o = l[n]; let v;
       if (ex !== undefined && o.length !== 4 && Math.abs(o[0] - ex) < 0.01 && Math.abs(o[1] - ey) < 0.01) continue;
-      if (o.length === 3) v = Math.hypot(o[0] - x, o[1] - y) - o[2];
+      if (o.length === 3) v = hyp(o[0] - x, o[1] - y) - o[2];
       else if (o.length === 8) {
         const px = x - o[0], py = y - o[1], a = px * o[2] + py * o[3], b = py * o[2] - px * o[3], dx = Math.max(o[4] - a, a - o[6]), dy = Math.max(o[5] - b, b - o[7]);
-        v = dx > 0 && dy > 0 ? Math.hypot(dx, dy) : Math.max(dx, dy);
+        v = dx > 0 && dy > 0 ? hyp(dx, dy) : Math.max(dx, dy);
       } else {
         const dx = Math.max(o[0] - x, x - o[2]), dy = Math.max(o[1] - y, y - o[3]);
-        v = dx > 0 && dy > 0 ? Math.hypot(dx, dy) : Math.max(dx, dy);
+        v = dx > 0 && dy > 0 ? hyp(dx, dy) : Math.max(dx, dy);
       }
       if (v < d) d = v;
     }
@@ -205,7 +207,7 @@ export function* fillSolids(S, place, ox, oy) {
   for (const t of place.trees || []) { disc(ox + t.pos[0], oy + t.pos[1], 0.35 + 0.25 * (t.size || 1)); if (++n % 150 === 0) yield; }
   for (const t of place.life || []) {
     const b = t.type === 'prop' && PROP_BOX[t.id];
-    if (b) { const x = ox + t.pos[0], y = oy + t.pos[1], R0 = Math.hypot(Math.max(-b[0], b[2]), Math.max(-b[1], b[3])); S.put(x - R0, y - R0, x + R0, y + R0, [x, y, Math.cos(t.rot || 0), Math.sin(t.rot || 0), ...b]); if (++n % 150 === 0) yield; continue; }
+    if (b) { const x = ox + t.pos[0], y = oy + t.pos[1], R0 = hyp(Math.max(-b[0], b[2]), Math.max(-b[1], b[3])); S.put(x - R0, y - R0, x + R0, y + R0, [x, y, Math.cos(t.rot || 0), Math.sin(t.rot || 0), ...b]); if (++n % 150 === 0) yield; continue; }
     disc(ox + t.pos[0], oy + t.pos[1], (PROP_R[t.id] ?? 0.6) + (t.type === 'animal' && /walk|trot/.test(t.clip || '') ? 1.5 : 0)); if (++n % 150 === 0) yield; }
   for (const s of place.dressSolids || []) disc(ox + s.x, oy + s.y, s.r);
 }
@@ -223,16 +225,16 @@ export class StreetNet {
     let best = null, bs = 1.15;
     for (let a = 0; a < 5; a++) for (let b = 0; b < 5; b++) {
       const x = (i + (a + 0.5) / 5) * CELL, y = (j + (b + 0.5) / 5) * CELL; const m = this.room(x, y);
-      const s = Math.min(m, 3.4) - 0.05 * Math.hypot(a - 2, b - 2);
+      const s = Math.min(m, 3.4) - 0.05 * hyp(a - 2, b - 2);
       if (s > bs) { bs = s; best = { x, y, room: m, i, j, next: null, bad: null, ok: undefined }; }
     }
     // not on top of the next square's point (the two sides of one lane)
-    if (best) for (let a = -1; a <= 1 && best; a++) for (let b = -1; b <= 1; b++) { const o = this.cells.get(this.key(i + a, j + b)); if (o && Math.hypot(o.x - best.x, o.y - best.y) < 3.6) { best = null; break; } }
+    if (best) for (let a = -1; a <= 1 && best; a++) for (let b = -1; b <= 1; b++) { const o = this.cells.get(this.key(i + a, j + b)); if (o && hyp(o.x - best.x, o.y - best.y) < 3.6) { best = null; break; } }
     this.cells.set(k, best); return best;
   }
   // the least room on the straight way
   way(ax, ay, bx, by, ex, ey) {
-    const d = Math.hypot(bx - ax, by - ay), n = Math.max(1, Math.ceil(d / 0.8)); let m = FAR;
+    const d = hyp(bx - ax, by - ay), n = Math.max(1, Math.ceil(d / 0.8)); let m = FAR;
     for (let i = 0; i <= n; i++) { const v = this.room(ax + (bx - ax) * i / n, ay + (by - ay) * i / n, ex, ey); if (v < m) { m = v; if (m < 0.3) return m; } }
     return m;
   }
@@ -241,7 +243,7 @@ export class StreetNet {
     const out = [];
     for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) {
       if (!a && !b) continue; const o = this.node(n.i + a, n.j + b); if (!o) continue;
-      const d = Math.hypot(o.x - n.x, o.y - n.y); if (d > 15) continue;
+      const d = hyp(o.x - n.x, o.y - n.y); if (d > 15) continue;
       const w = this.way(n.x, n.y, o.x, o.y); if (w >= 0.65) out.push({ n: o, d, room: w });
     }
     return (n.next = out);
@@ -262,22 +264,22 @@ export class StreetNet {
   nearest(x, y, r = 14) {
     let best = null, bd = r;
     for (let i = Math.floor((x - r) / CELL); i <= Math.floor((x + r) / CELL); i++) for (let j = Math.floor((y - r) / CELL); j <= Math.floor((y + r) / CELL); j++) {
-      const n = this.node(i, j); if (!n) continue; const d = Math.hypot(n.x - x, n.y - y); if (d < bd) { bd = d; best = n; }
+      const n = this.node(i, j); if (!n) continue; const d = hyp(n.x - x, n.y - y); if (d < bd) { bd = d; best = n; }
     }
     return best;
   }
-  prune(x, y, r) { for (const [k, n] of this.cells) if (!n || Math.hypot(n.x - x, n.y - y) > r) this.cells.delete(k); }
+  prune(x, y, r) { for (const [k, n] of this.cells) if (!n || hyp(n.x - x, n.y - y) > r) this.cells.delete(k); }
 }
 // the next point for somebody at n who came along (hx, hy): on in his direction where he can, now and then into another
 // lane, back only at a dead end; toward (tx, ty) when he has strayed far from the hero (pull 0..1); skip(node): not there
 export function chooseNext(net, n, hx, hy, { tx = 0, ty = 0, pull = 0, skip = null, r = Math.random } = {}) {
-  let best = null, bs = -1e9; const hl = Math.hypot(hx, hy);
+  let best = null, bs = -1e9; const hl = hyp(hx, hy);
   for (const e of net.next(n)) {
     if (skip && skip(e.n)) continue;
     const dx = (e.n.x - n.x) / e.d, dy = (e.n.y - n.y) / e.d;
     let s = r() * 0.55 + Math.min(e.room, 2.5) * 0.12 - Math.abs(e.d - 8) * 0.02;
     if (hl > 0) { const c = (dx * hx + dy * hy) / hl; s += c * 1.1; if (c < -0.5) s -= 1.5; }
-    if (pull > 0) { const px = tx - n.x, py = ty - n.y, pl = Math.hypot(px, py) || 1; s += pull * 1.6 * (dx * px + dy * py) / pl; }
+    if (pull > 0) { const px = tx - n.x, py = ty - n.y, pl = hyp(px, py) || 1; s += pull * 1.6 * (dx * px + dy * py) / pl; }
     if (s > bs) { bs = s; best = e; }
   }
   return best;
