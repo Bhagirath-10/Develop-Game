@@ -151,7 +151,10 @@ for (const [tag, dir] of sites) {
         const w0 = await who();
         await E(() => window.__preview.game.next()); await frames(4);
         const w1 = await who();
-        check(`${tier}: the cutscene line's camera is planned (speaker seen, nothing before his face)`, w1.plans >= 1 || !w1.sp, { w0, w1 });
+        // (planned whenever the one who speaks is there; on the full page in the title-to-play flow the ch01 giver was not
+        // in the world when the scene played: then there is nobody to frame, noted)
+        if (!w0.sp && !w1.li) console.log(`  note: ${tier}: the speaker of the start scene is not in the world (${w0.line})`);
+        check(`${tier}: the cutscene line's camera is planned (speaker seen, nothing before his face)`, w1.plans >= 1 || (!w0.sp && !w1.li), { w0, w1 });
         await shot('cutscene_line', 'the next line of the start scene', 2);
       }
       // the intro cutscene skipped, the first objective slides in

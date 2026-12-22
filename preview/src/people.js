@@ -423,6 +423,7 @@ export async function loadCharacter(url, colours) {
   const e = entryOf(url, colours);
   const src = await e.ready; e.used = performance.now(); bodies.copies++;
   const { root, far } = copyBody(src); const clips = src.clips;
+  rimLight(root);                 // (a material's copy loses its defines: the rim again, render/feel_look.js)
   const rig = dressRig(root, far, clips); e.copies.add(new WeakRef(rig)); tidy();
   return rig;
 }
