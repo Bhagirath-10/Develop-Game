@@ -197,8 +197,8 @@
           "radius_m": 6,
           "hud": {
             "key": "m.side_tale_half_cloth.o.slip_in",
-            "en": "Strangers are thrown out. Slip into the stables unseen.",
-            "hi": "अजनबी निकाले जाते हैं। चुपके से अस्तबल में जाओ।"
+            "en": "Strangers are thrown out. Slip in unseen.",
+            "hi": "अनजान लोग निकाले जाते हैं। छिपकर अश्वशाला में जाओ।"
           },
           "params": {
             "watchers": [
@@ -220,8 +220,8 @@
           },
           "reason": {
             "key": "m.side_tale_half_cloth.f.seen",
-            "en": "The stable guard threw you out. Vasuka heard and hid.",
-            "hi": "अस्तबल के पहरेदार ने निकाल दिया। वसुक सुनकर छिप गया।"
+            "en": "The guard threw you out. Vasuka hid.",
+            "hi": "पहरेदार ने तुम्हें निकाल दिया। वसुक छिप गया।"
           }
         }
       ],
@@ -364,7 +364,7 @@
       "reason": {
         "key": "m.side_tale_half_cloth.f.hurt_innocent",
         "en": "You hurt the people you came to help.",
-        "hi": "तुमने उन्हीं को चोट दी जिनकी मदद करने आए थे।"
+        "hi": "तुमने उन्हीं को चोट दी जिनकी सहायता करने आए थे।"
       }
     }
   ],
@@ -613,7 +613,7 @@
           "text": {
             "key": "d.side_tale_half_cloth.c_quiet.1",
             "en": "The new groom at the royal stables never speaks. Go softly.",
-            "hi": "राजा के अस्तबल का नया साईस कभी नहीं बोलता। धीरे जाना।"
+            "hi": "राजा की अश्वशाला का नया साईस कभी नहीं बोलता। धीरे जाना।"
           }
         }
       ]
@@ -637,8 +637,8 @@
       "id": "shadow",
       "text": {
         "key": "m.side_tale_half_cloth.medal.shadow",
-        "en": "Reach the stables with no meter half full.",
-        "hi": "बिना आधा मीटर भरे अस्तबल पहुँचो।"
+        "en": "Reach the stables unnoticed by any guard.",
+        "hi": "किसी पहरेदार की नज़र में आए बिना अश्वशाला पहुँचो।"
       },
       "check": {
         "type": "not",
@@ -656,7 +656,7 @@
       "text": {
         "key": "m.side_tale_half_cloth.medal.stables_fast",
         "en": "Slip into the stables within 90 seconds.",
-        "hi": "अस्तबल में 90 सेकंड में चुपके से पहुँचो।"
+        "hi": "90 सेकंड में चुपके से अश्वशाला पहुँचो।"
       },
       "check": {
         "type": "not",
