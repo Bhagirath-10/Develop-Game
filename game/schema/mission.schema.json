@@ -206,7 +206,7 @@
     },
 
     "army": {
-      "description": "Optional (wave 8; preview/src/game/army.js). Whole armies on the field: many figures for a few draw calls; only the people near the hero are real fighters. It is the look of the field: no objective depends on it (the C# runtime has no army). stages: what the armies do in each stage (a stage not named keeps the last state): form = stand in the array, advance, clash = fight where the hero is, push = our side gains ground, hold, fall_back = our line gives way, rout = the foe runs, withdraw = both go back at sunset, night = only the fallen, camp, none.",
+      "description": "Optional (wave 8; preview/src/game/army.js). Whole armies on the field: many figures for a few draw calls; only the people near the hero are real fighters. It is the look of the field: no objective depends on it (the C# runtime has no army). stages: what the armies do in each stage (a stage not named keeps the last state): form = stand in the array, advance, clash = fight where the hero is, push = our side gains ground, hold, fall_back = our line gives way, rout = the foe runs, withdraw = both go back at sunset, night = only the fallen, fallen = the field after the war (the dead lie where the armies stood), camp, none.",
       "type": "object",
       "required": ["own", "foe", "stages"],
       "additionalProperties": false,
@@ -284,7 +284,7 @@
   },
 
   "$defs": {
-    "army_state": { "enum": ["none", "camp", "form", "advance", "clash", "push", "hold", "fall_back", "rout", "withdraw", "night"] },
+    "army_state": { "enum": ["none", "camp", "form", "advance", "clash", "push", "hold", "fall_back", "rout", "withdraw", "night", "fallen"] },
     "army_formation": { "enum": ["line", "vajra", "krauncha", "garuda", "shyena", "makara", "chakra", "padma", "mandala", "suchi", "shakata", "ardhachandra", "wedge", "column", "camp"], "description": "The array (vyuha) of the epic." },
     "army_side": {
       "type": "object", "required": ["side"], "additionalProperties": false,

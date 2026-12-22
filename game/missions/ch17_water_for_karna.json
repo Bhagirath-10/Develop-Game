@@ -64,7 +64,9 @@
     ],
     "keep_loadout_after": false
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "the_order",
   "stages": [
     {
@@ -197,6 +199,84 @@
           "params": {
             "carry": true
           }
+        }
+      ],
+      "next": "wood_thieves"
+    },
+    {
+      "id": "wood_thieves",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "obj_wood_thieves",
+          "npc": "npc_x_field_looter",
+          "model": "townsman",
+          "location": "loc_karna_fall"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "obj_wood_thieves",
+          "task": "fight_player"
+        },
+        {
+          "do": "start_timer",
+          "timer": "t_wood_thieves",
+          "seconds": 75
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_wood_thieves"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "wood_thieves_hold",
+          "type": "defend",
+          "hud": {
+            "key": "m.ch17_water_for_karna.o.wood_thieves_hold",
+            "en": "Guard Karna's body and the pyre wood.",
+            "hi": "कर्ण के शरीर और चिता की लकड़ी की रक्षा करो।"
+          },
+          "location": "loc_karna_fall",
+          "radius_m": 30,
+          "params": {
+            "seconds": 30
+          }
+        },
+        {
+          "id": "wood_thieves_foes",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch17_water_for_karna.o.wood_thieves_foes",
+            "en": "Chase off the wood thieves (2).",
+            "hi": "लकड़ी चोरों को भगाओ (2)।"
+          },
+          "target": "obj_wood_thieves",
+          "count": 2,
+          "params": {
+            "nonlethal": true
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "wood_thieves_broke",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_wood_thieves"
+          },
+          "reason": {
+            "key": "m.ch17_water_for_karna.f.wood_thieves_broke",
+            "en": "The thieves took the pyre wood.",
+            "hi": "चोर चिता की लकड़ी ले गए।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "t_wood_thieves"
         }
       ],
       "next": "to_the_pyre"
@@ -828,6 +908,21 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_wood_thieves",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        {
+          "speaker": "npc_yuyutsu",
+          "text": {
+            "en": "Thieves, at the chariot wood! Drive them off!",
+            "hi": "चोर, रथ की लकड़ी पर! उन्हें भगाओ!"
+          },
+          "mood": "angry"
+        }
+      ]
     }
   ],
   "medals": [
@@ -868,6 +963,36 @@
       }
     }
   ],
+  "army": {
+    "own": {
+      "side": "kuru",
+      "at": "loc_field_kaurava_front",
+      "formation": "line",
+      "size": 2405700,
+      "morale": 0,
+      "chariots": 0,
+      "horse": 0,
+      "elephants": 0,
+      "banners": 0
+    },
+    "foe": {
+      "side": "pandava",
+      "at": "loc_field_pandava_front",
+      "formation": "line",
+      "size": 1530900,
+      "morale": 0,
+      "chariots": 0,
+      "horse": 0,
+      "elephants": 0,
+      "banners": 0
+    },
+    "stages": {
+      "the_order": "fallen",
+      "the_pyre": "fallen",
+      "wood_thieves": "fallen",
+      "to_the_pyre": "fallen"
+    }
+  },
   "rewards": {
     "nishka": 20,
     "xp": 800,
@@ -932,5 +1057,16 @@
       "kind": "design",
       "note": "Places: loc_kurukshetra_meeting_ground = near poi samantapanchaka; loc_karna_fall = the place on the southern field where Karna fell, near loc_field_south_flank (region kurukshetra); loc_kurukshetra_pyre_grounds = pyre grounds on the bank of poi hiranvati; loc_kaurava_camp = settlement kaurava_camp; loc_ganga_rites_ghat = a bathing place on the Ganga just upstream of poi hastina_steps (region hastinapura) where the water offerings are made."
     }
-  ]
+  ],
+  "fail_tips": {
+    "wood_thieves_broke": {
+      "en": "Stay by the body.",
+      "hi": "शरीर के पास रहो।"
+    },
+    "cart_rough": {
+      "en": "Drive the cart slowly.",
+      "hi": "गाड़ी धीरे चलाओ।"
+    }
+  },
+  "est_minutes": 12
 }

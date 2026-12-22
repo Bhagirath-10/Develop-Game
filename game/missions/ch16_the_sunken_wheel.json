@@ -1066,7 +1066,7 @@
       "interrupt": "next_line",
       "lines": [
         {
-          "speaker": "narrator",
+          "speaker": "npc_shalya",
           "text": {
             "en": "Do not stop. Not for anything.",
             "hi": "रुको मत। किसी के लिए नहीं।"

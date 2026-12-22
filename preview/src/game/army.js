@@ -9,6 +9,7 @@
 //   push     our side gains ground           hold     the line stands where it is  fall_back  our line gives way: the
 //   rout     the foe turns and runs          withdraw both go back to camp          hero is left in front
 //   night    only the fallen lie on the field camp  soldiers stand about the camp   none   no army
+//   fallen   after the war: the field of the dead (half of each army lies where it stood, the rest are gone)
 // (army.stages: { stage id: state, or { state, formation, own_morale, foe_morale, volleys, fall } }).  The line of a
 // fight follows the hero (the fight is where he is), shifted by morale: every foe the hero brings down lowers the
 // foe's morale and raises his own side's, and the line moves forward; the side with the lower morale loses more men.
@@ -29,7 +30,7 @@ const COLOUR = {
   sindhu: 0x7a5530, naga: 0x2d5a38, rakshasa: 0x2a2220, trigarta: 0x6a3570, vrishni: 0xcfb233, yadava: 0xcfb233, manipura: 0x4f86b8,
   kalinga: 0x9a4a2a, pragjyotisha: 0x6b6b30, kekaya: 0xb05a7a, dasyu: 0x4a4030,
 };
-const STATES = new Set(['none', 'camp', 'form', 'advance', 'clash', 'push', 'hold', 'fall_back', 'rout', 'withdraw', 'night']);
+const STATES = new Set(['none', 'camp', 'form', 'advance', 'clash', 'push', 'hold', 'fall_back', 'rout', 'withdraw', 'night', 'fallen']);
 const FIGHTING = new Set(['clash', 'push', 'hold', 'fall_back']);
 // how many figures a tier draws at most (both sides together): the phone and its lighter steps far fewer
 function budget() {
@@ -144,7 +145,7 @@ export class Army {
     for (const m of Object.values(this.meshes)) if (m) { this.g.root.remove(m); m.geometry.dispose(); m.material.dispose(); }
     if (this.arrowLines) { this.g.root.remove(this.arrowLines); this.arrowLines.geometry.dispose(); this.arrowLines = null; }
     if (this.ring) { this.g.root.remove(this.ring); this.ring = null; }
-    this.meshes = {}; this.sides = []; this.on = false; this.state = 'none'; this.volley = null; this.arrows = [];
+    this.meshes = {}; this.sides = []; this.on = false; this.state = 'none'; this.volley = null; this.arrows = []; this.seeded = false;
     this.sound(false); if (this.barEl) this.barEl.classList.remove('on');
   }
 
@@ -229,8 +230,10 @@ export class Army {
     this.lineS = null;
     this.volley = sp.volleys === 'hero' ? { t: 3, phase: 'wait', at: V(), land: 0 } : null;
     if (FIGHTING.has(state) && !FIGHTING.has(was)) { try { audio.play('dundubhi', { gain: 0.7, bus: 'sfx' }); } catch { /* no sound */ } }
-    this.U.uHideAlive.value = state === 'night' || state === 'none' ? 1 : 0;
-    for (const k of ['chariot', 'horse', 'elephant', 'banner']) if (this.meshes[k]) this.meshes[k].visible = !(state === 'night' || state === 'none');
+    if (state === 'fallen' && !this.seeded) this.seedFallen();
+    const dark = state === 'night' || state === 'none' || state === 'fallen';
+    this.U.uHideAlive.value = dark ? 1 : 0;
+    for (const k of ['chariot', 'horse', 'elephant', 'banner']) if (this.meshes[k]) this.meshes[k].visible = !dark;
     if (this.meshes.foot) this.meshes.foot.visible = state !== 'none';
     this.g.hub.log(`army: ${state}${sp.volleys ? ' (volleys ' + sp.volleys + ')' : ''}`);
   }
@@ -306,6 +309,22 @@ export class Army {
       Bt.addUpdateRange(i * 4, 4); Bt.needsUpdate = true;
       s.fallen++; return;
     }
+  }
+  // the field after the war: about half of each army lies where its array stood (once a mission)
+  seedFallen() {
+    const m = this.meshes.foot; if (!m) return; this.seeded = true;
+    const Bt = m.geometry.attributes.aB, m4 = new THREE.Matrix4(), p = V(), q = new THREE.Quaternion(), e = new THREE.Euler(), one = V(1, 1, 1);
+    const r = rng(99);
+    for (const s of this.sides) {
+      const [i0, n] = this.ranges.foot[s.i];
+      for (let i = i0; i < i0 + n; i++) {
+        if (Bt.getX(i) > 0.5 || r() > 0.55) continue;
+        m.getMatrixAt(i, m4); p.setFromMatrixPosition(m4); p.x += (r() - 0.5) * 3; p.z += (r() - 0.5) * 3; p.y = (this.g.ground(p) ?? p.y) + 0.18;
+        q.setFromEuler(e.set(Math.PI / 2 * (r() < 0.5 ? 1 : -1), r() * 6.28, 0, 'YXZ')); m4.compose(p, q, one); m.setMatrixAt(i, m4);
+        Bt.setX(i, 1); s.fallen++;
+      }
+    }
+    m.instanceMatrix.needsUpdate = true; Bt.needsUpdate = true;
   }
   // a foe of the mission brought down: his side's heart sinks, ours rises (the line moves forward)
   downed(e) {
