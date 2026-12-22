@@ -1205,6 +1205,31 @@ def jewellery(body, rig, co, st, J, female):
     if f: obs += head_feathers(body, rig, f, int(J.get('feather_n') or 1), seed=len(st.get('station', '')), crown=J.get('crown'))
     return obs
 
+def tuck_under(skirt, bands, room=0.007, reach=0.04):
+    """The top of the lower garment stays inside the cloth wound round the waist: every vertex of it that lies at the
+    band's height is drawn in to `room` under the band's inner side, and what stands over the band's upper edge to the
+    edge.  (The front pleats came through the band as a row of coloured teeth, most on the women's skirts.)"""
+    from mathutils.bvhtree import BVHTree
+    from mathutils import Vector
+    if not skirt or not bands: return
+    bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); n = 0
+    for b in bands:
+        ev = b.evaluated_get(dg); me = ev.to_mesh(); M = b.matrix_world
+        vs = [M @ v.co for v in me.vertices]; bvh = BVHTree.FromPolygons(vs, [p.vertices[:] for p in me.polygons]); ev.to_mesh_clear()
+        A = np.array([v[:] for v in vs]); c = A.mean(0); lo, hi = A[:, 2].min(), A[:, 2].max()
+        W = skirt.matrix_world; Wi = W.inverted()
+        for v in skirt.data.vertices:
+            p = W @ v.co
+            if not (lo < p.z < hi + reach): continue
+            d = Vector((p.x - c[0], p.y - c[1], 0.0)); r = d.length
+            if r < 1e-4: continue
+            d /= r; z = p.z; hit = None
+            while hit is None and z > max(lo, p.z - reach):           # (over the band's edge: the edge itself)
+                hit = bvh.ray_cast(Vector((c[0], c[1], z)), d)[3]; z -= 0.004
+            if hit is None or r <= hit - room: continue
+            v.co = Wi @ Vector((c[0] + d.x * (hit - room), c[1] + d.y * (hit - room), p.z)); n += 1
+    skirt.data.update(); print('tucked under the waist band:', n, 'of', len(skirt.data.vertices))
+
 def dress(body, rig, st, sim=True, seed=3):
     """Lower garment, sash, shoulder cloth, ornaments and gear from a style dict.  A style with a 'jewels' dict (from
     outfit_style) gets the varied cuts, drapes, patterns and ornaments; one without it is dressed the old way."""
@@ -1298,6 +1323,7 @@ def dress(body, rig, st, sim=True, seed=3):
     kw = dict(z_top=float(waist[2]) + 0.01, z_hem=st.get('hem', 0.36), seed=seed)
     if female and kw['z_hem'] < 0.2: kw['cut'] = 'ghagra'        # a woman's long skirt: flared, front pleats (lib_outfit)
     obs.append(O.sim_dhoti(body, rig, cloth, **kw) if sim else O.dhoti(body, rig, cloth, **kw))
+    tuck_under(obs[-1], [o for o in obs if o and o.name.split('.')[0] == 'waist_sash'])
     g = st.get('gear')
     if g == 'bow': O.back_gear(rig)
     elif g == 'spear': O.spear(rig)
