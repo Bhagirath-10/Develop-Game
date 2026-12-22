@@ -411,6 +411,42 @@
           "conversation": "c_gold"
         }
       ],
+      "next": [ { "if": { "type": "flag", "flag": "ch06.seen_in_stable", "equals": true }, "goto": "rider_wakes" }, { "goto": "report" } ]
+    },
+    {
+      "id": "rider_wakes",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_npc_task", "id": "rider", "task": "fight_player" },
+        { "do": "set_npc_task", "id": "grooms", "task": "fight_player" },
+        { "do": "start_timer", "timer": "rider_catch", "seconds": 50 },
+        { "do": "play_dialogue", "conversation": "c_rider_wakes" },
+        {
+          "do": "show_hint",
+          "text": { "key": "hint.ch06h.run", "en": "Run for the lanes. Do not fight them.", "hi": "गलियों की ओर दौड़ो। उनसे लड़ो मत।" }
+        }
+      ],
+      "objectives": [
+        {
+          "id": "escape_stable",
+          "type": "go_to",
+          "hud": { "key": "m.ch06h.o.escape", "en": "The rider woke! Get to the market lanes", "hi": "सवार जाग गया! बाज़ार की गलियों तक पहुँचो" },
+          "location": "loc_market_lane",
+          "radius_m": 15
+        }
+      ],
+      "fail": [
+        {
+          "id": "rider_caught",
+          "when": { "type": "timer_expired", "timer": "rider_catch" },
+          "reason": { "key": "m.ch06h.f.caught", "en": "The rider caught the queens' attendant.", "hi": "सवार ने रानियों की सेविका को पकड़ लिया।" }
+        }
+      ],
+      "on_exit": [
+        { "do": "stop_timer", "timer": "rider_catch" },
+        { "do": "set_npc_task", "id": "rider", "task": "idle" },
+        { "do": "set_npc_task", "id": "grooms", "task": "idle" }
+      ],
       "next": "report"
     },
     {
@@ -805,6 +841,17 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_rider_wakes",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_s_cavalry",
+          "mood": "angry",
+          "text": { "key": "d.ch06h.rider.1", "en": "Thief! My horse! Grooms, the girl!", "hi": "चोर! मेरा घोड़ा! साईसो, उस लड़की को पकड़ो!" }
+        }
+      ]
     }
   ],
   "medals": [
@@ -948,5 +995,8 @@
       "kind": "design",
       "note": "In our story Shakuni tries the bribe anyway and sends a rider; the epic does not tell this. Kanaka, the rider, the stable, the gold and Vasanti's part are our own invention."
     }
-  ]
+  ],
+  "fail_tips": {
+    "rider_caught": { "key": "m.ch06_the_half_kingdom.tip.rider_caught", "en": "Wait for the grooms to turn. Then cut.", "hi": "साईसों के मुड़ने तक रुको। फिर काटो।" }
+  }
 }

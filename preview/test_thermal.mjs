@@ -92,12 +92,15 @@ async function sample(o, n = 8) {   // n: an even count
   return { draws: mean('calls'), triangles: mean('tris'), js: +(jsAll.reduce((a, c) => a + c, 0) / Math.max(1, jsAll.length)).toFixed(2), ...tex };
 }
 
-// frames really drawn over `secs` seconds: fps and the shortest gap between two (the cap keeps it at 1/cap - 4 ms or more)
+// frames really drawn over `secs` seconds: fps and the shortest gap between two (the cap keeps it at 1/cap - 4 ms or more).
+// Each frame's time is the game's own frame clock (api.drawnAt, the time of the screen refresh it was drawn for), not the
+// moment this loop saw it: on a slow runner a long frame is seen late and the next one on time (a 25 ms gap that was 33).
+// Only two frames drawn one after the other make a gap (a frame this loop missed would join two gaps into one).
 async function pace(o, secs) {
   return o.E(async (s) => {
     const P = window.__preview, t = []; let d = P.drawn; const end = performance.now() + s * 1000;
-    while (performance.now() < end) { await new Promise((ok) => requestAnimationFrame(ok)); if (P.drawn !== d) { d = P.drawn; t.push(performance.now()); } }
-    const gaps = []; for (let i = 1; i < t.length; i++) gaps.push(t[i] - t[i - 1]);
+    while (performance.now() < end) { await new Promise((ok) => requestAnimationFrame(ok)); if (P.drawn !== d) { t.push([P.drawn, P.drawnAt ?? performance.now()]); d = P.drawn; } }
+    const gaps = []; for (let i = 1; i < t.length; i++) if (t[i][0] === t[i - 1][0] + 1) gaps.push(t[i][1] - t[i - 1][1]);
     return { frames: t.length, fps: gaps.length ? +(1000 / (gaps.reduce((a, c) => a + c, 0) / gaps.length)).toFixed(2) : 0, minGap: gaps.length ? Math.round(Math.min(...gaps)) : null };
   }, secs);
 }
@@ -118,10 +121,13 @@ if (part('heat')) {
   const gapMax = () => E(() => (window.__gaps ? +(window.__gaps.max / 1000).toFixed(1) : 0));
   // wait (wall clock) until fn(quality) holds; returns { q, s: seconds waited } or null.  It gives up after maxS seconds
   // and at least 4 drawn frames (the reading is taken on one frame, the change made on a later one)
+  // the wait ends when the time is up AND the thermal logic itself has run at least 4 times since (its own count of
+  // frames it saw, thermal.updates, and its own clock): drawn frames alone did not prove it had seen the change
   const until = async (what, fn, maxS) => {
-    const a = Date.now(); const d0 = await E(() => window.__preview.drawn);
+    const a = Date.now(); const d0 = await E(() => window.__preview.drawn); const u0 = (await Q()).thermal.updates || 0;
     for (;;) { const q = await Q(); let ok = false; try { ok = fn(q); } catch { ok = false; } if (ok) return { q, s: +((Date.now() - a) / 1000).toFixed(1) };
-      if (Date.now() - a > maxS * 1000 && (await E(() => window.__preview.drawn)) - d0 >= 4) { check(what, false, { waited_s: +((Date.now() - a) / 1000).toFixed(1), q: { step: q.step, cap: q.cap, battery: q.battery, thermal: { ...q.thermal, log: q.thermal.log.slice(-6) } } }); return null; }
+      const seen = (q.thermal.updates || 0) - u0;
+      if (Date.now() - a > maxS * 1000 && seen >= 4) { check(what, false, { waited_s: +((Date.now() - a) / 1000).toFixed(1), updates: seen, drawn: (await E(() => window.__preview.drawn)) - d0, q: { step: q.step, cap: q.cap, battery: q.battery, thermal: { ...q.thermal, log: q.thermal.log.slice(-6) } } }); return null; }
       await sleep(250); }
   };
   // a level change log (wall seconds) while the reading changes

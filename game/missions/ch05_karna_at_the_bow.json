@@ -306,6 +306,44 @@
           }
         }
       ],
+      "next": "the_wheel_men"
+    },
+    {
+      "id": "the_wheel_men",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "chedi_1", "npc": "npc_x_chedi_spear", "model": "soldier", "location": "loc_svayamvara_field" },
+        { "do": "spawn_npc", "id": "chedi_2", "npc": "npc_x_chedi_shield", "model": "soldier", "location": "loc_svayamvara_field" },
+        { "do": "set_npc_task", "id": "chedi_1", "task": "fight_player" },
+        { "do": "set_npc_task", "id": "chedi_2", "task": "fight_player" },
+        { "do": "play_dialogue", "conversation": "c_wheel_men" },
+        { "do": "start_timer", "timer": "wheel_men_fast", "seconds": 45 }
+      ],
+      "objectives": [
+        {
+          "id": "drive_off_footmen",
+          "type": "defeat",
+          "hud": { "key": "m.ch05k.o.footmen", "en": "Men grab at the horses! Drive them off (2)", "hi": "लोग घोड़े पकड़ रहे हैं! भगाओ (2)" },
+          "target": "obj_chedi",
+          "count": 2,
+          "params": { "non_lethal": true }
+        },
+        {
+          "id": "keep_horses",
+          "type": "defend",
+          "hud": { "key": "m.ch05k.o.horses", "en": "Keep the chariot and horses", "hi": "रथ और घोड़े बचाओ" },
+          "target": "obj_karna_chariot",
+          "time_limit_s": 40
+        }
+      ],
+      "fail": [
+        {
+          "id": "killed_footman",
+          "when": { "type": "any", "of": [ { "type": "npc_dead", "npc": "npc_x_chedi_spear" }, { "type": "npc_dead", "npc": "npc_x_chedi_shield" } ] },
+          "reason": { "key": "m.ch05k.f.footman", "en": "Blood on Drupada's field. Karna is shamed.", "hi": "द्रुपद के मैदान पर रक्त। कर्ण लज्जित हुए।" }
+        }
+      ],
+      "on_exit": [ { "do": "stop_timer", "timer": "wheel_men_fast" } ],
       "next": "withdraw"
     },
     {
@@ -347,7 +385,8 @@
           }
         }
       ],
-      "next": "night_fire"
+      "next": "night_fire",
+      "checkpoint": true
     },
     {
       "id": "night_fire",
@@ -991,6 +1030,22 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_wheel_men",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_chedi_spear",
+          "mood": "angry",
+          "text": { "key": "d.ch05k.men.1", "en": "A suta with a king's horses! Take them!", "hi": "सूत के पास राजा के घोड़े! छीन लो!" }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "angry",
+          "text": { "key": "d.ch05k.men.2", "en": "Not one strap. Not while I hold the reins.", "hi": "एक पट्टा भी नहीं। जब तक लगाम मेरे हाथ है।" }
+        }
+      ]
     }
   ],
   "medals": [
@@ -1044,6 +1099,17 @@
             "type": "timer_expired",
             "timer": "drive_fast"
           }
+        ]
+      }
+    },
+    {
+      "id": "quick_footmen",
+      "text": { "key": "m.ch05k.medal.men", "en": "Drive off the men in 45 seconds", "hi": "45 सेकंड में लोगों को भगाओ" },
+      "check": {
+        "type": "all",
+        "of": [
+          { "type": "objective_done", "objective": "drive_off_footmen" },
+          { "type": "not", "of": [ { "type": "timer_expired", "timer": "wheel_men_fast" } ] }
         ]
       }
     }
@@ -1145,5 +1211,12 @@
       "kind": "design",
       "note": "Bhanu, the linchpins, the drive, the other driver, Karna's line about Arjuna's hands, the camp fire and the song choice are our own invention."
     }
-  ]
+  ],
+  "fail_tips": {
+    "killed_footman": {
+      "key": "m.ch05_karna_at_the_bow.tip.killed_footman",
+      "en": "The goad and fists only. No blades.",
+      "hi": "केवल अंकुश और मुक्के। कोई शस्त्र नहीं।"
+    }
+  }
 }

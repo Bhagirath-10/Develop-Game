@@ -87,6 +87,8 @@ export class PlanCard {
   // leave the mission to do the prep in free roam (the giver's blip stays; the mission is offered again there)
   prepFirst() {
     const g = this.g, r = g.runner; if (!r.ctx) return false;
+    // the Next line, the Next card and the gold marker go to the prep the card named (campaign.js next)
+    const need = this.list.filter((w) => !w.ok).flatMap((w) => w.preps.filter((p) => !p.done)); if (g.campaign && need[0]) g.campaign.prefer = need[0].id;
     this.close();
     r.dialogue.stopAll(); r.quit();
     g.hud.toast(aw(this.lang, 'find'), 4);
