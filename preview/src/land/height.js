@@ -206,7 +206,7 @@ export class LandFn {
         }
       }
     }
-    o.farm = Math.max(o.farm * (1 - o.town) * 0.9, farmNear * 0.95) * (1 - o.road) * (1 - o.sand) * (1 - smooth(25, 60, h));
+    o.farm = Math.max(o.farm * (1 - o.town) * 0.9, farmNear * 0.95) * (1 - o.road) * (1 - o.sand) * (1 - smooth(25, 60, h)) * (1 - o.street) * (1 - smooth(0.55, 0.95, o.town));
     // the built tiles' own edges
     if (this.tiles.length) h = this.toTiles(x, y, h, o);
     // past the drawn land: down into the haze
