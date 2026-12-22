@@ -334,10 +334,10 @@ export class Herd {
         break;
       case 'warn': {
         this.tx = hero.x; this.tz = hero.z;
-        const d = Math.hypot(g.x - hero.x, g.z - hero.z); this.closeT = near < 15 ? this.closeT + dt : Math.max(0, this.closeT - dt);
-        if (!there || near > 32) { if (this.t > 3) { this.state = 'calm'; this.t = 0; this.guard = -1; } } else if (this.t > 1.4 && (near < 8 || this.closeT > 3.2)) this.charge();
+        this.closeT = near < 14 ? this.closeT + dt : Math.max(0, this.closeT - dt);
+        if (!there || near > 32) { if (this.t > 3) { this.state = 'calm'; this.t = 0; this.guard = -1; } } else if (this.t > 1.4 && (near < 8 || this.closeT > 4.5)) this.charge();
         else if (this.t > 7 && near < 24) { this.t = 1.5; g.act = 'trumpet'; g.fresh = true; this.say('warn_again'); }
-        void d; break;
+        break;
       }
       case 'charge': {
         this.tx = hero.x; this.tz = hero.z;
@@ -418,6 +418,9 @@ export class Herd {
   }
   // one step: turn toward yw (at most `turn` a second), round what is in the way, at up to vw m/s
   step(m, dt, vw, yw, turn, env, hero, crowd, there) {
+    // one that stands costs nothing; now and then it looks whether somebody has come too near
+    if (vw <= 0.05 && m.v === 0 && Math.abs(wrap(yw - m.yaw)) < 0.01) { m.turn = 0; m.idle = (m.idle || 0) + 1; if (m.idle % 5 === 0) this.apart(m, env, hero, crowd, there); return; }
+    m.idle = m.i;
     if (vw > 0.05) {
       const look = Math.max(1.1 + m.S.len * 0.5, vw * 0.55), pad = m.S.r + 0.12; let ok = false;
       for (let k = 0; k < FACES.length; k++) {
@@ -435,10 +438,14 @@ export class Herd {
       const x = m.x + Math.sin(m.yaw) * m.v * dt, z = m.z + Math.cos(m.yaw) * m.v * dt;
       if (env.free(x, z, m.S.r)) { m.x = x; m.z = z; } else { m.v *= 0.5; m.blocked += dt; const q = 0.35 * dt; const ax = m.x + Math.cos(m.yaw) * q * 4 * m.side, az = m.z - Math.sin(m.yaw) * q * 4 * m.side; if (env.free(ax, az, m.S.r)) { m.x = ax; m.z = az; } }
     }
-    // bodies do not go into each other, nor into the hero, a person or a cart (each gives way by its size)
-    for (const o of this.m) if (o !== m && !o.gone) this.part(m, o.x, o.z, m.S.r + o.S.r + (m.v + o.v > 1 ? 0.05 : 0.2), o.dead ? 1 : 0.5, env);
-    if (there && !(this.state === 'charge' && m.i === this.guard)) this.part(m, hero.x, hero.z, m.S.r + (hero.r || 0.4), m.S.solid ? 0.35 : 1, env);
-    if (crowd) for (let i = 0; i < crowd.n; i++) this.part(m, crowd.x[i], crowd.z[i], m.S.r + crowd.r[i], 1, env);
+    this.apart(m, env, hero, crowd, there);
+  }
+  // bodies do not go into each other, nor into the hero, a person or a cart (each gives way by its size)
+  apart(m, env, hero, crowd, there) {
+    const L = this.m, mx = m.x, mz = m.z, r = m.S.r;
+    for (let i = 0; i < L.length; i++) { const o = L[i]; if (o === m || o.gone) continue; const R = r + o.S.r + (m.v + o.v > 1 ? 0.05 : 0.2), dx = mx - o.x, dz = mz - o.z; if (dx * dx + dz * dz < R * R) this.part(m, o.x, o.z, R, o.dead ? 1 : 0.5, env); }
+    if (there && !(this.state === 'charge' && m.i === this.guard)) { const R = r + (hero.r || 0.4), dx = mx - hero.x, dz = mz - hero.z; if (dx * dx + dz * dz < R * R) this.part(m, hero.x, hero.z, R, m.S.solid ? 0.35 : 1, env); }
+    if (crowd) for (let i = 0; i < crowd.n; i++) { const R = r + crowd.r[i], dx = mx - crowd.x[i], dz = mz - crowd.z[i]; if (dx * dx + dz * dz < R * R) this.part(m, crowd.x[i], crowd.z[i], R, 1, env); }
   }
   part(m, x, z, R, k, env) {
     const dx = m.x - x, dz = m.z - z, d2 = dx * dx + dz * dz; if (d2 >= R * R) return;

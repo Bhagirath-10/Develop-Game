@@ -22,6 +22,7 @@ import { installWild, ww } from './wild_words.js';
 import { WATER_Y } from './player/moves.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+const REACH = 14;          // herds are made up to this far past the distance they are drawn at, and given up for a nearer one beyond it
 const TAU = Math.PI * 2, clamp = THREE.MathUtils.clamp;
 const _p = V(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _s = V(1, 1, 1), _m = new THREE.Matrix4(), _b = new THREE.Matrix4(), _e = new THREE.Euler(0, 0, 0, 'YXZ'), _v = V(), _w = V();
 const DOWN = V(0, -1, 0), EAST = V(1, 0, 0), SOUTH = V(0, 0, 1);
@@ -141,7 +142,6 @@ export class Wild {
     const bump = h.bumpInto; h.bumpInto = (p) => bump(p) || this.inWay(p);
     const update = h.update.bind(h); h.update = (dt, real) => { update(dt, real); this.update(dt); };
     g.bus.on('Commotion', (e) => { if (e && e.pos) this.noise(e.pos.x, e.pos.z, e.radius || 20); });
-    const swept = () => { this.fresh(); }; g.bus.on('MissionStarted', swept);
   }
   limits() { return RQ.lite ? LIMITS.lite : RQ.phone ? (RQ.low ? LIMITS.low : LIMITS.phone) : LIMITS.desk; }
   has(id) { const a = this.world.animals; return !!(a && a.src.has(id)); }
@@ -171,7 +171,7 @@ export class Wild {
   // ------------------------------------------------------------ a frame
   update(dt) {
     const t0 = performance.now(), off = this.off();
-    if (off !== this.wasOff) { this.wasOff = off; this.group.visible = !off; if (off === 'off') this.clear(); if (!off) this.fresh(); }
+    if (off !== this.wasOff) { if (!off && this.wasOff === undefined) this.fresh(); this.wasOff = off; this.group.visible = !off; if (off === 'off') this.clear(); }
     if (off || dt <= 0) { if (off === 'off' && this.models.size) this.tidy(dt || 0.03); return; }
     if (!this.world.animals || !this.world.animals.src.size) return;
     this.t += dt; this.frame++; const L = this.limits(); this.L = L;
@@ -221,7 +221,7 @@ export class Wild {
   awake() { let n = 0; for (const H of this.herds) n += H.m.length; return n; }
   settle(L) {
     if (this.herds.length >= L.herds || this.awake() >= L.max - 2) { if (this.herds.length) this.makeRoom(L); if (this.herds.length >= L.herds || this.awake() >= L.max - 2) return; }
-    const he = this.hero, R = L.show + 40, hour = this.hour(), part = partOfDay(hour), day = this.day(), mis = this.mission(); const c0 = Math.floor((he.x - R) / CELL), c1 = Math.floor((he.x + R) / CELL), r0 = Math.floor((he.z - R) / CELL), r1 = Math.floor((he.z + R) / CELL);
+    const he = this.hero, R = L.show + REACH, hour = this.hour(), part = partOfDay(hour), day = this.day(), mis = this.mission(); const c0 = Math.floor((he.x - R) / CELL), c1 = Math.floor((he.x + R) / CELL), r0 = Math.floor((he.z - R) / CELL), r1 = Math.floor((he.z + R) / CELL);
     const list = [];
     for (let j = r0; j <= r1; j++) for (let i = c0; i <= c1; i++) {
       const key = `${i},${j},${day},${part}`; if (this.done.has(key)) continue; let q = false; for (const H of this.herds) if (H.cell === key || (H.ci === i && H.cj === j)) q = true; if (q) continue;
@@ -246,7 +246,7 @@ export class Wild {
     }
   }
   // a herd far behind him gives its place to one near by
-  makeRoom(L) { let far = null, fd = L.show * 1.05; for (const H of this.herds) { const d = this.dist(H.cx, H.cz); if (d > fd && !H.shown && !H.forced) { fd = d; far = H; } } if (far) this.drop(far); }
+  makeRoom(L) { let far = null, fd = L.show + REACH + 10; for (const H of this.herds) { const d = this.dist(H.cx, H.cz); if (d > fd && !H.shown && !H.forced) { fd = d; far = H; } } if (far) this.drop(far); }
   crowdNear(x, z, r) { const c = this.crowd; for (let i = 0; i < c.n; i++) if ((c.x[i] - x) ** 2 + (c.z[i] - z) ** 2 < r * r) return true; return false; }
   landAt(e) { if (e.wildLand === undefined) { const t = e.tile, war = (e.place.markers || []).some((m) => /battle|field_of|arrow_bed|samanta|kurukshetra/i.test(`${m.id} ${m.kind}`)); e.wildLand = war ? 'battlefield' : landOf(/city|farm/.test(t.biome || '') ? t.biome : t.biome || t.region); } return e.wildLand; }
   make(kind, x, z, seed, key, L, ci, cj) {
@@ -273,6 +273,9 @@ export class Wild {
   // ------------------------------------------------------------ a herd's turn
   tickHerd(H, dt, L) {
     const d = this.dist(H.cx, H.cz); H.d = d;
+    // its models are made while it waits; it is there from the first moment nobody is looking (or past the distance they
+    // are drawn at), never out of nothing before his eyes
+    if (!H.live) { H.asleep = true; H.shown = false; if (!H.m.every((m) => { const K = this.models.get(m.id); return K && (K.warm || K.failed); })) return; if (!H.forced && this.t > this.freshT && d < L.show * 0.98 && this.seen(H.cx, (this.env.h(H.cx, H.cz) || 2) + 1, H.cz, 14)) return; H.live = true; }
     if (d > L.show + 20 && H.state !== 'flee') { H.asleep = true; H.shown = false; return; }          // asleep: nobody sees it
     H.asleep = false; const he = this.hero, calm = H.state === 'calm' || H.state === 'look';
     const quiet = this.mission() && H.K.temper === 'danger'; const was = he.there; if (quiet) he.there = false;
@@ -333,7 +336,7 @@ export class Wild {
   strike(H, m, points, x, z, deadly) {
     if (!deadly && m.hp - points < 1) points = Math.max(0, m.hp - 1); const r = H.hurt(m, points, x, z);
     this.voice(m.S.call, m, 0.9, 7, 1.1); if (r !== 'dead') return r;
-    m.deadAt = this.t; this.note(`killed ${m.id}`); if (m.S.dharma) this.h.addDharma(m.S.dharma, /^(cow|bullock|calf)$/.test(m.id) ? 'wild_cow' : 'wild_kill');
+    m.deadAt = this.t; this.note(`killed ${m.id}`); if (m.S.dharma) { const why = /^(cow|bullock|calf)$/.test(m.id) ? 'wild_cow' : 'wild_kill'; this.h.addDharma(m.S.dharma, why); if (this.g.campaign) { this.toastT = -99; this.toast(why, 2.4); } }          // (the story's Dharma line shows only the number)
     this.carcass = { x: m.x, z: m.z, t: this.t, m }; return r;
   }
   addTargets(out) {
@@ -393,8 +396,8 @@ export class Wild {
         if (m.row === undefined) { m.row = K.row(); if (m.row < 0) { m.row = undefined; continue; } }
         this.animate(m, K, dt);
         const dx = m.x - ox - cam.x, dz = m.z - oz - cam.z, d = Math.hypot(dx, dz); m.camD = d; m.lod = -1;
-        if (d > L.show || (m.flying && m.alt > 45)) continue; const y = this.groundY(m, H, dt); if (!(y === y)) continue;
-        if (!this.seen(m.x, m.y + m.alt + 1, m.z, m.S.len + 0.8)) continue;
+        if (d > L.show || (m.flying && m.alt > 45)) continue; this.groundY(m, dt); if (!(m.y === m.y)) continue;
+        this.sph.center.set(m.x - ox, m.y + m.alt + 1, m.z - oz); this.sph.radius = m.S.len + 0.8; if (!this.fr.intersectsSphere(this.sph)) continue;
         near.push(m); m.H = H; shown++; H.shown = true;
       }
     }
@@ -413,16 +416,16 @@ export class Wild {
     if (this.birds) {
       this.birds.begin();
       for (const F of this.flocks) for (const b of F.b) {
-        const d = Math.hypot(b.x - ox - cam.x, b.z - oz - cam.z), far = F.kind === 'vulture' ? 480 : L.show; if (d > far) continue; if (!this.seen(b.x, b.y, b.z, 1)) continue;
+        const d = Math.hypot(b.x - ox - cam.x, b.z - oz - cam.z), far = F.kind === 'vulture' ? 480 : L.show; if (d > far) continue; this.sph.center.set(b.x - ox, b.y, b.z - oz); this.sph.radius = 1; if (!this.fr.intersectsSphere(this.sph)) continue;
         const v = Math.hypot(b.vx, b.vz), s = F.F.size * b.k * clamp((far - d) / (far * 0.15), 0, 1); _e.set(b.shut > 0.5 ? 0 : -Math.atan2(b.vy, Math.max(2, v)) * 0.6, b.yaw, -b.bank); _q.setFromEuler(_e); _m.compose(_p.set(b.x - ox, b.y, b.z - oz), _q, _s.set(s, s, s)); this.birds.put(_m, F.F, b.beat, b.shut, b.neck, F.F.leg);
       }
       this.birds.end();
     }
   }
   // the ground under it and how it slopes along the body
-  groundY(m, H, dt) {
-    if (m.dead && m.y !== undefined) return m.y; const l = m.S.len * 0.65, s = Math.sin(m.yaw) * l, c = Math.cos(m.yaw) * l, a = this.env.h(m.x + s, m.z + c), b = this.env.h(m.x - s, m.z - c); let y = (a + b) / 2, p = Math.atan2(a - b, 2 * l); if (!(y === y)) { y = this.env.h(m.x, m.z); p = 0; } if (!(y === y)) return NaN;
-    if (m.y === undefined || !(m.y === m.y)) { m.y = y; m.pitch = p; } else { const k = Math.min(1, dt * 12); m.y += (y - m.y) * k; if (Math.abs(y - m.y) > 0.6) m.y = y; m.pitch += (clamp(p, -0.5, 0.5) - m.pitch) * k; } void H; return m.y;
+  groundY(m, dt) {
+    if (m.y !== undefined && (m.dead || (m.x === m.gx && m.z === m.gz && m.yaw === m.ga && m.still > 20))) return m.y; m.still = m.x === m.gx && m.z === m.gz && m.yaw === m.ga ? (m.still || 0) + 1 : 0; m.gx = m.x; m.gz = m.z; m.ga = m.yaw; const l = m.S.len * 0.65, s = Math.sin(m.yaw) * l, c = Math.cos(m.yaw) * l, a = this.env.h(m.x + s, m.z + c), b = this.env.h(m.x - s, m.z - c); let y = (a + b) / 2, p = Math.atan2(a - b, 2 * l); if (!(y === y)) { y = this.env.h(m.x, m.z); p = 0; } if (!(y === y)) { if (m.y === undefined) m.y = NaN; return NaN; }
+    if (m.y === undefined || !(m.y === m.y)) { m.y = y; m.pitch = p; } else { const k = Math.min(1, dt * 12); m.y += (y - m.y) * k; if (Math.abs(y - m.y) > 0.6) m.y = y; m.pitch += (clamp(p, -0.5, 0.5) - m.pitch) * k; } return m.y;
   }
   matrix(m, ox, oz) {
     const f = m.dead ? smooth(m.fall) : 0; _e.set(-(m.pitch || 0), m.yaw, 0); _q.setFromEuler(_e); if (f) { _q2.setFromAxisAngle(_w.set(0, 0, 1), f * 1.48 * (m.ph > 0.5 ? 1 : -1)); _q.multiply(_q2); }

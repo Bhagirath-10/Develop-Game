@@ -8,8 +8,8 @@ import { RECIPES } from '../audio/recipes.js';
 import { rng, N, sr, between, filt, white, tone, voice, formants, smooth, bell, norm, tail, ad } from '../audio/synth.js';
 
 export const WILD_WORDS = {
-  en: { warn: 'The elephant warns you. Step back slowly.', charge: 'It charges! Run!', wild_animal: 'an animal' },
-  hi: { warn: 'हाथी चेतावनी दे रहा है। धीरे पीछे हटो।', charge: 'हाथी झपटा! भागो!', wild_animal: 'एक पशु' },
+  en: { warn: 'The elephant warns you. Step back slowly.', charge: 'It charges! Run!', wild_kill: 'You killed a peaceful animal', wild_cow: 'You killed a cow' },
+  hi: { warn: 'हाथी चेतावनी दे रहा है। धीरे पीछे हटो।', charge: 'हाथी झपटा! भागो!', wild_kill: 'तुमने शांत पशु को मारा', wild_cow: 'तुमने गाय को मारा' },
 };
 const WHY = {
   en: { why_wild_kill: 'you killed a peaceful animal', why_wild_cow: 'you killed a cow' },
