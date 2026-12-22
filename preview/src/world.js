@@ -304,6 +304,12 @@ class NearTrees {
       }
       setFarTrees(e.trees, near);
     }
+    // the land's trees near him (src/land/flora.js): the same real models, so no ball-shaped tree stands close
+    if (world.land) for (const t of world.land.flora.realList) {
+      const dx = t.m.elements[12] - centre.x, dz = t.m.elements[14] - centre.z;
+      const k = Math.min(t.model, TREE_MODELS.length - 1); if (lists[k].length >= NEAR_MAX) continue;
+      lists[k].push({ d2: dx * dx + dz * dz, m: t.m, shade: t.shade });
+    }
     lists.forEach((list, k) => {
       list.sort((a, b) => a.d2 - b.d2);
       let nShadow = 0;

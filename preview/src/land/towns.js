@@ -87,9 +87,10 @@ export function layout(s, chapter = 1, spots = []) {
       for (let i = 0; i < n; i++) {
         const u0 = -S + (2 * S * i) / n, u1 = -S + (2 * S * (i + 1)) / n;
         // the gate in the middle of the side
-        const segs = u0 < 0 && u1 > 0 ? [[u0, -gate], [gate, u1]] : [[u0, u1]];
+        // (the gate's gap, wherever the runs fall; no tower in it)
+        const segs = u1 <= -gate || u0 >= gate ? [[u0, u1]] : [[u0, Math.min(u1, -gate)], [Math.max(u0, gate), u1]];
         for (const [a, b] of segs) { if (b - a < 1) continue; const [x, y] = P((a + b) / 2, -S); add('wall', x, y, ang, b - a, H, 6); }
-        const [tx, ty] = P(u1, -S); add('tower', tx, ty, ang, 11, H + 3, 11);
+        if (Math.abs(u1) > gate + 12) { const [tx, ty] = P(u1, -S); add('tower', tx, ty, ang, 11, H + 3, 11); }
       }
       const [g1x, g1y] = P(-gate - 5, -S), [g2x, g2y] = P(gate + 5, -S);
       add('tower', g1x, g1y, ang, 10, H + 5, 12); add('tower', g2x, g2y, ang, 10, H + 5, 12);

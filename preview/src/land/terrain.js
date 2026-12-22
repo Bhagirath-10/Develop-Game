@@ -86,7 +86,9 @@ function landMaterial(far = false) {
           vec2 sz = vec2(46.0, 30.0) + vec2(lHash(bc + 3.1), lHash(bc + 7.7)) * vec2(44.0, 30.0);
           vec2 id = floor(q / sz), f = fract(q / sz);
           float hs = lHash(id + bc * 17.0);
-          vec3 crop = hs < 0.32 ? vec3(0.115, 0.15, 0.045) : hs < 0.55 ? vec3(0.34, 0.27, 0.1) : hs < 0.78 ? vec3(0.2, 0.14, 0.085) : vec3(0.25, 0.22, 0.13);
+          // (dusty crops: young barley, ripe wheat, ploughed earth, fallow; never a bright clean colour)
+          vec3 crop = hs < 0.3 ? vec3(0.13, 0.15, 0.06) : hs < 0.52 ? vec3(0.27, 0.22, 0.1) : hs < 0.76 ? vec3(0.19, 0.14, 0.09) : vec3(0.22, 0.19, 0.12);
+          crop = mix(crop, diffuseColor.rgb, 0.3);
           // furrows along each plot (a few per metre, gone into their mean far off), lighter bunds at its edges
           float dd = length(fwidth(q));
           float fur = mix(0.82 + 0.18 * sin(q.y * 5.0 + hs * 6.0), 0.91, smoothstep(0.15, 0.6, dd));
@@ -94,7 +96,7 @@ function landMaterial(far = false) {
           float bund = 1.0 - smoothstep(0.6, 1.4 + dd, min(e.x, e.y));
           vec3 fieldC = crop * fur * (1.0 + 0.1 * (lHash(id + 0.5) - 0.5));
           fieldC = mix(fieldC, vec3(0.3, 0.25, 0.16), bund * 0.7);
-          diffuseColor.rgb = mix(diffuseColor.rgb, fieldC * 1.25, smoothstep(0.05, 0.45, farm) * 0.9);
+          diffuseColor.rgb = mix(diffuseColor.rgb, fieldC * 1.12, smoothstep(0.05, 0.45, farm) * 0.8);
         }
       }`);
   };
@@ -190,8 +192,12 @@ export class LandTerrain {
     if (viewDist && viewDist < 1e6 && cam) for (const c of this.chunks.values()) if (c.mesh && !this.hasTile(c.x, c.y)) {
       const lx = cam.x - c.mesh.position.x, lz = cam.z - c.mesh.position.z;
       const ddx = Math.max(0 - lx, 0, lx - 1000), ddz = Math.max(-1000 - lz, 0, lz - 0);
-      c.mesh.visible = ddx * ddx + ddz * ddz < (viewDist + 150) ** 2;
+      const v = ddx * ddx + ddz * ddz < (viewDist + 150) ** 2;
+      if (v !== c.mesh.visible) { c.mesh.visible = v; this.farDirty = true; }
     }
+    // the built tiles drawn now (the world hides those past the view distance): the far mesh is cut under those only
+    let sig = ''; for (const e of this.world.tiles.values()) if (e.group.visible) sig += e.tile.id;
+    if (sig !== this.tileSig) { this.tileSig = sig; this.farDirty = true; }
     if (this.farDirty && this.far) this.cutFar();
   }
   async build(c) {
@@ -215,8 +221,8 @@ export class LandTerrain {
     this.farDirty = false;
     const f = this.far, U = f.userData, n = U.segs, per = Math.round(1 / U.cell), full = U.fullIndex;
     const covered = new Set();
-    for (const c of this.chunks.values()) if (c.mesh) covered.add(c.x + ',' + c.y);
-    for (const e of this.world.tiles.values()) covered.add(e.tile.x + ',' + e.tile.y);
+    for (const c of this.chunks.values()) if (c.mesh && c.mesh.visible) covered.add(c.x + ',' + c.y);
+    for (const e of this.world.tiles.values()) if (e.group.visible) covered.add(e.tile.x + ',' + e.tile.y);
     const out = new (full.constructor)(full.length); let k = 0;
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
       const x = U.x0 + Math.floor(i / per), y = U.y0 + Math.floor(j / per);

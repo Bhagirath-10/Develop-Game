@@ -114,9 +114,15 @@ export class Land {
     for (const [id, e] of this.world.tiles) {
       if (had.has(id)) { had.delete(id); continue; }
       const edges = this.edgesOf(e); if (!edges) continue;
-      this.fn.setTile(id, e.tile.x, e.tile.y, edges.h, edges.c);
-      list.push({ id, x: e.tile.x, y: e.tile.y, edges: edges.h, cols: edges.c });
+      this.fn.setTile(id, e.tile.x, e.tile.y, edges.h, null);
+      list.push({ id, x: e.tile.x, y: e.tile.y, edges: edges.h, cols: null });
       this.terrain.dirtyNear(e.tile.x, e.tile.y);
+      // the colours along its edges from its ground colours (the _ground.bin grid, sRGB), once fetched
+      this.edgeColours(e).then((C) => {
+        if (!C || this.world.tiles.get(id) !== e) return;
+        this.fn.setTile(id, e.tile.x, e.tile.y, edges.h, C); this.worker.tiles([{ id, x: e.tile.x, y: e.tile.y, edges: edges.h, cols: C }]);
+        this.terrain.dirtyNear(e.tile.x, e.tile.y);
+      });
     }
     for (const id of had) { this.fn.setTile(id, 0, 0, null); list.push({ id, x: 0, y: 0, edges: null }); }
     this.worker.tiles(list);
@@ -128,7 +134,7 @@ export class Land {
     const g = e.ground; if (!g) return null;
     e.group.updateMatrixWorld(true);
     const n = 101, H = { S: new Float32Array(n), N: new Float32Array(n), W: new Float32Array(n), E: new Float32Array(n) };
-    const col = g.geometry.attributes.color, C = col ? { S: new Float32Array(n * 3), N: new Float32Array(n * 3), W: new Float32Array(n * 3), E: new Float32Array(n * 3) } : null;
+    const C = null;
     const ox = e.group.position.x, oz = e.group.position.z, down = new THREE.Vector3(0, -1, 0), from = new THREE.Vector3();
     const at = { S: (u) => [u, 0.4], N: (u) => [u, 999.6], W: (u) => [0.4, u], E: (u) => [999.6, u] };
     for (const side of ['S', 'N', 'W', 'E']) for (let i = 0; i < n; i++) {
@@ -136,12 +142,22 @@ export class Land {
       from.set(ox + ex, 500, oz - ny); this.ray.set(from, down); this.ray.far = 700;
       const hit = this.ray.intersectObject(g, false)[0];
       H[side][i] = hit ? hit.point.y : 3.7;
-      if (C) {
-        if (hit && hit.face) { for (let q = 0; q < 3; q++) C[side][i * 3 + q] = (col.array[hit.face.a * col.itemSize + q] + col.array[hit.face.b * col.itemSize + q] + col.array[hit.face.c * col.itemSize + q]) / 3; }
-        else if (i) for (let q = 0; q < 3; q++) C[side][i * 3 + q] = C[side][(i - 1) * 3 + q];
-      }
     }
     return { h: H, c: C };
+  }
+  async edgeColours(e) {
+    const t = e.tile; if (!t.ground || !t.grid_n) return null;
+    const buf = await fetch(this.o.base + t.ground).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null);
+    if (!buf) return null;
+    const b = new Uint8Array(buf), n = t.grid_n; if (b.length < n * n * 3) return null;
+    const L = (c) => { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+    const C = { S: new Float32Array(101 * 3), N: new Float32Array(101 * 3), W: new Float32Array(101 * 3), E: new Float32Array(101 * 3) };
+    const at = { S: (u) => [u, 0], N: (u) => [u, n - 1], W: (u) => [0, u], E: (u) => [n - 1, u] };
+    for (const side of ['S', 'N', 'W', 'E']) for (let i = 0; i <= 100; i++) {
+      const [gi, gj] = at[side](Math.round((i / 100) * (n - 1))), o = (gj * n + gi) * 3;
+      for (let q = 0; q < 3; q++) C[side][i * 3 + q] = L(b[o + q]);
+    }
+    return C;
   }
   // resolves when the ground round a km point is in (the loading screen waits for the start)
   async ready(km, ms = 20000) {

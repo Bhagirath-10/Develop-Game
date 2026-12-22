@@ -42,7 +42,7 @@ export class LandFn {
     this.s = spec; const D = DOMAIN; this.bcache = new Map();
     this.nx = D.x1 - D.x0; this.ny = D.y1 - D.y0;
     this.cells = new Array(this.nx * this.ny);
-    for (let i = 0; i < this.cells.length; i++) this.cells[i] = { riv: [], road: [], sett: [], ford: [] };
+    for (let i = 0; i < this.cells.length; i++) this.cells[i] = { riv: [], road: [], sett: [], ford: [], spot: [] };
     this.tiles = [];                     // loaded built tiles: { id, x, y, edges: { S, N, W, E: Float32Array(n) }, col }
     // river legs: [ax, ay, bx, by, half width a, half width b (km), valley reach (km)]
     for (const r of spec.rivers) for (let i = 0; i < r.pts.length - 1; i++) {
@@ -69,6 +69,8 @@ export class LandFn {
     }
     for (const p of spec.pois) this.index({ ax: p.x, ay: p.y, bx: p.x, by: p.y, p }, 'sett', 0.08);
     for (const f of spec.fords) this.index({ ax: f.x, ay: f.y, bx: f.x, by: f.y, f }, 'ford', f.r + 0.02);
+    // the places missions use: never under water (a landing of earth where one lies in a river, doc 20 #9)
+    for (const p of spec.spots || []) this.index({ ax: p[0], ay: p[1], bx: p[0], by: p[1] }, 'spot', 0.02);
     // the levelled height of each place: the land's own height at its middle (no river, no level), not under the plain
     const o = {};
     for (const s of spec.settlements) { this.macro(s.x, s.y, o); s.h = Math.max(3.5, o.h - o.small); }
@@ -193,6 +195,10 @@ export class LandFn {
         if (keep > 0) prof = lerp(prof, Math.max(prof, h), keep);
         if (prof < h) h = prof;
         if (keep > 0) { o.sand *= 1 - keep; o.wet *= 1 - keep; }
+        for (const it of c.spot) {
+          const w = 1 - smooth(0.009, 0.017, Math.hypot(x - it.ax, y - it.ay));
+          if (w > 0 && h < WATER_Y + 0.6) h = lerp(h, WATER_Y + 0.6, w);
+        }
       }
     }
     o.farm = Math.max(o.farm * (1 - o.town) * 0.9, farmNear * 0.95) * (1 - o.road) * (1 - o.sand) * (1 - smooth(25, 60, h));

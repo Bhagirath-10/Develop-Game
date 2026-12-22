@@ -9,6 +9,7 @@ import { TREE_MODELS, treeGeometries, TRUNK_MAT, LEAF_MAT, TREE_MAT_PHONE, LEAF_
 // the kinds of build.js buildTrees: 0 big neem, 1 fig, 2 neem, 3 small neem, 4 bush, 5 pine, 6 sal
 const SHAPE = [0, 1, 0, 0, 2, 3, 4];                 // -> the shapes below
 const SCALE = [1.0, 1.0, 0.85, 0.6, 1.0, 1.0, 1.0];
+const REAL = [0, 1, 4, 6, 7, 5, 2];                 // -> the built tiles' tree models (world.js TREE_MODELS) near him
 const ATLAS = [0, 1, 0, 0, 2, 3, 4];                 // -> the far pictures
 const TRUNK_R = [0.45, 0.5, 0.4, 0.3, 0.2, 0.3, 0.32];
 const COLS = [LEAF_COLOURS.neem, LEAF_COLOURS.fig, LEAF_COLOURS.neem, LEAF_COLOURS.neem, LEAF_COLOURS.bush, [0x24361e, 0x2b3d22, 0x1f3019], [0x3a4c20, 0x445624, 0x33441c]];
@@ -123,7 +124,7 @@ export class LandFlora {
     this.farMesh.count = 0; this.farMesh.frustumCulled = false; this.farMesh.name = 'land_far_trees';
     this.group.add(this.farMesh);
     this.chunks = new Map();        // "x,y" -> { x, y, list }
-    this.at = null; this.farAt = null; this.solid = new Map();
+    this.at = null; this.farAt = null; this.solid = new Map(); this.realList = [];
     this.counts = { near: 0, far: 0 };
   }
   // a chunk's trees came in (or went: list null)
@@ -135,6 +136,9 @@ export class LandFlora {
     const doFar = force || !this.farAt || this.farAt.distanceToSquared(p) >= 90 * 90 || this.O !== O.x + ',' + O.y;
     this.at = p.clone(); if (doFar) this.farAt = p.clone(); this.O = O.x + ',' + O.y;
     const nR2 = this.nearR * this.nearR, fR2 = this.farR * this.farR;
+    // the trees nearest him are drawn by the built tiles' real tree models (world.js NearTrees), the rest here
+    const NT = this.world.near, realR = NT && NT.ready ? NT.near + 30 : 0, rR2 = realR * realR;
+    this.realList = [];
     const lists = this.near.map(() => []); const far = [];
     this.solid.clear();
     for (const ch of this.chunks.values()) {
@@ -148,9 +152,14 @@ export class LandFlora {
         const x = ox + L[i], z = oz + L[i + 2], d2 = (x - p.x) ** 2 + (z - p.z) ** 2;
         if (d2 > fR2) continue;
         const kind = L[i + 5] | 0;
+        if (d2 < rR2) {
+          const k = 0.62 * L[i + 3] * SCALE[kind] * (kind === 6 ? 1.2 : 1);
+          _p.set(x, L[i + 1] - 0.1, z); _q.setFromAxisAngle(_up, L[i + 4]); _s.set(k, k * (kind === 6 ? 1.3 : 1), k);
+          this.realList.push({ m: new THREE.Matrix4().compose(_p, _q, _s), model: REAL[kind], shade: 0.8 + ((i * 7) % 9) / 22 });
+        }
         if (d2 < nR2) {
-          const s = SHAPE[kind], list = lists[s]; if (list.length >= this.maxNear) continue;
-          list.push(x, L[i + 1], z, L[i + 3] * SCALE[kind], L[i + 4], kind, i);
+          const s = SHAPE[kind], list = lists[s];
+          if (d2 >= rR2 && list.length < this.maxNear) list.push(x, L[i + 1], z, L[i + 3] * SCALE[kind], L[i + 4], kind, i);
           if (d2 < 60 * 60) { const key = Math.floor(x / 4) + ',' + Math.floor(z / 4); let a = this.solid.get(key); if (!a) this.solid.set(key, (a = [])); a.push(x, z, TRUNK_R[kind] * L[i + 3]); }
         } else if (doFar && far.length < this.maxFar * 6) far.push(x, L[i + 1], z, L[i + 3] * SCALE[kind], kind, i);
       }
@@ -183,6 +192,8 @@ export class LandFlora {
       F.count = n; F.visible = n > 0; F.instanceMatrix.needsUpdate = true; at.needsUpdate = true; F.instanceColor.needsUpdate = true;
       this.counts.far = n;
     }
+    this.counts.real = this.realList.length;
+    this.world.nearAt = null;          // the real models are placed again (world.updateTrees)
   }
   // a trunk at a scene point (widened by pad m), or null
   treeAt(p, pad = 0) {
