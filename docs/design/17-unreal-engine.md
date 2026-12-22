@@ -198,9 +198,19 @@ UnrealEditor-Cmd.exe unreal\Rathayuga.uproject -run=pythonscript -script=<full p
 
 ## CI: `.github/workflows/unreal.yml`
 
-Starts on a push that changes `unreal/**`, the workflow or `tests/test_unreal.py`, or by hand
-(inputs: tiles, hero, Android yes/no, a different engine image). **No pull request triggers.** Every job
-carries the same public-only gate as the other workflows, so the private repository never runs it.
+Starts **by hand only** (inputs: tiles, hero, Android yes/no, a different engine image): no push, no pull request, no
+schedule. Every job carries the same public-only gate as the other workflows, so the private repository never runs it.
+After a change in `unreal/`, run `python3 tests/test_unreal.py` yourself.
+
+**The engine's source stays private.** Epic's licence limits who may see it, and the logs, summaries and artifacts of a
+public repository are open to everyone. Compilers quote the lines around an error and the engine's assertions quote the
+expression that failed, so everything the engine tools say passes `unreal/Scripts/public_log.py` (inside `ci_docker.sh`).
+It shows exit codes, errors in our own files (file, line, the compiler's sentence; a name only when it stands in our own
+line), where our files led to an error inside the engine, our own log lines (`LogRathayuga`, the import script), test
+results and plain reasons (disk full, no memory, a crash). The rest is counted, not shown. No step reads or lists the
+engine's files, and its logs and its test report page are not uploaded. Never add a step that does, not even to look
+something up: do that on your own machine. To see a full message, build there too (`ci_docker.sh` hides nothing outside
+GitHub's machines; on Windows see `unreal/Saved/Logs`).
 
 | job | runs on | does |
 |---|---|---|
@@ -212,8 +222,8 @@ carries the same public-only gate as the other workflows, so the private reposit
 | `windows` | `[self-hosted, windows, unreal]` | Only when `UE_WINDOWS_RUNNER` is `true` **and** the owner (or `UE_WINDOWS_ALLOWED_ACTOR`) started the run by hand. Compile, import, tests, Win64 Development + Shipping packages, smoke test. |
 
 Artifacts: `rathayuga-linux.tar`, `rathayuga-android-arm64.apk`, `rathayuga-win64.zip`,
-`unreal-test-reports` (automation report, smoke result, import report), `unreal-test-reports-windows`,
-`unreal-pictures` (pictures, reports, full game logs) and `unreal-logs-*` when a job fails.
+`unreal-test-reports` (test results, smoke result, import report), `unreal-test-reports-windows` and
+`unreal-pictures` (pictures, reports, log excerpts).
 
 ### Pictures
 
@@ -242,7 +252,7 @@ features (`vulkaninfo`) are recorded there too. Linux packages carry Vulkan SM5 
 
 ### What is checked where
 
-| checked by `tests/test_unreal.py` (every push, no engine) | needs the first engine run |
+| checked by `tests/test_unreal.py` (no engine) | needs the first engine run |
 |---|---|
 | `.uproject` JSON, plugins; Build.cs / Target.cs class names, module names, UE 5.5 build settings | that the C++ compiles and links (UHT, includes, API names of UE 5.5) |
 | every .cpp has its .h and includes it first; `#pragma once`; one `GENERATED_BODY` per reflected type; `.generated.h` last; exported classes; balanced braces | that the automation tests pass in the engine |
@@ -251,7 +261,7 @@ features (`vulkaninfo`) are recorded there too. Linux packages carry Vulkan SM5 
 | input: every action has keyboard/mouse and gamepad keys; touch buttons; virtual sticks; every action bound | look on screen, frame rate on phones |
 | walk/run speeds and start point agree with the preview; origin agrees with `regions.json` | that the Android toolchain accepts target SDK 36 |
 | every property `import_assets.py` sets exists in the C++ data assets; asset paths agree | |
-| workflow: the exact gate on every job, no pull request triggers, Windows only by hand, the token only via stdin, no other secrets, artifact names | |
+| workflow: the exact gate on every job, started by hand only, Windows only by the owner, the token only via stdin, no other secrets, artifact names, nothing of the engine's source in a log or artifact | |
 | Python scripts compile; shell syntax; `prepare_assets.py` on a synthetic tile (quantized positions, node transform, GPU instances, layers, start height); import helpers; game data sync | |
 | no tokens or e-mail addresses in `unreal/`, the workflow or this document | |
 

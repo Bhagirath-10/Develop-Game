@@ -17,6 +17,7 @@ import { audio } from '../../audio/audio.js';
 import { Input, HOLD_S } from './input.js';
 import { Moves, WATER_Y } from './moves.js';
 import { Melee } from './melee.js';
+import { FairFight } from './fair_fight.js';
 import { Weapons } from './weapons.js';
 import { Bow } from './bow.js';
 import { Mount } from './mount.js';
@@ -132,6 +133,7 @@ export class HeroControl {
       const dmg = this.melee.incoming(amount, att);
       if (dmg > 0) { this.origHurt(dmg); this.ui.flash(); }
     };
+    this.fair = new FairFight(this);         // fights without killing: softer, and one who goes down gets up (fair_fight.js)
     // the mission's talk prompt is not shown over a foe (the context there is the fight); none in a cutscene, a choice or
     // a pass / fail screen (the mission cleared it: the talk prompt and the mount prompt are not put back)
     const prompt = g.updatePrompt.bind(g);
@@ -219,7 +221,7 @@ export class HeroControl {
     // a thing to pick up or a person to meet: the nearer one, the one he faces first (a stone at his side does not
     // take the button from the person he turned to)
     const thing = !this.carry.held ? this.carry.nearest() : null, person = this.social.nearest();
-    if (thing && person) return this.faceScore(person.pos(_a)) < this.faceScore(thing.pos) + 0.3 ? 'talk' : 'pick_up';
+    if (thing && person) return this.faceScore(person.pos(_a)) < this.faceScore(thing.pos) + 0.8 ? 'talk' : 'pick_up';
     if (thing) return 'pick_up';
     if (person) return 'talk';
     if (g && g.travelNow()) return 'mission';          // far from the next story mission: Travel (game.js interact), before the gestures
@@ -281,8 +283,8 @@ export class HeroControl {
     const P = (n) => !locked && inp.pressed(n), D = (n) => !locked && inp.down(n), T = (n) => !locked && inp.tapped(n), Rl = (n) => !locked && inp.released(n);
     const ctx = this.context();
     // a mission fight with bare fists (4 a blow; a robber stands 100, and a player on a phone died tapping Strike):
-    // once, how to draw the sword (hud.hintOnce keeps it to one time for the player)
-    if (g && !this.drawHinted && !locked && !this.weapons.drawn && g.sys && g.sys.activeDefeat().length && this.melee.foes().length) {
+    // once, how to draw the sword (hud.hintOnce keeps it to one time for the player); not where nobody is to be killed
+    if (g && !this.drawHinted && !locked && !this.weapons.drawn && g.sys && g.sys.activeDefeat().length && this.melee.foes().length && !this.fair.on()) {
       this.drawHinted = true; g.hud.showHint(this.w(this.input.device === 'touch' ? 'draw_hint_touch' : this.input.device === 'pad' ? 'draw_hint_pad' : 'draw_hint_kb'), 5, 'hint.draw_sword');
     }
     this.ctxNow = ctx;
@@ -488,7 +490,8 @@ export class HeroControl {
     if (g && g.mystery) g.mystery.update(dt);       // strange things (mystery.js)
     if (g && g.guide) g.guide.update(dt);           // the wind, the birds, the smoke, the clues (guide.js)
     this.acts.update(dt);
-    this.melee.posePeople(); this.social.pose(); this.acts.posePeople();
+    this.melee.posePeople(); this.social.poseDt = real; this.social.pose(); this.acts.posePeople();
+    if (this.fair) this.fair.update(dt);
     // the noise of the hero's feet (doc 08 C8.2): a watcher who hears a sprint or a run turns to look
     if (g && this.moves.noise >= 12) for (const w of g.stealthWatchers().keys()) { const d = g.sceneOf(w.pos).distanceTo(this.state.pos); if (d < this.moves.noise && !w.faceTarget) { w.faceTarget = g.heroF0(); w.lookAtNoise = performance.now() + 2500; } }
     if (g) for (const w of g.stealthWatchers().keys()) if (w.lookAtNoise && performance.now() > w.lookAtNoise) { w.faceTarget = null; w.lookAtNoise = 0; }
@@ -578,7 +581,7 @@ export class HeroControl {
         if (!p) return null; p.project(h.camera); return { x: (p.x * 0.5 + 0.5) * innerWidth, y: (-p.y * 0.5 + 0.5) * innerHeight };
       },
       rides: h.rides.testApi(),
-      talk: h.social.testApi(),
+      talk: h.social.testApi(), fair: () => (h.fair ? h.fair.state() : null),
       _h: h,
     };
     // the deeds' state and places to try them (acts.js)
