@@ -1285,7 +1285,7 @@
    },
    "offset_m": [-620, -150],
    "kind": "field",
-   "chapters": [15, 16],
+   "chapters": [14, 16],
    "note": "Just behind the Kaurava front. [DESIGN]"
   },
   {
@@ -1299,7 +1299,7 @@
    },
    "offset_m": [620, 60],
    "kind": "field",
-   "chapters": [16, 16],
+   "chapters": [14, 16],
    "note": "Just behind the Pandava front. [DESIGN]"
   },
   {
@@ -1327,7 +1327,7 @@
    },
    "offset_m": [-800, -100],
    "kind": "field",
-   "chapters": [15, 16],
+   "chapters": [14, 17],
    "note": "[DESIGN]"
   },
   {
@@ -1369,7 +1369,7 @@
    },
    "offset_m": [800, 100],
    "kind": "field",
-   "chapters": [15, 16],
+   "chapters": [14, 17],
    "note": "[DESIGN]"
   },
   {
@@ -2492,7 +2492,7 @@
    },
    "offset_m": [-400, -100],
    "kind": "camp",
-   "chapters": [14, 14],
+   "chapters": [13, 14],
    "note": "Behind the Kaurava line (the note's 'by samantapanchaka' would put them in the middle of the field). [DESIGN]"
   },
   {
@@ -2964,7 +2964,7 @@
    },
    "offset_m": [-100, -150],
    "kind": "field",
-   "chapters": [14, 14],
+   "chapters": [14, 16],
    "note": "[DESIGN]"
   },
   {
@@ -3061,7 +3061,7 @@
    },
    "offset_m": [-40, 58],
    "kind": "palace",
-   "chapters": [14, 17],
+   "chapters": [10, 17],
    "note": "Attendants' hall in the women's wing. [DESIGN]"
   },
   {
@@ -4158,7 +4158,7 @@
    },
    "offset_m": [-230, 0],
    "kind": "house",
-   "chapters": [4, 13],
+   "chapters": [4, 18],
    "note": "Gandhara lane west of the palace. [DESIGN]"
   },
   {
