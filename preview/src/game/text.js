@@ -2,6 +2,8 @@
 // ch01_school_of_arms that its file has only in English (looked up by the same "key" the engine's
 // Localization table uses).  PREVIEW TRANSLATION: made for the review page, not yet checked by a translator.
 
+import { MISSION_A_NAMES } from './names_missions_a.js';      // the people of the chapter 1-6 fights (wave 8)
+
 export const UI = {
   en: {
     mission_passed: 'Mission passed', mission_failed: 'Mission failed', retry: 'Retry', skip: 'Skip', quit: 'Quit',
@@ -11,7 +13,7 @@ export const UI = {
     arrows: 'Arrows', hits: 'Hits', aim_help: 'Right mouse: aim · Left: draw, let go',
     aim_touch: 'Hold Draw, let go', next_line: 'Enter: next · Space: skip', next_line_touch: 'Tap: next', tap: 'TAP', too_far: '(Too far. Go closer.)',
     seen: 'Seen!', noticing: 'sees you', drop: 'G: drop', you: 'You', lang: 'हिं', target: 'Target',
-    m: 'm', lost_items: 'Dropped', hit: 'Hit!', miss: 'Miss', wrong_target: 'Wrong target', checkpoint_saved: 'Checkpoint',
+    m: 'm', km: 'km', lost_items: 'Dropped', hit: 'Hit!', miss: 'Miss', wrong_target: 'Wrong target', checkpoint_saved: 'Checkpoint',
     start: 'Start', no_run: 'Walk while carrying', school: 'School of arms',
     // the story campaign (campaign.js)
     dharma: 'Dharma', remembered_q: 'This choice is remembered', remembered: 'Remembered',
@@ -30,7 +32,7 @@ export const UI = {
     arrows: 'बाण', hits: 'निशाने', aim_help: 'दायाँ माउस: निशाना · बायाँ: खींचें, छोड़ें',
     aim_touch: 'खींचें दबाएँ, छोड़ें', next_line: 'Enter: आगे · Space: छोड़ें', next_line_touch: 'छुएँ: आगे', tap: 'छुएँ', too_far: '(बहुत दूर। पास जाएँ।)',
     seen: 'देख लिया!', noticing: 'देख रहा है', drop: 'G: गिराएँ', you: 'आप', lang: 'EN', target: 'लक्ष्य',
-    m: 'मी', lost_items: 'गिरा', hit: 'लगा!', miss: 'चूका', wrong_target: 'गलत लक्ष्य', checkpoint_saved: 'चेकपॉइंट',
+    m: 'मी', km: 'किमी', lost_items: 'गिरा', hit: 'लगा!', miss: 'चूका', wrong_target: 'गलत लक्ष्य', checkpoint_saved: 'चेकपॉइंट',
     start: 'शुरू', no_run: 'बोझ के साथ चलिए', school: 'शस्त्र-विद्यालय',
     dharma: 'धर्म', remembered_q: 'यह चुनाव याद रहेगा', remembered: 'याद रहेगा',
     travel: 'वहाँ चलें', travelled: 'आप पहुँचे', next: 'आगे', next_go: 'जाएँ', next_story: 'नया मिशन',
@@ -125,3 +127,4 @@ export const ORGS = {
 };
 
 export const SKILLS = { dhanus: { en: 'Archery', hi: 'धनुर्विद्या' }, gudha: { en: 'Stealth', hi: 'छिपना' }, bala: { en: 'Strength', hi: 'बल' } };
+Object.assign(NAMES, MISSION_A_NAMES);

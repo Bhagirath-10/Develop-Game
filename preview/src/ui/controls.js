@@ -12,9 +12,10 @@ import { W } from '../game/player/words.js';
 import { WHEEL_ORDER } from '../game/player/weapons.js';
 import { TalkUI } from './talk_ui.js';
 import { HudMode } from './hudmode.js';
-import { SET_ORDER, SETS, setOf, placeSet, layoutKey, geometry, STICK_R } from './touch_layout.js';
+import { SET_ORDER, SETS, setOf, placeSet, layoutKey, geometry, STICK_R, GAP } from './touch_layout.js';
 import { access } from './access.js';
 import { keyCap } from './padmode.js';
+import { glowTick } from './glow.js';
 
 const el = (tag, cls, parent, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; };
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -257,7 +258,7 @@ export class Controls {
     this.G = G;
     this.touchOn = touch; this.subZone(true);
     // the status: from the weapon button to the rail (touch) or a third of the screen (desktop)
-    set('--st-w', Math.max(120, (touch ? railR - 4 * (bt + 6) - 8 : W * 0.45) - stL) + 'px');
+    set('--st-w', Math.max(120, (touch ? railR - 4 * (bt + GAP) - 8 : W * 0.45) - stL) + 'px');
     this.stW = null;
     this.lastKey = '';
     this.stickHome();
@@ -286,7 +287,7 @@ export class Controls {
   placeButtons(L) {
     const G = this.G; if (!G) return;
     const pos = (b, x, y, s) => { const k = `${Math.round(x)},${Math.round(y)},${s}`; if (b._pos === k) return; b._pos = k; b.style.left = Math.round(x) + 'px'; b.style.top = Math.round(y) + 'px'; b.style.setProperty('--s', s + 'px'); };
-    if (L.weapon) pos(this.btn.weapon, G.ML + G.pause + 6 + G.bt / 2, G.MT + G.rowH / 2, G.bt);
+    if (L.weapon) pos(this.btn.weapon, G.ML + G.pause + GAP + G.bt / 2, G.MT + G.rowH / 2, G.bt);
     // the action cluster: the set's places (touch_layout.js: the defaults or the player's own, pushed clear)
     const P = placeSet(G, this.set, ACTION.filter((n) => L[n]));
     for (const [n, p] of Object.entries(P)) {
@@ -297,13 +298,13 @@ export class Controls {
     let x = G.railR;
     const btnOf = (n) => (n === 'patra' ? this.patraBtn() : this.btn[n]);
     const rail = RAIL.filter((n) => L[n] && btnOf(n));
-    for (let i = rail.length - 1; i >= 0; i--) { pos(btnOf(rail[i]), x - G.bt / 2, G.MT + G.rowH / 2, G.bt); x -= G.bt + 6; }
+    for (let i = rail.length - 1; i >= 0; i--) { pos(btnOf(rail[i]), x - G.bt / 2, G.MT + G.rowH / 2, G.bt); x -= G.bt + GAP; }
     // the status ends where the rail begins
-    const w = Math.max(80, Math.round(x + 6 - 8 - Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--st-l'))));
+    const w = Math.max(80, Math.round(x + GAP - 8 - Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--st-l'))));
     if (w !== this.stW) { this.stW = w; document.documentElement.style.setProperty('--st-w', w + 'px'); }
     // the tray drops under "more"
     const more = this.btn.more; const mx = more._pos ? Number(more._pos.split(',')[0]) : G.railR - G.bt / 2;
-    TRAY.filter((n) => L[n] && !rail.includes(n)).forEach((n, i) => { const b = btnOf(n); if (b) pos(b, mx, G.MT + G.rowH + 6 + G.bt / 2 + i * (G.bt + 6), G.bt); });
+    TRAY.filter((n) => L[n] && !rail.includes(n)).forEach((n, i) => { const b = btnOf(n); if (b) pos(b, mx, G.MT + G.rowH + GAP + G.bt / 2 + i * (G.bt + GAP), G.bt); });
   }
   patraBtn() { return this.touch.querySelector('.pt-tbtn'); }
 
@@ -537,13 +538,17 @@ export class Controls {
     // the desktop prompt: what F / Space would do here (the mission's own prompt is shown by the mission)
     const ctxAct = h.contextAction(); const g = h.game;
     const ob = !h.moves.air && !h.mount.riding && !h.mount.driving ? h.moves.obstacle(new THREE.Vector3(Math.sin(s.yaw), 0, Math.cos(s.yaw))) : null;
+    // (none in a cutscene, over answers or behind a pass / fail card: "F Talk: Armoury master" stood in the black bar while
+    // he was talking, once this box had moved into the mission's own column, where the rule for cutscenes did not reach it)
+    const shut = !!(g && g.inputLocked && g.inputLocked());
     let ptxt = '';
-    if (ob) ptxt = `${keyCap('Space', 'X')}${esc(this.t(ob.kind))}`;
-    else if (ctxAct && ctxAct !== 'mission' && !(g && g.hud.lastPrompt) && !h.shopOpen && !h.social.menu) ptxt = `${keyCap('F', 'Y')}${esc(this.t(ctxAct))}${ctxAct === 'talk' && h.social.nearest() ? ': ' + esc(h.social.nearest().name()) : ctxAct === 'pick_up' ? ': ' + esc(this.t(h.carry.nearest().kind)) : ''}`;
+    if (ob && !shut) ptxt = `${keyCap('Space', 'X')}${esc(this.t(ob.kind))}`;
+    else if (!shut && ctxAct && ctxAct !== 'mission' && !(g && g.hud.lastPrompt) && !h.shopOpen && !h.social.menu) ptxt = `${keyCap('F', 'Y')}${esc(this.t(ctxAct))}${ctxAct === 'talk' && h.social.nearest() ? ': ' + esc(h.social.nearest().name()) : ctxAct === 'pick_up' ? ': ' + esc(this.t(h.carry.nearest().kind)) : ''}`;
     if (this.prompt.innerHTML !== ptxt) this.prompt.innerHTML = ptxt;
     this.prompt.classList.toggle('on', !!ptxt);
     this.obstacleNow = ob;
     if (this.isTouch) this.layout(ctxAct, ob);
+    glowTick(this);                                            // the button a lesson asks for (glow.js)
   }
   // the mission HUD's pieces that live in the hero's zones: the Dharma wheel and what is carried in the status, the
   // desktop prompt with the mission's prompt (src/game/hud.js); once, when the mission HUD is there
@@ -595,6 +600,7 @@ export class Controls {
     if (ctxAct === 'mission') L.context = ['context', 'mission', verbOf(mp) || this.t('interact')];
     else if (ctxAct) L.context = ['context', CTX_ICON[ctxAct] || null, this.t(ctxAct === 'talk' ? 'talk' : ctxAct)];
     else if (mp && !arch) L.context = ['gprompt', 'mission', verbOf(mp) || this.t('interact')];
+    if (g && (g.choice || (g.sys && g.sys.mg))) delete L.context;           // answers (or "Say it back") are up: no Talk, Trade or Use button beside or under them
     // the quick-use slot: the first quick item and how many
     const qid = h.satchel.quick.find((id) => h.satchel.count(id) > 0);
     if (qid) L.quick = ['quick', 'meal', `<span class="q">${qid === 'item_water_skin' ? h.satchel.waterUses : h.satchel.count(qid)}</span>`];
