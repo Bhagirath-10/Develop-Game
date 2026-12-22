@@ -83,6 +83,9 @@ export class Solid {
     }
     return backs >= 3 && backs > 2 * fronts;
   }
+  // the floor under a body whose feet are at about y: a plinth, a veranda or a raised court he stands on (people
+  // stand on floors up to 1.8 m over the bare ground, game.js ground), else the ground
+  floor(p, y) { const f = this.c.floorAt ? this.c.floorAt(p, y) : null; return f ?? this.c.world.heightAt(p, false); }
   // how far a body at p is pressed into the walls round it, as the way out: out (level vector), its length returned
   wallPress(p, out, heights = WALL_H, r = WALL_R, dirs = DIR8) {
     out.set(0, 0, 0); const col = this.collider(p); if (!col) return 0;
@@ -308,7 +311,7 @@ export class Solid {
       // the ground under feet and head: lifted by half his thickness, tilted with the slope
       const w = this.c.world; _n.set(-Math.cos(best.yaw), 0, Math.sin(best.yaw));
       _a.set(best.x, B.pos.y, best.z); _b.copy(_a).addScaledVector(_n, len);
-      const gf = w.heightAt(_a, false) ?? B.pos.y, gh = w.heightAt(_b, false) ?? gf;
+      const gf = this.floor(_a, B.pos.y) ?? B.pos.y; let gh = this.floor(_b, B.pos.y) ?? gf; if (Math.abs(gh - gf) > 0.5) gh = gf;
       L = ref._lie = { yaw: best.yaw, x: best.x, z: best.z, y: gf + 0.2, rz: Math.PI / 2 - Math.atan2(gh - gf, len), at: ref._lieAt || 0 };
       this.counts.laid++;
     }
@@ -353,6 +356,8 @@ export class Solid {
       for (const k of [0, 0.5, 1]) for (const s of [1, -1]) { _o.set(feet.x + dir.x * len * k, feet.y + 0.3, feet.z + dir.z * len * k); _c.copy(_d).multiplyScalar(s); if (this.wallT(col, _o, _c, 0.3) >= 0) return false; }
     }
     for (const k of [0, 0.35, 0.7, 1]) { _q3.set(feet.x + dir.x * len * k, feet.y, feet.z + dir.z * len * k); if (this.trunkAt(_q3, -0.05) || this.inSolid(_q3)) return false; }
+    // on one floor from feet to head (not half on a veranda's plinth, half off it)
+    for (const k of [0.5, 1]) { _q3.set(feet.x + dir.x * len * k, feet.y, feet.z + dir.z * len * k); const f = this.floor(_q3, feet.y); if (f !== null && Math.abs(f - feet.y) > 0.35) return false; }
     if (!list) return true;
     _a.set(feet.x, feet.y + 0.2, feet.z); _b.copy(_a).addScaledVector(dir, len);
     for (let i = 0; i < list.length; i++) {
@@ -365,7 +370,7 @@ export class Solid {
   // up again (a knocked-out man wakes, the watch's man is put back): on his feet, on the ground
   rise(B) {
     const ref = B.ref; ref._lie = null; B.obj.rotation.z = 0;
-    const gy = this.c.world.heightAt(B.pos, false); if (gy === null) return;
+    const gy = this.floor(B.pos, B.pos.y); if (gy === null) return;
     if (B.kind === 'mission') { ref.pos.y = gy; B.obj.position.y = gy; } else { _p.set(B.pos.x, gy, B.pos.z); if (B.obj.parent) B.obj.parent.worldToLocal(_p); B.obj.position.y = _p.y; }
     B.pos.y = gy;
   }
