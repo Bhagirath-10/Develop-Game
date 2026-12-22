@@ -1,0 +1,19 @@
+{
+ "preview_run": "50937060077",
+ "tests": [
+  {
+   "name": "combat-phone",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_ONLY": "phone"
+   }
+  },
+  {
+   "name": "combat-desktop",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_ONLY": "desktop"
+   }
+  }
+ ]
+}
