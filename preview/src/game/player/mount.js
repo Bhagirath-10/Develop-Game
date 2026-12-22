@@ -217,6 +217,9 @@ export class Mount {
     this.log.push('stepped down');
     return true;
   }
+  // a beam, a low roof or a gate's lintel at the rider's chest and head (wallAhead looks 0.75 and 1.4 m above the feet:
+  // his head went through eaves and porches)
+  headHits(h, x, fwd, step, isHorse) { return !!h.wallAhead(x.pos.clone().setY(x.pos.y + (isHorse ? 0.85 : 0.95)), fwd, step + 0.05); }
   // where he stands when he gets off x: the first of the spots ([to its left, ahead] m) with no wall between, no tree,
   // no person and no deep water (a man set down in a trunk or in a bystander could not take a step)
   footSpot(x, spots) {
@@ -272,7 +275,7 @@ export class Mount {
     if (step > 1e-4) {
       const nose = x.pos.clone().addScaledVector(fwd, len);
       const ahead = nose.clone().addScaledVector(fwd, step + 0.3);
-      const blocked = h.wallAhead(x.pos.clone().addScaledVector(fwd, len * 0.5), fwd, len * 0.5 + step + 0.3) || h.bumpInto(ahead) || mountBlocked(h, x, fwd, step, isHorse, len) || h.moves.waterDepth(ahead) > 0.9 || (h.world.heightAt(ahead, false) === null && h.floorAt(ahead, x.pos.y + 0.5) === null);
+      const blocked = h.wallAhead(x.pos.clone().addScaledVector(fwd, len * 0.5), fwd, len * 0.5 + step + 0.3) || h.bumpInto(ahead) || mountBlocked(h, x, fwd, step, isHorse, len) || this.headHits(h, x, fwd, step, isHorse) || h.moves.waterDepth(ahead) > 0.9 || (h.world.heightAt(ahead, false) === null && h.floorAt(ahead, x.pos.y + 0.5) === null);
       if (blocked) { x.speed = 0; this.gait = 0; s.blocked = typeof blocked === 'string' ? blocked : 'wall'; }
       else x.pos.addScaledVector(fwd, step);
     }
