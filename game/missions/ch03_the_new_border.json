@@ -77,7 +77,12 @@
     "hurt_household": { "key": "m.ch03_the_new_border.tip.hurt_household", "en": "Strike only the attackers.", "hi": "केवल हमलावरों पर वार करें।" },
     "died": { "key": "m.ch03_the_new_border.tip.died", "en": "Block first, then strike.", "hi": "पहले रोकें, फिर वार करें।" },
     "carts_left": { "key": "m.ch03_the_new_border.tip.carts_left", "en": "Stay with the carts.", "hi": "गाड़ियों के साथ रहें।" },
-    "kripi_hurt": { "key": "m.ch03_the_new_border.tip.kripi_hurt", "en": "Stand between Kripi and the attackers.", "hi": "कृपी और हमलावरों के बीच खड़े रहें।" }
+    "kripi_hurt": { "key": "m.ch03_the_new_border.tip.kripi_hurt", "en": "Stand between Kripi and the attackers.", "hi": "कृपी और हमलावरों के बीच खड़े रहें।" },
+    "kripi_hurt_grove": {
+      "key": "m.ch03_the_new_border.tip.kripi_hurt_grove",
+      "en": "Stand between the raiders and her cart.",
+      "hi": "हमलावरों और उनकी गाड़ी के बीच खड़े रहो।"
+    }
   },
   "replay": { "allowed": true},
   "start_stage": "briefing",
@@ -386,6 +391,50 @@
         {
           "do": "stop_timer",
           "timer": "ambush_fast"
+        }
+      ],
+      "next": "grove_second"
+    },
+    {
+      "id": "grove_second",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "grove_1", "npc": "npc_x_raider_spear", "model": "panchala_loyalist", "location": "loc_ahi_road_grove" },
+        { "do": "spawn_npc", "id": "grove_2", "npc": "npc_x_raider_sling", "model": "panchala_loyalist", "location": "loc_ahi_road_grove" },
+        { "do": "set_npc_task", "id": "grove_1", "task": "fight_player" },
+        { "do": "set_npc_task", "id": "grove_2", "task": "fight_player" },
+        { "do": "play_dialogue", "conversation": "c_grove" },
+        { "do": "spawn_prop", "id": "obj_raider_seal", "model": "clay_seal", "location": "loc_ahi_road_grove" }
+      ],
+      "objectives": [
+        {
+          "id": "stop_raiders",
+          "type": "defeat",
+          "hud": { "key": "m.ch03n.o.raiders", "en": "Two more go for Kripi's cart! Stop them", "hi": "दो और कृपी की गाड़ी की ओर! रोको" },
+          "target": "obj_grove",
+          "count": 2
+        },
+        {
+          "id": "keep_kripi",
+          "type": "defend",
+          "hud": { "key": "m.ch03n.o.kripi", "en": "Keep Kripi safe", "hi": "कृपी को सुरक्षित रखो" },
+          "target": "kripi",
+          "params": { "until_objective": "stop_raiders" }
+        },
+        {
+          "id": "find_token",
+          "type": "collect",
+          "hud": { "key": "m.ch03n.o.token", "en": "Optional: search the raiders for a sign", "hi": "वैकल्पिक: हमलावरों की तलाशी लो" },
+          "target": "obj_raider_seal",
+          "count": 1,
+          "optional": true
+        }
+      ],
+      "fail": [
+        {
+          "id": "kripi_hurt_grove",
+          "when": { "type": "any", "of": [ { "type": "npc_hurt_by_player", "npc": "npc_kripi" }, { "type": "npc_dead", "npc": "npc_kripi" } ] },
+          "reason": { "key": "m.ch03n.f.kripi2", "en": "The teacher's wife was hurt on your watch.", "hi": "तुम्हारे पहरे में गुरु-पत्नी को चोट लगी।" }
         }
       ],
       "next": "to_city"
@@ -767,6 +816,22 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_grove",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_ashvatthama",
+          "mood": "angry",
+          "text": { "key": "d.ch03n.grove.1", "en": "Two more! They go for my mother's cart!", "hi": "दो और! वे मेरी माँ की गाड़ी की ओर हैं!" }
+        },
+        {
+          "speaker": "npc_o_bhadra",
+          "mood": "stern",
+          "text": { "key": "d.ch03n.grove.2", "en": "Someone told them our road. Find out who.", "hi": "किसी ने इन्हें हमारा रास्ता बताया। पता करो।" }
+        }
+      ]
     }
   ],
   "medals": [
@@ -804,6 +869,11 @@
           }
         ]
       }
+    },
+    {
+      "id": "the_seal",
+      "text": { "key": "m.ch03n.medal.seal", "en": "Find the sign on the raiders", "hi": "हमलावरों का चिह्न ढूँढो" },
+      "check": { "type": "objective_done", "objective": "find_token" }
     }
   ],
   "rewards": {

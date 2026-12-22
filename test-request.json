@@ -1,0 +1,106 @@
+{
+ "preview_run": "51016396781",
+ "tests": [
+  {
+   "name": "missions_c-data",
+   "file": "test_missions_c.mjs",
+   "env": {
+    "MC_ONLY": "data"
+   }
+  },
+  {
+   "name": "missions_c-desktop",
+   "file": "test_missions_c.mjs",
+   "env": {
+    "MC_ONLY": "desktop"
+   }
+  },
+  {
+   "name": "missions_c-phone",
+   "file": "test_missions_c.mjs",
+   "env": {
+    "MC_ONLY": "phone"
+   }
+  },
+  {
+   "name": "campaign",
+   "file": "test_campaign.mjs",
+   "env": {}
+  },
+  {
+   "name": "mission",
+   "file": "test_mission.mjs",
+   "env": {}
+  },
+  {
+   "name": "controls-phone",
+   "file": "test_controls.mjs",
+   "env": {
+    "CONTROLS_ONLY": "phone"
+   }
+  },
+  {
+   "name": "controls-desktop",
+   "file": "test_controls.mjs",
+   "env": {
+    "CONTROLS_ONLY": "desktop"
+   }
+  },
+  {
+   "name": "all_missions-ch13_the_mother_at_the_",
+   "file": "test_all_missions.mjs",
+   "env": {
+    "MISSIONS": "ch13_the_mother_at_the_river,ch14_the_first_morning_k,ch14_the_news_at_night,ch15_the_elephant_screen_k,ch16_shalya_takes_the_reins,ch16_water_for_the_womens_tents,ch17_the_women_on_the_field,ch18_the_son_at_manipura",
+    "MISSION_TIME_S": "480"
+   }
+  },
+  {
+   "name": "all_missions-ch13_kuntis_message-ch1",
+   "file": "test_all_missions.mjs",
+   "env": {
+    "MISSIONS": "ch13_kuntis_message,ch13_the_plot_in_the_hall,ch14_the_first_morning_p,ch15_a_draught_for_the_king,ch15_the_elephant_screen_p,ch16_the_arrow_carrier_k,ch17_fuel_for_the_pyres,ch17_water_for_karna,ch18_the_song_for_karna",
+    "MISSION_TIME_S": "480"
+   }
+  },
+  {
+   "name": "all_missions-ch13_sanjayas_embassy_k",
+   "file": "test_all_missions.mjs",
+   "env": {
+    "MISSIONS": "ch13_sanjayas_embassy_k,ch13_the_two_guests_at_dwaraka,ch14_the_grandsires_secret_k,ch15_ashvatthama_is_dead_k,ch15_the_horse_lines_at_night,ch16_the_arrow_carrier_p,ch17_the_blind_kings_road_k,ch18_a_month_by_the_ganga,ch18_the_turning_of_the_sun",
+    "MISSION_TIME_S": "480"
+   }
+  },
+  {
+   "name": "all_missions-ch13_sanjayas_embassy_p",
+   "file": "test_all_missions.mjs",
+   "env": {
+    "MISSIONS": "ch13_sanjayas_embassy_p,ch13_the_wedding_at_upaplavya,ch14_the_grandsires_secret_p,ch15_ashvatthama_is_dead_p,ch15_the_needles_eye,ch16_the_road_of_the_women,ch17_the_guest_by_night,ch18_the_caravan_from_dwaraka,ch18_the_white_horse",
+    "MISSION_TIME_S": "480"
+   }
+  },
+  {
+   "name": "all_missions-ch13_the_camp_ditches_k",
+   "file": "test_all_missions.mjs",
+   "env": {
+    "MISSIONS": "ch13_the_camp_ditches_k,ch14_linen_for_the_field,ch14_the_healers_for_the_grandsire,ch15_karna_takes_the_field,ch15_the_night_of_torches,ch16_the_search_at_the_lake_k,ch17_the_jewel_p,ch18_the_forest_fire",
+    "MISSION_TIME_S": "480"
+   }
+  },
+  {
+   "name": "all_missions-ch13_the_camp_ditches_p",
+   "file": "test_all_missions.mjs",
+   "env": {
+    "MISSIONS": "ch13_the_camp_ditches_p,ch14_the_eighth_day_k,ch14_the_idle_chariot,ch15_outside_the_wheel_k,ch15_word_for_the_house_of_vidura,ch16_the_search_at_the_lake_p,ch17_the_last_chariot,ch18_the_old_kings_gifts",
+    "MISSION_TIME_S": "480"
+   }
+  },
+  {
+   "name": "all_missions-ch13_the_envoys_road_k-",
+   "file": "test_all_missions.mjs",
+   "env": {
+    "MISSIONS": "ch13_the_envoys_road_k,ch14_the_eighth_day_p,ch14_the_kalinga_day,ch15_outside_the_wheel_p,ch16_kripas_counsel,ch16_the_sunken_wheel,ch17_the_owl_and_the_crows,ch18_the_old_kings_vow",
+    "MISSION_TIME_S": "480"
+   }
+  }
+ ]
+}

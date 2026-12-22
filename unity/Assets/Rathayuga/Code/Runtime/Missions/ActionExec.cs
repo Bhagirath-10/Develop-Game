@@ -27,6 +27,7 @@ namespace Rathayuga.Missions
             Add("spawn_prop", (a, ctx) => { Spawn(a, ctx); return ActionHandle.Done; }, "id", "model");
             Add("despawn", Despawn, "id");
             Add("set_npc_task", SetNpcTask, "id", "task");
+            PerformAction.Register(this);                        // scene direction (PerformAction.cs)
 
             // --- flags, counters, timers
             Add("set_flag", (a, ctx) => { ctx.SetFlag(Str(a, "flag"), a["value"] ?? true); return ActionHandle.Done; }, "flag");
