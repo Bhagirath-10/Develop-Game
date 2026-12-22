@@ -52,6 +52,8 @@ export class GreenPlace {
     this.sig = '';
   }
   // cells still to come round a point
+  // the small cells within r m of him that wait for their ground
+  holes(r) { const Y = this.layers[0]; let n = 0; for (const c of Y.cells) if (Math.hypot(c.i - Y.ci, c.j - Y.cj) * Y.size < r && !c.ok) n++; return n; }
   left() { let n = 0; if (this.layers.some((Y) => Y.R && Number.isNaN(Y.ci))) return -1; for (const Y of this.layers) for (let k = 0; k < Y.ring.length; k += 2) { const i = Y.ci + Y.ring[k], j = Y.cj + Y.ring[k + 1], c = Y.cell(i, j); if (c.i !== i || c.j !== j || !c.seen) n++; } return n; }
 
   // fills missing cells round x, z (absolute metres, x east, z south), the nearest first, for at most `ms`; how many
@@ -153,6 +155,7 @@ export class GreenPlace {
     for (const it of c.spot) { const x = it.ax * 1000, z = -it.ay * 1000; if (Math.abs(x - mx) < 45 && Math.abs(z - mz) < 45 && this.spN < 24) { this.sp[this.spN * 2] = x; this.sp[this.spN++ * 2 + 1] = z; } }
     for (const it of c.sett) if (it.s) { const s = it.s, r = s.size * 500 + 115 + size; if (Math.abs(s.x * 1000 - mx) > r || Math.abs(s.y * 1000 + mz) > r || (s.kind === 'war_camp' && this.land.o.chapter && this.land.o.chapter() < 13)) continue; this.places.push(s);
       // its houses, walls and pens at this cell
+      if (this.land.towns.builtSquare(s.x, s.y)) continue;          // (a built tile has the place itself: its own map says where)
       const ox = s.x * 1000, oz = -s.y * 1000, h = size * 0.71 + 2; for (const b of this.land.towns.lay(s).solids) { const w = b.ring || b.hw + b.hd; if (Math.abs(ox + b.x - mx) > w + h || Math.abs(oz - b.y - mz) > w + h || this.boxN >= 64) continue; const q = this.boxN++ * 6, B = this.box; B[q] = ox + b.x; B[q + 1] = oz - b.y; B[q + 2] = b.ring ? 0 : Math.cos(b.rot); B[q + 3] = b.ring ? 0 : Math.sin(b.rot); B[q + 4] = b.ring ? b.ring + 0.8 : b.hw + 1.1; B[q + 5] = b.ring ? -1 : b.hd + 1.1; } }
   }
   // metres from the edge of the nearest road (under 3 m looked at; 9: none)
@@ -234,21 +237,21 @@ export class GreenPlace {
       } else if (dune > 0.4) {                    // the desert: tussocks of sewan
         this.tint(0.46 + 0.1 * r2, 0.36 + 0.07 * r2, 0.17, 0.2); this.put(T_, x, z, y, (0.6 + 0.45 * r3) * (r1 < 0.7 ? 1 : 0.6), r1 < 0.7 ? 0.32 + 0.26 * r2 : 0.2, r1 < 0.7 ? K.SEWAN : K.DRY, fade, this.r, this.gg, this.b);
       } else if (wood > 0.45 && (this.shade > 0.1 || r1 < wood * 0.55)) {          // the forest's floor
-        if (r2 < 0.34) this.tint(0.13, 0.19, 0.05, 0.12), this.put(T_, x, z, y, 0.62 * s, 0.34 * s, K.FERN, fade, this.r, this.gg, this.b);
-        else if (r2 < 0.6) this.tint(0.14 + 0.05 * r3, 0.2 + 0.05 * r3, 0.06, 0.12), this.put(T_, x, z, y, 0.5 * s, 0.36 * s, K.BROAD, fade, this.r, this.gg, this.b);
+        if (r2 < 0.34) this.tint(0.17, 0.25, 0.065, 0.18), this.put(T_, x, z, y, 0.62 * s, 0.34 * s, K.FERN, fade, this.r, this.gg, this.b);
+        else if (r2 < 0.6) this.tint(0.17 + 0.06 * r3, 0.24 + 0.06 * r3, 0.07, 0.15), this.put(T_, x, z, y, 0.5 * s, 0.36 * s, K.BROAD, fade, this.r, this.gg, this.b);
         else this.tint(0.24 + 0.1 * r3, 0.25 + 0.05 * r3, 0.09, 0.2), this.put(T_, x, z, y, 0.46 * s, 0.34 * s, K.KUSHA, fade, this.r, this.gg, this.b);
       } else if (r1 < grazed) {                  // cropped short by the herds, with a few flowers they leave
-        if (r2 > 0.955) this.tint(1, 1, 1, 0), this.put(T_, x, z, y, 0.3 * s, 0.26 * s, r3 < 0.5 ? K.YELLOW : K.WHITE, fade, this.r, this.gg, this.b);
-        else this.grass(lush + 0.18, r2, 0.3), this.put(T_, x, z, y, 0.62 * s, (0.1 + 0.09 * r3) * (0.8 + 0.6 * patch), K.TURF, fade, this.r, this.gg, this.b);
+        if (r2 > (n2 > 0.58 ? 0.86 : 0.985)) this.tint(1, 1, 1, 0), this.put(T_, x, z, y, 0.3 * s, 0.26 * s, r3 < 0.5 ? K.YELLOW : K.WHITE, fade, this.r, this.gg, this.b);
+        else this.grass(lush + 0.18, r2, 0.5), this.put(T_, x, z, y, 0.42 * s, (0.13 + 0.1 * r3) * (0.8 + 0.6 * patch), K.TURF, fade, this.r, this.gg, this.b);
       } else {
         const tall = smooth(0.5, 0.72, patch) * (1 - smooth(0.42, 0.56, big)), t = r2 * 0.6 + n2 * 0.4;
         if (!low && r3 < tall * 0.7) {
           if (lush > 0.55 && r1 > 0.2) this.grass(lush, r2, 0.15), this.put(T_, x, z, y, 0.66 * s, (0.6 + 0.55 * tall * lush) * (0.75 + 0.5 * r2), K.TALLGREEN, fade, this.r, this.gg, this.b);
           else this.tint(0.47 + 0.08 * r2, 0.38 + 0.06 * r2, 0.18, 0.18), this.put(T_, x, z, y, 0.6 * s, (0.6 + 0.3 * tall) * (0.8 + 0.4 * r1), K.STRAW, fade, this.r, this.gg, this.b);
-        } else if (r1 > 0.962 && lush > 0.25) this.tint(1, 1, 1, 0), this.put(T_, x, z, y, 0.36 * s, 0.4 * s, n1 < 0.5 ? K.YELLOW : K.WHITE, fade, this.r, this.gg, this.b);
+        } else if (r1 > (n2 > 0.56 ? 0.925 : 0.985) && lush > 0.25) this.tint(1, 1, 1, 0), this.put(T_, x, z, y, 0.36 * s, 0.4 * s, n1 < 0.5 ? K.YELLOW : K.WHITE, fade, this.r, this.gg, this.b);
         else if (r1 > 0.9) this.grass(lush + 0.25, r2, 0.1), this.put(T_, x, z, y, 0.42 * s, 0.26 * s, K.BROAD, fade, this.r, this.gg, this.b);
         else if (t > 0.18 + lush * 0.75) this.grass(lush - 0.25, r2, 0.22), this.put(T_, x, z, y, 0.6 * s, (0.26 + 0.2 * patch) * (0.8 + 0.5 * r3), K.DRY, fade, this.r, this.gg, this.b);
-        else this.grass(lush, r2, 0.22), this.put(T_, x, z, y, 0.56 * s, (0.24 + 0.22 * patch) * (0.8 + 0.5 * r3), t < 0.2 ? K.TURF : K.KUSHA, fade, this.r, this.gg, this.b);
+        else this.grass(lush, r2, 0.22), this.put(T_, x, z, y, 0.48 * s, (0.25 + 0.22 * patch) * (0.8 + 0.5 * r3), t < 0.2 ? K.TURF : K.KUSHA, fade, this.r, this.gg, this.b);
       }
     }
     // lying flat: leaves under the trees, a mat of durva on cropped ground, lotus where water stands still
@@ -258,7 +261,7 @@ export class GreenPlace {
       if (up < -0.12) { if (e[STILL] > 0.6 && up > -2.6 && vnoise(x / 11, z / 11, 221) > 0.5 && r0 < 0.75) { this.tint(1, 1, 1, 0); const s = 0.9 + 0.8 * r1; this.put(F_, x, z, WATER_Y + 0.012, s, 0, K.LOTUS, R * 0.95, 0.75 + 0.25 * r2, 0.85, 0.75); if (r1 < 0.3) this.put(T_, x, z, WATER_Y - 0.05, 0.42, 0.42, K.FLOWER, R * 0.8, 1, 1, 1); } continue; }
       if (up < 0.4 || !G.col) continue; const f = this.field(x, z, e, 0.7); if (r0 > f) continue;
       const wood = smooth(0.3, 0.7, e[FOREST]), leafy = Math.max(this.shade, wood * 0.42 * vnoise(x / 9, z / 9, 222));
-      if (r1 < leafy * 1.3) { const k = 0.55 + 0.45 * r2; this.put(F_, x, z, g.h, 0.8 + 0.5 * r2, 0, K.LITTER, fade, k, k * 0.95, k * 0.9); } else if (e[DUNE] < 0.2 && e[SAND] < 0.3 && r1 > 0.45 && vnoise(x / 7, z / 7, 223) > 0.42) { this.grass(e[LUSH] + 0.15, r2, 0.42); this.put(F_, x, z, g.h, 0.9 + 0.6 * r2, 0, K.DURVA, fade, this.r, this.gg, this.b); }
+      if (r1 < leafy * 1.3) { const k = 0.55 + 0.45 * r2; this.put(F_, x, z, g.h, 0.8 + 0.5 * r2, 0, K.LITTER, fade, k, k * 0.95, k * 0.9); } else if (e[DUNE] < 0.2 && e[SAND] < 0.3 && r1 > 0.45 && vnoise(x / 7, z / 7, 223) > 0.42) { this.grass(e[LUSH] + 0.3, r2, 0.62); this.put(F_, x, z, g.h, 0.9 + 0.6 * r2, 0, K.DURVA, fade, this.r, this.gg, this.b); }
     }
     for (let q = 0; q < L.stone; q++) {
       seed = this.base + Math.imul(q + 9000, 0x9e3779b1); const x = x0 + rnd() * 8, z = z0 + rnd() * 8, r0 = rnd(), r1 = rnd(), r2 = rnd(), free = this.open(G, x, z); if (!free) continue; const g = this.g, e = this.in8((x - x0) / 8, (z - z0) / 8); if (g.h < WATER_Y + 0.05 || this.field(x, z, e, 0.9) < 1) continue;
@@ -283,7 +286,7 @@ export class GreenPlace {
       if (dune > 0.3 || (lush < 0.12 && r2 < 0.55)) {          // thorn scrub: karira, ber, dry twigs
         const w = (0.95 + 0.9 * r1) * s; if (r2 < 0.42) this.tint(0.2, 0.25, 0.09, 0.1), this.put(B_, x, z, y, w * 1.25, w * 1.05, K.KARIRA, fade, this.r, this.gg, this.b); else if (r2 < 0.7) this.tint(0.22, 0.24, 0.11, 0.15), this.put(B_, x, z, y, w * 1.35, w * 0.9, K.BER, fade, this.r, this.gg, this.b); else if (r2 < 0.86) this.tint(0.34, 0.28, 0.19, 0.15), this.put(B_, x, z, y, w, w * 0.8, K.TWIGS, fade * 0.8, this.r, this.gg, this.b); else this.tint(0.48, 0.38, 0.18, 0.2), this.put(T_, x, z, y, 1.2 * s, 0.75 * s, K.SEWAN, fade * 0.8, this.r, this.gg, this.b);
       } else if (wood > 0.4) {                    // under the trees: vasa bushes, saplings
-        const w = (0.8 + 0.9 * r1) * s; if (r2 < 0.62) this.tint(0.13, 0.19, 0.06, 0.1), this.put(B_, x, z, y, w * 1.3, w, K.VASA, fade, this.r, this.gg, this.b); else if (r2 < 0.82) this.tint(0.15, 0.21, 0.06, 0.1), this.put(T_, x, z, y, 0.9 * s, 1.3 + 0.6 * r1, K.STALKS, fade * 0.8, this.r, this.gg, this.b); else this.tint(0.19, 0.22, 0.09, 0.15), this.put(B_, x, z, y, w * 1.3, w * 0.9, K.BER, fade, this.r, this.gg, this.b);
+        const w = (0.8 + 0.9 * r1) * s; if (r2 < 0.62) this.tint(0.17, 0.245, 0.075, 0.12), this.put(B_, x, z, y, w * 1.3, w, K.VASA, fade, this.r, this.gg, this.b); else if (r2 < 0.82) this.tint(0.15, 0.21, 0.06, 0.1), this.put(T_, x, z, y, 0.95 * s, 0.75 + 0.4 * r1, K.STALKS, fade * 0.8, this.r, this.gg, this.b); else this.tint(0.19, 0.22, 0.09, 0.15), this.put(B_, x, z, y, w * 1.3, w * 0.9, K.BER, fade, this.r, this.gg, this.b);
       } else {
         const w = (0.85 + 0.8 * r1) * s;
         if (r2 < 0.42) this.tint(0.2, 0.24, 0.1, 0.12), this.put(B_, x, z, y, w * 1.4, w * 0.95, K.BER, fade, this.r, this.gg, this.b);
@@ -295,15 +298,15 @@ export class GreenPlace {
     }
   }
   // the colour of a plant: its own, a part of the ground's it grows in
-  tint(r, g, b, k) { const G = this.g; this.r = r + (G.r * 1.7 - r) * k; this.gg = g + (G.g * 1.7 - g) * k; this.b = b + (G.b * 1.7 - b) * k; }
+  tint(r, g, b, k) { const G = this.g; this.r = r + (G.r * 2.1 - r) * k; this.gg = g + (G.g * 2.1 - g) * k; this.b = b + (G.b * 2.1 - b) * k; }
   // grass between straw (0) and green (1)
-  grass(l, r, k) { const t = clamp(l * 0.9 + (r - 0.5) * 0.45, 0, 1); this.tint(0.45 + (0.17 - 0.45) * t, 0.36 + (0.235 - 0.36) * t, 0.165 + (0.06 - 0.165) * t, k); }
+  grass(l, r, k) { const t = clamp(l * 0.9 + (r - 0.5) * 0.45, 0, 1); this.tint(0.45 + (0.235 - 0.45) * t, 0.36 + (0.315 - 0.36) * t, 0.165 + (0.085 - 0.165) * t, k); }
   rock(r) { const k = 0.16 + 0.16 * r; this.tint(k * 1.06, k * 0.95, k * 0.8, 0.25); }
 
   // every plant within r of a point (absolute metres): [draw, x, z, y, width, height, kind, fade]
   list(x, z, r) {
     const out = [];
-    for (const Y of this.layers) for (const c of Y.cells) { if (!c.ok || !c.total || Math.abs((c.i + 0.5) * Y.size - x) > r + Y.size || Math.abs((c.j + 0.5) * Y.size - z) > r + Y.size) continue; for (let k = 0; k < 4; k++) for (let i = 0; i < c.n[k]; i++) { const q = (c.off[k] + i) * 8, B = c.buf, px = c.i * Y.size + B[q], pz = c.j * Y.size + B[q + 2]; if (Math.hypot(px - x, pz - z) < r) out.push([k, px, pz, B[q + 1], B[q + 4], B[q + 5], B[q + 6] % 32, Math.floor(B[q + 6] / 32)]); } }
+    for (const Y of this.layers) for (const c of Y.cells) { if (!c.ok || !c.total || Math.hypot(c.i - Y.ci, c.j - Y.cj) * Y.size > Y.R + Y.size * 2 || Math.abs((c.i + 0.5) * Y.size - x) > r + Y.size || Math.abs((c.j + 0.5) * Y.size - z) > r + Y.size) continue; for (let k = 0; k < 4; k++) for (let i = 0; i < c.n[k]; i++) { const q = (c.off[k] + i) * 8, B = c.buf, px = c.i * Y.size + B[q], pz = c.j * Y.size + B[q + 2]; if (Math.hypot(px - x, pz - z) < r) out.push([k, px, pz, B[q + 1], B[q + 4], B[q + 5], B[q + 6] % 32, Math.floor(B[q + 6] / 32)]); } }
     return out;
   }
 }

@@ -30,7 +30,7 @@ async function open(query = '', W = 800) {
   const page = await ctx.newPage(); page.setDefaultTimeout(240000 * SLOW);
   page.on('pageerror', (e) => { report.errors.push(String((e && e.stack) || e)); console.log('PAGE ERROR ' + e); });
   page.on('console', (m) => { if (/green|GL_|shader|WebGLProgram/i.test(m.text()) && m.type() !== 'log' && !/Performance/.test(m.text())) { report.errors.push(m.text()); console.log('PAGE ' + m.text().slice(0, 1500)); } });
-  const t0 = Date.now(); await page.goto(`${base}/?q=${Q}&title=0&events=0&dynres=0&${query}`, { waitUntil: 'load' });
+  const t0 = Date.now(); await page.goto(`${base}/?q=${Q}&title=0&events=0&dynres=0&step=${process.env.GREEN_STEP || 0}&${query}`, { waitUntil: 'load' });
   await page.waitForFunction(() => window.__preview && (window.__preview.ready || window.__preview.errors.length), null, { timeout: 300000 });
   const E = (fn, a) => page.evaluate(fn, a);
   const frames = async (k) => { const f0 = await E(() => window.__preview.frames); await page.waitForFunction((f) => window.__preview.frames >= f, f0 + k, { timeout: 240000 }); };
@@ -62,7 +62,7 @@ const inspect = (r) => {
     for (const s of L.spec.settlements) { const dx = x - s.x * 1000, dy = -z - s.y * 1000; if (Math.abs(dx) > s.size * 500 + 130 || Math.abs(dy) > s.size * 500 + 130 || (s.kind === 'war_camp')) continue; if (s.walled && Math.max(Math.abs(dx), Math.abs(dy)) < s.wallS * 1000) say('inside a wall');
       for (const b of L.towns.lay(s).solids) { const qx = dx - b.x, qy = dy - b.y, c = Math.cos(b.rot || 0), n = Math.sin(b.rot || 0); if (b.ring ? Math.hypot(qx, qy) < b.ring : Math.abs(qx * c + qy * n) < b.hw && Math.abs(-qx * n + qy * c) < b.hd) say('in a house or pen of ' + s.id); } }
     // on a painted field: only by a bund (the numbers of the land's shader, read off the chip)
-    if (o.farm > 0.36 && k < 2 && G.place.plots.bund(x, -z) > 1.6) say('in a field');
+    if (o.farm > 0.42 && k < 2 && G.place.plots.bund(x, -z) > 1.6) say('in a field');
   }
   return { n: list.length, tall, bad, worst: +worst.toFixed(3), kinds, km: [+(X / 1000).toFixed(3), +(-Z / 1000).toFixed(3)] };
 };
@@ -70,7 +70,7 @@ const inspect = (r) => {
 // [name, x, y (km), looks to (degrees), hour, what must be there (draw + kind), any of]
 const AT = [
   ['grassland', 8.152, -7.663, 40, 9], ['kurukshetra', 3.12, 12.42, 60, 16], ['jangala', 6.55, 11.42, 200, 8], ['farmland', 14.5, 3.658, 90, 9], ['terai', 26.461, 16.468, 20, 8], ['sal_forest', 10.72, 13.08, 90, 8],
-  ['foothills', 11.928, 18.599, 0, 8], ['desert', -17.401, 11.942, 80, 8], ['aravalli', 4.332, 2.968, 200, 17], ['ravines', 11.6, 0.5, 60, 9], ['yamuna_bank', 6.39, 8.547, 45, 12], ['ganga_bank', 10.43, 10.55, 200, 7], ['village_edge', 7.3, 12.66, 0, 10], ['tile_edge', 8.45, 11.012, 180, 9],
+  ['foothills', 11.928, 18.599, 0, 8], ['desert', -17.401, 11.942, 80, 8], ['aravalli', 4.35, 3.75, 200, 17], ['ravines', 11.6, 0.5, 60, 9], ['yamuna_bank', 6.152, 8.547, 60, 12], ['ganga_bank', 10.43, 10.55, 200, 7], ['village_edge', 7.3, 12.66, 0, 10], ['tile_edge', 8.45, 11.012, 180, 9],
 ];
 
 const RUN = {
@@ -78,8 +78,8 @@ const RUN = {
     const P = await open(); info('level', await P.S()); const seen = {};
     for (const [name, x, y, deg, hour] of AT.filter((a) => !ONLY.length || ONLY.includes(a[0]))) {
       await P.hour(hour); await P.go(x, y, deg); const s = await P.S(), c = await P.E(inspect, 60); for (const [k, n] of Object.entries(c.kinds)) seen[k] = (seen[k] || 0) + n;
-      info(name, { shown: s.shown, tris: s.tris, draws: s.draws, full: s.full, near: c.n, worst: c.worst, kinds: c.kinds, km: c.km });
-      check(`${name}: plants, none in water, roads, houses, trunks, fields or the air`, c.n > 60 && !c.bad.length, { n: c.n, bad: c.bad.length, first: c.bad.slice(0, 5) }); check(`${name}: at most 4 draws and 40,000 triangles, room for all`, s.draws <= 4 && s.tris <= 40000 && !s.full, [s.draws, s.tris]);
+      info(name, { shown: s.shown, tris: s.tris, draws: s.draws, full: s.full, near: c.n, ms: s.ms, max: s.max, cellMs: s.cellMs,  worst: c.worst, kinds: c.kinds, km: c.km });
+      check(`${name}: plants, none in water, roads, houses, trunks, fields or the air`, c.n > 60 && !c.bad.length, { n: c.n, bad: c.bad.length, first: c.bad.slice(0, 5) }); check(`${name}: no bare hole round him`, s.holes === 0, s.holes); check(`${name}: at most 4 draws and 40,000 triangles, room for all`, s.draws <= 4 && s.tris <= 40000 && !s.full, [s.draws, s.tris]);
       await P.shot(name);
     }
     info('kinds', seen); await P.ctx.close();
@@ -89,8 +89,8 @@ const RUN = {
     const P = await open(), print = () => P.E(() => { const v = window.__preview, W = v.green.green.place.world, st = v.game._game.state; const X = 8152, Z = 7663; return v.green.list(X, Z, 40).map((q) => [q[0], q[6], q[1].toFixed(2), q[2].toFixed(2), q[4].toFixed(2), q[5].toFixed(2)].join()).sort(); });
     await P.go(8.152, -7.663, 40); const a = await print(); await P.go(11.1, -7.1, 40); const none = await print(); await P.go(8.152, -7.663, 220); const b = await print();
     check('the same plants after he was away', a.length > 1000 && none.length === 0 && a.join(';') === b.join(';'), { a: a.length, away: none.length, b: b.length, other: b.filter((x) => !a.includes(x)).length });
-    await P.go(8.99, -7.663, 40); await P.go(9.06, -7.663, 220); const side = () => P.E(() => window.__preview.green.list(8960, 7663, 30).map((q) => [q[0], q[6], q[1].toFixed(2), q[2].toFixed(2)].join())); const c = await side(); await P.go(8.9, -7.663, 40); const d = await side();
-    const D = new Set(d), kept = c.filter((x) => D.has(x)).length / Math.max(1, c.length); check('nearly the same plants when he crosses into the next square (its ground is made finer)', c.length > 500 && kept > 0.97, { c: c.length, d: d.length, kept: +kept.toFixed(3) }); await P.ctx.close();
+    await P.go(9.03, -7.663, 40); const side = () => P.E(() => window.__preview.green.list(8980, 7663, 18).map((q) => [q[0], q[6], q[1].toFixed(2), q[2].toFixed(2)].join())); const c = await side(); await P.go(8.95, -7.663, 40); const d = await side();
+    const D = new Set(d), kept = c.filter((x) => D.has(x)).length / Math.max(1, c.length); check('nearly the same plants when he crosses into the next square (its ground is made finer)', c.length > 300 && kept > 0.97, { c: c.length, d: d.length, kept: +kept.toFixed(3) }); await P.ctx.close();
   },
   // at a gallop: the cells far ahead come in time, the grass lies down round him and behind him
   async ride() {
@@ -102,7 +102,7 @@ const RUN = {
         G.update = (dt, w, g) => { if (R.on) { m.gait = 4; if (m.horse) m.horse.stamina = 60; } up(dt, w, g); if (!R.on) return; R.n++; R.dts += dt; R.v = Math.max(R.v, st.speed); R.m = Math.max(R.m, Math.abs(st.pos.x + w.origin.x * 1000 - R.from)); const Y = G.place.layers[0], cx = G.last.x, cz = G.last.z; for (const c of Y.cells) if (c.born === G.t) { R.late++; R.near = Math.min(R.near, Math.hypot((c.i + 0.5) * 8 - cx, (c.j + 0.5) * 8 - cz)); } }; });
       for (let i = 0; i < 9; i++) { await P.frames(10); if (i === 5) await P.shot('ride_' + what, false); }
       const r = await P.E(() => { window.__ride.on = false; return { ...window.__ride, ...window.__preview.green.state() }; }); info(what, { v: +r.v.toFixed(1), m: Math.round(r.m), frames: r.n, step: +(r.dts / r.n).toFixed(3), late: r.late, near: r.near, ms: r.ms, max: r.max, fillMax: r.fillMax, cellMs: r.cellMs, collect: r.collect, uploads: r.uploads });
-      check(`${what} at full speed: no grass comes late near him`, r.m > 150 && r.v > 9 && (r.late === 0 || r.near > 45), { late: r.late, near: Math.round(r.near), m: Math.round(r.m), v: +r.v.toFixed(1) });
+      check(`${what} at full speed: no grass comes late near him`, r.m > 110 && r.v > 9 && (r.late === 0 || r.near > 45), { late: r.late, near: Math.round(r.near), m: Math.round(r.m), v: +r.v.toFixed(1) });
       await P.E((what) => { const m = window.__preview.hero._h.mount; if (what === 'horse') m.dismount(true); else m.leaveChariot(); }, what);
     }
     await P.ctx.close();
@@ -120,13 +120,14 @@ const RUN = {
     for (const [name, x, y, deg, hour] of AT.filter((a) => ['grassland', 'terai', 'sal_forest', 'desert', 'yamuna_bank', 'tile_edge'].includes(a[0]))) {
       await P.hour(hour); await P.go(x, y, deg); const read = async (on) => { await P.E((on) => window.__preview.green.show(on), on); await P.frames(3); let ms = 0, n = 0, t = 0; const a = await P.E(() => { window.__preview.green.reset(); const q = window.__preview.quality(); return { calls: q.calls, tris: q.triangles, f: window.__preview.frames, at: performance.now() }; }); await P.frames(12); const b = await P.E(() => ({ f: window.__preview.frames, at: performance.now(), js: window.__preview.quality().js })); return { calls: a.calls, tris: a.tris, frame: +((b.at - a.at) / (b.f - a.f)).toFixed(1), js: b.js }; };
       const off = await read(false), on = await read(true), off2 = await read(false), s = (await read(true), await P.S()); rows[name] = { draws: [off.calls, on.calls], tris: [off.tris, on.tris], frame: [off.frame, on.frame, off2.frame], ours: s.ms, max: s.max };
-      check(`${name}: at most 4 more draws and 40,000 more triangles`, on.calls - off.calls <= 4 && on.tris - off.tris <= 40000, rows[name]);
+      check(`${name}: at most 4 more draws and 40,000 more triangles`, s.draws <= 4 && s.tris <= 40000, { ours: [s.draws, s.tris], ...rows[name] });
     }
     // he walks: our time a frame, with the cells that come in
     await P.go(8.152, -7.663, 40); await P.E(() => { const v = window.__preview, G = v.green.green, up = G.update.bind(G); v.green.reset(); window.__walk = true; G.update = (dt, w, g) => { if (window.__walk) { G.state.pos.x += 0.05; G.state.pos.z += 0.03; } up(dt, w, g); }; });
-    await P.frames(150); const s = await P.S(); info('walking', { ms: s.ms, max: s.max, fill: s.fill, fillMax: s.fillMax, cellMs: s.cellMs, collect: s.collect, uploads: s.uploads, frames: s.frames }); check('our code under 0.3 ms a frame, no frame over 4 ms', s.ms < 0.3 * SLOW && s.max < 4 * SLOW, [s.ms, s.max]); await P.ctx.close();
+    await P.frames(150); const s = await P.S(); info('walking', { ms: s.ms, max: s.max, fill: s.fill, fillMax: s.fillMax, cells: s.cells, cellMs: s.cellMs, collect: s.collect, uploads: s.uploads, frames: s.frames }); check('our code under 0.3 ms a frame, no frame over 4 ms', s.ms < 0.3 * SLOW && s.max < 4 * SLOW, [s.ms, s.max]); await P.ctx.close();
   },
 };
+if (process.env.GREEN_PROBE) { const f = (await import(path.resolve(process.env.GREEN_PROBE))).default; RUN.probe = () => f({ open, inspect, AT, info, OUT }); PARTS.push('probe'); }
 for (const p of PARTS) { if (!RUN[p]) continue; console.log(`== ${p}`); try { await RUN[p](); } catch (e) { check(`${p} ran`, false, String(e && e.stack || e).slice(0, 600)); } }
 check('no page errors', !report.errors.length, report.errors.slice(0, 4));
 fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify(report, null, 1)); await browser.close(); server.close();

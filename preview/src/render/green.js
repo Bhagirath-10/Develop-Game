@@ -21,11 +21,11 @@ import { GreenPlace, F_IN } from './green_place.js';
 // how much, by the tier (quality.js): r: reach of the grass (m), n: tufts tried in an 8 m cell, big: reach of bushes and
 // rocks (m), m: how many of them tried in a 25 m cell, flat: how many lying things, ms: our time a frame while filling
 const LEVELS = {
-  phone: { r: 72, n: 190, big: 165, m: 30, flat: 26, stone: 7, ms: 0.9 },
-  low1: { r: 46, n: 130, big: 115, m: 22, flat: 14, stone: 4, ms: 0.7 },        // balanced, weak phones
+  phone: { r: 68, n: 140, big: 160, m: 25, flat: 22, stone: 6, ms: 0.9 },
+  low1: { r: 46, n: 120, big: 115, m: 21, flat: 14, stone: 4, ms: 0.7 },        // balanced, weak phones
   battery: { r: 38, n: 100, big: 95, m: 18, flat: 8, stone: 3, ms: 0.6 },
   lite: { r: 0, n: 0, big: 80, m: 14, flat: 0, stone: 0, ms: 0.5 },               // 3 GB phones: no grass (as in the towns)
-  low: { r: 64, n: 170, big: 150, m: 28, flat: 20, stone: 6, ms: 1.5 },
+  low: { r: 64, n: 160, big: 150, m: 27, flat: 20, stone: 6, ms: 1.5 },
   medium: { r: 96, n: 250, big: 230, m: 36, flat: 30, stone: 8, ms: 1.6 },
   high: { r: 120, n: 330, big: 300, m: 42, flat: 34, stone: 9, ms: 1.8 },
 };
@@ -163,7 +163,7 @@ export class Green {
     const D = Object.entries(defs).map(([k, v]) => `#define ${k} ${v}`).join('\n');
     m.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, this.u);
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\n${D}\n${HEAD}\n${body}\n  gNrm = normalize(n + vec3(-slope.x, 0.0, -slope.y));\n  vTint = tint * ${name === 'tuft' ? 'mix(0.5, 1.12, p.y)' : name === 'bush' ? 'mix(0.55, 1.1, p.y)' : '1.0'};\n}`)
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\n${D}\n${HEAD}\n${body}\n  gNrm = normalize(n + vec3(-slope.x, ${name === 'bush' ? '0.7' : '0.0'}, -slope.y));\n  vTint = tint * ${name === 'tuft' ? 'mix(0.5, 1.12, p.y)' : name === 'bush' ? 'mix(0.55, 1.1, p.y)' : '1.0'};\n}`)
         .replace('#include <uv_vertex>', 'gPlace(position, normal);\n#include <uv_vertex>\n' + UV)
         .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = gNrm;')
         .replace('#include <begin_vertex>', 'vec3 transformed = gA.xyz + gPos;');
@@ -171,7 +171,12 @@ export class Green {
       if (map) {
         // thin blades keep their mass far off (the small steps of the picture blur them away), both sides lit as the ground
         f = f.replace('#include <alphatest_fragment>', `{ vec2 tx = vMapUv * vec2(1024.0, 512.0); vec2 dx = dFdx(tx), dy = dFdy(tx); float lod = max(0.0, 0.5 * log2(max(dot(dx, dx), dot(dy, dy)))); diffuseColor.a *= 1.0 + lod * 0.34; }\n#include <alphatest_fragment>`)
-          .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n  normal = normalize( vNormal );');
+          .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n  normal = normalize( vNormal );')
+          // leaves let some of the sun through: against the light they glow a little, they are not black
+          .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+#if NUM_DIR_LIGHTS > 0
+  reflectedLight.directDiffuse += BRDF_Lambert( material.diffuseColor ) * directionalLights[ 0 ].color * ( ${name === 'flat' ? '0.0' : '0.3'} * ( 1.0 - saturate( dot( normal, directionalLights[ 0 ].direction ) ) ) );
+#endif`);
       }
       sh.fragmentShader = f;
     };
@@ -277,7 +282,7 @@ export class Green {
     return {
       green: this,
       state: () => { const S = this.stats; let tris = 0, draws = 0; this.shown.forEach((n, k) => { tris += n * this.tris[k]; if (n) draws++; });
-        return { level: this.level, shown: Object.fromEntries(NAMES.map((n, k) => [n, this.shown[k]])), draws, tris, caps: this.caps, full: !!this.full, frames: S.n, ms: +(S.ms / Math.max(1, S.n)).toFixed(3), max: +S.max.toFixed(2), fill: +(S.fill / Math.max(1, S.n)).toFixed(3), fillMax: +S.fillMax.toFixed(2), collect: +(S.up / Math.max(1, S.uploads)).toFixed(3), uploads: S.uploads, cells: S.cells, cellMs: +(S.fill / Math.max(1, S.cells)).toFixed(3), left: this.place ? this.place.left(this.last.x, this.last.z) : -1, plots: this.place ? this.place.plots.why : '' }; },
+        return { level: this.level, shown: Object.fromEntries(NAMES.map((n, k) => [n, this.shown[k]])), draws, tris, caps: this.caps, full: !!this.full, frames: S.n, ms: +(S.ms / Math.max(1, S.n)).toFixed(3), max: +S.max.toFixed(2), fill: +(S.fill / Math.max(1, S.n)).toFixed(3), fillMax: +S.fillMax.toFixed(2), collect: +(S.up / Math.max(1, S.uploads)).toFixed(3), uploads: S.uploads, cells: S.cells, cellMs: +(S.fill / Math.max(1, S.cells)).toFixed(3), left: this.place ? this.place.left(this.last.x, this.last.z) : -1, holes: this.place && this.place.layers[0].R ? this.place.holes(48) : 0, plots: this.place ? this.place.plots.why : '' }; },
       reset: () => { Object.assign(this.stats, { n: 0, ms: 0, max: 0, fill: 0, fillMax: 0, cells: 0, uploads: 0, up: 0 }); },
       show: (on) => this.show(on),
       // every plant within r m of a point (absolute metres): [draw, x, z, y, width, height, kind]
