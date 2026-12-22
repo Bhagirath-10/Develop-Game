@@ -6,12 +6,12 @@ Checked on 22 December 2026 against `dev` (3491cc3), the branches ui8/* and ui9/
 
 | status | meaning | count |
 |---|---|---|
-| present | the fault is in our code now; the "where" column shows it | 35 |
-| at risk | the code allows it, in a case we have not seen happen | 27 |
+| present | the fault is in our code now; the "where" column shows it | 36 |
+| at risk | the code allows it, in a case we have not seen happen | 29 |
 | fixed now | was present; fixed on `ui10/research`, with a check | 13 |
-| safe | the code rules it out, for the reason given | 38 |
-| does not apply | our game has no such system | 2 |
-| all | | 115 |
+| safe | the code rules it out, for the reason given | 40 |
+| does not apply | our game has no such system | 3 |
+| all | | 121 |
 
 **How sure are the sources?** Web search worked; opening pages did not: the session's network blocks every host we tried (support.rockstargames.com, gta.wiki, kotaku.com, gamesradar.com, tvtropes.org, bit-tech.net, nee.lv). So each claim rests on the search tool's extract of the page, and quotes are approximate. The letter before a source says what it is: **O** Rockstar itself (patch notes, support pages), **D** a developer of the games, **W** a fan wiki, **P** the press, **F** a player's own words. O and D confirm a fault; P and F are opinion. "Our status" and "the fix" are our own reading of our own code.
 
@@ -26,7 +26,7 @@ All open items, ranked over the whole list (1 = first). Two packages never edit 
 ### P1 · People's bodies and ways (10 items)
 
 Files: `game/game.js` (NPC part: ground, placeNpc, updateNpcs, moveToward, stepClear, followTrail, updateTags, nearestTalkable), `game/systems.js` (npcTask, keepNear, walkTo, step, damage's fall).  
-Who: ui10/solid is on A1, A2, A8 already: give it this package.
+Who: taken by ui10/solid.
 
 | rank | id | problem | status | where | the fix | size | check |
 |---|---|---|---|---|---|---|---|
@@ -39,12 +39,12 @@ Who: ui10/solid is on A1, A2, A8 already: give it this package.
 | 19 | B4 | People walk into the river and on along its bed | present | game/game.js:703 moveToward, 732 stepClear (no water test) | Stop at 0.5 m of water; the town walkers already do (townlife.js standOk). | S | lead a person across the ghat: his feet never lower than 0.5 m under the water |
 | 29 | A5 | People stand in raised floors and steps | present | game/game.js:99 ground (terrain only), 732 stepClear (rays at 0.75 m and up) | People use the bare ground height, so on a plinth or platform under 0.75 m their feet are inside it. Use the hero's floor test (main.js:592) for them. | S | walk a person over every raised floor of tile t_08_09: feet within 0.1 m of the floor under him |
 | 33 | B1 | Someone the mission needs stands still for ever | at risk | game/systems.js:613 walkTo, 632; mission robot: 208 of 208 pass | The way through walls (A6) keeps missions moving. When A6 is fixed, keep a last resort: after 15 s with no progress and out of sight, set him at his goal. | S | block a led person with a wall: arrives in under 40 s |
-| 40 | B5 | The last foe is far off and never comes | at risk | game/systems.js:203 (only over 150 m), 586 (moves only within 60 m) | A foe 60 to 150 m away just stands. After 20 s without a foe within 40 m bring the nearest one on. | S | one foe at 100 m: in a fight within 45 s |
+| 41 | B5 | The last foe is far off and never comes | at risk | game/systems.js:203 (only over 150 m), 586 (moves only within 60 m) | A foe 60 to 150 m away just stands. After 20 s without a foe within 40 m bring the nearest one on. | S | one foe at 100 m: in a fight within 45 s |
 
 ### P2 · The hero's own steps (10 items)
 
 Files: `main.js` (walker part: solidsNear to treeAt, freeSpot, placeKm), `game/player/moves.js`, `hero.js` shift.  
-Who: ui10/solid is on A3 and A11: one agent for P1 and P2, or P2 after P1.
+Who: taken by ui10/solid, with P1.
 
 | rank | id | problem | status | where | the fix | size | check |
 |---|---|---|---|---|---|---|---|
@@ -53,16 +53,16 @@ Who: ui10/solid is on A3 and A11: one agent for P1 and P2, or P2 after P1.
 | 12 | A11 | The "free spot" finder gives spots inside trees, props or people | present | main.js:503 freeSpot, 494 clearAround | It tests walls only. Used by journeys, the watch, mission spawns, saves. Test trunks, solid props and people too. | S | 1000 calls in the town: 0 results within 0.5 m of a trunk, prop or person |
 | 23 | A13 | At a low frame rate the player passes through people and trunks | present | main.js:887 (steps up to 0.25 s); game/player/moves.js:206; mountcollide.js:61 | Only the end of a step is tested: a sprint step is 1.6 m, a gallop 3 m. Cut a long step into pieces of at most 0.3 m. | S | at 4, 8, 30 and 120 frames a second, 40 runs at a trunk and a man: 0 passes; same distance walked |
 | 25 | A12 | Shoulders and corners: half the body goes into posts and corners | present | main.js:603 wallAhead (one line at two heights) | Test from both shoulders as people already do (game/game.js:736). | S | run along 50 house corners: hero never nearer than 0.22 m to a collider |
-| 39 | M5 | After a load he, or his car, stands inside something | at risk | main.js:973 placeKm (the exact spot, untested) | After a load ask the free spot within 2 m (with A11). | S | save in a spot, put a person there, load: they are apart |
-| 44 | A16 | A hole at the edge of a map piece: walls of the next tile do not count | at risk | main.js:590 solidsNear, 603 wallAhead (only the tile he stands on) | Within 3 m of a tile's edge test the neighbour too. | S | ten walls near a tile border: wallAhead from both sides gives a hit |
-| 45 | A14 | A vault or climb ends inside something | at risk | game/player/moves.js:73 obstacle, 223 runAction | The landing point is not tested for trunks, props or people. Test it; else no vault. | S | a trunk, prop and man 0.8 m behind a fence: he lands clear or does not vault |
-| 47 | K2 | Taken for swimming while he stands on a deck | at risk | game/player/moves.js:103, 126 (looks at the river bed only) | On a deck, a ferry or a moat bridge over deep water he would sink through. Compare the floor with the water. | S | stand on a floor 1 m over deep water: mode is stand, not swim |
-| 61 | I4 | Thrown far when the map's centre moves | at risk | game/player/hero.js:180 shift (a vault, a seat and a hold keep the old numbers) | Shift moves.action and acts.busy too. | S | force a shift in the middle of a vault: he lands where he should |
+| 40 | M5 | After a load he, or his car, stands inside something | at risk | main.js:973 placeKm (the exact spot, untested) | After a load ask the free spot within 2 m (with A11). | S | save in a spot, put a person there, load: they are apart |
+| 45 | A16 | A hole at the edge of a map piece: walls of the next tile do not count | at risk | main.js:590 solidsNear, 603 wallAhead (only the tile he stands on) | Within 3 m of a tile's edge test the neighbour too. | S | ten walls near a tile border: wallAhead from both sides gives a hit |
+| 46 | A14 | A vault or climb ends inside something | at risk | game/player/moves.js:73 obstacle, 223 runAction | The landing point is not tested for trunks, props or people. Test it; else no vault. | S | a trunk, prop and man 0.8 m behind a fence: he lands clear or does not vault |
+| 48 | K2 | Taken for swimming while he stands on a deck | at risk | game/player/moves.js:103, 126 (looks at the river bed only) | On a deck, a ferry or a moat bridge over deep water he would sink through. Compare the floor with the water. | S | stand on a floor 1 m over deep water: mode is stand, not swim |
+| 62 | I4 | Thrown far when the map's centre moves | at risk | game/player/hero.js:180 shift (a vault, a seat and a hold keep the old numbers) | Shift moves.action and acts.busy too. | S | force a shift in the middle of a vault: he lands where he should |
 
 ### P3 · Blows, aim and targets (9 items)
 
 Files: `game/player/melee.js`, `bow.js`, `acts.js` (takedown), `heat.js` (sees, the blow), `tactics.js` (branch ui8/combat), `systems.js` fight_player and damage.  
-Who: start from ui8/combat (it rewrites melee.js); free to start.
+Who: taken by ui8/combat, which rewrites melee.js.
 
 | rank | id | problem | status | where | the fix | size | check |
 |---|---|---|---|---|---|---|---|
@@ -74,12 +74,12 @@ Who: start from ui8/combat (it rewrites melee.js); free to start.
 | 22 | B3 | Riders pass through walls | present | ui8/combat tactics.js:418 go (no test at all) | Test with mountBlocked; turn away early. | S | 20 charges among houses: the horse is never in a collider |
 | 30 | C5 | The watch feels him through a wall | present | game/player/heat.js:336 (under 2.5 m always sees) | Ask the line of sight at every distance. | S | guard and hero on two sides of a wall, 1.5 m apart: not seen |
 | 31 | C8 | A man seized or choked stays frozen if the player is stopped meanwhile | at risk | game/player/acts.js:315 startTakedown; no end on death or a failed mission | End the hold on MissionFailed, PlayerDied and a blow taken (heldDown and busy off). Being moved elsewhere already ends it (`3e9872c`). | S | strike him during a hold: both are free within 1 s |
-| 46 | C6 | A foe who will not fall | at risk | game/systems.js:547 (one body stands for several men and stands up with full health at once) | He looks unbeaten. Let him fall and fetch the next man in from the side. | M | each count of a group shows a man falling; the next comes from at least 6 m |
+| 47 | C6 | A foe who will not fall | at risk | game/systems.js:547 (one body stands for several men and stands up with full health at once) | He looks unbeaten. Let him fall and fetch the next man in from the side. | M | each count of a group shows a man falling; the next comes from at least 6 m |
 
-### P4 · Saves (8 items)
+### P4 · Saves (10 items)
 
 Files: `ui/saves.js`, `ui/session.js`, `ui/ui.js` (loadSlot to autosave), `ui/resume.js`.  
-Who: nobody is in these files; start after ui9/progress is merged (five lines in ui.js); free to start.
+Who: taken: branch ui10/saves (M9 and O7 were added after it began).
 
 | rank | id | problem | status | where | the fix | size | check |
 |---|---|---|---|---|---|---|---|
@@ -89,65 +89,68 @@ Who: nobody is in these files; start after ui9/progress is merged (five lines in
 | 26 | M6 | The app is removed or the browser cleared: all is gone | present | ui/saves.js (this device only) | Save to a file and open from a file; later the Sabha server or a cloud. | M | write a file, clear the storage, read it: same chapter, money, place |
 | 34 | D14 | Back from a save or Retry the horse he rode is gone | at risk | ui/session.js:75 snapshot (no mount in the save) | Save whether he rode, and what; on load and Retry stand it beside him. | S | save on horseback in a mission, load: own horse within 4 m |
 | 35 | M7 | A crash in free play costs an hour | at risk | ui/ui.js:917 (after missions, choices and side work only; the closed app is covered by resume.js) | Also every 5 minutes of quiet free play. | S | 6 minutes of free roam: one more autosave |
-| 43 | M4 | The old save is taken for the new one | at risk | ui/saves.js:69 (by the clock of the device) | A changed clock picks an old save. Add a running number to each save; show chapter and play time. | S | newer save with an older clock time: still the one offered |
-| 52 | M8 | An update breaks old saves | at risk | ui/saves.js:6 (a version is written, never read) | Read it; one step for each version; keep one save of each kind in the tests. | S | the stored old saves all load |
+| 36 | O7 | A loading screen that never ends | at risk | ui/ui.js:803 enterPlay; world.js:544 (a fetch that hangs has no time limit) | After 30 s without progress: try again once, then say so, with Back to title. | S | a server that never answers one file: a way out within a minute |
+| 44 | M4 | The old save is taken for the new one | at risk | ui/saves.js:69 (by the clock of the device) | A changed clock picks an old save. Add a running number to each save; show chapter and play time. | S | newer save with an older clock time: still the one offered |
+| 53 | M8 | An update breaks old saves | at risk | ui/saves.js:6 (a version is written, never read) | Read it; one step for each version; keep one save of each kind in the tests. | S | the stored old saves all load |
+| 64 | M9 | His choice of weapon is forgotten | at risk | ui/session.js:75 snapshot (what he owns is saved in econ.kit; the one on his back, the one in his hand and the quick slots are not) | Save back, selected, shield and quick slots. | S | take the mace, save, load: the mace is on his back |
 
-### P5 · Coming and going, and the calls (9 items)
+### P5 · Coming and going, and the calls (10 items)
 
 Files: `game/townlife.js`, `game/mission.js` endMission, `game/game.js` (spawnNpc, loadBody, despawnNpc, givers), `systems.js` specFor, `rides.js`, `encounters.js`, `campaign.js` events, `echoes.js`, `ui/patra.js`, `heat_witness.js`.  
-Who: start from ui8/acting (townlife.js, bodies).
+Who: open; start from ui8/acting (townlife.js, bodies).
 
 | rank | id | problem | status | where | the fix | size | check |
 |---|---|---|---|---|---|---|---|
 | 14 | G3 | Mission people vanish the moment the mission ends | present | game/mission.js:1117; game/game.js:351, 615 | Keep them until out of the picture; let them walk off. | M | end 20 missions: nobody within 40 m and in the picture is removed |
 | 16 | G2 | Townsfolk vanish or appear in plain view at dusk and dawn | present | game/townlife.js:416 (gone at 20 m), 419 comeOut, 423 (jump home) | Wait until he is out of the picture or behind a house; fade at a door. | S | dusk and dawn with the camera on the square: 0 pops within 80 m |
-| 37 | E4 | Punished for riding past | present | game/campaign.js:318 (−1 Dharma after 180 s, even when he never saw them) | Only when he came within 40 m and they called to him. | S | an event 200 m off runs out: Dharma unchanged |
-| 38 | G4 | A person's body comes late | at risk | game/game.js:297, 335 (a name and no body until the model is in) | Ask for the models of the next stage early; no name, talk or blow before the body is there; fade in. | S | slow network: no name tag without a body |
-| 42 | E3 | Everything wants the player at once | at risk | game/encounters.js:135, campaign.js:290, echoes.js, tales.js, patra.js: each its own clock | One shared clock: no two offers within 60 s, none in the first 60 s after a mission. | M | 20 minutes of free play: gaps of at least 60 s between offers |
-| 48 | G5 | The same face again and again | at risk | game/systems.js:105 specFor (few built bodies) | Never the same body twice within 15 m; change cloth, height, hair. More bodies later. | M | any 15 m circle in the town: no two alike in body and cloth |
-| 49 | E2 | Letters come in a row | at risk | ui/patra.js:26 (6 s between two) | Several letters can fall due at one time (a new chapter). One each 3 minutes; the first of a chapter at once. | S | five letters due: at least 180 s between two |
-| 58 | G6 | Other people's horses are taken away in sight | at risk | game/player/rides.js:267 (over 170 m, seen or not) | Only when out of the picture. | S | look back at 175 m: still there |
-| 59 | F6 | A witness who is stuck still reaches the watch | at risk | game/player/heat_witness.js:241 | After three blocked tries he "arrives". Let him give up instead, unless he is within 15 m. | S | a witness walled in: no wanted level |
+| 38 | E4 | Punished for riding past | present | game/campaign.js:318 (−1 Dharma after 180 s, even when he never saw them) | Only when he came within 40 m and they called to him. | S | an event 200 m off runs out: Dharma unchanged |
+| 39 | G4 | A person's body comes late | at risk | game/game.js:297, 335 (a name and no body until the model is in) | Ask for the models of the next stage early; no name, talk or blow before the body is there; fade in. | S | slow network: no name tag without a body |
+| 43 | E3 | Everything wants the player at once | at risk | game/encounters.js:135, campaign.js:290, echoes.js, tales.js, patra.js: each its own clock | One shared clock: no two offers within 60 s, none in the first 60 s after a mission. | M | 20 minutes of free play: gaps of at least 60 s between offers |
+| 49 | G5 | The same face again and again | at risk | game/systems.js:105 specFor (few built bodies) | Never the same body twice within 15 m; change cloth, height, hair. More bodies later. | M | any 15 m circle in the town: no two alike in body and cloth |
+| 50 | E2 | Letters come in a row | at risk | ui/patra.js:26 (6 s between two) | Several letters can fall due at one time (a new chapter). One each 3 minutes; the first of a chapter at once. | S | five letters due: at least 180 s between two |
+| 59 | G6 | Other people's horses are taken away in sight | at risk | game/player/rides.js:267 (over 170 m, seen or not) | Only when out of the picture. | S | look back at 175 m: still there |
+| 60 | F6 | A witness who is stuck still reaches the watch | at risk | game/player/heat_witness.js:241 | After three blocked tries he "arrives". Let him give up instead, unless he is within 15 m. | S | a witness walled in: no wanted level |
+| 63 | D16 | Side work closes for good without a word | present | game/missions/side_w_*.json (12 tales end at a chapter, such as 3 to 9); game/campaign.js:143 openSide | Say it on the start card and in the journal ("until chapter 9"), and send one letter before it closes. | S | reach the last chapter of an open tale: the player is told once |
 
 ### P6 · Mounts and the follow camera (6 items)
 
 Files: `game/player/mount.js`, `mountcollide.js`, `keepout.js`, `view.js`, `main.js` updateCamera only, one setting.  
-Who: start from ui10/research (mount.js changed here).
+Who: taken: branch ui10/research.
 
 | rank | id | problem | status | where | the fix | size | check |
 |---|---|---|---|---|---|---|---|
 | 20 | J5 | Turning on the spot swings the team through walls and people | present | game/player/mount.js:259 (the turn is not tested) | Test the front and the back after the turn; refuse the part that hits. | S | turn a chariot by a wall and in a crowd: no part inside |
 | 24 | J4 | A called horse goes through trees and people, or pops up before him | present | game/player/mount.js:318 come (walls only; then set 5 m in front of him) | Test trunks and people; when blocked set it out of the picture. | S | 20 whistles in the town: never in a trunk or person, never set down in the picture |
 | 28 | L2 | In a narrow place the hero's own back fills the picture | present | main.js:773 (down to 0.6 m behind him) | Fade or hide him under 0.9 m; lift the camera a little. | S | back against a wall: his body covers under 35% of the picture |
-| 36 | L4 | The camera goes under the water | present | main.js:784 (ground height only) | Keep it 0.2 m over the water too. | S | swim and look up: camera over the surface |
-| 41 | L3 | The camera swings back behind the vehicle by itself, with no way to turn it off | present | game/player/view.js:28 (after 1.6 s) | A setting: On / Slow / Off. | S | Off: 10 s gallop, the look does not move |
-| 50 | J6 | Beams and low roofs cut through the rider | at risk | main.js:603 (rays at 0.75 and 1.4 m; a rider is 2.5 m high) | A third ray at 2.3 m when mounted. | S | ride at each gate and porch: the head passes or he stops |
+| 37 | L4 | The camera goes under the water | present | main.js:784 (ground height only) | Keep it 0.2 m over the water too. | S | swim and look up: camera over the surface |
+| 42 | L3 | The camera swings back behind the vehicle by itself, with no way to turn it off | present | game/player/view.js:28 (after 1.6 s) | A setting: On / Slow / Off. | S | Off: 10 s gallop, the look does not move |
+| 51 | J6 | Beams and low roofs cut through the rider | at risk | main.js:603 (rays at 0.75 and 1.4 m; a rider is 2.5 m high) | A third ray at 2.3 m when mounted. | S | ride at each gate and porch: the head passes or he stops |
 
 ### P7 · Map, controllers, long play (5 items)
 
 Files: `ui/radar.js`, `ui/ui.js` pad part, `world.js`, `main.js` stream only, `game/player/social.js` pose, `game.js` trail and loadBody's fallback.  
-Who: start from ui9/world.
+Who: taken by ui9/world.
 
 | rank | id | problem | status | where | the fix | size | check |
 |---|---|---|---|---|---|---|---|
 | 32 | O2 | Slower and slower the longer you play | present | world.js:544 (a tile once loaded stays for good); game/game.js:663 (the hero's track grows for ever) | Drop tiles over 2 km away; keep the last 300 steps of the track. | M | ride round all tiles twice: memory within 10% of the first round |
-| 51 | N2 | The route goes through walls or closed ways | at risk | ui/radar.js:85 (no way found: a straight line) | Draw it dashed and to the nearest reachable place; say "no road". | S | a goal in a closed yard: no solid line crosses a wall |
-| 53 | P2 | An unused, worn controller moves him | at risk | ui/ui.js:1099 (the first controller always counts, 0.2 dead zone) | Only a controller that pressed a button lately; dead zone 0.25; let go when another device is used. | S | a resting stick at 0.3 while keys are used: he stands |
-| 56 | I3 | A grey dummy in place of a person | at risk | game/game.js:346 (a brown capsule when no model loads) | Try once more, then another built body; never the capsule in play. | S | a model that fails to load: another body, no capsule |
-| 60 | H2 | The rules change with the frame rate | at risk | everything runs on time; left: A13, and game/player/social.js:350, 354 (0.15 a frame) | Use the time in both turns. | S | 30 and 120 frames a second: same facing after 1 s within 5 degrees |
+| 52 | N2 | The route goes through walls or closed ways | at risk | ui/radar.js:85 (no way found: a straight line) | Draw it dashed and to the nearest reachable place; say "no road". | S | a goal in a closed yard: no solid line crosses a wall |
+| 54 | P2 | An unused, worn controller moves him | at risk | ui/ui.js:1099 (the first controller always counts, 0.2 dead zone) | Only a controller that pressed a button lately; dead zone 0.25; let go when another device is used. | S | a resting stick at 0.3 while keys are used: he stands |
+| 57 | I3 | A grey dummy in place of a person | at risk | game/game.js:346 (a brown capsule when no model loads) | Try once more, then another built body; never the capsule in play. | S | a model that fails to load: another body, no capsule |
+| 61 | H2 | The rules change with the frame rate | at risk | everything runs on time; left: A13, and game/player/social.js:350, 354 (0.15 a frame) | Use the time in both turns. | S | 30 and 120 frames a second: same facing after 1 s within 5 degrees |
 
 ### P8 · Playing together (5 items)
 
 Files: `server/sabha/*`, `src/net/sabha_*`.  
-Who: branch ui9/multi.
+Who: taken by ui9/multi.
 
 | rank | id | problem | status | where | the fix | size | check |
 |---|---|---|---|---|---|---|---|
 | 27 | Q6 | The line drops and everything is lost | present | ui9/multi sabha_play.js:85 (a word, and out); room.js:47 (purse and wins deleted) | Keep the place for 2 minutes with a secret token; join again by itself; put him back in his team. | M | cut the socket in a contract: back in 10 s with the same purse and team |
-| 54 | Q2 | Nobody can hurt the cheater | at risk | server/sabha/room.js:172, 532 (the page says "I block", for ever and free) | Give the block a breath on the server; no blow while blocking. | S | a page that always blocks is beaten in a bout |
-| 55 | Q7 | One leaves and the others wait | present | server/sabha/room.js:47 (after a leaver nobody asks whether the race is over) | In remove() do what quitContest does. | S | two race, one finishes, the other closes the page: the race ends at once |
-| 57 | Q4 | Pestered: no way to send someone away | at risk | server/sabha/room.js:192 (a challenge every moment); no mute, no vote | 30 s between two challenges to the same player; "Do not disturb"; the room's maker or a vote can send one out. | S | ten challenges in a row: one arrives |
-| 62 | Q8 | Blows through walls between players | at risk | server/sabha/room.js:130 (no walls on the server) | Give the server the town's wall boxes, or refuse a blow when both pages report a wall. | M | a wall between two in a bout: no hit |
+| 55 | Q2 | Nobody can hurt the cheater | at risk | server/sabha/room.js:172, 532 (the page says "I block", for ever and free) | Give the block a breath on the server; no blow while blocking. | S | a page that always blocks is beaten in a bout |
+| 56 | Q7 | One leaves and the others wait | present | server/sabha/room.js:47 (after a leaver nobody asks whether the race is over) | In remove() do what quitContest does. | S | two race, one finishes, the other closes the page: the race ends at once |
+| 58 | Q4 | Pestered: no way to send someone away | at risk | server/sabha/room.js:192 (a challenge every moment); no mute, no vote | 30 s between two challenges to the same player; "Do not disturb"; the room's maker or a vote can send one out. | S | ten challenges in a row: one arrives |
+| 65 | Q8 | Blows through walls between players | at risk | server/sabha/room.js:130 (no walls on the server) | Give the server the town's wall boxes, or refuse a blow when both pages report a wall. | M | a wall between two in a bout: no hit |
 
 ---
 
@@ -192,33 +195,36 @@ Ranked by how often a player will meet it in our game now, then by how much it c
 | 33 | B1 | Someone the mission needs stands still for ever | at risk | S | P1 |
 | 34 | D14 | Back from a save or Retry the horse he rode is gone | at risk | S | P4 |
 | 35 | M7 | A crash in free play costs an hour | at risk | S | P4 |
-| 36 | L4 | The camera goes under the water | present | S | P6 |
-| 37 | E4 | Punished for riding past | present | S | P5 |
-| 38 | G4 | A person's body comes late | at risk | S | P5 |
-| 39 | M5 | After a load he, or his car, stands inside something | at risk | S | P2 |
-| 40 | B5 | The last foe is far off and never comes | at risk | S | P1 |
-| 41 | L3 | The camera swings back behind the vehicle by itself, with no way to turn it off | present | S | P6 |
-| 42 | E3 | Everything wants the player at once | at risk | M | P5 |
-| 43 | M4 | The old save is taken for the new one | at risk | S | P4 |
-| 44 | A16 | A hole at the edge of a map piece: walls of the next tile do not count | at risk | S | P2 |
-| 45 | A14 | A vault or climb ends inside something | at risk | S | P2 |
-| 46 | C6 | A foe who will not fall | at risk | M | P3 |
-| 47 | K2 | Taken for swimming while he stands on a deck | at risk | S | P2 |
-| 48 | G5 | The same face again and again | at risk | M | P5 |
-| 49 | E2 | Letters come in a row | at risk | S | P5 |
-| 50 | J6 | Beams and low roofs cut through the rider | at risk | S | P6 |
-| 51 | N2 | The route goes through walls or closed ways | at risk | S | P7 |
-| 52 | M8 | An update breaks old saves | at risk | S | P4 |
-| 53 | P2 | An unused, worn controller moves him | at risk | S | P7 |
-| 54 | Q2 | Nobody can hurt the cheater | at risk | S | P8 |
-| 55 | Q7 | One leaves and the others wait | present | S | P8 |
-| 56 | I3 | A grey dummy in place of a person | at risk | S | P7 |
-| 57 | Q4 | Pestered: no way to send someone away | at risk | S | P8 |
-| 58 | G6 | Other people's horses are taken away in sight | at risk | S | P5 |
-| 59 | F6 | A witness who is stuck still reaches the watch | at risk | S | P5 |
-| 60 | H2 | The rules change with the frame rate | at risk | S | P7 |
-| 61 | I4 | Thrown far when the map's centre moves | at risk | S | P2 |
-| 62 | Q8 | Blows through walls between players | at risk | M | P8 |
+| 36 | O7 | A loading screen that never ends | at risk | S | P4 |
+| 37 | L4 | The camera goes under the water | present | S | P6 |
+| 38 | E4 | Punished for riding past | present | S | P5 |
+| 39 | G4 | A person's body comes late | at risk | S | P5 |
+| 40 | M5 | After a load he, or his car, stands inside something | at risk | S | P2 |
+| 41 | B5 | The last foe is far off and never comes | at risk | S | P1 |
+| 42 | L3 | The camera swings back behind the vehicle by itself, with no way to turn it off | present | S | P6 |
+| 43 | E3 | Everything wants the player at once | at risk | M | P5 |
+| 44 | M4 | The old save is taken for the new one | at risk | S | P4 |
+| 45 | A16 | A hole at the edge of a map piece: walls of the next tile do not count | at risk | S | P2 |
+| 46 | A14 | A vault or climb ends inside something | at risk | S | P2 |
+| 47 | C6 | A foe who will not fall | at risk | M | P3 |
+| 48 | K2 | Taken for swimming while he stands on a deck | at risk | S | P2 |
+| 49 | G5 | The same face again and again | at risk | M | P5 |
+| 50 | E2 | Letters come in a row | at risk | S | P5 |
+| 51 | J6 | Beams and low roofs cut through the rider | at risk | S | P6 |
+| 52 | N2 | The route goes through walls or closed ways | at risk | S | P7 |
+| 53 | M8 | An update breaks old saves | at risk | S | P4 |
+| 54 | P2 | An unused, worn controller moves him | at risk | S | P7 |
+| 55 | Q2 | Nobody can hurt the cheater | at risk | S | P8 |
+| 56 | Q7 | One leaves and the others wait | present | S | P8 |
+| 57 | I3 | A grey dummy in place of a person | at risk | S | P7 |
+| 58 | Q4 | Pestered: no way to send someone away | at risk | S | P8 |
+| 59 | G6 | Other people's horses are taken away in sight | at risk | S | P5 |
+| 60 | F6 | A witness who is stuck still reaches the watch | at risk | S | P5 |
+| 61 | H2 | The rules change with the frame rate | at risk | S | P7 |
+| 62 | I4 | Thrown far when the map's centre moves | at risk | S | P2 |
+| 63 | D16 | Side work closes for good without a word | present | S | P5 |
+| 64 | M9 | His choice of weapon is forgotten | at risk | S | P4 |
+| 65 | Q8 | Blows through walls between players | at risk | M | P8 |
 
 ---
 
@@ -288,6 +294,7 @@ Ranked by how often a player will meet it in our game now, then by how much it c
 | D13 | The mission's vehicle is not where he is | SA DE, V | [O: GTA Trilogy update 1.04 notes](https://support.rockstargames.com/articles/6e6MeU5TnW1dGWUtFPBUa7/grand-theft-auto-the-trilogy-the-definitive-edition-title-update-notes-1-04-playstation-5-playstation-4-xbox-series-x-s-xbox-one-switch-pc), [O: GTA V update 1.38 notes](https://support.rockstargames.com/articles/4tqCrAL0xg81W6Ie00Kfx3/gtav-title-update-1-38-notes-ps4-xbox-one-pc) | vehicles gone when he moved off; spawned without them; patched | fixed now | game/player/mount.js:172 | A mission chariot took him back to where he had left the last one, up to kilometres off; and one that loaded late boarded him after the mission had ended. `7a3fe36` | – | test_openworld 3 |
 | D14 | Back from a save or Retry the horse he rode is gone | San Andreas | [W: glitches in San Andreas](https://gta.wiki/w/Glitches_in_GTA_San_Andreas) | "the last driven car vanishing" after a restart, never fixed | **at risk** | ui/session.js:75 snapshot (no mount in the save) | Save whether he rode, and what; on load and Retry stand it beside him. | S | P4 |
 | D15 | Missions people cannot find because of the hour or the hero | GTA V | [O: no further missions showing up in GTA V](https://support.rockstargames.com/articles/2anfBi4NMr3QqtUMeum51b/what-to-do-if-no-further-missions-are-showing-up-in-gtav-story-mode) | "some players haven't realised" | safe | game/campaign.js:81 (the hour moves on by itself); the chain ignores the hour | – | – | – |
+| D16 | Side work closes for good without a word | GTA VI | [P: missable missions of GTA VI](https://games.gg/grand-theft-auto-vi/guides/missable-missions-cutoff-points-grand-theft-auto-6/) | "permanently missable" after certain missions | **present** | game/missions/side_w_*.json (12 tales end at a chapter, such as 3 to 9); game/campaign.js:143 openSide | Say it on the start card and in the journal ("until chapter 9"), and send one letter before it closes. | S | P5 |
 
 ### E · Calls, letters and errands
 
@@ -306,6 +313,7 @@ Ranked by how often a player will meet it in our game now, then by how much it c
 | F3 | Wanted again at once after getting away | GTA V | [F: GTA V police and the wanted level](https://steamcommunity.com/app/3240220/discussions/0/592893945278662135) | "not enough time passed" | safe | game/player/heat.js:347 clear (they walk off); only a new deed or the same look in a hot place | – | – | – |
 | F4 | Wanted for a deed nobody saw, or for a bump | V, VI | [P: GTA V police need tweaking](https://www.gtaboom.com/gta-5s-police-could-use-some-tweaking-28a3), [P: fans on the police of GTA VI](https://www.avclub.com/grand-theft-auto-6-difficulty-police) | "it is too hard to be a jerk" | safe | game/player/heat_witness.js; townlife.js bumps (no crime) | – | – | – |
 | F5 | A policeman as fast as a car | GTA III, VC | [D: the Vice City super cop explained](https://www.pcgamer.com/games/grand-theft-auto/gta-vice-city-speedrunner-gets-ultra-copped-98-minutes-in-and-then-a-former-rockstar-dev-explained-the-panic-code-that-caused-it) | a 98-minute record run lost | safe | game/player/heat.js:34 (3.4 to 4.5 m/s, tied to time, not frames); hero runs 6.6 | – | – | – |
+| F8 | Caught or beaten: all weapons are gone | GTA III, VC, SA | [P: frustrating features (weapons lost)](https://www.sportskeeda.com/gta/top-5-frustrating-features-gta-series) | "practically game over"; people loaded the old save instead | safe | game/player/heat.js:376 bust (a fine of at most what he has; nothing else) | – | – | – |
 
 ### G · Appearing and vanishing
 
@@ -375,6 +383,7 @@ Ranked by how often a player will meet it in our game now, then by how much it c
 | M6 | The app is removed or the browser cleared: all is gone | SA iOS, Online | [F: progress lost after the app was removed](https://discussions-jp-prz.apple.com/thread/251998653), [P: GTA$500,000 after the launch problems](https://www.gamespot.com/articles/rockstar-to-give-gta-online-players-500-000-after-technical-hiccups/1100-6415533/) | "lost all progress" | **present** | ui/saves.js (this device only) | Save to a file and open from a file; later the Sabha server or a cloud. | M | P4 |
 | M7 | A crash in free play costs an hour | SA iOS | [F: San Andreas](https://apps.apple.com/us/app/id763692274) | a finished mission had to be played again | **at risk** | ui/ui.js:917 (after missions, choices and side work only; the closed app is covered by resume.js) | Also every 5 minutes of quiet free play. | S | P4 |
 | M8 | An update breaks old saves | GTA V | [O: no further missions showing up in GTA V](https://support.rockstargames.com/articles/2anfBi4NMr3QqtUMeum51b/what-to-do-if-no-further-missions-are-showing-up-in-gtav-story-mode) | "sometimes after a Title Update" | **at risk** | ui/saves.js:6 (a version is written, never read) | Read it; one step for each version; keep one save of each kind in the tests. | S | P4 |
+| M9 | His choice of weapon is forgotten | GTA Online | [O: the weapon wheel goes back to its default](https://support.rockstargames.com/articles/5RexdOv7TNhoMQhlTW9vSO/how-to-set-default-weapons-in-the-weapon-wheel-for-gta-online) | set again at each start; an own support page | **at risk** | ui/session.js:75 snapshot (what he owns is saved in econ.kit; the one on his back, the one in his hand and the quick slots are not) | Save back, selected, shield and quick slots. | S | P4 |
 
 ### N · Screen, map and route
 
@@ -394,6 +403,7 @@ Ranked by how often a player will meet it in our game now, then by how much it c
 | O2 | Slower and slower the longer you play | GTA V | [F: GTA V slower the longer you play](https://steamcommunity.com/app/271590/discussions/0/611703999964848676) | "it got worse the longer they played" | **present** | world.js:544 (a tile once loaded stays for good); game/game.js:663 (the hero's track grows for ever) | Drop tiles over 2 km away; keep the last 300 steps of the track. | M | P7 |
 | O3 | Buildings pop in while riding fast | GTA V PS3 | [P: GTA V pop-in on PS3](https://gameinformer.com/b/news/archive/2013/09/19/report-digital-version-of-gta-v-shown-to-perform-worse-than-retail-copy--.aspx), [O: GTA VI update 930.087.001 notes](https://support.rockstargames.com/articles/2Xfk96a8GyQSMKFrogTzNL/gtavi-title-update-930-087-001-notes-ps5-xbox-series-x-or-s) | a skyscraper came and went | safe | main.js:801 stream (the ring of tiles round him, 1 km ahead); a gallop is 12 m/s | – | – | – |
 | O4 | Black screen, no way on | V, Online, VI | [O: GTA V update 1.61 notes](https://support.rockstargames.com/articles/5aud9bTiQluHnVEP6x7YRp/gtav-title-update-1-61-notes-ps4-ps5-xbox-one-xbox-series-x-s-pc), [O: GTA V update 1.38 notes](https://support.rockstargames.com/articles/4tqCrAL0xg81W6Ie00Kfx3/gtav-title-update-1-38-notes-ps4-xbox-one-pc), [O: GTA VI update 930.087.001 notes](https://support.rockstargames.com/articles/2Xfk96a8GyQSMKFrogTzNL/gtavi-title-update-930-087-001-notes-ps5-xbox-series-x-or-s) | the most patched bug of all | safe | game/game.js:1014 fadeThen (always lifts); ui/ui.js:803; main.js loadRest | – | – | – |
+| O7 | A loading screen that never ends | GTA V | [O: stuck on the loading screen of story mode](https://support.rockstargames.com/articles/1rCOBRlesge4QbDh6N7GqA/stuck-on-loading-story-mode-screen-when-playing-grand-theft-auto-v-on-console) | "left it for 5 hours" | **at risk** | ui/ui.js:803 enterPlay; world.js:544 (a fetch that hangs has no time limit) | After 30 s without progress: try again once, then say so, with Back to title. | S | P4 |
 | O5 | Crashes and bad speed at the start on PC and phones | IV, SA Android, Trilogy | [P: GTA IV PC launch](https://www.neowin.net/news/pc-launch-of-gtaiv-plagued-with-performance-issues), [P: San Andreas on Android](https://www.phonearena.com/news/GTA-San-Andreas-has-a-bumpy-launch-on-Android_id50588), [P: the Trilogy's launch](https://www.tomsguide.com/news/gta-trilogy-suffers-the-worst-launch-since-cyberpunk-2077) | 1,700 one-star reviews; refunds | safe | render/quality.js, thermal.js (steps by GPU, heat and frame time) | – | – | – |
 | O6 | An update makes it slower | GTA V | [P: a GTA V update hurts performance](https://www.pcgamer.com/gta-5s-latest-update-reportedly-degrades-performance) | – | safe | test_speed.mjs with a stored baseline | – | – | – |
 
@@ -417,6 +427,7 @@ Ranked by how often a player will meet it in our game now, then by how much it c
 | Q6 | The line drops and everything is lost | GTA Online | [O: heist progress will be reset](https://support.rockstargames.com/articles/1VSGf6FVCkRRHPnjt1FPRH/progress-will-be-reset-message-in-gta-online-the-doomsday-heist), [P: GTA$500,000 after the launch problems](https://www.gamespot.com/articles/rockstar-to-give-gta-online-players-500-000-after-technical-hiccups/1100-6415533/) | heist progress reset; characters gone | **present** | ui9/multi sabha_play.js:85 (a word, and out); room.js:47 (purse and wins deleted) | Keep the place for 2 minutes with a secret token; join again by itself; put him back in his team. | M | P8 |
 | Q7 | One leaves and the others wait | GTA Online | [O: GTA V update 1.61 notes](https://support.rockstargames.com/articles/5aud9bTiQluHnVEP6x7YRp/gtav-title-update-1-61-notes-ps4-ps5-xbox-one-xbox-series-x-s-pc), [O: GTA V update 1.64 notes](https://support.rockstargames.com/articles/2CxAWnvruYhrsrUE3RvkYm/gtav-title-update-1-64-notes-ps5-ps4-xbox-series-x-s-xbox-one-pc) | – | **present** | server/sabha/room.js:47 (after a leaver nobody asks whether the race is over) | In remove() do what quitContest does. | S | P8 |
 | Q8 | Blows through walls between players | GTA Online | [O: GTA V update 1.12 notes](https://support.rockstargames.com/articles/4Y5yT501BiOkkGG2UzVhZF/gtav-title-update-1-12-notes) | killed in their own house; patched | **at risk** | server/sabha/room.js:130 (no walls on the server) | Give the server the town's wall boxes, or refuse a blow when both pages report a wall. | M | P8 |
+| Q9 | Waiting for others for ever | GTA Online | [P: GTA Online is full of abandoned modes](https://kotaku.com/gta-online-is-full-of-abandoned-modes-1822637245) | 20 minutes to fill a heist; empty modes | safe | server/sabha/rules.js (each lobby has a time; it starts with those who came) | – | – | – |
 
 ### R · Stealth and rigid rules
 
@@ -424,6 +435,7 @@ Ranked by how often a player will meet it in our game now, then by how much it c
 |---|---|---|---|---|---|---|---|---|---|
 | R1 | Forced stealth that feels unfair | San Andreas | [P: worst forced stealth](https://gamingbolt.com/15-worst-forced-stealth-sections-in-video-games/15), [D: Vermeij on the stealth of San Andreas](https://www.gamesradar.com/games/grand-theft-auto/gta-san-andreas-devs-regretted-adding-stealth-rockstar-veteran-says-we-ended-up-stretching-ourselves-too-thin/) | the makers "regretted adding" it | safe | game/game.js:827 watcherSees (a cone, a line of sight, a meter to fill), 805 postGuards; two fails and Skip | – | – | – |
 | R2 | Must eat or starve | San Andreas | [P: most annoying things in San Andreas](https://sportskeeda.com/gta/10-annoying-things-gta-san-andreas) | a player who forgets can die | does not apply | no hunger in the game | – | – | – |
+| R3 | Rain inside houses, rain too thick to see | Trilogy | [O: GTA Trilogy update 1.03 notes](https://support.rockstargames.com/articles/jRwZeYiabxjqQAEWbHxz4/grand-theft-auto-the-trilogy-the-definitive-edition-title-update-notes-1-03-playstation-5-playstation-4-xbox-series-x-s-xbox-one-pc) | patched | does not apply | no rain in the game yet | – | – | – |
 
 ### S · Found in our own code on the way (no GTA source claimed)
 
@@ -456,9 +468,9 @@ Ranked by how often a player will meet it in our game now, then by how much it c
 
 ## 5 · Searched, but no source found
 
-Left out of the list, as asked, because no search gave a page for them: basketball and gym glitches; getting in at the wrong door in GTA IV; "sticky" cover in GTA IV; ragdoll on GTA V's stairs; Chop the dog stuck; slow motion that stays; motion sickness in GTA; a dead body's legs through a wall as such (A2 rests on the wiki's note on stiff bodies and on patch notes for bodies in beds); police seeing through walls as a proven rule (players say so, no developer does).
+Left out of the list, as asked, because no search gave a page for them: basketball and gym glitches; getting in at the wrong door in GTA IV; one button that strikes when he meant to get on; "sticky" cover in GTA IV; ragdoll on GTA V's stairs; Chop the dog stuck; slow motion that stays; motion sickness in GTA; a dead body's legs through a wall as such (A2 rests on the wiki's note on stiff bodies and on patch notes for bodies in beds); police seeing through walls as a proven rule (players say so, no developer does).
 
-The last two rounds of searching (stealth, tailing, escort, collectibles, text size, long play, stuck input, mobile notes, bans, traffic) gave more examples of kinds already here and three new kinds (P1/P2 a hero who walks by himself, D9 silent distance fails, O2 slower with time). The last round gave none.
+How the search ended: the round on stealth, tailing, escort, text size, long play, stuck input, bans and traffic still gave three new kinds (P1, D9, O2). The last round (weapon wheel, double-use buttons, endless loading, scenes that cannot be skipped, lobbies, lost weapons, money, missed content, sound, GTA VI's launch) gave five small ones (D16, F8, M9, O7, Q9) and otherwise repeats. Not judged, though a source exists: whether money is worth having late in the game (Rockstar said GTA V had too little to buy), and spoken lines out of step, as our lines have no recorded voices.
 
 
 ## 6 · Sources
@@ -482,8 +494,10 @@ The last two rounds of searching (stealth, tailing, escort, collectibles, text s
 - [Rockstar: San Andreas iOS 2.2.21 notes](https://support.rockstargames.com/articles/7Msm1cKFKDc883qmhQBNDs/grand-theft-auto-san-andreas-mobile-title-update-2-2-21-notes-ios)
 - [Rockstar: GTA III corrupted save](https://support.rockstargames.com/en-US/articles/7jizMVGXg8VpVwGWCTnZ9B/grand-theft-auto-3-gta-3-ps2-save-game-will-not-load-corrupted-save-game)
 - [Rockstar: loss of GTA Online characters, cars, rank](https://support.rockstargames.com/articles/p6IBHaAKjf4WTRlkPSrfA/loss-of-gta-online-characters-cars-rank-items-apartments)
+- [Rockstar: the weapon wheel goes back to its default](https://support.rockstargames.com/articles/5RexdOv7TNhoMQhlTW9vSO/how-to-set-default-weapons-in-the-weapon-wheel-for-gta-online)
 - [Rockstar: lack of in-game map in GTA III](https://support.rockstargames.com/articles/1fFkT735dys8pMIwvk3Q74/lack-of-in-game-map-in-gta-iii)
 - [Rockstar: GTA V update 1.61 notes](https://support.rockstargames.com/articles/5aud9bTiQluHnVEP6x7YRp/gtav-title-update-1-61-notes-ps4-ps5-xbox-one-xbox-series-x-s-pc)
+- [Rockstar: stuck on the loading screen of story mode](https://support.rockstargames.com/articles/1rCOBRlesge4QbDh6N7GqA/stuck-on-loading-story-mode-screen-when-playing-grand-theft-auto-v-on-console)
 - [Rockstar: character moves by himself in Vice City](https://support.rockstargames.com/articles/4wAsI3KMRFDO4a9glaQQBJ/character-randomly-moving-around-in-gta-vc)
 - [Rockstar: San Andreas mobile update notes](https://support.rockstargames.com/articles/KlYrReNNBKJIkCUhUb0bR/grand-theft-auto-san-andreas-mobile-title-update-notes-android-and-ios)
 - [Rockstar: BattlEye FAQ](https://support.rockstargames.com/articles/1nenwhZlVrJY6CTFeSS2Fx/grand-theft-auto-battl-eye-faq)
@@ -527,11 +541,13 @@ The last two rounds of searching (stealth, tailing, escort, collectibles, text s
 - [GamesRadar: the train mission](https://www.gamesradar.com/the-infamous-gta-san-andreas-train-mission-has-a-simple-solution)
 - [Kotaku: the mission so bad Rockstar had to fix it](https://kotaku.com/the-gta-san-andreas-mission-so-bad-rockstar-had-to-fix-1832289758)
 - [Kotaku: Demolition Man](https://kotaku.com/the-10-worst-missions-from-the-classic-gta-trilogy-1846992324/5)
+- [GAMES.GG: missable missions of GTA VI](https://games.gg/grand-theft-auto-vi/guides/missable-missions-cutoff-points-grand-theft-auto-6/)
 - [PC Gamer: GTA IV, minigames and misery](https://www.pcgamer.com/games/grand-theft-auto/any-remake-of-gta-4-must-preserve-its-minigames-and-misery)
 - [Sportskeeda: most annoying characters (calls)](https://sportskeeda.com/gta/5-annoying-characters-gta-series-far)
 - [Screen Rant: police spawn inside the player's car](https://screenrant.com/gta-online-heist-police-spawning-inside-players-car/)
 - [GTA BOOM: GTA V police need tweaking](https://www.gtaboom.com/gta-5s-police-could-use-some-tweaking-28a3)
 - [AV Club: fans on the police of GTA VI](https://www.avclub.com/grand-theft-auto-6-difficulty-police)
+- [Sportskeeda: frustrating features (weapons lost)](https://www.sportskeeda.com/gta/top-5-frustrating-features-gta-series)
 - [Shamus Young: simulated traffic](https://www.shamusyoung.com/twentysidedtale/?p=26762)
 - [Sportskeeda: pedestrians in the series](https://sportskeeda.com/gta/5-features-associated-pedestrians-gta-series)
 - [GamesRadar: GTA IV swing set](https://www.gamesradar.com/games/grand-theft-auto/weve-been-waiting-so-long-for-gta-6-that-someone-just-found-another-gta-4-swingset-glitch-after-18-years/)
@@ -553,6 +569,7 @@ The last two rounds of searching (stealth, tailing, escort, collectibles, text s
 - [PC Gamer: a GTA V update hurts performance](https://www.pcgamer.com/gta-5s-latest-update-reportedly-degrades-performance)
 - [PC Gamer: accounts wiped](https://pcgamer.com/rockstar-surprises-players-who-exploited-a-gta-online-glitch-by-wiping-their-accounts-completely)
 - [GTA BOOM: passive mode](https://www.gtaboom.com/GTA_Online%27s_Passive_System_Might_Need_Tweaks)
+- [Kotaku: GTA Online is full of abandoned modes](https://kotaku.com/gta-online-is-full-of-abandoned-modes-1822637245)
 - [GamingBolt: worst forced stealth](https://gamingbolt.com/15-worst-forced-stealth-sections-in-video-games/15)
 - [Sportskeeda: most annoying things in San Andreas](https://sportskeeda.com/gta/10-annoying-things-gta-san-andreas)
 
