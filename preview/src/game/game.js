@@ -373,11 +373,20 @@ class Game {
       try { rig = await this.bodyFor(n, ch.id); } catch (e) { this.hub.log('character ' + ch.id + ': ' + e.message); }
     }
     if (n.gone) return;
+    if (!rig) {
+      // its body did not load (doc 21 I3: never a grey dummy in play): once more, then other built bodies of the same sex
+      const others = c.filter((x) => x !== ch && x.id !== this.c.hero.c.id && (!ch || x.sex === ch.sex)).slice(0, 3);
+      for (const alt of ch ? [ch, ...others] : others) {
+        try { rig = await this.bodyFor(n, alt.id); } catch (e) { this.hub.log('character ' + alt.id + ': ' + e.message); }
+        if (n.gone) return;
+        if (rig) { n.standIn = alt !== own; n.charId = alt.id; break; }
+      }
+    }
     if (rig) { if (n.plain) n.plainAway = plainClothes(rig); this.wear(n, rig); }
     else {
       // no built body at all: a plain mannequin
       const m = new THREE.Mesh(new THREE.CapsuleGeometry(0.25, 1.2, 4, 10), new THREE.MeshStandardMaterial({ color: 0x8a6a4a })); m.position.y = 0.85; m.castShadow = true;
-      n.obj.add(m); n.height = 1.75;
+      n.obj.add(m); n.height = 1.75; n.noBody = true;
     }
     n.loaded = true;
   }
@@ -709,11 +718,17 @@ class Game {
     const back = this.trail.slice(0, (m.trailAt ?? 0) + 1).reverse();
     m.task = 'go_home'; m.path = back.length ? back : [m.home.clone()]; m.path.push(m.home.clone());
   }
+  // the track keeps its last `keep` steps (doc 21 O2: it grew for the whole play); those walking it keep their place
+  trimTrail(keep) {
+    const k = this.trail.length - keep; if (k <= 0) return;
+    this.trail.splice(0, k);
+    for (const n of this.npcs.values()) if (n.trailAt != null) n.trailAt = Math.max(0, n.trailAt - k);
+  }
   updateNpcs(dt) {
     const hero = this.heroF0();
     // the player's track for walk-and-talk
     const last = this.trail[this.trail.length - 1];
-    if (last && flat(hero).distanceTo(flat(last)) > 0.7) this.trail.push(hero.clone());
+    if (last && flat(hero).distanceTo(flat(last)) > 0.7) { this.trail.push(hero.clone()); if (this.trail.length > 360) this.trimTrail(300); }
     const wanted = this.talkTargets();
     for (const n of this.npcs.values()) {
       n.breath += dt; n.speed = 0;
