@@ -23,7 +23,7 @@ try { playwright = require('playwright'); } catch { playwright = require('/opt/n
 const HERE = path.dirname(fileURLToPath(import.meta.url)), OUT = path.join(HERE, 'out', 'multi_look');
 fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), SLOW = process.env.CI ? 3 : 1;
-const PARTS = (process.env.LOOK_PARTS || 'live,states,leak').split(','), ONLY = (process.env.LOOK_ONLY || '').split(',').filter(Boolean), Q = process.env.LOOK_Q || 'low', PHONE = Q === 'phone';
+const PARTS = (process.env.LOOK_PARTS ?? 'live,states,leak').split(','), ONLY = (process.env.LOOK_ONLY || '').split(',').filter(Boolean), Q = process.env.LOOK_Q || 'low', PHONE = Q === 'phone';
 const report = { started: new Date().toISOString(), q: Q, checks: [], errors: [], shots: [] }; let failed = false; const t0 = Date.now();
 const step = (s) => console.log(`  [${Math.round((Date.now() - t0) / 1000)} s] ${s}`);
 const check = (what, ok, detail) => { report.checks.push({ name: what, ok: !!ok, detail }); if (!ok) failed = true; console.log(`${ok ? 'PASS' : 'FAIL'} ${what}${detail !== undefined ? ' ' + JSON.stringify(detail).slice(0, 700) : ''}`); };
@@ -53,6 +53,7 @@ const api = (fn, ...a) => page.evaluate(([f, x]) => window.__preview.sabha[f](..
 const look = (id) => page.evaluate((i) => window.__P.look(i), id), info = () => page.evaluate(() => window.__P.info());
 const until = (fn, arg, ms = 30000) => page.waitForFunction(fn, arg, { timeout: ms * SLOW }).then(() => true).catch(() => false);
 step('the page is loaded');
+if (process.env.LOOK_DEBUG) { console.log(await page.evaluate(process.env.LOOK_DEBUG)); }
 const made = await api('enter', 'make', { name: 'Veer', kingdom: 'kuru', server: '' }); check('a room is made', made.ok, made);
 const V = await api('venues'), O = [V.arena.line[0], V.arena.line[1] + 4];
 await page.evaluate(() => { window.__S = window.__preview.game._game.sabha; window.__P = window.__S.people; });
@@ -60,16 +61,14 @@ await api('travel', 'arena'); await until(() => window.__preview.sabha.state().l
 await sleep(1500 * SLOW); await api('standAt', [O[0], O[1] - 9], O); await sleep(1200);
 
 // the picture: the camera free, from p to t (metres east, north, above the ground there); then both sizes
-async function shot(name, from, to, { fov = 45, size, follow, note } = {}) {
+async function shot(name, from, to, { fov = 45, size, note } = {}) {
   if (ONLY.length && !ONLY.some((x) => name.startsWith(x))) return;
   for (const s of size || (PHONE ? [SMALL] : [WIDE])) {
     await page.setViewportSize(s);
-    await page.evaluate(([f, t, v, fl]) => {
-      const p = window.__preview, S = window.__S; if (fl) { p.state.view = 'follow'; return; }
-      p.state.view = 'free'; const c = S.camera, a = S.toScene([f[0], f[1], 0]), b = S.toScene([t[0], t[1], 0]);
-      const gh = (q) => { const y = S.world.heightAt(q, false); return y === null || y === undefined ? S.state.pos.y : y; };
-      a.y = gh(a) + f[2]; b.y = gh(b) + t[2]; c.fov = v; c.position.copy(a); c.lookAt(b); c.updateProjectionMatrix(); c.updateMatrixWorld(true);
-    }, [from, to, fov, !!follow]);
+    await page.evaluate(([f, t, v]) => {
+      const S = window.__S, a = S.toScene([f[0], f[1], 0]), b = S.toScene([t[0], t[1], 0]), gh = (q) => S.world.heightAt(q, false) ?? S.state.pos.y; a.y = gh(a) + f[2]; b.y = gh(b) + t[2];
+      window.__preview.game._game.camOverride = () => { if (S.camera.fov !== v) { S.camera.fov = v; S.camera.updateProjectionMatrix(); } return { pos: a, look: b }; };
+    }, [from, to, fov]);
     await sleep(350); await page.evaluate(() => window.__preview.draw(3)); await page.waitForFunction(() => window.__preview.drawLeft === 0, null, { timeout: 240000 }).catch(() => {});
     const f = `${name}_${s.width}.jpg`; await page.screenshot({ path: path.join(OUT, f), type: 'jpeg', quality: 88 }); report.shots.push({ file: f, note }); console.log('  picture ' + f);
   }
@@ -89,6 +88,7 @@ async function join(i) {
   return b;
 }
 
+if (process.env.LOOK_AT) console.log(JSON.stringify(await page.evaluate(process.env.LOOK_AT)));
 if (PARTS.includes('live')) {
   for (let i = 0; i < 7; i++) await join(i);
   await sleep(300); bots.forEach((b) => b.c.send({ t: 'travel', to: 'arena' })); await sleep(700);
@@ -199,7 +199,7 @@ if (PARTS.includes('states')) {
   const P0 = V.race.post; await page.evaluate((q) => window.__preview.sabha.standAt([q[0], q[1] + 60], q), P0); await sleep(3000);
   await shot('course_turn', [P0[0] - 3, P0[1] + 45, 2.4], [P0[0], P0[1], 3], { size: both, fov: 50, note: 'the turning post' });
   const crs = (await info()).course; check('the course is set out: line, flags, all placed', crs && crs.line && crs.placed === crs.of, crs);
-  await page.evaluate(() => { window.__S.race = null; }); await sleep(300); await page.evaluate(() => { window.__preview.state.view = 'follow'; });
+  await page.evaluate(() => { window.__S.race = null; }); await sleep(300); await page.evaluate(() => { window.__preview.game._game.camOverride = null; });
 }
 
 if (PARTS.includes('leak')) {
