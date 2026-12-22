@@ -343,7 +343,12 @@ async function partFights() {
         const d = st.objectives.find((o) => o.type === 'defeat' && !o.optional); if (!d || !own.length) return null;
         return g.sys.defeatEntities(d).filter((x) => own.includes(x.localId)).map((x) => x.localId); }, sid);
       if (!foes || !foes.length) { await quit(); continue; }
-      const end = Date.now() + 300000 * SLOW; let taps = 0, falls = 0, rolls = 0, st = null;
+      // a software-drawn page shows a frame or two a second: the game's clock is slowed so that the taps come about as
+      // often, in the game's time, as a player's on a phone (about 3 a second)
+      const fps = await E(async () => { const f0 = window.__preview.frames, t0 = performance.now(); await new Promise((r) => setTimeout(r, 2000)); return (window.__preview.frames - f0) / ((performance.now() - t0) / 1000); });
+      const scale = Math.max(0.15, Math.min(1, fps / 10));
+      await E((k) => { window.__preview.game._game.timeScale = k; }, scale);
+      const end = Date.now() + Math.min(300 / scale, 600) * 1000 * SLOW; let taps = 0, falls = 0, rolls = 0, st = null;
       // a player's way: roll away from a blow that is coming (a sign over a man winding up), else strike the nearest man
       const look = () => E((a) => {
         const P = window.__preview, g = P.game._game, c = g.runner.ctx;
@@ -367,7 +372,8 @@ async function partFights() {
         if (L.foe && L.attack) { await tap(L.attack); taps++; } else await P.frames(2);
         if (taps === 3) await page.screenshot({ path: path.join(OUT, `fight_${id}_${sid}.jpg`), type: 'jpeg', quality: 60 });
       }
-      check(`fights ${id}.${sid}: won by touch (${taps} strikes, ${rolls} rolls, ${falls} falls)`, st && (st.stage !== sid || st.passed) && falls <= 3, { stage: st && st.stage, taps, rolls, falls, foes });
+      await E(() => { window.__preview.game._game.timeScale = 1; });
+      check(`fights ${id}.${sid}: won by touch (${taps} strikes, ${rolls} rolls, ${falls} falls, clock x${scale.toFixed(2)})`, st && (st.stage !== sid || st.passed) && falls <= 3, { stage: st && st.stage, taps, rolls, falls, foes, fps: Math.round(fps * 10) / 10 });
       await quit();
     }
   }
