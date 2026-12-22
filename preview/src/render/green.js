@@ -111,9 +111,9 @@ export class Green {
   }
   show(on) { this.on = on; if (!on && this.meshes[BIG]) this.release(); else this.dirty = true; }
 
-  // under the loading screen: the fields' plots read off the chip, the ground round him filled
+  // under the loading screen: the ground round him filled
   prepare(world, pos) {
-    if (!world.land || !this.on) return; this.setLevel(levelOf(this.tier())); this.place = new GreenPlace(world, this.renderer); this.setLevel(this.level);
+    if (!world.land || !this.on) return; this.setLevel(levelOf(this.tier())); this.place = new GreenPlace(world); this.setLevel(this.level);
     this.place.fill(pos.x + world.origin.x * 1000, pos.z - world.origin.y * 1000, 0, 400); for (const Y of this.place.layers) for (const c of Y.cells) c.born = -1;
   }
 
@@ -121,7 +121,7 @@ export class Green {
   update(dt, world, ground) {
     const land = world.land; if (!land || !this.on) return;
     const t0 = performance.now(), want = levelOf(this.tier()), S = this.stats;
-    if (!this.place) { this.place = new GreenPlace(world, this.renderer); this.level = ''; }
+    if (!this.place) { this.place = new GreenPlace(world); this.level = ''; }
     if (want !== this.level) this.setLevel(want);
     const cam = this.camera.position, O = world.origin; this.t += dt;
     if (ground && ground.meshes) {

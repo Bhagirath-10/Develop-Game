@@ -8,7 +8,7 @@
 import { vnoise, smooth, clamp } from '../land/noise.js';
 import { gridHeight } from '../land/build.js';
 import { WATER_Y } from '../land/spec.js';
-import { Plots } from './green_plots.js';
+import { landPlot } from '../land/cover.js';
 
 export const F_IN = 0.68;              // a plant begins to sink at this part of its distance
 const SPREAD = 0.24, POW = 0.86;       // a quarter of the grass goes on to the full reach, the rest ends sooner
@@ -39,8 +39,8 @@ class Layer {
 }
 
 export class GreenPlace {
-  constructor(world, renderer) {
-    this.world = world; this.land = world.land; this.fn = this.land.fn; this.plots = new Plots(renderer, this.land); this.layers = [];
+  constructor(world) {
+    this.world = world; this.land = world.land; this.fn = this.land.fn; this.layers = [];
     this.gi = new Int32Array(NB2).fill(2 ** 30); this.gj = new Int32Array(NB2); this.gv = new Float32Array(NB2 * FN); this.look = {}; this.e = new Float32Array(FN); this.vary = new Uint8Array(FN); this.varyN = 0; this.sq = new Int32Array(4);
     this.bare = 1e9; this.askTile = false; this.sig = ''; this.againT = 0; this.index = new WeakMap(); this.g = { h: 0, sx: 0, sz: 0, r: 0, g: 0, b: 0 };
     this.tr = new Float32Array(3 * 96); this.trN = 0; this.legs = new Float64Array(5 * 48); this.legN = 0; this.sp = new Float32Array(2 * 24); this.spN = 0; this.places = []; this.box = new Float64Array(6 * 64); this.boxN = 0;
@@ -208,8 +208,9 @@ this.layers = [new Layer(8, L.r, [Math.ceil(L.n * 0.8), Math.ceil(L.n * 0.12), L
     this.low = false; for (let i = 0; i < this.spN; i++) { const d2 = (this.sp[i * 2] - x) ** 2 + (this.sp[i * 2 + 1] - z) ** 2; if (d2 < 28 * 28) { this.low = true; if (d2 < 25) k *= 0.3; } }
     return k;
   }
+  bundAt(e, n) { return landPlot(e, n).edge; }
   // on a field nothing grows but on the bunds between the plots
-  field(x, z, e, w) { const farm = smooth(0.18, 0.3, e[FARM]); if (farm <= 0) return 1; const d = this.plots.bund(x, -z); this.bund = d < w; return d < w ? 1 : d < 2.4 && farm > 0.4 ? 0 : 1 - farm; }
+  field(x, z, e, w) { const farm = smooth(0.18, 0.3, e[FARM]); if (farm <= 0) return 1; const d = landPlot(x, -z).edge; this.bund = d < w; return d < w ? 1 : d < 2.4 && farm > 0.4 ? 0 : 1 - farm; }
 
   // the small things: grass, weeds, flowers, reeds; leaves and lotus; pebbles.  Tried n times, the ones that are seen farthest first
   small(x0, z0, G, R) {

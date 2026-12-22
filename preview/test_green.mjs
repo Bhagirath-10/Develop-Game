@@ -62,7 +62,7 @@ const inspect = (r) => {
     for (const s of L.spec.settlements) { const dx = x - s.x * 1000, dy = -z - s.y * 1000; if (Math.abs(dx) > s.size * 500 + 130 || Math.abs(dy) > s.size * 500 + 130 || (s.kind === 'war_camp')) continue; if (s.walled && Math.max(Math.abs(dx), Math.abs(dy)) < s.wallS * 1000) say('inside a wall');
       for (const b of L.towns.lay(s).solids) { const qx = dx - b.x, qy = dy - b.y, c = Math.cos(b.rot || 0), n = Math.sin(b.rot || 0); if (b.ring ? Math.hypot(qx, qy) < b.ring : Math.abs(qx * c + qy * n) < b.hw && Math.abs(-qx * n + qy * c) < b.hd) say('in a house or pen of ' + s.id); } }
     // on a painted field: only by a bund (the numbers of the land's shader, read off the chip)
-    if (o.farm > 0.42 && (stands || id === 'bush') && G.place.plots.bund(x, -z) > 1.6) say('in a field');
+    if (o.farm > 0.42 && (stands || id === 'bush') && G.place.bundAt(x, -z) > 1.6) say('in a field');
   }
   return { n: list.length, tall, bad, worst: +worst.toFixed(3), kinds, km: [+(X / 1000).toFixed(3), +(-Z / 1000).toFixed(3)] };
 };
