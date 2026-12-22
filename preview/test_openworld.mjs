@@ -13,10 +13,10 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 // (bundled first, as the page is: some modules read text files through the bundler; three stays one copy)
 mkdirSync('out/openworld', { recursive: true });
 const file = `out/openworld/code_${process.pid}.mjs`;
-buildSync({ stdin: { contents: `export { Mount } from './src/game/player/mount.js'; export { placed } from './src/game/player/placed.js'; export { camClear, NearHide } from './src/game/camclear.js'; export { faint, FAINT } from './src/game/player/faint.js'; export { Carry } from './src/game/player/satchel.js'; export { MissionRunner, Bus } from './src/game/mission.js';`, resolveDir: process.cwd() },
+buildSync({ stdin: { contents: `export { Mount } from './src/game/player/mount.js'; export { placed } from './src/game/player/placed.js'; export { camClear, NearHide } from './src/game/camclear.js'; export { View } from './src/game/player/view.js'; export { faint, FAINT } from './src/game/player/faint.js'; export { Carry } from './src/game/player/satchel.js'; export { MissionRunner, Bus } from './src/game/mission.js';`, resolveDir: process.cwd() },
   bundle: true, format: 'esm', platform: 'neutral', mainFields: ['module', 'main'], external: ['three', 'three/*'], loader: { '.txt': 'text' }, outfile: file, logLevel: 'error' });
 let mod; try { mod = await import('./' + file); } finally { rmSync(file, { force: true }); }
-const { Mount, placed, camClear, NearHide, faint, FAINT, Carry, MissionRunner, Bus } = mod;
+const { Mount, placed, camClear, NearHide, View, faint, FAINT, Carry, MissionRunner, Bus } = mod;
 
 // ---- a flat world: walls are boxes; the hero's own tests on them (main.js wallAhead / freeSpot / bumpInto)
 const box = (x, z, w, d, h = 3) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })); m.position.set(x, h / 2, z); m.updateMatrixWorld(true); return m; };
@@ -104,6 +104,14 @@ const horses = (h) => h.scene.children.length;
   const b = hero([beam]); const ray = new THREE.Raycaster(); b.wallAhead = (p, dir, dist) => { for (const hh of [0.75, 1.4]) { ray.set(V(p.x, p.y + hh, p.z), dir.clone().normalize()); ray.far = dist + 0.3; const hit = ray.intersectObject(beam, false)[0]; if (hit) return hit.face.normal.clone(); } return null; };
   await b.mount.spawnHorse(); b.mount.horse.pos.set(0, 0, 0); b.mount.horse.yaw = 0; b.mount.mount(); for (let i = 0; i < 300; i++) { b.mount.gait = Math.max(b.mount.gait, 2); b.mount.drive(1 / 30, { mag: 1 }); }
   check('a low beam stops the rider before his head', b.mount.horse.pos.z < 5.8 && b.mount.horse.pos.z > 4.5, b.mount.horse.pos.z); check('a man on foot goes under it', !b.wallAhead(V(0, 0, 5), V(0, 0, 1), 1));
+}
+// ---- 5d: Settings > Riding camera
+{
+  const look = (swing) => {
+    const h = { state: { camYaw: 1, yaw: 0, view: 'follow' }, c: { tune: swing === undefined ? {} : { swing } }, mount: { riding: true, horse: { speed: 6 }, seat: () => ({ yaw: 0 }) }, bow: {}, moves: {} };
+    const v = new View(h); for (let i = 0; i < 30; i++) v.update(1 / 30); return h.state.camYaw;
+  };
+  const on = look(), slow = look(0.35), off = look(0); check('riding camera: On swings back behind the horse, Slow does it slower, Off leaves the look alone', on < 0.2 && slow > on + 0.2 && slow < 1 && off === 1, { on, slow, off });
 }
 // ---- 6: the aim and cutscene cameras
 {
