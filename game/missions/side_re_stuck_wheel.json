@@ -9,8 +9,8 @@
   },
   "summary": {
     "key": "m.side_re_stuck_wheel.summary",
-    "en": "After the rain a young suta has sunk his chariot to the hub at the side of the arena road, and his master is waiting at the arena. Put your shoulder to the wheel.",
-    "hi": "बारिश के बाद एक युवा सूत का रथ रंगमंच मार्ग के किनारे धुरी तक कीचड़ में धँस गया है, और उसका स्वामी रंगमंच पर राह देख रहा है। पहिये पर कंधा लगाओ।"
+    "en": "Rain has sunk a young suta's chariot. Put your shoulder to the wheel.",
+    "hi": "बारिश में एक युवा सूत का रथ धँस गया है। पहिए को कंधा दो।"
   },
   "kingdom": "kuru",
   "tags": [
@@ -117,8 +117,8 @@
           "type": "minigame",
           "hud": {
             "key": "m.side_re_stuck_wheel.o.heave",
-            "en": "Lift the wheel out of the mud when he calls the horses on.",
-            "hi": "जब वह घोड़ों को हाँके, पहिये को कीचड़ से उठाओ।"
+            "en": "Lift when he calls the horses.",
+            "hi": "जब वह घोड़ों को हाँके, पहिया उठाओ।"
           },
           "target": "obj_chariot",
           "minigame": "wheel_fitting",
@@ -184,8 +184,8 @@
           "count": 2,
           "hud": {
             "key": "m.side_re_stuck_wheel.o.beat_robbers",
-            "en": "The mud was dug! Robbers come for the chariot.",
-            "hi": "कीचड़ खोदा गया था! लुटेरे रथ पर आए।"
+            "en": "The pit was dug! Robbers come.",
+            "hi": "गड्ढा खोदा गया था! लुटेरे रथ लूटने आए।"
           }
         }
       ],
@@ -199,7 +199,7 @@
           "reason": {
             "key": "m.side_re_stuck_wheel.f.suta_hurt",
             "en": "The young suta lies dead by his wheel.",
-            "hi": "युवा सूत अपने पहिये के पास मरा पड़ा है।"
+            "hi": "युवा सूत अपने पहिए के पास मरा पड़ा है।"
           }
         }
       ],
@@ -260,8 +260,8 @@
           "mood": "urgent",
           "text": {
             "key": "d.side_re_stuck_wheel.c_call.1",
-            "en": "You there! Put your back to it with me, or my master drives a cart to the arena today and has my hide for a whip.",
-            "hi": "अरे, तुम! मेरे साथ ज़ोर लगाओ, नहीं तो आज मेरा स्वामी रंगमंच तक बैलगाड़ी में जाएगा और मेरी खाल का चाबुक बनाएगा।"
+            "en": "You there! Push with me, or my master will have my hide!",
+            "hi": "अरे, तुम! मेरे साथ ज़ोर लगाओ, नहीं तो स्वामी मेरी खाल उधेड़ देंगे!"
           }
         },
         {

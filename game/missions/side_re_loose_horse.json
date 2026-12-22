@@ -9,8 +9,8 @@
   },
   "summary": {
     "key": "m.side_re_loose_horse.summary",
-    "en": "A bay mare from the north-west has broken loose from the Gandhara stables and is running wild on the royal road. Calm her, then decide whose she is.",
-    "hi": "उत्तर-पश्चिम की एक भूरी घोड़ी गान्धार अस्तबल से छूटकर राजमार्ग पर बेकाबू दौड़ रही है। उसे शांत करो, फिर तय करो कि वह किसकी है।"
+    "en": "Calm the loose mare on the royal road. Then decide whose she is.",
+    "hi": "राजमार्ग पर छूटी घोड़ी को शांत करो। फिर तय करो कि वह किसकी है।"
   },
   "kingdom": "kuru",
   "tags": [
@@ -196,8 +196,8 @@
           },
           "hud": {
             "key": "m.side_re_loose_horse.o.beat_thieves",
-            "en": "The men who cut her loose want her back.",
-            "hi": "जिन्होंने उसे खोला था, वे उसे वापस चाहते हैं।"
+            "en": "Her thieves want her back. Beat them.",
+            "hi": "घोड़ी के चोर उसे वापस चाहते हैं। उन्हें हराओ।"
           }
         }
       ],
@@ -239,7 +239,7 @@
           "hud": {
             "key": "m.side_re_loose_horse.o.stable",
             "en": "Lead her back to the Gandhara stables.",
-            "hi": "उसे गान्धार अस्तबल तक वापस ले चलो।"
+            "hi": "उसे गांधार की अश्वशाला तक ले चलो।"
           },
           "target": "npc_x_bay_mare",
           "location": "loc_gandhara_stable",
@@ -273,7 +273,7 @@
       "reason": {
         "key": "m.side_re_loose_horse.f.hurt_innocent",
         "en": "You struck the stable boy.",
-        "hi": "तुमने अस्तबल के लड़के पर हाथ उठाया।"
+        "hi": "तुमने अश्वशाला के लड़के पर हाथ उठाया।"
       }
     },
     {

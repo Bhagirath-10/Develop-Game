@@ -9,8 +9,8 @@
   },
   "summary": {
     "key": "m.ch06_warn_the_naga_village.summary",
-    "en": "Nila runs into the builders' camp: Krishna and Arjuna are closing a ring of fire round Khandava. Reach the Naga village by the forest paths or down the river, and bring the families out before the fire comes.",
-    "hi": "नीला निर्माताओं के शिविर में दौड़ती आती है: कृष्ण और अर्जुन खांडव के चारों ओर आग का घेरा बंद कर रहे हैं। वन की पगडंडियों से या नदी के रास्ते नाग गाँव पहुँचो, और आग आने से पहले परिवारों को बाहर निकालो।"
+    "en": "Fire closes round Khandava. Reach the Naga village and bring the families out.",
+    "hi": "खांडव को आग घेर रही है। नाग गाँव पहुँचो और परिवारों को बाहर निकालो।"
   },
   "chapter": 6,
   "kingdom": "forest",
@@ -310,7 +310,7 @@
           "hud": {
             "key": "m.ch06_warn_the_naga_village.o.speak_elder",
             "en": "Speak to the village elder.",
-            "hi": "गाँव के बुज़ुर्ग से बात करो।"
+            "hi": "गाँव के वृद्ध से बात करो।"
           },
           "target": "npc_a_naga",
           "location": "loc_naga_village",
@@ -462,8 +462,8 @@
           "type": "wait",
           "hud": {
             "key": "m.ch06_warn_the_naga_village.o.ferry",
-            "en": "Hold the bank while the boats cross, three at a time.",
-            "hi": "जब तक नावें एक बार में तीन पार करें, किनारा संभाले रहो।"
+            "en": "Hold the bank while the boats cross.",
+            "hi": "नावें पार होने तक किनारा सँभाले रहो।"
           },
           "params": {
             "seconds": 45,
@@ -550,7 +550,7 @@
           "hud": {
             "key": "m.ch06_warn_the_naga_village.o.pole_down",
             "en": "Pole down the river to the village.",
-            "hi": "नदी में डंडा चलाकर गाँव तक जाओ।"
+            "hi": "डोंगी खेकर नदी से गाँव तक जाओ।"
           },
           "location": "loc_naga_village",
           "radius_m": 12,
@@ -777,8 +777,8 @@
           "mood": "calm",
           "text": {
             "key": "d.ch06_warn_the_naga_village.c_overlook.2",
-            "en": "The brahmin gave them a bow, I saw it. A great bow, and quivers. And to the dark chief, a discus.",
-            "hi": "ब्राह्मण ने उन्हें एक धनुष दिया, मैंने देखा। एक विशाल धनुष, और तरकश। और साँवले प्रमुख को एक चक्र।"
+            "en": "The brahmin gave them a great bow. To the dark chief, a discus.",
+            "hi": "ब्राह्मण ने उन्हें एक विशाल धनुष दिया। और साँवले प्रमुख को एक चक्र।"
           }
         },
         {
@@ -964,8 +964,8 @@
           "mood": "calm",
           "text": {
             "key": "d.ch06_warn_the_naga_village.c_secret.1",
-            "en": "They are across. Most of them.",
-            "hi": "वे पार हो गए। अधिकांश।"
+            "en": "They are across. Not all of them.",
+            "hi": "वे पार हो गए। सब नहीं।"
           }
         },
         {
@@ -974,7 +974,7 @@
           "text": {
             "key": "d.ch06_warn_the_naga_village.c_secret.2",
             "en": "Now listen. Tomorrow they will put pickets round the burning. If the captains learn of this gap by the pool, it will be closed, and the next ones will not get out. Say nothing.",
-            "hi": "अब सुनो। कल वे जलते वन के चारों ओर पहरे बिठाएँगे। अगर सरदारों को ताल वाले इस रास्ते का पता चला, तो वह बंद कर दिया जाएगा, और अगले लोग नहीं निकल पाएँगे। कुछ मत कहना।"
+            "hi": "अब सुनो। कल वे जलते वन के चारों ओर पहरे बिठाएँगे। अगर नायकों को ताल वाले इस रास्ते का पता चला, तो वह बंद कर दिया जाएगा, और अगले लोग नहीं निकल पाएँगे। कुछ मत कहना।"
           }
         }
       ],
@@ -1009,7 +1009,7 @@
           "text": {
             "key": "d.ch06_warn_the_naga_village.c_secret.choice.report",
             "en": "I am a soldier of the city, Nila. I will have to tell the captain.",
-            "hi": "मैं नगर का सैनिक हूँ, नीला। मुझे सरदार को बताना पड़ेगा।"
+            "hi": "मैं नगर का सैनिक हूँ, नीला। मुझे नायक को बताना पड़ेगा।"
           },
           "effects": [
             {
@@ -1145,7 +1145,7 @@
         {
           "speaker": "npc_o_nila",
           "mood": "afraid",
-          "text": { "key": "d.ch06n.boy.1", "en": "Kalu! Come back! The fire is that way!", "hi": "कालू! लौट आ! आग उधर है!" }
+          "text": { "key": "d.ch06n.boy.1", "en": "Mani! Come back! The fire is that way!", "hi": "मणि! लौट आ! आग उधर है!" }
         }
       ]
     },
