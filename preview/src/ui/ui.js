@@ -6,7 +6,8 @@
 import { pauseNextRow, stuckRetry, stuckWord } from '../game/progress_ui.js';
 import { pickContinue, pickSlot, saveFailed, tickQuietSave, watchLoading, savesCss, sw as saveWord, heroKit, restoreKit, savesTestApi, fileRow, horseBack } from './saves_safe.js';     // saves that do not lose the game (doc 21 P4)      // the pause menu's "Next" line in free roam
 import { MedalsUi } from './medals_ui.js';
-import { KirtiUi } from './kirti_ui.js';                 // Kirti, the compendium and its percent (doc 18 MS6)
+import { KirtiUi } from './kirti_ui.js';
+import { SabhaUi } from '../net/sabha_ui.js';               // "Play together": rooms, bouts, races (docs/design/19-multiplayer.md)                 // Kirti, the compendium and its percent (doc 18 MS6)
 import { S, INTRO, TIPS, CREDITS, CREDITS_HI, POI_HI, COLD_OPEN, ENDINGS } from './strings.js';
 import { ColdOpen, EndingCam, endingCards, buildPath, renderEnding } from './story.js';
 import { foundEndings, reachedChapter, CHAIN } from '../game/campaign.js';
@@ -88,6 +89,7 @@ class Ui {
     this.introCam = new IntroCam({ get world() { return ctx.world(); }, camera: ctx.camera, looks: ctx.looks, state: ctx.state });
     this.cold = new ColdOpen(this);
     this.medals = new MedalsUi(this);          // medals that stack, Replay, the Next card, the Chronicle (medals_ui.js)
+    this.sabha = new SabhaUi(this);            // Play together: the Sabha's panel (net/sabha_ui.js)
     this.kirti = new KirtiUi(this);            // Kirti: the compendium page, the toast of a whole percent (kirti_ui.js)
 
     this.root = el('div', 'ui', document.body); this.root.id = 'ui';
@@ -300,7 +302,7 @@ class Ui {
     const sub = { chapters: () => this.buildChapters(body, res), settings: () => this.buildSettings(body, res), credits: () => this.buildCredits(body, res), privacy: () => buildPaper(this, body, id), licences: () => buildPaper(this, body, id),
       load: () => this.buildSaves(body, res, 'load'), save: () => this.buildSaves(body, res, 'save'), journal: () => this.buildJournal(body, res), map: () => this.buildMap(body, res),
       path: () => buildPath(body, this),
-      journey: () => this.prof.buildJourney(body, res), players: () => this.prof.buildPlayers(body, res), chronicle: () => this.medals.buildChronicle(body, res), kirti: () => this.kirti.build(body, res),
+      journey: () => this.prof.buildJourney(body, res), players: () => this.prof.buildPlayers(body, res), chronicle: () => this.medals.buildChronicle(body, res), kirti: () => this.kirti.build(body, res), together: () => this.sabha.build(body, res),
       controls: () => buildControlsPage(body, this.lang, this.device) }[id];
     if (sub) sub();
     return res;
@@ -561,6 +563,7 @@ class Ui {
     add('journal', this.t('journal'), () => this.push('journal'));
     add('path', this.t('path'), () => this.push('path'));
     add('journey', this.t('journey'), () => this.push('journey'));
+    if (g && g.sabha) add('together', this.sabha.label(), () => this.push('together'));
     add('settings', this.t('settings'), () => this.push('settings'));
     add('save', this.t('save'), () => this.push('save'));
     add('load', this.t('load'), () => this.push('load'));
