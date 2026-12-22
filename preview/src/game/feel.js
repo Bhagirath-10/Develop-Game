@@ -17,7 +17,7 @@
 // Cheap: DOM only on these moments; per frame a few numbers (the hero's strength, the timers, the camera offset).
 import * as THREE from 'three';
 import { audio } from '../audio/audio.js';
-import { fw, TOWNS } from './feel_words.js';
+import { fw, TOWNS, POI_TOWN } from './feel_words.js';
 import { PW } from '../ui/patra_words.js';
 import { kirtiOf, srcOfGame } from './kirti.js';
 import { PH } from '../render/phone.js';
@@ -103,13 +103,13 @@ export class Feel {
     const g = this.g, L = this.lang();
     const loc = def.trigger?.location ?? def.giver?.location; const l = loc && g.locs && g.locs.get(loc);
     const place = l && l.name ? (L === 'hi' ? l.name.hi || l.name.en : l.name.en) : '';
-    const town = l && l.at && TOWNS[l.at.settlement]; const tn = town ? town[L === 'hi' ? 1 : 0] : '';
+    const town = l && l.at && (TOWNS[l.at.settlement] || TOWNS[POI_TOWN[l.at.poi]]); const tn = town ? town[L === 'hi' ? 1 : 0] : '';
     const tod = this.c.timeName ? this.w(this.c.timeName()) : '';
     if (!place && !tn) return;
     this.stampEl.innerHTML = `<b>${esc(place || tn)}</b><span>${esc([place ? tn : '', tod].filter(Boolean).join(' · '))}</span>`;
     this.stampEl.classList.remove('on'); void this.stampEl.offsetWidth; this.stampEl.classList.add('on');
     this.lastStamp = this.stampEl.textContent;
-    clearTimeout(this._stampT); this._stampT = setTimeout(() => this.stampEl.classList.remove('on'), 4600);
+    clearTimeout(this._stampT); if (!this.hold) this._stampT = setTimeout(() => this.stampEl.classList.remove('on'), 4600);
   }
 
   // ------------------------------------------------------------ a new objective: slide in, a soft whoosh
@@ -170,11 +170,11 @@ export class Feel {
     ].filter((x) => x[0]);
     this.lastStats = stats.map((x) => [x[0], x[2]]);
     document.body.classList.add('fx-passed');
-    this.band('pass', this.w('passed'), def ? g.text(def.title) : '', stats, 2.3);
+    this.band('pass', this.w('passed'), def ? g.text(def.title) : '', stats, 2.1);
     this.grade({ sat: 1.18, exp: 1.06, gain: [1.05, 1.0, 0.9] });
     // the victory sting (unless the fight's own just sounded)
     try { if (audio.music && this.victories() === (this.stingsAt ?? this.victories())) audio.music.sting('victory'); } catch { /* no sound yet */ }
-    clearTimeout(this._passT); this._passT = setTimeout(() => document.body.classList.remove('fx-passed'), 2600);
+    clearTimeout(this._passT); this._passT = setTimeout(() => { if (!this.hold) document.body.classList.remove('fx-passed'); }, 3200);
   }
   showFailed() {
     const e = this.failE || {}; this.n.failed++; this.note('failed ' + (e.failId || ''));
@@ -182,7 +182,7 @@ export class Feel {
     document.body.classList.add('fx-failed');
     this.band(died ? 'faint' : 'fail', this.w(died ? 'fainted' : 'failed'), died ? this.w('failed') : (this.g.failInfo && this.g.failInfo.why) || '', [], 1.4);
     this.grade({ sat: 0.18, exp: 0.82, gain: [1.0, 0.97, 0.95] });
-    clearTimeout(this._failT); this._failT = setTimeout(() => document.body.classList.remove('fx-failed'), 1500);
+    clearTimeout(this._failT); this._failT = setTimeout(() => { if (!this.hold) document.body.classList.remove('fx-failed'); }, 1500);
   }
   // fainted outside a mission (hero.js: he falls, wakes with a little strength)
   onFaint() {
@@ -207,12 +207,13 @@ export class Feel {
   band(kind, word, line, stats = [], secs = 0) {
     const el = this.bandEl; clearTimeout(this._bandT); cancelAnimationFrame(this._countF);
     if (!kind) { el.className = 'fx-band'; this.bandNow = null; return; }
+    this.lastBand = { kind, word, line };
     el.innerHTML = `<div class="fx-bw">${esc(word)}</div>` + (line ? `<div class="fx-bl">${esc(line)}</div>` : '') +
       (stats.length ? `<div class="fx-bs">${stats.map((s) => `<span data-fx="${s[2] || ''}"><b data-v="${s[0]}">${s[0] > 0 ? '+' : '−'}0</b> ${esc(s[1])}</span>`).join('')}</div>` : '');
     el.className = 'fx-band'; void el.offsetWidth; el.className = 'fx-band on ' + kind;
     this.bandNow = { kind, word, line };
     if (stats.length) this.countUp(el, 450, 1100);
-    if (secs > 0) this._bandT = setTimeout(() => { el.classList.add('out'); this._bandT = setTimeout(() => { el.className = 'fx-band'; this.bandNow = null; }, 450); }, secs * 1000);
+    if (secs > 0 && !this.hold) this._bandT = setTimeout(() => { el.classList.add('out'); this._bandT = setTimeout(() => { el.className = 'fx-band'; this.bandNow = null; }, 450); }, secs * 1000);
   }
   countUp(el, delay, dur) {
     const bs = [...el.querySelectorAll('b[data-v]')]; const t0 = performance.now() + delay; let lastTick = 0;
@@ -384,11 +385,13 @@ export class Feel {
     const f = this;
     return {
       state: () => ({ n: { ...f.n }, log: f.log.slice(), slow: f.timeScale(), shake: Math.round(f.shakeA * 1000) / 1000, sweep: !!f.sweep, bars: f.bars.classList.contains('on'),
-        stamp: f.stampEl.classList.contains('on') ? f.lastStamp : null, band: f.bandNow ? { ...f.bandNow, shown: f.bandEl.classList.contains('on') } : null,
+        stamp: f.stampEl.classList.contains('on') ? f.lastStamp : null, lastStamp: f.lastStamp || null, lastBand: f.lastBand || null, band: f.bandNow ? { ...f.bandNow, shown: f.bandEl.classList.contains('on') } : null,
         call: f.call ? { id: f.call.id, who: f.call.who, page: f.call.pages[f.call.i], pages: f.call.pages.length } : null, grade: f.fxNow ? { ...f.fxNow } : null, stats: f.lastStats || null, cheered: f.cheered ?? null }),
       slowmo: (k, s) => f.slowmo(k, s, 'test'), shake: (a) => f.shake(a), faint: () => f.onFaint(), seized: (fine) => f.onSeized({ fine }),
       letter: (e) => f.onLetter(e), jobStart: (e) => f.onJobStart(e), jobEnd: (e) => f.onJobEnd(e), cheer: () => f.cheer(), nod: () => { f.nodT = -99; f.nodNear(); return f.n.nod; },
       band: (kind, word, line, stats, secs) => f.band(kind, word, line, stats || [], secs ?? 3),
+      // hold the moments on screen (the bands, the stamp, the screen's card waiting under a band) for a picture
+      hold: (on) => { f.hold = !!on; document.body.classList.toggle('fx-hold', !!on); if (!on) { f.band(null); f.stampEl.classList.remove('on'); document.body.classList.remove('fx-passed', 'fx-failed'); } return f.hold; },
     };
   }
 }
@@ -446,13 +449,14 @@ function css() {
   .fx-bs { display: flex; gap: 22px; justify-content: center; margin-top: 12px; font: 500 15px/1 var(--sans, system-ui); color: #d9c9a8; }
   .fx-bs b { font: 700 26px/1 var(--sans, system-ui); color: #fff; font-variant-numeric: tabular-nums; margin-right: 4px; }
   .fx-bs span[data-fx="money"] b { color: #f6d36b; }
-  .fx-band.fail .fx-bw, .fx-band.faint .fx-bw, .fx-band.seized .fx-bw, .fx-band.joblose .fx-bw { background-image: linear-gradient(100deg, #c9452e 20%, #ffb39c 45%, #c9452e 70%); }
+  .fx-band.fail .fx-bw, .fx-band.faint .fx-bw, .fx-band.seized .fx-bw, .fx-band.joblose .fx-bw { background-image: linear-gradient(100deg, #e5583b 20%, #ffd3c4 45%, #e5583b 70%); }
   .fx-band.fail, .fx-band.faint, .fx-band.seized, .fx-band.joblose { background: linear-gradient(90deg, transparent, rgba(24, 4, 2, 0.84) 18%, rgba(24, 4, 2, 0.84) 82%, transparent); }
   .fx-band.job .fx-bw { font-size: 46px; background-image: linear-gradient(100deg, #6fa6ea 20%, #e4f0ff 45%, #6fa6ea 70%); }
   .fx-band.job { top: 24%; }
   @media (max-height: 500px) { .fx-band { top: 30%; padding: 12px 4vw 14px; } .fx-bw { font-size: 38px; } .fx-band.job .fx-bw { font-size: 32px; } .fx-bl { font-size: 17px; margin-top: 5px; } .fx-bs { margin-top: 8px; gap: 16px; } .fx-bs b { font-size: 20px; } }
   /* under a band the screen's own card waits a moment, then comes in */
-  body.fx-passed #game-ui .g-screen.pass > * { animation: fxcard 0.6s 1.9s both cubic-bezier(0.2, 0.8, 0.2, 1); }
+  body.fx-passed #game-ui .g-screen.pass > * { animation: fxcard 0.6s 2.25s both cubic-bezier(0.2, 0.8, 0.2, 1); }
+  body.fx-hold #game-ui .g-screen > * { animation-play-state: paused !important; }
   body.fx-failed #game-ui .g-screen.fail > * { animation: fxcard 0.45s 1.0s both cubic-bezier(0.2, 0.8, 0.2, 1); }
   @keyframes fxcard { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
   /* the call: a doota rides beside him */

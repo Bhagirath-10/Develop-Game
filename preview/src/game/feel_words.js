@@ -30,6 +30,12 @@ export const TOWNS = {
   kaurava_camp: ['Kurukshetra', 'कुरुक्षेत्र'], pandava_camp: ['Kurukshetra', 'कुरुक्षेत्र'], kshetra_grama: ['Kurukshetra', 'कुरुक्षेत्र'],
   hastina_ghat: ['Hastinapura', 'हस्तिनापुर'], kuru_goshtha: ['Kuru pastures', 'कुरु गोष्ठ'],
 };
+// the places of the old maps (regions.json POIs) and the town they belong to
+export const POI_TOWN = {
+  raja_nivesana: 'hastinapura', sabha_hall: 'hastinapura', school_of_arms: 'hastinapura', arena: 'hastinapura', arena_road: 'hastinapura', hastina_steps: 'hastinapura',
+  hastina_ferry: 'hastinapura', hastina_shmashana: 'hastinapura', indra_pole_ground: 'hastinapura', great_banyan_kuru: 'hastinapura',
+  lac_house: 'varanavata', tunnel_mouth: 'varanavata', pashupati_festival: 'varanavata',
+};
 export function fw(lang, k, vars) {
   let s = (FW[lang] && FW[lang][k]) ?? FW.en[k] ?? k;
   if (vars) for (const [a, b] of Object.entries(vars)) s = s.replace('{' + a + '}', b);

@@ -49,7 +49,7 @@ export function rimLight(root) {
 export function setRim(sunDir, sunColor, el) {
   Object.assign(RIM.dir, { x: sunDir.x, y: sunDir.y, z: sunDir.z });
   const low = 1 - Math.min(1, Math.max(0, el) / 60);           // a low sun draws a stronger rim
-  const k = 0.35 + 0.75 * low;
+  const k = 0.6 + 1.3 * low;
   Object.assign(RIM.col, { x: sunColor.r * k, y: sunColor.g * k, z: sunColor.b * k, w: 1 });
 }
 
@@ -62,11 +62,12 @@ export function waterLook(m) {
     sh.fragmentShader = 'uniform float uWaterT;\nvarying vec3 vWPos;\n' + sh.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 {
   vec2 wp = vWPos.xz; float wt = uWaterT; vec2 wg = vec2( 0.0 );
-  wg += vec2( 0.9, 0.44 ) * cos( dot( wp, vec2( 0.9, 0.44 ) ) * 0.8 + wt * 1.5 ) * 0.8;
-  wg += vec2( -0.3, 0.95 ) * cos( dot( wp, vec2( -0.3, 0.95 ) ) * 1.9 + wt * 2.2 ) * 0.45;
-  wg += vec2( 0.7, -0.71 ) * cos( dot( wp, vec2( 0.7, -0.71 ) ) * 3.7 + wt * 3.1 ) * 0.25;
-  wg += vec2( 0.2, 0.98 ) * cos( dot( wp, vec2( 0.2, 0.98 ) ) * 7.3 + wt * 4.3 ) * 0.14;
-  float wf = ( 1.0 - smoothstep( 40.0, 320.0, length( vWPos - cameraPosition ) ) ) * 0.12;
+  wg += vec2( 0.9, 0.44 ) * cos( dot( wp, vec2( 0.9, 0.44 ) ) * 1.3 + wt * 1.5 ) * 0.5;
+  wg += vec2( -0.42, 0.91 ) * cos( dot( wp, vec2( -0.42, 0.91 ) ) * 2.3 + wt * 2.2 ) * 0.45;
+  wg += vec2( 0.7, -0.71 ) * cos( dot( wp, vec2( 0.7, -0.71 ) ) * 4.1 + wt * 3.1 ) * 0.35;
+  wg += vec2( 0.2, 0.98 ) * cos( dot( wp, vec2( 0.2, 0.98 ) ) * 7.7 + wt * 4.3 ) * 0.25;
+  wg += vec2( -0.95, -0.3 ) * cos( dot( wp, vec2( -0.95, -0.3 ) ) * 11.3 + wt * 5.1 ) * 0.18;
+  float wf = ( 1.0 - smoothstep( 15.0, 140.0, length( vWPos - cameraPosition ) ) ) * 0.05;
   normal = normalize( ( viewMatrix * vec4( normalize( vec3( - wg.x * wf, 1.0, - wg.y * wf ) ), 0.0 ) ).xyz );
 }`);
   };
@@ -244,8 +245,9 @@ export class SkyLife {
         // a banner each side of the place; on a roof or a wall top when there is one
         for (const s of [-1, 1]) {
           const q = { x: p.x + s * 0.007, y: p.y + 0.002 }; const lq = w.toLocal(q.x, q.y);
-          const g0 = w.heightAt(lq, false), top = w.heightAt(lq, true); if (g0 == null) continue;
-          this.places.banners.push({ ...q, h: top != null && top - g0 > 1.5 && top - g0 < 16 ? top : g0, s: this.places.banners.length });
+          // only on a wall, a gate or a roof (a pole alone in a field looked lost)
+          const g0 = w.heightAt(lq, false), top = w.heightAt(lq, true); if (g0 == null || top == null || top - g0 < 1.5 || top - g0 > 16) continue;
+          this.places.banners.push({ ...q, h: top, s: this.places.banners.length });
         }
         added = true;
       }

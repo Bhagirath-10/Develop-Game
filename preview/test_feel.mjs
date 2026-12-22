@@ -31,7 +31,7 @@ const check = (what, ok, detail) => { if (!ok) failed = true; console.log(`${ok 
 const report = { at: new Date().toISOString(), runs: {} };
 // the world scenes: km, compass direction he faces, time of day
 const SCENES = {
-  street: { x: 9.0, y: 9.44, deg: 0, time: 'afternoon' },
+  street: { x: 9.0, y: 9.405, deg: 0, time: 'afternoon' },
   dusk: { x: 8.68, y: 9.28, deg: 268, time: 'evening' },
   river: { x: 9.73, y: 9.30, deg: 95, time: 'morning' },
 };
@@ -130,13 +130,15 @@ for (const [tag, dir] of sites) {
     // ---------------------------------------------------------------- a mission: the start
     await E(() => window.__preview.game.teleport('loc_school_armoury', 0.3));
     const off = await until('the mission offered', (x) => x.offered === 'ch01_school_of_arms', 60000);
+    if (after) await E(() => window.__preview.feel.hold(true));
     if (off) {
       if (phone) await E(() => window.__preview.game._game.interact()); else await page.keyboard.press('KeyE');
       await until('the mission started', (x) => x.mission === 'stage');
       await sleep(700);
       if (after) {
         const f = await F();
-        check(`${tier}: the start: black bars, the place stamp, the swell`, f.n.intro === 1 && /School of Arms|शस्त्र/.test(f.stamp || '') && f.bars, { n: f.n.intro, stamp: f.stamp, bars: f.bars, log: f.log });
+        // (black bars of its own unless the mission opens on a cutscene, as ch01 does: the cutscene's bars then)
+        check(`${tier}: the start: the place stamp with the town, black bars`, f.n.intro === 1 && /Armoury|शस्त्रागार/.test(f.lastStamp || '') && /Hastinapura|हस्तिनापुर/.test(f.lastStamp || '') && (f.bars || (await S()).conversation), { n: f.n.intro, stamp: f.lastStamp, bars: f.bars, log: f.log });
       }
       await shot('mission_start', 'the start of a mission', 2);
       // the intro cutscene skipped, the first objective slides in
@@ -154,11 +156,12 @@ for (const [tag, dir] of sites) {
         await E(() => window.__preview.game.card.enterStage('set_target'));
         await until('stage set_target', (x) => x.stage === 'set_target');
         const fid = await E(() => window.__preview.game.card.failNow());
-        await page.waitForSelector('.g-screen.on.sf [data-action="retry"]', { timeout: 60000 * SLOW });
-        await sleep(400);
+        await page.waitForFunction(() => { const g = window.__preview.feel.state().grade; return g && g.sat < 0.6; }, null, { timeout: 30000 * SLOW }).catch(() => {});
         const ff = await F();
-        check(`${tier}: the fail band with the reason, the world goes grey`, fid && ff.band && ff.band.kind === 'fail' && ff.band.line.length > 0 && ff.grade && ff.grade.sat < 0.95, { fid, band: ff.band, grade: ff.grade });
+        check(`${tier}: the fail band with the reason, the world goes grey`, fid && ff.band && ff.band.kind === 'fail' && ff.band.line.length > 0 && ff.grade && ff.grade.sat < 0.6, { fid, band: ff.band, grade: ff.grade });
         await shot('failed', 'mission failed', 2);
+        await E(() => window.__preview.feel.hold(false));
+        await page.waitForSelector('.g-screen.on.sf [data-action="retry"]', { timeout: 60000 * SLOW });
         await sleep(1500);
         await page.click('.g-screen.on.sf [data-action="retry"]');
         await until('retried', (x) => x.mission === 'stage' && !x.fail);
@@ -166,6 +169,7 @@ for (const [tag, dir] of sites) {
         check(`${tier}: after Retry the colour comes back`, !(await F()).grade || (await F()).grade.sat > 0.9, (await F()).grade);
       }
       // the pass: the band with the numbers, then the card
+      if (after) await E(() => window.__preview.feel.hold(true));
       await E(() => window.__preview.ui.profiles.finishMission());
       await page.waitForSelector('.g-screen.on.pass', { timeout: 120000 * SLOW });
       await sleep(900);
@@ -173,6 +177,7 @@ for (const [tag, dir] of sites) {
         const f = await F();
         check(`${tier}: the passed band: title and what was earned counting up`, f.band && f.band.kind === 'pass' && /School of Arms/.test(f.band.line) && Array.isArray(f.stats) && f.stats.length >= 1, { band: f.band, stats: f.stats });
         await shot('passed', 'mission passed: the band', 1);
+        await E(() => window.__preview.feel.hold(false));
         await sleep(2600);
       } else await sleep(1500);
       await shot('passed_card', 'the card', 2);
@@ -183,30 +188,31 @@ for (const [tag, dir] of sites) {
     } else check(`${tier}: the mission was offered`, false);
 
     if (after) {
+      await E(() => window.__preview.feel.hold(true));
       // ---------------------------------------------------------------- fainted, seized
       await E(() => window.__preview.game.heat.setHp(0)); await frames(3);
       let f = await F();
       check(`${tier}: fainted outside a mission: the band, slow motion`, f.n.fainted === 1 && f.band && f.band.kind === 'faint', { n: f.n, band: f.band, log: f.log.slice(-4) });
       await shot('fainted', 'fainted', 1);
       await E(() => window.__preview.game.heat.setHp(100));
-      await sleep(3000);
+      await E(() => window.__preview.feel.hold(false)); await sleep(1000); await E(() => window.__preview.feel.hold(true));
       await E(() => window.__preview.game._game.bus.emit('Busted', { fine: 2, level: 2 })); await frames(2);
       f = await F(); check(`${tier}: seized by the watch: the band and the fine`, f.n.seized === 1 && f.band && f.band.kind === 'seized' && /2/.test(f.band.line), f.band);
-      await sleep(3000);
+      await shot('seized', 'seized by the watch', 1);
       // ---------------------------------------------------------------- a side job: start band, pay, cheer
       await E(() => window.__preview.game._game.bus.emit('ActivityStarted', { kind: 'race', wager: 2 })); await frames(2);
       f = await F(); check(`${tier}: a side job starts with its title band`, f.n.jobStart === 1 && f.band && f.band.kind === 'job', f.band);
       await shot('job_start', 'a side job starts', 1);
-      await sleep(2800);
       await E(() => window.__preview.game._game.bus.emit('ActivityEnded', { kind: 'race', won: true, pay: 5, record: null, abandoned: false })); await frames(2);
       await sleep(700);
       f = await F(); check(`${tier}: a job won: the pay counting up, the people cheer`, f.n.jobEnd === 1 && f.band && f.band.kind === 'jobwin' && f.n.cheer === 1 && f.stats !== undefined, { band: f.band, cheer: f.n.cheer, cheered: f.cheered });
       await shot('job_won', 'a job won: the pay', 1);
-      await sleep(3000);
+      await E(() => window.__preview.feel.hold(false));
       // ---------------------------------------------------------------- a letter while riding: a call
       const call = await E(async () => {
         const H = window.__preview.hero._h, P = window.__preview.hero._h.patra;
         H.mount.riding = true;
+        P.prime = false; P.st.skipped = [];            // (a new game's first look primes the letters already due: here they come)
         const id = P.check(true);
         await new Promise((r) => setTimeout(r, 300));
         const st = window.__preview.feel.state();

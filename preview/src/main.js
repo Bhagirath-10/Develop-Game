@@ -791,7 +791,9 @@ function updateCamera(dt) {
   camera.rotateZ(Math.sin(cam.bob) * 0.0035 * moving);
   setSight(camera, camTarget);            // the leaves and awnings between the camera and his head are left out
   // a wider view when running and in fast travel
-  setFov(cam.baseFov + (7 * run + (state.fast ? 9 : 0)) * tune.motion, dt * 3);
+  // (and wider again at a gallop or a chariot's run: the speed is felt; feel.js, Dec 22)
+  const gallop = state.fast ? 0 : THREE.MathUtils.clamp((state.speed - S.run * 1.1) / 7, 0, 1);
+  setFov(cam.baseFov + (7 * run + 6 * gallop + (state.fast ? 9 : 0)) * tune.motion, dt * 3);
 }
 function setFov(f, k) {
   const nf = cam.fov + (f - cam.fov) * Math.min(1, k);
