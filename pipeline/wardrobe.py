@@ -1197,7 +1197,7 @@ def jewellery(body, rig, co, st, J, female):
     g = J.get('girdle')
     if g:
         wdt = 0.6 if g == 'chain' else 1.0
-        obs.append(O.wrap_band(torso, waist - up * 0.012, up, (1, 0, 0), [-0.014 * wdt, -0.005 * wdt, 0.005 * wdt, 0.014 * wdt], [0.028, 0.032, 0.032, 0.028],
+        obs.append(O.wrap_band(torso, waist - up * 0.012, up, (1, 0, 0), [-0.014 * wdt, -0.005 * wdt, 0.005 * wdt, 0.014 * wdt], [0.027, 0.030, 0.030, 0.027],
                                M('gold' if g == 'chain' else g), 'kamarband', thick=0.003, sub=1))
     e = J.get('earrings')
     if e: obs += earrings(body, rig, e, M(e if e in ('bone', 'wood') else (J.get('ear_metal') or 'gold')))
