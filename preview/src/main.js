@@ -10,6 +10,7 @@ import { startGame, MISSION_CHARS } from './game/game.js';
 import { townCast, dress, setTownLang, work as townWork, townInfo } from './game/townsfolk.js';
 import { Look, TIMES } from './render/look.js';
 import { DayClock } from './render/night.js';
+import { setDull } from './render/burning.js';
 import { LampField } from './render/lamps.js';
 import { TIERS, RQ, pickTier, FpsGovernor, DynamicRes, StepWatch, isPhoneAgent, isSoftwareGl, probeGpu, gpuStep, phoneTier, MAX_STEP, BATTERY } from './render/quality.js';
 import { Thermal, WARM_NOTE } from './render/thermal.js';
@@ -220,7 +221,7 @@ function updateFarLand() {
 // grade; by its name or as the game's clock runs (src/render/night.js DayClock).
 let timeIdx = 0, lamps = null;
 const day = new DayClock({ looks, times: TIMES, hour: () => (game ? game.hour : null), shown: (i, t) => {
-  timeIdx = i; const lit = Math.sin(THREE.MathUtils.degToRad(t.el));
+  timeIdx = i; setDull(1 - 0.84 * (t.night || 0)); const lit = Math.sin(THREE.MathUtils.degToRad(t.el));
   if (ground) ground.setDustColour(new THREE.Color(0.62, 0.52, 0.4).multiply(looks.sunColor).multiplyScalar(t.night ? (0.5 + 0.5 * t.lit) * (1 - 0.72 * t.night) : 0.5 + 0.5 * lit));
 } });
 const setTime = (i) => day.name(i), setHour = (h) => day.set(h);

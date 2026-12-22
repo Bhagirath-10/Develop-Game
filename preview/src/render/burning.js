@@ -13,3 +13,9 @@ export function burning(scene) {
   }
   return out;
 }
+
+// Flat colours that no light reaches (smoke, blown leaves) must not glow at night: their material is told here, and its
+// colour follows the light of the hour
+const flat = new Set(); let light = 1;
+export function dull(m) { const c = m.color.clone(); if (typeof WeakRef !== 'undefined') flat.add({ ref: new WeakRef(m), c }); m.color.multiplyScalar(light); return m; }
+export function setDull(k) { if (Math.abs(k - light) < 0.004) return; light = k; for (const x of flat) { const m = x.ref.deref(); if (m) m.color.copy(x.c).multiplyScalar(k); else flat.delete(x); } }
