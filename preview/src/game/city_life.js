@@ -159,6 +159,7 @@ export class CityLife extends TownLife {
     void near;
   }
   few() { this.inSight(); return this.close < Math.min(this.market ? 7 : 5, (this.wanted || 0) * 0.6); }
+  farAhead(hp) { let k = 0; for (const m of this.live) if (m.tl.wide && flat(m.obj.position, hp) > 60 && (this.speedNow() < 0.8 || (m.obj.position.x - hp.x) * this.dirX + (m.obj.position.z - hp.z) * this.dirZ > 0)) k++; return k; }
   farOf(q) { return q.f === this.fieldN ? q.far : 1e3; }
   // how many the player can see now (counted a few times a second)
   inSight() { if (this.t - (this.sightT ?? -9) > 0.4) { this.sightT = this.t; let k = 0; this.close = 0; for (const n of this.live) if (!this.hidden(n.obj.position, 0.4)) { const d = flat(n.obj.position, this.state.pos); if (d < 34) this.close++; k += d < 45 ? 1 : d < 75 ? 0.45 : 0.15; if (d < 60) n.tl.met = true; } this.sight = k; } return this.sight || 0; }
@@ -341,7 +342,7 @@ export class CityLife extends TownLife {
     const animals = new Set(); const src = this.world.animals && this.world.animals.src; for (const a of ['cow', 'goat']) if (src && src.has(a) && this.world.animals.ready) animals.add(a);
     // (a market has its sellers and buyers first)
     const cls = n.c.cls, trade = this.market && !R.isNight(this.hour()) && cls !== 'child' && cls !== 'guard' && (now || Math.random() < 0.6) ? ((have.seller || 0) < 3 && places.has('stall') ? 'seller' : (have.buyer || 0) < 2 && places.has('counter') ? 'buyer' : null) : null;
-    const role = n.want1 || trade || R.roleFor(n.c.cls, { hour: this.hour(), have, places, animals }), D = R.ROLES[role];
+    const role = n.want1 || trade || (cls === 'guard' && places.has('gate') && 'guard') || R.roleFor(n.c.cls, { hour: this.hour(), have, places, animals }), D = R.ROLES[role];
     const wide = Math.max(reach, Math.min(115, this.tiny(0.95) + 28)); const list = []; const score = (x, y, q, post) => {
       const dx = x - hx, dy = y - hy, d = Math.hypot(dx, dy); if (d < least || d > (D.at === 'stall' ? wide : reach)) return -1e9;
       let c = 0; for (const m of this.live) { const e = Math.hypot(this.wx(m.obj.position) - x, this.wy(m.obj.position) - y); if (e < 16) c += 1 - e / 16; }
@@ -353,7 +354,7 @@ export class CityLife extends TownLife {
     if (D.at && D.at !== 'street') { for (const p of this.posts) if (p.kind === D.at && !p.taken && !p.bad) { const s = score(p.x, p.y, null, p); if (s > -1e8) list.push({ s, p, x: p.x, y: p.y }); } }
     else for (const q of this.net.near(hx, hy, reach, now ? 1e9 : 30)) { const s = score(q.x, q.y, q); if (s > -1e8) list.push({ s, q, x: q.x, y: q.y }); }
     // a long straight street: from its far end, a speck still, they come towards him
-    if (!now && !D.at && v < 3 && this.inSight() < this.wanted * 0.4 && this.live.reduce((k, m) => k + (m.tl.wide && flat(m.obj.position, hp) > 60), 0) < 3) { const f = this.tiny(1.75); if (f < 135) for (let k = 0; k < 4; k++) { const d = f + 3 + k * 6, x = hx + fx * d, y = hy - fz * d; if (this.net.way(hx + fx * 8, hy - fz * 8, x, y) < 0) break; const q = this.net.nearest(x, y, 9); if (q) list.push({ s: rnd(0.2, 0.8), q, x: q.x, y: q.y, far: true }); } }
+    if (!now && !D.at && (v > 3 || this.inSight() < this.wanted * 0.4) && this.farAhead(hp) < (v > 3 ? 6 : 3)) { const f = this.tiny(1.75); if (f < 135) for (let k = 0; k < 4; k++) { const d = f + 3 + k * 6, x = hx + fx * d, y = hy - fz * d; if (this.net.way(hx + fx * 8, hy - fz * 8, x, y) < 0) break; const q = this.net.nearest(x, y, 9); if (q) list.push({ s: rnd(0.2, 0.8), q, x: q.x, y: q.y, far: true }); } }
     list.sort((a, b) => b.s - a.s);
     for (let i = 0; i < Math.min(list.length, now ? 14 : 18); i++) {
       const c = list[i], p = this.toScene(c.x, c.y);
@@ -362,7 +363,8 @@ export class CityLife extends TownLife {
       const tall = c.p && c.p.seat ? 0.95 : 1.75; if (!now && !this.unseen(p, tall)) continue;
       // no house over it, no water (a post stands at its own thing, which is no wall)
       const top = this.world.heightAt(p, true); if (g < 0.3 || (top !== null && top - g > 0.25 && !c.p) || this.c.treeAt(p, 0.3)) { if (c.p) c.p.bad = true; else this.net.cells.set(this.net.key(c.q.i, c.q.j), null); continue; }
-      if (top !== null && top - g > 0.9 && c.p && !/stall/.test(c.p.id || '')) { c.p.bad = true; continue; }
+      // (under the gate's roof is no fault: only its walls are looked for)
+      if (c.p && c.p.gate ? [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([x, z]) => this.c.wallAhead(p, _d.set(x, 0, z), 0.25)) : top !== null && top - g > 0.9 && c.p && !/stall/.test(c.p.id || '')) { c.p.bad = true; continue; }
       // from his place there must be a way into the street
       if (c.p && !c.p.seat && c.p.way === undefined) { const q = this.net.nearest(c.x, c.y, 13); c.p.way = !!q && this.net.way(c.x, c.y, q.x, q.y, c.p.ex, c.p.ey) > 0.24; if (!c.p.way) { c.p.bad = true; continue; } }
       if (D.pair) { if (this.pairUp(n, c.q, p, now)) return true; continue; }

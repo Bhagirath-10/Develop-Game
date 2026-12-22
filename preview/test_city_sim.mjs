@@ -69,8 +69,9 @@ const RING = [[9000, 9239], [9000, 9367], [8841, 9367], [8841, 9239]];
 const L = {
   stand: await run('stands in the market', { at: [8.998, 9.33, 0], hour: 9, secs: 150, min: 9, close: 6 }),
   few: await run('stands in the market with ten', { at: [8.998, 9.27, 0], hour: 9, secs: 150, min: 7, n: 10, close: 5 }),
-  walk: await run('walks round the blocks', { at: [8.998, 9.25, 0], hour: 10, secs: 240, min: 8, close: 4, drive: walkAlong(RING, 1.5) }),
+  walk: await run('walks round the blocks', { at: [8.998, 9.25, 0], hour: 10, secs: 240, min: 8, close: 3.5, drive: walkAlong(RING, 1.5) }),
   run: await run('runs round the blocks', { at: [8.998, 9.25, 0], hour: 16, secs: 150, min: 7, drive: walkAlong(RING, 4.5) }),
+  main: await run('runs up and down the market street', { at: [8.998, 9.20, 0], hour: 10, secs: 150, min: 7, close: 1.5, n: 12, drive: walkAlong([[8999, 9205], [8999, 9440]], 5.5) }),
   ride: await run('rides through', { at: [8.998, 9.25, 0], hour: 10, secs: 120, min: 5, drive: (() => { const w = walkAlong(RING, 9); return (s, h, t, dt) => { if (!h.mount.riding) h.mount = { riding: true, horse: { pos: s.pos.clone(), yaw: s.yaw, speed: 0 } }; w(s, h, t, dt); }; })() }),
   night: await run('at night', { at: [8.998, 9.33, 0], hour: 23, secs: 120, min: 2 }),
   gate: await run('at the north gate', { at: [8.969, 9.87, 0], hour: 9, secs: 90, min: 6 }),

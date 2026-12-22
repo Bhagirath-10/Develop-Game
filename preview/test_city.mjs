@@ -80,12 +80,15 @@ try {
     } else {
       const run = { market: [AT.market, 9], lane: [AT.lane, 10], gate: [AT.gate, 9], night: [AT.market, 22], horse: [AT.market, 10], fear: [AT.lane, 10], scene: [AT.lane, 10] }[part]; await hour(run[1]); await go(run[0]);
       let s = await until((x) => x.live >= Math.max(2, x.want - 1), 25000); await frames(6); await shot(part + '_1'); const seen1 = await inView(); console.log('  ' + JSON.stringify(s)); await watch(true);
-      if (part === 'horse') { const ok = await E(() => { const h = window.__preview.game._game.city.h; const m = h.mount; if (m.testRide) m.testRide(); return !!m.riding; }); console.log('  riding ' + ok); }
+      if (part === 'horse') {
+        const ok = await E(async () => { const h = window.__preview.game._game.city.h, m = h.mount; if (!m.horse) await m.spawnHorse(); m.horse.pos.copy(h.state.pos); m.horse.yaw = h.state.yaw; m.horse.state = 'waiting'; m.mount(); m.gait = 2; return !!m.riding; }); check('horse: he is on the horse', ok);
+      }
       if (part === 'fear') {
         const mid = await E(() => { const C = window.__preview.game._game.city; const n = C.live.slice().sort((a, b) => a.obj.position.distanceTo(C.state.pos) - b.obj.position.distanceTo(C.state.pos)); const p = C.state.pos.clone(); C.bus.emit('Commotion', { pos: p, radius: 30, kind: 'fight' }); return n.length; }); await frames(12); await shot('fear_2'); const pp = await P(); check('fear: they run, cower or stand up', pp.filter((x) => /flee|afraid|cower|brave|stepping/.test(x.mode)).length >= 1, pp.map((x) => [x.role, x.mode, x.d])); await E(() => window.__preview.city.calmNow()); await walk(6); const p2 = await P(); check('fear: then the day goes on', p2.filter((x) => /flee|afraid|cower/.test(x.mode)).length <= 1, p2.map((x) => [x.role, x.mode])); void mid;
       } else if (part === 'scene') {
         await E(() => { window.__preview.game._game.sabha = { on: true }; }); await frames(3); check('scene: nobody in a room with other players', (await S()).live === 0); await E(() => { window.__preview.game._game.sabha = null; }); await frames(6); check('scene: and back after it', (await S()).live > 2, (await S()).live);
-      } else { await walk(Number(process.env.CITY_S || 14)); await shot(part + '_2'); const seen2 = await inView(); check(`${part}: enough in view after a walk`, seen2.length >= Math.max(1, NEED[part] - (part === 'horse' ? 4 : 1)), seen2); await walk(Number(process.env.CITY_S || 14) / 2, ['KeyW', 'ShiftLeft']); await shot(part + '_3'); }
+      } else { await walk(Number(process.env.CITY_S || 14)); await shot(part + '_2'); const seen2 = await inView(); check(`${part}: enough in view after a walk`, seen2.length >= Math.max(1, NEED[part] - (part === 'horse' ? 4 : 1)), seen2); await walk(Number(process.env.CITY_S || 14) / 2, ['KeyW', 'ShiftLeft']); await shot(part + '_3'); console.log('  third picture', JSON.stringify(await inView()), JSON.stringify(await E(() => { const C = window.__preview.game._game.city, p = C.state.pos; return { at: [Math.round(C.wx(p)), Math.round(C.wy(p))], v: C.speedNow(), riding: !!C.h.mount.riding }; })));
+        if (part === 'horse') await E(() => window.__preview.game._game.city.h.mount.dismount(true)); }
       check(`${part}: in view when he arrives`, seen1.length >= NEED[part], seen1); const w = await watch(false); await judge(part, w, part === 'night' ? 2 : part === 'gate' ? 3 : 5); report.numbers[part] = { ...w, state: await S() }; console.log('  ' + JSON.stringify((await S()).stat));
     }
   }
