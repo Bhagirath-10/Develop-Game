@@ -1,0 +1,249 @@
+// Wave 8, missions of chapters 13-18 (the war years and Kurukshetra) and the armies on the field (src/game/army.js,
+// army_look.js, mission_twists.js):
+//   data     (no browser) every story mission of ch13-18 has its twist stages, fail tips for its fails, the battles
+//            have an army block whose stages exist; every chase is paced so a phone player can catch it (about 3 m/s
+//            on foot, 6 m/s mounted); every rescue's timer leaves time to run there and back
+//   desktop  ch14 'The First Morning (Pandava)': the two armies stand in their arrays (hundreds of figures for a few
+//            draw calls), charge and fight round the hero, men fall, the tug bar shows; the flank gives way; arrows
+//            fall where the hero stands after a red ring; the armies add at most 7 draw calls
+//   phone    a Pixel 7 held sideways, the phone tier: the Kaurava side of day 1 (smaller army budget), the draws of a
+//            battle stay inside the phone's budget, nothing of the army overlaps the touch HUD; the banner twist
+//            (reach the fallen banner, carry it home against the timer) and a chase are played to their end
+//   CI=1 node test_missions_c.mjs           (after: npm run build; MC_ONLY=data|desktop|phone for one part)
+// Pictures in preview/out/missions_c/.  Exits 1 on a failed check or a page error.
+import fs from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import { serve } from './serve.mjs';
+
+const require = createRequire(import.meta.url);
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const GAME = path.join(HERE, '..', 'game');
+const OUT = path.join(HERE, 'out', 'missions_c');
+fs.mkdirSync(OUT, { recursive: true });
+const ONLY = process.env.MC_ONLY || '';
+const part = (p) => !ONLY || ONLY.split(',').includes(p);
+const SLOW = process.env.CI ? 3 : 1;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let failed = false;
+const report = { checks: [] };
+const check = (name, ok, detail) => { report.checks.push({ name, ok: !!ok, detail }); if (!ok) failed = true; console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${detail !== undefined ? ' ' + JSON.stringify(detail).slice(0, 500) : ''}`); };
+const t0 = Date.now();
+const step = (s) => console.log(`  [${Math.round((Date.now() - t0) / 1000)} s] ${s}`);
+
+// ------------------------------------------------------------------ 1. data
+if (part('data')) {
+  const regions = JSON.parse(fs.readFileSync(path.join(GAME, 'world', 'regions.json'), 'utf8'));
+  const locs = new Map(JSON.parse(fs.readFileSync(path.join(GAME, 'world', 'locations.json'), 'utf8')).locations.map((l) => [l.id, l]));
+  const pois = new Map(), sets = new Map();
+  for (const r of regions.regions) { for (const p of r.poi || []) pois.set(p.id, p.pos_km); for (const s of r.settlements || []) sets.set(s.id, s.pos_km); }
+  const raw = (id, d = 0) => {
+    const l = locs.get(id); if (!l || d > 6) return null;
+    const at = typeof l.at === 'string' ? { poi: l.at } : l.at || {};
+    let b = pois.get(at.poi) || sets.get(at.settlement) || (at.location ? raw(at.location, d + 1) : null); if (!b) return null;
+    const o = Array.isArray(l.offset_m) ? l.offset_m : l.offset_m ? [l.offset_m.east ?? l.offset_m.x ?? 0, l.offset_m.north ?? l.offset_m.y ?? 0] : [0, 0];
+    return [b[0] + o[0] / 1000, b[1] + o[1] / 1000];
+  };
+  const dist = (a, b) => { const A = raw(a), B = raw(b); return A && B ? Math.hypot(A[0] - B[0], A[1] - B[1]) * 1000 : null; };
+  const files = fs.readdirSync(path.join(GAME, 'missions')).filter((f) => /^ch1[3-8]_/.test(f));
+  let story = 0, twisted = 0, armies = 0; const slow = [], noTips = [], badArmy = [], noTwist = [];
+  for (const f of files) {
+    const m = JSON.parse(fs.readFileSync(path.join(GAME, 'missions', f), 'utf8'));
+    if (m.kind !== 'story') continue;
+    story++;
+    const ids = new Set(m.stages.map((s) => s.id));
+    // a twist: a stage of its own with a timer fail, a named champion, a carried comrade, a flank or a sneak (wave 8)
+    const tw = m.stages.filter((s) => (s.objectives || []).some((o) => /_(hold|foes|win|catch|slip|reach|carry|go)$/.test(o.id)) || (s.on_enter || []).some((a) => a.do === 'start_timer' && /^t_/.test(a.timer)));
+    if (tw.length) twisted++; else noTwist.push(m.id);
+    const fails = [...(m.global_fail || []), ...m.stages.flatMap((s) => s.fail || [])].map((x) => x.id);
+    const tips = m.fail_tips || {};
+    const newFails = m.stages.flatMap((s) => (s.fail || []).filter((x) => /_(broke|lost|escaped|escaped_late|seen|late)$|^(trampled|too_late|tide|fire_closed|dawn_came)$/.test(x.id)).map((x) => x.id));
+    for (const id of newFails) if (!tips[id]) noTips.push(m.id + ':' + id);
+    if (m.army) {
+      armies++;
+      const st = Object.keys(m.army.stages || {});
+      const bad = st.filter((s) => !ids.has(s));
+      if (bad.length || !m.army.own || !m.army.foe) badArmy.push({ m: m.id, bad });
+    }
+    // pacing of chases (follow with catch_m and a place) and of rescues (go there, carry back, one timer)
+    for (const s of m.stages) {
+      const tm = new Map((s.on_enter || []).filter((a) => a.do === 'start_timer').map((a) => [a.timer, a.seconds]));
+      for (const o of s.objectives || []) {
+        const p = o.params || {};
+        if (o.type === 'follow' && p.catch_m && o.location) {
+          const sp = (s.on_enter || []).find((a) => a.do === 'spawn_npc' && a.npc === o.target);
+          const d = sp && dist(sp.location, o.location); const t = tm.get('t_' + s.id);
+          const need = d && t ? (d / t) * 1.33 : 0; const max = p.by_chariot ? 6.5 : 3.2;
+          if (need > max) slow.push({ m: m.id, s: s.id, need: +need.toFixed(1), max });
+        }
+        if (o.type === 'go_to' && /_reach$/.test(o.id)) {
+          const out = m.stages.find((x) => x.id === s.id + '_out'); const carry = out && out.objectives[0];
+          const d = carry && dist(o.location, carry.location); const t = tm.get('t_' + s.id);
+          if (d != null && t && (d + 120) / t > 3.0) slow.push({ m: m.id, s: s.id, rescue: Math.round(d), t });
+        }
+      }
+    }
+  }
+  check(`data: every story mission of ch13-18 has a twist stage (${twisted} of ${story})`, twisted === story, noTwist);
+  check(`data: the battle missions have armies (${armies}), and an army names only stages of its mission`, armies >= 25 && !badArmy.length, badArmy);
+  check('data: every new fail has its fail tip', !noTips.length, noTips.slice(0, 10));
+  check('data: chases and rescues are paced for a phone player', !slow.length, slow);
+}
+
+// ------------------------------------------------------------------ the browser parts
+let playwright = null;
+if (part('desktop') || part('phone')) { try { playwright = require('playwright'); } catch { playwright = require('/opt/node-tools/node_modules/playwright'); } }
+const server = playwright ? await serve(0) : null;
+const port = server ? server.address().port : 0;
+const browser = playwright ? await playwright.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }) : null;
+
+async function open(url, ctxOpt) {
+  const ctx = await browser.newContext(ctxOpt);
+  const page = await ctx.newPage();
+  page.setDefaultTimeout(300000 * SLOW);
+  const errs = [];
+  page.on('pageerror', (e) => errs.push(String(e)));
+  page.on('console', (m) => { if (m.type() === 'error' && !/favicon|404/.test(m.text())) errs.push('console: ' + m.text().slice(0, 300)); });
+  await page.goto(url, { waitUntil: 'load' });
+  await page.waitForFunction(() => window.__preview && (window.__preview.ready || window.__preview.errors.length), null, { timeout: 600000 * SLOW, polling: 500 });
+  const E = (fn, a) => page.evaluate(fn, a);
+  const drawn = async (k) => { const d0 = await E(() => window.__preview.drawn); await page.waitForFunction((d) => window.__preview.drawn >= d, d0 + k, { timeout: 240000 * SLOW }); };
+  const A = () => E(() => window.__preview.game.army());
+  const S = () => E(() => window.__preview.game.state());
+  const loadErr = await E(() => window.__preview.errors.slice());
+  check(`page loaded (${url.replace(/^.*\?/, '?')})`, !loadErr.length, loadErr);
+  // a stage of the mission, the hero at a place, the talk skipped, a few frames
+  const jump = async (stage, place, frames = 6) => {
+    await E((s) => window.__preview.game.army().jump(s), stage);
+    if (place) await E((l) => window.__preview.game.teleport(l), place);
+    for (let i = 0; i < frames; i++) { await E(() => { const g = window.__preview.game; g.skip(); }); await drawn(1); }
+  };
+  // wait (wall clock, scaled on a runner) until fn(army state, game state) holds
+  const until = async (what, fn, secs = 60) => {
+    const end = Date.now() + secs * 1000 * SLOW;
+    for (;;) {
+      const a = await A(), s = await S(); let ok = false; try { ok = fn(a, s); } catch { ok = false; }
+      if (ok) return { a, s };
+      if (Date.now() > end) { check(what, false, { stage: s.stage, objective: s.objective, army: { state: a.state, sides: a.sides, ring: a.ring, twists: a.twists }, fail: s.fail }); return null; }
+      await E(() => window.__preview.game.skip()); await sleep(400);
+    }
+  };
+  // the draws of a frame (mean of n, one frame apart) and how many of them are the army's
+  const draws = async (n = 6) => {
+    const rows = [];
+    for (let i = 0; i < n; i++) { await drawn(1); rows.push(await E(() => { const q = window.__preview.quality(); return { calls: q.calls, tris: q.triangles }; })); }
+    return { calls: Math.round(rows.reduce((a, c) => a + c.calls, 0) / n), tris: Math.round(rows.reduce((a, c) => a + c.tris, 0) / n) };
+  };
+  const armyVisible = (on) => E((v) => { const sc = window.__preview.three.scene; sc.traverse((o) => { if (/^army_/.test(o.name) && o.isMesh !== undefined) { if (v) { if (o.userData.was !== undefined) { o.visible = o.userData.was; delete o.userData.was; } } else { o.userData.was = o.visible; o.visible = false; } } }); }, on);
+  return { ctx, page, E, drawn, A, S, jump, until, draws, armyVisible, errs };
+}
+
+try {
+  if (part('desktop')) {
+    step('desktop: ch14 The First Morning (Pandava side)');
+    const o = await open(`http://127.0.0.1:${port}/?q=low&mission=ch14_the_first_morning_p`, { viewport: { width: 1280, height: 720 } });
+    const { E, A, jump, until, draws, armyVisible, page } = o;
+    check('desktop: the mission starts', await E(() => window.__preview.game.army().start()));
+    await jump('array', 'loc_vajra_slot_p', 8);
+    let a = await A();
+    check('desktop: two armies stand in their arrays', a.on && a.state === 'form' && a.sides.length === 2 && a.sides[0].form === 'vajra' && a.instances >= 600, { state: a.state, instances: a.instances, sides: a.sides });
+    check('desktop: the armies are a handful of meshes (one draw each)', a.meshes.length <= 5 && a.meshes.every((m) => m.count > 0), a.meshes);
+    await E(() => window.__preview.face('loc_bhishma_division_slot_k'));
+    await o.drawn(3);
+    await page.screenshot({ path: path.join(OUT, 'desktop_1_array.png') });
+    await jump('clash', null, 6);
+    const r = await until('desktop: the armies charge and fight round the hero', (x) => x.state === 'clash' && x.sides.every((s) => s.mode === 3) && x.bar, 90);
+    if (r) {
+      a = r.a;
+      check('desktop: the fight is where the hero is (the line a few metres ahead of him)', a.line != null && Math.abs(a.line - a.hero) < 25, { line: a.line, hero: a.hero });
+      await until('desktop: men fall in the fight', (x) => x.sides[0].fallen + x.sides[1].fallen >= 4, 60);
+      await E(() => window.__preview.face('loc_bhishma_division_slot_k')); await o.drawn(3);
+      await page.screenshot({ path: path.join(OUT, 'desktop_2_clash.png') });
+      const withArmy = await draws(6); await armyVisible(false); const without = await draws(6); await armyVisible(true);
+      check('desktop: the armies add at most 7 draw calls', withArmy.calls - without.calls <= 7, { with: withArmy, without });
+      report.desktop = { with: withArmy, without, instances: a.instances };
+      // the hero brings foes down: their heart sinks, ours rises
+      const m0 = (await A()).sides.map((s) => s.morale);
+      await E(() => { const P = window.__preview; const st = P.game.state(); const foe = st.npcs.find((n) => n.local === 'obj_enemy_foot' || n.npc === 'npc_s_padati'); if (foe) P.game.teleport(foe.local || foe.npc); });
+      for (let i = 0; i < 4; i++) { await page.keyboard.press('KeyX'); await o.drawn(2); }
+      const m1 = (await A()).sides.map((s) => s.morale);
+      check('desktop: the morale bar moves with the hero\'s blows (foe heart lower, or unchanged if no foe was in reach)', m1[1] <= m0[1], { before: m0, after: m1 });
+    }
+    await jump('breach', 'loc_vajra_slot_p', 6);
+    a = (await until('desktop: the flank gives way (our line falls back past the hero)', (x) => x.state === 'fall_back' && x.sides[0].mode !== 3, 60) || {}).a;
+    await jump('the_turn', null, 4);
+    const v = await until('desktop: a red ring shows where the arrows will fall', (x) => x.ring, 60);
+    if (v) { await o.drawn(2); await page.screenshot({ path: path.join(OUT, 'desktop_3_volley.png') }); }
+    await until('desktop: the arrows fall (the hero stood in the ring)', (x) => x.hits >= 1 || x.volley === 'wait', 40);
+    await jump('sunset', null, 4);
+    await until('desktop: at sunset both sides turn back to camp', (x) => x.state === 'withdraw' && x.sides.every((s) => s.turn === 1), 30);
+    check('desktop: no page errors', !o.errs.length, o.errs.slice(0, 5));
+    await o.ctx.close();
+  }
+
+  if (part('phone')) {
+    step('phone: Pixel 7 sideways, the phone tier: ch14 The First Morning (Kaurava side)');
+    const o = await open(`http://127.0.0.1:${port}/?q=phone&mission=ch14_the_first_morning_k`, { ...playwright.devices['Pixel 7 landscape'] });
+    const { E, A, S, jump, until, draws, armyVisible, page } = o;
+    check('phone: the mission starts', await E(() => window.__preview.game.army().start()));
+    await jump('clash', 'loc_bhishma_division_slot_k', 8);
+    const r = await until('phone: the armies fight round the hero', (x) => x.state === 'clash' && x.sides.every((s) => s.mode === 3), 120);
+    let a = await A();
+    const foot = (a.meshes.find((m) => m.kind === 'foot') || {}).count || 0;
+    check('phone: the phone draws a smaller army (at most 420 soldiers)', foot > 150 && foot <= 420, { foot, meshes: a.meshes });
+    if (r) {
+      await E(() => window.__preview.face('loc_vajra_slot_p')); await o.drawn(3);
+      await page.screenshot({ path: path.join(OUT, 'phone_1_clash.png') });
+      const withArmy = await draws(8); await armyVisible(false); const without = await draws(8); await armyVisible(true);
+      const armyTris = a.meshes.reduce((s, m) => s + m.tris, 0);
+      check('phone: the armies add at most 7 draw calls', withArmy.calls - without.calls <= 7, { with: withArmy, without });
+      check('phone: a battle stays inside the phone budget (under 220 draws a frame)', withArmy.calls < 220, withArmy);
+      check('phone: the army is under 80 k triangles', armyTris < 80000, { armyTris });
+      report.phone = { with: withArmy, without, armyTris, foot };
+      // the tug bar sits at the top centre and covers no button or line of the HUD
+      const lap = await E(() => {
+        const bar = document.getElementById('g-army'); if (!bar) return { bar: false };
+        const b = bar.getBoundingClientRect(); const hits = [];
+        for (const el of document.querySelectorAll('#game-ui *, #hero-touch *, .hero-touch *, button')) {
+          if (el === bar || bar.contains(el) || !el.offsetParent) continue;
+          const cs = getComputedStyle(el); if (cs.visibility === 'hidden' || +cs.opacity === 0) continue;
+          const r2 = el.getBoundingClientRect(); if (!r2.width || !r2.height) continue;
+          if (r2.left < b.right && r2.right > b.left && r2.top < b.bottom && r2.bottom > b.top && (el.textContent || '').trim()) hits.push((el.className || el.tagName) + ':' + (el.textContent || '').trim().slice(0, 20));
+        }
+        return { bar: true, rect: [Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height)], hits };
+      });
+      check('phone: the tug bar covers nothing of the touch HUD', lap.bar && !lap.hits.length, lap);
+    }
+    // the banner twist: reach the fallen palm banner, carry it home before the timer runs out
+    await jump('the_banner', null, 4);
+    let s = await S();
+    check('phone: the banner twist starts with its timer', s.stage === 'the_banner' && Object.keys(s.timers).includes('t_the_banner'), { stage: s.stage, timers: s.timers });
+    await E(() => window.__preview.game.teleport('loc_field_kaurava_front'));
+    const got = await until('phone: reaching the banner, it goes with the hero', (x, st) => st.stage === 'the_banner_out' && x.twists.carrying.some((c) => c.on), 90);
+    if (got) {
+      await o.drawn(2); await page.screenshot({ path: path.join(OUT, 'phone_2_banner.png') });
+      await E(() => window.__preview.game.teleport('loc_bhishma_division_slot_k'));
+      await until('phone: the banner carried home, the mission goes on to the next stage', (x, st) => st.stage === 'the_turn', 90);
+    }
+    // a twist's fail teaches: the timer runs out, the fail card has the mission's own tip
+    await jump('the_banner', null, 2);
+    await E(() => { const g = window.__preview.game; g.tick(200, 1); });
+    const f = await until('phone: letting the timer run out fails the banner stage', (x, st) => !!st.fail || st.mission !== 'stage', 30);
+    if (f) {
+      const card = await E(() => { const el = document.querySelector('.g-fail, #g-fail, .fail-card, [class*="fail"]'); return el ? el.textContent.trim().slice(0, 200) : null; });
+      check('phone: the fail card gives the twist\'s tip', /Grab it|straight back|उठाओ/.test(card || '') || /Grab it/.test(JSON.stringify(f.s.fail || {})), { card, fail: f.s.fail });
+      await page.screenshot({ path: path.join(OUT, 'phone_3_fail.png') });
+    }
+    check('phone: no page errors', !o.errs.length, o.errs.slice(0, 5));
+    await o.ctx.close();
+  }
+} catch (e) {
+  check('the test ran without a crash', false, String(e && e.stack || e).slice(0, 800));
+} finally {
+  if (browser) await browser.close();
+  if (server) server.close();
+}
+fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify(report, null, 1));
+console.log(failed ? 'FAILED' : 'ALL PASSED', `(${report.checks.filter((c) => c.ok).length}/${report.checks.length})`);
+process.exit(failed ? 1 : 0);

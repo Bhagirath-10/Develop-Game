@@ -197,7 +197,7 @@
         {
           "do": "start_timer",
           "timer": "t_torch_down",
-          "seconds": 90
+          "seconds": 115
         },
         {
           "do": "play_dialogue",

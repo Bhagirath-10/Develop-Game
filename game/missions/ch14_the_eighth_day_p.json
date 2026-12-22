@@ -311,7 +311,7 @@
         {
           "do": "start_timer",
           "timer": "t_cut_off",
-          "seconds": 70
+          "seconds": 100
         },
         {
           "do": "play_dialogue",
