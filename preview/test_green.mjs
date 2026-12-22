@@ -95,7 +95,7 @@ const RUN = {
   // at a gallop: the cells far ahead come in time, the grass lies down round him and behind him
   async ride() {
     const P = await open(); await P.hour(9);
-    for (const [what, x, y, deg] of [['horse', 6.2, -7.2, 90], ['chariot', 6.2, -7.6, 90]]) {
+    for (const [what, x, y, deg] of [['horse', 8.1, -7.66, 90], ['chariot', 8.1, -7.7, 90]]) {
       await P.go(x, y, deg); await P.E(async (what) => { const m = window.__preview.hero._h.mount, s = m.h.state; if (what === 'horse') { await m.spawnHorse(); m.horse.pos.copy(s.pos); m.horse.yaw = s.yaw; m.mount(); } else { await m.spawnChariot('chariot', 0); m.chariot.yaw = s.yaw; m.board(true); } m.gait = 4; }, what);
       await P.frames(6); await P.look(deg, -0.16);
       await P.E(() => { const v = window.__preview, G = v.green.green, up = G.update.bind(G), st = G.state, R = (window.__ride = { late: 0, near: 1e9, v: 0, n: 0, dts: 0, from: st.pos.x + G.place.world.origin.x * 1000, m: 0, on: true }); const m = v.hero._h.mount; v.green.reset();
@@ -105,6 +105,9 @@ const RUN = {
       check(`${what} at full speed: no grass comes late near him`, r.m > 110 && r.v > 9 && (r.late === 0 || r.near > 45), { late: r.late, near: Math.round(r.near), m: Math.round(r.m), v: +r.v.toFixed(1) });
       await P.E((what) => { const m = window.__preview.hero._h.mount; if (what === 'horse') m.dismount(true); else m.leaveChariot(); }, what);
     }
+    // through tall grass on foot: it lies down round his feet
+    await P.hour(16); await P.go(3.12, 12.42, 60, -0.3); const tall = await P.E(() => { const v = window.__preview, G = v.green.green, O = G.place.world.origin, st = v.game._game.state; let b = null; for (const q of v.green.list(st.pos.x + O.x * 1000, st.pos.z - O.y * 1000, 45)) if (q[0] === 'grass' && q[5] > 0.6) { const n = v.green.list(q[1], q[2], 3).filter((z) => z[0] === 'grass' && z[5] > 0.5).length; if (!b || n > b[2]) b = [q[1] / 1000, -q[2] / 1000, n]; } return b; });
+    if (tall) { await P.go(tall[0], tall[1], 60, -0.35); const low = await P.E(() => { const G = window.__preview.green.green, p = G.state.pos, M = G.M[0], A = G.nM[0]; let n = 0, lie = 0; for (let i = 0; i < G.near[0]; i++) if (Math.hypot(A[i * 16 + 12] - p.x, A[i * 16 + 14] - p.z) < 0.4) { n++; if (M[i * 16 + 5] < A[i * 16 + 5] * 0.8) lie++; } return [n, lie]; }); await P.shot('tall_grass', false); check('the grass at his feet lies down', low[0] > 0 && low[1] === low[0], low); }
     await P.ctx.close();
   },
   // less on the weaker settings; ?green=0 and the pause give nothing
