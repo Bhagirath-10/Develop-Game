@@ -192,18 +192,51 @@
           "do": "spawn_prop",
           "id": "obj_torch_bearer",
           "model": "suta_wounded",
-          "location": "loc_field_middle"
+          "location": "loc_kurukshetra_middle"
         },
         {
           "do": "start_timer",
           "timer": "t_torch_down",
-          "seconds": 80
+          "seconds": 90
         },
         {
           "do": "play_dialogue",
           "conversation": "c_torch_down"
         }
       ],
+      "objectives": [
+        {
+          "id": "torch_down_reach",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch15_the_night_of_torches.o.torch_down_reach",
+            "en": "Get to him, fast!",
+            "hi": "जल्दी उसके पास पहुँचो!"
+          },
+          "location": "loc_kurukshetra_middle",
+          "radius_m": 4
+        }
+      ],
+      "fail": [
+        {
+          "id": "torch_down_lost",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_torch_down"
+          },
+          "reason": {
+            "key": "m.ch15_the_night_of_torches.f.torch_down_lost",
+            "en": "The dark took him.",
+            "hi": "अँधेरा उसे निगल गया।"
+          }
+        }
+      ],
+      "next": "torch_down_out"
+    },
+    {
+      "id": "torch_down_out",
+      "checkpoint": false,
+      "on_enter": [],
       "objectives": [
         {
           "id": "torch_down_carry",
@@ -214,9 +247,12 @@
             "hi": "कर्ण का मशालवाहक अँधेरे में गिरा। उसे लाओ।"
           },
           "target": "obj_torch_bearer",
-          "location": "loc_field_kaurava_front",
+          "location": "loc_field_middle",
           "radius_m": 15,
-          "count": 1
+          "count": 1,
+          "params": {
+            "carry": true
+          }
         }
       ],
       "fail": [

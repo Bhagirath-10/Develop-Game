@@ -290,18 +290,51 @@
           "do": "spawn_prop",
           "id": "obj_nakula_driver",
           "model": "suta_wounded",
-          "location": "loc_field_middle"
+          "location": "loc_kurukshetra_middle"
         },
         {
           "do": "start_timer",
           "timer": "t_driver_down",
-          "seconds": 80
+          "seconds": 160
         },
         {
           "do": "play_dialogue",
           "conversation": "c_driver_down"
         }
       ],
+      "objectives": [
+        {
+          "id": "driver_down_reach",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch16_the_arrow_carrier_p.o.driver_down_reach",
+            "en": "Get to him, fast!",
+            "hi": "जल्दी उसके पास पहुँचो!"
+          },
+          "location": "loc_kurukshetra_middle",
+          "radius_m": 4
+        }
+      ],
+      "fail": [
+        {
+          "id": "driver_down_lost",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_driver_down"
+          },
+          "reason": {
+            "key": "m.ch16_the_arrow_carrier_p.f.driver_down_lost",
+            "en": "The driver died in the arrows.",
+            "hi": "सारथी बाणों में मर गया।"
+          }
+        }
+      ],
+      "next": "driver_down_out"
+    },
+    {
+      "id": "driver_down_out",
+      "checkpoint": false,
+      "on_enter": [],
       "objectives": [
         {
           "id": "driver_down_carry",
@@ -312,9 +345,12 @@
             "hi": "नकुल का सारथी खुले में पड़ा है। उसे वापस लाओ।"
           },
           "target": "obj_nakula_driver",
-          "location": "loc_field_arrow_carts_p",
+          "location": "loc_field_middle",
           "radius_m": 15,
-          "count": 1
+          "count": 1,
+          "params": {
+            "carry": true
+          }
         }
       ],
       "fail": [

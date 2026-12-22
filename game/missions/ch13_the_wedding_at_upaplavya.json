@@ -186,7 +186,7 @@
         {
           "do": "start_timer",
           "timer": "t_monkey",
-          "seconds": 60
+          "seconds": 75
         },
         {
           "do": "play_dialogue",
@@ -203,11 +203,11 @@
             "hi": "एक बंदर दुल्हन की माला ले भागा! वापस लाओ!"
           },
           "target": "npc_x_temple_monkey",
-          "location": "loc_upaplavya_guest_house",
           "params": {
             "catch_m": 3,
             "lost_flag": "ch13.monkey_escaped"
-          }
+          },
+          "location": "loc_upaplavya_guest_house"
         }
       ],
       "fail": [

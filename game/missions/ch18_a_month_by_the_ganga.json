@@ -203,13 +203,46 @@
         {
           "do": "start_timer",
           "timer": "t_current",
-          "seconds": 50
+          "seconds": 80
         },
         {
           "do": "play_dialogue",
           "conversation": "c_current"
         }
       ],
+      "objectives": [
+        {
+          "id": "current_reach",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch18_a_month_by_the_ganga.o.current_reach",
+            "en": "Run to the eastern steps!",
+            "hi": "पूर्वी सीढ़ियों तक दौड़ो!"
+          },
+          "location": "loc_ganga_eastern_steps",
+          "radius_m": 4
+        }
+      ],
+      "fail": [
+        {
+          "id": "current_lost",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_current"
+          },
+          "reason": {
+            "key": "m.ch18_a_month_by_the_ganga.f.current_lost",
+            "en": "The current took the child.",
+            "hi": "धारा बच्ची को बहा ले गई।"
+          }
+        }
+      ],
+      "next": "current_out"
+    },
+    {
+      "id": "current_out",
+      "checkpoint": false,
+      "on_enter": [],
       "objectives": [
         {
           "id": "current_carry",
@@ -220,9 +253,12 @@
             "hi": "एक बच्ची धारा में फिसल गई। उसे निकालो!"
           },
           "target": "obj_child_in_river",
-          "location": "loc_ganga_rites_ghat",
+          "location": "loc_ganga_eastern_steps",
           "radius_m": 15,
-          "count": 1
+          "count": 1,
+          "params": {
+            "carry": true
+          }
         }
       ],
       "fail": [
@@ -533,8 +569,8 @@
   ],
   "fail_tips": {
     "current_lost": {
-      "en": "Go now. Then straight to the ghat.",
-      "hi": "अभी जाओ। फिर सीधे घाट पर।"
+      "en": "Run. Every breath counts.",
+      "hi": "दौड़ो। हर साँस कीमती है।"
     },
     "hurt_friend": {
       "en": "Be gentle.",

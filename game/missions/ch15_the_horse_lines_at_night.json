@@ -172,9 +172,14 @@
           "location": "loc_hiranvati"
         },
         {
+          "do": "set_npc_task",
+          "id": "obj_loose_stallion",
+          "task": "flee"
+        },
+        {
           "do": "start_timer",
           "timer": "t_loose",
-          "seconds": 75
+          "seconds": 60
         },
         {
           "do": "play_dialogue",
@@ -191,27 +196,13 @@
             "hi": "एक घोड़ा रस्सी तोड़कर भागा। उसे पकड़ो!"
           },
           "target": "npc_x_loose_stallion",
-          "location": "loc_field_middle",
           "params": {
             "catch_m": 3,
-            "lost_flag": "ch15.loose_escaped"
+            "chase": true
           }
         }
       ],
       "fail": [
-        {
-          "id": "loose_escaped",
-          "when": {
-            "type": "flag",
-            "flag": "ch15.loose_escaped",
-            "equals": true
-          },
-          "reason": {
-            "key": "m.ch15_the_horse_lines_at_night.f.loose_escaped",
-            "en": "The stallion ran onto the dark field.",
-            "hi": "घोड़ा अँधेरे मैदान में भाग गया।"
-          }
-        },
         {
           "id": "loose_escaped_late",
           "when": {
@@ -633,10 +624,6 @@
     }
   ],
   "fail_tips": {
-    "loose_escaped": {
-      "en": "Run at its head, not its tail.",
-      "hi": "उसके सिर की ओर दौड़ो, पूँछ की ओर नहीं।"
-    },
     "loose_escaped_late": {
       "en": "Run at its head, not its tail.",
       "hi": "उसके सिर की ओर दौड़ो, पूँछ की ओर नहीं।"

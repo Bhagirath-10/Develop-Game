@@ -418,12 +418,12 @@
             "hi": "कलिंग का रथ शत्रु की ओर भागा। उसे पकड़ो!"
           },
           "target": "npc_x_kalinga_driver",
-          "location": "loc_kurukshetra_middle",
           "params": {
             "catch_m": 10,
             "lost_flag": "ch14.cut_off_escaped",
             "by_chariot": true
-          }
+          },
+          "location": "loc_garuda_right_wing_rear_k"
         }
       ],
       "fail": [

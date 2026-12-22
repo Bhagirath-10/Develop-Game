@@ -306,18 +306,51 @@
           "do": "spawn_prop",
           "id": "obj_naga_rider_down",
           "model": "suta_wounded",
-          "location": "loc_gandhara_horse_k"
+          "location": "loc_field_arrow_carts_k"
         },
         {
           "do": "start_timer",
           "timer": "t_cut_off",
-          "seconds": 100
+          "seconds": 70
         },
         {
           "do": "play_dialogue",
           "conversation": "c_cut_off"
         }
       ],
+      "objectives": [
+        {
+          "id": "cut_off_reach",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch14_the_eighth_day_p.o.cut_off_reach",
+            "en": "Get to him, fast!",
+            "hi": "जल्दी उसके पास पहुँचो!"
+          },
+          "location": "loc_field_arrow_carts_k",
+          "radius_m": 4
+        }
+      ],
+      "fail": [
+        {
+          "id": "cut_off_lost",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_cut_off"
+          },
+          "reason": {
+            "key": "m.ch14_the_eighth_day_p.f.cut_off_lost",
+            "en": "The Gandhara horse rode him down.",
+            "hi": "गांधार घुड़सवारों ने उसे रौंद दिया।"
+          }
+        }
+      ],
+      "next": "cut_off_out"
+    },
+    {
+      "id": "cut_off_out",
+      "checkpoint": false,
+      "on_enter": [],
       "objectives": [
         {
           "id": "cut_off_carry",
@@ -328,9 +361,12 @@
             "hi": "एक नाग सवार गिरा है। उसे वापस लाओ।"
           },
           "target": "obj_naga_rider_down",
-          "location": "loc_naga_horse_p",
+          "location": "loc_gandhara_horse_k",
           "radius_m": 15,
-          "count": 1
+          "count": 1,
+          "params": {
+            "carry": true
+          }
         }
       ],
       "fail": [

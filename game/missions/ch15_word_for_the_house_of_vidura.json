@@ -428,7 +428,7 @@
         {
           "do": "start_timer",
           "timer": "t_the_tail",
-          "seconds": 80
+          "seconds": 45
         },
         {
           "do": "play_dialogue",
@@ -445,11 +445,11 @@
             "hi": "शकुनि के आदमी ने तुम्हें देखा। बताने से पहले पकड़ो!"
           },
           "target": "npc_x_shakuni_spy",
-          "location": "loc_shakuni_house",
           "params": {
             "catch_m": 3,
             "lost_flag": "ch15.the_tail_escaped"
-          }
+          },
+          "location": "loc_shakuni_house"
         }
       ],
       "fail": [

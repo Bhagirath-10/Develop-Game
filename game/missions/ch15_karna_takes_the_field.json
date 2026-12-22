@@ -481,7 +481,7 @@
         {
           "do": "start_timer",
           "timer": "t_bolted",
-          "seconds": 70
+          "seconds": 50
         },
         {
           "do": "play_dialogue",
@@ -498,12 +498,12 @@
             "hi": "कर्ण का अतिरिक्त रथ शत्रु की ओर भागा। उसे पकड़ो!"
           },
           "target": "npc_x_spare_team",
-          "location": "loc_field_pandava_front",
           "params": {
             "catch_m": 10,
             "lost_flag": "ch15.bolted_escaped",
             "by_chariot": true
-          }
+          },
+          "location": "loc_kurukshetra_middle"
         }
       ],
       "fail": [

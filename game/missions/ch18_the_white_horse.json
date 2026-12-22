@@ -261,9 +261,14 @@
           "location": "loc_kurujangala_marsh"
         },
         {
+          "do": "set_npc_task",
+          "id": "obj_halter_thief",
+          "task": "flee"
+        },
+        {
           "do": "start_timer",
           "timer": "t_halter",
-          "seconds": 70
+          "seconds": 60
         },
         {
           "do": "play_dialogue",
@@ -280,27 +285,13 @@
             "hi": "एक लड़का घोड़े की सोने की लगाम ले भागा। उसे पकड़ो!"
           },
           "target": "npc_x_halter_thief",
-          "location": "loc_kurujangala_horse_village",
           "params": {
             "catch_m": 4,
-            "lost_flag": "ch18.halter_escaped"
+            "chase": true
           }
         }
       ],
       "fail": [
-        {
-          "id": "halter_escaped",
-          "when": {
-            "type": "flag",
-            "flag": "ch18.halter_escaped",
-            "equals": true
-          },
-          "reason": {
-            "key": "m.ch18_the_white_horse.f.halter_escaped",
-            "en": "The boy got away with the halter.",
-            "hi": "लड़का लगाम लेकर भाग गया।"
-          }
-        },
         {
           "id": "halter_escaped_late",
           "when": {
@@ -1131,10 +1122,6 @@
     }
   ],
   "fail_tips": {
-    "halter_escaped": {
-      "en": "Ride him down. Do not strike him.",
-      "hi": "उसे घेर लो। मारो मत।"
-    },
     "halter_escaped_late": {
       "en": "Ride him down. Do not strike him.",
       "hi": "उसे घेर लो। मारो मत।"

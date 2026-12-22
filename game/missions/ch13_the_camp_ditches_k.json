@@ -234,7 +234,7 @@
         {
           "do": "start_timer",
           "timer": "t_stampede",
-          "seconds": 70
+          "seconds": 60
         },
         {
           "do": "play_dialogue",
@@ -247,15 +247,15 @@
           "type": "follow",
           "hud": {
             "key": "m.ch13_the_camp_ditches_k.o.stampede_catch",
-            "en": "A war elephant bolts through the tents. Turn it!",
-            "hi": "एक युद्ध-हाथी तंबुओं में भागा। उसे मोड़ो!"
+            "en": "A war elephant bolts for the healers. Turn it!",
+            "hi": "एक युद्ध-हाथी वैद्यों की ओर भागा। उसे मोड़ो!"
           },
           "target": "npc_x_bolting_elephant",
-          "location": "loc_kaurava_camp",
           "params": {
             "catch_m": 6,
             "lost_flag": "ch13.stampede_escaped"
-          }
+          },
+          "location": "loc_kaurava_healers"
         }
       ],
       "fail": [
@@ -268,8 +268,8 @@
           },
           "reason": {
             "key": "m.ch13_the_camp_ditches_k.f.stampede_escaped",
-            "en": "The elephant crushed the cook tents.",
-            "hi": "हाथी ने रसोई के तंबू कुचल दिए।"
+            "en": "The elephant crushed the healers' tents.",
+            "hi": "हाथी ने वैद्यों के तंबू कुचल दिए।"
           }
         },
         {
@@ -280,8 +280,8 @@
           },
           "reason": {
             "key": "m.ch13_the_camp_ditches_k.f.stampede_escaped_late",
-            "en": "The elephant crushed the cook tents.",
-            "hi": "हाथी ने रसोई के तंबू कुचल दिए।"
+            "en": "The elephant crushed the healers' tents.",
+            "hi": "हाथी ने वैद्यों के तंबू कुचल दिए।"
           }
         }
       ],

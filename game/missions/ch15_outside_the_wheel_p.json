@@ -342,13 +342,46 @@
         {
           "do": "start_timer",
           "timer": "t_pinned",
-          "seconds": 80
+          "seconds": 150
         },
         {
           "do": "play_dialogue",
           "conversation": "c_pinned"
         }
       ],
+      "objectives": [
+        {
+          "id": "pinned_reach",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch15_outside_the_wheel_p.o.pinned_reach",
+            "en": "Get to him, fast!",
+            "hi": "जल्दी उसके पास पहुँचो!"
+          },
+          "location": "loc_chakravyuha_mouth",
+          "radius_m": 4
+        }
+      ],
+      "fail": [
+        {
+          "id": "pinned_lost",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_pinned"
+          },
+          "reason": {
+            "key": "m.ch15_outside_the_wheel_p.f.pinned_lost",
+            "en": "The Sindhu shields closed over him.",
+            "hi": "सिंधु ढालों ने उसे घेर लिया।"
+          }
+        }
+      ],
+      "next": "pinned_out"
+    },
+    {
+      "id": "pinned_out",
+      "checkpoint": false,
+      "on_enter": [],
       "objectives": [
         {
           "id": "pinned_carry",
@@ -361,7 +394,10 @@
           "target": "obj_pinned_archer",
           "location": "loc_field_middle",
           "radius_m": 15,
-          "count": 1
+          "count": 1,
+          "params": {
+            "carry": true
+          }
         }
       ],
       "fail": [

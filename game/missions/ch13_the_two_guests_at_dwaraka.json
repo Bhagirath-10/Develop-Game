@@ -250,6 +250,11 @@
           "location": "loc_west_road_relay"
         },
         {
+          "do": "set_npc_task",
+          "id": "obj_loose_team",
+          "task": "flee"
+        },
+        {
           "do": "start_timer",
           "timer": "t_loose_team",
           "seconds": 70
@@ -269,27 +274,13 @@
             "hi": "रात में हमारे घोड़े रस्सी छुड़ा भागे। उन्हें पकड़ो!"
           },
           "target": "npc_x_relay_horses",
-          "location": "loc_dwaraka_west_arrival",
           "params": {
             "catch_m": 5,
-            "lost_flag": "ch13.loose_team_escaped"
+            "chase": true
           }
         }
       ],
       "fail": [
-        {
-          "id": "loose_team_escaped",
-          "when": {
-            "type": "flag",
-            "flag": "ch13.loose_team_escaped",
-            "equals": true
-          },
-          "reason": {
-            "key": "m.ch13_the_two_guests_at_dwaraka.f.loose_team_escaped",
-            "en": "The horses were lost in the dark.",
-            "hi": "घोड़े अँधेरे में खो गए।"
-          }
-        },
         {
           "id": "loose_team_escaped_late",
           "when": {
@@ -1438,10 +1429,6 @@
     }
   ],
   "fail_tips": {
-    "loose_team_escaped": {
-      "en": "Run ahead and turn them.",
-      "hi": "आगे दौड़ो और मोड़ो।"
-    },
     "loose_team_escaped_late": {
       "en": "Run ahead and turn them.",
       "hi": "आगे दौड़ो और मोड़ो।"

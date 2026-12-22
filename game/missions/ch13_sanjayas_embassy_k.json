@@ -199,6 +199,11 @@
           "location": "loc_envoy_road_thicket"
         },
         {
+          "do": "set_npc_task",
+          "id": "obj_gift_thief",
+          "task": "flee"
+        },
+        {
           "do": "start_timer",
           "timer": "t_cutpurse",
           "seconds": 60
@@ -218,27 +223,13 @@
             "hi": "एक दस्यु लड़का दूत की उपहार-पेटी ले भागा। उसे पकड़ो!"
           },
           "target": "npc_x_dasyu_boy",
-          "location": "loc_hindon_ford",
           "params": {
             "catch_m": 4,
-            "lost_flag": "ch13.cutpurse_escaped"
+            "chase": true
           }
         }
       ],
       "fail": [
-        {
-          "id": "cutpurse_escaped",
-          "when": {
-            "type": "flag",
-            "flag": "ch13.cutpurse_escaped",
-            "equals": true
-          },
-          "reason": {
-            "key": "m.ch13_sanjayas_embassy_k.f.cutpurse_escaped",
-            "en": "The gift box was lost in the thorns.",
-            "hi": "उपहार-पेटी झाड़ियों में खो गई।"
-          }
-        },
         {
           "id": "cutpurse_escaped_late",
           "when": {
@@ -848,10 +839,6 @@
     }
   ],
   "fail_tips": {
-    "cutpurse_escaped": {
-      "en": "Ride him down before the thorns.",
-      "hi": "झाड़ियों से पहले उसे पकड़ो।"
-    },
     "cutpurse_escaped_late": {
       "en": "Ride him down before the thorns.",
       "hi": "झाड़ियों से पहले उसे पकड़ो।"

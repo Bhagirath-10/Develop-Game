@@ -201,7 +201,7 @@
         {
           "do": "start_timer",
           "timer": "t_the_gap",
-          "seconds": 60
+          "seconds": 120
         },
         {
           "do": "play_dialogue",
@@ -217,7 +217,7 @@
             "en": "Satyaki breaks into the lotus. Block the gap with the chariot!",
             "hi": "सात्यकि कमल में घुसा। रथ से दरार रोको!"
           },
-          "location": "loc_field_middle",
+          "location": "loc_jayadratha_rear",
           "radius_m": 20
         }
       ],

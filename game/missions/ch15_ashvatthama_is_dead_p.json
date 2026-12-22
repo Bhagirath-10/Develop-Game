@@ -302,18 +302,51 @@
           "do": "spawn_prop",
           "id": "obj_young_archer",
           "model": "suta_wounded",
-          "location": "loc_field_middle"
+          "location": "loc_chakravyuha_mouth"
         },
         {
           "do": "start_timer",
           "timer": "t_arrow_rain",
-          "seconds": 90
+          "seconds": 150
         },
         {
           "do": "play_dialogue",
           "conversation": "c_arrow_rain"
         }
       ],
+      "objectives": [
+        {
+          "id": "arrow_rain_reach",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch15_ashvatthama_is_dead_p.o.arrow_rain_reach",
+            "en": "Get to him, fast!",
+            "hi": "जल्दी उसके पास पहुँचो!"
+          },
+          "location": "loc_chakravyuha_mouth",
+          "radius_m": 4
+        }
+      ],
+      "fail": [
+        {
+          "id": "arrow_rain_lost",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_arrow_rain"
+          },
+          "reason": {
+            "key": "m.ch15_ashvatthama_is_dead_p.f.arrow_rain_lost",
+            "en": "The boy died in the open.",
+            "hi": "लड़का खुले में मर गया।"
+          }
+        }
+      ],
+      "next": "arrow_rain_out"
+    },
+    {
+      "id": "arrow_rain_out",
+      "checkpoint": false,
+      "on_enter": [],
       "objectives": [
         {
           "id": "arrow_rain_carry",
@@ -324,9 +357,12 @@
             "hi": "द्रोण के बाण पंक्ति पर बरसे। लड़के को आड़ में ले जाओ।"
           },
           "target": "obj_young_archer",
-          "location": "loc_field_pandava_front",
+          "location": "loc_field_middle",
           "radius_m": 15,
-          "count": 1
+          "count": 1,
+          "params": {
+            "carry": true
+          }
         }
       ],
       "fail": [

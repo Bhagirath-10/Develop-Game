@@ -194,7 +194,7 @@
         {
           "do": "start_timer",
           "timer": "t_cutpurse",
-          "seconds": 70
+          "seconds": 50
         },
         {
           "do": "play_dialogue",
@@ -211,11 +211,11 @@
             "hi": "भीड़ में एक जेबकतरे ने विधवा को लूटा। उसे पकड़ो!"
           },
           "target": "npc_x_cutpurse",
-          "location": "loc_hastinapura_west_gate",
           "params": {
             "catch_m": 3,
             "lost_flag": "ch18.cutpurse_escaped"
-          }
+          },
+          "location": "loc_shakuni_house"
         }
       ],
       "fail": [
@@ -228,8 +228,8 @@
           },
           "reason": {
             "key": "m.ch18_the_turning_of_the_sun.f.cutpurse_escaped",
-            "en": "The cutpurse got out of the gate.",
-            "hi": "जेबकतरा द्वार से निकल गया।"
+            "en": "The cutpurse slipped into the lanes.",
+            "hi": "जेबकतरा गलियों में खिसक गया।"
           }
         },
         {
@@ -240,8 +240,8 @@
           },
           "reason": {
             "key": "m.ch18_the_turning_of_the_sun.f.cutpurse_escaped_late",
-            "en": "The cutpurse got out of the gate.",
-            "hi": "जेबकतरा द्वार से निकल गया।"
+            "en": "The cutpurse slipped into the lanes.",
+            "hi": "जेबकतरा गलियों में खिसक गया।"
           }
         }
       ],

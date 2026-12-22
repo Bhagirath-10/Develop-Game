@@ -439,7 +439,7 @@
           }
         }
       ],
-      "next": "the_gauntlet"
+      "next": "the_looter"
     },
     {
       "id": "escort_k",
@@ -481,53 +481,68 @@
           }
         }
       ],
-      "next": "the_gauntlet"
+      "next": "the_looter"
     },
     {
-      "id": "the_gauntlet",
+      "id": "the_looter",
       "checkpoint": true,
       "on_enter": [
         {
+          "do": "spawn_npc",
+          "id": "obj_sword_looter",
+          "npc": "npc_x_pandava_looter",
+          "model": "soldier",
+          "location": "loc_field_kaurava_front"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "obj_sword_looter",
+          "task": "flee"
+        },
+        {
           "do": "start_timer",
-          "timer": "t_the_gauntlet",
-          "seconds": 75
+          "timer": "t_the_looter",
+          "seconds": 60
         },
         {
           "do": "play_dialogue",
-          "conversation": "c_the_gauntlet"
+          "conversation": "c_the_looter"
         }
       ],
       "objectives": [
         {
-          "id": "the_gauntlet_go",
-          "type": "drive_chariot",
+          "id": "the_looter_catch",
+          "type": "follow",
           "hud": {
-            "key": "m.ch16_the_sunken_wheel.o.the_gauntlet_go",
-            "en": "Get Karna home through the Pandava foot.",
-            "hi": "कर्ण को पांडव पैदल सेना के बीच से घर ले चलो।"
+            "key": "m.ch16_the_sunken_wheel.o.the_looter_catch",
+            "en": "A looter grabbed Karna's sword. Get it back!",
+            "hi": "एक लुटेरा कर्ण की तलवार ले भागा। उसे वापस लाओ!"
           },
-          "location": "loc_field_kaurava_front",
-          "radius_m": 20
+          "target": "npc_x_pandava_looter",
+          "params": {
+            "catch_m": 3,
+            "chase": true
+          }
         }
       ],
       "fail": [
         {
-          "id": "the_gauntlet_late",
+          "id": "the_looter_escaped_late",
           "when": {
             "type": "timer_expired",
-            "timer": "t_the_gauntlet"
+            "timer": "t_the_looter"
           },
           "reason": {
-            "key": "m.ch16_the_sunken_wheel.f.the_gauntlet_late",
-            "en": "The Pandava foot stopped the chariot.",
-            "hi": "पांडव पैदल सेना ने रथ रोक दिया।"
+            "key": "m.ch16_the_sunken_wheel.f.the_looter_escaped_late",
+            "en": "Karna's sword was lost.",
+            "hi": "कर्ण की तलवार खो गई।"
           }
         }
       ],
       "on_exit": [
         {
           "do": "stop_timer",
-          "timer": "t_the_gauntlet"
+          "timer": "t_the_looter"
         }
       ],
       "next": "camp"
@@ -1061,17 +1076,17 @@
       ]
     },
     {
-      "id": "c_the_gauntlet",
+      "id": "c_the_looter",
       "kind": "scripted",
       "interrupt": "next_line",
       "lines": [
         {
           "speaker": "npc_shalya",
           "text": {
-            "en": "Do not stop. Not for anything.",
-            "hi": "रुको मत। किसी के लिए नहीं।"
+            "en": "His sword, boy! Do not let them have it!",
+            "hi": "उसकी तलवार, लड़के! उन्हें मत लेने दो!"
           },
-          "mood": "stern"
+          "mood": "urgent"
         }
       ]
     }
@@ -1286,9 +1301,9 @@
     }
   ],
   "fail_tips": {
-    "the_gauntlet_late": {
-      "en": "Keep rolling. Never stop.",
-      "hi": "चलते रहो। रुको मत।"
+    "the_looter_escaped_late": {
+      "en": "Jump down and run him down.",
+      "hi": "नीचे कूदो और उसे पकड़ो।"
     },
     "hurt_arjuna": {
       "en": "Your fight is the wheel, not Arjuna.",

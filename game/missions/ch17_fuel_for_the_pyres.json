@@ -181,7 +181,7 @@
         {
           "do": "start_timer",
           "timer": "t_smoke",
-          "seconds": 60
+          "seconds": 115
         },
         {
           "do": "play_dialogue",
@@ -190,17 +190,53 @@
       ],
       "objectives": [
         {
+          "id": "smoke_reach",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch17_fuel_for_the_pyres.o.smoke_reach",
+            "en": "Get to him, fast!",
+            "hi": "जल्दी उसके पास पहुँचो!"
+          },
+          "location": "loc_kurukshetra_pyre_grounds",
+          "radius_m": 4
+        }
+      ],
+      "fail": [
+        {
+          "id": "smoke_lost",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_smoke"
+          },
+          "reason": {
+            "key": "m.ch17_fuel_for_the_pyres.f.smoke_lost",
+            "en": "The smoke was too much for her.",
+            "hi": "धुआँ उसके लिए बहुत था।"
+          }
+        }
+      ],
+      "next": "smoke_out"
+    },
+    {
+      "id": "smoke_out",
+      "checkpoint": false,
+      "on_enter": [],
+      "objectives": [
+        {
           "id": "smoke_carry",
           "type": "deliver",
           "hud": {
             "key": "m.ch17_fuel_for_the_pyres.o.smoke_carry",
-            "en": "A widow fainted in the smoke. Carry her out.",
-            "hi": "एक विधवा धुएँ में बेहोश हो गई। उसे बाहर ले चलो।"
+            "en": "A widow fainted in the smoke. Carry her to the river.",
+            "hi": "एक विधवा धुएँ में बेहोश हो गई। उसे नदी तक ले चलो।"
           },
           "target": "obj_fainted_widow",
-          "location": "loc_field_middle",
+          "location": "loc_hiranvati",
           "radius_m": 15,
-          "count": 1
+          "count": 1,
+          "params": {
+            "carry": true
+          }
         }
       ],
       "fail": [

@@ -418,7 +418,7 @@
         {
           "do": "start_timer",
           "timer": "t_cut_off",
-          "seconds": 70
+          "seconds": 50
         },
         {
           "do": "play_dialogue",
@@ -435,12 +435,12 @@
             "hi": "एक पांचाल रथ वृषसेन का धनुष ले भागा। उसे पकड़ो!"
           },
           "target": "npc_x_panchala_rathin",
-          "location": "loc_field_pandava_front",
           "params": {
             "catch_m": 10,
             "lost_flag": "ch16.cut_off_escaped",
             "by_chariot": true
-          }
+          },
+          "location": "loc_kurukshetra_middle"
         }
       ],
       "fail": [

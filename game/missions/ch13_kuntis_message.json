@@ -341,7 +341,7 @@
         {
           "do": "start_timer",
           "timer": "t_the_spy",
-          "seconds": 60
+          "seconds": 90
         }
       ],
       "objectives": [
@@ -354,11 +354,11 @@
             "hi": "कनक के धावक ने रानी को देखा। उसे पकड़ो!"
           },
           "target": "npc_x_kanaka_runner",
-          "location": "loc_suta_quarter",
           "params": {
             "catch_m": 3,
             "lost_flag": "ch13.the_spy_escaped"
-          }
+          },
+          "location": "loc_hastinapura_water_gate"
         }
       ],
       "fail": [

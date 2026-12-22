@@ -155,8 +155,8 @@ None found.
 | ch13_the_wedding_at_upaplavya | story | passed | bride | v0 passed (outcome plain) in 46 s, 5 stages — other plays: v1 passed |
 | ch14_linen_for_the_field | story | passed | tear | v0 passed (outcome plain) in 102 s, 6 stages — other plays: v1 passed; v2 passed |
 | ch14_the_eighth_day_k | story | passed | sunset | v0 passed (outcome done) in 227 s, 5 stages — other plays: v1 passed; v2 passed |
-| ch14_the_eighth_day_p | story | passed | sunset | v0 passed (outcome done) in 106 s, 6 stages — other plays: v1 passed; v2 passed |
-| ch14_the_first_morning_k | story | passed | sunset | v0 passed (outcome done) in 358 s, 8 stages — other plays: v1 passed; v2 passed |
+| ch14_the_eighth_day_p | story | passed | sunset | v0 passed (outcome done) in 108 s, 7 stages — other plays: v1 passed; v2 passed |
+| ch14_the_first_morning_k | story | passed | sunset | v0 passed (outcome done) in 360 s, 9 stages — other plays: v1 passed; v2 passed |
 | ch14_the_first_morning_p | story | passed | sunset | v0 passed (outcome done) in 376 s, 8 stages — other plays: v1 passed |
 | ch14_the_grandsires_secret_k | story | passed | bed | v0 passed (outcome done) in 322 s, 6 stages — other plays: v1 passed; v2 passed |
 | ch14_the_grandsires_secret_p | story | passed | bed | v0 passed (outcome done) in 352 s, 9 stages — other plays: v1 passed; v2 passed |
@@ -166,28 +166,28 @@ None found.
 | ch14_the_news_at_night | story | passed | gandhari | v0 passed (outcome done) in 197 s, 6 stages — other plays: v1 passed; v2 passed |
 | ch15_a_draught_for_the_king | story | passed | king | v0 passed (outcome plain) in 66 s, 5 stages — other plays: v1 passed; v2 passed |
 | ch15_ashvatthama_is_dead_k | story | passed | dusk | v0 passed (outcome held) in 260 s, 8 stages — other plays: v1 passed |
-| ch15_ashvatthama_is_dead_p | story | passed | dusk | v0 passed (outcome plain) in 286 s, 6 stages — other plays: v1 passed; v2 passed |
+| ch15_ashvatthama_is_dead_p | story | passed | dusk | v0 passed (outcome plain) in 286 s, 7 stages — other plays: v1 passed; v2 passed |
 | ch15_karna_takes_the_field | story | passed | dusk | v0 passed (outcome driver_carried) in 246 s, 9 stages — other plays: v1 passed; v2 passed |
 | ch15_outside_the_wheel_k | story | passed | camp_news | v0 passed (outcome refused_ring) in 349 s, 7 stages — other plays: v1 passed; v2 passed |
-| ch15_outside_the_wheel_p | story | passed | vow | v0 passed (outcome kept_peace) in 312 s, 8 stages — other plays: v1 passed; v2 passed |
-| ch15_the_elephant_screen_k | story | passed | dusk | v0 passed (outcome spared) in 248 s, 8 stages — other plays: v1 passed; v2 passed |
+| ch15_outside_the_wheel_p | story | passed | vow | v0 passed (outcome kept_peace) in 312 s, 9 stages — other plays: v1 passed; v2 passed |
+| ch15_the_elephant_screen_k | story | passed | dusk | v0 passed (outcome spared) in 248 s, 9 stages — other plays: v1 passed; v2 passed |
 | ch15_the_elephant_screen_p | story | passed | dusk | v0 passed (outcome spared) in 320 s, 7 stages — other plays: v1 passed; v2 passed |
 | ch15_the_horse_lines_at_night | story | passed | bind | v0 passed (outcome plain) in 63 s, 5 stages — other plays: v1 passed; v2 passed |
 | ch15_the_needles_eye | story | passed | sunset | v0 passed (outcome done) in 113 s, 5 stages |
-| ch15_the_night_of_torches | story | passed | after | v0 passed (outcome plain) in 184 s, 4 stages — other plays: v1 passed; v2 passed |
+| ch15_the_night_of_torches | story | passed | after | v0 passed (outcome plain) in 184 s, 5 stages — other plays: v1 passed; v2 passed |
 | ch15_word_for_the_house_of_vidura | story | passed | return | v0 passed (outcome told_all) in 155 s, 7 stages — other plays: v1 passed |
 | ch16_kripas_counsel | story | passed | report | v0 passed (outcome plain) in 43 s, 4 stages — other plays: v1 passed; v2 passed |
 | ch16_shalya_takes_the_reins | story | passed | charge | v0 passed (outcome plain) in 165 s, 7 stages — other plays: v1 passed; v2 passed |
 | ch16_the_arrow_carrier_k | story | passed | tent | v0 passed (outcome plain) in 172 s, 6 stages — other plays: v1 passed |
-| ch16_the_arrow_carrier_p | story | passed | tent | v0 passed (outcome plain) in 120 s, 6 stages — other plays: v1 passed; v2 passed |
+| ch16_the_arrow_carrier_p | story | passed | tent | v0 passed (outcome plain) in 122 s, 7 stages — other plays: v1 passed; v2 passed |
 | ch16_the_road_of_the_women | story | passed | palace | v0 passed (outcome plain) in 223 s, 10 stages — other plays: v1 passed |
 | ch16_the_search_at_the_lake_k | story | passed | friend | v0 passed (outcome kshema_home) in 422 s, 11 stages — other plays: v1 passed; v2 passed |
 | ch16_the_search_at_the_lake_p | story | passed | dusk | v0 passed (outcome kshema_home) in 318 s, 7 stages — other plays: v1 passed; v2 passed |
-| ch16_the_sunken_wheel | story | passed | camp | v0 passed (outcome kept) in 207 s, 7 stages — other plays: v1 passed |
+| ch16_the_sunken_wheel | story | passed | camp | v0 passed (outcome kept) in 208 s, 7 stages — other plays: v1 passed |
 | ch16_water_for_the_womens_tents | story | passed | stores | v0 passed (outcome plain) in 81 s, 4 stages — other plays: v1 passed; v2 passed |
 | ch17_deed_night_raid | deed | passed | p_news | v0 passed (outcome mercy) in 177 s, 6 stages — other plays: v1 passed; v2 passed; v3 passed |
 | ch17_deed_night_raid_scout | deed | passed | p_report | v0 passed (outcome pandava) in 70 s, 4 stages |
-| ch17_fuel_for_the_pyres | story | passed | names | v0 passed (outcome plain) in 51 s, 4 stages — other plays: v1 passed; v2 passed |
+| ch17_fuel_for_the_pyres | story | passed | names | v0 passed (outcome plain) in 52 s, 5 stages — other plays: v1 passed; v2 passed |
 | ch17_prep_the_ditch_gap | prep | passed | k_back | v0 passed (outcome staked) in 20 s, 3 stages — other plays: v1 passed |
 | ch17_prep_the_sleeping_watch | prep | passed | k_back | v0 passed (outcome done) in 29 s, 3 stages — other plays: v1 passed; v2 passed |
 | ch17_the_blind_kings_road_k | story | passed | the_meeting | v0 passed (outcome done) in 160 s, 6 stages — other plays: v1 passed |
@@ -197,7 +197,7 @@ None found.
 | ch17_the_owl_and_the_crows | story | passed | the_dawn | v0 passed (outcome hid_groom) in 332 s, 7 stages — other plays: v1 passed; v2 passed |
 | ch17_the_women_on_the_field | story | passed | the_curse | v0 passed (outcome done) in 180 s, 6 stages — other plays: v1 passed; v2 passed |
 | ch17_water_for_karna | story | passed | the_rites | v0 passed (outcome done) in 128 s, 7 stages — other plays: v1 passed |
-| ch18_a_month_by_the_ganga | story | passed | gandhari | v0 passed (outcome plain) in 54 s, 4 stages — other plays: v1 passed; v2 passed |
+| ch18_a_month_by_the_ganga | story | passed | gandhari | v0 passed (outcome plain) in 54 s, 5 stages — other plays: v1 passed; v2 passed |
 | ch18_the_caravan_from_dwaraka | story | passed | the_departure | v0 passed (outcome ending_soldier) in 358 s, 7 stages — other plays: v1 passed; v2 passed; cruel passed |
 | ch18_the_forest_fire | story | passed | farewell | v0 passed (outcome done) in 214 s, 6 stages — other plays: v1 passed |
 | ch18_the_old_kings_gifts | story | passed | the_ghat | v0 passed (outcome done) in 128 s, 7 stages — other plays: v1 passed; v2 passed |

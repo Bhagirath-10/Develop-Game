@@ -294,9 +294,14 @@
           "location": "loc_field_middle"
         },
         {
+          "do": "set_npc_task",
+          "id": "obj_riderless_horse",
+          "task": "flee"
+        },
+        {
           "do": "start_timer",
           "timer": "t_loose_horse",
-          "seconds": 70
+          "seconds": 60
         },
         {
           "do": "play_dialogue",
@@ -313,27 +318,13 @@
             "hi": "एक बिना सवार का घोड़ा स्त्रियों की ओर भागा। उसे पकड़ो!"
           },
           "target": "npc_x_riderless_horse",
-          "location": "loc_kurukshetra_meeting_ground",
           "params": {
             "catch_m": 3,
-            "lost_flag": "ch17.loose_horse_escaped"
+            "chase": true
           }
         }
       ],
       "fail": [
-        {
-          "id": "loose_horse_escaped",
-          "when": {
-            "type": "flag",
-            "flag": "ch17.loose_horse_escaped",
-            "equals": true
-          },
-          "reason": {
-            "key": "m.ch17_the_women_on_the_field.f.loose_horse_escaped",
-            "en": "The horse ran through the women.",
-            "hi": "घोड़ा स्त्रियों के बीच से भाग गया।"
-          }
-        },
         {
           "id": "loose_horse_escaped_late",
           "when": {
@@ -1045,10 +1036,6 @@
     }
   ],
   "fail_tips": {
-    "loose_horse_escaped": {
-      "en": "Run at its head.",
-      "hi": "उसके सिर की ओर दौड़ो।"
-    },
     "loose_horse_escaped_late": {
       "en": "Run at its head.",
       "hi": "उसके सिर की ओर दौड़ो।"

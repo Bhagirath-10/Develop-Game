@@ -407,11 +407,11 @@
             "hi": "किसी ने द्वार पर कान लगाया। उसे पकड़ो!"
           },
           "target": "npc_x_palace_listener",
-          "location": "loc_hastinapura_palace_gate",
           "params": {
             "catch_m": 3,
             "lost_flag": "ch14.listener_escaped"
-          }
+          },
+          "location": "loc_hastinapura_palace_gate"
         }
       ],
       "fail": [

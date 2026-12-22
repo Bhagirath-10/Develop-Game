@@ -21,6 +21,7 @@ import { RQ } from '../render/quality.js';
 import { audio } from '../audio/audio.js';
 import { armyUniforms, armyMaterial, soldierGeometry, chariotGeometry, horsemanGeometry, elephantGeometry, bannerGeometry, BUBBLES, MODE } from './army_look.js';
 import { AW } from './army_words.js';
+import { Twists } from './mission_twists.js';     // carried comrades, champions (the wave-8 twists)
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const flat = (v) => V(v.x, 0, v.z);
@@ -93,6 +94,7 @@ export class Army {
   constructor(g) {
     this.g = g; this.on = false; this.U = armyUniforms(); this.t = 0;
     this.meshes = {}; this.sides = []; this.state = 'none'; this.spec = null; this.volley = null; this.arrows = []; this.hits = 0;
+    this.twists = new Twists(g);
     const b = g.bus;
     b.on('MissionStarted', (e) => this.setup(e.missionId));
     b.on('StageStarted', (e) => this.stage(e.stageId));
@@ -240,6 +242,7 @@ export class Army {
 
   // ------------------------------------------------------------ every step
   tick(dt) {
+    this.twists.tick(dt);
     if (!this.on || !this.F) return;
     this.t += dt; const U = this.U; U.uTime.value = this.t;
     const F = this.F, hero = this.g.heroF0();
@@ -420,7 +423,7 @@ export class Army {
     const g = this.g;
     const count = (k) => (this.meshes[k] ? this.meshes[k].count : 0);
     return {
-      on: this.on, state: this.state, spec: this.spec, hits: this.hits, arrows: this.arrows.length, volley: this.volley ? this.volley.phase : null, ring: !!(this.ring && this.ring.visible),
+      on: this.on, state: this.state, spec: this.spec, twists: this.twists.testApi(), hits: this.hits, arrows: this.arrows.length, volley: this.volley ? this.volley.phase : null, ring: !!(this.ring && this.ring.visible),
       meshes: Object.entries(this.meshes).filter(([, m]) => m).map(([k, m]) => ({ kind: k, count: m.count, visible: m.visible, tris: Math.round((m.geometry.attributes.position.count / 3) * m.count) })),
       instances: count('foot') + count('chariot') + count('horse') + count('elephant') + count('banner'),
       sides: this.sides.map((s) => ({ side: s.cfg.side, form: s.form, foot: s.foot, fallen: s.fallen, morale: Math.round(s.morale), mode: s.mode, turn: s.turn, off: [Math.round(s.off.x), Math.round(s.off.z)] })),
