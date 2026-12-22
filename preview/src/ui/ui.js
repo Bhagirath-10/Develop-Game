@@ -45,7 +45,7 @@ import { OB6 } from '../game/endcards.js';                        // "Your deeds
 import { ew } from '../game/endcards_words.js';
 import { installPadMode, notePad, glyph, setPadLang } from './padmode.js';   // touch / keys / a controller (doc 18 MO7)
 import { padw } from './pad_words.js';
-const TITLE_S = 3.4;                                       // the RATHAYUGA card after the cold open's question (doc 18 OB1)
+const TITLE_S = 2.6;                                       // the RATHAYUGA card after the cold open's question (doc 18 OB1)
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const el = (tag, cls, parent, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; };
@@ -225,12 +225,23 @@ class Ui {
     v.innerHTML = `<div class="t-vig"></div><div class="t-mid">${wheelSvg('t-wheel')}<h1 class="t-name" data-ui="title">RATHAYUGA</h1>` +
       `<div class="t-rule"><i></i><b></b><i></i></div><div class="t-sub">${esc(this.t('subtitle'))}</div></div>` +
       `<div class="t-press">${esc(press)}</div><div class="t-endings" data-ui="title_endings">${esc(this.t('endings_found'))} <b>${foundEndings().length} / 4</b></div><div class="t-foot">${esc(this.t('preview_note'))}</div>`;
-    v.addEventListener('pointerdown', (e) => { e.preventDefault(); this.device = e.pointerType === 'touch' ? 'touch' : this.device === 'pad' ? 'pad' : 'kb'; this.toMenu(); });
+    // the menu opens when the finger goes up (data-tap: tap.js clicks it and drops the browser's own click of that touch):
+    // opened on the press, the rest of the same tap pressed whatever the menu had under the finger
+    v.dataset.tap = '1';
+    v.addEventListener('pointerdown', (e) => { this.device = e.pointerType === 'touch' ? 'touch' : this.device === 'pad' ? 'pad' : 'kb'; });
+    v.addEventListener('click', () => { this.toMenu(); if (this.device === 'touch') this.shieldTaps(400); });
     const go = titleContinue(this, v);   // a save: Continue first and focused, then Menu
     this.prof.chip(v);                   // who is playing: tap to switch
     return { el: v, group: go ? 'title' : null };
   }
   toMenu() { audio.ui('confirm'); this.stack = ['main']; this.setMode('menu'); }
+  // a second quick tap of an impatient thumb lands on nothing: the menu was just built under it.  The time runs from
+  // the moment the menu can be seen (a slow phone takes a second to draw it, and the thumb taps again meanwhile)
+  shieldTaps(ms) {
+    const d = el('div', 'ui-shield', this.root); d.style.cssText = 'position:absolute;inset:0;z-index:50;pointer-events:auto';
+    const seen = () => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => d.remove(), ms)));
+    seen(); setTimeout(() => d.remove(), 4000);       // (a page in the background draws no frames)
+  }
 
   // ---------------------------------------------------------------- main menu and its screens
   renderMenuStack() {
@@ -447,6 +458,8 @@ class Ui {
     const reset = el('button', 'ui-btn set-reset', list, esc(this.t('s_reset'))); reset.type = 'button'; reset.dataset.f = 'p'; reset.dataset.ui = 'set_reset';
     reset.addEventListener('click', () => { const d = defaults(this.data && this.data.ui.settings_defaults); for (const k of Object.keys(d)) this.setSetting(k, d[k], true); storeSettings(this.settings); this.render(); });
   }
+  // the first screen's choice (a page asked for with ?lang=hi follows it too)
+  chooseLanguage(l) { if (this.P.get('lang')) this.P.delete('lang'); this.settings.language = null; this.lang = null; this.setSetting('language', l); }
   setSetting(key, value, quiet) {
     const s = this.settings; if (s[key] === value) return;
     s[key] = value;
@@ -724,8 +737,9 @@ class Ui {
     const v = el('div', 'ui-intro', this.layer);
     v.innerHTML = `<div class="in-place"></div><div class="in-sub"><span></span></div>` +
       `<div class="in-skip"><svg viewBox="0 0 40 40"><circle class="bg" cx="20" cy="20" r="16"/><circle class="fg" cx="20" cy="20" r="16"/></svg><span>${esc(this.t('hold_skip'))}</span></div>`;
-    v.addEventListener('pointerdown', (e) => { e.preventDefault(); this.holdStart('pointer'); });
-    v.addEventListener('pointerup', () => this.holdEnd('pointer')); v.addEventListener('pointercancel', () => this.holdEnd('pointer'));
+    v.addEventListener('pointerdown', (e) => { e.preventDefault(); this.holdStart('pointer', e.timeStamp); });
+    v.addEventListener('pointerup', (e) => this.holdEnd('pointer', false, e.timeStamp)); v.addEventListener('pointercancel', () => this.holdEnd('pointer', true));
+    if (!this.introTold) { this.introTold = true; v.querySelector('.in-skip').classList.add('on'); this.skipHideT = setTimeout(() => this.layer.querySelector('.in-skip')?.classList.remove('on'), 5000); }     // said once, on the first line
     return { el: v };
   }
   async newGame() {
@@ -739,7 +753,7 @@ class Ui {
     // the cold open: the last night of the war, at a gate, in the evening light (story.js ColdOpen)
     this.c.setTimeName('evening');
     const staged = this.cold.stage();
-    this.introToken = {}; const token = this.introToken; this.introIndex = null;
+    this.introTold = false; this.introToken = {}; const token = this.introToken; this.introIndex = null;
     this.stack = []; this.setMode('intro');
     this.fadeIn();
     let sub, place;
@@ -782,7 +796,7 @@ class Ui {
       this.introIndex = beat++;
       await sleep(700);
       this.cold.unstage(); this.session.toGiver(); this.c.setTimeName('morning');
-      if (await this.waitIntro(2400, token)) skipped = true;
+      if (await this.waitIntro(1400, token)) skipped = true;
       card.classList.add('out'); await sleep(450); card.remove();
     } else { this.cold.unstage(); this.session.toGiver(); this.c.setTimeName('morning'); }
     for (let i = 0; !skipped && i < INTRO.length && this.introToken === token; i++, beat++) {
@@ -802,15 +816,17 @@ class Ui {
     this.autosave();                     // the start of the chapter (doc 11 C11.1)
   }
   // a line's time; `introHeld` (a test hook) stops the clock so a slow machine can take its picture
-  waitIntro(ms, token) { return new Promise((ok) => { let left = ms, t = performance.now(); const tick = () => { const now = performance.now(); if (!this.introHeld) left -= now - t; t = now; if (this.introToken !== token || this.skipIntro) { ok(true); return; } if (left <= 0) { ok(false); return; } setTimeout(tick, 50); }; tick(); }); }
-  holdStart(src) {
+  // a tap (or a short press of a key) goes on to the next line (holdEnd)
+  waitIntro(ms, token) { this.introNext = false; return new Promise((ok) => { let left = ms, t = performance.now(); const t0 = t; const tick = () => { if (this.introNext) { this.introNext = false; if (performance.now() - t0 > 250) left = 0; } const now = performance.now(); if (!this.introHeld) left -= now - t; t = now; if (this.introToken !== token || this.skipIntro) { ok(true); return; } if (left <= 0) { ok(false); return; } setTimeout(tick, 50); }; tick(); }); }
+  holdStart(src, at = performance.now()) {
     if (this.mode !== 'intro') return;
-    if (!this.hold) this.hold = { src, t0: performance.now() };
+    if (!this.hold) this.hold = { src, t0: performance.now(), at };
     this.layer.querySelector('.in-skip')?.classList.add('on');
     clearTimeout(this.skipHideT);
   }
-  holdEnd(src) {
+  holdEnd(src, cancelled = false, at = performance.now()) {
     if (!this.hold || this.hold.src !== src) return;
+    if (!cancelled && at - this.hold.at < 600) this.introNext = true;       // (the finger's own times: a busy phone hands both over late)
     this.hold = null; this.setHoldRing(0);
     this.skipHideT = setTimeout(() => this.layer.querySelector('.in-skip')?.classList.remove('on'), 2000);
   }
@@ -1193,7 +1209,7 @@ class Ui {
       saveTo: (slot) => u.saveTo(slot), loadSlot: (slot) => u.loadSlot(slot), playEnding: (id) => u.playEnding({ id, found: foundEndings() }),
       endingsFound: () => foundEndings(), coldOpen: () => (u.cold.staged ? { beat: u.cold.i } : null),
       // the scripted parts of the opening in seconds (a line's time, the cards), for test_opening.mjs's clock
-      openingPlan: () => ({ cold: COLD_OPEN.map((L) => lineSeconds(u.tx(L))), cards: 0.7 + 2.4 + 0.45 + TITLE_S + 0.45, intro: INTRO.map((L) => lineSeconds(u.tx(L))), loading: 0.4 + 0.4, fight: FIGHT.maxS - 5 }),
+      openingPlan: () => ({ cold: COLD_OPEN.map((L) => lineSeconds(u.tx(L))), cards: 0.7 + 1.4 + 0.45 + TITLE_S + 0.45, intro: INTRO.map((L) => lineSeconds(u.tx(L))), loading: 0.4 + 0.4, fight: FIGHT.maxS - 5 }),
       // the cold open's fight: its state, and the end of it (as holding Skip does)
       fight: () => u.cold.fight.state(), fightResult: () => u.fightResult || null, skipFight: () => { if (u.cold.fight.on) u.cold.fight.finish('skipped'); return true; },
       saveTo: (slot) => u.saveTo(slot), loadSlot: (slot) => u.loadSlot(slot),      // the market test (test_economy.mjs): a save and its load

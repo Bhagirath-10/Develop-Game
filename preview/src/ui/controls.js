@@ -12,9 +12,10 @@ import { W } from '../game/player/words.js';
 import { WHEEL_ORDER } from '../game/player/weapons.js';
 import { TalkUI } from './talk_ui.js';
 import { HudMode } from './hudmode.js';
-import { SET_ORDER, SETS, setOf, placeSet, layoutKey, geometry, STICK_R } from './touch_layout.js';
+import { SET_ORDER, SETS, setOf, placeSet, layoutKey, geometry, STICK_R, GAP } from './touch_layout.js';
 import { access } from './access.js';
 import { keyCap } from './padmode.js';
+import { glowTick } from './glow.js';
 
 const el = (tag, cls, parent, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; };
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -257,7 +258,7 @@ export class Controls {
     this.G = G;
     this.touchOn = touch; this.subZone(true);
     // the status: from the weapon button to the rail (touch) or a third of the screen (desktop)
-    set('--st-w', Math.max(120, (touch ? railR - 4 * (bt + 6) - 8 : W * 0.45) - stL) + 'px');
+    set('--st-w', Math.max(120, (touch ? railR - 4 * (bt + GAP) - 8 : W * 0.45) - stL) + 'px');
     this.stW = null;
     this.lastKey = '';
     this.stickHome();
@@ -286,7 +287,7 @@ export class Controls {
   placeButtons(L) {
     const G = this.G; if (!G) return;
     const pos = (b, x, y, s) => { const k = `${Math.round(x)},${Math.round(y)},${s}`; if (b._pos === k) return; b._pos = k; b.style.left = Math.round(x) + 'px'; b.style.top = Math.round(y) + 'px'; b.style.setProperty('--s', s + 'px'); };
-    if (L.weapon) pos(this.btn.weapon, G.ML + G.pause + 6 + G.bt / 2, G.MT + G.rowH / 2, G.bt);
+    if (L.weapon) pos(this.btn.weapon, G.ML + G.pause + GAP + G.bt / 2, G.MT + G.rowH / 2, G.bt);
     // the action cluster: the set's places (touch_layout.js: the defaults or the player's own, pushed clear)
     const P = placeSet(G, this.set, ACTION.filter((n) => L[n]));
     for (const [n, p] of Object.entries(P)) {
@@ -297,13 +298,13 @@ export class Controls {
     let x = G.railR;
     const btnOf = (n) => (n === 'patra' ? this.patraBtn() : this.btn[n]);
     const rail = RAIL.filter((n) => L[n] && btnOf(n) && (n !== 'heroes' || G.W >= 740));
-    for (let i = rail.length - 1; i >= 0; i--) { pos(btnOf(rail[i]), x - G.bt / 2, G.MT + G.rowH / 2, G.bt); x -= G.bt + 6; }
+    for (let i = rail.length - 1; i >= 0; i--) { pos(btnOf(rail[i]), x - G.bt / 2, G.MT + G.rowH / 2, G.bt); x -= G.bt + GAP; }
     // the status ends where the rail begins
-    const w = Math.max(80, Math.round(x + 6 - 8 - Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--st-l'))));
+    const w = Math.max(80, Math.round(x + GAP - 8 - Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--st-l'))));
     if (w !== this.stW) { this.stW = w; document.documentElement.style.setProperty('--st-w', w + 'px'); }
     // the tray drops under "more"
     const more = this.btn.more; const mx = more._pos ? Number(more._pos.split(',')[0]) : G.railR - G.bt / 2;
-    TRAY.filter((n) => L[n] && !rail.includes(n)).forEach((n, i) => { const b = btnOf(n); if (b) pos(b, mx, G.MT + G.rowH + 6 + G.bt / 2 + i * (G.bt + 6), G.bt); });
+    TRAY.filter((n) => L[n] && !rail.includes(n)).forEach((n, i) => { const b = btnOf(n); if (b) pos(b, mx, G.MT + G.rowH + GAP + G.bt / 2 + i * (G.bt + GAP), G.bt); });
   }
   patraBtn() { return this.touch.querySelector('.pt-tbtn'); }
 
@@ -548,6 +549,7 @@ export class Controls {
     this.prompt.classList.toggle('on', !!ptxt);
     this.obstacleNow = ob;
     if (this.isTouch) this.layout(ctxAct, ob);
+    glowTick(this);                                            // the button a lesson asks for (glow.js)
   }
   // the mission HUD's pieces that live in the hero's zones: the Dharma wheel and what is carried in the status, the
   // desktop prompt with the mission's prompt (src/game/hud.js); once, when the mission HUD is there

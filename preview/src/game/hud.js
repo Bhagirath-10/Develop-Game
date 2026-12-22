@@ -240,14 +240,15 @@ export class Hud {
     const tick = () => { if (!d.isConnected) return; if (!this.screen.classList.contains('on')) d._left -= 250; if (d._left > 0) { d._t = setTimeout(tick, 250); return; } d.classList.add('out'); setTimeout(() => d.remove(), 600); };
     d._t = setTimeout(tick, 250);
   }
-  // "Next: <mission> · go to the gold A · 230 m" while no mission runs
+  // "A  Next: <mission>  230 m" while no mission runs: one line.  On a phone the name goes after some seconds and the
+  // letter and the distance stay (index.html .g-next); it comes again with a new goal and when the line comes back
   setNext(text, letter) {
     if (text === this._next && letter === this._nextL) return;
-    this._next = text; this._nextL = letter;
-    this.nextBox.innerHTML = text ? `<i>${esc(letter || '!')}</i><span class="t">${esc(text)}</span><span class="d"></span>` : '';
+    this._next = text; this._nextL = letter; const pre = `${this.t('next')}: `;
+    this.nextBox.innerHTML = text ? `<i>${esc(letter || '!')}</i><span class="t">${text.startsWith(pre) ? `<em>${esc(pre)}</em>${esc(text.slice(pre.length))}` : esc(text)}</span><span class="d"></span>` : '';
     this.nextBox.classList.toggle('on', !!text);
   }
-  nextDistance(m) { const d = this.nextBox.querySelector('.d'); if (d) { const t = m == null ? '' : m >= 1000 ? ` · ${(m / 1000).toFixed(1)}\u00a0km` : ` · ${Math.round(m)}\u00a0${this.t('m')}`; if (d.textContent !== t) d.textContent = t; } }
+  nextDistance(m) { const d = this.nextBox.querySelector('.d'); if (d) { const t = m == null ? '' : m >= 1000 ? `${(m / 1000).toFixed(1)}\u00a0${this.t('km')}` : `${Math.round(m)}\u00a0${this.t('m')}`; if (d.textContent !== t) d.textContent = t; } }
   // a new story mission on the map: a short card with its first lines
   teaser(info) {
     clearTimeout(this._teaserT);
