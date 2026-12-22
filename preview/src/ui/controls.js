@@ -15,6 +15,7 @@ import { HudMode } from './hudmode.js';
 import { SET_ORDER, SETS, setOf, placeSet, layoutKey, geometry, STICK_R } from './touch_layout.js';
 import { access } from './access.js';
 import { keyCap } from './padmode.js';
+import { glowTick } from './glow.js';
 
 const el = (tag, cls, parent, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; };
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -547,6 +548,7 @@ export class Controls {
     this.prompt.classList.toggle('on', !!ptxt);
     this.obstacleNow = ob;
     if (this.isTouch) this.layout(ctxAct, ob);
+    glowTick(this);                                            // the button a lesson asks for (glow.js)
   }
   // the mission HUD's pieces that live in the hero's zones: the Dharma wheel and what is carried in the status, the
   // desktop prompt with the mission's prompt (src/game/hud.js); once, when the mission HUD is there
