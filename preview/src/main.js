@@ -21,6 +21,7 @@ import { attachEconomy } from './game/economy.js';
 import { attachCurio } from './game/curio.js';
 import { attachMystery } from './game/mystery.js';
 import { attachGuide } from './game/guide.js';
+import { attachSabha } from './net/sabha_play.js';
 import { TownLife } from './game/townlife.js';
 import { audio } from './audio/audio.js';
 import { registerOffline } from './ui/offline.js';       // the service worker: plays offline after the first load (doc 18 MO5)
@@ -345,6 +346,7 @@ async function boot() {
   if (game && ctl) api.curio = attachCurio(game, ctl, { world, state }).testApi();     // star stones, animals that lead, high places (src/game/curio.js)
   if (game && ctl) api.mystery = attachMystery(game, ctl, { world, state, camera }).testApi();     // strange things, never explained (src/game/mystery.js)
   if (game && ctl) api.guide = attachGuide(game, ctl, { world, state, ground, phone: !!looks.T.phone }).testApi();     // the wind, birds, smoke, clues (src/game/guide.js)
+  if (game && ctl) api.sabha = attachSabha(game, ctl, { world, scene, camera, state, manifest, base: BASE, loadCharacter, phone: !!looks.T.phone, teleportKm: (x, y) => api.teleportKm(x, y) }).testApi();     // playing together (src/net, server/sabha)
   if (P.get('townlife') !== '0') {
     town = new TownLife({ world, state, camera, npcs: () => npcs, groups, game: () => game, hero: () => ctl, wallAhead, treeAt, timeName: () => TIMES[timeIdx].name });
     api.town = town.testApi();

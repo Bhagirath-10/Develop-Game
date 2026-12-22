@@ -1,0 +1,295 @@
+// Playing together (the Sabha, docs/design/19-multiplayer.md): the server (server/sabha) run here on this computer,
+// serving the page too, and three pages in one browser: A a desktop (1280 x 720), B a phone held sideways (800 x 360,
+// touch), C a second desktop.  The world is drawn on each page only for its pictures (?draw=demand): the game's logic,
+// the network and the menus run on as usual.
+//   - A makes a room; B joins through the pause menu's "Play together" panel by taps (name, kingdom, the code); C joins;
+//     everyone starts at the Sabha;
+//   - they see each other move: A walks (keys), B draws A's Sainik where A is (interpolated), with his name;
+//   - a bout at the arena by the rules of fair fight (dharma-yuddha): A asks, B taps Accept; a blow at B with his sword
+//     put away is refused (adharma), C's blow into their bout is refused (one fights one), A's blows land until B falls,
+//     A wins on every page; then a bout stopped by the sunset;
+//   - cheats: C's speed hack is put back (A never sees him jump), C's fake hit from far off and his claim of money are
+//     refused;
+//   - the chariot race on the arena road: A and B ride, C rides faster than a horse can and is put out; the server's
+//     finish order, the same on all three pages; B taps Ready;
+//   - archery at the bird (A), a bandit raid begun at the Sabha (all three): the bandits drawn, they strike, A strikes back;
+//   - the phone's line is cut in the raid: it comes back by itself, same purse and team (doc 21 Q6);
+//   - C leaves; the others see him go.  No page error anywhere.
+//   node preview/test_multi.mjs          (after: npm run build)    MULTI_PARTS=move,bout,cheat,race,archery,raid (some only)
+// Writes preview/out/multi/report.json and pictures; exits 1 on a failed check or a page error.
+import fs from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import { startServer } from '../server/sabha/server.js';
+
+const require = createRequire(import.meta.url);
+let playwright;
+try { playwright = require('playwright'); } catch { playwright = require('/opt/node-tools/node_modules/playwright'); }
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const OUT = path.join(HERE, 'out', 'multi');
+fs.rmSync(OUT, { recursive: true, force: true });
+fs.mkdirSync(OUT, { recursive: true });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const SLOW = process.env.CI ? 3 : 1;
+const PARTS = (process.env.MULTI_PARTS || 'move,bout,cheat,race,archery,raid').split(',');
+const report = { started: new Date().toISOString(), checks: [], errors: [], shots: [] };
+let failed = false;
+const t0 = Date.now();
+const step = (s) => console.log(`  [${Math.round((Date.now() - t0) / 1000)} s] ${s}`);
+const check = (what, ok, detail) => { report.checks.push({ name: what, ok: !!ok, detail }); if (!ok) failed = true; console.log(`${ok ? 'PASS' : 'FAIL'} ${what}${detail !== undefined ? ' ' + JSON.stringify(detail).slice(0, 500) : ''}`); };
+const d2 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+
+// the server: on this computer only, serving the built page, with the clock the tests may set
+const server = await startServer({ port: 0, host: '127.0.0.1', siteDir: path.join(HERE, 'site'), dev: true });
+const base = `http://127.0.0.1:${server.port}/`;
+step(`Sabha on ${base}`);
+const browser = await playwright.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+
+async function open(name, opts, q) {
+  const ctx = await browser.newContext(opts);
+  const page = await ctx.newPage();
+  page.setDefaultTimeout(300000);
+  page.on('pageerror', (e) => { report.errors.push(`${name}: ${e}`); console.log(`PAGE ERROR [${name}] ${e}`); });
+  await page.goto(`${base}?${q}`, { waitUntil: 'load' });
+  await page.waitForFunction(() => window.__preview && (window.__preview.ready || window.__preview.errors.length), null, { timeout: 500000 * SLOW });
+  const err = await page.evaluate(() => window.__preview.errors.slice());
+  check(`[${name}] page loaded`, err.length === 0 && !!(await page.evaluate(() => !!window.__preview.sabha)), err);
+  await page.waitForFunction(() => window.__preview.ui.mode() === 'play', null, { timeout: 120000 * SLOW });
+  // free roam (a test browser starts at the first mission's giver)
+  await page.evaluate(() => { const g = window.__preview.game._game; try { g.runner.dialogue.stopAll(); if (g.runner.state === 'stage') g.runner.quit(); } catch { /* none */ } g.hud.failScreen(null); g.failInfo = null; });
+  const P = { name, page, touch: !!opts.hasTouch };
+  P.E = (fn, a) => page.evaluate(fn, a);
+  P.S = (fn, a) => page.evaluate(([f, x]) => window.__preview.sabha[f](...(x || [])), [fn, a]);
+  P.st = () => P.S('state');
+  P.wait = (fn, arg, ms = 60000) => page.waitForFunction(fn, arg, { timeout: ms * SLOW }).then(() => true).catch(() => false);
+  P.waitLog = (re, ms = 30000) => P.wait((r) => { const s = window.__preview.sabha.state(); return s.log.concat(s.netLog).some((x) => new RegExp(r).test(x)); }, re, ms);
+  // the world is drawn only for the pictures (three software-drawn pages at once would starve each other)
+  P.shot = async (file, note) => { await P.E(() => window.__preview.draw(3)); await page.waitForFunction(() => window.__preview.drawLeft === 0, null, { timeout: 240000 }).catch(() => {}); const f = path.join(OUT, `${name}_${file}.png`); await page.screenshot({ path: f, timeout: 300000 }); report.shots.push({ file: path.relative(HERE, f), note }); step(path.basename(f)); };
+  P.hero = (fn) => page.evaluate(fn);
+  return P;
+}
+
+const A = await open('desktop', { viewport: { width: 1280, height: 720 } }, 'q=low&draw=demand');
+step('A loaded');
+const B = await open('phone', { viewport: { width: 800, height: 360 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 }, 'q=phone&draw=demand');
+step('B loaded');
+const C = await open('third', { viewport: { width: 960, height: 540 } }, 'q=low&draw=demand');
+step('C loaded');
+
+// ---------------------------------------------------------------- the room
+const made = await A.S('enter', ['make', { name: 'Veer', kingdom: 'kuru', server: '' }]);
+check('A makes a room (a five-letter code)', made.ok && /^[A-Z2-9]{5}$/.test(made.code), made);
+const code = made.code;
+await A.wait(() => window.__preview.sabha.state().snaps > 2);
+const V = await A.S('venues');
+let sa = await A.st();
+check('A starts at the Sabha', d2(sa.me.p, V.sabha.at) < 25, { me: sa.me.p, sabha: V.sabha.at });
+
+// B joins by taps on the phone: pause, Play together, name, kingdom, code, Join
+await B.page.tap('.ui-pausebtn');
+await B.wait(() => window.__preview.ui.mode() === 'pause');
+await B.page.tap('[data-ui="together"]');
+await B.page.waitForSelector('[data-ui="sabha_name"]', { timeout: 60000 * SLOW });
+await B.page.fill('[data-ui="sabha_name"]', 'Bala');
+await B.page.tap('[data-ui="sabha_k_matsya"]');
+await B.page.fill('[data-ui="sabha_code"]', code.toLowerCase());
+await B.shot('panel', 'the phone: Play together (name, kingdom, server, New room, the code, Join, the rules)');
+const panel = await B.E(() => {
+  const r = [...document.querySelectorAll('.sb-p button, .sb-p input')].map((e) => e.getBoundingClientRect()).filter((x) => x.width > 0);
+  let over = 0; for (let i = 0; i < r.length; i++) for (let j = i + 1; j < r.length; j++) { const a = r[i], b = r[j]; if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) over++; }
+  return { n: r.length, over, out: r.filter((x) => x.left < -1 || x.right > innerWidth + 1).length, kbd: document.querySelectorAll('.sb-p kbd').length };
+});
+check('the panel on a phone: nothing overlaps or runs off the screen, no key letters', panel.n >= 12 && panel.over === 0 && panel.out === 0 && panel.kbd === 0, panel);
+await B.page.tap('[data-ui="sabha_join"]');
+check('B joins by the code (taps)', await B.wait(() => window.__preview.sabha.state().on && window.__preview.ui.mode() === 'play', null, 60000), await B.st().then((s) => ({ on: s.on, code: s.code, log: s.log })));
+const cj = await C.S('enter', ['join', { name: 'Chandra', kingdom: 'panchala', code, server: '' }]);
+check('C joins by the code', cj.ok && cj.code === code, cj);
+// a name refused: a story hero's
+const bad = await C.E(() => window.__preview.sabha.state());
+check('three players in the room, on every page', await A.wait(() => window.__preview.sabha.state().players.length === 3) && await B.wait(() => window.__preview.sabha.state().players.length === 3), { A: (await A.st()).players.map((p) => p.name), C: bad.players.length });
+const ids = { A: made.id, B: (await B.st()).id, C: cj.id };
+
+if (PARTS.includes('move')) {
+  // ---------------------------------------------------------------- see each other move
+  await B.wait((id) => { const s = window.__preview.sabha.state(); return s.others.some((o) => o.id === id && o.rig); }, ids.A, 120000);
+  const before = (await A.st()).me.p;
+  await A.page.keyboard.down('KeyW'); await sleep(2200); await A.page.keyboard.up('KeyW');
+  await sleep(800);
+  const after = (await A.st()).me.p;
+  check('A walked (keys)', d2(before, after) > 2, { moved: d2(before, after) });
+  const seen = await B.wait(([id, p]) => { const d = window.__preview.sabha.drawn(id); return d && Math.hypot(d.x - p[0], d.y - p[1]) < 0.8; }, [ids.A, after], 30000);
+  const drawn = await B.S('drawn', [ids.A]);
+  check('B draws A where A is (within 0.8 m) with his body', seen && drawn && drawn.rig, { drawn, after });
+  const tag = await B.E(() => [...document.querySelectorAll('.sb-tag')].map((t) => ({ text: t.textContent, vis: t.style.visibility !== 'hidden' })));
+  check("A's name over his head on B's screen", tag.some((t) => t.text === 'Veer'), tag);
+  await B.shot('sees_a', "the phone sees A's Sainik (Kuru colours) and his name");
+  await A.shot('sabha', 'the desktop at the Sabha with B and C');
+}
+
+if (PARTS.includes('bout')) {
+  // ---------------------------------------------------------------- a bout at the arena by the rules of fair fight
+  for (const P of [A, B, C]) await P.S('travel', ['arena']);
+  for (const P of [A, B, C]) await P.waitLog('fix travel', 30000);
+  await sleep(2500);
+  const L = V.arena.line;
+  const pa = [L[0], L[1] + 3], pb = [L[0], L[1] + 4.1], pc = [L[0] + 1.1, L[1] + 4.1];
+  await A.S('standAt', [pa, pb]); await B.S('standAt', [pb, pa]); await C.S('standAt', [pc, pb]);
+  await sleep(1500);
+  await A.S('challenge', [ids.B, 'sword']); const asked1 = Date.now();
+  check('B is asked (a card with Accept and Decline)', await B.wait(() => !!document.querySelector('.sb-ask.on [data-ui="sabha_accept"]'), null, 30000));
+  await B.shot('asked', 'the phone: a bout is asked');
+  await B.page.tap('[data-ui="sabha_accept"]');
+  check('the bout begins on both pages, judged by Drona in the arena', await A.wait(() => !!window.__preview.sabha.state().bout) && await B.wait(() => !!window.__preview.sabha.state().bout), (await A.st()).bout);
+  await A.S('face', [pb]); await B.S('face', [pa]);
+  // B puts his sword away: A's blow is adharma
+  await B.hero(() => window.__preview.hero._h.weapons.holster());
+  await sleep(1200);
+  await A.hero(() => { const h = window.__preview.hero._h; h.weapons.choose('sword'); });
+  await sleep(600);
+  await A.hero(() => window.__preview.hero._h.melee.light());
+  check('a blow at a man with his sword put away is refused (adharma)', await A.waitLog('no hit adharma_unarmed', 30000), (await A.st()).log);
+  check("B's prana is whole and he is told", (await B.st()).me.hp === 100 && await B.waitLog('adharma', 10000));
+  // C strikes into their bout
+  await C.hero(() => { const h = window.__preview.hero._h; h.weapons.choose('sword'); });
+  await sleep(600); await C.hero(() => window.__preview.hero._h.melee.light());
+  check("C's blow into the bout is refused (one fights one)", await C.waitLog('no hit adharma_one', 30000), (await C.st()).log);
+  // B takes up his sword; A's blows land until he falls
+  await B.hero(() => window.__preview.hero._h.weapons.choose('sword'));
+  await sleep(1200);
+  let n = 0;
+  while (n++ < 12 && (await A.st()).bout) {
+    await A.S('face', [pb]);
+    await A.hero(() => window.__preview.hero._h.melee.heavy());
+    await A.wait(() => !window.__preview.hero._h.melee.attack, null, 20000);
+    await sleep(900);
+    if (n === 2) await B.shot('bout', 'the phone in the bout: the two prana bars, Drona\'s line');
+  }
+  const hb = await B.st();
+  check('A wins the bout on every page; B fell (spared)', await A.waitLog('banner You won the bout', 30000) && await B.waitLog('banner You lost the bout', 30000), { A: (await A.st()).log.slice(-6), B: hb.log.slice(-6) });
+  await A.shot('won', 'the desktop: You won the bout');
+  check('B rises after the bout', await B.wait(() => window.__preview.sabha.state().me.st === 'ok' && window.__preview.sabha.state().me.hp === 100, null, 30000));
+  // a bout stopped by the sunset (a second challenge to the same player waits 30 s: doc 21 Q4)
+  await sleep(Math.max(1500, 31000 - (Date.now() - asked1)));
+  await A.S('challenge', [ids.B, 'wrestle']); await B.wait(() => !!window.__preview.sabha.state().ask, null, 30000); await B.S('answer', [true]);
+  await A.wait(() => !!window.__preview.sabha.state().bout, null, 30000);
+  await A.S('send', [{ t: 'dev', hour: 17.99 }]);
+  check('the sun sets: the bout stops on both pages, no one wins', await A.waitLog('banner Sunset', 30000) && await B.waitLog('banner Sunset', 30000) && !(await A.st()).bout);
+  await B.shot('sunset', 'the phone: sunset, the bout stops');
+  await A.S('send', [{ t: 'dev', hour: 9 }]);
+}
+
+if (PARTS.includes('cheat')) {
+  // ---------------------------------------------------------------- cheats are refused
+  await sleep(1500);
+  const c0 = (await C.st()).me.p;
+  const far = [c0[0] + 400, c0[1]];
+  // A watches where he draws C: never further from where C stood than a sprint's held budget (C claims 100 m)
+  const watch = A.E(([id, c]) => { window.__maxJump = 0; window.__jumpT = setInterval(() => { const d = window.__preview.sabha.drawn(id); if (!d) return; window.__maxJump = Math.max(window.__maxJump, Math.hypot(d.x - c[0], d.y - c[1])); }, 100); }, [ids.C, c0]);
+  await watch;
+  C.S('drive', [[far], 40, 'foot']);
+  await sleep(2500);
+  await C.S('stopDrive');
+  await sleep(1500);
+  const cs = await C.st();
+  const jump = await A.E(() => { clearInterval(window.__jumpT); return window.__maxJump; });
+  check("C's speed hack (40 m/s) is put back by the server", cs.fixes > 3 && cs.lastFix && cs.lastFix.why === 'speed' && d2(cs.me.p, c0) < 30, { fixes: cs.fixes, moved: d2(cs.me.p, c0) });
+  check('A never sees C get away (at most the held budget, ~14 m, of the 100 m he claimed)', jump < 20, { jump });
+  await C.S('send', [{ t: 'hit', target: ids.A, kind: 'heavy', dmg: 999 }]);
+  check("C's fake blow at A from far off is refused", await C.waitLog('no hit (far|fast)', 15000), (await C.st()).log.slice(-4));
+  await C.S('send', [{ t: 'earn', n: 1000 }]);
+  check("C's claim of money is refused; his purse stays", await C.waitLog('no earn unknown', 15000) && (await C.st()).purse === 0);
+}
+
+if (PARTS.includes('race')) {
+  // ---------------------------------------------------------------- the chariot race: one finish order from the server
+  await sleep(10500);           // the travel's pause
+  for (const P of [A, B, C]) await P.S('travel', ['race']);
+  for (const P of [A, B, C]) await P.waitLog('fix travel', 30000);
+  await sleep(2000);
+  const S = V.race.start, P = V.race.post;
+  await Promise.all([A.S('drive', [[[S[0] - 6, S[1] + 10]], 3, 'horse']), B.S('drive', [[[S[0], S[1] + 10]], 3, 'horse']), C.S('drive', [[[S[0] + 6, S[1] + 10]], 3, 'horse'])]);
+  for (const Q of [A, C]) await Q.S('joinRace');
+  await B.S('joinRace');
+  check('the race lobby: Ready on the phone', await B.wait(() => !!document.querySelector('[data-ui="sabha_ready"]'), null, 30000));
+  await A.S('ready'); await C.S('ready');
+  await B.page.tap('[data-ui="sabha_ready"]');
+  check('the conch: the race starts on all pages', await A.waitLog('race_go', 30000) && await B.waitLog('race_go', 30000) && await C.waitLog('race_go', 30000));
+  const lane = (x) => [[S[0] + x, P[1] + 4], [S[0] + x, S[1] + 15]];
+  const rides = [A.S('drive', [lane(-6), 11.5, 'horse']), B.S('drive', [lane(0), 10, 'horse']), C.S('drive', [lane(6), 25, 'horse'])];
+  await sleep(20000);
+  await B.shot('race', 'the phone in the race');
+  await Promise.all(rides);
+  const ok = await A.wait(() => !!window.__preview.sabha.state().result, null, 60000);
+  const res = await Promise.all([A, B, C].map((Q) => Q.st().then((s) => s.result)));
+  check('the race ends with the server\'s order: A, then B; C (too fast) is out', ok && res[0] && res[0].order.map((o) => o.id).join() === [ids.A, ids.B].join(), res[0]);
+  check('every page shows the same order', res.every((r) => r && JSON.stringify(r.order) === JSON.stringify(res[0].order)), res.map((r) => r && r.order.map((o) => o.id)));
+  check('C was put out of the race for riding faster than a horse', await C.waitLog('race_out', 5000));
+  check('A is paid from the room\'s purse', (await A.st()).purse >= 4);
+  await A.shot('race_end', 'the desktop: the race won');
+  for (const Q of [A, B, C]) await Q.S('stopDrive');
+}
+
+if (PARTS.includes('archery')) {
+  // ---------------------------------------------------------------- archery at the bird
+  await sleep(10500);
+  await A.S('travel', ['arena']); await A.waitLog('fix travel', 30000); await sleep(1500);
+  await A.S('standAt', [V.arena.line, V.arena.bird]); await sleep(1500);
+  await A.S('joinArchery'); await A.wait(() => !!window.__preview.sabha.state().arch, null, 30000);
+  await A.S('ready');
+  check('the archery begins (Drona: only the eye)', await A.waitLog('banner Look only', 30000));
+  for (let i = 0; i < 5; i++) { await A.S('shootBird', [i === 4 ? 0.45 : 0]); await sleep(1500 * SLOW); }
+  await A.shot('archery', 'the desktop: the bird on its pole, the score');
+  const ok = await A.wait(() => !!(window.__preview.sabha.state().result && window.__preview.sabha.state().result.kind === 'archery'), null, 60000);
+  const r = (await A.st()).result;
+  check('the server scored the five arrows (four in the eye, one close)', ok && r.order[0].score === 44, r);
+}
+
+if (PARTS.includes('raid')) {
+  // ---------------------------------------------------------------- a bandit raid, begun at the Sabha
+  await sleep(10500);
+  for (const P of [A, B, C]) await P.S('travel', ['sabha']);
+  for (const P of [A, B, C]) await P.waitLog('fix travel', 30000);
+  await sleep(1500);
+  await A.S('startWork', ['raid']);
+  check('the raid begins for all three (they stood in the Sabha)', await A.wait(() => !!window.__preview.sabha.state().work) && await B.wait(() => !!window.__preview.sabha.state().work) && await C.wait(() => !!window.__preview.sabha.state().work));
+  await sleep(10500);
+  for (const P of [A, B, C]) await P.S('travel', ['raid']);
+  const drawn = await A.wait(() => { const s = window.__preview.sabha.state(); return s.bandits.length >= 3; }, null, 60000);
+  check('the bandits are there (the server\'s)', drawn, (await A.st()).bandits);
+  check('the bandits strike', await A.wait(() => window.__preview.sabha.state().netLog.includes('hurt'), null, 60000 * 2));
+  const bs = (await A.st()).bandits.filter((b) => b.st === 'fight');
+  if (bs.length) {
+    const me = (await A.st()).me.p; bs.sort((x, y) => d2(me, x.p) - d2(me, y.p)); const b = bs[0];
+    await A.S('standAt', [[b.p[0] - 1, b.p[1]], b.p]); await sleep(400);
+    await A.hero(() => window.__preview.hero._h.weapons.choose('sword'));
+    for (let i = 0; i < 4; i++) { const s = (await A.st()).bandits.find((x) => x.id === b.id); if (s) { await A.S('standAt', [[s.p[0] - 1, s.p[1]], s.p]); } await A.hero(() => window.__preview.hero._h.melee.light()); await sleep(1300); }
+    check("A's blows land on a bandit (the server's word)", await A.wait(() => window.__preview.sabha.state().netLog.includes('hit'), null, 30000), (await A.st()).log.slice(-6));
+  }
+  // doc 21 Q6: the phone's line is cut in the middle of the work; it comes back by itself, same purse and team
+  const pb0 = await B.st();
+  await B.S('cutLine');
+  check('B loses the line: the others see him go away', await A.wait((id) => !window.__preview.sabha.state().players.some((p) => p.id === id), ids.B, 20000));
+  const tCut = Date.now();
+  const back = await B.waitLog('resume', 30000);
+  const pb1 = await B.st();
+  check('B is back by itself within 10 s: the same id, purse and team (doc 21 Q6)', back && Date.now() - tCut < 10000 * SLOW && pb1.id === ids.B && pb1.purse === pb0.purse && pb1.work && pb1.work.kind === 'raid',
+    { s: Math.round((Date.now() - tCut) / 1000), id: pb1.id, purse: [pb0.purse, pb1.purse], work: pb1.work, log: pb1.log.slice(-5) });
+  check('the others see him again', await A.wait((id) => window.__preview.sabha.state().players.some((p) => p.id === id), ids.B, 20000));
+  await A.shot('raid', 'the desktop: the bandit raid at the great banyan');
+  await B.shot('raid', 'the phone: the bandit raid');
+  for (const P of [A, B, C]) await P.S('send', [{ t: 'quit' }]);
+}
+
+// ---------------------------------------------------------------- C leaves
+await C.S('leave');
+check('C leaves: the others see him go', await A.wait((id) => !window.__preview.sabha.state().others.some((o) => o.id === id), ids.C, 30000) && await B.wait((id) => !window.__preview.sabha.state().players.some((p) => p.id === id), ids.C, 30000));
+check('no page error', report.errors.length === 0, report.errors);
+report.server = { ...server.stats };
+report.finished = new Date().toISOString();
+fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify(report, null, 1));
+const pass = report.checks.filter((c) => c.ok).length;
+console.log(`${failed ? 'FAILED' : 'PASSED'}: ${pass}/${report.checks.length} checks in ${Math.round((Date.now() - t0) / 1000)} s`);
+await browser.close();
+await server.close();
+process.exit(failed ? 1 : 0);
