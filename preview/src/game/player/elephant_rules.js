@@ -142,7 +142,7 @@ export class Elephant {
     const g = o.grade || 0; if (g > 0.08) v *= clamp(1 - (g - 0.08) * 1.5, 0.35, 1); else if (g < -0.22) v = Math.min(v, SPEED[1] * 1.4);
     if ((o.depth || 0) > 0.7) v = Math.min(v, SPEED[1]);
     // no elephant walks into a fire: close before it he stands, whatever he is told (he may be turned away)
-    if (o.fire && o.fire.d < 4.2 && this.mode !== 'bolt' && (o.fire.x * Math.sin(this.yaw) + o.fire.z * Math.cos(this.yaw)) > 0.35 * o.fire.d) { v = o.turn || turning ? Math.min(v, 0.5) : 0; if (this.mode === 'wind' || this.mode === 'charge') this.mode = 'free'; this.gait = Math.min(this.gait, 1); }
+    if (o.fire && o.fire.d < 4.2 && this.mode !== 'bolt' && (o.fire.x * Math.sin(this.yaw) + o.fire.z * Math.cos(this.yaw)) > 0.35 * o.fire.d) { if (this.gait > 0 && this.clock - (this.balkT ?? -99) > 6) { this.balkT = this.clock; this.say('balk'); } v = o.turn || turning ? Math.min(v, 0.5) : 0; if (this.mode === 'wind' || this.mode === 'charge') this.mode = 'free'; this.gait = Math.min(this.gait, 1); }
     if (Math.abs(this.yawRate) > 0.3 && this.gait === 3) v *= 0.92;       // a charge is straight; a turn costs speed
     const up = this.mode === 'charge' || this.mode === 'bolt' ? BODY.accCharge : BODY.acc;
     this.speed += clamp(v - this.speed, -BODY.brake * dt, up * dt);

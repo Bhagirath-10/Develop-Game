@@ -93,6 +93,8 @@ export class Elephants {
     const g = this.g; if (!g) return;
     wrap(g, 'interact', (orig, ...a) => (!me.on && h.contextAction() === 'ride_elephant' ? me.getOn() : orig(...a)));
     wrap(g, 'updatePrompt', (orig) => { orig(); if (!me.on && !g.inputLocked() && h.contextAction() === 'ride_elephant') g.hud.prompt('E', h.w('ride_elephant')); });
+    // the bow from up there: the arrow and the aiming camera start where he sits, not on the ground under him
+    for (const k of ['launchPoint', 'cameraUpdate']) wrap(g, k, (orig, ...a) => { if (!me.on || me.climb || !g.aiming) return orig(...a); const p = h.state.pos, x = p.x, y = p.y, z = p.z; p.copy(h.hero.obj.position); try { return orig(...a); } finally { p.set(x, y, z); } });
     // a blow meant for the rider: he sits high, the elephant feels most of it
     wrap(g.sys, 'hurtHero', (orig, n) => {
       if (!me.on || !(n > 0)) return orig(n);
@@ -282,6 +284,7 @@ export class Elephants {
       else if (e.kind === 'refuse') { this.tell('ele_refuse', 2.6); this.play('ele_snort', 0.8); }
       else if (e.kind === 'warn') { this.tell('ele_warn', 2.6, 1); this.play('ele_snort', 1); this.h.buzz(80); }
       else if (e.kind === 'bolt') { this.tell('ele_bolt', 3, 1); this.E.B.trumpet(0.35, 2.4); this.play('ele_trumpet', 1, { ref: 16, delay: 0.2 }); this.h.buzz(150); this.noise(18, 'bolt'); this.scareBeasts(20); }
+      else if (e.kind === 'balk') { this.tell('ele_fire', 2.2); this.play('ele_snort', 0.8); }
       else if (e.kind === 'spent') this.tell('ele_spent', 2.4);
       else if (e.kind === 'settled') this.tell('ele_settled', 1.8);
       else if (e.kind === 'crash') { this.play('hit_wood', 0.9); this.h.buzz(90); this.kick = 1; }
@@ -466,7 +469,7 @@ export class Elephants {
     const h = this.h, g = this.g; if (!g || this.off) return; const s = h.state, E = this.E;
     if (E) {
       const far = flat(E.x.pos, s.pos);
-      if (!this.on && (far > FAR || (g.runner.busy && far > 25) || E.leaving) && !inPicture(h.camera, E.x.pos, 4, 260)) this.remove();
+      if (!this.on && (far > FAR || (g.runner.busy && far > 60) || E.leaving) && !inPicture(h.camera, E.x.pos, 4, 260)) this.remove();
       else if (!this.on) g.hud.setBlip('elephant', { pos: this.kmOf(E.x.pos), kind: 'elephant' }); else g.hud.clearBlip('elephant');
       this.sign = !this.on; return;
     }

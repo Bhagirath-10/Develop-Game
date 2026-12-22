@@ -118,7 +118,7 @@ const RUN = {
   async mood() {
     const P = await open('&townlife=0'); await field(P); await P.on(); await P.ride(4, { press: ['KeyW'] });
     const fire = (d) => P.E((k) => { const e = window.__preview.hero._h.elephants, x = e.E.x; const p = x.pos.clone(); p.x += Math.sin(x.yaw) * k; p.z += Math.cos(x.yaw) * k; e.testFires = [p]; }, d);
-    await fire(5); await P.ride(0.05); const a = await P.ride(3, { every: 0.25 }); let s = await P.S(); check('fire ahead: he is afraid, and says so', s.uneasy || s.mode === 'bolt', { a, log: s.log }); await P.look(2.6, -0.05); await P.shot('afraid');
+    await fire(5); await P.ride(0.05); const a = await P.ride(3.6, { every: 0.3 }); let s = await P.S(); check('fire ahead: he stops before it, he is afraid, and says so', s.speed === 0 && s.log.includes('balk') && s.uneasy || s.mode === 'bolt', { a, log: s.log }); await P.look(2.6, -0.05); await P.shot('afraid');
     await P.E(() => { window.__preview.hero._h.elephants.testFires = []; }); if ((await P.S()).mode !== 'bolt') { await P.ride(1.3, { press: ['Space'] }); await P.look(1.4, 0.02); await P.ride(1.2, { press: ['Space'] }); await P.ride(0.3); await P.shot('calm'); await P.ride(1.5); s = await P.S(); check('a calm hand: he settles', !s.uneasy && s.fear < 40, s); }
     // nothing done about it: he bolts away from the fire, then stands
     await P.E(() => { const R = window.__preview.hero._h.elephants.E.R; R.fear = 60; }); await P.ride(1); await fire(2.5); const y0 = (await P.S()).yaw; const b = await P.ride(4.5, { every: 0.25 }); s = await P.S(); check('left in it he bolts', s.log.includes('bolt'), { b: b.slice(-8), y0, yaw: s.yaw }); await P.look(0.5); await P.shot('bolt'); await P.E(() => { window.__preview.hero._h.elephants.testFires = []; }); await P.ride(8); s = await P.S(); check('and after some seconds he stands and listens again', s.mode === 'free' && s.speed === 0 && s.log.includes('spent'), s);
@@ -130,7 +130,7 @@ const RUN = {
     const P = await open('&townlife=0'); const out = [];
     await P.E(() => { window.go = true; }); for (const [id, x, y] of [['loc_hastina_ghat', 9.75, 9.0], ['loc_banyan_road_cutting', 8.3, 9.5]]) {
       await P.E(() => { const e = window.__preview.hero._h.elephants; e.remove(); e.placeT = 0; }); await P.go(x, y - 0.12, 180); await P.frames(5); let s;
-      for (let i = 0; i < 60; i++) { await P.frames(3); s = await P.S(); if (s.there || s.no.includes(id)) break; }
+      for (let i = 0; i < 60; i++) { await P.frames(3); s = await P.E(() => { const h = window.__preview.hero._h, r = window.__preview.game._game.runner; if (r.busy && r.abort) r.abort('test'); const q = window.__preview.hero.elephant.state(); if (q.there) h.elephants.placeT = 1e9; return q; }); if (s.there || s.no.includes(id)) break; }
       const look = await P.E(() => { const h = window.__preview.hero._h, E = h.elephants.E; if (!E) return null; const w = h.world, x = E.x, hs = []; for (let k = 0; k < 8; k++) { const p = x.pos.clone(); p.x += Math.cos(k * 0.785) * 3; p.z += Math.sin(k * 0.785) * 3; hs.push(+(w.heightAt(p, false) - x.pos.y).toFixed(2)); } return { off: +(x.pos.y - w.heightAt(x.pos, false)).toFixed(2), hs, tree: !!h.treeAt(x.pos, 2), water: h.moves.waterDepth(x.pos), blip: !!(h.game.hud.blips && (h.game.hud.blips.get ? h.game.hud.blips.get('elephant') : h.game.hud.blips.elephant)) }; });
       out.push({ id, there: s.there, dist: s.dist, look, log: s.log }); if (s.there) { await P.E(() => { const h = window.__preview.hero._h, x = h.elephants.E.x, p = x.pos.clone(); p.x += Math.sin(x.yaw + 0.8) * 9; p.z += Math.cos(x.yaw + 0.8) * 9; const q = h.freeSpot(p, 6, 0.4); h.state.pos.copy(q); h.state.yaw = h.state.camYaw = Math.atan2(x.pos.x - q.x, x.pos.z - q.z); h.state.camPitch = -0.12; }); await P.frames(14); await P.shot('place_' + id.slice(4)); }
     }
@@ -150,8 +150,9 @@ const RUN = {
     await P.E(() => { const h = window.__preview.hero._h, E = h.elephants.E; E.left = true; E.leftT = 0; const n = E.keeper, g = h.game, p = E.x.pos.clone(); p.x += 9; p.z += 5; const q = h.freeSpot(p, 4, 0.4); g.placeNpc(n, q.sub(g.root.position)); }); await P.ride(12, { people: true }); s = await P.S(); check('left, his keeper comes and takes him back', !s.left && s.log.some((x) => /s_ele_/.test(x)), s);
     // after a trampling he does not lend him
     await P.E(() => { window.__preview.hero._h.elephants.angryAt = performance.now() / 1000; window.__preview.hero.elephant.beside(1); }); await P.ride(0.1); await P.ride(0.05, { press: ['KeyF'] }); s = await P.S(); check('after a trampling the keeper refuses', !s.on && s.log.includes('s_ele_angry'), s.log); await P.shot('angry');
-    // walls: he does not walk through a house
-    await P.E(() => { window.__preview.hero._h.elephants.angryAt = -1e9; }); await P.ctx.close();
+    // the bow from up there: the camera and the arrow start at his shoulder
+    await P.E(() => { window.__preview.hero._h.elephants.angryAt = -1e9; }); await P.on(); await P.ride(1.2); const shot = await P.E(() => { const h = window.__preview.hero._h, g = h.game, x = h.elephants.E.x; h.weapons.choose('bow'); h.weapons.drawn = true; h.weapons.refresh(); h.weapons.arrows = Math.max(5, h.weapons.arrows); h.state.camYaw = x.yaw + 0.5; h.state.camPitch = -0.08; h.bow.setAim(true); g.cameraUpdate(0.03); return { up: +(g.launchPoint().y - x.pos.y).toFixed(2), cam: +(h.camera.position.y - x.pos.y).toFixed(2), bow: h.weapons.bowReady }; }); await P.ride(0.3); await P.shot('bow');
+    check('the bow from his neck: the arrow and the camera start up there', shot.bow && shot.up > 2.7 && shot.cam > 2.9, shot); await P.E(() => window.__preview.hero._h.bow.setAim(false)); await P.ctx.close();
   },
   async hud() {
     for (const lang of ['en', 'hi']) {
@@ -165,7 +166,11 @@ const RUN = {
           check(`${lang} ${W} ${st}: no button over another or off the screen`, !over.length && !out.length && b.length > 5, { over, out, m }); await P.shot(`hud_${lang}_${W}_${st}`);
         }
       }
-      const long = await P.E((l) => { const h = window.__preview.hero._h; return Object.values(h.constructor && {}).length || l; }, lang); void long; await P.ctx.close();
+      // the buttons themselves, with a finger
+      await P.E(() => { const e = window.__preview.hero._h.elephants, R = e.E.R; R.fear = 0; R.uneasy = false; R.gait = 0; e.log.length = 0; window.go = true; }); await P.frames(3);
+      const tap = async (k) => { const r = await P.E((n) => { const b = window.__preview.hero._h.ui.btn[n], q = b.getBoundingClientRect(); return { x: q.left + q.width / 2, y: q.top + q.height / 2 }; }, k); await P.page.touchscreen.tap(r.x, r.y); await P.frames(4); };
+      await tap('third'); const l1 = (await P.S()).log.includes('trumpet'); await P.shot(`trumpet_${lang}`); await P.frames(6); await tap('attack'); const l2 = (await P.S()).log.includes('sweep'); await tap('faster'); const g1 = (await P.S()).gait; await tap('slower'); const g2 = (await P.S()).gait; for (let i = 0; i < 40 && (await P.S()).speed > 0.05; i++) await P.frames(3); await tap('context'); for (let i = 0; i < 60 && (await P.S()).on; i++) await P.frames(3);
+      const on = (await P.S()).on; check(`${lang}: a tap on Call, Swing, Faster, Slower, Get off does it`, l1 && l2 && g1 === 1 && g2 === 0 && !on, { l1, l2, g1, g2, on, log: (await P.S()).log }); await P.ctx.close();
     }
   },
 };
