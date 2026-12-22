@@ -1,0 +1,83 @@
+{
+ "preview_run": "50937060077",
+ "tests": [
+  {
+   "name": "progress-bala",
+   "file": "test_progress.mjs",
+   "env": {
+    "PARTS": "bala"
+   }
+  },
+  {
+   "name": "progress-paths",
+   "file": "test_progress.mjs",
+   "env": {
+    "PARTS": "paths"
+   }
+  },
+  {
+   "name": "progress-chain",
+   "file": "test_progress.mjs",
+   "env": {
+    "PARTS": "chain"
+   }
+  },
+  {
+   "name": "progress-chain-4-10",
+   "file": "test_progress.mjs",
+   "env": {
+    "PARTS": "chain",
+    "CHAPTERS": "4-10"
+   }
+  },
+  {
+   "name": "progress-chain-11-18",
+   "file": "test_progress.mjs",
+   "env": {
+    "PARTS": "chain",
+    "CHAPTERS": "11-18"
+   }
+  },
+  {
+   "name": "progress-phone",
+   "file": "test_progress.mjs",
+   "env": {
+    "PARTS": "phone"
+   }
+  },
+  {
+   "name": "campaign",
+   "file": "test_campaign.mjs",
+   "env": {}
+  },
+  {
+   "name": "mission",
+   "file": "test_mission.mjs",
+   "env": {}
+  },
+  {
+   "name": "session",
+   "file": "test_session.mjs",
+   "env": {}
+  },
+  {
+   "name": "controls-phone",
+   "file": "test_controls.mjs",
+   "env": {
+    "CONTROLS_ONLY": "phone"
+   }
+  },
+  {
+   "name": "controls-desktop",
+   "file": "test_controls.mjs",
+   "env": {
+    "CONTROLS_ONLY": "desktop"
+   }
+  },
+  {
+   "name": "realplay",
+   "file": "test_realplay.mjs",
+   "env": {}
+  }
+ ]
+}
