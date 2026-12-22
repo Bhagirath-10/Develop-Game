@@ -11,6 +11,7 @@ import { ArrowFlight, aimDirection, strawTarget, woodenBird, arrowMesh } from '.
 import { MissionWorld, STAND_Y } from './systems.js';
 import { Autopilot } from './autopilot.js';
 import { propLook, hideDriven } from './prop_looks.js';      // a mission's chariot or cart, not a box
+import { openView } from './openview.js';
 import { plainProp } from './prop_plain.js';                // every other thing: jars, logs, a pyre, cows
 import { Opening } from './opening.js';
 import { EndCards } from './endcards.js';
@@ -151,6 +152,7 @@ class Game {
     this.sys = new MissionWorld(this); this.simT = 0; hideDriven(this);
     await this.sys.init();
     this.heat = new Heat(this);          // the wanted level and the town watch (player/heat.js)
+    openView(this);                      // put somewhere with a wall at his back: the camera turns to where it has room (openview.js)
     this.runner = new MissionRunner(hub, { [mission.id]: mission });
     // the page follows the mission that is started (its people, places and screens); this.def is that mission's file
     const start0 = this.runner.start.bind(this.runner);
