@@ -136,10 +136,6 @@
           "location": "loc_kampilya_market"
         },
         {
-          "do": "play_dialogue",
-          "conversation": "c_market"
-        },
-        {
           "do": "show_hint",
           "text": {
             "key": "m.ch05_the_potters_guests.hint.market",
@@ -164,10 +160,13 @@
           "params": {
             "late_after_s": 90,
             "late_flag": "ch05.market_slow",
-            "rumour_counter": "rumours"
+            "rumour_counter": "rumours",
+            "cut_to_m": 110,
+            "settle_s": 8
           }
         }
       ],
+      "on_exit": [{"do": "play_dialogue", "conversation": "c_market"}],
       "next": "follow_bhima"
     },
     {
@@ -202,8 +201,8 @@
           "type": "follow",
           "hud": {
             "key": "m.ch05_the_potters_guests.o.follow",
-            "en": "Follow the big brahmin home through the potters' quarter. Do not let him see you.",
-            "hi": "बड़े ब्राह्मण के पीछे कुम्हारों के मोहल्ले से उसके घर तक जाओ। उसे दिखना मत।"
+            "en": "Follow the big brahmin. He looks back: stand still!",
+            "hi": "बड़े ब्राह्मण के पीछे चलो। वह मुड़े तो रुक जाओ!"
           },
           "target": "npc_bhima",
           "location": "loc_potter_house",
@@ -215,7 +214,11 @@
             "keep_distance_m": [
               10,
               50
-            ]
+            ],
+            "cut_to_m": 105,
+            "settle_s": 20,
+            "looks_back_s": 9,
+            "lead_m": 16
           }
         }
       ],
@@ -284,7 +287,9 @@
               "cart"
             ],
             "detect_meter_s": 1.5,
-            "detect_flag": "ch05.vasanti_seen"
+            "detect_flag": "ch05.vasanti_seen",
+            "sight_m": 16,
+            "comes_and_goes": {"who": "potter", "at": "loc_potter_house", "away_m": 22, "gone_s": 12, "stay_s": 5}
           }
         },
         {
@@ -425,6 +430,8 @@
       "id": "lose_kanaka",
       "checkpoint": true,
       "on_enter": [
+        {"do": "despawn", "id": "sumukha"},
+        {"do": "spawn_npc", "id": "sumukha", "npc": "npc_o_sumukha", "model": "minister", "location": "loc_kampilya_well"},
         {
           "do": "set_npc_task",
           "id": "kanaka",
@@ -445,23 +452,13 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch05_the_potters_guests.o.shake_him",
-            "en": "Lose Kanaka in the crowd.",
-            "hi": "भीड़ में कनक से पीछा छुड़ाओ।"
+            "en": "Kanaka walks behind you. Run and lose him!",
+            "hi": "कनक तुम्हारे पीछे है। भागो, उसे छकाओ!"
           },
           "target": "npc_o_sumukha",
-          "location": "loc_kampilya_steps",
+          "location": "loc_kampilya_well",
           "radius_m": 6,
-          "params": {
-            "watchers": [
-              "kanaka"
-            ],
-            "hide_in": [
-              "garland_sellers",
-              "dyers_cloth",
-              "bathers"
-            ],
-            "detect_flag": "ch05.led_kanaka"
-          }
+          "params": {"shadow": {"who": "kanaka", "gap_m": 13, "lose_m": 32, "seen_flag": "ch05.led_kanaka"}}
         }
       ],
       "next": "report"
@@ -478,7 +475,7 @@
             "hi": "प्रबंधक को बताओ कि तुमने क्या देखा।"
           },
           "target": "npc_o_sumukha",
-          "location": "loc_kampilya_steps",
+          "location": "loc_kampilya_well",
           "radius_m": 3
         }
       ],
@@ -569,7 +566,7 @@
       "id": "c_market",
       "kind": "scripted",
       "interrupt": "restart_line",
-      "max_distance_m": 12,
+      "max_distance_m": 60,
       "lines": [
         {
           "speaker": "npc_a_garland_seller",
@@ -663,7 +660,10 @@
             "key": "d.ch05_the_potters_guests.c_alms.1",
             "en": "Mother! See what the city gave today.",
             "hi": "माँ! देखिए, आज नगर ने क्या दिया।"
-          }
+          },
+          "view": "bhima",
+          "view_m": 6,
+          "acts": [{"id": "bhima", "act": "carry"}]
         },
         {
           "speaker": "npc_kunti",
@@ -717,7 +717,9 @@
             "key": "d.ch05_the_potters_guests.c_alms.7",
             "en": "All of them alive, and eating. My master will sleep tonight.",
             "hi": "सब जीवित हैं, और खा रहे हैं। मेरे स्वामी आज रात सो सकेंगे।"
-          }
+          },
+          "view": "kunti",
+          "view_m": 9
         }
       ]
     },

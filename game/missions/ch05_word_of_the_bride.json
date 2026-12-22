@@ -144,8 +144,8 @@
           "type": "follow",
           "hud": {
             "key": "m.ch05_word_of_the_bride.o.follow_prince",
-            "en": "Follow Dhrishtadyumna through the dark lanes. Stay in the shadows.",
-            "hi": "अँधेरी गलियों में धृष्टद्युम्न का पीछा करो। परछाइयों में रहो।"
+            "en": "Follow the prince in the dark. He looks back: stand still!",
+            "hi": "अँधेरे में राजकुमार के पीछे चलो। वह मुड़े तो रुको!"
           },
           "target": "npc_dhrishtadyumna",
           "location": "loc_potter_house",
@@ -158,7 +158,12 @@
               12,
               55
             ],
-            "lamp_off": true
+            "lamp_off": true,
+            "start_at": "loc_svayamvara_field",
+            "cut_to_m": 115,
+            "settle_s": 20,
+            "looks_back_s": 8,
+            "lead_m": 18
           }
         }
       ],
@@ -203,8 +208,8 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch05_word_of_the_bride.o.eaves",
-            "en": "Hide in the dark under the eaves.",
-            "hi": "कुम्हार के छज्जे के नीचे अँधेरे में छिपो।"
+            "en": "Hide under the eaves. Wait until the dog goes!",
+            "hi": "छप्पर के नीचे छिपो। कुत्ता जाए तब बढ़ो!"
           },
           "target": "obj_potter_eaves",
           "location": "loc_potter_house",
@@ -215,7 +220,9 @@
               "potter_dog"
             ],
             "detect_meter_s": 1.2,
-            "detect_flag": "ch05.prince_saw_vasanti"
+            "detect_flag": "ch05.prince_saw_vasanti",
+            "sight_m": 15,
+            "comes_and_goes": {"who": "potter_dog", "at": "loc_potter_house", "away_m": 20, "gone_s": 11, "stay_s": 4}
           }
         }
       ],
@@ -320,8 +327,8 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch05_word_of_the_bride.o.to_cart",
-            "en": "Slip away to Vidura's cart at the river steps. Gandhara men watch the steps tonight.",
-            "hi": "घाट पर विदुर की गाड़ी तक चुपके से पहुँचो। आज रात गांधार के लोग घाट पर नज़र रखे हैं।"
+            "en": "Vidura's cart is at the steps. Go when the guards turn away!",
+            "hi": "विदुर की गाड़ी घाट पर है। पहरेदार हटें तब जाओ!"
           },
           "target": "obj_vidura_cart",
           "location": "loc_kampilya_steps",
@@ -330,7 +337,11 @@
             "watchers": [
               "gandhara_men"
             ],
-            "detect_flag": "ch05.followed_from_house"
+            "detect_flag": "ch05.followed_from_house",
+            "cut_to_m": 130,
+            "settle_s": 5,
+            "sight_m": 20,
+            "comes_and_goes": {"who": "gandhara_men", "at": "loc_kampilya_steps", "away_m": 32, "gone_s": 13, "stay_s": 5}
           }
         }
       ],
@@ -352,8 +363,8 @@
         {
           "id": "shake_them",
           "type": "go_to",
-          "hud": { "key": "m.ch05w.o.shake", "en": "Gandhara men saw you! Lose them in the market", "hi": "गांधार वालों ने देख लिया! बाज़ार में छकाओ" },
-          "location": "loc_kampilya_market",
+          "hud": { "key": "m.ch05w.o.shake", "en": "They saw you! Do not fight. Run to the ferry!", "hi": "उन्होंने देख लिया! लड़ो मत। नाव घाट तक भागो!" },
+          "location": "loc_kampilya_ferry",
           "radius_m": 15
         }
       ],
@@ -391,10 +402,6 @@
         },
         {
           "do": "fade_in"
-        },
-        {
-          "do": "play_dialogue",
-          "conversation": "c_sharada"
         }
       ],
       "objectives": [
@@ -407,7 +414,8 @@
             "hi": "कुछ दिन बाद: हस्तिनापुर के राजद्वार से भीतर जाओ।"
           },
           "location": "loc_hastinapura_palace_gate",
-          "radius_m": 6
+          "radius_m": 6,
+          "params": {"start_at": "loc_market_lane"}
         },
         {
           "id": "answer_sharada",
@@ -418,7 +426,8 @@
             "hi": "दासियों की मुखिया समाचार चाहती है।"
           },
           "params": {
-            "conversation": "c_sharada"
+            "conversation": "c_sharada",
+            "after": "palace_gate"
           }
         }
       ],
@@ -466,7 +475,8 @@
           "params": {
             "message_flag": "ch05.report_words",
             "mistakes_counter": "mistakes",
-            "show_words_s": 0
+            "show_words_s": 0,
+            "after": "go_vidura"
           }
         }
       ],
@@ -534,7 +544,8 @@
           },
           "show_blip": false,
           "params": {
-            "conversation": "c_kurus_prosper"
+            "conversation": "c_kurus_prosper",
+            "after": "carry_water"
           }
         }
       ],
@@ -650,7 +661,9 @@
             "key": "d.ch05_word_of_the_bride.c_potters_house.3",
             "en": "She has not looked up. She has not seen who stands at her door.",
             "hi": "उन्होंने ऊपर नहीं देखा। उन्होंने नहीं देखा कि द्वार पर कौन खड़ा है।"
-          }
+          },
+          "view": "kunti",
+          "view_m": 4.5
         },
         {
           "speaker": "npc_kunti",
@@ -695,7 +708,10 @@
             "key": "d.ch05_word_of_the_bride.c_potters_house.8",
             "en": "Yes, mother.",
             "hi": "जी, माँ।"
-          }
+          },
+          "view": "draupadi",
+          "view_m": 4,
+          "acts": [{"id": "draupadi", "act": "bow_head"}]
         },
         {
           "speaker": "p_vasanti",
@@ -704,7 +720,10 @@
             "key": "d.ch05_word_of_the_bride.c_potters_house.9",
             "en": "Later the brothers talk by the fire. Not of alms and mantras. Of bows, of chariots, of elephants in battle.",
             "hi": "बाद में भाई अलाव के पास बातें करते हैं। भिक्षा और मंत्रों की नहीं। धनुषों की, रथों की, युद्ध के हाथियों की।"
-          }
+          },
+          "view": "arjuna",
+          "view_m": 7,
+          "acts": [{"id": "arjuna", "act": "sit"}, {"id": "bhima", "act": "sit"}, {"id": "yudhishthira", "act": "sit"}]
         },
         {
           "speaker": "p_vasanti",
@@ -713,7 +732,10 @@
             "key": "d.ch05_word_of_the_bride.c_potters_house.10",
             "en": "Across the yard, the prince of Panchala hears it too. He is smiling in the dark.",
             "hi": "आँगन के उस पार, पांचाल का राजकुमार भी यह सुन रहा है। वह अँधेरे में मुस्कुरा रहा है।"
-          }
+          },
+          "view": "dhrishtadyumna",
+          "view_m": 4,
+          "acts": [{"id": "dhrishtadyumna", "act": "proud"}]
         }
       ]
     },
@@ -884,7 +906,10 @@
             "key": "d.ch05_word_of_the_bride.c_kurus_prosper.4",
             "en": "The king's hand stops in the air. Only for a moment.",
             "hi": "राजा का हाथ हवा में रुक जाता है। केवल एक क्षण के लिए।"
-          }
+          },
+          "view": "dhritarashtra",
+          "view_m": 3.2,
+          "acts": [{"id": "dhritarashtra", "act": "stop"}]
         },
         {
           "speaker": "npc_dhritarashtra",
@@ -920,7 +945,9 @@
             "key": "d.ch05_word_of_the_bride.c_kurus_prosper.8",
             "en": "Father, what were you saying before Vidura? You praise our enemies as if they were our friends.",
             "hi": "पिताजी, आप विदुर के सामने क्या कह रहे थे? आप हमारे शत्रुओं की ऐसे प्रशंसा करते हैं मानो वे हमारे मित्र हों।"
-          }
+          },
+          "view": "duryodhana",
+          "view_m": 4
         },
         {
           "speaker": "npc_dhritarashtra",

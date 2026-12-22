@@ -123,14 +123,39 @@ function fireFront(long, tall = 7) {
   return g;
 }
 
-export const BIG = /^lac_house_(new|burning|ashes)$|^wood_on_fire(_\d+)?$/;
+// Drupada's device on the field of the svayamvara: a dais with the great bow on its stand, a mast of 11 m, a wheel with
+// one opening that turns before the target, garlands and a ring of banners.  It stands north of its place, where the
+// people are.  mode: turning | hit (the target lies on the ground, the five arrows in it).  2 draw calls, about 3,000 triangles.
+function device(mode) {
+  const g = new THREE.Group(), P = [], W = [], wood = 0x5a3418, gold = 0xd9a441, red = 0x9c2b1e, Z = -9, hit = mode === 'hit';
+  part(P, new THREE.CylinderGeometry(4.6, 5, 0.7, 28), 0xb9a182, 0, 0.1, Z); part(P, new THREE.CylinderGeometry(4.2, 4.2, 0.08, 28), red, 0, 0.48, Z); part(P, new THREE.TorusGeometry(4.6, 0.09, 5, 40), gold, 0, 0.46, Z, Math.PI / 2);
+  for (const s of [-1, 1]) part(P, new THREE.CylinderGeometry(0.1, 0.17, 11.5, 8), wood, s * 2.1, 5.6, Z - 2.2);
+  part(P, box(4.9, 0.24, 0.3), wood, 0, 11.1, Z - 2.2); part(P, box(4.6, 0.18, 0.2), wood, 0, 5.2, Z - 2.2);
+  for (const y of [1.6, 5.2, 10.6]) for (const s of [-1, 1]) part(P, new THREE.CylinderGeometry(0.21, 0.21, 0.2, 8), gold, s * 2.1, y, Z - 2.2);
+  for (let i = 0; i <= 12; i++) { const k = i / 12 * 2 - 1; part(P, new THREE.IcosahedronGeometry(0.17, 0), i % 2 ? 0xe8a020 : 0xf2efe2, k * 2.1, 10.6 - (1 - k * k) * 0.75, Z - 2); }            // the garland
+  const disc = (x, y, z, rx) => { part(P, new THREE.CylinderGeometry(0.62, 0.62, 0.1, 20), gold, x, y, z, rx); part(P, new THREE.CylinderGeometry(0.34, 0.34, 0.13, 16), red, x, y, z, rx); };
+  if (!hit) { disc(0, 9.35, Z - 2.7, Math.PI / 2); part(P, box(0.07, 1.3, 0.07), wood, 0, 10.4, Z - 2.7); }
+  else { disc(2.6, 0.62, Z + 2.2, 0.12); for (let i = 0; i < 5; i++) part(P, new THREE.CylinderGeometry(0.02, 0.02, 1, 4), 0xe9dcc0, 2.6 + Math.sin(i * 1.3) * 0.2, 1.05, Z + 2.2 + Math.cos(i * 1.3) * 0.2, (i - 2) * 0.07, 0, (i % 3 - 1) * 0.1); }
+  const bow = new THREE.QuadraticBezierCurve3(new THREE.Vector3(-1.5, 0, 0), new THREE.Vector3(0, 1.5, 0), new THREE.Vector3(1.5, 0, 0));          // the bow no king could string
+  part(P, new THREE.TubeGeometry(bow, 14, 0.065, 6), 0x2e2a2c, 0, 1.15, Z + 1.2); for (const s of [-1, 1]) { part(P, box(0.12, 0.75, 0.5), gold, s * 0.95, 0.85, Z + 1.2); part(P, new THREE.IcosahedronGeometry(0.1, 0), gold, s * 1.5, 1.15, Z + 1.2); }
+  for (let i = 0; i < 14; i++) {              // the banners, open to the south where the people come in
+    const a = (i / 13) * 4.1 + 1.09, r = 15, x = Math.sin(a) * r, z = Z / 2 + 2 + Math.cos(a) * r; part(P, new THREE.CylinderGeometry(0.05, 0.07, 6.6, 5), wood, x, 3, z); part(P, box(0.95, 2.5, 0.03), [red, 0xd98a1c, 0x2f5a8a, 0xe9dcc0][i % 4], x + Math.cos(a) * 0.5, 4.9, z - Math.sin(a) * 0.5, 0, a); part(P, new THREE.IcosahedronGeometry(0.11, 0), gold, x, 6.35, z);
+  }
+  const R = 1.25, turn = Math.PI * 0.36;      // the wheel: a painted disc with one opening, spokes, a gold rim
+  part(W, new THREE.RingGeometry(0.28, R, 30, 1, Math.PI / 2 + turn / 2, Math.PI * 2 - turn), 0x7a3b1c, 0, 0, 0); part(W, new THREE.TorusGeometry(R, 0.08, 6, 32), gold, 0, 0, 0); part(W, new THREE.TorusGeometry(0.28, 0.07, 5, 14), gold, 0, 0, 0);
+  for (let i = 0; i < 6; i++) { const a = Math.PI / 2 + turn / 2 + i / 5 * (Math.PI * 2 - turn); part(W, box(R - 0.3, 0.07, 0.07), wood, Math.cos(a) * 0.76, Math.sin(a) * 0.76, 0.02, 0, 0, a); }
+  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, side: THREE.DoubleSide, name: 'device' }), wheel = done(W, mat); wheel.position.set(0, 9.35, Z - 2); wheel.onBeforeRender = () => { wheel.rotation.z = performance.now() / 1000 * 0.7; };
+  g.add(done(P, mat), wheel); return g;
+}
+
+export const BIG = /^lac_house_(new|burning|ashes)$|^wood_on_fire(_\d+)?$|^drupada_device_(turning|hit)$/;
 export function bigProp(model) {
   if (!BIG.test(model)) return null;
-  const house = /^lac_house_(\w+)/.exec(model), g = house ? lacHouse(house[1]) : fireFront(Math.min(120, Number((/_(\d+)$/.exec(model) || [])[1] || 60)));
-  g.name = 'big:' + model; g.userData.big = true; g.userData.mid = house ? [CX, 0, CZ] : [0, 0, 0]; return g;
+  const house = /^lac_house_(\w+)/.exec(model), dev = /^drupada_device_(\w+)/.exec(model), g = dev ? device(dev[1]) : house ? lacHouse(house[1]) : fireFront(Math.min(120, Number((/_(\d+)$/.exec(model) || [])[1] || 60)));
+  g.name = 'big:' + model; g.userData.big = true; g.userData.mid = house ? [CX, 0, CZ] : dev ? [0, 0, -9] : [0, 0, 0]; return g;
 }
 // how far such a thing keeps the cutscene's camera away (line.view of a mission file): [m back, m up, m up of the point looked at]
-export function viewOf(model) { return /^lac_house_burning/.test(model) ? [30, 4.5, 4.5] : /^lac_house/.test(model) ? [24, 4, 2.5] : /^wood_on_fire/.test(model) ? [26, 5, 5] : [9, 2.6, 1.2]; }
+export function viewOf(model) { return /^lac_house_burning/.test(model) ? [30, 4.5, 4.5] : /^lac_house/.test(model) ? [24, 4, 2.5] : /^wood_on_fire/.test(model) ? [26, 5, 5] : /^drupada_device/.test(model) ? [17, 2.2, 5.6] : [9, 2.6, 1.2]; }
 
 // ---------------------------------------------------------------- a cutscene's line that shows a thing, not a face
 // line.view: the id of a prop, a person or a place; the camera stands back from it on the hero's side (view_m metres),

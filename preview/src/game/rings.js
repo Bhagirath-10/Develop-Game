@@ -21,6 +21,7 @@ export class Rings {
   say(k, s = 2) { const w = WORDS[k]; this.g.hud.toast(w[this.g.hud.lang] || w.en, s); }
   begin(d) {
     if (!d) return; const c = P(d, 'horses_spook') || P(d, 'calm_animals'), s = P(d, 'sparks'); if (!c && !s) return; this.end(); const g = this.g;
+    const mt = g.c.heroControls && g.c.heroControls.mount; if (mt && mt.driving) mt.leaveChariot(); else if (mt && mt.riding) mt.dismount(true);      // he works on foot
     const near = (ids) => { for (const i of [].concat(ids)) if (typeof i === 'string') { const x = this.sys.entities(i)[0]; if (x) return x.pos; } return null; };
     const at = near(Array.isArray(c) ? c : []) || near([d.target || '', this.sys.vehicle || '']) || (d.location && this.sys.ctx.resolveLocation(d.location) && g.kmToF0(this.sys.ctx.resolveLocation(d.location))) || g.heroF0();
     this.on = { d, kind: s ? 'spark' : 'shy', c: s || {}, at: flat(at).distanceTo(flat(g.heroF0())) < 60 ? at.clone() : g.heroF0(), t: s ? 1.5 : 4, list: [], bad: 0, n: 0 }; this.say(s ? 'spark' : 'shy', 3);
