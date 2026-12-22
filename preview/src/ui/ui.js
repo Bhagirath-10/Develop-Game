@@ -18,6 +18,7 @@ import './guide_words.js';
 import { TitleCam, IntroCam, SHOTS, lineSeconds } from './cine.js';
 import { Session } from './session.js';
 import { textOf } from '../game/mission.js';
+import { lastChapter, closingWord } from '../game/closing.js';
 import { HI } from '../game/text.js';
 import { loadDevanagari } from '../game/hud.js';
 import { audio } from '../audio/audio.js';
@@ -599,6 +600,13 @@ class Ui {
         if (m.t === 'chapter') { const ch = D && D.chapters[m.n - 1]; li.innerHTML = `<em>${esc(this.t('chapter'))} ${m.n}</em> <span>${ch ? esc(this.lt(ch.title)) : ''}</span>`; continue; }
         li.innerHTML = `<em>${esc(this.t(m.t === 'start' ? 'j_started' : m.t === 'pass' ? 'j_passed' : m.t === 'fail' ? 'j_failed' : 'j_checkpoint'))}</em> <span>${def ? esc(this.tx(def.title)) : ''}</span>`;
       }
+    }
+    // the open tales that close at a chapter (closing.js, doc 21 D16)
+    const closing = g && g.campaign ? g.campaign.openSide().map((m) => ({ m, last: lastChapter(m) })).filter((x) => x.last != null) : [];
+    if (closing.length) {
+      const sec = el('section', 'jr-ms jr-closing', body); el('h4', 'jr-h', sec, esc(closingWord(this.lang, 'tales')));
+      const ul = el('ul', 'jr-list', sec);
+      for (const { m, last } of closing.sort((a, b) => a.last - b.last)) el('li', 'open', ul, `<i></i><span>${esc(this.tx(m.title))}</span><small data-ui="jr_until">${esc(closingWord(this.lang, 'until', { n: last }))}</small>`);
     }
     // missions by chapter
     const ms = el('section', 'jr-ms', body);

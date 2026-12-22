@@ -23,6 +23,20 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const flat = (v) => V(v.x, 0, v.z);
 export const STAND_Y = 3.3;                  // the far plain (main.js farLand) is at 3.2 m
 export const SPEED = { walk: 1.35, run: 3.6, chariot: 7.5 };
+// the clothes of a stand-in (linear rgb by material): a few plain dyes of the period (madder, indigo, turmeric, earth)
+const DYES = [
+  { Dhoti: [0.55, 0.5, 0.38], Uttariya: [0.35, 0.05, 0.03], Sash: [0.3, 0.2, 0.05] }, { Dhoti: [0.45, 0.4, 0.3], Uttariya: [0.05, 0.08, 0.25], Sash: [0.4, 0.3, 0.05] },
+  { Dhoti: [0.6, 0.55, 0.42], Uttariya: [0.55, 0.35, 0.03], Sash: [0.2, 0.06, 0.03] }, { Dhoti: [0.35, 0.27, 0.18], Uttariya: [0.25, 0.2, 0.12], Sash: [0.5, 0.1, 0.04] },
+  { Dhoti: [0.5, 0.45, 0.35], Uttariya: [0.08, 0.2, 0.1], Sash: [0.45, 0.3, 0.08] }, { Dhoti: [0.62, 0.58, 0.48], Uttariya: [0.4, 0.12, 0.2], Sash: [0.12, 0.1, 0.08] },
+];
+// the built bodies by their look (preview/site/assets/chars; six were built without clips: they cannot move)
+const NO_CLIPS = new Set(['bhima', 'bhishma', 'karna', 'dhritarashtra', 'ghatotkacha', 'p_vasanti']);
+const WHITE_BEARD = new Set(['bhishma', 'drona', 'kripa', 'vyasa', 'dhritarashtra', 'o_armoury_master']);
+const ROYAL_BODY = new Set(['duryodhana', 'yudhishthira', 'krishna', 'jarasandha', 'karna', 'dhritarashtra', 'gandhari', 'draupadi', 'kunti', 'chitrangada']);
+const PLAIN_BODY = new Set(['o_bahu', 'o_gauri', 'o_shona', 'ekalavya', 'jayadratha', 'arjuna', 'o_armoury_master', 'vyasa']);
+const ROYAL_PART = /king|queen|prince|princess|royal|raja|rani|noble|minister|lord|chief/;
+const OLD_PART = /old|elder|ascetic|sage|priest|guru|acharya|grand|patriarch|hermit|rishi|brahmin/;
+export { NO_CLIPS, ROYAL_PART };
 const FEMALE = /queen|woman|women|wife|maid|mother|princess|girl|lady|ladies|dasi|female|daughter|sister|sairandhri|bride|nurse|widow|weaver_w/;
 const VEHICLE = /chariot|cart|wagon|horse|boat|raft|mule|bullock|elephant|car\b/;
 const hash = (s) => { let h = 2166136261; for (const ch of String(s)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
@@ -108,10 +122,24 @@ export class MissionWorld {
     const r = want && this.roster.get(want);
     const female = r ? r.sex === 'female' : FEMALE.test(`${req.model || ''} ${req.localId || ''} ${want || ''}`);
     const pool = built.filter((c) => c.id !== heroId && (c.sex ? (c.sex === 'female') === female : !female));
-    const pick = (pool.length ? pool : built.filter((c) => c.id !== heroId))[hash(want || req.model || req.localId) % Math.max(1, pool.length || built.length - 1)];
+    // (doc 20 #12: a groom, a wrestler, a boy wore a king's body, crown and white beard): the plain bodies first, a
+    // royal body only for a royal part, a white beard only for an old one, never a body that has no clips (it stands
+    // stiff); the crowns, the gold and the weapons of the epic's people are put away on a stand-in (game.loadBody)
+    const s = `${req.model || ''} ${req.localId || ''} ${want || ''}`.toLowerCase();
+    const royal = ROYAL_PART.test(s), old = OLD_PART.test(s);
+    const fit = (c) => !NO_CLIPS.has(c.id) && (old || !WHITE_BEARD.has(c.id)) && (royal || !ROYAL_BODY.has(c.id));
+    const plainFirst = (l) => [...l.filter((c) => fit(c) && PLAIN_BODY.has(c.id)), ...l.filter((c) => fit(c) && !PLAIN_BODY.has(c.id))];
+    const ok = plainFirst(pool);
+    const list = ok.length ? ok : pool.length ? pool : built.filter((c) => c.id !== heroId);
+    let pick = list[hash(want || req.model || req.localId) % Math.max(1, list.length)];
+    // never the same body twice within 15 m (doc 21 G5): the next one of the list not standing near by; and a stand-in
+    // wears his own dyes (two of one body still differ in their clothes)
+    const near = new Set(); if (req.at) for (const n of this.g.npcs.values()) if (!n.gone && n.pos.distanceTo(req.at) < 15) near.add(n.charId || (n.spec && ((n.spec.fallback && n.spec.fallback.char) || n.spec.char)));
+    for (let i = 0, k = list.indexOf(pick); i < list.length && pick && near.has(pick.id); i++) pick = list[(k + i + 1) % list.length];
+    const dye = DYES[hash((want || '') + (req.model || '') + (req.localId || '') + (req.entityId || '')) % DYES.length];
     const key = want || `model ${req.model || '?'}`;
     this.gap('characters', key, `${r ? 'not built' : want ? 'not in the roster' : 'no roster id'}: stand-in body ${pick ? pick.id : 'none'}`);
-    return { char: want, fallback: { char: pick ? pick.id : null } };
+    return { char: want, fallback: { char: pick ? pick.id : null, colours: dye } };
   }
   // a person or thing the objective needs that the mission did not spawn (a world NPC): placed by the preview
   ensureEntity(target, near, why, def = null) {
@@ -501,7 +529,8 @@ export class MissionWorld {
     let el = this.mgEl;
     if (!el) {
       el = this.mgEl = document.createElement('div'); el.className = 'g-minigame';
-      el.style.cssText = 'position:fixed;left:50%;top:58%;transform:translateX(-50%);min-width:320px;padding:10px 14px;background:rgba(12,9,6,0.88);border:1px solid rgba(217,164,65,0.6);border-radius:6px;color:#fff;font:15px system-ui;pointer-events:auto;text-align:center';
+      // (on a phone higher up: "Say it back" lay over the very words he has to say back)
+      el.style.cssText = 'position:fixed;left:50%;top:min(58%, calc(100% - 205px));transform:translateX(-50%);min-width:320px;padding:10px 14px;background:rgba(12,9,6,0.88);border:1px solid rgba(217,164,65,0.6);border-radius:6px;color:#fff;font:15px system-ui;pointer-events:auto;text-align:center';
       (document.getElementById('game-ui') || document.body).appendChild(el);
     }
     // a short title and the round in the player's language; no key numbers on a phone (src/game/minigame_words.js)

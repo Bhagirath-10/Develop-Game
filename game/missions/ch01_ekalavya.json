@@ -201,7 +201,10 @@
     },
     {
       "id": "the_fee",
-      "on_enter": [ { "do": "play_cutscene", "conversation": "c_the_fee" } ],
+      "on_enter": [
+        { "do": "perform", "id": "ekalavya", "act": "kneel", "target": "drona" },
+        { "do": "play_cutscene", "conversation": "c_the_fee" }
+      ],
       "objectives": [
         { "id": "watch_fee", "type": "watch_cutscene", "hud": { "key": "m.ch01e.o.fee", "en": "Stand back and keep silent.", "hi": "पीछे खड़े रहो और चुप रहो।" }, "params": { "conversation": "c_the_fee", "camera": "on_player_face", "hide_act": true }, "show_blip": false }
       ],
@@ -316,7 +319,7 @@
         { "speaker": "p_sainik", "mood": "afraid", "text": { "key": "d.ch01e.seven.3", "en": "His mouth... there are arrows in his mouth!", "hi": "इसके मुँह में... इसके मुँह में बाण हैं!" } },
         { "speaker": "npc_ekalavya", "mood": "calm", "text": { "key": "d.ch01e.seven.4", "en": "Seven arrows hold his jaws shut. He is quiet, and unhurt.", "hi": "सात बाण उसका मुँह बंद रखते हैं। वह चुप है, और सुरक्षित।" } },
         { "speaker": "p_sainik", "mood": "afraid", "text": { "key": "d.ch01e.seven.5", "en": "Seven arrows, before he closed his mouth? Who taught you?", "hi": "मुँह बंद होने से पहले सात बाण? तुम्हें किसने सिखाया?" } },
-        { "speaker": "npc_ekalavya", "mood": "calm", "text": { "key": "d.ch01e.seven.6", "en": "My teacher. There he stands.", "hi": "मेरे गुरु ने। वे वहाँ खड़े हैं।" } },
+        { "speaker": "npc_ekalavya", "mood": "calm", "anim": "point", "text": { "key": "d.ch01e.seven.6", "en": "My teacher. There he stands.", "hi": "मेरे गुरु ने। वे वहाँ खड़े हैं।" } },
         { "speaker": "p_sainik", "mood": "neutral", "text": { "key": "d.ch01e.seven.7", "en": "That is clay. That is... the face of Drona?", "hi": "वह तो मिट्टी है। वह... वह तो द्रोणाचार्य का चेहरा है?" } },
         { "speaker": "npc_ekalavya", "mood": "calm", "text": { "key": "d.ch01e.seven.8", "en": "He would not teach a Nishada. So I learned alone. I am Ekalavya.", "hi": "वे निषाद को नहीं सिखाते। तो मैंने अकेले सीखा। मैं एकलव्य हूँ।" } },
         { "speaker": "npc_ekalavya", "mood": "calm", "text": { "key": "d.ch01e.seven.9", "en": "Take the dog home. Pull the arrows out gently.", "hi": "कुत्ते को घर ले जाओ। बाण धीरे से निकालना।" } }
@@ -347,12 +350,12 @@
       "id": "c_the_fee",
       "kind": "cutscene",
       "lines": [
-        { "speaker": "npc_ekalavya", "mood": "proud", "text": { "key": "d.ch01e.fee.1", "en": "Teacher, you came to my forest. I am Ekalavya. Command me.", "hi": "गुरुदेव, आप मेरे वन में आए। मैं एकलव्य हूँ। आज्ञा दीजिए।" } },
+        { "speaker": "npc_ekalavya", "mood": "proud", "anim": "touch_feet", "text": { "key": "d.ch01e.fee.1", "en": "Teacher, you came to my forest. I am Ekalavya. Command me.", "hi": "गुरुदेव, आप मेरे वन में आए। मैं एकलव्य हूँ। आज्ञा दीजिए।" } },
         { "speaker": "npc_drona", "mood": "stern", "text": { "key": "d.ch01e.fee.2", "en": "If you are my pupil, then you owe your teacher his fee.", "hi": "यदि तुम मेरे शिष्य हो, तो तुम पर गुरु-दक्षिणा का ऋण है।" } },
         { "speaker": "npc_ekalavya", "mood": "calm", "text": { "key": "d.ch01e.fee.3", "en": "Ask, teacher. There is nothing I would not give.", "hi": "माँगिए, गुरुदेव। ऐसा कुछ नहीं जो मैं न दूँ।" } },
-        { "speaker": "npc_drona", "mood": "stern", "text": { "key": "d.ch01e.fee.4", "en": "Give me the thumb of your right hand.", "hi": "मुझे अपने दाहिने हाथ का अँगूठा दो।" } },
+        { "speaker": "npc_drona", "mood": "stern", "anim": "point", "text": { "key": "d.ch01e.fee.4", "en": "Give me the thumb of your right hand.", "hi": "मुझे अपने दाहिने हाथ का अँगूठा दो।" } },
         { "speaker": "p_sainik", "mood": "afraid", "text": { "key": "d.ch01e.fee.5", "en": "His thumb. Without it he cannot draw a bow.", "hi": "उसका अँगूठा। उसके बिना वह धनुष कैसे खींचेगा।" } },
-        { "speaker": "npc_ekalavya", "mood": "calm", "text": { "key": "d.ch01e.fee.6", "en": "It is yours, teacher.", "hi": "यह आपका है, गुरुदेव।" } },
+        { "speaker": "npc_ekalavya", "mood": "calm", "anim": "give", "text": { "key": "d.ch01e.fee.6", "en": "It is yours, teacher.", "hi": "यह आपका है, गुरुदेव।" } },
         { "speaker": "npc_drona", "mood": "stern", "text": { "key": "d.ch01e.fee.7", "en": "It is done. Come, Arjuna.", "hi": "हो गया। चलो, अर्जुन।" } },
         { "speaker": "npc_ekalavya", "mood": "sad", "text": { "key": "d.ch01e.fee.8", "en": "Do not look at me like that. I gave it freely.", "hi": "ऐसे मत देखो। मैंने यह अपनी इच्छा से दिया।" } }
       ]
