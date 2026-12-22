@@ -91,11 +91,13 @@ export class LandExplore {
     document.body.appendChild(el);
     requestAnimationFrame(() => el.classList.add('on'));
     const g = this.game();
-    return new Promise((ok) => setTimeout(() => {
+    return new Promise((ok) => setTimeout(async () => {
       this.setDown(to.x, to.y, to.deg);
       if (g && typeof g.setHour === 'function' && g.hour != null) g.setHour((g.hour + mins / 60) % 24);
       this.reveal(to.x, to.y, SEE);
-      setTimeout(() => { el.classList.remove('on'); setTimeout(() => el.remove(), 400); this.busy = false; ok({ ok: true, mins }); }, 900);
+      // (the card stays up until the ground there is in: no empty land after the ride)
+      try { await this.land.ready(to, 8000); } catch { /* go on */ }
+      setTimeout(() => { el.classList.remove('on'); setTimeout(() => el.remove(), 400); this.busy = false; ok({ ok: true, mins }); }, 500);
     }, 1900));
   }
   // where one arrives at a place: in front of its south gate, or on its road

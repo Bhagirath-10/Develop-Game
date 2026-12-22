@@ -39,7 +39,8 @@ export class LandWorker {
   }
   here(m) {
     const t0 = performance.now(); let out;
-    if (m.type === 'chunk') out = { chunk: buildChunk(this.fn, m.x0, m.y0, m.size, m.segs, m.skirt), trees: m.trees ? buildTrees(this.fn, m.x0, m.y0, m.trees.cell, m.trees.max) : null };
+    if (m.type === 'trees') out = { trees: buildTrees(this.fn, m.x0, m.y0, m.trees.cell, m.trees.max) };
+    else if (m.type === 'chunk') out = { chunk: buildChunk(this.fn, m.x0, m.y0, m.size, m.segs, m.skirt), trees: m.trees ? buildTrees(this.fn, m.x0, m.y0, m.trees.cell, m.trees.max) : null };
     else if (m.type === 'paint') out = { px: paintLand(this.fn, m.box, m.w, m.h) };
     span('land_main', performance.now() - t0);
     return out;
@@ -70,7 +71,19 @@ function landMaterial(far = false) {
         varying vec4 vAux;
         varying vec2 vLandAbs;
         varying float vLandH;
-        float lHash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }`)
+        float lHash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+        float iH(ivec2 p, int s) { uint x = uint(p.x) * 1597334677u ^ uint(p.y) * 3812015801u ^ uint(s) * 2798796415u; x = (x ^ (x >> 16u)) * 2246822519u; x ^= x >> 13u; return float(x & 16777215u) / 16777216.0; }
+        vec2 landPlotSize(vec2 P) { ivec2 b = ivec2(floor(P / 240.0)); return vec2(46.0 + iH(b, 2) * 44.0, 30.0 + iH(b, 3) * 30.0); }
+        // the plot under P: its own coordinates (x, y m), its random (z), its crop (w: 0 barley, 1 wheat, 2 ploughed, 3 fallow, 4 mustard)
+        vec4 landPlot(vec2 P) {
+          vec2 bf = floor(P / 240.0); ivec2 b = ivec2(bf);
+          float a = (iH(b, 1) - 0.5) * 0.9, c = cos(a), sn = sin(a);
+          vec2 d = P - bf * 240.0; vec2 q = vec2(c * d.x + sn * d.y, -sn * d.x + c * d.y);
+          vec2 sz = landPlotSize(P); ivec2 id = ivec2(floor(q / sz));
+          float hs = iH(id + b * ivec2(7919, 104729), 4);
+          float k = hs < 0.3 ? 0.0 : hs < 0.52 ? (P.x > 10000.0 && hs < 0.42 ? 4.0 : 1.0) : hs < 0.76 ? 2.0 : 3.0;
+          return vec4(q, hs, k);
+        }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       {
         // the sand photo, read by the absolute position (no seam between chunks)
@@ -78,25 +91,27 @@ function landMaterial(far = false) {
         diffuseColor.rgb *= mix(1.0, ph * 1.4, 0.85);
         // fields: blocks of 240 m each at its own slant, cut into plots of 40-90 m; each plot its own crop
         float farm = vAux.x;
+        // close by, a finer grain of the same photo (the 7 m one alone looks smeared at the hero's feet)
+        float vd = length(vViewPosition);
+        float ph2 = texture2D(landPhoto, vLandAbs / 1.9 + 0.31).r;
+        diffuseColor.rgb *= mix(1.0, ph2 * 1.35, 0.4 * (1.0 - smoothstep(6.0, 40.0, vd)));
         if (farm > 0.02) {
-          vec2 bc = floor(vLandAbs / 240.0);
-          float a = (lHash(bc) - 0.5) * 0.9;
-          mat2 R = mat2(cos(a), -sin(a), sin(a), cos(a));
-          vec2 q = R * (vLandAbs - bc * 240.0);
-          vec2 sz = vec2(46.0, 30.0) + vec2(lHash(bc + 3.1), lHash(bc + 7.7)) * vec2(44.0, 30.0);
-          vec2 id = floor(q / sz), f = fract(q / sz);
-          float hs = lHash(id + bc * 17.0);
-          // (dusty crops: young barley, ripe wheat, ploughed earth, fallow; never a bright clean colour)
-          vec3 crop = hs < 0.3 ? vec3(0.13, 0.15, 0.06) : hs < 0.52 ? vec3(0.27, 0.22, 0.1) : hs < 0.76 ? vec3(0.19, 0.14, 0.09) : vec3(0.22, 0.19, 0.12);
+          // the plots (land/cover.js reads the same plots for the crops standing on them: keep the two alike)
+          vec4 pl = landPlot(vLandAbs);
+          float hs = pl.z; vec2 q = pl.xy;
+          int kind = int(pl.w);
+          vec3 crop = kind == 0 ? vec3(0.13, 0.155, 0.06) : kind == 1 ? vec3(0.28, 0.23, 0.11) : kind == 4 ? vec3(0.27, 0.25, 0.07) : kind == 2 ? vec3(0.2, 0.15, 0.1) : vec3(0.2, 0.19, 0.11);
           crop = mix(crop, diffuseColor.rgb, 0.3);
-          // furrows along each plot (a few per metre, gone into their mean far off), lighter bunds at its edges
-          float dd = length(fwidth(q));
-          float fur = mix(0.9 + 0.1 * sin(q.y * 5.0 + hs * 6.0), 0.95, smoothstep(0.08, 0.35, dd));
-          vec2 e = min(f, 1.0 - f) * sz;
-          float bund = 1.0 - smoothstep(0.6, 1.4 + dd, min(e.x, e.y));
-          vec3 fieldC = crop * fur * (1.0 + 0.1 * (lHash(id + 0.5) - 0.5));
-          fieldC = mix(fieldC, vec3(0.3, 0.25, 0.16), bund * 0.7);
-          diffuseColor.rgb = mix(diffuseColor.rgb, fieldC * 1.12, smoothstep(0.05, 0.45, farm) * 0.8);
+          float dd = length(fwidth(vLandAbs));
+          // fine rows (0.55 m) on sown plots, low ridges (0.6 m) on ploughed ones, both gone into their mean a little way off
+          float rows = kind == 2 ? 0.9 + 0.1 * sin(q.y * 10.5) : kind == 3 ? 1.0 : 0.93 + 0.07 * sin(q.y * 11.4);
+          rows = mix(rows, kind == 2 ? 0.92 : 0.96, smoothstep(0.03, 0.12, dd));
+          vec2 sz = landPlotSize(vLandAbs);
+          vec2 f = fract(q / sz); vec2 e = min(f, 1.0 - f) * sz;
+          float bund = 1.0 - smoothstep(0.5, 1.2 + dd * 3.0, min(e.x, e.y));
+          vec3 fieldC = crop * rows * (1.0 + 0.12 * (hs - 0.5)) * mix(0.9, 1.08, texture2D(landPhoto, vLandAbs / 13.0).r);
+          fieldC = mix(fieldC, vec3(0.27, 0.23, 0.15), bund * 0.65);
+          diffuseColor.rgb = mix(diffuseColor.rgb, fieldC * 1.12, smoothstep(0.05, 0.45, farm) * 0.85);
         }
       }`);
   };
@@ -201,8 +216,17 @@ export class LandTerrain {
     if (this.farDirty && this.far) this.cutFar();
   }
   async build(c) {
+    // only its trees missing: a trees job
+    if (c.mesh && c.segs === c.want && !c.stale && c.trees && !c.treeList) {
+      c.busy = true;
+      const r = await this.worker.run({ type: 'trees', x0: c.x, y0: c.y, trees: { cell: this.phone ? 0.014 : 0.011, max: this.phone ? 2200 : 6500 } });
+      c.busy = false; if (!this.chunks.has(c.x + ',' + c.y) || !r.trees) return;
+      c.treeList = r.trees; if (this.onTrees) this.onTrees(c); this.stats.built++;
+      return;
+    }
     c.busy = true; c.stale = false; const segs = c.want, t0 = performance.now();
-    const trees = c.trees ? { cell: this.phone ? 0.016 : 0.013, max: this.phone ? 1400 : 4000 } : null;
+    // (a square with no ground yet gets its ground first, its trees in a second job: the land under him comes quickly)
+    const trees = c.trees && c.mesh ? { cell: this.phone ? 0.014 : 0.011, max: this.phone ? 2200 : 6500 } : null;
     const r = await this.worker.run({ type: 'chunk', x0: c.x, y0: c.y, size: 1, segs, skirt: SKIRT(segs), trees });
     c.busy = false;
     if (!this.chunks.has(c.x + ',' + c.y)) return;            // gone meanwhile

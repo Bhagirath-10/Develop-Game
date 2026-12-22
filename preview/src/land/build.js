@@ -37,8 +37,8 @@ export function buildChunk(fn, x0, y0, size, segs, skirt = 0) {
     const L = look[k], x = x0 + i * step, y = y0 + j * step;
     let r = L.r, g = L.g, b = L.b;
     // under the trees: darker earth and leaf litter; open forest floor a little greener
-    const fo = L.forest * smooth(0.35, 0.6, fbm(x * 2.2, y * 2.2, 2, 61)) * (1 - L.road);
-    r = lerp(r, r * 0.6, fo * 0.75); g = lerp(g, g * 0.7, fo * 0.75); b = lerp(b, b * 0.5, fo * 0.75);
+    const fo = L.forest * Math.max(smooth(0.35, 0.6, fbm(x * 2.2, y * 2.2, 2, 61)), smooth(0.7, 0.85, L.forest) * 0.9) * (1 - L.road);
+    r = lerp(r, r * 0.45, fo * 0.85); g = lerp(g, g * 0.55, fo * 0.85); b = lerp(b, b * 0.38, fo * 0.85);
     // grass on the damp land by the water, meadows high up
     const mead = Math.max(L.wet * 0.55, smooth(900, 1600, h) * (1 - smooth(2600, 3200, h)) * 0.7) * (1 - L.sand);
     r = lerp(r, MEADOW[0], mead * 0.5); g = lerp(g, MEADOW[1], mead * 0.5); b = lerp(b, MEADOW[2], mead * 0.5);
@@ -127,8 +127,11 @@ export function buildTrees(fn, x0, y0, cell = 0.013, max = 4000) {
     const x = x0 + (i + 0.15 + hash2(ix, iy, 91) * 0.7) * cell, y = y0 + (j + 0.15 + hash2(ix, iy, 92) * 0.7) * cell;
     fn.sample(x, y, o);
     if (o.h < WATER_Y + 0.5 || o.tile > 0.02) continue;
-    const patch = smooth(0.32, 0.58, fbm(x * 2.2, y * 2.2, 2, 61));
-    let p = o.forest * patch * 0.95 + 0.012;               // a forest, in patches; a lone tree now and then
+    // a forest in patches; the deep forests (Khandava, Kamyaka, Dvaita, Hidimba's, the sal woods) close in, with
+    // only small glades; a lone tree now and then over the open land
+    const deep = smooth(0.7, 0.85, o.forest);
+    const patch = Math.max(smooth(0.32, 0.58, fbm(x * 2.2, y * 2.2, 2, 61)), deep * smooth(0.18, 0.3, fbm(x * 3.1, y * 3.1, 2, 62)));
+    let p = o.forest * patch * 0.97 + 0.012;
     p *= (1 - o.farm * 0.96) * (1 - o.town) * (1 - o.sand) * (1 - o.road);
     // round the places missions use, a grove a little way off (something to see), the place itself kept clear
     const sd = fn.spotDist(x, y);
@@ -139,13 +142,21 @@ export function buildTrees(fn, x0, y0, cell = 0.013, max = 4000) {
     const r = hash2(ix, iy, 94);
     let kind;
     if (o.h > 500) kind = r < 0.8 ? 5 : 6;
-    else if (o.forest > 0.85 && o.h < 200) kind = r < 0.55 ? 6 : r < 0.8 ? 2 : 4;
+    else if (o.forest > 0.85 && o.h < 200) kind = r < 0.45 ? 6 : r < 0.68 ? 2 : r < 0.8 ? 0 : 4;
+    else if (deep > 0.3) kind = r < 0.3 ? 0 : r < 0.45 ? 1 : r < 0.75 ? 2 : r < 0.85 ? 3 : 4;
     else if (o.forest < 0.2) kind = r < 0.35 ? 1 : r < 0.7 ? 0 : 4;
     else kind = r < 0.25 ? 0 : r < 0.4 ? 1 : r < 0.75 ? 2 : r < 0.9 ? 3 : 4;
     const sc = 0.8 + hash2(ix, iy, 95) * 0.6 + (kind === 1 && o.forest < 0.2 ? 0.5 : 0);
     out.push((x - x0) * 1000, o.h, -(y - y0) * 1000, sc, hash2(ix, iy, 96) * 6.283, kind);
-    if (out.length >= max * 6) break;
   }
+  // the shade trees by the roads (spec.js roadside): big old neems and figs
+  for (const t of fn.s.roadTrees || []) {
+    const [x, y, kind, at] = t; if (x < x0 || y < y0 || x >= x0 + 1 || y >= y0 + 1) continue;
+    const tx = at ? at[0] : x, ty = at ? at[1] : y; fn.sample(tx, ty, o); if (o.h < WATER_Y + 0.5 || o.tile > 0.02) continue;
+    out.unshift((tx - x0) * 1000, o.h, -(ty - y0) * 1000, 1.3 + hash2(Math.round(tx * 1e4), Math.round(ty * 1e4), 97) * 0.4, hash2(Math.round(tx * 1e4), 1, 98) * 6.283, kind);
+  }
+  // over the cap: every k-th kept, over the whole square (not its southern part only)
+  if (out.length > max * 6) { const k = out.length / 6 / max, th = []; for (let i = 0; i < out.length / 6; i++) if (Math.floor(i / k) !== Math.floor((i - 1) / k)) for (let q = 0; q < 6; q++) th.push(out[i * 6 + q]); return new Float32Array(th); }
   return new Float32Array(out);
 }
 

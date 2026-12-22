@@ -40,10 +40,15 @@ export class MapLand {
     this.painting = (async () => {
       const outer = await job(D, phone ? 5 : 7);
       // the outer picture fades out over its last few km (into the painted Bharata)
-      const x = outer.cv.getContext('2d'); const g = x.createRadialGradient(outer.cv.width / 2, outer.cv.height / 2, outer.cv.width * 0.36, outer.cv.width / 2, outer.cv.height / 2, outer.cv.width * 0.72);
+      const x = outer.cv.getContext('2d'); const g = x.createRadialGradient(outer.cv.width / 2, outer.cv.height / 2, outer.cv.width * 0.24, outer.cv.width / 2, outer.cv.height / 2, outer.cv.width * 0.5);
       g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.globalCompositeOperation = 'destination-in'; x.fillStyle = g; x.fillRect(0, 0, outer.cv.width, outer.cv.height); x.globalCompositeOperation = 'source-over';
       this.pics = { outer, heart: null };
-      this.pics.heart = await job(HEART_BOX, phone ? 24 : 34);
+      const heart = await job(HEART_BOX, phone ? 24 : 34);
+      // (its edges feathered into the picture round it: no hard square)
+      { const c = heart.cv, hx = c.getContext('2d'), m = document.createElement('canvas'); m.width = c.width; m.height = c.height; const mx = m.getContext('2d'), f = Math.round(c.width * 0.06);
+        mx.filter = `blur(${Math.round(f / 2)}px)`; mx.fillStyle = '#fff'; mx.fillRect(f, f, c.width - 2 * f, c.height - 2 * f);
+        hx.globalCompositeOperation = 'destination-in'; hx.drawImage(m, 0, 0); hx.globalCompositeOperation = 'source-over'; }
+      this.pics.heart = heart;
       if (this.onPainted) this.onPainted();
       return this.pics;
     })().catch(() => { this.painting = null; return null; });
@@ -69,10 +74,11 @@ export class MapLand {
   drawBase(ctx, M, w, h) {
     const s = M.view.s;
     // Bharata: the sea, the land, the mountains, the desert, the rivers (strongest zoomed out)
-    ctx.fillStyle = '#4d7f92'; ctx.fillRect(0, 0, w, h);
-    this.poly(ctx, M, COAST, '#c9b58a'); this.poly(ctx, M, LANKA, '#c9b58a');
-    this.poly(ctx, M, DESERT, 'rgba(222,196,140,0.85)');
-    this.poly(ctx, M, HIMAVAT, '#9c917c');
+    ctx.fillStyle = '#4f7f90'; ctx.fillRect(0, 0, w, h);
+    // (the colours of the painted land, so the two meet without a seam)
+    this.poly(ctx, M, COAST, '#8f8a62'); this.poly(ctx, M, LANKA, '#8f8a62');
+    this.poly(ctx, M, DESERT, 'rgba(190,164,118,0.9)');
+    this.poly(ctx, M, HIMAVAT, '#8b8574');
     if (s < 60) {
       // snow along the high band, hill lines, rivers
       ctx.save(); ctx.strokeStyle = 'rgba(250,250,255,0.75)'; ctx.lineWidth = Math.max(2, s * 0.9); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
@@ -173,7 +179,7 @@ export class MapLand {
   // the land's places: icons (the found ones one can ride to in gold), names in the map's language with the other below
   places(M, w, h) {
     const s = M.view.s, L = this.land, out = [];
-    if (s < 30) return out;
+    if (s < 60) return out;
     for (const t of L.spec.settlements) {
       if (!t.name) continue;
       const big = BIG.has(t.kind);
