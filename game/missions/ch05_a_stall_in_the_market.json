@@ -184,7 +184,11 @@
           "npc": "npc_x_flower_girl",
           "model": "village_woman",
           "location": "loc_kampilya_market"
-        }
+        },
+        { "do": "spawn_npc", "id": "spy_1", "npc": "npc_x_gandhari_blue", "model": "gandhara", "location": "loc_kampilya_well" },
+        { "do": "spawn_npc", "id": "spy_2", "npc": "npc_x_gandhari_grey", "model": "gandhara", "location": "loc_kampilya_well" },
+        { "do": "set_npc_task", "id": "spy_1", "task": "stand_guard" },
+        { "do": "set_npc_task", "id": "spy_2", "task": "stand_guard" }
       ],
       "objectives": [
         {
@@ -236,6 +240,19 @@
             "seconds": 25,
             "activity": "sell_listen"
           }
+        },
+        {
+          "id": "overhear",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch05s.o.overhear",
+            "en": "Optional: creep near the Gandhara men at the well",
+            "hi": "वैकल्पिक: कुएँ पर गांधार वालों के पास चुपके जाओ"
+          },
+          "location": "loc_kampilya_well",
+          "radius_m": 4,
+          "optional": true,
+          "params": { "watchers": ["spy_1", "spy_2"], "detect_meter_s": 1.6, "seen_flag": "ch05.sm_spies_saw" }
         }
       ],
       "on_exit": [
@@ -247,6 +264,40 @@
           "do": "play_dialogue",
           "conversation": "c_rumour"
         }
+      ],
+      "next": "cutpurse"
+    },
+    {
+      "id": "cutpurse",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "cutpurse", "npc": "npc_x_market_cutpurse", "model": "townsman_rough", "location": "loc_kampilya_market" },
+        { "do": "set_npc_task", "id": "cutpurse", "task": "flee" },
+        { "do": "play_dialogue", "conversation": "c_cutpurse" },
+        { "do": "start_timer", "timer": "purse_fast", "seconds": 30 }
+      ],
+      "objectives": [
+        {
+          "id": "catch_cutpurse",
+          "type": "follow",
+          "hud": { "key": "m.ch05s.o.cutpurse", "en": "A boy cut your purse! Catch him", "hi": "एक लड़का बटुआ काट ले गया! पकड़ो" },
+          "target": "obj_cutpurse",
+          "location": "loc_kampilya_streets",
+          "radius_m": 8,
+          "params": { "catch_m": 3, "lost_flag": "ch05.sm_purse_lost" }
+        }
+      ],
+      "fail": [
+        {
+          "id": "purse_lost",
+          "when": { "type": "flag", "flag": "ch05.sm_purse_lost", "equals": true },
+          "reason": { "key": "m.ch05s.f.purse", "en": "He got away with your takings.", "hi": "वह तुम्हारी कमाई लेकर भाग गया।" }
+        }
+      ],
+      "on_exit": [
+        { "do": "set_npc_task", "id": "cutpurse", "task": "idle" },
+        { "do": "stop_timer", "timer": "purse_fast" },
+        { "do": "play_dialogue", "conversation": "c_cutpurse_after" }
       ],
       "next": "pass"
     }
@@ -436,6 +487,33 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_cutpurse",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_flower_girl",
+          "mood": "urgent",
+          "text": { "key": "d.ch05s.purse.1", "en": "Sister! Your purse! That boy has it!", "hi": "बहन! तुम्हारा बटुआ! वह लड़का ले गया!" }
+        }
+      ]
+    },
+    {
+      "id": "c_cutpurse_after",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_market_cutpurse",
+          "mood": "afraid",
+          "text": { "key": "d.ch05s.purse.2", "en": "A man from Gandhara pays for every purse I bring!", "hi": "गांधार का एक आदमी हर बटुए के दाम देता है!" }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "calm",
+          "text": { "key": "d.ch05s.purse.3", "en": "Then Gandhara reads purses here. Good to know.", "hi": "तो यहाँ गांधार बटुए पढ़ता है। अच्छा हुआ जाना।" }
+        }
+      ]
     }
   ],
   "medals": [
@@ -478,6 +556,28 @@
           }
         ]
       }
+    },
+    {
+      "id": "overheard",
+      "text": { "key": "m.ch05s.medal.overhear", "en": "Creep near the Gandhara men unseen", "hi": "बिना दिखे गांधार वालों के पास जाओ" },
+      "check": {
+        "type": "all",
+        "of": [
+          { "type": "objective_done", "objective": "overhear" },
+          { "type": "not", "of": [ { "type": "flag", "flag": "ch05.sm_spies_saw", "equals": true } ] }
+        ]
+      }
+    },
+    {
+      "id": "quick_purse",
+      "text": { "key": "m.ch05s.medal.purse", "en": "Catch the cutpurse in 30 seconds", "hi": "30 सेकंड में जेबकतरे को पकड़ो" },
+      "check": {
+        "type": "all",
+        "of": [
+          { "type": "objective_done", "objective": "catch_cutpurse" },
+          { "type": "not", "of": [ { "type": "timer_expired", "timer": "purse_fast" } ] }
+        ]
+      }
     }
   ],
   "rewards": {
@@ -518,5 +618,12 @@
       "kind": "design",
       "note": "Vasanti's stall, the headman and the flower girl's rumour are our invention; they lead into ch05_the_potters_guests."
     }
-  ]
+  ],
+  "fail_tips": {
+    "purse_lost": {
+      "key": "m.ch05_a_stall_in_the_market.tip.purse_lost",
+      "en": "Run at once. Cut through the stalls.",
+      "hi": "तुरंत दौड़ो। दुकानों के बीच से काटो।"
+    }
+  }
 }

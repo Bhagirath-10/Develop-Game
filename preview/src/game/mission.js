@@ -271,6 +271,13 @@ export const ACTIONS = {
     for (const e of list) { c.hub.npcs.setTask(e.entityId, a.task, args); e.lastTaskAction = a; }
     return DONE;
   },
+  perform: (a, c) => {
+    // scene direction (acting.js): a person does an act (a gesture, kneeling, the bow drawn, weeping ...), at a target
+    const list = c.entitiesFor(a.id); const args = { target: a.target ?? null, loop: a.loop, seconds: a.seconds };
+    if (!list.length) { if (c.hub.npcs.perform) c.hub.npcs.perform(a.id, a.act, args); return DONE; }
+    for (const e of list) if (e.kind === 'npc' && c.hub.npcs.perform) c.hub.npcs.perform(e.entityId, a.act, args);
+    return DONE;
+  },
   set_flag: (a, c) => { c.setFlag(a.flag, a.value ?? true); return DONE; },
   add_counter: (a, c) => { c.addCounter(a.counter, a.amount ?? 1); return DONE; },
   start_timer: (a, c) => { c.startTimer(a.timer, a.seconds ?? 0); return DONE; },
@@ -1109,7 +1116,8 @@ export class MissionRunner {
     this.queue.clear(); this.warnLeft.clear(); this.hideHudTimers(); this.clearBlips(ctx);
     this.hub.hud.setObjective(null); this.hub.hud.showWarning(null);
     const keep = passed ? (ctx.def.cleanup?.despawn_mission_entities === false ? null : new Set(ctx.def.cleanup?.keep || [])) : new Set();
-    for (const e of ctx.cleanup) if (!keep || !keep.has(e.localId)) { if (keep) despawnEntity(e, this.hub); }
+    // (a passed mission's people walk off where the player sees them: comings.js; a failed one's go at once, the fail card is up)
+    for (const e of ctx.cleanup) if (!keep || !keep.has(e.localId)) { if (keep) (passed && e.kind === 'npc' && this.hub.npcs.retire ? this.hub.npcs.retire(e.entityId) : despawnEntity(e, this.hub)); }
     if (!passed && this.startCp) ctx.restoreCheckpoint(this.startCp);
     if (passed && ctx.def.player && !ctx.def.player.keep_loadout_after) for (const i of ctx.def.player.loadout || []) this.hub.inventory.take(i, 1);
     if (!passed && !this.lastResult) this.lastResult = { missionId: ctx.def.id, passed: false, failId: 'quit' };

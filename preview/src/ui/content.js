@@ -4,8 +4,8 @@
 // own files on the same address afterwards.  This module knows which files are still to come, so the page plays
 // without them and never asks for one before it is there:
 //   - a tile still to come is not loaded (World.load, main.js stream()); the far land covers its square;
-//   - a person whose body is still to come is played by a body that is here, of the same sex, in their own colours
-//     (bodyUrl, main.js loadCharacter);
+//   - a person whose body is still to come is played by an ordinary body that is here, of his sex and age (bodyUrl,
+//     main.js loadCharacter), and gets his own out of the player's sight once it is in (src/game/swap.js);
 //   - a model still to come (props, animals, the near trees, the carts' bullocks) waits for its pack (wait, gltf.js) and
 //     comes into the world when it is in (life.js, world.js: their own lists only wait for what is here).
 // manifest.content names the list (assets/content.json: { packs: [{ id, bytes }], rest: { path: pack id } }); a page
@@ -13,6 +13,8 @@
 // window.RathayugaContent.state() = { online, packs: [{ id, state: waiting|downloading|checking|ready, got, bytes }] },
 // read once a second until every pack is in.  No answer (a browser): the rest never comes, the first pack plays.
 // window.__preview.content(): the state, for the tests and the chip (content_chip.js).
+import { standFor } from '../game/cast.js';
+
 const st = { split: false, rest: new Map(), packs: new Map(), online: false, bridge: false, dir: '', standIns: [], timer: 0, waits: new Map(), on: [], arrived: [] };
 
 function relOf(url) {
@@ -86,6 +88,9 @@ export const content = {
     const here = all.filter((x) => this.has(base + x.glb));
     if (!here.length) return url;
     const sex = (c && c.sex) || 'male';
+    // an ordinary body of his age and sex, never a king's (cast.js); only a page without them borrows a named one
+    const like = c && standFor(c.id, sex, (id) => here.some((x) => x.id === id));
+    if (like) { st.standIns.push({ want: c.id, body: like }); return base + here.find((x) => x.id === like).glb; }
     let pool = here.filter((x) => (x.sex || 'male') === sex && x.id !== manifest.hero);
     if (!pool.length) pool = here.filter((x) => x.id !== manifest.hero);
     if (!pool.length) pool = here;
@@ -93,6 +98,11 @@ export const content = {
     const pick = pool[h % pool.length];
     st.standIns.push({ want: c ? c.id : url, body: pick.id });
     return base + pick.glb;
+  },
+  // whether the body with this id is here (cast.js, swap.js)
+  bodyHere(id, manifest, base = 'assets/') {
+    if (!st.split || !manifest) return true;
+    const c = (manifest.characters || []).find((x) => x.id === id); return !!c && this.has(base + c.glb);
   },
   // fn(packId) when a pack comes in
   onArrive(fn) { st.on.push(fn); },
