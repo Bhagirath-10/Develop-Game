@@ -1,0 +1,225 @@
+{
+ "started": "2026-12-22T15:58:58.735Z",
+ "fix": true,
+ "parts": {
+  "grooms": {
+   "total": 0,
+   "seconds": 8.9,
+   "samples": 133,
+   "by": {},
+   "exempt": {},
+   "events": []
+  },
+  "brawl_wall": {
+   "total": 0,
+   "seconds": 16,
+   "samples": 419,
+   "by": {},
+   "exempt": {},
+   "events": [],
+   "down": 6
+  },
+  "brawl_lane": {
+   "total": 1,
+   "seconds": 15.6,
+   "samples": 420,
+   "by": {
+    "fallen/wall": {
+     "count": 1,
+     "seconds": 0.5,
+     "worstCm": 52.3,
+     "worst": {
+      "type": "fallen/wall",
+      "a": "mission:solid_2",
+      "b": "wall",
+      "cm": 52.3,
+      "s": 0.5,
+      "from": 5.05,
+      "mission": null,
+      "stage": null,
+      "cine": false,
+      "where": {
+       "x_km": 8.6182,
+       "y_km": 9.3752,
+       "y": 4.62
+      },
+      "names": [
+       "solid_bandit",
+       "wall"
+      ]
+     }
+    }
+   },
+   "exempt": {},
+   "events": [
+    {
+     "type": "fallen/wall",
+     "a": "mission:solid_2",
+     "b": "wall",
+     "cm": 52.3,
+     "s": 0.5,
+     "from": 5.05,
+     "mission": null,
+     "stage": null,
+     "cine": false,
+     "where": {
+      "x_km": 8.6182,
+      "y_km": 9.3752,
+      "y": 4.62
+     },
+     "names": [
+      "solid_bandit",
+      "wall"
+     ]
+    }
+   ],
+   "down": 6
+  }
+ },
+ "checks": [
+  {
+   "name": "grooms: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "grooms: a wall for the scene",
+   "ok": true,
+   "detail": null,
+   "counted": true
+  },
+  {
+   "name": "grooms: after 4 s no body is in a body, a wall or the ground",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "grooms: the hero and the groom on his spot stand apart, at a blow's distance (0.9 m or more)",
+   "ok": true,
+   "detail": 1.05,
+   "counted": true
+  },
+  {
+   "name": "grooms: no \"Talk\" on a man who fights or lies there",
+   "ok": true,
+   "detail": null,
+   "counted": true
+  },
+  {
+   "name": "grooms: one name tag (the fallen man has none), not two of one name",
+   "ok": true,
+   "detail": [
+    {
+     "text": "Groom",
+     "x": 443,
+     "y": 251,
+     "w": 56,
+     "h": 22
+    }
+   ],
+   "counted": true
+  },
+  {
+   "name": "grooms: two standing men of one name are told apart",
+   "ok": true,
+   "detail": [
+    "Groom 1",
+    "Groom 2"
+   ],
+   "counted": true
+  },
+  {
+   "name": "brawl_wall: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "brawl_wall: men went down in the fight",
+   "ok": true,
+   "detail": 6,
+   "counted": true
+  },
+  {
+   "name": "brawl_wall: no body in a body, a wall, a tree or a prop (10 cm or half a second)",
+   "ok": true,
+   "detail": {
+    "total": 0,
+    "seconds": 16,
+    "by": {},
+    "exempt": {}
+   },
+   "counted": true
+  },
+  {
+   "name": "brawl_wall: no fallen body in the ground or over it",
+   "ok": true,
+   "detail": {},
+   "counted": true
+  },
+  {
+   "name": "brawl_lane: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "brawl_lane: men went down in the fight",
+   "ok": true,
+   "detail": 6,
+   "counted": true
+  },
+  {
+   "name": "brawl_lane: no body in a body, a wall, a tree or a prop (10 cm or half a second)",
+   "ok": false,
+   "detail": {
+    "total": 1,
+    "seconds": 15.6,
+    "by": {
+     "fallen/wall": "1 (0.5 s, worst 52.3 cm)"
+    },
+    "exempt": {}
+   },
+   "counted": true
+  },
+  {
+   "name": "brawl_lane: no fallen body in the ground or over it",
+   "ok": true,
+   "detail": {
+    "fallen/wall": "1 (0.5 s, worst 52.3 cm)"
+   },
+   "counted": true
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  }
+ ],
+ "shots": [
+  {
+   "file": "out/solid/after_grooms.png",
+   "note": "the two grooms by the wall: one fights, one lies there"
+  },
+  {
+   "file": "out/solid/after_grooms_along.png",
+   "note": "the same, seen along the wall"
+  },
+  {
+   "file": "out/solid/after_brawl_wall.png",
+   "note": "six foes, the hero's back to a wall"
+  },
+  {
+   "file": "out/solid/after_brawl_lane.png",
+   "note": "six foes in a narrow lane"
+  }
+ ],
+ "errors": [],
+ "townMounts": [],
+ "seconds": 354,
+ "passes": 15,
+ "failed": true
+}

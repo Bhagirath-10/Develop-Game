@@ -1,0 +1,98 @@
+{
+ "started": "2026-12-22T16:45:53.501Z",
+ "fix": true,
+ "parts": {
+  "missions": {
+   "ch03_karnas_charge": {
+    "status": "passed",
+    "stage": "blame",
+    "sim_s": 176,
+    "total": 1,
+    "bodies": 1,
+    "by": {
+     "mount/mount": {
+      "count": 1,
+      "seconds": 142.7,
+      "worstCm": 144,
+      "worst": {
+       "type": "mount/mount",
+       "a": "prop:prop6",
+       "b": "chariot",
+       "cm": 144,
+       "s": 142.7,
+       "from": 29.8,
+       "mission": "ch03_karnas_charge",
+       "stage": "the_streets",
+       "cine": false,
+       "where": {
+        "x_km": 11.6,
+        "y_km": 4.6,
+        "y": 4.2
+       },
+       "names": [
+        "chariot_two_horse_supply",
+        "the hero's chariot"
+       ]
+      }
+     }
+    },
+    "exempt": {
+     "riding": 1211,
+     "robot": 450
+    }
+   },
+   "side_re_stuck_wheel": {
+    "status": "passed",
+    "stage": "thanks",
+    "sim_s": 5,
+    "total": 0,
+    "bodies": 0,
+    "by": {},
+    "exempt": {
+     "robot": 72
+    }
+   }
+  },
+  "missions_total": 1
+ },
+ "checks": [
+  {
+   "name": "m_ch03_karnas_charge: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_side_re_stuck_wheel: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "missions: 2 missions through the autopilot, no body in a body, a wall, a tree or a prop",
+   "ok": false,
+   "detail": {
+    "ch03_karnas_charge": {
+     "mount/mount": 1
+    }
+   },
+   "counted": true
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  }
+ ],
+ "shots": [
+  {
+   "file": "out/solid/after_m_ch03_karnas_charge.png",
+   "note": "the end of the run"
+  }
+ ],
+ "errors": [],
+ "seconds": 92,
+ "passes": 3,
+ "failed": true
+}
