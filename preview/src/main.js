@@ -919,7 +919,7 @@ function frame(now) {
   let skip = !!(game && game.autopilot && game.autopilot.skipRender());
   // ?draw=demand (test_screens.mjs): only the frames the test asks for (api.draw), a save picture or a new window size
   if (!skip && api.drawOnDemand && !ui.mustDraw()) { if (api.drawLeft > 0) api.drawLeft--; else skip = true; }
-  if (!skip) { looks.render(frozen ? 0 : dt, state.pos, state.ground ?? state.pos.y); api.drawn++; }
+  if (!skip) { looks.render(frozen ? 0 : dt, state.pos, state.ground ?? state.pos.y); api.drawn++; api.drawnAt = now; }
   // the first frame of the title and of play (its picture drawn, or not asked for: ?draw=demand): the load times of
   // the performance readout and the tests
   if (ui.mode === 'title' || ui.mode === 'play') mark(ui.mode);

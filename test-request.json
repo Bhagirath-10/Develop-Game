@@ -1,0 +1,33 @@
+{
+ "preview_run": "50937060077",
+ "tests": [
+  {
+   "name": "thermal-heat",
+   "file": "test_thermal.mjs",
+   "env": {
+    "THERMAL_ONLY": "heat"
+   }
+  },
+  {
+   "name": "thermal-battery",
+   "file": "test_thermal.mjs",
+   "env": {
+    "THERMAL_ONLY": "battery"
+   }
+  },
+  {
+   "name": "thermal-lite",
+   "file": "test_thermal.mjs",
+   "env": {
+    "THERMAL_ONLY": "lite"
+   }
+  },
+  {
+   "name": "thermal-desktop",
+   "file": "test_thermal.mjs",
+   "env": {
+    "THERMAL_ONLY": "desktop"
+   }
+  }
+ ]
+}
