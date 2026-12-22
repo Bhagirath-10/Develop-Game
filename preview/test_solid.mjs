@@ -349,10 +349,7 @@ async function partBrawl() {
     report.parts[name].down = downs;
     report.parts[name].lies = await E(() => ({ counts: window.__preview.solid.counts(), lies: window.__preview.solid.lies() })); console.log(`  ${name} lies`, JSON.stringify(report.parts[name].lies));
     check(`${name}: men went down in the fight`, downs >= 1, downs, true);
-    // (a man going down swings through his fall: a touch of under a second on the way, before his bones are checked, is told, not failed)
-    const hard = (r.events || []).filter((e) => !/ground|camera/.test(e.type) && e.s >= 1);
-    check(`${name}: no body stays in a body, a wall, a tree or a prop (a second or more)`, hard.length === 0, brief(r));
-    if (bodyFaults(r) && !hard.length) console.log(`  ${name}: brief touches on the way down`, JSON.stringify(brief(r).by));
+    check(`${name}: no body in a body, a wall, a tree or a prop`, bodyFaults(r) === 0, brief(r));
     check(`${name}: no fallen body in the ground or over it`, !r.by['fallen/under ground'] && !r.by['fallen/over ground'], brief(r).by);
     await P.ctx.close();
   }
