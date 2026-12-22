@@ -1,0 +1,713 @@
+{
+  "schema_version": "1.0",
+  "id": "ch13_sanjayas_embassy_k",
+  "kind": "story",
+  "title": { "key": "m.ch13_sanjayas_embassy_k.title", "en": "The Night Road", "hi": "रात का रास्ता" },
+  "summary": {
+    "key": "m.ch13_sanjayas_embassy_k.summary",
+    "en": "Bring Sanjaya home through the thorn country by night, wake Vidura for the king, and guard the hall door.",
+    "hi": "रात में काँटों के देश से संजय को घर लाओ, राजा के लिए विदुर को जगाओ, और सभा के द्वार पर पहरा दो।"
+  },
+  "chapter": 13,
+  "kingdom": "kuru",
+  "tags": [
+    "udyoga",
+    "envoy",
+    "escort",
+    "recite",
+    "kaurava_side",
+    "sainik"
+  ],
+  "giver": { "npc": "npc_sanjaya", "location": "loc_upaplavya_gate", "blip": { "icon": "story", "letter": "E", "color": "gold" } },
+  "availability": {
+    "requires": [
+      { "type": "flag", "flag": "ch13_the_envoys_road_k.done", "equals": true },
+      { "type": "flag", "flag": "dharma.side", "equals": "kaurava" }
+    ],
+    "repeatable": false,
+    "max_kings_men": 1
+  },
+  "trigger": { "type": "enter_blip", "location": "loc_upaplavya_gate", "radius_m": 8, "ask_to_start": true },
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "guard",
+    "loadout": [
+      "item_spear",
+      "item_shield_hide",
+      "item_water_skin"
+    ],
+    "keep_loadout_after": true
+  },
+  "replay": { "allowed": true},
+  "start_stage": "night_road",
+  "stages": [
+    {
+      "id": "night_road",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "sanjaya",
+          "npc": "npc_sanjaya",
+          "model": "suta",
+          "location": "loc_upaplavya_gate"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_sanjaya_chariot",
+          "model": "chariot_two_horse_canopy",
+          "location": "loc_upaplavya_gate"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_riding_horse",
+          "model": "horse_riding_bay",
+          "location": "loc_upaplavya_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "dridha",
+          "npc": "npc_o_dridha",
+          "model": "captain",
+          "location": "loc_hastinapura_palace_gate"
+        },
+        {
+          "do": "set_time",
+          "hour": 22
+        },
+        {
+          "do": "set_weather",
+          "value": "clear_no_moon"
+        },
+        {
+          "do": "give_item",
+          "item": "item_torch"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "dasyus",
+          "npc": "npc_x_dasyu",
+          "model": "bandit",
+          "location": "loc_envoy_road_thicket"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "dasyu_chief",
+          "npc": "npc_x_dasyu_chief",
+          "model": "ravine_robber_chief",
+          "location": "loc_envoy_road_thicket"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_dasyus"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "ride_night",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch13_sanjayas_embassy_k.o.ride_night",
+            "en": "Ride ahead of the chariot through the thorn country in the dark.",
+            "hi": "अँधेरे में काँटेदार इलाके से होकर रथ के आगे-आगे चलो।"
+          },
+          "target": "obj_sanjaya_chariot",
+          "location": "loc_envoy_road_thicket",
+          "radius_m": 20,
+          "params": {
+            "mount": "obj_riding_horse",
+            "ride_ahead_m": 60
+          }
+        },
+        {
+          "id": "dasyus",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch13_sanjayas_embassy_k.o.dasyus",
+            "en": "Dasyus come out of the thorns for the envoy's gifts. Drive them off (6).",
+            "hi": "दूत के उपहारों के लिए काँटों से दस्यु निकलते हैं। उन्हें भगाओ (6)।"
+          },
+          "target": "npc_x_dasyu",
+          "count": 6
+        },
+        {
+          "id": "chariot_safe",
+          "type": "defend",
+          "hud": {
+            "key": "m.ch13_sanjayas_embassy_k.o.chariot_safe",
+            "en": "Keep them away from Sanjaya's chariot.",
+            "hi": "उन्हें संजय के रथ से दूर रखो।"
+          },
+          "target": "obj_sanjaya_chariot",
+          "params": {
+            "seconds": 60
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "sanjaya_hurt",
+          "when": {
+            "type": "npc_dead",
+            "npc": "npc_sanjaya"
+          },
+          "reason": {
+            "key": "m.ch13_sanjayas_embassy_k.f.sanjaya_hurt",
+            "en": "Sanjaya fell on the road. The king's eyes are closed for good.",
+            "hi": "संजय रास्ते में गिर गए। राजा की आँखें सदा के लिए बंद हो गईं।"
+          }
+        }
+      ],
+      "next": "kings_door"
+    },
+    {
+      "id": "kings_door",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 1
+        },
+        {
+          "do": "spawn_npc",
+          "id": "dhritarashtra",
+          "npc": "npc_dhritarashtra",
+          "model": "king_blind",
+          "location": "loc_kings_chamber"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "vidura",
+          "npc": "npc_vidura",
+          "model": "minister",
+          "location": "loc_vidura_house"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to_palace",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch13_sanjayas_embassy_k.o.to_palace",
+            "en": "Bring Sanjaya to the king's chamber. It is past midnight.",
+            "hi": "संजय को राजा के कक्ष तक ले चलो। आधी रात बीत चुकी है।"
+          },
+          "target": "npc_sanjaya",
+          "location": "loc_kings_chamber",
+          "radius_m": 8,
+          "params": {
+            "fast_travel_after_km": 3
+          }
+        }
+      ],
+      "next": "kings_call"
+    },
+    {
+      "id": "kings_call",
+      "on_enter": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_door"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "hear_door",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch13_sanjayas_embassy_k.o.hear_door",
+            "en": "Stand at the king's door.",
+            "hi": "राजा के द्वार पर खड़े रहो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_door"
+          }
+        }
+      ],
+      "next": "vidura_run"
+    },
+    {
+      "id": "vidura_run",
+      "checkpoint": true,
+      "objectives": [
+        {
+          "id": "fetch_vidura",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch13_sanjayas_embassy_k.o.fetch_vidura",
+            "en": "The king calls for Vidura. Run to his house.",
+            "hi": "राजा विदुर को बुलाते हैं। उनके घर दौड़ो।"
+          },
+          "location": "loc_vidura_house",
+          "radius_m": 6
+        },
+        {
+          "id": "tell_vidura",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch13_sanjayas_embassy_k.o.tell_vidura",
+            "en": "Wake Vidura and bring him.",
+            "hi": "विदुर को जगाओ और ले आओ।"
+          },
+          "target": "npc_vidura"
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_vidura"
+        }
+      ],
+      "next": "assembly"
+    },
+    {
+      "id": "assembly",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 8
+        },
+        {
+          "do": "spawn_npc",
+          "id": "bhishma",
+          "npc": "npc_bhishma",
+          "model": "bhishma_white",
+          "location": "loc_sabha_hall"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "duryodhana",
+          "npc": "npc_duryodhana",
+          "model": "prince",
+          "location": "loc_sabha_hall"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "karna",
+          "npc": "npc_karna",
+          "model": "karna",
+          "location": "loc_sabha_hall"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_hall"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_dridha"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "guard_door",
+          "type": "defend",
+          "hud": {
+            "key": "m.ch13_sanjayas_embassy_k.o.guard_door",
+            "en": "Morning. Guard the door of the assembly hall while Sanjaya speaks.",
+            "hi": "सुबह। जब संजय बोलें, सभा-भवन के द्वार की रक्षा करो।"
+          },
+          "location": "loc_sabha_hall_door",
+          "radius_m": 6,
+          "params": {
+            "seconds": 60,
+            "stay_in_radius_m": 6
+          }
+        },
+        {
+          "id": "hear_hall",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch13_sanjayas_embassy_k.o.hear_hall",
+            "en": "Listen to the hall.",
+            "hi": "सभा को सुनो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_hall"
+          }
+        },
+        {
+          "id": "dridha_ask",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch13_sanjayas_embassy_k.o.dridha_ask",
+            "en": "Dridha has a question for you.",
+            "hi": "दृढ़ के पास तुम्हारे लिए एक प्रश्न है।"
+          },
+          "params": {
+            "conversation": "c_dridha"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "left_envoy",
+      "when": {
+        "type": "distance_greater",
+        "entity": "sanjaya",
+        "meters": 300
+      },
+      "reason": {
+        "key": "m.ch13_sanjayas_embassy_k.f.left_envoy",
+        "en": "You left the envoy on the road.",
+        "hi": "तुमने दूत को रास्ते में छोड़ दिया।"
+      },
+      "warn_first": {
+        "key": "m.ch13_sanjayas_embassy_k.f.left_envoy.warn",
+        "en": "Go back to Sanjaya.",
+        "hi": "संजय के पास लौटो।"
+      },
+      "warn_seconds": 30
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch13_sanjayas_embassy_k.f.died",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
+  ],
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 2,
+    "on_death": "fail_mission"
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 2,
+    "clear_on_start": true
+  },
+  "dialogue": [
+    {
+      "id": "c_dasyus",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "lines": [
+        {
+          "speaker": "npc_x_dasyu_chief",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch13_sanjayas_embassy_k.c_dasyus.1",
+            "en": "A canopy chariot with no army! Gifts for a king, brothers!",
+            "hi": "बिना सेना के छतरी वाला रथ! राजा के उपहार, भाइयों!"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch13_sanjayas_embassy_k.c_dasyus.2",
+            "en": "Torches in the thorns! Close on the chariot!",
+            "hi": "काँटों में मशालें! रथ के पास सिमटो!"
+          }
+        },
+        {
+          "speaker": "npc_sanjaya",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch13_sanjayas_embassy_k.c_dasyus.3",
+            "en": "Keep them off the horses. A suta does not let his horses die for a box of cloth.",
+            "hi": "उन्हें घोड़ों से दूर रखो। सूत कपड़े के एक संदूक के लिए अपने घोड़े नहीं मरने देता।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_door",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_sanjaya",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch13_sanjayas_embassy_k.c_door.1",
+            "en": "(inside) I have come back, king, and I will speak in the hall in the morning. Tonight I say only this: you have fed a fire with your own hands, and now you ask me why the house is hot.",
+            "hi": "(भीतर) मैं लौट आया हूँ, राजन, और सुबह सभा में बोलूँगा। आज रात बस इतना कहता हूँ: आपने अपने हाथों से आग को भोजन दिया है, और अब मुझसे पूछते हैं कि घर गरम क्यों है।"
+          }
+        },
+        {
+          "speaker": "npc_dhritarashtra",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch13_sanjayas_embassy_k.c_door.2",
+            "en": "Sanjaya. Sanjaya, wait...",
+            "hi": "संजय। संजय, रुको..."
+          }
+        },
+        {
+          "speaker": "npc_sanjaya",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch13_sanjayas_embassy_k.c_door.3",
+            "en": "(coming out) He will not sleep. Nor will I.",
+            "hi": "(बाहर आते हुए) वे सोएँगे नहीं। न ही मैं।"
+          }
+        },
+        {
+          "speaker": "npc_dhritarashtra",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch13_sanjayas_embassy_k.c_door.4",
+            "en": "Guard! Who is at the door? Bring Vidura. Bring my brother. I cannot sleep.",
+            "hi": "पहरेदार! द्वार पर कौन है? विदुर को लाओ। मेरे भाई को लाओ। मुझे नींद नहीं आ रही।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_vidura",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_vidura",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_sanjayas_embassy_k.c_vidura.1",
+            "en": "The king sends for me at this hour? Then he has heard the truth from someone, and it frightened him.",
+            "hi": "राजा इस समय मुझे बुला रहे हैं? तो उन्होंने किसी से सच सुना है, और वह उन्हें डरा गया है।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch13_sanjayas_embassy_k.c_vidura.2",
+            "en": "From Sanjaya, lord.",
+            "hi": "संजय से, स्वामी।"
+          }
+        },
+        {
+          "speaker": "npc_vidura",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch13_sanjayas_embassy_k.c_vidura.3",
+            "en": "Then I will tell him the same truth more slowly, all night if I must. Truth is a medicine that tastes bad to the sick.",
+            "hi": "तो मैं उन्हें वही सच और धीरे-धीरे बताऊँगा, यदि ज़रूरी हो तो पूरी रात। सच एक दवा है जो बीमार को कड़वी लगती है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_hall",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_sanjaya",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_sanjayas_embassy_k.c_hall.1",
+            "en": "These are the words of Arjuna, son of Kunti, which I was told to say in this hall before all the Kurus: let the son of Dhritarashtra give back the kingdom, or meet the Gandiva on the field.",
+            "hi": "ये कुंती-पुत्र अर्जुन के शब्द हैं, जो मुझे सब कुरुओं के सामने इस सभा में कहने को कहा गया: धृतराष्ट्र-पुत्र राज्य लौटा दे, या रणभूमि में गांडीव का सामना करे।"
+          }
+        },
+        {
+          "speaker": "npc_bhishma",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch13_sanjayas_embassy_k.c_hall.2",
+            "en": "Krishna and Arjuna together. I have said it before and I say it now: make peace, Duryodhana.",
+            "hi": "कृष्ण और अर्जुन एक साथ। मैंने पहले भी कहा था और अब भी कहता हूँ: संधि करो, दुर्योधन।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch13_sanjayas_embassy_k.c_hall.3",
+            "en": "I will kill the Pandavas alone if the grandsire is afraid of them.",
+            "hi": "यदि पितामह उनसे डरते हैं, तो मैं अकेला पांडवों को मार दूँगा।"
+          }
+        },
+        {
+          "speaker": "npc_bhishma",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch13_sanjayas_embassy_k.c_hall.4",
+            "en": "You boast, son of Radha. When the time comes, your boasting will be all that is left of you.",
+            "hi": "तुम डींग मारते हो, राधा-पुत्र। जब समय आएगा, तो तुम्हारी डींग ही तुम्हारी बची हुई चीज़ होगी।"
+          }
+        },
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch13_sanjayas_embassy_k.c_hall.5",
+            "en": "I will not give them a single village. The kingdom is mine, and I keep it.",
+            "hi": "मैं उन्हें एक भी गाँव नहीं दूँगा। राज्य मेरा है, और मैं इसे रखूँगा।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch13_sanjayas_embassy_k.c_hall.6",
+            "en": "(beside you, at the door) Five villages, and he will not give one.",
+            "hi": "(तुम्हारे पास, द्वार पर) पाँच गाँव, और वे एक भी नहीं देंगे।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_dridha",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_o_dridha",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_sanjayas_embassy_k.c_dridha.1",
+            "en": "You kept the words and the chariot. Krishna himself will come as an envoy, they say. The road from Upaplavya will need the escort again.",
+            "hi": "तुमने शब्द भी बचाए और रथ भी। कहते हैं स्वयं कृष्ण दूत बनकर आएँगे। उपप्लव्य से रास्ते को फिर रक्षक दल चाहिए होगा।"
+          }
+        },
+        {
+          "speaker": "npc_o_dridha",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch13_sanjayas_embassy_k.c_dridha.2",
+            "en": "Your prince will not like it if you ride for the safety of the Pandavas' friend. Do you come?",
+            "hi": "तुम्हारे राजकुमार को अच्छा नहीं लगेगा यदि तुम पांडवों के मित्र की सुरक्षा के लिए घोड़ा चलाओ। तुम आओगे?"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "yes",
+          "text": {
+            "key": "d.ch13_sanjayas_embassy_k.c_dridha.choice.yes",
+            "en": "An envoy is an envoy. I come.",
+            "hi": "दूत तो दूत है। मैं आऊँगा।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 3
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch13.envoy_escort_joined",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "ask_leave",
+          "text": {
+            "key": "d.ch13_sanjayas_embassy_k.c_dridha.choice.ask_leave",
+            "en": "I will come, but I will ask my captain's leave first.",
+            "hi": "मैं आऊँगा, पर पहले अपने कप्तान से अनुमति माँगूँगा।"
+          },
+          "effects": [
+            {
+              "do": "add_standing",
+              "org": "kuru",
+              "amount": 1
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch13.envoy_escort_joined",
+              "value": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "medals": [],
+  "rewards": {
+    "nishka": 5,
+    "xp": 220,
+    "skill_xp": { "vak": 15, "ashva": 10, "shakti": 10 },
+    "standing": { "kuru": 1 },
+    "unlocks": ["job:envoy_escort", "area:upaplavya"]
+  },
+  "outcomes": [
+    {
+      "id": "threatened_ferry",
+      "when": {
+        "type": "flag",
+        "flag": "ch13.sk_ferry",
+        "equals": "threat"
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch13_sanjayas_embassy_k.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "indraprastha.ferry_hostile",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "bhima_calm",
+      "when": {
+        "type": "flag",
+        "flag": "ch13.sk_bhima",
+        "equals": "calm"
+      },
+      "rewards": {
+        "standing": {
+          "pandava": 1
+        }
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch13_sanjayas_embassy_k.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.bhima.remembers_sainik",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "plain",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch13_sanjayas_embassy_k.done",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Dhritarashtra sends Sanjaya to Upaplavya; Sanjaya speaks for peace; Yudhishthira answers that he wants Indraprastha back, or at least five villages (Avisthala, Vrikasthala, Makandi, Varanavata and one more); Krishna and Arjuna also send words. Udyoga Parva 22-31 (Ganguli). [CHECK] the exact list of villages differs between versions.",
+      "url": "https://sacred-texts.com/hin/m05/m05031.htm"
+    },
+    {
+      "kind": "fact",
+      "note": "Sanjaya returns at night, rebukes Dhritarashtra and leaves, saying he will speak in the hall in the morning; the sleepless king sends for Vidura, who counsels him all night (Vidura's teaching). In the assembly Sanjaya repeats Arjuna's message; Bhishma urges peace and scolds Karna's boast; Duryodhana refuses. Udyoga Parva 32-33 and 47-62 (Ganguli, from memory, [CHECK])."
+    },
+    {
+      "kind": "design",
+      "note": "The envoys' escort as a body of guards sworn to protect envoys of any side, Dridha, the Sainik and Kshema in it, the Indraprastha ferry scene, the jeering soldiers, the five names learned as a second memory, the dasyu attack and fetching Vidura are our invention. Envoys were not to be harmed is the general rule of the epic (no letters: messages are spoken)."
+    },
+    {
+      "kind": "design",
+      "note": "Places: loc_hastinapura_palace_gate, loc_kings_chamber, loc_vidura_house, loc_sabha_hall, loc_sabha_hall_door (all Hastinapura, existing). loc_ip_ferry and loc_ip_ghat = pois ip_ferry and ip_ghat (Indraprastha). loc_upaplavya_gate = east gate of settlement upaplavya (region matsya). loc_envoy_road_thicket = a thorn thicket on the road 1.5 km north-east of settlement upaplavya, in the low hills of region matsya."
+    }
+  ]
+}

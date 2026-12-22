@@ -1,0 +1,367 @@
+{
+  "schema_version": "1.0",
+  "id": "ch01_school_of_arms",
+  "kind": "story",
+  "title": { "key": "m.ch01_school_of_arms.title", "en": "The School of Arms", "hi": "शस्त्र-विद्यालय" },
+  "summary": {
+    "key": "m.ch01_school_of_arms.summary",
+    "en": "Carry the bows, hide a target, earn a horse."
+  },
+  "chapter": 1,
+  "kingdom": "kuru",
+  "tags": ["tutorial", "bow", "stealth_intro", "hastinapura"],
+
+  "giver": {
+    "npc": "npc_o_armoury_master",
+    "office": "acharya",
+    "location": "loc_school_armoury",
+    "blip": { "icon": "story", "letter": "A", "color": "gold" }
+  },
+
+  "availability": {
+    "requires": [ { "type": "flag", "flag": "prologue.done", "equals": true } ],
+    "hours": { "from": 5, "to": 11 },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+
+  "trigger": { "type": "enter_blip", "location": "loc_school_armoury", "radius_m": 3, "ask_to_start": true },
+
+  "player": {
+    "start_as": "hero",
+    "outfit": "porter",
+    "loadout": [],
+    "keep_loadout_after": true
+  },
+
+  "kings_men": { "allowed": true, "max_level": 1, "clear_on_start": true },
+
+  "retry": { "from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission" },
+  "fail_tips": {
+    "hurt_school": { "key": "m.ch01_school_of_arms.tip.hurt_school", "en": "Keep your hands down in the school.", "hi": "विद्यालय में हाथ न उठाएँ।" },
+    "left_school": { "key": "m.ch01_school_of_arms.tip.left_school", "en": "Stay inside the school.", "hi": "विद्यालय के भीतर रहें।" },
+    "died": { "key": "m.ch01_school_of_arms.tip.died", "en": "Block first, then strike.", "hi": "पहले रोकें, फिर वार करें।" },
+    "dropped_bows": { "key": "m.ch01_school_of_arms.tip.dropped_bows", "en": "Walk with the bows. Do not drop them.", "hi": "धनुष लेकर चलें। गिराएँ नहीं।" },
+    "seen": { "key": "m.ch01_school_of_arms.tip.seen", "en": "Wait until the princes look away.", "hi": "राजकुमारों के मुड़ने तक रुकें।" },
+    "out_of_arrows": { "key": "m.ch01_school_of_arms.tip.out_of_arrows", "en": "Aim at the centre. Draw fully.", "hi": "बीच में निशाना लें। पूरा खींचें।" }
+  },
+
+  "replay": { "allowed": true},
+  "start_stage": "intro",
+
+  "stages": [
+    {
+      "id": "intro",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 6 },
+        { "do": "spawn_npc", "id": "drona", "npc": "npc_drona", "model": "guru", "location": "loc_school_range" },
+        { "do": "spawn_npc", "id": "kripa", "npc": "npc_kripa", "model": "guru", "location": "loc_school_range" },
+        { "do": "spawn_npc", "id": "arjuna", "npc": "npc_arjuna", "model": "prince", "location": "loc_school_range" },
+        { "do": "spawn_npc", "id": "yudhishthira", "npc": "npc_yudhishthira", "model": "prince", "location": "loc_school_range" },
+        { "do": "spawn_npc", "id": "duryodhana", "npc": "npc_duryodhana", "model": "prince", "location": "loc_school_range" },
+        { "do": "spawn_npc", "id": "bhima", "npc": "npc_bhima", "model": "prince", "location": "loc_school_range" },
+        { "do": "set_npc_task", "id": "princes", "task": "train_archery" },
+        { "do": "play_cutscene", "conversation": "c_intro" }
+      ],
+      "objectives": [
+        { "id": "watch_intro", "type": "watch_cutscene", "hud": { "key": "m.ch01.o.watch_intro", "en": "Listen to the armoury master" }, "target": "c_intro", "show_blip": false }
+      ],
+      "next": "carry_bows"
+    },
+    {
+      "id": "carry_bows",
+      "on_enter": [
+        { "do": "give_item", "item": "item_bow_bundle" },
+        { "do": "show_hint", "text": { "key": "hint.carry", "en": "Walk while carrying" } },
+        { "do": "play_dialogue", "conversation": "c_walk_talk" }
+      ],
+      "objectives": [
+        {
+          "id": "deliver_bows", "type": "deliver",
+          "hud": { "key": "m.ch01.o.deliver_bows", "en": "Take the bows to the range" },
+          "target": "item_bow_bundle", "location": "loc_school_range", "radius_m": 7
+        }
+      ],
+      "fail": [
+        {
+          "id": "dropped_bows",
+          "when": { "type": "not", "of": [ { "type": "has_item", "item": "item_bow_bundle" } ] },
+          "reason": { "key": "m.ch01.f.dropped", "en": "You lost the bows." }
+        }
+      ],
+      "on_exit": [ { "do": "take_item", "item": "item_bow_bundle" } ],
+      "next": "set_target"
+    },
+    {
+      "id": "set_target",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "give_item", "item": "item_wooden_bird" },
+        { "do": "play_dialogue", "conversation": "c_secret_order" },
+        { "do": "set_npc_task", "id": "princes", "task": "train_archery" }
+      ],
+      "objectives": [
+        {
+          "id": "place_bird", "type": "reach_unseen",
+          "hud": { "key": "m.ch01.o.place_bird", "en": "Put the bird up. Stay unseen." },
+          "target": "item_wooden_bird", "location": "loc_school_tree_target", "radius_m": 2,
+          "params": { "watchers": ["arjuna", "yudhishthira", "duryodhana", "bhima"], "cover": ["hedge", "cart", "tree"], "detect_meter_s": 1.5 }
+        }
+      ],
+      "fail": [
+        {
+          "id": "seen",
+          "when": { "type": "flag", "flag": "ch01.seen_placing", "equals": true },
+          "reason": { "key": "m.ch01.f.seen", "en": "The princes saw you." }
+        }
+      ],
+      "on_exit": [
+        { "do": "take_item", "item": "item_wooden_bird" },
+        { "do": "spawn_prop", "id": "bird_target", "model": "wooden_bird", "location": "loc_school_tree_target" }
+      ],
+      "next": "the_test"
+    },
+    {
+      "id": "the_test",
+      "on_enter": [ { "do": "play_cutscene", "conversation": "c_the_test" } ],
+      "objectives": [
+        { "id": "watch_test", "type": "watch_cutscene", "hud": { "key": "m.ch01.o.watch_test", "en": "Watch the test" }, "target": "c_the_test", "show_blip": false }
+      ],
+      "next": "practice"
+    },
+    {
+      "id": "practice",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "give_item", "item": "item_practice_bow" },
+        { "do": "give_item", "item": "item_reed_arrows_5" },
+        { "do": "play_dialogue", "conversation": "c_kripa_lesson" }
+      ],
+      "objectives": [
+        {
+          "id": "shoot_straw", "type": "hit_targets",
+          "hud": { "key": "m.ch01.o.shoot", "en": "Hit the straw targets (3 of 5)" },
+          "target": "straw_targets", "count": 3, "minigame": "archery",
+          "params": { "arrows": 5, "distance_m": 15, "wind": 0.1, "count_hits_in": "hits" }
+        }
+      ],
+      "fail": [
+        {
+          "id": "out_of_arrows",
+          "when": {
+            "type": "all",
+            "of": [
+              { "type": "not", "of": [ { "type": "has_item", "item": "item_reed_arrows_5" } ] },
+              { "type": "not", "of": [ { "type": "objective_done", "objective": "shoot_straw" } ] }
+            ]
+          },
+          "reason": { "key": "m.ch01.f.arrows", "en": "Out of arrows." }
+        }
+      ],
+      "next": "report"
+    },
+    {
+      "id": "report",
+      "on_enter": [
+        { "do": "spawn_npc", "id": "gossip", "npc": "npc_x_kaurava_retainer", "model": "guard", "location": "loc_school_range" },
+        { "do": "set_blip", "id": "npc_o_armoury_master" }
+      ],
+      "objectives": [
+        {
+          "id": "talk_master", "type": "talk_to",
+          "hud": { "key": "m.ch01.o.report", "en": "Talk to the armoury master" },
+          "target": "npc_o_armoury_master", "location": "loc_school_range", "radius_m": 3
+        },
+        {
+          "id": "answer_retainer", "type": "choose",
+          "hud": { "key": "m.ch01.o.retainer", "en": "A servant asks what Drona said" },
+          "target": "c_retainer"
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+
+  "global_fail": [
+    {
+      "id": "hurt_school",
+      "when": {
+        "type": "any",
+        "of": [
+          { "type": "npc_hurt_by_player", "npc": "npc_drona" },
+          { "type": "npc_hurt_by_player", "npc": "npc_kripa" },
+          { "type": "npc_hurt_by_player", "npc": "npc_arjuna" },
+          { "type": "npc_hurt_by_player", "npc": "npc_yudhishthira" },
+          { "type": "npc_hurt_by_player", "npc": "npc_duryodhana" },
+          { "type": "npc_hurt_by_player", "npc": "npc_bhima" }
+        ]
+      },
+      "reason": { "key": "m.f.hurt_teacher", "en": "You attacked the school." }
+    },
+    {
+      "id": "left_school",
+      "when": { "type": "distance_greater", "location": "loc_hastinapura_school", "meters": 200 },
+      "reason": { "key": "m.f.left_school", "en": "You left the school." },
+      "warn_first": { "key": "m.w.go_back_school", "en": "Go back to the school" },
+      "warn_seconds": 10
+    },
+    {
+      "id": "died",
+      "when": { "type": "player_dead" },
+      "reason": { "key": "m.f.dead", "en": "You died." }
+    }
+  ],
+
+  "dialogue": [
+    {
+      "id": "c_intro",
+      "kind": "cutscene",
+      "lines": [
+        { "speaker": "npc_o_armoury_master", "mood": "stern", "text": { "key": "d.ch01.intro.1", "en": "You are the new boy? Good. Take the bows to the range." } },
+        { "speaker": "hero", "mood": "calm", "text": { "key": "d.ch01.intro.3", "en": "Yes, master." } },
+        { "speaker": "npc_o_armoury_master", "mood": "neutral", "text": { "key": "d.ch01.intro.4", "en": "Walk with me. Keep your eyes down near the princes." } }
+      ]
+    },
+    {
+      "id": "c_walk_talk",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 12,
+      "lines": [
+        { "speaker": "npc_o_armoury_master", "text": { "key": "d.ch01.walk.1", "en": "Drona came here poor. Now Bhishma himself pays him." } },
+        { "speaker": "npc_o_armoury_master", "text": { "key": "d.ch01.walk.2", "en": "The tall quiet one is Arjuna. Drona loves him most." } },
+        { "speaker": "npc_o_armoury_master", "text": { "key": "d.ch01.walk.3", "en": "The big one is Bhima. If he wants food, feed him." } }
+      ]
+    },
+    {
+      "id": "c_secret_order",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "lines": [
+        { "speaker": "npc_drona", "mood": "calm", "text": { "key": "d.ch01.secret.1", "en": "Boy. Put this wooden bird on that high branch." } },
+        { "speaker": "npc_drona", "mood": "stern", "text": { "key": "d.ch01.secret.2", "en": "The princes must not see. A known test is no test." } }
+      ]
+    },
+    {
+      "id": "c_the_test",
+      "kind": "cutscene",
+      "lines": [
+        { "speaker": "npc_drona", "mood": "stern", "text": { "key": "d.ch01.test.1", "en": "Aim at the bird. Wait for my word. Yudhishthira, what do you see?" } },
+        { "speaker": "npc_yudhishthira", "mood": "calm", "text": { "key": "d.ch01.test.2", "en": "The tree, teacher. You, my brothers, and the bird." } },
+        { "speaker": "npc_drona", "mood": "stern", "text": { "key": "d.ch01.test.3", "en": "Stand aside. You will not hit it." } },
+        { "speaker": "narrator", "text": { "key": "d.ch01.test.4", "en": "The others answer the same. Each is sent away." } },
+        { "speaker": "npc_drona", "mood": "calm", "text": { "key": "d.ch01.test.5", "en": "Arjuna. What do you see?" } },
+        { "speaker": "npc_arjuna", "mood": "calm", "text": { "key": "d.ch01.test.6", "en": "Only the bird. Not the tree, not you." } },
+        { "speaker": "npc_drona", "mood": "calm", "text": { "key": "d.ch01.test.7", "en": "Tell me about the bird." } },
+        { "speaker": "npc_arjuna", "mood": "calm", "text": { "key": "d.ch01.test.8", "en": "I see only its head." } },
+        { "speaker": "npc_drona", "mood": "proud", "text": { "key": "d.ch01.test.9", "en": "Shoot." } },
+        { "speaker": "narrator", "text": { "key": "d.ch01.test.10", "en": "The bird's head falls. Drona embraces his pupil." } }
+      ]
+    },
+    {
+      "id": "c_kripa_lesson",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        { "speaker": "npc_kripa", "mood": "amused", "text": { "key": "d.ch01.kripa.1", "en": "You kept the secret well. Five arrows are yours." } },
+        { "speaker": "npc_kripa", "mood": "calm", "text": { "key": "d.ch01.kripa.2", "en": "Feet apart. Draw to the ear. Breathe out, let go." } }
+      ]
+    },
+    {
+      "id": "c_retainer",
+      "kind": "choice",
+      "lines": [
+        { "speaker": "npc_x_kaurava_retainer", "mood": "neutral", "text": { "key": "d.ch01.ret.1", "en": "What does Drona tell Arjuna? Tell me, and earn a nishka." } }
+      ],
+      "choices": [
+        {
+          "id": "refuse",
+          "text": { "key": "d.ch01.ret.refuse", "en": "I carry bows, not words." },
+          "effects": [
+            { "do": "add_dharma", "amount": 5 },
+            { "do": "set_flag", "flag": "ch01.refused_gossip", "value": true }
+          ],
+          "then": "c_retainer_refused"
+        },
+        {
+          "id": "sell",
+          "text": { "key": "d.ch01.ret.sell", "en": "Show me the gold first." },
+          "effects": [
+            { "do": "add_nishka", "amount": 1 },
+            { "do": "add_dharma", "amount": -5 },
+            { "do": "add_standing", "org": "kuru", "amount": 1 },
+            { "do": "add_standing", "org": "pandava", "amount": -1 },
+            { "do": "set_flag", "flag": "ch01.sold_gossip", "value": true }
+          ],
+          "then": "c_retainer_sold"
+        }
+      ]
+    },
+    {
+      "id": "c_retainer_refused",
+      "kind": "scripted",
+      "lines": [ { "speaker": "npc_x_kaurava_retainer", "mood": "angry", "text": { "key": "d.ch01.ret.r1", "en": "Then carry your bows. We will remember your face." } } ]
+    },
+    {
+      "id": "c_retainer_sold",
+      "kind": "scripted",
+      "lines": [ { "speaker": "npc_x_kaurava_retainer", "mood": "amused", "text": { "key": "d.ch01.ret.s1", "en": "Good. More gold for more stories." } } ]
+    }
+  ],
+
+  "medals": [
+    {
+      "id": "five_hits",
+      "text": { "key": "m.ch01.medal.hits", "en": "Hit with all five arrows" },
+      "check": { "type": "counter_at_least", "counter": "hits", "value": 5 }
+    },
+    {
+      "id": "unseen",
+      "text": { "key": "m.ch01.medal.unseen", "en": "Place the bird unseen" },
+      "check": { "type": "not", "of": [ { "type": "flag", "flag": "ch01.half_seen", "equals": true } ] }
+    }
+  ],
+
+  "rewards": {
+    "nishka": 1,
+    "xp": 120,
+    "skill_xp": { "dhanus": 60, "gudha": 25, "bala": 10 },
+    "standing": { "city": 1 },
+    "items": ["item_practice_bow"],
+    "unlocks": [
+      "mission:ch01_ekalavya",
+      "mission:side_courier_palace",
+      "job:gopa",
+      "job:navika",
+      "activity:archery_range_school",
+      "area:hastinapura"
+    ],
+    "flags": { "ch01.school_of_arms": "passed", "ch01_school_of_arms.done": true, "ch01.horse_lent": true }
+  },
+
+  "outcomes": [
+    {
+      "id": "honest_boy",
+      "when": { "type": "flag", "flag": "ch01.refused_gossip", "equals": true },
+      "rewards": { "standing": { "pandava": 1 } },
+      "actions": [ { "do": "set_flag", "flag": "npc.kaurava_retainer.hostile", "value": true } ]
+    },
+    {
+      "id": "open_ears",
+      "when": { "type": "flag", "flag": "ch01.sold_gossip", "equals": true },
+      "actions": [ { "do": "unlock_mission", "mission": "side_duryodhana_ears" } ]
+    }
+  ],
+
+  "cleanup": { "despawn_mission_entities": true, "keep": ["bird_target"] },
+
+  "sources": [
+    { "kind": "fact", "note": "Drona tests the princes with an artificial bird placed on a tree without their knowledge. Arjuna says he sees only the bird, then only its head; Drona says shoot, the head falls, Drona embraces him. Adi Parva (Ganguli section 133; 123 in some editions). Dialogue here is our paraphrase, not a quote.", "url": "https://vyasa-alpha.vercel.app/substory/ss_adi_123_test_of_aim_with_bird_target" },
+    { "kind": "fact", "note": "Popular retellings make it the bird's eye; the older text has the head. We follow the older text.", "url": "https://storymuseum.org.uk/1001-stories/arjun-and-the-birds-eye-test" },
+    { "kind": "fact", "note": "Iron arrowheads are known at Hastinapura, Atranjikhera and Jakhera; iron is new and costly (docs/research/society.txt)." },
+    { "kind": "guess", "note": "Practice arrows of reed without iron heads for a servant boy." },
+    { "kind": "design", "note": "The armoury master, the retainer, the gossip choice, all timings, pay and rewards are our own invention. The player is never one of the heroes." },
+    { "kind": "design", "note": "Free roam by minute 8 (docs/design/18-gta-research.md OB3, OB5): one walk with the master at the hero's side, no chores after the test; at the pass the master lends his old mare (flag ch01.horse_lent; preview/src/game/opening.js brings the horse) and the town opens." }
+  ]
+}

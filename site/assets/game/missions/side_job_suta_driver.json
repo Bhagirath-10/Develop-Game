@@ -1,0 +1,677 @@
+{
+  "schema_version": "1.0",
+  "id": "side_job_suta_driver",
+  "kind": "job",
+  "title": {
+    "key": "m.side_job_suta_driver.title",
+    "en": "Suta: The Minister's Dawn Bath",
+    "hi": "सूत: मंत्री का प्रातः स्नान"
+  },
+  "summary": {
+    "key": "m.side_job_suta_driver.summary",
+    "en": "Drive an old minister of the court to the river steps for his dawn bath and back to the palace before the court sits. He hates being shaken, and Ashu is on the road looking for a race.",
+    "hi": "सभा के एक बूढ़े मंत्री को प्रातः स्नान के लिए घाट तक ले जाओ और सभा बैठने से पहले महल वापस लाओ। उन्हें झटके से नफ़रत है, और आशु सड़क पर दौड़ ढूँढ रहा है।"
+  },
+  "kingdom": "kuru",
+  "tags": [
+    "job",
+    "suta",
+    "driving",
+    "chariot",
+    "repeatable",
+    "hastinapura"
+  ],
+  "giver": {
+    "npc": "npc_s_ashvapala",
+    "office": "suta",
+    "location": "loc_royal_stables",
+    "blip": {
+      "icon": "job",
+      "letter": "S",
+      "color": "white"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "chapter_at_least",
+        "value": 2
+      },
+      {
+        "type": "not",
+        "of": [
+          {
+            "type": "chapter_at_least",
+            "value": 13
+          }
+        ]
+      }
+    ],
+    "hours": {
+      "from": 4,
+      "to": 6
+    },
+    "repeatable": true,
+    "cooldown_hours": 24,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "talk_to_npc",
+    "npc": "npc_s_ashvapala",
+    "location": "loc_royal_stables",
+    "radius_m": 3,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_bhanu",
+    "outfit": "own",
+    "loadout": [
+      "item_drivers_goad"
+    ],
+    "keep_loadout_after": false
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 1
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 0,
+    "on_death": "wake_at_healer"
+  },
+  "replay": { "allowed": true},
+  "start_stage": "yoke",
+  "stages": [
+    {
+      "id": "yoke",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "groom",
+          "npc": "npc_s_ashvapala",
+          "model": "groom",
+          "location": "loc_royal_stables"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_minister_chariot",
+          "model": "chariot_two_horse_fine",
+          "location": "loc_royal_stables"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_brief"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "harness",
+          "type": "minigame",
+          "hud": {
+            "key": "m.side_job_suta_driver.o.harness",
+            "en": "Yoke the two bays to the minister's chariot. Check the linchpins.",
+            "hi": "मंत्री के रथ में दोनों कुम्मैत घोड़े जोतो। कीलें जाँचो।"
+          },
+          "target": "obj_minister_chariot",
+          "minigame": "wheel_fitting",
+          "params": {
+            "variant": "yoke_and_pins",
+            "pin_check_flag": "job.suta.pins_checked"
+          }
+        },
+        {
+          "id": "to_gate",
+          "type": "drive_chariot",
+          "hud": {
+            "key": "m.side_job_suta_driver.o.to_gate",
+            "en": "Drive to the minister's house by the palace.",
+            "hi": "महल के पास मंत्री के घर तक रथ ले चलो।"
+          },
+          "location": "loc_minister_house",
+          "radius_m": 10,
+          "params": {
+            "vehicle": "obj_minister_chariot"
+          }
+        }
+      ],
+      "next": "to_river"
+    },
+    {
+      "id": "to_river",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "minister",
+          "npc": "npc_s_minister",
+          "model": "minister_old",
+          "location": "loc_minister_house"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_ride"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "drive",
+          "type": "drive_chariot",
+          "hud": {
+            "key": "m.side_job_suta_driver.o.drive",
+            "en": "Take the minister to the river steps. Smoothly.",
+            "hi": "मंत्री को घाट तक ले चलो। आराम से।"
+          },
+          "location": "loc_hastina_steps",
+          "radius_m": 15,
+          "params": {
+            "vehicle": "obj_minister_chariot",
+            "passenger": "minister",
+            "jolt_counter": "jolts"
+          }
+        }
+      ],
+      "next": "bath"
+    },
+    {
+      "id": "bath",
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "minister",
+          "task": "pray_at_fire"
+        },
+        {
+          "do": "give_item",
+          "item": "item_horse_brush"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "water",
+          "type": "collect",
+          "hud": {
+            "key": "m.side_job_suta_driver.o.water",
+            "en": "While he bathes, water the horses and rub them down.",
+            "hi": "जब वे स्नान करें, घोड़ों को पानी पिलाओ और मलो।"
+          },
+          "target": "obj_minister_chariot",
+          "count": 1,
+          "params": {
+            "action": "water_and_brush",
+            "item": "item_horse_brush"
+          }
+        },
+        {
+          "id": "wait",
+          "type": "wait",
+          "hud": {
+            "key": "m.side_job_suta_driver.o.wait",
+            "en": "Wait for the minister.",
+            "hi": "मंत्री की प्रतीक्षा करो।"
+          },
+          "time_limit_s": 40,
+          "show_blip": false
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "take_item",
+          "item": "item_horse_brush"
+        }
+      ],
+      "next": "ashu"
+    },
+    {
+      "id": "ashu",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "ashu",
+          "npc": "npc_o_ashu",
+          "model": "suta",
+          "location": "loc_hastina_steps"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_ashu_chariot",
+          "model": "chariot_two_horse_plain",
+          "location": "loc_hastina_steps"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_ashu"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "answer",
+          "type": "choose",
+          "hud": {
+            "key": "m.side_job_suta_driver.o.answer",
+            "en": "Ashu pulls up beside you.",
+            "hi": "आशु तुम्हारे बगल में रथ रोकता है।"
+          },
+          "params": {
+            "conversation": "c_ashu"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "job.suta.raced",
+            "equals": true
+          },
+          "goto": "race_back"
+        },
+        {
+          "goto": "drive_back"
+        }
+      ]
+    },
+    {
+      "id": "race_back",
+      "checkpoint": true,
+      "objectives": [
+        {
+          "id": "race",
+          "type": "race",
+          "hud": {
+            "key": "m.side_job_suta_driver.o.race",
+            "en": "Race Ashu to the palace gate, with the minister holding on behind you.",
+            "hi": "मंत्री को पीछे बिठाए आशु से राजद्वार तक दौड़ लगाओ।"
+          },
+          "target": "npc_o_ashu",
+          "location": "loc_hastinapura_palace_gate",
+          "radius_m": 10,
+          "params": {
+            "vehicle": "obj_minister_chariot",
+            "rivals": [
+              "npc_o_ashu"
+            ],
+            "place_flag": "job.suta.place",
+            "jolt_counter": "jolts"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_arrive"
+        }
+      ],
+      "next": "pass"
+    },
+    {
+      "id": "drive_back",
+      "checkpoint": true,
+      "objectives": [
+        {
+          "id": "back",
+          "type": "drive_chariot",
+          "hud": {
+            "key": "m.side_job_suta_driver.o.back",
+            "en": "Bring the minister to the palace gate before the court sits.",
+            "hi": "सभा बैठने से पहले मंत्री को राजद्वार तक पहुँचाओ।"
+          },
+          "location": "loc_hastinapura_palace_gate",
+          "radius_m": 10,
+          "params": {
+            "vehicle": "obj_minister_chariot",
+            "passenger": "minister",
+            "jolt_counter": "jolts"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_arrive"
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "wrecked",
+      "when": {
+        "type": "entity_destroyed",
+        "entity": "obj_minister_chariot"
+      },
+      "reason": {
+        "key": "m.side_job_suta_driver.f.wrecked",
+        "en": "The minister's chariot is wrecked.",
+        "hi": "मंत्री का रथ टूट गया।"
+      }
+    },
+    {
+      "id": "hurt_minister",
+      "when": {
+        "type": "npc_hurt_by_player",
+        "npc": "npc_s_minister"
+      },
+      "reason": {
+        "key": "m.side_job_suta_driver.f.hurt_minister",
+        "en": "The minister is hurt.",
+        "hi": "मंत्री घायल हैं।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_brief",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_s_ashvapala",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_job_suta_driver.c_brief.1",
+            "en": "The old minister again. Bath at dawn, court at the second hour, and he has bones like dry reeds.",
+            "hi": "फिर वही बूढ़े मंत्री। भोर में स्नान, दूसरे पहर में सभा, और उनकी हड्डियाँ सूखे सरकंडों जैसी।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_job_suta_driver.c_brief.2",
+            "en": "Then I will drive like I am carrying eggs.",
+            "hi": "तब मैं ऐसे हाँकूँगा जैसे अंडे ले जा रहा हूँ।"
+          }
+        },
+        {
+          "speaker": "npc_s_ashvapala",
+          "mood": "stern",
+          "text": {
+            "key": "d.side_job_suta_driver.c_brief.3",
+            "en": "Eggs do not complain to the master of the horse. Check the pins. Last month a wheel came off under a lord.",
+            "hi": "अंडे अश्वशाला के स्वामी से शिकायत नहीं करते। कीलें जाँचो। पिछले महीने एक सरदार के नीचे पहिया निकल गया।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_job_suta_driver.c_brief.4",
+            "en": "Whose chariot was that?",
+            "hi": "वह किसका रथ था?"
+          }
+        },
+        {
+          "speaker": "npc_s_ashvapala",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_job_suta_driver.c_brief.5",
+            "en": "A driver who thought the pins were the wheelwright's business. He drives a dung cart now.",
+            "hi": "एक सारथी का जो सोचता था कि कीलें पहिया बनाने वाले का काम हैं। अब वह गोबर की गाड़ी चलाता है।"
+          }
+        },
+        {
+          "speaker": "npc_s_ashvapala",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_job_suta_driver.c_brief.6",
+            "en": "And if Ashu is on the river road again, let him eat your dust some other morning.",
+            "hi": "और अगर आशु फिर नदी वाली सड़क पर हो, तो उसे किसी और सुबह अपनी धूल खिलाना।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_ride",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 4,
+      "lines": [
+        {
+          "speaker": "npc_s_minister",
+          "mood": "stern",
+          "text": {
+            "key": "d.side_job_suta_driver.c_ride.1",
+            "en": "You are Adhiratha's boy? Your father drove me for twenty years and spilled my water once.",
+            "hi": "तुम अधिरथ के घर के हो? तुम्हारे पिता ने बीस साल मेरा रथ हाँका और बस एक बार मेरा पानी छलका।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_job_suta_driver.c_ride.2",
+            "en": "I will try to keep his count, lord.",
+            "hi": "मैं उनकी गिनती बनाए रखने की कोशिश करूँगा, स्वामी।"
+          }
+        },
+        {
+          "speaker": "npc_s_minister",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_job_suta_driver.c_ride.3",
+            "en": "Mind the ruts by the potters' kilns. And do not talk; I am going over what I will say at court.",
+            "hi": "कुम्हारों के भट्ठों के पास वाले गड्ढों से बचना। और बात मत करना; मैं दोहरा रहा हूँ कि सभा में क्या कहूँगा।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_ashu",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_o_ashu",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_job_suta_driver.c_ashu.1",
+            "en": "Bhanu! Driving grandfathers to the bath now? Race me to the gate. A nishka says your bays are asleep.",
+            "hi": "भानु! अब दादाओं को नहलाने ले जाते हो? राजद्वार तक मुझसे दौड़ लगाओ। एक निष्क की शर्त, तुम्हारे घोड़े सो रहे हैं।"
+          }
+        },
+        {
+          "speaker": "npc_s_minister",
+          "mood": "stern",
+          "text": {
+            "key": "d.side_job_suta_driver.c_ashu.2",
+            "en": "If this chariot races, boy, I will tell the master of the horse it was drawn by mules.",
+            "hi": "अगर यह रथ दौड़ा, लड़के, तो मैं अश्वशाला के स्वामी से कहूँगा कि इसे खच्चर खींच रहे थे।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "decline",
+          "text": {
+            "key": "d.side_job_suta_driver.c_ashu.decline",
+            "en": "Another day, Ashu. I carry the court this morning.",
+            "hi": "किसी और दिन, आशु। आज सुबह मैं सभा को ले जा रहा हूँ।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "job.suta.declined",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "race",
+          "text": {
+            "key": "d.side_job_suta_driver.c_ashu.race",
+            "en": "Hold on, lord. This will be quick.",
+            "hi": "पकड़कर बैठिए, स्वामी। यह जल्दी होगा।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "job.suta.raced",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "wit",
+          "text": {
+            "key": "d.side_job_suta_driver.c_ashu.wit",
+            "en": "Race you? Ashu, your horses have been asleep since the display of arms.",
+            "hi": "तुमसे दौड़? आशु, तुम्हारे घोड़े तो शस्त्र-प्रदर्शन के बाद से सो रहे हैं।"
+          },
+          "requires": {
+            "type": "skill_at_least",
+            "skill": "vak",
+            "value": 20
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "job.suta.declined",
+              "value": true
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_arrive",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_s_minister",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_job_suta_driver.c_arrive.1",
+            "en": "The palace. And my bones are still in one bag.",
+            "hi": "महल। और मेरी हड्डियाँ अब भी एक थैले में हैं।"
+          }
+        },
+        {
+          "speaker": "npc_s_minister",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_job_suta_driver.c_arrive.2",
+            "en": "Tell Adhiratha his boy can drive. Do not tell him I said so too loudly.",
+            "hi": "अधिरथ से कहना उसका लड़का हाँक सकता है। यह मत कहना कि मैंने ज़ोर से कहा।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "eggs",
+      "text": {
+        "key": "m.side_job_suta_driver.medal.eggs",
+        "en": "Finish with no more than one jolt.",
+        "hi": "एक से ज़्यादा झटके के बिना काम पूरा करो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "jolts",
+            "value": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "pins",
+      "text": {
+        "key": "m.side_job_suta_driver.medal.pins",
+        "en": "Check the linchpins before you leave.",
+        "hi": "निकलने से पहले कीलें जाँचो।"
+      },
+      "check": {
+        "type": "flag",
+        "flag": "job.suta.pins_checked",
+        "equals": true
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 2,
+    "xp": 35,
+    "skill_xp": {
+      "ratha": 25,
+      "ashva": 10
+    }
+  },
+  "outcomes": [
+    {
+      "id": "won_race",
+      "when": {
+        "type": "all",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "job.suta.raced",
+            "equals": true
+          },
+          {
+            "type": "flag",
+            "flag": "job.suta.place",
+            "equals": 1
+          }
+        ]
+      },
+      "rewards": {
+        "nishka": 1,
+        "standing": {
+          "kuru": -1
+        },
+        "skill_xp": {
+          "ratha": 15
+        }
+      }
+    },
+    {
+      "id": "lost_race",
+      "when": {
+        "type": "flag",
+        "flag": "job.suta.raced",
+        "equals": true
+      },
+      "rewards": {
+        "standing": {
+          "kuru": -1
+        }
+      }
+    },
+    {
+      "id": "steady",
+      "rewards": {
+        "standing": {
+          "kuru": 1
+        },
+        "flags": {
+          "npc.old_minister.trusts_bhanu": true
+        }
+      }
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Sutas drive the chariots of kings and lords (Adhiratha, Sanjaya); the morning bath at the river steps is a daily rite (tirthas are bathing places)."
+    },
+    {
+      "kind": "design",
+      "note": "Job from doc 02 B5 (suta office, master of sutas); pay 2 nishka a run; unlock key job:suta_races is a separate racing job. The minister, the jolts and Ashu's challenge are our invention."
+    },
+    {
+      "kind": "design",
+      "note": "Places: loc_royal_stables = royal stables of Hastinapura; new loc_minister_house = a minister's house on the street south of poi raja_nivesana (Hastinapura); loc_hastina_steps = poi hastina_steps."
+    }
+  ]
+}

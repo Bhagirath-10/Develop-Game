@@ -1,0 +1,438 @@
+{
+  "schema_version": "1.0",
+  "id": "side_re_sura_brawl",
+  "kind": "random_event",
+  "title": {
+    "key": "m.side_re_sura_brawl.title",
+    "en": "Sura and Fists",
+    "hi": "सुरा और घूँसे"
+  },
+  "summary": {
+    "key": "m.side_re_sura_brawl.summary",
+    "en": "Two carters have drunk too much sura over a debt of three krishnala, and the sura house is about to lose its pots. Calm them, or join in.",
+    "hi": "दो गाड़ीवानों ने तीन कृष्णल के क़र्ज़ पर बहुत सुरा पी ली है, और सुरा-घर के घड़े टूटने वाले हैं। उन्हें शांत करो, या ख़ुद भी कूद पड़ो।"
+  },
+  "kingdom": "kuru",
+  "tags": [
+    "random_event",
+    "red",
+    "brawl",
+    "sura",
+    "night",
+    "hastinapura"
+  ],
+  "giver": {
+    "npc": "npc_x_sura_seller",
+    "location": "loc_hastinapura_sura_house",
+    "blip": {
+      "icon": "random",
+      "color": "red",
+      "short_range": true
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "chapter_at_least",
+        "value": 1
+      },
+      {
+        "type": "not",
+        "of": [
+          {
+            "type": "chapter_at_least",
+            "value": 14
+          }
+        ]
+      }
+    ],
+    "hours": {
+      "from": 16,
+      "to": 24
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "random_spawn",
+    "location": "loc_hastinapura_sura_house",
+    "radius_m": 70,
+    "spawn_chance": 0.25,
+    "ask_to_start": false
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 1
+  },
+  "retry": {
+    "from": "start",
+    "skip_after_fails": 0,
+    "on_death": "wake_at_healer"
+  },
+  "replay": {
+    "allowed": true
+  },
+  "start_stage": "shouting",
+  "stages": [
+    {
+      "id": "shouting",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "seller",
+          "npc": "npc_x_sura_seller",
+          "model": "townswoman",
+          "location": "loc_hastinapura_sura_house"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "brawlers_1",
+          "npc": "npc_x_drunk_carter",
+          "model": "drunk_carter",
+          "location": "loc_hastinapura_sura_house"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "brawlers_2",
+          "npc": "npc_x_drunk_porter",
+          "model": "drunk_carter",
+          "location": "loc_hastinapura_sura_house"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_shout"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "reach",
+          "type": "go_to",
+          "hud": {
+            "key": "m.side_re_sura_brawl.o.reach",
+            "en": "Go to the sura house.",
+            "hi": "सुरा-घर जाओ।"
+          },
+          "location": "loc_hastinapura_sura_house",
+          "radius_m": 8
+        },
+        {
+          "id": "step_in",
+          "type": "choose",
+          "hud": {
+            "key": "m.side_re_sura_brawl.o.step_in",
+            "en": "Two drunk carters are about to fight.",
+            "hi": "दो नशे में धुत गाड़ीवान लड़ने ही वाले हैं।"
+          },
+          "params": {
+            "conversation": "c_brawl"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "re.brawl.joined",
+            "equals": true
+          },
+          "goto": "fight"
+        },
+        {
+          "goto": "settle"
+        }
+      ]
+    },
+    {
+      "id": "fight",
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "brawlers_1",
+          "task": "fight_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "brawlers_2",
+          "task": "fight_player"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "brawl",
+          "type": "defeat",
+          "hud": {
+            "key": "m.side_re_sura_brawl.o.brawl",
+            "en": "Fists only. Put them both on the floor.",
+            "hi": "केवल घूँसे। दोनों को ज़मीन पर गिराओ।"
+          },
+          "target": "brawlers",
+          "count": 2,
+          "params": {
+            "nonlethal": true
+          }
+        }
+      ],
+      "next": "settle"
+    },
+    {
+      "id": "settle",
+      "objectives": [
+        {
+          "id": "seller",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.side_re_sura_brawl.o.seller",
+            "en": "Speak to the sura seller.",
+            "hi": "सुरा बेचने वाली से बात करो।"
+          },
+          "target": "npc_x_sura_seller",
+          "radius_m": 3
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_after"
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_innocent",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_sura_seller"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.side_re_sura_brawl.f.hurt_innocent",
+        "en": "You struck the woman whose house it is.",
+        "hi": "तुमने उसी स्त्री पर हाथ उठाया जिसका यह घर है।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_shout",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_x_drunk_carter",
+          "mood": "angry",
+          "text": {
+            "key": "d.side_re_sura_brawl.c_shout.1",
+            "en": "Three krishnala since the rains! Three! You drink my money in front of my face!",
+            "hi": "बरसात से तीन कृष्णल! तीन! मेरे ही सामने मेरा पैसा पी रहा है!"
+          }
+        },
+        {
+          "speaker": "npc_x_sura_seller",
+          "mood": "urgent",
+          "text": {
+            "key": "d.side_re_sura_brawl.c_shout.2",
+            "en": "Not inside! Not near the pots! Somebody stop them!",
+            "hi": "अंदर नहीं! घड़ों के पास नहीं! कोई इन्हें रोको!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_brawl",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_drunk_porter",
+          "mood": "angry",
+          "text": {
+            "key": "d.side_re_sura_brawl.c_brawl.1",
+            "en": "Stay out of it, boy, or you get the same.",
+            "hi": "बीच में मत आ, लड़के, नहीं तो तुझे भी यही मिलेगा।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "calm",
+          "text": {
+            "key": "d.side_re_sura_brawl.c_brawl.choice.calm",
+            "en": "(Step between them.) Three krishnala is not worth a split head. Sit down, both of you, and I will hear it.",
+            "hi": "(दोनों के बीच खड़े हो जाओ।) तीन कृष्णल के लिए सिर फोड़ना ठीक नहीं। दोनों बैठो, मैं सुनता हूँ।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 3
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 15
+            },
+            {
+              "do": "set_flag",
+              "flag": "re.brawl.calmed",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "pay",
+          "text": {
+            "key": "d.side_re_sura_brawl.c_brawl.choice.pay",
+            "en": "(Put three krishnala on the board.) There. The debt is paid. Drink to it and go home.",
+            "hi": "(तख़्ते पर तीन कृष्णल रख दो।) लो। क़र्ज़ चुक गया। इसके नाम पर पियो और घर जाओ।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 4
+            },
+            {
+              "do": "add_nishka",
+              "amount": -0.03
+            },
+            {
+              "do": "set_flag",
+              "flag": "re.brawl.calmed",
+              "value": true
+            },
+            {
+              "do": "set_flag",
+              "flag": "re.brawl.paid",
+              "value": true
+            }
+          ],
+          "requires": {
+            "type": "dharma_at_least",
+            "value": 21
+          }
+        },
+        {
+          "id": "join",
+          "text": {
+            "key": "d.side_re_sura_brawl.c_brawl.choice.join",
+            "en": "Good. I have wanted a fight all day.",
+            "hi": "अच्छा। मुझे दिन भर से लड़ाई चाहिए थी।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": -3
+            },
+            {
+              "do": "add_standing",
+              "org": "city",
+              "amount": -1
+            },
+            {
+              "do": "set_flag",
+              "flag": "re.brawl.joined",
+              "value": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_after",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_x_sura_seller",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_re_sura_brawl.c_after.1",
+            "en": "Not one pot broken. Come back when you are thirsty; the first cup is mine.",
+            "hi": "एक भी घड़ा नहीं टूटा। जब प्यास लगे तो लौट आना; पहला प्याला मेरी ओर से।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "no_blow",
+      "text": {
+        "key": "m.side_re_sura_brawl.medal.no_blow",
+        "en": "End it without a blow.",
+        "hi": "बिना एक भी घूँसे के इसे ख़त्म करो।"
+      },
+      "check": {
+        "type": "flag",
+        "flag": "re.brawl.calmed",
+        "equals": true
+      }
+    },
+    {
+      "id": "paid",
+      "text": {
+        "key": "m.side_re_sura_brawl.medal.paid",
+        "en": "Pay the debt yourself (Upright or better).",
+        "hi": "क़र्ज़ ख़ुद चुकाओ (सज्जन या उससे ऊपर)।"
+      },
+      "check": {
+        "type": "flag",
+        "flag": "re.brawl.paid",
+        "equals": true
+      }
+    }
+  ],
+  "rewards": {
+    "xp": 35,
+    "skill_xp": {
+      "malla": 10
+    }
+  },
+  "outcomes": [
+    {
+      "id": "calmed",
+      "when": {
+        "type": "flag",
+        "flag": "re.brawl.calmed",
+        "equals": true
+      },
+      "rewards": {
+        "standing": {
+          "city": 1
+        },
+        "flags": {
+          "side_re_sura_brawl.done": true
+        }
+      }
+    },
+    {
+      "id": "joined",
+      "rewards": {
+        "flags": {
+          "side_re_sura_brawl.done": true
+        }
+      }
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "design",
+      "note": "Random event from doc 02 B4.2 (\"Drunken brawl over sura\"): red marker; calm it (Defuse, Dharma up) or join it (Dharma down)."
+    },
+    {
+      "kind": "fact",
+      "note": "Sura, a grain liquor, and the houses that sell it are known to the epic and the Vedic texts (doc 02 B8 prices a cup at 3 krishnala)."
+    },
+    {
+      "kind": "design",
+      "note": "Places: loc_hastinapura_sura_house = the sura house of the market quarter."
+    }
+  ]
+}

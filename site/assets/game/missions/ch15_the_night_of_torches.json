@@ -1,0 +1,620 @@
+{
+  "schema_version": "1.0",
+  "id": "ch15_the_night_of_torches",
+  "kind": "story",
+  "title": {
+    "key": "m.ch15_the_night_of_torches.title",
+    "en": "The Night of Torches",
+    "hi": "मशालों की रात"
+  },
+  "summary": {
+    "key": "m.ch15_the_night_of_torches.summary",
+    "en": "The battle goes on in the dark. Light the torches, follow Karna, and get clear when the giant falls.",
+    "hi": "युद्ध अँधेरे में चलता रहता है। मशालें जलाओ, कर्ण के पीछे चलो, और दानव के गिरने से पहले हट जाओ।"
+  },
+  "chapter": 15,
+  "kingdom": "kuru",
+  "tags": [
+    "drona_parva",
+    "day_14",
+    "battle",
+    "night",
+    "chariot",
+    "bhanu",
+    "kaurava_side"
+  ],
+  "giver": { "npc": "npc_karna", "location": "loc_jayadratha_rear", "blip": { "icon": "story", "letter": "S", "color": "gold" } },
+  "availability": { "requires": [ { "type": "flag", "flag": "ch15_the_needles_eye.done", "equals": true } ], "repeatable": false, "max_kings_men": 0 },
+  "trigger": { "type": "enter_blip", "location": "loc_jayadratha_rear", "radius_m": 8, "ask_to_start": true },
+  "player": {
+    "start_as": "p_bhanu",
+    "outfit": "own",
+    "loadout": [
+      "item_drivers_goad",
+      "item_drivers_dagger",
+      "item_linchpin_kit",
+      "item_shield_hide"
+    ],
+    "keep_loadout_after": true
+  },
+  "replay": { "allowed": true},
+  "start_stage": "torches",
+  "stages": [
+    {
+      "id": "torches",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "karna",
+          "npc": "npc_karna",
+          "model": "karna",
+          "location": "loc_jayadratha_rear"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_reserve_chariot",
+          "model": "chariot_two_horse_light_anga",
+          "location": "loc_jayadratha_rear"
+        },
+        {
+          "do": "set_time",
+          "hour": 19
+        },
+        {
+          "do": "set_weather",
+          "value": "night_smoke"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_night"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_torch_pile",
+          "model": "torch_bundle_pile",
+          "location": "loc_field_kaurava_front"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "night_raiders",
+          "npc": "npc_a_rakshasa_clan",
+          "model": "forest_warriors_night_x16",
+          "location": "loc_field_middle",
+          "task": "fight_player"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "ghatotkacha",
+          "npc": "npc_ghatotkacha",
+          "model": "forest_giant_warrior",
+          "location": "loc_field_middle"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "light",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch15_the_night_of_torches.o.light",
+            "en": "Fix torches and oil on the reserve chariot (4 torches).",
+            "hi": "सुरक्षित रथ पर मशालें और तेल लगाओ (4 मशालें)।"
+          },
+          "target": "item_torch",
+          "count": 4
+        },
+        {
+          "id": "night_drive",
+          "type": "follow",
+          "hud": {
+            "key": "m.ch15_the_night_of_torches.o.night_drive",
+            "en": "Follow Karna into the night battle. Keep your torches alight.",
+            "hi": "रात्रि-युद्ध में कर्ण के पीछे चलो। अपनी मशालें जलाए रखो।"
+          },
+          "target": "npc_karna",
+          "location": "loc_field_middle",
+          "radius_m": 40,
+          "params": {
+            "keep_distance_m": [
+              20,
+              80
+            ],
+            "by_chariot": true,
+            "torches_lit_counter": "torches_out"
+          }
+        },
+        {
+          "id": "dark_attack",
+          "type": "survive",
+          "hud": {
+            "key": "m.ch15_the_night_of_torches.o.dark_attack",
+            "en": "Warriors come out of the dark at the torches. Stay alive and keep moving.",
+            "hi": "योद्धा अँधेरे से मशालों की ओर आते हैं। जीवित रहो और चलते रहो।"
+          },
+          "params": {
+            "seconds": 120
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "lost_karna",
+          "when": {
+            "type": "distance_greater",
+            "entity": "karna",
+            "meters": 250
+          },
+          "reason": {
+            "key": "m.ch15_the_night_of_torches.f.lost_karna",
+            "en": "You lost Karna in the dark.",
+            "hi": "तुमने अँधेरे में कर्ण को खो दिया।"
+          },
+          "warn_first": {
+            "key": "m.ch15_the_night_of_torches.f.lost_karna.warn",
+            "en": "Find Karna's torches!",
+            "hi": "कर्ण की मशालें ढूँढो!"
+          },
+          "warn_seconds": 25
+        }
+      ],
+      "next": "the_dart"
+    },
+    {
+      "id": "the_dart",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_ghatotkacha"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "duryodhana_night",
+          "npc": "npc_duryodhana",
+          "model": "warrior_prince",
+          "location": "loc_field_middle"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "crushed",
+          "npc": "npc_s_padati",
+          "model": "wounded_soldier_group_4",
+          "location": "loc_field_kaurava_front"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "watch_dart",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch15_the_night_of_torches.o.watch_dart",
+            "en": "Duryodhana begs Karna.",
+            "hi": "दुर्योधन कर्ण से विनती करते हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_ghatotkacha"
+          }
+        },
+        {
+          "id": "get_clear",
+          "type": "race",
+          "hud": {
+            "key": "m.ch15_the_night_of_torches.o.get_clear",
+            "en": "Get the chariot out from under the falling giant!",
+            "hi": "गिरते विशालकाय के नीचे से रथ निकालो!"
+          },
+          "location": "loc_field_kaurava_front",
+          "radius_m": 20,
+          "time_limit_s": 12,
+          "params": {
+            "checkpoints": 2,
+            "by_chariot": true
+          }
+        },
+        {
+          "id": "pull_men",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch15_the_night_of_torches.o.pull_men",
+            "en": "Optional: pull crushed men of the Kaurava foot onto the chariot and out (3).",
+            "hi": "वैकल्पिक: दबे हुए कौरव पैदल सैनिकों को रथ पर खींचकर बाहर निकालो (3)।"
+          },
+          "target": "npc_s_padati",
+          "count": 3,
+          "location": "loc_kaurava_camp",
+          "radius_m": 30,
+          "optional": true
+        }
+      ],
+      "next": "after"
+    },
+    {
+      "id": "after",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 2
+        },
+        {
+          "do": "set_weather",
+          "value": "clear_night"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_after"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "back",
+          "type": "drive_chariot",
+          "hud": {
+            "key": "m.ch15_the_night_of_torches.o.back",
+            "en": "Drive Karna back to his tent.",
+            "hi": "कर्ण को उनके तंबू तक वापस ले चलो।"
+          },
+          "location": "loc_karna_tent",
+          "radius_m": 15
+        },
+        {
+          "id": "words",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch15_the_night_of_torches.o.words",
+            "en": "Karna speaks.",
+            "hi": "कर्ण बोलते हैं।"
+          },
+          "params": {
+            "conversation": "c_after"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch15_the_night_of_torches.f.died",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
+  ],
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 2,
+    "on_death": "fail_mission"
+  },
+  "kings_men": {
+    "allowed": false,
+    "clear_on_start": true
+  },
+  "dialogue": [
+    {
+      "id": "c_night",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 60,
+      "lines": [
+        {
+          "speaker": "npc_karna",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch15_the_night_of_torches.c_night.1",
+            "en": "No conch for sunset tonight. The prince orders battle in the dark. Torches on every chariot!",
+            "hi": "आज रात सूर्यास्त का शंख नहीं। राजकुमार ने अँधेरे में युद्ध का आदेश दिया है। हर रथ पर मशालें!"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch15_the_night_of_torches.c_night.2",
+            "en": "Five torches on the reserve chariot and we are the brightest thing on the field.",
+            "hi": "सुरक्षित रथ पर पाँच मशालें और हम मैदान पर सबसे चमकीली चीज़ होंगे।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch15_the_night_of_torches.c_night.3",
+            "en": "Then they will see us coming. Good.",
+            "hi": "तो वे हमें आते देखेंगे। अच्छा है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_ghatotkacha",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_sanjaya",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch15_the_night_of_torches.c_ghatotkacha.1",
+            "en": "O king, in the night Bhima's son came out of the dark with the men of his forest. They are at home in the dark, as we are not.",
+            "hi": "हे राजन, रात में भीम का पुत्र अपने वन के लोगों के साथ अँधेरे से निकला। वे अँधेरे में घर जैसे हैं, हम नहीं।"
+          }
+        },
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch15_the_night_of_torches.c_ghatotkacha.2",
+            "en": "Karna! The army is running! Use the dart, the god's dart, use it now or there will be no army by dawn!",
+            "hi": "कर्ण! सेना भाग रही है! भाला चलाओ, देवता का भाला, अभी चलाओ वरना भोर तक कोई सेना नहीं बचेगी!"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch15_the_night_of_torches.c_ghatotkacha.3",
+            "en": "That dart kills one man, once. I kept it for Arjuna.",
+            "hi": "वह भाला एक ही व्यक्ति को एक ही बार मारता है। मैंने उसे अर्जुन के लिए रखा था।"
+          }
+        },
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch15_the_night_of_torches.c_ghatotkacha.4",
+            "en": "There will be no Arjuna to fight if there is no army left to fight beside you!",
+            "hi": "यदि तुम्हारे साथ लड़ने को सेना ही न बची तो अर्जुन से लड़ने को कुछ नहीं बचेगा!"
+          }
+        },
+        {
+          "speaker": "npc_sanjaya",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch15_the_night_of_torches.c_ghatotkacha.5",
+            "en": "Then Karna threw the dart Indra had given him, and it went into the dark and found Ghatotkacha. He fell, O king, and great as he was, he fell on your men.",
+            "hi": "तब कर्ण ने इंद्र का दिया भाला फेंका, और वह अँधेरे में गया और घटोत्कच को जा लगा। वह गिरा, हे राजन, और जितना विशाल था, आपके सैनिकों पर गिरा।"
+          }
+        },
+        {
+          "speaker": "npc_sanjaya",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch15_the_night_of_torches.c_ghatotkacha.6",
+            "en": "In the Pandava camp they wept for Bhima's son. Only Keshava was seen to be glad, and when they asked him why, he said: now Arjuna will live.",
+            "hi": "पांडव शिविर में भीम के पुत्र के लिए वे रोए। केवल केशव प्रसन्न दिखे, और जब पूछा गया क्यों, उन्होंने कहा: अब अर्जुन जीवित रहेंगे।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_after",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_karna",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch15_the_night_of_torches.c_after.1",
+            "en": "Bhanu. Is the dart gone? Look in the chariot. Look properly.",
+            "hi": "भानु। क्या भाला चला गया? रथ में देखो। ठीक से देखो।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch15_the_night_of_torches.c_after.2",
+            "en": "It is gone, my lord.",
+            "hi": "वह चला गया, स्वामी।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch15_the_night_of_torches.c_after.3",
+            "en": "Indra took my armour and my earrings for it. I gave my skin for one throw, and I spent it on a night.",
+            "hi": "इंद्र ने इसके लिए मेरा कवच और कुंडल लिए थे। मैंने एक प्रहार के लिए अपनी त्वचा दी, और उसे एक रात पर खर्च कर दिया।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "army",
+          "text": {
+            "key": "d.ch15_the_night_of_torches.c_after.choice.army",
+            "en": "You saved the army, my lord. Ten thousand men are alive tonight who would be dead.",
+            "hi": "आपने सेना बचाई, स्वामी। दस हज़ार लोग आज रात जीवित हैं जो मर गए होते।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch15.nt_words",
+              "value": "army"
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 10
+            }
+          ],
+          "then": "c_after_army"
+        },
+        {
+          "id": "arjuna",
+          "text": {
+            "key": "d.ch15_the_night_of_torches.c_after.choice.arjuna",
+            "en": "Then you will meet Arjuna with your bow alone. You were the best bow before any god gave you anything.",
+            "hi": "तो आप अर्जुन से केवल अपने धनुष से मिलेंगे। किसी देवता के कुछ देने से पहले भी आप सर्वश्रेष्ठ धनुर्धर थे।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch15.nt_words",
+              "value": "bow"
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 15
+            }
+          ],
+          "then": "c_after_bow"
+        },
+        {
+          "id": "silent",
+          "text": {
+            "key": "d.ch15_the_night_of_torches.c_after.choice.silent",
+            "en": "(Say nothing. Hand him water.)",
+            "hi": "(कुछ मत कहो। उन्हें जल दो।)"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch15.nt_words",
+              "value": "silent"
+            }
+          ],
+          "then": "c_after_silent"
+        }
+      ]
+    },
+    {
+      "id": "c_after_army",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch15_the_night_of_torches.c_after_army.1",
+            "en": "Yes. That is a driver's sum. Men alive tonight. Keep counting like that, Bhanu. Someone in this army should.",
+            "hi": "हाँ। यह सारथी का हिसाब है। आज रात जीवित लोग। ऐसे ही गिनते रहना, भानु। इस सेना में किसी को तो गिनना चाहिए।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_after_bow",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_karna",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch15_the_night_of_torches.c_after_bow.1",
+            "en": "(He laughs, for the first time in two days.) You sound like a bard. Remember it, then, and sing it when it is over, whichever way it goes.",
+            "hi": "(वे दो दिनों में पहली बार हँसते हैं।) तुम भाट जैसे बोलते हो। तो इसे याद रखना, और जब यह समाप्त हो तब गाना, चाहे जो हो।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_after_silent",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch15_the_night_of_torches.c_after_silent.1",
+            "en": "(He drinks. After a long time:) Thank you. Sleep, if anyone can sleep on this field.",
+            "hi": "(वे पीते हैं। बहुत देर बाद:) धन्यवाद। सो जाओ, यदि इस मैदान पर कोई सो सके।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "lit",
+      "text": {
+        "key": "m.ch15_the_night_of_torches.medal.lit",
+        "en": "Never let a torch go out in the night battle.",
+        "hi": "रात्रि-युद्ध में एक भी मशाल बुझने मत दो।"
+      },
+      "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "torches_out", "value": 1 } ] }
+    },
+    {
+      "id": "pulled",
+      "text": {
+        "key": "m.ch15_the_night_of_torches.medal.pulled",
+        "en": "Pull three crushed men out from under the fallen giant.",
+        "hi": "गिरे हुए विशालकाय के नीचे से तीन दबे लोगों को निकालो।"
+      },
+      "check": { "type": "objective_done", "objective": "pull_men" }
+    }
+  ],
+  "rewards": { "nishka": 7, "xp": 380, "skill_xp": { "ratha": 35, "vak": 10, "bala": 5 }, "standing": { "kuru": 2 } },
+  "outcomes": [
+    {
+      "id": "bow",
+      "when": {
+        "type": "flag",
+        "flag": "ch15.nt_words",
+        "equals": "bow"
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch15_the_night_of_torches.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.karna.trusts_bhanu",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.p_bhanu.will_sing_karna",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "plain",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch15_the_night_of_torches.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.karna.trusts_bhanu",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Day 14: Drona's cart-lotus-needle array (shakata, padma, suchi) with Jayadratha at the rear; Arjuna's horses tire and he makes water spring from the earth with an arrow while Krishna tends the horses; Satyaki and Bhurishravas: Arjuna cuts off Bhurishravas's arm and Satyaki beheads him while he sits in praya, condemned by both armies; Arjuna kills Jayadratha at sunset (in Ganguli, Krishna covers the sun, the Kauravas think it has set, Jayadratha shows himself); the battle goes on into the night by torchlight; Ghatotkacha routs the Kauravas, Duryodhana begs Karna to use the dart from Indra kept for Arjuna, Karna kills Ghatotkacha, who falls on the Kaurava army; Krishna rejoices because Arjuna is now safe. Drona Parva 74-183 (Ganguli, from memory, [CHECK] details).",
+      "url": "https://sacred-texts.com/hin/m07/m07146.htm"
+    },
+    {
+      "kind": "fact",
+      "note": "docs/research/story.txt line 52 (D14) and line 77 (fighting stops at sunset except the night of day 14). Karna got the dart from Indra in return for his armour and earrings (Vana Parva; ch11_the_armour_and_the_earrings)."
+    },
+    {
+      "kind": "design",
+      "note": "Bhanu, the reserve chariot, the lookout, the messages, the torches on the chariot and Karna's talk at night are our invention. Ghatotkacha and his people are shown as tall forest warriors, not monsters (doc 03 Part 8). The covering of the sun is told by Sanjaya with both readings, never shown as a spectacle."
+    },
+    {
+      "kind": "design",
+      "note": "Places: loc_karna_tent = Karna's tent in settlement kaurava_camp; loc_jayadratha_rear = the needle's eye at the rear of the Kaurava array on day 14, between poi samantapanchaka and settlement kaurava_camp; loc_field_middle = the middle of the field near poi kshetra_view; loc_field_kaurava_front = the Kaurava front line before kaurava_camp; loc_kaurava_camp = settlement kaurava_camp. All region kurukshetra."
+    }
+  ]
+}

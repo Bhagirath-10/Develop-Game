@@ -1,0 +1,364 @@
+{
+  "schema_version": "1.0",
+  "id": "side_re_stuck_wheel",
+  "kind": "random_event",
+  "title": {
+    "key": "m.side_re_stuck_wheel.title",
+    "en": "A Wheel in the Mud",
+    "hi": "कीचड़ में पहिया"
+  },
+  "summary": {
+    "key": "m.side_re_stuck_wheel.summary",
+    "en": "After the rain a young suta has sunk his chariot to the hub at the side of the arena road, and his master is waiting at the arena. Put your shoulder to the wheel.",
+    "hi": "बारिश के बाद एक युवा सूत का रथ रंगमंच मार्ग के किनारे धुरी तक कीचड़ में धँस गया है, और उसका स्वामी रंगमंच पर राह देख रहा है। पहिये पर कंधा लगाओ।"
+  },
+  "kingdom": "kuru",
+  "tags": [
+    "random_event",
+    "blue",
+    "chariot",
+    "road",
+    "hastinapura"
+  ],
+  "giver": {
+    "npc": "npc_x_young_suta",
+    "location": "loc_arena_road_stand",
+    "blip": {
+      "icon": "random",
+      "color": "blue",
+      "short_range": true
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "chapter_at_least",
+        "value": 1
+      },
+      {
+        "type": "not",
+        "of": [
+          {
+            "type": "chapter_at_least",
+            "value": 14
+          }
+        ]
+      }
+    ],
+    "hours": {
+      "from": 7,
+      "to": 17
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "random_spawn",
+    "location": "loc_arena_road_stand",
+    "radius_m": 70,
+    "spawn_chance": 0.25,
+    "ask_to_start": false
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 1
+  },
+  "retry": {
+    "from": "start",
+    "skip_after_fails": 0,
+    "on_death": "wake_at_healer"
+  },
+  "replay": {
+    "allowed": true
+  },
+  "start_stage": "stuck",
+  "stages": [
+    {
+      "id": "stuck",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "suta",
+          "npc": "npc_x_young_suta",
+          "model": "suta_young",
+          "location": "loc_arena_road_stand"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "chariot",
+          "model": "chariot_two_horse_stuck",
+          "location": "loc_arena_road_stand"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_call"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "hear_him",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.side_re_stuck_wheel.o.hear_him",
+            "en": "Go to the suta by his stuck chariot.",
+            "hi": "धँसे रथ के पास खड़े सूत के पास जाओ।"
+          },
+          "target": "npc_x_young_suta",
+          "radius_m": 3
+        }
+      ],
+      "next": "lift"
+    },
+    {
+      "id": "lift",
+      "objectives": [
+        {
+          "id": "heave",
+          "type": "minigame",
+          "hud": {
+            "key": "m.side_re_stuck_wheel.o.heave",
+            "en": "Lift the wheel out of the mud when he calls the horses on.",
+            "hi": "जब वह घोड़ों को हाँके, पहिये को कीचड़ से उठाओ।"
+          },
+          "target": "obj_chariot",
+          "minigame": "wheel_fitting",
+          "params": {
+            "variant": "lift_out",
+            "difficulty": 1,
+            "rounds": 1,
+            "lost_flag": "re.wheel.slipped"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_free"
+        }
+      ],
+      "next": "thanks"
+    },
+    {
+      "id": "thanks",
+      "objectives": [
+        {
+          "id": "answer",
+          "type": "choose",
+          "hud": {
+            "key": "m.side_re_stuck_wheel.o.answer",
+            "en": "He wants to pay you.",
+            "hi": "वह तुम्हें कुछ देना चाहता है।"
+          },
+          "params": {
+            "conversation": "c_thanks"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_innocent",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_young_suta"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.side_re_stuck_wheel.f.hurt_innocent",
+        "en": "You struck the man you came to help.",
+        "hi": "तुमने उसी पर हाथ उठाया जिसकी सहायता करने आए थे।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_call",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_x_young_suta",
+          "mood": "urgent",
+          "text": {
+            "key": "d.side_re_stuck_wheel.c_call.1",
+            "en": "You there! Put your back to it with me, or my master drives a cart to the arena today and has my hide for a whip.",
+            "hi": "अरे, तुम! मेरे साथ ज़ोर लगाओ, नहीं तो आज मेरा स्वामी रंगमंच तक बैलगाड़ी में जाएगा और मेरी खाल का चाबुक बनाएगा।"
+          }
+        },
+        {
+          "speaker": "npc_x_young_suta",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_re_stuck_wheel.c_call.2",
+            "en": "When I call the horses, lift. Not before. The left one bites.",
+            "hi": "जब मैं घोड़ों को हाँकूँ, तब उठाना। पहले नहीं। बायाँ वाला काटता है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_free",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_x_young_suta",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_re_stuck_wheel.c_free.1",
+            "en": "It moves! It moves! Ha, look at you, mud to the knees. So am I.",
+            "hi": "हिला! हिला! हा, अपने आप को देखो, घुटनों तक कीचड़। मैं भी।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_thanks",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_young_suta",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_re_stuck_wheel.c_thanks.1",
+            "en": "I have a few krishnala, and a story about the princes that the bards would pay for. Take one.",
+            "hi": "मेरे पास कुछ कृष्णल हैं, और राजकुमारों की एक कहानी जिसके लिए सूत गायक दाम देंगे। एक ले लो।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "coin",
+          "text": {
+            "key": "d.side_re_stuck_wheel.c_thanks.choice.coin",
+            "en": "I will take the krishnala.",
+            "hi": "कृष्णल ले लूँगा।"
+          },
+          "effects": [
+            {
+              "do": "add_nishka",
+              "amount": 0.1
+            }
+          ]
+        },
+        {
+          "id": "story",
+          "text": {
+            "key": "d.side_re_stuck_wheel.c_thanks.choice.story",
+            "en": "Tell me the story.",
+            "hi": "कहानी सुनाओ।"
+          },
+          "effects": [
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 10
+            },
+            {
+              "do": "set_flag",
+              "flag": "re.wheel.heard_story",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "nothing",
+          "text": {
+            "key": "d.side_re_stuck_wheel.c_thanks.choice.nothing",
+            "en": "Keep both. Drive on before he misses you.",
+            "hi": "दोनों रखो। चलो, इससे पहले कि वह तुम्हें ढूँढे।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 1
+            },
+            {
+              "do": "set_flag",
+              "flag": "re.wheel.no_pay",
+              "value": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "first_heave",
+      "text": {
+        "key": "m.side_re_stuck_wheel.medal.first_heave",
+        "en": "Lift it out at the first try.",
+        "hi": "पहली बार में ही उठा दो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "re.wheel.slipped",
+            "equals": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "no_pay",
+      "text": {
+        "key": "m.side_re_stuck_wheel.medal.no_pay",
+        "en": "Take nothing for it.",
+        "hi": "इसके लिए कुछ मत लो।"
+      },
+      "check": {
+        "type": "flag",
+        "flag": "re.wheel.no_pay",
+        "equals": true
+      }
+    }
+  ],
+  "rewards": {
+    "xp": 30,
+    "dharma": 2,
+    "skill_xp": {
+      "bala": 15,
+      "ratha": 5
+    },
+    "standing": {
+      "city": 1
+    }
+  },
+  "outcomes": [
+    {
+      "id": "done",
+      "rewards": {
+        "flags": {
+          "side_re_stuck_wheel.done": true
+        }
+      }
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "design",
+      "note": "Random event from doc 02 B4.2 (\"A chariot wheel stuck in mud\"): blue marker, help raises Dharma (+2, doc 02 B7 \"help a random event +1 to +5\")."
+    },
+    {
+      "kind": "fact",
+      "note": "Sutas are charioteers (doc 02 B4.3); the arena road of the display of arms is the chariot road of chapter 2."
+    },
+    {
+      "kind": "design",
+      "note": "Places: loc_arena_road_stand = the stand by the start line of the arena road."
+    }
+  ]
+}

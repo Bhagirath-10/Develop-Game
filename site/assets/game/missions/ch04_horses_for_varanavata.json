@@ -1,0 +1,835 @@
+{
+  "schema_version": "1.0",
+  "id": "ch04_horses_for_varanavata",
+  "kind": "story",
+  "title": {
+    "key": "m.ch04_horses_for_varanavata.title",
+    "en": "Horses for Varanavata",
+    "hi": "वारणावत के लिए घोड़े"
+  },
+  "summary": {
+    "key": "m.ch04_horses_for_varanavata.summary",
+    "en": "The sons of Pandu leave for Varanavata tomorrow, and Vidura's steward asks Karna's driver to look at their horses the way only a driver looks. Check the axles in the royal stables, bring green fodder from the pasture, and choose the pair that will draw Kunti's chariot.",
+    "hi": "पांडु के पुत्र कल वारणावत जा रहे हैं, और विदुर का कारिंदा कर्ण के सारथी से कहता है कि उनके घोड़े वैसे देखे जैसे केवल सारथी देखता है। राजकीय अस्तबल में धुरियाँ जाँचो, चरागाह से हरा चारा लाओ, और वह जोड़ी चुनो जो कुंती का रथ खींचेगी।"
+  },
+  "chapter": 4,
+  "kingdom": "kuru",
+  "tags": [
+    "horses",
+    "errand",
+    "varanavata",
+    "vidura",
+    "stables",
+    "bhanu"
+  ],
+  "giver": {
+    "npc": "npc_o_sumukha",
+    "location": "loc_vidura_house",
+    "blip": {
+      "icon": "story",
+      "letter": "V",
+      "color": "green"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch04_purochanas_mule_car.done",
+        "equals": true
+      }
+    ],
+    "hours": {
+      "from": 6,
+      "to": 12
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_vidura_house",
+    "radius_m": 4,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_bhanu",
+    "outfit": "own",
+    "loadout": [
+      "item_horse_brush"
+    ],
+    "keep_loadout_after": false
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 1,
+    "clear_on_start": true
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 2,
+    "on_death": "fail_mission"
+  },
+  "replay": {
+    "allowed": true
+  },
+  "start_stage": "brief",
+  "stages": [
+    {
+      "id": "brief",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 7
+        },
+        {
+          "do": "spawn_npc",
+          "id": "sumukha",
+          "npc": "npc_o_sumukha",
+          "model": "steward",
+          "location": "loc_vidura_house"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "watch_brief",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch04_horses_for_varanavata.o.watch_brief",
+            "en": "Hear Vidura's steward.",
+            "hi": "विदुर के कारिंदे की बात सुनो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_brief"
+          }
+        }
+      ],
+      "next": "stables"
+    },
+    {
+      "id": "stables",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "master",
+          "npc": "npc_x_stable_master",
+          "model": "groom",
+          "location": "loc_royal_stables"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_chariots",
+          "model": "chariot_two_horse_plain",
+          "location": "loc_royal_stables"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to_stables",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch04_horses_for_varanavata.o.to_stables",
+            "en": "Go to the royal stables.",
+            "hi": "राजकीय अस्तबल जाओ।"
+          },
+          "location": "loc_royal_stables",
+          "radius_m": 8
+        },
+        {
+          "id": "ask_master",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch04_horses_for_varanavata.o.ask_master",
+            "en": "Speak to the stable master.",
+            "hi": "अस्तबल के मुखिया से बात करो।"
+          },
+          "target": "npc_x_stable_master",
+          "location": "loc_royal_stables",
+          "radius_m": 3
+        },
+        {
+          "id": "check_axles",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch04_horses_for_varanavata.o.check_axles",
+            "en": "Check the axles and pins of the Pandava chariots.",
+            "hi": "पांडवों के रथों की धुरियाँ और कीलें जाँचो।"
+          },
+          "location": "loc_royal_stables",
+          "radius_m": 5,
+          "params": {
+            "seconds": 20,
+            "activity": "check_axles"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_axles"
+        }
+      ],
+      "next": "thief"
+    },
+    {
+      "id": "thief",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "pin_groom",
+          "npc": "npc_x_pin_groom",
+          "model": "groom",
+          "location": "loc_royal_stables"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "pin_groom",
+          "task": "flee"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_run"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "catch_groom",
+          "type": "follow",
+          "hud": {
+            "key": "m.ch04_horses_for_varanavata.o.catch_groom",
+            "en": "The groom drops his grease pot and runs for the market. Run him down before he loses you in the lanes.",
+            "hi": "साईस चिकनाई का बर्तन गिराकर बाज़ार की ओर भागता है। गलियों में खोने से पहले उसे पकड़ो।"
+          },
+          "target": "npc_x_pin_groom",
+          "location": "loc_market_lane",
+          "radius_m": 4,
+          "params": {
+            "catch": true,
+            "lose_distance_m": 120,
+            "lost_flag": "ch04.hv_groom_gone"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "gone",
+          "when": {
+            "type": "flag",
+            "flag": "ch04.hv_groom_gone",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch04_horses_for_varanavata.f.gone",
+            "en": "The groom vanished into the market with the princes' pins. Kunti's chariot will roll on soft copper.",
+            "hi": "साईस राजकुमारों के कीलों के साथ बाज़ार में ओझल हो गया। कुंती का रथ नरम ताँबे पर चलेगा।"
+          }
+        }
+      ],
+      "next": "judge"
+    },
+    {
+      "id": "judge",
+      "objectives": [
+        {
+          "id": "judge_groom",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch04_horses_for_varanavata.o.judge_groom",
+            "en": "He is on his knees in the dust, with the good pins in his waist cloth.",
+            "hi": "वह धूल में घुटनों के बल है, अच्छे कीले उसकी कमर की धोती में।"
+          },
+          "params": {
+            "conversation": "c_groom"
+          }
+        }
+      ],
+      "next": "fodder"
+    },
+    {
+      "id": "fodder",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_fodder",
+          "model": "fodder_bundles",
+          "location": "loc_kuru_pasture"
+        },
+        {
+          "do": "start_timer",
+          "timer": "dusk",
+          "seconds": 900
+        }
+      ],
+      "objectives": [
+        {
+          "id": "cut_fodder",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch04_horses_for_varanavata.o.cut_fodder",
+            "en": "Bring green fodder from the pasture by the old tank (3).",
+            "hi": "पुराने तालाब के पास वाले चरागाह से हरा चारा लाओ (3)।"
+          },
+          "target": "obj_fodder",
+          "count": 3,
+          "location": "loc_kuru_pasture",
+          "radius_m": 8
+        },
+        {
+          "id": "feed",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch04_horses_for_varanavata.o.feed",
+            "en": "Take the fodder to the stables.",
+            "hi": "चारा अस्तबल ले जाओ।"
+          },
+          "target": "obj_fodder",
+          "location": "loc_royal_stables",
+          "radius_m": 5
+        },
+        {
+          "id": "groom",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch04_horses_for_varanavata.o.groom",
+            "en": "Brush down the horses.",
+            "hi": "घोड़ों की मालिश करो।"
+          },
+          "optional": true,
+          "location": "loc_royal_stables",
+          "radius_m": 5,
+          "params": {
+            "seconds": 15,
+            "activity": "brush_horse"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "dusk"
+        }
+      ],
+      "next": "gate"
+    },
+    {
+      "id": "gate",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 17
+        },
+        {
+          "do": "spawn_npc",
+          "id": "yudhi",
+          "npc": "npc_yudhishthira",
+          "model": "prince",
+          "location": "loc_hastinapura_palace_gate"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to_gate",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch04_horses_for_varanavata.o.to_gate",
+            "en": "Bring the chariots round to the palace gate.",
+            "hi": "रथों को महल के द्वार तक ले आओ।"
+          },
+          "location": "loc_hastinapura_palace_gate",
+          "radius_m": 10
+        },
+        {
+          "id": "watch_yudhi",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch04_horses_for_varanavata.o.watch_yudhi",
+            "en": "Yudhishthira comes out.",
+            "hi": "युधिष्ठिर बाहर आते हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_yudhi"
+          }
+        },
+        {
+          "id": "pick_pair",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch04_horses_for_varanavata.o.pick_pair",
+            "en": "Choose the pair for Kunti's chariot.",
+            "hi": "कुंती के रथ के लिए जोड़ी चुनो।"
+          },
+          "params": {
+            "conversation": "c_pair"
+          }
+        },
+        {
+          "id": "watch_end",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch04_horses_for_varanavata.o.watch_end",
+            "en": "Yudhishthira's thanks.",
+            "hi": "युधिष्ठिर का धन्यवाद।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_end"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_friend",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_yudhishthira"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_o_sumukha"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_stable_master"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch04_horses_for_varanavata.f.hurt",
+        "en": "A suta does not strike the people he serves.",
+        "hi": "सूत उन पर वार नहीं करता जिनकी वह सेवा करता है।"
+      }
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.f.dead",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_brief",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_sumukha",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_horses_for_varanavata.c_brief.1",
+            "en": "You are Dyuman's son, the one who drives for Karna. My master Vidura asks a favour of the best driver in Hastinapura.",
+            "hi": "तुम द्युमान के बेटे हो, जो कर्ण का रथ चलाता है। मेरे स्वामी विदुर हस्तिनापुर के सबसे अच्छे सारथी से एक उपकार माँगते हैं।"
+          }
+        },
+        {
+          "speaker": "npc_o_sumukha",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch04_horses_for_varanavata.c_brief.2",
+            "en": "The sons of Pandu leave for Varanavata tomorrow. Look at their horses and their axles. Look the way a driver looks.",
+            "hi": "पांडु के पुत्र कल वारणावत जा रहे हैं। उनके घोड़े और उनकी धुरियाँ देख लो। वैसे देखो जैसे सारथी देखता है।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch04_horses_for_varanavata.c_brief.3",
+            "en": "And why does the wise Vidura not trust the royal stables?",
+            "hi": "और बुद्धिमान विदुर को राजकीय अस्तबल पर भरोसा क्यों नहीं?"
+          }
+        },
+        {
+          "speaker": "npc_o_sumukha",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch04_horses_for_varanavata.c_brief.4",
+            "en": "My master trusts everyone. That is why he asks twice.",
+            "hi": "मेरे स्वामी सब पर भरोसा करते हैं। इसीलिए दो बार पूछते हैं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_axles",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "lines": [
+        {
+          "speaker": "p_bhanu",
+          "text": {
+            "key": "d.ch04_horses_for_varanavata.c_axles.1",
+            "en": "These are not the new bronze pins the stable master swore to. Old copper, soft as cheese, and fresh scratches where somebody worked them in last night.",
+            "hi": "ये वे नए काँसे के कीले नहीं जिनकी स्थानपाल ने सौगंध खाई थी। पुराना ताँबा, पनीर जैसा नरम, और ताज़ी खरोंचें, जहाँ कल रात किसी ने इन्हें ठोका।"
+          },
+          "mood": "stern"
+        },
+        {
+          "speaker": "npc_x_stable_master",
+          "text": {
+            "key": "d.ch04_horses_for_varanavata.c_axles.2",
+            "en": "Scratches? Then ask the groom who greased them. That one, by the water trough. Where is he going?",
+            "hi": "खरोंचें? तो उस साईस से पूछो जिसने इनमें चिकनाई डाली। वह, नाँद के पास वाला। वह कहाँ जा रहा है?"
+          },
+          "mood": "angry"
+        }
+      ]
+    },
+    {
+      "id": "c_run",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_x_stable_master",
+          "text": {
+            "key": "d.ch04_horses_for_varanavata.c_run.1",
+            "en": "Stop him! Driver, your legs are younger than mine!",
+            "hi": "रोको उसे! सारथी, तुम्हारी टाँगें मुझसे जवान हैं!"
+          },
+          "mood": "urgent"
+        }
+      ]
+    },
+    {
+      "id": "c_groom",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_pin_groom",
+          "text": {
+            "key": "d.ch04_horses_for_varanavata.c_groom.1",
+            "en": "Don't, don't! Here, the pins, all eight. The builder from Varanavata buys every bronze pin and nail in the city, and he never haggles. Half the grooms in the stables are selling to him.",
+            "hi": "मत मारो, मत मारो! ये लो, कीले, आठों। वारणावत का वह निर्माता नगर का हर काँसे का कीला और कील ख़रीदता है, और कभी मोल-भाव नहीं करता। अस्तबल के आधे साईस उसे बेच रहे हैं।"
+          },
+          "mood": "afraid"
+        },
+        {
+          "speaker": "p_bhanu",
+          "text": {
+            "key": "d.ch04_horses_for_varanavata.c_groom.2",
+            "en": "(Purochana. Building in a hurry, and paying anything for it.)",
+            "hi": "(पुरोचन। जल्दी में बना रहा है, और उसके लिए कुछ भी दे रहा है।)"
+          },
+          "mood": "calm"
+        }
+      ],
+      "choices": [
+        {
+          "id": "master",
+          "text": {
+            "key": "d.ch04_horses_for_varanavata.c_groom.choice.master",
+            "en": "Up. You will say it all again to the stable master.",
+            "hi": "उठो। यह सब तुम स्थानपाल के सामने फिर कहोगे।"
+          },
+          "effects": [
+            {
+              "do": "add_standing",
+              "org": "kuru",
+              "amount": 1
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch04.hv_groom",
+              "value": "master"
+            }
+          ]
+        },
+        {
+          "id": "steward",
+          "text": {
+            "key": "d.ch04_horses_for_varanavata.c_groom.choice.steward",
+            "en": "Keep your skin. But you will tell Vidura's steward everything this builder buys.",
+            "hi": "अपनी खाल बचा लो। पर यह निर्माता जो कुछ ख़रीदता है, वह सब विदुर के कारिंदे को बताओगे।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 1
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 10
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch04.hv_groom",
+              "value": "steward"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_yudhi",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_horses_for_varanavata.c_yudhi.1",
+            "en": "You are Karna's driver, and yet you came to see to our horses.",
+            "hi": "तुम कर्ण के सारथी हो, फिर भी हमारे घोड़े देखने आए।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch04_horses_for_varanavata.c_yudhi.2",
+            "en": "Horses do not ask whose sons they carry, prince.",
+            "hi": "घोड़े नहीं पूछते कि वे किसके पुत्रों को ले जा रहे हैं, राजकुमार।"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_horses_for_varanavata.c_yudhi.3",
+            "en": "No. Men ask. Choose the pair for my mother's chariot. You know them better than I do.",
+            "hi": "नहीं। मनुष्य पूछते हैं। मेरी माता के रथ के लिए जोड़ी तुम चुनो। तुम उन्हें मुझसे अच्छा जानते हो।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_pair",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "p_bhanu",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch04_horses_for_varanavata.c_pair.1",
+            "en": "Two pairs stand ready in the yard.",
+            "hi": "आँगन में दो जोड़ियाँ तैयार खड़ी हैं।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "steady",
+          "text": {
+            "key": "d.ch04_horses_for_varanavata.c_pair.choice.steady",
+            "en": "The old bays. Slow, but they have never shied at a crowd.",
+            "hi": "पुराने कुम्मैत। धीमे, पर भीड़ देखकर कभी नहीं भड़के।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 1
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch04.hv_pair",
+              "value": "steady"
+            }
+          ]
+        },
+        {
+          "id": "fast",
+          "text": {
+            "key": "d.ch04_horses_for_varanavata.c_pair.choice.fast",
+            "en": "The young greys. If the road turns bad, they will outrun it.",
+            "hi": "जवान सफ़ेद घोड़े। अगर रास्ता बिगड़ा, तो ये उससे आगे निकल जाएँगे।"
+          },
+          "effects": [
+            {
+              "do": "add_skill_xp",
+              "skill": "ashva",
+              "amount": 10
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch04.hv_pair",
+              "value": "fast"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_end",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_horses_for_varanavata.c_end.1",
+            "en": "Thank your father for his son. We may need fast horses one day, and friends in odd places.",
+            "hi": "अपने पिता को उनके पुत्र के लिए धन्यवाद देना। किसी दिन हमें तेज़ घोड़ों की ज़रूरत पड़ सकती है, और अनोखी जगहों पर मित्रों की भी।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "before_dusk",
+      "text": {
+        "key": "m.ch04_horses_for_varanavata.medal.before_dusk",
+        "en": "Have the horses fed well before dusk.",
+        "hi": "साँझ से काफ़ी पहले घोड़ों को खिला दो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "timer_expired",
+            "timer": "dusk"
+          }
+        ]
+      }
+    },
+    {
+      "id": "groomed",
+      "text": {
+        "key": "m.ch04_horses_for_varanavata.medal.groomed",
+        "en": "Brush down the horses as well.",
+        "hi": "घोड़ों की मालिश भी करो।"
+      },
+      "check": {
+        "type": "objective_done",
+        "objective": "groom"
+      }
+    },
+    {
+      "id": "caught",
+      "text": {
+        "key": "m.ch04_horses_for_varanavata.medal.caught",
+        "en": "Run the groom down within 30 seconds.",
+        "hi": "30 सेकंड के भीतर साईस को पकड़ो।"
+      },
+      "check": {
+        "type": "objective_done",
+        "objective": "catch_groom"
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 4,
+    "xp": 180,
+    "skill_xp": {
+      "ashva": 30,
+      "ratha": 15
+    },
+    "standing": {
+      "pandava": 1
+    }
+  },
+  "outcomes": [
+    {
+      "id": "told_steward",
+      "when": {
+        "type": "all",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch04.hv_groom",
+            "equals": "steward"
+          },
+          {
+            "type": "flag",
+            "flag": "ch04.hv_pair",
+            "equals": "steady"
+          }
+        ]
+      },
+      "rewards": {
+        "standing": {
+          "pandava": 1
+        }
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch04_horses_for_varanavata.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.yudhishthira.knows_bhanu",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch04.purochana_buys_bronze",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "steady",
+      "when": {
+        "type": "flag",
+        "flag": "ch04.hv_pair",
+        "equals": "steady"
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch04_horses_for_varanavata.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.yudhishthira.knows_bhanu",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "plain",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch04_horses_for_varanavata.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.yudhishthira.knows_bhanu",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "The Pandavas and Kunti leave Hastinapura for Varanavata by chariot, and the citizens follow them part of the way. Adi Parva, the house of lac (Ganguli sections 143-145; from memory, to be checked)."
+    },
+    {
+      "kind": "fact",
+      "note": "Vidura is the Pandavas' friend at court and warns Yudhishthira before he leaves (Adi Parva)."
+    },
+    {
+      "kind": "design",
+      "note": "Vidura's steward asking Bhanu to check the horses, the groom who sells the princes' bronze pins to Purochana's builders, and the choice of the pair are our invention. Nothing is sabotaged: the danger is in Varanavata, as in the epic; the builder buying bronze in a hurry is only a hint of the house."
+    }
+  ]
+}

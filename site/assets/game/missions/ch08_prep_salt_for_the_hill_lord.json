@@ -1,0 +1,94 @@
+{
+  "schema_version": "1.0",
+  "id": "ch08_prep_salt_for_the_hill_lord",
+  "kind": "prep",
+  "title": {"key": "m.ch08_prep_salt_for_the_hill_lord.title", "en": "The Hill Fort: Salt for the Hill Lord", "hi": "पहाड़ी दुर्ग: पहाड़ी सरदार के लिए नमक"},
+  "summary": {"key": "m.ch08_prep_salt_for_the_hill_lord.summary", "en": "Help the Abhira elder load a gift of salt. Then he can talk the hill fort down.", "hi": "आभीर बुज़ुर्ग की नमक की भेंट लादने में मदद करो। फिर वे पहाड़ी दुर्ग से बात कर सकेंगे।"},
+  "chapter": 8,
+  "kingdom": "pandava",
+  "tags": ["prep", "salt", "talk", "west", "trigarta", "abhira"],
+
+  "giver": { "npc": "npc_x_abhira_elder", "location": "loc_kshetra_grama", "blip": { "icon": "deed", "letter": "P", "color": "white" } },
+
+  "availability": {
+    "requires": [
+      { "type": "flag", "flag": "ch08_the_abhira_wells.done", "equals": true },
+      { "type": "not", "of": [ { "type": "mission_passed", "mission": "ch08_the_western_march" } ] }
+    ],
+    "repeatable": false,
+    "max_kings_men": 1
+  },
+
+  "trigger": { "type": "enter_blip", "location": "loc_kshetra_grama", "radius_m": 6, "ask_to_start": true },
+
+  "player": { "start_as": "p_sainik", "outfit": "warrior", "loadout": [], "keep_loadout_after": true },
+
+  "kings_men": { "allowed": true, "max_level": 1, "clear_on_start": true },
+  "retry": { "from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission" },
+
+  "replay": { "allowed": true },
+  "start_stage": "the_ask",
+
+  "stages": [
+    {
+      "id": "the_ask",
+      "checkpoint": true,
+      "on_enter": [
+        {"do": "set_time", "hour": 10},
+        {"do": "spawn_npc", "id": "elder", "npc": "npc_x_abhira_elder", "model": "abhira_elder", "location": "loc_kshetra_grama"},
+        {"do": "play_cutscene", "conversation": "c_ask"}
+      ],
+      "objectives": [
+        {"id": "watch_ask", "type": "watch_cutscene", "hud": {"key": "m.ch08_prep_salt_for_the_hill_lord.o.ask", "en": "The Abhira elder.", "hi": "आभीर बुज़ुर्ग।"}, "show_blip": false, "params": {"conversation": "c_ask"}}
+      ],
+      "next": "the_salt"
+    },
+    {
+      "id": "the_salt",
+      "checkpoint": true,
+      "on_enter": [
+        {"do": "spawn_prop", "id": "obj_salt_cakes", "model": "salt_cake_stack_x4", "location": "loc_kshetra_grain_bin"},
+        {"do": "show_hint", "text": {"key": "hint.ch08_prep_salt_for_the_hill_lord.salt", "en": "Salt cakes are heavy. Walk.", "hi": "नमक की सिल्लियाँ भारी हैं। चलकर ले जाओ।"}}
+      ],
+      "objectives": [
+        {"id": "load_salt", "type": "collect", "hud": {"key": "m.ch08_prep_salt_for_the_hill_lord.o.salt", "en": "Take the salt cakes from the potter's house (4).", "hi": "कुम्हार के घर से नमक की सिल्लियाँ लो (4)।"}, "target": "obj_salt_cakes", "location": "loc_kshetra_grain_bin", "count": 4},
+        {"id": "back_to_elder", "type": "talk_to", "hud": {"key": "m.ch08_prep_salt_for_the_hill_lord.o.back", "en": "Bring the salt to the elder.", "hi": "नमक बुज़ुर्ग तक लाओ।"}, "target": "npc_x_abhira_elder", "location": "loc_kshetra_grama", "radius_m": 4, "done_when": {"type": "objective_done", "objective": "load_salt"}}
+      ],
+      "on_exit": [ {"do": "play_dialogue", "conversation": "c_done"} ],
+      "next": "pass"
+    }
+  ],
+
+  "global_fail": [
+    { "id": "died", "when": { "type": "player_dead" }, "reason": { "key": "m.f.dead", "en": "You died.", "hi": "तुम्हारी मृत्यु हो गई।" } }
+  ],
+
+  "dialogue": [
+    {
+      "id": "c_ask",
+      "kind": "cutscene",
+      "lines": [
+        {"speaker": "npc_x_abhira_elder", "mood": "calm", "text": {"key": "d.ch08_prep_salt_for_the_hill_lord.c_ask.1", "en": "The hill folk buy our salt every winter.", "hi": "पहाड़ी लोग हर सर्दी हमारा नमक ख़रीदते हैं।"}},
+        {"speaker": "npc_x_abhira_elder", "mood": "neutral", "text": {"key": "d.ch08_prep_salt_for_the_hill_lord.c_ask.2", "en": "Bring me four cakes of it. I will carry it up as a gift.", "hi": "मुझे उसकी चार सिल्लियाँ ला दो। मैं उसे भेंट बनाकर ऊपर ले जाऊँगा।"}},
+        {"speaker": "p_sainik", "mood": "neutral", "text": {"key": "d.ch08_prep_salt_for_the_hill_lord.c_ask.3", "en": "Salt instead of spears. Nakula will like that.", "hi": "भालों की जगह नमक। नकुल को यह अच्छा लगेगा।"}}
+      ]
+    },
+    {
+      "id": "c_done",
+      "kind": "scripted",
+      "lines": [
+        {"speaker": "npc_x_abhira_elder", "mood": "amused", "text": {"key": "d.ch08_prep_salt_for_the_hill_lord.c_done.1", "en": "Good. Now they will open the gate to talk.", "hi": "अच्छा। अब वे बात के लिए द्वार खोलेंगे।"}}
+      ]
+    }
+  ],
+
+  "rewards": { "xp": 40, "dharma": 1 },
+
+  "outcomes": [ { "id": "done", "actions": [ { "do": "set_flag", "flag": "ch08_prep_salt_for_the_hill_lord.done", "value": true }, { "do": "set_flag", "flag": "ch08.salt_gift", "value": true } ] } ],
+
+  "cleanup": { "despawn_mission_entities": true, "keep": [] },
+
+  "sources": [
+    { "kind": "design", "note": "Prep for the talk approach of ch08_the_western_march (doc 18 MS9). The Abhiras as cattle, ghee and salt traders of the Sarasvati banks and the salt gift are our invention." }
+  ]
+}

@@ -1,0 +1,578 @@
+{
+  "schema_version": "1.0",
+  "id": "side_tale_banyan_vow",
+  "kind": "wanderer",
+  "title": {
+    "key": "m.side_tale_banyan_vow.title",
+    "en": "The Banyan Vow",
+    "hi": "वट का व्रत"
+  },
+  "summary": {
+    "key": "m.side_tale_banyan_vow.summary",
+    "en": "Revati fasted three days under the great banyan. Her husband went to cut wood at dawn and is not back. She will not wait. Go with her.",
+    "hi": "रेवती ने बड़े वट के नीचे तीन दिन व्रत रखा। उसका पति भोर में लकड़ी काटने गया और नहीं लौटा। वह रुकेगी नहीं। उसके साथ जाओ।"
+  },
+  "est_minutes": 6,
+  "kingdom": "city",
+  "tags": [
+    "wanderer",
+    "suta_tale",
+    "side_tale",
+    "hastinapura",
+    "savitri",
+    "forest"
+  ],
+  "giver": {
+    "npc": "npc_x_tale_revati_wife",
+    "office": "wanderer",
+    "location": "loc_pramana_banyan",
+    "blip": {
+      "icon": "wanderer",
+      "letter": "T",
+      "color": "blue",
+      "short_range": false
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "tale.savitri.heard",
+        "equals": true
+      },
+      {
+        "type": "chapter_at_least",
+        "value": 1
+      },
+      {
+        "type": "not",
+        "of": [
+          {
+            "type": "chapter_at_least",
+            "value": 14
+          }
+        ]
+      }
+    ],
+    "hours": {
+      "from": 6,
+      "to": 18
+    },
+    "repeatable": false,
+    "max_kings_men": 1
+  },
+  "trigger": {
+    "type": "talk_to_npc",
+    "npc": "npc_x_tale_revati_wife",
+    "location": "loc_pramana_banyan",
+    "radius_m": 3,
+    "ask_to_start": true
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 1
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 2,
+    "on_death": "wake_at_healer"
+  },
+  "fail_tips": {
+    "hurt_innocent": {
+      "key": "m.side_tale_banyan_vow.tip.hurt_innocent",
+      "en": "Keep your hands down here",
+      "hi": "यहाँ हाथ मत उठाओ"
+    }
+  },
+  "replay": {
+    "allowed": true
+  },
+  "start_stage": "meet",
+  "stages": [
+    {
+      "id": "meet",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "revati",
+          "npc": "npc_x_tale_revati_wife",
+          "model": "townswoman",
+          "location": "loc_pramana_banyan"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_meet"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "listen",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_tale_banyan_vow.o.listen",
+            "en": "Hear Revati out",
+            "hi": "रेवती की बात सुनो"
+          },
+          "params": {
+            "conversation": "c_meet"
+          }
+        }
+      ],
+      "next": "forest"
+    },
+    {
+      "id": "forest",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "revati",
+          "task": "follow_player"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "dhruva",
+          "npc": "npc_x_tale_dhruva_woodcutter",
+          "model": "farmer",
+          "location": "loc_forest_stream_crossing"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "dhruva",
+          "task": "sleep"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "lead",
+          "type": "escort",
+          "hud": {
+            "key": "m.side_tale_banyan_vow.o.lead",
+            "en": "Take Revati into the forest",
+            "hi": "रेवती को वन में ले चलो"
+          },
+          "target": "npc_x_tale_revati_wife",
+          "location": "loc_forest_stream_crossing",
+          "radius_m": 10
+        }
+      ],
+      "next": "found"
+    },
+    {
+      "id": "found",
+      "checkpoint": true,
+      "objectives": [
+        {
+          "id": "wake",
+          "type": "choose",
+          "hud": {
+            "key": "m.side_tale_banyan_vow.o.wake",
+            "en": "Go to the fallen man",
+            "hi": "गिरे हुए आदमी के पास जाओ"
+          },
+          "target": "npc_x_tale_dhruva_woodcutter",
+          "location": "loc_forest_stream_crossing",
+          "radius_m": 4,
+          "params": {
+            "conversation": "c_found"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "tale.savitri.carry",
+            "equals": true
+          },
+          "goto": "carry"
+        },
+        {
+          "goto": "hermit"
+        }
+      ]
+    },
+    {
+      "id": "carry",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "dhruva",
+          "task": "follow_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "revati",
+          "task": "follow_player"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "carry_him",
+          "type": "escort",
+          "hud": {
+            "key": "m.side_tale_banyan_vow.o.carry_him",
+            "en": "Help Dhruva to the banyan",
+            "hi": "ध्रुव को वट तक ले चलो"
+          },
+          "target": "npc_x_tale_dhruva_woodcutter",
+          "location": "loc_pramana_banyan",
+          "radius_m": 10,
+          "params": {
+            "walk_pace": true
+          }
+        }
+      ],
+      "next": "dawn"
+    },
+    {
+      "id": "hermit",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "hermit",
+          "npc": "npc_x_tale_hermit",
+          "model": "ascetic",
+          "location": "loc_pramana_banyan"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "fetch",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_tale_banyan_vow.o.fetch",
+            "en": "Fetch the hermit at the banyan",
+            "hi": "वट के पास वाले मुनि को बुलाओ"
+          },
+          "target": "npc_x_tale_hermit",
+          "location": "loc_pramana_banyan",
+          "radius_m": 4,
+          "params": {
+            "conversation": "c_hermit"
+          }
+        }
+      ],
+      "next": "hermit_walk"
+    },
+    {
+      "id": "hermit_walk",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "hermit",
+          "task": "follow_player"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "bring_hermit",
+          "type": "escort",
+          "hud": {
+            "key": "m.side_tale_banyan_vow.o.bring_hermit",
+            "en": "Lead the hermit to Dhruva",
+            "hi": "मुनि को ध्रुव तक ले चलो"
+          },
+          "target": "npc_x_tale_hermit",
+          "location": "loc_forest_stream_crossing",
+          "radius_m": 10
+        }
+      ],
+      "next": "dawn"
+    },
+    {
+      "id": "dawn",
+      "objectives": [
+        {
+          "id": "wakes",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_tale_banyan_vow.o.wakes",
+            "en": "Dhruva wakes",
+            "hi": "ध्रुव जागता है"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_dawn"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_innocent",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_tale_revati_wife"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_tale_dhruva_woodcutter"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_tale_hermit"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.side_tale_banyan_vow.f.hurt_innocent",
+        "en": "You hurt the people you came to help.",
+        "hi": "तुमने उन्हीं को चोट दी जिनकी मदद करने आए थे।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_meet",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_tale_revati_wife",
+          "mood": "afraid",
+          "text": {
+            "key": "d.side_tale_banyan_vow.c_meet.1",
+            "en": "My husband went for wood at dawn. He is not back.",
+            "hi": "मेरे पति भोर में लकड़ी लेने गए। अब तक नहीं लौटे।"
+          }
+        },
+        {
+          "speaker": "npc_x_tale_revati_wife",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_tale_banyan_vow.c_meet.2",
+            "en": "An old man said this year would be his last.",
+            "hi": "एक बूढ़े ने कहा था कि यह उनका आखिरी वर्ष है।"
+          }
+        },
+        {
+          "speaker": "npc_x_tale_revati_wife",
+          "mood": "proud",
+          "text": {
+            "key": "d.side_tale_banyan_vow.c_meet.3",
+            "en": "So I fasted three days, like Savitri.",
+            "hi": "इसलिए मैंने तीन दिन व्रत रखा, सावित्री की तरह।"
+          }
+        },
+        {
+          "speaker": "npc_x_tale_revati_wife",
+          "mood": "urgent",
+          "text": {
+            "key": "d.side_tale_banyan_vow.c_meet.4",
+            "en": "She did not wait at home. Nor will I. Come.",
+            "hi": "वह घर पर नहीं रुकी। मैं भी नहीं रुकूँगी। चलो।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_found",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_tale_revati_wife",
+          "mood": "afraid",
+          "text": {
+            "key": "d.side_tale_banyan_vow.c_found.1",
+            "en": "Dhruva! His axe is here. He is so cold.",
+            "hi": "ध्रुव! उनकी कुल्हाड़ी यहीं है। वे कितने ठंडे हैं।"
+          }
+        },
+        {
+          "speaker": "npc_x_tale_dhruva_woodcutter",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_tale_banyan_vow.c_found.2",
+            "en": "My head... it splits. Let me lie down.",
+            "hi": "मेरा सिर... फट रहा है। मुझे लेटने दो।"
+          }
+        },
+        {
+          "speaker": "npc_x_tale_revati_wife",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_tale_banyan_vow.c_found.3",
+            "en": "Put your head in my lap. I am here.",
+            "hi": "अपना सिर मेरी गोद में रखो। मैं यहीं हूँ।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "carry",
+          "text": {
+            "key": "d.side_tale_banyan_vow.c_found.choice.carry",
+            "en": "We carry him out together.",
+            "hi": "हम मिलकर उन्हें बाहर ले चलते हैं।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "tale.savitri.carry",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "hermit",
+          "text": {
+            "key": "d.side_tale_banyan_vow.c_found.choice.hermit",
+            "en": "Stay with him. I will fetch a healer.",
+            "hi": "उनके पास रहो। मैं वैद्य को लाता हूँ।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "tale.savitri.carry",
+              "value": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_hermit",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "hero",
+          "mood": "urgent",
+          "text": {
+            "key": "d.side_tale_banyan_vow.c_hermit.1",
+            "en": "A woodcutter fell by the stream. His head burns.",
+            "hi": "धारा के पास एक लकड़हारा गिरा है। उसका सिर जल रहा है।"
+          }
+        },
+        {
+          "speaker": "npc_x_tale_hermit",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_tale_banyan_vow.c_hermit.2",
+            "en": "Sun on an empty belly, and an axe all day.",
+            "hi": "खाली पेट धूप, और दिन भर कुल्हाड़ी।"
+          }
+        },
+        {
+          "speaker": "npc_x_tale_hermit",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_tale_banyan_vow.c_hermit.3",
+            "en": "I have bark and cool water. Walk ahead.",
+            "hi": "मेरे पास छाल और ठंडा पानी है। आगे चलो।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_dawn",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_tale_dhruva_woodcutter",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_tale_banyan_vow.c_dawn.1",
+            "en": "I slept? I dreamed a dark man led me south.",
+            "hi": "मैं सो गया? सपने में एक साँवला पुरुष मुझे दक्षिण ले जा रहा था।"
+          }
+        },
+        {
+          "speaker": "npc_x_tale_dhruva_woodcutter",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_tale_banyan_vow.c_dawn.2",
+            "en": "And you would not stop following him.",
+            "hi": "और तुम उसके पीछे चलना नहीं छोड़ रही थीं।"
+          }
+        },
+        {
+          "speaker": "npc_x_tale_revati_wife",
+          "mood": "proud",
+          "text": {
+            "key": "d.side_tale_banyan_vow.c_dawn.3",
+            "en": "I would not stop. I never will.",
+            "hi": "मैं नहीं रुकी। कभी नहीं रुकूँगी।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "together",
+      "text": {
+        "key": "m.side_tale_banyan_vow.medal.together",
+        "en": "Carry Dhruva out with Revati.",
+        "hi": "रेवती के साथ ध्रुव को बाहर लाओ।"
+      },
+      "check": {
+        "type": "flag",
+        "flag": "tale.savitri.carry",
+        "equals": true
+      }
+    }
+  ],
+  "rewards": {
+    "xp": 60,
+    "dharma": 3,
+    "skill_xp": {
+      "mriga": 10
+    },
+    "standing": {
+      "city": 1
+    }
+  },
+  "outcomes": [
+    {
+      "id": "carried",
+      "when": {
+        "type": "flag",
+        "flag": "tale.savitri.carry",
+        "equals": true
+      },
+      "rewards": {
+        "flags": {
+          "side_tale_banyan_vow.done": true
+        }
+      }
+    },
+    {
+      "id": "healer",
+      "rewards": {
+        "skill_xp": {
+          "vak": 5
+        },
+        "flags": {
+          "side_tale_banyan_vow.done": true
+        }
+      }
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Mahabharata, Vana Parva, the tale of Savitri (Pativrata-mahatmya), told by Markandeya to Yudhishthira: Savitri chooses Satyavan though Narada says he will die within a year; she fasts three nights, goes with him to the forest to cut wood; his head aches, he lies with his head in her lap; Yama takes his life and she follows Yama south until he gives Satyavan back. Satyavan wakes as from a sleep and speaks of a dark man who dragged him away."
+    },
+    {
+      "kind": "design",
+      "note": "The banyan: women keep the Vat Savitri vow under a banyan in later custom (not in the epic); here the wife only waits there."
+    },
+    {
+      "kind": "design",
+      "note": "Doc 18 CU3. Places: Pramana, the great banyan on the Ganga, and the forest track at the stream, 250 m apart."
+    }
+  ]
+}
