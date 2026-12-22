@@ -315,12 +315,12 @@ export class Elephants {
   }
   strike(a, how, b) {
     const h = this.h, g = this.g, x = this.E.x, foe = h.melee.isFoe(a), own = a.kind === 'mission' && (a.ref.model === 'rides' || a.ref === this.E.keeper);
-    const r = impact({ foe, revered: REVERED.test(a.rosterId || '') && !foe, story: a.kind === 'mission' && !foe && !own }, how);
+    const r = impact({ foe, revered: a.revered ?? (REVERED.test(a.rosterId || '') && !foe), story: a.kind === 'mission' && !foe && !own }, how);
     if (h.social.menu && h.social.menu.a === a) h.social.close();
     const side = b.side >= 0 ? 1 : -1, dir = V(Math.cos(x.yaw) * side * 0.85 + Math.sin(x.yaw) * 0.6, 0, -Math.sin(x.yaw) * side * 0.85 + Math.cos(x.yaw) * 0.6).normalize();
     let m = r.toss; const from = a.pos(V()); if (h.wallAhead(from, dir, m)) m = 0.4; const to = from.clone().addScaledVector(dir, m), y = h.world.heightAt(to, false); if (y === null || Math.abs(y - from.y) > 1.5) to.copy(from); else to.y = y;
-    if (a.kind === 'walker') a.ref.busy = true;
-    this.tosses.push({ a, t: 0, dur: r.aside ? 0.4 : 0.55, from, to, high: r.aside ? 0 : m * 0.2, down: r.down && a.kind === 'walker', busy: a.kind === 'walker' });
+    const free = a.kind === 'walker' && !a.ref.busy; if (free) a.ref.busy = true;
+    this.tosses.push({ a, t: 0, dur: r.aside ? 0.4 : 0.55, from, to, high: r.aside ? 0 : m * 0.2, down: r.down && a.kind === 'walker', busy: free });
     if (!r.aside) { try { audio.play('hit_body', { pos: from.clone().add(V(0, 1, 0)), gain: 1, ref: 6, prio: 2, as: 'ele_hit' }); } catch { /* */ } h.buzz(60); this.kick = 1; }
     this.hits.push({ who: a.name(), how, foe, aside: !!r.aside, down: !!r.down }); this.log.push(`${how} hits ${a.name()}${r.aside ? ' (steps aside)' : ''}`);
     h.melee.stagger(a, foe ? 1.4 : 0.6);
