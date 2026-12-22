@@ -37,6 +37,7 @@ import { inTopBand, inFeed } from '../ui/labelzone.js';
 import { clueHidesMarker } from '../ui/guidance.js';
 import { Acting } from './acting.js';
 import { Leavers, OfferClock } from './comings.js';
+import { BowLesson } from './bow_lesson.js';
 import { warnClosing } from './closing.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -888,8 +889,7 @@ class Game {
   startArchery(e) {
     this.arch = { objectiveId: e.objectiveId, target: this.runner.ctx?.stage?.objectives.find((o) => o.id === e.objectiveId)?.target, minigame: e.minigame, total: e.params.arrows || e.params.max_shots || 5, left: e.params.arrows || e.params.max_shots || 5, hits: 0, need: this.runner.ctx?.stage?.objectives.find((o) => o.id === e.objectiveId)?.count || 1, inFlight: 0, done: false, draw: 0, drawing: false };
     this.flight.wind.copy(this.rangePerp).multiplyScalar((e.params.wind || 0) * 4);
-    this.hud.toast(this.hud.t('aim_help'), 6);
-    this.touchButtons(true);
+    this.touchButtons(true); this.bowLesson.begin();
   }
   stopArchery() { if (this.arch && this.arch.drawing) audio.bowCancel(); this.arch = null; this.aiming = false; this.hud.archery(null); this.flight.wind.set(0, 0, 0); this.touchButtons(false); if (this.nocked) { this.c.hero.obj.remove(this.nocked); this.nocked = null; } this.arc && (this.arc.visible = false); }
   aimDir() { const y = this.state.camYaw, p = this.state.camPitch; return V(Math.sin(y) * Math.cos(p), Math.sin(p), Math.cos(y) * Math.cos(p)); }
@@ -912,7 +912,7 @@ class Game {
   }
   shoot() {
     const a = this.arch; if (!a || a.left <= 0 || a.done) return;
-    const draw = a.draw; a.draw = 0; a.drawing = false;
+    const draw = a.draw; a.draw = 0; a.drawing = false; this.bowLesson.shot(draw);
     if (draw < 0.25) { audio.bowCancel(); return; }
     a.left--; a.inFlight++;
     const { from, vel } = this.shotVelocity(draw);
@@ -1194,6 +1194,7 @@ class Game {
       this.arc.geometry.attributes.position.needsUpdate = true;
     }
     this.hud.archery({ total: a.total, left: a.left, hits: a.hits, need: a.need, aiming: this.aiming, draw: a.draw });
+    this.bowLesson.update();
   }
   // the person to greet: close by, in front of the hero, and someone the objective asks for first
   nearestTalkable(max = 3) {
@@ -1313,16 +1314,7 @@ class Game {
     if (e.button === 2 && this.rmbAim) { this.rmbAim = false; this.aiming = false; this.arch.drawing = false; this.arch.draw = 0; return; }
     if (e.button === 0 && this.arch.drawing) this.shoot();
   }
-  touchButtons(on) {
-    const box = this.hud.touch; box.innerHTML = '';
-    if (!on) return;
-    const mk = (label, cls) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'g-tbtn ' + cls; b.textContent = label; box.appendChild(b); return b; };
-    const aim = mk('AIM', 'aim'), draw = mk('DRAW', 'draw');
-    draw.dataset.down = '';            // acts on the press itself (src/ui/tap.js leaves it alone)
-    aim.addEventListener('click', () => { this.aiming = !this.aiming; aim.classList.toggle('on', this.aiming); });
-    draw.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!this.aiming) { this.aiming = true; aim.classList.add('on'); } if (this.arch) this.arch.drawing = true; });
-    draw.addEventListener('pointerup', () => { if (this.arch && this.arch.drawing) this.shoot(); });
-  }
+  touchButtons(on) { (this.bowLesson = this.bowLesson || new BowLesson(this)).buttons(on); }      // (bow_lesson.js)
   setHelp() {
     const h = document.getElementById('help'); if (!h) return;
     const hi = this.hud.lang === 'hi';
