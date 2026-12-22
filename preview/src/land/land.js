@@ -102,7 +102,7 @@ export class Land {
     const km = this.world.toWorldKm(focus);
     this.terrain.update(km, cam.position, viewDist);
     this.flora.update(focus);
-    this.cover.update(this.o.state.pos, dt);
+    this.cover.update(this.o.state.pos);
     this.townT -= dt; if (this.townT <= 0) { this.townT = 0.25; this.towns.update(km); }
     this.roads.update(km);
     const hk = this.world.toWorldKm(this.o.state.pos);

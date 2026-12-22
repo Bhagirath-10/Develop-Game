@@ -1,11 +1,10 @@
 // What grows and lies on the land round the hero (src/land): the crops standing in the fields (barley, wheat,
-// mustard: on the same plots the ground shader draws, landPlot() below is its twin), stubble and clods on ploughed
-// land, grass tufts, wild flowers and stones on the open ground, ferns and low growth under the trees.  Instanced, made
-// again from the chunks' own numbers (their farm, forest, road and town weights) when the hero has moved a few
-// metres; nothing far off.  The built tiles have their own grass (render/groundlife.js): none here on a loaded tile.
+// mustard: on the same plots the ground shader draws, landPlot() below is its twin), dry stubble on the fallow ones.
+// Instanced, one draw, made again from the chunks' own numbers (their farm, road and town weights) when the hero has
+// moved a few metres; nothing far off.  (The grass and low growth of the open land: the green life, src/life.)  The built tiles have their own grass (render/groundlife.js): none here on a loaded tile.
 import * as THREE from 'three';
 import { gridHeight } from './build.js';
-import { vnoise, hash2 } from './noise.js';
+import { hash2 } from './noise.js';
 
 // ---------------------------------------------------------------- the plots (the same numbers as terrain.js landPlot)
 function iH(px, py, s) {
@@ -52,39 +51,9 @@ function blades(n, h, w, lean, seed, tipCol, baseCol, head = 0) {
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   return g;
 }
-function pebble(seed) {
-  const g = new THREE.IcosahedronGeometry(0.5, 0).scale(1, 0.55, 0.8); const p = g.attributes.position; let s = seed;
-  for (let i = 0; i < p.count; i++) { s = (Math.imul(s, 1103515245) + 12345) >>> 0; const k = 0.8 + (s / 4294967296) * 0.4; p.setXYZ(i, p.getX(i) * k, p.getY(i) * k + 0.18, p.getZ(i) * k); }
-  g.computeVertexNormals(); const c = new Float32Array(p.count * 3).fill(1); g.setAttribute('color', new THREE.BufferAttribute(c, 3));
-  return g;
-}
-function flower() {
-  const g = blades(3, 0.32, 0.012, 0.05, 9, [0.12, 0.2, 0.05], [0.08, 0.12, 0.03]);
-  const head = new THREE.IcosahedronGeometry(0.035, 0).translate(0, 0.33, 0).toNonIndexed(); head.deleteAttribute('uv');
-  head.setAttribute('color', new THREE.BufferAttribute(new Float32Array(head.attributes.position.count * 3).fill(1), 3));
-  const out = new THREE.BufferGeometry(); const a = [g, head];
-  for (const k of ['position', 'normal', 'color']) { const n = a.reduce((t, x) => t + x.attributes[k].array.length, 0), arr = new Float32Array(n); let o = 0; for (const x of a) { arr.set(x.attributes[k].array, o); o += x.attributes[k].array.length; } out.setAttribute(k, new THREE.BufferAttribute(arr, 3)); }
-  return out;
-}
-
-const SWAY = { value: 0 };
-function coverMaterial(sway) {
-  const m = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.92 });
-  if (sway) {
-    m.onBeforeCompile = (sh) => {
-      sh.uniforms.uSway = SWAY;
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uSway;')
-        .replace('#include <begin_vertex>', `#include <begin_vertex>
-        #ifdef USE_INSTANCING
-        { vec3 ip = instanceMatrix[3].xyz; float k = position.y * position.y;
-          transformed.x += sin(uSway * 1.9 + ip.x * 0.21 + ip.z * 0.13) * 0.09 * k;
-          transformed.z += cos(uSway * 1.5 + ip.z * 0.17) * 0.06 * k; }
-        #endif`);
-    };
-    m.customProgramCacheKey = () => 'land-cover-sway';
-  }
-  return m;
-}
+// one plain material (vertex and instance colours; no shader of its own: a new shader costs a pause at the first picture)
+let MAT = null;
+const coverMaterial = () => MAT || (MAT = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.92 }));
 
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _up = new THREE.Vector3(0, 1, 0), _c = new THREE.Color();
 // crop tints (multiplied on the clump's own greens): barley, wheat, -, -, mustard
@@ -97,16 +66,10 @@ export class LandCover {
     this.group = new THREE.Group(); this.group.name = 'land_cover'; o.group.add(this.group);
     this.Rc = this.phone ? 15 : 30; this.Rg = this.phone ? 18 : 38;
     this.cc = this.phone ? 0.75 : 0.55; this.cg = this.phone ? 1.4 : 0.95;
-    const max = this.phone ? { crop: 1400, grass: 800, flower: 0, stone: 0, fern: 0 } : { crop: 9000, grass: 4500, flower: 700, stone: 400, fern: 1400 };
-    const mats = { sway: coverMaterial(true), still: coverMaterial(false) };
-    const make = (name, geo, mat, n) => { const im = new THREE.InstancedMesh(geo, mat, n); im.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3).fill(1), 3); im.count = 0; im.frustumCulled = false; im.receiveShadow = true; im.name = 'land_cover_' + name; this.group.add(im); return im; };
-    this.m = {
-      crop: make('crop', blades(10, 0.8, 0.016, 0.1, 3, [0.3, 0.33, 0.14], [0.1, 0.13, 0.05], 0.16), mats.sway, max.crop),
-      grass: make('grass', blades(12, 0.3, 0.028, 0.18, 5, [0.38, 0.35, 0.17], [0.17, 0.16, 0.08]), mats.sway, max.grass),
-      fern: make('fern', blades(9, 0.55, 0.05, 0.32, 7, [0.1, 0.15, 0.05], [0.035, 0.055, 0.02]), mats.sway, max.fern),
-      flower: make('flower', flower(), mats.sway, max.flower),
-      stone: make('stone', pebble(11), mats.still, max.stone),
-    };
+    // (the grass, flowers and low growth of the open ground are the green life's: src/life; here the sown fields)
+    const max = this.phone ? { crop: 1400 } : { crop: 9000 };
+    const make = (name, geo, n) => { const im = new THREE.InstancedMesh(geo, coverMaterial(), n); im.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3).fill(1), 3); im.count = 0; im.frustumCulled = false; im.receiveShadow = true; im.name = 'land_cover_' + name; this.group.add(im); return im; };
+    this.m = { crop: make('crop', blades(10, 0.8, 0.016, 0.1, 3, [0.3, 0.33, 0.14], [0.1, 0.13, 0.05], 0.16), max.crop) };
     this.max = max; this.at = null; this.counts = {};
   }
   // the chunk numbers at a km point: { h, farm, forest, road, town } (0..1), or null where no finest chunk is
@@ -116,14 +79,13 @@ export class LandCover {
     const i = Math.min(d.segs, Math.round((x - d.x0) / step)), j = Math.min(d.segs, Math.round((y - d.y0) / step)), k = (j * N + i) * 4, a = d.aux;
     return { h: gridHeight(d, x, y), farm: a[k] / 255, forest: a[k + 1] / 255, road: a[k + 2] / 255, town: a[k + 3] / 255, fine: d.segs >= 64 };
   }
-  update(p, dt) {
-    SWAY.value += dt || 0;
+  update(p) {
     const O = this.world.origin;
     const built = this.terrain.stats.built;        // (chunks made since: their ground may be under him now)
     if (this.at && this.at.distanceToSquared(p) < (this.phone ? 16 : 36) && this.O === O.x + ',' + O.y && this.built === built) return;
     this.at = p.clone(); this.O = O.x + ',' + O.y; this.built = built;
     const km = this.world.toWorldKm(p), PX = km.x * 1000, PY = km.y * 1000;
-    const n = { crop: 0, grass: 0, fern: 0, flower: 0, stone: 0 };
+    const n = { crop: 0 };
     const put = (kind, x, y, h, rot, sc, r, g, b, sy = sc) => {
       const im = this.m[kind]; if (n[kind] >= this.max[kind]) return;
       _p.set(x - O.x * 1000, h - 0.02, -(y - O.y * 1000)); _q.setFromAxisAngle(_up, rot); _s.set(sc, sy, sc);
@@ -138,27 +100,12 @@ export class LandCover {
       const L = this.look(x / 1000, y / 1000); if (!L || L.farm < 0.45 || L.road > 0.3 || L.h < 1 || onTile(x, y)) continue;
       const pl = landPlot(x, y); if (pl.edge < 0.7) continue;
       const t = CROP[pl.kind];
-      if (!t) {          // ploughed: a clod now and then; fallow: grass
-        if (pl.kind === 3 && hash2(gx, gy, 33) < 0.35) put('grass', x, y, L.h, hash2(gx, gy, 34) * 6.3, 0.8 + hash2(gx, gy, 35) * 0.5, 1.1, 1.05, 0.8);
-        else if (pl.kind === 2 && hash2(gx, gy, 36) < 0.04) put('stone', x, y, L.h, hash2(gx, gy, 37) * 6.3, 0.14, 0.42, 0.34, 0.26);
+      if (!t) {          // fallow: short dry stubble in tufts; ploughed: bare
+        if (pl.kind === 3 && hash2(gx, gy, 33) < 0.3) put('crop', x, y, L.h, hash2(gx, gy, 34) * 6.3, 0.9 + hash2(gx, gy, 35) * 0.4, 1.5, 1.2, 0.75, 0.22);
         continue;
       }
       const v = 0.85 + hash2(gx, gy, 38) * 0.3, tall = 0.8 + hash2(gx, gy, 39) * 0.35;
       put('crop', x, y, L.h, pl.angle + hash2(gx, gy, 40) * 0.8, 1, t[0] * v, t[1] * v, t[2] * v, tall);
-    }
-    // the open ground: grass in patches, flowers, stones; ferns and low growth under the trees
-    const Rg = this.Rg, cg = this.cg;
-    for (let gy = Math.floor((PY - Rg) / cg); gy <= Math.ceil((PY + Rg) / cg); gy++) for (let gx = Math.floor((PX - Rg) / cg); gx <= Math.ceil((PX + Rg) / cg); gx++) {
-      const x = (gx + 0.1 + hash2(gx, gy, 41) * 0.8) * cg, y = (gy + 0.1 + hash2(gx, gy, 42) * 0.8) * cg;
-      if ((x - PX) ** 2 + (y - PY) ** 2 > Rg * Rg) continue;
-      const L = this.look(x / 1000, y / 1000); if (!L || L.farm > 0.45 || L.road > 0.25 || L.h < 0.9 || onTile(x, y)) continue;
-      const patch = vnoise(x / 9, y / 9, 51), r = hash2(gx, gy, 43);
-      const townK = 1 - L.town * 0.8;
-      if (this.phone && L.forest > 0.3 && r < L.forest * 0.45 * townK) { put('grass', x, y, L.h, r * 40, 1.3, 0.45, 0.6, 0.35); continue; }      // (the phone: one draw for all the low growth)
-      if (L.forest > 0.3 && r < L.forest * 0.45 * townK) { const v = 0.6 + hash2(gx, gy, 48) * 0.5; put('fern', x, y, L.h, r * 40, 0.6 + hash2(gx, gy, 44) * 0.7, v * 1.05, v, v * 0.8); continue; }
-      if (r < (0.15 + patch * 0.6) * townK) put('grass', x, y, L.h, r * 50, 0.7 + hash2(gx, gy, 45) * 0.8, 1 + patch * 0.3, 1.0, 0.75 + patch * 0.3);
-      else if (r < (0.2 + patch * 0.62) * townK && patch > 0.55) { const f = hash2(gx, gy, 46); put('flower', x, y, L.h, r * 30, 0.8 + f * 0.5, ...(f < 0.4 ? [1.0, 0.82, 0.15] : f < 0.7 ? [0.95, 0.95, 0.9] : f < 0.85 ? [0.85, 0.2, 0.12] : [0.6, 0.35, 0.75])); }
-      else if (r > 0.985) put('stone', x, y, L.h, r * 20, 0.15 + hash2(gx, gy, 47) * 0.4, 0.45, 0.42, 0.38);
     }
     for (const [k, im] of Object.entries(this.m)) { im.count = n[k]; im.visible = n[k] > 0; im.instanceMatrix.needsUpdate = true; im.instanceColor.needsUpdate = true; }
     this.counts = n;

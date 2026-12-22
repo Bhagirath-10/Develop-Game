@@ -258,7 +258,8 @@ export class LandTerrain {
   // the ground height at a km point off the built tiles: the chunk's own grid when its finest mesh is in, else the land
   heightKm(x, y) {
     const c = this.chunks.get(Math.floor(x) + ',' + Math.floor(y));
-    if (c && c.data && c.segs === FINE) return gridHeight(c.data, x, y);
+    // the drawn ground where a square is drawn (whatever its detail: nothing floats over a coarse square or sinks in it)
+    if (c && c.data && c.mesh && c.mesh.visible) return gridHeight(c.data, x, y);
     return this.fn.height(x, y);
   }
   // a built tile came in or went: the land along its edges is made again to meet it

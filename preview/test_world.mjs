@@ -12,7 +12,7 @@
 //     kept short), a goal no road reaches is a dashed line, a resting worn stick does not move him, a body that fails
 //     to load is replaced by another built body (no grey dummy), turns are the same at 30 and 120 frames a second.
 // Desktop (1280 x 720, ?q=low) and a phone held sideways (Pixel 7 landscape).  Pictures: aerial, street, the map.
-//   node preview/test_world.mjs     (after: npm run build)     Env: WORLD_ONLY=desktop|phone, WORLD_PARTS=data,ground,town,water,map,perf
+//   node preview/test_world.mjs     (after: npm run build)     Env: WORLD_ONLY=desktop|phone, WORLD_PARTS=data,ground,edges,town,water,map,perf
 // Writes preview/out/world/report.json and the pictures; exits with 1 on a failed check or a page error.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -27,7 +27,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.join(HERE, 'out', 'world');
 fs.mkdirSync(OUT, { recursive: true });
 const SLOW = process.env.CI ? 3 : 1;
-const PARTS = (process.env.WORLD_PARTS || 'data,ground,town,water,map,perf,p7').split(',');
+const PARTS = (process.env.WORLD_PARTS || 'data,ground,edges,town,water,map,perf,p7').split(',');
 import { turnK } from './src/game/player/turn.js';
 const report = { started: new Date().toISOString(), runs: {} };
 let failed = false, passes = 0;
@@ -57,7 +57,7 @@ async function run(name, opts, query) {
   // (while a menu or the map is open the world stands still and draws no frames: wait on the clock then)
   const playing = () => E(() => window.__preview.ui.mode() === 'play');
   const tick = async (k) => { if (await playing()) await frames(k); else await page.waitForTimeout(400 * k); };
-  const until = async (what, fn, ms = 60000) => { const end = Date.now() + ms * SLOW; for (;;) { let v = null; try { v = await E(fn); } catch { v = null; } if (v) return v; if (Date.now() > end) return null; await tick(1); } };
+  const until = async (what, fn, ms = 60000, arg) => { const end = Date.now() + ms * SLOW; for (;;) { let v = null; try { v = await E(fn, arg); } catch { v = null; } if (v) return v; if (Date.now() > end) return null; await tick(1); } };
   const shot = async (file, note) => { await tick(2); const f = path.join(OUT, `${name}_${file}.png`); await page.screenshot({ path: f, timeout: 300000 }); R.shots.push({ file: path.relative(HERE, f), note }); };
   const L = (fn, a) => E(([f, x]) => (0, eval)(f)(window.__preview.land, x), [fn.toString(), a]);
   // put the hero at a km point, facing deg, the ground round it made
@@ -68,6 +68,21 @@ async function run(name, opts, query) {
   };
   // hold a key for some frames (the hero walks the way he faces with W)
   const hold = async (key, n) => { await page.keyboard.down(key); try { await frames(n); } finally { await page.keyboard.up(key); } };
+  // walk with W held until done(state) or max frames, reading the state WHILE the key is down (what stops him is then
+  // still in state.blocked); returns the last state and every stop seen
+  const walkWhile = async (done, max = 600) => {
+    const stops = {}; let s = await E(() => window.__preview.state()), last = s, still = 0;
+    await page.keyboard.down('KeyW');
+    try {
+      for (let n = 0; n < max; n += 3) {
+        await frames(3); s = await E(() => window.__preview.state());
+        if (s.blocked) stops[s.blocked] = (stops[s.blocked] || 0) + 1;
+        const moved = Math.hypot(s.x_km - last.x_km, s.y_km - last.y_km) * 1000; still = moved < 0.05 ? still + 1 : 0; last = s;
+        if (done(s) || still >= 12) break;
+      }
+    } finally { await page.keyboard.up('KeyW'); }
+    return { s, stops, stuck: still >= 12 };
+  };
   await E(() => { const P = window.__preview; P.setView('follow'); });
   await frames(3);
   const home = await E(() => { const s = window.__preview.state(); return { x: s.x_km, y: s.y_km }; });
@@ -112,10 +127,9 @@ async function run(name, opts, query) {
     const edge = await E(() => { const t = window.__preview.state().tiles.map((id) => id.slice(2).split('_').map(Number)).sort((a, b) => a[0] - b[0] || a[1] - b[1])[0]; return { x: t[0], y: t[1] + 0.5 }; });
     await go(edge.x + 0.02, edge.y, 270);
     await E(() => window.__preview.face(270));
-    await hold('KeyW', 40);
-    let s = await E(() => window.__preview.state());
-    for (let i = 0; i < 30 && s.x_km > edge.x - 0.008; i++) { await hold('KeyW', 30); s = await E(() => window.__preview.state()); }
-    check('the hero walks off the built tile onto the land', s.x_km < edge.x - 0.005 && s.blocked !== 'edge of the built world', { edge: edge.x, x: s.x_km, blocked: s.blocked });
+    const wk = await walkWhile((q) => q.x_km < edge.x - 0.01);
+    const s = wk.s;
+    check('the hero walks off the built tile onto the land', s.x_km < edge.x - 0.005, { edge: edge.x, x: s.x_km, stops: wk.stops, stuck: wk.stuck });
     check('his feet are on the ground there', s.ground !== null && Math.abs(s.y - s.ground) < 0.35, { y: s.y, ground: s.ground });
     const t = await L((land) => land.terrain());
     check('the chunks round him are in, the far land too', t.shown >= (name === 'phone' ? 1 : 3) && t.farTris > 1000, t);
@@ -130,6 +144,76 @@ async function run(name, opts, query) {
   }
 
   // ---------------------------------------------------------------- 3. a town with no built tile; rivers; ferries; trees
+  if (PARTS.includes('edges')) {
+    step('edges');
+    // what stops a step from p along dir (the game's own tests: moves.js stepMove for the feet, mount.js drive for the
+    // horse and the chariot, with their half widths): null or why
+    const SWEEP = `(function (lines, mode) {
+      const P = window.__preview, h = P.hero._h, w = h.world;
+      const half = mode === 'foot' ? 0 : mode === 'horse' ? 0.45 : 0.95, out = [];
+      const stepWhy = (p, dir, len) => {
+        const next = p.clone().addScaledVector(dir, len);
+        for (const o of half ? [-half, 0, half] : [0]) {
+          const q = p.clone(); q.x += dir.z * o; q.z -= dir.x * o;
+          if (h.wallAhead(q, dir, len + (half ? 0.3 : 0))) return 'wall';
+        }
+        if (h.bumpInto(next)) return 'bump';
+        const fy = h.floorAt(next, p.y + (half ? 0.5 : 0));
+        if (fy === null) return 'no ground';
+        if (half && h.moves.waterDepth(next) > 0.9) return 'deep';
+        if (fy - p.y > (half ? 0.9 : 0.75)) return 'step';
+        return null;
+      };
+      for (const L of lines) {
+        const a = w.toLocal(L.ax, L.ay), b = w.toLocal(L.bx, L.by), dir = b.clone().sub(a).setY(0); const len = dir.length(); dir.normalize();
+        const p = a.clone(); p.y = h.floorAt(p, (w.heightAt(p, false) ?? 0) + 0.5) ?? w.heightAt(p, false) ?? 0;
+        let why = null, at = 0;
+        for (let t = 0; t < len; t += 0.5) { why = stepWhy(p, dir, 0.5); if (why) { at = t; break; } p.addScaledVector(dir, 0.5); p.y = h.floorAt(p, p.y + 0.5) ?? p.y; }
+        out.push({ ...L, why, at: why ? Math.round(at * 10) / 10 : null });
+      }
+      return out;
+    })`;
+    const sweep = (lines, mode) => E(([f, l, m]) => (0, eval)(f)(l, m), [SWEEP, lines, mode]);
+    const tiles = await E(() => window.__preview.state().tiles.map((id) => id.slice(2).split('_').map(Number)));
+    const sides = [];
+    for (const [tx, ty] of tiles) {
+      for (let k = 0.1; k < 0.95; k += 0.1) {
+        sides.push({ id: `${tx}_${ty} W`, ax: tx + 0.015, ay: ty + k, bx: tx - 0.015, by: ty + k, edge: 15 });
+        sides.push({ id: `${tx}_${ty} E`, ax: tx + 0.985, ay: ty + k, bx: tx + 1.015, by: ty + k, edge: 15 });
+        sides.push({ id: `${tx}_${ty} S`, ax: tx + k, ay: ty + 0.015, bx: tx + k, by: ty - 0.015, edge: 15 });
+        sides.push({ id: `${tx}_${ty} N`, ax: tx + k, ay: ty + 0.985, bx: tx + k, by: ty + 1.015, edge: 15 });
+      }
+    }
+    const both = sides.concat(sides.map((l) => ({ ...l, id: l.id + ' in', ax: l.bx, ay: l.by, bx: l.ax, by: l.ay })));
+    const R0 = { tiles: tiles.length, lines: both.length };
+    for (const mode of ['foot', 'horse', 'chariot']) {
+      // the lines near each tile are tested with the hero there (the tiles' colliders and the land's chunks in)
+      const res = [];
+      for (const [tx, ty] of tiles) {
+        await go(tx + 0.5, ty + 0.5, 0);
+        res.push(...await sweep(both.filter((l) => l.id.startsWith(`${tx}_${ty} `)), mode));
+      }
+      // stopped right at the seam (within 6 m of it) by what is not there on either side: the fault this looks for
+      const seam = res.filter((r) => r.why && Math.abs(r.at - r.edge) < 6 && r.why !== 'deep');
+      const why = {}; for (const r of res) if (r.why) why[r.why] = (why[r.why] || 0) + 1;
+      R0[mode] = { stopped: res.filter((r) => r.why).length, seam: seam.length, why, seamAt: seam.slice(0, 8).map((r) => `${r.id} ${r.why} @${r.at}`) };
+      check(`${mode}: every side of every built tile can be crossed both ways (nothing at the seam)`, seam.length === 0 && !why['no ground'], R0[mode]);
+    }
+    R.edges = R0;
+    // the gates of the land's walled towns, both ways, on foot and in the chariot
+    const towns = await L((land) => land.spec.settlements.filter((s) => ['capital', 'city', 'town', 'hill_fort', 'fort'].includes(s.kind) && !land.world.tileAt(s.x, s.y) && !land.towns.builtSquare(s.x, s.y)).map((s) => ({ id: s.id, x: s.x, y: s.y, S: s.wallS })));
+    const gates = [];
+    for (const t of towns) {
+      await go(t.x, t.y - t.S - 0.06, 0);
+      await until('town made ' + t.id, (id) => window.__preview.land.towns().places.includes(id), 60000, t.id);
+      const lines = [[0, -1], [1, 0], [0, 1], [-1, 0]].map(([dx, dy], i) => ({ id: `${t.id} ${'SENW'[i]}`, ax: t.x + dx * (t.S + 0.04), ay: t.y + dy * (t.S + 0.04), bx: t.x + dx * (t.S - 0.04), by: t.y + dy * (t.S - 0.04), edge: 40 }));
+      const all = lines.concat(lines.map((l) => ({ ...l, id: l.id + ' out', ax: l.bx, ay: l.by, bx: l.ax, by: l.ay })));
+      for (const mode of ['foot', 'chariot']) for (const r of await sweep(all, mode)) gates.push({ ...r, mode });
+    }
+    const shut = gates.filter((g) => g.why && g.why !== 'deep');
+    check('every gate of every walled town on the land lets him through, on foot and in the chariot, both ways', towns.length >= 5 && shut.length === 0, { towns: towns.map((t) => t.id), gates: gates.length, shut: shut.slice(0, 10).map((g) => `${g.id} ${g.mode} ${g.why} @${g.at}`) });
+  }
+
   if (PARTS.includes('town')) {
     step('town');
     const ip = await L((land) => land.place('indraprastha'));
@@ -143,9 +227,9 @@ async function run(name, opts, query) {
     await E(() => window.__preview.setView('follow'));
     // through the gate (north): he gets in
     await go(ip.x, ip.y - ip.wallS - 0.02, 0); await E(() => window.__preview.face(0));
-    for (let i = 0; i < 30; i++) { await hold('KeyW', 25); const q = await E(() => window.__preview.state()); if (q.y_km > ip.y - ip.wallS + 0.012) break; }
-    let s = await E(() => window.__preview.state());
-    check('the gate lets him in', s.y_km > ip.y - ip.wallS + 0.006, { y: s.y_km, wall: ip.y - ip.wallS, blocked: s.blocked });
+    const wg = await walkWhile((q) => q.y_km > ip.y - ip.wallS + 0.012);
+    let s = wg.s;
+    check('the gate lets him in', s.y_km > ip.y - ip.wallS + 0.006, { y: s.y_km, wall: ip.y - ip.wallS, stops: wg.stops, stuck: wg.stuck });
     // a wall away from the gate stops him (on the strip between the moat and the wall, walking north at it)
     await go(ip.x + 0.12, ip.y - ip.wallS - 0.0068, 0); await E(() => window.__preview.face(0));
     const y0 = (await E(() => window.__preview.state())).y_km;

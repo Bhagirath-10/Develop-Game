@@ -9,7 +9,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { hash2 } from './noise.js';
-import { photoTexture } from '../materials.js';
+import { photoTexture, staticMaterial } from '../materials.js';
 
 // ---------------------------------------------------------------- the pieces (1 m units, standing on 0, centred)
 const S2L = (c) => { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
@@ -152,6 +152,8 @@ function townMaterial() {
 }
 
 let GEO = null;
+// what the camera looks through (open stalls and awnings, tents' open fronts, thin posts and poles)
+const SEE_THROUGH = new Set(['stall', 'post', 'banner', 'stand', 'well', 'logs', 'fire']);
 const geo = (k) => { if (!GEO) GEO = {}; return GEO[k] || (GEO[k] = PIECES[k]()); };
 
 // ---------------------------------------------------------------- a place's layout (metres east, north of its middle)
@@ -164,7 +166,7 @@ export function layout(s, chapter = 1, spots = []) {
   const KEEP = new Set(['wall', 'tower', 'post', 'well', 'altar', 'banner']);
   const add = (k, x, y, rot, w, h, d, solid = true) => {
     if (!KEEP.has(k) && near.some(([px, py]) => Math.hypot(px - x, py - y) < Math.max(w, d) / 2 + 9)) return;
-    items.push({ k, x, y, rot, w, h, d }); if (solid) solids.push({ x, y, hw: w / 2 + 0.15, hd: d / 2 + 0.15, rot, h });
+    items.push({ k, x, y, rot, w, h, d }); if (solid) solids.push({ x, y, hw: w / 2 + 0.15, hd: d / 2 + 0.15, rot, h, see: SEE_THROUGH.has(k) || Math.min(w, d) < 0.8 });
   };
   const Rm = s.size * 500;
   if (s.walled) {
@@ -317,7 +319,8 @@ export class LandTowns {
   constructor(o) {
     Object.assign(this, { world: o.world, fn: o.fn, spec: o.spec, phone: !!o.phone, chapter: o.chapter || (() => 1) });
     this.group = new THREE.Group(); this.group.name = 'land_towns'; o.group.add(this.group);
-    this.mat = townMaterial();
+    // (the phone: the shared mud material, no shader of its own to compile at the first picture; the colours per piece)
+    this.mat = this.phone ? staticMaterial('mud') : townMaterial();
     this.places = new Map();          // id -> { s, group, lay }
     this.cache = new Map();           // id -> layout (the map reads them too)
     this.t = 0;
@@ -375,19 +378,22 @@ export class LandTowns {
     if (this.rsAt && Math.hypot(this.rsAt.x - km.x, this.rsAt.y - km.y) < 0.15 && this.rsO === this.O) return;
     this.rsAt = { x: km.x, y: km.y }; this.rsO = this.O;
     const O = this.world.origin, R = this.phone ? 0.45 : 1.6, SZ = { well: [2.4, 1.1, 2.4], cart: [3.4, 1.6, 1.9], shrine: [3.6, 1.2, 3.6], seat: [1.8, 1, 1.6], mile: [1, 1, 1], stall: [4, 2.6, 3] };
-    if (!this.rs) { this.rs = {}; for (const k of Object.keys(SZ)) { const im = new THREE.InstancedMesh(geo(k), this.mat, this.phone ? 40 : 120); im.count = 0; im.frustumCulled = false; im.castShadow = !this.phone; im.receiveShadow = true; im.name = 'land_roadside_' + k; this.group.add(im); this.rs[k] = im; } }
-    const n = {}; this.rsSolid = [];
+    // (one merged mesh for all of them: one draw)
+    const parts = []; this.rsSolid = [];
     for (const it of this.spec.roadside) {
-      const im = this.rs[it.kind]; if (!im || Math.abs(it.x - km.x) > R || Math.abs(it.y - km.y) > R) continue;
-      if ((n[it.kind] || 0) >= im.instanceMatrix.count) continue;
+      if (!SZ[it.kind] || Math.abs(it.x - km.x) > R || Math.abs(it.y - km.y) > R || parts.length >= (this.phone ? 60 : 260)) continue;
       if (this.world.tileAt(it.x, it.y)) continue;
       const o = this.fn.sample(it.x, it.y, {}); if (o.h < 1.2 || o.town > 0.45 || o.street > 0.3) continue;
       const [w, h, d] = SZ[it.kind];
       _p.set((it.x - O.x) * 1000, o.h - 0.05, -(it.y - O.y) * 1000); _q.setFromAxisAngle(_up, it.rot); _s.set(w, h, d);
-      im.setMatrixAt(n[it.kind] = (n[it.kind] || 0), _m.compose(_p, _q, _s)); n[it.kind]++;
+      parts.push(geo(it.kind).clone().applyMatrix4(_m.compose(_p, _q, _s)));
       this.rsSolid.push({ x: _p.x, z: _p.z, r: Math.max(w, d) * 0.45 });
     }
-    for (const [k, im] of Object.entries(this.rs)) { im.count = n[k] || 0; im.visible = im.count > 0; im.instanceMatrix.needsUpdate = true; }
+    if (this.rs) { this.group.remove(this.rs); this.rs.geometry.dispose(); this.rs = null; }
+    if (parts.length) {
+      const g = mergeGeometries(parts); for (const q of parts) q.dispose();
+      this.rs = new THREE.Mesh(g, this.mat); this.rs.name = 'land_roadside'; this.rs.castShadow = !this.phone; this.rs.receiveShadow = true; this.group.add(this.rs);
+    }
   }
   // a thing by the road at a scene point (widened by pad m), or null
   bump(p, pad = 0) { for (const b of this.rsSolid || []) if ((b.x - p.x) ** 2 + (b.z - p.z) ** 2 < (b.r + pad) ** 2) return 'solid'; return null; }
@@ -451,7 +457,7 @@ export class LandTowns {
       if (Math.abs(lx) > pl.lay.R + dist || Math.abs(ly) > pl.lay.R + dist) continue;
       const base = pl.s.h ?? 0;
       for (const b of pl.lay.solids) {
-        if (b.ring || Math.abs(b.x - lx) > b.hw + b.hd + dist || Math.abs(b.y - ly) > b.hw + b.hd + dist) continue;
+        if (b.ring || b.see || Math.abs(b.x - lx) > b.hw + b.hd + dist || Math.abs(b.y - ly) > b.hw + b.hd + dist) continue;
         const c = Math.cos(b.rot), s = Math.sin(b.rot);
         const t = slab((lx - b.x) * c + (ly - b.y) * s, -(lx - b.x) * s + (ly - b.y) * c, dx * c + dy * s, -dx * s + dy * c, b.hw, b.hd);
         if (t === null || t > dist || t >= best) continue;
