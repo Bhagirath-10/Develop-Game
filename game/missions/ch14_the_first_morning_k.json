@@ -414,7 +414,110 @@
           }
         }
       ],
-      "next": "the_banner"
+      "next": "pressure"
+    },
+    {
+      "id": "pressure",
+      "checkpoint": true,
+      "on_enter": [],
+      "objectives": [
+        {
+          "id": "pressure_pick",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch14_the_first_morning_k.o.pressure_pick",
+            "en": "Choose, now.",
+            "hi": "अभी चुनो।"
+          },
+          "params": {
+            "conversation": "c_pressure"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "ch14.d1_saved_banner",
+            "equals": true
+          },
+          "goto": "the_banner"
+        },
+        {
+          "goto": "the_line"
+        }
+      ]
+    },
+    {
+      "id": "the_line",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "obj_line_breakers",
+          "npc": "npc_x_pandava_footman",
+          "model": "soldier",
+          "location": "loc_bhishma_division_slot_k"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "obj_line_breakers",
+          "task": "fight_player"
+        },
+        {
+          "do": "start_timer",
+          "timer": "t_the_line",
+          "seconds": 95
+        }
+      ],
+      "objectives": [
+        {
+          "id": "the_line_hold",
+          "type": "defend",
+          "hud": {
+            "key": "m.ch14_the_first_morning_k.o.the_line_hold",
+            "en": "Hold the line with Bhadra.",
+            "hi": "भद्र के साथ पंक्ति थामो।"
+          },
+          "location": "loc_bhishma_division_slot_k",
+          "radius_m": 30,
+          "params": {
+            "seconds": 50
+          }
+        },
+        {
+          "id": "the_line_foes",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch14_the_first_morning_k.o.the_line_foes",
+            "en": "Throw back the breakers (6).",
+            "hi": "घुसने वालों को पीछे फेंको (6)।"
+          },
+          "target": "obj_line_breakers",
+          "count": 6
+        }
+      ],
+      "fail": [
+        {
+          "id": "the_line_broke",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_the_line"
+          },
+          "reason": {
+            "key": "m.ch14_the_first_morning_k.f.the_line_broke",
+            "en": "The line broke.",
+            "hi": "पंक्ति टूट गई।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "t_the_line"
+        }
+      ],
+      "next": "the_turn"
     },
     {
       "id": "the_banner",
@@ -1294,6 +1397,50 @@
           "mood": "urgent"
         }
       ]
+    },
+    {
+      "id": "c_pressure",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_o_bhadra",
+          "text": {
+            "en": "The palm banner is down! And our line breaks!",
+            "hi": "ताड़-ध्वज गिर गया! और हमारी पंक्ति टूट रही है!"
+          },
+          "mood": "urgent"
+        }
+      ],
+      "choices": [
+        {
+          "id": "to_banner",
+          "text": {
+            "en": "Save the banner",
+            "hi": "ध्वज बचाओ"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch14.d1_saved_banner",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "to_line",
+          "text": {
+            "en": "Hold the line",
+            "hi": "पंक्ति थामो"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch14.d1_saved_banner",
+              "value": false
+            }
+          ]
+        }
+      ]
     }
   ],
   "medals": [
@@ -1388,7 +1535,12 @@
         "volleys": "hero"
       },
       "the_turn": "hold",
-      "sunset": "withdraw"
+      "sunset": "withdraw",
+      "pressure": "clash",
+      "the_line": {
+        "state": "fall_back",
+        "foe_morale": 75
+      }
     }
   },
   "rewards": {
@@ -1454,6 +1606,10 @@
     "the_banner_lost": {
       "en": "Grab it, then run straight back.",
       "hi": "उठाओ, फिर सीधे लौटो।"
+    },
+    "the_line_broke": {
+      "en": "Fight at the line. Do not chase.",
+      "hi": "पंक्ति पर लड़ो। पीछा मत करो।"
     },
     "deserted": {
       "en": "Stay near your patti.",

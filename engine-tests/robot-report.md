@@ -156,8 +156,8 @@ None found.
 | ch14_linen_for_the_field | story | passed | tear | v0 passed (outcome plain) in 102 s, 6 stages — other plays: v1 passed; v2 passed |
 | ch14_the_eighth_day_k | story | passed | sunset | v0 passed (outcome done) in 227 s, 5 stages — other plays: v1 passed; v2 passed |
 | ch14_the_eighth_day_p | story | passed | sunset | v0 passed (outcome done) in 108 s, 7 stages — other plays: v1 passed; v2 passed |
-| ch14_the_first_morning_k | story | passed | sunset | v0 passed (outcome done) in 360 s, 9 stages — other plays: v1 passed; v2 passed |
-| ch14_the_first_morning_p | story | passed | sunset | v0 passed (outcome done) in 376 s, 8 stages — other plays: v1 passed |
+| ch14_the_first_morning_k | story | passed | sunset | v0 passed (outcome done) in 365 s, 10 stages — other plays: v1 passed; v2 passed |
+| ch14_the_first_morning_p | story | passed | sunset | v0 passed (outcome done) in 322 s, 10 stages — other plays: v1 passed |
 | ch14_the_grandsires_secret_k | story | passed | bed | v0 passed (outcome done) in 322 s, 6 stages — other plays: v1 passed; v2 passed |
 | ch14_the_grandsires_secret_p | story | passed | bed | v0 passed (outcome done) in 352 s, 9 stages — other plays: v1 passed; v2 passed |
 | ch14_the_healers_for_the_grandsire | story | passed | the_wounded | v0 passed (outcome done) in 122 s, 7 stages — other plays: v1 passed |
@@ -334,8 +334,8 @@ Look at them when a mission behaves differently in the game.
 - **ch14_linen_for_the_field**: defeat the_door_foes: count 2 is more than the 1 spawned 'obj_cloth_thieves'; robot assumed the world sends more of them
 - **ch14_the_eighth_day_k**: defeat riders: count 6 is more than the 1 spawned 'npc_a_naga'; robot assumed the world sends more of them; defeat gap_foes: count 5 is more than the 1 spawned 'obj_naga_breakers'; robot assumed the world sends more of them
 - **ch14_the_eighth_day_p**: defeat gandhara: count 8 is more than the 1 spawned 'obj_gandhara_horse'; robot assumed the world sends more of them; escort body: 'obj_iravan_bier' has no walk_to task; robot led it to loc_vajra_slot_p (assumed it follows the player)
-- **ch14_the_first_morning_k**: defeat followers: count 10 is more than the 1 spawned 'obj_enemy_foot'; robot assumed the world sends more of them
-- **ch14_the_first_morning_p**: defeat advance: count 12 is more than the 1 spawned 'obj_enemy_foot'; robot assumed the world sends more of them; defeat breach_foes: count 6 is more than the 1 spawned 'obj_madra_foot'; robot assumed the world sends more of them; escort prince: 'obj_stretcher' has no walk_to task; robot led it to loc_vajra_slot_p (assumed it follows the player)
+- **ch14_the_first_morning_k**: defeat followers: count 10 is more than the 1 spawned 'obj_enemy_foot'; robot assumed the world sends more of them; defeat the_line_foes: count 6 is more than the 1 spawned 'obj_line_breakers'; robot assumed the world sends more of them
+- **ch14_the_first_morning_p**: defeat advance: count 12 is more than the 1 spawned 'obj_enemy_foot'; robot assumed the world sends more of them; escort prince: 'obj_stretcher' has no walk_to task; robot led it to loc_vajra_slot_p (assumed it follows the player); defeat breach_foes: count 6 is more than the 1 spawned 'obj_madra_foot'; robot assumed the world sends more of them
 - **ch14_the_grandsires_secret_k**: defeat raiders: count 4 is more than the 1 spawned 'obj_left_raiders'; robot assumed the world sends more of them
 - **ch14_the_grandsires_secret_p**: escort lead: 'krishna' has no walk_to task; robot led it to loc_bhishma_tent_k (assumed it follows the player)
 - **ch14_the_healers_for_the_grandsire**: defeat the_rush_foes: count 3 is more than the 1 spawned 'obj_desperate_wounded'; robot assumed the world sends more of them; escort lead_surgeons: 'npc_x_arrow_surgeon' has no walk_to task; robot led it to loc_bed_of_arrows (assumed it follows the player)

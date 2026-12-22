@@ -411,7 +411,128 @@
           "optional": true
         }
       ],
-      "next": "breach"
+      "next": "pressure"
+    },
+    {
+      "id": "pressure",
+      "checkpoint": true,
+      "on_enter": [],
+      "objectives": [
+        {
+          "id": "pressure_pick",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch14_the_first_morning_p.o.pressure_pick",
+            "en": "Choose, now.",
+            "hi": "अभी चुनो।"
+          },
+          "params": {
+            "conversation": "c_pressure"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "ch14.d1_saved_dhruva",
+            "equals": true
+          },
+          "goto": "dhruva"
+        },
+        {
+          "goto": "breach"
+        }
+      ]
+    },
+    {
+      "id": "dhruva",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_dhruva_down",
+          "model": "suta_wounded",
+          "location": "loc_field_pandava_front"
+        },
+        {
+          "do": "start_timer",
+          "timer": "t_dhruva",
+          "seconds": 150
+        }
+      ],
+      "objectives": [
+        {
+          "id": "dhruva_reach",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch14_the_first_morning_p.o.dhruva_reach",
+            "en": "Get to Dhruva, fast!",
+            "hi": "जल्दी ध्रुव के पास पहुँचो!"
+          },
+          "location": "loc_field_pandava_front",
+          "radius_m": 4
+        }
+      ],
+      "fail": [
+        {
+          "id": "dhruva_lost",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_dhruva"
+          },
+          "reason": {
+            "key": "m.ch14_the_first_morning_p.f.dhruva_lost",
+            "en": "Dhruva died out in front.",
+            "hi": "ध्रुव आगे ही मर गया।"
+          }
+        }
+      ],
+      "next": "dhruva_out"
+    },
+    {
+      "id": "dhruva_out",
+      "checkpoint": false,
+      "on_enter": [],
+      "objectives": [
+        {
+          "id": "dhruva_carry",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch14_the_first_morning_p.o.dhruva_carry",
+            "en": "Carry Dhruva back behind the carts.",
+            "hi": "ध्रुव को गाड़ियों के पीछे ले चलो।"
+          },
+          "target": "obj_dhruva_down",
+          "location": "loc_field_arrow_carts_p",
+          "radius_m": 15,
+          "count": 1,
+          "params": {
+            "carry": true
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "dhruva_lost",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_dhruva"
+          },
+          "reason": {
+            "key": "m.ch14_the_first_morning_p.f.dhruva_lost",
+            "en": "Dhruva died out in front.",
+            "hi": "ध्रुव आगे ही मर गया।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "t_dhruva"
+        }
+      ],
+      "next": "the_turn"
     },
     {
       "id": "breach",
@@ -1261,6 +1382,50 @@
           "mood": "urgent"
         }
       ]
+    },
+    {
+      "id": "c_pressure",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_o_suketu",
+          "text": {
+            "en": "Dhruva is down out front! And the left prong bends!",
+            "hi": "ध्रुव आगे गिरा है! और बाईं नोक झुक रही है!"
+          },
+          "mood": "urgent"
+        }
+      ],
+      "choices": [
+        {
+          "id": "to_dhruva",
+          "text": {
+            "en": "Run for Dhruva",
+            "hi": "ध्रुव के पास दौड़ो"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch14.d1_saved_dhruva",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "to_prong",
+          "text": {
+            "en": "Hold the prong",
+            "hi": "नोक थामो"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch14.d1_saved_dhruva",
+              "value": false
+            }
+          ]
+        }
+      ]
     }
   ],
   "medals": [
@@ -1358,7 +1523,12 @@
         "state": "hold",
         "volleys": "hero"
       },
-      "sunset": "withdraw"
+      "sunset": "withdraw",
+      "pressure": "clash",
+      "dhruva": {
+        "state": "fall_back",
+        "volleys": "hero"
+      }
     }
   },
   "rewards": {
@@ -1424,6 +1594,10 @@
     "breach_broke": {
       "en": "Fight at the prong. Do not chase.",
       "hi": "नोक पर लड़ो। पीछा मत करो।"
+    },
+    "dhruva_lost": {
+      "en": "Run straight out and straight back.",
+      "hi": "सीधे जाओ, सीधे लौटो।"
     },
     "trampled": {
       "en": "Keep moving out of the red rings.",
