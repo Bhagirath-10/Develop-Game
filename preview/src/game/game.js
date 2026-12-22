@@ -38,6 +38,7 @@ import { clueHidesMarker } from '../ui/guidance.js';
 import { Acting } from './acting.js';
 import { Leavers, OfferClock } from './comings.js';
 import { BowLesson } from './bow_lesson.js';
+import { OneText } from './one_text.js';
 import { warnClosing } from './closing.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -200,6 +201,7 @@ class Game {
     if (this.campaign) this.opening = new Opening(this);         // the first freedom: the master's horse, the town opens (opening.js)
     if (this.campaign) this.endcards = new EndCards(this);       // the title at the gate, the wheel at the first choice, after the war (endcards.js)
     if (this.campaign) this.progressGuard = new ProgressGuard(this);   // nothing open, no blip, a card left behind: put right (progress.js)
+    this.oneText = new OneText(this);       // one text at a time in free roam (one_text.js)
     this.setupInput();
     this.setHelp();
     this.onItems();
@@ -514,7 +516,7 @@ class Game {
     // the feed is short: "+2 Dharma", "Respect −2: Armoury master".  The same kind of change within a few seconds
     // adds up on one line instead of stacking new ones (sum: the running total of that line).
     const sums = new Map();
-    const sum = (key, d) => { const now = performance.now(), s = sums.get(key); const v = s && s.until > now ? s.v + d : d; sums.set(key, { v, until: now + 5000 }); return v; };
+    const sum = (key, d) => { const now = performance.now(), s = sums.get(key); const v = s && (s.until > now || (hud.waits && hud.waits(key))) ? s.v + d : d; sums.set(key, { v, until: now + 5000 }); if (!v && hud.forget) hud.forget(key); return v; };
     const sgn = (n) => `${n > 0 ? '+' : '−'}${Math.abs(n)}`;
     cam.on('Dharma', (e) => {
       const was = bandOf(e.from), now = bandOf(e.to); const v = sum('dharma', e.delta);
@@ -1157,6 +1159,7 @@ class Game {
     if (this.encounters) this.encounters.tick(gdt);
     if (this.tales) { this.tales.tick(gdt); this.jobpost.tick(gdt); }
     if (this.opening) this.opening.tick(gdt);
+    this.oneText.tick(gdt);
     if (this.endcards) this.endcards.tick(gdt);
     if (this.campaign) { this.campaign.tick(gdt); this.giverT = (this.giverT || 0) + gdt; if (this.giverT > 1) { this.giverT = 0; this.updateGivers(); } }
     if (this.progressGuard) this.progressGuard.tick(gdt);
