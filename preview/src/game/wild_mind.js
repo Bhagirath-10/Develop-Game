@@ -129,6 +129,8 @@ export function cellPlan(ci, cj, ctx) {
     const w = (K.where[ctx.land] ?? K.where.other) * activity(K.hours, ctx.hour);
     if (w > 0.02) left.push([id, w]);
   }
+  // an hour that suits few of them is a quiet hour: the place may stay empty
+  let all = 0; for (const [, w] of left) all += w; if (r() > all / 1.6) return null;
   const kinds = [];
   while (left.length && kinds.length < 4) {
     let s = 0; for (const [, w] of left) s += w;
