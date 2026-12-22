@@ -289,7 +289,20 @@ export class Solid {
         }
         if (best) break;
       }
-      if (!best) best = { yaw: B.yaw, x: B.pos.x, z: B.pos.z };
+      if (!best) {
+        // no way was clear (his feet at a wall in a lane): the feet off the wall, then the way with the most room, and
+        // back along it by what is missing; never left as he fell, through the wall
+        const col = this.collider(feet0); let fx = feet0.x, fz = feet0.z, top = -1, yawB = B.yaw;
+        _p.copy(feet0); if (this.wallPress(_p, _c, [0.3, 0.75], 0.45, DIR16) > 0) { fx += _c.x; fz += _c.z; }
+        for (let k = 0; k < 24; k++) {
+          const yaw = B.yaw + (k % 2 ? -1 : 1) * Math.ceil(k / 2) * (Math.PI / 12); _n.set(-Math.cos(yaw), 0, Math.sin(yaw)); let free = len + 0.5;
+          if (col) for (const hh of [0.3, 0.75]) { _o.set(fx, feet0.y + hh, fz); const t = this.wallT(col, _o, _n, len + 0.5); if (t >= 0 && t < free) free = t; }
+          if (free > top + 1e-3) { top = free; yawB = yaw; }
+        }
+        _n.set(-Math.cos(yawB), 0, Math.sin(yawB)); const miss = len + 0.3 - top;
+        if (miss > 0 && col) { let back = miss; for (const hh of [0.3, 0.75]) { _o.set(fx, feet0.y + hh, fz); _d.copy(_n).negate(); const t = this.wallT(col, _o, _d, miss + 0.3); if (t >= 0) back = Math.min(back, Math.max(0, t - 0.3)); } fx -= _n.x * back; fz -= _n.z * back; }
+        best = { yaw: yawB, x: fx, z: fz }; this.counts.lieFallback = (this.counts.lieFallback || 0) + 1;
+      }
       // the ground under feet and head: lifted by half his thickness, tilted with the slope
       const w = this.c.world; _n.set(-Math.cos(best.yaw), 0, Math.sin(best.yaw));
       _a.set(best.x, B.pos.y, best.z); _b.copy(_a).addScaledVector(_n, len);
@@ -343,6 +356,9 @@ export class Solid {
   testApi() {
     return { on: (v) => { if (v !== undefined) this.on = !!v; return this.on; }, counts: () => ({ ...this.counts }), msPerStep: () => (this.steps ? +(this.ms / this.steps).toFixed(3) : 0),
       reset: () => { this.ms = 0; this.steps = 0; }, bodies: () => this.bodies.length,
+      // each fallen body: where the plan lays his feet and head, and where his bones really are (m)
+      lies: () => this.bodies.filter((B) => B.state === 'down' && B.ref._lie).map((B) => { const L = B.ref._lie, c = capsule(B, {}), len = Math.max(1.2, B.h); const hx = L.x - Math.cos(L.yaw) * len, hz = L.z + Math.sin(L.yaw) * len;
+        return { id: B.id, fix: L.fix || 0, feetOff: +Math.hypot(c.b.x - L.x, c.b.z - L.z).toFixed(2), headOff: +Math.hypot(c.a.x - hx, c.a.z - hz).toFixed(2), boneLen: +Math.hypot(c.a.x - c.b.x, c.a.z - c.b.z).toFixed(2), len: +len.toFixed(2) }; }),
       clearAt: (x, y, z) => this.clearAt(V(x, y, z)), safeSpot: (x, y, z) => { const q = this.safeSpot(V(x, y, z)); return { x: q.x, y: q.y, z: q.z }; } };
   }
 }

@@ -14,6 +14,7 @@ export const SHAPE = {
   horse: { back: -0.75, front: 1.1, r: 0.32, mid: 1.0 },
   chariot: { back: -0.8, front: 3.3, r: 0.72, mid: 0.9 },
   cart: { back: -0.8, front: 2.4, r: 0.7, mid: 0.8 },
+  elephant: { back: -0.9, front: 0.95, r: 0.8, mid: 1.5 },          // elephant_rules.js BODY
 };
 
 // Deliberate contact: who may touch whom, and why.  Everything else that overlaps is a fault.
@@ -26,7 +27,8 @@ export const EXEMPT = {
   team: 'a chariot and its own horses, a cart and its ox',
   touch: 'an act of touch the story asks for: an embrace, touching the feet, a hold (acting.js marks it n.contact)',
   seated: 'a person sitting on a seat, a platform or a bed (person / prop only)',
-  keeper: 'a stall keeper standing in his own stall (person / prop only)',
+  keeper: 'a stall keeper standing in his own stall (person / prop only); the elephant\'s keeper at his shoulder',
+  herd: 'animals of one herd crowd together (wild.js keeps them apart in its own way)',
   hidden: 'a body not drawn: gone indoors, despawned, not loaded yet',
   review: 'the review fly mode (the ` key): the hero passes through everything',
 };
@@ -42,7 +44,7 @@ export function listBodies(c, range = 45, out = []) {
   const m = h && h.mount; const seated = !!(m && (m.riding || m.driving)) || !!(g && g.sys && g.sys.vehicle);
   out.push({ id: 'hero', kind: 'hero', name: 'hero', pos: hp.clone(), yaw: s.yaw, h: (c.hero.rig && c.hero.rig.height) || 1.75, r: R_PERSON, state: 'stand',
     obj: c.hero.obj, rig: c.hero.rig, ref: s, seated, fly: !!s.fast, air: !!(h && h.moves && (h.moves.air || h.moves.swim || h.moves.action || Math.abs(h.moves.vy || 0) > 0.01)) || Math.abs(s.vy || 0) > 0.01,       // a jump, a vault, a drop off a step, the water
-    held: h && h.acts && h.acts.busy && h.acts.busy.kind === 'takedown' ? h.acts.busy.a.ref : null, transit: !!(m && m.transit),
+    held: h && h.acts && h.acts.busy && h.acts.busy.kind === 'takedown' ? h.acts.busy.a.ref : null, transit: !!(m && m.transit) || !!(h && h.elephants && h.elephants.climb),
     robot: !!(g && g.autopilot && g.autopilot.on) });        // the tests' mission robot walks him in straight lines, through houses
   // townsmen in the saddle or on the cart's seat (player/rides.js): they sit, they do not stand
   let riders = null; if (h && h.rides) for (const R of h.rides.list) if (R.owner && (R.os === 'ride' || R.os === 'drive')) (riders || (riders = new Set())).add(R.owner);
@@ -84,6 +86,17 @@ export function listBodies(c, range = 45, out = []) {
     out.push({ id: 'ride:' + R.id, kind: cart ? 'cart' : 'horse', name: cart ? 'a carter\'s cart' : 'a townsman\'s horse', pos: x.pos.clone(), yaw: x.yaw, shape: cart ? SHAPE.cart : SHAPE.horse, state: 'mount', obj: null, ref: x,
       owner: R.owner || null, ownerOn: R.os === 'ride' || R.os === 'drive' });
   }
+  // the elephant to ride (player/elephant.js; ridden, his record is mount.horse and the hero sits: exempt as riding)
+  const el = h && h.elephants && h.elephants.E;
+  if (el && el.x && el.x.pos && el.B && el.B.o && el.B.o.visible !== false && near(el.x.pos)) out.push({ id: 'elephant', kind: 'elephant', name: 'the elephant', pos: el.x.pos.clone(), yaw: el.x.yaw || 0, shape: SHAPE.elephant, state: 'mount', obj: el.B.o, ref: el.x, own: true, ridden: !!h.elephants.on, keeper: el.keeper || null, fixed: true });
+  // the herds of the open land (wild.js; main.js hangs them on world.wild): each grown animal that is solid
+  const wd = c.world.wild;
+  if (wd && wd.herds && wd.group && wd.group.visible) { const ox = wd.env.ox(), oz = wd.env.oz();
+    for (const H of wd.herds) { if (H.asleep || !H.shown) continue; for (const a of H.m) {
+      if (!a.S || !a.S.solid || a.dead || a.flying) continue; _v.set(a.x - ox, 0, a.z - oz); if (!near(_v)) continue; _v.y = c.world.heightAt(_v, false) ?? hp.y;
+      const L = Math.max(0, a.S.len - a.S.r);
+      out.push({ id: 'wild:' + a.id, kind: 'animal', name: a.S.id || H.kind || 'wild animal', pos: _v.clone(), yaw: a.yaw, shape: { back: -L, front: L, r: a.S.r, mid: Math.max(a.S.r, (a.S.h || 1.2) * 0.6) }, state: 'mount', obj: null, ref: a, fixed: true, herd: H });
+    } } }
   const an = c.world.animals;
   if (an && an.live) for (const [key, a] of an.live) {
     if (!a.o.visible || !near(a.o.position)) continue;
@@ -191,6 +204,8 @@ export function exemptPair(a, b) {
     if (x.touch && (x.touch.with === 'hero' ? y.kind === 'hero' : !!y.ref && y.ref.id === x.touch.with)) return 'touch';
     if (x.seated && x.kind === 'mission') return y.kind === 'chariot' || y.kind === 'cart' || y.kind === 'hero' || y.seated ? 'passenger' : 'rider';
     if (x.owner && x.ownerOn && y.ref === x.owner) return 'rider';
+    if (x.kind === 'elephant' && x.keeper && y.ref === x.keeper) return 'keeper';          // the mahavata stands at his elephant's shoulder
+    if (x.herd && y.herd === x.herd) return 'herd';
   }
   return null;
 }

@@ -621,7 +621,7 @@ export class MissionWorld {
     if (n.task === 'fight_player' && !n.loaded) return true;             // nobody strikes before he can be seen
     if (n.task === 'fight_player') {
       const d = flat(n.pos).distanceTo(flat(hero));
-      if (d > 1.6 && d < 160) this.step(n, hero, dt, SPEED.run * 0.8, 1.6);        // (a foe 60 to 150 m off stood for ever: he comes)
+      if (d > 1.6 && d < (n.hostileFor ? 160 : 60)) this.step(n, hero, dt, SPEED.run * 0.8, 1.6);        // (a foe of a defeat objective 60 to 150 m off stood for ever: he comes)
       n.hitT = (n.hitT ?? 1.5) - dt;
       if (d <= 1.9 && n.hitT <= 0) { n.hitT = 1.8; this.hurtHero(3); }
       n.faceTarget = hero.clone();

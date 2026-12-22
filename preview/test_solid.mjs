@@ -347,6 +347,7 @@ async function partBrawl() {
     await shot(name, lane ? 'six foes in a narrow lane' : 'six foes, the hero\'s back to a wall');
     const r = await probe.stop(); keep(name, r); console.log(`  ${name}`, JSON.stringify(brief(r)), 'down', downs);
     report.parts[name].down = downs;
+    report.parts[name].lies = await E(() => ({ counts: window.__preview.solid.counts(), lies: window.__preview.solid.lies() })); console.log(`  ${name} lies`, JSON.stringify(report.parts[name].lies));
     check(`${name}: men went down in the fight`, downs >= 1, downs, true);
     // (a man going down swings through his fall: a touch of under a second on the way, before his bones are checked, is told, not failed)
     const hard = (r.events || []).filter((e) => !/ground|camera/.test(e.type) && e.s >= 1);
@@ -508,7 +509,11 @@ async function partMissions() {
     try {
       await E(() => { const P = window.__preview; P.game.autopilot({ simPerFrame: 1.0, pictures: false }); const pr = P.solidProbe(); pr.reset(); pr.start(); });
       const end = Date.now() + LIMIT * 1000; let st;
-      for (;;) { await sleep(1500); st = await E(() => { const s = window.__preview.game.autopilot().status(); return { status: s.status, stage: s.stage, sim: s.simSeconds }; }); if (['passed', 'failed', 'softlock'].includes(st.status) || Date.now() > end) break; }
+      for (;;) { await sleep(1500); st = await E(() => { const s = window.__preview.game.autopilot().status(); return { status: s.status, stage: s.stage, sim: s.simSeconds }; }); // (SOLID_DEBUG=<stage>: once in that stage, where the mission's carts and the hero's own chariot stand)
+        if (process.env.SOLID_DEBUG === st.stage && !out._dbg) { out._dbg = 1; console.log('  debug', JSON.stringify(await E(() => { const P = window.__preview, g = P.game, h = g.c.heroControls, m = h && h.mount; const r = (v) => v && [Math.round(v.x * 10) / 10, Math.round(v.z * 10) / 10];
+          return { vehicle: g.sys.vehicle, hero: r(g.heroF0()), props: [...g.props.values()].filter((p) => p.look).map((p) => ({ model: p.model, localId: p.localId, vis: p.obj.visible, driven: !!p.driven, pos: r(p.pos), look: r(p.look.position), escort: p.escort || null })),
+            chariot: m && m.chariot ? { pos: r(g.toF0 ? g.toF0(m.chariot.pos) : m.chariot.pos), scene: r(m.chariot.pos), root: r(g.root.position), driving: m.driving, vehicleId: m.chariot.vehicleId || null, vis: m.chariot.C && m.chariot.C.g.visible } : null }; }))); }
+        if (['passed', 'failed', 'softlock'].includes(st.status) || Date.now() > end) break; }
       const r = await E(() => window.__preview.solidProbe().stop().report(5));
       out[id] = { status: st.status, stage: st.stage, sim_s: st.sim, total: r.total, bodies: bodyFaults(r), by: Object.fromEntries(Object.entries(r.by).map(([k, v]) => [k, { count: v.count, seconds: v.seconds, worstCm: v.worstCm, worst: v.worst }])), exempt: r.exempt };
       console.log(`  ${id}: ${st.status} at ${st.stage}, ${st.sim} game s: ${JSON.stringify(brief(r).by)}`);
@@ -516,6 +521,7 @@ async function partMissions() {
     } catch (e) { out[id] = { error: String(e).slice(0, 200) }; report.errors.push(`${id}: ${String(e).slice(0, 200)}`); }
     await P.ctx.close();
   }
+  delete out._dbg;
   const sum = Object.values(out).reduce((n, m) => n + (m.bodies || 0), 0);
   report.parts.missions_total = sum;
   check(`missions: ${ids.length} missions through the autopilot, no body in a body, a wall, a tree or a prop`, sum === 0, Object.fromEntries(Object.entries(out).filter(([, m]) => m.bodies).map(([k, m]) => [k, Object.fromEntries(Object.entries(m.by).filter(([t]) => !/ground|camera/.test(t)).map(([t, v]) => [t, v.count]))])));

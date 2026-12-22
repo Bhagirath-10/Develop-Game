@@ -376,7 +376,7 @@ async function boot() {
   if (game && ctl) api.mystery = attachMystery(game, ctl, { world, state, camera }).testApi();     // strange things, never explained (src/game/mystery.js)
   if (game && ctl) api.guide = attachGuide(game, ctl, { world, state, ground, phone: !!looks.T.phone }).testApi();     // the wind, birds, smoke, clues (src/game/guide.js)
   if (game && ctl) api.sabha = attachSabha(game, ctl, { world, scene, camera, state, manifest, base: BASE, loadCharacter, phone: !!looks.T.phone, teleportKm: (x, y) => api.teleportKm(x, y) }).testApi();     // playing together (src/net, server/sabha)
-  if (game && ctl) api.wild = attachWild(game, ctl, { world, state, camera }).testApi();     // herds, birds, jackals, elephants of the open land (src/game/wild.js)
+  if (game && ctl) { world.wild = attachWild(game, ctl, { world, state, camera }); api.wild = world.wild.testApi(); }     // herds, birds, jackals, elephants of the open land (src/game/wild.js)
   if (P.get('townlife') !== '0') {
     town = new TownLife({ world, state, camera, npcs: () => npcs, groups, game: () => game, hero: () => ctl, wallAhead, treeAt, timeName: () => TIMES[timeIdx].name });
     api.town = town.testApi();
