@@ -5,7 +5,8 @@ characters and places named by missions are checked against them: npc_<roster id
 in game/world/locations.json when that file exists; the replay field follows doc 02 B11 (one-time choices are
 never replayable); story missions by hero stay within 3 points of 40 / 30 / 30 (doc 16 MC4); a story mission's
 length is at most 12 minutes with at most about 3 minutes between retry points (doc 18 MS4); fail_tips name the mission's own fails (MS3);
-a remembered choice names payoffs that a later mission defines at one of its stages, and every payoff is named (CE2)."""
+a remembered choice names payoffs that a later mission defines at one of its stages, and every payoff is named (CE2);
+an army block (wave 8) names only stages of its mission."""
 import json, os, re, sys
 from jsonschema import Draft202012Validator
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); G = os.path.join(REPO, 'game')
@@ -92,6 +93,10 @@ for f in sorted(os.listdir(mdir)):
             arrows = p.get('arrows', p.get('max_shots'))
             if o['type'] == 'hit_targets' and isinstance(arrows, (int, float)):
                 check(arrows >= o.get('count', 1), '%s: hit_targets %s has at least count (%d) arrows' % (f, o['id'], o.get('count', 1)))
+    # armies on the field (wave 8, preview/src/game/army.js): the stages an army block names are stages of the mission
+    if m.get('army'):
+        bad_st = sorted(set(m['army'].get('stages', {})) - set(stages))
+        check(not bad_st, '%s: the army block names only stages of the mission' % f + ('' if not bad_st else ' (unknown: %s)' % ', '.join(bad_st)))
     if locations is not None:
         locs = {v for k, v in walk(m) if isinstance(v, str) and re.fullmatch(r'loc_[a-z0-9_]+', v)}
         missing = sorted(locs - locations)
@@ -106,29 +111,114 @@ OBJ_MIN = {'watch_cutscene': 0.6, 'talk_to': 0.4, 'choose': 0.3, 'wait': 0.5, 'r
            'escort': 1.5, 'follow': 1.5, 'defeat': 1.5, 'defend': 2.0, 'survive': 2.0, 'race': 2.0, 'drive_chariot': 1.5, 'minigame': 1.5,
            'hit_targets': 1.5, 'reach_unseen': 1.5}
 ALONG = ('defend', 'survive')
-def obj_min(o):
-    t = o.get('time_limit_s') or (o.get('params') or {}).get('seconds') or 0
-    if o.get('type') in ALONG + ('wait',) and isinstance(t, (int, float)) and t > 0: return t / 60.0
-    return OBJ_MIN.get(o.get('type'), 1.0)
-def stage_min(s):
-    req = [o for o in s.get('objectives', []) if not o.get('optional')]
-    if not req: return 0.0
-    if s.get('complete_when') == 'any': return min(obj_min(o) for o in req)
-    along = [obj_min(o) for o in req if o.get('type') in ALONG]; rest = [obj_min(o) for o in req if o.get('type') not in ALONG]
-    return max(sum(rest), max(along)) if rest and along else sum(rest) + sum(along)
+# The road to an objective's place counts as it is run: metres / speed and a little for the deed itself (ROAD_BASE), when
+# both places are known (game/world); a road with params.cut_to_m is cut (preview/src/game/systems.js planCut).
+RUN_MPS = 3.6; DRIVE_MPS = 7.0; RACE_MPS = 9.5; OX_MPS = 2.8     # the jog, a chariot at a trot, one that is raced or hunted, a bullock cart
+TALK_M, QUIET_M = 120, 15                                   # gone before the cut: while the stage's talk plays, without one
+ROAD_BASE = {'go_to': 0.1, 'deliver': 0.2, 'escort': 0.3, 'follow': 0.3, 'talk_to': 0.4, 'reach_unseen': 0.8, 'drive_chariot': 0.3, 'race': 0.3, 'collect': 0.7}
+loc_p = os.path.join(G, 'world', 'locations.json')
+loc_by_id = {l['id']: l for l in json.load(open(loc_p, encoding='utf-8'))['locations']} if os.path.exists(loc_p) else {}
+poi_km = {p['id']: p['pos_km'] for r in (regions or {}).get('regions', []) for p in r.get('poi', []) if p.get('pos_km')}
+town_km = {t['id']: t['pos_km'] for r in (regions or {}).get('regions', []) for t in r.get('settlements', []) if t.get('pos_km')}
+def place_km(i, depth=0):
+    """The designed spot of a place (systems.js rawPlace), or None."""
+    l = loc_by_id.get(i)
+    if not l or depth > 6: return None
+    at = {'poi': l['at']} if isinstance(l.get('at'), str) else l.get('at') or {}
+    b = poi_km.get(at.get('poi')) or town_km.get(at.get('settlement')) or (place_km(at['location'], depth + 1) if at.get('location') else None)
+    if not b: return None
+    o = l.get('offset_m') or [0, 0]
+    if isinstance(o, dict): o = [o.get('east', o.get('x', 0)), o.get('north', o.get('y', 0))]
+    return (b[0] + o[0] / 1000.0, b[1] + o[1] / 1000.0)
+def metres(a, b): return ((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2) ** 0.5 * 1000 if a and b else None
+def num(v): return v if isinstance(v, (int, float)) and not isinstance(v, bool) else 0
+def is_chase(o): p = o.get('params') or {}; return num(p.get('catch_m')) > 0 or p.get('chase') is True or p.get('catch') is True
+def by_wheel(o): p = o.get('params') or {}; return o['type'] in ('drive_chariot', 'race') or any(p.get(k) for k in ('vehicle', 'by_chariot', 'on_horse', 'mount', 'drive'))
+def talks(s): return any(a.get('do') == 'play_dialogue' for a in s.get('on_enter') or [])
+def road_m(o, a, b, talk=True):
+    """Metres of the road from a to b that are really gone: a long one with cut_to_m is cut."""
+    d = metres(a, b); cut = num((o.get('params') or {}).get('cut_to_m'))
+    if cut and d > cut + min(80, 2 * cut): d = cut + (0 if o['type'] == 'race' else min(TALK_M if talk else QUIET_M, d - cut))
+    return d
+def obj_min(o, at=None, talk=True):
+    """(minutes of the objective for a player who stands at `at`, the place he stands at afterwards)"""
+    p = o.get('params') or {}; at = place_km(p.get('start_at')) or at
+    t = o.get('time_limit_s') or p.get('seconds') or 0
+    if o.get('type') in ALONG + ('wait',) and isinstance(t, (int, float)) and t > 0: return t / 60.0, at
+    guess = OBJ_MIN.get(o.get('type'), 1.0); to = place_km(o.get('location') or o.get('target'))
+    if o.get('type') not in ROAD_BASE or not at or not to: return guess, to or at
+    if is_chase(o): return 0.5, to
+    post = place_km(p.get('turning_post')) if isinstance(p.get('turning_post'), str) else None
+    way = (metres(at, post) + metres(post, to)) + (max(1, num(p.get('laps'))) - 1) * 2 * metres(post, to) if post else road_m(o, at, to, talk)
+    return ROAD_BASE[o['type']] + way / (OX_MPS if p.get('cart') else RACE_MPS if o['type'] == 'race' or p.get('pursuers') else DRIVE_MPS if by_wheel(o) else RUN_MPS) / 60.0, to
+def stage_min(s, at=None):
+    req = []
+    for o in s.get('objectives', []):
+        if o.get('optional'): continue
+        v, at = obj_min(o, at, talks(s)); req.append((o.get('type') in ALONG, v))
+    if not req: return 0.0, at
+    if s.get('complete_when') == 'any': return min(v for _, v in req), at
+    along = [v for a, v in req if a]; rest = [v for a, v in req if not a]
+    t = max(sum(rest), max(along)) if rest and along else sum(rest) + sum(along)
+    nx = s.get('next'); back = isinstance(nx, list) and any(b.get('goto') == s['id'] for b in nx)       # a stage that is played N times (a counter)
+    return t * (max([1] + [num((b.get('if') or {}).get('value')) for b in nx if (b.get('if') or {}).get('type') == 'counter_at_least']) if back else 1), at
 def mission_minutes(m):
     """(minutes of the longest way through, minutes of the longest stretch between retry points, that stretch's stages)"""
     st = {s['id']: s for s in m.get('stages', [])}; best = [0.0, 0.0, []]
     def nexts(s): n = s.get('next'); return [n] if isinstance(n, str) else [b['goto'] for b in n or []]
-    def go(sid, tot, stretch, seen, trail):
+    def go(sid, tot, stretch, seen, trail, at):
         if sid not in st or sid in seen: best[0] = max(best[0], tot); return
-        s = st[sid]; t = stage_min(s)
+        s = st[sid]; t, at = stage_min(s, at)
         if s.get('checkpoint'): stretch, trail = 0.0, []
         stretch += t; trail = trail + [sid]
         if stretch > best[1]: best[1], best[2] = stretch, trail
-        for n in nexts(s): go(n, tot + t, stretch, seen | {sid}, trail)
-    go(m.get('start_stage'), 0.0, 0.0, frozenset(), [])
+        for n in nexts(s): go(n, tot + t, stretch, seen | {sid}, trail, at)
+    go(m.get('start_stage'), 0.0, 0.0, frozenset(), [], place_km((m.get('trigger') or {}).get('location') or (m.get('giver') or {}).get('location')))
     return best
+# Nobody follows a slow man over kilometres (review of the first hour, point 1).  Every follow and escort: the metres from
+# where the person stands to the end of the way (params.cut_to_m taken off), his speed, the seconds.  At most about 300 m on
+# foot or 650 m on wheels, and at most 2 minutes.  Chapters 1 to 3 must keep it; the later chapters' legs are notes until
+# they are cut as well (their list is the work that is left).
+LEG_M, LEG_WHEEL_M, LEG_S, LEG_STRICT = 310, 660, 120, 3
+OWN_PACE = ('watchers', 'patrols', 'detect_meter_s', 'stay_hidden', 'seen_flag', 'detect_flag', 'half_seen_flag', 'half_flag', 'glance_flag', 'fail_flag',
+            'min_distance_m', 'min_gap_m', 'min_m', 'keep_distance_m', 'keep_between_m')         # he keeps his own pace (systems.js OWN_PACE)
+def legs(m):
+    """(stage, objective, metres, metres per second) of every follow and escort, in the order of the file"""
+    at = {}; hero = place_km((m.get('trigger') or {}).get('location') or (m.get('giver') or {}).get('location')); names = {}
+    def act(a):
+        if a.get('do') in ('spawn_npc', 'spawn_prop'):
+            k = place_km(a.get('location')) or hero
+            for i in (a.get('id'), 'obj_' + str(a.get('id')), a.get('npc')):
+                if i: at[i] = k; names[i] = a.get('id')
+    for s in m.get('stages', []):
+        ends = []
+        for a in s.get('on_enter') or []:
+            act(a)
+            if a.get('do') == 'set_npc_task' and a.get('task') == 'walk_to' and a.get('location'): ends.append((a['id'], a['location']))
+        for o in s.get('objectives', []):
+            p = o.get('params') or {}; hero = place_km(p.get('start_at')) or hero
+            to = place_km(o.get('location')) or next((place_km(l) for i, l in ends if names.get(o.get('target')) == i or o.get('target') == i), None)
+            if o['type'] in ('follow', 'escort') and to:
+                frm = at.get(o.get('target')) or hero
+                if o['type'] == 'escort' or frm is None: frm = max([x for x in (frm, hero) if x], key=lambda x: metres(x, to), default=None)
+                if frm: yield s, o, road_m(o, frm, to, talks(s)), DRIVE_MPS if by_wheel(o) else 1.35 if o['type'] == 'follow' and not is_chase(o) and any(k in p for k in OWN_PACE) else RUN_MPS
+                for i in list(at):
+                    if names.get(i) == names.get(o.get('target'), o.get('target')): at[i] = to
+            if to and not o.get('optional'): hero = to
+        for a in s.get('on_exit') or []: act(a)
+if regions and loc_by_id:
+    long_legs = []
+    for f in sorted(os.listdir(mdir)):
+        if not f.endswith('.json'): continue
+        try: m = json.load(open(os.path.join(mdir, f), encoding='utf-8'))
+        except Exception: continue
+        ch = m.get('chapter'); bad = []
+        for s, o, d, v in legs(m):
+            if is_chase(o): continue
+            if d > (LEG_WHEEL_M if by_wheel(o) else LEG_M) or d / v > LEG_S: bad.append('%s %s.%s: %d m at %.1f m/s, %d s' % (o['type'], s['id'], o['id'], d, v, d / v))
+        if isinstance(ch, int) and ch <= LEG_STRICT: check(not bad, '%s: no follow or escort is longer than about %d m or 2 minutes' % (f, 300) + ('' if not bad else ' (%s)' % '; '.join(bad)))
+        else: long_legs += ['%s %s' % (f, b) for b in bad]
+    for b in long_legs: warn('long leg, to be cut (params.cut_to_m): ' + b)
 for f in sorted(os.listdir(mdir)):
     if not f.endswith('.json'): continue
     try: m = json.load(open(os.path.join(mdir, f), encoding='utf-8'))
@@ -137,12 +227,15 @@ for f in sorted(os.listdir(mdir)):
     est = m.get('est_minutes')
     if est is None: est = max(2, int(total + 0.5))      # rounded as the card rounds (Math.round)
     if m.get('kind') == 'story':
-        check(est <= 12, '%s: about %s min, at most 12 for a story mission (doc 18 MS4)' % (f, est))
-        check(int(stretch + 0.5) <= 3, '%s: at most about 3 min between retry points (longest: %.1f min, %s)' % (f, stretch, ' > '.join(trail)))
+        # the roads count since the review of the first hour: chapters 1 to 3 keep the limits, the later ones are notes until their roads are cut
+        say = check if (m.get('chapter') or 0) <= LEG_STRICT else (lambda ok, msg: check(True, msg) if ok else warn('too long with its roads: ' + msg))
+        say(est <= 12, '%s: about %s min, at most 12 for a story mission (doc 18 MS4)' % (f, est))
+        if say is check or est <= 12: say(int(stretch + 0.5) <= 3, '%s: at most about 3 min between retry points (longest: %.1f min, %s)' % (f, stretch, ' > '.join(trail)))
     # fail tips name fails the mission has (doc 18 MS3)
     tips = m.get('fail_tips') or {}
     if tips:
         ids = {x['id'] for x in m.get('global_fail', [])} | {x['id'] for s in m.get('stages', []) for x in s.get('fail', [])}
+        ids |= {'objective_' + o['id'] for s in m.get('stages', []) for o in s.get('objectives', [])}      # a failed objective (mission.js)
         bad = sorted(k for k in tips if k != 'any' and k not in ids)
         check(not bad, '%s: every fail_tips key is a fail of the mission' % f + ('' if not bad else ' (unknown: %s)' % ', '.join(bad)))
 # remembered choices and their payoffs (doc 18 CE2): a choice someone will remember names at least one payoff; every

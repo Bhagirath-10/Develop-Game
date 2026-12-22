@@ -9,18 +9,21 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { hash2 } from './noise.js';
-import { staticMaterial } from '../materials.js';
+import { photoTexture, staticMaterial } from '../materials.js';
 
 // ---------------------------------------------------------------- the pieces (1 m units, standing on 0, centred)
 const S2L = (c) => { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
 const C = (r, g, b) => [S2L(r), S2L(g), S2L(b)];
 const MUD = C(176, 142, 104), MUD_D = C(140, 108, 78), LIME = C(226, 214, 190), THATCH = C(168, 136, 82), THATCH_D = C(120, 96, 58),
-  BRICK = C(160, 98, 70), TILE = C(150, 70, 48), CLOTH = C(214, 198, 168), CLOTH_R = C(160, 60, 44), WOOD = C(96, 70, 46), LEAF = C(104, 112, 62),
+  BRICK = C(152, 108, 80), TILE = C(150, 70, 48), CLOTH = C(214, 198, 168), CLOTH_R = C(160, 60, 44), WOOD = C(96, 70, 46), LEAF = C(104, 112, 62),
   STONE = C(150, 140, 124), EARTH = C(130, 104, 74);
+// the kind of surface of a colour (the town material draws its detail by it): 0 plaster or cloth, 1 brick, 2 thatch
+// or leaves, 3 wood, 4 roof tiles, 5 stone, 6 earth
+const SURF = new Map([[BRICK, 1], [THATCH, 2], [THATCH_D, 2], [LEAF, 2], [WOOD, 3], [TILE, 4], [STONE, 5], [EARTH, 6]]);
 function paint(g, col) {
-  const n = g.attributes.position.count, a = new Float32Array(n * 3);
+  const n = g.attributes.position.count, a = new Float32Array(n * 3), sf = new Float32Array(n).fill(SURF.get(col) || 0);
   for (let i = 0; i < n; i++) { a[i * 3] = col[0]; a[i * 3 + 1] = col[1]; a[i * 3 + 2] = col[2]; }
-  g.setAttribute('color', new THREE.BufferAttribute(a, 3)); if (g.attributes.uv) g.deleteAttribute('uv');
+  g.setAttribute('color', new THREE.BufferAttribute(a, 3)); g.setAttribute('surf', new THREE.BufferAttribute(sf, 1)); if (g.attributes.uv) g.deleteAttribute('uv');
   return g.index ? g.toNonIndexed() : g;
 }
 const box = (w, h, d, x, y, z, col) => paint(new THREE.BoxGeometry(w, h, d).translate(x, y + h / 2, z), col);
@@ -69,13 +72,88 @@ const PIECES = {
   banner: () => merge([box(0.06, 1, 0.06, 0, 0, 0, WOOD), box(0.02, 0.22, 0.4, 0, 0.74, 0.2, CLOTH_R)]),
   logs: () => merge([0, 1, 2].map((i) => paint(new THREE.CylinderGeometry(0.15, 0.15, 1, 6).rotateZ(Math.PI / 2).translate(0, 0.15 + i * 0.25, (i - 1) * 0.15), WOOD))),
   stone: () => box(1, 1, 1, 0, 0, 0, STONE),
+  // by the road: a parked bullock cart (bed, two spoked wheels as discs, the yoke pole), the stone platform round a
+  // sacred tree, a stone seat, a milestone with an ochre top
+  cart: () => merge([box(1, 0.12, 0.5, 0, 0.42, 0, WOOD), box(1, 0.25, 0.04, 0, 0.54, 0.24, WOOD), box(1, 0.25, 0.04, 0, 0.54, -0.24, WOOD),
+    ...[-0.31, 0.31].map((z) => paint(new THREE.CylinderGeometry(0.34, 0.34, 0.06, 10).rotateX(Math.PI / 2).translate(0.05, 0.34, z), WOOD)), box(0.9, 0.05, 0.05, 0.92, 0.38, 0, WOOD)]),
+  shrine: () => merge([box(1, 0.35, 1, 0, 0, 0, STONE), box(0.72, 0.3, 0.72, 0, 0.35, 0, STONE), box(0.12, 0.28, 0.12, 0.42, 0.35, 0.42, C(180, 90, 50))]),
+  seat: () => merge([box(1, 0.08, 0.4, 0, 0.38, 0, STONE), box(0.12, 0.38, 0.32, 0.38, 0, 0, STONE), box(0.12, 0.38, 0.32, -0.38, 0, 0, STONE)]),
+  mile: () => merge([box(0.3, 0.9, 0.22, 0, 0, 0, STONE), box(0.31, 0.18, 0.23, 0, 0.9, 0, C(190, 100, 50))]),
+  // a merlon of the battlements; the gatehouse (walls, small windows, a tiled roof); a gate's door leaf of planks
+  merlon: () => box(1, 1, 1, 0, 0, 0, BRICK),
+  gatehouse: () => merge([box(1, 1, 1, 0, 0, 0, BRICK), box(1.04, 0.08, 1.04, 0, 1, 0, MUD_D), ...[-0.3, -0.1, 0.1, 0.3].map((x) => box(0.06, 0.3, 1.02, x, 0.45, 0, C(40, 30, 22))), hip(1.15, 1.15, 0.55, 1.08, TILE, 0.2)]),
+  door: () => merge([box(1, 1, 1, 0, 0, 0, WOOD), ...[0.2, 0.5, 0.8].map((y) => box(1.02, 0.05, 1.3, 0, y, 0, C(70, 52, 36)))]),
   // a camp's fire: a ring of stones, the ashes and a few sticks
   fire: () => merge([paint(new THREE.CylinderGeometry(0.5, 0.55, 0.25, 9, 1, true).translate(0, 0.12, 0), STONE), paint(new THREE.CylinderGeometry(0.45, 0.45, 0.05, 9).translate(0, 0.04, 0), C(70, 52, 40)),
     box(0.8, 0.08, 0.08, 0, 0.1, 0, WOOD), box(0.08, 0.08, 0.8, 0, 0.14, 0, WOOD)]),
   // the stands of a contest field: three tiers of planks on posts, a cloth awning over the top one
   stand: () => merge([box(1, 0.35, 0.34, 0, 0, -0.33, MUD), box(1, 0.68, 0.33, 0, 0, 0, MUD_D), box(1, 1, 0.33, 0, 0, 0.33, MUD), box(1, 0.05, 0.4, 0, 1.55, 0.3, CLOTH_R), box(0.03, 0.6, 0.03, 0.48, 1, 0.48, WOOD), box(0.03, 0.6, 0.03, -0.48, 1, 0.48, WOOD)]),
 };
+// The towns' material: the colours of the pieces with the detail of their surface drawn by their place in the world
+// (the pieces are boxes scaled to tens of metres, a picture on them would stretch): mud-brick courses with mortar on the
+// walls and towers, lime plaster with a grimy foot on the houses, thatch in streaks, roof tiles in rows, wood grain.
+function townMaterial() {
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, flatShading: true, side: THREE.DoubleSide });
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.uTownPhoto = { value: photoTexture('plaster') };
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float surf;\nvarying float vSurf;\nvarying vec3 vTW;\nvarying vec3 vTN;\nvarying float vLY;')
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+      { vec4 tw = vec4(transformed, 1.0); vec3 tn = objectNormal;
+        #ifdef USE_INSTANCING
+        tw = instanceMatrix * tw; tn = mat3(instanceMatrix) * tn;
+        #endif
+        vTW = (modelMatrix * tw).xyz; vTN = normalize(mat3(modelMatrix) * tn); vSurf = surf; vLY = position.y; }`);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+      uniform sampler2D uTownPhoto; varying float vSurf; varying vec3 vTW; varying vec3 vTN; varying float vLY;
+      float tH(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453); }`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+      {
+        vec3 n = normalize(vTN); vec3 an = abs(n);
+        // the face's own two directions: along the wall and up, or across a roof
+        vec2 uv = an.y > 0.6 ? vTW.xz : (an.x > an.z ? vec2(vTW.z, vTW.y) : vec2(vTW.x, vTW.y));
+        float s = floor(vSurf + 0.5), d = length(fwidth(uv));
+        float ph = texture2D(uTownPhoto, uv / 2.4).r;
+        float k = 1.0;
+        if (s == 1.0 || s == 5.0) {
+          // courses of mud brick 0.11 m high and 0.42 m long, each course set over the joints of the one below
+          float h = s == 5.0 ? 0.45 : 0.24, l = s == 5.0 ? 0.8 : 0.6;
+          float row = floor(uv.y / h); float x = uv.x / l + row * 0.5;
+          vec2 f = vec2(fract(x), fract(uv.y / h));
+          float mortar = (1.0 - smoothstep(0.0, 0.05 + 0.5 * d / l, min(f.x, 1.0 - f.x))) + (1.0 - smoothstep(0.0, 0.07 + 0.5 * d / h, min(f.y, 1.0 - f.y)));
+          k = mix(0.8 + 0.32 * tH(vec2(floor(x), row)), 1.0, smoothstep(0.08, 0.3, d));
+          k *= mix(1.0, 0.6, clamp(mortar, 0.0, 1.0) * (1.0 - smoothstep(0.06, 0.2, d)));
+          k *= mix(1.0, ph * 1.3, 0.35);
+          // weathering: rain streaks down the face, patches of old plaster, a darker damp foot
+          float big = texture2D(uTownPhoto, uv / 11.0 + 0.4).r;
+          float streak = smoothstep(0.55, 0.9, texture2D(uTownPhoto, vec2(uv.x / 3.0, uv.y / 40.0)).r);
+          k *= mix(0.78, 1.12, big) * (1.0 - 0.18 * streak);
+          if (an.y < 0.6) k *= mix(0.7, 1.0, smoothstep(0.0, 0.25, vLY));
+        } else if (s == 2.0) {
+          // thatch: long straw streaks down the slope, darker in their gaps
+          float st = fract(uv.x * 7.0 + tH(vec2(floor(uv.x * 7.0), 1.0)) * 0.5 + uv.y * 0.15);
+          k = mix(0.78 + 0.35 * smoothstep(0.0, 0.6, st) * (0.8 + 0.4 * ph), 1.0, smoothstep(0.03, 0.1, d));
+        } else if (s == 4.0) {
+          // roof tiles in rows a quarter metre apart, each row's lower edge in shade
+          float r = fract((an.y > 0.6 ? uv.y : uv.y) * 4.0 + tH(vec2(floor(uv.x * 4.5), 3.0)) * 0.1);
+          k = mix(0.75 + 0.35 * smoothstep(0.0, 0.5, r), 1.0, smoothstep(0.03, 0.12, d)) * (0.9 + 0.2 * tH(floor(uv * vec2(4.5, 4.0))));
+        } else if (s == 3.0) {
+          k = 0.85 + 0.3 * smoothstep(0.2, 0.8, fract(uv.y * 3.1 + sin(uv.x * 9.0) * 0.2)) * (0.8 + 0.2 * ph);
+        } else {
+          // plaster (and cloth): the photo, and a darker foot where rain splashes up the wall
+          k = mix(1.0, ph * 1.4, 0.7);
+          if (an.y < 0.6) k *= mix(0.72, 1.0, smoothstep(0.0, 0.18, vLY));
+        }
+        diffuseColor.rgb *= k;
+      }`);
+  };
+  m.customProgramCacheKey = () => 'land-town';
+  m.name = 'land_town';
+  return m;
+}
+
 let GEO = null;
+// what the camera looks through (open stalls and awnings, tents' open fronts, thin posts and poles)
+const SEE_THROUGH = new Set(['stall', 'post', 'banner', 'stand', 'well', 'logs', 'fire']);
 const geo = (k) => { if (!GEO) GEO = {}; return GEO[k] || (GEO[k] = PIECES[k]()); };
 
 // ---------------------------------------------------------------- a place's layout (metres east, north of its middle)
@@ -88,7 +166,15 @@ export function layout(s, chapter = 1, spots = []) {
   const KEEP = new Set(['wall', 'tower', 'post', 'well', 'altar', 'banner']);
   const add = (k, x, y, rot, w, h, d, solid = true) => {
     if (!KEEP.has(k) && near.some(([px, py]) => Math.hypot(px - x, py - y) < Math.max(w, d) / 2 + 9)) return;
-    items.push({ k, x, y, rot, w, h, d }); if (solid) solids.push({ x, y, hw: w / 2 + 0.15, hd: d / 2 + 0.15, rot, h });
+    items.push({ k, x, y, rot, w, h, d }); if (solid) solids.push({ x, y, hw: w / 2 + 0.15, hd: d / 2 + 0.15, rot, h, see: SEE_THROUGH.has(k) || Math.min(w, d) < 0.8 });
+  };
+  // the middle's well, altar or fire: about 6 m aside where a mission's place lies within 3 m of it (nobody set
+  // there stands in the well), on the side away from the places
+  const aside = (x, y) => {
+    if (!near.some(([px, py]) => Math.hypot(px - x, py - y) < 3 + 1.4)) return [x, y];
+    let best = [x + 6, y], bd = -1;
+    for (let k = 0; k < 12; k++) { const a = (k / 12) * Math.PI * 2, cx = x + Math.cos(a) * 6.5, cy = y + Math.sin(a) * 6.5, d = Math.min(...near.map(([px, py]) => Math.hypot(px - cx, py - cy))); if (d > bd) { bd = d; best = [cx, cy]; } }
+    return best;
   };
   const Rm = s.size * 500;
   if (s.walled) {
@@ -104,13 +190,23 @@ export function layout(s, chapter = 1, spots = []) {
         // the gate in the middle of the side
         // (the gate's gap, wherever the runs fall; no tower in it)
         const segs = u1 <= -gate || u0 >= gate ? [[u0, u1]] : [[u0, Math.min(u1, -gate)], [Math.max(u0, gate), u1]];
-        for (const [a, b] of segs) { if (b - a < 1) continue; const [x, y] = P((a + b) / 2, -S); add('wall', x, y, ang, b - a, H, 6); }
+        for (const [a, b] of segs) {
+          if (b - a < 1) continue; const [x, y] = P((a + b) / 2, -S); add('wall', x, y, ang, b - a, H, 6);
+          // battlements along its outer edge (the wall's walk is at 1.08 of its height)
+          for (let u = a + 1.2; u < b - 0.6; u += 2.4) { const [mx, my] = P(u, -S - 1.45); add('merlon', mx, my, ang, 1.3, 1.3, 0.6, false); items[items.length - 1].lift = H * 1.08; }
+        }
         if (Math.abs(u1) > gate + 12) { const [tx, ty] = P(u1, -S); add('tower', tx, ty, ang, 11, H + 3, 11); }
       }
       const [g1x, g1y] = P(-gate - 5, -S), [g2x, g2y] = P(gate + 5, -S);
       add('tower', g1x, g1y, ang, 10, H + 5, 12); add('tower', g2x, g2y, ang, 10, H + 5, 12);
       // the lintel over the gate (high: walked under)
       const [lx, ly] = P(0, -S); add('post', lx, ly, ang, gate * 2 + 2, 1.6, 7, false); items[items.length - 1].lift = H + 1.5;
+      // the gatehouse over it: a roofed room with its windows, banners on the gate towers, the doors standing open
+      add('gatehouse', lx, ly, ang, gate * 2 + 8, 4.2, 9, false); items[items.length - 1].lift = H + 3.1;
+      for (const sg of [-1, 1]) {
+        const [bx, by] = P(sg * (gate + 5), -S - 2); add('banner', bx, by, ang, 1, 7, 1, false); items[items.length - 1].lift = H + 5;
+        const [dx, dy] = P(sg * (gate - 0.25), -S + 3 + gate / 2); add('door', dx, dy, ang + Math.PI / 2, gate - 0.6, H - 1, 0.3, false);
+      }
       streets.push([P(0, -S - 30), P(0, 0)]);
     }
     // the king's house north of the middle, in its own walled yard; the market square in the middle
@@ -124,7 +220,7 @@ export function layout(s, chapter = 1, spots = []) {
       // the market's stalls
       const mk = cap ? 34 : 22;
       for (let i = 0; i < (cap ? 18 : 8); i++) { const a = (i / (cap ? 18 : 8)) * Math.PI * 2; add('stall', Math.cos(a) * mk, -20 + Math.sin(a) * mk * 0.7, -a + Math.PI / 2, 4, 2.6, 3); }
-      add('well', 0, -20, 0, 2.4, 1.1, 2.4);
+      { const [wx, wy] = aside(0, -20); add('well', wx, wy, 0, 2.4, 1.1, 2.4); }
     }
     // houses along the streets: blocks of 60-80 m between streets of 7 m (the two main ones 16 m)
     const blk = cap ? 66 : 54, half = Math.floor(S / blk);
@@ -196,9 +292,10 @@ export function layout(s, chapter = 1, spots = []) {
   const huts = kind === 'ashrama' ? 3 + Math.round(R(1) * 3) : kind === 'camp' ? 6 + Math.round(R(1) * 6) : kind === 'herders_camp' ? 6 + Math.round(R(1) * 6) : Math.max(8, Math.min(34, Math.round((Rm * Rm) / 520)));
   const piece = kind === 'ashrama' ? 'leaf' : kind === 'camp' ? 'tent' : kind === 'herders_camp' ? 'round' : kind === 'forest_village' ? 'round' : null;
   // the open ground in the middle: a well (a fire altar at a hermitage)
-  if (kind === 'ashrama') add('altar', 0, 0, 0, 2.2, 1, 2.2);
-  else if (kind === 'camp' || kind === 'herders_camp') { add('fire', 0, 0, 0, 2, 1, 2, false); add('logs', 4, 2, 0.6, 3, 1, 1.2); }
-  else add('well', 0, 0, 0, 2.4, 1.1, 2.4);
+  const [mx, my] = aside(0, 0);
+  if (kind === 'ashrama') add('altar', mx, my, 0, 2.2, 1, 2.2);
+  else if (kind === 'camp' || kind === 'herders_camp') { add('fire', mx, my, 0, 2, 1, 2, false); const [lx, ly] = aside(mx + 4, my + 2); add('logs', lx, ly, 0.6, 3, 1, 1.2); }
+  else add('well', mx, my, 0, 2.4, 1.1, 2.4);
   const ring0 = kind === 'ashrama' ? 14 : 16;
   for (let i = 0; i < huts; i++) {
     const a = (i / huts) * Math.PI * 2 + R(i + 40) * 0.5, r = ring0 + R(i + 60) * Math.max(10, Rm * 0.55);
@@ -231,7 +328,8 @@ export class LandTowns {
   constructor(o) {
     Object.assign(this, { world: o.world, fn: o.fn, spec: o.spec, phone: !!o.phone, chapter: o.chapter || (() => 1) });
     this.group = new THREE.Group(); this.group.name = 'land_towns'; o.group.add(this.group);
-    this.mat = staticMaterial('mud');
+    // (the phone: the shared mud material, no shader of its own to compile at the first picture; the colours per piece)
+    this.mat = this.phone ? staticMaterial('mud') : townMaterial();
     this.places = new Map();          // id -> { s, group, lay }
     this.cache = new Map();           // id -> layout (the map reads them too)
     this.t = 0;
@@ -249,33 +347,65 @@ export class LandTowns {
       const have = this.places.get(s.id);
       const built = this.world.tileAt(s.x, s.y) || this.builtSquare(s.x, s.y);          // a built tile has the place itself (also one still to come in)
       if (have && (d > reach + 0.5 || built)) { this.remove(have); this.places.delete(s.id); continue; }
-      if (!have && d < reach && !built && made < 1) { this.make(s); made++; }
+      if (!have && d < reach && !built && made < 1) { this.make(s, km); made++; }
+      // the phone: a walled town's houses only round the hero (its walls, towers and gates all), made again as he goes
+      else if (have && this.phone && s.walled && made < 1 && Math.hypot(have.at.x - km.x, have.at.y - km.y) > 0.09) { this.remove(have); this.make(s, km); made++; }
     }
     this.updateBoats(km);
+    this.updateRoadside(km);
   }
   builtSquare(x, y) { const T = this.world.m && this.world.m.tiles; return !!(T && T.some((t) => x >= t.x && x < t.x + 1 && y >= t.y && y < t.y + 1)); }
-  make(s) {
+  make(s, km) {
     const L = this.lay(s); const g = new THREE.Group(); g.name = 'town_' + s.id;
-    const by = new Map();
-    for (const it of L.items) { let a = by.get(it.k); if (!a) by.set(it.k, (a = [])); a.push(it); }
+    const by = new Map(), HOUSE = /^(flat|thatch|tall|round|stall)$/;
+    const hx = km ? (km.x - s.x) * 1000 : 0, hy = km ? (km.y - s.y) * 1000 : 0, near2 = 260 * 260;
+    for (const it of L.items) {
+      if (this.phone && s.walled && km && HOUSE.test(it.k) && (it.x - hx) ** 2 + (it.y - hy) ** 2 > near2) continue;
+      if (this.phone && (it.k === 'door' || it.k === 'banner')) continue;          // (the phone: two draws fewer a town)
+      let a = by.get(it.k); if (!a) by.set(it.k, (a = [])); a.push(it);
+    }
     const base = s.h ?? this.fn.height(s.x, s.y);
     for (const [k, list] of by) {
       const m = new THREE.InstancedMesh(geo(k), this.mat, list.length);
       list.forEach((it, i) => {
         // each piece on the ground under it (the place is levelled; its edge may not be)
         const inner = s.walled && Math.abs(it.x) < s.wallS * 1000 - 12 && Math.abs(it.y) < s.wallS * 1000 - 12;      // (inside the walls the ground is level)
-        const y = inner ? base - 0.05 : this.fn.height(s.x + it.x / 1000, s.y + it.y / 1000) - 0.05;
+        const y = it.lift ? 0 : inner ? base - 0.05 : this.fn.height(s.x + it.x / 1000, s.y + it.y / 1000) - 0.05;
         _p.set(it.x, (it.lift ? base + it.lift : y), -it.y); _q.setFromAxisAngle(_up, it.rot); _s.set(it.w, it.h, it.d);
         m.setMatrixAt(i, _m.compose(_p, _q, _s));
       });
       m.castShadow = !this.phone; m.receiveShadow = true; m.name = 'town_' + k;
       m.computeBoundingSphere(); g.add(m);
     }
-    const p = { s, group: g, lay: L };
+    const p = { s, group: g, lay: L, at: km ? { x: km.x, y: km.y } : { x: s.x, y: s.y } };
     this.place(p); this.group.add(g); this.places.set(s.id, p);
   }
   place(p) { const O = this.world.origin; p.group.position.set((p.s.x - O.x) * 1000, 0, -(p.s.y - O.y) * 1000); }
   remove(p) { this.group.remove(p.group); p.group.traverse((o) => { if (o.isInstancedMesh) o.dispose(); }); }
+  // the things by the roads near him (spec.roadside): one instanced mesh a kind, made again after 150 m
+  updateRoadside(km) {
+    if (this.rsAt && Math.hypot(this.rsAt.x - km.x, this.rsAt.y - km.y) < 0.15 && this.rsO === this.O) return;
+    this.rsAt = { x: km.x, y: km.y }; this.rsO = this.O;
+    const O = this.world.origin, R = this.phone ? 0.45 : 1.6, SZ = { well: [2.4, 1.1, 2.4], cart: [3.4, 1.6, 1.9], shrine: [3.6, 1.2, 3.6], seat: [1.8, 1, 1.6], mile: [1, 1, 1], stall: [4, 2.6, 3] };
+    // (one merged mesh for all of them: one draw)
+    const parts = []; this.rsSolid = [];
+    for (const it of this.spec.roadside) {
+      if (!SZ[it.kind] || Math.abs(it.x - km.x) > R || Math.abs(it.y - km.y) > R || parts.length >= (this.phone ? 60 : 260)) continue;
+      if (this.world.tileAt(it.x, it.y)) continue;
+      const o = this.fn.sample(it.x, it.y, {}); if (o.h < 1.2 || o.town > 0.45 || o.street > 0.3) continue;
+      const [w, h, d] = SZ[it.kind];
+      _p.set((it.x - O.x) * 1000, o.h - 0.05, -(it.y - O.y) * 1000); _q.setFromAxisAngle(_up, it.rot); _s.set(w, h, d);
+      parts.push(geo(it.kind).clone().applyMatrix4(_m.compose(_p, _q, _s)));
+      this.rsSolid.push({ x: _p.x, z: _p.z, r: Math.max(w, d) * 0.45 });
+    }
+    if (this.rs) { this.group.remove(this.rs); this.rs.geometry.dispose(); this.rs = null; }
+    if (parts.length) {
+      const g = mergeGeometries(parts); for (const q of parts) q.dispose();
+      this.rs = new THREE.Mesh(g, this.mat); this.rs.name = 'land_roadside'; this.rs.castShadow = !this.phone; this.rs.receiveShadow = true; this.group.add(this.rs);
+    }
+  }
+  // a thing by the road at a scene point (widened by pad m), or null
+  bump(p, pad = 0) { for (const b of this.rsSolid || []) if ((b.x - p.x) ** 2 + (b.z - p.z) ** 2 < (b.r + pad) ** 2) return 'solid'; return null; }
   // boats at the ferries near the hero (one instanced mesh)
   updateBoats(km) {
     if (!this.boats) {
@@ -336,7 +466,7 @@ export class LandTowns {
       if (Math.abs(lx) > pl.lay.R + dist || Math.abs(ly) > pl.lay.R + dist) continue;
       const base = pl.s.h ?? 0;
       for (const b of pl.lay.solids) {
-        if (b.ring || Math.abs(b.x - lx) > b.hw + b.hd + dist || Math.abs(b.y - ly) > b.hw + b.hd + dist) continue;
+        if (b.ring || b.see || Math.abs(b.x - lx) > b.hw + b.hd + dist || Math.abs(b.y - ly) > b.hw + b.hd + dist) continue;
         const c = Math.cos(b.rot), s = Math.sin(b.rot);
         const t = slab((lx - b.x) * c + (ly - b.y) * s, -(lx - b.x) * s + (ly - b.y) * c, dx * c + dy * s, -dx * s + dy * c, b.hw, b.hd);
         if (t === null || t > dist || t >= best) continue;

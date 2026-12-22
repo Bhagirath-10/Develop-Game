@@ -68,7 +68,7 @@ const hostServer = http.createServer((req, res) => {
   const name = decodeURIComponent(new URL(req.url, 'http://x').pathname).slice(1);
   const f = path.join(WORK, 'split', 'packs', name);
   host.requests.push({ name, range: req.headers.range || null });
-  if (!/^rathayuga-[a-z]+-[0-9a-f]{12}\.zip$/.test(name) || !fs.existsSync(f)) { res.writeHead(404); res.end(); return; }
+  if (!/^rathayuga-[a-z0-9]+-[0-9a-f]{12}\.zip$/.test(name) || !fs.existsSync(f)) { res.writeHead(404); res.end(); return; }
   const size = fs.statSync(f).size;
   let start = 0, end = size - 1, code = 200;
   const m = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || '');

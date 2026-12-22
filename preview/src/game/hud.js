@@ -191,14 +191,11 @@ export class Hud {
       st ? `<div><span>${esc(this.t('standing'))}</span><b>${st}</b></div>` : '',
       (r.items || []).length ? `<div><span>${esc(this.t('items'))}</span><b>${r.items.map((i) => esc(this.item(i))).join(', ')}</b></div>` : '',
       `<div><span>${esc(this.t('time'))}</span><b>${fmtTime(result.seconds)}</b></div>`,
-      result.outcome ? `<div><span>${esc(this.t('outcome'))}</span><b>${esc(result.outcome.replace(/_/g, ' '))}</b></div>` : '',
     ].join('');
-    const unl = (r.unlocks || []).map((u) => `<span>${esc(u.replace(':', ': ').replace(/_/g, ' '))}</span>`).join('');
     this.screen.className = 'g-screen on pass';
     this.screen.innerHTML = `<div class="box"><h1>${esc(this.t('mission_passed'))}</h1><h2>${esc(text(def.title))}</h2>` +
       `<h3>${esc(this.t('medals'))} ${result.medals.length} / ${(def.medals || []).length}</h3><ul class="medals">${medals}</ul>` +
       `<h3>${esc(this.t('rewards'))}</h3><div class="rewards">${rows}</div>` +
-      (unl ? `<h3>${esc(this.t('unlocked'))}</h3><div class="unlocks">${unl}</div>` : '') +
       `<div class="btns"></div></div>`;
     const b = el('button', 'g-btn continue', this.screen.querySelector('.btns'), esc(this.t('cont'))); b.type = 'button'; b.dataset.action = 'continue';
     b.addEventListener('click', onContinue);

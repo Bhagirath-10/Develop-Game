@@ -13,10 +13,10 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 // (bundled first, as the page is: some modules read text files through the bundler; three stays one copy)
 mkdirSync('out/openworld', { recursive: true });
 const file = `out/openworld/code_${process.pid}.mjs`;
-buildSync({ stdin: { contents: `export { Mount } from './src/game/player/mount.js'; export { placed } from './src/game/player/placed.js'; export { camClear, NearHide } from './src/game/camclear.js'; export { View } from './src/game/player/view.js'; export { faint, FAINT } from './src/game/player/faint.js'; export { Carry } from './src/game/player/satchel.js'; export { MissionRunner, Bus } from './src/game/mission.js';`, resolveDir: process.cwd() },
+buildSync({ stdin: { contents: `export { Mount } from './src/game/player/mount.js'; export { placed } from './src/game/player/placed.js'; export { camClear, NearHide } from './src/game/camclear.js'; export { View } from './src/game/player/view.js'; export { Tactics } from './src/game/player/tactics.js'; export { Carry } from './src/game/player/satchel.js'; export { MissionRunner, Bus } from './src/game/mission.js';`, resolveDir: process.cwd() },
   bundle: true, format: 'esm', platform: 'neutral', mainFields: ['module', 'main'], external: ['three', 'three/*'], loader: { '.txt': 'text' }, outfile: file, logLevel: 'error' });
 let mod; try { mod = await import('./' + file); } finally { rmSync(file, { force: true }); }
-const { Mount, placed, camClear, NearHide, View, faint, FAINT, Carry, MissionRunner, Bus } = mod;
+const { Mount, placed, camClear, NearHide, View, Tactics, Carry, MissionRunner, Bus } = mod;
 
 // ---- a flat world: walls are boxes; the hero's own tests on them (main.js wallAhead / freeSpot / bumpInto)
 const box = (x, z, w, d, h = 3) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })); m.position.set(x, h / 2, z); m.updateMatrixWorld(true); return m; };
@@ -134,13 +134,12 @@ const horses = (h) => h.scene.children.length;
   check('chance meetings: a fallback spot is one hidden by a house', /!fallback && !g\.lineOfSight\(/.test(enc));
   check('the touch stick lets go when the app is put away', /addEventListener\('blur', drop\)/.test(ctl) && /'hidden'\) drop\(\)/.test(ctl));
 }
-// ---- 8: beaten outside a mission he gets up again
+// ---- 8: beaten outside a mission he gets up again (player/tactics.js)
 {
-  const foe = { task: 'fight_player', hitT: 0 }; const h = hero(); h.melee.flinch = 0;
-  const sys = { heroHp: 0, foes: () => [foe], g: { runner: { busy: false }, c: { heroControls: h } } };
-  for (let t = 0; t < FAINT.secs + 0.2; t += 0.1) faint(sys, 0.1);
-  check('beaten on the road: up again with a little strength, the foe waits a moment', sys.heroHp === FAINT.prana && foe.hitT >= 2 && h.said.filter((x) => x === 'hero_down').length === 1, sys.heroHp);
-  sys.heroHp = 0; sys.g.runner.busy = true; for (let i = 0; i < 40; i++) faint(sys, 0.1); check('in a mission the fail card decides, not this', sys.heroHp === 0);
+  const h = hero(); h.melee.flinch = 0; const sys = { heroHp: 0 }; h.heal = (n) => { sys.heroHp += n; };
+  const me = { g: { sys, runner: { ctx: null } }, h, downFor: 0, log: [] }, up = (n) => { for (let i = 0; i < n; i++) Tactics.prototype.getUp.call(me, 0.1); };
+  up(20); check('beaten on the road: up again with a little strength, told once', sys.heroHp === 30 && h.said.filter((x) => x === 'hero_down').length === 1, sys.heroHp);
+  sys.heroHp = 0; me.g.runner.ctx = {}; up(40); check('in a mission the fail card decides, not this', sys.heroHp === 0);
 }
 // ---- 9: a thrown stone stops at a wall
 {

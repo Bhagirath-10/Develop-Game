@@ -250,13 +250,12 @@
           "location": "loc_trigarta_night_camp",
           "radius_m": 60,
           "params": {
-            "watchers": [
-              "sentries"
-            ],
+            "watchers": ["sentries"],
             "detect_meter_s": 3,
             "seen_flag": "ch12.scout_seen",
             "approach_from": "loc_ridge_top_m",
-            "hurt_counter": "trigartas_hurt"
+            "hurt_counter": "trigartas_hurt",
+            "cut_to_m": 150
           }
         }
       ],
@@ -388,6 +387,7 @@
             "en": "Get back to the herd station before the moon sets.",
             "hi": "चाँद डूबने से पहले गोशाला लौटो।"
           },
+          "params": { "cut_to_m": 150 },
           "location": "loc_matsya_ghosha_1",
           "radius_m": 20
         }
@@ -430,6 +430,7 @@
             "en": "Bahu's runner waits by the old boundary stone on the way home.",
             "hi": "घर के रास्ते पुराने सीमा-पत्थर के पास बाहु का हरकारा प्रतीक्षा कर रहा है।"
           },
+          "params": { "cut_to_m": 150 },
           "location": "loc_banganga_ford",
           "radius_m": 10
         },
@@ -477,6 +478,7 @@
             "en": "Tell the master of the king's cattle what you saw.",
             "hi": "राजा के पशुओं के अध्यक्ष को बताओ तुमने क्या देखा।"
           },
+          "params": { "cut_to_m": 150 },
           "target": "npc_sahadeva",
           "location": "loc_matsya_ghosha_1",
           "radius_m": 4
