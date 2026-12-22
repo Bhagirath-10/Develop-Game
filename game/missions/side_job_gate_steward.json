@@ -23,7 +23,7 @@
   "giver": {
     "npc": "npc_o_sudatta",
     "office": "kshattri",
-    "location": "loc_rajasuya_gate",
+    "location": "loc_gift_gate",
     "blip": {
       "icon": "job",
       "letter": "G",
@@ -57,7 +57,7 @@
   "trigger": {
     "type": "talk_to_npc",
     "npc": "npc_o_sudatta",
-    "location": "loc_rajasuya_gate",
+    "location": "loc_gift_gate",
     "radius_m": 5,
     "ask_to_start": true
   },
@@ -86,13 +86,32 @@
           "id": "sudatta",
           "npc": "npc_o_sudatta",
           "model": "steward",
-          "location": "loc_rajasuya_gate"
+          "location": "loc_gift_gate"
         },
         {
           "do": "spawn_prop",
           "id": "jars",
           "model": "jars_x4",
-          "location": "loc_rajasuya_gate"
+          "location": "loc_gift_gate"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "cookfire",
+          "model": "camp_fire",
+          "location": "loc_gift_cook_fires"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "cookpot",
+          "model": "cooking_pot",
+          "location": "loc_gift_cook_fires"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "cook",
+          "npc": "npc_x_old_cook",
+          "model": "cook_old",
+          "location": "loc_gift_cook_fires"
         },
         {
           "do": "set_flag",
@@ -119,7 +138,7 @@
             "en": "Take your place at the gate.",
             "hi": "द्वार पर अपनी जगह लो।"
           },
-          "location": "loc_rajasuya_gate",
+          "location": "loc_gift_gate",
           "radius_m": 8
         }
       ],
@@ -145,26 +164,26 @@
           "id": "steward_k",
           "npc": "npc_x_vassal_steward",
           "model": "steward",
-          "location": "loc_rajasuya_gate"
+          "location": "loc_gift_gate"
         },
         {
           "do": "spawn_npc",
           "id": "hunter",
           "npc": "npc_x_old_hunter",
           "model": "hunter_old",
-          "location": "loc_rajasuya_gate"
+          "location": "loc_gift_gate"
         },
         {
           "do": "spawn_prop",
           "id": "umbrella",
           "model": "royal_umbrella",
-          "location": "loc_rajasuya_gate"
+          "location": "loc_gift_gate"
         },
         {
           "do": "spawn_prop",
           "id": "gold",
           "model": "gold_jars_x2",
-          "location": "loc_rajasuya_gate"
+          "location": "loc_gift_gate"
         }
       ],
       "objectives": [
@@ -235,11 +254,11 @@
           "type": "escort",
           "hud": {
             "key": "m.side_job_gate_steward.o.walk",
-            "en": "Walk the hunter to the sacrifice ground.",
-            "hi": "शिकारी को यज्ञ-भूमि तक ले चलो।"
+            "en": "Walk the hunter to the cook fires.",
+            "hi": "शिकारी को रसोई तक ले चलो।"
           },
           "target": "npc_x_old_hunter",
-          "location": "loc_rajasuya_ground",
+          "location": "loc_gift_cook_fires",
           "radius_m": 12
         }
       ],
@@ -256,7 +275,7 @@
             "en": "Back to the gate.",
             "hi": "द्वार पर लौटो।"
           },
-          "location": "loc_rajasuya_gate",
+          "location": "loc_gift_gate",
           "radius_m": 8
         }
       ],
@@ -270,7 +289,7 @@
           "do": "spawn_prop",
           "id": "jar",
           "model": "gold_jar",
-          "location": "loc_rajasuya_gate"
+          "location": "loc_gift_gate"
         },
         {
           "do": "show_hint",
@@ -319,7 +338,7 @@
           "id": "girl",
           "npc": "npc_x_village_girl",
           "model": "village_girl",
-          "location": "loc_rajasuya_gate"
+          "location": "loc_gift_gate"
         },
         {
           "do": "set_npc_task",
@@ -341,7 +360,7 @@
             "hi": "एक बच्ची भीतर भागी! पकड़ो।"
           },
           "target": "npc_x_village_girl",
-          "location": "loc_cook_lines_ip",
+          "location": "loc_gift_cook_fires",
           "radius_m": 4,
           "params": {
             "catch": true,
@@ -422,21 +441,21 @@
           "id": "drv_a",
           "npc": "npc_x_kosala_driver",
           "model": "suta_red",
-          "location": "loc_rajasuya_gate"
+          "location": "loc_gift_gate"
         },
         {
           "do": "spawn_npc",
           "id": "drv_b",
           "npc": "npc_x_madra_driver",
           "model": "suta",
-          "location": "loc_rajasuya_gate"
+          "location": "loc_gift_gate"
         },
         {
           "do": "spawn_npc",
           "id": "brahmin",
           "npc": "npc_x_old_brahmin",
           "model": "brahmin_old",
-          "location": "loc_rajasuya_gate"
+          "location": "loc_gift_gate"
         }
       ],
       "objectives": [
@@ -541,13 +560,13 @@
           "do": "set_npc_task",
           "id": "drv_a",
           "task": "walk_to",
-          "location": "loc_rajasuya_ground"
+          "location": "loc_gift_cook_fires"
         },
         {
           "do": "set_npc_task",
           "id": "drv_b",
           "task": "walk_to",
-          "location": "loc_rajasuya_ground"
+          "location": "loc_gift_cook_fires"
         }
       ],
       "objectives": [
@@ -556,10 +575,10 @@
           "type": "race",
           "hud": {
             "key": "m.side_job_gate_steward.o.run",
-            "en": "Foot race to the altar and win.",
-            "hi": "वेदी तक पैदल दौड़ो और जीतो।"
+            "en": "Foot race to the cook fires.",
+            "hi": "रसोई तक पैदल दौड़ लगाओ।"
           },
-          "location": "loc_rajasuya_ground",
+          "location": "loc_gift_cook_fires",
           "radius_m": 10,
           "params": {
             "on_foot": true,
@@ -583,7 +602,7 @@
           "do": "spawn_prop",
           "id": "basket",
           "model": "rice_sack",
-          "location": "loc_rajasuya_gate"
+          "location": "loc_gift_gate"
         },
         {
           "do": "play_dialogue",
@@ -600,7 +619,7 @@
             "hi": "बूढ़े का चावल रसोइयों तक ले जाओ।"
           },
           "target": "obj_basket",
-          "location": "loc_cook_lines_ip",
+          "location": "loc_gift_cook_fires",
           "radius_m": 9,
           "params": {
             "carry": true

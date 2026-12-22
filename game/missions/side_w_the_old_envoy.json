@@ -181,7 +181,7 @@
         {
           "do": "spawn_npc",
           "id": "hot_b",
-          "npc": "npc_x_hothead_brother",
+          "npc": "npc_x_angry_brother",
           "model": "townsman_young",
           "location": "loc_market_lane"
         },
@@ -269,7 +269,7 @@
           "params": {
             "group": [
               "npc_x_hothead",
-              "npc_x_hothead_brother"
+              "npc_x_angry_brother"
             ],
             "nonlethal": true
           }
@@ -589,7 +589,7 @@
           }
         },
         {
-          "speaker": "npc_x_hothead_brother",
+          "speaker": "npc_x_angry_brother",
           "mood": "angry",
           "text": {
             "key": "d.side_w_the_old_envoy.c_stones.2",

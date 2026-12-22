@@ -20,7 +20,7 @@
     "choice"
   ],
   "giver": {
-    "npc": "npc_x_chital_mother",
+    "npc": "npc_x_hungry_boy",
     "location": "loc_kshetra_river_path",
     "blip": {
       "icon": "random",

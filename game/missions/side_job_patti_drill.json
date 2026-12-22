@@ -24,7 +24,7 @@
   "giver": {
     "npc": "npc_o_suketu",
     "office": "senani",
-    "location": "loc_upaplavya_parade_ground",
+    "location": "loc_drill_drum",
     "blip": {
       "icon": "job",
       "letter": "D",
@@ -63,7 +63,7 @@
   "trigger": {
     "type": "talk_to_npc",
     "npc": "npc_o_suketu",
-    "location": "loc_upaplavya_parade_ground",
+    "location": "loc_drill_drum",
     "radius_m": 5,
     "ask_to_start": true
   },
@@ -92,42 +92,42 @@
           "id": "farmer",
           "npc": "npc_x_young_farmer",
           "model": "farmer_young",
-          "location": "loc_upaplavya_parade_ground"
+          "location": "loc_drill_drum"
         },
         {
           "do": "spawn_npc",
           "id": "matsya",
           "npc": "npc_x_matsya_archer",
           "model": "archer",
-          "location": "loc_upaplavya_parade_ground"
+          "location": "loc_drill_drum"
         },
         {
           "do": "spawn_npc",
           "id": "panchala",
           "npc": "npc_x_panchala_spearman",
           "model": "spearman",
-          "location": "loc_upaplavya_parade_ground"
+          "location": "loc_drill_drum"
         },
         {
           "do": "spawn_npc",
           "id": "man_4",
           "npc": "npc_s_padati",
           "model": "padati_young",
-          "location": "loc_upaplavya_parade_ground"
+          "location": "loc_drill_drum"
         },
         {
           "do": "spawn_npc",
           "id": "man_5",
           "npc": "npc_s_padati",
           "model": "padati_old",
-          "location": "loc_upaplavya_parade_ground"
+          "location": "loc_drill_drum"
         },
         {
           "do": "spawn_npc",
           "id": "drum",
           "npc": "npc_s_drummer",
           "model": "drummer",
-          "location": "loc_upaplavya_parade_ground"
+          "location": "loc_drill_drum"
         },
         {
           "do": "set_flag",
@@ -149,7 +149,7 @@
             "en": "Go to the drum.",
             "hi": "नगाड़े के पास जाओ।"
           },
-          "location": "loc_upaplavya_parade_ground",
+          "location": "loc_drill_drum",
           "radius_m": 8
         }
       ],
@@ -183,7 +183,7 @@
           "id": "captain",
           "npc": "npc_o_suketu",
           "model": "captain",
-          "location": "loc_upaplavya_parade_ground"
+          "location": "loc_drill_drum"
         }
       ],
       "objectives": [
@@ -392,7 +392,7 @@
           "id": "captain",
           "npc": "npc_o_suketu",
           "model": "captain",
-          "location": "loc_upaplavya_parade_ground"
+          "location": "loc_drill_drum"
         }
       ],
       "objectives": [
@@ -581,7 +581,7 @@
           "id": "captain",
           "npc": "npc_o_suketu",
           "model": "captain",
-          "location": "loc_upaplavya_parade_ground"
+          "location": "loc_drill_drum"
         },
         {
           "do": "perform",

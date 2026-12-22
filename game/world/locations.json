@@ -441,7 +441,7 @@
    },
    "offset_m": [0, -400],
    "kind": "road",
-   "chapters": [3, 13],
+   "chapters": [3, 9],
    "note": "About 400 m south of the great banyan on the road from the city. [DESIGN]"
   },
   {
@@ -1065,7 +1065,7 @@
    },
    "offset_m": [-200, -70],
    "kind": "road",
-   "chapters": [7, 18],
+   "chapters": [18, 18],
    "note": "Between the sea gate and the shore road; flooded in ch18. [EPIC] the sea takes Dwaraka; place [DESIGN]"
   },
   {
@@ -1079,7 +1079,7 @@
    },
    "offset_m": [0, 0],
    "kind": "gate",
-   "chapters": [7, 18],
+   "chapters": [18, 18],
    "note": "[EPIC]"
   },
   {
@@ -5693,10 +5693,10 @@
   "at": {
    "settlement": "upaplavya"
   },
-  "offset_m": [-125, -300],
+  "offset_m": [-155, -370],
   "kind": "field",
   "chapters": [13, 13],
-  "note": "Side work before the war: the far post of the drill ground, 135 m from the drum. [DESIGN]"
+  "note": "Side work before the war: the far post of the drill ground, 100 m from the drum. [DESIGN]"
  },
  {
   "id": "loc_deer_hollow",
@@ -5727,18 +5727,74 @@
   "note": "Side work in the exile years: hunters from the city with nets. [DESIGN]"
  },
  {
-  "id": "loc_sea_road_post",
+  "id": "loc_drill_drum",
   "name": {
-   "en": "Turning post on the sea road",
-   "hi": "समुद्र-मार्ग का मोड़-खंभा"
+   "en": "Drum of the drill ground",
+   "hi": "अभ्यास-भूमि का नगाड़ा"
+  },
+  "at": {
+   "settlement": "upaplavya"
+  },
+  "offset_m": [-60, -340],
+  "kind": "field",
+  "chapters": [13, 13],
+  "note": "Side work before the war: the drum on the bare part of the drill ground (the crops of the land stand round loc_upaplavya_parade_ground). [DESIGN]"
+ },
+ {
+  "id": "loc_gift_gate",
+  "name": {
+   "en": "Gate of the gifts",
+   "hi": "भेंट-द्वार"
+  },
+  "at": {
+   "poi": "rajasuya_ground"
+  },
+  "offset_m": [-150, 45],
+  "kind": "field",
+  "chapters": [9, 9],
+  "note": "Side work at the rajasuya: where the common people bring their gifts, on the dry ground before the moat crossing (loc_rajasuya_gate stands in the Yamuna on the big land). [DESIGN]"
+ },
+ {
+  "id": "loc_gift_cook_fires",
+  "name": {
+   "en": "Cook fires before the ground",
+   "hi": "यज्ञ-भूमि के आगे की रसोई"
+  },
+  "at": {
+   "poi": "rajasuya_ground"
+  },
+  "offset_m": [-40, 45],
+  "kind": "camp",
+  "chapters": [9, 9],
+  "note": "Side work at the rajasuya: cook fires for the common people, 110 m from the gate of the gifts. [DESIGN]"
+ },
+ {
+  "id": "loc_race_road_start",
+  "name": {
+   "en": "Start of the road race, Dwaraka",
+   "hi": "द्वारका: मार्ग-दौड़ का आरंभ"
   },
   "at": {
    "poi": "sea_gate"
   },
-  "offset_m": [-420, -90],
+  "offset_m": [60, 245],
   "kind": "road",
   "chapters": [7, 9],
-  "note": "Side work: the turning post of the race on the shore road outside Dwaraka. [DESIGN]"
+  "note": "Side work: the start of the race on the north-west road of Dwaraka. [DESIGN]"
+ },
+ {
+  "id": "loc_race_road_post",
+  "name": {
+   "en": "Turning post on the Raivataka road",
+   "hi": "रैवतक मार्ग का मोड़-खंभा"
+  },
+  "at": {
+   "poi": "sea_gate"
+  },
+  "offset_m": [-250, 495],
+  "kind": "road",
+  "chapters": [7, 9],
+  "note": "Side work: the turning post of the road race, 400 m out on the north-west road of Dwaraka. [DESIGN]"
  }
 ]
 }

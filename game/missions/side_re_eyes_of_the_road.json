@@ -188,7 +188,7 @@
         {
           "do": "spawn_npc",
           "id": "wife",
-          "npc": "npc_x_soldiers_wife",
+          "npc": "npc_x_young_wife",
           "model": "townswoman",
           "location": "loc_suta_quarter"
         }
@@ -254,7 +254,7 @@
             "en": "Let her speak.",
             "hi": "उसे बोलने दो।"
           },
-          "target": "npc_x_soldiers_wife",
+          "target": "npc_x_young_wife",
           "params": {
             "conversation": "c_wife"
           }
@@ -275,7 +275,7 @@
           },
           {
             "type": "npc_hurt_by_player",
-            "npc": "npc_x_soldiers_wife"
+            "npc": "npc_x_young_wife"
           }
         ]
       },
@@ -496,7 +496,7 @@
       "kind": "cutscene",
       "lines": [
         {
-          "speaker": "npc_x_soldiers_wife",
+          "speaker": "npc_x_young_wife",
           "mood": "sad",
           "text": {
             "key": "d.side_re_eyes_of_the_road.c_wife.1",
@@ -514,7 +514,7 @@
           }
         },
         {
-          "speaker": "npc_x_soldiers_wife",
+          "speaker": "npc_x_young_wife",
           "mood": "calm",
           "text": {
             "key": "d.side_re_eyes_of_the_road.c_wife.3",

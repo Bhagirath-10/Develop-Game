@@ -1,16 +1,16 @@
 {
   "schema_version": "1.0",
-  "id": "side_act_sea_road_race",
+  "id": "side_act_raivataka_road_race",
   "kind": "activity",
   "title": {
-    "key": "m.side_act_sea_road_race.title",
-    "en": "The Sea Road Race",
-    "hi": "समुद्र-मार्ग की दौड़"
+    "key": "m.side_act_raivataka_road_race.title",
+    "en": "The Raivataka Road Race",
+    "hi": "रैवतक मार्ग की दौड़"
   },
   "summary": {
-    "key": "m.side_act_sea_road_race.summary",
-    "en": "At low water the drivers of Dwaraka race to the post on the shore, and back before the sea.",
-    "hi": "भाटे के समय द्वारका के सारथी तट के खंभे तक दौड़ते हैं, और समुद्र से पहले लौटते हैं।"
+    "key": "m.side_act_raivataka_road_race.summary",
+    "en": "Before the feast on Raivataka hill the drivers of Dwaraka race to the post, and back.",
+    "hi": "रैवतक पर्वत के उत्सव से पहले द्वारका के सारथी खंभे तक दौड़ते हैं, और वापस।"
   },
   "kingdom": "vrishni",
   "tags": [
@@ -24,7 +24,7 @@
   "giver": {
     "npc": "npc_x_stablemaster",
     "office": "suta",
-    "location": "loc_dwaraka_sea_gate",
+    "location": "loc_race_road_start",
     "blip": {
       "icon": "activity",
       "color": "white"
@@ -57,7 +57,7 @@
   "trigger": {
     "type": "talk_to_npc",
     "npc": "npc_x_stablemaster",
-    "location": "loc_dwaraka_sea_gate",
+    "location": "loc_race_road_start",
     "radius_m": 5,
     "ask_to_start": true
   },
@@ -86,54 +86,54 @@
           "id": "master",
           "npc": "npc_x_stablemaster",
           "model": "stable_master",
-          "location": "loc_dwaraka_sea_gate"
+          "location": "loc_race_road_start"
         },
         {
           "do": "spawn_npc",
           "id": "vrishni",
           "npc": "npc_x_driver_vrishni",
           "model": "suta_red",
-          "location": "loc_dwaraka_sea_gate"
+          "location": "loc_race_road_start"
         },
         {
           "do": "spawn_npc",
           "id": "madra",
           "npc": "npc_x_driver_madra",
           "model": "suta",
-          "location": "loc_dwaraka_sea_gate"
+          "location": "loc_race_road_start"
         },
         {
           "do": "spawn_npc",
           "id": "fan_a",
           "npc": "npc_a_townsman",
           "model": "townsman_crowd",
-          "location": "loc_dwaraka_sea_gate"
+          "location": "loc_race_road_start"
         },
         {
           "do": "spawn_npc",
           "id": "fan_b",
           "npc": "npc_a_townswoman",
           "model": "townswoman",
-          "location": "loc_dwaraka_sea_gate"
+          "location": "loc_race_road_start"
         },
         {
           "do": "set_flag",
-          "flag": "act.searoad.end",
+          "flag": "act.roadrace.end",
           "value": ""
         },
         {
           "do": "set_flag",
-          "flag": "act.searoad.won",
+          "flag": "act.roadrace.won",
           "value": false
         },
         {
           "do": "set_flag",
-          "flag": "act.searoad.lost",
+          "flag": "act.roadrace.lost",
           "value": false
         },
         {
           "do": "set_flag",
-          "flag": "act.searoad.first_out",
+          "flag": "act.roadrace.first_out",
           "value": false
         }
       ],
@@ -142,11 +142,11 @@
           "id": "to_gate",
           "type": "go_to",
           "hud": {
-            "key": "m.side_act_sea_road_race.o.to_gate",
-            "en": "Go to the sea gate.",
-            "hi": "समुद्र-द्वार तक जाओ।"
+            "key": "m.side_act_raivataka_road_race.o.to_gate",
+            "en": "Go to the start of the race.",
+            "hi": "दौड़ के आरंभ तक जाओ।"
           },
-          "location": "loc_dwaraka_sea_gate",
+          "location": "loc_race_road_start",
           "radius_m": 9
         }
       ],
@@ -154,7 +154,7 @@
         {
           "if": {
             "type": "flag",
-            "flag": "act.searoad.known",
+            "flag": "act.roadrace.known",
             "equals": true
           },
           "goto": "again"
@@ -171,7 +171,7 @@
           "id": "master",
           "type": "watch_cutscene",
           "hud": {
-            "key": "m.side_act_sea_road_race.o.master",
+            "key": "m.side_act_raivataka_road_race.o.master",
             "en": "Speak with the stablemaster.",
             "hi": "अश्वशाला-अध्यक्ष से बात करो।"
           },
@@ -197,19 +197,19 @@
           "id": "to_post",
           "type": "race",
           "hud": {
-            "key": "m.side_act_sea_road_race.o.to_post",
-            "en": "First to the post on the shore.",
-            "hi": "तट के खंभे तक सबसे पहले पहुँचो।"
+            "key": "m.side_act_raivataka_road_race.o.to_post",
+            "en": "First to the post on the road.",
+            "hi": "मार्ग के खंभे तक सबसे पहले पहुँचो।"
           },
-          "location": "loc_sea_road_post",
+          "location": "loc_race_road_post",
           "radius_m": 16,
           "params": {
             "rivals": [
               "npc_x_driver_vrishni",
               "npc_x_driver_madra"
             ],
-            "win_flag": "act.searoad.first_out",
-            "lost_flag": "act.searoad.second_out",
+            "win_flag": "act.roadrace.first_out",
+            "lost_flag": "act.roadrace.second_out",
             "vehicle": "chariot_two_horse",
             "rival_count": 2
           }
@@ -226,13 +226,13 @@
           "id": "fallen",
           "npc": "npc_x_driver_vrishni",
           "model": "townsman_lying",
-          "location": "loc_sea_road_post"
+          "location": "loc_race_road_post"
         },
         {
           "do": "spawn_prop",
           "id": "wreck",
           "model": "broken_chariot",
-          "location": "loc_sea_road_post"
+          "location": "loc_race_road_post"
         },
         {
           "do": "despawn",
@@ -248,7 +248,7 @@
           "id": "stop",
           "type": "choose",
           "hud": {
-            "key": "m.side_act_sea_road_race.o.stop",
+            "key": "m.side_act_raivataka_road_race.o.stop",
             "en": "The Vrishni chariot lies on its side.",
             "hi": "वृष्णि का रथ उलटा पड़ा है।"
           },
@@ -262,7 +262,7 @@
         {
           "if": {
             "type": "flag",
-            "flag": "act.searoad.end",
+            "flag": "act.roadrace.end",
             "equals": "race_on"
           },
           "goto": "home_race"
@@ -278,8 +278,8 @@
       "on_enter": [
         {
           "do": "start_timer",
-          "timer": "tide",
-          "seconds": 200
+          "timer": "horses",
+          "seconds": 150
         }
       ],
       "objectives": [
@@ -287,7 +287,7 @@
           "id": "wheel",
           "type": "minigame",
           "hud": {
-            "key": "m.side_act_sea_road_race.o.wheel",
+            "key": "m.side_act_raivataka_road_race.o.wheel",
             "en": "Lift the wheel off his leg.",
             "hi": "उसके पैर से पहिया हटाओ।"
           },
@@ -297,28 +297,28 @@
             "need_wins": 3,
             "difficulty": 1,
             "wins_counter": "good_heaves",
-            "lost_flag": "act.searoad.slipped"
+            "lost_flag": "act.roadrace.slipped"
           }
         }
       ],
       "fail": [
         {
-          "id": "tide",
+          "id": "horses",
           "when": {
             "type": "timer_expired",
-            "timer": "tide"
+            "timer": "horses"
           },
           "reason": {
-            "key": "m.side_act_sea_road_race.f.tide",
-            "en": "The sea is over the road. You both cling to the post till evening.",
-            "hi": "समुद्र मार्ग पर चढ़ आया। शाम तक तुम दोनों खंभे से चिपके रहते हो।"
+            "key": "m.side_act_raivataka_road_race.f.horses",
+            "en": "The horses bolt again and drag the wreck. He will not drive this year.",
+            "hi": "घोड़े फिर भड़के और टूटा रथ घसीट ले गए। इस साल वह रथ नहीं हाँकेगा।"
           }
         }
       ],
       "on_exit": [
         {
           "do": "stop_timer",
-          "timer": "tide"
+          "timer": "horses"
         }
       ],
       "next": "home_two"
@@ -341,11 +341,11 @@
           "id": "drive",
           "type": "drive_chariot",
           "hud": {
-            "key": "m.side_act_sea_road_race.o.drive",
-            "en": "Drive him home before the sea comes.",
-            "hi": "समुद्र आने से पहले उसे घर पहुँचाओ।"
+            "key": "m.side_act_raivataka_road_race.o.drive",
+            "en": "Drive him home. Not too fast.",
+            "hi": "उसे घर पहुँचाओ। बहुत तेज़ नहीं।"
           },
-          "location": "loc_dwaraka_sea_gate",
+          "location": "loc_race_road_start",
           "radius_m": 14,
           "params": {
             "vehicle": "chariot_two_horse",
@@ -363,7 +363,7 @@
           "id": "vrishni_b",
           "npc": "npc_x_driver_vrishni",
           "model": "suta_red",
-          "location": "loc_dwaraka_sea_gate"
+          "location": "loc_race_road_start"
         }
       ],
       "objectives": [
@@ -371,7 +371,7 @@
           "id": "gate_two",
           "type": "watch_cutscene",
           "hud": {
-            "key": "m.side_act_sea_road_race.o.gate_two",
+            "key": "m.side_act_raivataka_road_race.o.gate_two",
             "en": "Speak with the stablemaster.",
             "hi": "अश्वशाला-अध्यक्ष से बात करो।"
           },
@@ -391,18 +391,18 @@
           "id": "back",
           "type": "race",
           "hud": {
-            "key": "m.side_act_sea_road_race.o.back",
+            "key": "m.side_act_raivataka_road_race.o.back",
             "en": "Beat the Madra driver to the gate.",
             "hi": "मद्र के सारथी से पहले द्वार पहुँचो।"
           },
-          "location": "loc_dwaraka_sea_gate",
+          "location": "loc_race_road_start",
           "radius_m": 14,
           "params": {
             "rivals": [
               "npc_x_driver_madra"
             ],
-            "win_flag": "act.searoad.won",
-            "lost_flag": "act.searoad.lost",
+            "win_flag": "act.roadrace.won",
+            "lost_flag": "act.roadrace.lost",
             "vehicle": "chariot_two_horse",
             "rival_count": 1
           }
@@ -417,7 +417,7 @@
           "id": "gate_race",
           "type": "watch_cutscene",
           "hud": {
-            "key": "m.side_act_sea_road_race.o.gate_race",
+            "key": "m.side_act_raivataka_road_race.o.gate_race",
             "en": "Speak with the stablemaster.",
             "hi": "अश्वशाला-अध्यक्ष से बात करो।"
           },
@@ -436,7 +436,7 @@
           "id": "stake",
           "type": "choose",
           "hud": {
-            "key": "m.side_act_sea_road_race.o.stake",
+            "key": "m.side_act_raivataka_road_race.o.stake",
             "en": "Speak with the stablemaster.",
             "hi": "अश्वशाला-अध्यक्ष से बात करो।"
           },
@@ -450,7 +450,7 @@
         {
           "if": {
             "type": "flag",
-            "flag": "act.searoad.friend",
+            "flag": "act.roadrace.friend",
             "equals": true
           },
           "goto": "again_friend"
@@ -473,7 +473,7 @@
           "id": "wait_f",
           "type": "wait",
           "hud": {
-            "key": "m.side_act_sea_road_race.o.wait_f",
+            "key": "m.side_act_raivataka_road_race.o.wait_f",
             "en": "Take the reins.",
             "hi": "लगाम थामो।"
           },
@@ -492,23 +492,23 @@
           "id": "full",
           "type": "race",
           "hud": {
-            "key": "m.side_act_sea_road_race.o.full",
+            "key": "m.side_act_raivataka_road_race.o.full",
             "en": "To the post and back. Win.",
             "hi": "खंभे तक और वापस। जीतो।"
           },
-          "location": "loc_dwaraka_sea_gate",
+          "location": "loc_race_road_start",
           "radius_m": 14,
           "params": {
             "laps": 1,
-            "turning_post": "loc_sea_road_post",
+            "turning_post": "loc_race_road_post",
             "rivals": [
               "npc_x_driver_vrishni",
               "npc_x_driver_madra"
             ],
-            "win_flag": "act.searoad.won",
-            "lost_flag": "act.searoad.lost",
+            "win_flag": "act.roadrace.won",
+            "lost_flag": "act.roadrace.lost",
             "lead_flag": {
-              "flag": "act.searoad.clear",
+              "flag": "act.roadrace.clear",
               "meters": 30
             },
             "vehicle": "chariot_two_horse",
@@ -525,7 +525,7 @@
           "id": "hear_end",
           "type": "watch_cutscene",
           "hud": {
-            "key": "m.side_act_sea_road_race.o.hear_end",
+            "key": "m.side_act_raivataka_road_race.o.hear_end",
             "en": "Hear who won.",
             "hi": "सुनो, कौन जीता।"
           },
@@ -546,7 +546,7 @@
         "npc": "npc_x_driver_vrishni"
       },
       "reason": {
-        "key": "m.side_act_sea_road_race.f.hurt_v",
+        "key": "m.side_act_raivataka_road_race.f.hurt_v",
         "en": "You struck another driver.",
         "hi": "तुमने दूसरे सारथी को मारा।"
       }
@@ -561,27 +561,27 @@
           "speaker": "npc_x_stablemaster",
           "mood": "proud",
           "text": {
-            "key": "d.side_act_sea_road_race.c_meet.1",
-            "en": "A Kuru suta, on our road? Out to the post, round it, and back before the water.",
-            "hi": "हमारे मार्ग पर एक कुरु सूत? खंभे तक, उसे घेरो, और पानी से पहले वापस।"
+            "key": "d.side_act_raivataka_road_race.c_meet.1",
+            "en": "A Kuru suta, on our road? Out to the post, round it, and back to me.",
+            "hi": "हमारे मार्ग पर एक कुरु सूत? खंभे तक, उसे घेरो, और मेरे पास वापस।"
           }
         },
         {
           "speaker": "p_bhanu",
           "mood": "neutral",
           "text": {
-            "key": "d.side_act_sea_road_race.c_meet.2",
-            "en": "And if the water is first?",
-            "hi": "और पानी पहले आ गया तो?"
+            "key": "d.side_act_raivataka_road_race.c_meet.2",
+            "en": "And what is at the post?",
+            "hi": "और खंभे पर क्या है?"
           }
         },
         {
           "speaker": "npc_x_stablemaster",
           "mood": "amused",
           "text": {
-            "key": "d.side_act_sea_road_race.c_meet.3",
-            "en": "Then we fish you out. We have good nets.",
-            "hi": "तो हम तुम्हें निकाल लेंगे। हमारे जाल अच्छे हैं।"
+            "key": "d.side_act_raivataka_road_race.c_meet.3",
+            "en": "Soft earth. Every year it eats one wheel. We never say whose.",
+            "hi": "नरम मिट्टी। हर साल एक पहिया खा जाती है। किसका, यह हम नहीं बताते।"
           }
         }
       ]
@@ -594,7 +594,7 @@
           "speaker": "npc_x_driver_vrishni",
           "mood": "amused",
           "text": {
-            "key": "d.side_act_sea_road_race.c_go.1",
+            "key": "d.side_act_raivataka_road_race.c_go.1",
             "en": "Watch my dust, Kuru! It is the last you will see of me!",
             "hi": "मेरी धूल देखना, कुरु! उसके बाद मैं नहीं दिखूँगा!"
           }
@@ -609,9 +609,9 @@
           "speaker": "narrator",
           "mood": "urgent",
           "text": {
-            "key": "d.side_act_sea_road_race.c_wreck.1",
-            "en": "Wet sand. The Vrishni wheel digs in, and the car goes over.",
-            "hi": "गीली रेत। वृष्णि का पहिया धँसता है, और रथ उलट जाता है।"
+            "key": "d.side_act_raivataka_road_race.c_wreck.1",
+            "en": "Soft earth. The Vrishni wheel digs in, and the car goes over.",
+            "hi": "नरम मिट्टी। वृष्णि का पहिया धँसता है, और रथ उलट जाता है।"
           }
         }
       ]
@@ -624,18 +624,18 @@
           "speaker": "npc_x_driver_vrishni",
           "mood": "afraid",
           "text": {
-            "key": "d.side_act_sea_road_race.c_stop.1",
-            "en": "My leg is under. The horses ran home. How far is the water?",
-            "hi": "पैर नीचे है। घोड़े घर भाग गए। पानी कितनी दूर है?"
+            "key": "d.side_act_raivataka_road_race.c_stop.1",
+            "en": "My leg is under. The horses are still in harness. If they start again ...",
+            "hi": "पैर नीचे है। घोड़े अब भी जुते हैं। फिर भड़के तो ..."
           }
         },
         {
           "speaker": "p_bhanu",
           "mood": "neutral",
           "text": {
-            "key": "d.side_act_sea_road_race.c_stop.2",
-            "en": "(It is near. The Madra driver has not looked back.)",
-            "hi": "(पास है। मद्र के सारथी ने मुड़कर नहीं देखा।)"
+            "key": "d.side_act_raivataka_road_race.c_stop.2",
+            "en": "(They roll their eyes. The Madra driver has not looked back.)",
+            "hi": "(घोड़े आँखें घुमा रहे हैं। मद्र के सारथी ने मुड़कर नहीं देखा।)"
           }
         }
       ],
@@ -643,14 +643,14 @@
         {
           "id": "help",
           "text": {
-            "key": "d.side_act_sea_road_race.c_stop.help",
-            "en": "Close enough. Give me your shoulder.",
-            "hi": "काफ़ी पास। कंधा दो।"
+            "key": "d.side_act_raivataka_road_race.c_stop.help",
+            "en": "Easy, horses. And you, give me your shoulder.",
+            "hi": "शांत, घोड़ो। और तुम, कंधा दो।"
           },
           "effects": [
             {
               "do": "set_flag",
-              "flag": "act.searoad.end",
+              "flag": "act.roadrace.end",
               "value": "helped"
             },
             {
@@ -662,14 +662,14 @@
         {
           "id": "race_on",
           "text": {
-            "key": "d.side_act_sea_road_race.c_stop.race_on",
-            "en": "I will send them with the nets.",
-            "hi": "मैं जाल वालों को भेजता हूँ।"
+            "key": "d.side_act_raivataka_road_race.c_stop.race_on",
+            "en": "I will send somebody from the gate.",
+            "hi": "मैं द्वार से किसी को भेजता हूँ।"
           },
           "effects": [
             {
               "do": "set_flag",
-              "flag": "act.searoad.end",
+              "flag": "act.roadrace.end",
               "value": "race_on"
             },
             {
@@ -688,7 +688,7 @@
           "speaker": "npc_x_driver_vrishni",
           "mood": "sad",
           "text": {
-            "key": "d.side_act_sea_road_race.c_two.1",
+            "key": "d.side_act_raivataka_road_race.c_two.1",
             "en": "You were winning.",
             "hi": "तुम जीत रहे थे।"
           }
@@ -697,7 +697,7 @@
           "speaker": "p_bhanu",
           "mood": "amused",
           "text": {
-            "key": "d.side_act_sea_road_race.c_two.2",
+            "key": "d.side_act_raivataka_road_race.c_two.2",
             "en": "I was. Hold on, you are heavier than a win.",
             "hi": "जीत रहा था। पकड़े रहो, तुम जीत से भारी हो।"
           }
@@ -706,7 +706,7 @@
           "speaker": "npc_x_driver_vrishni",
           "mood": "calm",
           "text": {
-            "key": "d.side_act_sea_road_race.c_two.3",
+            "key": "d.side_act_raivataka_road_race.c_two.3",
             "en": "Two pins. When you need a pair of good pins, ask for a Vrishni.",
             "hi": "दो कीलें। कभी अच्छी कीलें चाहिए हों, तो किसी वृष्णि को पूछना।"
           }
@@ -721,7 +721,7 @@
           "speaker": "npc_x_stablemaster",
           "mood": "neutral",
           "text": {
-            "key": "d.side_act_sea_road_race.c_end_two.1",
+            "key": "d.side_act_raivataka_road_race.c_end_two.1",
             "en": "Last. By a long way.",
             "hi": "सबसे पीछे। बहुत पीछे।"
           }
@@ -730,7 +730,7 @@
           "speaker": "npc_x_driver_vrishni",
           "mood": "proud",
           "text": {
-            "key": "d.side_act_sea_road_race.c_end_two.2",
+            "key": "d.side_act_raivataka_road_race.c_end_two.2",
             "en": "Look again, master. He came in with two men. The other one came in with one.",
             "hi": "फिर देखिए। यह दो आदमी लेकर लौटा। दूसरा एक ही।"
           }
@@ -739,7 +739,7 @@
           "speaker": "npc_x_stablemaster",
           "mood": "calm",
           "text": {
-            "key": "d.side_act_sea_road_race.c_end_two.3",
+            "key": "d.side_act_raivataka_road_race.c_end_two.3",
             "en": "Hm. Then the road has two winners today. Drink something.",
             "hi": "हूँ। तो आज मार्ग के दो विजेता हैं। कुछ पियो।"
           }
@@ -754,7 +754,7 @@
           "speaker": "npc_x_stablemaster",
           "mood": "neutral",
           "text": {
-            "key": "d.side_act_sea_road_race.c_end_race.1",
+            "key": "d.side_act_raivataka_road_race.c_end_race.1",
             "en": "You are back. And my driver?",
             "hi": "तुम लौट आए। और मेरा सारथी?"
           }
@@ -763,7 +763,7 @@
           "speaker": "p_bhanu",
           "mood": "sad",
           "text": {
-            "key": "d.side_act_sea_road_race.c_end_race.2",
+            "key": "d.side_act_raivataka_road_race.c_end_race.2",
             "en": "At the post. His leg ...",
             "hi": "खंभे पर। उसका पैर ..."
           }
@@ -772,7 +772,7 @@
           "speaker": "npc_x_stablemaster",
           "mood": "stern",
           "text": {
-            "key": "d.side_act_sea_road_race.c_end_race.3",
+            "key": "d.side_act_raivataka_road_race.c_end_race.3",
             "en": "(He is already running.) Your prize is on the bench. Take it and go.",
             "hi": "(वह दौड़ पड़ा है।) तुम्हारा पुरस्कार चौकी पर है। लो और जाओ।"
           }
@@ -787,9 +787,9 @@
           "speaker": "npc_x_stablemaster",
           "mood": "neutral",
           "text": {
-            "key": "d.side_act_sea_road_race.c_again.1",
-            "en": "The sand is hard today. Nobody will turn over. What do you race for?",
-            "hi": "आज रेत सख़्त है। कोई नहीं उलटेगा। किसके लिए दौड़ोगे?"
+            "key": "d.side_act_raivataka_road_race.c_again.1",
+            "en": "The road is hard today. Nobody will turn over. What do you race for?",
+            "hi": "आज मार्ग सख़्त है। कोई नहीं उलटेगा। किसके लिए दौड़ोगे?"
           }
         }
       ],
@@ -797,14 +797,14 @@
         {
           "id": "prize",
           "text": {
-            "key": "d.side_act_sea_road_race.c_again.prize",
+            "key": "d.side_act_raivataka_road_race.c_again.prize",
             "en": "For the two nishka.",
             "hi": "दो निष्क के लिए।"
           },
           "effects": [
             {
               "do": "set_flag",
-              "flag": "act.searoad.end",
+              "flag": "act.roadrace.end",
               "value": "prize"
             }
           ]
@@ -812,14 +812,14 @@
         {
           "id": "joy",
           "text": {
-            "key": "d.side_act_sea_road_race.c_again.joy",
+            "key": "d.side_act_raivataka_road_race.c_again.joy",
             "en": "For the wind.",
             "hi": "हवा के लिए।"
           },
           "effects": [
             {
               "do": "set_flag",
-              "flag": "act.searoad.end",
+              "flag": "act.roadrace.end",
               "value": "joy"
             },
             {
@@ -838,7 +838,7 @@
           "speaker": "npc_x_driver_vrishni",
           "mood": "amused",
           "text": {
-            "key": "d.side_act_sea_road_race.c_friend.1",
+            "key": "d.side_act_raivataka_road_race.c_friend.1",
             "en": "My leg is good again! That means I shall not be kind to you.",
             "hi": "पैर ठीक हो गया! यानी अब मैं दया नहीं करूँगा।"
           }
@@ -853,25 +853,25 @@
           "speaker": "npc_x_stablemaster",
           "mood": "proud",
           "text": {
-            "key": "d.side_act_sea_road_race.c_again_end.1",
-            "en": "The sea road has seen it. The sea does not forget who was fast.",
-            "hi": "समुद्र-मार्ग ने देख लिया। समुद्र नहीं भूलता कि कौन तेज़ था।"
+            "key": "d.side_act_raivataka_road_race.c_again_end.1",
+            "en": "The road has seen it. Raivataka does not forget who was fast.",
+            "hi": "मार्ग ने देख लिया। रैवतक नहीं भूलता कि कौन तेज़ था।"
           }
         },
         {
           "speaker": "p_bhanu",
           "mood": "calm",
           "text": {
-            "key": "d.side_act_sea_road_race.c_again_end.2",
-            "en": "It will wash out our tracks by noon.",
-            "hi": "दोपहर तक हमारे निशान बहा देगा।"
+            "key": "d.side_act_raivataka_road_race.c_again_end.2",
+            "en": "The carts will wipe out our tracks by noon.",
+            "hi": "दोपहर तक गाड़ियाँ हमारे निशान मिटा देंगी।"
           }
         },
         {
           "speaker": "npc_x_stablemaster",
           "mood": "amused",
           "text": {
-            "key": "d.side_act_sea_road_race.c_again_end.3",
+            "key": "d.side_act_raivataka_road_race.c_again_end.3",
             "en": "That is why we race again tomorrow.",
             "hi": "इसीलिए तो कल फिर दौड़ेंगे।"
           }
@@ -883,39 +883,39 @@
     {
       "id": "two_men",
       "text": {
-        "key": "m.side_act_sea_road_race.medal.two_men",
+        "key": "m.side_act_raivataka_road_race.medal.two_men",
         "en": "Come home last, with two men.",
         "hi": "सबसे पीछे लौटो, पर दो आदमी लेकर।"
       },
       "check": {
         "type": "flag",
-        "flag": "act.searoad.end",
+        "flag": "act.roadrace.end",
         "equals": "helped"
       }
     },
     {
       "id": "to_the_post",
       "text": {
-        "key": "m.side_act_sea_road_race.medal.to_the_post",
+        "key": "m.side_act_raivataka_road_race.medal.to_the_post",
         "en": "Reach the post first.",
         "hi": "खंभे तक सबसे पहले पहुँचो।"
       },
       "check": {
         "type": "flag",
-        "flag": "act.searoad.first_out",
+        "flag": "act.roadrace.first_out",
         "equals": true
       }
     },
     {
-      "id": "clear_water",
+      "id": "clear_road",
       "text": {
-        "key": "m.side_act_sea_road_race.medal.clear_water",
+        "key": "m.side_act_raivataka_road_race.medal.clear_road",
         "en": "Win the whole race by thirty metres.",
         "hi": "पूरी दौड़ तीस मीटर से जीतो।"
       },
       "check": {
         "type": "flag",
-        "flag": "act.searoad.clear",
+        "flag": "act.roadrace.clear",
         "equals": true
       }
     }
@@ -931,7 +931,7 @@
       "id": "helped",
       "when": {
         "type": "flag",
-        "flag": "act.searoad.end",
+        "flag": "act.roadrace.end",
         "equals": "helped"
       },
       "rewards": {
@@ -940,8 +940,8 @@
           "vrishni": 2
         },
         "flags": {
-          "act.searoad.known": true,
-          "act.searoad.friend": true
+          "act.roadrace.known": true,
+          "act.roadrace.friend": true
         }
       }
     },
@@ -949,7 +949,7 @@
       "id": "left_him",
       "when": {
         "type": "flag",
-        "flag": "act.searoad.end",
+        "flag": "act.roadrace.end",
         "equals": "race_on"
       },
       "rewards": {
@@ -958,7 +958,7 @@
           "vrishni": -1
         },
         "flags": {
-          "act.searoad.known": true
+          "act.roadrace.known": true
         }
       }
     },
@@ -966,7 +966,7 @@
       "id": "won",
       "when": {
         "type": "flag",
-        "flag": "act.searoad.won",
+        "flag": "act.roadrace.won",
         "equals": true
       },
       "rewards": {
@@ -975,7 +975,7 @@
           "vrishni": 1
         },
         "flags": {
-          "act.searoad.known": true
+          "act.roadrace.known": true
         }
       }
     },
@@ -983,7 +983,7 @@
       "id": "lost",
       "rewards": {
         "flags": {
-          "act.searoad.known": true
+          "act.roadrace.known": true
         }
       }
     }
@@ -995,11 +995,11 @@
   "sources": [
     {
       "kind": "fact",
-      "note": "Dwaraka lies on the sea; the Vrishnis are known for their horses and drivers (Daruka, the driver of Krishna). Chariot races with a turning post are Vedic."
+      "note": "Adi Parva: the Vrishnis and Andhakas hold a great feast on the hill Raivataka near Dwaraka. Their drivers are known (Daruka, the driver of Krishna). Chariot races with a turning post are Vedic."
     },
     {
       "kind": "design",
-      "note": "The race on the shore road, the stablemaster and the drivers are our invention. Remembered later: act.searoad.friend = true, and the Vrishni driver comes with two linchpins in side_job_wheels_before_dawn; his people follow Kritavarma in the Kaurava army."
+      "note": "The race on the hill road, the stablemaster and the drivers are our invention. Remembered later: act.roadrace.friend = true, and the Vrishni driver comes with two linchpins in side_job_wheels_before_dawn; his people follow Kritavarma in the Kaurava army."
     }
   ]
 }

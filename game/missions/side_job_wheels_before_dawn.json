@@ -569,7 +569,7 @@
             "of": [
               {
                 "type": "flag",
-                "flag": "act.searoad.friend",
+                "flag": "act.roadrace.friend",
                 "equals": true
               },
               {
@@ -1179,8 +1179,8 @@
           "mood": "sad",
           "text": {
             "key": "d.side_job_wheels_before_dawn.c_vrishni.2",
-            "en": "The sea road. You laughed at me there.",
-            "hi": "समुद्र-मार्ग। वहाँ तुम मुझ पर हँसे थे।"
+            "en": "The Raivataka road. You laughed at me there.",
+            "hi": "रैवतक का मार्ग। वहाँ तुम मुझ पर हँसे थे।"
           }
         },
         {

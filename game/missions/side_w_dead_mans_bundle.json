@@ -348,7 +348,7 @@
         {
           "do": "spawn_npc",
           "id": "captain_w",
-          "npc": "npc_x_captain_widow",
+          "npc": "npc_x_old_widow",
           "model": "widow_herder",
           "location": "loc_kuru_goshtha"
         }
@@ -389,7 +389,7 @@
             "en": "Say the captain's words.",
             "hi": "नायक के शब्द कहो।"
           },
-          "target": "npc_x_captain_widow",
+          "target": "npc_x_old_widow",
           "minigame": "recite_message",
           "params": {
             "words": [
@@ -428,7 +428,7 @@
             "en": "Hear what she says.",
             "hi": "सुनो, वह क्या कहती है।"
           },
-          "target": "npc_x_captain_widow",
+          "target": "npc_x_old_widow",
           "params": {
             "conversation": "c_herds_end"
           }
@@ -914,7 +914,7 @@
       "kind": "scripted",
       "lines": [
         {
-          "speaker": "npc_x_captain_widow",
+          "speaker": "npc_x_old_widow",
           "mood": "neutral",
           "text": {
             "key": "d.side_w_dead_mans_bundle.c_herds.1",
@@ -938,7 +938,7 @@
       "kind": "cutscene",
       "lines": [
         {
-          "speaker": "npc_x_captain_widow",
+          "speaker": "npc_x_old_widow",
           "mood": "amused",
           "text": {
             "key": "d.side_w_dead_mans_bundle.c_herds_end.1",
@@ -947,7 +947,7 @@
           }
         },
         {
-          "speaker": "npc_x_captain_widow",
+          "speaker": "npc_x_old_widow",
           "mood": "sad",
           "text": {
             "key": "d.side_w_dead_mans_bundle.c_herds_end.2",
