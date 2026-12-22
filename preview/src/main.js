@@ -460,11 +460,17 @@ async function loadRest(rest, others, startPos, startYaw) {
   world.startLife(OPT);
   // each part's shaders and pictures are made before it is put into the world (a frame drawn in between would make
   // the rest of them at once)
-  for (const id of rest) {
-    try { await world.load([id], { ...OPT, life: false, pause, warm: (g) => warm(g) }); } catch (e) { errors.push(`tile ${id}: ${e.message || e}`); continue; }
-    world.nearAt = null; world.cullAt = null; updateFarLand();
-  }
-  mark('tiles');
+  const tiles = async (ids) => {
+    for (const id of ids) {
+      try { await world.load([id], { ...OPT, life: false, pause, warm: (g) => warm(g) }); } catch (e) { errors.push(`tile ${id}: ${e.message || e}`); continue; }
+      world.nearAt = null; world.cullAt = null; updateFarLand();
+    }
+  };
+  // what stands within 80 m of him first: the tiles that come so near, the trees, props and animals, the people, the
+  // grass; the other tiles after them (they came first, and he stood alone in a bare street until the whole town was in)
+  const at = world.toWorldKm(state.pos), by = new Map(manifest.tiles.map((t) => [t.id, t])), close = (id) => tileKm(by.get(id), at.x, at.y) < 0.08;
+  await tiles(rest.filter(close));
+  mark('near_tiles');
   await world.lifeLoading();
   for (const g of [world.near && world.near.group, world.props && world.props.group, world.animals && world.animals.models()]) await warm(g);
   world.nearAt = null; world.updateTrees(state.pos);
@@ -474,8 +480,11 @@ async function loadRest(rest, others, startPos, startYaw) {
   placePeople(rigs, others, startPos, startYaw);
   mark('people');
   if (ground) { await ground.prepareAsync(world, state.pos, pause); ground.lazy = false; ground.at = null; await warm(ground.group); }
-  await restDrawn; await warm(scene);                       // anything else (the mission's people that came in meanwhile)
   mark('grass');
+  await tiles(rest.filter((id) => !close(id)));
+  mark('tiles');
+  world.nearAt = null; world.updateTrees(state.pos);
+  await restDrawn; await warm(scene);                       // anything else (the mission's people that came in meanwhile)
   span('stream', performance.now() - t0);
 }
 
