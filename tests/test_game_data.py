@@ -206,7 +206,55 @@ def legs(m):
                     if names.get(i) == names.get(o.get('target'), o.get('target')): at[i] = to
             if to and not o.get('optional'): hero = to
         for a in s.get('on_exit') or []: act(a)
+FAR_TALK_M = 150      # a line waits until the player is near its speaker (25 m); the places of a mission are known only roughly
+def left_speakers(m):
+    """(stage, conversation, speaker, metres) of every talk that waits for somebody the mission left behind"""
+    at = {}; npc = {}; near = set(); going = {}       # by spawn id: where he is, who he is; who comes to the player by himself (follows, attacks); who walks where
+    hero = place_km((m.get('trigger') or {}).get('location') or (m.get('giver') or {}).get('location'))
+    talk = {c['id']: c for c in m.get('dialogue') or []}
+    def who(i):
+        i = str(i); i = i[4:] if i.startswith('obj_') else i
+        return [i] if i in at else [k for k in at if npc[k] == i]
+    def act(a):
+        i = a.get('id')
+        if a.get('do') == 'spawn_npc': at[i] = place_km(a.get('location')) or hero; npc[i] = a.get('npc'); near.discard(i); going.pop(i, None)
+        for k in who(i) if a.get('do') in ('despawn', 'set_npc_task') else []:
+            near.discard(k); going.pop(k, None)
+            if a['do'] == 'despawn': at.pop(k)
+            elif a.get('task') in ('follow_player', 'fight_player'): near.add(k)
+            elif a.get('task') == 'walk_to' and place_km(a.get('location')): going[k] = place_km(a['location'])
+    def said(s, cid):
+        c = talk.get(cid) or {}
+        for sp in sorted({l.get('speaker') for l in c.get('lines', [])}) if c.get('kind') != 'cutscene' and hero else []:
+            ks = [k for k in at if npc[k] == sp]
+            if ks and not any(k in near or not at[k] or metres(at[k], hero) <= max(FAR_TALK_M, c.get('max_distance_m') or 0) for k in ks): yield s, cid, sp, min(metres(at[k], hero) for k in ks)
+    for s in m.get('stages', []):
+        hero = next((place_km((o.get('params') or {}).get('start_at')) for o in s.get('objectives', []) if (o.get('params') or {}).get('start_at')), None) or hero
+        for a in s.get('on_enter') or []: act(a)
+        for a in s.get('on_enter') or []:
+            if a.get('do') == 'play_dialogue': yield from said(s, a.get('conversation'))
+        for o in s.get('objectives', []):
+            p = o.get('params') or {}; to = place_km(o.get('location'))
+            if to and not o.get('optional'):
+                hero = to
+                if o['type'] in ('follow', 'escort', 'race'):
+                    for i in [o.get('target')] + list(p.get('rivals') or []):
+                        for k in who(i): at[k] = to
+        at.update(going); going.clear()
+        for k in near: at[k] = hero
+        for a in s.get('on_exit') or []:
+            if a.get('do') == 'play_dialogue': yield from said(s, a.get('conversation'))
+            act(a)
 if regions and loc_by_id:
+    far_talk = []
+    for f in sorted(os.listdir(mdir)):
+        if not f.endswith('.json'): continue
+        try: m = json.load(open(os.path.join(mdir, f), encoding='utf-8'))
+        except Exception: continue
+        ch = m.get('chapter'); bad = ['%s.%s waits for %s, %d m away' % (s['id'], c, n, d) for s, c, n, d in left_speakers(m)]
+        if isinstance(ch, int) and ch <= LEG_STRICT: check(not bad, '%s: whoever speaks is where the player is' % f + ('' if not bad else ' (%s)' % '; '.join(bad)))
+        else: far_talk += ['%s %s' % (f, b) for b in bad]
+    for b in far_talk: warn('speaker left behind (let him follow the player, or spawn him there): ' + b)
     long_legs = []
     for f in sorted(os.listdir(mdir)):
         if not f.endswith('.json'): continue

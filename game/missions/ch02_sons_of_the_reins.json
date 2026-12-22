@@ -138,6 +138,8 @@
       "id": "loose_colt",
       "checkpoint": true,
       "on_enter": [
+        { "do": "despawn", "id": "dyuman" },
+        { "do": "spawn_npc", "id": "dyuman", "npc": "npc_o_dyuman", "model": "suta", "location": "loc_royal_stables" },
         { "do": "spawn_npc", "id": "colt", "npc": "npc_x_sindhu_colt", "model": "horse_riding_bay", "location": "loc_royal_stables" },
         { "do": "set_npc_task", "id": "colt", "task": "flee" },
         { "do": "start_timer", "timer": "colt_fast", "seconds": 40 },
@@ -352,6 +354,7 @@
     },
     {
       "id": "c_colt",
+      "max_distance_m": 80,
       "kind": "scripted",
       "lines": [
         {

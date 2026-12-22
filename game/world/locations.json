@@ -2226,7 +2226,7 @@
    "at": {
     "settlement": "kampilya"
    },
-   "offset_m": [-300, 390],
+   "offset_m": [0, 470],
    "kind": "gate",
    "chapters": [3, 3],
    "note": "Facing the levy camp and the road from Hastinapura. [DESIGN]"
