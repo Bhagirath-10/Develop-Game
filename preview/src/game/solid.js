@@ -301,6 +301,16 @@ export class Solid {
     else { _p.set(L.x, L.y, L.z); if (obj.parent) obj.parent.worldToLocal(_p); obj.position.copy(_p); }
     obj.rotation.y = L.yaw; obj.rotation.z = L.rz;
     B.pos.set(L.x, L.y, L.z); B.yaw = L.yaw; capsule(B, cap);
+    // his real bones (the fall's own motion lays head and feet a little off the plan): from his middle to each end a
+    // ray; an end in a wall slides him back out of it, a few times a second, at most five times
+    if ((this.tick + idx) % 6 === 0 && (L.fix || 0) < 5) {
+      const col = this.collider(B.pos);
+      if (col) for (const e of [cap.a, cap.b]) {
+        _q.copy(cap.a).add(cap.b).multiplyScalar(0.5); _d.copy(e).sub(_q); _d.y = 0; const len = _d.length(); if (len < 0.05) continue; _d.multiplyScalar(1 / len);
+        const t = this.wallT(col, _q, _d, len + cap.r); if (t < 0) continue;
+        const k = Math.min(0.6, len + cap.r - t + 0.03); L.x -= _d.x * k; L.z -= _d.z * k; L.fix = (L.fix || 0) + 1; this.counts.relaid = (this.counts.relaid || 0) + 1; break;
+      }
+    }
   }
   // head to feet clear: walls (a ray along him at two heights and to both sides), trunks, the standing people
   lieClear(feet, dir, len, list, caps, idx, fallenOnly) {
