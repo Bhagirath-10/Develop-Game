@@ -39,6 +39,7 @@ import { aimAssist } from '../../ui/access.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const _a = new THREE.Vector3();
+const GET_ON = new Set(['mount', 'board', 'take_horse', 'take_cart', 'ride_elephant']);      // the context actions that get on something
 const CLIP_PRIO = ['once', 'act', 'bow', 'mount', 'swim', 'crouch'];
 const MOVE_KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ShiftLeft', 'ShiftRight']);
 
@@ -239,6 +240,13 @@ export class HeroControl {
     const spot = this.acts.contextLast();
     return g && (!spot || spot === 'gesture') && g.travelNow() ? 'mission' : spot;
   }
+  // F (Y on a pad) in a fight: a foe within 4 m and a weapon drawn, and it is the kick; but by a horse, a chariot or an
+  // elephant it gets on, as the prompt says (the weapon comes out by itself when a watchman comes near: he kicked the
+  // man beside his horse, was beaten down and never got away).  The prompt asks here too (src/ui/controls.js)
+  getsOn() { return GET_ON.has(this.contextAction()); }
+  kicks() {
+    return this.weapons.drawn && this.context() === 'melee' && this.melee.foes().some((a) => a.pos(_a).distanceTo(this.state.pos) < 4) && !this.getsOn();
+  }
   // how near a place is, counting the turn to it: its distance plus up to 1.6 m for one behind him
   faceScore(p) {
     const s = this.state, dx = p.x - s.pos.x, dz = p.z - s.pos.z, d = Math.hypot(dx, dz) || 1e-3;
@@ -415,8 +423,8 @@ export class HeroControl {
       if ((Rl('m:0') && inp.mouse.drag < 8) || P('p:7') || P('p:5') || P('t:attack')) { this.throwAnim = { t: 0 }; this.carry.throw(); }
     }
     // ---- the context button: F / E / Y / the touch button (melee: F is the kick, doc 11 C12)
-    // F / Y kick only in a fight (a foe within 4 m and a weapon drawn); else they are the context button
-    const kickMode = ctx === 'melee' && wpn.drawn && mel.foes().some((a) => a.pos(_a).distanceTo(this.state.pos) < 4);
+    // F / Y kick only in a fight (kicks()); else they are the context button
+    const kickMode = (P('k:KeyF') || P('p:3')) && this.kicks();
     const useKey = kickMode ? false : P('k:KeyF');
     if (useKey || P('k:KeyE') || P('t:context') || (P('p:3') && !kickMode)) { if (!(ctx === 'bow' && bow.aiming && P('k:KeyE'))) this.doContext(); }
     // ---- jump / vault / climb (Space, X); with a melee weapon Space is the dodge
