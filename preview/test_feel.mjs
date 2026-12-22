@@ -47,7 +47,7 @@ function server(dir) {
 }
 
 const browser = await playwright.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-let sites = [['after', null]];
+let sites = [[process.env.FEEL_AS || 'after', null]];      // FEEL_AS=before: this page is the one before (its pictures only, no checks of the feel)
 if (process.env.FEEL_BEFORE) sites.unshift(['before', process.env.FEEL_BEFORE]);
 if (process.env.FEEL_ONLY) sites = sites.filter(([t]) => t === process.env.FEEL_ONLY);      // FEEL_ONLY=before: that copy's pictures alone (paired with an earlier run's)
 const files = {};
