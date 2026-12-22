@@ -326,6 +326,18 @@ if (PARTS.includes('raid')) {
   check('the others see him again', await A.wait((id) => window.__preview.sabha.state().players.some((p) => p.id === id), ids.B, 20000));
   await A.shot('raid', 'the desktop: the bandit raid at the great banyan');
   await B.shot('raid', 'the phone: the bandit raid');
+  // the second wave holds a herdsman: he kneels tied, two untie him, he gets up and runs home
+  const RC = server.rooms.get(code).contract, free = () => [...RC.jobs.values()].find((j) => j.kind === 'free'), none = () => { RC.bandits.clear(); RC.more = null; };
+  for (let i = 0; i < 100 && RC.wave < 2; i++) { none(); RC.restT = 1; await sleep(100); }
+  await A.waitLog('banner They hold a herdsman', 20000); none(); RC.restT = Date.now() + 1e9; const j = free(); check('the second wave holds a herdsman', !!j, { wave: RC.wave });
+  if (j) {
+    await A.S('standAt', [[j.p[0] - 4, j.p[1] - 2], j.p]); await B.S('standAt', [[j.p[0] + 3.5, j.p[1] + 1], j.p]);
+    check('he is there on the pages, on the ground', await A.wait(() => window.__preview.game._game.sabha.hands.info().jobs.some((x) => x.kind === 'free' && x.rig), null, 60000) && await A.E(() => { const S = window.__preview.game._game.sabha, o = [...S.hands.jobs.values()].find((x) => x.kind === 'free').obj.position; return Math.abs(o.y - S.world.heightAt(o, false)) < 0.1; }));
+    await sleep(800); await A.shot('raid_herdsman', 'the desktop: the herdsman tied'); await B.shot('raid_herdsman', 'the phone: the herdsman tied');
+    await A.S('standAt', [[j.p[0] - 1.4, j.p[1]], j.p]); await B.S('standAt', [[j.p[0] + 1.4, j.p[1]], j.p]);
+    check('two untie him: he is free, and he goes', await A.wait(() => window.__preview.sabha.state().netLog.includes('freed'), null, 40000)); await sleep(1500); await A.shot('raid_freed', 'the desktop: he is free');
+    check('nothing of him is left', await A.wait(() => { const i = window.__preview.game._game.sabha.hands.info(); return !i.jobs.length && !i.leaving; }, null, 40000));
+  }
   for (const P of [A, B, C]) await P.S('send', [{ t: 'quit' }]);
 }
 
@@ -350,7 +362,7 @@ const PILOT = (name) => {
     const me = S.myMetres(), th = S.net.thing, home = th ? th.p : Array.isArray(S.work.at[0]) ? S.work.at[0] : S.work.at;
     if (P0.mode === 'off') { const a = n * 2.1 + 0.4; go([home[0] + Math.cos(a) * 22, home[1] + Math.sin(a) * 22], 2, true); return; }
     // their chief calls him out: a breath, then he says yes with the card's button (or no)
-    if (S.ask && S.ask.kind === 'call') { halt(); if (++P0.asked > 45) { P0.asked = 0; const b = document.querySelector(`[data-ui="${P0.yes ? 'sabha_accept' : 'sabha_decline'}"]`); if (b) b.click(); } return; } P0.asked = 0;
+    if (S.ask && S.ask.kind === 'call') { halt(); const card = document.querySelector('.sb-ask.on [data-ui="sabha_accept"]'); if (card) P0.card = true; P0.asked = P0.asked || Date.now(); if (Date.now() - P0.asked > 5000) { P0.asked = 0; const b = document.querySelector(`[data-ui="${P0.yes ? 'sabha_accept' : 'sabha_decline'}"]`); if (b) b.click(); } return; } P0.asked = 0;
     const D = S.net.duel, mine = !!D && D.on && D.to === S.net.id;
     const bs = [...S.net.bandits.values()].filter((b) => last(b) && (!D || (D.on && (b.id === D.chief) === mine))), near = (l) => l.sort((x, y) => d2(last(x), me) - d2(last(y), me))[0];
     const down = [...S.net.buf].filter(([id, b]) => id !== S.net.id && b.length && b[b.length - 1].st === 'down').map(([, b]) => b[b.length - 1].p).sort((x, y) => d2(x, me) - d2(y, me))[0];
@@ -458,7 +470,8 @@ async function coop(kind) {
   // the card at the end: a word for each of the three, the honours; and the great moments were there to see
   const card = await B.E(() => { const c = document.querySelector('.sb-tally'); return c ? { rows: c.querySelectorAll('.sb-ty-l > div').length, has: c.querySelectorAll('.sb-ty-h .has').length, of: c.querySelectorAll('.sb-ty-h > div').length, text: c.textContent } : null; });
   check(`${kind}: the card at the end has a word for each`, card && card.rows === 3 && card.of === 3 && !/p_|h_|undefined/.test(card.text), card); await B.shot(`${kind}_end`, 'the phone: the work is done');
-  const S0 = st[0].result || {}; check(`${kind}: the chief called one of them out: his card was shown, and the ring`, saw.call && saw.call.ask && (!saw.duel || saw.duel.ring), { saw, honours: S0.honours });
+  const asked = await Promise.all(all.map((P) => P.E(() => !!window.__pilot.card)));
+  check(`${kind}: the chief called one of them out: he saw the card, all saw the ring`, asked.some(Boolean) && saw.duel && saw.duel.ring && saw.duel_seen && saw.duel_seen.ring, { asked, duel: saw.duel, honours: (st[0].result || {}).honours });
   if (kind === 'escort') check('escort: the wheel came off, the cart leaned, and they lifted it', saw.wheel && saw.wheel.tilt > 0.03 && saw.wheel.jobs.some((x) => x.kind === 'wheel') && (await A.st()).netLog.length > 0, saw.wheel);
   if (kind === 'defend') check('defend: the thatch caught fire', saw.fire && saw.fire.jobs.some((x) => x.kind === 'fire'), { fire: saw.fire, pot: saw.pot });
   const pil = await Promise.all(all.map((P) => P.E(() => ({ ...window.__pilot })))); step(`${kind}: ${Math.round((Date.now() - T0) / 1000)} s, the pages' own blows and rolls ${pil.map((p) => `${p.hits}/${p.rolls} in ${p.beats}`).join(', ')}`);

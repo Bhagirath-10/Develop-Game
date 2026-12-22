@@ -152,7 +152,7 @@ export const Work = {
     const caps = Math.min(BANDIT.captureMost, Math.round((C.caps * BANDIT.captureBonus) / Math.max(1, C.team.size)));
     const pays = {}, need = Math.min(CAME.s, (this.now() - C.startT) / 2000);
     const has = { word: () => !!C.word, mercy: () => C.yields > 0 && C.caps * 3 >= C.yields * 2 && !C.adharma.size, freed: () => C.held > 0 && C.freed === C.held, whole: () => !!thing && thing.hp >= thing.max * 0.8 };
-    const honours = won ? HONOURS[C.kind].filter((k) => has[k]()) : [], tally = this.praise();
+    const honours = won ? HONOURS[C.kind].filter((k) => has[k]()) : [], tally = this.praise().filter((x) => won || x[1] !== 'stood');        // (lost: no praise for one who did nothing)
     for (const id of C.team) {
       const p = this.players.get(id); if (!p) continue;
       let n = won ? K.pay + honours.length + caps : why === 'sunset' ? caps : 0;

@@ -54,7 +54,7 @@ chief fights on against all. The single combat by challenge, and a beaten side t
 chooses Bhima for his bout, Sabha Parva); bandits who do so, the ring and the herdsmen are [DESIGN].
 
 **The end.** A card with one word of praise for each, as far as they go not the same for two, help and mercy before blows
-(beat the chief, raised friends, put out fires, helping hands, bound, beaten, stood firm); and three honours of the work, one
+(beat the chief, raised friends, put out fires, helping hands, bound, beaten, stood firm; when the work is lost only for those who did something); and three honours of the work, one
 nishka each for everyone: *one against one* (the chief beaten in the ring), *mercy* (two of three who knelt were bound, and no
 blow at one who kneels), and *grain saved* / *carts whole* (80 % left) or *herdsmen free*. "Again" starts the same work once
 more at the place itself (60 s). When all have fallen, the last one rises by himself, once in a work.
