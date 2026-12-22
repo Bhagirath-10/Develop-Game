@@ -4,8 +4,9 @@ import { MeshBVH } from 'three-mesh-bvh';
 import { RQ } from './src/render/quality.js';
 import { loadCharacter, pose, setClip } from './src/people.js';
 import { applyPose, MOVES } from './src/game/player/body.js';
-import { wearRiding, swayRiding, astride, layCost } from './src/game/player/riding.js';
+import { saddleOf, sitOn, wearRiding, swayRiding, astride, layCost } from './src/game/player/riding.js';
 import { unpose } from './src/render/crowd.js';
+import { gltfLoader } from './src/gltf.js';
 import { loadHorse, makeHorse, animateHorse, Mount, makeChariot, CHARIOT } from './src/game/player/mount.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -120,4 +121,4 @@ function cost(id) {
   const t = (after) => { settle(after, 'walk'); const s = rig.garment && after ? MOVES.ride.legs : null, sd = mount.seat().saddle, t0 = oldNow(); for (let i = 0; i < 2000; i++) { wearRiding(rig, s ? sd : null, s); if (s) { swayRiding(rig, 5, i); unpose(rig); } } return +((oldNow() - t0) / 2000).toFixed(4); };
   return { lay_ms: +c.last.toFixed(1), most_ms: +c.ms.toFixed(1), made: c.made, before: f(false), after: f(true), frame_ms: t(true) };
 }
-window.lab = { way, onAndOff, cost, stage, bare, oldPose: { ...MOVES.ride, legs: [0.4, -0.25, 0.9, 0.12, -1, 0.05, 1] }, layCost, load, solid: horseSolid, pts: clothPoints, measure, show, step, THREE, get rig() { return rig; }, get H() { return H; }, scene, cam, renderer };
+window.lab = { saddleOf, sitOn, wearRiding, applyPose, pose, get obj() { return obj; }, loadHorse, GLTF: gltfLoader, way, onAndOff, cost, stage, bare, oldPose: { ...MOVES.ride, legs: [0.4, -0.25, 0.9, 0.12, -1, 0.05, 1] }, layCost, load, solid: horseSolid, pts: clothPoints, measure, show, step, THREE, get rig() { return rig; }, get H() { return H; }, scene, cam, renderer };

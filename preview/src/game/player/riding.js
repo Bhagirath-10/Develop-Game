@@ -11,6 +11,8 @@
 //   saddleOf(H.o, at)           the seat on an animal's back, bound to its spine: { bone, p, shape }
 //   sitOn(out, saddle, rig, speed)  the scene point of the rider's feet origin, so that his seat rests there
 //   wearRiding(rig, saddle, legs)  lays the clothes for the saddle; wearRiding(rig, null) puts them back
+// Another animal: saddleOf(o, { bone: 'seat_mahout' }) (the elephant: tried on him with a mahout's legs), and give the
+// saddle back from Mount.seat() as { pos, yaw, pose, saddle }: hero.js does the rest while the pose has legs.
 // The garment is known by its bones (skirt_front, skirt_L ... of pipeline/anim.py), not by its name or material.
 import * as THREE from 'three';
 import { applyPose, turnAbout, blend, MOVES } from './body.js';
@@ -61,17 +63,17 @@ export function saddleOf(o, at = HORSE_SEAT) {
   let mesh = null; o.traverse((c) => { if (c.isSkinnedMesh && (!mesh || c.geometry.attributes.position.count > mesh.geometry.attributes.position.count)) mesh = c; });
   if (!mesh) return null;
   const bi = Math.max(0, mesh.skeleton.bones.findIndex((b) => nameOf(b) === at.bone)), bone = mesh.skeleton.bones[bi];
-  let S = SADDLES.get(mesh.geometry);
+  let S = SADDLES.get(mesh.geometry); const z = at.z ?? restOf(mesh.skeleton, bi, _v).z;       // (no z: at the bone itself, e.g. the elephant's seat_mahout)
   if (!S) {
     // the body as it was made (standing), about a line through the barrel: the back's height at the seat, and the shape
     const P = mesh.geometry.attributes.position, n = P.count, pts = new Float32Array(n * 3);
-    let top = -9; for (let i = 0; i < n; i++) { _v.fromBufferAttribute(P, i).applyMatrix4(mesh.bindMatrix); _v.toArray(pts, i * 3); if (Math.abs(_v.x) < 0.05 && Math.abs(_v.z - at.z) < 0.06 && _v.y > top) top = _v.y; }
-    const z0 = at.z - 0.75, tube = new Tube(1.5, 30, 24), yc = top - 0.3;
+    let top = -9; for (let i = 0; i < n; i++) { _v.fromBufferAttribute(P, i).applyMatrix4(mesh.bindMatrix); _v.toArray(pts, i * 3); if (Math.abs(_v.x) < 0.05 && Math.abs(_v.z - z) < 0.06 && _v.y > top) top = _v.y; }
+    const z0 = z - 0.75, tube = new Tube(1.5, 30, 24), yc = top - 0.3;
     for (let i = 0; i < n; i++) { const x = pts[i * 3], y = pts[i * 3 + 1] - yc, a = Math.atan2(x, y); if (y > -0.45) tube.add(pts[i * 3 + 2] - z0, a, Math.hypot(x, y)); }
     // (left and right alike: the wider of the two, so a turned head or a bent leg does not make one side other)
     for (let i = 0; i < tube.nt; i++) for (let j = 0; j < 12; j++) { const p = i * 24 + j, q = i * 24 + 23 - j; tube.r[p] = tube.r[q] = Math.max(tube.r[p], tube.r[q]); }
     tube.fill();
-    S = { p: V(0, top, at.z).applyMatrix4(mesh.skeleton.boneInverses[bi]), top, z: at.z, tube, key: 's' + SADDLES_N++ };
+    S = { p: V(0, top, z).applyMatrix4(mesh.skeleton.boneInverses[bi]), top, z, tube, key: 's' + SADDLES_N++ };
     SADDLES.set(mesh.geometry, S);
   }
   return (o.userData.saddle = { o, bone, S });
