@@ -1,0 +1,72 @@
+{
+ "preview_run": "51016396781",
+ "tests": [
+  {
+   "name": "combat-desktop",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_ONLY": "desktop"
+   }
+  },
+  {
+   "name": "combat-phone",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_ONLY": "phone"
+   }
+  },
+  {
+   "name": "controls-phone",
+   "file": "test_controls.mjs",
+   "env": {
+    "CONTROLS_ONLY": "phone"
+   }
+  },
+  {
+   "name": "controls-desktop",
+   "file": "test_controls.mjs",
+   "env": {
+    "CONTROLS_ONLY": "desktop"
+   }
+  },
+  {
+   "name": "mission",
+   "file": "test_mission.mjs",
+   "env": {}
+  },
+  {
+   "name": "campaign",
+   "file": "test_campaign.mjs",
+   "env": {}
+  },
+  {
+   "name": "missions_a-phone",
+   "file": "test_missions_a.mjs",
+   "env": {
+    "PART": "phone"
+   }
+  },
+  {
+   "name": "missions_a-desktop",
+   "file": "test_missions_a.mjs",
+   "env": {
+    "PART": "desktop"
+   }
+  },
+  {
+   "name": "heat",
+   "file": "test_heat.mjs",
+   "env": {}
+  },
+  {
+   "name": "moves",
+   "file": "test_moves.mjs",
+   "env": {}
+  },
+  {
+   "name": "assist",
+   "file": "test_assist.mjs",
+   "env": {}
+  }
+ ]
+}

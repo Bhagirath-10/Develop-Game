@@ -179,7 +179,7 @@ export class ProfileUi {
     const src = srcFromGame(g, { playTime: u.playTime });
     const after = journeyState(D, src);
     const passed0 = new Map(src.passed); passed0.delete(def.id);
-    const before = journeyState(D, { ...src, passed: passed0, open: null });
+    const before = journeyState(D, { ...src, passed: passed0, open: null, keep: def.id });     // (the mission just passed is counted in both)
     const meta = D.missions.find((m) => m.id === def.id);
     const kind = def.kind || meta?.kind || 'story';
     // what was earned: the purse, Dharma and XP since the start, the things given
