@@ -295,13 +295,18 @@ try {
         if (!foes.length) { await sleep(500); continue; }
         if (!firstFoe) firstFoe = { secs: +secs.toFixed(1), d: foes[0].d, labels: st.labels.slice(0, 6) };
         const tac = await E(() => (window.__preview.hero && window.__preview.hero.tactics ? window.__preview.hero.tactics().foes : []));
-        const near = tac.filter((x) => !x.down && x.d < 3.2);
-        const heavy = near.find((x) => x.state === 'windup' && x.warn === 'heavy');
-        const light = near.find((x) => x.state === 'windup' || x.state === 'strike');
         const tapBtn = async (word, hold = 120) => { const b = await E((w) => { const x = [...document.querySelectorAll('#hero-ui .hc-btn')].find((e) => e.getBoundingClientRect().width > 0 && (e.textContent || '').trim().startsWith(w)); if (!x) return null; const r = x.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, word);
           if (!b) return false; await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ ...b, id: 3 }] }); await sleep(hold); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); return true; };
+        // only the one who has the turn (his token) is coming: block or roll him; a foe who is open is struck at once
+        const near = tac.filter((x) => !x.down && x.d < 3.2);
+        const coming = near.filter((x) => x.token && x.state === 'windup');
+        const heavy = coming.find((x) => x.warn === 'heavy');
+        const light = coming.find((x) => x.warn !== 'heavy');
+        const open = near.find((x) => x.warn === 'open');
+        if (open) { const id = (await E(() => window.__preview.game.army().foes())).find((y) => y.id === open.id); if (id) await E((i) => window.__preview.game.face(i), id.local);
+          if (await tapBtn('Strike')) { blows++; if (!firstHit) firstHit = +secs.toFixed(1); } continue; }
         if (heavy) { await tapBtn('Roll'); rolls = (rolls || 0) + 1; continue; }
-        if (light) { await tapBtn('Block', 450); blocks = (blocks || 0) + 1; continue; }
+        if (light) { await tapBtn('Block', 380); blocks = (blocks || 0) + 1; continue; }
         const f = foes[0];
         // turn to him (the camera turns with a swipe; here at once) and walk with the stick until he is in reach
         await E((id) => window.__preview.game.face(id), f.local);
