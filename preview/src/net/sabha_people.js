@@ -70,6 +70,7 @@ function lay(rig, obj, p, blade) {
 }
 // what a name may not lie under: the touch buttons and stick, the Sabha's own boxes and buttons
 const BOXES = '.hc-btn.on, .hc-stick, .sb-chip, .sb-bar.on, .sb-judge.on, .sb-riddle.on, .sb-ask.on, .sb-acts .sb-btn';
+const UPV = new THREE.Vector3(0, 1, 0);
 const hash = (s) => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
 const follow = (dt, rate) => 1 - Math.exp(-dt * rate);
 const el = (cls, parent) => { const e = document.createElement('div'); e.className = cls; parent.appendChild(e); return e; };
@@ -93,6 +94,13 @@ function chariotFor(kingdom, rgb) {
   const o = new THREE.Group(), body = carSrc.body.clone(), wheels = carSrc.wheels.clone(); body.geometry = cars.get(kingdom); o.add(body, wheels, groundPatch(2.3, 2.6)); o.name = 'sabha_chariot';
   return { o, wheels };
 }
+// in the saddle the cloth between his legs lies on the horse's back, not through its belly: what hangs near the middle is
+// lifted to the seat (uSeat: its height in the body's own metres; 0 on foot)
+function astride(rig, m) {
+  rig.seat = rig.seat || { value: 0 }; const u = rig.seat, prev = m.onBeforeCompile, key = m.customProgramCacheKey.bind(m);
+  m.onBeforeCompile = (sh, r) => { prev.call(m, sh, r); sh.uniforms.uSeat = u; sh.vertexShader = 'uniform float uSeat;\n' + sh.vertexShader.replace('#include <skinning_vertex>', '#include <skinning_vertex>\nif (uSeat > 0.0) transformed.y = mix(transformed.y, max(transformed.y, uSeat), 1.0 - smoothstep(0.2, 0.34, abs(transformed.x)));'); };
+  m.customProgramCacheKey = () => key() + '|astride'; m.needsUpdate = true;
+}
 function dye(rig, cloth) {
   const near = [];
   rig.root.traverse((o) => {
@@ -100,6 +108,7 @@ function dye(rig, cloth) {
     for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
       const name = (m.name || '').replace(/_(glb|game)$/, '').replace(/\.\d+$/, ''), c = cloth[name]; if (!c || !m.color) continue;
       m.color.setRGB(c[0], c[1], c[2]); if (m.map) { m.map = null; m.needsUpdate = true; }
+      if (name === 'Dhoti') astride(rig, m);
       if (name === 'Uttariya' || name === 'Sash') { near.push(o); m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -2; }
     }
   });
@@ -367,7 +376,7 @@ export class SabhaPeople {
     else if (clip === 'bow_draw' || clip === 'bow_hold' || clip === 'bow_release') want = null;
     else if (last.dr && arms && a.speed < 4.5) want = MOVES[W.ready];
     else if (S.bout && S.bout.foe === id && last.w === 'fists' && a.speed < 3) want = MOVES.readyFists;
-    let seatY = 0;
+    let seatY = 0; if (a.rig.seat) a.rig.seat.value = mv === 'horse' ? a.rig.footY + a.rig.height * 0.5 : 0;
     if (mv === 'horse') { const H = a.mount.height; seatY = H * 0.6 - a.rig.height * 0.53 + (a.speed > 2.5 ? Math.abs(Math.sin(a.t * (a.speed > 6 ? 9 : 11))) * 0.035 : 0); want = { ...(want || MOVES.ride), legs: MOVES.ride.legs }; }
     else if (mv === 'chariot') { seatY = CHARIOT.deck + 0.04; want = want || { ...MOVES.drive, legs: [0.16, -0.94, 0.3, 0.1, -0.98, -0.18, 0.7] }; }
     if (mv) { seatY *= ease(a.seatK); a.obj.rotation.set(-a.mount.pitch * 0.6, a.yaw, 0, 'YXZ'); } else a.obj.rotation.set(0, a.yaw, 0, 'YXZ');
@@ -449,7 +458,8 @@ export class SabhaPeople {
     if (!armed && !d.lay) { const m = (d.lay = makeProp(d.arms)); if (m) { m.userData.flame && (m.userData.flame.visible = false); m.position.set(0.55, 0.045, 0.55); m.rotation.set(Math.PI / 2, 0, 0.9); d.obj.add(m); } }
     if (armed && d.lay) { d.lay.removeFromParent(); d.lay = null; }
     if ((st === 'bound') !== !!d.rope) { if (d.rope) { d.rope.removeFromParent(); d.rope = null; } else { d.rope = ropeMesh(); d.body.add(d.rope); } }
-    if (d.rope) d.rope.position.set(0, 1.15 * d.rig.height / 1.75, 0.075), d.rope.rotation.x = 0.2;
+    // (round the breast, wherever he leans)
+    if (d.rope) { const B = d.rig.bones, lo = B['DEF-spine.002'] || B['DEF-spine.003'], hi = B['DEF-spine.004'] || B['DEF-spine.005']; if (lo && hi) { lo.getWorldPosition(_p0); hi.getWorldPosition(_p1); d.body.worldToLocal(_p0); d.body.worldToLocal(_p1); _p2.subVectors(_p1, _p0).normalize(); d.rope.position.copy(_p0).lerp(_p1, 0.45).addScaledVector(_p2, -0.075); d.rope.position.z += 0.02; d.rope.quaternion.setFromUnitVectors(UPV, _p2); } }
     // ---- his blow by the server's clock, not 120 ms behind: drawn back from actT, held, and down at the moment it lands,
     // so that what the player sees is what his dodge or guard is judged by
     d.flinch = Math.max(0, d.flinch - dt); d.stunT = Math.max(0, (d.stunT || 0) - dt);
@@ -477,7 +487,7 @@ export class SabhaPeople {
       list.push({ a, d, k: first ? 0 : 1, x: (_v.x * 0.5 + 0.5) * W, y: (-_v.y * 0.5 + 0.5) * H, op: (first ? 1 : 0.92) * (1 - ease((d - far * 0.65) / (far * 0.35))), sc: Math.max(0.78, Math.min(1, 1.08 - d / 90)) });
     };
     // a hand over his head, wherever it is (in the saddle, on his knees, on the ground), without the bob of his steps
-    const over = (a) => { const b = a.rig && a.rig.bones['DEF-spine.006'], y = b ? Math.max(0.3, b.getWorldPosition(_p0).y - a.obj.position.y) + 0.42 : a.body.position.y + 1.9; a.tagY = a.tagY === undefined || Math.abs(a.tagY - y) > 1.2 ? y : a.tagY + (y - a.tagY) * follow(dt, 7); return a.tagY; };
+    const over = (a) => { const b = a.rig && a.rig.bones['DEF-spine.006'], y = b ? Math.max(0.3, b.getWorldPosition(_p0).y - a.obj.position.y) + 0.36 : a.body.position.y + 1.9; a.tagY = a.tagY === undefined || Math.abs(a.tagY - y) > 1.2 ? y : a.tagY + (y - a.tagY) * follow(dt, 7); return a.tagY; };
     for (const a of this.avatars.values()) {
       if (a.sayT > 0) a.sayT -= dt; const down = a.last && a.last.st === 'down' && S.work, isFoe = foe === a.id; a.text(a.name, a.sayT > 0 ? a.say : down ? (hi ? 'उठाओ' : 'Raise him') : ''); a.tag.classList.toggle('foe', isFoe); a.tag.classList.toggle('down', !!down);
       add(a, over(a), isFoe ? 90 : 60, isFoe);

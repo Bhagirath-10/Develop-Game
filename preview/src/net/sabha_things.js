@@ -220,7 +220,7 @@ class Store {
     o.position.y = this.y ?? P.S.state.pos.y;
     // struck: it shudders and dust falls from the thatch
     this.hurtT = Math.max(0, (this.hurtT || 0) - dt); o.rotation.z = Math.sin(this.hurtT * 60) * 0.012 * this.hurtT;
-    this.t += dt; this.fire = this.T.burn(this, o, th.hp, 0, 3.1, 0.4, dt);
+    this.t += dt; this.fire = this.T.burn(this, o, th.hp, 0, 4.3, 0.7, dt);
   }
   free() { this.gone = true; this.T.group.remove(this.obj); if (this.smoke) this.smoke.free(); }
 }
@@ -404,7 +404,7 @@ export class SabhaThings {
     if (this.thing && this.thing.kind !== kind) { this.thing.free(); this.thing = null; P.g.hud.clearBlip('sabha:thing'); }
     if (th) {
       if (!this.thing) { this.thing = kind === 'cart' ? new Cart(this) : new Store(this); this.thing.kind = kind; }
-      this.thing.update(dt, th); P.g.hud.setBlip('sabha:thing', { pos: S.km(th.p), kind: 'objective' });
+      this.thing.update(dt, th); P.g.hud.setBlip('sabha:thing', { pos: S.km(this.thing.at || th.p), kind: 'objective' });
     }
     this.bird = this.keep(this.bird, !!(V0 && S.arch), () => new Bird(this)); if (this.bird) this.bird.update(dt);
     this.course = this.keep(this.course, !!(V0 && S.race), () => new Course(this)); if (this.course) this.course.update(dt);
@@ -444,7 +444,7 @@ export class SabhaThings {
   info() {
     const c = this.thing && this.thing.kind === 'cart' ? this.thing : null;
     return { cart: c ? { beasts: c.team.length, man: !!c.man, wheels: c.wheels.children.length, turn: c.turn, speed: c.speed, yaw: c.yaw, at: c.at.slice() } : null,
-      store: this.thing && this.thing.kind === 'store' ? { things: this.thing.things.length, fire: this.thing.fire } : null,
+      store: this.thing && this.thing.kind === 'store' ? { things: this.thing.things.length, fire: this.thing.fire, smoke: this.thing.smoke ? Math.round(this.thing.smoke.k * 100) / 100 : 0 } : null,
       bird: this.bird ? this.bird.shown : null, ring: this.ring && this.ring.obj ? { r: this.ring.r } : null,
       course: this.course ? { flags: this.course.poles.count, line: this.course.lineMesh.visible, placed: this.course.spots.filter((s) => s.y !== null).length, of: this.course.spots.length } : null };
   }
