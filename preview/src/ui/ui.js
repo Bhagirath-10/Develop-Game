@@ -3,6 +3,7 @@
 // gamepad (Gamepad API) and touch.  main.js asks it each frame whether the world is frozen and whether it moves the
 // camera (title flight, opening shots).  URL flags: ?title=1 always shows the title; ?skipintro=1, ?mission=... or
 // ?title=0 go straight into play as before (and so does a browser driven by a test, navigator.webdriver, unless ?title=1).
+import { pauseNextRow, stuckRetry, stuckWord } from '../game/progress_ui.js';      // the pause menu's "Next" line in free roam
 import { MedalsUi } from './medals_ui.js';
 import { KirtiUi } from './kirti_ui.js';                 // Kirti, the compendium and its percent (doc 18 MS6)
 import { S, INTRO, TIPS, CREDITS, CREDITS_HI, POI_HI, COLD_OPEN, ENDINGS } from './strings.js';
@@ -11,6 +12,7 @@ import { foundEndings, reachedChapter, CHAIN } from '../game/campaign.js';
 import { loadSettings, storeSettings, applyCss, pickLanguage, defaults } from './settings.js';
 import * as SV from './saves.js';
 import { PauseMap, iconCanvas, routeCanvas } from './map.js';
+import { activePad, deadZone } from './padpick.js';
 import { BLIP_KINDS, kindLabel, RADAR_WORDS } from './radar_kinds.js';
 import { gpsRoute, heatCircle } from './radar.js';
 import { showsRoute } from './guidance.js';
@@ -539,7 +541,8 @@ class Ui {
     const tname = this.c.timeName();
     const money = g ? g.money : 0;
     v.innerHTML = `<div class="pz-shade"></div><div class="pz-col"><div class="pz-head"><small>${esc(this.t('paused'))}</small><b>${ch ? `${esc(this.t('chapter'))} ${ch.n} · ${esc(this.lt(ch.title))}` : 'RATHAYUGA'}</b></div><nav class="pz-list"></nav></div>` +
-      `<aside class="pz-info"><div class="pz-row"><span>${esc(this.t('mission'))}</span><b>${r ? esc(this.text(r.ctx.def.title)) : esc(this.t('free_roam'))}</b></div>` +
+      `<aside class="pz-info"><div class="pz-row"><span>${esc(this.t('mission'))}</span><b data-ui="pause_mission">${r ? esc(this.text(r.ctx.def.title)) : esc(this.t('free_roam'))}</b></div>` +
+      pauseNextRow(this, g, r, esc) +
       (g && g.hud.render.objective ? `<div class="pz-row obj"><span>${esc(this.t('objective'))}</span><b>${esc(g.hud.render.objective)}</b></div>` : '') +
       `<div class="pz-row"><span>${esc(this.t('time_of_day'))}</span><b>${esc(this.t(tname))}${g ? ` · ${esc(this.t('muhurta'))} ${Math.floor(((g.hour - 6 + 24) % 24) / 0.8) + 1}/30` : ''}</b></div>` +
       `<div class="pz-row"><span>${esc(this.t('play_time'))}</span><b>${esc(this.fmtPlay(this.playTime))}</b></div>` +
@@ -547,6 +550,7 @@ class Ui {
     const list = v.querySelector('.pz-list');
     const add = (id, label, fn) => { const b = el('button', 'mm-item', list, `<span>${esc(label)}</span>`); b.type = 'button'; b.dataset.f = 'main'; b.dataset.ui = id; b.addEventListener('click', fn); };
     add('resume', this.t('resume'), () => this.resume());
+    if (r && r.state === 'stage') add('stuck', stuckWord(this.lang, 'stuck'), () => { this.resume(); setTimeout(() => stuckRetry(g), 60); });     // a way out of a mission that cannot go on (progress_ui.js)
     add('map', this.t('map'), () => this.push('map'));
     add('journal', this.t('journal'), () => this.push('journal'));
     add('path', this.t('path'), () => this.push('path'));
@@ -642,7 +646,7 @@ class Ui {
     this.map = new PauseMap(host, {
       data: this.data.map, manifest: m, base: this.c.base, player, blips, places: () => places,
       chapter: () => (g ? g.progress.chapter : 1), lang: () => this.lang, t: (k) => this.t(k),
-      waypoint: () => this.waypoint, onWaypoint: (km) => this.setWaypoint(km),
+      waypoint: () => this.waypoint, onWaypoint: (km) => this.setWaypoint(km), resume: () => this.resume(),
     });
     this.map.view.s = 420; this.map.centreOnPlayer();
     // legend: select a kind to jump to the nearest one
@@ -662,6 +666,7 @@ class Ui {
         this.map.view.x = list[0].x; this.map.view.y = list[0].y; this.map.view.s = Math.max(this.map.view.s, 900); this.map.redraw();
       });
     }
+    this.map.landLegend(leg, el);          // the land's towns, roads, rivers, fords and fog (src/ui/map.js, mapland.js)
     for (const [k, on] of [['route', () => !!gpsRoute() && showsRoute()], ['search', () => !!heatCircle()]]) {
       if (!on()) continue;
       const b = el('div', 'mp-item', leg); b.dataset.ui = 'legend_' + k; b.appendChild(routeCanvas(k)); el('span', '', b, esc(RADAR_WORDS[k][this.lang] || RADAR_WORDS[k].en));
@@ -1095,13 +1100,12 @@ class Ui {
 
   pollPad() {
     if (this.editor) return;
-    const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [];
-    const p = pads[0]; if (!p) { this.c.tune.pad.x = this.c.tune.pad.y = 0; return; }
+    const p = activePad(); if (!p) { this.c.tune.pad.x = this.c.tune.pad.y = 0; return; }     // the controller in use (ui/padpick.js)
     this.pad.n = (this.pad.n || 0) + 1;
     const B = (i) => !!(p.buttons[i] && p.buttons[i].pressed);
     const prev = this.pad.prev; const now = performance.now();
     const pressed = (i) => B(i) && !prev[i];
-    const ax = (i) => { const v = p.axes[i] || 0; return Math.abs(v) < 0.2 ? 0 : v; };
+    const ax = (i) => deadZone(p.axes[i]);
     const any = p.buttons.some((b) => b && b.pressed) || p.axes.some((a) => Math.abs(a) > 0.5);
     if (any) notePad();
     if (any && this.device !== 'pad') { this.device = 'pad'; if (this.mode !== 'play' && this.mode !== 'intro') this.renderHintsOnly(); }

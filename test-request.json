@@ -1,0 +1,28 @@
+{
+ "preview_run": "50937060077",
+ "tests": [
+  {
+   "name": "world-desktop-data-ground-map-perf-p",
+   "file": "test_world.mjs",
+   "env": {
+    "WORLD_ONLY": "desktop",
+    "WORLD_PARTS": "data,ground,map,perf,p7"
+   }
+  },
+  {
+   "name": "radar-desktop",
+   "file": "test_radar.mjs",
+   "env": {
+    "RADAR_ONLY": "desktop"
+   }
+  },
+  {
+   "name": "missions_a-desktop-ch01_ekalavya-ch0",
+   "file": "test_missions_a.mjs",
+   "env": {
+    "PART": "desktop",
+    "MISSIONS": "ch01_ekalavya,ch03_march_of_the_levy,ch03_the_second_assault,ch04_purochanas_mule_car,ch05_karna_at_the_bow,ch05_the_bow_contest,ch06_picket_at_the_fire,ch06_race_of_the_new_city"
+   }
+  }
+ ]
+}

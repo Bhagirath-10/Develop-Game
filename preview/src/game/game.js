@@ -15,6 +15,7 @@ import { Opening } from './opening.js';
 import { EndCards } from './endcards.js';
 import { Heat } from './player/heat.js';
 import { Campaign, CampaignTriggers, CHAIN, bandOf } from './campaign.js';
+import { ProgressGuard } from './progress.js';          // the story never stalls: a watchdog over the campaign
 import { Activities } from './activities.js';
 import { Echoes } from './echoes.js';
 import { Memory } from './memory.js';
@@ -183,6 +184,7 @@ class Game {
     if (this.campaign) { this.tales = new Tales(this); this.jobpost = new JobPost(this); }   // the wandering suta's tales, the job post (tales.js, jobpost.js)
     if (this.campaign) this.opening = new Opening(this);         // the first freedom: the master's horse, the town opens (opening.js)
     if (this.campaign) this.endcards = new EndCards(this);       // the title at the gate, the wheel at the first choice, after the war (endcards.js)
+    if (this.campaign) this.progressGuard = new ProgressGuard(this);   // nothing open, no blip, a card left behind: put right (progress.js)
     this.setupInput();
     this.setHelp();
     this.onItems();
@@ -340,9 +342,18 @@ class Game {
       });
       rig.root.position.y = -rig.footY; n.obj.add(rig.root); n.rig = rig; n.height = rig.height;
     } else {
-      // no built body at all: a plain mannequin
-      const m = new THREE.Mesh(new THREE.CapsuleGeometry(0.25, 1.2, 4, 10), new THREE.MeshStandardMaterial({ color: 0x8a6a4a })); m.position.y = 0.85; m.castShadow = true;
-      n.obj.add(m); n.height = 1.75;
+      // its body did not load (doc 21 I3: never a grey dummy in play): once more, then other built bodies of the
+      // same sex; a plain shape only when no body at all can be had
+      const others = c.filter((x) => x !== ch && x.id !== this.c.hero.c.id && (!ch || x.sex === ch.sex)).slice(0, 3);
+      for (const alt of ch ? [ch, ...others] : others) {
+        try { rig = await this.c.loadCharacter(this.c.base + alt.glb, alt.colours); } catch (e) { this.hub.log('character ' + alt.id + ': ' + e.message); }
+        if (n.gone) return;
+        if (rig) { n.standIn = alt !== own; n.charId = alt.id; rig.root.position.y = -rig.footY; n.obj.add(rig.root); n.rig = rig; n.height = rig.height; break; }
+      }
+      if (!rig) {
+        const m = new THREE.Mesh(new THREE.CapsuleGeometry(0.25, 1.2, 4, 10), new THREE.MeshStandardMaterial({ color: 0x8a6a4a })); m.position.y = 0.85; m.castShadow = true;
+        n.obj.add(m); n.height = 1.75; n.noBody = true;
+      }
     }
     n.loaded = true;
   }
@@ -654,11 +665,17 @@ class Game {
     const back = this.trail.slice(0, (m.trailAt ?? 0) + 1).reverse();
     m.task = 'go_home'; m.path = back.length ? back : [m.home.clone()]; m.path.push(m.home.clone());
   }
+  // the track keeps its last `keep` steps (doc 21 O2: it grew for the whole play); those walking it keep their place
+  trimTrail(keep) {
+    const k = this.trail.length - keep; if (k <= 0) return;
+    this.trail.splice(0, k);
+    for (const n of this.npcs.values()) if (n.trailAt != null) n.trailAt = Math.max(0, n.trailAt - k);
+  }
   updateNpcs(dt) {
     const hero = this.heroF0();
     // the player's track for walk-and-talk
     const last = this.trail[this.trail.length - 1];
-    if (last && flat(hero).distanceTo(flat(last)) > 0.7) this.trail.push(hero.clone());
+    if (last && flat(hero).distanceTo(flat(last)) > 0.7) { this.trail.push(hero.clone()); if (this.trail.length > 360) this.trimTrail(300); }
     const wanted = this.talkTargets();
     for (const n of this.npcs.values()) {
       n.breath += dt; n.speed = 0;
@@ -1127,6 +1144,7 @@ class Game {
     if (this.opening) this.opening.tick(gdt);
     if (this.endcards) this.endcards.tick(gdt);
     if (this.campaign) { this.campaign.tick(gdt); this.giverT = (this.giverT || 0) + gdt; if (this.giverT > 1) { this.giverT = 0; this.updateGivers(); } }
+    if (this.progressGuard) this.progressGuard.tick(gdt);
   }
   updatePickups() {
     const p = this.spent; if (!p || !this.runner.ctx) return;
@@ -1169,6 +1187,7 @@ class Game {
     let best = null, bs = 1e9;
     for (const n of this.npcs.values()) {
       if (n.gone) continue; const to = flat(n.pos).sub(flat(hero)); const d = to.length(); if (d > max) continue;
+      if ((n.down || n.dead || n.task === 'fight_player' || n.task === 'flee') && !wanted.has(n.npcId) && !wanted.has(n.localId)) continue;   // no Talk to one who fights, runs or lies down
       const score = d + (1 - fwd.dot(to.normalize())) * 0.8 - (wanted.has(n.npcId) || wanted.has(n.localId) ? 1.5 : 0);
       if (score < bs) { bs = score; best = n; }
     }
@@ -1575,6 +1594,7 @@ class Game {
       plan: () => g.sys.plan.testApi(),           // the plan card of a mission's approaches (approach.js)
       opening: () => (g.opening ? g.opening.testApi() : null),
       endcards: () => (g.endcards ? g.endcards.testApi() : null),
+      progress: () => (g.progressGuard ? g.progressGuard.testApi() : null),
       autopilot: (opts) => { if (!g.autopilot) g.autopilot = new Autopilot(g, opts || {}); else if (opts) g.autopilot.configure(opts); return g.autopilot.api(); },
       debug: () => {
         const r = (v) => v && [Math.round(v.x * 10) / 10, Math.round(v.y * 10) / 10, Math.round(v.z * 10) / 10];
