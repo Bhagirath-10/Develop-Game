@@ -1,0 +1,283 @@
+// The real cast and the whole town in the page players get:
+//   data    every person of the epic a mission names has his own model in the page; every other person of the missions,
+//           jobs, chance meetings, rides and the watch is played by an ordinary body, never by a named person's;
+//           every place of a mission, a job, a secret or a strange sight lies on a tile of the page or on the land
+//           made at run time (src/land, doc 04 C9)
+//   models  every character file: skinned, the clips the game plays, face and eyes with their pictures, his height
+//   page    every character stands in the page (pictures of all of them, a dozen at a time): body, clips, height; the
+//           people at the start are townsfolk; a crowd of forty is not clones; two alike share their meshes
+//   phone   the phone pack of a few of them: while the packs are still to come, a named person is an ordinary body of
+//           his age and sex, never a king and never nothing, and gets his own out of sight; draws, triangles, memory
+//           and the time a body takes
+// node preview/test_cast.mjs      Env: CAST_PARTS=data,models,page,phone   CAST_PAGE=1/3 (a share of the pictures)
+// Writes preview/out/cast/report.json and pictures; exits with 1 on a failure.
+import fs from 'node:fs';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import { serve } from './serve.mjs';
+import { cast, castFor, partOf, standFor, ageOf } from './src/game/cast.js';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url)), REPO = path.dirname(HERE);
+const OUT = path.join(HERE, 'out', 'cast'); fs.mkdirSync(OUT, { recursive: true });
+const SITE = process.env.SITE_DIR ? path.resolve(process.env.SITE_DIR) : path.join(HERE, 'site');
+const PARTS = (process.env.CAST_PARTS || 'data,models,page,phone').split(',');
+const SLOW = process.env.CI ? 3 : 1;
+const J = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
+const report = { started: new Date().toISOString(), checks: [], shots: [] };
+let failed = 0;
+const check = (name, ok, detail) => { report.checks.push({ name, ok: !!ok, detail }); if (!ok) failed++; console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${detail !== undefined ? ' ' + JSON.stringify(detail).slice(0, 900) : ''}`); };
+const t0 = Date.now(); const step = (s) => console.log(`  [${Math.round((Date.now() - t0) / 1000)} s] ${s}`);
+
+const manifest = J(path.join(SITE, 'assets/manifest.json'));
+const roster = J(path.join(REPO, 'game/characters/roster.json')), bodies = J(path.join(REPO, 'game/characters/bodies.json'));
+const named = new Map(roster.characters.map((c) => [c.id, c])), ord = new Map(bodies.bodies.map((c) => [c.id, c]));
+const built = new Map(manifest.characters.map((c) => [c.id, c]));
+const missions = fs.readdirSync(path.join(REPO, 'game/missions')).filter((f) => f.endsWith('.json')).map((f) => [f.slice(0, -5), J(path.join(REPO, 'game/missions', f))]);
+function* strings(o) { if (typeof o === 'string') yield o; else if (Array.isArray(o)) for (const v of o) yield* strings(v); else if (o && typeof o === 'object') for (const [k, v] of Object.entries(o)) if (!['text', 'title', 'summary', 'notes', 'sources'].includes(k)) yield* strings(v); }
+function* spawns(o) { if (Array.isArray(o)) for (const v of o) yield* spawns(v); else if (o && typeof o === 'object') { if (o.do === 'spawn_npc') yield o; for (const v of Object.values(o)) yield* spawns(v); } }
+const srcFiles = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? srcFiles(path.join(dir, e.name)) : e.name.endsWith('.js') ? [path.join(dir, e.name)] : []));
+const SRC = srcFiles(path.join(HERE, 'src')).map((f) => [path.relative(HERE, f), fs.readFileSync(f, 'utf8')]);
+
+// the places' spots in km, as game.js location() / systems.js rawPlace() find them
+const regions = J(path.join(REPO, 'game/world/regions.json')), locs = new Map(J(path.join(REPO, 'game/world/locations.json')).locations.map((l) => [l.id, l]));
+const poi = new Map(regions.regions.flatMap((r) => r.poi || []).map((p) => [p.id, p.pos_km])), town = new Map(regions.regions.flatMap((r) => r.settlements || []).map((s) => [s.id, s.pos_km]));
+function spot(id, d = 0) {
+  const l = locs.get(id); if (!l || d > 6) return null; const at = typeof l.at === 'string' ? { poi: l.at } : l.at || {};
+  const b = poi.get(at.poi) || town.get(at.settlement) || (at.location ? spot(at.location, d + 1) : null); const o = l.offset_m || [0, 0];
+  return b && [b[0] + o[0] / 1000, b[1] + o[1] / 1000];
+}
+const onTile = (p) => manifest.tiles.some((t) => p[0] >= t.x && p[0] < t.x + 1 && p[1] >= t.y && p[1] < t.y + 1);
+const usedPlaces = new Map();
+for (const [id, m] of missions) for (const s of new Set(strings(m))) if (s.startsWith('loc_')) usedPlaces.set(s, [...(usedPlaces.get(s) || []), id]);
+for (const [f, t] of SRC) for (const m of t.matchAll(/'(loc_[a-z0-9_]+)'/g)) if (locs.has(m[1])) usedPlaces.set(m[1], [...(usedPlaces.get(m[1]) || []), f]);
+const spots = ['curio_spots.js', 'mystery_spots.js'].flatMap((f) => [...fs.readFileSync(path.join(HERE, 'src/game', f), 'utf8').replace(/\/\/.*/g, '').matchAll(/\[(\d+\.\d{3,}), (\d+\.\d{3,})\]/g)].map((m) => ({ f, p: [Number(m[1]), Number(m[2])] })));
+
+if (PARTS.includes('data')) {
+  step('data');
+  cast.set(bodies, roster, manifest);
+  const need = new Map();
+  for (const [id, m] of missions) for (const s of new Set(strings(m))) if (s.startsWith('npc_') && named.has(s.slice(4))) need.set(s.slice(4), (need.get(s.slice(4)) || 0) + 1);
+  const lost = [...need].filter(([id]) => !built.has(id)).sort((a, b) => b[1] - a[1]);
+  check(`every named person of the missions has his own model in the page (${need.size} persons, ${missions.length} missions)`, need.size > 90 && !lost.length, { missing: lost });
+  check(`every ordinary body is in the page (${ord.size})`, [...ord.keys()].every((id) => built.has(id)), { missing: [...ord.keys()].filter((id) => !built.has(id)) });
+  const noFile = manifest.characters.filter((c) => !fs.existsSync(path.join(SITE, 'assets', c.glb)));
+  check('every character of the manifest has its file', !noFile.length, noFile.map((c) => c.id));
+
+  // every person who is spawned: the missions', and the page's own (jobs, chance meetings, the watch, rides, shops, letters)
+  const g = { npcs: new Map() }; const bad = [], wrongSex = [], use = {};
+  const look = (req, who, spec) => {
+    const s = castFor(g, req, spec || null, null); const id = String(req.npcId || '').replace(/^npc_/, '');
+    if (named.has(id)) { if (s.char !== id || s.fallback) bad.push([who, req.npcId, s.char || null]); return; }
+    if (!s || !ord.has(s.char)) { bad.push([who, req.npcId, req.model, s && s.char]); return; }
+    use[s.char] = (use[s.char] || 0) + 1;
+    const p = partOf(req), b = ord.get(s.char); if (p.sex !== b.sex || (p.age === 'child') !== (ageOf(b.age) === 'child') || !!b.royal !== !!p.royal) wrongSex.push([req.model, req.npcId, s.char]);
+  };
+  let n = 0;
+  for (const [id, m] of missions) for (const s of spawns(m)) { look({ npcId: s.npc, model: s.model, localId: s.id }, id); n++; }
+  const borrowed = { char: null, fallback: { char: 'o_bahu' } };
+  for (const [f, t] of SRC) for (const m of t.matchAll(/'(npc_[a-z0-9_]+)'/g)) if (/^npc_x_/.test(m[1])) look({ npcId: m[1], model: 'world' }, f, borrowed);
+  for (const m of SRC.find(([f]) => f.endsWith('encounters.js'))[1].matchAll(/^ {2}(\w+): \{ body: '/gm)) look({ npcId: 'npc_x_enc_' + m[1], model: 'enc_' + m[1] }, 'encounters', borrowed);
+  check(`nobody ordinary wears a named person's body, and every named person his own (${n} spawns of the missions and the page's own people)`, !bad.length, bad.slice(0, 12));
+  check('men, women, children, the old and kings are played by their like', !wrongSex.length, wrongSex.slice(0, 12));
+  const top = Object.entries(use).sort((a, b) => b[1] - a[1]); const sum = top.reduce((a, [, k]) => a + k, 0);
+  check('no body plays more than a tenth of the ordinary people', top[0][1] <= sum / 10, { bodies: top.length, top: top.slice(0, 6), of: sum });
+  const direct = SRC.filter(([f]) => !/kirti|ui_data|echoes_words|cast\.js/.test(f)).flatMap(([f, t]) => [...t.matchAll(/spawnNpc\(\{ npcId: '(npc_[a-z0-9_]+)'/g)].map((m) => [f, m[1]])).filter(([, id]) => /^npc_o_bahu$|^npc_o_shona$/.test(id));
+  check('no scene of the page asks for a named person to play a nobody', !direct.length, direct);
+
+  // places
+  const land = fs.existsSync(path.join(HERE, 'src/land/land.js'));
+  const off = [], none = [];
+  for (const [id, by] of usedPlaces) { const p = spot(id); if (!p) none.push([id, by[0]]); else if (!onTile(p)) off.push([id, p.map((x) => +x.toFixed(2)), by.length]); }
+  check('every place a mission or the page uses is on the map', !none.length, none.slice(0, 10));
+  // on the land: inside the country it makes (spec.js DOMAIN, its last square is the haze) and with ground under it.
+  // Until src/land is in, the places off the tiles are only listed: nothing there can be right yet.
+  let nowhere = off;
+  if (land) {
+    const { DOMAIN, makeSpec } = await import('./src/land/spec.js'), { LandFn } = await import('./src/land/height.js');
+    const fn = new LandFn(makeSpec(regions, J(path.join(REPO, 'game/world/locations.json'))));
+    nowhere = off.filter(([, [x, y]]) => !(x > DOMAIN.x0 + 1 && x < DOMAIN.x1 - 1 && y > DOMAIN.y0 + 1 && y < DOMAIN.y1 - 1 && Number.isFinite(fn.height(x, y))));
+  }
+  const say = { off_tiles: off.length, run_time_land: land, nowhere: nowhere.length, most_used: nowhere.sort((a, b) => b[2] - a[2]).slice(0, 5) };
+  const title = `every place lies on a tile of the page or on the run-time land (${usedPlaces.size} places: ${usedPlaces.size - off.length} on ${manifest.tiles.length} tiles)`;
+  if (land) check(title, !nowhere.length, say); else { console.log(`NOTE  ${title}: src/land is not in this build ${JSON.stringify(say)}`); report.notes = [say]; }
+  const offSpots = spots.filter((s) => !onTile(s.p));
+  check(`every secret and strange sight stands on a tile of the page (${spots.length} spots)`, spots.length > 40 && !offSpots.length, offSpots);
+  const hast = town.get('hastinapura'), miss = []; for (const [dx, dy] of [[0, 0], [-0.45, 0], [0.45, 0], [0, -0.45], [0, 0.45], [-0.45, -0.45], [0.45, -0.45], [-0.45, 0.45], [0.45, 0.45]]) { const p = [hast[0] + dx, hast[1] + dy]; if (!onTile(p)) miss.push(p); }
+  check('the whole town of Hastinapura (all four sides) and Varanavata are tiles of the page', !miss.length && onTile(town.get('varanavata')), { tiles: manifest.tiles.map((t) => t.id), missing: miss });
+  report.places = { used: usedPlaces.size, off_tiles: off.map(([id]) => id) };
+}
+
+if (PARTS.includes('models')) {
+  step('models');
+  const CLIPS = ['idle', 'walk', 'run', 'talk', 'sit_cross', 'carry'];
+  const rows = [], bad = [];
+  for (const c of manifest.characters) {
+    const f = path.join(SITE, 'assets', c.glb); if (!fs.existsSync(f)) continue;
+    const b = fs.readFileSync(f); const why = [];
+    let j = null; try { if (b.toString('ascii', 0, 4) !== 'glTF' || b.readUInt32LE(8) !== b.length) throw new Error('cut short'); j = JSON.parse(b.toString('utf8', 20, 20 + b.readUInt32LE(12))); } catch (e) { bad.push([c.id, ['not a glb: ' + e.message]]); continue; }
+    const clips = (j.animations || []).map((a) => a.name); const no = CLIPS.filter((k) => !clips.includes(k)); if (no.length) why.push('no clip ' + no.join(','));
+    const skinned = (j.nodes || []).filter((n) => n.skin !== undefined).length; if (!skinned) why.push('no skinned mesh');
+    const mat = (re) => (j.materials || []).find((m) => re.test(m.name)); const pic = (m) => !!(m && m.pbrMetallicRoughness && m.pbrMetallicRoughness.baseColorTexture);
+    if (!pic(mat(/^Human\.body/))) why.push('no skin picture'); if (!pic(mat(/^Human\.high-poly/))) why.push('no eye picture');
+    if (!mat(/^(Dhoti|Sari|Lungi|Antariya)/)) why.push('no lower garment');
+    let tris = 0, y0 = 1e9, y1 = -1e9;
+    for (const m of j.meshes || []) for (const p of m.primitives) { tris += j.accessors[p.indices ?? p.attributes.POSITION].count / 3; const a = j.accessors[p.attributes.POSITION]; for (const v of [...a.min, ...a.max]) if (!Number.isFinite(v)) why.push('a broken mesh'); }
+    if (tris < 20000) why.push('few triangles');
+    rows.push({ id: c.id, mb: +(b.length / 1e6).toFixed(1), tris: Math.round(tris), clips: clips.length });
+    if (why.length) bad.push([c.id, why]);
+    const por = path.join(path.dirname(f), c.id + '_portrait.jpg');      // the builder's own picture, to look at
+    if (fs.existsSync(por)) { fs.mkdirSync(path.join(OUT, 'portraits'), { recursive: true }); fs.copyFileSync(por, path.join(OUT, 'portraits', c.id + '.jpg')); }
+  }
+  report.models = rows;
+  check(`no model is missing or broken: ${rows.length} characters with skin, eyes, clothes and the clips ${CLIPS.join(', ')}`, rows.length === manifest.characters.length && !bad.length, bad);
+}
+
+let playwright = null, browser = null;
+if (PARTS.includes('page') || PARTS.includes('phone')) {
+  const require = createRequire(import.meta.url);
+  try { playwright = require('playwright'); } catch { playwright = require('/opt/node-tools/node_modules/playwright'); }
+  browser = await playwright.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+}
+async function open(url, ctxOpt, init) {
+  const ctx = await browser.newContext(ctxOpt); const page = await ctx.newPage(); page.setDefaultTimeout(300000 * SLOW);
+  if (init) await page.addInitScript(init.fn, init.arg);
+  const errors = []; page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto(url, { waitUntil: 'load' });
+  await page.waitForFunction(() => window.__preview && (window.__preview.ready || window.__preview.errors.length), null, { timeout: 600000 * SLOW, polling: 500 });
+  const E = (fn, a) => page.evaluate(fn, a);
+  const drawn = async (k) => { const d0 = await E(() => window.__preview.drawn); await page.waitForFunction((d) => window.__preview.drawn >= d, d0 + k); };
+  const shot = async (file, note) => { await drawn(2); const f = path.join(OUT, file); await page.screenshot({ path: f, timeout: 300000 }); report.shots.push({ file: path.relative(HERE, f), note }); };
+  const loadErr = await E(() => window.__preview.errors.slice()); check(`the page loads without errors (${url.replace(/^.*\//, '/')})`, !loadErr.length, loadErr);
+  return { ctx, page, E, drawn, shot, errors };
+}
+// in the page: rows of people before the hero, by character id (named) or by what a mission would call them
+const LINE = async (list) => {
+  const P = window.__preview, g = P.game._game, h = P.hero._h; const V = g.heroF0().constructor;
+  if (P.ui && P.ui.skipToPlay) P.ui.skipToPlay();
+  for (const n of [...g.npcs.values()]) if (/^line_/.test(n.id)) g.despawnNpc(n.id);
+  const yaw = g.state.yaw, f = new V(Math.sin(yaw), 0, Math.cos(yaw)), r = new V(Math.cos(yaw), 0, -Math.sin(yaw)), ids = []; const t = performance.now();
+  // one row right before the camera, the hero out of the picture (close: to look at each one), or a crowd in rows
+  const close = !!(list[0] && list[0].close); if (h && P.hero._h.game.c.hero) P.hero._h.game.c.hero.obj.visible = !close; document.body.classList.toggle('cast-close', close);
+  const wide = close ? list.length : Math.ceil(list.length / (list.length > 14 ? 4 : 2));
+  list.forEach((q, i) => {
+    const id = 'line_' + (window.__lineN = (window.__lineN || 0) + 1);
+    const row = Math.floor(i / wide), x = (i % wide) - (wide - 1) / 2;
+    const at = g.heroF0().addScaledVector(f, close ? -0.4 : 3.4 + row * 1.9).addScaledVector(r, -(x + (row % 2) * 0.5) * (close ? 0.85 : 0.95));
+    if (q.char) { const o = g.sys.specFor; g.sys.specFor = () => ({ char: q.char }); try { g.spawnNpc({ npcId: 'npc_' + q.char, model: 'world', entityId: id }); } finally { g.sys.specFor = o; } } else g.spawnNpc({ ...q, entityId: id });
+    const n = g.npcs.get(id); g.placeNpc(n, g.onGround(at)); n.yaw = yaw + Math.PI; n.obj.rotation.y = n.yaw; n.faceTarget = g.heroF0().addScaledVector(f, -30); ids.push(id);
+  });
+  for (let k = 0; k < 3000 && !ids.every((i) => g.npcs.get(i).loaded); k++) await new Promise((ok) => setTimeout(ok, 100));
+  if (h && h.pad) h.pad();
+  return ids.map((i) => { const n = g.npcs.get(i); return { id: i, want: n.spec.char, char: n.charId, loaded: n.loaded, rig: !!n.rig, clips: !!(n.rig && n.rig.anim), height: +n.height.toFixed(2), standIn: n.standIn, wants: (n.rig && n.rig.wants) || null, shown: n.obj.visible, ms: Math.round(performance.now() - t) }; });
+};
+
+if (PARTS.includes('page')) {
+  step('page');
+  const server = await serve(0); const P = await open(`http://127.0.0.1:${server.address().port}/?q=low`, { viewport: { width: 1280, height: 720 } });
+  const { E, shot } = P;
+  const walkers = await E(() => window.__preview.state().npcs.map((n) => n.id));
+  check('the people at the start are townsfolk, no person of the epic', walkers.length >= 5 && walkers.every((id) => ord.has(id)), walkers);
+  const [k, of] = (process.env.CAST_PAGE || '1/1').split('/').map(Number);
+  const all = manifest.characters.map((c) => c.id).filter((id) => id !== manifest.hero).filter((_, i) => i % of === k - 1); const rows = [];
+  await P.page.addStyleTag({ content: 'body.cast-close #labels, body.cast-close #game-ui, body.cast-close #ui { visibility: hidden !important; }' });
+  for (let i = 0; i < all.length; i += 6) {
+    const ids = all.slice(i, i + 6); const r = await E(LINE, ids.map((char) => ({ char, close: true }))); rows.push(...r);
+    await shot(`people_${k}_${String(i / 6 + 1).padStart(2, '0')}.png`, ids.join(', ')); step(ids.join(', '));
+  }
+  const tall = (id) => ((named.get(id) || ord.get(id) || {}).height_cm || 170) / 100;
+  const broken = rows.filter((x) => !x.rig || !x.clips || x.char !== x.want || x.standIn || Math.abs(x.height - tall(x.want)) > 0.32);
+  check(`every character stands in the page with his body, his clips and his height (${rows.length})`, rows.length === all.length && !broken.length, broken.map((x) => [x.want, x.char, x.height, tall(x.want), x.clips ? "" : "no clips"]));
+  if (k === 1) {
+    // a market crowd, a guard of eight
+    const crowd = [...Array(24).keys()].map((i) => ({ npcId: ['npc_a_townsman', 'npc_a_townswoman', 'npc_a_farmer', 'npc_s_padati', 'npc_a_elder', 'npc_a_child'][i % 6], model: ['townsman', 'townswoman', 'farmer', 'soldier', 'townsman_old', 'child_town'][i % 6], localId: 'c' + i }));
+    const c = await E(LINE, crowd); await shot('crowd.png', 'a crowd of 24: who they are by what the missions call them');
+    const kinds = {}; for (const x of c) kinds[x.char] = (kinds[x.char] || 0) + 1;
+    check('a crowd of 24 is not clones: ten bodies or more, none of them named, none more than four times', Object.keys(kinds).length >= 10 && Object.keys(kinds).every((id) => ord.has(id)) && Math.max(...Object.values(kinds)) <= 4, kinds);
+    const share = await E(() => { const g = window.__preview.game._game; const by = {}; for (const n of g.npcs.values()) if (n.rig) (by[n.charId] = by[n.charId] || []).push(n); const two = Object.values(by).find((l) => l.length > 1); if (!two) return null;
+      const m = (n) => { const l = []; n.rig.root.traverse((o) => { if (o.isSkinnedMesh) l.push(o); }); return l; }; const a = m(two[0]), b = m(two[1]);
+      return { same_mesh: a[0].geometry === b[0].geometry, own_bones: a[0].skeleton !== b[0].skeleton, own_dye: a[0].material !== b[0].material, kept: window.__preview.bodies && window.__preview.bodies.kept }; });
+    check('two alike share their meshes and have their own bones and dyes', share && share.same_mesh && share.own_bones && share.own_dye, share);
+  }
+  // a name only over a body that can be seen: three foes whose bodies come late, then one behind a wall
+  if (k === 1) {
+    const lab = await E(async () => {
+      const g = window.__preview.game._game; for (const n of [...g.npcs.values()]) if (/^line_/.test(n.id)) g.despawnNpc(n.id);
+      const keep = g.c.loadCharacter; let go; const gate = new Promise((ok) => { go = ok; }); g.c.loadCharacter = async (...a) => { await gate; return keep(...a); };
+      const y = g.state.yaw; const V = g.heroF0().constructor; const ids = ['x_spearman_tall', 'x_archer_red', 'x_torchman_axe'].map((x, i) => {
+        const id = g.spawnNpc({ npcId: 'npc_' + x, model: 'panchala_guard', localId: x, entityId: 'late_' + i, task: 'fight_player' }); const n = g.npcs.get(id);
+        g.placeNpc(n, g.onGround(g.heroF0().add(new V(Math.sin(y) * 5 + Math.cos(y) * (i - 1) * 1.4, 0, Math.cos(y) * 5 - Math.sin(y) * (i - 1) * 1.4)))); return id; });
+      const wait = (ms) => new Promise((ok) => setTimeout(ok, ms)); const frames = async (n) => { const f = window.__preview.frames; while (window.__preview.frames < f + n) await wait(30); };
+      const shown = () => ids.map((id) => { const el = g.tags.get(id); const n = g.npcs.get(id); return { label: !!el && el.style.display === 'block', body: !!(n && n.loaded && n.rig) }; });
+      const hp0 = g.sys.heroHp; await frames(12); await wait(2500); await frames(3); const before = shown(), hp1 = g.sys.heroHp;
+      g.c.loadCharacter = keep; go(); for (let i = 0; i < 1200 && !ids.every((id) => g.npcs.get(id).loaded); i++) await wait(100);
+      for (const id of ids) g.npcs.get(id).task = null; await frames(6); await wait(1200); await frames(3); const after = shown();
+      for (const id of ids) g.despawnNpc(id); return { before, after, struck: hp0 !== hp1 };
+    });
+    check('no name over a place where the body has not come yet, and he strikes nobody', lab.before.every((x) => !x.label && !x.body) && !lab.struck, lab);
+    check('his name comes with his body', lab.after.every((x) => x.body) && lab.after.some((x) => x.label), lab.after);
+    const wall = await E(async () => {
+      const g = window.__preview.game._game; const id = g.spawnNpc({ npcId: 'npc_a_townsman', model: 'townsman', entityId: 'behind' }); const n = g.npcs.get(id);
+      for (let i = 0; i < 1200 && !n.loaded; i++) await new Promise((ok) => setTimeout(ok, 100));
+      const keep = g.lineOfSight; g.lineOfSight = () => false; n.sightT = 0; const no = g.inSight(n); g.lineOfSight = () => true; n.sightT = 0; const yes = g.inSight(n); g.lineOfSight = keep; g.despawnNpc(id); return { no, yes };
+    });
+    check('no name on a wall for the man behind it', wall.no === false && wall.yes === true, wall);
+  }
+  check('no page error', !P.errors.length, P.errors.slice(0, 5));
+  await P.ctx.close(); server.close();
+}
+
+if (PARTS.includes('phone')) {
+  step('phone');
+  // a small page: the first pack's people and a few of each later pack, packed for the phone (all 150 take ten minutes)
+  const SOME = ['p_sainik', 'arjuna', 'drona', 'o_armoury_master', 'b_padati_1', 'b_townswoman_1', 'b_townsman_old', 'krishna', 'draupadi', 'karna', 'gandhari', 'shalya', 'b_townsman_1', 'b_townsman_2', 'b_merchant', 'b_girl'].filter((id) => built.has(id));
+  const W = path.join(HERE, 'out', 'cast_phone'); fs.rmSync(W, { recursive: true, force: true }); const mini = path.join(W, 'site');
+  fs.cpSync(SITE, mini, { recursive: true, dereference: true, filter: (f) => !/assets[/\\]chars[/\\]/.test(f) || SOME.includes(path.relative(path.join(SITE, 'assets/chars'), f).split(path.sep)[0]) });
+  const M = J(path.join(mini, 'assets/manifest.json')); M.characters = M.characters.filter((c) => SOME.includes(c.id)); fs.writeFileSync(path.join(mini, 'assets/manifest.json'), JSON.stringify(M));
+  const node = (...a) => { const r = spawnSync(process.execPath, a, { cwd: HERE, encoding: 'utf8', maxBuffer: 1e8 }); if (r.status) { console.log(r.stdout.slice(-2000), r.stderr.slice(-2000)); throw new Error(a[0] + ' failed'); } return r.stdout; };
+  const isPack = !!manifest.phone_pack; const phone = path.join(W, 'phone');
+  if (isPack) fs.renameSync(mini, phone); else node('mobile_pack.mjs', mini, phone);
+  node('pack_split.mjs', phone, path.join(W, 'split'), '--report', path.join(W, 'split.json')); const sp = J(path.join(W, 'split.json'));
+  report.phone = { packs: sp.packs.map((p) => ({ id: p.id, mb: p.mb })), first: sp.first_pack.apk_estimate_mb };
+  check('the ordinary people come before the story\'s later persons', sp.packs.map((p) => p.id).indexOf('town') === 0, sp.packs.map((p) => p.id));
+  for (const f of ['content.json', 'content.txt', 'manifest.json']) fs.copyFileSync(path.join(W, 'split/base/assets', f), path.join(phone, 'assets', f));
+  process.env.SITE_DIR = phone; const { serve: serve2 } = await import('./serve.mjs?phone'); const server = await serve2(0);
+  const PHONE = { ...playwright.devices['Pixel 7 landscape'] };
+  const P = await open(`http://127.0.0.1:${server.address().port}/`, PHONE, { fn: (packs) => { window.__packsIn = false; window.RathayugaContent = { state: () => JSON.stringify({ online: window.__packsIn, packs: packs.map((id) => ({ id, state: window.__packsIn ? 'ready' : 'waiting', got: 0, bytes: 1 })) }) }; }, arg: sp.packs.map((p) => p.id) });
+  const { E, shot } = P;
+  const who = ['krishna', 'draupadi', 'karna', 'shalya'].filter((id) => built.has(id));
+  const a = await E(LINE, who.map((char) => ({ char }))); await shot('phone_before.png', 'their own bodies are still being downloaded');
+  const like = a.every((x) => x.rig && x.wants === x.want);
+  const st = await E(() => window.__preview.content().standIns.slice(-8));
+  check('while the packs are still to come a named person is an ordinary body of his sex, never a king, never nothing', a.length === who.length && like && st.length >= who.length && st.filter((s) => who.includes(s.want)).every((s) => ord.has(s.body) && !ord.get(s.body).royal && ord.get(s.body).sex === named.get(s.want).sex), { a: a.map((x) => [x.want, x.wants]), st });
+  await E(() => { window.__packsIn = true; });
+  await P.page.waitForFunction(() => window.__preview.content().ready);
+  await P.drawn(20 * SLOW); await new Promise((ok) => setTimeout(ok, 5000 * SLOW));
+  const seen = await E(() => { const g = window.__preview.game._game; return [...g.npcs.values()].filter((n) => /^line_/.test(n.id)).map((n) => ({ want: n.charId, wants: n.rig.wants || null })); });
+  check('nobody changes his body in plain sight', seen.every((x) => x.wants === x.want), seen);
+  await E(() => { const P = window.__preview, g = P.game._game; g.state.camYaw += Math.PI; g.state.yaw += Math.PI; });
+  const swapped = await P.page.waitForFunction(() => { const g = window.__preview.game._game; return [...g.npcs.values()].filter((n) => /^line_/.test(n.id)).every((n) => n.rig && !n.rig.wants); }, null, { timeout: 120000 * SLOW }).then(() => true).catch(() => false);
+  await E(() => { const g = window.__preview.game._game; g.state.camYaw += Math.PI; g.state.yaw += Math.PI; });
+  // what the renderer really draws of each of them in the next frames: his own body's meshes and nobody else's
+  await E(() => { const g = window.__preview.game._game; window.__seen = new Map();
+    for (const n of g.npcs.values()) if (/^line_/.test(n.id)) { window.__seen.set(n.id, 0); n.obj.traverse((o) => { if (o.isSkinnedMesh) { const own = o.onBeforeRender; o.onBeforeRender = function (...a) { window.__seen.set(n.id, window.__seen.get(n.id) + 1); return own.apply(this, a); }; } }); } });
+  await P.drawn(4);
+  const after = await E(() => { const g = window.__preview.game._game, skinned = (r) => { let k = 0; r.traverse((o) => { if (o.isSkinnedMesh) k++; }); return k; }; return [...g.npcs.values()].filter((n) => /^line_/.test(n.id)).map((n) => ({ want: n.charId, wants: n.rig.wants || null, on: n.rig.root.parent === n.obj, bodies: n.obj.children.filter((o) => skinned(o)).length, draws: window.__seen.get(n.id), waits: n.rig2 ? 'to be out of sight' : n.swapping ? 'to load' : null, m: +n.obj.position.distanceTo(g.camera.position).toFixed(1) })); });
+  check('looked away (whoever then stands right behind the camera too): each has his own body, one only, and it is drawn', swapped && after.every((x) => x.on && x.bodies === 1 && x.draws > 0), after); await shot('phone_after.png', 'the same four in their own bodies');
+  // a crowd on the phone, and what it costs
+  const mem = () => E(() => { const q = window.__preview.quality(), b = window.__preview.bodies; return { calls: q.calls, triangles: q.triangles, ...window.__preview.gpu(), tier: q.tier, step: q.stepName, kept: b && b.kept, loads: b && b.loads, copies: b && b.copies }; });
+  const empty = await (async () => { await E(LINE, []); await P.drawn(4); return mem(); })();
+  const crowd = await E(LINE, [...Array(12).keys()].map((i) => ({ npcId: ['npc_a_townsman', 'npc_a_townswoman', 'npc_s_padati', 'npc_a_elder'][i % 4], model: ['townsman', 'townswoman', 'soldier', 'townsman_old'][i % 4], localId: 'c' + i })));
+  await P.drawn(4); const full = await mem(); await shot('phone_crowd.png', 'twelve people close by on the phone');
+  report.phone.cost = { empty, full, crowd_ms: Math.max(...crowd.map((x) => x.ms)) };
+  console.log('  twelve more people: ' + JSON.stringify(report.phone.cost));
+  check('twelve people cost at most 25 draws and 30 000 triangles each on the phone', (full.calls - empty.calls) / 12 <= 25 && (full.triangles - empty.triangles) / 12 <= 30000, report.phone.cost);
+  check('twelve people are twelve copies of a few bodies (one download and one set of pictures each)', full.loads - empty.loads <= 8 && crowd.every((x) => x.rig && x.clips), { loads: full.loads - empty.loads, people: crowd.length });
+  check('no page error on the phone', !P.errors.length, P.errors.slice(0, 5));
+  await P.ctx.close(); server.close(); if (!process.env.CAST_KEEP) fs.rmSync(W, { recursive: true, force: true });
+}
+if (browser) await browser.close();
+fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify(report, null, 1));
+console.log(`${report.checks.filter((c) => c.ok).length} passed, ${failed} failed (${Math.round((Date.now() - t0) / 1000)} s)`);
+process.exit(failed ? 1 : 0);
