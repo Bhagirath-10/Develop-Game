@@ -334,20 +334,25 @@ if (PARTS.includes('raid')) {
 // own moves, as a player would; the server is asked only to look on.  mode: fight | stand (where he is, no guard) | off (away
 // from the carts or the store, no fight) | raise (to the fallen friend) | none.
 const PILOT = (name) => {
-  if (window.__pilot) return; const P0 = (window.__pilot = { mode: 'none', beats: 0, hits: 0, rolls: 0 });
+  if (window.__pilot) return; const P0 = (window.__pilot = { mode: 'none', yes: true, asked: 0, beats: 0, hits: 0, rolls: 0 });
   const g = window.__preview.game._game, S = g.sabha, h = S.h, st = S.state, held = {}, seen = new Set(), n = { desktop: 0, phone: 1, third: 2 }[name];
   const key = (c, on) => { if (!!held[c] === on) return; held[c] = on; window.dispatchEvent(new KeyboardEvent(on ? 'keydown' : 'keyup', { code: c, bubbles: true })); };
   const d2 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
   const halt = () => { key('KeyW', false); key('ShiftLeft', false); };
   // to a place: he looks that way and runs (keys)
-  const go = (q, near, run) => { const me = S.myMetres(), d = d2(me, q); if (d <= near) { halt(); return true; } st.camYaw = Math.atan2(q[0] - me[0], -(q[1] - me[1])); key('KeyW', true); key('ShiftLeft', !!run || d > 7); return false; };
+  const go = (q, near, run) => { const me = S.myMetres(), d = d2(me, q); if (d <= near) { halt(); return true; }
+    // round the store, not against its wall
+    const T = S.net.thing; if (T && T.kind === 'store' && d > 2.5) { const u = [(q[0] - me[0]) / d, (q[1] - me[1]) / d], w = [T.p[0] - me[0], T.p[1] - me[1]], k = w[0] * u[0] + w[1] * u[1], x = w[0] * u[1] - w[1] * u[0]; if (k > 0 && k < d && Math.abs(x) < 3.2) { const s = x > 0 ? -1 : 1; q = [T.p[0] + u[1] * s * 4, T.p[1] - u[0] * s * 4]; } } st.camYaw = Math.atan2(q[0] - me[0], -(q[1] - me[1])); key('KeyW', true); key('ShiftLeft', !!run || d > 7); return false; };
   const face = (q) => { const me = S.myMetres(); st.yaw = st.camYaw = Math.atan2(q[0] - me[0], -(q[1] - me[1])); };
   const last = (b) => (b.buf.length ? b.buf[b.buf.length - 1].p : null);
   window.__pilotT = setInterval(() => {
     P0.beats++; if (!S.on || !S.work || P0.mode === 'none' || S.me.st !== 'ok') { halt(); return; }
     const me = S.myMetres(), th = S.net.thing, home = th ? th.p : Array.isArray(S.work.at[0]) ? S.work.at[0] : S.work.at;
     if (P0.mode === 'off') { const a = n * 2.1 + 0.4; go([home[0] + Math.cos(a) * 22, home[1] + Math.sin(a) * 22], 2, true); return; }
-    const bs = [...S.net.bandits.values()].filter((b) => last(b)), near = (l) => l.sort((x, y) => d2(last(x), me) - d2(last(y), me))[0];
+    // their chief calls him out: a breath, then he says yes with the card's button (or no)
+    if (S.ask && S.ask.kind === 'call') { halt(); if (++P0.asked > 45) { P0.asked = 0; const b = document.querySelector(`[data-ui="${P0.yes ? 'sabha_accept' : 'sabha_decline'}"]`); if (b) b.click(); } return; } P0.asked = 0;
+    const D = S.net.duel, mine = !!D && D.on && D.to === S.net.id;
+    const bs = [...S.net.bandits.values()].filter((b) => last(b) && (!D || (D.on && (b.id === D.chief) === mine))), near = (l) => l.sort((x, y) => d2(last(x), me) - d2(last(y), me))[0];
     const down = [...S.net.buf].filter(([id, b]) => id !== S.net.id && b.length && b[b.length - 1].st === 'down').map(([, b]) => b[b.length - 1].p).sort((x, y) => d2(x, me) - d2(y, me))[0];
     if (P0.mode === 'raise' && down) { if (go(down, 1.4, true)) face(down); return; }
     // the bait: he goes among them and stands there, no guard, no blow
@@ -356,8 +361,13 @@ const PILOT = (name) => {
     const now = S.net.serverNow(), at = bs.find((b) => b.st === 'fight' && b.act === 'wind' && d2(last(b), me) < 2.6 && !seen.has(b.id + b.actT) && now - b.actT > 250);
     if (at) { seen.add(at.id + at.actT); if (Math.random() < 0.65) { const q = last(at); halt(); h.melee.startDodge(st.pos.clone().set(me[0] - q[0], 0, -(me[1] - q[1]))); P0.rolls++; return; } }
     const foe = near(bs.filter((b) => b.st === 'fight' && d2(last(b), home) < 60 && (b.kind === 'torch' || !bs.some((x) => x.st === 'fight' && x.kind === 'torch')))), kneel = near(bs.filter((b) => b.st === 'yielded'));
-    if (down && d2(down, me) < 15 && (!foe || d2(last(foe), me) > 4)) { if (go(down, 1.4, true)) face(down); return; }
-    if (kneel && d2(last(kneel), me) < 25 && (!foe || d2(last(foe), me) > 6)) { if (go(last(kneel), 1.3)) face(last(kneel)); return; }
+    // in the ring: he keeps off its edge; else his hands where they are needed (the phone's player first at the fires)
+    if (mine && d2(me, D.at) > D.r - 1.2) { go(D.at, 1.5); return; }
+    const jobs = mine ? [] : [...S.net.jobs.values()], pot = (S.net.mine() || {}).pot, fire = jobs.find((j) => j.kind === 'fire'), job = pot && fire ? fire : jobs.find((j) => j.kind === 'wheel' || (j.kind === 'free' && (n === 1 || d2(j.p, me) < 8))) || (fire && n === 1 ? jobs.find((j) => j.kind === 'well') : null);
+    if (job && (!foe || d2(last(foe), me) > (pot ? 2 : 4) || (S.net.mine() || {}).busy)) { if (go(job.p, job.kind === 'fire' ? 1.6 : job.kind === 'free' ? 1.5 : 2.4, true)) face(job.p); return; }
+    if (D && !D.on) { halt(); return; }
+    if (down && !mine && d2(down, me) < 15 && (!foe || d2(last(foe), me) > 4)) { if (go(down, 1.4, true)) face(down); return; }
+    if (kneel && !mine && d2(last(kneel), me) < 25 && (!foe || d2(last(foe), me) > 6)) { if (go(last(kneel), 1.3)) face(last(kneel)); return; }
     if (!foe) { const a = n * 2.1 + 0.4, r = th && th.kind === 'store' ? 4.5 : 3.5; go([home[0] + Math.cos(a) * r, home[1] + Math.sin(a) * r], 1.2); return; }
     const q = last(foe); if (!go(q, 1.7, true)) return;
     face(q); if (!h.melee.attack && !h.melee.dodge && h.melee.flinch <= 0) { if (Math.random() < 0.3) h.melee.heavy(); else h.melee.light(); P0.hits++; }
@@ -382,14 +392,22 @@ const PROBE = () => {
     const cam = S.camera.position; if (th.kind === 'store' && Math.hypot(cam.x - e.x, cam.z - e.z) < 2 && cam.y < e.y + 2.5) out.push('the camera: inside the store');
     if (wheels.some((w) => w === null || w < -0.2 || w > 0.2)) out.push(`${th.kind}: its feet are off the ground by ${wheels}`);
   }
+  for (const x of S.hands.jobs.values()) if (x.kind !== 'wheel' && !x.run && (x.kind !== 'free' || x.rig)) on('job ' + x.kind, x.obj.position, 0.3);
   return { bad: out, n, wheels, bandits: P.dasyus.size, thing: th ? { kind: th.kind, at: S.net.thing && S.net.thing.p } : null };
 };
 async function coop(kind) {
   const room = server.rooms.get(code), K = kind === 'escort' ? 'cart' : 'store', all = [A, B, C], T0 = Date.now();
   const mode = (P, m) => P.E((x) => { window.__pilot.mode = x; }, m), work = () => room.contract, thing = () => work() && (work().cart || work().store);
   const bads = new Map(); let looks = 0, seenMost = 0;
+  // the pictures of the great moments, each once, when the server says it is so
+  const by = (id) => ({ [ids.A]: A, [ids.B]: B, [ids.C]: C })[id], job = (k, n = 0) => work() && [...work().jobs.values()].find((j) => j.kind === k && j.k >= n), taken = new Set(), saw = {};
+  const MOMENTS = {
+    call: () => { const D = work() && work().call; return D && !D.on && by(D.to); }, duel: () => { const D = work() && work().call; return D && D.on && room.now() - D.onT > 4000 && by(D.to); }, duel_seen: () => { const D = work() && work().call; return D && D.on && room.now() - D.onT > 6000 && (D.to === ids.A ? B : A); },
+    wheel: () => job('wheel', 0.15) && B, fire: () => job('fire') && A, pot: () => { const p = [...room.players.values()].find((x) => x.pot); return p && by(p.id); }, free: () => job('free', 0.1) && B,
+  };
+  const moments = async () => { for (const [k, f] of Object.entries(MOMENTS)) { if (taken.has(k)) continue; const P = f(); if (!P) continue; taken.add(k); saw[k] = await P.E(() => ({ ...window.__preview.game._game.sabha.hands.info(), ask: !!document.querySelector('.sb-ask.on') })); await P.shot(`${kind}_${k}`, k); } };
   // look on: what the server says 5 times a second, how it stands on the pages every second or two, till fn is true
-  const watch = async (fn, secs, pages = all) => { const end = Date.now() + secs * 1000 * SLOW; let k = 0; while (Date.now() < end) { const v = fn(); if (v) return v; await sleep(200); if (k++ % 8 === 0) for (const P of pages) { const s = await P.E(PROBE).catch(() => null); if (!s) continue; looks += s.n; seenMost = Math.max(seenMost, s.bandits); for (const b of s.bad) bads.set(P.name + ' ' + b.replace(/[\d.-]+ m/, 'x m'), P.name + ' ' + b); } } return null; };
+  const watch = async (fn, secs, pages = all) => { const end = Date.now() + secs * 1000 * SLOW; let k = 0; while (Date.now() < end) { const v = fn(); if (v) return v; await sleep(200); await moments(); if (k++ % 8 === 0) for (const P of pages) { const s = await P.E(PROBE).catch(() => null); if (!s) continue; looks += s.n; seenMost = Math.max(seenMost, s.bandits); for (const b of s.bad) bads.set(P.name + ' ' + b.replace(/[\d.-]+ m/, 'x m'), P.name + ' ' + b); } } return null; };
   for (const P of all) await P.E(PILOT, P.name);
   const go = async (P) => { const f = (await P.st()).fixes; check(`${kind}: ${P.name} is offered to go there, and goes`, await P.wait(() => !!document.querySelector('[data-ui="sabha_to_work"]'), null, 30000)); await P.E(() => document.querySelector('[data-ui="sabha_to_work"]').click()); await P.wait((x) => window.__preview.sabha.state().fixes > x, f, 20000); };
   const begin = async () => {
@@ -437,7 +455,12 @@ async function coop(kind) {
   const end = await A.wait(() => (window.__preview.sabha.state().result || {}).kind === 'work', null, 20000), st = await Promise.all(all.map((P) => P.st()));
   check(`${kind}: won, on all three pages`, end && st.every((s) => s.result && s.result.won) && await B.waitLog('banner Done well', 5000), st.map((s) => s.result));
   check(`${kind}: all three are paid what the server says`, st.every((s) => s.purse > 0 && s.purse === room.players.get(s.id).purse), st.map((s) => s.purse));
-  await B.shot(`${kind}_end`, 'the phone: the work is done');
+  // the card at the end: a word for each of the three, the honours; and the great moments were there to see
+  const card = await B.E(() => { const c = document.querySelector('.sb-tally'); return c ? { rows: c.querySelectorAll('.sb-ty-l > div').length, has: c.querySelectorAll('.sb-ty-h .has').length, of: c.querySelectorAll('.sb-ty-h > div').length, text: c.textContent } : null; });
+  check(`${kind}: the card at the end has a word for each`, card && card.rows === 3 && card.of === 3 && !/p_|h_|undefined/.test(card.text), card); await B.shot(`${kind}_end`, 'the phone: the work is done');
+  const S0 = st[0].result || {}; check(`${kind}: the chief called one of them out: his card was shown, and the ring`, saw.call && saw.call.ask && (!saw.duel || saw.duel.ring), { saw, honours: S0.honours });
+  if (kind === 'escort') check('escort: the wheel came off, the cart leaned, and they lifted it', saw.wheel && saw.wheel.tilt > 0.03 && saw.wheel.jobs.some((x) => x.kind === 'wheel') && (await A.st()).netLog.length > 0, saw.wheel);
+  if (kind === 'defend') check('defend: the thatch caught fire', saw.fire && saw.fire.jobs.some((x) => x.kind === 'fire'), { fire: saw.fire, pot: saw.pot });
   const pil = await Promise.all(all.map((P) => P.E(() => ({ ...window.__pilot })))); step(`${kind}: ${Math.round((Date.now() - T0) / 1000)} s, the pages' own blows and rolls ${pil.map((p) => `${p.hits}/${p.rolls} in ${p.beats}`).join(', ')}`);
 
   // and once lost: nobody guards it

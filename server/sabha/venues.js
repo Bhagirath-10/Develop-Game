@@ -37,7 +37,7 @@ export function loadVenues(file = path.join(HERE, '..', '..', 'game', 'world', '
     school: { at: m('school_of_arms'), name: { en: 'School of arms', hi: 'शस्त्र-विद्यालय' } },
     // the contracts
     raid: { at: m('great_banyan_kuru'), name: { en: 'Great banyan', hi: 'महावट' } },
-    defend: { at: [8200, 9200], name: { en: 'Festival ground', hi: 'उत्सव का मैदान' } },
+    defend: { at: [8200, 9200], well: [8213, 9190], name: { en: 'Festival ground', hi: 'उत्सव का मैदान' } },
     escort: { route: [[8040, 9608], [8200, 9600], [8447, 9370], [8482, 9370]], name: { en: 'To the west gate', hi: 'पश्चिम द्वार तक' } }      // the west road,
   };
 }

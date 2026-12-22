@@ -42,7 +42,7 @@ test('crash: addresses that are no address, a null byte, a line reset in the mid
 // values no honest page sends, for every field of every message
 const ODD = [null, true, 0, -1, 1.5, 1e308, -1e308, '', 'x', '__proto__', 'constructor', 'toString', 'hasOwnProperty', '\u0000', 'क'.repeat(300), [], [[]], [null, null, null], [1e308, 1e308, 1e308], {}, { toString: 1 }, { valueOf: 1, toString: null }, { length: 3 }, { __proto__: null, a: 1 }];
 const FIELDS = { make: ['name', 'kingdom', 'proto'], join: ['code', 'name', 'kingdom', 'proto'], rejoin: ['code', 'token', 'proto'], ping: ['c'], st: ['seq', 'p', 'yaw', 'mv', 'w', 'dr', 'bk', 'lo', 'at', 'wl'], hit: ['target', 'kind', 'wall'], shoot: ['o', 'v'],
-  duel: ['to', 'kind'], answer: ['id', 'yes'], yield: [], race: [], archery: [], go: [], quit: [], contract: ['kind'], join_contract: [], bind: ['target'], raise: ['target'], say: ['w'], give: ['to', 'n'], travel: ['to'], dnd: ['on'], send_away: ['target'], dev: ['hour'], board: [] };
+  duel: ['to', 'kind'], answer: ['id', 'yes'], yield: [], race: [], archery: [], go: [], quit: [], contract: ['kind'], join_contract: [], bind: ['target'], raise: ['target'], help: ['target'], call: ['yes'], say: ['w'], give: ['to', 'n'], travel: ['to'], dnd: ['on'], send_away: ['target'], dev: ['hour'], board: [] };
 
 test('crash: every message with every kind of wrong value, in and out of a room: refused, no fault, the room lives', async () => {
   await withServer({ limits: { msgPerSec: 1e6, msgBurst: 1e6, joinPerMin: 1e6, makePerMin: 1e6, roomsPerIp: 1e6 } }, async (S) => {

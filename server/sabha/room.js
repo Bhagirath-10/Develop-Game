@@ -45,7 +45,7 @@ export class Room {
     const p = {
       id, name, kingdom, p: spot(n), yaw: 0, mv: 'foot', w: 'fists', drawn: false, blk: false, low: false,
       seq: 0, moveT: this.now(), budget: 0, hp: HIT.hp, st: 'ok', duel: null, ask: null, lastHit: 0, sayT: 0, fixT: 0, travelT: 0,
-      at: '', purse: 0, paidT: {}, up: 0, sheathT: 0, unfit: 0, tokenOld: null, rollT: 0, guardT: 0, guardDownT: 0, stagT: 0, jaya: 0, kirti: 0, adharma: 0, cheat: { speed: 0, hit: 0, money: 0, origin: 0, wall: 0 }, placed: false, raise: null, upAt: 0,
+      at: '', purse: 0, paidT: {}, up: 0, sheathT: 0, unfit: 0, tokenOld: null, rollT: 0, guardT: 0, guardDownT: 0, stagT: 0, jaya: 0, kirti: 0, adharma: 0, cheat: { speed: 0, hit: 0, money: 0, origin: 0, wall: 0 }, placed: false, raise: null, upAt: 0, hand: null, handT: 0, pot: false,
       token, away: false, awayT: 0, breath: 100, guardBroken: false, lowerT: 0, asked: new Map(), dnd: false, wl: [],
     };
     this.players.set(id, p);
@@ -66,7 +66,7 @@ export class Room {
   // archery goes on without him (doc 21 Q7); his purse, wins and place in the work wait for him
   drop(id) {
     const p = this.players.get(id); if (!p || p.away) return;
-    p.away = true; p.awayT = this.now(); p.blk = false;
+    p.away = true; p.awayT = this.now(); p.blk = false; p.hand = null; p.pot = false;
     if (p.duel) { const d = this.duels.get(p.duel); if (d) { const f = this.players.get(d.a === id ? d.b : d.a); this.endDuel(d, f && (d.wins[f.id] - d.wins[id]) * HIT.hp + f.hp - p.hp >= DUEL.ahead ? f.id : null, 'dropped'); } }      // no line cut to save a lost bout
     for (const d of [...this.duels.values()]) if (!d.on && (d.a === id || d.b === id)) this.duels.delete(d.id);
     this.leaveContests(id);
@@ -134,6 +134,8 @@ export class Room {
       case 'join_contract': return this.joinContract(p);
       case 'bind': return this.bind(p, m);
       case 'raise': return this.raise(p, m);
+      case 'help': return this.help(p, m);
+      case 'call': return this.answerCall(p, m);
       case 'say': return this.say(p, m);
       case 'give': return this.give(p, m);
       case 'travel': return this.travel(p, m);
@@ -636,11 +638,11 @@ export class Room {
   // ---------------------------------------------------------------- what each page is told, 10 times a second
   snapshot(forId) {
     const me = this.players.get(forId);
-    const ps = [...this.players.values()].filter((p) => !p.away).map((p) => [p.id, p.p[0], p.p[1], p.p[2], p.yaw, p.mv, p.w, p.drawn ? 1 : 0, p.blk ? 1 : 0, Math.round(p.hp), p.st, p.at || '', p.low ? 1 : 0]);
+    const ps = [...this.players.values()].filter((p) => !p.away).map((p) => [p.id, p.p[0], p.p[1], p.p[2], p.yaw, p.mv, p.w, p.drawn ? 1 : 0, p.blk ? 1 : 0, Math.round(p.hp), p.st, p.at || '', p.low ? 1 : 0, (p.pot ? 1 : 0) + (p.hand ? 2 : 0)]);
     const C = this.contract;
     const bs = C ? [...C.bandits.values()].filter((b) => b.st !== 'gone').map((b) => [b.id, b.p[0], b.p[1], b.p[2], b.yaw, Math.round(b.hp), b.st, b.hitT, b.kind, b.act, b.actT]) : [];
     const thing = C && (C.cart || C.store);
-    return { t: 'snap', now: this.now(), hour: r2(this.hour), ack: me ? me.seq : 0, ps, bs, th: thing ? [r2(thing.p[0]), r2(thing.p[1]), Math.round((thing.hp / thing.max) * 100), C.cart ? 'cart' : 'store'] : null };
+    return { t: 'snap', now: this.now(), hour: r2(this.hour), ack: me ? me.seq : 0, ps, bs, th: thing ? [r2(thing.p[0]), r2(thing.p[1]), Math.round((thing.hp / thing.max) * 100), C.cart ? 'cart' : 'store'] : null, ...(C ? this.workSnap() : {}) };
   }
   board(forId) {
     const own = forId === this.owner;          // what a page was refused is for the room's maker only

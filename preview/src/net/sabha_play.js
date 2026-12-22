@@ -9,6 +9,7 @@ import { SabhaNet, readServer } from './sabha_net.js';
 import { sw } from './sabha_words.js';
 import * as R from '../../../server/sabha/rules.js';
 import { SabhaPeople } from './sabha_people.js';
+import { SabhaWork } from './sabha_work.js';
 import { Solid } from './sabha_solid.js';
 import { audio } from '../audio/audio.js';
 import { registerBlipKind } from '../ui/radar_kinds.js';
@@ -45,7 +46,7 @@ export class SabhaPlay {
     this.me = { hp: 100, st: 'ok' }; this.purse = 0; this.jaya = 0;
     this.fixes = 0; this.lastFix = null; this.log = []; this.lines = [];
     this.prefs = this.loadPrefs();
-    this.css(); this.buildHud(); this.people = new SabhaPeople(this); this.solid = new Solid(this); this.wire(); this.wrapArrows(); this.holdStory();      // people: everyone and everything drawn (sabha_people.js)
+    this.css(); this.buildHud(); this.people = new SabhaPeople(this); this.solid = new Solid(this); this.hands = new SabhaWork(this); this.wire(); this.wrapArrows(); this.holdStory();      // people: everyone and everything drawn (sabha_people.js)
   }
   lang() { return this.g.hud.lang === 'hi' ? 'hi' : 'en'; }
   w(k, o) { return sw(this.lang(), k, o); }
@@ -142,6 +143,7 @@ export class SabhaPlay {
   event(m) {
     const me = this.net.id, nm = (id) => this.nameOf(id);
     this.people.event(m);           // the bodies answer to it: a flinch, a fall, a bow
+    if (m.e === 'freed') this.hands.freedAt = m.at; this.hands.event(m);      // the work: the hands and the chief's call (sabha_work.js)
     switch (m.e) {
       case 'joined': if (m.id !== me) this.toast(this.w('joined', { name: m.name })); break;
       case 'left': this.toast(this.w('left', { name: m.name || nm(m.id) })); break;
@@ -262,10 +264,10 @@ export class SabhaPlay {
       case 'chief_down': if (this.work) this.banner(this.w('chief_down')); break;
       case 'bind_them': if (this.work) this.toast(this.w('bind_them', { s: m.s }), 4); break;
       case 'second_wind': this.toast(this.w('second_wind'), 4); break;
-      case 'contract_end': this.running = null; if (this.call && this.call.kind === 'work') this.call = null; if (this.work) { this.banner(this.w(m.won ? 'c_won' : 'c_lost')); if (!m.won && ['c_why_cart', 'c_why_store', 'c_why_fallen', 'c_why_time'].includes('c_why_' + m.why)) this.toast(this.w('c_why_' + m.why), 4); this.result = { kind: 'work', won: m.won, why: m.why, caps: m.caps }; this.work = null; this.g.hud.clearBlip('sabha:work'); this.me.hp = 100; this.me.st = 'ok'; } break;
+      case 'contract_end': this.running = null; if (this.call && this.call.kind === 'work') this.call = null; if (this.work) { this.banner(this.w(m.won ? 'c_won' : 'c_lost')); if (!m.won && ['c_why_cart', 'c_why_store', 'c_why_fallen', 'c_why_time'].includes('c_why_' + m.why)) this.toast(this.w('c_why_' + m.why), 4); this.result = { kind: 'work', won: m.won, why: m.why, caps: m.caps, honours: m.honours, tally: m.tally }; this.work = null; if (m.why !== 'sunset' && m.why !== 'left') this.offerAgain('work', null, m.kind); this.hands.tally(m); this.g.hud.clearBlip('sabha:work'); this.me.hp = 100; this.me.st = 'ok'; } break;
       case 'bound': if (m.by === me) this.toast(this.w('bound')); break;
       case 'raised': if (m.id === me) { this.me.st = 'ok'; this.me.hp = m.by ? 50 : 30; this.toast(this.w('raised')); } break;
-      case 'paid': this.purse = m.purse; this.toast(this.w('paid', { n: m.n }), 3); if (this.g.purse) this.g.purse.earn(m.n, 'sabha'); else this.g.money += m.n; break;
+      case 'paid': this.purse = m.purse; if (!this.work) this.toast(this.w('paid', { n: m.n }), 3);       /* (the work's pay is on its card) */ if (this.g.purse) this.g.purse.earn(m.n, 'sabha'); else this.g.money += m.n; break;
       case 'gave': this.purse = m.purse; if (this.g.purse) this.g.purse.spend(m.n, 'sabha'); break;
       case 'got': this.purse = m.purse; this.toast(this.w('paid', { n: m.n }), 3); if (this.g.purse) this.g.purse.earn(m.n, 'sabha'); else this.g.money += m.n; break;
       default: break;
@@ -290,6 +292,7 @@ export class SabhaPlay {
   // ---------------------------------------------------------------- actions (the panel, the HUD's buttons, the tests)
   challenge(to, kind) { return this.net.send({ t: 'duel', to, kind }); }
   answer(yes) { if (!this.ask) return false;
+    if (this.ask.kind === 'call') { if (yes && (this.h.mount.riding || this.h.mount.driving)) { this.toast(this.w('no_dismount')); return false; } this.ask = null; this.hands.said = true; this.drawAsk(); return this.net.send({ t: 'call', yes: !!yes }); }
     if (yes && (this.h.mount.riding || this.h.mount.driving)) { this.toast(this.w('no_dismount')); return false; }      // the question stays
     const ok = this.net.send({ t: 'answer', id: this.ask.id, yes: !!yes }); this.ask = null; this.drawAsk(); return ok; }
   joinRiddle() { return this.net.send({ t: 'riddle' }); }
@@ -301,10 +304,10 @@ export class SabhaPlay {
   // how far the work is from here (the carts where they are now)
   workFar() { const w = this.work; if (!w || !w.at) return 0; const th = this.net.thing, at = th ? th.p : Array.isArray(w.at[0]) ? w.at[0] : w.at; return R.dist2(this.myMetres(), at); }
   // once more, for a short while after the end
-  offerAgain(kind, to = null, arms = null) { this.again = { kind, to, arms, till: Date.now() + AGAIN_S * 1000 }; }
+  offerAgain(kind, to = null, arms = null) { this.again = { kind, to, arms, till: Date.now() + (kind === 'work' ? R.AGAIN.s - 5 : AGAIN_S) * 1000 }; }
   playAgain() {
     const a = this.again; this.again = null; if (!a) return false;
-    return a.kind === 'duel' ? this.challenge(a.to, a.arms) : a.kind === 'race' ? this.joinRace() : a.kind === 'archery' ? this.joinArchery() : this.joinRiddle();
+    return a.kind === 'duel' ? this.challenge(a.to, a.arms) : a.kind === 'race' ? this.joinRace() : a.kind === 'archery' ? this.joinArchery() : a.kind === 'work' ? this.startWork(a.arms) : this.joinRiddle();
   }
   yieldBout() { return this.net.send({ t: 'yield' }); }
   travel(to) { return this.net.send({ t: 'travel', to }); }
@@ -338,7 +341,7 @@ export class SabhaPlay {
     this.acc = SEND_S;         // tell the server at once
   }
   clearWorld() {
-    this.people.clear(); this.solid.update(false);
+    this.people.clear(); this.hands.clear(); this.solid.update(false);
     for (const k of ['sabha:post', 'sabha:start', 'sabha:work', 'sabha:thing']) this.g.hud.clearBlip(k);
     for (const k of [...this.g.hud.blips.keys()]) if (String(k).startsWith('sabha:')) this.g.hud.clearBlip(k);
     this.bout = null; this.ask = null; this.race = null; this.arch = null; this.work = null; this.riddle = null; this.again = null; this.push = null; this.drawAsk(); this.drawRiddle();
@@ -371,7 +374,7 @@ export class SabhaPlay {
     this.closeBy(dt);
     const mine = n.buf.get(n.id), s = mine && mine[mine.length - 1]; if (s) { this.me.hp = s.hp; this.me.st = s.st; }
     // the others, the bandits, the carts and marks, the names over their heads
-    this.people.update(dt); this.solid.update(!!this.work);
+    this.people.update(dt); this.hands.update(dt); this.solid.update(!!this.work);
     this.hudAcc += dt; if (this.hudAcc >= HUD_S) { this.hudAcc = 0; this.drawHud(); }
   }
   wallsNear() {
@@ -398,13 +401,14 @@ export class SabhaPlay {
     const reach = W.reach + 0.9, me = this.myMetres(), f = R.fwdOf(this.state.yaw);
     let best = null, bd = 1e9;
     const consider = (id, p, kneels) => {
+      if (this.work && !this.hands.mayStrike(id)) return;
       const d = R.dist2(me, p); if (d > reach) return;
       const u = [(p[0] - me[0]) / (d || 1), (p[1] - me[1]) / (d || 1)];
       if (d > 0.4 && f[0] * u[0] + f[1] * u[1] < 0.3) return;
       const score = d - (this.bout && this.bout.foe === id ? 5 : 0) + (kneels ? 5 : 0);      // one who still fights before one who kneels
       if (score < bd) { bd = score; best = id; }
     };
-    for (const [id, buf] of this.net.buf) { if (id === this.net.id) continue; const s = this.net.sample(buf); if (s) consider(id, s.p); }
+    for (const [id, buf] of this.net.buf) { if (id === this.net.id || (this.work && !this.bout)) continue; const s = this.net.sample(buf); if (s) consider(id, s.p); }        // (at work a friend beside him is not whom he means)
     for (const [id, b] of this.net.bandits) { if (b.st !== 'fight' && b.st !== 'yielded') continue; const s = this.net.sample(b.buf); if (s) consider(id, s.p, b.st === 'yielded'); }
     return best;
   }
@@ -413,10 +417,13 @@ export class SabhaPlay {
     if (this.work) {
       for (const [id, b] of this.net.bandits) { if (b.st !== 'yielded') continue; const s = this.net.sample(b.buf); if (s && R.dist2(me, s.p) < R.BANDIT.bindM - 0.5) { near = id; kind = 'bind'; } }
       if (!near) for (const [id, buf] of this.net.buf) { if (id === this.net.id) continue; const s = buf[buf.length - 1]; if (s && s.st === 'down' && R.dist2(me, s.p) < R.DOWN.reviveM - 0.4) { near = id; kind = 'raise'; } }
+      if (!near) { const j = this.hands.handy(me); if (j) { near = j.id; kind = 'help'; } }
     }
     if (!near && !this.near.id) return;
     if (!near || near !== this.near.id) { this.near = { t: 0, id: near, kind, sent: false }; this.drawHud(); return; }
     this.near.t += dt;
+    // his hands to the work: again and again while he stands by it (a blow makes him let go)
+    if (kind === 'help') { if (this.near.t > 0.5 && !this.h.melee.attack && !this.net.mine().busy && (this.net.jobs.get(near).kind !== 'well' || this.hands.jobsNow('fire').length)) { this.near.t = -0.4; this.net.send({ t: 'help', target: near }); } return; }
     if (!this.near.sent && this.near.t > 1.2 && !this.h.melee.attack) { this.near.sent = true; this.net.send({ t: kind, target: near }); }
   }
 
@@ -475,7 +482,7 @@ export class SabhaPlay {
   drawAsk() {
     const a = this.ask; this.askEl.innerHTML = ''; this.askEl.classList.toggle('on', !!a);
     if (!a) return;
-    el('div', 'sb-ask-t', this.askEl, esc(this.w('asks', { name: this.nameOf(a.from), kind: this.w(a.kind) })));
+    el('div', 'sb-ask-t', this.askEl, a.kind === 'call' ? esc(this.w('call_me')) : esc(this.w('asks', { name: this.nameOf(a.from), kind: this.w(a.kind) })));
     const row = el('div', 'sb-row', this.askEl);
     this.button(row, 'sabha_accept', this.w('accept'), () => this.answer(true)).classList.add('gold');
     this.button(row, 'sabha_decline', this.w('decline'), () => this.answer(false));
@@ -507,7 +514,8 @@ export class SabhaPlay {
       bar = `<div class="sb-t">${esc(this.w(B.kind))} · ${esc(this.w('round_n', { n: B.n }))}${wait ? ` · ${esc(this.w('in_s', { n: wait }))}` : ''}</div><div class="sb-pips"><b>${pips(n.id)}</b><b>${pips(B.foe)}</b></div>` + hpRow(this.w('you'), this.me.hp, 'me') + hpRow(this.nameOf(this.bout.foe), f ? f.hp : 100, 'foe');
     } else if (this.work) {
       const th = n.thing; const left = [...n.bandits.values()].filter((b) => b.st === 'fight').length;
-      bar = `<div class="sb-t">${esc(this.w('obj_' + this.work.kind))}</div>` + hpRow(this.w('you'), this.me.hp, 'me') + (th ? hpRow(this.w(th.kind === 'cart' ? 'the_carts' : 'the_store'), th.hp, 'foe') : '') + `<div class="sb-n">⚔ ${left}${this.work.wave ? ` · ${esc(this.w('wave_s', { n: this.work.wave, of: this.work.of }))}` : ''}</div>`;
+      const D = n.duel, ch = D && D.on && n.bandits.get(D.chief);
+      bar = `<div class="sb-t">${esc(this.hands.objective() || this.w('obj_' + this.work.kind))}</div>` + hpRow(this.w('you'), this.me.hp, 'me') + (ch ? hpRow(this.w('chief'), ch.hp / R.CALL.hp * 100, 'foe') : '') + (th ? hpRow(this.w(th.kind === 'cart' ? 'the_carts' : 'the_store'), th.hp, 'foe') : '') + `<div class="sb-n">⚔ ${left}${this.work.wave ? ` · ${esc(this.w('wave_s', { n: this.work.wave, of: this.work.of }))}` : ''}</div>`;
     } else if (this.race) {
       const left = this.race.phase === 'count' ? Math.max(0, Math.ceil((this.race.goAt - n.serverNow()) / 1000)) : null;
       bar = `<div class="sb-t">${esc(this.w(this.race.phase === 'lobby' ? 'race_lobby' : this.race.phase === 'count' ? 'race_count' : 'obj_race'))}</div>` + (left !== null ? `<div class="sb-big">${left}</div>` : '') + (this.race.phase === 'run' && this.race.order && this.race.order.length > 1 ? `<div class="sb-n">${this.raceRows(n.id).map(([id, i]) => `<span class="${id === n.id ? 'me' : ''}">${i + 1}. ${esc(this.nameOf(id))}</span>`).join('<br>')}</div>` : '');
@@ -523,17 +531,18 @@ export class SabhaPlay {
     if (this.call && (Date.now() > this.call.till || this.bout || this.race || this.arch || this.work || this.riddle)) this.call = null;
     const far = this.work && this.me.st === 'ok' && this.workFar() > 90;
     const lobby = [this.race, this.arch, this.riddle].some((x) => x && x.phase === 'lobby');
-    const key = [this.lang(), this.call ? 'c' + this.call.kind : '', far ? 'g' : '', this.again && this.me.st === 'ok' ? 'a' : '', lobby ? 'r' : '', this.bout ? 'y' : '', this.near.id ? this.near.kind : ''].join(',');
+    const key = [this.lang(), this.call ? 'c' + this.call.kind : '', far ? 'g' : '', this.again && this.me.st === 'ok' && !this.hands.card ? 'a' : '', lobby ? 'r' : '', this.bout ? 'y' : '', this.near.id ? this.near.kind + this.jobKind() : ''].join(',');
     if (key !== this.actKey) {
       this.actKey = key; this.actions.innerHTML = '';
       if (this.bout) this.button(this.actions, 'sabha_yield', this.w('yield'), () => this.yieldBout());
       if (this.call) this.button(this.actions, 'sabha_call', this.w('join_' + this.call.kind), () => this.joinCall()).classList.add('gold');
       if (far) this.button(this.actions, 'sabha_to_work', this.w('to_work'), () => this.travel(this.work.kind)).classList.add('gold');
-      if (this.again && this.me.st === 'ok') this.button(this.actions, 'sabha_again', this.w('again'), () => this.playAgain()).classList.add('gold');
+      if (this.again && this.me.st === 'ok' && !this.hands.card) this.button(this.actions, 'sabha_again', this.w('again'), () => this.playAgain()).classList.add('gold');
       if (lobby) this.button(this.actions, 'sabha_ready', this.w('ready'), () => this.ready()).classList.add('gold');
-      if (this.near.id) this.button(this.actions, 'sabha_' + this.near.kind, this.w(this.near.kind), () => this.net.send({ t: this.near.kind, target: this.near.id }));
+      if (this.near.id) this.button(this.actions, 'sabha_' + this.near.kind, this.w(this.near.kind === 'help' ? 'job_' + this.jobKind() : this.near.kind), () => this.net.send({ t: this.near.kind, target: this.near.id }));
     }
   }
+  jobKind() { const j = this.near.kind === 'help' && this.net.jobs.get(this.near.id); return j ? j.kind : ''; }
   css() {
     if (document.getElementById('sabha-css')) return;
     const s = document.createElement('style'); s.id = 'sabha-css'; s.textContent = CSS; document.head.appendChild(s);
@@ -550,7 +559,7 @@ export class SabhaPlay {
       setDnd: (on) => S.setDnd(on), sendAway: (id) => S.sendAway(id),
       state: () => ({ on: S.on, id: S.net.id, code: S.net.code, players: [...S.net.players.values()], others: S.people.others(),
         me: { ...S.me, p: S.myMetres() }, bout: S.bout, ask: S.ask, race: S.race, arch: S.arch, work: S.work, riddle: S.riddle && { ...S.riddle }, again: S.again, purse: S.purse, jaya: S.jaya, fixes: S.fixes, lastFix: S.lastFix, hour: S.net.hour,
-        snaps: S.net.snaps, rtt: S.net.rtt, owner: S.net.owner, dnd: S.dnd, retry: S.retry ? S.retry.n : 0, walls: S.walls.slice(), log: S.log.slice(-40), netLog: S.net.log.slice(-40), bandits: [...S.net.bandits.values()].map((b) => ({ id: b.id, st: b.st, hp: b.hp, kind: b.kind, act: b.act, p: b.buf.length ? b.buf[b.buf.length - 1].p : null })), result: S.result || null }),
+        snaps: S.net.snaps, rtt: S.net.rtt, owner: S.net.owner, dnd: S.dnd, retry: S.retry ? S.retry.n : 0, walls: S.walls.slice(), log: S.log.slice(-40), netLog: S.net.log.slice(-40), bandits: [...S.net.bandits.values()].map((b) => ({ id: b.id, st: b.st, hp: b.hp, kind: b.kind, act: b.act, p: b.buf.length ? b.buf[b.buf.length - 1].p : null })), result: S.result || null, jobs: [...S.net.jobs.values()], call: S.net.duel, pot: !!(S.net.mine() || {}).pot, hands: S.hands.info() }),
       send: (m) => S.net.send(m),
       challenge: (to, kind) => S.challenge(to, kind), answer: (y) => S.answer(y), yieldBout: () => S.yieldBout(), travel: (to) => S.travel(to),
       joinRiddle: () => S.joinRiddle(), answerRiddle: (i) => S.answerRiddle(i), playAgain: () => S.playAgain(), joinRace: () => S.joinRace(), joinArchery: () => S.joinArchery(), ready: () => S.ready(), startWork: (k) => S.startWork(k), say: (wd) => S.sayWord(wd),
