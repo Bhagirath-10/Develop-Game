@@ -44,12 +44,12 @@ None found.
 | ch02_race_for_anga | story | passed | karna_word | v0 passed (outcome won_fair) in 96 s, 9 stages — other plays: v1 passed |
 | ch02_sons_of_the_reins | story | passed | drive_karna | v0 passed (outcome beat_ashu) in 109 s, 9 stages — other plays: v1 passed |
 | ch02_the_dice_hall | story | passed | news | v0 passed (outcome exposed_the_cheat) in 158 s, 9 stages — other plays: v1 passed; v2 passed |
-| ch03_karnas_charge | story | passed | blame | v0 passed (outcome silent) in 158 s, 6 stages — other plays: v1 passed |
-| ch03_march_of_the_levy | story | passed | to_camp | v0 passed (outcome merciful) in 212 s, 6 stages — other plays: v1 passed; v2 passed |
-| ch03_the_new_border | story | passed | standard | v0 passed (outcome peaceful_crossing) in 228 s, 8 stages — other plays: v1 passed |
-| ch03_the_second_assault | story | passed | surrender | v0 passed (outcome kept_hands_clean) in 181 s, 5 stages — other plays: v1 passed; v2 passed; cruel passed |
-| ch03_wheels_for_the_levy | story | passed | answer | v0 passed (outcome plain) in 62 s, 4 stages — other plays: v1 passed; v2 passed |
-| ch03_word_to_hastinapura | story | passed | say_it | v0 passed (outcome true_word) in 98 s, 6 stages — other plays: v1 passed |
+| ch03_karnas_charge | story | passed | blame | v0 passed (outcome silent) in 202 s, 7 stages — other plays: v1 passed |
+| ch03_march_of_the_levy | story | passed | to_camp | v0 passed (outcome merciful) in 359 s, 9 stages — other plays: v1 passed; v2 passed |
+| ch03_the_new_border | story | passed | standard | v0 passed (outcome peaceful_crossing) in 236 s, 9 stages — other plays: v1 passed |
+| ch03_the_second_assault | story | passed | stop_looters | v0 passed (outcome kept_hands_clean) in 228 s, 7 stages — other plays: v1 passed; v2 passed; cruel passed |
+| ch03_wheels_for_the_levy | story | passed | answer | v0 passed (outcome plain) in 70 s, 5 stages — other plays: v1 passed; v2 passed |
+| ch03_word_to_hastinapura | story | passed | say_it | v0 passed (outcome true_word) in 100 s, 7 stages — other plays: v1 passed |
 | ch04_ashes_of_varanavata | story | passed | report | v0 passed (outcome plain) in 186 s, 5 stages — other plays: v1 passed |
 | ch04_deed_the_tunnel | deed | passed | be_seen | v0 passed (outcome unseen) in 156 s, 7 stages — other plays: v1 passed |
 | ch04_deed_tunnel_scout | deed | passed | choose_way | v0 passed (outcome planned) in 75 s, 4 stages — other plays: v1 passed |
@@ -261,7 +261,7 @@ and this play really got to (the availability gate, a reply, an outcome).
 
 | mission | Dharma at start | Dharma at end | result | reached |
 |---|---|---|---|---|
-| ch03_the_second_assault | -21 | -29 | cruel passed (outcome looted) in 181 s, 5 stages | reply c_loot=take_all |
+| ch03_the_second_assault | -21 | -29 | cruel passed (outcome looted) in 226 s, 6 stages | reply c_loot=take_all |
 | ch18_the_caravan_from_dwaraka | -21 | -21 | cruel passed (outcome ending_shadow) in 358 s, 7 stages | outcome ending_shadow |
 | side_act_prayaschitta | -21 | -14 | cruel passed (outcome tirtha) in 70 s, 4 stages | availability {"type":"dharma_at_most","value":-21} (open) |
 
@@ -279,7 +279,7 @@ Look at them when a mission behaves differently in the game.
 - **ch03_karnas_charge**: follow follow_karna: 'npc_karna' has no walk_to task; robot led it to loc_kampilya_gate (assumed it follows the player)
 - **ch03_march_of_the_levy**: escort escort_carts: 'obj_grain_carts' has no walk_to task; robot led it to loc_doab_waystation (assumed it follows the player); defeat drive_off: count 4 is more than the 1 spawned 'obj_panchala_scouts'; robot assumed the world sends more of them; escort reach_camp: 'obj_grain_carts' has no walk_to task; robot led it to loc_levy_camp (assumed it follows the player)
 - **ch03_the_new_border**: escort escort_ferry: 'obj_drona_carts' has no walk_to task; robot led it to loc_kampilya_ferry (assumed it follows the player); defeat beat_off: count 5 is more than the 1 spawned 'obj_panchala_loyalists'; robot assumed the world sends more of them; escort escort_city: 'obj_drona_carts' has no walk_to task; robot led it to loc_ahichchhatra (assumed it follows the player); defeat take_boats: count 3 is more than the 1 spawned 'obj_ferrymen'; robot assumed the world sends more of them
-- **ch03_the_second_assault**: defeat clear_gate: count 6 is more than the 1 spawned 'obj_gate_guards'; robot assumed the world sends more of them; defend hold: target 'obj_levy_line' is not spawned by the mission (nothing to lose)
+- **ch03_the_second_assault**: defeat clear_gate: count 6 is more than the 1 spawned 'obj_gate_guards'; robot assumed the world sends more of them; defend hold: target 'obj_levy_line' is not spawned by the mission (nothing to lose); defend keep_line: target 'obj_levy_line' is not spawned by the mission (nothing to lose)
 - **ch04_deed_the_tunnel**: wait switch: switched hero to p_vasanti; wait switch_back: switched hero to p_sainik; escort lead_wood: 'obj_pandava_family' has no walk_to task; robot led it to loc_vidura_boat_landing (assumed it follows the player)
 - **ch04_deed_tunnel_scout**: wait switch: switched hero to p_vasanti
 - **ch04_escort_to_varanavata**: escort escort: 'obj_pandava_carts' has no walk_to task; robot led it to loc_hindon_ford (assumed it follows the player); escort through_crowd: 'obj_pandava_carts' has no walk_to task; robot led it to loc_lac_house (assumed it follows the player)

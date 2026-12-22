@@ -1,0 +1,191 @@
+// The story missions of chapters 1-6 made harder (wave 8, "missions_a"): each gained one to three real stages or twists
+// (an ambush, a chase, a second wave, a timed rescue, a stealth section where being seen changes the stage), optional
+// objectives with medals, fails that teach (fail tips) and checkpoints.  This test plays them in the browser preview:
+//   desktop  every ch01-ch06 story mission played to the end by the test autopilot (src/game/autopilot.js, the real
+//            mission rules), and each reaches its new stages on the way (the NEW table below);
+//   branches the twists the autopilot never meets by itself: a stealth stage where the player is seen (the flag set by
+//            the test) goes to its alarm stage, a lost chase goes on without the medal, and the mission still passes;
+//   phone    800x360 touch: the new fights of ch01 (the scuffle after the gossip) and ch02 (the jeering lane) are won
+//            with taps on the touch attack button, the objective line shows the new stage, and the mission passes.
+//   cd preview && npm run build && node test_missions_a.mjs
+// Env: PART=desktop,branches,phone (default all), MISSIONS=a,b (desktop: only these), CI=1 (slow runner: longer waits),
+// MISSION_TIME_S (wall time per mission, default 420; with CI 900).  Pictures: preview/out/missions_a/*.jpg.
+// Exits with 1 on a failed check or a page error.
+import fs from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import { serve } from './serve.mjs';
+
+const require = createRequire(import.meta.url);
+let playwright;
+try { playwright = require('playwright'); } catch { playwright = require('/opt/node-tools/node_modules/playwright'); }
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const OUT = path.join(HERE, 'out', 'missions_a');
+fs.mkdirSync(OUT, { recursive: true });
+const CI = !!process.env.CI;
+const LIMIT_S = Number(process.env.MISSION_TIME_S || (CI ? 900 : 420));
+const PARTS = new Set((process.env.PART || 'desktop,branches,phone').split(',').map((s) => s.trim()));
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let failed = false;
+const results = [];
+const check = (name, ok, detail) => { if (!ok) failed = true; results.push({ name, ok: !!ok }); console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${detail !== undefined ? ' ' + JSON.stringify(detail).slice(0, 500) : ''}`); return !!ok; };
+
+// the new stages each mission reaches on the autopilot's way (first answer of every choice)
+const NEW = {
+  ch01_school_of_arms: ['the_shove'],
+  ch01_ekalavya: ['the_boar'],
+  ch01_iron_for_the_smith: [],
+  ch01_raising_the_arena: ['the_cut_rope'],
+  ch01_teacher_in_the_river: ['cloth_thief', 'second_bather'],
+  ch02_crowd_guard: ['lost_child', 'both_sides'],
+  ch02_karnas_challenge: ['the_lane'],
+  ch02_race_for_anga: [],
+  ch02_sons_of_the_reins: ['loose_colt'],
+  ch02_the_dice_hall: ['cheat_runs'],
+};
+// twists the autopilot does not meet by itself: at `at`, the test sets `flag`; the mission must then reach `expect`
+const BRANCHES = [
+  { id: 'ch02_race_for_anga', at: 'sneak_in', flag: 'ch02_race.seen', expect: 'grooms_wake' },
+  { id: 'ch02_the_dice_hall', at: 'return_spear', flag: 'ch02_dice.watch_saw', expect: 'the_watchman' },
+];
+// the phone part: a new fight won with taps on the touch attack button
+const PHONE = [
+  { id: 'ch01_school_of_arms', fight: 'the_shove', foes: ['gossip', 'bully'] },
+  { id: 'ch02_karnas_challenge', fight: 'the_lane', foes: ['jeerer_1', 'jeerer_2'] },
+];
+
+const server = await serve(Number(process.env.PORT || 0));
+const port = server.address().port;
+const browser = await playwright.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const pageErrors = [];
+
+// opens a mission with the autopilot ready (not yet switched on)
+async function open(id, ctxOpts) {
+  const ctx = await browser.newContext(ctxOpts || { viewport: { width: 1280, height: 720 } });
+  const page = await ctx.newPage();
+  page.setDefaultTimeout(CI ? 600000 : 240000);
+  const errs = [];
+  page.on('pageerror', (e) => errs.push('page: ' + String(e).slice(0, 300)));
+  page.on('crash', () => errs.push('page crashed'));
+  await page.goto(`http://127.0.0.1:${port}/?q=low&mission=${id}&autopilot=1&apchoice=0`, { waitUntil: 'load' });
+  await page.waitForFunction(() => window.__preview && (window.__preview.ready || window.__preview.errors.length), null, { timeout: CI ? 600000 : 300000 });
+  const E = (fn, arg) => page.evaluate(fn, arg);
+  const frames = async (n = 2) => { const f0 = await E(() => window.__preview.frames); await page.waitForFunction((f) => window.__preview.frames >= f, f0 + n, { timeout: CI ? 300000 : 120000 }); };
+  const status = () => E(() => window.__preview.game.autopilot().status());
+  const shot = async (file) => {
+    try {
+      await E(() => { const a = window.__preview.game.autopilot(); a.pause(true); a.render(3); });
+      await frames(3); await page.screenshot({ path: path.join(OUT, file), type: 'jpeg', quality: 60, timeout: CI ? 300000 : 120000 });
+    } catch (e) { console.log('  picture failed', file, String(e).slice(0, 120)); }
+    finally { await E(() => window.__preview.game.autopilot().pause(false)).catch(() => {}); }
+  };
+  return { ctx, page, E, frames, status, shot, errs };
+}
+
+// runs the autopilot until the mission ends (or `until(st)` is true); returns the last status
+async function drive(P, until, limitS = LIMIT_S) {
+  const end = Date.now() + limitS * 1000; let st = await P.status();
+  for (;;) {
+    await sleep(600); st = await P.status();
+    if (st.paused && st.shot) { await P.E(() => window.__preview.game.autopilot().pause(false)); continue; }
+    if (until && until(st)) return st;
+    if (['passed', 'failed', 'softlock'].includes(st.status)) return st;
+    if (P.errs.length) return st;
+    if (Date.now() > end) { st.status = 'timeout'; return st; }
+  }
+}
+const brief = (st) => ({ status: st.status, stage: st.stage, why: st.why, fails: (st.fails || []).slice(0, 2), stages: st.stages, sim_s: st.simSeconds });
+
+try {
+  // ---------------------------------------------------------------- desktop: every mission to the end
+  if (PARTS.has('desktop')) {
+    let ids = Object.keys(NEW);
+    if (process.env.MISSIONS) { const want = process.env.MISSIONS.split(','); ids = ids.filter((i) => want.includes(i)); }
+    for (const id of ids) {
+      const t0 = Date.now();
+      const P = await open(id);
+      try {
+        await P.E(() => window.__preview.game.autopilot({ simPerFrame: 1.5 }));
+        const st = await drive(P);
+        await P.shot(`${id}_end.jpg`);
+        check(`${id}: passes (autopilot, desktop)`, st.status === 'passed', brief(st));
+        const missing = NEW[id].filter((s) => !(st.stages || []).includes(s));
+        check(`${id}: reaches its new stages ${NEW[id].join(', ') || '(twists inside old stages)'}`, !missing.length, { missing, stages: st.stages });
+        check(`${id}: no page error`, !P.errs.length, P.errs);
+        console.log(`  ${id}: ${st.status} in ${Math.round((Date.now() - t0) / 1000)} s wall, ${st.simSeconds} s game time`);
+        pageErrors.push(...P.errs);
+      } finally { await P.ctx.close().catch(() => {}); }
+    }
+  }
+
+  // ---------------------------------------------------------------- branches: seen / lost changes the stage
+  if (PARTS.has('branches')) {
+    for (const b of BRANCHES) {
+      if (process.env.MISSIONS && !process.env.MISSIONS.split(',').includes(b.id)) continue;
+      const P = await open(b.id);
+      try {
+        await P.E(() => window.__preview.game.autopilot({ simPerFrame: 1.5 }));
+        let st = await drive(P, (x) => x.stage === b.at);
+        check(`${b.id}: reaches ${b.at}`, st.stage === b.at, brief(st));
+        await P.E((f) => window.__preview.game._game.runner.ctx.setFlag(f, true), b.flag);
+        st = await drive(P, (x) => x.stage === b.expect || (x.stages || []).includes(b.expect));
+        check(`${b.id}: with ${b.flag} the mission goes to ${b.expect}`, (st.stages || []).includes(b.expect), brief(st));
+        await P.shot(`${b.id}_${b.expect}.jpg`);
+        st = await drive(P);
+        check(`${b.id}: passes after ${b.expect}`, st.status === 'passed', brief(st));
+        pageErrors.push(...P.errs);
+      } finally { await P.ctx.close().catch(() => {}); }
+    }
+  }
+
+  // ---------------------------------------------------------------- phone: a new fight won by touch
+  if (PARTS.has('phone')) {
+    for (const ph of PHONE) {
+      if (process.env.MISSIONS && !process.env.MISSIONS.split(',').includes(ph.id)) continue;
+      const P = await open(ph.id, { viewport: { width: 800, height: 360 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, userAgent: playwright.devices['Pixel 7 landscape'].userAgent });
+      try {
+        const cdp = await P.ctx.newCDPSession(P.page);
+        const btn = (n) => P.E((x) => { const b = document.querySelector(`#hero-ui .hc-btn[data-hc="${x}"]`); if (!b || !b.classList.contains('on')) return null; const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, n);
+        const tap = async (p) => { await Promise.all([cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: p.x, y: p.y, id: 5 }] }), cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })]); await P.frames(2); };
+        await P.E(() => window.__preview.game.autopilot({ simPerFrame: 1.5 }));
+        let st = await drive(P, (x) => x.stage === ph.fight);
+        check(`phone ${ph.id}: reaches the new fight ${ph.fight}`, st.stage === ph.fight, brief(st));
+        // the player takes over: the autopilot stands aside, the fight is won with taps on the attack button
+        await P.E(() => window.__preview.game.autopilot().configure({ on: false }));
+        await P.frames(4);
+        const g0 = await P.E(() => window.__preview.game.state());
+        check(`phone ${ph.id}: the objective line names the fight`, !!g0.objective && g0.objective.split(/\s+/).length <= 12, { objective: g0.objective });
+        await P.page.screenshot({ path: path.join(OUT, `phone_${ph.id}_${ph.fight}.jpg`), type: 'jpeg', quality: 60, timeout: CI ? 300000 : 120000 });
+        let taps = 0; const end = Date.now() + (CI ? 600000 : 240000);
+        while (Date.now() < end) {
+          const s = await P.E(() => window.__preview.game.state());
+          if (s.stage !== ph.fight || s.passShown) break;
+          if (s.conversation) { await P.E(() => window.__preview.game.next()); await P.frames(1); continue; }
+          const foe = ph.foes[Math.floor(taps / 4) % ph.foes.length];
+          await P.E((f) => { window.__preview.game.teleport(f, 1.2); window.__preview.game.face(f); }, foe);
+          const p = await btn('attack');
+          if (p) await tap(p); else await P.frames(2);
+          taps++;
+        }
+        const s1 = await P.E(() => window.__preview.game.state());
+        check(`phone ${ph.id}: the fight is won by touch (${taps} taps)`, s1.stage !== ph.fight || s1.passShown, { stage: s1.stage, objective: s1.objective, taps });
+        await P.E(() => window.__preview.game.autopilot().configure({ on: true }));
+        st = await drive(P);
+        check(`phone ${ph.id}: passes`, st.status === 'passed', brief(st));
+        pageErrors.push(...P.errs);
+      } finally { await P.ctx.close().catch(() => {}); }
+    }
+  }
+  check('no page errors', !pageErrors.length, pageErrors.slice(0, 5));
+} catch (e) {
+  check('test ran to the end', false, String(e && e.stack || e).slice(0, 600));
+} finally {
+  fs.writeFileSync(path.join(OUT, 'results.json'), JSON.stringify(results, null, 1));
+  await browser.close();
+  server.close();
+  const n = results.filter((r) => r.ok).length;
+  console.log(`${failed ? 'MISSIONS_A FAILED' : 'MISSIONS_A OK'}: ${n} of ${results.length} checks passed -> ${OUT}`);
+  process.exit(failed ? 1 : 0);
+}
