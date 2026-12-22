@@ -191,9 +191,7 @@ export class Mount {
   dismount(quiet) {
     const h = this.h, x = this.horse; if (!x || !this.riding) return false;
     this.riding = false; x.state = 'waiting'; x.speed = 0; this.gait = 0;
-    const side = V(Math.cos(x.yaw), 0, -Math.sin(x.yaw));        // his left of the horse
-    const p = h.freeSpot(x.pos.clone().addScaledVector(side, 1.1), 3, 0.4);
-    h.state.pos.copy(p); h.state.speed = 0;
+    h.state.pos.copy(this.footSpot(x, [[1.1, 0], [-1.1, 0], [1.1, -0.9], [-1.1, -0.9], [0, -1.9], [1.8, 0], [-1.8, 0]])); h.state.speed = 0;      // his left of the horse first
     if (!quiet) h.sound('mount');
     this.log.push('dismounted');
     return true;
@@ -210,8 +208,7 @@ export class Mount {
   leaveChariot() {
     const h = this.h, c = this.chariot; if (!c || !this.driving) return false;
     this.driving = false; c.state = 'waiting'; c.speed = 0; this.gait = 0;
-    const back = V(-Math.sin(c.yaw), 0, -Math.cos(c.yaw));
-    h.state.pos.copy(h.freeSpot(c.pos.clone().addScaledVector(back, 1.2), 3, 0.4)); h.state.speed = 0;
+    h.state.pos.copy(this.footSpot(c, [[0, -1.2], [1.5, -0.6], [-1.5, -0.6], [0, -2], [1.9, 0.4], [-1.9, 0.4]])); h.state.speed = 0;      // off the open back first
     if (h.game && h.game.sys.vehicle) { this.emitting = true; h.game.sys.vehicle = null; h.game.bus.emit('PlayerVehicleChanged', { vehicle: null }); this.emitting = false; }
     this.log.push('stepped down');
     return true;
@@ -220,6 +217,18 @@ export class Mount {
   slower() { this.gait = Math.max(0, this.gait - 1); }
   // sway of the bow from the saddle (doc 08 C10): trot x1.8, gallop x2.5
   swayFactor() { if (!this.riding && !this.driving) return 1; return [1, 1.3, 1.8, 2.2, 2.5][this.gait] || 1; }
+  // where he stands when he gets off x: the first of the spots ([to its left, ahead] m) with no wall between, no tree,
+  // no person and no deep water (a man set down in a trunk or in a bystander could not take a step)
+  footSpot(x, spots) {
+    const h = this.h; const f = V(Math.sin(x.yaw), 0, Math.cos(x.yaw)), left = V(f.z, 0, -f.x);
+    for (const [l, a] of spots) {
+      const d = left.clone().multiplyScalar(l).addScaledVector(f, a), len = d.length(); const p = x.pos.clone().add(d);
+      if (h.wallAhead(x.pos, d.divideScalar(len), len + 0.1) || h.bumpInto(p) || h.moves.waterDepth(p) > 1) continue;
+      const gy = h.floorAt(p, x.pos.y + 0.3); if (gy === null || Math.abs(gy - x.pos.y) > 1) continue;
+      p.y = gy; return p;
+    }
+    return h.freeSpot(x.pos.clone().addScaledVector(left, 1.1), 3, 0.4);
+  }
 
   // ---- a ridden or driven mount moves the hero (state.pos stays on the ground under him; the camera rises)
   drive(dt, steer) {
