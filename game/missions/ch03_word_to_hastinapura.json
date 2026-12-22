@@ -263,6 +263,29 @@
           }
         }
       ],
+      "next": [ { "if": { "type": "flag", "flag": "ch03.word_sold", "equals": true }, "goto": "race_home" }, { "goto": "road_block" } ]
+    },
+    {
+      "id": "road_block",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "blocker_1", "npc": "npc_x_rider_whip", "model": "gandhara", "location": "loc_doab_road_bend" },
+        { "do": "spawn_npc", "id": "blocker_2", "npc": "npc_x_rider_lance", "model": "gandhara", "location": "loc_doab_road_bend" },
+        { "do": "set_npc_task", "id": "blocker_1", "task": "fight_player" },
+        { "do": "set_npc_task", "id": "blocker_2", "task": "fight_player" },
+        { "do": "play_dialogue", "conversation": "c_block" },
+        { "do": "start_timer", "timer": "block_fast", "seconds": 50 }
+      ],
+      "objectives": [
+        {
+          "id": "clear_block",
+          "type": "defeat",
+          "hud": { "key": "m.ch03h.o.block", "en": "Shakuni's riders block the road! Clear it (2)", "hi": "शकुनि के सवारों ने रास्ता रोका! हटाओ (2)" },
+          "target": "obj_blocker",
+          "count": 2
+        }
+      ],
+      "on_exit": [ { "do": "stop_timer", "timer": "block_fast" } ],
       "next": "race_home"
     },
     {
@@ -611,6 +634,22 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_block",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_rider_whip",
+          "mood": "stern",
+          "text": { "key": "d.ch03h.block.1", "en": "The road is closed, driver. Ashu goes first.", "hi": "रास्ता बंद है, सारथी। आशु पहले जाएगा।" }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "angry",
+          "text": { "key": "d.ch03h.block.2", "en": "The king's road closed by Gandhara? Move.", "hi": "गान्धार राजा की सड़क बंद करेगा? हटो।" }
+        }
+      ]
     }
   ],
   "medals": [
@@ -643,6 +682,14 @@
         "type": "flag",
         "flag": "ch03.ashu_beaten_home",
         "equals": true
+      }
+    },
+    {
+      "id": "quick_block",
+      "text": { "key": "m.ch03h.medal.block", "en": "Clear the road in 50 seconds", "hi": "50 सेकंड में रास्ता साफ़ करो" },
+      "check": {
+        "type": "all",
+        "of": [ { "type": "objective_done", "objective": "clear_block" }, { "type": "not", "of": [ { "type": "timer_expired", "timer": "block_fast" } ] } ]
       }
     }
   ],
