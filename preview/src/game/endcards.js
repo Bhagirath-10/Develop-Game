@@ -58,7 +58,7 @@ body.title2-on .g-feed, body.title2-on .g-dharma, body.title2-on .g-hint, body.t
 #ob6 span { font: italic 500 15px/1.3 var(--serif, serif); color: #f3d08a; text-shadow: 0 1px 4px #000, 0 0 12px rgba(0,0,0,0.9); }
 #ob6.hi span { font-family: var(--deva, "Noto Sans Devanagari", serif); font-style: normal; }
 body.hero-touch #ob6 { top: max(9vh, 34px); } body.hero-touch #ob6 .wh { width: 44px; height: 44px; } body.hero-touch #ob6 span { font-size: 13px; }
-#ob6.row { flex-direction: row; gap: 8px; } #ob6.row .wh, body.hero-touch #ob6.row .wh { width: 26px; height: 26px; }
+#ob6.row { flex-direction: row; gap: 8px; padding: 2px 10px; border-radius: 14px; background: rgba(10, 6, 3, 0.6); } #ob6.row .wh, body.hero-touch #ob6.row .wh { width: 26px; height: 26px; }
 body.ob6-over #game-ui .g-top { visibility: hidden; }
 .en-btns { flex-wrap: wrap; padding-bottom: 18px; }     /* (a padding: the roll's own is lost at the end of the scroll) */
 .en-credits { inset: 10vh 0; }      /* the credits scroll between the letterbox bars: the buttons are never under one */

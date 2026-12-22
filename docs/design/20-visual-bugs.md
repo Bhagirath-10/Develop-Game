@@ -78,7 +78,7 @@ the small map (`[dev] realplay/small_16_pause_map.png`); "Message from A pilgrim
   trouble is in the world, where people stand and what lies over what.
 
 - Seen in the page again after the change: rows 3, 4, 7 (the chapter's title, "Say it back"), 16, 17, the cutscene prompt,
-  the names, the talk menu. By a test only: 5 (measured on the built tiles), the wheel over a long objective.
+  the wheel over a long objective, the names, the talk menu. By measuring only: 5.
 
 ## What a still picture cannot tell
 
