@@ -229,7 +229,7 @@ export class Army {
     if (want[0] !== this.sides[0].form || want[1] !== this.sides[1].form) { this.layout(want); for (const s of this.sides) s.off.set(0, 0, 0); }
     if (typeof sp.own_morale === 'number') this.sides[0].morale = sp.own_morale;
     if (typeof sp.foe_morale === 'number') this.sides[1].morale = sp.foe_morale;
-    this.lineS = null; this.snap = true;
+    this.lineS = null; this.snap = FIGHTING.has(state) || state === 'advance';
     this.volley = sp.volleys === 'hero' ? { t: 3, phase: 'wait', at: V(), land: 0 } : null;
     if (FIGHTING.has(state) && !FIGHTING.has(was)) { try { audio.play('dundubhi', { gain: 0.7, bus: 'sfx' }); } catch { /* no sound */ } }
     if (state === 'fallen' && !this.seeded) this.seedFallen();
