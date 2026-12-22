@@ -35,7 +35,7 @@ const treeAt = (p, pad = 0) => { const e = tileOf(p); return e && e[0].T.room(e[
 const rigOf = () => { const r = new THREE.Group(), bones = {}; let up = r; for (const [n, y] of [['DEF-spine.003', 1.35], ['DEF-spine.006', 1.55], ['DEF-upper_arm.R', 1.4], ['DEF-forearm.R', 1.15], ['DEF-hand.R', 0.9], ['DEF-upper_arm.L', 1.4], ['DEF-forearm.L', 1.15], ['DEF-hand.L', 0.9]]) { const b = new THREE.Bone(); b.position.set(0, y, 0); up.add(b); bones[n] = b; } up = null; return { root: r, bones, height: 1.72, footY: 0, rest: {}, detail: [] }; };
 
 export async function run(name, o) { if (process.env.CITY_ONLY && !name.includes(process.env.CITY_ONLY)) return null; return run1(name, o); }
-async function run1(name, { at, hour, secs, drive, dt = 1 / 30, n = 13, min = 5, expectMove = true }) {
+async function run1(name, { at, hour, secs, drive, dt = 1 / 30, n = 13, min = 5, close = 0 }) {
   const camera = new THREE.PerspectiveCamera(55, 16 / 9, 0.1, 2000); camera.userData.pxScale = 0.5; const state = { pos: new THREE.Vector3(), yaw: Math.PI, speed: 0 }; const g = { npcs: new Map(), bus: { on() {}, emit() {} }, params: new URLSearchParams(`city=${n}`), hour, hud: { lang: 'en' }, root: { position: new THREE.Vector3() }, flags: null, onGround: (v) => v, bump: () => null };
   const h = { update() {}, shift() {}, c: { walkers: () => [] }, bumpInto: () => null, social: { nearest: () => null, say() {} }, mount: { riding: false }, actorFor: (k, r) => ({ id: k, ref: r }), lang: () => 'en', toast() {} };
   const C = new CityLife(g, h, { world, state, camera, manifest: { hero: 'p_sainik', characters: ['o_armoury_master', 'o_bahu', 'p_bhanu', 'p_sainik', 'p_vasanti'].map((id) => ({ id, glb: id })) }, base: '', loadCharacter: async () => rigOf(), wallAhead, treeAt, timeName: () => 'x', looks: { T: { phone: true }, phoneStep: 0, tier: 'phone' } });
@@ -51,7 +51,7 @@ async function run1(name, { at, hour, secs, drive, dt = 1 / 30, n = 13, min = 5,
     clock += 0.01; for (const m of C.live) if (!before.has(m) && !fresh && !C.unseen(m.obj.position, m.sitting ? 0.95 : 1.75, 0.5)) W.pops.push(['in', m.role, +(i * dt).toFixed(1)]);
     for (const [m, p] of before) if (!C.live.includes(m) && !fresh && !C.unseen(p, m.sitting ? 0.95 : 1.75, 0.5)) W.pops.push(['out', m.role, +(i * dt).toFixed(1)]);
     for (const m of C.live) {
-      const p = m.obj.position, s = m.tl, o = s.post; if (i % 10 === 0 && !C.hidden(p, 0.4)) { W.view++; if (Math.hypot(p.x - state.pos.x, p.z - state.pos.z) < 45) W.close = (W.close || 0) + 1; } W.roles[m.role] = (W.roles[m.role] || 0) + dt; const r = C.net.room(C.wx(p), C.wy(p), o ? o.ex : undefined, o ? o.ey : undefined); if (r < 0.12) W.wall.push([m.role, s.mode, +r.toFixed(2), Math.round(C.wx(p)), Math.round(C.wy(p))]);
+      const p = m.obj.position, s = m.tl, o = s.post; if (i % 10 === 0 && !C.hidden(p, 0.4)) { W.view++; if (Math.hypot(p.x - state.pos.x, p.z - state.pos.z) < 40) W.close = (W.close || 0) + 1; } W.roles[m.role] = (W.roles[m.role] || 0) + dt; const r = C.net.room(C.wx(p), C.wy(p), o ? o.ex : undefined, o ? o.ey : undefined); if (r < 0.12) W.wall.push([m.role, s.mode, +r.toFixed(2), Math.round(C.wx(p)), Math.round(C.wy(p))]);
       for (const q of C.live) if (q !== m && Math.hypot(q.obj.position.x - p.x, q.obj.position.z - p.z) < 0.42) W.one.push([m.role, s.mode, q.role, q.tl.mode, +(i * dt).toFixed(1)]);
       if (s.mode === 'street') { m.standT = s.v < 0.15 && s.waitH === 0 ? (m.standT || 0) + dt : 0; if (m.standT > 6) { W.stuck.push([m.role, Math.round(C.wx(p)), Math.round(C.wy(p)), +(i * dt).toFixed(0)]); m.standT = 0; } } else m.standT = 0;
       if (i % 8 === 0 && s.mode === 'street') W.path.push([m.i, C.wx(p), C.wy(p)]);
@@ -62,13 +62,14 @@ async function run1(name, { at, hour, secs, drive, dt = 1 / 30, n = 13, min = 5,
   Object.defineProperty(performance, 'now', { value: real, configurable: true, writable: true });
   const info = { people: +(W.sum / W.frames).toFixed(1), least: W.min, want: C.wanted, inPicture: +(W.view / (W.frames / 10)).toFixed(1), close: +((W.close || 0) / (W.frames / 10)).toFixed(1), ...C.stat, ms: +(ms / N).toFixed(3) }; console.log(`-- ${name}`, JSON.stringify(info), Object.entries(W.roles).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${Math.round(v)}`).join(', '));
   check(`${name}: nobody appears or vanishes in view`, !W.pops.length, W.pops.slice(0, 6)); check(`${name}: nobody in a wall or a thing`, !W.wall.length, [W.wall.length, ...W.wall.slice(0, 4)]); check(`${name}: nobody in another`, !W.one.length, [W.one.length, ...W.one.slice(0, 4)]);
-  check(`${name}: nobody stands stuck on the street`, W.stuck.length <= Math.ceil(secs / 60), W.stuck.slice(0, 6)); check(`${name}: enough people`, info.people >= min, info.people); void expectMove; return { C, W };
+  check(`${name}: nobody stands stuck on the street`, W.stuck.length <= Math.ceil(secs / 60), W.stuck.slice(0, 6)); check(`${name}: enough people`, info.people >= min, info.people); if (close) check(`${name}: enough of them close before him`, (W.close || 0) / (W.frames / 10) >= close, info.close); return { C, W };
 }
 const walkAlong = (pts, v) => { let k = 0; return (s, h, t, dt) => { const [x, y] = pts[k % pts.length]; const tx = x - 8000, tz = 9000 - y; const dx = tx - s.pos.x, dz = tz - s.pos.z, d = Math.hypot(dx, dz); if (d < 1.5) { k++; return; } const w = Math.atan2(dx, dz); s.yaw += Math.max(-3 * dt, Math.min(3 * dt, Math.atan2(Math.sin(w - s.yaw), Math.cos(w - s.yaw)))); s.speed = v; s.pos.x += Math.sin(s.yaw) * v * dt; s.pos.z += Math.cos(s.yaw) * v * dt; if (h.mount.riding) { h.mount.horse.pos.copy(s.pos); h.mount.horse.yaw = s.yaw; h.mount.horse.speed = v; } }; };
 const RING = [[9000, 9239], [9000, 9367], [8841, 9367], [8841, 9239]];
 const L = {
-  stand: await run('stands in the market', { at: [8.998, 9.33, 0], hour: 9, secs: 150, min: 9 }),
-  walk: await run('walks round the blocks', { at: [8.998, 9.25, 0], hour: 10, secs: 240, min: 8, drive: walkAlong(RING, 1.5) }),
+  stand: await run('stands in the market', { at: [8.998, 9.33, 0], hour: 9, secs: 150, min: 9, close: 6 }),
+  few: await run('stands in the market with ten', { at: [8.998, 9.27, 0], hour: 9, secs: 150, min: 7, n: 10, close: 5 }),
+  walk: await run('walks round the blocks', { at: [8.998, 9.25, 0], hour: 10, secs: 240, min: 8, close: 4, drive: walkAlong(RING, 1.5) }),
   run: await run('runs round the blocks', { at: [8.998, 9.25, 0], hour: 16, secs: 150, min: 7, drive: walkAlong(RING, 4.5) }),
   ride: await run('rides through', { at: [8.998, 9.25, 0], hour: 10, secs: 120, min: 5, drive: (() => { const w = walkAlong(RING, 9); return (s, h, t, dt) => { if (!h.mount.riding) h.mount = { riding: true, horse: { pos: s.pos.clone(), yaw: s.yaw, speed: 0 } }; w(s, h, t, dt); }; })() }),
   night: await run('at night', { at: [8.998, 9.33, 0], hour: 23, secs: 120, min: 2 }),

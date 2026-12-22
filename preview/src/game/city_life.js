@@ -22,7 +22,7 @@ import { ACTS, DROP } from './acting_acts.js';
 import { crowd, animalView } from '../render/crowd.js';
 import { inPicture } from './comings.js';
 import { TownLife } from './townlife.js';
-import { NAMES } from './text.js';
+import { NAMES_PLAIN } from './names_plain.js';
 import { CITY_WORDS, CITY_NAMES } from './city_words.js';
 import { Wardrobe, Load, actPose } from './city_look.js';
 import * as R from './city_rules.js';
@@ -51,7 +51,7 @@ export class CityLife extends TownLife {
     this.cap = q !== null && q !== undefined && /^\d+$/.test(q) ? +q : null;
     this.on = this.cap !== 0 && (!navigator.webdriver || q != null);
     this.slots = []; this.live = []; this.sub = null; this.one = [null]; this.loading = null; this.failed = new Set();
-    this.tiles = new Map(); this.posts = []; this.postsT = -9; this.fillUntil = -1; this.lastPos = null; this.offT = 0; this.placeT = 0; this.look1 = 0;
+    this.tiles = new Map(); this.posts = []; this.postsT = -9; this.fillUntil = -1; this.filling = false; this.lastPos = null; this.offT = 0; this.placeT = 0; this.look1 = 0;
     this.net = new R.StreetNet((x, y) => { const t = this.tiles.get(Math.floor(x / 1000) * 10007 + Math.floor(y / 1000)); return t && t.done ? t.S : null; });
     this.things = []; this.nThings = 0;              // who and what is in the way this frame (reused)
     this.beasts = []; this.fallen = []; this.ray = new THREE.Raycaster(); this.ray.firstHitOnly = true;
@@ -158,9 +158,10 @@ export class CityLife extends TownLife {
     for (let i = 0; i < q.length && i < 420; i++) for (const e of this.net.next(q[i])) if (e.ok !== false && e.n.f !== this.fieldN && Math.hypot(e.n.x - hx, e.n.y - hy) < 95 + (near.wide || 0)) { e.n.f = this.fieldN; e.n.far = q[i].far + e.d; q.push(e.n); }
     void near;
   }
+  few() { this.inSight(); return this.close < Math.min(this.market ? 7 : 5, (this.wanted || 0) * 0.6); }
   farOf(q) { return q.f === this.fieldN ? q.far : 1e3; }
   // how many the player can see now (counted a few times a second)
-  inSight() { if (this.t - (this.sightT ?? -9) > 0.4) { this.sightT = this.t; let k = 0; for (const n of this.live) if (!this.hidden(n.obj.position, 0.4)) { const d = flat(n.obj.position, this.state.pos); k += d < 45 ? 1 : d < 75 ? 0.45 : 0.15; if (d < 60) n.tl.met = true; } this.sight = k; } return this.sight || 0; }
+  inSight() { if (this.t - (this.sightT ?? -9) > 0.4) { this.sightT = this.t; let k = 0; this.close = 0; for (const n of this.live) if (!this.hidden(n.obj.position, 0.4)) { const d = flat(n.obj.position, this.state.pos); if (d < 34) this.close++; k += d < 45 ? 1 : d < 75 ? 0.45 : 0.15; if (d < 60) n.tl.met = true; } this.sight = k; } return this.sight || 0; }
 
   // ---------------------------------------------------------------- how many now
   allowed() {
@@ -198,9 +199,9 @@ export class CityLife extends TownLife {
     if (this.lastPos && flat(this.lastPos, hp) > 45) { this.fill('jump'); }
     (this.lastPos || (this.lastPos = V())).copy(hp);
     const ok = this.allowed(); if (ok !== this.was) { this.was = ok; if (ok) this.fill('on'); }
-    this.land(); if (this.t - (this.settleT ?? -9) > 1 || this.t < this.fillUntil) { this.settleT = this.t; this.alive = this.settled(); }
+    this.dt = dt; this.land(); this.fillWait(); if (this.t - (this.settleT ?? -9) > 1 || this.t < this.fillUntil) { this.settleT = this.t; this.alive = this.settled(); }
     if (!ok || (!this.alive && !this.live.length)) { while (!ok && this.live.length) this.dismiss(this.live[this.live.length - 1], 'off'); this.offT += dt; if (this.offT > 40 && this.slots.length) this.release(); this.stat.ms = performance.now() - t0; return; }
-    this.offT = 0; this.cineStage();
+    this.offT = 0; this.cineStage(); if (this.t < this.fillUntil) this.sightT = -9;
     this.nearPosts(); this.field(); this.load(); this.gather(dt); this.crew(dt);
     for (const n of this.live) this.act(n, dt);
     // blows, bumps and the horse are for those on their feet
@@ -209,7 +210,14 @@ export class CityLife extends TownLife {
     this.herd(dt); this.words(dt); this.poseAll(dt); this.falling(dt);
     this.stat.ms = performance.now() - t0; this.stat.avg = (this.stat.avg || this.stat.ms) * 0.97 + this.stat.ms * 0.03;
   }
-  fill(why) { this.fillUntil = this.t + 0.6; this.stat.fills++; this.log.push('fill ' + why); this.placeT = 0; while (why === 'jump' && this.live.length) this.dismiss(this.live[this.live.length - 1], 'jump'); }
+  // the picture is new: everybody at his place at once.  It waits for the land (a tile still to come) and, the first time,
+  // for the bodies, some seconds at most
+  fillWait() {
+    if (!this.filling) return; const hx = Math.floor(this.wx(this.state.pos) / 1000), hy = Math.floor(this.wy(this.state.pos) / 1000), t = this.tiles.get(hx * 10007 + hy);
+    const ready = t && t.done && (this.filled || (this.slots.length >= this.most() && !this.loading)); if (!this.o.ready || this.o.ready()) this.fillT = (this.fillT || 0) + this.dt;
+    if (!ready && this.fillT < 9) { this.fillUntil = this.t + 0.3; return; } this.filled = this.filled || this.slots.length > 0; this.filling = false; this.fillUntil = this.t + 0.6; this.settleT = -9; this.postsT = -9; this.fieldT = -9;
+  }
+  fill(why) { this.filling = true; this.fillT = 0; this.fillUntil = this.t + 0.6; this.stat.fills++; this.log.push('fill ' + why); this.placeT = 0; while (why === 'jump' && this.live.length) this.dismiss(this.live[this.live.length - 1], 'jump'); }
   // a talk filmed in the street: nobody stands in the picture's middle; they go at the cut
   cineStage() {
     const c = g_cine(this.g); if (c === this.stageOf) return; this.stageOf = c;
@@ -251,7 +259,7 @@ export class CityLife extends TownLife {
     const n = { i, body: b.body, rig, c, obj, breath: i * 1.7, head: 0, pitch: 0, glanceT: rnd(1, 4), baseYaw: 0, sitting: false, busy: false, moving: true, away: true, amount: 0, phase: 0, tl: null, inUse: false, actT: rnd(0, 6), lift: 0, city: true };
     Object.defineProperty(c, 'short', { get: () => life.nameOf(n), enumerable: true }); Object.defineProperty(c, 'name', { get: () => life.nameOf(n), enumerable: true });
     // (the subtitles and the crier name a person by his id)
-    NAMES['npc_' + c.id] = NAMES[c.id] = { get en() { return life.nameOf(n, 'en'); }, get hi() { return life.nameOf(n, 'hi'); } };
+    NAMES_PLAIN['npc_' + c.id] = NAMES_PLAIN[c.id] = { get en() { return life.nameOf(n, 'en'); }, get hi() { return life.nameOf(n, 'hi'); } };
     n.ward = new Wardrobe(rig, b.body); n.load = new Load(n);
     if (rig.anim) rig.anim.mixer.timeScale = 0.88 + 0.26 * ((i * 0.618) % 1);
     // (dressed once now, so the veil's and the shawl's shaders are made with the rest)
@@ -331,7 +339,9 @@ export class CityLife extends TownLife {
     let fx = this.dirX, fz = this.dirZ; if (v < 0.8) { this.camera.getWorldDirection(_q); const l = Math.hypot(_q.x, _q.z) || 1; fx = _q.x / l; fz = _q.z / l; }
     const have = this.have(), places = new Set(); for (const p of this.posts) if (!p.taken) places.add(p.kind);
     const animals = new Set(); const src = this.world.animals && this.world.animals.src; for (const a of ['cow', 'goat']) if (src && src.has(a) && this.world.animals.ready) animals.add(a);
-    const role = n.want1 || R.roleFor(n.c.cls, { hour: this.hour(), have, places, animals }), D = R.ROLES[role];
+    // (a market has its sellers and buyers first)
+    const cls = n.c.cls, trade = this.market && !R.isNight(this.hour()) && cls !== 'child' && cls !== 'guard' && (now || Math.random() < 0.6) ? ((have.seller || 0) < 3 && places.has('stall') ? 'seller' : (have.buyer || 0) < 2 && places.has('counter') ? 'buyer' : null) : null;
+    const role = n.want1 || trade || R.roleFor(n.c.cls, { hour: this.hour(), have, places, animals }), D = R.ROLES[role];
     const wide = Math.max(reach, Math.min(115, this.tiny(0.95) + 28)); const list = []; const score = (x, y, q, post) => {
       const dx = x - hx, dy = y - hy, d = Math.hypot(dx, dy); if (d < least || d > (D.at === 'stall' ? wide : reach)) return -1e9;
       let c = 0; for (const m of this.live) { const e = Math.hypot(this.wx(m.obj.position) - x, this.wy(m.obj.position) - y); if (e < 16) c += 1 - e / 16; }
@@ -435,8 +445,10 @@ export class CityLife extends TownLife {
       let pull = clamp((d - 34) / 40, 0, 0.8), gx = tx, gy = ty; if (n.role === 'play') { const k = this.live.find((m) => m !== n && m.role === 'play'); if (k) { gx = this.wx(k.obj.position); gy = this.wy(k.obj.position); pull = 0.7; } }
       if (s.path.length && s.legs > 1 && this.errand(n, q)) return true;
       let e = null; const F = this.farOf(q);
-      if (s.draw && (s.met || F < 9)) { s.draw = false; if (Math.random() < 0.65) { s.hx = this.goX || 0; s.hy = this.goY || 0; } }          // (into his street, mostly the way he goes: they stay before him)
-      if ((s.draw || (F > 55 && F < 1e3)) && n.role !== 'play') { let b = F; for (const x of this.net.next(q)) if (x.ok !== false) { const w = this.farOf(x.n) - Math.min(x.room, 2) * 0.8 + 3.2 * Math.abs(Math.sin(s.q * 91 + x.n.i * 7.3 + x.n.j * 3.1)); if (w < b) { b = w; e = x; } } }
+      if (s.draw && ((s.met && F < 24) || F < 9)) { s.draw = false; if (Math.random() < 0.65) { s.hx = this.goX || 0; s.hy = this.goY || 0; } }          // (into his street, mostly the way he goes: they stay before him)
+      // (too few before the hero: who has gone on some way comes back past him; the street round him does not run dry)
+      if (!s.draw && F > 20 && F < 1e3 && this.few()) s.draw = true;
+      if ((s.draw || (F > 55 && F < 1e3)) && (n.role !== 'play' || F > 30)) { let b = F; for (const x of this.net.next(q)) if (x.ok !== false) { const w = this.farOf(x.n) - Math.min(x.room, 2) * 0.8 + 3.2 * Math.abs(Math.sin(s.q * 91 + x.n.i * 7.3 + x.n.j * 3.1)); if (w < b) { b = w; e = x; } } }
       if (!e) e = R.chooseNext(this.net, q, s.hx, s.hy, { tx: gx, ty: gy, pull }); if (!e) return s.path.length > 0;
       if (e.ok === undefined) {
         const a = this.toScene(q.x, q.y, V()), b = this.toScene(e.n.x, e.n.y, V()); const g = this.world.heightAt(a, false); a.y = g ?? a.y; b.y = a.y;

@@ -51,18 +51,21 @@ try {
         const r = C.net.room(C.wx(p), C.wy(p), o ? o.ex : undefined, o ? o.ey : undefined); if (r < 0.12 && s.mode !== 'stay') W.inWall.push([n.c.id, n.role, s.mode, +r.toFixed(2), Math.round(C.wx(p)), Math.round(C.wy(p))]);
         for (const m of C.live) if (m !== n && Math.hypot(m.obj.position.x - p.x, m.obj.position.z - p.z) < 0.42) W.inOne.push([n.c.id, n.role, s.mode, m.c.id, m.role, m.tl.mode]);
         // the legs go and he does not
-        const A2 = n.rig.anim; const q = before.get(n); if (A2 && q && dt > 0.001 && A2.speed > 0.5 && Math.hypot(q.x - p.x, q.z - p.z) < 0.02 * dt) { n.spotT = (n.spotT || 0) + dt; if (n.spotT > 0.7) { W.spot.push([n.c.id, n.role, s.mode]); n.spotT = 0; } } else n.spotT = 0;
+        const A2 = n.rig.anim; const q = before.get(n); const drawn = A2 && A2.lastT !== n.spotL; if (A2) n.spotL = A2.lastT; if (A2 && !drawn) continue; if (A2 && q && dt > 0.001 && A2.speed > 0.5 && Math.hypot(q.x - p.x, q.z - p.z) < 0.02 * dt) { n.spotT = (n.spotT || 0) + dt; if (n.spotT > 0.7) { W.spot.push([n.c.id, n.role, s.mode]); n.spotT = 0; } } else n.spotT = 0;
       }
       W.max = Math.max(W.max, k); W.sum += k;
     };
   });
   const watch = (on) => E((v) => { const w = window.__watch; if (v) Object.assign(w, { on: true, pops: [], inWall: [], inOne: [], spot: [], n: 0, max: 0, sum: 0 }); else w.on = false; return { pops: w.pops.slice(0, 8), nPops: w.pops.length, inWall: w.inWall.slice(0, 6), nWall: w.inWall.length, inOne: w.inOne.slice(0, 6), nOne: w.inOne.length, spot: w.spot.slice(0, 6), frames: w.n, max: w.max, mean: +(w.sum / Math.max(1, w.n)).toFixed(1) }; }, on);
   const judge = async (part, w, few = 4) => {
-    check(`${part}: nobody appears or vanishes in the picture`, w.nPops === 0, w.pops); check(`${part}: nobody in a wall or a thing`, w.nWall === 0, w.inWall); check(`${part}: nobody in another person`, w.nOne === 0, w.inOne); check(`${part}: nobody walks on the spot`, w.spot.length === 0, w.spot);
+    if (part !== 'scene') check(`${part}: nobody appears or vanishes in the picture`, w.nPops === 0, w.pops); check(`${part}: nobody in a wall or a thing`, w.nWall === 0, w.inWall); check(`${part}: nobody in another person`, w.nOne === 0, w.inOne); check(`${part}: nobody walks on the spot`, w.spot.length === 0, w.spot);
     const p = await P(); let near = 99, pair = null; for (let i = 0; i < p.length; i++) for (let j = 0; j < i; j++) { const u = unlike(p[i].look, p[j].look); if (u < near) { near = u; pair = [p[i].id, p[j].id, +u.toFixed(2)]; } }
     check(`${part}: no two look alike`, near > TWINS, pair); check(`${part}: the street lives`, p.length >= few, { people: p.length, inPicture: { mean: w.mean, max: w.max }, roles: p.map((x) => x.role + (x.seen ? '*' : '')).join(' ') });
     check(`${part}: nobody under a roof or off the ground`, p.every((x) => !x.house && x.ground !== null && Math.abs(x.y - x.ground) < 0.5), p.filter((x) => x.house || Math.abs(x.y - x.ground) >= 0.5).map((x) => [x.id, x.role, x.y, x.ground]));
   };
+  // who stands before the hero, as far as he would call it his street
+  const inView = () => E(() => window.__preview.city.people().filter((x) => x.seen && x.d < 50).map((x) => `${x.role} ${Math.round(x.d)}`));
+  const NEED = { market: 6, lane: 3, horse: 6, gate: 3, night: 1, fear: 3, scene: 3 };
   const walk = async (s, keys = ['KeyW']) => { for (const k of keys) await page.keyboard.down(k); const end = Date.now() + s * 1000; while (Date.now() < end) await frames(2); for (const k of keys) await page.keyboard.up(k); };
   const st0 = await until((s) => s.slots >= s.most || (s.failed.length && !s.loading), 90000); step(`bodies ${st0.slots} of ${st0.most}`); check('the bodies are in', st0.slots >= st0.most, st0); await hour(9);
   for (const part of PARTS) {
@@ -76,14 +79,14 @@ try {
       report.numbers.cost = { market: await one(AT.market2), lane: await one(AT.lane) }; console.log(JSON.stringify(report.numbers.cost, null, 1));
     } else {
       const run = { market: [AT.market, 9], lane: [AT.lane, 10], gate: [AT.gate, 9], night: [AT.market, 22], horse: [AT.market, 10], fear: [AT.lane, 10], scene: [AT.lane, 10] }[part]; await hour(run[1]); await go(run[0]);
-      let s = await until((x) => x.live >= Math.max(2, x.want - 1), 25000); await frames(6); await shot(part + '_1'); console.log('  ' + JSON.stringify(s)); await watch(true);
+      let s = await until((x) => x.live >= Math.max(2, x.want - 1), 25000); await frames(6); await shot(part + '_1'); const seen1 = await inView(); console.log('  ' + JSON.stringify(s)); await watch(true);
       if (part === 'horse') { const ok = await E(() => { const h = window.__preview.game._game.city.h; const m = h.mount; if (m.testRide) m.testRide(); return !!m.riding; }); console.log('  riding ' + ok); }
       if (part === 'fear') {
         const mid = await E(() => { const C = window.__preview.game._game.city; const n = C.live.slice().sort((a, b) => a.obj.position.distanceTo(C.state.pos) - b.obj.position.distanceTo(C.state.pos)); const p = C.state.pos.clone(); C.bus.emit('Commotion', { pos: p, radius: 30, kind: 'fight' }); return n.length; }); await frames(12); await shot('fear_2'); const pp = await P(); check('fear: they run, cower or stand up', pp.filter((x) => /flee|afraid|cower|brave|stepping/.test(x.mode)).length >= 1, pp.map((x) => [x.role, x.mode, x.d])); await E(() => window.__preview.city.calmNow()); await walk(6); const p2 = await P(); check('fear: then the day goes on', p2.filter((x) => /flee|afraid|cower/.test(x.mode)).length <= 1, p2.map((x) => [x.role, x.mode])); void mid;
       } else if (part === 'scene') {
         await E(() => { window.__preview.game._game.sabha = { on: true }; }); await frames(3); check('scene: nobody in a room with other players', (await S()).live === 0); await E(() => { window.__preview.game._game.sabha = null; }); await frames(6); check('scene: and back after it', (await S()).live > 2, (await S()).live);
-      } else { await walk(Number(process.env.CITY_S || 14)); await shot(part + '_2'); await walk(Number(process.env.CITY_S || 14) / 2, ['KeyW', 'ShiftLeft']); await shot(part + '_3'); }
-      const w = await watch(false); await judge(part, w, part === 'night' ? 2 : part === 'gate' ? 3 : 5); report.numbers[part] = { ...w, state: await S() }; console.log('  ' + JSON.stringify((await S()).stat));
+      } else { await walk(Number(process.env.CITY_S || 14)); await shot(part + '_2'); const seen2 = await inView(); check(`${part}: enough in view after a walk`, seen2.length >= Math.max(1, NEED[part] - (part === 'horse' ? 4 : 1)), seen2); await walk(Number(process.env.CITY_S || 14) / 2, ['KeyW', 'ShiftLeft']); await shot(part + '_3'); }
+      check(`${part}: in view when he arrives`, seen1.length >= NEED[part], seen1); const w = await watch(false); await judge(part, w, part === 'night' ? 2 : part === 'gate' ? 3 : 5); report.numbers[part] = { ...w, state: await S() }; console.log('  ' + JSON.stringify((await S()).stat));
     }
   }
   check('no error in the page', !report.errors.filter((e) => !/404|Failed to load/.test(e)).length, report.errors.slice(0, 5));
