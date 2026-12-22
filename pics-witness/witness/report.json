@@ -1,0 +1,288 @@
+{
+  "started": "2026-12-22T11:05:03.629Z",
+  "checks": [
+    {
+      "name": "page loaded with the game, the hero and the witnesses",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "people stand about to see a crime",
+      "ok": true,
+      "detail": [
+        {
+          "name": "Champa",
+          "dist": 7.1,
+          "sitting": false
+        },
+        {
+          "name": "Ganga",
+          "dist": 7.7,
+          "sitting": false
+        },
+        {
+          "name": "Veeru",
+          "dist": 9.4,
+          "sitting": false
+        },
+        {
+          "name": "Bhola",
+          "dist": 9,
+          "sitting": false
+        },
+        {
+          "name": "Gopu",
+          "dist": 11.3,
+          "sitting": false
+        },
+        {
+          "name": "Haridas",
+          "dist": 14,
+          "sitting": true
+        },
+        {
+          "name": "Kamla",
+          "dist": 13.5,
+          "sitting": false
+        }
+      ]
+    },
+    {
+      "name": "no heat at the start",
+      "ok": true,
+      "detail": {
+        "level": 0,
+        "wit": {
+          "counts": {
+            "ran": 0,
+            "told": 0,
+            "conch": 0,
+            "caught": 0,
+            "paid": 0,
+            "scared": 0,
+            "stopped": 0,
+            "unseen": 0
+          },
+          "log": [],
+          "line": null,
+          "said": [],
+          "parley": null,
+          "runners": []
+        }
+      }
+    },
+    {
+      "name": "striking Champa: a witness (Veeru) runs to the watch post, 33.7 m",
+      "ok": true,
+      "detail": {
+        "run": {
+          "id": 1,
+          "name": "Veeru",
+          "kind": "strike_person",
+          "state": "run",
+          "how": null,
+          "actor": "walker",
+          "dist": 6.9,
+          "left": 33.7,
+          "mark": true,
+          "blip": true,
+          "post": true,
+          "mode": "report"
+        },
+        "log": [
+          "strike_person witness"
+        ]
+      }
+    },
+    {
+      "name": "no heat while he runs (the watch does not know yet)",
+      "ok": true,
+      "detail": {
+        "level": 0,
+        "hud": null
+      }
+    },
+    {
+      "name": "he has a mark over his head, a blip on the radar, and the post shows too",
+      "ok": true,
+      "detail": {
+        "id": 1,
+        "name": "Veeru",
+        "kind": "strike_person",
+        "state": "run",
+        "how": null,
+        "actor": "walker",
+        "dist": 6.9,
+        "left": 33.7,
+        "mark": true,
+        "blip": true,
+        "post": true,
+        "mode": "report"
+      }
+    },
+    {
+      "name": "the radar shows while he runs (HUD mode Fade)",
+      "ok": true,
+      "detail": true
+    },
+    {
+      "name": "the Dharma fell for the blow (the deed counts, seen or not)",
+      "ok": true,
+      "detail": {
+        "before": 0,
+        "after": -2
+      }
+    },
+    {
+      "name": "his cry is a short line (\"Guards! Guards!\"), the hint says to catch him",
+      "ok": true,
+      "detail": {
+        "line": "To the watch!",
+        "sub": "Witness: To the watch!",
+        "said": [
+          "Catch him before he gets there"
+        ]
+      }
+    },
+    {
+      "name": "a short toast: \"A witness runs to the guards!\"",
+      "ok": true,
+      "detail": [
+        "Catch him before he gets there",
+        "A witness runs to the guards!"
+      ]
+    },
+    {
+      "name": "the level rises only when he gets there (level 0 until then)",
+      "ok": true,
+      "detail": {
+        "lvlEarly": 0,
+        "level": 1,
+        "log": [
+          "strike_person witness",
+          "strike_person seen",
+          "told",
+          "spawn 41 m unseen"
+        ]
+      }
+    },
+    {
+      "name": "he is done (told), the mark and the blips gone",
+      "ok": true,
+      "detail": {
+        "counts": {
+          "ran": 1,
+          "told": 1,
+          "conch": 0,
+          "caught": 0,
+          "paid": 0,
+          "scared": 0,
+          "stopped": 0,
+          "unseen": 0
+        },
+        "log": [
+          "runs Veeru 37 m",
+          "told strike_person",
+          "end told"
+        ],
+        "line": "Guards! Guards!",
+        "said": [
+          "Catch him before he gets there",
+          "A witness runs to the guards!",
+          "He told the guards!"
+        ],
+        "parley": null,
+        "runners": []
+      }
+    },
+    {
+      "name": "the place is hot (till dawn)",
+      "ok": true,
+      "detail": [
+        {
+          "id": 1,
+          "dist": 1,
+          "r": 45,
+          "day": 1,
+          "hour": 8.11759222222224
+        }
+      ]
+    },
+    {
+      "name": "the watch comes for him",
+      "ok": true,
+      "detail": {
+        "guards": 1
+      }
+    },
+    {
+      "name": "the hot place ends at dawn",
+      "ok": true,
+      "detail": {
+        "hotLeft": 1
+      }
+    },
+    {
+      "name": "caught: Pay him / Scare him off / Let him go (short words)",
+      "ok": true,
+      "detail": {
+        "parley": [
+          "pay",
+          "scare",
+          "let"
+        ],
+        "box": [
+          "1 Pay him 0.3 nishka",
+          "2 Scare him off",
+          "3 Let him go"
+        ]
+      }
+    },
+    {
+      "name": "caught: no heat, the level 0",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "paid 0.3 nishka: he goes home, Dharma -1 (with the blow's -2)",
+      "ok": true,
+      "detail": {
+        "money": 9.7,
+        "dharma": [
+          -2,
+          -5
+        ],
+        "toast": ""
+      }
+    },
+    {
+      "name": "the test ran to its end",
+      "ok": false,
+      "detail": "page.waitForFunction: Timeout 240000ms exceeded.\n    at frames (/home/runner/work/Develop-Game/Develop-Game/preview/test_witness.mjs:38:95)\n    at async file:///home/runner/work/Develop-Game/Develop-Game/preview/test_witness.mjs:132:5"
+    },
+    {
+      "name": "no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "errors": [],
+  "console": [],
+  "shots": [
+    {
+      "file": "out/witness/01_runner.png",
+      "note": "a witness runs for the watch: the \"!\" over his head, his blip and the post on the radar, his cry"
+    },
+    {
+      "file": "out/witness/02_told.png",
+      "note": "he told the guards: one drum, the watch on its way"
+    },
+    {
+      "file": "out/witness/03_caught.png",
+      "note": "caught the witness: pay him, scare him off, let him go"
+    }
+  ],
+  "finished": "2026-12-22T11:20:47.775Z",
+  "passed": 19,
+  "failed": 1
+}
