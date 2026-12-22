@@ -391,7 +391,8 @@ const PILOT = (name) => {
 const PROBE = () => {
   const g = window.__preview.game._game, S = g.sabha, W = S.world, P = S.people, out = [], me = S.state.pos, r = (x) => Math.round(x * 100) / 100; let n = 0;
   const y = (x, z) => W.heightAt(me.clone().set(x, 0, z), false), top = (x, z) => W.heightAt(me.clone().set(x, 0, z), true);
-  const on = (what, o, up = 0.25) => { n++; const a = y(o.x, o.z); if (a === null) { out.push(what + ': no ground'); return; } const t = top(o.x, o.z); if (o.y < a - 0.12) out.push(`${what}: ${r(a - o.y)} m in the earth`); else if (o.y > Math.max(a, t ?? a) + up) out.push(`${what}: ${r(o.y - a)} m in the air`); if (t !== null && t - a > 0.6) out.push(what + ': in a wall'); if (S.h.treeAt(o, -0.1)) out.push(what + ': in a tree'); };
+  const on = (what, o, up = 0.25) => { n++; const a = y(o.x, o.z); if (a === null) { out.push(what + ': no ground'); return; } const t = top(o.x, o.z); if (o.y < a - 0.12) out.push(`${what}: ${r(a - o.y)} m in the earth`); else if (o.y > Math.max(a, t ?? a) + up) out.push(`${what}: ${r(o.y - a)} m in the air`); if (t !== null && t - a > 0.6 && !(t - a > 2.2 && [[1, 0], [0, 1], [-1, 0], [0, -1]].filter(([q, z]) => S.h.wallAhead(o, me.clone().set(q, 0, z), 0.4)).length < 3)) out.push(`${what}: in a wall (${S.world.toWorldKm(o).x.toFixed(4)}, ${S.world.toWorldKm(o).y.toFixed(4)})`);       // (a roof's edge or a gate over his head is no wall: he stands free on two sides)
+    if (S.h.treeAt(o, -0.1)) out.push(what + ': in a tree'); };
   if (!S.h.moves.air) on('he himself', me, 0.4);
   for (const a of P.avatars.values()) if (a.rig && a.y !== null) on(a.name, a.obj.position, 0.6);
   for (const d of P.dasyus.values()) if (d.rig && d.y !== null) on('a bandit (' + d.kind + ')', d.obj.position);
@@ -428,10 +429,13 @@ async function coop(kind) {
     await P.shot(`${kind}_${k}`, k); } };
   // this part must show how a WON work ends, also where three pages share one slow machine and strike late: the store and the carts
   // hold out (how often a work is won is measured with a hundred games of the server's bots: server/sabha/test/sim.mjs)
-  const keep = () => { const o = thing(); if (o && o.hp < o.max * 0.4) o.hp = o.max * 0.4; }; let hold = keep;
+  const keep = () => { const o = thing(); if (o && o.hp < o.max * 0.4) o.hp = o.max * 0.4;
+    // the duel waits for the pictures: the chief does not strike before both pages were looked at (15 s at the most)
+    const D = work() && work().call, ch = D && D.on && work().bandits.get(D.chief); if (ch && !taken.has('duel_seen') && room.now() - D.onT < 15000 * SLOW) ch.readyT = Math.max(ch.readyT, room.now() + 1500); };
+  let hold = keep;
   // look on: what the server says 5 times a second, how it stands on the pages every second or two, till fn is true
   const watch = async (fn, secs, pages = all) => { const end = Date.now() + secs * 1000 * SLOW; let k = 0; while (Date.now() < end) { if (hold) hold(); const v = fn(); if (v) return v; await sleep(200); await moments(); if (k++ % 8 === 0) for (const P of pages) { const s = await P.E(PROBE).catch(() => null); if (!s) continue; looks += s.n; seenMost = Math.max(seenMost, s.bandits); for (const b of s.bad) bads.set(P.name + ' ' + b.replace(/[\d.-]+ m/, 'x m'), P.name + ' ' + b); } } return null; };
-  for (const P of all) await P.E(PILOT, P.name);
+  for (const P of all) await P.E(PILOT, P.name); for (const P of all) await P.E(() => { window.__pilot.card = false; });
   const go = async (P) => { const f = (await P.st()).fixes; check(`${kind}: ${P.name} is offered to go there, and goes`, await P.wait(() => !!document.querySelector('[data-ui="sabha_to_work"]'), null, 30000)); await P.E(() => document.querySelector('[data-ui="sabha_to_work"]').click()); await P.wait((x) => window.__preview.sabha.state().fixes > x, f, 20000); };
   const begin = async () => {
     await A.S('send', [{ t: 'dev', hour: 8 }]);
@@ -491,7 +495,7 @@ async function coop(kind) {
 
   // and once lost: nobody guards it
   const purse = st.map((s) => s.purse); for (const P of all) await mode(P, 'none'); await sleep(1000); await A.E(() => { window.__preview.sabha.state().result = null; window.__preview.game._game.sabha.result = null; });
-  await begin(); for (const P of all) { if ((await P.st()).work) await go(P); } if (kind === 'escort') { await mode(A, 'fight'); await watch(() => !work() || work().wave >= 1, 120); }
+  await begin(); for (const P of all) { if (work() && work().team.has((await P.st()).id)) { await P.wait(() => !!window.__preview.sabha.state().work, null, 30000); await go(P); } } if (kind === 'escort') { await mode(A, 'fight'); await watch(() => !work() || work().wave >= 1, 120); }
   for (const P of all) await mode(P, 'off');
   const lost = await watch(() => !work(), 260);
   const s2 = await A.wait(() => (window.__preview.sabha.state().result || {}).kind === 'work', null, 20000) && await A.st();
