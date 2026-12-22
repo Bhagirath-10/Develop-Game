@@ -330,6 +330,10 @@ export class MissionWorld {
     // who is on this road with him (one who follows him or is escorted comes by himself: keepNear)
     const led = [...new Set([...(k.d.type === 'follow' ? this.entities(k.d.target) : []), ...[...g.npcs.values()].filter((n) => !n.gone && n.lead && n.lead.location === k.id)])];
     const along = [...g.npcs.values()].filter((n) => !n.gone && !led.includes(n) && n.task === 'walk_to' && n.taskArgs && n.taskArgs.location === k.id);
+    // nobody creeps in on a horse or a chariot: they wait outside
+    const mt = k.d.type === 'reach_unseen' && g.c.heroControls && g.c.heroControls.mount;
+    if (mt && mt.driving) mt.leaveChariot(); else if (mt && mt.riding) mt.dismount(true);
+    if (mt) mt.transit = null;
     this.putHero(at, yaw, side);
     [...led, ...along].forEach((n, i) => this.moveThing(n, g.onGround(at.clone().addScaledVector(back, -6 + 1.6 * Math.ceil(i / 2)).addScaledVector(side, (i % 2 ? 1 : -1) * 1.5 * Math.ceil(i / 2)))));
     const l = g.locs.get(k.id); if (l && l.name) g.hud.toast(say(g.hud.lang, 'near_place', { p: g.hud.lang === 'hi' ? l.name.hi || l.name.en : l.name.en }), 3);
