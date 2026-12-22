@@ -137,7 +137,7 @@ async function run(name, opts) {
   check('the blows of the band land on him (prana down) and are written down', t.log.some((l) => l.startsWith('blow ')) || (await S()).hp < 100, t.log.filter((l) => l.startsWith('blow ')).slice(-4));
   await shot('band', 'a band: the leader\'s flag, the sign over the next striker, the archer at range');
   // strike by real input: lock, strike until a blow lands (hit-stop)
-  const stops0 = (await T()).counts.stops || 0;
+  const stops0 = (await T()).counts.stops || 0; await E(() => { window.__preview.hero._h.melee.log.length = 0; });
   if (!touch) await page.keyboard.press('KeyQ');
   let landed = false;
   for (let k = 0; k < 12 && !landed; k++) {
@@ -149,7 +149,7 @@ async function run(name, opts) {
   }
   const after = await T(); const ms = (await S()).melee;
   check(touch ? 'phone: a tap of Strike lands on a foe (or he guards it)' : 'a click strikes a foe (or he guards it)', landed, ms.slice(-6));
-  check('a blow that lands holds the world a moment (hit-stop)', (after.counts.stops || 0) > stops0 || !ms.some((m) => m.startsWith('hit ')), { stops: [stops0, after.counts.stops] });
+  check('a blow that lands holds the world a moment (hit-stop)', (after.counts.stops || 0) > stops0 || !ms.some((m) => m.startsWith('hit ')), { stops: [stops0, after.counts.stops], log: ms.slice(-6) });
 
   // ---------------------------------------------------------------- 3. parry, heavy blocked, arrow on the shield, foe guard, retreat
   step('parry, guard, retreat');
@@ -170,7 +170,7 @@ async function run(name, opts) {
     const a = h.actorFor('mission', foe); const w = h.weapons.def.id === 'fists' ? { dmg: [12, 24], lethal: false } : h.weapons.def;
     foe.tac.state = 'guard'; foe.tac.t = 1; foe.yaw = Math.atan2(h.state.pos.x - p.x, h.state.pos.z - p.z);
     const fh0 = foe.hp; h.melee.hitMission(a, w.dmg[0], { kind: 'light', weapon: 'sword', move: 'cut' }, w); r.guard = { lost: fh0 - foe.hp, log: h.melee.log.slice(-1)[0] };
-    foe.tac.state = 'guard'; foe.tac.t = 1; const fh1 = foe.hp; h.melee.hitMission(a, w.dmg[1], { kind: 'heavy', weapon: 'sword', move: 'chop' }, w); r.guardBreak = { lost: Math.round(fh1 - foe.hp), log: h.melee.log.slice(-2), state: foe.tac.state };
+    foe.tac.state = 'guard'; foe.tac.t = 1; const fh1 = foe.hp; h.melee.hitMission(a, w.dmg[1], { kind: 'heavy', weapon: 'sword', move: 'chop' }, w); r.guardBreak = { lost: Math.round(fh1 - foe.hp), log: h.melee.log.slice(-4), state: foe.tac.state };
     // wounded: he falls back
     const b = g.sys.foes().find((n) => n.tac && n.tac.kind === 'bandit');
     if (b) { b.tac.state = 'circle'; b.hp = Math.round(b.maxHp * 0.4); h.melee.hitMission(h.actorFor('mission', b), 6, { kind: 'light', weapon: 'sword', move: 'cut' }, w); r.retreat = { state: b.tac.state, say: b.tac.say && b.tac.say.text }; }
@@ -241,7 +241,7 @@ async function run(name, opts) {
   // ---------------------------------------------------------------- 6. the setting by the Settings screen (English and Hindi)
   step('settings');
   const pb = await E(() => { const b = document.querySelector('.ui-pausebtn'); if (!b) return null; const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
-  if (pb) { if (touch) await page.touchscreen.tap(pb.x, pb.y); else await page.mouse.click(pb.x, pb.y); } else await page.keyboard.press('Escape');
+  if (pb && touch) await page.touchscreen.tap(pb.x, pb.y); else await page.keyboard.press('Escape');
   await sleep(500);
   await page.waitForFunction(() => window.__preview.ui.mode() === 'pause', null, { timeout: 30000 * SLOW });
   if (touch) await page.tap('[data-ui="settings"]'); else await page.click('[data-ui="settings"]');

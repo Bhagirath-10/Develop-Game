@@ -801,7 +801,7 @@ export class Tactics {
   testSpawn(model, dist = 6, ang = 0, band = 'test_band') {
     const g = this.g, h = this.h; if (!g) return null;
     const yaw = h.state.yaw + ang; const at = h.state.pos.clone().add(V(Math.sin(yaw) * dist, 0, Math.cos(yaw) * dist));
-    const id = g.spawnNpc({ npcId: null, model, localId: band, entityId: `${band}_${model}_${g.nextId}`, location: null });
+    const id = g.spawnNpc({ npcId: null, model, localId: band, entityId: `${band}_${model}_${(this.seq = (this.seq || 0) + 1)}`, location: null });
     const n = g.npcs.get(id); const p = h.freeSpot ? h.freeSpot(at, 3, 0.5) : at; n.pos.copy(p.sub(g.root.position)); g.onGround(n.pos); n.obj.position.copy(n.pos);
     n.task = 'fight_player'; n.hp = 100;
     return id;
