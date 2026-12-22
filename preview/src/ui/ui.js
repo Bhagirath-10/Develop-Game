@@ -31,6 +31,7 @@ import './hudmode_words.js';                                // the words of the 
 import { openTouchEditor, touchEditor } from './touch_editor.js';   // Settings > Touch layout
 import { loadLayout } from './touch_layout.js';
 import { titleContinue, titleKey } from './session_ui.js';   // Continue first on the title (doc 18 OB7)
+import { paperLinks, buildPaper } from './papers.js';         // the privacy policy and the licences (store app)
 import { installSuspend, restoreHeat } from './resume.js';     // the suspend save when the app is put away (doc 18 MO1)
 import { ow } from './opening_words.js';                  // the first minutes: the fight at the gate, the title card
 import { FIGHT, openingCss } from './coldfight.js';
@@ -292,7 +293,7 @@ class Ui {
     } else el('h2', 'p-title', head, esc(this.t(id === 'load' ? 'load_game' : id)));
     const body = el('div', 'p-body', v);
     const res = { el: v, group: 'p' };
-    const sub = { chapters: () => this.buildChapters(body, res), settings: () => this.buildSettings(body, res), credits: () => this.buildCredits(body, res),
+    const sub = { chapters: () => this.buildChapters(body, res), settings: () => this.buildSettings(body, res), credits: () => this.buildCredits(body, res), privacy: () => buildPaper(this, body, id), licences: () => buildPaper(this, body, id),
       load: () => this.buildSaves(body, res, 'load'), save: () => this.buildSaves(body, res, 'save'), journal: () => this.buildJournal(body, res), map: () => this.buildMap(body, res),
       path: () => buildPath(body, this),
       journey: () => this.prof.buildJourney(body, res), players: () => this.prof.buildPlayers(body, res), chronicle: () => this.medals.buildChronicle(body, res), kirti: () => this.kirti.build(body, res),
@@ -525,6 +526,7 @@ class Ui {
     const box = el('div', 'cr-roll', body, `${wheelSvg('cr-wheel')}<h3>RATHAYUGA</h3><div class="cr-sub">Rise of a Maharathi</div>`);
     for (const [h, p] of list) el('div', 'cr-item', box, `<h4>${esc(h)}</h4><p>${esc(p)}</p>`);
     el('div', 'cr-end', box, '॥');
+    paperLinks(this, box);
   }
 
   // ---------------------------------------------------------------- pause
