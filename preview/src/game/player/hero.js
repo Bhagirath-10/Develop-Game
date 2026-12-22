@@ -133,7 +133,14 @@ export class HeroControl {
       if (!att) for (const x of g.sys.foes()) if (x.task === 'fight_player' && x.obj) { const d = g.sceneOf(x.pos).distanceTo(this.state.pos); if (d < bd) { bd = d; att = this.actorFor('mission', x); } }
       const dmg = this.melee.incoming(amount, att, g.sys.hitKind || 'light');
       if (dmg > 0) this.acts.letGo('struck');          // a blow makes him let go of a man he holds (doc 21 C8)
+      // beaten down outside a story mission (a brawl in the street, a robbery): he is knocked down and gets up with a
+      // little prana, as a blow to 0 does through hurt(); the foes stand back meanwhile (tactics.js); in a mission the
+      // mission's own fail (PlayerDied) decides
       if (dmg > 0) { this.origHurt(dmg); this.ui.flash(); }
+      if (dmg > 0 && g.sys.heroHp <= 0 && !g.runner.ctx && !this.downT) {
+        this.downT = true; this.say('hero_down', 2.5); this.melee.flinch = 1.2;
+        setTimeout(() => { this.downT = false; if (g.sys.heroHp <= 0) this.heal(30); }, 1500);
+      }
     };
     // the mission's talk prompt is not shown over a foe (the context there is the fight); none in a cutscene, a choice or
     // a pass / fail screen (the mission cleared it: the talk prompt and the mount prompt are not put back)
