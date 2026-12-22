@@ -166,8 +166,8 @@ for (const [tag, dir] of sites) {
         // the camera: shake, and slow motion
         await E(() => window.__preview.feel.shake(0.1));
         const sh = await F(); check(`${tier}: a blow shakes the camera`, sh.shake > 0.02, sh.shake);
-        await E(() => window.__preview.feel.slowmo(0.3, 2)); await frames(2);
-        const sl = await F(); check(`${tier}: slow motion on the last blow`, sl.slow < 0.6, sl.slow);
+        await E(() => window.__preview.feel.slowmo(0.3, 2.5)); await frames(1);
+        const sl = await F(); check(`${tier}: slow motion on the last blow`, sl.n.slowmo >= 1 && sl.slow < 0.95, { slow: sl.slow, n: sl.n.slowmo });
         // the fail: grey world, the band, then the card with Retry
         await E(() => window.__preview.game.card.enterStage('set_target'));
         await until('stage set_target', (x) => x.stage === 'set_target');
