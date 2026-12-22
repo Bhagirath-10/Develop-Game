@@ -177,7 +177,12 @@ export class HeroControl {
     if (this.satchelOpen) { this.satchelOpen = false; this.ui.showSatchel(false); return true; }
     return false;
   }
-  shift(d) { this.mount.shift(d); this.rides.shift(d); this.carry.shift(d); this.hero.obj.position.add(d); }
+  shift(d) {
+    this.mount.shift(d); this.rides.shift(d); this.carry.shift(d); this.hero.obj.position.add(d);
+    // a vault under way, a seat, a prayer, a hold keep scene points of their own: they come along (he was thrown a km)
+    const a = this.moves.action; if (a) { a.from.add(d); a.to.add(d); }
+    const b = this.acts.busy; if (b) for (const k of ['pos', 'from']) if (b[k] && b[k].isVector3) b[k].add(d);
+  }
   ownsTouch() { return true; }
 
   // ---- the context: what the buttons mean now

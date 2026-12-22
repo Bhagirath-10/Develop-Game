@@ -54,6 +54,16 @@ export function solidAt(world, p, pad) {
   return null;
 }
 
+// the trunk, solid or prop a person at the scene point p stands in (trunks and solids widened by pad, props by
+// propPad: their radius in the list is a horse's): { x, z (scene), r, kind } or null
+export function solidHit(world, p, pad = 0, propPad = -0.45) {
+  const km = world.toWorldKm(p); const e = world.tileAt(km.x, km.y); if (!e) return null;
+  const ox = e.group.position.x, oz = e.group.position.z; const lx = p.x - ox, ly = -(p.z - oz);
+  const g = gridOf(e); const a = g.cells.get(Math.floor(lx / CELL) * 4096 + Math.floor(ly / CELL)); if (!a) return null;
+  for (const s of a) { const r = s.r + (s.kind === 'prop' ? propPad : pad); if (r > 0 && (s.x - lx) ** 2 + (s.y - ly) ** 2 < r * r) return { x: ox + s.x, z: oz - s.y, r, kind: s.kind }; }
+  return null;
+}
+
 const _a = new THREE.Vector3(), _b = new THREE.Vector3();
 // the body of a mount moving `step` metres along fwd from x.pos: blocked by a trunk, a prop or a fence?  (null: free)
 // Each point is only tested where it is going, and a point already touching (a turn on the spot beside a tree) does

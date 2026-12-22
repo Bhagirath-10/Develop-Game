@@ -3,7 +3,7 @@
 import { SolidProbe } from './game/solid_probe.js';
 import { Solid } from './game/solid.js';
 import { declutter } from './ui/label_declutter.js';
-import { crownLimit } from './game/player/mountcollide.js';
+import { crownLimit, solidHit } from './game/player/mountcollide.js';
 import * as THREE from 'three';
 import { setSight, SIGHT } from './render/sightcut.js';
 import { World } from './world.js';
@@ -331,7 +331,7 @@ async function boot() {
   const early = STREAM ? warmer.warm(scene, warmPause) : null;
   if (GAME) {
     progress(0.95, loadW('story'));
-    game = await startGame({ world, scene, camera, renderer, state, manifest, hero, freeSpot, loadCharacter, base: BASE, params: P, canvas, setTime, TIMES, looks,
+    game = await startGame({ world, scene, camera, renderer, state, manifest, hero, freeSpot, floorAt, loadCharacter, base: BASE, params: P, canvas, setTime, TIMES, looks,
       wallAhead, treeAt, labels,      // the hero's own collision (tile colliders, tree trunks), reused for the mission's people
       // the one place that moves a mission person's body (people.js may change how characters are animated)
       animate: (rig, phase, amount, breath) => pose(rig, phase, amount, breath) });
@@ -609,7 +609,16 @@ function floorAt(p, feetY) {
 }
 // is there a wall between the feet and the next step?
 function wallAhead(p, dir, dist) {
-  const km = world.toWorldKm(p); const e = world.tileAt(km.x, km.y); if (!e || !e.collider) return null;
+  const km = world.toWorldKm(p); let e = world.tileAt(km.x, km.y);
+  // within 3 m of the tile's edge the step may end on the next tile: its walls count (the ray's end tells which)
+  if (e && (km.x - e.tile.x < 0.003 || km.y - e.tile.y < 0.003 || e.tile.x + 1 - km.x < 0.003 || e.tile.y + 1 - km.y < 0.003)) {
+    const k2 = world.toWorldKm(_edge.copy(p).addScaledVector(dir, dist + 0.3)); const e2 = world.tileAt(k2.x, k2.y);
+    if (e2 && e2 !== e && e2.collider) { const n = wallOf(e2, p, dir, dist); if (n) return n; }
+  }
+  return e && e.collider ? wallOf(e, p, dir, dist) : null;
+}
+const _edge = new THREE.Vector3();
+function wallOf(e, p, dir, dist) {
   for (const h of [0.75, 1.4]) {
     ray.set(new THREE.Vector3(p.x, p.y + h, p.z), dir); ray.far = dist + 0.3;
     const hit = ray.intersectObject(e.collider, false)[0];
@@ -626,10 +635,21 @@ function recentre() {
 }
 
 // people and tree trunks are solid too (trunk about 0.45 m across at the 0.62 x size scale of the tiles)
-function bumpInto(p) {
-  const g = game && game.bump(p); if (g) return g;
-  for (const n of npcs) { if (n.away) continue; const q = n.obj.position; if ((q.x - p.x) ** 2 + (q.z - p.z) ** 2 < 0.55 ** 2) return n.c.short; }
-  return treeAt(p);
+// from: where he stands now.  With it a step is refused only when it takes him nearer to what he touches: he can
+// always walk away from a person, a trunk or a cart he stands against (he was held fast: every step was refused, a
+// step away too).  A man on the ground does not stop him (he is eased round him: game/solid.js).  And the solid
+// things of the street (carts, stalls, wells, troughs, straw; the list a horse already stopped at) stop him too.
+function bumpInto(p, from) {
+  const g = game && game.bump(p, from); if (g) return g;
+  for (const n of npcs) {
+    if (n.away || (from && (n.down || n.dead))) continue; const q = n.obj.position; const d2 = (q.x - p.x) ** 2 + (q.z - p.z) ** 2;
+    if (d2 < 0.55 ** 2 && !(from && d2 >= (q.x - from.x) ** 2 + (q.z - from.z) ** 2)) return n.c.short;
+  }
+  if (!from || !solid || !solid.on) return treeAt(p);
+  const t = solidHit(world, p, 0, -0.45); if (!t) return treeAt(p);          // (treeAt: off the grid's cells nothing; kept for the school's own solids)
+  // already in its circle (put there, or pushed): the steps that lead out of it are free
+  if ((t.x - p.x) ** 2 + (t.z - p.z) ** 2 >= (t.x - from.x) ** 2 + (t.z - from.z) ** 2) return null;
+  return t.kind;
 }
 // a tree trunk at p (scene position), widened by `pad` metres (a person's radius)
 function treeAt(p, pad = 0) {
@@ -985,6 +1005,8 @@ function placeKm(x, y, z, deg) {
   const p = world.toLocal(x, y);
   const f = z != null ? floorAt(p, z) : null;
   p.y = f ?? world.heightAt(p, false) ?? 0;
+  // a save put back: if someone or something stands there now, the free spot beside it (game/solid.js)
+  if (solid && solid.on && !solid.clearAt(p, { self: state })) p.copy(solid.safeSpot(p, { self: state, maxR: 2 }));
   state.pos.copy(p); state.vy = 0; state.speed = 0;
   if (deg != null) { state.camYaw = state.yaw = Math.PI - THREE.MathUtils.degToRad(deg); state.camPitch = -0.28; }
   camTarget.set(state.pos.x, state.pos.y + 1.55, state.pos.z); cam.vel.set(0, 0, 0); cam.inited = false;

@@ -96,7 +96,12 @@ class Game {
   heroF0() { return this.state.pos.clone().sub(this.root.position); }
   kmToF0(p) { return V((p.x - this.origin0.x) * 1000, 0, -(p.y - this.origin0.y) * 1000); }
   f0ToKm(v) { return { x: this.origin0.x + v.x / 1000, y: this.origin0.y - v.z / 1000 }; }
-  ground(v) { return this.world.heightAt(this.sceneOf(v), false) ?? (this.sys ? STAND_Y : null); }   // off the built tiles: the stand-in ground (systems.js)
+  // (on a plinth or a step up to 0.65 m over the bare ground: its top, as the hero's feet find it; solid.js on)
+  ground(v) {
+    const s = this.sceneOf(v); const g = this.world.heightAt(s, false); if (g === null) return this.sys ? STAND_Y : null;
+    if (!this.solid || !this.solid.on || !this.c.floorAt) return g;
+    const f = this.c.floorAt(s, g); return f !== null && f > g && f - g <= 0.66 ? f : g;
+  }   // off the built tiles: the stand-in ground (systems.js)
   free(v, r = 3, room = 0.8) { return this.c.freeSpot(this.sceneOf(v), r, room).sub(this.root.position); }
   onGround(v) { const h = this.ground(v); if (h !== null) v.y = h; return v; }
 
@@ -674,7 +679,7 @@ class Game {
       // nobody stands inside the hero (a cutscene can leave the two on one spot: the armoury master after ch01's first
       // talk): out of a cutscene, one closer than 0.75 m takes a slow step aside
       const seated = !!(this.sys.vehicle || this.c.heroControls?.mount.riding || this.c.heroControls?.mount.driving);
-      if (!this.cine && !seated && !n.down && !n.gone && !n.ai && !n.vehicle && dHero < 0.75 && !this.sys.isProp(n)) {
+      if (!(this.solid && this.solid.on) && !this.cine && !seated && !n.down && !n.gone && !n.ai && !n.vehicle && dHero < 0.75 && !this.sys.isProp(n)) {      // (solid.js eases them apart, never into a wall)
         const away = flat(n.pos).sub(flat(hero)); if (away.lengthSq() < 1e-4) away.set(Math.sin(n.yaw + Math.PI), 0, Math.cos(n.yaw + Math.PI));
         away.normalize(); n.pos.addScaledVector(away, Math.min(0.75 - dHero, 1.4 * dt)); this.onGround(n.pos); n.speed = Math.max(n.speed, 0.8); n.walkDir = away;
       }
@@ -736,6 +741,8 @@ class Game {
       for (const k of [0, 1, -1]) if (this.c.wallAhead(at.clone().addScaledVector(side, k), dir, step + BODY_R)) return false;
     }
     if (this.c.treeAt && this.c.treeAt(this.sceneOf(next), BODY_R)) return false;
+    // not into the river: water over 0.5 m deep stops him, unless he stands in it already (then any way out is free)
+    if (this.solid && this.solid.on) { const gy = this.world.heightAt(this.sceneOf(next), false); if (gy !== null && gy < 0.65 - 0.5) { const g0 = this.world.heightAt(this.sceneOf(n.pos), false); if (g0 === null || gy < g0) return false; } }
     if (this.tree && flat(next).distanceTo(flat(this.tree.pos)) < 0.35 + BODY_R) return false;
     // people: never closer than two bodies, and never walk further into someone already that close
     const hero = this.heroF0();
@@ -1080,10 +1087,14 @@ class Game {
     if (this.aiming) return S.walk * 0.5;
     return Infinity;
   }
-  bump(p) {
-    const q = p.clone().sub(this.root.position);
-    for (const n of this.npcs.values()) if (!n.gone && (n.pos.x - q.x) ** 2 + (n.pos.z - q.z) ** 2 < 0.55 ** 2) return this.hud.name(n.npcId);
-    if (this.tree && (this.tree.pos.x - q.x) ** 2 + (this.tree.pos.z - q.z) ** 2 < 0.6 ** 2) return 'tree';
+  // from (the hero's own step, main.js bumpInto): only a step nearer to the one he touches is refused, and a man on the ground is not in the way
+  bump(p, from) {
+    const q = p.clone().sub(this.root.position); const f = from ? from.clone().sub(this.root.position) : null;
+    for (const n of this.npcs.values()) {
+      if (n.gone || (f && (n.down || n.dead))) continue; const d2 = (n.pos.x - q.x) ** 2 + (n.pos.z - q.z) ** 2;
+      if (d2 < 0.55 ** 2 && !(f && d2 >= (n.pos.x - f.x) ** 2 + (n.pos.z - f.z) ** 2)) return this.hud.name(n.npcId);
+    }
+    if (this.tree && (this.tree.pos.x - q.x) ** 2 + (this.tree.pos.z - q.z) ** 2 < 0.6 ** 2 && !(f && (this.tree.pos.x - q.x) ** 2 + (this.tree.pos.z - q.z) ** 2 >= (this.tree.pos.x - f.x) ** 2 + (this.tree.pos.z - f.z) ** 2)) return 'tree';
     return null;
   }
   update(dt) {
