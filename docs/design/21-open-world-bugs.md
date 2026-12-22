@@ -6,9 +6,10 @@ Checked on 22 December 2026 against `dev` (3491cc3), the branches ui8/* and ui9/
 
 | status | meaning | count |
 |---|---|---|
-| present | the fault is in our code now; the "where" column shows it | 35 |
-| at risk | the code allows it, in a case we have not seen happen | 27 |
+| present | the fault is in our code now; the "where" column shows it | 22 |
+| at risk | the code allows it, in a case we have not seen happen | 20 |
 | fixed now | was present; fixed on `ui10/research`, with a check | 13 |
+| fixed on ui10/solid | packages P1 and P2 (section 4b); A9 only partly | 20 |
 | safe | the code rules it out, for the reason given | 38 |
 | does not apply | our game has no such system | 2 |
 | all | | 115 |
@@ -453,6 +454,35 @@ Ranked by how often a player will meet it in our game now, then by how much it c
 | `650b9f3` | Thrown stones flew through houses | throw at a wall |
 | `ee334d4` | Review keys worked for players | press ` : he flies through walls at 56 km/h |
 | `ce81ccf` | Left the one he follows too far behind: failed with no warning | any tail or escort with a distance limit |
+
+## 4b · Fixed on `ui10/solid` (packages P1 and P2)
+
+The owner's picture of 22 December (ch02, the two grooms: the hero in a groom, a fallen man through his legs and against the wall, two names on each other, "Talk" on a man to knock down) started this branch. One module keeps bodies apart for every mission and system: `game/solid.js`, with the list of bodies in `game/solid_bodies.js` and the tests' overlap detector in `game/solid_probe.js`. `?solid=0` turns it all off (the game as it was), which is how the "before" numbers are taken.
+
+Checks: `preview/test_solid_rules.mjs` runs the detector and the separation in node on a small world with walls, a trunk and a cart (51 checks, two seconds). `preview/test_solid.mjs` plays the real town in a browser; which of its parts have been run is said in the branch's report.
+
+| id | what was done | where | checked by |
+|---|---|---|---|
+| A1 | Overlapping bodies are eased apart last each frame (hero, mission people, walkers, mounts, animals within 26 m), never through a wall, a trunk or a prop; a body put somewhere (spawn, teleport, cutscene end, get-off) is checked and moved to the nearest free spot; men fighting the hero keep 1.05 m from him and 0.85 m from each other | solid.js step, clearAt, safeSpot | rules: grooms, brawls, placing, crowd; test_solid: grooms, town, brawl, place, missions |
+| A2 | A falling body is turned (and its feet slid) until head to feet is clear of walls, trunks and people, lifted onto the ground, tilted with the slope, and held: it no longer turns to face the hero. People are eased round it | solid.js lie, lieClear, rise | rules: grooms, brawls (also in a 2.4 m lane) |
+| A3 | Only a step that takes him nearer to the person, trunk or prop he touches is refused; a man on the ground does not stop him | main.js bumpInto(p, from); game.js bump(p, from); moves.js stepOne | test_solid: hero |
+| A5 | People stand on a plinth or step up to 0.65 m over the bare ground, as the hero does | game.js ground | detector: "feet under ground" |
+| A6, B1 | Held up for 2 s, a person asks the radar's walk grid for a way round and walks it; straight on only out of sight (over 40 m) or after 18 s; out of sight with no way for 13 s he is set at his goal's free spot | game/detour.js; systems.js step | not yet checked by a test of its own |
+| A8 | The two unchecked side steps are off; the separation's own move tests the wall at three heights and tries along it | game.js updateNpcs; systems.js keepNear; solid.js ease | rules: "a man walked at another by a wall" |
+| A9 | Partly: he catches up on a free spot behind the hero; it is still a jump | systems.js keepNear | – |
+| A11, M5 | The free-spot finder also asks for walls at three heights, trunks, props and people; a save put back uses it | main.js freeSpot, placeKm | rules: placing; test_solid: hero (300 asks) |
+| A12 | Every frame the hero is eased out of any wall nearer than his shoulder (rays at three heights, eight ways round) | solid.js unpress | rules: "walking along a wall, leaning into it" |
+| A13 | A long step is cut into pieces of 0.3 m, each tested | moves.js stepMove | test_solid: hero |
+| A14 | No vault when its landing is in a wall, a trunk, a prop or a person | moves.js landClear | – |
+| A15 | Carts, stalls, wells, troughs and straw heaps stop the hero (the list horses used); people are kept out of trunks and the big props | main.js bumpInto; mountcollide.js solidHit; solid.js trunkAt | test_solid: hero |
+| A16 | Within 3 m of a tile's edge the next tile's walls count | main.js wallAhead | – |
+| B4 | Water over 0.5 m deep stops a walking person | game.js stepClear | – |
+| B5 | A fighting foe comes from up to 160 m | systems.js npcTask | – |
+| I4 | The origin's shift moves a vault's ends and a seat's spot | hero.js shift | – |
+| K2 | A floor at the water's height or over it under his feet: he stands, he does not swim | moves.js depthUnder | – |
+| N3 | No name over a fallen man; two people of one name within 25 m are numbered ("Ashvapala 1", "Ashvapala 2"); a name that would lie on another is lifted over it or hidden; no "Talk" on a man who lies there, fights or flees | game.js updateTags, nearestTalkable; ui/label_declutter.js | rules: names; test_solid: grooms, labels |
+
+Deliberate contact that stays (solid_bodies.js `EXEMPT`): the hero on his horse or chariot, a chariot's passengers, a townsman on his own horse or cart, the swing into the saddle, the hold of a takedown, a chariot and its team, a person sitting on a seat, a keeper in his stall.
 
 ## 5 · Searched, but no source found
 
