@@ -62,11 +62,11 @@ None found.
 | ch04_the_buyers_of_lac | story | passed | to_vidura | v0 passed (outcome clean) in 92 s, 7 stages — other plays: v1 passed |
 | ch04_the_cart_for_baka | story | passed | home | v0 passed (outcome secret_kept) in 152 s, 8 stages — other plays: v1 passed; v2 passed |
 | ch04_words_in_a_strange_tongue | story | passed | join_train | v0 passed (outcome suspicious) in 155 s, 6 stages |
-| ch05_a_stall_in_the_market | story | passed | market | v0 passed (outcome plain) in 68 s, 3 stages — other plays: v1 passed |
-| ch05_fodder_at_kampilya | story | passed | answer | v0 passed (outcome plain) in 69 s, 4 stages — other plays: v1 passed; v2 passed |
-| ch05_karna_at_the_bow | story | passed | night_fire | v0 passed (outcome true_song) in 292 s, 8 stages — other plays: v1 passed; v2 passed |
-| ch05_the_bow_contest | story | passed | aftermath | v0 passed (outcome with_the_kings) in 308 s, 9 stages — other plays: v1 passed |
-| ch05_the_kings_camp | story | passed | the_herald | v0 passed (outcome shared_well) in 171 s, 7 stages — other plays: v1 passed |
+| ch05_a_stall_in_the_market | story | passed | cutpurse | v0 passed (outcome plain) in 70 s, 4 stages — other plays: v1 passed |
+| ch05_fodder_at_kampilya | story | passed | answer | v0 passed (outcome plain) in 72 s, 5 stages — other plays: v1 passed; v2 passed |
+| ch05_karna_at_the_bow | story | passed | night_fire | v0 passed (outcome true_song) in 332 s, 9 stages — other plays: v1 passed; v2 passed |
+| ch05_the_bow_contest | story | passed | aftermath | v0 passed (outcome with_the_kings) in 315 s, 10 stages — other plays: v1 passed |
+| ch05_the_kings_camp | story | passed | the_herald | v0 passed (outcome shared_well) in 176 s, 8 stages — other plays: v1 passed |
 | ch05_the_potters_guests | story | passed | report | v0 passed (outcome kept_the_door) in 149 s, 8 stages — other plays: v1 passed |
 | ch05_word_of_the_bride | story | passed | the_hall | v0 passed (outcome secret_kept) in 196 s, 8 stages — other plays: v1 passed |
 | ch06_a_bride_comes_to_hastinapura | story | passed | rooms | v0 passed (outcome plain) in 46 s, 3 stages — other plays: v1 passed; v2 passed |
@@ -285,7 +285,7 @@ Look at them when a mission behaves differently in the game.
 - **ch04_escort_to_varanavata**: escort escort: 'obj_pandava_carts' has no walk_to task; robot led it to loc_hindon_ford (assumed it follows the player); escort through_crowd: 'obj_pandava_carts' has no walk_to task; robot led it to loc_lac_house (assumed it follows the player)
 - **ch04_the_cart_for_baka**: escort to_forest: 'obj_baka_cart' has no walk_to task; robot led it to loc_baka_lair (assumed it follows the player)
 - **ch04_words_in_a_strange_tongue**: follow follow_cart: 'obj_kunti_cart' has no walk_to task; robot led it to loc_great_banyan_kuru (assumed it follows the player)
-- **ch05_the_bow_contest**: defeat break_line: count 4 is more than the 1 spawned 'obj_panchala_guards'; robot assumed the world sends more of them; escort lead_out: 'npc_a_priest' has no walk_to task; robot led it to loc_field_east_gate (assumed it follows the player)
+- **ch05_the_bow_contest**: defeat break_line: count 4 is more than the 1 spawned 'obj_panchala_guards'; robot assumed the world sends more of them; escort save_boy: 'lost_boy' has no walk_to task; robot led it to loc_field_east_gate (assumed it follows the player); escort lead_out: 'npc_a_priest' has no walk_to task; robot led it to loc_field_east_gate (assumed it follows the player)
 - **ch05_the_kings_camp**: escort escort: 'obj_gift_cart_1' has no walk_to task; robot led it to loc_kings_camp_kampilya (assumed it follows the player)
 - **ch06_colts_for_the_race**: escort lead_colts: 'npc_s_ashvapala' has no walk_to task; robot led it to loc_arena_road_start (assumed it follows the player)
 - **ch06_measuring_the_city**: escort escort_column: 'obj_settler_carts' has no walk_to task; robot led it to loc_hindon_ford (assumed it follows the player); defeat drive_off_robbers: count 5 is more than the 1 spawned 'obj_ford_bandits'; robot assumed the world sends more of them
