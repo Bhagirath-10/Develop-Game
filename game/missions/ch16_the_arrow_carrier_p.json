@@ -125,7 +125,10 @@
             "hi": "जुड़वाँ भाइयों की टुकड़ी के पीछे बाण-गाड़ियों तक जाओ।"
           },
           "location": "loc_field_arrow_carts_p",
-          "radius_m": 15
+          "radius_m": 15,
+          "params": {
+            "cut_to_m": 183
+          }
         },
         {
           "id": "hear",
@@ -201,7 +204,8 @@
           "params": {
             "deliver_to": "nakula",
             "reload_at": "loc_field_arrow_carts_p",
-            "shield_up_bonus": true
+            "shield_up_bonus": true,
+            "cut_to_m": 183
           }
         },
         {
@@ -215,7 +219,10 @@
           "target": "npc_s_padati",
           "location": "loc_field_middle",
           "radius_m": 25,
-          "optional": true
+          "optional": true,
+          "params": {
+            "cut_to_m": 183
+          }
         }
       ],
       "next": "spare"
@@ -270,7 +277,8 @@
           "location": "loc_field_arrow_carts_p",
           "radius_m": 15,
           "params": {
-            "walk_only": true
+            "walk_only": true,
+            "cut_to_m": 183
           }
         }
       ],
@@ -312,7 +320,10 @@
             "hi": "जल्दी उसके पास पहुँचो!"
           },
           "location": "loc_kurukshetra_middle",
-          "radius_m": 4
+          "radius_m": 4,
+          "params": {
+            "cut_to_m": 78
+          }
         }
       ],
       "fail": [
@@ -349,7 +360,8 @@
           "radius_m": 15,
           "count": 1,
           "params": {
-            "carry": true
+            "carry": true,
+            "cut_to_m": 129
           }
         }
       ],
@@ -412,7 +424,8 @@
           "location": "loc_pandava_camp",
           "radius_m": 25,
           "params": {
-            "by_chariot": false
+            "by_chariot": false,
+            "cut_to_m": 183
           }
         },
         {

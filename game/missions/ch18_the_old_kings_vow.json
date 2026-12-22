@@ -132,7 +132,10 @@
             "hi": "नदी की सीढ़ियों पर जाओ।"
           },
           "location": "loc_hastina_steps",
-          "radius_m": 10
+          "radius_m": 10,
+          "params": {
+            "cut_to_m": 183
+          }
         },
         {
           "id": "cut_kusha",
@@ -157,7 +160,10 @@
           },
           "target": "obj_kusha",
           "location": "loc_raja_nivesana",
-          "radius_m": 5
+          "radius_m": 5,
+          "params": {
+            "cut_to_m": 183
+          }
         }
       ],
       "on_exit": [
@@ -560,5 +566,6 @@
       "en": "Be gentle with the queen.",
       "hi": "रानी के साथ कोमल रहो।"
     }
-  }
+  },
+  "est_minutes": 5
 }

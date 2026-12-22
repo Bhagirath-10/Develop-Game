@@ -224,7 +224,8 @@
           "radius_m": 30,
           "params": {
             "convoy": 8,
-            "max_spread_m": 120
+            "max_spread_m": 120,
+            "cut_to_m": 30
           }
         },
         {
@@ -470,7 +471,10 @@
             "hi": "खाली कौरव शिविर में दुर्योधन के अभ्यास-आँगन जाओ।"
           },
           "location": "loc_duryodhana_practice_yard",
-          "radius_m": 12
+          "radius_m": 12,
+          "params": {
+            "cut_to_m": 78
+          }
         },
         {
           "id": "haul",
@@ -485,7 +489,8 @@
           "params": {
             "vehicle": "ox_cart",
             "heavy": true,
-            "time_limit_s": 300
+            "time_limit_s": 300,
+            "cut_to_m": 265
           }
         }
       ],

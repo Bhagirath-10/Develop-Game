@@ -148,7 +148,10 @@
             "hi": "धँसा पहिया।"
           },
           "location": "loc_karna_fall",
-          "radius_m": 10
+          "radius_m": 10,
+          "params": {
+            "cut_to_m": 183
+          }
         }
       ],
       "on_exit": [
@@ -297,7 +300,8 @@
           "radius_m": 15,
           "params": {
             "vehicle": "cart",
-            "slow": true
+            "slow": true,
+            "cut_to_m": 370
           }
         },
         {
@@ -449,7 +453,8 @@
           "radius_m": 20,
           "params": {
             "vehicle": "cart",
-            "gentle_driving": true
+            "gentle_driving": true,
+            "cut_to_m": 265
           }
         }
       ],

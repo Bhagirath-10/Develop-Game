@@ -135,7 +135,8 @@
           "location": "loc_chakravyuha_mouth",
           "radius_m": 25,
           "params": {
-            "lead_unit": "patti"
+            "lead_unit": "patti",
+            "cut_to_m": 183
           }
         },
         {
@@ -490,7 +491,10 @@
             "hi": "सूर्यास्त। पांडव वाहक सफेद वस्त्र के नीचे बालक को लेने आते हैं। उनके पास जाओ।"
           },
           "location": "loc_chakravyuha_inner",
-          "radius_m": 10
+          "radius_m": 10,
+          "params": {
+            "cut_to_m": 78
+          }
         },
         {
           "id": "jeer",
@@ -516,7 +520,8 @@
           "location": "loc_field_middle",
           "radius_m": 20,
           "params": {
-            "walk_only": true
+            "walk_only": true,
+            "cut_to_m": 30
           }
         }
       ],
@@ -552,7 +557,10 @@
             "hi": "कौरव शिविर लौटो।"
           },
           "location": "loc_kaurava_camp",
-          "radius_m": 20
+          "radius_m": 20,
+          "params": {
+            "cut_to_m": 183
+          }
         },
         {
           "id": "news",

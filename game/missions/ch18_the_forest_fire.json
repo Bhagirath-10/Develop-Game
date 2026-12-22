@@ -164,7 +164,8 @@
             "chain": [
               "npc_gandhari",
               "npc_kunti"
-            ]
+            ],
+            "cut_to_m": 183
           }
         },
         {
@@ -262,7 +263,10 @@
           "target": "obj_forest_food",
           "count": 8,
           "location": "loc_gangadvara_forest",
-          "radius_m": 200
+          "radius_m": 200,
+          "params": {
+            "cut_to_m": 78
+          }
         },
         {
           "id": "fire",
@@ -314,7 +318,8 @@
           "params": {
             "min_distance_m": 15,
             "max_distance_m": 80,
-            "silent": true
+            "silent": true,
+            "cut_to_m": 59
           }
         },
         {
@@ -397,7 +402,8 @@
           "location": "loc_elders_hermitage",
           "radius_m": 10,
           "params": {
-            "on_foot": true
+            "on_foot": true,
+            "cut_to_m": 183
           }
         },
         {
@@ -466,7 +472,8 @@
           "radius_m": 20,
           "params": {
             "fire_spread": true,
-            "smoke_breath": true
+            "smoke_breath": true,
+            "cut_to_m": 183
           }
         },
         {
@@ -480,7 +487,10 @@
           "target": "npc_cow",
           "location": "loc_gangadvara_ghat",
           "radius_m": 30,
-          "optional": true
+          "optional": true,
+          "params": {
+            "cut_to_m": 183
+          }
         },
         {
           "id": "river",
@@ -589,7 +599,8 @@
           "location": "loc_raja_nivesana",
           "radius_m": 15,
           "params": {
-            "time_skip": true
+            "time_skip": true,
+            "cut_to_m": 183
           }
         },
         {
@@ -1111,5 +1122,6 @@
       "en": "Follow far, and quiet.",
       "hi": "दूर से, चुपचाप पीछे चलो।"
     }
-  }
+  },
+  "est_minutes": 10
 }

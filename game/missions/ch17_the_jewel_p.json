@@ -207,7 +207,10 @@
             "hi": "पंक्तियों से घोड़ा लो और भीम के पीछे चलो।"
           },
           "location": "loc_pandava_horse_lines",
-          "radius_m": 15
+          "radius_m": 15,
+          "params": {
+            "cut_to_m": 78
+          }
         },
         {
           "id": "track",
@@ -264,7 +267,8 @@
           "location": "loc_ganga_hermitage_ford",
           "params": {
             "on_horse": true,
-            "max_distance_m": 300
+            "max_distance_m": 300,
+            "cut_to_m": 265
           }
         }
       ],
@@ -410,7 +414,8 @@
           "location": "loc_vyasa_ganga_hermitage",
           "radius_m": 40,
           "params": {
-            "on_horse": true
+            "on_horse": true,
+            "cut_to_m": 370
           }
         },
         {
@@ -466,7 +471,8 @@
           "location": "loc_ganga_hermitage_ford",
           "radius_m": 25,
           "params": {
-            "counter": "saved"
+            "counter": "saved",
+            "cut_to_m": 183
           }
         },
         {
@@ -526,7 +532,8 @@
           "location": "loc_oghavati_bank",
           "radius_m": 20,
           "params": {
-            "on_horse": true
+            "on_horse": true,
+            "cut_to_m": 265
           }
         },
         {

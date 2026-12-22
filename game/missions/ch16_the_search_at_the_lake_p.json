@@ -262,7 +262,10 @@
             "hi": "उत्तर में झीलों के पास शिकारियों की झोपड़ियों तक जाओ।"
           },
           "location": "loc_hunters_hut",
-          "radius_m": 15
+          "radius_m": 15,
+          "params": {
+            "cut_to_m": 78
+          }
         },
         {
           "id": "ask",
@@ -437,7 +440,8 @@
           "location": "loc_samantapanchaka",
           "radius_m": 30,
           "params": {
-            "walk_only": true
+            "walk_only": true,
+            "cut_to_m": 183
           }
         },
         {
@@ -516,7 +520,10 @@
             "hi": "सांझ को शिविर की ओर लौटो।"
           },
           "location": "loc_pandava_camp",
-          "radius_m": 30
+          "radius_m": 30,
+          "params": {
+            "cut_to_m": 78
+          }
         }
       ],
       "next": "dusk"

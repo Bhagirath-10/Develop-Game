@@ -135,7 +135,10 @@
             "hi": "कर्ण के पीछे कमल के पिछले भाग में उनकी चौकी तक चलो।"
           },
           "location": "loc_jayadratha_rear",
-          "radius_m": 30
+          "radius_m": 30,
+          "params": {
+            "cut_to_m": 370
+          }
         },
         {
           "id": "the_plan",
@@ -189,7 +192,10 @@
             "hi": "कमल के किनारे निगरानी-गाड़ी तक चलो।"
           },
           "location": "loc_field_middle",
-          "radius_m": 20
+          "radius_m": 20,
+          "params": {
+            "cut_to_m": 78
+          }
         }
       ],
       "next": "the_gap"
@@ -218,7 +224,10 @@
             "hi": "सात्यकि कमल में घुसा। रथ से दरार रोको!"
           },
           "location": "loc_jayadratha_rear",
-          "radius_m": 20
+          "radius_m": 20,
+          "params": {
+            "cut_to_m": 265
+          }
         }
       ],
       "fail": [

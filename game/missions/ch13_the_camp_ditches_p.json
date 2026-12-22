@@ -242,7 +242,10 @@
           "target": "obj_earth_baskets",
           "count": 10,
           "location": "loc_pandava_camp_ditch",
-          "radius_m": 6
+          "radius_m": 6,
+          "params": {
+            "cut_to_m": 78
+          }
         },
         {
           "id": "stakes",
@@ -377,7 +380,10 @@
             "hi": "हिरण्वती तक जाओ: दो पत्तियाँ जल-स्थान को लेकर झगड़ रही हैं।"
           },
           "location": "loc_hiranvati",
-          "radius_m": 15
+          "radius_m": 15,
+          "params": {
+            "cut_to_m": 78
+          }
         },
         {
           "id": "settle",
@@ -490,7 +496,8 @@
           "location": "loc_pandava_camp_ditch",
           "radius_m": 10,
           "params": {
-            "walk_only": true
+            "walk_only": true,
+            "cut_to_m": 183
           }
         },
         {
@@ -662,7 +669,8 @@
           "location": "loc_pandava_camp",
           "radius_m": 25,
           "params": {
-            "lead_unit": "patti"
+            "lead_unit": "patti",
+            "cut_to_m": 183
           }
         },
         {

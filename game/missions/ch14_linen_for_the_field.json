@@ -144,7 +144,10 @@
             "hi": "बाज़ार की गली के बुनकरों के पास जाओ।"
           },
           "location": "loc_market_lane",
-          "radius_m": 8
+          "radius_m": 8,
+          "params": {
+            "cut_to_m": 183
+          }
         },
         {
           "id": "meet_weaver",
@@ -417,7 +420,10 @@
             "hi": "महल के द्वार पर पट्टियों को गाड़ियों पर चढ़वाओ।"
           },
           "location": "loc_hastinapura_palace_gate",
-          "radius_m": 10
+          "radius_m": 10,
+          "params": {
+            "cut_to_m": 129
+          }
         },
         {
           "id": "watch_carts",
@@ -771,5 +777,6 @@
       "en": "Do the strips first, fast.",
       "hi": "पहले पट्टियाँ, जल्दी।"
     }
-  }
+  },
+  "est_minutes": 8
 }

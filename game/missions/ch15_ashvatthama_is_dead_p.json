@@ -324,7 +324,10 @@
             "hi": "जल्दी उसके पास पहुँचो!"
           },
           "location": "loc_chakravyuha_mouth",
-          "radius_m": 4
+          "radius_m": 4,
+          "params": {
+            "cut_to_m": 78
+          }
         }
       ],
       "fail": [
@@ -361,7 +364,8 @@
           "radius_m": 15,
           "count": 1,
           "params": {
-            "carry": true
+            "carry": true,
+            "cut_to_m": 129
           }
         }
       ],
@@ -593,7 +597,10 @@
             "hi": "सांझ को हिरण्वती के किनारे पांचाल चिता तक जाओ।"
           },
           "location": "loc_hiranvati",
-          "radius_m": 20
+          "radius_m": 20,
+          "params": {
+            "cut_to_m": 183
+          }
         },
         {
           "id": "words",
@@ -1256,5 +1263,6 @@
       "en": "Drop every weapon at once.",
       "hi": "सारे शस्त्र तुरंत गिराओ।"
     }
-  }
+  },
+  "est_minutes": 8
 }

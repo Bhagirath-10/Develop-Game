@@ -247,7 +247,8 @@
           "radius_m": 8,
           "params": {
             "seen_flag": "ch15.wv_seen",
-            "wait_for": "watch_change"
+            "wait_for": "watch_change",
+            "cut_to_m": 129
           }
         }
       ],

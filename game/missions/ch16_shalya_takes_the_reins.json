@@ -204,7 +204,8 @@
               20,
               70
             ],
-            "by_chariot": true
+            "by_chariot": true,
+            "cut_to_m": 160
           }
         },
         {
@@ -494,7 +495,8 @@
           "radius_m": 15,
           "params": {
             "walk_pace": true,
-            "cargo": "vrishasena_body"
+            "cargo": "vrishasena_body",
+            "cut_to_m": 370
           }
         }
       ],
@@ -529,7 +531,10 @@
             "hi": "मोर्चे पर कर्ण के पास वापस चलो।"
           },
           "location": "loc_field_middle",
-          "radius_m": 25
+          "radius_m": 25,
+          "params": {
+            "cut_to_m": 370
+          }
         },
         {
           "id": "words",

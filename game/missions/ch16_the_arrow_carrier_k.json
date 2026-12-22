@@ -132,7 +132,10 @@
             "hi": "कर्ण की टुकड़ी के पीछे बाण-गाड़ियों तक जाओ।"
           },
           "location": "loc_field_arrow_carts_k",
-          "radius_m": 15
+          "radius_m": 15,
+          "params": {
+            "cut_to_m": 183
+          }
         },
         {
           "id": "hear",
@@ -208,7 +211,8 @@
           "params": {
             "deliver_to": "bhanu",
             "moving_target": true,
-            "reload_at": "loc_field_arrow_carts_k"
+            "reload_at": "loc_field_arrow_carts_k",
+            "cut_to_m": 183
           }
         },
         {
@@ -324,7 +328,10 @@
           },
           "target": "item_arrow_bundles_6",
           "location": "loc_field_middle",
-          "radius_m": 6
+          "radius_m": 6,
+          "params": {
+            "cut_to_m": 183
+          }
         },
         {
           "id": "see",
@@ -393,7 +400,10 @@
           },
           "target": "npc_karna",
           "location": "loc_karna_tent",
-          "radius_m": 5
+          "radius_m": 5,
+          "params": {
+            "cut_to_m": 183
+          }
         },
         {
           "id": "say",

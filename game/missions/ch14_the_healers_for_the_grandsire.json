@@ -226,7 +226,10 @@
             "hi": "महल के वैद्यों के साथ कौरव पंक्ति के पीछे वैद्यों के तंबुओं तक चलो।"
           },
           "location": "loc_kaurava_healers",
-          "radius_m": 12
+          "radius_m": 12,
+          "params": {
+            "cut_to_m": 78
+          }
         },
         {
           "id": "find_surgeon",
@@ -376,7 +379,10 @@
           },
           "target": "npc_x_arrow_surgeon",
           "location": "loc_bed_of_arrows",
-          "radius_m": 12
+          "radius_m": 12,
+          "params": {
+            "cut_to_m": 183
+          }
         },
         {
           "id": "refused",
@@ -466,7 +472,10 @@
             "hi": "वैद्यों के तंबुओं पर लौटो।"
           },
           "location": "loc_kaurava_healers",
-          "radius_m": 12
+          "radius_m": 12,
+          "params": {
+            "cut_to_m": 78
+          }
         },
         {
           "id": "give_salves",
@@ -952,5 +961,6 @@
       "en": "Push, do not strike.",
       "hi": "धकेलो, वार मत करो।"
     }
-  }
+  },
+  "est_minutes": 8
 }

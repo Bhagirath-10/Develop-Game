@@ -143,7 +143,8 @@
           "radius_m": 20,
           "params": {
             "mount": "obj_riding_horse",
-            "ride_ahead_m": 60
+            "ride_ahead_m": 60,
+            "cut_to_m": 160
           }
         },
         {
@@ -287,7 +288,8 @@
           "location": "loc_kings_chamber",
           "radius_m": 8,
           "params": {
-            "fast_travel_after_km": 3
+            "fast_travel_after_km": 3,
+            "cut_to_m": 183
           }
         }
       ],
@@ -851,5 +853,6 @@
       "en": "Stay with the envoy.",
       "hi": "दूत के साथ रहो।"
     }
-  }
+  },
+  "est_minutes": 7
 }

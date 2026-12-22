@@ -141,7 +141,8 @@
           "location": "loc_field_pandava_front",
           "radius_m": 25,
           "params": {
-            "lead_unit": "patti"
+            "lead_unit": "patti",
+            "cut_to_m": 183
           }
         },
         {
@@ -483,7 +484,8 @@
           "location": "loc_pandava_healers",
           "radius_m": 15,
           "params": {
-            "carry": 2
+            "carry": 2,
+            "cut_to_m": 183
           }
         }
       ],
@@ -513,7 +515,10 @@
           },
           "target": "npc_o_suketu",
           "location": "loc_pandava_camp",
-          "radius_m": 5
+          "radius_m": 5,
+          "params": {
+            "cut_to_m": 129
+          }
         },
         {
           "id": "names",
@@ -1174,5 +1179,6 @@
       "en": "Stay near your patti.",
       "hi": "अपनी पत्ति के पास रहो।"
     }
-  }
+  },
+  "est_minutes": 10
 }

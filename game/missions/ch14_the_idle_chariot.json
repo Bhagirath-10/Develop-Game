@@ -153,7 +153,10 @@
           },
           "target": "obj_chariot",
           "location": "loc_kurukshetra_middle",
-          "radius_m": 15
+          "radius_m": 15,
+          "params": {
+            "cut_to_m": 370
+          }
         }
       ],
       "next": "the_field"
@@ -342,7 +345,10 @@
           },
           "target": "obj_chariot",
           "location": "loc_kaurava_camp",
-          "radius_m": 15
+          "radius_m": 15,
+          "params": {
+            "cut_to_m": 370
+          }
         },
         {
           "id": "council",
@@ -856,5 +862,6 @@
       "en": "Strike only the looters.",
       "hi": "केवल लुटेरों पर वार करो।"
     }
-  }
+  },
+  "est_minutes": 8
 }

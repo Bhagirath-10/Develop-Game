@@ -191,7 +191,10 @@
             "hi": "विदुर के साथ महल के फाटक तक जाओ।"
           },
           "location": "loc_hastinapura_palace_gate",
-          "radius_m": 8
+          "radius_m": 8,
+          "params": {
+            "cut_to_m": 30
+          }
         },
         {
           "id": "lead",
@@ -206,7 +209,8 @@
           "radius_m": 6,
           "params": {
             "walk_only": true,
-            "lamp": true
+            "lamp": true,
+            "cut_to_m": 30
           }
         }
       ],
@@ -366,7 +370,8 @@
           "time_limit_s": 90,
           "params": {
             "on_foot": true,
-            "route": "loc_servants_stair"
+            "route": "loc_servants_stair",
+            "cut_to_m": 260
           }
         },
         {
@@ -419,7 +424,8 @@
           "radius_m": 12,
           "params": {
             "torch_bearer": true,
-            "player_ahead": true
+            "player_ahead": true,
+            "cut_to_m": 183
           }
         },
         {
@@ -476,7 +482,10 @@
             "hi": "विदुर के घर जाओ।"
           },
           "location": "loc_vidura_house",
-          "radius_m": 6
+          "radius_m": 6,
+          "params": {
+            "cut_to_m": 183
+          }
         },
         {
           "id": "tell",

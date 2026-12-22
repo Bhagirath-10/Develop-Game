@@ -148,7 +148,8 @@
             "horse_stamina": true,
             "road": [
               "road_west_anarta"
-            ]
+            ],
+            "cut_to_m": 265
           }
         },
         {
@@ -347,7 +348,8 @@
               "ch13.dw_cut_traces": 0.85
             },
             "no_ramming": true,
-            "lose_flag": "ch13.dw_race_lost"
+            "lose_flag": "ch13.dw_race_lost",
+            "cut_to_m": 402
           }
         }
       ],
@@ -403,7 +405,10 @@
           },
           "target": "obj_chariot",
           "location": "loc_krishna_house_dwaraka",
-          "radius_m": 10
+          "radius_m": 10,
+          "params": {
+            "cut_to_m": 370
+          }
         },
         {
           "id": "watch_bed",
@@ -542,7 +547,8 @@
           "radius_m": 12,
           "params": {
             "passenger": "duryodhana",
-            "fast_travel_after_km": 2
+            "fast_travel_after_km": 2,
+            "cut_to_m": 265
           }
         },
         {

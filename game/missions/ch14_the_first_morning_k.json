@@ -188,7 +188,8 @@
           "radius_m": 8,
           "params": {
             "lead_unit": "patti",
-            "formation": "unknown_k_day1"
+            "formation": "unknown_k_day1",
+            "cut_to_m": 183
           }
         },
         {
@@ -561,7 +562,10 @@
             "hi": "जल्दी ध्वज तक पहुँचो!"
           },
           "location": "loc_field_kaurava_front",
-          "radius_m": 4
+          "radius_m": 4,
+          "params": {
+            "cut_to_m": 78
+          }
         },
         {
           "id": "banner_guard",
@@ -610,7 +614,8 @@
           "radius_m": 15,
           "count": 1,
           "params": {
-            "carry": true
+            "carry": true,
+            "cut_to_m": 129
           }
         }
       ],
@@ -752,7 +757,10 @@
           "target": "obj_wounded",
           "count": 3,
           "location": "loc_kaurava_camp",
-          "radius_m": 20
+          "radius_m": 20,
+          "params": {
+            "cut_to_m": 183
+          }
         },
         {
           "id": "roll_call",

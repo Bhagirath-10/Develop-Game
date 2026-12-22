@@ -127,7 +127,8 @@
           "radius_m": 30,
           "params": {
             "convoy_follow": "escort",
-            "time_skips": 3
+            "time_skips": 3,
+            "cut_to_m": 265
           }
         }
       ],
@@ -149,7 +150,8 @@
           "radius_m": 40,
           "params": {
             "water_depth": "axle",
-            "wheel_damage": true
+            "wheel_damage": true,
+            "cut_to_m": 370
           }
         }
       ],

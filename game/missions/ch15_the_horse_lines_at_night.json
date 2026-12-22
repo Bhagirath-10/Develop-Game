@@ -140,7 +140,10 @@
           },
           "target": "npc_s_ashvapala",
           "location": "loc_hiranvati",
-          "radius_m": 10
+          "radius_m": 10,
+          "params": {
+            "cut_to_m": 30
+          }
         },
         {
           "id": "wash",
@@ -265,7 +268,10 @@
           },
           "target": "npc_x_horse_vaidya",
           "location": "loc_kaurava_camp",
-          "radius_m": 3
+          "radius_m": 3,
+          "params": {
+            "cut_to_m": 183
+          }
         },
         {
           "id": "take_salve",
@@ -297,7 +303,10 @@
           },
           "target": "obj_salve",
           "location": "loc_karna_tent",
-          "radius_m": 5
+          "radius_m": 5,
+          "params": {
+            "cut_to_m": 183
+          }
         },
         {
           "id": "the_stray",
@@ -632,5 +641,6 @@
       "en": "Calm the horses, do not strike.",
       "hi": "घोड़ों को शांत करो, वार मत करो।"
     }
-  }
+  },
+  "est_minutes": 7
 }

@@ -145,7 +145,8 @@
               80
             ],
             "by_chariot": true,
-            "torches_lit_counter": "torches_out"
+            "torches_lit_counter": "torches_out",
+            "cut_to_m": 160
           }
         },
         {
@@ -214,7 +215,10 @@
             "hi": "जल्दी उसके पास पहुँचो!"
           },
           "location": "loc_kurukshetra_middle",
-          "radius_m": 4
+          "radius_m": 4,
+          "params": {
+            "cut_to_m": 78
+          }
         }
       ],
       "fail": [
@@ -251,7 +255,8 @@
           "radius_m": 15,
           "count": 1,
           "params": {
-            "carry": true
+            "carry": true,
+            "cut_to_m": 129
           }
         }
       ],
@@ -327,7 +332,8 @@
           "time_limit_s": 12,
           "params": {
             "checkpoints": 2,
-            "by_chariot": true
+            "by_chariot": true,
+            "cut_to_m": 507
           }
         },
         {
@@ -342,7 +348,10 @@
           "count": 3,
           "location": "loc_kaurava_camp",
           "radius_m": 30,
-          "optional": true
+          "optional": true,
+          "params": {
+            "cut_to_m": 183
+          }
         }
       ],
       "next": "after"
@@ -374,7 +383,10 @@
             "hi": "कर्ण को उनके तंबू तक वापस ले चलो।"
           },
           "location": "loc_karna_tent",
-          "radius_m": 15
+          "radius_m": 15,
+          "params": {
+            "cut_to_m": 265
+          }
         },
         {
           "id": "words",
@@ -818,5 +830,6 @@
       "en": "Keep his torches in sight.",
       "hi": "उनकी मशालें नज़र में रखो।"
     }
-  }
+  },
+  "est_minutes": 7
 }

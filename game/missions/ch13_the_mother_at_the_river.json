@@ -137,7 +137,8 @@
           "params": {
             "min_m": 60,
             "max_m": 200,
-            "drive": true
+            "drive": true,
+            "cut_to_m": 160
           }
         }
       ],
@@ -211,7 +212,8 @@
           "radius_m": 10,
           "params": {
             "passenger": "karna",
-            "gentle": true
+            "gentle": true,
+            "cut_to_m": 370
           }
         },
         {
@@ -282,7 +284,10 @@
             "hi": "अगली भोर। कर्ण के साथ गंगा पर उनके प्रार्थना-स्थल तक चलो।"
           },
           "location": "loc_karna_prayer_place",
-          "radius_m": 10
+          "radius_m": 10,
+          "params": {
+            "cut_to_m": 78
+          }
         },
         {
           "id": "petitioners",
@@ -435,7 +440,8 @@
           "radius_m": 8,
           "params": {
             "passenger": "kunti",
-            "back_lanes": true
+            "back_lanes": true,
+            "cut_to_m": 265
           }
         },
         {
@@ -1161,5 +1167,6 @@
       "en": "Keep moving. Do not stop the cart.",
       "hi": "चलते रहो। गाड़ी मत रोको।"
     }
-  }
+  },
+  "est_minutes": 9
 }

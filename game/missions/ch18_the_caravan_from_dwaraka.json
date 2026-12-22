@@ -149,7 +149,8 @@
           "radius_m": 30,
           "params": {
             "on_horse": true,
-            "time_skips": 2
+            "time_skips": 2,
+            "cut_to_m": 370
           }
         }
       ],
@@ -210,7 +211,10 @@
             "hi": "शांत नगर में कृष्ण के पिता के घर तक चलो।"
           },
           "location": "loc_krishna_house_dwaraka",
-          "radius_m": 15
+          "radius_m": 15,
+          "params": {
+            "cut_to_m": 183
+          }
         },
         {
           "id": "elder",
@@ -303,7 +307,8 @@
           "params": {
             "play_as": "npc_p_vasanti",
             "rising_water": true,
-            "counter": "saved"
+            "counter": "saved",
+            "cut_to_m": 30
           }
         }
       ],
@@ -346,7 +351,8 @@
           "params": {
             "play_as": "npc_p_bhanu",
             "vehicle": "cart",
-            "rising_water": true
+            "rising_water": true,
+            "cut_to_m": 370
           }
         },
         {
@@ -420,7 +426,8 @@
           "location": "loc_west_road_five_rivers",
           "radius_m": 40,
           "params": {
-            "time_skips": 2
+            "time_skips": 2,
+            "cut_to_m": 183
           }
         },
         {
@@ -640,7 +647,10 @@
             "hi": "हस्तिनापुर। फाटक पर खड़े हो।"
           },
           "location": "loc_hastinapura_west_gate",
-          "radius_m": 10
+          "radius_m": 10,
+          "params": {
+            "cut_to_m": 183
+          }
         },
         {
           "id": "leave",
@@ -1724,5 +1734,6 @@
       "en": "Strike only the raiders.",
       "hi": "केवल लुटेरों पर वार करो।"
     }
-  }
+  },
+  "est_minutes": 11
 }

@@ -186,7 +186,10 @@
             "hi": "उसे बाज़ार की गली में भिषक के पास ले जाओ।"
           },
           "location": "loc_market_lane",
-          "radius_m": 8
+          "radius_m": 8,
+          "params": {
+            "cut_to_m": 183
+          }
         },
         {
           "id": "ask_physician",
@@ -265,7 +268,8 @@
               "obj_drinking_guards"
             ],
             "detect_meter_s": 2.0,
-            "seen_flag": "ch15.the_hall_seen"
+            "seen_flag": "ch15.the_hall_seen",
+            "cut_to_m": 78
           }
         }
       ],
@@ -622,5 +626,6 @@
       "en": "Be gentle with Sharada.",
       "hi": "शारदा से कोमल रहो।"
     }
-  }
+  },
+  "est_minutes": 5
 }

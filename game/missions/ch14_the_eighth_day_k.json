@@ -150,7 +150,8 @@
           "location": "loc_gandhara_horse_k",
           "radius_m": 10,
           "params": {
-            "lead_unit": "patti"
+            "lead_unit": "patti",
+            "cut_to_m": 183
           }
         }
       ],
@@ -380,7 +381,10 @@
           "target": "obj_litters",
           "count": 2,
           "location": "loc_shakuni_tent",
-          "radius_m": 10
+          "radius_m": 10,
+          "params": {
+            "cut_to_m": 183
+          }
         },
         {
           "id": "shakuni",
@@ -935,5 +939,6 @@
       "en": "No blows on the fallen.",
       "hi": "गिरे हुए पर वार नहीं।"
     }
-  }
+  },
+  "est_minutes": 7
 }

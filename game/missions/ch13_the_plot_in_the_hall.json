@@ -528,7 +528,8 @@
             ],
             "escorting": "gandhari",
             "fail_flag": "ch13.ph_kanaka_found",
-            "seen_flag": "ch13.ph_kanaka_found"
+            "seen_flag": "ch13.ph_kanaka_found",
+            "cut_to_m": 30
           }
         },
         {
@@ -1200,5 +1201,6 @@
       "en": "Wait for the doorkeeper to turn.",
       "hi": "द्वारपाल के मुड़ने की प्रतीक्षा करो।"
     }
-  }
+  },
+  "est_minutes": 8
 }

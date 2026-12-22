@@ -149,7 +149,8 @@
               "obj_tent_guard"
             ],
             "detect_meter_s": 2.0,
-            "seen_flag": "ch16.listen_close_seen"
+            "seen_flag": "ch16.listen_close_seen",
+            "cut_to_m": 78
           }
         }
       ],
@@ -214,7 +215,10 @@
           "target": "obj_oil",
           "count": 1,
           "location": "loc_kaurava_stores",
-          "radius_m": 8
+          "radius_m": 8,
+          "params": {
+            "cut_to_m": 183
+          }
         },
         {
           "id": "to_tent",
@@ -225,7 +229,10 @@
             "hi": "दुर्योधन के सभा-तंबू जाओ।"
           },
           "location": "loc_kaurava_council_tent",
-          "radius_m": 6
+          "radius_m": 6,
+          "params": {
+            "cut_to_m": 183
+          }
         },
         {
           "id": "fill_lamps",
@@ -238,7 +245,7 @@
           "location": "loc_kaurava_council_tent",
           "radius_m": 5,
           "params": {
-            "seconds": 25,
+            "seconds": 10,
             "activity": "fill_lamps"
           }
         },
@@ -271,7 +278,10 @@
             "hi": "स्त्रियों के तंबुओं में लौटो।"
           },
           "location": "loc_kaurava_women_quarter",
-          "radius_m": 6
+          "radius_m": 6,
+          "params": {
+            "cut_to_m": 183
+          }
         },
         {
           "id": "tell_queen",
@@ -546,5 +556,6 @@
       "en": "Be gentle with the queen.",
       "hi": "रानी के साथ कोमल रहो।"
     }
-  }
+  },
+  "est_minutes": 7
 }

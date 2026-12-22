@@ -268,7 +268,10 @@
           },
           "target": "obj_gift_carts",
           "location": "loc_ganga_rites_ghat",
-          "radius_m": 15
+          "radius_m": 15,
+          "params": {
+            "cut_to_m": 183
+          }
         },
         {
           "id": "meet_bhima",
@@ -883,5 +886,6 @@
       "en": "Push, do not strike.",
       "hi": "धकेलो, वार मत करो।"
     }
-  }
+  },
+  "est_minutes": 6
 }

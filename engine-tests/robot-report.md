@@ -176,14 +176,14 @@ None found.
 | ch15_the_needles_eye | story | passed | sunset | v0 passed (outcome done) in 113 s, 5 stages |
 | ch15_the_night_of_torches | story | passed | after | v0 passed (outcome plain) in 184 s, 5 stages — other plays: v1 passed; v2 passed |
 | ch15_word_for_the_house_of_vidura | story | passed | return | v0 passed (outcome told_all) in 155 s, 7 stages — other plays: v1 passed |
-| ch16_kripas_counsel | story | passed | report | v0 passed (outcome plain) in 43 s, 4 stages — other plays: v1 passed; v2 passed |
+| ch16_kripas_counsel | story | passed | report | v0 passed (outcome plain) in 42 s, 4 stages — other plays: v1 passed; v2 passed |
 | ch16_shalya_takes_the_reins | story | passed | charge | v0 passed (outcome plain) in 165 s, 7 stages — other plays: v1 passed; v2 passed |
 | ch16_the_arrow_carrier_k | story | passed | tent | v0 passed (outcome plain) in 172 s, 6 stages — other plays: v1 passed |
 | ch16_the_arrow_carrier_p | story | passed | tent | v0 passed (outcome plain) in 122 s, 7 stages — other plays: v1 passed; v2 passed |
 | ch16_the_road_of_the_women | story | passed | palace | v0 passed (outcome plain) in 223 s, 10 stages — other plays: v1 passed |
 | ch16_the_search_at_the_lake_k | story | passed | friend | v0 passed (outcome kshema_home) in 422 s, 11 stages — other plays: v1 passed; v2 passed |
 | ch16_the_search_at_the_lake_p | story | passed | dusk | v0 passed (outcome kshema_home) in 318 s, 7 stages — other plays: v1 passed; v2 passed |
-| ch16_the_sunken_wheel | story | passed | camp | v0 passed (outcome kept) in 208 s, 7 stages — other plays: v1 passed |
+| ch16_the_sunken_wheel | story | passed | camp | v0 passed (outcome kept) in 206 s, 7 stages — other plays: v1 passed |
 | ch16_water_for_the_womens_tents | story | passed | stores | v0 passed (outcome plain) in 81 s, 4 stages — other plays: v1 passed; v2 passed |
 | ch17_deed_night_raid | deed | passed | p_news | v0 passed (outcome mercy) in 177 s, 6 stages — other plays: v1 passed; v2 passed; v3 passed |
 | ch17_deed_night_raid_scout | deed | passed | p_report | v0 passed (outcome pandava) in 70 s, 4 stages |

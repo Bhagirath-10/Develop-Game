@@ -296,7 +296,10 @@
             "hi": "पंक्ति के पीछे से एक घोड़ा लो।"
           },
           "location": "loc_field_kaurava_front",
-          "radius_m": 10
+          "radius_m": 10,
+          "params": {
+            "cut_to_m": 78
+          }
         }
       ],
       "fail": [
@@ -332,7 +335,8 @@
           "time_limit_s": 110,
           "params": {
             "checkpoints": 7,
-            "mounted": true
+            "mounted": true,
+            "cut_to_m": 507
           }
         },
         {
@@ -427,7 +431,8 @@
           "params": {
             "checkpoints": 7,
             "mounted": true,
-            "scripted_late": true
+            "scripted_late": true,
+            "cut_to_m": 507
           }
         }
       ],
@@ -581,7 +586,10 @@
             "hi": "सूर्यास्त पर शिविर लौटो।"
           },
           "location": "loc_kaurava_council_tent",
-          "radius_m": 20
+          "radius_m": 20,
+          "params": {
+            "cut_to_m": 183
+          }
         },
         {
           "id": "karna",

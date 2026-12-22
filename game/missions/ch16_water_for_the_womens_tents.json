@@ -145,7 +145,10 @@
           },
           "target": "npc_s_queen_attendants",
           "location": "loc_hiranvati",
-          "radius_m": 10
+          "radius_m": 10,
+          "params": {
+            "cut_to_m": 30
+          }
         },
         {
           "id": "fill_jars",
@@ -172,7 +175,10 @@
           },
           "target": "npc_s_queen_attendants",
           "location": "loc_kaurava_women_quarter",
-          "radius_m": 10
+          "radius_m": 10,
+          "params": {
+            "cut_to_m": 30
+          }
         }
       ],
       "on_exit": [
@@ -291,7 +297,10 @@
           "target": "obj_rice",
           "count": 2,
           "location": "loc_kaurava_stores",
-          "radius_m": 8
+          "radius_m": 8,
+          "params": {
+            "cut_to_m": 183
+          }
         },
         {
           "id": "bring_rice",
@@ -608,5 +617,6 @@
       "en": "Be gentle with the queen.",
       "hi": "रानी के साथ कोमल रहो।"
     }
-  }
+  },
+  "est_minutes": 7
 }

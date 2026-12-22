@@ -188,7 +188,8 @@
           "params": {
             "lights": false,
             "picket_cones": true,
-            "counter_on_seen": "seen_by_pickets"
+            "counter_on_seen": "seen_by_pickets",
+            "cut_to_m": 265
           }
         },
         {
@@ -791,5 +792,6 @@
       "en": "Stay near the horses.",
       "hi": "घोड़ों के पास रहो।"
     }
-  }
+  },
+  "est_minutes": 7
 }

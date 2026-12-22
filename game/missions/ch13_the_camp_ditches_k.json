@@ -201,7 +201,8 @@
           "count": 4,
           "params": {
             "cargo": "obj_sal_logs",
-            "spook_counter": "elephant_spooked"
+            "spook_counter": "elephant_spooked",
+            "cut_to_m": 30
           }
         },
         {
@@ -427,7 +428,8 @@
           "radius_m": 20,
           "params": {
             "mount": "obj_riding_horse",
-            "white_cloth": true
+            "white_cloth": true,
+            "cut_to_m": 160
           }
         }
       ],
@@ -470,7 +472,8 @@
           "radius_m": 20,
           "params": {
             "mount": "obj_riding_horse",
-            "shadowed_by": "pandava_riders"
+            "shadowed_by": "pandava_riders",
+            "cut_to_m": 265
           }
         }
       ],
@@ -520,7 +523,10 @@
             "hi": "रात। पहरे पर तुम कर्ण के तंबू के पास से गुज़रते हो। उनका रथ खोला जा रहा है।"
           },
           "location": "loc_karna_tent",
-          "radius_m": 10
+          "radius_m": 10,
+          "params": {
+            "cut_to_m": 78
+          }
         },
         {
           "id": "bhanu",

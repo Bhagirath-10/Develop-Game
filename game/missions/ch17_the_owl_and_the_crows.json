@@ -136,7 +136,8 @@
           "location": "loc_raiders_banyan",
           "radius_m": 15,
           "params": {
-            "lights": false
+            "lights": false,
+            "cut_to_m": 370
           }
         }
       ],
@@ -297,7 +298,8 @@
               "obj_gate_pickets"
             ],
             "detect_meter_s": 2.0,
-            "seen_flag": "ch17.pickets_seen"
+            "seen_flag": "ch17.pickets_seen",
+            "cut_to_m": 78
           }
         }
       ],
@@ -456,7 +458,8 @@
           "location": "loc_samantapanchaka",
           "radius_m": 20,
           "params": {
-            "lights": false
+            "lights": false,
+            "cut_to_m": 370
           }
         },
         {

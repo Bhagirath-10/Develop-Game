@@ -457,7 +457,8 @@
           "radius_m": 20,
           "params": {
             "bearer": true,
-            "walk_only": true
+            "walk_only": true,
+            "cut_to_m": 183
           }
         }
       ],

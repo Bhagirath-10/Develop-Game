@@ -136,7 +136,10 @@
           "target": "obj_mats",
           "count": 3,
           "location": "loc_ganga_eastern_steps",
-          "radius_m": 8
+          "radius_m": 8,
+          "params": {
+            "cut_to_m": 129
+          }
         },
         {
           "id": "lay_mats",
@@ -148,7 +151,10 @@
           },
           "target": "obj_mats",
           "location": "loc_ganga_rites_ghat",
-          "radius_m": 5
+          "radius_m": 5,
+          "params": {
+            "cut_to_m": 129
+          }
         },
         {
           "id": "fetch_water",
@@ -220,7 +226,10 @@
             "hi": "पूर्वी सीढ़ियों तक दौड़ो!"
           },
           "location": "loc_ganga_eastern_steps",
-          "radius_m": 4
+          "radius_m": 4,
+          "params": {
+            "cut_to_m": 78
+          }
         }
       ],
       "fail": [
@@ -306,7 +315,10 @@
           },
           "target": "npc_gandhari",
           "location": "loc_ganga_rites_ghat",
-          "radius_m": 3
+          "radius_m": 3,
+          "params": {
+            "cut_to_m": 129
+          }
         },
         {
           "id": "answer_gandhari",
@@ -576,5 +588,6 @@
       "en": "Be gentle.",
       "hi": "कोमल रहो।"
     }
-  }
+  },
+  "est_minutes": 6
 }

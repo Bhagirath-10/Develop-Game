@@ -132,7 +132,10 @@
             "hi": "मैदान के बीच रसद की गाड़ियों तक जाओ।"
           },
           "location": "loc_field_middle",
-          "radius_m": 15
+          "radius_m": 15,
+          "params": {
+            "cut_to_m": 183
+          }
         },
         {
           "id": "take_fuel",
@@ -157,7 +160,10 @@
           },
           "target": "obj_fuel",
           "location": "loc_kurukshetra_pyre_grounds",
-          "radius_m": 5
+          "radius_m": 5,
+          "params": {
+            "cut_to_m": 183
+          }
         }
       ],
       "on_exit": [
@@ -235,7 +241,8 @@
           "radius_m": 15,
           "count": 1,
           "params": {
-            "carry": true
+            "carry": true,
+            "cut_to_m": 183
           }
         }
       ],
@@ -643,5 +650,6 @@
       "en": "Be gentle.",
       "hi": "कोमल रहो।"
     }
-  }
+  },
+  "est_minutes": 7
 }

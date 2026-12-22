@@ -184,7 +184,8 @@
           "radius_m": 20,
           "params": {
             "passenger": "rathin",
-            "formation": "garuda"
+            "formation": "garuda",
+            "cut_to_m": 265
           }
         }
       ],
@@ -478,7 +479,8 @@
           "radius_m": 15,
           "params": {
             "passenger": "rathin",
-            "gentle": true
+            "gentle": true,
+            "cut_to_m": 265
           }
         },
         {
@@ -544,7 +546,10 @@
             "hi": "सूर्यास्त के शंख के बाद कर्ण के तंबू पर जाओ। वे दिन भर प्रतीक्षा करते रहे हैं।"
           },
           "location": "loc_karna_tent",
-          "radius_m": 8
+          "radius_m": 8,
+          "params": {
+            "cut_to_m": 78
+          }
         },
         {
           "id": "report",

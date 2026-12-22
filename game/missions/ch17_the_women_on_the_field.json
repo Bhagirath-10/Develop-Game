@@ -228,7 +228,8 @@
           "radius_m": 15,
           "params": {
             "walk_only": true,
-            "hand_on_arm": true
+            "hand_on_arm": true,
+            "cut_to_m": 30
           }
         },
         {
@@ -376,7 +377,10 @@
             "hi": "एक स्त्री मृतकों से सोने के कंगन उतार रही है।"
           },
           "location": "loc_field_south_flank",
-          "radius_m": 10
+          "radius_m": 10,
+          "params": {
+            "cut_to_m": 183
+          }
         },
         {
           "id": "decide",
@@ -429,7 +433,8 @@
           "location": "loc_samantapanchaka",
           "radius_m": 15,
           "params": {
-            "walk_only": true
+            "walk_only": true,
+            "cut_to_m": 30
           }
         },
         {

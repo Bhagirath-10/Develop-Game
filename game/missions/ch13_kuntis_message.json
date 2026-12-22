@@ -193,7 +193,10 @@
             "hi": "सूतों की बस्ती जाओ, जहाँ कर्ण के पिता रहते हैं।"
           },
           "location": "loc_suta_quarter",
-          "radius_m": 10
+          "radius_m": 10,
+          "params": {
+            "cut_to_m": 183
+          }
         },
         {
           "id": "ask_adhiratha",
@@ -262,7 +265,8 @@
             ],
             "detect_meter_s": 1.8,
             "seen_flag": "ch13.km_seen",
-            "half_seen_flag": "ch13.km_half_seen"
+            "half_seen_flag": "ch13.km_half_seen",
+            "cut_to_m": 183
           }
         }
       ],
@@ -307,7 +311,10 @@
             "hi": "रानी के लिए विदुर के घर लौटो।"
           },
           "location": "loc_vidura_house",
-          "radius_m": 5
+          "radius_m": 5,
+          "params": {
+            "cut_to_m": 183
+          }
         },
         {
           "id": "lead_kunti",
@@ -321,7 +328,8 @@
           "location": "loc_karna_prayer_place",
           "radius_m": 15,
           "params": {
-            "walk_ahead": true
+            "walk_ahead": true,
+            "cut_to_m": 183
           }
         }
       ],
@@ -848,5 +856,6 @@
       "en": "Use the reeds and the boats.",
       "hi": "सरकंडों और नावों की आड़ लो।"
     }
-  }
+  },
+  "est_minutes": 6
 }

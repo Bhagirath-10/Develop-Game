@@ -9,8 +9,8 @@
   },
   "summary": {
     "key": "m.ch16_the_sunken_wheel.summary",
-    "en": "Day 17, afternoon. Karna and Arjuna meet while both armies stand back to watch. Wait at the edge with the reserve chariot, run in when he calls, and when the earth takes hold of Karna's wheel, race twenty paces that are too many. At sunset bring him home, and answer the king's question about the end.",
-    "hi": "सत्रहवाँ दिन, अपराह्न। कर्ण और अर्जुन आमने-सामने हैं और दोनों सेनाएँ पीछे खड़ी देखती हैं। सुरक्षित रथ के साथ किनारे पर प्रतीक्षा करो, जब वे बुलाएँ तो भीतर दौड़ो, और जब धरती कर्ण का पहिया पकड़ ले, तो उन बीस कदमों की दौड़ लगाओ जो बहुत अधिक हैं। सूर्यास्त पर उन्हें घर लाओ, और अंत के बारे में राजा के प्रश्न का उत्तर दो।"
+    "en": "Day 17, afternoon. Karna and Arjuna meet while both armies stand back to watch. Wait at the edge with the reserve chariot, run in when he calls, and when the earth takes hold of Karna's wheel, race twenty paces that are too many. At sunset the field will not give up his body: bring home his bow, mark where he lies, and answer the king's question about the end.",
+    "hi": "सत्रहवाँ दिन, अपराह्न। कर्ण और अर्जुन आमने-सामने हैं और दोनों सेनाएँ पीछे खड़ी देखती हैं। सुरक्षित रथ के साथ किनारे पर प्रतीक्षा करो, जब वे बुलाएँ तो भीतर दौड़ो, और जब धरती कर्ण का पहिया पकड़ ले, तो उन बीस कदमों की दौड़ लगाओ जो बहुत अधिक हैं। सूर्यास्त पर रणभूमि उनका शरीर नहीं लौटाती: उनका धनुष घर लाओ, याद रखो वे कहाँ पड़े हैं, और अंत के बारे में राजा के प्रश्न का उत्तर दो।"
   },
   "chapter": 16,
   "kingdom": "kuru",
@@ -152,7 +152,10 @@
             "hi": "सुरक्षित रथ को उस मैदान के किनारे ले जाओ जहाँ सेनाएँ पीछे खड़ी हैं।"
           },
           "location": "loc_karna_arjuna_ground",
-          "radius_m": 40
+          "radius_m": 40,
+          "params": {
+            "cut_to_m": 265
+          }
         },
         {
           "id": "stay",
@@ -358,8 +361,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch16_the_sunken_wheel.o.lift",
-            "en": "Lift Karna onto your chariot, and his bow with him.",
-            "hi": "कर्ण को अपने रथ पर उठाओ, और उनका धनुष भी।"
+            "en": "Take up Karna's bow. Mark where he lies.",
+            "hi": "कर्ण का धनुष उठाओ। याद रखो वे कहाँ पड़े हैं।"
           },
           "target": "obj_karna_bow",
           "count": 1
@@ -375,7 +378,8 @@
           "location": "loc_field_middle",
           "radius_m": 30,
           "params": {
-            "walk_pace": true
+            "walk_pace": true,
+            "cut_to_m": 78
           }
         }
       ],
@@ -435,7 +439,8 @@
           "location": "loc_field_kaurava_front",
           "radius_m": 25,
           "params": {
-            "walk_pace": true
+            "walk_pace": true,
+            "cut_to_m": 30
           }
         }
       ],
@@ -588,13 +593,14 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch16_the_sunken_wheel.o.to_king",
-            "en": "Bring Karna to Duryodhana's tent.",
-            "hi": "कर्ण को दुर्योधन के तंबू तक लाओ।"
+            "en": "Bring Karna's bow to Duryodhana's tent.",
+            "hi": "कर्ण का धनुष दुर्योधन के तंबू तक लाओ।"
           },
           "location": "loc_kaurava_council_tent",
           "radius_m": 15,
           "params": {
-            "walk_pace": true
+            "walk_pace": true,
+            "cut_to_m": 265
           }
         },
         {
@@ -839,8 +845,8 @@
           "mood": "calm",
           "text": {
             "key": "d.ch16_the_sunken_wheel.c_shalya_leaves.2",
-            "en": "Take him home, boy. I will take the chariot back to Duryodhana. Somebody has to tell him.",
-            "hi": "उन्हें घर ले जाओ, लड़के। मैं रथ वापस दुर्योधन के पास ले जाऊँगा। किसी को उन्हें बताना होगा।"
+            "en": "Bring his bow home, boy. The field will not give us his body tonight.",
+            "hi": "उनका धनुष घर ले जाओ, लड़के। आज रात रणभूमि हमें उनका शरीर नहीं देगी।"
           }
         }
       ]
@@ -865,8 +871,8 @@
           "mood": "stern",
           "text": {
             "key": "d.ch16_the_sunken_wheel.c_claim.2",
-            "en": "The sun has set. He is a dead man going home. Stand aside.",
-            "hi": "सूर्य अस्त हो चुका है। वे घर जाते एक मृत व्यक्ति हैं। हट जाओ।"
+            "en": "The sun has set. I came for his bow. Stand aside.",
+            "hi": "सूर्य अस्त हो चुका है। मैं उनका धनुष लेने आया हूँ। हट जाओ।"
           }
         }
       ]

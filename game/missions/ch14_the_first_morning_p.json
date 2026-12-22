@@ -188,7 +188,8 @@
           "radius_m": 8,
           "params": {
             "lead_unit": "patti",
-            "formation": "vajra"
+            "formation": "vajra",
+            "cut_to_m": 183
           }
         },
         {
@@ -471,7 +472,10 @@
             "hi": "जल्दी ध्रुव के पास पहुँचो!"
           },
           "location": "loc_field_pandava_front",
-          "radius_m": 4
+          "radius_m": 4,
+          "params": {
+            "cut_to_m": 129
+          }
         }
       ],
       "fail": [
@@ -635,7 +639,10 @@
             "hi": "जल्दी गिरे राजकुमार तक पहुँचो!"
           },
           "location": "loc_field_pandava_front",
-          "radius_m": 6
+          "radius_m": 6,
+          "params": {
+            "cut_to_m": 129
+          }
         }
       ],
       "fail": [
@@ -718,7 +725,8 @@
           "radius_m": 10,
           "params": {
             "carry_with": "kshema",
-            "slow": true
+            "slow": true,
+            "cut_to_m": 129
           }
         }
       ],
@@ -792,7 +800,10 @@
           "target": "obj_wounded",
           "count": 3,
           "location": "loc_pandava_camp",
-          "radius_m": 20
+          "radius_m": 20,
+          "params": {
+            "cut_to_m": 183
+          }
         },
         {
           "id": "roll_call",
