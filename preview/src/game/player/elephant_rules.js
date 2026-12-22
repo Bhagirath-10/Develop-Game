@@ -7,7 +7,7 @@
 export const SPEED = [0, 1.6, 4.2, 5.6];              // m/s, the clips' own (game/world/life.json, pipeline/animals.py)
 export const BODY = {
   half: 0.8, back: -1.7, front: 1.75,                 // the capsule he fills: half width, tail and forehead (m from his middle)
-  acc: 1.15, accCharge: 2.4, brake: 2.1, creep: 0.8,  // m/s2; creep: the slow arc of a standing elephant who is asked to turn
+  acc: 1.15, accCharge: 2.8, brake: 2.1, creep: 0.8,  // m/s2; creep: the slow arc of a standing elephant who is asked to turn
   climb: 0.62, drop: 1.3, ford: 1.7,                  // steepest rise, highest edge (m), deepest water (m)
 };
 export const CHARGE = { wind: 1.15, drain: 7.5, need: 28, regen: 4.2, regenWalk: 2.4, tired: 30 };
@@ -135,6 +135,8 @@ export class Elephant {
     else if (this.gait === 0 && o.turn) v = BODY.creep;
     const g = o.grade || 0; if (g > 0.08) v *= clamp(1 - (g - 0.08) * 1.5, 0.35, 1); else if (g < -0.22) v = Math.min(v, SPEED[1] * 1.4);
     if ((o.depth || 0) > 0.7) v = Math.min(v, SPEED[1]);
+    // no elephant walks into a fire: close before it he stands, whatever he is told (he may be turned away)
+    if (o.fire && o.fire.d < 4.2 && this.mode !== 'bolt' && (o.fire.x * Math.sin(this.yaw) + o.fire.z * Math.cos(this.yaw)) > 0.35 * o.fire.d) { v = o.turn || turning ? Math.min(v, 0.5) : 0; if (this.mode === 'wind' || this.mode === 'charge') this.mode = 'free'; this.gait = Math.min(this.gait, 1); }
     if (Math.abs(this.yawRate) > 0.3 && this.gait === 3) v *= 0.92;       // a charge is straight; a turn costs speed
     const up = this.mode === 'charge' || this.mode === 'bolt' ? BODY.accCharge : BODY.acc;
     this.speed += clamp(v - this.speed, -BODY.brake * dt, up * dt);

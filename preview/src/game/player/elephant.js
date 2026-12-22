@@ -30,7 +30,7 @@ const flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), ease = (k) => k * k * (
 const near = (a, b, k) => a + (b - a) * Math.min(1, k);
 // where a keeper brings his elephant: the river steps, the roadside under the banyans; the last two are on land still to come
 const PLACES = ['loc_hastina_ghat', 'loc_banyan_road_cutting', 'loc_elephant_lines', 'loc_kheda_camp'];
-const SEEN = 170, FAR = 230, SIGN = 420;               // m: he comes; he is taken away; his mark is on the map
+const SEEN = 170, FAR = 230, SIGN = 600;               // m: he comes; he is taken away; his mark is on the map
 const UP_S = 2.5, DOWN_S = 1.5, REACH = 1.7;
 const ANGRY_S = 300;                                    // the keeper does not lend him again after people were trampled
 const REVERED = /^(npc_)?(krishna|balarama|vyasa|narada|bhishma|drona|kripa|vidura|dhritarashtra|yudhishthira|kunti|gandhari|draupadi|subhadra)(\d+|_\w+)?$/;
