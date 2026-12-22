@@ -1,0 +1,331 @@
+{
+ "started": "2026-12-22T16:28:04.274Z",
+ "runs": {
+  "phone": {
+   "checks": [
+    {
+     "name": "page loaded",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "Settings > Guide is Path by default",
+     "ok": true
+    },
+    {
+     "name": "Settings 800x360: the Guide row reads Guide: Path",
+     "ok": true,
+     "detail": {
+      "label": "Guide",
+      "value": "Path",
+      "w": 760,
+      "right": 780,
+      "arrows": [
+       30,
+       30
+      ]
+     }
+    },
+    {
+     "name": "Settings 640x360: the Guide row reads Guide: Path",
+     "ok": true,
+     "detail": {
+      "label": "Guide",
+      "value": "Path",
+      "w": 608,
+      "right": 624,
+      "arrows": [
+       30,
+       30
+      ]
+     }
+    },
+    {
+     "name": "Settings: the arrow turns it to Wind",
+     "ok": true,
+     "detail": "Wind"
+    },
+    {
+     "name": "Settings: the row's note is short and has no key letters",
+     "ok": true,
+     "detail": "Path: gold line. Wind: gusts. Clues: spoken hints."
+    },
+    {
+     "name": "Settings in Hindi: राह: वायु",
+     "ok": true,
+     "detail": {
+      "label": "राह",
+      "value": "वायु"
+     }
+    },
+    {
+     "name": "Wind on a phone: the hint says swipe up (no key letters)",
+     "ok": true,
+     "detail": "Swipe up for the wind"
+    },
+    {
+     "name": "the swipe starts on the 3D view (no button under it)",
+     "ok": true,
+     "detail": {
+      "x": 480,
+      "y": 223
+     }
+    },
+    {
+     "name": "Wind on a phone: a swipe up on the right half sends the gust",
+     "ok": true,
+     "detail": {
+      "sg": {
+       "ok": true,
+       "src": "swipe",
+       "t": 3.9,
+       "dir": {
+        "x": 0.923,
+        "y": 0.385
+       },
+       "bearing": 67,
+       "via": "route",
+       "distM": 130,
+       "target": {
+        "x": 9.020999999999999,
+        "y": 9.2906,
+        "kind": "objective"
+       },
+       "leaves": 36
+      },
+      "look": {
+       "ms": 200,
+       "dx": 3,
+       "dy": -135,
+       "x0": 480
+      }
+     }
+    },
+    {
+     "name": "a swipe up on the left half (the stick) sends no gust",
+     "ok": true,
+     "detail": {
+      "before": {
+       "ok": true,
+       "src": "swipe",
+       "t": 3.9,
+       "dir": {
+        "x": 0.923,
+        "y": 0.385
+       },
+       "bearing": 67,
+       "via": "route",
+       "distM": 130,
+       "target": {
+        "x": 9.020999999999999,
+        "y": 9.2906,
+        "kind": "objective"
+       },
+       "leaves": 36
+      },
+      "after": {
+       "ok": true,
+       "src": "swipe",
+       "t": 3.9,
+       "dir": {
+        "x": 0.923,
+        "y": 0.385
+       },
+       "bearing": 67,
+       "via": "route",
+       "distM": 130,
+       "target": {
+        "x": 9.020999999999999,
+        "y": 9.2906,
+        "kind": "objective"
+       },
+       "leaves": 36
+      }
+     }
+    },
+    {
+     "name": "Clues en 800x360: the clue line shows",
+     "ok": true,
+     "detail": {
+      "c": {
+       "text": "West of Market lane, past Milk sellers' yard",
+       "on": true,
+       "target": {
+        "x": 9.020999999999999,
+        "y": 9.2906,
+        "kind": "objective",
+        "line": "objective"
+       },
+       "shown": true
+      },
+      "box": {
+       "n": ".g-clue",
+       "l": 280,
+       "t": 93,
+       "r": 520,
+       "b": 110,
+       "text": "“West of Market lane, past Milk sellers'"
+      }
+     }
+    },
+    {
+     "name": "Clues en 800x360: no two HUD pieces overlap",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "Clues en 800x360: every piece on the screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "Clues en 640x360: the clue line shows",
+     "ok": true,
+     "detail": {
+      "c": {
+       "text": "West of Market lane, past Milk sellers' yard",
+       "on": true,
+       "target": {
+        "x": 9.020999999999999,
+        "y": 9.2906,
+        "kind": "objective",
+        "line": "objective"
+       },
+       "shown": true
+      },
+      "box": {
+       "n": ".g-clue",
+       "l": 200,
+       "t": 93,
+       "r": 440,
+       "b": 110,
+       "text": "“West of Market lane, past Milk sellers'"
+      }
+     }
+    },
+    {
+     "name": "Clues en 640x360: no two HUD pieces overlap",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "Clues en 640x360: every piece on the screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "Clues hi 800x360: the clue line shows",
+     "ok": true,
+     "detail": {
+      "c": {
+       "text": "बाज़ार की गली के पश्चिम में, ग्वालों का आँगन से आगे",
+       "on": true,
+       "target": {
+        "x": 9.020999999999999,
+        "y": 9.2906,
+        "kind": "objective",
+        "line": "objective"
+       },
+       "shown": true
+      },
+      "box": {
+       "n": ".g-clue",
+       "l": 271,
+       "t": 93,
+       "r": 529,
+       "b": 110,
+       "text": "“बाज़ार की गली के पश्चिम में, ग्वालों का"
+      }
+     }
+    },
+    {
+     "name": "Clues hi 800x360: no two HUD pieces overlap",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "Clues hi 800x360: every piece on the screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "Clues hi 640x360: the clue line shows",
+     "ok": true,
+     "detail": {
+      "c": {
+       "text": "बाज़ार की गली के पश्चिम में, ग्वालों का आँगन से आगे",
+       "on": true,
+       "target": {
+        "x": 9.020999999999999,
+        "y": 9.2906,
+        "kind": "objective",
+        "line": "objective"
+       },
+       "shown": true
+      },
+      "box": {
+       "n": ".g-clue",
+       "l": 191,
+       "t": 93,
+       "r": 449,
+       "b": 110,
+       "text": "“बाज़ार की गली के पश्चिम में, ग्वालों का"
+      }
+     }
+    },
+    {
+     "name": "Clues hi 640x360: no two HUD pieces overlap",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "Clues hi 640x360: every piece on the screen",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": {
+      "page": [],
+      "game": []
+     }
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [
+    {
+     "file": "out/guide/phone_settings_640.png",
+     "note": "Settings > Guide on a phone (640x360)"
+    },
+    {
+     "file": "out/guide/phone_settings_640_hi.png",
+     "note": "Settings > Guide in Hindi (640x360)"
+    },
+    {
+     "file": "out/guide/phone_wind_swipe.png",
+     "note": "Wind on a phone: a swipe up sends the gust"
+    },
+    {
+     "file": "out/guide/phone_clues_en_800x360.png",
+     "note": "Clues on a phone (en, 800x360)"
+    },
+    {
+     "file": "out/guide/phone_clues_en_640x360.png",
+     "note": "Clues on a phone (en, 640x360)"
+    },
+    {
+     "file": "out/guide/phone_clues_hi_800x360.png",
+     "note": "Clues on a phone (hi, 800x360)"
+    },
+    {
+     "file": "out/guide/phone_clues_hi_640x360.png",
+     "note": "Clues on a phone (hi, 640x360)"
+    }
+   ]
+  }
+ },
+ "passes": 24,
+ "fails": 0
+}

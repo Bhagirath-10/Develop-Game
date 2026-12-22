@@ -1,0 +1,307 @@
+{
+ "started": "2026-12-22T17:01:55.878Z",
+ "runs": {
+  "desktop": {
+   "checks": [
+    {
+     "name": "page loaded (first)",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "noon: no lamp on the river",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "a clear morning (day 3): no deer, no mist",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "come near without seeing it first: no one there, and not found",
+     "ok": true,
+     "detail": {
+      "live": [],
+      "found": [],
+      "log": []
+     }
+    },
+    {
+     "name": "the Kirti page opens",
+     "ok": true
+    },
+    {
+     "name": "Kirti: the group \"Strange things\", 3 of 8",
+     "ok": true,
+     "detail": {
+      "done": 3,
+      "total": 8,
+      "text": "3 of 8",
+      "name": "Strange things",
+      "line": "Things seen, never explained."
+     }
+    },
+    {
+     "name": "Kirti list: 8 entries, those found named with a line, the others \"· · ·\" and \"Not found yet\"",
+     "ok": true,
+     "detail": [
+      {
+       "cls": "got",
+       "name": "Lamp on the river",
+       "lore": "It burned on the dark water, far from any hand."
+      },
+      {
+       "cls": "no",
+       "name": "· · ·",
+       "lore": "Not found yet"
+      },
+      {
+       "cls": "got",
+       "name": "Voice in the well",
+       "lore": "At dawn the old well spoke old verses."
+      },
+      {
+       "cls": "no",
+       "name": "· · ·",
+       "lore": "Not found yet"
+      },
+      {
+       "cls": "no",
+       "name": "· · ·",
+       "lore": "Not found yet"
+      },
+      {
+       "cls": "no",
+       "name": "· · ·",
+       "lore": "Not found yet"
+      },
+      {
+       "cls": "no",
+       "name": "· · ·",
+       "lore": "Not found yet"
+      },
+      {
+       "cls": "got",
+       "name": "Track in the field",
+       "lore": "A chariot came this far. Then nothing."
+      }
+     ]
+    },
+    {
+     "name": "the list: none over another, inside the screen",
+     "ok": true,
+     "detail": {
+      "n": 8,
+      "over": 0,
+      "out": 0
+     }
+    },
+    {
+     "name": "the Chronicle: the row \"Strange things 3 / 8\" in the Secrets card",
+     "ok": true,
+     "detail": {
+      "v": "3 / 8",
+      "k": "Strange things"
+     }
+    },
+    {
+     "name": "Hindi: the row reads \"अजीब बातें\"",
+     "ok": true,
+     "detail": "अजीब बातें"
+    },
+    {
+     "name": "the suspend save is written",
+     "ok": true,
+     "detail": {
+      "why": "hidden",
+      "ok": true,
+      "ms": 5.1,
+      "position": {
+       "region": "hastinapura",
+       "x_km": 8.5076,
+       "y_km": 9.345,
+       "z_m": 11.25,
+       "heading_deg": 266.3
+      },
+      "mission": null,
+      "checkpoint": null,
+      "time": "noon",
+      "money": {
+       "nishka": 0,
+       "krishnala": 0
+      },
+      "items": 7,
+      "heat": 0,
+      "saved_at": "2026-12-22T17:07:25.515Z"
+     }
+    },
+    {
+     "name": "page loaded (reload)",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "after the reload: the strange things found are kept (2 of 8)",
+     "ok": true,
+     "detail": {
+      "before": "{\"ver\":1,\"f\":{\"deer\":3,\"drum\":3}}",
+      "after": "{\"ver\":1,\"f\":{\"deer\":3,\"drum\":3}}"
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [
+    {
+     "file": "out/mystery/desktop_kirti_list.png",
+     "note": "Kirti: Strange things, 3 of 8"
+    },
+    {
+     "file": "out/mystery/desktop_chronicle.png",
+     "note": "the Chronicle: Strange things 3 / 8"
+    }
+   ]
+  },
+  "phone": {
+   "checks": [
+    {
+     "name": "page loaded (first)",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "the Kirti page opens",
+     "ok": true
+    },
+    {
+     "name": "Kirti: the group \"Strange things\", 3 of 8",
+     "ok": true,
+     "detail": {
+      "done": 3,
+      "total": 8,
+      "text": "3 of 8",
+      "name": "Strange things",
+      "line": "Things seen, never explained."
+     }
+    },
+    {
+     "name": "Kirti list: 8 entries, those found named with a line, the others \"· · ·\" and \"Not found yet\"",
+     "ok": true,
+     "detail": [
+      {
+       "cls": "got",
+       "name": "Lamp on the river",
+       "lore": "It burned on the dark water, far from any hand."
+      },
+      {
+       "cls": "no",
+       "name": "· · ·",
+       "lore": "Not found yet"
+      },
+      {
+       "cls": "got",
+       "name": "Voice in the well",
+       "lore": "At dawn the old well spoke old verses."
+      },
+      {
+       "cls": "no",
+       "name": "· · ·",
+       "lore": "Not found yet"
+      },
+      {
+       "cls": "no",
+       "name": "· · ·",
+       "lore": "Not found yet"
+      },
+      {
+       "cls": "no",
+       "name": "· · ·",
+       "lore": "Not found yet"
+      },
+      {
+       "cls": "no",
+       "name": "· · ·",
+       "lore": "Not found yet"
+      },
+      {
+       "cls": "got",
+       "name": "Track in the field",
+       "lore": "A chariot came this far. Then nothing."
+      }
+     ]
+    },
+    {
+     "name": "the list: none over another, inside the screen",
+     "ok": true,
+     "detail": {
+      "n": 8,
+      "over": 0,
+      "out": 0
+     }
+    },
+    {
+     "name": "800x360: the list inside the screen",
+     "ok": true,
+     "detail": {
+      "n": 8,
+      "out": 0
+     }
+    },
+    {
+     "name": "640x360: the line on screen, inside it, not over the buttons, no key letters",
+     "ok": true,
+     "detail": {
+      "text": "The one on the wall is gone.",
+      "x": 183,
+      "y": 324,
+      "w": 245,
+      "h": 28,
+      "W": 640,
+      "H": 360,
+      "over": 0,
+      "kbd": 0
+     }
+    },
+    {
+     "name": "phone: \"Strange things: 2 of 8\"",
+     "ok": true,
+     "detail": [
+      "? Strange things: 2 of 8"
+     ]
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [
+    {
+     "file": "out/mystery/phone_kirti_list.png",
+     "note": "Kirti: Strange things, 3 of 8"
+    },
+    {
+     "file": "out/mystery/phone_kirti_list_800.png",
+     "note": "Kirti: Strange things at 800x360"
+    },
+    {
+     "file": "out/mystery/phone_figure_found_640.png",
+     "note": "a phone at 640x360: the one on the wall is gone"
+    },
+    {
+     "file": "out/mystery/phone_well_found_800.png",
+     "note": "a phone at 800x360: a voice in the well, no one there"
+    }
+   ]
+  }
+ },
+ "finished": "2026-12-22T17:13:19.426Z"
+}

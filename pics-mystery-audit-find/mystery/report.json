@@ -1,0 +1,595 @@
+{
+ "started": "2026-12-22T15:56:35.919Z",
+ "runs": {
+  "desktop": {
+   "checks": [
+    {
+     "name": "page loaded (first)",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "every spot is on a built, loaded tile",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "nothing is inside a wall or a house (raycasts in six directions)",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "no spot inside a street prop or a tree trunk (the voice is in the well itself)",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "the lamp's drift is on the river (the ground under the water)",
+     "ok": true,
+     "detail": [
+      {
+       "key": "lamp0",
+       "what": "lamp",
+       "loaded": true,
+       "y": -0.08,
+       "ground": -0.08,
+       "inside": false,
+       "prop": null,
+       "tree": false
+      },
+      {
+       "key": "lamp1",
+       "what": "lamp",
+       "loaded": true,
+       "y": -0.04,
+       "ground": -0.04,
+       "inside": false,
+       "prop": null,
+       "tree": false
+      }
+     ]
+    },
+    {
+     "name": "the others are on dry land",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "the figure stands on the wall walk, 5-10 m over the ground",
+     "ok": true,
+     "detail": {
+      "key": "figure",
+      "what": "top",
+      "loaded": true,
+      "y": 11.17,
+      "ground": 4.21,
+      "inside": false,
+      "prop": null,
+      "tree": false
+     }
+    },
+    {
+     "name": "lamp: the Guide's birds know of it (no map pin)",
+     "ok": true
+    },
+    {
+     "name": "lamp: found once, kept in the flag",
+     "ok": true,
+     "detail": {
+      "found": [
+       "lamp"
+      ],
+      "flag": "{\"ver\":1,\"f\":{\"lamp\":1}}"
+     }
+    },
+    {
+     "name": "lamp: one short line (10 words) and the count",
+     "ok": true,
+     "detail": {
+      "sub": "A lamp floats on the river. No one is near.",
+      "cnt": [
+       "? Strange things: 1 of 8"
+      ]
+     }
+    },
+    {
+     "name": "lamp: no reward (money and things the same)",
+     "ok": true,
+     "detail": {
+      "p0": {
+       "money": 0,
+       "items": "{\"item_meal_odana\":2,\"item_apupa\":2,\"item_saktu\":1,\"item_honey\":1,\"item_fruit_jujube\":3,\"item_water_skin\":5,\"item_herb_paste\":1}"
+      },
+      "p1": {
+       "money": 0,
+       "items": "{\"item_meal_odana\":2,\"item_apupa\":2,\"item_saktu\":1,\"item_honey\":1,\"item_fruit_jujube\":3,\"item_water_skin\":5,\"item_herb_paste\":1}"
+      }
+     }
+    },
+    {
+     "name": "prints: a trail of footprints that stops at the rampart (a wall within reach of the turn)",
+     "ok": true,
+     "detail": {
+      "id": "prints",
+      "seenT": 0,
+      "leaving": false,
+      "prints": 28,
+      "wall": 5.32,
+      "end": {
+       "x": 514.53,
+       "z": -429.12
+      },
+      "d": 21.8
+     }
+    },
+    {
+     "name": "prints: found once, kept in the flag",
+     "ok": true,
+     "detail": {
+      "found": [
+       "lamp",
+       "prints"
+      ],
+      "flag": "{\"ver\":1,\"f\":{\"lamp\":1,\"prints\":1}}"
+     }
+    },
+    {
+     "name": "prints: one short line (6 words) and the count",
+     "ok": true,
+     "detail": {
+      "sub": "The footprints end at the wall.",
+      "cnt": [
+       "? Strange things: 2 of 8",
+       "? Strange things: 1 of 8"
+      ]
+     }
+    },
+    {
+     "name": "prints: no reward (money and things the same)",
+     "ok": true,
+     "detail": {
+      "p0": {
+       "money": 0,
+       "items": "{\"item_meal_odana\":2,\"item_apupa\":2,\"item_saktu\":1,\"item_honey\":1,\"item_fruit_jujube\":3,\"item_water_skin\":5,\"item_herb_paste\":1}"
+      },
+      "p1": {
+       "money": 0,
+       "items": "{\"item_meal_odana\":2,\"item_apupa\":2,\"item_saktu\":1,\"item_honey\":1,\"item_fruit_jujube\":3,\"item_water_skin\":5,\"item_herb_paste\":1}"
+      }
+     }
+    },
+    {
+     "name": "well: found once, kept in the flag",
+     "ok": true,
+     "detail": {
+      "found": [
+       "lamp",
+       "prints",
+       "well"
+      ],
+      "flag": "{\"ver\":1,\"f\":{\"lamp\":1,\"prints\":1,\"well\":1}}"
+     }
+    },
+    {
+     "name": "well: one short line (10 words) and the count",
+     "ok": true,
+     "detail": {
+      "sub": "A voice recites in the well. No one is there.",
+      "cnt": [
+       "? Strange things: 3 of 8"
+      ]
+     }
+    },
+    {
+     "name": "well: no reward (money and things the same)",
+     "ok": true,
+     "detail": {
+      "p0": {
+       "money": 0,
+       "items": "{\"item_meal_odana\":2,\"item_apupa\":2,\"item_saktu\":1,\"item_honey\":1,\"item_fruit_jujube\":3,\"item_water_skin\":5,\"item_herb_paste\":1}"
+      },
+      "p1": {
+       "money": 0,
+       "items": "{\"item_meal_odana\":2,\"item_apupa\":2,\"item_saktu\":1,\"item_honey\":1,\"item_fruit_jujube\":3,\"item_water_skin\":5,\"item_herb_paste\":1}"
+      }
+     }
+    },
+    {
+     "name": "deer: found once, kept in the flag",
+     "ok": true,
+     "detail": {
+      "found": [
+       "lamp",
+       "prints",
+       "well",
+       "deer"
+      ],
+      "flag": "{\"ver\":1,\"f\":{\"lamp\":1,\"prints\":1,\"well\":1,\"deer\":1}}"
+     }
+    },
+    {
+     "name": "deer: one short line (9 words) and the count",
+     "ok": true,
+     "detail": {
+      "sub": "A white deer in the mist. Then only mist.",
+      "cnt": [
+       "? Strange things: 4 of 8"
+      ]
+     }
+    },
+    {
+     "name": "deer: no reward (money and things the same)",
+     "ok": true,
+     "detail": {
+      "p0": {
+       "money": 0,
+       "items": "{\"item_meal_odana\":2,\"item_apupa\":2,\"item_saktu\":1,\"item_honey\":1,\"item_fruit_jujube\":3,\"item_water_skin\":5,\"item_herb_paste\":1}"
+      },
+      "p1": {
+       "money": 0,
+       "items": "{\"item_meal_odana\":2,\"item_apupa\":2,\"item_saktu\":1,\"item_honey\":1,\"item_fruit_jujube\":3,\"item_water_skin\":5,\"item_herb_paste\":1}"
+      }
+     }
+    },
+    {
+     "name": "wheel: found once, kept in the flag",
+     "ok": true,
+     "detail": {
+      "found": [
+       "lamp",
+       "prints",
+       "well",
+       "deer",
+       "wheel"
+      ],
+      "flag": "{\"ver\":1,\"f\":{\"lamp\":1,\"prints\":1,\"well\":1,\"deer\":1,\"wheel\":1}}"
+     }
+    },
+    {
+     "name": "wheel: one short line (7 words) and the count",
+     "ok": true,
+     "detail": {
+      "sub": "An old wheel hums in the wind.",
+      "cnt": [
+       "? Strange things: 5 of 8"
+      ]
+     }
+    },
+    {
+     "name": "wheel: no reward (money and things the same)",
+     "ok": true,
+     "detail": {
+      "p0": {
+       "money": 0,
+       "items": "{\"item_meal_odana\":2,\"item_apupa\":2,\"item_saktu\":1,\"item_honey\":1,\"item_fruit_jujube\":3,\"item_water_skin\":5,\"item_herb_paste\":1}"
+      },
+      "p1": {
+       "money": 0,
+       "items": "{\"item_meal_odana\":2,\"item_apupa\":2,\"item_saktu\":1,\"item_honey\":1,\"item_fruit_jujube\":3,\"item_water_skin\":5,\"item_herb_paste\":1}"
+      }
+     }
+    },
+    {
+     "name": "figure: seen but not yet found (it is still there)",
+     "ok": true,
+     "detail": [
+      "lamp",
+      "prints",
+      "well",
+      "deer",
+      "wheel"
+     ]
+    },
+    {
+     "name": "figure: found once, kept in the flag",
+     "ok": true,
+     "detail": {
+      "found": [
+       "lamp",
+       "prints",
+       "well",
+       "deer",
+       "wheel",
+       "figure"
+      ],
+      "flag": "{\"ver\":1,\"f\":{\"lamp\":1,\"prints\":1,\"well\":1,\"deer\":1,\"wheel\":1,\"figure\":1}}"
+     }
+    },
+    {
+     "name": "figure: one short line (7 words) and the count",
+     "ok": true,
+     "detail": {
+      "sub": "The one on the wall is gone.",
+      "cnt": [
+       "? Strange things: 6 of 8"
+      ]
+     }
+    },
+    {
+     "name": "figure: no reward (money and things the same)",
+     "ok": true,
+     "detail": {
+      "p0": {
+       "money": 0,
+       "items": "{\"item_meal_odana\":2,\"item_apupa\":2,\"item_saktu\":1,\"item_honey\":1,\"item_fruit_jujube\":3,\"item_water_skin\":5,\"item_herb_paste\":1}"
+      },
+      "p1": {
+       "money": 0,
+       "items": "{\"item_meal_odana\":2,\"item_apupa\":2,\"item_saktu\":1,\"item_honey\":1,\"item_fruit_jujube\":3,\"item_water_skin\":5,\"item_herb_paste\":1}"
+      }
+     }
+    },
+    {
+     "name": "drum: found once, kept in the flag",
+     "ok": true,
+     "detail": {
+      "found": [
+       "lamp",
+       "prints",
+       "well",
+       "deer",
+       "wheel",
+       "figure",
+       "drum"
+      ],
+      "flag": "{\"ver\":1,\"f\":{\"lamp\":1,\"prints\":1,\"well\":1,\"deer\":1,\"wheel\":1,\"figure\":1,\"drum\":1}}"
+     }
+    },
+    {
+     "name": "drum: one short line (7 words) and the count",
+     "ok": true,
+     "detail": {
+      "sub": "The drum stops. The field is empty.",
+      "cnt": [
+       "? Strange things: 7 of 8"
+      ]
+     }
+    },
+    {
+     "name": "drum: no reward (money and things the same)",
+     "ok": true,
+     "detail": {
+      "p0": {
+       "money": 0,
+       "items": "{\"item_meal_odana\":2,\"item_apupa\":2,\"item_saktu\":1,\"item_honey\":1,\"item_fruit_jujube\":3,\"item_water_skin\":5,\"item_herb_paste\":1}"
+      },
+      "p1": {
+       "money": 0,
+       "items": "{\"item_meal_odana\":2,\"item_apupa\":2,\"item_saktu\":1,\"item_honey\":1,\"item_fruit_jujube\":3,\"item_water_skin\":5,\"item_herb_paste\":1}"
+      }
+     }
+    },
+    {
+     "name": "ruts: found once, kept in the flag",
+     "ok": true,
+     "detail": {
+      "found": [
+       "lamp",
+       "prints",
+       "well",
+       "deer",
+       "wheel",
+       "figure",
+       "drum",
+       "ruts"
+      ],
+      "flag": "{\"ver\":1,\"f\":{\"lamp\":1,\"prints\":1,\"well\":1,\"deer\":1,\"wheel\":1,\"figure\":1,\"drum\":1,\"ruts\":1}}"
+     }
+    },
+    {
+     "name": "ruts: one short line (9 words) and the count",
+     "ok": true,
+     "detail": {
+      "sub": "The wheel marks end here, in the open field.",
+      "cnt": [
+       "? Strange things: 8 of 8"
+      ]
+     }
+    },
+    {
+     "name": "ruts: no reward (money and things the same)",
+     "ok": true,
+     "detail": {
+      "p0": {
+       "money": 0,
+       "items": "{\"item_meal_odana\":2,\"item_apupa\":2,\"item_saktu\":1,\"item_honey\":1,\"item_fruit_jujube\":3,\"item_water_skin\":5,\"item_herb_paste\":1}"
+      },
+      "p1": {
+       "money": 0,
+       "items": "{\"item_meal_odana\":2,\"item_apupa\":2,\"item_saktu\":1,\"item_honey\":1,\"item_fruit_jujube\":3,\"item_water_skin\":5,\"item_herb_paste\":1}"
+      }
+     }
+    },
+    {
+     "name": "Kirti % is the same after all eight (they give nothing, not even fame)",
+     "ok": true,
+     "detail": {
+      "k0": 3.6,
+      "k1": 3.6,
+      "strange": {
+       "done": 8,
+       "total": 8,
+       "got": [
+        "lamp",
+        "prints",
+        "well",
+        "deer",
+        "wheel",
+        "figure",
+        "drum",
+        "ruts"
+       ]
+      }
+     }
+    },
+    {
+     "name": "found once per save: the lamp does not come again",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [
+    {
+     "file": "out/mystery/desktop_lamp.png",
+     "note": "a lamp burning on the Ganga at night, no one near"
+    },
+    {
+     "file": "out/mystery/desktop_prints.png",
+     "note": "footprints in the morning dust that end at the west rampart"
+    },
+    {
+     "file": "out/mystery/desktop_well.png",
+     "note": "the south well at dawn: a voice recites down in it"
+    },
+    {
+     "file": "out/mystery/desktop_deer.png",
+     "note": "a white deer in the dawn mist on the north-west fields"
+    },
+    {
+     "file": "out/mystery/desktop_deer_gone.png",
+     "note": "the deer fades into the mist"
+    },
+    {
+     "file": "out/mystery/desktop_wheel.png",
+     "note": "an old chariot wheel half in the earth by the west road"
+    },
+    {
+     "file": "out/mystery/desktop_figure.png",
+     "note": "at dusk someone stands on the west wall walk"
+    },
+    {
+     "file": "out/mystery/desktop_figure_gone.png",
+     "note": "up on the wall walk: no one is there"
+    },
+    {
+     "file": "out/mystery/desktop_drum.png",
+     "note": "the field where the drum beat: empty"
+    },
+    {
+     "file": "out/mystery/desktop_ruts.png",
+     "note": "chariot ruts leave the south road into the fields"
+    }
+   ],
+   "audit": [
+    {
+     "key": "lamp0",
+     "what": "lamp",
+     "loaded": true,
+     "y": -0.08,
+     "ground": -0.08,
+     "inside": false,
+     "prop": null,
+     "tree": false
+    },
+    {
+     "key": "lamp1",
+     "what": "lamp",
+     "loaded": true,
+     "y": -0.04,
+     "ground": -0.04,
+     "inside": false,
+     "prop": null,
+     "tree": false
+    },
+    {
+     "key": "prints0",
+     "what": "prints",
+     "loaded": true,
+     "y": 4.33,
+     "ground": 4.33,
+     "inside": false,
+     "prop": null,
+     "tree": false
+    },
+    {
+     "key": "prints1",
+     "what": "prints",
+     "loaded": true,
+     "y": 4.36,
+     "ground": 4.36,
+     "inside": false,
+     "prop": null,
+     "tree": false
+    },
+    {
+     "key": "well0",
+     "what": "well",
+     "loaded": true,
+     "y": 4.75,
+     "ground": 4.75,
+     "inside": false,
+     "prop": null,
+     "tree": false
+    },
+    {
+     "key": "deer0",
+     "what": "deer",
+     "loaded": true,
+     "y": 4.45,
+     "ground": 4.45,
+     "inside": false,
+     "prop": null,
+     "tree": false
+    },
+    {
+     "key": "wheel0",
+     "what": "wheel",
+     "loaded": true,
+     "y": 4.21,
+     "ground": 4.21,
+     "inside": false,
+     "prop": null,
+     "tree": false
+    },
+    {
+     "key": "figure",
+     "what": "top",
+     "loaded": true,
+     "y": 11.17,
+     "ground": 4.21,
+     "inside": false,
+     "prop": null,
+     "tree": false
+    },
+    {
+     "key": "drum0",
+     "what": "drum",
+     "loaded": true,
+     "y": 4.11,
+     "ground": 4.11,
+     "inside": false,
+     "prop": null,
+     "tree": false
+    },
+    {
+     "key": "ruts0",
+     "what": "ruts",
+     "loaded": true,
+     "y": 4.94,
+     "ground": 4.94,
+     "inside": false,
+     "prop": null,
+     "tree": false
+    },
+    {
+     "key": "ruts1",
+     "what": "ruts",
+     "loaded": true,
+     "y": 5.73,
+     "ground": 5.73,
+     "inside": false,
+     "prop": null,
+     "tree": false
+    }
+   ]
+  }
+ },
+ "finished": "2026-12-22T16:14:59.926Z"
+}

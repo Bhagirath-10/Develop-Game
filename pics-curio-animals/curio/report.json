@@ -1,0 +1,206 @@
+{
+ "started": "2026-12-22T15:32:03.381Z",
+ "runs": {
+  "desktop": {
+   "checks": [
+    {
+     "name": "page loaded (first)",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "dog: waits at its place",
+     "ok": true
+    },
+    {
+     "name": "dog: its toast when it is first seen",
+     "ok": true,
+     "detail": [
+      "A stray dog wags at you"
+     ]
+    },
+    {
+     "name": "dog: drawn (built model, visible meshes)",
+     "ok": true,
+     "detail": {
+      "id": "dog",
+      "kind": "dog",
+      "phase": "lead",
+      "i": 1,
+      "n": 10,
+      "x": 760,
+      "y": 4,
+      "z": -305,
+      "cache": false,
+      "opened": false,
+      "model": "built",
+      "meshes": 1
+     }
+    },
+    {
+     "name": "dog: its gift (+1 nishka) and it is kept in the flag",
+     "ok": true,
+     "detail": {
+      "m0": 0,
+      "money": 1
+     }
+    },
+    {
+     "name": "dog: a rumour of the town is marked (echoes)",
+     "ok": true,
+     "detail": {
+      "r0": null,
+      "r1": {
+       "id": "suta_song",
+       "x": 9.3145,
+       "y": 9.08,
+       "cx": 9.336715394351028,
+       "cy": 9.038218919905916,
+       "r": 182,
+       "day": 1,
+       "seen": false
+      }
+     }
+    },
+    {
+     "name": "crow: waits at its place",
+     "ok": true
+    },
+    {
+     "name": "crow: its toast when it is first seen",
+     "ok": true,
+     "detail": [
+      "✦ The dog eats. Dharma keeps such friends.",
+      "? Rumour: a lost song?",
+      "A white crow watches you"
+     ]
+    },
+    {
+     "name": "crow: drawn (bird model, visible meshes)",
+     "ok": true,
+     "detail": {
+      "id": "crow",
+      "kind": "crow",
+      "phase": "lead",
+      "i": 1,
+      "n": 7,
+      "x": 1031,
+      "y": 5.32,
+      "z": 107,
+      "cache": false,
+      "opened": false,
+      "model": "bird",
+      "meshes": 3
+     }
+    },
+    {
+     "name": "crow: its gift (+4 nishka) and it is kept in the flag",
+     "ok": true,
+     "detail": {
+      "m0": 1,
+      "money": 5
+     }
+    },
+    {
+     "name": "kingfisher: waits at its place",
+     "ok": true
+    },
+    {
+     "name": "kingfisher: its toast when it is first seen",
+     "ok": true,
+     "detail": [
+      "+4 nishka",
+      "✦ Old gold, left with the dead.",
+      "A kingfisher calls"
+     ]
+    },
+    {
+     "name": "kingfisher: drawn (bird model, visible meshes)",
+     "ok": true,
+     "detail": {
+      "id": "kingfisher",
+      "kind": "kingfisher",
+      "phase": "lead",
+      "i": 1,
+      "n": 5,
+      "x": 1708.65,
+      "y": 4.76,
+      "z": -335.44,
+      "cache": false,
+      "opened": false,
+      "model": "bird",
+      "meshes": 3
+     }
+    },
+    {
+     "name": "kingfisher: its gift (+3 nishka) and it is kept in the flag",
+     "ok": true,
+     "detail": {
+      "m0": 5,
+      "money": 8
+     }
+    },
+    {
+     "name": "kingfisher: star-stone circles near the river are drawn",
+     "ok": true,
+     "detail": [
+      {
+       "id": "echo:rumour",
+       "kind": "rumour",
+       "area": 182,
+       "note": "a lost song?"
+      },
+      {
+       "id": "curio:s20",
+       "kind": "rumour",
+       "area": 40,
+       "note": "a star stone?"
+      },
+      {
+       "id": "curio:s19",
+       "kind": "rumour",
+       "area": 40,
+       "note": "a star stone?"
+      },
+      {
+       "id": "curio:s18",
+       "kind": "rumour",
+       "area": 40,
+       "note": "a star stone?"
+      }
+     ]
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [
+    {
+     "file": "out/curio/desktop_dog_leads.png",
+     "note": "the dog leads, the hero behind it"
+    },
+    {
+     "file": "out/curio/desktop_crow_leads.png",
+     "note": "the crow leads, the hero behind it"
+    },
+    {
+     "file": "out/curio/desktop_crow_end.png",
+     "note": "the white crow at the cremation grove, the clay pot it found"
+    },
+    {
+     "file": "out/curio/desktop_kingfisher_leads.png",
+     "note": "the kingfisher leads, the hero behind it"
+    },
+    {
+     "file": "out/curio/desktop_kingfisher_end.png",
+     "note": "the kingfisher on the bank, the bronze bowl"
+    }
+   ]
+  }
+ },
+ "finished": "2026-12-22T16:26:27.138Z"
+}

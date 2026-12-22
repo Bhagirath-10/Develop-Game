@@ -1,0 +1,456 @@
+{
+ "started": "2026-12-22T16:14:07.733Z",
+ "runs": {
+  "desktop": {
+   "checks": [
+    {
+     "name": "page loaded",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "Settings > Guide is Path by default",
+     "ok": true
+    },
+    {
+     "name": "Path: the radar plans a route and draws the gold line",
+     "ok": true,
+     "detail": {
+      "gold": 468,
+      "route": 2,
+      "target": {
+       "x": 9.020999999999999,
+       "y": 9.2906,
+       "kind": "objective"
+      }
+     }
+    },
+    {
+     "name": "Wind: no gold line on the radar (the route is still planned)",
+     "ok": true,
+     "detail": {
+      "gold": 0
+     }
+    },
+    {
+     "name": "Wind: Y sends a gust",
+     "ok": true,
+     "detail": {
+      "ok": true,
+      "src": "key",
+      "t": 6.9,
+      "dir": {
+       "x": 0.923,
+       "y": 0.385
+      },
+      "bearing": 67,
+      "via": "route",
+      "distM": 130,
+      "target": {
+       "x": 9.020999999999999,
+       "y": 9.2906,
+       "kind": "objective"
+      },
+      "leaves": 60
+     }
+    },
+    {
+     "name": "Wind: the gust blows the way of the route (within 12°)",
+     "ok": true,
+     "detail": {
+      "gust": 67,
+      "route": 67,
+      "straight": 67
+     }
+    },
+    {
+     "name": "Wind: the gust points toward the objective (within 80°)",
+     "ok": true,
+     "detail": {
+      "gust": 67,
+      "straight": 67
+     }
+    },
+    {
+     "name": "Wind: the grass bends in a band that runs the gust's way",
+     "ok": true,
+     "detail": {
+      "x": 0.923,
+      "z": -0.385,
+      "k": 0.9,
+      "front": 3.5
+     }
+    },
+    {
+     "name": "Wind: the leaves go the gust's way (metres along, little across)",
+     "ok": true,
+     "detail": {
+      "t": 0.8,
+      "drift": {
+       "n": 32,
+       "along": 3.8,
+       "across": 0,
+       "up": 0.8,
+       "t": 0.8
+      },
+      "visible": true
+     }
+    },
+    {
+     "name": "Wind: at rest the grass has no gust",
+     "ok": true,
+     "detail": {
+      "x": 1,
+      "z": 0,
+      "k": 0,
+      "front": 0
+     }
+    },
+    {
+     "name": "Wind: with nowhere to go, \"The wind is still\"",
+     "ok": true,
+     "detail": {
+      "still": {
+       "ok": false,
+       "why": "none",
+       "src": "key"
+      },
+      "toasts": [
+       "The wind is still"
+      ]
+     }
+    },
+    {
+     "name": "Path: Y sends no gust",
+     "ok": true,
+     "detail": {
+      "ok": false,
+      "why": "mode",
+      "src": "key"
+     }
+    },
+    {
+     "name": "Birds: hidden things are known (stones, animals, the suta)",
+     "ok": true,
+     "detail": [
+      {
+       "key": "s5",
+       "x": 8.9885,
+       "y": 9.186,
+       "kind": "stone",
+       "d": 66
+      },
+      {
+       "key": "s3",
+       "x": 8.991,
+       "y": 9.1806,
+       "kind": "stone",
+       "d": 67
+      },
+      {
+       "key": "s4",
+       "x": 8.9919,
+       "y": 9.1354,
+       "kind": "stone",
+       "d": 70
+      },
+      {
+       "key": "s12",
+       "x": 9.0076,
+       "y": 9.2231,
+       "kind": "stone",
+       "d": 102
+      }
+     ]
+    },
+    {
+     "name": "Birds: within 80 m of a hidden thing a flock lifts off",
+     "ok": true,
+     "detail": {
+      "key": "s5",
+      "near": [
+       {
+        "key": "s5",
+        "x": 8.9885,
+        "y": 9.186,
+        "kind": "stone",
+        "d": 66
+       },
+       {
+        "key": "s3",
+        "x": 8.991,
+        "y": 9.1806,
+        "kind": "stone",
+        "d": 67
+       },
+       {
+        "key": "s4",
+        "x": 8.9919,
+        "y": 9.1354,
+        "kind": "stone",
+        "d": 70
+       }
+      ]
+     }
+    },
+    {
+     "name": "Birds: 5-7 birds, drawn, up off the ground",
+     "ok": true,
+     "detail": {
+      "key": "s5",
+      "kind": "stone",
+      "phase": "lift",
+      "n": 7,
+      "t": 0.9,
+      "x": 8.938369804989156,
+      "y": 9.164072659727116,
+      "up": 4,
+      "toGoal": 54.7,
+      "closest": 55.5,
+      "visible": true,
+      "count": 7
+     }
+    },
+    {
+     "name": "Birds: they fly to it (within 9 m of it)",
+     "ok": true,
+     "detail": {
+      "key": "s5",
+      "kind": "stone",
+      "phase": "circle",
+      "n": 7,
+      "t": 7.6,
+      "x": 8.987108850155384,
+      "y": 9.179139628136184,
+      "up": 7.1,
+      "toGoal": 7,
+      "closest": 5.9,
+      "visible": true,
+      "count": 7
+     }
+    },
+    {
+     "name": "Birds: the flock goes",
+     "ok": true,
+     "detail": null
+    },
+    {
+     "name": "Birds: not the same thing again at once",
+     "ok": true,
+     "detail": {
+      "again": "s3",
+      "key": "s5"
+     }
+    },
+    {
+     "name": "Birds: none far from every hidden thing",
+     "ok": true,
+     "detail": {
+      "none": null,
+      "far": []
+     }
+    },
+    {
+     "name": "Smoke: a chance meeting without a plume of its own starts",
+     "ok": true,
+     "detail": {
+      "id": "old_man",
+      "s": {
+       "id": "old_man",
+       "phase": "cue",
+       "dist": 95.7,
+       "people": 1,
+       "animals": 0,
+       "props": 0,
+       "plume": false,
+       "met": false,
+       "said": 0,
+       "result": null,
+       "applied": null,
+       "foes": 0,
+       "spawn": {
+        "d": 95.7,
+        "off": 101,
+        "inView": false
+       }
+      }
+     }
+    },
+    {
+     "name": "Smoke: the column stands by the meeting (within 12 m)",
+     "ok": true,
+     "detail": {
+      "sm": {
+       "id": "old_man",
+       "k": 0.76,
+       "near": 100.8,
+       "km": {
+        "x": 8.867347388542468,
+        "y": 9.085720785545018
+       },
+       "sprites": 9
+      },
+      "live": {
+       "x": 8.873006643885741,
+       "y": 9.082725317474809
+      },
+      "phase": "cue"
+     }
+    },
+    {
+     "name": "Smoke: it goes once the hero is there",
+     "ok": true,
+     "detail": {
+      "met": {
+       "live": {
+        "phase": "meet",
+        "dist": 2.6
+       },
+       "end": {
+        "id": "raiders",
+        "why": "test",
+        "result": null
+       }
+      },
+      "smoke": null
+     }
+    },
+    {
+     "name": "Clues: the clue is short and plain (≤12 words, no metres, no ids)",
+     "ok": true,
+     "detail": "West of Market lane, past the banyan"
+    },
+    {
+     "name": "Clues: no metres on the objective line",
+     "ok": true,
+     "detail": "none"
+    },
+    {
+     "name": "Clues: a circle round the place, the place inside it but not at its middle",
+     "ok": true,
+     "detail": {
+      "x": 9.028643195488806,
+      "y": 9.256444743263739,
+      "r": 0.07
+     }
+    },
+    {
+     "name": "Clues: no gold line on the radar",
+     "ok": true,
+     "detail": {
+      "gold": 1
+     }
+    },
+    {
+     "name": "Clues: no beam over the objective from afar",
+     "ok": true
+    },
+    {
+     "name": "Clues: lines from round the town are short and whole",
+     "ok": true,
+     "detail": {
+      "samples": [
+       "West of Market lane, past Milk sellers' yard",
+       "West of Market lane, past the banyan",
+       "West of Market lane, through the gate",
+       "West of Market lane, past the stables",
+       "West of Market lane, past the banyan",
+       "Close by, to the south-west"
+      ],
+      "bad": []
+     }
+    },
+    {
+     "name": "Clues: a landmark or a tree names the way in most lines",
+     "ok": true,
+     "detail": [
+      "West of Market lane, past Milk sellers' yard",
+      "West of Market lane, past the banyan",
+      "West of Market lane, through the gate",
+      "West of Market lane, past the stables",
+      "West of Market lane, past the banyan",
+      "Close by, to the south-west"
+     ]
+    },
+    {
+     "name": "Clues: the pause map opens",
+     "ok": true,
+     "detail": "pause"
+    },
+    {
+     "name": "Clues: close by, the true pin comes back (no circle)",
+     "ok": true
+    },
+    {
+     "name": "Clues: in Hindi the clue is Hindi",
+     "ok": true,
+     "detail": "बाज़ार की गली के पश्चिम में, बरगद से आगे"
+    },
+    {
+     "name": "Clues: in free roam the \"Next\" line gets a clue too",
+     "ok": true,
+     "detail": {
+      "nextOn": true,
+      "cn": {
+       "text": "North-east of the arena",
+       "on": true,
+       "target": {
+        "x": 8.725999999999999,
+        "y": 9.316,
+        "kind": "giver",
+        "line": "next"
+       },
+       "shown": true
+      }
+     }
+    },
+    {
+     "name": "Path: no clue line",
+     "ok": true
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": {
+      "page": [],
+      "game": []
+     }
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [
+    {
+     "file": "out/guide/desktop_path_radar.png",
+     "note": "Path (the default): the gold line on the radar"
+    },
+    {
+     "file": "out/guide/desktop_wind_gust.png",
+     "note": "Wind: Y sends a gust; leaves and dust blow the way to go"
+    },
+    {
+     "file": "out/guide/desktop_birds_lift.png",
+     "note": "Birds: a flock lifts off toward a hidden star stone"
+    },
+    {
+     "file": "out/guide/desktop_smoke_column.png",
+     "note": "Smoke: a column over a chance meeting on the road"
+    },
+    {
+     "file": "out/guide/desktop_clues_hud.png",
+     "note": "Clues: a spoken hint under the objective; a circle on the radar"
+    },
+    {
+     "file": "out/guide/desktop_clues_map.png",
+     "note": "Clues: the map shows a circle, not a pin"
+    },
+    {
+     "file": "out/guide/desktop_clues_hindi.png",
+     "note": "Clues in Hindi"
+    }
+   ]
+  }
+ },
+ "passes": 35,
+ "fails": 0
+}
