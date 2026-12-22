@@ -21,6 +21,7 @@ import { JW } from './activities_words.js';
 import { loadHorse, makeHorse, animateHorse } from './player/mount.js';
 import { MOVES, applyPose, skipped } from './player/body.js';
 import { inTopBand } from '../ui/labelzone.js';
+import { ActivityTwists } from './activities_twists.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const flat = (v) => V(v.x, 0, v.z);
@@ -76,6 +77,7 @@ export class Activities {
     this.g = g; this.run = null; this.menu = null; this.offered = null; this.people = new Map(); this.acc = 1; this.simT = 0;
     this.cool = {}; this.lastTo = null; this.escT = 0; this.statText = null; this.labelKind = null;
     this.reset();
+    this.tw = new ActivityTwists(this);          // the twists and metals of the jobs (activities_twists.js)
     const hud = g.hud;
     if (!document.getElementById('g-jobs-css')) { const s = document.createElement('style'); s.id = 'g-jobs-css'; s.textContent = CSS; document.head.appendChild(s); }
     this.card = document.createElement('div'); this.card.className = 'g-jobcard'; hud.root.appendChild(this.card);
@@ -236,6 +238,7 @@ export class Activities {
       if (d < nearD && this.available(k)) { nearD = d; near = k; }
     }
     this.labelKind = nearD < 70 ? near : null;
+    this.tw.dress();
     // the offer: standing on a spot (or by its person), nothing else going on
     let off = null;
     if (!this.run && !this.blocked()) {
@@ -330,6 +333,7 @@ export class Activities {
     if (this.run || this.blocked()) return false;
     if (wager > 0 && !this.spend(wager, 'wager: ' + kind)) { g.hud.toast(this.w('not_enough'), 1.5); return false; }
     const r = this.run = { kind, wager, t: 0, stage: 'run' };
+    this.card.classList.remove('on'); this.cardLeft = 0;            // the last job's card goes when a new one starts
     this.blips(false); this.offered = null;
     const hud = g.hud;
     if (kind === 'courier') {
@@ -377,6 +381,7 @@ export class Activities {
       this.objective(() => this.w('o_bounty', { name: g.hud.name(n.npcId) }));
       hud.toast(this.w('bounty_seen'), 3);
     }
+    this.tw.begin(r);
     g.bus.emit('ActivityStarted', { kind, wager });
     return true;
   }
@@ -390,6 +395,7 @@ export class Activities {
   placeName(id) { const l = this.g.locs.get(id); return l && l.name ? (this.lang === 'hi' ? l.name.hi || l.name.en : l.name.en) : id; }
   update(dt) {
     const r = this.run, g = this.g, h = this.hero; r.t += dt;
+    if (!this.tw.pre(dt, r)) return;
     const me = g.heroF0();
     switch (r.kind) {
       case 'courier': {
@@ -451,6 +457,7 @@ export class Activities {
         break;
       }
     }
+    if (this.run === r) this.tw.post(dt, r);
   }
   // ---- the race: the rider's horse along the route, the player's marks
   updateRace(dt, r, me) {
@@ -537,11 +544,18 @@ export class Activities {
   makeCamp(at) {
     this.clearCamp();
     const grp = new THREE.Group();
-    const tent = new THREE.Mesh(new THREE.ConeGeometry(1.6, 2.2, 5, 1, true), new THREE.MeshStandardMaterial({ color: 0x6b5236, roughness: 1, side: THREE.DoubleSide }));
-    tent.position.set(-2.5, 1.1, -1.5); tent.castShadow = true;
+    // a ridge tent of patched cloth over a pole (not a bare cone: a reviewer saw a black pyramid), open at both ends
+    const tri = new THREE.Shape([new THREE.Vector2(-1.5, 0), new THREE.Vector2(0, 1.7), new THREE.Vector2(1.5, 0)]);
+    const tent = new THREE.Mesh(new THREE.ExtrudeGeometry(tri, { depth: 2.8, bevelEnabled: false }).translate(0, 0, -1.4), new THREE.MeshStandardMaterial({ color: 0xa08458, roughness: 1, side: THREE.DoubleSide }));
+    tent.position.set(-2.8, 0, -1.8); tent.rotation.y = 0.5; tent.castShadow = true;
     const fire = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.12, 5, 9).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x3a3330, roughness: 1, emissive: 0x401000 }));
     fire.position.set(0.5, 0.08, 0.5);
-    grp.add(tent, fire); grp.position.copy(at); this.g.root.add(grp); this.camp = grp;
+    // the embers and a low flame in the ring, and two logs to sit on
+    const flame = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.6, 6), new THREE.MeshStandardMaterial({ color: 0xff8a2a, emissive: 0xff5a10, emissiveIntensity: 1.6, roughness: 1 }));
+    flame.position.set(0.5, 0.32, 0.5);
+    const logs = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 1.6, 6).rotateZ(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x5a4028, roughness: 1 }));
+    logs.position.set(0.5, 0.16, 2.0);
+    grp.add(tent, fire, flame, logs); grp.position.copy(at); this.g.root.add(grp); this.camp = grp;
   }
   clearCamp() { if (this.camp) { this.g.root.remove(this.camp); this.camp = null; } }
 
@@ -568,6 +582,7 @@ export class Activities {
   // a run ends: the result card, the save (ui.js autosaves on ActivityEnded), everything cleaned up
   finish(won, info) {
     const r = this.run; if (!r) return;
+    this.tw.finish(r, won, info);
     if (!won && r.wager > 0 && !info.noLoss) info.rows = [[this.w('wager'), `−${this.money(r.wager)}`], ...(info.rows || [])];
     this.showCard(r.kind, info, won);
     this.cleanup(r);
@@ -593,6 +608,7 @@ export class Activities {
     if (r.kind === 'archery' && g.arch && g.arch.objectiveId === 'job_archery') g.stopArchery();
     if (r.kind === 'race') { this.clearHorse(); this.despawnPerson('race'); }
     if (r.kind === 'bounty') { this.despawnPerson('bounty'); this.clearCamp(); }
+    this.tw.cleanup(r);
     this.acc = 1;
   }
   showCard(kind, info, won) {
@@ -600,7 +616,7 @@ export class Activities {
     const rows = [...(info.pay ? [[this.w('pay'), `+${this.money(info.pay)}`]] : []), ...(info.rows || [])];
     this.card.innerHTML = `<small>${esc(this.w(kind + '_short'))}</small><b class="t">${esc(this.w(kind))}</b><div class="res ${won ? '' : 'bad'}">${esc(info.res)}</div>` +
       rows.map(([a, b]) => `<div class="row"><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('') + (info.nb ? `<div class="row"><span></span><b class="nb">${esc(this.w('new_best'))}</b></div>` : '');
-    this.card.classList.add('on'); this.lastCard = { kind, won: !!won, res: info.res, pay: info.pay || 0, nb: !!info.nb };
+    this.card.classList.add('on'); this.lastCard = { kind, won: !!won, res: info.res, pay: info.pay || 0, nb: !!info.nb, metal: info.metal || null, bonus: info.bonus || 0 };
     this.cardLeft = 8;                       // seconds of game time (tick), so a slow computer still shows it
   }
 
@@ -629,6 +645,7 @@ export class Activities {
         for (let d = 0; d <= L; d += 5) { const q = g.sceneOf(A.clone().lerp(P, d / L)); const top = g.world.heightAt(q, true), gr = g.world.heightAt(q, false); if (top !== null && gr !== null && top - gr > 1.2) n++; } return { blocked: n, len: Math.round(L) }; },
       reset: () => j.reset(), toJson: () => j.toJson(), fromJson: (x) => j.fromJson(x),
       back: () => j.back(), pick: (id) => j.pick(id),
+      ...j.tw.testApi(),
     };
   }
 }

@@ -13,6 +13,9 @@ import { execSync } from 'node:child_process';
 import fs from 'node:fs';
 
 const OUT = process.argv[2] || 'phone';
+const APP = process.env.APP_ID || 'com.rathayuga.preview';          // the store build has its own id (release.yml)
+const START = `${APP}/com.rathayuga.preview.MainActivity`;
+const WHOLE = process.env.WHOLE === '1';                             // the store build: every file came with the app
 fs.mkdirSync(OUT, { recursive: true });
 const sh = (c) => execSync(c, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -22,9 +25,9 @@ const front = () => {
   // the activity that is really in front (the window focus can still name a home app that was switched off)
   let top = '';
   try { top = sh(`adb shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity'`); } catch { /* none */ }
-  if (top && !top.includes('com.rathayuga.preview')) {
+  if (top && !top.includes(APP)) {
     console.log(`  another app is in front (${top.trim()}): bringing the game back`);
-    try { sh('adb shell am start -n com.rathayuga.preview/.MainActivity'); } catch { /* retried next time */ }
+    try { sh(`adb shell am start -n ${START}`); } catch { /* retried next time */ }
     return false;
   }
   return true;
@@ -46,7 +49,7 @@ for (let i = 0; i < 90 && !sock; i++) {
   try { sock = sh(`adb shell cat /proc/net/unix | grep -o 'webview_devtools_remote_[0-9]*' | head -1`); } catch { /* not yet */ }
   if (!sock) await sleep(2000);
 }
-let pid = ''; try { pid = sh('adb shell pidof com.rathayuga.preview'); } catch { /* not running */ }
+let pid = ''; try { pid = sh(`adb shell pidof ${APP}`); } catch { /* not running */ }
 check('the app starts (process and WebView up)', pid && sock, { pid, sock });
 if (!sock) { try { shot('00_no_webview', 'the screen when the WebView did not come up'); } catch { /* no screen */ } finish(); }
 sh(`adb forward tcp:9222 localabstract:${sock}`);
@@ -64,7 +67,7 @@ for (let i = 0; i < 135 && !pages.some((p) => p.url.includes('appassets.androidp
     restarted = true;
     console.log(`  [${secs()} s] no game page after 90 s: starting the app afresh`);
     try { shot('00_before_restart', 'the screen when the page had not come after 90 s'); } catch { /* no screen */ }
-    try { sh('adb shell am force-stop com.rathayuga.preview'); await sleep(2000); sh('adb shell am start -W -n com.rathayuga.preview/.MainActivity'); } catch (e) { console.log('  restart failed: ' + e); }
+    try { sh(`adb shell am force-stop ${APP}`); await sleep(2000); sh(`adb shell am start -W -n ${START}`); } catch (e) { console.log('  restart failed: ' + e); }
     let s2 = ''; for (let k = 0; k < 30 && !s2; k++) { s2 = findSock(); if (!s2) await sleep(2000); }
     if (s2) { try { sh('adb forward --remove tcp:9222'); } catch { /* none */ } sh(`adb forward tcp:9222 localabstract:${s2}`); }
   }
@@ -131,7 +134,8 @@ check('no errors while loading', st && !st.errors.length, st && st.errors);
 // the APK holds the first pack; the rest is listed for the app's downloader, and the page asks the app how far it is
 // (window.RathayugaContent, ContentBridge.java). phone_test.sh turns the network off: the first run is played offline.
 const cs = await ev(`(() => { const c = window.__preview.content && window.__preview.content(); return c && { split: c.split, bridge: c.bridge, ready: c.ready, online: c.online, packs: c.packs.map((p) => p.id + ':' + p.state), tiles: c.world && c.world.tiles }; })()`);
-check('the first pack plays; the page asks the app about the rest (offline: it waits)', cs && cs.split && cs.bridge && cs.packs.length > 0, cs);
+if (WHOLE) check('the whole game came with the app: nothing is left to download', cs && !cs.split && cs.packs.length === 0, cs);
+else check('the first pack plays; the page asks the app about the rest (offline: it waits)', cs && cs.split && cs.bridge && cs.packs.length > 0, cs);
 if (!st || !st.ready) { shot('01_not_loaded', 'the screen when the game did not load'); finish(); }
 
 // 3. frames keep coming (the game is running, not frozen)
@@ -292,8 +296,8 @@ const end = await status();
 check('no errors while playing', end && !end.errors.length, end && end.errors);
 let crash = ''; try { crash = sh('adb logcat -d -b crash'); } catch { /* none */ }
 // only the game's own crashes count (the emulator's system screens crash now and then on their own); those are listed
-const ours = crash.split(/(?=FATAL EXCEPTION|\*\*\* \*\*\* \*\*\*)/).filter((b) => b.includes('com.rathayuga.preview'));
-const others = [...new Set([...crash.matchAll(/Process: ([\w.:]+)/g)].map((m) => m[1]))].filter((p) => !p.startsWith('com.rathayuga.preview'));
+const ours = crash.split(/(?=FATAL EXCEPTION|\*\*\* \*\*\* \*\*\*)/).filter((b) => b.includes(APP));
+const others = [...new Set([...crash.matchAll(/Process: ([\w.:]+)/g)].map((m) => m[1]))].filter((p) => !p.startsWith(APP));
 if (others.length) console.log(`  other apps crashed on the emulator (not counted): ${others.join(', ')}`);
 check('the app did not crash', ours.length === 0, ours.length ? ours.join('').slice(0, 400) : (others.length ? { other_apps: others } : ''));
 shot('04_end', 'the end of the test');

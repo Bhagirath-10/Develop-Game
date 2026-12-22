@@ -317,6 +317,82 @@
           }
         }
       ],
+      "next": "porters"
+    },
+    {
+      "id": "porters",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "porter_1",
+          "npc": "npc_x_kumbhaka_porter",
+          "model": "porter",
+          "location": "loc_hastina_ferry"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "porter_2",
+          "npc": "npc_x_kumbhaka_porter",
+          "model": "porter",
+          "location": "loc_hastina_ferry"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "porter_1",
+          "task": "fight_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "porter_2",
+          "task": "fight_player"
+        },
+        {
+          "do": "start_timer",
+          "timer": "porters_fast",
+          "seconds": 45
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_porters"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "beat_porters",
+          "type": "defeat",
+          "target": "npc_x_kumbhaka_porter",
+          "count": 2,
+          "params": {
+            "nonlethal": true
+          },
+          "hud": {
+            "key": "m.side_w_snake_catcher.o.beat_porters",
+            "en": "Kumbhaka shouts for his porters. Put them down.",
+            "hi": "कुंभक अपने कुलियों को पुकारता है। उन्हें गिराओ।"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "porter_dead",
+          "when": {
+            "type": "npc_dead",
+            "npc": "npc_x_kumbhaka_porter"
+          },
+          "reason": {
+            "key": "m.side_w_snake_catcher.f.porter_dead",
+            "en": "A porter is dead in the mud of the landing.",
+            "hi": "घाट के कीचड़ में एक कुली मरा पड़ा है।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "porters_fast"
+        }
+      ],
       "next": "judge"
     },
     {
@@ -673,6 +749,22 @@
           "mood": "amused"
         }
       ]
+    },
+    {
+      "id": "c_porters",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_x_kumbhaka",
+          "mood": "afraid",
+          "text": {
+            "key": "d.side_w_snake_catcher.c_porters.1",
+            "en": "Ho! Dhanu, Kapi! A thief is on me!",
+            "hi": "अरे! धनु, कपि! एक चोर मुझ पर है!"
+          }
+        }
+      ]
     }
   ],
   "medals": [
@@ -711,15 +803,33 @@
           }
         ]
       }
+    },
+    {
+      "id": "porters_fast",
+      "text": {
+        "key": "m.side_w_snake_catcher.medal.porters_fast",
+        "en": "Put the porters down within 45 seconds.",
+        "hi": "कुलियों को 45 सेकंड में गिराओ।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "timer_expired",
+            "timer": "porters_fast"
+          }
+        ]
+      }
     }
   ],
   "rewards": {
-    "xp": 110,
+    "xp": 125,
     "skill_xp": {
       "gudha": 20,
       "bala": 10,
       "mriga": 10
-    }
+    },
+    "nishka": 1
   },
   "outcomes": [
     {
@@ -785,6 +895,17 @@
     {
       "kind": "design",
       "note": "Objectives: talk, catch (collect), stealth (reach_unseen with two watchers, fail when seen), a chase to the ferry (fail if he escapes), a three-way choice (public justice: city standing and a nishka; quiet penance: Dharma; a cut: two nishka, Dharma -4, city standing -1). Places: loc_shmashana_woodpile, loc_hastina_shmashana, loc_hastina_ghat, loc_hastina_ferry."
+    },
+    {
+      "kind": "design",
+      "note": "Wave 8 twist: caught, Kumbhaka shouts for his porters."
     }
-  ]
+  ],
+  "fail_tips": {
+    "porter_dead": {
+      "key": "m.side_w_snake_catcher.tip.porter_dead",
+      "en": "Fists in the mud.",
+      "hi": "कीचड़ में मुक्के।"
+    }
+  }
 }
