@@ -44,8 +44,8 @@ export class MedalsUi {
     const auto = u.autosave.bind(u);
     u.autosave = () => { if (this.rp) return; auto(); };          // a replay is never saved
     const load = u.loadSlot.bind(u);
-    u.loadSlot = async (slot) => {
-      const r = await load(slot);
+    u.loadSlot = async (slot, ...more) => {
+      const r = await load(slot, ...more);           // (the save Continue picked comes along: saves_safe.js)
       const L = u.lastLoad;
       if (L && L.slot === slot && !(L.mission && L.mission.id) && !this.quietLoad) this.want('resume');
       return r;
