@@ -1,0 +1,2553 @@
+{
+ "started": "2026-12-22T19:42:22.483Z",
+ "checks": [
+  {
+   "name": "data: the chain reaches the end (pandava, night mercy): 154 story missions",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "data: the chain reaches the end (kaurava, night stood_by): 155 story missions",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "data: the chain reaches the end (pandava, night blood): 154 story missions",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "data: the chain reaches the end (kaurava, night mercy): 155 story missions",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "data: every such flag is known to the progress guard (ui_data.json sets)",
+   "ok": true,
+   "detail": [
+    "ch04.tunnel_plan",
+    "ch07.kings_plan",
+    "ch12.herds_plan",
+    "ch13.envoy_escort_joined"
+   ]
+  },
+  {
+   "name": "campaign code: a quit mission is offered again where he stands",
+   "ok": true,
+   "detail": {
+    "quit": true,
+    "failCardKept": true,
+    "failQuit": true,
+    "night": true,
+    "sideId": "side_job_gopa",
+    "sidePlayed": true,
+    "afterSide": true,
+    "load": true,
+    "passWords": true,
+    "leftovers": true,
+    "prefer": true,
+    "preferStart": true
+   }
+  },
+  {
+   "name": "campaign code: a fail card stays while its mission waits; after Quit the mission is offered again",
+   "ok": true,
+   "detail": {
+    "quit": true,
+    "failCardKept": true,
+    "failQuit": true,
+    "night": true,
+    "sideId": "side_job_gopa",
+    "sidePlayed": true,
+    "afterSide": true,
+    "load": true,
+    "passWords": true,
+    "leftovers": true,
+    "prefer": true,
+    "preferStart": true
+   }
+  },
+  {
+   "name": "campaign code: at night the next story mission is offered; Start moves the clock into its hours",
+   "ok": true,
+   "detail": {
+    "quit": true,
+    "failCardKept": true,
+    "failQuit": true,
+    "night": true,
+    "sideId": "side_job_gopa",
+    "sidePlayed": true,
+    "afterSide": true,
+    "load": true,
+    "passWords": true,
+    "leftovers": true,
+    "prefer": true,
+    "preferStart": true
+   }
+  },
+  {
+   "name": "campaign code: after a side job (side_job_gopa) the story mission is offered",
+   "ok": true,
+   "detail": {
+    "quit": true,
+    "failCardKept": true,
+    "failQuit": true,
+    "night": true,
+    "sideId": "side_job_gopa",
+    "sidePlayed": true,
+    "afterSide": true,
+    "load": true,
+    "passWords": true,
+    "leftovers": true,
+    "prefer": true,
+    "preferStart": true
+   }
+  },
+  {
+   "name": "campaign code: a save loaded (campaign.fromJson): the same next mission is offered",
+   "ok": true,
+   "detail": {
+    "quit": true,
+    "failCardKept": true,
+    "failQuit": true,
+    "night": true,
+    "sideId": "side_job_gopa",
+    "sidePlayed": true,
+    "afterSide": true,
+    "load": true,
+    "passWords": true,
+    "leftovers": true,
+    "prefer": true,
+    "preferStart": true
+   }
+  },
+  {
+   "name": "campaign code: the pass card no longer waits for words whose speaker walked away",
+   "ok": true,
+   "detail": {
+    "quit": true,
+    "failCardKept": true,
+    "failQuit": true,
+    "night": true,
+    "sideId": "side_job_gopa",
+    "sidePlayed": true,
+    "afterSide": true,
+    "load": true,
+    "passWords": true,
+    "leftovers": true,
+    "prefer": true,
+    "preferStart": true
+   }
+  },
+  {
+   "name": "campaign code: answers with no one waiting and a journey cut that never ended are cleared",
+   "ok": true,
+   "detail": {
+    "quit": true,
+    "failCardKept": true,
+    "failQuit": true,
+    "night": true,
+    "sideId": "side_job_gopa",
+    "sidePlayed": true,
+    "afterSide": true,
+    "load": true,
+    "passWords": true,
+    "leftovers": true,
+    "prefer": true,
+    "preferStart": true
+   }
+  },
+  {
+   "name": "campaign code: Prep first: the prep the plan card named is the Next one and starts at its circle",
+   "ok": true,
+   "detail": {
+    "prefer": true,
+    "start": true
+   }
+  },
+  {
+   "name": "campaign code: the whole story walked as a player (pandava/mercy): 153 story missions, complete, no stall",
+   "ok": true,
+   "detail": {
+    "stalls": [],
+    "played": 153,
+    "last": "ch18_the_caravan_from_dwaraka"
+   }
+  },
+  {
+   "name": "campaign code (pandava/mercy): an answer left unset by Skip (ch12.herds_plan, ch04.tunnel_plan): the guard opened the story again",
+   "ok": true,
+   "detail": [
+    "ch12_prep_chariot_wheels:ch12.herds_plan"
+   ]
+  },
+  {
+   "name": "campaign code (pandava/mercy): at each chapter the Journey's chapter and next mission are the game's",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "campaign code (pandava/mercy): at the end the Journey reads 100 % (153/153), level 47 chamu",
+   "ok": true,
+   "detail": {
+    "pct": 100,
+    "done": 153,
+    "total": 153,
+    "next": null,
+    "level": 47,
+    "rank": "chamu"
+   }
+  },
+  {
+   "name": "campaign code: the whole story walked as a player (kaurava/stood_by): 155 story missions, complete, no stall",
+   "ok": true,
+   "detail": {
+    "stalls": [],
+    "played": 155,
+    "last": "ch18_the_caravan_from_dwaraka"
+   }
+  },
+  {
+   "name": "campaign code (kaurava/stood_by): an answer left unset by Skip (ch13.envoy_escort_joined): the guard opened the story again",
+   "ok": true,
+   "detail": [
+    "ch13_deed_envoys_road_scout:ch13.envoy_escort_joined"
+   ]
+  },
+  {
+   "name": "campaign code (kaurava/stood_by): at each chapter the Journey's chapter and next mission are the game's",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "campaign code (kaurava/stood_by): at the end the Journey reads 100 % (155/155), level 47 chamu",
+   "ok": true,
+   "detail": {
+    "pct": 100,
+    "done": 155,
+    "total": 155,
+    "next": null,
+    "level": 47,
+    "rank": "chamu"
+   }
+  },
+  {
+   "name": "campaign code: the whole story walked as a player (pandava/blood): 154 story missions, complete, no stall",
+   "ok": true,
+   "detail": {
+    "stalls": [],
+    "played": 154,
+    "last": "ch18_the_caravan_from_dwaraka"
+   }
+  },
+  {
+   "name": "campaign code (pandava/blood): at each chapter the Journey's chapter and next mission are the game's",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "campaign code (pandava/blood): at the end the Journey reads 100 % (154/154), level 47 chamu",
+   "ok": true,
+   "detail": {
+    "pct": 100,
+    "done": 154,
+    "total": 154,
+    "next": null,
+    "level": 47,
+    "rank": "chamu"
+   }
+  },
+  {
+   "name": "campaign code: the whole story walked as a player (kaurava/mercy): 155 story missions, complete, no stall",
+   "ok": true,
+   "detail": {
+    "stalls": [],
+    "played": 155,
+    "last": "ch18_the_caravan_from_dwaraka"
+   }
+  },
+  {
+   "name": "campaign code (kaurava/mercy): at each chapter the Journey's chapter and next mission are the game's",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "campaign code (kaurava/mercy): at the end the Journey reads 100 % (155/155), level 47 chamu",
+   "ok": true,
+   "detail": {
+    "pct": 100,
+    "done": 155,
+    "total": 155,
+    "next": null,
+    "level": 47,
+    "rank": "chamu"
+   }
+  },
+  {
+   "name": "bala: page loaded (campaign)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "bala: a long sprint costs no bala (running is free, as in GTA)",
+   "ok": true,
+   "detail": {
+    "mode": "sprint",
+    "bala": 100,
+    "speed": 6.6
+   }
+  },
+  {
+   "name": "bala: the special moves still spend it (a dodge: 15)",
+   "ok": true,
+   "detail": {
+    "b0": 100,
+    "b1": 85,
+    "ok": true
+   }
+  },
+  {
+   "name": "paths: page loaded (campaign)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "paths: standing in the next mission's circle when it opens: Start comes after a moment (no step out needed)",
+   "ok": true,
+   "detail": {
+    "runner": "idle",
+    "def": null,
+    "next": "ch01_ekalavya",
+    "chapter": 1,
+    "complete": false,
+    "loaded": true,
+    "shown": true,
+    "avail": true,
+    "blip": true,
+    "offered": "ch01_ekalavya",
+    "declined": false,
+    "line": "Next: The Dog and the Archer",
+    "passResult": false,
+    "passShown": false,
+    "fail": false,
+    "ui": "play",
+    "nextT": 73,
+    "frames": 73,
+    "cine": false,
+    "choice": false,
+    "ending": false,
+    "gnext": "The Dog and the Archer",
+    "guard": [
+     {
+      "kind": "level",
+      "from": 1,
+      "to": 3,
+      "rank": "padati",
+      "at": 2.8
+     },
+     {
+      "kind": "offer_inside",
+      "mission": "ch01_ekalavya",
+      "at": 4.8
+     }
+    ],
+    "place": "loc_school_armoury",
+    "title": "The Dog and the Archer"
+   }
+  },
+  {
+   "name": "paths: the pause menu names the next story mission in free roam",
+   "ok": true,
+   "detail": {
+    "line": "The Dog and the Archer · Chapter 1",
+    "want": "The Dog and the Archer"
+   }
+  },
+  {
+   "name": "paths: the Journey shows the next mission and the chapter of now",
+   "ok": true,
+   "detail": {
+    "next": "The Dog and the Archer",
+    "now": "journey_ch_1"
+   }
+  },
+  {
+   "name": "paths: reaching chapter 5 writes its chapter save",
+   "ok": true
+  },
+  {
+   "name": "paths: a chapter loaded from the menu offers its first story mission",
+   "ok": true,
+   "detail": {
+    "runner": "idle",
+    "def": null,
+    "next": "ch05_the_kings_camp",
+    "chapter": 5,
+    "complete": false,
+    "loaded": true,
+    "shown": true,
+    "avail": true,
+    "blip": true,
+    "offered": null,
+    "declined": false,
+    "line": "Next: The Kings' Camp",
+    "passResult": false,
+    "passShown": false,
+    "fail": false,
+    "ui": "play",
+    "nextT": 201,
+    "frames": 203,
+    "cine": false,
+    "choice": false,
+    "ending": false,
+    "gnext": "The Kings' Camp",
+    "guard": [
+     {
+      "kind": "offer_inside",
+      "mission": "ch01_ekalavya",
+      "at": 4.8
+     },
+     {
+      "kind": "level",
+      "from": 3,
+      "to": 4,
+      "rank": "padati",
+      "at": 11.1
+     },
+     {
+      "kind": "level",
+      "from": 3,
+      "to": 4,
+      "rank": "padati",
+      "at": 0.5
+     }
+    ],
+    "place": "loc_ganga_grama_s",
+    "title": "The Kings' Camp"
+   }
+  },
+  {
+   "name": "paths: the What-next card after a load offers the next story mission",
+   "ok": false,
+   "detail": {
+    "card": null,
+    "next": "ch05_the_kings_camp"
+   }
+  },
+  {
+   "name": "paths: put away, reloaded, Continue: the same next story mission is offered",
+   "ok": true,
+   "detail": {
+    "want": "ch05_the_kings_camp",
+    "cs": {
+     "runner": "idle",
+     "def": null,
+     "next": "ch05_the_kings_camp",
+     "chapter": 5,
+     "complete": false,
+     "loaded": true,
+     "shown": true,
+     "avail": true,
+     "blip": true,
+     "offered": null,
+     "declined": false,
+     "line": "Next: The Kings' Camp",
+     "passResult": false,
+     "passShown": false,
+     "fail": false,
+     "ui": "play",
+     "nextT": 90,
+     "frames": 90,
+     "cine": false,
+     "choice": false,
+     "ending": false,
+     "gnext": "The Kings' Camp",
+     "guard": [],
+     "place": "loc_ganga_grama_s",
+     "title": "The Kings' Camp"
+    }
+   }
+  },
+  {
+   "name": "desktop: page loaded (campaign)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "desktop: every story mission's start place is on the map (172)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "desktop: chapter 1: the Journey says chapter 1, next ch01_school_of_arms, 0/159 (0%)",
+   "ok": true,
+   "detail": {
+    "j": {
+     "pct": 0,
+     "done": 0,
+     "total": 159,
+     "chapterNow": 1,
+     "next": "ch01_school_of_arms",
+     "side": {
+      "done": 0,
+      "total": 36
+     },
+     "medals": {
+      "got": 0,
+      "max": 411
+     },
+     "band": "ordinary",
+     "money": 0,
+     "playTime": 0.9166000000000003,
+     "chapters": [
+      {
+       "n": 1,
+       "state": "now",
+       "done": 0,
+       "total": 5
+      },
+      {
+       "n": 2,
+       "state": "locked",
+       "done": 0,
+       "total": 5
+      },
+      {
+       "n": 3,
+       "state": "locked",
+       "done": 0,
+       "total": 6
+      },
+      {
+       "n": 4,
+       "state": "locked",
+       "done": 0,
+       "total": 12
+      },
+      {
+       "n": 5,
+       "state": "locked",
+       "done": 0,
+       "total": 7
+      },
+      {
+       "n": 6,
+       "state": "locked",
+       "done": 0,
+       "total": 8
+      },
+      {
+       "n": 7,
+       "state": "locked",
+       "done": 0,
+       "total": 10
+      },
+      {
+       "n": 8,
+       "state": "locked",
+       "done": 0,
+       "total": 10
+      },
+      {
+       "n": 9,
+       "state": "locked",
+       "done": 0,
+       "total": 7
+      },
+      {
+       "n": 10,
+       "state": "locked",
+       "done": 0,
+       "total": 8
+      },
+      {
+       "n": 11,
+       "state": "locked",
+       "done": 0,
+       "total": 10
+      },
+      {
+       "n": 12,
+       "state": "locked",
+       "done": 0,
+       "total": 15
+      },
+      {
+       "n": 13,
+       "state": "locked",
+       "done": 0,
+       "total": 12
+      },
+      {
+       "n": 14,
+       "state": "locked",
+       "done": 0,
+       "total": 8
+      },
+      {
+       "n": 15,
+       "state": "locked",
+       "done": 0,
+       "total": 9
+      },
+      {
+       "n": 16,
+       "state": "locked",
+       "done": 0,
+       "total": 7
+      },
+      {
+       "n": 17,
+       "state": "locked",
+       "done": 0,
+       "total": 11
+      },
+      {
+       "n": 18,
+       "state": "locked",
+       "done": 0,
+       "total": 9
+      }
+     ],
+     "missions": {
+      "ch01_school_of_arms": "now",
+      "ch01_ekalavya": "locked",
+      "ch01_iron_for_the_smith": "locked",
+      "ch01_teacher_in_the_river": "locked",
+      "ch01_raising_the_arena": "locked",
+      "ch02_sons_of_the_reins": "locked",
+      "ch02_crowd_guard": "locked",
+      "ch02_karnas_challenge": "locked",
+      "ch02_race_for_anga": "locked",
+      "ch02_the_dice_hall": "locked",
+      "ch03_wheels_for_the_levy": "locked",
+      "ch03_march_of_the_levy": "locked",
+      "ch03_karnas_charge": "locked",
+      "ch03_the_second_assault": "locked",
+      "ch03_word_to_hastinapura": "locked",
+      "ch03_the_new_border": "locked",
+      "ch04_the_buyers_of_lac": "locked",
+      "ch04_purochanas_mule_car": "locked",
+      "ch04_horses_for_varanavata": "locked",
+      "ch04_words_in_a_strange_tongue": "locked",
+      "ch04_escort_to_varanavata": "locked",
+      "ch04_deed_tunnel_scout": "locked",
+      "ch04_prep_digging_tools": "locked",
+      "ch04_prep_guard_watches": "locked",
+      "ch04_prep_hide_the_boat": "locked",
+      "ch04_deed_the_tunnel": "locked",
+      "ch04_ashes_of_varanavata": "locked",
+      "ch04_the_cart_for_baka": "locked",
+      "ch05_the_kings_camp": "locked",
+      "ch05_a_stall_in_the_market": "locked",
+      "ch05_the_potters_guests": "locked",
+      "ch05_fodder_at_kampilya": "locked",
+      "ch05_the_bow_contest": "locked",
+      "ch05_karna_at_the_bow": "locked",
+      "ch05_word_of_the_bride": "locked",
+      "ch06_the_half_kingdom": "locked",
+      "ch06_a_bride_comes_to_hastinapura": "locked",
+      "ch06_measuring_the_city": "locked",
+      "ch06_colts_for_the_race": "locked",
+      "ch06_race_of_the_new_city": "locked",
+      "ch06_warn_the_naga_village": "locked",
+      "ch06_picket_at_the_fire": "locked",
+      "ch06_prep_dugouts_for_the_nagas": "locked",
+      "ch07_the_old_singer": "locked",
+      "ch07_timber_for_the_hall": "locked",
+      "ch07_gifts_for_the_hall": "locked",
+      "ch07_the_road_to_girivraja": "locked",
+      "ch07_deed_captive_kings_scout": "locked",
+      "ch07_prep_gate_servant": "locked",
+      "ch07_prep_hill_paths": "locked",
+      "ch07_prep_snataka_garb": "locked",
+      "ch07_deed_captive_kings": "locked",
+      "ch07_the_freed_kings": "locked",
+      "ch08_the_tribute_column": "locked",
+      "ch08_the_kamboja_horses": "locked",
+      "ch08_the_elephant_king": "locked",
+      "ch08_word_from_anga": "locked",
+      "ch08_the_lame_relay_horse": "locked",
+      "ch08_the_abhira_wells": "locked",
+      "ch08_the_western_march": "locked",
+      "ch08_prep_salt_for_the_hill_lord": "locked",
+      "ch08_the_nishada_king": "locked",
+      "ch08_the_treasure_home": "locked",
+      "ch09_the_steward_of_the_sacrifice": "locked",
+      "ch09_gates_of_the_rajasuya": "locked",
+      "ch09_the_tribute_count": "locked",
+      "ch09_whispers_in_the_camps": "locked",
+      "ch09_the_first_honour": "locked",
+      "ch09_the_ladies_of_chedi": "locked",
+      "ch09_the_crystal_floor": "locked",
+      "ch10_the_pale_prince": "locked",
+      "ch10_cushions_for_the_new_hall": "locked",
+      "ch10_the_invitation": "locked",
+      "ch10_the_eve_of_the_game": "locked",
+      "ch10_the_doorkeeper": "locked",
+      "ch10_the_jackal_in_the_fire_house": "locked",
+      "ch10_the_second_summons": "locked",
+      "ch10_the_road_to_exile": "locked",
+      "ch11_kirmiras_road_p": "locked",
+      "ch11_vidura_sent_away": "locked",
+      "ch11_the_kings_regret": "locked",
+      "ch11_the_cattle_expedition": "locked",
+      "ch11_the_gandharva_grove": "locked",
+      "ch11_the_womens_carts": "locked",
+      "ch11_karnas_conquest": "locked",
+      "ch11_the_golden_plough": "locked",
+      "ch11_the_sindhu_kings_raid": "locked",
+      "ch11_the_armour_and_the_earrings": "locked",
+      "ch12_the_new_sairandhri": "locked",
+      "ch12_the_festival_of_brahma": "locked",
+      "ch12_the_queens_brother": "locked",
+      "ch12_wine_from_kichakas_house": "locked",
+      "ch12_the_night_watch": "locked",
+      "ch12_thirteen_days": "locked",
+      "ch12_the_spies_return": "locked",
+      "ch12_deed_herds_scout": "locked",
+      "ch12_prep_chariot_wheels": "locked",
+      "ch12_prep_drums_and_torches": "locked",
+      "ch12_prep_the_stable_gate": "locked",
+      "ch12_deed_herds_of_matsya": "locked",
+      "ch12_the_cattle_raid": "locked",
+      "ch12_the_northern_raid": "locked",
+      "ch12_the_blood_on_the_dice": "locked",
+      "ch13_the_wedding_at_upaplavya": "locked",
+      "ch13_the_two_guests_at_dwaraka": "locked",
+      "ch13_sanjayas_embassy_p": "locked",
+      "ch13_deed_envoys_road_scout": "locked",
+      "ch13_prep_check_fords": "locked",
+      "ch13_prep_escort_riders": "locked",
+      "ch13_prep_fresh_horses": "locked",
+      "ch13_deed_envoys_road": "locked",
+      "ch13_the_plot_in_the_hall": "locked",
+      "ch13_kuntis_message": "locked",
+      "ch13_the_mother_at_the_river": "locked",
+      "ch13_the_camp_ditches_p": "locked",
+      "ch14_the_first_morning_p": "locked",
+      "ch14_linen_for_the_field": "locked",
+      "ch14_the_kalinga_day": "locked",
+      "ch14_the_eighth_day_p": "locked",
+      "ch14_the_idle_chariot": "locked",
+      "ch14_the_grandsires_secret_p": "locked",
+      "ch14_the_news_at_night": "locked",
+      "ch14_the_healers_for_the_grandsire": "locked",
+      "ch15_karna_takes_the_field": "locked",
+      "ch15_the_horse_lines_at_night": "locked",
+      "ch15_the_elephant_screen_p": "locked",
+      "ch15_a_draught_for_the_king": "locked",
+      "ch15_outside_the_wheel_p": "locked",
+      "ch15_word_for_the_house_of_vidura": "locked",
+      "ch15_the_needles_eye": "locked",
+      "ch15_the_night_of_torches": "locked",
+      "ch15_ashvatthama_is_dead_p": "locked",
+      "ch16_water_for_the_womens_tents": "locked",
+      "ch16_the_arrow_carrier_p": "locked",
+      "ch16_shalya_takes_the_reins": "locked",
+      "ch16_the_sunken_wheel": "locked",
+      "ch16_kripas_counsel": "locked",
+      "ch16_the_road_of_the_women": "locked",
+      "ch16_the_search_at_the_lake_p": "locked",
+      "ch17_the_last_chariot": "locked",
+      "ch17_the_owl_and_the_crows": "locked",
+      "ch17_the_guest_by_night": "locked",
+      "ch17_deed_night_raid_scout": "locked",
+      "ch17_prep_the_ditch_gap": "locked",
+      "ch17_prep_the_sleeping_watch": "locked",
+      "ch17_deed_night_raid": "locked",
+      "ch17_the_jewel_p": "locked",
+      "ch17_the_women_on_the_field": "locked",
+      "ch17_fuel_for_the_pyres": "locked",
+      "ch17_water_for_karna": "locked",
+      "ch18_a_month_by_the_ganga": "locked",
+      "ch18_the_turning_of_the_sun": "locked",
+      "ch18_the_song_for_karna": "locked",
+      "ch18_the_white_horse": "locked",
+      "ch18_the_son_at_manipura": "locked",
+      "ch18_the_old_kings_vow": "locked",
+      "ch18_the_old_kings_gifts": "locked",
+      "ch18_the_forest_fire": "locked",
+      "ch18_the_caravan_from_dwaraka": "locked"
+     }
+    },
+    "game": {
+     "j": {
+      "pct": 0,
+      "done": 0,
+      "total": 159,
+      "chapterNow": 1,
+      "next": "ch01_school_of_arms",
+      "side": {
+       "done": 0,
+       "total": 36
+      },
+      "medals": {
+       "got": 0,
+       "max": 411
+      },
+      "band": "ordinary",
+      "money": 0,
+      "playTime": 0.9166000000000003,
+      "chapters": [
+       {
+        "n": 1,
+        "state": "now",
+        "done": 0,
+        "total": 5
+       },
+       {
+        "n": 2,
+        "state": "locked",
+        "done": 0,
+        "total": 5
+       },
+       {
+        "n": 3,
+        "state": "locked",
+        "done": 0,
+        "total": 6
+       },
+       {
+        "n": 4,
+        "state": "locked",
+        "done": 0,
+        "total": 12
+       },
+       {
+        "n": 5,
+        "state": "locked",
+        "done": 0,
+        "total": 7
+       },
+       {
+        "n": 6,
+        "state": "locked",
+        "done": 0,
+        "total": 8
+       },
+       {
+        "n": 7,
+        "state": "locked",
+        "done": 0,
+        "total": 10
+       },
+       {
+        "n": 8,
+        "state": "locked",
+        "done": 0,
+        "total": 10
+       },
+       {
+        "n": 9,
+        "state": "locked",
+        "done": 0,
+        "total": 7
+       },
+       {
+        "n": 10,
+        "state": "locked",
+        "done": 0,
+        "total": 8
+       },
+       {
+        "n": 11,
+        "state": "locked",
+        "done": 0,
+        "total": 10
+       },
+       {
+        "n": 12,
+        "state": "locked",
+        "done": 0,
+        "total": 15
+       },
+       {
+        "n": 13,
+        "state": "locked",
+        "done": 0,
+        "total": 12
+       },
+       {
+        "n": 14,
+        "state": "locked",
+        "done": 0,
+        "total": 8
+       },
+       {
+        "n": 15,
+        "state": "locked",
+        "done": 0,
+        "total": 9
+       },
+       {
+        "n": 16,
+        "state": "locked",
+        "done": 0,
+        "total": 7
+       },
+       {
+        "n": 17,
+        "state": "locked",
+        "done": 0,
+        "total": 11
+       },
+       {
+        "n": 18,
+        "state": "locked",
+        "done": 0,
+        "total": 9
+       }
+      ],
+      "missions": {
+       "ch01_school_of_arms": "now",
+       "ch01_ekalavya": "locked",
+       "ch01_iron_for_the_smith": "locked",
+       "ch01_teacher_in_the_river": "locked",
+       "ch01_raising_the_arena": "locked",
+       "ch02_sons_of_the_reins": "locked",
+       "ch02_crowd_guard": "locked",
+       "ch02_karnas_challenge": "locked",
+       "ch02_race_for_anga": "locked",
+       "ch02_the_dice_hall": "locked",
+       "ch03_wheels_for_the_levy": "locked",
+       "ch03_march_of_the_levy": "locked",
+       "ch03_karnas_charge": "locked",
+       "ch03_the_second_assault": "locked",
+       "ch03_word_to_hastinapura": "locked",
+       "ch03_the_new_border": "locked",
+       "ch04_the_buyers_of_lac": "locked",
+       "ch04_purochanas_mule_car": "locked",
+       "ch04_horses_for_varanavata": "locked",
+       "ch04_words_in_a_strange_tongue": "locked",
+       "ch04_escort_to_varanavata": "locked",
+       "ch04_deed_tunnel_scout": "locked",
+       "ch04_prep_digging_tools": "locked",
+       "ch04_prep_guard_watches": "locked",
+       "ch04_prep_hide_the_boat": "locked",
+       "ch04_deed_the_tunnel": "locked",
+       "ch04_ashes_of_varanavata": "locked",
+       "ch04_the_cart_for_baka": "locked",
+       "ch05_the_kings_camp": "locked",
+       "ch05_a_stall_in_the_market": "locked",
+       "ch05_the_potters_guests": "locked",
+       "ch05_fodder_at_kampilya": "locked",
+       "ch05_the_bow_contest": "locked",
+       "ch05_karna_at_the_bow": "locked",
+       "ch05_word_of_the_bride": "locked",
+       "ch06_the_half_kingdom": "locked",
+       "ch06_a_bride_comes_to_hastinapura": "locked",
+       "ch06_measuring_the_city": "locked",
+       "ch06_colts_for_the_race": "locked",
+       "ch06_race_of_the_new_city": "locked",
+       "ch06_warn_the_naga_village": "locked",
+       "ch06_picket_at_the_fire": "locked",
+       "ch06_prep_dugouts_for_the_nagas": "locked",
+       "ch07_the_old_singer": "locked",
+       "ch07_timber_for_the_hall": "locked",
+       "ch07_gifts_for_the_hall": "locked",
+       "ch07_the_road_to_girivraja": "locked",
+       "ch07_deed_captive_kings_scout": "locked",
+       "ch07_prep_gate_servant": "locked",
+       "ch07_prep_hill_paths": "locked",
+       "ch07_prep_snataka_garb": "locked",
+       "ch07_deed_captive_kings": "locked",
+       "ch07_the_freed_kings": "locked",
+       "ch08_the_tribute_column": "locked",
+       "ch08_the_kamboja_horses": "locked",
+       "ch08_the_elephant_king": "locked",
+       "ch08_word_from_anga": "locked",
+       "ch08_the_lame_relay_horse": "locked",
+       "ch08_the_abhira_wells": "locked",
+       "ch08_the_western_march": "locked",
+       "ch08_prep_salt_for_the_hill_lord": "locked",
+       "ch08_the_nishada_king": "locked",
+       "ch08_the_treasure_home": "locked",
+       "ch09_the_steward_of_the_sacrifice": "locked",
+       "ch09_gates_of_the_rajasuya": "locked",
+       "ch09_the_tribute_count": "locked",
+       "ch09_whispers_in_the_camps": "locked",
+       "ch09_the_first_honour": "locked",
+       "ch09_the_ladies_of_chedi": "locked",
+       "ch09_the_crystal_floor": "locked",
+       "ch10_the_pale_prince": "locked",
+       "ch10_cushions_for_the_new_hall": "locked",
+       "ch10_the_invitation": "locked",
+       "ch10_the_eve_of_the_game": "locked",
+       "ch10_the_doorkeeper": "locked",
+       "ch10_the_jackal_in_the_fire_house": "locked",
+       "ch10_the_second_summons": "locked",
+       "ch10_the_road_to_exile": "locked",
+       "ch11_kirmiras_road_p": "locked",
+       "ch11_vidura_sent_away": "locked",
+       "ch11_the_kings_regret": "locked",
+       "ch11_the_cattle_expedition": "locked",
+       "ch11_the_gandharva_grove": "locked",
+       "ch11_the_womens_carts": "locked",
+       "ch11_karnas_conquest": "locked",
+       "ch11_the_golden_plough": "locked",
+       "ch11_the_sindhu_kings_raid": "locked",
+       "ch11_the_armour_and_the_earrings": "locked",
+       "ch12_the_new_sairandhri": "locked",
+       "ch12_the_festival_of_brahma": "locked",
+       "ch12_the_queens_brother": "locked",
+       "ch12_wine_from_kichakas_house": "locked",
+       "ch12_the_night_watch": "locked",
+       "ch12_thirteen_days": "locked",
+       "ch12_the_spies_return": "locked",
+       "ch12_deed_herds_scout": "locked",
+       "ch12_prep_chariot_wheels": "locked",
+       "ch12_prep_drums_and_torches": "locked",
+       "ch12_prep_the_stable_gate": "locked",
+       "ch12_deed_herds_of_matsya": "locked",
+       "ch12_the_cattle_raid": "locked",
+       "ch12_the_northern_raid": "locked",
+       "ch12_the_blood_on_the_dice": "locked",
+       "ch13_the_wedding_at_upaplavya": "locked",
+       "ch13_the_two_guests_at_dwaraka": "locked",
+       "ch13_sanjayas_embassy_p": "locked",
+       "ch13_deed_envoys_road_scout": "locked",
+       "ch13_prep_check_fords": "locked",
+       "ch13_prep_escort_riders": "locked",
+       "ch13_prep_fresh_horses": "locked",
+       "ch13_deed_envoys_road": "locked",
+       "ch13_the_plot_in_the_hall": "locked",
+       "ch13_kuntis_message": "locked",
+       "ch13_the_mother_at_the_river": "locked",
+       "ch13_the_camp_ditches_p": "locked",
+       "ch14_the_first_morning_p": "locked",
+       "ch14_linen_for_the_field": "locked",
+       "ch14_the_kalinga_day": "locked",
+       "ch14_the_eighth_day_p": "locked",
+       "ch14_the_idle_chariot": "locked",
+       "ch14_the_grandsires_secret_p": "locked",
+       "ch14_the_news_at_night": "locked",
+       "ch14_the_healers_for_the_grandsire": "locked",
+       "ch15_karna_takes_the_field": "locked",
+       "ch15_the_horse_lines_at_night": "locked",
+       "ch15_the_elephant_screen_p": "locked",
+       "ch15_a_draught_for_the_king": "locked",
+       "ch15_outside_the_wheel_p": "locked",
+       "ch15_word_for_the_house_of_vidura": "locked",
+       "ch15_the_needles_eye": "locked",
+       "ch15_the_night_of_torches": "locked",
+       "ch15_ashvatthama_is_dead_p": "locked",
+       "ch16_water_for_the_womens_tents": "locked",
+       "ch16_the_arrow_carrier_p": "locked",
+       "ch16_shalya_takes_the_reins": "locked",
+       "ch16_the_sunken_wheel": "locked",
+       "ch16_kripas_counsel": "locked",
+       "ch16_the_road_of_the_women": "locked",
+       "ch16_the_search_at_the_lake_p": "locked",
+       "ch17_the_last_chariot": "locked",
+       "ch17_the_owl_and_the_crows": "locked",
+       "ch17_the_guest_by_night": "locked",
+       "ch17_deed_night_raid_scout": "locked",
+       "ch17_prep_the_ditch_gap": "locked",
+       "ch17_prep_the_sleeping_watch": "locked",
+       "ch17_deed_night_raid": "locked",
+       "ch17_the_jewel_p": "locked",
+       "ch17_the_women_on_the_field": "locked",
+       "ch17_fuel_for_the_pyres": "locked",
+       "ch17_water_for_karna": "locked",
+       "ch18_a_month_by_the_ganga": "locked",
+       "ch18_the_turning_of_the_sun": "locked",
+       "ch18_the_song_for_karna": "locked",
+       "ch18_the_white_horse": "locked",
+       "ch18_the_son_at_manipura": "locked",
+       "ch18_the_old_kings_vow": "locked",
+       "ch18_the_old_kings_gifts": "locked",
+       "ch18_the_forest_fire": "locked",
+       "ch18_the_caravan_from_dwaraka": "locked"
+      }
+     },
+     "chapter": 1,
+     "chapterNow": 1,
+     "next": "ch01_school_of_arms",
+     "complete": false,
+     "dharma": 0,
+     "passedStory": 0
+    }
+   }
+  },
+  {
+   "name": "desktop: chapter 2: the Journey says chapter 2, next ch02_sons_of_the_reins, 5/159 (3.1%)",
+   "ok": true,
+   "detail": {
+    "j": {
+     "pct": 3.1,
+     "done": 5,
+     "total": 159,
+     "chapterNow": 2,
+     "next": "ch02_sons_of_the_reins",
+     "side": {
+      "done": 0,
+      "total": 36
+     },
+     "medals": {
+      "got": 15,
+      "max": 411
+     },
+     "band": "ordinary",
+     "money": 7,
+     "playTime": 5.416499999999999,
+     "chapters": [
+      {
+       "n": 1,
+       "state": "done",
+       "done": 5,
+       "total": 5
+      },
+      {
+       "n": 2,
+       "state": "now",
+       "done": 0,
+       "total": 5
+      },
+      {
+       "n": 3,
+       "state": "locked",
+       "done": 0,
+       "total": 6
+      },
+      {
+       "n": 4,
+       "state": "locked",
+       "done": 0,
+       "total": 12
+      },
+      {
+       "n": 5,
+       "state": "locked",
+       "done": 0,
+       "total": 7
+      },
+      {
+       "n": 6,
+       "state": "locked",
+       "done": 0,
+       "total": 8
+      },
+      {
+       "n": 7,
+       "state": "locked",
+       "done": 0,
+       "total": 10
+      },
+      {
+       "n": 8,
+       "state": "locked",
+       "done": 0,
+       "total": 10
+      },
+      {
+       "n": 9,
+       "state": "locked",
+       "done": 0,
+       "total": 7
+      },
+      {
+       "n": 10,
+       "state": "locked",
+       "done": 0,
+       "total": 8
+      },
+      {
+       "n": 11,
+       "state": "locked",
+       "done": 0,
+       "total": 10
+      },
+      {
+       "n": 12,
+       "state": "locked",
+       "done": 0,
+       "total": 15
+      },
+      {
+       "n": 13,
+       "state": "locked",
+       "done": 0,
+       "total": 12
+      },
+      {
+       "n": 14,
+       "state": "locked",
+       "done": 0,
+       "total": 8
+      },
+      {
+       "n": 15,
+       "state": "locked",
+       "done": 0,
+       "total": 9
+      },
+      {
+       "n": 16,
+       "state": "locked",
+       "done": 0,
+       "total": 7
+      },
+      {
+       "n": 17,
+       "state": "locked",
+       "done": 0,
+       "total": 11
+      },
+      {
+       "n": 18,
+       "state": "locked",
+       "done": 0,
+       "total": 9
+      }
+     ],
+     "missions": {
+      "ch01_school_of_arms": "done",
+      "ch01_ekalavya": "done",
+      "ch01_iron_for_the_smith": "done",
+      "ch01_teacher_in_the_river": "done",
+      "ch01_raising_the_arena": "done",
+      "ch02_sons_of_the_reins": "now",
+      "ch02_crowd_guard": "locked",
+      "ch02_karnas_challenge": "locked",
+      "ch02_race_for_anga": "locked",
+      "ch02_the_dice_hall": "locked",
+      "ch03_wheels_for_the_levy": "locked",
+      "ch03_march_of_the_levy": "locked",
+      "ch03_karnas_charge": "locked",
+      "ch03_the_second_assault": "locked",
+      "ch03_word_to_hastinapura": "locked",
+      "ch03_the_new_border": "locked",
+      "ch04_the_buyers_of_lac": "locked",
+      "ch04_purochanas_mule_car": "locked",
+      "ch04_horses_for_varanavata": "locked",
+      "ch04_words_in_a_strange_tongue": "locked",
+      "ch04_escort_to_varanavata": "locked",
+      "ch04_deed_tunnel_scout": "locked",
+      "ch04_prep_digging_tools": "locked",
+      "ch04_prep_guard_watches": "locked",
+      "ch04_prep_hide_the_boat": "locked",
+      "ch04_deed_the_tunnel": "locked",
+      "ch04_ashes_of_varanavata": "locked",
+      "ch04_the_cart_for_baka": "locked",
+      "ch05_the_kings_camp": "locked",
+      "ch05_a_stall_in_the_market": "locked",
+      "ch05_the_potters_guests": "locked",
+      "ch05_fodder_at_kampilya": "locked",
+      "ch05_the_bow_contest": "locked",
+      "ch05_karna_at_the_bow": "locked",
+      "ch05_word_of_the_bride": "locked",
+      "ch06_the_half_kingdom": "locked",
+      "ch06_a_bride_comes_to_hastinapura": "locked",
+      "ch06_measuring_the_city": "locked",
+      "ch06_colts_for_the_race": "locked",
+      "ch06_race_of_the_new_city": "locked",
+      "ch06_warn_the_naga_village": "locked",
+      "ch06_picket_at_the_fire": "locked",
+      "ch06_prep_dugouts_for_the_nagas": "locked",
+      "ch07_the_old_singer": "locked",
+      "ch07_timber_for_the_hall": "locked",
+      "ch07_gifts_for_the_hall": "locked",
+      "ch07_the_road_to_girivraja": "locked",
+      "ch07_deed_captive_kings_scout": "locked",
+      "ch07_prep_gate_servant": "locked",
+      "ch07_prep_hill_paths": "locked",
+      "ch07_prep_snataka_garb": "locked",
+      "ch07_deed_captive_kings": "locked",
+      "ch07_the_freed_kings": "locked",
+      "ch08_the_tribute_column": "locked",
+      "ch08_the_kamboja_horses": "locked",
+      "ch08_the_elephant_king": "locked",
+      "ch08_word_from_anga": "locked",
+      "ch08_the_lame_relay_horse": "locked",
+      "ch08_the_abhira_wells": "locked",
+      "ch08_the_western_march": "locked",
+      "ch08_prep_salt_for_the_hill_lord": "locked",
+      "ch08_the_nishada_king": "locked",
+      "ch08_the_treasure_home": "locked",
+      "ch09_the_steward_of_the_sacrifice": "locked",
+      "ch09_gates_of_the_rajasuya": "locked",
+      "ch09_the_tribute_count": "locked",
+      "ch09_whispers_in_the_camps": "locked",
+      "ch09_the_first_honour": "locked",
+      "ch09_the_ladies_of_chedi": "locked",
+      "ch09_the_crystal_floor": "locked",
+      "ch10_the_pale_prince": "locked",
+      "ch10_cushions_for_the_new_hall": "locked",
+      "ch10_the_invitation": "locked",
+      "ch10_the_eve_of_the_game": "locked",
+      "ch10_the_doorkeeper": "locked",
+      "ch10_the_jackal_in_the_fire_house": "locked",
+      "ch10_the_second_summons": "locked",
+      "ch10_the_road_to_exile": "locked",
+      "ch11_kirmiras_road_p": "locked",
+      "ch11_vidura_sent_away": "locked",
+      "ch11_the_kings_regret": "locked",
+      "ch11_the_cattle_expedition": "locked",
+      "ch11_the_gandharva_grove": "locked",
+      "ch11_the_womens_carts": "locked",
+      "ch11_karnas_conquest": "locked",
+      "ch11_the_golden_plough": "locked",
+      "ch11_the_sindhu_kings_raid": "locked",
+      "ch11_the_armour_and_the_earrings": "locked",
+      "ch12_the_new_sairandhri": "locked",
+      "ch12_the_festival_of_brahma": "locked",
+      "ch12_the_queens_brother": "locked",
+      "ch12_wine_from_kichakas_house": "locked",
+      "ch12_the_night_watch": "locked",
+      "ch12_thirteen_days": "locked",
+      "ch12_the_spies_return": "locked",
+      "ch12_deed_herds_scout": "locked",
+      "ch12_prep_chariot_wheels": "locked",
+      "ch12_prep_drums_and_torches": "locked",
+      "ch12_prep_the_stable_gate": "locked",
+      "ch12_deed_herds_of_matsya": "locked",
+      "ch12_the_cattle_raid": "locked",
+      "ch12_the_northern_raid": "locked",
+      "ch12_the_blood_on_the_dice": "locked",
+      "ch13_the_wedding_at_upaplavya": "locked",
+      "ch13_the_two_guests_at_dwaraka": "locked",
+      "ch13_sanjayas_embassy_p": "locked",
+      "ch13_deed_envoys_road_scout": "locked",
+      "ch13_prep_check_fords": "locked",
+      "ch13_prep_escort_riders": "locked",
+      "ch13_prep_fresh_horses": "locked",
+      "ch13_deed_envoys_road": "locked",
+      "ch13_the_plot_in_the_hall": "locked",
+      "ch13_kuntis_message": "locked",
+      "ch13_the_mother_at_the_river": "locked",
+      "ch13_the_camp_ditches_p": "locked",
+      "ch14_the_first_morning_p": "locked",
+      "ch14_linen_for_the_field": "locked",
+      "ch14_the_kalinga_day": "locked",
+      "ch14_the_eighth_day_p": "locked",
+      "ch14_the_idle_chariot": "locked",
+      "ch14_the_grandsires_secret_p": "locked",
+      "ch14_the_news_at_night": "locked",
+      "ch14_the_healers_for_the_grandsire": "locked",
+      "ch15_karna_takes_the_field": "locked",
+      "ch15_the_horse_lines_at_night": "locked",
+      "ch15_the_elephant_screen_p": "locked",
+      "ch15_a_draught_for_the_king": "locked",
+      "ch15_outside_the_wheel_p": "locked",
+      "ch15_word_for_the_house_of_vidura": "locked",
+      "ch15_the_needles_eye": "locked",
+      "ch15_the_night_of_torches": "locked",
+      "ch15_ashvatthama_is_dead_p": "locked",
+      "ch16_water_for_the_womens_tents": "locked",
+      "ch16_the_arrow_carrier_p": "locked",
+      "ch16_shalya_takes_the_reins": "locked",
+      "ch16_the_sunken_wheel": "locked",
+      "ch16_kripas_counsel": "locked",
+      "ch16_the_road_of_the_women": "locked",
+      "ch16_the_search_at_the_lake_p": "locked",
+      "ch17_the_last_chariot": "locked",
+      "ch17_the_owl_and_the_crows": "locked",
+      "ch17_the_guest_by_night": "locked",
+      "ch17_deed_night_raid_scout": "locked",
+      "ch17_prep_the_ditch_gap": "locked",
+      "ch17_prep_the_sleeping_watch": "locked",
+      "ch17_deed_night_raid": "locked",
+      "ch17_the_jewel_p": "locked",
+      "ch17_the_women_on_the_field": "locked",
+      "ch17_fuel_for_the_pyres": "locked",
+      "ch17_water_for_karna": "locked",
+      "ch18_a_month_by_the_ganga": "locked",
+      "ch18_the_turning_of_the_sun": "locked",
+      "ch18_the_song_for_karna": "locked",
+      "ch18_the_white_horse": "locked",
+      "ch18_the_son_at_manipura": "locked",
+      "ch18_the_old_kings_vow": "locked",
+      "ch18_the_old_kings_gifts": "locked",
+      "ch18_the_forest_fire": "locked",
+      "ch18_the_caravan_from_dwaraka": "locked"
+     }
+    },
+    "game": {
+     "j": {
+      "pct": 3.1,
+      "done": 5,
+      "total": 159,
+      "chapterNow": 2,
+      "next": "ch02_sons_of_the_reins",
+      "side": {
+       "done": 0,
+       "total": 36
+      },
+      "medals": {
+       "got": 15,
+       "max": 411
+      },
+      "band": "ordinary",
+      "money": 7,
+      "playTime": 5.416499999999999,
+      "chapters": [
+       {
+        "n": 1,
+        "state": "done",
+        "done": 5,
+        "total": 5
+       },
+       {
+        "n": 2,
+        "state": "now",
+        "done": 0,
+        "total": 5
+       },
+       {
+        "n": 3,
+        "state": "locked",
+        "done": 0,
+        "total": 6
+       },
+       {
+        "n": 4,
+        "state": "locked",
+        "done": 0,
+        "total": 12
+       },
+       {
+        "n": 5,
+        "state": "locked",
+        "done": 0,
+        "total": 7
+       },
+       {
+        "n": 6,
+        "state": "locked",
+        "done": 0,
+        "total": 8
+       },
+       {
+        "n": 7,
+        "state": "locked",
+        "done": 0,
+        "total": 10
+       },
+       {
+        "n": 8,
+        "state": "locked",
+        "done": 0,
+        "total": 10
+       },
+       {
+        "n": 9,
+        "state": "locked",
+        "done": 0,
+        "total": 7
+       },
+       {
+        "n": 10,
+        "state": "locked",
+        "done": 0,
+        "total": 8
+       },
+       {
+        "n": 11,
+        "state": "locked",
+        "done": 0,
+        "total": 10
+       },
+       {
+        "n": 12,
+        "state": "locked",
+        "done": 0,
+        "total": 15
+       },
+       {
+        "n": 13,
+        "state": "locked",
+        "done": 0,
+        "total": 12
+       },
+       {
+        "n": 14,
+        "state": "locked",
+        "done": 0,
+        "total": 8
+       },
+       {
+        "n": 15,
+        "state": "locked",
+        "done": 0,
+        "total": 9
+       },
+       {
+        "n": 16,
+        "state": "locked",
+        "done": 0,
+        "total": 7
+       },
+       {
+        "n": 17,
+        "state": "locked",
+        "done": 0,
+        "total": 11
+       },
+       {
+        "n": 18,
+        "state": "locked",
+        "done": 0,
+        "total": 9
+       }
+      ],
+      "missions": {
+       "ch01_school_of_arms": "done",
+       "ch01_ekalavya": "done",
+       "ch01_iron_for_the_smith": "done",
+       "ch01_teacher_in_the_river": "done",
+       "ch01_raising_the_arena": "done",
+       "ch02_sons_of_the_reins": "now",
+       "ch02_crowd_guard": "locked",
+       "ch02_karnas_challenge": "locked",
+       "ch02_race_for_anga": "locked",
+       "ch02_the_dice_hall": "locked",
+       "ch03_wheels_for_the_levy": "locked",
+       "ch03_march_of_the_levy": "locked",
+       "ch03_karnas_charge": "locked",
+       "ch03_the_second_assault": "locked",
+       "ch03_word_to_hastinapura": "locked",
+       "ch03_the_new_border": "locked",
+       "ch04_the_buyers_of_lac": "locked",
+       "ch04_purochanas_mule_car": "locked",
+       "ch04_horses_for_varanavata": "locked",
+       "ch04_words_in_a_strange_tongue": "locked",
+       "ch04_escort_to_varanavata": "locked",
+       "ch04_deed_tunnel_scout": "locked",
+       "ch04_prep_digging_tools": "locked",
+       "ch04_prep_guard_watches": "locked",
+       "ch04_prep_hide_the_boat": "locked",
+       "ch04_deed_the_tunnel": "locked",
+       "ch04_ashes_of_varanavata": "locked",
+       "ch04_the_cart_for_baka": "locked",
+       "ch05_the_kings_camp": "locked",
+       "ch05_a_stall_in_the_market": "locked",
+       "ch05_the_potters_guests": "locked",
+       "ch05_fodder_at_kampilya": "locked",
+       "ch05_the_bow_contest": "locked",
+       "ch05_karna_at_the_bow": "locked",
+       "ch05_word_of_the_bride": "locked",
+       "ch06_the_half_kingdom": "locked",
+       "ch06_a_bride_comes_to_hastinapura": "locked",
+       "ch06_measuring_the_city": "locked",
+       "ch06_colts_for_the_race": "locked",
+       "ch06_race_of_the_new_city": "locked",
+       "ch06_warn_the_naga_village": "locked",
+       "ch06_picket_at_the_fire": "locked",
+       "ch06_prep_dugouts_for_the_nagas": "locked",
+       "ch07_the_old_singer": "locked",
+       "ch07_timber_for_the_hall": "locked",
+       "ch07_gifts_for_the_hall": "locked",
+       "ch07_the_road_to_girivraja": "locked",
+       "ch07_deed_captive_kings_scout": "locked",
+       "ch07_prep_gate_servant": "locked",
+       "ch07_prep_hill_paths": "locked",
+       "ch07_prep_snataka_garb": "locked",
+       "ch07_deed_captive_kings": "locked",
+       "ch07_the_freed_kings": "locked",
+       "ch08_the_tribute_column": "locked",
+       "ch08_the_kamboja_horses": "locked",
+       "ch08_the_elephant_king": "locked",
+       "ch08_word_from_anga": "locked",
+       "ch08_the_lame_relay_horse": "locked",
+       "ch08_the_abhira_wells": "locked",
+       "ch08_the_western_march": "locked",
+       "ch08_prep_salt_for_the_hill_lord": "locked",
+       "ch08_the_nishada_king": "locked",
+       "ch08_the_treasure_home": "locked",
+       "ch09_the_steward_of_the_sacrifice": "locked",
+       "ch09_gates_of_the_rajasuya": "locked",
+       "ch09_the_tribute_count": "locked",
+       "ch09_whispers_in_the_camps": "locked",
+       "ch09_the_first_honour": "locked",
+       "ch09_the_ladies_of_chedi": "locked",
+       "ch09_the_crystal_floor": "locked",
+       "ch10_the_pale_prince": "locked",
+       "ch10_cushions_for_the_new_hall": "locked",
+       "ch10_the_invitation": "locked",
+       "ch10_the_eve_of_the_game": "locked",
+       "ch10_the_doorkeeper": "locked",
+       "ch10_the_jackal_in_the_fire_house": "locked",
+       "ch10_the_second_summons": "locked",
+       "ch10_the_road_to_exile": "locked",
+       "ch11_kirmiras_road_p": "locked",
+       "ch11_vidura_sent_away": "locked",
+       "ch11_the_kings_regret": "locked",
+       "ch11_the_cattle_expedition": "locked",
+       "ch11_the_gandharva_grove": "locked",
+       "ch11_the_womens_carts": "locked",
+       "ch11_karnas_conquest": "locked",
+       "ch11_the_golden_plough": "locked",
+       "ch11_the_sindhu_kings_raid": "locked",
+       "ch11_the_armour_and_the_earrings": "locked",
+       "ch12_the_new_sairandhri": "locked",
+       "ch12_the_festival_of_brahma": "locked",
+       "ch12_the_queens_brother": "locked",
+       "ch12_wine_from_kichakas_house": "locked",
+       "ch12_the_night_watch": "locked",
+       "ch12_thirteen_days": "locked",
+       "ch12_the_spies_return": "locked",
+       "ch12_deed_herds_scout": "locked",
+       "ch12_prep_chariot_wheels": "locked",
+       "ch12_prep_drums_and_torches": "locked",
+       "ch12_prep_the_stable_gate": "locked",
+       "ch12_deed_herds_of_matsya": "locked",
+       "ch12_the_cattle_raid": "locked",
+       "ch12_the_northern_raid": "locked",
+       "ch12_the_blood_on_the_dice": "locked",
+       "ch13_the_wedding_at_upaplavya": "locked",
+       "ch13_the_two_guests_at_dwaraka": "locked",
+       "ch13_sanjayas_embassy_p": "locked",
+       "ch13_deed_envoys_road_scout": "locked",
+       "ch13_prep_check_fords": "locked",
+       "ch13_prep_escort_riders": "locked",
+       "ch13_prep_fresh_horses": "locked",
+       "ch13_deed_envoys_road": "locked",
+       "ch13_the_plot_in_the_hall": "locked",
+       "ch13_kuntis_message": "locked",
+       "ch13_the_mother_at_the_river": "locked",
+       "ch13_the_camp_ditches_p": "locked",
+       "ch14_the_first_morning_p": "locked",
+       "ch14_linen_for_the_field": "locked",
+       "ch14_the_kalinga_day": "locked",
+       "ch14_the_eighth_day_p": "locked",
+       "ch14_the_idle_chariot": "locked",
+       "ch14_the_grandsires_secret_p": "locked",
+       "ch14_the_news_at_night": "locked",
+       "ch14_the_healers_for_the_grandsire": "locked",
+       "ch15_karna_takes_the_field": "locked",
+       "ch15_the_horse_lines_at_night": "locked",
+       "ch15_the_elephant_screen_p": "locked",
+       "ch15_a_draught_for_the_king": "locked",
+       "ch15_outside_the_wheel_p": "locked",
+       "ch15_word_for_the_house_of_vidura": "locked",
+       "ch15_the_needles_eye": "locked",
+       "ch15_the_night_of_torches": "locked",
+       "ch15_ashvatthama_is_dead_p": "locked",
+       "ch16_water_for_the_womens_tents": "locked",
+       "ch16_the_arrow_carrier_p": "locked",
+       "ch16_shalya_takes_the_reins": "locked",
+       "ch16_the_sunken_wheel": "locked",
+       "ch16_kripas_counsel": "locked",
+       "ch16_the_road_of_the_women": "locked",
+       "ch16_the_search_at_the_lake_p": "locked",
+       "ch17_the_last_chariot": "locked",
+       "ch17_the_owl_and_the_crows": "locked",
+       "ch17_the_guest_by_night": "locked",
+       "ch17_deed_night_raid_scout": "locked",
+       "ch17_prep_the_ditch_gap": "locked",
+       "ch17_prep_the_sleeping_watch": "locked",
+       "ch17_deed_night_raid": "locked",
+       "ch17_the_jewel_p": "locked",
+       "ch17_the_women_on_the_field": "locked",
+       "ch17_fuel_for_the_pyres": "locked",
+       "ch17_water_for_karna": "locked",
+       "ch18_a_month_by_the_ganga": "locked",
+       "ch18_the_turning_of_the_sun": "locked",
+       "ch18_the_song_for_karna": "locked",
+       "ch18_the_white_horse": "locked",
+       "ch18_the_son_at_manipura": "locked",
+       "ch18_the_old_kings_vow": "locked",
+       "ch18_the_old_kings_gifts": "locked",
+       "ch18_the_forest_fire": "locked",
+       "ch18_the_caravan_from_dwaraka": "locked"
+      }
+     },
+     "chapter": 2,
+     "chapterNow": 2,
+     "next": "ch02_sons_of_the_reins",
+     "complete": false,
+     "dharma": 0,
+     "passedStory": 5
+    }
+   }
+  },
+  {
+   "name": "desktop: at night the next story mission is still offered",
+   "ok": true
+  },
+  {
+   "name": "desktop: after a side job (side_job_gopa) the story mission is offered",
+   "ok": true
+  },
+  {
+   "name": "desktop: chapter 3: the Journey says chapter 3, next ch03_wheels_for_the_levy, 10/159 (6.3%)",
+   "ok": true,
+   "detail": {
+    "j": {
+     "pct": 6.3,
+     "done": 10,
+     "total": 159,
+     "chapterNow": 3,
+     "next": "ch03_wheels_for_the_levy",
+     "side": {
+      "done": 1,
+      "total": 36
+     },
+     "medals": {
+      "got": 30,
+      "max": 411
+     },
+     "band": "ordinary",
+     "money": 13.6,
+     "playTime": 10.033300000000006,
+     "chapters": [
+      {
+       "n": 1,
+       "state": "done",
+       "done": 5,
+       "total": 5
+      },
+      {
+       "n": 2,
+       "state": "done",
+       "done": 5,
+       "total": 5
+      },
+      {
+       "n": 3,
+       "state": "now",
+       "done": 0,
+       "total": 6
+      },
+      {
+       "n": 4,
+       "state": "locked",
+       "done": 0,
+       "total": 12
+      },
+      {
+       "n": 5,
+       "state": "locked",
+       "done": 0,
+       "total": 7
+      },
+      {
+       "n": 6,
+       "state": "locked",
+       "done": 0,
+       "total": 8
+      },
+      {
+       "n": 7,
+       "state": "locked",
+       "done": 0,
+       "total": 10
+      },
+      {
+       "n": 8,
+       "state": "locked",
+       "done": 0,
+       "total": 10
+      },
+      {
+       "n": 9,
+       "state": "locked",
+       "done": 0,
+       "total": 7
+      },
+      {
+       "n": 10,
+       "state": "locked",
+       "done": 0,
+       "total": 8
+      },
+      {
+       "n": 11,
+       "state": "locked",
+       "done": 0,
+       "total": 10
+      },
+      {
+       "n": 12,
+       "state": "locked",
+       "done": 0,
+       "total": 15
+      },
+      {
+       "n": 13,
+       "state": "locked",
+       "done": 0,
+       "total": 12
+      },
+      {
+       "n": 14,
+       "state": "locked",
+       "done": 0,
+       "total": 8
+      },
+      {
+       "n": 15,
+       "state": "locked",
+       "done": 0,
+       "total": 9
+      },
+      {
+       "n": 16,
+       "state": "locked",
+       "done": 0,
+       "total": 7
+      },
+      {
+       "n": 17,
+       "state": "locked",
+       "done": 0,
+       "total": 11
+      },
+      {
+       "n": 18,
+       "state": "locked",
+       "done": 0,
+       "total": 9
+      }
+     ],
+     "missions": {
+      "ch01_school_of_arms": "done",
+      "ch01_ekalavya": "done",
+      "ch01_iron_for_the_smith": "done",
+      "ch01_teacher_in_the_river": "done",
+      "ch01_raising_the_arena": "done",
+      "ch02_sons_of_the_reins": "done",
+      "ch02_crowd_guard": "done",
+      "ch02_karnas_challenge": "done",
+      "ch02_race_for_anga": "done",
+      "ch02_the_dice_hall": "done",
+      "ch03_wheels_for_the_levy": "now",
+      "ch03_march_of_the_levy": "locked",
+      "ch03_karnas_charge": "locked",
+      "ch03_the_second_assault": "locked",
+      "ch03_word_to_hastinapura": "locked",
+      "ch03_the_new_border": "locked",
+      "ch04_the_buyers_of_lac": "locked",
+      "ch04_purochanas_mule_car": "locked",
+      "ch04_horses_for_varanavata": "locked",
+      "ch04_words_in_a_strange_tongue": "locked",
+      "ch04_escort_to_varanavata": "locked",
+      "ch04_deed_tunnel_scout": "locked",
+      "ch04_prep_digging_tools": "locked",
+      "ch04_prep_guard_watches": "locked",
+      "ch04_prep_hide_the_boat": "locked",
+      "ch04_deed_the_tunnel": "locked",
+      "ch04_ashes_of_varanavata": "locked",
+      "ch04_the_cart_for_baka": "locked",
+      "ch05_the_kings_camp": "locked",
+      "ch05_a_stall_in_the_market": "locked",
+      "ch05_the_potters_guests": "locked",
+      "ch05_fodder_at_kampilya": "locked",
+      "ch05_the_bow_contest": "locked",
+      "ch05_karna_at_the_bow": "locked",
+      "ch05_word_of_the_bride": "locked",
+      "ch06_the_half_kingdom": "locked",
+      "ch06_a_bride_comes_to_hastinapura": "locked",
+      "ch06_measuring_the_city": "locked",
+      "ch06_colts_for_the_race": "locked",
+      "ch06_race_of_the_new_city": "locked",
+      "ch06_warn_the_naga_village": "locked",
+      "ch06_picket_at_the_fire": "locked",
+      "ch06_prep_dugouts_for_the_nagas": "locked",
+      "ch07_the_old_singer": "locked",
+      "ch07_timber_for_the_hall": "locked",
+      "ch07_gifts_for_the_hall": "locked",
+      "ch07_the_road_to_girivraja": "locked",
+      "ch07_deed_captive_kings_scout": "locked",
+      "ch07_prep_gate_servant": "locked",
+      "ch07_prep_hill_paths": "locked",
+      "ch07_prep_snataka_garb": "locked",
+      "ch07_deed_captive_kings": "locked",
+      "ch07_the_freed_kings": "locked",
+      "ch08_the_tribute_column": "locked",
+      "ch08_the_kamboja_horses": "locked",
+      "ch08_the_elephant_king": "locked",
+      "ch08_word_from_anga": "locked",
+      "ch08_the_lame_relay_horse": "locked",
+      "ch08_the_abhira_wells": "locked",
+      "ch08_the_western_march": "locked",
+      "ch08_prep_salt_for_the_hill_lord": "locked",
+      "ch08_the_nishada_king": "locked",
+      "ch08_the_treasure_home": "locked",
+      "ch09_the_steward_of_the_sacrifice": "locked",
+      "ch09_gates_of_the_rajasuya": "locked",
+      "ch09_the_tribute_count": "locked",
+      "ch09_whispers_in_the_camps": "locked",
+      "ch09_the_first_honour": "locked",
+      "ch09_the_ladies_of_chedi": "locked",
+      "ch09_the_crystal_floor": "locked",
+      "ch10_the_pale_prince": "locked",
+      "ch10_cushions_for_the_new_hall": "locked",
+      "ch10_the_invitation": "locked",
+      "ch10_the_eve_of_the_game": "locked",
+      "ch10_the_doorkeeper": "locked",
+      "ch10_the_jackal_in_the_fire_house": "locked",
+      "ch10_the_second_summons": "locked",
+      "ch10_the_road_to_exile": "locked",
+      "ch11_kirmiras_road_p": "locked",
+      "ch11_vidura_sent_away": "locked",
+      "ch11_the_kings_regret": "locked",
+      "ch11_the_cattle_expedition": "locked",
+      "ch11_the_gandharva_grove": "locked",
+      "ch11_the_womens_carts": "locked",
+      "ch11_karnas_conquest": "locked",
+      "ch11_the_golden_plough": "locked",
+      "ch11_the_sindhu_kings_raid": "locked",
+      "ch11_the_armour_and_the_earrings": "locked",
+      "ch12_the_new_sairandhri": "locked",
+      "ch12_the_festival_of_brahma": "locked",
+      "ch12_the_queens_brother": "locked",
+      "ch12_wine_from_kichakas_house": "locked",
+      "ch12_the_night_watch": "locked",
+      "ch12_thirteen_days": "locked",
+      "ch12_the_spies_return": "locked",
+      "ch12_deed_herds_scout": "locked",
+      "ch12_prep_chariot_wheels": "locked",
+      "ch12_prep_drums_and_torches": "locked",
+      "ch12_prep_the_stable_gate": "locked",
+      "ch12_deed_herds_of_matsya": "locked",
+      "ch12_the_cattle_raid": "locked",
+      "ch12_the_northern_raid": "locked",
+      "ch12_the_blood_on_the_dice": "locked",
+      "ch13_the_wedding_at_upaplavya": "locked",
+      "ch13_the_two_guests_at_dwaraka": "locked",
+      "ch13_sanjayas_embassy_p": "locked",
+      "ch13_deed_envoys_road_scout": "locked",
+      "ch13_prep_check_fords": "locked",
+      "ch13_prep_escort_riders": "locked",
+      "ch13_prep_fresh_horses": "locked",
+      "ch13_deed_envoys_road": "locked",
+      "ch13_the_plot_in_the_hall": "locked",
+      "ch13_kuntis_message": "locked",
+      "ch13_the_mother_at_the_river": "locked",
+      "ch13_the_camp_ditches_p": "locked",
+      "ch14_the_first_morning_p": "locked",
+      "ch14_linen_for_the_field": "locked",
+      "ch14_the_kalinga_day": "locked",
+      "ch14_the_eighth_day_p": "locked",
+      "ch14_the_idle_chariot": "locked",
+      "ch14_the_grandsires_secret_p": "locked",
+      "ch14_the_news_at_night": "locked",
+      "ch14_the_healers_for_the_grandsire": "locked",
+      "ch15_karna_takes_the_field": "locked",
+      "ch15_the_horse_lines_at_night": "locked",
+      "ch15_the_elephant_screen_p": "locked",
+      "ch15_a_draught_for_the_king": "locked",
+      "ch15_outside_the_wheel_p": "locked",
+      "ch15_word_for_the_house_of_vidura": "locked",
+      "ch15_the_needles_eye": "locked",
+      "ch15_the_night_of_torches": "locked",
+      "ch15_ashvatthama_is_dead_p": "locked",
+      "ch16_water_for_the_womens_tents": "locked",
+      "ch16_the_arrow_carrier_p": "locked",
+      "ch16_shalya_takes_the_reins": "locked",
+      "ch16_the_sunken_wheel": "locked",
+      "ch16_kripas_counsel": "locked",
+      "ch16_the_road_of_the_women": "locked",
+      "ch16_the_search_at_the_lake_p": "locked",
+      "ch17_the_last_chariot": "locked",
+      "ch17_the_owl_and_the_crows": "locked",
+      "ch17_the_guest_by_night": "locked",
+      "ch17_deed_night_raid_scout": "locked",
+      "ch17_prep_the_ditch_gap": "locked",
+      "ch17_prep_the_sleeping_watch": "locked",
+      "ch17_deed_night_raid": "locked",
+      "ch17_the_jewel_p": "locked",
+      "ch17_the_women_on_the_field": "locked",
+      "ch17_fuel_for_the_pyres": "locked",
+      "ch17_water_for_karna": "locked",
+      "ch18_a_month_by_the_ganga": "locked",
+      "ch18_the_turning_of_the_sun": "locked",
+      "ch18_the_song_for_karna": "locked",
+      "ch18_the_white_horse": "locked",
+      "ch18_the_son_at_manipura": "locked",
+      "ch18_the_old_kings_vow": "locked",
+      "ch18_the_old_kings_gifts": "locked",
+      "ch18_the_forest_fire": "locked",
+      "ch18_the_caravan_from_dwaraka": "locked"
+     }
+    },
+    "game": {
+     "j": {
+      "pct": 6.3,
+      "done": 10,
+      "total": 159,
+      "chapterNow": 3,
+      "next": "ch03_wheels_for_the_levy",
+      "side": {
+       "done": 1,
+       "total": 36
+      },
+      "medals": {
+       "got": 30,
+       "max": 411
+      },
+      "band": "ordinary",
+      "money": 13.6,
+      "playTime": 10.033300000000006,
+      "chapters": [
+       {
+        "n": 1,
+        "state": "done",
+        "done": 5,
+        "total": 5
+       },
+       {
+        "n": 2,
+        "state": "done",
+        "done": 5,
+        "total": 5
+       },
+       {
+        "n": 3,
+        "state": "now",
+        "done": 0,
+        "total": 6
+       },
+       {
+        "n": 4,
+        "state": "locked",
+        "done": 0,
+        "total": 12
+       },
+       {
+        "n": 5,
+        "state": "locked",
+        "done": 0,
+        "total": 7
+       },
+       {
+        "n": 6,
+        "state": "locked",
+        "done": 0,
+        "total": 8
+       },
+       {
+        "n": 7,
+        "state": "locked",
+        "done": 0,
+        "total": 10
+       },
+       {
+        "n": 8,
+        "state": "locked",
+        "done": 0,
+        "total": 10
+       },
+       {
+        "n": 9,
+        "state": "locked",
+        "done": 0,
+        "total": 7
+       },
+       {
+        "n": 10,
+        "state": "locked",
+        "done": 0,
+        "total": 8
+       },
+       {
+        "n": 11,
+        "state": "locked",
+        "done": 0,
+        "total": 10
+       },
+       {
+        "n": 12,
+        "state": "locked",
+        "done": 0,
+        "total": 15
+       },
+       {
+        "n": 13,
+        "state": "locked",
+        "done": 0,
+        "total": 12
+       },
+       {
+        "n": 14,
+        "state": "locked",
+        "done": 0,
+        "total": 8
+       },
+       {
+        "n": 15,
+        "state": "locked",
+        "done": 0,
+        "total": 9
+       },
+       {
+        "n": 16,
+        "state": "locked",
+        "done": 0,
+        "total": 7
+       },
+       {
+        "n": 17,
+        "state": "locked",
+        "done": 0,
+        "total": 11
+       },
+       {
+        "n": 18,
+        "state": "locked",
+        "done": 0,
+        "total": 9
+       }
+      ],
+      "missions": {
+       "ch01_school_of_arms": "done",
+       "ch01_ekalavya": "done",
+       "ch01_iron_for_the_smith": "done",
+       "ch01_teacher_in_the_river": "done",
+       "ch01_raising_the_arena": "done",
+       "ch02_sons_of_the_reins": "done",
+       "ch02_crowd_guard": "done",
+       "ch02_karnas_challenge": "done",
+       "ch02_race_for_anga": "done",
+       "ch02_the_dice_hall": "done",
+       "ch03_wheels_for_the_levy": "now",
+       "ch03_march_of_the_levy": "locked",
+       "ch03_karnas_charge": "locked",
+       "ch03_the_second_assault": "locked",
+       "ch03_word_to_hastinapura": "locked",
+       "ch03_the_new_border": "locked",
+       "ch04_the_buyers_of_lac": "locked",
+       "ch04_purochanas_mule_car": "locked",
+       "ch04_horses_for_varanavata": "locked",
+       "ch04_words_in_a_strange_tongue": "locked",
+       "ch04_escort_to_varanavata": "locked",
+       "ch04_deed_tunnel_scout": "locked",
+       "ch04_prep_digging_tools": "locked",
+       "ch04_prep_guard_watches": "locked",
+       "ch04_prep_hide_the_boat": "locked",
+       "ch04_deed_the_tunnel": "locked",
+       "ch04_ashes_of_varanavata": "locked",
+       "ch04_the_cart_for_baka": "locked",
+       "ch05_the_kings_camp": "locked",
+       "ch05_a_stall_in_the_market": "locked",
+       "ch05_the_potters_guests": "locked",
+       "ch05_fodder_at_kampilya": "locked",
+       "ch05_the_bow_contest": "locked",
+       "ch05_karna_at_the_bow": "locked",
+       "ch05_word_of_the_bride": "locked",
+       "ch06_the_half_kingdom": "locked",
+       "ch06_a_bride_comes_to_hastinapura": "locked",
+       "ch06_measuring_the_city": "locked",
+       "ch06_colts_for_the_race": "locked",
+       "ch06_race_of_the_new_city": "locked",
+       "ch06_warn_the_naga_village": "locked",
+       "ch06_picket_at_the_fire": "locked",
+       "ch06_prep_dugouts_for_the_nagas": "locked",
+       "ch07_the_old_singer": "locked",
+       "ch07_timber_for_the_hall": "locked",
+       "ch07_gifts_for_the_hall": "locked",
+       "ch07_the_road_to_girivraja": "locked",
+       "ch07_deed_captive_kings_scout": "locked",
+       "ch07_prep_gate_servant": "locked",
+       "ch07_prep_hill_paths": "locked",
+       "ch07_prep_snataka_garb": "locked",
+       "ch07_deed_captive_kings": "locked",
+       "ch07_the_freed_kings": "locked",
+       "ch08_the_tribute_column": "locked",
+       "ch08_the_kamboja_horses": "locked",
+       "ch08_the_elephant_king": "locked",
+       "ch08_word_from_anga": "locked",
+       "ch08_the_lame_relay_horse": "locked",
+       "ch08_the_abhira_wells": "locked",
+       "ch08_the_western_march": "locked",
+       "ch08_prep_salt_for_the_hill_lord": "locked",
+       "ch08_the_nishada_king": "locked",
+       "ch08_the_treasure_home": "locked",
+       "ch09_the_steward_of_the_sacrifice": "locked",
+       "ch09_gates_of_the_rajasuya": "locked",
+       "ch09_the_tribute_count": "locked",
+       "ch09_whispers_in_the_camps": "locked",
+       "ch09_the_first_honour": "locked",
+       "ch09_the_ladies_of_chedi": "locked",
+       "ch09_the_crystal_floor": "locked",
+       "ch10_the_pale_prince": "locked",
+       "ch10_cushions_for_the_new_hall": "locked",
+       "ch10_the_invitation": "locked",
+       "ch10_the_eve_of_the_game": "locked",
+       "ch10_the_doorkeeper": "locked",
+       "ch10_the_jackal_in_the_fire_house": "locked",
+       "ch10_the_second_summons": "locked",
+       "ch10_the_road_to_exile": "locked",
+       "ch11_kirmiras_road_p": "locked",
+       "ch11_vidura_sent_away": "locked",
+       "ch11_the_kings_regret": "locked",
+       "ch11_the_cattle_expedition": "locked",
+       "ch11_the_gandharva_grove": "locked",
+       "ch11_the_womens_carts": "locked",
+       "ch11_karnas_conquest": "locked",
+       "ch11_the_golden_plough": "locked",
+       "ch11_the_sindhu_kings_raid": "locked",
+       "ch11_the_armour_and_the_earrings": "locked",
+       "ch12_the_new_sairandhri": "locked",
+       "ch12_the_festival_of_brahma": "locked",
+       "ch12_the_queens_brother": "locked",
+       "ch12_wine_from_kichakas_house": "locked",
+       "ch12_the_night_watch": "locked",
+       "ch12_thirteen_days": "locked",
+       "ch12_the_spies_return": "locked",
+       "ch12_deed_herds_scout": "locked",
+       "ch12_prep_chariot_wheels": "locked",
+       "ch12_prep_drums_and_torches": "locked",
+       "ch12_prep_the_stable_gate": "locked",
+       "ch12_deed_herds_of_matsya": "locked",
+       "ch12_the_cattle_raid": "locked",
+       "ch12_the_northern_raid": "locked",
+       "ch12_the_blood_on_the_dice": "locked",
+       "ch13_the_wedding_at_upaplavya": "locked",
+       "ch13_the_two_guests_at_dwaraka": "locked",
+       "ch13_sanjayas_embassy_p": "locked",
+       "ch13_deed_envoys_road_scout": "locked",
+       "ch13_prep_check_fords": "locked",
+       "ch13_prep_escort_riders": "locked",
+       "ch13_prep_fresh_horses": "locked",
+       "ch13_deed_envoys_road": "locked",
+       "ch13_the_plot_in_the_hall": "locked",
+       "ch13_kuntis_message": "locked",
+       "ch13_the_mother_at_the_river": "locked",
+       "ch13_the_camp_ditches_p": "locked",
+       "ch14_the_first_morning_p": "locked",
+       "ch14_linen_for_the_field": "locked",
+       "ch14_the_kalinga_day": "locked",
+       "ch14_the_eighth_day_p": "locked",
+       "ch14_the_idle_chariot": "locked",
+       "ch14_the_grandsires_secret_p": "locked",
+       "ch14_the_news_at_night": "locked",
+       "ch14_the_healers_for_the_grandsire": "locked",
+       "ch15_karna_takes_the_field": "locked",
+       "ch15_the_horse_lines_at_night": "locked",
+       "ch15_the_elephant_screen_p": "locked",
+       "ch15_a_draught_for_the_king": "locked",
+       "ch15_outside_the_wheel_p": "locked",
+       "ch15_word_for_the_house_of_vidura": "locked",
+       "ch15_the_needles_eye": "locked",
+       "ch15_the_night_of_torches": "locked",
+       "ch15_ashvatthama_is_dead_p": "locked",
+       "ch16_water_for_the_womens_tents": "locked",
+       "ch16_the_arrow_carrier_p": "locked",
+       "ch16_shalya_takes_the_reins": "locked",
+       "ch16_the_sunken_wheel": "locked",
+       "ch16_kripas_counsel": "locked",
+       "ch16_the_road_of_the_women": "locked",
+       "ch16_the_search_at_the_lake_p": "locked",
+       "ch17_the_last_chariot": "locked",
+       "ch17_the_owl_and_the_crows": "locked",
+       "ch17_the_guest_by_night": "locked",
+       "ch17_deed_night_raid_scout": "locked",
+       "ch17_prep_the_ditch_gap": "locked",
+       "ch17_prep_the_sleeping_watch": "locked",
+       "ch17_deed_night_raid": "locked",
+       "ch17_the_jewel_p": "locked",
+       "ch17_the_women_on_the_field": "locked",
+       "ch17_fuel_for_the_pyres": "locked",
+       "ch17_water_for_karna": "locked",
+       "ch18_a_month_by_the_ganga": "locked",
+       "ch18_the_turning_of_the_sun": "locked",
+       "ch18_the_song_for_karna": "locked",
+       "ch18_the_white_horse": "locked",
+       "ch18_the_son_at_manipura": "locked",
+       "ch18_the_old_kings_vow": "locked",
+       "ch18_the_old_kings_gifts": "locked",
+       "ch18_the_forest_fire": "locked",
+       "ch18_the_caravan_from_dwaraka": "locked"
+      }
+     },
+     "chapter": 3,
+     "chapterNow": 3,
+     "next": "ch03_wheels_for_the_levy",
+     "complete": false,
+     "dharma": 2,
+     "passedStory": 10
+    }
+   }
+  },
+  {
+   "name": "desktop: a save loaded: the same next story mission is offered",
+   "ok": true,
+   "detail": {
+    "want": "ch03_march_of_the_levy",
+    "got": "ch03_march_of_the_levy",
+    "s2": {
+     "runner": "idle",
+     "def": null,
+     "next": "ch03_march_of_the_levy",
+     "chapter": 3,
+     "complete": false,
+     "loaded": true,
+     "shown": true,
+     "avail": true,
+     "blip": true,
+     "offered": null,
+     "declined": false,
+     "line": "Next: March of the Levy",
+     "passResult": false,
+     "passShown": false,
+     "fail": false,
+     "ui": "play",
+     "nextT": 1520,
+     "frames": 1520,
+     "cine": false,
+     "choice": false,
+     "ending": false,
+     "gnext": "March of the Levy",
+     "guard": [
+      {
+       "kind": "level",
+       "from": 3,
+       "to": 4,
+       "rank": "padati",
+       "at": 17
+      },
+      {
+       "kind": "level",
+       "from": 4,
+       "to": 5,
+       "rank": "padati",
+       "at": 17.5
+      },
+      {
+       "kind": "level",
+       "from": 5,
+       "to": 6,
+       "rank": "padati",
+       "at": 20
+      }
+     ],
+     "place": "loc_great_banyan_kuru",
+     "title": "March of the Levy"
+    }
+   }
+  },
+  {
+   "name": "desktop: chapters 1-3 walked with no stall (16 story missions)",
+   "ok": true,
+   "detail": {
+    "n": 16,
+    "end": {
+     "runner": "idle",
+     "def": null,
+     "next": "ch04_the_buyers_of_lac",
+     "chapter": 4,
+     "complete": false,
+     "loaded": true,
+     "shown": true,
+     "avail": true,
+     "blip": true,
+     "offered": null,
+     "declined": false,
+     "line": "Next: The Buyers of Lac",
+     "passResult": false,
+     "passShown": false,
+     "fail": false,
+     "ui": "play",
+     "nextT": 2312,
+     "frames": 2312,
+     "cine": false,
+     "choice": false,
+     "ending": false,
+     "gnext": "The Buyers of Lac",
+     "guard": [
+      {
+       "kind": "offer_inside",
+       "mission": "ch03_word_to_hastinapura",
+       "at": 6.5
+      },
+      {
+       "kind": "level",
+       "from": 6,
+       "to": 7,
+       "rank": "padati",
+       "at": 7.7
+      },
+      {
+       "kind": "offer_inside",
+       "mission": "ch03_the_new_border",
+       "at": 8.8
+      }
+     ],
+     "place": "loc_vidura_house",
+     "title": "The Buyers of Lac"
+    }
+   }
+  },
+  {
+   "name": "desktop: the guard found no stall it could not mend",
+   "ok": true
+  },
+  {
+   "name": "phone: page loaded (campaign)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "phone: after Continue the next story mission is offered (blip, Next line)",
+   "ok": true,
+   "detail": {
+    "runner": "idle",
+    "def": null,
+    "next": "ch01_ekalavya",
+    "chapter": 1,
+    "complete": false,
+    "loaded": true,
+    "shown": true,
+    "avail": true,
+    "blip": true,
+    "offered": null,
+    "declined": true,
+    "line": "Next: The Dog and the Archer",
+    "passResult": false,
+    "passShown": false,
+    "fail": false,
+    "ui": "play",
+    "nextT": 541,
+    "frames": 541,
+    "cine": false,
+    "choice": false,
+    "ending": false,
+    "gnext": "The Dog and the Archer",
+    "guard": [
+     {
+      "kind": "level",
+      "from": 1,
+      "to": 3,
+      "rank": "padati",
+      "at": 2.6
+     }
+    ],
+    "place": "loc_school_armoury",
+    "title": "The Dog and the Archer"
+   }
+  },
+  {
+   "name": "phone: tapping Start starts the next story mission",
+   "ok": true,
+   "detail": {
+    "r": {
+     "runner": "stage",
+     "def": "ch01_ekalavya",
+     "next": "ch01_ekalavya",
+     "chapter": 1,
+     "complete": false,
+     "loaded": true,
+     "shown": true,
+     "avail": false,
+     "blip": false,
+     "offered": null,
+     "declined": false,
+     "line": null,
+     "passResult": false,
+     "passShown": false,
+     "fail": false,
+     "ui": "play",
+     "nextT": 570,
+     "frames": 570,
+     "cine": true,
+     "choice": false,
+     "ending": false,
+     "gnext": "The Dog and the Archer",
+     "guard": [
+      {
+       "kind": "level",
+       "from": 1,
+       "to": 3,
+       "rank": "padati",
+       "at": 2.6
+      },
+      {
+       "kind": "offer_inside",
+       "mission": "ch01_ekalavya",
+       "at": 3.9
+      }
+     ],
+     "place": "loc_school_armoury",
+     "title": "The Dog and the Archer"
+    },
+    "sel": null
+   }
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "stalls": [],
+ "shots": [
+  {
+   "file": "out/progress/paths_offer_in_place.png",
+   "note": "the next mission offered where the hero stands: the Start prompt and the Next line"
+  },
+  {
+   "file": "out/progress/paths_pause_next.png",
+   "note": "the pause menu: Mission Free roam, Next: the story mission and its chapter"
+  },
+  {
+   "file": "out/progress/paths_journey.png",
+   "note": "Journey: chapter 1 now, the next mission"
+  },
+  {
+   "file": "out/progress/phone_pass_card.png",
+   "note": "phone: the mission card: chapter bar, story %, Continue"
+  },
+  {
+   "file": "out/progress/phone_offer.png",
+   "note": "phone: in the next mission's circle: the Start prompt"
+  }
+ ],
+ "timing": {
+  "paths": {},
+  "desktop_chain": {
+   "missions": 16,
+   "seconds": 198
+  },
+  "events": {
+   "failRetry": false,
+   "skipRepair": false,
+   "saveLoad": true,
+   "sameSpot": 0,
+   "night": true,
+   "side": true,
+   "chapterMenu": false,
+   "prepFirst": false
+  }
+ },
+ "skipRisks": [
+  {
+   "mission": "ch04_deed_tunnel_scout",
+   "stage": "choose_way",
+   "flag": "ch04.tunnel_plan",
+   "needed_by": [
+    "ch04_prep_digging_tools",
+    "ch04_prep_hide_the_boat"
+   ]
+  },
+  {
+   "mission": "ch07_deed_captive_kings_scout",
+   "stage": "choose_way",
+   "flag": "ch07.kings_plan",
+   "needed_by": [
+    "ch07_prep_hill_paths",
+    "ch07_prep_snataka_garb"
+   ]
+  },
+  {
+   "mission": "ch12_deed_herds_scout",
+   "stage": "report",
+   "flag": "ch12.herds_plan",
+   "needed_by": [
+    "ch12_prep_chariot_wheels",
+    "ch12_prep_drums_and_torches"
+   ]
+  },
+  {
+   "mission": "ch13_sanjayas_embassy_k",
+   "stage": "assembly",
+   "flag": "ch13.envoy_escort_joined",
+   "needed_by": [
+    "ch13_deed_envoys_road_scout"
+   ]
+  }
+ ],
+ "seconds": 384
+}

@@ -1,0 +1,584 @@
+{
+ "checks": [
+  {
+   "name": "opening and cold open: every line 12 words or less",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "loading tips: 12 words or less",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "touch buttons: one or two words",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "HUD words have no long sentences (8 words or less)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "chapters 1-2: objectives/hints ≤ 7 words, fail reasons ≤ 8, subtitles ≤ 13, summaries ≤ 16, all with Hindi",
+   "ok": false,
+   "detail": [
+    "ch02_race_for_anga.json m.ch02a.o.grooms: 8 words",
+    "ch02_race_for_anga.json m.ch02a.f.killed: 10 words",
+    "ch02_the_dice_hall.json m.ch02d.o.runs: 8 words"
+   ]
+  },
+  {
+   "name": "page loaded",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "a phone set to Hindi starts in English (menus and HUD)",
+   "ok": true
+  },
+  {
+   "name": "opening lines seen, all English, 12 words or less",
+   "ok": false,
+   "detail": [
+    "Three beaten men want revenge. One goes in. Two guard the gate."
+   ]
+  },
+  {
+   "name": "the first mission reaches \"carry the bows\"",
+   "ok": true,
+   "detail": {
+    "stage": "carry_bows"
+   }
+  },
+  {
+   "name": "first objective: \"Take the bows to the range\" (6 words)",
+   "ok": true,
+   "detail": "Take the bows to the range"
+  },
+  {
+   "name": "the carry hint is short and English",
+   "ok": true,
+   "detail": "Walk while carrying"
+  },
+  {
+   "name": "a hint is shown once per save (kept in the flags; a second call shows nothing)",
+   "ok": true,
+   "detail": {
+    "flag": true,
+    "again": null
+   }
+  },
+  {
+   "name": "feed: nothing of it on the screen in the first mission",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "feed: \"Respect −2: Armoury master\", no id",
+   "ok": true,
+   "detail": [
+    "Respect −2: Armoury master"
+   ]
+  },
+  {
+   "name": "feed: two Dharma changes add up on one line (+4 Dharma)",
+   "ok": true,
+   "detail": [
+    "Respect −2: Armoury master",
+    "+4 Dharma"
+   ]
+  },
+  {
+   "name": "nothing in Hindi was shown before Hindi was chosen",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "no id-like text on screen (npc_ / item_ / loc_)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "visible lines within the limits (objective 8, subtitle 13, hint 6, toast 5, button 3 words)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "a phone shows no keyboard letters in the HUD",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "Hindi after picking it in Settings (menus, HUD, kept on the device)",
+   "ok": true,
+   "detail": {
+    "ui": "hi",
+    "hud": "hi",
+    "stored": "hi"
+   }
+  },
+  {
+   "name": "the objective in Hindi",
+   "ok": true,
+   "detail": "धनुष मैदान तक ले जाइए"
+  },
+  {
+   "name": "the carried card in Hindi",
+   "ok": true,
+   "detail": "धनुष"
+  },
+  {
+   "name": "no id-like text in Hindi either",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "seen": {
+  "en": [
+   {
+    "t": "Preview, not the game",
+    "cls": "panel",
+    "phase": "loading"
+   },
+   {
+    "t": "Rathayuga review walker: pipeline tiles and characters as built",
+    "cls": "panel",
+    "phase": "loading"
+   },
+   {
+    "t": "loading…",
+    "cls": "panel",
+    "phase": "loading"
+   },
+   {
+    "t": "RUN",
+    "cls": "",
+    "phase": "loading"
+   },
+   {
+    "t": "RATHAYUGA",
+    "cls": "ls-mark",
+    "phase": "loading"
+   },
+   {
+    "t": "Rise of a Maharathi",
+    "cls": "ls-mark",
+    "phase": "loading"
+   },
+   {
+    "t": "Loading the world…",
+    "cls": "ui-loadscreen",
+    "phase": "loading"
+   },
+   {
+    "t": "Tip",
+    "cls": "ls-tip on",
+    "phase": "loading"
+   },
+   {
+    "t": "Pause for the map, the journal and your saves.",
+    "cls": "ls-tip on",
+    "phase": "loading"
+   },
+   {
+    "t": "Loading the story…",
+    "cls": "ui-loadscreen",
+    "phase": "loading"
+   },
+   {
+    "t": "Royal palace",
+    "cls": "label poi",
+    "phase": "loading"
+   },
+   {
+    "t": "Assembly hall (dice hall of chapter 10)",
+    "cls": "label poi",
+    "phase": "loading"
+   },
+   {
+    "t": "School of arms of Drona",
+    "cls": "label poi",
+    "phase": "loading"
+   },
+   {
+    "t": "Arena of the display of arms",
+    "cls": "label poi",
+    "phase": "loading"
+   },
+   {
+    "t": "Arena road (chariot races)",
+    "cls": "label poi",
+    "phase": "loading"
+   },
+   {
+    "t": "River steps on the Ganga",
+    "cls": "label poi",
+    "phase": "loading"
+   },
+   {
+    "t": "Ganga ferry",
+    "cls": "label poi",
+    "phase": "loading"
+   },
+   {
+    "t": "Cremation ground",
+    "cls": "label poi",
+    "phase": "loading"
+   },
+   {
+    "t": "Indra pole festival ground",
+    "cls": "label poi",
+    "phase": "loading"
+   },
+   {
+    "t": "Great banyan at the crossroads",
+    "cls": "label poi",
+    "phase": "loading"
+   },
+   {
+    "t": "The house of lac (\"Shiva\")",
+    "cls": "label poi",
+    "phase": "loading"
+   },
+   {
+    "t": "Mouth of the miner's tunnel",
+    "cls": "label poi",
+    "phase": "loading"
+   },
+   {
+    "t": "Festival ground",
+    "cls": "label poi",
+    "phase": "loading"
+   },
+   {
+    "t": "Hindon ford",
+    "cls": "label poi",
+    "phase": "loading"
+   },
+   {
+    "t": "Almost ready…",
+    "cls": "ui-loadscreen",
+    "phase": "loading"
+   },
+   {
+    "t": "Patra",
+    "cls": "nm",
+    "phase": "loading"
+   },
+   {
+    "t": "Tap to start",
+    "cls": "t-press",
+    "phase": "loading"
+   },
+   {
+    "t": "Endings found",
+    "cls": "t-endings",
+    "phase": "loading"
+   },
+   {
+    "t": "0 / 4",
+    "cls": "t-endings",
+    "phase": "loading"
+   },
+   {
+    "t": "Preview · 18 chapters · 4 endings",
+    "cls": "t-foot",
+    "phase": "loading"
+   },
+   {
+    "t": "Player 1",
+    "cls": "pf-chip ",
+    "phase": "loading"
+   },
+   {
+    "t": "▾",
+    "cls": "pf-chip ",
+    "phase": "loading"
+   },
+   {
+    "t": "Tap: next · Hold: skip",
+    "cls": "in-skip",
+    "phase": "opening"
+   },
+   {
+    "t": "Three beaten men want revenge. One goes in. Two guard the gate.",
+    "cls": "narr",
+    "phase": "opening"
+   },
+   {
+    "t": "Armoury master:",
+    "cls": "g-sub on",
+    "phase": "mission intro"
+   },
+   {
+    "t": "You are the new boy? Good. Take the bows to the range.",
+    "cls": "",
+    "phase": "mission intro"
+   },
+   {
+    "t": "Tap: next",
+    "cls": "g-sub on",
+    "phase": "mission intro"
+   },
+   {
+    "t": "Chapter 1 · The School of Arms",
+    "cls": "g-card mc on",
+    "phase": "mission intro"
+   },
+   {
+    "t": "The School of Arms",
+    "cls": "g-card mc on",
+    "phase": "mission intro"
+   },
+   {
+    "t": "Carry the bows, hide a target, earn a horse.",
+    "cls": "g-card mc on",
+    "phase": "mission intro"
+   },
+   {
+    "t": "About 8 min",
+    "cls": "g-card mc on",
+    "phase": "mission intro"
+   },
+   {
+    "t": "Sainik:",
+    "cls": "g-sub on",
+    "phase": "mission intro"
+   },
+   {
+    "t": "Yes, master.",
+    "cls": "",
+    "phase": "mission intro"
+   },
+   {
+    "t": "Walk with me. Keep your eyes down near the princes.",
+    "cls": "",
+    "phase": "mission intro"
+   },
+   {
+    "t": "Take the bows to the range",
+    "cls": "t",
+    "phase": "first objective"
+   },
+   {
+    "t": "· 121 m",
+    "cls": "d",
+    "phase": "first objective"
+   },
+   {
+    "t": "Walk while carrying",
+    "cls": "g-hint on",
+    "phase": "first objective"
+   },
+   {
+    "t": "Drona came here poor. Now Bhishma himself pays him.",
+    "cls": "",
+    "phase": "first objective"
+   },
+   {
+    "t": "Bows",
+    "cls": "g-carry on",
+    "phase": "first objective"
+   },
+   {
+    "t": "Strike",
+    "cls": "hc-btn big on",
+    "phase": "first objective"
+   },
+   {
+    "t": "Sneak",
+    "cls": "hc-btn on",
+    "phase": "first objective"
+   },
+   {
+    "t": "Jump",
+    "cls": "hc-btn on",
+    "phase": "first objective"
+   },
+   {
+    "t": "Talk",
+    "cls": "hc-btn on",
+    "phase": "first objective"
+   },
+   {
+    "t": "Armoury master",
+    "cls": "label g-tag",
+    "phase": "feed"
+   },
+   {
+    "t": "The tall quiet one is Arjuna. Drona loves him most.",
+    "cls": "",
+    "phase": "feed"
+   }
+  ],
+  "hi": [
+   {
+    "t": "शस्त्रागार-अध्यक्ष",
+    "cls": "label g-tag",
+    "phase": "hindi"
+   },
+   {
+    "t": "धनुष मैदान तक ले जाइए",
+    "cls": "t",
+    "phase": "hindi"
+   },
+   {
+    "t": "· 121 मी",
+    "cls": "d",
+    "phase": "hindi"
+   },
+   {
+    "t": "शस्त्रागार-अध्यक्ष:",
+    "cls": "g-sub on",
+    "phase": "hindi"
+   },
+   {
+    "t": "बड़ा वाला भीम है। भूख लगे तो उसे खिला देना।",
+    "cls": "",
+    "phase": "hindi"
+   },
+   {
+    "t": "मुक्के",
+    "cls": "hc-wpn hm-f",
+    "phase": "hindi"
+   },
+   {
+    "t": "धनुष",
+    "cls": "g-carry on",
+    "phase": "hindi"
+   },
+   {
+    "t": "वार",
+    "cls": "hc-btn big on",
+    "phase": "hindi"
+   },
+   {
+    "t": "चुपके",
+    "cls": "hc-btn on",
+    "phase": "hindi"
+   },
+   {
+    "t": "कूदें",
+    "cls": "hc-btn on",
+    "phase": "hindi"
+   },
+   {
+    "t": "बात",
+    "cls": "hc-btn on",
+    "phase": "hindi"
+   }
+  ]
+ },
+ "longest": [
+  {
+   "n": 12,
+   "t": "Three beaten men want revenge. One goes in. Two guard the gate.",
+   "cls": "narr",
+   "phase": "opening"
+  },
+  {
+   "n": 12,
+   "t": "You are the new boy? Good. Take the bows to the range.",
+   "cls": "",
+   "phase": "mission intro"
+  },
+  {
+   "n": 10,
+   "t": "Walk with me. Keep your eyes down near the princes.",
+   "cls": "",
+   "phase": "mission intro"
+  },
+  {
+   "n": 10,
+   "t": "The tall quiet one is Arjuna. Drona loves him most.",
+   "cls": "",
+   "phase": "feed"
+  },
+  {
+   "n": 9,
+   "t": "Rathayuga review walker: pipeline tiles and characters as built",
+   "cls": "panel",
+   "phase": "loading"
+  },
+  {
+   "n": 9,
+   "t": "Pause for the map, the journal and your saves.",
+   "cls": "ls-tip on",
+   "phase": "loading"
+  },
+  {
+   "n": 9,
+   "t": "Carry the bows, hide a target, earn a horse.",
+   "cls": "g-card mc on",
+   "phase": "mission intro"
+  },
+  {
+   "n": 9,
+   "t": "Drona came here poor. Now Bhishma himself pays him.",
+   "cls": "",
+   "phase": "first objective"
+  },
+  {
+   "n": 7,
+   "t": "Assembly hall (dice hall of chapter 10)",
+   "cls": "label poi",
+   "phase": "loading"
+  },
+  {
+   "n": 7,
+   "t": "Preview · 18 chapters · 4 endings",
+   "cls": "t-foot",
+   "phase": "loading"
+  },
+  {
+   "n": 7,
+   "t": "Chapter 1 · The School of Arms",
+   "cls": "g-card mc on",
+   "phase": "mission intro"
+  },
+  {
+   "n": 6,
+   "t": "Arena of the display of arms",
+   "cls": "label poi",
+   "phase": "loading"
+  },
+  {
+   "n": 6,
+   "t": "Take the bows to the range",
+   "cls": "t",
+   "phase": "first objective"
+  },
+  {
+   "n": 5,
+   "t": "School of arms of Drona",
+   "cls": "label poi",
+   "phase": "loading"
+  },
+  {
+   "n": 5,
+   "t": "River steps on the Ganga",
+   "cls": "label poi",
+   "phase": "loading"
+  }
+ ],
+ "openingLines": [
+  "Three beaten men want revenge. One goes in. Two guard the gate."
+ ],
+ "feed": {
+  "respect": [
+   "Respect −2: Armoury master"
+  ],
+  "dharma": [
+   "Respect −2: Armoury master",
+   "+4 Dharma"
+  ],
+  "shown": []
+ }
+}
