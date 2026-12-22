@@ -231,7 +231,9 @@ namespace Rathayuga.Missions
     /// away than that for params.lost_after_s (default 10 s) sets the lost flag (lost_flag; for
     /// escort also fail_flag), or without one the objective fails. Too close (min_distance_m,
     /// min_gap_m, min_m, keep_distance_m, keep_between_m[0] or keep_distance_m[0]): each time adds
-    /// 1 to too_close_counter / slack_counter.
+    /// 1 to too_close_counter / slack_counter. params.settle_s: neither counts until the player was
+    /// once inside the band (or keeps the distance), at most so many seconds (he may start beside
+    /// the target or behind him).
     /// Unseen: see UnseenRule (follow: params.watchers, else the target watches).
     /// </summary>
     public abstract class TargetReachesPlaceObjective : Objective
@@ -240,6 +242,8 @@ namespace Rathayuga.Missions
         private static readonly string[] NearMin = { "min_distance_m", "min_gap_m", "min_m", "keep_distance_m" };
 
         private double _farFor;
+        private double _settleFor;
+        private bool _settled;
         private bool _lost;
         private bool _close;
         private bool _chase;
@@ -319,6 +323,14 @@ namespace Rathayuga.Missions
         {
             bool known = Ctx.TryPlayerDistanceTo(Def.Target, out double d);
             double min = Def.PNumFirst(Band(0), NearMin);
+            double limit = Def.PNumFirst(Band(1), Leash);
+            if (!_settled)
+            {
+                _settleFor += dt;
+                bool inside = known && d >= min && (limit <= 0 || d <= limit);
+                if (_settleFor < Def.PNum("settle_s", 0) && !inside) return;
+                _settled = true;
+            }
             if (min > 0 && known)
             {
                 if (d < min && !_close)
@@ -328,7 +340,6 @@ namespace Rathayuga.Missions
                 }
                 else if (d >= min) _close = false;
             }
-            double limit = Def.PNumFirst(Band(1), Leash);
             if (limit <= 0 || _lost) return;
             if (known && d > limit) _farFor += dt;
             else _farFor = 0;

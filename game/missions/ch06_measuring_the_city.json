@@ -9,8 +9,8 @@
   },
   "summary": {
     "key": "m.ch06_measuring_the_city.summary",
-    "en": "Dhritarashtra gives the sons of Pandu Khandavaprastha, a wild land on the Yamuna. Guard the settlers' carts down the king's road, walk the builder's cord to mark the walls and dig the moat, and settle a quarrel between the settlers and the Nishada hunters whose forest begins where the cord ends.",
-    "hi": "धृतराष्ट्र पांडु के पुत्रों को यमुना तट की जंगली भूमि खांडवप्रस्थ देते हैं। राजमार्ग पर बसने वालों की गाड़ियों की रक्षा करो, शिल्पी की रस्सी से दीवारें चिह्नित करो और खाई खोदो, और बसने वालों तथा उन निषाद शिकारियों का झगड़ा सुलझाओ जिनका वन वहीं शुरू होता है जहाँ रस्सी ख़त्म होती है।"
+    "en": "Guard the settlers' carts. Mark the walls of a new city in Khandavaprastha.",
+    "hi": "बसने वालों की गाड़ियों की रक्षा करो। खांडवप्रस्थ में नए नगर की दीवारें चिह्नित करो।"
   },
   "chapter": 6,
   "kingdom": "pandava",
@@ -337,6 +337,40 @@
           "item": "item_measuring_cord"
         }
       ],
+      "next": "pulled_pegs"
+    },
+    {
+      "id": "pulled_pegs",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "peg_boy", "npc": "npc_x_nishada_boy", "model": "forest", "location": "loc_indraprastha" },
+        { "do": "set_npc_task", "id": "peg_boy", "task": "flee" },
+        { "do": "play_dialogue", "conversation": "c_pegs" },
+        { "do": "start_timer", "timer": "pegs_boy_fast", "seconds": 35 }
+      ],
+      "objectives": [
+        {
+          "id": "catch_peg_boy",
+          "type": "follow",
+          "hud": { "key": "m.ch06m.o.pegboy", "en": "A boy pulls up the pegs! Catch him", "hi": "एक लड़का खूँटियाँ उखाड़ रहा है! पकड़ो" },
+          "target": "obj_peg_boy",
+          "location": "loc_khandava_edge",
+          "radius_m": 10,
+          "params": { "catch_m": 3, "lost_flag": "ch06.pegs_gone" }
+        }
+      ],
+      "fail": [
+        {
+          "id": "pegs_gone",
+          "when": { "type": "flag", "flag": "ch06.pegs_gone", "equals": true },
+          "reason": { "key": "m.ch06m.f.pegs", "en": "The pegs vanished into the forest.", "hi": "खूँटियाँ जंगल में ग़ायब हो गईं।" }
+        }
+      ],
+      "on_exit": [
+        { "do": "stop_timer", "timer": "pegs_boy_fast" },
+        { "do": "set_npc_task", "id": "peg_boy", "task": "idle" },
+        { "do": "play_dialogue", "conversation": "c_pegs_after" }
+      ],
       "next": "dig_the_moat"
     },
     {
@@ -572,7 +606,7 @@
           "text": {
             "key": "d.ch06_measuring_the_city.c_column.7",
             "en": "And you need a spear at the back of the carts.",
-            "hi": "और तुम्हें गाड़ियों के पीछे एक भाला चाहिए।"
+            "hi": "और तुम्हें गाड़ियों के पीछे एक भाले वाला चाहिए।"
           }
         },
         {
@@ -580,8 +614,8 @@
           "mood": "amused",
           "text": {
             "key": "d.ch06_measuring_the_city.c_column.8",
-            "en": "I need a spear at the back, a cord at the front, and one man who can do both. That is you.",
-            "hi": "मुझे पीछे भाला चाहिए, आगे रस्सी, और एक आदमी जो दोनों करे। वह तुम हो।"
+            "en": "A spear at the back, a cord at the front. You do both.",
+            "hi": "पीछे भाले वाला, आगे रस्सी वाला। दोनों काम तुम करोगे।"
           }
         }
       ]
@@ -648,8 +682,8 @@
           "mood": "calm",
           "text": {
             "key": "d.ch06_measuring_the_city.c_arrive.3",
-            "en": "A moat as wide as the sea, Vishvaka, and walls that touch the clouds. Begin small, and make it true.",
-            "hi": "समुद्र-सी चौड़ी खाई, विश्वक, और मेघों को छूती दीवारें। छोटे से आरंभ करो, और सच्चा बनाओ।"
+            "en": "Walls to the clouds, a moat like the sea. Begin small, build true.",
+            "hi": "समुद्र-सी खाई, विश्वक, और मेघों को छूती दीवारें। छोटे से आरंभ करो, पर पक्का बनाओ।"
           }
         },
         {
@@ -657,8 +691,8 @@
           "mood": "proud",
           "text": {
             "key": "d.ch06_measuring_the_city.c_arrive.4",
-            "en": "As wide as the sea. Yes, lord. Soldier, the cord! Peg by peg, where I point.",
-            "hi": "समुद्र-सी चौड़ी। जी, प्रभु। सैनिक, रस्सी! खूँटी-दर-खूँटी, जहाँ मैं इशारा करूँ।"
+            "en": "As wide as the sea. Yes, lord. Soldier, the cord! Peg by peg.",
+            "hi": "समुद्र-सी चौड़ी। जी, स्वामी। सैनिक, रस्सी! एक-एक खूँटी, जहाँ मैं दिखाऊँ।"
           }
         },
         {
@@ -676,7 +710,7 @@
           "text": {
             "key": "d.ch06_measuring_the_city.c_arrive.6",
             "en": "And you ate the rice, lord.",
-            "hi": "और आपने चावल खाया था, प्रभु।"
+            "hi": "और चावल आपने खाया था, स्वामी।"
           }
         },
         {
@@ -699,8 +733,8 @@
           "mood": "angry",
           "text": {
             "key": "d.ch06_measuring_the_city.c_quarrel.1",
-            "en": "These forest people say we cannot cut past the stream! We need beams for the houses!",
-            "hi": "ये वनवासी कहते हैं हम नाले के पार नहीं काट सकते! हमें घरों के लिए शहतीर चाहिए!"
+            "en": "These forest people stop us at the stream! We need beams for houses!",
+            "hi": "ये वनवासी हमें धारा के पार पेड़ नहीं काटने देते! घरों के लिए शहतीर चाहिए!"
           }
         },
         {
@@ -708,8 +742,8 @@
           "mood": "calm",
           "text": {
             "key": "d.ch06_measuring_the_city.c_quarrel.2",
-            "en": "Past the stream is Khandava. Our honey trees, our traps, our dead under the sal. Cut there, and you cut us.",
-            "hi": "नाले के पार खांडव है। हमारे शहद के पेड़, हमारे फंदे, साल के नीचे हमारे पुरखे। वहाँ काटोगे, तो हमें काटोगे।"
+            "en": "Our honey trees, our traps, our dead. Cut there, and you cut us.",
+            "hi": "धारा के पार हमारे शहद के पेड़ हैं, हमारे पुरखे हैं। वहाँ काटोगे, तो हमें काटोगे।"
           }
         },
         {
@@ -746,7 +780,7 @@
           "text": {
             "key": "d.ch06_measuring_the_city.c_quarrel.choice.boundary",
             "en": "The stream is the line. Cut on this side; the forest stays theirs.",
-            "hi": "नाला ही सीमा है। इस ओर काटो; वन उनका रहेगा।"
+            "hi": "धारा ही सीमा है। इस ओर काटो; वन उनका रहेगा।"
           },
           "effects": [
             {
@@ -770,8 +804,8 @@
           "id": "bargain",
           "text": {
             "key": "d.ch06_measuring_the_city.c_quarrel.choice.bargain",
-            "en": "Show us the fallen sal, Nishada, and we pay in salt and cloth. Dead wood for the houses, living trees for you.",
-            "hi": "हमें गिरे हुए साल दिखाओ, निषाद, और हम नमक और कपड़े से चुकाएँगे। घरों के लिए सूखी लकड़ी, जीवित पेड़ तुम्हारे।"
+            "en": "Show us fallen sal, sister, for salt and cloth. Living trees stay yours.",
+            "hi": "गिरे हुए साल दिखाओ, बहन, हम नमक और कपड़ा देंगे। जीवित पेड़ तुम्हारे।"
           },
           "requires": {
             "type": "skill_at_least",
@@ -858,8 +892,8 @@
           "mood": "amused",
           "text": {
             "key": "d.ch06_measuring_the_city.c_quarrel_boundary.1",
-            "en": "A soldier who can see a stream. Rare. I am Nila. If you ever need the forest paths, ask for me.",
-            "hi": "एक सैनिक जो नाला देख सके। दुर्लभ। मैं नीला हूँ। कभी वन के रास्ते चाहिए, तो मुझे पूछना।"
+            "en": "A soldier who sees a boundary. Rare. I am Nila. Ask for me.",
+            "hi": "सीमा समझने वाला सैनिक! ऐसे कम मिलते हैं। मैं नीला हूँ। वन के रास्ते मुझसे पूछना।"
           }
         }
       ]
@@ -926,6 +960,33 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_pegs",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_o_vishvaka",
+          "mood": "angry",
+          "text": { "key": "d.ch06m.pegs.1", "en": "The pegs! Someone pulls up the line!", "hi": "खूँटियाँ! कोई रेखा उखाड़ रहा है!" }
+        }
+      ]
+    },
+    {
+      "id": "c_pegs_after",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_nishada_boy",
+          "mood": "angry",
+          "text": { "key": "d.ch06m.pegs.2", "en": "Your line ran over my grandfather's grave!", "hi": "तुम्हारी रेखा मेरे दादा की समाधि पर से गई!" }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": { "key": "d.ch06m.pegs.3", "en": "Then show me where. The cord can bend.", "hi": "तो दिखाओ कहाँ। रस्सी मुड़ सकती है।" }
+        }
+      ]
     }
   ],
   "medals": [
@@ -979,6 +1040,17 @@
             "flag": "ch06.killed_fleeing",
             "equals": true
           }
+        ]
+      }
+    },
+    {
+      "id": "quick_peg_boy",
+      "text": { "key": "m.ch06m.medal.pegboy", "en": "Catch the peg boy in 35 seconds", "hi": "35 सेकंड में खूँटी वाले लड़के को पकड़ो" },
+      "check": {
+        "type": "all",
+        "of": [
+          { "type": "objective_done", "objective": "catch_peg_boy" },
+          { "type": "not", "of": [ { "type": "timer_expired", "timer": "pegs_boy_fast" } ] }
         ]
       }
     }
@@ -1099,5 +1171,8 @@
       "kind": "design",
       "note": "Vishvaka, Nila, the settlers' column, the robbers at the ford, the pegs and baskets and the quarrel over the stream are our own invention."
     }
-  ]
+  ],
+  "fail_tips": {
+    "pegs_gone": { "key": "m.ch06_measuring_the_city.tip.pegs_gone", "en": "Chase at once, before the trees.", "hi": "पेड़ों से पहले, तुरंत पीछा करो।" }
+  }
 }
