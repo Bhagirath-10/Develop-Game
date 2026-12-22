@@ -424,7 +424,7 @@
           "task": "fight_player"
         },
         { "do": "start_timer", "timer": "caught_by_cars", "seconds": 240 },
-        { "do": "start_timer", "timer": "outran_fast", "seconds": 110 },
+        { "do": "start_timer", "timer": "outran_fast", "seconds": 165 },
         { "do": "show_hint", "text": { "key": "hint.ch03k.chase", "en": "Do not stop. Keep to the open road.", "hi": "रुको मत। खुली सड़क पर रहो।" } }
       ],
       "objectives": [
@@ -797,7 +797,7 @@
     },
     {
       "id": "outran",
-      "text": { "key": "m.ch03k.medal.outran", "en": "Reach the camp in 110 seconds", "hi": "110 सेकंड में छावनी पहुँचो" },
+      "text": { "key": "m.ch03k.medal.outran", "en": "Reach the camp in 165 seconds", "hi": "165 सेकंड में छावनी पहुँचो" },
       "check": {
         "type": "all",
         "of": [

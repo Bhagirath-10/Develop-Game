@@ -108,7 +108,7 @@ OBJ_MIN = {'watch_cutscene': 0.6, 'talk_to': 0.4, 'choose': 0.3, 'wait': 0.5, 'r
 ALONG = ('defend', 'survive')
 # The road to an objective's place counts as it is run: metres / speed and a little for the deed itself (ROAD_BASE), when
 # both places are known (game/world); a road with params.cut_to_m is cut (preview/src/game/systems.js planCut).
-RUN_MPS = 3.6; DRIVE_MPS = 7.0; RACE_MPS = 9.5            # the jog, a chariot at a trot, a chariot that is raced or hunted
+RUN_MPS = 3.6; DRIVE_MPS = 7.0; RACE_MPS = 9.5; OX_MPS = 2.8     # the jog, a chariot at a trot, one that is raced or hunted, a bullock cart
 TALK_M, QUIET_M = 120, 15                                   # gone before the cut: while the stage's talk plays, without one
 ROAD_BASE = {'go_to': 0.1, 'deliver': 0.2, 'escort': 0.3, 'follow': 0.3, 'talk_to': 0.4, 'reach_unseen': 0.8, 'drive_chariot': 0.3, 'race': 0.3, 'collect': 0.7}
 loc_p = os.path.join(G, 'world', 'locations.json')
@@ -145,7 +145,7 @@ def obj_min(o, at=None, talk=True):
     if is_chase(o): return 0.5, to
     post = place_km(p.get('turning_post')) if isinstance(p.get('turning_post'), str) else None
     way = (metres(at, post) + metres(post, to)) + (max(1, num(p.get('laps'))) - 1) * 2 * metres(post, to) if post else road_m(o, at, to, talk)
-    return ROAD_BASE[o['type']] + way / (RACE_MPS if o['type'] == 'race' or p.get('pursuers') else DRIVE_MPS if by_wheel(o) else RUN_MPS) / 60.0, to
+    return ROAD_BASE[o['type']] + way / (OX_MPS if p.get('cart') else RACE_MPS if o['type'] == 'race' or p.get('pursuers') else DRIVE_MPS if by_wheel(o) else RUN_MPS) / 60.0, to
 def stage_min(s, at=None):
     req = []
     for o in s.get('objectives', []):

@@ -20,7 +20,7 @@ export const OBJ_MIN = {
 const ALONG = new Set(['defend', 'survive']);       // beside other objectives they run alongside them
 // The road to an objective's place counts as it is run: metres / speed and a little for the deed itself, when both places
 // are known (setPlaces: the game gives the designed spots); a road with params.cut_to_m is cut (systems.js planCut).
-const RUN_MPS = 3.6, DRIVE_MPS = 7, RACE_MPS = 9.5, TALK_M = 120, QUIET_M = 15;
+const RUN_MPS = 3.6, DRIVE_MPS = 7, RACE_MPS = 9.5, OX_MPS = 2.8, TALK_M = 120, QUIET_M = 15;
 const ROAD_BASE = { go_to: 0.1, deliver: 0.2, escort: 0.3, follow: 0.3, talk_to: 0.4, reach_unseen: 0.8, drive_chariot: 0.3, race: 0.3, collect: 0.7 };
 let places = null;                                 // (loc id) => { x, y } in km, or null
 export function setPlaces(fn) { places = fn; }
@@ -42,7 +42,7 @@ function objMin(o, at, talk) {
   if (Number(p.catch_m) > 0 || p.chase === true || p.catch === true) return [0.5, to];
   const post = place(p.turning_post);
   const way = post ? metres(at, post) + metres(post, to) + (Math.max(1, Number(p.laps) || 1) - 1) * 2 * metres(post, to) : roadM(o, at, to, talk);
-  return [ROAD_BASE[o.type] + way / (o.type === 'race' || p.pursuers ? RACE_MPS : byWheel(o) ? DRIVE_MPS : RUN_MPS) / 60, to];
+  return [ROAD_BASE[o.type] + way / (p.cart ? OX_MPS : o.type === 'race' || p.pursuers ? RACE_MPS : byWheel(o) ? DRIVE_MPS : RUN_MPS) / 60, to];
 }
 // a stage: the objectives that must be done (the shortest one of an "any" stage); a stage a counter plays N times
 // counts N times.  [minutes, the place the player stands at afterwards]
