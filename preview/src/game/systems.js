@@ -11,6 +11,7 @@
 //     hit_targets away from the school range, approach and crew boards, hero switch and rest days for wait.
 // Every stand-in is reported in `gaps` (shown by the automatic test of all missions, test_all_missions.mjs) so the
 // report keeps content gaps apart from logic bugs.  Nothing here knows a mission id.
+import { Detour } from './detour.js';
 import * as THREE from 'three';
 import { flatM, isChase, routeEnd } from './mission.js';
 import { strawTarget } from './archery.js';
@@ -18,6 +19,7 @@ import { mgw, reciteWord } from './minigame_words.js';
 import { audio } from '../audio/audio.js';
 import { rideRival, unrideRival } from './prop_looks.js';       // a race's rivals on chariots
 import { PlanCard } from './approach.js';      // the plan card of a mission's approaches (doc 18 MS9)
+import { faint } from './player/faint.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const flat = (v) => V(v.x, 0, v.z);
@@ -501,7 +503,8 @@ export class MissionWorld {
     let el = this.mgEl;
     if (!el) {
       el = this.mgEl = document.createElement('div'); el.className = 'g-minigame';
-      el.style.cssText = 'position:fixed;left:50%;top:58%;transform:translateX(-50%);min-width:320px;padding:10px 14px;background:rgba(12,9,6,0.88);border:1px solid rgba(217,164,65,0.6);border-radius:6px;color:#fff;font:15px system-ui;pointer-events:auto;text-align:center';
+      // (on a phone higher up: "Say it back" lay over the very words he has to say back)
+      el.style.cssText = 'position:fixed;left:50%;top:min(58%, calc(100% - 205px));transform:translateX(-50%);min-width:320px;padding:10px 14px;background:rgba(12,9,6,0.88);border:1px solid rgba(217,164,65,0.6);border-radius:6px;color:#fff;font:15px system-ui;pointer-events:auto;text-align:center';
       (document.getElementById('game-ui') || document.body).appendChild(el);
     }
     // a short title and the round in the player's language; no key numbers on a phone (src/game/minigame_words.js)
@@ -582,7 +585,7 @@ export class MissionWorld {
     if (n.task === 'walk_to' && a.x_km != null) return this.walkTo(n, this.g.onGround(this.g.kmToF0({ x: a.x_km, y: a.y_km })), dt, a.run ? SPEED.run : SPEED.walk, a.location);
     if (n.task === 'fight_player') {
       const d = flat(n.pos).distanceTo(flat(hero));
-      if (d > 1.6 && d < 60) this.step(n, hero, dt, SPEED.run * 0.8, 1.6);
+      if (d > 1.6 && d < 160) this.step(n, hero, dt, SPEED.run * 0.8, 1.6);        // (a foe 60 to 150 m off stood for ever: he comes)
       n.hitT = (n.hitT ?? 1.5) - dt;
       if (d <= 1.9 && n.hitT <= 0) { n.hitT = 1.8; this.hurtHero(3); }
       n.faceTarget = hero.clone();
@@ -600,9 +603,14 @@ export class MissionWorld {
   passengerOf(n) { return this.vehicle && this.passengers().includes(n); }
   keepNear(n, hero, dt, gap) {
     const d = flat(n.pos).distanceTo(flat(hero));
-    if (d > 14) { this.moveThing(n, this.g.onGround(hero.clone().add(V(Math.sin(this.g.state.yaw + Math.PI) * gap, 0, Math.cos(this.g.state.yaw + Math.PI) * gap)))); return true; }
+    if (d > 14) {
+      // left behind: he catches up behind the hero (where the camera is, not before his eyes), on a free spot (solid.js)
+      const at = hero.clone().add(V(Math.sin(this.g.state.yaw + Math.PI) * gap, 0, Math.cos(this.g.state.yaw + Math.PI) * gap));
+      const built = this.g.solid && this.g.solid.on && !this.isProp(n) && this.g.world.heightAt(this.g.sceneOf(at), false) !== null;
+      this.moveThing(n, this.g.onGround(built ? this.g.free(at, 3, 0.4) : at)); return true;
+    }
     if (d > gap) this.step(n, hero, dt, this.vehicle ? SPEED.chariot : Math.max(SPEED.walk, Math.min(SPEED.run, d - gap + 1)), gap);
-    else if (d < 1.2 && !this.vehicle) {
+    else if (d < 1.2 && !this.vehicle && !(this.g.solid && this.g.solid.on)) {      // (solid.js keeps them apart, never into a wall)
       // one who walks with him never stands inside him (after a cutscene both stand on one spot): a step aside
       const away = flat(n.pos).sub(flat(hero)); if (away.lengthSq() < 1e-4) away.set(-Math.sin(this.g.state.yaw), 0, -Math.cos(this.g.state.yaw));
       this.moveThing(n, this.g.onGround(n.pos.clone().addScaledVector(away.normalize(), Math.min(1.2 - d, 1.5 * dt))));
@@ -626,9 +634,12 @@ export class MissionWorld {
     if (len <= 1e-3) return;
     const s = Math.min(len, speed * dt);
     if (n.rig !== undefined && this.g.world.heightAt(this.g.sceneOf(n.pos), false) !== null && s < 1.5) {
+      if (n.detour && n.detour.path && this.g.detour && this.g.solid && this.g.solid.on && this.g.detour.walk(n, goal, dt, speed)) return;      // on his way round (detour.js)
       const tgt = n.pos.clone().addScaledVector(to.normalize(), s);
       if (this.g.moveToward(n, tgt, dt, speed)) return;
-      if ((n.blocked || 0) < 2) return;                       // stuck at a wall for 2 s: go straight on (no path finding)
+      if ((n.blocked || 0) < 2) { if (n.detour && !n.detour.path) n.detour = null; return; }
+      // held up for 2 s: a way round over the radar's walk grid (detour.js); straight on only out of sight or as the last resort
+      if (this.g.solid && this.g.solid.on && (this.g.detour || (this.g.detour = new Detour(this.g))).walk(n, goal, dt, speed)) return;
     }
     const next = n.pos.clone().addScaledVector(to.normalize(), s);
     this.moveThing(n, this.g.onGround(next)); n.speed = speed; n.walkDir = to;
@@ -645,6 +656,7 @@ export class MissionWorld {
       if (p.escort || (this.vehicle && this.passengers().includes(p))) this.keepNear(p, hero, dt, 2.2);
       else if (p.lead && p.lead.goal) this.walkTo(p, g.onGround(g.kmToF0(p.lead.goal)), dt, p.lead.speed, p.lead.location);
     }
+    faint(this, dt);          // beaten outside a mission: he gets up again (player/faint.js)
     if (this.heroHp > 0 && this.heroHp < 100 && !this.foes().some((f) => f.task === 'fight_player' && flat(f.pos).distanceTo(flat(hero)) < 6)) this.heroHp = Math.min(100, this.heroHp + dt * 4);
     if (this.board && !g.choice && !g.hud.choiceBox?.classList?.contains('on') && !this.plan.open) this.drawBoard();
   }

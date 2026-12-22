@@ -1,0 +1,189 @@
+// The rules of solid bodies (src/game/solid.js, solid_bodies.js, solid_probe.js) run in node on a small flat world
+// with walls, a trunk and a cart: no browser, about two seconds.  test_solid.mjs runs it as its part "rules".
+// The detector is proved first (planted overlaps, each measured), then the separation step is run on the scenes
+// where bodies met, and the detector must find nothing.        Run: node test_solid_rules.mjs
+import * as THREE from 'three';
+import { mkdirSync, rmSync } from 'node:fs';
+import { buildSync } from 'esbuild';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+
+globalThis.navigator ??= { webdriver: true }; globalThis.matchMedia ??= () => ({ matches: false }); globalThis.innerWidth ??= 1280; globalThis.innerHeight ??= 720;
+globalThis.performance ??= { now: () => Date.now() };
+let pass = 0, fail = 0;
+const check = (what, ok, info) => { if (ok) { pass++; console.log('PASS ' + what); } else { fail++; console.log('FAIL ' + what + (info === undefined ? '' : ' ' + JSON.stringify(info))); } };
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+mkdirSync('out/solid', { recursive: true });
+const file = `out/solid/code_${process.pid}.mjs`;
+buildSync({ stdin: { contents: `export { Solid } from './src/game/solid.js'; export { SolidProbe } from './src/game/solid_probe.js'; export { segDist, EXEMPT } from './src/game/solid_bodies.js'; export { declutter } from './src/ui/label_declutter.js';`, resolveDir: '.', loader: 'js' },
+  bundle: true, format: 'esm', platform: 'neutral', mainFields: ['module', 'main'], external: ['three', 'three/*'], loader: { '.txt': 'text' }, outfile: file, logLevel: 'error' });
+let mod; try { mod = await import('./' + file); } finally { rmSync(file, { force: true }); }
+const { Solid, SolidProbe, segDist, EXEMPT, declutter } = mod;
+
+// ---- the world: one tile (x 0..1000, z 0..-1000), flat ground at 0; walls are boxes (a house 6 x 6 m at 100,-100;
+// a long wall along x at z = -120; a lane 2.4 m wide between two walls at x = 140); a trunk; a cart
+const boxes = [[100, -100, 6, 6], [100, -120, 30, 0.5], [140, -100, 0.5, 20], [142.9, -100, 0.5, 20]];
+const geo = mergeGeometries(boxes.map(([x, z, w, d]) => new THREE.BoxGeometry(w, 3, d).translate(x, 1.5, z)));
+function world() {
+  const collider = new THREE.Mesh(geo, new THREE.MeshBasicMaterial()); collider.updateMatrixWorld(true);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(1000, 1000).rotateX(-Math.PI / 2).translate(500, 0, -500), new THREE.MeshBasicMaterial()); ground.updateMatrixWorld(true);
+  const e = { tile: { x: 0, y: 0, id: 't' }, group: { position: V() }, collider, ground, place: { trees: [{ pos: [60, 60], size: 1, model: 0 }], life: [{ type: 'prop', id: 'cart_solid', pos: [80, 80], rot: 0 }], dressSolids: [] } };
+  const ray = new THREE.Raycaster();
+  const w = { tiles: new Map([['t', e]]), animals: null, props: null, toWorldKm: (p) => ({ x: p.x / 1000, y: -p.z / 1000 }), tileAt: (x, y) => (x >= 0 && x < 1 && y >= 0 && y < 1 ? e : null),
+    heightAt: (p, solids) => { const km = w.toWorldKm(p); if (!w.tileAt(km.x, km.y)) return null; ray.set(V(p.x, 400, p.z), V(0, -1, 0)); ray.far = 500; const h = ray.intersectObjects(solids ? [ground, collider] : [ground], false)[0]; return h ? h.point.y : null; } };
+  return w;
+}
+// a game of people: mission people (frame = scene), walkers, the hero
+function scene() {
+  const w = world(); const state = { pos: V(50, 0, -50), yaw: 0, camYaw: 0, speed: 0, view: 'follow' };
+  const g = { npcs: new Map(), props: new Map(), root: { position: V() }, cine: false, sys: { isFoe: (n) => !n.down && n.task === 'fight_player', passengerOf: () => false, vehicle: null }, runner: null,
+    onGround: (v) => { v.y = 0; return v; }, sceneOf: (v) => v.clone() };
+  const walkers = []; let frame = 0;
+  const obj = (p, yaw = 0) => { const o = new THREE.Group(); o.position.copy(p); o.rotation.y = yaw; const root = new THREE.Group(); root.add(o); root.updateMatrixWorld(true); return o; };
+  const c = { state, hero: { obj: obj(state.pos), rig: { height: 1.75 } }, world: w, camera: { position: V(50, 2, -45) }, game: () => g, ctl: () => null, npcs: () => walkers,
+    floorAt: (p) => w.heightAt(p, false), frame: () => frame };
+  const S = { c, g, w, state, walkers, solid: new Solid(c), probe: new SolidProbe(c) };
+  let k = 0;
+  S.npc = (p, o = {}) => { const n = { id: 'n' + (++k), npcId: o.name || 'npc_x', pos: p.clone(), yaw: o.yaw || 0, obj: obj(p, o.yaw || 0), rig: null, height: 1.75, loaded: true, task: o.task || null }; g.npcs.set(n.id, n); return n; };
+  S.walker = (p) => { const n = { c: { id: 'w' + (++k), short: 'walker' }, obj: obj(p), rig: null }; walkers.push(n); return n; };
+  S.drop = (n) => { n.down = true; n.task = null; n.obj.rotation.z = Math.PI / 2; };           // as systems.js damage() drops a body
+  // one frame: what the game does each step (the body follows the record), then the separation
+  S.step = (dt = 1 / 30, on = true) => { frame++; for (const n of g.npcs.values()) { n.obj.position.copy(n.pos); n.obj.rotation.y = n.yaw; } if (on) S.solid.step(dt); };
+  S.run = (secs, each, on = true) => { for (let t = 0; t < secs; t += 1 / 30) { if (each) each(1 / 30); S.step(1 / 30, on); } };
+  S.faults = (kinds = /./) => S.probe.now().faults.filter((f) => kinds.test(f.type));
+  S.cm = (type) => Math.max(0, ...S.faults().filter((f) => f.type === type).map((f) => f.cm));
+  return S;
+}
+const BODY = /^(person|fallen|mount)\//;
+const near = (v, want, tol) => Math.abs(v - want) <= tol;
+
+// ================================================================ 1. the detector, on planted overlaps
+{
+  check('segments: two crossing lines 0.3 m apart measure 0.3', near(segDist(V(0, 0, 0), V(2, 0, 0), V(1, 0.3, -1), V(1, 0.3, 1)), 0.3, 1e-6));
+  let S = scene(); const a = S.npc(V(60, 0, -40));
+  check('detector: the hero and a man 3 m apart in the open: nothing', S.faults().length === 0, S.faults());
+  a.pos.set(50.38, 0, -50); S.step(0, false); check('detector: two people 10 cm in each other: 10 cm', near(S.cm('person/person'), 10, 0.5), S.cm('person/person'));
+  a.pos.set(50.58, 0, -50); S.step(0, false); check('detector: two people 10 cm apart: nothing', S.faults().length === 0, S.faults());
+  // the house's south face is at z = -97: a man 12 cm in it, inside it, 12 cm off it
+  S.state.pos.set(100, 0, -90);
+  a.pos.set(100, 0, -97 + 0.24 - 0.12); S.step(0, false); check('detector: a man 12 cm in a wall: 12 cm', near(S.cm('person/wall'), 12, 1), S.cm('person/wall'));
+  a.pos.set(100, 0, -98); S.step(0, false); check('detector: a man inside a wall: his radius and more', S.cm('person/wall') >= 24, S.cm('person/wall'));
+  a.pos.set(100, 0, -97 + 0.36); S.step(0, false); check('detector: a man 12 cm off a wall: nothing', S.faults().length === 0, S.faults());
+  // a trunk of radius 0.225 at (60, -60); the cart at (80, -80)
+  S.state.pos.set(60, 0, -50); a.pos.set(60 + 0.225 + 0.24 - 0.1, 0, -60); S.step(0, false); check('detector: a man 10 cm in a trunk: 10 cm', near(S.cm('person/tree'), 10, 0.5), S.cm('person/tree'));
+  a.pos.set(60 + 0.225 + 0.24 + 0.1, 0, -60); S.step(0, false); check('detector: a man 10 cm off a trunk: nothing', S.faults().length === 0, S.faults());
+  // fallen the game's way: a quarter turn about his feet; yaw 0: the head lies to -x.  Feet 0.5 m east of the lane's
+  // west wall (its east face at x = 140.25): he lies through it
+  S.state.pos.set(146, 0, -100); a.pos.set(140.75, 0, -100); a.yaw = 0; S.drop(a); S.step(0, false);
+  check('detector: a fallen man with his head through a wall: 40 cm or more', S.cm('fallen/wall') >= 40, S.faults());
+  check('detector: a body dropped the game\'s way lies half in the ground (15 cm or more)', S.cm('fallen/under ground') >= 15, S.cm('fallen/under ground'));
+  a.pos.set(60, 0, -40); S.step(0, false); S.state.pos.set(59.2, 0, -40); check('detector: the hero standing on a fallen man: 15 cm or more', S.cm('person/fallen') >= 15, S.cm('person/fallen'));
+  S.state.pos.set(59.2, 0, -41.5); check('detector: the hero 1.5 m beside him: nothing between them', S.cm('person/fallen') === 0);
+  // feet over and under the ground (a walker: nothing puts him back)
+  S = scene(); const w = S.walker(V(60, 0.3, -40)); check('detector: feet 30 cm over the ground', near(S.cm('feet over ground'), 30, 0.5), S.faults());
+  w.obj.position.y = -0.2; check('detector: feet 20 cm under the ground', near(S.cm('feet under ground'), 20, 0.5), S.faults());
+  // the camera: in the wall, before it, in a head
+  w.obj.position.y = 0;
+  check('detector: the camera in a wall is found', S.probe.cameraFaults(V(100, 1.5, -98), []).some((f) => f.type === 'camera/wall'));
+  check('detector: the camera before the wall: nothing', S.probe.cameraFaults(V(100, 1.5, -94), []).length === 0);
+  S.state.pos.set(62, 0, -40); S.probe.now(); check('detector: the camera in a man\'s head is found, 60 cm beside it not', S.probe.cameraFaults(V(60, 1.65, -40), S.probe.bodies).some((f) => f.type === 'camera/head') && !S.probe.cameraFaults(V(60.6, 1.65, -40), S.probe.bodies).length);
+  check('the list of deliberate contact names riding, passengers, the takedown and the swing into the saddle', ['riding', 'passenger', 'takedown', 'mounting', 'rider'].every((k) => EXEMPT[k]));
+}
+
+// ================================================================ 2. the owner's picture: two grooms by a wall
+for (const on of [false, true]) {
+  const S = scene(); const tag = on ? 'grooms' : 'grooms, the separation off (as it was)';
+  // the long wall's south face is at z = -119.75.  The hero 0.6 m before it; one groom on his very spot; the other
+  // 0.9 m on, 0.4 m from the wall, looking along it so that he falls into it
+  S.state.pos.set(100, 0, -119.15); const g1 = S.npc(V(100, 0, -119.15), { task: 'fight_player', name: 'npc_s_ashvapala' }); const g2 = S.npc(V(100.9, 0, -119.35), { task: 'fight_player', name: 'npc_s_ashvapala', yaw: -Math.PI / 2 });
+  S.run(0.2, null, on); S.drop(g2);
+  let worst = 0; S.run(3, () => { worst = Math.max(worst, ...S.faults(BODY).map((f) => f.cm), 0); }, on);
+  const f = S.faults(/^(person|fallen)/);
+  if (!on) { check(`${tag}: the detector sees the hero in the groom and the fallen man in the wall`, f.some((x) => x.type === 'person/person' && x.cm > 40) && f.some((x) => x.type === 'fallen/wall'), f); continue; }
+  check(`${tag}: after 3 s nobody is in a body, the wall or the ground`, f.length === 0, f);
+  check(`${tag}: the groom who fights stands a blow's distance off (0.9 m or more)`, Math.hypot(g1.pos.x - S.state.pos.x, g1.pos.z - S.state.pos.z) >= 0.9, Math.hypot(g1.pos.x - S.state.pos.x, g1.pos.z - S.state.pos.z));
+  check(`${tag}: nobody was pushed through the wall (all still south of it)`, g1.pos.z > -119.75 + 0.24 && S.state.pos.z > -119.75 + 0.24 && g2.pos.z > -119.75, [g1.pos.z, S.state.pos.z, g2.pos.z]);
+  const yaw0 = g2.yaw; S.state.pos.set(98, 0, -117); S.run(1); check(`${tag}: the fallen man lies still (he does not turn to face the hero)`, Math.abs(g2.yaw - yaw0) < 1e-6);
+  // the hero walks at him: he is eased round the body, not through it
+  S.state.pos.set(g2.pos.x + 1.5, 0, g2.pos.z + 0.1); let deep = 0;
+  S.run(2, (dt) => { S.state.pos.x -= 1.4 * dt; deep = Math.max(deep, S.cm('person/fallen')); });
+  check(`${tag}: walking at the fallen man the hero is never more than 5 cm in him`, deep <= 5, deep);
+  g2.down = false; g2.obj.rotation.z = 0; S.run(0.2); check(`${tag}: he gets up: upright, his feet on the ground`, g2.obj.rotation.z === 0 && Math.abs(g2.pos.y) < 1e-6 && !g2._lie, [g2.obj.rotation.z, g2.pos.y]);
+}
+
+// ================================================================ 3. a brawl: six foes, the hero's back to a wall; a narrow lane
+for (const lane of [false, true]) {
+  const S = scene(); const name = lane ? 'brawl in a 2.4 m lane' : 'brawl, back to a wall';
+  const hero = lane ? V(141.45, 0, -100) : V(100, 0, -96.4); S.state.pos.copy(hero);
+  const foes = []; for (let i = 0; i < 6; i++) foes.push(S.npc(lane ? V(141.45, 0, -100 + (i < 3 ? 1 : -1) * (2.5 + (i % 3) * 0.9)) : V(100 + (i - 2.5) * 0.9, 0, -94 + (i % 2) * 0.9), { task: 'fight_player' }));
+  // the foes' own rule (systems.js): run at him, stop at 1.6 m; every half second he knocks the nearest one back 0.7 m
+  // (melee.js knock: away from him, untested for people); every 3 s one goes down
+  let worst = 0, sum = 0, t = 0, hits = 0; const seen = {};
+  S.run(12, (dt) => {
+    t += dt;
+    for (const n of foes) { if (n.down) continue; const dx = S.state.pos.x - n.pos.x, dz = S.state.pos.z - n.pos.z, d = Math.hypot(dx, dz); if (d > 1.6) { const s = Math.min(d - 1.6, 4 * dt); n.pos.x += dx / d * s; n.pos.z += dz / d * s; } n.yaw = Math.atan2(dx, dz); }
+    if (t > 0.5) { t = 0; hits++; const up = foes.filter((n) => !n.down).sort((a, b) => a.pos.distanceTo(S.state.pos) - b.pos.distanceTo(S.state.pos))[0]; if (up) { const d = up.pos.clone().sub(S.state.pos).setY(0).normalize(); up.pos.addScaledVector(d, 0.7); if (hits % 6 === 0) S.drop(up); } }
+  });
+  S.run(1, () => { for (const f of S.faults(BODY)) { worst = Math.max(worst, f.cm); sum++; seen[f.type] = Math.max(seen[f.type] || 0, f.cm); } });
+  check(`${name}: men went down`, foes.filter((n) => n.down).length >= 3);
+  check(`${name}: after it nobody is in a body or a wall`, sum === 0, seen);
+  const inWall = foes.filter((n) => boxes.some(([x, z, w, d]) => Math.abs(n.pos.x - x) < w / 2 && Math.abs(n.pos.z - z) < d / 2));
+  check(`${name}: nobody ended inside a wall`, inWall.length === 0 && S.faults(/wall/).length === 0, S.faults(/wall/));
+  const gaps = foes.filter((n) => !n.down).map((n) => Math.hypot(n.pos.x - S.state.pos.x, n.pos.z - S.state.pos.z));
+  check(`${name}: the fighters stand at a blow's distance from the hero (0.9 m or more)`, gaps.every((d) => d >= 0.9), gaps.map((d) => +d.toFixed(2)));
+  check(`${name}: no fallen body lies in the ground`, S.faults(/ground/).length === 0, S.faults(/ground/));
+}
+
+// ================================================================ 4. the placement rule
+{
+  const S = scene(); const so = S.solid;
+  const put = (what, p, hero) => { if (hero) S.state.pos.copy(hero); const n = S.npc(p); S.run(0.3); const f = S.faults(BODY); check(`place: a man put ${what} ends on a free spot, within 2 m`, f.length === 0 && n.pos.distanceTo(p) < 2, [f, +n.pos.distanceTo(p).toFixed(2)]); S.g.npcs.clear(); };
+  put('on the hero', V(50, 0, -50));
+  put('in a wall', V(100, 0, -97.3), V(90, 0, -90));
+  put('5 cm before a wall', V(100, 0, -96.95));
+  put('in a trunk', V(60.1, 0, -60), V(64, 0, -56));
+  put('in a cart', V(80, 0, -80), V(84, 0, -76));
+  S.npc(V(70, 0, -40)); put('on another man', V(70, 0, -40), V(74, 0, -40));
+  const m = S.npc(V(52, 0, -30)); S.run(0.2); S.state.pos.set(52, 0, -30); S.run(0.3); check('place: the hero put onto a man: the two end apart', S.faults(BODY).length === 0, S.faults(BODY)); void m;
+  check('place: clearAt says no in a wall, at a wall, in a trunk, on a man; yes in the open', !so.clearAt(V(100, 0, -98)) && !so.clearAt(V(100, 0, -96.9)) && !so.clearAt(V(60.2, 0, -60)) && !so.clearAt(V(52.2, 0, -30.9 + 0.9)) && so.clearAt(V(30, 0, -30)));
+  let bad = 0; for (let i = 0; i < 400; i++) { const p = V(95 + (i % 20) * 0.5, 0, -105 + Math.floor(i / 20) * 0.5); const q = so.safeSpot(p, { maxR: 6 }); if (!so.clearAt(q)) bad++; }
+  check('place: 400 spots asked round the house: every answer is free', bad === 0, bad);
+  // people beyond the step's reach (26 m) while one near is placed: the far ones are not mistaken for the near (the
+  // game threw "reading 'r'" every frame: the placing asked a wider list while the step walked its own)
+  { const S3 = scene(); for (let i = 0; i < 5; i++) S3.walker(V(50 + 30 + i * 2, 0, -50)); S3.npc(V(50.1, 0, -50)); S3.npc(V(50.2, 0, -50.1));
+    let err = null; try { S3.run(0.5); } catch (e) { err = String(e); }
+    check('place: people far off and people put on the hero in one step: no error, all free', !err && S3.faults(BODY).length === 0, [err, S3.faults(BODY)]); }
+  // a cutscene's end: two it left on one spot are parted (not during it: its places are its director's)
+  const S2 = scene(); S2.g.cine = true; const a = S2.npc(V(50, 0, -50)); S2.run(0.5);
+  const still = a.pos.distanceTo(S2.state.pos) < 0.56; S2.g.cine = false; S2.run(0.5);
+  check('place: a cutscene that leaves a man on the hero: parted when it ends, the hero not moved during it', S2.faults(BODY).length === 0 && Math.abs(S2.state.pos.x - 50) < 0.6, [still, S2.faults(BODY)]);
+}
+
+// ================================================================ 5. walking: through a crowd, into a corner, into a wall
+{
+  const S = scene(); const crowd = []; for (let i = 0; i < 12; i++) crowd.push(S.walker(V(70 + (i % 4) * 0.5, 0, -30 - Math.floor(i / 4) * 0.5)));
+  S.run(1.5); check('crowd: twelve people put 0.5 m apart part to stand free', S.faults(BODY).length === 0, S.faults(BODY).length);
+  // a man walks into the corner the house and another man make: he is not pushed into either
+  const b = S.npc(V(96.5, 0, -96.6)); const a = S.npc(V(94, 0, -96.6)); let worst = 0;
+  S.run(3, (dt) => { a.pos.x += 1.4 * dt; worst = Math.max(worst, ...S.faults(BODY).map((f) => f.cm), 0); });
+  check('a man walked at another by a wall: never more than 5 cm in him, neither in the wall', worst <= 5 && S.faults(/wall/).length === 0, [worst, S.faults()]);
+  void b;
+  // a man pressed 15 cm into a wall is eased out; the hero walking along a wall keeps his shoulder out of it
+  const p = S.npc(V(110, 0, -96.9)); S.g.npcs.delete(a.id); S.g.npcs.delete(b.id); S.run(2);
+  check('a man pressed into a wall is eased out of it', S.faults(/wall/).length === 0, S.faults(/wall/)); void p;
+  S.state.pos.set(90, 0, -119.3); let deep = 0; S.run(3, (dt) => { S.state.pos.x += 1.4 * dt; S.state.pos.z -= 0.3 * dt; deep = Math.max(deep, S.cm('person/wall')); });
+  check('the hero walking along a wall, leaning into it: his shoulder never 5 cm in it', deep <= 5, deep);
+}
+
+// ================================================================ 6. names: none on top of another
+{
+  const mk = (text, x, y, dist) => ({ textContent: text, style: { left: x + 'px', top: y + 'px', display: 'block', marginTop: '' }, classList: { contains: () => false }, _dist: dist });
+  const els = [mk('Ashvapala 1', 500, 300, 5), mk('Ashvapala 2', 520, 304, 6), mk('Vegavat', 505, 296, 9), mk('far man', 900, 300, 4)];
+  declutter({ children: els });
+  const box = (e) => ({ x: parseFloat(e.style.left), y: parseFloat(e.style.top) + (parseFloat(e.style.marginTop) || 0), w: e.textContent.length * 7 + 16 });
+  const shown = els.filter((e) => e.style.display !== 'none').map(box); let over = 0;
+  for (let i = 0; i < shown.length; i++) for (let j = i + 1; j < shown.length; j++) if (Math.abs(shown[i].x - shown[j].x) < (shown[i].w + shown[j].w) / 2 && Math.abs(shown[i].y - shown[j].y) < 20) over++;
+  check('names: three names on one place are parted (the nearest keeps its place), a far one is left alone', over === 0 && shown.length === 4 && !els[0].style.marginTop && !els[3].style.marginTop, els.map((e) => [e.textContent, e.style.marginTop, e.style.display]));
+}
+
+console.log(`${fail ? 'FAILED' : 'OK'}: ${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);
