@@ -101,7 +101,11 @@ async function run(name, opts) {
   const shot = async (file, note) => { if ((await E(() => window.__preview.ui.mode())) === 'play') await frames(2); else await sleep(1200); const f = path.join(OUT, `${name}_${file}.png`); await page.screenshot({ path: f, timeout: 300000 }); R.shots.push({ file: path.relative(HERE, f), note }); step(path.basename(f)); };
   const GD = (k, ...a) => E(([kk, aa]) => window.__preview.guide[kk](...aa), [k, a]);
   const setG = async (m) => { await E((x) => window.__preview.ui.profiles.setSetting('guidance', x), m); await frames(2); };
-  const until = async (what, fn, ms = 60000) => { const end = Date.now() + ms * SLOW; for (;;) { let v = null; try { v = await fn(); } catch { v = null; } if (v) return v; if (Date.now() > end) { check(what, false); return null; } await frames(1); } };
+  // (given at least 80 frames, 20 s of play, whatever the machine takes to draw them: a runner drew one in 12 s)
+  const until = async (what, fn, ms = 60000) => {
+    const f0 = await E(() => window.__preview.frames), end = Date.now() + ms * SLOW, last = end + 1200000;
+    for (;;) { let v = null; try { v = await fn(); } catch { v = null; } if (v) return v; if (Date.now() > last || (Date.now() > end && (await E(() => window.__preview.frames)) - f0 >= 80)) { check(what, false); return null; } await frames(1); }
+  };
   // free roam, no mission running (a test browser starts at the first mission's giver)
   await E(() => { const g = window.__preview.game._game; try { g.runner.dialogue.stopAll(); if (g.runner.state === 'stage') g.runner.quit(); } catch { /* none */ } g.hud.failScreen(null); g.failInfo = null; g.setHour(11); });
   await E(() => { const P = window.__preview; const s = P.state(); window.__home = { x: s.x_km, y: s.y_km }; });
