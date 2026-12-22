@@ -210,12 +210,12 @@ try {
         while (Date.now() < end) {
           const s = await P.E(() => window.__preview.game.state());
           if (s.stage !== ph.fight || s.passShown) break;
-          if (s.conversation) { await P.E(() => window.__preview.game.next()); await P.frames(1); continue; }
+          // a talk while walking (the foes shout) goes on under the fight: the player strikes through it
+          if (s.conversation) await P.E(() => window.__preview.game.next());
           const foe = ph.foes[Math.floor(taps / 4) % ph.foes.length];
           await P.E((f) => { window.__preview.game.teleport(f, 1.2); window.__preview.game.face(f); }, foe);
           const p = await btn('attack');
-          if (p) await tap(p); else await P.frames(2);
-          taps++;
+          if (p) { await tap(p); taps++; } else await P.frames(2);
         }
         const s1 = await P.E(() => window.__preview.game.state());
         check(`phone ${ph.id}: the fight is won by touch (${taps} taps)`, s1.stage !== ph.fight || s1.passShown, { stage: s1.stage, objective: s1.objective, taps });
