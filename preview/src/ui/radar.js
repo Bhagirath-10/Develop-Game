@@ -226,7 +226,7 @@ export class Radar {
         dx *= edge / d; dy *= edge / d;
         const a = Math.atan2(dy, dx);
         ctx.save(); ctx.translate(c + dx, c + dy); ctx.rotate(a);
-        ctx.fillStyle = b.color === 'red' ? '#e04a2f' : spec.color; ctx.strokeStyle = DARK; ctx.lineWidth = 2.5;
+        ctx.fillStyle = b.color === 'red' ? '#e04a2f' : b.shape ? b.color : spec.color; ctx.strokeStyle = DARK; ctx.lineWidth = 2.5;
         ctx.beginPath(); ctx.moveTo(spec.size + 11, 0); ctx.lineTo(spec.size + 2, -6.5); ctx.lineTo(spec.size + 2, 6.5); ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.restore();
         drawBlip(ctx, b.kind, c + dx, c + dy, 0.85, b, now);
       } else drawBlip(ctx, b.kind, q[0], q[1], 1, b, now);

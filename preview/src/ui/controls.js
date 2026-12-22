@@ -155,9 +155,9 @@ body.hc-menu #hero-ui .hc-stick { visibility: hidden; }
 // the hero, the player's own places from the layout editor); the top bar and its rail are placed here
 // the button names (data-hc) kept by the tests and the pad: [name, slot or bar]
 const BTN = [['attack', 'A'], ['second', 'B'], ['third', 'C'], ['dodge', 'D'], ['target', 'D'], ['context', 'X'], ['faster', 'B'], ['slower', 'D'],
-  ['weapon', 'top'], ['satchel', 'rail'], ['quick', 'rail'], ['whistle', 'rail'], ['more', 'rail'], ['view', 'tray']];
-const RAIL = ['satchel', 'quick', 'whistle', 'patra', 'more'];
-const TRAY = ['patra', 'view'];
+  ['weapon', 'top'], ['satchel', 'rail'], ['quick', 'rail'], ['whistle', 'rail'], ['more', 'rail'], ['view', 'tray'], ['heroes', 'tray']];
+const RAIL = ['heroes', 'satchel', 'quick', 'whistle', 'patra', 'more'];
+const TRAY = ['patra', 'view', 'heroes'];       // (heroes: the hero wheel, heroes.js; on the rail where the screen is wide enough)
 const ACTION = ['attack', 'second', 'third', 'dodge', 'target', 'faster', 'slower', 'context'];
 // Settings > Tap, not hold (doc 18 HUD8, access.js): the held buttons as taps.  LATCH: a tap keeps it down until the
 // next tap (the guard, the bow's draw); DOUBLE: a double tap is the hold's own meaning (a hold still works as ever)
@@ -296,7 +296,7 @@ export class Controls {
     // the rail, right to left from the radar (the Patra's leaf joins it while a leaf waits unread)
     let x = G.railR;
     const btnOf = (n) => (n === 'patra' ? this.patraBtn() : this.btn[n]);
-    const rail = RAIL.filter((n) => L[n] && btnOf(n));
+    const rail = RAIL.filter((n) => L[n] && btnOf(n) && (n !== 'heroes' || G.W >= 740));
     for (let i = rail.length - 1; i >= 0; i--) { pos(btnOf(rail[i]), x - G.bt / 2, G.MT + G.rowH / 2, G.bt); x -= G.bt + 6; }
     // the status ends where the rail begins
     const w = Math.max(80, Math.round(x + 6 - 8 - Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--st-l'))));
@@ -330,7 +330,7 @@ export class Controls {
     // the small "more" button opens the tray (the view button, the Patra); a mission's prompt is the context button
     if (act === 'more') { if (down) { this.trayOpen = !this.trayOpen; this.trayAt = performance.now(); this.trayN = 0; this.lastKey = ''; } return; }
     if (act === 'gprompt') { if (down && this.h.game) this.h.game.interact(); return; }
-    if (name === 'view' && down) { this.trayOpen = false; this.lastKey = ''; }
+    if ((name === 'view' || name === 'heroes') && down) { this.trayOpen = false; this.lastKey = ''; }
     if (access.taps && this.tapInstead(b, act, down)) return;
     const inp = this.h.input;
     if (down) inp.press('t:' + act); else inp.release('t:' + act);
@@ -513,7 +513,7 @@ export class Controls {
     this.link();
     // a menu with the screen: the play HUD steps aside; the talk menu keeps the radar, the stick goes
     const bd = document.body.classList;
-    const modal = !!(h.satchelOpen || h.wheelOpen || h.shopOpen || (h.acts && h.acts.wheel.open) || (h.patra && h.patra.open));
+    const modal = !!(h.satchelOpen || h.wheelOpen || h.shopOpen || (h.acts && h.acts.wheel.open) || (h.patra && h.patra.open) || (h.game && h.game.heroes && h.game.heroes.wheel.open));
     if (bd.contains('hc-modal') !== modal) bd.toggle('hc-modal', modal);
     const menu = !!h.social.menu;
     if (bd.contains('hc-menu') !== (menu || modal)) bd.toggle('hc-menu', menu || modal);

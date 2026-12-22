@@ -20,6 +20,7 @@ import { Radar } from './ui/radar.js';
 import { HeroControl } from './game/player/hero.js';
 import { attachEconomy } from './game/economy.js';
 import { attachCurio } from './game/curio.js';
+import { attachHeroes } from './game/heroes.js';
 import { attachMystery } from './game/mystery.js';
 import { attachGuide } from './game/guide.js';
 import { TownLife } from './game/townlife.js';
@@ -352,6 +353,7 @@ async function boot() {
     api.hero = ctl.testApi();
   }
   if (game) api.econ = attachEconomy(game, ctl).testApi();          // the purse and the market (src/game/economy.js)
+  if (game && ctl) api.heroes = attachHeroes(game, ctl, { world, state, camera }).testApi();     // the three heroes: whose mission it is, the hero wheel (src/game/heroes.js)
   if (game && ctl) api.curio = attachCurio(game, ctl, { world, state }).testApi();     // star stones, animals that lead, high places (src/game/curio.js)
   if (game && ctl) api.mystery = attachMystery(game, ctl, { world, state, camera }).testApi();     // strange things, never explained (src/game/mystery.js)
   if (game && ctl) api.guide = attachGuide(game, ctl, { world, state, ground, phone: !!looks.T.phone }).testApi();     // the wind, birds, smoke, clues (src/game/guide.js)
