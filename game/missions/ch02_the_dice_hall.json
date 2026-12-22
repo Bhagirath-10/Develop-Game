@@ -143,7 +143,7 @@
           "target": "obj_cheat",
           "location": "loc_dice_hall_lane",
           "radius_m": 6,
-          "params": { "catch_m": 3, "lost_flag": "ch02_dice.cheat_ran" }
+          "params": { "head_start_m": 8, "catch_m": 3, "lost_flag": "ch02_dice.cheat_ran" }
         }
       ],
       "on_exit": [ { "do": "set_npc_task", "id": "cheat", "task": "idle" } ],

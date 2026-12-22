@@ -19,7 +19,7 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const flat = (v) => V(v.x, 0, v.z);
 const P = (def, k) => (def && def.params && def.params[k] !== undefined ? def.params[k] : undefined);
 const LONG_M = 1500;         // a road longer than this is skipped (as the engine's "skip journey"), recorded; never with opts.honest
-const SPRINT = 6.6;          // the hero's sprint (player/moves.js)
+const SPRINT = 6.6, SWIM = 1.5, OX = 2.8;      // the hero's sprint, and his swim (slow 1.15, fast 1.9; player/moves.js), a bullock cart (player/mount.js)
 
 export class Autopilot {
   constructor(game, opts = {}) {
@@ -275,6 +275,7 @@ export class Autopilot {
       this.note('journey', 'roads over 1.5 km are skipped to their last 200 m (as the engine\'s skip journey)');
       this.jump(q); return false;
     }
+    if (this.opts.honest && !g.sys.vehicle) { const deep = 0.65 - g.state.pos.y; speed = deep > 1.15 ? Math.min(speed, SWIM) : deep > 0.45 ? speed * 0.6 : speed; }      // he swims, he wades (player/moves.js)
     const s = Math.min(len - stop, speed * dt);
     const q = hero.clone().addScaledVector(to.normalize(), s); g.onGround(q);
     g.state.pos.copy(g.sceneOf(q)); g.state.speed = speed;
@@ -283,6 +284,7 @@ export class Autopilot {
     return false;
   }
   speedFor(o) {
+    if (P(o.def, 'cart') === true) return OX;
     if (this.g.sys.vehicle || o.def.type === 'drive_chariot' || o.def.type === 'race') return SPEED.chariot;
     if (P(o.def, 'walk_only') || P(o.def, 'walk_pace') || P(o.def, 'slow')) return SPEED.walk;
     return SPEED.run;
@@ -610,6 +612,7 @@ export class Autopilot {
     if (!tgt) { this.why = `${d.id}: nobody to escort (${d.target})`; return; }
     const goal = this.posOf(d.location);
     if (!goal) { this.why = `${d.id}: no end place`; return; }
+    if (tgt.fetch) { this.travel(tgt.pos, this.speedFor(o), dt, 1.5, `${d.id}: to ${d.target}`); return; }      // he waits to be fetched
     // stay with the escorted: wait when he falls behind
     if (flat(tgt.pos).distanceTo(flat(g.heroF0())) > 8) { this.why = `${d.id}: waiting for ${d.target}`; return; }
     this.travel(goal, Math.min(this.speedFor(o), g.sys.vehicle ? SPEED.chariot : SPEED.run), dt, 0.5, d.id);

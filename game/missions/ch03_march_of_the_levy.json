@@ -251,7 +251,7 @@
           "target": "obj_torchman",
           "location": "loc_doab_grama_2",
           "radius_m": 10,
-          "params": { "catch_m": 3, "lost_flag": "ch03.torch_signal_seen" }
+          "params": { "head_start_m": 15, "catch_m": 3, "lost_flag": "ch03.torch_signal_seen" }
         }
       ],
       "on_exit": [ { "do": "set_npc_task", "id": "torchman", "task": "idle" } ],

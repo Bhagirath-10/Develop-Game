@@ -214,7 +214,7 @@
           "target": "obj_cutter",
           "location": "loc_suta_quarter",
           "radius_m": 8,
-          "params": { "catch_m": 3, "lost_flag": "ch01_arena.cutter_lost" }
+          "params": { "head_start_m": 15, "catch_m": 3, "lost_flag": "ch01_arena.cutter_lost" }
         }
       ],
       "next": [ { "if": { "type": "flag", "flag": "ch01_arena.cutter_lost", "equals": true }, "goto": "the_seats" }, { "goto": "the_confession" } ]

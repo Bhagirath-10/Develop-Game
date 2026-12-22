@@ -238,7 +238,7 @@
           "target": "obj_snatcher",
           "location": "loc_market_lane",
           "radius_m": 8,
-          "params": { "catch_m": 3, "lost_flag": "ch03.wheel_lost" }
+          "params": { "head_start_m": 15, "catch_m": 3, "lost_flag": "ch03.wheel_lost" }
         }
       ],
       "fail": [
