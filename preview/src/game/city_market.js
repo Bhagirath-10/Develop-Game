@@ -122,7 +122,7 @@ export class Market {
     const E = this.C.g.economy; if (E && E.built && !this.eco) { this.eco = true; for (const [k, s] of this.sites) if (this.traders(s.x, s.y, 3.6)) { this.drop(s); this.sites.delete(k); } for (const p of [...this.people]) if (this.traders(p.x, p.y, 3)) this.gone(p); } if (E && !E.built) this.eco = false;
   }
   // a stall's seller goes before buyers: the farthest buyer nobody sees makes room for him
-  spare(hx, hy) { let far = null, fd = 0; for (const p of this.people) { if (p.role === 'seller' || p.n || (!this.fresh() && this.sees(p.x, p.y))) continue; const d = R.hyp(p.x - hx, p.y - hy); if (d > fd) { fd = d; far = p; } } if (far) this.gone(far); return !!far; }
+  spare(hx, hy) { let far = null, fd = 0; for (const p of this.people) { if (p.role !== 'buyer' || p.n || (!this.fresh() && this.sees(p.x, p.y))) continue; const d = R.hyp(p.x - hx, p.y - hy); if (d > fd) { fd = d; far = p; } } if (far) this.gone(far); return !!far; }
   fresh() { const C = this.C; return C.t < C.fillUntil || (C.o.playing && !C.o.playing()); }
   rebase(x, y) { this.force = true; this.bx = Math.round(x); this.by = Math.round(y); this.based = true; for (const g of this.goods) this.lay(g); }
   sees(x, y, r = 1.2) { const C = this.C; _s.center.set(x - C.ox, C.state.pos.y + 0.9, C.oy - y); _s.radius = r; return _f.intersectsSphere(_s); }
