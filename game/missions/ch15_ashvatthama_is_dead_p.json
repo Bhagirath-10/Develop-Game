@@ -70,7 +70,10 @@
     ],
     "keep_loadout_after": true
   },
-  "replay": { "allowed": false, "reason": "The chapter's lasting Dharma choice (tag dharma_choice) is made once (doc 02 B11, doc 16 M21); it is never replayed." },
+  "replay": {
+    "allowed": false,
+    "reason": "The chapter's lasting Dharma choice (tag dharma_choice) is made once (doc 02 B11, doc 16 M21); it is never replayed."
+  },
   "start_stage": "dawn",
   "stages": [
     {
@@ -220,6 +223,18 @@
           "model": "malava_foot_x10",
           "location": "loc_field_middle",
           "task": "fight_player"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "obj_malava_mahout",
+          "npc": "npc_x_malava_mahout",
+          "model": "soldier",
+          "location": "loc_field_middle"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "obj_malava_mahout",
+          "task": "fight_player"
         }
       ],
       "objectives": [
@@ -260,6 +275,114 @@
           "params": {
             "seconds": 45
           }
+        },
+        {
+          "id": "mahout",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch15_ashvatthama_is_dead_p.o.mahout",
+            "en": "Optional: pull the mahout off the elephant.",
+            "hi": "वैकल्पिक: महावत को हाथी से उतारो।"
+          },
+          "target": "obj_malava_mahout",
+          "count": 1,
+          "optional": true,
+          "params": {
+            "nonlethal": true
+          }
+        }
+      ],
+      "next": "arrow_rain"
+    },
+    {
+      "id": "arrow_rain",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_young_archer",
+          "model": "suta_wounded",
+          "location": "loc_chakravyuha_mouth"
+        },
+        {
+          "do": "start_timer",
+          "timer": "t_arrow_rain",
+          "seconds": 150
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_arrow_rain"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "arrow_rain_reach",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch15_ashvatthama_is_dead_p.o.arrow_rain_reach",
+            "en": "Get to him, fast!",
+            "hi": "जल्दी उसके पास पहुँचो!"
+          },
+          "location": "loc_chakravyuha_mouth",
+          "radius_m": 4
+        }
+      ],
+      "fail": [
+        {
+          "id": "arrow_rain_lost",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_arrow_rain"
+          },
+          "reason": {
+            "key": "m.ch15_ashvatthama_is_dead_p.f.arrow_rain_lost",
+            "en": "The boy died in the open.",
+            "hi": "लड़का खुले में मर गया।"
+          }
+        }
+      ],
+      "next": "arrow_rain_out"
+    },
+    {
+      "id": "arrow_rain_out",
+      "checkpoint": false,
+      "on_enter": [],
+      "objectives": [
+        {
+          "id": "arrow_rain_carry",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch15_ashvatthama_is_dead_p.o.arrow_rain_carry",
+            "en": "Drona's arrows rake the line. Drag the boy to cover.",
+            "hi": "द्रोण के बाण पंक्ति पर बरसे। लड़के को आड़ में ले जाओ।"
+          },
+          "target": "obj_young_archer",
+          "location": "loc_field_middle",
+          "radius_m": 15,
+          "count": 1,
+          "params": {
+            "carry": true
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "arrow_rain_lost",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_arrow_rain"
+          },
+          "reason": {
+            "key": "m.ch15_ashvatthama_is_dead_p.f.arrow_rain_lost",
+            "en": "The boy died in the open.",
+            "hi": "लड़का खुले में मर गया।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "t_arrow_rain"
         }
       ],
       "next": "cry"
@@ -904,6 +1027,21 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_arrow_rain",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        {
+          "speaker": "npc_o_suketu",
+          "text": {
+            "en": "A Panchala boy is down! Get him behind the shields!",
+            "hi": "एक पांचाल लड़का गिरा है! उसे ढालों के पीछे लाओ!"
+          },
+          "mood": "urgent"
+        }
+      ]
     }
   ],
   "medals": [
@@ -959,8 +1097,63 @@
           }
         ]
       }
+    },
+    {
+      "id": "mahout",
+      "text": {
+        "key": "m.ch15_ashvatthama_is_dead_p.medal.mahout",
+        "en": "Took the mahout alive",
+        "hi": "महावत को जीवित पकड़ा"
+      },
+      "check": {
+        "type": "objective_done",
+        "objective": "mahout"
+      }
     }
   ],
+  "army": {
+    "own": {
+      "side": "pandava",
+      "at": "loc_field_pandava_front",
+      "formation": "krauncha",
+      "size": 1093500,
+      "morale": 58,
+      "chariots": 22,
+      "horse": 30,
+      "elephants": 4,
+      "banners": 12
+    },
+    "foe": {
+      "side": "kuru",
+      "at": "loc_field_kaurava_front",
+      "formation": "shakata",
+      "size": 1530900,
+      "morale": 66,
+      "chariots": 26,
+      "horse": 40,
+      "elephants": 8,
+      "banners": 14
+    },
+    "stages": {
+      "dawn": {
+        "state": "fall_back",
+        "foe_morale": 72
+      },
+      "elephant": "clash",
+      "arrow_rain": {
+        "state": "hold",
+        "volleys": "hero"
+      },
+      "cry": "hold",
+      "narayana": {
+        "state": "hold",
+        "own_morale": 20,
+        "foe_morale": 85,
+        "fall": 0
+      },
+      "dusk": "withdraw"
+    }
+  },
   "rewards": {
     "nishka": 15,
     "xp": 800,
@@ -1053,5 +1246,15 @@
       "kind": "design",
       "note": "Places: loc_field_pandava_front = the Pandava front before settlement pandava_camp; loc_field_middle = the middle of the field near poi kshetra_view; loc_field_kaurava_front = the Kaurava front before settlement kaurava_camp; loc_field_north_flank = the north part of the field towards poi dvaipayana_lake; loc_hiranvati = poi hiranvati, where the Panchalas burn their king. All region kurukshetra."
     }
-  ]
+  ],
+  "fail_tips": {
+    "arrow_rain_lost": {
+      "en": "Watch the red rings. Keep moving.",
+      "hi": "लाल घेरे देखो। चलते रहो।"
+    },
+    "held_weapon": {
+      "en": "Drop every weapon at once.",
+      "hi": "सारे शस्त्र तुरंत गिराओ।"
+    }
+  }
 }

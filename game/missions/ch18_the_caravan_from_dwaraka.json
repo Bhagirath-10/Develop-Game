@@ -72,7 +72,10 @@
     ],
     "keep_loadout_after": true
   },
-  "replay": { "allowed": false, "reason": "The last words decide the ending (doc 18 CE1): a great choice made once, never replayed." },
+  "replay": {
+    "allowed": false,
+    "reason": "The last words decide the ending (doc 18 CE1): a great choice made once, never replayed."
+  },
   "start_stage": "the_news",
   "stages": [
     {
@@ -262,6 +265,11 @@
         {
           "do": "play_dialogue",
           "conversation": "c_leaving"
+        },
+        {
+          "do": "start_timer",
+          "timer": "t_tide",
+          "seconds": 150
         }
       ],
       "objectives": [
@@ -299,7 +307,27 @@
           }
         }
       ],
-      "next": "shore_road"
+      "next": "shore_road",
+      "fail": [
+        {
+          "id": "tide",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_tide"
+          },
+          "reason": {
+            "key": "m.ch18_the_caravan_from_dwaraka.f.tide",
+            "en": "The sea took the causeway.",
+            "hi": "समुद्र ने पुल निगल लिया।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "t_tide"
+        }
+      ]
     },
     {
       "id": "shore_road",
@@ -366,6 +394,18 @@
         {
           "do": "play_cutscene",
           "conversation": "c_abhira"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "obj_abhira_leader",
+          "npc": "npc_x_abhira_leader",
+          "model": "horseman",
+          "location": "loc_west_road_five_rivers"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "obj_abhira_leader",
+          "task": "fight_player"
         }
       ],
       "objectives": [
@@ -423,6 +463,18 @@
           "params": {
             "conversation": "c_chase"
           }
+        },
+        {
+          "id": "leader",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch18_the_caravan_from_dwaraka.o.leader",
+            "en": "Optional: unhorse the Abhira leader.",
+            "hi": "वैकल्पिक: आभीर सरदार को गिराओ।"
+          },
+          "target": "obj_abhira_leader",
+          "count": 1,
+          "optional": true
         }
       ],
       "fail": [
@@ -674,8 +726,14 @@
             "type": "npc_hurt_by_player",
             "npc": "npc_p_vasanti"
           },
-          { "type": "npc_hurt_by_player", "npc": "npc_a_child" },
-          { "type": "npc_hurt_by_player", "npc": "npc_a_widow" }
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_a_child"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_a_widow"
+          }
         ]
       },
       "reason": {
@@ -706,9 +764,36 @@
     "clear_on_start": true
   },
   "payoffs": [
-    {"id": "po_kripa_night_mercy", "stage": "the_departure", "speaker": "npc_kripa", "text": {"key": "d.ch18_the_caravan_from_dwaraka.payoff.po_kripa_night_mercy", "en": "That night at the camp gate, you stood between the sword and the sleeping. I saw.", "hi": "उस रात शिविर के फाटक पर तुम तलवार और सोते लोगों के बीच खड़े थे। मैंने देखा।"}},
-    {"id": "po_kripa_night_stood_by", "stage": "the_departure", "speaker": "npc_kripa", "text": {"key": "d.ch18_the_caravan_from_dwaraka.payoff.po_kripa_night_stood_by", "en": "That night at the camp gate, you stood by, as I did. We both carry it.", "hi": "उस रात शिविर के फाटक पर तुम भी मेरी तरह खड़े देखते रहे। वह बोझ हम दोनों उठाते हैं।"}},
-    {"id": "po_kripa_night_blood", "stage": "the_departure", "speaker": "npc_kripa", "text": {"key": "d.ch18_the_caravan_from_dwaraka.payoff.po_kripa_night_blood", "en": "That night at the camp gate, your sword was wet too. I have not forgotten.", "hi": "उस रात शिविर के फाटक पर तुम्हारी तलवार भी भीगी थी। मैं भूला नहीं।"}}
+    {
+      "id": "po_kripa_night_mercy",
+      "stage": "the_departure",
+      "speaker": "npc_kripa",
+      "text": {
+        "key": "d.ch18_the_caravan_from_dwaraka.payoff.po_kripa_night_mercy",
+        "en": "That night at the camp gate, you stood between the sword and the sleeping. I saw.",
+        "hi": "उस रात शिविर के फाटक पर तुम तलवार और सोते लोगों के बीच खड़े थे। मैंने देखा।"
+      }
+    },
+    {
+      "id": "po_kripa_night_stood_by",
+      "stage": "the_departure",
+      "speaker": "npc_kripa",
+      "text": {
+        "key": "d.ch18_the_caravan_from_dwaraka.payoff.po_kripa_night_stood_by",
+        "en": "That night at the camp gate, you stood by, as I did. We both carry it.",
+        "hi": "उस रात शिविर के फाटक पर तुम भी मेरी तरह खड़े देखते रहे। वह बोझ हम दोनों उठाते हैं।"
+      }
+    },
+    {
+      "id": "po_kripa_night_blood",
+      "stage": "the_departure",
+      "speaker": "npc_kripa",
+      "text": {
+        "key": "d.ch18_the_caravan_from_dwaraka.payoff.po_kripa_night_blood",
+        "en": "That night at the camp gate, your sword was wet too. I have not forgotten.",
+        "hi": "उस रात शिविर के फाटक पर तुम्हारी तलवार भी भीगी थी। मैं भूला नहीं।"
+      }
+    }
   ],
   "dialogue": [
     {
@@ -1305,6 +1390,18 @@
           }
         ]
       }
+    },
+    {
+      "id": "leader",
+      "text": {
+        "key": "m.ch18_the_caravan_from_dwaraka.medal.leader",
+        "en": "Unhorsed the Abhira leader",
+        "hi": "आभीर सरदार को गिराया"
+      },
+      "check": {
+        "type": "objective_done",
+        "objective": "leader"
+      }
     }
   ],
   "rewards": {
@@ -1368,7 +1465,11 @@
           }
         ]
       },
-      "rewards": { "unlocks": [ "outfit:wanderers_shawl" ] },
+      "rewards": {
+        "unlocks": [
+          "outfit:wanderers_shawl"
+        ]
+      },
       "actions": [
         {
           "do": "play_cutscene",
@@ -1521,7 +1622,11 @@
           }
         ]
       },
-      "rewards": { "unlocks": [ "outfit:kuru_door_guard" ] },
+      "rewards": {
+        "unlocks": [
+          "outfit:kuru_door_guard"
+        ]
+      },
       "actions": [
         {
           "do": "play_cutscene",
@@ -1551,7 +1656,11 @@
     },
     {
       "id": "ending_soldier",
-      "rewards": { "unlocks": [ "outfit:potters_apron" ] },
+      "rewards": {
+        "unlocks": [
+          "outfit:potters_apron"
+        ]
+      },
       "actions": [
         {
           "do": "play_cutscene",
@@ -1605,5 +1714,15 @@
       "kind": "design",
       "note": "Narration lines are spoken by Ruru the singing suta (roster o_w_singing_suta), the bard who collects stories, as the sutas tell the story in the epic itself. He is a voice over the scene, not present in it."
     }
-  ]
+  ],
+  "fail_tips": {
+    "tide": {
+      "en": "The children first. Then the rear.",
+      "hi": "पहले बच्चे। फिर पीछे का दस्ता।"
+    },
+    "arjuna_hurt": {
+      "en": "Strike only the raiders.",
+      "hi": "केवल लुटेरों पर वार करो।"
+    }
+  }
 }

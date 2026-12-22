@@ -69,7 +69,9 @@
     ],
     "keep_loadout_after": true
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "arrival",
   "stages": [
     {
@@ -214,6 +216,79 @@
           "count": 8,
           "location": "loc_kaurava_camp_ditch",
           "radius_m": 25
+        }
+      ],
+      "next": "stampede"
+    },
+    {
+      "id": "stampede",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "obj_bolting_elephant",
+          "npc": "npc_x_bolting_elephant",
+          "model": "elephant",
+          "location": "loc_kaurava_camp_ditch"
+        },
+        {
+          "do": "start_timer",
+          "timer": "t_stampede",
+          "seconds": 60
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_stampede"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "stampede_catch",
+          "type": "follow",
+          "hud": {
+            "key": "m.ch13_the_camp_ditches_k.o.stampede_catch",
+            "en": "A war elephant bolts for the healers. Turn it!",
+            "hi": "एक युद्ध-हाथी वैद्यों की ओर भागा। उसे मोड़ो!"
+          },
+          "target": "npc_x_bolting_elephant",
+          "params": {
+            "catch_m": 6,
+            "lost_flag": "ch13.stampede_escaped"
+          },
+          "location": "loc_kaurava_healers"
+        }
+      ],
+      "fail": [
+        {
+          "id": "stampede_escaped",
+          "when": {
+            "type": "flag",
+            "flag": "ch13.stampede_escaped",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch13_the_camp_ditches_k.f.stampede_escaped",
+            "en": "The elephant crushed the healers' tents.",
+            "hi": "हाथी ने वैद्यों के तंबू कुचल दिए।"
+          }
+        },
+        {
+          "id": "stampede_escaped_late",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_stampede"
+          },
+          "reason": {
+            "key": "m.ch13_the_camp_ditches_k.f.stampede_escaped_late",
+            "en": "The elephant crushed the healers' tents.",
+            "hi": "हाथी ने वैद्यों के तंबू कुचल दिए।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "t_stampede"
         }
       ],
       "next": "council"
@@ -910,6 +985,21 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_stampede",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        {
+          "speaker": "npc_o_bhadra",
+          "text": {
+            "en": "Loose elephant! Head it off before the tents!",
+            "hi": "छूटा हाथी! तंबुओं से पहले रोको!"
+          },
+          "mood": "urgent"
+        }
+      ]
     }
   ],
   "medals": [
@@ -950,6 +1040,42 @@
       }
     }
   ],
+  "army": {
+    "own": {
+      "side": "kuru",
+      "at": "loc_kaurava_camp",
+      "ahead_m": 0,
+      "formation": "camp",
+      "size": 2405700,
+      "morale": 70,
+      "chariots": 24,
+      "horse": 30,
+      "elephants": 12,
+      "banners": 20
+    },
+    "foe": {
+      "side": "pandava",
+      "at": "loc_pandava_camp",
+      "formation": "camp",
+      "size": 1530900,
+      "morale": 70,
+      "chariots": 16,
+      "horse": 20,
+      "elephants": 6,
+      "banners": 14
+    },
+    "gap_m": 1200,
+    "stages": {
+      "arrival": "camp",
+      "palisade": "camp",
+      "stampede": "camp",
+      "council": "camp",
+      "uluka_ride": "camp",
+      "ditch_wait": "camp",
+      "uluka_back": "camp",
+      "karna_tent": "camp"
+    }
+  },
   "rewards": {
     "nishka": 12,
     "xp": 500,
@@ -1017,5 +1143,20 @@
       "kind": "design",
       "note": "Places: loc_kaurava_camp = settlement kaurava_camp (region kurukshetra); loc_kaurava_camp_ditch = its palisade line facing the field to the west; loc_kaurava_council_tent = Duryodhana's council tent in the middle of the camp; loc_karna_tent = Karna's tent at the north edge of the camp; loc_pandava_camp_ditch = the ditch of settlement pandava_camp (see ch13_the_camp_ditches_p)."
     }
-  ]
+  ],
+  "fail_tips": {
+    "stampede_escaped": {
+      "en": "Get ahead of it. Then turn it.",
+      "hi": "उससे आगे निकलो। फिर मोड़ो।"
+    },
+    "stampede_escaped_late": {
+      "en": "Get ahead of it. Then turn it.",
+      "hi": "उससे आगे निकलो। फिर मोड़ो।"
+    },
+    "deserted": {
+      "en": "Stay near your patti.",
+      "hi": "अपनी पत्ति के पास रहो।"
+    }
+  },
+  "est_minutes": 12
 }

@@ -66,7 +66,9 @@
     "skip_after_fails": 0,
     "on_death": "wake_at_healer"
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "pilgrims",
   "stages": [
     {
@@ -227,6 +229,20 @@
         {
           "do": "play_dialogue",
           "conversation": "c_goats"
+        },
+        {
+          "do": "start_timer",
+          "timer": "squall",
+          "seconds": 180
+        },
+        {
+          "do": "start_timer",
+          "timer": "squall_half",
+          "seconds": 90
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_squall"
         }
       ],
       "objectives": [
@@ -287,7 +303,31 @@
           "optional": true
         }
       ],
-      "next": "paid"
+      "next": "paid",
+      "fail": [
+        {
+          "id": "swamped",
+          "when": {
+            "type": "timer_expired",
+            "timer": "squall"
+          },
+          "reason": {
+            "key": "m.side_job_navika.f.swamped",
+            "en": "The squall caught the boat in mid-river.",
+            "hi": "आँधी ने नाव को बीच नदी में पकड़ लिया।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "squall"
+        },
+        {
+          "do": "stop_timer",
+          "timer": "squall_half"
+        }
+      ]
     },
     {
       "id": "paid",
@@ -560,6 +600,22 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_squall",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_x_head_boatman",
+          "mood": "afraid",
+          "text": {
+            "key": "d.side_job_navika.c_squall.1",
+            "en": "Black cloud over the far bank. Three minutes, no more.",
+            "hi": "दूर किनारे पर काला बादल। तीन मिनट, अधिक नहीं।"
+          }
+        }
+      ]
     }
   ],
   "medals": [
@@ -610,15 +666,33 @@
         "type": "objective_done",
         "objective": "swimmer"
       }
+    },
+    {
+      "id": "before_squall",
+      "text": {
+        "key": "m.side_job_navika.medal.before_squall",
+        "en": "Land the goats with half the squall time to spare.",
+        "hi": "आधा समय रहते बकरियाँ उतारो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "timer_expired",
+            "timer": "squall_half"
+          }
+        ]
+      }
     }
   ],
   "rewards": {
     "grain_measures": 2,
-    "krishnala": 30,
-    "xp": 35,
+    "krishnala": 70,
+    "xp": 50,
     "skill_xp": {
       "bala": 20
-    }
+    },
+    "dharma": 1
   },
   "outcomes": [
     {
@@ -657,6 +731,17 @@
     {
       "kind": "design",
       "note": "Places: loc_hastina_ferry = poi hastina_ferry; new loc_ganga_far_landing = landing on the east bank of the Ganga straight across from poi hastina_ferry."
+    },
+    {
+      "kind": "design",
+      "note": "Wave 8 twist: a squall over the last crossing (a timer that fails it)."
     }
-  ]
+  ],
+  "fail_tips": {
+    "swamped": {
+      "key": "m.side_job_navika.tip.swamped",
+      "en": "Keep the nose into the current.",
+      "hi": "नाव की नोक धारा की ओर रखो।"
+    }
+  }
 }

@@ -384,18 +384,36 @@
           "optional": true
         }
       ],
-      "next": [
+      "next": "boy_runs_back"
+    },
+    {
+      "id": "boy_runs_back",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "goat_boy", "npc": "npc_x_naga_boy", "model": "forest", "location": "loc_naga_village" },
+        { "do": "set_npc_task", "id": "goat_boy", "task": "flee" },
+        { "do": "play_dialogue", "conversation": "c_goat_boy" }
+      ],
+      "objectives": [
         {
-          "if": {
-            "type": "approach_is",
-            "approach": "down_river"
-          },
-          "goto": "river_load"
-        },
-        {
-          "goto": "to_the_river"
+          "id": "catch_goat_boy",
+          "type": "follow",
+          "hud": { "key": "m.ch06n.o.boy", "en": "A boy runs back for his goat! Catch him", "hi": "एक लड़का बकरी के लिए लौटा! पकड़ो" },
+          "target": "obj_goat_boy",
+          "location": "loc_fire_start",
+          "radius_m": 12,
+          "params": { "catch_m": 3, "lost_flag": "ch06.goat_boy_lost" }
         }
-      ]
+      ],
+      "fail": [
+        {
+          "id": "goat_boy_lost",
+          "when": { "type": "flag", "flag": "ch06.goat_boy_lost", "equals": true },
+          "reason": { "key": "m.ch06n.f.boy", "en": "The boy ran into the smoke.", "hi": "लड़का धुएँ में भाग गया।" }
+        }
+      ],
+      "on_exit": [ { "do": "set_npc_task", "id": "goat_boy", "task": "follow_player" }, { "do": "play_dialogue", "conversation": "c_goat_boy_after" } ],
+      "next": [ { "if": { "type": "approach_is", "approach": "down_river" }, "goto": "river_load" }, { "goto": "to_the_river" } ]
     },
     {
       "id": "to_the_river",
@@ -639,6 +657,11 @@
       "key": "m.ch06_warn_the_naga_village.tip.boats",
       "en": "Stay at the landing while they load.",
       "hi": "जब तक नावें भरें, घाट पर रहो।"
+    },
+    "goat_boy_lost": {
+      "key": "m.ch06_warn_the_naga_village.tip.goat_boy_lost",
+      "en": "Sprint after him. The ring will not wait.",
+      "hi": "उसके पीछे दौड़ो। आग का घेरा नहीं रुकेगा।"
     }
   },
   "global_fail": [
@@ -1112,6 +1135,33 @@
             "en": "Hold the boats! The smoke is on the water!",
             "hi": "नावें थामो! धुआँ पानी पर आ गया!"
           }
+        }
+      ]
+    },
+    {
+      "id": "c_goat_boy",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_o_nila",
+          "mood": "afraid",
+          "text": { "key": "d.ch06n.boy.1", "en": "Kalu! Come back! The fire is that way!", "hi": "कालू! लौट आ! आग उधर है!" }
+        }
+      ]
+    },
+    {
+      "id": "c_goat_boy_after",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_naga_boy",
+          "mood": "afraid",
+          "text": { "key": "d.ch06n.boy.2", "en": "My goat! She is tied by the honey tree!", "hi": "मेरी बकरी! वह शहद के पेड़ से बँधी है!" }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": { "key": "d.ch06n.boy.3", "en": "The pens are open. She runs faster than us.", "hi": "बाड़े खुले हैं। वह हमसे तेज़ भागती है।" }
         }
       ]
     }
