@@ -1,0 +1,103 @@
+{
+ "preview_run": "50937060077",
+ "tests": [
+  {
+   "name": "mission",
+   "file": "test_mission.mjs",
+   "env": {}
+  },
+  {
+   "name": "roamfix",
+   "file": "test_roamfix.mjs",
+   "env": {}
+  },
+  {
+   "name": "heat",
+   "file": "test_heat.mjs",
+   "env": {}
+  },
+  {
+   "name": "crowd",
+   "file": "test_crowd.mjs",
+   "env": {}
+  },
+  {
+   "name": "pose",
+   "file": "test_pose.mjs",
+   "env": {}
+  },
+  {
+   "name": "controls-desktop",
+   "file": "test_controls.mjs",
+   "env": {
+    "CONTROLS_ONLY": "desktop"
+   }
+  },
+  {
+   "name": "controls-phone",
+   "file": "test_controls.mjs",
+   "env": {
+    "CONTROLS_ONLY": "phone"
+   }
+  },
+  {
+   "name": "solid_rules",
+   "file": "test_solid_rules.mjs",
+   "env": {}
+  },
+  {
+   "name": "solid-detector",
+   "file": "test_solid.mjs",
+   "env": {
+    "SOLID_PARTS": "detector"
+   }
+  },
+  {
+   "name": "solid-grooms",
+   "file": "test_solid.mjs",
+   "env": {
+    "SOLID_PARTS": "grooms"
+   }
+  },
+  {
+   "name": "solid-town",
+   "file": "test_solid.mjs",
+   "env": {
+    "SOLID_PARTS": "town"
+   }
+  },
+  {
+   "name": "solid-brawl",
+   "file": "test_solid.mjs",
+   "env": {
+    "SOLID_PARTS": "brawl"
+   }
+  },
+  {
+   "name": "solid-mount",
+   "file": "test_solid.mjs",
+   "env": {
+    "SOLID_PARTS": "mount"
+   }
+  },
+  {
+   "name": "solid-hero-place-labels",
+   "file": "test_solid.mjs",
+   "env": {
+    "SOLID_PARTS": "hero,place,labels"
+   }
+  },
+  {
+   "name": "solid-cost",
+   "file": "test_solid.mjs",
+   "env": {
+    "SOLID_PARTS": "cost"
+   }
+  },
+  {
+   "name": "missions_a",
+   "file": "test_missions_a.mjs",
+   "env": {}
+  }
+ ]
+}

@@ -11,16 +11,20 @@ import { ArrowFlight, aimDirection, strawTarget, woodenBird, arrowMesh } from '.
 import { MissionWorld, STAND_Y } from './systems.js';
 import { Autopilot } from './autopilot.js';
 import { propLook, hideDriven } from './prop_looks.js';      // a mission's chariot or cart, not a box
+import { plainProp } from './prop_plain.js';                // every other thing: jars, logs, a pyre, cows
 import { Opening } from './opening.js';
 import { EndCards } from './endcards.js';
 import { Heat } from './player/heat.js';
 import { Campaign, CampaignTriggers, CHAIN, bandOf } from './campaign.js';
+import { ProgressGuard } from './progress.js';          // the story never stalls: a watchdog over the campaign
 import { Activities } from './activities.js';
 import { Echoes } from './echoes.js';
 import { Memory } from './memory.js';
 import { Encounters } from './encounters.js';
 import { Tales } from './tales.js';
 import { JobPost } from './jobpost.js';
+import { placed } from './player/placed.js';
+import { camClear } from './camclear.js';
 import { Bins, kitMaterials, smallCrown } from '../render/kit.js';
 import { audio } from '../audio/audio.js';
 import { drawShopBlip } from './economy.js';
@@ -94,7 +98,12 @@ class Game {
   heroF0() { return this.state.pos.clone().sub(this.root.position); }
   kmToF0(p) { return V((p.x - this.origin0.x) * 1000, 0, -(p.y - this.origin0.y) * 1000); }
   f0ToKm(v) { return { x: this.origin0.x + v.x / 1000, y: this.origin0.y - v.z / 1000 }; }
-  ground(v) { return this.world.heightAt(this.sceneOf(v), false) ?? (this.sys ? STAND_Y : null); }   // off the built tiles: the stand-in ground (systems.js)
+  // (on a plinth or a step up to 0.65 m over the bare ground: its top, as the hero's feet find it; solid.js on)
+  ground(v) {
+    const s = this.sceneOf(v); const g = this.world.heightAt(s, false); if (g === null) return this.sys ? STAND_Y : null;
+    if (!this.solid || !this.solid.on || !this.c.floorAt) return g;
+    const f = this.c.floorAt(s, g); return f !== null && f > g && f - g <= 0.66 ? f : g;
+  }   // off the built tiles: the stand-in ground (systems.js)
   free(v, r = 3, room = 0.8) { return this.c.freeSpot(this.sceneOf(v), r, room).sub(this.root.position); }
   onGround(v) { const h = this.ground(v); if (h !== null) v.y = h; return v; }
 
@@ -183,6 +192,7 @@ class Game {
     if (this.campaign) { this.tales = new Tales(this); this.jobpost = new JobPost(this); }   // the wandering suta's tales, the job post (tales.js, jobpost.js)
     if (this.campaign) this.opening = new Opening(this);         // the first freedom: the master's horse, the town opens (opening.js)
     if (this.campaign) this.endcards = new EndCards(this);       // the title at the gate, the wheel at the first choice, after the war (endcards.js)
+    if (this.campaign) this.progressGuard = new ProgressGuard(this);   // nothing open, no blip, a card left behind: put right (progress.js)
     this.setupInput();
     this.setHelp();
     this.onItems();
@@ -375,10 +385,14 @@ class Game {
     } else if (model.startsWith('dropped:')) {
       const m = this.carryMesh(model.slice(8)); m.position.copy(p.pos).add(V(0, 0.12, 0)); m.rotation.z = Math.PI / 2; p.obj.add(m); p.item = model.slice(8);
     } else if ((p.look = propLook(model, this.c.heroControls))) {
+      // (a chariot or a cart is stood on open ground: its place point was in a wall or a jar now and then; solid.js)
+      if (this.solid && this.solid.on && this.world.heightAt(this.sceneOf(p.pos), false) !== null) p.pos = this.onGround(this.free(p.pos, 8, 1.6));
       p.look.position.copy(p.pos); p.look.rotation.y = Math.random() * Math.PI * 2; p.obj.add(p.look);       // a chariot or a cart (prop_looks.js)
     } else {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.4, 0.4), new THREE.MeshStandardMaterial({ color: 0x8a6a4a })); m.position.copy(p.pos).add(V(0, 0.2, 0)); p.obj.add(m);
-      this.sys.gap('props', model, 'no model in the preview: a box');
+      // the plain shape of what it is, not a brown box (prop_plain.js); put down before the hero, not under his feet
+      p.look = plainProp(model, this.c.heroControls); p.look.position.copy(p.pos); p.obj.add(p.look);
+      if (flat(p.pos).distanceTo(flat(this.heroF0())) < 1.4) p.look.position.copy(this.onGround(this.free(this.heroF0().addScaledVector(V(Math.sin(this.state.yaw), 0, Math.cos(this.state.yaw)), 1.9), 3, 0.4)));
+      this.sys.gap('props', model, 'no model in the preview: a plain shape');
     }
     this.root.add(p.obj); this.props.set(id, p);
     return id;
@@ -510,7 +524,7 @@ class Game {
       const loc = def && (def.trigger?.location ?? def.giver?.location); const l = loc && this.locs.get(loc);
       const place = l && l.name ? T(l.name) : '';
       hud.teaser({ head: `${hud.t('next_story')}${m.chapter ? ` · ${hud.t('chapter')} ${m.chapter}` : ''}`, title: this.text(m.title), line, letter: m.letter || def?.giver?.blip?.letter,
-        where: `${hud.t('next_go')} ${m.letter || ''}${place ? ' · ' + place : ''}` });
+        where: `${hud.t('next_go')} ${[m.letter, place].filter(Boolean).join(' · ')}` });       // (no letter: "Go to Field village", not "Go to  · Field village")
       audio.ui('objective');
     });
     cam.on('EventSpawned', (e) => {
@@ -520,7 +534,13 @@ class Game {
     cam.on('TimePassed', () => hud.toast(hud.t('time_passes'), 2));
     cam.on('ChapterStarted', (e) => {
       const ch = cam.data.chapters[e.chapter - 1]; if (!ch) return;
-      hud.chapterCard({ n: e.chapter, title: T(ch.title), parva: T(ch.parva), event: T(ch.event) });
+      // after the pass card, never over it: "The Forest Years" was written across "Mission complete" on a phone
+      const show = () => {
+        clearTimeout(this.chapT);
+        if (this.passResult || this.passShown || this.failInfo) { this.chapT = setTimeout(show, 300); return; }
+        hud.chapterCard({ n: e.chapter, title: T(ch.title), parva: T(ch.parva), event: T(ch.event) });
+      };
+      show();
     });
   }
   // per frame (cheap: the HUD writes only on a change): the wheel and the "Next" line
@@ -672,7 +692,7 @@ class Game {
       // nobody stands inside the hero (a cutscene can leave the two on one spot: the armoury master after ch01's first
       // talk): out of a cutscene, one closer than 0.75 m takes a slow step aside
       const seated = !!(this.sys.vehicle || this.c.heroControls?.mount.riding || this.c.heroControls?.mount.driving);
-      if (!this.cine && !seated && !n.down && !n.gone && !n.ai && !n.vehicle && dHero < 0.75 && !this.sys.isProp(n)) {
+      if (!(this.solid && this.solid.on) && !this.cine && !seated && !n.down && !n.gone && !n.ai && !n.vehicle && dHero < 0.75 && !this.sys.isProp(n)) {      // (solid.js eases them apart, never into a wall)
         const away = flat(n.pos).sub(flat(hero)); if (away.lengthSq() < 1e-4) away.set(Math.sin(n.yaw + Math.PI), 0, Math.cos(n.yaw + Math.PI));
         away.normalize(); n.pos.addScaledVector(away, Math.min(0.75 - dHero, 1.4 * dt)); this.onGround(n.pos); n.speed = Math.max(n.speed, 0.8); n.walkDir = away;
       }
@@ -734,6 +754,8 @@ class Game {
       for (const k of [0, 1, -1]) if (this.c.wallAhead(at.clone().addScaledVector(side, k), dir, step + BODY_R)) return false;
     }
     if (this.c.treeAt && this.c.treeAt(this.sceneOf(next), BODY_R)) return false;
+    // not into the river: water over 0.5 m deep stops him, unless he stands in it already (then any way out is free)
+    if (this.solid && this.solid.on) { const gy = this.world.heightAt(this.sceneOf(next), false); if (gy !== null && gy < 0.65 - 0.5) { const g0 = this.world.heightAt(this.sceneOf(n.pos), false); if (g0 === null || gy < g0) return false; } }
     if (this.tree && flat(next).distanceTo(flat(this.tree.pos)) < 0.35 + BODY_R) return false;
     // people: never closer than two bodies, and never walk further into someone already that close
     const hero = this.heroF0();
@@ -1005,6 +1027,7 @@ class Game {
   placeHero(p, yaw) {
     const s = this.sceneOf(p); this.state.pos.copy(s); this.state.vy = 0; this.state.speed = 0;
     if (yaw !== undefined) { this.state.yaw = yaw; this.state.camYaw = yaw; }
+    placed(this.c.heroControls, s, yaw);          // his horse or chariot, his seat, a vault under way (player/placed.js)
     this.trail.push(p.clone());
   }
   flash() { const f = this.fadeEl; if (!f) return; f.classList.add('on'); setTimeout(() => f.classList.remove('on'), 350); }
@@ -1056,9 +1079,9 @@ class Game {
     const S = pos(speaker), L = pos(listener);
     if (S && L) {
       const d = flat(S.clone().sub(L)).normalize(); const right = V(-d.z, 0, d.x);
-      return { pos: L.clone().addScaledVector(d, -0.95).addScaledVector(right, 0.55).add(V(0, 0.12, 0)), look: S.clone().add(V(0, -0.08, 0)) };
+      return { pos: L.clone().addScaledVector(d, -0.95).addScaledVector(right, 0.55).add(V(0, 0.12, 0)), look: S.clone().add(V(0, -0.08, 0)), over: L };
     }
-    if (S) return { pos: S.clone().add(V(2, 0.3, 2)), look: S };
+    if (S) return { pos: S.clone().add(V(2, 0.3, 2)), look: S, over: S };
     return null;
   }
   arjunaShoots() {
@@ -1077,10 +1100,14 @@ class Game {
     if (this.aiming) return S.walk * 0.5;
     return Infinity;
   }
-  bump(p) {
-    const q = p.clone().sub(this.root.position);
-    for (const n of this.npcs.values()) if (!n.gone && (n.pos.x - q.x) ** 2 + (n.pos.z - q.z) ** 2 < 0.55 ** 2) return this.hud.name(n.npcId);
-    if (this.tree && (this.tree.pos.x - q.x) ** 2 + (this.tree.pos.z - q.z) ** 2 < 0.6 ** 2) return 'tree';
+  // from (the hero's own step, main.js bumpInto): only a step nearer to the one he touches is refused, and a man on the ground is not in the way
+  bump(p, from) {
+    const q = p.clone().sub(this.root.position); const f = from ? from.clone().sub(this.root.position) : null;
+    for (const n of this.npcs.values()) {
+      if (n.gone || (f && (n.down || n.dead))) continue; const d2 = (n.pos.x - q.x) ** 2 + (n.pos.z - q.z) ** 2;
+      if (d2 < 0.55 ** 2 && !(f && d2 >= (n.pos.x - f.x) ** 2 + (n.pos.z - f.z) ** 2)) return this.hud.name(n.npcId);
+    }
+    if (this.tree && (this.tree.pos.x - q.x) ** 2 + (this.tree.pos.z - q.z) ** 2 < 0.6 ** 2 && !(f && (this.tree.pos.x - q.x) ** 2 + (this.tree.pos.z - q.z) ** 2 >= (this.tree.pos.x - f.x) ** 2 + (this.tree.pos.z - f.z) ** 2)) return 'tree';
     return null;
   }
   update(dt) {
@@ -1127,6 +1154,9 @@ class Game {
     if (this.opening) this.opening.tick(gdt);
     if (this.endcards) this.endcards.tick(gdt);
     if (this.campaign) { this.campaign.tick(gdt); this.giverT = (this.giverT || 0) + gdt; if (this.giverT > 1) { this.giverT = 0; this.updateGivers(); } }
+    if (this.progressGuard) this.progressGuard.tick(gdt);
+    if (this.solid && this.autopilot && this.autopilot.on) this.solid.step(gdt);      // the autopilot's steps between frames: bodies kept apart there too (solid.js)
+    if (this.afterStep) this.afterStep(gdt);          // the tests' overlap detector (solid_probe.js)
   }
   updatePickups() {
     const p = this.spent; if (!p || !this.runner.ctx) return;
@@ -1169,7 +1199,10 @@ class Game {
     let best = null, bs = 1e9;
     for (const n of this.npcs.values()) {
       if (n.gone) continue; const to = flat(n.pos).sub(flat(hero)); const d = to.length(); if (d > max) continue;
-      const score = d + (1 - fwd.dot(to.normalize())) * 0.8 - (wanted.has(n.npcId) || wanted.has(n.localId) ? 1.5 : 0);
+      // nobody talks to a man on the ground, or to one who fights him or runs from him (unless the objective is to talk to him)
+      const want = wanted.has(n.npcId) || wanted.has(n.localId);
+      if (n.down || n.dead || (!want && (n.task === 'fight_player' || n.task === 'flee' || this.sys.isFoe(n)))) continue;
+      const score = d + (1 - fwd.dot(to.normalize())) * 0.8 - (want ? 1.5 : 0);
       if (score < bs) { bs = score; best = n; }
     }
     return best;
@@ -1188,11 +1221,11 @@ class Game {
     const tp = this.tales && (this.tales.promptText() ?? this.jobpost.promptText()); if (typeof tp === 'string') { hud.prompt('E', tp || null); return; }
     const drop = this.droppedNear(); if (drop) { hud.prompt('E', `${hud.t('pick')}: ${hud.item(drop.item)}`); return; }
     const n = this.nearestTalkable(); if (n) { hud.prompt('E', `${hud.t('talk')}: ${hud.name(n.npcId)}`); return; }
-    const tv = this.travelNow(); if (tv) { hud.prompt('E', `${hud.t('travel')}: ${this.text(tv.mission.title)} · ${tv.km.toFixed(1)} km`); return; }
+    const tv = this.travelNow(); if (tv) { hud.prompt('E', `${hud.t('travel')}: ${this.text(tv.mission.title)} · ${tv.km.toFixed(1)}\u00a0km`); return; }
     hud.prompt(null);
   }
   travelNow() {
-    if (!this.campaign || this.runner.busy || this.campaign.travelling || this.endingRunning) return null;
+    if (!this.campaign || this.runner.busy || this.campaign.travelling || this.endingRunning || (this.jobs && this.jobs.run)) return null;      // (not in the middle of a job: "Go there" stood under a running clock)
     this.tvT = (this.tvT || 0) + 1; if (this.tvT % 10 && this.tvCache !== undefined) return this.tvCache;     // a few times a second is enough
     this.tvCache = this.campaign.travelOffer(); return this.tvCache;
   }
@@ -1229,12 +1262,12 @@ class Game {
       if (top === null || top < pos.y - 0.3) { this.camera.position.copy(pos); this.camera.lookAt(head.clone().add(V(0, -0.32 + 0.08 * e, 0))); return true; }
     }
     const sh = this.cine && this.shot();
-    if (sh) { this.camera.position.copy(sh.pos); this.camera.lookAt(sh.look); return true; }
+    if (sh) { this.camera.position.copy(sh.over ? camClear(this, sh.over, sh.pos) : sh.pos); this.camera.lookAt(sh.look); return true; }
     if (this.cine) return false;
     if (this.aiming) {
       const dir = this.aimDir(); const right = V(-Math.cos(this.state.camYaw), 0, Math.sin(this.state.camYaw)).negate();
-      const pivot = this.state.pos.clone().add(V(0, 1.6, 0)).addScaledVector(right, 0.55);
-      this.camera.position.copy(pivot).addScaledVector(dir, -1.9);
+      const head = this.state.pos.clone().add(V(0, 1.6, 0)); const pivot = camClear(this, head, head.clone().addScaledVector(right, 0.55), 0);
+      this.camera.position.copy(camClear(this, pivot, pivot.clone().addScaledVector(dir, -1.9)));      // not in the wall or the bank behind him
       this.camera.lookAt(pivot.clone().addScaledVector(dir, 10));
       return true;
     }
@@ -1400,16 +1433,21 @@ class Game {
   updateTags() {
     const box = document.getElementById('labels'); const cam = this.camera; const w = innerWidth, h = innerHeight;
     const bub = this.c.heroControls && this.c.heroControls.social ? this.c.heroControls.social.bubbles : null;     // a person speaking in a bubble: the bubble, not his name under it
+    // two people with one name near each other (two grooms, both "Ashvapala") are told apart: "Ashvapala 1", "Ashvapala 2"
+    const same = new Map();
+    for (const n of this.npcs.values()) { if (n.down || n.dead || n.gone) continue; const k = this.hud.name(n.npcId); let a = same.get(k); if (!a) same.set(k, (a = [])); a.push(n); }
+    for (const a of same.values()) { const many = a.length > 1 && a.some((n) => a.some((m) => m !== n && flat(m.pos).distanceTo(flat(n.pos)) < 25)); a.forEach((n, i) => { n.nameNo = many ? i + 1 : 0; }); }
     for (const n of this.npcs.values()) {
       let el = this.tags.get(n.id);
       if (!el) { el = document.createElement('div'); el.className = 'label g-tag'; box.appendChild(el); this.tags.set(n.id, el); el.dataset.npc = n.npcId; }
       const p = this.headOf(n).add(V(0, 0.35, 0)); const dist = p.distanceTo(cam.position); p.project(cam);
-      const show = !this.cine && !this.failInfo && !(bub && bub.has('mission:' + n.id)) && dist < 22 && p.z < 1 && p.z > -1 && Math.abs(p.x) < 1.1 && Math.abs(p.y) < 1.1 && !inTopBand((-p.y * 0.5 + 0.5) * h) && !inFeed((p.x * 0.5 + 0.5) * w, (-p.y * 0.5 + 0.5) * h);
-      el.style.display = show || n.meter > 0 ? 'block' : 'none';
-      if (!show && !(n.meter > 0)) continue;
-      const html = `${this.hud.name(n.npcId)}${n.standIn && document.body.classList.contains('debug') ? ' <small>· stand-in</small>' : ''}` + (n.meter > 0 ? `<i class="eye" style="--m:${n.meter.toFixed(2)}"></i>` : '');
+      // (a man on the ground has no name over him: he is out of it, and his name read as one more man to deal with)
+      const show = !this.cine && !this.failInfo && !n.down && !n.dead && !(bub && bub.has('mission:' + n.id)) && dist < 22 && p.z < 1 && p.z > -1 && Math.abs(p.x) < 1.1 && Math.abs(p.y) < 1.1 && !inTopBand((-p.y * 0.5 + 0.5) * h) && !inFeed((p.x * 0.5 + 0.5) * w, (-p.y * 0.5 + 0.5) * h);
+      el.style.display = show || (n.meter > 0 && !n.down && !n.dead) ? 'block' : 'none';
+      if (!show && !(n.meter > 0 && !n.down && !n.dead)) continue;
+      const html = `${this.hud.name(n.npcId)}${n.nameNo ? ' ' + n.nameNo : ''}${n.standIn && document.body.classList.contains('debug') ? ' <small>· stand-in</small>' : ''}` + (n.meter > 0 ? `<i class="eye" style="--m:${n.meter.toFixed(2)}"></i>` : '');
       if (el.innerHTML !== html) el.innerHTML = html;
-      el.style.left = `${(p.x * 0.5 + 0.5) * w}px`; el.style.top = `${(-p.y * 0.5 + 0.5) * h}px`;
+      el.style.left = `${(p.x * 0.5 + 0.5) * w}px`; el.style.top = `${(-p.y * 0.5 + 0.5) * h}px`; el._dist = dist;
     }
   }
 
@@ -1575,6 +1613,7 @@ class Game {
       plan: () => g.sys.plan.testApi(),           // the plan card of a mission's approaches (approach.js)
       opening: () => (g.opening ? g.opening.testApi() : null),
       endcards: () => (g.endcards ? g.endcards.testApi() : null),
+      progress: () => (g.progressGuard ? g.progressGuard.testApi() : null),
       autopilot: (opts) => { if (!g.autopilot) g.autopilot = new Autopilot(g, opts || {}); else if (opts) g.autopilot.configure(opts); return g.autopilot.api(); },
       debug: () => {
         const r = (v) => v && [Math.round(v.x * 10) / 10, Math.round(v.y * 10) / 10, Math.round(v.z * 10) / 10];

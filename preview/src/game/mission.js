@@ -690,9 +690,14 @@ class TargetReachesPlace extends Objective {
     const limit = PNumFirst(d, LEASH, between(d, 1));
     if (limit <= 0 || this.lost) return;
     if (dist !== null && dist > limit) this.farFor += dt; else this.farFor = 0;
-    if (this.farFor < PNum(d, 'lost_after_s', 10)) return;
+    // told while there is still time to close up: the mission failed after ten quiet seconds
+    const left = PNum(d, 'lost_after_s', 10) - this.farFor;
+    this.farNote(this.farFor > 0 && left > 0 ? left : null);
+    if (left > 0) return;
     this.escaped();
   }
+  farNote(left) { const hud = this.ctx.hub.hud; if (left === null && !this.noted) return; this.noted = left !== null; if (hud && hud.farWarning) hud.farWarning(left); }
+  end() { super.end(); this.farNote(null); }
 }
 class Follow extends TargetReachesPlace {}
 class Escort extends TargetReachesPlace {}

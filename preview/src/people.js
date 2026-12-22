@@ -13,7 +13,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { MeshoptSimplifier } from 'meshoptimizer/simplifier';
 import { gltfLoader } from './gltf.js';
 import { RQ } from './render/quality.js';
-import { track, skip, crowd } from './render/crowd.js';
+import { track, skip, crowd, holdBone, unpose } from './render/crowd.js';
 import { timed, span } from './render/perf.js';
 
 const gltf = gltfLoader();
@@ -478,6 +478,7 @@ function turn(rig, name, axis, angle) {
 // fallback walk cycle made in code.
 export function pose(rig, phase, amount, breath = 0) {
   if (skip(rig)) return;                 // the phone tier: out of view or far, not this frame (src/render/crowd.js)
+  unpose(rig);
   if (rig.anim) { updateAnimator(rig, amount > 0 ? amount * (rig.anim.loco[0] ? rig.anim.loco[0].v : 1.4) : 0); return; }
   const s = Math.sin(phase), k = Math.min(1.6, amount);
   const legSwing = 0.38 * k, kneeBend = 0.55 * k, armSwing = 0.32 * k;
@@ -509,7 +510,7 @@ export class Labels {
       const far = it.cls.includes('poi') ? (this.poiFar || 600) : 60;
       const show = this.visible && (!this.filter || this.filter(it)) && (this.poi !== false || !it.cls.includes('poi')) && v.z < 1 && v.z > -1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1 && dist < far;
       it.d.style.display = show ? 'block' : 'none';
-      if (show) it.d.style.left = `${(v.x * 0.5 + 0.5) * w}px`, it.d.style.top = `${(-v.y * 0.5 + 0.5) * h}px`;
+      if (show) it.d.style.left = `${(v.x * 0.5 + 0.5) * w}px`, it.d.style.top = `${(-v.y * 0.5 + 0.5) * h}px`, it.d._dist = dist;
     }
   }
 }
@@ -526,6 +527,7 @@ export function turnHead(rig, yaw, pitch = 0) {
       .map(([n, k]) => [rig.bones[n], k]).filter(([b]) => b && b.parent && driven.has(b.name));
   }
   for (const [b, k] of rig.headBones) {
+    holdBone(rig, b);
     b.parent.getWorldQuaternion(_pq);
     const right = new THREE.Vector3(1, 0, 0).applyQuaternion(rig.root.getWorldQuaternion(_hq));
     _wq.setFromAxisAngle(_up, yaw * k).multiply(_hq.setFromAxisAngle(right, pitch * k));
