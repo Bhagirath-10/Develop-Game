@@ -188,6 +188,99 @@
           "timer": "heat"
         }
       ],
+      "next": "current"
+    },
+    {
+      "id": "current",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_child_in_river",
+          "model": "suta_wounded",
+          "location": "loc_ganga_eastern_steps"
+        },
+        {
+          "do": "start_timer",
+          "timer": "t_current",
+          "seconds": 80
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_current"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "current_reach",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch18_a_month_by_the_ganga.o.current_reach",
+            "en": "Run to the eastern steps!",
+            "hi": "पूर्वी सीढ़ियों तक दौड़ो!"
+          },
+          "location": "loc_ganga_eastern_steps",
+          "radius_m": 4
+        }
+      ],
+      "fail": [
+        {
+          "id": "current_lost",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_current"
+          },
+          "reason": {
+            "key": "m.ch18_a_month_by_the_ganga.f.current_lost",
+            "en": "The current took the child.",
+            "hi": "धारा बच्ची को बहा ले गई।"
+          }
+        }
+      ],
+      "next": "current_out"
+    },
+    {
+      "id": "current_out",
+      "checkpoint": false,
+      "on_enter": [],
+      "objectives": [
+        {
+          "id": "current_carry",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch18_a_month_by_the_ganga.o.current_carry",
+            "en": "A child slipped into the current. Pull her out!",
+            "hi": "एक बच्ची धारा में फिसल गई। उसे निकालो!"
+          },
+          "target": "obj_child_in_river",
+          "location": "loc_ganga_eastern_steps",
+          "radius_m": 15,
+          "count": 1,
+          "params": {
+            "carry": true
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "current_lost",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_current"
+          },
+          "reason": {
+            "key": "m.ch18_a_month_by_the_ganga.f.current_lost",
+            "en": "The current took the child.",
+            "hi": "धारा बच्ची को बहा ले गई।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "t_current"
+        }
+      ],
       "next": "gandhari"
     },
     {
@@ -388,6 +481,21 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_current",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        {
+          "speaker": "npc_kunti",
+          "text": {
+            "en": "The child! In the water!",
+            "hi": "बच्ची! पानी में!"
+          },
+          "mood": "afraid"
+        }
+      ]
     }
   ],
   "medals": [
@@ -458,5 +566,15 @@
       "kind": "design",
       "note": "The women's camp and Gandhari's message are our invention; ch18_the_turning_of_the_sun follows."
     }
-  ]
+  ],
+  "fail_tips": {
+    "current_lost": {
+      "en": "Run. Every breath counts.",
+      "hi": "दौड़ो। हर साँस कीमती है।"
+    },
+    "hurt_friend": {
+      "en": "Be gentle.",
+      "hi": "कोमल रहो।"
+    }
+  }
 }

@@ -400,7 +400,7 @@
           }
         }
       ],
-      "next": "peace"
+      "next": "the_stampede"
     },
     {
       "id": "shield_brahmins",
@@ -462,6 +462,40 @@
           }
         }
       ],
+      "next": "the_stampede"
+    },
+    {
+      "id": "the_stampede",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "lost_boy", "npc": "npc_x_trampled_boy", "model": "townsman", "location": "loc_svayamvara_field" },
+        { "do": "start_timer", "timer": "crush", "seconds": 60 },
+        { "do": "start_timer", "timer": "crush_fast", "seconds": 30 },
+        { "do": "play_dialogue", "conversation": "c_stampede" },
+        {
+          "do": "show_hint",
+          "text": { "key": "hint.ch05b.stampede", "en": "Get him out. The crowd runs east.", "hi": "उसे निकालो। भीड़ पूरब भाग रही है।" }
+        }
+      ],
+      "objectives": [
+        {
+          "id": "save_boy",
+          "type": "escort",
+          "hud": { "key": "m.ch05b.o.boy", "en": "The crowd breaks! Get the boy to the east gate", "hi": "भीड़ टूटी! लड़के को पूर्वी द्वार ले जाओ" },
+          "target": "obj_lost_boy",
+          "location": "loc_field_east_gate",
+          "radius_m": 8,
+          "params": { "max_gap_m": 15 }
+        }
+      ],
+      "fail": [
+        {
+          "id": "boy_trampled",
+          "when": { "type": "timer_expired", "timer": "crush" },
+          "reason": { "key": "m.ch05b.f.boy", "en": "The crowd closed over the boy.", "hi": "भीड़ लड़के के ऊपर से गुज़र गई।" }
+        }
+      ],
+      "on_exit": [ { "do": "stop_timer", "timer": "crush" }, { "do": "stop_timer", "timer": "crush_fast" } ],
       "next": "peace"
     },
     {
@@ -1033,6 +1067,26 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_stampede",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch05b.stampede.1",
+            "en": "The big brahmin tore up a tree! They are running!",
+            "hi": "बड़े ब्राह्मण ने पेड़ उखाड़ लिया! सब भाग रहे हैं!"
+          }
+        },
+        {
+          "speaker": "npc_x_trampled_boy",
+          "mood": "afraid",
+          "text": { "key": "d.ch05b.stampede.2", "en": "Mother! Mother, where are you?", "hi": "माँ! माँ, तुम कहाँ हो?" }
+        }
+      ]
     }
   ],
   "medals": [
@@ -1077,6 +1131,14 @@
       "check": {
         "type": "objective_done",
         "objective": "pull_fallen"
+      }
+    },
+    {
+      "id": "quick_boy",
+      "text": { "key": "m.ch05b.medal.boy", "en": "Get the boy out in 30 seconds", "hi": "30 सेकंड में लड़के को निकालो" },
+      "check": {
+        "type": "all",
+        "of": [ { "type": "objective_done", "objective": "save_boy" }, { "type": "not", "of": [ { "type": "timer_expired", "timer": "crush_fast" } ] } ]
       }
     }
   ],
@@ -1174,5 +1236,8 @@
       "kind": "design",
       "note": "The retainers' copy of the device, the wager, the Kosala king and captain, the crowd and the choice between the captain and the brahmins are our own invention."
     }
-  ]
+  ],
+  "fail_tips": {
+    "boy_trampled": { "key": "m.ch05_the_bow_contest.tip.boy_trampled", "en": "Go now. Keep him close behind you.", "hi": "अभी चलो। उसे अपने पीछे पास रखो।" }
+  }
 }

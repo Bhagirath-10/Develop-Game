@@ -68,7 +68,9 @@
     ],
     "keep_loadout_after": true
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "council",
   "stages": [
     {
@@ -342,6 +344,60 @@
           }
         }
       ],
+      "next": "the_listener"
+    },
+    {
+      "id": "the_listener",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "obj_envoy_servant",
+          "npc": "npc_x_envoy_servant",
+          "model": "servant",
+          "location": "loc_upaplavya_hall"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "obj_envoy_servant",
+          "task": "stand_guard"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "the_listener_slip",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch13_sanjayas_embassy_p.o.the_listener_slip",
+            "en": "Shadow the envoy's servant to the guest house.",
+            "hi": "दूत के सेवक का छिपकर पीछा करो।"
+          },
+          "location": "loc_upaplavya_guest_house",
+          "radius_m": 8,
+          "params": {
+            "watchers": [
+              "obj_envoy_servant"
+            ],
+            "detect_meter_s": 2.0,
+            "seen_flag": "ch13.the_listener_seen"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "the_listener_seen",
+          "when": {
+            "type": "flag",
+            "flag": "ch13.the_listener_seen",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch13_sanjayas_embassy_p.f.the_listener_seen",
+            "en": "The servant saw you following.",
+            "hi": "सेवक ने तुम्हें पीछा करते देख लिया।"
+          }
+        }
+      ],
       "next": "night_offer"
     },
     {
@@ -539,10 +595,22 @@
             "type": "npc_hurt_by_player",
             "npc": "npc_o_dridha"
           },
-          { "type": "npc_hurt_by_player", "npc": "npc_yudhishthira" },
-          { "type": "npc_hurt_by_player", "npc": "npc_krishna" },
-          { "type": "npc_hurt_by_player", "npc": "npc_arjuna" },
-          { "type": "npc_hurt_by_player", "npc": "npc_bhima" }
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_yudhishthira"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_krishna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_arjuna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_bhima"
+          }
         ]
       },
       "reason": {
@@ -1158,5 +1226,20 @@
       "kind": "design",
       "note": "Places: loc_upaplavya_hall = the council hall in settlement upaplavya; loc_upaplavya_gate = its east gate; loc_upaplavya_guest_house = the guest house by the hall where envoys sleep; loc_matsya_border_stone = a boundary stone on the road 3 km north-east of upaplavya at the edge of region matsya; loc_envoy_road_thicket = thorn thicket on the same road 1.5 km north-east of upaplavya."
     }
-  ]
+  ],
+  "fail_tips": {
+    "the_listener_seen": {
+      "en": "Keep far back, in the dark.",
+      "hi": "अँधेरे में, दूर पीछे रहो।"
+    },
+    "left_envoy": {
+      "en": "Stay with the envoy.",
+      "hi": "दूत के साथ रहो।"
+    },
+    "sanjaya_dead": {
+      "en": "Keep the dasyus off his horses.",
+      "hi": "दस्युओं को उसके घोड़ों से दूर रखो।"
+    }
+  },
+  "est_minutes": 12
 }

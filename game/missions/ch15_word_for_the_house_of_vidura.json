@@ -69,7 +69,9 @@
     "loadout": [],
     "keep_loadout_after": false
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "chamber",
   "stages": [
     {
@@ -161,38 +163,65 @@
       "id": "slip_out",
       "checkpoint": true,
       "on_enter": [
-        { "do": "set_time", "hour": 22.5 },
-        { "do": "set_npc_task", "id": "dhritarashtra", "task": "sleep" },
         {
-          "do": "spawn_npc", "id": "corridor_guards", "npc": "npc_s_palace_guard", "model": "guard_night",
-          "location": "loc_palace_corridor_women", "task": "stand_guard"
+          "do": "set_time",
+          "hour": 22.5
         },
-        { "do": "play_dialogue", "conversation": "c_curfew" }
+        {
+          "do": "set_npc_task",
+          "id": "dhritarashtra",
+          "task": "sleep"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "corridor_guards",
+          "npc": "npc_s_palace_guard",
+          "model": "guard_night",
+          "location": "loc_palace_corridor_women",
+          "task": "stand_guard"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_curfew"
+        }
       ],
       "objectives": [
         {
-          "id": "shawl", "type": "collect",
+          "id": "shawl",
+          "type": "collect",
           "hud": {
             "key": "m.ch15_word_for_the_house_of_vidura.o.shawl",
-            "en": "Take a dark wool shawl from the washing court.", "hi": "धुलाई-आँगन से एक गहरी ऊनी शॉल लो।"
+            "en": "Take a dark wool shawl from the washing court.",
+            "hi": "धुलाई-आँगन से एक गहरी ऊनी शॉल लो।"
           },
-          "target": "item_cl_wool_shawl", "count": 1, "location": "loc_bathing_court"
+          "target": "item_cl_wool_shawl",
+          "count": 1,
+          "location": "loc_bathing_court"
         },
         {
-          "id": "corridor", "type": "reach_unseen",
+          "id": "corridor",
+          "type": "reach_unseen",
           "hud": {
             "key": "m.ch15_word_for_the_house_of_vidura.o.corridor",
             "en": "Get past the guards of the women's corridor without being seen.",
             "hi": "स्त्रियों के गलियारे के पहरेदारों के सामने आए बिना निकल जाओ।"
           },
-          "location": "loc_servants_stair", "radius_m": 5,
-          "params": { "seen_flag": "ch15.wv_seen", "watchers": "corridor_guards" }
+          "location": "loc_servants_stair",
+          "radius_m": 5,
+          "params": {
+            "seen_flag": "ch15.wv_seen",
+            "watchers": "corridor_guards"
+          }
         }
       ],
       "fail": [
         {
           "id": "seen",
-          "when": { "type": "flag", "flag": "ch15.wv_seen", "equals": true },
+          "when": {
+            "type": "flag",
+            "flag": "ch15.wv_seen",
+            "equals": true
+          },
           "reason": {
             "key": "m.ch15_word_for_the_house_of_vidura.f.seen",
             "en": "A guard saw a sairandhri leaving at night. Tomorrow the whole palace will ask why.",
@@ -207,20 +236,29 @@
       "checkpoint": true,
       "objectives": [
         {
-          "id": "gate", "type": "reach_unseen",
+          "id": "gate",
+          "type": "reach_unseen",
           "hud": {
             "key": "m.ch15_word_for_the_house_of_vidura.o.gate",
             "en": "Leave the palace by the servants' door at the change of the watch.",
             "hi": "पहरा बदलते समय सेवकों के द्वार से महल से निकलो।"
           },
-          "location": "loc_hastinapura_palace_gate", "radius_m": 8,
-          "params": { "seen_flag": "ch15.wv_seen", "wait_for": "watch_change" }
+          "location": "loc_hastinapura_palace_gate",
+          "radius_m": 8,
+          "params": {
+            "seen_flag": "ch15.wv_seen",
+            "wait_for": "watch_change"
+          }
         }
       ],
       "fail": [
         {
           "id": "seen",
-          "when": { "type": "flag", "flag": "ch15.wv_seen", "equals": true },
+          "when": {
+            "type": "flag",
+            "flag": "ch15.wv_seen",
+            "equals": true
+          },
           "reason": {
             "key": "m.ch15_word_for_the_house_of_vidura.f.seen",
             "en": "A guard saw a sairandhri leaving at night. Tomorrow the whole palace will ask why.",
@@ -374,12 +412,95 @@
           "conversation": "c_vidura_task"
         }
       ],
+      "next": "the_tail"
+    },
+    {
+      "id": "the_tail",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "obj_shakuni_spy",
+          "npc": "npc_x_shakuni_spy",
+          "model": "townsman",
+          "location": "loc_vidura_house"
+        },
+        {
+          "do": "start_timer",
+          "timer": "t_the_tail",
+          "seconds": 45
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_the_tail"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "the_tail_catch",
+          "type": "follow",
+          "hud": {
+            "key": "m.ch15_word_for_the_house_of_vidura.o.the_tail_catch",
+            "en": "Shakuni's man saw you. Catch him before he tells!",
+            "hi": "शकुनि के आदमी ने तुम्हें देखा। बताने से पहले पकड़ो!"
+          },
+          "target": "npc_x_shakuni_spy",
+          "params": {
+            "catch_m": 3,
+            "lost_flag": "ch15.the_tail_escaped"
+          },
+          "location": "loc_shakuni_house"
+        }
+      ],
+      "fail": [
+        {
+          "id": "the_tail_escaped",
+          "when": {
+            "type": "flag",
+            "flag": "ch15.the_tail_escaped",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch15_word_for_the_house_of_vidura.f.the_tail_escaped",
+            "en": "He reached Shakuni's house.",
+            "hi": "वह शकुनि के घर पहुँच गया।"
+          }
+        },
+        {
+          "id": "the_tail_escaped_late",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_the_tail"
+          },
+          "reason": {
+            "key": "m.ch15_word_for_the_house_of_vidura.f.the_tail_escaped_late",
+            "en": "He reached Shakuni's house.",
+            "hi": "वह शकुनि के घर पहुँच गया।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "t_the_tail"
+        }
+      ],
       "next": "return"
     },
     {
       "id": "return",
       "checkpoint": true,
-      "on_enter": [ { "do": "set_time", "hour": 3.5 }, { "do": "start_timer", "timer": "dawn_gold", "seconds": 210 } ],
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 3.5
+        },
+        {
+          "do": "start_timer",
+          "timer": "dawn_gold",
+          "seconds": 210
+        }
+      ],
       "objectives": [
         {
           "id": "back_in",
@@ -832,6 +953,21 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_the_tail",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        {
+          "speaker": "npc_vidura",
+          "text": {
+            "en": "That man is Shakuni's. Stop him, quietly.",
+            "hi": "वह शकुनि का आदमी है। चुपचाप रोको।"
+          },
+          "mood": "urgent"
+        }
+      ]
     }
   ],
   "medals": [
@@ -967,5 +1103,24 @@
       "kind": "design",
       "note": "Places: loc_kings_chamber = Dhritarashtra's chamber in the palace of Hastinapura; loc_bathing_court = the washing and bathing court of the palace; loc_palace_corridor_women = the corridor of the women's quarters; loc_servants_stair = the servants' stair down to the palace yard; loc_hastinapura_palace_gate = the palace gate; loc_market_lane = the market lane of Hastinapura; loc_vidura_house = Vidura's house in the city (all settlement hastinapura, already used by earlier chapters)."
     }
-  ]
+  ],
+  "fail_tips": {
+    "the_tail_escaped": {
+      "en": "Run now. He is slow on the steps.",
+      "hi": "अभी दौड़ो। सीढ़ियों पर वह धीमा है।"
+    },
+    "the_tail_escaped_late": {
+      "en": "Run now. He is slow on the steps.",
+      "hi": "अभी दौड़ो। सीढ़ियों पर वह धीमा है।"
+    },
+    "seen": {
+      "en": "Wait for the guard to turn.",
+      "hi": "पहरेदार के मुड़ने की प्रतीक्षा करो।"
+    },
+    "seen_back": {
+      "en": "Keep to the dark walls.",
+      "hi": "अँधेरी दीवारों के साथ चलो।"
+    }
+  },
+  "est_minutes": 12
 }

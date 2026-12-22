@@ -62,7 +62,9 @@
     ],
     "keep_loadout_after": true
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "orders",
   "stages": [
     {
@@ -232,6 +234,70 @@
           "params": {
             "conversation": "c_ashu"
           }
+        }
+      ],
+      "next": "loose_team"
+    },
+    {
+      "id": "loose_team",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "obj_loose_team",
+          "npc": "npc_x_relay_horses",
+          "model": "horse_pair_grey",
+          "location": "loc_west_road_relay"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "obj_loose_team",
+          "task": "flee"
+        },
+        {
+          "do": "start_timer",
+          "timer": "t_loose_team",
+          "seconds": 70
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_loose_team"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "loose_team_catch",
+          "type": "follow",
+          "hud": {
+            "key": "m.ch13_the_two_guests_at_dwaraka.o.loose_team_catch",
+            "en": "Our horses slipped their ropes at night. Catch them!",
+            "hi": "रात में हमारे घोड़े रस्सी छुड़ा भागे। उन्हें पकड़ो!"
+          },
+          "target": "npc_x_relay_horses",
+          "params": {
+            "catch_m": 5,
+            "chase": true
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "loose_team_escaped_late",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_loose_team"
+          },
+          "reason": {
+            "key": "m.ch13_the_two_guests_at_dwaraka.f.loose_team_escaped_late",
+            "en": "The horses were lost in the dark.",
+            "hi": "घोड़े अँधेरे में खो गए।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "t_loose_team"
         }
       ],
       "next": "race"
@@ -781,7 +847,10 @@
               "flag": "npc.shakuni.owns_bhanu",
               "value": true
             },
-            { "do": "unlock_mission", "mission": "side_act_prayaschitta" },
+            {
+              "do": "unlock_mission",
+              "mission": "side_act_prayaschitta"
+            },
             {
               "do": "show_hint",
               "text": {
@@ -1193,6 +1262,21 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_loose_team",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        {
+          "speaker": "npc_duryodhana",
+          "text": {
+            "en": "Without horses there is no race, suta!",
+            "hi": "घोड़ों के बिना कोई दौड़ नहीं, सूत!"
+          },
+          "mood": "angry"
+        }
+      ]
     }
   ],
   "medals": [
@@ -1343,5 +1427,16 @@
       "kind": "design",
       "note": "Krishna is shown asleep, then speaking calmly; the camera stays at the door with Bhanu. No one in the scene is mocked; Kritavarma rebukes the prince's slur."
     }
-  ]
+  ],
+  "fail_tips": {
+    "loose_team_escaped_late": {
+      "en": "Run ahead and turn them.",
+      "hi": "आगे दौड़ो और मोड़ो।"
+    },
+    "lost_race": {
+      "en": "Take the inside of the bends.",
+      "hi": "मोड़ों पर अंदर की ओर चलो।"
+    }
+  },
+  "est_minutes": 12
 }
