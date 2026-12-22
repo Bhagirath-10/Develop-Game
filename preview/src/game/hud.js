@@ -71,7 +71,7 @@ export class Hud {
     this.objBox.classList.toggle('on', !!text);
     if (text) { this.objBox.classList.remove('new'); void this.objBox.offsetWidth; this.objBox.classList.add('new'); }
   }
-  objectiveDistance(m) { const d = this.objBox.querySelector('.d'); if (d) d.textContent = m == null ? '' : ` · ${Math.round(m)} ${this.t('m')}`; }
+  objectiveDistance(m) { const d = this.objBox.querySelector('.d'); if (d) d.textContent = m == null ? '' : ` · ${Math.round(m)}\u00a0${this.t('m')}`; }
   showSubtitle(speaker, text, secs, info) {
     this.render.sub = speaker === null && text == null ? null : { speaker, text, info };
     if (!this.render.sub) { this.subBox.classList.remove('on'); this.subBox.innerHTML = ''; return; }
@@ -247,7 +247,7 @@ export class Hud {
     this.nextBox.innerHTML = text ? `<i>${esc(letter || '!')}</i><span class="t">${esc(text)}</span><span class="d"></span>` : '';
     this.nextBox.classList.toggle('on', !!text);
   }
-  nextDistance(m) { const d = this.nextBox.querySelector('.d'); if (d) { const t = m == null ? '' : m >= 1000 ? ` · ${(m / 1000).toFixed(1)} km` : ` · ${Math.round(m)} ${this.t('m')}`; if (d.textContent !== t) d.textContent = t; } }
+  nextDistance(m) { const d = this.nextBox.querySelector('.d'); if (d) { const t = m == null ? '' : m >= 1000 ? ` · ${(m / 1000).toFixed(1)}\u00a0km` : ` · ${Math.round(m)}\u00a0${this.t('m')}`; if (d.textContent !== t) d.textContent = t; } }
   // a new story mission on the map: a short card with its first lines
   teaser(info) {
     clearTimeout(this._teaserT);
