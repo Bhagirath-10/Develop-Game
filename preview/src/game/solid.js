@@ -194,17 +194,19 @@ export class Solid {
         }
       }
     }
-    // 3. pressed into a wall or a trunk: eased out (the hero every frame, two others in turn)
-    if (!hero.seated && !hero.air && !cine && !hero.robot) this.unpress(hero, dt);
-    for (let k = 0; k < 2 && list.length > 1; k++) { this.turn = (this.turn + 1) % list.length; const B = list[this.turn]; if (B !== hero && B.state === 'stand' && !B.hiddenBody && !B.seated && this.weight(B, g)) this.unpress(B, dt); }
+    // 3. pressed into a wall or a trunk: eased out.  The hero every frame at one of the three heights in turn (all
+    // three when he touches something), one other body in turn: eight short rays each
+    this.tick = (this.tick || 0) + 1;
+    if (!hero.seated && !hero.air && !cine && !hero.robot) { if (this.unpress(hero, dt, WALL_H.slice(this.tick % 3, this.tick % 3 + 1))) this.unpress(hero, dt, WALL_H); }
+    if (list.length > 1) { this.turn = (this.turn + 1) % list.length; const B = list[this.turn]; if (B !== hero && B.state === 'stand' && !B.hiddenBody && !B.seated && this.weight(B, g)) this.unpress(B, dt, WALL_H.slice(1 + (this.tick % 2), 2 + (this.tick % 2))); }
     for (let i = 0; i < list.length; i++) { const B = list[i], was = this.last.get(B.ref); if (was) { was.x = B.pos.x; was.z = B.pos.z; } }
     this.ms += performance.now() - t0; this.steps++;
   }
-  unpress(B, dt) {
-    const press = this.wallPress(B.pos, _c, B.kind === 'hero' ? WALL_H : WALL_H.slice(1, 2));
+  unpress(B, dt, heights) {
+    const press = this.wallPress(B.pos, _c, heights); let moved = false;
     if (press > 0.01) {
       const k = Math.min(press, Math.max(EASE * dt, press * 8 * dt)) / press; const x = B.pos.x + _c.x * k, z = B.pos.z + _c.z * k;
-      _o.set(x, B.pos.y, z); if (!this.inSolid(_o)) { this.put(B, x, z); this.counts.wall++; }
+      _o.set(x, B.pos.y, z); if (!this.inSolid(_o)) { this.put(B, x, z); this.counts.wall++; moved = true; }
     }
     // a trunk
     const w = this.c.world, km = w.toWorldKm(B.pos), e = w.tileAt(km.x, km.y); if (!e) return;
@@ -213,8 +215,9 @@ export class Solid {
       const dx = lx - t.pos[0], dy = ly - t.pos[1]; if (Math.abs(dx) > 1.2 || Math.abs(dy) > 1.2) continue;
       const need = 0.225 * (t.size || 1) + R_PERSON + GAP, d = Math.hypot(dx, dy); if (d >= need) continue;
       const k = Math.min(need - d, Math.max(EASE * dt, (need - d) * 8 * dt)); const ux = d > 1e-3 ? dx / d : 1, uy = d > 1e-3 ? dy / d : 0;
-      this.ease(B, ux * k, -uy * k); return;
+      this.ease(B, ux * k, -uy * k); return true;
     }
+    return moved;
   }
 
   // ---------------------------------------------------------------- a fallen body

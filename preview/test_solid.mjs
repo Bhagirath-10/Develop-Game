@@ -112,6 +112,7 @@ async function partDetector() {
   const P = await openPage('detector', DESK, '?q=low', false);          // the separation off: what is planted stays
   const { E, roam, frames } = P;
   step('detector'); await roam(); await frames(20);
+  await E(() => window.S.h.mount.whistle()); await page_wait(P, () => !!window.S.h.mount.horse, 60000);          // his horse, for the planted man in it
   const r = await E(() => {
     const S = window.S, { pr, c, V } = S; const out = {};
     const hero0 = c.state.pos.clone(); const W = S.walkers(); const w = W[0], w2 = W[1]; if (!w || !w2) return { error: 'no walkers' };
@@ -143,7 +144,7 @@ async function partDetector() {
     S.hero(head.clone().lerp(fl, 0.5).add(V(0, 0, 1.5))); out.heroByFallen = S.faults(id).filter((f) => f.type === 'person/fallen').length;
     w.down = false; w.obj.rotation.z = 0;
     // a wall: 12 cm in it, inside it, a step off it; a fallen man through it
-    const wall = pr.findWall(hero0, 80); out.wall = !!wall;
+    const wall = pr.findWall(hero0, 300); out.wall = !!wall;
     if (wall) {
       S.hero(wall.point.clone().addScaledVector(wall.normal, 4));
       S.putWalker(w, wall.point.clone().addScaledVector(wall.normal, 0.24 - 0.12)); out.inWall12 = S.cm(S.faults(id), 'person/wall');
@@ -166,7 +167,7 @@ async function partDetector() {
     const tree = pr.findTree(hero0); out.tree = !!tree;
     if (tree) { S.hero(tree.point.clone().add(V(5, 0, 0))); S.putWalker(w, tree.point.clone().add(V(tree.r + 0.24 - 0.10, 0, 0))); out.inTree = S.cm(S.faults(id), 'person/tree'); S.putWalker(w, tree.point.clone().add(V(tree.r + 0.24 + 0.15, 0, 0))); out.offTree = S.faults(id).filter((f) => f.type === 'person/tree').length; }
     // the horse: a man in its body; the hero in the saddle is exempt (riding)
-    const m = S.h.mount; m.whistle();
+    const m = S.h.mount;
     if (m.horse) {
       m.horse.pos.copy(open).add(V(0, 0, 6)); S.ground(m.horse.pos); m.horse.yaw = 0; m.horse.state = 'waiting'; S.hero(open);
       S.putWalker(w, m.horse.pos.clone().add(V(0.2, 0, 0.3))); const f = pr.now(); out.inHorse = S.cm(f.faults.filter((x) => x.a === id || x.b === id), 'person/mount');
@@ -204,7 +205,7 @@ async function partGrooms() {
   const { E, roam, frames, shot, run, probe } = P;
   step('grooms'); await roam(); await frames(10);
   const ok = await E(() => {
-    const S = window.S, { pr, c, V } = S; const wall = pr.findWall(c.state.pos, 80); if (!wall) return false;
+    const S = window.S, { pr, c, V } = S; const wall = pr.findWall(c.state.pos, 300); if (!wall) return false;
     const n = wall.normal, side = V(-n.z, 0, n.x); S.wall = wall;
     // the hero 0.6 m before the wall looking along it; one groom on his very spot, the other 0.9 m on, 0.4 m from the wall
     const at = wall.point.clone().addScaledVector(n, 0.6);
@@ -227,7 +228,10 @@ async function partGrooms() {
     const d = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
     return { prompt: g.hud.lastPrompt || null, tags, down: !!S.g2.down, heroToG1: +d(g.sceneOf(S.g1.pos), S.c.state.pos).toFixed(2), now: S.pr.now().faults };
   });
-  await shot('grooms', 'the two grooms by the wall: one fights, one lies there');
+  // seen from the open side, the wall behind them (as in the owner's picture), and from along the wall
+  await E(() => { const S = window.S, n = S.wall.normal; S.g.sys.heroHp = 100; S.c.state.camYaw = Math.atan2(-n.x, -n.z); S.c.state.camPitch = -0.35; });
+  await frames(12); await shot('grooms', 'the two grooms by the wall: one fights, one lies there');
+  await E(() => { const S = window.S, n = S.wall.normal; S.c.state.camYaw = Math.atan2(n.z, -n.x); }); await frames(12); await shot('grooms_along', 'the same, seen along the wall');
   const r = await probe.stop(); keep('grooms', r);
   console.log('  grooms', JSON.stringify(brief(r)), JSON.stringify(st));
   check('grooms: after 4 s no body is in a body, a wall or the ground', st.now.length === 0, st.now);
@@ -258,7 +262,7 @@ async function partTown() {
   }
   await shot('town_crowd', 'walking through the people of the first town');
   // along a wall at a shallow angle (the shoulder was in it)
-  await E(() => { const S = window.S, { pr, c, V } = S; const wall = pr.findWall(c.state.pos, 80); if (!wall) return; const n = wall.normal, side = V(-n.z, 0, n.x); S.hero(wall.point.clone().addScaledVector(n, 1.0).addScaledVector(side, -2)); const d = side.clone().addScaledVector(n, -0.35); c.state.yaw = c.state.camYaw = Math.atan2(d.x, d.z); });
+  await E(() => { const S = window.S, { pr, c, V } = S; const wall = pr.findWall(c.state.pos, 300); if (!wall) return; const n = wall.normal, side = V(-n.z, 0, n.x); S.hero(wall.point.clone().addScaledVector(n, 1.0).addScaledVector(side, -2)); const d = side.clone().addScaledVector(n, -0.35); c.state.yaw = c.state.camYaw = Math.atan2(d.x, d.z); });
   await walkAt(4);
   await shot('town_wall', 'walking along a wall');
   const r = await probe.stop(); keep('town', r); console.log('  town', JSON.stringify(brief(r)));
@@ -274,7 +278,7 @@ async function partBrawl() {
     const { E, roam, frames, shot, run, probe } = P;
     step(name); await roam(); await frames(10);
     const ok = await E((lane) => {
-      const S = window.S, { pr, c, V } = S; const wall = pr.findWall(c.state.pos, lane ? 200 : 80, lane); if (!wall) return null;
+      const S = window.S, { pr, c, V } = S; const wall = pr.findWall(c.state.pos, 300, lane); if (!wall) return null;
       const n = wall.normal, side = V(-n.z, 0, n.x); const at = wall.point.clone().addScaledVector(n, lane ? wall.lane / 2 : 0.8);
       for (const w of S.walkers()) if (w.obj.getWorldPosition(V()).distanceTo(at) < 14) S.putWalker(w, at.clone().addScaledVector(n, 16).addScaledVector(side, Math.random() * 8));
       S.hero(at, lane ? Math.atan2(side.x, side.z) : Math.atan2(n.x, n.z));
@@ -312,7 +316,7 @@ async function partMount() {
   const P = await openPage('mount');
   const { E, roam, frames, shot, run, probe } = P;
   step('mount'); await roam(); await frames(10);
-  await E(() => { const S = window.S, { pr, c, V } = S; const wall = S.wall = pr.findWall(c.state.pos, 80); const n = wall.normal, side = V(-n.z, 0, n.x); S.hero(wall.point.clone().addScaledVector(n, 1.0), Math.atan2(side.x, side.z)); });
+  await E(() => { const S = window.S, { pr, c, V } = S; const wall = S.wall = pr.findWall(c.state.pos, 300); const n = wall.normal, side = V(-n.z, 0, n.x); S.hero(wall.point.clone().addScaledVector(n, 1.0), Math.atan2(side.x, side.z)); });
   await probe.start();
   const log = [];
   for (const what of ['horse', 'chariot']) {
@@ -343,7 +347,7 @@ async function partHero() {
   const { E, roam, frames } = P;
   step('hero'); await roam(); await frames(10);
   const r = await E(() => {
-    const S = window.S, { pr, c, V } = S; const mv = S.h.moves; const out = {}; const hero0 = c.state.pos.clone(); const fix = S.fix(); S.fix(false);     // the steps alone: nothing eases him out
+    const S = window.S, { pr, c, V } = S; const mv = S.h.moves; const out = {}; const hero0 = c.state.pos.clone(); const fix = S.fix();     // (the steps alone, one after the other within this call: no frame passes, nothing eases him out)
     const w = S.walkers()[0]; const tree = pr.findTree(hero0);
     // an open spot
     let open = null; for (let r = 6; r < 80 && !open; r += 4) for (let a = 0; a < 6.28 && !open; a += 0.5) { const p = S.ground(V(hero0.x + Math.cos(a) * r, hero0.y, hero0.z + Math.sin(a) * r)); if (c.world.heightAt(p, false) === null) continue; S.hero(p); S.putWalker(w, p.clone().add(V(8, 0, 0))); pr.now(); if (!pr.bodies.some((b) => b.id !== 'hero' && b.pos.distanceTo(p) < 5) && !pr.findWall(p, 4)) open = p; }
@@ -402,7 +406,7 @@ async function partPlace() {
   const res = {};
   for (const what of cases) {
     const id = await E((what) => {
-      const S = window.S, { pr, c, V } = S; const hp = c.state.pos; const wall = S.wall || (S.wall = pr.findWall(hp, 80)); const tree = S.tree || (S.tree = pr.findTree(hp));
+      const S = window.S, { pr, c, V } = S; const hp = c.state.pos; const wall = S.wall || (S.wall = pr.findWall(hp, 300)); const tree = S.tree || (S.tree = pr.findTree(hp));
       const mk = (p) => S.spawn('npc_o_bahu', 'world', p, null);
       if (what === 'on the hero') { S.t = mk(hp.clone()); }
       else if (what === 'in a wall') { S.hero(wall.point.clone().addScaledVector(wall.normal, 5)); S.t = mk(wall.point.clone().addScaledVector(wall.normal, -0.3)); }

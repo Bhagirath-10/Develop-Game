@@ -208,24 +208,29 @@ export class SolidProbe {
   // ---------------------------------------------------------------- places for the tests
   // a real wall near p: a face standing upright at knee, chest and head height with open ground before it.
   // { point (on the wall, at the ground's height), normal (level, out of the wall), lane (m to a wall facing it, or null) }
-  findWall(p, far = 60, lane = false) {
+  findWall(p, far = 60, lane = false, why = null) {
     const cols = this.colliders(p, far); if (!cols.length) return null; const w = this.c.world; let best = null;
+    const no = (k) => { if (why) why[k] = (why[k] || 0) + 1; };
+    const hitOf = (o, d, f) => { this.ray.set(o, d); this.ray.far = f; let hit = null; for (const m of cols) { const x = this.ray.intersectObject(m, false)[0]; if (x && (!hit || x.distance < hit.distance)) hit = x; } return hit; };
     for (let r = 0; r <= far; r += 4) for (let a = 0; a < Math.PI * 2; a += r ? 4 / r : 7) {
       const o = V(p.x + Math.cos(a) * r, 0, p.z + Math.sin(a) * r); const gy = w.heightAt(o, false); if (gy === null) continue;
       const top = w.heightAt(o, true); if (top === null || top - gy > 0.25) continue; o.y = gy + 1.15;
       for (const d of DIRS) {
-        const h = this.cast(cols, o, d, 8); if (!h || h.back || h.t < 1.2) continue;
-        this.ray.set(o, d); this.ray.far = 8; let hit = null; for (const m of cols) { const x = this.ray.intersectObject(m, false)[0]; if (x && (!hit || x.distance < hit.distance)) hit = x; }
-        const n = hit.face.normal.clone().transformDirection(hit.object.matrixWorld); if (Math.abs(n.y) > 0.2) continue; n.y = 0; n.normalize(); if (n.dot(d) > -0.9) continue;
-        const pt = hit.point.clone(); const g2 = w.heightAt(pt.clone().addScaledVector(n, 0.6), false); if (g2 === null || Math.abs(g2 - gy) > 0.15) continue;
-        // upright from knee to head, and 1.5 m wide
+        const h0 = hitOf(o, d, 8); if (!h0) continue;
+        let n = h0.face.normal.clone().transformDirection(h0.object.matrixWorld); if (n.dot(d) > 0) { no('back'); continue; }
+        if (Math.abs(n.y) > 0.2) { no('leaning'); continue; } n.y = 0; n.normalize();
+        // square on to it, from 1.5 m before the place the first ray met it
+        const from = h0.point.clone().addScaledVector(n, 1.5); const g1 = w.heightAt(from, false); if (g1 === null || Math.abs(g1 - gy) > 0.2) { no('ground'); continue; }
+        from.y = g1 + 1.15; const back = n.clone().negate(); const hit = hitOf(from, back, 2); if (!hit || Math.abs(hit.distance - 1.5) > 0.1) { no('not flat'); continue; }
+        const pt = hit.point.clone();
+        // upright from knee to head, a metre wide, with open ground before it
         let ok = true; const side = V(-n.z, 0, n.x);
-        for (const hh of [0.75, 1.55]) for (const k of [-0.75, 0, 0.75]) { const q = pt.clone().addScaledVector(n, 0.8).addScaledVector(side, k); q.y = gy + hh; const x = this.cast(cols, q, n.clone().negate(), 1.2); if (!x || x.back || Math.abs(x.t - 0.8) > 0.12) ok = false; }
-        if (!ok) continue;
-        // open ground before it (3 m), or for a lane: a wall facing it 1.8 to 3.2 m away
-        const q = pt.clone().addScaledVector(n, 0.05); q.y = gy + 1.15; const opp = this.cast(cols, q, n, 6);
-        if (lane ? !(opp && !opp.back && opp.t > 1.8 && opp.t < 3.2) : !!(opp && opp.t < 4)) continue;
-        const sc = r + h.t; if (!best || sc < best.sc) best = { sc, point: V(pt.x, gy, pt.z), normal: n, lane: opp ? +opp.t.toFixed(2) : null };
+        for (const hh of [0.75, 1.55]) for (const k of [-0.5, 0, 0.5]) { const q = pt.clone().addScaledVector(n, 0.8).addScaledVector(side, k); q.y = g1 + hh; const x = this.cast(cols, q, back, 1.2); if (!x || x.back || Math.abs(x.t - 0.8) > 0.15) ok = false; }
+        if (!ok) { no('not upright'); continue; }
+        const q = pt.clone().addScaledVector(n, 0.05); q.y = g1 + 1.15; const opp = this.cast(cols, q, n, 6);
+        if (lane ? !(opp && !opp.back && opp.t > 1.8 && opp.t < 3.2) : !!(opp && opp.t < 4)) { no('room'); continue; }
+        const tp = w.heightAt(pt.clone().addScaledVector(n, 1.0), true); if (tp === null || tp - g1 > 0.25) { no('roofed'); continue; }
+        const sc = r + h0.distance; if (!best || sc < best.sc) best = { sc, point: V(pt.x, g1, pt.z), normal: n, lane: opp ? +opp.t.toFixed(2) : null };
       }
       if (best && r > best.sc + 8) return best;
     }
