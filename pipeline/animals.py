@@ -1,4 +1,5 @@
-"""Village and town animals: zebu cow, bullock and calf, goat, village dog, hen and horse, made here from nothing (no
+"""Village and town animals: zebu cow, bullock and calf, goat, village dog, hen and horse; and the wild, working and war
+animals: elephants, chital, golden jackal, donkey, Indian vulture and house crow.  Made here from nothing (no
 downloads, no scans), skinned to a small skeleton and animated by procedural clips.  Run with Blender as a module:
 
     /home/user/bl/venv/bin/python pipeline/animals.py              all animals
@@ -23,6 +24,17 @@ the ground in a walk at that speed):
             muzzle crops the ground ahead of the hooves, tugs, a slow sweep, chewing
     sniff   loop 5 s (dog): nose along the ground, side to side
     peck    loop 3 s (hen): three quick pecks, look up
+The wild, working and war animals (their feet stay within a few millimetres of their place at the clip's speed: 'slip_mm'):
+    walk, trot          as above; an elephant's 'trot' is its fast walk (it never trots), 'charge' the fastest, ears spread
+    run                 gallop (chital, jackal)
+    graze, sniff        an elephant's 'graze' takes grass with the trunk and puts it in the mouth
+    trumpet, howl       played once (elephant, jackal), from the idle pose back to it
+    walk, hop, peck     vulture, crow
+    takeoff             played once: crouch, spring at about a quarter of the clip, three beats; it ends where 'fly' begins
+    fly, glide          loops; the body stays over the origin at standing height, the game lifts and moves it
+Seats of the elephants (bones, upright, +Z forward in the file): seat_mahout on the neck, seat_rider and seat_rider2 on the
+back (on top of the pad where there is one).  The birds have their wings twice, folded (bones fold.L / fold.R) and open
+(wing1-3), and every clip shows one pair by the bones' scale; the file's rest pose has them folded.
 
 How an animal is made (from real proportions: Hariana / Kankrej zebu, a slim long-eared Indian goat, the Indian pariah
 dog, the red junglefowl hen, a Marwari / Kathiawari horse):
@@ -1307,7 +1319,7 @@ def elephant_bones(D):
     out.append(('jaw', B(0, 1.30 * k, 1.92 * k), B(0, 1.62 * k, 1.51 * k), 'head', True))
     up = 0.25 * k
     lift = {None: 0.0, 'work': 0.10, 'war': 0.15}[D.get('gear')] * k                 # sockets point up: what hangs on one stands upright and looks ahead
-    for nm, f, z, pr in (('seat_mahout', 1.00, 2.60 + (0.03 if D.get('gear') == 'war' else 0.0), 'neck1'), ('seat_rider', 0.30, 2.82, 'spine'), ('seat_rider2', -0.32, 2.78, 'spine')):
+    for nm, f, z, pr in (('seat_mahout', 1.00, 2.685, 'neck1'), ('seat_rider', 0.30, 2.82, 'spine'), ('seat_rider2', -0.32, 2.78, 'spine')):
         z = z * k + (lift if pr == 'spine' else 0.0); out.append((nm, B(0, f * k, z), B(0, f * k, z + up), pr, True))
     return out
 
