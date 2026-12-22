@@ -149,11 +149,13 @@ const LINE = async (list) => {
   if (P.ui && P.ui.skipToPlay) P.ui.skipToPlay();
   for (const n of [...g.npcs.values()]) if (/^line_/.test(n.id)) g.despawnNpc(n.id);
   const yaw = g.state.yaw, f = new V(Math.sin(yaw), 0, Math.cos(yaw)), r = new V(Math.cos(yaw), 0, -Math.sin(yaw)), ids = []; const t = performance.now();
-  const wide = Math.ceil(list.length / (list.length > 14 ? 4 : 2));
+  // one row right before the camera, the hero out of the picture (close: to look at each one), or a crowd in rows
+  const close = !!(list[0] && list[0].close); if (h && P.hero._h.game.c.hero) P.hero._h.game.c.hero.obj.visible = !close; document.body.classList.toggle('cast-close', close);
+  const wide = close ? list.length : Math.ceil(list.length / (list.length > 14 ? 4 : 2));
   list.forEach((q, i) => {
     const id = 'line_' + (window.__lineN = (window.__lineN || 0) + 1);
     const row = Math.floor(i / wide), x = (i % wide) - (wide - 1) / 2;
-    const at = g.heroF0().addScaledVector(f, 3.4 + row * 1.9).addScaledVector(r, -(x + (row % 2) * 0.5) * 0.95);
+    const at = g.heroF0().addScaledVector(f, close ? -0.4 : 3.4 + row * 1.9).addScaledVector(r, -(x + (row % 2) * 0.5) * (close ? 0.85 : 0.95));
     if (q.char) { const o = g.sys.specFor; g.sys.specFor = () => ({ char: q.char }); try { g.spawnNpc({ npcId: 'npc_' + q.char, model: 'world', entityId: id }); } finally { g.sys.specFor = o; } } else g.spawnNpc({ ...q, entityId: id });
     const n = g.npcs.get(id); g.placeNpc(n, g.onGround(at)); n.yaw = yaw + Math.PI; n.obj.rotation.y = n.yaw; ids.push(id);
   });
@@ -170,13 +172,14 @@ if (PARTS.includes('page')) {
   check('the people at the start are townsfolk, no person of the epic', walkers.length >= 5 && walkers.every((id) => ord.has(id)), walkers);
   const [k, of] = (process.env.CAST_PAGE || '1/1').split('/').map(Number);
   const all = manifest.characters.map((c) => c.id).filter((id) => id !== manifest.hero).filter((_, i) => i % of === k - 1); const rows = [];
-  for (let i = 0; i < all.length; i += 10) {
-    const ids = all.slice(i, i + 10); const r = await E(LINE, ids.map((char) => ({ char }))); rows.push(...r);
-    await shot(`people_${k}_${String(i / 10 + 1).padStart(2, '0')}.png`, ids.join(', ')); step(ids.join(', '));
+  await P.page.addStyleTag({ content: 'body.cast-close #labels, body.cast-close #game-ui, body.cast-close #ui { visibility: hidden !important; }' });
+  for (let i = 0; i < all.length; i += 6) {
+    const ids = all.slice(i, i + 6); const r = await E(LINE, ids.map((char) => ({ char, close: true }))); rows.push(...r);
+    await shot(`people_${k}_${String(i / 6 + 1).padStart(2, '0')}.png`, ids.join(', ')); step(ids.join(', '));
   }
   const tall = (id) => ((named.get(id) || ord.get(id) || {}).height_cm || 170) / 100;
   const broken = rows.filter((x) => !x.rig || !x.clips || x.char !== x.want || x.standIn || Math.abs(x.height - tall(x.want)) > 0.32);
-  check(`every character stands in the page with his body, his clips and his height (${rows.length})`, rows.length === all.length && !broken.length, broken.map((x) => [x.want, x.char, x.height, tall(x.want)]));
+  check(`every character stands in the page with his body, his clips and his height (${rows.length})`, rows.length === all.length && !broken.length, broken.map((x) => [x.want, x.char, x.height, tall(x.want), x.clips ? "" : "no clips"]));
   if (k === 1) {
     // a market crowd, a guard of eight
     const crowd = [...Array(24).keys()].map((i) => ({ npcId: ['npc_a_townsman', 'npc_a_townswoman', 'npc_a_farmer', 'npc_s_padati', 'npc_a_elder', 'npc_a_child'][i % 6], model: ['townsman', 'townswoman', 'farmer', 'soldier', 'townsman_old', 'child_town'][i % 6], localId: 'c' + i }));
