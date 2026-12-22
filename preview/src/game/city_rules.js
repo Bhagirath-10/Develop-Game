@@ -17,6 +17,8 @@ export const hyp = (a, b) => Math.sqrt(a * a + b * b);
 export const isNight = (hour) => hour >= 19.5 || hour < 5.2;
 // how alive a settlement of this kind is (0: no city people)
 export const SETTLED = { capital: 1, city: 1, town: 0.9, fort: 0.5, hill_fort: 0.5, village: 0.5, ghat_village: 0.5, hamlet: 0.3 };
+// how many of them wear the whole body on a phone (the others the far one: one draw)
+export const whole = (phone, step = 0) => (phone ? [3, 3, 2][step] ?? 3 : 99);
 // how a settlement of the land lives (src/land): the walled ones as towns, the small ones as farm villages and herders'
 // camps; hermitages, war camps and contest grounds have no passers-by (their people are the story's)
 export const SORT = { village: 'village', ghat_village: 'village', forest_village: 'village', hamlet: 'village', camp: 'camp', herders_camp: 'herd' };
