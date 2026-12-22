@@ -126,7 +126,7 @@
     {
       "id": "the_axle",
       "checkpoint": true,
-      "on_enter": [{ "do": "start_timer", "timer": "axle", "seconds": 80 }, { "do": "play_dialogue", "conversation": "c_axle" }],
+      "on_enter": [{ "do": "start_timer", "timer": "axle", "seconds": 80 }, { "do": "play_dialogue", "conversation": "c_axle" }, { "do": "start_timer", "timer": "axle_fast", "seconds": 40 }],
       "objectives": [
         {
           "id": "fix_axle",
@@ -500,6 +500,15 @@
       "id": "the_short_way",
       "text": { "key": "m.ch12_the_spies_return.medal.the_short_way", "en": "Send the cowherd boy home on the relay horse.", "hi": "ग्वाले लड़के को पड़ाव के घोड़े पर घर भेजो।" },
       "check": { "type": "flag", "flag": "ch12.sr_boy_home", "equals": true }
+    },
+    {
+      "id": "quick_pin",
+      "text": {
+        "key": "m.ch12_the_spies_return.medal.quick_pin",
+        "en": "Fix the axle pin in under forty breaths.",
+        "hi": "चालीस साँसों में धुरे की कील ठीक करो।"
+      },
+      "check": { "type": "not", "of": [{ "type": "timer_expired", "timer": "axle_fast" }] }
     }
   ],
 

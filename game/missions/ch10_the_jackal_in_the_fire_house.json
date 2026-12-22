@@ -82,7 +82,7 @@
     {
       "id": "save_the_fire",
       "checkpoint": true,
-      "on_enter": [{ "do": "start_timer", "timer": "fire", "seconds": 90 }, { "do": "play_dialogue", "conversation": "c_fire" }],
+      "on_enter": [{ "do": "start_timer", "timer": "fire", "seconds": 90 }, { "do": "play_dialogue", "conversation": "c_fire" }, { "do": "start_timer", "timer": "fire_fast", "seconds": 45 }],
       "objectives": [
         {
           "id": "bring_kusha",
@@ -562,6 +562,15 @@
         "hi": "रानी को बिना एक भी ठोकर के सभा तक ले चलो।"
       },
       "check": {"type": "not", "of": [{"type": "counter_at_least", "counter": "stumbles", "value": 1}]}
+    },
+    {
+      "id": "quick_kusha",
+      "text": {
+        "key": "m.ch10_the_jackal_in_the_fire_house.medal.quick_kusha",
+        "en": "Feed the fire in under forty-five breaths.",
+        "hi": "पैंतालीस साँसों में अग्नि को कुशा दो।"
+      },
+      "check": { "type": "not", "of": [{ "type": "timer_expired", "timer": "fire_fast" }] }
     }
   ],
   "rewards": {"nishka": 6, "xp": 340, "dharma": 4, "skill_xp": {"gudha": 35, "bala": 15, "vak": 15}, "standing": {"kuru": 1, "pandava": 1}},
