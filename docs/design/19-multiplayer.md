@@ -176,7 +176,7 @@ are from memory and not checked with the providers: look at their page before bu
 
 ## 5. Tests
 
-- `cd server/sabha && node --test` (84 tests, about 20 s): names, codes and the maths; every rule of the fair fight;
+- `cd server/sabha && node --test` (82 tests, about 20 s): names, codes and the maths; every rule of the fair fight;
   every mode from start to finish; the three kinds of work played by practice players (`test/bot.mjs`) alone, with 3 and
   with 8; cheats (speed, false blows, money, heights, pay for nothing); the server over real sockets (wrong code, old
   page, rude name, full room, floods, too many lines, a foreign page).
