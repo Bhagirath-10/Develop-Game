@@ -400,7 +400,7 @@ async function desktop() {
     // night: the next mission is offered at any hour; starting it moves the clock into its hours
     if (!events.night && st.chapter >= 2) { await E(() => window.__preview.game.campaign().setHour(23)); await P.tick(1); events.night = (await P.st()).next === st.next; check('desktop: at night the next story mission is still offered', events.night); }
     const started = await startNext(P, st, label);
-    if (!started) { check(`desktop: walking into ${st.next}'s circle offers it and E starts it`, false, await P.st()); break; }
+    if (!started) { stalled++; check(`desktop: walking into ${st.next}'s circle offers it and E starts it`, false, { st: await P.st(), dist: await E((id) => { const g = window.__preview.game._game; const def = g.campaign.defs.get(id); return def ? { d: g.triggers.ctxFor(def).playerDistanceTo(g.triggers.place(def)), r: g.campaign.startRadius(def) } : null; }, st.next) }); break; }
     // a fail and Retry (the first mission with a stage fail), then on
     if (!events.failRetry) {
       const f = await E(() => window.__preview.game.card.failNow());
