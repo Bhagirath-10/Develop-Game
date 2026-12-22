@@ -38,13 +38,15 @@ for (const s of spec.settlements) for (const chapter of s.kind === 'war_camp' ? 
     // the way in for him who comes from outside: how far the straight line to the place meets a wall
     const S = s.walled ? s.wallS * 1000 : 0, inTown = S && Math.max(Math.abs(x), Math.abs(y)) < S;
     const gate = /gate/.test(id) && !/palace|yard|stable/.test(id) && S && Math.max(Math.abs(x), Math.abs(y)) < S + 100 ? Math.min(...[[0, S], [0, -S], [S, 0], [-S, 0]].map(([a, b]) => Math.hypot(a - x, b - y))) : 0;
-    const why = hit ? `stands in a ${item ? item.k : 'solid thing'}` : !reached ? 'no way leads there' : gate > 120 ? `is a gate, but the next opening is ${Math.round(gate)} m off` : null;
+    // a well, an altar or a camp's logs within 3 m of a place: a person set there stands in it (towns.js sets them aside)
+    const mid = L.items.find((t) => /^(well|altar|logs)$/.test(t.k) && Math.hypot(t.x - x, t.y - y) < 3);
+    const why = mid ? `has a ${mid.k} ${Math.hypot(mid.x - x, mid.y - y).toFixed(1)} m off` : hit ? `stands in a ${item ? item.k : 'solid thing'}` : !reached ? 'no way leads there' : gate > 120 ? `is a gate, but the next opening is ${Math.round(gate)} m off` : null;
     const u = used.get(id) || []; if (why) bad.push({ id, town: s.id, chapter, why, at: [Math.round(x), Math.round(y)], wall: S || null, missions: u });
     if (process.env.PLACES_ALL) console.log(`${why ? 'FAIL' : 'ok  '} ${id} ${s.id} ${Math.round(x)},${Math.round(y)} ${inTown ? 'inside' : 'outside'} ${why || ''}`);
   }
 }
 // a place on the land in deep water (a ford, a ferry, a boat or a landing may be)
 for (const [x, y, kind, id] of spec.spots) { if (!id || built(x, y)) continue; const h = land.height(x, y); if (h < 0.65 - 1.1) { const t = spec.settlements.reduce((a, b) => (Math.hypot(b.x - x, b.y - y) < Math.hypot(a.x - x, a.y - y) ? b : a)); bad.push({ id, town: t.id, chapter: 1, why: `lies in water ${(0.65 - h).toFixed(1)} m deep (${kind})`, at: [Math.round((x - t.x) * 1000), Math.round((y - t.y) * 1000)], wall: null, missions: used.get(id) || [] }); } }
-for (const b of bad) { const use = b.missions.length && !/^stands in a (well|altar)/.test(b.why);          // (the middle of a village is its well: told, no fault of the mission)
+for (const b of bad) { const use = b.missions.length || /^has a /.test(b.why);
   if (use) failed++; console.log(`${use ? 'FAIL' : 'note'} ${b.id} (${b.town}${b.chapter > 1 ? ', in the war' : ''}) ${b.why}; it is ${b.at[0]} m east, ${b.at[1]} m north of the middle${b.wall ? `, the wall is at ${Math.round(b.wall)} m` : ''}; used by ${b.missions.join(', ') || 'no mission'}`); }
 console.log(`${failed ? 'FAILED' : 'PASSED'}: ${seen} places in ${spec.settlements.length} towns, villages and camps looked at, ${failed} wrong`); process.exit(failed ? 1 : 0);

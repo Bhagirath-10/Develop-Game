@@ -304,7 +304,7 @@ jobs:
           # packs no build uses any more: deleted two weeks after the last build that used them put them up (each build
           # uploads its packs again, which dates them), as an older APK may still fetch them
           NOW=$(date +%s)
-          gh release view android-preview -R "$GITHUB_REPOSITORY" --json assets --jq '.assets[] | select(.name | test("^rathayuga-[a-z]+-[0-9a-f]{12}[.]zip$")) | [.name, .updatedAt] | @tsv' |
+          gh release view android-preview -R "$GITHUB_REPOSITORY" --json assets --jq '.assets[] | select(.name | test("^rathayuga-[a-z0-9]+-[0-9a-f]{12}[.]zip$")) | [.name, .updatedAt] | @tsv' |
           while IFS=$'\t' read -r NAME AT; do
             case " $PACKS " in *"packs/$NAME "*) continue ;; esac
             if [ $(( NOW - $(date -d "$AT" +%s) )) -gt $(( 14 * 86400 )) ]; then gh release delete-asset android-preview "$NAME" -R "$GITHUB_REPOSITORY" -y || true; fi

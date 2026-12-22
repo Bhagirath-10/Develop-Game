@@ -3,13 +3,14 @@
 // Localization table uses).  PREVIEW TRANSLATION: made for the review page, not yet checked by a translator.
 
 import { MISSION_A_NAMES } from './names_missions_a.js';      // the people of the chapter 1-6 fights (wave 8)
+import { MISSION_B_NAMES } from './names_missions_b.js';      // the people of the chapter 7-12 fights (wave 8)
 
 export const UI = {
   en: {
     mission_passed: 'Mission passed', mission_failed: 'Mission failed', retry: 'Retry', skip: 'Skip', quit: 'Quit',
     cont: 'Continue', chapter: 'Chapter', start_prompt: 'to start', press: 'Press', talk: 'Talk', place: 'Place',
     pick: 'Pick up', medals: 'Medals', rewards: 'Rewards', nishka: 'Nishka', xp: 'XP', skill_xp: 'Skills', standing: 'Respect',
-    items: 'Items', unlocked: 'Unlocked', outcome: 'Outcome', time: 'Time', checkpoint: 'Checkpoint', carrying: 'Carrying',
+    items: 'Items', time: 'Time', checkpoint: 'Checkpoint', carrying: 'Carrying',
     arrows: 'Arrows', hits: 'Hits', aim_help: 'Right mouse: aim · Left: shoot',
     aim_touch: 'Hold Draw, let go', next_line: 'Enter: next · Space: skip', next_line_touch: 'Tap: next', tap: 'TAP', too_far: '(Too far. Go closer.)',
     seen: 'Seen!', noticing: 'sees you', drop: 'G: drop', you: 'You', lang: 'हिं', target: 'Target',
@@ -28,7 +29,7 @@ export const UI = {
     mission_passed: 'मिशन पूरा', mission_failed: 'मिशन विफल', retry: 'फिर से', skip: 'छोड़ें', quit: 'बाहर',
     cont: 'आगे', chapter: 'अध्याय', start_prompt: 'शुरू करें', press: 'दबाएँ', talk: 'बात', place: 'रखें',
     pick: 'उठाएँ', medals: 'पदक', rewards: 'पुरस्कार', nishka: 'निष्क', xp: 'अनुभव', skill_xp: 'कौशल', standing: 'सम्मान',
-    items: 'वस्तुएँ', unlocked: 'खुला', outcome: 'परिणाम', time: 'समय', checkpoint: 'पड़ाव', carrying: 'उठाए हुए',
+    items: 'वस्तुएँ', time: 'समय', checkpoint: 'पड़ाव', carrying: 'उठाए हुए',
     arrows: 'बाण', hits: 'निशाने', aim_help: 'दायाँ माउस: निशाना · बायाँ: खींचें, छोड़ें',
     aim_touch: 'खींचें दबाएँ, छोड़ें', next_line: 'Enter: आगे · Space: छोड़ें', next_line_touch: 'छुएँ: आगे', tap: 'छुएँ', too_far: '(बहुत दूर। पास जाएँ।)',
     seen: 'देख लिया!', noticing: 'देख रहा है', drop: 'G: गिराएँ', you: 'आप', lang: 'EN', target: 'लक्ष्य',
@@ -127,4 +128,4 @@ export const ORGS = {
 };
 
 export const SKILLS = { dhanus: { en: 'Archery', hi: 'धनुर्विद्या' }, gudha: { en: 'Stealth', hi: 'छिपना' }, bala: { en: 'Strength', hi: 'बल' } };
-Object.assign(NAMES, MISSION_A_NAMES);
+Object.assign(NAMES, MISSION_A_NAMES, MISSION_B_NAMES);
