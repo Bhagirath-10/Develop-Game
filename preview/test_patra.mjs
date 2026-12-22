@@ -135,9 +135,18 @@ async function run(name, opts) {
     await page.waitForFunction(() => window.__preview.ui.mode() === 'pause', null, { timeout: 60000 });
     const press = async (id) => { const sel = `[data-ui="${id}"]`; await page.waitForSelector(sel, { state: 'visible' }); await page.click(sel); await sleep(250); };
     await press('save');
-    const slot = await E(() => [...document.querySelectorAll('.sv-card.empty')][0]?.dataset.ui);
-    await press(slot);
-    await page.waitForFunction(() => window.__preview.ui.lastSave() && window.__preview.ui.lastSave().ok !== undefined, null, { timeout: 60000 });
+    // (on GitHub the save never came within 60 s of the click: on a slow runner the save page is drawn again after the
+    // click lands, or a picture of the game is still being taken; the slot is clicked again if nothing started, an
+    // overwrite question is answered, and the save may take three times longer there)
+    await page.waitForFunction(() => window.__preview.ui.screen() === 'save' && document.querySelector('.sv-card.empty'), null, { timeout: 60000 * SLOW });
+    for (let i = 0; i < 3 && !(await E(() => window.__preview.ui.lastSave())); i++) {
+      const slot = await E(() => [...document.querySelectorAll('.sv-card.empty')][0]?.dataset.ui);
+      if (slot) await press(slot);
+      if (await page.waitForSelector('.ui-modal [data-ui="modal_yes"]', { state: 'visible', timeout: 3000 }).catch(() => null)) await press('modal_yes');
+      const saved = await page.waitForFunction(() => window.__preview.ui.lastSave() && window.__preview.ui.lastSave().ok !== undefined, null, { timeout: 30000 * SLOW }).then(() => true, () => false);
+      if (!saved) console.log('  no save yet after a click on', slot, JSON.stringify(await E(() => ({ screen: window.__preview.ui.screen(), mode: window.__preview.ui.mode(), saving: !!document.querySelector('.ui-saving.on, .saving.on'), modal: !!document.querySelector('.ui-modal') }))));
+    }
+    await page.waitForFunction(() => window.__preview.ui.lastSave() && window.__preview.ui.lastSave().ok !== undefined, null, { timeout: 60000 * SLOW });
     check('saved', (await E(() => window.__preview.ui.lastSave())).ok);
     await press('back'); await press('quit_title'); await page.waitForSelector('.ui-modal'); await press('modal_yes');
     await page.waitForFunction(() => window.__preview.ui.mode() === 'title', null, { timeout: 60000 });

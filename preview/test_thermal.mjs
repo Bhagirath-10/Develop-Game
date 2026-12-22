@@ -121,10 +121,13 @@ if (part('heat')) {
   const gapMax = () => E(() => (window.__gaps ? +(window.__gaps.max / 1000).toFixed(1) : 0));
   // wait (wall clock) until fn(quality) holds; returns { q, s: seconds waited } or null.  It gives up after maxS seconds
   // and at least 4 drawn frames (the reading is taken on one frame, the change made on a later one)
+  // the wait ends when the time is up AND the thermal logic itself has run at least 4 times since (its own count of
+  // frames it saw, thermal.updates, and its own clock): drawn frames alone did not prove it had seen the change
   const until = async (what, fn, maxS) => {
-    const a = Date.now(); const d0 = await E(() => window.__preview.drawn);
+    const a = Date.now(); const d0 = await E(() => window.__preview.drawn); const u0 = (await Q()).thermal.updates || 0;
     for (;;) { const q = await Q(); let ok = false; try { ok = fn(q); } catch { ok = false; } if (ok) return { q, s: +((Date.now() - a) / 1000).toFixed(1) };
-      if (Date.now() - a > maxS * 1000 && (await E(() => window.__preview.drawn)) - d0 >= 4) { check(what, false, { waited_s: +((Date.now() - a) / 1000).toFixed(1), q: { step: q.step, cap: q.cap, battery: q.battery, thermal: { ...q.thermal, log: q.thermal.log.slice(-6) } } }); return null; }
+      const seen = (q.thermal.updates || 0) - u0;
+      if (Date.now() - a > maxS * 1000 && seen >= 4) { check(what, false, { waited_s: +((Date.now() - a) / 1000).toFixed(1), updates: seen, drawn: (await E(() => window.__preview.drawn)) - d0, q: { step: q.step, cap: q.cap, battery: q.battery, thermal: { ...q.thermal, log: q.thermal.log.slice(-6) } } }); return null; }
       await sleep(250); }
   };
   // a level change log (wall seconds) while the reading changes
