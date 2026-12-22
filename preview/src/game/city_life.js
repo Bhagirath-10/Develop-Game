@@ -259,6 +259,8 @@ this.draw = new CityDraw(this); this.lands = []; this.strip = null; this.sort = 
     // he was put somewhere else (a journey, a save, a mission's start), or a scene cut to another place: all new at once
     if (this.lastPos && flat(this.lastPos, hp) > 45) { this.fill('jump'); }
     (this.lastPos || (this.lastPos = V())).copy(hp);
+    // (hours went by at once, a night's sleep: other people are about)
+    const hr = this.hour(), dh = Math.abs(hr - (this.lastHr ?? hr)); this.lastHr = hr; if (Math.min(dh, 24 - dh) > 1) this.fill('hours');
     const ok = this.allowed(); if (ok !== this.was) { this.was = ok; if (ok) this.fill('on'); }
     this.dt = dt; this.land(); this.fillWait(); if (this.t - (this.settleT ?? -9) > 1 || this.t < this.fillUntil) { this.settleT = this.t; this.alive = this.settled(); }
     if (!ok || (!this.alive && !this.live.length)) { while (!ok && this.live.length) this.dismiss(this.live[this.live.length - 1], 'off'); this.offT += dt; if (this.offT > 40 && this.slots.length) this.release(); this.stat.ms = performance.now() - t0; return; }
