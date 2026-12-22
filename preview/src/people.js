@@ -94,7 +94,9 @@ function paint(root, colours) {
       const key = (m.name || '').replace(/\.\d+$/, '');
       const name = baseName(m);
       const c = colours[key] || colours[name];
-      if (c && m.color && m.color.r > 0.99 && m.color.g > 0.99 && m.color.b > 0.99) m.color.setRGB(c[0], c[1], c[2]);   // only paint the ones that came white
+      // only paint the ones that came white and have no picture: the baked skin, eyes and woven cloth already have their
+      // colour in the picture (painted once more, faces were near black and the eyes had no white)
+      if (c && !m.map && m.color && m.color.r > 0.99 && m.color.g > 0.99 && m.color.b > 0.99) m.color.setRGB(c[0], c[1], c[2]);
       m.envMapIntensity = 1.0;
       // skin: rough enough that the sky's reflection is a soft sheen, not a plastic gloss; cloth dull (cotton reflects little sky)
       if (SKIN.test(name)) { m.roughness = 0.6; m.metalness = 0; m.envMapIntensity = 0.75; skinShading(m); return m; }
@@ -341,16 +343,92 @@ function bodyHeight(root, bones, box) {
   return y > 0.8 ? Math.min(h, y + 0.3) : h;
 }
 
-export async function loadCharacter(url, colours) {
+// A built character is read, merged and painted once and kept; every person who wears it is a copy that shares its
+// meshes, pictures and clips (a crowd of eight guards was eight times the same 10 MB of pictures on the graphics card,
+// and none was ever let go).  Each copy has its own bones and its own materials, so one can be dyed, hurt or undressed
+// without the others.  The bodies nobody has worn for a while are let go (KEEP), so a long game does not fill the memory.
+const store = new Map();               // url -> { ready, url, copies: Set<WeakRef>, used }
+const KEEP = () => (RQ.low ? 8 : RQ.phone ? 14 : 40);
+export const bodies = { loads: 0, copies: 0, dropped: 0, get kept() { return store.size; }, get list() { return [...store.values()].map((e) => ({ url: e.url, worn: worn(e) })); } };
+const inWorld = (o) => { let p = o; while (p.parent) p = p.parent; return p.isScene === true; };
+function worn(e) { let n = 0; for (const w of e.copies) { const r = w.deref(); if (!r) e.copies.delete(w); else if (inWorld(r.root)) n++; } return n; }
+function tidy() {
+  if (store.size <= KEEP()) return;
+  const now = performance.now();
+  for (const e of [...store.values()].sort((a, b) => a.used - b.used)) {
+    if (store.size <= KEEP()) break;
+    if (!e.body || now - e.used < 20000 || worn(e)) continue;
+    store.delete(e.url); bodies.dropped++;
+    // (a copy still kept somewhere, a guard sent home, comes back: its meshes and pictures are sent to the card again)
+    const tex = new Set();
+    e.body.root.traverse((o) => {
+      if (!o.isMesh) return; o.geometry.dispose();
+      for (const m of Array.isArray(o.material) ? o.material : [o.material]) for (const v of Object.values(m)) if (v && v.isTexture) tex.add(v);
+    });
+    for (const t of tex) t.dispose();
+  }
+}
+async function readBody(url, colours) {
   const g = await new Promise((ok, fail) => gltf.load(url, ok, undefined, fail));
   const root = g.scene;
-  const bones = {};
-  root.traverse((o) => { if (o.isBone) bones[o.userData.name || o.name] = o; });   // GLTFLoader drops the dots from names; userData keeps them
-  timed('char_merge', () => { mergeSkinned(root); paint(root, colours || {}); rimLight(root); });     // (the rim: render/feel_look.js)
+  timed('char_merge', () => { mergeSkinned(root); paint(root, colours || {}); rimLight(root); });     // (the rim: render/feel_look.js; the copies keep it)
   const tf = performance.now();
   const far = RQ.phone ? await farBody(root) : null;
   span('char_far_body', performance.now() - tf);
-  const clips = (g.animations || []).filter((c) => c.tracks.length);
+  if (far) { far.mesh.userData.far = true; for (const o of far.hide) o.userData.farHide = true; }
+  root.updateMatrixWorld(true);
+  return { root, clips: (g.animations || []).filter((c) => c.tracks.length), far: !!far };
+}
+// a copy: its own nodes, bones (one skeleton for the parts that shared one) and materials; the same meshes and pictures
+function copyBody(src) {
+  const pair = new Map();
+  const twin = (o) => { const c = o.clone(false); pair.set(o, c); for (const k of o.children) c.add(twin(k)); return c; };
+  const root = twin(src.root); const skel = new Map(), mats = new Map();
+  const mat = (m) => {
+    let c = mats.get(m); if (c) return c;
+    c = m.clone(); if (Object.prototype.hasOwnProperty.call(m, 'onBeforeCompile')) c.onBeforeCompile = m.onBeforeCompile;
+    if (Object.prototype.hasOwnProperty.call(m, 'customProgramCacheKey')) c.customProgramCacheKey = m.customProgramCacheKey;
+    if (m.forceSinglePass) c.forceSinglePass = true;
+    mats.set(m, c); return c;
+  };
+  let far = null; const hide = [];
+  for (const [o, c] of pair) {
+    if (o.isMesh) c.material = Array.isArray(o.material) ? o.material.map(mat) : mat(o.material);
+    if (o.isSkinnedMesh) {
+      let s = skel.get(o.skeleton);
+      if (!s) { s = new THREE.Skeleton(o.skeleton.bones.map((b) => pair.get(b) || b), o.skeleton.boneInverses); skel.set(o.skeleton, s); }
+      c.bind(s, o.bindMatrix);
+    }
+    if (o.userData.far) far = c; if (o.userData.farHide) hide.push(c);
+  }
+  return { root, far: far ? { mesh: far, hide } : null };
+}
+
+// a person taken out of the world: his bones' picture on the graphics card goes (made again if he comes back)
+export function releaseBody(rig) { if (rig && rig.root) rig.root.traverse((o) => { if (o.isSkinnedMesh && o.skeleton) o.skeleton.dispose(); }); }
+
+// read a character in without anybody wearing it yet (src/game/preload.js)
+export async function prepareCharacter(url, colours) { const e = entryOf(url, colours); await e.ready; e.used = performance.now(); }
+export const bodiesKept = () => KEEP();
+function entryOf(url, colours) {
+  let e = store.get(url);
+  if (!e) {
+    e = { url, copies: new Set(), used: performance.now(), body: null, ready: null }; store.set(url, e); bodies.loads++;
+    e.ready = readBody(url, colours).then((b) => { e.body = b; return b; });
+    e.ready.catch(() => store.delete(url));
+  }
+  return e;
+}
+export async function loadCharacter(url, colours) {
+  const e = entryOf(url, colours);
+  const src = await e.ready; e.used = performance.now(); bodies.copies++;
+  const { root, far } = copyBody(src); const clips = src.clips;
+  const rig = dressRig(root, far, clips); e.copies.add(new WeakRef(rig)); tidy();
+  return rig;
+}
+function dressRig(root, far, clips) {
+  const bones = {};
+  root.traverse((o) => { if (o.isBone) bones[o.userData.name || o.name] = o; });   // GLTFLoader drops the dots from names; userData keeps them
   if (clips.length) {
     hangRigidParts(root, bones);   // any piece that is not skinned still follows its bone
     const box = new THREE.Box3().setFromObject(root);

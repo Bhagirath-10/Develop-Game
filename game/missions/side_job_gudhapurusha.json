@@ -81,7 +81,9 @@
     "skip_after_fails": 0,
     "on_death": "wake_at_healer"
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "brief",
   "stages": [
     {
@@ -161,8 +163,8 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.side_job_gudhapurusha.o.well",
-            "en": "Listen at the lane well, where the water carriers talk.",
-            "hi": "गली के कुएँ पर सुनो, जहाँ पनिहारिनें बातें करती हैं।"
+            "en": "Optional: listen at the lane well too.",
+            "hi": "वैकल्पिक: गली के कुएँ पर भी सुनो।"
           },
           "location": "loc_lodging_lane_well",
           "radius_m": 6,
@@ -170,7 +172,8 @@
             "eavesdrop_conversation": "c_well",
             "listen_s": 20,
             "seen_flag": "job.gudha.seen"
-          }
+          },
+          "optional": true
         },
         {
           "id": "sura",
@@ -266,6 +269,83 @@
             "key": "m.side_job_gudhapurusha.f.tail_seen",
             "en": "He turned and saw you. Now he knows a woman of the palace follows him.",
             "hi": "वह मुड़ा और तुम्हें देख लिया। अब वह जानता है कि महल की एक स्त्री उसका पीछा करती है।"
+          }
+        }
+      ],
+      "next": "trap"
+    },
+    {
+      "id": "trap",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "thug_1",
+          "npc": "npc_x_gandhara_thug",
+          "model": "guard",
+          "location": "loc_shakuni_house"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "thug_2",
+          "npc": "npc_x_gandhara_thug",
+          "model": "guard",
+          "location": "loc_shakuni_house"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "thug_1",
+          "task": "fight_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "thug_2",
+          "task": "fight_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_trap"
+        }
+      ],
+      "complete_when": "any",
+      "objectives": [
+        {
+          "id": "slip_away",
+          "type": "go_to",
+          "location": "loc_vidura_house",
+          "radius_m": 6,
+          "hud": {
+            "key": "m.side_job_gudhapurusha.o.slip_away",
+            "en": "A trap! Slip away to Vidura's house...",
+            "hi": "जाल! विदुर के घर की ओर खिसको..."
+          }
+        },
+        {
+          "id": "beat_thugs",
+          "type": "defeat",
+          "target": "npc_x_gandhara_thug",
+          "count": 2,
+          "params": {
+            "nonlethal": true
+          },
+          "hud": {
+            "key": "m.side_job_gudhapurusha.o.beat_thugs",
+            "en": "...or put both of them down, quietly.",
+            "hi": "...या दोनों को चुपचाप गिराओ।"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "thug_dead",
+          "when": {
+            "type": "npc_dead",
+            "npc": "npc_x_gandhara_thug"
+          },
+          "reason": {
+            "key": "m.side_job_gudhapurusha.f.thug_dead",
+            "en": "A dead Gandhara man at Shakuni's door. Vidura cannot use you now.",
+            "hi": "शकुनि के द्वार पर मरा गांधार आदमी। अब विदुर तुम्हें काम नहीं दे सकते।"
           }
         }
       ],
@@ -536,7 +616,10 @@
               "flag": "job.gudha.false_name",
               "value": true
             },
-            { "do": "unlock_mission", "mission": "side_act_prayaschitta" },
+            {
+              "do": "unlock_mission",
+              "mission": "side_act_prayaschitta"
+            },
             {
               "do": "show_hint",
               "text": {
@@ -546,6 +629,22 @@
               }
             }
           ]
+        }
+      ]
+    },
+    {
+      "id": "c_trap",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_x_kanaka_watcher",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_job_gudhapurusha.c_trap.1",
+            "en": "You walk well, friend. Now walk into my friends.",
+            "hi": "अच्छा चलते हो, मित्र। अब मेरे साथियों तक चलो।"
+          }
         }
       ]
     }
@@ -593,11 +692,37 @@
           }
         ]
       }
+    },
+    {
+      "id": "ghost",
+      "text": {
+        "key": "m.side_job_gudhapurusha.medal.ghost",
+        "en": "Slip out of the trap without a fight.",
+        "hi": "बिना लड़े जाल से निकल जाओ।"
+      },
+      "check": {
+        "type": "all",
+        "of": [
+          {
+            "type": "objective_done",
+            "objective": "slip_away"
+          },
+          {
+            "type": "not",
+            "of": [
+              {
+                "type": "objective_done",
+                "objective": "beat_thugs"
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "rewards": {
-    "nishka": 6,
-    "xp": 60,
+    "nishka": 8,
+    "xp": 75,
     "skill_xp": {
       "gudha": 30,
       "vak": 15
@@ -669,6 +794,17 @@
     {
       "kind": "design",
       "note": "Places: loc_vidura_house = Vidura's house in Hastinapura; loc_lodging_lane_well = lane well in the servants' quarter; loc_hastinapura_sura_house = sura house in the market quarter; loc_dice_hall_lane = lane behind the dice hall; loc_shakuni_house = Shakuni's house in Hastinapura."
+    },
+    {
+      "kind": "design",
+      "note": "Wave 8 twist: the tailed man knew he was followed and leads the spy into a trap; escape or fight."
     }
-  ]
+  ],
+  "fail_tips": {
+    "thug_dead": {
+      "key": "m.side_job_gudhapurusha.tip.thug_dead",
+      "en": "No blades in the city at night.",
+      "hi": "रात को नगर में कोई शस्त्र नहीं।"
+    }
+  }
 }

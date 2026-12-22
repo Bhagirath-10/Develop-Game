@@ -40,7 +40,7 @@ export function townCast(manifest, hero, avoid = []) {
   const built = manifest.characters.filter((c) => c.id !== (hero && hero.id));
   const out = [];
   for (const t of TOWNSFOLK) {
-    const body = t.body.map((b) => built.find((c) => c.id === b && !avoid.includes(b))).find(Boolean) || t.body.map((b) => built.find((c) => c.id === b)).find(Boolean)
+    const body = built.find((c) => c.id === t.id) || t.body.map((b) => built.find((c) => c.id === b && !avoid.includes(b))).find(Boolean) || t.body.map((b) => built.find((c) => c.id === b)).find(Boolean)
       || built.find((c) => (c.sex || 'male') === t.sex && !avoid.includes(c.id)) || built[0];
     if (!body) continue;
     const c = { ...body, town: t, id: t.id, body: body.id, en: t.en, hi: t.hi, work: t.work, colours: body.colours };
@@ -52,7 +52,7 @@ export function townCast(manifest, hero, avoid = []) {
 }
 // plain clothes: dyed, the gold and the epic's things put away; a boy is small
 export function dress(rig, c) {
-  const t = c && c.town; if (!rig || !t) return;
+  const t = c && c.town; if (!rig || !t || c.body === t.id) return;      // (his own body: dressed when it was made)
   const away = [];
   rig.root.traverse((o) => {
     if (!o.isMesh || o.name === 'far_body' || o.name === 'contact_shadow') return;
@@ -105,7 +105,7 @@ export function work(n, dt, talking) {
     const p = W.props[k]; if (!p) continue;
     const o = k === 'head' ? [[0, 1, 0], [0, 0, 1]] : (def.orient && def.orient[k]) || (ACTS[t.work].orient && ACTS[t.work].orient[k]);
     if (o) orient(p, n.obj, o, def.sway && def.pose ? Math.sin((W.t / def.pose.period) * Math.PI * 2) * def.sway : 0);
-    if (k === 'head') onHead(p, n.obj, t.child ? 0.72 : 1);
+    if (k === 'head') onHead(p, n.obj, t.child && n.c.body !== t.id ? 0.72 : 1);
   }
   const f = W.props.front && W.props.front.userData.flame; if (f) f.scale.set(1, 0.85 + 0.3 * Math.abs(Math.sin(W.t * 9)), 1);
   if (def.head && !talking) turnHead(n.rig, 0, def.head * 0.5);

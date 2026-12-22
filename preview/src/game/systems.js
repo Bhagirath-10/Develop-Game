@@ -613,6 +613,7 @@ export class MissionWorld {
     if (n.lead && n.lead.goal) return this.walkTo(n, this.g.onGround(this.g.kmToF0(n.lead.goal)), dt, n.lead.speed, n.lead.location);
     const a = n.taskArgs || {};
     if (n.task === 'walk_to' && a.x_km != null) return this.walkTo(n, this.g.onGround(this.g.kmToF0({ x: a.x_km, y: a.y_km })), dt, a.run ? SPEED.run : SPEED.walk, a.location);
+    if (n.task === 'fight_player' && !n.loaded) return true;             // nobody strikes before he can be seen
     if (n.task === 'fight_player') {
       const d = flat(n.pos).distanceTo(flat(hero));
       if (d > 1.6 && d < 60) this.step(n, hero, dt, SPEED.run * 0.8, 1.6);
