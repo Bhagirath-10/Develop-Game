@@ -13,6 +13,7 @@ import { foundEndings, reachedChapter, CHAIN } from '../game/campaign.js';
 import { loadSettings, storeSettings, applyCss, pickLanguage, defaults } from './settings.js';
 import * as SV from './saves.js';
 import { PauseMap, iconCanvas, routeCanvas } from './map.js';
+import { activePad, deadZone } from './padpick.js';
 import { BLIP_KINDS, kindLabel, RADAR_WORDS } from './radar_kinds.js';
 import { gpsRoute, heatCircle } from './radar.js';
 import { showsRoute } from './guidance.js';
@@ -33,6 +34,7 @@ import './hudmode_words.js';                                // the words of the 
 import { openTouchEditor, touchEditor } from './touch_editor.js';   // Settings > Touch layout
 import { loadLayout } from './touch_layout.js';
 import { titleContinue, titleKey } from './session_ui.js';   // Continue first on the title (doc 18 OB7)
+import { paperLinks, buildPaper } from './papers.js';         // the privacy policy and the licences (store app)
 import { installSuspend, restoreHeat } from './resume.js';     // the suspend save when the app is put away (doc 18 MO1)
 import { ow } from './opening_words.js';                  // the first minutes: the fight at the gate, the title card
 import { FIGHT, openingCss } from './coldfight.js';
@@ -306,7 +308,7 @@ class Ui {
     } else el('h2', 'p-title', head, esc(this.t(id === 'load' ? 'load_game' : id)));
     const body = el('div', 'p-body', v);
     const res = { el: v, group: 'p' };
-    const sub = { chapters: () => this.buildChapters(body, res), settings: () => this.buildSettings(body, res), credits: () => this.buildCredits(body, res),
+    const sub = { chapters: () => this.buildChapters(body, res), settings: () => this.buildSettings(body, res), credits: () => this.buildCredits(body, res), privacy: () => buildPaper(this, body, id), licences: () => buildPaper(this, body, id),
       load: () => this.buildSaves(body, res, 'load'), save: () => this.buildSaves(body, res, 'save'), journal: () => this.buildJournal(body, res), map: () => this.buildMap(body, res),
       path: () => buildPath(body, this),
       journey: () => this.prof.buildJourney(body, res), players: () => this.prof.buildPlayers(body, res), chronicle: () => this.medals.buildChronicle(body, res), kirti: () => this.kirti.build(body, res),
@@ -542,6 +544,7 @@ class Ui {
     const box = el('div', 'cr-roll', body, `${wheelSvg('cr-wheel')}<h3>RATHAYUGA</h3><div class="cr-sub">Rise of a Maharathi</div>`);
     for (const [h, p] of list) el('div', 'cr-item', box, `<h4>${esc(h)}</h4><p>${esc(p)}</p>`);
     el('div', 'cr-end', box, '॥');
+    paperLinks(this, box);
   }
 
   // ---------------------------------------------------------------- pause
@@ -669,7 +672,7 @@ class Ui {
     this.map = new PauseMap(host, {
       data: this.data.map, manifest: m, base: this.c.base, player, blips, places: () => places,
       chapter: () => (g ? g.progress.chapter : 1), lang: () => this.lang, t: (k) => this.t(k),
-      waypoint: () => this.waypoint, onWaypoint: (km) => this.setWaypoint(km),
+      waypoint: () => this.waypoint, onWaypoint: (km) => this.setWaypoint(km), resume: () => this.resume(),
     });
     this.map.view.s = 420; this.map.centreOnPlayer();
     // legend: select a kind to jump to the nearest one
@@ -689,6 +692,7 @@ class Ui {
         this.map.view.x = list[0].x; this.map.view.y = list[0].y; this.map.view.s = Math.max(this.map.view.s, 900); this.map.redraw();
       });
     }
+    this.map.landLegend(leg, el);          // the land's towns, roads, rivers, fords and fog (src/ui/map.js, mapland.js)
     for (const [k, on] of [['route', () => !!gpsRoute() && showsRoute()], ['search', () => !!heatCircle()]]) {
       if (!on()) continue;
       const b = el('div', 'mp-item', leg); b.dataset.ui = 'legend_' + k; b.appendChild(routeCanvas(k)); el('span', '', b, esc(RADAR_WORDS[k][this.lang] || RADAR_WORDS[k].en));
@@ -1140,13 +1144,12 @@ class Ui {
 
   pollPad() {
     if (this.editor) return;
-    const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [];
-    const p = pads[0]; if (!p) { this.c.tune.pad.x = this.c.tune.pad.y = 0; return; }
+    const p = activePad(); if (!p) { this.c.tune.pad.x = this.c.tune.pad.y = 0; return; }     // the controller in use (ui/padpick.js)
     this.pad.n = (this.pad.n || 0) + 1;
     const B = (i) => !!(p.buttons[i] && p.buttons[i].pressed);
     const prev = this.pad.prev; const now = performance.now();
     const pressed = (i) => B(i) && !prev[i];
-    const ax = (i) => { const v = p.axes[i] || 0; return Math.abs(v) < 0.2 ? 0 : v; };
+    const ax = (i) => deadZone(p.axes[i]);
     const any = p.buttons.some((b) => b && b.pressed) || p.axes.some((a) => Math.abs(a) > 0.5);
     if (any) notePad();
     if (any && this.device !== 'pad') { this.device = 'pad'; if (this.mode !== 'play' && this.mode !== 'intro') this.renderHintsOnly(); }
