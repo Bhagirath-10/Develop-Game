@@ -34,6 +34,7 @@ try {
   const E = (fn, a) => page.evaluate(fn, a);
   for (const id of RIDERS) {
     const r = R.riders[id] = await E((i) => window.lab.load(i), id); console.log(id, JSON.stringify(r));
+    r.slices = await E(() => window.lab.slices()); check(`${id}: laid in slices within 100 frames when he is not the hero`, r.slices.frames < 100, r.slices);
     for (const after of [false, true]) for (const gait of ['stand', 'walk', 'trot', 'gallop', 'jump']) {
       const m = await E(([a, g]) => window.lab.measure(a, g), [after, gait]);
       (r[after ? 'after' : 'before'] || (r[after ? 'after' : 'before'] = {}))[gait] = m; console.log(' ', after ? 'after ' : 'before', gait.padEnd(6), JSON.stringify(m));

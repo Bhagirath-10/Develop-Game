@@ -164,9 +164,10 @@ function solids(parts, J, sd, seat) {
 }
 
 // The lines the cloth lies along: from the hips' ring down, outward over what is under it, straight down where that ends
-function lines(inside, C, r0, y0, yEnd) {
+function* lines(inside, C, r0, y0, yEnd) {
   const L = [];
   for (let i = 0; i < NS; i++) {
+    if (i % 10 === 9) yield;
     const a = (i / NS) * Math.PI * 2, sx = Math.sin(a), cz = Math.cos(a), Q = new Float32Array((ST + 1) * 2);
     let r = r0[i], y = y0; const at = (R, Y) => inside(C.x + sx * R, Y, C.z + cz * R);
     for (let k = 0; k < 40 && at(r, y); k++) r += 0.005;
@@ -184,7 +185,7 @@ function lines(inside, C, r0, y0, yEnd) {
 // how far a point is off its line goes toward that of its neighbours, and points and the middles of the edges come off
 // the skin again: no spikes, no slits, no thigh between two corners
 const STRETCH = 1.4, PASSES = 12;
-function relax(Q, rest, one, I, take, up, inside) {
+function* relax(Q, rest, one, I, take, up, inside) {
   const n = one.length, seen = new Set(), E = [], M = [], base = Q.slice();
   for (let t = 0; t < I.length; t += 3) for (let e = 0; e < 3; e++) {
     let a = one[I[t + e]], b = one[I[t + ((e + 1) % 3)]]; if (a === b || !take[a] || !take[b]) continue; if (a > b) [a, b] = [b, a];
@@ -213,6 +214,7 @@ function relax(Q, rest, one, I, take, up, inside) {
     }
   };
   for (let pass = 0; pass < PASSES; pass++) {
+    yield;
     const last = pass >= PASSES - 3; off.fill(0);
     for (let e = 0; e < M.length; e++) {
       const i = E[e * 2], j = E[e * 2 + 1], a = i * 3, b = j * 3, x = Q[b] - Q[a], y = Q[b + 1] - Q[a + 1], z = Q[b + 2] - Q[a + 2], l = Math.hypot(x, y, z); if (l <= M[e]) continue;
@@ -221,13 +223,13 @@ function relax(Q, rest, one, I, take, up, inside) {
     if (pass % 2) even(0.5, 0);
     if (pass % 3 === 0 || last) corners(); if (last) { between(); shins(); }
   }
-  even(1, 0.012); off.fill(0); shins();
+  yield; even(1, 0.012); off.fill(0); shins();
   for (let i = 0; i < n; i++) if (one[i] !== i && take[i]) for (let c = 0; c < 3; c++) Q[i * 3 + c] = Q[one[i] * 3 + c];
 }
 
 // the same mesh with its garment laid for riding: new corners, normals and bones; everything else is shared
-function lay(o, C, W, inside, extra) {
-  const g = o.geometry, n = g.attributes.position.count, sk = o.skeleton, bones = sk.bones.map(nameOf);
+function* lay(o, g, C, W, inside, extra) {
+  const n = g.attributes.position.count, sk = o.skeleton, bones = sk.bones.map(nameOf);
   const P = new Float32Array(n * 3), N = new Float32Array(n * 3), SI = new Uint16Array(n * 4), SW = new Float32Array(n * 4);
   const a = g.attributes, spine = bones.indexOf('DEF-spine'), flap = { 1: bones.indexOf('skirt_L'), [-1]: bones.indexOf('skirt_R') };
   const Q = C.now.slice(), moved = new Uint8Array(n), hang = new Float32Array(n), take = new Float32Array(n), up = new Float32Array(n * 3), base = C.now.slice();
@@ -246,7 +248,7 @@ function lay(o, C, W, inside, extra) {
     for (let q = 0; q < 8 && hit < 0; q++) { const j = at.get((cell(x, q & 1 ? 0.5 : -0.5) * 16384 + cell(y, q & 2 ? 0.5 : -0.5)) * 16384 + cell(z, q & 4 ? 0.5 : -0.5)); if (j !== undefined && Math.abs(C.rest[j * 3] - x) + Math.abs(C.rest[j * 3 + 1] - y) + Math.abs(C.rest[j * 3 + 2] - z) < 0.0015) hit = j; }
     if (hit >= 0) one[i] = hit; else at.set((cell(x, 0) * 16384 + cell(y, 0)) * 16384 + cell(z, 0), i);
   }
-  relax(Q, C.rest, one, I, take, up, inside);
+  yield* relax(Q, C.rest, one, I, take, up, inside); yield;
   // normals of the laid cloth
   for (let t = 0; t < I.length; t += 3) {
     const x = I[t] * 3, y = I[t + 1] * 3, z = I[t + 2] * 3; if (!moved[I[t]] && !moved[I[t + 1]] && !moved[I[t + 2]]) continue;
@@ -273,11 +275,11 @@ function lay(o, C, W, inside, extra) {
 }
 
 // how the garment of this body lies: place(rest corner) -> its place in the riding pose
-function drape(garment, inside, J, y0rest, cRest) {
+function* drape(garment, inside, J, y0rest, cRest) {
   const hip = J['thigh.L'].clone().add(J['thigh.R']).multiplyScalar(0.5), C = hip.clone(), y0 = hip.y + RING, NB = 30, DY = 0.04, TWO = Math.PI * 2;
   // the garment as it was made, by the angle about the body and the height: its ring at the hips, its inner side, its length
   const r0 = new Float32Array(NS), len = new Float32Array(NS), inner = new Float32Array(NS * NB).fill(9);
-  const each = (f) => { for (const { C: G, o } of garment) for (let i = 0; i < o.geometry.attributes.position.count; i++) if (G.cloth(i)) { const x = G.rest[i * 3] - cRest.x, z = G.rest[i * 3 + 2] - cRest.z, s = y0rest - G.rest[i * 3 + 1]; f(Math.floor((((Math.atan2(x, z) / TWO) % 1 + 1) % 1) * NS) % NS, Math.hypot(x, z), s); } };
+  const each = (f) => { for (const G of garment) for (let i = 0; i < G.rest.length / 3; i++) if (G.cloth(i)) { const x = G.rest[i * 3] - cRest.x, z = G.rest[i * 3 + 2] - cRest.z, s = y0rest - G.rest[i * 3 + 1]; f(Math.floor((((Math.atan2(x, z) / TWO) % 1 + 1) % 1) * NS) % NS, Math.hypot(x, z), s); } };
   each((j, r, s) => { if (Math.abs(s) < 0.03) r0[j] = Math.max(r0[j], r); len[j] = Math.max(len[j], s); if (s >= 0) { const b = Math.min(NB - 1, Math.floor(s / DY)); for (let d = -2; d <= 2; d++) { const q = b * NS + ((j + d + NS) % NS); inner[q] = Math.min(inner[q], r); } } });
   const round = (A, empty) => { for (let pass = 0; pass < NS; pass++) { let left = 0; const c = A.slice(); for (let i = 0; i < NS; i++) if (!c[i]) { const p = c[(i + NS - 1) % NS], q = c[(i + 1) % NS]; if (p || q) A[i] = p && q ? (p + q) / 2 : p || q; else left++; } if (!left) return; } for (let i = 0; i < NS; i++) A[i] = A[i] || empty; };
   round(r0, 0.17);
@@ -286,12 +288,13 @@ function drape(garment, inside, J, y0rest, cRest) {
   for (let b = 0; b < NB; b++) { const row = inner.slice(b * NS, (b + 1) * NS); for (let i = 0; i < NS; i++) if (row[i] > 8) row[i] = 0; round(row, 0); soft(row, 2); inner.set(row, b * NS); }
   round(len, 0.5); soft(len, 2);
   const knee = (J['shin.L'].y + J['shin.R'].y) / 2, foot = (J['foot.L'].y + J['foot.R'].y) / 2, yHem = knee + (foot - knee) * SHIN;
-  const L = lines(inside, C, r0, y0, yHem - 0.06);
+  yield; const L = yield* lines(inside, C, r0, y0, yHem - 0.06);
   // one sheet: each point toward the middle of its four neighbours, then off the skin again, a few times over, so that
   // there is no step between a line that lies on the back and the next one that climbs the thigh
   const dir = [...Array(NS)].map((_, i) => [Math.sin((i / NS) * TWO), Math.cos((i / NS) * TWO)]);
   const out2 = (i, k) => { const q = L[i], a = Math.max(0, k - 1) * 2, b = Math.min(ST, k + 1) * 2; const x = Math.max(0, q[a + 1] - q[b + 1]), y = Math.max(0.2 * DS, q[b] - q[a]), l = Math.hypot(x, y); return [x / l, y / l]; };
   for (let pass = 0; pass < 9; pass++) {
+    yield;
     const c = L.map((q) => q.slice());
     for (let i = 0; i < NS; i++) { const l = c[(i + NS - 1) % NS], r = c[(i + 1) % NS], m = c[i], o = L[i]; for (let q = 2; q < (ST + 1) * 2; q++) o[q] = (l[q] + r[q] + 2 * m[q] + m[q - 2] + (q < ST * 2 ? m[q + 2] : 2 * m[q] - m[q - 2])) / 6; }
     if (pass % 2 === 0) for (let i = 0; i < NS; i++) for (let k = 0; k <= ST; k++) {
@@ -328,22 +331,26 @@ function drape(garment, inside, J, y0rest, cRest) {
   return W;
 }
 
+// the meshes of this body that hang on the skirt bones
+function garmentOf(rig) {
+  if (rig.garment) return;
+  rig.garment = [];
+  rig.root.traverse((o) => {
+    if (!o.isSkinnedMesh || !o.geometry.index) return;
+    const w = o.skeleton.bones.map((b) => SKIRT.test(nameOf(b))); if (!w.includes(true)) return;
+    const I = o.geometry.attributes.skinIndex, S = o.geometry.attributes.skinWeight; let has = false;
+    for (let i = 0; i < I.count && !has; i += 3) for (let c = 0; c < 4; c++) if (S.getComponent(i, c) > 0.2 && w[I.getComponent(i, c)]) has = true;
+    if (has) rig.garment.push({ o, own: o.geometry });
+  });
+}
 // put the clothes on for riding (sd: saddleOf) or back as they were (null); cheap to call every frame
 const LAID = new WeakMap();                          // geometry as it was made -> Map(key -> laid geometry)
+const keyOf = (rig, sd, legs) => `${sd.S.key} ${(rig.root.scale.y || 1).toFixed(2)} ${legs.join(',')}`;
 export function wearRiding(rig, sd, legs) {
-  const k = rig.root.scale.y || 1, want = sd && legs ? `${sd.S.key} ${k.toFixed(2)} ${legs.join(',')}` : null;
+  const k = rig.root.scale.y || 1, want = sd && legs ? keyOf(rig, sd, legs) : null;
   if ((rig.worn || null) === want) { if (want && rig.lay && rig.lay.left > 0) layNext(rig); return false; }
   rig.worn = want;
-  if (!rig.garment) {
-    rig.garment = [];
-    rig.root.traverse((o) => {
-      if (!o.isSkinnedMesh || !o.geometry.index) return;
-      const w = o.skeleton.bones.map((b) => SKIRT.test(nameOf(b))); if (!w.includes(true)) return;
-      const I = o.geometry.attributes.skinIndex, S = o.geometry.attributes.skinWeight; let has = false;
-      for (let i = 0; i < I.count && !has; i += 3) for (let c = 0; c < 4; c++) if (S.getComponent(i, c) > 0.2 && w[I.getComponent(i, c)]) has = true;
-      if (has) rig.garment.push({ o, own: o.geometry });
-    });
-  }
+  garmentOf(rig);
   for (const g of rig.garment) g.o.geometry = g.own;
   // the soft patch on the ground: under the animal, not under his feet in the air
   if (rig.contact) { rig.contact.position.y = rig.footY / k + 0.02 - (want ? (sd.S.top - sitHeight(rig)) / k : 0); rig.contact.scale.set(want ? 0.8 / k : 0.75, 1, want ? 2.1 / k : 0.62); }
@@ -352,41 +359,64 @@ export function wearRiding(rig, sd, legs) {
   layNext(rig);
   return true;
 }
-// the same work before it is needed (the horse is near and he may mount): nothing to wait for in the saddle
-export function layAhead(rig, sd, legs) { if (rig.ahead || rig.worn || !sd) return; rig.ahead = true; wearRiding(rig, sd, legs); wearRiding(rig, null); }
-// each mesh once it is seen (the simple far body and the full one are seldom both), so the work comes in small parts
+// The same work before it is needed (the horse is near and he may mount), a little on each frame: call it until he rides.
+export function layAhead(rig, sd, legs) {
+  if (rig.ahead || rig.worn || !sd) return; garmentOf(rig);
+  if (!rig.bones['DEF-thigh.L'] || !rig.bones['DEF-spine']) { rig.ahead = true; return; }
+  const Y = { sd, legs, want: keyOf(rig, sd, legs), k: rig.root.scale.y || 1 };
+  for (const g of rig.garment) if (g.o.visible && !laid(g, Y, rig, SLICE)) return;
+  rig.ahead = true;
+}
+// each mesh once it is seen (the simple far body and the full one are seldom both).  The hero's own at once if they were
+// not made before; the others' in slices, their clothes lie right a few frames after they come in sight
+const SLICE = 6; let lastSlice = 0;                  // ms a frame
 function layNext(rig) {
-  const Y = rig.lay, have = (g) => { const m = LAID.get(g.own); return m && m.get(Y.want); };
+  const Y = rig.lay;
   for (const g of rig.garment) {
     if (g.o.geometry !== g.own || !g.o.visible) continue;
-    if (!have(g)) { const t0 = performance.now(); layOne(rig, g, Y); const ms = performance.now() - t0; cost.ms = Math.max(cost.ms, ms); cost.last = ms; cost.made++; }
-    g.o.geometry = have(g) || g.own; Y.left--;
+    const L = laid(g, Y, rig, rig.isHero ? Infinity : SLICE); if (L) { g.o.geometry = L; Y.left--; }
   }
 }
-const cost = { ms: 0, last: 0, made: 0 }; export const layCost = () => ({ ...cost });
+// the laid geometry of a mesh, or null while it is being made (whoever wears the same body goes on with the same work)
+function laid(g, Y, rig, ms) {
+  let m = LAID.get(g.own); if (!m) LAID.set(g.own, (m = new Map()));
+  let L = m.get(Y.want); if (L && L.isBufferGeometry) return L;
+  const t0 = performance.now(); if (ms < Infinity && t0 - lastSlice < 4) return null;            // (one slice a frame for all of them)
+  if (!L) { m.set(Y.want, (L = layOne(rig, g, Y))); L.ms = 0; }
+  let d; do d = L.next(); while (!d.done && performance.now() - t0 < ms);
+  const now = performance.now(); lastSlice = now; L.ms += now - t0; cost.slice = Math.max(cost.slice, ms < Infinity ? now - t0 : 0);
+  if (!d.done) return null;
+  cost.last = L.ms; cost.ms = Math.max(cost.ms, L.ms); cost.made++; m.set(Y.want, d.value); return d.value;
+}
+const cost = { ms: 0, last: 0, made: 0, slice: 0 }; export const layCost = () => ({ ...cost });
 const BODY = new WeakMap();                          // the body's own full garment mesh -> Map(key -> its lines)
+// the body is read in one go (it stands in the riding pose for that moment only), all the rest works on the copies
 function layOne(rig, g, { sd, legs, want, k }) {
-  sitHeight(rig);
-  const put = holdStill(rig, legs);
+  sitHeight(rig); const o = g.o, own = g.own, extra = o.name === 'far_body' ? 0.012 : 0;
+  const id = rig.garment[0].own; let m = BODY.get(id); if (!m) BODY.set(id, (m = new Map()));
+  const put = holdStill(rig, legs); let C, now = null, F = m.get(want);
   try {
-    const inv = rig.root.matrixWorld.clone().invert(), id = rig.garment[0].own, o = g.o, own = g.own;
+    const inv = rig.root.matrixWorld.clone().invert();
     const mats = new Map(), Aof = (q) => { let A = mats.get(q.skeleton); if (!A) mats.set(q.skeleton, (A = q.skeleton.bones.map((b, i) => new THREE.Matrix4().multiplyMatrices(inv, b.matrixWorld).multiply(q.skeleton.boneInverses[i])))); return A; };
     const read = (q) => {
       const w = q.skeleton.bones.map((b) => SKIRT.test(nameOf(b))), I = q.geometry.attributes.skinIndex, S = q.geometry.attributes.skinWeight;
       const cloth = (i) => { for (let c = 0; c < 4; c++) if (w[I.getComponent(i, c)] && S.getComponent(i, c) > 0.01) return true; return false; };
       const A = Aof(q); return { ...skinned(q, A, cloth), A, cloth };
     };
-    const C = read(o); let m = BODY.get(id); if (!m) BODY.set(id, (m = new Map())); let F = m.get(want);
+    C = read(o);
     if (!F) {
       const J = {}, sk = o.skeleton, i = (n) => sk.bones.indexOf(rig.bones[n]);
       for (const s of ['L', 'R']) for (const b of ['thigh', 'shin', 'foot']) J[`${b}.${s}`] = V().setFromMatrixPosition(rig.bones[`DEF-${b}.${s}`].matrixWorld).applyMatrix4(inv);
       const cRest = restOf(sk, i('DEF-thigh.L'), V()).add(restOf(sk, i('DEF-thigh.R'), V())).multiplyScalar(0.5), parts = [];
       rig.root.traverse((q) => { if (q.isSkinnedMesh && SKINNED.test((q.material && q.material.name) || '')) { const leg = q.skeleton.bones.map((b) => /^DEF-(thigh|shin)/.test(nameOf(b))), I = q.geometry.attributes.skinIndex; parts.push({ o: q, C: skinned(q, Aof(q), (n) => leg[I.getX(n)]) }); } });
       const inside = solids(parts, J, sd, { x: 0, y: rig.hipY * SIT, z: 0, k });
-      F = { inside, W: drape([{ o, C }], inside, J, cRest.y + RING, cRest) }; m.set(want, F);
+      now = { inside, J, cRest };
     }
-    let L = LAID.get(own); if (!L) LAID.set(own, (L = new Map())); L.set(want, lay(o, C, F.W, F.inside, o.name === 'far_body' ? 0.012 : 0));
   } finally { put(); }
+  return (function* () {
+    if (!F) { yield; F = { inside: now.inside, W: yield* drape([C], now.inside, now.J, now.cRest.y + RING, now.cRest) }; m.set(want, F); }
+    yield; return yield* lay(o, own, C, F.W, F.inside, extra);
+  })();
 }
 // the hanging sides of the garment move with the pace: out from the flank, never into it (after applyPose, each frame)
 export function swayRiding(rig, speed, t) {

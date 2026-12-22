@@ -115,10 +115,12 @@ function onAndOff() {
   wearRiding(rig, null); return { meshes: G.length, laid, back: G.every((g) => g.o.geometry === g.own), shared, kb: Math.round(bytes / 1024), bareGoing };
 }
 function way(k, eye) { mount.transit = { t: 0.45 * k, dur: 0.45, from: V(1.1, 0, 0) }; step(true, 'stand', 0.01); mount.transit = null; cam.position.set(...eye); cam.lookAt(0.6, 1, 0); renderer.render(scene, cam); }
+// another rider than the hero: his clothes are laid a slice a frame; how many frames, and the longest slice
+async function slices() { rig.isHero = false; let n = 0; step(true, 'stand'); while (rig.garment.every((g) => g.o.geometry === g.own) && n < 300) { await new Promise((r) => setTimeout(r, 8)); step(true, 'stand'); n++; } rig.isHero = true; wearRiding(rig, null); const c = layCost(); return { frames: n, all_ms: +c.last.toFixed(1), longest_ms: +c.slice.toFixed(1) }; }
 // what it costs: the laying (once a body), and a frame of the rider with and without it (draw calls, triangles)
 function cost(id) {
   const c = layCost(), f = (after) => { settle(after, 'walk'); cam.position.set(3.9, 1.6, 0); cam.lookAt(0, 1.3, 0); renderer.render(scene, cam); return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }; };
   const t = (after) => { settle(after, 'walk'); const s = rig.garment && after ? MOVES.ride.legs : null, sd = mount.seat().saddle, t0 = oldNow(); for (let i = 0; i < 2000; i++) { wearRiding(rig, s ? sd : null, s); if (s) { swayRiding(rig, 5, i); unpose(rig); } } return +((oldNow() - t0) / 2000).toFixed(4); };
   return { lay_ms: +c.last.toFixed(1), most_ms: +c.ms.toFixed(1), made: c.made, before: f(false), after: f(true), frame_ms: t(true) };
 }
-window.lab = { saddleOf, sitOn, wearRiding, applyPose, pose, get obj() { return obj; }, loadHorse, GLTF: gltfLoader, way, onAndOff, cost, stage, bare, oldPose: { ...MOVES.ride, legs: [0.4, -0.25, 0.9, 0.12, -1, 0.05, 1] }, layCost, load, solid: horseSolid, pts: clothPoints, measure, show, step, THREE, get rig() { return rig; }, get H() { return H; }, scene, cam, renderer };
+window.lab = { slices, saddleOf, sitOn, wearRiding, applyPose, pose, get obj() { return obj; }, loadHorse, GLTF: gltfLoader, way, onAndOff, cost, stage, bare, oldPose: { ...MOVES.ride, legs: [0.4, -0.25, 0.9, 0.12, -1, 0.05, 1] }, layCost, load, solid: horseSolid, pts: clothPoints, measure, show, step, THREE, get rig() { return rig; }, get H() { return H; }, scene, cam, renderer };
