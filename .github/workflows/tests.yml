@@ -55,13 +55,14 @@ jobs:
         run: |
           pip install -q jsonschema==4.26.0
           python tests/test_game_data.py
+          python tests/test_texts.py
       - name: The Unreal project's files (no engine; its own workflow is started by hand only)
         run: |
           pip install -q "$(grep -i '^numpy' requirements.txt)"
           python tests/test_unreal.py
           if [ -f game/characters/roster.json ]; then python tests/test_characters.py; fi
           if [ -f game/world/regions.json ]; then python tests/test_world.py; fi
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4.4.0
         with:
           node-version: "22"
       - name: The Sabha server (playing together; no dependencies)
