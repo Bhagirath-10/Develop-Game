@@ -200,7 +200,8 @@ const LINE = async (list) => {
     if (q.char) { const o = g.sys.specFor; g.sys.specFor = () => ({ char: q.char }); try { g.spawnNpc({ npcId: 'npc_' + q.char, model: 'world', entityId: id }); } finally { g.sys.specFor = o; } } else g.spawnNpc({ ...q, entityId: id });
     const n = g.npcs.get(id); g.placeNpc(n, g.onGround(at)); n.yaw = yaw + Math.PI; n.obj.rotation.y = n.yaw; n.faceTarget = g.heroF0().addScaledVector(f, -30); ids.push(id);
   });
-  for (let k = 0; k < 3000 && !ids.every((i) => g.npcs.get(i).loaded); k++) await new Promise((ok) => setTimeout(ok, 100));
+  // (by the clock: 3000 looks took over two hours on a slow machine, when one of them never came)
+  while (performance.now() - t < 300000 && !ids.every((i) => g.npcs.get(i).loaded)) await new Promise((ok) => setTimeout(ok, 100));
   if (h && h.pad) h.pad();
   return ids.map((i) => { const n = g.npcs.get(i); return { id: i, want: n.spec.char, char: n.charId, loaded: n.loaded, rig: !!n.rig, clips: !!(n.rig && n.rig.anim), lap: n.rig && n.rig.anim && n.rig.anim.by.sit_cross ? n.rig.anim.by.sit_cross.lap || 0 : null, height: +n.height.toFixed(2), standIn: n.standIn, wants: (n.rig && n.rig.wants) || null, shown: n.obj.visible, ms: Math.round(performance.now() - t) }; });
 };
@@ -321,7 +322,7 @@ if (PARTS.includes('sheet')) {
   await P.page.addStyleTag({ content: 'body.cast-close #labels, body.cast-close #game-ui, body.cast-close #ui { visibility: hidden !important; }' });
   const all = manifest.characters.map((c) => c.id).filter((id) => !ONLY.length || ONLY.includes(id)).filter((_, i) => i % of === k - 1);
   for (let i = 0; i < all.length; i += 6) { const ids = all.slice(i, i + 6), no = `${k}_${String(i / 6 + 1).padStart(2, '0')}`; step(ids.join(', '));
-    await E(LINE, ids.map((char) => ({ char, close: true }))); await P.drawn(6); await shot(`front_${no}.png`, ids.join(', '));
+    const here = await E(LINE, ids.map((char) => ({ char, close: true }))); check(`${ids.join(', ')}: all are there`, here.every((x) => x.loaded && x.rig), here.filter((x) => !x.loaded || !x.rig)); await P.drawn(6); await shot(`front_${no}.png`, ids.join(', '));
     await E(() => { for (const n of window.__preview.game._game.npcs.values()) if (/^line_/.test(n.id)) { n.yaw += Math.PI; n.obj.rotation.y = n.yaw; n.faceTarget = null; } }); await P.drawn(8); await shot(`behind_${no}.png`, ids.join(', '));
     await E(() => { const g = window.__preview.game._game; for (const n of g.npcs.values()) if (/^line_/.test(n.id)) { n.yaw += Math.PI; n.obj.rotation.y = n.yaw; g.acting.perform(n.id, 'sit'); } }); await P.drawn(14); await shot(`seated_${no}.png`, ids.join(', ')); }
   if (k === 1) {

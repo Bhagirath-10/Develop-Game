@@ -251,7 +251,7 @@
       ],
       "objectives": [
         {
-          "id": "go",
+          "id": "go_gate",
           "type": "go_to",
           "hud": {
             "key": "m.ch14_the_news_at_night.o.go",
@@ -478,7 +478,7 @@
       ],
       "objectives": [
         {
-          "id": "go",
+          "id": "go_gandhari",
           "type": "go_to",
           "hud": {
             "key": "m.ch14_the_news_at_night.o.go",

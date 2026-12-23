@@ -529,7 +529,7 @@
       ],
       "objectives": [
         {
-          "id": "litter",
+          "id": "litter_carry_alone",
           "type": "deliver",
           "hud": {
             "key": "m.side_w_mare_that_stays.o.litter_sold",

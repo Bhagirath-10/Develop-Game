@@ -529,7 +529,7 @@
           }
         },
         {
-          "id": "drain",
+          "id": "drain_k_caught",
           "type": "collect",
           "hud": {
             "key": "m.ch17_deed_night_raid_scout.o.drain",
