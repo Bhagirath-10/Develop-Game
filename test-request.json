@@ -1,0 +1,12 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "towns_diag-site-assets-tiles",
+   "file": "test_towns_diag.mjs",
+   "env": {
+    "TILES": "site/assets/tiles"
+   }
+  }
+ ]
+}
