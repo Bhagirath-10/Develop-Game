@@ -189,16 +189,14 @@
       "objectives": [
         {
           "id": "people",
-          "type": "escort",
+          "type": "talk_to",
           "hud": {
             "key": "m.side_re_flood_at_the_ferry.o.people",
             "en": "Get the three of them into the boat, the old woman first.",
             "hi": "तीनों को नाव में बिठाओ, बूढ़ी माँ को पहले।"
           },
-          "target": "obj_family",
-          "count": 3,
-          "location": "loc_ganga_sandbar_hastina",
-          "radius_m": 6,
+          "target": "npc_a_farmer",
+          "radius_m": 4,
           "params": {
             "board": "obj_ferry_boat"
           }
@@ -217,8 +215,7 @@
           "radius_m": 12,
           "params": {
             "tow_rope": true,
-            "done_flag": "re.flood.cow_saved",
-            "cut_to_m": 220
+            "done_flag": "re.flood.cow_saved"
           }
         },
         {

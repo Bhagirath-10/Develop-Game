@@ -3,7 +3,7 @@
 // (between plays: ; or / ; the test machines of GitHub take only letters, digits and . , : = * / -)
 //   PLAYS="side_a;side_b:1;side_c:0:job.water.turn=voice,dharma.side=pandava" node test_side_late.mjs
 // Each play: the mission, the answer the robot picks (default 0), flags set before it starts (a repeatable job shows
-// another evening); chapter=16 sets the chapter.  Env: PICS=0 (no pictures), LANG2=hi (Hindi words), SIZE=800x360, PLAY_TIME_S (default 240, on GitHub's slower machines 420), SLOW=ms (every body comes that much later, as on a slow phone), HONEST=1 (the slow honest player: walks every metre, watches every scene to its end, reads every answer), LOSE=play_dice (the small games he loses), WHO=1 (who stands where, in every stage).
+// another evening); chapter=16 sets the chapter.  Env: PICS=0 (no pictures), TRACE=1 (where he is at every look), LANG2=hi (Hindi words), SIZE=800x360, PLAY_TIME_S (default 240, on GitHub's slower machines 420), SLOW=ms (every body comes that much later, as on a slow phone), HONEST=1 (the slow honest player: walks every metre, watches every scene to its end, reads every answer), LOSE=play_dice (the small games he loses), WHO=1 (who stands where, in every stage).
 // Pictures: out/side_late/<mission>_<n>_<stage>.jpg, and ..._scene-<conversation>.jpg as each scene with its own camera begins.  Exit code 1 when a play does not end in MISSION PASSED.
 import { watchFaces, drawnFault, faceNote } from './face_check.mjs';
 import fs from 'node:fs';
@@ -85,6 +85,7 @@ for (const [n, p] of plays.entries()) {
       st = await status(); const ready = await page.evaluate(() => { const L = window.__late, F = window.__faces; if (F.ready) { const x = 'scene-' + F.ready; F.ready = null; return x; } const r = L.ready; L.ready = null; return r; });
       for (const x of await page.evaluate(() => window.__late.seen.splice(0))) seen.push(x);
       if (ready) { if (PICS) await shot(ready); else await page.evaluate(() => window.__preview.game.autopilot().pause(false)); if (process.env.WHO) console.log(`      ${ready}: ${await page.evaluate(() => window.__preview.game.autopilot().peek((g) => [...g.npcs.values()].filter((x) => !x.gone && !/^npc_[as]_town|walker/.test(x.id)).map((x) => { let vis = !!x.obj; for (let o = x.obj; o; o = o.parent) vis = vis && o.visible; const h = g.heroF0(); return `${x.npcId || x.id}=${x.animalId ? `${x.animalId}x${x.animal ? x.animal.m.length : 0}` : x.charId || x.spec?.char || '?'}${vis ? '' : '(hidden)'}@${Math.round(Math.hypot(x.pos.x - h.x, x.pos.z - h.z))}m`; }).join(' ')))}`); }
+      if (process.env.TRACE) console.log('      ' + await page.evaluate(() => { const g = window.__preview.game._game, k = g.f0ToKm(g.heroF0()), B = g.sys.boat, a = window.__preview.game.autopilot(); return `${Math.round(a.simSeconds || 0)} s ${k.x.toFixed(4)}/${k.y.toFixed(4)} ${B.aboard ? 'aboard' : B.waits ? 'waits' : 'on foot'} cuts ${g.sys.cuts.length} ${a.why || ''}`; }));
       if (['passed', 'failed', 'softlock'].includes(st.status) || errors.some((e) => !/^(picture|scene)/.test(e)) || Date.now() - t0 > LIMIT) break;
       await sleep(120);
     }
@@ -106,6 +107,9 @@ for (const [n, p] of plays.entries()) {
   }, { at: st.held.at }).catch((e) => 'no map: ' + String(e).slice(0, 200)));
   if (st.gaps) console.log(`      result ${JSON.stringify(st.result || {}).slice(0, 400)}`);
   { const rooms = await page.evaluate(() => window.__late.rooms).catch(() => []); if (rooms && rooms.length) console.log(`      room for the team: ${rooms.join('; ')}`); }
+  // in a boat that comes no further: the river round him, north up, 10 m a sign (~ water for the boat, - too shallow, . land, @ he, G the goal)
+  if (!ok && st.status === 'softlock') { const m = await page.evaluate(() => { const g = window.__preview.game._game, B = g.sys.boat; if (!B || !B.on) return ''; const h = g.heroF0(), goal = B.goalAt(), V = h.constructor, k = g.f0ToKm(h); let out = `      the river round km ${k.x.toFixed(3)}/${k.y.toFixed(3)}, ${B.aboard ? 'aboard' : B.waits ? 'waits for the boat' : 'landed'}, he stands ${B.wet(h) ? 'on water' : 'on the ground'}\n`;
+    for (let z = -200; z <= 200; z += 10) { let row = '      '; for (let x = -200; x <= 200; x += 10) { const q = new V(h.x + x, 0, h.z + z), y = g.ground(q); row += !x && !z ? '@' : goal && Math.abs(goal.x - q.x) <= 5 && Math.abs(goal.z - q.z) <= 5 ? 'G' : y === null || y === undefined ? '?' : B.wet(q) ? '~' : y < 0.65 ? '-' : '.'; } out += row + '\n'; } return out; }).catch((e) => 'no map: ' + String(e).slice(0, 200)); if (m) console.log(m); }
   if (process.env.HONEST === '1') console.log(`      game time ${st.simSeconds} s; each stage from second ${JSON.stringify(st.stageAt || {})}; jumps ${st.teleports}, road skipped ${st.skippedKm} km; longest: ${(await page.evaluate(() => Object.entries(window.__late.spent).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, v]) => `${Math.round(v)} s ${k}`)).catch(() => [])).join(' | ')}`);
   await ctx.close().catch(() => {});
 }
