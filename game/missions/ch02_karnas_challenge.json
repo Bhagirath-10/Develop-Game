@@ -183,6 +183,8 @@
         { "do": "spawn_npc", "id": "vidura", "npc": "npc_vidura", "model": "minister", "location": "loc_arena_queens_stand" },
         { "do": "spawn_npc", "id": "vasanti", "npc": "npc_p_vasanti", "model": "maid", "location": "loc_arena_queens_stand" },
         { "do": "set_time", "hour": 18 },
+        { "do": "despawn", "id": "adhiratha" },
+        { "do": "spawn_npc", "id": "adhiratha", "npc": "npc_adhiratha", "model": "suta_old", "location": "loc_arena_spot_father" },
         { "do": "play_cutscene", "conversation": "c_father" }
       ],
       "objectives": [

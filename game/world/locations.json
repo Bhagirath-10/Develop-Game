@@ -6632,6 +6632,66 @@
   "kind": "ford",
   "chapters": [3, 3],
   "note": "The near bank, where carts go on the raft; loc_kampilya_ferry is out in the river. [DESIGN]"
+ },
+ {
+  "id": "loc_arena_spot_father",
+  "name": {
+   "en": "On the sand of the arena",
+   "hi": "रंगभूमि की रेत पर"
+  },
+  "at": {
+   "poi": "arena"
+  },
+  "spot": true,
+  "offset_m": [0.4, -1.7],
+  "kind": "arena",
+  "chapters": [2, 2],
+  "note": "One person's place in the scenes here. [DESIGN]"
+ },
+ {
+  "id": "loc_royal_stables_dyuman",
+  "name": {
+   "en": "Before the royal stables",
+   "hi": "राजकीय अश्वशाला के सामने"
+  },
+  "at": {
+   "settlement": "hastinapura"
+  },
+  "spot": true,
+  "offset_m": [245.6, -151.4],
+  "kind": "stable",
+  "chapters": [2, 2],
+  "note": "One person's place in the scenes here. [DESIGN]"
+ },
+ {
+  "id": "loc_royal_stables_adhiratha",
+  "name": {
+   "en": "Before the royal stables",
+   "hi": "राजकीय अश्वशाला के सामने"
+  },
+  "at": {
+   "settlement": "hastinapura"
+  },
+  "spot": true,
+  "offset_m": [243.6, -150.9],
+  "kind": "stable",
+  "chapters": [2, 2],
+  "note": "One person's place in the scenes here. [DESIGN]"
+ },
+ {
+  "id": "loc_royal_stables_hero",
+  "name": {
+   "en": "Before the royal stables",
+   "hi": "राजकीय अश्वशाला के सामने"
+  },
+  "at": {
+   "settlement": "hastinapura"
+  },
+  "spot": true,
+  "offset_m": [244.6, -154.6],
+  "kind": "stable",
+  "chapters": [2, 2],
+  "note": "One person's place in the scenes here. [DESIGN]"
  }
 ]
 }

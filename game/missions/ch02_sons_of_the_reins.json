@@ -53,8 +53,8 @@
       "checkpoint": true,
       "on_enter": [
         { "do": "set_time", "hour": 5 },
-        { "do": "spawn_npc", "id": "adhiratha", "npc": "npc_adhiratha", "model": "suta", "location": "loc_royal_stables" },
-        { "do": "spawn_npc", "id": "dyuman", "npc": "npc_o_dyuman", "model": "suta", "location": "loc_royal_stables" },
+        { "do": "spawn_npc", "id": "adhiratha", "npc": "npc_adhiratha", "model": "suta", "location": "loc_royal_stables_adhiratha" },
+        { "do": "spawn_npc", "id": "dyuman", "npc": "npc_o_dyuman", "model": "suta", "location": "loc_royal_stables_dyuman" },
         { "do": "spawn_npc", "id": "pair", "npc": "npc_horse_chariot", "model": "horse_chariot_pair_sindhu", "location": "loc_royal_stables" },
         { "do": "spawn_prop", "id": "obj_bhanu_chariot", "model": "chariot_two_horse_light", "location": "loc_royal_stables" },
         { "do": "play_cutscene", "conversation": "c_intro" }
@@ -257,6 +257,7 @@
     {
       "id": "c_intro",
       "kind": "cutscene",
+      "hero_at": "loc_royal_stables_hero",
       "lines": [
         { "speaker": "npc_o_dyuman", "mood": "amused", "text": { "key": "d.ch02r.intro.1", "en": "Up, Bhanu. Horses do not wait for dreamers.", "hi": "उठो, भानु। घोड़े सपने देखने वालों की राह नहीं देखते।" } },
         { "speaker": "p_bhanu", "mood": "amused", "text": { "key": "d.ch02r.intro.2", "en": "A good dream, father. I won a race. The city shouted my name.", "hi": "अच्छा सपना था, पिताजी। मैं दौड़ जीता। नगर मेरा नाम पुकार रहा था।" } },
