@@ -3561,7 +3561,7 @@
    "at": {
     "poi": "hastina_steps"
    },
-   "offset_m": [-20, 500],
+   "offset_m": [-120, 500],
    "kind": "temple_grove",
    "chapters": [10, 11],
    "note": "[EPIC] (mem) the Pandavas halt at the banyan Pramana. ch10 says north of hastina_steps; ch11 notes say near hastina_ghat (south): north of the steps taken."

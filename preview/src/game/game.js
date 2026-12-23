@@ -35,7 +35,7 @@ import { Bins, kitMaterials, smallCrown } from '../render/kit.js';
 import { audio } from '../audio/audio.js';
 import { drawShopBlip } from './economy.js';
 import { failCard, wireMissionCard, missionCardTest, oneLine } from './mission_card.js';
-import { sceneShot, stepApart, shotFault, shotCamera } from './scene_shot.js';
+import { sceneShot, stepApart, toldOf, shotFault, shotCamera } from './scene_shot.js';
 import { inTopBand, inFeed } from '../ui/labelzone.js';
 import { clueHidesMarker } from '../ui/guidance.js';
 import { Acting } from './acting.js';
@@ -1139,7 +1139,7 @@ class Game {
     if (other && other !== 'hero') this.state.yaw = yawTo(this.heroF0(), other.pos);
     // the picture cuts to him: he looks at the listener already, and is not seen to turn
     for (const x of [speaker, listener]) if (x && x !== 'hero' && x.faceTarget && x.pos && !(x.speed > 0.05)) x.yaw = yawTo(x.pos, x.faceTarget);
-    this.cine.who = { speaker, listener, e };
+    this.cine.who = { speaker, listener, e, told: speaker ? null : toldOf(this, lines, e.index, ent) };
   }
   // for the play tests: what is wrong with the picture of the one who speaks now (null: his face is well seen)
   sceneFault(planned) { const w = this.cine && this.cine.who; return w && w.speaker ? shotFault(this, planned ? shotCamera(this) : this.camera, w.speaker, w.listener) : null; }
@@ -1169,7 +1169,7 @@ class Game {
       // no clear place near the tree: the wide shot from behind the princes
       return { pos: this.sceneOf(st.spot).addScaledVector(st.toTree, -7).add(V(0, 2.6, 0)).addScaledVector(st.side, 2), look: bird.clone().add(V(0, -1.2, 0)) };
     }
-    return speaker ? sceneShot(this, w) : null;       // the face of the one who speaks, seen (scene_shot.js)
+    return speaker || w.told ? sceneShot(this, w) : null;       // the face of the one who speaks, seen (scene_shot.js)
   }
   arjunaShoots() {
     const n = this.npcByMission('arjuna'); if (!n || !this.bird || this.headOff) return;
@@ -1524,7 +1524,7 @@ class Game {
       let el = this.tags.get(n.id);
       if (!el) { el = document.createElement('div'); el.className = 'label g-tag'; box.appendChild(el); this.tags.set(n.id, el); el.dataset.npc = n.npcId; }
       const p = this.headOf(n).add(V(0, 0.35, 0)); const dist = p.distanceTo(cam.position); p.project(cam);
-      const show = n.loaded && !n.retired && !this.cine && !this.failInfo && !(bub && bub.has('mission:' + n.id)) && dist < 22 && p.z < 1 && p.z > -1 && Math.abs(p.x) < 1.1 && Math.abs(p.y) < 1.1 && !inTopBand((-p.y * 0.5 + 0.5) * h) && !inFeed((p.x * 0.5 + 0.5) * w, (-p.y * 0.5 + 0.5) * h) && this.inSight(n);
+      const show = n.loaded && !n.retired && !(n.animal && n.down && !n.dead) && !this.cine && !this.failInfo && !(bub && bub.has('mission:' + n.id)) && dist < 22 && p.z < 1 && p.z > -1 && Math.abs(p.x) < 1.1 && Math.abs(p.y) < 1.1 && !inTopBand((-p.y * 0.5 + 0.5) * h) && !inFeed((p.x * 0.5 + 0.5) * w, (-p.y * 0.5 + 0.5) * h) && this.inSight(n);
       el.style.display = show || n.meter > 0 ? 'block' : 'none';
       if (!show && !(n.meter > 0)) continue;
       const html = `${this.hud.name(n.npcId)}${n.standIn && document.body.classList.contains('debug') ? ' <small>· stand-in</small>' : ''}` + (n.meter > 0 ? `<i class="eye" style="--m:${n.meter.toFixed(2)}"></i>` : '');

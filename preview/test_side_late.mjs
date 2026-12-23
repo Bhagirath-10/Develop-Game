@@ -64,13 +64,13 @@ for (const [n, p] of plays.entries()) {
         g.bus.on('StageStarted', (e) => { window.__late.seen.push(e.stageId); window.__late.want = e.stageId; window.__late.t = ap.simT; });
         if (g.runner.ctx?.stageId) window.__late.want = g.runner.ctx.stageId;
         const watch = ap.watch.bind(ap);
-        ap.watch = () => { watch(); const l = window.__late, F = window.__faces; if (F.ready) { if (pics) l.ready = 'scene-' + F.ready; else ap.paused = false; F.ready = null; return; } if (pics && !ap.paused && !l.ready && l.want && ap.simT - l.t >= 0.05) { l.ready = l.want; l.want = null; ap.paused = true; ap.renderLeft = 3; } };
+        ap.watch = () => { watch(); const l = window.__late; if (pics && !ap.paused && !window.__faces.ready && !l.ready && l.want && ap.simT - l.t >= 0.05) { l.ready = l.want; l.want = null; ap.paused = true; ap.renderLeft = 3; } };
       });
     }, { fl: p.flags, choice: p.choice, pics: PICS });
     for (;;) {
-      st = await status(); const ready = await page.evaluate(() => { const r = window.__late.ready; window.__late.ready = null; return r; });
+      st = await status(); const ready = await page.evaluate(() => { const L = window.__late, F = window.__faces; if (F.ready) { const x = 'scene-' + F.ready; F.ready = null; return x; } const r = L.ready; L.ready = null; return r; });
       for (const x of await page.evaluate(() => window.__late.seen.splice(0))) seen.push(x);
-      if (ready) { await shot(ready); if (process.env.WHO) console.log(`      ${ready}: ${await page.evaluate(() => window.__preview.game.autopilot().peek((g) => [...g.npcs.values()].filter((x) => !x.gone && !/^npc_[as]_town|walker/.test(x.id)).map((x) => { let vis = !!x.obj; for (let o = x.obj; o; o = o.parent) vis = vis && o.visible; const h = g.heroF0(); return `${x.npcId || x.id}=${x.animalId ? `${x.animalId}x${x.animal ? x.animal.m.length : 0}` : x.charId || x.spec?.char || '?'}${vis ? '' : '(hidden)'}@${Math.round(Math.hypot(x.pos.x - h.x, x.pos.z - h.z))}m`; }).join(' ')))}`); }
+      if (ready) { if (PICS) await shot(ready); else await page.evaluate(() => window.__preview.game.autopilot().pause(false)); if (process.env.WHO) console.log(`      ${ready}: ${await page.evaluate(() => window.__preview.game.autopilot().peek((g) => [...g.npcs.values()].filter((x) => !x.gone && !/^npc_[as]_town|walker/.test(x.id)).map((x) => { let vis = !!x.obj; for (let o = x.obj; o; o = o.parent) vis = vis && o.visible; const h = g.heroF0(); return `${x.npcId || x.id}=${x.animalId ? `${x.animalId}x${x.animal ? x.animal.m.length : 0}` : x.charId || x.spec?.char || '?'}${vis ? '' : '(hidden)'}@${Math.round(Math.hypot(x.pos.x - h.x, x.pos.z - h.z))}m`; }).join(' ')))}`); }
       if (['passed', 'failed', 'softlock'].includes(st.status) || errors.some((e) => !/^(picture|scene)/.test(e)) || Date.now() - t0 > LIMIT) break;
       await sleep(120);
     }
