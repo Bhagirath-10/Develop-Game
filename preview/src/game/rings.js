@@ -44,7 +44,7 @@ export class Rings {
     }
     for (const r of [...O.list]) {
       const inside = flat(r.p).distanceTo(flat(hero)) < 1.5; r.left -= dt; r.in = inside ? r.in + dt : Math.max(0, r.in - dt); const k = r.left / r.max; r.o.userData.ring.material.opacity = 0.5 + 0.35 * Math.sin(r.left * (k < 0.35 ? 16 : 7)); r.o.userData.ring.material.color.setHex(inside ? 0x8fe07a : k < 0.35 ? 0xff5a26 : 0xffc648);
-      if (inside && MOVES.act_sweep && r.in < 0.1 && g.c.heroControls.heroGesture) g.c.heroControls.heroGesture(spark ? 'act_sweep' : 'act_stop', 1);
+      if (inside && MOVES.work_sweep && r.in < 0.1 && g.c.heroControls.heroGesture) g.c.heroControls.heroGesture(spark ? 'work_sweep' : 'act_stop', 1);
       if (r.in >= (spark ? 0.8 : 1)) { O.list.splice(O.list.indexOf(r), 1); this.free(r); audio.ui('pickup'); if (!spark && O.n % 2) this.say('calm', 1.2); continue; }
       if (r.left <= 0) {
         O.list.splice(O.list.indexOf(r), 1); this.free(r); O.bad++; this.say(spark ? 'burnt' : 'loose', 1.6); audio.ui('back'); const C = this.sys.ctx; if (!C) return;

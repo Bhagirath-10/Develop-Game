@@ -47,7 +47,7 @@ export class BoatRide {
     if (!this.wet(hero)) { O.dry = (O.dry || 0) + dt; if (O.dry > 1) { O.undo(); O.aboard = false; O.dry = 0; this.board(); return; } } else O.dry = 0;      // brought to another place: again to the water
     O.t += dt; let d = S.yaw - O.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); O.yaw += d * Math.min(1, dt * 2.4);
     const at = hero.clone(); at.y = WATER_Y - 0.1 + Math.sin(O.t * 1.7) * 0.03; this.sys.moveThing(O.boat, at); if (O.boat.look) O.boat.look.rotation.y = O.yaw; else O.boat.obj.rotation.y = O.yaw;
-    if (S.speed > 0.4 && g.c.heroControls.heroGesture) { O.oar = (O.oar || 0) - dt; if (O.oar <= 0) { O.oar = 1.1; g.c.heroControls.heroGesture('act_row', 1.4); } }
+    if (S.speed > 0.4 && g.c.heroControls.heroGesture) { O.oar = (O.oar || 0) - dt; if (O.oar <= 0) { O.oar = 1.1; g.c.heroControls.heroGesture('work_row', 1.05); } }
     O.crew.forEach((n, i) => { const p = at.clone().add(V(-Math.sin(O.yaw), 0, -Math.cos(O.yaw)).multiplyScalar(1.1 + i * 0.9)); p.y = DECK; n.pos.copy(p); n.obj.position.copy(p); n.yaw = O.yaw; n.obj.rotation.y = O.yaw; n.speed = 0; });
     if (!O.c.logs || !goal) return; const dir = flat(goal).sub(flat(hero)); if (dir.length() < 24) { for (const l of O.logs) l.o.visible = false; return; } dir.normalize();
     if (O.told !== undefined) { O.told -= dt; if (O.told > 0) return; O.told = undefined; this.say(O.c.burning ? 'fire' : 'logs', 3); }
