@@ -362,7 +362,7 @@ async function run(name, opts) {
   // ten real blows (a click, a tap of Strike); before each the three stand where they were (a blow pushes a man back)
   const placeBy = () => E(() => { const h = window.__preview.hero._h, g = h.game, B = window.__by; const f = g.npcs.get(B.foe);
     for (const k of ['foe', 't1', 't2']) { const n = g.npcs.get(B[k]); if (n) B.put(n, B.at[k]); }
-    if (f && f.tac) { f.tac.cd = 99; f.tac.state = 'circle'; f.tac.token = false; f.hp = f.maxHp = 9999; } g.sys.heroHp = 100; h.melee.flinch = 0; h.melee.lock = null; });
+    if (f && f.tac) { f.tac.cd = 99; f.tac.state = 'circle'; f.tac.token = false; f.hp = f.maxHp = 9999; } g.sys.heroHp = 100; h.melee.flinch = 0; h.melee.lock = null; h.moves.bala = Math.max(h.moves.bala, 60); window.__byBala = Math.min(window.__byBala ?? 100, h.moves.bala); });
   for (let i = 0; i < 10; i++) {
     await placeBy(); await frames(1);
     if (touch) { const b = await E(() => { const e = document.querySelector('#hero-ui .hc-btn[data-hc="attack"].on'); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }); if (b) await page.touchscreen.tap(b.x, b.y); }
@@ -370,8 +370,9 @@ async function run(name, opts) {
     for (let f = 0; f < 30; f++) { await frames(1); if (!(await E(() => !!window.__preview.hero._h.melee.attack))) break; }
   }
   const byLog = await E(() => window.__preview.hero._h.melee.log.slice());
+  const byWhy = await E(() => { const h = window.__preview.hero._h, g = h.game; const el = document.elementFromPoint(640, 360); return { locked: g.inputLocked(), ui: window.__preview.ui.mode(), at: el ? (el.id || el.className || el.tagName) : null, ctx: h.ctxNow, weapon: h.weapons.current, strikes: h.counts.strike, bala: Math.round(h.moves.bala), mission: g.runner.ctx && g.runner.ctx.def.id, cine: !!g.cine, choice: !!g.choice, fail: !!g.failInfo }; });
   const onFoe = byLog.filter((l) => /^hit test_by|^foe_/.test(l)).length, onTown = byLog.filter((l) => l.startsWith('innocent')).length;
-  check(`a townsman between and one beside the hero and his foe: ten ${touch ? 'taps of Strike' : 'clicks'} never strike a townsman`, by.loaded && onTown === 0 && onFoe >= 5, { onFoe, onTown, log: byLog.slice(-8) });
+  check(`a townsman between and one beside the hero and his foe: ten ${touch ? 'taps of Strike' : 'clicks'} never strike a townsman`, by.loaded && onTown === 0 && onFoe >= 5, { onFoe, onTown, log: byLog.slice(-8), why: byWhy });
   // with no foe near, a blow at a townsman is still a crime
   const crime = await E(async () => {
     const h = window.__preview.hero._h, g = h.game, B = window.__by; let seen = 0; const off = g.bus.on('Crime', (e) => { if (e.kind === 'strike_person') seen++; });
@@ -477,11 +478,13 @@ async function run(name, opts) {
         // the open one at 9 m where the hero sees him clearly (behind the hero or to a side: a tree or a house there too
         // on the full page would hide him as well)
         const oid = tc.testSpawn('bandit', 9, Math.PI, 'test_open'); const o = g.npcs.get(oid); tc.init(o); o.tac.engaged = true;
+        const tried = [];
         for (const a2 of [Math.PI, Math.PI - 0.6, Math.PI + 0.6, Math.PI / 2, -Math.PI / 2, Math.PI - 1.2, Math.PI + 1.2]) {
           const y = h.state.yaw + a2; put(oid, h.state.pos.clone().add(new V3(Math.sin(y) * 9, 0, Math.cos(y) * 9)));
-          if (!mel.behindWall(h.actorFor('mission', o))) break;
+          const bw = mel.behindWall(h.actorFor('mission', o)); tried.push([Math.round(a2 * 10) / 10, bw]); if (!bw) break;
         }
-        mel.lock = null; const r = mel.ranked(); out.c2 = { first: r[0] && r[0].a.ref.id, open: oid, behindLock: r.some((x) => x.a.ref.id === fid) };
+        out.c2tried = tried;
+        mel.lock = null; const r = mel.ranked(); out.c2 = { first: r[0] && r[0].a.ref.id, open: oid, behindLock: r.some((x) => x.a.ref.id === fid), tried: out.c2tried, foes: mel.foes().map((a) => [a.ref.id, Math.round(a.pos(new V3()).distanceTo(h.state.pos) * 10) / 10, a.down]) };
         // C4: a foe behind the house at 10 m stays idle for 20 s
         g.despawnNpc(oid); g.despawnNpc(fid);
         const iid = tc.testSpawn('bandit', 2, 0, 'test_idle'); const idle = put(iid, behind(10));
