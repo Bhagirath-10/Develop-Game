@@ -1,7 +1,7 @@
 // The faded edges of the built tiles' roads (src/render/roadedge.js) on the real page: the west gate, the north gate, the
 // fork before it, the road from the side and where two tiles meet; each picture without and with them, draws, triangles.
 //   node preview/test_roadedge.mjs      (after: npm run build)     EDGE_Q=phone|low|high
-// Writes preview/out/roadedge_<tier>/report.json and the pictures; exits 1 on a failed check or a page error.
+// Writes preview/out/roadedge/ (roadedge_low/, roadedge_high/)report.json and the pictures; exits 1 on a failed check or a page error.
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -11,7 +11,7 @@ import { serve } from './serve.mjs';
 const require = createRequire(import.meta.url);
 let playwright;
 try { playwright = require('playwright'); } catch { playwright = require('/opt/node-tools/node_modules/playwright'); }
-const HERE = path.dirname(fileURLToPath(import.meta.url)), OUT = path.join(HERE, 'out', 'roadedge_' + (process.env.EDGE_Q || 'phone')); fs.mkdirSync(OUT, { recursive: true });
+const HERE = path.dirname(fileURLToPath(import.meta.url)), OUT = path.join(HERE, 'out', 'roadedge' + (process.env.EDGE_Q && process.env.EDGE_Q !== 'phone' ? '_' + process.env.EDGE_Q : '')); fs.mkdirSync(OUT, { recursive: true });
 const Q = process.env.EDGE_Q || 'phone', SLOW = process.env.CI ? 3 : 1;
 const report = { started: new Date().toISOString(), tier: Q, checks: [], errors: [], numbers: {} }; let failed = 0;
 const check = (what, ok, d) => { report.checks.push({ what, ok: !!ok, d }); if (!ok) failed++; console.log(`${ok ? 'PASS' : 'FAIL'} ${what}${d !== undefined ? ' ' + JSON.stringify(d).slice(0, 500) : ''}`); };

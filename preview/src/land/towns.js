@@ -201,21 +201,45 @@ function villageHouse(it, m) {
 // ---------------------------------------------------------------- a place's layout (metres east, north of its middle)
 // items: { k: piece, x, y, rot, w, h, d } ; solids: { x, y, hw, hd, rot } (boxes the hero bumps into)
 // spots: [x, y] km of the places missions use (locations.json): no house, hut or stall stands on one (9 m round it)
-export function layout(s, chapter = 1, spots = []) {
+// ground: (x, y km) -> the land's height; with it nothing of an open place (a camp, a village) stands in a river: a piece
+// whose foot would lie lower than DRY_H is left out, a hut or a pen looks for a dry spot round the middle first
+const FOOT = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+export const DRY_H = WATER_Y + 0.5;
+export function layout(s, chapter = 1, spots = [], ground = null) {
   const R = (i) => hash2(Math.round(s.x * 997) + i * 13, Math.round(s.y * 991) - i * 7, 77);
   const items = [], solids = [], streets = [];
   const near = spots.filter((p) => Math.abs(p[0] - s.x) < s.size + 0.2 && Math.abs(p[1] - s.y) < s.size + 0.2).map((p) => [(p[0] - s.x) * 1000, (p[1] - s.y) * 1000, p[2]]);
   const KEEP = new Set(['wall', 'tower', 'post', 'well', 'altar', 'banner']);
+  // is the ground dry under a piece (its middle and corners)?  The heights are asked every 40 m first: most pieces of a
+  // camp lie well above the water, and only those near it are looked at one by one
+  const cells = new Map(), H = (x, y) => ground(s.x + x / 1000, s.y + y / 1000);
+  const cell = (i, j) => { const k = i * 4096 + j; let h = cells.get(k); if (h === undefined) cells.set(k, (h = H(i * 40, j * 40))); return h; };
+  const dry = (x, y, rot, w, d) => {
+    if (!ground || s.walled) return true;
+    const i = Math.floor(x / 40), j = Math.floor(y / 40); if (Math.min(cell(i, j), cell(i + 1, j), cell(i, j + 1), cell(i + 1, j + 1)) > DRY_H + 1) return true;
+    const m = H(x, y); if (m < DRY_H) return false; if (m > DRY_H + 0.2 + 0.4 * Math.hypot(w, d)) return true;
+    const c = Math.cos(rot), q = Math.sin(rot);
+    for (const [u, v] of FOOT) { const a = (u * w) / 2, b = (v * d) / 2; if (H(x + a * c - b * q, y + a * q + b * c) < DRY_H) return false; }
+    return true;
+  };
+  // the nearest dry spot to (x, y) for a thing w x d (null: none within `far` metres)
+  const dryNear = (x, y, w, d, far = 160) => {
+    if (dry(x, y, 0, w, d)) return [x, y];
+    for (let r = 4; r <= far; r += 4) for (let k = 0; k < 24; k++) { const a = (k / 24) * Math.PI * 2, X = x + Math.cos(a) * r, Y = y + Math.sin(a) * r; if (dry(X, Y, 0, w, d)) return [X, Y]; }
+    return null;
+  };
   const add = (k, x, y, rot, w, h, d, solid = true) => {
+    if (!dry(x, y, rot, w, d)) return;
     if (!KEEP.has(k) && near.some(([px, py]) => Math.hypot(px - x, py - y) < Math.max(w, d) / 2 + 9)) return;
     items.push({ k, x, y, rot, w, h, d }); if (solid) solids.push({ x, y, hw: w / 2 + 0.15, hd: d / 2 + 0.15, rot, h, see: SEE_THROUGH.has(k) || Math.min(w, d) < 0.8 });
   };
   // the middle's well, altar or fire: about 6 m aside where a mission's place lies within 3 m of it (nobody set
   // there stands in the well), on the side away from the places
-  const aside = (x, y) => {
+  const aside = (x, y, w = 2.4) => {
+    { const p = dryNear(x, y, w, w); if (p) [x, y] = p; }
     if (!near.some(([px, py]) => Math.hypot(px - x, py - y) < 3 + 1.4)) return [x, y];
     let best = [x + 6, y], bd = -1;
-    for (let k = 0; k < 12; k++) { const a = (k / 12) * Math.PI * 2, cx = x + Math.cos(a) * 6.5, cy = y + Math.sin(a) * 6.5, d = Math.min(...near.map(([px, py]) => Math.hypot(px - cx, py - cy))); if (d > bd) { bd = d; best = [cx, cy]; } }
+    for (let k = 0; k < 12; k++) { const a = (k / 12) * Math.PI * 2, cx = x + Math.cos(a) * 6.5, cy = y + Math.sin(a) * 6.5, d = !dry(cx, cy, 0, w, w) ? -1 : Math.min(...near.map(([px, py]) => Math.hypot(px - cx, py - cy))); if (d > bd) { bd = d; best = [cx, cy]; } }
     return best;
   };
   const Rm = s.size * 500;
@@ -345,33 +369,43 @@ export function layout(s, chapter = 1, spots = []) {
   const huts = kind === 'ashrama' ? 3 + Math.round(R(1) * 3) : kind === 'camp' ? 6 + Math.round(R(1) * 6) : kind === 'herders_camp' ? 6 + Math.round(R(1) * 6) : Math.max(8, Math.min(34, Math.round((Rm * Rm) / 520)));
   const piece = kind === 'ashrama' ? 'leaf' : kind === 'camp' ? 'tent' : kind === 'herders_camp' ? 'round' : kind === 'forest_village' ? 'round' : null;
   // the open ground in the middle: a well (a fire altar at a hermitage)
-  const [mx, my] = aside(0, 0);
+  const [ox, oy] = dryNear(0, 0, 8, 8) || [0, 0], [mx, my] = aside(ox, oy);
   if (kind === 'ashrama') add('altar', mx, my, 0, 2.2, 1, 2.2);
   else if (kind === 'camp' || kind === 'herders_camp') { add('fire', mx, my, 0, 2, 1, 2, false); const [lx, ly] = aside(mx + 4, my + 2); add('logs', lx, ly, 0.6, 3, 1, 1.2); }
   else add('well', mx, my, 0, 2.4, 1.1, 2.4);
   const ring0 = kind === 'ashrama' ? 14 : 16;
   for (let i = 0; i < huts; i++) {
     const a = (i / huts) * Math.PI * 2 + R(i + 40) * 0.5, r = ring0 + R(i + 60) * Math.max(10, Rm * 0.55);
-    const x = Math.cos(a) * r, y = Math.sin(a) * r, rot = Math.atan2(-x, y);     // the door to the middle
     const k = piece || (R(i + 80) < 0.4 ? 'round' : R(i + 81) < 0.7 ? 'thatch' : 'flat');
     const w = k === 'round' ? 5 + R(i) * 2 : k === 'leaf' ? 3.2 : k === 'tent' ? 3.5 : 6 + R(i) * 3;
     const d = k === 'round' ? w : k === 'leaf' ? 4.5 : k === 'tent' ? 5 : 6 + R(i + 1) * 3;
     const h = k === 'round' ? 3.2 : k === 'leaf' ? 2.6 : k === 'tent' ? 2.4 : 3.3;
-    if (items.some((o) => Math.hypot(o.x - x, o.y - y) < (o.w + w) * 0.73)) continue;
-    add(k, x, y, rot, w, h, d);
+    const taken = (x, y) => items.some((o) => Math.hypot(o.x - x, o.y - y) < (o.w + w) * 0.73);
+    // (round the middle; where that is water, the first dry spot further round it or further out)
+    let x = ox + Math.cos(a) * r, y = oy + Math.sin(a) * r;
+    if (!dry(x, y, Math.atan2(ox - x, y - oy), w, d)) for (let t = 1; t < 60; t++) {
+      const b = a + (t % 2 ? 1 : -1) * Math.ceil(t / 2) * 0.35, q = r + Math.floor(t / 18) * 9, X = ox + Math.cos(b) * q, Y = oy + Math.sin(b) * q;
+      if (dry(X, Y, Math.atan2(ox - X, Y - oy), w, d) && !taken(X, Y)) { x = X; y = Y; break; }
+    }
+    if (taken(x, y)) continue;
+    add(k, x, y, Math.atan2(ox - x, y - oy), w, h, d);                              // the door to the middle
   }
   // cattle pens of posts (herders, villages): a ring with a gap
   if (kind === 'herders_camp' || kind === 'village' || kind === 'hamlet') {
     const pens = kind === 'herders_camp' ? 2 + Math.round(R(5)) : 1;
     for (let p = 0; p < pens; p++) {
-      const a = R(90 + p) * Math.PI * 2, d = ring0 + Math.max(10, Rm * 0.55) + 22, cx = Math.cos(a) * d, cy = Math.sin(a) * d, pr = 10 + R(91 + p) * 6;
+      const a0 = R(90 + p) * Math.PI * 2, d = ring0 + Math.max(10, Rm * 0.55) + 22, pr = 10 + R(91 + p) * 6;
+      // (all of it on dry ground, else further round; none where no side is dry)
+      let cx, cy, ok = false;
+      for (let t = 0; t < 18 && !ok; t++) { const a = a0 + (t % 2 ? 1 : -1) * Math.ceil(t / 2) * 0.35; cx = ox + Math.cos(a) * d; cy = oy + Math.sin(a) * d; ok = true; for (let q = 0; ok && q < 22; q++) ok = dry(cx + Math.cos((q / 22) * Math.PI * 2) * pr, cy + Math.sin((q / 22) * Math.PI * 2) * pr, 0, 1, 1); if (ok && t && solids.some((o) => o.ring && Math.hypot(o.x - cx, o.y - cy) < o.ring + pr + 2)) ok = false; }
+      if (!ok) continue;
       for (let q = 0; q < 22; q++) { if (q === 0) continue; const b = (q / 22) * Math.PI * 2; add('post', cx + Math.cos(b) * pr, cy + Math.sin(b) * pr, b, 0.18, 1.3, 0.18, false); }
       solids.push({ x: cx, y: cy, ring: pr });
     }
   }
-  if (kind === 'camp' && /timber|raft|charcoal|angara/.test(s.id)) for (let i = 0; i < 6; i++) add('logs', 22 + i * 4, -10 + R(i + 200) * 8, R(i) * 0.4, 4, 1, 1.4);
-  if (kind === 'camp' && /quarry/.test(s.id)) for (let i = 0; i < 9; i++) add('stone', 18 + (i % 3) * 3, -6 + Math.floor(i / 3) * 3, R(i) * 0.6, 1.6, 1 + R(i + 3), 1.4);
-  return { items, solids, streets, R: Rm + 40 };
+  if (kind === 'camp' && /timber|raft|charcoal|angara/.test(s.id)) for (let i = 0; i < 6; i++) add('logs', ox + 22 + i * 4, oy - 10 + R(i + 200) * 8, R(i) * 0.4, 4, 1, 1.4);
+  if (kind === 'camp' && /quarry/.test(s.id)) for (let i = 0; i < 9; i++) add('stone', ox + 18 + (i % 3) * 3, oy - 6 + Math.floor(i / 3) * 3, R(i) * 0.6, 1.6, 1 + R(i + 3), 1.4);
+  return { items, solids, streets, R: Rm + 40 + Math.hypot(ox, oy) };
 }
 
 // An army's camp: streets of tents in rows (doors to the street), the chief's big tent in the middle with his banner,
@@ -379,7 +413,7 @@ export function layout(s, chapter = 1, spots = []) {
 // it with a gap at each side.  (The mission places keep 9 m clear: add() leaves them out.)
 function armyCamp(s, Rm, R, add, items, solids, streets, aside) {
   const half = Math.max(45, Rm * 0.9), row = 14, col = 9;
-  const [cx, cy] = aside(0, 0);
+  const [cx, cy] = aside(0, 0, 11);
   add('tentR', cx, cy, 0, 11, 7, 11); add('banner', cx + 7, cy + 7, 0, 1, 9, 1, false); add('banner', cx - 7, cy + 7, 0, 1, 9, 1, false);
   for (let j = -Math.floor(half / row); j <= Math.floor(half / row); j++) {
     if (j === 0) continue;                                              // the main street east-west through the middle
@@ -422,7 +456,7 @@ export class LandTowns {
     this.t = 0;
     this.boats = null;
   }
-  lay(s) { const k = s.id + ':' + (s.kind === 'war_camp' ? (this.chapter() >= 13 ? 1 : 0) : 0); let l = this.cache.get(k); if (!l) { l = layout(s, this.chapter(), this.spec.spots); this.cache.set(k, l); } return l; }
+  lay(s) { const k = s.id + ':' + (s.kind === 'war_camp' ? (this.chapter() >= 13 ? 1 : 0) : 0); let l = this.cache.get(k); if (!l) { l = layout(s, this.chapter(), this.spec.spots, (x, y) => this.fn.height(x, y)); this.cache.set(k, l); } return l; }
   // every few frames: places within reach made (one a frame), those far off taken away
   update(km) {
     const O = this.world.origin;

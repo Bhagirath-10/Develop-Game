@@ -62,6 +62,14 @@ export function buildChunk(fn, x0, y0, size, segs, skirt = 0) {
     col[k * 3] = r; col[k * 3 + 1] = g; col[k * 3 + 2] = b;
     aux[k * 4] = Math.round(L.farm * (1 - fo) * 255); aux[k * 4 + 1] = Math.round(fo * 255); aux[k * 4 + 2] = Math.round(Math.max(L.road, L.street) * 255); aux[k * 4 + 3] = Math.round(L.town * 255);
   }
+  // on a fine square's edge the corners a coarser square beside it (32) does not have take the mean of their neighbours'
+  // look: a road's pale corner on one side and dark forest on the other were a hard line on the ground (the heights stay:
+  // people walk on them)
+  if (segs === 64 && size === 1) for (const [from, along] of [[0, 1], [segs * N, 1], [0, N], [segs, N]]) for (let i = 1; i < segs; i += 2) {
+    const k = from + i * along, a = k - along, b = k + along;
+    for (let q = 0; q < 3; q++) { nrm[k * 3 + q] = (nrm[a * 3 + q] + nrm[b * 3 + q]) / 2; col[k * 3 + q] = (col[a * 3 + q] + col[b * 3 + q]) / 2; }
+    for (let q = 0; q < 4; q++) aux[k * 4 + q] = Math.round((aux[a * 4 + q] + aux[b * 4 + q]) / 2);
+  }
   // the skirt: the edge's corners again, lower (one ring, anticlockwise from the south-west)
   if (skirt) {
     let v = N * N;

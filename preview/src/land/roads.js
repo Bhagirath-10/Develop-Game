@@ -59,16 +59,29 @@ export class LandRoads {
     });
     this.at = null; this.graph = null;
   }
-  // the strips round km (made again after 300 m, or when the tiles change)
+  // the strips round km, made again after a way (`again`), or when the tiles or the ground change: in slices of about a
+  // millisecond a frame, the old strip stays until the new one is ready.  force: all of it now (tests)
   update(km, force = false) {
-    const O = this.world.origin, tk = [...this.world.tiles.keys()].join(), t = performance.now();
+    const O = this.world.origin, tk = [...this.world.tiles.keys()].join(), t = performance.now(), key = O.x + ',' + O.y;
+    const far = this.at ? Math.hypot(this.at.x - km.x, this.at.y - km.y) : Infinity;
     // (ground made again near him, in a finer grid: the strip is laid on it again, at most once in a second)
-    if (this.builtAt !== this.built() && t - (this.laidAt || 0) > 1000) force = true;
-    if (!force && this.at && Math.hypot(this.at.x - km.x, this.at.y - km.y) < this.again && this.O === O.x + ',' + O.y && this.tk === tk) return;
-    this.at = { x: km.x, y: km.y }; this.O = O.x + ',' + O.y; this.tk = tk; this.builtAt = this.built(); this.laidAt = t;
+    const laid = !this.job && this.builtAt !== this.built() && t - (this.laidAt || 0) > 1000;
+    if (force || laid || far >= this.again || this.O !== key || this.tk !== tk) {
+      const D = this.drawnAt; this.hurry = !D || Math.hypot(D.x - km.x, D.y - km.y) > this.again * 1.6;            // (he was set down elsewhere, or there is no road yet)
+      this.at = { x: km.x, y: km.y }; this.O = key; this.tk = tk; this.builtAt = this.built(); this.laidAt = t;
+      this.job = this.make(this.at, { x: O.x, y: O.y });
+    }
+    // the old strip in its place while the scene's origin moves under it
+    if (this.drawnO) this.mesh.position.set((this.drawnO.x - O.x) * 1000, 0, -(this.drawnO.y - O.y) * 1000);
+    if (!this.job) return;
+    const end = t + (force ? Infinity : this.hurry ? 4 : 1); let now;
+    do { if (this.job.next().done) { this.job = null; now = performance.now(); break; } now = performance.now(); } while (now < end);
+    const S = this.slices || (this.slices = { n: 0, ms: 0, max: 0, made: 0 }); S.n++; S.ms += now - t; S.max = Math.max(S.max, now - t); if (!this.job) S.made++;
+  }
+  // makes the strips round km and puts them in the scene; gives way after every cross section
+  * make(km, O) {
     const pos = [], col = [], idx = [];
     const R = this.R, R2 = R * R;
-    let budget = this.phone ? 150 : 1200, more = false;         // new heights a frame (the rest the next frames)
     for (const L of this.lines) {
       const b = L.box; if (km.x < b[0] - R || km.x > b[2] + R || km.y < b[1] - R || km.y > b[3] + R) continue;
       const hw = (ROAD_HALF[L.r.cls] || 1.5), c = COL[L.r.cls] || COL.track, kings = L.r.cls === 'kings_road';
@@ -80,9 +93,9 @@ export class LandRoads {
       for (let i = 0; i < L.P.length; i += 2) {
         const x = L.P[i], y = L.P[i + 1];
         const on = (x - km.x) ** 2 + (y - km.y) ** 2 < R2 && !this.fn.inTile(x, y) && !this.world.tileAt(x, y);
-        if (!on) { prev = -1; continue; }
+        if (!on) { prev = -1; if (!(i & 254)) yield; continue; }
         const j = i / 2;
-        if (Number.isNaN(L.H[j])) { if (budget-- <= 0) { more = true; prev = -1; continue; } L.H[j] = this.heightKm ? this.heightKm(x, y) : this.fn.height(x, y); }
+        if (Number.isNaN(L.H[j])) { L.H[j] = this.heightKm ? this.heightKm(x, y) : this.fn.height(x, y); }
         const xa = L.P[Math.max(0, i - 2)], ya = L.P[Math.max(1, i - 1)], xb = L.P[Math.min(L.P.length - 2, i + 2)], yb = L.P[Math.min(L.P.length - 1, i + 3)];
         let tx = xb - xa, ty = yb - ya; const tl = Math.hypot(tx, ty) || 1; tx /= tl; ty /= tl;
         const nx = -ty, ny = tx;           // left (km frame)
@@ -105,16 +118,16 @@ export class LandRoads {
         } else if (prev >= 0) for (let a = 0; a < n - 1; a++) { const p0 = prev + a, p1 = base + a; idx.push(p0, p1 + 1, p0 + 1, p0, p1, p1 + 1); }          // (facing up: the other way round no strip was ever seen from above)
         prev = base;
         old = { row, near, sees };
+        yield;
       }
     }
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-    g.setAttribute('normal', new THREE.Float32BufferAttribute(new Float32Array(pos.length).map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
-    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 4));
+    const g = new THREE.BufferGeometry(), up = new Int8Array(pos.length); for (let i = 1; i < up.length; i += 3) up[i] = 127;
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); yield;
+    g.setAttribute('normal', new THREE.BufferAttribute(up, 3, true));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 4)); yield;
     g.setIndex(pos.length / 3 > 65535 ? new THREE.Uint32BufferAttribute(idx, 1) : new THREE.Uint16BufferAttribute(idx, 1));
-    this.mesh.geometry.dispose(); this.mesh.geometry = g;
+    this.mesh.geometry.dispose(); this.mesh.geometry = g; this.drawnO = O; this.drawnAt = km; this.mesh.position.set(0, 0, 0);
     this.tris = idx.length / 3;
-    if (more) this.at = null;
   }
   // does the ground between two cross sections (rows of km x, height, km y) leave the straight strip?
   bends(A, B) {
@@ -123,7 +136,7 @@ export class LandRoads {
     return false;
   }
   // a built tile came in: its edges' heights are new
-  tilesChanged() { for (const L of this.lines) L.H = null; this.at = null; }
+  tilesChanged() { for (const L of this.lines) L.H = null; this.job = null; this.at = null; }
 
   // ---------------------------------------------------------------- the road network for the GPS
   buildGraph() {

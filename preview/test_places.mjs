@@ -27,7 +27,7 @@ const inside = (b, x, y, pad) => { const c = Math.cos(b.rot), s = Math.sin(b.rot
 let failed = 0, seen = 0; const bad = [];
 for (const s of spec.settlements) for (const chapter of s.kind === 'war_camp' ? [1, 13] : [1]) {
   const reach = s.size * 0.5 + 0.1, here = spec.spots.filter((p) => p[3] && Math.abs(p[0] - s.x) < reach && Math.abs(p[1] - s.y) < reach && !built(p[0], p[1])); if (!here.length || built(s.x, s.y)) continue;
-  const L = layout(s, chapter, spec.spots), H = Math.ceil(L.R + 40), N = 2 * H + 1, free = new Uint8Array(N * N).fill(1);
+  const L = layout(s, chapter, spec.spots, (x, y) => land.height(x, y)), H = Math.ceil(L.R + 40), N = 2 * H + 1, free = new Uint8Array(N * N).fill(1);
   for (const b of L.solids) { if (b.ring) continue; const r = Math.hypot(b.hw, b.hd) + 1; for (let j = Math.max(0, Math.floor(b.y - r + H)); j <= Math.min(N - 1, Math.ceil(b.y + r + H)); j++) for (let i = Math.max(0, Math.floor(b.x - r + H)); i <= Math.min(N - 1, Math.ceil(b.x + r + H)); i++) if (free[j * N + i] && inside(b, i - H, j - H, R)) free[j * N + i] = 0; }
   // from the edge of the place inwards, metre by metre
   const way = new Uint8Array(N * N), q = [0]; way[0] = 1;
@@ -45,6 +45,16 @@ for (const s of spec.settlements) for (const chapter of s.kind === 'war_camp' ? 
     const u = used.get(id) || []; if (why) bad.push({ id, town: s.id, chapter, why, at: [Math.round(x), Math.round(y)], wall: S || null, missions: u });
     if (process.env.PLACES_ALL) console.log(`${why ? 'FAIL' : 'ok  '} ${id} ${s.id} ${Math.round(x)},${Math.round(y)} ${inTown ? 'inside' : 'outside'} ${why || ''}`);
   }
+}
+// no tent, hut, fire or stake of a camp or a village stands in a river: the lowest corner of each piece is at least half
+// a metre over the water line (PLACES_DRY=0: the layout without the ground's heights, to see what this finds)
+{
+  let wet = 0, pieces = 0; const some = [];
+  for (const s of spec.settlements) { if (built(s.x, s.y)) continue; const L = layout(s, 13, spec.spots, process.env.PLACES_DRY === '0' ? null : (x, y) => land.height(x, y)); let n = 0;
+    for (const t of L.items) { pieces++; const c = Math.cos(t.rot), q = Math.sin(t.rot); if ([[0, 0], [-1, -1], [1, -1], [1, 1], [-1, 1]].some(([u, v]) => { const a = (u * t.w) / 2, b = (v * t.d) / 2; return land.height(s.x + (t.x + a * c - b * q) / 1000, s.y + (t.y + a * q + b * c) / 1000) < WATER_Y + 0.5; })) n++; }
+    if (n) { wet += n; some.push(`${s.id} ${n} of ${L.items.length}`); }
+    if (!L.items.length) { wet++; some.push(`${s.id} has nothing left`); } }
+  if (wet) failed++; console.log(`${wet ? 'FAIL' : 'PASS'} no piece of a camp or a village stands in water: ${wet} of ${pieces} do${some.length ? ' (' + some.join(', ') + ')' : ''}`);
 }
 // a place on the land in deep water (a ford, a ferry, a boat or a landing may be)
 for (const [x, y, kind, id] of spec.spots) { if (!id || built(x, y)) continue; const h = land.height(x, y); if (h < 0.65 - 1.1) { const t = spec.settlements.reduce((a, b) => (Math.hypot(b.x - x, b.y - y) < Math.hypot(a.x - x, a.y - y) ? b : a)); bad.push({ id, town: t.id, chapter: 1, why: `lies in water ${(0.65 - h).toFixed(1)} m deep (${kind})`, at: [Math.round((x - t.x) * 1000), Math.round((y - t.y) * 1000)], wall: null, missions: used.get(id) || [] }); } }
