@@ -377,7 +377,7 @@ export class Economy {
     if (this.tab === 'buy') return s.sells.map((id) => {
       const c = CAT[id]; const ok = this.chapterOk(id); const own = c.kind === 'weapon' && this.owns(id);
       const have = c.kind === 'weapon' ? 0 : c.kind === 'arrows' ? h.weapons.arrows : this.carried(id);
-      const note = !ok ? `${this.t('locked_ch')} ${c.ch}` : own ? this.t('owned') : [this.effect(id), have ? `${this.t('you_have')} ${have}` : ''].filter(Boolean).join(' · ');
+      const note = !ok ? this.t('locked_ch').replace('{n}', c.ch) : own ? this.t('owned') : [this.effect(id), have ? `${this.t('you_have')} ${have}` : ''].filter(Boolean).join(' · ');
       return { id, name: h.itemName(id), note, price: this.money(this.priceK(id, s) / 100), off: !ok || own };
     });
     const out = [];
