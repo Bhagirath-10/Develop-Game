@@ -170,10 +170,7 @@
           "target": "npc_s_karmara",
           "location": "loc_virata_east_gate",
           "radius_m": 4,
-          "params": {
-            "collect_item": "item_linchpin_kit",
-            "deliver_to": "npc_x_wheelwright_tvashta"
-          }
+          "params": { "collect_item": "item_linchpin_kit", "deliver_to": "npc_x_wheelwright_tvashta", "cut_to_m": 150 }
         },
         {
           "id": "oil",
@@ -186,12 +183,7 @@
           "target": "obj_oil_shop",
           "location": "loc_viratanagara",
           "radius_m": 4,
-          "params": {
-            "collect_item": "item_oil_flask",
-            "amount": 2,
-            "deliver_to": "npc_x_wheelwright_tvashta",
-            "pay_krishnala": 20
-          }
+          "params": { "collect_item": "item_oil_flask", "amount": 2, "deliver_to": "npc_x_wheelwright_tvashta", "pay_krishnala": 20, "cut_to_m": 150 }
         },
         {
           "id": "spare",
