@@ -39,6 +39,7 @@
    "at": {
     "poi": "ahi_rampart"
    },
+   "set": "assembly",
    "offset_m": [0, 0],
    "kind": "gate",
    "chapters": [3, 3],
@@ -53,7 +54,7 @@
    "at": {
     "settlement": "ahichchhatra"
    },
-   "offset_m": [180, -2200],
+   "offset_m": [180, -2188],
    "kind": "forest",
    "chapters": [3, 3],
    "note": "On road_kampilya_ahichchhatra after the Ganga crossing; ambush of ch03. [DESIGN]"
@@ -94,10 +95,11 @@
    "at": {
     "poi": "arena"
    },
+   "set": "arena",
    "offset_m": [0, 0],
    "kind": "arena",
    "chapters": [1, 13],
-   "note": "[EPIC]"
+   "note": "[EPIC] Stands, viewing hall and gate as in the Adi Parva; their shape is ours."
   },
   {
    "id": "loc_arena_boundary",
@@ -208,11 +210,12 @@
    "at": {
     "poi": "arena_road"
    },
+   "set": "race_stand",
    "offset_m": [-45, 250],
    "clear_radius_m": 30,
    "kind": "arena",
    "chapters": [2, 18],
-   "note": "[DESIGN]"
+   "note": "Benches under a cloth. [DESIGN]"
   },
   {
    "id": "loc_arena_road_track_n195",
@@ -716,10 +719,11 @@
    "at": {
     "poi": "deer_meadow"
    },
+   "set": "hunt_camp",
    "offset_m": [120, 60],
    "kind": "field",
    "chapters": [1, 1],
-   "note": "[DESIGN]"
+   "note": "[DESIGN] Posts of the nets."
   },
   {
    "id": "loc_dhanaka_pen",
@@ -772,10 +776,12 @@
    "at": {
     "poi": "raja_nivesana"
    },
+   "clear_radius_m": 16,
+   "set": "dice_hall",
    "offset_m": [-130, -90],
    "kind": "hall",
    "chapters": [2, 9],
-   "note": "The gaming hall by the palace (ch02, ch09); not the new assembly hall of ch10. [DESIGN]"
+   "note": "The gaming hall by the palace (ch02, ch09); not the new assembly hall of ch10. [DESIGN] A pillared hall of thatch open to the lane, its dice mat, lamps and seats are ours."
   },
   {
    "id": "loc_dice_hall_back",
@@ -788,7 +794,7 @@
    },
    "offset_m": [-130, -108],
    "kind": "other",
-   "chapters": [2, 2],
+   "chapters": null,
    "note": "Back door and yard. [DESIGN]"
   },
   {
@@ -869,10 +875,11 @@
    "at": {
     "poi": "doab_relay"
    },
-   "offset_m": [0, 0],
+   "set": "relay",
+   "offset_m": [-20, 12],
    "kind": "stable",
    "chapters": [3, 13],
-   "note": "[DESIGN]"
+   "note": "Fresh horses in an open stall. [DESIGN]"
   },
   {
    "id": "loc_doab_road_bend",
@@ -924,9 +931,11 @@
    "at": {
     "settlement": "doab_waystation"
    },
+   "set": "waystation",
    "offset_m": [0, 0],
    "kind": "camp",
-   "chapters": [2, 18]
+   "chapters": [2, 18],
+   "note": "A roofed halt with its fires. [DESIGN]"
   },
   {
    "id": "loc_draupadeya_tents",
@@ -1200,10 +1209,11 @@
    "at": {
     "poi": "ekalavya_ground"
    },
+   "set": "clay_teacher",
    "offset_m": [0, 0],
    "kind": "forest",
    "chapters": [1, 1],
-   "note": "[EPIC] place unknown; placed by design."
+   "note": "[EPIC] place unknown; placed by design. The clay figure is in the epic; the leaf roof and hut are ours."
   },
   {
    "id": "loc_elders_hermitage",
@@ -1451,10 +1461,12 @@
    "at": {
     "poi": "raja_nivesana"
    },
+   "clear_radius_m": 12,
+   "set": "gandhara_stable",
    "offset_m": [-270, -50],
    "kind": "stable",
    "chapters": [2, 6],
-   "note": "Stables of Shakuni's horsemen in the Gandhara lane. [DESIGN]"
+   "note": "Stables of Shakuni's horsemen in the Gandhara lane. [DESIGN] An open stall under blue cloths."
   },
   {
    "id": "loc_gandhara_stable_yard",
@@ -1907,10 +1919,11 @@
    "at": {
     "settlement": "hastina_ghat"
    },
+   "set": "landing",
    "offset_m": [0, 0],
    "kind": "other",
    "chapters": [1, 18],
-   "note": "Settlement hastina_ghat."
+   "note": "Settlement hastina_ghat. Goods of the boats on the bank. [DESIGN]"
   },
   {
    "id": "loc_hastina_royal_road",
@@ -2309,6 +2322,7 @@
    "at": {
     "settlement": "kampilya"
    },
+   "set": "street_war",
    "offset_m": [-160, 160],
    "kind": "road",
    "chapters": [3, 5],
@@ -3089,10 +3103,11 @@
    "at": {
     "settlement": "levy_camp"
    },
+   "set": "levy_camp",
    "offset_m": [0, 0],
    "kind": "camp",
    "chapters": [3, 3],
-   "note": "ch03."
+   "note": "ch03. The open tent of the princes, fires, arms and horses in its middle are ours. [DESIGN]"
   },
   {
    "id": "loc_lodging_lane_well",
@@ -3186,6 +3201,8 @@
    "at": {
     "settlement": "hastinapura"
    },
+   "clear_radius_m": 12,
+   "set": "market_lane",
    "offset_m": [80, -130],
    "kind": "shop",
    "chapters": [1, 18],
@@ -3478,10 +3495,12 @@
    "at": {
     "poi": "raja_nivesana"
    },
+   "clear_radius_m": 12,
+   "set": "palace_store",
    "offset_m": [70, 40],
    "kind": "other",
    "chapters": [2, 2],
-   "note": "Store yard a chariot can reach, beside the palace kitchens. [DESIGN]"
+   "note": "Store yard a chariot can reach, beside the palace kitchens. [DESIGN] A roofed store with jars, grain and chests."
   },
   {
    "id": "loc_palace_store_room",
@@ -3962,10 +3981,12 @@
    "at": {
     "settlement": "hastinapura"
    },
+   "clear_radius_m": 12,
+   "set": "royal_stables",
    "offset_m": [250, -150],
    "kind": "stable",
    "chapters": [2, 17],
-   "note": "East of the palace, on the way to the arena and the arena road. [DESIGN]"
+   "note": "East of the palace, on the way to the arena and the arena road. An open stall, harness, hay and a car. [DESIGN]"
   },
   {
    "id": "loc_royal_storehouse",
@@ -4353,10 +4374,12 @@
    "at": {
     "settlement": "hastinapura"
    },
+   "clear_radius_m": 11,
+   "set": "smithy",
    "offset_m": [-220, -320],
    "kind": "shop",
    "chapters": [1, 1],
-   "note": "South-west quarter, downwind of the palace. [DESIGN]"
+   "note": "South-west quarter, downwind of the palace. [DESIGN] A smith's yard: hearth, bellows, block, charcoal."
   },
   {
    "id": "loc_sudeshna_quarters",
@@ -4395,10 +4418,12 @@
    "at": {
     "settlement": "hastinapura"
    },
+   "clear_radius_m": 12,
+   "set": "wheel_yard",
    "offset_m": [310, -320],
    "kind": "house",
    "chapters": [1, 18],
-   "note": "Charioteer-bards' quarter between the royal stables and the arena. [DESIGN]"
+   "note": "Charioteer-bards' quarter between the royal stables and the arena. [DESIGN] The chariot-maker's yard stands here."
   },
   {
    "id": "loc_svayamvara_field",
@@ -5924,6 +5949,878 @@
   "kind": "field",
   "chapters": [9, 9],
   "note": "Side work at the rajasuya: where the common people bring their gifts, on the dry ground before the moat crossing (loc_rajasuya_gate stands in the Yamuna on the big land). [DESIGN]"
+ },
+ {
+  "id": "loc_reed_hut_back",
+  "name": {
+   "en": "The hut itself",
+   "hi": "झोंपड़ी"
+  },
+  "at": {
+   "settlement": "kshetra_grama"
+  },
+  "offset_m": [-900, -157],
+  "kind": "house",
+  "chapters": [17, 18],
+  "note": "Scenery of the side mission, a few steps from its people. [DESIGN]"
+ },
+ {
+  "id": "loc_mothers_basket",
+  "name": {
+   "en": "Where the mother keeps her pots",
+   "hi": "माँ के बर्तनों की जगह"
+  },
+  "at": {
+   "settlement": "kshetra_grama"
+  },
+  "offset_m": [-1097, -3],
+  "kind": "field",
+  "chapters": [17, 18],
+  "note": "Scenery of the side mission, a few steps from its people. [DESIGN]"
+ },
+ {
+  "id": "loc_drill_tents",
+  "name": {
+   "en": "Tents of the levy",
+   "hi": "भर्ती सैनिकों के तंबू"
+  },
+  "at": {
+   "settlement": "upaplavya"
+  },
+  "offset_m": [-38, -352],
+  "kind": "camp",
+  "chapters": [13, 13],
+  "note": "Scenery of the side mission, a few steps from its people. [DESIGN]"
+ },
+ {
+  "id": "loc_drill_weapons",
+  "name": {
+   "en": "Weapon stacks of the drill ground",
+   "hi": "अभ्यास-भूमि के शस्त्र"
+  },
+  "at": {
+   "settlement": "upaplavya"
+  },
+  "offset_m": [-52, -333],
+  "kind": "field",
+  "chapters": [13, 13],
+  "note": "Scenery of the side mission, a few steps from its people. [DESIGN]"
+ },
+ {
+  "id": "loc_dvaita_huts",
+  "name": {
+   "en": "Leaf huts of Dvaita",
+   "hi": "द्वैत वन की पर्णकुटियाँ"
+  },
+  "at": {
+   "poi": "dvaita_lake"
+  },
+  "offset_m": [-309, -258],
+  "kind": "temple_grove",
+  "chapters": [11, 12],
+  "note": "Scenery of the side mission, a few steps from its people. [DESIGN]"
+ },
+ {
+  "id": "loc_beaters_tent",
+  "name": {
+   "en": "Tent of the hired hunters",
+   "hi": "भाड़े के शिकारियों का तंबू"
+  },
+  "at": {
+   "poi": "dvaita_lake"
+  },
+  "offset_m": [-102, -160],
+  "kind": "camp",
+  "chapters": [11, 12],
+  "note": "Scenery of the side mission, a few steps from its people. [DESIGN]"
+ },
+ {
+  "id": "loc_virata_kitchen_store",
+  "name": {
+   "en": "Store of the palace kitchen",
+   "hi": "राजभवन की रसोई का भंडार"
+  },
+  "at": {
+   "settlement": "viratanagara"
+  },
+  "offset_m": [80, 155],
+  "kind": "palace",
+  "chapters": [12, 12],
+  "note": "Scenery of the side mission, a few steps from its people. [DESIGN]"
+ },
+ {
+  "id": "loc_virata_kitchen_wood",
+  "name": {
+   "en": "Wood pile of the palace kitchen",
+   "hi": "राजभवन की रसोई की लकड़ी"
+  },
+  "at": {
+   "settlement": "viratanagara"
+  },
+  "offset_m": [90, 156],
+  "kind": "palace",
+  "chapters": [12, 12],
+  "note": "Scenery of the side mission, a few steps from its people. [DESIGN]"
+ },
+ {
+  "id": "loc_virata_stable_hay",
+  "name": {
+   "en": "Hay of the palace stable",
+   "hi": "राजभवन की अश्वशाला की घास"
+  },
+  "at": {
+   "settlement": "viratanagara"
+  },
+  "offset_m": [127, 64],
+  "kind": "stable",
+  "chapters": [12, 12],
+  "note": "Scenery of the side mission, a few steps from its people. [DESIGN]"
+ },
+ {
+  "id": "loc_gift_tents",
+  "name": {
+   "en": "Tents of the guests",
+   "hi": "अतिथियों के तंबू"
+  },
+  "at": {
+   "poi": "rajasuya_ground"
+  },
+  "offset_m": [-162, 68],
+  "kind": "camp",
+  "chapters": [9, 9],
+  "note": "Scenery of the side mission, a few steps from its people. [DESIGN]"
+ },
+ {
+  "id": "loc_gift_heap",
+  "name": {
+   "en": "Heap of the gifts",
+   "hi": "भेंट का ढेर"
+  },
+  "at": {
+   "poi": "rajasuya_ground"
+  },
+  "offset_m": [-143, 50],
+  "kind": "field",
+  "chapters": [9, 9],
+  "note": "Scenery of the side mission, a few steps from its people. [DESIGN]"
+ },
+ {
+  "id": "loc_gift_line",
+  "name": {
+   "en": "Line of the guests",
+   "hi": "अतिथियों की कतार"
+  },
+  "at": {
+   "poi": "rajasuya_ground"
+  },
+  "offset_m": [-158, 38],
+  "kind": "field",
+  "chapters": [9, 9],
+  "note": "Scenery of the side mission, a few steps from its people. [DESIGN]"
+ },
+ {
+  "id": "loc_race_road_crowd",
+  "name": {
+   "en": "Crowd at the road race",
+   "hi": "दौड़ के दर्शक"
+  },
+  "at": {
+   "poi": "sea_gate"
+  },
+  "offset_m": [72, 238],
+  "kind": "road",
+  "chapters": [7, 9],
+  "note": "Scenery of the side mission, a few steps from its people. [DESIGN]"
+ },
+ {
+  "id": "loc_dice_keeper",
+  "name": {
+   "en": "Seat of the dice keeper",
+   "hi": "पासा-रक्षक का आसन"
+  },
+  "at": {
+   "poi": "raja_nivesana"
+  },
+  "spot": true,
+  "offset_m": [-131.1, -83.7],
+  "kind": "hall",
+  "chapters": [2, 2],
+  "note": "In the old dice hall. [DESIGN]"
+ },
+ {
+  "id": "loc_dice_cheat_seat",
+  "name": {
+   "en": "Seat at the dice mat",
+   "hi": "पासे की चटाई पर आसन"
+  },
+  "at": {
+   "poi": "raja_nivesana"
+  },
+  "spot": true,
+  "offset_m": [-128.3, -85.7],
+  "kind": "hall",
+  "chapters": [2, 2],
+  "note": "In the old dice hall. [DESIGN]"
+ },
+ {
+  "id": "loc_dice_player_1",
+  "name": {
+   "en": "Seat at the dice mat",
+   "hi": "पासे की चटाई पर आसन"
+  },
+  "at": {
+   "poi": "raja_nivesana"
+  },
+  "spot": true,
+  "offset_m": [-131.9, -86.1],
+  "kind": "hall",
+  "chapters": [2, 2],
+  "note": "In the old dice hall. [DESIGN]"
+ },
+ {
+  "id": "loc_dice_loser_seat",
+  "name": {
+   "en": "Edge of the dice mat",
+   "hi": "चटाई का किनारा"
+  },
+  "at": {
+   "poi": "raja_nivesana"
+  },
+  "spot": true,
+  "offset_m": [-127.8, -87.5],
+  "kind": "hall",
+  "chapters": [2, 2],
+  "note": "In the old dice hall. [DESIGN]"
+ },
+ {
+  "id": "loc_dice_guest_seat",
+  "name": {
+   "en": "Seat of the guests",
+   "hi": "अतिथियों का आसन"
+  },
+  "at": {
+   "poi": "raja_nivesana"
+  },
+  "spot": true,
+  "offset_m": [-130, -80.7],
+  "kind": "hall",
+  "chapters": [2, 2],
+  "note": "In the old dice hall. [DESIGN]"
+ },
+ {
+  "id": "loc_dice_before_guest",
+  "name": {
+   "en": "Before the guests' seat",
+   "hi": "अतिथि-आसन के सामने"
+  },
+  "at": {
+   "poi": "raja_nivesana"
+  },
+  "spot": true,
+  "offset_m": [-129.7, -82.5],
+  "kind": "hall",
+  "chapters": [2, 2],
+  "note": "Where one called by a guest of the hall stands. [DESIGN]"
+ },
+ {
+  "id": "loc_ekalavya_shrine",
+  "name": {
+   "en": "The teacher of clay",
+   "hi": "मिट्टी के गुरु"
+  },
+  "at": {
+   "poi": "ekalavya_ground"
+  },
+  "spot": true,
+  "offset_m": [0, 5.2],
+  "kind": "forest",
+  "chapters": [1, 1],
+  "note": "The figure of Drona under its leaf roof. [EPIC] place [DESIGN]"
+ },
+ {
+  "id": "loc_ekalavya_seat",
+  "name": {
+   "en": "Before the clay teacher",
+   "hi": "मिट्टी के गुरु के सामने"
+  },
+  "at": {
+   "poi": "ekalavya_ground"
+  },
+  "spot": true,
+  "offset_m": [-1.6, 1.6],
+  "kind": "forest",
+  "chapters": [1, 1],
+  "note": "Where Ekalavya practises. [DESIGN]"
+ },
+ {
+  "id": "loc_doab_relay_ashu",
+  "name": {
+   "en": "By the relay's horses",
+   "hi": "पड़ाव के घोड़ों के पास"
+  },
+  "at": {
+   "poi": "doab_relay"
+  },
+  "spot": true,
+  "offset_m": [-23.4, 13.2],
+  "kind": "stable",
+  "chapters": [3, 3],
+  "note": "Where Ashu waits with his offer, clear of the car that comes in. [DESIGN]"
+ },
+ {
+  "id": "loc_arena_spot_karna",
+  "name": {
+   "en": "On the sand of the arena",
+   "hi": "रंगभूमि की रेत पर"
+  },
+  "at": {
+   "poi": "arena"
+  },
+  "spot": true,
+  "offset_m": [-1.7, 0.2],
+  "kind": "arena",
+  "chapters": [2, 2],
+  "note": "One man's place in the scenes of the display. [DESIGN]"
+ },
+ {
+  "id": "loc_arena_spot_arjuna",
+  "name": {
+   "en": "On the sand of the arena",
+   "hi": "रंगभूमि की रेत पर"
+  },
+  "at": {
+   "poi": "arena"
+  },
+  "spot": true,
+  "offset_m": [1.9, 0.5],
+  "kind": "arena",
+  "chapters": [2, 2],
+  "note": "One man's place in the scenes of the display. [DESIGN]"
+ },
+ {
+  "id": "loc_arena_spot_duryodhana",
+  "name": {
+   "en": "On the sand of the arena",
+   "hi": "रंगभूमि की रेत पर"
+  },
+  "at": {
+   "poi": "arena"
+  },
+  "spot": true,
+  "offset_m": [-3.6, -1.9],
+  "kind": "arena",
+  "chapters": [2, 2],
+  "note": "One man's place in the scenes of the display. [DESIGN]"
+ },
+ {
+  "id": "loc_arena_spot_kripa",
+  "name": {
+   "en": "On the sand of the arena",
+   "hi": "रंगभूमि की रेत पर"
+  },
+  "at": {
+   "poi": "arena"
+  },
+  "spot": true,
+  "offset_m": [3.9, 2.6],
+  "kind": "arena",
+  "chapters": [2, 2],
+  "note": "One man's place in the scenes of the display. [DESIGN]"
+ },
+ {
+  "id": "loc_arena_spot_drona",
+  "name": {
+   "en": "On the sand of the arena",
+   "hi": "रंगभूमि की रेत पर"
+  },
+  "at": {
+   "poi": "arena"
+  },
+  "spot": true,
+  "offset_m": [5.2, 0.2],
+  "kind": "arena",
+  "chapters": [2, 2],
+  "note": "One man's place in the scenes of the display. [DESIGN]"
+ },
+ {
+  "id": "loc_arena_spot_bhima",
+  "name": {
+   "en": "On the sand of the arena",
+   "hi": "रंगभूमि की रेत पर"
+  },
+  "at": {
+   "poi": "arena"
+  },
+  "spot": true,
+  "offset_m": [3.6, -1.8],
+  "kind": "arena",
+  "chapters": [2, 2],
+  "note": "One man's place in the scenes of the display. [DESIGN]"
+ },
+ {
+  "id": "loc_arena_spot_priest",
+  "name": {
+   "en": "On the sand of the arena",
+   "hi": "रंगभूमि की रेत पर"
+  },
+  "at": {
+   "poi": "arena"
+  },
+  "spot": true,
+  "offset_m": [-2.9, 2.0],
+  "kind": "arena",
+  "chapters": [2, 2],
+  "note": "One man's place in the scenes of the display. [DESIGN]"
+ },
+ {
+  "id": "loc_arena_spot_hero",
+  "name": {
+   "en": "On the sand of the arena",
+   "hi": "रंगभूमि की रेत पर"
+  },
+  "at": {
+   "poi": "arena"
+  },
+  "spot": true,
+  "offset_m": [-0.6, -3.4],
+  "kind": "arena",
+  "chapters": [2, 2],
+  "note": "One man's place in the scenes of the display. [DESIGN]"
+ },
+ {
+  "id": "loc_arena_road_line_madra",
+  "name": {
+   "en": "Start line",
+   "hi": "आरंभ-रेखा"
+  },
+  "at": {
+   "poi": "arena_road"
+  },
+  "spot": true,
+  "offset_m": [-2.7, 261],
+  "kind": "road",
+  "chapters": [2, 2],
+  "note": "On the start line, a car's width from the next. [DESIGN]"
+ },
+ {
+  "id": "loc_arena_road_line_kosala",
+  "name": {
+   "en": "Start line",
+   "hi": "आरंभ-रेखा"
+  },
+  "at": {
+   "poi": "arena_road"
+  },
+  "spot": true,
+  "offset_m": [2.7, 261],
+  "kind": "road",
+  "chapters": [2, 2],
+  "note": "On the start line, a car's width from the next. [DESIGN]"
+ },
+ {
+  "id": "loc_arena_road_line_kashi",
+  "name": {
+   "en": "Start line",
+   "hi": "आरंभ-रेखा"
+  },
+  "at": {
+   "poi": "arena_road"
+  },
+  "spot": true,
+  "offset_m": [-5.4, 261],
+  "kind": "road",
+  "chapters": [2, 2],
+  "note": "On the start line, a car's width from the next. [DESIGN]"
+ },
+ {
+  "id": "loc_arena_road_line_vatsa",
+  "name": {
+   "en": "Start line",
+   "hi": "आरंभ-रेखा"
+  },
+  "at": {
+   "poi": "arena_road"
+  },
+  "spot": true,
+  "offset_m": [5.4, 261],
+  "kind": "road",
+  "chapters": [2, 2],
+  "note": "On the start line, a car's width from the next. [DESIGN]"
+ },
+ {
+  "id": "loc_arena_road_line_ashu",
+  "name": {
+   "en": "Behind the start line",
+   "hi": "आरंभ-रेखा के पीछे"
+  },
+  "at": {
+   "poi": "arena_road"
+  },
+  "spot": true,
+  "offset_m": [-1.3, 267.5],
+  "kind": "road",
+  "chapters": [2, 2],
+  "note": "On the start line, a car's width from the next. [DESIGN]"
+ },
+ {
+  "id": "loc_arena_road_father",
+  "name": {
+   "en": "Beside the start line",
+   "hi": "आरंभ-रेखा के पास"
+  },
+  "at": {
+   "poi": "arena_road"
+  },
+  "spot": true,
+  "offset_m": [-2.6, 256.4],
+  "kind": "road",
+  "chapters": [2, 2],
+  "note": "Where Dyuman waits, clear of the horses. [DESIGN]"
+ },
+ {
+  "id": "loc_levy_camp_lord",
+  "name": {
+   "en": "Before the command tent",
+   "hi": "सेनापति के तंबू के सामने"
+  },
+  "at": {
+   "settlement": "levy_camp"
+  },
+  "spot": true,
+  "offset_m": [0, 2.6],
+  "kind": "camp",
+  "chapters": [3, 3],
+  "note": "One person's place in the scenes here. [DESIGN]"
+ },
+ {
+  "id": "loc_levy_camp_left",
+  "name": {
+   "en": "Before the command tent",
+   "hi": "सेनापति के तंबू के सामने"
+  },
+  "at": {
+   "settlement": "levy_camp"
+  },
+  "spot": true,
+  "offset_m": [-2.4, 2.0],
+  "kind": "camp",
+  "chapters": [3, 3],
+  "note": "One person's place in the scenes here. [DESIGN]"
+ },
+ {
+  "id": "loc_levy_camp_right",
+  "name": {
+   "en": "Before the command tent",
+   "hi": "सेनापति के तंबू के सामने"
+  },
+  "at": {
+   "settlement": "levy_camp"
+  },
+  "spot": true,
+  "offset_m": [2.4, 2.0],
+  "kind": "camp",
+  "chapters": [3, 3],
+  "note": "One person's place in the scenes here. [DESIGN]"
+ },
+ {
+  "id": "loc_levy_camp_far_left",
+  "name": {
+   "en": "Before the command tent",
+   "hi": "सेनापति के तंबू के सामने"
+  },
+  "at": {
+   "settlement": "levy_camp"
+  },
+  "spot": true,
+  "offset_m": [-3.9, 0.1],
+  "kind": "camp",
+  "chapters": [3, 3],
+  "note": "One person's place in the scenes here. [DESIGN]"
+ },
+ {
+  "id": "loc_levy_camp_far_right",
+  "name": {
+   "en": "Before the command tent",
+   "hi": "सेनापति के तंबू के सामने"
+  },
+  "at": {
+   "settlement": "levy_camp"
+  },
+  "spot": true,
+  "offset_m": [3.9, 0.1],
+  "kind": "camp",
+  "chapters": [3, 3],
+  "note": "One person's place in the scenes here. [DESIGN]"
+ },
+ {
+  "id": "loc_levy_camp_near_left",
+  "name": {
+   "en": "Before the command tent",
+   "hi": "सेनापति के तंबू के सामने"
+  },
+  "at": {
+   "settlement": "levy_camp"
+  },
+  "spot": true,
+  "offset_m": [-2.9, -2.0],
+  "kind": "camp",
+  "chapters": [3, 3],
+  "note": "One person's place in the scenes here. [DESIGN]"
+ },
+ {
+  "id": "loc_levy_camp_near_right",
+  "name": {
+   "en": "Before the command tent",
+   "hi": "सेनापति के तंबू के सामने"
+  },
+  "at": {
+   "settlement": "levy_camp"
+  },
+  "spot": true,
+  "offset_m": [2.9, -2.0],
+  "kind": "camp",
+  "chapters": [3, 3],
+  "note": "One person's place in the scenes here. [DESIGN]"
+ },
+ {
+  "id": "loc_levy_camp_middle",
+  "name": {
+   "en": "Before the command tent",
+   "hi": "सेनापति के तंबू के सामने"
+  },
+  "at": {
+   "settlement": "levy_camp"
+  },
+  "spot": true,
+  "offset_m": [0, -0.5],
+  "kind": "camp",
+  "chapters": [3, 3],
+  "note": "One person's place in the scenes here. [DESIGN]"
+ },
+ {
+  "id": "loc_levy_camp_hero",
+  "name": {
+   "en": "Before the command tent",
+   "hi": "सेनापति के तंबू के सामने"
+  },
+  "at": {
+   "settlement": "levy_camp"
+  },
+  "spot": true,
+  "offset_m": [-0.7, -2.7],
+  "kind": "camp",
+  "chapters": [3, 3],
+  "note": "One person's place in the scenes here. [DESIGN]"
+ },
+ {
+  "id": "loc_levy_camp_edge",
+  "name": {
+   "en": "Before the command tent",
+   "hi": "सेनापति के तंबू के सामने"
+  },
+  "at": {
+   "settlement": "levy_camp"
+  },
+  "spot": true,
+  "offset_m": [4.6, 2.6],
+  "kind": "camp",
+  "chapters": [3, 3],
+  "note": "One person's place in the scenes here. [DESIGN]"
+ },
+ {
+  "id": "loc_school_talk_teacher",
+  "name": {
+   "en": "School yard",
+   "hi": "गुरुकुल का आँगन"
+  },
+  "at": {
+   "poi": "school_of_arms"
+  },
+  "spot": true,
+  "offset_m": [0, 2.4],
+  "kind": "field",
+  "chapters": [3, 3],
+  "note": "One person's place in the scenes here. [DESIGN]"
+ },
+ {
+  "id": "loc_school_talk_left",
+  "name": {
+   "en": "School yard",
+   "hi": "गुरुकुल का आँगन"
+  },
+  "at": {
+   "poi": "school_of_arms"
+  },
+  "spot": true,
+  "offset_m": [-2.1, 1.5],
+  "kind": "field",
+  "chapters": [3, 3],
+  "note": "One person's place in the scenes here. [DESIGN]"
+ },
+ {
+  "id": "loc_school_talk_right",
+  "name": {
+   "en": "School yard",
+   "hi": "गुरुकुल का आँगन"
+  },
+  "at": {
+   "poi": "school_of_arms"
+  },
+  "spot": true,
+  "offset_m": [2.1, 1.5],
+  "kind": "field",
+  "chapters": [3, 3],
+  "note": "One person's place in the scenes here. [DESIGN]"
+ },
+ {
+  "id": "loc_school_talk_near",
+  "name": {
+   "en": "School yard",
+   "hi": "गुरुकुल का आँगन"
+  },
+  "at": {
+   "poi": "school_of_arms"
+  },
+  "spot": true,
+  "offset_m": [2.4, -1.6],
+  "kind": "field",
+  "chapters": [3, 3],
+  "note": "One person's place in the scenes here. [DESIGN]"
+ },
+ {
+  "id": "loc_school_talk_hero",
+  "name": {
+   "en": "School yard",
+   "hi": "गुरुकुल का आँगन"
+  },
+  "at": {
+   "poi": "school_of_arms"
+  },
+  "spot": true,
+  "offset_m": [-0.5, -2.1],
+  "kind": "field",
+  "chapters": [3, 3],
+  "note": "One person's place in the scenes here. [DESIGN]"
+ },
+ {
+  "id": "loc_ahi_rampart_teacher",
+  "name": {
+   "en": "Under the rampart",
+   "hi": "परकोटे के नीचे"
+  },
+  "at": {
+   "poi": "ahi_rampart"
+  },
+  "spot": true,
+  "offset_m": [0, 1.2],
+  "kind": "gate",
+  "chapters": [3, 3],
+  "note": "One person's place in the scenes here. [DESIGN]"
+ },
+ {
+  "id": "loc_ahi_rampart_elder",
+  "name": {
+   "en": "Under the rampart",
+   "hi": "परकोटे के नीचे"
+  },
+  "at": {
+   "poi": "ahi_rampart"
+  },
+  "spot": true,
+  "offset_m": [1.7, -1.0],
+  "kind": "gate",
+  "chapters": [3, 3],
+  "note": "One person's place in the scenes here. [DESIGN]"
+ },
+ {
+  "id": "loc_ahi_rampart_hero",
+  "name": {
+   "en": "Under the rampart",
+   "hi": "परकोटे के नीचे"
+  },
+  "at": {
+   "poi": "ahi_rampart"
+  },
+  "spot": true,
+  "offset_m": [-1.5, -1.5],
+  "kind": "gate",
+  "chapters": [3, 3],
+  "note": "One person's place in the scenes here. [DESIGN]"
+ },
+ {
+  "id": "loc_kampilya_landing",
+  "name": {
+   "en": "Ferry landing of Kampilya",
+   "hi": "कांपिल्य का घाट"
+  },
+  "at": {
+   "poi": "kampilya_ferry"
+  },
+  "set": "ferry",
+  "offset_m": [-715, -9],
+  "kind": "ford",
+  "chapters": [3, 3],
+  "note": "The near bank, where carts go on the raft; loc_kampilya_ferry is out in the river. [DESIGN]"
+ },
+ {
+  "id": "loc_arena_spot_father",
+  "name": {
+   "en": "On the sand of the arena",
+   "hi": "रंगभूमि की रेत पर"
+  },
+  "at": {
+   "poi": "arena"
+  },
+  "spot": true,
+  "offset_m": [0.4, -1.7],
+  "kind": "arena",
+  "chapters": [2, 2],
+  "note": "One person's place in the scenes here. [DESIGN]"
+ },
+ {
+  "id": "loc_royal_stables_dyuman",
+  "name": {
+   "en": "Before the royal stables",
+   "hi": "राजकीय अश्वशाला के सामने"
+  },
+  "at": {
+   "settlement": "hastinapura"
+  },
+  "spot": true,
+  "offset_m": [245.6, -151.4],
+  "kind": "stable",
+  "chapters": [2, 2],
+  "note": "One person's place in the scenes here. [DESIGN]"
+ },
+ {
+  "id": "loc_royal_stables_adhiratha",
+  "name": {
+   "en": "Before the royal stables",
+   "hi": "राजकीय अश्वशाला के सामने"
+  },
+  "at": {
+   "settlement": "hastinapura"
+  },
+  "spot": true,
+  "offset_m": [243.6, -150.9],
+  "kind": "stable",
+  "chapters": [2, 2],
+  "note": "One person's place in the scenes here. [DESIGN]"
+ },
+ {
+  "id": "loc_royal_stables_hero",
+  "name": {
+   "en": "Before the royal stables",
+   "hi": "राजकीय अश्वशाला के सामने"
+  },
+  "at": {
+   "settlement": "hastinapura"
+  },
+  "spot": true,
+  "offset_m": [244.6, -154.6],
+  "kind": "stable",
+  "chapters": [2, 2],
+  "note": "One person's place in the scenes here. [DESIGN]"
  }
 ]
 }

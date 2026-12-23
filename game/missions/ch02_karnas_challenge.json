@@ -54,12 +54,12 @@
       "checkpoint": true,
       "on_enter": [
         { "do": "set_time", "hour": 16 },
-        { "do": "spawn_npc", "id": "karna", "npc": "npc_karna", "model": "karna", "location": "loc_arena" },
-        { "do": "spawn_npc", "id": "arjuna", "npc": "npc_arjuna", "model": "prince", "location": "loc_arena" },
-        { "do": "spawn_npc", "id": "duryodhana", "npc": "npc_duryodhana", "model": "prince", "location": "loc_arena" },
-        { "do": "spawn_npc", "id": "kripa", "npc": "npc_kripa", "model": "guru", "location": "loc_arena" },
-        { "do": "spawn_npc", "id": "drona", "npc": "npc_drona", "model": "guru_white", "location": "loc_arena" },
-        { "do": "spawn_npc", "id": "bhima", "npc": "npc_bhima", "model": "prince", "location": "loc_arena" },
+        { "do": "spawn_npc", "id": "karna", "npc": "npc_karna", "model": "karna", "location": "loc_arena_spot_karna" },
+        { "do": "spawn_npc", "id": "arjuna", "npc": "npc_arjuna", "model": "prince", "location": "loc_arena_spot_arjuna" },
+        { "do": "spawn_npc", "id": "duryodhana", "npc": "npc_duryodhana", "model": "prince", "location": "loc_arena_spot_duryodhana" },
+        { "do": "spawn_npc", "id": "kripa", "npc": "npc_kripa", "model": "guru", "location": "loc_arena_spot_kripa" },
+        { "do": "spawn_npc", "id": "drona", "npc": "npc_drona", "model": "guru_white", "location": "loc_arena_spot_drona" },
+        { "do": "spawn_npc", "id": "bhima", "npc": "npc_bhima", "model": "prince", "location": "loc_arena_spot_bhima" },
         { "do": "spawn_npc", "id": "sainik", "npc": "npc_p_sainik", "model": "guard", "location": "loc_arena_gate" },
         { "do": "play_cutscene", "conversation": "c_challenge" }
       ],
@@ -136,7 +136,7 @@
       "id": "consecration",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_npc", "id": "brahmins", "npc": "npc_a_priest", "model": "brahmin", "location": "loc_arena" },
+        { "do": "spawn_npc", "id": "brahmins", "npc": "npc_a_priest", "model": "brahmin", "location": "loc_arena_spot_priest" },
         { "do": "play_cutscene", "conversation": "c_consecration" }
       ],
       "objectives": [
@@ -183,6 +183,8 @@
         { "do": "spawn_npc", "id": "vidura", "npc": "npc_vidura", "model": "minister", "location": "loc_arena_queens_stand" },
         { "do": "spawn_npc", "id": "vasanti", "npc": "npc_p_vasanti", "model": "maid", "location": "loc_arena_queens_stand" },
         { "do": "set_time", "hour": 18 },
+        { "do": "despawn", "id": "adhiratha" },
+        { "do": "spawn_npc", "id": "adhiratha", "npc": "npc_adhiratha", "model": "suta_old", "location": "loc_arena_spot_father" },
         { "do": "play_cutscene", "conversation": "c_father" }
       ],
       "objectives": [
@@ -310,6 +312,7 @@
     {
       "id": "c_consecration",
       "kind": "cutscene",
+      "hero_at": "loc_arena_spot_hero",
       "lines": [
         { "speaker": "npc_a_priest", "mood": "calm", "text": { "key": "d.ch02k.cons.1", "en": "With this water, this grain and these flowers, be king of Anga.", "hi": "इस जल, इन लाजाओं और इन फूलों से, अंग के राजा बनो।" } },
         { "speaker": "npc_karna", "mood": "calm", "text": { "key": "d.ch02k.cons.2", "en": "Prince, what can I give you in return for a kingdom?", "hi": "राजकुमार, एक राज्य के बदले मैं तुम्हें क्या दूँ?" } },
@@ -331,6 +334,7 @@
     {
       "id": "c_father",
       "kind": "cutscene",
+      "hero_at": "loc_arena_spot_hero",
       "lines": [
         { "speaker": "npc_karna", "mood": "calm", "text": { "key": "d.ch02k.fa.1", "en": "Father.", "hi": "पिताजी।" } },
         { "speaker": "npc_adhiratha", "mood": "sad", "text": { "key": "d.ch02k.fa.2", "en": "My son. A king now, and you bow to an old driver.", "hi": "मेरे बेटे। अब राजा, और एक बूढ़े सारथी को प्रणाम करते हो।" } },
@@ -478,6 +482,7 @@
   "sources": [
     { "kind": "fact", "note": "Karna enters, repeats every feat of Arjuna, asks Duryodhana for his friendship and for single combat with Arjuna. Kripa asks Karna to name his mother, father and royal line, since sons of kings do not fight men of unknown birth; Karna bows his head 'like a lotus under rain'. Duryodhana makes him king of Anga at once; brahmins install him with parched grain, flowers, water pots and gold. Karna asks what he can give; Duryodhana asks for his lasting friendship. Adi Parva (Ganguli sections 136-137). Dialogue is our paraphrase." },
     { "kind": "fact", "note": "Adhiratha enters trembling, his upper cloth slipping, leaning on a staff; Karna, his head still wet from the consecration, bows to him; Adhiratha embraces him as his son. Bhima mocks Karna as a charioteer's son who should take up the whip and is not worthy of Anga. Duryodhana answers that the origins of heroes and of rivers are hard to know, and challenges anyone who will not accept Karna. Kunti recognises Karna and faints; Vidura revives her with sandal water. The sun sets and Duryodhana leads Karna away by lamplight (Adi Parva 136-137)." },
-    { "kind": "design", "note": "Bhanu's run to the palace store, the steward, the jeering crowd, Bhanu's choice and his drive home with Adhiratha are our invention. Vasanti's remark that Kunti looked at Karna before she fell is ours: the epic says Kunti knew him; the game keeps the secret for later chapters. The insult of birth is shown as an injustice; the player is never rewarded for joining in (doc 03, Part 8, rule 6)." }
+    { "kind": "design", "note": "Bhanu's run to the palace store, the steward, the jeering crowd, Bhanu's choice and his drive home with Adhiratha are our invention. Vasanti's remark that Kunti looked at Karna before she fell is ours: the epic says Kunti knew him; the game keeps the secret for later chapters. The insult of birth is shown as an injustice; the player is never rewarded for joining in (doc 03, Part 8, rule 6)." },
+    { "kind": "design", "note": "Where each person stands on the sand is our choice." }
   ]
 }

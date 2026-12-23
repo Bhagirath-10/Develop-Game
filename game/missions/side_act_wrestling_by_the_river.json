@@ -142,6 +142,12 @@
           "act": "wave"
         },
         {
+          "do": "spawn_prop",
+          "id": "lamps",
+          "model": "lamp_post_x4",
+          "location": "loc_river_ring"
+        },
+        {
           "do": "set_flag",
           "flag": "act.river.lost",
           "value": false

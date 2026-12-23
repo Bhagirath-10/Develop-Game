@@ -28,9 +28,38 @@ const cyl = (r, h, n = 8, r2 = r) => new THREE.CylinderGeometry(r2, r, h, n);
 const ball = (r) => new THREE.SphereGeometry(r, 10, 7);
 const lathe = (pts) => new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), 12);
 
+// One who lies under a cloth: a sheet of 156 triangles drawn over head, chest, knees and feet, its hem in soft folds on
+// the ground.  Each a little longer or shorter, turned, and of another unbleached linen; several are still one mesh.
+const SHROUD = [0xb5a585, 0xa39274, 0xc0b190, 0xab9d84];
+//            z      half width, height, height of the middle line (the dip between the legs, the ridge of the face)
+const LIE = [[-0.95, 0.15, 0.02, 1], [-0.89, 0.18, 0.2, 0.8], [-0.8, 0.18, 0.165, 0.74], [-0.62, 0.18, 0.12, 0.76], [-0.38, 0.21, 0.175, 0.78], [-0.15, 0.24, 0.165, 0.82], [0.08, 0.27, 0.19, 1],
+  [0.28, 0.27, 0.205, 1.02], [0.47, 0.31, 0.235, 1], [0.6, 0.27, 0.19, 0.98], [0.68, 0.17, 0.15, 1.05], [0.76, 0.15, 0.2, 1.1], [0.86, 0.14, 0.19, 1.1], [0.95, 0.11, 0.02, 1]];
+let laid = 0;
+function shroud(P, x, y0, z, horse) {
+  const k = ++laid, r = (a) => Math.sin(k * 12.99 + a * 4.7), long = 1 + 0.05 * r(1), turn = 0.16 * r(2), head = 0.05 * r(3), knee = 0.04 * r(4), col = new THREE.Color(SHROUD[k % SHROUD.length]);
+  const U = [-1, -0.74, -0.4, 0, 0.4, 0.74, 1], UP = [0, 0.6, 0.97], pos = [], ink = [], idx = [], c = Math.cos(turn), s = Math.sin(turn);
+  LIE.forEach(([lz, hw, h, mid], i) => U.forEach((u, j) => {
+    const a = Math.abs(u), hem = a === 1, fold = Math.sin(i * 2.3 + j * 1.9 + k), wide = horse ? 1.75 : 1, up = horse ? 0.34 + 0.12 * Math.sin((i / 13) * 6) : h;
+    const px = (u * hw * (hem ? 1.22 + 0.2 * fold : 1) + (i > 10 ? head : i > 2 && i < 6 ? knee : 0)) * wide, pz = lz * long * (horse ? 1.25 : 1) + (hem ? 0.03 * fold : 0);
+    const py = hem || i === 0 || i === 13 ? 0.012 : up * (a === 0 ? (horse ? 1 : mid) : UP[a > 0.5 ? 1 : 2]) * (1 + 0.05 * fold);
+    pos.push(x + px * c + pz * s, y0 + py, z - px * s + pz * c);
+    const l = 0.7 + 0.3 * Math.min(1, py / 0.17) + 0.05 * fold; ink.push(col.r * l, col.g * l, col.b * l);
+  }));
+  for (let i = 0; i < 13; i++) for (let j = 0; j < 6; j++) { const a = i * 7 + j, b = a + 7; idx.push(a, b, a + 1, b, b + 1, a + 1); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(ink, 3)); g.setIndex(idx); g.computeVertexNormals();
+  P.push(g.toNonIndexed()); g.dispose();
+}
+
 // the shapes: each adds its parts round (x, z)
 const S = {
   jar(P, x, z, c = CLAY) { part(P, lathe([[0, 0], [0.12, 0.01], [0.21, 0.17], [0.19, 0.31], [0.09, 0.4], [0.13, 0.45], [0.1, 0.45]]), c, x, 0, z); },
+  goldJar(P, x, z) { S.jar(P, x, z, GOLD); part(P, cyl(0.215, 0.03, 12), RED, x, 0.17, z); },
+  tied(P, x, z) { const c = [LINEN, 0x8a6a4a, RED, 0x35507a, STRAW][Math.abs(Math.round(x * 7 + z * 11)) % 5], b = ball(0.24); b.scale(1.15, 0.75, 1); part(P, b, c, x, 0.17, z); part(P, new THREE.ConeGeometry(0.09, 0.13, 6), c, x, 0.38, z, Math.PI); },     // a man's things in a cloth, knotted on top
+  umbrella(P, x, z) { part(P, cyl(0.035, 2.9, 6), GOLD, x, 1.45, z); part(P, new THREE.ConeGeometry(1.05, 0.5, 12), 0xeadfc6, x, 2.85, z); part(P, cyl(1.06, 0.14, 12), RED, x, 2.56, z); part(P, ball(0.07), GOLD, x, 3.14, z); },
+  brazier(P, x, z) { for (let i = 0; i < 3; i++) part(P, cyl(0.025, 0.6, 5), IRON, x + Math.cos(i * 2.1) * 0.18, 0.3, z + Math.sin(i * 2.1) * 0.18); part(P, lathe([[0, 0.5], [0.2, 0.54], [0.32, 0.7], [0.28, 0.7]]), IRON, x, 0, z); P.flames.push([x, 0.66, z, 0.45]); },
+  ploughGold(P, x, z) { S.plough(P, x, z, GOLD); },
+  plough(P, x, z, c = WOOD) { part(P, cyl(0.05, 2.3, 6), c, x, 0.42, z + 0.75, Math.PI / 2 - 0.16); part(P, new THREE.BoxGeometry(0.13, 0.12, 0.8), DARK, x, 0.1, z - 0.3, 0.14); part(P, new THREE.ConeGeometry(0.07, 0.3, 6), c === GOLD ? GOLD : IRON, x, 0.06, z + 0.2, Math.PI / 2 + 0.2); part(P, cyl(0.035, 1, 6), c, x, 0.55, z - 0.62, -0.3); },
+  hut(P, x, z) { part(P, cyl(1.45, 1.6, 10), JUTE, x, 0.8, z); part(P, new THREE.ConeGeometry(2.1, 1.5, 10), STRAW, x, 2.25, z); part(P, new THREE.BoxGeometry(0.75, 1.3, 0.1), DARK, x, 0.65, z + 1.42); for (const d of [-0.45, 0.45]) S.post(P, x + d, z + 1.5, 1.45); },
   sack(P, x, z) { part(P, lathe([[0, 0], [0.24, 0.02], [0.27, 0.2], [0.2, 0.4], [0.07, 0.48], [0.12, 0.56], [0, 0.55]]), JUTE, x, 0, z, 0.06); },
   basket(P, x, z, fill = STRAW) { part(P, cyl(0.2, 0.26, 12, 0.29), 0xa07c48, x, 0.13, z); part(P, new THREE.SphereGeometry(0.27, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2), fill, x, 0.22, z); },
   heap(P, x, z, c = EARTH) { part(P, new THREE.ConeGeometry(0.7, 0.5, 9), c, x, 0.24, z, 0, x); },
@@ -45,9 +74,10 @@ const S = {
   lampPost(P, x, z) { part(P, cyl(0.05, 1.9, 7), WOOD, x, 0.95, z); part(P, lathe([[0, 0], [0.09, 0.02], [0.14, 0.08], [0.12, 0.08]]), CLAY, x, 1.9, z); P.flames.push([x, 2.02, z, 0.16]); },
   fire(P, x, z) { for (let i = 0; i < 5; i++) { const a = i * 1.257; part(P, cyl(0.06, 0.9, 6), DARK, x + Math.cos(a) * 0.2, 0.17, z + Math.sin(a) * 0.2, Math.PI / 2 - 0.35, -a - Math.PI / 2); } P.flames.push([x, 0.3, z, 0.8]); },
   altar(P, x, z) { part(P, new THREE.BoxGeometry(1.2, 0.3, 1.2), CLAY, x, 0.15, z); part(P, new THREE.BoxGeometry(0.8, 0.12, 0.8), DARK, x, 0.31, z); P.flames.push([x, 0.36, z, 0.5]); },
-  body(P, x, z) { part(P, new THREE.CapsuleGeometry(0.2, 1.25, 4, 10), LINEN, x, 0.16, z, Math.PI / 2); part(P, ball(0.13), LINEN, x, 0.18, z + 0.85); },
+  body(P, x, z) { shroud(P, x, 0, z); },
+  horseBody(P, x, z) { shroud(P, x, 0, z, true); },
   bier(P, x, z) { for (const d of [-0.3, 0.3]) part(P, cyl(0.04, 2.5, 6), WOOD, x + d, 0.62, z, Math.PI / 2); for (const d of [-0.9, 0, 0.9]) part(P, new THREE.BoxGeometry(0.6, 0.03, 0.12), DARK, x, 0.64, z + d);
-    for (const dx of [-0.3, 0.3]) for (const dz of [-0.9, 0.9]) part(P, cyl(0.04, 0.62, 6), WOOD, x + dx, 0.31, z + dz); part(P, new THREE.CapsuleGeometry(0.2, 1.25, 4, 10), LINEN, x, 0.82, z, Math.PI / 2); part(P, ball(0.13), LINEN, x, 0.84, z + 0.85); },
+    for (const dx of [-0.3, 0.3]) for (const dz of [-0.9, 0.9]) part(P, cyl(0.04, 0.62, 6), WOOD, x + dx, 0.31, z + dz); shroud(P, x, 0.66, z); },
   arrowBed(P, x, z) { for (let i = 0; i < 40; i++) part(P, cyl(0.009, 0.75, 4), i % 3 ? STRAW : DARK, x + ((i % 5) - 2) * 0.14, 0.36, z - 0.9 + Math.floor(i / 5) * 0.26, 0.08 * ((i % 4) - 1.5), 0, 0.1 * ((i % 3) - 1)); part(P, new THREE.CapsuleGeometry(0.2, 1.25, 4, 10), LINEN, x, 0.9, z, Math.PI / 2); part(P, ball(0.14), 0xa5785a, x, 0.92, z + 0.88); },
   wheel(P, x, z) { part(P, new THREE.TorusGeometry(0.5, 0.05, 6, 20), WOOD, x, 0.5, z, -0.18); for (let i = 0; i < 6; i++) part(P, cyl(0.022, 0.96, 5), WOOD, x, 0.5, z, -0.18, 0, (i * Math.PI) / 6); part(P, cyl(0.09, 0.16, 8), DARK, x, 0.5, z, Math.PI / 2 - 0.18); },
   planks(P, x, z) { for (let i = 0; i < 6; i++) part(P, new THREE.BoxGeometry(0.16, 0.05, 1.5), i % 2 ? WOOD : DARK, x + Math.sin(i * 5) * 0.4, 0.05 + i * 0.05, z + Math.cos(i * 3) * 0.3, 0.05, i * 1.1, 0.06); S.wheel(P, x + 0.9, z); },
@@ -78,8 +108,10 @@ const S = {
 
 // the name read word by word: the first line that fits.  [pattern, the shape, how far apart several stand (m)]
 const RULES = [
+  [/^clay_figure_drona/, 'clayTeacher'],
   [/(^|_)(spot|look_point|lake_clear|path_fork|clue_marker|chakravyuha|well_silted|barley_fields)|group_(market|pandavas)|^(girls|pilgrim|gossip|escort|naga_family|listeners|suta_wounded|torch_bearers|carter_bound)/, null],
-  [/dice/, 'board'], [/harness_marker/, 'marker', 2.2], [/rope_barrier/, 'post', 1.5], [/cobra/, 'rope'], [/horse_dead/, 'body'], [/drum/, 'basket', 0.8], [/plough/, 'small'],
+  [/dice/, 'board'], [/harness_marker/, 'marker', 2.2], [/rope_barrier/, 'post', 1.5], [/cobra/, 'rope'], [/horse_dead/, 'horseBody'], [/drum/, 'basket', 0.8], [/plough_gold/, 'ploughGold'], [/plough/, 'plough', 1.6],
+  [/gold_jar/, 'goldJar', 0.5], [/umbrella/, 'umbrella', 2.2], [/brazier/, 'brazier', 1.5], [/cloth_bundle/, 'tied', 0.6], [/(^|_)hut(_|$)/, 'hut', 5],
   [/bed_of_arrows/, 'arrowBed'], [/bier|litter/, 'bier'], [/body|dead_covered|fallen_towns|wounded/, 'body', 2.4],
   [/spare_wheel|wheel_spare|chariot_wheel|_wheel_off|wheel_gold|wheel_sunk/, 'wheel', 0.9], [/broken_chariot|harness/, 'planks', 5],
   [/camp_?fire|fire_front|forest_fire|oath_fire|tent_fire|beacon/, 'fire', 3], [/altar/, 'altar'], [/lamp_post/, 'lampPost', 4], [/torch/, 'torch', 1.6], [/lamp|fire_pot/, 'lamp', 0.6],
@@ -133,3 +165,19 @@ export function plainProp(model, hc) {
   for (const [x, y, z, h] of P.flames) { const f = new THREE.Mesh(new THREE.ConeGeometry(h * 0.32, h, 8), flameMat); f.position.set(x, y + h / 2, z); g.add(burns(f, h > 0.45 ? 'fire' : h > 0.2 ? 'torch' : 'hand')); }
   return g;
 }
+
+// ---- chapters 1 to 3
+// the teacher of clay: a seated man of dark river clay with a beard and a knot of hair, a bow of wood laid over his knees
+S.clayTeacher = (Q, x, z) => {
+  part(Q, new THREE.BoxGeometry(2.6, 0.34, 2.2), CLAY, x, 0.13, z); part(Q, new THREE.BoxGeometry(1.7, 0.26, 1.4), 0xa8684a, x, 0.43, z); const y = 0.56;
+  const K = 0x8a5a3c, D = 0x7a4e34, P = (g, c, a, b, d, rx = 0, ry = 0, rz = 0) => part(Q, g, c, x + a, y + b, z + d, rx, ry, rz);
+  P(new THREE.SphereGeometry(0.42, 14, 8).scale(1.15, 0.42, 0.9), D, 0, 0.16, 0.08); for (const s of [-1, 1]) { P(new THREE.CapsuleGeometry(0.12, 0.5, 4, 9), D, s * 0.3, 0.16, 0.26, 0, s * 0.5, Math.PI / 2); P(new THREE.SphereGeometry(0.14, 9, 7), K, s * 0.56, 0.17, 0.12); }
+  P(new THREE.CylinderGeometry(0.26, 0.21, 0.62, 14).scale(1, 1, 0.8), K, 0, 0.55, -0.02); P(new THREE.SphereGeometry(0.3, 14, 9).scale(1.15, 0.5, 0.72), K, 0, 0.84, -0.02);
+  for (const s of [-1, 1]) { P(new THREE.SphereGeometry(0.105, 10, 7), K, s * 0.3, 0.85, -0.02); P(new THREE.CapsuleGeometry(0.075, 0.34, 3, 8), K, s * 0.345, 0.66, 0.03, 0.2, 0, s * 0.14); P(new THREE.CapsuleGeometry(0.058, 0.32, 3, 8), K, s * 0.3, 0.42, 0.24, 1.15, 0, -s * 0.35); }
+  P(new THREE.CylinderGeometry(0.08, 0.09, 0.14, 9), K, 0, 1.0, 0); P(new THREE.SphereGeometry(0.155, 14, 10).scale(0.92, 1.15, 1), K, 0, 1.17, 0.02); P(new THREE.SphereGeometry(0.07, 8, 6), D, 0, 1.38, -0.05);
+  P(new THREE.ConeGeometry(0.1, 0.3, 9).rotateX(Math.PI), D, 0, 0.98, 0.12, -0.2); P(new THREE.ConeGeometry(0.028, 0.08, 5), K, 0, 1.17, 0.18, -0.35); for (const s of [-1, 1]) { P(new THREE.SphereGeometry(0.03, 8, 6).scale(1.2, 0.55, 0.5), 0x9a6848, s * 0.056, 1.185, 0.15); P(new THREE.BoxGeometry(0.066, 0.008, 0.012), 0x4a2e1e, s * 0.056, 1.183, 0.166); P(new THREE.BoxGeometry(0.07, 0.014, 0.02), D, s * 0.055, 1.235, 0.155, 0, 0, -s * 0.15); }
+  for (let i = 0; i < 15; i++) { const a = i / 15 * 6.283; P(new THREE.IcosahedronGeometry(0.04, 0), i % 3 ? 0xb8862f : LINEN, Math.sin(a) * 0.2, 0.86 - 0.12 * Math.cos(a) - 0.05, 0.2 - 0.04 * Math.cos(a)); }
+  P(new THREE.TorusGeometry(0.75, 0.018, 5, 18, 1.9), WOOD, 0, -0.3, 0.36, -0.15, 0, 0.62);
+};
+// the same shapes for the bigger places of the story (scene_places.js)
+export { S as SHAPES, part, mat as plainMat, flameMat };

@@ -189,7 +189,7 @@
       "on_enter": [
         { "do": "fade_out", "seconds": 1 },
         { "do": "set_time", "hour": 7 },
-        { "do": "spawn_npc", "id": "dyuman", "npc": "npc_o_dyuman", "model": "suta", "location": "loc_arena_road_start" },
+        { "do": "spawn_npc", "id": "dyuman", "npc": "npc_o_dyuman", "model": "suta", "location": "loc_arena_road_father" },
         { "do": "spawn_prop", "id": "obj_bhanu_chariot_race", "model": "chariot_two_horse_light", "location": "loc_arena_road_start" },
         { "do": "fade_in", "seconds": 1 }
       ],
@@ -208,10 +208,12 @@
       "checkpoint": true,
       "on_enter": [
         { "do": "spawn_npc", "id": "karna", "npc": "npc_karna", "model": "karna_king", "location": "loc_arena_road_stand" },
-        { "do": "spawn_npc", "id": "rival_madra", "npc": "npc_x_driver_madra", "model": "suta", "location": "loc_arena_road_start" },
-        { "do": "spawn_npc", "id": "rival_kosala", "npc": "npc_x_driver_kosala", "model": "suta", "location": "loc_arena_road_start" },
-        { "do": "spawn_npc", "id": "rival_kashi", "npc": "npc_x_driver_kashi", "model": "suta", "location": "loc_arena_road_start" },
-        { "do": "spawn_npc", "id": "rival_vatsa", "npc": "npc_x_driver_vatsa", "model": "suta", "location": "loc_arena_road_start" },
+        { "do": "despawn", "id": "ashu" },
+        { "do": "spawn_npc", "id": "ashu", "npc": "npc_o_ashu", "model": "suta", "location": "loc_arena_road_line_ashu" },
+        { "do": "spawn_npc", "id": "rival_madra", "npc": "npc_x_driver_madra", "model": "suta", "location": "loc_arena_road_line_madra" },
+        { "do": "spawn_npc", "id": "rival_kosala", "npc": "npc_x_driver_kosala", "model": "suta", "location": "loc_arena_road_line_kosala" },
+        { "do": "spawn_npc", "id": "rival_kashi", "npc": "npc_x_driver_kashi", "model": "suta", "location": "loc_arena_road_line_kashi" },
+        { "do": "spawn_npc", "id": "rival_vatsa", "npc": "npc_x_driver_vatsa", "model": "suta", "location": "loc_arena_road_line_vatsa" },
         { "do": "spawn_npc", "id": "crowd", "npc": "npc_a_townsman", "model": "crowd_festival", "location": "loc_arena_road" },
         { "do": "play_dialogue", "conversation": "c_race_calls" }
       ],
@@ -491,6 +493,7 @@
     { "kind": "fact", "note": "Chariot racing is part of the culture of the epic: the vajapeya rite includes a race of 17 chariots; Adhiratha and Sanjaya are charioteers (doc 02, B4.3)." },
     { "kind": "fact", "note": "Karna is made king of Anga at the display of arms (Adi Parva 136); in the epic Shalya later drives Karna's chariot in the war, which Karna's line here quietly anticipates." },
     { "kind": "guess", "note": "Axle pins of hard wood such as acacia; the build of early chariots is reconstructed, not known in detail." },
-    { "kind": "design", "note": "The race in honour of the king of Anga, the cracked pin, the stealth into the Gandhara stable, the choice to cut Ashu's strap, Dyuman's blessing and Karna's words are our invention. Prize money follows doc 02, B8 (chariot race: 3 nishka)." }
+    { "kind": "design", "note": "The race in honour of the king of Anga, the cracked pin, the stealth into the Gandhara stable, the choice to cut Ashu's strap, Dyuman's blessing and Karna's words are our invention. Prize money follows doc 02, B8 (chariot race: 3 nishka)." },
+    { "kind": "design", "note": "The start line, the benches and both stables are our invention." }
   ]
 }

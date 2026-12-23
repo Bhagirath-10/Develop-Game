@@ -65,13 +65,18 @@
     {
       "id": "go_hall",
       "on_enter": [
-        { "do": "spawn_npc", "id": "krita", "npc": "npc_o_krita", "model": "minister", "location": "loc_dice_hall" },
-        { "do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "guard", "location": "loc_dice_hall" },
-        { "do": "spawn_npc", "id": "cheat", "npc": "npc_x_dice_cheat", "model": "townsman", "location": "loc_dice_table" },
-        { "do": "spawn_npc", "id": "players", "npc": "npc_a_dice_player", "model": "townsman", "location": "loc_dice_hall" },
-        { "do": "spawn_npc", "id": "shakuni", "npc": "npc_shakuni", "model": "gandhara", "location": "loc_dice_hall_back" },
+        { "do": "spawn_npc", "id": "krita", "npc": "npc_o_krita", "model": "dice_keeper", "location": "loc_dice_keeper" },
+        { "do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "guard", "location": "loc_dice_loser_seat" },
+        { "do": "spawn_npc", "id": "cheat", "npc": "npc_x_dice_cheat", "model": "townsman", "location": "loc_dice_cheat_seat" },
+        { "do": "spawn_npc", "id": "player_1", "npc": "npc_a_dice_player", "model": "gambler", "location": "loc_dice_player_1" },
+        { "do": "spawn_prop", "id": "obj_nut_heap", "model": "vibhitaka_nut_heap", "location": "loc_dice_table" },
+        { "do": "spawn_npc", "id": "shakuni", "npc": "npc_shakuni", "model": "gandhara", "location": "loc_dice_guest_seat" },
         { "do": "set_npc_task", "id": "kshema", "task": "sit" },
-        { "do": "set_npc_task", "id": "shakuni", "task": "sit" }
+        { "do": "set_npc_task", "id": "shakuni", "task": "sit" },
+        { "do": "perform", "id": "cheat", "act": "sit", "target": "loc_dice_table", "loop": true },
+        { "do": "perform", "id": "krita", "act": "sit", "target": "loc_dice_table", "loop": true },
+        { "do": "perform", "id": "player_1", "act": "sit", "target": "loc_dice_table", "loop": true },
+        { "do": "perform", "id": "shakuni", "act": "sit", "target": "loc_dice_table", "loop": true }
       ],
       "objectives": [
         {
@@ -92,7 +97,6 @@
       "id": "play",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_prop", "id": "obj_nut_heap", "model": "vibhitaka_nut_heap", "location": "loc_dice_table" },
         { "do": "show_hint", "text": { "key": "hint.ch02d.dice", "en": "Watch the hands, not the heap", "hi": "ढेर नहीं, हाथ देखिए" } }
       ],
       "objectives": [
@@ -146,7 +150,7 @@
           "params": { "head_start_m": 8, "catch_m": 3, "lost_flag": "ch02_dice.cheat_ran" }
         }
       ],
-      "on_exit": [ { "do": "set_npc_task", "id": "cheat", "task": "idle" } ],
+      "on_exit": [ { "do": "set_npc_task", "id": "cheat", "task": "idle" }, { "do": "perform", "id": "cheat", "act": "afraid", "loop": true } ],
       "next": "outside"
     },
     {
@@ -389,13 +393,14 @@
     {
       "id": "c_shakuni",
       "kind": "cutscene",
+      "hero_at": "loc_dice_before_guest",
       "lines": [
-        { "speaker": "npc_shakuni", "mood": "amused", "text": { "key": "d.ch02d.sha.1", "en": "Boy. Come here. Do not bow so low. I am only a guest.", "hi": "लड़के। इधर आओ। इतना मत झुको। मैं बस अतिथि हूँ।" } },
-        { "speaker": "npc_o_krita", "mood": "afraid", "text": { "key": "d.ch02d.sha.2", "en": "The prince of Gandhara, boy. The queen's brother.", "hi": "गांधार के राजकुमार, लड़के। रानी के भाई।" } },
-        { "speaker": "npc_shakuni", "mood": "calm", "text": { "key": "d.ch02d.sha.3", "en": "Most men watch the heap. You watched the hands. Rare.", "hi": "ज़्यादातर लोग ढेर देखते हैं। तुमने हाथ देखे। दुर्लभ।" } },
+        { "speaker": "npc_shakuni", "to": "p_sainik", "mood": "amused", "text": { "key": "d.ch02d.sha.1", "en": "Boy. Come here. Do not bow so low. I am only a guest.", "hi": "लड़के। इधर आओ। इतना मत झुको। मैं बस अतिथि हूँ।" } },
+        { "speaker": "npc_o_krita", "to": "p_sainik", "mood": "afraid", "text": { "key": "d.ch02d.sha.2", "en": "The prince of Gandhara, boy. The queen's brother.", "hi": "गांधार के राजकुमार, लड़के। रानी के भाई।" } },
+        { "speaker": "npc_shakuni", "to": "p_sainik", "mood": "calm", "text": { "key": "d.ch02d.sha.3", "en": "Most men watch the heap. You watched the hands. Rare.", "hi": "ज़्यादातर लोग ढेर देखते हैं। तुमने हाथ देखे। दुर्लभ।" } },
         { "speaker": "p_sainik", "mood": "afraid", "text": { "key": "d.ch02d.sha.4", "en": "I only wanted my friend's spear back, lord.", "hi": "मुझे बस अपने दोस्त का भाला वापस चाहिए था, स्वामी।" } },
-        { "speaker": "npc_shakuni", "mood": "amused", "text": { "key": "d.ch02d.sha.5", "en": "Everyone here wants one thing back. That keeps the hall full.", "hi": "यहाँ हर कोई कुछ वापस चाहता है। इसीलिए शाला भरी रहती है।" } },
-        { "speaker": "npc_shakuni", "mood": "calm", "text": { "key": "d.ch02d.sha.6", "en": "One day the stakes will be higher than a spear. Remember me.", "hi": "एक दिन दाँव भाले से बड़ा होगा। मुझे याद रखना।" } }
+        { "speaker": "npc_shakuni", "to": "p_sainik", "mood": "amused", "text": { "key": "d.ch02d.sha.5", "en": "Everyone here wants one thing back. That keeps the hall full.", "hi": "यहाँ हर कोई कुछ वापस चाहता है। इसीलिए शाला भरी रहती है।" } },
+        { "speaker": "npc_shakuni", "to": "p_sainik", "mood": "calm", "text": { "key": "d.ch02d.sha.6", "en": "One day the stakes will be higher than a spear. Remember me.", "hi": "एक दिन दाँव भाले से बड़ा होगा। मुझे याद रखना।" } }
       ]
     },
     {
@@ -551,6 +556,7 @@
     { "kind": "fact", "note": "Dice are played with vibhitaka nuts; the throws krita (win) and kali (loss) are old names; the gambler's lament is Rigveda 10.34. The exact rules of the epic game are uncertain (doc 02, B4.3); our counting in fours is a reconstruction." },
     { "kind": "fact", "note": "The akshavapa (keeper of the dice) is a real court office of the later Vedic royal household (the ratnins). Shakuni, brother of Gandhari, is the master dice player of the epic." },
     { "kind": "fact", "note": "After the princes' training, Drona asks as his fee that they capture King Drupada of Panchala alive and bring him to him (Adi Parva, Ganguli section 138). This leads into chapter 3." },
-    { "kind": "design", "note": "Kshema's lost spear, the cheat and his friends, Krita (o_krita), Shakuni's words to the Sainik and the levy calling the boys are our invention. Shakuni is shown as sly and patient, not as a cartoon villain; nothing he says here claims an epic event." }
+    { "kind": "design", "note": "Kshema's lost spear, the cheat and his friends, Krita (o_krita), Shakuni's words to the Sainik and the levy calling the boys are our invention. Shakuni is shown as sly and patient, not as a cartoon villain; nothing he says here claims an epic event." },
+    { "kind": "design", "note": "The look of the hall is ours: an open pillared hall with a dice board on a mat, vibhitaka nuts, oil lamps, players, stakes (cloth, a pot, a spear) and onlookers. The epic plays with nuts, but describes no common gaming house." }
   ]
 }

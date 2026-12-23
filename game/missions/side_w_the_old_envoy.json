@@ -200,7 +200,7 @@
         {
           "do": "spawn_prop",
           "id": "stones",
-          "model": "stone_pile",
+          "model": "loose_stones_x6",
           "location": "loc_market_lane"
         }
       ],

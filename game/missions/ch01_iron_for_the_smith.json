@@ -433,6 +433,7 @@
     { "kind": "fact", "note": "Iron ('dark metal') appears in later Vedic texts around 1000 BCE beside copper and bronze; iron arrowheads are known at Hastinapura, Atranjikhera and Jakhera. Iron is new and costly (docs/research/story.txt, section 4; docs/research/society.txt)." },
     { "kind": "fact", "note": "Prices follow doc 02, B8: an iron sword or spear costs 15 nishka; there are no coins, gold is counted by weight." },
     { "kind": "guess", "note": "Iron comes up the Ganga by boat from the east; the source of iron for the Kuru country is not known." },
-    { "kind": "design", "note": "The whole mission is our invention: the boat, the thieves, the smith of the east lane and his offer, Kshema's dream. The chapter table of doc 02 (B2) names 'ch01_iron_for_the_smith' as an example story mission. No epic event is claimed." }
+    { "kind": "design", "note": "The whole mission is our invention: the boat, the thieves, the smith of the east lane and his offer, Kshema's dream. The chapter table of doc 02 (B2) names 'ch01_iron_for_the_smith' as an example story mission. No epic event is claimed." },
+    { "kind": "design", "note": "The river landing and the smith's yard with goatskin bellows are our invention." }
   ]
 }
