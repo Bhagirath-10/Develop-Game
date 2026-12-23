@@ -6,9 +6,9 @@ First checked on 22 December 2026 against `dev` (3491cc3) by reading the code. E
 
 | status | meaning | count |
 |---|---|---|
-| fixed | in the game, and the check named beside it passed | 73 |
+| fixed | in the game, and the check named beside it passed | 75 |
 | fixed, no check yet | in the game, read in the code, but no check of its own has passed | 2 |
-| still open | something of it is in the game now; section 0 says what, and who should do it | 8 |
+| still open | something of it is in the game now; section 0 says what, and who should do it | 6 |
 | safe | the code rules it out, for the reason given in section 3 | 40 |
 | does not apply | our game has no such system | 3 |
 | all | | 126 |
@@ -28,9 +28,7 @@ The checks: `test_openworld.mjs` (node, 36 of 36), `test_solid_rules.mjs` (node,
 | 9 | A6 | People walk through a house when they cannot get round it | detour.js: a way round over the walk grid. Left: with no way found he walks straight through the house in plain sight after 6 s (detour.js walk, last lines) | none of its own | int/walls (works on the same ways) |
 | 11 | A9 | A companion jumps to the player in plain sight, or is left behind | systems.js keepNear: past 14 m he is set down (8 m behind the hero, behind the lens) only while neither he nor that spot is in the picture (headway.js seen), else he runs 1.6 times as fast; past 45 m he is set down in any case | test_solid.mjs part follow, local run: set 30 m ahead in plain sight, largest step 0.29 m while seen, back in 5 s; not yet on GitHub | ui10/solid |
 | 20 | C2 | The lock takes someone behind a wall | melee.js behindWall, bow.js best; sight.js: a ray that meets something at once (it starts inside or under it, a low eave over a man by a house) is not asked, the other end is (3563d419): with the open foe at 9 m nothing was locked there, every way read as blocked | test_combat "doc 21 C2" (desktop, a house 110 m from the start; the test also says what blocks) | ui8/combat: written, its GitHub run is waiting |
-| 24 | M6 | The app is removed or the browser cleared: all is gone | saves_safe.js fileRow: all saves to a file and back. Left: the Android app has no download handler and no file chooser (MainActivity.java), so both buttons do nothing in the APK, where the loss matters most | works in a desktop browser (test_saves) | whoever builds the APK; else ui10/research |
 | 37 | B5 | The last foe is far off and never comes | **fixed** (fce37a48): tactics.js tick: in a mission's fight with no foe engaged for 10 s (the hero not sneaking) the nearest is told of him and comes, from up to 160 m (a foe further than 160 m from the hero gives up) | test_combat "doc 21 B5": ch17's bandits 100 m off, the hero waiting: one came in 39 game s (wanted: 45); local, phone: passes | ui8/combat |
-| 60 | S4 | A race's rivals drive through the trees beside the course and through the hero's chariot at the start | rivals ignore what stands beside the course | none of its own | int/walls: written (8478bac5), not joined |
 | 61 | S5 | A townsman's cart stands with its pole in a wall | solid.js parkClear: a standing horse or cart with an end through a wall of a built tile is moved along its own length until both ends are clear, one of them a few times a second. Not covered: the walls of the wide land's places, a cart that is being driven | test_solid_rules.mjs (a cart with its pole through a wall is backed clear; one that stands clear is left); not yet seen in the page | ui10/solid |
 
 **Written on 23 December, later (`preview/test_doc21.mjs`).** Nine problems had a repair and no check. The checks run the page's own code in node, without a browser: on a made world of two map pieces with a river, and on the town's four real tiles when they are at hand (on GitHub they are not: there only the made world is asked). A check counts only if it fails with the repair taken out, so after the plain run the test takes each repair out of the code and asks again (`PROVE=0` leaves that out). About 100 seconds with the real tiles.
@@ -79,7 +77,7 @@ Done on: ui10/solid.
 | 26 | A5 | People stand in raised floors and steps | fixed | game.js ground: the top of a plinth up to 0.65 m | node: test_doc21 A5; the town walk of the detector | S | walk a person over every raised floor of tile t_08_09: feet within 0.1 m of the floor under him |
 | 30 | B1 | Someone the mission needs stands still for ever | fixed, **no check yet** | detour.js: out of sight with no way, set at his goal after 8 s | none of its own | S | block a led person with a wall: arrives in under 40 s |
 | 37 | B5 | The last foe is far off and never comes | fixed | tactics.js tick (fce37a48): after 10 s of a mission's fight with no foe engaged, the nearest comes, from up to 160 m | test_combat "doc 21 B5": 100 m off, came in 39 game s (local, phone) | S | one foe at 100 m: in a fight within 45 s |
-| 60 | S4 | A race's rivals drive through the trees beside the course and through the hero's chariot at the start | **still open** | rivals ignore what stands beside the course | none of its own | M | a race: no rival in a wall, a tree or a chariot |
+| 60 | S4 | A race's rivals drive through the trees beside the course and through the hero's chariot at the start | fixed | race_lane.js: each rival has a lane of his own a car's width off walls, trunks, carts and wells, off the player's chariot and off each other, and rounds the turning post in a half circle | test_ways part 6: every race of the missions, the whole car, no wall, no trunk, no other car | M | a race: no rival in a wall, a tree or a chariot |
 | 61 | S5 | A townsman's cart stands with its pole in a wall | **written, proof in the page pending** | solid.js parkClear: a standing horse or cart with an end through a wall of a built tile is moved along its own length until both ends are clear, one of them a few times a second. Not covered: the walls of the wide land's places, a cart that is being driven | test_solid_rules.mjs (a cart with its pole through a wall is backed clear; one that stands clear is left); not yet seen in the page | S | every standing cart of the town: no part in a collider |
 
 ### P2 · The hero's own steps (10 items)
@@ -127,7 +125,7 @@ Done on: ui10/saves.
 | 4 | M3 | A load goes wrong and the broken game is then saved over the good ones | fixed | ui.js enterPlay, noAutosave | GitHub, test_saves, 17 of 17 (run int2) | S | make restore throw: title shown, all saves unchanged |
 | 5 | M1 | The save is broken and there is no way back | fixed | saves_safe.js pickContinue, readWhole | GitHub, test_saves, 17 of 17 (run int2) | S | damage the newest save: Continue opens the one before it |
 | 13 | M2 | It says it saved, and it did not | fixed | saves_safe.js saveFailed | GitHub, test_saves, 17 of 17 (run int2) | S | full storage: the player is told; the old save is whole |
-| 24 | M6 | The app is removed or the browser cleared: all is gone | **still open** | saves_safe.js fileRow: all saves to a file and back. Left: the Android app has no download handler and no file chooser (MainActivity.java), so both buttons do nothing in the APK, where the loss matters most | works in a desktop browser (test_saves) | M | write a file, clear the storage, read it: same chapter, money, place |
+| 24 | M6 | The app is removed or the browser cleared: all is gone | fixed | saves_safe.js fileRow and the app's own pickers (SaveFiles.java, no storage permission): all saves to a file and back; what is read is checked first and goes in whole or not at all | test_saves; the app's classes (SaveFilesTest); the emulated phone (phone_check) | M | write a file, clear the storage, read it: same chapter, money, place |
 | 31 | D14 | Back from a save or Retry the horse he rode is gone | fixed | saves_safe.js restoreKit, horseBack | GitHub, test_saves, 17 of 17 (run int2) | S | save on horseback in a mission, load: own horse within 4 m |
 | 32 | M7 | A crash in free play costs an hour | fixed | saves_safe.js tickQuietSave, 5 minutes | GitHub, test_saves, 17 of 17 (run int2) | S | 6 minutes of free roam: one more autosave |
 | 33 | O7 | A loading screen that never ends | fixed | saves_safe.js watchLoading: Back to title after 40 s | GitHub, test_saves, 17 of 17 (run int2) | S | a server that never answers one file: a way out within a minute |
@@ -212,7 +210,7 @@ Ranked by how often a player will meet it in our game now, then by how much it c
 | 21 | B3 | Riders pass through walls | fixed | S | P3 |
 | 22 | A13 | At a low frame rate the player passes through people and trunks | fixed | S | P2 |
 | 23 | A12 | Shoulders and corners: half the body goes into posts and corners | fixed | S | P2 |
-| 24 | M6 | The app is removed or the browser cleared: all is gone | **still open** | M | P4 |
+| 24 | M6 | The app is removed or the browser cleared: all is gone | fixed | M | P4 |
 | 25 | Q6 | The line drops and everything is lost | fixed | M | P8 |
 | 26 | A5 | People stand in raised floors and steps | fixed | S | P1 |
 | 27 | C5 | The watch feels him through a wall | fixed | S | P3 |
@@ -248,7 +246,7 @@ Ranked by how often a player will meet it in our game now, then by how much it c
 | 57 | D16 | Side work closes for good without a word | fixed | S | P5 |
 | 58 | M9 | His choice of weapon is forgotten | fixed | S | P4 |
 | 59 | Q8 | Blows through walls between players | fixed | M | P8 |
-| 60 | S4 | A race's rivals drive through the trees beside the course and through the hero's chariot at the start | **still open** | M | P1 |
+| 60 | S4 | A race's rivals drive through the trees beside the course and through the hero's chariot at the start | fixed | M | P1 |
 | 61 | S5 | A townsman's cart stands with its pole in a wall | **written, proof in the page pending** | S | P1 |
 
 ---
@@ -405,7 +403,7 @@ Ranked by how often a player will meet it in our game now, then by how much it c
 | M3 | A load goes wrong and the broken game is then saved over the good ones | VC, V | [P: the Vice City ice cream factory save](https://www.looper.com/864753/the-bug-that-almost-ruined-grand-theft-auto-vice-city/), [O: no further missions showing up in GTA V](https://support.rockstargames.com/articles/2anfBi4NMr3QqtUMeum51b/what-to-do-if-no-further-missions-are-showing-up-in-gtav-story-mode) | – | fixed | ui/ui.js:803 (an error is written down, play starts, autosaves go on) | After a failed load go back to the title; no autosave until a load or a new game is whole. | S | P4 |
 | M4 | The old save is taken for the new one | Online, V | [O: loss of GTA Online characters, cars, rank](https://support.rockstargames.com/articles/p6IBHaAKjf4WTRlkPSrfA/loss-of-gta-online-characters-cars-rank-items-apartments) | "far behind their story progress" | fixed | ui/saves.js:69 (by the clock of the device) | A changed clock picks an old save. Add a running number to each save; show chapter and play time. | S | P4 |
 | M5 | After a load he, or his car, stands inside something | San Andreas | [W: glitches in San Andreas](https://gta.wiki/w/Glitches_in_GTA_San_Andreas) | "the car will be inside the lamp post" | fixed | main.js:973 placeKm (the exact spot, untested) | After a load ask the free spot within 2 m (with A11). | S | P2 |
-| M6 | The app is removed or the browser cleared: all is gone | SA iOS, Online | [F: progress lost after the app was removed](https://discussions-jp-prz.apple.com/thread/251998653), [P: GTA$500,000 after the launch problems](https://www.gamespot.com/articles/rockstar-to-give-gta-online-players-500-000-after-technical-hiccups/1100-6415533/) | "lost all progress" | **still open** | ui/saves.js (this device only) | Save to a file and open from a file; later the Sabha server or a cloud. | M | P4 |
+| M6 | The app is removed or the browser cleared: all is gone | SA iOS, Online | [F: progress lost after the app was removed](https://discussions-jp-prz.apple.com/thread/251998653), [P: GTA$500,000 after the launch problems](https://www.gamespot.com/articles/rockstar-to-give-gta-online-players-500-000-after-technical-hiccups/1100-6415533/) | "lost all progress" | fixed | ui/saves.js (this device only) | Save to a file and open from a file; later the Sabha server or a cloud. | M | P4 |
 | M7 | A crash in free play costs an hour | SA iOS | [F: San Andreas](https://apps.apple.com/us/app/id763692274) | a finished mission had to be played again | fixed | ui/ui.js:917 (after missions, choices and side work only; the closed app is covered by resume.js) | Also every 5 minutes of quiet free play. | S | P4 |
 | M8 | An update breaks old saves | GTA V | [O: no further missions showing up in GTA V](https://support.rockstargames.com/articles/2anfBi4NMr3QqtUMeum51b/what-to-do-if-no-further-missions-are-showing-up-in-gtav-story-mode) | "sometimes after a Title Update" | fixed | ui/saves.js:6 (a version is written, never read) | Read it; one step for each version; keep one save of each kind in the tests. | S | P4 |
 | M9 | His choice of weapon is forgotten | GTA Online | [O: the weapon wheel goes back to its default](https://support.rockstargames.com/articles/5RexdOv7TNhoMQhlTW9vSO/how-to-set-default-weapons-in-the-weapon-wheel-for-gta-online) | set again at each start; an own support page | fixed | ui/session.js:75 snapshot (what he owns is saved in econ.kit; the one on his back, the one in his hand and the quick slots are not) | Save back, selected, shield and quick slots. | S | P4 |
@@ -474,7 +472,7 @@ Ranked by how often a player will meet it in our game now, then by how much it c
 | S1 | The palace loses its roof from 200 m and ends as pale stripes; the gate towers are gone | ours | – | – | fixed now | render/pieces.js bigFace; render/landmarks.js; render/phone.js phMarkFade | The large faces are drawn as far as the walls; past that a plain shell of the palace and the gates, one draw for all, fades out over 1 500 m. | – | test_roofs; test_landmarks (phone, full and weak, and the low tier) |
 | S2 | The ground is cut away at story places: up to 90 % of the earth in view, one sees blue | ours | – | – | fixed now | world.js chunkMesh (isGround); land/land.js clearTile | `0f9faf35` | – | test_ground: 27 places, phone and low tier |
 | S3 | People seem to float: the sun's shadow begins 17 to 24 cm beside the feet | ours | – | – | fixed now | render/look.js fitBias; render/quality.js low; people.js contactShadow | The bias follows the size of a point of the map (it was one number for every map); the low tier's map has 7 cm a point, not 15; a stronger soft patch under the feet. | – | pictures before and after; no test of its own |
-| S4 | A race's rivals drive through the trees beside the course and through the hero's chariot at the start | ours | – | – | **still open** | game/systems.js race (rivals are timed along the course) | Keep them a car's length off walls, trees and each other. | M | P1 |
+| S4 | A race's rivals drive through the trees beside the course and through the hero's chariot at the start | ours | – | – | fixed | game/systems.js race (rivals are timed along the course) | Keep them a car's length off walls, trees and each other. | M | P1 |
 | S5 | A townsman's cart stands with its pole in a wall | ours | – | – | **written, proof in the page pending** | game/townlife.js (where carts stand) | Ask the free spot with the length of the cart and its team. | S | P1 |
 
 ---
@@ -538,7 +536,7 @@ Later on the same branch, from pictures of the full page:
 
 - A fallen man is checked by his real bones a few times a second: an end that lies in a wall slides him back out (`game/solid.js` lie). In a lane 2.3 m wide the worst case went from 25 cm for 6 s to 5 cm for 0.15 s.
 - The standing copy of a chariot the hero has driven stays away for the rest of the mission (`game/prop_looks.js` hideDriven): it came back on the spot of his own chariot, two in one.
-- A race rival's chariot is a body of its own for the detector (`game/solid_bodies.js`). **Still open:** rivals are timed along the course and drive through trees beside it, and at the start through the hero's chariot.
+- A race rival's chariot is a body of its own for the detector (`game/solid_bodies.js`). They keep lanes of their own since (`game/race_lane.js`).
 - The rider sits 6 cm higher (`game/player/mount.js` seat).
 - An act of touch that the story asks for (`n.contact` of `game/acting.js`) is on the list of deliberate contact (`EXEMPT.touch`).
 - **Still open:** a townsman's cart that stands with its pole in a wall; a follower of the test robot, which walks through houses.
