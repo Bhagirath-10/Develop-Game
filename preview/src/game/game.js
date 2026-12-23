@@ -444,6 +444,8 @@ class Game {
     } else if (model.startsWith('dropped:')) {
       const m = this.carryMesh(model.slice(8)); m.position.copy(p.pos).add(V(0, 0.12, 0)); m.rotation.z = Math.PI / 2; p.obj.add(m); p.item = model.slice(8);
     } else if ((p.look = propLook(model, this.c.heroControls))) {
+      // (a chariot or a cart is stood on open ground: its place point was in a wall or a jar now and then; solid.js)
+      if (this.solid && this.solid.on && this.world.heightAt(this.sceneOf(p.pos), false) !== null) p.pos = this.onGround(this.free(p.pos, 8, 1.6));
       p.look.position.copy(p.pos); p.look.rotation.y = Math.random() * Math.PI * 2; p.obj.add(p.look);       // a chariot or a cart (prop_looks.js)
     } else {
       // the plain shape of what it is, not a brown box (prop_plain.js); put down before the hero, not under his feet
@@ -757,7 +759,7 @@ class Game {
       // nobody stands inside the hero (a cutscene can leave the two on one spot: the armoury master after ch01's first
       // talk): out of a cutscene, one closer than 0.75 m takes a slow step aside
       const seated = !!(this.sys.vehicle || this.c.heroControls?.mount.riding || this.c.heroControls?.mount.driving);
-      if (!this.cine && !seated && !n.down && !n.gone && !n.ai && !n.vehicle && dHero < 0.75 && !this.sys.isProp(n)) {
+      if (!(this.solid && this.solid.on) && !this.cine && !seated && !n.down && !n.gone && !n.ai && !n.vehicle && dHero < 0.75 && !this.sys.isProp(n)) {      // (solid.js eases them apart, never into a wall)
         const away = flat(n.pos).sub(flat(hero)); if (away.lengthSq() < 1e-4) away.set(Math.sin(n.yaw + Math.PI), 0, Math.cos(n.yaw + Math.PI));
         away.normalize(); n.pos.addScaledVector(away, Math.min(0.75 - dHero, 1.4 * dt)); this.onGround(n.pos); n.speed = Math.max(n.speed, 0.8); n.walkDir = away;
       }
@@ -819,6 +821,8 @@ class Game {
       for (const k of [0, 1, -1]) if (this.c.wallAhead(at.clone().addScaledVector(side, k), dir, step + BODY_R)) return false;
     }
     if (this.c.treeAt && this.c.treeAt(this.sceneOf(next), BODY_R)) return false;
+    // not into the river: water over 0.5 m deep stops him, unless he stands in it already (then any way out is free)
+    if (this.solid && this.solid.on) { const gy = this.world.heightAt(this.sceneOf(next), false); if (gy !== null && gy < 0.65 - 0.5) { const g0 = this.world.heightAt(this.sceneOf(n.pos), false); if (g0 === null || gy < g0) return false; } }
     if (this.tree && flat(next).distanceTo(flat(this.tree.pos)) < 0.35 + BODY_R) return false;
     // people: never closer than two bodies, and never walk further into someone already that close
     const hero = this.heroF0();
@@ -1179,10 +1183,14 @@ class Game {
     if (this.aiming) return S.walk * 0.5;
     return Infinity;
   }
-  bump(p) {
-    const q = p.clone().sub(this.root.position);
-    for (const n of this.npcs.values()) if (!n.gone && (n.pos.x - q.x) ** 2 + (n.pos.z - q.z) ** 2 < 0.55 ** 2) return this.hud.name(n.npcId);
-    if (this.tree && (this.tree.pos.x - q.x) ** 2 + (this.tree.pos.z - q.z) ** 2 < 0.6 ** 2) return 'tree';
+  // from (the hero's own step, main.js bumpInto): only a step nearer to the one he touches is refused, and a man on the ground is not in the way
+  bump(p, from) {
+    const q = p.clone().sub(this.root.position); const f = from ? from.clone().sub(this.root.position) : null;
+    for (const n of this.npcs.values()) {
+      if (n.gone || (f && (n.down || n.dead))) continue; const d2 = (n.pos.x - q.x) ** 2 + (n.pos.z - q.z) ** 2;
+      if (d2 < 0.55 ** 2 && !(f && d2 >= (n.pos.x - f.x) ** 2 + (n.pos.z - f.z) ** 2)) return this.hud.name(n.npcId);
+    }
+    if (this.tree && (this.tree.pos.x - q.x) ** 2 + (this.tree.pos.z - q.z) ** 2 < 0.6 ** 2 && !(f && (this.tree.pos.x - q.x) ** 2 + (this.tree.pos.z - q.z) ** 2 >= (this.tree.pos.x - f.x) ** 2 + (this.tree.pos.z - f.z) ** 2)) return 'tree';
     return null;
   }
   update(dt) {
@@ -1235,6 +1243,8 @@ class Game {
     if (this.campaign) { this.campaign.tick(gdt); this.giverT = (this.giverT || 0) + gdt; if (this.giverT > 1) { this.giverT = 0; this.updateGivers(); } }
     if (this.progressGuard) this.progressGuard.tick(gdt);
     clearLine(this, gdt);                 // the scene's people step out of the line of fire (accident.js)
+    if (this.solid && this.autopilot && this.autopilot.on) this.solid.step(gdt);      // the autopilot's steps between frames: bodies kept apart there too (solid.js)
+    if (this.afterStep) this.afterStep(gdt);          // the tests' overlap detector (solid_probe.js)
   }
   updatePickups() {
     const p = this.spent; if (!p || !this.runner.ctx) return;
@@ -1279,8 +1289,10 @@ class Game {
     let best = null, bs = 1e9;
     for (const n of this.npcs.values()) {
       if (n.gone || !n.loaded || n.retired) continue; const to = flat(n.pos).sub(flat(hero)); const d = to.length(); if (d > max) continue;
-      if ((n.down || n.dead || n.task === 'fight_player' || n.task === 'flee') && !wanted.has(n.npcId) && !wanted.has(n.localId)) continue;   // no Talk to one who fights, runs or lies down
-      const score = d + (1 - fwd.dot(to.normalize())) * 0.8 - (wanted.has(n.npcId) || wanted.has(n.localId) ? 1.5 : 0);
+      // nobody talks to a man on the ground, or to one who fights him or runs from him (unless the objective is to talk to him)
+      const want = wanted.has(n.npcId) || wanted.has(n.localId);
+      if (n.down || n.dead || (!want && (n.task === 'fight_player' || n.task === 'flee' || this.sys.isFoe(n)))) continue;
+      const score = d + (1 - fwd.dot(to.normalize())) * 0.8 - (want ? 1.5 : 0);
       if (score < bs) { bs = score; best = n; }
     }
     return best;
@@ -1511,17 +1523,22 @@ class Game {
   updateTags() {
     const box = document.getElementById('labels'); const cam = this.camera; const w = innerWidth, h = innerHeight;
     const bub = this.c.heroControls && this.c.heroControls.social ? this.c.heroControls.social.bubbles : null;     // a person speaking in a bubble: the bubble, not his name under it
+    // two people with one name near each other (two grooms, both "Ashvapala") are told apart: "Ashvapala 1", "Ashvapala 2"
+    const same = new Map();
+    for (const n of this.npcs.values()) { if (n.down || n.dead || n.gone) continue; const k = this.hud.name(n.npcId); let a = same.get(k); if (!a) same.set(k, (a = [])); a.push(n); }
+    for (const a of same.values()) { const many = a.length > 1 && a.some((n) => a.some((m) => m !== n && flat(m.pos).distanceTo(flat(n.pos)) < 25)); a.forEach((n, i) => { n.nameNo = many ? i + 1 : 0; }); }
     for (const n of this.npcs.values()) {
       let el = this.tags.get(n.id);
       if (!el) { el = document.createElement('div'); el.className = 'label g-tag'; box.appendChild(el); this.tags.set(n.id, el); el.dataset.npc = n.npcId; }
       const p = this.headOf(n).add(V(0, 0.35, 0)); const dist = p.distanceTo(cam.position); p.project(cam);
-      const show = n.loaded && !n.retired && !this.cine && !this.failInfo && !(bub && bub.has('mission:' + n.id)) && dist < 22 && p.z < 1 && p.z > -1 && Math.abs(p.x) < 1.1 && Math.abs(p.y) < 1.1 && !inTopBand((-p.y * 0.5 + 0.5) * h) && !inFeed((p.x * 0.5 + 0.5) * w, (-p.y * 0.5 + 0.5) * h) && this.inSight(n);
-      el.style.display = show || n.meter > 0 ? 'block' : 'none';
-      if (!show && !(n.meter > 0)) continue;
-      const html = `${this.hud.name(n.npcId)}${n.standIn && document.body.classList.contains('debug') ? ' <small>· stand-in</small>' : ''}` + (n.meter > 0 ? `<i class="eye" style="--m:${n.meter.toFixed(2)}"></i>` : '');
+      // (a man on the ground has no name over him: he is out of it, and his name read as one more man to deal with)
+      const show = n.loaded && !n.retired && !this.cine && !this.failInfo && !n.down && !n.dead && !(bub && bub.has('mission:' + n.id)) && dist < 22 && p.z < 1 && p.z > -1 && Math.abs(p.x) < 1.1 && Math.abs(p.y) < 1.1 && !inTopBand((-p.y * 0.5 + 0.5) * h) && !inFeed((p.x * 0.5 + 0.5) * w, (-p.y * 0.5 + 0.5) * h) && this.inSight(n);
+      el.style.display = show || (n.meter > 0 && !n.down && !n.dead) ? 'block' : 'none';
+      if (!show && !(n.meter > 0 && !n.down && !n.dead)) continue;
+      const html = `${this.hud.name(n.npcId)}${n.nameNo ? ' ' + n.nameNo : ''}${n.standIn && document.body.classList.contains('debug') ? ' <small>· stand-in</small>' : ''}` + (n.meter > 0 ? `<i class="eye" style="--m:${n.meter.toFixed(2)}"></i>` : '');
       if (el.innerHTML !== html) el.innerHTML = html;
       if (!html) { el.style.display = 'none'; continue; }          // nobody's name: no empty plate
-      el.style.left = `${(p.x * 0.5 + 0.5) * w}px`; el.style.top = `${(-p.y * 0.5 + 0.5) * h}px`;
+      el.style.left = `${(p.x * 0.5 + 0.5) * w}px`; el.style.top = `${(-p.y * 0.5 + 0.5) * h}px`; el._dist = dist;
     }
   }
 
