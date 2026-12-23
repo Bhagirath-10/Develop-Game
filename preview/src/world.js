@@ -539,9 +539,6 @@ async function finishTile(group, ground, st, place, opts, groundBvh) {
     group.add(collider);
   }
 
-  if (colliderBvh) timed('tile_roots', () => freeRoots(place.trees || [], colliderBvh));
-  const trees = makeTrees(place.trees || [], opts.shadows);
-  group.add(trees);
   // the phone and the low tier: the ground layers and the town's big meshes in pieces (see chunkMesh)
   const pieces = [], marks = RQ.light ? marksOf(place) : [];
   if (RQ.light) {
@@ -560,6 +557,9 @@ async function finishTile(group, ground, st, place, opts, groundBvh) {
     }
   }
   await groundBvh; await colliderBvh;
+  if (collider) timed('tile_roots', () => freeRoots(place.trees || [], collider.geometry.boundsTree));
+  const trees = makeTrees(place.trees || [], opts.shadows);
+  group.add(trees);
   return { group, ground, collider, place, trees, dressed, pieces, marks, town: st.scene };
 }
 // A town material without a picture (cloth, gold, goods) gets plain ones, so the phone makes one shader for the whole
