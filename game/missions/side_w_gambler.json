@@ -1015,19 +1015,10 @@
       "id": "all_cows",
       "text": {
         "key": "m.side_w_gambler.medal.all_cows",
-        "en": "Bring all three cows to the village.",
-        "hi": "तीनों गायें गाँव तक पहुँचाओ।"
+        "en": "Bring the three cows home without scaring one.",
+        "hi": "एक को भी डराए बिना तीनों गायें घर लाओ।"
       },
-      "check": {
-        "type": "not",
-        "of": [
-          {
-            "type": "counter_at_least",
-            "counter": "cows_lost",
-            "value": 1
-          }
-        ]
-      }
+      "check": {"type": "all", "of": [{"type": "objective_done", "objective": "drive"}, {"type": "not", "of": [{"type": "counter_at_least", "counter": "cows_lost", "value": 1}]}]}
     },
     {
       "id": "clean_win",
@@ -1049,15 +1040,7 @@
         "en": "Beat Dhanaka's men within 45 seconds.",
         "hi": "धनक के आदमियों को 45 सेकंड में हराओ।"
       },
-      "check": {
-        "type": "not",
-        "of": [
-          {
-            "type": "timer_expired",
-            "timer": "men_fast"
-          }
-        ]
-      }
+      "check": {"type": "all", "of": [{"type": "objective_done", "objective": "beat_men"}, {"type": "not", "of": [{"type": "timer_expired", "timer": "men_fast"}]}]}
     }
   ],
   "rewards": {

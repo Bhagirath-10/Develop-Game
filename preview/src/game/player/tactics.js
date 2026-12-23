@@ -396,7 +396,15 @@ export class Tactics {
     const gap = flat(n.pos).distanceTo(want);
     // the hero came up to him: he stands his ground (his turn comes as before) rather
     // than walking off to his slot; a hero who walked up to strike found the man gone out of reach every time
-    if (d < 2.4) { if (d < 1.0) g.sys.step(n, flat(n.pos).addScaledVector(dir, -1), dt, 1.2, 0); return; }
+    // (and walks round him at that distance, guard up, rather than standing in one bunch with the others)
+    if (d < 2.4) {
+      if (d < 1.0) { g.sys.step(n, flat(n.pos).addScaledVector(dir, -1), dt, 1.2, 0); return; }
+      T.side = T.side || (Math.random() < 0.5 ? 1 : -1);
+      const b = Math.atan2(n.pos.x - hero.x, n.pos.z - hero.z) + T.side * 0.5, r = Math.max(1.9, d);
+      g.sys.step(n, flat(hero).add(V(Math.sin(b), 0, Math.cos(b)).multiplyScalar(r)), dt, 0.9, 0);
+      if ((n.blocked || 0) > 0.5) T.side = -T.side;
+      return;
+    }
     if (gap > 0.4) g.sys.step(n, this.roundTo(n, hero, slot, d, R), dt, gap > 4 ? K.speed : 1.8, 0);
   }
   reposition(n, hero, dt, d, dir, to) {
@@ -741,7 +749,18 @@ export class Tactics {
   // stood back for good); in a story mission its own fail (PlayerDied) decides
   getUp(dt) {
     const g = this.g, h = this.h;
-    if (g.sys.heroHp > 0 || g.runner.ctx || g.coldFight) { this.downFor = 0; return; }
+    if (g.sys.heroHp > 0 || g.coldFight) { this.downFor = 0; this.downInMission = 0; return; }
+    // in a story mission: its fail (player_dead) shows the fail screen with Retry; a mission with no such rule (35 of
+    // them) left him lying at 0 for good: after 2 s of game time the mission fails ("You fell"), Retry restores him
+    if (g.runner.ctx) {
+      this.downFor = 0;
+      if (h.fair && (h.fair.down || (h.fair.on && h.fair.on()))) { this.downInMission = 0; return; }      // a fight without killing gets him up itself (fair_fight.js)
+      if (g.runner.state === 'stage' && !g.failInfo) {
+        this.downInMission = (this.downInMission || 0) + dt;
+        if (this.downInMission >= 2) { this.downInMission = 0; this.log.push('fell_in_mission ' + g.runner.ctx.def.id); g.runner.failMission('player_down', h.w('t_fell'), true); }
+      }
+      return;
+    }
     if (!this.downFor) { this.downFor = 1e-6; h.say('hero_down', 2.5); h.melee.flinch = 1.2; this.log.push('hero_down'); }
     this.downFor += dt;
     if (this.downFor >= 1.5) { this.downFor = 0; h.heal(30); this.log.push('hero_up'); }

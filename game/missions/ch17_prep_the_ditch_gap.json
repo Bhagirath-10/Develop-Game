@@ -153,6 +153,7 @@
           "target": "obj_drain_earth",
           "count": 8,
           "params": {
+            "noise_counter": "noise_full",
             "item": "item_spade_bundle",
             "stamina": true
           }
@@ -305,6 +306,7 @@
           "location": "loc_ditch_drain",
           "radius_m": 4,
           "params": {
+            "noise_counter": "noise_full",
             "crawl": true,
             "noise_meter": true
           }

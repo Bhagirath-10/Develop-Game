@@ -234,6 +234,12 @@
       "id": "the_streets",
       "checkpoint": true,
       "on_enter": [
+        { "do": "despawn", "id": "karna" },
+        { "do": "spawn_npc", "id": "karna", "npc": "npc_karna", "model": "karna_armoured", "location": "loc_kampilya_streets" },
+        { "do": "despawn", "id": "duryodhana" },
+        { "do": "spawn_npc", "id": "duryodhana", "npc": "npc_duryodhana", "model": "prince_armoured", "location": "loc_kampilya_streets" },
+        { "do": "despawn", "id": "ashu" },
+        { "do": "spawn_npc", "id": "ashu", "npc": "npc_o_ashu", "model": "suta", "location": "loc_kampilya_streets" },
         {
           "do": "spawn_npc",
           "id": "citizens",
@@ -288,7 +294,8 @@
             "hi": "गलियों में रथ को टूटने मत दो।"
           },
           "target": "obj_bhanu_chariot",
-          "time_limit_s": 100
+          "time_limit_s": 100,
+          "params": { "start_at": "loc_kampilya_streets" }
         }
       ],
       "fail": [
@@ -381,7 +388,7 @@
         },
         {
           "id": "out_gate",
-          "type": "drive_chariot",
+          "type": "drive_chariot", "params": {"damage_flag": "ch03.bhanu_wheel_damaged"},
           "hud": {
             "key": "m.ch03_karnas_charge.o.out_gate",
             "en": "Get out before the gate shuts",
@@ -423,8 +430,8 @@
           "id": "pursuers",
           "task": "fight_player"
         },
-        { "do": "start_timer", "timer": "caught_by_cars", "seconds": 240 },
-        { "do": "start_timer", "timer": "outran_fast", "seconds": 165 },
+        { "do": "start_timer", "timer": "caught_by_cars", "seconds": 200 },
+        { "do": "start_timer", "timer": "outran_fast", "seconds": 120 },
         { "do": "show_hint", "text": { "key": "hint.ch03k.chase", "en": "Do not stop. Keep to open road.", "hi": "रुकिए मत। खुली सड़क पर रहिए।" } }
       ],
       "objectives": [
@@ -439,7 +446,9 @@
           "location": "loc_levy_camp",
           "radius_m": 25,
           "params": {
-            "pursuers": "obj_panchala_chariots"
+            "damage_flag": "ch03.bhanu_wheel_damaged",
+            "pursuers": "obj_panchala_chariots",
+            "cut_to_m": 1000
           }
         }
       ],
@@ -456,6 +465,12 @@
     {
       "id": "blame",
       "on_enter": [
+        { "do": "despawn", "id": "duryodhana" },
+        { "do": "spawn_npc", "id": "duryodhana", "npc": "npc_duryodhana", "model": "prince_armoured", "location": "loc_levy_camp" },
+        { "do": "despawn", "id": "karna" },
+        { "do": "spawn_npc", "id": "karna", "npc": "npc_karna", "model": "karna_armoured", "location": "loc_levy_camp" },
+        { "do": "despawn", "id": "ashu" },
+        { "do": "spawn_npc", "id": "ashu", "npc": "npc_o_ashu", "model": "suta", "location": "loc_levy_camp" },
         {
           "do": "play_dialogue",
           "conversation": "c_blame"
@@ -827,8 +842,8 @@
       "id": "no_scratch",
       "text": {
         "key": "m.ch03_karnas_charge.medal.whole",
-        "en": "Bring the chariot back unbroken",
-        "hi": "रथ को बिना टूटे वापस लाइए"
+        "en": "Bring the chariot back without a crash",
+        "hi": "रथ को बिना टक्कर के वापस लाइए"
       },
       "check": {
         "type": "not",
@@ -851,7 +866,7 @@
     },
     {
       "id": "outran",
-      "text": { "key": "m.ch03k.medal.outran", "en": "Reach the camp in 165 seconds", "hi": "165 सेकंड में छावनी पहुँचो" },
+      "text": { "key": "m.ch03k.medal.outran", "en": "Reach the camp in two minutes", "hi": "दो मिनट में छावनी पहुँचो" },
       "check": {
         "type": "all",
         "of": [

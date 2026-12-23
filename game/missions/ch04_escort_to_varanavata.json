@@ -803,8 +803,8 @@
       "id": "quick_wheel",
       "text": {
         "key": "m.ch04_escort_to_varanavata.medal.wheel",
-        "en": "Fit the wheel in under 40 seconds.",
-        "hi": "40 सेकंड से कम में पहिया लगाओ।"
+        "en": "Fit the wheel in under 60 seconds.",
+        "hi": "60 सेकंड से कम में पहिया लगाओ।"
       },
       "check": {
         "type": "not",

@@ -468,7 +468,7 @@
         {
           "do": "start_timer",
           "timer": "t_the_line",
-          "seconds": 95
+          "seconds": 90
         }
       ],
       "objectives": [
@@ -483,7 +483,7 @@
           "location": "loc_bhishma_division_slot_k",
           "radius_m": 30,
           "params": {
-            "seconds": 50
+            "seconds": 45
           }
         },
         {
@@ -491,11 +491,11 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch14_the_first_morning_k.o.the_line_foes",
-            "en": "Throw back the breakers (6).",
-            "hi": "घुसने वालों को पीछे फेंको (6)।"
+            "en": "Throw back the breakers (4).",
+            "hi": "घुसने वालों को पीछे फेंको (4)।"
           },
           "target": "obj_line_breakers",
-          "count": 6
+          "count": 4
         }
       ],
       "fail": [
@@ -1021,8 +1021,8 @@
           "mood": "calm",
           "text": {
             "key": "d.ch14_the_first_morning_k.c_gita.1",
-            "en": "(far away, in Hastinapura, his voice to the blind king) Seeing his teachers, his grandsire, his cousins and friends standing in both armies, Arjuna's limbs failed him, and he said: I will not fight.",
-            "hi": "(दूर, हस्तिनापुर में, अंधे राजा से उनकी वाणी) दोनों सेनाओं में अपने गुरुओं, पितामह, भाइयों और मित्रों को खड़ा देखकर अर्जुन के अंग शिथिल हो गए, और उन्होंने कहा: मैं नहीं लड़ूँगा।"
+            "en": "(ten days later, in Hastinapura, telling the blind king what was said here) Seeing his teachers, his grandsire, his cousins and friends standing in both armies, Arjuna's limbs failed him, and he said: I will not fight.",
+            "hi": "(दस दिन बाद, हस्तिनापुर में, अंधे राजा को यहाँ कही बातें सुनाते हुए) दोनों सेनाओं में अपने गुरुओं, पितामह, भाइयों और मित्रों को खड़ा देखकर अर्जुन के अंग शिथिल हो गए, और उन्होंने कहा: मैं नहीं लड़ूँगा।"
           }
         },
         {

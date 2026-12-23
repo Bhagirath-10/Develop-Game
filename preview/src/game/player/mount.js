@@ -12,6 +12,8 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { gltfLoader } from '../../gltf.js';
 import { mountBlocked } from './mountcollide.js';
 import { keepOut } from './keepout.js';
+import { MOVES } from './body.js';
+import { saddleOf, sitOn, layAhead } from './riding.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 // gaits (m/s): a country horse gallops 44 km/h on a road (doc 09 C3); the chariot 40 km/h (C5)
@@ -31,7 +33,7 @@ export function loadHorse(base, world) {
 }
 export function makeHorse(g) {
   const o = cloneSkinned(g.scene);
-  o.traverse((c) => { if (c.isMesh) { if (c.name.endsWith('_LOD1')) c.visible = false; c.castShadow = true; c.receiveShadow = true; c.frustumCulled = false; } });
+  o.traverse((c) => { if (c.isMesh) { if (/_LOD1(_\d+)?$/.test(c.name)) c.visible = false; c.castShadow = true; c.receiveShadow = true; c.frustumCulled = false; } });
   const mixer = new THREE.AnimationMixer(o); const acts = {};
   for (const n of ['idle', 'walk', 'trot', 'graze']) { const c = THREE.AnimationClip.findByName(g.animations, n); if (c) { acts[n] = mixer.clipAction(c); acts[n].play(); acts[n].setEffectiveWeight(n === 'idle' ? 1 : 0); } }
   const box = new THREE.Box3().setFromObject(o); const size = box.getSize(V());
@@ -264,6 +266,7 @@ export class Mount {
       const nose = x.pos.clone().addScaledVector(fwd, len);
       const ahead = nose.clone().addScaledVector(fwd, step + 0.3);
       const blocked = h.wallAhead(x.pos.clone().addScaledVector(fwd, len * 0.5), fwd, len * 0.5 + step + 0.3) || h.bumpInto(ahead) || mountBlocked(h, x, fwd, step, isHorse, len) || h.moves.waterDepth(ahead) > 0.9 || (h.world.heightAt(ahead, false) === null && h.floorAt(ahead, x.pos.y + 0.5) === null);
+      if (blocked && x.speed > 1.5 && h.game) h.game.bus.emit('MountBump', { speed: x.speed, what: blocked === true ? 'wall' : blocked, vehicle: !isHorse });     // a knock (tallies.js)
       if (blocked) { x.speed = 0; this.gait = 0; s.blocked = typeof blocked === 'string' ? blocked : 'wall'; }
       else x.pos.addScaledVector(fwd, step);
     }
@@ -310,6 +313,7 @@ export class Mount {
       for (const hz of c.horses) animateHorse(hz, c.speed, dt);
     }
     if (this.transit) { this.transit.t += dt; if (this.transit.t >= this.transit.dur) this.transit = null; }
+    if (x && !this.riding && h.hero && h.hero.rig && !h.hero.rig.ahead && x.pos.distanceTo(h.state.pos) < 15) layAhead(h.hero.rig, saddleOf(x.H.o), MOVES.ride.legs);   // his clothes for the saddle, before he mounts
     if (x || c) this.pushed = keepOut(h, this);               // nobody stands inside the horse or the chariot (keepout.js)
   }
   // a called horse comes up beside the hero: to his side (the side it comes from, or the open one by a wall), 1.8 m off,
@@ -351,13 +355,15 @@ export class Mount {
   // where the hero's body goes: in the saddle, on the platform (null on foot)
   seat() {
     if (this.riding && this.horse) {
-      const x = this.horse, Hh = x.H.height;
-      // the hips on the horse's back (the body's origin is at the feet, the hips about 0.53 of the height above them;
-      // 6 cm up: he sat in the back, and his cloth hung through the belly)
-      const p = x.pos.clone().add(V(0, Hh * (this.h.seatK ?? 0.6) - this.h.hero.rig.height * 0.53 + 0.06, 0)).addScaledVector(V(Math.sin(x.yaw), 0, Math.cos(x.yaw)), -0.12);
-      if (this.transit) { const k = this.transit.t / this.transit.dur; p.lerpVectors(this.transit.from, p, k * k * (3 - 2 * k)); }
-      p.y += x.speed > 2.5 ? Math.abs(Math.sin(performance.now() / (this.gait >= 4 ? 95 : 160))) * 0.05 : 0;
-      return { pos: p, yaw: x.yaw, pose: 'ride' };
+      const x = this.horse;
+      // on the horse's back, which carries him in every gait (riding.js)
+      const saddle = saddleOf(x.H.o), p = sitOn(V(), saddle, this.h.hero.rig, x.speed);
+      if (!this.transit) return { pos: p, yaw: x.yaw, pose: 'ride', saddle };
+      // getting on: up beside the horse with his legs together and his clothes hanging, down on its back, and only there
+      // his legs part and the clothes lie round them (nobody sees under them on the way)
+      const k = Math.min(1, this.transit.t / this.transit.dur), y = THREE.MathUtils.lerp(this.transit.from.y, p.y, THREE.MathUtils.smoothstep(k, 0, 0.55)) + 0.3 * Math.sin(Math.PI * Math.min(1, k / 0.72));
+      p.lerpVectors(this.transit.from, p, THREE.MathUtils.smoothstep(k, 0.08, 0.6)); p.y = y;
+      return k < 0.7 ? { pos: p, yaw: x.yaw, pose: 'getOn' } : { pos: p, yaw: x.yaw, pose: 'ride', saddle, astride: THREE.MathUtils.smoothstep(k, 0.62, 0.95) };
     }
     if (this.driving && this.chariot) {
       const c = this.chariot; const p = c.pos.clone().add(V(0, CHARIOT.deck + 0.04, 0)).addScaledVector(V(Math.sin(c.yaw), 0, Math.cos(c.yaw)), 0.05);

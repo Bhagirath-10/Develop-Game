@@ -507,8 +507,8 @@
       "id": "quick_find",
       "text": {
         "key": "m.ch09_the_ladies_of_chedi.medal.quick_find",
-        "en": "Find the boy in under a minute.",
-        "hi": "एक मिनट से कम में लड़के को ढूँढो।"
+        "en": "Find the boy in under 50 seconds.",
+        "hi": "50 सेकंड से कम में लड़के को ढूँढो।"
       },
       "check": { "type": "not", "of": [{ "type": "timer_expired", "timer": "boy_fast" }] }
     }

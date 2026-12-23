@@ -145,6 +145,7 @@
           "location": "loc_ganga_sandbar_hastina",
           "radius_m": 12,
           "params": {
+            "line_m": 30,
             "vehicle": "obj_ferry_boat",
             "rowing": true,
             "current": 0.7,
@@ -188,7 +189,7 @@
           "radius_m": 12,
           "params": {
             "tow_rope": true,
-            "saved_flag": "re.flood.cow_saved"
+            "done_flag": "re.flood.cow_saved"
           }
         },
         {
@@ -585,8 +586,8 @@
       "id": "true_course",
       "text": {
         "key": "m.side_re_flood_at_the_ferry.medal.true_course",
-        "en": "Reach the sandbar without drifting below it.",
-        "hi": "टापू के नीचे बहे बिना वहाँ पहुँचो।"
+        "en": "Cross straight to the sandbar.",
+        "hi": "सीधे बालू के टापू तक जाओ।"
       },
       "check": {
         "type": "not",

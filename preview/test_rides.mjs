@@ -116,6 +116,8 @@ try {
 
   // ---------------------------------------------------------------- 6. a bullock cart: take it from the carter, drive slowly, step down
   step('a bullock cart');
+  // (the horse was stolen before people: the watch is after him, and beside a watchman the button is "Yield", as it should be)
+  await E(() => window.__preview.game.heat.reset());
   await E(() => { const h = window.__preview.hero._h; const p = h.state.pos.clone(); p.x += 14; p.z += 10; h.state.pos.copy(h.freeSpot(p, 15, 2)); });
   await frames(2);
   const cartId = await E(() => window.__preview.hero.rides.spawn('cart', 10));
