@@ -218,7 +218,7 @@
           "hud": {
             "key": "m.ch17_the_jewel_p.o.track",
             "en": "Nila reads the trail of a lone man on foot toward the Ganga.",
-            "hi": "नील गंगा की ओर अकेले पैदल आदमी के पदचिह्न पढ़ता है।"
+            "hi": "नीला गंगा की ओर अकेले पैदल आदमी के पदचिह्न पढ़ती है।"
           },
           "minigame": "tracking",
           "params": {
