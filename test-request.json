@@ -1,0 +1,97 @@
+{
+ "preview_run": "51092513419",
+ "tests": [
+  {
+   "name": "combat-balance-1",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE": "1"
+   }
+  },
+  {
+   "name": "combat-balance-4",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE": "4"
+   }
+  },
+  {
+   "name": "combat-balance-9",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE": "9"
+   }
+  },
+  {
+   "name": "combat-balance-12",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE": "12"
+   }
+  },
+  {
+   "name": "combat-balance-14",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE": "14"
+   }
+  },
+  {
+   "name": "combat-balance-15",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE": "15"
+   }
+  },
+  {
+   "name": "combat-balance-17",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE": "17"
+   }
+  },
+  {
+   "name": "combat-balance-4-hard",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE": "4",
+    "BALANCE_DIFF": "hard"
+   }
+  },
+  {
+   "name": "combat-balance-4-easy",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE": "4",
+    "BALANCE_DIFF": "easy"
+   }
+  },
+  {
+   "name": "combat-balance-14-hard",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE": "14",
+    "BALANCE_DIFF": "hard"
+   }
+  },
+  {
+   "name": "combat-balance-14-easy",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE": "14",
+    "BALANCE_DIFF": "easy"
+   }
+  }
+ ]
+}
