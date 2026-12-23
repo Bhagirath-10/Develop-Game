@@ -15,6 +15,7 @@ export const CELL = 1000 / TILE_CELLS;
 const BAND_LO = 0.6, BAND_HI = 2.0;        // a solid between these heights over the ground blocks walking
 const FLOOR_MAX = 2.1;                     // a level face this high over the ground is a floor to walk on, higher a roof (game.js ground)
 const DEEP_Y = 0.65 - 1.1;                 // the river is too deep below this ground height (main.js WATER_Y - DEEP)
+const DOOR_IN = 4;                         // a doorway's way: this far before and behind the wall (m)
 const MAX_SIDE = 480;                      // the planner's window: at most 480 x 480 cells (1.5 km)
 const MAX_EXPAND = 120000;                 // and at most this many cells looked at (a third in the first window), else a straight line
 
@@ -112,7 +113,14 @@ function* buildTile(e, out, tiles) {
     }
     if (work > 6000) { work = 0; yield; }
   }
+  // the doorways cut into the palace (render/doorways.js) are narrower than a cell and its neighbours: the cells along
+  // the middle of each are free all the same, DOOR_IN metres to both sides
+  for (const d of (e.place && e.place.doors) || []) for (let a = -DOOR_IN; a <= DOOR_IN; a++) {
+    const x = d.x + d.dx * a, y = d.y + d.dy * a, i = Math.floor(x / CELL), j = Math.floor(y / CELL);
+    if (i >= 0 && j >= 0 && i < N && j < N) blk[j * N + i] = 0; else over.delete(cellKey(e.tile.x * N + i, e.tile.y * N + j));
+  }
 }
+const GRIDS = new WeakMap();
 const _c = new THREE.Vector3(), _d = new THREE.Vector3();
 const cellKey = (gx, gy) => gx * 1048576 + gy, cellOf = (k) => [Math.floor(k / 1048576), k % 1048576];
 
@@ -137,7 +145,9 @@ class Heap {
 export class Nav {
   constructor(world) {
     this.world = world;
-    this.grids = new Map();           // tile id -> { blk, done, job, entry }
+    // tile id -> { blk, done, job, entry }: one set for all who plan in this world (the radar and the people each made
+    // every tile's grid for themselves, half a second's work a tile)
+    this.grids = GRIDS.get(world) || new Map(); GRIDS.set(world, this.grids);
     this.heap = new Heap();
     this.stats = { plans: 0, expanded: 0, lastMs: 0, built: 0, buildMs: 0, fails: 0 };
   }
@@ -157,6 +167,8 @@ export class Nav {
     if (!e) return 0; const g = this.grids.get(e.tile.id); if (!g || !g.done) return 0;
     return g.blk[(gy - ty * TILE_CELLS) * TILE_CELLS + (gx - tx * TILE_CELLS)] || (this.overAt(gx, gy) ? 1 : 0);
   }
+  // is the grid under this cell made?
+  knows(gx, gy) { const e = this.world.tiles.get(tileId(Math.floor(gx / TILE_CELLS), Math.floor(gy / TILE_CELLS))), g = e && this.grids.get(e.tile.id); return !!(g && g.done); }
   overAt(gx, gy) { const k = cellKey(gx, gy); for (const g of this.grids.values()) if (g.done && g.over.size && g.over.has(k)) return true; return false; }
   blockedKm(x, y) { return this.blockedGlobal(Math.floor(x * 1000 / CELL), Math.floor(y * 1000 / CELL)); }
 
@@ -184,9 +196,8 @@ export class Nav {
     // the grids of the tiles under the window, made first (sliced)
     for (let gy = Math.floor(y0 / TILE_CELLS); gy <= Math.floor((y0 + H) / TILE_CELLS); gy++) for (let gx = Math.floor(x0 / TILE_CELLS); gx <= Math.floor((x0 + W) / TILE_CELLS); gx++) {
       const e = this.world.tiles.get(tileId(gx, gy)); if (!e) continue;
-      const g = this.grid(e); if (g.done) continue;
-      for (;;) { const tb = performance.now(); const r = g.job.next(); this.stats.buildMs += performance.now() - tb; if (r.done) break; pause(); yield; resume(); }
-      g.done = true; g.job = null; this.stats.built++;
+      const g = this.grid(e);
+      while (!g.done) { const tb = performance.now(), r = g.job.next(); this.stats.buildMs += performance.now() - tb; if (r.done) { g.done = true; g.job = null; this.stats.built++; } else { pause(); yield; resume(); } }      // (somebody else's plan may finish it between two slices)
     }
     // the window's own copy of the blocked cells
     const n = W * H;
@@ -253,6 +264,20 @@ export class Nav {
     if (tx !== b.x || ty !== b.y) pts.push({ x: b.x, y: b.y });
     else if (!blk[(by - y0) * W + (bx - x0)]) pts[pts.length - 1] = { x: b.x, y: b.y };
     this.stats.plans++; this.stats.lastMs = spent + performance.now() - mark;
+    return this.byDoors(pts);
+  }
+  // through a doorway along its middle: the cells beside it have their middles at its posts
+  byDoors(pts) {
+    for (const g of this.grids.values()) if (g.done) for (const d of (g.entry.place && g.entry.place.doors) || []) {
+      const X = g.entry.tile.x * 1000 + d.x, Y = g.entry.tile.y * 1000 + d.y, at = (p) => { const u = p.x * 1000 - X, v = p.y * 1000 - Y; return { a: u * d.dx + v * d.dy, off: Math.abs(u * d.dy - v * d.dx) }; };
+      const put = (a) => ({ x: (X + d.dx * a) / 1000, y: (Y + d.dy * a) / 1000 }), In = DOOR_IN - 1;
+      for (let i = 0; i + 1 < pts.length; i++) {
+        // the leg that goes through the wall there
+        const p = at(pts[i]), q = at(pts[i + 1]); if (p.a === q.a || (p.a > 0) === (q.a > 0)) continue; const f = p.a / (p.a - q.a); if (p.off + (q.off - p.off) * f > CELL + 0.1) continue;
+        const s = p.a < 0 ? -1 : 1; let from = i, to = i + 1; while (from > 0 && Math.abs(at(pts[from]).a) < In) from--; while (to < pts.length - 1 && Math.abs(at(pts[to]).a) < In) to++;
+        const A = Math.abs(at(pts[from]).a) < In ? [] : [put(s * In)], B = Math.abs(at(pts[to]).a) < In ? [] : [put(-s * In)]; pts.splice(from + 1, to - from - 1, ...A, put(0), ...B); break;
+      }
+    }
     return pts;
   }
   // the line between two cell centres passes no blocked cell nor one beside it
