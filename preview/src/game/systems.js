@@ -341,7 +341,7 @@ export class MissionWorld {
     if (this.dark) {          // until the ground at the new place is there
       this.dark.t += dt; const { t, km } = this.dark;
       const there = km && this.g.world.tileAt(km.x, km.y);
-      if (there && this.dark.snap) { this.dark.snap = false; this.dark.t = 0; this.putHero(this.g.onGround(this.g.free(this.g.heroF0(), 30, 1)), this.g.state.yaw, V(1, 0, 0)); }
+      if (there && this.dark.snap) { this.dark.snap = false; this.dark.t = 0; if (this.dark.road) this.dark.road(); else this.putHero(this.g.onGround(this.g.free(this.g.heroF0(), 30, 1)), this.g.state.yaw, V(1, 0, 0)); }
       else if (t > 8 || (t > 0.4 && !this.dark.wait && (!km || there))) this.light();
     }
     const k = this.cuts[0]; if (!k || !this.ctx) return;
@@ -354,8 +354,16 @@ export class MissionWorld {
     k.fade = 0; if (this.g.fadeEl) this.g.fadeEl.classList.add('on');
   }
   cutRoad(k) {
-    const g = this.g, was = g.heroF0(); const back = flat(this.farthest(k)).sub(flat(k.goal)).normalize(), side = V(-back.z, 0, back.x);
-    const onWay = this.ways.before(k.goal, this.farthest(k), k.m);          // on the way there, not straight behind it: never in a house or behind a wall
+    const g = this.g, was = g.heroF0(), from = this.farthest(k).clone(), { at, km } = this.putOnRoad(k, from);
+    const l = g.locs.get(k.id); if (l && l.name) g.hud.toast(say(g.hud.lang, 'near_place', { p: g.hud.lang === 'hi' ? l.name.hi || l.name.en : l.name.en }), 3);
+    const talk = this.ctx.runner.dialogue; if (talk.cur && talk.cur.conv.kind === 'scripted' && talk.speakerTooFar()) g.bus.emit('SkipConversation', {});      // its speaker stayed behind
+    this.dim(km); if (this.dark.snap) this.dark.road = () => this.putOnRoad(k, from);          // (the walls there are not known yet: once they are, the way is looked for again; he stood in a yard, 150 m of lanes from a place 80 m off)
+    g.hub.log(`road of ${k.d.id} cut: ${Math.round(flat(was).distanceTo(flat(at)))} m, on to ${k.id} from ${k.m} m`);
+  }
+  // he, and who is on this road with him, are put k.m metres before its end on the way that comes from `from`
+  putOnRoad(k, from) {
+    const g = this.g; const back = flat(from).sub(flat(k.goal)).normalize(), side = V(-back.z, 0, back.x);
+    const onWay = this.ways.before(k.goal, from, k.m);          // on the way there, not straight behind it: never in a house or behind a wall
     let at = g.onGround(onWay || k.goal.clone().addScaledVector(back, k.m)); const km = g.f0ToKm(at), built = !!this.builtTile(km);
     if (built && g.world.tileAt(km.x, km.y)) at = g.onGround(g.free(at, 30, 1));
     const yaw = Math.atan2(-back.x, -back.z);
@@ -375,11 +383,7 @@ export class MissionWorld {
       if (car && !led.includes(n)) { const j = i - led.length; this.moveThing(n, this.ways.beside(at, at.clone().addScaledVector(back, 3 + 1.6 * Math.floor(j / 2)).addScaledVector(side, (j % 2 ? 1 : -1) * 2.6))); return; }
       const to = at.clone().addScaledVector(back, -Math.max(6, m) + 1.6 * Math.ceil(i / 2)).addScaledVector(side, (i % 2 ? 1 : -1) * 1.5 * Math.ceil(i / 2)), spot = this.ways.beside(at, to.clone());
       this.moveThing(n, !i && m > 6 && flat(spot).distanceTo(flat(at)) < m * 0.6 ? g.onGround(g.free(to, 6, 0.6)) : spot); });
-    this.meetOnRoad(k, at, side);
-    const l = g.locs.get(k.id); if (l && l.name) g.hud.toast(say(g.hud.lang, 'near_place', { p: g.hud.lang === 'hi' ? l.name.hi || l.name.en : l.name.en }), 3);
-    const talk = this.ctx.runner.dialogue; if (talk.cur && talk.cur.conv.kind === 'scripted' && talk.speakerTooFar()) g.bus.emit('SkipConversation', {});      // its speaker stayed behind
-    this.dim(built ? km : null);
-    g.hub.log(`road of ${k.d.id} cut: ${Math.round(flat(was).distanceTo(flat(at)))} m, on to ${k.id} from ${k.m} m`);
+    this.meetOnRoad(k, at, side); return { at, km: built ? km : null };
   }
   // whom he meets on this road (a talk with params.during and a person: the potter with his stone, Bhima who watches the
   // carts) stands by the rest of it, with those who speak there: they stayed 550 m behind on the part that was cut

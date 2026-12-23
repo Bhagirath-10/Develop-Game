@@ -119,7 +119,7 @@ export class Land {
     const list = [];
     for (const [id, e] of this.world.tiles) {
       if (had.has(id)) { had.delete(id); continue; }
-      this.clearing = Promise.all([this.clearing, this.clearTile(e)]).catch((x) => console.warn('land clear', x));
+      this.clearing = Promise.all([this.clearing, this.clearTile(e).finally(() => { e.cleared = true; })]).catch((x) => console.warn('land clear', x));
       const edges = this.edgesOf(e); if (!edges) continue;
       this.fn.setTile(id, e.tile.x, e.tile.y, edges.h, null);
       list.push({ id, x: e.tile.x, y: e.tile.y, edges: edges.h, cols: null });
@@ -141,9 +141,14 @@ export class Land {
   // was asked of the tile builder (pipeline/tile_build.py keeps such ground free when a tile is built again).
   // The work is done in pieces between frames (a town tile took 1 s in one frame), the collider's search tree in the
   // worker; what stands there is out of the picture and out of the way a moment after the tile is in.
+  // the circles of open ground round one of them (km, metres), and: does this spot of a tile lie in one whose houses are
+  // still being taken off?  (Asked in that moment, a place was moved for a house that is gone a second later, and stayed
+  // there: the stable master and the cars stood in the stalls, and nobody could get to him)
+  openCircles() { return this.circles || (this.circles = [...this.spec.pois.filter((p) => p.clear > 0).map((p) => [p.x, p.y, p.clear]), ...this.spec.spots.filter((q) => q[4] > 0).map((q) => [q[0], q[1], q[4]])]); }
+  beingCleared(km) { const e = this.world.tileAt(km.x, km.y); return !!e && !e.cleared && this.openCircles().some(([x, y, r]) => Math.hypot(km.x - x, km.y - y) * 1000 < r); }
   async clearTile(e) {
     const t = e.tile, near = (x, y) => x > t.x - 0.1 && x < t.x + 1.1 && y > t.y - 0.1 && y < t.y + 1.1;
-    const circles = [...this.spec.pois.filter((p) => p.clear > 0).map((p) => [p.x, p.y, p.clear]), ...this.spec.spots.filter((q) => q[4] > 0).map((q) => [q[0], q[1], q[4]])]
+    const circles = this.openCircles()
       .filter(([x, y]) => near(x, y)).map(([x, y, r]) => [(x - t.x) * 1000, (y - t.y) * 1000, r]);
     if (!circles.length) return 0;
     const inside = (x, y) => circles.some(([cx, cy, r]) => (x - cx) ** 2 + (y - cy) ** 2 < r * r);
