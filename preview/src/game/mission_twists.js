@@ -3,7 +3,7 @@
 //   deliver params.carry   a comrade (a prop: the wounded, the banner, a child) is carried: once the hero reaches him,
 //                          he goes with the hero (the escort walk of systems.js) until the objective ends
 //   defeat (any)          a group the file spawns as one body standing for many ("break the foot soldiers (12)"):
-//                          a few more real fighters stand with it (3 on a phone, 4 else), so the fight has men in it
+//                          two more real fighters stand with it, so the fight has men in it
 //   defeat params.champion one strong fighter in the middle of the battle: he takes three times the blows and hits
 //                          hard now and then (a red sign over him first: step away or block)
 // Made by army.js (no line in the shared hubs).
@@ -27,7 +27,8 @@ export class Twists {
     const sys = this.g.sys;
     if (d.type === 'deliver' && P(d, 'carry') && d.target && !d.target.startsWith('item_')) this.carry.set(d.id, { target: d.target, on: false });
     if (d.type === 'defeat' && !P(d, 'champion') && (d.count || 1) > 1) this.reinforce(d);
-    if (d.type === 'defeat' && P(d, 'champion')) {
+    // (with the fights of player/tactics.js a champion is its own kind, named by his id: its blows, health and signs)
+    if (d.type === 'defeat' && P(d, 'champion') && !(this.g.c && this.g.c.heroControls && this.g.c.heroControls.tactics)) {
       for (const x of sys.defeatEntities(d)) { x.hp = 260; x.champion = { t: 2.5, warn: 0 }; this.champs.add(x); }
     }
   }
@@ -36,7 +37,7 @@ export class Twists {
   reinforce(d) {
     const g = this.g, sys = g.sys; const bodies = sys.defeatEntities(d).filter((x) => !sys.isProp(x) && !x.gone);
     const first = bodies[0]; if (!first || !d.target) return;
-    const want = Math.min((d.count || 1) - bodies.length, RQ.phone ? 3 : 4); if (want <= 0) return;
+    const want = Math.min((d.count || 1) - bodies.length, 2); if (want <= 0) return;      // (three in sight; the rest come as each falls: tactics restand)
     const hero = g.heroF0(); const to = flat(first.pos).sub(flat(hero)); if (to.lengthSq() < 1e-4) to.set(0, 0, 1); to.normalize();
     const side = new THREE.Vector3(to.z, 0, -to.x);
     for (let i = 0; i < want; i++) {

@@ -7,7 +7,7 @@
 The chapters of LATER still have old lines: there the faults are notes; take a chapter out of the list when it is done."""
 import json, os, re, sys
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); SRC = os.path.join(REPO, 'preview', 'src')
-LATER = {'ch%02d' % n for n in (1, 2, 3, *range(7, 19))}
+LATER = {'ch%02d' % n for n in (1, 2, 3, *range(13, 19))}       # chapters 7-12 done (wave 8, missions_b)
 FAULTS = re.compile('पाण्ड|दण्ड|इन्द्र|गान्ध|खाण्डव|कुन्ती|शान्ति|सिन्धु|चेकपॉइंट|डायरी|डाक-चौकी|कवायद|अंधे हो|Activity unlocked|Are you blind|'
                     r'\b(?:item|npc|loc|obj)_[a-z]|\bHUD\b')
 fails = []; notes = []

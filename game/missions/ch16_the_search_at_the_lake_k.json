@@ -1226,8 +1226,15 @@
           "mood": "sad",
           "text": {
             "key": "d.ch16_the_search_at_the_lake_k.c_commander.1",
-            "en": "Kripa. Water. Bring water from your pot.",
-            "hi": "कृप। जल। अपने कलश से जल लाओ।"
+            "en": "Kripa. Bring water in a pot.",
+            "hi": "कृप। घड़े में जल लाओ।"
+          }
+        },
+        {
+          "speaker": "npc_kripa",
+          "text": {
+            "en": "Karna's suta has filled it at the lake, clean, from beyond the blood.",
+            "hi": "कर्ण का सूत सरोवर से भर लाया है, स्वच्छ, रक्त के पार से।"
           }
         },
         {

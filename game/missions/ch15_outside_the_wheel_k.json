@@ -309,7 +309,7 @@
         {
           "do": "start_timer",
           "timer": "t_mace",
-          "seconds": 95
+          "seconds": 90
         },
         {
           "do": "play_dialogue",
@@ -328,7 +328,7 @@
           "location": "loc_chakravyuha_mouth",
           "radius_m": 30,
           "params": {
-            "seconds": 50
+            "seconds": 45
           }
         },
         {
@@ -336,11 +336,11 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch15_outside_the_wheel_k.o.mace_foes",
-            "en": "Bring down the mace-men (5).",
-            "hi": "गदाधारियों को गिराओ (5)।"
+            "en": "Bring down the mace-men (4).",
+            "hi": "गदाधारियों को गिराओ (4)।"
           },
           "target": "obj_bhima_men",
-          "count": 5
+          "count": 4
         }
       ],
       "fail": [
