@@ -148,7 +148,7 @@ function mergeSkinned(root) {
 // them, so the skin weights stay right) and the colour of its material and picture as a vertex colour; hair cards,
 // lashes, brows, eyes and other bits under 16 cm are left out (a pixel or two at that size).
 const _avg = new Map();
-function averageColour(m) {
+export function averageColour(m) {
   const c = (m.color ? m.color.clone() : new THREE.Color(1, 1, 1));
   const t = m.map; if (!t || !t.image) return c;
   let a = _avg.get(t.uuid);

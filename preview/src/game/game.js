@@ -48,6 +48,7 @@ import { warnClosing } from './closing.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const UP = V(0, 1, 0);
 const flat = (v) => V(v.x, 0, v.z);
+const POLE = /standard|banner|flag|dhvaja|pennant|pole\b|totem/i;      // (spawnProp: tall things on a pole)
 const yawTo = (from, to) => Math.atan2(to.x - from.x, to.z - from.z);
 const SCAN_S = 6;      // a guard at his post looks a quarter turn aside every SCAN_S seconds (Game.postGuards)
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -210,6 +211,7 @@ class Game {
       }
     }
     if (!this.triggers) this.triggers = new TriggerManager(hub, this.runner, { [mission.id]: mission });
+    if (!this.campaign) fetch(`${base}ui_data.json`).then((r) => (r.ok ? r.json() : null)).then((d) => { if (d && Array.isArray(d.chapters)) this.chapterList = d.chapters; }).catch(() => {});
     // the arrows fly in the mission's frame (this.root); targets and walls are in the scene: off the start origin
     // (the floating origin moved, far missions) they are put into the same frame
     this.flight = new ArrowFlight(this.root, { targets: () => this.arrowTargets().map((t) => ({ ...t, centre: t.centre.clone().sub(this.root.position) })),
@@ -421,6 +423,12 @@ class Game {
   spawnProp(model, pos, meta = {}) {
     const id = `prop${this.nextId++}`;
     const p = { id, model, localId: meta.localId, pos: this.onGround(this.kmToF0(pos)), obj: new THREE.Group(), pickups: [] };
+    // a standard, banner or pole stands beside its place, 3.5 m to the side of the way he comes: the place is where the
+    // hero goes to stand (a slot in the array), and a pole on it went up through his head, in the camera's view
+    if (POLE.test(model)) {
+      const h = this.heroF0(); const d = flat(p.pos).sub(flat(h)); if (d.lengthSq() < 1) d.set(Math.sin(this.state.yaw), 0, Math.cos(this.state.yaw));
+      d.normalize(); p.pos = this.onGround(p.pos.clone().add(V(d.z, 0, -d.x).multiplyScalar(3.5)));
+    }
     if (model === 'wooden_bird' && this.tree) {
       const b = woodenBird(); b.position.copy(this.tree.perchWorld); b.rotation.y = this.tree.facing; p.obj.add(b); p.bird = b; p.pos = this.tree.pos.clone();
       this.bird = p; if (this.headOff) this.knockHead(true);
@@ -657,7 +665,8 @@ class Game {
     return null;          // no clear side: the usual camera stays
   }
   chapterName(n) {
-    const ch = this.campaign && n ? this.campaign.data.chapters[n - 1] : null;
+    const list = this.campaign ? this.campaign.data.chapters : this.chapterList;      // (a mission played alone: the names read on the side)
+    const ch = list && n ? list[n - 1] : null;
     return ch ? (ch.title[this.hud.lang] || ch.title.en) : null;
   }
   // ------------------------------------------------------------ the campaign's givers: a person stands at each story blip near the player
@@ -1488,17 +1497,37 @@ class Game {
   updateTags() {
     const box = document.getElementById('labels'); const cam = this.camera; const w = innerWidth, h = innerHeight;
     const bub = this.c.heroControls && this.c.heroControls.social ? this.c.heroControls.social.bubbles : null;     // a person speaking in a bubble: the bubble, not his name under it
+    // in a battle (the armies on the field) the rank and file have no names over them, only the people who matter: the
+    // epic's own, the hero's friends, and whom the goal is about
+    const battle = this.army && this.army.on && this.army.state !== 'none';
+    const goal = new Set(); if (battle) for (const o of (this.runner.ctx && this.runner.ctx.stage && this.runner.ctx.stage.objectives) || []) if (o.target && o.type !== 'defeat') goal.add(o.target);
+    const placed = [];
+    const rows = [];
     for (const n of this.npcs.values()) {
       let el = this.tags.get(n.id);
       if (!el) { el = document.createElement('div'); el.className = 'label g-tag'; box.appendChild(el); this.tags.set(n.id, el); el.dataset.npc = n.npcId; }
       const p = this.headOf(n).add(V(0, 0.35, 0)); const dist = p.distanceTo(cam.position); p.project(cam);
-      const show = n.loaded && !n.retired && !this.cine && !this.failInfo && !(bub && bub.has('mission:' + n.id)) && dist < 22 && p.z < 1 && p.z > -1 && Math.abs(p.x) < 1.1 && Math.abs(p.y) < 1.1 && !inTopBand((-p.y * 0.5 + 0.5) * h) && !inFeed((p.x * 0.5 + 0.5) * w, (-p.y * 0.5 + 0.5) * h) && this.inSight(n);
-      el.style.display = show || n.meter > 0 ? 'block' : 'none';
-      if (!show && !(n.meter > 0)) continue;
-      const html = `${this.hud.name(n.npcId)}${n.standIn && document.body.classList.contains('debug') ? ' <small>· stand-in</small>' : ''}` + (n.meter > 0 ? `<i class="eye" style="--m:${n.meter.toFixed(2)}"></i>` : '');
-      if (el.innerHTML !== html) el.innerHTML = html;
-      if (!html) { el.style.display = 'none'; continue; }          // nobody's name: no empty plate
-      el.style.left = `${(p.x * 0.5 + 0.5) * w}px`; el.style.top = `${(-p.y * 0.5 + 0.5) * h}px`;
+      const file = battle && (!n.npcId || /^npc_[sx]_/.test(n.npcId) || !!n.group) && !goal.has(n.npcId) && !goal.has(n.localId) && !goal.has(n.group);
+      const show = !file && n.loaded && !n.retired && !this.cine && !this.failInfo && !(bub && bub.has('mission:' + n.id)) && dist < 22 && p.z < 1 && p.z > -1 && Math.abs(p.x) < 1.1 && Math.abs(p.y) < 1.1 && !inTopBand((-p.y * 0.5 + 0.5) * h) && !inFeed((p.x * 0.5 + 0.5) * w, (-p.y * 0.5 + 0.5) * h) && this.inSight(n);
+      rows.push({ n, el, p, dist, show });
+    }
+    // nearest first; a name that would lie on one already placed is left out (never two plates on each other)
+    rows.sort((a, b) => a.dist - b.dist);
+    for (const { n, el, p, show } of rows) {
+      let on = show || n.meter > 0;
+      if (on) {
+        const html = `${this.hud.name(n.npcId)}${n.standIn && document.body.classList.contains('debug') ? ' <small>· stand-in</small>' : ''}` + (n.meter > 0 ? `<i class="eye" style="--m:${n.meter.toFixed(2)}"></i>` : '');
+        if (el.innerHTML !== html) { el.innerHTML = html; el.tagW = 0; }
+        if (!html) on = false;          // nobody's name: no empty plate
+        else {
+          const x = (p.x * 0.5 + 0.5) * w, y = (-p.y * 0.5 + 0.5) * h;
+          if (!el.tagW) { el.style.display = 'block'; el.tagW = el.offsetWidth || 8 * el.textContent.length + 16; el.tagH = el.offsetHeight || 22; }
+          const r = { l: x - el.tagW / 2, r: x + el.tagW / 2, t: y - el.tagH, b: y };        // (the plate stands over its point, centred)
+          if (!(n.meter > 0) && placed.some((q) => q.l < r.r && q.r > r.l && q.t < r.b && q.b > r.t)) on = false;
+          else { placed.push(r); el.style.left = `${x}px`; el.style.top = `${y}px`; }
+        }
+      }
+      el.style.display = on ? 'block' : 'none';
     }
   }
 
