@@ -62,7 +62,7 @@ export function buildChunk(fn, x0, y0, size, segs, skirt = 0, seam = false) {
     col[k * 3] = r; col[k * 3 + 1] = g; col[k * 3 + 2] = b;
     aux[k * 4] = Math.round(L.farm * (1 - fo) * 255); aux[k * 4 + 1] = Math.round(fo * 255); aux[k * 4 + 2] = Math.round(Math.max(L.road, L.street) * 255); aux[k * 4 + 3] = Math.round(L.town * 255);
   }
-  // seam: the squares beside this one are half as fine (the phone).  The corners they do not have come to the middle of
+  // seam: the squares beside this one may be half as fine (always on the phone).  The corners they do not have come to the middle of
   // their neighbours' height and look, so both sides have the same edge: a corner lying lower left a gap in which the
   // other square's dark skirt showed, a sharp dark patch beside the road.  (Not toward a built tile: its edge is met point by point.)
   if (seam) for (const [from, along, nx, ny] of [[0, 1, 0.5, -0.5], [segs * N, 1, 0.5, 1.5], [0, N, -0.5, 0.5], [segs, N, 1.5, 0.5]]) {
