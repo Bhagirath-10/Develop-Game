@@ -123,6 +123,7 @@
           "location": "loc_arrow_bed",
           "radius_m": 25,
           "params": {
+            "passenger": "karna",
             "cut_to_m": 265
           }
         }

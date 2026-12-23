@@ -75,7 +75,8 @@
             "en": "Elephants follow a calm man. Walk, do not run, and keep the crowd off their feet with your staff.",
             "hi": "हाथी शांत आदमी के पीछे चलते हैं। चलो, दौड़ो मत, और लाठी से भीड़ को उनके पैरों से दूर रखो।"
           }
-        }
+        },
+        { "do": "set_npc_task", "id": "mahouts", "task": "walk_to", "location": "loc_elephant_lines" }
       ],
       "objectives": [
         {

@@ -32,6 +32,8 @@ function faults(s, L, line, end) {
   }
   return { f, len };
 }
+// (the planner's own work: by the clock on the wall a busy machine's waiting counted too, 126 ms for 27 ms of work)
+const now = () => { if (!process.threadCpuUsage) return performance.now(); const c = process.threadCpuUsage(); return (c.user + c.system) / 1000; };
 const slow = [], stretch = []; let lines = 0, bad = 0, water = 0, slices = 0, most = 0; const RAW = !!process.env.GPS_RAW, wrong = new Map();
 for (const s of spec.settlements) {
   if (isBuilt(s.x, s.y) || s.kind === 'war_camp') continue; const L = towns.lay(s); if (!L.solids.length) continue;
@@ -40,7 +42,7 @@ for (const s of spec.settlements) {
     for (let k = 0; k < 8; k++) {
       const a = k * Math.PI / 4 + 0.2, me = { x: s.x + Math.sin(a) * (L.R / 1000 + 0.3), y: s.y + Math.cos(a) * (L.R / 1000 + 0.3) }, to = { x, y }; if (fn.height(me.x, me.y) < 0.2) continue;          // (he stands in a river: no)
       roads.last = null; const line = roads.route(me, to) || [me, to]; let path = line;
-      if (!RAW) { nav.last = null; const g = nav.plan(line, me), t = performance.now(); let one = t, r; for (;;) { r = g.next(); const now = performance.now(); slices++; most = Math.max(most, now - one); one = now; if (r.done) break; } slow.push(performance.now() - t); path = r.value; }
+      if (!RAW) { nav.last = null; const g = nav.plan(line, me), t = now(); let one = t, r; for (;;) { r = g.next(); const n = now(); slices++; most = Math.max(most, n - one); one = n; if (r.done) break; } slow.push(now() - t); path = r.value; }
       const { f, len } = faults(s, L, path, to); lines++; if (f.has('water') && !f.has('solid')) { water++; if (process.env.GPS_SHOW) console.log('water', id, s.id, k, f.get('water'), L.R); }
       if (f.has('solid')) { bad++; if (!wrong.has(id)) wrong.set(id, [s.id, k, f.get('solid')]); if (process.env.GPS_SHOW) console.log('solid', id, s.id, k, f.get('solid'), path.slice(-4).map((p) => [Math.round((p.x - s.x) * 1000), Math.round((p.y - s.y) * 1000)].join())); }
       stretch.push(len / (Math.hypot(me.x - x, me.y - y) * 1000));

@@ -168,7 +168,7 @@ export class EndCards {
   placeWheel() {
     const el = this.wheel.el, cb = this.g.hud.choiceBox; if (!el || !cb || !cb.classList.contains('on')) return;
     const r = cb.getBoundingClientRect(); if (!r.height) return;
-    el.style.top = 'auto'; el.style.bottom = `${Math.round(innerHeight - r.top + 6)}px`;
+    el.style.left = `${Math.round(r.left + r.width / 2)}px`; el.style.top = 'auto'; el.style.bottom = `${Math.round(innerHeight - r.top + 6)}px`;
     // room between the objective line and the answers: on a small phone with a two-line objective the wheel stood on it.
     // Then the wheel is small, beside its words; with no room even for that the objective waits till the answer
     const ob = this.g.hud.objBox, o = ob && ob.classList.contains('on') ? ob.getBoundingClientRect().bottom : 0;

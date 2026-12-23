@@ -12,7 +12,9 @@ export class TileWays {
   // open(a, b): could a man walk straight from a to b (km)?
   constructor(nav, open) { this.nav = nav; this.open = open; this.stats = { felt: 0, looks: 0, shut: 0 }; }
   *plan(a, b) {
-    const N = this.nav; let r = yield* N.plan(a, b);
+    // (an end known to lie in a closed piece: no search over the whole town for it, that is the dear kind)
+    const N = this.nav, shut = (p) => { const i = Math.floor(p.x * 1000 / CELL), j = Math.floor(p.y * 1000 / CELL); return N.knows(i, j) && !N.blockedGlobal(i, j) && !this.wide(i, j, new Map()); };
+    let r = shut(a) || shut(b) ? null : yield* N.plan(a, b);
     if (r && r.length > 1 && this.open(r[0], r[1]) && this.open(r[r.length - 2], r[r.length - 1])) return r;
     const out = yield* this.exit(a); if (!out) { this.stats.shut++; return null; }
     const inn = yield* this.exit(b, a); if (!inn) { this.stats.shut++; return null; }

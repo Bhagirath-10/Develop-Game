@@ -15,7 +15,7 @@ import { keepOut, makeWay, clearWay, standsAhead } from './keepout.js';
 import { MOVES } from './body.js';
 import { saddleOf, sitOn, layAhead } from './riding.js';
 import { bolt } from './loose.js';
-import { deeperIn, roundFree, mountAt, backFree, noseIn, stepBack, offWalls, alongWall, swerve, unseenSpot } from './ridepath.js';
+import { deeperIn, roundFree, mountAt, backFree, noseIn, stepBack, offWalls, alongWall, swerve, unseenSpot, talkRoom } from './ridepath.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 // gaits (m/s): a country horse gallops 44 km/h on a road (doc 09 C3); the chariot 40 km/h (C5)
@@ -336,6 +336,7 @@ export class Mount {
     if (on) {
       if (this.riding || this.driving) { this.gait = 0; this.back = 0; if (this.driving) this.chariot.speed = 0; else if (!x.elephant) x.speed = 0; }
       this.again = null; const back = [[0.6, -4.5], [-1.5, -4.2], [2, -3.6], [2.6, -2], [-2.6, -2]];
+      if (this.driving) this.backFromTalk();
       if (!own) {           // the horse he has just got off stood between the two who talk
         if (x && !this.riding && !x.elephant && !x.R && x.state === 'waiting' && x.pos.distanceTo(s.pos) < 3.6) { x.pos.copy(this.footSpot({ pos: s.pos.clone(), yaw: s.yaw }, back)); }
         return;
@@ -345,6 +346,12 @@ export class Mount {
     }
     const A = this.again; this.again = null; if (!A || this.horse !== A.x || this.riding || this.driving || x.state !== 'waiting' || (h.game.sys && h.game.sys.vehicle) || x.pos.distanceTo(s.pos) > 7) return;
     x.pos.copy(s.pos); x.yaw = s.yaw; if (this.mount()) this.log.push('on again after the scene');
+  }
+  // a scene, and his chariot stands among those who talk: it stands back from them, he on it (ridepath.js talkRoom)
+  backFromTalk() {
+    const h = this.h, g = h.game, x = this.chariot, all = [...g.npcs.values()].filter((n) => !n.gone && n.pos).map((n) => g.sceneOf(n.pos)).filter((p) => p.distanceTo(x.pos) < 16);
+    let m = talkRoom(x.pos, x.yaw, all), done = 0; for (; m > 0 && done < m && backFree(h, x, false, 0.5); done += 0.5) x.pos.addScaledVector(V(Math.sin(x.yaw), 0, Math.cos(x.yaw)), -0.5);
+    if (!done) return; const y = h.floorAt(x.pos, x.pos.y + 0.8); if (y !== null) x.pos.y = y; h.state.pos.copy(x.pos); this.log.push('back from the talk ' + done);
   }
   update(dt) {
     const h = this.h, s = h.state;

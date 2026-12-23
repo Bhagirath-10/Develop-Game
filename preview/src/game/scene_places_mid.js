@@ -364,10 +364,11 @@ export const SETS_MID = {
     see: 170, keep: 230, solids: true, crowd: { bodies: 5, tris: 420 }, floor: { x: 0, z: -1, w: 43, d: 21, lift: 0.045 },
     make(T) {
       T.y = () => 0;                       // the floor of the hall is level (the ground under it is not)
-      // (inside it is 43 m by 21 m: x -21.7 to 21.7, z -11.7 to 9.7; red lacquered pillars, painted cloths on all four walls)
+      // (inside it is 43 m by 21 m: x -21.7 to 21.7, z -11.7 to 9.7; red lacquered pillars, painted cloths on all four walls
+      // but before the two doorways, render/doorways.js: the south one at x 0, the east one at z -5.4)
       // (the carpets lie just over the trodden earth, which lies 3 cm over the stone; `floor` tells everybody to stand on them: stacked at 9 to
       // 12 cm over the stone, all feet were in the carpet)
-      court(T, { W: 21.7, N: -11.7, S: 9.7, H: 5.45, X: [-17.4, -12, -6.6, 6.6, 12, 17.4], Z: [-8.6, -2.9, 2.8, 8.4], lamps: [[5.6, -5.6, 1.5, 'hand'], [5.6, 2.6, 1.5, 'hand'], [5.6, 7.6, 1.5, 'hand'], [4.4, -8.4, 1.8]] });
+      court(T, { W: 21.7, N: -11.7, S: 9.7, H: 5.45, door: { w: 2.8 }, side: -5.4, X: [-17.4, -12, -6.6, 6.6, 12, 17.4], Z: [-8.6, -2.9, 2.8, 8.4], lamps: [[5.6, -5.6, 1.5, 'hand'], [5.6, 2.6, 1.5, 'hand'], [5.6, 7.6, 1.5, 'hand'], [4.4, -8.4, 1.8]] });
       T.thing('chest', -9.6, 7.4, 1.4); T.thing('jar', 9.4, 7.2); T.thing('jar', 9.9, 7.6, 0, null, C.gold);
     },
     people(T) {

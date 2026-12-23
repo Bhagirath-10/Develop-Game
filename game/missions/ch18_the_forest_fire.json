@@ -481,7 +481,7 @@
       ],
       "objectives": [
         {
-          "id": "lead",
+          "id": "lead_escape",
           "type": "escort",
           "hud": {
             "key": "m.ch18_the_forest_fire.o.lead",

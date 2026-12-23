@@ -74,7 +74,12 @@
       "on_enter": [
         { "do": "spawn_npc", "id": "gharials", "npc": "npc_gharial", "model": "gharial_group", "location": "loc_gharial_bank" },
         { "do": "spawn_prop", "id": "obj_ford_stakes", "model": "ford_stake_line", "location": "loc_charmanvati_ford" },
-        { "do": "show_hint", "text": { "key": "hint.ch08_the_nishada_king.ford", "en": "Walk at the lead ox's head and keep it between the stakes. Downstream is the sandbank where the gharials lie; they will not trouble a cart that keeps moving.", "hi": "आगे वाले बैल के सिर के पास चलो और उसे खूँटों के बीच रखो। नीचे की ओर वह रेतीला टापू है जहाँ घड़ियाल पड़े रहते हैं; चलती गाड़ी को वे परेशान नहीं करेंगे।" } }
+        { "do": "show_hint", "text": { "key": "hint.ch08_the_nishada_king.ford", "en": "Walk at the lead ox's head and keep it between the stakes. Downstream is the sandbank where the gharials lie; they will not trouble a cart that keeps moving.", "hi": "आगे वाले बैल के सिर के पास चलो और उसे खूँटों के बीच रखो। नीचे की ओर वह रेतीला टापू है जहाँ घड़ियाल पड़े रहते हैं; चलती गाड़ी को वे परेशान नहीं करेंगे।" } },
+        { "do": "set_npc_task", "id": "bhadra", "task": "walk_to", "location": "loc_ravine_ruts" },
+        { "do": "set_npc_task", "id": "kshema", "task": "walk_to", "location": "loc_ravine_ruts" },
+        { "do": "set_npc_task", "id": "nila", "task": "walk_to", "location": "loc_ravine_ruts" },
+        { "do": "set_npc_task", "id": "sahadeva", "task": "walk_to", "location": "loc_ravine_ruts" },
+        { "do": "set_npc_task", "id": "drivers", "task": "walk_to", "location": "loc_ravine_ruts" }
       ],
       "objectives": [
         { "id": "lead_across", "type": "escort", "hud": { "key": "m.ch08_the_nishada_king.o.ford", "en": "Lead the carts across the ford.", "hi": "गाड़ियों को घाट के पार ले चलो।" }, "target": "obj_pearl_cart", "location": "loc_ravine_ruts", "radius_m": 25, "params": { "lead_animal": "npc_ox_draught", "stay_in": "obj_ford_stakes", "count_off_line_in": "off_line", "cut_to_m": 150 } }

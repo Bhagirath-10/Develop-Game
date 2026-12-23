@@ -20,15 +20,15 @@ export async function code(cut = null) {
   let main = fs.readFileSync(path.join(SRC, 'main.js'), 'utf8'), used = false;
   const swap = (s, file) => { if (!cut) return s; for (const [f, a, b] of cut) if (f === file) { if (s.split(a).length !== 2) throw new Error(`the repair is not found once in ${file}: ${a}`); s = s.replace(a, () => b); used = true; } return s; };
   main = swap(main, 'main.js');
-  const near = between(main, 'function solidsNear(p) {', '// floating origin\nfunction recentre'), cams = between(main, 'const camTarget = new THREE.Vector3();', '// who is drawn though he stands between');
+  const near = between(main, 'function solidsNear(p) {', '// floating origin\nfunction recentre'), free = between(main, 'function clearAround(q, room) {', '// ---------------------------------------------------------------- input'), cams = between(main, 'const camTarget = new THREE.Vector3();', '// who is drawn though he stands between');
   // main.js starts the page when it is read: only these two parts of it are taken, as they are written there
-  const parts = `import * as THREE from 'three'; import { NearHide, WallSwing, camFloor } from ${J('game/camclear.js')}; import { collidersNear } from ${J('game/near_walls.js')}; import { crownLimit } from ${J('game/player/mountcollide.js')};
-    const setSight = () => {}, setFov = () => {}; export function near({ world, land = null, game = null }) { const STEP_UP = 0.65, ray = new THREE.Raycaster(); ray.firstHitOnly = true;\n${near}\nreturn { solidsNear, floorAt, wallAhead }; }
+  const parts = `import * as THREE from 'three'; import { NearHide, WallSwing, camFloor } from ${J('game/camclear.js')}; import { collidersNear } from ${J('game/near_walls.js')}; import { landRoom } from ${J('game/ways_land.js')}; import { crownLimit } from ${J('game/player/mountcollide.js')};
+    const setSight = () => {}, setFov = () => {}; export function near({ world, land = null, solid = null, state = null, game = null }) { const STEP_UP = 0.65, ray = new THREE.Raycaster(); ray.firstHitOnly = true;\n${near}\n${free}\nreturn { solidsNear, floorAt, wallAhead, freeSpot }; }
     export function follow({ state, camera, world, land = null, ctl = null, game = null, feel = null, solidsNear }) { const ray = new THREE.Raycaster(); ray.firstHitOnly = true; const looks = {}, npcs = [], tune = { shake: 0, motion: 0 }, manifest = { speeds_mps: { walk: 1.4, run: 4.2 } };\n${cams}\nreturn { updateCamera, cam }; }`;
   const dir = fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), 'doc21_')), entry = path.join(dir, 'e.js'), page = path.join(dir, 'main_parts.js'), out = path.join(dir, 'o.mjs');
   fs.writeFileSync(page, parts);
   fs.writeFileSync(entry, `export * as THREE from 'three'; export * as main from ${JSON.stringify(page)}; export { World } from ${J('world.js')}; export { Game } from ${J('game/game.js')}; export { Moves } from ${J('game/player/moves.js')}; export { HeroControl } from ${J('game/player/hero.js')};
-    export { Solid } from ${J('game/solid.js')}; export { Rides } from ${J('game/player/rides.js')}; export { Witnesses } from ${J('game/player/heat_witness.js')}; export { Patra } from ${J('ui/patra.js')}; export { LETTERS } from ${J('ui/patra_words.js')}; export * as layout from ${J('ui/touch_layout.js')}; export { NearHide } from ${J('game/camclear.js')};
+    export { Solid } from ${J('game/solid.js')}; export { Rides } from ${J('game/player/rides.js')}; export { Witnesses } from ${J('game/player/heat_witness.js')}; export { Patra } from ${J('ui/patra.js')}; export { LETTERS } from ${J('ui/patra_words.js')}; export * as layout from ${J('ui/touch_layout.js')}; export { NearHide } from ${J('game/camclear.js')}; export { MissionWorld } from ${J('game/systems.js')}; export { Ways } from ${J('game/ways.js')}; export { Headway } from ${J('game/headway.js')}; export { Nav } from ${J('game/nav.js')}; export { openPalace } from ${J('render/doorways.js')}; export { Tactics } from ${J('game/player/tactics.js')}; export * as sight from ${J('game/player/sight.js')}; export { makeSpec } from ${J('land/spec.js')};
     export { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'; export { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'; export { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'; export { positions } from ${J('render/bvh.js')};`);
   try {
     await build({ entryPoints: [entry], outfile: out, bundle: true, format: 'esm', platform: 'browser', logLevel: 'error', nodePaths: [path.join(HERE, 'node_modules')], alias: { three: path.join(HERE, 'node_modules/three') }, loader: { '.txt': 'text', '.glsl': 'text' },
@@ -64,8 +64,20 @@ export async function realTiles(M, ids) {
   for (const id of ids) {
     const d = path.join(at, id), [x, y] = id.split('_').slice(1).map(Number), files = fs.readdirSync(d), ter = await load(path.join(d, files.find((f) => /terrain\.glb$/.test(f)))), st = await load(path.join(d, files.find((f) => /static_pbr\.glb$/.test(f)) || files.find((f) => /static\.glb$/.test(f))));
     const flatten = (o) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(M.positions(o.geometry), 3)); g.setIndex(o.geometry.index); return g.applyMatrix4(o.matrixWorld); };
+    const place = JSON.parse(fs.readFileSync(path.join(d, `${id}_placements.json`))); M.openPalace(place, st);
     let ground = null; const solids = []; ter.updateMatrixWorld(true); st.updateMatrixWorld(true); ter.traverse((o) => { if (o.isMesh && !ground) ground = o; }); st.traverse((o) => { if (o.isMesh && !NOT.includes(o.material.name)) solids.push(o); });
-    const mesh = (g) => new T.Mesh(g, new T.MeshBasicMaterial()); out.push({ tile: { x, y, id }, group: new T.Group(), ground: mesh(flatten(ground)), collider: solids.length ? mesh(M.mergeGeometries(solids.map(flatten))) : null, place: { trees: [], life: [], dressSolids: [], ...JSON.parse(fs.readFileSync(path.join(d, `${id}_placements.json`))) } });
+    const mesh = (g) => new T.Mesh(g, new T.MeshBasicMaterial()); out.push({ tile: { x, y, id, grid_n: 101, grid_m: 10 }, group: new T.Group(), ground: mesh(flatten(ground)), collider: solids.length ? mesh(M.mergeGeometries(solids.map(flatten))) : null, place: { trees: [], life: [], dressSolids: [], ...place } });
   }
   return out;
+}
+// the ground the story places need open: the tiles' houses there are gone (land/land.js clearTile, some frames after a tile
+// is in; here the walls only)
+export function clearGround(M, w, spec) {
+  const circles = [...spec.pois.filter((p) => p.clear > 0).map((p) => [p.x, p.y, p.clear]), ...spec.spots.filter((q) => q[4] > 0).map((q) => [q[0], q[1], q[4]])]; let cut = 0;
+  for (const e of w.tiles.values()) {
+    if (!e.collider) continue; const g = e.collider.geometry, P = g.attributes.position, I = g.index ? g.index.array : null, n = I ? I.length : P.count, keep = [], C = circles.map(([x, y, r]) => [(x - e.tile.x) * 1000, (y - e.tile.y) * 1000, r]);
+    for (let k = 0; k < n; k += 3) { const t = [0, 1, 2].map((i) => (I ? I[k + i] : k + i)), x = (P.getX(t[0]) + P.getX(t[1]) + P.getX(t[2])) / 3, y = -(P.getZ(t[0]) + P.getZ(t[1]) + P.getZ(t[2])) / 3; if (C.some(([cx, cy, r]) => (x - cx) ** 2 + (y - cy) ** 2 < r * r)) cut++; else keep.push(...t); }
+    const ng = new M.THREE.BufferGeometry(); ng.setAttribute('position', P); ng.setIndex(keep); ng.computeBoundsTree(); e.collider.geometry = ng;
+  }
+  return cut;
 }

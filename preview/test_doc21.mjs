@@ -4,6 +4,7 @@
 //   node test_doc21.mjs            every check, then every check once more with its repair taken out: then it must fail
 //   ONLY=A5,CAM  only these        PROVE=0  without the second part        TILES=<assets/tiles>  the real tiles
 import { code, worldOf, madeTile, realTiles } from './doc21_world.mjs';
+import { knownParts } from './part_names.mjs';
 
 const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null, out = [];
 let clock = 1e6; const real = performance.now.bind(performance); performance.now = () => clock;          // (the game's own clock: moved by the checks)
@@ -32,6 +33,18 @@ function hero(M, w, walkers = []) {
 const STILL = { f: 0, r: 0 };
 
 const CHECKS = {
+  // ---- sneaking: the sword stays where it is till a man turns on him
+  SNEAK: { what: 'no weapon comes out by itself while he sneaks and nobody has turned on him, his body still loading or not',
+    cut: [['game/player/tactics.js', "return n.task === 'fight_player' && !this.h.moves.crouch;", "return n.task === 'fight_player';"]],
+    cut2: [['game/player/tactics.js', 'return n.tac.engaged && (!this.h.moves.crouch ||', 'return n.tac.engaged || (!this.h.moves.crouch ||']],
+    async run(M, say) {
+      const V = vec(M), tac = (engaged, state) => ({ engaged, state });
+      for (const [name, crouch, t, out] of [['sneaking, a man just set down', true, undefined, false], ['sneaking, a calm man', true, tac(false, 'idle'), false], ['sneaking, one who circles', true, tac(true, 'circle'), false], ['sneaking, one who comes', true, tac(true, 'approach'), true], ['standing, a man just set down', false, undefined, true]]) {
+        const w = { drawn: false, selected: 'sword', waist: 'sword', carried: () => true, choose(k) { this.drawn = true; this.current = k; return true; } }, n = { obj: {}, pos: V(3), task: 'fight_player', tac: t };
+        const T = Object.assign(Object.create(M.Tactics.prototype), { horses: [], log: [], calmT: 0, getUp() {}, drawSigns() {}, noKill: () => false, h: { game: { sys: { foes: () => [n] }, sceneOf: (p) => p }, state: { pos: V() }, weapons: w, moves: { crouch }, melee: { flinch: 0 }, mount: {}, carry: {}, bow: {}, say() {} } });
+        T.frame(0.1); say(name + (out ? ': the sword comes' : ': no weapon'), w.drawn === out, { drawn: w.drawn });
+      }
+    } },
   // ---- people stand on raised floors: feet on what is under them, at every step
   A5: { what: 'people stand on raised floors, never in them or in the air beside them',
     cut: [['game/game.js', 'up = at(s.x, s.z);', 'up = 0;']],
@@ -63,6 +76,14 @@ const CHECKS = {
         const over = end.z < at.z - 0.5, clear = h.game.solid.clearAt(end, { self: s }), held = kind === null || end.y - s.pos.y > -0.3;
         say(name, name.includes('nothing') ? kind === 'vault' && over && clear : !kind || (clear && held), { kind, end: end.toArray().map((v) => +v.toFixed(2)), clear, held });
       }
+    } },
+  // ---- who runs already and taps twice sprints (the oldest tap was kept, not the newest: he went on at a run)
+  SPRINT: { what: 'Shift tapped twice and held sprints, also just after a run',
+    cut: [['game/player/moves.js', 'this.sprintTaps = this.sprintTaps.slice(-1);', 'this.sprintTaps.length = 1;']],
+    async run(M, say) {
+      const V = vec(M), h = hero(M, made(M), []), s = h.state; s.pos.set(300, 4, -700); s.yaw = s.camYaw = 0; const go = (held, tap, n = 1) => { for (let i = 0; i < n; i++) { clock += 100; h.moves.update(0.05, { f: 1, r: 0, run: held, sprintHeld: held, sprintTap: tap && i === 0 }); } };
+      go(true, true, 6); go(false, false, 3); const run = h.moves.mode; go(true, true); go(false, false, 2); go(true, true); go(true, false, 3); say('run, then two quick taps, the second held', h.moves.mode === 'sprint', { before: run, after: h.moves.mode });
+      const k = hero(M, made(M), []); k.state.pos.set(300, 4, -700); k.moves.update(0.05, { f: 1, r: 0, run: true, sprintHeld: true, sprintTap: true }); for (let i = 0; i < 20; i++) { clock += 100; k.moves.update(0.05, { f: 1, r: 0, run: true, sprintHeld: true }); } say('one tap held only runs', k.moves.mode === 'run', k.moves.mode);
     } },
   // ---- the walls of the next map piece
   A16: { what: 'walls count over the edge of a map piece, from both sides',
@@ -198,6 +219,7 @@ function eye(M, w, at, riding = false) {
     see: () => { const head = V(s.pos.x, s.pos.y + 1.55, s.pos.z), d = head.distanceTo(camera.position), v = camera.position.clone().sub(head).divideScalar(d); ray.set(head, v); ray.far = d; const q = head.clone().project(camera); return { d, shown: obj.visible && Math.abs(q.x) < 0.95 && Math.abs(q.y) < 0.95 && q.z < 1, wall: ray.intersectObjects(near.solidsNear(s.pos), false).length > 0 }; } };
 }
 
+knownParts('ONLY', Object.keys(CHECKS));
 let pass = 0, fail = 0; const t0 = real(), M = await code(), ids = Object.keys(CHECKS).filter((k) => !ONLY || ONLY.includes(k));
 const line = (ok, text, info) => { ok ? pass++ : fail++; console.log(`${ok ? 'PASS' : 'FAIL'} ${text}${info !== undefined ? ' ' + JSON.stringify(info) : ''}`); };
 if (!(await realWorld(M))) console.log('note: the town\'s real tiles are not at hand, only the made world is asked');

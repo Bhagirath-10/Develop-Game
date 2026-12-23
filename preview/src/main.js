@@ -572,23 +572,36 @@ async function precompile() {
 // A spot on open ground near p (not inside or on top of a house, nothing solid within `room` metres around it),
 // searched in a widening spiral.
 function clearAround(q, room) {
-  const km = world.toWorldKm(q); const e = world.tileAt(km.x, km.y); if (!e && land) return landRoom(world, q, room); if (!e || !e.collider) return true;      // (the big land's walls and houses too)
+  const km = world.toWorldKm(q); const e = world.tileAt(km.x, km.y); if (!e && land) return landRoom(world, q, room); if (!e) return true;      // (the big land's walls and houses too)
+  collidersNear(world, q, room, _near); if (!_near.length) return true;
   for (let k = 0; k < 8; k++) {
     const a = (k / 8) * Math.PI * 2;
     ray.set(new THREE.Vector3(q.x, q.y + 1.0, q.z), new THREE.Vector3(Math.cos(a), 0, Math.sin(a))); ray.far = room;
-    if (ray.intersectObject(e.collider, false).length) return false;
+    if (ray.intersectObjects(_near, false).length) return false;
   }
   return true;
 }
+const _near = [];
+// the floor one can be set down on at q (its ground is at height g): the ground, or a broad floor built on it under the
+// open sky (the palace's court, 1.8 m up) or in a hall one can walk into (render/doorways.js); null under any other roof
+// and on small things.  (The places of the king's hall were moved out of it, or all into its middle: to where the map
+// piece next door, which has no walls of the palace, called the ground open)
+function openFloor(q, g) {
+  collidersNear(world, q, 1.3, _near); if (!_near.length) return g;
+  const down = (x, z, from) => { ray.set(new THREE.Vector3(x, from, z), new THREE.Vector3(0, -1, 0)); ray.far = from - g; const h = ray.intersectObjects(_near, false)[0]; return h ? h.point.y : g; };
+  const top = down(q.x, q.z, g + 400); if (top - g < 0.25) return g;
+  const hall = inHall(q); if (top - g > 2.2 && !hall) return null;
+  const y = down(q.x, q.z, g + 2.2); for (const [a, b] of [[1.2, 0], [-1.2, 0], [0, 1.2], [0, -1.2]]) if (Math.abs(down(q.x + a, q.z + b, g + 2.2) - y) > 0.12) return null; return y;
+}
+function inHall(q) { for (const e of world.tiles.values()) for (const h of (e.place && e.place.halls) || []) if (Math.abs(q.x - e.group.position.x - h.x) < h.w / 2 && Math.abs(e.group.position.z - q.z - h.y) < h.d / 2) return true; return false; }
 function freeSpot(p, maxR = 60, room = 3) {
   for (let r = 0; r <= maxR; r += 1.5) {
     for (let a = 0; a < Math.PI * 2; a += r ? 1.5 / r : 7) {
       const q = p.clone().add(new THREE.Vector3(Math.cos(a) * r, 0, Math.sin(a) * r));
       const g = world.heightAt(q, false); if (g === null) continue;
-      const top = world.heightAt(q, true);
-      q.y = g;
+      const y = openFloor(q, g); if (y === null) continue; q.y = y;
       // (and free for a body at three heights, of trunks, props and people: game/solid.js; the hero himself is not in the way)
-      if (top !== null && top - g < 0.25 && clearAround(q, room) && (!solid || !solid.on || solid.clearAt(q, { r: Math.min(room, 0.6), self: state }))) return q;
+      if (clearAround(q, room) && (!solid || !solid.on || solid.clearAt(q, { r: Math.min(room, 0.6), self: state }))) return q;
     }
   }
   const q = p.clone(); q.y = world.heightAt(q, false) ?? 0;

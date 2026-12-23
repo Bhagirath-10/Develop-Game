@@ -110,7 +110,7 @@ export function court(T, o) {
   for (const k of [-1, 1]) { T.lay(C.gold, 0.16, run, k * (aisle + 0.08), front + run / 2, 0, lift, 8); T.lay(rug, W - aisle - 0.36, len - 0.4, k * (W + aisle - 0.04) / 2, mid, 0, lift, 8); }
   for (const z of Z) for (const x of X) { T.pillar(x, z, H, o.r || 0.24); const r = (o.r || 0.24) / 0.24; part(T.P, new THREE.CylinderGeometry(0.225 * r, 0.262 * r, H - 1.45, 10, 1, true), lac, x, H / 2, z); }
   for (let i = 0, n = Math.round((W * 2 - 5.4) / 3.8); i <= n; i++) { const x = (i - n / 2) * 3.8, c = i % 2 ? b : a; if (Math.abs(x) > 3 && !(Math.abs(x - o.back) < 2.2)) cloth(c, x, N + 0.1, 0); if (!o.open && (!o.door || Math.abs(x) > 1.6 + o.door.w / 2)) cloth(c, x, S - 0.1, 0); }
-  for (const k of [-1, 1]) for (let i = 0, n = Math.round((len - 6.2) / 3.8); i <= n; i++) cloth(i % 2 ? C.ochre : a, k * (W - 0.1), mid + (i - n / 2) * 3.8, PI / 2);
+  for (const k of [-1, 1]) for (let i = 0, n = Math.round((len - 6.2) / 3.8); i <= n; i++) { const z = mid + (i - n / 2) * 3.8; if (k < 0 || !(Math.abs(z - o.side) < 1.6)) cloth(i % 2 ? C.ochre : a, k * (W - 0.1), z, PI / 2); }          // (`side`: a door in the east wall)
   if (!o.bare) throne(T, N + (o.throneAt ?? 1.3), { s: o.s ?? 1, H: Math.min(4.1, H - 0.9), red: o.high || a });
   const sl = o.seatLen ?? 13, sm = o.seatMid ?? -1.6; if (sl > 1) for (const k of [-1, 1]) {
     T.lay(b, 2.4, sl, k * seats, sm, 0, lift + 0.009, 8); T.lay(C.gold, 0.14, sl, k * (seats - 1.2), sm, 0, lift + 0.014, 8);

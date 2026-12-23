@@ -161,7 +161,11 @@
         {
           "do": "play_dialogue",
           "conversation": "c_road"
-        }
+        },
+        { "do": "set_npc_task", "id": "duryodhana", "task": "walk_to", "location": "loc_kaurava_cattle_camp" },
+        { "do": "set_npc_task", "id": "shakuni", "task": "walk_to", "location": "loc_kaurava_cattle_camp" },
+        { "do": "set_npc_task", "id": "procession", "task": "walk_to", "location": "loc_kaurava_cattle_camp" },
+        { "do": "set_npc_task", "id": "vikarna", "task": "walk_to", "location": "loc_kaurava_cattle_camp" }
       ],
       "objectives": [
         {
@@ -176,6 +180,7 @@
           "location": "loc_kaurava_cattle_camp",
           "radius_m": 40,
           "params": {
+            "passenger": "karna",
             "road": ["road_hastina_kurukshetra", "road_indraprastha_kurukshetra"],
             "keep_slot": "behind_duryodhana",
             "slot_counter": "out_of_place",
@@ -310,6 +315,7 @@
           },
           "target": "obj_karna_chariot",
           "params": {
+            "passenger": "karna",
             "mode": "battle_weave",
             "range_m": [
               40,

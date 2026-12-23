@@ -23,6 +23,9 @@ export class Bus {
 }
 
 // ---------------------------------------------------------------- text
+// A countdown that runs on over a checkpoint: Retry gives back what was left when the stage began, but never less than half of
+// its full time (who came with 5 seconds got 5 seconds at every Retry and could not win).  The same rule: MissionTimer.ForCheckpoint.
+export const keptTimer = (t) => ({ ...t, left: t.running ? Math.max(t.left, t.seconds / 2) : t.left });
 // The text for the player: the lookup's text for the key (other languages), else "en", else the key (MissionText.Get).
 export function textOf(t, lookup) {
   if (t == null) return '';
@@ -219,7 +222,7 @@ export class MissionCtx {
     const inv = this.hub.inventory;
     return {
       stageId, moon: this.moon !== false, journalMark: this.journal.length, approach: this.approach, crew: new Map(this.crew),
-      timers: new Map([...this.timers].map(([k, t]) => [k, { ...t }])),
+      timers: new Map([...this.timers].map(([k, t]) => [k, keptTimer(t)])),
       counters: new Map(this.counters),
       flags: new Map([...this.flagOriginals.keys()].map((f) => [f, this.hub.flags.get(f)])),
       done: new Set(this.doneObjectives), reached: new Set(this.stagesReached),
@@ -1060,7 +1063,7 @@ export class MissionRunner {
     if (this.phase !== 'exiting' && this.checkFails(dt)) return;
     if (this.phase === 'running') {
       const f = this.tracker.firstFailed;
-      if (f) { this.failMission('objective_' + f.def.id, 'You failed: ' + ctx.text(f.def.hud), false); return; }
+      if (f) { this.failMission('objective_' + f.def.id, ctx.text({ key: 'fail.goal', en: 'You failed: ', hi: 'विफल: ' }) + ctx.text(f.def.hud), false); return; }
       if (this.tracker.complete) this.beginExit();
     }
     if (this.phase === 'exiting' && this.queue.idle && this.state === 'stage' && this.ctx === ctx) this.goNext();
