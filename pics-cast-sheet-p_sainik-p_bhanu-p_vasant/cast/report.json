@@ -1,0 +1,65 @@
+{
+ "started": "2026-12-23T15:54:40.336Z",
+ "checks": [
+  {
+   "name": "the page loads without errors (/?q=low)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "p_bhanu, p_sainik, p_vasanti: all are there",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [
+  {
+   "file": "out/cast/front_1_01.png",
+   "note": "p_bhanu, p_sainik, p_vasanti"
+  },
+  {
+   "file": "out/cast/behind_1_01.png",
+   "note": "p_bhanu, p_sainik, p_vasanti"
+  },
+  {
+   "file": "out/cast/seated_1_01.png",
+   "note": "p_bhanu, p_sainik, p_vasanti"
+  },
+  {
+   "file": "out/cast/animal_crow_flock.png",
+   "note": "crow_flock"
+  },
+  {
+   "file": "out/cast/animal_vultures_x10.png",
+   "note": "vultures_x10"
+  },
+  {
+   "file": "out/cast/animal_jackal_pack_x6.png",
+   "note": "jackal_pack_x6"
+  },
+  {
+   "file": "out/cast/animal_donkey.png",
+   "note": "donkey"
+  },
+  {
+   "file": "out/cast/animal_chital.png",
+   "note": "chital"
+  },
+  {
+   "file": "out/cast/animal_elephant_tribute_line_6.png",
+   "note": "elephant_tribute_line_6"
+  },
+  {
+   "file": "out/cast/animal_elephant_young_panicked.png",
+   "note": "elephant_young_panicked"
+  },
+  {
+   "file": "out/cast/animal_war_elephant_supratika.png",
+   "note": "war_elephant_supratika"
+  },
+  {
+   "file": "out/cast/animal_gharial_group.png",
+   "note": "gharial_group"
+  }
+ ]
+}
