@@ -43,9 +43,11 @@ async function look(cut, quiet) {
   const by = {}; for (const id of w.tiles.keys()) by[id] = 0; for (const p of places) by[w.tileAt(8 + p.x / 1000, 9 - p.z / 1000).tile.id]++;
   if (quiet) return { all: places.length, out };
   // the way the radar draws (the grid of nav.js, the last metres felt: ways_tile.js; as ui/radar.js asks for it): no leg through a wall, and its end a short walk from the place
-  g.sys.ways = new M.Ways(g); const nav = g.sys.ways.planner.tiles, run = (it) => { let v; do v = it.next(); while (!v.done); return v.value; }, km = (p) => ({ x: 8 + p.x / 1000, y: 9 - p.z / 1000 }), F = (k) => V((k.x - 8) * 1000, 0, -(k.y - 9) * 1000), lines = [], away = [];
+  g.sys.ways = new M.Ways(g); const nav = g.sys.ways.planner.tiles, run = (it) => { let v; do v = it.next(); while (!v.done); return v.value; }, km = (p) => ({ x: 8 + p.x / 1000, y: 9 - p.z / 1000 }), F = (k) => V((k.x - 8) * 1000, 0, -(k.y - 9) * 1000), lines = [], away = [], far = [];
   for (const p of places) {
-    if (out.some((q) => q.id === p.id)) continue; const pts = run(nav.plan(km(start), km(p))); if (!pts) { lines.push([p.id, 'no way']); continue; } let at = F(pts[0]); at.y = g.ground(at); let bad = null, off = false;
+    // (over 1.2 km the radar goes by the land's roads: such a town is asked from another of its places, 250 m off or more)
+    if (out.some((q) => q.id === p.id)) continue; let src = start; const D2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z); if (D2(p, start) > 1200) { const c = places.filter((q) => !out.some((o) => o.id === q.id) && D2(q, p) > 250 && D2(q, p) < 1200).sort((a, b) => D2(a, p) - D2(b, p))[0]; if (!c) { lines.push([p.id, 'nobody to start from']); continue; } src = snap(c); far.push(p.id); }
+    const pts = run(nav.plan(km(src), km(p))); if (!pts) { lines.push([p.id, 'no way']); continue; } let at = F(pts[0]); at.y = g.ground(at); let bad = null, off = false;
     for (let i = 1; i < pts.length && !bad && !off; i++) { const to = F(pts[i]), l = Math.hypot(to.x - at.x, to.z - at.z), n = Math.max(1, Math.ceil(l / S)), dx = (to.x - at.x) / n, dz = (to.z - at.z) / n; for (let k = 0; k < n && !bad && !off; k++) { const q = V(at.x + dx, 0, at.z + dz); if (Math.abs(q.x - Math.round(q.x / 1000) * 1000) < 1e-3) q.x += 0.01;      // (the very seam of two tiles has no ground)
       if (!w.tileAt(km(q).x, km(q).y)) { off = true; break; } const y = near.floorAt(q, at.y), d = V(dx, 0, dz), m = d.length(); if (m < 1e-6) break; d.divideScalar(m); q.y = y; if (y === null || Math.abs(y - at.y) > 0.65 || near.wallAhead(at, d, Math.max(0, m - 0.3)) || near.wallAhead(q, d.clone().negate(), Math.max(0, m - 0.3))) bad = [+(8 + at.x / 1000).toFixed(4), +(9 - at.z / 1000).toFixed(4), y === null ? 'no floor' : +(y - at.y).toFixed(2)]; at = q; } }
     if (bad) { lines.push([p.id, 'through a wall at', ...bad]); continue; }
@@ -53,7 +55,7 @@ async function look(cut, quiet) {
     const end = snap(at), set = new Set([key(end)]); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) set.add(key(V(end.x + a * S, end.y, end.z + b * S))); const f = feel(snap(p), set, false, end, 4000); if (!f.ok) lines.push([p.id, `ends ${Math.round(Math.hypot(at.x - p.x, at.z - p.z))} m from it, behind a wall`]);
   }
   const throne = places.find((p) => p.id === 'loc_sabha_throne'), garden = run(nav.plan({ x: 9.04, y: 9.506 }, km(throne))), D = (w.tiles.get('t_09_09').place.doors || []).map((d) => ({ x: 9 + d.x / 1000, y: 9 + d.y / 1000 })), thru = (pts) => D.map((d) => !!pts && pts.some((q) => Math.hypot(q.x - d.x, q.y - d.y) < 0.0005));
-  return { all: places.length, by, out, lines, away, doors: { street: thru(run(nav.plan(km(start), km(throne)))), garden: thru(garden) } };
+  return { all: places.length, by, out, lines, away, far: far.length, doors: { street: thru(run(nav.plan(km(start), km(throne)))), garden: thru(garden) } };
 }
 let failed = 0; const say = (what, ok, extra) => { if (!ok) failed++; console.log(`${ok ? 'PASS' : 'FAIL'} ${what} ${JSON.stringify(extra)}`); };
 // (reached by water only, and meant so: an island, a ferry's middle; each with its reason)
@@ -62,7 +64,7 @@ const r = await look(null);
 if (!r) console.log("skipped: the town's real tiles are not at hand");
 else {
   const bad = r.out.filter((p) => !(p.swim && WATER[p.id])); say('every place of the missions in the built town is reached on foot', !bad.length && r.all > 100, { places: r.all, in_tile: r.by, out: bad.map((p) => p.id) });
-  say('the way on the radar goes there, and through no wall', !r.lines.length && r.away.length < 12, { wrong: r.lines, over_the_wide_land: r.away });
+  say('the way on the radar goes there, and through no wall', !r.lines.length && r.away.length < 12, { wrong: r.lines, over_the_wide_land: r.away, asked_from_nearer: r.far });
   say('from the street the way to the throne goes through the south door, from the garden through the east door', r.doors.street[0] && !r.doors.street[1] && r.doors.garden[1] && !r.doors.garden[0], r.doors);
   if (process.env.PROVE !== '0') for (const [what, a, b] of [['without the doors', 'const w = cut(o, door, cx, cy); if (!w) continue;', 'continue; const w = null;'], ['without the lower step', 'if (!built && hi - lo > STEP.first) {', 'if (false) {']]) {
     const c = await look([['render/doorways.js', a, b]], true); say(`${what} the check fails`, c.out.some((p) => p.id === 'loc_sabha_throne'), c.out.map((p) => p.id));

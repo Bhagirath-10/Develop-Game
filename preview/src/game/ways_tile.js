@@ -2,7 +2,7 @@
 // lane: the coarse cells round it are shut and the plan finds nothing.  From such an end the way out is felt in 1 m
 // steps with the hero's own wall test (open(a, b)), until ground is reached that the coarse grid knows as open.  Sliced
 // as the others (generators); a yard is a few hundred looks.  Nothing found: nobody can walk there.
-import { CELL } from './nav.js';
+import { CELL, groundOf } from './nav.js';
 
 const STEP = 1.0, FINE = 0.5, MOST = 2600, REACH = 48, OPEN_CELLS = 1200, LOOKS = 10;
 const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
@@ -11,7 +11,7 @@ const hyp = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 export class TileWays {
   // open(a, b): could a man walk straight from a to b (km)?
   // wall(a, b): the same for the walls alone, whatever stands about
-  constructor(nav, open, wall = null) { this.nav = nav; this.open = open; this.wall = wall; this.stats = { felt: 0, looks: 0, shut: 0 }; }
+  constructor(nav, open, wall = null) { this.nav = nav; this.open = open; this.wall = wall; this.stats = { felt: 0, looks: 0, shut: 0 }; this.kept = new Map(); this.keptAt = null; }
   *plan(a, b) {
     // (an end known to lie in a closed piece: no search over the whole town for it, that is the dear kind)
     const N = this.nav, shut = (p) => { const i = Math.floor(p.x * 1000 / CELL), j = Math.floor(p.y * 1000 / CELL); return N.knows(i, j) && !N.blockedGlobal(i, j) && !this.wide(i, j, new Map()); };
@@ -23,12 +23,20 @@ export class TileWays {
     const last = r && r[r.length - 1], ends = () => hyp(last, b) < 1e-5 || (hyp(last, b) < 0.02 && this.open(last, b));
     if (r && r.length > 1 && this.open(r[0], r[1]) && this.open(r[r.length - 2], last) && ends()) { if (hyp(last, b) > 1e-5) r.push(b); return r; }
     const out = (yield* this.exit(a)) || (yield* this.exit(a, null, FINE)); if (!out) { this.stats.shut++; return null; }
-    const inn = (yield* this.exit(b, a)) || (yield* this.exit(b, a, FINE));
+    const inn = yield* this.into(b, a);
     // nobody can walk there: to the nearest place he can reach, not into the wall
     if (!inn) { this.stats.shut++; r = yield* N.plan(out.end, b); if (!r || !this.open(r[0], r[1] || r[0])) { const q = this.beside(b); r = q && (yield* N.plan(out.end, q)); } if (!r) return null; return [...out.pts, ...r.slice(1)]; }
     if (inn.met) return [a, ...inn.pts.slice().reverse()].filter((p, i, l) => !i || hyp(p, l[i - 1]) > 1e-5);
     r = yield* N.plan(out.end, inn.end); if (!r) return null;
     const line = [...out.pts, ...r.slice(1, -1), ...inn.pts.slice().reverse()]; return line.filter((p, i, l) => !i || hyp(p, l[i - 1]) > 1e-5);
+  }
+  // the way out of the goal, felt once: the gold line asks again every 1.5 s, and round a goal nobody can come to 10 000 spots
+  // are felt each time (the line never came).  Kept until the walls change; not when the start lies so near that it is met.
+  *into(b, a) {
+    if (hyp(a, b) * 1000 < REACH + 5) return (yield* this.exit(b, a)) || (yield* this.exit(b, a, FINE));
+    let done = 0; for (const g of this.nav.grids.values()) if (g.done) done++; const now = groundOf(this.nav.world) + ':' + done; if (this.keptAt !== now) { this.keptAt = now; this.kept.clear(); }
+    const k = b.x.toFixed(5) + ',' + b.y.toFixed(5); if (this.kept.has(k)) { const q = this.kept.get(k); return q && { ...q, pts: q.pts.slice() }; }
+    const r = (yield* this.exit(b, a)) || (yield* this.exit(b, a, FINE)); if (this.kept.size > 30) this.kept.clear(); this.kept.set(k, r && { ...r, pts: r.pts.slice() }); return r;
   }
   // the nearest cell to p (within 45 m) that is part of open ground: its middle, or null
   beside(p) {

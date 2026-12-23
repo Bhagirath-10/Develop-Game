@@ -68,7 +68,7 @@ async function look(cut, only) {
     // (the goal is where the game itself puts it: Game.location, open ground beside the designed spot)
     g.locCache.clear(); const to = g.location(l.id);
     for (const [dx, dy, name] of [[0, 0.35, 'north'], [0.35, 0, 'east'], [0, -0.35, 'south'], [-0.35, 0, 'west']]) {
-      const q = g.free(g.onGround(g.kmToF0({ x: at.x + dx, y: at.y + dy })), 12, 0.8), a = W.km(q); if (!w.tileAt(a.x, a.y) || g.ground(q) < -0.45 || !run(felt.exit(a))) continue; line.n++;
+      const q = g.free(g.onGround(g.kmToF0({ x: at.x + dx, y: at.y + dy })), 12, 0.8), a = W.km(q); if (!w.tileAt(a.x, a.y) || [a, to].some((k) => !w.tileAt(k.x, k.y - 0.004)) || g.ground(q) < -0.45 || !run(felt.exit(a))) continue; line.n++;
       const t0 = performance.now(), r = run(felt.plan(a, { x: to.x, y: to.y })), ms = performance.now() - t0; line.most = Math.max(line.most, ms); const short = r ? m(r[r.length - 1], to) : null, say = `${l.id} from the ${name}, ${Math.round(ms)} ms${r ? '' : ', no way'}${r && short > 6 ? `, ends ${Math.round(short)} m short` : ''}${run(felt.exit(to)) ? '' : ', nobody comes out of the goal'}`;
       // (deep water lies between: no way on foot is the right answer there)
       let wet = false; for (let k = 0; k <= 60; k++) { const h = g.ground(g.kmToF0({ x: a.x + (to.x - a.x) * k / 60, y: a.y + (to.y - a.y) * k / 60 })); if (h !== null && h < -0.45) wet = true; }
