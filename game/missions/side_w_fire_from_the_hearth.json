@@ -518,8 +518,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.side_w_fire_from_the_hearth.o.push",
-            "en": "Push them off the cart. No blades.",
-            "hi": "उन्हें गाड़ी से हटाओ। बिना हथियार।"
+            "en": "Push them off the cart. No blood.",
+            "hi": "उन्हें गाड़ी से हटाओ। खून नहीं।"
           },
           "target": "npc_x_hungry_soldier",
           "count": 2,

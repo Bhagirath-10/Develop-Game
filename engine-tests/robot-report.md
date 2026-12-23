@@ -209,7 +209,7 @@ None found.
 | side_act_archery_contest | activity | passed | results | v0 passed (outcome silver) in 54 s, 6 stages — other plays: v1 passed |
 | side_act_chariot_race | activity | passed | results | v0 passed (outcome won) in 38 s, 5 stages — other plays: v1 passed |
 | side_act_prayaschitta | activity | passed | the_gift | v0 passed (outcome tirtha) in 68 s, 5 stages — other plays: v1 passed; cruel passed |
-| side_act_sea_road_race | activity | passed | end_two | v0 passed (outcome helped) in 65 s, 7 stages — other plays: v1 passed |
+| side_act_raivataka_road_race | activity | passed | end_two | v0 passed (outcome helped) in 66 s, 7 stages — other plays: v1 passed |
 | side_act_wrestling_bout | activity | passed | done | v0 passed (outcome champion) in 52 s, 8 stages — other plays: v1 passed |
 | side_act_wrestling_by_the_river | activity | passed | hill_after | v0 passed (outcome hill) in 27 s, 4 stages — other plays: v1 passed; v2 passed |
 | side_courier_palace | job | passed | return | v0 passed (outcome honest) in 28 s, 7 stages — other plays: v1 passed |
@@ -389,7 +389,7 @@ Look at them when a mission behaves differently in the game.
 - **ch18_the_old_kings_gifts**: escort lead_carts: 'obj_gift_carts' has no walk_to task; robot led it to loc_ganga_rites_ghat (assumed it follows the player); defeat grabbers_foes: count 2 is more than the 1 spawned 'obj_gift_grabbers'; robot assumed the world sends more of them
 - **ch18_the_turning_of_the_sun**: escort bier: 'obj_bhishma_bier' has no walk_to task; robot led it to loc_ganga_rites_ghat (assumed it follows the player)
 - **ch18_the_white_horse**: follow follow: 'npc_horse_ashvamedha' has no walk_to task; robot led it to loc_kurujangala_marsh (assumed it follows the player); defeat hold: count 10 is more than the 1 spawned 'obj_trigartas'; robot assumed the world sends more of them
-- **side_job_gate_steward**: escort walk: 'npc_x_old_hunter' has no walk_to task; robot led it to loc_rajasuya_ground (assumed it follows the player)
+- **side_job_gate_steward**: escort walk: 'npc_x_old_hunter' has no walk_to task; robot led it to loc_gift_cook_fires (assumed it follows the player)
 - **side_job_gopa**: escort drive_out: 'obj_kuru_herd' has no walk_to task; robot led it to loc_kuru_pasture (assumed it follows the player); escort home: 'obj_kuru_herd' has no walk_to task; robot led it to loc_kuru_goshtha (assumed it follows the player)
 - **side_job_navika**: escort board: 'npc_a_pilgrim' has no walk_to task; robot led it to loc_hastina_ferry (assumed it follows the player); collect swimmer: target 'obj_goat_swimming' is not spawned by the mission; picked up as a world-tagged group
 - **side_job_patti_drill**: escort last_man: 'npc_x_young_farmer' has no walk_to task; robot led it to loc_parade_ground_far (assumed it follows the player)
@@ -415,6 +415,6 @@ Look at them when a mission behaves differently in the game.
 - **side_w_midwife**: escort walk_pushkala: 'npc_x_pushkala' has no walk_to task; robot led it to loc_hastina_shmashana (assumed it follows the player); escort walk_on: 'npc_x_pushkala' has no walk_to task; robot led it to loc_hastina_ghat (assumed it follows the player)
 - **side_w_nishada_boy**: escort escort: 'npc_o_w_nishada_boy' has no walk_to task; robot led it to loc_nishada_village (assumed it follows the player)
 - **side_w_physician**: escort cart: 'obj_handcart' has no walk_to task; robot led it to loc_physician_lane (assumed it follows the player)
-- **side_w_the_old_envoy**: escort lane: 'npc_x_drupada_priest' has no walk_to task; robot led it to loc_market_lane (assumed it follows the player); escort to_well: 'npc_x_drupada_priest' has no walk_to task; robot led it to loc_lodging_lane_well (assumed it follows the player); escort west: 'npc_x_drupada_priest' has no walk_to task; robot led it to loc_hastinapura_west_gate (assumed it follows the player)
+- **side_w_the_old_envoy**: escort lane: 'npc_x_old_priest' has no walk_to task; robot led it to loc_market_lane (assumed it follows the player); escort to_well: 'npc_x_old_priest' has no walk_to task; robot led it to loc_lodging_lane_well (assumed it follows the player); escort west: 'npc_x_old_priest' has no walk_to task; robot led it to loc_hastinapura_west_gate (assumed it follows the player)
 - **side_w_two_bowls**: escort lead: 'npc_x_soldier_mother' has no walk_to task; robot led it to loc_reed_hut (assumed it follows the player); escort walk: 'npc_x_young_deserter' has no walk_to task; robot led it to loc_kshetra_river_path (assumed it follows the player)
 
