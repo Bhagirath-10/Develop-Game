@@ -38,7 +38,8 @@ const browser = await playwright.chromium.launch({ args: ['--use-angle=swiftshad
 // reacts after 0.5 s (blocks a gold sign, rolls from a red one, strikes an open man, else the nearest in reach) plays one
 // fight each of the chapters, BALANCE_TRIES times (5), on BALANCE_DIFF (normal); BALANCE=1,4,... picks chapters.
 // Wanted on Normal: lowest prana (of 100) chapters 1-3 about 70-85, 4-9 about 50-70, 10-18 about 30-55, 4 or 5 wins of 5
-const FIGHTS = { 1: ['ch01_iron_for_the_smith', 'ambush', null], 4: ['ch04_purochanas_mule_car', 'closed_mouths', 'loc_varanavata'], 9: ['ch09_gates_of_the_rajasuya', 'brawl', 'loc_rajasuya_gate'],
+// (the fourth: the stage before it, which brings the fighters in; without it a fight had stand-ins only)
+const FIGHTS = { 1: ['ch01_iron_for_the_smith', 'ambush', 'loc_market_lane', 'through_market'], 4: ['ch04_purochanas_mule_car', 'closed_mouths', 'loc_varanavata'], 9: ['ch09_gates_of_the_rajasuya', 'brawl', 'loc_rajasuya_gate', 'the_quarrel'],
   12: ['ch12_deed_herds_of_matsya', 'plain_battle', 'loc_matsya_ghosha_1'], 14: ['ch14_the_first_morning_p', 'breach', 'loc_vajra_slot_p'], 15: ['ch15_outside_the_wheel_k', 'mace', 'loc_chakravyuha_mouth'],
   17: ['ch17_the_blind_kings_road_k', 'road_bandits', 'loc_kurujangala_road_shrine'] };
 const WANT = (ch) => (ch <= 3 ? [70, 85] : ch <= 9 ? [50, 70] : [30, 55]);
@@ -47,7 +48,7 @@ async function balance(R, check) {
   const diff = process.env.BALANCE_DIFF || 'normal'; const dset = { easy: 'katha', normal: 'yoddha', hard: 'maharathi' }[diff];
   R.balance = {};
   for (const ch of chs) {
-    const [mid, stage, place] = FIGHTS[ch];
+    const [mid, stage, place, before] = FIGHTS[ch];
     const ctx = await browser.newContext({ ...playwright.devices['Pixel 7 landscape'] }); const page = await ctx.newPage(); page.setDefaultTimeout(240000);
     page.on('pageerror', (e) => R.errors.push(String(e)));
     await page.goto(`http://127.0.0.1:${port}/?q=phone&mission=${mid}`, { waitUntil: 'load' });
@@ -55,23 +56,27 @@ async function balance(R, check) {
     const E = (fn, a) => page.evaluate(fn, a);
     const rows = [];
     for (let k = 0; k < tries; k++) {
-      await E(async ([m, st, pl, ds]) => {
+      await E(async ([m, st, pl, ds, bf]) => {
         const W = window.__preview, g = W.game._game, h = W.hero._h; document.body.dataset.difficulty = ds;
         if (g.failInfo) { g.hud.failScreen(null); g.failInfo = null; } if (g.runner.ctx) g.runner.quit();
         g.sys.heroHp = 100; h.moves.bala = 100; for (const n of [...g.npcs.values()]) if (n.tac) g.despawnNpc(n.id);
-        await W.game.army().start(m); if (pl) W.game.teleport(pl); W.game.army().jump(st);
-        const B = window.__bot = { t: 0, hp: [], seen: new Map(), end: null, stage0: st, react: 0.5 };
+        await W.game.army().start(m); if (pl) W.game.teleport(pl);
+        if (bf) { W.game.army().jump(bf); for (let i = 0; i < 40 && [...g.npcs.values()].some((n) => !n.loaded); i++) await new Promise((r) => setTimeout(r, 1000)); }
+        W.game.army().jump(st);
+        const B = window.__bot = { t: 0, hp: [], seen: new Map(), tr: [], end: null, stage0: st, react: 0.5 };
         if (!g.__botStep) { g.__botStep = g.step.bind(g); g.step = (dt) => { g.__botStep(dt); if (window.__bot && dt > 0) window.__botTick(dt); }; }
+        const foes0 = () => [...g.npcs.values()].filter((n) => n.tac && !n.down && n.task === 'fight_player').length;
         window.__botTick = (dt) => {
           const B = window.__bot, tc = h.tactics; if (B.end) return; B.t += dt;
           if (g.failInfo) { B.end = { win: false, why: g.failInfo.reason || 'fail', t: Math.round(B.t) }; return; }
           if (g.runner.ctx && g.runner.ctx.stageId !== B.stage0) { B.end = { win: true, t: Math.round(B.t) }; return; }
           if (B.t > 300) { B.end = { win: false, why: 'time', t: 300 }; return; }
           if (g.runner.dialogue.current) g.bus.emit('SkipConversation', {});
-          B.hp.push(g.sys.heroHp);
+          B.hp.push(g.sys.heroHp); B.most = Math.max(B.most || 0, foes0());
           const foes = [...g.npcs.values()].filter((n) => n.tac && !n.down && n.task === 'fight_player');
           // (ch01: the runner with the iron is a chase of its own, played by the mission tests; here the fight is over when its fighters are down)
           if (foes.length) B.fought = true; else if (B.fought && [...g.npcs.values()].some((n) => n.task === 'flee' && !n.down && !n.gone)) { B.end = { win: true, t: Math.round(B.t) }; return; }
+          if (B.t > (B.tr.length ? B.tr[B.tr.length - 1][0] : -9) + 3) B.tr.push([+B.t.toFixed(1), Math.round(g.sys.heroHp), h.melee.attack ? h.melee.attack.kind || 1 : 0, h.melee.canAct() ? 1 : 0, ...[...g.npcs.values()].filter((n) => n.tac || n.task === 'flee').map((n) => `${n.localId || n.id} ${n.task} ${n.tac ? n.tac.state + ' ' + (n.tac.d || 0).toFixed(1) + 'm hp' + Math.round(n.hp) + '/' + n.maxHp : ''}${n.down ? ' down' : ''}`)]);
           for (const n of foes) { const w = n.tac.state === 'windup' ? (n.tac.heavy ? 'heavy' : 'light') : null; if (w && !B.seen.has(n.id + w)) B.seen.set(n.id + w, B.t); if (!w) { B.seen.delete(n.id + 'light'); B.seen.delete(n.id + 'heavy'); } }
           const ready = (n, w) => B.seen.has(n.id + w) && B.t - B.seen.get(n.id + w) >= B.react;
           const near = foes.filter((n) => n.tac.d < 3.2).sort((a, b) => a.tac.d - b.tac.d);
@@ -87,11 +92,12 @@ async function balance(R, check) {
           if (tgt.tac.d > 1.6) { const p = g.sceneOf(tgt.pos); const to = p.clone().sub(h.state.pos).setY(0); const L = to.length(); if (L > 1.5) h.state.pos.addScaledVector(to.normalize(), Math.min(L - 1.4, 3.6 * dt)); return; }
           if (!h.melee.attack && h.melee.canAct()) { h.melee.lock = h.actorFor('mission', tgt); h.melee.light(); }
         };
-      }, [mid, stage, place, dset]);
+      }, [mid, stage, place, dset, before || null]);
       const end = Date.now() + 1500000;          // (the whole battle of ch12 takes over 200 s of the game's time)
-      let b; for (;;) { await sleep(2000); b = await E(() => { const B = window.__bot; return { end: B.end, low: Math.round(Math.min(100, ...B.hp)), t: Math.round(B.t) }; }); if (b.end || Date.now() > end) break; }
-      rows.push({ win: !!(b.end && b.end.win), low: b.low, t: b.end ? b.end.t : b.t, why: b.end && b.end.why });
+      let b; for (;;) { await sleep(2000); b = await E(() => { const B = window.__bot; return { end: B.end, low: Math.round(Math.min(100, ...B.hp)), t: Math.round(B.t), most: B.most, blows: (window.__preview.hero._h.melee.log || []).length }; }); if (b.end || Date.now() > end) break; }
+      rows.push({ win: !!(b.end && b.end.win), low: b.low, t: b.end ? b.end.t : b.t, men: b.most, why: b.end && b.end.why });
       console.log(`  balance ch${ch} ${diff} try ${k + 1}: ${JSON.stringify(rows[rows.length - 1])}`);
+      if (process.env.BALANCE_TRACE) for (const l of await E(() => window.__bot.tr)) console.log('    ' + JSON.stringify(l));
     }
     await ctx.close();
     const wins = rows.filter((r) => r.win).length, lows = rows.map((r) => r.low).sort((a, b) => a - b), med = lows[Math.floor(lows.length / 2)];

@@ -56,7 +56,9 @@ try {
   const go = async ([x, y, deg]) => { await E(([a, b, d]) => { window.__preview.placeKm(a, b, null, d); if (window.__preview.face) window.__preview.face(d); }, [x, y, deg]); await frames(4); };
   const hero = () => E(() => window.__preview.three.camera.position.toArray().map((x) => +x.toFixed(1)));
   const walk = async (s, keys = ['KeyW']) => { for (const k of keys) await page.keyboard.down(k); const end = Date.now() + s * 1000; while (Date.now() < end) await frames(2); for (const k of keys) await page.keyboard.up(k); };
-  const ready = async () => { const s = await until((x) => x.kits.length >= 1 && x.sites > 5, 90000); await until((x) => x.kits.length >= Math.min(4, Number(process.env.MARKET_KITS || 3)), 40000); return s; };
+  // (a machine without a graphics card draws a frame in seconds: it waits long for the market to come in, but counts the game's own time)
+  const simT = () => E(() => window.__preview.game._game.simT || 0);
+  const ready = async (part) => { const t0 = await simT(), s = await until((x) => x.kits.length >= 1 && x.sites > 5, 420000); await until((x) => x.kits.length >= Math.min(4, Number(process.env.MARKET_KITS || 3)), 90000); if (part) { const t = +((await simT()) - t0).toFixed(1); check(`${part}: the market has its people`, s.sites > 5, { sites: s.sites, kits: s.kits.length, gameSeconds: t }); } return s; };
   // where everybody stands: in the goods, a wall, the lane, another one
   const places = async (part, most = 5.4) => {
     const p = (await M('people')).filter((x) => x.shown >= 0 || x.full), bad = p.filter((x) => x.seat < 0.1 && x.room < 0.12 && x.mode === 'post' && !x.full); check(`${part}: nobody in goods, houses or trees`, !bad.length, bad.slice(0, 5));
@@ -70,7 +72,7 @@ try {
   for (const part of PARTS) {
     step(part);
     if (part === 'day') {
-      await go(AT.market); console.log('  ' + JSON.stringify(await ready())); await E(() => window.__preview.city.fill()); await frames(12); await shot('day_1'); report.numbers.day = await sellers('day'); await places('day'); console.log('  ' + JSON.stringify(await S()));
+      await go(AT.market); console.log('  ' + JSON.stringify(await ready('day'))); await E(() => window.__preview.city.fill()); await frames(12); await shot('day_1'); report.numbers.day = await sellers('day'); await places('day'); console.log('  ' + JSON.stringify(await S()));
       await go(AT.end); await frames(10); await shot('day_2'); await sellers('day, from the end of the street'); await go(AT.market2); await frames(10); await shot('day_3'); await sellers('day, the other way'); await walk(8); await shot('day_4'); await sellers('day, after a walk'); await places('day, after a walk'); await go(AT.side); await frames(10); await shot('day_5'); console.log('  ' + JSON.stringify(await S()));
     } else if (part === 'near') {
       await go(AT.market); await ready(); await M('hold', true);

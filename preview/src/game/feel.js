@@ -157,12 +157,14 @@ export class Feel {
   shake(a) { a *= (this.c.tune ? this.c.tune.shake ?? 1 : 1) * Math.min(1, this.motion()); if (a <= 0) return; this.shakeA = Math.min(0.2, Math.max(this.shakeA, a)); this.n.shake++; }
 
   // ------------------------------------------------------------ the pass and fail screens
+  // the name of the place goes when a result card opens (it stood across the card's Retry button)
+  dropStamp() { clearTimeout(this._stampT); this.stampEl.classList.remove('on'); }
   onScreen() {
     const s = this.g.hud.screen, on = s.classList.contains('on');
     const pass = on && s.classList.contains('pass'), fail = on && s.classList.contains('fail');
-    if (pass && !this.passShown) { this.passShown = true; this.showPassed(); }
+    if (pass && !this.passShown) { this.passShown = true; this.dropStamp(); this.showPassed(); }
     if (!pass && this.passShown) { this.passShown = false; this.band(null); this.grade(null); document.body.classList.remove('fx-passed'); }
-    if (fail && !this.failShown) { this.failShown = true; this.showFailed(); }
+    if (fail && !this.failShown) { this.failShown = true; this.dropStamp(); this.showFailed(); }
     if (!fail && this.failShown) { this.failShown = false; this.band(null); this.grade(null); document.body.classList.remove('fx-failed'); }
   }
   showPassed() {
@@ -349,6 +351,7 @@ export class Feel {
   }
 
   showStamp() {
+    if (this.passShown || this.failShown) return;
     this.stampEl.classList.remove('on'); void this.stampEl.offsetWidth; this.stampEl.classList.add('on');
     clearTimeout(this._stampT); if (!this.hold) this._stampT = setTimeout(() => this.stampEl.classList.remove('on'), 4200);
   }

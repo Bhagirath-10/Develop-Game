@@ -102,6 +102,27 @@ export const PIECES = {
   // the stands of a contest field: three tiers of planks on posts, a cloth awning over the top one
   stand: () => merge([box(1, 0.35, 0.34, 0, 0, -0.33, MUD), box(1, 0.68, 0.33, 0, 0, 0, MUD_D), box(1, 1, 0.33, 0, 0, 0.33, MUD), box(1, 0.05, 0.4, 0, 1.55, 0.3, CLOTH_R), box(0.03, 0.6, 0.03, 0.48, 1, 0.48, WOOD), box(0.03, 0.6, 0.03, -0.48, 1, 0.48, WOOD)]),
 };
+// ---------------------------------------------------------------- the houses of the villages, seen from near
+// (the plain boxes above stay for the hundreds of houses of a walled town, seen over its wall; a village's 8 to 34 houses
+// are one merged mesh, so these cost no draw): a plinth of beaten earth to sit on, a door in its frame, small barred
+// windows, a band of red earth round the foot of the wall, thatch with a thick dark eave and a tied ridge.
+const DARK = C(34, 26, 20), GERU = C(150, 104, 76), STRAW = C(150, 124, 84), STRAW_D = C(98, 80, 52);
+SURF.set(STRAW, 2); SURF.set(STRAW_D, 2);
+// a door (z: the wall's face; w, h of the opening): the dark of the room, two posts, the lintel, a leaf half open
+const door = (z, w, h, y0) => [box(w, h, 0.01, 0, y0, z, DARK), box(0.03, h + 0.03, 0.035, -w / 2 - 0.012, y0, z, WOOD), box(0.03, h + 0.03, 0.035, w / 2 + 0.012, y0, z, WOOD), box(w + 0.09, 0.035, 0.04, 0, y0 + h, z, WOOD),
+  paint(new THREE.BoxGeometry(w * 0.92, h * 0.97, 0.012).translate(w * 0.46, 0, 0).rotateY(-1.9).translate(w / 2, y0 + h * 0.485, z + 0.02), WOOD)];
+// a window in a side wall (sx: -1 / 1): dark, a sill and two bars
+const sideWindow = (sx, z, x = 0.5) => [box(0.01, 0.13, 0.13, sx * (x + 0.003), 0.4, z, DARK), box(0.03, 0.02, 0.17, sx * (x + 0.008), 0.38, z, WOOD), box(0.016, 0.13, 0.012, sx * (x + 0.01), 0.4, z - 0.025, WOOD), box(0.016, 0.13, 0.012, sx * (x + 0.01), 0.4, z + 0.025, WOOD)];
+const VILLAGE = {
+  thatch: () => merge([box(1.14, 0.09, 1.2, 0, 0, 0.02, EARTH), box(1, 0.7, 1, 0, 0.06, 0, MUD), box(1.012, 0.1, 1.012, 0, 0.09, 0, GERU), ...door(0.505, 0.17, 0.46, 0.09), ...sideWindow(1, 0.1), ...sideWindow(-1, -0.12),
+    // (the eave: a dark thick edge, hanging a little lower than the wall's top; the slope; the ridge, tied down)
+    hip(1.4, 1.4, 0.07, 0.69, STRAW_D, 1.02), hip(1.42, 1.42, 0.62, 0.755, STRAW, 0.26), hip(0.42, 0.42, 0.1, 1.35, STRAW_D, 0.35), box(0.5, 0.035, 0.035, 0, 1.42, 0, WOOD)]),
+  flat: () => merge([box(1.12, 0.09, 1.16, 0, 0, 0.02, EARTH), box(1, 0.94, 1, 0, 0.05, 0, MUD), box(1.012, 0.1, 1.012, 0, 0.09, 0, GERU), ...door(0.505, 0.17, 0.5, 0.09), ...sideWindow(1, -0.1), ...sideWindow(-1, 0.15),
+    // (a roof of beams and beaten earth: their ends stand out of the wall, a low rim round it, some straw drying)
+    ...[-0.36, -0.12, 0.12, 0.36].map((x) => box(0.035, 0.035, 1.16, x, 0.84, 0, WOOD)), box(1.05, 0.1, 0.06, 0, 0.98, 0.5, MUD_D), box(1.05, 0.1, 0.06, 0, 0.98, -0.5, MUD_D), box(0.06, 0.1, 1.05, 0.5, 0.98, 0, MUD_D), box(0.06, 0.1, 1.05, -0.5, 0.98, 0, MUD_D), hip(0.4, 0.4, 0.14, 0.99, STRAW, 0.2)]),
+  round: () => merge([paint(new THREE.CylinderGeometry(0.58, 0.61, 0.09, 12, 1).translate(0, 0.045, 0), EARTH), paint(new THREE.CylinderGeometry(0.49, 0.51, 0.74, 12, 1, true).translate(0, 0.43, 0), MUD), paint(new THREE.CylinderGeometry(0.513, 0.518, 0.1, 12, 1, true).translate(0, 0.14, 0), GERU), ...door(0.5, 0.18, 0.5, 0.09),
+    paint(new THREE.CylinderGeometry(0.72, 0.7, 0.07, 12, 1).translate(0, 0.735, 0), STRAW_D), paint(new THREE.ConeGeometry(0.72, 0.78, 12, 1, true).translate(0, 1.16, 0), STRAW), paint(new THREE.ConeGeometry(0.17, 0.2, 8, 1, true).translate(0, 1.49, 0), STRAW_D), box(0.03, 0.2, 0.03, 0, 1.5, 0, WOOD)]),
+};
 // The towns' material: the colours of the pieces with the detail of their surface drawn by their place in the world
 // (the pieces are boxes scaled to tens of metres, a picture on them would stretch): mud-brick courses with mortar on the
 // walls and towers, lime plaster with a grimy foot on the houses, thatch in streaks, roof tiles in rows, wood grain.
@@ -168,6 +189,14 @@ let GEO = null;
 // what the camera looks through (open stalls and awnings, tents' open fronts, thin posts and poles)
 const SEE_THROUGH = new Set(['stall', 'post', 'banner', 'stand', 'well', 'logs', 'fire', 'rope', 'rack', 'stakes', 'canopy', 'horse', 'guard']);
 const geo = (k) => { if (!GEO) GEO = {}; return GEO[k] || (GEO[k] = PIECES[k]()); };
+const nearGeo = (k) => { if (!GEO) GEO = {}; return GEO['v_' + k] || (GEO['v_' + k] = VILLAGE[k]()); };
+// one village house, put in its place: no two walls and roofs quite the same colour (sun, rain and age)
+function villageHouse(it, m) {
+  const g = nearGeo(it.k).clone().applyMatrix4(m), c = g.attributes.color, sf = g.attributes.surf; const r = hash2(Math.round(it.x * 7), Math.round(it.y * 7), 5), q = hash2(Math.round(it.y * 5), Math.round(it.x * 5), 9);
+  const wall = 0.82 + 0.36 * r, roof = 0.72 + 0.5 * q, grey = 0.35 * (1 - q);
+  for (let i = 0; i < c.count; i++) { const st = sf.getX(i) === 2, k = st ? roof : wall, R = c.getX(i) * k, G = c.getY(i) * k, B = c.getZ(i) * k, L = (R + G + B) / 3, t = st ? grey : 0; c.setXYZ(i, R + (L - R) * t, G + (L - G) * t, B + (L - B) * t); }
+  return g;
+}
 
 // ---------------------------------------------------------------- a place's layout (metres east, north of its middle)
 // items: { k: piece, x, y, rot, w, h, d } ; solids: { x, y, hw, hd, rot } (boxes the hero bumps into)
@@ -328,7 +357,7 @@ export function layout(s, chapter = 1, spots = []) {
     const w = k === 'round' ? 5 + R(i) * 2 : k === 'leaf' ? 3.2 : k === 'tent' ? 3.5 : 6 + R(i) * 3;
     const d = k === 'round' ? w : k === 'leaf' ? 4.5 : k === 'tent' ? 5 : 6 + R(i + 1) * 3;
     const h = k === 'round' ? 3.2 : k === 'leaf' ? 2.6 : k === 'tent' ? 2.4 : 3.3;
-    if (items.some((o) => Math.hypot(o.x - x, o.y - y) < (o.w + w) * 0.6)) continue;
+    if (items.some((o) => Math.hypot(o.x - x, o.y - y) < (o.w + w) * 0.73)) continue;
     add(k, x, y, rot, w, h, d);
   }
   // cattle pens of posts (herders, villages): a ring with a gap
@@ -433,7 +462,7 @@ export class LandTowns {
     // many houses, tents and wall runs instanced)
     const few = [];
     for (const [k, list] of by) {
-      if (list.length <= (this.phone ? 120 : 40)) { for (const it of list) few.push(geo(k).clone().applyMatrix4(at(it))); continue; }
+      if (list.length <= (this.phone ? 120 : 40)) { for (const it of list) few.push(!s.walled && VILLAGE[k] ? villageHouse(it, at(it)) : geo(k).clone().applyMatrix4(at(it))); continue; }
       const m = new THREE.InstancedMesh(geo(k), this.mat, list.length);
       list.forEach((it, i) => m.setMatrixAt(i, at(it)));
       m.castShadow = !this.phone; m.receiveShadow = true; m.name = 'town_' + k;

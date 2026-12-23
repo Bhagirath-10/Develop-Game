@@ -125,20 +125,20 @@ export class Game {
     if (t === null) return this.sys ? STAND_Y : null;
     const o = this.world.origin; if (!this.floors || this.floorsAt !== o.x + ',' + o.y || this.floors.size > 6000) { this.floors = new Map(); this.floorsAt = o.x + ',' + o.y; }
     // (a cell with no floor is looked at again after 15 s: a tile's floors may come in after its ground)
-    const k = Math.round(s.x * 4) + ',' + Math.round(s.z * 4); const now = performance.now(); const c = this.floors.get(k); let up = c && (c.up > 0 || now - c.t < 15000) ? c.up : undefined;
-    if (up === undefined) {
+    const cx = Math.round(s.x * 4), cz = Math.round(s.z * 4), k = cx + ',' + cz, now = performance.now(), c = this.floors.get(k); let up = c && (c.up > 0 || c.edge || now - c.t < 15000) ? c.up : undefined;
+    if (up === undefined || c.edge) {
       // the colliders of the tiles within 60 m: a building near a tile's edge belongs to the tile next door
-      up = 0; const km = this.world.toWorldKm(s); const cols = [];
+      const km = this.world.toWorldKm(s); const cols = [];
       for (const dx of [-0.06, 0, 0.06]) for (const dy of [-0.06, 0, 0.06]) { const e = this.world.tileAt(km.x + dx, km.y + dy); if (e && e.collider && !cols.includes(e.collider)) cols.push(e.collider); }
-      if (cols.length) {
-        const rc = this.floorRay || (this.floorRay = new THREE.Raycaster());
-        rc.set(V(s.x, t + 2, s.z), V(0, -1, 0)); rc.far = 2.05;
-        const h = rc.intersectObjects(cols, false)[0];
-        if (h && h.point.y > t + 0.04) up = h.point.y - t;
-      }
-      this.floors.set(k, { up, t: this.world.tileAt(km.x, km.y) ? now : now - 14000 });          // (no building loaded here yet: look again in a second)
+      const rc = this.floorRay || (this.floorRay = new THREE.Raycaster());
+      const at = (x, z) => { rc.set(V(x, t + 2, z), V(0, -1, 0)); rc.far = 2.05; for (const h of cols.length ? rc.intersectObjects(cols, false) : []) { const r = h.point.y - t; if (r > 0.9 && h.face.normal.y < 0.9) continue; return r > 0.04 ? r : 0; } return 0; };          // (a slope that high is a low eave over him)
+      up = at(s.x, s.z);
+      // a cell with the edge of a floor in it is asked anew at every spot: beside a plinth or a low wall he was lifted
+      // onto its height for a step (doc 21 A5)
+      if (!c || !c.edge) { const edge = cols.length > 0 && [[-1, -1], [1, -1], [-1, 1], [1, 1]].some(([a, b]) => Math.abs(at(cx / 4 + a * 0.125, cz / 4 + b * 0.125) - up) > 0.06);
+        this.floors.set(k, { up, edge, t: this.world.tileAt(km.x, km.y) ? now : now - 14000 }); }          // (no building loaded here yet: look again in a second)
     }
-    return t + up;
+    return t + up + (this.places ? this.places.lift(v, t + up) : 0);          // (a hall's carpet over the floor: scene_places.js)
   }
   // a place where no floor was found is looked at anew (ground() keeps its answer for 15 s)
   floorNew(v) { const s = this.sceneOf(v), k = Math.round(s.x * 4) + ',' + Math.round(s.z * 4), c = this.floors && this.floors.get(k); if (c && !c.up) this.floors.delete(k); }
@@ -791,7 +791,7 @@ export class Game {
         away.normalize(); const q = this.onGround(n.pos.clone().addScaledVector(away, Math.min(0.75 - dHero, 1.4 * dt))); if (this.sys.ways.clear(n.pos, q, 0.25)) n.pos.copy(q); n.speed = Math.max(n.speed, 0.8); n.walkDir = away;
       }
       // put here while the building was not loaded yet (its floor came later): up out of the floor, when the hero is near enough to see
-      if (dHero < 60 && !n.vehicle && !n.down && !n.gone && (n.floorT = (n.floorT || 0) - dt) <= 0) { n.floorT = 2; if ((n.floorN = (n.floorN || 0) + 1) < 5) this.floorNew(n.pos); const y = this.ground(n.pos); if (y !== null && y - n.pos.y > 0.3 && y - n.pos.y < 2.1) this.sys.moveThing(n, V(n.pos.x, y, n.pos.z)); }
+      if (dHero < 60 && !n.vehicle && !n.down && !n.gone && (n.floorT = (n.floorT || 0) - dt) <= 0) { n.floorT = 2; if ((n.floorN = (n.floorN || 0) + 1) < 5) this.floorNew(n.pos); const y = this.ground(n.pos); if (y !== null && y - n.pos.y > (this.places.lift(n.pos, y) ? 0.03 : 0.3) && y - n.pos.y < 2.1) this.sys.moveThing(n, V(n.pos.x, y, n.pos.z)); }
       // where he looks
       let face = null;
       if (n.faceTarget) face = yawTo(n.pos, n.faceTarget);
@@ -1419,9 +1419,9 @@ export class Game {
     return false;
   }
 
-  // the longer lens of a close picture (scene_shot.js); everything else has the game's own
+  // the lens of a scene's picture (scene_shot.js); everything else has the game's own
   setLens(sh) {
-    const f = sh && sh.fov ? lensOf(this, sh) : 0; if (f === (this.lens || 0)) return;
+    const f = sh ? lensOf(this, sh) : 0; if (f === (this.lens || 0)) return;
     if (!this.lens) this.lensBase = this.camera.fov; this.lens = f; this.camera.fov = f || this.lensBase; this.camera.updateProjectionMatrix();
   }
 

@@ -77,13 +77,18 @@ export class Dangers {
     this.front = { id: d.id, o, dir, goal: at.clone(), speed: w.speed || 2.4, behind: w.behind_m || 40, half: 35, pos: flat(hero).addScaledVector(dir, -(w.behind_m || 40)) }; this.say('front', 3);
   }
   burn(dt, hp, k) { this.sys.hurtHero(hp * dt); this.hotT -= dt; if (this.hotT <= 0) { this.hotT = 3; this.say(k, 1.8); } }
+  // is it too hot here (inside a burning house, in a burning wood)?  more: so many metres round it as well
+  hot(p, more = 0) {
+    for (const x of this.g.props.values()) {
+      if (!x.look || !x.look.userData.big) continue; const house = /burning/.test(x.model); if (!house && !/^wood_on_fire/.test(x.model)) continue;
+      x.look.updateWorldMatrix(true, false); const q = x.look.worldToLocal(this.g.sceneOf(p).clone());
+      if (house ? Math.abs(q.x - 4) < 11.2 + more && Math.abs(q.z + 11.2) < 8.2 + more : Math.abs(q.x) < 60 + more && Math.abs(q.z) < 4 + more) return true;
+    }
+    return false;
+  }
   update(dt) {
     const g = this.g; if (!g.runner || g.runner.state !== 'stage' || this.sys.cuts.length) return; const hero = g.heroF0();
-    for (const p of g.props.values()) {
-      if (!p.look || !p.look.userData.big) continue;
-      if (/burning/.test(p.model)) { const q = p.look.worldToLocal(g.sceneOf(hero).clone()); if (Math.abs(q.x - 4) < 11.2 && Math.abs(q.z + 11.2) < 8.2) this.burn(dt, 14, 'hot'); }
-      else if (/^wood_on_fire/.test(p.model)) { const q = p.look.worldToLocal(g.sceneOf(hero).clone()); if (Math.abs(q.x) < 60 && Math.abs(q.z) < 4) this.burn(dt, 14, 'hot'); }
-    }
+    if (this.hot(hero)) this.burn(dt, 14, 'hot');
     const f = this.front; if (f) {
       const gap = flat(hero).sub(f.pos).dot(f.dir); let step = f.speed * dt; if (gap > f.behind + 25) step = (gap - f.behind - 25) + step;      // it never stays far behind
       if (flat(f.goal).sub(f.pos).dot(f.dir) > 14) f.pos.addScaledVector(f.dir, step);
