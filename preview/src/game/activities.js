@@ -25,6 +25,8 @@ import { withPlace } from './hindi.js';
 import { inTopBand } from '../ui/labelzone.js';
 import { ActivityTwists } from './activities_twists.js';
 import { burns } from '../render/burning.js';
+import { Maker, setMeshes } from './scene_places.js';
+import { ridge } from './scene_places_mid.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const flat = (v) => V(v.x, 0, v.z);
@@ -549,10 +551,8 @@ export class Activities {
   makeCamp(at) {
     this.clearCamp();
     const grp = new THREE.Group();
-    // a ridge tent of patched cloth over a pole (not a bare cone: a reviewer saw a black pyramid), open at both ends
-    const tri = new THREE.Shape([new THREE.Vector2(-1.5, 0), new THREE.Vector2(0, 1.7), new THREE.Vector2(1.5, 0)]);
-    const tent = new THREE.Mesh(new THREE.ExtrudeGeometry(tri, { depth: 2.8, bevelEnabled: false }).translate(0, 0, -1.4), new THREE.MeshStandardMaterial({ color: 0xa08458, roughness: 1, side: THREE.DoubleSide }));
-    tent.position.set(-2.8, 0, -1.8); tent.rotation.y = 0.5; tent.castShadow = true;
+    // the ridge tent of the story's camps in old brown cloth: its own had one flat colour, from the side a plain yellow box
+    const T = new Maker(() => 0); ridge(T, -2.8, -1.8, 0.5, 0x8d7550, 0x5c3b26, 3, 3.4, 1.9); grp.add(...setMeshes(T, this.g));
     const fire = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.12, 5, 9).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x3a3330, roughness: 1, emissive: 0x401000 }));
     fire.position.set(0.5, 0.08, 0.5);
     // the embers and a low flame in the ring, and two logs to sit on
@@ -560,9 +560,9 @@ export class Activities {
     flame.position.set(0.5, 0.32, 0.5); burns(flame, 'fire');
     const logs = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 1.6, 6).rotateZ(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x5a4028, roughness: 1 }));
     logs.position.set(0.5, 0.16, 2.0);
-    grp.add(tent, fire, flame, logs); grp.position.copy(at); this.g.root.add(grp); this.camp = grp;
+    grp.add(fire, flame, logs); grp.position.copy(at); this.g.root.add(grp); this.camp = grp;
   }
-  clearCamp() { if (this.camp) { this.g.root.remove(this.camp); this.camp = null; } }
+  clearCamp() { if (this.camp) { this.g.root.remove(this.camp); this.camp.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); this.camp = null; } }
 
   // ---- archery: each arrow in a butt scores by its ring (the miss distance of its line from the centre)
   onArrow() {
@@ -575,7 +575,7 @@ export class Activities {
   archeryDone() {
     const r = this.run; if (!r || r.kind !== 'archery' || r.ended) return;
     r.ended = true; this.rec.archery.rounds++;
-    const nb = this.rec.archery.best == null || r.score > this.rec.archery.best; if (nb) this.rec.archery.best = r.score;
+    const nb = r.score > (this.rec.archery.best ?? 0); if (nb || this.rec.archery.best == null) this.rec.archery.best = r.score;
     const rows = [[this.w('score'), `${r.score} / 50`], [this.w('best'), `${this.rec.archery.best}`]];
     if (r.score > r.rival) {
       this.rec.archery.wins++; const pay = PRIZE.archery + r.wager * 2; this.earn(pay, 'archery'); this.standing(1);
@@ -622,7 +622,7 @@ export class Activities {
     this.card.innerHTML = `<small>${esc(this.w(kind + '_short'))}</small><b class="t">${esc(this.w(kind))}</b><div class="res ${won ? '' : 'bad'}">${esc(info.res)}</div>` +
       rows.map(([a, b]) => `<div class="row"><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('') + (info.nb ? `<div class="row"><span></span><b class="nb">${esc(this.w('new_best'))}</b></div>` : '');
     this.card.classList.add('on'); this.lastCard = { kind, won: !!won, res: info.res, pay: info.pay || 0, nb: !!info.nb, metal: info.metal || null, bonus: info.bonus || 0 };
-    this.cardLeft = 8;                       // seconds of game time (tick), so a slow computer still shows it
+    this.cardLeft = 10;                      // seconds of game time (tick), so a slow computer still shows it
   }
 
   // ------------------------------------------------------------ hooks for the automatic test (test_jobs.mjs)

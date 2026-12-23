@@ -140,12 +140,13 @@ export class LandExplore {
     for (const f of this.land.spec.ferries) {
       if (!f.landings || f.landings.length < 2) continue;
       for (let i = 0; i < 2; i++) {
-        const a = f.landings[i], b = f.landings[1 - i];
-        const d = Math.hypot(a.x - km.x, a.y - km.y) * 1000; if (d > 16) continue;
+        if (Math.hypot(f.landings[i].x - km.x, f.landings[i].y - km.y) > 0.2) continue;
+        const a = this.land.bank(f.landings[i]), b = this.land.bank(f.landings[1 - i]);
+        const d = Math.hypot(a.x - km.x, a.y - km.y) * 1000; if (d > (a === f.landings[i] ? 16 : 9)) continue;
         // walking toward the water (the landing's water side)
         const fx = Math.sin(st.yaw), fy = -Math.cos(st.yaw);           // his facing (east, north)
         if (st.speed < 0.6 || fx * a.nx + fy * a.ny < 0.5) continue;
-        const ground = this.land.heightKm(km.x + a.nx * 0.006, km.y + a.ny * 0.006);
+        const ground = this.world.heightAt(this.world.toLocal(km.x + a.nx * 0.006, km.y + a.ny * 0.006)) ?? 0;
         if (ground > 1.2 && d > 7) continue;
         this.crossing(f, a, b);
         return;

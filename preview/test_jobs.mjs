@@ -168,6 +168,16 @@ try {
   s = await until('walking off the ring gives the bout up', (x) => !x.run && x.card && /left/.test(x.card.res));
   check('the wager is lost on giving up, the bout is over', Math.abs((await money()) - (m5 - 2)) < 0.011 && !(await E(() => window.__preview.hero.state().spars.some((x) => !x.over))), { money: await money() });
 
+  // on a phone there is no Esc: the pause menu has the way out
+  await jobs('goTo', 'courier'); await until('courier offered a third time', (x) => x.offered === 'courier');
+  await key('KeyE'); await until('board', (x) => !!x.menu); await key('Digit1');
+  await until('courier running', (x) => x.run && x.run.kind === 'courier');
+  await page.locator('[data-ui="pausebtn"], .ui-pausebtn').first().evaluate((b) => b.click()); await page.waitForSelector('.pz-list [data-ui="resume"]', { timeout: 60000 });
+  const row = await page.evaluate(() => { const b = document.querySelector('.pz-list [data-ui="leave"]'); if (b) b.click(); return !!b; });
+  if (row) { await page.waitForSelector('[data-ui="modal_yes"]', { timeout: 60000 }); await page.evaluate(() => document.querySelector('[data-ui="modal_yes"]').click()); }
+  s = row ? await until('"Leave this work" in the pause menu gives it up', (x) => !x.run && x.card && /Gave up/.test(x.card.res)) : await J();
+  check('the pause menu has "Leave this work" while a job runs, and it ends it', row && !s.run && (await E(() => window.__preview.ui.mode())) === 'play', { row, run: s.run });
+
   // ---------------------------------------------------------------- 6. bounty: the dasyu's camp, taken alive to the gate
   step('bounty');
   await jobs('goTo', 'bounty', 25);

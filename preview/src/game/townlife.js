@@ -483,8 +483,8 @@ export class TownLife {
     // what is heard: one scream (and the brave man's shout), not one for each
     if (this.t - this.toastT > 3) {
       this.toastT = this.t;
-      if (screamer) this.bubble(screamer, kind === 'brandish' ? 'scream_brandish' : kind === 'fight' ? 'scream_fight' : 'scream', true);
-      if (cowerer) this.bubble(cowerer, 'cower', !screamer);
+      if (screamer) this.bubble(screamer, kind === 'brandish' ? 'scream_brandish' : kind === 'fight' ? 'scream_fight' : kind === 'shove' ? 'scream_shove' : 'scream', true);
+      if (cowerer) this.bubble(cowerer, kind === 'shove' ? 'cower_shove' : 'cower', !screamer);
       if (braveOne) this.bubble(braveOne, 'brave', !screamer && !cowerer);
     }
     this.log.push(`alarm ${kind} r ${radius}: ${hit.map((x) => x.n.c.short + ' ' + x.n.tl.mode).join(', ')}`);
@@ -590,7 +590,7 @@ export class TownLife {
   bubble(n, key, toast) {
     const h = this.hero; const text = this.line(key);
     if (h && h.social) h.social.say(h.actorFor('walker', n), text);
-    if (toast) { const t = `${n.c.short}: ${text}`; if (h) h.toast(t, 2.5); else if (this.game) this.game.hud.toast(t, 2.5); }
+    if (toast && !(this.near(n, 25) && this.seen(n.obj.position))) { const t = `${n.c.short}: ${text}`; if (h) h.toast(t, 2.5); else if (this.game) this.game.hud.toast(t, 2.5); }
     this.lastLine = text;
   }
 

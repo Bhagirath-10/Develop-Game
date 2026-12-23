@@ -68,6 +68,11 @@ export class Radar {
     const c = g.f0ToKm(h.lastSeen); return { x: c.x, y: c.y, r: (h.searchRadius || 60) / 1000, level: h.level };
   }
 
+  // no line yet: on with the plan in the frames between two pictures of the radar too (it is drawn ten times a second)
+  hurry(now) { this.picture(); if (this.job && !this.route) this.pump(now, 4); }
+  // how long after the last picture this one comes (a phone's radar is drawn on every third only: hurry counts the others)
+  picture() { const t = performance.now(); this.gapMs = t - (this.pictureAt ?? -1e9); this.pictureAt = t; return t; }
+
   // the route: planned again when the target moves, after 1.5 s or 10 m of the hero's moving; the plan runs a few ms
   // a call; between plans the route's start follows the hero and the points he has passed drop off
   pump(now, budgetMs, force = false) {
@@ -90,8 +95,8 @@ export class Radar {
       const lr = far ? land.route(me, tg) : null;
       const open = land && !this.o.world.tileAt(me.x, me.y) && !this.o.world.tileAt(tg.x, tg.y);      // both on the open land: straight over it
       const people = this.game() && this.game().sys && this.game().sys.ways, feel = people && people.planner.tiles && people.planner.tiles.open;
-      if (feel && (!this.felt || this.felt.open !== feel)) this.felt = new TileWays(this.nav, feel, people.planner.tiles.wall);
-      P.far = !!(lr || open);
+      if (feel && (!this.felt || this.felt.open !== feel)) { this.felt = new TileWays(this.nav, feel, people.planner.tiles.wall); this.nav.far = true; }
+      P.far = !!(lr || open || (land && Math.hypot(tg.x - me.x, tg.y - me.y) > 1.2));          // (no road helps: straight over the land and through the streets; the town's planner alone looks 1.3 km far and said "No road")
       if (P.far) { this.job = this.overLand(lr || [{ x: me.x, y: me.y }, { x: tg.x, y: tg.y }], { x: me.x, y: me.y }, feel ? this.felt : null); this.jobT = now; } else {       // (through the gates and streets of the places on the way: nav_land.js)
         // (as the people go, ways_tile.js: out of a yard, a lane or a house whose cells are shut the way is felt; the plan
         // alone failed there and the line was drawn straight through the houses)
@@ -109,7 +114,7 @@ export class Radar {
   }
   // a far way: by the land's roads, and what of it lies on built tiles through their streets (the road's line ran through the
   // houses of a town until he was 1.2 km from the goal)
-  *overLand(line, me, tiles) { const p = yield* this.landNav.plan(line, me); return p && tiles ? yield* overTiles(this.o.world, tiles, p) : p; }
+  *overLand(line, me, tiles) { const p = yield* this.landNav.plan(line, me), o = {}; if (!p || !tiles) return p; const q = yield* overTiles(this.o.world, tiles, p, o); return o.shut ? null : q; }          // (shut in where he stands: no road)
   // the search goes on for so many ms.  It always ends: with a way, or (none found, or MOST_MS of work without the grids) with none
   search(ms, me = this.heroKm(), tg = this.target) {
     if (!this.job || !tg) return; const t0 = performance.now(), S = this.nav.stats, b0 = S.buildMs; if (this.jobOf !== this.job) { this.jobOf = this.job; this.jobMs = 0; }
@@ -155,7 +160,7 @@ export class Radar {
   }
 
   draw(now = performance.now()) {
-    const t0 = performance.now(); this.gapMs = t0 - (this.drawnAt ?? -1e9); this.drawnAt = t0;
+    const t0 = this.picture();
     const o = this.o, ctx = this.ctx, W = this.cv.width, c = W / 2, rim = c - 4;
     const me = this.heroKm();
     // speed from the hero's own steps (on foot, horse or chariot alike), smoothed; the radar looks farther when fast

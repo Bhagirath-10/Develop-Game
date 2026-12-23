@@ -66,7 +66,7 @@ async function open(name, opts) {
 
 // ------------------------------------------------------------------ desktop: the activities
 async function activities(P) {
-  const { E, check, frames, shot, J, jobs, until, start } = P;
+  const { E, page, check, frames, shot, J, jobs, until, start } = P;
   // ---- courier: the ambush on the way
   step('courier: the ambush');
   await jobs('goTo', 'courier'); await frames(3);
@@ -99,6 +99,10 @@ async function activities(P) {
   const hpNow = await jobs('hitOpponent', 0);
   check('the sand: the screen dims, the hero reels, he gets his second wind', dim && hpNow > (hp0 ?? 0), { dim, before: hp0, after: hpNow });
   await shot('3_malla_sand', 'wrestling: sand in the eyes');
+  // (his partner was no foe for the buttons: no Block, no Roll, and on a phone the hero never turned to him again after the sand)
+  await page.waitForFunction(() => !document.querySelector('.g-dust')?.classList.contains('on'), null, { timeout: 60000 * SLOW }); await frames(6);
+  const bout = await E(() => { const h = window.__preview.hero.state(); return { ctx: h.ctx, lock: h.lock, device: h.device }; });
+  check('after the sand it is still a fight: Block and Roll are there, a phone faces the wrestler again', bout.ctx === 'melee' && (bout.device !== 'touch' || !!bout.lock), bout);
   for (let i = 0; i < 14 && (await J()).run; i++) { await jobs('hitOpponent', 30); await frames(2); }
   s = await until('the cheat is thrown all the same', (x) => !x.run && x.card && x.card.kind === 'malla');
   check('wrestling: won, with a metal', s.card?.won && !!s.card?.metal, s.card);

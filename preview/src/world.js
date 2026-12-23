@@ -71,6 +71,21 @@ function makeTrees(trees, castShadow) {
   return group;
 }
 
+// Trees whose foot is inside something built: three of the school's shade trees stood in the city wall (a crown hung on the wall
+// without a trunk), the palace garden's stood 1.8 m deep in its terrace.  On a flat top not much higher the tree is lifted onto it,
+// else it is taken out (far away, as land.js does).  Returns [lifted, taken out].
+export function freeRoots(trees, bvh) {
+  const ray = new THREE.Ray(new THREE.Vector3(), new THREE.Vector3(0, -1, 0)), n = [0, 0];
+  for (const t of trees) {
+    if (t.pos[0] < -9999) continue;
+    ray.origin.set(t.pos[0], t.z + 60, -t.pos[1]);
+    const hit = bvh.raycastFirst(ray, THREE.DoubleSide); if (!hit) continue;
+    const up = hit.point.y - t.z, flat = Math.abs(hit.face.normal.y) > 0.95; if (up < 1.2) continue;                  // (0.7: the round stone seats laid about a tree)
+    if (up < 2.1 && flat) { t.z = hit.point.y; n[0]++; } else { t.pos = [-99999, -99999]; n[1]++; }
+  }
+  return n;
+}
+
 const _m4 = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _p = new THREE.Vector3(), _up = new THREE.Vector3(0, 1, 0);
 function treeMatrix(t, out) {
   const k = 0.62 * t.size;                          // the same scale tile_build.py gives real.put_tree()
@@ -412,8 +427,6 @@ async function finishTile(group, ground, st, place, opts, groundBvh) {
     group.add(collider);
   }
 
-  const trees = makeTrees(place.trees || [], opts.shadows);
-  group.add(trees);
   // the roads' edges faded into the ground (before the road's mesh is cut in pieces)
   const edges = [];
   for (const o of st.scene.children.slice()) if (o.isMesh && o.material.name === 'road') { const f = await roadEdge(o, ground, group, { step: tile.grid_m || 10, long: RQ.light ? 2.5 : 1.2, pause }); if (f) { group.add(f); edges.push(f); } }
@@ -435,6 +448,9 @@ async function finishTile(group, ground, st, place, opts, groundBvh) {
     }
   }
   await groundBvh; await colliderBvh;
+  if (collider) timed('tile_roots', () => freeRoots(place.trees || [], collider.geometry.boundsTree));
+  const trees = makeTrees(place.trees || [], opts.shadows);
+  group.add(trees);
   return { group, ground, collider, place, trees, dressed, pieces, marks, edges, town: st.scene };
 }
 // A town material without a picture (cloth, gold, goods) gets plain ones, so the phone makes one shader for the whole

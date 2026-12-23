@@ -163,11 +163,12 @@ try {
     const pk = await centre('.hm-peek.on');
     check('Fade: the radar\'s corner can be tapped while it is away', !!pk, pk);
     if (pk) {
-      await tapAt(pk); await frames(2); await sleep(600);
-      // the radar fades in (a slow runner measured it mid-way, 0.966): its opacity is waited for while it is shown
-      const op = () => E(() => getComputedStyle(document.getElementById('minimap')).opacity);
-      let r = await HM(), o = await op();
-      for (const e1 = Date.now() + 6000 * (process.env.CI ? 3 : 1); r.radar && o !== '1' && Date.now() < e1;) { await sleep(150); [r, o] = [await HM(), await op()]; }
+      // the radar fades in and is up for 6 s; a slow machine's frames are seconds apart, and asked from outside it was gone
+      // again before the first answer: the page itself notes at each frame what it showed
+      await E(() => { const M = document.getElementById('minimap'); window.__pk = { radar: false, o: 0, n: 0 }; const f = () => { const p = window.__pk; if (!p) return; p.n++; p.radar = p.radar || window.__preview.hudmode.shown().radar; p.o = Math.max(p.o, +getComputedStyle(M).opacity); requestAnimationFrame(f); }; requestAnimationFrame(f); });
+      await tapAt(pk); let r = null;
+      for (const e1 = Date.now() + 9000 * (process.env.CI ? 3 : 1); Date.now() < e1;) { r = await E(() => ({ ...window.__pk })); if (r.radar && r.o === 1) break; await sleep(150); }
+      await E(() => { window.__pk = null; }); const o = String(r.o);
       check('Fade: a tap on the corner shows the radar', r.radar && o === '1', { r, o });
       await shot('fade_peek.png', 'Fade: the radar after a tap on its corner');
       const e2 = Date.now(); let r2 = r; while (r2.radar && Date.now() - e2 < 30000) { await frames(1); r2 = await HM(); }
