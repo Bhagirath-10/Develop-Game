@@ -19,7 +19,7 @@ for (const grid of (process.env.ROADS_GRID || '64,32').split(',').map(Number)) {
   const squares = new Map(); let last = null;
   const ground = (x, y) => {
     const i = Math.floor(x), j = Math.floor(y); if (last && last.x0 === i && last.y0 === j) return gridHeight(last, x, y);
-    const key = i + ',' + j; last = squares.get(key); if (!last) { if (squares.size > 60) squares.delete(squares.keys().next().value); squares.set(key, (last = buildChunk(fn, i, j, 1, grid))); } return gridHeight(last, x, y);
+    const key = i + ',' + j; last = squares.get(key); if (!last) { if (squares.size > 60) squares.delete(squares.keys().next().value); squares.set(key, (last = buildChunk(fn, i, j, 1, grid, 0, grid === 64))); } return gridHeight(last, x, y);
   };
   const world = { origin: { x: 0, y: 0 }, tiles: new Map(), tileAt: () => null };
   const roads = new LandRoads({ world, group: new THREE.Group(), fn, spec, phone: true, heightKm: (x, y) => fn.height(x, y), drawnKm: ground }); roads.R = 0.3;
@@ -55,11 +55,12 @@ for (const grid of (process.env.ROADS_GRID || '64,32').split(',').map(Number)) {
   check('made in slices, the old strip stays until the new one is ready', kept && !ride.job && frames > 1 && ride.mesh.geometry !== old, { frames, 'longest slice ms': +S.max.toFixed(1), 'all of it ms': +S.ms.toFixed(1), 'at once ms': +whole.toFixed(1) });
   check('made in slices it is the same strip', same, { triangles: ride.tris });
 }
-// where a fine square meets a coarser one the ground's colour is the same on both sides
+// where a fine square meets a coarser one (the phone) the ground has the same height and colour on both sides
 {
-  let worst = 0, n = 0; const at = [[7, 10], [7, 8], [10, 8], [9, 12], [6, 12]];
-  for (const [x, y] of at) { const a = buildChunk(fn, x, y, 1, 64), b = buildChunk(fn, x, y + 1, 1, 32), c = buildChunk(fn, x + 1, y, 1, 32);
-    for (let i = 0; i <= 64; i++) for (const [k, B, s] of [[64 * 65 + i, b, 1], [i * 65 + 64, c, 33]]) for (let q = 0; q < 3; q++) { const o = Math.floor(i / 2), v = i % 2 ? (B.col[o * s * 3 + q] + B.col[(o + 1) * s * 3 + q]) / 2 : B.col[o * s * 3 + q]; worst = Math.max(worst, Math.abs(a.col[k * 3 + q] - v)); n++; } }
+  let worst = 0, gap = 0, n = 0; const at = [[7, 10], [7, 8], [10, 8], [9, 12], [6, 12]];
+  for (const [x, y] of at) { const a = buildChunk(fn, x, y, 1, 64, 0, true), b = buildChunk(fn, x, y + 1, 1, 32), c = buildChunk(fn, x + 1, y, 1, 32);
+    for (let i = 0; i <= 64; i++) for (const [k, B, s] of [[64 * 65 + i, b, 1], [i * 65 + 64, c, 33]]) { const p = Math.floor(i / 2); gap = Math.max(gap, Math.abs(a.h[k] - (i % 2 ? (B.h[p * s] + B.h[(p + 1) * s]) / 2 : B.h[p * s]))); for (let q = 0; q < 3; q++) { const o = Math.floor(i / 2), v = i % 2 ? (B.col[o * s * 3 + q] + B.col[(o + 1) * s * 3 + q]) / 2 : B.col[o * s * 3 + q]; worst = Math.max(worst, Math.abs(a.col[k * 3 + q] - v)); n++; } } }
   check('no hard line of colour where squares of different detail meet', worst < 0.002, { points: n, worst: +worst.toFixed(4) });
+  check('no gap in the ground where squares of different detail meet', gap < 0.001, { points: n / 3, metres: +gap.toFixed(4) });
 }
 console.log(failed ? `FAILED ${failed}` : 'PASSED'); process.exit(failed ? 1 : 0);

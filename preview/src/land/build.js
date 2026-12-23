@@ -11,7 +11,7 @@ const MEADOW = [0.11, 0.13, 0.06];
 // the curtain round its edge that hides the cracks between chunks of other detail.  Positions in metres from the
 // south-west corner (x east, y up, z = -north).  Returns { pos, nrm, col, aux (farm, forest, road, town as 0..255),
 // h (the heights of the grid, (segs+1)^2, for the walking), segs }.
-export function buildChunk(fn, x0, y0, size, segs, skirt = 0) {
+export function buildChunk(fn, x0, y0, size, segs, skirt = 0, seam = false) {
   const N = segs + 1, G = segs + 3, step = size / segs, stepM = step * 1000;
   const H = new Float32Array(G * G);
   const nv = N * N + (skirt ? 4 * segs : 0);
@@ -62,13 +62,17 @@ export function buildChunk(fn, x0, y0, size, segs, skirt = 0) {
     col[k * 3] = r; col[k * 3 + 1] = g; col[k * 3 + 2] = b;
     aux[k * 4] = Math.round(L.farm * (1 - fo) * 255); aux[k * 4 + 1] = Math.round(fo * 255); aux[k * 4 + 2] = Math.round(Math.max(L.road, L.street) * 255); aux[k * 4 + 3] = Math.round(L.town * 255);
   }
-  // on a fine square's edge the corners a coarser square beside it (32) does not have take the mean of their neighbours'
-  // look: a road's pale corner on one side and dark forest on the other were a hard line on the ground (the heights stay:
-  // people walk on them)
-  if (segs === 64 && size === 1) for (const [from, along] of [[0, 1], [segs * N, 1], [0, N], [segs, N]]) for (let i = 1; i < segs; i += 2) {
-    const k = from + i * along, a = k - along, b = k + along;
-    for (let q = 0; q < 3; q++) { nrm[k * 3 + q] = (nrm[a * 3 + q] + nrm[b * 3 + q]) / 2; col[k * 3 + q] = (col[a * 3 + q] + col[b * 3 + q]) / 2; }
-    for (let q = 0; q < 4; q++) aux[k * 4 + q] = Math.round((aux[a * 4 + q] + aux[b * 4 + q]) / 2);
+  // seam: the squares beside this one are half as fine (the phone).  The corners they do not have come to the middle of
+  // their neighbours' height and look, so both sides have the same edge: a corner lying lower left a gap in which the
+  // other square's dark skirt showed, a sharp dark patch beside the road.  (Not toward a built tile: its edge is met point by point.)
+  if (seam) for (const [from, along, nx, ny] of [[0, 1, 0.5, -0.5], [segs * N, 1, 0.5, 1.5], [0, N, -0.5, 0.5], [segs, N, 1.5, 0.5]]) {
+    if (fn.inTile(x0 + nx * size, y0 + ny * size)) continue;
+    for (let i = 1; i < segs; i += 2) {
+      const k = from + i * along, a = k - along, b = k + along;
+      hgrid[k] = pos[k * 3 + 1] = (hgrid[a] + hgrid[b]) / 2;
+      for (let q = 0; q < 3; q++) { nrm[k * 3 + q] = (nrm[a * 3 + q] + nrm[b * 3 + q]) / 2; col[k * 3 + q] = (col[a * 3 + q] + col[b * 3 + q]) / 2; }
+      for (let q = 0; q < 4; q++) aux[k * 4 + q] = Math.round((aux[a * 4 + q] + aux[b * 4 + q]) / 2);
+    }
   }
   // the skirt: the edge's corners again, lower (one ring, anticlockwise from the south-west)
   if (skirt) {

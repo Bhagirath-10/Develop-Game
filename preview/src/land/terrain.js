@@ -40,7 +40,7 @@ export class LandWorker {
   here(m) {
     const t0 = performance.now(); let out;
     if (m.type === 'trees') out = { trees: buildTrees(this.fn, m.x0, m.y0, m.trees.cell, m.trees.max) };
-    else if (m.type === 'chunk') out = { chunk: buildChunk(this.fn, m.x0, m.y0, m.size, m.segs, m.skirt), trees: m.trees ? buildTrees(this.fn, m.x0, m.y0, m.trees.cell, m.trees.max) : null };
+    else if (m.type === 'chunk') out = { chunk: buildChunk(this.fn, m.x0, m.y0, m.size, m.segs, m.skirt, m.seam), trees: m.trees ? buildTrees(this.fn, m.x0, m.y0, m.trees.cell, m.trees.max) : null };
     else if (m.type === 'paint') out = { px: paintLand(this.fn, m.box, m.w, m.h) };
     span('land_main', performance.now() - t0);
     return out;
@@ -227,7 +227,7 @@ export class LandTerrain {
     c.busy = true; c.stale = false; const segs = c.want, t0 = performance.now();
     // (a square with no ground yet gets its ground first, its trees in a second job: the land under him comes quickly)
     const trees = c.trees && c.mesh ? { cell: this.phone ? 0.014 : 0.011, max: this.phone ? 2200 : 6500 } : null;
-    const r = await this.worker.run({ type: 'chunk', x0: c.x, y0: c.y, size: 1, segs, skirt: SKIRT(segs), trees });
+    const r = await this.worker.run({ type: 'chunk', x0: c.x, y0: c.y, size: 1, segs, skirt: SKIRT(segs), seam: this.phone && segs === 64, trees });
     c.busy = false;
     if (!this.chunks.has(c.x + ',' + c.y)) return;            // gone meanwhile
     const g = this.geometry(r.chunk, true);
