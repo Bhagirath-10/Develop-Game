@@ -1,0 +1,3656 @@
+{
+ "started": "2026-12-23T23:47:13.022Z",
+ "lang": "en",
+ "vp": {
+  "width": 800,
+  "height": 360
+ },
+ "checks": [
+  {
+   "name": "clock: ch07_deed_captive_kings_scout is played to its end",
+   "ok": true,
+   "detail": {
+    "why": "choose_plan: waiting for the choice",
+    "stage": null,
+    "fails": [
+     {
+      "stage": "market",
+      "failId": "objective_follow_shona",
+      "reason": "You failed: Keep your eyes down at the gate. Walk in behind Shona as her horse-boy.",
+      "at_s": 210
+     }
+    ]
+   }
+  },
+  {
+   "name": "clock: ch07_prep_gate_servant is played to its end",
+   "ok": true,
+   "detail": {
+    "why": "ride_back 6 m to go",
+    "stage": null,
+    "fails": []
+   }
+  },
+  {
+   "name": "clock: ch07_the_freed_kings is played to its end",
+   "ok": true,
+   "detail": {
+    "why": "watching c_hall",
+    "stage": null,
+    "fails": []
+   }
+  },
+  {
+   "name": "clock: ch11_shadow_on_the_forest_road_k is played to its end",
+   "ok": true,
+   "detail": {
+    "why": "watching c_plan",
+    "stage": null,
+    "fails": []
+   }
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [],
+ "errors": [],
+ "missions": [
+  {
+   "id": "ch07_deed_captive_kings_scout",
+   "status": "passed",
+   "why": "choose_plan: waiting for the choice",
+   "wall_s": 18,
+   "game_s": 441,
+   "from_last_end_m": null,
+   "total": {
+    "still": 80,
+    "cutscene": 88,
+    "still+talk": 35,
+    "move+talk": 21,
+    "move": 229,
+    "answer": 0
+   },
+   "metres": 842,
+   "skippedKm": 0,
+   "spans": {
+    "brief": {
+     "metres": 0,
+     "by": {
+      "still": 61.2,
+      "cutscene": 47.4
+     }
+    },
+    "climb": {
+     "metres": 275,
+     "by": {
+      "still+talk": 0.1,
+      "move+talk": 10.7,
+      "move": 73.5,
+      "still": 0.1
+     }
+    },
+    "survey": {
+     "metres": 16,
+     "by": {
+      "move": 4.4
+     }
+    },
+    "market": {
+     "metres": 183,
+     "by": {
+      "still+talk": 0.1,
+      "move+talk": 10,
+      "move": 40.8,
+      "still": 19.2
+     }
+    },
+    "prison_wall": {
+     "metres": 209,
+     "by": {
+      "still": 0.2,
+      "move": 66.2,
+      "cutscene": 40.5
+     }
+    },
+    "choose_way": {
+     "metres": 159,
+     "by": {
+      "still": 0.2,
+      "move": 44.1,
+      "still+talk": 34.7,
+      "answer": 0.1
+     }
+    }
+   },
+   "quiet": [
+    {
+     "t": 132,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "climb",
+     "secs": 69,
+     "metres": 220,
+     "pic": true
+    },
+    {
+     "t": 211,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "market",
+     "secs": 126,
+     "metres": 356,
+     "pic": true
+    },
+    {
+     "t": 378,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "choose_way",
+     "secs": 44,
+     "metres": 159,
+     "pic": true
+    }
+   ],
+   "jumps": [
+    {
+     "t": 1,
+     "m": null,
+     "s": null,
+     "metres": 12813
+    },
+    {
+     "t": 146,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "climb",
+     "metres": 1921
+    },
+    {
+     "t": 211,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "market",
+     "metres": 36
+    },
+    {
+     "t": 214,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "market",
+     "metres": 779
+    },
+    {
+     "t": 288,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "prison_wall",
+     "metres": 90
+    },
+    {
+     "t": 381,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "choose_way",
+     "metres": 1681
+    }
+   ],
+   "fails": [
+    {
+     "stage": "market",
+     "failId": "objective_follow_shona",
+     "reason": "You failed: Keep your eyes down at the gate. Walk in behind Shona as her horse-boy.",
+     "at_s": 210
+    }
+   ],
+   "choices": [
+    "c_plan: snataka"
+   ],
+   "log": [
+    {
+     "t": 64.5,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "brief",
+     "kind": "line",
+     "text": "You rode the road, Kuru soldier.",
+     "who": "npc_o_nila",
+     "secs": 3.3,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 67.8,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "brief",
+     "kind": "line",
+     "text": "I walked the forest and came a day sooner.",
+     "who": "npc_o_nila",
+     "secs": 4.199999999999999,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 72,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "brief",
+     "kind": "line",
+     "text": "The builder sent me; he says you need feet that know hills.",
+     "who": "npc_o_nila",
+     "secs": 5.1,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 77.1,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "brief",
+     "kind": "line",
+     "text": "Nila. I have never been so glad to see a Nishada.",
+     "who": "p_sainik",
+     "secs": 4.8,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 81.9,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "brief",
+     "kind": "line",
+     "text": "Listen, both of you.",
+     "who": "npc_o_shona",
+     "secs": 2.7,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 84.6,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "brief",
+     "kind": "line",
+     "text": "The three will come in some days, dressed as snatakas,",
+     "who": "npc_o_shona",
+     "secs": 4.5,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 89.1,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "brief",
+     "kind": "line",
+     "text": "as if their studies are done and they are going home.",
+     "who": "npc_o_shona",
+     "secs": 4.8,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 93.9,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "brief",
+     "kind": "line",
+     "text": "What they do with the king is theirs. Ours is the prison.",
+     "who": "npc_o_shona",
+     "secs": 5.1,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 99,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "brief",
+     "kind": "line",
+     "text": "When it opens, the kings inside must live to walk out.",
+     "who": "npc_o_shona",
+     "secs": 4.8,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 103.8,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "brief",
+     "kind": "line",
+     "text": "Then today we only look.",
+     "who": "p_sainik",
+     "secs": 3,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 106.8,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "brief",
+     "kind": "line",
+     "text": "Today we look, and nobody looks at us. Step where I step.",
+     "who": "npc_o_nila",
+     "secs": 5.1,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 111.9,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "climb",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 111.9,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "climb",
+     "kind": "line",
+     "text": "The watchman faces the road, not the rock.",
+     "who": "npc_o_nila",
+     "secs": 3.9,
+     "conv": "c_climb",
+     "k": "scripted"
+    },
+    {
+     "t": 111.9,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "climb",
+     "kind": "objective",
+     "text": "Follow Nila up Vaihara hill to the rocks above the city. The hill watch must not see you."
+    },
+    {
+     "t": 116.8,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "climb",
+     "kind": "line",
+     "text": "Men always guard the way they expect.",
+     "who": "npc_o_nila",
+     "secs": 3.6,
+     "conv": "c_climb",
+     "k": "scripted"
+    },
+    {
+     "t": 125.3,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "climb",
+     "kind": "line",
+     "text": "Down! Wait until he turns. Now.",
+     "who": "npc_o_nila",
+     "secs": 3.3,
+     "conv": "c_climb",
+     "k": "scripted"
+    },
+    {
+     "t": 145.9,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "climb",
+     "kind": "toast",
+     "text": "Near: Rocks of Vaihara hill"
+    },
+    {
+     "t": 196.3,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "survey",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 196.3,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "survey",
+     "kind": "hint",
+     "text": "Go to each mark and look down at the city."
+    },
+    {
+     "t": 196.3,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "survey",
+     "kind": "objective",
+     "text": "Learn the city from above: the gate, the Chaityaka drums, the pit, the prison (4)."
+    },
+    {
+     "t": 197.3,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "survey",
+     "kind": "toast",
+     "text": "1 / 4"
+    },
+    {
+     "t": 197.3,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "survey",
+     "kind": "toast",
+     "text": "1 / 2"
+    },
+    {
+     "t": 198.3,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "survey",
+     "kind": "toast",
+     "text": "2 / 4"
+    },
+    {
+     "t": 198.3,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "survey",
+     "kind": "toast",
+     "text": "0 / 0"
+    },
+    {
+     "t": 199.3,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "survey",
+     "kind": "toast",
+     "text": "3 / 4"
+    },
+    {
+     "t": 200.6,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "survey",
+     "kind": "toast",
+     "text": "0 / 0"
+    },
+    {
+     "t": 200.7,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "survey",
+     "kind": "line",
+     "text": "One gate, well kept. The drums high on Chaityaka.",
+     "who": "p_sainik",
+     "secs": 4.199999999999999,
+     "conv": "c_survey",
+     "k": "scripted"
+    },
+    {
+     "t": 200.7,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "market",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 200.7,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "market",
+     "kind": "objective",
+     "text": "Keep your eyes down at the gate. Walk in behind Shona as her horse-boy."
+    },
+    {
+     "t": 200.8,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "market",
+     "kind": "warning",
+     "text": "Too far! Get closer"
+    },
+    {
+     "t": 204.9,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "market",
+     "kind": "line",
+     "text": "The pit right under the palace. And the prison beside the pit.",
+     "who": "p_sainik",
+     "secs": 5.1,
+     "conv": "c_survey",
+     "k": "scripted"
+    },
+    {
+     "t": 210,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "market",
+     "kind": "line",
+     "text": "The goats come down that slope every evening.",
+     "who": "npc_o_nila",
+     "secs": 3.9,
+     "conv": "c_survey",
+     "k": "scripted"
+    },
+    {
+     "t": 210.8,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "market",
+     "kind": "objective",
+     "text": "Buy a garland. Wait by the stall and count the gate watch when it changes."
+    },
+    {
+     "t": 210.8,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "market",
+     "kind": "fail",
+     "text": "You failed: Keep your eyes down at the gate. Walk in behind Shona as her horse-boy."
+    },
+    {
+     "t": 210.9,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "market",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 210.9,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "market",
+     "kind": "objective",
+     "text": "Keep your eyes down at the gate. Walk in behind Shona as her horse-boy."
+    },
+    {
+     "t": 210.9,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "market",
+     "kind": "warning",
+     "text": "Too far! Get closer"
+    },
+    {
+     "t": 214.1,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "market",
+     "kind": "toast",
+     "text": "Near: Girivraja"
+    },
+    {
+     "t": 251.7,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "market",
+     "kind": "objective",
+     "text": "Buy a garland. Wait by the stall and count the gate watch when it changes."
+    },
+    {
+     "t": 270.8,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "prison_wall",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 270.8,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "prison_wall",
+     "kind": "objective",
+     "text": "At dusk, creep along the pit wall to the prison's air grate."
+    },
+    {
+     "t": 287.8,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "prison_wall",
+     "kind": "toast",
+     "text": "Near: The prison's air grate"
+    },
+    {
+     "t": 337.2,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "prison_wall",
+     "kind": "line",
+     "text": "Is someone there? Water-carrier? You are early tonight.",
+     "who": "npc_x_captive_king",
+     "secs": 3.9,
+     "conv": "c_grate",
+     "k": "cutscene"
+    },
+    {
+     "t": 337.2,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "prison_wall",
+     "kind": "objective",
+     "text": "Listen at the grate."
+    },
+    {
+     "t": 341.1,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "prison_wall",
+     "kind": "line",
+     "text": "Not the water-carrier. A friend of the water-carrier. How many are you?",
+     "who": "p_sainik",
+     "secs": 5.1,
+     "conv": "c_grate",
+     "k": "cutscene"
+    },
+    {
+     "t": 346.2,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "prison_wall",
+     "kind": "line",
+     "text": "We count each other at dawn. Eighty-six. Some cannot stand any more.",
+     "who": "npc_x_captive_king",
+     "secs": 5.1,
+     "conv": "c_grate",
+     "k": "cutscene"
+    },
+    {
+     "t": 351.3,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "prison_wall",
+     "kind": "line",
+     "text": "Tell me, is it the season of rains outside?",
+     "who": "npc_x_captive_king",
+     "secs": 4.199999999999999,
+     "conv": "c_grate",
+     "k": "cutscene"
+    },
+    {
+     "t": 355.5,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "prison_wall",
+     "kind": "line",
+     "text": "The rains are over, lord. The month of Kartika is coming.",
+     "who": "p_sainik",
+     "secs": 4.8,
+     "conv": "c_grate",
+     "k": "cutscene"
+    },
+    {
+     "t": 360.3,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "prison_wall",
+     "kind": "line",
+     "text": "Kartika. I had a field of sugarcane once. Go, friend of the water-carrier.",
+     "who": "npc_x_captive_king",
+     "secs": 5.4,
+     "conv": "c_grate",
+     "k": "cutscene"
+    },
+    {
+     "t": 365.7,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "prison_wall",
+     "kind": "line",
+     "text": "The jailers walk round at the second watch.",
+     "who": "npc_x_captive_king",
+     "secs": 3.9,
+     "conv": "c_grate",
+     "k": "cutscene"
+    },
+    {
+     "t": 369.6,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "prison_wall",
+     "kind": "line",
+     "text": "Hold on a little longer. Count each other at dawn.",
+     "who": "p_sainik",
+     "secs": 4.5,
+     "conv": "c_grate",
+     "k": "cutscene"
+    },
+    {
+     "t": 374.1,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "prison_wall",
+     "kind": "line",
+     "text": "Soon the count will be done outside.",
+     "who": "p_sainik",
+     "secs": 3.6,
+     "conv": "c_grate",
+     "k": "cutscene"
+    },
+    {
+     "t": 377.7,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "choose_way",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 377.7,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "choose_way",
+     "kind": "objective",
+     "text": "Get back to the house in the valley village."
+    },
+    {
+     "t": 380.9,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "choose_way",
+     "kind": "toast",
+     "text": "Near: Valley village"
+    },
+    {
+     "t": 421,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "choose_way",
+     "kind": "objective",
+     "text": "Choose how the crew gets in."
+    },
+    {
+     "t": 422,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "choose_way",
+     "kind": "line",
+     "text": "Two ways in. As snatakas, by the gate,",
+     "who": "npc_o_shona",
+     "secs": 3.9,
+     "conv": "c_plan",
+     "k": "choice"
+    },
+    {
+     "t": 422,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "choose_way",
+     "kind": "toast",
+     "text": "Talk: Shona"
+    },
+    {
+     "t": 425.8,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "choose_way",
+     "kind": "line",
+     "text": "among the guests who come to see the king.",
+     "who": "npc_o_shona",
+     "secs": 4.199999999999999,
+     "conv": "c_plan",
+     "k": "choice"
+    },
+    {
+     "t": 430,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "choose_way",
+     "kind": "line",
+     "text": "We need the clothes, the garlands,",
+     "who": "npc_o_shona",
+     "secs": 3.3,
+     "conv": "c_plan",
+     "k": "choice"
+    },
+    {
+     "t": 433.3,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "choose_way",
+     "kind": "line",
+     "text": "and a gate servant who looks the other way.",
+     "who": "npc_o_shona",
+     "secs": 4.199999999999999,
+     "conv": "c_plan",
+     "k": "choice"
+    },
+    {
+     "t": 437.5,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "choose_way",
+     "kind": "line",
+     "text": "Or over the hills at night, by the goat paths.",
+     "who": "npc_o_nila",
+     "secs": 4.5,
+     "conv": "c_plan",
+     "k": "choice"
+    },
+    {
+     "t": 442,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "choose_way",
+     "kind": "line",
+     "text": "No clothes, no garlands. But I must map every stone first,",
+     "who": "npc_o_nila",
+     "secs": 4.8,
+     "conv": "c_plan",
+     "k": "choice"
+    },
+    {
+     "t": 446.8,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "choose_way",
+     "kind": "line",
+     "text": "and the leopards do not care whose crew we are.",
+     "who": "npc_o_nila",
+     "secs": 4.5,
+     "conv": "c_plan",
+     "k": "choice"
+    },
+    {
+     "t": 451.3,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "choose_way",
+     "kind": "line",
+     "text": "Either way, the gate servant must give us the prison watch. Choose, soldier.",
+     "who": "npc_o_shona",
+     "secs": 5.4,
+     "conv": "c_plan",
+     "k": "choice"
+    },
+    {
+     "t": 456.7,
+     "m": "ch07_deed_captive_kings_scout",
+     "s": "choose_way",
+     "kind": "choice",
+     "text": "As snatakas. We walk in through the gate like honoured guests. || Over the hills. No one checks a goat path for guests."
+    },
+    {
+     "t": 456.8,
+     "m": null,
+     "s": null,
+     "kind": "ended",
+     "text": "ch07_deed_captive_kings_scout passed"
+    },
+    {
+     "t": 456.8,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Respect +1: Magadha"
+    },
+    {
+     "t": 457.3,
+     "m": null,
+     "s": null,
+     "kind": "next",
+     "text": "Next: The Captive Kings: A Friend at the Gate"
+    }
+   ]
+  },
+  {
+   "id": "ch07_prep_gate_servant",
+   "status": "passed",
+   "why": "ride_back 6 m to go",
+   "wall_s": 26,
+   "game_s": 338,
+   "from_last_end_m": 2906,
+   "total": {
+    "still": 4,
+    "cutscene": 93,
+    "move": 187,
+    "still+talk": 39,
+    "answer": 0,
+    "move+talk": 1,
+    "minigame": 14
+   },
+   "metres": 675,
+   "skippedKm": 0,
+   "spans": {
+    "hired": {
+     "metres": 0,
+     "by": {
+      "still": 3.8,
+      "cutscene": 53.1
+     }
+    },
+    "lead_horses": {
+     "metres": 301,
+     "by": {
+      "still": 0.2,
+      "move": 83.6
+     }
+    },
+    "the_pit": {
+     "metres": 216,
+     "by": {
+      "move": 60,
+      "still+talk": 29.7,
+      "answer": 0.1
+     }
+    },
+    "bout": {
+     "metres": 2,
+     "by": {
+      "still+talk": 9.1,
+      "move+talk": 0.6,
+      "minigame": 11.7,
+      "still": 0.1
+     }
+    },
+    "the_watch": {
+     "metres": 0,
+     "by": {
+      "cutscene": 40.2
+     }
+    },
+    "back_to_shona": {
+     "metres": 156,
+     "by": {
+      "still": 0.2,
+      "move": 43.1,
+      "minigame": 1.6
+     }
+    }
+   },
+   "quiet": [
+    {
+     "t": 515,
+     "m": "ch07_prep_gate_servant",
+     "s": "lead_horses",
+     "secs": 144,
+     "metres": 517,
+     "pic": true
+    },
+    {
+     "t": 750,
+     "m": "ch07_prep_gate_servant",
+     "s": "back_to_shona",
+     "secs": 43,
+     "metres": 155,
+     "pic": true
+    }
+   ],
+   "jumps": [
+    {
+     "t": 458,
+     "m": null,
+     "s": null,
+     "metres": 2906
+    },
+    {
+     "t": 518,
+     "m": "ch07_prep_gate_servant",
+     "s": "lead_horses",
+     "metres": 2111
+    },
+    {
+     "t": 754,
+     "m": "ch07_prep_gate_servant",
+     "s": "back_to_shona",
+     "metres": 1418
+    }
+   ],
+   "fails": [],
+   "choices": [
+    "c_servant: bout"
+   ],
+   "log": [
+    {
+     "t": 458.1,
+     "m": null,
+     "s": null,
+     "kind": "toast",
+     "text": "Time passes"
+    },
+    {
+     "t": 458.1,
+     "m": "ch07_prep_gate_servant",
+     "s": null,
+     "kind": "card",
+     "text": "The Captive Kings: A Friend at the Gate | Preparation for both approaches. Shona hires Bhanu, a suta of Anga, to bring a string of horses into Girivraja. The gate servant who keeps the stable yard loves the wrestling pit more than his king: win him over, learn the prison watch, and carry it back to Shona word for word."
+    },
+    {
+     "t": 458.1,
+     "m": "ch07_prep_gate_servant",
+     "s": null,
+     "kind": "toast",
+     "text": "You are Bhanu of Anga, a charioteer who grew up beside Karna."
+    },
+    {
+     "t": 458.1,
+     "m": "ch07_prep_gate_servant",
+     "s": "hired",
+     "kind": "objective",
+     "text": "Hear the horse dealer's offer."
+    },
+    {
+     "t": 461.9,
+     "m": "ch07_prep_gate_servant",
+     "s": "hired",
+     "kind": "line",
+     "text": "You are the suta from Anga?",
+     "who": "npc_o_shona",
+     "secs": 3.3,
+     "conv": "c_hired",
+     "k": "cutscene"
+    },
+    {
+     "t": 465.2,
+     "m": "ch07_prep_gate_servant",
+     "s": "hired",
+     "kind": "line",
+     "text": "The horse fair said you can lead six",
+     "who": "npc_o_shona",
+     "secs": 3.9,
+     "conv": "c_hired",
+     "k": "cutscene"
+    },
+    {
+     "t": 469.1,
+     "m": "ch07_prep_gate_servant",
+     "s": "hired",
+     "kind": "line",
+     "text": "horses through a market and lose none.",
+     "who": "npc_o_shona",
+     "secs": 3.6,
+     "conv": "c_hired",
+     "k": "cutscene"
+    },
+    {
+     "t": 472.7,
+     "m": "ch07_prep_gate_servant",
+     "s": "hired",
+     "kind": "line",
+     "text": "Seven, on a good day. What do you pay?",
+     "who": "p_bhanu",
+     "secs": 4.199999999999999,
+     "conv": "c_hired",
+     "k": "cutscene"
+    },
+    {
+     "t": 476.9,
+     "m": "ch07_prep_gate_servant",
+     "s": "hired",
+     "kind": "line",
+     "text": "Four nishka to bring these into the royal stable yard.",
+     "who": "npc_o_shona",
+     "secs": 4.5,
+     "conv": "c_hired",
+     "k": "cutscene"
+    },
+    {
+     "t": 481.4,
+     "m": "ch07_prep_gate_servant",
+     "s": "hired",
+     "kind": "line",
+     "text": "And a little more if you can make a",
+     "who": "npc_o_shona",
+     "secs": 4.199999999999999,
+     "conv": "c_hired",
+     "k": "cutscene"
+    },
+    {
+     "t": 485.6,
+     "m": "ch07_prep_gate_servant",
+     "s": "hired",
+     "kind": "line",
+     "text": "friend of the man who keeps its gate.",
+     "who": "npc_o_shona",
+     "secs": 3.9,
+     "conv": "c_hired",
+     "k": "cutscene"
+    },
+    {
+     "t": 489.5,
+     "m": "ch07_prep_gate_servant",
+     "s": "hired",
+     "kind": "line",
+     "text": "A friend at a king's gate. That is not a horse dealer's errand.",
+     "who": "p_bhanu",
+     "secs": 5.4,
+     "conv": "c_hired",
+     "k": "cutscene"
+    },
+    {
+     "t": 494.9,
+     "m": "ch07_prep_gate_servant",
+     "s": "hired",
+     "kind": "line",
+     "text": "It is a good errand. Nobody will be hurt by what you do.",
+     "who": "npc_o_shona",
+     "secs": 5.4,
+     "conv": "c_hired",
+     "k": "cutscene"
+    },
+    {
+     "t": 500.3,
+     "m": "ch07_prep_gate_servant",
+     "s": "hired",
+     "kind": "line",
+     "text": "That is all I can say.",
+     "who": "npc_o_shona",
+     "secs": 3.3,
+     "conv": "c_hired",
+     "k": "cutscene"
+    },
+    {
+     "t": 503.6,
+     "m": "ch07_prep_gate_servant",
+     "s": "hired",
+     "kind": "line",
+     "text": "My father says a suta drives where he is",
+     "who": "p_bhanu",
+     "secs": 4.199999999999999,
+     "conv": "c_hired",
+     "k": "cutscene"
+    },
+    {
+     "t": 507.8,
+     "m": "ch07_prep_gate_servant",
+     "s": "hired",
+     "kind": "line",
+     "text": "paid and does not ask the road why.",
+     "who": "p_bhanu",
+     "secs": 3.9,
+     "conv": "c_hired",
+     "k": "cutscene"
+    },
+    {
+     "t": 511.7,
+     "m": "ch07_prep_gate_servant",
+     "s": "hired",
+     "kind": "line",
+     "text": "Four nishka, and the rest after.",
+     "who": "p_bhanu",
+     "secs": 3.3,
+     "conv": "c_hired",
+     "k": "cutscene"
+    },
+    {
+     "t": 515,
+     "m": "ch07_prep_gate_servant",
+     "s": "lead_horses",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 515,
+     "m": "ch07_prep_gate_servant",
+     "s": "lead_horses",
+     "kind": "objective",
+     "text": "Lead the string of six horses up the valley road to the royal stable yard. Do not let them bolt at the carts."
+    },
+    {
+     "t": 518.2,
+     "m": "ch07_prep_gate_servant",
+     "s": "lead_horses",
+     "kind": "toast",
+     "text": "Near: Royal stable yard of Girivraja"
+    },
+    {
+     "t": 537.9,
+     "m": "ch07_prep_gate_servant",
+     "s": "lead_horses",
+     "kind": "toast",
+     "text": "News from Krita of the dice"
+    },
+    {
+     "t": 598.8,
+     "m": "ch07_prep_gate_servant",
+     "s": "the_pit",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 598.8,
+     "m": "ch07_prep_gate_servant",
+     "s": "the_pit",
+     "kind": "objective",
+     "text": "The stable-yard servant is at the wrestling pit. Find him."
+    },
+    {
+     "t": 658.8,
+     "m": "ch07_prep_gate_servant",
+     "s": "the_pit",
+     "kind": "toast",
+     "text": "Talk: Gate servant"
+    },
+    {
+     "t": 658.8,
+     "m": "ch07_prep_gate_servant",
+     "s": "the_pit",
+     "kind": "line",
+     "text": "The new horses? Good beasts. Anga, by the cut of your cloth. Anga!",
+     "who": "npc_x_gate_servant",
+     "secs": 5.4,
+     "conv": "c_servant",
+     "k": "choice"
+    },
+    {
+     "t": 658.8,
+     "m": "ch07_prep_gate_servant",
+     "s": "the_pit",
+     "kind": "objective",
+     "text": "Win the servant over."
+    },
+    {
+     "t": 664.3,
+     "m": "ch07_prep_gate_servant",
+     "s": "the_pit",
+     "kind": "line",
+     "text": "Your Karna once stood in this very pit against our king.",
+     "who": "npc_x_gate_servant",
+     "secs": 4.8,
+     "conv": "c_servant",
+     "k": "choice"
+    },
+    {
+     "t": 669.1,
+     "m": "ch07_prep_gate_servant",
+     "s": "the_pit",
+     "kind": "line",
+     "text": "And your king gave him a town for it.",
+     "who": "p_bhanu",
+     "secs": 4.199999999999999,
+     "conv": "c_servant",
+     "k": "choice"
+    },
+    {
+     "t": 673.3,
+     "m": "ch07_prep_gate_servant",
+     "s": "the_pit",
+     "kind": "line",
+     "text": "I grew up in his father's house.",
+     "who": "p_bhanu",
+     "secs": 3.6,
+     "conv": "c_servant",
+     "k": "choice"
+    },
+    {
+     "t": 676.8,
+     "m": "ch07_prep_gate_servant",
+     "s": "the_pit",
+     "kind": "line",
+     "text": "Then you will have a strong back too.",
+     "who": "npc_x_gate_servant",
+     "secs": 3.9,
+     "conv": "c_servant",
+     "k": "choice"
+    },
+    {
+     "t": 680.7,
+     "m": "ch07_prep_gate_servant",
+     "s": "the_pit",
+     "kind": "line",
+     "text": "Every man of Anga talks big.",
+     "who": "npc_x_gate_servant",
+     "secs": 3.3,
+     "conv": "c_servant",
+     "k": "choice"
+    },
+    {
+     "t": 684,
+     "m": "ch07_prep_gate_servant",
+     "s": "the_pit",
+     "kind": "line",
+     "text": "Show me, or pay me; I do not care which.",
+     "who": "npc_x_gate_servant",
+     "secs": 4.5,
+     "conv": "c_servant",
+     "k": "choice"
+    },
+    {
+     "t": 688.5,
+     "m": "ch07_prep_gate_servant",
+     "s": "the_pit",
+     "kind": "choice",
+     "text": "Put me in the ring with your young malla. If I stay three falls, you buy the sura. || Two nishka now, and you get first ride on the grey mare."
+    },
+    {
+     "t": 688.6,
+     "m": "ch07_prep_gate_servant",
+     "s": "bout",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 688.6,
+     "m": "ch07_prep_gate_servant",
+     "s": "bout",
+     "kind": "line",
+     "text": "Oil him up, boys! The suta wants to taste Magadha sand!",
+     "who": "npc_x_gate_servant",
+     "secs": 4.8,
+     "conv": "c_bout",
+     "k": "scripted"
+    },
+    {
+     "t": 688.6,
+     "m": "ch07_prep_gate_servant",
+     "s": "bout",
+     "kind": "objective",
+     "text": "Wrestle the pit's young malla. Stay in the ring for three falls."
+    },
+    {
+     "t": 693.5,
+     "m": "ch07_prep_gate_servant",
+     "s": "bout",
+     "kind": "line",
+     "text": "Hands on the shoulders, charioteer. Do not cry when you land.",
+     "who": "npc_s_malla",
+     "secs": 4.8,
+     "conv": "c_bout",
+     "k": "scripted"
+    },
+    {
+     "t": 710.1,
+     "m": "ch07_prep_gate_servant",
+     "s": "the_watch",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 710.1,
+     "m": "ch07_prep_gate_servant",
+     "s": "the_watch",
+     "kind": "line",
+     "text": "Why do you ask about the prison? No, do not tell me.",
+     "who": "npc_x_gate_servant",
+     "secs": 5.1,
+     "conv": "c_watch",
+     "k": "cutscene"
+    },
+    {
+     "t": 710.1,
+     "m": "ch07_prep_gate_servant",
+     "s": "the_watch",
+     "kind": "objective",
+     "text": "Listen to the prison watch. Remember every word."
+    },
+    {
+     "t": 715.3,
+     "m": "ch07_prep_gate_servant",
+     "s": "the_watch",
+     "kind": "line",
+     "text": "A man who asks about the prison has a friend inside,",
+     "who": "npc_x_gate_servant",
+     "secs": 4.8,
+     "conv": "c_watch",
+     "k": "cutscene"
+    },
+    {
+     "t": 720.1,
+     "m": "ch07_prep_gate_servant",
+     "s": "the_watch",
+     "kind": "line",
+     "text": "and I have carried their water too.",
+     "who": "npc_x_gate_servant",
+     "secs": 3.6,
+     "conv": "c_watch",
+     "k": "cutscene"
+    },
+    {
+     "t": 723.6,
+     "m": "ch07_prep_gate_servant",
+     "s": "the_watch",
+     "kind": "line",
+     "text": "Three jailers on the first watch. The keys go with the old one,",
+     "who": "npc_x_gate_servant",
+     "secs": 5.4,
+     "conv": "c_watch",
+     "k": "cutscene"
+    },
+    {
+     "t": 729.1,
+     "m": "ch07_prep_gate_servant",
+     "s": "the_watch",
+     "kind": "line",
+     "text": "and the old one sleeps after the drums.",
+     "who": "npc_x_gate_servant",
+     "secs": 3.9,
+     "conv": "c_watch",
+     "k": "cutscene"
+    },
+    {
+     "t": 732.9,
+     "m": "ch07_prep_gate_servant",
+     "s": "the_watch",
+     "kind": "line",
+     "text": "Three jailers, first watch, keys with the old one,",
+     "who": "p_bhanu",
+     "secs": 4.199999999999999,
+     "conv": "c_watch",
+     "k": "cutscene"
+    },
+    {
+     "t": 737.1,
+     "m": "ch07_prep_gate_servant",
+     "s": "the_watch",
+     "kind": "line",
+     "text": "who sleeps after the drums.",
+     "who": "p_bhanu",
+     "secs": 3,
+     "conv": "c_watch",
+     "k": "cutscene"
+    },
+    {
+     "t": 740.1,
+     "m": "ch07_prep_gate_servant",
+     "s": "the_watch",
+     "kind": "line",
+     "text": "And the stable yard door is never barred when I am on it.",
+     "who": "npc_x_gate_servant",
+     "secs": 5.4,
+     "conv": "c_watch",
+     "k": "cutscene"
+    },
+    {
+     "t": 745.5,
+     "m": "ch07_prep_gate_servant",
+     "s": "the_watch",
+     "kind": "line",
+     "text": "Now go back to your horses, Anga man. I said nothing.",
+     "who": "npc_x_gate_servant",
+     "secs": 4.8,
+     "conv": "c_watch",
+     "k": "cutscene"
+    },
+    {
+     "t": 750.3,
+     "m": "ch07_prep_gate_servant",
+     "s": "back_to_shona",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 750.3,
+     "m": "ch07_prep_gate_servant",
+     "s": "back_to_shona",
+     "kind": "objective",
+     "text": "Ride back to Shona at the valley village."
+    },
+    {
+     "t": 753.5,
+     "m": "ch07_prep_gate_servant",
+     "s": "back_to_shona",
+     "kind": "toast",
+     "text": "Near: Valley village"
+    },
+    {
+     "t": 793.6,
+     "m": "ch07_prep_gate_servant",
+     "s": "back_to_shona",
+     "kind": "objective",
+     "text": "Tell Shona the prison watch word for word."
+    },
+    {
+     "t": 795.2,
+     "m": "ch07_prep_gate_servant",
+     "s": "back_to_shona",
+     "kind": "line",
+     "text": "Word for word. Here: four nishka, and two more.",
+     "who": "npc_o_shona",
+     "secs": 4.199999999999999,
+     "conv": "c_paid",
+     "k": "scripted"
+    },
+    {
+     "t": 795.2,
+     "m": null,
+     "s": null,
+     "kind": "ended",
+     "text": "ch07_prep_gate_servant passed"
+    },
+    {
+     "t": 795.2,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Respect +1: Magadha"
+    },
+    {
+     "t": 795.3,
+     "m": null,
+     "s": null,
+     "kind": "next",
+     "text": "Next: The Captive Kings: White Cloth and Garlands"
+    },
+    {
+     "t": 795.4,
+     "m": null,
+     "s": null,
+     "kind": "toast",
+     "text": "News from Master of the arena"
+    },
+    {
+     "t": 796.1,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Level 3"
+    }
+   ]
+  },
+  {
+   "id": "ch07_the_freed_kings",
+   "status": "passed",
+   "why": "watching c_hall",
+   "wall_s": 17,
+   "game_s": 597,
+   "from_last_end_m": 560,
+   "total": {
+    "move": 234,
+    "still": 151,
+    "cutscene": 156,
+    "move+talk": 11,
+    "still+talk": 32,
+    "answer": 0,
+    "fight": 8
+   },
+   "metres": 1280,
+   "skippedKm": 0,
+   "spans": {
+    "the_charge": {
+     "metres": 1,
+     "by": {
+      "move": 0.2,
+      "still": 45.7,
+      "cutscene": 58.2
+     }
+    },
+    "valley_road": {
+     "metres": 291,
+     "by": {
+      "still": 1.6,
+      "move": 48
+     }
+    },
+    "the_ferry": {
+     "metres": 294,
+     "by": {
+      "move": 60.9,
+      "still": 3.6,
+      "move+talk": 0.1,
+      "still+talk": 16.1
+     }
+    },
+    "fever_night": {
+     "metres": 296,
+     "by": {
+      "still": 3.4,
+      "move": 49.5
+     }
+    },
+    "the_ring": {
+     "metres": 37,
+     "by": {
+      "cutscene": 48.3,
+      "still": 29,
+      "move": 25.4,
+      "still+talk": 13.2,
+      "answer": 0.1
+     }
+    },
+    "loyalists": {
+     "metres": 27,
+     "by": {
+      "still+talk": 0.1,
+      "move+talk": 1.2,
+      "fight": 8.3
+     }
+    },
+    "to_indraprastha": {
+     "metres": 334,
+     "by": {
+      "fight": 0.2,
+      "still+talk": 3.1,
+      "move+talk": 9.9,
+      "move": 49.8,
+      "still": 0.2
+     }
+    },
+    "the_hall": {
+     "metres": 0,
+     "by": {
+      "move": 0.1,
+      "still": 67.4,
+      "cutscene": 49.5
+     }
+    }
+   },
+   "quiet": [
+    {
+     "t": 903,
+     "m": "ch07_the_freed_kings",
+     "s": "valley_road",
+     "secs": 114,
+     "metres": 584,
+     "pic": true
+    },
+    {
+     "t": 1033,
+     "m": "ch07_the_freed_kings",
+     "s": "fever_night",
+     "secs": 53,
+     "metres": 296,
+     "pic": true
+    },
+    {
+     "t": 1134,
+     "m": "ch07_the_freed_kings",
+     "s": "the_ring",
+     "secs": 54,
+     "metres": 37,
+     "pic": true
+    },
+    {
+     "t": 1225,
+     "m": "ch07_the_freed_kings",
+     "s": "to_indraprastha",
+     "secs": 117,
+     "metres": 277,
+     "pic": true
+    }
+   ],
+   "jumps": [
+    {
+     "t": 797,
+     "m": null,
+     "s": null,
+     "metres": 560
+    },
+    {
+     "t": 906,
+     "m": "ch07_the_freed_kings",
+     "s": "valley_road",
+     "metres": 2253
+    },
+    {
+     "t": 956,
+     "m": "ch07_the_freed_kings",
+     "s": "the_ferry",
+     "metres": 10247
+    },
+    {
+     "t": 1036,
+     "m": "ch07_the_freed_kings",
+     "s": "fever_night",
+     "metres": 5214
+    },
+    {
+     "t": 1225,
+     "m": "ch07_the_freed_kings",
+     "s": "to_indraprastha",
+     "metres": 3739
+    }
+   ],
+   "fails": [],
+   "choices": [
+    "c_ring: take"
+   ],
+   "log": [
+    {
+     "t": 796.5,
+     "m": null,
+     "s": null,
+     "kind": "teaser",
+     "text": "New mission · Chapter 7 | The Freed Kings | Hear the healer. | Go to M · Hot springs"
+    },
+    {
+     "t": 798.6,
+     "m": null,
+     "s": null,
+     "kind": "toast",
+     "text": "Time passes"
+    },
+    {
+     "t": 798.6,
+     "m": "ch07_the_freed_kings",
+     "s": null,
+     "kind": "card",
+     "text": "The Freed Kings | One of the freed kings is too weak for the road home, but he wants to give his word to Yudhishthira in person. Bhanu drives him west from Girivraja: gently down the valley, across the Ganga on a ferry with a frightened horse, through a night of fever at a road station, and on to the Hall of Maya."
+    },
+    {
+     "t": 798.6,
+     "m": "ch07_the_freed_kings",
+     "s": "the_charge",
+     "kind": "objective",
+     "text": "Hear the healer."
+    },
+    {
+     "t": 844.5,
+     "m": "ch07_the_freed_kings",
+     "s": "the_charge",
+     "kind": "line",
+     "text": "His heart is good and his legs are not.",
+     "who": "npc_o_w_physician",
+     "secs": 4.199999999999999,
+     "conv": "c_charge",
+     "k": "cutscene"
+    },
+    {
+     "t": 848.7,
+     "m": "ch07_the_freed_kings",
+     "s": "the_charge",
+     "kind": "line",
+     "text": "Three years in the dark, suta. No galloping.",
+     "who": "npc_o_w_physician",
+     "secs": 3.9,
+     "conv": "c_charge",
+     "k": "cutscene"
+    },
+    {
+     "t": 852.6,
+     "m": "ch07_the_freed_kings",
+     "s": "the_charge",
+     "kind": "line",
+     "text": "Feed him at every halt, a little, often.",
+     "who": "npc_o_w_physician",
+     "secs": 3.9,
+     "conv": "c_charge",
+     "k": "cutscene"
+    },
+    {
+     "t": 856.5,
+     "m": "ch07_the_freed_kings",
+     "s": "the_charge",
+     "kind": "line",
+     "text": "The healer speaks of me as if I were a calf.",
+     "who": "npc_x_captive_king",
+     "secs": 4.8,
+     "conv": "c_charge",
+     "k": "cutscene"
+    },
+    {
+     "t": 861.3,
+     "m": "ch07_the_freed_kings",
+     "s": "the_charge",
+     "kind": "line",
+     "text": "I was a king once.",
+     "who": "npc_x_captive_king",
+     "secs": 3,
+     "conv": "c_charge",
+     "k": "cutscene"
+    },
+    {
+     "t": 864.3,
+     "m": "ch07_the_freed_kings",
+     "s": "the_charge",
+     "kind": "line",
+     "text": "I may be one again, if I live to see my fields.",
+     "who": "npc_x_captive_king",
+     "secs": 5.1,
+     "conv": "c_charge",
+     "k": "cutscene"
+    },
+    {
+     "t": 869.4,
+     "m": "ch07_the_freed_kings",
+     "s": "the_charge",
+     "kind": "line",
+     "text": "The others have gone home, some on foot, leaning on each other.",
+     "who": "npc_o_shona",
+     "secs": 5.1,
+     "conv": "c_charge",
+     "k": "cutscene"
+    },
+    {
+     "t": 874.5,
+     "m": "ch07_the_freed_kings",
+     "s": "the_charge",
+     "kind": "line",
+     "text": "This one asked to go west first.",
+     "who": "npc_o_shona",
+     "secs": 3.6,
+     "conv": "c_charge",
+     "k": "cutscene"
+    },
+    {
+     "t": 878.1,
+     "m": "ch07_the_freed_kings",
+     "s": "the_charge",
+     "kind": "line",
+     "text": "The dark-skinned one asked us to stand with the king of Indraprastha.",
+     "who": "npc_x_captive_king",
+     "secs": 5.1,
+     "conv": "c_charge",
+     "k": "cutscene"
+    },
+    {
+     "t": 883.2,
+     "m": "ch07_the_freed_kings",
+     "s": "the_charge",
+     "kind": "line",
+     "text": "I will tell that king myself, with my own mouth.",
+     "who": "npc_x_captive_king",
+     "secs": 4.5,
+     "conv": "c_charge",
+     "k": "cutscene"
+    },
+    {
+     "t": 887.7,
+     "m": "ch07_the_freed_kings",
+     "s": "the_charge",
+     "kind": "line",
+     "text": "A promise sent by a runner is half a promise.",
+     "who": "npc_x_captive_king",
+     "secs": 4.5,
+     "conv": "c_charge",
+     "k": "cutscene"
+    },
+    {
+     "t": 892.2,
+     "m": "ch07_the_freed_kings",
+     "s": "the_charge",
+     "kind": "line",
+     "text": "I serve Karna's house, lord. I am taking you to his rival's door.",
+     "who": "p_bhanu",
+     "secs": 5.4,
+     "conv": "c_charge",
+     "k": "cutscene"
+    },
+    {
+     "t": 897.6,
+     "m": "ch07_the_freed_kings",
+     "s": "the_charge",
+     "kind": "line",
+     "text": "Then you will be a very careful driver. Good. Walk on, suta.",
+     "who": "npc_x_captive_king",
+     "secs": 5.1,
+     "conv": "c_charge",
+     "k": "cutscene"
+    },
+    {
+     "t": 902.7,
+     "m": "ch07_the_freed_kings",
+     "s": "valley_road",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 902.7,
+     "m": "ch07_the_freed_kings",
+     "s": "valley_road",
+     "kind": "hint",
+     "text": "Drive gently. Too many jolts and the old king faints."
+    },
+    {
+     "t": 902.7,
+     "m": "ch07_the_freed_kings",
+     "s": "valley_road",
+     "kind": "objective",
+     "text": "Drive the old king down the valley."
+    },
+    {
+     "t": 905.9,
+     "m": "ch07_the_freed_kings",
+     "s": "valley_road",
+     "kind": "toast",
+     "text": "Near: Arrival from the east road"
+    },
+    {
+     "t": 932.2,
+     "m": "ch07_the_freed_kings",
+     "s": "valley_road",
+     "kind": "toast",
+     "text": "A jolt!"
+    },
+    {
+     "t": 952.3,
+     "m": "ch07_the_freed_kings",
+     "s": "the_ferry",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 952.3,
+     "m": "ch07_the_freed_kings",
+     "s": "the_ferry",
+     "kind": "objective",
+     "text": "Drive on to the Ganga ferry of Kampilya."
+    },
+    {
+     "t": 954.7,
+     "m": "ch07_the_freed_kings",
+     "s": "the_ferry",
+     "kind": "toast",
+     "text": "Quieter!"
+    },
+    {
+     "t": 954.8,
+     "m": "ch07_the_freed_kings",
+     "s": "the_ferry",
+     "kind": "toast",
+     "text": "Stay at your post!"
+    },
+    {
+     "t": 955,
+     "m": "ch07_the_freed_kings",
+     "s": "the_ferry",
+     "kind": "toast",
+     "text": "The noise scared them!"
+    },
+    {
+     "t": 955.5,
+     "m": "ch07_the_freed_kings",
+     "s": "the_ferry",
+     "kind": "toast",
+     "text": "Near: Ganga ferry of Kampilya"
+    },
+    {
+     "t": 956.5,
+     "m": "ch07_the_freed_kings",
+     "s": "the_ferry",
+     "kind": "toast",
+     "text": "Found: Kampilya"
+    },
+    {
+     "t": 956.7,
+     "m": "ch07_the_freed_kings",
+     "s": "the_ferry",
+     "kind": "toast",
+     "text": "The noise scared them!"
+    },
+    {
+     "t": 957.8,
+     "m": "ch07_the_freed_kings",
+     "s": "the_ferry",
+     "kind": "toast",
+     "text": "Quieter!"
+    },
+    {
+     "t": 959.8,
+     "m": "ch07_the_freed_kings",
+     "s": "the_ferry",
+     "kind": "toast",
+     "text": "Quieter!"
+    },
+    {
+     "t": 960.7,
+     "m": "ch07_the_freed_kings",
+     "s": "the_ferry",
+     "kind": "toast",
+     "text": "The noise scared them!"
+    },
+    {
+     "t": 961.8,
+     "m": "ch07_the_freed_kings",
+     "s": "the_ferry",
+     "kind": "toast",
+     "text": "Quieter!"
+    },
+    {
+     "t": 963.8,
+     "m": "ch07_the_freed_kings",
+     "s": "the_ferry",
+     "kind": "toast",
+     "text": "Quieter!"
+    },
+    {
+     "t": 964.7,
+     "m": "ch07_the_freed_kings",
+     "s": "the_ferry",
+     "kind": "toast",
+     "text": "The noise scared them!"
+    },
+    {
+     "t": 965.8,
+     "m": "ch07_the_freed_kings",
+     "s": "the_ferry",
+     "kind": "toast",
+     "text": "Quieter!"
+    },
+    {
+     "t": 967.8,
+     "m": "ch07_the_freed_kings",
+     "s": "the_ferry",
+     "kind": "toast",
+     "text": "Quieter!"
+    },
+    {
+     "t": 968.7,
+     "m": "ch07_the_freed_kings",
+     "s": "the_ferry",
+     "kind": "toast",
+     "text": "The noise scared them!"
+    },
+    {
+     "t": 969.8,
+     "m": "ch07_the_freed_kings",
+     "s": "the_ferry",
+     "kind": "toast",
+     "text": "Quieter!"
+    },
+    {
+     "t": 971.8,
+     "m": "ch07_the_freed_kings",
+     "s": "the_ferry",
+     "kind": "toast",
+     "text": "Quieter!"
+    },
+    {
+     "t": 972.7,
+     "m": "ch07_the_freed_kings",
+     "s": "the_ferry",
+     "kind": "toast",
+     "text": "The noise scared them!"
+    },
+    {
+     "t": 973.8,
+     "m": "ch07_the_freed_kings",
+     "s": "the_ferry",
+     "kind": "toast",
+     "text": "Quieter!"
+    },
+    {
+     "t": 975.8,
+     "m": "ch07_the_freed_kings",
+     "s": "the_ferry",
+     "kind": "toast",
+     "text": "Quieter!"
+    },
+    {
+     "t": 976.7,
+     "m": "ch07_the_freed_kings",
+     "s": "the_ferry",
+     "kind": "toast",
+     "text": "The noise scared them!"
+    },
+    {
+     "t": 977.8,
+     "m": "ch07_the_freed_kings",
+     "s": "the_ferry",
+     "kind": "toast",
+     "text": "Quieter!"
+    },
+    {
+     "t": 979.8,
+     "m": "ch07_the_freed_kings",
+     "s": "the_ferry",
+     "kind": "toast",
+     "text": "Quieter!"
+    },
+    {
+     "t": 980.7,
+     "m": "ch07_the_freed_kings",
+     "s": "the_ferry",
+     "kind": "toast",
+     "text": "The noise scared them!"
+    },
+    {
+     "t": 981.8,
+     "m": "ch07_the_freed_kings",
+     "s": "the_ferry",
+     "kind": "toast",
+     "text": "Quieter!"
+    },
+    {
+     "t": 982.9,
+     "m": "ch07_the_freed_kings",
+     "s": "the_ferry",
+     "kind": "toast",
+     "text": "Too deep to go on"
+    },
+    {
+     "t": 997.9,
+     "m": "ch07_the_freed_kings",
+     "s": "the_ferry",
+     "kind": "toast",
+     "text": "Quieter!"
+    },
+    {
+     "t": 998.8,
+     "m": "ch07_the_freed_kings",
+     "s": "the_ferry",
+     "kind": "toast",
+     "text": "The noise scared them!"
+    },
+    {
+     "t": 1006.3,
+     "m": "ch07_the_freed_kings",
+     "s": "the_ferry",
+     "kind": "toast",
+     "text": "Quieter!"
+    },
+    {
+     "t": 1007.2,
+     "m": "ch07_the_freed_kings",
+     "s": "the_ferry",
+     "kind": "toast",
+     "text": "The noise scared them!"
+    },
+    {
+     "t": 1016.8,
+     "m": "ch07_the_freed_kings",
+     "s": "the_ferry",
+     "kind": "line",
+     "text": "A chariot and two horses? The river is high.",
+     "who": "npc_s_navika",
+     "secs": 4.199999999999999,
+     "conv": "c_ferry",
+     "k": "scripted"
+    },
+    {
+     "t": 1016.8,
+     "m": "ch07_the_freed_kings",
+     "s": "the_ferry",
+     "kind": "objective",
+     "text": "The horse panics on the ferry. Calm it."
+    },
+    {
+     "t": 1021,
+     "m": "ch07_the_freed_kings",
+     "s": "the_ferry",
+     "kind": "line",
+     "text": "Hold their heads, or you will be swimming for them.",
+     "who": "npc_s_navika",
+     "secs": 4.5,
+     "conv": "c_ferry",
+     "k": "scripted"
+    },
+    {
+     "t": 1025.5,
+     "m": "ch07_the_freed_kings",
+     "s": "the_ferry",
+     "kind": "line",
+     "text": "Easy, easy, brother. The water cannot reach you.",
+     "who": "p_bhanu",
+     "secs": 3.9,
+     "conv": "c_ferry",
+     "k": "scripted"
+    },
+    {
+     "t": 1029.4,
+     "m": "ch07_the_freed_kings",
+     "s": "the_ferry",
+     "kind": "line",
+     "text": "Look at me, not at the river.",
+     "who": "p_bhanu",
+     "secs": 3.6,
+     "conv": "c_ferry",
+     "k": "scripted"
+    },
+    {
+     "t": 1033,
+     "m": "ch07_the_freed_kings",
+     "s": "fever_night",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 1033,
+     "m": "ch07_the_freed_kings",
+     "s": "fever_night",
+     "kind": "objective",
+     "text": "The king is burning with fever. Stop at the road station."
+    },
+    {
+     "t": 1036.2,
+     "m": "ch07_the_freed_kings",
+     "s": "fever_night",
+     "kind": "toast",
+     "text": "Near: Road station"
+    },
+    {
+     "t": 1036.5,
+     "m": "ch07_the_freed_kings",
+     "s": "fever_night",
+     "kind": "toast",
+     "text": "Found: Road station"
+    },
+    {
+     "t": 1078.3,
+     "m": "ch07_the_freed_kings",
+     "s": "fever_night",
+     "kind": "objective",
+     "text": "Fetch neem and cool water (3)."
+    },
+    {
+     "t": 1084.9,
+     "m": "ch07_the_freed_kings",
+     "s": "fever_night",
+     "kind": "toast",
+     "text": "1 / 3"
+    },
+    {
+     "t": 1085.3,
+     "m": "ch07_the_freed_kings",
+     "s": "fever_night",
+     "kind": "toast",
+     "text": "2 / 3"
+    },
+    {
+     "t": 1085.8,
+     "m": "ch07_the_freed_kings",
+     "s": "fever_night",
+     "kind": "toast",
+     "text": "0 / 0"
+    },
+    {
+     "t": 1085.9,
+     "m": "ch07_the_freed_kings",
+     "s": "fever_night",
+     "kind": "toast",
+     "text": "Talk: Captive king"
+    },
+    {
+     "t": 1085.9,
+     "m": "ch07_the_freed_kings",
+     "s": "fever_night",
+     "kind": "line",
+     "text": "Neem. Bitter. In the prison they gave us sweet things, did you know?",
+     "who": "npc_x_captive_king",
+     "secs": 5.4,
+     "conv": "c_fire",
+     "k": "cutscene"
+    },
+    {
+     "t": 1085.9,
+     "m": "ch07_the_freed_kings",
+     "s": "the_ring",
+     "kind": "objective",
+     "text": "The king offers you his ring."
+    },
+    {
+     "t": 1091.4,
+     "m": "ch07_the_freed_kings",
+     "s": "the_ring",
+     "kind": "line",
+     "text": "A man fattened for the fire is fed well.",
+     "who": "npc_x_captive_king",
+     "secs": 4.199999999999999,
+     "conv": "c_fire",
+     "k": "cutscene"
+    },
+    {
+     "t": 1095.6,
+     "m": "ch07_the_freed_kings",
+     "s": "the_ring",
+     "kind": "line",
+     "text": "Drink, lord. The healer said bitter is better.",
+     "who": "p_bhanu",
+     "secs": 3.9,
+     "conv": "c_fire",
+     "k": "cutscene"
+    },
+    {
+     "t": 1099.4,
+     "m": "ch07_the_freed_kings",
+     "s": "the_ring",
+     "kind": "line",
+     "text": "Tell me of your Karna.",
+     "who": "npc_x_captive_king",
+     "secs": 3,
+     "conv": "c_fire",
+     "k": "cutscene"
+    },
+    {
+     "t": 1102.4,
+     "m": "ch07_the_freed_kings",
+     "s": "the_ring",
+     "kind": "line",
+     "text": "Is it true he was a charioteer's son, and now rules Anga?",
+     "who": "npc_x_captive_king",
+     "secs": 5.1,
+     "conv": "c_fire",
+     "k": "cutscene"
+    },
+    {
+     "t": 1107.5,
+     "m": "ch07_the_freed_kings",
+     "s": "the_ring",
+     "kind": "line",
+     "text": "His father Adhiratha taught me to hold reins.",
+     "who": "p_bhanu",
+     "secs": 3.9,
+     "conv": "c_fire",
+     "k": "cutscene"
+    },
+    {
+     "t": 1111.4,
+     "m": "ch07_the_freed_kings",
+     "s": "the_ring",
+     "kind": "line",
+     "text": "Karna shoots like the sun itself. They laughed at him in the arena,",
+     "who": "p_bhanu",
+     "secs": 5.4,
+     "conv": "c_fire",
+     "k": "cutscene"
+    },
+    {
+     "t": 1116.8,
+     "m": "ch07_the_freed_kings",
+     "s": "the_ring",
+     "kind": "line",
+     "text": "and a prince made him a king the same day.",
+     "who": "p_bhanu",
+     "secs": 4.5,
+     "conv": "c_fire",
+     "k": "cutscene"
+    },
+    {
+     "t": 1121.3,
+     "m": "ch07_the_freed_kings",
+     "s": "the_ring",
+     "kind": "line",
+     "text": "A gift like that is also a rope.",
+     "who": "npc_x_captive_king",
+     "secs": 3.9,
+     "conv": "c_fire",
+     "k": "cutscene"
+    },
+    {
+     "t": 1125.2,
+     "m": "ch07_the_freed_kings",
+     "s": "the_ring",
+     "kind": "line",
+     "text": "Be careful whose rope your master wears, suta.",
+     "who": "npc_x_captive_king",
+     "secs": 3.9,
+     "conv": "c_fire",
+     "k": "cutscene"
+    },
+    {
+     "t": 1129.1,
+     "m": "ch07_the_freed_kings",
+     "s": "the_ring",
+     "kind": "line",
+     "text": "He wears it gladly, lord. Sleep now. The fever is going down.",
+     "who": "p_bhanu",
+     "secs": 5.1,
+     "conv": "c_fire",
+     "k": "cutscene"
+    },
+    {
+     "t": 1188.6,
+     "m": "ch07_the_freed_kings",
+     "s": "the_ring",
+     "kind": "line",
+     "text": "The jailers took everything but this; it was too tight to pull off. Take it.",
+     "who": "npc_x_captive_king",
+     "secs": 6,
+     "conv": "c_ring",
+     "k": "choice"
+    },
+    {
+     "t": 1188.6,
+     "m": "ch07_the_freed_kings",
+     "s": "the_ring",
+     "kind": "toast",
+     "text": "Talk: Captive king"
+    },
+    {
+     "t": 1194.6,
+     "m": "ch07_the_freed_kings",
+     "s": "the_ring",
+     "kind": "line",
+     "text": "A man who drives as you do",
+     "who": "npc_x_captive_king",
+     "secs": 3.6,
+     "conv": "c_ring",
+     "k": "choice"
+    },
+    {
+     "t": 1198.2,
+     "m": "ch07_the_freed_kings",
+     "s": "the_ring",
+     "kind": "line",
+     "text": "should own a horse of his own.",
+     "who": "npc_x_captive_king",
+     "secs": 3.6,
+     "conv": "c_ring",
+     "k": "choice"
+    },
+    {
+     "t": 1201.8,
+     "m": "ch07_the_freed_kings",
+     "s": "the_ring",
+     "kind": "choice",
+     "text": "I will take it, lord, and I will buy a horse and name it after you. || Keep it, lord. You will need gold when you get home more than I need a horse."
+    },
+    {
+     "t": 1201.9,
+     "m": "ch07_the_freed_kings",
+     "s": "loyalists",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 1201.9,
+     "m": "ch07_the_freed_kings",
+     "s": "loyalists",
+     "kind": "line",
+     "text": "Jarasandha is dead. His prisoner is not free.",
+     "who": "npc_x_magadha_loyalist_tall",
+     "secs": 3.9,
+     "conv": "c_loyalists",
+     "k": "scripted"
+    },
+    {
+     "t": 1201.9,
+     "m": "ch07_the_freed_kings",
+     "s": "loyalists",
+     "kind": "objective",
+     "text": "Stop Jarasandha's men (2)."
+    },
+    {
+     "t": 1204.5,
+     "m": "ch07_the_freed_kings",
+     "s": "loyalists",
+     "kind": "toast",
+     "text": "Dagger"
+    },
+    {
+     "t": 1205,
+     "m": "ch07_the_freed_kings",
+     "s": "loyalists",
+     "kind": "hint",
+     "text": "Gold sign: he strikes. Block as it fills."
+    },
+    {
+     "t": 1205.8,
+     "m": "ch07_the_freed_kings",
+     "s": "loyalists",
+     "kind": "line",
+     "text": "Driver! They want me back in the pit!",
+     "who": "npc_x_captive_king",
+     "secs": 3.9,
+     "conv": "c_loyalists",
+     "k": "scripted"
+    },
+    {
+     "t": 1211.5,
+     "m": "ch07_the_freed_kings",
+     "s": "to_indraprastha",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 1211.5,
+     "m": "ch07_the_freed_kings",
+     "s": "to_indraprastha",
+     "kind": "line",
+     "text": "Look, barley in the fields. I had forgotten that green.",
+     "who": "npc_x_captive_king",
+     "secs": 4.5,
+     "conv": "c_morning",
+     "k": "scripted"
+    },
+    {
+     "t": 1211.5,
+     "m": "ch07_the_freed_kings",
+     "s": "to_indraprastha",
+     "kind": "objective",
+     "text": "Drive the king to the Hall of Maya."
+    },
+    {
+     "t": 1216,
+     "m": "ch07_the_freed_kings",
+     "s": "to_indraprastha",
+     "kind": "line",
+     "text": "By noon you will see the walls of Indraprastha,",
+     "who": "p_bhanu",
+     "secs": 4.199999999999999,
+     "conv": "c_morning",
+     "k": "scripted"
+    },
+    {
+     "t": 1220.2,
+     "m": "ch07_the_freed_kings",
+     "s": "to_indraprastha",
+     "kind": "line",
+     "text": "lord, and the hall in the middle like a lamp.",
+     "who": "p_bhanu",
+     "secs": 4.5,
+     "conv": "c_morning",
+     "k": "scripted"
+    },
+    {
+     "t": 1225,
+     "m": "ch07_the_freed_kings",
+     "s": "to_indraprastha",
+     "kind": "toast",
+     "text": "Near: Hall of Maya"
+    },
+    {
+     "t": 1226.2,
+     "m": "ch07_the_freed_kings",
+     "s": "to_indraprastha",
+     "kind": "toast",
+     "text": "Found: Indraprastha"
+    },
+    {
+     "t": 1274.7,
+     "m": "ch07_the_freed_kings",
+     "s": "the_hall",
+     "kind": "objective",
+     "text": "Before the king of Indraprastha."
+    },
+    {
+     "t": 1342.2,
+     "m": "ch07_the_freed_kings",
+     "s": "the_hall",
+     "kind": "line",
+     "text": "King of the Kurus of Indraprastha. I was in the prison of Magadha.",
+     "who": "npc_x_captive_king",
+     "secs": 5.4,
+     "conv": "c_hall",
+     "k": "cutscene"
+    },
+    {
+     "t": 1347.7,
+     "m": "ch07_the_freed_kings",
+     "s": "the_hall",
+     "kind": "line",
+     "text": "I am free because of your brothers and the son of Vasudeva.",
+     "who": "npc_x_captive_king",
+     "secs": 5.1,
+     "conv": "c_hall",
+     "k": "cutscene"
+    },
+    {
+     "t": 1352.8,
+     "m": "ch07_the_freed_kings",
+     "s": "the_hall",
+     "kind": "line",
+     "text": "When you perform the rajasuya, I will be there.",
+     "who": "npc_x_captive_king",
+     "secs": 4.199999999999999,
+     "conv": "c_hall",
+     "k": "cutscene"
+    },
+    {
+     "t": 1357,
+     "m": "ch07_the_freed_kings",
+     "s": "the_hall",
+     "kind": "line",
+     "text": "You honour this house, lord. Rest here as long as you need.",
+     "who": "npc_yudhishthira",
+     "secs": 5.1,
+     "conv": "c_hall",
+     "k": "cutscene"
+    },
+    {
+     "t": 1362.1,
+     "m": "ch07_the_freed_kings",
+     "s": "the_hall",
+     "kind": "line",
+     "text": "No guest leaves Indraprastha before he is strong.",
+     "who": "npc_yudhishthira",
+     "secs": 3.9,
+     "conv": "c_hall",
+     "k": "cutscene"
+    },
+    {
+     "t": 1365.9,
+     "m": "ch07_the_freed_kings",
+     "s": "the_hall",
+     "kind": "line",
+     "text": "And the driver who brought him over the Ganga without spilling him.",
+     "who": "npc_krishna",
+     "secs": 5.1,
+     "conv": "c_hall",
+     "k": "cutscene"
+    },
+    {
+     "t": 1371.1,
+     "m": "ch07_the_freed_kings",
+     "s": "the_hall",
+     "kind": "line",
+     "text": "A suta of Anga, I think.",
+     "who": "npc_krishna",
+     "secs": 3.3,
+     "conv": "c_hall",
+     "k": "cutscene"
+    },
+    {
+     "t": 1374.3,
+     "m": "ch07_the_freed_kings",
+     "s": "the_hall",
+     "kind": "line",
+     "text": "Of Karna's house, lord. I only drove.",
+     "who": "p_bhanu",
+     "secs": 3.6,
+     "conv": "c_hall",
+     "k": "cutscene"
+    },
+    {
+     "t": 1377.9,
+     "m": "ch07_the_freed_kings",
+     "s": "the_hall",
+     "kind": "line",
+     "text": "Then tell Karna that his house did a kindness to mine.",
+     "who": "npc_yudhishthira",
+     "secs": 4.8,
+     "conv": "c_hall",
+     "k": "cutscene"
+    },
+    {
+     "t": 1382.7,
+     "m": "ch07_the_freed_kings",
+     "s": "the_hall",
+     "kind": "line",
+     "text": "Give the suta food for the road, and grain for his horses.",
+     "who": "npc_yudhishthira",
+     "secs": 5.1,
+     "conv": "c_hall",
+     "k": "cutscene"
+    },
+    {
+     "t": 1387.8,
+     "m": "ch07_the_freed_kings",
+     "s": "the_hall",
+     "kind": "line",
+     "text": "It will be done. The kitchens are told.",
+     "who": "npc_draupadi",
+     "secs": 3.9,
+     "conv": "c_hall",
+     "k": "cutscene"
+    },
+    {
+     "t": 1391.7,
+     "m": null,
+     "s": null,
+     "kind": "ended",
+     "text": "ch07_the_freed_kings passed"
+    },
+    {
+     "t": 1391.7,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Respect +1: House of Pandu"
+    },
+    {
+     "t": 1391.7,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Respect +1: The city"
+    },
+    {
+     "t": 1392.1,
+     "m": null,
+     "s": null,
+     "kind": "next",
+     "text": "Next: The Tribute Column"
+    },
+    {
+     "t": 1392.3,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Level 5"
+    }
+   ]
+  },
+  {
+   "id": "ch11_shadow_on_the_forest_road_k",
+   "status": "passed",
+   "why": "watching c_plan",
+   "wall_s": 31,
+   "game_s": 795,
+   "from_last_end_m": 3275,
+   "total": {
+    "move": 465,
+    "still": 135,
+    "cutscene": 163,
+    "still+talk": 38,
+    "move+talk": 10,
+    "answer": 0
+   },
+   "metres": 1698,
+   "skippedKm": 0,
+   "spans": {
+    "orders": {
+     "metres": 1,
+     "by": {
+      "move": 0.1,
+      "still": 65.3,
+      "cutscene": 51.6
+     }
+    },
+    "shadow": {
+     "metres": 78,
+     "by": {
+      "still+talk": 0.1,
+      "move+talk": 10,
+      "move": 11.7,
+      "still": 0.1
+     }
+    },
+    "banyan_listen": {
+     "metres": 0,
+     "by": {
+      "still": 24.5,
+      "cutscene": 38.7
+     }
+    },
+    "hungry_guest": {
+     "metres": 0,
+     "by": {
+      "still+talk": 15.6,
+      "answer": 0.1
+     }
+    },
+    "forest_edge": {
+     "metres": 146,
+     "by": {
+      "still": 3.2,
+      "move": 40.6,
+      "cutscene": 35.4
+     }
+    },
+    "the_runner": {
+     "metres": 1152,
+     "by": {
+      "still": 0.3,
+      "move": 323.1,
+      "move+talk": 0.2,
+      "still+talk": 13,
+      "answer": 0.1
+     }
+    },
+    "the_hunted": {
+     "metres": 22,
+     "by": {
+      "still+talk": 0.1,
+      "still": 33.9,
+      "move": 6
+     }
+    },
+    "ride_back": {
+     "metres": 299,
+     "by": {
+      "still": 0.2,
+      "move": 83.1
+     }
+    },
+    "report": {
+     "metres": 0,
+     "by": {
+      "move+talk": 0.1,
+      "still+talk": 8.6,
+      "answer": 0.1,
+      "still": 8.2,
+      "cutscene": 37.3
+     }
+    }
+   },
+   "quiet": [
+    {
+     "t": 1523,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "shadow",
+     "secs": 36,
+     "metres": 42,
+     "pic": true
+    },
+    {
+     "t": 1614,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "forest_edge",
+     "secs": 44,
+     "metres": 146,
+     "pic": true
+    },
+    {
+     "t": 1693,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "the_runner",
+     "secs": 54,
+     "metres": 183,
+     "pic": true
+    },
+    {
+     "t": 1747,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "the_runner",
+     "secs": 269,
+     "metres": 968,
+     "pic": true
+    },
+    {
+     "t": 2030,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "the_hunted",
+     "secs": 123,
+     "metres": 321,
+     "pic": true
+    }
+   ],
+   "jumps": [
+    {
+     "t": 1393,
+     "m": null,
+     "s": null,
+     "metres": 3275
+    },
+    {
+     "t": 1523,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "shadow",
+     "metres": 1650
+    },
+    {
+     "t": 1617,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "forest_edge",
+     "metres": 7536
+    },
+    {
+     "t": 1710,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "the_runner",
+     "metres": 809
+    },
+    {
+     "t": 2073,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "ride_back",
+     "metres": 5979
+    }
+   ],
+   "fails": [],
+   "choices": [
+    "c_guest: share",
+    "c_clansman: let_pass",
+    "c_report: truth"
+   ],
+   "log": [
+    {
+     "t": 1417.1,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "orders",
+     "kind": "toast",
+     "text": "News from a pilgrim"
+    },
+    {
+     "t": 1461.1,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "orders",
+     "kind": "line",
+     "text": "You stayed with the throne. Good.",
+     "who": "npc_o_bahu",
+     "secs": 3.3,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 1464.4,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "orders",
+     "kind": "line",
+     "text": "A throne needs men who can count and keep their mouths shut.",
+     "who": "npc_o_bahu",
+     "secs": 5.1,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 1469.5,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "orders",
+     "kind": "line",
+     "text": "The prince wants to know where the exiles go,",
+     "who": "npc_o_bahu",
+     "secs": 4.199999999999999,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 1473.7,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "orders",
+     "kind": "line",
+     "text": "who goes with them, and how much they eat.",
+     "who": "npc_o_bahu",
+     "secs": 4.199999999999999,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 1477.9,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "orders",
+     "kind": "line",
+     "text": "Shakuni's Gandhara man has the city. You have the road.",
+     "who": "npc_o_bahu",
+     "secs": 4.5,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 1482.4,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "orders",
+     "kind": "line",
+     "text": "Count how much they eat. Is that a soldier's work now?",
+     "who": "npc_o_kshema",
+     "secs": 4.8,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 1487.2,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "orders",
+     "kind": "line",
+     "text": "It is the work you are given. Stay far back.",
+     "who": "npc_o_bahu",
+     "secs": 4.5,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 1491.7,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "orders",
+     "kind": "line",
+     "text": "If they see you, you are a herdsman looking for a lost cow.",
+     "who": "npc_o_bahu",
+     "secs": 5.4,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 1497.1,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "orders",
+     "kind": "line",
+     "text": "And if Bhima asks the herdsman which cow?",
+     "who": "p_sainik",
+     "secs": 3.9,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 1501,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "orders",
+     "kind": "line",
+     "text": "Then describe a very fast cow, and run.",
+     "who": "npc_o_bahu",
+     "secs": 3.9,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 1504.9,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "orders",
+     "kind": "line",
+     "text": "I am coming.",
+     "who": "npc_o_kshema",
+     "secs": 2.4,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 1507.3,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "orders",
+     "kind": "line",
+     "text": "Someone has to stop you from walking up to them and saying sorry.",
+     "who": "npc_o_kshema",
+     "secs": 5.4,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 1512.7,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "shadow",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 1512.7,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "shadow",
+     "kind": "line",
+     "text": "Look at the city walking after them. Even the washermen.",
+     "who": "npc_o_kshema",
+     "secs": 4.5,
+     "conv": "c_shadow",
+     "k": "scripted"
+    },
+    {
+     "t": 1512.7,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "shadow",
+     "kind": "objective",
+     "text": "Follow far behind. Stay out of sight."
+    },
+    {
+     "t": 1512.8,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "shadow",
+     "kind": "warning",
+     "text": "Too far! Get closer"
+    },
+    {
+     "t": 1517.2,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "shadow",
+     "kind": "line",
+     "text": "The eldest keeps sending them home. They keep not going.",
+     "who": "p_sainik",
+     "secs": 4.5,
+     "conv": "c_shadow",
+     "k": "scripted"
+    },
+    {
+     "t": 1521.7,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "shadow",
+     "kind": "line",
+     "text": "Will you write that down for the prince?",
+     "who": "npc_o_kshema",
+     "secs": 3.9,
+     "conv": "c_shadow",
+     "k": "scripted"
+    },
+    {
+     "t": 1523.1,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "shadow",
+     "kind": "toast",
+     "text": "Near: Pramana, the great banyan on the Ganga"
+    },
+    {
+     "t": 1523.2,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "shadow",
+     "kind": "objective",
+     "text": "Count the groups that walk with them (3)."
+    },
+    {
+     "t": 1534.2,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "shadow",
+     "kind": "toast",
+     "text": "1 / 3"
+    },
+    {
+     "t": 1534.3,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "shadow",
+     "kind": "toast",
+     "text": "2 / 3"
+    },
+    {
+     "t": 1534.5,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "shadow",
+     "kind": "toast",
+     "text": "0 / 0"
+    },
+    {
+     "t": 1534.6,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "banyan_listen",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 1534.6,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "banyan_listen",
+     "kind": "objective",
+     "text": "At night, creep through the reeds close enough to hear the fire."
+    },
+    {
+     "t": 1534.7,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "banyan_listen",
+     "kind": "objective",
+     "text": "Listen."
+    },
+    {
+     "t": 1559.1,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "banyan_listen",
+     "kind": "line",
+     "text": "So many have followed us, Dhaumya, and we have nothing.",
+     "who": "npc_yudhishthira",
+     "secs": 4.5,
+     "conv": "c_overhear",
+     "k": "cutscene"
+    },
+    {
+     "t": 1563.6,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "banyan_listen",
+     "kind": "line",
+     "text": "How do I send a brahmin away hungry?",
+     "who": "npc_yudhishthira",
+     "secs": 3.9,
+     "conv": "c_overhear",
+     "k": "cutscene"
+    },
+    {
+     "t": 1567.5,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "banyan_listen",
+     "kind": "line",
+     "text": "Pray to the Sun at dawn. All food is his.",
+     "who": "npc_dhaumya",
+     "secs": 4.5,
+     "conv": "c_overhear",
+     "k": "cutscene"
+    },
+    {
+     "t": 1572,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "banyan_listen",
+     "kind": "line",
+     "text": "Or let me go back tonight and take what is ours.",
+     "who": "npc_bhima",
+     "secs": 4.8,
+     "conv": "c_overhear",
+     "k": "cutscene"
+    },
+    {
+     "t": 1576.8,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "banyan_listen",
+     "kind": "line",
+     "text": "We gave our word at the dice, Bhima. Twelve years and one.",
+     "who": "npc_yudhishthira",
+     "secs": 5.1,
+     "conv": "c_overhear",
+     "k": "cutscene"
+    },
+    {
+     "t": 1581.9,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "banyan_listen",
+     "kind": "line",
+     "text": "We will keep it.",
+     "who": "npc_yudhishthira",
+     "secs": 2.7,
+     "conv": "c_overhear",
+     "k": "cutscene"
+    },
+    {
+     "t": 1584.6,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "banyan_listen",
+     "kind": "line",
+     "text": "Then I will cook for all of them, with whatever the morning brings.",
+     "who": "npc_draupadi",
+     "secs": 5.4,
+     "conv": "c_overhear",
+     "k": "cutscene"
+    },
+    {
+     "t": 1590,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "banyan_listen",
+     "kind": "line",
+     "text": "(whispering) Put that in your report.",
+     "who": "npc_o_kshema",
+     "secs": 3.3,
+     "conv": "c_overhear",
+     "k": "cutscene"
+    },
+    {
+     "t": 1593.3,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "banyan_listen",
+     "kind": "line",
+     "text": "They keep their word, and we sit in the reeds.",
+     "who": "npc_o_kshema",
+     "secs": 4.5,
+     "conv": "c_overhear",
+     "k": "cutscene"
+    },
+    {
+     "t": 1597.8,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "hungry_guest",
+     "kind": "line",
+     "text": "Sir, I saw your fire. The big fire has too many people.",
+     "who": "npc_x_hungry_brahmin_boy",
+     "secs": 5.1,
+     "conv": "c_guest",
+     "k": "choice"
+    },
+    {
+     "t": 1597.8,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "hungry_guest",
+     "kind": "objective",
+     "text": "A brahmin boy from the column finds your little fire."
+    },
+    {
+     "t": 1603,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "hungry_guest",
+     "kind": "line",
+     "text": "Do you have something? Anything?",
+     "who": "npc_x_hungry_brahmin_boy",
+     "secs": 3,
+     "conv": "c_guest",
+     "k": "choice"
+    },
+    {
+     "t": 1605.9,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "hungry_guest",
+     "kind": "line",
+     "text": "(quietly) If he goes back and says two",
+     "who": "npc_o_kshema",
+     "secs": 3.9,
+     "conv": "c_guest",
+     "k": "choice"
+    },
+    {
+     "t": 1609.8,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "hungry_guest",
+     "kind": "line",
+     "text": "Kuru men are sitting in the reeds...",
+     "who": "npc_o_kshema",
+     "secs": 3.6,
+     "conv": "c_guest",
+     "k": "choice"
+    },
+    {
+     "t": 1613.4,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "hungry_guest",
+     "kind": "choice",
+     "text": "Give him half your saktu, and ask him to forget your faces. || Feed him, and tell him who you are. A guest is a guest. || Send him off with a hard word."
+    },
+    {
+     "t": 1613.5,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "hungry_guest",
+     "kind": "feed",
+     "text": "+3 Dharma"
+    },
+    {
+     "t": 1613.5,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "forest_edge",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 1613.5,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "forest_edge",
+     "kind": "objective",
+     "text": "Climb the old sal tree by the road."
+    },
+    {
+     "t": 1616.7,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "forest_edge",
+     "kind": "toast",
+     "text": "Near: Old sal above the Kamyaka road"
+    },
+    {
+     "t": 1657.3,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "forest_edge",
+     "kind": "line",
+     "text": "This road is mine!",
+     "who": "npc_kirmira",
+     "secs": 2.7,
+     "conv": "c_seen_from_tree",
+     "k": "cutscene"
+    },
+    {
+     "t": 1657.3,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "forest_edge",
+     "kind": "objective",
+     "text": "From the branches, watch the road."
+    },
+    {
+     "t": 1660,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "forest_edge",
+     "kind": "line",
+     "text": "Bhima, who killed my brother Baka, I have waited a long time.",
+     "who": "npc_kirmira",
+     "secs": 5.1,
+     "conv": "c_seen_from_tree",
+     "k": "cutscene"
+    },
+    {
+     "t": 1665.2,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "forest_edge",
+     "kind": "line",
+     "text": "Who is that? He is taller than the cart.",
+     "who": "npc_o_kshema",
+     "secs": 4.199999999999999,
+     "conv": "c_seen_from_tree",
+     "k": "cutscene"
+    },
+    {
+     "t": 1669.3,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "forest_edge",
+     "kind": "line",
+     "text": "A clan chief of Kamyaka. And now Bhima knows his name.",
+     "who": "p_sainik",
+     "secs": 4.8,
+     "conv": "c_seen_from_tree",
+     "k": "cutscene"
+    },
+    {
+     "t": 1674.1,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "forest_edge",
+     "kind": "line",
+     "text": "Stand back, all of you. He came for me.",
+     "who": "npc_bhima",
+     "secs": 4.199999999999999,
+     "conv": "c_seen_from_tree",
+     "k": "cutscene"
+    },
+    {
+     "t": 1678.3,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "forest_edge",
+     "kind": "line",
+     "text": "(after a long time) ...they broke four trees. Four. And it is over.",
+     "who": "npc_o_kshema",
+     "secs": 5.4,
+     "conv": "c_seen_from_tree",
+     "k": "cutscene"
+    },
+    {
+     "t": 1683.7,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "forest_edge",
+     "kind": "line",
+     "text": "Now we tell the prince that the man",
+     "who": "p_sainik",
+     "secs": 3.9,
+     "conv": "c_seen_from_tree",
+     "k": "cutscene"
+    },
+    {
+     "t": 1687.6,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "forest_edge",
+     "kind": "line",
+     "text": "he exiled kills clan chiefs with his hands. He will love that.",
+     "who": "p_sainik",
+     "secs": 5.1,
+     "conv": "c_seen_from_tree",
+     "k": "cutscene"
+    },
+    {
+     "t": 1692.7,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "the_runner",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 1692.7,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "the_runner",
+     "kind": "objective",
+     "text": "Get down and away unseen."
+    },
+    {
+     "t": 1709.7,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "the_runner",
+     "kind": "toast",
+     "text": "Near: Road into Kamyaka"
+    },
+    {
+     "t": 1747.1,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "the_runner",
+     "kind": "line",
+     "text": "(A clan warrior with a club, bleeding, gasping.",
+     "who": "npc_x_fleeing_clansman",
+     "secs": 3.9,
+     "conv": "c_clansman",
+     "k": "choice"
+    },
+    {
+     "t": 1747.1,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "the_runner",
+     "kind": "objective",
+     "text": "A fleeing clansman runs into you in the dark."
+    },
+    {
+     "t": 2020,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "the_runner",
+     "kind": "line",
+     "text": "He sees your Kuru spear.) You are not with them. Let me pass.",
+     "who": "npc_x_fleeing_clansman",
+     "secs": 5.4,
+     "conv": "c_clansman",
+     "k": "choice"
+    },
+    {
+     "t": 2025.5,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "the_runner",
+     "kind": "line",
+     "text": "Decide, before his friends come back for him.",
+     "who": "npc_o_kshema",
+     "secs": 3.9,
+     "conv": "c_clansman",
+     "k": "choice"
+    },
+    {
+     "t": 2029.3,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "the_runner",
+     "kind": "choice",
+     "text": "Lower the spear and let him go. || Take him. The prince will want to hear about Bhima from a man who fought him."
+    },
+    {
+     "t": 2029.4,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "the_runner",
+     "kind": "feed",
+     "text": "+3 Dharma"
+    },
+    {
+     "t": 2029.4,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "the_runner",
+     "kind": "feed",
+     "text": "Respect +1: Forest folk"
+    },
+    {
+     "t": 2029.4,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "the_hunted",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 2029.4,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "the_hunted",
+     "kind": "line",
+     "text": "A Kuru spy in our trees! Take him!",
+     "who": "npc_x_hunters_tall",
+     "secs": 3.9,
+     "conv": "c_hunted",
+     "k": "scripted"
+    },
+    {
+     "t": 2029.4,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "the_hunted",
+     "kind": "objective",
+     "text": "The clan hunts you through the trees. Stay alive."
+    },
+    {
+     "t": 2069.4,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "ride_back",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 2069.4,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "ride_back",
+     "kind": "objective",
+     "text": "Ride hard for Hastinapura. Bahu waits with the prince's men."
+    },
+    {
+     "t": 2072.6,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "ride_back",
+     "kind": "toast",
+     "text": "Near: Cattle pens of the Kurus"
+    },
+    {
+     "t": 2152.7,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "ride_back",
+     "kind": "objective",
+     "text": "Optional: arrive before the second watch of the night."
+    },
+    {
+     "t": 2152.7,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "report",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 2152.7,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "report",
+     "kind": "line",
+     "text": "So. Tell me how the great Yudhishthira looks in bark cloth.",
+     "who": "npc_duhshasana",
+     "secs": 4.8,
+     "conv": "c_report",
+     "k": "choice"
+    },
+    {
+     "t": 2152.7,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "report",
+     "kind": "objective",
+     "text": "Tell Bahu and Duhshasana what you saw."
+    },
+    {
+     "t": 2157.6,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "report",
+     "kind": "line",
+     "text": "Tell it the way you saw it, soldier.",
+     "who": "npc_o_bahu",
+     "secs": 3.9,
+     "conv": "c_report",
+     "k": "choice"
+    },
+    {
+     "t": 2161.4,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "report",
+     "kind": "choice",
+     "text": "They keep their word, the city loves them, the brahmins follow them, and Bhima killed a clan chief with his hands. || They are hungry, cold and lost, my prince. The forest will do your work. || Forty followers, four carts, one fight on the Kamyaka road. Nothing more."
+    },
+    {
+     "t": 2161.5,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "report",
+     "kind": "feed",
+     "text": "+6 Dharma"
+    },
+    {
+     "t": 2161.5,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "report",
+     "kind": "objective",
+     "text": "Duhshasana takes the news to his brother."
+    },
+    {
+     "t": 2169.7,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "report",
+     "kind": "line",
+     "text": "Weak or strong, they are five men in a forest with no army.",
+     "who": "npc_duhshasana",
+     "secs": 5.4,
+     "conv": "c_plan",
+     "k": "cutscene"
+    },
+    {
+     "t": 2175.2,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "report",
+     "kind": "line",
+     "text": "My brother will like that.",
+     "who": "npc_duhshasana",
+     "secs": 3,
+     "conv": "c_plan",
+     "k": "cutscene"
+    },
+    {
+     "t": 2178.2,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "report",
+     "kind": "line",
+     "text": "Five men who will not stay five men for thirteen years.",
+     "who": "npc_karna",
+     "secs": 4.8,
+     "conv": "c_plan",
+     "k": "cutscene"
+    },
+    {
+     "t": 2183,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "report",
+     "kind": "line",
+     "text": "If it must be done, it is better done before they find friends.",
+     "who": "npc_karna",
+     "secs": 5.4,
+     "conv": "c_plan",
+     "k": "cutscene"
+    },
+    {
+     "t": 2188.4,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "report",
+     "kind": "line",
+     "text": "My lords, they left under an oath the king himself heard...",
+     "who": "npc_o_bahu",
+     "secs": 4.8,
+     "conv": "c_plan",
+     "k": "cutscene"
+    },
+    {
+     "t": 2193.2,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "report",
+     "kind": "line",
+     "text": "Count your cows, Bahu. The sons of the king will count the rest.",
+     "who": "npc_duhshasana",
+     "secs": 5.4,
+     "conv": "c_plan",
+     "k": "cutscene"
+    },
+    {
+     "t": 2198.6,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "report",
+     "kind": "line",
+     "text": "(outside, low) Did we just give them a reason?",
+     "who": "npc_o_kshema",
+     "secs": 4.199999999999999,
+     "conv": "c_plan",
+     "k": "cutscene"
+    },
+    {
+     "t": 2202.8,
+     "m": "ch11_shadow_on_the_forest_road_k",
+     "s": "report",
+     "kind": "line",
+     "text": "They had one already. We gave them a road.",
+     "who": "p_sainik",
+     "secs": 4.199999999999999,
+     "conv": "c_plan",
+     "k": "cutscene"
+    },
+    {
+     "t": 2207,
+     "m": null,
+     "s": null,
+     "kind": "ended",
+     "text": "ch11_shadow_on_the_forest_road_k passed"
+    },
+    {
+     "t": 2207,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Respect +1: Kuru court"
+    },
+    {
+     "t": 2207.1,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Level 5"
+    },
+    {
+     "t": 2207.6,
+     "m": null,
+     "s": null,
+     "kind": "next",
+     "text": "Next: The King's Regret"
+    }
+   ]
+  }
+ ],
+ "times": {
+  "opening_plan": {
+   "cold": [
+    3.8,
+    4.15,
+    3.8,
+    3.8000000000000003
+   ],
+   "cards": 5.6000000000000005,
+   "intro": [
+    4,
+    4.7,
+    4.2,
+    3.8
+   ],
+   "loading": 0.8,
+   "fight": 90
+  }
+ },
+ "seconds": 116
+}
