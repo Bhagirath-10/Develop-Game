@@ -20,7 +20,7 @@ if (!OLD) check('the market keeps its things: how many moved, how many went', ti
 const C = 0.25, W = 1.25, byTown = new Map(), KIND = new Set(['capital', 'town', 'city']);
 for (const e of tiles) for (const s of e.place.settlements || []) if (KIND.has(s.kind)) { const t = byTown.get(s.id) || { id: s.id, x: e.tile.x * 1000 + s.pos[0], y: e.tile.y * 1000 + s.pos[1], r: s.radius }; byTown.set(s.id, t); }
 for (const town of byTown.values()) {
-  const R = town.r + 20, N = Math.ceil(2 * R / C), X0 = town.x - R, Y0 = town.y - R, no = new Uint8Array(N * N).fill(1), hard = new Uint8Array(N * N), streets = [], add = (x, y) => { if (!streets.some((q) => Math.hypot(q.x - x, q.y - y) < 3)) streets.push({ x, y }); };
+  const R = town.r + 20, N = Math.ceil(2 * R / C), X0 = town.x - R, Y0 = town.y - R, no = new Uint8Array(N * N).fill(1), hard = new Uint8Array(N * N), streets = [], add = (x, y, r) => { if (!streets.some((q) => Math.hypot(q.x - x, q.y - y) < 3)) streets.push({ x, y, r }); };
   const stamp = (x, y, r) => { const i0 = Math.max(0, Math.floor((x - r - X0) / C)), i1 = Math.min(N - 1, Math.ceil((x + r - X0) / C)), j0 = Math.max(0, Math.floor((y - r - Y0) / C)), j1 = Math.min(N - 1, Math.ceil((y + r - Y0) / C)); for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) if ((X0 + (i + 0.5) * C - x) ** 2 + (Y0 + (j + 0.5) * C - y) ** 2 < r * r) no[j * N + i] = 1; };
   const mine = tiles.filter((e) => e.tile.x * 1000 < town.x + R && e.tile.x * 1000 + 1000 > town.x - R && e.tile.y * 1000 < town.y + R && e.tile.y * 1000 + 1000 > town.y - R), cell = (x, y) => Math.floor((y - Y0) / C) * N + Math.floor((x - X0) / C);
   for (const e of mine) { const ox = e.tile.x * 1000, oy = e.tile.y * 1000; for (let y = Math.max(oy, Y0); y < Math.min(oy + 1000, Y0 + N * C); y += C) for (let x = Math.max(ox, X0); x < Math.min(ox + 1000, X0 + N * C); x += C) no[cell(x + 0.01, y + 0.01)] = 0; }
@@ -42,7 +42,7 @@ for (const town of byTown.values()) {
     // the wide streets: beside each side of each block, 4.5 m out, when no other block is there; and the main street's middle
     const B = mine.flatMap((q) => (q.place.buildings || []).filter((b) => b.box).map((b) => [q.tile.x * 1000 + b.box[0], q.tile.y * 1000 + b.box[1], q.tile.x * 1000 + b.box[2], q.tile.y * 1000 + b.box[3]]));
     for (const b of B) for (const [x, y, dx, dy] of [[(b[0] + b[2]) / 2, b[1], 0, -1], [(b[0] + b[2]) / 2, b[3], 0, 1], [b[0], (b[1] + b[3]) / 2, -1, 0], [b[2], (b[1] + b[3]) / 2, 1, 0]]) if (B.some((q) => q !== b && x + dx * 11 > q[0] && x + dx * 11 < q[2] && y + dy * 11 > q[1] && y + dy * 11 < q[3])) add(x + dx * 4.5, y + dy * 4.5);
-    for (const S of M.streetsOf(e.place)) for (let i = 1; i < S.ys.length; i++) add(ox + (S.w + S.e) / 2, oy + (S.ys[i - 1] + S.ys[i]) / 2);
+    for (const S of M.streetsOf(e.place)) for (let i = 1; i < S.ys.length; i++) add(ox + (S.w + S.e) / 2, oy + (S.ys[i - 1] + S.ys[i]) / 2, 7);          // (28 m wide: beside a row of stalls down its middle too)
   }
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) if (hard[j * N + i]) stamp(X0 + (i + 0.5) * C, Y0 + (j + 0.5) * C, W);
   // 3. where the team can go: its axle's place in squares of 50 cm to 1 m and 32 ways it looks, on at a time; its body three discs
@@ -62,7 +62,7 @@ for (const town of byTown.values()) {
   for (const y of ys) for (const [x, h] of [[w0, 24], [e0, 8]]) {
     const o = h === 8 ? 1 : -1; if (!here(x + o * 20, y - 30) || !here(x + o * 20, y + 30) || !streets.some((q) => Math.abs(q.y - y) < 1 && (q.x - x) * o > 0 && (q.x - x) * o < 40)) continue;
     const box = [Math.min(town.x - 9, x + o * 16), y - 30, Math.max(town.x + 9, x + o * 16), y + 30], mid = town.x, no = [];
-    for (const [name, s, a] of [['north', 22, 16], ['south', -22, 0]]) { if (!go([-3, 0, 3].map((d) => [mid + d, y + s, a]), 1, 0.5, box).there(x + o * 12, y, h, 1.5)) no.push('in from the ' + name); if (!go([-1, 0, 1].map((d) => [x + o * 12, y + d, (h + 16) % 32]), 1, 0.5, box).there(mid, y + s, (a + 16) % 32, 4)) no.push('out to the ' + name); }
+    for (const [name, s, a] of [['north', 22, 16], ['south', -22, 0]]) { if (!go([-5.4, -3, 0, 3, 5.4].map((d) => [mid + d, y + s, a]), 1, 0.5, box).there(x + o * 12, y, h, 1.5)) no.push('in from the ' + name); if (!go([-1, 0, 1].map((d) => [x + o * 12, y + d, (h + 16) % 32]), 1, 0.5, box).there(mid, y + s, (a + 16) % 32, 6)) no.push('out to the ' + name); }
     // (and the lane itself, 4 m wide, from the main street's middle into the side street: nothing with a body stands in it)
     for (const e of mine) for (const t of e.place.life || []) { const r = t.type === 'prop' ? M.PROP_R[t.id] : /^(cow|bullock|horse)$/.test(t.id) ? 0.8 : 0, u = (e.tile.x * 1000 + t.pos[0] - mid) * o, v = Math.abs(e.tile.y * 1000 + t.pos[1] - y); if (r && u > 0 && u < Math.abs(x - mid) + 12 && v < 2 + r * 0.7) no.push(`${t.id} in the lane`); }
     mouths.push({ at: [Math.round(x), Math.round(y)], no });
@@ -70,7 +70,7 @@ for (const town of byTown.values()) {
   const bad = mouths.filter((m) => m.no.length); check(`${town.id}: from the main street into each side street and out of it, without a way round`, !mouths.length || !bad.length, { mouths: mouths.length, not: bad.length, first: bad.slice(0, 20) });
   // and every wide street from every other: from the main street to it, and from it to the main street, both ways along it
   const start = streets.filter((q) => Math.abs(q.x - town.x) < 3).sort((a, b) => Math.abs(a.y - town.y + 150) - Math.abs(b.y - town.y + 150))[0]; if (!start) { console.log(`   ${town.id}: only its edge is on this page`); continue; }
-  const from = [0, H / 2].map((h) => [start.x, start.y, h]), to = go(from, 1, 1), back = go(from, -1, 1), out = list.filter((q) => ![[0, 16], [8, 24]].some((d) => d.every((h) => to.there(q.x, q.y, h, 2) && back.there(q.x, q.y, h, 2))));
+  const from = [0, H / 2].map((h) => [start.x, start.y, h]), to = go(from, 1, 1), back = go(from, -1, 1), out = list.filter((q) => ![[0, 16], [8, 24]].some((d) => d.every((h) => to.there(q.x, q.y, h, q.r || 2) && back.there(q.x, q.y, h, q.r || 2))));
   check(`${town.id}: a team gets from every wide street into every other`, list.length > 10 && !out.length, { streets: list.length, not: out.length, first: out.slice(0, 12).map((q) => [Math.round(q.x), Math.round(q.y)]), places: to.n }); const { seen, K } = to;
   if (process.env.MAP) { const { writeFileSync } = await import('node:fs'); const b = Buffer.alloc(N * N); for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const k = ((j >> 2) * K + (i >> 2)) * H; let s = 0; for (let h = 0; h < H; h++) if (seen[k + h]) { s = 1; break; } b[(N - 1 - j) * N + i] = hard[j * N + i] ? 0 : s ? 255 : no[j * N + i] ? 90 : 170; } writeFileSync(`${process.env.MAP}_${town.id}.pgm`, Buffer.concat([Buffer.from(`P5 ${N} ${N} 255\n`), b])); }
 }
