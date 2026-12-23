@@ -1,0 +1,12 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "all_missions-ch17_the_guest_by_night",
+   "file": "test_all_missions.mjs",
+   "env": {
+    "MISSIONS": "ch17_the_guest_by_night,ch08_the_treasure_home,ch10_the_road_to_exile,ch12_the_night_watch,ch04_deed_the_tunnel,ch17_deed_night_raid"
+   }
+  }
+ ]
+}
