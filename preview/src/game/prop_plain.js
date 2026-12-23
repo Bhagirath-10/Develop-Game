@@ -99,7 +99,6 @@ const S = {
   horseBody(P, x, z) { shroud(P, x, 0, z, true); },
   bier(P, x, z) { for (const d of [-0.3, 0.3]) part(P, cyl(0.04, 2.5, 6), WOOD, x + d, 0.62, z, Math.PI / 2); for (const d of [-0.9, 0, 0.9]) part(P, new THREE.BoxGeometry(0.6, 0.03, 0.12), DARK, x, 0.64, z + d);
     for (const dx of [-0.3, 0.3]) for (const dz of [-0.9, 0.9]) part(P, cyl(0.04, 0.62, 6), WOOD, x + dx, 0.31, z + dz); shroud(P, x, 0.66, z); },
-  arrowBed(P, x, z) { for (let i = 0; i < 40; i++) part(P, cyl(0.009, 0.75, 4), i % 3 ? STRAW : DARK, x + ((i % 5) - 2) * 0.14, 0.36, z - 0.9 + Math.floor(i / 5) * 0.26, 0.08 * ((i % 4) - 1.5), 0, 0.1 * ((i % 3) - 1)); part(P, new THREE.CapsuleGeometry(0.2, 1.25, 4, 10), LINEN, x, 0.9, z, Math.PI / 2); part(P, ball(0.14), 0xa5785a, x, 0.92, z + 0.88); },
   wheel(P, x, z) { part(P, new THREE.TorusGeometry(0.5, 0.05, 6, 20), WOOD, x, 0.5, z, -0.18); for (let i = 0; i < 6; i++) part(P, cyl(0.022, 0.96, 5), WOOD, x, 0.5, z, -0.18, 0, (i * Math.PI) / 6); part(P, cyl(0.09, 0.16, 8), DARK, x, 0.5, z, Math.PI / 2 - 0.18); },
   planks(P, x, z) { for (let i = 0; i < 6; i++) part(P, new THREE.BoxGeometry(0.16, 0.05, 1.5), i % 2 ? WOOD : DARK, x + Math.sin(i * 5) * 0.4, 0.05 + i * 0.05, z + Math.cos(i * 3) * 0.3, 0.05, i * 1.1, 0.06); S.wheel(P, x + 0.9, z); },
   boat(P, x, z) { const h = new THREE.SphereGeometry(0.6, 14, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2); h.scale(1, 0.85, 3.4); part(P, h, WOOD, x, 0.5, z);
@@ -128,14 +127,14 @@ const S = {
   rope(P, x, z) { for (let i = 0; i < 3; i++) part(P, new THREE.TorusGeometry(0.2 - i * 0.02, 0.028, 6, 16), JUTE, x, 0.03 + i * 0.05, z, Math.PI / 2); },
 };
 
-// the name read word by word: the first line that fits.  [pattern, the shape, how far apart several stand (m)]
+// the name read word by word: the first line that fits (Bhishma's bed is laid under him: arrow_bed.js).  [pattern, the shape, how far apart several stand (m)]
 const RULES = [
   [/^clay_figure_drona/, 'clayTeacher'],
-  [/(^|_)(spot|look_point|lake_clear|path_fork|clue_marker|chakravyuha|well_silted|barley_fields)|group_(market|pandavas)|^(girls|pilgrim|gossip|escort|naga_family|listeners|suta_wounded|torch_bearers|carter_bound)/, null],
+  [/(^|_)(spot|look_point|lake_clear|path_fork|clue_marker|chakravyuha|well_silted|barley_fields)|^bed_of_arrows|group_(market|pandavas)|^(girls|pilgrim|gossip|escort|naga_family|listeners|suta_wounded|torch_bearers|carter_bound)/, null],
   [/(^|_)well(_|$)/, 'well', 4], [/gully/, 'gully', 12], [/shed(_|$)/, 'shed', 7], [/rice_bowls|meal_mat/, 'meal', 1.8], [/sand_ring/, 'sandRing', 10], [/furrows/, 'furrows', 5], [/grain_bin/, 'bin', 1.9], [/rope_coil/, 'coil', 1.9],
   [/dice/, 'board'], [/harness_marker/, 'marker', 2.2], [/rope_barrier/, 'post', 1.5], [/cobra/, 'rope'], [/horse_dead/, 'horseBody'], [/drum/, 'basket', 0.8], [/plough_gold/, 'ploughGold'], [/plough/, 'plough', 1.6],
   [/gold_jar/, 'goldJar', 0.5], [/umbrella/, 'umbrella', 2.2], [/brazier/, 'brazier', 1.5], [/cloth_bundle/, 'tied', 0.6], [/(^|_)hut(_|$)/, 'hut', 5],
-  [/bed_of_arrows/, 'arrowBed'], [/bier|litter/, 'bier'], [/body|dead_covered|fallen_towns|wounded/, 'body', 2.4],
+  [/bier|litter/, 'bier'], [/body|dead_covered|fallen_towns|wounded/, 'body', 2.4],
   [/spare_wheel|wheel_spare|chariot_wheel|_wheel_off|wheel_gold|wheel_sunk/, 'wheel', 0.9], [/broken_chariot|harness/, 'planks', 5],
   [/camp_?fire|fire_front|forest_fire|oath_fire|tent_fire|beacon/, 'fire', 3], [/altar/, 'altar'], [/lamp_post/, 'lampPost', 4], [/torch/, 'torch', 1.6], [/lamp|fire_pot/, 'lamp', 0.6],
   [/pyre/, 'logs'], [/tent_pole/, 'poles', 1.5], [/royal_tent/, 'kingsTent'], [/raft/, 'raft'], [/boat|sail/, 'boat', 3.5], [/tent/, 'tent', 6], [/(^|_)pen(_|$)/, 'pen', 5], [/gate_marker|marker|sign|boundary|stake_line|garland_post/, 'marker', 2.2], [/gate(_|$)/, 'gate'],

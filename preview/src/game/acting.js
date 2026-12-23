@@ -29,6 +29,7 @@ import { bolt, falling, rightOf } from './player/loose.js';
 import { propLook } from './prop_looks.js';
 import { Herd, makeGharial, sweep } from './acting_animals.js';
 import { cast } from './cast.js';
+import { LIES_ON_ARROWS, BED_Y, layOn, bedLine } from './arrow_bed.js';
 import { RQ } from '../render/quality.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -81,7 +82,7 @@ export class Acting {
   // ---------------------------------------------------------------- the talk
   conv(id) { return (this.g.def.dialogue || []).find((d) => d.id === id); }
   onLine(e) {
-    const g = this.g; const conv = this.conv(e.conversation); const line = conv && conv.lines[e.index];
+    bedLine(this.g, e); const g = this.g; const conv = this.conv(e.conversation); const line = conv && conv.lines[e.index];
     if (!line) return;
     const act = lineAct(line);
     const hero = e.speaker === 'hero' || e.speaker === g.hub.world.heroId || e.speaker === (g.c.hero && g.c.hero.c && g.c.hero.c.id);
@@ -428,7 +429,8 @@ export class Acting {
     let y = a.base + (n.mountObj && a.lift ? a.lift : 0);
     if (def.ground === 'kneel' || def.ground === 'heels') y -= DROP[def.ground] * (a.baseH / 1.75);
     if (def.ground === 'lie') {
-      rig.root.rotation.x = -Math.PI / 2; rig.root.position.set(0, 0.13 * scale, -a.base + (a.baseH * 0.5));
+      rig.root.rotation.x = -Math.PI / 2; const on = LIES_ON_ARROWS.test(n.model || ''); if (on) layOn(this.g, n);       // (Bhishma: on the arrows that went through him)
+      rig.root.position.set(0, (on ? BED_Y + 0.08 : 0.13) * scale, -a.base + (a.baseH * 0.5));
     } else {
       if (rig.root.rotation.x === -Math.PI / 2) rig.root.rotation.x = 0;
       rig.root.position.set(0, y, n.mountObj && a.seatZ ? a.seatZ : 0);
