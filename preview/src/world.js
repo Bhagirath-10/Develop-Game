@@ -18,6 +18,7 @@ import { sightCut } from './render/sightcut.js';
 import { content } from './ui/content.js';
 import { MeshoptSimplifier } from 'meshoptimizer/simplifier';
 import { timed, span } from './render/perf.js';
+import { SHORT, bigFace } from './render/pieces.js';
 
 THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
 THREE.BufferGeometry.prototype.disposeBoundsTree = disposeBoundsTree;
@@ -80,7 +81,7 @@ function treeGeometries(model, seed, low = false) {
 const TREE_GEOS = TREE_MODELS.map((m, i) => treeGeometries(m, 77 + i * 31));
 let TREE_GEOS_LOW = null;
 const treeGeos = () => (RQ.phone ? (TREE_GEOS_LOW || (TREE_GEOS_LOW = TREE_MODELS.map((m, i) => treeGeometries(m, 77 + i * 31, true)))) : TREE_GEOS);
-const TRUNK_MAT = new THREE.MeshStandardMaterial({ color: 0x3a2a1c, roughness: 0.95 });
+const TRUNK_MAT = new THREE.MeshStandardMaterial({ color: 0x6a5240, roughness: 0.95 });          // (bark brown in the shade too, not black)
 const LEAF_MAT = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 });
 // the far leaf clumps get a pattern of lighter leaf sprays and dark gaps (a small picture laid on at a slant),
 // and are darker underneath, so from afar they read as foliage
@@ -106,7 +107,8 @@ LEAF_MAT.onBeforeCompile = (sh) => {
       vec3 ln = normalize(vLeafN);
       float lt = texture2D(leafTex, vec2(vLeafP.x + vLeafP.z * 0.6, vLeafP.y - vLeafP.z * 0.5) * 0.2).r;
       // sprays lit, the gaps between them dark, the underside in the crown's own shade, the top a little yellower
-      diffuseColor.rgb *= (0.4 + 1.0 * lt) * (0.5 + 0.5 * smoothstep(-0.6, 0.7, ln.y));
+      // (the shade under a crown lit from the sky round it and the ground below: green, not black)
+      diffuseColor.rgb *= (0.55 + 0.85 * lt) * (0.74 + 0.26 * smoothstep(-0.6, 0.7, ln.y));
       diffuseColor.rgb *= mix(vec3(1.0), vec3(1.08, 1.04, 0.86), smoothstep(0.3, 0.9, ln.y) * lt);`)
     // a ragged edge: toward the outline of each clump (the surface seen edge-on) the darker gaps of the pattern are cut
     // away, so the crown is not a smooth ball against the sky
@@ -127,7 +129,7 @@ TREE_MAT_PHONE.onBeforeCompile = (sh) => {
   sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float bark;\nvarying float vBark;')
     .replace('#include <begin_vertex>', '#include <begin_vertex>\nvBark = bark;');
   sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vBark;')
-    .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.042, 0.023, 0.011), vBark);');
+    .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.13, 0.085, 0.055), vBark);');
 };
 TREE_MAT_PHONE.customProgramCacheKey = () => 'far-trees-phone';
 // dusty dry-season greens: olive, some yellower or browner crowns among them, never a clean bright green
@@ -304,6 +306,12 @@ class NearTrees {
       }
       setFarTrees(e.trees, near);
     }
+    // the land's trees near him (src/land/flora.js): the same real models, so no ball-shaped tree stands close
+    if (world.land) for (const t of world.land.flora.realList) {
+      const dx = t.m.elements[12] - centre.x, dz = t.m.elements[14] - centre.z;
+      const k = Math.min(t.model, TREE_MODELS.length - 1); if (lists[k].length >= NEAR_MAX) continue;
+      lists[k].push({ d2: dx * dx + dz * dz, m: t.m, shade: t.shade });
+    }
     lists.forEach((list, k) => {
       list.sort((a, b) => a.d2 - b.d2);
       let nShadow = 0;
@@ -329,35 +337,32 @@ const PIECE_MID = 500, PIECE_MID_MIN = 6000;
 // one of 6000 triangles or fewer is not cut at all (one draw, at every distance: six draws of a few hundred
 // triangles each cost more than the triangles)
 const SHORT_SMALL = 8000;
-// materials of fine detail (the beams, posts and rails of the timber houses: about half the town's triangles; pots,
-// gold work, goods, cloth, the clay cows) drawn only this near on the phone tier; from farther the walls and roofs read
-// the same through the haze
-const SHORT = { timber: 160, pot: 160, gold: 160, goods: 140, cloth: 140, cow: 140 };
 function chunkMesh(mesh, group, cell = PIECE) {
   const g = mesh.geometry, pos = g.attributes.position, idx = g.index;
   const n = idx ? idx.count : pos.count; if (n < 3) return [];
   group.updateMatrixWorld(true);
   const toTile = new THREE.Matrix4().copy(group.matrixWorld).invert().multiply(mesh.matrixWorld);
   // every corner once: its place in the mesh's own space (the pieces' bounds) and in the tile's (which piece)
-  const nv = pos.count, L = new Float64Array(nv * 3), TX = new Float64Array(nv), TZ = new Float64Array(nv), v = new THREE.Vector3();
+  const nv = pos.count, L = new Float64Array(nv * 3), TX = new Float64Array(nv), TY = new Float64Array(nv), TZ = new Float64Array(nv), v = new THREE.Vector3();
   const e = toTile.elements;
   for (let i = 0; i < nv; i++) {
     const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
     L[i * 3] = x; L[i * 3 + 1] = y; L[i * 3 + 2] = z;
     const w = 1 / (e[3] * x + e[7] * y + e[11] * z + e[15]);
-    TX[i] = (e[0] * x + e[4] * y + e[8] * z + e[12]) * w; TZ[i] = (e[2] * x + e[6] * y + e[10] * z + e[14]) * w;
+    TX[i] = (e[0] * x + e[4] * y + e[8] * z + e[12]) * w; TY[i] = (e[1] * x + e[5] * y + e[9] * z + e[13]) * w; TZ[i] = (e[2] * x + e[6] * y + e[10] * z + e[14]) * w;
   }
   const ia0 = idx ? idx.array : null;
-  const buckets = new Map();
+  const buckets = new Map(), short = SHORT[mesh.material.name];
   for (let t = 0; t < n; t += 3) {
     const a = ia0 ? ia0[t] : t, b = ia0 ? ia0[t + 1] : t + 1, c = ia0 ? ia0[t + 2] : t + 2;
-    const key = Math.floor((TX[a] + TX[b] + TX[c]) / 3 / cell) + ',' + Math.floor(-(TZ[a] + TZ[b] + TZ[c]) / 3 / cell);
+    // (a large face of a fine-detail material, a roof of timber: a piece of its own, drawn at every distance)
+    const key = short && bigFace(TX, TY, TZ, a, b, c) ? 'big' : Math.floor((TX[a] + TX[b] + TX[c]) / 3 / cell) + ',' + Math.floor(-(TZ[a] + TZ[b] + TZ[c]) / 3 / cell);
     let list = buckets.get(key); if (!list) buckets.set(key, (list = []));
     list.push(t);
   }
   if (buckets.size < 2) return [];
   const out = [];
-  for (const list of buckets.values()) {
+  for (const [key, list] of buckets) {
     const Ix = nv > 65535 ? Uint32Array : Uint16Array, ia = new Ix(list.length * 3);
     let x0 = Infinity, y0 = Infinity, z0 = Infinity, x1 = -Infinity, y1 = -Infinity, z1 = -Infinity;
     let tx0 = Infinity, tx1 = -Infinity, tz0 = Infinity, tz1 = -Infinity;
@@ -380,7 +385,7 @@ function chunkMesh(mesh, group, cell = PIECE) {
     c.position.copy(mesh.position); c.quaternion.copy(mesh.quaternion); c.scale.copy(mesh.scale);
     c.renderOrder = mesh.renderOrder; c.castShadow = mesh.castShadow; c.receiveShadow = mesh.receiveShadow;
     c.userData.cast0 = mesh.castShadow; c.userData.box = [tx0, tx1, tz0, tz1];      // in the tile's metres
-    c.userData.near = SHORT[mesh.material.name] || Infinity;
+    c.userData.near = (key !== 'big' && short) || Infinity;
     mesh.parent.add(c); out.push(c);
   }
   void v;
@@ -619,6 +624,29 @@ export class World {
     }
   }
 
+  // A tile far from the hero let go (doc 21 O2: a tile once loaded stayed for good, and the game grew slower the
+  // longer one played): out of the scene, its own meshes, pictures and walking trees freed (the shared tree shapes,
+  // the town materials of materials.js and the dressed place's models are kept for the next tile).  It loads again
+  // when he comes back (main.js stream).
+  unload(id) {
+    const e = this.tiles.get(id); if (!e) return false;
+    this.tiles.delete(id); this.root.remove(e.group);
+    // (a geometry or material that is shared and still drawn elsewhere is only sent to the GPU again; the tree shapes
+    // are kept: every tile draws them)
+    const keep = new Set(); if (e.trees) e.trees.traverse((o) => keep.add(o));
+    const mats = new Set();
+    e.group.traverse((o) => {
+      if (!o.isMesh || keep.has(o)) return;
+      if (o.geometry) { if (o.geometry.boundsTree) o.geometry.disposeBoundsTree(); o.geometry.dispose(); }
+      for (const m of Array.isArray(o.material) ? o.material : [o.material]) if (m && (m.map || m.normalMap || m.roughnessMap || m.aoMap)) mats.add(m);
+    });
+    for (const m of mats) { for (const k of ['map', 'normalMap', 'roughnessMap', 'aoMap', 'metalnessMap']) if (m[k]) m[k].dispose(); m.dispose(); }
+    if (e.trees) for (const im of e.trees.children) if (im.isInstancedMesh) im.dispose();
+    e.groundLife = null;
+    this.nearAt = null; this.cullAt = null;
+    return true;
+  }
+
   // walls and roofs of the dressed places the follow camera keeps out of
   dressBlockers() { const out = []; for (const e of this.tiles.values()) if (e.dressed) out.push(...e.dressed.blockers); return out; }
 
@@ -634,7 +662,7 @@ export class World {
   heightAt(v, solids = false, fromY = 400) {
     const km = this.toWorldKm(v);
     const e = this.tileAt(km.x, km.y);
-    if (!e) return null;
+    if (!e) return this.land ? this.land.heightAt(v) : null;          // off the built tiles: the land (src/land)
     this.ray.set(new THREE.Vector3(v.x, fromY, v.z), new THREE.Vector3(0, -1, 0));
     this.ray.far = fromY + 100;
     const targets = solids && e.collider ? [e.ground, e.collider] : [e.ground];
@@ -655,3 +683,5 @@ export class World {
     return d;
   }
 }
+// the tree shapes and their materials, for the land's own trees round the built tiles (src/land/flora.js)
+export { TREE_MODELS, treeGeometries, TRUNK_MAT, LEAF_MAT, TREE_MAT_PHONE, LEAF_COLOURS };
