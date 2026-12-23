@@ -146,11 +146,12 @@
       "id": "drona_enters",
       "on_enter": [
         { "do": "set_time", "hour": 9 },
-        { "do": "spawn_npc", "id": "drona", "npc": "npc_drona", "model": "guru_white", "location": "loc_arena" },
-        { "do": "spawn_npc", "id": "ashvatthama", "npc": "npc_ashvatthama", "model": "prince", "location": "loc_arena" },
-        { "do": "spawn_npc", "id": "bhima", "npc": "npc_bhima", "model": "prince", "location": "loc_arena" },
-        { "do": "spawn_npc", "id": "duryodhana", "npc": "npc_duryodhana", "model": "prince", "location": "loc_arena" },
-        { "do": "spawn_npc", "id": "arjuna", "npc": "npc_arjuna", "model": "prince", "location": "loc_arena" },
+        { "do": "spawn_npc", "id": "drona", "npc": "npc_drona", "model": "guru_white", "location": "loc_arena_spot_drona" },
+        { "do": "spawn_npc", "id": "ashvatthama", "npc": "npc_ashvatthama", "model": "prince", "location": "loc_arena_spot_bhima" },
+        { "do": "spawn_npc", "id": "bhima", "npc": "npc_bhima", "model": "prince", "location": "loc_arena_spot_arjuna" },
+        { "do": "spawn_npc", "id": "duryodhana", "npc": "npc_duryodhana", "model": "prince", "location": "loc_arena_spot_karna" },
+        { "do": "spawn_npc", "id": "arjuna", "npc": "npc_arjuna", "model": "prince", "location": "loc_arena_spot_kripa" },
+        { "do": "spawn_npc", "id": "herald", "npc": "npc_s_herald", "model": "herald", "location": "loc_arena_spot_herald" },
         { "do": "play_cutscene", "conversation": "c_drona_enters" }
       ],
       "objectives": [
@@ -169,6 +170,8 @@
         { "do": "set_npc_task", "id": "brawler_1", "task": "fight_player" },
         { "do": "set_npc_task", "id": "brawler_2", "task": "fight_player" },
         { "do": "set_npc_task", "id": "brawler_3", "task": "fight_player" },
+        { "do": "perform", "id": "bhima", "act": "fight", "target": "duryodhana", "loop": true },
+        { "do": "perform", "id": "duryodhana", "act": "fight", "target": "bhima", "loop": true },
         { "do": "play_dialogue", "conversation": "c_factions" }
       ],
       "objectives": [
@@ -229,7 +232,7 @@
         }
       ],
       "next": "arjuna",
-      "on_exit": [ { "do": "play_cutscene", "conversation": "c_ashvatthama" } ]
+      "on_exit": [ { "do": "perform", "id": "bhima", "act": "angry", "target": "duryodhana", "loop": true }, { "do": "perform", "id": "duryodhana", "act": "angry", "target": "bhima", "loop": true }, { "do": "play_cutscene", "conversation": "c_ashvatthama" } ]
     },
     {
       "id": "arjuna",
@@ -488,6 +491,7 @@
   "sources": [
     { "kind": "fact", "note": "The display of arms (Adi Parva, Ganguli sections 135-136): the queens Gandhari and Kunti watch from a pavilion; Drona enters dressed all in white with white sacred thread and white garlands, with Ashvatthama; brahmins perform rites; the princes show their skill. Bhima and Duryodhana fight with maces, the crowd takes sides, and Drona sends Ashvatthama to stop them. Drona presents Arjuna as dearer to him than his own son; Arjuna shows weapons that make fire and water. Karna enters at the gate; the people make way, and the sound of his arms is heard. Dialogue is our paraphrase." },
     { "kind": "guess", "note": "Arjuna shooting arrows into the mouth of a moving iron boar is told in the display of arms in Ganguli's translation; we keep it as Kshema's report, not as a scene." },
-    { "kind": "design", "note": "The Sainik as gate guard, Vegavat, the rope, the cut-purse, the brawlers, the escort of the queens, Vasanti's first meeting with the Sainik and Bhanu running behind Karna are our invention (doc 03, Part 2.3: the three heroes first meet at the arena)." }
+    { "kind": "design", "note": "The Sainik as gate guard, Vegavat, the rope, the cut-purse, the brawlers, the escort of the queens, Vasanti's first meeting with the Sainik and Bhanu running behind Karna are our invention (doc 03, Part 2.3: the three heroes first meet at the arena)." },
+    { "kind": "design", "note": "The stands, the viewing hall, the queens' cloth roof, the flags and the ring of lime are ours in shape; the epic speaks of a great viewing hall and of high seats." }
   ]
 }

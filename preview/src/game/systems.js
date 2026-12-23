@@ -14,6 +14,7 @@
 import { Ways } from './ways.js';
 import { Headway } from './headway.js';      // never a stuck mission: no headway for some seconds, let through unseen
 import * as THREE from 'three';
+import { LaneChase } from './chase.js';
 import { flatM, isChase, routeEnd, between } from './mission.js';
 import { strawTarget } from './archery.js';
 import { mgw, mgTitle, reciteParts, reciteWord } from './minigame_words.js';
@@ -240,7 +241,7 @@ export class MissionWorld {
   onObjective(e) {
     const d = e.def; const c = this.ctx; if (!c) return;
     const t = d.type;
-    if (P(d, 'start_at')) this.startAt(P(d, 'start_at'));
+    if (P(d, 'start_at')) this.startAt(P(d, 'start_at'), Number(P(d, 'start_near_m')) || 40);
     if (Number(P(d, 'cut_to_m')) > 0) this.planCut(d);
     if (t === 'talk_to' || t === 'recite') this.ensureEntity(d.target, d.location, t, d);
     if ((t === 'watch_cutscene' || t === 'choose') && d.target && d.target.startsWith('npc_')) this.ensureEntity(d.target, d.location ?? P(d, 'at'), t);
@@ -265,7 +266,7 @@ export class MissionWorld {
       const same = (x) => x.task === 'walk_to' && x.taskArgs && x.taskArgs.location === where;
       const led = this.entities(d.target);
       for (const x of led) { if (goal && !same(x)) { x.lead = { objectiveId: d.id, goal, location: where, speed, back: Number(P(d, 'looks_back_s')) || 0 }; if (Number(P(d, 'lead_m')) > 0) this.putAhead(x, goal, Number(P(d, 'lead_m'))); } }
-      if (goal && isChase(d) && Number(P(d, 'head_start_m')) > 0) for (const x of led) if (x.lead) this.headStart(x, d);
+      if (goal && isChase(d) && Number(P(d, 'head_start_m')) > 0) for (const x of led) if (x.lead) { if (Array.isArray(P(d, 'route')) && !this.isProp(x)) { if (this.chase) this.chase.clear(); this.chase = new LaneChase(this, x, d); } else this.headStart(x, d); }
       // he keeps the player's pace, and so do the others who walk to the same place (paceOf)
       if (goal && !isChase(d) && !(between(d, 0) > 0) && !OWN_PACE.some((k) => P(d, k) != null)) {
         for (const x of [...led, ...[...this.g.npcs.values()].filter((n) => !n.gone && same(n))]) x.pace = { objectiveId: d.id, goal: this.g.kmToF0(goal) };
@@ -385,9 +386,9 @@ export class MissionWorld {
   }
   // params.start_at (a place): the scene is there, the player is brought to it in the dark (nobody walks back 3 km to
   // hear a talk); the mission puts the other people there itself
-  startAt(id) {
+  startAt(id, near = 40) {          // (params.start_near_m: how near he must be to stay where he is)
     const g = this.g, km = this.ctx.resolveLocation(id); if (!km) return;
-    const to = g.kmToF0(km); if (flat(to).distanceTo(flat(g.heroF0())) < 40) return;
+    const to = g.kmToF0(km); if (flat(to).distanceTo(flat(g.heroF0())) < near) return;
     const loaded = !!g.world.tileAt(km.x, km.y); const at = to.clone().add(V(0, 0, 3.2));
     this.putHero(g.onGround(loaded || g.world.land ? g.free(at, 8, 0.6) : at), Math.PI, V(1, 0, 0));
     this.dim(this.builtTile(km) ? km : null); g.hub.log(`the player is brought to ${id}`);
@@ -887,6 +888,7 @@ export class MissionWorld {
       n.fetch = null; this.g.hud.toast(say(this.g.hud.lang, 'got_him'), 2.5);
     }
     if (n.escort || n.task === 'follow_player' || this.passengerOf(n)) return this.keepNear(n, hero, dt, n.escort || this.passengerOf(n) ? 2.2 : 2.6);
+    if (n.lead && this.chase && this.chase.n === n) return this.chase.run(n, dt, hero);
     if (n.lead && n.lead.run) {
       const r = n.lead.run; r.t += dt;
       return this.walkTo(n, this.g.onGround(this.g.kmToF0(n.lead.goal)), dt, r.f * (4.4 - 2.2 * Math.min(1, r.t / 15)), n.lead.location);
@@ -1011,6 +1013,7 @@ export class MissionWorld {
     const seat = g.c.heroControls && (g.c.heroControls.mount.riding || g.c.heroControls.mount.driving);
     for (const n of g.npcs.values()) if (n.pace) this.paceCar(n, !!seat);
     this.updatePickups(t);
+    if (this.chase) { if (this.chase.ctx !== g.runner.ctx) { this.chase.clear(); this.chase = null; } else this.chase.update(dt); }      // a chase through the lanes (chase.js)
     this.updateRace(dt);
     this.updateMinigame(dt);
     // props that walk: escorted things, the vehicle and its load follow the player; led things go to their place
