@@ -64,7 +64,7 @@ export class Press {
   }
   // for the autopilot: where a player would go now, or null
   goal(hero) {
-    if (this.on && this.on.kind === 'press') { const at = this.guarded(); if (!at) return null; const best = this.on.list.filter((x) => !x.gone && x.pr.wait <= 0.5 && x.pr.back <= 0).sort((a, b) => flat(a.pos).distanceTo(flat(at)) - flat(b.pos).distanceTo(flat(at)))[0]; return best ? best.pos.clone() : null; }
+    if (this.on && this.on.kind === 'press') { const at = this.guarded(); if (!at) return null; const best = this.on.list.filter((x) => !x.gone && x.pr.wait <= 0.5 && x.pr.back <= 0).sort((a, b) => flat(a.pos).distanceTo(flat(at)) - flat(b.pos).distanceTo(flat(at)))[0]; const p = best && best.pos.clone(); if (p) p.key = best.id; return p || null; }
     return null;
   }
 }
