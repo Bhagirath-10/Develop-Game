@@ -473,7 +473,14 @@ async function run(name, opts) {
         for (let i = 0; i < 30; i++) { tc.loose(ar, g.heroF0()); for (let k = 0; k < 20; k++) tc.tick(0.03); }
         out.c3arrows = { hits: tc.counts.arrowHits - ah0, stopped: (tc.counts.arrowWalls || 0) - aw0 };
         // C2: the lock takes the open foe at 9 m, not the one behind the wall at 5 m
-        g.despawnNpc(aid); put(fid, behind(5)); const oid = tc.testSpawn('bandit', 9, Math.PI, 'test_open'); const o = g.npcs.get(oid); tc.init(o); o.tac.engaged = true;
+        g.despawnNpc(aid); put(fid, behind(5));
+        // the open one at 9 m where the hero sees him clearly (behind the hero or to a side: a tree or a house there too
+        // on the full page would hide him as well)
+        const oid = tc.testSpawn('bandit', 9, Math.PI, 'test_open'); const o = g.npcs.get(oid); tc.init(o); o.tac.engaged = true;
+        for (const a2 of [Math.PI, Math.PI - 0.6, Math.PI + 0.6, Math.PI / 2, -Math.PI / 2, Math.PI - 1.2, Math.PI + 1.2]) {
+          const y = h.state.yaw + a2; put(oid, h.state.pos.clone().add(new V3(Math.sin(y) * 9, 0, Math.cos(y) * 9)));
+          if (!mel.behindWall(h.actorFor('mission', o))) break;
+        }
         mel.lock = null; const r = mel.ranked(); out.c2 = { first: r[0] && r[0].a.ref.id, open: oid, behindLock: r.some((x) => x.a.ref.id === fid) };
         // C4: a foe behind the house at 10 m stays idle for 20 s
         g.despawnNpc(oid); g.despawnNpc(fid);
