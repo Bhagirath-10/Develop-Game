@@ -91,7 +91,7 @@ None found.
 | ch08_the_abhira_wells | story | passed | abhira_tribute | v0 passed (outcome done) in 176 s, 10 stages — other plays: v1 passed |
 | ch08_the_elephant_king | story | passed | load_tribute | v0 passed (outcome merciful) in 216 s, 9 stages — other plays: v1 passed; v2 passed |
 | ch08_the_kamboja_horses | story | passed | home | v0 passed (outcome plain) in 64 s, 5 stages — other plays: v1 passed |
-| ch08_the_lame_relay_horse | story | passed | settle | v0 passed (outcome paid) in 75 s, 7 stages — other plays: v1 passed; v2 passed |
+| ch08_the_lame_relay_horse | story | passed | settle | v0 passed (outcome paid) in 76 s, 7 stages — other plays: v1 passed; v2 passed |
 | ch08_the_nishada_king | story | passed | return_cart | v0 passed (outcome forest_justice) in 228 s, 9 stages — other plays: v1 passed; v2 passed |
 | ch08_the_treasure_home | story | passed | home_to_gauri | v0 passed (outcome caught_the_watcher) in 270 s, 12 stages — other plays: v1 passed; v2 passed |
 | ch08_the_tribute_column | story | passed | night_raid | v0 passed (outcome fair_dealing) in 122 s, 9 stages — other plays: v1 passed; v2 passed; v3 passed |
