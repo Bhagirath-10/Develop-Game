@@ -18,18 +18,26 @@ namespace Rathayuga.Missions
     {
         private double _counted;
         private StayPost _post;
+        private bool _work;
+        private WorldPos _last;
         private int _startDay;
 
         protected override void OnStart()
         {
-            _post = new StayPost(Def, Ctx, false);
+            _post = new StayPost(Def, Ctx, true);
+            _work = Def.P("activity") != null && PlaceId != null;
+            _last = Ctx.PlayerPosition;
             _startDay = Ctx.Hub.Clock != null ? Ctx.Hub.Clock.Day : 0;
             Check();
         }
 
         protected override void OnTick(float dt)
         {
-            if (_post.Inside()) _counted += dt;
+            // Work with the hands (params.activity at a place): only there, and only while the player stands still.
+            WorldPos now = Ctx.PlayerPosition;
+            bool working = !_work || (now.FlatDistanceM(_last) < 0.6 * dt + 0.002 && PlayerNear(PlaceId, Math.Max(3, Radius(5))));
+            _last = now;
+            if (_post.Inside() && working) _counted += dt;
             Check();
         }
 
@@ -69,7 +77,7 @@ namespace Rathayuga.Missions
             _ctx = ctx;
             _flag = def.PFirst("moved_flag", "fail_flag");
             _r = def.PNum("stay_in_radius_m", 0);
-            if (_r <= 0 && def.PBool("stay_in_radius")) _r = 5;
+            if (_r <= 0 && def.PBool("stay_in_radius")) _r = def.Location != null && def.RadiusM > 0 ? def.RadiusM : 5;
             bool hasLoc = def.Location != null && ctx.TryResolveLocation(def.Location, out _centre);
             if (_r > 0)
             {
