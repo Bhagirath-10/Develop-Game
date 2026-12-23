@@ -1531,7 +1531,7 @@ export class Game {
       m.userData.icon.position.y = (b.kind === 'npc' ? 0 : 3.4) + 0.15 * Math.sin(t * 2.2);
       m.userData.icon.rotation.y = t * 1.4;
       // (a beam near the camera is a wall of light over half the picture: it fades out from 16 m to 9 m)
-      if (m.userData.beam) { const c = this.c.camera ? this.c.camera.position : this.state.pos, w = this.sceneOf(v), k = Math.min(1, (Math.hypot(w.x - c.x, w.z - c.z) - 9) / 7); m.userData.beam.visible = dist > 6 && k > 0; m.userData.beam.material.opacity = Math.max(0, k); }
+      if (m.userData.beam) { const c = this.c.camera ? this.c.camera.position : this.state.pos, w = this.sceneOf(v), k = Math.min(1, (Math.hypot(w.x - c.x, w.z - c.z) - 9) / 7); m.userData.beam.visible = dist > 6 && k > 0; m.userData.beam.material.opacity = Math.max(0, k); m.userData.beam.position.y = b.follow && b.kind !== 'npc' ? 2.3 : 0; }      // (one who runs: over his head, not on him)
       poseMarker(m, b.radius, t);
       m.userData.icon.visible = b.kind === 'npc' ? dist > 3 : dist > 4.5;
       const s = b.kind === 'npc' ? 1 : THREE.MathUtils.clamp(dist / 25, 1, 6); m.userData.icon.scale.setScalar(s);

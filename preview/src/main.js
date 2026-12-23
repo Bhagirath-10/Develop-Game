@@ -4,6 +4,7 @@ import { NearHide, camFloor } from './game/camclear.js';
 import { SolidProbe } from './game/solid_probe.js';
 import { Solid } from './game/solid.js';
 import { declutter } from './ui/label_declutter.js';
+import { inTopBand } from './ui/labelzone.js';
 import { crownLimit, solidHit } from './game/player/mountcollide.js';
 import * as THREE from 'three';
 import { setSight, SIGHT } from './render/sightcut.js';
@@ -1114,7 +1115,7 @@ function frame(now) {
   ui.afterRender(renderer.domElement);
   labels.poi = state.view !== 'npc'; labels.poiFar = state.view === 'overview' ? 4000 : 600;
   labels.update(camera, innerWidth, innerHeight);
-  declutter(labels.el);           // no name on top of another (ui/label_declutter.js)
+  declutter(labels.el, inTopBand);           // no name on top of another (ui/label_declutter.js)
   updateHud(now);
   // the minimap ten times a second on the phone tier (it is a canvas the browser composites anew each time)
   if (!(looks.T.phone || looks.T.miniEvery) || now - miniT > (looks.T.miniEvery || 95)) { miniT = now; drawMinimap(); }

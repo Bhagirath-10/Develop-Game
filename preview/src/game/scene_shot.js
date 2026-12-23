@@ -51,6 +51,8 @@ export function shotFault(g, cam, who, listener, nice) {
   for (const x of near) if (ray.intersectObjects(carried(obj(x)), false).length) return `what ${x === 'hero' ? 'the hero' : x.npcId || x.id} carries covers ${name}`;
   const ground = g.world.heightAt(c, false); if (ground !== null && ground !== undefined && c.y < ground + 0.15) return 'the camera is in the ground';
   if (!g.lineOfSight(c, f) || !g.lineOfSight(f, c)) return `a wall covers ${name}`;
+  // (a spear held before the face: thin, so also a little to the left and right of the line)
+  if (nice) for (const x of near) { const parts = carried(obj(x)); if (parts.length) for (const s of [-0.07, 0.07]) { const q = d.clone().multiplyScalar(len).add(V(-d.z, 0, d.x).multiplyScalar(s)); ray.set(c, q.normalize()); if (ray.intersectObjects(parts, false).length) return `what ${x === 'hero' ? 'the hero' : x.npcId || x.id} carries stands before the face of ${name}`; } }
   if (nice) for (const n of ['hero', ...g.npcs.values()]) {
     if (n === who || (n !== 'hero' && (n.gone || !n.loaded || !n.pos))) continue;
     const h = g.face(n); if (h.distanceTo(c) < f.distanceTo(c) || h.distanceTo(f) > 7) continue;
@@ -98,8 +100,15 @@ export function handShot(g, w) {
   const l = lineOf(g, w), n = l && l.hand && g.npcByMission(l.hand), b = n && n.rig && n.rig.bones && n.rig.bones['DEF-hand.R']; if (!b) return null;
   const p = b.getWorldPosition(V()), f = V(Math.sin(n.yaw), 0, Math.cos(n.yaw)); p.addScaledVector(f, 0.07); w.t0 = w.t0 || performance.now(); const k = Math.min(1, (performance.now() - w.t0) / 4000);
   w.handAt = w.handAt && w.handAt.distanceTo(p) < 0.4 ? w.handAt.lerp(p, 0.15) : p.clone();
-  return { pos: w.handAt.clone().add(V(Math.sin(n.yaw + 0.75) * 0.72, 0.52, Math.cos(n.yaw + 0.75) * 0.72).multiplyScalar(1.12 - 0.22 * k)), look: w.handAt.clone().add(V(0, 0.03, 0)), fov: 34 };
+  const from = (a, up) => w.handAt.clone().add(V(Math.sin(n.yaw + a) * 0.72, up, Math.cos(n.yaw + a) * 0.72).multiplyScalar(1.12 - 0.22 * k)), look = w.handAt.clone().add(V(0, 0.03, 0));
+  // from the side where nobody sits between, nor in the camera
+  if (!w.hand) w.hand = [0.75, 0.3, 1.2, -0.1, -0.5, -0.9, 1.6].flatMap((a) => [[a, 0.52], [a, 0.8]]).find(([a, up]) => { const c = from(a, up); return ['hero', ...g.npcs.values()].every((x) => x === n || (x !== 'hero' && (x.gone || !x.loaded || !x.pos)) || clearOf(g.face(x), c, look)) && open(g, c, look, 0.12); }) || [0.2, 1.05];
+  return { pos: from(...w.hand), look, fov: 34 };
 }
+// the trunk of somebody (his face given) is neither at the camera nor between it and what it looks at
+function clearOf(f, c, at) { if (f.y < Math.min(c.y, at.y) - 0.1) return true; for (let i = 0; i < 5; i++) { const q = c.clone().lerp(at, i / 5); if (Math.hypot(q.x - f.x, q.z - f.z) < 0.42 - 0.03 * i) return false; } return true; }
+// nothing stands between, also not a pillar a little beside the line (half: how far beside, in metres)
+export function open(g, c, at, half) { const d = flat(at.clone().sub(c)).normalize(), side = V(-d.z, 0, d.x); return [0, -half, half].every((s) => g.lineOfSight(c.clone().addScaledVector(side, s * 0.4), at.clone().addScaledVector(side, s))); }
 // a wide, a close, a low picture or one from the side for this line
 function kindOf(g, w) {
   const line = lineOf(g, w); if (!line) return null;

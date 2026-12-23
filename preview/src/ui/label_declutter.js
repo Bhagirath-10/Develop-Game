@@ -5,7 +5,7 @@
 const ROW = 22;             // a tag's height and the gap over it (px)
 const boxes = [];
 export function widthOf(el) { const t = el.textContent || ''; if (el._w && el._wt === t) return el._w; el._wt = t; el._w = Math.max(30, t.length * (el.classList.contains('poi') ? 6.2 : 7) + 16); return el._w; }
-export function declutter(root) {
+export function declutter(root, taken = null) {          // taken(y): the line of what to do is there (labelzone.js inTopBand)
   if (!root) return 0;
   const list = [];
   for (const el of root.children) {
@@ -24,7 +24,7 @@ export function declutter(root) {
       ok = true;
       for (const b of boxes) if (Math.abs(b.x - x) < b.w + w + 2 && Math.abs(b.y - at) < ROW - 0.5) { ok = false; at = b.y - ROW; break; }
     }
-    const lift = Math.round(y - at); if (lift > 3 * ROW + 8) ok = false;
+    const lift = Math.round(y - at); if (lift > 3 * ROW + 8 || (lift && taken && taken(y - lift))) ok = false;        // (nor into the line of what to do)
     if (!ok) { el.style.display = 'none'; moved++; continue; }
     if (lift) { el.style.marginTop = `-${lift}px`; el._lift = lift; moved++; }
     boxes.push({ x, y: y - lift, w });
