@@ -402,10 +402,17 @@ export class Tactics {
   }
   // where a body lands after a knock-back (melee.knock) or a dodge (p in the mission's frame): the one function for it,
   // so the body-separation work (ui10/solid) can put a safe-placement rule here
-  // (doc 21 A7) never into a wall, a trunk or another body: the push is shortened (all, two thirds, a third) until the
-  // way and the spot are free, else he stays where he is
+  // one place for a body to land (a knock-back, a dodge, "the next man" coming in): solid.js's free place when it is on;
+  // else (doc 21 A7) never into a wall, a trunk or another body: the push is shortened (all, two thirds, a third)
   landAt(n, p) {
-    const g = this.g, h = this.h; const from = n.pos.clone(); const d = flat(p).sub(flat(from)); const L = d.length(); if (L < 1e-3) return;
+    const g = this.g, h = this.h;
+    if (g.solid && g.solid.on) {
+      const d = flat(p).sub(flat(n.pos)), L = d.length();
+      if (L > 1e-3 && L < 1.5) { if (!g.stepClear(n, d.divideScalar(L), L)) return; } else if (L >= 1.5 && g.world.heightAt(g.sceneOf(p), false) !== null) p = g.free(p, 5, 0.5);
+      g.sys.moveThing(n, g.onGround(p.clone())); return;
+    }
+    const from = n.pos.clone(); const d = flat(p).sub(flat(from)); const L = d.length(); if (L < 1e-3) return;
+    if (L >= 1.5) { g.sys.moveThing(n, g.onGround(g.free ? g.free(p.clone(), 5, 0.6) : p.clone())); return; }      // (a man coming in from afar)
     const dir = d.clone().divideScalar(L); const sFrom = g.sceneOf(from);
     for (const k of [1, 0.66, 0.33]) {
       const q = from.clone().addScaledVector(dir, L * k); const sq = g.sceneOf(q);
