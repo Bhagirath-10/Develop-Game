@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { serve } from './serve.mjs';
 import { audit } from './report_acting.mjs';
 import { roleOf } from './src/game/acting_rules.js';
+import { knownParts } from './part_names.mjs'; knownParts('ACTING_PARTS', ['audit', 'desk', 'phone', 'beasts']);
 
 const require = createRequire(import.meta.url);
 let playwright;

@@ -21,6 +21,7 @@ import { content } from './ui/content.js';
 import { MeshoptSimplifier } from 'meshoptimizer/simplifier';
 import { timed, span } from './render/perf.js';
 import { SHORT, bigFace } from './render/pieces.js';
+import { openPalace } from './render/doorways.js';
 import { Landmarks, marksOf, markAt, markBox, markable, markNear } from './render/landmarks.js';
 
 THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
@@ -363,6 +364,7 @@ async function finishTile(group, ground, st, place, opts, groundBvh) {
   // Static town mesh: walls, gates, palace, houses, huts, roads, river strip, fields.
   // PBR tiles (manifest static_pbr): GLTFLoader already made MeshStandardMaterial with map, normalMap, roughnessMap,
   // aoMap and vertex colours (COLOR_0 = colour variation x baked corner shading); flat shading where the mesh has no normals.
+  timed('tile_doors', () => openPalace(place, st.scene));      // the palace's steps and the doors of its hall
   const solids = [];
   st.scene.traverse((o) => {
     if (!o.isMesh) return;

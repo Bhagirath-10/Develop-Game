@@ -430,7 +430,12 @@
         },
         { "do": "spawn_npc", "id": "stragglers_1", "npc": "npc_x_sindhu_straggler_tall", "model": "soldier", "location": "loc_exile_ashrama" },
         { "do": "spawn_npc", "id": "stragglers_2", "npc": "npc_x_sindhu_straggler_old", "model": "soldier", "location": "loc_exile_ashrama_east" },
-        { "do": "set_npc_task", "id": "stragglers", "task": "fight_player" }
+        { "do": "set_npc_task", "id": "stragglers", "task": "fight_player" },
+        { "do": "set_npc_task", "id": "draupadi", "task": "walk_to", "location": "loc_exile_ashrama" },
+        { "do": "set_npc_task", "id": "dhaumya", "task": "walk_to", "location": "loc_exile_ashrama" },
+        { "do": "set_npc_task", "id": "yudhishthira", "task": "walk_to", "location": "loc_exile_ashrama" },
+        { "do": "set_npc_task", "id": "nakula", "task": "walk_to", "location": "loc_exile_ashrama" },
+        { "do": "set_npc_task", "id": "sahadeva", "task": "walk_to", "location": "loc_exile_ashrama" }
       ],
       "objectives": [
         {
@@ -508,7 +513,11 @@
         {
           "do": "play_cutscene",
           "conversation": "c_k_brief"
-        }
+        },
+        { "do": "set_npc_task", "id": "jayadratha", "task": "walk_to", "location": "loc_exile_ashrama" },
+        { "do": "set_npc_task", "id": "kotikasya", "task": "walk_to", "location": "loc_exile_ashrama" },
+        { "do": "set_npc_task", "id": "sindhu_foot", "task": "walk_to", "location": "loc_exile_ashrama" },
+        { "do": "set_npc_task", "id": "kshema", "task": "walk_to", "location": "loc_exile_ashrama" }
       ],
       "objectives": [
         {

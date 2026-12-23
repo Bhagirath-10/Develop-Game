@@ -160,7 +160,7 @@
     {
       "id": "home",
       "checkpoint": true,
-      "on_enter": [ { "do": "play_dialogue", "conversation": "c_road" } ],
+      "on_enter": [ { "do": "play_dialogue", "conversation": "c_road" }, { "do": "set_npc_task", "id": "spies", "task": "follow_player" } ],
       "objectives": [
         {
           "id": "drive_home",

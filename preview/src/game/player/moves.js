@@ -139,7 +139,7 @@ export class Moves {
     this.frameNo = (this.frameNo || 0) + 1;
     if (inp.sprintTap) { const t = performance.now(); this.sprintTaps = this.sprintTaps.filter((x) => t - x.t < 600 || this.frameNo - x.f <= 10); this.sprintTaps.push({ t, f: this.frameNo }); }
     const wantSprint = moving && (inp.sprintEdge || (inp.sprintHeld && this.sprintTaps.length >= 2) || (inp.sprintHeld && inp.sprintAlways));
-    if (!inp.sprintHeld && !inp.sprintEdge) this.sprintTaps.length = Math.min(this.sprintTaps.length, 1);
+    if (!inp.sprintHeld && !inp.sprintEdge && this.sprintTaps.length > 1) this.sprintTaps = this.sprintTaps.slice(-1);          // (the newest: with the oldest kept, who ran and then tapped twice did not sprint)
     if (wantSprint && this.crouch) this.crouch = false;
     const depth = this.depthUnder();
     this.swim = depth > SWIM_DEPTH; this.wade = !this.swim && depth > WADE_DEPTH;

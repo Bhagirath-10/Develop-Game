@@ -13,6 +13,7 @@ export const PH = {
   haze2: { x: 0, y: 1, z: 0, w: 0.4 },                 // sun direction (world), haze over the sky at the horizon
   haze3: { x: 0, y: 1 / 70, z: 260, w: 520 },          // haze base height, fall-off with height, the far fade from .. to (m)
   hazeMark: { x: 0, y: 0, z: 0, w: 1e6 },              // the landmark whose near version is drawn (landmarks.js): its middle x, z, half its side, its foot (m)
+  hazeWall: { x: 0, y: 0, z: 0, w: 1e6 },              // the same for the town wall: the middle x, z of its square, half its side, its foot (m)
   grade0: { x: 1, y: 1, z: 0, w: 0.28 },               // saturation, contrast, on (1), vignette
   grade1: { x: 0, y: 0, z: 0, w: 1 },                  // warm highlights, 1 / drawing width
   grade2: { x: 0, y: 0, z: 0, w: 1 },                  // cool shadows, 1 / drawing height
@@ -53,7 +54,9 @@ vec3 phHazeApply( vec3 col, vec3 d ) {
   #ifdef LANDMARK_FAR
     float far = phMarkFade( dist );
   #else
-    float far = p.y > phHazeMark.w && max( abs( p.x - phHazeMark.x ), abs( p.z - phHazeMark.y ) ) < phHazeMark.z ? phMarkFade( dist ) : smoothstep( phHaze3.z, phHaze3.w, dist );
+    bool mark = p.y > phHazeMark.w && max( abs( p.x - phHazeMark.x ), abs( p.z - phHazeMark.y ) ) < phHazeMark.z;
+    mark = mark || ( p.y > phHazeWall.w && abs( max( abs( p.x - phHazeWall.x ), abs( p.z - phHazeWall.y ) ) - phHazeWall.z ) < 7.5 );
+    float far = mark ? phMarkFade( dist ) : smoothstep( phHaze3.z, phHaze3.w, dist );
   #endif
   float amount = max( 1.0 - exp( - integ ), far );
   return mix( min( col, vec3( 200.0 ) ), phScatter( rd ), clamp( amount, 0.0, 1.0 ) );

@@ -19,11 +19,14 @@ function geoms() {
   };
   // one alpha for all of a flat shape, in its colours
   const flat = (g, o) => { const n = g.attributes.position.count, c = new Float32Array(n * 4).fill(1); for (let i = 0; i < n; i++) c[i * 4 + 3] = o; g.setAttribute('color', new THREE.BufferAttribute(c, 4)); return g; };
-  const ring = () => new THREE.RingGeometry(0.9, 1, 64).rotateX(-Math.PI / 2);
+  const ring = (inner = 0.9, n = 64) => new THREE.RingGeometry(inner, 1, n).rotateX(-Math.PI / 2);
   shared = {
     beam: mergeGeometries([beam(0.95, 70, 0.3), beam(0.2, 70, 0.75)]),
     area: mergeGeometries([flat(new THREE.CircleGeometry(1, 48).rotateX(-Math.PI / 2), 0.16), flat(ring(), 0.95)]),
     ring: ring(),
+    // a wide place: a ring of a tenth of its size was a yellow road (300 m: 30 m broad, all the ground was gold)
+    mid: mergeGeometries([flat(new THREE.CircleGeometry(1, 48).rotateX(-Math.PI / 2), 0.1), flat(ring(0.96, 80), 0.9)]), midRing: ring(0.96, 80),
+    wide: flat(ring(0.985, 112), 0.8), wideRing: ring(0.985, 112),
     gem: new THREE.OctahedronGeometry(0.35, 0).scale(0.8, 1.3, 0.8),
   };
   return shared;
@@ -49,11 +52,16 @@ export function makeMarker(kind) {
   return g;
 }
 
+// which ring for a place of this radius: its line is never broader than 1.4 m; over 90 m he stands in a whole field and
+// sees no ring of it (the beam and the arrow on the map show where)
+export const ringOf = (r) => (r <= 8 ? 'area' : r <= 25 ? 'mid' : r <= 90 ? 'wide' : null);
+
 // each frame: the ground ring the size of the place (radius in metres, at least 1.6 m), the pulse running out
 export function poseMarker(m, radius, t) {
   const a = m.userData.area; if (!a) return;
-  const r = Math.max(1.6, radius || 1.6);
-  a.children[0].scale.setScalar(r);
-  const k = (t * 0.6) % 1; const p = m.userData.pulse;
+  const r = Math.max(1.6, radius || 1.6), S = ringOf(r); a.visible = S !== null; if (!S) return;
+  const G = geoms(), place = a.children[0], p = m.userData.pulse; place.geometry = G[S]; p.geometry = G[S === 'area' ? 'ring' : S + 'Ring'];
+  place.scale.setScalar(r);
+  const k = (t * 0.6) % 1;
   p.scale.setScalar(r * (0.35 + 0.65 * k)); p.material.opacity = 0.7 * (1 - k);
 }

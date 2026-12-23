@@ -13,6 +13,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { serve } from './serve.mjs';
+import { knownParts } from './part_names.mjs'; knownParts('GREEN_PARTS', ['places', 'again', 'ride', 'steps', 'cost']);
 
 const require = createRequire(import.meta.url);
 let playwright;
