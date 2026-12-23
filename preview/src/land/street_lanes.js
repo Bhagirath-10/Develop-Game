@@ -72,8 +72,8 @@ export function freeLanes(place) {
       if (!to) along(0, q.mid); if (!to && q.mid) along(x < m ? S.e - SIDE - x : S.w + SIDE - x, false);
       res.sets++;
       if (!to) { for (const t of q.of) { drop.add(t); boxes.delete(t); } res.gone += q.of.length; continue; }
-      // (the ground there: as high as the nearest thing of the street stands)
-      const z = (x, y) => { let n = null, d0 = 1e9; for (const [t] of boxes) if (!own.has(t) && t.z !== undefined) { const d = Math.hypot(t.pos[0] - x, t.pos[1] - y); if (d < d0) { d0 = d; n = t.z; } } return n; };
+      // (the ground there: between the heights of the four nearest things of the street)
+      const z = (x, y) => { const n = []; for (const [t] of boxes) if (!own.has(t) && t.z !== undefined) n.push([Math.hypot(t.pos[0] - x, t.pos[1] - y) + 0.1, t.z]); if (!n.length) return null; let a = 0, b = 0; for (const [d, h] of n.sort((p, q) => p[0] - q[0]).slice(0, 4)) { a += h / d; b += 1 / d; } return Math.round(a / b * 100) / 100; };
       for (const t of q.of) { t.pos = [Math.round((t.pos[0] + to[0]) * 100) / 100, Math.round((t.pos[1] + to[1]) * 100) / 100]; const h = z(...t.pos); if (h !== null) t.z = h; boxes.set(t, boxOf(t)); }
       res.moved += q.of.length;
     }
