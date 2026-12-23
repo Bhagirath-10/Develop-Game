@@ -320,7 +320,7 @@
           "id": "catch_snatcher",
           "type": "follow",
           "target": "npc_x_lute_snatcher",
-          "location": "loc_arena_gate",
+          "location": "loc_market_lane",
           "radius_m": 4,
           "hud": {
             "key": "m.side_w_singing_suta.o.catch_snatcher",

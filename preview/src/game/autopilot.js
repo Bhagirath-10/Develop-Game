@@ -656,7 +656,9 @@ export class Autopilot {
     if (!goal) { this.why = `${d.id}: no end place`; return; }
     if (tgt.fetch) { this.travel(tgt.pos, this.speedFor(o), dt, 1.5, `${d.id}: to ${d.target}`); return; }      // he waits to be fetched
     // stay with the escorted: wait when he falls behind
-    if (flat(tgt.pos).distanceTo(flat(g.heroF0())) > 8) { this.why = `${d.id}: waiting for ${d.target}`; return; }
+    // (who does not come for 10 s is fetched, as a player goes back for him: the bull stood among the stalls after the chase)
+    const off = flat(tgt.pos).distanceTo(flat(g.heroF0())); if (off <= 8) this.leftAt = null; if (off <= 2.5) this.fetching = false;
+    if (off > 8 || this.fetching) { if (this.leftAt == null) this.leftAt = this.simT; if (this.fetching || this.simT - this.leftAt > 10) { this.fetching = true; this.travel(tgt.pos, this.speedFor(o), dt, 2.2, `${d.id}: back to ${d.target}`); return; } this.why = `${d.id}: waiting for ${d.target}`; return; }
     this.travel(goal, Math.min(this.speedFor(o), g.sys.vehicle ? SPEED.chariot : SPEED.run), dt, 0.5, d.id);
   }
   do_follow(o, dt) {

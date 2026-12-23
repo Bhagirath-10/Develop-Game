@@ -192,8 +192,8 @@
           "type": "talk_to",
           "hud": {
             "key": "m.side_re_flood_at_the_ferry.o.people",
-            "en": "Get the three of them into the boat, the old woman first.",
-            "hi": "तीनों को नाव में बिठाओ, बूढ़ी माँ को पहले।"
+            "en": "Get all three into the boat, the girl first.",
+            "hi": "तीनों को नाव में बिठाओ, लड़की को पहले।"
           },
           "target": "npc_a_farmer",
           "location": "loc_ganga_sandbar_hastina",

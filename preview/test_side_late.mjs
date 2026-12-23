@@ -34,6 +34,8 @@ for (const [n, p] of plays.entries()) {
   let st = {}, k = 0, face = { lines: 0, bad: [] }; const seen = [];
   const shot = async (tag) => {
     if (!PICS) return;
+    // (the robot runs faster than a slow machine lays out a town: he stood on bare ground before the royal stables)
+    await page.waitForFunction(() => { const G = window.__preview.game._game, k = G.f0ToKm(G.heroF0()); return !G.sys.builtTile(k) || G.world.tileAt(k.x, k.y); }, null, { timeout: 60000 }).catch(() => {});
     try {
       // (in a scene nobody is turned: its people and its camera stay as the player sees them)
       // a wide look at the people of the scene, without the title card over them; a moment for bodies still loading

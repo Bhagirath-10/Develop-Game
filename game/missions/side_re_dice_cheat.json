@@ -179,7 +179,7 @@
           "id": "catch_cheat",
           "type": "follow",
           "target": "npc_x_dice_cheat",
-          "location": "loc_dice_hall",
+          "location": "loc_hastina_royal_road",
           "radius_m": 4,
           "hud": {
             "key": "m.side_re_dice_cheat.o.catch_cheat",

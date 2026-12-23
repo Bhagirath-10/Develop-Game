@@ -146,7 +146,7 @@
           "id": "catch_boy",
           "type": "follow",
           "target": "npc_x_lost_boy",
-          "location": "loc_ganga_eastern_steps",
+          "location": "loc_karna_prayer_place",
           "radius_m": 3,
           "hud": {
             "key": "m.side_re_lost_child.o.catch_boy",
