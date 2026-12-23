@@ -122,6 +122,7 @@ const HOLD_BOW = { armL: [-0.25, -0.8, 0.4, -0.1, -0.2, 1, 0.8] };
 const SHIELD_UP = { armL: [-0.15, -0.3, 0.95, 0.75, 0.45, 0.45, 1] };
 const LANCE = { armR: [0.25, -0.6, 0.6, 0, 0, 1, 1], blade: [0, -0.08, 1, 1] };
 
+const MANY = { hp: [1, 1.25, 1.6], dmg: [1, 1.15, 1.34] };      // the rank and file of a group (extraHp, extraDmg) in chapters 1-3, 4-9, 10-18: ch17's four bandits took 6 of 100 prana
 const PAUSE = [1, 0.7, 0.5];      // a foe's pause between his blows: chapters 1-3, 4-9, 10-18 (tier() below)
 export class Tactics {
   constructor(h) {
@@ -174,7 +175,7 @@ export class Tactics {
     // file of a battle, felled in two or three blows each (Easy 0.35, Normal 0.45, Hard 0.6 of a man's health); their
     // blows weaker too; never a named champion
     const extra = kind !== 'champion' && (!!n.extraFor || this.standsForMany(n));      // (extraFor: the men mission_twists.js sends beside such a body)
-    n.maxHp = Math.round(base * D.hp * (extra ? D.extraHp : 1)); if (n.hp == null || n.hp === 100 || !n.hurt) n.hp = n.maxHp;
+    n.maxHp = Math.round(base * D.hp * (extra ? Math.min(0.75, D.extraHp * MANY.hp[this.tier()]) : 1)); if (n.hp == null || n.hp === 100 || !n.hurt) n.hp = n.maxHp;
     const T = n.tac = { kind, K, state: 'idle', t: 0, cd: rnd(0.3, 1.2), token: false, engaged: false, alerted: false, poise: K.poise, hits: 0, slotA: null,
       band: n.group || n.localId || n.hostileFor || 'all', openUntil: 0, warn: null, warnK: 0, say: null, mounted: false, retreated: false, waitT: 0, combo: 0, heavy: false, extra };
     this.dress(n);
@@ -570,7 +571,7 @@ export class Tactics {
 
   // ---------------------------------------------------------------- the blow lands on the hero (melee.incoming decides)
   hitHero(n, base, kind) {
-    const g = this.g; let dmg = base * this.D.dmg * (n.tac && n.tac.extra ? this.D.extraDmg : 1);
+    const g = this.g; let dmg = base * this.D.dmg * (n.tac && n.tac.extra ? Math.min(1, this.D.extraDmg * MANY.dmg[this.tier()]) : 1);
     if (g.autopilot && g.autopilot.on) dmg *= 0.33;         // the mission robot does not block or roll
     const sys = g.sys; sys.hitBy = n; sys.hitKind = kind;
     const before = sys.heroHp;
