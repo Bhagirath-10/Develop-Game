@@ -103,7 +103,7 @@ async function balance(R, check) {
       if (process.env.BALANCE_TRACE) for (const l of await E(() => window.__bot.tr)) console.log('    ' + JSON.stringify(l));
     }
     await ctx.close();
-    const wins = rows.filter((r) => r.win).length, lows = rows.map((r) => r.low).sort((a, b) => a - b), med = lows[Math.floor(lows.length / 2)];
+    const wins = rows.filter((r) => r.win).length, lows = rows.map((r) => r.low).sort((a, b) => a - b), half = lows.length >> 1, med = lows.length % 2 ? lows[half] : (lows[half - 1] + lows[half]) / 2;
     R.balance[ch] = { mission: mid, stage, diff, wins, tries, lows, median: med };
     console.log(`  BALANCE ch${ch} ${diff}: ${wins}/${tries} wins, lowest prana ${lows.join(' ')} (median ${med})`);
     const [lo, hi] = WANT(ch);
