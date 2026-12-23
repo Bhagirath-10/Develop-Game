@@ -347,6 +347,13 @@ export class PauseMap {
       placesAt.push({ p, x, y, at: take(x, y, 11) });
     }
     const leader = (x, y, at) => { if (Math.hypot(at[0] - x, at[1] - y) < 2) return; ctx.strokeStyle = 'rgba(20,14,8,0.75)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(at[0], at[1]); ctx.stroke(); ctx.fillStyle = 'rgba(20,14,8,0.85)'; ctx.beginPath(); ctx.arc(x, y, 2.2, 0, Math.PI * 2); ctx.fill(); };
+    // the icons of the land's towns take their room before the names (Hastinapura's sat in the middle of its own name)
+    const tilePlaces = tm ? tm.places() : [], landAt = [];
+    if (this.ml) for (const p of this.ml.places(this, w, h)) {
+      // a town of the built tiles has its name there already: its icon goes under the name
+      const onTile = tilePlaces.some((q) => Math.hypot(q.x - p.t.x, q.y - p.t.y) < 0.4);
+      landAt.push({ p, onTile, at: take(p.x, p.y + (onTile ? 26 : 0), p.big ? 12 : 10) });
+    }
     // the names of the towns and places of the built tiles (src/ui/mappaint.js), bold over the land
     if (this.labels && tm && s >= 150) {
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -361,22 +368,19 @@ export class PauseMap {
         const nm = big ? p.name.toUpperCase() : p.name;
         const hw = ctx.measureText(nm).width / 2 + 4, hh = size / 2 + 3;
         const y0 = y - (big ? 0 : 16);
-        const hits = (Y) => marks.filter((o) => o.x + o.r > x - hw && o.x - o.r < x + hw && o.y + o.r > Y - hh && o.y - o.r < Y + hh).length;
-        let best = y0, bn = hits(y0);
-        for (const dy of [-26, 26, -48, 48]) { if (!bn) break; const n = hits(y0 + dy); if (n < bn) { bn = n; best = y0 + dy; } }
-        if (marks.some((o) => o.ui && o.x + o.r > x - hw && o.x - o.r < x + hw && o.y + o.r > best - hh && o.y - o.r < best + hh)) continue;     // (not under the map's buttons)
-        shown.push([x, best]); names.push([x - hw, best - hh, x + hw, best + hh]);
+        const hits = (X, Y) => marks.filter((o) => o.x + o.r > X - hw && o.x - o.r < X + hw && o.y + o.r > Y - hh && o.y - o.r < Y + hh).length;
+        let bx = x, best = y0, bn = hits(x, y0);
+        for (const [dx, dy] of [[0, -26], [0, 26], [0, -48], [0, 48], [hw, -14], [hw, 14], [-hw, -14], [-hw, 14], [0, -70], [0, 70]]) { if (!bn) break; const n = hits(x + dx, y0 + dy); if (n < bn) { bn = n; bx = x + dx; best = y0 + dy; } }
+        if (marks.some((o) => o.ui && o.x + o.r > bx - hw && o.x - o.r < bx + hw && o.y + o.r > best - hh && o.y - o.r < best + hh)) continue;     // (not under the map's buttons)
+        shown.push([bx, best]); names.push([bx - hw, best - hh, bx + hw, best + hh]);
         ctx.lineWidth = big ? 4 : 3; ctx.strokeStyle = 'rgba(20,14,8,0.8)'; ctx.fillStyle = big ? '#fff3d6' : '#f4ead6';
-        ctx.strokeText(nm, x, best); ctx.fillText(nm, x, best);
+        ctx.strokeText(nm, bx, best); ctx.fillText(nm, bx, best);
       }
     }
     // the land's towns and camps: icons (gold: found, a ride there) and names in both languages; Bharata's names
     if (this.ml) {
-      const tilePlaces = tm ? tm.places() : [];
-      for (const p of this.ml.places(this, w, h)) {
-        // a town of the built tiles has its name there already: its icon goes under the name
-        const onTile = tilePlaces.some((q) => Math.hypot(q.x - p.t.x, q.y - p.t.y) < 0.4);
-        const at = take(p.x, p.y + (onTile ? 26 : 0), p.big ? 12 : 10); this.ml.drawPlaceIcon(ctx, p, at[0], at[1]);
+      for (const { p, onTile, at } of landAt) {
+        this.ml.drawPlaceIcon(ctx, p, at[0], at[1]);
         if (!this.labels || (!p.big && s < 700) || onTile) continue;
         const [a, b] = this.ml.nameOf(p.t, lang); const size = p.big ? Math.round(Math.min(20, Math.max(12, s * 0.018))) : 12;
         const ny = at[1] - (p.big ? 22 : 17), hw = a.length * size * 0.36 + 6;
