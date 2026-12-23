@@ -822,6 +822,14 @@ function updateCamera(dt) {
   }
   if (!state.fast) { d = crownLimit(world, pivot, back, d); if (land) d = land.flora.crownLimit(pivot, back, d); }      // (and the land's trees: src/land/flora.js)          // out of the tree crowns (src/game/player/mountcollide.js)
   if (land && !state.fast) { const t = land.towns.rayDist(pivot, back, d + 0.3); if (t < Infinity) d = Math.min(d, Math.max(0.6, (t - 0.3) / Math.max(0.3, Math.hypot(back.x, back.z)))); }      // the land's walls and houses (src/land/towns.js)
+  // sitting, kneeling, drinking low: a real distance (the camera sat in his shoulder, his head half the phone: int5
+  // phone_sit). Leaves, awnings and props do not pull it in then, only walls of the tiles and the land's towns do.
+  if ((state.camLift || 0) < -0.1 && d < 2.4 && !state.fast) {
+    let hard = Math.min(2.4, dist); const walls = solidsNear(state.pos);
+    for (const off of [0, -0.22, 0.22]) { ray.set(pivot.clone().addScaledVector(right, off), back); ray.far = hard + 0.3; const hit = walls.length ? ray.intersectObjects(walls, false)[0] : null; if (hit) hard = Math.min(hard, Math.max(0.9, hit.distance - 0.3)); }
+    if (land) { const t = land.towns.rayDist(pivot, back, hard + 0.3); if (t < Infinity) hard = Math.min(hard, Math.max(0.9, (t - 0.3) / Math.max(0.3, Math.hypot(back.x, back.z)))); }
+    d = Math.max(d, hard);
+  }
   cam.d = d < cam.d ? d : cam.d + (d - cam.d) * Math.min(1, dt * 2.5);
   camera.position.copy(pivot).addScaledVector(back, cam.d);
   // pulled in close by a wall: up over his head, looking down past it (not on his neck; doc 20 #5)
