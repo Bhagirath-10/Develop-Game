@@ -124,7 +124,10 @@ async function partBow() {
   const P = await phone('bow', '?title=0&events=0'); await P.ready();
   check('bow: the stage begins', (await start(P, 'ch01_school_of_arms', 'practice')) === 'practice');
   await P.page.waitForFunction(() => !!window.__preview.game._game.arch && document.querySelector('.g-tbtn.draw'));
-  const st = () => P.E(() => { const g = window.__preview.game._game, d = document.querySelector('.g-tbtn.draw'), r = d.getBoundingClientRect(), a = g.arch; return { words: [...document.querySelectorAll('.g-tbtn')].map((b) => b.textContent), glow: d.classList.contains('btn-glow'), hint: g.hud.hintBox.classList.contains('on') ? g.hud.hintBox.textContent : '', left: a && a.left, draw: a && a.draw, talk: !!g.runner.dialogue.current, yaw: g.state.camYaw, x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width }; });
+  // (a hint of the lesson stands 60 s of the clock; a busy machine came to look later than that.  How long each stood is kept: gone
+  // before its time is a fault, gone after it is not)
+  await P.E(() => { const b = window.__preview.game._game.hud.hintBox, H = window.__hint = { text: '', from: 0, stood: 0 }; const see = () => { const on = b.classList.contains('on'), t = performance.now(); if (on && b.textContent !== H.text) Object.assign(H, { text: b.textContent, from: t, stood: 0 }); else if (!on && H.text && !H.stood) H.stood = t - H.from; }; see(); new MutationObserver(see).observe(b, { attributes: true, childList: true, characterData: true, subtree: true }); });
+  const st = () => P.E(() => { const g = window.__preview.game._game, d = document.querySelector('.g-tbtn.draw'), r = d.getBoundingClientRect(), a = g.arch; return { words: [...document.querySelectorAll('.g-tbtn')].map((b) => b.textContent), glow: d.classList.contains('btn-glow'), hint: g.hud.hintBox.classList.contains('on') ? g.hud.hintBox.textContent : window.__hint.stood > 55000 ? window.__hint.text : '', stood: Math.round(window.__hint.stood / 1000), on: g.hud.hintBox.classList.contains('on'), left: a && a.left, draw: a && a.draw, talk: !!g.runner.dialogue.current, yaw: g.state.camYaw, x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width }; });
   // (nobody aims at the player or at the teacher: a prince who turns to the speaker lowers his bow; the view turns to the straw men)
   const bows = () => P.E(() => { const g = window.__preview.game._game, ry = Math.atan2(g.rangeDir.x, g.rangeDir.z), d = (a) => Math.abs(Math.atan2(Math.sin(a), Math.cos(a))); return [...g.npcs.values()].filter((n) => n.model === 'prince' && n.act).map((n) => ({ who: n.localId, off: +d(n.yaw - ry).toFixed(2), act: n.act.id })); });
   // (seen in two looks with frames between them: in the frame in which he turns the bow is still up)
@@ -136,17 +139,17 @@ async function partBow() {
   check('bow: the view has turned to the targets', await P.E(() => { const g = window.__preview.game._game, h = g.heroF0(), T = g.straw[Math.floor(g.straw.length / 2)].pos, a = Math.atan2(T.x - h.x, T.z - h.z) - g.state.camYaw; return Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) < 0.45; }));
   await P.frames(2); let s = await st();
   check('bow: the two buttons are in the language of the game', LANG === 'hi' ? s.words.join() === 'साधें,खींचें' : s.words.join() === 'Aim,Draw', s.words);
-  check('bow: Draw glows; the hint names the button, not a mouse', s.glow && (LANG === 'hi' ? /खींचें/ : /Draw/).test(s.hint) && !/mouse|माउस/i.test(s.hint), s.hint);
+  check('bow: Draw glows; the hint names the button, not a mouse', s.glow && (LANG === 'hi' ? /खींचें/ : /Draw/).test(s.hint) && !/mouse|माउस/i.test(s.hint), [s.hint, s.stood]);
   await P.shot('hold', 'the lesson: the button glows, the hint names it');
   const T = (type, x, y) => P.cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 7 }] });
   const x0 = s.x, y0 = s.y, yaw0 = s.yaw;
   await T('touchStart', x0, y0); await P.page.waitForFunction(() => window.__preview.game._game.arch.draw > 0.9, null, { polling: 50 });
   for (let i = 1; i <= 6; i++) { await T('touchMove', x0 - i * 8, y0 - i * 2); await P.frames(1); }
-  s = await st(); check('bow: held down, the thumb slides and the view turns', Math.abs(s.yaw - yaw0) > 0.02 && s.left === 5, { yaw0, yaw: s.yaw }); check('bow: the next word: slide, let go; no glow while he draws', s.hint && !s.glow, s.hint);
+  s = await st(); check('bow: held down, the thumb slides and the view turns', Math.abs(s.yaw - yaw0) > 0.02 && s.left === 5, { yaw0, yaw: s.yaw }); check('bow: the next word: slide, let go; no glow while he draws', s.hint && !s.glow, [s.hint, s.stood]);
   await P.shot('slide', 'drawing: the second word');
   await T('touchEnd'); await P.frames(3); s = await st();
-  check('bow: the finger lifts: the arrow flies, the lesson is over', s.left === 4 && !s.glow && !s.hint, s);
-  await T('touchStart', x0, y0); await P.frames(2); await T('touchEnd'); await P.frames(2); s = await st(); check('bow: it does not come again', !s.glow && !s.hint, s);
+  check('bow: the finger lifts: the arrow flies, the lesson is over', s.left === 4 && !s.glow && !s.on, s);
+  await T('touchStart', x0, y0); await P.frames(2); await T('touchEnd'); await P.frames(2); s = await st(); check('bow: it does not come again', !s.glow && !s.on, s);
   await P.shot('done', 'after the first arrow');
   await P.ctx.close();
 }
