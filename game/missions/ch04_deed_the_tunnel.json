@@ -197,6 +197,9 @@
   },
   "replay": { "allowed": true},
   "start_stage": "the_plan",
+  "fail_tips": {
+    "died": {"key": "m.ch04_deed_the_tunnel.tip.died", "en": "Watch the ground. Leave the red ring.", "hi": "ज़मीन देखो। लाल घेरे से बाहर निकलो।"}
+  },
   "stages": [
     {
       "id": "the_plan",

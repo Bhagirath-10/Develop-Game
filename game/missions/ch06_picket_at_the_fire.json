@@ -73,6 +73,9 @@
   },
   "replay": { "allowed": false, "reason": "The chapter's lasting Dharma choice (tag dharma_choice) is made once (doc 02 B11, doc 16 M21); it is never replayed." },
   "start_stage": "muster",
+  "fail_tips": {
+    "died": {"key": "m.ch06_picket_at_the_fire.tip.died", "en": "Leave the red rings. Run ahead of the fire.", "hi": "लाल घेरों से निकलो। आग से आगे दौड़ो।"}
+  },
   "stages": [
     {
       "id": "muster",

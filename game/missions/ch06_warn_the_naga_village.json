@@ -689,6 +689,7 @@
     }
   ],
   "fail_tips": {
+    "died": {"key": "m.ch06_warn_the_naga_village.tip.died", "en": "Keep out of the red rings and off the trunks.", "hi": "लाल घेरों और तैरते तनों से दूर रहो।"},
     "left_boats": {
       "key": "m.ch06_warn_the_naga_village.tip.boats",
       "en": "Stay at the landing while they load.",

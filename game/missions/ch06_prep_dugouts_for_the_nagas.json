@@ -29,6 +29,9 @@
   "replay": { "allowed": true },
   "start_stage": "the_ferry",
 
+  "fail_tips": {
+    "died": {"key": "m.ch06_prep_dugouts_for_the_nagas.tip.died", "en": "Steer early. Pass beside the trunks.", "hi": "पहले से नाव मोड़ो। तनों के बगल से निकलो।"}
+  },
   "stages": [
     {
       "id": "the_ferry",
