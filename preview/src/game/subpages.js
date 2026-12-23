@@ -31,14 +31,15 @@ export function subtitlePages(text) {
 
 // The objective line of the HUD: the later chapters' objectives tell a scene and then what to do ("Arjuna's chariot
 // has driven out between the two armies, and stopped. Hold your place.").  A long one (over 10 words) shows its last
-// sentence, what to do, unless that is only a warning ("Do not let them bolt"), then its first.  Short ones (all of
-// chapters 1-2) are shown whole.
+// sentence, what to do, unless that is only a warning ("Do not let them bolt", "छलकाना मत।"), then the one before it.
+// Short ones (all of chapters 1-2) are shown whole.
+const warns = (s) => /^(do not|don't|never|but|and|let no|kill no|no one|nobody)\b/i.test(s) || (!s.includes(',') && /\s(मत(\s+\S+){0,2}|न\s+\S+)[।!]$/.test(s)) || /\sमत[।!]$/.test(s);
 export function shortObjective(text) {
   const t = String(text || '').trim();
   if (n(t) <= 10) return t;
   const ss = t.split(/(?<=[.!?।])\s+/).filter(Boolean);
   if (ss.length < 2) return t;
   const last = ss[ss.length - 1];
-  if (/^(do not|don't|never|but|and)\b/i.test(last) || n(last) < 2) return ss[0];
+  if (warns(last) || n(last) < 2) return ss.slice(0, -1).reverse().find((x) => !warns(x) && n(x) > 1) || ss[0];
   return last;
 }

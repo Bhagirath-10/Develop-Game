@@ -190,7 +190,7 @@
           "id": "mugger",
           "npc": "npc_mugger",
           "model": "mugger",
-          "location": "loc_khandava_reed_ford"
+          "location": "loc_khandava_reed_deep"
         },
         {
           "do": "set_npc_task",
@@ -243,6 +243,14 @@
             "en": "You killed the mugger. The boatman will not cross where the river's guardian was killed.",
             "hi": "तुमने मगर को मार डाला। जहाँ नदी के रखवाले को मारा गया, वहाँ नाविक पार नहीं करेगा।"
           }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "set_npc_task",
+          "id": "mugger",
+          "task": "walk_to",
+          "location": "loc_khandava_reed_deep"
         }
       ],
       "next": "the_watcher"
