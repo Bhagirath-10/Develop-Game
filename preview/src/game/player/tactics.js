@@ -48,11 +48,11 @@ export const KINDS = {
 // ---- the difficulty (Settings > Difficulty: katha / yoddha / maharathi)
 export const DIFF = {
   easy: { attackers: 1, archers: 1, riders: 1, maxEngaged: 3, windup: 1.0, heavyWindup: 1.4, aim: 1.6, open: 1.4, gap: [2.2, 3.4], dmg: 0.6, hp: 0.85, react: 0.42, block: 0.5, dodge: 0.5,
-    sight: 18, sneakSight: 6, stall: 6, help: 12, callT: 1.4, learn: 2, flank: 0, frontOnly: true, combo: 0, lead: 0, charge: 6.5, flee: 1.2, waver: 4, pile: false, retreatT: 4 },
+    sight: 18, sneakSight: 6, stall: 6, extraHp: 0.35, extraDmg: 0.6, felledHeal: 12, help: 12, callT: 1.4, learn: 2, flank: 0, frontOnly: true, combo: 0, lead: 0, charge: 6.5, flee: 1.2, waver: 4, pile: false, retreatT: 4 },
   normal: { attackers: 2, archers: 2, riders: 1, maxEngaged: 5, windup: 0.72, heavyWindup: 1.05, aim: 1.15, open: 1.0, gap: [1.3, 2.4], dmg: 1.0, hp: 1.0, react: 0.24, block: 1.0, dodge: 1.0,
-    sight: 28, sneakSight: 9, stall: 4, help: 22, callT: 1.0, learn: 1, flank: 0.5, frontOnly: false, combo: 1, lead: 0.4, charge: 8, flee: 1, waver: 3, pile: true, retreatT: 3 },
+    sight: 28, sneakSight: 9, stall: 4, extraHp: 0.45, extraDmg: 0.75, felledHeal: 6, help: 22, callT: 1.0, learn: 1, flank: 0.5, frontOnly: false, combo: 1, lead: 0.4, charge: 8, flee: 1, waver: 3, pile: true, retreatT: 3 },
   hard: { attackers: 3, archers: 3, riders: 2, maxEngaged: 8, windup: 0.5, heavyWindup: 0.82, aim: 0.8, open: 0.7, gap: [0.7, 1.4], dmg: 1.45, hp: 1.15, react: 0.12, block: 1.4, dodge: 1.4,
-    sight: 40, sneakSight: 12, stall: 2.5, help: 36, callT: 0.7, learn: 0, flank: 1, frontOnly: false, combo: 1, lead: 0.85, charge: 9.5, flee: 0.6, waver: 1.8, pile: true, retreatT: 2 },
+    sight: 40, sneakSight: 12, stall: 2.5, extraHp: 0.6, extraDmg: 1.0, felledHeal: 2, help: 36, callT: 0.7, learn: 0, flank: 1, frontOnly: false, combo: 1, lead: 0.85, charge: 9.5, flee: 0.6, waver: 1.8, pile: true, retreatT: 2 },
 };
 const FROM_SETTING = { katha: 'easy', yoddha: 'normal', maharathi: 'hard', easy: 'easy', normal: 'normal', hard: 'hard' };
 export function difficulty() {
@@ -163,12 +163,31 @@ export class Tactics {
     const kind = this.kindOf(n); const K = KINDS[kind]; const D = this.D;
     // health: the kind's (a 100 nobody set is the old default); a number a system set (an encounter's 60) is kept
     const base = n.hp == null || (n.hp === 100 && !n.hurt) ? K.hp : n.hp;
-    n.maxHp = Math.round(base * D.hp); if (n.hp == null || n.hp === 100 || !n.hurt) n.hp = n.maxHp;
+    // a body that stands for several men of a group (a battle: "stop the spearmen (4)" with one body): the rank and
+    // file of a battle, felled in two or three blows each (Easy 0.35, Normal 0.45, Hard 0.6 of a man's health); their
+    // blows weaker too; never a named champion
+    const extra = kind !== 'champion' && this.standsForMany(n);
+    n.maxHp = Math.round(base * D.hp * (extra ? D.extraHp : 1)); if (n.hp == null || n.hp === 100 || !n.hurt) n.hp = n.maxHp;
     const T = n.tac = { kind, K, state: 'idle', t: 0, cd: rnd(0.3, 1.2), token: false, engaged: false, alerted: false, poise: K.poise, hits: 0, slotA: null,
-      band: n.group || n.localId || n.hostileFor || 'all', openUntil: 0, warn: null, warnK: 0, say: null, mounted: false, retreated: false, waitT: 0, combo: 0, heavy: false };
+      band: n.group || n.localId || n.hostileFor || 'all', openUntil: 0, warn: null, warnK: 0, say: null, mounted: false, retreated: false, waitT: 0, combo: 0, heavy: false, extra };
     this.dress(n);
     this.log.push(`init ${n.id} ${kind} hp ${n.hp}`);
     return T;
+  }
+  // one body of a defeat objective that counts more men than it has bodies (systems.damage gets him up as the next)
+  standsForMany(n) {
+    const sys = this.g && this.g.sys; if (!sys || !sys.activeDefeat) return false;
+    const o = sys.activeDefeat().find((x) => sys.defeatEntities(x.def).includes(n));
+    return !!(o && (o.def.count || 1) > sys.defeatEntities(o.def).length);
+  }
+  // the hero's side fights round him (the armies of army.js in a clash, or his own men near him): they take some of
+  // the foes' turns
+  battle() {
+    const g = this.g, a = g && g.army;
+    if (a && a.on && ['clash', 'push', 'hold', 'fall_back'].includes(a.state)) return true;
+    const hero = g.heroF0();
+    let n = 0; for (const m of g.npcs.values()) if (!m.down && !m.gone && (m.task === 'follow_player' || m.escort || m.ally) && flat(m.pos).distanceTo(flat(hero)) < 15) n++;
+    return n >= 2;
   }
   dress(n) {
     const T = n.tac; if (!n.rig || T.dressed) return; T.dressed = true; T.dressedRig = n.rig;
@@ -283,7 +302,7 @@ export class Tactics {
           if (T.heavy) { T.openUntil = now() + D.open; this.counts.opens++; this.hint('t_hint_open', 2.5); }
         }
         break;
-      case 'recover': if (T.openUntil > now()) T.warn = 'open'; if (T.t <= 0) { this.release(n); T.cd = rnd(...D.gap); this.toCircle(n); } break;
+      case 'recover': if (T.openUntil > now()) T.warn = 'open'; if (T.t <= 0) { this.release(n); T.cd = rnd(...D.gap) * (this.inBattle ? 1.4 : 1); this.toCircle(n); } break;
       case 'guard': if (d > 2.6) g.sys.step(n, hero, dt, 1.2, 2.2); if (T.t <= 0) this.toCircle(n); break;
       case 'parry': if (T.t <= 0) this.toCircle(n); break;
       case 'dodge': {
@@ -503,7 +522,7 @@ export class Tactics {
 
   // ---------------------------------------------------------------- the blow lands on the hero (melee.incoming decides)
   hitHero(n, base, kind) {
-    const g = this.g; let dmg = base * this.D.dmg;
+    const g = this.g; let dmg = base * this.D.dmg * (n.tac && n.tac.extra ? this.D.extraDmg : 1);
     if (g.autopilot && g.autopilot.on) dmg *= 0.33;         // the mission robot does not block or roll
     const sys = g.sys; sys.hitBy = n; sys.hitKind = kind;
     const before = sys.heroHp;
@@ -555,7 +574,7 @@ export class Tactics {
     mel.knock(a, at.kind === 'heavy' ? 0.7 : 0.3);
     if (n.down) {
       if (mel.lock === a) mel.lock = null;
-      this.release(n); T.state = 'gone'; this.stop(0.11);
+      this.release(n); T.state = 'gone'; this.stop(0.11); this.felled(n);
       if (T.mounted) this.dismount(n);
       if (T.leader) this.leaderFell(n);
       return true;
@@ -595,10 +614,13 @@ export class Tactics {
     const T = n.tac; if (!T) return;
     if (T.mounted) this.dismount(n);
     this.release(n); T.state = 'relieve'; T.t = 1.4; T.warn = null;
+    this.felled(n);
     if (n.obj) n.obj.rotation.z = Math.PI / 2;
     const mel = this.h.melee; if (mel.lock && mel.lock.ref === n) mel.lock = null;
     this.log.push('fell ' + n.id);
   }
+  // a man of the foe felled: the hero gets his breath (Easy 12, Normal 6, Hard 2 prana), as between the waves of a fight
+  felled(n) { const g = this.g; if (g.sys.heroHp > 0) this.h.heal(this.D.felledHeal); void n; }
   // the hero parried him (melee.stagger)
   parried(n, s) { const T = n.tac; if (!T) return; this.release(n); T.state = 'stagger'; T.t = s + 0.4; T.openUntil = now() + s + 0.4; this.counts.opens++; this.flash('parry'); this.stop(0.12); }
   leaderFell(L) {
@@ -638,7 +660,8 @@ export class Tactics {
     melee.forEach((n, i) => { const T = n.tac; if (T.state === 'circle' || T.state === 'reserve') T.state = i < D.maxEngaged ? 'circle' : 'reserve'; });
     const holders = foes.filter((n) => n.tac.token && n.tac.tokenKind === 'melee').length;
     const reeling = h.melee.flinch > 0.15 || h.moves.bala < 5;
-    const want = D.attackers + (D.pile && reeling ? 1 : 0);
+    const allies = this.battle(); this.inBattle = allies;
+    const want = Math.max(1, D.attackers - (allies ? 1 : 0)) + (D.pile && reeling && !allies ? 1 : 0);
     this.maxTokens = Math.max(this.maxTokens, holders);
     if (holders < want) {
       const free = melee.filter((n) => n.tac.state === 'circle' && n.tac.cd <= 0 && !n.tac.token);
@@ -658,7 +681,7 @@ export class Tactics {
     // circling), the nearest man who can fight takes the next turn at once (Easy 6 s, Normal 4 s, Hard 2.5 s)
     if (!this.lastBlowT) this.lastBlowT = now();
     const close = melee.concat(foes.filter((n) => n.tac.state === 'retreat' && n.tac.kind !== 'archer')).filter((n) => n.tac.engaged && n.tac.d < 10);
-    if (close.length && now() - this.lastBlowT > D.stall && !foes.some((n) => n.tac.token && n.tac.tokenKind === 'melee')) {
+    if (close.length && now() - this.lastBlowT > D.stall * (this.inBattle ? 1.5 : 1) && !foes.some((n) => n.tac.token && n.tac.tokenKind === 'melee')) {
       const n = close.sort((a, b) => a.tac.d - b.tac.d)[0];
       n.tac.cd = 0; n.tac.waitT = 99; if (n.tac.state === 'retreat' || n.tac.state === 'reserve' || n.tac.state === 'guard') n.tac.state = 'circle';
       this.lastBlowT = now(); this.log.push('no_stall ' + n.id);
@@ -727,7 +750,8 @@ export class Tactics {
     if (T.state === 'recover' && T.openUntil > now()) return;          // open after his heavy blow: he cannot
     const heavy = at.kind === 'heavy' || at.weapon === 'kick';
     const r = Math.random();
-    const pParry = heavy ? 0 : K.parry * D.block, pBlock = heavy ? 0 : K.block * D.block, pDodge = (K.dodge + (heavy ? 0.15 : 0)) * D.dodge;
+    const ex = T.extra ? 0.5 : 1;        // the rank and file of a battle guard and slip half as often
+    const pParry = heavy ? 0 : K.parry * D.block * ex, pBlock = heavy ? 0 : K.block * D.block * ex, pDodge = (K.dodge + (heavy ? 0.15 : 0)) * D.dodge * ex;
     if (r < pParry) { T.state = 'parry'; T.t = 0.45; this.release(n); this.log.push('parry ' + n.id); }
     else if (r < pParry + pBlock) { T.state = 'guard'; T.t = rnd(0.6, 1.0); this.release(n); }
     else if (r < pParry + pBlock + pDodge) {
