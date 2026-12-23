@@ -12,6 +12,7 @@ export const PH = {
   haze1: { x: 0, y: 0, z: 0, w: 0 },                   // sun colour of the glow, glow strength
   haze2: { x: 0, y: 1, z: 0, w: 0.4 },                 // sun direction (world), haze over the sky at the horizon
   haze3: { x: 0, y: 1 / 70, z: 260, w: 520 },          // haze base height, fall-off with height, the far fade from .. to (m)
+  hazeMark: { x: 0, y: 0, z: 0, w: 1e6 },              // the landmark whose near version is drawn (landmarks.js): its middle x, z, half its side, its foot (m)
   grade0: { x: 1, y: 1, z: 0, w: 0.28 },               // saturation, contrast, on (1), vignette
   grade1: { x: 0, y: 0, z: 0, w: 1 },                  // warm highlights, 1 / drawing width
   grade2: { x: 0, y: 0, z: 0, w: 1 },                  // cool shadows, 1 / drawing height
@@ -35,6 +36,12 @@ vec3 phScatter( vec3 rd ) {
   float mu = max( dot( rd, phHaze2.xyz ), 0.0 );
   return phHaze0.rgb + phHaze1.rgb * phHaze1.w * ( 0.75 * pow( mu, 10.0 ) + 0.18 * mu * mu );
 }
+// a great landmark (the palace, a gate: landmarks.js) keeps its shape past the far fade and is gone at 1 500 m
+float phMarkFade( float dist ) {
+  float w = phHaze3.w;
+  float s = 0.25 * smoothstep( phHaze3.z, w, dist ) + 0.3 * clamp( ( dist - w ) / ( 2.0 * w ), 0.0, 1.0 );
+  return mix( s, 1.0, smoothstep( w * 2.0, max( 1500.0, w * 2.5 ), dist ) );
+}
 vec3 phHazeApply( vec3 col, vec3 d ) {
   float dist = max( length( d ), 1e-3 );
   vec3 rd = d / dist;
@@ -42,7 +49,13 @@ vec3 phHazeApply( vec3 col, vec3 d ) {
   float k = rd.y * fall * dist;
   float h = max( cameraPosition.y - phHaze3.x, 0.0 );
   float integ = phHaze0.w * exp( - fall * h ) * ( abs( k ) > 1e-4 ? ( 1.0 - exp( - k ) ) / ( rd.y * fall ) : dist );
-  float amount = max( 1.0 - exp( - integ ), smoothstep( phHaze3.z, phHaze3.w, dist ) );
+  vec3 p = cameraPosition + d;
+  #ifdef LANDMARK_FAR
+    float far = phMarkFade( dist );
+  #else
+    float far = p.y > phHazeMark.w && max( abs( p.x - phHazeMark.x ), abs( p.z - phHazeMark.y ) ) < phHazeMark.z ? phMarkFade( dist ) : smoothstep( phHaze3.z, phHaze3.w, dist );
+  #endif
+  float amount = max( 1.0 - exp( - integ ), far );
   return mix( min( col, vec3( 200.0 ) ), phScatter( rd ), clamp( amount, 0.0, 1.0 ) );
 }
 // the same haze over the sky (rd: the view direction)
