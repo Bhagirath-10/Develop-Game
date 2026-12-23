@@ -1,0 +1,983 @@
+{
+ "started": "2026-12-23T23:19:52.689Z",
+ "lang": "en",
+ "vp": {
+  "width": 800,
+  "height": 360
+ },
+ "checks": [
+  {
+   "name": "clock: ch18_the_forest_fire is played to its end",
+   "ok": true,
+   "detail": {
+    "why": "tell: waiting for the choice",
+    "stage": null,
+    "fails": []
+   }
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [],
+ "errors": [],
+ "missions": [
+  {
+   "id": "ch18_the_forest_fire",
+   "status": "passed",
+   "why": "tell: waiting for the choice",
+   "wall_s": 23,
+   "game_s": 652,
+   "from_last_end_m": null,
+   "total": {
+    "still": 95,
+    "cutscene": 139,
+    "move": 398,
+    "still+talk": 8,
+    "move+talk": 19,
+    "minigame": 1,
+    "answer": 0
+   },
+   "metres": 947,
+   "skippedKm": 0,
+   "spans": {
+    "leaving": {
+     "metres": 205,
+     "by": {
+      "still": 77.6,
+      "cutscene": 39.9,
+      "move": 135.3
+     }
+    },
+    "hermitage": {
+     "metres": 147,
+     "by": {
+      "still+talk": 0.1,
+      "move+talk": 18.8,
+      "move": 21.9,
+      "still": 4.2
+     }
+    },
+    "vidura_walks": {
+     "metres": 63,
+     "by": {
+      "still": 8.5,
+      "move": 36.5,
+      "cutscene": 31.5
+     }
+    },
+    "the_fire": {
+     "metres": 184,
+     "by": {
+      "still": 0.2,
+      "move": 51.1,
+      "cutscene": 46.5,
+      "minigame": 1
+     }
+    },
+    "escape": {
+     "metres": 175,
+     "by": {
+      "still": 3.7,
+      "move": 102.8
+     }
+    },
+    "farewell": {
+     "metres": 173,
+     "by": {
+      "cutscene": 19.8,
+      "still": 0.2,
+      "move": 49.7,
+      "move+talk": 0.1,
+      "still+talk": 8.3,
+      "answer": 0.1
+     }
+    }
+   },
+   "quiet": [
+    {
+     "t": 117,
+     "m": "ch18_the_forest_fire",
+     "s": "leaving",
+     "secs": 138,
+     "metres": 205,
+     "pic": true
+    },
+    {
+     "t": 274,
+     "m": "ch18_the_forest_fire",
+     "s": "hermitage",
+     "secs": 71,
+     "metres": 142,
+     "pic": true
+    },
+    {
+     "t": 377,
+     "m": "ch18_the_forest_fire",
+     "s": "the_fire",
+     "secs": 51,
+     "metres": 184,
+     "pic": true
+    },
+    {
+     "t": 475,
+     "m": "ch18_the_forest_fire",
+     "s": "escape",
+     "secs": 106,
+     "metres": 175,
+     "pic": true
+    },
+    {
+     "t": 602,
+     "m": "ch18_the_forest_fire",
+     "s": "farewell",
+     "secs": 50,
+     "metres": 172,
+     "pic": true
+    }
+   ],
+   "jumps": [
+    {
+     "t": 0,
+     "m": null,
+     "s": null,
+     "metres": 328
+    },
+    {
+     "t": 120,
+     "m": "ch18_the_forest_fire",
+     "s": "leaving",
+     "metres": 355
+    },
+    {
+     "t": 274,
+     "m": "ch18_the_forest_fire",
+     "s": "hermitage",
+     "metres": 5587
+    },
+    {
+     "t": 303,
+     "m": "ch18_the_forest_fire",
+     "s": "vidura_walks",
+     "metres": 302
+    },
+    {
+     "t": 380,
+     "m": "ch18_the_forest_fire",
+     "s": "the_fire",
+     "metres": 487
+    },
+    {
+     "t": 479,
+     "m": "ch18_the_forest_fire",
+     "s": "escape",
+     "metres": 836
+    },
+    {
+     "t": 605,
+     "m": "ch18_the_forest_fire",
+     "s": "farewell",
+     "metres": 5668
+    }
+   ],
+   "fails": [],
+   "choices": [
+    "c_tell: exact"
+   ],
+   "log": [
+    {
+     "t": 77,
+     "m": "ch18_the_forest_fire",
+     "s": "leaving",
+     "kind": "line",
+     "text": "Vasanti. For forty years you have listened at doors for me.",
+     "who": "npc_vidura",
+     "secs": 4.8,
+     "conv": "c_vidura",
+     "k": "cutscene"
+    },
+    {
+     "t": 81.9,
+     "m": "ch18_the_forest_fire",
+     "s": "leaving",
+     "kind": "line",
+     "text": "Today I ask something else.",
+     "who": "npc_vidura",
+     "secs": 3,
+     "conv": "c_vidura",
+     "k": "cutscene"
+    },
+    {
+     "t": 84.8,
+     "m": "ch18_the_forest_fire",
+     "s": "leaving",
+     "kind": "line",
+     "text": "Ask, lord.",
+     "who": "p_vasanti",
+     "secs": 2.1,
+     "conv": "c_vidura",
+     "k": "cutscene"
+    },
+    {
+     "t": 86.9,
+     "m": "ch18_the_forest_fire",
+     "s": "leaving",
+     "kind": "line",
+     "text": "My brother goes to the forest to end his life as an ascetic.",
+     "who": "npc_vidura",
+     "secs": 5.4,
+     "conv": "c_vidura",
+     "k": "cutscene"
+    },
+    {
+     "t": 92.4,
+     "m": "ch18_the_forest_fire",
+     "s": "leaving",
+     "kind": "line",
+     "text": "Gandhari goes with him. Kunti will not let them go alone. I go too.",
+     "who": "npc_vidura",
+     "secs": 5.7,
+     "conv": "c_vidura",
+     "k": "cutscene"
+    },
+    {
+     "t": 98.1,
+     "m": "ch18_the_forest_fire",
+     "s": "leaving",
+     "kind": "line",
+     "text": "Sanjaya will not stay without his king.",
+     "who": "npc_vidura",
+     "secs": 3.6,
+     "conv": "c_vidura",
+     "k": "cutscene"
+    },
+    {
+     "t": 101.7,
+     "m": "ch18_the_forest_fire",
+     "s": "leaving",
+     "kind": "line",
+     "text": "Five old people in a forest. We need someone with young eyes.",
+     "who": "npc_vidura",
+     "secs": 5.1,
+     "conv": "c_vidura",
+     "k": "cutscene"
+    },
+    {
+     "t": 106.8,
+     "m": "ch18_the_forest_fire",
+     "s": "leaving",
+     "kind": "line",
+     "text": "Younger than ours, at least.",
+     "who": "npc_vidura",
+     "secs": 3,
+     "conv": "c_vidura",
+     "k": "cutscene"
+    },
+    {
+     "t": 109.8,
+     "m": "ch18_the_forest_fire",
+     "s": "leaving",
+     "kind": "line",
+     "text": "My eyes are fifty years old, lord.",
+     "who": "p_vasanti",
+     "secs": 3.6,
+     "conv": "c_vidura",
+     "k": "cutscene"
+    },
+    {
+     "t": 113.3,
+     "m": "ch18_the_forest_fire",
+     "s": "leaving",
+     "kind": "line",
+     "text": "Then they are the youngest we have.",
+     "who": "npc_vidura",
+     "secs": 3.6,
+     "conv": "c_vidura",
+     "k": "cutscene"
+    },
+    {
+     "t": 116.9,
+     "m": "ch18_the_forest_fire",
+     "s": "leaving",
+     "kind": "objective",
+     "text": "Gandhari holds the king's shoulder; Kunti holds Gandhari's. Lead the blind king and queen out through the city."
+    },
+    {
+     "t": 120.1,
+     "m": "ch18_the_forest_fire",
+     "s": "leaving",
+     "kind": "toast",
+     "text": "Near: West gate of Hastinapura"
+    },
+    {
+     "t": 242.8,
+     "m": "ch18_the_forest_fire",
+     "s": "leaving",
+     "kind": "objective",
+     "text": "Citizens come weeping. Let them say goodbye (3)."
+    },
+    {
+     "t": 252.9,
+     "m": "ch18_the_forest_fire",
+     "s": "leaving",
+     "kind": "toast",
+     "text": "Talk: Townsman"
+    },
+    {
+     "t": 254,
+     "m": "ch18_the_forest_fire",
+     "s": "leaving",
+     "kind": "toast",
+     "text": "Talk: Townsman"
+    },
+    {
+     "t": 255.1,
+     "m": "ch18_the_forest_fire",
+     "s": "leaving",
+     "kind": "toast",
+     "text": "Talk: Townsman"
+    },
+    {
+     "t": 255.1,
+     "m": "ch18_the_forest_fire",
+     "s": "leaving",
+     "kind": "line",
+     "text": "Mother, stay. You lived in the forest for us all those years.",
+     "who": "npc_bhima",
+     "secs": 5.1,
+     "conv": "c_kunti_bhima",
+     "k": "scripted"
+    },
+    {
+     "t": 255.1,
+     "m": "ch18_the_forest_fire",
+     "s": "hermitage",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 255.1,
+     "m": "ch18_the_forest_fire",
+     "s": "hermitage",
+     "kind": "objective",
+     "text": "Gather fruit and roots in the forest (8)."
+    },
+    {
+     "t": 259,
+     "m": "ch18_the_forest_fire",
+     "s": "hermitage",
+     "kind": "line",
+     "text": "Vasanti, is that you at the water?",
+     "who": "npc_gandhari",
+     "secs": 3.6,
+     "conv": "c_hermitage",
+     "k": "scripted"
+    },
+    {
+     "t": 262.6,
+     "m": "ch18_the_forest_fire",
+     "s": "hermitage",
+     "kind": "line",
+     "text": "Your step is slower than it was.",
+     "who": "npc_gandhari",
+     "secs": 3.6,
+     "conv": "c_hermitage",
+     "k": "scripted"
+    },
+    {
+     "t": 266.2,
+     "m": "ch18_the_forest_fire",
+     "s": "hermitage",
+     "kind": "line",
+     "text": "Everyone's is, my queen.",
+     "who": "p_vasanti",
+     "secs": 2.7,
+     "conv": "c_hermitage",
+     "k": "scripted"
+    },
+    {
+     "t": 268.9,
+     "m": "ch18_the_forest_fire",
+     "s": "hermitage",
+     "kind": "line",
+     "text": "Leave the roots, sister will scold me for eating them raw again.",
+     "who": "npc_kunti",
+     "secs": 5.1,
+     "conv": "c_hermitage",
+     "k": "scripted"
+    },
+    {
+     "t": 274.3,
+     "m": "ch18_the_forest_fire",
+     "s": "hermitage",
+     "kind": "toast",
+     "text": "Near: Forest of Gangadvara"
+    },
+    {
+     "t": 295.4,
+     "m": "ch18_the_forest_fire",
+     "s": "hermitage",
+     "kind": "toast",
+     "text": "1 / 8"
+    },
+    {
+     "t": 295.5,
+     "m": "ch18_the_forest_fire",
+     "s": "hermitage",
+     "kind": "toast",
+     "text": "2 / 8"
+    },
+    {
+     "t": 295.5,
+     "m": "ch18_the_forest_fire",
+     "s": "hermitage",
+     "kind": "toast",
+     "text": "3 / 8"
+    },
+    {
+     "t": 295.7,
+     "m": "ch18_the_forest_fire",
+     "s": "hermitage",
+     "kind": "toast",
+     "text": "4 / 8"
+    },
+    {
+     "t": 295.8,
+     "m": "ch18_the_forest_fire",
+     "s": "hermitage",
+     "kind": "toast",
+     "text": "5 / 8"
+    },
+    {
+     "t": 295.8,
+     "m": "ch18_the_forest_fire",
+     "s": "hermitage",
+     "kind": "toast",
+     "text": "6 / 8"
+    },
+    {
+     "t": 295.9,
+     "m": "ch18_the_forest_fire",
+     "s": "hermitage",
+     "kind": "toast",
+     "text": "7 / 8"
+    },
+    {
+     "t": 295.9,
+     "m": "ch18_the_forest_fire",
+     "s": "hermitage",
+     "kind": "toast",
+     "text": "0 / 0"
+    },
+    {
+     "t": 296,
+     "m": "ch18_the_forest_fire",
+     "s": "hermitage",
+     "kind": "objective",
+     "text": "Keep the sacred fire through the night."
+    },
+    {
+     "t": 300.1,
+     "m": "ch18_the_forest_fire",
+     "s": "vidura_walks",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 300.1,
+     "m": "ch18_the_forest_fire",
+     "s": "vidura_walks",
+     "kind": "objective",
+     "text": "Vidura, thin as a stick, walks into the trees. Follow him. Do not call out."
+    },
+    {
+     "t": 300.2,
+     "m": "ch18_the_forest_fire",
+     "s": "vidura_walks",
+     "kind": "warning",
+     "text": "Too far! Get closer"
+    },
+    {
+     "t": 303.3,
+     "m": "ch18_the_forest_fire",
+     "s": "vidura_walks",
+     "kind": "toast",
+     "text": "Near: Vidura's tree"
+    },
+    {
+     "t": 337.1,
+     "m": "ch18_the_forest_fire",
+     "s": "vidura_walks",
+     "kind": "objective",
+     "text": "Yudhishthira comes."
+    },
+    {
+     "t": 345.1,
+     "m": "ch18_the_forest_fire",
+     "s": "vidura_walks",
+     "kind": "line",
+     "text": "Uncle! It is Yudhishthira. Speak to me.",
+     "who": "npc_yudhishthira",
+     "secs": 3.6,
+     "conv": "c_vidura_end",
+     "k": "cutscene"
+    },
+    {
+     "t": 348.7,
+     "m": "ch18_the_forest_fire",
+     "s": "vidura_walks",
+     "kind": "line",
+     "text": "Vidura did not speak.",
+     "who": "npc_o_w_singing_suta",
+     "secs": 2.7,
+     "conv": "c_vidura_end",
+     "k": "cutscene"
+    },
+    {
+     "t": 351.4,
+     "m": "ch18_the_forest_fire",
+     "s": "vidura_walks",
+     "kind": "line",
+     "text": "He leaned against the tree and looked at Yudhishthira for a long time,",
+     "who": "npc_o_w_singing_suta",
+     "secs": 5.4,
+     "conv": "c_vidura_end",
+     "k": "cutscene"
+    },
+    {
+     "t": 356.9,
+     "m": "ch18_the_forest_fire",
+     "s": "vidura_walks",
+     "kind": "line",
+     "text": "and the tellers say his life went into his nephew,",
+     "who": "npc_o_w_singing_suta",
+     "secs": 4.5,
+     "conv": "c_vidura_end",
+     "k": "cutscene"
+    },
+    {
+     "t": 361.3,
+     "m": "ch18_the_forest_fire",
+     "s": "vidura_walks",
+     "kind": "line",
+     "text": "as a river goes into the sea.",
+     "who": "npc_o_w_singing_suta",
+     "secs": 3.6,
+     "conv": "c_vidura_end",
+     "k": "cutscene"
+    },
+    {
+     "t": 364.9,
+     "m": "ch18_the_forest_fire",
+     "s": "vidura_walks",
+     "kind": "line",
+     "text": "He is gone. He was always the wisest of us.",
+     "who": "npc_yudhishthira",
+     "secs": 4.5,
+     "conv": "c_vidura_end",
+     "k": "cutscene"
+    },
+    {
+     "t": 369.4,
+     "m": "ch18_the_forest_fire",
+     "s": "vidura_walks",
+     "kind": "line",
+     "text": "(to herself) He never once raised his voice to me.",
+     "who": "p_vasanti",
+     "secs": 4.5,
+     "conv": "c_vidura_end",
+     "k": "cutscene"
+    },
+    {
+     "t": 373.9,
+     "m": "ch18_the_forest_fire",
+     "s": "vidura_walks",
+     "kind": "line",
+     "text": "Not in forty years.",
+     "who": "p_vasanti",
+     "secs": 2.7,
+     "conv": "c_vidura_end",
+     "k": "cutscene"
+    },
+    {
+     "t": 376.6,
+     "m": "ch18_the_forest_fire",
+     "s": "the_fire",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 376.6,
+     "m": "ch18_the_forest_fire",
+     "s": "the_fire",
+     "kind": "objective",
+     "text": "Two years later. Smoke in the forest. Run back to the hermitage."
+    },
+    {
+     "t": 379.8,
+     "m": "ch18_the_forest_fire",
+     "s": "the_fire",
+     "kind": "toast",
+     "text": "Near: The elders' hermitage"
+    },
+    {
+     "t": 381.1,
+     "m": "ch18_the_forest_fire",
+     "s": "the_fire",
+     "kind": "toast",
+     "text": "Found: Hermitage by the gate of the Ganga"
+    },
+    {
+     "t": 427.9,
+     "m": "ch18_the_forest_fire",
+     "s": "the_fire",
+     "kind": "line",
+     "text": "King! The fire is on three sides.",
+     "who": "npc_sanjaya",
+     "secs": 3.6,
+     "conv": "c_stay",
+     "k": "cutscene"
+    },
+    {
+     "t": 427.9,
+     "m": "ch18_the_forest_fire",
+     "s": "the_fire",
+     "kind": "objective",
+     "text": "The old ones will not leave."
+    },
+    {
+     "t": 431.5,
+     "m": "ch18_the_forest_fire",
+     "s": "the_fire",
+     "kind": "line",
+     "text": "We must go to the river, now!",
+     "who": "npc_sanjaya",
+     "secs": 3.6,
+     "conv": "c_stay",
+     "k": "cutscene"
+    },
+    {
+     "t": 435.1,
+     "m": "ch18_the_forest_fire",
+     "s": "the_fire",
+     "kind": "line",
+     "text": "Sanjaya, go. Save yourself. We have walked far enough.",
+     "who": "npc_dhritarashtra",
+     "secs": 4.199999999999999,
+     "conv": "c_stay",
+     "k": "cutscene"
+    },
+    {
+     "t": 439.3,
+     "m": "ch18_the_forest_fire",
+     "s": "the_fire",
+     "kind": "line",
+     "text": "We will sit here facing the east, and let the fire come.",
+     "who": "npc_dhritarashtra",
+     "secs": 5.1,
+     "conv": "c_stay",
+     "k": "cutscene"
+    },
+    {
+     "t": 444.4,
+     "m": "ch18_the_forest_fire",
+     "s": "the_fire",
+     "kind": "line",
+     "text": "Vasanti, take him. You are both too young to die in a forest.",
+     "who": "npc_gandhari",
+     "secs": 5.4,
+     "conv": "c_stay",
+     "k": "cutscene"
+    },
+    {
+     "t": 449.8,
+     "m": "ch18_the_forest_fire",
+     "s": "the_fire",
+     "kind": "line",
+     "text": "Vasanti. Listen. Say this to my sons, exactly as I say it.",
+     "who": "npc_kunti",
+     "secs": 5.1,
+     "conv": "c_stay",
+     "k": "cutscene"
+    },
+    {
+     "t": 454.9,
+     "m": "ch18_the_forest_fire",
+     "s": "the_fire",
+     "kind": "line",
+     "text": "Tell them I was not afraid.",
+     "who": "npc_kunti",
+     "secs": 3.3,
+     "conv": "c_stay",
+     "k": "cutscene"
+    },
+    {
+     "t": 458.2,
+     "m": "ch18_the_forest_fire",
+     "s": "the_fire",
+     "kind": "line",
+     "text": "Tell Yudhishthira to be kind to the suta people.",
+     "who": "npc_kunti",
+     "secs": 4.199999999999999,
+     "conv": "c_stay",
+     "k": "cutscene"
+    },
+    {
+     "t": 462.4,
+     "m": "ch18_the_forest_fire",
+     "s": "the_fire",
+     "kind": "line",
+     "text": "Tell Bhima to eat less and laugh more. And tell them Karna too.",
+     "who": "npc_kunti",
+     "secs": 5.4,
+     "conv": "c_stay",
+     "k": "cutscene"
+    },
+    {
+     "t": 467.8,
+     "m": "ch18_the_forest_fire",
+     "s": "the_fire",
+     "kind": "line",
+     "text": "Tell them I said his name.",
+     "who": "npc_kunti",
+     "secs": 3.3,
+     "conv": "c_stay",
+     "k": "cutscene"
+    },
+    {
+     "t": 471.1,
+     "m": "ch18_the_forest_fire",
+     "s": "the_fire",
+     "kind": "line",
+     "text": "I will say it exactly, lady.",
+     "who": "p_vasanti",
+     "secs": 3.3,
+     "conv": "c_stay",
+     "k": "cutscene"
+    },
+    {
+     "t": 474.4,
+     "m": "ch18_the_forest_fire",
+     "s": "the_fire",
+     "kind": "objective",
+     "text": "Remember Kunti's words for her sons, exactly."
+    },
+    {
+     "t": 475.4,
+     "m": "ch18_the_forest_fire",
+     "s": "escape",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 475.4,
+     "m": "ch18_the_forest_fire",
+     "s": "escape",
+     "kind": "objective",
+     "text": "Lead Sanjaya through the burning forest to the river."
+    },
+    {
+     "t": 475.4,
+     "m": "ch18_the_forest_fire",
+     "s": "escape",
+     "kind": "timer",
+     "text": "t_fire 170 s"
+    },
+    {
+     "t": 478.6,
+     "m": "ch18_the_forest_fire",
+     "s": "escape",
+     "kind": "toast",
+     "text": "Near: Ganga bank at Gangadvara"
+    },
+    {
+     "t": 581.9,
+     "m": "ch18_the_forest_fire",
+     "s": "farewell",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 581.9,
+     "m": "ch18_the_forest_fire",
+     "s": "farewell",
+     "kind": "line",
+     "text": "I told the king everything I saw for eighteen days, Vasanti.",
+     "who": "npc_sanjaya",
+     "secs": 4.8,
+     "conv": "c_sanjaya",
+     "k": "cutscene"
+    },
+    {
+     "t": 581.9,
+     "m": "ch18_the_forest_fire",
+     "s": "farewell",
+     "kind": "objective",
+     "text": "Sanjaya goes north."
+    },
+    {
+     "t": 586.8,
+     "m": "ch18_the_forest_fire",
+     "s": "farewell",
+     "kind": "line",
+     "text": "I cannot tell this.",
+     "who": "npc_sanjaya",
+     "secs": 2.7,
+     "conv": "c_sanjaya",
+     "k": "cutscene"
+    },
+    {
+     "t": 589.4,
+     "m": "ch18_the_forest_fire",
+     "s": "farewell",
+     "kind": "line",
+     "text": "I will go north, to the mountains, and say nothing ever again.",
+     "who": "npc_sanjaya",
+     "secs": 5.1,
+     "conv": "c_sanjaya",
+     "k": "cutscene"
+    },
+    {
+     "t": 594.6,
+     "m": "ch18_the_forest_fire",
+     "s": "farewell",
+     "kind": "line",
+     "text": "Then I will tell it, Sanjaya.",
+     "who": "p_vasanti",
+     "secs": 3.3,
+     "conv": "c_sanjaya",
+     "k": "cutscene"
+    },
+    {
+     "t": 597.8,
+     "m": "ch18_the_forest_fire",
+     "s": "farewell",
+     "kind": "line",
+     "text": "Somebody has to carry the last word home.",
+     "who": "p_vasanti",
+     "secs": 3.9,
+     "conv": "c_sanjaya",
+     "k": "cutscene"
+    },
+    {
+     "t": 601.7,
+     "m": "ch18_the_forest_fire",
+     "s": "farewell",
+     "kind": "objective",
+     "text": "Go back to Hastinapura."
+    },
+    {
+     "t": 604.9,
+     "m": "ch18_the_forest_fire",
+     "s": "farewell",
+     "kind": "toast",
+     "text": "Near: Royal palace of Hastinapura"
+    },
+    {
+     "t": 651.6,
+     "m": "ch18_the_forest_fire",
+     "s": "farewell",
+     "kind": "line",
+     "text": "Vasanti. The sage Narada has told us how they died.",
+     "who": "npc_yudhishthira",
+     "secs": 4.5,
+     "conv": "c_tell",
+     "k": "choice"
+    },
+    {
+     "t": 651.6,
+     "m": "ch18_the_forest_fire",
+     "s": "farewell",
+     "kind": "objective",
+     "text": "Give Kunti's words to her sons."
+    },
+    {
+     "t": 656.1,
+     "m": "ch18_the_forest_fire",
+     "s": "farewell",
+     "kind": "line",
+     "text": "Did our mother say anything at the end?",
+     "who": "npc_yudhishthira",
+     "secs": 3.9,
+     "conv": "c_tell",
+     "k": "choice"
+    },
+    {
+     "t": 660,
+     "m": "ch18_the_forest_fire",
+     "s": "farewell",
+     "kind": "choice",
+     "text": "Say it exactly as she said it, all four things. || Leave out Karna. They have grieved enough."
+    },
+    {
+     "t": 660.1,
+     "m": "ch18_the_forest_fire",
+     "s": "farewell",
+     "kind": "feed",
+     "text": "+3 Dharma"
+    },
+    {
+     "t": 660.1,
+     "m": "ch18_the_forest_fire",
+     "s": "farewell",
+     "kind": "line",
+     "text": "She said: tell them I was not afraid.",
+     "who": "p_vasanti",
+     "secs": 3.9,
+     "conv": "c_exact",
+     "k": "scripted"
+    },
+    {
+     "t": 660.1,
+     "m": null,
+     "s": null,
+     "kind": "ended",
+     "text": "ch18_the_forest_fire passed"
+    },
+    {
+     "t": 660.1,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Respect +1: Kuru court"
+    },
+    {
+     "t": 660.1,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Respect +1: House of Pandu"
+    },
+    {
+     "t": 660.8,
+     "m": null,
+     "s": null,
+     "kind": "next",
+     "text": "Next: The Caravan from Dwaraka"
+    }
+   ]
+  }
+ ],
+ "times": {
+  "opening_plan": {
+   "cold": [
+    3.8,
+    4.15,
+    3.8,
+    3.8000000000000003
+   ],
+   "cards": 5.6000000000000005,
+   "intro": [
+    4,
+    4.7,
+    4.2,
+    3.8
+   ],
+   "loading": 0.8,
+   "fight": 90
+  }
+ },
+ "seconds": 50
+}
