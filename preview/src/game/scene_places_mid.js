@@ -274,7 +274,7 @@ export const SETS_MID = {
     make(T) {
       const e = shore(T, 90), best = e ? Math.atan2(e[1], e[2]) : 0; T.down = best;
       // the bathing place at the water's edge: a low platform of stone, two steps up from the land, five down into the river
-      bank(T, (Q) => { const h = (Q.sea ?? 0) + 0.75, W = 15, st = (d, y, z, k) => { Q.box(k % 2 ? 0x9a8c74 : 0x8a7d67, W, 0.9, d, 0, y - 0.9, z); Q.box(0xb3a58c, W + 0.06, 0.05, 0.12, 0, y - 0.03, z + (k < 0 ? -d / 2 : d / 2)); };
+      bank(T, (Q) => { const h = (Q.sea ?? 0) + 0.56, W = 15, st = (d, y, z, k) => { Q.box(k % 2 ? 0x9a8c74 : 0x8a7d67, W, 0.9, d, 0, y - 0.9, z); Q.box(0xb3a58c, W + 0.06, 0.05, 0.12, 0, y - 0.03, z + (k < 0 ? -d / 2 : d / 2)); };
         st(5, h, -3.4, 0); st(0.6, h - 0.2, -6.2, -1); st(0.6, h - 0.4, -6.8, -2); for (let i = 1; i <= 6; i++) st(0.62, h - i * 0.22, -0.9 + (i - 0.5) * 0.62, i);
         for (const k of [-1, 1]) { Q.box(0x8a7d67, 1, 1.5, 1, k * 7.9, h - 0.8, -5.4); Q.box(0x8a7d67, 1, 1.5, 1, k * 7.9, h - 0.8, -1.4); Q.lamp(k * 7.9, -1.4, 1, 'torch', h + 0.7); Q.flag(k * 9.4, -5.6, 6.8, k < 0 ? C.red : C.ochre, 2.2); }
         boat(Q, -11.4, 2.6, 0.3); boat(Q, 11.6, 3, -0.2, 0.9); reedBelt(Q, 15, 34, 2.4);
