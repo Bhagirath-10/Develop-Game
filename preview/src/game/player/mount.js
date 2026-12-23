@@ -292,8 +292,27 @@ export class Mount {
     const o = isHorse ? x.H.o : x.C.g; o.position.copy(x.pos); o.rotation.y = x.yaw;
   }
   // ---- every frame: called animals walk up, the bodies are placed and animated
+  // A scene of the story (letterbox) while he rides: the horse trotted on through it, 26 m in the first lines, and the
+  // picture showed his back in the saddle.  He stands for it: off his own horse, which waits behind him out of the picture,
+  // and he is in the saddle again when it is over and he is still there.  Another's horse, a car, an elephant: they halt
+  sceneStops(on) {
+    const h = this.h, s = h.state, x = this.horse, own = this.riding && x && !x.elephant && !(h.rides && h.rides.taken);
+    if (on) {
+      if (this.riding || this.driving) { this.gait = 0; this.back = 0; if (this.driving) this.chariot.speed = 0; else if (!x.elephant) x.speed = 0; }
+      this.again = null; const back = [[0.6, -4.5], [-1.5, -4.2], [2, -3.6], [2.6, -2], [-2.6, -2]];
+      if (!own) {           // the horse he has just got off stood between the two who talk
+        if (x && !this.riding && !x.elephant && !x.R && x.state === 'waiting' && x.pos.distanceTo(s.pos) < 3.6) { const p = offSpot(h, { pos: s.pos, yaw: s.yaw }, back); if (p) x.pos.copy(p); }
+        return;
+      }
+      const yaw = x.yaw; this.dismount(true); s.yaw = yaw;
+      const p = offSpot(h, x, back); if (p) x.pos.copy(p); this.again = { x, t: 0 }; this.log.push('off for a scene'); return;
+    }
+    const A = this.again; this.again = null; if (!A || this.horse !== A.x || this.riding || this.driving || x.state !== 'waiting' || (h.game.sys && h.game.sys.vehicle) || x.pos.distanceTo(s.pos) > 7) return;
+    x.pos.copy(s.pos); x.yaw = s.yaw; if (this.mount()) this.log.push('on again after the scene');
+  }
   update(dt) {
     const h = this.h, s = h.state;
+    const cine = !!(h.game && h.game.cine); if (cine !== !!this.cineWas) { this.cineWas = cine; this.sceneStops(cine); }
     const x = this.horse;
     if (x) {
       if (x.state === 'coming') this.come(x, dt);
@@ -355,6 +374,8 @@ export class Mount {
       if (d >= 0.3 && !reach) x.pos.copy(h.freeSpot(goal, 2, 0.5));
       x.state = 'waiting'; x.speed = 0; x.yaw = s.yaw; x.comeT = 0; x.side = 0;
     } else if (d < 4.5) {
+      // a wall between (he is up on a roof, or on the other side of it): it waits before the wall, not in the house
+      if (h.wallAhead(x.pos, to.clone().normalize(), 0.7)) { x.state = 'waiting'; x.speed = 0; x.comeT = 0; x.side = 0; return; }
       // the last metres: straight in at a walk, turning to the hero's way as he stands
       x.speed = Math.max(1.0, Math.min(3.2, d * 1.1));
       x.pos.addScaledVector(to.normalize(), Math.min(d, x.speed * dt));

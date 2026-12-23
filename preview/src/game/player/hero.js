@@ -223,6 +223,9 @@ export class HeroControl {
         if (this.faceScore(thing.pos) < this.faceScore(mp)) return 'pick_up';
       }
     }
+    // the mission he can start here, or the person it wants him to talk to, before the horse he has just got off: the
+    // button said only Mount and Get off, and the mission could not be started.  Turned to the horse he mounts
+    if ((hN || cN) && this.social.missionWants() && !this.faces((hN ? m.horse : m.chariot).pos)) return 'mission';
     if (hN && cN) return m.horse.pos.distanceTo(this.state.pos) <= m.chariot.pos.distanceTo(this.state.pos) ? 'mount' : 'board';
     if (hN) return 'mount';
     if (cN) return 'board';
@@ -258,6 +261,7 @@ export class HeroControl {
     const look = (p) => { const dx = p.x - s.pos.x, dz = p.z - s.pos.z, d = Math.hypot(dx, dz) || 1e-3; return { d, cos: (dx * Math.sin(s.camYaw) + dz * Math.cos(s.camYaw)) / d }; };
     const to = look(x.pos); return to.cos < 0.5 && foes.some((a) => { const f = look(a.pos(_a)); return f.d < to.d && f.cos > 0.82; });
   }
+  faces(p) { const s = this.state, dx = p.x - s.pos.x, dz = p.z - s.pos.z, d = Math.hypot(dx, dz) || 1e-3; return (dx * Math.sin(s.yaw) + dz * Math.cos(s.yaw)) / d > 0.75; }
   // how near a place is, counting the turn to it: its distance plus up to 1.6 m for one behind him
   faceScore(p) {
     const s = this.state, dx = p.x - s.pos.x, dz = p.z - s.pos.z, d = Math.hypot(dx, dz) || 1e-3;
