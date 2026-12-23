@@ -1,0 +1,14 @@
+{
+ "preview_run": "51092513419",
+ "tests": [
+  {
+   "name": "side_late-side_job_virata_night_watc",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "side_job_virata_night_watch:0/side_tale_garland_witness:0/side_re_flood_at_the_ferry:0/side_job_suta_driver:0/side_w_midwife:0/side_job_palagala_relay:0/side_w_snake_catcher:0/side_w_nishada_boy:0/side_w_gambler:0/side_w_first_furrow:0/side_job_navika:0/side_w_physician:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "640"
+   }
+  }
+ ]
+}
