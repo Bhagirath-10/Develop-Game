@@ -72,6 +72,7 @@ for (const [n, p] of plays.entries()) {
           const sh = g.shot(); if (!sh) return say('no shot of ' + name);
           const cam = g.camera.clone(); cam.position.copy(sh.pos); cam.lookAt(sh.look); cam.updateMatrixWorld(true); cam.matrixWorldInverse.copy(cam.matrixWorld).invert();
           const f = g.face(n), at = f.clone().project(cam); if (at.z > 1 || Math.abs(at.x) > 0.8 || Math.abs(at.y) > 0.75) return say(`the face of ${name} is out of the picture (${at.x.toFixed(2)}, ${at.y.toFixed(2)})`);
+          const x = g.between(sh.pos, f, n, w.listener); if (x) return say(`${x.npcId || x} stands between the camera and ${name}`);
           if (w.listener) { const l = g.face(w.listener).sub(cam.position), d = f.clone().sub(cam.position).normalize(), t = l.dot(d); if (t > 0 && t < f.distanceTo(cam.position) && l.sub(d.multiplyScalar(t)).length() < 0.14) say(`${name} stands behind the listener's head`); }
         });
         const watch = ap.watch.bind(ap);

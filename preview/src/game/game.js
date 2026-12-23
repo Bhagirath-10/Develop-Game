@@ -1127,6 +1127,16 @@ class Game {
     const was = o.faceAt, now = performance.now(), k = was && now - was.t < 500 && was.p.distanceTo(p) < 2.5 ? Math.min(1, (now - was.t) / 350) : 1;
     const q = k < 1 ? was.p.clone().lerp(p, k) : p; o.faceAt = { p: q, t: now }; return q.clone();
   }
+  // who of the others stands between a camera and a face (feet to head, 0.3 m round him), or a wall; null: nobody
+  between(cam, f, ...but) {
+    const d = f.clone().sub(cam), len = Math.hypot(d.x, d.z) || 0.01;
+    for (const n of this.npcs.values()) {
+      if (but.includes(n) || n.gone || !n.loaded || !n.pos) continue;
+      const h = this.headOf(n), t = ((h.x - cam.x) * d.x + (h.z - cam.z) * d.z) / (len * len); if (t < 0 || t > 1) continue;
+      if (Math.hypot(cam.x + d.x * t - h.x, cam.z + d.z * t - h.z) < 0.3 && cam.y + d.y * t < h.y + 0.15) return n;
+    }
+    return this.lineOfSight(cam, f) ? null : 'wall';
+  }
   // the camera of a cutscene line: over the listener's shoulder at the speaker; wide and bird shots in Drona's test
   shot() {
     const w = this.cine && this.cine.who; if (!w) return null;
@@ -1148,7 +1158,10 @@ class Game {
     if (S && L) {
       const d = flat(S.clone().sub(L)).normalize(); const right = V(-d.z, 0, d.x);
       const low = Math.max(0, Math.min(1, (L.y - S.y - 0.3) / 0.5));       // he sits at the listener's feet: further out and higher, past the shoulder and the shield
-      return { pos: L.clone().addScaledVector(d, -0.95 - 0.15 * low).addScaledVector(right, 0.55 + 0.3 * low).add(V(0, 0.12 + 0.25 * low, 0)), look: S.clone().add(V(0, -0.08, 0)) };
+      const from = ([side, up]) => L.clone().addScaledVector(d, -0.95 - 0.15 * low).addScaledVector(right, side * (0.55 + 0.3 * low)).add(V(0, 0.12 + 0.25 * low + up, 0));
+      // somebody else of the crowd stands between: over the other shoulder, else from above; chosen once for a line
+      const ways = [[1, 0], [-1, 0], [1, 0.8], [-1, 0.8]]; if (!w.way) w.way = ways.find((x) => !this.between(from(x), S, speaker, listener)) || ways[0];
+      return { pos: from(w.way), look: S.clone().add(V(0, -0.08, 0)) };
     }
     if (S) return { pos: S.clone().add(V(2, 0.3, 2)), look: S };
     return null;
