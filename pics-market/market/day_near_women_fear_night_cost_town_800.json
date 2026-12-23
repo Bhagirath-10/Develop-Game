@@ -1,0 +1,1334 @@
+{
+ "parts": [
+  "day",
+  "near",
+  "women",
+  "fear",
+  "night",
+  "cost",
+  "town"
+ ],
+ "checks": [
+  {
+   "name": "page loaded",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "day: the market has its people",
+   "ok": true,
+   "detail": {
+    "sites": 12,
+    "kits": 3,
+    "gameSeconds": 14.5
+   }
+  },
+  {
+   "name": "day: the open stalls in the picture have their sellers",
+   "ok": true,
+   "detail": {
+    "stalls": 14,
+    "without": [],
+    "buyers": 19
+   }
+  },
+  {
+   "name": "day: nobody in goods, houses or trees",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "day: no buyer is in a wall or on a roof (the world's own collision)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "day: the lane's middle is free",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "day: all on the ground or on their seats",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "day: nobody in another person",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "day, from the end of the street: the open stalls in the picture have their sellers",
+   "ok": true,
+   "detail": {
+    "stalls": 18,
+    "without": [],
+    "buyers": 47
+   }
+  },
+  {
+   "name": "day, the other way: the open stalls in the picture have their sellers",
+   "ok": true,
+   "detail": {
+    "stalls": 15,
+    "without": [],
+    "buyers": 13
+   }
+  },
+  {
+   "name": "day, after a walk: the open stalls in the picture have their sellers",
+   "ok": true,
+   "detail": {
+    "stalls": 15,
+    "without": [],
+    "buyers": 13
+   }
+  },
+  {
+   "name": "day, after a walk: nobody in goods, houses or trees",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "day, after a walk: no buyer is in a wall or on a roof (the world's own collision)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "day, after a walk: the lane's middle is free",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "day, after a walk: all on the ground or on their seats",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "day, after a walk: nobody in another person",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "near 1: the nearest are full people",
+   "ok": true,
+   "detail": {
+    "full": 2,
+    "pool": 5
+   }
+  },
+  {
+   "name": "near 1: and still ones again when he has gone on",
+   "ok": true,
+   "detail": 0
+  },
+  {
+   "name": "near 2: the nearest are full people",
+   "ok": true,
+   "detail": {
+    "full": 2,
+    "pool": 5
+   }
+  },
+  {
+   "name": "near 2: and still ones again when he has gone on",
+   "ok": true,
+   "detail": 0
+  },
+  {
+   "name": "near: the same place, turn, colours and pose as before",
+   "ok": true,
+   "detail": [
+    [
+     "tf0",
+     "tf1",
+     0.53,
+     0,
+     0,
+     0.002,
+     0.021,
+     0.055
+    ],
+    [
+     "th0",
+     "th1",
+     0,
+     0,
+     0,
+     0.002,
+     0.003,
+     0.029
+    ],
+    [
+     "t0",
+     "t1",
+     0.27,
+     0,
+     0,
+     0.002,
+     0.019,
+     0.052
+    ],
+    [
+     "tk0",
+     "tk1",
+     0.14,
+     0,
+     0,
+     0.002,
+     0.016,
+     0.073
+    ]
+   ]
+  },
+  {
+   "name": "near: changed well before he is there",
+   "ok": true,
+   "detail": [
+    {
+     "in": false,
+     "id": 99,
+     "d": 7.4,
+     "t": 36.27
+    },
+    {
+     "in": true,
+     "id": 90,
+     "d": 5.8,
+     "t": 36.27
+    },
+    {
+     "in": false,
+     "id": 98,
+     "d": 8.6,
+     "t": 37.68
+    },
+    {
+     "in": true,
+     "id": 89,
+     "d": 6.9,
+     "t": 37.68
+    },
+    {
+     "in": false,
+     "id": 90,
+     "d": 8.1,
+     "t": 40.27
+    },
+    {
+     "in": true,
+     "id": 87,
+     "d": 6.4,
+     "t": 40.27
+    }
+   ]
+  },
+  {
+   "name": "women: every skirt and dhoti is closed all round in every list of triangles",
+   "ok": true,
+   "detail": [
+    [
+     "b_townswoman_1",
+     [
+      300,
+      0
+     ],
+     [
+      108,
+      0
+     ],
+     [
+      72,
+      0
+     ],
+     [
+      24,
+      0
+     ],
+     [
+      12,
+      0
+     ]
+    ],
+    [
+     "b_townsman_1",
+     [
+      300,
+      0
+     ],
+     [
+      108,
+      0
+     ],
+     [
+      72,
+      0
+     ],
+     [
+      24,
+      0
+     ],
+     [
+      12,
+      0
+     ]
+    ],
+    [
+     "b_porter",
+     [
+      300,
+      0
+     ],
+     [
+      108,
+      0
+     ],
+     [
+      72,
+      0
+     ],
+     [
+      24,
+      0
+     ],
+     [
+      12,
+      0
+     ]
+    ],
+    [
+     "b_townsman_old",
+     [
+      300,
+      0
+     ],
+     [
+      108,
+      0
+     ],
+     [
+      72,
+      0
+     ],
+     [
+      24,
+      0
+     ],
+     [
+      12,
+      0
+     ]
+    ],
+    [
+     "b_padati_1",
+     [
+      300,
+      0
+     ],
+     [
+      108,
+      0
+     ],
+     [
+      72,
+      0
+     ],
+     [
+      24,
+      0
+     ],
+     [
+      12,
+      0
+     ]
+    ],
+    [
+     "b_boy_small",
+     [
+      300,
+      0
+     ],
+     [
+      108,
+      0
+     ],
+     [
+      72,
+      0
+     ],
+     [
+      24,
+      0
+     ],
+     [
+      12,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "women: chest and back are cloth, from before and from behind, in every list",
+   "ok": true,
+   "detail": [
+    [
+     "b_townswoman_1",
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "women: no look puts choli, skirt, sash or shoulder cloth away",
+   "ok": true,
+   "detail": {
+    "b_townswoman_1": {
+     "hair_0_cards": 123
+    }
+   }
+  },
+  {
+   "name": "women: veil and mantle hang straight on every full body",
+   "ok": true,
+   "detail": [
+    [
+     "b_townswoman_1",
+     "veil",
+     0
+    ],
+    [
+     "b_townswoman_1",
+     "mantle",
+     0
+    ],
+    [
+     "b_townswoman_1",
+     "veil",
+     0
+    ],
+    [
+     "b_townswoman_1",
+     "mantle",
+     0
+    ],
+    [
+     "b_townswoman_1",
+     "veil",
+     0
+    ],
+    [
+     "b_townswoman_1",
+     "mantle",
+     0
+    ],
+    [
+     "b_townswoman_1",
+     "veil",
+     0
+    ],
+    [
+     "b_townswoman_1",
+     "mantle",
+     0
+    ],
+    [
+     "b_townswoman_1",
+     "veil",
+     0
+    ],
+    [
+     "b_townswoman_1",
+     "mantle",
+     0
+    ],
+    [
+     "b_townswoman_1",
+     "veil",
+     0
+    ],
+    [
+     "b_townswoman_1",
+     "mantle",
+     0
+    ]
+   ]
+  },
+  {
+   "name": "women: six of them looked at, still and full",
+   "ok": true,
+   "detail": 36
+  },
+  {
+   "name": "fear: they duck or run",
+   "ok": true,
+   "detail": {
+    "fled": 35,
+    "ducked": 19,
+    "near": 28,
+    "duck": 15,
+    "run": 13
+   }
+  },
+  {
+   "name": "fear, after they ran: nobody in goods, houses or trees",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "fear, after they ran: no buyer is in a wall or on a roof (the world's own collision)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "fear, after they ran: the lane's middle is free",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "fear, after they ran: all on the ground or on their seats",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "fear, after they ran: nobody in another person",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "fear: quiet again, most are back in their places",
+   "ok": true,
+   "detail": {
+    "home": 85,
+    "of": 96,
+    "left": 9,
+    "seconds": 33.2,
+    "modes": {
+     "go": 9
+    }
+   }
+  },
+  {
+   "name": "fear, later: nobody in goods, houses or trees",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "fear, later: no buyer is in a wall or on a roof (the world's own collision)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "fear, later: the lane's middle is free",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "fear, later: all on the ground or on their seats",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "fear, later: nobody in another person",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "night: most stalls are covered and empty, a few have a lamp",
+   "ok": true,
+   "detail": {
+    "stalls": 29,
+    "shut": 27,
+    "lamp": 2
+   }
+  },
+  {
+   "name": "night: no buyers",
+   "ok": true,
+   "detail": {
+    "seller": 4
+   }
+  },
+  {
+   "name": "cost: at most 3 draws and 12,000 triangles more",
+   "ok": true,
+   "detail": [
+    {
+     "its": [
+      1,
+      8316
+     ],
+     "wholePicture": [
+      16,
+      97934
+     ]
+    },
+    {
+     "its": [
+      1,
+      9120
+     ],
+     "wholePicture": [
+      -1,
+      8665
+     ]
+    },
+    {
+     "its": [
+      1,
+      6911
+     ],
+     "wholePicture": [
+      1,
+      6911
+     ]
+    }
+   ]
+  },
+  {
+   "name": "cost: no shader of its own",
+   "ok": true,
+   "detail": [
+    [
+     67,
+     67
+    ],
+    [
+     67,
+     67
+    ],
+    [
+     67,
+     67
+    ]
+   ]
+  },
+  {
+   "name": "cost: the frame",
+   "ok": true,
+   "detail": [
+    0.2,
+    0.1,
+    0.1
+   ]
+  },
+  {
+   "name": "town: the stalls of the land have sellers",
+   "ok": true,
+   "detail": [
+    {
+     "x": 7289.7,
+     "y": 9497,
+     "d": 55.9,
+     "seen": false,
+     "trade": false,
+     "open": true,
+     "cover": false,
+     "lamp": false,
+     "g": [
+      4.508030527114897,
+      4.508030527114897,
+      null
+     ],
+     "goods": [],
+     "seller": false,
+     "buyers": 0
+    },
+    {
+     "x": 7289.7,
+     "y": 9508.3,
+     "d": 44.9,
+     "seen": false,
+     "trade": false,
+     "open": true,
+     "cover": false,
+     "lamp": false,
+     "g": [
+      4.460904015064216,
+      4.460904015064216,
+      null
+     ],
+     "goods": [
+      [
+       "mat",
+       4.45,
+       -1
+      ]
+     ],
+     "seller": false,
+     "buyers": 3
+    },
+    {
+     "x": 7289.6,
+     "y": 9518.8,
+     "d": 34.8,
+     "seen": false,
+     "trade": false,
+     "open": true,
+     "cover": false,
+     "lamp": false,
+     "g": [
+      4.402393806457553,
+      4.402393806457553,
+      null
+     ],
+     "goods": [],
+     "seller": false,
+     "buyers": 5
+    },
+    {
+     "x": 7289.8,
+     "y": 9530,
+     "d": 24.2,
+     "seen": false,
+     "trade": false,
+     "open": true,
+     "cover": false,
+     "lamp": false,
+     "g": [
+      4.335938052177426,
+      4.335938052177426,
+      null
+     ],
+     "goods": [
+      [
+       "mat",
+       4.35,
+       -1
+      ]
+     ],
+     "seller": false,
+     "buyers": 1
+    },
+    {
+     "x": 7289.6,
+     "y": 9535.5,
+     "d": 19.5,
+     "seen": false,
+     "trade": false,
+     "open": true,
+     "cover": false,
+     "lamp": false,
+     "g": [
+      4.305317124366752,
+      4.305317124366752,
+      null
+     ],
+     "goods": [],
+     "seller": false,
+     "buyers": 4
+    },
+    {
+     "x": 7289.7,
+     "y": 9546.9,
+     "d": 11.5,
+     "seen": false,
+     "trade": false,
+     "open": true,
+     "cover": false,
+     "lamp": false,
+     "g": [
+      4.248866098403937,
+      4.248866098403937,
+      null
+     ],
+     "goods": [
+      [
+       "matpots",
+       4.23,
+       -1
+      ]
+     ],
+     "seller": false,
+     "buyers": 0
+    },
+    {
+     "x": 7289.7,
+     "y": 9558.5,
+     "d": 12.2,
+     "seen": true,
+     "trade": false,
+     "open": true,
+     "cover": false,
+     "lamp": false,
+     "g": [
+      4.2061622643470855,
+      4.2061622643470855,
+      null
+     ],
+     "goods": [
+      [
+       "matpots",
+       4.21,
+       2
+      ]
+     ],
+     "seller": true,
+     "buyers": 3
+    },
+    {
+     "x": 7289.7,
+     "y": 9563.3,
+     "d": 15.3,
+     "seen": true,
+     "trade": false,
+     "open": true,
+     "cover": false,
+     "lamp": false,
+     "g": [
+      4.195636477947289,
+      4.195636477947289,
+      null
+     ],
+     "goods": [],
+     "seller": true,
+     "buyers": 1
+    },
+    {
+     "x": 7289.6,
+     "y": 9568.6,
+     "d": 19.6,
+     "seen": true,
+     "trade": false,
+     "open": true,
+     "cover": false,
+     "lamp": false,
+     "g": [
+      4.186665586948436,
+      4.186665586948436,
+      null
+     ],
+     "goods": [
+      [
+       "matpots",
+       4.18,
+       3
+      ]
+     ],
+     "seller": true,
+     "buyers": 4
+    },
+    {
+     "x": 7289.6,
+     "y": 9574.3,
+     "d": 24.6,
+     "seen": true,
+     "trade": false,
+     "open": true,
+     "cover": false,
+     "lamp": false,
+     "g": [
+      4.183871311187772,
+      4.183871311187772,
+      null
+     ],
+     "goods": [],
+     "seller": true,
+     "buyers": 1
+    },
+    {
+     "x": 7289.6,
+     "y": 9579.5,
+     "d": 29.4,
+     "seen": true,
+     "trade": false,
+     "open": true,
+     "cover": false,
+     "lamp": false,
+     "g": [
+      4.182807262897484,
+      4.182807262897484,
+      null
+     ],
+     "goods": [],
+     "seller": true,
+     "buyers": 1
+    },
+    {
+     "x": 7289.8,
+     "y": 9585.2,
+     "d": 34.8,
+     "seen": true,
+     "trade": false,
+     "open": true,
+     "cover": false,
+     "lamp": false,
+     "g": [
+      4.190201013088199,
+      4.190201013088199,
+      null
+     ],
+     "goods": [],
+     "seller": true,
+     "buyers": 4
+    }
+   ]
+  },
+  {
+   "name": "town: nobody in goods, houses or trees",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "town: no buyer is in a wall or on a roof (the world's own collision)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "town: the lane's middle is free",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "town: all on the ground or on their seats",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "town: nobody in another person",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "no error in the page",
+   "ok": false,
+   "detail": [
+    "[.WebGL-0x132400192000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): Running out of reserved outsideRenderPass queueSerial. ending renderPass now."
+   ]
+  }
+ ],
+ "errors": [
+  "[.WebGL-0x132400192000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): Running out of reserved outsideRenderPass queueSerial. ending renderPass now."
+ ],
+ "numbers": {
+  "day": [
+   {
+    "x": 8989.8,
+    "y": 9264.6,
+    "d": 9,
+    "seen": true,
+    "trade": false,
+    "open": true,
+    "cover": false,
+    "lamp": false,
+    "g": [
+     4.495940306663556,
+     4.495940306663556,
+     null
+    ],
+    "goods": [],
+    "seller": true,
+    "buyers": 2
+   },
+   {
+    "x": 8989.8,
+    "y": 9271,
+    "d": 13.4,
+    "seen": true,
+    "trade": false,
+    "open": true,
+    "cover": false,
+    "lamp": false,
+    "g": [
+     4.509965810775782,
+     4.509965810775782,
+     null
+    ],
+    "goods": [
+     [
+      "mat",
+      4.52,
+      2
+     ]
+    ],
+    "seller": true,
+    "buyers": 4
+   },
+   {
+    "x": 8989.7,
+    "y": 9276.8,
+    "d": 18.5,
+    "seen": true,
+    "trade": false,
+    "open": true,
+    "cover": false,
+    "lamp": false,
+    "g": [
+     4.5210211038589705,
+     4.5210211038589705,
+     null
+    ],
+    "goods": [],
+    "seller": true,
+    "buyers": 0
+   },
+   {
+    "x": 8989.7,
+    "y": 9287.1,
+    "d": 28.2,
+    "seen": true,
+    "trade": false,
+    "open": true,
+    "cover": false,
+    "lamp": false,
+    "g": [
+     4.536181116104103,
+     4.536181116104103,
+     null
+    ],
+    "goods": [],
+    "seller": true,
+    "buyers": 1
+   },
+   {
+    "x": 8989.8,
+    "y": 9293.2,
+    "d": 34.1,
+    "seen": true,
+    "trade": false,
+    "open": true,
+    "cover": false,
+    "lamp": false,
+    "g": [
+     4.54017343235023,
+     4.54017343235023,
+     null
+    ],
+    "goods": [
+     [
+      "mat",
+      4.54,
+      3
+     ]
+    ],
+    "seller": true,
+    "buyers": 2
+   },
+   {
+    "x": 8989.6,
+    "y": 9299,
+    "d": 39.8,
+    "seen": true,
+    "trade": false,
+    "open": true,
+    "cover": false,
+    "lamp": false,
+    "g": [
+     4.540406739711784,
+     4.540406739711784,
+     null
+    ],
+    "goods": [],
+    "seller": true,
+    "buyers": 3
+   },
+   {
+    "x": 8989.7,
+    "y": 9304.5,
+    "d": 45.2,
+    "seen": true,
+    "trade": false,
+    "open": true,
+    "cover": false,
+    "lamp": false,
+    "g": [
+     4.533368986129801,
+     4.533368986129801,
+     null
+    ],
+    "goods": [
+     [
+      "matpots",
+      4.54,
+      3
+     ]
+    ],
+    "seller": true,
+    "buyers": 0
+   },
+   {
+    "x": 8989.8,
+    "y": 9315.6,
+    "d": 56.2,
+    "seen": true,
+    "trade": false,
+    "open": true,
+    "cover": false,
+    "lamp": false,
+    "g": [
+     4.504109387397762,
+     4.504109387397762,
+     null
+    ],
+    "goods": [],
+    "seller": true,
+    "buyers": 0
+   },
+   {
+    "x": 8989.8,
+    "y": 9332.9,
+    "d": 73.3,
+    "seen": true,
+    "trade": false,
+    "open": true,
+    "cover": false,
+    "lamp": false,
+    "g": [
+     4.402673506736733,
+     4.402673506736733,
+     null
+    ],
+    "goods": [],
+    "seller": true,
+    "buyers": 0
+   },
+   {
+    "x": 9010.3,
+    "y": 9281.4,
+    "d": 24.9,
+    "seen": true,
+    "trade": false,
+    "open": true,
+    "cover": false,
+    "lamp": false,
+    "g": [
+     4.583517407894078,
+     4.583517407894078,
+     null
+    ],
+    "goods": [
+     [
+      "mat",
+      4.58,
+      2
+     ]
+    ],
+    "seller": true,
+    "buyers": 5
+   },
+   {
+    "x": 9010.3,
+    "y": 9286.6,
+    "d": 29.5,
+    "seen": true,
+    "trade": false,
+    "open": true,
+    "cover": false,
+    "lamp": false,
+    "g": [
+     4.591769950866706,
+     4.591769950866706,
+     null
+    ],
+    "goods": [
+     [
+      "mat",
+      4.6,
+      3
+     ]
+    ],
+    "seller": true,
+    "buyers": 2
+   },
+   {
+    "x": 9010.4,
+    "y": 9315,
+    "d": 56.5,
+    "seen": true,
+    "trade": false,
+    "open": true,
+    "cover": false,
+    "lamp": false,
+    "g": [
+     4.571640987396222,
+     4.571640987396222,
+     null
+    ],
+    "goods": [],
+    "seller": true,
+    "buyers": 0
+   },
+   {
+    "x": 9010.4,
+    "y": 9320.5,
+    "d": 61.9,
+    "seen": true,
+    "trade": false,
+    "open": true,
+    "cover": false,
+    "lamp": false,
+    "g": [
+     4.5519089803695465,
+     4.5519089803695465,
+     null
+    ],
+    "goods": [],
+    "seller": true,
+    "buyers": 0
+   },
+   {
+    "x": 9010.3,
+    "y": 9326.3,
+    "d": 67.5,
+    "seen": true,
+    "trade": false,
+    "open": true,
+    "cover": false,
+    "lamp": false,
+    "g": [
+     4.517705277919731,
+     4.517705277919731,
+     null
+    ],
+    "goods": [],
+    "seller": true,
+    "buyers": 0
+   }
+  ],
+  "cost": {
+   "street": {
+    "mine": [
+     1,
+     8316
+    ],
+    "on": {
+     "calls": 134,
+     "tris": 574739,
+     "marketMs": 0.2,
+     "marketMsMean": 0.2,
+     "cityMs": 0.9,
+     "live": 10,
+     "programs": 67,
+     "geo": 422,
+     "tex": 511
+    },
+    "hidden": {
+     "calls": 133,
+     "tris": 567321,
+     "marketMs": 0.2,
+     "marketMsMean": 0.195,
+     "cityMs": 0.9,
+     "live": 10,
+     "programs": 67,
+     "geo": 422,
+     "tex": 511
+    },
+    "off": {
+     "calls": 118,
+     "tris": 476805,
+     "marketMs": 0.1,
+     "marketMsMean": 0.1,
+     "cityMs": 0.5,
+     "live": 11,
+     "programs": 67,
+     "geo": 422,
+     "tex": 511
+    },
+    "stills": 54,
+    "tris": 8316,
+    "near": 0.43
+   },
+   "end": {
+    "mine": [
+     1,
+     9120
+    ],
+    "on": {
+     "calls": 127,
+     "tris": 478166,
+     "marketMs": 0.1,
+     "marketMsMean": 0.138,
+     "cityMs": 0.6,
+     "live": 8,
+     "programs": 67,
+     "geo": 431,
+     "tex": 519
+    },
+    "hidden": {
+     "calls": 126,
+     "tris": 468067,
+     "marketMs": 0.2,
+     "marketMsMean": 0.198,
+     "cityMs": 0.6,
+     "live": 8,
+     "programs": 67,
+     "geo": 431,
+     "tex": 519
+    },
+    "off": {
+     "calls": 128,
+     "tris": 469501,
+     "marketMs": 0.1,
+     "marketMsMean": 0.1,
+     "cityMs": 0.4,
+     "live": 10,
+     "programs": 67,
+     "geo": 431,
+     "tex": 519
+    },
+    "stills": 69,
+    "tris": 9120,
+    "near": 0.28
+   },
+   "other way": {
+    "mine": [
+     1,
+     6911
+    ],
+    "on": {
+     "calls": 139,
+     "tris": 523410,
+     "marketMs": 0.1,
+     "marketMsMean": 0.263,
+     "cityMs": 0.6,
+     "live": 10,
+     "programs": 67,
+     "geo": 431,
+     "tex": 519
+    },
+    "hidden": {
+     "calls": 138,
+     "tris": 516499,
+     "marketMs": 0.1,
+     "marketMsMean": 0.232,
+     "cityMs": 0.7,
+     "live": 10,
+     "programs": 67,
+     "geo": 431,
+     "tex": 519
+    },
+    "off": {
+     "calls": 138,
+     "tris": 516499,
+     "marketMs": 0.2,
+     "marketMsMean": 0.2,
+     "cityMs": 0.5,
+     "live": 12,
+     "programs": 67,
+     "geo": 431,
+     "tex": 519
+    },
+    "stills": 46,
+    "tris": 6911,
+    "near": 0.39
+   }
+  }
+ }
+}
