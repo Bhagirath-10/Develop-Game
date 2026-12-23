@@ -96,7 +96,7 @@ export function savesCss() {
   const s = document.createElement('style');
   s.textContent = `.ui-saving.bad span { color: #ffb4a0; } .ui-saving.bad svg { display: none; }
   .ls-stuck { position: absolute; left: 50%; bottom: 12%; transform: translateX(-50%); display: flex; gap: 14px; align-items: center; color: #f2e6cc; font: 15px var(--sans, sans-serif); }
-  .sv-file { display: flex; gap: 10px; margin-top: 12px; }
+  .sv-file { display: flex; gap: 10px; margin: 18px 0 0; } .sv-note + .sv-file { justify-content: center; }
   .ls-stuck button { padding: 8px 16px; border-radius: 8px; border: 1px solid rgba(217,164,65,.7); background: rgba(20,14,8,.85); color: #f2e6cc; font: inherit; pointer-events: auto; cursor: pointer; }`;
   document.head.appendChild(s);
 }

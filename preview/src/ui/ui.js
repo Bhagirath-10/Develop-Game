@@ -540,8 +540,8 @@ class Ui {
       });
     }
     if (kind === 'load' && eveCard(this, grid)) any = true;
-    if (kind === 'load') fileRow(this, body);           // all saves to a file and back (saves_safe.js)
     if (kind === 'load' && !any) el('p', 'sv-note', body, esc(this.t('no_saves')));
+    if (kind === 'load') fileRow(this, body);           // all saves to a file and back (saves_safe.js)
     res.grid = true;
   }
 
@@ -1115,7 +1115,7 @@ class Ui {
     if (!this.view) return;
     const list = this.focusables(); if (!list.length) return;
     const first = (this.view.focusFirst && this.view.focusFirst()) || list[0];
-    if (this.device === 'touch' && this.mode !== 'pause') { this.focusEl(first, true); return; }
+    if (this.device === 'touch' || first.closest('.p-body.jr')) { this.focusEl(first, true); return; }      // (a page opens at its top: the journal opened at its missions)
     this.focusEl(first);
   }
   focusEl(x, quiet) {

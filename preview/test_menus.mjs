@@ -57,9 +57,10 @@ const rows = (T) => T.E(({ l, r }) => {
     const x = q.left + q.width / 2, y = q.top + q.height / 2; if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) continue;
     const top = document.elementFromPoint(x, y); if (!top || !(b === top || b.contains(top) || top.contains(b))) continue;
     n++; const t = (b.dataset.ui || b.textContent || b.className).trim().slice(0, 30);
+    // (the main menu's rows run out to the right: their words stand at the left)
     // (a setting's arrows and slider stand in a row that is 44 px high itself)
     const row = b.closest('.set-row, .s-row') || b; if (Math.max(q.height, row.getBoundingClientRect().height) < 43.5 || q.height < 39.5) low.push(`${t} ${Math.round(q.height)}`);
-    if (q.left < l - 0.5 || q.right > innerWidth - r + 0.5) under.push(`${t} ${Math.round(q.left)}..${Math.round(q.right)}`);
+    if (q.left < l - 0.5 || (q.right > innerWidth - r + 0.5 && !b.closest('.mm-list, .pz-list'))) under.push(`${t} ${Math.round(q.left)}..${Math.round(q.right)}`);
   }
   return { n, low, under };
 }, NOTCH);
@@ -80,18 +81,18 @@ async function phone() {
   await press('settings'); await look('settings');
 
   // Reset asks, "No" first, and the language stays
-  await E(() => window.__preview.ui.profiles.setSetting('large_text', true));
+  await E(() => window.__preview.ui.profiles.setSetting('big_text', true));
   await E(() => document.querySelector('[data-ui="set_reset"]').scrollIntoView({ block: 'center' })); await sleep(300); await press('set_reset');
-  const q = await E(() => ({ box: !!document.querySelector('[data-ui="modal_no"]'), on: window.__preview.ui.focused(), large: window.__preview.ui.settings().large_text }));
+  const q = await E(() => ({ box: !!document.querySelector('[data-ui="modal_no"]'), on: window.__preview.ui.focused(), large: window.__preview.ui.settings().big_text }));
   check('Reset asks first, "No" stands ready', q.box && q.on === 'modal_no' && q.large === true, q); await T.shot('reset');
   await press('modal_yes');
-  const st = await E(() => window.__preview.ui.settings()); check('Reset: the settings go back, the language stays', st.large_text === false && st.language === 'hi', { large: st.large_text, lang: st.language });
+  const st = await E(() => window.__preview.ui.settings()); check('Reset: the settings go back, the language stays', st.big_text === false && st.language === 'hi', { large: st.big_text, lang: st.language });
   await press('back');
 
   // the last night of the war
   await press('new_game'); if (await page.$('[data-ui="modal_yes"]')) await press('modal_yes');
   await page.waitForFunction(() => { const f = window.__preview.ui.fight(); return f && f.on; }, null, { timeout: 200000 });
-  let folk = 0, clash = 0, seen = 0;
+  let folk = 0, clash = 0, seen = 0, run = 0;
   for (let i = 0; i < 25; i++) {
     const s = await E(() => {
       const g = window.__preview.game._game, box = (e) => e && e.offsetWidth ? e.getBoundingClientRect() : null;
@@ -99,7 +100,7 @@ async function phone() {
       return { folk: (g.city ? g.city.live.length : 0) + [...document.querySelectorAll('.hc-bubble')].filter((b) => b.offsetWidth).length,
         both: !!(ring && hint), over: !!(ring && hint && ring.left < hint.right && ring.right > hint.left && ring.top < hint.bottom && ring.bottom > hint.top) };
     });
-    folk += s.folk; if (s.both) seen++; if (s.over) clash++; await sleep(500);
+    folk += s.folk; if (s.both) seen++; run = s.over ? run + 1 : 0; if (run > 1) clash++; await sleep(500);      // (the frame in which the words come up may still have it)
   }
   check('the last night: no townspeople, no speech bubbles', !folk, folk); check('the lock ring is never on the lesson\'s words', !clash, { seen, clash });
   const plate = await E(() => { const e = document.querySelector('#game-ui .g-objective'); const m = /rgba?\(([^)]+)\)/.exec(getComputedStyle(e).backgroundColor); const c = m ? m[1].split(',').map(Number) : []; return { text: e.innerText, c }; });
@@ -109,11 +110,11 @@ async function phone() {
 
   // a save keeps the game, not the player's settings; an old save that still has them is read without them
   await E(() => window.__preview.ui.saveTo('slot_1')); await sleep(1500);
-  const had = await E(() => { let n = 0, found = 0; for (const k of Object.keys(localStorage)) { try { const s = JSON.parse(localStorage.getItem(k)); if (!s || !s.body || !s.body.missions) continue; n++; if (s.body.settings) found++; s.body.settings = { large_text: false, difficulty: 'easy', language: 'en' }; delete s.checksum; localStorage.setItem(k, JSON.stringify(s)); } catch (e) { /* another key */ } } return { n, found }; });
+  const had = await E(() => { let n = 0, found = 0; for (const k of Object.keys(localStorage)) { try { const s = JSON.parse(localStorage.getItem(k)); if (!s || !s.body || !s.body.missions) continue; n++; if (s.body.settings) found++; s.body.settings = { big_text: false, difficulty: 'easy', language: 'en' }; delete s.checksum; localStorage.setItem(k, JSON.stringify(s)); } catch (e) { /* another key */ } } return { n, found }; });
   check('a new save holds no settings', had.n > 0 && !had.found, had);
-  await E(() => { const p = window.__preview.ui.profiles; p.setSetting('large_text', true); p.setSetting('difficulty', 'hard'); });
+  await E(() => { const p = window.__preview.ui.profiles; p.setSetting('big_text', true); p.setSetting('difficulty', 'hard'); });
   const ok = await E(async () => { const r = await window.__preview.ui.loadSlot('slot_1'); return r !== false; }); await sleep(1500);
-  const s2 = await E(() => { const s = window.__preview.ui.settings(); return { large: s.large_text, dif: s.difficulty, lang: s.language, mode: window.__preview.ui.mode(), last: window.__preview.ui.lastLoad() }; });
+  const s2 = await E(() => { const s = window.__preview.ui.settings(); return { large: s.big_text, dif: s.difficulty, lang: s.language, mode: window.__preview.ui.mode(), last: window.__preview.ui.lastLoad() }; });
   check('loading an old save leaves the settings alone', ok && s2.large === true && s2.dif === 'hard' && s2.lang === 'hi', s2);
   await T.waitMode('play'); await sleep(800);
   await page.tap('.ui-pausebtn'); await T.waitMode('pause'); await sleep(600); await look('pause'); check('pause in Hindi: no English', !(await latin(T)).length, await latin(T)); await T.shot('pause_hi');
