@@ -182,7 +182,12 @@ export class Solid {
     const ended = this.wasCine && !cine; this.wasCine = cine;
     for (let i = 0; i < list.length; i++) {
       const B = list[i]; if (!person(B) || B.hiddenBody || B.seated || B.heldDown || B.state === 'sit') { this.last.delete(B.ref); continue; }
-      if (B.state === 'down') { this.lie(B, caps[i], list, caps, i); continue; }
+      if (B.state === 'down') {
+        // (knocked through a wall's face as he fell: he falls where he stood, on this side of it)
+        const w0 = !B.ref._lie && B.kind === 'mission' && this.last.get(B.ref);
+        if (w0 && (B.pos.x - w0.x) ** 2 + (B.pos.z - w0.z) ** 2 < 36 && this.crossWall(w0.x, w0.z, B.pos.x, B.pos.z, B.pos.y + 0.9)) { B.pos.x = w0.x; B.pos.z = w0.z; this.counts.kept = (this.counts.kept || 0) + 1; }
+        this.lie(B, caps[i], list, caps, i); continue;
+      }
       if (B.ref._lie) this.rise(B);
       const was = this.last.get(B.ref);
       const jump = Math.max(JUMP, 14 * dt);              // (a sprint at a low frame rate is a long step, not a jump)
@@ -192,6 +197,9 @@ export class Solid {
         const o = { self: B.ref, props: !B.atStall };
         if (!this.clearAt(B.pos, o)) { const q = this.safeSpot(B.pos, { ...o, maxR: 5 }); if (q.distanceToSquared(B.pos) > 1e-6) { this.put(B, q.x, q.z); caps[i] = capsule(B, caps[i]); this.counts.placed++; } }
       }
+      // nobody of the mission's people crosses a wall's face in a step, whoever moved him (a blow's push, a dodge, a
+      // walk straight on): back to where he stood.  One held up for good is let through unseen (headway.js)
+      else if (was && B.kind === 'mission' && !cine && this.crossWall(was.x, was.z, B.pos.x, B.pos.z, B.pos.y + 0.9)) { this.put(B, was.x, was.z); caps[i] = capsule(B, caps[i]); this.counts.kept = (this.counts.kept || 0) + 1; }
       if (was) { was.x = B.pos.x; was.z = B.pos.z; } else this.last.set(B.ref, { x: B.pos.x, z: B.pos.z });
     }
     // 2. bodies in each other: eased apart
@@ -201,7 +209,18 @@ export class Solid {
       for (let j = i + 1; j < list.length; j++) {
         const B = list[j]; if (B.hiddenBody) continue;
         const dx0 = B.pos.x - A.pos.x, dz0 = B.pos.z - A.pos.z; if (Math.abs(dx0) > 4.5 || Math.abs(dz0) > 4.5) continue;
-        let wa = this.weight(A, g), wb = this.weight(B, g); if (!wa && !wb) continue;
+        let wa = this.weight(A, g), wb = this.weight(B, g);
+        if (!wa && !wb) {
+          // a beast of the town (a cow, a goat: it stands where the tile put it) and a horse or cart that came to stand
+          // in it: the beast shuffles aside
+          const an = A.kind === 'animal' && A.obj && !A.herd ? A : B.kind === 'animal' && B.obj && !B.herd ? B : null, ot = an === A ? B : A;
+          if (an && ot.state === 'mount' && ot.kind !== 'animal' && !ot.hiddenBody) {
+            const ca = caps[i], cb = caps[j], d = segDist(ca.a, ca.b, cb.a, cb.b, _a, _b), over = ca.r + cb.r + GAP - d;
+            if (over > 0) { let nx = an.pos.x - ot.pos.x, nz = an.pos.z - ot.pos.z; const nl = Math.hypot(nx, nz) || 1; const k = Math.min(over, Math.max(rate, over - 0.3)); _p.set(an.pos.x + (nx / nl) * k, an.pos.y, an.pos.z + (nz / nl) * k);
+              if (this.clearAt(_p, { people: false, self: an.ref })) { an.obj.position.x += (nx / nl) * k; an.obj.position.z += (nz / nl) * k; an.pos.x = _p.x; an.pos.z = _p.z; caps[an === A ? i : j] = capsule(an, caps[an === A ? i : j]); this.counts.beast = (this.counts.beast || 0) + 1; } }
+          }
+          continue;
+        }
         if (exemptPair(A, B)) continue;
         const ca = caps[i], cb = caps[j];
         // the room the two keep: bodies apart; a fighter a blow's distance from the hero and from the next fighter
@@ -266,6 +285,12 @@ export class Solid {
       const k = (hard ? Math.max(press - 0.02, Math.min(press, EASE * dt)) : Math.min(press, Math.max(EASE * dt, press * 8 * dt))) / press; const x = B.pos.x + _c.x * k, z = B.pos.z + _c.z * k;
       _q3.set(x, B.pos.y, z); if (!this.inSolid(_q3)) { this.put(B, x, z); this.counts.wall++; moved = true; }
     }
+    // his middle inside a thin thing (a veranda's post, a wall's end: from inside its faces are not seen, so nothing
+    // pressed): asked with both faces, a few times a second, and out through the nearest one
+    else if (!hard && (B.fighting || B.companion) && (this.tick + (B.pos.x * 7 | 0)) % 5 === 0) {
+      _q3.copy(B.pos); this.offWall(_q3);
+      if ((_q3.x - B.pos.x) ** 2 + (_q3.z - B.pos.z) ** 2 > 1e-4 && !this.inSolid(_q3)) { this.put(B, _q3.x, _q3.z); this.counts.wall++; this.counts.post = (this.counts.post || 0) + 1; moved = true; }
+    }
     // a trunk, a hut, a cart, a well (the town's own people keep the spots the town gave them, at a stall or a well)
     if (B.kind === 'walker' || B.atStall) return moved;
     const k = this.trunkAt(B.pos, 0, _b);
@@ -301,25 +326,31 @@ export class Solid {
         }
         if (best) break;
       }
+      let lean = 0;
       if (!best) {
-        // no way was clear (his feet at a wall in a lane): the feet off the wall, then the way with the most room, and
-        // back along it by what is missing; never left as he fell, through the wall
-        const col = this.collider(feet0); let fx = feet0.x, fz = feet0.z, top = -1, yawB = B.yaw;
+        // no way was clear (his feet at a wall in a lane full of people): the feet off the wall, then the way with the
+        // most room (walls, posts, a plinth's edge, a trunk all end it), back along it by what is missing; and where
+        // even that is shorter than he is, he does not lie through the wall: he lies propped against it, his head up
+        // it, as far out as the room goes
+        let fx = feet0.x, fz = feet0.z, top = -1, yawB = B.yaw;
         _p.copy(feet0); if (this.wallPress(_p, _c, [0.3, 0.75], 0.45, DIR16) > 0) { fx += _c.x; fz += _c.z; }
         for (let k = 0; k < 24; k++) {
-          const yaw = B.yaw + (k % 2 ? -1 : 1) * Math.ceil(k / 2) * (Math.PI / 12); _n.set(-Math.cos(yaw), 0, Math.sin(yaw)); let free = len + 0.5;
-          if (col) for (const hh of [0.3, 0.75]) { _o.set(fx, feet0.y + hh, fz); const t = this.wallT(col, _o, _n, len + 0.5); if (t >= 0 && t < free) free = t; }
+          const yaw = B.yaw + (k % 2 ? -1 : 1) * Math.ceil(k / 2) * (Math.PI / 12); _n.set(-Math.cos(yaw), 0, Math.sin(yaw));
+          const free = this.lieRoom(fx, feet0.y, fz, _n, len + 0.5);
           if (free > top + 1e-3) { top = free; yawB = yaw; }
         }
         _n.set(-Math.cos(yawB), 0, Math.sin(yawB)); const miss = len + 0.3 - top;
-        if (miss > 0 && col) { let back = miss; for (const hh of [0.3, 0.75]) { _o.set(fx, feet0.y + hh, fz); _d.copy(_n).negate(); const t = this.wallT(col, _o, _d, miss + 0.3); if (t >= 0) back = Math.min(back, Math.max(0, t - 0.3)); } fx -= _n.x * back; fz -= _n.z * back; }
+        if (miss > 0) { _d.copy(_n).negate(); const back = Math.min(miss, Math.max(0, this.lieRoom(fx, feet0.y, fz, _d, miss + 0.3) - 0.3)); fx -= _n.x * back; fz -= _n.z * back; top += back; }
+        if (top < len + 0.25) { lean = Math.asin(Math.min(1, Math.max(0.3, (top - 0.3) / len))); this.counts.propped = (this.counts.propped || 0) + 1; }
         best = { yaw: yawB, x: fx, z: fz }; this.counts.lieFallback = (this.counts.lieFallback || 0) + 1;
       }
       // the ground under feet and head: lifted by half his thickness, tilted with the slope
       const w = this.c.world; _n.set(-Math.cos(best.yaw), 0, Math.sin(best.yaw));
       _a.set(best.x, B.pos.y, best.z); _b.copy(_a).addScaledVector(_n, len);
       const gf = this.floor(_a, B.pos.y) ?? B.pos.y; let gh = this.floor(_b, B.pos.y) ?? gf; if (Math.abs(gh - gf) > 0.5) gh = gf;
-      L = ref._lie = { yaw: best.yaw, x: best.x, z: best.z, y: gf + 0.2, rz: Math.PI / 2 - Math.atan2(gh - gf, len), at: ref._lieAt || 0 };
+      // (a hump under his middle: lifted over it, not through it)
+      _q3.copy(_a).addScaledVector(_n, len * 0.5); const gm = this.floor(_q3, B.pos.y); const hump = gm !== null && Math.abs(gm - gf) < 0.5 ? Math.max(0, gm - (gf + gh) / 2) : 0;
+      L = ref._lie = { yaw: best.yaw, x: best.x, z: best.z, y: gf + 0.2 + hump, rz: lean || Math.PI / 2 - Math.atan2(gh - gf, len), at: ref._lieAt || 0, lean: !!lean };
       this.counts.laid++;
     }
     // held so (the mission turns its people to the hero and stands them on the ground every step)
@@ -338,6 +369,22 @@ export class Solid {
         const k = Math.min(0.6, len + cap.r - t + 0.03); _n.copy(_d).negate(); if (!this.wayClear(B.pos, _n, k + 0.2)) { L.fix = 5; break; } L.x -= _d.x * k; L.z -= _d.z * k; L.fix = (L.fix || 0) + 1; this.counts.relaid = (this.counts.relaid || 0) + 1; break;
       }
     }
+  }
+  // does the straight way from (ax, az) to (bx, bz) at height y cross a wall's face, from either side?
+  crossWall(ax, az, bx, bz, y) {
+    const dx = bx - ax, dz = bz - az, len = Math.hypot(dx, dz); if (len < 1e-3) return false;
+    const col = this.collider(_q3.set(bx, y, bz)); if (!col || col === LAND) return false;          // (the built tiles' walls: they have two faces to ask)
+    _o.set(ax, y, az); _d.set(dx / len, 0, dz / len);
+    let m = this.twins.get(col); if (!m) { m = new THREE.Mesh(col.geometry, BOTH); m.matrixAutoUpdate = false; this.twins.set(col, m); } m.matrixWorld = col.matrixWorld;
+    this.ray.set(_o, _d); this.ray.far = len; return this.ray.intersectObject(m, false).length > 0;
+  }
+  // how much room a lying body has from the feet (x, y, z) along dir, up to far: to the first wall (down his middle at
+  // two heights and along both sides), trunk, solid thing or change of floor (a plinth's edge)
+  lieRoom(x, y, z, dir, far) {
+    let free = far; const col = this.collider(_q3.set(x, y, z)); const sx = -dir.z, sz = dir.x;
+    if (col) for (const [h, off] of [[0.3, 0], [0.75, 0], [0.3, 0.22], [0.3, -0.22]]) { _o.set(x - dir.x * 0.25 + sx * off, y + h, z - dir.z * 0.25 + sz * off); const t = this.wallT(col, _o, dir, far + 0.25); if (t >= 0 && t - 0.25 < free) free = Math.max(0, t - 0.25); }
+    for (let d = 0.3; d < free; d += 0.3) { _q3.set(x + dir.x * d, y, z + dir.z * d); const f = this.floor(_q3, y); if ((f !== null && Math.abs(f - y) > 0.35) || this.trunkAt(_q3, -0.05) || this.inSolid(_q3)) { free = Math.max(0, d - 0.15); break; } }
+    return free;
   }
   // head to feet clear: walls (a ray along him at two heights and to both sides), trunks, the standing people
   // p moved off the walls round it to 0.4 m: seen with both faces of the collider, so a point a little behind a

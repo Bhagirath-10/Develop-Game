@@ -40,8 +40,11 @@ export class Headway {
     if (!last && (this.seen(n.pos) || (H.t * 2 | 0) === ((H.t - dt) * 2 | 0))) return false;      // (asked twice a second)
     const to = this.spot(n, goal, stopAt); if (!to) { if (last) H.t = HOLD; return false; }
     if (!last && this.seen(to)) return false;                   // he does not pop up before the player's eyes either
+    // (for the tests: what held him: a wall or prop a step ahead, a body, or nothing that is seen)
+    const sol = g.solid, dx = goal.x - n.pos.x, dz = goal.z - n.pos.z, dl = Math.hypot(dx, dz) || 1; let why = { dist: Math.round(dl * 10) / 10, task: n.task || (n.escort ? 'escort' : n.lead ? 'lead' : ''), stage: g.runner && g.runner.ctx ? g.runner.ctx.stageId : null };
+    if (sol && sol.on) { const q = g.sceneOf(n.pos); q.x += (dx / dl) * 0.6; q.z += (dz / dl) * 0.6; why.held = !sol.clearAt(q, { self: n, people: false }) ? 'wall or prop' : !sol.clearAt(q, { self: n }) ? 'a body' : 'nothing seen'; }
     g.placeNpc(n, g.onGround(to)); n.blocked = 0; n.detour = null; n._hw = null;
-    this.counts[last ? 'last' : 'unseen']++; if (this.log.length < 40) this.log.push({ who: n.localId || n.npcId || n.id, t: Math.round(now), last });
+    this.counts[last ? 'last' : 'unseen']++; if (this.log.length < 40) this.log.push({ who: n.localId || n.npcId || n.id, t: Math.round(now), last, ...why });
     return true;
   }
   // the next free spot on his straight way past what holds him (3 to 25 m on), else the free spot at his goal
