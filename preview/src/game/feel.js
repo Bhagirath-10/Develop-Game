@@ -503,9 +503,6 @@ function css() {
   body.fx-intro #game-ui .g-card.mc.on small { animation: fxfade 1.1s 0.2s both; }
   @keyframes fxtitle { from { letter-spacing: 0.24em; opacity: 0; filter: blur(6px); } 60% { opacity: 1; } to { letter-spacing: 0.02em; filter: none; } }
   @keyframes fxfade { from { opacity: 0; } to { opacity: 1; } }
-  /* the goal line on a soft dark ground (white on a pale sky could hardly be read: int5 m07, m08, m13) */
-  #game-ui .g-objective.on, #game-ui .g-next.on { width: fit-content; max-width: min(92vw, 760px); margin-left: auto; margin-right: auto; padding: 3px 26px 4px; border-radius: 4px;
-    background: linear-gradient(90deg, rgba(12, 8, 4, 0), rgba(12, 8, 4, 0.5) 14%, rgba(12, 8, 4, 0.5) 86%, rgba(12, 8, 4, 0)); }
   /* a new objective slides in, a gold line runs under it */
   #game-ui .g-objective.fx-in { animation: fxobj 0.7s cubic-bezier(0.2, 0.85, 0.25, 1); position: relative; }
   #game-ui .g-objective.fx-in::after { content: ""; position: absolute; left: 50%; bottom: -3px; height: 2px; width: 0; background: linear-gradient(90deg, transparent, #f0c24a, transparent); transform: translateX(-50%); animation: fxline 1.4s ease-out forwards; }
