@@ -36,6 +36,13 @@
 
   "kings_men": { "allowed": true, "max_level": 2, "clear_on_start": true },
   "retry": { "from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission" },
+  "fail_tips": {
+    "gifts_left": {
+      "key": "m.ch07_gifts_for_the_hall.tip.gifts_left",
+      "en": "Fight beside the chariot. Do not chase far.",
+      "hi": "रथ के पास लड़ो। दूर पीछा मत करो।"
+    }
+  },
 
   "replay": { "allowed": true},
   "start_stage": "orders",
@@ -61,7 +68,7 @@
         { "do": "spawn_npc", "id": "ruru", "npc": "npc_o_w_singing_suta", "model": "bard", "location": "loc_royal_stables" }
       ],
       "objectives": [
-        { "id": "reach_stables", "type": "go_to", "hud": { "key": "m.ch07_gifts_for_the_hall.o.stables", "en": "Go to the royal stables and take the loaded chariot.", "hi": "शाही अस्तबल जाओ और लदा हुआ रथ लो।" }, "location": "loc_royal_stables", "radius_m": 6 }
+        { "id": "reach_stables", "type": "go_to", "hud": { "key": "m.ch07_gifts_for_the_hall.o.stables", "en": "Go to the royal stables and take the loaded chariot.", "hi": "शाही अस्तबल जाओ और लदा हुआ रथ लो।" }, "params": { "cut_to_m": 150 }, "location": "loc_royal_stables", "radius_m": 6 }
       ],
       "next": "the_kings_road"
     },
@@ -69,7 +76,7 @@
       "id": "the_kings_road",
       "checkpoint": true,
       "on_enter": [
-        { "do": "start_timer", "timer": "road_fast", "seconds": 590 },
+        { "do": "start_timer", "timer": "road_fast", "seconds": 600 },
         { "do": "play_dialogue", "conversation": "c_road" },
         {
           "do": "show_hint",
@@ -77,10 +84,49 @@
         }
       ],
       "objectives": [
-        { "id": "drive_ip", "type": "drive_chariot", "hud": { "key": "m.ch07_gifts_for_the_hall.o.drive", "en": "Drive the gifts to Indraprastha by the king's road.", "hi": "भेंट को राजमार्ग से इंद्रप्रस्थ ले चलो।" }, "target": "obj_gift_chariot", "location": "loc_indraprastha", "radius_m": 40, "params": { "road": "road_hastina_indraprastha", "cargo": "fragile", "count_breaks_in": "broken_jars" } },
-        { "id": "help_carter", "type": "go_to", "optional": true, "hud": { "key": "m.ch07_gifts_for_the_hall.o.carter", "en": "A farmer's cart has lost a wheel near Varanavata. Stop and help (optional).", "hi": "वारणावत के पास एक किसान की गाड़ी का पहिया निकल गया है। रुककर मदद करो (ऐच्छिक)।" }, "location": "loc_varanavata", "radius_m": 20, "params": { "event": "cart_wheel_off", "costs_time_s": 40 } }
+        { "id": "drive_ip", "type": "drive_chariot", "hud": { "key": "m.ch07_gifts_for_the_hall.o.drive", "en": "Drive the gifts to Indraprastha by the king's road.", "hi": "भेंट को राजमार्ग से इंद्रप्रस्थ ले चलो।" }, "target": "obj_gift_chariot", "location": "loc_indraprastha", "radius_m": 40, "params": { "road": "road_hastina_indraprastha", "cargo": "fragile", "count_breaks_in": "broken_jars", "cut_to_m": 300 } },
+        { "id": "help_carter", "type": "go_to", "optional": true, "hud": { "key": "m.ch07_gifts_for_the_hall.o.carter", "en": "Help the farmer fix his wheel (optional).", "hi": "किसान का पहिया ठीक करो (वैकल्पिक)।" }, "location": "loc_varanavata", "radius_m": 20, "params": { "event": "cart_wheel_off", "costs_time_s": 40 } }
       ],
       "on_exit": [ { "do": "stop_timer", "timer": "road_fast" } ],
+      "next": "road_thieves"
+    },
+    {
+      "id": "road_thieves",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "gift_thieves_1", "npc": "npc_x_gift_thieves_tall", "model": "bandit", "location": "loc_indraprastha" },
+        { "do": "spawn_npc", "id": "gift_thieves_2", "npc": "npc_x_gift_thieves_old", "model": "bandit", "location": "loc_indraprastha_east" },
+        { "do": "spawn_npc", "id": "gift_thieves_3", "npc": "npc_x_gift_thieves_young", "model": "bandit", "location": "loc_indraprastha_west" },
+        { "do": "set_npc_task", "id": "gift_thieves", "task": "fight_player" },
+        { "do": "play_dialogue", "conversation": "c_thieves" },
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "hint.ch07_gifts_for_the_hall.thieves",
+            "en": "Strike to knock down. Hold the goad, not a blade.",
+            "hi": "वार करो, गिराओ। अंकुश रखो, तलवार नहीं।"
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "id": "beat_thieves",
+          "type": "defeat",
+          "hud": { "key": "m.ch07_gifts_for_the_hall.o.beat_thieves", "en": "Drive off the gift thieves (3).", "hi": "उपहार-चोरों को भगाओ (3)।" },
+          "target": "obj_gift_thieves",
+          "count": 3,
+          "params": { "nonlethal_ok": true, "count_kills_in": "thieves_killed" }
+        }
+      ],
+      "fail": [
+        {
+          "id": "gifts_left",
+          "when": { "type": "distance_greater", "location": "loc_indraprastha", "meters": 120 },
+          "reason": { "key": "m.ch07_gifts_for_the_hall.f.gifts_left", "en": "You left the gifts to the thieves.", "hi": "तुमने उपहार चोरों पर छोड़ दिए।" },
+          "warn_first": { "key": "m.ch07_gifts_for_the_hall.w.gifts_left", "en": "Back to the chariot!", "hi": "रथ के पास लौटो!" },
+          "warn_seconds": 12
+        }
+      ],
       "next": "the_gate"
     },
     {
@@ -90,7 +136,16 @@
         { "do": "spawn_npc", "id": "vishvaka", "npc": "npc_o_vishvaka", "model": "artisan", "location": "loc_maya_sabha" }
       ],
       "objectives": [
-        { "id": "hand_over", "type": "talk_to", "hud": { "key": "m.ch07_gifts_for_the_hall.o.hand_over", "en": "Hand the gifts to the doorkeeper of the hall.", "hi": "भेंट सभा के द्वारपाल को सौंपो।" }, "target": "npc_s_doorkeeper", "location": "loc_maya_sabha", "radius_m": 4 }
+        { "id": "hand_over", "type": "talk_to", "hud": { "key": "m.ch07_gifts_for_the_hall.o.hand_over", "en": "Hand the gifts to the doorkeeper of the hall.", "hi": "भेंट सभा के द्वारपाल को सौंपो।" }, "target": "npc_s_doorkeeper", "location": "loc_maya_sabha", "radius_m": 4 },
+        {
+          "id": "ask_builder",
+          "type": "talk_to",
+          "hud": { "key": "m.ch07_gifts_for_the_hall.o.ask_builder", "en": "Ask the builder how it was made.", "hi": "शिल्पी से पूछो, यह कैसे बना।" },
+          "target": "npc_o_vishvaka",
+          "location": "loc_maya_sabha",
+          "optional": true,
+          "show_blip": false
+        }
       ],
       "on_exit": [ { "do": "play_dialogue", "conversation": "c_gate" } ],
       "next": "the_wonders"
@@ -133,7 +188,7 @@
         { "do": "play_dialogue", "conversation": "c_ruru_news" }
       ],
       "objectives": [
-        { "id": "drive_home", "type": "drive_chariot", "hud": { "key": "m.ch07_gifts_for_the_hall.o.home", "en": "Drive back to Hastinapura before the gates close.", "hi": "द्वार बंद होने से पहले हस्तिनापुर लौटो।" }, "target": "obj_gift_chariot", "location": "loc_hastinapura", "radius_m": 60 }
+        { "id": "drive_home", "type": "drive_chariot", "hud": { "key": "m.ch07_gifts_for_the_hall.o.home", "en": "Drive back to Hastinapura before the gates close.", "hi": "द्वार बंद होने से पहले हस्तिनापुर लौटो।" }, "params": { "cut_to_m": 300 }, "target": "obj_gift_chariot", "location": "loc_hastinapura", "radius_m": 60 }
       ],
       "next": "report"
     },
@@ -264,13 +319,48 @@
       "lines": [
         { "speaker": "npc_duryodhana", "mood": "neutral", "text": { "key": "d.ch07_gifts_for_the_hall.c_report_little.1", "en": "Hm. Karna said you had a hawk's eyes. He did not say you had a priest's tongue. Go.", "hi": "हम्म। कर्ण ने कहा था तुम्हारी आँखें बाज़ जैसी हैं। यह नहीं कहा था कि ज़बान पुरोहित जैसी है। जाओ।" } }
       ]
+    },
+    {
+      "id": "c_thieves",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_x_gift_thieves_tall",
+          "mood": "angry",
+          "text": { "key": "d.ch07_gifts_for_the_hall.c_thieves.1", "en": "Kuru jars! Cut the horses loose!", "hi": "कुरु के घड़े! घोड़े खोल दो!" }
+        },
+        {
+          "speaker": "hero",
+          "mood": "stern",
+          "text": { "key": "d.ch07_gifts_for_the_hall.c_thieves.2", "en": "Not one jar leaves this chariot.", "hi": "एक भी घड़ा इस रथ से नहीं जाएगा।" }
+        }
+      ]
     }
   ],
 
   "medals": [
-    { "id": "fast_road", "text": { "key": "m.ch07_gifts_for_the_hall.medal.fast", "en": "Reach Indraprastha in under seven minutes.", "hi": "सात मिनट से कम में इंद्रप्रस्थ पहुँचो।" }, "check": { "type": "not", "of": [ { "type": "timer_expired", "timer": "road_fast" } ] } },
+    { "id": "fast_road", "text": { "key": "m.ch07_gifts_for_the_hall.medal.fast", "en": "Reach Indraprastha within ten minutes.", "hi": "दस मिनट में इंद्रप्रस्थ पहुँचो।" }, "check": { "type": "not", "of": [ { "type": "timer_expired", "timer": "road_fast" } ] } },
     { "id": "whole_jars", "text": { "key": "m.ch07_gifts_for_the_hall.medal.jars", "en": "Deliver every jar unbroken.", "hi": "हर घड़ा साबुत पहुँचाओ।" }, "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "broken_jars", "value": 1 } ] } },
-    { "id": "good_turn", "text": { "key": "m.ch07_gifts_for_the_hall.medal.carter", "en": "Stop to help the farmer at Varanavata and still arrive in time.", "hi": "वारणावत में किसान की मदद करो और फिर भी समय पर पहुँचो।" }, "check": { "type": "objective_done", "objective": "help_carter" } }
+    { "id": "good_turn", "text": { "key": "m.ch07_gifts_for_the_hall.medal.carter", "en": "Stop to help the farmer at Varanavata and still arrive in time.", "hi": "वारणावत में किसान की मदद करो और फिर भी समय पर पहुँचो।" }, "check": { "type": "objective_done", "objective": "help_carter" } },
+    {
+      "id": "no_blood",
+      "text": {
+        "key": "m.ch07_gifts_for_the_hall.medal.no_blood",
+        "en": "Drive the thieves off without a death.",
+        "hi": "बिना किसी मौत के चोरों को भगाओ।"
+      },
+      "check": { "type": "not", "of": [{ "type": "counter_at_least", "counter": "thieves_killed", "value": 1 }] }
+    },
+    {
+      "id": "sharp_eyes",
+      "text": {
+        "key": "m.ch07_gifts_for_the_hall.medal.sharp_eyes",
+        "en": "Ask the builder how the hall was made.",
+        "hi": "शिल्पी से पूछो कि सभा कैसे बनी।"
+      },
+      "check": { "type": "objective_done", "objective": "ask_builder" }
+    }
   ],
 
   "rewards": {
@@ -289,7 +379,7 @@
     },
     {
       "id": "kind_counsel",
-      "when": { "type": "flag", "flag": "ch07.bhanu_counselled", "equals": true },
+      "when": {"type": "all", "of": [{"type": "flag", "flag": "ch07.bhanu_counselled", "equals": true}, {"type": "not", "of": [{"type": "objective_done", "objective": "help_carter"}]}]},
       "actions": [ { "do": "set_flag", "flag": "ch07_gifts_for_the_hall.done", "value": true } ]
     },
     {
@@ -307,6 +397,7 @@
     { "kind": "fact", "note": "When the hall is finished Yudhishthira enters it with a great feast for brahmins; the sage Narada visits, describes the halls of the gods, and tells him that Pandu wishes him to perform the rajasuya. Sabha Parva (Ganguli sections 4-12; from memory, to be checked)." },
     { "kind": "fact", "note": "The hall's illusions (floor like water, water like floor, a closed door that looks open) later fool Duryodhana, after the rajasuya (Sabha Parva). Here Bhanu only sees them." },
     { "kind": "fact", "note": "Duryodhana's envy of the Pandavas' wealth grows from the rajasuya onward (Sabha Parva). His order to Bhanu to count and report is our invention." },
-    { "kind": "design", "note": "The Kuru court's gifts for the hall, Bhanu's drive, Ruru on the cart, the broken wheel at Varanavata, the guards and Bhanu's report are our own design. Narada is shown only through the herald and the king's welcome; he has no spoken lines out of respect." }
+    { "kind": "design", "note": "The Kuru court's gifts for the hall, Bhanu's drive, Ruru on the cart, the broken wheel at Varanavata, the guards and Bhanu's report are our own design. Narada is shown only through the herald and the king's welcome; he has no spoken lines out of respect." },
+    { "kind": "design", "note": "Wave 8: the thieves at the edge of Indraprastha and the builder's answer are our invention, to make the road harder." }
   ]
 }
