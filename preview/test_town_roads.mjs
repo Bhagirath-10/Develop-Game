@@ -4,7 +4,7 @@
 //                    pictures: from above and from the driver's seat (out/town_roads).  Prints only what it finds.
 //                    TOWN_VIEW=south: a third one, from 20 m south of it to the north.
 //   node test_town_roads.mjs      (after: npm run build)
-import { createRequire } from 'node:module'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { code, worldOf, realTiles, clearGround } from './doc21_world.mjs'; import { serve } from './serve.mjs';
+import { createRequire } from 'node:module'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { code, worldOf, realTiles, clearGround, BUILT } from './doc21_world.mjs'; import { serve } from './serve.mjs';
 const HERE = path.dirname(fileURLToPath(import.meta.url)), OUT = path.join(HERE, 'out/town_roads'), read = (f) => JSON.parse(fs.readFileSync(path.join(HERE, '../game', f), 'utf8')); fs.mkdirSync(OUT, { recursive: true });
 const PARTS = (process.env.TOWN_PARTS || 'look').split(','); if (!PARTS.includes('look')) process.env.TOWN_AT = '';
 const PTS = (process.env.TOWN_AT ?? '7.515_9.604,7.37_9.632').split(',').filter(Boolean).map((p) => p.split('_').map(Number)), id = (x, y) => `t_${String(Math.floor(x)).padStart(2, '0')}_${String(Math.floor(y)).padStart(2, '0')}`;
@@ -34,6 +34,18 @@ if (PTS.length && process.env.TOWN_PICS !== '0') {
     const file = `${name}_${x}_${y}.jpg`; await page.screenshot({ path: path.join(OUT, file), type: 'jpeg', quality: 80 }); console.log(`picture ${file}, on a built tile: ${n}`);
   }
   await b.close(); s.close();
+}
+// TOWN_PARTS=open   TOWN_ROOM=28x22  TOWN_IN=9_9.4_9.35_9.95 : ground that wide and deep (east, north, metres) with no wall and no trunk on it,
+// for a place of the story: put there no house has to be cut for it.  The middle of each, and how far the next street cell is open round it
+if (PARTS.includes('open')) {
+  const M = await code(null), tiles = await realTiles(M, BUILT); if (!tiles) process.exit(1); const w = worldOf(M, tiles), N = new M.Nav(w), C = 1000 / 320, [W, H] = (process.env.TOWN_ROOM || '28x22').split('x').map((v) => Math.ceil(v / C)), [x0, y0, x1, y1] = (process.env.TOWN_IN || '9_9.4_9.35_9.95').split('_').map(Number);
+  for (const e of w.tiles.values()) { const g = N.grid(e); while (!g.done) if (g.job.next().done) { g.done = true; g.job = null; } }
+  const cell = (v) => Math.floor(v * 1000 / C), tree = (x, y) => { const e = w.tileAt(x, y); return !e || (e.place.trees || []).some((t) => Math.hypot(t.pos[0] - (x - e.tile.x) * 1000, t.pos[1] - (y - e.tile.y) * 1000) < 2.2); }, found = [];
+  for (let j = cell(y0); j < cell(y1); j++) for (let i = cell(x0); i < cell(x1); i++) {
+    let ok = true, trees = 0; for (let b = 0; b < H && ok; b++) for (let a = 0; a < W && ok; a++) if (N.blockedGlobal(i + a, j + b)) ok = false; else if (tree((i + a + 0.5) * C / 1000, (j + b + 0.5) * C / 1000)) trees++;
+    if (!ok || trees > 1) continue; const c = [(i + W / 2) * C / 1000, (j + H / 2) * C / 1000]; if (found.some((q) => Math.hypot(q[0] - c[0], q[1] - c[1]) < 0.02)) continue; let round = 0; for (let k = 0; k < 24; k++) { const d = k * Math.PI / 12; if (!N.blockedGlobal(cell(c[0] + Math.sin(d) * 0.026), cell(c[1] + Math.cos(d) * 0.026))) round++; } found.push([...c, trees, round]);
+  }
+  for (const q of found) console.log(`   open ${q[0].toFixed(4)},${q[1].toFixed(4)} trees ${q[2]} open round it ${q[3]}/24`); console.log(`open grounds: ${found.length}`);
 }
 // TOWN_PARTS=line: the gold line of the radar, that a player with a cart follows, to every mark a team drives to in the
 // built towns, from 350 m in the north, east, south and west: it never runs through a wall
