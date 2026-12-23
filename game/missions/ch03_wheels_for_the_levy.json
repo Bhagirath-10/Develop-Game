@@ -600,7 +600,7 @@
         {
           "speaker": "npc_x_wheelwright",
           "mood": "angry",
-          "text": { "key": "d.ch03w.snatch.1", "en": "Thief! He has your wheel! A Gandhara groom!", "hi": "चोर! वह तुम्हारा पहिया ले गया! गान्धार का साईस!" }
+          "text": { "key": "d.ch03w.snatch.1", "en": "Thief! He has your wheel! A Gandhara groom!", "hi": "चोर! वह तुम्हारा पहिया ले गया! गांधार का साईस!" }
         }
       ]
     },
@@ -691,6 +691,7 @@
     {
       "kind": "design",
       "note": "The cracked wheel, the wheelwright and Karna's question are our invention."
-    }
+    },
+    { "kind": "design", "note": "The wheelwright's yard and the stalls of the lane are our invention." }
   ]
 }

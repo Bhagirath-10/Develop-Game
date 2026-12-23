@@ -195,7 +195,7 @@
           },
           "target": "npc_s_cart_driver",
           "minigame": "wheel_fitting",
-          "params": { "difficulty": 2, "variant": "lever_out" }
+          "params": { "difficulty": 2, "variant": "lever_out", "lost_flag": "ch11.the_womens_carts_free_wheel_lost" }
         }
       ],
       "fail": [
@@ -326,6 +326,7 @@
       "on_enter": [
         { "do": "spawn_npc", "id": "rumour_runner", "npc": "npc_x_camp_gossip", "model": "townsman", "location": "loc_hastinapura_palace_gate" },
         { "do": "set_npc_task", "id": "rumour_runner", "task": "flee" },
+        { "do": "set_npc_task", "id": "attendant", "task": "follow_player" },
         { "do": "play_dialogue", "conversation": "c_rumour" }
       ],
       "objectives": [
@@ -355,6 +356,7 @@
           "params": { "catch_m": 2.5 }
         }
       ],
+      "on_exit": [{ "do": "set_npc_task", "id": "rumour_runner", "task": "idle" }],
       "fail": [
         {
           "id": "rumour_gone",

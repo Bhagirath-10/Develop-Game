@@ -164,6 +164,14 @@
     {
       "id": "arena",
       "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "sand",
+          "model": "sand_ring",
+          "location": "loc_arena_sand"
+        }
+      ],
       "objectives": [
         {
           "id": "tell",

@@ -5,7 +5,7 @@
 //   stampede  a crowd runs over the way: { "who": "npc_a_townsman", "n": 4 }.  Whoever is run into is hurt and thrown back.
 //   shadow    somebody walks after him: { "who": "kanaka", "gap_m": 15, "lose_m": 34, "seen_flag": "x" }.  More than
 //             lose_m away for three seconds and he has lost him; at the end of the way with him behind sets the flag.
-// Each person is one of the page's ordinary people (3 on a phone, n else); nothing is made when no param asks.
+// Each person is one of the page's ordinary people (3 on a phone and always 3 who press, n else); nothing is made when no param asks.
 import * as THREE from 'three';
 import { RQ } from '../render/quality.js';
 import { audio } from '../audio/audio.js';
@@ -41,12 +41,13 @@ export class Press {
   }
   guarded() { const O = this.on; const x = O.d.target && this.sys.entities(O.d.target)[0]; const km = !x && O.d.location && this.sys.ctx.resolveLocation(O.d.location); return x ? x.pos : km ? this.g.kmToF0(km) : null; }
   fill() {
-    const O = this.on, g = this.g, n = Math.min(O.c.n || 4, RQ.phone ? 3 : 6); const hero = g.heroF0(), at = O.kind === 'press' ? this.guarded() : hero; if (!at) return;
+    const O = this.on, g = this.g, n = Math.min(O.c.n || 4, RQ.phone || O.kind === 'press' ? 3 : 6);         // (those who press: three on every machine, one every 3 s)
+    const hero = g.heroF0(), at = O.kind === 'press' ? this.guarded() : hero; if (!at) return;
     for (let i = O.list.length; i < n; i++) { const a = O.kind === 'press' ? i * 6.283 / n + 0.4 : 0; const x = this.spawn(O.d, O.c, i, O.kind === 'press' ? at.clone().add(V(Math.sin(a) * 13, 0, Math.cos(a) * 13)) : hero.clone()); if (!x) return; x.pr = { a, wait: 1 + i * 2.2, back: 0 }; x.ai = (y, h, dt) => this.move(y, h, dt); O.list.push(x); if (O.kind === 'run') this.lane(x, hero, 8 + i * 5); }
   }
   // a runner starts ahead of the hero, to one side, and runs across his way
   lane(x, hero, ahead) {
-    const O = this.on, g = this.g, km = O.d.location && this.sys.ctx.resolveLocation(O.d.location), to = km ? flat(g.kmToF0(km)).sub(flat(hero)) : V(Math.sin(g.state.yaw), 0, Math.cos(g.state.yaw)); if (to.lengthSq() < 1) return; to.normalize(); const side = V(to.z, 0, -to.x).multiplyScalar(Math.random() < 0.5 ? 1 : -1);
+    const O = this.on, g = this.g, km = O.d.location && this.sys.ctx.resolveLocation(O.d.location), to = km ? flat(g.kmToF0(km)).sub(flat(hero)) : V(Math.sin(g.state.yaw), 0, Math.cos(g.state.yaw)); if (to.lengthSq() < 0.25) to.set(Math.sin(g.state.yaw), 0, Math.cos(g.state.yaw)); to.normalize(); const side = V(to.z, 0, -to.x).multiplyScalar(Math.random() < 0.5 ? 1 : -1);
     const from = hero.clone().addScaledVector(to, ahead).addScaledVector(side, 11 + Math.random() * 5); x.path = null; this.sys.moveThing(x, g.onGround(from)); x.pr.dir = side.clone().multiplyScalar(-1).addScaledVector(to, -0.35).normalize(); x.pr.left = 26; x.pr.hit = false;
   }
   move(x, hero, dt) {
@@ -64,7 +65,7 @@ export class Press {
   }
   // for the autopilot: where a player would go now, or null
   goal(hero) {
-    if (this.on && this.on.kind === 'press') { const at = this.guarded(); if (!at) return null; const best = this.on.list.filter((x) => !x.gone && x.pr.wait <= 0.5 && x.pr.back <= 0).sort((a, b) => flat(a.pos).distanceTo(flat(at)) - flat(b.pos).distanceTo(flat(at)))[0]; return best ? best.pos.clone() : null; }
+    if (this.on && this.on.kind === 'press') { const at = this.guarded(); if (!at) return null; const best = this.on.list.filter((x) => !x.gone && x.pr.wait <= 0.5 && x.pr.back <= 0).sort((a, b) => flat(a.pos).distanceTo(flat(at)) - flat(b.pos).distanceTo(flat(at)))[0]; const p = best && best.pos.clone(); if (p) p.key = best.id; return p || null; }
     return null;
   }
 }

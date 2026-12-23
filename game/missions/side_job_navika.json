@@ -159,6 +159,12 @@
         {
           "do": "play_dialogue",
           "conversation": "c_queue"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "set_pots",
+          "model": "clay_pots_x9",
+          "location": "loc_ferry_pots"
         }
       ],
       "objectives": [

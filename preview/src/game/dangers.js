@@ -40,7 +40,7 @@ export class Dangers {
     if (w && typeof w === 'object' && at) this.startFront(d, w, at);
   }
   end(id) {
-    const r = this.rounds.get(id); if (r) { r.n.round = null; r.n.faceTarget = null; this.rounds.delete(id); }
+    const r = this.rounds.get(id); if (r) { r.n.round = null; r.n.faceTarget = null; r.n.leftPost = { at: r.n.pos.clone(), post: r.post.clone() }; this.rounds.delete(id); }
     if (this.falls && (id === null || this.falls.id === id)) { this.falls = null; if (this.ring) { this.ring.visible = this.beam.visible = false; this.drop = null; } }
     if (this.front && (id === null || this.front.id === id)) { this.g.root.remove(this.front.o); this.front = null; }
   }
@@ -56,8 +56,9 @@ export class Dangers {
   }
   // somebody who is on his way here or looks round now (for the autopilot): a place where he does not see
   // goal: where he is going.  Out of sight he goes on when his way leads away from the watcher, else he stands and waits
-  hide(hero, goal) {
-    for (const r of this.rounds.values()) if (r.state === 'in' || r.state === 'look' || (r.state === 'away' && r.t > r.gone - 1)) {
+  // late: he sees him only so many seconds after he set out (a player's reaction); without it a second before
+  hide(hero, goal, late = 0) {
+    for (const r of this.rounds.values()) if ((r.state === 'in' && r.t >= late) || r.state === 'look' || (!late && r.state === 'away' && r.t > r.gone - 1)) {
       const m = Math.min(r.sight, 30) + 5, d = flat(hero).distanceTo(flat(r.post));
       if (d > m - 1) {
         const on = goal ? flat(hero).add(flat(goal).sub(flat(hero)).clampLength(0, 3)) : flat(hero), e = on.distanceTo(flat(r.post));
@@ -76,13 +77,18 @@ export class Dangers {
     this.front = { id: d.id, o, dir, goal: at.clone(), speed: w.speed || 2.4, behind: w.behind_m || 40, half: 35, pos: flat(hero).addScaledVector(dir, -(w.behind_m || 40)) }; this.say('front', 3);
   }
   burn(dt, hp, k) { this.sys.hurtHero(hp * dt); this.hotT -= dt; if (this.hotT <= 0) { this.hotT = 3; this.say(k, 1.8); } }
+  // is it too hot here (inside a burning house, in a burning wood)?  more: so many metres round it as well
+  hot(p, more = 0) {
+    for (const x of this.g.props.values()) {
+      if (!x.look || !x.look.userData.big) continue; const house = /burning/.test(x.model); if (!house && !/^wood_on_fire/.test(x.model)) continue;
+      x.look.updateWorldMatrix(true, false); const q = x.look.worldToLocal(this.g.sceneOf(p).clone());
+      if (house ? Math.abs(q.x - 4) < 11.2 + more && Math.abs(q.z + 11.2) < 8.2 + more : Math.abs(q.x) < 60 + more && Math.abs(q.z) < 4 + more) return true;
+    }
+    return false;
+  }
   update(dt) {
     const g = this.g; if (!g.runner || g.runner.state !== 'stage' || this.sys.cuts.length) return; const hero = g.heroF0();
-    for (const p of g.props.values()) {
-      if (!p.look || !p.look.userData.big) continue;
-      if (/burning/.test(p.model)) { const q = p.look.worldToLocal(g.sceneOf(hero).clone()); if (Math.abs(q.x - 4) < 11.2 && Math.abs(q.z + 11.2) < 8.2) this.burn(dt, 14, 'hot'); }
-      else if (/^wood_on_fire/.test(p.model)) { const q = p.look.worldToLocal(g.sceneOf(hero).clone()); if (Math.abs(q.x) < 60 && Math.abs(q.z) < 4) this.burn(dt, 14, 'hot'); }
-    }
+    if (this.hot(hero)) this.burn(dt, 14, 'hot');
     const f = this.front; if (f) {
       const gap = flat(hero).sub(f.pos).dot(f.dir); let step = f.speed * dt; if (gap > f.behind + 25) step = (gap - f.behind - 25) + step;      // it never stays far behind
       if (flat(f.goal).sub(f.pos).dot(f.dir) > 14) f.pos.addScaledVector(f.dir, step);
@@ -94,7 +100,9 @@ export class Dangers {
     if (b.at && flat(hero).distanceTo(flat(b.at)) > b.within) return;
     if (!this.ring) this.build(); b.t -= dt;
     if (b.t <= 0 && !this.drop) {
-      const S = g.state, ahead = V(Math.sin(S.yaw), 0, Math.cos(S.yaw)).multiplyScalar(Math.min(4.5, (S.speed || 0) * 1.2)); this.drop = { at: g.onGround(hero.clone().add(ahead).add(V(Math.random() - 0.5, 0, Math.random() - 0.5))), t: 0 }; b.t = b.every * (0.8 + Math.random() * 0.4);
+      const S = g.state, ahead = V(Math.sin(S.yaw), 0, Math.cos(S.yaw)).multiplyScalar(Math.min(4.5, (S.speed || 0) * 1.2)); const to = hero.clone().add(ahead).add(V(Math.random() - 0.5, 0, Math.random() - 0.5));
+      if (b.last && flat(to).distanceTo(flat(b.last)) < 3) { const w = flat(to).sub(flat(b.last)); if (w.lengthSq() < 0.01) w.set(1, 0, 0); to.copy(b.last).addScaledVector(w.normalize(), 3); }      // (never twice in a row on the same spot)
+      this.drop = { at: g.onGround(to), t: 0 }; b.last = this.drop.at.clone(); b.t = b.every * (0.8 + Math.random() * 0.4);
       if (this.drop.at.y < WATER_Y) this.drop.at.y = WATER_Y; this.ring.position.copy(this.drop.at).add(V(0, 0.09, 0)); this.ring.visible = true; this.beam.rotation.y = Math.random() * 6.3;
     }
     const D = this.drop; if (!D) return; D.t += dt; this.ring.material.opacity = 0.45 + 0.4 * Math.sin(D.t * 14);
@@ -106,5 +114,5 @@ export class Dangers {
     const wood = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.17, 3, 7).rotateZ(Math.PI / 2 - 0.12), new THREE.MeshStandardMaterial({ color: 0x1a0f09, roughness: 1 })); this.beam.add(wood, makeFire([[0, 0, 0, 1.4, 0.15, 1.1, 1]], { flames: 14, smoke: 5, sparks: 10, rise: 6, glow: [[0, 0, 3]] })); this.ring.visible = this.beam.visible = false; g.root.add(this.ring, this.beam);
   }
   // the autopilot steps out of a ring as a player does; true = he does so now
-  dodge(hero) { const D = this.drop; if (!D || D.down || flat(hero).distanceTo(flat(D.at)) > 2.1) return null; const w = flat(hero).sub(flat(D.at)); if (w.lengthSq() < 0.01) w.set(1, 0, 0); return D.at.clone().addScaledVector(w.normalize(), 3); }
+  dodge(hero, late = 0) { const D = this.drop; if (!D || D.down || D.t < late || flat(hero).distanceTo(flat(D.at)) > 2.1) return null; const w = flat(hero).sub(flat(D.at)); if (w.lengthSq() < 0.01) w.set(1, 0, 0); return D.at.clone().addScaledVector(w.normalize(), 3); }
 }

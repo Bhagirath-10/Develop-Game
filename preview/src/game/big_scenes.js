@@ -6,6 +6,7 @@
 // about 3,000 triangles, a line of fire 70 m long 2 draw calls and 1,700.  Our own shapes, no files.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { open as openTo } from './scene_shot.js';
 
 const rnd = (seed) => { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; };
 
@@ -104,6 +105,9 @@ function lacHouse(mode) {
   }
   const lac = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: old ? 0.95 : 0.22, metalness: 0, name: 'lac_wall' }), wood = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, side: THREE.DoubleSide, name: 'lac_wood' });
   g.add(done(S, lac), done(P, wood));                 // the walls shine: lac, ghee and resin
+  // boxes nobody sees, for the camera alone (scene_places.js walls): it stays on the player's side of walls and roof
+  if (!ash) { const none = new THREE.MeshBasicMaterial({ visible: false }), W = (w, h, d, x, y, z) => { const m = new THREE.Mesh(box(w, h, d), none); m.position.set(x, y, z); m.visible = false; g.add(m); (g.userData.walls = g.userData.walls || []).push(m); };
+    W(HW * 2, high, 0.35, CX, high / 2, back); W(0.35, high, HD * 2, CX - HW, high / 2, CZ); W(0.35, high, HD * 2, CX + HW, high / 2, CZ); W(DOOR - 1.6 - CX + HW, high, 0.35, (DOOR - 1.6 + CX - HW) / 2, high / 2, front); W(CX + HW - DOOR - 1.6, high, 0.35, (CX + HW + DOOR + 1.6) / 2, high / 2, front); W(HW * 2 + 2, 0.5, HD * 2 + 5, CX, high + 0.1, CZ + 1.6); }
   if (mode === 'burning') g.add(makeFire([[CX, 0.3, CZ, 9, 5, 5.5, 5], [CX, high, CZ, 10, 5.5, 5, 6], [CX, high, front, 10, 0.4, 2.6, 3], [CX, 2.9, front + 2.4, 10, 0.3, 1.8, 2], [CX - HW, 1, CZ, 0.3, 5, 3, 1], [CX + HW, 1, CZ, 0.3, 5, 3, 1]],
     { flames: 190, smoke: 34, sparks: 60, rise: 34, glow: [[CX, front + 6, 26], [CX, CZ, 30]] }));
   if (ash) g.add(makeFire([[CX, 0.1, CZ, 9, 5, 0.5, 1]], { flames: 16, smoke: 16, sparks: 14, rise: 14, power: 0.55, glow: [[CX - 3, CZ, 4], [CX + 5, CZ - 2, 3]] }));
@@ -139,8 +143,8 @@ function device(mode) {
   else { disc(2.6, 0.62, Z + 2.2, 0.12); for (let i = 0; i < 5; i++) part(P, new THREE.CylinderGeometry(0.02, 0.02, 1, 4), 0xe9dcc0, 2.6 + Math.sin(i * 1.3) * 0.2, 1.05, Z + 2.2 + Math.cos(i * 1.3) * 0.2, (i - 2) * 0.07, 0, (i % 3 - 1) * 0.1); }
   const bow = new THREE.QuadraticBezierCurve3(new THREE.Vector3(-1.5, 0, 0), new THREE.Vector3(0, 1.5, 0), new THREE.Vector3(1.5, 0, 0));          // the bow no king could string
   part(P, new THREE.TubeGeometry(bow, 14, 0.065, 6), 0x2e2a2c, 0, 1.15, Z + 1.2); for (const s of [-1, 1]) { part(P, box(0.12, 0.75, 0.5), gold, s * 0.95, 0.85, Z + 1.2); part(P, new THREE.IcosahedronGeometry(0.1, 0), gold, s * 1.5, 1.15, Z + 1.2); }
-  for (let i = 0; i < 14; i++) {              // the banners, open to the south where the people come in
-    const a = (i / 13) * 4.1 + 1.09, r = 15, x = Math.sin(a) * r, z = Z / 2 + 2 + Math.cos(a) * r; part(P, new THREE.CylinderGeometry(0.05, 0.07, 6.6, 5), wood, x, 3, z); part(P, box(0.95, 2.5, 0.03), [red, 0xd98a1c, 0x2f5a8a, 0xe9dcc0][i % 4], x + Math.cos(a) * 0.5, 4.9, z - Math.sin(a) * 0.5, 0, a); part(P, new THREE.IcosahedronGeometry(0.11, 0), gold, x, 6.35, z);
+  for (let i = 0; i < 10; i++) {              // the banners stand behind it only: none before the eyes of him who comes from the south
+    const a = (i / 9) * 2.7 + 1.79, r = 16, x = Math.sin(a) * r, z = Z / 2 + 2 + Math.cos(a) * r; part(P, new THREE.CylinderGeometry(0.05, 0.07, 6.6, 5), wood, x, 3, z); part(P, box(0.95, 2.5, 0.03), [red, 0xd98a1c, 0x2f5a8a, 0xe9dcc0][i % 4], x + Math.cos(a) * 0.5, 4.9, z - Math.sin(a) * 0.5, 0, a); part(P, new THREE.IcosahedronGeometry(0.11, 0), gold, x, 6.35, z);
   }
   const R = 1.25, turn = Math.PI * 0.36;      // the wheel: a painted disc with one opening, spokes, a gold rim
   part(W, new THREE.RingGeometry(0.28, R, 30, 1, Math.PI / 2 + turn / 2, Math.PI * 2 - turn), 0x7a3b1c, 0, 0, 0); part(W, new THREE.TorusGeometry(R, 0.08, 6, 32), gold, 0, 0, 0); part(W, new THREE.TorusGeometry(0.28, 0.07, 5, 14), gold, 0, 0, 0);
@@ -224,12 +228,13 @@ export function viewOf(model) { return /^lac_house_burning/.test(model) ? [30, 4
 // line.view: the id of a prop, a person or a place; the camera stands back from it on the hero's side (view_m metres),
 // and comes slowly closer.  line.acts: [{ id, act, target }]: what others do while the line is said.
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
-//   near: metres; he stands that close to the target from now on (two who wrestle).  hold: 'tree': a torn-out tree in his fist while the line is said.
+//   near: metres; he stands that close to the target from now on (two who wrestle).  side: with his left side to the target (held by the arm); id or target 'hero': the player.  hold: 'tree': a torn-out tree in his fist while the line is said.
 export function lineActs(g, line) {
   if (g.held) { for (const o of g.held) if (o.parent) o.parent.remove(o); g.held = null; }
   for (const a of (line && line.acts) || []) {
-    const n = g.npcByMission(a.id); if (!n) continue; const to = a.near && a.target && g.npcByMission(a.target);
-    if (to && to !== n) { const d = n.pos.clone().sub(to.pos).setY(0); if (d.length() < 0.1) d.set(1, 0, 0); g.sys.moveThing(n, g.onGround(to.pos.clone().addScaledVector(d.normalize(), a.near))); n.yaw = Math.atan2(-d.x, -d.z); if (n.obj) n.obj.rotation.y = n.yaw; }
+    if (a.id === 'hero') { const hc = g.c.heroControls; if (hc && hc.heroGesture) hc.heroGesture('act_' + a.act, a.seconds || 6); continue; }
+    const n = g.npcByMission(a.id); if (!n) continue; const to = a.near && a.target && (a.target === 'hero' ? { pos: g.heroF0() } : g.npcByMission(a.target));
+    if (to && to !== n) { const d = n.pos.clone().sub(to.pos).setY(0); if (d.length() < 0.1) d.set(1, 0, 0); g.sys.moveThing(n, g.onGround(to.pos.clone().addScaledVector(d.normalize(), a.near))); n.yaw = Math.atan2(-d.x, -d.z) - (a.side ? Math.PI / 2 : 0); n.faceTarget = a.side ? n.pos.clone().add(V(Math.sin(n.yaw) * 3, 0, Math.cos(n.yaw) * 3)) : n.faceTarget; if (n.obj) n.obj.rotation.y = n.yaw; if (a.target === 'hero') g.state.yaw = Math.atan2(d.x, d.z); }
     if (a.hold === 'tree' && n.obj) { const o = tornTree(); o.scale.setScalar(tallness(n.npcId)); o.position.multiplyScalar(tallness(n.npcId)); n.obj.add(o); (g.held = g.held || []).push(o); }
     g.acting.perform(n.id, a.act, { target: a.target, seconds: a.seconds || 6 });
   }
@@ -239,8 +244,10 @@ export function viewShot(g, w) {
   if (!w.view) {
     const n = g.npcByMission(line.view), p = n ? null : [...g.props.values()].find((x) => x.localId === line.view), km = n || p ? null : g.location(line.view); const at = n ? n.pos : p ? p.pos : km ? g.kmToF0(km) : null; if (!at) return null;
     const mid = p && p.look && p.look.userData.mid; const c = at.clone(); if (mid) c.add(V(...mid)); const [back, up, look] = n ? [4.2, 1.9, 1.1] : viewOf(p ? p.model : ''); const m = line.view_m || back;
-    const d = g.heroF0().sub(c).setY(0); if (d.length() < 2 || mid) d.set(0.45, 0, 1); d.normalize(); const cam = c.clone().addScaledVector(d, m); const gy = g.ground(cam); cam.y = Math.max(c.y + up * Math.max(0.6, m / back), (gy ?? c.y) + 1.5);
-    w.view = { cam, look: c.clone().add(V(0, look, 0)), t: performance.now() };
+    const d = g.heroF0().sub(c).setY(0); if (d.length() < 2 || mid) d.set(0.45, 0, 1); d.normalize(); const eye = c.clone().add(V(0, look, 0));
+    const from = (a) => { const cam = c.clone().add(d.clone().applyAxisAngle(V(0, 1, 0), a).multiplyScalar(m)); const gy = g.ground(cam); cam.y = Math.max(c.y + up * Math.max(0.6, m / back), (gy ?? c.y) + 1.5); return cam; };
+    const turn = n ? [0, 0.35, -0.35, 0.7, -0.7, 1.1, -1.1].find((a) => openTo(g, from(a), eye, 0.45)) || 0 : 0;       // a person: past the pillar of a hall
+    w.view = { cam: from(turn), look: eye, t: performance.now() };
   }
   const k = 1 - 0.1 * Math.min(1, (performance.now() - w.view.t) / 7000); const pos = g.sceneOf(w.view.look.clone().lerp(w.view.cam, k));
   if (line.shake) { const t = performance.now() / 1000, b = Math.max(0, Math.sin(t * 2.6)) ** 6 * 0.13; pos.y += Math.sin(t * 47) * b; pos.x += Math.sin(t * 39) * b; }      // line.shake: the earth shakes

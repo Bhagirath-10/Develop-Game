@@ -218,7 +218,7 @@ async function partGrooms() {
     for (const w of S.walkers()) if (w.obj.getWorldPosition(V()).distanceTo(at) < 12) S.putWalker(w, at.clone().addScaledVector(n, 14).addScaledVector(side, Math.random() * 8));
     S.hero(at, Math.atan2(side.x, side.z));
     S.g1 = S.spawn('npc_s_ashvapala', 'groom_gandhara', at, 'fight_player');
-    S.g2 = S.spawn('npc_s_ashvapala', 'groom_gandhara', wall.point.clone().addScaledVector(n, 0.4).addScaledVector(side, 0.9), 'fight_player');
+    S.g2 = S.spawn('npc_s_ashvapala', 'groom_gandhara', wall.point.clone().addScaledVector(n, 0.4).addScaledVector(side, 0.9), null);          // (he stands there till he is struck down: as a fighter he circled off before the picture)
     // he looks at the wall: dropped the game's way, his head falls to his left, along the wall; turned so it falls into it
     S.g2.yaw = Math.atan2(-n.z, n.x); S.g2.obj.rotation.y = S.g2.yaw; S.g2.faceTarget = null;
     return true;
@@ -232,12 +232,13 @@ async function partGrooms() {
   const st = await E(() => {
     const S = window.S, g = S.g; const tags = [...document.querySelectorAll('#labels .g-tag')].filter((e) => e.style.display !== 'none').map((e) => ({ text: e.textContent, r: e.getBoundingClientRect() })).map((t) => ({ text: t.text, x: Math.round(t.r.left), y: Math.round(t.r.top), w: Math.round(t.r.width), h: Math.round(t.r.height) }));
     const d = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
-    return { prompt: g.hud.lastPrompt || null, tags, down: !!S.g2.down, heroToG1: +d(g.sceneOf(S.g1.pos), S.c.state.pos).toFixed(2), now: S.pr.now().faults };
+    return { prompt: g.hud.lastPrompt || null, tags, down: !!S.g2.down, heroToG1: +d(g.sceneOf(S.g1.pos), S.c.state.pos).toFixed(2), heroToG2: +d(g.sceneOf(S.g2.pos), S.c.state.pos).toFixed(2), seen: [S.g1, S.g2].map((n) => ({ vis: n.obj.visible, mounted: !!n.mounted, tac: n.tac && n.tac.state, y: +(n.pos.y - S.g.heroF0().y).toFixed(2), lie: n._lie ? { lean: !!n._lie.lean, rz: +n._lie.rz.toFixed(2) } : null, task: n.task || null })), now: S.pr.now().faults };
   });
   // seen from the open side, the wall behind them (as in the owner's picture), and from along the wall
   await E(() => { const S = window.S, n = S.wall.normal; S.g.sys.heroHp = 100; S.c.state.camYaw = Math.atan2(-n.x, -n.z); S.c.state.camPitch = -0.35; });
   await frames(12); await shot('grooms', 'the two grooms by the wall: one fights, one lies there');
   await E(() => { const S = window.S, n = S.wall.normal; S.c.state.camYaw = Math.atan2(n.z, -n.x); }); await frames(12); await shot('grooms_along', 'the same, seen along the wall');
+  await E(() => { const S = window.S, n = S.wall.normal; S.c.state.camYaw = Math.atan2(-n.x, -n.z) + 0.5; S.c.state.camPitch = -0.06; }); await frames(12); await shot('grooms_eye', 'the same at eye height');
   const r = await probe.stop(); keep('grooms', r);
   console.log('  grooms', JSON.stringify(brief(r)), JSON.stringify(st));
   // (a townsman's cart or horse that stands in something near by is no part of this scene: told apart, not counted here)
@@ -248,7 +249,10 @@ async function partGrooms() {
   check('grooms: at most one name tag (the fallen man has none; the one who fights may stand out of sight), not two of one name', st.down && st.tags.length <= 1, st.tags);
   // the two standing: told apart
   await E(() => { const S = window.S; S.g3 = S.spawn('npc_s_ashvapala', 'groom_gandhara', S.c.state.pos.clone().addScaledVector(S.wall.normal, 3), null); });
-  await page_wait(P, () => window.S.g3.loaded); await frames(6);
+  await page_wait(P, () => window.S.g3.loaded);
+  // both before the lens: he looks from the wall into the open, the other groom is set beside this one
+  await E(() => { const S = window.S, g = S.g, n = S.wall.normal, side = S.V(-n.z, 0, n.x); S.g1.task = null; for (const [m, k] of [[S.g1, -1.2], [S.g3, 1.2]]) { const q = S.c.state.pos.clone().addScaledVector(n, 5).addScaledVector(side, k); g.placeNpc(m, g.onGround(q.sub(g.root.position))); } S.c.state.camYaw = S.c.state.yaw = Math.atan2(n.x, n.z); S.c.state.camPitch = 0; });
+  await frames(12); await shot('grooms_two', 'two standing men of one name');
   const two = await E(() => [...document.querySelectorAll('#labels .g-tag')].filter((e) => e.style.display !== 'none').map((e) => e.textContent));
   check('grooms: two standing men of one name are told apart (a number on each tag that is shown)', two.length >= 1 && new Set(two).size === two.length && two.every((t) => /\d$/.test(t)), two);
   await P.ctx.close();
@@ -306,6 +310,19 @@ async function partFollow() {
   await shot('follow_back', 'two followers, turned round and walked back through them');
   const r = await probe.stop(); keep('follow', r); console.log('  follow', JSON.stringify(brief(r)));
   check('follow: no body in a body, a wall, a tree or a prop', bodyFaults(r) === 0, brief(r));
+  // doc 21 A9: left 30 m behind in plain sight, he runs and is not set down while he is in the picture
+  await face([1, 0]); await frames(20);          // he looks along the wall; the companion is set 30 m ahead, in the middle of the picture
+  const a9 = await E(async () => {
+    const S = window.S, g = S.g, n = S.fol[0], { side, n: wn } = S.fw; const hw = g.sys.headway;
+    g.placeNpc(n, g.onGround(g.heroF0().clone().addScaledVector(side, 30).addScaledVector(wn, 1.5)));
+    let last = n.pos.clone(), maxSeen = 0, r0 = performance.now(), t0 = g.simT * 1000, back = null, frames = 0, seen = 0;          // (15 s of the game's time: a busy machine runs slower than the clock)
+    while (g.simT * 1000 - t0 < 15000 && performance.now() - r0 < 120000) { await new Promise((r) => requestAnimationFrame(r)); frames++;
+      const step = Math.hypot(n.pos.x - last.x, n.pos.z - last.z); if (hw && (hw.seen(n.pos) || hw.seen(last))) { seen++; maxSeen = Math.max(maxSeen, step); } last.copy(n.pos);
+      const d = Math.hypot(n.pos.x - g.heroF0().x, n.pos.z - g.heroF0().z); if (d < 5) { back = +(g.simT - t0 / 1000).toFixed(1); break; } }
+    return { maxSeen: +maxSeen.toFixed(2), back, frames, seenFrames: seen, left: +Math.hypot(n.pos.x - g.heroF0().x, n.pos.z - g.heroF0().z).toFixed(1) };
+  });
+  console.log('  follow a9', JSON.stringify(a9));
+  check('follow: a companion left 30 m behind in plain sight is never moved more than 2 m in a step, and is back within 15 s (doc 21 A9)', a9.maxSeen <= 2 && a9.back !== null && a9.seenFrames > 10, a9);
   check('follow: no companion stays between the camera and the hero', ((r.by['camera/person in the way'] || {}).seconds || 0) < 3, brief(r).by);
   await P.ctx.close();
 }
@@ -368,6 +385,7 @@ async function partBrawl() {
         return S.foes.filter((n) => n.down).length; }, i);
     });
     await shot(name, lane ? 'six foes in a narrow lane' : 'six foes, the hero\'s back to a wall');
+    await E(() => { window.__preview.game._game.c.state.camPitch = -0.05; }); await frames(12); await shot(name + '_eye', 'the same at eye height');
     const r = await probe.stop(); keep(name, r); console.log(`  ${name}`, JSON.stringify(brief(r)), 'down', downs);
     report.parts[name].down = downs;
     report.parts[name].lies = await E(() => ({ counts: window.__preview.solid.counts(), lies: window.__preview.solid.lies() })); console.log(`  ${name} lies`, JSON.stringify(report.parts[name].lies));
@@ -535,11 +553,11 @@ async function partMissions() {
             chariot: m && m.chariot ? { pos: r(g.toF0 ? g.toF0(m.chariot.pos) : m.chariot.pos), scene: r(m.chariot.pos), root: r(g.root.position), driving: m.driving, vehicleId: m.chariot.vehicleId || null, vis: m.chariot.C && m.chariot.C.g.visible } : null }; }))); }
         if (['passed', 'failed', 'softlock'].includes(st.status) || Date.now() > end) break; }
       const r = await E(() => window.__preview.solidProbe().stop().report(5));
-      out[id] = { status: st.status, stage: st.stage, sim_s: st.sim, total: r.total, bodies: bodyFaults(r), by: Object.fromEntries(Object.entries(r.by).map(([k, v]) => [k, { count: v.count, seconds: v.seconds, worstCm: v.worstCm, worst: v.worst }])), exempt: r.exempt };
-      const hw = await E(() => { const y = window.__preview.game._game.sys.headway; return y ? { ...y.counts, who: y.log.map((l) => l.who + (l.last ? '!' : '')).join(' ') } : null; });
+      out[id] = { status: st.status, stage: st.stage, sim_s: st.sim, total: r.total, bodies: bodyFaults(r), by: Object.fromEntries(Object.entries(r.by).map(([k, v]) => [k, { count: v.count, seconds: v.seconds, worstCm: v.worstCm, worst: v.worst }])), exempt: r.exempt, events: (r.events || []).filter((e) => !/ground|camera/.test(e.type)).slice(0, 40) };
+      const hw = await E(() => { const y = window.__preview.game._game.sys.headway; return y ? { ...y.counts, who: y.log.map((l) => `${l.who}${l.last ? '!' : ''}[${l.stage} ${l.task} ${l.dist}m: ${l.held}, blocked ${l.blocked}${l.tile ? '' : ', off the tiles'}${l.way ? ', way ' + l.way : ''}${l.rules ? '; step refused by: ' + l.rules : ''}]`).join(' ') } : null; });
       out[id].headway = hw;
       console.log(`  ${id}: ${st.status} at ${st.stage}, ${st.sim} game s: ${JSON.stringify(brief(r).by)}` + (hw && hw.held ? ` | let through ${hw.unseen} unseen, ${hw.last} at last (${hw.who})` : ''));
-      if (st.status !== 'passed') console.log('    stopped:', st.why, '| active', st.act, '|', JSON.stringify(await E(() => { const g = window.__preview.game._game; const r = (v) => v && [Math.round(v.x * 10) / 10, Math.round(v.y * 10) / 10, Math.round(v.z * 10) / 10]; return { hero: r(g.heroF0()), people: [...g.npcs.values()].filter((n) => n.escort || n.lead || n.task === 'follow_player').map((n) => ({ id: n.localId, pos: r(n.pos), escort: n.escort || null, task: n.task || null, blocked: Math.round((n.blocked || 0) * 10) / 10, detour: n.detour ? { path: n.detour.path ? n.detour.path.length : 0, none: !!n.detour.none, held: Math.round(n.detour.held || 0) } : null, down: !!n.down, act: n.act || (n.acting && n.acting.act) || null, contact: n.contact || null, loaded: !!n.loaded })), detour: g.detour ? g.detour.counts : null, headway: g.sys.headway ? { ...g.sys.headway.counts, log: g.sys.headway.log.slice(-6) } : null }; })));
+      if (st.status !== 'passed') console.log('    stopped:', st.why, '| active', st.act, '|', JSON.stringify(await E(() => { const g = window.__preview.game._game; const r = (v) => v && [Math.round(v.x * 10) / 10, Math.round(v.y * 10) / 10, Math.round(v.z * 10) / 10]; return { hero: r(g.heroF0()), people: [...g.npcs.values()].filter((n) => n.escort || n.lead || n.task === 'follow_player').map((n) => ({ id: n.localId, pos: r(n.pos), escort: n.escort || null, task: n.task || null, blocked: Math.round((n.blocked || 0) * 10) / 10, way: n.way ? { path: n.way.path ? n.way.path.length : 0, none: !!n.way.none, straight: !!n.way.straight } : null, down: !!n.down, act: n.act || (n.acting && n.acting.act) || null, contact: n.contact ? (typeof n.contact === 'object' ? Object.keys(n.contact).join(',') : String(n.contact)) : null, loaded: !!n.loaded })), solid: g.solid ? g.solid.counts : null, ways: g.sys.ways ? g.sys.ways.state() : null, headway: g.sys.headway ? { ...g.sys.headway.counts, log: g.sys.headway.log.slice(-6) } : null }; })));
       if (bodyFaults(r) && process.env.SOLID_SHOTS) { await E(() => { const a = window.__preview.game.autopilot(); a.pause(true); a.render(3); }); await shot('m_' + id, 'the end of the run'); }
     } catch (e) { out[id] = { error: String(e).slice(0, 200) }; report.errors.push(`${id}: ${String(e).slice(0, 200)}`); }
     await P.ctx.close();

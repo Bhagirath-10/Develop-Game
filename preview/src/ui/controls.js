@@ -7,12 +7,12 @@
 // size and opacity (--touch-scale, --touch-op).  The touch stick and the look area are the 3D view's own touches
 // (main.js leaves them to this file).
 import * as THREE from 'three';
-import { inTopBand } from './labelzone.js';      // speech bubbles stay out of the HUD's top band
+import { inTopBand, underWords } from './labelzone.js';      // speech bubbles stay out of the HUD's top band
 import { W } from '../game/player/words.js';
 import { WHEEL_ORDER } from '../game/player/weapons.js';
 import { TalkUI } from './talk_ui.js';
 import { HudMode } from './hudmode.js';
-import { SET_ORDER, SETS, setOf, placeSet, layoutKey, geometry, STICK_R, GAP } from './touch_layout.js';
+import { SET_ORDER, SETS, setOf, placeSet, layoutKey, geometry, railPlaces, STICK_R, GAP } from './touch_layout.js';
 import { access } from './access.js';
 import { keyCap } from './padmode.js';
 import { glowTick } from './glow.js';
@@ -158,10 +158,12 @@ body.hc-menu #hero-ui .hc-stick { visibility: hidden; }
 // the hero, the player's own places from the layout editor); the top bar and its rail are placed here
 // the button names (data-hc) kept by the tests and the pad: [name, slot or bar]
 const BTN = [['attack', 'A'], ['second', 'B'], ['third', 'C'], ['dodge', 'D'], ['target', 'D'], ['context', 'X'], ['faster', 'B'], ['slower', 'D'],
-  ['weapon', 'top'], ['satchel', 'rail'], ['quick', 'rail'], ['whistle', 'rail'], ['more', 'rail'], ['view', 'tray'], ['heroes', 'tray']];
-// (the letters' leaf comes and goes with a letter: at the outer end, so that no other button moves under a finger)
-const RAIL = ['patra', 'heroes', 'satchel', 'quick', 'whistle', 'more'];
-const TRAY = ['patra', 'view', 'heroes'];       // (heroes: the hero wheel, heroes.js; on the rail where the screen is wide enough)
+  ['weapon', 'top'], ['satchel', 'rail'], ['quick', 'rail'], ['whistle', 'rail'], ['more', 'rail'], ['view', 'tray'], ['heroes', 'tray'], ['sneak', 'tray']];
+// every button of the rail has a place of its own, empty while the button is away, so none ever slides under a finger (the
+// satchel moved over when food came: a tap on its old place ate it).  What comes and goes (the food, the heroes, the
+// letters' leaf) stands at the outer end, where an empty place is no hole in the row.
+const RAIL = ['patra', 'heroes', 'quick', 'satchel', 'whistle', 'more'];
+const TRAY = ['patra', 'view', 'heroes', 'sneak'];       // (sneak: in a fight, where Block has its place; heroes: the hero wheel, heroes.js; on the rail where the screen is wide enough)
 const ACTION = ['attack', 'second', 'third', 'dodge', 'target', 'faster', 'slower', 'context'];
 // Settings > Tap, not hold (doc 18 HUD8, access.js): the held buttons as taps.  LATCH: a tap keeps it down until the
 // next tap (the guard, the bow's draw); DOUBLE: a double tap is the hold's own meaning (a hold still works as ever)
@@ -294,21 +296,22 @@ export class Controls {
     const pos = (b, x, y, s) => { const k = `${Math.round(x)},${Math.round(y)},${s}`; if (b._pos === k) return; b._pos = k; b.style.left = Math.round(x) + 'px'; b.style.top = Math.round(y) + 'px'; b.style.setProperty('--s', s + 'px'); };
     if (L.weapon) pos(this.btn.weapon, G.ML + G.pause + GAP + G.bt / 2, G.MT + G.rowH / 2, G.bt);
     // the action cluster: the set's places (touch_layout.js: the defaults or the player's own, pushed clear)
-    const P = placeSet(G, this.set, ACTION.filter((n) => L[n]));
+    // (all of the set's buttons are placed, shown or not: one that comes pushes no other from its place)
+    const own = (SETS[this.set] || []).map((b) => b[0]), P = placeSet(G, this.set, [...own, ...ACTION.filter((n) => L[n] && !own.includes(n))]);
     for (const [n, p] of Object.entries(P)) {
       const b = this.btn[n]; pos(b, p.x, p.y, p.s);
       const o = p.o == null ? '' : String(p.o); if (b._o !== o) { b._o = o; if (o) b.style.setProperty('--bo', o); else b.style.removeProperty('--bo'); }
     }
-    // the rail, right to left from the radar (the Patra's leaf joins it while a leaf waits unread)
+    // the rail, right to left from the radar: each at its own place (a letter's leaf at the outer end)
     let x = G.railR;
     const btnOf = (n) => (n === 'patra' ? this.patraBtn() : this.btn[n]);
-    const rail = RAIL.filter((n) => L[n] && btnOf(n) && (n !== 'heroes' || G.W >= 740));
-    for (let i = rail.length - 1; i >= 0; i--) { pos(btnOf(rail[i]), x - G.bt / 2, G.MT + G.rowH / 2, G.bt); x -= G.bt + GAP; }
+    const slots = RAIL.filter((n) => n !== 'heroes' || G.W >= 740), rail = slots.filter((n) => L[n] && btnOf(n));
+    const at = railPlaces(G, slots); for (const n of rail) { const [rx, ry, column] = at[n]; pos(btnOf(n), rx, ry, G.bt); if (!column) x = Math.min(x, rx - G.bt / 2 - GAP); }
     // the status ends where the rail begins
     const w = Math.max(80, Math.round(x + GAP - 8 - Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--st-l'))));
     if (w !== this.stW) { this.stW = w; document.documentElement.style.setProperty('--st-w', w + 'px'); }
     // the tray drops under "more"
-    const more = this.btn.more; const mx = more._pos ? Number(more._pos.split(',')[0]) : G.railR - G.bt / 2;
+    const mx = G.railR - G.bt / 2;
     TRAY.filter((n) => L[n] && !rail.includes(n)).forEach((n, i) => { const b = btnOf(n); if (b) pos(b, mx, G.MT + G.rowH + GAP + G.bt / 2 + i * (G.bt + GAP), G.bt); });
   }
   patraBtn() { return this.touch.querySelector('.pt-tbtn'); }
@@ -500,12 +503,12 @@ export class Controls {
 
   // ---- every frame
   update(dt) {
-    const h = this.h, s = h.state, now = performance.now();
+    const h = this.h, s = h.state, now = performance.now(), bd0 = document.body.classList;
     this.root.classList.toggle('hi', h.lang() === 'hi');
     if (this.lang !== h.lang()) { this.lang = h.lang(); this.lastKey = ''; }
     // the lock-on ring and the dhyana marks follow their people every frame
     const lock = h.melee.lock;
-    if (lock) { const p = this.screen(lock.head(_v).add(new THREE.Vector3(0, 0.15, 0))); this.ring.classList.toggle('on', !!p); if (p) { this.ring.style.left = p.x + 'px'; this.ring.style.top = p.y + 'px'; } }
+    if (lock) { const p = this.screen(lock.head(_v).add(new THREE.Vector3(0, 0.15, 0))); this.ring.classList.toggle('on', !!p); if (p) { this.ring.style.left = p.x + 'px'; this.ring.style.top = underWords(p.x, p.y, 25) + 'px'; } }
     else this.ring.classList.remove('on');
     const marks = h.bow.marks;
     while (this.marks.children.length < marks.length) el('i', 'hc-mark', this.marks);
@@ -513,11 +516,12 @@ export class Controls {
     marks.forEach((m, i) => { const p = this.screen(m.centre()); const e = this.marks.children[i]; e.style.display = p ? 'block' : 'none'; if (p) { e.style.left = p.x + 'px'; e.style.top = p.y + 'px'; } });
     this.focusEl.classList.toggle('on', h.bow.focus);
     // the people's answers
-    const bs = [...h.social.bubbles.values()];
+    // (none while a panel is open, a shop or the bag: they read through it; none at the camp's gate on the last night)
+    const bs = bd0.contains('hc-modal') || (h.game && h.game.coldOpen) ? [] : [...h.social.bubbles.values()];
     while (this.bubbles.children.length < bs.length) el('div', 'hc-bubble', this.bubbles);
     while (this.bubbles.children.length > bs.length) this.bubbles.lastChild.remove();
     // (a far one not in the top band: a witness's "Help! I saw it!" sat on the radar, and his subtitle says it too)
-    bs.forEach((b, i) => { const e = this.bubbles.children[i]; let p = this.screen(b.a.head(_v).add(new THREE.Vector3(0, 0.45, 0))); if (p && inTopBand(p.y) && b.a.pos(new THREE.Vector3()).distanceTo(this.h.state.pos) > 6) p = null; e.style.display = p ? 'block' : 'none'; if (p) { e.style.left = p.x + 'px'; e.style.top = p.y + 'px'; } if (e.textContent !== b.text) e.textContent = b.text; });
+    bs.forEach((b, i) => { const e = this.bubbles.children[i]; let p = this.screen(b.a.head(_v).add(new THREE.Vector3(0, 0.45, 0))); if (p && inTopBand(p.y) && b.a.pos(new THREE.Vector3()).distanceTo(this.h.state.pos) > 6) p = null; e.style.display = p ? 'block' : 'none'; if (p) { e.style.left = p.x + 'px'; e.style.top = p.y + 'px'; } if (e.textContent !== b.text) { e.textContent = b.text; e._w = 0; } if (p && !e._w) { e._w = e.offsetWidth; e._h = e.offsetHeight; } e._p = p; });
     if (this.trayOpen) this.trayN = (this.trayN || 0) + 1;          // frames the tray has been drawn open
     // the rest ten times a second; at once when what he does has changed (a pot picked up: a tap on Drop just after it was
     // still Block when the labels had been renewed a moment before, and on a slow phone the next frame is far away; so
@@ -560,7 +564,7 @@ export class Controls {
     let ptxt = '';
     const inFight = h.kicks();                                  // F and Y are the kick now: E does it (none for a pad)
     if (ob && !shut) ptxt = `${keyCap('Space', 'X')}${esc(this.t(ob.kind))}`;
-    else if (!shut && ctxAct && ctxAct !== 'mission' && !(g && g.hud.lastPrompt) && !h.shopOpen && !h.social.menu && !(inFight && h.input.device === 'pad')) ptxt = `${inFight ? keyCap('E') : keyCap('F', 'Y')}${esc(this.t(ctxAct))}${ctxAct === 'talk' && h.social.nearest() ? ': ' + esc(h.social.nearest().name()) : ctxAct === 'pick_up' ? ': ' + esc(this.t(h.carry.nearest().kind)) : ''}`;
+    else if (!shut && ctxAct && ctxAct !== 'mission' && !(g && g.hud.lastPrompt) && !h.shopOpen && !h.social.menu && !(inFight && h.input.device === 'pad')) ptxt = `${inFight ? keyCap('E') : keyCap('F', 'Y')}${esc(this.t(ctxAct))}${ctxAct === 'talk' && h.social.nearest()?.name() ? ': ' + esc(h.social.nearest().name()) : ctxAct === 'pick_up' ? ': ' + esc(this.t(h.carry.nearest().kind)) : ''}`;
     if (this.prompt.innerHTML !== ptxt) this.prompt.innerHTML = ptxt;
     this.prompt.classList.toggle('on', !!ptxt);
     this.obstacleNow = ob;
@@ -630,9 +634,12 @@ export class Controls {
     // the tray under "more": the view button and the Patra's leaf; a leaf that waits unread puts it on the rail
     const pt = this.patraBtn();
     const badge = !!(pt && pt.querySelector('.pt-badge.on'));
-    if (!L.view && !pt) delete L.more;
+    // with a weapon out (the fight's buttons: Block where Sneak was) Sneak stays under "more"
+    if (c === 'melee' && !riding) { L.sneak = ['crouch', 'crouch', this.t(h.moves.crouch ? 'stand' : 'crouch')]; if (!L.more) L.more = ['more', 'more', '']; }
+    if (!L.view && !pt && !L.sneak) delete L.more;
     const trayOn = !!(L.more && this.trayOpen);
     if (L.view && !trayOn) delete L.view;
+    if (L.sneak && !trayOn) delete L.sneak;
     if (pt && (badge || trayOn) && !h.wheelOpen && !(h.acts && h.acts.wheel.open)) L.patra = ['patra', null, ''];
     const menuKey = (h.social.menu ? 'M' : '') + (h.satchelOpen ? 'S' : '') + (h.shopOpen ? 'B' : '');
     const key = JSON.stringify(L) + this.set + (h.melee.blocking ? 'B' : '') + (h.bow.drawing ? 'D' : '') + menuKey + (trayOn ? 'T' : '') + (badge ? '!' : '') +

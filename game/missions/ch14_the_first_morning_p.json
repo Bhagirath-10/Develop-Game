@@ -1129,6 +1129,7 @@
     },
     {
       "id": "c_walk",
+      "from_afar": true,
       "kind": "cutscene",
       "lines": [
         {
@@ -1283,6 +1284,7 @@
     },
     {
       "id": "c_turn",
+      "from_afar": true,
       "kind": "cutscene",
       "lines": [
         {

@@ -31,11 +31,13 @@ import { Acts } from './acts.js';
 import { View } from './view.js';
 import { Actor, actorsNear } from './actors.js';
 import { MOVES, track, applyPose, addPoses, scalePose } from './body.js';
+import { heroFall } from '../../net/sabha_people.js';
 import { W, ITEM } from './words.js';
 import { Controls } from '../../ui/controls.js';
 import { Patra } from '../../ui/patra.js';
 import { PadNav } from '../../ui/padnav.js';
 import { aimAssist } from '../../ui/access.js';
+import { keysMode } from '../../ui/padmode.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const _a = new THREE.Vector3();
@@ -129,7 +131,7 @@ export class HeroControl {
     // E is the context button (as on a phone): by his horse or chariot it mounts before a talk with a mission person
     // who stands within 3 m (the armoury master walking with him in ch01, a market keeper, an owner);
     // what the mission wants (a start, a dropped thing, a talk it waits for) still comes first
-    g.interact = () => (this.seatAction() ? this.doContext() : this.social.interact(origInteract));
+    g.interact = () => (this.seatAction() ? this.doContext() : this.social.interact(origInteract) || (/^(sit|pray|drink)$/.test(this.contextAction() || '') && this.doContext()));
     g.bus.on('MissionFailed', () => this.acts.letGo('mission failed')); g.bus.on('PlayerDied', () => this.acts.letGo('fell'));
     this.origHurt = g.sys.hurtHero.bind(g.sys);
     g.sys.hurtHero = (amount) => {
@@ -163,7 +165,7 @@ export class HeroControl {
     // mouse events, not pointer events: a second button pressed while one is held (draw while aiming) makes no
     // pointerdown, only a mousedown
     const fromTouch = (e) => !!(e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents);
-    cv.addEventListener('mousedown', (e) => { if (fromTouch(e)) return; this.input.device = 'kb'; this.input.mouseDown(e); });
+    cv.addEventListener('mousedown', (e) => { if (fromTouch(e)) return; this.input.device = keysMode(); this.input.mouseDown(e); });
     addEventListener('mousemove', (e) => { if (!fromTouch(e)) this.input.mouseMove(e); });
     addEventListener('mouseup', (e) => { if (!fromTouch(e)) this.input.mouseUp(e); });
     cv.addEventListener('auxclick', (e) => e.preventDefault());
@@ -172,7 +174,7 @@ export class HeroControl {
   key(e) {
     if (e.ctrlKey && e.code !== 'ControlLeft' && e.code !== 'ControlRight') return false;
     if (e.code === 'KeyV' && e.shiftKey) return false;            // Shift+V: main.js's review flight; V: the first-person view
-    this.input.device = 'kb';
+    this.input.device = keysMode();
     this.input.key(e, true);
     if (this.social.menu || this.wheelOpen || this.satchelOpen || this.shopOpen) {
       if (/^(Arrow|Digit|Enter|Space|KeyG|KeyT|KeyF|KeyE|KeyW|KeyS|KeyA|KeyD|KeyH|Tab)/.test(e.code) && (this.shopOpen || !/^Key[ADH]/.test(e.code))) return true;
@@ -206,7 +208,8 @@ export class HeroControl {
     if (this.carry.held) return 'carry';
     if (this.weapons.bowReady || this.bow.aiming || (this.game && this.game.arch)) return 'bow';
     if (this.weapons.melee && this.weapons.drawn) return 'melee';
-    if (this.melee.foes().some((a) => a.pos(_a).distanceTo(this.state.pos) < 6)) return 'melee';
+    // (a fight: a foe within 6 m who has turned on him; a man who has not seen him leaves him sneaking: tactics.hostile)
+    if (this.melee.foes().some((a) => a.pos(_a).distanceTo(this.state.pos) < 6 && (a.kind !== 'mission' || this.tactics.hostile(a.ref)))) return 'melee';
     return 'foot';
   }
   // what the context button does here, for the prompt and the button's word
@@ -227,6 +230,9 @@ export class HeroControl {
         if (this.faceScore(thing.pos) < this.faceScore(mp)) return 'pick_up';
       }
     }
+    // the mission he can start here, or the person it wants him to talk to, before the horse he has just got off: the
+    // button said only Mount and Get off, and the mission could not be started.  Turned to the horse he mounts
+    if ((hN || cN) && this.social.missionWants() && !this.faces((hN ? m.horse : m.chariot).pos)) return 'mission';
     if (hN && cN) return m.horse.pos.distanceTo(this.state.pos) <= m.chariot.pos.distanceTo(this.state.pos) ? 'mount' : 'board';
     if (hN) return 'mount';
     if (cN) return 'board';
@@ -262,6 +268,7 @@ export class HeroControl {
     const look = (p) => { const dx = p.x - s.pos.x, dz = p.z - s.pos.z, d = Math.hypot(dx, dz) || 1e-3; return { d, cos: (dx * Math.sin(s.camYaw) + dz * Math.cos(s.camYaw)) / d }; };
     const to = look(x.pos); return to.cos < 0.5 && foes.some((a) => { const f = look(a.pos(_a)); return f.d < to.d && f.cos > 0.82; });
   }
+  faces(p) { const s = this.state, dx = p.x - s.pos.x, dz = p.z - s.pos.z, d = Math.hypot(dx, dz) || 1e-3; return (dx * Math.sin(s.yaw) + dz * Math.cos(s.yaw)) / d > 0.75; }
   // how near a place is, counting the turn to it: its distance plus up to 1.6 m for one behind him
   faceScore(p) {
     const s = this.state, dx = p.x - s.pos.x, dz = p.z - s.pos.z, d = Math.hypot(dx, dz) || 1e-3;
@@ -513,6 +520,18 @@ export class HeroControl {
     this.weapons.orientShield(obj, this.melee.blocking); this.weapons.follow();
   }
 
+  // beaten to 0 when he plays alone: out of the saddle or off the car (mount.js fallOff), and he lies on the ground till he
+  // gets up (tactics.js getUp) or the mission's fail card is answered; put somewhere else meanwhile (Retry), he stands there
+  beaten(dt) {
+    const g = this.game; if (!g || (g.sabha && g.sabha.on)) return;
+    const F = this.fell || (this.fell = { ownK: 0, at: this.state.pos.clone() }), at = this.state.pos;
+    const down = g.sys.heroHp <= 0 && !g.coldFight && !(this.fair && (this.fair.down || this.fair.on()));
+    if (down && (this.mount.riding || this.mount.driving)) this.mount.fallOff();
+    if (!down && F.ownK && F.at.distanceTo(at) > 3) F.ownK = 1e-6;
+    F.at.copy(at); if (!down && !F.ownK) return;
+    heroFall(F, this, down, dt); if (F.ownK > 0.12) this.melee.flinch = Math.max(this.melee.flinch, 0.1);
+  }
+
   // ======================================================================= after the mission and the people (main.js)
   update(dt, real = dt) {
     if (!this.ready) return;
@@ -529,6 +548,7 @@ export class HeroControl {
     this.tactics.safe('frame', () => { this.tactics.frame(dt); this.tactics.pose(); });       // the fight's signs, auto-draw, the foes' bodies (tactics.js)
     this.melee.posePeople(); this.social.poseDt = real; this.social.pose(); this.acts.posePeople();
     if (this.fair) this.fair.update(dt);
+    this.beaten(dt);
     // the noise of the hero's feet (doc 08 C8.2): a watcher who hears a sprint or a run turns to look
     if (g && this.moves.noise >= 12) for (const w of g.stealthWatchers().keys()) { const d = g.sceneOf(w.pos).distanceTo(this.state.pos); if (d < this.moves.noise && !w.faceTarget) { w.faceTarget = g.heroF0(); w.lookAtNoise = performance.now() + 2500; } }
     if (g) for (const w of g.stealthWatchers().keys()) if (w.lookAtNoise && performance.now() > w.lookAtNoise) { w.faceTarget = null; w.lookAtNoise = 0; }

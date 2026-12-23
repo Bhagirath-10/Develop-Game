@@ -296,7 +296,8 @@
           "location": "loc_dvaipayana_reeds",
           "params": {
             "mistakes_counter": "track_lost",
-            "difficulty": 3
+            "difficulty": 3,
+            "lost_flag": "ch16.the_search_at_the_lake_p_track_lost"
           }
         }
       ],

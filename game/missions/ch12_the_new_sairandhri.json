@@ -123,12 +123,7 @@
       "id": "the_road",
       "checkpoint": true,
       "on_enter": [
-        {
-          "do": "spawn_prop",
-          "id": "obj_cloth_caravan",
-          "model": "ox_cart_column_x6",
-          "location": "loc_hastinapura_west_gate"
-        },
+        { "do": "spawn_prop", "id": "obj_cloth_caravan", "model": "ox_cart_column_x6", "location": "loc_hastinapura_west_gate" },
         {
           "do": "spawn_npc",
           "id": "merchant_wife",
@@ -136,10 +131,8 @@
           "model": "village_woman",
           "location": "loc_hastinapura_west_gate"
         },
-        {
-          "do": "play_dialogue",
-          "conversation": "c_caravan"
-        }
+        { "do": "set_npc_task", "id": "merchant_wife", "task": "follow_player" },
+        { "do": "play_dialogue", "conversation": "c_caravan" }
       ],
       "objectives": [
         {
@@ -166,6 +159,7 @@
         { "do": "spawn_npc", "id": "road_robbers_2", "npc": "npc_x_road_robbers_old", "model": "bandit", "location": "loc_virata_palace_gate_east" },
         { "do": "set_npc_task", "id": "road_robbers", "task": "stand_guard" },
         { "do": "start_timer", "timer": "robbers", "seconds": 120 },
+        { "do": "set_npc_task", "id": "merchant_wife", "task": "follow_player" },
         { "do": "play_dialogue", "conversation": "c_robbers" }
       ],
       "objectives": [
@@ -460,6 +454,7 @@
           "params": { "catch_m": 2.5 }
         }
       ],
+      "on_exit": [{ "do": "set_npc_task", "id": "paid_groom", "task": "idle" }],
       "fail": [
         {
           "id": "groom_run_gone",

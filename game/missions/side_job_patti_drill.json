@@ -130,6 +130,30 @@
           "location": "loc_drill_drum"
         },
         {
+          "do": "spawn_prop",
+          "id": "tents",
+          "model": "camp_tent_x4",
+          "location": "loc_drill_tents"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "stacks",
+          "model": "weapon_stack_x4",
+          "location": "loc_drill_weapons"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "standard",
+          "model": "patti_standard",
+          "location": "loc_drill_drum"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "far_post",
+          "model": "drill_post",
+          "location": "loc_parade_ground_far"
+        },
+        {
           "do": "set_flag",
           "flag": "job.drill.slow_today",
           "value": ""

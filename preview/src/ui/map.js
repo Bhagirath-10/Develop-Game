@@ -173,6 +173,8 @@ export class PauseMap {
     }
   }
   pad(dx, dy, dz) { if (dx || dy) this.pan(dx * 14, dy * 14); if (dz) this.zoom(1 + dz * 0.06); }
+  // a built town's name in Hindi (its tile has only the English one)
+  townHi(name) { const t = this.ml && this.ml.land.spec.settlements.find((x) => x.name === name); return PLACE_HI[t ? t.id : String(name).toLowerCase().replace(/\W+/g, '_')] || name; }
   redraw() { if (this.raf) return; this.raf = requestAnimationFrame(() => { this.raf = 0; this.draw(); }); }
 
   // a place's card: its name in both languages, what it is, a ride there (found places) and a mark
@@ -235,6 +237,24 @@ export class PauseMap {
       line(r.points); x.strokeStyle = '#5e958d'; x.lineWidth = w; x.stroke();
     }
     return c;
+  }
+  // the words beside the icons: the story's first, then the places, then work and the rest.  Each takes free room at its
+  // icon (right, left, under, over it); one that finds none is left out and comes back when the map is zoomed in.
+  // this.wordBoxes: where they stand (test_text.mjs)
+  drawWords(ctx, words, marks, names) {
+    const taken = names.slice(); this.wordBoxes = []; this.wordsOut = [];
+    ctx.font = '600 12px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(20,14,8,0.85)';
+    for (const o of words.sort((a, b) => a.rank - b.rank)) {
+      const tw = ctx.measureText(o.text).width, hh = 8, gap = o.r + 3;
+      const at = [[o.x + gap, o.y], [o.x - gap - tw, o.y], [o.x - tw / 2, o.y + o.r + 9], [o.x - tw / 2, o.y - o.r - 9]].find(([x, y]) => {
+        const b = [x - 2, y - hh, x + tw + 2, y + hh];
+        if (taken.some((t) => b[0] < t[2] && b[2] > t[0] && b[1] < t[3] && b[3] > t[1])) return false;
+        return !marks.some((m) => Math.hypot(m.x - Math.max(b[0], Math.min(b[2], m.x)), m.y - Math.max(b[1], Math.min(b[3], m.y))) < m.r - 1);
+      });
+      if (!at) { this.wordsOut.push(o.text); continue; }
+      const b = [at[0] - 2, at[1] - hh, at[0] + tw + 2, at[1] + hh]; taken.push(b); this.wordBoxes.push({ text: o.text, box: b });
+      ctx.fillStyle = o.ink; ctx.strokeText(o.text, at[0], at[1]); ctx.fillText(o.text, at[0], at[1]);
+    }
   }
   draw() {
     const cv = this.cv, ctx = this.ctx, dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -323,11 +343,19 @@ export class PauseMap {
       blipsAt.push({ b, x, y, at: x < -20 || y < -20 || x > w + 20 || y > h + 20 ? [x, y] : take(x, y, 12) });
     }
     const placesAt = [];
+    const words = [], names = [];      // the icons' words, drawn last (drawWords); the boxes of the towns' names
     for (const p of this.o.places()) {
       const [x, y] = this.toScreen(p.x, p.y); if (x < -20 || y < -20 || x > w + 20 || y > h + 20) continue;
       placesAt.push({ p, x, y, at: take(x, y, 11) });
     }
     const leader = (x, y, at) => { if (Math.hypot(at[0] - x, at[1] - y) < 2) return; ctx.strokeStyle = 'rgba(20,14,8,0.75)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(at[0], at[1]); ctx.stroke(); ctx.fillStyle = 'rgba(20,14,8,0.85)'; ctx.beginPath(); ctx.arc(x, y, 2.2, 0, Math.PI * 2); ctx.fill(); };
+    // the icons of the land's towns take their room before the names (Hastinapura's sat in the middle of its own name)
+    const tilePlaces = tm ? tm.places() : [], landAt = [];
+    if (this.ml) for (const p of this.ml.places(this, w, h)) {
+      // a town of the built tiles has its name there already: its icon goes under the name
+      const onTile = tilePlaces.some((q) => Math.hypot(q.x - p.t.x, q.y - p.t.y) < 0.4);
+      landAt.push({ p, onTile, at: take(p.x, p.y + (onTile ? 26 : 0), p.big ? 12 : 10) });
+    }
     // the names of the towns and places of the built tiles (src/ui/mappaint.js), bold over the land
     if (this.labels && tm && s >= 150) {
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -338,31 +366,29 @@ export class PauseMap {
         const [x, y] = this.toScreen(p.x, p.y); if (x < -80 || y < -40 || x > w + 80 || y > h + 40) continue;
         if (shown.some(([a, b]) => Math.abs(a - x) < 110 && Math.abs(b - y) < 26)) continue;
         const size = big ? Math.round(Math.min(24, Math.max(14, s * 0.02))) : 13;
-        ctx.font = `${big ? '700' : '600'} ${size}px Georgia, "Noto Serif", serif`;
-        const nm = big ? p.name.toUpperCase() : p.name;
+        ctx.font = lang === 'hi' ? `${big ? '700' : '600'} ${size + 1}px "Tiro Devanagari Hindi", "Noto Serif Devanagari", FreeSerif, serif` : `${big ? '700' : '600'} ${size}px Georgia, "Noto Serif", serif`;
+        const nm = lang === 'hi' ? this.townHi(p.name) : big ? p.name.toUpperCase() : p.name;
         const hw = ctx.measureText(nm).width / 2 + 4, hh = size / 2 + 3;
         const y0 = y - (big ? 0 : 16);
-        const hits = (Y) => marks.filter((o) => o.x + o.r > x - hw && o.x - o.r < x + hw && o.y + o.r > Y - hh && o.y - o.r < Y + hh).length;
-        let best = y0, bn = hits(y0);
-        for (const dy of [-26, 26, -48, 48]) { if (!bn) break; const n = hits(y0 + dy); if (n < bn) { bn = n; best = y0 + dy; } }
-        if (marks.some((o) => o.ui && o.x + o.r > x - hw && o.x - o.r < x + hw && o.y + o.r > best - hh && o.y - o.r < best + hh)) continue;     // (not under the map's buttons)
-        shown.push([x, best]);
+        const hits = (X, Y) => marks.filter((o) => o.x + o.r > X - hw && o.x - o.r < X + hw && o.y + o.r > Y - hh && o.y - o.r < Y + hh).length;
+        let bx = x, best = y0, bn = hits(x, y0);
+        for (const [dx, dy] of [[0, -26], [0, 26], [0, -48], [0, 48], [hw, -14], [hw, 14], [-hw, -14], [-hw, 14], [0, -70], [0, 70]]) { if (!bn) break; const n = hits(x + dx, y0 + dy); if (n < bn) { bn = n; bx = x + dx; best = y0 + dy; } }
+        if (marks.some((o) => o.ui && o.x + o.r > bx - hw && o.x - o.r < bx + hw && o.y + o.r > best - hh && o.y - o.r < best + hh)) continue;     // (not under the map's buttons)
+        shown.push([bx, best]); names.push([bx - hw, best - hh, bx + hw, best + hh]);
         ctx.lineWidth = big ? 4 : 3; ctx.strokeStyle = 'rgba(20,14,8,0.8)'; ctx.fillStyle = big ? '#fff3d6' : '#f4ead6';
-        ctx.strokeText(nm, x, best); ctx.fillText(nm, x, best);
+        ctx.strokeText(nm, bx, best); ctx.fillText(nm, bx, best);
+        for (let xx = bx - hw + hh; xx <= bx + hw - hh + 1; xx += hh) marks.push({ x: xx, y: best, r: hh });     // (the town's own icon came next and lay on it: "HAST_PURA")
       }
     }
     // the land's towns and camps: icons (gold: found, a ride there) and names in both languages; Bharata's names
     if (this.ml) {
-      const tilePlaces = tm ? tm.places() : [];
-      for (const p of this.ml.places(this, w, h)) {
-        // a town of the built tiles has its name there already: its icon goes under the name
-        const onTile = tilePlaces.some((q) => Math.hypot(q.x - p.t.x, q.y - p.t.y) < 0.4);
-        const at = take(p.x, p.y + (onTile ? 26 : 0), p.big ? 12 : 10); this.ml.drawPlaceIcon(ctx, p, at[0], at[1]);
+      for (const { p, onTile, at } of landAt) {
+        this.ml.drawPlaceIcon(ctx, p, at[0], at[1]);
         if (!this.labels || (!p.big && s < 700) || onTile) continue;
         const [a, b] = this.ml.nameOf(p.t, lang); const size = p.big ? Math.round(Math.min(20, Math.max(12, s * 0.018))) : 12;
         const ny = at[1] - (p.big ? 22 : 17), hw = a.length * size * 0.36 + 6;
         if (marks.some((o) => o.ui && o.x + o.r > at[0] - hw && o.x - o.r < at[0] + hw && o.y + o.r > ny - size && o.y - o.r < ny + size * 1.8)) continue;     // (not under the map's buttons)
-        this.ml.drawName(ctx, p.big ? a.toUpperCase() : a, s >= 90 ? b : null, at[0], ny, size, p.big);
+        this.ml.drawName(ctx, p.big ? a.toUpperCase() : a, s >= 90 ? b : null, at[0], ny, size, p.big); names.push([at[0] - hw, ny - size * 0.7, at[0] + hw, ny + size * (s >= 90 && b ? 1.5 : 0.7)]);
       }
       if (this.labels) this.ml.drawBharataNames(ctx, this, lang, w, h);
     }
@@ -370,10 +396,7 @@ export class PauseMap {
     for (const { p, x, y, at } of placesAt) {
       leader(x, y, at);
       ctx.save(); ctx.translate(at[0], at[1]); drawIcon(ctx, p.kind, 1); ctx.restore();
-      if (this.labels && s > 600) {
-        ctx.font = '600 12px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(20,14,8,0.85)'; ctx.fillStyle = '#f4ead6';
-        ctx.strokeText(p.label, at[0] + 14, at[1]); ctx.fillText(p.label, at[0] + 14, at[1]);
-      }
+      if (this.labels && s > 600) words.push({ text: p.label, x: at[0], y: at[1], r: 11, rank: 1, ink: '#f4ead6' });
     }
     // the watch's search area and the GPS line (src/ui/radar.js)
     const hc = heatCircle();
@@ -400,15 +423,16 @@ export class PauseMap {
       if (!at) { drawRumourArea(ctx, x, y, Math.max(14, (b.area / 1000) * s), b.note, (b.x * 1000) % 7, 13); continue; }
       leader(x, y, at);
       ctx.save(); ctx.translate(at[0], at[1]); drawIcon(ctx, b.kind, 1.15, b); ctx.restore();
-      if (b.label && this.labels && s > 600) { ctx.font = '600 12px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(20,14,8,0.85)'; ctx.fillStyle = '#cfe2ff'; ctx.strokeText(b.label, at[0] + 16, at[1]); ctx.fillText(b.label, at[0] + 16, at[1]); }
+      if (b.label && this.labels && s > 600) words.push({ text: b.label, x: at[0], y: at[1], r: 13, rank: /^(objective|giver|waypoint)$/.test(b.kind) ? 0 : 2, ink: '#cfe2ff' });
     }
+    this.drawWords(ctx, words, marks, names);
     if (wpAt) { ctx.save(); ctx.translate(wpAt[0], wpAt[1]); drawIcon(ctx, 'waypoint', 1.3); ctx.restore(); }
     if (me) { ctx.save(); ctx.translate(meAt[0], meAt[1]); drawIcon(ctx, 'you', 1.35, { rot: Math.PI - me.yaw }); ctx.restore(); }
     // scale bar
     const m = s > 2000 ? 50 : s > 800 ? 100 : s > 300 ? 500 : s > 120 ? 1000 : s > 30 ? 2000 : s > 8 ? 10000 : 25000; const len = (m / 1000) * s;
     ctx.fillStyle = 'rgba(20,14,8,0.7)'; ctx.fillRect(12, h - 30, len + 16, 20);
     ctx.fillStyle = '#f4ead6'; ctx.fillRect(20, h - 18, len, 3); ctx.font = '11px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-    ctx.fillText(m >= 1000 ? `${m / 1000} km` : `${m} m`, 20, h - 21);
+    const hi = this.o.lang() === 'hi'; ctx.fillText(m >= 1000 ? `${m / 1000} ${hi ? 'किमी' : 'km'}` : `${m} ${hi ? 'मी' : 'm'}`, 20, h - 21);
     // north
     ctx.fillStyle = 'rgba(20,14,8,0.7)'; ctx.beginPath(); ctx.arc(w - 26, 26, 15, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#f4ead6'; ctx.font = 'bold 13px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('N', w - 26, 27);
@@ -416,4 +440,3 @@ export class PauseMap {
 }
 const BIG_TOWN = new Set(['capital', 'city', 'town']);
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-void PLACE_HI;

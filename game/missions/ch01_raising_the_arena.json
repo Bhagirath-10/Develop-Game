@@ -374,7 +374,7 @@
       "id": "c_seats",
       "kind": "choice",
       "lines": [
-        { "speaker": "npc_x_kaurava_retainer", "mood": "neutral", "text": { "key": "d.ch01a.seats.1", "en": "These benches are too close. They are for Pandu's friends.", "hi": "ये बेंचें बहुत पास हैं। ये पाण्डवों के मित्रों की हैं।" } },
+        { "speaker": "npc_x_kaurava_retainer", "mood": "neutral", "text": { "key": "d.ch01a.seats.1", "en": "These benches are too close. They are for Pandu's friends.", "hi": "ये बेंचें बहुत पास हैं। ये पांडवों के मित्रों की हैं।" } },
         { "speaker": "npc_x_kaurava_retainer", "mood": "stern", "text": { "key": "d.ch01a.seats.2", "en": "Move them behind the pillar, boy. A nishka for you.", "hi": "इन्हें खंभे के पीछे करो, लड़के। तुम्हें एक निष्क।" } }
       ],
       "choices": [
@@ -460,7 +460,8 @@
       "lines": [
         {
           "speaker": "npc_x_rope_cutter",
-          "mood": "afraid",
+          "mood": "afraid", "to": "hero", "shot": "two", "anim": "held",
+          "acts": [ { "id": "cutter", "act": "held", "target": "hero", "near": 1.12, "side": true, "seconds": 24 }, { "id": "hero", "act": "grip", "seconds": 24 } ],
           "text": {
             "key": "d.ch01a.confess.1",
             "en": "Let go! A man in the prince's colours paid me.",
@@ -469,12 +470,12 @@
         },
         {
           "speaker": "npc_x_rope_cutter",
-          "mood": "afraid",
+          "mood": "afraid", "to": "hero", "anim": "held",
           "text": { "key": "d.ch01a.confess.2", "en": "One post down, he said. Only a show spoiled.", "hi": "बस एक खंभा गिराना था। तमाशा बिगाड़ना था।" }
         },
         {
           "speaker": "p_sainik",
-          "mood": "angry",
+          "mood": "angry", "to": "npc_x_rope_cutter", "anim": "grip",
           "text": { "key": "d.ch01a.confess.3", "en": "A post on a man's head is no show.", "hi": "आदमी के सिर पर खंभा तमाशा नहीं है।" }
         }
       ]
@@ -542,6 +543,7 @@
   "sources": [
     { "kind": "fact", "note": "Drona asks Dhritarashtra, before Kripa, Somadatta, Bahlika, Bhishma, Vyasa and Vidura, for leave to show the princes' skill; the king tells Vidura to make it so. Drona chooses level land without trees or thickets, with water; on a day with a favourable star he offers oblations there; the king's artisans build a stage and a hall for the ladies; the citizens build platforms. Adi Parva (Ganguli section 134/135). Dialogue is our paraphrase." },
     { "kind": "guess", "note": "The arena lies east of the city toward the river (poi 'arena' in game/world/regions.json is placed by design)." },
-    { "kind": "design", "note": "Clearing the stones, the measuring cord, the timber from the river, the slipping post, the retainer and the benches, Vidura's words to the boy, the herald's call and the evening with Gauri are our invention. The fire rite is shown quietly and with respect; the player only stands in silence." }
+    { "kind": "design", "note": "Clearing the stones, the measuring cord, the timber from the river, the slipping post, the retainer and the benches, Vidura's words to the boy, the herald's call and the evening with Gauri are our invention. The fire rite is shown quietly and with respect; the player only stands in silence." },
+    { "kind": "design", "note": "A chosen ground, a viewing hall and stands for the people are in the epic; their shape, the flags and the rope are ours." }
   ]
 }

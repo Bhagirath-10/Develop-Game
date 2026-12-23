@@ -143,6 +143,37 @@ check(not order, 'chapter ranges are ordered (first <= last)' + short(order))
 spare = sorted(known - used)
 print('note  %d places not used by any mission yet%s' % (len(spare), short(spare)))
 
+# ---------------------------------------------------------------- something stands there
+# A hall, a camp, a stable, an arena or a shop that a mission plays in has to be more than a point on the map (the old dice hall was
+# a bare wall, and every test passed).  In the data that means: a set piece at the place or beside it ("set", built by
+# preview/src/game/scene_places.js), or something the mission itself puts there (spawn_prop).  DRESSED: built by other code.
+print('-- places that have to look like what they are')
+KINDS = ('hall', 'camp', 'arena', 'stable', 'shop')
+DRESSED = {'school_of_arms': 'preview/src/school.js', 'kampilya': 'preview/src/land/towns.js: streets, stalls, walls',
+           'levy_camp': 'preview/src/land/towns.js: tents', 'svayamvara_field': 'preview/src/land/towns.js: stands and ropes'}
+src = open(os.path.join(REPO, 'preview', 'src', 'game', 'scene_places.js'), encoding='utf-8').read()
+mid = open(os.path.join(REPO, 'preview', 'src', 'game', 'scene_places_mid.js'), encoding='utf-8').read()      # chapters 4 to 6
+made = set(re.findall(r'^  ([a-z][a-z0-9_]*): \{', src[src.index('export const SETS'):] + mid[mid.index('export const SETS_MID'):], re.M))
+named = {l['set'] for l in L if l.get('set')}
+check(named <= made, '%d set pieces named by places are all made in scene_places.js' % len(named) + short(sorted(named - made)))
+check(made <= named, 'every set piece of scene_places.js stands somewhere' + short(sorted(made - named)))
+def beside(a, b, r):
+    return a['at'] == b['at'] and math.hypot(a['offset_m'][0] - b['offset_m'][0], a['offset_m'][1] - b['offset_m'][1]) <= r
+sets = [l for l in L if l.get('set')]
+bare, later = [], set()
+for f in sorted(glob.glob(os.path.join(REPO, 'game', 'missions', 'ch*.json'))):
+    m = json.load(open(f, encoding='utf-8')); acts = [a for s in m['stages'] for a in s.get('on_enter', []) + s.get('on_exit', [])]
+    put = [byid[a['location']] for a in acts if a['do'] == 'spawn_prop' and a.get('location') in byid]
+    places = {o['location'] for s in m['stages'] for o in s.get('objectives', []) if o.get('location')} | {a['location'] for a in acts if a['do'] == 'spawn_npc' and a.get('location')}
+    for i in sorted(places & known):
+        l = byid[i]
+        if l['kind'] not in KINDS or list(l['at'].values())[0] in DRESSED: continue
+        if any(beside(l, q, 90 if q['kind'] == 'arena' else 30) for q in sets) or any(beside(l, q, 25) for q in put): continue
+        if m['chapter'] <= 6: bare.append('%s in %s' % (i, m['id']))
+        else: later.add(i)
+check(not bare, 'chapters 1 to 6: every hall, camp, arena, stable and shop of a mission has something standing at it' + short(bare))
+print('note  chapters 7 to 18: %d such places with nothing of their own in the data (the town or camp round them may do)%s' % (len(later), short(sorted(later))))
+
 # ---------------------------------------------------------------- kingdoms
 print('-- kingdoms.json')
 schema_check(KD, 'kingdoms.schema.json', 'kingdoms.json')

@@ -1,0 +1,2 @@
+# People of the missions whose name is still made from the roster id: none.  Write a new one's name in
+# preview/src/game/names_plain.js (tests/test_texts.py keeps both together; nobody may come onto this list).

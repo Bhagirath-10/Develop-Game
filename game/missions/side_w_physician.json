@@ -127,6 +127,12 @@
         {
           "do": "set_blip",
           "id": "loc_forest_edge_herbs"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "set_herbs",
+          "model": "herb_bush_x6",
+          "location": "loc_forest_edge_herbs"
         }
       ],
       "objectives": [

@@ -92,8 +92,38 @@
         {
           "do": "spawn_prop",
           "id": "lamp",
-          "model": "lamp_post",
+          "model": "lamp_post_x2",
           "location": "loc_virata_palace_gate"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "stores",
+          "model": "grain_sack_x6",
+          "location": "loc_virata_kitchen_store"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "wood",
+          "model": "wood_pile_x2",
+          "location": "loc_virata_kitchen_wood"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "pots",
+          "model": "cooking_pot_x4",
+          "location": "loc_virata_kitchen"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "oven",
+          "model": "clay_brazier",
+          "location": "loc_virata_kitchen_wood"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "hay",
+          "model": "fodder_bundle_x6",
+          "location": "loc_virata_stable_hay"
         },
         {
           "do": "set_flag",

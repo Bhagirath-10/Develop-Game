@@ -20,7 +20,7 @@ const boneName = (b) => (b ? (b.userData && b.userData.name) || b.name : '');
 const ARM = /upper_arm|forearm|elbow|hand|thumb|f_|palm|finger/i, HEAD = /spine\.?006|face|jaw|(^|-)ear|eye|head|lip|brow|nose|cheek|chin|teeth|tongue|temple/i;
 // triangles of each part in the five lists: the street's far body near and further off (the same as the still people's first), and three more
 const SHARE = {
-  face: [340, 130, 60, 30, 14], skin: [500, 220, 120, 66, 36], choli: [300, 130, 76, 42, 26], wrap: [150, 84, 46, 24, 0], turban: [300, 130, 64, 32, 16],
+  face: [340, 130, 60, 30, 14], skin: [500, 220, 120, 66, 36], choli: [300, 130, 76, 42, 34], wrap: [150, 84, 46, 24, 0], turban: [300, 130, 64, 32, 16],
   shell: [300, 130, 60, 26, 12], cap: [110, 60, 36, 24, 14], braid: [120, 60, 28, 0, 0], small: [60, 0, 0, 0, 0],
 };
 export const LISTS = 5;

@@ -22,7 +22,7 @@ export const W = {
     // carrying
     carrying_stone: 'Stone in hand', carrying_pot: 'Pot in hand', stone: 'stone', pot: 'pot', noise: 'A noise',
     // mount
-    horse_coming: 'Your horse is coming', horse_far: 'Horse too far', chariot_coming: 'Your chariot is coming', chariot_here: 'Chariot ready',
+    horse_coming: 'Your horse is coming', horse_far: 'Horse too far', horse_shore: 'Call your horse from the bank', too_deep: 'Too deep to go on', chariot_coming: 'Your chariot is coming', chariot_here: 'Chariot ready',
     gait_stop: 'Halt', gait_walk: 'Walk', gait_trot: 'Trot', gait_canter: 'Canter', gait_gallop: 'Gallop', horse_tired: 'Horse is tired',
     // fights
     locked: 'Locked on', parry: 'Parry!', counter: 'Counter!', blocked: 'Blocked', guard_broken: 'Guard broken', out_of_breath: 'Out of breath',
@@ -66,7 +66,7 @@ export const W = {
     satchel_title: 'झोला', quick: 'झटपट', use: 'लें', set_quick: 'झटपट में रखें', empty_bag: 'झोला खाली', ate: 'खाया', drank: 'पिया',
     full_health: 'चोट नहीं', prana: 'प्राण', bala: 'बल', dhyana_bar: 'ध्यान',
     carrying_stone: 'हाथ में पत्थर', carrying_pot: 'हाथ में घड़ा', stone: 'पत्थर', pot: 'घड़ा', noise: 'आवाज़',
-    horse_coming: 'घोड़ा आ रहा है', horse_far: 'घोड़ा बहुत दूर', chariot_coming: 'रथ आ रहा है', chariot_here: 'रथ तैयार',
+    horse_coming: 'घोड़ा आ रहा है', horse_far: 'घोड़ा बहुत दूर', horse_shore: 'किनारे से घोड़ा बुलाएँ', too_deep: 'आगे पानी गहरा है', chariot_coming: 'रथ आ रहा है', chariot_here: 'रथ तैयार',
     gait_stop: 'रुका', gait_walk: 'कदम', gait_trot: 'दुलकी', gait_canter: 'मंद दौड़', gait_gallop: 'सरपट', horse_tired: 'घोड़ा थका',
     locked: 'लक्ष्य बँधा', parry: 'वार काटा!', counter: 'पलटवार!', blocked: 'रोका', guard_broken: 'रक्षा टूटी', out_of_breath: 'साँस फूली',
     yields: 'हार मानता है', you_yield: 'आपने हार मानी', spar_start: 'अभ्यास: केवल मुक्के', spar_won: 'आप जीते',
@@ -109,10 +109,10 @@ export const PLACE = { school_of_arms: { en: 'school of arms', hi: 'शस्त
 export const CONTROLS = [
   ['c_global', [
     ['weapon', 'R tap · Tab hold', 'D-pad left · hold', 'Weapon button · hold for the wheel'],
-    ['satchel', '1-4 quick use · hold C: satchel', 'D-pad right · hold', 'Satchel button · hold for the satchel'],
+    ['satchel', '1-4 quick use · hold C: satchel', 'D-pad right · hold', 'Bag button'],
     ['whistle', 'H · hold H: chariot', 'D-pad up · hold', 'Whistle button · hold'],
-    ['c_patra', 'U', 'View (⧉)', 'Leaf button'],
-    ['c_view', 'V', 'Hold View (⧉)', 'View button'],
+    ['c_patra', 'U', 'View (⧉)', 'Three dots, then the leaf'],
+    ['c_view', 'V', 'Hold View (⧉)', 'Three dots, then the eye'],
   ]],
   ['c_foot', [
     ['sprint', 'Shift', 'A', 'Stick to the edge'],
@@ -161,8 +161,8 @@ export const CONTROLS = [
 // the binding phrases of the Controls page in Hindi (key and button names stay as printed on them)
 export const BIND_HI = {
   'R tap · Tab hold': 'R दबाएँ · Tab दबाए रखें', 'D-pad left · hold': 'D-pad बायाँ · दबाए रखें', 'Weapon button · hold for the wheel': 'शस्त्र बटन · चक्र के लिए दबाए रखें',
-  '1-4 quick use · hold C: satchel': '1-4 झटपट · C दबाए रखें: झोला', 'D-pad right · hold': 'D-pad दायाँ · दबाए रखें', 'Satchel button · hold for the satchel': 'झोला बटन · झोले के लिए दबाए रखें',
-  'H · hold H: chariot': 'H · H दबाए रखें: रथ', 'D-pad up · hold': 'D-pad ऊपर · दबाए रखें', 'Whistle button · hold': 'सीटी बटन · दबाए रखें', 'View (⧉)': 'View (⧉)', 'Leaf button': 'पत्ता बटन', 'Hold View (⧉)': 'View (⧉) दबाए रखें', 'View button': 'दृश्य बटन',
+  '1-4 quick use · hold C: satchel': '1-4 झटपट · C दबाए रखें: झोला', 'D-pad right · hold': 'D-pad दायाँ · दबाए रखें', 'Bag button': 'झोला बटन',
+  'H · hold H: chariot': 'H · H दबाए रखें: रथ', 'D-pad up · hold': 'D-pad ऊपर · दबाए रखें', 'Whistle button · hold': 'सीटी बटन · दबाए रखें', 'View (⧉)': 'View (⧉)', 'Three dots, then the leaf': 'तीन बिंदु, फिर पत्ता', 'Hold View (⧉)': 'View (⧉) दबाए रखें', 'Three dots, then the eye': 'तीन बिंदु, फिर आँख',
   'Shift': 'Shift (दो बार दबाकर रखें: तेज़ दौड़)', 'Stick to the edge': 'स्टिक किनारे तक', 'Jump': 'कूदें बटन', 'Ctrl or C (tap)': 'Ctrl या C (एक बार)', 'Sneak': 'चुपके बटन',
   'F or E': 'F या E', 'Context button': 'काम बटन', 'Left mouse (fists)': 'बायाँ माउस (मुक्का)', 'Strike': 'वार बटन',
   'F / E · G drop · left mouse throw': 'F / E · G गिराएँ · बायाँ माउस फेंकें', 'Y · B drop · RT throw': 'Y · B गिराएँ · RT फेंकें', 'Context · Throw': 'काम · फेंकें',

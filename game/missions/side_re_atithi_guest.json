@@ -102,6 +102,18 @@
         {
           "do": "play_dialogue",
           "conversation": "c_door"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "set_meal",
+          "model": "rice_bowls",
+          "location": "loc_lodging_door_mat"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "set_pot",
+          "model": "water_pot",
+          "location": "loc_sainik_lodging"
         }
       ],
       "objectives": [

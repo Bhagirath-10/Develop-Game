@@ -303,7 +303,7 @@
     },
     "act": {
       "description": "A scene act (preview/src/game/acting_rules.js ACT_IDS, C# PerformAction.Acts): a gesture, a way to stand, sit, kneel or lie, a trade, a bow or a weapon in hand.",
-      "enum": ["idle", "talk", "listen", "nod", "point", "beckon", "stop", "give", "receive", "namaste", "bow_head", "touch_feet", "bless", "vow", "wave", "cheer", "laugh", "weep", "mourn", "sad", "afraid", "cower", "flee", "angry", "stern", "proud", "urgent", "think", "embrace", "kneel", "sit", "lie", "sleep", "dead", "wounded", "bound", "pray", "pray_fire", "teach", "stately", "attend", "shoot_bow", "aim_bow", "hold_bow", "fight", "hold_weapon", "spear_guard", "hold_torch", "drum", "conch", "dance", "wrestle", "carry", "carry_pot", "hammer", "sweep", "draw_water", "sell", "herd", "wash", "row", "cook", "play", "read_scroll", "tend", "proclaim", "ride", "drive"]
+      "enum": ["idle", "talk", "listen", "nod", "point", "beckon", "stop", "give", "receive", "namaste", "bow_head", "touch_feet", "bless", "vow", "wave", "cheer", "laugh", "weep", "mourn", "sad", "afraid", "cower", "flee", "angry", "stern", "proud", "urgent", "think", "embrace", "kneel", "sit", "lie", "sleep", "dead", "wounded", "bound", "pray", "pray_fire", "teach", "stately", "attend", "shoot_bow", "aim_bow", "hold_bow", "fight", "hold_weapon", "spear_guard", "hold_torch", "drum", "conch", "dance", "wrestle", "carry", "carry_pot", "hammer", "sweep", "draw_water", "sell", "herd", "wash", "row", "cook", "play", "read_scroll", "tend", "proclaim", "ride", "drive", "held", "grip", "fist", "palm"]
     },
     "mission_id": { "type": "string", "pattern": "^(ch(0[1-9]|1[0-8])|side|deed|prep|wan|job|act|re)_[a-z0-9_]+$" },
     "local_id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
@@ -525,6 +525,8 @@
           "default": "restart_line"
         },
         "max_distance_m": { "type": "number", "exclusiveMinimum": 0, "description": "Pause the talk when the speakers are further apart than this." },
+        "hero_at": { "$ref": "#/$defs/location_id", "description": "cutscene: where the player stands while it is played (else where he is)." },
+        "from_afar": { "type": "boolean", "description": "cutscene: the player watches the speakers from far away; else one who is far off is set beside the others." },
         "lines": {
           "type": "array", "minItems": 1,
           "items": {
@@ -533,16 +535,19 @@
             "additionalProperties": false,
             "properties": {
               "speaker": { "type": "string", "description": "npc_ id, 'hero', or 'narrator'." },
+              "to": { "type": "string", "description": "Who the line is said to (npc_ or p_ id), when it is not the next other speaker: the camera looks over his shoulder." },
               "text": { "$ref": "#/$defs/text" },
               "audio": { "type": "string", "description": "Audio file id. Left out until the line is recorded." },
               "mood": { "enum": ["neutral", "calm", "angry", "afraid", "proud", "sad", "amused", "stern", "urgent"] },
               "anim": { "$ref": "#/$defs/act", "description": "The speaker's act for this line (else one is read from the line and its mood: preview/src/game/acting_rules.js)." },
               "view": { "type": "string", "description": "In a cutscene: the camera shows this instead of the speaker's face: the id of a prop or a person the mission spawned, or a place (the burning house, the whole fight)." },
+              "shot": { "enum": ["wide", "close", "low", "two"], "description": "How the camera shows the speaker in a cutscene (else: the first line wide, then two close, one wide): low = from the knee up with the sun behind him; two = from the side, the speaker and his listener." },
+              "hand": { "type": "string", "description": "In a cutscene: the camera shows the right hand of this person, not a face." },
               "view_m": { "type": "number", "exclusiveMinimum": 0, "description": "How far back the camera stands from the thing of view." },
               "shake": { "type": "boolean", "description": "The camera shakes while this line is said (with view)." },
               "acts": {
                 "type": "array", "description": "What others do while this line is said.",
-                "items": { "type": "object", "required": ["id", "act"], "additionalProperties": false, "properties": { "id": { "type": "string" }, "act": { "$ref": "#/$defs/act" }, "near": { "type": "number", "description": "He stands that many metres from the target." }, "hold": { "enum": ["tree"], "description": "A torn-out tree in his fist while the line is said." }, "target": { "type": "string" }, "seconds": { "type": "number", "exclusiveMinimum": 0 } } }
+                "items": { "type": "object", "required": ["id", "act"], "additionalProperties": false, "properties": { "id": { "type": "string" }, "act": { "$ref": "#/$defs/act" }, "near": { "type": "number", "description": "He stands that many metres from the target." }, "side": { "type": "boolean", "description": "With near: he stands with his left side to the target (held by the arm)." }, "hold": { "enum": ["tree"], "description": "A torn-out tree in his fist while the line is said." }, "target": { "type": "string" }, "seconds": { "type": "number", "exclusiveMinimum": 0 } } }
               }
             }
           }

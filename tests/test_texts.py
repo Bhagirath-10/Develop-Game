@@ -3,11 +3,13 @@
 - one Hindi spelling for the names and words that had two (पांडव, दंड, इंद्र, गांधार, शांति ...), no चेकपॉइंट, no डायरी;
 - nobody is called blind as an insult;
 - every item a mission names (reward card, carry chip, "Dropped") has a name in English and Hindi (hud.item);
+- everybody who speaks in a mission or stands in it with a label has a name somebody wrote, not one made from his id
+  (hud.name: "Soldier mother"); tests/names_to_write.txt keeps the ones still to do, and may only get shorter;
 - every outcome the "Your path" page can show has its line in English and Hindi (game/ui/how_it_went.json), and no line is left over.
-The chapters of LATER still have old lines: there the faults are notes; take a chapter out of the list when it is done."""
+(LATER: chapters whose old lines are only notes.  None is left.)"""
 import json, os, re, sys
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); SRC = os.path.join(REPO, 'preview', 'src')
-LATER = {'ch%02d' % n for n in (1, 2, 3, *range(13, 19))}       # chapters 7-12 done (wave 8, missions_b)
+LATER = set()       # (every chapter is done)
 FAULTS = re.compile('पाण्ड|दण्ड|इन्द्र|गान्ध|खाण्डव|कुन्ती|शान्ति|सिन्धु|चेकपॉइंट|डायरी|डाक-चौकी|कवायद|अंधे हो|Activity unlocked|Are you blind|'
                     r'\b(?:item|npc|loc|obj)_[a-z]|\bHUD\b')
 fails = []; notes = []
@@ -77,9 +79,25 @@ missions = {f: json.load(open(os.path.join(mdir, f), encoding='utf-8')) for f in
 flags = kept(list(missions.values()), {})
 for f, m in missions.items(): walk(m, f, flags)
 for k in re.findall(r"^  '([a-z0-9_]+/[a-z0-9_]+)': \[", mgw, re.M): check(k in games, 'the title of a small game that is not there: %s (MG_TITLES in preview/src/game/minigame_words.js)' % k)
+# The people: npc ids with a written name (text.js, names_missions_*.js, names_plain.js), or of one word that names_hi.js has
+# (npc_karna, npc_a_farmer: there the id itself is the name).  The others are read out of the id word by word.
+NAMED = set(re.findall(r"""^  (\w+): \{ en: (?:'[^'\n]+'|"[^"\n]+"), hi: '[^'\n]+' \}""", ''.join(read('game/' + n) for n in ('text.js', 'names_missions_a.js', 'names_missions_b.js', 'names_plain.js')), re.M)) | {'hero', 'narrator'}
+WORDS_HI = set(re.findall(r"\b([a-z_]+): '[^'\n]*[\u0900-\u097f]", read('game/names_hi.js')))
+people = {}
+def folk(o, f):
+    if isinstance(o, list): [folk(x, f) for x in o]
+    elif isinstance(o, dict):
+        for i in (o.get('npc') if o.get('do') == 'spawn_npc' else None, o.get('speaker')):
+            if isinstance(i, str) and i: people.setdefault(i, []).append(f[:-5])
+        [folk(x, f) for x in o.values()]
+for f, m in missions.items(): folk(m, f); people.setdefault(m['giver']['npc'], []).append(f[:-5]) if (m.get('giver') or {}).get('npc') else None
+bare = lambda i: re.sub(r'^(?:npc_|p_)(?:[a-z]_)?', '', i)
+nameless = {i: f for i, f in people.items() if i not in NAMED and re.sub('^npc_', '', i) not in NAMED and not ('_' not in bare(i) and bare(i) in WORDS_HI)}
+TODO = 'tests/names_to_write.txt'; todo = [l.split()[0] for l in open(os.path.join(REPO, TODO), encoding='utf-8') if l.strip() and l[0] != '#']
+for i in sorted(set(nameless) - set(todo)): fails.append('%s (%s) has no name: add  %s: { en: "...", hi: "..." }  in preview/src/game/names_plain.js' % (i, nameless[i][0], i))
+for i in todo: check(i in nameless, '%s has a name now, or is in no mission: take its line out of %s' % (i, TODO))
 HINDI = re.compile('\'([^\'\\n]*[\u0900-\u097f][^\'\\n]*)\'')          # the Hindi strings of the word tables
 for d, ds, fs in os.walk(SRC):
-    if d == SRC: ds[:] = [x for x in ds if x != 'land']                       # its words are being changed on their own branch
     for f in fs:
         if not f.endswith(('.js', '.mjs')): continue
         t = open(os.path.join(d, f), encoding='utf-8').read()
@@ -88,6 +106,7 @@ for d, ds, fs in os.walk(SRC):
             check(not bad, '%s: "%s" in: %s' % (os.path.relpath(os.path.join(d, f), REPO), bad and bad.group(0), s[:90]))
 for x in fails: print('FAIL  ' + x)
 print('%d small games, %d words to say back' % (len(games), said))
+print('%d people in the missions, %d of them without a written name (%s)' % (len(people), len(todo), TODO))
 print('%d outcomes have their line on "Your path"' % len(shown))
 print('%d mission items named, %d old lines in the chapters still to do' % (len(items), len(notes)))
 print('%d checks failed' % len(fails) if fails else 'all checks passed'); sys.exit(1 if fails else 0)

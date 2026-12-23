@@ -161,7 +161,7 @@
           "id": "shoot_croc", "type": "minigame", "minigame": "archery",
           "hud": { "key": "m.ch01r.o.arrow", "en": "Shoot the crocodile", "hi": "मगरमच्छ पर बाण चलाइए" },
           "target": "obj_mugger",
-          "params": { "arrows": 1, "start_at": "loc_hastina_steps", "shot_at": "mugger", "beside": ["drona"], "toward": "loc_hastina_current", "distance_m": 22, "win_flag": "ch01r.hit_croc", "lost_flag": "ch01r.missed_croc" }
+          "params": { "arrows": 1, "start_at": "loc_hastina_steps", "start_near_m": 6, "shot_at": "mugger", "beside": ["drona"], "toward": "loc_hastina_current", "distance_m": 22, "win_flag": "ch01r.hit_croc", "lost_flag": "ch01r.missed_croc" }
         },
         {
           "id": "too_late", "type": "wait", "show_blip": false,

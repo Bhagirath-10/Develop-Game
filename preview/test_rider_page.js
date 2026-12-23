@@ -10,7 +10,7 @@ import { gltfLoader } from './src/gltf.js';
 import { loadHorse, makeHorse, animateHorse, Mount, makeChariot, CHARIOT } from './src/game/player/mount.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
-const P = new URLSearchParams(location.search); RQ.phone = P.get('q') === 'phone';
+const P = new URLSearchParams(location.search); RQ.phone = P.get('q') === 'phone' || P.get('q') === 'low'; RQ.low = P.get('q') === 'low'; RQ.light = RQ.phone;
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); renderer.setSize(800, 360); document.body.appendChild(renderer.domElement);
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.shadowMap.enabled = true;
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0xb9c4cc);
@@ -92,9 +92,9 @@ function bare(where) {
   if (where) return spots;
   return n ? +(100 * open / n).toFixed(1) : 0;
 }
-const VIEW = { croup: [0.7, 0.9, -1.5], top: [0.1, 1.9, -0.6], left: [3.9, 0.3, 0.0], right: [-3.9, 0.3, 0], front: [1.5, 0.7, 3.5], back: [-1.4, 0.7, -3.5], close: [1.7, 0.35, 0.9], closeb: [1.6, 0.6, -1.1], high: [2.2, 2.4, 1.6], low: [2.4, -0.75, 0.9] };
+const VIEW = { rump: [-1.2, 1.0, -1.4], chest: [0.9, 0.5, 1.3], croup: [0.7, 0.9, -1.5], top: [0.1, 1.9, -0.6], left: [3.9, 0.3, 0.0], right: [-3.9, 0.3, 0], front: [1.5, 0.7, 3.5], back: [-1.4, 0.7, -3.5], close: [1.7, 0.35, 0.9], closeb: [1.6, 0.6, -1.1], high: [2.2, 2.4, 1.6], low: [2.4, -0.75, 0.9] };
 function show(after, view, gait = 'stand') {
-  settle(after, gait); const c = V(0, (/close|croup|top/.test(view) ? 1.4 : 1.25) + mount.horse.pos.y, 0.05), d = VIEW[view]; cam.position.copy(c).add(V(...d)); cam.lookAt(c); renderer.render(scene, cam); return renderer.info.render.calls;
+  settle(after, gait); const c = V(0, (view === 'chest' ? 1.75 : /close|croup|top|rump/.test(view) ? 1.4 : 1.25) + mount.horse.pos.y, 0.05), d = VIEW[view]; cam.position.copy(c).add(V(...d)); cam.lookAt(c); renderer.render(scene, cam); return renderer.info.render.calls;
 }
 // the same body off the horse: on the car (drive), on a seat 44 cm high (sit) or on his feet (stand), as the game puts him
 const seatBox = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.44, 1.9), new THREE.MeshStandardMaterial({ color: 0x7a5a38 })); seatBox.position.y = 0.22; let car = null;
@@ -111,10 +111,28 @@ function onAndOff() {
   settle(false, 'stand'); const bareGoing = []; mount.transit = { t: 0, dur: 0.45, from: V(1.1, 0, 0) };
   for (let k = 0; k <= 4; k++) { mount.transit.t = 0.45 * k / 4; mount.transit.dur = 0.45; step(true, 'stand', 0.01); bareGoing.push(bare()); } mount.transit = null; step(true, 'stand');
   const G = rig.garment, laid = G.filter((g) => g.o.geometry !== g.own).length; let bytes = 0; for (const g of G) if (g.o.geometry !== g.own) for (const k of ['position', 'normal', 'skinIndex', 'skinWeight']) bytes += g.o.geometry.attributes[k].array.byteLength;
-  const shared = G.every((g) => g.o.geometry === g.own || (g.o.geometry.index === g.own.index && g.o.geometry.attributes.uv === g.own.attributes.uv));
+  const shared = G.every((g) => g.o.geometry === g.own || (g.o.geometry.index.count <= g.own.index.count && g.o.geometry.attributes.color === g.own.attributes.color && (g.o.geometry.index !== g.own.index || g.o.geometry.attributes.uv === g.own.attributes.uv)));
   wearRiding(rig, null); return { meshes: G.length, laid, back: G.every((g) => g.o.geometry === g.own), shared, kb: Math.round(bytes / 1024), bareGoing };
 }
 function way(k, eye) { mount.transit = { t: 0.45 * k, dur: 0.45, from: V(1.1, 0, 0) }; step(true, 'stand', 0.01); mount.transit = null; cam.position.set(...eye); cam.lookAt(0.6, 1, 0); renderer.render(scene, cam); }
+// the edges of the laid cloth, a hand under the hips and lower: one hem all round is one line; every tear is another
+function tears() {
+  let most = 0; for (const { o, own } of rig.garment) {
+    if (!o.visible || o.geometry === own) continue; const g = o.geometry, I = g.index.array, n = g.attributes.position.count, cloth = o.skeleton.bones.map((b) => /^skirt_/.test((b.userData && b.userData.name) || b.name)), si = g.attributes.skinIndex, sw = g.attributes.skinWeight;
+    const y0 = rig.bones['DEF-thigh.L'].getWorldPosition(V()).y - 0.1, id = new Int32Array(n), at = new Map(), v = V(), low = new Uint8Array(n), hang = new Uint8Array(n);
+    const spine = o.skeleton.bones.findIndex((b) => /^DEF-spine$/.test((b.userData && b.userData.name) || b.name));
+    for (let i = 0; i < n; i++) { let w = 0; for (let k = 0; k < 4; k++) if (cloth[si.getComponent(i, k)] || si.getComponent(i, k) === spine) w += sw.getComponent(i, k); hang[i] = w > 0.98 ? 1 : 0; o.getVertexPosition(i, v).applyMatrix4(o.matrixWorld); low[i] = v.y < y0 ? 1 : 0; const key = [v.x, v.y, v.z].map((x) => Math.round(x * 2000)).join(); if (!at.has(key)) at.set(key, i); id[i] = at.get(key); }
+    const E = new Map(); for (let t = 0; t < I.length; t += 3) { if (!hang[I[t]] || !hang[I[t + 1]] || !hang[I[t + 2]]) continue; for (let e = 0; e < 3; e++) { const a = id[I[t + e]], b = id[I[t + ((e + 1) % 3)]]; if (a === b) continue; const k = a < b ? a * n + b : b * n + a; E.set(k, (E.get(k) || 0) + 1); } }
+    const up = new Map(), root = (x) => { while (up.get(x) !== x) x = up.get(x); return x; }; for (const [k, c] of E) if (c === 1) { const a = Math.floor(k / n), b = k % n; if (!low[a] || !low[b]) continue; for (const x of [a, b]) if (!up.has(x)) up.set(x, x); up.set(root(a), root(b)); }
+    most = Math.max(most, new Set([...up.keys()].map(root)).size);
+  } return most;
+}
+// behind the rider: how far the cloth stands off the horse (cm: the most, and the mean), over its back and its flanks
+function standOff(where) {
+  const S = horseSolid(), z0 = rig.bones['DEF-thigh.L'].getWorldPosition(V()).z - 0.14, v = V(), out = []; let most = 0, sum = 0, n = 0;
+  for (const { o, own } of rig.garment) { if (!o.visible || o.geometry === own) continue; const I = o.geometry.index.array, si = o.geometry.attributes.skinIndex, sk = o.skeleton.bones.map((b) => /^skirt_|^DEF-spine$/.test((b.userData && b.userData.name) || b.name)); for (const i of new Set(I)) { if (!sk[si.getX(i)]) continue; o.getVertexPosition(i, v).applyMatrix4(o.matrixWorld); if (v.z > z0) continue; const d = S.dist(v) * 100; n++; sum += d; most = Math.max(most, d); if (where) out.push([d, v.x, v.y, v.z].map((x) => +x.toFixed(2))); } }
+  return where ? out.sort((a, b) => b[0] - a[0]).slice(0, where) : { most: +most.toFixed(1), mean: +(sum / Math.max(1, n)).toFixed(1) };
+}
 // another rider than the hero: his clothes are laid a slice a frame; how many frames, and the longest slice
 async function slices() { rig.isHero = false; let n = 0; step(true, 'stand'); while (rig.garment.every((g) => g.o.geometry === g.own) && n < 300) { await new Promise((r) => setTimeout(r, 8)); step(true, 'stand'); n++; } rig.isHero = true; wearRiding(rig, null); const c = layCost(); return { frames: n, all_ms: +c.last.toFixed(1), longest_ms: +c.slice.toFixed(1) }; }
 // what it costs: the laying (once a body), and a frame of the rider with and without it (draw calls, triangles)
@@ -123,4 +141,4 @@ function cost(id) {
   const t = (after) => { settle(after, 'walk'); const s = rig.garment && after ? MOVES.ride.legs : null, sd = mount.seat().saddle, t0 = oldNow(); for (let i = 0; i < 2000; i++) { wearRiding(rig, s ? sd : null, s); if (s) { swayRiding(rig, 5, i); unpose(rig); } } return +((oldNow() - t0) / 2000).toFixed(4); };
   return { lay_ms: +c.last.toFixed(1), most_ms: +c.ms.toFixed(1), made: c.made, before: f(false), after: f(true), frame_ms: t(true) };
 }
-window.lab = { slices, saddleOf, sitOn, wearRiding, applyPose, pose, get obj() { return obj; }, loadHorse, GLTF: gltfLoader, way, onAndOff, cost, stage, bare, oldPose: { ...MOVES.ride, legs: [0.4, -0.25, 0.9, 0.12, -1, 0.05, 1] }, layCost, load, solid: horseSolid, pts: clothPoints, measure, show, step, THREE, get rig() { return rig; }, get H() { return H; }, scene, cam, renderer };
+window.lab = { slices, tears, standOff, far: (on) => { if (!rig.far) return null; for (const o of rig.far.hide) o.visible = !on; rig.far.mesh.visible = on; for (let i = 0; i < 40; i++) step(true, 'stand', 0.05); renderer.render(scene, cam); return rig.far.mesh.geometry.index.count / 3; }, clip: (n) => { setClip(rig, n || null); for (let i = 0; i < 40; i++) step(true, 'stand', 0.05); }, saddleOf, sitOn, wearRiding, applyPose, pose, get obj() { return obj; }, loadHorse, GLTF: gltfLoader, way, onAndOff, cost, stage, bare, oldPose: { ...MOVES.ride, legs: [0.4, -0.25, 0.9, 0.12, -1, 0.05, 1] }, layCost, load, solid: horseSolid, pts: clothPoints, measure, show, step, THREE, get rig() { return rig; }, get H() { return H; }, scene, cam, renderer };

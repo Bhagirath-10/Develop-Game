@@ -1,6 +1,7 @@
 // Rathayuga review preview: walk the built world tiles with a built character.
 // This is a viewer for the pipeline outputs, NOT the game (the game is made in Unity, docs/design/14-engine-plan.md).
-import { NearHide, camFloor } from './game/camclear.js';
+import { NearHide, WallSwing, camFloor } from './game/camclear.js';
+import { collidersNear } from './game/near_walls.js';
 import { SolidProbe } from './game/solid_probe.js';
 import { Solid } from './game/solid.js';
 import { declutter } from './ui/label_declutter.js';
@@ -10,6 +11,7 @@ import { setSight, SIGHT } from './render/sightcut.js';
 import { World } from './world.js';
 import { Land } from './land/land.js';
 import { Green } from './render/green.js';
+import { landRoom } from './game/ways_land.js';
 import { loadCharacter as loadBody, pose, Labels, setClip, turnHead, bodies, prepareCharacter, bodiesKept, farBody } from './people.js';
 import { startGame, MISSION_CHARS } from './game/game.js';
 import { townCast, dress, setTownLang, work as townWork, townInfo } from './game/townsfolk.js';
@@ -32,6 +34,8 @@ import { attachCurio } from './game/curio.js';
 import { attachHeroes } from './game/heroes.js';
 import { attachMystery } from './game/mystery.js';
 import { attachGuide } from './game/guide.js';
+import { attachFeel } from './game/feel.js';            // the feel of missions and work: intros, bands, slow motion, shake (Dec 22)
+import { SkyLife } from './render/feel_look.js';        // birds, kitchen smoke, banners in the wind, the river's waves
 import { attachSabha } from './net/sabha_play.js';
 import { attachWild } from './game/wild.js';
 import { attachCity } from './game/city_life.js';
@@ -39,6 +43,7 @@ import { TownLife } from './game/townlife.js';
 import { audio } from './audio/audio.js';
 import { registerOffline } from './ui/offline.js';       // the service worker: plays offline after the first load (doc 18 MO5)
 import { cast } from './game/cast.js';
+import { dressOne } from './game/dye.js';
 import { content } from './ui/content.js';                // the phone app's first pack and the rest it downloads (doc 18 MO4)
 import { contentChip } from './ui/content_chip.js';
 
@@ -62,6 +67,7 @@ api.content = () => ({ ...content.state(), world: world ? { tiles: [...world.til
 async function loadCharacter(url, colours) {
   const use = content.bodyUrl(url, manifest, BASE); const of = (u) => manifest.characters.find((c) => BASE + c.glb === u);
   const rig = await loadBody(use, use === url ? colours : (of(use) || {}).colours);
+  rig.bodyId = (of(use) || {}).id || null;
   if (use !== url) rig.wants = (of(url) || {}).id || null;          // his own body is still to come (src/game/swap.js)
   return rig;
 }
@@ -248,6 +254,7 @@ let green = null;           // the plants of the open land round the camera (src
 let game = null;            // the playable mission (src/game); ?mission=0 for the plain walker
 let ctl = null;             // the hero's controls (src/game/player): moves, fights, weapons, mounts, satchel, people; ?controls=0: the plain walker
 let town = null;            // the walker's people live a day and react (src/game/townlife.js); ?townlife=0: they stand in their groups
+let feel = null, sky = null; // the moments' feel (src/game/feel.js), the sky's life (src/render/feel_look.js)
 const groups = [];           // walker people standing together (boot)
 const state = {
   pos: new THREE.Vector3(), vy: 0, yaw: 0, camYaw: 0, camPitch: -0.28, camDist: 4.2,
@@ -272,6 +279,7 @@ const ui = createUi({
   },
 });
 api.ui = ui.testApi();
+api.titleCam = { state: () => ui.titleCam.state(), next: () => { ui.titleCam.st = 1e9; return true; } };     // the title's film over the city (src/ui/cine.js)
 contentChip(ui, content);          // how far the phone app's download is: a small chip on the title and the menus
 // sound (src/audio): starts at the first key press, click or touch; the camera is the listener
 audio.init({ camera, state, ui, hero: () => hero, world: () => world, game: () => game, timeName: () => TIMES[timeIdx].name, speeds: () => manifest && manifest.speeds_mps, ctl: () => ctl, walkers: () => (game && game.city ? game.city.heard(npcs) : npcs), market: () => !(game && game.city) || game.city.folk.open() });
@@ -309,6 +317,7 @@ async function boot() {
     place: (x, y, deg) => placeKm(x, y, null, deg), lang: () => (api.ui && api.ui.lang && api.ui.lang()) || 'en', chapter: () => (game && game.progress ? game.progress.chapter : 1) })
     .catch((e) => { errors.push('land: ' + ((e && e.message) || e)); console.error(e); return null; }) : null;
   ground = new GroundLife(scene, looks.T.grass);
+  sky = new SkyLife({ scene, world, game: () => game }); sky.setTier(looks.T); looks.onTier = (T) => sky.setTier(T); api.sky = () => sky.state();
   ground.lazy = STREAM;          // its masks are made in pieces after the title (loadRest)
   setTime(0);
   lamps = new LampField({ scene, world: () => world, land: () => land });
@@ -386,6 +395,7 @@ async function boot() {
   if (game && ctl) api.curio = attachCurio(game, ctl, { world, state }).testApi();     // star stones, animals that lead, high places (src/game/curio.js)
   if (game && ctl) api.mystery = attachMystery(game, ctl, { world, state, camera }).testApi();     // strange things, never explained (src/game/mystery.js)
   if (game && ctl) api.guide = attachGuide(game, ctl, { world, state, ground, phone: !!looks.T.phone }).testApi();     // the wind, birds, smoke, clues (src/game/guide.js)
+  if (game) { feel = attachFeel(game, ctl, { camera, state, looks, tune, ui, world, walkers: () => npcs.filter((n) => !n.away), timeName: () => TIMES[timeIdx].name, uiData: () => ui.data }); api.feel = feel.testApi(); }
   if (game && ctl) api.sabha = attachSabha(game, ctl, { world, scene, camera, state, manifest, base: BASE, loadCharacter, phone: !!looks.T.phone, teleportKm: (x, y) => api.teleportKm(x, y) }).testApi();     // playing together (src/net, server/sabha)
   if (game && ctl) { world.wild = attachWild(game, ctl, { world, state, camera }); api.wild = world.wild.testApi(); }     // herds, birds, jackals, elephants of the open land (src/game/wild.js)
   if (game && ctl) api.city = attachCity(game, ctl, { world, state, camera, manifest, base: BASE, loadCharacter, farBody, bodyHere: (id) => content.bodyHere(id, manifest, BASE), looks, heroId: heroC.id, npcs: () => npcs, wallAhead, treeAt, timeName: () => TIMES[timeIdx].name, warm: (o) => warm(o), ready: () => api.ready, playing: () => ui.mode === 'play' }).testApi();     // the living street (src/game/city_life.js)
@@ -428,6 +438,7 @@ async function boot() {
 function placePeople(npcRigs, others, startPos, startYaw) {
   let list = npcRigs.map((rig, i) => ({ rig, c: others[i] })).filter((x) => x.rig);
   for (const x of list) dress(x.rig, x.c);                  // plain clothes, a boy's size (townsfolk.js)
+  for (const x of list) if (x.rig.wants && cast.isBody(x.rig.bodyId)) dressOne(x, x.rig, cast.body(x.rig.bodyId), x.c.id, list);      // (their own bodies are still to come: several in one body)
   // the townsfolk stand in their own groups (the market, the smithy, the fire, a doorway)
   const byGroup = []; for (const x of list) { const k = x.c.town ? x.c.town.group : 0; (byGroup[k] = byGroup[k] || []).push(x); }
   const folk = list.length && list.every((x) => x.c.town);
@@ -561,7 +572,7 @@ async function precompile() {
 // A spot on open ground near p (not inside or on top of a house, nothing solid within `room` metres around it),
 // searched in a widening spiral.
 function clearAround(q, room) {
-  const km = world.toWorldKm(q); const e = world.tileAt(km.x, km.y); if (!e || !e.collider) return true;
+  const km = world.toWorldKm(q); const e = world.tileAt(km.x, km.y); if (!e && land) return landRoom(world, q, room); if (!e || !e.collider) return true;      // (the big land's walls and houses too)
   for (let k = 0; k < 8; k++) {
     const a = (k / 8) * Math.PI * 2;
     ray.set(new THREE.Vector3(q.x, q.y + 1.0, q.z), new THREE.Vector3(Math.cos(a), 0, Math.sin(a))); ray.far = room;
@@ -670,39 +681,32 @@ function solidsNear(p) {
   return out;
 }
 // highest surface under a point that is not more than STEP_UP above the feet
+const _carpet = new THREE.Vector3();
 function floorAt(p, feetY) {
   const objs = solidsNear(p); if (!objs.length) return land ? world.heightAt(p, false) : null;     // off the tiles: the land (src/land)
   ray.set(new THREE.Vector3(p.x, feetY + STEP_UP, p.z), new THREE.Vector3(0, -1, 0)); ray.far = 200;
   const h = ray.intersectObjects(objs, false);
-  if (h.length) return h[0].point.y;
+  if (h.length) { const y = h[0].point.y; return game && game.places && game.root ? y + game.places.lift(_carpet.copy(p).sub(game.root.position), y) : y; }          // (a hall's carpet over the floor)
   return world.heightAt(p, false);          // below the ground (should not happen): back onto the ground
 }
 // is there a wall between the feet and the next step?
+// (the walls of every map piece that comes near: near_walls.js; off the built tiles the wide land's own walls too)
+const _walls = [], _wo = new THREE.Vector3();
 function wallAhead(p, dir, dist) {
-  const km = world.toWorldKm(p); let e = world.tileAt(km.x, km.y);
-  if (!e) return land ? land.wallAhead(p, dir, dist) : null;          // off the built tiles: the wide land's own walls
-  // within 3 m of the tile's edge the step may end on the next tile: its walls count (the ray's end tells which)
-  if (e && (km.x - e.tile.x < 0.003 || km.y - e.tile.y < 0.003 || e.tile.x + 1 - km.x < 0.003 || e.tile.y + 1 - km.y < 0.003)) {
-    const k2 = world.toWorldKm(_edge.copy(p).addScaledVector(dir, dist + 0.3)); const e2 = world.tileAt(k2.x, k2.y);
-    if (e2 && e2 !== e && e2.collider) { const n = wallOf(e2, p, dir, dist); if (n) return n; }
+  collidersNear(world, p, dist + 0.3, _walls);
+  if (_walls.length) for (const h of [0.75, 1.4]) {
+    ray.set(_wo.set(p.x, p.y + h, p.z), dir); ray.far = dist + 0.3;
+    const hit = ray.intersectObjects(_walls, false)[0];
+    if (hit && hit.face) return hit.face.normal.clone().transformDirection(hit.object.matrixWorld);
   }
-  return e && e.collider ? wallOf(e, p, dir, dist) : null;
-}
-const _edge = new THREE.Vector3();
-function wallOf(e, p, dir, dist) {
-  for (const h of [0.75, 1.4]) {
-    ray.set(new THREE.Vector3(p.x, p.y + h, p.z), dir); ray.far = dist + 0.3;
-    const hit = ray.intersectObject(e.collider, false)[0];
-    if (hit && hit.face) return hit.face.normal.clone().transformDirection(e.collider.matrixWorld);
-  }
-  return null;
+  if (!land) return null; const km = world.toWorldKm(p); return world.tileAt(km.x, km.y) ? null : land.wallAhead(p, dir, dist);
 }
 
 // floating origin
 function recentre() {
   state.ground = world.heightAt(state.pos, false);
   const shift = world.recentre(state.pos);
-  if (shift) { state.pos.add(shift); camera.position.add(shift); camTarget.add(shift); for (const n of npcs) n.obj.position.add(shift); if (town) town.shift(shift); if (ground) ground.shift(shift); if (green) green.shift(shift); if (ctl) ctl.shift(shift); updateFarLand(); }
+  if (shift) { state.pos.add(shift); camera.position.add(shift); camTarget.add(shift); for (const n of npcs) n.obj.position.add(shift); if (town) town.shift(shift); if (ground) ground.shift(shift); if (green) green.shift(shift); if (ctl) ctl.shift(shift); if (solid) solid.shift(shift); updateFarLand(); }
 }
 
 // people and tree trunks are solid too (trunk about 0.45 m across at the 0.62 x size scale of the tiles)
@@ -736,6 +740,7 @@ function treeAt(p, pad = 0) {
 }
 
 function updateHero(dt) {
+  if (!state.fast) outOfFloor();
   if (ctl) { ctl.move(dt); recentre(); return; }    // the hero's own moves (src/game/player/moves.js)
   const locked = game && game.inputLocked();     // cutscenes, mission screens
   const f = locked ? 0 : (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0) - stick.y - tune.pad.y;
@@ -796,7 +801,7 @@ function updateHero(dt) {
 // pulls in in front of walls and roofs behind him and eases back out, and bobs and sways gently with his steps.
 function setView(v, arg = 0) { state.view = v; state.viewArg = arg; }
 const camTarget = new THREE.Vector3();
-const cam = { vel: new THREE.Vector3(), d: 4.2, fov: 55, baseFov: 55, bob: 0, inited: false };
+const cam = { vel: new THREE.Vector3(), d: 4.2, fov: 55, baseFov: 55, bob: 0, inited: false, swing: new WallSwing() };
 // critically damped spring, implicit (stable at 1 FPS too): moves x toward `to`, returns the new velocity
 function spring(x, v, to, omega, dt) {
   const f = 1 + 2 * dt * omega, oo = omega * omega, det = 1 / (f + dt * dt * oo);
@@ -805,7 +810,7 @@ function spring(x, v, to, omega, dt) {
     v[k] = (v[k] + dt * oo * (to[k] - x[k])) * det; x[k] = nx;
   }
 }
-const _cv = new THREE.Vector3(), _cr = new THREE.Vector3(), _cf = new THREE.Vector3(), _cp = new THREE.Vector3();
+const _cv = new THREE.Vector3(), _cr = new THREE.Vector3(), _cf = new THREE.Vector3(), _cl = new THREE.Vector3(), _ce = new THREE.Vector3(), _ro = new THREE.Vector3(), _cp = new THREE.Vector3();
 function updateCamera(dt) {
   setSight(camera, null);                 // the see-through of leaves and awnings only for the follow camera (render/sightcut.js)
   if (state.view === 'free') return;      // the camera is moved by someone else (mission cutscenes, tests)
@@ -860,23 +865,44 @@ function updateCamera(dt) {
   const pivot = camTarget.clone().addScaledVector(right, shoulder);
   // keep the camera out of walls: rays from the head to the shoulder and from there back; pull in at once, ease out
   let d = dist;
-  const objs = solidsNear(state.pos).concat(world.props ? world.props.blockers : [], world.dressBlockers());   // walls, roofs, close props (stall awnings, carts), huts
+  const objs = solidsNear(state.pos).concat(world.props ? world.props.blockers : [], world.dressBlockers(), game && game.places ? game.places.blockers : []);   // walls, roofs, close props (stall awnings, carts), huts
+  if (feel) for (const o of feel.camBlockers()) objs.push(o);          // the mission's own huts, tents and carts (feel.js)
+  // how far back the way `b` is open from the head
+  const room = (b) => {
+    let r = dist;
+    if (objs.length) for (const off of [0, -0.22, 0.22]) {
+      ray.set(_ro.copy(pivot).addScaledVector(right, off), b); ray.far = dist + 0.3;
+      const hit = ray.intersectObjects(objs, false)[0];
+      // (not nearer than 0.6 m to his head, unless the wall itself is nearer: then just before the wall, never in it)
+      if (hit) r = Math.min(r, Math.max(Math.min(0.6, hit.distance - 0.12), hit.distance - 0.3));
+    }
+    if (land) { const t = land.towns.rayDist(pivot, b, r + 0.3); if (t < Infinity) r = Math.min(r, Math.max(0.6, (t - 0.3) / Math.max(0.3, Math.hypot(b.x, b.z)))); }      // the land's walls and houses (src/land/towns.js)
+    return r;
+  };
   if (objs.length && !state.fast) {
     ray.set(camTarget, right); ray.far = shoulder + 0.25;
     const hs = ray.intersectObjects(objs, false)[0];
     if (hs) pivot.copy(camTarget).addScaledVector(right, Math.max(0, hs.distance - 0.25));
-    for (const off of [0, -0.22, 0.22]) {
-      const o = pivot.clone().addScaledVector(right, off);
-      ray.set(o, back); ray.far = dist + 0.3;
-      const hit = ray.intersectObjects(objs, false)[0];
-      // (not nearer than 0.6 m to his head, unless the wall itself is nearer: then just before the wall, never in it)
-      if (hit) d = Math.min(d, Math.max(Math.min(0.6, hit.distance - 0.12), hit.distance - 0.3));
-    }
   }
+  if (!state.fast) d = cam.swing.update(room, back, dist, dt);          // (pressed against a wall it comes round to the open side: camclear.js)
   if (!state.fast) { d = crownLimit(world, pivot, back, d); if (land) d = land.flora.crownLimit(pivot, back, d); }      // (and the land's trees: src/land/flora.js)          // out of the tree crowns (src/game/player/mountcollide.js)
-  if (land && !state.fast) { const t = land.towns.rayDist(pivot, back, d + 0.3); if (t < Infinity) d = Math.min(d, Math.max(0.6, (t - 0.3) / Math.max(0.3, Math.hypot(back.x, back.z)))); }      // the land's walls and houses (src/land/towns.js)
+  // on a horse or a chariot in a lane the camera hung over the eaves and saw thatch: near enough to see horse and man
+  if (objs.length && !state.fast && ctl && (ctl.mount.riding || ctl.mount.driving) && !(ctl.elephants && ctl.elephants.on)) {
+    const low = _cl.set(state.pos.x, state.pos.y + 1.15, state.pos.z), eye = _ce.copy(pivot).addScaledVector(back, d).sub(low), far = eye.length();
+    ray.set(low, eye.divideScalar(far)); ray.far = far; const hit = ray.intersectObjects(objs, false)[0]; if (hit) d = Math.min(d, Math.max(1.9, (d * hit.distance) / far - 0.3));
+  }
+  // sitting, kneeling, drinking low: a real distance (the camera sat in his shoulder, his head half the phone: int5
+  // phone_sit). Leaves, awnings and props do not pull it in then, only walls of the tiles and the land's towns do.
+  if ((state.camLift || 0) < -0.1 && d < 2.4 && !state.fast) {
+    let hard = Math.min(2.4, dist); const walls = solidsNear(state.pos);
+    for (const off of [0, -0.22, 0.22]) { ray.set(pivot.clone().addScaledVector(right, off), back); ray.far = hard + 0.3; const hit = walls.length ? ray.intersectObjects(walls, false)[0] : null; if (hit) hard = Math.min(hard, Math.max(0.9, hit.distance - 0.3)); }
+    if (land) { const t = land.towns.rayDist(pivot, back, hard + 0.3); if (t < Infinity) hard = Math.min(hard, Math.max(0.9, (t - 0.3) / Math.max(0.3, Math.hypot(back.x, back.z)))); }
+    d = Math.max(d, hard);
+  }
   cam.d = d < cam.d ? d : cam.d + (d - cam.d) * Math.min(1, dt * 2.5);
   camera.position.copy(pivot).addScaledVector(back, cam.d);
+  // pulled in close by a wall: up over his head, looking down past it (not on his neck; doc 20 #5)
+  if (cam.d < 1.6 && !state.fast) camera.position.y += (1.6 - cam.d) * 0.6;
   // steps: a small bob and sway, more when running (not while aiming the bow or in fast travel)
   const moving = THREE.MathUtils.clamp(state.speed / S.walk, 0, 3.2) * (state.fast ? 0 : 1) * tune.shake;
   cam.bob += dt * (state.speed > 0.1 ? 4.2 + state.speed * 1.4 : 0);
@@ -889,7 +915,9 @@ function updateCamera(dt) {
   camera.rotateZ(Math.sin(cam.bob) * 0.0035 * moving);
   setSight(camera, camTarget);            // the leaves and awnings between the camera and his head are left out
   // a wider view when running and in fast travel
-  setFov(cam.baseFov + (7 * run + (state.fast ? 9 : 0)) * tune.motion, dt * 3);
+  // (and wider again at a gallop or a chariot's run: the speed is felt; feel.js, Dec 22)
+  const gallop = state.fast ? 0 : THREE.MathUtils.clamp((state.speed - S.run * 1.1) / 7, 0, 1);
+  setFov(cam.baseFov + (7 * run + 6 * gallop + (state.fast ? 9 : 0)) * tune.motion, dt * 3);
 }
 // who is drawn though he stands between the camera and the hero: a foe, one who lies on the ground (render/crowd.js)
 function keepInLine(rig) { const a = ctl.actorsNear(state.pos, 9).find((x) => x.rig === rig); return !!a && (a.down || ctl.melee.isFoe(a)); }
@@ -1012,7 +1040,7 @@ function frame(now) {
   resized = false;
   const rawDt = (now - last) / 1000;
   const realDt = Math.min(0.25, rawDt); last = now;
-  const dt = realDt * (ctl ? ctl.timeScale : 1);       // slow time: the weapon wheel (0.2), dhyana (0.3)
+  const dt = realDt * (ctl ? ctl.timeScale : 1) * (feel ? feel.timeScale() : 1);       // slow time: the weapon wheel (0.2), dhyana (0.3), the last blow (feel.js)
   if (!api.live) return;
   perfOverlay.tick(now);
   // heat and the battery saver (thermal.js): a step, the battery overlay or the warm cap of 24 frames a second
@@ -1036,9 +1064,11 @@ function frame(now) {
     if (town) town.pose();
     for (const n of npcs) townWork(n, dt, !!(n.group && n.group.members[n.group.speaker] === n));     // their work (townsfolk.js)
     if (ctl) ctl.update(dt, realDt);
+    if (feel) feel.update(realDt);
     if (solid) solid.step(dt);          // last: bodies out of each other, out of walls (game/solid.js)
   }
-  if (!ui.update(dt) && !(game && game.cameraUpdate(dt))) updateCamera(dt);
+  if (!ui.update(dt) && !(game && game.cameraUpdate(dt))) { updateCamera(dt); if (feel) feel.camera(realDt); }
+  if (sky) sky.update(frozen ? 0 : dt, state.pos);
   // (from where his body is, in the saddle too; not while a scene shows his face: the big choice, a staged camera)
   nearHide.update(hero.obj, _nh.copy(hero.obj.position).setY(hero.obj.position.y + 1.55), camera, !!(ctl && ctl.view.first) || ui.mode !== 'play' || !!(game && (game.bigChoice || game.camOverride)));
   if (solidProbe && !frozen && !(game && game.autopilot && game.autopilot.on)) solidProbe.tick(dt);   // the tests' overlap detector (game/solid_probe.js)
@@ -1116,10 +1146,19 @@ addEventListener('resize', () => {
 });
 
 // put the hero exactly at a km point (a save put back): on the floor under z (m) or on the ground, facing deg (0 north)
+// the ground at p, or a floor built on it up to 2 m higher (game.js ground): set down on the earth under the king's hall,
+// he stood in its floor
+function raised(p) { return game && game.ground && game.root ? game.ground(p.clone().sub(game.root.position)) : null; }
+// the building he stands in came after him: once, when the walls of his piece of the map are there, up onto its floor
+let stoodIn = null;
+function outOfFloor() {
+  const e = world.tileAt(world.toWorldKm(state.pos).x, world.toWorldKm(state.pos).y), c = (e && e.collider) || null; if (c === stoodIn) return; stoodIn = c; if (!c) return;
+  const y = raised(state.pos); if (y !== null && y - state.pos.y > 0.3 && y - state.pos.y < 2.1) { state.pos.y = y; state.vy = 0; }
+}
 function placeKm(x, y, z, deg) {
   const p = world.toLocal(x, y);
   const f = z != null ? floorAt(p, z) : null;
-  p.y = f ?? world.heightAt(p, false) ?? 0;
+  p.y = f ?? raised(p) ?? world.heightAt(p, false) ?? 0;
   // a save put back: if someone or something stands there now, the free spot beside it (game/solid.js)
   if (solid && solid.on && !solid.clearAt(p, { self: state })) p.copy(solid.safeSpot(p, { self: state, maxR: 2 }));
   state.pos.copy(p); state.vy = 0; state.speed = 0;

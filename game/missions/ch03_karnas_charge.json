@@ -94,35 +94,35 @@
           "id": "duryodhana",
           "npc": "npc_duryodhana",
           "model": "prince_armoured",
-          "location": "loc_levy_camp"
+          "location": "loc_levy_camp_lord"
         },
         {
           "do": "spawn_npc",
           "id": "karna",
           "npc": "npc_karna",
           "model": "karna_armoured",
-          "location": "loc_levy_camp"
+          "location": "loc_levy_camp_left"
         },
         {
           "do": "spawn_npc",
           "id": "duhshasana",
           "npc": "npc_duhshasana",
           "model": "prince_armoured",
-          "location": "loc_levy_camp"
+          "location": "loc_levy_camp_right"
         },
         {
           "do": "spawn_npc",
           "id": "dyuman",
           "npc": "npc_o_dyuman",
           "model": "suta",
-          "location": "loc_levy_camp"
+          "location": "loc_levy_camp_far_left"
         },
         {
           "do": "spawn_npc",
           "id": "ashu",
           "npc": "npc_o_ashu",
           "model": "suta",
-          "location": "loc_levy_camp"
+          "location": "loc_levy_camp_far_right"
         },
         {
           "do": "play_cutscene",
@@ -510,6 +510,7 @@
     {
       "id": "c_eager",
       "kind": "cutscene",
+      "hero_at": "loc_levy_camp_hero",
       "lines": [
         {
           "speaker": "npc_duryodhana",
@@ -966,6 +967,7 @@
     {
       "kind": "design",
       "note": "Bhanu, Dyuman, Ashu, the supply chariot, the fallen driver and the blame choice are our own invention. Karna's words here are our invention; the game never mocks his birth."
-    }
+    },
+    { "kind": "design", "note": "The command tent and what blocks the street of Kampilya are our invention." }
   ]
 }

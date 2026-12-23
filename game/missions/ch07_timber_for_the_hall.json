@@ -134,6 +134,7 @@
         { "do": "spawn_npc", "id": "trapped_carpenter", "npc": "npc_s_takshan", "model": "artisan_hurt", "location": "loc_hall_scaffold" },
         { "do": "spawn_prop", "id": "obj_fallen_beam", "model": "sal_beam_fallen", "location": "loc_hall_scaffold" },
         { "do": "start_timer", "timer": "beam", "seconds": 45 },
+        { "do": "set_npc_task", "id": "vishvaka", "task": "follow_player" },
         { "do": "play_dialogue", "conversation": "c_beam" }
       ],
       "objectives": [
@@ -182,6 +183,7 @@
         { "do": "spawn_npc", "id": "beam_thieves_2", "npc": "npc_x_timber_hireling_old", "model": "porter_rough", "location": "loc_hall_scaffold_east" },
         { "do": "spawn_npc", "id": "beam_thieves_3", "npc": "npc_x_timber_hireling_young", "model": "porter_rough", "location": "loc_hall_scaffold_west" },
         { "do": "set_npc_task", "id": "beam_thieves", "task": "fight_player" },
+        { "do": "set_npc_task", "id": "vishvaka", "task": "follow_player" },
         { "do": "play_dialogue", "conversation": "c_beam_thieves" }
       ],
       "objectives": [

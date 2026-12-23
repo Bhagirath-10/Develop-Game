@@ -88,6 +88,18 @@
           "id": "obj_pyre_wood",
           "model": "firewood_bundle",
           "location": "loc_shmashana_woodpile"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "set_father",
+          "model": "bier_white_cloth",
+          "location": "loc_potters_bier"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "set_half_pyre",
+          "model": "pyre_half_built",
+          "location": "loc_potters_pyre"
         }
       ],
       "objectives": [

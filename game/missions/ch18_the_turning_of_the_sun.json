@@ -324,21 +324,6 @@
           "location": "loc_bed_of_arrows"
         },
         {
-          "do": "set_npc_task",
-          "id": "bhishma",
-          "task": "follow_player"
-        },
-        {
-          "do": "set_npc_task",
-          "id": "krishna",
-          "task": "follow_player"
-        },
-        {
-          "do": "set_npc_task",
-          "id": "yudhishthira2",
-          "task": "follow_player"
-        },
-        {
           "do": "play_dialogue",
           "conversation": "c_teach"
         }
@@ -364,7 +349,8 @@
             "turn_back": [
               "npc_a_townsman",
               "npc_a_pilgrim"
-            ]
+            ],
+            "start_at": "loc_bed_of_arrows"
           }
         },
         {

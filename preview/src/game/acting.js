@@ -15,12 +15,14 @@
 //      hammers, an archer holds his bow, a captive kneels bound, a wounded man clutches his side, the dead lie.
 // The acts themselves are acting_acts.js (clip + pose + ground + props), the props acting_props.js.  Phone first: a
 // person not posed this frame (src/render/crowd.js) is left alone; horses and chariots under people are capped.
+import { seatAt, seatOn } from './crown.js';
 import * as THREE from 'three';
 import { setClip, turnHead } from '../people.js';
 import { applyPose, track, skipped, MOVES } from './player/body.js';
 import { ACTS, DROP } from './acting_acts.js';
 import { roleOf, taskAct, lineAct, listenAct, ACT_IDS } from './acting_rules.js';
 import { makeProp } from './acting_props.js';
+import { poseHands } from './acting_hands.js';
 import { loadHorse, makeHorse, animateHorse, CHARIOT } from './player/mount.js';
 import { saddleOf, sitOn, sitHeight, wearRiding, swayRiding } from './player/riding.js';
 import { bolt, falling, rightOf } from './player/loose.js';
@@ -42,8 +44,8 @@ const UPRIGHT = [[0, 1, 0], [0, 0, 1]];
 // thing handed over at a reach; the acts of touch (an embrace, touching the feet, a hold) are marked n.contact so
 // the separation of bodies (ui10/solid) leaves them be.  near: closer than this they step apart
 export const SPACING = { talk: [1.2, 0.95], listen: [1.2, 0.95], give: [0.8, 0.62], receive: [0.8, 0.62], bless: [0.9, 0.7], namaste: [1.3, 1.0], bow_head: [1.2, 0.9],
-  point: [1.2, 0.95], stern: [1.2, 0.95], angry: [1.1, 0.9], embrace: [0.42, 0], touch_feet: [0.6, 0] };
-export const CONTACT = new Set(['embrace', 'touch_feet']);
+  point: [1.2, 0.95], stern: [1.2, 0.95], angry: [1.1, 0.9], embrace: [0.42, 0], touch_feet: [0.6, 0], held: [1.12, 0] };
+export const CONTACT = new Set(['embrace', 'touch_feet', 'held']);
 // what a man on a horse or in a chariot can do there (else he rides or drives)
 const MOUNT_ACTS = new Set(['fight', 'hold_bow', 'aim_bow', 'shoot_bow', 'talk', 'point', 'beckon', 'stop', 'angry', 'stern', 'urgent', 'proud', 'vow', 'drive', 'ride', 'hold_torch', 'conch', 'cheer', 'proclaim']);                          // those this near the speaker turn to him
 
@@ -312,7 +314,7 @@ export class Acting {
         if (id === 'basket' || id === 'pots') m.position.x = 0.1;
       } else {
         slot[k].updateWorldMatrix(true, false); const s = V(); slot[k].getWorldScale(s); m.scale.setScalar(1 / Math.max(1e-3, s.x));
-        if (k === 'head') m.position.set(0, 0.24 / Math.max(1e-3, s.x), 0);
+        if (k === 'head') seatOn(m, n.rig, Math.max(1e-3, s.x));
         else m.rotation.set(0, 0, -Math.PI / 2);            // up from the fist (weapons.js HAND)
       }
       a.props[k] = { id, mesh: m };
@@ -327,6 +329,12 @@ export class Acting {
     if (n.horse) wearRiding(n.rig, null);
     if (n.actFace) { n.faceTarget = null; n.actFace = false; }
     n.contact = null; a.id = null;
+  }
+
+  // a fist, or an open palm with what lies in it (acting_hands.js)
+  fingers(n, rig, a, def) {
+    poseHands(rig, def.hands); const m = def.lies && a.props[def.lies] && a.props[def.lies].mesh, b = rig.bones['DEF-f_middle.01.' + def.lies], h = rig.bones['DEF-hand.' + def.lies]; if (!m || !b || !h || !m.parent) return;
+    h.getWorldPosition(_a).lerp(b.getWorldPosition(new THREE.Vector3()), 0.72); _a.y += 0.034; m.parent.worldToLocal(_a); m.position.copy(_a);
   }
 
   // ---------------------------------------------------------------- how far from the one he acts with
@@ -440,6 +448,7 @@ export class Acting {
     const blade = def.blade && a.props.R ? a.props.R.mesh : null;
     if (n.horse) wearRiding(rig, n.saddle, p.legs);
     if (p) applyPose(rig, n.obj, p, { blade });
+    if (def.hands) this.fingers(n, rig, a, def);
     if (n.horse) swayRiding(rig, n.speed || 0, a.t);
     if (a.over) { const o = ACTS[a.over].pose; const q = o.keys ? track(o.keys, (a.t / o.period) % 1) : o; applyPose(rig, n.obj, { armR: q.armR, armL: q.armL }); }
     // things held upright: their up and forward in his frame
@@ -449,11 +458,12 @@ export class Acting {
       const o = (def.orient && def.orient[k]) || (!(def.props && def.props[k]) && own.orient && own.orient[k]);
       if (o) this.orient(a.props[k].mesh, n.obj, o, def.sway && def.orient && def.orient[k] ? Math.sin((a.t / def.pose.period) * Math.PI * 2) * def.sway : 0);
     }
-    if (a.props.head) { this.orient(a.props.head.mesh, n.obj, UPRIGHT, 0); onHead(a.props.head.mesh, n.obj, (n.height || 1.75) / 1.75); }
     // flames flicker
     for (const k of ['R', 'front']) { const f = a.props[k] && a.props[k].mesh.userData.flame; if (f) f.scale.set(1, 0.85 + 0.3 * Math.abs(Math.sin(a.t * 9 + n.id.length)), 1); }
     // the head: at the speaker, a little down when he grieves, prays or listens
     if (Math.abs(a.head) > 0.01 || Math.abs(a.pitch) > 0.01) turnHead(rig, a.head, a.pitch);
+    // what he carries on it stands on his hair, as his head is now
+    if (a.props.head) { this.orient(a.props.head.mesh, n.obj, UPRIGHT, 0); onHead(a.props.head.mesh, n.obj, rig, (n.height || 1.75) / 1.75); }
   }
   // a fighter: his guard, the blow when it lands (systems.js: hitT jumps back up when he hurts the hero)
   fightPose(n, dt) {
@@ -521,10 +531,10 @@ export class Acting {
 
 // a thing carried on the head sits on top of it, upright, whatever the head's bone does (the clip's nod and turn)
 const _h = new THREE.Vector3(), _u = new THREE.Vector3();
-export function onHead(mesh, obj, k = 1) {
+export function onHead(mesh, obj, rig, k = 1) {
   const bone = mesh.parent; if (!bone) return;
-  bone.getWorldPosition(_h); _u.set(0, 1, 0).applyQuaternion(obj.getWorldQuaternion(_oq));
-  _h.addScaledVector(_u, 0.2 * k); bone.worldToLocal(_h); mesh.position.copy(_h);
+  if (!rig || !seatAt(rig, _h)) { bone.getWorldPosition(_h); _u.set(0, 1, 0).applyQuaternion(obj.getWorldQuaternion(_oq)); _h.addScaledVector(_u, 0.17 * k); }
+  bone.updateWorldMatrix(true, false); bone.worldToLocal(_h); mesh.position.copy(_h);
 }
 
 // a cobra (a tube along a spiral; encounters.js has the same on a well's rim)

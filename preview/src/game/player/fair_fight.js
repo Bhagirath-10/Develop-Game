@@ -18,6 +18,7 @@ export const FAIR = {
   hp: 40, blow: 9, windS: 0.8, reach: 1.9, stand: 1.35, wait: 3.1,
   openS: 1.7, slipS: 0.55,   // how long he is open after a blow that was stopped, and after one that landed
   guard: 0.3, open: 2,      // what the hero's blow is worth against the guard, and against an open man
+  near: 8,                   // m: who is further off has no turn while another is near
   restS: 0.7, firstS: 1.5, talkS: 9,   // the first blow comes after a breath, and after their words (at the most this long)
 };
 const WEAPON = /^(spear|mace|sword|shield|club)/i;
@@ -75,7 +76,8 @@ export class FairFight {
     // his turn: come in and lift the arm; not his turn (or the hero lies): three steps away, walking round him
     // (they say what they want first; whoever strikes a man meanwhile has his answer at once)
     const talk = !!this.g.runner.dialogue.current && this.talked < FAIR.talkS && !this.men.some((m) => m.hp < FAIR.hp);
-    if (!lying && !talk && !this.turn && this.rest <= 0) { const up = this.men.filter((m) => !m.down && !m.gone); this.turn = up.sort((a, b) => (a.fairN || 0) - (b.fairN || 0) || flat(a.pos, hero) - flat(b.pos, hero))[0] || null; }
+    if (!lying && !talk && !this.turn && this.rest <= 0) { let up = this.men.filter((m) => !m.down && !m.gone); const near = up.filter((m) => flat(m.pos, hero) < FAIR.near); if (near.length) up = near;      // (one who is still on his way comes later: all stood and waited for him)
+      this.turn = up.sort((a, b) => (a.fairN || 0) - (b.fairN || 0) || flat(a.pos, hero) - flat(b.pos, hero))[0] || null; }
     if (this.turn === n && !lying) {
       if (d > FAIR.stand + 0.25) { sys.step(n, hero, dt, 2.6, FAIR.stand); return true; }
       f.phase = 'wind'; f.t = FAIR.windS; n.fairN = (n.fairN || 0) + 1;

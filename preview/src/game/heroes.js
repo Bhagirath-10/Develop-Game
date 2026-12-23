@@ -483,7 +483,9 @@ export class Heroes {
     this.tickPlay(real);
     this.t1 = (this.t1 || 0) + real; if (this.t1 < 0.5) return; this.t1 = 0;
     this.doubles(); this.tickFigures(); this.greet();
-    if (this.greeted !== undefined && (this.h.ctxNow === 'melee' || this.h.ctxNow === 'bow')) { this.greeted = undefined; this.wheel.cardOff(); }      // a fight begins: out of the way
+    // the card of a change of hero ("You are Bhanu ...") does not stay over a battle once he is down on the field
+    if (!this.flight && this.g.army && /^(clash|push|hold|fall_back|rout)$/.test(this.g.army.state) && this.wheel.cardEl.classList.contains('on')) { clearTimeout(this.wheel.cardT); this.wheel.cardOff(); }
+    if (this.greeted !== undefined && (this.h.ctxNow === 'melee' || this.h.ctxNow === 'bow' || (this.g.army && this.g.army.on && this.g.army.state !== 'none'))) { this.greeted = undefined; this.wheel.cardOff(); }      // a fight begins: out of the way
   }
   // the first hero says who he is when the player first has him in hand (the others with their first change)
   greet() {
@@ -492,7 +494,9 @@ export class Heroes {
     if (g.hub.missionLog.passed.size) { g.flags.set(k, true); return; }            // a game under way knows him
     if (g.hud.render.sub || (g.hud.cardLeft || 0) > 0 || g.hud.screen.classList.contains('on')) { this.metT = 0; return; }
     // not into a fight, a shot or a lesson: the card lay over the fight and over Roll and Block
-    if (this.h.ctxNow !== 'foot' || g.hud.hintBox.classList.contains('on')) { this.metT = 0; return; }
+    if (this.h.ctxNow !== 'foot' || g.hud.hintBox.classList.contains('on') || g.hud.teaserBox.classList.contains('on')) { this.metT = 0; return; }
+    // nor in a battle: the armies on the field, or a foe near (the card covered him in chapter 14's first clash)
+    if ((g.army && g.army.on && g.army.state !== 'none') || (g.sys && g.sys.foes && g.sys.foes().some((x) => !x.gone && x.pos && x.pos.distanceTo(g.heroF0()) < 40))) { this.metT = 0; return; }
     if ((this.metT += 1) < 3) return;
     this.wheel.card(this.card(this.active), this.lines(this.active).lines, 5); this.greeted = true;
   }
