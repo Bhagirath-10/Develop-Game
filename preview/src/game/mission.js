@@ -205,11 +205,12 @@ export class MissionCtx {
   }
   playerPosition() { return this.hub.world.playerPosition(); }
   // the nearest of those who are this speaker (one role may stand at two places): how far, where, who; or null
-  nearest(sp) {
-    let best = null; for (const id of [sp, ...this.cleanup.filter((e) => e.npcId === sp || e.localId === sp).map((e) => e.entityId)]) { const pos = this.positionOf(id), d = pos ? flatM(this.playerPosition(), pos) : null; if (d !== null && (!best || d < best.d)) best = { id, pos, d }; }
+  nearest(sp, up = false) {          // (up: only one who is still on his feet)
+    let best = null; for (const id of [sp, ...this.cleanup.filter((e) => e.npcId === sp || e.localId === sp).map((e) => e.entityId)]) { if (up && this.isOut(id)) continue; const pos = this.positionOf(id), d = pos ? flatM(this.playerPosition(), pos) : null; if (d !== null && (!best || d < best.d)) best = { id, pos, d }; }
     return best;
   }
   playerDistanceTo(id) { const p = this.positionOf(id); return p ? flatM(this.playerPosition(), p) : null; }
+  isOut(id) { const ent = this.entityIdOf(id), N = this.hub.npcs; return !!ent && (this.destroyed.has(ent) || N.isDead(ent) || !!(N.isDown && N.isDown(ent))); }
   isGoneOrDead(id) {
     const ent = this.entityIdOf(id); if (!ent) return false;
     if (this.destroyed.has(ent) || this.hub.npcs.isDead(ent)) return true;
@@ -987,7 +988,8 @@ export class DialoguePlayer {
     if (!this.kept.length) return; const on = [this.cur, ...this.queue].filter(Boolean);
     if (on.length) { if (on.some((e) => (ctx.stage.objectives || []).some((o) => isTalkOf(o, e.conv.id)))) this.kept = []; return; }          // (the scene he came for has begun: nothing more is said over it)
     for (const k of this.kept) {
-      const sp = k.conv.lines.slice(k.from).map((l) => l.speaker).find((x) => !nobody(x) && x !== ctx.heroId && ctx.nearest(x)), n = sp && ctx.nearest(sp); if (!n) { this.kept = this.kept.filter((x) => x !== k); return; }
+      const sp = k.conv.lines.slice(k.from).map((l) => l.speaker).find((x) => !nobody(x) && x !== ctx.heroId && ctx.nearest(x)), n = sp && ctx.nearest(sp, true); if (!n) {          // (he is gone, felled or fled: nobody waits for his words)
+        this.kept = this.kept.filter((x) => x !== k); return; }
       const max = k.conv.max_distance_m ?? 25, g = k.goal, at = g.location ? ctx.playerDistanceTo(g.location) : null, reach = ctx.doneObjectives.has(g.id) || (at !== null && at <= (g.radius_m || 8)) ? Math.max(max, CALL_M) : max; if (n.d > reach) continue;          // (he is there: one who stands at the edge of the place calls out to him)
       this.kept = this.kept.filter((x) => x !== k); this.queue.push({ conv: k.conv, ctx, from: k.from, reach, held: 0, handle: { done: false, blocking: false } }); this.startNext(); return;
     }
@@ -998,6 +1000,7 @@ export class DialoguePlayer {
   tick(dt) {
     if (!this.cur) { if (this.queue.length) this.startNext(); return; }
     if (this.waitingChoice) return;
+    if (this.cur.held != null) { const c = this.cur, l = c.conv.lines[Math.min(this.line, c.conv.lines.length - 1)], sp = l && l.speaker; if (sp && c.ctx.nearest(sp) && !c.ctx.nearest(sp, true)) { this.finish(); return; } }          // (felled while he spoke)
     const far = this.speakerTooFar();
     if (far && this.cur.rest) { this.away = (this.away || 0) + dt; if (this.line >= this.cur.rest || this.queue.length || this.away > 3) { this.away = 0; this.restForGoal(); return; } } else this.away = 0;
     if (far !== this.paused) { this.paused = far; this.hub.hud.dialoguePaused(far, this.cur && this.cur.conv.id); if (!far) this.showLine(true); }

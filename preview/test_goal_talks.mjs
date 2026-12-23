@@ -22,7 +22,7 @@ function world(def) {
     clock: { hour: 9, day: 1, setHour: none }, inventory: { count: () => 9, give: none, take: none, nishka: () => 99, addNishka: none },
     world: { heroId: def.player?.start_as || 'p_sainik', playerPosition: () => W.hero, resolveLocation: (l) => place(l), position: (l) => (find(l) || {}).pos || place(l), spawnProp: (model, at, r) => make(W.props, r, at), despawn: (e) => W.props.delete(e) },
     npcs: { spawn: (r) => { for (const [k, n] of W.npcs) if (r.localId && n.localId === r.localId) { W.npcs.delete(k); const C = W.runner.ctx.cleanup, i = C.findIndex((e) => e.entityId === k); if (i >= 0) C.splice(i, 1); } return make(W.npcs, r, r.position); },
-      setTask: (e, task, a) => { const n = W.npcs.get(e); if (n) { n.task = task; } }, position: (e) => { const n = W.npcs.get(e); return n ? n.pos : null; }, isDead: () => false, wasHurtByPlayer: () => false, exists: (e) => W.npcs.has(e), despawn: (e) => W.npcs.delete(e) } };
+      setTask: (e, task, a) => { const n = W.npcs.get(e); if (n) { n.task = task; } }, position: (e) => { const n = W.npcs.get(e); return n ? n.pos : null; }, isDead: (e) => !!(W.npcs.get(e) || {}).dead, isDown: (e) => !!(W.npcs.get(e) || {}).down, wasHurtByPlayer: () => false, exists: (e) => W.npcs.has(e), despawn: (e) => W.npcs.delete(e) } };
   W.runner = new MissionRunner(hub, { [def.id]: def });
   W.bus.on('DialogueLine', (e) => W.said.push(`${W.runner.ctx ? W.runner.ctx.stageId : '-'}:${e.conversation}:${e.index}`)); W.bus.on('DialogueStarted', () => W.starts = (W.starts || 0) + 1);
   const fail = W.runner.failMission.bind(W.runner); W.runner.failMission = () => {}; W.fail = () => fail('t', 't', false);          // (who has to be led stands still here: no goal fails by that)
@@ -64,13 +64,14 @@ function play(S, st, v, stop = null) {
   for (const g of goals) { const o = R.tracker.active.find((x) => x.def.id === g.id); if (o && o.state !== 'done' && !isTalk(g, (g.params || {}).conversation ?? g.target)) { W.tick(2.5); if (R.ctx.stageId !== st.id) break; o.state = 'done'; R.ctx.doneObjectives.add(g.id); } } W.tick(45);
 }
 let failed = 0; const say = (what, ok, extra) => { if (!ok) failed++; console.log(`${ok ? 'PASS' : 'FAIL'} ${what} ${JSON.stringify(extra)}`); }, few = (l) => ({ n: l.length, first: l.slice(0, Number(process.env.SHOW) || 5) });
-const ONLY = (process.env.ONLY || '').split(',').filter(Boolean), D = path.join(HERE, '../game/missions'), log = {}, kept = [], lost = [], twice = [], retried = [], after = [], over = [], long = []; let talks = 0;
+const ONLY = (process.env.ONLY || '').split(',').filter(Boolean), D = path.join(HERE, '../game/missions'), log = {}, kept = [], lost = [], twice = [], retried = [], after = [], over = [], long = [], choose = []; let talks = 0;
 for (const f of fs.readdirSync(D).sort()) if (f.endsWith('.json')) {
   const m = JSON.parse(fs.readFileSync(path.join(D, f), 'utf8')), C = new Map((m.dialogue || []).map((c) => [c.id, c]));
   for (const st of m.stages) {
     if (ONLY.length && !ONLY.includes(`${m.id}/${st.id}`)) continue; const own = (st.on_enter || []).filter((a) => a.do === 'play_dialogue').map((a) => C.get(a.conversation)).filter(Boolean); if (!own.length) continue; talks += own.length; const at = `${m.id}/${st.id}`;
     for (const v of [3, 12]) {
       const S = enter(m, st); if (!S) break; const { W, R } = S, D = R.dialogue, mine = [...(D.kept || []).map((k) => [k.conv.id, k.from]), ...[D.cur, ...D.queue].filter((e) => e && e.rest).map((e) => [e.conv.id, e.rest])]; if (v === 3) for (const [c, i] of mine) kept.push(`${at}/${c}${i ? ':' + i : ''}`);
+      for (const [c] of mine) if ((C.get(c).choices || []).length) choose.push(`${at}/${c}`);
       play(S, st, v); log[`${at} ${v}`] = [...W.said]; const seen = new Set(); for (const x of W.said) { if (seen.has(x)) twice.push(`${v} m/s ${x}`); seen.add(x); }
       for (const [c, from] of mine) { const said = W.said.filter((x) => x.split(':')[1] === c).length; if (said < C.get(c).lines.length) lost.push(`${v} m/s ${at}/${c}: ${said} of ${C.get(c).lines.length}`); }
       if (!mine.length || v > 3) continue;
@@ -89,10 +90,21 @@ for (const f of fs.readdirSync(D).sort()) if (f.endsWith('.json')) {
   const p1 = run(false), p2 = run(true), order = (l, w) => JSON.stringify(l.slice(1)) === JSON.stringify(w);
   say('the stage goes on when it was said', p1[0] === 1 && order(p1, ['stage a', 'a:c:0', 'a:c:1', 'stage b']), p1); say('the scene of the place comes after it', order(p2, ['stage a', 'a:c:0', 'a:c:1', 'a:s:0', 'stage b']), p2);
 }
+// a foe who waits at the goal: he speaks while he is fought (nothing is held up by it), and is silent once he is felled, dead or gone
+{
+  const line = (en) => ({ speaker: 'npc_x_hothead', text: { en, hi: en } }), at = 'loc_hastinapura_west_gate', def = { id: 'made', chapter: 1, trigger: {}, start_stage: 'a', dialogue: [{ id: 'c', kind: 'scripted', max_distance_m: 30, lines: [line('Who sent you, soldier?'), line('Come nearer and find out.')] }],
+    stages: [{ id: 'a', on_enter: [{ do: 'spawn_npc', id: 'foe', npc: 'npc_x_hothead', location: at }, { do: 'set_npc_task', id: 'foe', task: 'fight_player' }, { do: 'play_dialogue', conversation: 'c' }], objectives: [{ id: 'g', type: 'defeat', target: 'npc_x_hothead', count: 1, hud: 'x' }], next: 'b' }, { id: 'b', objectives: [{ id: 'zz', type: 'wait', hud: 'x', params: { until_timer: 'never' } }] }] };
+  const run = (what, when) => {
+    const W = world(def); W.hero = { x: place(at).x + 1, y: place(at).y }; W.bus.on('StageStarted', (e) => W.said.push('stage ' + e.stageId)); W.runner.start('made'); W.tick(8); const kept = W.runner.dialogue.kept.length, foe = [...W.npcs.values()][0];
+    const fell = () => { if (what === 'gone') W.npcs.delete(foe.id); else foe[what] = true; W.bus.emit('NpcDown', { entityId: foe.id, npcId: foe.npcId, tag: foe.localId, fled: false, killed: what === 'dead' }); };
+    if (when === 'before') { fell(); W.tick(0.5); } W.hero = { x: place(at).x + 0.015, y: place(at).y }; W.tick(1); if (when === 'while') fell(); let s = 0; while (W.runner.ctx.stageId === 'a' && s < 30) { W.tick(0.5); s += 0.5; } W.tick(20); return { kept, s, said: W.said.filter((x) => x.startsWith('a:')).length, left: W.runner.dialogue.kept.length };
+  };
+  for (const what of ['down', 'dead', 'gone']) for (const when of ['before', 'while']) { if (what === 'gone' && when === 'while') continue; const r = run(what, when); say(`a foe who is ${what} ${when} his words says no more and nobody waits for him`, r.kept === 1 && r.said === (when === 'before' ? 0 : 1) && r.s <= 1.5 && !r.left, r); }
+}
 if (process.env.LOG) fs.writeFileSync(process.env.LOG, JSON.stringify({ log, kept }, null, 1));
 say('talks kept for the goal', kept.length > 25, { talks, kept: kept.length, missions: new Set(kept.map((k) => k.split('/')[0])).size }); console.log('   ' + kept.join(' '));
 say('every line of them is said, on foot and at a gallop', !lost.length, few(lost));
-say('no line of any talk is said twice', !twice.length, few(twice));
+say('none of them asks him to choose, which would stop him in a chase or a fight', !choose.length, few(choose)); say('no line of any talk is said twice', !twice.length, few(twice));
 say('after Retry they come again, once', !retried.length, few(retried));
 say('after Skip they are gone', !after.length, few(after));
 console.log(failed ? `${failed} FAILED` : 'PASSED'); process.exit(failed ? 1 : 0);
