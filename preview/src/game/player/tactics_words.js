@@ -32,4 +32,8 @@ const TW = {
   },
 };
 for (const l of Object.keys(TW)) Object.assign(W[l] || (W[l] = {}), TW[l]);
+// what he must be doing for a hint to be of use (hero.js context()): "Block" was said to a driver who has no such button.
+// Block and Roll are buttons of the fight alone, Strike also of a man on foot or in the saddle; a hint not said here comes later.
+const FIGHT = ['melee'], HINT_IN = { t_hint_light: FIGHT, t_hint_heavy: FIGHT, t_hint_charge: FIGHT, t_hint_arrow: ['melee', 'bow', 'foot'], t_hint_open: ['melee', 'foot', 'horse'] };
+export const hintFits = (key, ctx) => !HINT_IN[key] || HINT_IN[key].includes(ctx);
 export { TW };

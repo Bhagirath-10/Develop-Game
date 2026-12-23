@@ -120,10 +120,10 @@
           "type": "survive",
           "hud": {
             "key": "m.ch12_the_cattle_raid.o.weather_slings",
-            "en": "The cowherds fight back with slings. Hold on.",
-            "hi": "ग्वाले गोफन से लड़ते हैं। टिके रहो।"
+            "en": "The cowherds throw stones with slings. Keep moving.",
+            "hi": "ग्वाले गोफन से पत्थर मारते हैं। चलते रहो।"
           },
-          "params": { "seconds": 40 }
+          "params": { "passenger": "karna", "seconds": 40 }
         }
       ],
       "next": "the_prince"

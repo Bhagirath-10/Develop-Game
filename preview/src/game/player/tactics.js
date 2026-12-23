@@ -25,7 +25,7 @@ import { makeWeaponMesh, WEAPONS } from './weapons.js';
 import { arrowMesh } from '../archery.js';
 import { loadHorse, makeHorse, animateHorse } from './mount.js';
 import { saddleOf, sitOn, sitHeight, wearRiding, swayRiding } from './riding.js';
-import './tactics_words.js';
+import { hintFits } from './tactics_words.js';
 import { wallBetween, lineBlocked } from './sight.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -150,6 +150,7 @@ export class Tactics {
   // a first-time hint (once a save), one at a time: one that would cover another waits for a later fight
   hint(key, secs = 4.5) {
     const g = this.g; if (!g || !g.hud || (g.inputLocked && g.inputLocked()) || now() < (this.hintUntil || 0)) return;
+    if (!hintFits(key, this.h.ctxNow)) return;          // no button for it now: not said, and not used up
     if (g.hud.hintOnce && !g.hud.hintOnce('hint.' + key)) return;
     g.hud.showHint(this.h.w(key), secs); this.hintUntil = now() + secs + 0.5; this.log.push('hint ' + key);
   }
