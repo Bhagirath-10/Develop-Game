@@ -483,6 +483,8 @@ export class Heroes {
     this.tickPlay(real);
     this.t1 = (this.t1 || 0) + real; if (this.t1 < 0.5) return; this.t1 = 0;
     this.doubles(); this.tickFigures(); this.greet();
+    // the card of a change of hero ("You are Bhanu ...") does not stay over a battle once he is down on the field
+    if (!this.flight && this.g.army && /^(clash|push|hold|fall_back|rout)$/.test(this.g.army.state) && this.wheel.cardEl.classList.contains('on')) { clearTimeout(this.wheel.cardT); this.wheel.cardOff(); }
     if (this.greeted !== undefined && (this.h.ctxNow === 'melee' || this.h.ctxNow === 'bow' || (this.g.army && this.g.army.on && this.g.army.state !== 'none'))) { this.greeted = undefined; this.wheel.cardOff(); }      // a fight begins: out of the way
   }
   // the first hero says who he is when the player first has him in hand (the others with their first change)

@@ -256,7 +256,7 @@ try {
       check('phone: in the first clash men of the ranks are in the picture (not an empty meadow), none within 12 m of the hero, nothing between the camera and him', sn && sn.men >= 15 && sn.nearest >= 10.5 && !sn.close.length && !sn.between.length, sn);
       const lb = await o.labels();
       check('phone: no two names on each other, none for the rank and file', !lb.lap.length && !lb.file.length, lb);
-      const card = await E(() => { const w = document.querySelector('.hs-card.on'); const t = w ? w.textContent : ''; return /You are the/.test(t) ? t.slice(0, 80) : ''; });
+      const card = await E(() => { const w = document.querySelector('.hs-card.on'); const t = w ? w.textContent : ''; return /You are/.test(t) ? t.slice(0, 80) : ''; });
       check('phone: the card about the hero does not come into the battle', !card, card);
       a = await A();
       const withArmy = await draws(8); await armyVisible(false); const without = await draws(8); await armyVisible(true);
@@ -336,9 +336,11 @@ try {
           if (f.look) await E((l) => window.__preview.game.face(l), f.look);
           await o.drawn(2);
           const sn = await o.seen(); const a = await o.A();
-          const row = { m: mi.id, s: f.stage, state: a.state, men: sn ? sn.men : null, nearest: sn ? sn.nearest : null, near: a.men ? a.men.now : null, close: sn ? sn.close.length : null, between: sn ? sn.between.length : null };
+          const card = await E(() => { const w = document.querySelector('.hs-card.on'); return w && /You are/.test(w.textContent) ? w.textContent.slice(0, 40) : ''; });
+          const lb = await o.labels();
+          const row = { m: mi.id, s: f.stage, state: a.state, card, lap: lb.lap.length, file: lb.file.length, men: sn ? sn.men : null, nearest: sn ? sn.nearest : null, near: a.men ? a.men.now : null, close: sn ? sn.close.length : null, between: sn ? sn.between.length : null };
           rows.push(row);
-          if (sn) check(`sheet: ${mi.id} ${f.stage}: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him`, a.state === 'none' || (sn.men >= 12 && !sn.close.length && !sn.between.length), row);
+          if (sn) check(`sheet: ${mi.id} ${f.stage}: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him; no hero card, no names on each other or over the rank and file`, (a.state === 'none' || (sn.men >= 12 && !sn.close.length && !sn.between.length)) && !card && !lb.lap.length && !lb.file.length, row);
           if (first || process.env.MC_ALL_PICS) await page.screenshot({ path: path.join(OUT, `sheet_${mi.id}_${f.stage}.jpg`), type: 'jpeg', quality: 70 });
           first = false;
         }
