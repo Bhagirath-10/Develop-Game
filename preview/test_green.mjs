@@ -72,7 +72,7 @@ const inspect = (r) => {
 
 // [name, x, y (km), looks to (degrees), hour, what must be there (draw + kind), any of]
 const AT = [
-  ['grassland', 8.152, -7.663, 40, 9], ['kurukshetra', 3.12, 12.42, 60, 16], ['jangala', 6.55, 11.42, 200, 8], ['farmland', 14.5, 3.658, 90, 9], ['terai', 26.461, 16.468, 20, 8], ['sal_forest', 10.72, 13.08, 90, 8],
+  ['grassland', 8.152, -7.663, 40, 9], ['kurukshetra', 3.12, 12.42, 60, 16], ['jangala', 6.45, 11.4, 200, 8], ['farmland', 14.5, 3.658, 90, 9], ['terai', 26.461, 16.468, 20, 8], ['sal_forest', 10.72, 13.08, 90, 8],
   ['foothills', 11.928, 18.599, 0, 8], ['desert', -17.401, 11.942, 80, 8], ['aravalli', 4.35, 3.75, 200, 17], ['ravines', 11.6, 0.5, 60, 9], ['yamuna_bank', 6.152, 8.547, 60, 12], ['ganga_bank', 10.43, 10.55, 200, 7], ['town_moat', 13.412, 8.92, 90, 10], ['village_edge', 7.3, 12.66, 0, 10], ['tile_edge', 8.45, 11.012, 180, 9],
   ['forest_road', 10.582, 8.978, -13, 10], ['forest_track', 11.543, 12.018, -28, 10], ['deep_forest', 10.74, 12.75, 120, 11], ['grass_track', 17.19, 12.153, -20, 10],
 ];
@@ -122,7 +122,8 @@ const RUN = {
     // no shader of ours: as many as without us (the town's grass has the same one)
     const progs = () => window.__preview.green.green.renderer.info.programs.map((p) => p.cacheKey.length + p.name + (p.cacheKey.match(/groundlife-\w+/) || [''])[0]), ours = (await P.E(progs)).filter((x) => /groundlife-grass/.test(x)).length; check('one shader for all, the one of the grass in the towns', ours <= 1, ours);
     check('fewer on the balanced setting, fewer still on the weakest', got.step1[1] < got.phone[1] * 0.7 && got.step2[1] < got.step1[1] * 0.5, got); await P.ctx.close();
-    const N = await open('green=0'); check('?green=0: none, the game runs', await N.E(() => !window.__preview.green && window.__preview.frames > 0)); await N.ctx.close();
+    const N = await open('green=0'); await N.frames(3); const n0 = await N.E(() => ({ plants: !!window.__preview.green, frames: window.__preview.frames }));      // ("ready" comes before the first frame is counted)
+    check('?green=0: none, the game runs', !n0.plants && n0.frames >= 3, n0); await N.ctx.close();
   },
   // the same picture with ours and without: draws, triangles, our time
   async cost() {

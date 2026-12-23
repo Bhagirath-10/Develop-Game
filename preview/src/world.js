@@ -6,7 +6,7 @@
 //   here       three.js x = east, y = up, z = -north (the same as glTF), relative to the floating origin O (whole km)
 import * as THREE from 'three';
 import { gltfLoader } from './gltf.js';
-import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
 import { staticMaterial, groundMaterial } from './materials.js';
 import { NearProps, NearAnimals } from './life.js';
@@ -15,6 +15,9 @@ import { addGroundDetail, setGroundOrigin } from './render/terrain.js';
 import { RQ } from './render/quality.js';
 import { buildBvh, positions } from './render/bvh.js';
 import { sightCut } from './render/sightcut.js';
+import { roadEdge } from './render/roadedge.js';
+import { softShore } from './render/waterside.js';
+import { townTree, treeBatch, withRoots } from './render/crowns.js';
 import { content } from './ui/content.js';
 import { MeshoptSimplifier } from 'meshoptimizer/simplifier';
 import { timed, span } from './render/perf.js';
@@ -31,145 +34,36 @@ const loadGLB = (url) => new Promise((ok, fail) => gltf.load(url, ok, undefined,
 
 // ---------------------------------------------------------------- trees
 // The 7 tree models of pipeline/real.py tree_lib() (+ bush), as height and crown radius in metres at scale 1
-// (measured from pipeline/tree/*.json.gz).  The preview draws each as a trunk and a few leaf clumps.
+// (measured from pipeline/tree/*.json.gz).  Past the nearest trees each is a trunk and a crown of leaf sprays (render/crowns.js).
 const TREE_MODELS = [
   { h: 13.8, r: 7.7, kind: 'neem' }, { h: 12.5, r: 7.2, kind: 'fig' }, { h: 10.4, r: 5.0, kind: 'neem' }, { h: 9.9, r: 4.8, kind: 'fig' },
   { h: 12.5, r: 6.3, kind: 'neem' }, { h: 10.8, r: 5.3, kind: 'neem' }, { h: 7.3, r: 3.7, kind: 'neem' }, { h: 3.2, r: 2.4, kind: 'bush' },
 ];
 
-function rand(seed) {             // small fixed random numbers so every tree model looks the same each time
-  let s = seed >>> 0;
-  return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
-}
-
-// low: the phone's far trees, about a ninth of the triangles (3 coarser clumps, a 5-sided trunk without caps), a bit
-// bigger clumps so the crown keeps its size
-function treeGeometries(model, seed, low = false) {
-  const R = rand(seed);
-  const { h, r } = model;
-  const trunkH = h * 0.55;
-  const trunk = new THREE.CylinderGeometry(r * 0.045, r * 0.075, trunkH, low ? 5 : 7, 1, low);
-  trunk.translate(0, trunkH / 2, 0);
-  const clumps = [];
-  const n = low ? (model.kind === 'bush' ? 2 : 3) : model.kind === 'bush' ? 4 : 7;
-  for (let i = 0; i < n; i++) {
-    const a = R() * Math.PI * 2, d = R() * r * (low ? 0.4 : 0.55);
-    const cr = r * (0.42 + R() * 0.25) * (low ? 1.25 : 1);
-    const sy = 0.62 + R() * 0.2;
-    const y = model.kind === 'bush' ? h * 0.45 : h - cr * 0.8 - R() * h * 0.18;
-    const c = new THREE.Vector3(Math.cos(a) * d, y, Math.sin(a) * d);
-    // a lumpy ball: the corners jittered (shared corners move together, so there are no cracks); normals point out
-    // from the middle of the clump, so it is lit softly like a mass of leaves, not like cut stone
-    const g = mergeVertices(new THREE.IcosahedronGeometry(cr, low ? 0 : 1).deleteAttribute('normal').deleteAttribute('uv'));
-    const p = g.attributes.position, nrm = new Float32Array(p.count * 3), v = new THREE.Vector3();
-    for (let k = 0; k < p.count; k++) {
-      v.fromBufferAttribute(p, k); const n = v.clone().normalize();
-      v.multiplyScalar(1 + (R() - 0.5) * 0.5); v.y *= sy;
-      p.setXYZ(k, v.x + c.x, v.y + c.y, v.z + c.z);
-      nrm[k * 3] = n.x; nrm[k * 3 + 1] = n.y * 0.8 + 0.2; nrm[k * 3 + 2] = n.z;
-    }
-    g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
-    clumps.push(g.toNonIndexed());
-  }
-  const leaves = mergeGeometries(clumps);
-  if (!low) return { trunk, leaves };
-  // the phone: trunk and crown in one mesh (one draw a model, not two), the trunk's corners marked by `bark`
-  const tr = trunk.toNonIndexed(); tr.deleteAttribute('uv');
-  tr.setAttribute('bark', new THREE.BufferAttribute(new Float32Array(tr.attributes.position.count).fill(1), 1));
-  leaves.setAttribute('bark', new THREE.BufferAttribute(new Float32Array(leaves.attributes.position.count), 1));
-  return { trunk: null, leaves: mergeGeometries([leaves, tr]) };
-}
-
-const TREE_GEOS = TREE_MODELS.map((m, i) => treeGeometries(m, 77 + i * 31));
-let TREE_GEOS_LOW = null;
-const treeGeos = () => (RQ.light ? (TREE_GEOS_LOW || (TREE_GEOS_LOW = TREE_MODELS.map((m, i) => treeGeometries(m, 77 + i * 31, true)))) : TREE_GEOS);
 const TRUNK_MAT = new THREE.MeshStandardMaterial({ color: 0x6a5240, roughness: 0.95 });          // (bark brown in the shade too, not black)
-const LEAF_MAT = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 });
-// the far leaf clumps get a pattern of lighter leaf sprays and dark gaps (a small picture laid on at a slant),
-// and are darker underneath, so from afar they read as foliage
-function leafPattern() {
-  const S = 128, cv = document.createElement('canvas'); cv.width = cv.height = S;
-  const g = cv.getContext('2d'); g.fillStyle = '#262626'; g.fillRect(0, 0, S, S);
-  let s = 3; const R = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
-  for (let i = 0; i < 110; i++) {
-    const v = Math.round(70 + R() * 185), x = R() * S, y = R() * S, r = 6 + R() * 12;
-    g.fillStyle = `rgb(${v},${v},${v})`;
-    for (const [dx, dy] of [[0, 0], [S, 0], [-S, 0], [0, S], [0, -S]]) { g.beginPath(); g.ellipse(x + dx, y + dy, r, r * 0.6, R() * 3, 0, Math.PI * 2); g.fill(); }
-  }
-  const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.NoColorSpace;
-  return t;
-}
-const LEAF_TEX = typeof document !== 'undefined' ? leafPattern() : null;
-LEAF_MAT.onBeforeCompile = (sh) => {
-  sh.uniforms.leafTex = { value: LEAF_TEX };
-  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLeafP;\nvarying vec3 vLeafN;')
-    .replace('#include <begin_vertex>', '#include <begin_vertex>\nvLeafP = position; vLeafN = normal;');
-  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D leafTex;\nvarying vec3 vLeafP;\nvarying vec3 vLeafN;')
-    .replace('#include <color_fragment>', `#include <color_fragment>
-      vec3 ln = normalize(vLeafN);
-      float lt = texture2D(leafTex, vec2(vLeafP.x + vLeafP.z * 0.6, vLeafP.y - vLeafP.z * 0.5) * 0.2).r;
-      // sprays lit, the gaps between them dark, the underside in the crown's own shade, the top a little yellower
-      // (the shade under a crown lit from the sky round it and the ground below: green, not black)
-      diffuseColor.rgb *= (0.55 + 0.85 * lt) * (0.74 + 0.26 * smoothstep(-0.6, 0.7, ln.y));
-      diffuseColor.rgb *= mix(vec3(1.0), vec3(1.08, 1.04, 0.86), smoothstep(0.3, 0.9, ln.y) * lt);`)
-    // a ragged edge: toward the outline of each clump (the surface seen edge-on) the darker gaps of the pattern are cut
-    // away, so the crown is not a smooth ball against the sky
-    .replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>
-      // (the pattern read again larger, sprays and gaps of one to three metres, so the cut still shows from a hundred
-      // metres, where the fine pattern is averaged away)
-      { float rim = 1.0 - abs(dot(normal, normalize(vViewPosition)));
-        float lc = texture2D(leafTex, vec2(vLeafP.x + vLeafP.z * 0.6, vLeafP.y - vLeafP.z * 0.5) * 0.06 + 0.37).r;
-        if (LEAF_CUT mix(lt, lc, 0.65) < rim * 1.35 - 0.32) discard; }`);
-  sh.fragmentShader = sh.fragmentShader.replace('LEAF_CUT', '');
-};
-LEAF_MAT.customProgramCacheKey = () => 'far-leaves';
-// the phone's one-draw trees: the leaf material, and the trunk's colour where `bark` is 1
-const TREE_MAT_PHONE = LEAF_MAT.clone();
-TREE_MAT_PHONE.onBeforeCompile = (sh) => {
-  LEAF_MAT.onBeforeCompile(sh);
-  sh.fragmentShader = sh.fragmentShader.replace('if ( mix(', 'if (vBark < 0.5 && mix(');
-  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float bark;\nvarying float vBark;')
-    .replace('#include <begin_vertex>', '#include <begin_vertex>\nvBark = bark;');
-  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vBark;')
-    .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.13, 0.085, 0.055), vBark);');
-};
-TREE_MAT_PHONE.customProgramCacheKey = () => 'far-trees-phone';
 // dusty dry-season greens: olive, some yellower or browner crowns among them, never a clean bright green
 const LEAF_COLOURS = { neem: [0x3e5222, 0x4a5a26, 0x34461c, 0x56582a], fig: [0x31471e, 0x3c5224, 0x48582a], bush: [0x5a5a2c, 0x4c5226, 0x625a30] };
 
-// Far trees of one tile: one instanced trunk + leaf-clump mesh per model.  Trees near the walker are left out here
-// and drawn by NearTrees with the real models; on the phone tier so are the trees past its view distance (the
-// instances drawn are packed to the front, so the left-out ones cost nothing).
+// Far trees of one tile.  Trees near the walker are left out here and drawn by NearTrees with the real models; on the
+// phone tier so are the trees past its view distance.
+const SHAPES = new Map(), townShape = (k) => { const id = k + (RQ.light ? 'far' : ''); if (!SHAPES.has(id)) SHAPES.set(id, townTree(k, RQ.light)); return SHAPES.get(id); };
 function makeTrees(trees, castShadow) {
   const group = new THREE.Group(); group.name = 'trees';
   const byModel = TREE_MODELS.map(() => []);
   trees.forEach((t, i) => { t.index = i; byModel[Math.min(t.model ?? 0, TREE_MODELS.length - 1)].push(t); });
   group.userData.parts = []; group.userData.near = null; group.userData.cut = null;
-  const geos = treeGeos();
-  // the phone: all the tile's trees in one draw, each left out while it is not in view
-  if (trees.length && geos.every((g) => !g.trunk)) {
-    const used = byModel.map((l, mi) => (l.length ? geos[mi].leaves : null)), corners = used.reduce((n, g) => n + (g ? g.attributes.position.count : 0), 0);
-    const one = new THREE.BatchedMesh(trees.length, corners, 0, TREE_MAT_PHONE); one.name = 'far_trees'; one.sortObjects = false; one.frustumCulled = false;
-    one.castShadow = castShadow; one.receiveShadow = true; one.userData.cast0 = castShadow; group.add(one);
-    byModel.forEach((list, mi) => {
-      if (!list.length) return;
-      const id = one.addGeometry(used[mi]), shades = LEAF_COLOURS[TREE_MODELS[mi].kind], at = [];
-      list.forEach((t, i) => {
-        const k = one.addInstance(id); at.push(k); one.setMatrixAt(k, treeMatrix(t, _m4));
-        _col.setHex(shades[i % shades.length]); _col.multiplyScalar(0.85 + ((i * 37) % 10) / 30); one.setColorAt(k, _col);
-      });
-      group.userData.parts.push({ list, one, at });
-    });
-    setFarTrees(group, null);
-    return group;
-  }
+  if (!trees.length) return group;
+  // all the tile's trees in one draw, each left out while it is not in view (render/crowns.js)
+  const used = [], ids = byModel.map((l, mi) => (l.length ? used.push(townShape(mi)) - 1 : -1)), one = treeBatch(trees.length, used, 'far_trees');
+  one.castShadow = castShadow; one.receiveShadow = true; one.userData.cast0 = castShadow; group.add(one);
   byModel.forEach((list, mi) => {
     if (!list.length) return;
-    const g = geos[mi];
-    const trunk = g.trunk ? new THREE.InstancedMesh(g.trunk, TRUNK_MAT, list.length) : null;
-    const leaves = new THREE.InstancedMesh(g.leaves, g.trunk ? LEAF_MAT : TREE_MAT_PHONE, list.length);
-    for (const m of trunk ? [trunk, leaves] : [leaves]) { m.castShadow = castShadow; m.receiveShadow = true; m.userData.cast0 = castShadow; group.add(m); }
-    group.userData.parts.push({ list, trunk, leaves, shades: LEAF_COLOURS[TREE_MODELS[mi].kind] });
+    const id = one.userData.ids[ids[mi]], shades = LEAF_COLOURS[TREE_MODELS[mi].kind], at = [];
+    list.forEach((t, i) => {
+      const k = one.addInstance(id); at.push(k); one.setMatrixAt(k, treeMatrix(t, _m4));
+      _col.setHex(shades[i % shades.length]); _col.multiplyScalar(0.85 + ((i * 37) % 10) / 30); one.setColorAt(k, _col);
+    });
+    group.userData.parts.push({ list, one, at });
   });
   setFarTrees(group, null);
   return group;
@@ -189,25 +83,9 @@ function setFarTrees(group, near, cut) {
   if (near !== undefined) U.near = near;
   if (cut !== undefined) U.cut = cut;
   const nr = U.near, c = U.cut, r2 = c ? c.r * c.r : 0;
-  for (const { list, trunk, leaves, shades, one, at } of U.parts) {
-    let n = 0;
-    if (one) {
-      // (a tree the open country took away stands far outside the tile: land.js)
-      list.forEach((t, i) => one.setVisibleAt(at[i], t.pos[0] > -9999 && !(nr && nr.has(t.index)) && !(c && (t.pos[0] - c.x) ** 2 + (-t.pos[1] - c.z) ** 2 > r2)));
-      continue;
-    }
-    list.forEach((t, i) => {
-      if (nr && nr.has(t.index)) return;
-      if (c && (t.pos[0] - c.x) ** 2 + (-t.pos[1] - c.z) ** 2 > r2) return;
-      const m = treeMatrix(t, _m4); if (trunk) trunk.setMatrixAt(n, m); leaves.setMatrixAt(n, m);
-      _col.setHex(shades[i % shades.length]); _col.multiplyScalar(0.85 + ((i * 37) % 10) / 30); leaves.setColorAt(n, _col);
-      n++;
-    });
-    for (const im of trunk ? [trunk, leaves] : [leaves]) {
-      im.count = n; im.visible = n > 0; im.instanceMatrix.needsUpdate = true;
-      if (n) im.computeBoundingSphere();
-    }
-    if (leaves.instanceColor) leaves.instanceColor.needsUpdate = true;
+  for (const { list, one, at } of U.parts) {
+    // (a tree the open country took away stands far outside the tile: land.js)
+    list.forEach((t, i) => one.setVisibleAt(at[i], t.pos[0] > -9999 && !(nr && nr.has(t.index)) && !(c && (t.pos[0] - c.x) ** 2 + (-t.pos[1] - c.z) ** 2 > r2)));
   }
 }
 
@@ -277,9 +155,10 @@ class NearTrees {
     if (!manifest.trees) return;
     const tl = new THREE.TextureLoader();
     const tex = (f, rep) => { const t = tl.load(base + 'trees/' + f); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep[0], rep[1]); } return t; };
+    // (their green is the green of the shapes farther out, render/crowns.js; the low alpha test keeps a crown full at 40 m)
     const mats = {
-      leaf_neem: new THREE.MeshStandardMaterial({ map: tex('leaf_neem.png'), alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.6, color: new THREE.Color(0.75 * 0.85, 0.95 * 0.85, 0.6 * 0.85) }),
-      leaf_fig: new THREE.MeshStandardMaterial({ map: tex('leaf_fig.png'), alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.6, color: new THREE.Color(0.62 * 0.75, 0.85 * 0.75, 0.5 * 0.75) }),
+      leaf_neem: new THREE.MeshStandardMaterial({ map: tex('leaf_neem.png'), alphaTest: 0.32, side: THREE.DoubleSide, roughness: 0.6, color: new THREE.Color(0.66, 0.77, 0.36) }),
+      leaf_fig: new THREE.MeshStandardMaterial({ map: tex('leaf_fig.png'), alphaTest: 0.32, side: THREE.DoubleSide, roughness: 0.6, color: new THREE.Color(0.5, 0.62, 0.28) }),
       bark_oak: new THREE.MeshStandardMaterial({ map: tex('bark_oak.jpg', [1, 4]), roughness: 0.9, color: new THREE.Color(0.8, 0.72, 0.62) }),
       bark_willow: new THREE.MeshStandardMaterial({ map: tex('bark_willow.jpg', [1, 4]), roughness: 0.9, color: new THREE.Color(0.7, 0.62, 0.52) }),
     };
@@ -297,6 +176,7 @@ class NearTrees {
           // phone's size shows no difference), and half the leaf cards, larger (a phone's low step: less again)
           let geo = src.geometry;
           if (RQ.light) geo = part === 'trunk' ? await lighter(geo, RQ.low ? 0.18 : 0.25, 0.006) : thinCards(geo, RQ.low ? 0.4 : 0.5);
+          if (k === 1 && part === 'trunk') geo = withRoots(geo);
           const im = new THREE.InstancedMesh(geo, mats[src.material.name] || mats.leaf_neem, NEAR_MAX);
           im.count = 0; im.castShadow = castShadow; im.receiveShadow = true; im.frustumCulled = false;
           // the colours from the start, so the shader made before the first update is the one it draws with
@@ -495,6 +375,7 @@ async function finishTile(group, ground, st, place, opts, groundBvh) {
       for (const t of [m.map, m.normalMap, m.roughnessMap]) if (t) t.anisotropy = RQ.aniso;
       if (FLAT_PBR.has(name)) { m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -4; }
     } else o.material = staticMaterial(name);
+    if (WATERS.has(name)) softShore(o, (dx, dy) => !!opts.builtAt && opts.builtAt(tile.x + dx, tile.y + dy));
     if (!o.material.flatShading && !o.geometry.attributes.normal) o.geometry.computeVertexNormals();   // water is smooth
     o.castShadow = !['road', 'yard', 'crop', 'river', 'water', 'moat'].includes(o.material.name) && opts.shadows;
     o.receiveShadow = true;
@@ -526,6 +407,9 @@ async function finishTile(group, ground, st, place, opts, groundBvh) {
 
   const trees = makeTrees(place.trees || [], opts.shadows);
   group.add(trees);
+  // the roads' edges faded into the ground (before the road's mesh is cut in pieces)
+  const edges = [];
+  for (const o of st.scene.children.slice()) if (o.isMesh && o.material.name === 'road') { const f = await roadEdge(o, ground, group, { step: tile.grid_m || 10, long: RQ.light ? 2.5 : 1.2, pause }); if (f) { group.add(f); edges.push(f); } }
   // the phone and the low tier: the ground layers and the town's big meshes in pieces (see chunkMesh)
   const pieces = [], marks = RQ.light ? marksOf(place) : [];
   if (RQ.light) {
@@ -544,7 +428,7 @@ async function finishTile(group, ground, st, place, opts, groundBvh) {
     }
   }
   await groundBvh; await colliderBvh;
-  return { group, ground, collider, place, trees, dressed, pieces, marks, town: st.scene };
+  return { group, ground, collider, place, trees, dressed, pieces, marks, edges, town: st.scene };
 }
 // A town material without a picture (cloth, gold, goods) gets plain ones, so the phone makes one shader for the whole
 // town instead of one for each mix of pictures; it looks the same (white, flat, and 1 for the shine).
@@ -587,7 +471,7 @@ export class World {
   // props and animals round the walker (startLife / lifeLoading, streaming after the title)
   async load(ids, opts, progress) {
     let done = 0;
-    await this.dress.ready; opts = { ...opts, dress: this.dress };
+    await this.dress.ready; opts = { ...opts, dress: this.dress, builtAt: (x, y) => this.m.tiles.some((t) => t.x === x && t.y === y) };
     if (opts.life !== false) this.startLife(opts);
     // a tile still to come in the phone app's download is not loaded (src/ui/content.js; the far land covers it)
     ids = ids.filter((id) => content.tileReady(this.m.tiles.find((t) => t.id === id), this.base));
@@ -663,6 +547,8 @@ export class World {
         for (let i = 0; i < B.length; i++) { const f = far === Infinity ? far : B[i][5] ? markNear(far) : Math.min(far, B[i][4]), v = f === Infinity || d2(lx, lz, B[i]) < f * f; c.setVisibleAt(i, v); any = any || v; }
         c.visible = any;
       }
+      // the roads' faded edges: only where a road is near enough for them to be seen
+      for (const f of e.edges || []) { const A = f.userData.at, R2 = far === Infinity ? 200 * 200 : 80 * 80; f.visible = false; for (let i = 0; i < A.length && !f.visible; i += 2) f.visible = (A[i] - lx) ** 2 + (A[i + 1] - lz) ** 2 < R2; const B = f.userData.bank; for (let i = 0; i < B.length && !f.visible; i += 2) f.visible = (B[i] - lx) ** 2 + (B[i + 1] - lz) ** 2 < 500 * 500; }
       const U = e.trees.userData;
       if (far === Infinity) { if (U.cut) setFarTrees(e.trees, undefined, null); }
       else if (!U.cut || U.cut.r !== far || (U.cut.x - lx) ** 2 + (U.cut.z - lz) ** 2 > 40 * 40) setFarTrees(e.trees, undefined, { x: lx, z: lz, r: far });
@@ -730,4 +616,4 @@ export class World {
   }
 }
 // the tree shapes and their materials, for the land's own trees round the built tiles (src/land/flora.js)
-export { TREE_MODELS, treeGeometries, TRUNK_MAT, LEAF_MAT, TREE_MAT_PHONE, LEAF_COLOURS };
+export { TREE_MODELS, TRUNK_MAT, LEAF_COLOURS };

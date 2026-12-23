@@ -11,7 +11,7 @@ const MEADOW = [0.11, 0.13, 0.06];
 // the curtain round its edge that hides the cracks between chunks of other detail.  Positions in metres from the
 // south-west corner (x east, y up, z = -north).  Returns { pos, nrm, col, aux (farm, forest, road, town as 0..255),
 // h (the heights of the grid, (segs+1)^2, for the walking), segs }.
-export function buildChunk(fn, x0, y0, size, segs, skirt = 0) {
+export function buildChunk(fn, x0, y0, size, segs, skirt = 0, seam = false) {
   const N = segs + 1, G = segs + 3, step = size / segs, stepM = step * 1000;
   const H = new Float32Array(G * G);
   const nv = N * N + (skirt ? 4 * segs : 0);
@@ -61,6 +61,18 @@ export function buildChunk(fn, x0, y0, size, segs, skirt = 0) {
     r = lerp(r, E[0], ro); g = lerp(g, E[1], ro); b = lerp(b, E[2], ro);
     col[k * 3] = r; col[k * 3 + 1] = g; col[k * 3 + 2] = b;
     aux[k * 4] = Math.round(L.farm * (1 - fo) * 255); aux[k * 4 + 1] = Math.round(fo * 255); aux[k * 4 + 2] = Math.round(Math.max(L.road, L.street) * 255); aux[k * 4 + 3] = Math.round(L.town * 255);
+  }
+  // seam: the squares beside this one may be half as fine (always on the phone).  The corners they do not have come to the middle of
+  // their neighbours' height and look, so both sides have the same edge: a corner lying lower left a gap in which the
+  // other square's dark skirt showed, a sharp dark patch beside the road.  (Not toward a built tile: its edge is met point by point.)
+  if (seam) for (const [from, along, nx, ny] of [[0, 1, 0.5, -0.5], [segs * N, 1, 0.5, 1.5], [0, N, -0.5, 0.5], [segs, N, 1.5, 0.5]]) {
+    if (fn.inTile(x0 + nx * size, y0 + ny * size)) continue;
+    for (let i = 1; i < segs; i += 2) {
+      const k = from + i * along, a = k - along, b = k + along;
+      hgrid[k] = pos[k * 3 + 1] = (hgrid[a] + hgrid[b]) / 2;
+      for (let q = 0; q < 3; q++) { nrm[k * 3 + q] = (nrm[a * 3 + q] + nrm[b * 3 + q]) / 2; col[k * 3 + q] = (col[a * 3 + q] + col[b * 3 + q]) / 2; }
+      for (let q = 0; q < 4; q++) aux[k * 4 + q] = Math.round((aux[a * 4 + q] + aux[b * 4 + q]) / 2);
+    }
   }
   // the skirt: the edge's corners again, lower (one ring, anticlockwise from the south-west)
   if (skirt) {
@@ -154,8 +166,11 @@ export function buildTrees(fn, x0, y0, cell = 0.013, max = 4000, box = null) {
     if (o.h > 3600) p = 0;                                 // above the tree line
     if (p < 0.004 || hash2(ix, iy, 93) > p) continue;
     const r = hash2(ix, iy, 94);
-    let kind;
-    if (edgeTree) kind = r < 0.45 ? 2 : r < 0.7 ? 0 : r < 0.85 ? 1 : 4;
+    let kind; const dry = o.dune > 0.25 || o.gully > 0.4 || (o.rock > 0.35 && o.forest < 0.3);
+    // (thorn trees where the land is dry; fan palms by the water and the villages)
+    if (dry && o.h < 500) kind = r < 0.62 ? 8 : r < 0.72 ? 0 : 4;
+    else if (o.forest < 0.4 && r > 0.72 && r < 0.9 && !edgeTree && ((o.town > 0.04 && o.town < 0.35) || o.h < WATER_Y + 3)) kind = 7;
+    else if (edgeTree) kind = r < 0.45 ? 2 : r < 0.7 ? 0 : r < 0.85 ? 1 : 4;
     else if (o.h > 500) kind = r < 0.8 ? 5 : 6;
     else if (o.forest > 0.85 && o.h < 200) kind = r < 0.45 ? 6 : r < 0.68 ? 2 : r < 0.8 ? 0 : 4;
     else if (deep > 0.3) kind = r < 0.4 ? 6 : r < 0.65 ? 2 : r < 0.8 ? 3 : r < 0.85 ? 1 : 4;          // (tall trunks, crowns high: one sees under them)

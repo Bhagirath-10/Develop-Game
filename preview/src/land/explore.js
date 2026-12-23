@@ -3,6 +3,7 @@
 // a horse or chariot ride shown as a card, time passes, he is set down at the place's gate), and the ferries (walk
 // down to the water at a landing and the ferryman takes him and his horse across).
 import { DOMAIN } from './spec.js';
+import { DRY_H } from './towns.js';
 import { lw, PLACE_HI } from './words.js';
 
 const CELL = 0.25;                                   // km
@@ -103,6 +104,19 @@ export class LandExplore {
   // where one arrives at a place: in front of its south gate, or on its road
   gateOf(s) {
     if (s.walled) return { x: s.x, y: s.y - s.wallS - 0.05, deg: 0 };
+    const to = this.arriveAt(s), h = (x, y) => this.land.fn.height(x, y);
+    const L = this.land.towns.lay(s), free = (x, y, m) => !L.solids.some((o) => !o.ring && Math.hypot(s.x * 1000 + o.x - x * 1000, s.y * 1000 + o.y - y * 1000) < Math.hypot(o.hw, o.hd) + m);
+    if (h(to.x, to.y) >= DRY_H && free(to.x, to.y, 0.5)) return to;
+    // (the road ends in a river there, or in the middle at the well: the nearest dry and free spot, his face to the huts)
+    const n = L.items.length || 1, mx = s.x + L.items.reduce((a, t) => a + t.x, 0) / n / 1000, my = s.y + L.items.reduce((a, t) => a + t.y, 0) / n / 1000;
+    for (let r = 0.005; r < 0.4; r += 0.005) for (let k = 0; k < 24; k++) {
+      const a = (k / 24) * Math.PI * 2, x = to.x + Math.cos(a) * r, y = to.y + Math.sin(a) * r;
+      if (h(x, y) < DRY_H + 0.3 || !free(x, y, 2)) continue;
+      return { x, y, deg: (Math.atan2(mx - x, my - y) * 180) / Math.PI };
+    }
+    return to;
+  }
+  arriveAt(s) {
     const node = this.land.roads.graph ? this.land.roads.nearestNode(s.x, s.y, 0.6) : -1;
     if (node >= 0) { const p = this.land.roads.graph.nodes[node]; return { x: p[0], y: p[1], deg: (Math.atan2(s.x - p[0], s.y - p[1]) * 180) / Math.PI }; }
     return { x: s.x, y: s.y - s.size * 0.5 - 0.04, deg: 0 };
