@@ -163,7 +163,7 @@ const horses = (h) => h.scene.children.length;
 }
 // ---- 9c: the hour goes on in free play and stands still in the opening (a fight of 90 s at the gate brought the day)
 {
-  const run = (coldOpen) => { const g = { hour: 8, coldOpen, setHour(h) { this.hour = h; } }, c = Object.assign(Object.create(Campaign.prototype), { g, runner: { busy: false }, freeT: 0, acc: -1e9, clockBucket: null, watchNumbers() {} }); for (let t = 0; t < 100; t += 0.5) c.tick(0.5); return +g.hour.toFixed(2); };
+  const run = (coldOpen) => { const g = { hour: 8, coldOpen, runner: { busy: false }, setHour(h) { this.hour = h; } }, c = Object.assign(Object.create(Campaign.prototype), { g, freeT: 0, acc: -1e9, clockBucket: null, watchNumbers() {} }); for (let t = 0; t < 100; t += 0.5) c.tick(0.5); return +g.hour.toFixed(2); };
   check('the hour goes on in free play', run(false) > 9, run(false)); check('the opening stays one night, however long the fight lasts', run(true) === 8, run(true));
 }
 // ---- 10: the review keys are not the player's
