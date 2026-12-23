@@ -7,11 +7,11 @@
 // the royal stables lay in the chariot.
 //   node test_put_down.mjs        PUT_ONLY=ch04,...   these missions        PROVE=0  without the second part
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
-import { code, worldOf, realTiles, clearGround } from './doc21_world.mjs';
+import { code, worldOf, realTiles, clearGround, BUILT } from './doc21_world.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), GAME = path.join(HERE, '../game'), read = (f) => JSON.parse(fs.readFileSync(path.join(GAME, f), 'utf8'));
 const files = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(path.join(d, e.name)) : e.name.endsWith('.json') ? [path.join(d, e.name)] : [])).sort();
-const IDS = ['t_08_09', 't_09_09', 't_08_10', 't_09_10'], S = 0.5, OUT = 25, DIR = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+const IDS = BUILT, S = 0.5, OUT = 25, DIR = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 // (meant so, each with its reason)
 const MEANT = {};
 Math.random = ((s) => () => (s = (s * 16807) % 2147483647) / 2147483647)(7);

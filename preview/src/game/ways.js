@@ -18,6 +18,7 @@ import { inPicture } from './comings.js';
 
 const LOOK_S = 0.55, STUCK_S = 5, ASIDE_S = 1.2, FAIL_S = 6, NEAR_M = 0.8;
 const BUDGET_MS = 1.5, BUDGET_TEST_MS = 12;
+const LOOK_M = 30;                    // so far a level look over a tile's ground is trusted
 const SHOULDER = 0.3;                 // a felt way has this much room to both sides (m)
 const AFLOAT = /boat|raft|ferry|dugout|barge|canoe|float/i;          // things that go on the water: their way is the water
 const d2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -36,7 +37,10 @@ export class Ways {
   clear(a, b, pad = 0.55, swim = false) {
     const A = this.km(a), B = this.km(b); if (!this.walls.clear(A, B, pad, swim)) return false;
     const w = this.g.c && this.g.c.wallAhead; if (!w || (!this.onTile(A) && !this.onTile(B))) return true;
-    const len = d2(a, b); if (len < 0.05) return true; if (!swim && this.tileRiver(a, b, len)) return false; const dir = _d.set((b.x - a.x) / len, 0, (b.z - a.z) / len);
+    const len = d2(a, b); if (len < 0.05) return true; if (!swim && this.tileRiver(a, b, len)) return false;
+    // (a long look goes along the ground, piece by piece: a level one ran under a town's gate that stands a metre higher)
+    if (len > LOOK_M) { const n = Math.ceil(len / (LOOK_M * 0.8)), at = (i) => (i ? this.g.onGround(new THREE.Vector3(a.x + (b.x - a.x) * i / n, a.y ?? 0, a.z + (b.z - a.z) * i / n)) : a); let p = a; for (let i = 1; i <= n; i++) { const q = at(i); if (!this.clear(p, q, pad, true)) return false; p = q; } return true; }
+    const dir = _d.set((b.x - a.x) / len, 0, (b.z - a.z) / len);
     if (this.onTile(A) && w(this.g.sceneOf(_a.set(a.x, a.y ?? 0, a.z)), dir, len)) return false;
     return !(this.onTile(B) && w(this.g.sceneOf(this.g.onGround(new THREE.Vector3(b.x, a.y ?? 0, b.z))), dir.negate(), len));          // (back too: a collider's faces are seen from one side only)
   }

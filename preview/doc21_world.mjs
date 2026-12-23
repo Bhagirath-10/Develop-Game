@@ -51,8 +51,10 @@ export function madeTile(M, x, y, h, boxes = [], place = {}, step = 10) {
   return { tile: { x, y, id: `t_${x}_${y}` }, group: new T.Group(), ground: mesh(geo), collider: col, place: { trees: [], life: [], dressSolids: [], ...place } };
 }
 // the town's real tiles (assets/tiles of a built page): ground and walls as world.js loadTile makes them; null: not at hand
+// the built tiles of the page: nine on GitHub's, the first four in the phone's pack (those not there are left out)
+export const BUILT = ['t_08_09', 't_09_09', 't_08_10', 't_09_10', 't_06_09', 't_07_08', 't_07_09', 't_08_08', 't_09_08'];
 export async function realTiles(M, ids) {
-  const at = (process.env.TILES ? [process.env.TILES] : [path.join(HERE, 'site/assets/tiles'), path.join(HERE, 'dist/assets/tiles'), '/home/user/helpers/phone_site/assets/tiles']).find((d) => d && fs.existsSync(path.join(d, ids[0]))); if (!at) return null;
+  const at = (process.env.TILES ? [process.env.TILES] : [path.join(HERE, 'site/assets/tiles'), path.join(HERE, 'dist/assets/tiles'), '/home/user/helpers/phone_site/assets/tiles']).find((d) => d && fs.existsSync(path.join(d, ids[0]))); if (!at) return null; ids = ids.filter((i) => fs.existsSync(path.join(at, i, `${i}_placements.json`))); if (!realTiles.said) { realTiles.said = true; console.log(`   tiles: ${ids.join(' ')}`); }
   await M.MeshoptDecoder.ready; const T = M.THREE, NOT = ['river', 'water', 'moat', 'road', 'yard', 'crop'];
   const load = async (f) => {          // (without its pictures: node has none)
     const b = fs.readFileSync(f), n = b.readUInt32LE(12), j = JSON.parse(b.subarray(20, 20 + n)); for (const k of ['images', 'textures', 'samplers']) delete j[k]; j.materials = (j.materials || []).map((m) => ({ name: m.name }));

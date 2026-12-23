@@ -56,17 +56,25 @@ export class Feet {
     for (; i > 0; i--, m = 0) { const d = d2(pts[i], pts[i - 1]); for (; m <= d && d > 0; m += 10, left += 10) { q = V(pts[i].x + (pts[i - 1].x - pts[i].x) * m / d, 0, pts[i].z + (pts[i - 1].z - pts[i].z) * m / d); const k = W.km(q); if (!W.walls.wet(k.x, k.y)) break; q = null; } if (q) break; }
     if (!q || r.len - left < 50) return 0; this.put(this.g.onGround(q)); this.jumps.made++; return r.len - left;
   }
+  // is the straight line free for what he has under him: a man, or a team a metre and more to each side (a gate's tower stood 0.9 m into its way)
+  sees(a, b, pad) {
+    if (!this.ways.clear(a, b, this.seat ? 1.4 : pad, !this.seat)) return false; if (!this.seat) return true; const L = d2(a, b); if (L < 3) return true;
+    const x = (b.z - a.z) / L * 1.1, z = -(b.x - a.x) / L * 1.1, f = Math.min(4, L / 2) / L, at = (p, s) => this.g.onGround(V(p.x + x * s, 0, p.z + z * s)), from = V(a.x + (b.x - a.x) * f, 0, a.z + (b.z - a.z) * f);
+    return this.ways.clear(at(from, 1), at(b, 1), 0.2, true) && this.ways.clear(at(from, -1), at(b, -1), 0.2, true);
+  }
   // the next corner toward p
   corner(p, dt, stop = 0) {
     const g = this.g, h = g.heroF0(); if (this.was && d2(this.was, h) > 20) { this.way = this.leads = this.out = this.stuck = this.ring = null; this.known.clear(); } this.was = { x: h.x, z: h.z };          // (a road was cut: the corners of the old way are behind him, he ran back to them)
+    // the walls of a town came in after the way was made (it ran straight at the gate's tower): anew, as a player steers when he sees the gate
+    const T = g.world.tiles; let built = 0; if (T && T.values) for (const e of T.values()) if (e.collider) built++; if (this.built !== built) { this.built = built; this.known.clear(); if (this.way && !this.way.car) { this.way.again = true; this.way.look = 0; } }
     let w = this.way; this.t += dt; const moved = w ? d2(w.to, p) : 1e9;
     // held with the team: from here a way that is wide enough for it (autopilot_car.js), kept until he is there
     if (w && w.car) { if (moved < 3 && this.seat) { while (w.pts.length > 1 && d2(w.pts[0], h) < 3) w.pts.shift(); if (this.t < w.till) return w.pts[0]; } w = this.way = null; }
     if (this.wantCar && this.seat && d2(h, p) < 130) { this.wantCar = false; const pts = carWay(g, h, p, Math.max(stop, 3)); if (pts && pts.length) { w = this.way = { to: V().copy(p), look: 0, pts, car: true, till: this.t + 60 }; this.out = null; return pts[0]; } }
     if (!w || this.t > w.look || moved > 3) {
-      if (d2(h, p) < 200 && this.ways.clear(h, p, this.seat ? 1.4 : 0.5, !this.seat) && !(d2(h, p) < 40 && this.ways.trunk(h, p))) w = this.way = { to: V().copy(p), look: this.t + 0.4, pts: null };
+      if (d2(h, p) < 200 && this.sees(h, p, 0.5) && !(d2(h, p) < 40 && this.ways.trunk(h, p))) w = this.way = { to: V().copy(p), look: this.t + 0.4, pts: null };
       else if (!w || !w.pts || moved > Math.max(3, d2(h, p) * 0.1) || w.again) { const r = this.route(h, p); w = this.way = { to: V().copy(p), look: this.t + (r.pts ? 0.4 : 5), pts: r.pts ? r.pts.slice() : null, why: r.pts ? null : r.why }; if (!r.pts) this.refuse(p, r.why, 'walking'); }
-      else { w.look = this.t + 0.4; if (w.pts.length > 1 && this.ways.clear(h, g.onGround(V(w.pts[1].x, 0, w.pts[1].z)), this.seat ? 1.4 : 0.7, !this.seat)) w.pts.shift(); }
+      else { w.look = this.t + 0.4; if (w.pts.length > 1 && this.sees(h, g.onGround(V(w.pts[1].x, 0, w.pts[1].z)), 0.7)) w.pts.shift(); }
     }
     if (w.pts) { const near = this.seat ? 3 : 0.7; while (w.pts.length > 1 && d2(w.pts[0], h) < near) w.pts.shift(); return w.pts.length > 1 || d2(w.pts[0], h) > near ? w.pts[0] : p; }      // (the last corner is up to a few metres beside the place itself)
     return p;

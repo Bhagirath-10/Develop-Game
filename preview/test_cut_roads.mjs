@@ -1,10 +1,10 @@
 // A road a mission cuts (params.cut_to_m: he is set down that many metres before its end): is the way he still has to go
-// about that long, and is there one?  Without a browser, on the town's four real tiles and the big land, with the game's own
+// about that long, and is there one?  Without a browser, on the towns' real tiles (nine on GitHub, four here) and the big land, with the game's own
 // cutRoad (game/systems.js): as on a phone the map piece of the goal is not there yet when he is set down, and comes in then.
 // The fault it was made for: he was set down in a yard, 80 m from the stables and 150 m of lanes away.
 //   node test_cut_roads.mjs       TILES=<assets/tiles>       CUT_ONLY=ch04_horses,...       PROVE=0  without the second part
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
-import { code, worldOf, realTiles, clearGround } from './doc21_world.mjs';
+import { code, worldOf, realTiles, clearGround, BUILT } from './doc21_world.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), GAME = path.join(HERE, '../game'), read = (f) => JSON.parse(fs.readFileSync(path.join(GAME, f), 'utf8'));
 const LONGER = 1.6, SHORT = 0.6;          // (the yard: 1.8 times)
@@ -13,7 +13,7 @@ const files = fs.readdirSync(path.join(GAME, 'missions')).filter((f) => f.endsWi
 const MEANT = new Map([]);
 
 async function look(cut, only) {
-  const M = await code(cut), T = M.THREE, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), tiles = await realTiles(M, ['t_08_09', 't_09_09', 't_08_10', 't_09_10']); if (!tiles) return null;
+  const M = await code(cut), T = M.THREE, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), tiles = await realTiles(M, BUILT); if (!tiles) return null;
   const w = worldOf(M, tiles), spec = M.makeSpec(read('world/regions.json'), read('world/locations.json')); clearGround(M, w, spec); const all = new Map(w.tiles); w.m.tiles = tiles.map((e) => ({ x: e.tile.x, y: e.tile.y }));
   const fn = new M.LandFn(spec), group = new T.Group(), towns = new M.LandTowns({ world: w, group, fn, spec, phone: true }), roads = new M.LandRoads({ world: w, group, fn, spec, phone: true, heightKm: (x, y) => fn.height(x, y) });
   const land = w.land = { towns, roads, spec, fn, treeAt: (p, pad) => towns.bump(p, pad), wallAhead: (p, d, l) => towns.wallAhead(p, d, l), heightAt: (p) => { const k = w.toWorldKm(p); return fn.height(k.x, k.y); }, ready: async () => {} }; roads.buildGraph();
