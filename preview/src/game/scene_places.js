@@ -320,6 +320,35 @@ export const SETS = {
   hunt_camp: { see: 120, keep: 180, make(T) { for (let i = 0; i < 7; i++) { const x = -9 + i * 3; T.stick(C.wood, [x, T.y(x, -4) - 0.1, -4 + 0.3 * (i % 2)], [x + 0.08, T.y(x, -4) + 1.7, -4 + 0.3 * (i % 2)], 0.045, 0.035, 6); T.solids.push([x, -4 + 0.3 * (i % 2), 0.16]); } T.thing('bundle', -5, -6.2, 0.4); T.thing('basket', -3.6, -6.4); T.thing('jar', -3, -6.1); T.thing('bush', 5, -6); T.thing('bush', 8.4, -5.4); } },
   // The timber and iron landing on the river (ch01): a stage of planks, mooring posts, bales and sacks from the boats.
   landing: { see: 130, keep: 190, make(T) { T.shed(-6.5, -5, 4.6, 3.4, 0.1, { h: 2.5 }); for (let i = 0; i < 7; i++) T.thing(i % 3 ? 'sack' : 'basket', -7.8 + (i % 4) * 0.7, -5.4 + Math.floor(i / 4) * 0.8, i); T.thing('logs', 4.6, -5.4, 0.2); T.thing('logs', 5.6, -4.2, 0.3); T.thing('planks', 7.6, -5.2, 0.1); T.thing('rope', 2.4, -3.4); T.thing('rope', -3, -2.9); for (const [x, z] of [[1.6, -2.4], [-1.6, -2.4]]) T.thing('post', x, z, 0, null, 1.1); T.thing('jar', -4, -4.6); T.thing('bench', 3.2, -6.4, 0.2); } },
+  // The ferry of Kampilya (ch03): the shed of the ferrymen, and at the water's edge a stage of planks, the great raft for carts and two boats.
+  ferry: { see: 150, keep: 210, turn: Math.PI, make(T) {
+    SETS.landing.make(T); let d = 4; while (d < 60 && T.y(0, d) > (T.sea ?? -1) - 0.35) d += 0.5; const y = (T.sea ?? T.y(0, d)) + 0.12;
+    for (let i = 0; i < 10; i++) T.stick(i % 3 ? C.wood : C.dark, [-2.7 + i * 0.6, y, d + 0.6 + 0.2 * (i % 2)], [-2.7 + i * 0.6, y, d + 9 - 0.25 * (i % 3)], 0.3, 0.27, 7);
+    for (const z of [1.6, 4.8, 8]) T.stick(C.dark, [-3, y + 0.3, d + z], [3, y + 0.3, d + z], 0.09, 0.09, 6); T.box(C.wood, 4.6, 0.07, 6.6, 0, y + 0.36, d + 4.8);
+    for (const x of [-2.9, 2.9]) { for (const z of [1.4, 4.8, 8.2]) T.stick(C.wood, [x, y, d + z], [x, y + 1.25, d + z], 0.055, 0.05, 6); T.stick(C.linen, [x, y + 1.1, d + 1.4], [x, y + 1.1, d + 8.2], 0.025, 0.025, 5); }
+    T.box(C.wood, 2.6, 0.08, 5, 0, Math.max(y + 0.36, T.y(0, d - 2)) + 0.02, d - 0.6); for (const x of [-1.9, 1.9]) { T.stick(C.dark, [x, T.y(x, d - 3) - 0.3, d - 3], [x, T.y(x, d - 3) + 1.2, d - 3], 0.1, 0.09, 7); T.stick(C.linen, [x, T.y(x, d - 3) + 0.8, d - 3], [x * 1.4, y + 0.4, d + 1.2], 0.03, 0.03, 5); }
+    for (const [x, a] of [[-7.5, 0.25], [8, -0.2]]) for (let k = 0; k < 9; k++) { const t = k / 8 * 2 - 1, w = 0.62 * (1 - t * t * 0.85), z = d + 2.4 + t * 2.7, q = x + t * 2.7 * a; T.box(k % 8 ? C.wood : C.dark, w * 2, 0.34 + 0.2 * t * t, 0.72, q, y - 0.16 + 0.16 * t * t, z, a); }
+    T.stick(C.wood, [2.4, y + 0.5, d + 2], [3.2, y + 0.8, d + 8.6], 0.04, 0.035, 6); T.lamp(-3.4, -1.6, 1.5);
+  } },
+  // Ahichchhatra hears its new lord (ch03): a cloth on the ground, the first grain and the cattle of the king's share, a bare pole for the standard, the people of the town.  Only in that mission.
+  assembly: { see: 150, keep: 210, crowd: { bodies: 5, tris: 420 }, state: (g) => (g.def && g.def.id === 'ch03_the_new_border' ? 'on' : null),
+    make(T) {
+      T.lay(C.red, 5.4, 3, 0, -1.6); T.lay(C.linen, 4.6, 2.2, 0, -1.6, 0, 0.035); for (let i = 0; i < 6; i++) T.thing(i % 2 ? 'basket' : 'sack', -4.4 - (i % 3) * 0.7, -2.6 + Math.floor(i / 3) * 0.8, i); for (const x of [3.4, 4.1]) T.thing('jar', x, -2.8, x);
+      T.stick(C.wood, [6.2, T.y(6.2, -3.4) - 0.2, -3.4], [6.2, T.y(6.2, -3.4) + 7.4, -3.4], 0.09, 0.05, 8); T.stick(C.linen, [6.27, T.y(6.2, -3.4) + 0.6, -3.35], [6.23, T.y(6.2, -3.4) + 7.2, -3.36], 0.014, 0.014, 4); T.solids.push([6.2, -3.4, 0.2]);
+      for (const [x, z, a, t] of [[-9, -4.6, 1.2, 0], [-10.6, -2.6, 1.0, 1]]) T.beast('bullock', x, z, a, t);
+    },
+    people(T) { for (let r = 0; r < 3; r++) for (let i = 0; i < 9 + r; i++) { const a = -1.15 + (i + (r % 2) * 0.5) * (2.3 / (8 + r)), R = 7.4 + r * 1.5; T.watch(Math.sin(a) * R, -1.4 + Math.cos(a) * R, 0, -1.6, r === 0 && i % 3 === 1 ? 'sit' : i % 4 === 0 ? 'attend' : 'idle'); } },
+  },
+  // The street of Kampilya behind the broken gate (ch03): what the town threw across the way.  The middle stays free for cars and men.
+  street_war: { see: 150, keep: 210, state: (g) => (g.def && /^ch03_(karnas_charge|the_second_assault)$/.test(g.def.id) ? 'on' : null),
+    make(T) {
+      for (const [k, z] of [[-1, -9], [1, -3], [-1, 6], [1, 12]]) {
+        const x = k * 8.4; T.thing('logs', x, z, k * 0.4); T.thing('planks', x + k * 1.6, z + 1.4, 1.2 * k); T.thing('bundle', x + k * 0.6, z - 1.5, 0.6); T.wheel(x - k * 1.3, z + 0.7, k * 0.7, 0.3); T.thing('sack', x + k * 1.8, z - 0.4, z); T.thing('jar', x - k * 0.4, z + 2.1, 0);
+        for (let i = 0; i < 5; i++) T.stick(C.wood, [x + k * (0.4 + i * 0.5), T.y(x, z) - 0.1, z - 2.4], [x + k * (0.1 + i * 0.5), T.y(x, z) + 1.5, z - 3.1], 0.05, 0.012, 5); T.solids.push([x, z, 1.2]);
+      }
+      T.awning(-13, -2, 4.4, 2.6, 2.5, C.ochre); T.awning(13, 5, 4.4, 2.6, 2.5, C.blue); T.arms(11.8, -9, -0.6, 5); T.fire(12.4, 15, 0.7); T.fire(-12.6, 13, 0.5);
+      for (let i = 0; i < 16; i++) { const x = ((i * 37) % 23) - 11, z = ((i * 53) % 29) - 13, a = i * 1.7; T.stick(C.wood, [x, T.y(x, z) + 0.02, z], [x + Math.cos(a) * 0.35, T.y(x, z) + 0.62, z + Math.sin(a) * 0.35], 0.012, 0.012, 4); }
+    } },
 };
 // a low hip roof with a thick edge, its eaves at y = 0
 function hip(w, d, h, th = 0.34) {
@@ -359,7 +388,7 @@ export class ScenePlaces {
     if (!this.list) this.list = [...g.locs.values()].filter((l) => l.set && SETS[l.set]);
     const km = g.hub.world.playerPosition(), hour = g.hub.clock.hour, A = g.world.animals; if (A && !A.keepOut) A.keepOut = (x, z) => this.grazing(x, z);
     for (const l of this.list) {
-      const S = SETS[l.set], at = g.rawLocation(l.id, 0); if (!at) continue;
+      const S = SETS[l.set], at = g.rawLocation(l.id, 0) ?? g.sys.rawPlace(l.id); if (!at) continue;
       const d = Math.hypot(at.x - km.x, at.y - km.y) * 1000, L = this.live.get(l.id), state = S.state ? S.state(g) : 'on';
       if (L && (d > S.keep || L.state !== state || L.tile !== g.world.tileAt(at.x, at.y))) { this.drop(l.id); continue; }
       if (!L && d < S.see && state) { this.build(l, S, at, state); continue; }
@@ -369,7 +398,7 @@ export class ScenePlaces {
   build(l, S, at, state) {
     const g = this.g, o = g.kmToF0(at), gy = g.ground(o); if (gy === null) return; const e = g.world.tileAt(at.x, at.y); if (!e && g.sys.builtTile(at)) return;       // (its ground is still coming)
     o.y = gy; const tc = Math.cos(S.turn || 0), ts = Math.sin(S.turn || 0), at2 = (x, z) => [x * tc + z * ts, z * tc - x * ts];
-    const T = new Maker((x, z) => { const [a, b] = at2(x, z), y = g.world.heightAt(g.sceneOf(V(o.x + a, 0, o.z + b)), false); return y === null ? 0 : y - gy; });
+    const T = new Maker((x, z) => { const [a, b] = at2(x, z), y = g.world.heightAt(g.sceneOf(V(o.x + a, 0, o.z + b)), false); return y === null ? 0 : y - gy; }); T.sea = 0.65 - gy;          // (the river's level, land/height.js)
     S.make(T, state, g); const group = new THREE.Group(); group.name = 'set:' + l.set; group.position.copy(o); group.rotation.y = S.turn || 0;
     group.add(...setMeshes(T, g)); g.root.add(group);
     const L = { group, state, tile: e, solids: [], T, who: null, r: l.set === 'arena' ? 80 : l.clear_radius_m || 9 }; this.live.set(l.id, L);

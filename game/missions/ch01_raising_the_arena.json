@@ -542,6 +542,7 @@
   "sources": [
     { "kind": "fact", "note": "Drona asks Dhritarashtra, before Kripa, Somadatta, Bahlika, Bhishma, Vyasa and Vidura, for leave to show the princes' skill; the king tells Vidura to make it so. Drona chooses level land without trees or thickets, with water; on a day with a favourable star he offers oblations there; the king's artisans build a stage and a hall for the ladies; the citizens build platforms. Adi Parva (Ganguli section 134/135). Dialogue is our paraphrase." },
     { "kind": "guess", "note": "The arena lies east of the city toward the river (poi 'arena' in game/world/regions.json is placed by design)." },
-    { "kind": "design", "note": "Clearing the stones, the measuring cord, the timber from the river, the slipping post, the retainer and the benches, Vidura's words to the boy, the herald's call and the evening with Gauri are our invention. The fire rite is shown quietly and with respect; the player only stands in silence." }
+    { "kind": "design", "note": "Clearing the stones, the measuring cord, the timber from the river, the slipping post, the retainer and the benches, Vidura's words to the boy, the herald's call and the evening with Gauri are our invention. The fire rite is shown quietly and with respect; the player only stands in silence." },
+    { "kind": "design", "note": "A chosen ground, a viewing hall and stands for the people are in the epic; their shape, the flags and the rope are ours." }
   ]
 }

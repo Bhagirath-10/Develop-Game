@@ -39,6 +39,7 @@
    "at": {
     "poi": "ahi_rampart"
    },
+   "set": "assembly",
    "offset_m": [0, 0],
    "kind": "gate",
    "chapters": [3, 3],
@@ -53,7 +54,7 @@
    "at": {
     "settlement": "ahichchhatra"
    },
-   "offset_m": [180, -2200],
+   "offset_m": [180, -2188],
    "kind": "forest",
    "chapters": [3, 3],
    "note": "On road_kampilya_ahichchhatra after the Ganga crossing; ambush of ch03. [DESIGN]"
@@ -214,7 +215,7 @@
    "clear_radius_m": 30,
    "kind": "arena",
    "chapters": [2, 18],
-   "note": "[DESIGN] Benches under a cloth. [DESIGN]"
+   "note": "Benches under a cloth. [DESIGN]"
   },
   {
    "id": "loc_arena_road_track_n195",
@@ -875,10 +876,10 @@
     "poi": "doab_relay"
    },
    "set": "relay",
-   "offset_m": [0, 0],
+   "offset_m": [-20, 12],
    "kind": "stable",
    "chapters": [3, 13],
-   "note": "[DESIGN] Fresh horses in an open stall. [DESIGN]"
+   "note": "Fresh horses in an open stall. [DESIGN]"
   },
   {
    "id": "loc_doab_road_bend",
@@ -2279,6 +2280,7 @@
    "at": {
     "settlement": "kampilya"
    },
+   "set": "street_war",
    "offset_m": [-160, 160],
    "kind": "road",
    "chapters": [3, 5],
@@ -3885,7 +3887,7 @@
    "offset_m": [250, -150],
    "kind": "stable",
    "chapters": [2, 17],
-   "note": "East of the palace, on the way to the arena and the arena road. [DESIGN] An open stall, harness, hay and a car. [DESIGN]"
+   "note": "East of the palace, on the way to the arena and the arena road. An open stall, harness, hay and a car. [DESIGN]"
   },
   {
    "id": "loc_royal_storehouse",
@@ -6131,7 +6133,7 @@
    "poi": "doab_relay"
   },
   "spot": true,
-  "offset_m": [-3.4, 1.2],
+  "offset_m": [-23.4, 13.2],
   "kind": "stable",
   "chapters": [3, 3],
   "note": "Where Ashu waits with his offer, clear of the car that comes in. [DESIGN]"
@@ -6345,6 +6347,291 @@
   "kind": "road",
   "chapters": [2, 2],
   "note": "Where Dyuman waits, clear of the horses. [DESIGN]"
+ },
+ {
+  "id": "loc_levy_camp_lord",
+  "name": {
+   "en": "Before the command tent",
+   "hi": "सेनापति के तंबू के सामने"
+  },
+  "at": {
+   "settlement": "levy_camp"
+  },
+  "spot": true,
+  "offset_m": [0, 2.6],
+  "kind": "camp",
+  "chapters": [3, 3],
+  "note": "One person's place in the scenes here. [DESIGN]"
+ },
+ {
+  "id": "loc_levy_camp_left",
+  "name": {
+   "en": "Before the command tent",
+   "hi": "सेनापति के तंबू के सामने"
+  },
+  "at": {
+   "settlement": "levy_camp"
+  },
+  "spot": true,
+  "offset_m": [-2.4, 2.0],
+  "kind": "camp",
+  "chapters": [3, 3],
+  "note": "One person's place in the scenes here. [DESIGN]"
+ },
+ {
+  "id": "loc_levy_camp_right",
+  "name": {
+   "en": "Before the command tent",
+   "hi": "सेनापति के तंबू के सामने"
+  },
+  "at": {
+   "settlement": "levy_camp"
+  },
+  "spot": true,
+  "offset_m": [2.4, 2.0],
+  "kind": "camp",
+  "chapters": [3, 3],
+  "note": "One person's place in the scenes here. [DESIGN]"
+ },
+ {
+  "id": "loc_levy_camp_far_left",
+  "name": {
+   "en": "Before the command tent",
+   "hi": "सेनापति के तंबू के सामने"
+  },
+  "at": {
+   "settlement": "levy_camp"
+  },
+  "spot": true,
+  "offset_m": [-3.9, 0.1],
+  "kind": "camp",
+  "chapters": [3, 3],
+  "note": "One person's place in the scenes here. [DESIGN]"
+ },
+ {
+  "id": "loc_levy_camp_far_right",
+  "name": {
+   "en": "Before the command tent",
+   "hi": "सेनापति के तंबू के सामने"
+  },
+  "at": {
+   "settlement": "levy_camp"
+  },
+  "spot": true,
+  "offset_m": [3.9, 0.1],
+  "kind": "camp",
+  "chapters": [3, 3],
+  "note": "One person's place in the scenes here. [DESIGN]"
+ },
+ {
+  "id": "loc_levy_camp_near_left",
+  "name": {
+   "en": "Before the command tent",
+   "hi": "सेनापति के तंबू के सामने"
+  },
+  "at": {
+   "settlement": "levy_camp"
+  },
+  "spot": true,
+  "offset_m": [-2.9, -2.0],
+  "kind": "camp",
+  "chapters": [3, 3],
+  "note": "One person's place in the scenes here. [DESIGN]"
+ },
+ {
+  "id": "loc_levy_camp_near_right",
+  "name": {
+   "en": "Before the command tent",
+   "hi": "सेनापति के तंबू के सामने"
+  },
+  "at": {
+   "settlement": "levy_camp"
+  },
+  "spot": true,
+  "offset_m": [2.9, -2.0],
+  "kind": "camp",
+  "chapters": [3, 3],
+  "note": "One person's place in the scenes here. [DESIGN]"
+ },
+ {
+  "id": "loc_levy_camp_middle",
+  "name": {
+   "en": "Before the command tent",
+   "hi": "सेनापति के तंबू के सामने"
+  },
+  "at": {
+   "settlement": "levy_camp"
+  },
+  "spot": true,
+  "offset_m": [0, -0.5],
+  "kind": "camp",
+  "chapters": [3, 3],
+  "note": "One person's place in the scenes here. [DESIGN]"
+ },
+ {
+  "id": "loc_levy_camp_hero",
+  "name": {
+   "en": "Before the command tent",
+   "hi": "सेनापति के तंबू के सामने"
+  },
+  "at": {
+   "settlement": "levy_camp"
+  },
+  "spot": true,
+  "offset_m": [-0.7, -2.7],
+  "kind": "camp",
+  "chapters": [3, 3],
+  "note": "One person's place in the scenes here. [DESIGN]"
+ },
+ {
+  "id": "loc_levy_camp_edge",
+  "name": {
+   "en": "Before the command tent",
+   "hi": "सेनापति के तंबू के सामने"
+  },
+  "at": {
+   "settlement": "levy_camp"
+  },
+  "spot": true,
+  "offset_m": [4.6, 2.6],
+  "kind": "camp",
+  "chapters": [3, 3],
+  "note": "One person's place in the scenes here. [DESIGN]"
+ },
+ {
+  "id": "loc_school_talk_teacher",
+  "name": {
+   "en": "School yard",
+   "hi": "गुरुकुल का आँगन"
+  },
+  "at": {
+   "poi": "school_of_arms"
+  },
+  "spot": true,
+  "offset_m": [0, 2.4],
+  "kind": "field",
+  "chapters": [3, 3],
+  "note": "One person's place in the scenes here. [DESIGN]"
+ },
+ {
+  "id": "loc_school_talk_left",
+  "name": {
+   "en": "School yard",
+   "hi": "गुरुकुल का आँगन"
+  },
+  "at": {
+   "poi": "school_of_arms"
+  },
+  "spot": true,
+  "offset_m": [-2.1, 1.5],
+  "kind": "field",
+  "chapters": [3, 3],
+  "note": "One person's place in the scenes here. [DESIGN]"
+ },
+ {
+  "id": "loc_school_talk_right",
+  "name": {
+   "en": "School yard",
+   "hi": "गुरुकुल का आँगन"
+  },
+  "at": {
+   "poi": "school_of_arms"
+  },
+  "spot": true,
+  "offset_m": [2.1, 1.5],
+  "kind": "field",
+  "chapters": [3, 3],
+  "note": "One person's place in the scenes here. [DESIGN]"
+ },
+ {
+  "id": "loc_school_talk_near",
+  "name": {
+   "en": "School yard",
+   "hi": "गुरुकुल का आँगन"
+  },
+  "at": {
+   "poi": "school_of_arms"
+  },
+  "spot": true,
+  "offset_m": [2.4, -1.6],
+  "kind": "field",
+  "chapters": [3, 3],
+  "note": "One person's place in the scenes here. [DESIGN]"
+ },
+ {
+  "id": "loc_school_talk_hero",
+  "name": {
+   "en": "School yard",
+   "hi": "गुरुकुल का आँगन"
+  },
+  "at": {
+   "poi": "school_of_arms"
+  },
+  "spot": true,
+  "offset_m": [-0.5, -2.1],
+  "kind": "field",
+  "chapters": [3, 3],
+  "note": "One person's place in the scenes here. [DESIGN]"
+ },
+ {
+  "id": "loc_ahi_rampart_teacher",
+  "name": {
+   "en": "Under the rampart",
+   "hi": "परकोटे के नीचे"
+  },
+  "at": {
+   "poi": "ahi_rampart"
+  },
+  "spot": true,
+  "offset_m": [0, 1.2],
+  "kind": "gate",
+  "chapters": [3, 3],
+  "note": "One person's place in the scenes here. [DESIGN]"
+ },
+ {
+  "id": "loc_ahi_rampart_elder",
+  "name": {
+   "en": "Under the rampart",
+   "hi": "परकोटे के नीचे"
+  },
+  "at": {
+   "poi": "ahi_rampart"
+  },
+  "spot": true,
+  "offset_m": [1.7, -1.0],
+  "kind": "gate",
+  "chapters": [3, 3],
+  "note": "One person's place in the scenes here. [DESIGN]"
+ },
+ {
+  "id": "loc_ahi_rampart_hero",
+  "name": {
+   "en": "Under the rampart",
+   "hi": "परकोटे के नीचे"
+  },
+  "at": {
+   "poi": "ahi_rampart"
+  },
+  "spot": true,
+  "offset_m": [-1.5, -1.5],
+  "kind": "gate",
+  "chapters": [3, 3],
+  "note": "One person's place in the scenes here. [DESIGN]"
+ },
+ {
+  "id": "loc_kampilya_landing",
+  "name": {
+   "en": "Ferry landing of Kampilya",
+   "hi": "कांपिल्य का घाट"
+  },
+  "at": {
+   "poi": "kampilya_ferry"
+  },
+  "set": "ferry",
+  "offset_m": [-715, -9],
+  "kind": "ford",
+  "chapters": [3, 3],
+  "note": "The near bank, where carts go on the raft; loc_kampilya_ferry is out in the river. [DESIGN]"
  }
 ]
 }
