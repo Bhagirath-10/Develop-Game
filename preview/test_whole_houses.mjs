@@ -114,8 +114,9 @@ if (sum.tiles) { const s = (l) => ({ n: l.length, first: l.slice(0, 6) });
   M.clear(); const at = turn(0, 0, 0), HOUSES = [[242.43, 259.04, 250.62, 263.87], [250.62, 259.08, 258.38, 264.16], [258.38, 260.07, 264.1, 264.97]], res = {};
   for (const [k, [x0, y0, x1, y1]] of HOUSES.entries()) box('h' + k, at, (x0 + x1) / 2, (y0 + y1) / 2, x1 - x0, y1 - y0, 5.87, 2.7825);
   const [, , [x2, y2, , y3]] = HOUSES; for (const [n, x, up] of [['gable_west', 250.618, 0.004], ['gable_east', 258.382, 0.004], ['trim_east', 258.382, 0.05], ['trim_third', x2 - 0.002, 0.05]]) { const [a, b] = n === 'trim_third' ? [y2, y3] : [259.08, 264.16]; put(n, [[x, a, 8.6525 + up], [x, b, 8.6525 + up], [x, (a + b) / 2, 10.16]].map((q) => at(...q)), [[0, 1, 2]]); }
+  box('roof_third', at, 261.2, 262.5, 6.7, 5.9, 8.66, 2.3); box('pot_third', at, 258.2, 262.5, 0.24, 0.24, 10.97, 0.45);          // (its ridge pot, over its neighbour's wall)
   const row = [...M.values()], one = { name: 'brick', p: Float32Array.from(row.flatMap((m) => m.p)), i: [] }; let from = 0; for (const m of row) { one.i.push(...m.i.map((k) => k + from)); m.from = from; from += m.p.length / 3; }
   const e = tileOf('t_00_00', 0, 0, [one]), g = housesOn({ P: e.collider.geometry.attributes.position.array, I: e.collider.geometry.index.array, meshes: [0], flat: [false] }, [[250, 264, 8]]).gone; for (const m of row) res[m.name] = g[m.from];
-  check('a row, wall to wall: a gable on a shared wall goes with its own house, not with the next', ['h0', 'h1', 'gable_west', 'gable_east', 'trim_east'].every((k) => res[k] === 1) && !res.h2 && !res.trim_third, res);
+  check('a row, wall to wall: a gable on a shared wall goes with its own house, not with the next', ['h0', 'h1', 'gable_west', 'gable_east', 'trim_east'].every((k) => res[k] === 1) && !res.h2 && !res.trim_third && !res.roof_third && !res.pot_third, res);
 }
 console.log(failed ? `FAILED ${failed}` : 'PASSED'); process.exit(failed ? 1 : 0);
