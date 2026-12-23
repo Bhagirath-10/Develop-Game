@@ -39,7 +39,7 @@ export class CityDraw {
   make() {
     let top = this.life.world.root; while (top.parent) top = top.parent; const L = this.life;
     this.things = new Batch('city_things', MAX, 16000, 60000, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.86, metalness: 0, side: THREE.DoubleSide, name: 'acting_props' }), (b) => {
-      for (const n of this.who()) { if (!n.rig.root.visible || !n.obj.visible) continue; this.one(b, n.load.mesh); this.one(b, n.ward.veil); this.one(b, n.ward.shawl); if (n.still && n.tl.post) this.one(b, n.toolM); }
+      for (const n of this.who()) { if (!n.rig.root.visible || !n.obj.visible) continue; this.one(b, n.load.mesh); this.one(b, n.ward.veil); this.one(b, n.ward.mantle); this.one(b, n.ward.shawl); if (n.still && n.tl.post) this.one(b, n.toolM); }
       for (const f of L.fallen) this.one(b, f.m); for (const q of L.beasts) if (q.rope && q.rope.visible) this.one(b, q.rope);
     });
     this.things.mesh.castShadow = !crowd.on; const c = this.who().find((n) => n.rig.contact); top.add(this.things.mesh);
@@ -52,7 +52,7 @@ export class CityDraw {
     const L = this.life, W = this.who(); if (!this.things) { if (!W.length) return; this.make(); }
     this.things.mesh.visible = W.length > 0 || L.fallen.length > 0; if (this.feet) this.feet.mesh.visible = W.length > 0;
     // (a shape new to a batch goes in now: put in while three.js already draws it, its corners never reach the card)
-    for (const n of W) { this.know(n.load.mesh); this.know(n.ward.veil); this.know(n.ward.shawl); if (n.still) this.know(n.toolM); const c = n.rig.contact; if (c) { c.layers.mask = NONE; if (this.feet && !this.flat) this.feet.id(this.flat = c.geometry); } }
+    for (const n of W) { this.know(n.load.mesh); this.know(n.ward.veil); this.know(n.ward.mantle); this.know(n.ward.shawl); if (n.still) this.know(n.toolM); const c = n.rig.contact; if (c) { c.layers.mask = NONE; if (this.feet && !this.flat) this.feet.id(this.flat = c.geometry); } }
     for (const f of L.fallen) this.know(f.m); for (const q of L.beasts) this.know(q.rope);
     if (!crowd.on) return;
     // further off: a third of the far body's triangles, and of the led animal's (a step back before it is whole again)

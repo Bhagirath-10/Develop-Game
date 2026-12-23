@@ -10,11 +10,10 @@
 //   actPose  the same pose for a real body: who comes near takes a still one's place without a jump
 // Nothing is made while they live: the triangles of those in the picture are written into one list when that set changes.
 import * as THREE from 'three';
-import { MeshoptSimplifier } from 'meshoptimizer/simplifier';
 import { applyPose } from './player/body.js';
 import { ACTS, DROP } from './acting_acts.js';
 import { unpose } from '../render/crowd.js';
-import { runDress, wornOf, farRuns, isBeard } from './city_look.js';
+import { runDress, wornOf, isBeard } from './city_look.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const A = (u, f, w = 1) => [...u, ...f, w];
@@ -97,34 +96,27 @@ export function toolAt(id, rig, obj, use, out) {
 }
 export const TOOLS = ['fan', 'cloth', 'ware'];
 
-// fewer triangles over the same corners (over seams of the normals too: a blouse of many small pieces keeps its shape,
-// where the simplifier's own rules leave it whole and take the skirt away instead)
-function lighter(ix, F, tris) {
-  if (ix.length / 3 <= tris) return ix;
-  for (const flags of [['Permissive', 'Prune'], []]) try { const [l] = MeshoptSimplifier.simplify(ix, F, 3, tris * 3, 0.3, flags); if (l && l.length) return l; } catch { /* the plain way, or as it is */ }
-  return ix;
-}
-export const LOD_TRIS = [1250, 520, 270, 150], BONES = 34, CORNERS = 1200;
+export const BONES = 34, CORNERS = 1200;
 const PARTS = 16, DEEP = /spine\.?00[56]|head|face|jaw|ear|eye/i, NECK = /spine\.?004|neck/i, boneName = (b) => (b.userData && b.userData.name) || b.name;
 // a body: { nv, P, N, SI, SW: its corners, lists: [Uint16Array x 4], run: which part each corner is of, parts, nb, M: the bones' twelve numbers for each pose }
 export function* makeKit(n) {
-  const rig = n.rig, ward = n.ward, far = rig.far.mesh, runs = farRuns(rig), src = far.geometry.attributes, sk = far.skeleton, si = src.skinIndex, sw = src.skinWeight;
-  const woman = /female/.test(n.c.sex); const full = ward.farIx.array, F0 = new Float32Array(src.position.count * 3); for (let i = 0; i < src.position.count; i++) { F0[i * 3] = src.position.getX(i); F0[i * 3 + 1] = src.position.getY(i); F0[i * 3 + 2] = src.position.getZ(i); }
+  const rig = n.rig, ward = n.ward, far = rig.far.mesh, runs = ward.runs, src = far.geometry.attributes, sk = far.skeleton, si = src.skinIndex, sw = src.skinWeight;
+  const woman = /female/.test(n.c.sex); const F0 = new Float32Array(src.position.count * 3); for (let i = 0; i < src.position.count; i++) { F0[i * 3] = src.position.getX(i); F0[i * 3 + 1] = src.position.getY(i); F0[i * 3 + 2] = src.position.getZ(i); }
   // the parts nobody here ever wears are left out before anything is made lighter
   const probe = { skin: 1, shawl: true, beard: 'dark' }, dressed = { up: [1, 1, 1], lo: [1, 1, 1], hd: [1, 1, 1], woman, beard: 'dark', grey: false }, rgb = [0, 0, 0];
-  const worn = runs.map((r) => runDress(r, probe, dressed, rgb) > 0), of = runs.of; const clean = []; for (let t = 0; t < full.length; t += 3) if (worn[of[full[t]]]) clean.push(full[t], full[t + 1], full[t + 2]);
-  const L = []; let ix = new Uint32Array(clean); for (const k of LOD_TRIS) { let l = lighter(ix, F0, k - 60); for (let less = k * 0.8; !L.length && less > 300 && new Set(l).size > CORNERS - 240; less *= 0.8) l = lighter(ix, F0, less); ix = l; L.push(ix); yield; }      // (240: the veil, the shawl and what is held)
+  const worn = runs.map((r) => runDress(r, probe, dressed, rgb) > 0), of = ward.folk.of; const L = ward.folk.lists.slice(1).map((l) => { const o = []; for (let t = 0; t < l.length; t += 3) if (worn[of[l[t]]]) o.push(l[t], l[t + 1], l[t + 2]); return o; }); yield;
   // the corners that are used, in a new order; parts: runs of the same cloth together
   const now = new Map(), order = []; for (const l of L) for (const v of l) if (!now.has(v)) { now.set(v, order.length); order.push(v); }
-  const parts = [], partOf = runs.map((r, i) => { if (!worn[i]) return -1; let k = parts.findIndex((p) => p.r.mat === r.mat && p.r.c[0] === r.c[0] && p.r.c[1] === r.c[1]); if (k < 0 && parts.length >= PARTS - 5) k = 0; if (k < 0) { k = parts.length; parts.push({ r }); } return k; });
+  const parts = [], partOf = runs.map((r, i) => { if (!worn[i]) return -1; let k = parts.findIndex((p) => p.r.mat === r.mat && p.r.c[0] === r.c[0] && p.r.c[1] === r.c[1] && p.r.shade === r.shade); if (k < 0 && parts.length >= PARTS - 5) k = 0; if (k < 0) { k = parts.length; parts.push({ r }); } return k; });
   // the made veil and shawl, and what is held: rigid, each with a finer and a coarser list
   const extra = []; let nv = order.length;
   const grid = (g, nu, us, vs, us2, vs2, kind, mesh) => {
     const at = new Map(), pick = []; const id = (i, j) => { const k = j * (nu + 1) + i; let x = at.get(k); if (x === undefined) { x = pick.length; at.set(k, x); pick.push(k); } return x; };
     const list = (U, W2) => { const o = []; for (let j = 0; j + 1 < W2.length; j++) for (let i = 0; i + 1 < U.length; i++) { const a = id(U[i], W2[j]), b = id(U[i + 1], W2[j]), c = id(U[i], W2[j + 1]), d = id(U[i + 1], W2[j + 1]); o.push(a, c, b, b, c, d); } return o; };
-    const l0 = list(us, vs), l1 = list(us2, vs2); extra.push({ kind, g, pick, l: [l0, l0, l1, l1], v0: nv, mesh }); nv += pick.length; };
+    const l0 = list(us, vs), l1 = list(us2, vs2); extra.push({ kind, g, pick, l: [l0, kind === 'veil' || kind === 'mantle' ? l1 : l0, l1, l1], v0: nv, mesh }); nv += pick.length; };
   const step = (n2, s) => { const o = []; for (let i = 0; i < n2; i += s) o.push(i); o.push(n2); return o; };
-  if (ward.veil) grid(ward.veil.geometry, 16, step(16, 2), step(14, 2), step(16, 4), step(14, 4), 'veil', ward.veil);
+  if (ward.veil) grid(ward.veil.geometry, 16, step(16, 2), step(14, 2), step(16, 4), [0, 2, 4, 6, 10, 14], 'veil', ward.veil);
+  if (ward.mantle) grid(ward.mantle.geometry, 16, step(16, 2), [0, 1, 2, 3, 5], step(16, 4), [0, 2, 5], 'mantle', ward.mantle);
   if (ward.shawl) grid(ward.shawl.geometry, 5, [0, 2, 5], step(16, 2), [0, 5], step(16, 4), 'shawl', ward.shawl);
   for (const id of TOOLS) { const g = toolGeo(id), all = Array.from({ length: g.attributes.position.count }, (_, q) => q), i = g.index ? [...g.index.array] : all; extra.push({ kind: id, g, pick: all, l: [i, i, i, []], v0: nv }); nv += all.length; }
   for (const e of extra) { e.part = parts.length; parts.push({ kind: e.kind }); }
@@ -206,11 +198,11 @@ export class Stills {
       const o = wornOf(look, kit.woman); wide = look.tall * look.wide; tall = look.tall;
       kit.parts.forEach((p, k) => {
         if (p.r) keep[k] = runDress(p.r, look, o, rgb);
-        else { const c = p.kind === 'veil' ? kit.woman && o.hd : p.kind === 'shawl' ? !kit.woman && look.shawl && o.up : tools[p.kind]; keep[k] = c ? 1 : 0; if (c) { rgb[0] = c[0]; rgb[1] = c[1]; rgb[2] = c[2]; } }
+        else { const c = p.kind === 'veil' || p.kind === 'mantle' ? kit.woman && o.hd : p.kind === 'shawl' ? !kit.woman && look.shawl && o.up : tools[p.kind]; keep[k] = c ? 1 : 0; if (c) { rgb[0] = c[0]; rgb[1] = c[1]; rgb[2] = c[2]; } }
         for (let q = 0; q < 3; q++) C[k * 3 + q] = Math.min(1, rgb[q]);
       });
       // (a body with a shawl or veil of its own needs none of the made ones)
-      const own = (re) => kit.parts.some((p) => p.r && re.test(p.r.mat)); kit.parts.forEach((p, k) => { if ((p.kind === 'veil' && own(/^veil/i)) || (p.kind === 'shawl' && own(/^(uttariya|shawl)/i))) keep[k] = 0; });
+      const own = (re) => kit.parts.some((p) => p.r && re.test(p.r.mat)); kit.parts.forEach((p, k) => { if (((p.kind === 'veil' || p.kind === 'mantle') && own(/^veil/i)) || (p.kind === 'shawl' && own(/^(uttariya|shawl)/i))) keep[k] = 0; });
     }
     // his corners into their place, his colours in them
     const A = this.at, v0 = this.v0(i), b0 = this.b0(i), n = kit.nv; A.position.array.set(kit.P, v0 * 3); A.normal.array.set(kit.N, v0 * 4); A.skinWeight.array.set(kit.SW, v0 * 4); const S = A.skinIndex.array, H = A.color.array, half = Array.from(C, HALF);
