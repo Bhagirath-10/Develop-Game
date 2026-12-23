@@ -1,0 +1,27 @@
+{
+ "preview_run": "51092513419",
+ "tests": [
+  {
+   "name": "missions_a",
+   "file": "test_missions_a.mjs",
+   "env": {}
+  },
+  {
+   "name": "missions_b",
+   "file": "test_missions_b.mjs",
+   "env": {}
+  },
+  {
+   "name": "walls",
+   "file": "test_walls.mjs",
+   "env": {}
+  },
+  {
+   "name": "solid-town-follow",
+   "file": "test_solid.mjs",
+   "env": {
+    "SOLID_PARTS": "town,follow"
+   }
+  }
+ ]
+}

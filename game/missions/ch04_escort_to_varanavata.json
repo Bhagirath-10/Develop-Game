@@ -5,7 +5,7 @@
   "title": {
     "key": "m.ch04_escort_to_varanavata.title",
     "en": "Escort to Varanavata",
-    "hi": "वारणावत तक रक्षा"
+    "hi": "वारणावत की राह"
   },
   "summary": {
     "key": "m.ch04_escort_to_varanavata.summary",
@@ -185,7 +185,7 @@
           "hud": {
             "key": "m.ch04_escort_to_varanavata.o.send_home",
             "en": "Optional: gently turn the mourners back home (5).",
-            "hi": "वैकल्पिक: शोक करते लोगों को प्यार से घर लौटाओ (5)।"
+            "hi": "चाहो तो: रोते लोगों को प्यार से घर लौटाओ (5)।"
           },
           "target": "npc_a_townsman",
           "count": 5,
@@ -373,7 +373,9 @@
         {
           "do": "set_blip",
           "id": "loc_pashupati_festival"
-        }
+        },
+        { "do": "spawn_npc", "id": "tail", "npc": "npc_x_purochana_spy", "model": "townsman", "location": "loc_pashupati_festival" },
+        { "do": "set_npc_task", "id": "tail", "task": "stand_guard" }
       ],
       "objectives": [
         {
@@ -386,12 +388,7 @@
           },
           "location": "loc_pashupati_festival",
           "radius_m": 6,
-          "params": {
-            "watchers": [
-              "purochana_men"
-            ],
-            "detect_meter_s": 2.0
-          }
+          "params": { "watchers": ["purochana_men", "tail"], "detect_meter_s": 2.0, "seen_flag": "ch04.followed_to_contact" }
         },
         {
           "id": "the_words",
@@ -407,21 +404,32 @@
           }
         }
       ],
-      "fail": [
+      "fail": [],
+      "next": [ { "if": { "type": "flag", "flag": "ch04.followed_to_contact", "equals": true }, "goto": "the_tail" }, { "goto": "pass" } ]
+    },
+    {
+      "id": "the_tail",
+      "checkpoint": true,
+      "on_enter": [ { "do": "set_npc_task", "id": "tail", "task": "flee" }, { "do": "play_dialogue", "conversation": "c_tail" } ],
+      "objectives": [
         {
-          "id": "followed",
-          "when": {
-            "type": "flag",
-            "flag": "ch04.followed_to_contact",
-            "equals": true
-          },
-          "reason": {
-            "key": "m.ch04_escort_to_varanavata.f.followed",
-            "en": "Purochana's man followed you to the meeting. The steward walks away.",
-            "hi": "पुरोचन का आदमी तुम्हारे पीछे-पीछे भेंट तक आ गया। कारिंदा मुँह फेरकर चला जाता है।"
-          }
+          "id": "catch_tail",
+          "type": "follow",
+          "hud": { "key": "m.ch04e.o.tail", "en": "Purochana's man saw you! Catch him", "hi": "पुरोचन के आदमी ने देख लिया! उसे पकड़ो" },
+          "target": "obj_tail",
+          "location": "loc_purochana_post",
+          "radius_m": 8,
+          "params": { "catch_m": 3, "lost_flag": "ch04.tail_reached_purochana" }
         }
       ],
+      "fail": [
+        {
+          "id": "tail_told",
+          "when": { "type": "flag", "flag": "ch04.tail_reached_purochana", "equals": true },
+          "reason": { "key": "m.ch04e.f.tail", "en": "He reached Purochana. The steward walks away.", "hi": "वह पुरोचन तक पहुँच गया। प्रबंधक चला गया।" }
+        }
+      ],
+      "on_exit": [ { "do": "set_npc_task", "id": "tail", "task": "idle" } ],
       "next": "pass"
     }
   ],
@@ -476,8 +484,8 @@
           "mood": "neutral",
           "text": {
             "key": "d.ch04_escort_to_varanavata.c_vidura_man.2",
-            "en": "Your master is the chamberlain. What does he want with a potter's son?",
-            "hi": "आपके स्वामी क्षत्ता हैं। उन्हें एक कुम्हार के बेटे से क्या काम?"
+            "en": "What does the king's minister want with a potter's son?",
+            "hi": "राजा के मंत्री को एक कुम्हार के बेटे से क्या काम?"
           }
         },
         {
@@ -674,7 +682,7 @@
           "text": {
             "key": "d.ch04_escort_to_varanavata.c_purochana.choice.double",
             "en": "Gladly, sir. You will hear everything. (And Sumukha will hear it first.)",
-            "hi": "खुशी से, श्रीमान। आपको सब सुनने को मिलेगा। (और सुमुख को पहले।)"
+            "hi": "ख़ुशी से, श्रीमान। आपको सब सुनने को मिलेगा। (और सुमुख को पहले।)"
           },
           "requires": {
             "type": "skill_at_least",
@@ -764,6 +772,17 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_tail",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_o_sumukha",
+          "mood": "urgent",
+          "text": { "key": "d.ch04e.tail.1", "en": "That man is Purochana's. Stop him, or we are done.", "hi": "वह पुरोचन का आदमी है। रोको, वरना सब समाप्त।" }
+        }
+      ]
     }
   ],
   "medals": [
@@ -784,8 +803,8 @@
       "id": "quick_wheel",
       "text": {
         "key": "m.ch04_escort_to_varanavata.medal.wheel",
-        "en": "Fit the wheel in under 40 seconds.",
-        "hi": "40 सेकंड से कम में पहिया लगाओ।"
+        "en": "Fit the wheel in under 60 seconds.",
+        "hi": "60 सेकंड से कम में पहिया लगाओ।"
       },
       "check": {
         "type": "not",
@@ -796,6 +815,11 @@
           }
         ]
       }
+    },
+    {
+      "id": "unseen_contact",
+      "text": { "key": "m.ch04e.medal.contact", "en": "Reach the meeting unseen", "hi": "बिना किसी को दिखे भेंट की जगह पहुँचो" },
+      "check": { "type": "not", "of": [ { "type": "flag", "flag": "ch04.followed_to_contact", "equals": true } ] }
     }
   ],
   "rewards": {
@@ -885,5 +909,8 @@
       "kind": "design",
       "note": "The Sainik in the escort, the password, the cracked wheel at the Hindon ford, Purochana's offer and the meeting at the festival ground are our own invention."
     }
-  ]
+  ],
+  "fail_tips": {
+    "tail_told": { "key": "m.ch04_escort_to_varanavata.tip.tail_told", "en": "Sprint. He runs for the gatehouse.", "hi": "तेज़ दौड़ो। वह द्वार की ओर भाग रहा है।" }
+  }
 }
