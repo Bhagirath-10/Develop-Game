@@ -7,7 +7,7 @@
 // size and opacity (--touch-scale, --touch-op).  The touch stick and the look area are the 3D view's own touches
 // (main.js leaves them to this file).
 import * as THREE from 'three';
-import { inTopBand } from './labelzone.js';      // speech bubbles stay out of the HUD's top band
+import { inTopBand, bubbleBoxes, underWords } from './labelzone.js';      // speech bubbles stay out of the HUD's top band
 import { W } from '../game/player/words.js';
 import { WHEEL_ORDER } from '../game/player/weapons.js';
 import { TalkUI } from './talk_ui.js';
@@ -493,12 +493,12 @@ export class Controls {
 
   // ---- every frame
   update(dt) {
-    const h = this.h, s = h.state, now = performance.now();
+    const h = this.h, s = h.state, now = performance.now(), bd0 = document.body.classList;
     this.root.classList.toggle('hi', h.lang() === 'hi');
     if (this.lang !== h.lang()) { this.lang = h.lang(); this.lastKey = ''; }
     // the lock-on ring and the dhyana marks follow their people every frame
     const lock = h.melee.lock;
-    if (lock) { const p = this.screen(lock.head(_v).add(new THREE.Vector3(0, 0.15, 0))); this.ring.classList.toggle('on', !!p); if (p) { this.ring.style.left = p.x + 'px'; this.ring.style.top = p.y + 'px'; } }
+    if (lock) { const p = this.screen(lock.head(_v).add(new THREE.Vector3(0, 0.15, 0))); this.ring.classList.toggle('on', !!p); if (p) { this.ring.style.left = p.x + 'px'; this.ring.style.top = underWords(p.x, p.y, 25) + 'px'; } }
     else this.ring.classList.remove('on');
     const marks = h.bow.marks;
     while (this.marks.children.length < marks.length) el('i', 'hc-mark', this.marks);
@@ -506,11 +506,13 @@ export class Controls {
     marks.forEach((m, i) => { const p = this.screen(m.centre()); const e = this.marks.children[i]; e.style.display = p ? 'block' : 'none'; if (p) { e.style.left = p.x + 'px'; e.style.top = p.y + 'px'; } });
     this.focusEl.classList.toggle('on', h.bow.focus);
     // the people's answers
-    const bs = [...h.social.bubbles.values()];
+    // (none while a panel is open, a shop or the bag: they read through it; none at the camp's gate on the last night)
+    const bs = bd0.contains('hc-modal') || (h.game && h.game.coldOpen) ? [] : [...h.social.bubbles.values()];
     while (this.bubbles.children.length < bs.length) el('div', 'hc-bubble', this.bubbles);
     while (this.bubbles.children.length > bs.length) this.bubbles.lastChild.remove();
     // (a far one not in the top band: a witness's "Help! I saw it!" sat on the radar, and his subtitle says it too)
-    bs.forEach((b, i) => { const e = this.bubbles.children[i]; let p = this.screen(b.a.head(_v).add(new THREE.Vector3(0, 0.45, 0))); if (p && inTopBand(p.y) && b.a.pos(new THREE.Vector3()).distanceTo(this.h.state.pos) > 6) p = null; e.style.display = p ? 'block' : 'none'; if (p) { e.style.left = p.x + 'px'; e.style.top = p.y + 'px'; } if (e.textContent !== b.text) e.textContent = b.text; });
+    bs.forEach((b, i) => { const e = this.bubbles.children[i]; let p = this.screen(b.a.head(_v).add(new THREE.Vector3(0, 0.45, 0))); if (p && inTopBand(p.y) && b.a.pos(new THREE.Vector3()).distanceTo(this.h.state.pos) > 6) p = null; e.style.display = p ? 'block' : 'none'; if (p) { e.style.left = p.x + 'px'; e.style.top = p.y + 'px'; } if (e.textContent !== b.text) { e.textContent = b.text; e._w = 0; } if (p && !e._w) { e._w = e.offsetWidth; e._h = e.offsetHeight; } e._p = p; });
+    bubbleBoxes([...this.bubbles.children].filter((e) => e._p && e._w).map((e) => ({ x0: e._p.x - e._w / 2, x1: e._p.x + e._w / 2, y0: e._p.y - e._h, y1: e._p.y + 6 })));
     if (this.trayOpen) this.trayN = (this.trayN || 0) + 1;          // frames the tray has been drawn open
     // the rest ten times a second; at once when what he does has changed (a pot picked up: a tap on Drop just after it was
     // still Block when the labels had been renewed a moment before, and on a slow phone the next frame is far away; so

@@ -833,6 +833,52 @@
   body.hero-touch .hc-talk { right: var(--hm-r, 10px); bottom: var(--hm-b, 10px); top: auto; transform: none; width: var(--talk-w, 280px); max-height: calc(100vh - var(--rcol-b, 160px) - 20px); }
   body.hero-touch .hc-talk.on { grid-template-columns: 1fr 1fr; }
   body.hero-touch .hc-talk .hc-row { font-size: 13px; padding: 4px 8px; line-height: 1.15; }
+
+  /* ---- the menus on a phone: inside the safe area, rows a thumb can hit, a sign where a list goes on (more.js) */
+  .ui-panel { padding: var(--safe-t) var(--safe-r) var(--safe-b) var(--safe-l); }
+  .set-note { bottom: var(--safe-b); }
+  .ch-endings { right: calc(max(20px, 4vw) + var(--safe-r)); margin-top: var(--safe-t); }
+  .mm-col, .pz-col, .mm-foot { left: calc(max(28px, 7vw) + var(--safe-l)); }
+  .mm-col, .pz-col { padding-top: var(--safe-t); padding-bottom: var(--safe-b); }
+  .mm-foot { bottom: calc(16px + var(--safe-b)); }
+  .pz-info { right: calc(max(24px, 5vw) + var(--safe-r)); bottom: calc(max(28px, 8vh) + var(--safe-b)); }
+  .ui-layer .pf-chip { min-height: 44px; right: calc(max(16px, 3vw) + var(--safe-r)); top: calc(14px + var(--safe-t)); }
+  .ui-layer .pf-who, .ui-modal { padding: var(--safe-t) var(--safe-r) var(--safe-b) var(--safe-l); }
+  .ui-saving { left: calc(22px + var(--safe-l)); bottom: calc(20px + var(--safe-b)); }
+  .in-place { left: max(7vw, calc(var(--safe-l) + 14px)); } .in-skip { right: max(4vw, calc(var(--safe-r) + 14px)); }
+  .ui-hints { padding-right: calc(max(20px, 4vw) + var(--safe-r)); padding-left: calc(max(20px, 4vw) + var(--safe-l)); padding-bottom: calc(12px + var(--safe-b)); }
+  .u-more.more-dn { -webkit-mask-image: linear-gradient(#000 calc(100% - 34px), rgba(0, 0, 0, 0.25)); mask-image: linear-gradient(#000 calc(100% - 34px), rgba(0, 0, 0, 0.25)); }
+  .u-more.more-up { -webkit-mask-image: linear-gradient(rgba(0, 0, 0, 0.25), #000 26px); mask-image: linear-gradient(rgba(0, 0, 0, 0.25), #000 26px); }
+  .u-more.more-up.more-dn { -webkit-mask-image: linear-gradient(rgba(0, 0, 0, 0.25), #000 26px, #000 calc(100% - 34px), rgba(0, 0, 0, 0.25)); mask-image: linear-gradient(rgba(0, 0, 0, 0.25), #000 26px, #000 calc(100% - 34px), rgba(0, 0, 0, 0.25)); }
+  .u-more-dn { position: sticky; bottom: calc(6px - var(--more-pb, 0px)); align-self: center; justify-self: center; flex: none; display: none; width: 0; height: 0; margin: 0 0 0 50%; grid-column: 1 / -1; pointer-events: none; z-index: 2; }
+  .mm-list > .u-more-dn, .pz-list > .u-more-dn, .p-body.set > .u-more-dn, .p-body.jy > .u-more-dn, .p-body.cr > .u-more-dn { margin: 0; } .p-body.cr > .u-more-dn { align-self: flex-end; }
+  .u-more-dn::after { content: ""; position: absolute; left: -6px; bottom: 6px; width: 12px; height: 12px; border: solid var(--u-gold2); border-width: 0 3px 3px 0; transform: rotate(45deg); filter: drop-shadow(0 0 3px #000); }
+  .more-dn > .u-more-dn { display: block; }
+  @media (max-height: 500px) {
+    .mm-col, .pz-col, .mm-foot { left: calc(max(20px, 5vw) + var(--safe-l)); }
+    .mm-col, .pz-col { padding-top: calc(8px + var(--safe-t)); padding-bottom: calc(6px + var(--safe-b)); }
+    .mm-list, .pz-list { min-height: 0; overflow: hidden auto; scrollbar-width: none; }
+    .mm-list::-webkit-scrollbar, .pz-list::-webkit-scrollbar { display: none; }
+    .mm-item, .pz-list .mm-item { flex: none; min-height: 44px; display: flex; flex-direction: column; justify-content: center; } .mm-item::before { left: 0; }
+    .mm-foot { display: none; }                          /* (the title says it) */
+    .mm-note { position: fixed; right: calc(16px + var(--safe-r)); bottom: calc(10px + var(--safe-b)); margin: 0; }
+    .pz-info { right: calc(14px + var(--safe-r)); bottom: calc(14px + var(--safe-b)); }
+    .p-back, .set-ctl .arr.wide, .p-body .ui-btn, .md-btns .ui-btn { min-height: 44px; } .p-head { height: 50px; } .p-back { min-width: 64px; }
+    .set-row, .ch-item, .mp-item, .jr-chh { min-height: 44px; }
+    .set-ctl .arr { width: 40px; height: 40px; } .set-ctl input[type=range] { height: 40px; }
+    .ui-title .t-name { font-size: clamp(34px, 8vw, 64px); }
+  }
+  @media (max-width: 720px) {
+    .ui-layer .ui-title.t-has-save .t-name { font-size: 5.6vw; } .ui-layer .pf-chip span { max-width: 5.5em; }
+  }
+  /* the chapters on a small phone held sideways: the list and the chapter side by side, as on a wider one */
+  @media (min-width: 480px) and (max-width: 640px) { .p-body.ch { grid-template-columns: 210px 1fr; gap: 0 16px; overflow: hidden; } }
+  .ch-list { padding-bottom: 12px; }
+
+  /* the goal of the moment and its metres on a dark plate: white and gold on a white sky or in its own beam of light
+     could not be read (and with a rim, for fire and night) */
+  #game-ui .g-objective:not(:empty) { padding: 3px 12px 4px; border-radius: var(--hud-r); background: rgba(14, 11, 8, 0.78); box-shadow: 0 0 0 1px rgba(255, 244, 222, 0.14); }
+  #game-ui .g-objective .d, #game-ui .g-next .d { color: #ffd98a; font-weight: 600; white-space: nowrap; }
 </style>
 </head>
 <body>

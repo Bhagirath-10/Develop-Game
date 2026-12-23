@@ -18,6 +18,7 @@ import { mgw, mgTitle, reciteParts, reciteWord } from './minigame_words.js';
 import { Small, smallCss } from './smallgames/index.js';
 import { SKY } from './smallgames/art.js';
 import { isNight } from './city_rules.js';
+import { withPlace } from './hindi.js';            // "… के पास": the name in its oblique form
 import { audio } from '../audio/audio.js';
 import { gltfLoader } from '../gltf.js';
 import { makeChariot, makeHorse, CHARIOT } from './player/mount.js';
@@ -38,7 +39,7 @@ const WORDS = {
   got_him: { en: 'He holds on. Back to the steps!', hi: 'उसने पकड़ लिया। अब घाट पर!' },
 };
 const cutFrom = (m) => m + Math.min(80, 2 * m);       // a road longer than this is cut to its last m metres
-const say = (lang, k, a = {}) => (WORDS[k][lang] || WORDS[k].en).replace(/\{(\w+)\}/g, (_, x) => a[x]);
+const say = (lang, k, a = {}) => withPlace(WORDS[k][lang] || WORDS[k].en, a.p, 'p').replace(/\{(\w+)\}/g, (_, x) => a[x]);
 const RIDE_TOP = 12.2;                      // nobody is led faster than the hero's horse gallops (player/mount.js)
 // follow params with which the led one keeps his own speed: the player tails him, or must keep a distance from him
 const OWN_PACE = ['watchers', 'patrols', 'detect_meter_s', 'stay_hidden', 'seen_flag', 'detect_flag', 'half_seen_flag', 'half_flag', 'glance_flag', 'fail_flag', 'min_distance_m', 'min_gap_m', 'min_m', 'keep_distance_m'];

@@ -229,6 +229,7 @@ this.draw = new CityDraw(this); this.folk = new Market(this); this.lands = []; t
   // ---------------------------------------------------------------- how many now
   allowed() {
     const g = this.g; if (!this.on || (g.sabha && g.sabha.on)) return false;
+    if (g.coldOpen) return false;                      // the last night of the war, at the camp's gate: no townspeople, no cows
     if (g.cine && this.ownCrowd()) return false;
     return true;
   }
@@ -786,7 +787,8 @@ this.draw = new CityDraw(this); this.folk = new Market(this); this.lands = []; t
     if (!who) return; const n = who, role = n.role, bad = (g.heat && g.heat.level > 0) || (g.progress && g.progress.dharma <= -30), ride = this.riding(); let k;
     if (n.mate) k = 'talk'; else if (bad) k = 'fear'; else if (ride && Math.random() < 0.7) k = 'horse'; else if (role === 'seller') { k = 'seller'; n.hail = 2.2; } else if (role === 'buyer') k = 'buyer'; else if (n.c.cls === 'guard') k = 'guard'; else if (n.c.cls === 'child') k = 'child';
     else if (n.beast) k = 'herd'; else if ((n.load.id && HEADLOAD.has(n.load.id)) || n.load.id === 'yoke') k = Math.random() < 0.7 ? 'load' : 'greet'; else if (n.c.cls === 'old') k = Math.random() < 0.6 ? 'elder' : 'greet';
-    else k = R.isNight(hr) ? 'greet_night' : Math.random() < 0.5 ? 'greet' : hr < 9 ? 'greet_morning' : hr > 16.5 ? 'greet_evening' : 'greet';
+    else k = 'greet';
+    if (k === 'greet') k = R.greetAt(hr);
     this.say(n, k); if (/greet|elder/.test(k)) { n.nod = 1.6; n.glancing = true; n.glanceT = 2.5; } this.sayT = rnd(11, 22);
   }
 

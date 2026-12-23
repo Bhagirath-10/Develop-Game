@@ -49,7 +49,7 @@ export const S = {
     s_group_lang: 'Language', s_group_display: 'Display', s_group_controls: 'Controls', s_group_sound: 'Sound', s_group_game: 'Game',
     s_music_on: 'Music', s_ambience: 'Ambience volume',
     s_audio_note: 'Sound starts at your first touch.', s_diff_note: 'How foes fight: their turns, speed, numbers and blows.',
-    s_reset: 'Reset', s_quality_now: 'now',
+    s_reset: 'Reset all settings', s_reset_q: 'Set all settings back? Your saves stay.', s_quality_now: 'now',
     s_perf: 'Show FPS', s_perf_note: 'FPS and load times in a corner',
     // saves
     slot_auto: 'Autosave', slot_manual: 'Save', empty: 'Empty', save_here: 'Save here', overwrite: 'Replace this save?', saved: 'Saved',
@@ -100,7 +100,7 @@ export const S = {
     s_group_lang: 'भाषा', s_group_display: 'दृश्य', s_group_controls: 'नियंत्रण', s_group_sound: 'ध्वनि', s_group_game: 'खेल',
     s_music_on: 'संगीत', s_ambience: 'परिवेश की आवाज़',
     s_audio_note: 'ध्वनि पहले स्पर्श से शुरू होती है।', s_diff_note: 'शत्रु कैसे लड़ें: उनकी बारी, गति, संख्या और वार।',
-    s_reset: 'पहले जैसा करें', s_quality_now: 'अभी',
+    s_reset: 'सब सेटिंग पहले जैसी करें', s_reset_q: 'सब सेटिंग पहले जैसी करें? सहेजे खेल रहेंगे।', s_quality_now: 'अभी',
     s_perf: 'FPS दिखाएँ', s_perf_note: 'कोने में FPS और लोड का समय',
     slot_auto: 'स्वतः सहेजा', slot_manual: 'सहेजा खेल', empty: 'खाली', save_here: 'यहाँ सहेजें', overwrite: 'इसे बदलें?', saved: 'सहेज लिया',
     load_q: 'लोड करें? बिना सहेजा खेल खो जाएगा।', quit_q: 'बाहर जाएँ? बिना सहेजा खेल खो जाएगा।',

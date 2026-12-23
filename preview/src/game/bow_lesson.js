@@ -4,6 +4,7 @@
 // flag hint.bow_done).  Draw also turns the view while the thumb slides on it, so one thumb draws, aims and lets go.
 //   new BowLesson(game)     lesson.buttons(on), lesson.update() per frame, lesson.shot(draw) when the string is let go
 import { glowEl } from '../ui/glow.js';
+import { inputMode } from '../ui/padmode.js';
 
 const W = {
   en: { aim: 'Aim', draw: 'Draw', hold: 'Hold “Draw”', slide: 'Slide to aim. Let go!', short: 'Too soon. Hold it longer.' },
@@ -18,7 +19,7 @@ export class BowLesson {
   // the round begins: the lesson if he has never shot; else (or with a mouse) the short word as before
   begin() {
     const g = this.g;
-    if (!this.touch()) { this.step = null; g.hud.showHint(g.hud.t('aim_help'), 8); return; }
+    if (!this.touch() || inputMode() === 'pad') { this.step = null; g.hud.showHint(g.hud.t(inputMode() === 'pad' ? 'aim_pad' : 'aim_help'), 8); return; }
     this.step = g.flags.get(FLAG) ? null : 'hold'; this.said = null;
   }
   buttons(on) {

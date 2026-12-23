@@ -173,6 +173,8 @@ export class PauseMap {
     }
   }
   pad(dx, dy, dz) { if (dx || dy) this.pan(dx * 14, dy * 14); if (dz) this.zoom(1 + dz * 0.06); }
+  // a built town's name in Hindi (its tile has only the English one)
+  townHi(name) { const t = this.ml && this.ml.land.spec.settlements.find((x) => x.name === name); return PLACE_HI[t ? t.id : String(name).toLowerCase().replace(/\W+/g, '_')] || name; }
   redraw() { if (this.raf) return; this.raf = requestAnimationFrame(() => { this.raf = 0; this.draw(); }); }
 
   // a place's card: its name in both languages, what it is, a ride there (found places) and a mark
@@ -338,8 +340,8 @@ export class PauseMap {
         const [x, y] = this.toScreen(p.x, p.y); if (x < -80 || y < -40 || x > w + 80 || y > h + 40) continue;
         if (shown.some(([a, b]) => Math.abs(a - x) < 110 && Math.abs(b - y) < 26)) continue;
         const size = big ? Math.round(Math.min(24, Math.max(14, s * 0.02))) : 13;
-        ctx.font = `${big ? '700' : '600'} ${size}px Georgia, "Noto Serif", serif`;
-        const nm = big ? p.name.toUpperCase() : p.name;
+        ctx.font = lang === 'hi' ? `${big ? '700' : '600'} ${size + 1}px "Tiro Devanagari Hindi", "Noto Serif Devanagari", FreeSerif, serif` : `${big ? '700' : '600'} ${size}px Georgia, "Noto Serif", serif`;
+        const nm = lang === 'hi' ? this.townHi(p.name) : big ? p.name.toUpperCase() : p.name;
         const hw = ctx.measureText(nm).width / 2 + 4, hh = size / 2 + 3;
         const y0 = y - (big ? 0 : 16);
         const hits = (Y) => marks.filter((o) => o.x + o.r > x - hw && o.x - o.r < x + hw && o.y + o.r > Y - hh && o.y - o.r < Y + hh).length;
@@ -349,6 +351,7 @@ export class PauseMap {
         shown.push([x, best]);
         ctx.lineWidth = big ? 4 : 3; ctx.strokeStyle = 'rgba(20,14,8,0.8)'; ctx.fillStyle = big ? '#fff3d6' : '#f4ead6';
         ctx.strokeText(nm, x, best); ctx.fillText(nm, x, best);
+        for (let xx = x - hw + hh; xx <= x + hw - hh + 1; xx += hh) marks.push({ x: xx, y: best, r: hh });     // (the town's own icon came next and lay on it: "HAST_PURA")
       }
     }
     // the land's towns and camps: icons (gold: found, a ride there) and names in both languages; Bharata's names
@@ -416,4 +419,3 @@ export class PauseMap {
 }
 const BIG_TOWN = new Set(['capital', 'city', 'town']);
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-void PLACE_HI;

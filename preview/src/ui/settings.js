@@ -30,10 +30,15 @@ export function defaults(fromUi) {
   return d;
 }
 
+// a blocked store (a private window): the settings are kept here for this session (the language chosen on the first
+// screen was lost again when the game began)
+const kept = new Map();
+const read = () => { try { const raw = localStorage.getItem(KEY()); if (raw) return raw; } catch { /* no storage */ } return kept.get(KEY()) || null; };
+
 export function loadSettings(fromUi) {
   const d = defaults(fromUi);
   try {
-    const raw = localStorage.getItem(KEY());
+    const raw = read();
     if (raw) { const s = JSON.parse(raw); for (const k of Object.keys(d)) if (s[k] !== undefined && typeof s[k] === typeof d[k]) d[k] = s[k]; }
     if (d.language !== 'hi') d.language = 'en';      // an old 'system' setting: English, as that player has seen it so far
     if (!raw && activeProfile()) d.language = 'en';  // a player from before the choice on the first screen, who never opened Settings: as it was
@@ -44,7 +49,8 @@ export function loadSettings(fromUi) {
 }
 
 export function storeSettings(s) {
-  try { localStorage.setItem(KEY(), JSON.stringify(s)); return true; } catch { return false; }
+  const raw = JSON.stringify(s);
+  try { localStorage.setItem(KEY(), raw); kept.delete(KEY()); return true; } catch { kept.set(KEY(), raw); return false; }
 }
 
 // the language to show: the player's setting (English till he chooses Hindi), or a test page's ?lang=hi

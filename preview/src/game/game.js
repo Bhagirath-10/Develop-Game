@@ -35,7 +35,7 @@ import { Bins, kitMaterials, smallCrown } from '../render/kit.js';
 import { audio } from '../audio/audio.js';
 import { drawShopBlip } from './economy.js';
 import { failCard, wireMissionCard, missionCardTest, oneLine } from './mission_card.js';
-import { inTopBand, inFeed } from '../ui/labelzone.js';
+import { inTopBand, inFeed, wantLabel, settleLabels } from '../ui/labelzone.js';
 import { clueHidesMarker } from '../ui/guidance.js';
 import { Acting } from './acting.js';
 import { Leavers, OfferClock } from './comings.js';
@@ -46,6 +46,7 @@ import { Tallies, gameSenses } from './tallies.js';
 import { warnClosing } from './closing.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+const _lv = { x: 0, y: 0, dist: 0 };
 const UP = V(0, 1, 0);
 const flat = (v) => V(v.x, 0, v.z);
 const yawTo = (from, to) => Math.atan2(to.x - from.x, to.z - from.z);
@@ -1484,13 +1485,14 @@ class Game {
     if (show) {
       const v = this.sceneOf(this.onGround(this.kmToF0(p))).add(V(0, 4.6, 0));
       const dist = flat(v).distanceTo(flat(this.state.pos)); v.project(this.camera);
-      show = dist > 4.5 && dist < 600 && v.z < 1 && v.z > -1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1 && !inTopBand((-v.y * 0.5 + 0.5) * innerHeight);
+      show = dist > 4.5 && dist < 600 && v.z < 1 && v.z > -1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1 && !inTopBand((-v.y * 0.5 + 0.5) * innerHeight); _lv.x = v.x; _lv.y = v.y; _lv.dist = dist;
       if (show) {
         if (el.textContent !== name) el.textContent = name;
-        el.style.left = `${(v.x * 0.5 + 0.5) * innerWidth}px`; el.style.top = `${(-v.y * 0.5 + 0.5) * innerHeight}px`;
       }
     }
     el.style.display = show ? 'block' : 'none';
+    if (show) wantLabel(el, (_lv.x * 0.5 + 0.5) * innerWidth, (-_lv.y * 0.5 + 0.5) * innerHeight, 2, _lv.dist);
+    settleLabels();                         // the names and the place find their places (labelzone.js)
     this.placeLabelName = name; this.placeLabelShown = show;
   }
   // is his body on the screen: loaded, shown, and no wall between (looked at now and then; no name floats over an empty
@@ -1507,6 +1509,7 @@ class Game {
   updateTags() {
     const box = document.getElementById('labels'); const cam = this.camera; const w = innerWidth, h = innerHeight;
     const bub = this.c.heroControls && this.c.heroControls.social ? this.c.heroControls.social.bubbles : null;     // a person speaking in a bubble: the bubble, not his name under it
+    const talk = this.c.heroControls && this.c.heroControls.social && this.c.heroControls.social.promptWho;            // the one he can talk to now
     for (const n of this.npcs.values()) {
       let el = this.tags.get(n.id);
       if (!el) { el = document.createElement('div'); el.className = 'label g-tag'; box.appendChild(el); this.tags.set(n.id, el); el.dataset.npc = n.npcId; }
@@ -1517,7 +1520,7 @@ class Game {
       const html = `${this.hud.name(n.npcId)}${n.standIn && document.body.classList.contains('debug') ? ' <small>· stand-in</small>' : ''}` + (n.meter > 0 ? `<i class="eye" style="--m:${n.meter.toFixed(2)}"></i>` : '');
       if (el.innerHTML !== html) el.innerHTML = html;
       if (!html) { el.style.display = 'none'; continue; }          // nobody's name: no empty plate
-      el.style.left = `${(p.x * 0.5 + 0.5) * w}px`; el.style.top = `${(-p.y * 0.5 + 0.5) * h}px`;
+      wantLabel(el, (p.x * 0.5 + 0.5) * w, (-p.y * 0.5 + 0.5) * h, talk && talk.ref === n ? 0 : n.meter > 0 ? 1 : 3, dist);
     }
   }
 
