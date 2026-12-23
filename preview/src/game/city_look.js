@@ -25,6 +25,7 @@ const matName = (m) => ((m && m.name) || '').replace(/_glb/g, '').replace(/\.\d+
 // never on a passer-by: weapons, crowns, gold and gems, the hunter's feathers, the soldier's straps
 const AWAY_MAT = /^(gold|ruby|emerald|pearl|silver|capcloth|feather|forest_feather|quill|quiverleather|arrow_wood|bone|bead|spear|leather|steel|iron|seed|wood)/i;
 const AWAY_NAME = /^(bow|arrow|quiver|crown|mukuta|kirita|spear|cone|sphere|mace|sword|shield|necklace|pendant|peacock|strap|bracer)/i;
+const CLOTHS = /^(dhoti|sash|choli|blouse|skirt|sari|lungi|uttariya|veil|shawl|turban)/i, MAPPED = 1.55;
 const HAIR = /^hair_\d+_(shell|cap|cards)|^hair_cap/i;
 
 // ---------------------------------------------------------------- one body's parts, found once for each model
@@ -80,7 +81,9 @@ export function farRuns(rig) {
   for (let i = 1; i <= pos.count; i++) {
     if (i < pos.count && col.getX(i) === col.getX(start) && col.getY(i) === col.getY(start) && col.getZ(i) === col.getZ(start)) continue;
     const o = find(start); const m = o && (Array.isArray(o.material) ? o.material[0] : o.material);
-    runs.push({ v0: start, v1: i, mat: matName(m), name: o ? nameOf(o) : '', c: [col.getX(start), col.getY(start), col.getZ(start)] }); start = i;
+    // (tint: what the cloth's own picture makes of a dye on the whole body, Wardrobe.dye below; the far body has no pictures)
+    const c = [col.getX(start), col.getY(start), col.getZ(start)], tint = m && m.map && CLOTHS.test(matName(m)) ? [m.color.r, m.color.g, m.color.b].map((x, k) => Math.min(1.3, (c[k] / Math.max(x, 1e-3)) * MAPPED)) : null;
+    runs.push({ v0: start, v1: i, mat: matName(m), name: o ? nameOf(o) : '', c, tint }); start = i;
   }
   kits.set(pos, runs); return runs;
 }
@@ -96,7 +99,7 @@ export function runDress(r, look, { up, lo, hd, woman, beard, grey }, rgb) {
   else if (/^(choli|blouse)/i.test(mn)) d = up; else if (/^sash/i.test(mn)) d = woman ? lo : up; else if (/^(dhoti|skirt|sari|lungi)/i.test(mn)) d = lo;
   else if (/^human\.body/i.test(mn)) { rgb[0] = c[0] * look.skin; rgb[1] = c[1] * look.skin; rgb[2] = c[2] * look.skin; return 1; }
   else if (HAIR.test(mn)) { d = grey ? GREY : c; k = beard === 'dark' || beard === 'grey' || woman ? 1 : 2; if (woman && hd && /cards/i.test(mn)) k = 0; }        // (a woman's braid lies under her veil)
-  const q = d || c, s = r.shade || 1; rgb[0] = q[0] * s; rgb[1] = q[1] * s; rgb[2] = q[2] * s; return k;        // (shade: the folds of a skirt)
+  const q = d || c, s = r.shade || 1, t = d && r.tint; for (let e = 0; e < 3; e++) rgb[e] = q[e] * s * (t ? t[e] : 1); return k;        // (shade: the folds of a skirt)
 }
 const GREY = [0.2, 0.2, 0.21];
 // what a look wears, in the wardrobe's words
@@ -160,7 +163,7 @@ export class Wardrobe {
   dye(m, base, d, k = 1) {
     if (!d) { m.color.copy(base); return; }
     // (a woven cloth's picture is light grey to cream: the dye a little stronger under it)
-    m.color.setRGB(d[0], d[1], d[2]); m.color.multiplyScalar(m.map ? 1.55 * k : k);
+    m.color.setRGB(d[0], d[1], d[2]); m.color.multiplyScalar(m.map ? MAPPED * k : k);
   }
   // dress him: look = city_rules.js randomLook
   wear(look) {

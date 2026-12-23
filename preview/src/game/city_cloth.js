@@ -82,7 +82,7 @@ export function folkBody(rig, runs) {
   const F = new Float32Array(pos.count * 3); for (let i = 0; i < pos.count; i++) { F[i * 3] = pos.getX(i); F[i * 3 + 1] = pos.getY(i); F[i * 3 + 2] = pos.getZ(i); }
   const trisOf = (test) => { const o = []; for (let t = 0; t < full.length; t += 3) if (test(runs[of[full[t]]])) o.push(full[t], full[t + 1], full[t + 2]); return o; };
   const out = [];                     // { mat, name, c, shade, P, N, SI, SW, lists }
-  const add = (r, P, N, SI, SW, lists, shade = 1) => { if (lists.some((l) => l.length)) out.push({ mat: r.mat, name: r.name, c: r.c, shade, P, N, SI, SW, lists }); };
+  const add = (r, P, N, SI, SW, lists, shade = 1) => { if (lists.some((l) => l.length)) out.push({ mat: r.mat, name: r.name, c: r.c, tint: r.tint, shade, P, N, SI, SW, lists }); };
   // the real cloth's corners (all of them, not the far body's few)
   const corners = (test) => { const l = []; for (const o of rig.far.hide) { const m = Array.isArray(o.material) ? o.material[0] : o.material; if (!test(matName(m), nameOf(o))) continue; const g = o.geometry.attributes; for (let i = 0; i < g.position.count; i++) l.push({ x: g.position.getX(i), y: g.position.getY(i), z: g.position.getZ(i), si: [0, 1, 2, 3].map((e) => g.skinIndex.getComponent(i, e)), sw: [0, 1, 2, 3].map((e) => g.skinWeight.getComponent(i, e)) }); } return l; };
   const span = (l) => { let a = 1e9, b = -1e9; for (const p of l) { a = Math.min(a, p.y); b = Math.max(b, p.y); } return [b, a]; };
@@ -90,7 +90,7 @@ export function folkBody(rig, runs) {
   const ringed = (r, at, ease, near, mid, folds, tight = 0) => {
     const [top, low] = span(at); for (const [cols, rows, use] of [near, mid]) {
       const V = rings(at, cols, rows, top, low, ease, tight); if (!V) return false; const lists = use.map((u) => (u ? V.tris(u[0], u[1]) : [])), kind = (v) => (!folds ? 0 : folds === 2 ? Math.floor(v / V.cols) % 2 : Math.floor(v / V.cols) === V.rows - 1 ? 2 : (v % V.cols) % 2);
-      for (const [k, s] of folds === 2 ? [[0, 1], [1, 0.72]] : folds ? [[0, 1], [1, 0.5], [2, 0.45]] : [[0, 1]]) out.push({ mat: r.mat, name: r.name, c: r.c, shade: s, V, lists: k ? lists.map(() => []) : lists, mine: (v) => kind(v) === k, group: V });
+      for (const [k, s] of folds === 2 ? [[0, 1], [1, 0.72]] : folds ? [[0, woman ? 1.35 : 1.12], [1, woman ? 0.52 : 0.64], [2, 0.6]] : [[0, 1]]) out.push({ mat: r.mat, name: r.name, c: r.c, tint: r.tint, shade: s, V, lists: k ? lists.map(() => []) : lists, mine: (v) => kind(v) === k, group: V });
     }
     return true;
   };
@@ -133,9 +133,9 @@ export function folkBody(rig, runs) {
     take(skinR, face, SHARE.face, 0, { F: f, nor: new THREE.BufferAttribute(nr, 3), si: g.skinIndex, sw: g.skinWeight });
   }
   // (the strip under the choli's edges only near: further off it would come through)
-  if (skinR) { take(skinR, skin, SHARE.skin.map((k, i) => (i ? 0 : k))); take(skinR, bare, SHARE.skin.map((k, i) => (i ? k : -1))); }
+  if (skinR) { take(skinR, skin, SHARE.skin.map((k, i) => (i ? 0 : k))); take(skinR, bare, SHARE.skin.map((k, i) => (i ? k : -1)), 0, undefined, (v, P, i) => { if (cover[v]) { P[i] -= nor.getX(v) * 0.03; P[i + 1] -= nor.getY(v) * 0.03; P[i + 2] -= nor.getZ(v) * 0.03; } }); }
   {
-    const wr = runs.find((r) => /^uttariya/i.test(r.mat)), at = wr ? corners((m) => /^uttariya/i.test(m)) : [], V = at.length > 40 ? sling(at, 20, 0.012) : null; if (V) { out.push({ mat: wr.mat, name: wr.name, c: wr.c, shade: 0.9, V, lists: [V.tris(1), V.tris(1), V.tris(2), V.tris(2), []], mine: () => true }); doneRuns.add(wr.mat); }
+    const wr = runs.find((r) => /^uttariya/i.test(r.mat)), at = wr ? corners((m) => /^uttariya/i.test(m)) : [], V = at.length > 40 ? sling(at, 20, 0.012) : null; if (V) { out.push({ mat: wr.mat, name: wr.name, c: wr.c, tint: wr.tint, shade: 0.9, V, lists: [V.tris(1), V.tris(1), V.tris(2), V.tris(2), []], mine: () => true }); doneRuns.add(wr.mat); }
     // the turban: its rolls one over the other, closed at the top
     const tr = runs.find((r) => TURBAN.test(r.mat)), tu = tr ? corners((m) => TURBAN.test(m)) : []; if (tu.length > 60 && ringed(tr, tu, 0.004, [16, [0, 0.16, 0.36, 0.55, 0.78, 1], [[1, [0, 1, 2, 3, 4, 5]], null, null, null, null]], [10, [0, 0.2, 0.6, 1], [null, [1, [0, 1, 2, 3]], [1, [0, 1, 3]], [2, [0, 1, 3]], [2, [0, 1, 3]]]], 2, 0.8)) doneRuns.add(tr.mat);
   } if (choliR && cloth.length) { 
@@ -159,7 +159,7 @@ export function folkBody(rig, runs) {
       const c = o.V.P.length / 3; let map = groups.get(o.V); if (!map) groups.set(o.V, (map = new Int32Array(c).fill(-1)));
       for (let v = 0; v < c; v++) if (o.mine(v)) { map[v] = n++; for (let e = 0; e < 3; e++) { P.push(o.V.P[v * 3 + e]); N.push(o.V.N[v * 3 + e]); } for (let e = 0; e < 4; e++) { SI.push(o.V.SI[v * 4 + e]); SW.push(o.V.SW[v * 4 + e]); } }
     } else { n += o.P.length / 3; for (const [to, from] of [[P, o.P], [N, o.N], [SI, o.SI], [SW, o.SW]]) for (const x of from) to.push(x); o.lists.forEach((l, i) => { for (const v of l) lists[i].push(v + v0); }); }
-    R.push({ v0, v1: n, mat: o.mat, name: o.name, c: o.c, shade: o.shade });
+    R.push({ v0, v1: n, mat: o.mat, name: o.name, c: o.c, tint: o.tint, shade: o.shade });
   }
   for (const o of out) if (o.V && o.lists.some((l) => l.length)) { const map = groups.get(o.V); o.lists.forEach((l, i) => { for (const v of l) lists[i].push(map[v]); }); }
   const body = { attributes: { position: new THREE.Float32BufferAttribute(P, 3), normal: new THREE.Float32BufferAttribute(N, 3), skinIndex: new THREE.Uint16BufferAttribute(SI, 4), skinWeight: new THREE.Float32BufferAttribute(SW, 4) }, runs: R, lists: lists.map((l) => new Uint16Array(l)), of: new Uint8Array(n), woman, waist, choli: bb, neck: bt };
@@ -208,9 +208,9 @@ export function cutCloths(body, { head, chest, arm }) {
       if (body_ && x < arm.x && y < arm.y + 0.02 && y > arm.y - 0.24) { m.df = Math.max(m.df, z - chest.z); m.db = Math.max(m.db, chest.z - z); }
     }
   });
-  const W = m.w + 0.012, T = m.top + 0.014, B = m.back + 0.014, H = arm.y - head.y;            // (H: the shoulders, below the head bone)
+  const W = m.w + 0.016, T = m.top + 0.022, B = m.back + 0.018, H = arm.y - head.y;            // (H: the shoulders, below the head bone)
   // arches from the hairline back over the crown and down to the shoulders: [y of the arch's top, half its width, how far its ends hang below it, z]
-  const A = [[T * 0.955, W * 0.93, T + 0.05, 0.052], [T, W * 1.02, T + 0.10, 0.012], [T * 0.985, W * 1.06, T + 0.13, -B * 0.42], [T * 0.8, W * 1.06, T + 0.10, -B * 0.84], [T * 0.4, W * 1.05, T * 0.4 + 0.1, -B * 1.02], [0.0, W * 1.22, 0.1, -B * 1.06], [H * 0.45, W * 1.55, 0.09, -B * 1.14], [H - 0.02, W * 1.85, 0.07, -B * 1.3]];
+  const A = [[T * 0.985, W * 0.96, T + 0.05, 0.052], [T, W * 1.02, T + 0.10, 0.012], [T * 0.985, W * 1.06, T + 0.13, -B * 0.42], [T * 0.8, W * 1.06, T + 0.10, -B * 0.84], [T * 0.4, W * 1.05, T * 0.4 + 0.1, -B * 1.02], [0.0, W * 1.22, 0.1, -B * 1.06], [H * 0.45, W * 1.55, 0.09, -B * 1.14], [H - 0.02, W * 1.85, 0.07, -B * 1.3]];
   const veil = grid(16, 14, (u, v) => {
     const n = A.length - 1, f = v * n, i = Math.min(n - 1, Math.floor(f)), k = f - i, a = A[i], b = A[i + 1], y = lerp(a[0], b[0], k), w = lerp(a[1], b[1], k), h = lerp(a[2], b[2], k), z = lerp(a[3], b[3], k);
     const s = Math.sign(u - 0.5), t = Math.abs(u * 2 - 1), arc = Math.min(1, t / 0.55) * Math.PI / 2, down = Math.max(0, (t - 0.55) / 0.45), fold = 0.006 * Math.sin(u * 19 + v * 5) * Math.min(1, down + v);
@@ -218,7 +218,7 @@ export function cutCloths(body, { head, chest, arm }) {
     return [s * (w * Math.sin(arc) + down * 0.02 + fold), y - w * 0.9 * (1 - Math.cos(arc)) - down * Math.max(0, h - w * 0.9), z + down * 0.02 * (1 - v) + fold + v * v * (1 - Math.cos(arc)) * 0.05];
   });
   // round the shoulders from the left breast over the back to the right one: [share of the width, of the depth, y from the arm's joint]
-  const S = arm.x + 0.052, M = [[0.34, 0.62, 0.085], [0.66, 0.84, 0.068], [1.0, 1.0, 0.035], [1.1, 1.12, -0.06], [1.1, 1.16, -0.17], [1.12, 1.22, 0]], oy = arm.y - chest.y, open = 0.62;
+  const S = arm.x + 0.052, M = [[0.32, 0.6, 0.1], [0.66, 0.86, 0.082], [1.0, 1.0, 0.035], [1.1, 1.12, -0.06], [1.1, 1.16, -0.17], [1.15, 1.36, 0]], oy = arm.y - chest.y, open = 0.62;
   const mantle = grid(16, 5, (u, v, j) => {
     const a = open + u * (TAU - 2 * open), back = (1 - Math.cos(a)) / 2, R = M[j], fold = j < 2 ? 0 : 0.008 * Math.sin(a * 9 + 1) * (j - 1) / 3, c = Math.cos(a), s = Math.sin(a), x = Math.sign(s) * Math.pow(Math.abs(s), 0.8);
     return [x * (S * R[0] + fold), oy + (j === 5 ? lerp(-0.21, -0.4, back) + 0.012 * Math.sin(a * 5) : R[2] - 0.03 * (1 - Math.abs(s)) * (j < 3 ? 1 : 0)), c * ((c > 0 ? m.df : m.db) * R[1] + 0.02 + fold)];

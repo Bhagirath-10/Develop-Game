@@ -10,8 +10,8 @@
 //   actPose  the same pose for a real body: who comes near takes a still one's place without a jump
 // Nothing is made while they live: the triangles of those in the picture are written into one list when that set changes.
 import * as THREE from 'three';
-import { applyPose } from './player/body.js';
-import { ACTS, DROP } from './acting_acts.js';
+import { applyPose, turnAbout } from './player/body.js';
+import { ACTS } from './acting_acts.js';
 import { unpose } from '../render/crowd.js';
 import { runDress, wornOf, isBeard } from './city_look.js';
 
@@ -31,7 +31,6 @@ const POINT1 = { armR: A([0.2, -0.4, 0.9], [0.02, -0.22, 1]), spine: [-0.1, 0.16
 const LEAN1 = { armR: A([0.15, -0.72, 0.68], [0.02, -0.55, 0.85]), armL: A([-0.2, -0.95, 0.25], [0.12, -0.9, 0.42]), spine: [0, 0.62, 0] }, LEAN2 = { armR: A([0.22, -0.62, 0.75], [0.1, -0.3, 0.95]), armL: LEAN1.armL, spine: [0.08, 0.56, 0] };
 const HIPS = ACTS.proud.pose, FOLD = ACTS.attend.pose, CHIN = ACTS.think.pose, RUN = ACTS.flee.pose;
 const DUCK = { ...both(A([0.42, 0.35, 0.85], [-0.1, 0.95, 0.1])) };
-const HEELS = ACTS.tend.pose.legs;
 export const POSES = {
   s0: { c: 'sit', at: 0, p: {}, fan: 1 }, s1: { c: 'sit', at: 0.5, p: { spine: [0.03, 0.04, 0] }, fan: 1 },
   sf0: { c: 'sit', at: 0, p: { armR: FAN1, spine: [0.05, 0, 0] }, fan: 1 }, sf1: { c: 'sit', at: 0.1, p: { armR: FAN2, spine: [-0.05, 0, 0] }, fan: 1 },
@@ -48,7 +47,7 @@ export const POSES = {
   tk0: { c: 'idle', at: 0, p: CHIN }, tk1: { c: 'idle', at: 0.5, p: { ...CHIN, spine: [0.05, 0.06, 0] } },
   tw0: { c: 'idle', at: 0, p: { ...CLOTH1, spine: [0, -0.06, 0] }, cloth: 1, ware: 1 }, tw1: { c: 'idle', at: 0.4, p: { ...CLOTH2, spine: [0.08, -0.04, 0] }, cloth: 1, ware: 1 },
   tc0: { c: 'idle', at: 0, p: { armR: CALL1, spine: [0, -0.05, 0] } }, tc1: { c: 'idle', at: 0.3, p: { armR: CALL2, spine: [0, 0.04, 0] } },
-  td: { c: 'idle', at: 0, p: { ...DUCK, spine: [0, 0.75, 0], legs: HEELS }, drop: DROP.heels },
+  td: { c: 'idle', at: 0, p: { ...DUCK, spine: [0, 0.85, 0] } },
 };
 export const WALK = 6, RUNS = 6;
 for (let i = 0; i < WALK; i++) POSES['w' + i] = { c: 'walk', at: i / WALK, p: {} };
@@ -57,6 +56,13 @@ export const KEYS = Object.keys(POSES), KEY = Object.fromEntries(KEYS.map((k, i)
 const CLIP = { sit: 'sit_cross', idle: 'idle', walk: 'walk', run: 'run' };
 export const clipOf = (key) => CLIP[POSES[KEYS[key]].c];
 
+// a pose with its spine bent forward (+) or back about his own left to right line, whatever sign the body's own bend has
+const _ax = V(), _tq = new THREE.Quaternion(), _bend = { spine: [0, 0, 0] }, _rest = { armR: null, armL: null, legs: null };
+export function strike(rig, obj, p) {
+  const s = p.spine; if (s) { _bend.spine[0] = s[0]; _bend.spine[2] = s[2]; applyPose(rig, obj, _bend); if (s[1]) { _ax.set(1, 0, 0).applyQuaternion(obj.getWorldQuaternion(_tq)); for (const [n, k] of BACKBONE) turnAbout(rig.bones[n], _ax, s[1] * k); } }
+  _rest.armR = p.armR; _rest.armL = p.armL; _rest.legs = p.legs; applyPose(rig, obj, _rest);
+}
+const BACKBONE = [['DEF-spine.001', 0.3], ['DEF-spine.002', 0.35], ['DEF-spine.003', 0.35]];
 // one pose between two of them, for a real body (its arrays are used again, nothing is made)
 const _mix = { armR: new Array(7), armL: new Array(7), legs: new Array(7), spine: [0, 0, 0] }, _out = {};
 export function actPose(rig, obj, a, b, k) {
@@ -66,7 +72,7 @@ export function actPose(rig, obj, a, b, k) {
     for (let i = 0; i < 6; i++) o[i] = u[i] + (v[i] - u[i]) * k; o[6] = (x ? x[6] : 0) + ((y ? y[6] : 0) - (x ? x[6] : 0)) * k; _out[n] = o;
   }
   for (let i = 0; i < 3; i++) { const x = p.spine ? p.spine[i] : 0, y = q.spine ? q.spine[i] : 0; _mix.spine[i] = x + (y - x) * k; } _out.spine = _mix.spine;
-  applyPose(rig, obj, _out);
+  strike(rig, obj, _out);
 }
 // how much of a thing in the hands is there now (it opens and folds with the pose)
 export const useOf = (tool, a, b, k) => { const x = POSES[KEYS[a]][tool] ? 1 : 0, y = POSES[KEYS[b]][tool] ? 1 : 0; return x + (y - x) * k; };
@@ -96,7 +102,7 @@ export function toolAt(id, rig, obj, use, out) {
 }
 export const TOOLS = ['fan', 'cloth', 'ware'];
 
-export const BONES = 34, CORNERS = 1200;
+export const BONES = 38, CORNERS = 1200;
 const PARTS = 16, DEEP = /spine\.?00[56]|head|face|jaw|ear|eye/i, NECK = /spine\.?004|neck/i, boneName = (b) => (b.userData && b.userData.name) || b.name;
 // a body: { nv, P, N, SI, SW: its corners, lists: [Uint16Array x 4], run: which part each corner is of, parts, nb, M: the bones' twelve numbers for each pose }
 export function* makeKit(n) {
@@ -110,13 +116,13 @@ export function* makeKit(n) {
   const parts = [], partOf = runs.map((r, i) => { if (!worn[i]) return -1; let k = parts.findIndex((p) => p.r.mat === r.mat && p.r.c[0] === r.c[0] && p.r.c[1] === r.c[1] && p.r.shade === r.shade); if (k < 0 && parts.length >= PARTS - 5) k = 0; if (k < 0) { k = parts.length; parts.push({ r }); } return k; });
   // the made veil and shawl, and what is held: rigid, each with a finer and a coarser list
   const extra = []; let nv = order.length;
-  const grid = (g, nu, us, vs, us2, vs2, kind, mesh) => {
+  const grid = (g, nu, us, vs, us2, vs2, kind, mesh, us3 = us2, vs3 = vs2) => {
     const at = new Map(), pick = []; const id = (i, j) => { const k = j * (nu + 1) + i; let x = at.get(k); if (x === undefined) { x = pick.length; at.set(k, x); pick.push(k); } return x; };
     const list = (U, W2) => { const o = []; for (let j = 0; j + 1 < W2.length; j++) for (let i = 0; i + 1 < U.length; i++) { const a = id(U[i], W2[j]), b = id(U[i + 1], W2[j]), c = id(U[i], W2[j + 1]), d = id(U[i + 1], W2[j + 1]); o.push(a, c, b, b, c, d); } return o; };
-    const l0 = list(us, vs), l1 = list(us2, vs2); extra.push({ kind, g, pick, l: [l0, kind === 'veil' || kind === 'mantle' ? l1 : l0, l1, l1], v0: nv, mesh }); nv += pick.length; };
+    const l0 = list(us, vs), l1 = list(us2, vs2), l2 = list(us3, vs3); extra.push({ kind, g, pick, l: [l0, kind === 'veil' || kind === 'mantle' ? l1 : l0, l1, l2], v0: nv, mesh }); nv += pick.length; };
   const step = (n2, s) => { const o = []; for (let i = 0; i < n2; i += s) o.push(i); o.push(n2); return o; };
-  if (ward.veil) grid(ward.veil.geometry, 16, step(16, 2), step(14, 2), step(16, 4), [0, 2, 4, 6, 10, 14], 'veil', ward.veil);
-  if (ward.mantle) grid(ward.mantle.geometry, 16, step(16, 2), [0, 1, 2, 3, 5], step(16, 4), [0, 2, 5], 'mantle', ward.mantle);
+  if (ward.veil) grid(ward.veil.geometry, 16, step(16, 2), step(14, 2), [0, 3, 5, 8, 11, 13, 16], [0, 2, 6, 9, 14], 'veil', ward.veil, step(16, 4), [0, 2, 6, 14]);
+  if (ward.mantle) grid(ward.mantle.geometry, 16, step(16, 2), [0, 1, 2, 3, 5], [0, 3, 5, 8, 11, 13, 16], [0, 2, 5], 'mantle', ward.mantle, step(16, 4), [0, 2, 5]);
   if (ward.shawl) grid(ward.shawl.geometry, 5, [0, 2, 5], step(16, 2), [0, 5], step(16, 4), 'shawl', ward.shawl);
   for (const id of TOOLS) { const g = toolGeo(id), all = Array.from({ length: g.attributes.position.count }, (_, q) => q), i = g.index ? [...g.index.array] : all; extra.push({ kind: id, g, pick: all, l: [i, i, i, []], v0: nv }); nv += all.length; }
   for (const e of extra) { e.part = parts.length; parts.push({ kind: e.kind }); }
@@ -136,7 +142,7 @@ export function* makeKit(n) {
     const keepP = obj.position.clone(), keepR = obj.rotation.y, par = obj.parent, s0 = root.scale.clone(), y0 = root.position.y; if (par) par.remove(obj);
     obj.position.set(0, 0, 0); obj.rotation.y = 0; root.scale.set(1, 1, 1); root.position.y = -ward.footY; root.rotation.x = 0; obj.visible = root.visible = true;
     const P = POSES[KEYS[key]], clip = act.act[CLIP[P.c]] ? CLIP[P.c] : clipReady(rig, CLIP[P.c]); unpose(rig); for (const a in act.act) act.act[a].setEffectiveWeight(a === clip ? 1 : 0); if (clip) act.act[clip].time = P.at * act.by[clip].duration; act.mixer.update(0);
-    obj.updateMatrixWorld(true); applyPose(rig, obj, P.p); obj.updateMatrixWorld(true); const drop = P.drop ? P.drop * (ward.height / 1.75) : 0;
+    obj.updateMatrixWorld(true); strike(rig, obj, P.p); obj.updateMatrixWorld(true); const drop = P.drop ? P.drop * (ward.height / 1.75) : 0;
     (rig.bones['DEF-spine.005'] || rig.bones['DEF-spine.006']).getWorldPosition(v); kit.pivot[key * 3] = v.x; kit.pivot[key * 3 + 1] = v.y - drop; kit.pivot[key * 3 + 2] = v.z;
     for (const h of used) twelve(B.multiplyMatrices(sk.bones[h.j].matrixWorld, sk.boneInverses[h.j]).multiply(far.bindMatrix), E.get(h.j), key, drop);
     extra.forEach((e, i) => twelve(e.mesh ? e.mesh.matrixWorld : toolAt(e.kind, rig, obj, P[e.kind] ? 1 : 0, B), X[i], key, drop));
