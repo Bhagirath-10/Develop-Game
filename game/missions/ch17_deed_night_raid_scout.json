@@ -10,7 +10,7 @@
   "summary": {
     "key": "m.ch17_deed_night_raid_scout.summary",
     "en": "Deed scouting. The evening of the eighteenth day. Nila finds you in the emptied field village. If you serve the sons of Pandu, walk the rounds of a camp that is asleep for the first time in eighteen days, and learn its gate, its tents, its horse lines and the old drain under the ditch. If you served the Kuru throne, hide in the scrub with the last of the beaten army, follow a chariot without lights, and be caught by Kritavarma, who sends you to look at the Pandava ditch for him.",
-    "hi": "अभियान की टोह। अठारहवें दिन की संध्या। नील तुम्हें खाली हुए मैदानी गाँव में पाता है। यदि तुम पांडुपुत्रों की सेवा करते हो, तो अठारह दिनों में पहली बार सोए शिविर का चक्कर लगाओ, और उसका फाटक, तंबू, अश्व-पंक्तियाँ और खाई के नीचे की पुरानी नाली जानो। यदि तुमने कुरु सिंहासन की सेवा की, तो हारी सेना के अंतिम लोगों के साथ झाड़ियों में छिपो, बिना दीपक के रथ का पीछा करो, और कृतवर्मा द्वारा पकड़े जाओ, जो तुम्हें अपने लिए पांडव खाई देखने भेजता है।"
+    "hi": "अभियान की टोह। अठारहवें दिन की संध्या। नीला तुम्हें खाली हुए मैदानी गाँव में पाती है। यदि तुम पांडुपुत्रों की सेवा करते हो, तो अठारह दिनों में पहली बार सोए शिविर का चक्कर लगाओ, और उसका फाटक, तंबू, अश्व-पंक्तियाँ और खाई के नीचे की पुरानी नाली जानो। यदि तुमने कुरु सिंहासन की सेवा की, तो हारी सेना के अंतिम लोगों के साथ झाड़ियों में छिपो, बिना दीपक के रथ का पीछा करो, और कृतवर्मा द्वारा पकड़े जाओ, जो तुम्हें अपने लिए पांडव खाई देखने भेजता है।"
   },
   "chapter": 17,
   "kingdom": "kuru",
@@ -77,7 +77,9 @@
     ],
     "keep_loadout_after": true
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "sunset",
   "stages": [
     {
@@ -180,7 +182,10 @@
             "hi": "राजकुमारों के बाहर जाते समय फाटक का पहरा लो।"
           },
           "location": "loc_pandava_camp_gate",
-          "radius_m": 10
+          "radius_m": 10,
+          "params": {
+            "cut_to_m": 129
+          }
         },
         {
           "id": "see_out",
@@ -258,7 +263,10 @@
             "hi": "धृष्टद्युम्न के तंबू में झाँको।"
           },
           "target": "npc_dhrishtadyumna",
-          "location": "loc_dhrishtadyumna_tent"
+          "location": "loc_dhrishtadyumna_tent",
+          "params": {
+            "cut_to_m": 30
+          }
         },
         {
           "id": "sons",
@@ -280,7 +288,10 @@
             "hi": "अश्व-पंक्तियाँ जाँचो। साईस खड़े-खड़े सो रहे हैं।"
           },
           "location": "loc_pandava_horse_lines",
-          "radius_m": 20
+          "radius_m": 20,
+          "params": {
+            "cut_to_m": 30
+          }
         },
         {
           "id": "thatch",
@@ -291,7 +302,10 @@
             "hi": "रसोई-पंक्तियाँ देखो: सूखा छप्पर, दबी आग।"
           },
           "location": "loc_pandava_cook_lines",
-          "radius_m": 15
+          "radius_m": 15,
+          "params": {
+            "cut_to_m": 30
+          }
         },
         {
           "id": "drain",
@@ -306,8 +320,11 @@
           "location": "loc_ditch_drain",
           "radius_m": 25,
           "params": {
+            "late_after_s": 360,
+            "late_flag": "ch17.scout_slow",
             "search": true,
-            "skill": "mriga"
+            "skill": "mriga",
+            "cut_to_m": 30
           }
         }
       ],
@@ -370,7 +387,8 @@
           "model": "pandava_picket_x6",
           "location": "loc_field_middle",
           "task": "stand_guard"
-        }
+        },
+        { "do": "set_npc_task", "id": "stragglers", "task": "walk_to", "location": "loc_raiders_banyan" }
       ],
       "objectives": [
         {
@@ -384,7 +402,8 @@
           "location": "loc_raiders_banyan",
           "radius_m": 120,
           "params": {
-            "patrols": "pandava_pickets"
+            "patrols": "pandava_pickets",
+            "cut_to_m": 129
           }
         },
         {
@@ -399,7 +418,8 @@
           "location": "loc_raiders_banyan",
           "params": {
             "min_distance_m": 40,
-            "max_distance_m": 150
+            "max_distance_m": 150,
+            "cut_to_m": 39
           }
         }
       ],
@@ -423,6 +443,21 @@
     {
       "id": "k_caught",
       "checkpoint": true,
+      "fail": [
+        {
+          "id": "seen",
+          "when": {
+            "type": "counter_at_least",
+            "counter": "seen_by_pickets",
+            "value": 3
+          },
+          "reason": {
+            "key": "m.ch17_deed_night_raid_scout.f.seen",
+            "en": "The Pandava pickets found the stragglers.",
+            "hi": "पांडव पहरेदारों ने भटके सैनिकों को खोज लिया।"
+          }
+        }
+      ],
       "on_enter": [
         {
           "do": "spawn_npc",
@@ -476,7 +511,8 @@
           "radius_m": 30,
           "params": {
             "patrols": "pandava_pickets",
-            "crawl": true
+            "crawl": true,
+            "cut_to_m": 129
           }
         },
         {
@@ -494,7 +530,7 @@
           }
         },
         {
-          "id": "drain",
+          "id": "drain_k_caught",
           "type": "collect",
           "hud": {
             "key": "m.ch17_deed_night_raid_scout.o.drain",
@@ -506,6 +542,8 @@
           "location": "loc_ditch_drain",
           "radius_m": 25,
           "params": {
+            "late_after_s": 900,
+            "late_flag": "ch17.scout_slow",
             "search": true,
             "skill": "mriga"
           }
@@ -526,7 +564,10 @@
             "hi": "बिना दिखे बरगद तक लौटो।"
           },
           "location": "loc_raiders_banyan",
-          "radius_m": 15
+          "radius_m": 15,
+          "params": {
+            "cut_to_m": 129
+          }
         },
         {
           "id": "tell",
@@ -691,7 +732,7 @@
           "text": {
             "key": "d.ch17_deed_night_raid_scout.c_nila.6",
             "en": "Go to your post. I will be where I can see you.",
-            "hi": "अपनी चौकी पर जाओ। मैं वहाँ रहूँगा जहाँ से तुम्हें देख सकूँ।"
+            "hi": "अपनी चौकी पर जाओ। मैं वहाँ रहूँगी जहाँ से तुम्हें देख सकूँ।"
           }
         }
       ]
@@ -996,13 +1037,20 @@
       ]
     }
   ],
+  "fail_tips": {
+    "seen": {
+      "key": "m.ch17_deed_night_raid_scout.tip.seen",
+      "en": "Crouch. Stay out of their sight.",
+      "hi": "झुककर चलो। उनकी नज़र से दूर रहो।"
+    }
+  },
   "medals": [
     {
       "id": "all_points",
       "text": {
         "key": "m.ch17_deed_night_raid_scout.medal.all_points",
-        "en": "See every point of the camp (or the ditch) without wasting the dusk.",
-        "hi": "संध्या गँवाए बिना शिविर (या खाई) का हर स्थान देखो।"
+        "en": "See every point quickly, before the dusk is gone.",
+        "hi": "साँझ ढलने से पहले हर जगह जल्दी देखो।"
       },
       "check": {
         "type": "not",
@@ -1019,16 +1067,26 @@
       "id": "ghost",
       "text": {
         "key": "m.ch17_deed_night_raid_scout.medal.ghost",
-        "en": "Never be seen by a picket.",
-        "hi": "किसी पहरेदार द्वारा कभी मत देखे जाओ।"
+        "en": "Kaurava side: let no picket see you.",
+        "hi": "कौरव पक्ष: कोई पहरेदार तुम्हें न देखे।"
       },
       "check": {
-        "type": "not",
+        "type": "all",
         "of": [
           {
-            "type": "counter_at_least",
-            "counter": "seen_by_pickets",
-            "value": 1
+            "type": "flag",
+            "flag": "dharma.side",
+            "equals": "kaurava"
+          },
+          {
+            "type": "not",
+            "of": [
+              {
+                "type": "counter_at_least",
+                "counter": "seen_by_pickets",
+                "value": 1
+              }
+            ]
           }
         ]
       }
