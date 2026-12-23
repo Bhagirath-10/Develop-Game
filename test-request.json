@@ -1,0 +1,14 @@
+{
+ "preview_run": "51092513419",
+ "tests": [
+  {
+   "name": "side_late-side_act_archery_contest-0",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "side_act_archery_contest:0/side_act_wrestling_bout:0/side_job_gopa:0/side_job_patti_drill:0/side_job_wheels_before_dawn:0/side_re_dice_cheat:0/side_re_lost_child:0/side_re_supper_for_the_wrong_side:0/side_tale_churning_rope:0/side_w_first_furrow:0/side_w_nishada_boy:0/side_w_snake_catcher:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "640"
+   }
+  }
+ ]
+}

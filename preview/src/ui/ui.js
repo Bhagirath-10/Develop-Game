@@ -3,14 +3,18 @@
 // gamepad (Gamepad API) and touch.  main.js asks it each frame whether the world is frozen and whether it moves the
 // camera (title flight, opening shots).  URL flags: ?title=1 always shows the title; ?skipintro=1, ?mission=... or
 // ?title=0 go straight into play as before (and so does a browser driven by a test, navigator.webdriver, unless ?title=1).
+import { pauseNextRow, stuckRetry, stuckWord } from '../game/progress_ui.js';
+import { pickContinue, pickSlot, saveFailed, tickQuietSave, watchLoading, savesCss, sw as saveWord, heroKit, restoreKit, savesTestApi, fileRow, horseBack } from './saves_safe.js';     // saves that do not lose the game (doc 21 P4)      // the pause menu's "Next" line in free roam
 import { MedalsUi } from './medals_ui.js';
-import { KirtiUi } from './kirti_ui.js';                 // Kirti, the compendium and its percent (doc 18 MS6)
+import { KirtiUi } from './kirti_ui.js';
+import { SabhaUi } from '../net/sabha_ui.js';               // "Play together": rooms, bouts, races (docs/design/19-multiplayer.md)                 // Kirti, the compendium and its percent (doc 18 MS6)
 import { S, INTRO, TIPS, CREDITS, CREDITS_HI, POI_HI, COLD_OPEN, ENDINGS } from './strings.js';
 import { ColdOpen, EndingCam, endingCards, buildPath, renderEnding } from './story.js';
 import { foundEndings, reachedChapter, CHAIN } from '../game/campaign.js';
 import { loadSettings, storeSettings, applyCss, pickLanguage, defaults } from './settings.js';
 import * as SV from './saves.js';
 import { PauseMap, iconCanvas, routeCanvas } from './map.js';
+import { activePad, deadZone } from './padpick.js';
 import { BLIP_KINDS, kindLabel, RADAR_WORDS } from './radar_kinds.js';
 import { gpsRoute, heatCircle } from './radar.js';
 import { showsRoute } from './guidance.js';
@@ -18,6 +22,7 @@ import './guide_words.js';
 import { TitleCam, IntroCam, SHOTS, lineSeconds } from './cine.js';
 import { Session } from './session.js';
 import { textOf } from '../game/mission.js';
+import { lastChapter, closingWord } from '../game/closing.js';
 import { HI } from '../game/text.js';
 import { loadDevanagari } from '../game/hud.js';
 import { audio } from '../audio/audio.js';
@@ -30,15 +35,17 @@ import './hudmode_words.js';                                // the words of the 
 import { openTouchEditor, touchEditor } from './touch_editor.js';   // Settings > Touch layout
 import { loadLayout } from './touch_layout.js';
 import { titleContinue, titleKey } from './session_ui.js';   // Continue first on the title (doc 18 OB7)
+import { paperLinks, buildPaper } from './papers.js';         // the privacy policy and the licences (store app)
 import { installSuspend, restoreHeat } from './resume.js';     // the suspend save when the app is put away (doc 18 MO1)
 import { ow } from './opening_words.js';                  // the first minutes: the fight at the gate, the title card
 import { FIGHT, openingCss } from './coldfight.js';
 import { makeEve, eveCard, EVE } from './eve.js';                // "The eve of the last day" after an ending (doc 18 CE5)
+import { activeEntry } from '../game/heroes_rules.js';
 import { OB6 } from '../game/endcards.js';                        // "Your deeds will decide how this story ends." (doc 18 OB6)
 import { ew } from '../game/endcards_words.js';
-import { installPadMode, notePad, glyph, setPadLang } from './padmode.js';   // touch / keys / a controller (doc 18 MO7)
+import { installPadMode, keysMode, notePad, glyph, setPadLang } from './padmode.js';   // touch / keys / a controller (doc 18 MO7)
 import { padw } from './pad_words.js';
-const TITLE_S = 3.4;                                       // the RATHAYUGA card after the cold open's question (doc 18 OB1)
+const TITLE_S = 2.6;                                       // the RATHAYUGA card after the cold open's question (doc 18 OB1)
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const el = (tag, cls, parent, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; };
@@ -83,6 +90,7 @@ class Ui {
     this.introCam = new IntroCam({ get world() { return ctx.world(); }, camera: ctx.camera, looks: ctx.looks, state: ctx.state });
     this.cold = new ColdOpen(this);
     this.medals = new MedalsUi(this);          // medals that stack, Replay, the Next card, the Chronicle (medals_ui.js)
+    this.sabha = new SabhaUi(this);            // Play together: the Sabha's panel (net/sabha_ui.js)
     this.kirti = new KirtiUi(this);            // Kirti: the compendium page, the toast of a whole percent (kirti_ui.js)
 
     this.root = el('div', 'ui', document.body); this.root.id = 'ui';
@@ -132,6 +140,7 @@ class Ui {
   frozen() { return this.mode === 'pause' || this.mode === 'loading' || (this.mode === 'menu' && this.stack.length > 1); }
   // per frame: play time, autosave timer, the camera of the title and the opening (true: the UI placed the camera)
   update(dt) {
+    tickQuietSave(this, dt);                // quiet free play is saved every five minutes (saves_safe.js)
     if (this.mode === 'play' && this.cold.fight.on) this.cold.fight.update(dt);       // the cold open's fight (coldfight.js)
     if (this.mode === 'play' && !this.game?.inputLocked?.()) this.playTime += dt;
     if (this.mode === 'title' || this.mode === 'menu' || this.mode === 'who') { this.titleCam.update(dt); return true; }
@@ -216,12 +225,23 @@ class Ui {
     v.innerHTML = `<div class="t-vig"></div><div class="t-mid">${wheelSvg('t-wheel')}<h1 class="t-name" data-ui="title">RATHAYUGA</h1>` +
       `<div class="t-rule"><i></i><b></b><i></i></div><div class="t-sub">${esc(this.t('subtitle'))}</div></div>` +
       `<div class="t-press">${esc(press)}</div><div class="t-endings" data-ui="title_endings">${esc(this.t('endings_found'))} <b>${foundEndings().length} / 4</b></div><div class="t-foot">${esc(this.t('preview_note'))}</div>`;
-    v.addEventListener('pointerdown', (e) => { e.preventDefault(); this.device = e.pointerType === 'touch' ? 'touch' : this.device === 'pad' ? 'pad' : 'kb'; this.toMenu(); });
+    // the menu opens when the finger goes up (data-tap: tap.js clicks it and drops the browser's own click of that touch):
+    // opened on the press, the rest of the same tap pressed whatever the menu had under the finger
+    v.dataset.tap = '1';
+    v.addEventListener('pointerdown', (e) => { this.device = e.pointerType === 'touch' ? 'touch' : this.device === 'pad' ? 'pad' : keysMode(); });
+    v.addEventListener('click', () => { this.toMenu(); if (this.device === 'touch') this.shieldTaps(400); });
     const go = titleContinue(this, v);   // a save: Continue first and focused, then Menu
     this.prof.chip(v);                   // who is playing: tap to switch
     return { el: v, group: go ? 'title' : null };
   }
   toMenu() { audio.ui('confirm'); this.stack = ['main']; this.setMode('menu'); }
+  // a second quick tap of an impatient thumb lands on nothing: the menu was just built under it.  The time runs from
+  // the moment the menu can be seen (a slow phone takes a second to draw it, and the thumb taps again meanwhile)
+  shieldTaps(ms) {
+    const d = el('div', 'ui-shield', this.root); d.style.cssText = 'position:absolute;inset:0;z-index:50;pointer-events:auto';
+    const seen = () => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => d.remove(), ms)));
+    seen(); setTimeout(() => d.remove(), 4000);       // (a page in the background draws no frames)
+  }
 
   // ---------------------------------------------------------------- main menu and its screens
   renderMenuStack() {
@@ -291,10 +311,10 @@ class Ui {
     } else el('h2', 'p-title', head, esc(this.t(id === 'load' ? 'load_game' : id)));
     const body = el('div', 'p-body', v);
     const res = { el: v, group: 'p' };
-    const sub = { chapters: () => this.buildChapters(body, res), settings: () => this.buildSettings(body, res), credits: () => this.buildCredits(body, res),
+    const sub = { chapters: () => this.buildChapters(body, res), settings: () => this.buildSettings(body, res), credits: () => this.buildCredits(body, res), privacy: () => buildPaper(this, body, id), licences: () => buildPaper(this, body, id),
       load: () => this.buildSaves(body, res, 'load'), save: () => this.buildSaves(body, res, 'save'), journal: () => this.buildJournal(body, res), map: () => this.buildMap(body, res),
       path: () => buildPath(body, this),
-      journey: () => this.prof.buildJourney(body, res), players: () => this.prof.buildPlayers(body, res), chronicle: () => this.medals.buildChronicle(body, res), kirti: () => this.kirti.build(body, res),
+      journey: () => this.prof.buildJourney(body, res), players: () => this.prof.buildPlayers(body, res), chronicle: () => this.medals.buildChronicle(body, res), kirti: () => this.kirti.build(body, res), together: () => this.sabha.build(body, res),
       controls: () => buildControlsPage(body, this.lang, this.device) }[id];
     if (sub) sub();
     return res;
@@ -367,6 +387,7 @@ class Ui {
       ...this.perfRows(),
       ['group', 's_group_controls'],
       ['invert_look', 'toggle'],
+      ['mount_camera', 'choice', [['on', 'mc_on'], ['slow', 'mc_slow'], ['off', 's_off']], 's_mountcam_note'],
       ['touch_button_opacity', 'slider', 20, 100, 5, '%'],
       ['touch_button_scale', 'slider', 75, 150, 5, '%'],
       ['touch_layout', 'button', 's_touch_edit', null, null, null, 's_touch_note'],
@@ -387,7 +408,7 @@ class Ui {
     ];
   }
   static LABEL = { language: 's_language', subtitles: 's_subtitles', subtitle_size: 's_sub_size', subtitle_bg_opacity: 's_sub_bg', speaker_names: 's_speaker', quality: 's_quality',
-    hud_scale: 's_hud', camera_shake: 's_shake', invert_look: 's_invert', touch_button_opacity: 's_touch_op', touch_button_scale: 's_touch_scale', hud_mode: 's_hud_mode', guidance: 's_guidance', touch_layout: 's_touch_layout',
+    hud_scale: 's_hud', camera_shake: 's_shake', invert_look: 's_invert', mount_camera: 's_mountcam', touch_button_opacity: 's_touch_op', touch_button_scale: 's_touch_scale', hud_mode: 's_hud_mode', guidance: 's_guidance', touch_layout: 's_touch_layout',
     master_volume: 's_master', music: 's_music_on', music_volume: 's_music', sfx_volume: 's_sfx', ambience_volume: 's_ambience', difficulty: 's_difficulty', show_perf: 's_perf',
     aim_assist: 's_aim', big_text: 's_big_text', reduce_motion: 's_calm', color_marks: 's_marks', hold_to_toggle: 's_taps' };
   buildSettings(body, res) {
@@ -438,6 +459,8 @@ class Ui {
     const reset = el('button', 'ui-btn set-reset', list, esc(this.t('s_reset'))); reset.type = 'button'; reset.dataset.f = 'p'; reset.dataset.ui = 'set_reset';
     reset.addEventListener('click', () => { const d = defaults(this.data && this.data.ui.settings_defaults); for (const k of Object.keys(d)) this.setSetting(k, d[k], true); storeSettings(this.settings); this.render(); });
   }
+  // the first screen's choice (a page asked for with ?lang=hi follows it too)
+  chooseLanguage(l) { if (this.P.get('lang')) this.P.delete('lang'); this.settings.language = null; this.lang = null; this.setSetting('language', l); }
   setSetting(key, value, quiet) {
     const s = this.settings; if (s[key] === value) return;
     s[key] = value;
@@ -446,7 +469,7 @@ class Ui {
       const l = pickLanguage(s, this.P);
       if (l !== this.lang) { this.lang = l; setPadLang(l); document.documentElement.lang = l; if (this.game) this.game.hud.setLang(l); if (!quiet) { const f = this.focusedKey(); this.render(); this.refocus(f); } }
     } else if (key === 'quality') { this.applyQuality(false); if (!quiet) { const f = this.focusedKey(); this.render(); this.refocus(f); } }
-    else if (key === 'invert_look' || key === 'camera_shake') this.applyTune();
+    else if (key === 'invert_look' || key === 'camera_shake' || key === 'mount_camera') this.applyTune();
     else if (key === 'reduce_motion') { this.applyTune(); applyCss(s); }
     else if (key === 'show_perf') this.applyPerf();
     else if (key === 'music' || /_volume$/.test(key)) audio.setVolumes(s);
@@ -459,7 +482,7 @@ class Ui {
   }
   focusedKey() { const f = this.layer.querySelector('[data-f].focus'); return f && f.dataset.ui; }
   refocus(id) { const f = id && this.layer.querySelector(`[data-ui="${id}"]`); if (f) this.focusEl(f); }
-  applyTune() { const calm = this.settings.reduce_motion ? 0 : 1; this.c.tune.invertY = !!this.settings.invert_look; this.c.tune.shake = (this.settings.camera_shake / 100) * calm; this.c.tune.motion = calm; }
+  applyTune() { const calm = this.settings.reduce_motion ? 0 : 1; this.c.tune.invertY = !!this.settings.invert_look; this.c.tune.swing = { slow: 0.35, off: 0 }[this.settings.mount_camera] ?? 1; this.c.tune.shake = (this.settings.camera_shake / 100) * calm; this.c.tune.motion = calm; }
   // the performance readout (src/ui/perf.js): FPS, frame time, tier, drawing size, draws, GPU, load times
   perfRows() { return [['show_perf', 'toggle', null, null, null, null, 's_perf_note']]; }
   applyPerf() { if (this.c.showPerf) this.c.showPerf(!!this.settings.show_perf || this.P.get('perf') === '1'); }
@@ -513,6 +536,7 @@ class Ui {
       });
     }
     if (kind === 'load' && eveCard(this, grid)) any = true;
+    if (kind === 'load') fileRow(this, body);           // all saves to a file and back (saves_safe.js)
     if (kind === 'load' && !any) el('p', 'sv-note', body, esc(this.t('no_saves')));
     res.grid = true;
   }
@@ -524,6 +548,7 @@ class Ui {
     const box = el('div', 'cr-roll', body, `${wheelSvg('cr-wheel')}<h3>RATHAYUGA</h3><div class="cr-sub">Rise of a Maharathi</div>`);
     for (const [h, p] of list) el('div', 'cr-item', box, `<h4>${esc(h)}</h4><p>${esc(p)}</p>`);
     el('div', 'cr-end', box, '॥');
+    paperLinks(this, box);
   }
 
   // ---------------------------------------------------------------- pause
@@ -539,7 +564,8 @@ class Ui {
     const tname = this.c.timeName();
     const money = g ? g.money : 0;
     v.innerHTML = `<div class="pz-shade"></div><div class="pz-col"><div class="pz-head"><small>${esc(this.t('paused'))}</small><b>${ch ? `${esc(this.t('chapter'))} ${ch.n} · ${esc(this.lt(ch.title))}` : 'RATHAYUGA'}</b></div><nav class="pz-list"></nav></div>` +
-      `<aside class="pz-info"><div class="pz-row"><span>${esc(this.t('mission'))}</span><b>${r ? esc(this.text(r.ctx.def.title)) : esc(this.t('free_roam'))}</b></div>` +
+      `<aside class="pz-info"><div class="pz-row"><span>${esc(this.t('mission'))}</span><b data-ui="pause_mission">${r ? esc(this.text(r.ctx.def.title)) : esc(this.t('free_roam'))}</b></div>` +
+      pauseNextRow(this, g, r, esc) +
       (g && g.hud.render.objective ? `<div class="pz-row obj"><span>${esc(this.t('objective'))}</span><b>${esc(g.hud.render.objective)}</b></div>` : '') +
       `<div class="pz-row"><span>${esc(this.t('time_of_day'))}</span><b>${esc(this.t(tname))}${g ? ` · ${esc(this.t('muhurta'))} ${Math.floor(((g.hour - 6 + 24) % 24) / 0.8) + 1}/30` : ''}</b></div>` +
       `<div class="pz-row"><span>${esc(this.t('play_time'))}</span><b>${esc(this.fmtPlay(this.playTime))}</b></div>` +
@@ -547,10 +573,12 @@ class Ui {
     const list = v.querySelector('.pz-list');
     const add = (id, label, fn) => { const b = el('button', 'mm-item', list, `<span>${esc(label)}</span>`); b.type = 'button'; b.dataset.f = 'main'; b.dataset.ui = id; b.addEventListener('click', fn); };
     add('resume', this.t('resume'), () => this.resume());
+    if (r && r.state === 'stage') add('stuck', stuckWord(this.lang, 'stuck'), () => { this.resume(); setTimeout(() => stuckRetry(g), 60); });     // a way out of a mission that cannot go on (progress_ui.js)
     add('map', this.t('map'), () => this.push('map'));
     add('journal', this.t('journal'), () => this.push('journal'));
     add('path', this.t('path'), () => this.push('path'));
     add('journey', this.t('journey'), () => this.push('journey'));
+    if (g && g.sabha) add('together', this.sabha.label(), () => this.push('together'));
     add('settings', this.t('settings'), () => this.push('settings'));
     add('save', this.t('save'), () => this.push('save'));
     add('load', this.t('load'), () => this.push('load'));
@@ -587,7 +615,7 @@ class Ui {
         const md = g && g.runner.missions[m.mission];
         const line = md ? (md.dialogue || []).find((c) => c.id === m.conv)?.lines[m.index] : null;
         if (!line) { li.remove(); continue; }
-        const who = m.speaker === 'narrator' ? '' : m.speaker === 'hero' ? g.hud.name('p_sainik') : g.hud.name(m.speaker);
+        const who = m.speaker === 'narrator' ? '' : m.speaker === 'hero' ? g.hud.name(g.hub.world.heroId) : g.hud.name(m.speaker);
         li.innerHTML = (who ? `<b>${esc(who)}</b> ` : '') + `<span>${esc(this.text(line.text))}</span>`;
       } else if (m.t === 'obj') {
         const md = g && g.runner.missions[m.mission];
@@ -599,6 +627,13 @@ class Ui {
         if (m.t === 'chapter') { const ch = D && D.chapters[m.n - 1]; li.innerHTML = `<em>${esc(this.t('chapter'))} ${m.n}</em> <span>${ch ? esc(this.lt(ch.title)) : ''}</span>`; continue; }
         li.innerHTML = `<em>${esc(this.t(m.t === 'start' ? 'j_started' : m.t === 'pass' ? 'j_passed' : m.t === 'fail' ? 'j_failed' : 'j_checkpoint'))}</em> <span>${def ? esc(this.tx(def.title)) : ''}</span>`;
       }
+    }
+    // the open tales that close at a chapter (closing.js, doc 21 D16)
+    const closing = g && g.campaign ? g.campaign.openSide().map((m) => ({ m, last: lastChapter(m) })).filter((x) => x.last != null) : [];
+    if (closing.length) {
+      const sec = el('section', 'jr-ms jr-closing', body); el('h4', 'jr-h', sec, esc(closingWord(this.lang, 'tales')));
+      const ul = el('ul', 'jr-list', sec);
+      for (const { m, last } of closing.sort((a, b) => a.last - b.last)) el('li', 'open', ul, `<i></i><span>${esc(this.tx(m.title))}</span><small data-ui="jr_until">${esc(closingWord(this.lang, 'until', { n: last }))}</small>`);
     }
     // missions by chapter
     const ms = el('section', 'jr-ms', body);
@@ -634,7 +669,7 @@ class Ui {
       if (g) for (const [id, b] of g.hud.blips) {
         if (id === 'ui:waypoint') continue;
         const p = g.blipPos(b); if (!p) continue;
-        out.push({ kind: b.kind === 'giver' ? 'giver' : b.kind === 'side' ? 'side' : b.kind === 'event' ? (b.color === 'red' ? 'event_red' : 'event') : b.kind === 'npc' ? 'person' : BLIP_KINDS[b.kind] && b.kind !== 'area' && b.kind !== 'waypoint' ? b.kind : 'objective', x: p.x, y: p.y, letter: b.letter, label: b.label, color: b.color, area: b.area, seen: b.seen, note: b.note });
+        out.push({ kind: b.kind === 'giver' ? 'giver' : b.kind === 'side' ? 'side' : b.kind === 'event' ? (b.color === 'red' ? 'event_red' : 'event') : b.kind === 'npc' ? 'person' : BLIP_KINDS[b.kind] && b.kind !== 'area' && b.kind !== 'waypoint' ? b.kind : 'objective', x: p.x, y: p.y, letter: b.letter, label: b.label, color: b.color, shape: b.shape, area: b.area, seen: b.seen, note: b.note });
       }
       return out;
     };
@@ -642,7 +677,7 @@ class Ui {
     this.map = new PauseMap(host, {
       data: this.data.map, manifest: m, base: this.c.base, player, blips, places: () => places,
       chapter: () => (g ? g.progress.chapter : 1), lang: () => this.lang, t: (k) => this.t(k),
-      waypoint: () => this.waypoint, onWaypoint: (km) => this.setWaypoint(km),
+      waypoint: () => this.waypoint, onWaypoint: (km) => this.setWaypoint(km), resume: () => this.resume(),
     });
     this.map.view.s = 420; this.map.centreOnPlayer();
     // legend: select a kind to jump to the nearest one
@@ -662,6 +697,7 @@ class Ui {
         this.map.view.x = list[0].x; this.map.view.y = list[0].y; this.map.view.s = Math.max(this.map.view.s, 900); this.map.redraw();
       });
     }
+    this.map.landLegend(leg, el);          // the land's towns, roads, rivers, fords and fog (src/ui/map.js, mapland.js)
     for (const [k, on] of [['route', () => !!gpsRoute() && showsRoute()], ['search', () => !!heatCircle()]]) {
       if (!on()) continue;
       const b = el('div', 'mp-item', leg); b.dataset.ui = 'legend_' + k; b.appendChild(routeCanvas(k)); el('span', '', b, esc(RADAR_WORDS[k][this.lang] || RADAR_WORDS[k].en));
@@ -702,8 +738,9 @@ class Ui {
     const v = el('div', 'ui-intro', this.layer);
     v.innerHTML = `<div class="in-place"></div><div class="in-sub"><span></span></div>` +
       `<div class="in-skip"><svg viewBox="0 0 40 40"><circle class="bg" cx="20" cy="20" r="16"/><circle class="fg" cx="20" cy="20" r="16"/></svg><span>${esc(this.t('hold_skip'))}</span></div>`;
-    v.addEventListener('pointerdown', (e) => { e.preventDefault(); this.holdStart('pointer'); });
-    v.addEventListener('pointerup', () => this.holdEnd('pointer')); v.addEventListener('pointercancel', () => this.holdEnd('pointer'));
+    v.addEventListener('pointerdown', (e) => { e.preventDefault(); this.holdStart('pointer', e.timeStamp); });
+    v.addEventListener('pointerup', (e) => this.holdEnd('pointer', false, e.timeStamp)); v.addEventListener('pointercancel', () => this.holdEnd('pointer', true));
+    if (!this.introTold) { this.introTold = true; v.querySelector('.in-skip').classList.add('on'); this.skipHideT = setTimeout(() => this.layer.querySelector('.in-skip')?.classList.remove('on'), 5000); }     // said once, on the first line
     return { el: v };
   }
   async newGame() {
@@ -711,12 +748,13 @@ class Ui {
     this.startNew();
   }
   async startNew() {
+    this.noAutosave = false;
     await this.fadeOut();
     this.session.reset(); this.memory = []; this.playTime = 0; this.setWaypoint(null);
-    // the cold open: the last night of the war, at a gate, in the evening light (story.js ColdOpen)
-    this.c.setTimeName('evening');
+    // the cold open: the last night of the war, at a gate, on a night without a moon (story.js ColdOpen; ch17_deed_night_raid)
+    this.c.setTimeName('night'); this.c.setMoon(false);
     const staged = this.cold.stage();
-    this.introToken = {}; const token = this.introToken; this.introIndex = null;
+    this.introTold = false; this.introToken = {}; const token = this.introToken; this.introIndex = null;
     this.stack = []; this.setMode('intro');
     this.fadeIn();
     let sub, place;
@@ -759,7 +797,9 @@ class Ui {
       this.introIndex = beat++;
       await sleep(700);
       this.cold.unstage(); this.session.toGiver(); this.c.setTimeName('morning');
-      if (await this.waitIntro(2400, token)) skipped = true;
+      // the first look at the city: its tiles in before the shot (an empty meadow under "Hastinapura": int5 04_years_earlier)
+      await this.cityIn(token);
+      if (await this.waitIntro(1400, token)) skipped = true;
       card.classList.add('out'); await sleep(450); card.remove();
     } else { this.cold.unstage(); this.session.toGiver(); this.c.setTimeName('morning'); }
     for (let i = 0; !skipped && i < INTRO.length && this.introToken === token; i++, beat++) {
@@ -778,16 +818,26 @@ class Ui {
     await this.enterPlay(() => this.session.startMission(), 0.4);
     this.autosave();                     // the start of the chapter (doc 11 C11.1)
   }
+  // the tiles of the city's first shot loaded (asked for, waited for up to 10 s under the "Years earlier" card)
+  async cityIn(token) {
+    const S = SHOTS[0], w = this.c.world && this.c.world(); if (!S || !S.look || !w) return;
+    const at = [S.look, S.from, S.to].map((p) => [p[0], p[1]]);
+    try { if (this.c.loadAroundKm) await Promise.race([Promise.all(at.slice(0, 1).map((p) => this.c.loadAroundKm(p[0], p[1]))), sleep(10000)]); } catch { /* streamed later */ }
+    const t0 = performance.now();
+    while (this.introToken === token && performance.now() - t0 < 10000 && !at.slice(0, 1).every((p) => w.tileAt(p[0], p[1]))) await sleep(200);
+  }
   // a line's time; `introHeld` (a test hook) stops the clock so a slow machine can take its picture
-  waitIntro(ms, token) { return new Promise((ok) => { let left = ms, t = performance.now(); const tick = () => { const now = performance.now(); if (!this.introHeld) left -= now - t; t = now; if (this.introToken !== token || this.skipIntro) { ok(true); return; } if (left <= 0) { ok(false); return; } setTimeout(tick, 50); }; tick(); }); }
-  holdStart(src) {
+  // a tap (or a short press of a key) goes on to the next line (holdEnd)
+  waitIntro(ms, token) { this.introNext = false; return new Promise((ok) => { let left = ms, t = performance.now(); const t0 = t; const tick = () => { if (this.introNext) { this.introNext = false; if (performance.now() - t0 > 250) left = 0; } const now = performance.now(); if (!this.introHeld) left -= now - t; t = now; if (this.introToken !== token || this.skipIntro) { ok(true); return; } if (left <= 0) { ok(false); return; } setTimeout(tick, 50); }; tick(); }); }
+  holdStart(src, at = performance.now()) {
     if (this.mode !== 'intro') return;
-    if (!this.hold) this.hold = { src, t0: performance.now() };
+    if (!this.hold) this.hold = { src, t0: performance.now(), at };
     this.layer.querySelector('.in-skip')?.classList.add('on');
     clearTimeout(this.skipHideT);
   }
-  holdEnd(src) {
+  holdEnd(src, cancelled = false, at = performance.now()) {
     if (!this.hold || this.hold.src !== src) return;
+    if (!cancelled && at - this.hold.at < 600) this.introNext = true;       // (the finger's own times: a busy phone hands both over late)
     this.hold = null; this.setHoldRing(0);
     this.skipHideT = setTimeout(() => this.layer.querySelector('.in-skip')?.classList.remove('on'), 2000);
   }
@@ -804,11 +854,12 @@ class Ui {
     this.closeMap(); this.stack = [];
     this.setMode('loading');
     this.showLoading(true); this.fadeIn();
-    const t0 = performance.now();
+    const t0 = performance.now(); this.loadFrac = 0; savesCss(); const unwatch = watchLoading(this, t0);     // a hang: Back to title
     let out = null;
     if (this.c.whenLoaded) await this.c.whenLoaded();    // the rest of the world still streaming in after the title
     try { out = await work((f) => this.loadProgress(f)); } catch (e) { console.error(e); (this.c.errors || []).push('menu: ' + (e && e.message || e)); }
-    this.loadProgress(1);
+    this.loadProgress(1); unwatch();
+    if (this.loadAborted) { this.loadAborted = false; return null; }        // Back to title was pressed meanwhile
     const left = minS * 1000 - (performance.now() - t0); if (left > 0) await sleep(left);
     await this.fadeOut(250);
     this.showLoading(false);
@@ -816,28 +867,36 @@ class Ui {
     this.fadeIn();
     return out;
   }
+  // the newest whole save: a broken one's copy, else the one before it (saves_safe.js)
   async continueGame() {
-    const l = SV.latestSave(); if (!l) return;
-    await this.loadSlot(l.slot);
+    const pick = await pickContinue(); if (!pick) { if (SV.latestSave()) this.confirm(this.t('damaged'), null); return; }
+    await this.loadSlot(pick.slot, pick);
   }
-  async loadSlot(slot) {
-    const save = SV.readSlot(slot);
-    if (!save || !(await SV.verify(save))) { this.confirm(this.t('damaged'), null); return; }
+  async loadSlot(slot, picked = null) {
+    const pick = picked || await pickSlot(slot);
+    if (!pick.save) { this.confirm(pick.why === 'newer' ? saveWord(this.lang, 'newer_game') : this.t('damaged'), null); return; }
+    const save = pick.save;
     await this.fadeOut();
-    this.restoring = true;
+    this.restoring = true; this.noAutosave = true; this.loadBad = null; this.quietT = 0;
     await this.enterPlay(async (progress) => {
-      const r = await this.session.restore(save, progress);
+      // a load that goes wrong half way leaves a half game: it is never played on nor saved (doc 21 M3)
+      let r;
+      try { r = await this.session.restore(save, progress); await restoreKit(this.game, save.body.kit); } catch (e) { console.warn('load failed', e); this.loadBad = String((e && e.message) || e); return null; }
       r.heat = restoreHeat(this.game, save);             // a suspend save keeps the wanted level (resume.js)
       this.playTime = save.header.play_time_s || 0;
       this.memory = (save.body.journal && save.body.journal.remembered) || [];
       this.waypoint = null; this.setWaypoint(save.body.journal && save.body.journal.waypoint || null);
       // the save keeps the player's settings too (as asked for the preview; doc 11 C11.5 keeps them per device)
-      if (save.body.settings) for (const [k, v] of Object.entries(save.body.settings)) if (k in this.settings && k !== 'language') this.setSetting(k, v, true);
+      if (save.body.settings) for (const [k, v] of Object.entries(save.body.settings)) if (k in this.settings && k !== 'language' && typeof v === typeof this.settings[k] && !/[<>"]/.test(v)) this.setSetting(k, v, true);   // (a save read from a file may hold anything)
       storeSettings(this.settings);
-      this.lastLoad = { slot, ...r };
+      this.lastLoad = { slot, ...r, opened: pick.note || null };
       return r;
     });
+    if (this.loadBad) { this.restoring = false; this.lastLoad = { slot, failed: this.loadBad }; await this.quitToTitle(); this.confirm(saveWord(this.lang, 'load_failed'), null); return; }
+    this.noAutosave = false;
     setTimeout(() => { this.restoring = false; }, 200);
+    // which save was opened, when it was not the one asked for
+    if (pick.note && this.game) this.game.hud.toast(saveWord(this.lang, pick.note === 'copy' ? 'opened_copy' : 'opened_older'), 5);
   }
   // a chapter from the Chapters menu: the save made when the story reached it
   async playChapter(n) {
@@ -876,7 +935,7 @@ class Ui {
     else await this.quitToTitle();
   }
   async playMission(id) {
-    const go = async () => { await this.fadeOut(); this.session.reset(); this.memory = []; this.playTime = 0; await this.enterPlay(() => this.session.startMission(id)); this.autosave(); };
+    const go = async () => { this.noAutosave = false; await this.fadeOut(); this.session.reset(); this.memory = []; this.playTime = 0; await this.enterPlay(async () => { const ok = this.session.startMission(id); if (this.game && this.game.heroes) await this.game.heroes.settle(); return ok; }); this.autosave(); };
     if (this.mode === 'pause') this.confirm(this.t('new_q'), go); else go();
   }
   async quitToTitle() {
@@ -894,8 +953,9 @@ class Ui {
     const D = this.data; const pos = snap.position;
     const poi = (this.c.manifest().pois || []).reduce((best, p) => { const d = Math.hypot(p.pos_km[0] - pos.x_km, p.pos_km[1] - pos.y_km); return !best || d < best.d ? { p, d } : best; }, null);
     const body = { ...snap.body, journal: { remembered: this.memory.slice(-60), waypoint: this.waypoint }, settings: { ...this.settings }, stats: { play_time_s: Math.round(this.playTime) } };
+    { const k = heroKit(g); if (k) body.kit = k; }           // the weapon on his back, the quick slots, the horse he rode (saves_safe.js)
     const header = {
-      play_time_s: Math.round(this.playTime), chapter: g ? g.progress.chapter : 1, active_hero: 'p_sainik',
+      play_time_s: Math.round(this.playTime), chapter: g ? g.progress.chapter : 1, active_hero: snap.hero,
       place: poi ? poi.p.id : null, place_name: poi ? { en: poi.p.name, hi: POI_HI[poi.p.id] || null } : null, region: pos.region,
       percent: D ? Math.round((snap.body.missions.passed.length / D.missions.length) * 1000) / 10 : 0, difficulty: this.settings.difficulty,
       mission: snap.active ? snap.active.id : null, checkpoint: snap.active ? snap.active.checkpoint_stage : null, thumbnail: null,
@@ -909,6 +969,7 @@ class Ui {
     const save = await SV.makeSave(slot, kind, header, body);
     const ok = await SV.writeSlot(slot, save);
     if (ok) this.prof.noteSave(save);              // the player card's progress line
+    else saveFailed(this, kind);                   // the player is told; an autosave tries again (saves_safe.js)
     this.lastSave = { slot, ok, position: pos, mission: header.mission, checkpoint: header.checkpoint, time: body.world.time };
     setTimeout(() => this.showSaving(false), 1500);
     if (this.mode === 'pause' && this.screenId() === 'save') { const f = this.focusedKey(); this.render(); this.refocus(f); }
@@ -918,6 +979,8 @@ class Ui {
     if (this.direct && navigator.webdriver && this.P.get('autosave') !== '1') return;   // the older tests keep their storage clean
     if (this.cold.staged) return;                                    // nothing of the cold open is saved
     if (this.restoring || this.autoPending) return;                  // putting a save back is not new progress
+    if (this.noAutosave) return;                                     // a load went wrong: nothing is written over the good saves
+    this.quietT = 0;
     this.autoPending = true;
     setTimeout(() => {
       this.autoPending = false;
@@ -928,7 +991,7 @@ class Ui {
   }
   showSaving(on) {
     if (on) { this.saving++; this.savingEl.querySelector('span').textContent = this.t('saving'); this.savingEl.classList.add('on'); }
-    else if (--this.saving <= 0) { this.saving = 0; this.savingEl.classList.remove('on'); }
+    else if (--this.saving <= 0) { this.saving = 0; if (!this.savingEl.classList.contains('bad')) this.savingEl.classList.remove('on'); }     // ("Not saved" stays its 5 s)
   }
 
   // ---------------------------------------------------------------- the journal's memory and autosaves (events of the mission)
@@ -949,6 +1012,7 @@ class Ui {
       this.autosave();
     });
     b.on('MissionEnded', (e) => { if (e.passed) this.autosave(); });
+    b.on('MissionRetry', () => setTimeout(() => horseBack(g), 400));      // his horse, left far behind, beside him again (saves_safe.js)
     // a big choice is sealed at once (doc 18 CE7); game.js marks it big when it is offered
     let bigNow = false;
     b.on('ChoiceOffered', () => { bigNow = !!g.bigChoice; });
@@ -958,7 +1022,7 @@ class Ui {
     if (g.campaign) g.campaign.on('ChapterStarted', (e) => {
       mem({ t: 'chapter', n: e.chapter });
       if (this.direct && navigator.webdriver && this.P.get('autosave') !== '1') return;
-      setTimeout(() => { if (this.mode === 'play' || this.mode === 'pause') this.saveTo(chapterSlot(e.chapter), 'chapter'); }, 200);
+      setTimeout(() => { if ((this.mode === 'play' || this.mode === 'pause') && !this.noAutosave) this.saveTo(chapterSlot(e.chapter), 'chapter'); }, 200);
     });
   }
 
@@ -986,7 +1050,7 @@ class Ui {
     this.loadEl.classList.toggle('again', on);
     if (on) { this.loadProgress(0); const t = document.getElementById('loadtext'); if (t) t.textContent = this.t('loading') + '…'; this.startTips(); } else this.stopTips();
   }
-  loadProgress(f) { const b = document.getElementById('loadbar'); if (b) b.style.width = `${Math.round(f * 100)}%`; }
+  loadProgress(f) { this.loadFrac = f; const b = document.getElementById('loadbar'); if (b) b.style.width = `${Math.round(f * 100)}%`; }
 
   fadeOut(ms = 350) { this.fade.classList.add('on'); return sleep(ms); }
   fadeIn() { setTimeout(() => this.fade.classList.remove('on'), 60); }
@@ -998,7 +1062,7 @@ class Ui {
       if (this.mode === 'intro' && ['Space', 'Enter', 'Escape', 'NumpadEnter'].includes(e.code)) { this.holdEnd('key'); e.stopImmediatePropagation(); }
     }, true);
     addEventListener('pointerdown', (e) => {
-      const dev = e.pointerType === 'touch' ? 'touch' : 'kb';
+      const dev = e.pointerType === 'touch' ? 'touch' : keysMode();
       if (dev !== this.device) { this.device = dev; if (this.mode !== 'play' && this.mode !== 'intro') this.renderHintsOnly(); }
     }, true);
     this.pad = { prev: [], rep: {}, t: 0 };
@@ -1011,7 +1075,7 @@ class Ui {
     if (this.editor) { if (code === 'Escape' || code === 'Backspace') { e.preventDefault(); this.editor.close(); } return; }      // the touch layout editor
     if (this.prof.inputKey(e)) return;                                       // typing a player's name
     if (e.ctrlKey || e.metaKey || e.altKey || /^F\d+$/.test(code)) return;     // browser keys (reload, devtools ...)
-    if (this.device !== 'kb' && !e.repeat) { this.device = 'kb'; if (m !== 'play' && m !== 'intro') this.renderHintsOnly(); }
+    if (this.device !== keysMode() && !e.repeat) { this.device = keysMode(); if (m !== 'play' && m !== 'intro') this.renderHintsOnly(); }
     const eat = () => { e.preventDefault(); e.stopImmediatePropagation(); return true; };
     if (m === 'play') {
       if (e.repeat) return;
@@ -1095,13 +1159,12 @@ class Ui {
 
   pollPad() {
     if (this.editor) return;
-    const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [];
-    const p = pads[0]; if (!p) { this.c.tune.pad.x = this.c.tune.pad.y = 0; return; }
+    const p = activePad(); if (!p) { this.c.tune.pad.x = this.c.tune.pad.y = 0; return; }     // the controller in use (ui/padpick.js)
     this.pad.n = (this.pad.n || 0) + 1;
     const B = (i) => !!(p.buttons[i] && p.buttons[i].pressed);
     const prev = this.pad.prev; const now = performance.now();
     const pressed = (i) => B(i) && !prev[i];
-    const ax = (i) => { const v = p.axes[i] || 0; return Math.abs(v) < 0.2 ? 0 : v; };
+    const ax = (i) => deadZone(p.axes[i]);
     const any = p.buttons.some((b) => b && b.pressed) || p.axes.some((a) => Math.abs(a) > 0.5);
     if (any) notePad();
     if (any && this.device !== 'pad') { this.device = 'pad'; if (this.mode !== 'play' && this.mode !== 'intro') this.renderHintsOnly(); }
@@ -1142,13 +1205,14 @@ class Ui {
     const u = this;
     return {
       profiles: u.prof.testApi(), medals: u.medals.testApi(), kirti: u.kirti.testApi(),
+      saves2: savesTestApi(u),          // broken saves, a failed load, a full storage (saves_safe.js)
       // the touch layout editor (test_hudmode.mjs): its state, the stored layout of the player
       touchEditor: () => { const e = touchEditor(); return e ? e.state() : null; }, touchEditorSet: (st) => { const e = touchEditor(); if (e) e.setSet(st); return !!e; }, touchLayout: () => JSON.parse(JSON.stringify(loadLayout())),
       screen: () => u.screenId(), mode: () => u.mode, lang: () => u.lang, settings: () => ({ ...u.settings }), direct: u.direct,
       focused: () => u.focusedKey(), padPolls: () => u.pad.n || 0, lastSave: () => u.lastSave || null, lastLoad: () => u.lastLoad || null,
       // the suspend save (resume.js) and the latest save Continue would load (test_session.mjs)
       lastSuspend: () => u.lastSuspend || null, latestSave: () => { const l = SV.latestSave(); return l ? { slot: l.slot, kind: l.kind, saved_at: l.save.header.saved_at, mission: l.save.header.mission } : null; },
-      saves: () => SV.listSaves().filter((s) => s.save).map((s) => ({ slot: s.slot, kind: s.kind, header: { ...s.save.header, thumbnail: s.save.header.thumbnail ? s.save.header.thumbnail.length : 0 }, position: s.save.body.heroes.p_sainik.position, mission: s.save.body.missions.active, time: s.save.body.world.time })),
+      saves: () => SV.listSaves().filter((s) => s.save).map((s) => ({ slot: s.slot, kind: s.kind, header: { ...s.save.header, thumbnail: s.save.header.thumbnail ? s.save.header.thumbnail.length : 0 }, position: activeEntry(s.save).position, mission: s.save.body.missions.active, time: s.save.body.world.time })),
       memory: () => u.memory.length, introLine: () => u.introIndex ?? null, holdIntro: (on) => { u.introHeld = !!on; }, testTime: () => u.c.timeName(), waypoint: () => u.waypoint, map: () => (u.map ? { ...u.map.view } : null),
       // straight into play (free roam at the start), as ?skipintro=1 would have done: for the phone test
       ending: () => (u.ending ? { id: u.ending.id, step: u.ending.step, cards: u.ending.cards.length, credits: u.ending.step >= u.ending.cards.length, found: foundEndings() } : null),
@@ -1156,10 +1220,10 @@ class Ui {
       saveTo: (slot) => u.saveTo(slot), loadSlot: (slot) => u.loadSlot(slot), playEnding: (id) => u.playEnding({ id, found: foundEndings() }),
       endingsFound: () => foundEndings(), coldOpen: () => (u.cold.staged ? { beat: u.cold.i } : null),
       // the scripted parts of the opening in seconds (a line's time, the cards), for test_opening.mjs's clock
-      openingPlan: () => ({ cold: COLD_OPEN.map((L) => lineSeconds(u.tx(L))), cards: 0.7 + 2.4 + 0.45 + TITLE_S + 0.45, intro: INTRO.map((L) => lineSeconds(u.tx(L))), loading: 0.4 + 0.4, fight: FIGHT.maxS - 5 }),
+      openingPlan: () => ({ cold: COLD_OPEN.map((L) => lineSeconds(u.tx(L))), cards: 0.7 + 1.4 + 0.45 + TITLE_S + 0.45, intro: INTRO.map((L) => lineSeconds(u.tx(L))), loading: 0.4 + 0.4, fight: FIGHT.maxS - 5 }),
       // the cold open's fight: its state, and the end of it (as holding Skip does)
-      fight: () => u.cold.fight.state(), fightResult: () => u.fightResult || null, skipFight: () => { if (u.cold.fight.on) u.cold.fight.finish('skipped'); return true; },
-      saveTo: (slot) => u.saveTo(slot), loadSlot: (slot) => u.loadSlot(slot),      // the market test (test_economy.mjs): a save and its load
+      fight: () => u.cold.fight.state(), fightResult: () => u.fightResult || null, fightWall: (s) => { FIGHT.wallS = s; return true; }, skipFight: () => { if (u.cold.fight.on) u.cold.fight.finish('skipped'); return true; },
+      pause: (tab) => u.pause(tab), resume: () => u.resume(),   // (android/test/phone_check.mjs)
       _quit: () => u.quitToTitle(),        // (test_realplay.mjs: when the pause menu cannot be reached)
       skipToPlay: () => { u.introToken = null; u.stack = []; u.closeMap(); u.showLoading(false); u.setMode('play'); u.fade.classList.remove('on'); },
     };
