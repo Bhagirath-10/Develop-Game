@@ -5,7 +5,7 @@
 //
 // The grid: cells of 1000 / 320 = 3.125 m (a 6.5 m town gate always keeps one whole free cell), per 1 km tile, made
 // once when a route first needs the tile: every collider triangle is sampled (0.75 m along, 1.5 m across) and a cell
-// is blocked when a sample sits between knee and head height over the ground there (a low plinth or step does not
+// is blocked when a sample sits between knee and head height over the floor before it (a low plinth or step does not
 // block, a gate's arch overhead does not either), deep water blocks, so do the dressed places' huts and wells.
 // Everything is sliced: build() and the planner are generators the caller runs for a few ms at a time.
 import * as THREE from 'three';
@@ -13,6 +13,7 @@ import * as THREE from 'three';
 export const TILE_CELLS = 320;
 export const CELL = 1000 / TILE_CELLS;
 const BAND_LO = 0.6, BAND_HI = 2.0;        // a solid between these heights over the ground blocks walking
+const FLOOR_MAX = 2.1;                     // a level face this high over the ground is a floor to walk on, higher a roof (game.js ground)
 const DEEP_Y = 0.65 - 1.1;                 // the river is too deep below this ground height (main.js WATER_Y - DEEP)
 const MAX_SIDE = 480;                      // the planner's window: at most 480 x 480 cells (1.5 km)
 const MAX_EXPAND = 120000;                 // and at most this many cells looked at (a third in the first window), else a straight line
@@ -67,6 +68,23 @@ function* buildTile(e, out, tiles) {
   // the collider is made in the tile group's own frame (x east, -z north, metres from the tile's south-west corner)
   const P = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
   let work = 0;
+  // the floors built on the ground (a plinth, a stair's treads, the palace's platform), one look a square metre, in cm:
+  // a wall is as high as it stands over the floor before it.  Measured from the earth, every step of the palace's stair
+  // was a wall 0.9 to 1.8 m high, and the walls that stand on its platform began over a man's head
+  const F0 = 100, FN = 1200, floor = new Uint8Array(FN * FN);
+  for (let t = 0; t < triCount; t++) {
+    const p = [0, 1, 2].map((k) => { const v = (idx ? idx[t * 3 + k] : t * 3 + k) * 3; return [pos[v], pos[v + 1], -pos[v + 2]]; }), [A, B, C] = p;
+    const ux = B[0] - A[0], uz = B[2] - A[2], vx = C[0] - A[0], vz = C[2] - A[2], ny = ux * vz - uz * vx; if (Math.abs(ny) < 0.12) continue;
+    const uy = B[1] - A[1], vy = C[1] - A[1], nx = uy * vz - uz * vy, nz = ux * vy - uy * vx; if (ny * ny < 0.64 * (nx * nx + ny * ny + nz * nz)) continue;
+    const x0 = Math.min(A[0], B[0], C[0]), x1 = Math.max(A[0], B[0], C[0]), z0 = Math.min(A[2], B[2], C[2]), z1 = Math.max(A[2], B[2], C[2]);
+    { const g = ground((x0 + x1) / 2, (z0 + z1) / 2); if (g !== null && x1 - x0 < 30 && z1 - z0 < 30 && Math.min(A[1], B[1], C[1]) - g > FLOOR_MAX + 1) continue; }          // (a roof)
+    for (let j = Math.max(0, Math.ceil(z0 + F0 - 0.5)); j < Math.min(FN, z1 + F0 - 0.5); j++) for (let i = Math.max(0, Math.ceil(x0 + F0 - 0.5)); i < Math.min(FN, x1 + F0 - 0.5); i++) {
+      const x = i - F0 + 0.5, z = j - F0 + 0.5, a = ((x - A[0]) * vz - (z - A[2]) * vx) / ny, b = ((z - A[2]) * ux - (x - A[0]) * uz) / ny; if (a < 0 || b < 0 || a + b > 1) continue; work++;
+      const g = ground(x, z), up = g === null ? 0 : A[1] + uy * a + vy * b - g; if (up > 0.05 && up < FLOOR_MAX) { const c = Math.round(up * 100), k = j * FN + i; if (c > floor[k]) floor[k] = c; }
+    }
+    if (work > 6000) { work = 0; yield; }
+  }
+  const floorAt = (x, z) => { const i = Math.floor(x + F0), j = Math.floor(z + F0); return i >= 0 && j >= 0 && i < FN && j < FN ? floor[j * FN + i] / 100 : 0; };
   for (let t = 0; t < triCount; t++) {
     for (let k = 0; k < 3; k++) { const v = idx ? idx[t * 3 + k] : t * 3 + k; P[k].set(pos[v * 3], pos[v * 3 + 1], -pos[v * 3 + 2]); }   // (east, up, north)
     // the longest edge is the base; slices from it up to the apex, each slice sampled along at 0.75 m
@@ -77,7 +95,7 @@ function* buildTile(e, out, tiles) {
     const area2 = _c.subVectors(B, A).cross(_d.subVectors(C, A)).length();
     // (a level face stops nobody: the hero is stopped at knee and breast height by what stands up.  The palace's floor,
     // 1.7 m over the street, shut the whole hall below it for the ways)
-    if (Math.abs(_c.y) > 0.8 * area2) continue;
+    if (Math.abs(_c.y) > 0.8 * area2) continue; const flat = Math.hypot(_c.x, _c.z) || 1, sx = _c.x / flat * 0.8, sz = _c.z / flat * 0.8;      // (to its two sides)
     const kt = Math.max(1, Math.ceil(area2 / base / 1.5));
     for (let s = 0; s <= kt; s++) {
       const f = s / kt;
@@ -87,8 +105,8 @@ function* buildTile(e, out, tiles) {
       for (let q = 0; q <= ks; q++) {
         const g = q / ks, x = x0 + (x1 - x0) * g, y = y0 + (y1 - y0) * g, n = z0 + (z1 - z0) * g;
         const h = ground(x, n);
-        const up = y - (h === null ? Math.min(A.y, B.y, C.y) : h);
-        if (up > BAND_LO && up < BAND_HI) mark(x, n);
+        let up = y - (h === null ? Math.min(A.y, B.y, C.y) : h); if (up <= BAND_LO || up >= BAND_HI + FLOOR_MAX) continue;
+        up -= Math.min(floorAt(x + sx, n + sz), floorAt(x - sx, n - sz)); if (up > BAND_LO && up < BAND_HI) mark(x, n);
       }
       work += ks;
     }
