@@ -182,7 +182,7 @@ export class Land {
     const wall = (o) => o.name === 'collider', walls = list.filter(wall); e._mgrid = null;
     for (const o of walls.concat(list.filter((o) => !wall(o)).sort((a, b) => (a.geometry.attributes.position === b.geometry.attributes.position ? 0 : a.geometry.attributes.position.count - b.geometry.attributes.position.count)))) {
       if (!wall(o) && !e.cleared) { e.cleared = true; this.world.nearAt = null; }
-      const g = o.geometry, pos = g.attributes.position; m.multiplyMatrices(inv, o.matrixWorld);
+      const g = o.geometry, pos = g.attributes.position; m.multiplyMatrices(inv.copy(e.group.matrixWorld).invert(), o.matrixWorld);          // (asked anew each time: the map's middle may move between two frames, then nothing was cut and the houses stood in the story's rooms)
       const el = m.elements, key = pos.uuid || pos;
       if (from !== key || o.name === 'collider') {                 // the pieces of one mesh share its corners
         const p = positions(g); xz = new Float32Array(pos.count * 2); from = key;

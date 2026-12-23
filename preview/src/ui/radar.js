@@ -5,7 +5,7 @@
 // planned over the built tiles' walk grid (src/game/nav.js) a few ms at a time and planned again as the hero moves.
 // It looks out farther when the hero rides fast.  The pause map draws the same route (map.js gpsRoute()).
 import * as THREE from 'three';
-import { Nav } from '../game/nav.js';
+import { Nav, groundOf } from '../game/nav.js';
 import { TileWays } from '../game/ways_tile.js';
 import { LandNav } from '../game/nav_land.js';
 import { blipSpec, drawBlip, drawRumourArea } from './radar_kinds.js';
@@ -75,8 +75,8 @@ export class Radar {
     const moved = Math.hypot(me.x - P.x, me.y - P.y) * 1000, tMoved = Math.hypot(tg.x - P.tx, tg.y - P.ty) * 1000;
     // (no way found last time to the same target: try again only now and then, a failed search is the costly kind)
     const want = !(tMoved < 6) || (this.route && !this.routeOk ? now - P.t > 6000 : moved >= REPLAN_M || (now - P.t >= REPLAN_MS && moved > 1.5) || !this.route);
-    // a town's walls came in: the line made without them ran straight at the wall, planned again at once
-    let built = 0; for (const e of this.o.world.tiles.values()) if (e.collider) built++; const fresh = built !== P.built && this.route; if (built !== P.built) { P.built = built; if (fresh) this.job = null; }
+    // a town's walls came in, a story's place was set up: the line made without them ran straight at the wall, planned again at once
+    const built = groundOf(this.o.world), fresh = built !== P.built && this.route; if (built !== P.built) { P.built = built; if (fresh) this.job = null; }
     // a plan still running while the hero has gone far from where it started (a gallop, a slow phone): start again
     if (this.job && moved > 50) this.job = null;
     if (!this.job && (want || fresh) && (now - P.t > 400 || !(tMoved < 6) || force || fresh)) {
@@ -88,7 +88,7 @@ export class Radar {
         // (as the people go, ways_tile.js: out of a yard, a lane or a house whose cells are shut the way is felt; the plan
         // alone failed there and the line was drawn straight through the houses)
         const people = this.game() && this.game().sys && this.game().sys.ways, open = people && people.planner.tiles && people.planner.tiles.open;
-        if (open && (!this.felt || this.felt.open !== open)) this.felt = new TileWays(this.nav, open);
+        if (open && (!this.felt || this.felt.open !== open)) this.felt = new TileWays(this.nav, open, people.planner.tiles.wall);
         this.job = (open ? this.felt : this.nav).plan({ x: me.x, y: me.y }, { x: tg.x, y: tg.y }); this.jobT = now; }
       P.t = now; P.x = me.x; P.y = me.y; P.tx = tg.x; P.ty = tg.y;
     }

@@ -10,14 +10,20 @@ const hyp = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
 export class TileWays {
   // open(a, b): could a man walk straight from a to b (km)?
-  constructor(nav, open) { this.nav = nav; this.open = open; this.stats = { felt: 0, looks: 0, shut: 0 }; }
+  // wall(a, b): the same for the walls alone, whatever stands about
+  constructor(nav, open, wall = null) { this.nav = nav; this.open = open; this.wall = wall; this.stats = { felt: 0, looks: 0, shut: 0 }; }
   *plan(a, b) {
     // (an end known to lie in a closed piece: no search over the whole town for it, that is the dear kind)
     const N = this.nav, shut = (p) => { const i = Math.floor(p.x * 1000 / CELL), j = Math.floor(p.y * 1000 / CELL); return N.knows(i, j) && !N.blockedGlobal(i, j) && !this.wide(i, j, new Map()); };
+    if (N.fresh) N.fresh();
     let r = shut(a) || shut(b) ? null : yield* N.plan(a, b);
-    if (r && r.length > 1 && this.open(r[0], r[1]) && this.open(r[r.length - 2], r[r.length - 1])) return r;
+    // (a goal in a shut cell: the plan ends on the nearest open one, and that may lie behind the wall it stands at)
+    const last = r && r[r.length - 1], ends = () => hyp(last, b) < 1e-5 || (hyp(last, b) < 0.02 && this.open(last, b));
+    if (r && r.length > 1 && this.open(r[0], r[1]) && this.open(r[r.length - 2], last) && ends()) { if (hyp(last, b) > 1e-5) r.push(b); return r; }
     const out = (yield* this.exit(a)) || (yield* this.exit(a, null, FINE)); if (!out) { this.stats.shut++; return null; }
-    const inn = (yield* this.exit(b, a)) || (yield* this.exit(b, a, FINE)); if (!inn) { this.stats.shut++; return null; }
+    const inn = (yield* this.exit(b, a)) || (yield* this.exit(b, a, FINE));
+    // nobody can walk there: to the nearest place he can reach, not into the wall
+    if (!inn) { this.stats.shut++; r = r || (yield* N.plan(out.end, b)); if (!r || !this.open(r[0], r[1] || r[0])) return null; return [...out.pts, ...r.slice(1)]; }
     if (inn.met) return [a, ...inn.pts.slice().reverse()].filter((p, i, l) => !i || hyp(p, l[i - 1]) > 1e-5);
     r = yield* N.plan(out.end, inn.end); if (!r) return null;
     const line = [...out.pts, ...r.slice(1, -1), ...inn.pts.slice().reverse()]; return line.filter((p, i, l) => !i || hyp(p, l[i - 1]) > 1e-5);
@@ -27,6 +33,10 @@ export class TileWays {
     const N = this.nav, known = new Map(), key = (i, j) => (i + 512) * 1024 + j + 512, at = (i, j) => ({ x: p.x + i * step / 1000, y: p.y + j * step / 1000 }), from = new Map([[key(0, 0), -1]]), Q = [[0, 0]]; this.stats.felt++;
     const back = (i, j, met) => { const pts = []; let k = key(i, j); while (k !== -1) { const u = Math.floor(k / 1024) - 512, v = (k % 1024) - 512; pts.push(u || v ? at(u, v) : p); k = from.get(k); } pts.reverse(); if (met) pts.push(to); const s = this.pull(pts); return { pts: s, end: s[s.length - 1], met: !!met }; };
     let looks = 0;
+    // p itself is in something that stands about (the middle of a hall is a man's seat, a cart stands on the spot): from the nearest free spots beside it
+    if (this.wall && !DIRS.some(([dx, dy]) => this.open(p, at(dx, dy)))) for (let r = Math.max(1, Math.round(1 / step)), R = 4 / step; r <= R; r++) { let n = 0; for (let k = 0; k < 12; k++) {
+      const u = Math.round(Math.sin(k * 0.5236) * r), v = Math.round(Math.cos(k * 0.5236) * r), q = at(u, v), k2 = key(u, v); if (from.has(k2) || this.wall(p, q) === false || !DIRS.some(([dx, dy]) => this.open(q, at(u + dx, v + dy)))) continue; from.set(k2, key(0, 0)); Q.push([u, v]); n++; }
+      yield; if (n) break; }
     for (let n = 0; n < Q.length && n < MOST / step / step; n++) {
       const [i, j] = Q[n], a = at(i, j);
       if (to && hyp(a, to) < 0.02 && this.open(a, to)) return back(i, j, true);

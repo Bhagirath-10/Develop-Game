@@ -8,6 +8,7 @@
 //                (report().jumps.refused), and he walks as far as he can get: the mission stops there, as for a player
 import * as THREE from 'three';
 import { carWay } from './autopilot_car.js';
+import { groundOf } from './nav.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const d2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -26,6 +27,8 @@ export class Feet {
     const W = this.ways, pts = []; let at = W.km(a), len = 0, unproven = false; const to = W.km(b), end = W.walls.free(to, 0.9, true) || to;
     for (let k = 0; k < 60; k++) {
       const r = W.planNow(at, end, true); if (!r || !r.ok) return { pts: null, why: `${r ? r.why : 'no plan'} at ${r ? `${r.end.x.toFixed(4)},${r.end.y.toFixed(4)}` : '?'}` };
+      // (the spots he learned by running against them closed the last gap: forgotten, and looked once more)
+      if (r.loose && W.shun.length) { W.shun = []; return this.route(a, b); }
       if (r.loose) return { pts: null, why: 'shut in on the old ground' };
       for (let i = 0; i + 1 < r.path.length; i++) { const p = r.path[i], q = r.path[i + 1]; len += Math.hypot(q.x - p.x, q.y - p.y) * 1000; const f = W.f0(q); if (W.onTile(p) || W.onTile(q)) { const e = W.f0(p); if (d2(e, f) > 0.5 && !this.open(e, f)) unproven = true; } pts.push(f); }
       if (!r.more) { const miss = Math.hypot(r.end.x - end.x, r.end.y - end.y) * 1000; return miss > 6 ? { pts: null, why: `ends ${Math.round(miss)} m short` } : { pts, len, unproven }; }
@@ -66,7 +69,7 @@ export class Feet {
   corner(p, dt, stop = 0) {
     const g = this.g, h = g.heroF0(); if (this.was && d2(this.was, h) > 20) { this.way = this.leads = this.out = this.stuck = this.ring = null; this.known.clear(); } this.was = { x: h.x, z: h.z };          // (a road was cut: the corners of the old way are behind him, he ran back to them)
     // the walls of a town came in after the way was made (it ran straight at the gate's tower): anew, as a player steers when he sees the gate
-    const T = g.world.tiles; let built = 0; if (T && T.values) for (const e of T.values()) if (e.collider) built++; if (this.built !== built) { this.built = built; this.known.clear(); if (this.way && !this.way.car) { this.way.again = true; this.way.look = 0; } }
+    const built = groundOf(g.world); if (this.built !== built) { this.built = built; this.known.clear(); this.ways.shun = []; if (this.way && !this.way.car) { this.way.again = true; this.way.look = 0; } }
     let w = this.way; this.t += dt; const moved = w ? d2(w.to, p) : 1e9;
     // held with the team: from here a way that is wide enough for it (autopilot_car.js), kept until he is there
     if (w && w.car) { if (moved < 3 && this.seat) { while (w.pts.length > 1 && d2(w.pts[0], h) < 3) w.pts.shift(); if (this.t < w.till) return w.pts[0]; } w = this.way = null; }

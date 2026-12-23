@@ -26,7 +26,7 @@ const _a = new THREE.Vector3(), _d = new THREE.Vector3();
 
 export class Ways {
   constructor(g) {
-    this.g = g; this.on = true; this.shun = []; this.walls = wallsOf(g.world); this.planner = new WayPlan(g.world, this.walls, g.world.tiles && g.world.tiles.values ? new TileWays(new Nav(g.world), (a, b) => this.roomy(this.f0(a), this.f0(b))) : null);
+    this.g = g; this.on = true; this.shun = []; this.walls = wallsOf(g.world); this.planner = new WayPlan(g.world, this.walls, g.world.tiles && g.world.tiles.values ? new TileWays(new Nav(g.world), (a, b) => this.roomy(this.f0(a), this.f0(b)), (a, b) => this.clear(this.g.onGround(new THREE.Vector3(this.f0(a).x, 0, this.f0(a).z)), this.g.onGround(new THREE.Vector3(this.f0(b).x, 0, this.f0(b).z)), 0.2, true)) : null);
     this.queue = []; this.job = null; this.t = 0;
     this.counts = { plans: 0, none: 0, held: 0, aside: 0, moved: 0, rejoined: 0, swam: 0 }; this.ms = 0; this.noWay = [];
   }

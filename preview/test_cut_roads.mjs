@@ -17,24 +17,27 @@ async function look(cut, only) {
   const w = worldOf(M, tiles), spec = M.makeSpec(read('world/regions.json'), read('world/locations.json')); clearGround(M, w, spec); const all = new Map(w.tiles); w.m.tiles = tiles.map((e) => ({ x: e.tile.x, y: e.tile.y }));
   const fn = new M.LandFn(spec), group = new T.Group(), towns = new M.LandTowns({ world: w, group, fn, spec, phone: true }), roads = new M.LandRoads({ world: w, group, fn, spec, phone: true, heightKm: (x, y) => fn.height(x, y) });
   const land = w.land = { towns, roads, spec, fn, treeAt: (p, pad) => towns.bump(p, pad), wallAhead: (p, d, l) => towns.wallAhead(p, d, l), heightAt: (p) => { const k = w.toWorldKm(p); return fn.height(k.x, k.y); }, ready: async () => {} }; roads.buildGraph();
+  const spot = new Map(spec.spots.map((q) => [q[3], { x: q[0], y: q[1] }]));
   const near = M.main.near({ world: w, land }), origin = { x: 8, y: 9 };
-  // the trunks of the built tiles (main.js treeAt)
-  const treeAt = (p, pad = 0) => { const k = w.toWorldKm(p), e = w.tileAt(k.x, k.y); if (!e) return null; const x = (k.x - e.tile.x) * 1000, y = (k.y - e.tile.y) * 1000; return ((e.place && e.place.trees) || []).some((t) => (t.pos[0] - x) ** 2 + (t.pos[1] - y) ** 2 < (0.3 + 0.25 * (t.size || 1) + pad) ** 2) ? 'tree' : null; };
+  // the trunks of the built tiles and what stands in the story's places (main.js treeAt)
+  const treeAt = (p, pad = 0) => { const k = w.toWorldKm(p), e = w.tileAt(k.x, k.y); if (!e) return null; const x = (k.x - e.tile.x) * 1000, y = (k.y - e.tile.y) * 1000; if (((e.place && e.place.trees) || []).some((t) => (t.pos[0] - x) ** 2 + (t.pos[1] - y) ** 2 < (0.3 + 0.25 * (t.size || 1) + pad) ** 2)) return 'tree'; return (e.place.dressSolids || []).some((s) => (s.x - x) ** 2 + (s.y - y) ** 2 < (s.r + pad) ** 2) ? 'solid' : null; };
   const mk = () => {
-    const g = Object.create(M.Game.prototype); Object.assign(g, { world: w, origin0: { ...origin }, root: { position: V() }, npcs: new Map(), props: new Map(), locs: new Map(read('world/locations.json').locations.map((l) => [l.id, l])), hub: { log() {} }, bus: { emit() {}, on() {} }, hud: { lang: 'en', toast() {} }, manifest: { tiles: w.m.tiles },
+    const g = Object.create(M.Game.prototype); Object.assign(g, { world: w, origin0: { ...origin }, root: new T.Group(), npcs: new Map(), props: new Map(), locs: new Map(read('world/locations.json').locations.map((l) => [l.id, l])), hub: { log() {} }, bus: { emit() {}, on() {} }, hud: { lang: 'en', toast() {} }, manifest: { tiles: w.m.tiles },
       state: { pos: V(), yaw: 0, camYaw: 0, speed: 0 }, c: { freeSpot: near.freeSpot, wallAhead: near.wallAhead, treeAt }, camera: null });
     g.placeHero = (at, yaw) => { g.state.pos.copy(at); g.state.yaw0 = yaw; }; g.ground = (v) => w.heightAt(v, false);
-    const s = Object.create(M.MissionWorld.prototype); Object.assign(s, { g, cuts: [], passengers: () => [] }); s.passengerOf = () => false; Object.defineProperty(s, 'ctx', { value: { entitiesFor: () => [], cleanup: [], runner: { dialogue: { queue: [], current: null, speakerTooFar: () => false }, tracker: { active: [] } } } }); g.sys = s; s.ways = new M.Ways(g); return g;
+    const s = Object.create(M.MissionWorld.prototype); Object.assign(s, { g, cuts: [], passengers: () => [] }); s.passengerOf = () => false; Object.defineProperty(s, 'ctx', { value: { entitiesFor: () => [], cleanup: [], runner: { dialogue: { queue: [], current: null, speakerTooFar: () => false }, tracker: { active: [] } } } }); g.sys = s; s.ways = new M.Ways(g); s.builtTile = (k) => w.m.tiles.find((t) => t.x === Math.floor(k.x) && t.y === Math.floor(k.y)); s.rawPlace = () => null;
+    // the yards and sheds of the story's places: as in the game, the place of the goal stands only when he is there
+    g.hub.clock = { hour: 10 }; g.hub.missions = {}; g.progress = { chapter: 1 }; g.flags = { get: () => null }; g.rawLocation = (id) => spot.get(id) || null; g.places = new M.ScenePlaces(g); g.places.walls = () => {}; return g;
   };
-  const spot = new Map(spec.spots.map((q) => [q[3], { x: q[0], y: q[1] }])), out = [], g = mk(), W = g.sys.ways, seen = new Set(); let n = 0;
+  const out = [], g = mk(), W = g.sys.ways, seen = new Set(); let n = 0;
   for (const f of files) {
-    const id = f.slice(0, -5); if (only && !only.some((o) => id.startsWith(o))) continue; const d = read('missions/' + f); let at = spot.get(d.giver && d.giver.location) || null;
+    const id = f.slice(0, -5); if (only && !only.some((o) => id.startsWith(o))) continue; const d = read('missions/' + f); g.progress = { chapter: d.chapter || Number((id.match(/^ch(\d+)/) || [0, 1])[1]) }; g.def = d; let at = spot.get(d.giver && d.giver.location) || null;
     for (const st of d.stages || []) for (const o of st.objectives || []) {
       const p = o.params || {}, place = o.location || (/^loc_/.test(o.target || '') ? o.target : null), to = spot.get(place), from = spot.get(p.start_at) || at, m = Number(p.cut_to_m) || 0; if (to) at = to;
       if (!to || !from || !(m > 0) || Math.hypot(to.x - from.x, to.y - from.y) * 1000 <= m + Math.min(80, 2 * m)) continue; const key = [from.x, from.y, to.x, to.y, m].join(); if (seen.has(key)) continue; seen.add(key); n++;
       // the pieces round him are in, those of the goal come only when he is there
       w.tiles = new Map([...all].filter(([, e]) => Math.hypot(e.tile.x + 0.5 - from.x, e.tile.y + 0.5 - from.y) < 0.75 && !(Math.floor(to.x) === e.tile.x && Math.floor(to.y) === e.tile.y)));
-      const goal = g.onGround(g.kmToF0(to)); g.placeHero(g.onGround(g.kmToF0(from))); g.sys.dark = null; g.sys.cuts = []; const k = { d: { type: o.type, id: o.id, target: o.target, params: p }, id: place, goal, m, t: 9, from: g.heroF0() };
+      for (const id of [...g.places.live.keys()]) g.places.drop(id); const goal = g.onGround(g.kmToF0(to)); g.placeHero(g.onGround(g.kmToF0(from))); g.sys.dark = null; g.sys.cuts = []; const k = { d: { type: o.type, id: o.id, target: o.target, params: p }, id: place, goal, m, t: 9, from: g.heroF0() };
       const e = { id: `${id}/${o.id}`, m, place }; try {
         g.sys.cutRoad(k); w.tiles = new Map(all); if (g.sys.dark) g.sys.updateCut(0.05);
         const h = g.heroF0(), rides = !/^(foot|boat)$/.test(M.setDown.bodyOn(g, k.d)), c = (rides && W.whole(W.km(h), W.km(goal), false)) || W.whole(W.km(h), W.km(goal), true); let len = 0; if (c) { let q = W.km(h); for (const r of c) { len += Math.hypot(r.x - q.x, r.y - q.y) * 1000; q = r; } }
