@@ -1,0 +1,736 @@
+{
+  "started": "2026-12-23T08:49:29.846Z",
+  "checks": [
+    {
+      "name": "time: page loaded",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "time: ch01_school_of_arms passes (autopilot, honest: walking, every cutscene watched)",
+      "ok": true,
+      "detail": {
+        "status": "passed",
+        "why": "fighting npc_x_kaurava_bully (hp -2)",
+        "stage": "the_shove",
+        "fails": []
+      }
+    },
+    {
+      "name": "time: New game to free roam in under 8 minutes",
+      "ok": true,
+      "detail": {
+        "opening_s": 129,
+        "fight_s": 90,
+        "ch01_s": 146,
+        "ch01_stage_at_s": {
+          "intro": 1,
+          "carry_bows": 12,
+          "set_target": 43,
+          "the_test": 77,
+          "practice": 113,
+          "report": 137,
+          "the_shove": 142
+        },
+        "total_s": 275,
+        "total_min": 4.6,
+        "plan": {
+          "cold": [
+            3.8,
+            4.15,
+            3.8,
+            3.8000000000000003
+          ],
+          "cards": 5.6000000000000005,
+          "intro": [
+            4,
+            4.7,
+            4.2,
+            3.8
+          ],
+          "loading": 0.8,
+          "fight": 90
+        },
+        "stages": [
+          "intro",
+          "carry_bows",
+          "set_target",
+          "the_test",
+          "practice",
+          "report",
+          "the_shove"
+        ],
+        "teleports": 0,
+        "desktop_new_game_to_control_s": 17,
+        "desktop_fight_game_s": 23.1,
+        "desktop_fight_wall_s": 450,
+        "phone_new_game_to_control_s": 22,
+        "phone_fight_game_s": 38.1,
+        "phone_fight_wall_s": 428
+      }
+    },
+    {
+      "name": "time: no page errors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "desktop: page loaded",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "desktop: the title first",
+      "ok": true
+    },
+    {
+      "name": "desktop: control within 30 s of New game (the fight at the gate starts)",
+      "ok": true,
+      "detail": {
+        "s": 17,
+        "mode": "play"
+      }
+    },
+    {
+      "name": "desktop: the spear is in his hands",
+      "ok": true,
+      "detail": "spear"
+    },
+    {
+      "name": "desktop: strikes land on the men of the camp (real clicks)",
+      "ok": true,
+      "detail": {
+        "landed": 7,
+        "struck": 15
+      }
+    },
+    {
+      "name": "desktop: men go down at the gate",
+      "ok": true,
+      "detail": {
+        "why": "time",
+        "t": 23.1,
+        "waves": 2,
+        "downs": 2,
+        "landed": 7,
+        "minHp": 85
+      }
+    },
+    {
+      "name": "desktop: the gate holds (the fight ends by itself: every wave down, or the time is up)",
+      "ok": true,
+      "detail": {
+        "why": "time",
+        "t": 23.1,
+        "waves": 2,
+        "downs": 2,
+        "landed": 7,
+        "minHp": 85
+      }
+    },
+    {
+      "name": "desktop: the hero cannot die there (prana never under 20%)",
+      "ok": true,
+      "detail": {
+        "minHp": 85,
+        "seen": 85
+      }
+    },
+    {
+      "name": "desktop: the music turns to the fight",
+      "ok": true,
+      "detail": {
+        "mood": "combat"
+      }
+    },
+    {
+      "name": "desktop: the cold open ends on the question",
+      "ok": true,
+      "detail": "Once he only carried bows. How did he come to this gate?"
+    },
+    {
+      "name": "desktop: the RATHAYUGA title card",
+      "ok": true,
+      "detail": "RATHAYUGARise of a MaharathiYour deeds will decide how this story ends."
+    },
+    {
+      "name": "desktop: chapter 1 begins; nothing of the cold open is left (its people, the spear, deeds, wanted level, Dharma)",
+      "ok": true,
+      "detail": {
+        "def": "ch01_school_of_arms",
+        "cold": null,
+        "npcs": [
+          "npc_o_armoury_master",
+          "npc1",
+          "npc2",
+          "npc3",
+          "npc4",
+          "npc5",
+          "npc6"
+        ],
+        "weapon": "fists",
+        "dharma": 0,
+        "heat": 0,
+        "deeds": 0
+      }
+    },
+    {
+      "name": "desktop: no page errors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "roam: page loaded",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "roam: ch01_school_of_arms passes in the campaign",
+      "ok": true,
+      "detail": {
+        "status": "reached",
+        "played": [
+          "ch01_school_of_arms"
+        ],
+        "why": "played 1"
+      }
+    },
+    {
+      "name": "roam: the pass lends the master's horse (flag ch01.horse_lent)",
+      "ok": true
+    },
+    {
+      "name": "roam: in free roam the master lends his horse (his words, the horse comes)",
+      "ok": true,
+      "detail": {
+        "o": {
+          "step": "horse",
+          "t": 0.5,
+          "log": [
+            "armed",
+            "horse brought"
+          ],
+          "got": null,
+          "card": 0,
+          "said": [
+            "master_horse_1"
+          ],
+          "horse": {
+            "state": "coming",
+            "dist": 24.1
+          },
+          "riding": false,
+          "blip": true,
+          "flags": {
+            "lent": true,
+            "taken": false,
+            "town": false
+          }
+        },
+        "sub": {
+          "speaker": "npc_o_armoury_master",
+          "text": "You did well, boy. Take my old mare.",
+          "info": {
+            "kind": "opening"
+          }
+        }
+      }
+    },
+    {
+      "name": "roam: the horse waits by him; \"Take the horse\"; a blip on the map",
+      "ok": true,
+      "detail": {
+        "horse": {
+          "state": "waiting",
+          "dist": 1.8
+        },
+        "blip": true,
+        "hint": "Take the horse"
+      }
+    },
+    {
+      "name": "roam: E takes the horse",
+      "ok": true,
+      "detail": {
+        "step": "town",
+        "t": -7.1,
+        "log": [
+          "armed",
+          "horse brought",
+          "mounted"
+        ],
+        "got": null,
+        "card": 1,
+        "said": [
+          "master_horse_1"
+        ],
+        "horse": {
+          "state": "ridden",
+          "dist": 0
+        },
+        "riding": true,
+        "blip": false,
+        "flags": {
+          "lent": true,
+          "taken": true,
+          "town": false
+        }
+      }
+    },
+    {
+      "name": "roam: a quiet title card at the first moment of freedom (Hastinapura)",
+      "ok": true,
+      "detail": "RATHAYUGAHastinapuraRide where you like"
+    },
+    {
+      "name": "roam: the town opens with a rumour marked on the map",
+      "ok": true,
+      "detail": {
+        "got": {
+          "rumour": "healer_root",
+          "work": "side_act_archery_contest",
+          "meeting": 35
+        },
+        "blips": [
+          {
+            "id": "giver:side_job_navika",
+            "kind": "side"
+          },
+          {
+            "id": "giver:ch01_ekalavya",
+            "kind": "giver"
+          },
+          {
+            "id": "job:courier",
+            "kind": "side"
+          },
+          {
+            "id": "job:malla",
+            "kind": "side"
+          },
+          {
+            "id": "job:archery",
+            "kind": "side"
+          },
+          {
+            "id": "job:race",
+            "kind": "side"
+          },
+          {
+            "id": "job:bounty",
+            "kind": "side"
+          },
+          {
+            "id": "giver:side_job_gopa",
+            "kind": "side"
+          },
+          {
+            "id": "giver:side_act_archery_contest",
+            "kind": "side"
+          },
+          {
+            "id": "giver:side_courier_palace",
+            "kind": "side"
+          },
+          {
+            "id": "giver:side_w_snake_catcher",
+            "kind": "side"
+          },
+          {
+            "id": "echo:rumour",
+            "kind": "rumour"
+          }
+        ]
+      }
+    },
+    {
+      "name": "roam: side work is named (a blue blip near him)",
+      "ok": true,
+      "detail": {
+        "got": {
+          "rumour": "healer_root",
+          "work": "side_act_archery_contest",
+          "meeting": 35
+        },
+        "feed": [
+          "? Work: Archery Contest at the School Range"
+        ]
+      }
+    },
+    {
+      "name": "roam: the first chance meeting comes sooner",
+      "ok": true,
+      "detail": {
+        "rumour": "healer_root",
+        "work": "side_act_archery_contest",
+        "meeting": 35
+      }
+    },
+    {
+      "name": "roam: the next story mission waits on the map (gold)",
+      "ok": true,
+      "detail": [
+        {
+          "id": "giver:side_job_navika",
+          "kind": "side"
+        },
+        {
+          "id": "giver:ch01_ekalavya",
+          "kind": "giver"
+        },
+        {
+          "id": "job:courier",
+          "kind": "side"
+        },
+        {
+          "id": "job:malla",
+          "kind": "side"
+        },
+        {
+          "id": "job:archery",
+          "kind": "side"
+        },
+        {
+          "id": "job:race",
+          "kind": "side"
+        },
+        {
+          "id": "job:bounty",
+          "kind": "side"
+        },
+        {
+          "id": "giver:side_job_gopa",
+          "kind": "side"
+        },
+        {
+          "id": "giver:side_act_archery_contest",
+          "kind": "side"
+        },
+        {
+          "id": "giver:side_courier_palace",
+          "kind": "side"
+        },
+        {
+          "id": "giver:side_w_snake_catcher",
+          "kind": "side"
+        },
+        {
+          "id": "echo:rumour",
+          "kind": "rumour"
+        }
+      ]
+    },
+    {
+      "name": "roam: no page errors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "phone: page loaded",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "phone: the title first",
+      "ok": true
+    },
+    {
+      "name": "phone: control within 30 s of New game (the fight at the gate starts)",
+      "ok": true,
+      "detail": {
+        "s": 22,
+        "mode": "play"
+      }
+    },
+    {
+      "name": "phone: the spear is in his hands",
+      "ok": true,
+      "detail": "spear"
+    },
+    {
+      "name": "phone: strikes land on the men of the camp (real taps)",
+      "ok": true,
+      "detail": {
+        "landed": 11,
+        "struck": 15
+      }
+    },
+    {
+      "name": "phone: men go down at the gate",
+      "ok": true,
+      "detail": {
+        "why": "time",
+        "t": 38.1,
+        "waves": 3,
+        "downs": 3,
+        "landed": 11,
+        "minHp": 73
+      }
+    },
+    {
+      "name": "phone: the gate holds (the fight ends by itself: every wave down, or the time is up)",
+      "ok": true,
+      "detail": {
+        "why": "time",
+        "t": 38.1,
+        "waves": 3,
+        "downs": 3,
+        "landed": 11,
+        "minHp": 73
+      }
+    },
+    {
+      "name": "phone: the hero cannot die there (prana never under 20%)",
+      "ok": true,
+      "detail": {
+        "minHp": 73,
+        "seen": 75
+      }
+    },
+    {
+      "name": "phone: the music turns to the fight",
+      "ok": true,
+      "detail": {
+        "mood": "combat"
+      }
+    },
+    {
+      "name": "phone: the cold open ends on the question",
+      "ok": true,
+      "detail": "Once he only carried bows. How did he come to this gate?"
+    },
+    {
+      "name": "phone: the RATHAYUGA title card",
+      "ok": true,
+      "detail": "RATHAYUGARise of a MaharathiYour deeds will decide how this story ends."
+    },
+    {
+      "name": "phone: chapter 1 begins; nothing of the cold open is left (its people, the spear, deeds, wanted level, Dharma)",
+      "ok": true,
+      "detail": {
+        "def": "ch01_school_of_arms",
+        "cold": null,
+        "npcs": [
+          "npc_o_armoury_master",
+          "npc1",
+          "npc2",
+          "npc3",
+          "npc4",
+          "npc5",
+          "npc6"
+        ],
+        "weapon": "fists",
+        "dharma": 0,
+        "heat": 0,
+        "deeds": 0
+      }
+    },
+    {
+      "name": "phone: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/opening/desktop_01_fight_start.png",
+      "note": "the cold open: the hero holds the gate with a spear, the first man runs out of the fire"
+    },
+    {
+      "file": "out/opening/desktop_02_fight_wave2.png",
+      "note": "the second wave: two men; the one-line hint says how to roll away"
+    },
+    {
+      "file": "out/opening/desktop_03_question.png",
+      "note": "after the fight: close on the hero, the question"
+    },
+    {
+      "file": "out/opening/desktop_04_title_card.png",
+      "note": "the title card after the question"
+    },
+    {
+      "file": "out/opening/roam_01_horse.png",
+      "note": "free roam: the master's old mare waits; one hint, \"Take the horse\""
+    },
+    {
+      "file": "out/opening/roam_02_free.png",
+      "note": "on the horse: \"Hastinapura · Ride where you like\""
+    },
+    {
+      "file": "out/opening/roam_03_town.png",
+      "note": "the town opens: the rumour, side work, the next story mission"
+    },
+    {
+      "file": "out/opening/roam_04_map.png",
+      "note": "the map after the first mission: the rumour (?), side work (blue), the story (gold)"
+    },
+    {
+      "file": "out/opening/phone_01_fight_start.png",
+      "note": "the cold open: the hero holds the gate with a spear, the first man runs out of the fire"
+    },
+    {
+      "file": "out/opening/phone_02_fight_wave2.png",
+      "note": "the second wave: two men; the one-line hint says how to roll away"
+    },
+    {
+      "file": "out/opening/phone_03_question.png",
+      "note": "after the fight: close on the hero, the question"
+    },
+    {
+      "file": "out/opening/phone_04_title_card.png",
+      "note": "the title card after the question"
+    }
+  ],
+  "times": {
+    "opening_s": 129,
+    "fight_s": 90,
+    "ch01_s": 146,
+    "ch01_stage_at_s": {
+      "intro": 1,
+      "carry_bows": 12,
+      "set_target": 43,
+      "the_test": 77,
+      "practice": 113,
+      "report": 137,
+      "the_shove": 142
+    },
+    "total_s": 275,
+    "total_min": 4.6,
+    "plan": {
+      "cold": [
+        3.8,
+        4.15,
+        3.8,
+        3.8000000000000003
+      ],
+      "cards": 5.6000000000000005,
+      "intro": [
+        4,
+        4.7,
+        4.2,
+        3.8
+      ],
+      "loading": 0.8,
+      "fight": 90
+    },
+    "stages": [
+      "intro",
+      "carry_bows",
+      "set_target",
+      "the_test",
+      "practice",
+      "report",
+      "the_shove"
+    ],
+    "teleports": 0,
+    "desktop_new_game_to_control_s": 17,
+    "desktop_fight_game_s": 23.1,
+    "desktop_fight_wall_s": 450,
+    "phone_new_game_to_control_s": 22,
+    "phone_fight_game_s": 38.1,
+    "phone_fight_wall_s": 428
+  },
+  "fight": {
+    "why": "time",
+    "t": 38.1,
+    "waves": 3,
+    "downs": 3,
+    "landed": 11,
+    "minHp": 73,
+    "struck": 15,
+    "rolled": 2,
+    "minHpSeen": 75,
+    "music": "combat"
+  },
+  "roam": {
+    "opening": {
+      "step": "done",
+      "t": 13.2,
+      "log": [
+        "armed",
+        "horse brought",
+        "mounted",
+        "town open",
+        "work side_act_archery_contest"
+      ],
+      "got": {
+        "rumour": "healer_root",
+        "work": "side_act_archery_contest",
+        "meeting": 35
+      },
+      "card": 1,
+      "said": [
+        "master_horse_1",
+        "master_horse_2"
+      ],
+      "horse": {
+        "state": "ridden",
+        "dist": 0
+      },
+      "riding": true,
+      "blip": false,
+      "flags": {
+        "lent": true,
+        "taken": true,
+        "town": true
+      }
+    },
+    "town": {
+      "blips": [
+        {
+          "id": "giver:side_job_navika",
+          "kind": "side"
+        },
+        {
+          "id": "giver:ch01_ekalavya",
+          "kind": "giver"
+        },
+        {
+          "id": "job:courier",
+          "kind": "side"
+        },
+        {
+          "id": "job:malla",
+          "kind": "side"
+        },
+        {
+          "id": "job:archery",
+          "kind": "side"
+        },
+        {
+          "id": "job:race",
+          "kind": "side"
+        },
+        {
+          "id": "job:bounty",
+          "kind": "side"
+        },
+        {
+          "id": "giver:side_job_gopa",
+          "kind": "side"
+        },
+        {
+          "id": "giver:side_act_archery_contest",
+          "kind": "side"
+        },
+        {
+          "id": "giver:side_courier_palace",
+          "kind": "side"
+        },
+        {
+          "id": "giver:side_w_snake_catcher",
+          "kind": "side"
+        },
+        {
+          "id": "echo:rumour",
+          "kind": "rumour"
+        }
+      ],
+      "feed": [
+        "? Work: Archery Contest at the School Range"
+      ]
+    }
+  },
+  "passed": true,
+  "seconds": 2401
+}
