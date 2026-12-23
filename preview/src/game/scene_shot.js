@@ -95,14 +95,18 @@ function place(g, way, speaker, listener, told) {
 const lineOf = (g, w) => { const conv = w.e && g.def.dialogue.find((d) => d.id === w.e.conversation); return (conv && conv.lines[w.e.index]) || null; };
 // this line shows a thing, a place or a hand, not the face of the one who speaks
 export const showsThing = (g, w) => { const l = lineOf(g, w); return !!(l && (l.view || l.hand)); };
-// a hand and what is in it, from close by (the line's "hand"), slowly closer
+// a hand and what is in it, from close by (the line's "hand": his left, acts fist and palm), slowly closer
 export function handShot(g, w) {
-  const l = lineOf(g, w), n = l && l.hand && g.npcByMission(l.hand), b = n && n.rig && n.rig.bones && n.rig.bones['DEF-hand.R']; if (!b) return null;
+  const l = lineOf(g, w), n = l && l.hand && g.npcByMission(l.hand), b = n && n.rig && n.rig.bones && n.rig.bones['DEF-hand.L']; if (!b) return null;
   const p = b.getWorldPosition(V()), f = V(Math.sin(n.yaw), 0, Math.cos(n.yaw)); p.addScaledVector(f, 0.07); w.t0 = w.t0 || performance.now(); const k = Math.min(1, (performance.now() - w.t0) / 4000);
   w.handAt = w.handAt && w.handAt.distanceTo(p) < 0.4 ? w.handAt.lerp(p, 0.15) : p.clone();
   const from = (a, up) => w.handAt.clone().add(V(Math.sin(n.yaw + a) * 0.72, up, Math.cos(n.yaw + a) * 0.72).multiplyScalar(1.12 - 0.22 * k)), look = w.handAt.clone().add(V(0, 0.03, 0));
-  // from the side where nobody sits between, nor in the camera
-  if (!w.hand) w.hand = [0.75, 0.3, 1.2, -0.1, -0.5, -0.9, 1.6].flatMap((a) => [[a, 0.52], [a, 0.8]]).find(([a, up]) => { const c = from(a, up); return ['hero', ...g.npcs.values()].every((x) => x === n || (x !== 'hero' && (x.gone || !x.loaded || !x.pos)) || clearOf(g.face(x), c, look)) && open(g, c, look, 0.12); }) || [0.2, 1.05];
+  // from the side where nobody sits between, nor in the camera: across the arm of the one who sits next to him first
+  if (!w.hand) {
+    let by = null; for (const x of g.npcs.values()) if (x !== n && !x.gone && x.loaded && x.pos && x.pos.distanceTo(n.pos) < 1.8 && (!by || x.pos.distanceTo(n.pos) < by.pos.distanceTo(n.pos))) by = x;
+    const b = by && wrap(Math.atan2(by.pos.x - p.x, by.pos.z - p.z) - n.yaw), beside = by ? [Math.PI / 2, -Math.PI / 2, 2, -2].map((q) => wrap(b + q)).sort((q, r) => Math.abs(q) - Math.abs(r)).map((a) => [a, 0.72]) : [];
+    w.hand = [...beside, ...[0.75, 0.3, 1.2, -0.1, -0.5, -0.9, 1.6].flatMap((a) => [[a, 0.52], [a, 0.8]])].find(([a, up]) => { const c = from(a, up); return ['hero', ...g.npcs.values()].every((x) => x === n || (x !== 'hero' && (x.gone || !x.loaded || !x.pos)) || clearOf(g.face(x), c, look)) && open(g, c, look, 0.12); }) || [0.2, 1.05];
+  }
   return { pos: from(...w.hand), look, fov: 34 };
 }
 // the trunk of somebody (his face given) is neither at the camera nor between it and what it looks at
