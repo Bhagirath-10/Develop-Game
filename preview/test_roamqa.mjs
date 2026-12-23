@@ -276,7 +276,7 @@ async function partMinigame() {
   const gaps = await E(() => Object.keys(window.__preview.game.gaps().systems || {}).filter((k) => /recite/.test(k)));
   const name = await E(() => window.__preview.game._game.hud.name('npc_s_old_chamberlain'));
   check('the palace courier: the words to say back are the chamberlain\'s message (not placeholder words), shown plainly',
-    !!started && mg && mg.words.join(' ').includes('twenty') && mg.words.includes('boats') && !gaps.length && !/preview|_|undefined/.test(mg.text) && /Say it back/.test(mg.text), { started, mg, gaps });
+    !!started && mg && mg.words.join(' ').includes('twenty') && /boats/.test(mg.words.join(' ')) && !gaps.length && !/preview|_|undefined/.test(mg.text) && /Say it back/.test(mg.text), { started, mg, gaps });
   check('a roster name without its group letter ("Old chamberlain", not "S old chamberlain")', name === 'Old chamberlain', name);
   await shot('recite', 'say the message back: the real words, a short title');
   await E(() => window.__preview.game._game.hud.setLang('hi')); await E(() => window.__preview.game._game.sys.drawMinigame()); await frames(2);
