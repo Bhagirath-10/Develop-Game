@@ -474,7 +474,7 @@ this.draw = new CityDraw(this); this.folk = new Market(this); this.lands = []; t
     return n;
   }
   dismiss(n, why) {
-    const i = this.live.indexOf(n); if (i < 0) return; if (n.still) this.folk.lost(n); if (why !== 'no way') this.note('out', n, why !== 'left');
+    const i = this.live.indexOf(n); if (i < 0) return; if (n.still) this.folk.lost(n, why); if (why !== 'no way') this.note('out', n, why !== 'left');
     this.live.splice(i, 1); const s = n.tl; if (s.post && s.post.taken === n) s.post.taken = null;
     if (n.mate) { const m = n.mate; n.mate = m.mate = null; if (m.tl && m.tl.mode === 'pair') { m.tl.timer = Math.min(m.tl.timer, rnd(0.5, 3)); } }
     this.freeBeast(n); if (n.obj.parent) n.obj.parent.remove(n.obj); n.inUse = false; n.away = true; n.busy = n.down = n.dead = false; n.obj.rotation.z = 0; n.freed = this.t; this.forget(n);
