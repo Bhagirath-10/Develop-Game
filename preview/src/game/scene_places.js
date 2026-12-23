@@ -174,7 +174,7 @@ export const SETS = {
   // The field of the display of arms (ch01 raises it, ch02 plays on it).  The critical edition: level ground measured by Drona, an
   // offering, a tall viewing hall with nets of pearls and gold, high platforms built by the townspeople.  Their shape is ours.
   arena: {
-    see: 260, keep: 330, seen: 130, crowd: { hop: true, bodies: 6, tris: 300 },
+    see: 260, keep: 330, seen: 130, crowd: { hop: true, sides: 6, bodies: 6, tris: 220 },
     state(g) {
       const id = g.runner && g.runner.state !== 'idle' && g.def ? g.def.id : '', st = g.runner && g.runner.ctx && g.runner.ctx.stage ? g.runner.ctx.stage.id : '', ch = (id && g.def.chapter) || g.progress.chapter;
       if (id === 'ch01_raising_the_arena') return /^(intro|clear_ground|measure|the_rite)$/.test(st) ? 'ground' : /^(haul_timber|raise_pavilion|the_cut_rope|the_confession)$/.test(st) ? 'frame' : 'built';
@@ -190,7 +190,7 @@ export const SETS = {
       // the stands of the townspeople on the north, two wings beside them, the drivers' benches
       for (const [x, z, w, ry] of [[0, -65.5, 26, 0], [50, -43, 15, -0.86], [-65, -2, 20, 1.571], [-59, 26, 16, 2.0], [30, 60, 20, 2.68], [2, 67, 24, 3.14], [-27, 61, 20, -2.72]]) {
         if (frame) { for (let i = 0; i <= 4; i++) { const d = -w / 2 + i * w / 4, c = Math.cos(ry), sn = Math.sin(ry); for (const [b, h] of [[0, 0.6], [-2.2, 1.4], [-4.4, 2.2]]) { const px = x + d * c + b * sn, pz = z - d * sn + b * c; T.stick(C.pale, [px, T.y(px, pz) - 0.2, pz], [px, T.y(px, pz) + h, pz], 0.075, 0.065, 6); } } T.box('timber', w, 0.12, 0.2, x, T.y(x, z) + 0.6, z, ry); }
-        else { T.tiers(x, z, w, ry, state === 'old' ? 3 : 4, 0.8, show ? 0.7 : null); if (cloth) for (const k of [-1, 1]) { const c = Math.cos(ry), sn = Math.sin(ry), a = x + k * (w / 2 + 0.7) * c - 6.6 * sn, b = z - k * (w / 2 + 0.7) * sn - 6.6 * c; T.flag(a, b, 8.6, k < 0 ? C.red : C.ochre, 2.6, 0.4); } }
+        else { T.tiers(x, z, w, ry, state === 'old' ? 3 : 4, 0.8, show ? 0.55 : null); if (cloth) for (const k of [-1, 1]) { const c = Math.cos(ry), sn = Math.sin(ry), a = x + k * (w / 2 + 0.7) * c - 6.6 * sn, b = z - k * (w / 2 + 0.7) * sn - 6.6 * c; T.flag(a, b, 8.6, k < 0 ? C.red : C.ochre, 2.6, 0.4); } }
       }
       if (frame) { for (const [x, z, r] of [[-22, -52, 0.5], [6, -58, 1.3], [-52, 6, 0.2], [24, 52, 2]]) timber(x, z, r); for (const [x, z] of [[-26, -44], [-34, -39], [8, -56]]) T.thing('rope', x, z); T.thing('basket', -25, -47); T.arms(-20, -44, 0.2, 5); }
       // the viewing hall of the king: painted pillars, a gold net along the eaves, white cloth over it, seats, the umbrella
@@ -243,12 +243,12 @@ export const SETS = {
     people(T) { SETS.race_stand.make(Object.assign(T, { P: Object.assign([], { flames: [] }), bins: new Bins() }), 'race'); for (const q of T.P) q.dispose(); T.P = null; T.bins = null; },
   },
   // The king's stables east of the palace (ch02): a long open stall with the Sindhu horses, the harness rail, hay, a car being greased.
-  royal_stables: { see: 130, keep: 190, make(T) { stable(T, C.red, 4); T.chariot(8.6, 0.5, -1.9); T.flag(-9, 1.5, 5.2, C.red, 1.7); } },
+  royal_stables: { see: 95, keep: 125, make(T) { stable(T, C.red, 4); T.chariot(8.6, 0.5, -1.9); T.flag(-9, 1.5, 5.2, C.red, 1.7); } },
   // The stables of Shakuni's horsemen (ch02, the stolen pin): the same work, darker cloths, lamps for the two grooms on watch.
-  gandhara_stable: { see: 130, keep: 190, turn: Math.PI, make(T) { stable(T, C.blue, 3); T.chariot(-8.4, 0.8, 1.3); T.flag(8.6, 1.4, 5.2, C.blue, 1.7); } },
+  gandhara_stable: { see: 95, keep: 125, turn: Math.PI, make(T) { stable(T, C.blue, 3); T.chariot(-8.4, 0.8, 1.3); T.flag(8.6, 1.4, 5.2, C.blue, 1.7); } },
   // A smith's yard (ch01): the hearth with its goatskin bellows, the block, water, charcoal, bars and what is ready.  Iron is new and dear.
   smithy: {
-    see: 120, keep: 180, turn: -Math.PI / 2,
+    see: 95, keep: 125, turn: -Math.PI / 2,
     make(T) {
       T.shed(0, -4.4, 6.4, 4, 0, { h: 2.7 }); const y = T.y(-1.5, -4.6) + 0.2;
       T.box('mud', 1.7, 0.75, 1.3, -1.6, y, -5.0); part(T.P, new THREE.CylinderGeometry(0.42, 0.42, 0.1, 12), C.dark, -1.6, y + 0.76, -5.0); for (let i = 0; i < 9; i++) part(T.P, new THREE.DodecahedronGeometry(0.11), i % 3 ? 0x1c1714 : 0xff6a1e, -1.6 + Math.cos(i * 2.4) * 0.24, y + 0.84, -5.0 + Math.sin(i * 2.4) * 0.24, i, i); T.flame(-1.6, y + 0.8, -5.0, 0.5, 'hearth');
@@ -261,7 +261,7 @@ export const SETS = {
   },
   // The chariot-maker's yard in the drivers' quarter (ch01, ch02, ch03): wheels in every state, a bare car on blocks, seasoned timber.
   wheel_yard: {
-    see: 130, keep: 190,
+    see: 95, keep: 125,
     make(T) {
       T.shed(0, -5.2, 8.4, 4.2, 0, { h: 2.7 }); const y = T.y(0, -5) + 0.2;
       for (let i = 0; i < 4; i++) T.wheel(-3.4 + i * 0.32, -6.6, 0.05, 0.2 + i * 0.02, 0.2, 0.62); for (let i = 0; i < 3; i++) T.wheel(3.3, -6.2 + i * 0.35, 1.4, 0.22, 0.2, 0.6, i > 0);
@@ -271,10 +271,10 @@ export const SETS = {
     },
   },
   // The store yard by the palace kitchens (ch02): a roofed store, jars in rows, grain, chests under seal; the yard is open to a car.
-  palace_store: { see: 120, keep: 180, make(T) { T.shed(0, -5.4, 9.4, 4.4, 0, { h: 2.8 }); const y = T.y(0, -5.4) + 0.2; for (let i = 0; i < 7; i++) for (let k = 0; k < 2; k++) if (i !== 3) T.thing('jar', -3.9 + i * 0.62, -6.9 + k * 0.55, 0, y, i % 3 ? C.clay : C.dark); for (let i = 0; i < 6; i++) T.thing('sack', 1.6 + (i % 3) * 0.62, -6.8 + Math.floor(i / 3) * 0.6, i, y + (i > 4 ? 0.1 : 0)); T.thing('chest', 3.9, -6.6, 1.5, y); T.thing('chest', 3.9, -5.4, 1.6, y); T.thing('rolls', 3.7, -4.5, 0.4, y); T.box('timber', 3.4, 0.08, 0.6, -2.4, y + 0.7, -4.4); for (const x of [-3.9, -0.9]) T.box('timber', 0.1, 0.7, 0.5, x, y, -4.4); T.thing('goldJar', -3.4, -4.4, 0, y + 0.78); T.thing('basket', -2.5, -4.4, 0, y + 0.78); T.thing('basket', -1.6, -4.4, 0, y + 0.78, C.ochre); for (const x of [-5.6, 5.6]) T.lamp(x, -2.8, 1.5); T.thing('sack', 6.2, -4.8); T.thing('sack', 6.8, -4.6); T.thing('basket', -6.4, -4.7); T.thing('jar', -6.2, -5.6); } },
+  palace_store: { see: 95, keep: 125, make(T) { T.shed(0, -5.4, 9.4, 4.4, 0, { h: 2.8 }); const y = T.y(0, -5.4) + 0.2; for (let i = 0; i < 7; i++) for (let k = 0; k < 2; k++) if (i !== 3) T.thing('jar', -3.9 + i * 0.62, -6.9 + k * 0.55, 0, y, i % 3 ? C.clay : C.dark); for (let i = 0; i < 6; i++) T.thing('sack', 1.6 + (i % 3) * 0.62, -6.8 + Math.floor(i / 3) * 0.6, i, y + (i > 4 ? 0.1 : 0)); T.thing('chest', 3.9, -6.6, 1.5, y); T.thing('chest', 3.9, -5.4, 1.6, y); T.thing('rolls', 3.7, -4.5, 0.4, y); T.box('timber', 3.4, 0.08, 0.6, -2.4, y + 0.7, -4.4); for (const x of [-3.9, -0.9]) T.box('timber', 0.1, 0.7, 0.5, x, y, -4.4); T.thing('goldJar', -3.4, -4.4, 0, y + 0.78); T.thing('basket', -2.5, -4.4, 0, y + 0.78); T.thing('basket', -1.6, -4.4, 0, y + 0.78, C.ochre); for (const x of [-5.6, 5.6]) T.lamp(x, -2.8, 1.5); T.thing('sack', 6.2, -4.8); T.thing('sack', 6.8, -4.6); T.thing('basket', -6.4, -4.7); T.thing('jar', -6.2, -5.6); } },
   // The market lane (ch01, ch02, ch03): a small square off the lane where the smiths' and drivers' wares, grain, cloth and garlands are sold.
   market_lane: {
-    see: 130, keep: 190, turn: Math.PI / 2, crowd: { bodies: 4, tris: 420 },             // (open to the lane on the east)
+    see: 95, keep: 125, turn: Math.PI / 2, crowd: { bodies: 4, tris: 420 },             // (open to the lane on the east)
     make(T) {
       const stall = (x, z, cloth, goods) => { T.awning(x, z, 3, 2.1, 2.35, cloth, C.linen); const y = T.y(x, z + 0.3); T.box('timber', 2.6, 0.08, 0.8, x, y + 0.62, z + 0.45); for (const k of [-1.2, 1.2]) T.box('timber', 0.09, 0.62, 0.7, x + k, y, z + 0.45); T.solids.push([x - 0.8, z + 0.4, 0.5], [x, z + 0.4, 0.5], [x + 0.8, z + 0.4, 0.5]); goods(x, z, y + 0.7); };
       stall(-6.3, -7.4, C.ochre, (x, z, y) => { for (let i = 0; i < 4; i++) T.thing('basket', x - 0.95 + i * 0.62, z + 0.45, i, y, [C.straw, 0xc9b27a, 0x7d5a30, 0x9aa04a][i]); T.thing('sack', x - 1.1, z - 0.6); T.thing('sack', x - 0.4, z - 0.7); T.thing('sack', x + 0.9, z + 1.4); });

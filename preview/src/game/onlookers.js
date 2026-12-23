@@ -3,7 +3,7 @@
 // are taken once each, sat down or stood up in the pose of an act (acting_acts.js), and what they look like then is kept as plain
 // corners with the colours of their clothes: a few hundred triangles a person.  Every seat gets one of these figures, turned,
 // a little taller or shorter, its clothes lighter or darker, and all of them are one mesh and one draw (a crowd that cheers:
-// three, each hopping in its own time).  Meant for 6 m and further; those the player speaks to stay living people.
+// a few, each hopping in its own time).  Meant for 6 m and further; those the player speaks to stay living people.
 import * as THREE from 'three';
 import { MeshoptSimplifier } from 'meshoptimizer/simplifier';
 import { applyPose } from './player/body.js';
@@ -36,7 +36,7 @@ async function figure(g, ch, act, k, tris) {
     const pos = mesh.geometry.attributes.position, n = pos.count, P = new Float32Array(n * 3), v = V();
     for (let i = 0; i < n; i++) { v.fromBufferAttribute(pos, i); mesh.applyBoneTransform(i, v); v.applyMatrix4(mesh.matrixWorld); P[i * 3] = v.x; P[i * 3 + 1] = v.y; P[i * 3 + 2] = v.z; }
     let ix = new Uint32Array(mesh.geometry.index.array);
-    if (ix.length / 3 > tris) { try { await MeshoptSimplifier.ready; const [l] = MeshoptSimplifier.simplify(ix, P, 3, tris * 3, 0.06, []); if (l && l.length >= 300) ix = l; } catch { /* whole */ } }
+    if (ix.length / 3 > tris) { try { await MeshoptSimplifier.ready; const [l] = MeshoptSimplifier.simplify(ix, P, 3, tris * 3, tris < 300 ? 0.16 : 0.06, []); if (l && l.length >= 300) ix = l; } catch { /* whole */ } }
     // only the corners that are left, and their colours
     const C = mesh.geometry.attributes.color, at = new Map(), p2 = [], c2 = [], i2 = [];
     for (const i of ix) { let q = at.get(i); if (q === undefined) { q = at.size; at.set(i, q); p2.push(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); c2.push(C.getX(i), C.getY(i), C.getZ(i)); } i2.push(q); }
@@ -56,14 +56,16 @@ export async function onlookers(g, group, seats, mat, o = {}) {
   // (spread over the list: men and women, old and young, not the first five)
   const step = Math.max(1, here.length / many), who = []; for (let i = 0; i < here.length && who.length < many; i += step) who.push(here[Math.floor(i)]);
   if (!who.length) return 0;
-  const parts = Array.from({ length: o.hop ? 3 : 1 }, () => ({ p: [], n: [], c: [], i: [], b: 0 }));
+  // (a great crowd: a mesh for every side of the field, so that those behind the player are not drawn; each side cheers in its own time)
+  const N = o.sides || (o.hop ? 2 : 1), side = (s, j) => (o.sides ? Math.floor((Math.atan2(s.x, s.z) / (Math.PI * 2) + 1) * N) % N : j % N);
+  const parts = Array.from({ length: N }, () => ({ p: [], n: [], c: [], i: [], b: 0 }));
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), v = V(); let sat = 0;
   for (const [j, s] of seats.entries()) {
     let f = null; const r = Math.abs(Math.sin(j * 91.7 + 3)); 
     try { f = await figure(g, who[Math.floor(r * 997) % who.length], s.act, j % (s.act === 'cheer' ? 2 : 2), o.tris || 420); } catch { f = null; }
     if (group.userData.gone) return 0;
     if (!f) continue;
-    const T = parts[j % parts.length], k = 0.8 + 0.28 * Math.abs(Math.sin(j * 37.1)), size = (s.s || 1) * (0.95 + 0.09 * Math.abs(Math.sin(j * 17.3)));
+    const T = parts[side(s, j)], k = 0.8 + 0.28 * Math.abs(Math.sin(j * 37.1)), size = (s.s || 1) * (0.95 + 0.09 * Math.abs(Math.sin(j * 17.3)));
     m.compose(V(s.x, s.y || 0, s.z), q.setFromAxisAngle(UP, s.yaw), V(size, size, size));
     for (let i = 0; i < f.p.length; i += 3) {
       v.set(f.p[i], f.p[i + 1], f.p[i + 2]).applyMatrix4(m); T.p.push(v.x, v.y, v.z);
