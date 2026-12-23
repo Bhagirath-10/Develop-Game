@@ -23,7 +23,7 @@ export const GW = {
     close: 'पास ही, {d} की ओर', far: 'दूर, {d} की ओर', near: '{d} की ओर, पास ही',
     of: '{a} के {d} में', past: '{b} से आगे', across: '{b} के पार', through: '{b} से होकर',
     banyan: 'बरगद',
-    kinds: { ford: 'घाट', river: 'नदी', gate: 'द्वार', temple_grove: 'देवस्थान', palace: 'महल', stable: 'अश्वशाला', arena: 'अखाड़ा',
+    kinds: { ford: 'घाट', river: 'नदी', gate: 'द्वार', temple_grove: 'देवस्थान', palace: 'महल', stable: 'अश्वशाला', arena: 'रंगभूमि',
       hall: 'सभा-भवन', shop: 'हाट', field: 'खेत', camp: 'डेरा', forest: 'वन', house: 'घर' },
   },
 };
