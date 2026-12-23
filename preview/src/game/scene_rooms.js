@@ -67,8 +67,8 @@ function shell(T, o) {
     for (let i = -2; i <= 2; i++) T.box(C.wood, 0.05, 0.95, 0.045, x, 1.225, z + i * 0.24); for (const y of [1.44, 1.7, 1.96]) T.box(C.wood, 0.05, 0.045, 1.2, x, y - 0.02, z); for (const y of [1.17, 2.17]) T.box(C.wood, 0.1, 0.09, 1.42, x, y, z); for (const a of [-0.65, 0.65]) T.box(C.wood, 0.1, 1.05, 0.09, x, 1.2, z + a); }
   // the front as a whole, never drawn: the camera of one who is well inside stays in with him (scene_places.js tick), not out between the posts of the door
   part(T.fronts || (T.fronts = []), new THREE.BoxGeometry(w, H, 0.06), C.linen, 0, H / 2, D - 0.03);
-  // the ceiling: boards and beams; the same plane, never drawn, keeps the camera under it
-  for (const [P, c] of [[T.P, K.ceiling], [T.caps || (T.caps = []), K.ceiling]]) part(P, new THREE.PlaneGeometry(w + 0.1, d + 0.1, Math.ceil(w / 3), Math.ceil(d / 3)).rotateX(PI / 2), c, 0, H, 0);
+  // the ceiling: boards and beams; a plane under the beams, never drawn, keeps the camera below them (one beam before the lens filled a third of the picture)
+  for (const [P, y] of [[T.P, H], [T.caps || (T.caps = []), H - 0.32]]) part(P, new THREE.PlaneGeometry(w + 0.1, d + 0.1, Math.ceil(w / 3), Math.ceil(d / 3)).rotateX(PI / 2), K.ceiling, 0, y, 0);
   for (const x of line(-W + 1, W - 1, 2.6)) T.box(K.ceiling, 0.2, 0.2, d, x, H - 0.2, 0);
   // before a great hall (o.porch): a row of pillars under a roof of its own, a painted band along the wall, long cloths beside the door
   if (o.porch) {
@@ -202,7 +202,7 @@ return {
   women_hall: room({ ...PLANS.women_hall, H: 3, foot: C.ochre, goods(T, W, D) { for (let i = 0; i < 4; i++) { T.box(C.mat, 0.95, 0.05, 1.9, -W + 1 + i * 1.35, 0, -D + 1.1); bolster(T, -W + 1 + i * 1.35, -D + 0.4, 0.5, i % 2 ? C.red : C.ochre); } T.thing('chest', W - 0.8, -D + 0.6); T.thing('chest', W - 0.75, -D + 1.5, PI / 2); T.solids.push([W - 0.8, -D + 1, 0.8]);
     for (const [z, c] of [[0, C.linen], [1.1, C.red], [2.2, C.blue]]) T.hang(c, 0.9, 1.1, -W + 0.3, 2.3, z, PI / 2, 3); T.stick(C.straw, [-W + 0.3, 2.3, -0.6], [-W + 0.3, 2.3, 2.8], 0.02, 0.02, 4); pot(T, W - 0.6, 1.2, 0.8); pot(T, W - 0.6, 2, 0.7); T.solids.push([W - 0.6, 1.6, 0.8]); T.lamp(W - 1.7, -D + 0.6, 1.2, 'room'); } }),
   kings_room: room({ ...PLANS.kings_room, H: 3.4, foot: C.red, floor: 0x6b4030, win: [[-1, -2.2], [1, -1]], goods(T, W, D) { T.lay(K.dye, 5, 4.4, 0, -0.6, 0, 0.012, 3); T.lay(C.gold, 5, 0.12, 0, 1.66, 0, 0.018, 3); couch(T, 0, -D + 1.2, { w: 2.7, d: 1.7, c: C.red, canopy: C.red }); for (const x of [-3.6, 4.5]) { T.hang(C.blue, 1.7, 1.9, x, 2.8, -D + 0.07, 0, 4); T.hang(C.gold, 1.7, 0.18, x, 0.95, -D + 0.09, 0, 4); }
-    T.box(C.wood, 0.9, 0.42, 0.9, -W + 0.9, 0, -0.4); T.box(C.ochre, 0.84, 0.1, 0.84, -W + 0.9, 0.42, -0.4); T.solids.push([-W + 0.9, -0.4, 0.62]); T.thing('chest', W - 0.75, 0.4, PI / 2); T.solids.push([W - 0.75, 0.4, 0.5]); pot(T, W - 0.55, 1.6, 0.6, C.gold); T.solids.push([W - 0.55, 1.6, 0.4]); T.lamp(-2.2, -D + 0.7, 1.4, 'room'); T.lamp(W - 0.7, -D + 2.2, 1.25, 'room'); } }),
+    T.box(C.wood, 0.9, 0.42, 0.9, -W + 0.9, 0, -0.4); T.box(C.ochre, 0.84, 0.1, 0.84, -W + 0.9, 0.42, -0.4); T.solids.push([-W + 0.9, -0.4, 0.62]); T.thing('chest', W - 0.75, 0.4, PI / 2); T.solids.push([W - 0.75, 0.4, 0.5]); pot(T, W - 0.55, 1.6, 0.6, C.gold); T.solids.push([W - 0.55, 1.6, 0.4]); T.lamp(-2.2, -D + 1.3, 1.4, 'room'); T.lamp(W - 1.2, -D + 2.2, 1.25, 'room'); } }),
   // houses
   house_vidura: room({ ...PLANS.house_vidura, foot: C.ochre, win: [[-1, -1.3], [1, -1.4]], goods: (T, W, D) => home(T, W, D, { c: C.linen }) }),
   house_lodging: room({ ...PLANS.house_lodging, foot: C.blue, win: [[-1, -1.3], [1, -1.4]], goods: (T, W, D) => home(T, W, D, { c: C.blue, rug: K.brown }) }),
