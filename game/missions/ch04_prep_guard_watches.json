@@ -120,13 +120,9 @@
           "id": "captain",
           "npc": "npc_s_palace_guard",
           "model": "guard_captain",
-          "location": "loc_purochana_post"
+          "location": "loc_varanavata"
         },
-        {
-          "do": "set_npc_task",
-          "id": "captain",
-          "task": "walk_to"
-        }
+        {"do": "spawn_prop", "id": "lac_house_big", "model": "lac_house_new", "location": "loc_lac_house"}
       ],
       "objectives": [
         {
@@ -134,17 +130,23 @@
           "type": "follow",
           "hud": {
             "key": "m.ch04_prep_guard_watches.o.tail",
-            "en": "Follow the guard captain on his round. Keep to the shadows and the crowds.",
-            "hi": "पहरे के नायक के चक्कर में उसका पीछा करो। छाया और भीड़ में रहो।"
+            "en": "Follow the captain on his round. He looks back: stand still.",
+            "hi": "सरदार के पीछे जाओ। वह मुड़े तो रुक जाओ।"
           },
           "target": "npc_s_palace_guard",
           "location": "loc_purochana_post",
           "radius_m": 10,
           "params": {
+            "half_seen_flag": "ch04.captain_half_seen",
             "min_gap_m": 10,
             "max_gap_m": 50,
             "detect_meter_s": 2.5,
-            "route": "round_of_the_house"
+            "route": "round_of_the_house",
+            "detect_flag": "ch04.vasanti_spotted",
+            "lead_m": 14,
+            "looks_back_s": 11,
+            "settle_s": 22,
+            "cut_to_m": 80
           }
         }
       ],
@@ -169,6 +171,7 @@
       "id": "eavesdrop",
       "checkpoint": true,
       "on_enter": [
+        {"do": "spawn_prop", "id": "guards_campfire", "model": "campfire", "location": "loc_purochana_post"},
         {
           "do": "spawn_npc",
           "id": "guards_fire",
@@ -193,16 +196,11 @@
           "location": "loc_purochana_post"
         },
         {
-          "do": "set_npc_task",
-          "id": "kanaka",
-          "task": "walk_to"
-        },
-        {
           "do": "show_hint",
           "text": {
             "key": "hint.ch04_prep_guard_watches.listen",
-            "en": "Stay inside the listening ring until the talk ends. Kanaka walks the yard: keep out of his sight.",
-            "hi": "बातचीत खत्म होने तक सुनने के घेरे में रहो। कनक आँगन में घूम रहा है: उसकी नज़र से बचो।"
+            "en": "Stay in the ring. Avoid Kanaka's eyes.",
+            "hi": "घेरे में रहकर सुनो। कनक की नज़र से बचो।"
           }
         }
       ],
@@ -212,15 +210,21 @@
           "type": "wait",
           "hud": {
             "key": "m.ch04_prep_guard_watches.o.listen_fire",
-            "en": "Listen at the guards' fire while the watch changes.",
-            "hi": "पहरा बदलते समय रक्षकों की आग के पास सुनो।"
+            "en": "Listen at the guards' fire. When Kanaka comes, get away!",
+            "hi": "पहरेदारों की आग के पास सुनो। कनक आए तो दूर हट जाओ!"
           },
           "location": "loc_purochana_post",
-          "radius_m": 12,
+          "radius_m": 9,
           "params": {
-            "seconds": 45,
+            "half_seen_flag": "ch04.captain_half_seen",
+            "seconds": 34,
             "stay_in_radius": true,
-            "stay_hidden": true
+            "stay_hidden": true,
+            "watchers": ["kanaka"],
+            "sight_m": 15,
+            "detect_meter_s": 1.6,
+            "detect_flag": "ch04.kanaka_saw_vasanti",
+            "comes_and_goes": {"who": "kanaka", "away_m": 30, "gone_s": 12, "stay_s": 5}
           }
         }
       ],
@@ -248,7 +252,7 @@
         {
           "do": "set_flag",
           "flag": "ch04.watch_words",
-          "value": "first|watch|four|at|gate|second|watch|two|third|watch|sleeps|by|fire"
+          "value": "first_watch|four_at_the_gate|second_watch|only_two|third_watch|sleeps_by_the_fire"
         },
         {
           "do": "set_blip",
@@ -270,7 +274,8 @@
           "params": {
             "message_flag": "ch04.watch_words",
             "mistakes_counter": "mistakes",
-            "show_words_s": 0
+            "show_words_s": 0,
+            "cut_to_m": 70
           }
         }
       ],
@@ -347,7 +352,7 @@
           "text": {
             "key": "d.ch04_prep_guard_watches.c_watches.6",
             "en": "I am a sairandhri. Nobody looks at the woman with the basket.",
-            "hi": "मैं सैरंध्री हूँ। टोकरी वाली औरत को कोई नहीं देखता।"
+            "hi": "मैं सैरंध्री हूँ। टोकरी वाली स्त्री को कोई नहीं देखता।"
           }
         }
       ]
@@ -382,7 +387,7 @@
           "text": {
             "key": "d.ch04_prep_guard_watches.c_guards.3",
             "en": "He says the house guards itself. Then he laughs.",
-            "hi": "कहते हैं घर अपनी रक्षा खुद करता है। फिर हँसते हैं।"
+            "hi": "कहते हैं घर अपनी रक्षा ख़ुद करता है। फिर हँसते हैं।"
           }
         },
         {
@@ -420,8 +425,8 @@
       "id": "unseen",
       "text": {
         "key": "m.ch04_prep_guard_watches.medal.unseen",
-        "en": "Never let the captain's detect meter fill halfway.",
-        "hi": "नायक का पहचान-मीटर कभी आधा न भरने दो।"
+        "en": "Never make the captain look back.",
+        "hi": "नायक एक बार भी मुड़कर न देखे।"
       },
       "check": {
         "type": "not",
