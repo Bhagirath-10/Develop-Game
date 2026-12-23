@@ -221,8 +221,8 @@
           "type": "follow",
           "hud": {
             "key": "m.ch11_shadow_on_the_forest_road_k.o.keep_distance",
-            "en": "Follow the exiles' column from far behind. Stay out of sight of their rear guard.",
-            "hi": "निर्वासितों की टोली के पीछे दूर से चलो। उनके पिछले रक्षक की नज़र से बचे रहो।"
+            "en": "Follow far behind. Stay out of sight.",
+            "hi": "बहुत पीछे चलो। नज़र से बचो।"
           },
           "target": "obj_exile_carts",
           "location": "loc_pramana_banyan",
@@ -230,13 +230,12 @@
           "params": {
             "min_gap_m": 150,
             "max_gap_m": 500,
-            "watchers": [
-              "rear_guard"
-            ],
+            "watchers": ["rear_guard"],
             "detect_meter_s": 3.0,
             "seen_flag": "ch11.k_seen_on_road",
             "half_seen_flag": "ch11.k_half_seen",
-            "lost_flag": "ch11.k_lost_column"
+            "lost_flag": "ch11.k_lost_column",
+            "cut_to_m": 40
           }
         },
         {
@@ -390,15 +389,12 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch11_shadow_on_the_forest_road_k.o.to_tree",
-            "en": "Three days later. Get ahead of the carts and climb the old sal tree above the Kamyaka road.",
-            "hi": "तीन दिन बाद। गाड़ियों से आगे निकलकर काम्यक मार्ग के ऊपर पुराने साल वृक्ष पर चढ़ जाओ।"
+            "en": "Climb the old sal tree by the road.",
+            "hi": "राह के पुराने साल पेड़ पर चढ़ो।"
           },
           "location": "loc_kamyaka_watch_tree",
           "radius_m": 4,
-          "params": {
-            "fast_travel_after_km": 3,
-            "climb": true
-          }
+          "params": { "fast_travel_after_km": 3, "climb": true, "cut_to_m": 150 }
         },
         {
           "id": "see_kirmira",
@@ -438,17 +434,12 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch11_shadow_on_the_forest_road_k.o.get_down",
-            "en": "The clan scatters into the trees, one of them straight at your tree. Get down and away unseen.",
-            "hi": "वंश के लोग पेड़ों में बिखर रहे हैं, एक सीधा तुम्हारे पेड़ की ओर। नीचे उतरो और बिना दिखे निकल जाओ।"
+            "en": "Get down and away unseen.",
+            "hi": "छिपकर उतरो और निकलो।"
           },
           "location": "loc_kamyaka_forest_road",
           "radius_m": 30,
-          "params": {
-            "watchers": [
-              "clan"
-            ],
-            "detect_meter_s": 1.5
-          }
+          "params": { "watchers": ["clan"], "detect_meter_s": 1.5, "cut_to_m": 150 }
         },
         {
           "id": "the_clansman",
@@ -463,12 +454,36 @@
           }
         }
       ],
+      "next": "the_hunted"
+    },
+    {
+      "id": "the_hunted",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "hunters_1", "npc": "npc_x_hunters_tall", "model": "rakshasa", "location": "loc_kamyaka_forest_road" },
+        { "do": "spawn_npc", "id": "hunters_2", "npc": "npc_x_hunters_old", "model": "rakshasa", "location": "loc_kamyaka_forest_road_east" },
+        { "do": "spawn_npc", "id": "hunters_3", "npc": "npc_x_hunters_young", "model": "rakshasa", "location": "loc_kamyaka_forest_road_west" },
+        { "do": "set_npc_task", "id": "hunters", "task": "fight_player" },
+        { "do": "play_dialogue", "conversation": "c_hunted" }
+      ],
+      "objectives": [
+        {
+          "id": "outlast",
+          "type": "survive",
+          "hud": {
+            "key": "m.ch11_shadow_on_the_forest_road_k.o.outlast",
+            "en": "The clan hunts you through the trees. Stay alive.",
+            "hi": "कबीला पेड़ों में तुम्हें ढूँढता है। जीवित रहो।"
+          },
+          "params": { "seconds": 40 }
+        }
+      ],
       "next": "ride_back"
     },
     {
       "id": "ride_back",
       "checkpoint": true,
-      "on_enter": [ { "do": "start_timer", "timer": "ride_fast", "seconds": 505 }, { "do": "give_item", "item": "item_water_skin" } ],
+      "on_enter": [ { "do": "start_timer", "timer": "ride_fast", "seconds": 510 }, { "do": "give_item", "item": "item_water_skin" } ],
       "objectives": [
         {
           "id": "ride",
@@ -476,14 +491,11 @@
           "hud": {
             "key": "m.ch11_shadow_on_the_forest_road_k.o.ride",
             "en": "Ride hard for Hastinapura. Bahu waits with the prince's men.",
-            "hi": "हस्तिनापुर की ओर तेज़ घोड़ा दौड़ाओ। बाहु राजकुमार के आदमियों के साथ प्रतीक्षा कर रहा है।"
+            "hi": "बाहु राजकुमार के आदमियों के साथ प्रतीक्षा कर रहा है। हस्तिनापुर की ओर तेज़ घोड़ा दौड़ाओ।"
           },
           "location": "loc_kuru_goshtha",
           "radius_m": 10,
-          "params": {
-            "mount": "horse_riding",
-            "fast_travel_after_km": 4
-          }
+          "params": { "mount": "horse_riding", "fast_travel_after_km": 4, "cut_to_m": 300 }
         },
         {
           "id": "quick",
@@ -838,6 +850,7 @@
     },
     {
       "id": "c_seen_from_tree",
+      "from_afar": true,
       "kind": "cutscene",
       "lines": [
         {
@@ -1127,6 +1140,22 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_hunted",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_x_hunters_tall",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch11_shadow_on_the_forest_road_k.c_hunted.1",
+            "en": "A Kuru spy in our trees! Take him!",
+            "hi": "हमारे पेड़ों में कुरु जासूस! पकड़ो!"
+          }
+        }
+      ]
     }
   ],
   "medals": [
@@ -1274,6 +1303,7 @@
     {
       "kind": "design",
       "note": "Places: loc_kuru_goshtha = settlement kuru_goshtha (Hastinapura); loc_pramana_banyan = great banyan on the Ganga bank north of Hastinapura near hastina_ghat; loc_kamyaka_watch_tree = an old sal tree on a rise above the road, 300 m east of poi kirmira_glade (region kamyaka); loc_kamyaka_forest_road = where the road enters region kamyaka; loc_kirmira_glade = poi kirmira_glade."
-    }
+    },
+    { "kind": "design", "note": "Wave 8: the clansmen hunting the Kuru spy after Kirmira's fall are our invention." }
   ]
 }

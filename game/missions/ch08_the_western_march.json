@@ -78,11 +78,11 @@
           "id": "climb_unseen", "type": "reach_unseen",
           "hud": {
             "key": "m.ch08_the_western_march.o.climb",
-            "en": "Climb the goat path behind Prasthala to the side gate. Stay below the torches.",
-            "hi": "प्रस्थल के पीछे की बकरी-पगडंडी से बगल के द्वार तक चढ़ो। मशालों के नीचे रहो।"
+            "en": "Climb to the side gate unseen.",
+            "hi": "छिपकर बगल के द्वार तक चढ़ो।"
           },
           "location": "loc_prasthala_side_gate", "radius_m": 6,
-          "params": { "count_spotted_in": "spotted", "crouch_hint": true }
+          "params": { "count_spotted_in": "spotted", "crouch_hint": true, "cut_to_m": 150 }
         }
       ],
       "fail": [
@@ -93,12 +93,7 @@
             "key": "m.ch08_the_western_march.f.alarm",
             "en": "The watch saw you twice and beat the alarm drum. The fort is awake.",
             "hi": "पहरे ने तुम्हें दो बार देख लिया और चेतावनी का ढोल बजा दिया। दुर्ग जाग गया।"
-          },
-          "warn_first": {
-            "key": "m.ch08_the_western_march.w.seen", "en": "A guard is looking your way. Get down.",
-            "hi": "एक पहरेदार तुम्हारी ओर देख रहा है। नीचे झुको।"
-          },
-          "warn_seconds": 4
+          }
         }
       ],
       "next": "the_gate_watch"
@@ -111,8 +106,8 @@
           "id": "down_guards", "type": "defeat",
           "hud": {
             "key": "m.ch08_the_western_march.o.guards",
-            "en": "Put down the gate watch quietly (3). Nakula wants no killing that is not needed.",
-            "hi": "द्वार के पहरेदारों को चुपचाप गिराओ (3)। नकुल बिना ज़रूरत किसी को मारना नहीं चाहते।"
+            "en": "Put down the gate watch quietly (3).",
+            "hi": "द्वार के पहरे को चुपचाप गिराओ (3)।"
           },
           "target": "npc_x_trigarta_guard", "count": 3,
           "params": { "non_lethal_allowed": true, "count_kills_in": "guards_killed" }
@@ -131,12 +126,46 @@
             "key": "m.ch08_the_western_march.f.alarm",
             "en": "The watch saw you twice and beat the alarm drum. The fort is awake.",
             "hi": "पहरे ने तुम्हें दो बार देख लिया और चेतावनी का ढोल बजा दिया। दुर्ग जाग गया।"
+          }
+        }
+      ],
+      "next": [{ "if": { "type": "counter_at_least", "counter": "spotted", "value": 1 }, "goto": "night_alarm" }, { "goto": "the_gate_fight" }]
+    },
+    {
+      "id": "night_alarm",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "wall_men_1", "npc": "npc_x_trigarta_wallman_tall", "model": "hill_warrior", "location": "loc_prasthala_side_gate" },
+        {
+          "do": "spawn_npc",
+          "id": "wall_men_2",
+          "npc": "npc_x_trigarta_wallman_old",
+          "model": "hill_warrior",
+          "location": "loc_prasthala_side_gate_east"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "wall_men_3",
+          "npc": "npc_x_trigarta_wallman_young",
+          "model": "hill_warrior",
+          "location": "loc_prasthala_side_gate_west"
+        },
+        { "do": "set_npc_task", "id": "wall_men", "task": "fight_player" },
+        { "do": "set_npc_task", "id": "nakula_night", "task": "follow_player" },
+        { "do": "play_dialogue", "conversation": "c_alarm" }
+      ],
+      "objectives": [
+        {
+          "id": "stop_runners",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch08_the_western_march.o.stop_runners",
+            "en": "The drum! Stop the men on the wall (3).",
+            "hi": "ढोल! दीवार पर के आदमियों को रोको (3)।"
           },
-          "warn_first": {
-            "key": "m.ch08_the_western_march.w.seen", "en": "A guard is looking your way. Get down.",
-            "hi": "एक पहरेदार तुम्हारी ओर देख रहा है। नीचे झुको।"
-          },
-          "warn_seconds": 4
+          "target": "obj_wall_men",
+          "count": 3,
+          "params": { "count_kills_in": "guards_killed" }
         }
       ],
       "next": "the_gate_fight"
@@ -149,6 +178,8 @@
         { "do": "spawn_npc", "id": "trigarta_warriors", "npc": "npc_x_trigarta_guard", "model": "hill_warrior_group", "location": "loc_prasthala" },
         { "do": "set_npc_task", "id": "trigarta_warriors", "task": "fight_player" },
         { "do": "spawn_npc", "id": "nakula_riders", "npc": "npc_s_cavalry", "model": "horseman_group", "location": "loc_prasthala_goat_path" },
+        { "do": "set_npc_task", "id": "nakula_night", "task": "follow_player" },
+        { "do": "set_npc_task", "id": "kshema_night", "task": "follow_player" },
         { "do": "play_dialogue", "conversation": "c_gate" }
       ],
       "objectives": [
@@ -160,8 +191,8 @@
       "id": "the_young_trigarta",
       "on_enter": [
         { "do": "set_time", "hour": 23 },
-        { "do": "spawn_npc", "id": "hill_lord", "npc": "npc_x_trigarta_lord", "model": "hill_lord", "location": "loc_prasthala" },
-        { "do": "spawn_npc", "id": "youth", "npc": "npc_x_trigarta_youth", "model": "hill_warrior_young", "location": "loc_prasthala" },
+        { "do": "spawn_npc", "id": "hill_lord", "npc": "npc_x_trigarta_lord", "model": "hill_lord", "location": "loc_prasthala_side_gate" },
+        { "do": "spawn_npc", "id": "youth", "npc": "npc_x_trigarta_youth", "model": "hill_warrior_young", "location": "loc_prasthala_side_gate" },
         { "do": "play_cutscene", "conversation": "c_surrender" }
       ],
       "objectives": [
@@ -183,7 +214,7 @@
         {"do": "spawn_npc", "id": "nakula_riders", "npc": "npc_s_cavalry", "model": "horseman_group", "location": "loc_prasthala"}
       ],
       "objectives": [
-        {"id": "ride_to_gate", "type": "go_to", "hud": {"key": "m.ch08_the_western_march.o.ride_to_gate", "en": "Ride to the front gate with Nakula.", "hi": "नकुल के साथ सामने के द्वार तक चलो।"}, "location": "loc_prasthala", "radius_m": 60}
+        {"id": "ride_to_gate", "type": "go_to", "hud": {"key": "m.ch08_the_western_march.o.ride_to_gate", "en": "Ride to the front gate with Nakula.", "hi": "नकुल के साथ सामने के द्वार तक चलो।"}, "params": { "cut_to_m": 150 }, "location": "loc_prasthala", "radius_m": 60}
       ],
       "next": "storm_gate"
     },
@@ -210,10 +241,25 @@
         {"do": "spawn_prop", "id": "obj_broken_gate", "model": "hill_fort_gate_broken", "location": "loc_prasthala"},
         {"do": "spawn_npc", "id": "trigarta_warriors", "npc": "npc_x_trigarta_guard", "model": "hill_warrior_group", "location": "loc_prasthala"},
         {"do": "set_npc_task", "id": "trigarta_warriors", "task": "fight_player"},
-        {"do": "play_dialogue", "conversation": "c_storm_hold"}
+        {"do": "play_dialogue", "conversation": "c_storm_hold"},
+        { "do": "spawn_npc", "id": "wall_archers_1", "npc": "npc_x_trigarta_archer_tall", "model": "hill_archer", "location": "loc_prasthala" },
+        { "do": "spawn_npc", "id": "wall_archers_2", "npc": "npc_x_trigarta_archer_old", "model": "hill_archer", "location": "loc_prasthala_east" }
       ],
       "objectives": [
-        {"id": "hold_breach", "type": "defend", "hud": {"key": "m.ch08_the_western_march.o.hold_breach", "en": "Hold the broken gate for the riders.", "hi": "घुड़सवारों के लिए टूटा द्वार थामे रहो।"}, "target": "obj_broken_gate", "time_limit_s": 90, "params": {"enemy_waves": 3}}
+        {"id": "hold_breach", "type": "defend", "hud": {"key": "m.ch08_the_western_march.o.hold_breach", "en": "Hold the broken gate for the riders.", "hi": "घुड़सवारों के लिए टूटा द्वार थामे रहो।"}, "target": "obj_broken_gate", "time_limit_s": 90, "params": {"enemy_waves": 3}},
+        {
+          "id": "wall_archers",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch08_the_western_march.o.wall_archers",
+            "en": "Bring down the two archers on the wall.",
+            "hi": "दीवार के दो धनुर्धरों को गिराओ।"
+          },
+          "target": "obj_wall_archers",
+          "count": 2,
+          "optional": true,
+          "show_blip": false
+        }
       ],
       "fail": [
         {"id": "left_breach", "when": {"type": "distance_greater", "location": "loc_prasthala", "meters": 150}, "reason": {"key": "m.ch08_the_western_march.f.left_breach", "en": "You left the gate. The hill men shut it.", "hi": "तुमने द्वार छोड़ा। पहाड़ियों ने उसे बंद कर दिया।"}, "warn_first": {"key": "m.ch08_the_western_march.w.left_charge", "en": "Back to the gate!", "hi": "द्वार पर लौटो!"}, "warn_seconds": 10}
@@ -247,7 +293,7 @@
         {"do": "set_npc_task", "id": "gate_watch", "task": "stand_guard"}
       ],
       "objectives": [
-        {"id": "ride_to_elder", "type": "go_to", "hud": {"key": "m.ch08_the_western_march.o.ride_to_elder", "en": "Meet the elder at the foot of the hill.", "hi": "पहाड़ी के नीचे बुज़ुर्ग से मिलो।"}, "location": "loc_prasthala_goat_path", "radius_m": 25}
+        {"id": "ride_to_elder", "type": "go_to", "hud": {"key": "m.ch08_the_western_march.o.ride_to_elder", "en": "Meet the elder at the foot of the hill.", "hi": "पहाड़ी के नीचे बुज़ुर्ग से मिलो।"}, "params": { "cut_to_m": 150 }, "location": "loc_prasthala_goat_path", "radius_m": 25}
       ],
       "fail": [
         {"id": "broke_truce", "when": {"type": "any", "of": [{"type": "npc_hurt_by_player", "npc": "npc_x_trigarta_guard"}, {"type": "npc_hurt_by_player", "npc": "npc_x_trigarta_lord"}, {"type": "npc_hurt_by_player", "npc": "npc_x_trigarta_youth"}, {"type": "npc_hurt_by_player", "npc": "npc_x_abhira_elder"}]}, "reason": {"key": "m.ch08_the_western_march.f.truce", "en": "You struck a hill man. The talks are over.", "hi": "तुमने एक पहाड़ी आदमी पर वार किया। बात ख़त्म।"}}
@@ -262,11 +308,68 @@
         {"do": "play_dialogue", "conversation": "c_parley_walk"}
       ],
       "objectives": [
-        {"id": "walk_elder", "type": "escort", "hud": {"key": "m.ch08_the_western_march.o.walk_elder", "en": "Walk the elder up to the fort.", "hi": "बुज़ुर्ग को दुर्ग तक ले चलो।"}, "target": "npc_x_abhira_elder", "location": "loc_prasthala", "radius_m": 15, "params": {"max_gap_m": 40}}
+        {"id": "walk_elder", "type": "escort", "hud": {"key": "m.ch08_the_western_march.o.walk_elder", "en": "Walk the elder up to the fort.", "hi": "बुज़ुर्ग को दुर्ग तक ले चलो।"}, "target": "npc_x_abhira_elder", "location": "loc_prasthala", "radius_m": 15, "params": { "max_gap_m": 40, "cut_to_m": 150 }}
       ],
       "fail": [
         {"id": "broke_truce", "when": {"type": "any", "of": [{"type": "npc_hurt_by_player", "npc": "npc_x_trigarta_guard"}, {"type": "npc_hurt_by_player", "npc": "npc_x_trigarta_lord"}, {"type": "npc_hurt_by_player", "npc": "npc_x_trigarta_youth"}, {"type": "npc_hurt_by_player", "npc": "npc_x_abhira_elder"}]}, "reason": {"key": "m.ch08_the_western_march.f.truce", "en": "You struck a hill man. The talks are over.", "hi": "तुमने एक पहाड़ी आदमी पर वार किया। बात ख़त्म।"}},
         {"id": "left_elder", "when": {"type": "distance_greater", "npc": "npc_x_abhira_elder", "meters": 60}, "reason": {"key": "m.ch08_the_western_march.f.left_elder", "en": "You left the elder alone.", "hi": "तुमने बुज़ुर्ग को अकेला छोड़ दिया।"}, "warn_first": {"key": "m.ch08_the_western_march.w.left_elder", "en": "Stay with the elder.", "hi": "बुज़ुर्ग के साथ रहो।"}, "warn_seconds": 15}
+      ],
+      "next": "parley_ambush"
+    },
+    {
+      "id": "parley_ambush",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "hill_hotheads_1", "npc": "npc_x_trigarta_hothead_tall", "model": "hill_warrior_young", "location": "loc_prasthala" },
+        {
+          "do": "spawn_npc",
+          "id": "hill_hotheads_2",
+          "npc": "npc_x_trigarta_hothead_old",
+          "model": "hill_warrior_young",
+          "location": "loc_prasthala_east"
+        },
+        { "do": "set_npc_task", "id": "hill_hotheads", "task": "fight_player" },
+        { "do": "play_dialogue", "conversation": "c_ambush" }
+      ],
+      "objectives": [
+        {
+          "id": "stop_hotheads",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch08_the_western_march.o.stop_hotheads",
+            "en": "Hotheads attack! Knock them down, kill none (2).",
+            "hi": "उग्र युवक टूटे! गिराओ, मारो मत (2)।"
+          },
+          "target": "obj_hill_hotheads",
+          "count": 2,
+          "params": { "nonlethal": true, "count_kills_in": "hotheads_killed" }
+        },
+        {
+          "id": "keep_elder",
+          "type": "defend",
+          "hud": { "key": "m.ch08_the_western_march.o.keep_elder", "en": "Keep the elder safe.", "hi": "बुज़ुर्ग को सुरक्षित रखो।" },
+          "target": "npc_x_abhira_elder",
+          "params": { "seconds": 40, "until_objective": "stop_hotheads" }
+        }
+      ],
+      "fail": [
+        {
+          "id": "broke_truce",
+          "when": {
+            "type": "any",
+            "of": [
+              { "type": "npc_hurt_by_player", "npc": "npc_x_trigarta_guard" },
+              { "type": "npc_hurt_by_player", "npc": "npc_x_trigarta_lord" },
+              { "type": "npc_hurt_by_player", "npc": "npc_x_trigarta_youth" },
+              { "type": "npc_hurt_by_player", "npc": "npc_x_abhira_elder" }
+            ]
+          },
+          "reason": {
+            "key": "m.ch08_the_western_march.f.truce",
+            "en": "You struck a hill man. The talks are over.",
+            "hi": "तुमने एक पहाड़ी आदमी पर वार किया। बात ख़त्म।"
+          }
+        }
       ],
       "next": "parley_talk"
     },
@@ -299,7 +402,7 @@
         { "do": "show_hint", "text": { "key": "hint.ch08_the_western_march.herd", "en": "Ride behind the herd, never in front of it. Ponies that bolt come back to the lead mare; keep her calm.", "hi": "झुंड के पीछे चलो, कभी आगे नहीं। भागे हुए टट्टू अगुआ घोड़ी के पास लौट आते हैं; उसे शांत रखो।" } }
       ],
       "objectives": [
-        { "id": "drive_ponies", "type": "escort", "hud": { "key": "m.ch08_the_western_march.o.ponies", "en": "Drive the Trigarta tribute of hill ponies down to the column at Kurukshetra (8).", "hi": "त्रिगर्तों के कर के पहाड़ी टट्टुओं को हाँककर कुरुक्षेत्र में काफ़िले तक ले जाओ (8)।" }, "target": "obj_hill_ponies", "location": "loc_kshetra_grama", "radius_m": 30, "count": 8, "params": { "herd": true, "count_losses_in": "ponies_lost" } },
+        { "id": "drive_ponies", "type": "escort", "hud": { "key": "m.ch08_the_western_march.o.ponies", "en": "Drive the hill ponies to the column (8).", "hi": "पहाड़ी टट्टुओं को कतार तक हाँको (8)।" }, "target": "obj_hill_ponies", "location": "loc_kshetra_grama", "radius_m": 30, "count": 8, "params": { "herd": true, "count_losses_in": "ponies_lost", "cut_to_m": 150 } },
         { "id": "report_bhadra", "type": "talk_to", "hud": { "key": "m.ch08_the_western_march.o.report", "en": "Report to Bhadra.", "hi": "भद्र को सूचना दो।" }, "target": "npc_o_bhadra", "location": "loc_kshetra_grama", "radius_m": 4 }
       ],
       "on_exit": [ { "do": "play_dialogue", "conversation": "c_report" } ],
@@ -463,6 +566,48 @@
           "effects": [{"do": "add_dharma", "amount": -2}, {"do": "set_flag", "flag": "ch08.hill_oath", "value": "threat"}]
         }
       ]
+    },
+    {
+      "id": "c_alarm",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_x_trigarta_wallman_tall",
+          "mood": "angry",
+          "text": { "key": "d.ch08_the_western_march.c_alarm.1", "en": "Who moves by the gate? Beat the drum!", "hi": "द्वार के पास कौन? ढोल बजाओ!" }
+        },
+        {
+          "speaker": "npc_nakula",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch08_the_western_march.c_alarm.2",
+            "en": "Stop them before the whole hill wakes!",
+            "hi": "पूरी पहाड़ी जागे, उससे पहले रोको!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_ambush",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_x_trigarta_hothead_tall",
+          "mood": "angry",
+          "text": { "key": "d.ch08_the_western_march.c_ambush.1", "en": "No salt buys our hill!", "hi": "कोई नमक हमारी पहाड़ी नहीं ख़रीदता!" }
+        },
+        {
+          "speaker": "npc_x_abhira_elder",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch08_the_western_march.c_ambush.2",
+            "en": "Do not kill them, or the talks are over!",
+            "hi": "इन्हें मारना मत, वरना बात ख़त्म!"
+          }
+        }
+      ]
     }
   ],
 
@@ -474,7 +619,7 @@
         "en": "Reach the side gate without being seen.",
         "hi": "बिना दिखे बगल के द्वार तक पहुँचो।"
       },
-      "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "spotted", "value": 1 } ] }
+      "check": {"type": "all", "of": [{"type": "objective_done", "objective": "climb_unseen"}, {"type": "not", "of": [{"type": "counter_at_least", "counter": "spotted", "value": 1}]}]}
     },
     {
       "id": "no_killing",
@@ -483,7 +628,7 @@
         "en": "Put down the gate watch without killing anyone.",
         "hi": "किसी को मारे बिना द्वार के पहरे को गिराओ।"
       },
-      "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "guards_killed", "value": 1 } ] }
+      "check": {"type": "all", "of": [{"type": "any", "of": [{"type": "objective_done", "objective": "down_guards"}, {"type": "objective_done", "objective": "break_gate"}]}, {"type": "not", "of": [{"type": "counter_at_least", "counter": "guards_killed", "value": 1}]}]}
     },
     {
       "id": "whole_herd",
@@ -493,6 +638,15 @@
         "hi": "आठों टट्टुओं को कुरुक्षेत्र तक लाओ।"
       },
       "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "ponies_lost", "value": 1 } ] }
+    },
+    {
+      "id": "archers",
+      "text": {
+        "key": "m.ch08_the_western_march.medal.archers",
+        "en": "On the storm, bring down the wall archers.",
+        "hi": "धावे में दीवार के धनुर्धर गिराओ।"
+      },
+      "check": { "type": "objective_done", "objective": "wall_archers" }
     }
   ],
 
@@ -533,6 +687,10 @@
     { "kind": "fact", "note": "Nakula is the Pandava of horses: in Matsya he serves as Granthika, keeper of the king's horses (Virata Parva). Kurukshetra is a holy plain with the Samantapanchaka pools before it is a battlefield (regions.json, chapter_states)." },
     { "kind": "fact", "note": "No stirrups: the rider grips with his knees (docs/research/story.txt, section 4)." },
     { "kind": "guess", "note": "Dust storms on the Thar margin of the Sarasvati in the dry season; Abhiras as cattle and ghee people. Prasthala as the seat of Trigarta follows regions.json." },
-    { "kind": "design", "note": "The silted well, the calves in the storm, the dung gate of Prasthala, the hill lord, his son and Kshema's cut, the three ways in (night climb, storm at dawn, the Abhira elder's talk with salt) are our invention; many western kings in the epic submit without a fight; the Trigarta lord is an unnamed extra, not Susharma (who enters in chapter 12). New places: loc_abhira_ghosha = Abhira herders' camp on the Sarasvati banks, beside settlement pilgrim_camp; loc_prasthala_goat_path = goat path up the back slope of the hill fort Prasthala (trigarta_hills); loc_prasthala_side_gate = small rear gate of Prasthala." }
+    { "kind": "design", "note": "The silted well, the calves in the storm, the dung gate of Prasthala, the hill lord, his son and Kshema's cut, the three ways in (night climb, storm at dawn, the Abhira elder's talk with salt) are our invention; many western kings in the epic submit without a fight; the Trigarta lord is an unnamed extra, not Susharma (who enters in chapter 12). New places: loc_abhira_ghosha = Abhira herders' camp on the Sarasvati banks, beside settlement pilgrim_camp; loc_prasthala_goat_path = goat path up the back slope of the hill fort Prasthala (trigarta_hills); loc_prasthala_side_gate = small rear gate of Prasthala." },
+    {
+      "kind": "design",
+      "note": "Wave 8: the alarm on the wall when the night climb is half seen, the hotheads on the truce path and the wall archers are our invention."
+    }
   ]
 }
