@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "cast-sheet-1-1-o_nila-o_suketu-o_w_c",
+   "file": "test_cast.mjs",
+   "env": {
+    "CAST_PARTS": "sheet",
+    "CAST_PAGE": "1/1",
+    "CAST_ONLY": "o_nila,o_suketu,o_w_cowherd_widow,o_w_old_charioteer,p_sainik,radha"
+   }
+  }
+ ]
+}
