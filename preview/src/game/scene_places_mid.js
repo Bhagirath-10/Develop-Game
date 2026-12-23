@@ -405,7 +405,7 @@ export const SETS_MID = {
     see: 150, keep: 210, crowd: { bodies: 3, tris: 420 },
     make(T) {
       const e = bank(T, (Q) => { for (const k of [-3.4, 3.4]) for (const z of [-2.4, 1.4, 5.2, 9]) { const y = Math.max(Q.y(k, z), (Q.sea ?? -9) - 0.6); Q.stick(C.dark, [k, y - 0.4, z], [k, y + 1.9, z], 0.09, 0.07, 6); Q.box(C.linen, 0.3, 0.18, 0.04, k, y + 1.6, z + 0.08); } reedBelt(Q, 8, 26, 2.2); }, 90); const a = e ? Math.atan2(e[1], e[2]) : 0;
-      sub(T, 0, 0, a, (Q) => { Q.shed(-11, -4, 6, 3.6, 1.1, { h: 2.5 }); Q.fire(-8, 0.6, 0.45); Q.thing('bench', -9.4, 1.8, 1.4); Q.thing('jar', -9.6, -1.6); Q.thing('jar', -9.2, -2.1); tree(Q, 11, -6, 4.8, 9.2, 82); Q.chariot(12.6, 2.6, 0.5, true); Q.beast('bullock', 9.8, 4.6, 0.8, 1); Q.thing('sack', 10.4, 1.4); Q.thing('sack', 10.9, 0.8); Q.flag(-6.2, 6.4, 6.2, C.ochre, 2); });
+      sub(T, 0, 0, a, (Q) => { Q.shed(-11, -4, 6, 3.6, 1.1, { h: 2.5 }); Q.fire(-8, 0.6, 0.45); Q.thing('bench', -9.4, 1.8, 1.4); Q.thing('jar', -9.6, -1.6); Q.thing('jar', -9.2, -2.1); tree(Q, 16, -19, 4.8, 9.2, 82); Q.chariot(12.6, 2.6, 0.5, true); Q.beast('bullock', 9.8, 4.6, 0.8, 1); Q.thing('sack', 10.4, 1.4); Q.thing('sack', 10.9, 0.8); Q.flag(-6.2, 6.4, 6.2, C.ochre, 2); });
     },
     people(T) { const e = shore(T, 90); sub(T, 0, 0, e ? Math.atan2(e[1], e[2]) : 0, (Q) => { for (const [x, z, tx, tz, k] of [[-9.3, 1.7, -8, 0.6, 'sit'], [-7, 1.8, -8, 0.6, 'sit'], [11.4, 3.8, 12.6, 2.6, 'tend']]) Q.watch(x, z, tx, tz, k); }); }, open: (h) => h >= 5.5 && h < 21,
   },
