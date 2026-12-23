@@ -1,0 +1,64 @@
+{
+ "started": "2026-12-23T19:45:59.767Z",
+ "runs": {
+  "balance": {
+   "checks": [
+    {
+     "name": "balance ch14 (ch14_the_first_morning_p breach), Normal: 8 of 10 won (4-5 wanted), lowest prana median 47 (30-55 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch14_the_first_morning_p",
+      "stage": "breach",
+      "diff": "normal",
+      "wins": 8,
+      "tries": 10,
+      "lows": [
+       0,
+       0,
+       17,
+       18,
+       24,
+       47,
+       53,
+       54,
+       68,
+       74
+      ],
+      "median": 47
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [],
+   "balance": {
+    "14": {
+     "mission": "ch14_the_first_morning_p",
+     "stage": "breach",
+     "diff": "normal",
+     "wins": 8,
+     "tries": 10,
+     "lows": [
+      0,
+      0,
+      17,
+      18,
+      24,
+      47,
+      53,
+      54,
+      68,
+      74
+     ],
+     "median": 47
+    }
+   }
+  }
+ },
+ "passed": true
+}
