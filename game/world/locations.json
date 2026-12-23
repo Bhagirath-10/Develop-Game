@@ -2034,10 +2034,24 @@
    "at": {
     "settlement": "hastinapura"
    },
+   "offset_m": [-300, 120],
+   "kind": "road",
+   "chapters": [1, 18],
+   "note": "Middle of the royal road from the west gate to the palace. [DESIGN]"
+  },
+  {
+   "id": "loc_royal_road_crossing",
+   "name": {
+    "en": "Crossing on the royal road",
+    "hi": "राजमार्ग का चौराहा"
+   },
+   "at": {
+    "settlement": "hastinapura"
+   },
    "offset_m": [-286, 97],
    "kind": "road",
    "chapters": [1, 18],
-   "note": "On the royal road from the west gate to the palace, where a wide street crosses it: 7 m free to every side, room for a loose horse and for a crowd. [DESIGN]"
+   "note": "Where a wide street crosses the royal road, 14 m east and 23 m south of its middle: 7 m free to every side, room for a loose horse. [DESIGN]"
   },
   {
    "id": "loc_hastina_steps",
