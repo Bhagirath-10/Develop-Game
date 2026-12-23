@@ -128,31 +128,34 @@
     {
       "id": "cross_river",
       "on_enter": [
-        {"do": "spawn_npc", "id": "ox", "npc": "npc_x_runaway_ox", "model": "ox_draught", "location": "loc_ganga_grama_s"},
+        {"do": "despawn", "id": "kshema"}, {"do": "despawn", "id": "dirghabahu"}, {"do": "despawn", "id": "kosala_king"},
+        {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "guard", "location": "loc_ganga_raft"},
+        {"do": "spawn_npc", "id": "dirghabahu", "npc": "npc_o_dirghabahu", "model": "guard", "location": "loc_ganga_raft"},
+        {"do": "spawn_npc", "id": "ox", "npc": "npc_x_runaway_ox", "model": "ox_draught", "location": "loc_ganga_raft"},
         {
           "do": "spawn_prop",
           "id": "obj_gift_cart_1",
           "model": "ox_cart_gifts",
-          "location": "loc_ganga_grama_s"
+          "location": "loc_ganga_raft"
         },
         {
           "do": "spawn_prop",
           "id": "obj_gift_cart_2",
           "model": "ox_cart_gifts",
-          "location": "loc_ganga_grama_s"
+          "location": "loc_ganga_raft"
         },
         {
           "do": "spawn_prop",
           "id": "obj_ferry_raft",
           "model": "ferry_raft_large",
-          "location": "loc_ganga_grama_s"
+          "location": "loc_ganga_raft"
         },
         {
           "do": "spawn_npc",
           "id": "ferryman",
           "npc": "npc_s_navika",
           "model": "porter",
-          "location": "loc_ganga_grama_s"
+          "location": "loc_ganga_raft"
         },
         {
           "do": "play_dialogue",
@@ -169,8 +172,9 @@
             "hi": "भेंट की गाड़ियों के बैलों को बेड़े पर चढ़ाओ।"
           },
           "target": "obj_ferry_raft",
-          "location": "loc_ganga_grama_s",
-          "radius_m": 6
+          "location": "loc_ganga_raft",
+          "radius_m": 6,
+          "params": { "start_at": "loc_ganga_bank" }
         },
         {
           "id": "crossing",

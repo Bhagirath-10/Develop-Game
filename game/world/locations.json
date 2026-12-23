@@ -1553,6 +1553,34 @@
    "chapters": [5, 5]
   },
   {
+   "id": "loc_ganga_raft",
+   "name": {
+    "en": "The raft at the ferry village",
+    "hi": "घाट के गाँव का बेड़ा"
+   },
+   "at": {
+    "settlement": "ganga_grama_s"
+   },
+   "offset_m": [-230, -220],
+   "kind": "other",
+   "chapters": [5, 5],
+   "note": "The water's edge, where the raft for the oxen lies. [DESIGN]"
+  },
+  {
+   "id": "loc_ganga_bank",
+   "name": {
+    "en": "The bank at the ferry village",
+    "hi": "घाट के गाँव का किनारा"
+   },
+   "at": {
+    "settlement": "ganga_grama_s"
+   },
+   "offset_m": [-188, -196],
+   "kind": "other",
+   "chapters": [5, 5],
+   "note": "Dry bank, 48 m from the raft. [DESIGN]"
+  },
+  {
    "id": "loc_ganga_hermitage_ford",
    "name": {
     "en": "Village ford below the hermitage",
