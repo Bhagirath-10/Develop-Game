@@ -98,6 +98,16 @@ const THUMB = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, -Math.PI
 const ALONG = new THREE.Quaternion();
 const HAND = { sword: [0, 0, -Math.PI / 2], mace: [0, 0, -Math.PI / 2], spear: [0, 0, -Math.PI / 2], dagger: [0, 0, -Math.PI / 2], goad: [0, 0, -Math.PI / 2], stone: [0, 0, 0], pot: [0, 0, 0] };
 
+// What hangs on the body goes with it: a frame in the hero's object that stands still while he stands upright and moves as
+// the bone moves from there.  So a place given for a standing man is right when he sits, kneels, bows, rolls or lies.
+// (It hung at a standing man's height: he sat down and his shield stayed in the air over his head.)
+const HANGS = { back: ['DEF-spine.002', 'DEF-spine.003', 'DEF-spine.001'], waist: ['DEF-spine', 'DEF-spine.001'] };
+const SHIELD_R = 0.34;                    // m: the shield's half height
+const _rest = new THREE.Matrix4(), _obj = new THREE.Matrix4();
+function restInverse(rig, bone) {         // of the bone, in the standing body (riding.js restOf)
+  let m = null; rig.root.traverse((o) => { if (m || !o.isSkinnedMesh) return; const i = o.skeleton.bones.indexOf(bone); if (i >= 0) m = o.skeleton.boneInverses[i]; }); return m;
+}
+
 export class Weapons {
   constructor(h) {
     this.h = h;
@@ -188,6 +198,33 @@ export class Weapons {
     const pq = a.bone.getWorldQuaternion(new THREE.Quaternion());
     a.mesh.quaternion.copy(pq.invert().multiply(q));
   }
+  frameOf(key) {
+    const F = this.frames || (this.frames = {}); let g = F[key];
+    if (!g) { g = F[key] = new THREE.Group(); g.name = 'hangs_' + key; g.matrixAutoUpdate = false; }
+    if (g.parent !== this.h.hero.obj) this.h.hero.obj.add(g);
+    return g;
+  }
+  // every frame, after the pose (hero.js)
+  follow() {
+    const obj = this.h.hero.obj, rig = this.h.hero.rig; if (!this.frames || !rig || !rig.bones) return;
+    obj.updateWorldMatrix(true, false); _obj.copy(obj.matrixWorld).invert();
+    for (const key in this.frames) {
+      const g = this.frames[key]; if (!g.children.length) continue;
+      if (g.userData.rig !== rig) { g.userData.rig = rig; const b = g.userData.bone = HANGS[key].map((n) => rig.bones[n]).find(Boolean) || null; g.userData.inv = b && restInverse(rig, b); }
+      const { bone, inv } = g.userData; if (!bone || !inv) { g.matrix.identity(); g.matrixWorldNeedsUpdate = true; continue; }
+      bone.updateWorldMatrix(true, false); const s = rig.root.scale;
+      _rest.makeScale(s.x, s.y, s.z).setPosition(0, -rig.footY, 0).invert();                       // the standing body in the hero's object
+      g.matrix.copy(_obj).multiply(bone.matrixWorld).multiply(inv).multiply(_rest); g.matrixWorldNeedsUpdate = true;
+      // he sits on the ground: the shield stands on it behind him, not half in it
+      const a = this.attached.shield, e = g.matrix.elements;
+      if (a && a.bone === g && e[5] > 0.8) { const p = a.mesh.position, y = e[1] * p.x + e[5] * p.y + e[9] * p.z + e[13]; if (y < SHIELD_R) e[13] += SHIELD_R - y; }
+    }
+  }
+  // how far the shield on the back is from the back (m), for the tests
+  shieldOff() {
+    const a = this.attached.shield, g = this.frames && this.frames.back, b = g && g.userData.bone; if (!a || a.bone !== g || !b) return null;
+    a.mesh.updateWorldMatrix(true, false); const p = new THREE.Vector3().setFromMatrixPosition(a.mesh.matrixWorld); return +p.distanceTo(new THREE.Vector3().setFromMatrixPosition(b.matrixWorld)).toFixed(2);
+  }
   handMesh() { const a = this.attached.hand; return a ? a.mesh : null; }
   refresh() {
     const h = this.h; if (!this.hand) return;
@@ -196,16 +233,16 @@ export class Weapons {
     const k = this.size, at = (x, y, z) => [x * k, y * k, z * k];
     this.put('hand', carry || inHand, this.hand, [0, 0, 0], HAND[carry || inHand] || [0, 0, 0]);
     // the waist: the scabbard on the left hip, the hilt in it unless the sword is drawn
-    this.put('waist', this.waist === 'sword' ? (inHand === 'sword' ? 'scabbard_empty' : 'scabbard') : null, h.hero.obj, at(0.17, 0.98, 0.02), [0.25, 0, -0.35], false);
+    this.put('waist', this.waist === 'sword' ? (inHand === 'sword' ? 'scabbard_empty' : 'scabbard') : null, this.frameOf('waist'), at(0.17, 0.98, 0.02), [0.25, 0, -0.35], false);
     // the small ones: the dagger at the right hip, the goad through the sash at the back (a hidden dagger is not seen)
-    for (const id of ['dagger', 'goad']) this.put('belt_' + id, this.own.includes(id) && inHand !== id && !(id === 'dagger' && this.hidden) ? id : null, h.hero.obj, id === 'dagger' ? at(-0.16, 1.02, 0.05) : at(-0.2, 0.86, -0.15), id === 'dagger' ? [2.75, 0, 0.25] : [0.05, 0, -0.55], false);
+    for (const id of ['dagger', 'goad']) this.put('belt_' + id, this.own.includes(id) && inHand !== id && !(id === 'dagger' && this.hidden) ? id : null, this.frameOf('waist'), id === 'dagger' ? at(-0.16, 1.02, 0.05) : at(-0.2, 0.86, -0.15), id === 'dagger' ? [2.75, 0, 0.25] : [0.05, 0, -0.55], false);
     // the back: a spear or mace across the back (the bow is part of the character and shows only while it is carried)
     const backThing = this.back !== 'bow' && inHand !== this.back ? this.back : null;
-    this.put('back', backThing, h.hero.obj, at(0.05, 1.25, -0.2), [0, 0, backThing === 'spear' ? 0.55 : 0.5], false);
+    this.put('back', backThing, this.frameOf('back'), at(0.05, 1.25, -0.2), [0, 0, backThing === 'spear' ? 0.55 : 0.5], false);
     for (const m of this.bowMeshes) m.visible = this.back === 'bow';
     // the shield: on the left forearm when on, else on the back (doc 08 C5.7)
     const shieldArm = this.hasShield && this.shieldOn && this.drawn && this.selected !== 'bow';
-    if (this.hasShield) this.put('shield', 'shield', shieldArm ? this.handL : h.hero.obj, shieldArm ? [0, 0.02, 0.04] : at(0.1, 1.05, -0.21), shieldArm ? [0, 0, 0] : [0, Math.PI, 0], shieldArm);
+    if (this.hasShield) this.put('shield', 'shield', shieldArm ? this.handL : this.frameOf('back'), shieldArm ? [0, 0.02, 0.04] : at(0.1, 1.05, -0.21), shieldArm ? [0, 0, 0] : [0, Math.PI, 0], shieldArm);
     else this.put('shield', null);
     if (h.mount) h.mount.loadHorse && h.mount.loadHorse(this.horseCarries);
   }
