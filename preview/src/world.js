@@ -422,7 +422,7 @@ async function finishTile(group, ground, st, place, opts, groundBvh) {
   }
   // the roads' edges faded into the ground
   const edges = [];
-  for (const o of st.scene.children.slice()) if (o.isMesh && o.material.name === 'road') { const f = await roadEdge(o, ground, group, { step: tile.grid_m || 10, long: RQ.light ? 2.5 : 1.2, pause }); if (f) { group.add(f); edges.push(f); } }
+  for (const o of st.scene.children.slice()) if (o.isMesh && !o.userData.chunk && o.material.name === 'road') { const f = await roadEdge(o, ground, group, { step: tile.grid_m || 10, long: RQ.light ? 2.5 : 1.2, pause }); if (f) { group.add(f); edges.push(f); } }
   await groundBvh; await colliderBvh;
   return { group, ground, collider, place, trees, dressed, pieces, marks, edges, town: st.scene };
 }

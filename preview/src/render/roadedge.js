@@ -7,7 +7,8 @@ import { positions } from './bvh.js';
 import { vnoise, hash2 } from '../land/noise.js';
 
 // road: the tile's road mesh; ground: its ground mesh (a grid of `step` metres); group: the tile's group.
-// Returns the mesh (name 'road_edge', userData.at: x, z of the pieces in the tile's metres) or null.
+// Returns the mesh (name 'road_edge', userData.at: x, z of the pieces in the tile's metres, userData.ends: where
+// a road leaves the tile) or null.
 export async function roadEdge(road, ground, group, { step = 10, size = 1000, long = 1.2, pause = () => null } = {}) {
   const g = road.geometry, uvA = g.attributes.uv, colA = g.attributes.color; if (!g.index || !uvA) return null;
   group.updateMatrixWorld(true);
@@ -21,7 +22,7 @@ export async function roadEdge(road, ground, group, { step = 10, size = 1000, lo
   const quads = [], seen = new Set();
   for (let k = 0; k + 5 < I.length; k += 6) {
     const A = [I[k], I[k + 1], I[k + 2]], b = [I[k + 3], I[k + 4], I[k + 5]].find((i) => !A.includes(i)), own = A.findIndex((i) => ![I[k + 3], I[k + 4], I[k + 5]].includes(i));
-    if (b === undefined || own < 0) return null;            // (not the pieces this knows: the road stays as it is)
+    if (b === undefined || own < 0 || A.filter((i) => [I[k + 3], I[k + 4], I[k + 5]].includes(i)).length !== 2) return null;            // (not the pieces this knows: the road stays as it is)
     const q = [A[own], A[(own + 1) % 3], b, A[(own + 2) % 3]], X = q.map((i) => P[i * 3]), Z = q.map((i) => P[i * 3 + 2]);
     // (two roads that leave a gate together lie in the same place: one fringe)
     const same = X.concat(Z).map((v) => Math.round(v * 5)).sort().join(); if (seen.has(same)) continue; seen.add(same);
@@ -29,7 +30,7 @@ export async function roadEdge(road, ground, group, { step = 10, size = 1000, lo
     quads.push({ q, X, Z, s: Math.sign(area), x0: Math.min(...X), x1: Math.max(...X), z0: Math.min(...Z), z1: Math.max(...Z) });
   }
   const covered = (x, z, me) => { for (const Q of quads) { if (Q === me || x < Q.x0 || x > Q.x1 || z < Q.z0 || z > Q.z1) continue; let inside = true; for (let i = 0; i < 4 && inside; i++) { const j = (i + 1) % 4; inside = ((Q.X[j] - Q.X[i]) * (z - Q.Z[i]) - (Q.Z[j] - Q.Z[i]) * (x - Q.X[i])) * Q.s > 0; } if (inside) return true; } return false; };
-  const pos = [], uv = [], col = [], idx = [], at = [];
+  const pos = [], uv = [], col = [], idx = [], at = [], ends = [];
   let t0 = performance.now();
   for (const Q of quads) {
     if (performance.now() - t0 > 4) { await pause(); t0 = performance.now(); }
@@ -39,6 +40,9 @@ export async function roadEdge(road, ground, group, { step = 10, size = 1000, lo
       // outward, and how the picture runs that way; the fringe has it mirrored at the edge (going on, it came to its
       // next wheel rut, a dark line along the whole road)
       const ox = (dz / L) * Q.s, oz = (-dx / L) * Q.s, ex = Q.X[o] - Q.X[i], ez = Q.Z[o] - Q.Z[i], deep = -(ex * ox + ez * oz) || 1, du = (uvA.getX(a) - uvA.getX(d)) / deep, dv = (uvA.getY(a) - uvA.getY(d)) / deep;
+      // where the road leaves the tile: the land's road is led to this point (land/roads.js)
+      const mx = (Q.X[i] + Q.X[j]) / 2, mz = (Q.Z[i] + Q.Z[j]) / 2;
+      if (L < 9.6 && ((mx < 3 && ox < -0.7) || (mx > size - 3 && ox > 0.7) || (mz > -3 && oz > 0.7) || (mz < 3 - size && oz < -0.7)) && !covered(mx + ox * 0.12, mz + oz * 0.12, Q)) ends.push([mx, mz]);
       const m = Math.max(1, Math.round(L / long)); let last = -1;
       for (let k = 0; k <= m; k++) {
         const t = k / m, x = Q.X[i] + dx * t, z = Q.Z[i] + dz * t, y = P[a * 3 + 1] * (1 - t) + P[b * 3 + 1] * t, base = pos.length / 3;
@@ -48,16 +52,16 @@ export async function roadEdge(road, ground, group, { step = 10, size = 1000, lo
           const r = f * w, px = x + ox * r, pz = z + oz * r, gy = high(px, pz, y) + 0.05; pos.push(px, f === 0 ? y : f === 1 ? gy : (y + gy) / 2 + 0.01, pz); uv.push(u0 - du * r, v0 - dv * r);
           for (let c = 0; c < 3; c++) col.push(colA ? colA.getComponent(a, c) * (1 - t) + colA.getComponent(b, c) * t : 1); col.push(alpha);
         });
-        if (last >= 0) { const s = t - 0.5 / m; if (!covered(Q.X[i] + dx * s + ox * 0.12, Q.Z[i] + dz * s + oz * 0.12, Q)) for (const c of [0, 1]) idx.push(last + c, base + c, last + c + 1, base + c, base + c + 1, last + c + 1); }
+        if (last >= 0) { const s = t - 0.5 / m; if (!covered(Q.X[i] + dx * s + ox * 0.12, Q.Z[i] + dz * s + oz * 0.12, Q)) for (const c of [0, 1]) if (Q.s > 0) idx.push(last + c, base + c, last + c + 1, base + c, base + c + 1, last + c + 1); else idx.push(last + c, last + c + 1, base + c, base + c, last + c + 1, base + c + 1); }
         last = base;
       }
     }
   }
   if (!idx.length) return null;
   const f = new THREE.BufferGeometry(); f.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); f.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); f.setAttribute('color', new THREE.Float32BufferAttribute(col, 4)); f.setIndex(idx);
-  // the road's own material, see-through; both sides (the pieces go round either way)
-  const mat = road.material.clone(); mat.transparent = true; mat.depthWrite = false; mat.vertexColors = true; mat.side = THREE.DoubleSide; mat.forceSinglePass = true; mat.name = 'road_edge';
+  // the road's own material, see-through; from above only (from below, over a far edge, it was a dark sliver)
+  const mat = road.material.clone(); mat.transparent = true; mat.depthWrite = false; mat.vertexColors = true; mat.side = THREE.FrontSide; mat.name = 'road_edge';
   mat.onBeforeCompile = road.material.onBeforeCompile; mat.customProgramCacheKey = road.material.customProgramCacheKey;
-  const mesh = new THREE.Mesh(f, mat); mesh.name = 'road_edge'; mesh.receiveShadow = true; mesh.renderOrder = 4; mesh.raycast = () => {}; mesh.userData.at = at; mesh.userData.tris = idx.length / 3;
+  const mesh = new THREE.Mesh(f, mat); mesh.name = 'road_edge'; mesh.receiveShadow = true; mesh.renderOrder = 4; mesh.raycast = () => {}; mesh.userData.at = at; mesh.userData.ends = ends; mesh.userData.tris = idx.length / 3;
   return mesh;
 }

@@ -38,13 +38,18 @@ await E(() => { const g = window.__preview.game._game; if (g.runner.busy && g.ru
 const err = await E(() => window.__preview.errors.slice()); if (err.length) check('the page loaded', false, err);
 
 const edges = (on) => E((on) => { const W = window.__preview.green.green.place.world; let n = 0, tris = 0, shown = 0; for (const e of W.tiles.values()) for (const f of e.edges || []) { n++; tris += f.userData.tris; if (f.visible) shown++; f.material.visible = on; } return { tiles: W.tiles.size, n, tris, shown }; }, on);
+// how far the land's road is from each point where a tile's road ends (it lay up to 8 m beside it)
+const ends = () => E(() => { const v = window.__preview, W = v.green.green.place.world, O = W.origin; let g = null; W.root.parent.traverse((o) => { if (o.name === 'land_roads') g = o; }); const p = g.geometry.attributes.position, out = []; for (const e of W.tiles.values()) for (const f of e.edges || []) for (const [mx, mz] of f.userData.ends) { const x = e.tile.x + mx / 1000, y = e.tile.y - mz / 1000; let d = 1e9; for (let i = 0; i < p.count; i++) d = Math.min(d, Math.hypot(p.getX(i) / 1000 + O.x - x, -p.getZ(i) / 1000 + O.y - y) * 1000); out.push([x.toFixed(4), y.toFixed(4), +d.toFixed(2)]); } return out; });
 // [name, x, y (km), looks to (degrees from north), hour]
-const AT = [['west_gate', 8.485, 9.369, 270, 9], ['west_gate_evening', 8.485, 9.369, 270, 18], ['north_gate', 8.969, 9.915, 0, 9], ['fork', 8.969, 9.94, 0, 15], ['road_side', 8.43, 9.384, 230, 9], ['tile_end', 9.0012, 9.609, 270, 9]];
+const AT = [['west_gate', 8.485, 9.369, 270, 9], ['west_gate_evening', 8.485, 9.369, 270, 18], ['north_gate', 8.969, 9.915, 0, 9], ['fork', 8.969, 9.94, 0, 15], ['road_side', 8.43, 9.384, 230, 9], ['tile_end', 8.02, 9.611, 270, 9], ['tile_end_2', 8.018, 10.905, 310, 9]];
 for (const [name, x, y, deg, h] of AT) {
   await hour(h); await go(x, y, deg, -0.22); const off = (await edges(false), await frames(3), await least()); await shot(`${name}_before`); const st = await edges(true); await frames(3); const on = await least(); await shot(`${name}_after`);
-  info(name, { off, on, st }); check(`${name}: a faded edge is there, in one draw a tile near him`, st.n > 0 && st.shown > 0 && st.shown <= 4, st);
+  if (name.startsWith('tile_end')) { const m = (await ends()).filter((q) => Math.hypot(q[0] - x, q[1] - y) < 0.1); check(`${name}: the land's road meets the tile's road`, m.length === 1 && m[0][2] < 0.7, m); }
+  info(name, { off, on, st }); check(`${name}: a faded edge is there, in one draw a tile near him`, st.n > 0 && st.n <= st.tiles && st.shown > 0, st);
 }
 await go(8.7, 9.5, 0); const far = await edges(true); info('inside the town', far);
+// two streets with trees in the yards beside them: a look at the near leaves in the town
+for (const [name, x, y, deg] of [['town_street', 8.583, 9.488, 0], ['town_street_2', 8.583, 9.495, 75], ['town_trees', 8.969, 9.755, 8], ['town_trees_2', 8.969, 9.62, 270]]) { await hour(10); await go(x, y, deg, -0.05); await shot(name); info(name, await least()); }
 check('no page errors', !report.errors.length, report.errors.slice(0, 3));
 fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify(report, null, 1)); await browser.close(); server.close();
 console.log(failed ? `FAILED ${failed} of ${report.checks.length}` : `PASSED ${report.checks.length}`); process.exit(failed ? 1 : 0);
