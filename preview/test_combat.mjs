@@ -524,7 +524,12 @@ async function run(name, opts) {
           const bw = mel.behindWall(h.actorFor('mission', o)); tried.push([Math.round(a2 * 10) / 10, bw]); if (!bw) break;
         }
         out.c2tried = tried;
-        mel.lock = null; const r = mel.ranked(); out.c2 = { first: r[0] && r[0].a.ref.id, open: oid, behindLock: r.some((x) => x.a.ref.id === fid), tried: out.c2tried, foes: mel.foes().map((a) => [a.ref.id, Math.round(a.pos(new V3()).distanceTo(h.state.pos) * 10) / 10, a.down]) };
+        if (tried.every((t) => t[1])) {      // (every way blocked: what blocks, from the hero and from the man)
+          const y = h.state.yaw + Math.PI; const dir = new V3(Math.sin(y), 0, Math.cos(y)); const op = h.actorFor('mission', o).pos(new V3());
+          let fromHero = null, fromFoe = null; for (let x = 0; x < 9; x += 0.25) { if (fromHero === null && h.wallAhead(h.state.pos, dir, x)) fromHero = x + 0.3; if (fromFoe === null && h.wallAhead(op, dir.clone().negate(), x)) fromFoe = x + 0.3; }
+                    out.c2why = { fromHero, fromFoe, eyeHits: (() => { const g2 = h.game; const eye = h.state.pos.clone().add(new V3(0, 1.5, 0)), ch = op.clone().add(new V3(0, 1.3, 0)); const d = ch.clone().sub(eye); const L = d.length(); d.normalize(); const rc = h.c && h.c.ray; void rc; return { L: Math.round(L * 10) / 10, heroY: Math.round(h.state.pos.y * 100) / 100, foeY: Math.round(op.y * 100) / 100 }; })() };
+        }
+        mel.lock = null; const r = mel.ranked(); out.c2 = { first: r[0] && r[0].a.ref.id, open: oid, behindLock: r.some((x) => x.a.ref.id === fid), tried: out.c2tried, why: out.c2why, foes: mel.foes().map((a) => [a.ref.id, Math.round(a.pos(new V3()).distanceTo(h.state.pos) * 10) / 10, a.down]) };
         // C4: a foe behind the house at 10 m stays idle for 20 s
         g.despawnNpc(oid); g.despawnNpc(fid);
         const iid = tc.testSpawn('bandit', 2, 0, 'test_idle'); const idle = put(iid, behind(10));
