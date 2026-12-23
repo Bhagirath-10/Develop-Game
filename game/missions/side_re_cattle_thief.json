@@ -163,15 +163,13 @@
           "do": "spawn_npc",
           "id": "herders",
           "npc": "npc_s_gopa",
-          "model": "herdsman_torch_x3",
-          "location": "loc_hastina_ghat"
+          "model": "herdsman_torch_x3"
         },
         {
           "do": "spawn_npc",
           "id": "headman",
           "npc": "npc_x_goshtha_headman",
-          "model": "elder",
-          "location": "loc_kuru_goshtha"
+          "model": "elder"
         },
         {
           "do": "play_dialogue",

@@ -127,7 +127,14 @@
       "id": "ride_one",
       "checkpoint": true,
       "on_enter": [
-        { "do": "show_hint", "text": { "key": "hint.side_job_palagala_relay.horse", "en": "When the horse tires, slow down, or he breaks down.", "hi": "घोड़ा थके तो धीमे चलो, नहीं तो वह बैठ जाएगा।" } },
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "hint.side_job_palagala_relay.horse",
+            "en": "When the horse tires, slow down, or he breaks down.",
+            "hi": "घोड़ा थके तो धीमे चलो, नहीं तो वह बैठ जाएगा।"
+          }
+        },
         {
           "do": "spawn_prop",
           "id": "obj_relay_horse_1",
@@ -162,7 +169,8 @@
           "params": {
             "mount": "obj_relay_horse_1",
             "strain_counter": "horse_strain",
-            "bareback": true
+            "bareback": true,
+            "cut_to_m": 700
           }
         },
         {
@@ -228,7 +236,8 @@
           "radius_m": 20,
           "params": {
             "mount": "obj_relay_horse_2",
-            "strain_counter": "horse_strain"
+            "strain_counter": "horse_strain",
+            "cut_to_m": 450
           }
         },
         {
@@ -350,7 +359,8 @@
           "radius_m": 10,
           "params": {
             "mount": "obj_relay_horse_2",
-            "strain_counter": "horse_strain"
+            "strain_counter": "horse_strain",
+            "cut_to_m": 300
           }
         },
         {
@@ -655,8 +665,16 @@
     }
   ],
   "fail_tips": {
-    "forgot": { "key": "m.side_job_palagala_relay.tip.forgot", "en": "Say the lines in the order you heard.", "hi": "सुने हुए क्रम में बोलो।" },
-    "blown": { "key": "m.side_job_palagala_relay.tip.blown", "en": "Gallop in short bursts. Then let him trot.", "hi": "थोड़ी देर सरपट दौड़ाओ। फिर दुलकी चलने दो।" },
+    "forgot": {
+      "key": "m.side_job_palagala_relay.tip.forgot",
+      "en": "Say the lines in the order you heard.",
+      "hi": "सुने हुए क्रम में बोलो।"
+    },
+    "blown": {
+      "key": "m.side_job_palagala_relay.tip.blown",
+      "en": "Gallop in short bursts. Then let him trot.",
+      "hi": "थोड़ी देर सरपट दौड़ाओ। फिर दुलकी चलने दो।"
+    },
     "token_lost": {
       "key": "m.side_job_palagala_relay.tip.token_lost",
       "en": "Gallop, then ease off on the hills.",

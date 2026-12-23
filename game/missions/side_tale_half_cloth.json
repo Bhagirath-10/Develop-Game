@@ -305,7 +305,8 @@
           "location": "loc_lodging_lane_well",
           "radius_m": 8,
           "params": {
-            "walk_pace": true
+            "walk_pace": true,
+            "cut_to_m": 150
           }
         }
       ],
