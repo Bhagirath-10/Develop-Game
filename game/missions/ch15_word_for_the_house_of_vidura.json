@@ -486,6 +486,11 @@
         {
           "do": "stop_timer",
           "timer": "t_the_tail"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "obj_shakuni_spy",
+          "task": "idle"
         }
       ],
       "next": "return"
