@@ -168,6 +168,13 @@ const ACTION = ['attack', 'second', 'third', 'dodge', 'target', 'faster', 'slowe
 // Settings > Tap, not hold (doc 18 HUD8, access.js): the held buttons as taps.  LATCH: a tap keeps it down until the
 // next tap (the guard, the bow's draw); DOUBLE: a double tap is the hold's own meaning (a hold still works as ever)
 const LATCH = new Set(['block', 'draw']);
+// where the locked man's head really is (his head's bone as last drawn): a wrestler who stoops had the ring in the air over him
+export function headNow(a, out) {
+  const B = a.ref && a.ref.rig && a.ref.rig.bones && a.ref.rig.bones['DEF-spine.006'];
+  a.head(out); if (!B || a.sitting) return out.setY(out.y + 0.15);
+  const e = B.matrixWorld.elements, dx = e[12] - out.x, dy = e[13] - out.y, dz = e[14] - out.z;
+  return dx * dx + dy * dy + dz * dz < 2.6 ? out.set(e[12], e[13] + 0.12, e[14]) : out.setY(out.y + 0.15);          // (a far one is not posed each frame)
+}
 const DOUBLE = { attack: 'heavy', weapon: 'wheel', whistle: 'chariot' };
 const DOUBLE_MS = 380;
 // the verb of a mission prompt ("Start: The bows" -> "Start"), for the context button's one word
@@ -340,6 +347,8 @@ export class Controls {
     if (act === 'more') { if (down) { this.trayOpen = !this.trayOpen; this.trayAt = performance.now(); this.trayN = 0; this.lastKey = ''; } return; }
     if (act === 'gprompt') { if (down && this.h.game) this.h.game.interact(); return; }
     if ((name === 'view' || name === 'heroes') && down) { this.trayOpen = false; this.lastKey = ''; }
+    // the bag opens at a tap: the quick slot has its own button (a tap on the bag ate the first thing in it, and only a long press opened it)
+    if (act === 'satchel') { if (down) this.h.toggleSatchel(!this.h.satchelOpen); return; }
     if (access.taps && this.tapInstead(b, act, down)) return;
     const inp = this.h.input;
     if (down) inp.press('t:' + act); else inp.release('t:' + act);
@@ -435,7 +444,6 @@ export class Controls {
       if (b._latch) this.unlatch(b); else { b._latch = act; b.classList.add('lit'); inp.press('t:' + act); if (act === 'draw') inp.press('t:aim'); }
       return true;
     }
-    if (act === 'satchel') { if (down) h.toggleSatchel(!h.satchelOpen); return true; }      // the quick slot has its own button
     const dbl = DOUBLE[act]; if (!dbl) return false;
     const now = this.evT ?? performance.now();
     if (down && now - (b._tapT || -1e9) < DOUBLE_MS) {
@@ -513,7 +521,7 @@ export class Controls {
     if (this.lang !== h.lang()) { this.lang = h.lang(); this.lastKey = ''; }
     // the lock-on ring and the dhyana marks follow their people every frame
     const lock = h.melee.lock;
-    if (lock) { const p = this.screen(lock.head(_v).add(new THREE.Vector3(0, 0.15, 0))); this.ring.classList.toggle('on', !!p); if (p) { this.ring.style.left = p.x + 'px'; this.ring.style.top = underWords(p.x, p.y, 25) + 'px'; } }
+    if (lock) { const p = this.screen(headNow(lock, _v)); this.ring.classList.toggle('on', !!p); if (p) { this.ring.style.left = p.x + 'px'; this.ring.style.top = underWords(p.x, p.y, 25) + 'px'; } }
     else this.ring.classList.remove('on');
     const marks = h.bow.marks;
     while (this.marks.children.length < marks.length) el('i', 'hc-mark', this.marks);

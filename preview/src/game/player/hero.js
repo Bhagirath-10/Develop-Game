@@ -430,10 +430,10 @@ export class HeroControl {
     if (P('k:Tab') || inp.holdStart('t:weapon') || inp.holdStart('p:14')) this.openWheel();
     if (!D('t:weapon')) inp.holdDone('t:weapon'); if (!D('p:14')) inp.holdDone('p:14');
     if (P('k:KeyR') || T('t:weapon') || T('p:14')) { if (!this.wheelOpen) { wpn.toggleDraw(); if (!wpn.bowReady) bow.setAim(false); } }
-    // satchel: hold C / d-pad right / the satchel button; tap = the first quick slot (C tap is sneak on keys)
-    if (inp.holdStart('k:KeyC') || inp.holdStart('p:15') || inp.holdStart('t:satchel')) this.toggleSatchel(true);
-    for (const n of ['k:KeyC', 'p:15', 't:satchel']) if (!D(n)) inp.holdDone(n);
-    if (T('t:satchel') || T('p:15')) this.satchel.quickUse(0);
+    // satchel: hold C / d-pad right (tap on the pad = the first quick slot; C tap is sneak on keys); the phone's bag opens at a tap (controls.js press)
+    if (inp.holdStart('k:KeyC') || inp.holdStart('p:15')) this.toggleSatchel(true);
+    for (const n of ['k:KeyC', 'p:15']) if (!D(n)) inp.holdDone(n);
+    if (T('p:15')) this.satchel.quickUse(0);
     for (let i = 1; i <= 4; i++) if (P('k:Digit' + i) && !(g && g.choice)) this.satchel.quickUse(i - 1);
     if (P('t:quick')) this.satchel.quickUse(0);
     // whistle: tap = the horse, hold = the chariot (doc 09 C4)
