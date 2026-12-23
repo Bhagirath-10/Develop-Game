@@ -34,8 +34,8 @@ export function offWalls(h, x, dt, isHorse, len) {
   for (const along of isHorse ? [0] : [0, 2.2]) for (const s of [1, -1]) { _p.copy(x.pos).addScaledVector(f, along); if (h.wallAhead(_p, side(s), W - 0.3)) push -= s; }
   if (!push) return 0; const s = Math.sign(push), m = Math.min(1.1 * dt, 0.1);
   if (h.wallAhead(x.pos, side(s), W - 0.3 + m)) return 0;
-  const was = wallIn(h, x, x.yaw, len, isHorse); x.pos.addScaledVector(side(s), m);
-  if (!was && wallIn(h, x, x.yaw, len, isHorse)) { x.pos.addScaledVector(side(s), -m); return 0; }        // (standing aslant: not with the nose into the other wall)
+  const near = wallIn(h, x, x.yaw, len - 0.12, isHorse); x.pos.addScaledVector(side(s), m);
+  if (!near && wallIn(h, x, x.yaw, len - 0.12, isHorse)) { x.pos.addScaledVector(side(s), -m); return 0; }        // (standing aslant: not with the nose into the other wall)
   return s;
 }
 // a wall ahead (its normal n) met at a slant: the way along it, or null (straight at it, or a corner)
