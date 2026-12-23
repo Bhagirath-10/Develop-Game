@@ -167,6 +167,8 @@ async function partCold(name, ctxOpts, touch) {
   await sleep(1500);
   const q = await E(() => document.querySelector('.in-sub span')?.textContent || '');
   check(`${name}: the cold open ends on the question`, /\?$/.test(q.trim()), q);
+  const sky = await E(() => ({ time: window.__preview.game._game.c.timeName(), hour: window.__preview.game._game.hour, fight: window.__preview.ui.fightResult()?.t }));
+  check(`${name}: it is still night at the question, however long the fight was`, sky.time === 'night' && sky.hour === 8, sky);
   await P.shot('03_question', 'after the fight: close on the hero, the question');
   await E(() => window.__preview.ui.holdIntro(false));
   await page.waitForFunction(() => { if (document.querySelector('.in-title')) { window.__preview.ui.holdIntro(true); return true; } return false; }, null, { timeout: 240000, polling: 100 });
