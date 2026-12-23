@@ -1,0 +1,520 @@
+{
+ "started": "2026-12-23T02:07:01.151Z",
+ "runs": {
+  "desktop": {
+   "checks": [
+    {
+     "name": "page loaded with the land",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "the land is 64 x 64 km round the 16 km heartland",
+     "ok": true,
+     "detail": {
+      "x0": -24,
+      "y0": -20,
+      "x1": 40,
+      "y1": 44
+     }
+    },
+    {
+     "name": "rivers, roads and places come from the map data",
+     "ok": true,
+     "detail": {
+      "rivers": 12,
+      "roads": 183,
+      "settlements": 216,
+      "named": 58,
+      "fords": 41,
+      "ferries": 33,
+      "domain": {
+       "x0": -24,
+       "y0": -20,
+       "x1": 40,
+       "y1": 44
+      },
+      "initMs": 195
+     }
+    },
+    {
+     "name": "roads cross rivers at fords and ferries",
+     "ok": true,
+     "detail": {
+      "fords": 41,
+      "ferries": 33
+     }
+    },
+    {
+     "name": "the Ganga and the Yamuna are deep water",
+     "ok": true,
+     "detail": {
+      "ganga": -3.2486288213756787,
+      "yamuna": -2.8651839007662985,
+      "plain": 3.4732188226881813,
+      "himavat": 1165.4350275634588,
+      "foot": 26.347948471728806,
+      "indra": 6.783523905920939,
+      "indraH": 6.783523905920939
+     }
+    },
+    {
+     "name": "the plain lies at the built tiles' level",
+     "ok": true,
+     "detail": {
+      "ganga": -3.2486288213756787,
+      "yamuna": -2.8651839007662985,
+      "plain": 3.4732188226881813,
+      "himavat": 1165.4350275634588,
+      "foot": 26.347948471728806,
+      "indra": 6.783523905920939,
+      "indraH": 6.783523905920939
+     }
+    },
+    {
+     "name": "the Himavat rises far to the north, the foothills nearer",
+     "ok": true,
+     "detail": {
+      "ganga": -3.2486288213756787,
+      "yamuna": -2.8651839007662985,
+      "plain": 3.4732188226881813,
+      "himavat": 1165.4350275634588,
+      "foot": 26.347948471728806,
+      "indra": 6.783523905920939,
+      "indraH": 6.783523905920939
+     }
+    },
+    {
+     "name": "Indraprastha is levelled where it stands",
+     "ok": true,
+     "detail": {
+      "ganga": -3.2486288213756787,
+      "yamuna": -2.8651839007662985,
+      "plain": 3.4732188226881813,
+      "himavat": 1165.4350275634588,
+      "foot": 26.347948471728806,
+      "indra": 6.783523905920939,
+      "indraH": 6.783523905920939
+     }
+    },
+    {
+     "name": "the land meets the built tiles' edges (3 m apart, the step under 0.8 m)",
+     "ok": true,
+     "detail": {
+      "n": 12,
+      "worst": 0.03,
+      "seam": [
+       {
+        "id": "t_09_10",
+        "x": 9.7,
+        "y": 11,
+        "d": 0.01
+       },
+       {
+        "id": "t_09_10",
+        "x": 10,
+        "y": 10.6,
+        "d": 0.01
+       },
+       {
+        "id": "t_07_08",
+        "x": 7.3,
+        "y": 8,
+        "d": -0.01
+       },
+       {
+        "id": "t_07_08",
+        "x": 7,
+        "y": 8.4,
+        "d": -0.03
+       },
+       {
+        "id": "t_08_10",
+        "x": 8.7,
+        "y": 11,
+        "d": -0.01
+       },
+       {
+        "id": "t_08_10",
+        "x": 8,
+        "y": 10.4,
+        "d": 0.01
+       },
+       {
+        "id": "t_08_08",
+        "x": 8.3,
+        "y": 8,
+        "d": -0.01
+       },
+       {
+        "id": "t_09_08",
+        "x": 9.3,
+        "y": 8,
+        "d": -0.02
+       }
+      ]
+     }
+    },
+    {
+     "name": "the hero walks off the built tile onto the land",
+     "ok": true,
+     "detail": {
+      "edge": 7,
+      "y": 8.51,
+      "x": 6.989572483000002,
+      "stops": {},
+      "stuck": false
+     }
+    },
+    {
+     "name": "his feet are on the ground there",
+     "ok": true,
+     "detail": {
+      "y": 5.176286643164022,
+      "ground": 5.176286643164022
+     }
+    },
+    {
+     "name": "the chunks round him are in, the far land too",
+     "ok": true,
+     "detail": {
+      "chunks": 49,
+      "shown": 44,
+      "bySegs": {
+       "16": 24,
+       "32": 13,
+       "64": 7
+      },
+      "tris": 116224,
+      "farTris": 129504,
+      "built": 86,
+      "avgMs": 2269,
+      "farMs": 1142,
+      "worker": true,
+      "busy": 0
+     }
+    },
+    {
+     "name": "foot: every side of every built tile can be crossed both ways (nothing at the seam)",
+     "ok": true,
+     "detail": {
+      "stopped": 0,
+      "seam": 0,
+      "why": {},
+      "seamAt": []
+     }
+    },
+    {
+     "name": "horse: every side of every built tile can be crossed both ways (nothing at the seam)",
+     "ok": true,
+     "detail": {
+      "stopped": 0,
+      "seam": 0,
+      "why": {},
+      "seamAt": []
+     }
+    },
+    {
+     "name": "chariot: every side of every built tile can be crossed both ways (nothing at the seam)",
+     "ok": true,
+     "detail": {
+      "stopped": 0,
+      "seam": 0,
+      "why": {},
+      "seamAt": []
+     }
+    },
+    {
+     "name": "the sweep sees the town walls (beside each south gate he is stopped)",
+     "ok": true,
+     "detail": [
+      "indraprastha wall wall @26",
+      "ahichchhatra wall wall @26",
+      "kampilya wall wall @26",
+      "mathura wall wall @26",
+      "viratanagara wall wall @26",
+      "upaplavya wall wall @26",
+      "hill_fort_m wall wall @26",
+      "prasthala wall wall @26"
+     ]
+    },
+    {
+     "name": "every gate of every walled town on the land lets him through, on foot and in the chariot, both ways",
+     "ok": true,
+     "detail": {
+      "towns": [
+       "indraprastha",
+       "ahichchhatra",
+       "kampilya",
+       "mathura",
+       "viratanagara",
+       "upaplavya",
+       "hill_fort_m",
+       "prasthala"
+      ],
+      "gates": 128,
+      "shut": []
+     }
+    },
+    {
+     "name": "Indraprastha stands where it should (walls, towers, houses)",
+     "ok": true,
+     "detail": {
+      "places": [
+       "indraprastha",
+       "settlers_grama",
+       "ridge_quarry_camp",
+       "hill_fort_m",
+       "hamlet_7_6"
+      ],
+      "pieces": 5888,
+      "draws": 12,
+      "boats": 9
+     }
+    },
+    {
+     "name": "the gate lets him in",
+     "ok": true,
+     "detail": {
+      "y": 6.439181005113604,
+      "wall": 6.4270000000000005,
+      "stops": {},
+      "stuck": false
+     }
+    },
+    {
+     "name": "the town wall stops him",
+     "ok": true,
+     "detail": {
+      "y0": 6.4202,
+      "y": 6.423239335303224,
+      "wall": 6.4270000000000005,
+      "blocked": ""
+     }
+    },
+    {
+     "name": "the forest has trees round him",
+     "ok": true,
+     "detail": {
+      "near": 1702,
+      "far": 11120,
+      "fill": 1100,
+      "logs": 51,
+      "real": 66,
+      "chunks": 8
+     }
+    },
+    {
+     "name": "the ferries have a landing on each bank",
+     "ok": true,
+     "detail": 16
+    },
+    {
+     "name": "the river between the landings is too deep to wade",
+     "ok": true,
+     "detail": {
+      "deep": -2.648867167988265
+     }
+    },
+    {
+     "name": "the ferry takes him to the other bank",
+     "ok": true,
+     "detail": {
+      "da": 0.3168307874766876,
+      "db": 0.02883078747668713,
+      "river": "Yamuna"
+     }
+    },
+    {
+     "name": "a ford is shallow enough to wade",
+     "ok": true,
+     "detail": [
+      {
+       "x": 6.997450828295715,
+       "y": 8.363022705340384,
+       "river": "hindon",
+       "w": 44.38078847716522,
+       "h": 3.6630005048126693
+      },
+      {
+       "x": 7.886936848360312,
+       "y": 11.007178989211512,
+       "river": "krishni",
+       "w": 17.27182562643005,
+       "h": 0.41969700003737154
+      },
+      {
+       "x": 7.5487146927806235,
+       "y": 11.274903915250384,
+       "river": "hindon",
+       "w": 30.829753641666606,
+       "h": 0.25
+      }
+     ]
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [
+    {
+     "file": "out/world/desktop_walk_off_tile.png",
+     "note": "walked west off the Hastinapura tile onto the land"
+    },
+    {
+     "file": "out/world/desktop_aerial_hastinapura.png",
+     "note": "aerial: the land meeting the Hastinapura tiles"
+    },
+    {
+     "file": "out/world/desktop_north_himavat.png",
+     "note": "from the hill village, looking north to the Himavat"
+    },
+    {
+     "file": "out/world/desktop_indraprastha_gate.png",
+     "note": "street level: the south gate of Indraprastha, the moat, the walls"
+    },
+    {
+     "file": "out/world/desktop_indraprastha_aerial.png",
+     "note": "aerial: Indraprastha, its streets and houses"
+    },
+    {
+     "file": "out/world/desktop_forest.png",
+     "note": "in Hidimba's forest"
+    },
+    {
+     "file": "out/world/desktop_ferry_far_bank.png",
+     "note": "across the river by the ferry"
+    }
+   ],
+   "perf": {
+    "loadS": 9
+   },
+   "spec": {
+    "rivers": 12,
+    "roads": 183,
+    "settlements": 216,
+    "named": 58,
+    "fords": 41,
+    "ferries": 33,
+    "domain": {
+     "x0": -24,
+     "y0": -20,
+     "x1": 40,
+     "y1": 44
+    },
+    "initMs": 195
+   },
+   "heights": {
+    "ganga": -3.2486288213756787,
+    "yamuna": -2.8651839007662985,
+    "plain": 3.4732188226881813,
+    "himavat": 1165.4350275634588,
+    "foot": 26.347948471728806,
+    "indra": 6.783523905920939,
+    "indraH": 6.783523905920939
+   },
+   "seam": [
+    {
+     "id": "t_09_10",
+     "x": 9.7,
+     "y": 11,
+     "d": 0.01
+    },
+    {
+     "id": "t_09_10",
+     "x": 10,
+     "y": 10.6,
+     "d": 0.01
+    },
+    {
+     "id": "t_07_08",
+     "x": 7.3,
+     "y": 8,
+     "d": -0.01
+    },
+    {
+     "id": "t_07_08",
+     "x": 7,
+     "y": 8.4,
+     "d": -0.03
+    },
+    {
+     "id": "t_08_10",
+     "x": 8.7,
+     "y": 11,
+     "d": -0.01
+    },
+    {
+     "id": "t_08_10",
+     "x": 8,
+     "y": 10.4,
+     "d": 0.01
+    },
+    {
+     "id": "t_08_08",
+     "x": 8.3,
+     "y": 8,
+     "d": -0.01
+    },
+    {
+     "id": "t_09_08",
+     "x": 9.3,
+     "y": 8,
+     "d": -0.02
+    },
+    {
+     "id": "t_09_08",
+     "x": 10,
+     "y": 8.6,
+     "d": -0.02
+    },
+    {
+     "id": "t_07_09",
+     "x": 7.7,
+     "y": 10,
+     "d": 0
+    },
+    {
+     "id": "t_07_09",
+     "x": 7,
+     "y": 9.4,
+     "d": 0
+    },
+    {
+     "id": "t_09_09",
+     "x": 10,
+     "y": 9.6,
+     "d": 0.01
+    }
+   ],
+   "edges": {
+    "tiles": 0,
+    "lines": 0,
+    "foot": {
+     "stopped": 0,
+     "seam": 0,
+     "why": {},
+     "seamAt": []
+    },
+    "horse": {
+     "stopped": 0,
+     "seam": 0,
+     "why": {},
+     "seamAt": []
+    },
+    "chariot": {
+     "stopped": 0,
+     "seam": 0,
+     "why": {},
+     "seamAt": []
+    }
+   }
+  }
+ },
+ "passes": 26,
+ "failed": false
+}
