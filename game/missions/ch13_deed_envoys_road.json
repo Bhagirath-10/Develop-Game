@@ -405,7 +405,8 @@
           "radius_m": 20,
           "params": {
             "mount": "obj_riding_horse",
-            "fast_travel_after_km": 3
+            "fast_travel_after_km": 3,
+            "cut_to_m": 160
           }
         },
         {
@@ -490,7 +491,10 @@
           },
           "target": "obj_krishna_chariot",
           "location": "loc_ip_ghat",
-          "radius_m": 15
+          "radius_m": 15,
+          "params": {
+            "cut_to_m": 30
+          }
         }
       ],
       "next": "vrikasthala_bhanu"
@@ -560,7 +564,8 @@
           "params": {
             "follow_stakes": true,
             "boatman_role": true,
-            "deep_counter": "off_line"
+            "deep_counter": "off_line",
+            "cut_to_m": 30
           }
         },
         {
@@ -638,7 +643,8 @@
             "road": [
               "khandava_forest_track"
             ],
-            "fast_travel_after_km": 2
+            "fast_travel_after_km": 2,
+            "cut_to_m": 30
           }
         }
       ],
@@ -910,7 +916,8 @@
           "params": {
             "mount": "obj_riding_horse",
             "crowd_on_road": true,
-            "fast_travel_after_km": 2
+            "fast_travel_after_km": 2,
+            "cut_to_m": 160
           }
         },
         {
