@@ -36,3 +36,19 @@ export function keepOut(h, m) {
   if (m.chariot) { const g = h.game; n += pushOut(h, m.chariot, BODY.chariot, g && g.sys && g.sys.passengerOf ? (a) => a.kind === 'mission' && g.sys.passengerOf(a.ref) : null); }
   return n;
 }
+
+// A man right in front of the horse's nose held it for good: the player pushed and nothing moved.  Whoever stands there
+// steps to the side he is nearer to, or to the other one if a wall is there.  True: somebody is making way.
+export function makeWay(h, x, fwd, ahead, dt) {
+  let any = false;
+  for (const a of h.actorsNear(ahead, 0.9)) {
+    if (a.down || a.gone) continue;
+    a.pos(_p); const dx = _p.x - x.pos.x, dz = _p.z - x.pos.z, side = dx * fwd.z - dz * fwd.x >= 0 ? 1 : -1;
+    for (const s of [side, -side]) {
+      _f.set(fwd.z * s, 0, -fwd.x * s); if (h.wallAhead && h.wallAhead(_p, _f, 0.6)) continue;
+      _q.copy(_p).addScaledVector(_f, 1.3 * dt); const gy = h.world && h.world.heightAt(_q, false); if (gy !== null && gy !== undefined && Math.abs(gy - _p.y) < 0.6) _q.y = gy;
+      a.setPos(_q); any = true; break;
+    }
+  }
+  return any;
+}
