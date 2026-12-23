@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "review1-clock-17-the_blind_kings_roa",
+   "file": "test_review1.mjs",
+   "env": {
+    "REVIEW_PARTS": "clock",
+    "REVIEW_CH": "17",
+    "REVIEW_ONLY": "the_blind_kings_road_k"
+   }
+  }
+ ]
+}
