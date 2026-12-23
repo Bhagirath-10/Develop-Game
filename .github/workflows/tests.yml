@@ -79,6 +79,7 @@ jobs:
           node test_gps_land.mjs
           node test_ways.mjs
           node test_doc21.mjs
+          AUDIT_ONLY=side_ AUDIT_STRICT=side_ node audit_walks.mjs
           node test_scene_cast.mjs
           node test_mappaint.mjs
           node test_roads_ground.mjs
@@ -87,6 +88,7 @@ jobs:
           node test_places.mjs
           node test_army_dry.mjs
           node test_shore.mjs
+          node test_scene_beasts.mjs
           node test_edge_colour.mjs
           node test_tallies.mjs
           node test_order.mjs

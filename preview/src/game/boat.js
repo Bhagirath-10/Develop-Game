@@ -35,7 +35,12 @@ export class BoatRide {
   }
   end(ashore) {
     const O = this.on; if (!O) return; this.on = null; if (O.undo) O.undo(); if (O.oarLook && O.oarLook.parent) O.oarLook.parent.remove(O.oarLook); for (const n of O.crew || []) n.ai = null; for (const l of O.logs) this.g.root.remove(l.o);
-    if (O.aboard && ashore) { this.on = O; const goal = this.goalAt(); this.on = null; const g = this.g, hero = g.heroF0(); if (goal && flat(goal).distanceTo(flat(hero)) < 90) { const up = (p) => g.ground(p), way = flat(goal).sub(flat(hero)).normalize(); let at = g.free(goal.clone(), 8, 0.6); if (!walksOn(up, at, way) && !walksOn(up, at, way.clone().negate())) at = stepAshore(up, hero, way); if (at) { g.onGround(at); g.placeHero(at, g.state.yaw); (O.crew || []).forEach((n, i) => this.sys.moveThing(n, g.onGround(at.clone().add(V(1.6 + i, 0, 1))))); } } }
+    if (O.aboard && ashore) { this.on = O; const goal = this.goalAt(); this.on = null; const g = this.g, hero = g.heroF0(); if (goal && flat(goal).distanceTo(flat(hero)) < 90) { const up = (p) => g.ground(p), way = flat(goal).sub(flat(hero)).normalize(); let at = g.free(goal.clone(), 8, 0.6); if (!walksOn(up, at, way) && !walksOn(up, at, way.clone().negate())) at = stepAshore(up, hero, way); if (at) { g.onGround(at); g.placeHero(at, g.state.yaw); this.ashore(O.crew || [], at, way); } } }
+  }
+  // who sat in the boat steps ashore with him, to both sides of him, on dry ground (they stayed where the boat was, standing on the water)
+  ashore(crew, at, dir) {
+    const g = this.g, side = V(dir.z, 0, -dir.x), dry = (p) => { const h = g.ground(p); return h !== null && h !== undefined && h > WATER_Y - 0.1; };
+    crew.forEach((n, i) => { const s = (i % 2 ? 1 : -1) * (1.3 + (i >> 1)); let p = null; for (const [f, k] of [[0.8, 1], [2.2, 1], [3.6, 1], [2.2 + i, 0.3], [0, 0]]) { p = at.clone().addScaledVector(dir, f).addScaledVector(side, s * k); if (dry(p)) break; } this.sys.moveThing(n, g.onGround(p)); });
   }
   // his paddle: it dips beside the boat as he rows
   paddle() {
@@ -52,15 +57,16 @@ export class BoatRide {
     const O = this.on; if (!O || O.landed) return; const g = this.g; if (!O.aboard) { O.look = (O.look || 0) - dt; if (!this.sys.dark && O.look <= 0) { O.look = 0.4; this.board(); } return; } const S = g.state, hero = g.heroF0(), goal = this.goalAt();
     if (!this.wet(hero)) { O.dry = (O.dry || 0) + dt; if (O.dry > 1) { O.undo(); O.aboard = false; O.dry = 0; this.board(); return; } } else O.dry = 0;      // brought to another place: again to the water
     // the bank before the goal: he steps ashore there and walks the rest
-    if (goal) { const to = flat(goal).sub(flat(hero)), m = to.length(); to.normalize(); if (m < 60 && !this.wet(hero.clone().addScaledVector(to, 3)) && !this.wet(hero.clone().addScaledVector(to, 7))) {
+    if (goal) { const to = flat(goal).sub(flat(hero)), m = to.length(); to.normalize(); if (m < 100 && !this.wet(hero.clone().addScaledVector(to, 3)) && !this.wet(hero.clone().addScaledVector(to, 7))) {
       O.undo(); O.aboard = false; O.landed = true; for (const n of O.crew) n.ai = null; for (const l of O.logs) l.o.visible = false; const at = stepAshore((p) => g.ground(p), hero, to);
-      if (at) g.placeHero(g.onGround(at), Math.atan2(to.x, to.z)); this.say('land', 2.2); return; } }
+      if (at) { g.placeHero(g.onGround(at), Math.atan2(to.x, to.z)); this.ashore(O.crew, at, to); } this.say('land', 2.2); return; } }
     if (S.pos.y < DECK - 0.02) S.pos.y = DECK;      // placed or thrown aside: never on the river's bed
     O.t += dt; let d = S.yaw - O.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); O.yaw += d * Math.min(1, dt * 2.4);
     const at = hero.clone(); at.y = WATER_Y - 0.1 + Math.sin(O.t * 1.7) * 0.03; this.sys.moveThing(O.boat, at); if (O.boat.look) O.boat.look.rotation.y = O.yaw; else O.boat.obj.rotation.y = O.yaw;
     if (S.speed > 0.4 && g.c.heroControls.heroGesture) { O.oar = (O.oar || 0) - dt; if (O.oar <= 0) { O.oar = 1.1; g.c.heroControls.heroGesture('work_row', 1.05); } }
     if (O.oarLook) { const w = O.oar === undefined ? 0 : (1.1 - O.oar) / 1.1 * Math.PI * 2; O.oarLook.position.set(-0.42, 1.12, 0.42 + Math.cos(w) * 0.22); O.oarLook.rotation.set(-0.35 * Math.cos(w), 0, -0.42 + Math.sin(w) * 0.12); }
-    O.crew.forEach((n, i) => { const p = at.clone().add(V(-Math.sin(O.yaw), 0, -Math.cos(O.yaw)).multiplyScalar(1.1 + i * 0.9)); p.y = DECK; n.pos.copy(p); n.obj.position.copy(p); n.yaw = O.yaw; n.obj.rotation.y = O.yaw; n.speed = 0; });
+    O.crew.forEach((n, i) => { const p = at.clone().add(V(-Math.sin(O.yaw), 0, -Math.cos(O.yaw)).multiplyScalar(O.crew.length > 2 ? 1 + (i >> 1) * 0.8 : 1.1 + i * 0.9)); if (O.crew.length > 2 && (i % 2 || i + 1 < O.crew.length)) p.add(V(Math.cos(O.yaw), 0, -Math.sin(O.yaw)).multiplyScalar(i % 2 ? 0.27 : -0.27));          // (three and more sit two by two: the boat is short)
+      p.y = DECK; n.pos.copy(p); n.obj.position.copy(p); n.yaw = O.yaw; n.obj.rotation.y = O.yaw; n.speed = 0; });
     if (!O.c.logs || !goal) return; const dir = flat(goal).sub(flat(hero)); if (dir.length() < 24) { for (const l of O.logs) l.o.visible = false; return; } dir.normalize();
     if (O.told !== undefined) { O.told -= dt; if (O.told > 0) return; O.told = undefined; this.say(O.c.burning ? 'fire' : 'logs', 3); }
     while (O.logs.length < Math.min(5, O.c.logs)) { const l = { o: this.trunk(), pos: V(), first: true, turn: 0, hit: false }; g.root.add(l.o); O.logs.push(l); this.drift(l, hero, dir, true); }

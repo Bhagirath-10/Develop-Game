@@ -4,7 +4,7 @@
 // against the stage's timers.
 //   node preview/audit_walks.mjs            AUDIT_CH=7,8 (only these chapters)   AUDIT_ONLY=<parts of mission ids>   AUDIT_JSON=<file>
 // Not looked at: the four built tiles (they have a grid of their own that needs the page; a way there counts as straight
-// on), people who stand in the way, fights.  A list, not a check: it always exits with 0.
+// on), people who stand in the way, fights.  A list, not a check, but for AUDIT_STRICT.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -57,16 +57,21 @@ for (const f of files) {
       const led = ['escort', 'follow'].includes(o.type), stops = [...(o.type === 'race' ? [P.turning_post, ...(Array.isArray(P.checkpoints) ? P.checkpoints : [])].filter((x) => place.has(x)) : []), to];
       for (const t of stops) {
         if (!from || !place.has(from) || from === t) { from = t; continue; } const a = place.get(from), b = check(t, s.id), straight = hyp(a, b); legs++;
-        const boat = /boat|raft|ferry|row/.test(JSON.stringify([P.vehicle, P.mount, P.rowing, o.id, d.tags])); const cut = Number(P.cut_to_m) || 0, isCut = cut && o.type !== 'race' ? straight > cut + Math.min(80, 2 * cut) : false, start = isCut ? cutSpot(b, a, cut) : a; let w = way(start, b);
+        const boat = /boat|raft|ferry|row/.test(JSON.stringify([P.vehicle, P.mount, P.rowing, P.boat_ride, o.id, d.tags])); const cut = Number(P.cut_to_m) || 0, isCut = cut && o.type !== 'race' ? straight > cut + Math.min(80, 2 * cut) : false, start = isCut ? cutSpot(b, a, cut) : a; let w = way(start, b, { swim: !!P.boat_ride });
         if (!w.ok) { const sw = way(a, b, { swim: true }); say(s.id, `${mode === 'foot' ? (led ? 'one who is led' : 'on foot') : mode}: no ${sw.ok ? 'dry ' : ''}way (${w.why})`, { from, to: t, km: +(straight / 1000).toFixed(2), left: w.left, at: w.at, objective: o.id, type: o.type, cut, from_cut: isCut ? { x: +start.x.toFixed(3), y: +start.y.toFixed(3) } : undefined, boat, optional: !!o.optional, hard: !sw.ok || mode !== 'foot' || led }); if (sw.ok) w = sw; }
         const walked = isCut ? w.m + 150 : w.m; if (!o.optional && o.type !== 'defeat' && !(o.type === 'follow' && P.catch_m)) need += walked / V[mode]; did.push(`${t} ${Math.round(walked)} m ${mode}`); from = t;
       }
     }
-    const T = [...(s.on_enter || []).filter((e) => e.do === 'start_timer').map((e) => ({ id: e.timer, s: e.seconds })), ...s.objectives.filter((o) => o.time_limit_s).map((o) => ({ id: o.id, s: o.time_limit_s }))];
+    const T = [...(s.on_enter || []).filter((e) => e.do === 'start_timer').map((e) => ({ id: e.timer, s: e.seconds })), ...s.objectives.filter((o) => o.time_limit_s && !['wait', 'defend', 'survive'].includes(o.type)).map((o) => ({ id: o.id, s: o.time_limit_s }))];
     for (const t of T) { timed++; if (need > t.s * 0.75) say(s.id, need > t.s ? 'the way takes longer than the timer' : 'the way takes most of the timer', { ends_mission: ends.includes(`"timer":"${t.id}"`) || s.objectives.some((o) => o.id === t.id), timer: t.id, has_s: t.s, need_s: Math.round(need), way: did.join(', '), hard: need > t.s && (ends.includes(`"timer":"${t.id}"`) || s.objectives.some((o) => o.id === t.id)) }); }
   }
 }
 for (const l of list) { const { ch, mission, stage, what, ...r } = l; console.log(`${ch} ${mission} | ${stage} | ${what} | ${JSON.stringify(r)}`); }
 console.log(`AUDIT: ${missions} missions, ${legs} ways, ${timed} timers; ${list.length} remarks`);
 if (process.env.AUDIT_JSON) fs.writeFileSync(process.env.AUDIT_JSON, JSON.stringify(list, null, 1));
-process.exit(0);
+// AUDIT_STRICT=side_: the missions whose id begins with this must keep it: every clock that ends the mission leaves a quarter
+// of its time to one who walks the real way at the game's own pace
+const STRICT = process.env.AUDIT_STRICT, late = STRICT ? list.filter((l) => l.mission.startsWith(STRICT) && l.ends_mission) : [];
+for (const l of late) console.log(`FAIL  ${l.mission} ${l.stage}: ${l.way} takes ${l.need_s} s of the ${l.has_s} s of ${l.timer}`);
+if (STRICT) console.log(late.length ? `FAILED: ${late.length} clocks` : `PASSED: every clock of ${STRICT}* can be won with a quarter of its time left`);
+process.exit(late.length ? 1 : 0);
