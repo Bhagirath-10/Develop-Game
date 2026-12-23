@@ -74,6 +74,14 @@
     "skip_after_fails": 2,
     "on_death": "fail_mission"
   },
+  "fail_tips": {
+    "the_bull_gone": {
+      "key": "m.ch12_the_festival_of_brahma.tip.the_bull_gone",
+      "en": "Sprint at its side, not behind it.",
+      "hi": "उसके पीछे नहीं, बग़ल में दौड़ो।"
+    },
+    "bull_escaped": { "key": "m.ch12_the_festival_of_brahma.tip.bull_escaped", "en": "Catch it before the west gate crowd.", "hi": "पश्चिमी द्वार की भीड़ से पहले पकड़ो।" }
+  },
   "replay": { "allowed": true},
   "start_stage": "start",
   "stages": [
@@ -188,18 +196,12 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch12_the_festival_of_brahma.o.meet",
-            "en": "At dusk, go down to the Banganga ford where Bahu's runner waits. No one from the city may see you meet him.",
-            "hi": "साँझ को बाणगंगा घाट पर जाओ जहाँ बाहु का हरकारा प्रतीक्षा कर रहा है। नगर का कोई तुम्हें उससे मिलते न देखे।"
+            "en": "Meet Bahu's runner at the ford, unseen.",
+            "hi": "घाट पर बाहु के हरकारे से छिपकर मिलो।"
           },
           "location": "loc_banganga_ford",
           "radius_m": 8,
-          "params": {
-            "watchers": [
-              "washermen"
-            ],
-            "detect_meter_s": 2.5,
-            "seen_flag": "ch12.k_seen_at_ford"
-          }
+          "params": { "watchers": ["washermen"], "detect_meter_s": 2.5, "seen_flag": "ch12.k_seen_at_ford", "cut_to_m": 150 }
         },
         {
           "id": "orders",
@@ -239,7 +241,7 @@
           "reason": {
             "key": "m.ch12_the_festival_of_brahma.f.seen_ford",
             "en": "A washerman saw the new guard meeting a stranger at the ford. By morning the whole river knows.",
-            "hi": "एक धोबी ने नए रक्षक को घाट पर किसी अजनबी से मिलते देख लिया। सुबह तक पूरी नदी जानती है।"
+            "hi": "एक धोबी ने नए रक्षक को घाट पर किसी परदेसी से मिलते देख लिया। सुबह तक पूरी नदी जानती है।"
           }
         }
       ],
@@ -299,18 +301,14 @@
           "type": "talk_to",
           "hud": {
             "key": "m.ch12_the_festival_of_brahma.o.drunks",
-            "en": "Calm the drunk farmers pushing at the ring rope before a fight starts (4).",
-            "hi": "झगड़ा शुरू होने से पहले अखाड़े की रस्सी पर धक्के दे रहे नशे में धुत किसानों को शांत करो (4)।"
+            "en": "Calm the drunks at the ring rope (4).",
+            "hi": "अखाड़े की रस्सी पर शराबियों को शांत करो (4)।"
           },
           "target": "npc_a_drinker",
           "count": 4,
           "location": "loc_virata_arena",
           "radius_m": 60,
-          "params": {
-            "verb": "calm",
-            "count_in": "calmed",
-            "struck_counter": "struck_drunks"
-          }
+          "params": { "verb": "calm", "count_in": "calmed", "struck_counter": "struck_drunks", "cut_to_m": 150 }
         },
         {
           "id": "thief",
@@ -326,6 +324,65 @@
             "chase": "on_foot",
             "tackle": true,
             "nonlethal": true
+          }
+        }
+      ],
+      "next": "the_bull"
+    },
+    {
+      "id": "the_bull",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "festival_bull", "npc": "npc_x_festival_bull", "model": "bull_festival", "location": "loc_virata_arena" },
+        { "do": "set_npc_task", "id": "festival_bull", "task": "flee" },
+        { "do": "play_dialogue", "conversation": "c_bull" }
+      ],
+      "objectives": [
+        {
+          "id": "the_bull_go",
+          "type": "wait",
+          "hud": { "key": "m.ch12_the_festival_of_brahma.o.the_bull_go", "en": "He runs! After him!", "hi": "वह भागा! पीछा करो!" },
+          "show_blip": false,
+          "params": { "seconds": 3 }
+        }
+      ],
+      "next": "the_bull_run"
+    },
+    {
+      "id": "the_bull_run",
+      "on_enter": [{ "do": "start_timer", "timer": "the_bull", "seconds": 110 }, { "do": "start_timer", "timer": "the_bull_fast", "seconds": 55 }],
+      "objectives": [
+        {
+          "id": "catch_festival_bull",
+          "type": "follow",
+          "hud": {
+            "key": "m.ch12_the_festival_of_brahma.o.catch_festival_bull",
+            "en": "The festival bull is loose! Catch its rope!",
+            "hi": "उत्सव का साँड़ छूटा! उसकी रस्सी पकड़ो!"
+          },
+          "target": "npc_x_festival_bull",
+          "location": "loc_west_gate",
+          "params": { "catch_m": 2.5, "lost_flag": "ch12.bull_escaped" }
+        }
+      ],
+      "on_exit": [{ "do": "set_npc_task", "id": "festival_bull", "task": "idle" }],
+      "fail": [
+        {
+          "id": "the_bull_gone",
+          "when": { "type": "timer_expired", "timer": "the_bull" },
+          "reason": {
+            "key": "m.ch12_the_festival_of_brahma.f.the_bull_gone",
+            "en": "The bull ran into the crowd. People are hurt.",
+            "hi": "साँड़ भीड़ में घुस गया। लोग घायल हैं।"
+          }
+        },
+        {
+          "id": "bull_escaped",
+          "when": { "type": "flag", "flag": "ch12.bull_escaped", "equals": true },
+          "reason": {
+            "key": "m.ch12_the_festival_of_brahma.f.bull_escaped",
+            "en": "The bull ran into the crowd. People are hurt.",
+            "hi": "साँड़ भीड़ में घुस गया। लोग घायल हैं।"
           }
         }
       ],
@@ -548,13 +605,7 @@
           },
           "location": "loc_banganga_ford",
           "radius_m": 8,
-          "params": {
-            "watchers": [
-              "night_watch"
-            ],
-            "detect_meter_s": 2.5,
-            "seen_flag": "ch12.k_seen_at_ford"
-          }
+          "params": { "watchers": ["night_watch"], "detect_meter_s": 2.5, "seen_flag": "ch12.k_seen_at_ford", "cut_to_m": 150 }
         },
         {
           "id": "what_to_say",
@@ -1138,6 +1189,22 @@
           ]
         }
       ]
+    },
+    {
+      "id": "c_bull",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_o_matsya_chamberlain",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch12_the_festival_of_brahma.c_bull.1",
+            "en": "The bull! Before it reaches the women's stand!",
+            "hi": "साँड़! स्त्रियों के मंच तक पहुँचने से पहले!"
+          }
+        }
+      ]
     }
   ],
   "medals": [
@@ -1194,6 +1261,15 @@
         "flag": "ch12.p_hid_secret",
         "equals": "calm"
       }
+    },
+    {
+      "id": "bull_rope",
+      "text": {
+        "key": "m.ch12_the_festival_of_brahma.medal.bull_rope",
+        "en": "Catch the bull in under 55 seconds.",
+        "hi": "55 सेकंड से कम में साँड़ पकड़ो।"
+      },
+      "check": { "type": "not", "of": [{ "type": "timer_expired", "timer": "the_bull_fast" }] }
     }
   ],
   "rewards": {
@@ -1327,6 +1403,7 @@
     {
       "kind": "design",
       "note": "Places: loc_virata_arena = poi virata_arena (festival wrestling ring, Viratanagara); loc_banganga_ford = poi banganga_ford."
-    }
+    },
+    { "kind": "design", "note": "Wave 8: the loose festival bull at the Brahma festival is our invention." }
   ]
 }

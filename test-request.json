@@ -1,0 +1,59 @@
+{
+ "preview_run": "51092513419",
+ "tests": [
+  {
+   "name": "missions_b-desktop",
+   "file": "test_missions_b.mjs",
+   "env": {
+    "MISSIONS_B_PARTS": "desktop"
+   }
+  },
+  {
+   "name": "missions_b-phone",
+   "file": "test_missions_b.mjs",
+   "env": {
+    "MISSIONS_B_PARTS": "phone"
+   }
+  },
+  {
+   "name": "missions_b-fights-ch07_the_freed_kin",
+   "file": "test_missions_b.mjs",
+   "env": {
+    "MISSIONS_B_PARTS": "fights",
+    "MISSIONS_B_ONLY": "ch07_the_freed_kings"
+   }
+  },
+  {
+   "name": "missions_b-fights-ch08_the_western_m",
+   "file": "test_missions_b.mjs",
+   "env": {
+    "MISSIONS_B_PARTS": "fights",
+    "MISSIONS_B_ONLY": "ch08_the_western_march"
+   }
+  },
+  {
+   "name": "missions_b-fights-ch07_gifts_for_the",
+   "file": "test_missions_b.mjs",
+   "env": {
+    "MISSIONS_B_PARTS": "fights",
+    "MISSIONS_B_ONLY": "ch07_gifts_for_the_hall"
+   }
+  },
+  {
+   "name": "missions_b-fights-ch07_the_road_to_g",
+   "file": "test_missions_b.mjs",
+   "env": {
+    "MISSIONS_B_PARTS": "fights",
+    "MISSIONS_B_ONLY": "ch07_the_road_to_girivraja"
+   }
+  },
+  {
+   "name": "missions_b-fights-ch09_gates_of_the_",
+   "file": "test_missions_b.mjs",
+   "env": {
+    "MISSIONS_B_PARTS": "fights",
+    "MISSIONS_B_ONLY": "ch09_gates_of_the_rajasuya"
+   }
+  }
+ ]
+}
