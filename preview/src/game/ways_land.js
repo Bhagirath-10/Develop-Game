@@ -32,7 +32,7 @@ export class LandWalls {
     const L = this.land.towns.lay(s); let g = this.index.get(L); if (g) return g; g = new Map();
     for (const b of L.solids) {
       if (b.ring) continue; const c = Math.abs(Math.cos(b.rot)), n = Math.abs(Math.sin(b.rot)), rx = c * b.hw + n * b.hd + 1.6, ry = n * b.hw + c * b.hd + 1.6;
-      const o = { x: b.x, y: b.y, hw: b.hw, hd: b.hd, c: Math.cos(b.rot), n: Math.sin(b.rot) };
+      const o = { s, x: b.x, y: b.y, hw: b.hw, hd: b.hd, c: Math.cos(b.rot), n: Math.sin(b.rot) };
       for (let j = Math.floor((b.y - ry) / CELL); j <= Math.floor((b.y + ry) / CELL); j++) for (let i = Math.floor((b.x - rx) / CELL); i <= Math.floor((b.x + rx) / CELL); i++) { const k = i * 65536 + j; let a = g.get(k); if (!a) g.set(k, (a = [])); a.push(o); }
     }
     this.index.set(L, g); return g;
@@ -103,7 +103,7 @@ export class WayPlan {
     this.nav.last = null; let path = yield* this.nav.plan(line, a); yield;
     path = yield* this.overTiles(path); let bad = null;
     for (let k = 0; k < 6; k++) {
-      bad = this.firstBad(path, swim); if (!bad) break; yield; const r = yield* this.round(path, bad, swim); if (!r) break; path = r;
+      bad = this.firstBad(path, swim); if (!bad) break; yield; if (bad.why === 'wall') { const w = this.wider(path, bad, swim); if (w) { path = w; continue; } } const r = yield* this.round(path, bad, swim); if (!r) break; path = r;
     }
     if (bad && !swim && bad.why === 'water' && !o.roads) { const r = yield* this.byFord(a, b); if (r) return r; }
     if (bad) path = [...path.slice(0, bad.i + 1), back(path[bad.i], bad, 1.5)];
@@ -126,6 +126,18 @@ export class WayPlan {
     for (let i = 0; i + 1 < path.length; i++) {
       const p = path[i], q = path[i + 1]; if (this.world.tileAt((p.x + q.x) / 2, (p.y + q.y) / 2)) continue;
       const c = this.walls.cross(p, q, 0.3); if (c) return { i, x: c.x, y: c.y, why: 'wall' }; const r = swim ? null : this.walls.river(p, q); if (r) return { i, x: r.x, y: r.y, why: 'water' };
+    }
+    return null;
+  }
+  // a line that only grazes a house beside one of its corners: that corner a step further out from the house
+  wider(path, bad, swim) {
+    const W = this.walls, b = W.at(bad.x, bad.y, 0.5); if (!b || !b.s) return null; const cx = b.s.x + b.x / 1000, cy = b.s.y + b.y / 1000;
+    for (const i of [bad.i + 1, bad.i]) {
+      if (i < 1 || i > path.length - 2) continue; const p = path[i], d = Math.hypot(p.x - cx, p.y - cy); if (hyp(p, bad) > 0.012 || d < 1e-6) continue;
+      for (const m of [0.0006, 0.0012, 0.002]) {
+        const q = { x: p.x + (p.x - cx) / d * m, y: p.y + (p.y - cy) / d * m }; if (W.at(q.x, q.y, 0.4)) continue; const l = path.slice(); l[i] = q;
+        const clear = (u, v) => !W.cross(u, v, 0.3) && (swim || !W.river(u, v)); if (clear(path[i - 1], q) && clear(q, path[i + 1])) return l;
+      }
     }
     return null;
   }
