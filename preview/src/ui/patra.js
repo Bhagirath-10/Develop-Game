@@ -23,7 +23,10 @@ const _p = new THREE.Vector3();
 const TABS = ['msgs', 'contacts', 'tasks'];
 const MEET_H = 0.8;              // a muhurta (48 minutes) of game time: 72 s of free play (campaign.js: an hour is 90 s)
 const MEET_WAIT_H = 3;           // the friend waits this long at the place, then goes home
-const GAP_S = 6;                 // seconds between two letters
+// seconds between two letters (doc 21 E2: several can fall due at once, at a new chapter): one each 3 minutes; the first
+// after a mission passed or of a new chapter comes at once (the story's own news), the rest also wait for the world's
+// one clock of offers (game/comings.js)
+const GAP_S = 180;
 // a palm leaf: a long strip with the two string holes
 export const LEAF_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9.2C2 7.6 3 6.5 4.6 6.5h14.8C21 6.5 22 7.6 22 9.2v5.6c0 1.6-1 2.7-2.6 2.7H4.6C3 17.5 2 16.4 2 14.8z"/><circle cx="6.5" cy="12" r="1"/><circle cx="17.5" cy="12" r="1"/><path d="M9 10.3h6M9 13.7h6"/></svg>';
 
@@ -31,6 +34,8 @@ const CSS = `
 .pt-panel { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(560px, 94vw); max-height: min(560px, 90vh); display: none; flex-direction: column; pointer-events: auto; z-index: 2;
   background: rgba(16,11,6,0.94); border: 1px solid rgba(217,164,65,0.7); border-radius: 8px; box-shadow: 0 6px 30px rgba(0,0,0,0.6); color: #f4ead6; }
 .pt-panel.on { display: flex; animation: gfade 0.15s; }
+/* a phone: the panel hangs from the top, so its tabs stay where they are when a list is longer (a tap at a tab's old place shut it) */
+@media (max-height: 500px) { .pt-panel { top: max(5vh, 10px); transform: translate(-50%, 0); } #hero-ui .pt-tab, #hero-ui .pt-x { min-height: 44px; min-width: 44px; } }
 .pt-head { display: flex; align-items: center; gap: 8px; padding: 8px 8px 0 12px; }
 #hero-ui .pt-head > svg { width: 26px; height: 26px; color: #d9a441; flex: none; }
 .pt-head > b { font: 600 15px/1 var(--serif, Georgia, serif); letter-spacing: 0.06em; color: #d9a441; margin-right: 6px; }
@@ -147,21 +152,29 @@ export class Patra {
     if (h.melee.lock || (h.bow && (h.bow.aiming || h.bow.focus)) || (this.g?.heat?.level || 0) >= 2) return true;
     const me = h.state.pos; return h.melee.foes().some((a) => a.pos(_p).distanceTo(me) < 15);
   }
+  // (heard from the first frame: a mission passed before any letter was due was missed, and its letter came minutes late)
+  hear() {
+    const g = this.g; if (!g || !g.bus || this.busOn === g.bus) return;
+    this.busOn = g.bus; g.bus.on('MissionEnded', (e) => { if (e && e.passed) this.beat = true; });
+  }
   check(force = false) {
     const g = this.g; if (!g) return null;
+    this.hear();
     // a letter about an errand already done (the bows carried) is no longer "new": it waits read, with no badge
     if (this.st.got.some((r) => !r.read)) { const s = this.storyNow(); for (const r of this.st.got) { if (r.read) continue; const L = LETTERS.find((x) => x.id === r.id); let d = false; try { d = !!(L && L.done && L.done(s)); } catch { d = false; } if (d) r.read = true; } }
     const list = this.due(); if (!list.length) return null;
     if (this.prime) { this.prime = false; for (const L of list) this.st.skipped.push(L.id); return null; }
     const now = performance.now() / 1000;
-    if (!force && (!this.quiet() || now - this.lastAt < GAP_S)) return null;
+    const news = this.beat || (this.lastCh != null && g.progress.chapter !== this.lastCh);
+    if (!force && (!this.quiet() || (!news && now - this.lastAt < GAP_S) || (!news && g.offers && !g.offers.may('letter')))) return null;
     return this.deliver(list[0]);
   }
   deliver(L) {
     const s = this.storyNow();
     let v = -1; (L.alt || []).some((a, i) => { let ok = false; try { ok = !!a.when(s); } catch { ok = false; } if (ok) v = i; return ok; });
     const rec = { id: L.id, v, read: false, ch: s.ch };
-    this.st.got.push(rec); this.lastAt = performance.now() / 1000;
+    this.st.got.push(rec); this.lastAt = performance.now() / 1000; this.beat = false; this.lastCh = s.ch;
+    if (this.g.offers) this.g.offers.took('letter');
     const who = this.w('n_' + this.view(rec).from);
     this.g.hud.toast(this.w('runner_brings', { who }), 4);
     this.lastToast = this.w('runner_brings', { who });
@@ -348,7 +361,7 @@ export class Patra {
     if (this.tab === 'contacts' && this.reply) body += `<div class="pt-reply" data-pt="reply"><small>${esc(this.w('friend_says', { friend: this.w('n_' + this.reply.who) }))}</small>${esc(this.reply.text)}</div>`;
     if (this.tab === 'tasks' && !this.tasks().way) body += `<p class="pt-note">${esc(this.w('t_way_none'))}</p>`;
     this.panel.innerHTML = `<div class="pt-head">${LEAF_SVG}<b>${esc(this.w('patra'))}</b><div class="pt-tabs">${tabs}</div><button type="button" class="pt-x" data-pt="close" aria-label="${esc(this.w('close'))}">×</button></div>` +
-      `<div class="pt-body">${body}</div><div class="pt-help">${esc(this.w(touch ? 'help_touch' : pad ? 'help_pad' : 'help_kb'))}</div>`;
+      `<div class="pt-body">${body}</div><div class="pt-help">${esc(this.w(touch ? (this.tab === 'msgs' && !this.reading ? 'help_touch' : 'help_touch2') : pad ? 'help_pad' : 'help_kb'))}</div>`;
     const host = this.panel.querySelector('.pt-rows');
     // the Tasks rows go under their headings
     let sec = null;
@@ -413,6 +426,7 @@ export class Patra {
     // a pause menu, a cutscene or a choice takes the screen: the panel closes
     if (this.open && ((ui && ui.mode !== 'play') || (g && g.inputLocked && g.inputLocked()))) this.show(false);
     const on = !h.wheelOpen; if (this.btnOn !== on) { this.btnOn = on; this.btn.classList.toggle('on', on); }
+    this.hear();
     this.acc += dt; if (this.acc < 1) return; this.acc = 0;
     if (!g || g.coldOpen) return;                 // no letters at the camp gate of the cold open
     this.check();
