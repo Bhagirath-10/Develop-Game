@@ -1263,7 +1263,7 @@ def dress(body, rig, st, sim=True, seed=3):
     else:
         cloth = O.mat_cloth('Dhoti', st['dhoti'], border=st.get('border'), fold=0.3, **ck)
     sash = O.mat_cloth('Sash', st['sash'], weave=700, fold=0.5)
-    leather = O.mat_leather(); metal = _metal(st.get('metal')) if st.get('metal') else None
+    leather = O.mat_leather('Leather', (0.060, 0.024, 0.012)); metal = _metal(st.get('metal')) if st.get('metal') else None
     obs = []
     torso = co[arm < 0.35]
     _, s1h, s1t = O.bone_world(rig, 'DEF-spine.001'); up = O.P3(s1t - s1h); up /= np.linalg.norm(up); waist = O.P3(s1h)
@@ -1272,7 +1272,7 @@ def dress(body, rig, st, sim=True, seed=3):
     else: so, sm = np.linspace(-0.06, 0.058, 7), [0.021, 0.024, 0.024, 0.021, 0.017, 0.011, 0.004]
     obs.append(O.waist_wrap(body, waist, up, so, sm, sash, seed=seed))
     if st.get('belt'):
-        obs.append(O.waist_wrap(body, waist, up, [-0.013, -0.002, 0.010, 0.021], [0.028, 0.028, 0.026, 0.023], leather, 'belt', tuck=-0.018, top=so[-1] + 0.004, thick=0.004, sub=1, disp=0, wave=0))
+        obs.append(O.waist_wrap(body, waist, up, [-0.013, -0.002, 0.010, 0.021], [0.028, 0.028, 0.025, 0.020], leather, 'belt', tuck=-0.013, top=so[-1] + 0.004, thick=0.004, sub=1, disp=0, wave=0))
     if st.get('blouse'):
         bmat = O.mat_cloth('Choli', st['blouse'], rough=0.62, sheen=0.15, weave=1800, bump=0.12, fold=0.15)
         cut = st.get('blouse_cut', 'short') if J is not None else 'short'

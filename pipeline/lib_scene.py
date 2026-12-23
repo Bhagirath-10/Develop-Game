@@ -291,7 +291,7 @@ def scalp_group_mpfb(body, rig, name='hair_Caucasian', cid=None, years=30.0, fem
     back = _ss(ey + 0.010, ey + 0.045, y)
     line = line * (1 - back) + (lz - 0.005) * back                      # nape at the back
     w = _ss(line - 0.002, line + 0.010, z) * _ss(0.2, 0.6, head) * (1 - _ss(0.15, 0.4, face)) * (1 - _ss(0.1, 0.3, ears))
-    w *= (1 - _ss(0.08, 0.15, ax + 0.06 * (y < ey - 0.02)))           # nothing on the cheek side of the face
+    w *= (1 - _ss(0.08, 0.15, ax + (0.025 if years < 16 else 0.06) * (y < ey - 0.02)))           # nothing on the cheek side of the face
     vg = body.vertex_groups.get(name) or body.vertex_groups.new(name=name)
     idx = np.nonzero(w > 0.02)[0]
     for i in idx: vg.add([int(i)], float(w[i]), 'REPLACE')
