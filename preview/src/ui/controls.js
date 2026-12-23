@@ -10,6 +10,7 @@ import * as THREE from 'three';
 import { inTopBand, underWords } from './labelzone.js';      // speech bubbles stay out of the HUD's top band
 import { W } from '../game/player/words.js';
 import { WHEEL_ORDER } from '../game/player/weapons.js';
+import { BAG_OPENS_AT_TAP } from '../game/player/satchel.js';
 import { TalkUI } from './talk_ui.js';
 import { HudMode } from './hudmode.js';
 import { SET_ORDER, SETS, setOf, placeSet, layoutKey, geometry, railPlaces, STICK_R, GAP } from './touch_layout.js';
@@ -356,8 +357,8 @@ export class Controls {
     if (act === 'more') { if (down) { this.trayOpen = !this.trayOpen; this.trayAt = performance.now(); this.trayN = 0; this.lastKey = ''; } return; }
     if (act === 'gprompt') { if (down && this.h.game) this.h.game.interact(); return; }
     if ((name === 'view' || name === 'heroes') && down) { this.trayOpen = false; this.lastKey = ''; }
-    // the bag opens at a tap: the quick slot has its own button (a tap on the bag ate the first thing in it, and only a long press opened it)
-    if (act === 'satchel') { if (down) this.h.toggleSatchel(!this.h.satchelOpen); return; }
+    // (BAG_OPENS_AT_TAP, satchel.js: the quick slot has its own button)
+    if (act === 'satchel' && BAG_OPENS_AT_TAP) { if (down) this.h.toggleSatchel(!this.h.satchelOpen); return; }
     if (access.taps && this.tapInstead(b, act, down)) return;
     const inp = this.h.input;
     if (down) inp.press('t:' + act); else inp.release('t:' + act);
@@ -448,6 +449,7 @@ export class Controls {
   // Tap, not hold: true when the press was taken here (a latch, the double tap's second press and its lift)
   tapInstead(b, act, down) {
     const h = this.h, inp = h.input;
+    if (act === 'satchel') { if (down) h.toggleSatchel(!h.satchelOpen); return true; }      // the quick slot has its own button
     if (LATCH.has(act)) {
       if (!down) return true;                                   // the lift: it stays on
       if (b._latch) this.unlatch(b); else { b._latch = act; b.classList.add('lit'); inp.press('t:' + act); if (act === 'draw') inp.press('t:aim'); }

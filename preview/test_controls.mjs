@@ -17,6 +17,7 @@ let playwright;
 try { playwright = require('playwright'); } catch { playwright = require('/opt/node-tools/node_modules/playwright'); }
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.join(HERE, 'out', 'controls');
+const BAG_TAP = /BAG_OPENS_AT_TAP = true/.test(fs.readFileSync(path.join(HERE, 'src/game/player/satchel.js'), 'utf8'));
 fs.mkdirSync(OUT, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const report = { started: new Date().toISOString(), runs: {} };
@@ -416,9 +417,11 @@ async function run(name, opts) {
     const p = await btn('satchel');
     const had = await E(() => window.__preview.hero._h.satchel.items().map((x) => x.id + x.n).join());
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: p.x, y: p.y, id: 5 }] });
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });          // (a short tap: it ate the first thing, and only a long press opened the bag)
-    await until('the satchel opens at a tap', (x) => x.satchel, 30000); await frames(2);
-    { const o = await E(() => ({ open: window.__preview.hero._h.satchelOpen, has: window.__preview.hero._h.satchel.items().map((x) => x.id + x.n).join() })); check('the tap that opens the bag eats nothing out of it', o.open && o.has === had, { had, ...o }); }
+    // (a tap or a long press, as the game's constant says; the finger is lifted late: the click of the press that opened the bag
+    // must not fall on the first row of it)
+    const lift = () => cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); if (BAG_TAP) await lift();
+    await until(BAG_TAP ? 'the satchel opens at a tap' : 'the satchel opens at a long press', (x) => x.satchel, 30000); await page.waitForTimeout(450); if (!BAG_TAP) await lift(); await frames(2);
+    { const o = await E(() => ({ open: window.__preview.hero._h.satchelOpen, has: window.__preview.hero._h.satchel.items().map((x) => x.id + x.n).join() })); check(`the ${BAG_TAP ? 'tap' : 'long press'} that opens the bag eats nothing out of it`, o.open && o.has === had, { had, ...o }); }
     await shot('satchel', 'the satchel: food and medicine, tap to eat', 6);
     await page.tap('#hero-ui .hc-row[data-hc="item_meal_odana"]');
   } else {
@@ -437,6 +440,12 @@ async function run(name, opts) {
   if (touch) await tapBtn('quick'); else await key('Digit1');
   s = await until('quick slot eaten', (x) => (x.items.item_apupa || 0) < (q0s.items.item_apupa || 0) && /^(Eaten|खाया)/.test(x.toast || ''), 30000);
   check('quick-use slot (1 / the quick button): an apupa cake eaten', (s.items.item_apupa || 0) < (q0s.items.item_apupa || 0), { apupa: [q0s.items.item_apupa, s.items.item_apupa], hp: [q0s.hp, s.hp] });
+
+  if (touch && !BAG_TAP) {
+    await page.waitForFunction(() => !window.__preview.hero._h.satchel.eating, null, { timeout: 120000 * (process.env.CI ? 3 : 1) }).catch(() => {});
+    const q1s = await S(); await tapBtn('satchel'); s = await until('a tap on the bag eats the first quick food', (x) => (x.items.item_apupa || 0) < (q1s.items.item_apupa || 0), 30000);
+    check('a short tap on the bag eats the first quick food, the bag stays shut (BAG_OPENS_AT_TAP is false)', (s.items.item_apupa || 0) === q1s.items.item_apupa - 1 && !s.satchel, { apupa: [q1s.items.item_apupa, s.items.item_apupa], open: s.satchel });
+  }
 
   // ---------------------------------------------------------------- 11. pick up, throw (a noise where it lands), drop
   step('pick up and throw');
