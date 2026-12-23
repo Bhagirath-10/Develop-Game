@@ -7,6 +7,19 @@
 // pose() asks skip(rig) whether this frame is one of its frames, and NearAnimals (life.js) asks animalView() for its animals.
 import * as THREE from 'three';
 
+// What is laid over the body after it was posed (applyPose of game/player/body.js: fear, a flinch, a guard; turnHead of people.js)
+// turns a bone from where it is.  Next frame that turn must be gone before a new one is made, and nothing else takes
+// it away: the fallback cycle swings only some bones, and the mixer writes a bone only when its value has changed (a
+// still clip, sit_cross, never does).  So the turns added up: Bhishma, Bhima and Karna, who have no clips, folded in
+// half within ten frames of fear with their heads under their hips, and stayed so; the hero folded over as he
+// meditated.  holdBone keeps the bone's own turn, unpose (people.js pose) puts it back before the next pose.
+export function holdBone(rig, b) {
+  const m = rig.held || (rig.held = new Map()); let k = m.get(b);
+  if (!k) m.set(b, (k = { q: new THREE.Quaternion(), on: false }));
+  if (!k.on) { k.q.copy(b.quaternion); k.on = true; }
+}
+export function unpose(rig) { if (rig.held) for (const [b, k] of rig.held) if (k.on) { b.quaternion.copy(k.q); k.on = false; } }
+
 const items = new Set();                 // WeakRefs of the rigs (a mission's people come and go)
 const _f = new THREE.Frustum(), _m = new THREE.Matrix4(), _s = new THREE.Sphere(), _p = new THREE.Vector3();
 export const crowd = { on: false, frame: 0, cam: new THREE.Vector3(), frustum: _f, counts: { drawn: 0, hidden: 0, slow: 0 } };
@@ -18,7 +31,7 @@ const DETAIL = /brow|lash|cornea|feather/i;
 export function track(rig) {
   const detail = [];
   rig.root.traverse((o) => {
-    if (!o.isMesh || o.name === 'contact_shadow' || o.name === 'far_body') return;
+    if (!o.isMesh || o.name === 'contact_shadow' || o.name === 'far_body' || o.userData.joined) return;
     const g = o.geometry; if (!g.boundingBox) g.computeBoundingBox();
     const sz = g.boundingBox.getSize(_p); const m = Array.isArray(o.material) ? o.material[0] : o.material;
     if (Math.max(sz.x, sz.y, sz.z) < 0.16 || DETAIL.test((m && m.name) || '') || DETAIL.test(o.name)) detail.push(o);
@@ -44,8 +57,9 @@ const every = (d, seen) => (LITE ? (!seen ? 16 : d < 7 ? 1 : d < 16 ? 2 : 6) : L
 export function setCrowdStep(level) { LITE = level === 'lite'; LOW = LITE || level === 'low'; crowd.liteCut = Infinity; }
 const _far = [];                          // distances of the people in view past LITE_NEAR (lite step), reused
 
-export function setCrowdPhone(on) {
-  crowd.on = on;
+// shadows: the metres within which a person throws a sun shadow (the low tier of slow computers); without it only the hero
+export function setCrowdPhone(on, shadows = 0) {
+  crowd.on = on; crowd.shadows = shadows;
   for (const w of items) {
     const rig = w.deref(); if (!rig) { items.delete(w); continue; }
     rig.root.visible = true; rig.root.matrixWorldAutoUpdate = true; rig.lod = null; rig.cast = null; setCast(rig, on ? !!rig.isHero : true); setDetail(rig, true);
@@ -55,16 +69,35 @@ export function setCrowdPhone(on) {
 function setCast(rig, cast) {
   if (rig.cast === cast) return;
   rig.cast = cast;
-  rig.root.traverse((o) => { if (o.isMesh && o.name !== 'contact_shadow' && o.name !== 'far_body') o.castShadow = cast && !(crowd.on && (rig.detail || []).includes(o)); });
+  rig.root.traverse((o) => { if (o.isMesh && o.name !== 'contact_shadow' && (o.name !== 'far_body' || crowd.shadows)) o.castShadow = cast && !(crowd.on && (rig.detail || []).includes(o)); });
+}
+
+// Somebody stands right before the lens (a walker steps between the camera and the hero): a hand or a back filled a quarter
+// of the picture.  He is not drawn while he is that near.  Not in a staged shot (crowd.staged: a talk's close-up, the
+// opening), where the camera is meant to be near a face; through the hero's own eyes (crowd.eyes) only who stands in him;
+// never the hero.  He goes on moving and fighting as before.
+const LENS_M = 0.95, LENS_EYES_M = 0.35, LENS_BACK = 1.2;
+function atLens(rig, p, cam) {
+  const foot = p.y + (rig.footY || 0), y = cam.y - foot;
+  rig.lens = !rig.isHero && !crowd.staged && y > -0.2 && y < (rig.height || 1.8) + 0.7 && Math.hypot(p.x - cam.x, p.z - cam.z) < (crowd.eyes ? LENS_EYES_M : LENS_M) * (rig.lens ? LENS_BACK : 1);
+  return rig.lens;
 }
 
 export function updateCrowd(camera) {
   crowd.frame++;
-  if (!crowd.on) return;
   camera.updateMatrixWorld();
+  if (!crowd.on) {
+    camera.getWorldPosition(crowd.cam);
+    for (const w of items) {
+      const rig = w.deref(); if (!rig) { items.delete(w); continue; }
+      const was = !!rig.lens; if (!was && (!rig.root.visible || !inScene(rig.root))) continue;      // (hidden by someone else: left alone)
+      rig.root.getWorldPosition(_p); if (atLens(rig, _p, crowd.cam) !== was) rig.root.visible = was;
+    }
+    return;
+  }
   _f.setFromProjectionMatrix(_m.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
   camera.getWorldPosition(crowd.cam);
-  const c = crowd.counts; c.drawn = c.hidden = c.slow = 0; c.capped = 0;
+  const c = crowd.counts; c.drawn = c.hidden = c.slow = 0; c.capped = 0; c.lens = 0;
   // the lite step: the distance within which the LITE_MAX nearest people in view past LITE_NEAR are (last frame's
   // people, a frame late: cheap, and nobody pops for more than a frame)
   const cut = LITE && crowd.liteCut ? crowd.liteCut : Infinity;
@@ -79,7 +112,8 @@ export function updateCrowd(camera) {
     let seen = rig.isHero || _f.intersectsSphere(_s);
     const d = _p.distanceTo(crowd.cam);
     if (LITE && seen && !rig.isHero && d > LITE_NEAR) { _far.push(d); if (d > cut) { seen = false; c.capped++; } }
-    root.visible = seen;
+    const lens = atLens(rig, _p, crowd.cam); if (seen && lens) c.lens++;
+    root.visible = seen && !lens;
     const k = rig.isHero ? 1 : every(d, seen);
     const L = rig.lod || (rig.lod = { k: 1, wait: Math.floor(Math.random() * 4) });
     L.k = k; L.frame = crowd.frame;
@@ -87,7 +121,7 @@ export function updateCrowd(camera) {
     // its few hundred bones and parts are not walked on the frames it is not posed (nor while it is not drawn): it
     // stands as it was posed, and one that walks moves on at its animation's pace
     root.matrixWorldAutoUpdate = seen && !L.skipped;
-    setCast(rig, !!rig.isHero);
+    setCast(rig, !!rig.isHero || (crowd.shadows > 0 && seen && d < crowd.shadows + (rig.cast ? 2 : 0)));
     const dm = LITE ? 6.5 : LOW ? 8 : 11.5; setDetail(rig, rig.isHero || d < (rig.detailOn === false ? dm - 1.5 : dm));
     // the soft patch under the feet: a few pixels past 26 m, a draw saved for each one farther away
     if (rig.contact) rig.contact.visible = rig.isHero || d < 26;
