@@ -52,6 +52,13 @@ function shroud(P, x, y0, z, horse) {
 // the shapes: each adds its parts round (x, z)
 const S = {
   jar(P, x, z, c = CLAY) { part(P, lathe([[0, 0], [0.12, 0.01], [0.21, 0.17], [0.19, 0.31], [0.09, 0.4], [0.13, 0.45], [0.1, 0.45]]), c, x, 0, z); },
+  goldJar(P, x, z) { S.jar(P, x, z, GOLD); part(P, cyl(0.215, 0.03, 12), RED, x, 0.17, z); },
+  tied(P, x, z) { const c = [LINEN, 0x8a6a4a, RED, 0x35507a, STRAW][Math.abs(Math.round(x * 7 + z * 11)) % 5], b = ball(0.24); b.scale(1.15, 0.75, 1); part(P, b, c, x, 0.17, z); part(P, new THREE.ConeGeometry(0.09, 0.13, 6), c, x, 0.38, z, Math.PI); },     // a man's things in a cloth, knotted on top
+  umbrella(P, x, z) { part(P, cyl(0.035, 2.9, 6), GOLD, x, 1.45, z); part(P, new THREE.ConeGeometry(1.05, 0.5, 12), 0xeadfc6, x, 2.85, z); part(P, cyl(1.06, 0.14, 12), RED, x, 2.56, z); part(P, ball(0.07), GOLD, x, 3.14, z); },
+  brazier(P, x, z) { for (let i = 0; i < 3; i++) part(P, cyl(0.025, 0.6, 5), IRON, x + Math.cos(i * 2.1) * 0.18, 0.3, z + Math.sin(i * 2.1) * 0.18); part(P, lathe([[0, 0.5], [0.2, 0.54], [0.32, 0.7], [0.28, 0.7]]), IRON, x, 0, z); P.flames.push([x, 0.66, z, 0.45]); },
+  ploughGold(P, x, z) { S.plough(P, x, z, GOLD); },
+  plough(P, x, z, c = WOOD) { part(P, cyl(0.05, 2.3, 6), c, x, 0.42, z + 0.75, Math.PI / 2 - 0.16); part(P, new THREE.BoxGeometry(0.13, 0.12, 0.8), DARK, x, 0.1, z - 0.3, 0.14); part(P, new THREE.ConeGeometry(0.07, 0.3, 6), c === GOLD ? GOLD : IRON, x, 0.06, z + 0.2, Math.PI / 2 + 0.2); part(P, cyl(0.035, 1, 6), c, x, 0.55, z - 0.62, -0.3); },
+  hut(P, x, z) { part(P, cyl(1.45, 1.6, 10), JUTE, x, 0.8, z); part(P, new THREE.ConeGeometry(2.1, 1.5, 10), STRAW, x, 2.25, z); part(P, new THREE.BoxGeometry(0.75, 1.3, 0.1), DARK, x, 0.65, z + 1.42); for (const d of [-0.45, 0.45]) S.post(P, x + d, z + 1.5, 1.45); },
   sack(P, x, z) { part(P, lathe([[0, 0], [0.24, 0.02], [0.27, 0.2], [0.2, 0.4], [0.07, 0.48], [0.12, 0.56], [0, 0.55]]), JUTE, x, 0, z, 0.06); },
   basket(P, x, z, fill = STRAW) { part(P, cyl(0.2, 0.26, 12, 0.29), 0xa07c48, x, 0.13, z); part(P, new THREE.SphereGeometry(0.27, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2), fill, x, 0.22, z); },
   heap(P, x, z, c = EARTH) { part(P, new THREE.ConeGeometry(0.7, 0.5, 9), c, x, 0.24, z, 0, x); },
@@ -98,7 +105,8 @@ const S = {
 // the name read word by word: the first line that fits.  [pattern, the shape, how far apart several stand (m)]
 const RULES = [
   [/(^|_)(spot|look_point|lake_clear|path_fork|clue_marker|chakravyuha|well_silted|barley_fields)|group_(market|pandavas)|^(girls|pilgrim|gossip|escort|naga_family|listeners|suta_wounded|torch_bearers|carter_bound)/, null],
-  [/dice/, 'board'], [/harness_marker/, 'marker', 2.2], [/rope_barrier/, 'post', 1.5], [/cobra/, 'rope'], [/horse_dead/, 'horseBody'], [/drum/, 'basket', 0.8], [/plough/, 'small'],
+  [/dice/, 'board'], [/harness_marker/, 'marker', 2.2], [/rope_barrier/, 'post', 1.5], [/cobra/, 'rope'], [/horse_dead/, 'horseBody'], [/drum/, 'basket', 0.8], [/plough_gold/, 'ploughGold'], [/plough/, 'plough', 1.6],
+  [/gold_jar/, 'goldJar', 0.5], [/umbrella/, 'umbrella', 2.2], [/brazier/, 'brazier', 1.5], [/cloth_bundle/, 'tied', 0.6], [/(^|_)hut(_|$)/, 'hut', 5],
   [/bed_of_arrows/, 'arrowBed'], [/bier|litter/, 'bier'], [/body|dead_covered|fallen_towns|wounded/, 'body', 2.4],
   [/spare_wheel|wheel_spare|chariot_wheel|_wheel_off|wheel_gold|wheel_sunk/, 'wheel', 0.9], [/broken_chariot|harness/, 'planks', 5],
   [/camp_?fire|fire_front|forest_fire|oath_fire|tent_fire|beacon/, 'fire', 3], [/altar/, 'altar'], [/lamp_post/, 'lampPost', 4], [/torch/, 'torch', 1.6], [/lamp|fire_pot/, 'lamp', 0.6],

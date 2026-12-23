@@ -5795,6 +5795,188 @@
   "kind": "field",
   "chapters": [9, 9],
   "note": "Side work at the rajasuya: where the common people bring their gifts, on the dry ground before the moat crossing (loc_rajasuya_gate stands in the Yamuna on the big land). [DESIGN]"
+ },
+ {
+  "id": "loc_reed_hut_back",
+  "name": {
+   "en": "The hut itself",
+   "hi": "झोंपड़ी"
+  },
+  "at": {
+   "settlement": "kshetra_grama"
+  },
+  "offset_m": [-896, -161],
+  "kind": "house",
+  "chapters": [17, 18],
+  "note": "Scenery of the side mission, a few steps from its people. [DESIGN]"
+ },
+ {
+  "id": "loc_mothers_basket",
+  "name": {
+   "en": "Where the mother keeps her pots",
+   "hi": "माँ के बर्तनों की जगह"
+  },
+  "at": {
+   "settlement": "kshetra_grama"
+  },
+  "offset_m": [-1097, -3],
+  "kind": "field",
+  "chapters": [17, 18],
+  "note": "Scenery of the side mission, a few steps from its people. [DESIGN]"
+ },
+ {
+  "id": "loc_drill_tents",
+  "name": {
+   "en": "Tents of the levy",
+   "hi": "भर्ती सैनिकों के तंबू"
+  },
+  "at": {
+   "settlement": "upaplavya"
+  },
+  "offset_m": [-38, -352],
+  "kind": "camp",
+  "chapters": [13, 13],
+  "note": "Scenery of the side mission, a few steps from its people. [DESIGN]"
+ },
+ {
+  "id": "loc_drill_weapons",
+  "name": {
+   "en": "Weapon stacks of the drill ground",
+   "hi": "अभ्यास-भूमि के शस्त्र"
+  },
+  "at": {
+   "settlement": "upaplavya"
+  },
+  "offset_m": [-52, -333],
+  "kind": "field",
+  "chapters": [13, 13],
+  "note": "Scenery of the side mission, a few steps from its people. [DESIGN]"
+ },
+ {
+  "id": "loc_dvaita_huts",
+  "name": {
+   "en": "Leaf huts of Dvaita",
+   "hi": "द्वैत वन की पर्णकुटियाँ"
+  },
+  "at": {
+   "poi": "dvaita_lake"
+  },
+  "offset_m": [-309, -258],
+  "kind": "temple_grove",
+  "chapters": [11, 12],
+  "note": "Scenery of the side mission, a few steps from its people. [DESIGN]"
+ },
+ {
+  "id": "loc_beaters_tent",
+  "name": {
+   "en": "Tent of the hired hunters",
+   "hi": "भाड़े के शिकारियों का तंबू"
+  },
+  "at": {
+   "poi": "dvaita_lake"
+  },
+  "offset_m": [-104, -157],
+  "kind": "camp",
+  "chapters": [11, 12],
+  "note": "Scenery of the side mission, a few steps from its people. [DESIGN]"
+ },
+ {
+  "id": "loc_virata_kitchen_store",
+  "name": {
+   "en": "Store of the palace kitchen",
+   "hi": "राजभवन की रसोई का भंडार"
+  },
+  "at": {
+   "settlement": "viratanagara"
+  },
+  "offset_m": [80, 155],
+  "kind": "palace",
+  "chapters": [12, 12],
+  "note": "Scenery of the side mission, a few steps from its people. [DESIGN]"
+ },
+ {
+  "id": "loc_virata_kitchen_wood",
+  "name": {
+   "en": "Wood pile of the palace kitchen",
+   "hi": "राजभवन की रसोई की लकड़ी"
+  },
+  "at": {
+   "settlement": "viratanagara"
+  },
+  "offset_m": [90, 156],
+  "kind": "palace",
+  "chapters": [12, 12],
+  "note": "Scenery of the side mission, a few steps from its people. [DESIGN]"
+ },
+ {
+  "id": "loc_virata_stable_hay",
+  "name": {
+   "en": "Hay of the palace stable",
+   "hi": "राजभवन की अश्वशाला की घास"
+  },
+  "at": {
+   "settlement": "viratanagara"
+  },
+  "offset_m": [127, 64],
+  "kind": "stable",
+  "chapters": [12, 12],
+  "note": "Scenery of the side mission, a few steps from its people. [DESIGN]"
+ },
+ {
+  "id": "loc_gift_tents",
+  "name": {
+   "en": "Tents of the guests",
+   "hi": "अतिथियों के तंबू"
+  },
+  "at": {
+   "poi": "rajasuya_ground"
+  },
+  "offset_m": [-162, 68],
+  "kind": "camp",
+  "chapters": [9, 9],
+  "note": "Scenery of the side mission, a few steps from its people. [DESIGN]"
+ },
+ {
+  "id": "loc_gift_heap",
+  "name": {
+   "en": "Heap of the gifts",
+   "hi": "भेंट का ढेर"
+  },
+  "at": {
+   "poi": "rajasuya_ground"
+  },
+  "offset_m": [-143, 50],
+  "kind": "field",
+  "chapters": [9, 9],
+  "note": "Scenery of the side mission, a few steps from its people. [DESIGN]"
+ },
+ {
+  "id": "loc_gift_line",
+  "name": {
+   "en": "Line of the guests",
+   "hi": "अतिथियों की कतार"
+  },
+  "at": {
+   "poi": "rajasuya_ground"
+  },
+  "offset_m": [-158, 38],
+  "kind": "field",
+  "chapters": [9, 9],
+  "note": "Scenery of the side mission, a few steps from its people. [DESIGN]"
+ },
+ {
+  "id": "loc_race_road_crowd",
+  "name": {
+   "en": "Crowd at the road race",
+   "hi": "दौड़ के दर्शक"
+  },
+  "at": {
+   "poi": "sea_gate"
+  },
+  "offset_m": [72, 238],
+  "kind": "road",
+  "chapters": [7, 9],
+  "note": "Scenery of the side mission, a few steps from its people. [DESIGN]"
  }
 ]
 }

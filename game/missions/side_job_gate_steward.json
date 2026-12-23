@@ -96,8 +96,40 @@
         },
         {
           "do": "spawn_prop",
+          "id": "tents",
+          "model": "guest_tents_x4",
+          "location": "loc_gift_tents"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "banners",
+          "model": "royal_banner_x4",
+          "location": "loc_gift_line"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "gifts",
+          "model": "gift_carpet_x3",
+          "location": "loc_gift_heap"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "guest_a",
+          "npc": "npc_a_townsman",
+          "model": "townsman_bearer",
+          "location": "loc_gift_line"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "guest_b",
+          "npc": "npc_a_townswoman",
+          "model": "townswoman",
+          "location": "loc_gift_line"
+        },
+        {
+          "do": "spawn_prop",
           "id": "cookfire",
-          "model": "camp_fire",
+          "model": "camp_fire_x3",
           "location": "loc_gift_cook_fires"
         },
         {
@@ -182,8 +214,12 @@
         {
           "do": "spawn_prop",
           "id": "gold",
-          "model": "gold_jars_x2",
-          "location": "loc_gift_table"
+          "model": "gold_jars_x9",
+          "location": "loc_gift_heap"
+        },
+        {
+          "do": "despawn",
+          "id": "gifts"
         }
       ],
       "objectives": [
