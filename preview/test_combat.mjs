@@ -86,7 +86,7 @@ async function balance(R, check) {
           if (!h.melee.attack && h.melee.canAct()) { h.melee.lock = h.actorFor('mission', tgt); h.melee.light(); }
         };
       }, [mid, stage, place, dset]);
-      const end = Date.now() + 900000;
+      const end = Date.now() + 1500000;          // (the whole battle of ch12 takes over 200 s of the game's time)
       let b; for (;;) { await sleep(2000); b = await E(() => { const B = window.__bot; return { end: B.end, low: Math.round(Math.min(100, ...B.hp)), t: Math.round(B.t) }; }); if (b.end || Date.now() > end) break; }
       rows.push({ win: !!(b.end && b.end.win), low: b.low, t: b.end ? b.end.t : b.t, why: b.end && b.end.why });
       console.log(`  balance ch${ch} ${diff} try ${k + 1}: ${JSON.stringify(rows[rows.length - 1])}`);
