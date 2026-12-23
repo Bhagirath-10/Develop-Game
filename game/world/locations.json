@@ -318,6 +318,7 @@
    "at": {
     "poi": "arena_road"
    },
+   "set": "road_start",
    "offset_m": [0, 260],
    "clear_radius_m": 30,
    "kind": "road",
@@ -1792,6 +1793,8 @@
    "at": {
     "poi": "great_banyan_kuru"
    },
+   "set": "great_banyan",
+   "clear_radius_m": 15,
    "offset_m": [0, 0],
    "kind": "temple_grove",
    "chapters": [3, 10]
@@ -2191,6 +2194,8 @@
    "at": {
     "poi": "ip_moat"
    },
+   "set": "race_line",
+   "clear_radius_m": 18,
    "offset_m": [-60, -110],
    "kind": "road",
    "chapters": [6, 6],
@@ -2617,6 +2622,8 @@
    "at": {
     "poi": "fire_start"
    },
+   "set": "old_grave",
+   "clear_radius_m": 14,
    "offset_m": [300, -560],
    "kind": "forest",
    "chapters": [6, 9],
@@ -3440,6 +3447,8 @@
    "at": {
     "settlement": "naga_village"
    },
+   "set": "naga_hamlet",
+   "clear_radius_m": 14,
    "offset_m": [0, 0],
    "kind": "other",
    "chapters": [6, 6],
