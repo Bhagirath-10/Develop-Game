@@ -529,7 +529,7 @@ async function partMissions() {
     try {
       await E(() => { const P = window.__preview; P.game.autopilot({ simPerFrame: 1.0, pictures: false }); const pr = P.solidProbe(); pr.reset(); pr.start(); });
       const end = Date.now() + LIMIT * 1000; let st;
-      for (;;) { await sleep(1500); st = await E(() => { const s = window.__preview.game.autopilot().status(); return { status: s.status, stage: s.stage, sim: s.simSeconds }; }); // (SOLID_DEBUG=<stage>: once in that stage, where the mission's carts and the hero's own chariot stand)
+      for (;;) { await sleep(1500); st = await E(() => { const s = window.__preview.game.autopilot().status(); return { status: s.status, stage: s.stage, sim: s.simSeconds, why: s.why, done: s.done, act: s.objectives.map((o) => o.id + ':' + o.state).join(' ') }; }); // (SOLID_DEBUG=<stage>: once in that stage, where the mission's carts and the hero's own chariot stand)
         if (process.env.SOLID_DEBUG === st.stage && !out._dbg) { out._dbg = 1; console.log('  debug', JSON.stringify(await E(() => { const P = window.__preview, g = P.game._game, h = P.hero._h, m = h && h.mount; const r = (v) => v && [Math.round(v.x * 10) / 10, Math.round(v.z * 10) / 10];
           return { vehicle: g.sys.vehicle, hero: r(g.heroF0()), props: [...g.props.values()].filter((p) => p.look).map((p) => ({ model: p.model, localId: p.localId, vis: p.obj.visible, driven: !!p.driven, pos: r(p.pos), look: r(p.look.position), escort: p.escort || null })),
             chariot: m && m.chariot ? { pos: r(g.toF0 ? g.toF0(m.chariot.pos) : m.chariot.pos), scene: r(m.chariot.pos), root: r(g.root.position), driving: m.driving, vehicleId: m.chariot.vehicleId || null, vis: m.chariot.C && m.chariot.C.g.visible } : null }; }))); }
@@ -537,6 +537,7 @@ async function partMissions() {
       const r = await E(() => window.__preview.solidProbe().stop().report(5));
       out[id] = { status: st.status, stage: st.stage, sim_s: st.sim, total: r.total, bodies: bodyFaults(r), by: Object.fromEntries(Object.entries(r.by).map(([k, v]) => [k, { count: v.count, seconds: v.seconds, worstCm: v.worstCm, worst: v.worst }])), exempt: r.exempt };
       console.log(`  ${id}: ${st.status} at ${st.stage}, ${st.sim} game s: ${JSON.stringify(brief(r).by)}`);
+      if (st.status !== 'passed') console.log('    stopped:', st.why, '| active', st.act, '|', JSON.stringify(await E(() => { const g = window.__preview.game._game; const r = (v) => v && [Math.round(v.x * 10) / 10, Math.round(v.y * 10) / 10, Math.round(v.z * 10) / 10]; return { hero: r(g.heroF0()), people: [...g.npcs.values()].filter((n) => n.escort || n.lead || n.task === 'follow_player').map((n) => ({ id: n.localId, pos: r(n.pos), escort: n.escort || null, task: n.task || null, stuck: n._stuckT || 0 })) }; })));
       if (bodyFaults(r) && process.env.SOLID_SHOTS) { await E(() => { const a = window.__preview.game.autopilot(); a.pause(true); a.render(3); }); await shot('m_' + id, 'the end of the run'); }
     } catch (e) { out[id] = { error: String(e).slice(0, 200) }; report.errors.push(`${id}: ${String(e).slice(0, 200)}`); }
     await P.ctx.close();
