@@ -123,7 +123,14 @@ export class Melee {
     h.moves.dash(this.dodge.dir, DODGE.dist, DODGE.dur); h.counts.dodge++;
     h.sound('dodge');
   }
-  lunge(m) { const h = this.h; const dir = this.lock ? flat(this.lock.pos(_a)).sub(flat(h.state.pos)) : V(Math.sin(h.state.yaw), 0, Math.cos(h.state.yaw)); if (dir.length() > 0.9 + m) h.moves.dash(dir.normalize(), m, 0.18); }
+  // the half step into the blow: at the locked foe, else at the nearest one before him.  (Without a lock, mouse and keys, there
+  // was none: a foe who circles at 1.8 m stood a hand's breadth out of the sword's reach, nine blows of ten cut the air)
+  lunge(m) { const a = this.lock || this.ahead(3); if (!a) return; const dir = flat(a.pos(_a)).sub(flat(this.h.state.pos)); if (dir.length() > 0.9 + m) this.h.moves.dash(dir.normalize(), m, 0.18); }
+  ahead(max) {
+    const s = this.h.state, fx = Math.sin(s.yaw), fz = Math.cos(s.yaw); let best = null, bd = max;
+    for (const a of this.foes()) { if (a.down) continue; a.pos(_b); const x = _b.x - s.pos.x, z = _b.z - s.pos.z, d = Math.hypot(x, z); if (d < bd && x * fx + z * fz > 0.5 * d) { bd = d; best = a; } }
+    return best;
+  }
   setBlock(on) {
     if (on && !this.blocking) this.blockT0 = this.now();
     this.blocking = on && !this.dodge;

@@ -195,6 +195,12 @@ try {
   const gone = await E(() => { const h = window.__preview.hero._h; return { horse: +h.mount.horse.pos.distanceTo(h.state.pos).toFixed(1), up: +h.hero.rig.root.rotation.x.toFixed(2) }; });
   check('beaten to 0 in the saddle: he falls off and lies on the ground, the horse steps away, he gets up', off && low < -1.2 && gone.horse > 2.5 && Math.abs(gone.up) < 0.1, { off, lying: +low.toFixed(2), ...gone });
 
+  // the ground of a place comes after the horse (a slow phone): the waiting horse is put on it, and he can mount
+  step('the ground comes later');
+  await place(); for (const d of [-3, 3]) { await E((v) => { const h = window.__preview.hero._h, x = h.mount.horse; x.state = 'waiting'; x.shy = null; x.pos.y = h.state.pos.y + v; }, d);
+    await page.waitForFunction(() => { const h = window.__preview.hero._h; return Math.abs(h.mount.horse.pos.y - h.state.pos.y) < 1; }, null, { timeout: 30000, polling: 200 }).catch(() => {});
+    const q = await E(() => { const h = window.__preview.hero._h; return { off: +(h.mount.horse.pos.y - h.state.pos.y).toFixed(2), act: h.contextAction() }; }); check(`his horse ${d} m off the ground is put on it`, Math.abs(q.off) < 1 && q.act === 'mount', q); }
+
   // a mission puts him on a chariot that stands far off: it is brought to him, he does not jump through the world
   step('a chariot parked far off');
   await place();

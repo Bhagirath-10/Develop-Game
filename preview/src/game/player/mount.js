@@ -357,13 +357,19 @@ export class Mount {
     });
     if (!T) return; x.pos.addScaledVector(V(T[1], 0, T[2]), T[0]); const y = h.floorAt(x.pos, x.pos.y + 0.8); if (y !== null) x.pos.y = y; h.state.pos.copy(x.pos); this.log.push('off from the talk ' + T[0]);
   }
+  // what waits stands on the ground, asked twice a second: set down before the place had come to a slow phone, it stood 3 m
+  // under the real ground (or over it) for good, and the button never said Mount
+  footing(x, dt) {
+    if ((x.footT = (x.footT || 0) - dt) > 0 || (this.h.game && this.h.game.cine)) return; x.footT = 0.5;
+    const y = this.h.floorAt(x.pos, x.pos.y + 0.6); if (y !== null && Math.abs(y - x.pos.y) > 0.6) x.pos.y = y;
+  }
   update(dt) {
     const h = this.h, s = h.state;
     const cine = !!(h.game && h.game.cine); if (cine !== !!this.cineWas) { this.cineWas = cine; this.sceneStops(cine); }
     const x = this.horse;
     if (x) {
       if (x.state === 'coming') this.come(x, dt);
-      else if (x.state === 'waiting') { x.speed = 0; if (x.shy) this.shyStep(x, dt); else x.grazeT += dt; }
+      else if (x.state === 'waiting') { x.speed = 0; this.footing(x, dt); if (x.shy) this.shyStep(x, dt); else x.grazeT += dt; }
       x.H.o.position.copy(x.pos); x.H.o.rotation.y = x.yaw;
       // a gallop: the trot faster, the body pitching
       x.H.o.rotation.x = this.riding && this.gait === 4 ? Math.sin(performance.now() / 95) * 0.035 : 0;
@@ -393,7 +399,7 @@ export class Mount {
           } else c.pos.addScaledVector(way, go);
           const gy = h.world.heightAt(c.pos, false); if (gy !== null) c.pos.y = gy;
         }
-      } else if (c.state === 'waiting') c.speed = 0;
+      } else if (c.state === 'waiting') { c.speed = 0; this.footing(c, dt); }
       c.C.g.position.copy(c.pos); c.C.g.rotation.y = c.yaw;
       const roll = this.driving && c.backV ? -c.backV : c.speed; c.wheelA += (roll * dt) / CHARIOT.wheelR; c.C.wheels.rotation.x = c.wheelA;
       for (const hz of c.horses) animateHorse(hz, roll, dt);

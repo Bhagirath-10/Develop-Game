@@ -367,6 +367,11 @@ async function run(name, opts) {
           if (wd === null) continue;
           const stand = from.clone().addScaledVector(dir, wd - 0.5); const gy = h.world.heightAt(stand, false); if (gy === null) continue; stand.y = gy;
           if (!h.wallAhead(stand, dir, 0.4) || h.wallAhead(stand, dir.clone().negate(), 4.5)) continue;      // (open behind him: the bystander check backs off 4 m)
+          // (under the open sky, he and the 8 m behind him: a stand inside a house shows its walls from one side only; the open foe
+          // was behind a wall whichever way, and a rider outside never saw the hero)
+          const back = stand.clone().addScaledVector(dir, -4.5); let roof = h.wallAhead(back, dir, 4.2);
+          for (let m = 0; m <= 8 && !roof; m += 1) { const q = stand.clone().addScaledVector(dir, -m), lo = h.world.heightAt(q, false), hi = h.world.heightAt(q, true); roof = lo === null || (hi !== null && hi - lo > 1); }
+          if (roof) continue;
           h.state.pos.copy(stand); h.state.yaw = h.state.camYaw = a; window.__wallStand = { pos: stand.clone(), yaw: a };
           return { a, wd, r0, ok: true };
         }

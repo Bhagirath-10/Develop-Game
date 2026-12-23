@@ -66,7 +66,7 @@ async function open(query = '', W = 800) {
     // the hero stands still between the steps of ride(): the page draws, but his time does not run (window.go: it runs)
     for (const k of ['move', 'update']) { const f = h[k].bind(h); h[k] = (dt, r) => f(window.go || window.step ? dt : 0, r); } }); console.log(`  open in ${Date.now() - t0} ms`); return P;
 }
-const field = async (P, deg = 0) => { await P.go(...FIELD, deg); await P.frames(3); const ok = await P.E(() => window.__preview.hero.elephant.put()); if (!ok) check('the elephant is there', false, await P.S()); return ok; };
+const field = async (P, deg = 0) => { await P.go(...FIELD, deg); await P.E(([a, b]) => { const l = window.__preview.land; return l && l.ready ? l.ready(a, b).then(() => 1) : 0; }, FIELD); await P.go(...FIELD, deg); await P.frames(3); const ok = await P.E(() => window.__preview.hero.elephant.put()); if (!ok) check('the elephant is there', false, await P.S()); return ok; };
 const buttons = () => [...document.querySelectorAll('.hc-touch button, .hc-touch .hc-b, .hc-touch [data-hc]')].filter((b) => { const s = getComputedStyle(b), r = b.getBoundingClientRect(); return s.display !== 'none' && s.visibility !== 'hidden' && Number(s.opacity) > 0.05 && r.width > 8; }).map((b) => { const r = b.getBoundingClientRect(); return { t: (b.textContent || b.getAttribute('aria-label') || '').trim(), x: r.left, y: r.top, w: r.width, h: r.height, wide: b.scrollWidth - b.clientWidth }; });
 
 const RUN = {
@@ -123,6 +123,8 @@ const RUN = {
   async mount() {
     const P = await open(); await field(P); await P.E(() => window.__preview.hero.elephant.beside(1)); await P.frames(12);
     let s = await P.S(); check('he stands there with his keeper', s.there && s.keeper && s.keeper.loaded && s.near, s); await P.look(-2.3); await P.shot('stand');
+    // the ground of the place comes after him (a slow phone): he is put on it
+    for (const d of [-3, 3]) { await P.E((v) => { const h = window.__preview.hero._h, x = h.elephants.E.x; x.pos.y = h.world.heightAt(x.pos, false) + v; }, d); await P.ride(1); s = await P.S(); check(`${d} m off the ground, he is put on it, and he can climb on`, s.near && await P.E(() => { const h = window.__preview.hero._h, x = h.elephants.E.x; return Math.abs(x.pos.y - h.world.heightAt(x.pos, false)) < 0.1; }), s); }
     const pr = await P.E(() => { const h = window.__preview.hero._h; return { act: h.contextAction(), L: buttonsOf(h) }; function buttonsOf(x) { return x.ui.meaning; } }); check('the button says so', pr.act === 'ride_elephant', pr);
     await P.ride(0.05, { press: ['KeyF'] }); s = await P.S(); check('F: he begins to climb', s.on && s.climb !== null, s);
     for (const [t, n] of [[0.85, 'climb1'], [0.55, 'climb2'], [0.6, 'climb3']]) { await P.ride(t); await P.look(-2.0, -0.05); await P.shot(n); }

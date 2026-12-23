@@ -415,6 +415,9 @@ export class Elephants {
       const x = E.x;
       if (!this.on || !this.driven) {
         // left to himself (or the test's autopilot moves the hero): he stands, eats, or walks home with his keeper
+        // (on the ground, asked twice a second: he was set down before the place had come to a slow phone, and stood 3 m under
+        // the real ground for good: nothing to see, and no Climb beside him)
+        if (!this.on && (E.groundT = (E.groundT || 0) - dt) <= 0) { E.groundT = 0.5; const gy = h.floorAt(x.pos, x.pos.y + 0.6); if (gy !== null && Math.abs(gy - x.pos.y) > 0.6) { x.pos.y = gy; E.y = undefined; } }
         if (!this.on) { E.R.rest(dt); x.v = 0; this.walkHome(E, dt); E.grazeT = (E.grazeT ?? 4) - dt; if (E.grazeT < -9) E.grazeT = 14; this.pushPeople(dt); this.keepHeroOut(); } else x.v = x.speed || 0;
         const seen = inPicture(h.camera, x.pos, 4, 200); E.skip = (E.skip || 0) + dt; if (this.on || seen || E.skip > 0.5) { this.show(Math.min(E.skip, 0.2)); E.skip = 0; } E.B.o.visible = true;
       } else if (this.R.mode === 'charge' || this.R.mode === 'bolt') { this.noiseT = (this.noiseT || 0) - dt; if (this.noiseT <= 0) { this.noiseT = 1.4; this.noise(13, 'coming'); this.scareBeasts(13); } }
