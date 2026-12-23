@@ -1602,7 +1602,7 @@
     "poi": "raja_nivesana"
    },
    "set": "queens_room",
-   "offset_m": [-50, 40],
+   "offset_m": [-50, 17],
    "kind": "palace",
    "chapters": [10, 17],
    "note": "Women's wing of the palace. [DESIGN]"
@@ -1897,7 +1897,7 @@
     "poi": "raja_nivesana"
    },
    "set": "queens_room",
-   "offset_m": [-75, 28],
+   "offset_m": [-85, 18],
    "kind": "palace",
    "chapters": [10, 10],
    "note": "[DESIGN]"
@@ -2544,7 +2544,8 @@
     "settlement": "hastinapura"
    },
    "set": "house_karna",
-   "offset_m": [285, -270],
+   "offset_m": [262, -278],
+   "clear_radius_m": 8,
    "kind": "house",
    "chapters": [7, 11],
    "note": "In the suta quarter, near the royal stables. [DESIGN]"
@@ -2901,7 +2902,7 @@
     "poi": "raja_nivesana"
    },
    "set": "kings_room",
-   "offset_m": [12, 20],
+   "offset_m": [24, 16],
    "kind": "palace",
    "chapters": [11, 17],
    "note": "Dhritarashtra's night chamber. [DESIGN]"
@@ -3085,7 +3086,7 @@
     "poi": "raja_nivesana"
    },
    "set": "levy_hall",
-   "offset_m": [130, -40],
+   "offset_m": [88, 5],
    "kind": "hall",
    "chapters": [10, 18],
    "note": "Beside the palace; muster of the levy. [DESIGN]"
@@ -3299,7 +3300,7 @@
     "poi": "raja_nivesana"
    },
    "set": "women_hall",
-   "offset_m": [-40, 58],
+   "offset_m": [-67, 18],
    "kind": "palace",
    "chapters": [10, 17],
    "note": "Attendants' hall in the women's wing. [DESIGN]"
@@ -3970,6 +3971,7 @@
     "poi": "raja_nivesana"
    },
    "set": "kings_house",
+   "set_turn": 180,
    "offset_m": [0, 0],
    "kind": "palace",
    "chapters": [6, 18],
@@ -4453,7 +4455,9 @@
     "poi": "raja_nivesana"
    },
    "set": "house_shakuni",
-   "offset_m": [-230, 0],
+   "set_turn": 90,
+   "offset_m": [-234, 0],
+   "clear_radius_m": 8,
    "kind": "house",
    "chapters": [4, 18],
    "note": "Gandhara lane west of the palace. [DESIGN]"
@@ -4855,7 +4859,8 @@
     "settlement": "hastinapura"
    },
    "set": "house_vidura",
-   "offset_m": [-150, 160],
+   "set_turn": 90,
+   "offset_m": [-89, 156],
    "kind": "house",
    "chapters": [4, 18],
    "note": "West of the palace, on a quiet lane. [DESIGN]"
