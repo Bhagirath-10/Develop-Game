@@ -48,7 +48,7 @@ export class Rings {
       if (r.in >= (spark ? 0.8 : 1)) { O.list.splice(O.list.indexOf(r), 1); this.free(r); audio.ui('pickup'); if (!spark && O.n % 2) this.say('calm', 1.2); continue; }
       if (r.left <= 0) {
         O.list.splice(O.list.indexOf(r), 1); this.free(r); O.bad++; this.say(spark ? 'burnt' : 'loose', 1.6); audio.ui('back'); const C = this.sys.ctx; if (!C) return;
-        const f = spark ? (O.bad >= (O.c.limit || 5) ? O.c.lost_flag : null) : O.bad >= 3 ? P(O.d, 'bolt_flag') : P(O.d, 'spook_flag'); if (f) C.setFlag(f, true);
+        const f = spark ? (O.bad >= (O.c.limit || 5) ? O.c.lost_flag : null) : O.bad >= 3 ? P(O.d, 'bolt_flag') : P(O.d, 'spook_flag'); if (f) C.setFlag(f, true); if (this.on !== O) return;          // (the flag ended the work: its rings are put away already)
       }
     }
   }
