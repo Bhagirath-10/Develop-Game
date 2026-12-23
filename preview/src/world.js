@@ -374,6 +374,7 @@ export async function loadTile(tile, base, opts) {
   return finishTile(group, ground, st, place, opts, bvh);
 }
 
+const FLAT_GROUND = /^(road|street|river|water|moat|yard|crop|sand)/;
 const FLAT_PBR = new Set(['road', 'yard', 'crop', 'street', 'sand']);
 const WATERS = new Set(['river', 'water', 'moat']);
 async function finishTile(group, ground, st, place, opts, groundBvh) {
@@ -419,6 +420,8 @@ async function finishTile(group, ground, st, place, opts, groundBvh) {
     colliderBvh = buildBvh(cg);
     collider = new THREE.Mesh(cg, new THREE.MeshBasicMaterial({ visible: false }));
     collider.name = 'collider'; collider.visible = false;
+    // (whose corners these are: the drawn meshes', in their order; land/open_ground.js takes a house off both by them)
+    let at = 0; collider.userData.meshes = solids.map((o) => { const a = o.geometry.attributes.position, m = { at, of: a, flat: FLAT_GROUND.test(o.material.name) }; at += a.count; return m; });
     group.add(collider);
   }
 

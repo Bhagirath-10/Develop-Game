@@ -108,6 +108,8 @@ this.draw = new CityDraw(this); this.folk = new Market(this); this.lands = []; t
       // (the ground under him has come in after him: the town is new to the eye, so are its people)
       if (!t && d === 0) this.fill('tile');
       // (new, or its placements were changed: a dressed place put in later)
+      // (who sits on a cot that has gone with its house gets up: land/open_ground.js)
+      if (t && t.posts) for (const n of this.live) { const p = n.tl.post; if (p && p.seat && t.posts.includes(p) && !(pl.life || []).some((l) => l.id === p.id && R.hyp(l.pos[0] + x0 - p.ex, l.pos[1] + y0 - p.ey) < 0.1)) this.resume(n); }
       t = { e, sum, done: false, S: new R.Solids(), x0, y0, posts: null }; t.gen = R.fillSolids(t.S, pl, x0, y0); this.tiles.set(k, t);
       this.net.cells.clear(); if (!work) work = t;
     }

@@ -130,8 +130,8 @@ export class NearAnimals {
   take(id) {
     const pool = this.free.get(id); if (pool && pool.length) return pool.pop();
     const s = this.src.get(id); const o = cloneSkinned(s.g.scene);
-    const full = [], simple = [];
-    o.traverse((c) => { if (c.isMesh) { c.castShadow = this.shadows; c.receiveShadow = true; c.frustumCulled = false; (/_LOD1(_\d+)?$/.test(c.name) ? simple : full).push(c); } });
+    const full = [], simple = [];                                  // (the tufts of mane and tail lie on the body's own shadow: a draw each for nothing)
+    o.traverse((c) => { if (c.isMesh) { c.userData.casts = this.shadows && !/hair/i.test((c.material && c.material.name) || ''); c.castShadow = c.userData.casts; c.receiveShadow = true; c.frustumCulled = false; (/_LOD1(_\d+)?$/.test(c.name) ? simple : full).push(c); } });
     return { o, mixer: new THREE.AnimationMixer(o), id, full, simple, far: false };
   }
 
@@ -141,11 +141,11 @@ export class NearAnimals {
     for (const e of world.tiles.values()) {
       const life = e.place.life || []; const ox = e.group.position.x, oz = e.group.position.z;
       for (let i = 0; i < life.length; i++) {
-        const t = life[i]; if (t.type !== 'animal') continue;
+        const t = life[i]; if (t.type !== 'animal') continue;          // (known by its entry, not its number: the list gets shorter when houses give way, land/open_ground.js yardsLeft)
         const x = ox + t.pos[0], z = oz - t.pos[1], d2 = (x - centre.x) ** 2 + (z - centre.z) ** 2;
         if (this.keepOut && this.keepOut(x, z)) continue;            // (no cattle on the sand of the arena or in a stall: scene_places.js)
         if (!this.src.has(t.id)) { if (d2 < this.far * this.far) this.need(t.id); continue; }
-        if (d2 < this.far * this.far) near.push({ key: e.tile.id + ':' + i, t, x, z, y: (t.z ?? 0) + e.group.position.y, d2 });
+        if (d2 < this.far * this.far) near.push({ key: t, t, x, z, y: (t.z ?? 0) + e.group.position.y, d2 });
       }
     }
     near.sort((a, b) => a.d2 - b.d2); const keep = new Map(near.slice(0, this.max).map((n) => [n.key, n]));
@@ -183,7 +183,7 @@ export class NearAnimals {
         if (far !== a.far) { a.far = far; for (const c of a.full) c.visible = !far; for (const c of a.simple) c.visible = far; }
       }
       // the phone's sun shadow reaches 26 m each way from the hero (quality.js sunShadow.box): an animal farther off was drawn into it for nothing
-      if (crowd.on && this.shadows) { const cast = a.o.position.distanceTo(crowd.cam) < 33; if (cast !== a.cast) { a.cast = cast; for (const c of a.full) c.castShadow = cast; for (const c of a.simple) c.castShadow = cast; } }
+      if (crowd.on && this.shadows) { const cast = a.o.position.distanceTo(crowd.cam) < 33; if (cast !== a.cast) { a.cast = cast; for (const c of a.full) c.castShadow = cast && c.userData.casts; for (const c of a.simple) c.castShadow = cast && c.userData.casts; } }
       const step = Math.min(a.acc, 0.3); a.acc = 0;
       a.mixer.update(step);
       const p = a.pace; if (!p) continue;
