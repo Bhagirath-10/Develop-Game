@@ -19,6 +19,21 @@ export const into = (r, [x, y, rad]) => { const dx = x - r.x, dy = y - r.y, u = 
 // a point's distance from a turned rectangle (0 inside)
 const away = (r, x, y) => { const dx = x - r.x, dy = y - r.y; return Math.hypot(Math.max(0, Math.abs(dx * r.c + dy * r.s) - r.w / 2), Math.max(0, Math.abs(dy * r.c - dx * r.s) - r.d / 2)); };
 
+// Lying ground (a yard: one square of 55 m, the floor of a whole block; a field): its triangles joined at their corners; a
+// piece with more than half of it in the circles goes whole, any other stays whole.  xy: its corners, east and north
+//   -> 1 for each triangle that goes
+export function floorsOut(xy, ia, n, circles) {
+  const T = n / 3, f = Int32Array.from({ length: T }, (_, t) => t), at = new Map(), find = (a) => { while (f[a] !== a) a = f[a] = f[f[a]]; return a; }, v = (k) => (ia ? ia[k] : k) * 2, all = new Float64Array(T), inn = new Float64Array(T), out = new Uint8Array(T);
+  for (let k = 0; k < n; k++) { const i = v(k), key = Math.round(xy[i] * 20) * 1e6 + Math.round(xy[i + 1] * 20), t = Math.floor(k / 3), q = at.get(key); if (q === undefined) at.set(key, t); else f[find(t)] = find(q); }
+  for (let t = 0; t < T; t++) {
+    const a = v(t * 3), b = v(t * 3 + 1), c = v(t * 3 + 2), ax = xy[a], ay = xy[a + 1], ux = xy[b] - ax, uy = xy[b + 1] - ay, wx = xy[c] - ax, wy = xy[c + 1] - ay, big = Math.abs(ux * wy - uy * wx) / 2, r = find(t); all[r] += big; let k = 0;
+    if (circles.some(([x, y, q]) => x + q > Math.min(ax, ax + ux, ax + wx) && x - q < Math.max(ax, ax + ux, ax + wx) && y + q > Math.min(ay, ay + uy, ay + wy) && y - q < Math.max(ay, ay + uy, ay + wy))) for (let i = 0; i < 12; i++) for (let j = 0; j < 12 - i; j++) { const p = (i + 1 / 3) / 12, s = (j + 1 / 3) / 12, x = ax + ux * p + wx * s, y = ay + uy * p + wy * s; if (circles.some(([cx, cy, q]) => (x - cx) ** 2 + (y - cy) ** 2 < q * q)) k++; }
+    inn[r] += big * k / 78;
+  }
+  for (let t = 0; t < T; t++) { const r = find(t); if (inn[r] > all[r] / 2) out[t] = 1; }
+  return out;
+}
+
 function* parts(P, I, meshes, flat, circles) {
   // (a map of the tile and 100 m round it in cells of 4 m: near a circle or not)
   const N = 300, map = new Uint8Array(N * N); for (const [cx, cy, r] of circles) {

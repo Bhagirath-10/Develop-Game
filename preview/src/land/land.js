@@ -18,7 +18,7 @@ import { LandExplore } from './explore.js';
 import { LandCover } from './cover.js';
 import { setMapLand, mapLand } from '../ui/mapland.js';
 import { buildBvh, positions } from '../render/bvh.js';
-import { nearPart, yardsNear, yardsLeft } from './open_ground.js';
+import { floorsOut, nearPart, yardsNear, yardsLeft } from './open_ground.js';
 import { nextFrame, span } from '../render/perf.js';
 
 const CSS = `
@@ -197,7 +197,7 @@ export class Land {
     for (const o of walls.concat(list.filter((o) => !wall(o)).sort((a, b) => (a.geometry.attributes.position === b.geometry.attributes.position ? 0 : a.geometry.attributes.position.count - b.geometry.attributes.position.count)))) {
       if (!wall(o) && !e.cleared) { e.cleared = true; steps.open = performance.now() - t1; this.world.nearAt = null; if (yards) { yards(); e._hearths = null; } }
       const g = o.geometry, pos = g.attributes.position, n = g.index ? g.index.count : pos.count, ia = g.index ? g.index.array : null, at = o === col ? 0 : of.get(pos);
-      // its corners on the map, where the circle cuts: the collider's own numbers; of what is not in it (a yard) anew each
+      // its corners on the map: the collider's own numbers; of what is not in it (a yard, whole or not at all) anew each
       // time, for the map's middle may move between two frames
       const C = at === undefined ? null : col.geometry.attributes.position.array;
       if (!C && from !== (pos.uuid || pos)) {
@@ -206,16 +206,16 @@ export class Land {
         for (let i = 0, j = 0; i < p.length; i += 3, j += 2) { own[j] = el[0] * p[i] + el[4] * p[i + 1] + el[8] * p[i + 2] + el[12]; own[j + 1] = -(el[2] * p[i] + el[6] * p[i + 1] + el[10] * p[i + 2] + el[14]); }
         await brk();
       }
-      const xz = own;
+      const floors = C ? null : floorsOut(own, ia, n, circles);
       const cut = C ? (a, b, c) => { const f = gone[at + a]; if (f < 2) return f === 1; a = (at + a) * 3; b = (at + b) * 3; c = (at + c) * 3; return inside((C[a] + C[b] + C[c]) / 3, -(C[a + 2] + C[b + 2] + C[c + 2]) / 3); }
-        : (a, b, c) => inside((xz[a * 2] + xz[b * 2] + xz[c * 2]) / 3, (xz[a * 2 + 1] + xz[b * 2 + 1] + xz[c * 2 + 1]) / 3);
+        : (a, b, c, k) => floors[k / 3] === 1;
       // a drawn mesh: its triangles there are folded to a point, in place (the lists of its pieces stay as they are);
       // the collider: without them, or a ray through the point would hit
       const inPlace = !wall(o) && ia, keep = inPlace ? null : new Uint32Array(n); let kn = 0, cutN = 0;
       for (let k = 0; k < n; k += 3) {
         if (k % 9000 === 8997) await brk();
         const a = ia ? ia[k] : k, b = ia ? ia[k + 1] : k + 1, c = ia ? ia[k + 2] : k + 2;
-        if (cut(a, b, c)) { cutN++; if (inPlace) ia[k + 1] = ia[k + 2] = a; continue; }
+        if (cut(a, b, c, k)) { cutN++; if (inPlace) ia[k + 1] = ia[k + 2] = a; continue; }
         if (keep) { keep[kn++] = a; keep[kn++] = b; keep[kn++] = c; }
       }
       dropped += cutN; if (inPlace && cutN) g.index.needsUpdate = true;

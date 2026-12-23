@@ -41,13 +41,15 @@ function bodies(p, i0, left) {
 }
 async function tile(id, x, y, drawn, circles, life = []) {
   const C = circles.map(([a, b, r, n]) => [(a - x) * 1000, (b - y) * 1000, r, n]).filter(([a, b, r]) => a > -r && a < 1000 + r && b > -r && b < 1000 + r); if (!C.length) return null;
-  const e = tileOf(id, x, y, drawn); e.place.life = life; const before = new Map(drawn.map((d, k) => [k, Uint32Array.from(d.i)])), t = await clear(e, circles), res = { torn: [], old: 0, float: [], solid: [], split: [], robbed: [], alone: [], lost: [], things: 0, apart: 0, gone: 0, stay: 0, ...t };
+  const e = tileOf(id, x, y, drawn); e.place.life = life; const before = new Map(drawn.map((d, k) => [k, Uint32Array.from(d.i)])), t = await clear(e, circles), res = { torn: [], old: 0, float: [], solid: [], split: [], floors: [], robbed: [], alone: [], lost: [], things: 0, apart: 0, gone: 0, stay: 0, ...t };
   const inside = (a, b) => C.some(([cx, cy, r]) => (a - cx) ** 2 + (b - cy) ** 2 < r * r), at = (b) => { let best = '', d = 1e9; for (const c of C) { const q = Math.hypot(b.x - c[0], b.y - c[1]) - c[2]; if (q < d) { d = q; best = c[3]; } } return best; };
   const stand = []; let n = 0;
   drawn.forEach((d, k) => { if (FLAT.test(d.name)) return; const i0 = before.get(k), now = e.group.children[k].geometry.index.array, mid = (t) => inside((d.p[i0[t] * 3] + d.p[i0[t + 1] * 3] + d.p[i0[t + 2] * 3]) / 3, -(d.p[i0[t] * 3 + 2] + d.p[i0[t + 1] * 3 + 2] + d.p[i0[t + 2] * 3 + 2]) / 3), left = (t) => now[t] !== now[t + 1] || i0[t] === i0[t + 1];
     for (const b of bodies(d.p, i0, left)) { b.name = d.name; if (b.long) continue; if (b.left && b.left < b.n) res.torn.push([d.name, at(b), Math.round(b.x), Math.round(b.y), `${b.left} of ${b.n} left`, [0, 2, 1].map((c) => +(b.hi[c] - b.lo[c]).toFixed(2)).join(' x ')]); if (b.left) res.stay++; else { res.gone++; b.away = true; } if (C.some((c) => Math.hypot(b.x - c[0], b.y - c[1]) < c[2] + 30)) stand.push(b); }
     for (const b of bodies(d.p, i0, (t) => !mid(t))) if (!b.long && b.left && b.left < b.n) res.old++;
     for (let t = 0; t < now.length; t += 3) if (left(t)) n++; });
+  // the floors of the blocks, the fields: whole or not at all
+  drawn.forEach((d, k) => { if (!/^(yard|crop)/.test(d.name)) return; const now = e.group.children[k].geometry.index.array; for (const b of bodies(d.p, before.get(k), (t) => now[t] !== now[t + 1])) { if (b.left && b.left < b.n) res.floors.push([d.name, at(b), Math.round(b.x), Math.round(b.y)]); if (!b.left) { const c = C.map((c) => Math.hypot(b.x - c[0], b.y - c[1]) - c[2]); if (Math.min(...c) > 5) res.floors.push([d.name, 'gone', at(b), Math.round(b.x), Math.round(b.y)]); } } });
   // the collider: the same triangles as the drawn solid meshes
   res.apart = e.collider.geometry.index.count / 3 - n;
   // left alone in the air: what stays, over a metre up, touched something before that went and touches nothing that stays
@@ -78,16 +80,17 @@ async function load(file) {
   const l = new GLTFLoader(); l.setMeshoptDecoder(MeshoptDecoder); const g = await l.parseAsync(o.buffer.slice(o.byteOffset, o.byteOffset + o.length), ''); g.scene.updateMatrixWorld(true); const r = []; g.scene.traverse((q) => { if (q.isMesh) r.push(q); });
   return r.map((q) => { const a = q.geometry.attributes.position, v = new THREE.Vector3(), p = new Float32Array(a.count * 3); for (let i = 0; i < a.count; i++) { v.fromBufferAttribute(a, i).applyMatrix4(q.matrixWorld); p[i * 3] = v.x; p[i * 3 + 1] = v.y; p[i * 3 + 2] = v.z; } return { name: q.material.name, p, i: q.geometry.index.array }; });
 }
-const T = path.join(SITE, 'assets/tiles'), sum = { tiles: 0, old: 0, torn: [], float: [], solid: [], split: [], robbed: [], alone: [], lost: [], things: 0, apart: 0, gone: 0 };
+const T = path.join(SITE, 'assets/tiles'), sum = { tiles: 0, old: 0, torn: [], float: [], solid: [], split: [], floors: [], robbed: [], alone: [], lost: [], things: 0, apart: 0, gone: 0 };
 for (const id of fs.existsSync(T) ? fs.readdirSync(T).filter((d) => /^t_\d+_\d+$/.test(d)).sort() : []) {
   const f = [`${id}_static_pbr.glb`, `${id}_static.glb`].map((n) => path.join(T, id, n)).find((q) => fs.existsSync(q)); if (!f) continue; const [, x, y] = id.split('_').map(Number), r = await tile(id, x, y, await load(f), all, JSON.parse(fs.readFileSync(path.join(T, id, `${id}_placements.json`))).life || []); if (!r) continue; sum.things += r.things;
-  console.log('INFO', id, JSON.stringify({ torn_by_the_old_rule: r.old, torn: r.torn.length, float: r.float.length, solid: r.solid.length, bodies_gone: r.gone, ms: r.ms, frames: r.frames, longest_step_ms: r.step, open_after_ms: r.open })); sum.tiles++; sum.old += r.old; sum.gone += r.gone; sum.apart += Math.abs(r.apart); for (const k of ['torn', 'float', 'solid', 'split', 'robbed', 'alone', 'lost']) sum[k].push(...r[k].map((q) => [id, ...q]));
+  console.log('INFO', id, JSON.stringify({ torn_by_the_old_rule: r.old, torn: r.torn.length, float: r.float.length, solid: r.solid.length, bodies_gone: r.gone, ms: r.ms, frames: r.frames, longest_step_ms: r.step, open_after_ms: r.open })); sum.tiles++; sum.old += r.old; sum.gone += r.gone; sum.apart += Math.abs(r.apart); for (const k of ['torn', 'float', 'solid', 'split', 'floors', 'robbed', 'alone', 'lost']) sum[k].push(...r[k].map((q) => [id, ...q]));
 }
 if (sum.tiles) { const s = (l) => ({ n: l.length, first: l.slice(0, 6) }); 
   check('no house is torn: each body is there or gone', !sum.torn.length, { ...s(sum.torn), by_the_old_rule: sum.old });
   check('walls, upper floor and roof go together', !sum.split.length, s(sum.split));
   check('pots, cots and cattle go with their house, and only they', !sum.alone.length && !sum.lost.length, { gone: sum.things, left_alone: s(sum.alone), lost: s(sum.lost) });
   check('nothing hangs in the air where a house was', !sum.float.length, s(sum.float));
+  check('a yard is whole or gone', !sum.floors.length, s(sum.floors));
   check('no house that stays loses a post or a beam', !sum.robbed.length, s(sum.robbed));
   check('nothing stands in the open ground', !sum.solid.length, s(sum.solid));
   check('what is drawn and what stands in the way are the same triangles', sum.apart === 0, sum.apart);
