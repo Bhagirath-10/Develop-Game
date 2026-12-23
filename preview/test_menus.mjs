@@ -70,7 +70,9 @@ const latin = (T) => T.E(() => { const out = []; for (const e of document.queryS
 async function phone() {
   const T = await open('phone', PHONE); const { check, E, press, page } = T;
   await page.addStyleTag({ content: `:root{--safe-l:${NOTCH.l}px !important;--safe-r:${NOTCH.r}px !important}` });
-  const look = async (what) => { const r = await rows(T); check(`${what}: buttons 44 px high, beside the cut-out`, r.n > 0 && !r.low.length && !r.under.length, r); };
+  // (the dark curtain between two screens takes the touches while it stands; a slow machine still had it up 900 ms after the menu
+  // was there, and not one button counted)
+  const look = async (what) => { await page.waitForFunction(() => !document.querySelector('.ui-fade.on'), null, { timeout: 60000 }).catch(() => {}); const r = await rows(T); check(`${what}: buttons 44 px high, beside the cut-out`, r.n > 0 && !r.low.length && !r.under.length, r); };
   await look('who is playing');
   await press('who_lang_hi'); await press('who_play'); await T.waitMode('title'); await sleep(500);
   await page.touchscreen.tap(300, 200); await T.waitMode('menu'); await sleep(900);
