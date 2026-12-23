@@ -122,7 +122,8 @@ const RUN = {
     // no shader of ours: as many as without us (the town's grass has the same one)
     const progs = () => window.__preview.green.green.renderer.info.programs.map((p) => p.cacheKey.length + p.name + (p.cacheKey.match(/groundlife-\w+/) || [''])[0]), ours = (await P.E(progs)).filter((x) => /groundlife-grass/.test(x)).length; check('one shader for all, the one of the grass in the towns', ours <= 1, ours);
     check('fewer on the balanced setting, fewer still on the weakest', got.step1[1] < got.phone[1] * 0.7 && got.step2[1] < got.step1[1] * 0.5, got); await P.ctx.close();
-    const N = await open('green=0'); check('?green=0: none, the game runs', await N.E(() => !window.__preview.green && window.__preview.frames > 0)); await N.ctx.close();
+    const N = await open('green=0'); await N.frames(3); const n0 = await N.E(() => ({ plants: !!window.__preview.green, frames: window.__preview.frames }));      // ("ready" comes before the first frame is counted)
+    check('?green=0: none, the game runs', !n0.plants && n0.frames >= 3, n0); await N.ctx.close();
   },
   // the same picture with ours and without: draws, triangles, our time
   async cost() {
