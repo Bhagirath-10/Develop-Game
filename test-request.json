@@ -1,0 +1,58 @@
+{
+ "preview_run": "51092513419",
+ "tests": [
+  {
+   "name": "rides-1",
+   "file": "test_rides.mjs",
+   "env": {
+    "CAST_X": "1"
+   }
+  },
+  {
+   "name": "rides",
+   "file": "test_rides.mjs",
+   "env": {}
+  },
+  {
+   "name": "encounters",
+   "file": "test_encounters.mjs",
+   "env": {}
+  },
+  {
+   "name": "crowd",
+   "file": "test_crowd.mjs",
+   "env": {}
+  },
+  {
+   "name": "rider",
+   "file": "test_rider.mjs",
+   "env": {}
+  },
+  {
+   "name": "acting",
+   "file": "test_acting.mjs",
+   "env": {}
+  },
+  {
+   "name": "acting-2",
+   "file": "test_acting.mjs",
+   "env": {
+    "CAST_X": "2"
+   }
+  },
+  {
+   "name": "cast-phone",
+   "file": "test_cast.mjs",
+   "env": {
+    "CAST_PARTS": "phone"
+   }
+  },
+  {
+   "name": "cast-data",
+   "file": "test_cast.mjs",
+   "env": {
+    "CAST_PARTS": "data"
+   }
+  }
+ ]
+}
