@@ -258,9 +258,17 @@ export class LandTerrain {
   // the ground height at a km point off the built tiles: the chunk's own grid when its finest mesh is in, else the land
   heightKm(x, y) {
     const c = this.chunks.get(Math.floor(x) + ',' + Math.floor(y));
-    // the drawn ground where a square is drawn (whatever its detail: nothing floats over a coarse square or sinks in it)
-    if (c && c.data && c.mesh && c.mesh.visible) return gridHeight(c.data, x, y);
+    // the drawn ground of the finest squares (where he walks); elsewhere the land's own formula.  (The drawn grid of a
+    // coarser square is not used here: where a fine square meets a coarse one the two grids differ by up to a metre,
+    // a step the walk would stop at, w9g at Indraprastha's east gate on the phone.  Things set on a coarse square for
+    // the eye use drawnHeightKm.)
+    if (c && c.data && c.segs === FINE) return gridHeight(c.data, x, y);
     return this.fn.height(x, y);
+  }
+  // the ground as it is drawn now, whatever the square's detail (for what only has to stand on it to the eye)
+  drawnHeightKm(x, y) {
+    const c = this.chunks.get(Math.floor(x) + ',' + Math.floor(y));
+    return c && c.data && c.mesh && c.mesh.visible ? gridHeight(c.data, x, y) : this.fn.height(x, y);
   }
   // a built tile came in or went: the land along its edges is made again to meet it
   dirtyNear(tx, ty) { for (const c of this.chunks.values()) if (Math.abs(c.x - tx) <= 1 && Math.abs(c.y - ty) <= 1) c.stale = true; this.farDirty = true; }
