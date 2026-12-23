@@ -171,7 +171,8 @@ function averageColour(m) {
   }
   return c.multiply(a);
 }
-export async function farBody(root) {
+// fine: the same body for a figure that is looked at from a few metres (game/onlookers.js), on every quality step
+export async function farBody(root, fine = false) {
   try { await MeshoptSimplifier.ready; } catch { return null; }
   root.updateMatrixWorld(true);
   const skinned = []; root.traverse((o) => { if (o.isSkinnedMesh && o.geometry.index && !Array.isArray(o.material)) skinned.push(o); });
@@ -199,8 +200,8 @@ export async function farBody(root) {
       const F = new Float32Array(pos.count * 3);
       for (let i = 0; i < pos.count; i++) { F[i * 3] = pos.getX(i); F[i * 3 + 1] = pos.getY(i); F[i * 3 + 2] = pos.getZ(i); }
       // (the phone tier's low step, RQ.low: about an eighth)
-      const keep = RQ.low ? 0.12 : 0.25, least = RQ.low ? 150 : 300;
-      try { const [lod] = MeshoptSimplifier.simplify(idx, F, 3, Math.max(least, Math.floor((n * keep) / 3)) * 3, RQ.low ? 0.04 : 0.02, []); if (lod && lod.length >= 3) idx = lod; } catch { /* keep all */ }
+      const rough = RQ.low && !fine, keep = rough ? 0.12 : 0.25, least = rough ? 150 : 300;
+      try { const [lod] = MeshoptSimplifier.simplify(idx, F, 3, Math.max(least, Math.floor((n * keep) / 3)) * 3, rough ? 0.04 : 0.02, []); if (lod && lod.length >= 3) idx = lod; } catch { /* keep all */ }
     }
     const remap = new Map(); const col = averageColour(o.material);
     for (const v of idx) {

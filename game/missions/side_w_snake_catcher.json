@@ -107,6 +107,12 @@
         {
           "do": "play_cutscene",
           "conversation": "c_meet"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "set_wood",
+          "model": "pyre_logs_x3",
+          "location": "loc_shmashana_woodpile"
         }
       ],
       "objectives": [

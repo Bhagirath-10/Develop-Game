@@ -116,7 +116,13 @@
           "do": "spawn_prop",
           "id": "fallen",
           "model": "dead_covered_x3",
-          "location": "loc_mare_spot"
+          "location": "loc_mare_fallen"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "harness",
+          "model": "broken_chariot",
+          "location": "loc_mare_wreck"
         },
         {
           "do": "set_flag",
@@ -159,12 +165,6 @@
           "id": "rider",
           "npc": "npc_x_wounded_rider",
           "model": "soldier_lying",
-          "location": "loc_mare_spot"
-        },
-        {
-          "do": "spawn_prop",
-          "id": "harness",
-          "model": "broken_chariot",
           "location": "loc_mare_spot"
         }
       ],

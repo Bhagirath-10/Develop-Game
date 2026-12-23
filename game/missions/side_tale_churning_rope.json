@@ -109,6 +109,12 @@
         {
           "do": "play_cutscene",
           "conversation": "c_meet"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "set_banners",
+          "model": "festival_banner_x4",
+          "location": "loc_steps_festival"
         }
       ],
       "objectives": [
@@ -137,6 +143,12 @@
           "npc": "npc_x_tale_boatman",
           "model": "boatman",
           "location": "loc_hastina_ghat"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "set_rope",
+          "model": "rope_coil",
+          "location": "loc_boatmens_rope"
         }
       ],
       "objectives": [

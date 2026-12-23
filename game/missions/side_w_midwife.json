@@ -359,6 +359,18 @@
         {
           "do": "play_dialogue",
           "conversation": "c_returners"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "set_fire",
+          "model": "camp_fire",
+          "location": "loc_birth_hut_fire"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "set_water",
+          "model": "water_jars_x4",
+          "location": "loc_birth_hut_water"
         }
       ],
       "objectives": [

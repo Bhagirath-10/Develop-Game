@@ -13,6 +13,7 @@ import { townWalkers } from './cast.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { gltfLoader } from '../gltf.js';
 import { makeHorse } from './player/mount.js';
+import { RQ } from '../render/quality.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0);
 const kept = new Map();                 // body + act + size -> the figure, or its promise
@@ -26,7 +27,7 @@ async function figure(g, ch, act, k, tris) {
   const key = `${ch.id}|${act}|${k}|${tris}`; if (kept.has(key)) return kept.get(key);
   const made = (async () => {
     const rig = await g.c.loadCharacter(g.c.base + ch.glb, ch.colours);
-    const mesh = (rig.far && rig.far.mesh) || ((await farBody(rig.root)) || {}).mesh; if (!mesh) return null;
+    const own = !(rig.far && !RQ.low), mesh = own ? ((await farBody(rig.root, true)) || {}).mesh : rig.far.mesh; if (!mesh) return null;
     const hold = new THREE.Group(); hold.add(rig.root); rig.root.position.y = -rig.footY;
     const w = poseOf(act, k), A = rig.anim, clip = A && (A.by[w.clip] || A.by.idle);
     if (clip) { A.mixer.stopAllAction(); const a = A.mixer.clipAction(clip); a.reset().play(); a.setEffectiveWeight(1); A.mixer.update(w.t % Math.max(0.1, clip.duration)); }
@@ -41,7 +42,7 @@ async function figure(g, ch, act, k, tris) {
     const C = mesh.geometry.attributes.color, at = new Map(), p2 = [], c2 = [], i2 = [];
     for (const i of ix) { let q = at.get(i); if (q === undefined) { q = at.size; at.set(i, q); p2.push(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); c2.push(C.getX(i), C.getY(i), C.getZ(i)); } i2.push(q); }
     const f = new THREE.BufferGeometry(); f.setAttribute('position', new THREE.Float32BufferAttribute(p2, 3)); f.setIndex(i2); f.computeVertexNormals();
-    releaseBody(rig);
+    if (own) { mesh.removeFromParent(); mesh.geometry.dispose(); } releaseBody(rig);
     return { p: p2, n: f.attributes.normal.array, c: c2, i: i2 };
   })();
   kept.set(key, made); made.then((f) => { if (f) kept.set(key, f); else kept.delete(key); }, () => kept.delete(key));
@@ -62,7 +63,7 @@ export async function onlookers(g, group, seats, mat, o = {}) {
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), v = V(); let sat = 0;
   for (const [j, s] of seats.entries()) {
     let f = null; const r = Math.abs(Math.sin(j * 91.7 + 3)); 
-    try { f = await figure(g, who[Math.floor(r * 997) % who.length], s.act, j % (s.act === 'cheer' ? 2 : 2), o.tris || 420); } catch { f = null; }
+    try { f = await figure(g, who[Math.floor(r * 997) % who.length], s.act, j % 2, s.near ? 520 : o.tris || 420); } catch { f = null; }
     if (group.userData.gone) return 0;
     if (!f) continue;
     const T = parts[side(s, j)], k = 0.8 + 0.28 * Math.abs(Math.sin(j * 37.1)), size = (s.s || 1) * (0.95 + 0.09 * Math.abs(Math.sin(j * 17.3)));

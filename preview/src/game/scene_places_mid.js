@@ -173,7 +173,7 @@ export const SETS_MID = {
   // The open place in the middle of Varanavata (ch04): a tree with a seat round it, lamps for the festival, strings of little flags,
   // a seller of sweets, a cart; the wide free ground between the stalls was the first thing one saw of the town.
   varanavata_square: {
-    see: 130, keep: 180, crowd: { bodies: 5, tris: 420 },
+    town: true, see: 130, keep: 180, crowd: { bodies: 5, tris: 420 },
     make(T) {
       tree(T, -10.5, -6, 4.4, 8.4, 5); { const y = T.y(-10.5, -6); part(T.P, new THREE.CylinderGeometry(2, 2.15, 0.52, 14), 0xa8825c, -10.5, y + 0.2, -6); T.solids.push([-10.5, -6, 2.1]); }
       pennants(T, -13, -13, 8.5, -13); pennants(T, 8.5, -13, 14.5, -1); pennants(T, -14, 2.5, -13, -13);
@@ -224,7 +224,7 @@ export const SETS_MID = {
   // The market of Kampilya in the days before the svayamvara: two rows of stalls, houses behind them, flags across the lane, people from
   // everywhere.  The lane runs east and west; the west end opens on the square with the town's own stalls.
   kampilya_market: {
-    see: 150, keep: 210, crowd: { bodies: 6, tris: 420 },
+    town: true, see: 150, keep: 210, crowd: { bodies: 6, tris: 420 },
     make(T) {
       for (const [x, c, g] of [[-13.4, C.ochre, 'grain'], [-6.8, C.red, 'cloth'], [0, C.linen, 'copper'], [6.8, C.blue, 'flowers'], [13.4, C.ochre, 'fruit']]) stall(T, x, -8.4, 0.02 * x, c, GOODS[g]);
       for (const [x, c, g] of [[-11, C.blue, 'pots'], [9, C.red, 'fodder'], [15.6, C.linen, 'grain']]) stall(T, x, 9.4, PI, c, GOODS[g]);
@@ -240,7 +240,7 @@ export const SETS_MID = {
   },
   // The well in the lane (ch05): the kit's well with its fork and rope, a trough, three houses round it, women with jars.
   street_well: {
-    see: 120, keep: 170, crowd: { bodies: 4, tris: 420 },
+    town: true, see: 120, keep: 170, crowd: { bodies: 4, tris: 420 },
     make(T) {
       wellAt(T, 0, -4.8); T.box('stone', 2.2, 0.55, 0.8, 3.7, T.y(3.7, -5) - 0.1, -5, 0.2); T.box(0x35505c, 1.9, 0.02, 0.5, 3.7, T.y(3.7, -5) + 0.4, -5, 0.2); T.solids.push([3, -5, 0.6], [4.3, -5, 0.6]);
       house(T, -8.6, -10.8, 7.6, 5, 0.12, C.red); house(T, 0.6, -13, 7.4, 5, 0, C.ochre); house(T, 9.6, -10.4, 7.6, 5, -0.14, K.blue); house(T, -13.6, 0.6, 7.2, 5, PI / 2, C.ochre); house(T, 13.8, 1.4, 7.2, 5, -PI / 2, C.red); tree(T, 7.4, -5.6, 3.8, 7.6, 12);
@@ -250,7 +250,7 @@ export const SETS_MID = {
   },
   // The yard of the potter (ch05): the house where the brothers sleep, his wheel, the kiln with its smoke hole, rows of pots that dry.
   potter_yard: {
-    see: 120, keep: 170,
+    town: true, see: 120, keep: 170,
     make(T) {
       house(T, 0, -9.4, 9.6, 5.4, 0, C.ochre, 2.7); T.hut(-8.4, -6.6, 1.8, 0.8); T.shed(8.2, -7.2, 4, 3.4, -0.2, { h: 2.2 });
       { const x = 8, z = -0.4, y = T.y(x, z); part(T.P, new THREE.CylinderGeometry(1.1, 1.35, 1.1, 14), K.brick, x, y + 0.5, z); part(T.P, new THREE.SphereGeometry(1.1, 14, 6, 0, 2 * PI, 0, PI / 2).scale(1, 0.75, 1), 0x9a5a3a, x, y + 1.05, z); T.box(0x1c1410, 0.6, 0.5, 0.2, x - 1.2, y + 0.05, z, PI / 2); T.flame(x - 1.15, y + 0.1, z, 0.34, 'torch'); T.solids.push([x, z, 1.4]); }

@@ -36,6 +36,7 @@ import { Bins, kitMaterials, smallCrown } from '../render/kit.js';
 import { audio } from '../audio/audio.js';
 import { drawShopBlip } from './economy.js';
 import { failCard, wireMissionCard, missionCardTest, oneLine } from './mission_card.js';
+import { sceneShot, stepApart, shotFault, shotCamera } from './scene_shot.js';
 import { inTopBand, inFeed } from '../ui/labelzone.js';
 import { clueHidesMarker } from '../ui/guidance.js';
 import { ScenePlaces } from './scene_places.js';
@@ -940,7 +941,7 @@ class Game {
   lineOfSight(a, b) {
     const ray = new THREE.Raycaster(); ray.firstHitOnly = true; const d = b.clone().sub(a); const len = d.length();
     ray.set(a, d.normalize()); ray.far = len - 0.3;
-    return ray.intersectObjects(this.solidsAt(a), false).length === 0;
+    return ray.intersectObjects(this.solidsAt(a).concat((this.places && this.places.blockers) || []), false).length === 0;      // (and the walls of the story's halls: scene_places.js)
   }
   solidsAt(p) {
     const out = [];
@@ -1138,9 +1139,8 @@ class Game {
     this.cine.line = e;
     const conv = this.def.dialogue.find((d) => d.id === e.conversation);
     const lines = conv.lines;
-    // (the files name the hero who is played: p_sainik, p_bhanu, p_vasanti - he was nobody here, so the camera never looked at
-    // the player and never past him, and a man spoken to by a prince was seen over a third one's shoulder)
-    const ent = (sp) => (sp === 'hero' || sp === this.hub.world.heroId ? 'hero' : sp === 'narrator' ? null : this.npcByMission(sp));
+    // the hero speaks as 'hero' or under his own name (p_sainik): one of the three who is not here as another person is the player
+    const ent = (sp) => (sp === 'hero' || sp === this.hub.world.heroId ? 'hero' : sp === 'narrator' ? null : this.npcByMission(sp) || (/^p_/.test(sp) ? 'hero' : null));
     const speaker = ent(e.speaker);
     // who listens: the next other speaker of the conversation, else the one before, else the player
     let listener = lines[e.index] && lines[e.index].to ? ent(lines[e.index].to) : null;       // (the line may say it itself: "to")
@@ -1148,12 +1148,18 @@ class Game {
     for (let i = e.index - 1; i >= 0 && !listener; i--) if (lines[i].speaker !== e.speaker && lines[i].speaker !== 'narrator') listener = ent(lines[i].speaker);
     if (!listener && speaker !== 'hero') listener = 'hero';
     if (e.key === 'd.ch01.test.9') this.arjunaShoots();
+    const pair = speaker === 'hero' ? listener : listener === 'hero' ? speaker : null;
+    if (pair) stepApart(this, pair);
     if (speaker && speaker !== 'hero') speaker.faceTarget = listener === 'hero' ? this.heroF0() : listener ? listener.pos.clone() : null;
     if (listener && listener !== 'hero' && speaker) listener.faceTarget = speaker === 'hero' ? this.heroF0() : speaker.pos.clone();
     const other = speaker === 'hero' ? listener : listener === 'hero' ? speaker : null;
     if (other && other !== 'hero') this.state.yaw = yawTo(this.heroF0(), other.pos);
+    // the picture cuts to him: he looks at the listener already, and is not seen to turn
+    for (const x of [speaker, listener]) if (x && x !== 'hero' && x.faceTarget && x.pos && !(x.speed > 0.05)) x.yaw = yawTo(x.pos, x.faceTarget);
     this.cine.who = { speaker, listener, e }; lineActs(this, lines[e.index]);
   }
+  // for the play tests: what is wrong with the picture of the one who speaks now (null: his face is well seen)
+  sceneFault(planned) { const w = this.cine && this.cine.who; return w && w.speaker ? shotFault(this, planned ? shotCamera(this) : this.camera, w.speaker, w.listener) : null; }
   // where the face of one in a scene really is: by the head bone, so one who sits, kneels, lies or stands on a chariot is
   // looked at, not the air above him; it glides after him, so the camera does not nod with every gesture
   face(x) {
@@ -1164,11 +1170,10 @@ class Game {
     const was = o.faceAt, now = performance.now(), k = was && now - was.t < 500 && was.p.distanceTo(p) < 2.5 ? Math.min(1, (now - was.t) / 350) : 1;
     const q = k < 1 ? was.p.clone().lerp(p, k) : p; o.faceAt = { p: q, t: now }; return q.clone();
   }
-  // the camera of a cutscene line: over the listener's shoulder at the speaker; wide and bird shots in Drona's test
+  // the camera of a cutscene line (scene_shot.js); wide and bird shots in Drona's test
   shot() {
     const w = this.cine && this.cine.who; if (!w) return null;
-    const { speaker, listener, e } = w; const seen = viewShot(this, w); if (seen) return seen;       // the line shows a thing (big_scenes.js)
-    const pos = (x) => (x ? this.face(x) : null);
+    const { speaker, e } = w; const seen = viewShot(this, w); if (seen) return seen;       // the line shows a thing (big_scenes.js)
     if (e.conversation === 'c_the_test' && this.staged && (e.key === 'd.ch01.test.9' || e.key === 'd.ch01.test.10' || e.speaker === 'narrator')) {
       const st = this.staged; const bird = this.sceneOf(st.bird);
       if (e.speaker === 'narrator' && e.key !== 'd.ch01.test.10') return { pos: this.sceneOf(st.spot).addScaledVector(st.toTree, -7).add(V(0, 2.6, 0)).addScaledVector(st.side, -1.5), look: bird.clone().add(V(0, -2.2, 0)) };
@@ -1181,20 +1186,7 @@ class Game {
       // no clear place near the tree: the wide shot from behind the princes
       return { pos: this.sceneOf(st.spot).addScaledVector(st.toTree, -7).add(V(0, 2.6, 0)).addScaledVector(st.side, 2), look: bird.clone().add(V(0, -1.2, 0)) };
     }
-    const S = pos(speaker), L = pos(listener);
-    if (S && L) {
-      const d = flat(S.clone().sub(L)).normalize(); const right = V(-d.z, 0, d.x);
-      // (one who speaks from the benches of what happens on the field: his own face, not a dot behind a shoulder)
-      if (S.distanceTo(L) > 9) return { pos: S.clone().addScaledVector(d, -1.75).addScaledVector(right, 0.5).add(V(0, 0.05, 0)), look: S.clone().add(V(0, -0.1, 0)) };
-      const low = Math.max(0, Math.min(1, (L.y - S.y - 0.3) / 0.5));       // he sits at the listener's feet: further out and higher, past the shoulder and the shield
-      const look = S.clone().add(V(0, -0.08, 0)), at = ([back, across, up]) => L.clone().addScaledVector(d, -back).addScaledVector(right, across).add(V(0, up, 0));
-      const over = [[0.95 + 0.15 * low, 0.55 + 0.3 * low, 0.12 + 0.25 * low], [0.95 + 0.15 * low, -0.55 - 0.3 * low, 0.12 + 0.25 * low], [0.1, 0.6, 0.15], [0.1, -0.6, 0.15], [-0.45, 0.35, 0.1]];
-      // the shoulder with a free view (a wall or a post was in the picture); looked for at each line, and again now and then
-      const now = performance.now(); if (!w.over || now > w.overT) { w.overT = now + 700; w.over = over.findIndex((o) => { const p = at(o); return this.lineOfSight(p, look) && !(this.c.treeAt && this.c.treeAt(p, 0.12)); }) + 1 || 1; }
-      return { pos: at(over[w.over - 1]), look };
-    }
-    if (S) return { pos: S.clone().add(V(2, 0.3, 2)), look: S };
-    return null;
+    return speaker ? sceneShot(this, w) : null;       // the face of the one who speaks, seen (scene_shot.js)
   }
   arjunaShoots() {
     const n = this.npcByMission('arjuna'); if (!n || !this.bird || this.headOff) return;

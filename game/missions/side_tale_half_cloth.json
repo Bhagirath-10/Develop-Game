@@ -108,6 +108,12 @@
         {
           "do": "play_cutscene",
           "conversation": "c_meet"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "set_well",
+          "model": "stone_well",
+          "location": "loc_lane_well_stone"
         }
       ],
       "objectives": [
@@ -135,6 +141,12 @@
           "id": "dicer",
           "npc": "npc_x_tale_dicer",
           "model": "merchant",
+          "location": "loc_dice_hall"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "set_dice",
+          "model": "dice_cloth",
           "location": "loc_dice_hall"
         }
       ],

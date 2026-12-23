@@ -151,6 +151,7 @@
         { "do": "spawn_npc", "id": "bhima", "npc": "npc_bhima", "model": "prince", "location": "loc_arena_spot_arjuna" },
         { "do": "spawn_npc", "id": "duryodhana", "npc": "npc_duryodhana", "model": "prince", "location": "loc_arena_spot_karna" },
         { "do": "spawn_npc", "id": "arjuna", "npc": "npc_arjuna", "model": "prince", "location": "loc_arena_spot_kripa" },
+        { "do": "spawn_npc", "id": "herald", "npc": "npc_s_herald", "model": "herald", "location": "loc_arena_spot_herald" },
         { "do": "play_cutscene", "conversation": "c_drona_enters" }
       ],
       "objectives": [

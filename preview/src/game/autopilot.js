@@ -117,7 +117,7 @@ export class Autopilot {
     if (g.choice) { this.answerChoice(); return; }
     const d = r.dialogue;
     if (d.current && !d.waitingChoice) {
-      if (!this.opts.honest) { if (this.ready('skip', 0.3)) g.bus.emit('SkipConversation', {}); this.why = 'skipping ' + d.current; return; }
+      if (!this.opts.honest) { this.why = 'skipping ' + d.current; if (this.ready('skip', 0.3)) g.bus.emit('SkipConversation', {}); return; }
       const conv = d.cur && d.cur.conv;
       if (!conv || conv.kind === 'cutscene') { this.why = 'watching ' + d.current; return; }
       // talk that waits for the player to come near its speaker: walk up to him
