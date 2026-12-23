@@ -1,0 +1,13 @@
+{
+ "preview_run": "51092513419",
+ "tests": [
+  {
+   "name": "side_late-ch02_the_dice_hall-0-ch03_",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch02_the_dice_hall:0/ch03_word_to_hastinapura:0",
+    "PLAY_TIME_S": "420"
+   }
+  }
+ ]
+}
