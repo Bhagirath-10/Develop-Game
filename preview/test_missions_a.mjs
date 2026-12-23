@@ -138,7 +138,7 @@ async function drive(P, until, limitS = LIMIT_S, pics = [], tag = '') {
     if (Date.now() > end) { st.status = 'timeout'; return st; }
   }
 }
-const brief = (st) => ({ status: st.status, stage: st.stage, why: st.why, fails: (st.fails || []).slice(0, 2), stages: st.stages, sim_s: st.simSeconds });
+const brief = (st) => ({ status: st.status, stage: st.stage, why: st.why, held: st.status === 'passed' ? undefined : st.held, fails: (st.fails || []).slice(0, 2), stages: st.stages, sim_s: st.simSeconds });
 
 try {
   // ---------------------------------------------------------------- desktop: every mission to the end

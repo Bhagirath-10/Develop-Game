@@ -93,7 +93,7 @@ async function open(name, ctxOpts) {
     return { state: r.state, stage: c ? c.stageId : null, passed: !!(r.lastResult && r.lastResult.passed), failId: r.lastResult ? r.lastResult.failId : null, heroHp: g.sys.heroHp, npcs };
   });
   // a story mission from its start, the chain before it counted as done (as test_approach.mjs), then a stage of it
-  const start = (id, stage, flags = {}) => E(async (a) => {
+  const start = (id, stage, flags = {}, away = 0) => E(async (a) => {
     const P = window.__preview, g = P.game._game, cam = g.campaign;
     if (g.autopilot) { g.autopilot.on = false; g.autopilot = null; }
     if (g.runner.busy) { g.runner.dialogue.stopAll(); g.runner.quit(); }
@@ -111,9 +111,9 @@ async function open(name, ctxOpts) {
     g.hud.card.classList.remove('on'); g.hud.cardLeft = 0;          // the start card closed, as a tap does
     // the hero where that stage begins in play (by the place its people come to), not where the mission started
     const st = a.stage && def.stages.find((x) => x.id === a.stage); const sp = st && (st.on_enter || []).find((x) => x.do === 'spawn_npc' && x.location);
-    if (sp) P.game.teleport(sp.location, 8);
+    if (sp) P.game.teleport(sp.location, 8, a.away);          // away: metres from the place, for a stage whose goal is that place
     return { ok, entered, stage: g.runner.ctx && g.runner.ctx.stageId };
-  }, { id, stage, flags });
+  }, { id, stage, flags, away });
   const quit = () => E(() => { const g = window.__preview.game._game; if (g.autopilot) { g.autopilot.on = false; g.autopilot = null; } if (g.runner.busy) { g.runner.dialogue.stopAll(); g.runner.quit(); } g.hud.failScreen(null); g.failInfo = null; g.endCine(true); });
   // the autopilot plays on from here (a fresh one each time) until the stage is one of `until` or the mission ends
   const play = async (what, until, ms = 240000, peek = null) => {
@@ -198,9 +198,12 @@ async function partDesktop() {
   step('2. the autopilot plays the new stages');
   // an ambush: the loyalists fight back (the hero is hurt), then the road on
   await start('ch07_the_freed_kings', 'loyalists');
-  let minHp = 100;
-  let m = await play('loyalists', ['to_indraprastha'], 240000, (x) => { minHp = Math.min(minHp, x.heroHp ?? 100); });
-  check('ambush at the road station: the three loyalists fought back (the hero was hurt) and were stopped', m.stage === 'to_indraprastha' && minHp < 100, { stage: m.stage, minHp, why: m.why, fails: m.fails });
+  // (he stands still first, as a player who is taken by surprise: the men must come and strike him.  In the game's own
+  // frames: a foe strikes only when his body is loaded.  The test's player alone fells each of them before a blow)
+  const hit = { minHp: 100, secs: 0 }, t0 = Date.now();
+  while (hit.minHp >= 100 && Date.now() - t0 < 100000 * SLOW) { await P.frames(2); hit.minHp = Math.round(await E(() => window.__preview.game._game.sys.heroHp)); hit.secs = Math.round((Date.now() - t0) / 1000); }
+  let m = await play('loyalists', ['to_indraprastha'], 240000);
+  check('ambush at the road station: the loyalists came and struck the hero who stood there, and were stopped', m.stage === 'to_indraprastha' && hit.minHp < 100, { stage: m.stage, ...hit, why: m.why, fails: m.fails });
   await quit();
   // a chase on foot: the bull runs (it moves away from where it stood), the hero catches its rope
   await start('ch12_the_festival_of_brahma', 'the_bull');
@@ -230,7 +233,8 @@ async function partDesktop() {
   await shot('doorkeeper_passed');
   await quit();
   // stealth that changes the stage: seen by Magadha's scouts, they fight
-  await start('ch07_the_road_to_girivraja', 'past_the_scouts');
+  const begun = await start('ch07_the_road_to_girivraja', 'past_the_scouts', {}, 40);          // (the goal is 10 m wide round the first scout)
+  if (!begun.ok || !begun.entered) check('the road to Girivraja starts', false, begun);
   const guards = await E(() => [...window.__preview.game._game.npcs.values()].filter((n) => !n.gone && /^magadha_scouts_/.test(n.localId || '')).map((n) => n.task));
   await E(() => window.__preview.game._game.runner.ctx.setFlag('ch07.rg_seen', true));
   m = await play('past_the_scouts', ['scout_fight']);
@@ -242,7 +246,7 @@ async function partDesktop() {
   await quit();
 
   step('3. fails that teach');
-  await start('ch11_the_armour_and_the_earrings', 'child_in_river');
+  await start('ch11_the_armour_and_the_earrings', 'child_in_river', {}, 40);          // (beside the child he has reached it)
   await P.frames(3);
   await E(() => { const t = window.__preview.game._game.runner.ctx.timers.get('child'); if (t) t.left = 0.05; });
   const F = await P.waitFor('the timer runs out: the fail card', () => E(() => window.__preview.game.card.fail()), 60000);

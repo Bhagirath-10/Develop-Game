@@ -125,7 +125,10 @@ async function partCold(name, ctxOpts, touch) {
     else await page.keyboard.press('Space');
     rolled++;
   };
-  const tEnd = Date.now() + 900000;
+  // (the page is drawn by the processor here, down to one frame in two seconds: the real-time limit of 400 s that a very
+  // slow phone has would end the fight in its second wave.  It is fought to its end by the game's own clock, 95 s)
+  await E(() => window.__preview.ui.fightWall(1700));
+  const tEnd = Date.now() + 1800000;
   if (process.env.OPENING_SKIPFIGHT) await E(() => window.__preview.ui.skipFight());       // (a quick run of the rest)
   for (;;) {
     const st = await E(() => window.__preview.ui.fight());

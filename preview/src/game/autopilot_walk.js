@@ -59,7 +59,7 @@ export class Feet {
   corner(p, dt) {
     const g = this.g, h = g.heroF0(); let w = this.way; this.t += dt; const moved = w ? d2(w.to, p) : 1e9;
     if (!w || this.t > w.look || moved > 3) {
-      if (d2(h, p) < 200 && this.ways.clear(h, p, this.seat ? 1.4 : 0.5, !this.seat)) w = this.way = { to: V().copy(p), look: this.t + 0.4, pts: null };
+      if (d2(h, p) < 200 && this.ways.clear(h, p, this.seat ? 1.4 : 0.5, !this.seat) && !(d2(h, p) < 40 && this.ways.trunk(h, p))) w = this.way = { to: V().copy(p), look: this.t + 0.4, pts: null };
       else if (!w || !w.pts || moved > Math.max(3, d2(h, p) * 0.1) || w.again) { const r = this.route(h, p); w = this.way = { to: V().copy(p), look: this.t + (r.pts ? 0.4 : 5), pts: r.pts ? r.pts.slice() : null, why: r.pts ? null : r.why }; if (!r.pts) this.refuse(p, r.why, 'walking'); }
       else { w.look = this.t + 0.4; if (w.pts.length > 1 && this.ways.clear(h, g.onGround(V(w.pts[1].x, 0, w.pts[1].z)), this.seat ? 1.4 : 0.7, !this.seat)) w.pts.shift(); }
     }
@@ -86,7 +86,18 @@ export class Feet {
     if (len > 1e-3) { const dir = V((c.x - h.x) / len, 0, (c.z - h.z) / len); if (this.seat) this.ride(dir, last ? Math.max(0, len - stop) : len, speed, dt); else this.foot(dir, Math.min(last ? Math.max(0, len - stop) + 0.02 : len, speed * dt), speed); }
     // no headway for 5 s: the way again, then a few steps to a side; what held him is counted
     const S = this.stuck || (this.stuck = { x, z, t: 0, k: 0 }); if (Math.hypot(s.pos.x - S.x, s.pos.z - S.z) > 1) { this.stuck = null; return; }
-    S.t += dt; if (S.t > 5) { S.t = 0; S.k++; if (this.way) this.way.again = true; this.way && (this.way.look = 0); const by = s.blocked || 'nothing'; this.blocked[by] = (this.blocked[by] || 0) + 1; this.side = { t: 1.2, a: (S.k % 2 ? 1 : -1) * (1.2 + 0.4 * (S.k % 3)) }; }
+    S.t += dt; if (S.t > 5) { S.t = 0; S.k++; if (this.way) this.way.again = true; this.way && (this.way.look = 0); const by = s.blocked || 'nothing'; this.blocked[by] = (this.blocked[by] || 0) + 1; this.hold(S.k, c, h); this.side = { t: 1.2, a: (S.k % 2 ? 1 : -1) * (1.2 + 0.4 * (S.k % 3)) }; }
+  }
+  // held twice at one spot: whatever stands there (a man, a cart, a trunk) is planned round for a while
+  hold(k, c, h) {
+    const W = this.ways; W.shun = W.shun.filter((s) => s.till > this.t); if (k < 2) return; const d = d2(c, h) || 1, m = Math.min(0.8, d);
+    W.shun.push({ x: h.x + (c.x - h.x) / d * m, z: h.z + (c.z - h.z) / d * m, r: 0.7, till: this.t + 60 }); this.known.clear(); this.way = null;
+  }
+  // where he stands and what holds him, for a report (null: nothing does)
+  held() {
+    const S = this.stuck; if (!S || (S.k < 1 && S.t < 3)) return null; const g = this.g, h = g.heroF0(), k = (p) => { const q = g.f0ToKm(p); return [+q.x.toFixed(4), +q.y.toFixed(4)]; }, w = this.way;
+    return { at: k(h), next: w && w.pts && w.pts[0] ? k(w.pts[0]) : null, no_way: (w && w.why) || undefined, times: S.k, by: { ...this.blocked }, seat: this.seat ? (this.ctl.mount.driving ? 'chariot' : 'horse') : undefined,
+      near: [...g.npcs.values(), ...g.props.values()].filter((n) => !n.gone && n.pos && d2(n.pos, h) < 3).map((n) => `${n.npcId || n.localId || n.id} ${d2(n.pos, h).toFixed(1)}`).slice(0, 5) };
   }
   foot(dir, len) {
     const g = this.g, s = g.state, m = this.ctl && this.ctl.moves, dt = this.ap.opts.step; if (this.side && this.side.t > 0) { this.side.t -= dt; dir.applyAxisAngle(new THREE.Vector3(0, 1, 0), this.side.a); }

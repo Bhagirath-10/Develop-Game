@@ -24,7 +24,7 @@ const _a = new THREE.Vector3(), _d = new THREE.Vector3();
 
 export class Ways {
   constructor(g) {
-    this.g = g; this.on = true; this.walls = wallsOf(g.world); this.planner = new WayPlan(g.world, this.walls, g.world.tiles && g.world.tiles.values ? new TileWays(new Nav(g.world), (a, b) => { const A = this.f0(a), B = this.f0(b); return this.clear(g.onGround(new THREE.Vector3(A.x, 0, A.z)), g.onGround(new THREE.Vector3(B.x, 0, B.z)), 0.2, true); }) : null);
+    this.g = g; this.on = true; this.shun = []; this.walls = wallsOf(g.world); this.planner = new WayPlan(g.world, this.walls, g.world.tiles && g.world.tiles.values ? new TileWays(new Nav(g.world), (a, b) => { const A = this.f0(a), B = this.f0(b); return this.clear(g.onGround(new THREE.Vector3(A.x, 0, A.z)), g.onGround(new THREE.Vector3(B.x, 0, B.z)), 0.2, true) && !this.trunk(A, B); }) : null);
     this.queue = []; this.job = null; this.t = 0;
     this.counts = { plans: 0, none: 0, held: 0, aside: 0, moved: 0, rejoined: 0, swam: 0 }; this.ms = 0; this.noWay = [];
   }
@@ -194,6 +194,13 @@ export class Ways {
     const r = this.planNow(this.km(goal), this.km(from), true, Math.max(0.3, m / 1000 + 0.15)); if (!r || r.path.length < 2) return null; let left = m / 1000;
     for (let i = 0; i + 1 < r.path.length; i++) { const p = r.path[i], q = r.path[i + 1], d = Math.hypot(q.x - p.x, q.y - p.y); if (left > d) { left -= d; continue; } const k = d ? left / d : 0; return this.stand({ x: p.x + (q.x - p.x) * k, y: p.y + (q.y - p.y) * k }); }
     return r.more || r.ok ? this.stand(r.end) : null;
+  }
+  // a trunk, a hut, or a spot of `shun` ({ x, z, r }: where the test's player was held) between two spots?  Only for a
+  // plan on the built tiles and for the test's player: whoever walks looks at the walls and steps round a trunk
+  trunk(a, b) {
+    const g = this.g, T = g.c && g.c.treeAt, S = this.shun, d = d2(a, b), n = Math.max(1, Math.ceil(d / 0.5)); if (!T && !S.length) return false; const p = new THREE.Vector3();
+    for (let i = 1; i <= n; i++) { const x = a.x + (b.x - a.x) * i / n, z = a.z + (b.z - a.z) * i / n; if (S.some((s) => (s.x - x) ** 2 + (s.z - z) ** 2 < s.r * s.r)) return true; if (T && T(g.sceneOf(p.set(x, a.y || 0, z)), 0.15)) return true; }
+    return false;
   }
   // a spot meant for somebody beside `at`: itself, or when a wall is between, the nearest open one on this side
   beside(at, p) {
