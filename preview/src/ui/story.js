@@ -172,7 +172,9 @@ function flameTexture() {
     x.beginPath(); x.moveTo(fx - w * 0.6, 125); x.bezierCurveTo(fx - w * 1.35, 126 - h * 0.35, tx - w * 0.2, 126 - h * 0.55, tx, top);
     x.bezierCurveTo(tx + w * 0.15, 126 - h * 0.6, fx + w * 1.35, 126 - h * 0.35, fx + w * 0.6, 125); x.closePath(); x.fill();
   }
-  x.filter = 'none'; x.globalCompositeOperation = 'source-over';
+  // the foot fades out (it was cut off in a straight line on the ground)
+  x.filter = 'none'; x.globalCompositeOperation = 'destination-in'; const foot = x.createLinearGradient(0, 102, 0, 127); foot.addColorStop(0, 'rgba(0,0,0,1)'); foot.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = foot; x.fillRect(0, 0, 64, 128);
+  x.globalCompositeOperation = 'source-over';
   flameTex = new THREE.CanvasTexture(c); flameTex.colorSpace = THREE.SRGBColorSpace; return flameTex;
 }
 let glowTex = null;
