@@ -16,7 +16,7 @@ export const ACT_IDS = [
   'embrace', 'kneel', 'sit', 'lie', 'sleep', 'dead', 'wounded', 'bound', 'pray', 'pray_fire', 'teach', 'stately', 'attend',
   'shoot_bow', 'aim_bow', 'hold_bow', 'fight', 'hold_weapon', 'spear_guard', 'hold_torch', 'drum', 'conch', 'dance', 'wrestle', 'carry',
   'carry_pot', 'hammer', 'sweep', 'draw_water', 'sell', 'herd', 'wash', 'row', 'cook', 'play', 'read_scroll', 'tend', 'proclaim',
-  'ride', 'drive',
+  'ride', 'drive', 'held', 'grip', 'fist', 'palm',
 ];
 
 // ---------------------------------------------------------------- who he is (the spawn's model / ids)

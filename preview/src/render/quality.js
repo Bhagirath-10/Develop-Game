@@ -24,7 +24,7 @@ export const TIERS = {
     viewDist: 520,
   },
   low: {
-    name: 'low', pixelRatio: 1, cascades: 1, shadowMap: 1024, shadowFar: 70, shadowEvery: 2, ao: false, aoHalf: true, bloom: false, smaa: false,
+    name: 'low', pixelRatio: 1, cascades: 1, shadowMap: 2048 /* (15 cm a point at 1024: wider than an ankle, the shadow began beside the feet) */, shadowFar: 70, shadowEvery: 2, ao: false, aoHalf: true, bloom: false, smaa: false,
     dof: false, grass: { radius: 18, cell: 1.4 }, motes: 0, footDust: true, nearTrees: 60, nearProps: 60, nearAnimals: 8,
     viewDist: 900, crowdShadows: 22,      // (with the phone's lighter building of the world and the people, RQ.light: whole tiles of desktop trees and town were 7 million triangles a frame)
   },

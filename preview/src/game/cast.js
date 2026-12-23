@@ -1,7 +1,7 @@
 // Who plays whom.  Every person of the epic (game/characters/roster.json) has a body of their own; everybody else (a
 // guard, a groom, a potter's wife, a boy ...) is played by one of the ordinary bodies (game/characters/bodies.json),
 // picked by what the mission calls him, his sex and his age, and never by a named person's body.  Two of the same body
-// near each other get other dyes.  Which bodies are built is the manifest's list (pipeline/cast_plan.py counts them).
+// near each other get other dyes (dye.js).  Which bodies are built is the manifest's list (pipeline/cast_plan.py counts them).
 //   cast.load(base, manifest)        reads the two files (main.js, before the first person)
 //   castFor(g, req, spec, at)        the spec of a person about to be spawned (game.js spawnNpc)
 //   standFor(id, here)               the body to show while a person's own is still being downloaded (content.js)
@@ -13,14 +13,6 @@ const SERVES = /attendant|steward|servant|guard|groom|maid|driver|captain|horse|
 const OLD = /(^|_)(old|elder|elders|grand|grandfather|grandmother|patriarch|veteran|midwife)(_|\d|$)/;
 const CHILD = /(^|_)(boy|girl|child|children|infant|kid|apprentice|child_herder)(_|\d|$)/;
 const FEMALE = /queen|woman|women|wife|(^|_)maid|mother|princess|girl|lady|ladies|dasi|female|daughter|sister|sairandhri|bride|nurse|widow|midwife|dancer|dhatreyika|pushkala|weaver_w/;
-// plain dyes of the period (madder, indigo, turmeric, leaf, earth) for the second of two alike (linear rgb, by material)
-const DYES = [
-  { Dhoti: [0.45, 0.4, 0.3], Uttariya: [0.05, 0.08, 0.25], Sash: [0.4, 0.3, 0.05], Turban: [0.35, 0.05, 0.03], Choli: [0.05, 0.08, 0.25] },
-  { Dhoti: [0.35, 0.27, 0.18], Uttariya: [0.25, 0.2, 0.12], Sash: [0.5, 0.1, 0.04], Turban: [0.5, 0.45, 0.35], Choli: [0.5, 0.1, 0.04] },
-  { Dhoti: [0.6, 0.55, 0.42], Uttariya: [0.55, 0.35, 0.03], Sash: [0.2, 0.06, 0.03], Turban: [0.55, 0.35, 0.03], Choli: [0.2, 0.06, 0.03] },
-  { Dhoti: [0.5, 0.45, 0.35], Uttariya: [0.08, 0.2, 0.1], Sash: [0.45, 0.3, 0.08], Turban: [0.08, 0.2, 0.1], Choli: [0.45, 0.3, 0.08] },
-  { Dhoti: [0.3, 0.06, 0.03], Uttariya: [0.6, 0.55, 0.42], Sash: [0.12, 0.1, 0.08], Turban: [0.12, 0.1, 0.08], Choli: [0.6, 0.5, 0.3] },
-];
 const hash = (s) => { let h = 2166136261; for (const ch of String(s)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
 export const ageOf = (years) => (years < 15 ? 'child' : years >= 55 ? 'old' : 'adult');
 
@@ -87,7 +79,7 @@ export function castFor(g, req, spec, at) {
   const part = partOf(req); const key = `${id}|${req.model || ''}|${req.localId || ''}|${req.entityId || ''}`;
   // (one that is already on the phone, while the rest is being downloaded)
   const b = (g.c && g.c.bodyHere && pickBody(part, key, near, g.c.bodyHere)) || pickBody(part, key, near); if (!b) return spec;
-  return { char: b.id, ordinary: true, dye: near.get(b.id) ? DYES[hash(key) % DYES.length] : /^enc_/.test(req.model || '') && spec && spec.fallback ? spec.fallback.colours || null : null };
+  return { char: b.id, ordinary: true, dye: /^enc_/.test(req.model || '') && spec && spec.fallback ? spec.fallback.colours || null : null };
 }
 // content.js: the person's own body is still being downloaded; here(id): whether a body is in.  Never a named person's.
 export function standFor(id, sex, here) {

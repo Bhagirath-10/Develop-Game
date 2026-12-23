@@ -7,6 +7,8 @@
 //   M8  a save of the first format (no version) opens; one of a newer game is refused with a word;
 //   M7  five minutes of quiet free play: an autosave;
 //   M9, D14  the mace on his back and the horse he rode come back with the save;
+//   M6  all saves to a file and back; a foreign, broken, changed, too big or newer file and a full storage change no
+//       save; a header with page code in it is cleaned; the Android app's file bridge (SaveFiles.java) is called;
 //   O7  a load that hangs: Back to title on the loading screen.
 //   cd preview && npm run build && node test_saves.mjs        (CI=1: slow-runner waits)
 // Writes preview/out/saves/report.json and pictures; exits 1 on a failed check or a page error.
@@ -144,7 +146,7 @@ async function run(name, ctxOpts) {
 
   // M6: all saves to a file, the browser's storage cleared, the file read back: the same game
   {
-    const file = await E(() => JSON.stringify(window.__preview.ui.saves2.file()));
+    const file = await E(async () => JSON.stringify(await window.__preview.ui.saves2.file()));
     const n0 = (await keys()).length;
     await E(() => { for (const k of window.__preview.ui.saves2.keys()) localStorage.removeItem(k); });
     await page.keyboard.press('Escape'); await waitMode('pause');
@@ -156,6 +158,47 @@ async function run(name, ctxOpts) {
     await E(() => window.__preview.ui.loadSlot('manual_05')); await waitMode('play'); await sleep(500);
     const k5 = await E(() => window.__preview.ui.saves2.kit());
     check(`${name}: M6 the saves written to a file and read back after the storage was cleared: the same game`, n0 > 0 && n1 >= 3 && k5 && k5.back === 'mace', { n0, n1, k5 });
+    // files that are not good: told, and every save stays as it is
+    const all = () => E(() => JSON.stringify(window.__preview.ui.saves2.keys().map((k) => [k, localStorage.getItem(k)])));
+    const openLoad = async () => { await page.keyboard.press('Escape'); await waitMode('pause'); await page.click('[data-ui="load"]'); await page.waitForSelector('[data-ui="saves_from_file"]', { timeout: 30000 * SLOW }); };
+    const modal = async () => { await page.waitForSelector('.ui-modal p', { timeout: 60000 * SLOW }); return E(() => document.querySelector('.ui-modal p').textContent); };
+    const yes = async () => { await page.click('.ui-modal [data-ui="modal_yes"]'); await sleep(300); };
+    const give = (text) => page.setInputFiles('.sv-file input[type="file"]', { name: 'x.json', mimeType: 'application/json', buffer: Buffer.from(text) });
+    const J = () => JSON.parse(file); const str = JSON.stringify;
+    const changed = J(); for (const v of Object.values(changed.saves)) v.body.economy_test = 1;
+    const noSum = J(); for (const v of Object.values(noSum.saves)) delete v.checksum;
+    const newer = J(); newer.format_version = 9;
+    const names = J(); names.saves = { '../x': names.saves.manual_05, manual_99: names.saves.manual_05 };
+    await openLoad(); const b0 = await all(); const out = {};
+    for (const [k, text, want] of [['foreign', '{"name":"a","version":2}', /No good save/], ['not json', '\u0000\u0001PK junk', /No good save/], ['empty', '', /No good save/], ['cut off', file.slice(0, file.length >> 1), /No good save/],
+      ['changed', str(changed), /No good save/], ['no checksum', str(noSum), /No good save/], ['other slots', str(names), /No good save/], ['newer', str(newer), /newer game/], ['too big', ' '.repeat(17 * 1024 * 1024), /too big/]]) {
+      await give(text); const m = await modal(); await yes(); out[k] = want.test(m) && (await all()) === b0 ? 'ok' : m;
+    }
+    check(`${name}: M6 a file that is not good is refused with a word, and every save stays as it is`, Object.values(out).every((v) => v === 'ok'), out);
+    // the storage full: all or nothing
+    await give(file); await modal();
+    await E(() => { window.__realSet = Storage.prototype.setItem; let n = 0; Storage.prototype.setItem = function (k, v) { if (k.includes('rathayuga.save.') && !window.__room && ++n % 3 === 0) { window.__fails = (window.__fails || 0) + 1; if (window.__fails >= 2) window.__room = true; throw new DOMException('full', 'QuotaExceededError'); } return window.__realSet.call(this, k, v); }; });
+    await yes(); const full = await modal(); await E(() => { Storage.prototype.setItem = window.__realSet; }); await yes();
+    check(`${name}: M6 the storage is full half way: every save is as it was, and the player is told`, /No space/.test(full) && (await E(() => window.__fails)) === 2 && (await all()) === b0, { full });
+    // one broken save among good ones, and a header with page code in it (the header has no checksum)
+    const part = J(); const m5 = part.saves.manual_05; part.saves.manual_06 = { ...m5, body: { ...m5.body, x: 1 } }; part.saves.chapter_01 = m5; part.story = { reached: 3, endings: ['kuru', 'x'] };
+    m5.header = { ...m5.header, thumbnail: 'x" onerror="window.__evil=1', mission: '<img src=x onerror="window.__evil=1">', seq: 1e300 };
+    const r = await E((t) => window.__preview.ui.saves2.readFile(t), str(part));
+    await give(str(part)); await modal(); await yes(); const partSaid = await modal(); await yes(); await sleep(500);
+    const h5 = r.headers.find((h) => h.slot === 'manual_05');
+    const now = await E(() => ({ evil: window.__evil || 0, six: !!window.__preview.ui.saves2.raw('manual_06'), ch: !!window.__preview.ui.saves2.raw('chapter_01') }));
+    check(`${name}: M6 the good saves of a partly broken file are read, page code in a header is not`, r.left === 1 && !r.slots.includes('manual_06') && h5 && h5.thumbnail === null && !('mission' in h5) && !('seq' in h5) && /Some were broken/.test(partSaid)
+      && r.story.reached === 3 && str(r.story.endings) === '["kuru"]' && now.evil === 0 && !now.six && now.ch, { left: r.left, slots: r.slots, h5: h5 && { ...h5, place_name: undefined }, partSaid, now });
+    // the Android app: its bridge gets the text, its word comes back to the player
+    await E(() => { window.RathayugaFiles = { save: (n, t) => { window.__gave = { n, saves: Object.keys(JSON.parse(t).saves).length }; return 'asked'; } }; });
+    await page.click('[data-ui="saves_to_file"]'); await page.waitForFunction(() => window.__gave, null, { timeout: 30000 * SLOW });
+    const gave = await E(() => window.__gave); await E(() => window.__rathayugaFile('saved')); const said = await modal(); await shot('file_saved', 'the app wrote the file'); await yes();
+    await E(() => window.__rathayugaFile('cancelled')); const quiet = await E(() => !document.querySelector('.ui-modal'));
+    await E(() => { delete window.RathayugaFiles; });
+    const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 60000 * SLOW }), page.click('[data-ui="saves_to_file"]')]);
+    const text = fs.readFileSync(await dl.path(), 'utf8'); const back = await E((t) => window.__preview.ui.saves2.readFile(t), text);
+    check(`${name}: M6 in the app the file goes to its picker, in a browser it is a download; both hold the saves`, /^rathayuga-saves-\d{4}-\d\d-\d\d\.json$/.test(gave.n) && gave.saves >= 3 && /in the file/.test(said) && quiet && back.slots.length === gave.saves && back.left === 0, { gave, said, quiet, dl: dl.suggestedFilename(), back: back.slots });
+    await page.keyboard.press('Escape'); await sleep(300); await page.keyboard.press('Escape'); await waitMode('play').catch(() => {});
   }
   // O7: a load that hangs: Back to title
   await E(() => { window.__preview.ui.saves2.stuckAfter(3); window.__preview.ui.saves2.hangNextLoad(); });

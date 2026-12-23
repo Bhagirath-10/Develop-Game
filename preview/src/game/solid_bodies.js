@@ -42,7 +42,7 @@ export function listBodies(c, range = 45, out = []) {
   const s = c.state, g = c.game(), h = c.ctl(), hp = s.pos, r2 = range * range;
   const near = (p) => (p.x - hp.x) ** 2 + (p.z - hp.z) ** 2 < r2;
   const m = h && h.mount; const seated = !!(m && (m.riding || m.driving)) || !!(g && g.sys && g.sys.vehicle);
-  out.push({ id: 'hero', kind: 'hero', name: 'hero', pos: hp.clone(), yaw: s.yaw, h: (c.hero.rig && c.hero.rig.height) || 1.75, r: R_PERSON, state: 'stand',
+  out.push({ id: 'hero', kind: 'hero', name: 'hero', pos: hp.clone(), yaw: s.yaw, h: (c.hero.rig && c.hero.rig.height) || 1.75, r: R_PERSON, state: h && h.acts && h.acts.busy && (h.acts.busy.kind === 'sit' || h.acts.busy.ground) ? 'sit' : 'stand',        // (on a cot, a stool, the ground: he is where he sat down)
     obj: c.hero.obj, rig: c.hero.rig, ref: s, seated, fly: !!s.fast, air: !!(h && h.moves && (h.moves.air || h.moves.swim || h.moves.action || Math.abs(h.moves.vy || 0) > 0.01)) || Math.abs(s.vy || 0) > 0.01,       // a jump, a vault, a drop off a step, the water
     held: h && h.acts && h.acts.busy && h.acts.busy.kind === 'takedown' ? h.acts.busy.a.ref : null, transit: !!(m && m.transit) || !!(h && h.elephants && h.elephants.climb),
     robot: !!(g && g.autopilot && g.autopilot.on) });        // the tests' mission robot walks him in straight lines, through houses

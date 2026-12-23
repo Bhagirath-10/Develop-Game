@@ -460,7 +460,8 @@
       "lines": [
         {
           "speaker": "npc_x_rope_cutter",
-          "mood": "afraid",
+          "mood": "afraid", "to": "hero", "shot": "two", "anim": "held",
+          "acts": [ { "id": "cutter", "act": "held", "target": "hero", "near": 1.12, "side": true, "seconds": 24 }, { "id": "hero", "act": "grip", "seconds": 24 } ],
           "text": {
             "key": "d.ch01a.confess.1",
             "en": "Let go! A man in the prince's colours paid me.",
@@ -469,12 +470,12 @@
         },
         {
           "speaker": "npc_x_rope_cutter",
-          "mood": "afraid",
+          "mood": "afraid", "to": "hero", "anim": "held",
           "text": { "key": "d.ch01a.confess.2", "en": "One post down, he said. Only a show spoiled.", "hi": "बस एक खंभा गिराना था। तमाशा बिगाड़ना था।" }
         },
         {
           "speaker": "p_sainik",
-          "mood": "angry",
+          "mood": "angry", "to": "npc_x_rope_cutter", "anim": "grip",
           "text": { "key": "d.ch01a.confess.3", "en": "A post on a man's head is no show.", "hi": "आदमी के सिर पर खंभा तमाशा नहीं है।" }
         }
       ]

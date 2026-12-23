@@ -27,6 +27,7 @@ const SPEAR_UP = { armR: A([0.32, -0.85, 0.3], [0.02, 0.35, 0.95]) };
 const STAFF = { armR: A([0.3, -0.75, 0.5], [0.05, 0.25, 0.95]) };
 const COWER = { ...both(A([0.4, 0.45, 0.8], [0.15, 0.95, 0.25])), spine: [0, 0.45, 0] };
 const BOUND = { ...both(A([0.2, -0.85, -0.45], [-0.7, -0.25, -0.65])), spine: [0, 0.25, 0] };
+const HELD = { armL: A([-0.95, -0.15, 0.2], [-0.98, -0.12, 0.12]), armR: A([0.35, -0.7, 0.5], [-0.3, 0.75, 0.55]), spine: [0.1, 0.05, -0.22] };
 const k = (period, ...keys) => ({ keys, period });
 
 export const ACTS = {
@@ -107,6 +108,12 @@ export const ACTS = {
   proclaim: { clip: 'talk', pose: k(3, [0, { armR: A([0.4, 0.6, 0.7], [0.3, 0.9, 0.3]) }], [0.5, { armR: A([0.45, 0.4, 0.8], [0.5, 0.75, 0.4]) }], [1, { armR: A([0.4, 0.6, 0.7], [0.3, 0.9, 0.3]) }]) },
   ride: { pose: MOVES.ride, walk: true },
   drive: { pose: MOVES.drive, walk: true },
+  // held by the arm (his left, by the one who stands there: a line's acts with side), leaning away from him; and the one who grips
+  held: { pose: k(1.1, [0, HELD], [0.5, { ...HELD, spine: [0.12, -0.02, -0.3] }], [1, HELD]), head: 0.05 },
+  grip: { pose: { armR: A([0.18, -0.42, 0.9], [-0.05, -0.02, 1]), spine: [0.18, 0.1, 0] } },
+  // at the dice: his fist on the board; the fist opened, and a nut lies in it
+  fist: { clip: 'sit_cross', ground: 'sit', pose: { armR: A([0.16, -0.72, 0.62], [-0.12, -0.2, 0.97]), spine: [0, 0.2, 0] }, hands: { R: { curl: 1, palm: -1 } } },
+  palm: { clip: 'sit_cross', ground: 'sit', pose: { armR: A([0.16, -0.72, 0.62], [-0.12, -0.14, 0.98]), spine: [0, 0.12, 0] }, hands: { R: { curl: 0, palm: 1 } }, props: { R: 'nut' }, lies: 'R' },
 };
 // how far each ground act drops the body (m for a body of 1.75 m)
 export const DROP = { kneel: 0.45, heels: 0.62, sit: 0 };

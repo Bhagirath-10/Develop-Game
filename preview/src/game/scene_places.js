@@ -179,7 +179,7 @@ export const SETS = {
   // The field of the display of arms (ch01 raises it, ch02 plays on it).  The critical edition: level ground measured by Drona, an
   // offering, a tall viewing hall with nets of pearls and gold, high platforms built by the townspeople.  Their shape is ours.
   arena: {
-    see: 260, keep: 330, seen: 130, crowd: { hop: true, sides: 6, bodies: 6, tris: 220 },
+    see: 260, keep: 330, seen: 130, crowd: { hop: true, sides: 6, plain: true },
     state(g) {
       const id = g.runner && g.runner.state !== 'idle' && g.def ? g.def.id : '', st = g.runner && g.runner.ctx && g.runner.ctx.stage ? g.runner.ctx.stage.id : '', ch = (id && g.def.chapter) || g.progress.chapter;
       if (id === 'ch01_raising_the_arena') return /^(intro|clear_ground|measure|the_rite)$/.test(st) ? 'ground' : /^(haul_timber|raise_pavilion|the_cut_rope|the_confession)$/.test(st) ? 'frame' : 'built';
@@ -240,7 +240,7 @@ export const SETS = {
   },
   // The stand beside the start of the arena road (ch02, the race): two rows of benches under a cloth; people along the rope at the start.
   race_stand: {
-    see: 170, keep: 230, crowd: { hop: true, bodies: 5, tris: 320 }, turn: Math.PI / 2,          // (the front looks east, to the road)
+    see: 170, keep: 230, crowd: { hop: true, plain: true }, turn: Math.PI / 2,          // (the front looks east, to the road)
     state: (g) => (g.progress.chapter <= 1 && !(g.def && g.def.chapter > 1) ? null : g.runner && g.runner.state !== 'idle' && g.def && g.def.id === 'ch02_race_for_anga' ? 'race' : 'on'),
     make(T, state) { const y = T.y(0, -3); T.tiers(0, -1.6, 14, 0, 3, 0.45, state === 'race' ? 0.6 : null); T.awning(0, -9.2, 9, 3.2, 3.6, C.ochre, C.red); void y; for (const x of [-8.4, 8.4]) T.flag(x, 0.6, 6, x < 0 ? C.red : C.blue, 2); T.thing('jar', -8, -3); T.thing('jar', -8.5, -3.4); T.thing('bench', 9.2, -2.4, 1.2);
       if (state === 'race') { T.rope([[-9, 26], [-5, 26.4], [-1, 26.6], [3, 26.6], [7, 26.4]]); for (let i = 0; i < 15; i++) T.watch(-9 + i * 1.15, 24.6 - (i % 3) * 0.8, 2, 45, i % 2 ? 'cheer' : 'idle'); } },
@@ -279,7 +279,7 @@ export const SETS = {
   palace_store: { see: 95, keep: 125, make(T) { T.shed(0, -5.4, 9.4, 4.4, 0, { h: 2.8 }); const y = T.y(0, -5.4) + 0.2; for (let i = 0; i < 7; i++) for (let k = 0; k < 2; k++) if (i !== 3) T.thing('jar', -3.9 + i * 0.62, -6.9 + k * 0.55, 0, y, i % 3 ? C.clay : C.dark); for (let i = 0; i < 6; i++) T.thing('sack', 1.6 + (i % 3) * 0.62, -6.8 + Math.floor(i / 3) * 0.6, i, y + (i > 4 ? 0.1 : 0)); T.thing('chest', 3.9, -6.6, 1.5, y); T.thing('chest', 3.9, -5.4, 1.6, y); T.thing('rolls', 3.7, -4.5, 0.4, y); T.box('timber', 3.4, 0.08, 0.6, -2.4, y + 0.7, -4.4); for (const x of [-3.9, -0.9]) T.box('timber', 0.1, 0.7, 0.5, x, y, -4.4); T.thing('goldJar', -3.4, -4.4, 0, y + 0.78); T.thing('basket', -2.5, -4.4, 0, y + 0.78); T.thing('basket', -1.6, -4.4, 0, y + 0.78, C.ochre); for (const x of [-5.6, 5.6]) T.lamp(x, -2.8, 1.5); T.thing('sack', 6.2, -4.8); T.thing('sack', 6.8, -4.6); T.thing('basket', -6.4, -4.7); T.thing('jar', -6.2, -5.6); } },
   // The market lane (ch01, ch02, ch03): a small square off the lane where the smiths' and drivers' wares, grain, cloth and garlands are sold.
   market_lane: {
-    see: 95, keep: 125, turn: Math.PI / 2, crowd: { bodies: 4, tris: 420 },             // (open to the lane on the east)
+    see: 95, keep: 125, turn: Math.PI / 2, crowd: { bodies: 4 },             // (open to the lane on the east)
     make(T) {
       const stall = (x, z, cloth, goods) => { T.awning(x, z, 3, 2.1, 2.35, cloth, C.linen); const y = T.y(x, z + 0.3); T.box('timber', 2.6, 0.08, 0.8, x, y + 0.62, z + 0.45); for (const k of [-1.2, 1.2]) T.box('timber', 0.09, 0.62, 0.7, x + k, y, z + 0.45); T.solids.push([x - 0.8, z + 0.4, 0.5], [x, z + 0.4, 0.5], [x + 0.8, z + 0.4, 0.5]); goods(x, z, y + 0.7); };
       stall(-6.3, -7.4, C.ochre, (x, z, y) => { for (let i = 0; i < 4; i++) T.thing('basket', x - 0.95 + i * 0.62, z + 0.45, i, y, [C.straw, 0xc9b27a, 0x7d5a30, 0x9aa04a][i]); T.thing('sack', x - 1.1, z - 0.6); T.thing('sack', x - 0.4, z - 0.7); T.thing('sack', x + 0.9, z + 1.4); });
@@ -306,7 +306,7 @@ export const SETS = {
   },
   // The heart of the levy camp (ch03): the princes' open tent with its standard, cooking fires, arms on rails, cars and horses.  Ours.
   levy_camp: {
-    see: 170, keep: 240, crowd: { bodies: 4, tris: 380 },
+    see: 170, keep: 240, crowd: { bodies: 4, tris: 700 },
     make(T) {
       T.awning(0, -9, 9, 5.4, 3.6, C.red, C.ochre); T.lay(C.blue, 8, 4.6, 0, -9, 0, 0.03); for (const x of [-2.4, 0, 2.4]) { T.box(C.wood, 1.5, 0.4, 0.8, x, T.y(x, -10.6), -10.6); T.box(x ? C.ochre : C.gold, 1.4, 0.07, 0.75, x, T.y(x, -10.6) + 0.4, -10.6); } for (const x of [-3, 0, 3]) T.hang(C.ochre, 2.9, 2.7, x, T.y(x, -11.7) + 3.3, -11.7, 0, 6);
       T.flag(-6, -6.4, 7.6, C.gold, 2.6); T.flag(6, -6.4, 6.6, C.red, 2.1); T.arms(-8.4, -7.4, 0.5, 9); T.arms(8.4, -7.6, -0.5, 9);
@@ -318,7 +318,7 @@ export const SETS = {
   },
   // A halt on the road (ch03, the waystation of the Doab): a roofed resting place, a trough, the night's fires, carters who sleep by their load.
   waystation: { see: 150, keep: 210, make(T) { T.shed(0, -8.4, 11, 4.6, 0, { h: 2.6 }); const y = T.y(0, -8.4) + 0.2; for (const x of [-3.8, -1.2, 1.6]) T.box(C.mat, 1.0, 0.03, 2.0, x, y, -8.6, 0.05 * x); for (let i = 0; i < 6; i++) T.thing('sack', 3.4 + (i % 3) * 0.6, -9.6 + Math.floor(i / 3) * 0.7, i, y); T.thing('jar', -4.9, -7, 0, y); T.thing('jar', -4.4, -6.8, 0, y); T.lamp(-5.9, -5.4, 1.6); T.lamp(5.9, -5.4, 1.6); T.fire(-8, -2.2, 0.55, 'fire'); T.fire(8.6, 3.2, 0.5, 'hearth'); T.box('timber', 3, 0.5, 0.7, 11, T.y(11, -4), -4, 0.2); T.box(0x3b4a4c, 2.8, 0.02, 0.5, 11, T.y(11, -4) + 0.46, -4, 0.2); T.thing('bundle', -10.6, -5.6, 0.4); T.thing('logs', -10, -0.4, 1.2); T.chariot(-12.6, -7, 1.2, true); T.beast('bullock', 13, -5.4, -0.5, 1); T.beast('bullock', 13.2, -2.6, -2.2, 0); T.flag(6.8, -5.2, 5.4, C.ochre, 1.7); },
-    people(T) { for (const [x, z, tx, tz] of [[-9.4, -3, -8, -2.2], [-8.4, -3.9, -8, -2.2], [-6.5, -1.6, -8, -2.2]]) T.watch(x, z, tx, tz, 'sit'); }, crowd: { bodies: 3, tris: 420 } },
+    people(T) { for (const [x, z, tx, tz] of [[-9.4, -3, -8, -2.2], [-8.4, -3.9, -8, -2.2], [-6.5, -1.6, -8, -2.2]]) T.watch(x, z, tx, tz, 'sit'); }, crowd: { bodies: 3 } },
   // A relay of the king's road (ch03): fresh horses in an open stall, water, a groom's hut.
   relay: { see: 150, keep: 210, make(T) { stable(T, C.ochre, 3); T.hut(-10.4, -4.6, 1.8, 0.9); T.flag(7.8, 1.2, 5.6, C.ochre, 1.8); T.chariot(9.6, -3.2, -2.2, true); } },
   // The nets of the hunt on their posts, brush, the carried game poles (ch01).
@@ -339,7 +339,7 @@ export const SETS = {
     T.stick(C.wood, [2.4, y + 0.5, d + 2], [3.2, y + 0.8, d + 8.6], 0.04, 0.035, 6); T.lamp(-3.4, -1.6, 1.5);
   } },
   // Ahichchhatra hears its new lord (ch03): a cloth on the ground, the first grain and the cattle of the king's share, a bare pole for the standard, the people of the town.  Only in that mission.
-  assembly: { see: 150, keep: 210, crowd: { bodies: 5, tris: 420 }, state: (g) => (g.def && g.def.id === 'ch03_the_new_border' ? 'on' : null),
+  assembly: { see: 150, keep: 210, crowd: { plain: true, near: true }, state: (g) => (g.def && g.def.id === 'ch03_the_new_border' ? 'on' : null),
     make(T) {
       T.lay(C.red, 5.4, 3, 0, -1.6); T.lay(C.linen, 4.6, 2.2, 0, -1.6, 0, 0.035); for (let i = 0; i < 6; i++) T.thing(i % 2 ? 'basket' : 'sack', -4.4 - (i % 3) * 0.7, -2.6 + Math.floor(i / 3) * 0.8, i); for (const x of [3.4, 4.1]) T.thing('jar', x, -2.8, x);
       T.stick(C.wood, [6.2, T.y(6.2, -3.4) - 0.2, -3.4], [6.2, T.y(6.2, -3.4) + 7.4, -3.4], 0.09, 0.05, 8); T.stick(C.linen, [6.27, T.y(6.2, -3.4) + 0.6, -3.35], [6.23, T.y(6.2, -3.4) + 7.2, -3.36], 0.014, 0.014, 4); T.solids.push([6.2, -3.4, 0.2]);

@@ -26,10 +26,9 @@ export function propLook(model, hc) {
 export function hideDriven(game) {
   let last = null;
   game.bus.on('PlayerVehicleChanged', (e) => {
-    // he let it go: the car he drove still stands where he left it (player/mount.js), so the mission's own stays away (two cars
-    // stood in each other, the horses of the one in the car of the other)
-    const m = game.c.heroControls && game.c.heroControls.mount, was = e.vehicle ? null : last, own = was && m && m.chariot; last = e.vehicle || last;
-    for (const p of game.props.values()) if (p.look) p.obj.visible = !(e.vehicle && p.localId === e.vehicle) && !(own && p.localId === was && Math.hypot(m.chariot.pos.x - p.pos.x - game.root.position.x, m.chariot.pos.z - p.pos.z - game.root.position.z) < 30);
+    // (once driven it stays away: he keeps the reins of his own chariot when the mission lets the vehicle go, and the
+    // copy came back on the very spot, two chariots in one, solid.js)
+    for (const p of game.props.values()) if (p.look) { if (e.vehicle && p.localId === e.vehicle) p.driven = true; p.obj.visible = !p.driven; }
   });
 }
 

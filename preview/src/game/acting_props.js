@@ -46,6 +46,9 @@ const MAKE = {
   conch: () => mergeGeometries([part(new THREE.ConeGeometry(0.05, 0.2, 8), WHITE, M(0, 0.08, 0)), part(new THREE.SphereGeometry(0.055, 8, 6), WHITE, M(0, -0.02, 0))], false),
   cloth: () => mergeGeometries([part(new THREE.BoxGeometry(0.06, 0.5, 0.02), 0xd8cfb8, M(0, -0.2, 0))], false),
   bundle: () => mergeGeometries([part(new THREE.SphereGeometry(0.2, 8, 6).scale(1.2, 0.8, 0.9), 0xb8a47a, M(0, -0.05, 0)), part(new THREE.TorusGeometry(0.12, 0.012, 4, 10), DARK, M(0, 0.1, 0, Math.PI / 2))], false),
+  // a water pot on the head: it stands on a ring of twisted cloth (indhoni), the ring's under side at the origin
+  pot: () => mergeGeometries([part(new THREE.TorusGeometry(0.062, 0.02, 6, 14), 0xa8583a, M(0, 0.018, 0, Math.PI / 2)), part(new THREE.SphereGeometry(0.13, 12, 8), CLAY, M(0, 0.142, 0)),
+    part(new THREE.CylinderGeometry(0.075, 0.058, 0.05, 12), 0x7a3e22, M(0, 0.285, 0))], false),
   // on the ground before him
   anvil: () => mergeGeometries([part(new THREE.BoxGeometry(0.3, 0.32, 0.22), IRON, M(0, 0.16, 0)), part(new THREE.BoxGeometry(0.38, 0.06, 0.14), IRON, M(0, 0.35, 0)),
     part(new THREE.BoxGeometry(0.22, 0.02, 0.03), 0xd06020, M(0, 0.39, 0)), part(new THREE.CylinderGeometry(0.18, 0.22, 0.12, 8), WOOD, M(0, 0.03, 0))], false),
@@ -64,9 +67,10 @@ const MAKE = {
     for (let i = 0; i < 3; i++) parts.push(part(new THREE.CylinderGeometry(0.02, 0.025, 0.36, 5), WOOD, M(0, 0.06, 0, Math.PI / 2, i * 1.05, 0.25)));
     return mergeGeometries(parts, false);
   },
+  nut: () => mergeGeometries([part(new THREE.SphereGeometry(0.017, 9, 7).scale(1, 0.8, 1.25), 0x4a2a14, M(0, 0, 0)), part(new THREE.ConeGeometry(0.005, 0.01, 5), DARK, M(0, 0, 0.022, Math.PI / 2))], false),      // a vibhitaka nut, the die of the old game
   bowl: () => mergeGeometries([part(new THREE.SphereGeometry(0.09, 8, 5, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), 0x7a5a3a, M(0, 0.09, 0))], false),
 };
-const WEAPON_IDS = new Set(['sword', 'spear', 'mace', 'shield', 'pot']);
+const WEAPON_IDS = new Set(['sword', 'spear', 'mace', 'shield']);
 const geos = new Map();
 function geoOf(id) {
   if (geos.has(id)) return geos.get(id);

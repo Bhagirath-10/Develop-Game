@@ -57,10 +57,18 @@ export class ColdOpen {
     const dim = g.c.looks && g.c.looks.T.phone ? 0.3 : 1;
     const tex = glowTexture();
     const fire = new THREE.Group(); fire.name = 'cold_open_fire';
+    // (low on the horizon, orange and flat, not big clouds in the sky: two pink stains were seen there, int5 01_cold_open)
     for (let k = 0; k < 9; k++) {
-      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: k % 3 ? 0xff6a1a : 0xffb347, transparent: true, opacity: (k > 5 ? 0.35 : 0.6) * dim, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
-      const p = gate.clone().addScaledVector(inward, 34 + k * 9).addScaledVector(side, ((k * 37) % 9) * 5 - 20); p.y = (g.ground(p) ?? p.y) + 15 + (k % 3) * 5 + (k > 5 ? 12 : 0);    // over the wall: the glow of the camp on the night sky
-      s.position.copy(p); const sc = (k > 5 ? 34 : 18) + (k % 4) * 6; s.scale.set(sc, sc * 0.8, 1); s.userData.base = sc; s.userData.ph = k * 1.7;
+      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: k % 3 ? 0xff7a1c : 0xffa23c, transparent: true, opacity: (k > 5 ? 0.2 : 0.34) * dim, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+      const p = gate.clone().addScaledVector(inward, 34 + k * 9).addScaledVector(side, ((k * 37) % 9) * 5 - 20); p.y = (g.ground(p) ?? p.y) + 10 + (k % 3) * 2.5 + (k > 5 ? 3 : 0);    // just over the wall: the camp's fire low on the night sky
+      s.position.copy(p); const sc = (k > 5 ? 20 : 12) + (k % 4) * 3; s.scale.set(sc, sc * 0.5, 1); s.userData.base = sc; s.userData.ph = k * 1.7; s.userData.flat = true;
+      fire.add(s);
+    }
+    // the smoke of the burning camp: dark, rising slowly over the glow (normal blending: it hides the stars behind it)
+    for (let k = 0; k < 6; k++) {
+      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: 0x231d19, transparent: true, opacity: 0.55, depthWrite: false, fog: false }));
+      const p = gate.clone().addScaledVector(inward, 40 + k * 10).addScaledVector(side, ((k * 23) % 7) * 6 - 18); p.y = (g.ground(p) ?? p.y) + 16 + k * 3;
+      s.position.copy(p); const sc = 18 + (k % 3) * 6; s.scale.set(sc, sc * 0.7, 1); s.userData.base = sc; s.userData.ph = k * 2.9; s.userData.smoke = p.y;
       fire.add(s);
     }
     // and nearer: burning tent cloth and spilled embers between the gate and the hero, low on the ground
@@ -143,7 +151,13 @@ export class ColdOpen {
     if (!this.staged) return;
     this.arm();
     const now = performance.now() / 1000;
-    for (const sp of this.staged.fire.children) { const f = 1 + 0.12 * Math.sin(now * 5.3 + sp.userData.ph) + 0.07 * Math.sin(now * 11.1 + sp.userData.ph * 2); const fl = sp.userData.low ? 1 + 0.18 * Math.sin(now * 9.7 + sp.userData.ph * 3) : 1; sp.scale.set(sp.userData.base * f, sp.userData.base * (sp.userData.low ? 2 * fl : 0.8) * f, 1); }
+    for (const sp of this.staged.fire.children) {
+      const u = sp.userData;
+      if (u.smoke != null) { const r = (now * 0.08 + u.ph) % 1; sp.position.y = u.smoke + r * 14; sp.material.opacity = 0.55 * Math.sin(r * Math.PI); sp.scale.set(u.base * (1 + r * 0.6), u.base * 0.7 * (1 + r * 0.6), 1); continue; }
+      const f = 1 + 0.12 * Math.sin(now * 5.3 + u.ph) + 0.07 * Math.sin(now * 11.1 + u.ph * 2); const fl = u.low ? 1 + 0.18 * Math.sin(now * 9.7 + u.ph * 3) : 1;
+      sp.scale.set(u.base * f, u.base * (u.low ? 2 * fl : u.flat ? 0.5 : 0.8) * f, 1);
+      if (u.flat) { if (u.o0 == null) u.o0 = sp.material.opacity; sp.material.opacity = u.o0 * (0.8 + 0.2 * Math.sin(now * 7.1 + u.ph * 1.3)); }      // (it flickers)
+    }
   }
   update(dt) {
     if (this.i < 0 || !this.staged) return false;

@@ -43,7 +43,7 @@ import { makeEve, eveCard, EVE } from './eve.js';                // "The eve of 
 import { activeEntry } from '../game/heroes_rules.js';
 import { OB6 } from '../game/endcards.js';                        // "Your deeds will decide how this story ends." (doc 18 OB6)
 import { ew } from '../game/endcards_words.js';
-import { installPadMode, notePad, glyph, setPadLang } from './padmode.js';   // touch / keys / a controller (doc 18 MO7)
+import { installPadMode, keysMode, notePad, glyph, setPadLang } from './padmode.js';   // touch / keys / a controller (doc 18 MO7)
 import { padw } from './pad_words.js';
 const TITLE_S = 2.6;                                       // the RATHAYUGA card after the cold open's question (doc 18 OB1)
 
@@ -228,7 +228,7 @@ class Ui {
     // the menu opens when the finger goes up (data-tap: tap.js clicks it and drops the browser's own click of that touch):
     // opened on the press, the rest of the same tap pressed whatever the menu had under the finger
     v.dataset.tap = '1';
-    v.addEventListener('pointerdown', (e) => { this.device = e.pointerType === 'touch' ? 'touch' : this.device === 'pad' ? 'pad' : 'kb'; });
+    v.addEventListener('pointerdown', (e) => { this.device = e.pointerType === 'touch' ? 'touch' : this.device === 'pad' ? 'pad' : keysMode(); });
     v.addEventListener('click', () => { this.toMenu(); if (this.device === 'touch') this.shieldTaps(400); });
     const go = titleContinue(this, v);   // a save: Continue first and focused, then Menu
     this.prof.chip(v);                   // who is playing: tap to switch
@@ -797,6 +797,8 @@ class Ui {
       this.introIndex = beat++;
       await sleep(700);
       this.cold.unstage(); this.session.toGiver(); this.c.setTimeName('morning');
+      // the first look at the city: its tiles in before the shot (an empty meadow under "Hastinapura": int5 04_years_earlier)
+      await this.cityIn(token);
       if (await this.waitIntro(1400, token)) skipped = true;
       card.classList.add('out'); await sleep(450); card.remove();
     } else { this.cold.unstage(); this.session.toGiver(); this.c.setTimeName('morning'); }
@@ -815,6 +817,14 @@ class Ui {
     await this.fadeOut(400);
     await this.enterPlay(() => this.session.startMission(), 0.4);
     this.autosave();                     // the start of the chapter (doc 11 C11.1)
+  }
+  // the tiles of the city's first shot loaded (asked for, waited for up to 10 s under the "Years earlier" card)
+  async cityIn(token) {
+    const S = SHOTS[0], w = this.c.world && this.c.world(); if (!S || !S.look || !w) return;
+    const at = [S.look, S.from, S.to].map((p) => [p[0], p[1]]);
+    try { if (this.c.loadAroundKm) await Promise.race([Promise.all(at.slice(0, 1).map((p) => this.c.loadAroundKm(p[0], p[1]))), sleep(10000)]); } catch { /* streamed later */ }
+    const t0 = performance.now();
+    while (this.introToken === token && performance.now() - t0 < 10000 && !at.slice(0, 1).every((p) => w.tileAt(p[0], p[1]))) await sleep(200);
   }
   // a line's time; `introHeld` (a test hook) stops the clock so a slow machine can take its picture
   // a tap (or a short press of a key) goes on to the next line (holdEnd)
@@ -877,7 +887,7 @@ class Ui {
       this.memory = (save.body.journal && save.body.journal.remembered) || [];
       this.waypoint = null; this.setWaypoint(save.body.journal && save.body.journal.waypoint || null);
       // the save keeps the player's settings too (as asked for the preview; doc 11 C11.5 keeps them per device)
-      if (save.body.settings) for (const [k, v] of Object.entries(save.body.settings)) if (k in this.settings && k !== 'language') this.setSetting(k, v, true);
+      if (save.body.settings) for (const [k, v] of Object.entries(save.body.settings)) if (k in this.settings && k !== 'language' && typeof v === typeof this.settings[k] && !/[<>"]/.test(v)) this.setSetting(k, v, true);   // (a save read from a file may hold anything)
       storeSettings(this.settings);
       this.lastLoad = { slot, ...r, opened: pick.note || null };
       return r;
@@ -1052,7 +1062,7 @@ class Ui {
       if (this.mode === 'intro' && ['Space', 'Enter', 'Escape', 'NumpadEnter'].includes(e.code)) { this.holdEnd('key'); e.stopImmediatePropagation(); }
     }, true);
     addEventListener('pointerdown', (e) => {
-      const dev = e.pointerType === 'touch' ? 'touch' : 'kb';
+      const dev = e.pointerType === 'touch' ? 'touch' : keysMode();
       if (dev !== this.device) { this.device = dev; if (this.mode !== 'play' && this.mode !== 'intro') this.renderHintsOnly(); }
     }, true);
     this.pad = { prev: [], rep: {}, t: 0 };
@@ -1065,7 +1075,7 @@ class Ui {
     if (this.editor) { if (code === 'Escape' || code === 'Backspace') { e.preventDefault(); this.editor.close(); } return; }      // the touch layout editor
     if (this.prof.inputKey(e)) return;                                       // typing a player's name
     if (e.ctrlKey || e.metaKey || e.altKey || /^F\d+$/.test(code)) return;     // browser keys (reload, devtools ...)
-    if (this.device !== 'kb' && !e.repeat) { this.device = 'kb'; if (m !== 'play' && m !== 'intro') this.renderHintsOnly(); }
+    if (this.device !== keysMode() && !e.repeat) { this.device = keysMode(); if (m !== 'play' && m !== 'intro') this.renderHintsOnly(); }
     const eat = () => { e.preventDefault(); e.stopImmediatePropagation(); return true; };
     if (m === 'play') {
       if (e.repeat) return;
@@ -1212,7 +1222,8 @@ class Ui {
       // the scripted parts of the opening in seconds (a line's time, the cards), for test_opening.mjs's clock
       openingPlan: () => ({ cold: COLD_OPEN.map((L) => lineSeconds(u.tx(L))), cards: 0.7 + 1.4 + 0.45 + TITLE_S + 0.45, intro: INTRO.map((L) => lineSeconds(u.tx(L))), loading: 0.4 + 0.4, fight: FIGHT.maxS - 5 }),
       // the cold open's fight: its state, and the end of it (as holding Skip does)
-      fight: () => u.cold.fight.state(), fightResult: () => u.fightResult || null, skipFight: () => { if (u.cold.fight.on) u.cold.fight.finish('skipped'); return true; },
+      fight: () => u.cold.fight.state(), fightResult: () => u.fightResult || null, fightWall: (s) => { FIGHT.wallS = s; return true; }, skipFight: () => { if (u.cold.fight.on) u.cold.fight.finish('skipped'); return true; },
+      pause: (tab) => u.pause(tab), resume: () => u.resume(),   // (android/test/phone_check.mjs)
       _quit: () => u.quitToTitle(),        // (test_realplay.mjs: when the pause menu cannot be reached)
       skipToPlay: () => { u.introToken = null; u.stack = []; u.closeMap(); u.showLoading(false); u.setMode('play'); u.fade.classList.remove('on'); },
     };

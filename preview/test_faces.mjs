@@ -41,6 +41,7 @@ for (const id of ids) {
       await sleep(1000); const f0 = await page.evaluate(() => { window.__preview.game.autopilot().render(5); return window.__preview.frames; }); await page.waitForFunction((f) => window.__preview.frames >= f, f0 + 4);
       const x = await drawnFault(page), all = [...r.bad, ...(x ? ['as drawn: ' + x] : [])]; lines += r.lines; ok = !all.length;
       out = `${r.ready}, ${r.lines} lines${ok ? '' : ': ' + all.join(' | ')}`;
+      if (r.other.length) out += ` (note: ${[...new Set(r.other)].join('; ')})`;
       if (process.env.PICS !== '0') await page.screenshot({ path: path.join(OUT, id + '.jpg'), type: 'jpeg', quality: 70 });
     } else { none++; out = `no scene came (${st && st.status}, at ${st && st.stage}: ${st && st.why})`; }
   } catch (e) { out = String(e && e.message || e).slice(0, 300); }

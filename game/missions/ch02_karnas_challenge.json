@@ -53,7 +53,7 @@
       "id": "challenge",
       "checkpoint": true,
       "on_enter": [
-        { "do": "set_time", "hour": 16 },
+        { "do": "set_time", "hour": 17 },
         { "do": "spawn_npc", "id": "karna", "npc": "npc_karna", "model": "karna", "location": "loc_arena_spot_karna" },
         { "do": "spawn_npc", "id": "arjuna", "npc": "npc_arjuna", "model": "prince", "location": "loc_arena_spot_arjuna" },
         { "do": "spawn_npc", "id": "duryodhana", "npc": "npc_duryodhana", "model": "prince", "location": "loc_arena_spot_duryodhana" },
@@ -290,10 +290,10 @@
       "id": "c_challenge",
       "kind": "cutscene",
       "lines": [
-        { "speaker": "npc_karna", "mood": "proud", "text": { "key": "d.ch02k.ch.1", "en": "Son of Pandu. All you did, I will do, and more.", "hi": "पाण्डुपुत्र। जो तुमने किया, मैं करूँगा, और अधिक।" } },
+        { "speaker": "npc_karna", "to": "npc_arjuna", "mood": "proud", "shot": "low", "text": { "key": "d.ch02k.ch.1", "en": "Son of Pandu. All you did, I will do, and more.", "hi": "पाण्डुपुत्र। जो तुमने किया, मैं करूँगा, और अधिक।" } },
         { "speaker": "p_bhanu", "mood": "afraid", "text": { "key": "d.ch02k.ch.2", "en": "Every shot. Every one. Look at the princes' faces.", "hi": "हर निशाना। हर एक। राजकुमारों के चेहरे देखो।" } },
         { "speaker": "npc_duryodhana", "mood": "proud", "text": { "key": "d.ch02k.ch.3", "en": "Welcome, mighty one! Ask me for anything.", "hi": "स्वागत है, वीर! जो चाहो माँगो।" } },
-        { "speaker": "npc_karna", "mood": "proud", "text": { "key": "d.ch02k.ch.4", "en": "I ask only two things: your friendship, and single combat with Arjuna.", "hi": "मैं केवल दो चीज़ें माँगता हूँ: तुम्हारी मित्रता, और अर्जुन से द्वंद्व युद्ध।" } },
+        { "speaker": "npc_karna", "mood": "proud", "shot": "close", "text": { "key": "d.ch02k.ch.4", "en": "I ask only two things: your friendship, and single combat with Arjuna.", "hi": "मैं केवल दो चीज़ें माँगता हूँ: तुम्हारी मित्रता, और अर्जुन से द्वंद्व युद्ध।" } },
         { "speaker": "npc_arjuna", "mood": "angry", "text": { "key": "d.ch02k.ch.5", "en": "You came uninvited. I will send you where such men go.", "hi": "तुम बिना बुलाए आए। मैं तुम्हें वहीं भेजूँगा जहाँ ऐसे लोग जाते हैं।" } },
         { "speaker": "npc_karna", "mood": "proud", "text": { "key": "d.ch02k.ch.6", "en": "This field is open to all. Speak with arrows, not words.", "hi": "यह मैदान सबके लिए खुला है। शब्दों से नहीं, बाणों से बोलो।" } },
         { "speaker": "npc_kripa", "mood": "stern", "text": { "key": "d.ch02k.ch.7", "en": "Arjuna is a Kuru prince. Who is your father? Your house?", "hi": "अर्जुन कुरु राजकुमार है। तुम्हारे पिता कौन? तुम्हारा कुल?" } },
