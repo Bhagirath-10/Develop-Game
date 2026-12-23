@@ -1,6 +1,7 @@
 // The small games of a stage come when it is their turn (src/game/mission.js myTurn), for EVERY stage of every mission that
 // has one, without a browser: a small game is not asked for while a needed objective written before it is open, and a talk
-// written after it waits for it; nothing waits for ever.   node preview/test_order.mjs
+// written after it waits for it, as it waits for the way and the work before it (go_to, drive, talk to ...: the elders quarrelled
+// while he was half a kilometre off); nothing waits for ever.   node preview/test_order.mjs
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -11,7 +12,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const dir = fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), 'order_')), entry = path.join(dir, 'e.js'), out = path.join(dir, 'o.mjs');
 fs.writeFileSync(entry, `export * from ${JSON.stringify(path.join(HERE, 'src/game/mission.js'))}; export * from ${JSON.stringify(path.join(HERE, 'src/game/tallies.js'))};`);
 await build({ entryPoints: [entry], outfile: out, bundle: true, format: 'esm', platform: 'neutral', logLevel: 'error' });
-const { Bus, MissionRunner, Tallies, TALLIES, tallyWord } = await import(pathToFileURL(out)); fs.rmSync(dir, { recursive: true, force: true });
+const { Bus, MissionRunner, BEFORE_TALK, Tallies, TALLIES, tallyWord } = await import(pathToFileURL(out)); fs.rmSync(dir, { recursive: true, force: true });
 
 const DT = 0.1;
 // a world of points: places and people by name (km), the hero's body as the page would report it
@@ -33,13 +34,13 @@ function world(def) {
   return W;
 }
 
-const D = path.join(HERE, '..', 'game', 'missions'); let n = 0, bad = 0, stages = 0;
+const D = path.join(HERE, '..', 'game', 'missions'); let n = 0, bad = 0, stages = 0, ways = 0;
 const ok = (yes, text) => { n++; if (!yes) { bad++; console.log('FAIL ' + text); } };
 const isGame = (o) => o.type === 'recite' || o.type === 'minigame' || (o.type === 'hit_targets' && o.minigame), isTalk = (o) => (o.type === 'choose' || o.type === 'watch_cutscene') && !(o.params || {}).from && !['approaches', 'crew'].includes(o.target);
 for (const f of fs.readdirSync(D).sort()) {
   if (!f.endsWith('.json')) continue; const m = JSON.parse(fs.readFileSync(path.join(D, f), 'utf8'));
   for (const st of m.stages || []) {
-    const O = st.objectives || []; if (!O.some(isGame)) continue; stages++;
+    const O = st.objectives || []; const way = O.some((o, i) => isTalk(o) && O.slice(0, i).some((x) => !x.optional && BEFORE_TALK.has(x.type))); if (!O.some(isGame) && !way) continue; if (O.some(isGame)) stages++; if (way) ways++;
     const def = { ...m, start_stage: 's', player: undefined, stages: [{ ...st, id: 's', on_enter: [], on_exit: [], fail: [], next: undefined, objectives: O }, { id: 'last', on_enter: [], objectives: [{ id: 'zz', type: 'wait', hud: 'x', params: { until_timer: 'never' } }] }] };
     def.stages[0].next = 'last';
     const asked = [], W0 = world.length; void W0; const real = Bus.prototype.emit; Bus.prototype.emit = function (t, e) { if (t === 'MinigameRequested') asked.push(e.objectiveId); return real.call(this, t, e); };
@@ -56,8 +57,11 @@ for (const f of fs.readdirSync(D).sort()) {
         if (!any && !d.optional && o.state === 'active') for (const x of O.slice(i + 1)) {
           if (x.optional) continue;
           if (isGame(x)) ok(!asked.includes(x.id), `${at}: still open, and the small game after it (${x.id}) is asked for already`);
+          else if (isTalk(x) && BEFORE_TALK.has(d.type)) ok(!by(x.id).started, `${at}: he is still on it (${d.type}), and the talk after it (${x.id}) begins already`);
           else if (isTalk(x) && isGame(d)) ok(!by(x.id).started, `${at}: the small game is open, and the talk after it (${x.id}) begins already`);
         }
+        // a talk whose turn it is begins (one with somebody he must walk up to waits for that; one with "at" for the place)
+        if (isTalk(d) && !any && o.state === 'active' && !o.started && (d.params || {}).at == null) { const t = d.target; if (o.convId && !(t && t !== o.convId && t.startsWith('npc_')) && !W.runner.ctx.findSpawned(t)) ok(false, `${at}: its turn has come, and the talk does not begin`); }
         void before; if (o.state === 'active') { o.state = 'done'; W.runner.ctx.doneObjectives.add(d.id); }
         if (W.runner.ctx && W.runner.ctx.stageId === 'last') break;
       }
@@ -65,6 +69,10 @@ for (const f of fs.readdirSync(D).sort()) {
     Bus.prototype.emit = real;
   }
 }
+{ const talk = { id: 'x', title: 'x', start_stage: 's', dialogue: [{ id: 'c', kind: 'choice', lines: [], choices: [{ id: 'a', text: 'a' }] }], stages: [{ id: 's', objectives: [{ id: 't', type: 'talk_to', target: 'npc_k', hud: 't' }, { id: 'c', type: 'choose', target: 'npc_k', hud: 'c', params: { conversation: 'c' } }] }] };
+  const W = world(talk), by = (id) => W.runner.tracker.active.find((o) => o.def.id === id); W.tick(1); ok(!by('c').started, 'talk to him, then answer him: nothing before the tap');
+  W.bus.emit('TalkedTo', { entityId: 'npc_k', npcId: 'npc_k' }); W.tick(0.5); ok(!by('c') || by('c').started, 'one tap is both: the answer comes without a second one'); }
 ok(n > 150, `only ${n} checks made: the stages were not played`);
+ok(ways > 250, `only ${ways} stages with a way before a talk`);
 ok(stages > 80, `only ${stages} stages with a small game found`);
-console.log(`${bad ? 'FAILED' : 'PASSED'}: ${n - bad} of ${n} checks, ${stages} stages with a small game`); process.exit(bad ? 1 : 0);
+console.log(`${bad ? 'FAILED' : 'PASSED'}: ${n - bad} of ${n} checks, ${stages} stages with a small game, ${ways} with a talk at the end of a way`); process.exit(bad ? 1 : 0);

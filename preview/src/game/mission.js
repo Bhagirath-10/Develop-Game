@@ -373,6 +373,7 @@ class ActionQueue {
 }
 
 // ---------------------------------------------------------------- objectives (ObjectiveTracker, Objectives/*)
+export const BEFORE_TALK = new Set(['go_to', 'drive_chariot', 'escort', 'follow', 'race', 'reach_unseen', 'talk_to', 'deliver', 'collect', 'defeat']);          // (myTurn)
 class Objective {
   constructor(def, ctx) { this.def = def; this.ctx = ctx; this.state = 'active'; this.elapsed = 0; this.subs = []; this.ruleMet = false; }
   begin() {
@@ -393,12 +394,14 @@ class Objective {
   end() { this.subs.forEach((u) => u()); this.subs = []; if (this.unseen) this.unseen.end(); }
   // PREVIEW: is it this one's turn?  All objectives of a stage begin together, but the files write them in the order
   // they are played (ride to the palace, say the message, hear the answer).  A small game waits for all that stands
-  // before it, a talk for the small games before it (`games`).  Not where one of them is enough, nor an optional one.
+  // before it; a talk (`games`) for the small games, the way and the work before it: the elders quarrelled "in front of the
+  // line" while he was still half a kilometre off.  It does not wait for a time to stand through (wait, defend, survive):
+  // he hears the hall while he guards its door.  Not where one of them is enough, nor an optional one.
   myTurn(games) {
     const t = this.ctx.runner.tracker; if (this.def.optional || !t.stage || t.stage.complete_when === 'any') return true;
     for (const o of t.active) {
       if (o === this) return true;
-      if (!o.def.optional && o.state === 'active' && (!games || o instanceof Minigame || o instanceof Recite)) return false;
+      if (!o.def.optional && o.state === 'active' && (!games || o instanceof Minigame || o instanceof Recite || BEFORE_TALK.has(o.def.type))) return false;
     }
     return true;
   }
@@ -782,11 +785,13 @@ class ConversationObjective extends Objective {
     const c = this.ctx; const d = this.def;
     this.convId = P(d, 'conversation') ?? (c.conversation(d.target) ? d.target : null);
     if (!this.convId) return;
-    this.waits = !this.myTurn(true); if (this.waits) return;
+    const waitTalk = d.target && d.target !== this.convId && (d.target.startsWith('npc_') || c.findSpawned(d.target));
+    this.waits = !this.myTurn(true);
+    // ("talk to him", then "answer him": one tap is both, so the tap is remembered until its turn comes)
+    if (this.waits) { if (waitTalk && !this.hears) { this.hears = true; this.listen('TalkedTo', (t) => { if (c.matches(d.target, t.entityId, t.npcId, null)) this.tappedAt = this.elapsed; }); } return; }
     if (c.finishedConversations.has(this.convId) || c.choices.has(this.convId)) { this.started = true; return; }
     if (c.runner.dialogue.isQueuedOrPlaying(this.convId)) { this.started = true; return; }
-    const waitTalk = d.target && d.target !== this.convId && (d.target.startsWith('npc_') || c.findSpawned(d.target));
-    if (waitTalk) { this.listen('TalkedTo', (t) => { if (!this.started && c.matches(d.target, t.entityId, t.npcId, null)) this.play(); }); return; }
+    if (waitTalk && !(this.elapsed - this.tappedAt < 1.5)) { this.listen('TalkedTo', (t) => { if (!this.started && c.matches(d.target, t.entityId, t.npcId, null)) this.play(); }); return; }
     if (P(d, 'at') == null) this.play();
   }
   onTick() {
