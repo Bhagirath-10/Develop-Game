@@ -75,6 +75,9 @@ function* buildTile(e, out, tiles) {
     const A = P[a], B = P[(a + 1) % 3], C = P[(a + 2) % 3];
     const base = Math.sqrt(best); if (base < 1e-4) continue;
     const area2 = _c.subVectors(B, A).cross(_d.subVectors(C, A)).length();
+    // (a level face stops nobody: the hero is stopped at knee and breast height by what stands up.  The palace's floor,
+    // 1.7 m over the street, shut the whole hall below it for the ways)
+    if (Math.abs(_c.y) > 0.8 * area2) continue;
     const kt = Math.max(1, Math.ceil(area2 / base / 1.5));
     for (let s = 0; s <= kt; s++) {
       const f = s / kt;

@@ -396,7 +396,9 @@ export class Tactics {
   hostile(n) {
     if (n.tac) return n.tac.engaged && (!this.h.moves.crouch || ['approach', 'windup', 'strike', 'recover', 'call', 'charge', 'aim'].includes(n.tac.state) || this.h.melee.flinch > 0);
     if (n.watch) return n.mode === 'chase' && !!n.sees;
-    return n.task === 'fight_player';
+    // (a man just set down, his body still loading, not driven once: he has not seen a sneaking hero yet.  A slow phone
+    // drew the sword at each such man, and it stayed out behind the calm guard)
+    return n.task === 'fight_player' && !this.h.moves.crouch;
   }
   wallTo(n) { const g = this.g; return wallBetween(this.h.wallAhead, g.sceneOf(n.pos), this.h.state.pos); }
   // the way to a spot at angle a, r m from the hero: round him (along a ring at his distance) while the spot is on the
