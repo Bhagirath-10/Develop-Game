@@ -357,7 +357,7 @@ export function layout(s, chapter = 1, spots = []) {
     const w = k === 'round' ? 5 + R(i) * 2 : k === 'leaf' ? 3.2 : k === 'tent' ? 3.5 : 6 + R(i) * 3;
     const d = k === 'round' ? w : k === 'leaf' ? 4.5 : k === 'tent' ? 5 : 6 + R(i + 1) * 3;
     const h = k === 'round' ? 3.2 : k === 'leaf' ? 2.6 : k === 'tent' ? 2.4 : 3.3;
-    if (items.some((o) => Math.hypot(o.x - x, o.y - y) < (o.w + w) * 0.6)) continue;
+    if (items.some((o) => Math.hypot(o.x - x, o.y - y) < (o.w + w) * 0.73)) continue;
     add(k, x, y, rot, w, h, d);
   }
   // cattle pens of posts (herders, villages): a ring with a gap
