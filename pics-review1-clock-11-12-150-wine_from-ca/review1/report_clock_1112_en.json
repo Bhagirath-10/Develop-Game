@@ -1,0 +1,5756 @@
+{
+ "started": "2026-12-23T16:03:57.692Z",
+ "lang": "en",
+ "vp": {
+  "width": 800,
+  "height": 360
+ },
+ "checks": [
+  {
+   "name": "clock: ch11_the_kings_regret is played to its end",
+   "ok": true,
+   "detail": {
+    "why": "watching c_after",
+    "stage": null,
+    "fails": []
+   }
+  },
+  {
+   "name": "clock: ch11_the_womens_carts is played to its end",
+   "ok": true,
+   "detail": {
+    "why": "catch_rumour_runner: following npc_x_camp_gossip",
+    "stage": null,
+    "fails": []
+   }
+  },
+  {
+   "name": "clock: ch11_the_armour_and_the_earrings is played to its end",
+   "ok": true,
+   "detail": {
+    "why": "watching c_news",
+    "stage": null,
+    "fails": []
+   }
+  },
+  {
+   "name": "clock: ch12_wine_from_kichakas_house is played to its end",
+   "ok": true,
+   "detail": {
+    "why": "girls 3 m to go",
+    "stage": null,
+    "fails": []
+   }
+  },
+  {
+   "name": "clock: ch12_the_cattle_raid is played to its end",
+   "ok": true,
+   "detail": {
+    "why": "after: waiting for the choice",
+    "stage": null,
+    "fails": []
+   }
+  },
+  {
+   "name": "clock: ch12_the_blood_on_the_dice is played to its end",
+   "ok": true,
+   "detail": {
+    "why": "stay_or_go: waiting for the choice",
+    "stage": null,
+    "fails": []
+   }
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [],
+ "errors": [],
+ "missions": [
+  {
+   "id": "ch11_the_kings_regret",
+   "status": "passed",
+   "why": "watching c_after",
+   "wall_s": 37,
+   "game_s": 540,
+   "from_last_end_m": null,
+   "total": {
+    "still": 175,
+    "cutscene": 157,
+    "move": 169,
+    "still+talk": 29,
+    "move+talk": 7,
+    "minigame": 2,
+    "answer": 0
+   },
+   "metres": 515,
+   "skippedKm": 0,
+   "spans": {
+    "kanaka_walks": {
+     "metres": 98,
+     "by": {
+      "still": 103.9,
+      "cutscene": 23.1,
+      "move": 38.8
+     }
+    },
+    "the_lattice": {
+     "metres": 37,
+     "by": {
+      "move": 14.5,
+      "cutscene": 55.2
+     }
+    },
+    "the_roof": {
+     "metres": 169,
+     "by": {
+      "still+talk": 0.1,
+      "move+talk": 3.5,
+      "move": 51
+     }
+    },
+    "tell_vidura": {
+     "metres": 66,
+     "by": {
+      "move": 18,
+      "minigame": 1.6
+     }
+    },
+    "the_stables": {
+     "metres": 145,
+     "by": {
+      "still+talk": 28.9,
+      "move+talk": 3.1,
+      "move": 45.8,
+      "still": 8.2,
+      "answer": 0.1
+     }
+    },
+    "the_sage": {
+     "metres": 0,
+     "by": {
+      "still": 63.1,
+      "cutscene": 78.9
+     }
+    }
+   },
+   "quiet": [
+    {
+     "t": 124,
+     "m": "ch11_the_kings_regret",
+     "s": "kanaka_walks",
+     "secs": 58,
+     "metres": 135,
+     "pic": true
+    },
+    {
+     "t": 241,
+     "m": "ch11_the_kings_regret",
+     "s": "the_roof",
+     "secs": 69,
+     "metres": 221,
+     "pic": true
+    },
+    {
+     "t": 315,
+     "m": "ch11_the_kings_regret",
+     "s": "the_stables",
+     "secs": 54,
+     "metres": 133,
+     "pic": true
+    },
+    {
+     "t": 398,
+     "m": "ch11_the_kings_regret",
+     "s": "the_sage",
+     "secs": 63,
+     "metres": 0,
+     "pic": true
+    }
+   ],
+   "jumps": [
+    {
+     "t": 0,
+     "m": null,
+     "s": null,
+     "metres": 328
+    },
+    {
+     "t": 315,
+     "m": "ch11_the_kings_regret",
+     "s": "the_stables",
+     "metres": 397
+    }
+   ],
+   "fails": [],
+   "choices": [
+    "c_bhanu: trust"
+   ],
+   "log": [
+    {
+     "t": 0.3,
+     "m": null,
+     "s": null,
+     "kind": "teaser",
+     "text": "New mission · Chapter 11 | Shakuni's Plot | Vidura is home again. | Go to V · Vidura's house"
+    },
+    {
+     "t": 2.3,
+     "m": "ch11_the_kings_regret",
+     "s": null,
+     "kind": "card",
+     "text": "Shakuni's Plot | Vidura is home again. Follow Kanaka to Shakuni's house, hear the plot, and warn Vidura before dawn."
+    },
+    {
+     "t": 2.3,
+     "m": "ch11_the_kings_regret",
+     "s": null,
+     "kind": "toast",
+     "text": "You are Vasanti, a maid of the queens, and Vidura's secret eyes."
+    },
+    {
+     "t": 2.3,
+     "m": "ch11_the_kings_regret",
+     "s": "kanaka_walks",
+     "kind": "objective",
+     "text": "Days later, Vidura is home again."
+    },
+    {
+     "t": 101.3,
+     "m": "ch11_the_kings_regret",
+     "s": "kanaka_walks",
+     "kind": "line",
+     "text": "He held me as if I had come back from the dead.",
+     "who": "npc_vidura",
+     "secs": 5.1,
+     "conv": "c_return",
+     "k": "cutscene"
+    },
+    {
+     "t": 106.5,
+     "m": "ch11_the_kings_regret",
+     "s": "kanaka_walks",
+     "kind": "line",
+     "text": "We are both old men, Vasanti.",
+     "who": "npc_vidura",
+     "secs": 3.3,
+     "conv": "c_return",
+     "k": "cutscene"
+    },
+    {
+     "t": 109.7,
+     "m": "ch11_the_kings_regret",
+     "s": "kanaka_walks",
+     "kind": "line",
+     "text": "And the prince's friends were not happy to",
+     "who": "p_vasanti",
+     "secs": 3.9,
+     "conv": "c_return",
+     "k": "cutscene"
+    },
+    {
+     "t": 113.6,
+     "m": "ch11_the_kings_regret",
+     "s": "kanaka_walks",
+     "kind": "line",
+     "text": "see you at the king's side again.",
+     "who": "p_vasanti",
+     "secs": 3.6,
+     "conv": "c_return",
+     "k": "cutscene"
+    },
+    {
+     "t": 117.2,
+     "m": "ch11_the_kings_regret",
+     "s": "kanaka_walks",
+     "kind": "line",
+     "text": "Kanaka ran out of the palace the moment you came in.",
+     "who": "p_vasanti",
+     "secs": 4.8,
+     "conv": "c_return",
+     "k": "cutscene"
+    },
+    {
+     "t": 122,
+     "m": "ch11_the_kings_regret",
+     "s": "kanaka_walks",
+     "kind": "line",
+     "text": "Then follow Kanaka.",
+     "who": "npc_vidura",
+     "secs": 2.4,
+     "conv": "c_return",
+     "k": "cutscene"
+    },
+    {
+     "t": 124.4,
+     "m": "ch11_the_kings_regret",
+     "s": "kanaka_walks",
+     "kind": "warning",
+     "text": "Too far! Get closer"
+    },
+    {
+     "t": 124.4,
+     "m": "ch11_the_kings_regret",
+     "s": "kanaka_walks",
+     "kind": "objective",
+     "text": "Follow Kanaka, not too close."
+    },
+    {
+     "t": 168.1,
+     "m": "ch11_the_kings_regret",
+     "s": "the_lattice",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 168.1,
+     "m": "ch11_the_kings_regret",
+     "s": "the_lattice",
+     "kind": "objective",
+     "text": "Climb to the lattice above Shakuni's courtyard."
+    },
+    {
+     "t": 182.6,
+     "m": "ch11_the_kings_regret",
+     "s": "the_lattice",
+     "kind": "line",
+     "text": "The chamberlain is back at the king's ear.",
+     "who": "npc_shakuni",
+     "secs": 3.9,
+     "conv": "c_plot",
+     "k": "cutscene"
+    },
+    {
+     "t": 182.6,
+     "m": "ch11_the_kings_regret",
+     "s": "the_lattice",
+     "kind": "objective",
+     "text": "Listen at the lattice."
+    },
+    {
+     "t": 186.5,
+     "m": "ch11_the_kings_regret",
+     "s": "the_lattice",
+     "kind": "line",
+     "text": "In a month the old man will be",
+     "who": "npc_shakuni",
+     "secs": 3.9,
+     "conv": "c_plot",
+     "k": "cutscene"
+    },
+    {
+     "t": 190.4,
+     "m": "ch11_the_kings_regret",
+     "s": "the_lattice",
+     "kind": "line",
+     "text": "weeping for his nephews and sending them gold.",
+     "who": "npc_shakuni",
+     "secs": 3.9,
+     "conv": "c_plot",
+     "k": "cutscene"
+    },
+    {
+     "t": 194.3,
+     "m": "ch11_the_kings_regret",
+     "s": "the_lattice",
+     "kind": "line",
+     "text": "Then let there be no nephews.",
+     "who": "npc_duryodhana",
+     "secs": 3.3,
+     "conv": "c_plot",
+     "k": "cutscene"
+    },
+    {
+     "t": 197.6,
+     "m": "ch11_the_kings_regret",
+     "s": "the_lattice",
+     "kind": "line",
+     "text": "Our men saw them on the Kamyaka road. Five men, no army.",
+     "who": "npc_duryodhana",
+     "secs": 5.1,
+     "conv": "c_plot",
+     "k": "cutscene"
+    },
+    {
+     "t": 202.7,
+     "m": "ch11_the_kings_regret",
+     "s": "the_lattice",
+     "kind": "line",
+     "text": "If it is to be done, do it now,",
+     "who": "npc_karna",
+     "secs": 4.199999999999999,
+     "conv": "c_plot",
+     "k": "cutscene"
+    },
+    {
+     "t": 206.9,
+     "m": "ch11_the_kings_regret",
+     "s": "the_lattice",
+     "kind": "line",
+     "text": "before they find kings to stand with them. I will go.",
+     "who": "npc_karna",
+     "secs": 4.8,
+     "conv": "c_plot",
+     "k": "cutscene"
+    },
+    {
+     "t": 211.7,
+     "m": "ch11_the_kings_regret",
+     "s": "the_lattice",
+     "kind": "line",
+     "text": "Four chariots at the west gate at first light. I lead.",
+     "who": "npc_duhshasana",
+     "secs": 4.8,
+     "conv": "c_plot",
+     "k": "cutscene"
+    },
+    {
+     "t": 216.5,
+     "m": "ch11_the_kings_regret",
+     "s": "the_lattice",
+     "kind": "line",
+     "text": "Karna drives with me. To Kamyaka.",
+     "who": "npc_duhshasana",
+     "secs": 3.3,
+     "conv": "c_plot",
+     "k": "cutscene"
+    },
+    {
+     "t": 219.8,
+     "m": "ch11_the_kings_regret",
+     "s": "the_lattice",
+     "kind": "line",
+     "text": "And the king hears of it when it is over. Grief passes. Kingdoms stay.",
+     "who": "npc_shakuni",
+     "secs": 5.7,
+     "conv": "c_plot",
+     "k": "cutscene"
+    },
+    {
+     "t": 225.5,
+     "m": "ch11_the_kings_regret",
+     "s": "the_lattice",
+     "kind": "line",
+     "text": "The chamberlain's people watch the palace, my lord. Not the stables.",
+     "who": "npc_o_kanaka",
+     "secs": 4.8,
+     "conv": "c_plot",
+     "k": "cutscene"
+    },
+    {
+     "t": 230.3,
+     "m": "ch11_the_kings_regret",
+     "s": "the_lattice",
+     "kind": "line",
+     "text": "(Four chariots. The west gate. First light. Duhshasana, Karna. Kamyaka.",
+     "who": "p_vasanti",
+     "secs": 4.5,
+     "conv": "c_plot",
+     "k": "cutscene"
+    },
+    {
+     "t": 234.8,
+     "m": "ch11_the_kings_regret",
+     "s": "the_lattice",
+     "kind": "line",
+     "text": "Hold it, word by word.)",
+     "who": "p_vasanti",
+     "secs": 3,
+     "conv": "c_plot",
+     "k": "cutscene"
+    },
+    {
+     "t": 237.8,
+     "m": "ch11_the_kings_regret",
+     "s": "the_roof",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 237.8,
+     "m": "ch11_the_kings_regret",
+     "s": "the_roof",
+     "kind": "line",
+     "text": "What was that? Look on the roof.",
+     "who": "npc_shakuni",
+     "secs": 3.6,
+     "conv": "c_creak",
+     "k": "scripted"
+    },
+    {
+     "t": 237.8,
+     "m": "ch11_the_kings_regret",
+     "s": "the_roof",
+     "kind": "objective",
+     "text": "The lattice creaked. Get off the roof unseen."
+    },
+    {
+     "t": 292.4,
+     "m": "ch11_the_kings_regret",
+     "s": "tell_vidura",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 292.4,
+     "m": "ch11_the_kings_regret",
+     "s": "tell_vidura",
+     "kind": "objective",
+     "text": "Get back to Vidura's house by the back lanes."
+    },
+    {
+     "t": 310.2,
+     "m": "ch11_the_kings_regret",
+     "s": "tell_vidura",
+     "kind": "objective",
+     "text": "Tell Vidura what you heard, word for word."
+    },
+    {
+     "t": 312,
+     "m": "ch11_the_kings_regret",
+     "s": "tell_vidura",
+     "kind": "line",
+     "text": "Good. I go to my brother now,",
+     "who": "npc_vidura",
+     "secs": 3.6,
+     "conv": "c_vidura_goes",
+     "k": "scripted"
+    },
+    {
+     "t": 312,
+     "m": "ch11_the_kings_regret",
+     "s": "the_stables",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 312,
+     "m": "ch11_the_kings_regret",
+     "s": "the_stables",
+     "kind": "objective",
+     "text": "Hide the drivers' goads (3)."
+    },
+    {
+     "t": 315.4,
+     "m": "ch11_the_kings_regret",
+     "s": "the_stables",
+     "kind": "toast",
+     "text": "Near: Royal stables of Hastinapura"
+    },
+    {
+     "t": 368.7,
+     "m": "ch11_the_kings_regret",
+     "s": "the_stables",
+     "kind": "toast",
+     "text": "1 / 3"
+    },
+    {
+     "t": 368.9,
+     "m": "ch11_the_kings_regret",
+     "s": "the_stables",
+     "kind": "toast",
+     "text": "2 / 3"
+    },
+    {
+     "t": 369.1,
+     "m": "ch11_the_kings_regret",
+     "s": "the_stables",
+     "kind": "toast",
+     "text": "0 / 0"
+    },
+    {
+     "t": 369.2,
+     "m": "ch11_the_kings_regret",
+     "s": "the_stables",
+     "kind": "line",
+     "text": "Vasanti. In the stables, before dawn, with three goads under your shawl.",
+     "who": "npc_p_bhanu",
+     "secs": 5.1,
+     "conv": "c_bhanu",
+     "k": "choice"
+    },
+    {
+     "t": 369.2,
+     "m": "ch11_the_kings_regret",
+     "s": "the_stables",
+     "kind": "objective",
+     "text": "Someone is harnessing Karna's horses."
+    },
+    {
+     "t": 374.4,
+     "m": "ch11_the_kings_regret",
+     "s": "the_stables",
+     "kind": "line",
+     "text": "Is this a new style of hair?",
+     "who": "npc_p_bhanu",
+     "secs": 3.6,
+     "conv": "c_bhanu",
+     "k": "choice"
+    },
+    {
+     "t": 377.9,
+     "m": "ch11_the_kings_regret",
+     "s": "the_stables",
+     "kind": "line",
+     "text": "Bhanu. You know what these chariots are for.",
+     "who": "p_vasanti",
+     "secs": 3.9,
+     "conv": "c_bhanu",
+     "k": "choice"
+    },
+    {
+     "t": 381.8,
+     "m": "ch11_the_kings_regret",
+     "s": "the_stables",
+     "kind": "line",
+     "text": "I drive for my master. My master goes where his friend goes.",
+     "who": "npc_p_bhanu",
+     "secs": 5.1,
+     "conv": "c_bhanu",
+     "k": "choice"
+    },
+    {
+     "t": 386.9,
+     "m": "ch11_the_kings_regret",
+     "s": "the_stables",
+     "kind": "line",
+     "text": "I do not like this road either.",
+     "who": "npc_p_bhanu",
+     "secs": 3.6,
+     "conv": "c_bhanu",
+     "k": "choice"
+    },
+    {
+     "t": 390.5,
+     "m": "ch11_the_kings_regret",
+     "s": "the_stables",
+     "kind": "line",
+     "text": "I can shout for the grooms.",
+     "who": "npc_p_bhanu",
+     "secs": 3.3,
+     "conv": "c_bhanu",
+     "k": "choice"
+    },
+    {
+     "t": 393.8,
+     "m": "ch11_the_kings_regret",
+     "s": "the_stables",
+     "kind": "line",
+     "text": "Or I can be very slow with these buckles.",
+     "who": "npc_p_bhanu",
+     "secs": 4.199999999999999,
+     "conv": "c_bhanu",
+     "k": "choice"
+    },
+    {
+     "t": 398,
+     "m": "ch11_the_kings_regret",
+     "s": "the_stables",
+     "kind": "choice",
+     "text": "Be slow, Bhanu. For the old friendship of the arena. || Here is a gold ring. Be slow."
+    },
+    {
+     "t": 398.1,
+     "m": "ch11_the_kings_regret",
+     "s": "the_sage",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 398.1,
+     "m": "ch11_the_kings_regret",
+     "s": "the_sage",
+     "kind": "objective",
+     "text": "An old dark ascetic walks into the king's hall."
+    },
+    {
+     "t": 461.2,
+     "m": "ch11_the_kings_regret",
+     "s": "the_sage",
+     "kind": "line",
+     "text": "Dhritarashtra. I have come because your sons are harnessing",
+     "who": "npc_vyasa",
+     "secs": 4.199999999999999,
+     "conv": "c_vyasa",
+     "k": "cutscene"
+    },
+    {
+     "t": 465.4,
+     "m": "ch11_the_kings_regret",
+     "s": "the_sage",
+     "kind": "line",
+     "text": "chariots to kill their cousins in the forest.",
+     "who": "npc_vyasa",
+     "secs": 3.9,
+     "conv": "c_vyasa",
+     "k": "cutscene"
+    },
+    {
+     "t": 469.3,
+     "m": "ch11_the_kings_regret",
+     "s": "the_sage",
+     "kind": "line",
+     "text": "Lord... grandfather. I did not order it. I did not know.",
+     "who": "npc_dhritarashtra",
+     "secs": 4.8,
+     "conv": "c_vyasa",
+     "k": "cutscene"
+    },
+    {
+     "t": 474.1,
+     "m": "ch11_the_kings_regret",
+     "s": "the_sage",
+     "kind": "line",
+     "text": "A king who does not know what his",
+     "who": "npc_vyasa",
+     "secs": 3.9,
+     "conv": "c_vyasa",
+     "k": "cutscene"
+    },
+    {
+     "t": 478,
+     "m": "ch11_the_kings_regret",
+     "s": "the_sage",
+     "kind": "line",
+     "text": "sons do at dawn is still the king. Stop them.",
+     "who": "npc_vyasa",
+     "secs": 4.5,
+     "conv": "c_vyasa",
+     "k": "cutscene"
+    },
+    {
+     "t": 482.5,
+     "m": "ch11_the_kings_regret",
+     "s": "the_sage",
+     "kind": "line",
+     "text": "The sons of Pandu keep their word; let yours not break theirs.",
+     "who": "npc_vyasa",
+     "secs": 5.1,
+     "conv": "c_vyasa",
+     "k": "cutscene"
+    },
+    {
+     "t": 487.6,
+     "m": "ch11_the_kings_regret",
+     "s": "the_sage",
+     "kind": "line",
+     "text": "Make peace with them while it is still small.",
+     "who": "npc_vyasa",
+     "secs": 4.199999999999999,
+     "conv": "c_vyasa",
+     "k": "cutscene"
+    },
+    {
+     "t": 491.8,
+     "m": "ch11_the_kings_regret",
+     "s": "the_sage",
+     "kind": "line",
+     "text": "A quarrel between brothers grows like a fire in dry grass.",
+     "who": "npc_vyasa",
+     "secs": 4.8,
+     "conv": "c_vyasa",
+     "k": "cutscene"
+    },
+    {
+     "t": 496.6,
+     "m": "ch11_the_kings_regret",
+     "s": "the_sage",
+     "kind": "line",
+     "text": "I will send word to the gate. Unharness the chariots.",
+     "who": "npc_dhritarashtra",
+     "secs": 4.5,
+     "conv": "c_vyasa",
+     "k": "cutscene"
+    },
+    {
+     "t": 501.1,
+     "m": "ch11_the_kings_regret",
+     "s": "the_sage",
+     "kind": "line",
+     "text": "(From the women's gallery you see the chamberlain bow his head,",
+     "who": "p_vasanti",
+     "secs": 4.8,
+     "conv": "c_vyasa",
+     "k": "cutscene"
+    },
+    {
+     "t": 505.9,
+     "m": "ch11_the_kings_regret",
+     "s": "the_sage",
+     "kind": "line",
+     "text": "and the sage look once toward where you stand. Only once.)",
+     "who": "p_vasanti",
+     "secs": 4.8,
+     "conv": "c_vyasa",
+     "k": "cutscene"
+    },
+    {
+     "t": 510.7,
+     "m": "ch11_the_kings_regret",
+     "s": "the_sage",
+     "kind": "line",
+     "text": "The chariots stand in the yard with",
+     "who": "npc_vidura",
+     "secs": 3.6,
+     "conv": "c_after",
+     "k": "cutscene"
+    },
+    {
+     "t": 510.7,
+     "m": "ch11_the_kings_regret",
+     "s": "the_sage",
+     "kind": "objective",
+     "text": "Vidura comes out to the steps."
+    },
+    {
+     "t": 514.3,
+     "m": "ch11_the_kings_regret",
+     "s": "the_sage",
+     "kind": "line",
+     "text": "no goads and a very slow driver. The sage did the rest.",
+     "who": "npc_vidura",
+     "secs": 5.1,
+     "conv": "c_after",
+     "k": "cutscene"
+    },
+    {
+     "t": 519.4,
+     "m": "ch11_the_kings_regret",
+     "s": "the_sage",
+     "kind": "line",
+     "text": "Did you send for him, my lord?",
+     "who": "p_vasanti",
+     "secs": 3.6,
+     "conv": "c_after",
+     "k": "cutscene"
+    },
+    {
+     "t": 523,
+     "m": "ch11_the_kings_regret",
+     "s": "the_sage",
+     "kind": "line",
+     "text": "No one sends for my father. He comes when he is needed.",
+     "who": "npc_vidura",
+     "secs": 5.1,
+     "conv": "c_after",
+     "k": "cutscene"
+    },
+    {
+     "t": 528.1,
+     "m": "ch11_the_kings_regret",
+     "s": "the_sage",
+     "kind": "line",
+     "text": "It is a habit of his.",
+     "who": "npc_vidura",
+     "secs": 3.3,
+     "conv": "c_after",
+     "k": "cutscene"
+    },
+    {
+     "t": 531.4,
+     "m": "ch11_the_kings_regret",
+     "s": "the_sage",
+     "kind": "line",
+     "text": "This was one morning, Vasanti. They have twelve years to try again.",
+     "who": "npc_vidura",
+     "secs": 5.1,
+     "conv": "c_after",
+     "k": "cutscene"
+    },
+    {
+     "t": 536.5,
+     "m": "ch11_the_kings_regret",
+     "s": "the_sage",
+     "kind": "line",
+     "text": "Then I have twelve years of mornings.",
+     "who": "p_vasanti",
+     "secs": 3.6,
+     "conv": "c_after",
+     "k": "cutscene"
+    },
+    {
+     "t": 540.1,
+     "m": null,
+     "s": null,
+     "kind": "ended",
+     "text": "ch11_the_kings_regret passed"
+    },
+    {
+     "t": 540.1,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "+3 Dharma"
+    },
+    {
+     "t": 540.1,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Respect +1: Kuru court"
+    },
+    {
+     "t": 540.6,
+     "m": null,
+     "s": null,
+     "kind": "next",
+     "text": "Next: The Cattle Expedition"
+    }
+   ]
+  },
+  {
+   "id": "ch11_the_womens_carts",
+   "status": "passed",
+   "why": "catch_rumour_runner: following npc_x_camp_gossip",
+   "wall_s": 9,
+   "game_s": 250,
+   "from_last_end_m": 506,
+   "total": {
+    "still": 30,
+    "cutscene": 51,
+    "still+talk": 17,
+    "move+talk": 13,
+    "move": 132,
+    "minigame": 5,
+    "answer": 0
+   },
+   "metres": 542,
+   "skippedKm": 0,
+   "spans": {
+    "brief": {
+     "metres": 0,
+     "by": {
+      "still": 1.5,
+      "cutscene": 33.3
+     }
+    },
+    "out": {
+     "metres": 337,
+     "by": {
+      "still+talk": 0.1,
+      "move+talk": 9.9,
+      "move": 83.8,
+      "still": 16
+     }
+    },
+    "stuck_wheel": {
+     "metres": 3,
+     "by": {
+      "move+talk": 0.7,
+      "still+talk": 3.8,
+      "minigame": 4.7,
+      "still": 0.1
+     }
+    },
+    "camp": {
+     "metres": 155,
+     "by": {
+      "still": 11.7,
+      "cutscene": 18.1,
+      "move": 43,
+      "still+talk": 10.6,
+      "answer": 0.1
+     }
+    },
+    "rumour": {
+     "metres": 3,
+     "by": {
+      "move+talk": 0.2,
+      "still": 0.1,
+      "move": 0.5,
+      "still+talk": 2.2
+     }
+    },
+    "rumour_run": {
+     "metres": 44,
+     "by": {
+      "still+talk": 0.1,
+      "move+talk": 2.4,
+      "move": 4.2
+     }
+    }
+   },
+   "quiet": [
+    {
+     "t": 588,
+     "m": "ch11_the_womens_carts",
+     "s": "out",
+     "secs": 100,
+     "metres": 302,
+     "pic": true
+    },
+    {
+     "t": 731,
+     "m": "ch11_the_womens_carts",
+     "s": "camp",
+     "secs": 50,
+     "metres": 144,
+     "pic": true
+    }
+   ],
+   "jumps": [
+    {
+     "t": 541,
+     "m": null,
+     "s": null,
+     "metres": 506
+    },
+    {
+     "t": 589,
+     "m": "ch11_the_womens_carts",
+     "s": "out",
+     "metres": 710
+    },
+    {
+     "t": 648,
+     "m": "ch11_the_womens_carts",
+     "s": "out",
+     "metres": 5847
+    },
+    {
+     "t": 743,
+     "m": "ch11_the_womens_carts",
+     "s": "camp",
+     "metres": 5153
+    }
+   ],
+   "fails": [],
+   "choices": [
+    "c_women: truth"
+   ],
+   "log": [
+    {
+     "t": 540.9,
+     "m": null,
+     "s": null,
+     "kind": "teaser",
+     "text": "New mission · Chapter 11 | The Women's Carts | Hear Vidura. | Go to V · Vidura's house"
+    },
+    {
+     "t": 541,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Level 3"
+    },
+    {
+     "t": 543.4,
+     "m": "ch11_the_womens_carts",
+     "s": null,
+     "kind": "card",
+     "text": "The Women's Carts | Duryodhana went to Dvaita lake to count cattle and mock his cousins, was taken by the hill people of Chitrasena, and was freed by the sons of Pandu. Now he sits on kusha grass and will not eat. Vidura sends Vasanti with the carts to bring the women of his house home, and to decide what they will tell the city."
+    },
+    {
+     "t": 543.4,
+     "m": "ch11_the_womens_carts",
+     "s": "brief",
+     "kind": "objective",
+     "text": "Hear Vidura."
+    },
+    {
+     "t": 544.9,
+     "m": "ch11_the_womens_carts",
+     "s": "brief",
+     "kind": "line",
+     "text": "The prince went out to count cattle and mock his cousins,",
+     "who": "npc_vidura",
+     "secs": 4.8,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 549.8,
+     "m": "ch11_the_womens_carts",
+     "s": "brief",
+     "kind": "line",
+     "text": "and the hill people of Chitrasena took him. His cousins set him free.",
+     "who": "npc_vidura",
+     "secs": 5.4,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 555.2,
+     "m": "ch11_the_womens_carts",
+     "s": "brief",
+     "kind": "line",
+     "text": "Now he sits on kusha grass and says",
+     "who": "npc_vidura",
+     "secs": 3.9,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 559.1,
+     "m": "ch11_the_womens_carts",
+     "s": "brief",
+     "kind": "line",
+     "text": "he will not eat until he dies.",
+     "who": "npc_vidura",
+     "secs": 3.6,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 562.6,
+     "m": "ch11_the_womens_carts",
+     "s": "brief",
+     "kind": "line",
+     "text": "The women of his house are still at the cattle camp.",
+     "who": "npc_vidura",
+     "secs": 4.8,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 567.4,
+     "m": "ch11_the_womens_carts",
+     "s": "brief",
+     "kind": "line",
+     "text": "Take the carts and bring them home.",
+     "who": "npc_vidura",
+     "secs": 3.6,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 571,
+     "m": "ch11_the_womens_carts",
+     "s": "brief",
+     "kind": "line",
+     "text": "And the prince?",
+     "who": "p_vasanti",
+     "secs": 2.4,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 573.4,
+     "m": "ch11_the_womens_carts",
+     "s": "brief",
+     "kind": "line",
+     "text": "The prince has Karna and his brothers. The women have you.",
+     "who": "npc_vidura",
+     "secs": 4.8,
+     "conv": "c_brief",
+     "k": "cutscene"
+    },
+    {
+     "t": 578.2,
+     "m": "ch11_the_womens_carts",
+     "s": "out",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 578.2,
+     "m": "ch11_the_womens_carts",
+     "s": "out",
+     "kind": "line",
+     "text": "The Pramana banyan is half the way. We water the oxen there.",
+     "who": "npc_s_cart_driver",
+     "secs": 5.1,
+     "conv": "c_road",
+     "k": "scripted"
+    },
+    {
+     "t": 578.2,
+     "m": "ch11_the_womens_carts",
+     "s": "out",
+     "kind": "objective",
+     "text": "Take the covered carts out to the Pramana banyan."
+    },
+    {
+     "t": 583.4,
+     "m": "ch11_the_womens_carts",
+     "s": "out",
+     "kind": "line",
+     "text": "Then we water them there, and we do not stop again.",
+     "who": "p_vasanti",
+     "secs": 4.8,
+     "conv": "c_road",
+     "k": "scripted"
+    },
+    {
+     "t": 588.5,
+     "m": "ch11_the_womens_carts",
+     "s": "out",
+     "kind": "toast",
+     "text": "Near: Pramana, the great banyan on the Ganga"
+    },
+    {
+     "t": 592.9,
+     "m": "ch11_the_womens_carts",
+     "s": "out",
+     "kind": "toast",
+     "text": "News from Master of the arena"
+    },
+    {
+     "t": 628,
+     "m": "ch11_the_womens_carts",
+     "s": "out",
+     "kind": "objective",
+     "text": "Water the oxen."
+    },
+    {
+     "t": 644.9,
+     "m": "ch11_the_womens_carts",
+     "s": "out",
+     "kind": "objective",
+     "text": "Go on to the Kaurava cattle camp."
+    },
+    {
+     "t": 648.1,
+     "m": "ch11_the_womens_carts",
+     "s": "out",
+     "kind": "toast",
+     "text": "Near: Kaurava cattle camp"
+    },
+    {
+     "t": 650.9,
+     "m": "ch11_the_womens_carts",
+     "s": "out",
+     "kind": "toast",
+     "text": "Found: Kaurava cattle camp (ghosha-yatra)"
+    },
+    {
+     "t": 688,
+     "m": "ch11_the_womens_carts",
+     "s": "stuck_wheel",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 688,
+     "m": "ch11_the_womens_carts",
+     "s": "stuck_wheel",
+     "kind": "line",
+     "text": "The axle is down in the mud! Lift with me!",
+     "who": "npc_s_cart_driver",
+     "secs": 4.5,
+     "conv": "c_mud",
+     "k": "scripted"
+    },
+    {
+     "t": 688,
+     "m": "ch11_the_womens_carts",
+     "s": "stuck_wheel",
+     "kind": "objective",
+     "text": "A cart is stuck in the mud. Lever the wheel out."
+    },
+    {
+     "t": 688,
+     "m": "ch11_the_womens_carts",
+     "s": "stuck_wheel",
+     "kind": "timer",
+     "text": "mud 90 s"
+    },
+    {
+     "t": 697.3,
+     "m": "ch11_the_womens_carts",
+     "s": "camp",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 697.3,
+     "m": "ch11_the_womens_carts",
+     "s": "camp",
+     "kind": "objective",
+     "text": "The prince on the kusha grass."
+    },
+    {
+     "t": 698.9,
+     "m": "ch11_the_womens_carts",
+     "s": "camp",
+     "kind": "line",
+     "text": "You sit here starving because your enemies did you a kindness? Get up, prince.",
+     "who": "npc_karna",
+     "secs": 5.7,
+     "conv": "c_fast",
+     "k": "cutscene"
+    },
+    {
+     "t": 704.7,
+     "m": "ch11_the_womens_carts",
+     "s": "camp",
+     "kind": "line",
+     "text": "I will bring you the kings of the earth instead.",
+     "who": "npc_karna",
+     "secs": 4.5,
+     "conv": "c_fast",
+     "k": "cutscene"
+    },
+    {
+     "t": 709.2,
+     "m": "ch11_the_womens_carts",
+     "s": "camp",
+     "kind": "line",
+     "text": "Leave me, Karna.",
+     "who": "npc_duryodhana",
+     "secs": 2.4,
+     "conv": "c_fast",
+     "k": "cutscene"
+    },
+    {
+     "t": 711.6,
+     "m": "ch11_the_womens_carts",
+     "s": "camp",
+     "kind": "line",
+     "text": "A man who was freed by Arjuna has nothing left to eat for.",
+     "who": "npc_duryodhana",
+     "secs": 5.4,
+     "conv": "c_fast",
+     "k": "cutscene"
+    },
+    {
+     "t": 717,
+     "m": "ch11_the_womens_carts",
+     "s": "camp",
+     "kind": "objective",
+     "text": "Find the queens' attendants."
+    },
+    {
+     "t": 720.2,
+     "m": "ch11_the_womens_carts",
+     "s": "camp",
+     "kind": "toast",
+     "text": "Talk: Queen's attendant"
+    },
+    {
+     "t": 720.2,
+     "m": "ch11_the_womens_carts",
+     "s": "camp",
+     "kind": "line",
+     "text": "What do we tell the city? The queen will not lift her veil.",
+     "who": "npc_x_queens_attendant",
+     "secs": 5.4,
+     "conv": "c_women",
+     "k": "choice"
+    },
+    {
+     "t": 720.2,
+     "m": "ch11_the_womens_carts",
+     "s": "camp",
+     "kind": "objective",
+     "text": "Tell them what to say in the city."
+    },
+    {
+     "t": 725.7,
+     "m": "ch11_the_womens_carts",
+     "s": "camp",
+     "kind": "line",
+     "text": "Everyone will ask why the prince does not ride home with us.",
+     "who": "npc_x_queens_attendant",
+     "secs": 5.1,
+     "conv": "c_women",
+     "k": "choice"
+    },
+    {
+     "t": 730.8,
+     "m": "ch11_the_womens_carts",
+     "s": "camp",
+     "kind": "choice",
+     "text": "Tell them the truth: the sons of Pandu freed him. It is no shame to be saved. || Tell them he stays to finish the cattle count. That is true too. || Tell them nothing. The city will make up its own story anyway."
+    },
+    {
+     "t": 730.9,
+     "m": "ch11_the_womens_carts",
+     "s": "camp",
+     "kind": "feed",
+     "text": "+2 Dharma"
+    },
+    {
+     "t": 730.9,
+     "m": "ch11_the_womens_carts",
+     "s": "camp",
+     "kind": "objective",
+     "text": "Help the women into the carts."
+    },
+    {
+     "t": 740.1,
+     "m": "ch11_the_womens_carts",
+     "s": "camp",
+     "kind": "objective",
+     "text": "Bring the carts home to the palace gate."
+    },
+    {
+     "t": 743.3,
+     "m": "ch11_the_womens_carts",
+     "s": "camp",
+     "kind": "toast",
+     "text": "Near: Palace gate"
+    },
+    {
+     "t": 780.8,
+     "m": "ch11_the_womens_carts",
+     "s": "rumour",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 780.8,
+     "m": "ch11_the_womens_carts",
+     "s": "rumour",
+     "kind": "line",
+     "text": "That one! He means to sell the story in the market!",
+     "who": "npc_x_queens_attendant",
+     "secs": 4.8,
+     "conv": "c_rumour",
+     "k": "scripted"
+    },
+    {
+     "t": 780.8,
+     "m": "ch11_the_womens_carts",
+     "s": "rumour",
+     "kind": "objective",
+     "text": "He runs! After him!"
+    },
+    {
+     "t": 783.8,
+     "m": "ch11_the_womens_carts",
+     "s": "rumour_run",
+     "kind": "objective",
+     "text": "Catch the man running with the story!"
+    },
+    {
+     "t": 783.8,
+     "m": "ch11_the_womens_carts",
+     "s": "rumour_run",
+     "kind": "timer",
+     "text": "rumour 100 s"
+    },
+    {
+     "t": 790.5,
+     "m": null,
+     "s": null,
+     "kind": "ended",
+     "text": "ch11_the_womens_carts passed"
+    },
+    {
+     "t": 790.5,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Respect +1: Kuru court"
+    }
+   ]
+  },
+  {
+   "id": "ch11_the_armour_and_the_earrings",
+   "status": "passed",
+   "why": "watching c_news",
+   "wall_s": 27,
+   "game_s": 800,
+   "from_last_end_m": 400,
+   "total": {
+    "move": 277,
+    "cutscene": 275,
+    "still+talk": 4,
+    "move+talk": 35,
+    "still": 217,
+    "answer": 0
+   },
+   "metres": 1202,
+   "skippedKm": 0,
+   "spans": {
+    "the_dream": {
+     "metres": 1,
+     "by": {
+      "move": 0.1,
+      "cutscene": 74.1
+     }
+    },
+    "to_the_river": {
+     "metres": 740,
+     "by": {
+      "still+talk": 0.1,
+      "move+talk": 18.5,
+      "move": 144.5,
+      "still": 68.3
+     }
+    },
+    "noon": {
+     "metres": 0,
+     "by": {
+      "still": 90,
+      "move": 0.1
+     }
+    },
+    "child_in_river": {
+     "metres": 82,
+     "by": {
+      "still+talk": 0.1,
+      "move+talk": 7.7,
+      "move": 34.9
+     }
+    },
+    "the_brahmin": {
+     "metres": 55,
+     "by": {
+      "move": 32.7,
+      "still": 1.7,
+      "cutscene": 64.5,
+      "still+talk": 3.2,
+      "move+talk": 0.1,
+      "answer": 0.1
+     }
+    },
+    "the_gift": {
+     "metres": 0,
+     "by": {
+      "cutscene": 53.1
+     }
+    },
+    "home": {
+     "metres": 323,
+     "by": {
+      "still+talk": 1.3,
+      "move+talk": 7.7,
+      "move": 64.1,
+      "still": 1.2
+     }
+    },
+    "evening": {
+     "metres": 1,
+     "by": {
+      "move": 0.1,
+      "still": 55.9,
+      "cutscene": 82.8
+     }
+    }
+   },
+   "quiet": [
+    {
+     "t": 887,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "to_the_river",
+     "secs": 303,
+     "metres": 614,
+     "pic": true
+    },
+    {
+     "t": 1198,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "child_in_river",
+     "secs": 37,
+     "metres": 60,
+     "pic": true
+    },
+    {
+     "t": 1299,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_brahmin",
+     "secs": 33,
+     "metres": 54,
+     "pic": true
+    },
+    {
+     "t": 1397,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "home",
+     "secs": 121,
+     "metres": 295,
+     "pic": true
+    }
+   ],
+   "jumps": [
+    {
+     "t": 792,
+     "m": null,
+     "s": null,
+     "metres": 400
+    },
+    {
+     "t": 1397,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "home",
+     "metres": 320
+    }
+   ],
+   "fails": [],
+   "choices": [
+    "c_knife: turn_crowd"
+   ],
+   "log": [
+    {
+     "t": 798.8,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_dream",
+     "kind": "line",
+     "text": "who will not make it a song.",
+     "who": "npc_karna",
+     "secs": 3.6,
+     "conv": "c_dream",
+     "k": "cutscene"
+    },
+    {
+     "t": 802.4,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_dream",
+     "kind": "line",
+     "text": "I make everything a song, master.",
+     "who": "p_bhanu",
+     "secs": 3.3,
+     "conv": "c_dream",
+     "k": "cutscene"
+    },
+    {
+     "t": 805.7,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_dream",
+     "kind": "line",
+     "text": "But I will wait until you are dead.",
+     "who": "p_bhanu",
+     "secs": 3.9,
+     "conv": "c_dream",
+     "k": "cutscene"
+    },
+    {
+     "t": 809.6,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_dream",
+     "kind": "line",
+     "text": "Good. A shining brahmin stood by my bed.",
+     "who": "npc_karna",
+     "secs": 3.9,
+     "conv": "c_dream",
+     "k": "cutscene"
+    },
+    {
+     "t": 813.5,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_dream",
+     "kind": "line",
+     "text": "He said: tomorrow at noon a man will come to the river",
+     "who": "npc_karna",
+     "secs": 5.1,
+     "conv": "c_dream",
+     "k": "cutscene"
+    },
+    {
+     "t": 818.6,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_dream",
+     "kind": "line",
+     "text": "and ask for the armour and the earrings you were born with.",
+     "who": "npc_karna",
+     "secs": 5.1,
+     "conv": "c_dream",
+     "k": "cutscene"
+    },
+    {
+     "t": 823.7,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_dream",
+     "kind": "line",
+     "text": "It is the king of the gods, for his son Arjuna. Do not give.",
+     "who": "npc_karna",
+     "secs": 5.7,
+     "conv": "c_dream",
+     "k": "cutscene"
+    },
+    {
+     "t": 829.4,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_dream",
+     "kind": "line",
+     "text": "Then do not go to the river today.",
+     "who": "p_bhanu",
+     "secs": 3.9,
+     "conv": "c_dream",
+     "k": "cutscene"
+    },
+    {
+     "t": 833.3,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_dream",
+     "kind": "line",
+     "text": "Every day of my life, at noon,",
+     "who": "npc_karna",
+     "secs": 3.6,
+     "conv": "c_dream",
+     "k": "cutscene"
+    },
+    {
+     "t": 836.9,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_dream",
+     "kind": "line",
+     "text": "in the water, I have given whatever was asked.",
+     "who": "npc_karna",
+     "secs": 4.199999999999999,
+     "conv": "c_dream",
+     "k": "cutscene"
+    },
+    {
+     "t": 841.1,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_dream",
+     "kind": "line",
+     "text": "A suta's son has only his name.",
+     "who": "npc_karna",
+     "secs": 3.6,
+     "conv": "c_dream",
+     "k": "cutscene"
+    },
+    {
+     "t": 844.7,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_dream",
+     "kind": "line",
+     "text": "If I refuse once, I have nothing.",
+     "who": "npc_karna",
+     "secs": 3.6,
+     "conv": "c_dream",
+     "k": "cutscene"
+    },
+    {
+     "t": 848.3,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_dream",
+     "kind": "line",
+     "text": "The shining one said one more thing.",
+     "who": "npc_karna",
+     "secs": 3.6,
+     "conv": "c_dream",
+     "k": "cutscene"
+    },
+    {
+     "t": 851.9,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_dream",
+     "kind": "line",
+     "text": "If I must give, I should ask for something in return. A weapon.",
+     "who": "npc_karna",
+     "secs": 5.4,
+     "conv": "c_dream",
+     "k": "cutscene"
+    },
+    {
+     "t": 857.3,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_dream",
+     "kind": "line",
+     "text": "He said it like a father.",
+     "who": "npc_karna",
+     "secs": 3.3,
+     "conv": "c_dream",
+     "k": "cutscene"
+    },
+    {
+     "t": 860.6,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_dream",
+     "kind": "line",
+     "text": "Harness the white pair?",
+     "who": "p_bhanu",
+     "secs": 2.7,
+     "conv": "c_dream",
+     "k": "cutscene"
+    },
+    {
+     "t": 863.3,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_dream",
+     "kind": "line",
+     "text": "The white pair. It is a fine day for giving things away.",
+     "who": "npc_karna",
+     "secs": 5.1,
+     "conv": "c_dream",
+     "k": "cutscene"
+    },
+    {
+     "t": 868.4,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "to_the_river",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 868.4,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "to_the_river",
+     "kind": "line",
+     "text": "Did you know that Duryodhana sent me round the world last year,",
+     "who": "npc_karna",
+     "secs": 5.1,
+     "conv": "c_drive",
+     "k": "scripted"
+    },
+    {
+     "t": 868.4,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "to_the_river",
+     "kind": "objective",
+     "text": "Drive Karna to the river steps for his worship of the Sun."
+    },
+    {
+     "t": 873.6,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "to_the_river",
+     "kind": "line",
+     "text": "and I came back with tribute from every king?",
+     "who": "npc_karna",
+     "secs": 4.199999999999999,
+     "conv": "c_drive",
+     "k": "scripted"
+    },
+    {
+     "t": 877.7,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "to_the_river",
+     "kind": "line",
+     "text": "I drove you, master. I remember every pothole of it.",
+     "who": "p_bhanu",
+     "secs": 4.5,
+     "conv": "c_drive",
+     "k": "scripted"
+    },
+    {
+     "t": 882.2,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "to_the_river",
+     "kind": "line",
+     "text": "And today I give it all back. Remember that pothole too.",
+     "who": "npc_karna",
+     "secs": 4.8,
+     "conv": "c_drive",
+     "k": "scripted"
+    },
+    {
+     "t": 997.9,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "to_the_river",
+     "kind": "objective",
+     "text": "Line up the askers by the wall (5)."
+    },
+    {
+     "t": 1095.8,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "to_the_river",
+     "kind": "toast",
+     "text": "Talk: Mendicant"
+    },
+    {
+     "t": 1096.8,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "to_the_river",
+     "kind": "toast",
+     "text": "Talk: Mendicant"
+    },
+    {
+     "t": 1097.8,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "to_the_river",
+     "kind": "toast",
+     "text": "Talk: Mendicant"
+    },
+    {
+     "t": 1098.8,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "to_the_river",
+     "kind": "toast",
+     "text": "Talk: Mendicant"
+    },
+    {
+     "t": 1099.8,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "to_the_river",
+     "kind": "toast",
+     "text": "Talk: Mendicant"
+    },
+    {
+     "t": 1099.8,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "noon",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 1099.8,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "noon",
+     "kind": "hint",
+     "text": "Stand in their way. Do not shove: someone may fall in."
+    },
+    {
+     "t": 1099.8,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "noon",
+     "kind": "objective",
+     "text": "Keep the crowd back from the river (90 s)."
+    },
+    {
+     "t": 1189.9,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "noon",
+     "kind": "objective",
+     "text": "Carry cloth to the old women (optional)."
+    },
+    {
+     "t": 1189.9,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "child_in_river",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 1189.9,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "child_in_river",
+     "kind": "line",
+     "text": "My boy! The current has him!",
+     "who": "npc_a_townswoman",
+     "secs": 3.3,
+     "conv": "c_child",
+     "k": "scripted"
+    },
+    {
+     "t": 1189.9,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "child_in_river",
+     "kind": "objective",
+     "text": "A child slipped into the current! Run!"
+    },
+    {
+     "t": 1189.9,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "child_in_river",
+     "kind": "timer",
+     "text": "child 70 s"
+    },
+    {
+     "t": 1193.2,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "child_in_river",
+     "kind": "line",
+     "text": "Bhanu, go! I may not leave the water till noon.",
+     "who": "npc_karna",
+     "secs": 4.5,
+     "conv": "c_child",
+     "k": "scripted"
+    },
+    {
+     "t": 1232.6,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_brahmin",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 1232.6,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_brahmin",
+     "kind": "objective",
+     "text": "A tall brahmin comes down the steps."
+    },
+    {
+     "t": 1234.3,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_brahmin",
+     "kind": "line",
+     "text": "Karna, giver of gifts.",
+     "who": "npc_indra_brahmin",
+     "secs": 2.7,
+     "conv": "c_brahmin",
+     "k": "cutscene"
+    },
+    {
+     "t": 1237,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_brahmin",
+     "kind": "line",
+     "text": "I have come a long way to ask you for something.",
+     "who": "npc_indra_brahmin",
+     "secs": 4.8,
+     "conv": "c_brahmin",
+     "k": "cutscene"
+    },
+    {
+     "t": 1241.8,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_brahmin",
+     "kind": "line",
+     "text": "Ask, brahmin. Land, cows, gold, a village with its women and its fields.",
+     "who": "npc_karna",
+     "secs": 5.4,
+     "conv": "c_brahmin",
+     "k": "cutscene"
+    },
+    {
+     "t": 1247.3,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_brahmin",
+     "kind": "line",
+     "text": "It is noon and I am in the water.",
+     "who": "npc_karna",
+     "secs": 4.199999999999999,
+     "conv": "c_brahmin",
+     "k": "cutscene"
+    },
+    {
+     "t": 1251.4,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_brahmin",
+     "kind": "line",
+     "text": "I do not want land or cows.",
+     "who": "npc_indra_brahmin",
+     "secs": 3.6,
+     "conv": "c_brahmin",
+     "k": "cutscene"
+    },
+    {
+     "t": 1255,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_brahmin",
+     "kind": "line",
+     "text": "I want the armour that was born on your body,",
+     "who": "npc_indra_brahmin",
+     "secs": 4.5,
+     "conv": "c_brahmin",
+     "k": "cutscene"
+    },
+    {
+     "t": 1259.5,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_brahmin",
+     "kind": "line",
+     "text": "and the earrings that were born in your ears.",
+     "who": "npc_indra_brahmin",
+     "secs": 4.199999999999999,
+     "conv": "c_brahmin",
+     "k": "cutscene"
+    },
+    {
+     "t": 1263.7,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_brahmin",
+     "kind": "line",
+     "text": "I know who you are. You know that I know.",
+     "who": "npc_karna",
+     "secs": 4.5,
+     "conv": "c_brahmin",
+     "k": "cutscene"
+    },
+    {
+     "t": 1268.2,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_brahmin",
+     "kind": "line",
+     "text": "Ask for something else,",
+     "who": "npc_karna",
+     "secs": 2.7,
+     "conv": "c_brahmin",
+     "k": "cutscene"
+    },
+    {
+     "t": 1270.9,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_brahmin",
+     "kind": "line",
+     "text": "and I will give you the whole kingdom of Anga.",
+     "who": "npc_karna",
+     "secs": 4.5,
+     "conv": "c_brahmin",
+     "k": "cutscene"
+    },
+    {
+     "t": 1275.4,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_brahmin",
+     "kind": "line",
+     "text": "I asked for the armour.",
+     "who": "npc_indra_brahmin",
+     "secs": 3,
+     "conv": "c_brahmin",
+     "k": "cutscene"
+    },
+    {
+     "t": 1278.4,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_brahmin",
+     "kind": "line",
+     "text": "Then give me one thing in return,",
+     "who": "npc_karna",
+     "secs": 3.6,
+     "conv": "c_brahmin",
+     "k": "cutscene"
+    },
+    {
+     "t": 1282,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_brahmin",
+     "kind": "line",
+     "text": "so that it is a gift and not a theft.",
+     "who": "npc_karna",
+     "secs": 4.5,
+     "conv": "c_brahmin",
+     "k": "cutscene"
+    },
+    {
+     "t": 1286.5,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_brahmin",
+     "kind": "line",
+     "text": "The spear that never misses.",
+     "who": "npc_karna",
+     "secs": 3,
+     "conv": "c_brahmin",
+     "k": "cutscene"
+    },
+    {
+     "t": 1289.5,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_brahmin",
+     "kind": "line",
+     "text": "It is yours. It will kill one enemy, whoever he is,",
+     "who": "npc_indra_brahmin",
+     "secs": 4.8,
+     "conv": "c_brahmin",
+     "k": "cutscene"
+    },
+    {
+     "t": 1294.3,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_brahmin",
+     "kind": "line",
+     "text": "and then it will come back to me. Only one.",
+     "who": "npc_indra_brahmin",
+     "secs": 4.5,
+     "conv": "c_brahmin",
+     "k": "cutscene"
+    },
+    {
+     "t": 1298.8,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_brahmin",
+     "kind": "line",
+     "text": "Bhanu. The people on the steps.",
+     "who": "npc_karna",
+     "secs": 3.3,
+     "conv": "c_knife",
+     "k": "choice"
+    },
+    {
+     "t": 1298.8,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_brahmin",
+     "kind": "objective",
+     "text": "Karna draws his knife."
+    },
+    {
+     "t": 1334.8,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_brahmin",
+     "kind": "choice",
+     "text": "Turn the crowd's eyes away: start the old song of the river, loudly, facing them. || Wade in and hold up your upper cloth between him and the crowd. || Shout: \"Master, no!\" and run down the steps."
+    },
+    {
+     "t": 1334.9,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_brahmin",
+     "kind": "feed",
+     "text": "+2 Dharma"
+    },
+    {
+     "t": 1334.9,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_gift",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 1334.9,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_gift",
+     "kind": "line",
+     "text": "(He does not cry out.",
+     "who": "p_bhanu",
+     "secs": 3,
+     "conv": "c_given",
+     "k": "cutscene"
+    },
+    {
+     "t": 1334.9,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_gift",
+     "kind": "objective",
+     "text": "Look at his face. Only his face."
+    },
+    {
+     "t": 1337.9,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_gift",
+     "kind": "line",
+     "text": "He cuts as a man peels bark, slowly, from the shoulder down.",
+     "who": "p_bhanu",
+     "secs": 5.1,
+     "conv": "c_given",
+     "k": "cutscene"
+    },
+    {
+     "t": 1343,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_gift",
+     "kind": "line",
+     "text": "The water round him turns dark, then clears.)",
+     "who": "p_bhanu",
+     "secs": 3.9,
+     "conv": "c_given",
+     "k": "cutscene"
+    },
+    {
+     "t": 1346.9,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_gift",
+     "kind": "line",
+     "text": "Here. Still warm. And the earrings.",
+     "who": "npc_karna",
+     "secs": 3.3,
+     "conv": "c_given",
+     "k": "cutscene"
+    },
+    {
+     "t": 1350.2,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_gift",
+     "kind": "line",
+     "text": "No mark will be left on your body.",
+     "who": "npc_indra_brahmin",
+     "secs": 3.9,
+     "conv": "c_given",
+     "k": "cutscene"
+    },
+    {
+     "t": 1354.1,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_gift",
+     "kind": "line",
+     "text": "You will not be ugly for this.",
+     "who": "npc_indra_brahmin",
+     "secs": 3.6,
+     "conv": "c_given",
+     "k": "cutscene"
+    },
+    {
+     "t": 1357.7,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_gift",
+     "kind": "line",
+     "text": "Men will call you Vaikartana, the one who cut,",
+     "who": "npc_indra_brahmin",
+     "secs": 4.199999999999999,
+     "conv": "c_given",
+     "k": "cutscene"
+    },
+    {
+     "t": 1361.9,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_gift",
+     "kind": "line",
+     "text": "and they will mean it as praise.",
+     "who": "npc_indra_brahmin",
+     "secs": 3.6,
+     "conv": "c_given",
+     "k": "cutscene"
+    },
+    {
+     "t": 1365.5,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_gift",
+     "kind": "line",
+     "text": "(You look away for one breath.",
+     "who": "p_bhanu",
+     "secs": 3.3,
+     "conv": "c_given",
+     "k": "cutscene"
+    },
+    {
+     "t": 1368.8,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_gift",
+     "kind": "line",
+     "text": "When you look back the brahmin is gone,",
+     "who": "p_bhanu",
+     "secs": 3.9,
+     "conv": "c_given",
+     "k": "cutscene"
+    },
+    {
+     "t": 1372.7,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_gift",
+     "kind": "line",
+     "text": "and only Karna stands in the river,",
+     "who": "p_bhanu",
+     "secs": 3.6,
+     "conv": "c_given",
+     "k": "cutscene"
+    },
+    {
+     "t": 1376.3,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_gift",
+     "kind": "line",
+     "text": "his skin whole, his face very white.)",
+     "who": "p_bhanu",
+     "secs": 3.6,
+     "conv": "c_given",
+     "k": "cutscene"
+    },
+    {
+     "t": 1379.9,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_gift",
+     "kind": "line",
+     "text": "Well, Bhanu. Now you can make it a song.",
+     "who": "npc_karna",
+     "secs": 4.199999999999999,
+     "conv": "c_given",
+     "k": "cutscene"
+    },
+    {
+     "t": 1384.1,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "the_gift",
+     "kind": "line",
+     "text": "Not yet, master. I said I would wait.",
+     "who": "p_bhanu",
+     "secs": 3.9,
+     "conv": "c_given",
+     "k": "cutscene"
+    },
+    {
+     "t": 1388,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "home",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 1388,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "home",
+     "kind": "line",
+     "text": "Slower. I am not wounded, Bhanu. I am only lighter.",
+     "who": "npc_karna",
+     "secs": 4.5,
+     "conv": "c_home",
+     "k": "scripted"
+    },
+    {
+     "t": 1388,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "home",
+     "kind": "objective",
+     "text": "Drive Karna home, gently."
+    },
+    {
+     "t": 1392.3,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "home",
+     "kind": "toast",
+     "text": "A jolt!"
+    },
+    {
+     "t": 1392.5,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "home",
+     "kind": "line",
+     "text": "With respect, master, you are as white as the horses.",
+     "who": "p_bhanu",
+     "secs": 4.5,
+     "conv": "c_home",
+     "k": "scripted"
+    },
+    {
+     "t": 1397.3,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "home",
+     "kind": "toast",
+     "text": "Near: Karna's house"
+    },
+    {
+     "t": 1460.4,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "home",
+     "kind": "objective",
+     "text": "Run to the physician in the potters' lane and bring his salve."
+    },
+    {
+     "t": 1462.3,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "evening",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 1462.3,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "evening",
+     "kind": "objective",
+     "text": "Radha has lit the lamps."
+    },
+    {
+     "t": 1518.3,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "evening",
+     "kind": "line",
+     "text": "What did you give away today, my son?",
+     "who": "npc_radha",
+     "secs": 3.9,
+     "conv": "c_evening",
+     "k": "cutscene"
+    },
+    {
+     "t": 1522.2,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "evening",
+     "kind": "line",
+     "text": "You have the face of a boy who gave away his toy.",
+     "who": "npc_radha",
+     "secs": 5.1,
+     "conv": "c_evening",
+     "k": "cutscene"
+    },
+    {
+     "t": 1527.3,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "evening",
+     "kind": "line",
+     "text": "Only what I was born with, mother. Everything after that, I still have. You.",
+     "who": "npc_karna",
+     "secs": 5.7,
+     "conv": "c_evening",
+     "k": "cutscene"
+    },
+    {
+     "t": 1533.1,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "evening",
+     "kind": "line",
+     "text": "My sons. My friend.",
+     "who": "npc_karna",
+     "secs": 2.7,
+     "conv": "c_evening",
+     "k": "cutscene"
+    },
+    {
+     "t": 1535.8,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "evening",
+     "kind": "line",
+     "text": "And a spear that the king of the gods himself carried.",
+     "who": "npc_vrishasena",
+     "secs": 4.8,
+     "conv": "c_evening",
+     "k": "cutscene"
+    },
+    {
+     "t": 1540.6,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "evening",
+     "kind": "line",
+     "text": "For one man. I know which one.",
+     "who": "npc_karna",
+     "secs": 3.6,
+     "conv": "c_evening",
+     "k": "cutscene"
+    },
+    {
+     "t": 1544.1,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "evening",
+     "kind": "line",
+     "text": "(He says it to the lamp, not to any of you.)",
+     "who": "p_bhanu",
+     "secs": 4.8,
+     "conv": "c_evening",
+     "k": "cutscene"
+    },
+    {
+     "t": 1548.9,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "evening",
+     "kind": "line",
+     "text": "News for the lord of Anga from the prince!",
+     "who": "npc_s_courier",
+     "secs": 4.199999999999999,
+     "conv": "c_news",
+     "k": "cutscene"
+    },
+    {
+     "t": 1548.9,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "evening",
+     "kind": "objective",
+     "text": "A runner at the gate, out of breath."
+    },
+    {
+     "t": 1553.1,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "evening",
+     "kind": "line",
+     "text": "The twelve years in the forest are over!",
+     "who": "npc_s_courier",
+     "secs": 3.9,
+     "conv": "c_news",
+     "k": "cutscene"
+    },
+    {
+     "t": 1557,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "evening",
+     "kind": "line",
+     "text": "The sons of Pandu have left Dvaita. Their huts are empty.",
+     "who": "npc_s_courier",
+     "secs": 4.8,
+     "conv": "c_news",
+     "k": "cutscene"
+    },
+    {
+     "t": 1561.8,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "evening",
+     "kind": "line",
+     "text": "Their chariots were seen going toward Dwaraka with no one in them.",
+     "who": "npc_s_courier",
+     "secs": 5.1,
+     "conv": "c_news",
+     "k": "cutscene"
+    },
+    {
+     "t": 1566.9,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "evening",
+     "kind": "line",
+     "text": "No one knows where they are.",
+     "who": "npc_s_courier",
+     "secs": 3.3,
+     "conv": "c_news",
+     "k": "cutscene"
+    },
+    {
+     "t": 1570.2,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "evening",
+     "kind": "line",
+     "text": "A bard on the road says the four younger brothers fell dead",
+     "who": "npc_s_courier",
+     "secs": 5.1,
+     "conv": "c_news",
+     "k": "cutscene"
+    },
+    {
+     "t": 1575.3,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "evening",
+     "kind": "line",
+     "text": "by a lake and rose again when the eldest answered a voice.",
+     "who": "npc_s_courier",
+     "secs": 5.1,
+     "conv": "c_news",
+     "k": "cutscene"
+    },
+    {
+     "t": 1580.4,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "evening",
+     "kind": "line",
+     "text": "The prince does not care for bards.",
+     "who": "npc_s_courier",
+     "secs": 3.6,
+     "conv": "c_news",
+     "k": "cutscene"
+    },
+    {
+     "t": 1584,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "evening",
+     "kind": "line",
+     "text": "The thirteenth year. If they are found before it ends,",
+     "who": "npc_karna",
+     "secs": 4.5,
+     "conv": "c_news",
+     "k": "cutscene"
+    },
+    {
+     "t": 1588.5,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "evening",
+     "kind": "line",
+     "text": "they go back to the forest for twelve more.",
+     "who": "npc_karna",
+     "secs": 4.199999999999999,
+     "conv": "c_news",
+     "k": "cutscene"
+    },
+    {
+     "t": 1592.7,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "evening",
+     "kind": "line",
+     "text": "Tell the prince I said: send men everywhere.",
+     "who": "npc_karna",
+     "secs": 3.9,
+     "conv": "c_news",
+     "k": "cutscene"
+    },
+    {
+     "t": 1596.6,
+     "m": "ch11_the_armour_and_the_earrings",
+     "s": "evening",
+     "kind": "line",
+     "text": "And Bhanu. Grease the wheels. You will be driving spies.",
+     "who": "npc_karna",
+     "secs": 4.5,
+     "conv": "c_news",
+     "k": "cutscene"
+    },
+    {
+     "t": 1601.1,
+     "m": null,
+     "s": null,
+     "kind": "ended",
+     "text": "ch11_the_armour_and_the_earrings passed"
+    },
+    {
+     "t": 1601.1,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "+4 Dharma"
+    },
+    {
+     "t": 1601.1,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Respect +1: Kuru court"
+    },
+    {
+     "t": 1601.1,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Respect +1: The city"
+    },
+    {
+     "t": 1601.4,
+     "m": null,
+     "s": null,
+     "kind": "next",
+     "text": "Next: The New Sairandhri"
+    },
+    {
+     "t": 1601.4,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Level 5"
+    }
+   ]
+  },
+  {
+   "id": "ch12_wine_from_kichakas_house",
+   "status": "passed",
+   "why": "girls 3 m to go",
+   "wall_s": 18,
+   "game_s": 656,
+   "from_last_end_m": 10237,
+   "total": {
+    "move": 257,
+    "still": 180,
+    "cutscene": 225,
+    "still+talk": 6,
+    "answer": 0
+   },
+   "metres": 926,
+   "skippedKm": 0,
+   "spans": {
+    "the_order": {
+     "metres": 1,
+     "by": {
+      "move": 0.1,
+      "still": 65.4,
+      "cutscene": 27.3,
+      "still+talk": 5.5,
+      "answer": 0.1
+     }
+    },
+    "follow": {
+     "metres": 228,
+     "by": {
+      "still": 16.3,
+      "move": 63.4
+     }
+    },
+    "the_gate": {
+     "metres": 181,
+     "by": {
+      "move": 50.2,
+      "still": 19.4,
+      "cutscene": 30.1
+     }
+    },
+    "the_court": {
+     "metres": 0,
+     "by": {
+      "still": 63.7,
+      "cutscene": 75.6
+     }
+    },
+    "tend": {
+     "metres": 71,
+     "by": {
+      "still": 0.1,
+      "move": 19.7,
+      "cutscene": 44.7
+     }
+    },
+    "night_kitchen": {
+     "metres": 226,
+     "by": {
+      "cutscene": 13.3,
+      "still": 14.8,
+      "move": 62.8
+     }
+    },
+    "empty_hall": {
+     "metres": 219,
+     "by": {
+      "still": 1.1,
+      "cutscene": 33.6,
+      "move": 60.9
+     }
+    }
+   },
+   "quiet": [
+    {
+     "t": 1703,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "follow",
+     "secs": 99,
+     "metres": 229,
+     "pic": true
+    },
+    {
+     "t": 1832,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "the_gate",
+     "secs": 114,
+     "metres": 180,
+     "pic": true
+    },
+    {
+     "t": 2022,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "tend",
+     "secs": 20,
+     "metres": 71,
+     "pic": true
+    },
+    {
+     "t": 2100,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "night_kitchen",
+     "secs": 79,
+     "metres": 226,
+     "pic": true
+    }
+   ],
+   "jumps": [
+    {
+     "t": 1602,
+     "m": null,
+     "s": null,
+     "metres": 10237
+    }
+   ],
+   "fails": [],
+   "choices": [
+    "c_offer: go_instead"
+   ],
+   "log": [
+    {
+     "t": 1630.3,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "the_order",
+     "kind": "toast",
+     "text": "News from Paktha the trader"
+    },
+    {
+     "t": 1670.3,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "the_order",
+     "kind": "line",
+     "text": "Malini. My brother keeps good wine in his house.",
+     "who": "npc_sudeshna",
+     "secs": 4.199999999999999,
+     "conv": "c_order",
+     "k": "cutscene"
+    },
+    {
+     "t": 1674.5,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "the_order",
+     "kind": "line",
+     "text": "Take this gold jar and fill it for me. I am thirsty.",
+     "who": "npc_sudeshna",
+     "secs": 5.1,
+     "conv": "c_order",
+     "k": "cutscene"
+    },
+    {
+     "t": 1679.6,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "the_order",
+     "kind": "line",
+     "text": "My queen, send someone else. You know how your brother speaks to me.",
+     "who": "npc_draupadi",
+     "secs": 5.4,
+     "conv": "c_order",
+     "k": "cutscene"
+    },
+    {
+     "t": 1685.1,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "the_order",
+     "kind": "line",
+     "text": "I asked you for your protection when I came.",
+     "who": "npc_draupadi",
+     "secs": 4.199999999999999,
+     "conv": "c_order",
+     "k": "cutscene"
+    },
+    {
+     "t": 1689.2,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "the_order",
+     "kind": "line",
+     "text": "He will not harm a woman sent by his sister. Go.",
+     "who": "npc_sudeshna",
+     "secs": 4.8,
+     "conv": "c_order",
+     "k": "cutscene"
+    },
+    {
+     "t": 1694,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "the_order",
+     "kind": "line",
+     "text": "Then I go, because I am sent.",
+     "who": "npc_draupadi",
+     "secs": 3.6,
+     "conv": "c_order",
+     "k": "cutscene"
+    },
+    {
+     "t": 1697.6,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "the_order",
+     "kind": "line",
+     "text": "(The queen will not meet anyone's eyes. She knows what she is doing.)",
+     "who": "p_vasanti",
+     "secs": 5.4,
+     "conv": "c_offer",
+     "k": "choice"
+    },
+    {
+     "t": 1697.6,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "the_order",
+     "kind": "objective",
+     "text": "Malini looks at the gold jar as if it were a snake."
+    },
+    {
+     "t": 1703.1,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "the_order",
+     "kind": "choice",
+     "text": "My queen, let me go. My face will not trouble your brother. || My queen, she asked for your protection. You gave it. This is not protection. || Say nothing. Follow her when she goes."
+    },
+    {
+     "t": 1703.2,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "the_order",
+     "kind": "feed",
+     "text": "+7 Dharma"
+    },
+    {
+     "t": 1703.2,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "follow",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 1703.2,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "follow",
+     "kind": "objective",
+     "text": "Follow Malini. Kichaka's men must not see."
+    },
+    {
+     "t": 1782.9,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "the_gate",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 1782.9,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "the_gate",
+     "kind": "objective",
+     "text": "Wait in the shadow of the gate."
+    },
+    {
+     "t": 1802.3,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "the_gate",
+     "kind": "line",
+     "text": "(From inside, his voice:) So my sister sends me what I asked for.",
+     "who": "npc_kichaka",
+     "secs": 5.4,
+     "conv": "c_gate",
+     "k": "cutscene"
+    },
+    {
+     "t": 1807.8,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "the_gate",
+     "kind": "line",
+     "text": "Put down the jar, Malini. Sit.",
+     "who": "npc_kichaka",
+     "secs": 3.3,
+     "conv": "c_gate",
+     "k": "cutscene"
+    },
+    {
+     "t": 1811.1,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "the_gate",
+     "kind": "line",
+     "text": "I am sent for wine, not to sit. Let go of my hand.",
+     "who": "npc_draupadi",
+     "secs": 5.4,
+     "conv": "c_gate",
+     "k": "cutscene"
+    },
+    {
+     "t": 1816.5,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "the_gate",
+     "kind": "line",
+     "text": "(A crash. A man falls heavily.",
+     "who": "p_vasanti",
+     "secs": 3.3,
+     "conv": "c_gate",
+     "k": "cutscene"
+    },
+    {
+     "t": 1819.8,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "the_gate",
+     "kind": "line",
+     "text": "The door flies open and Malini runs out, past you, toward the court.)",
+     "who": "p_vasanti",
+     "secs": 5.4,
+     "conv": "c_gate",
+     "k": "cutscene"
+    },
+    {
+     "t": 1825.2,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "the_gate",
+     "kind": "line",
+     "text": "(He comes out after her,",
+     "who": "npc_kichaka",
+     "secs": 3,
+     "conv": "c_gate",
+     "k": "cutscene"
+    },
+    {
+     "t": 1828.2,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "the_gate",
+     "kind": "line",
+     "text": "red in the face, shouting for her to stop.)",
+     "who": "npc_kichaka",
+     "secs": 4.199999999999999,
+     "conv": "c_gate",
+     "k": "cutscene"
+    },
+    {
+     "t": 1832.4,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "the_gate",
+     "kind": "objective",
+     "text": "Beat Kichaka to the court door!"
+    },
+    {
+     "t": 1832.4,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "the_gate",
+     "kind": "toast",
+     "text": "Go! Follow the marks"
+    },
+    {
+     "t": 1882.6,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "the_court",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 1882.6,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "the_court",
+     "kind": "objective",
+     "text": "The king's court."
+    },
+    {
+     "t": 1922.3,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "the_court",
+     "kind": "feed",
+     "text": "! Last chapter for: The Last Deer of Dvaita"
+    },
+    {
+     "t": 1946.3,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "the_court",
+     "kind": "line",
+     "text": "(She is in the court before him.",
+     "who": "p_vasanti",
+     "secs": 3.6,
+     "conv": "c_court",
+     "k": "cutscene"
+    },
+    {
+     "t": 1949.9,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "the_court",
+     "kind": "line",
+     "text": "He catches her by the hair in front of the king,",
+     "who": "p_vasanti",
+     "secs": 4.8,
+     "conv": "c_court",
+     "k": "cutscene"
+    },
+    {
+     "t": 1954.7,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "the_court",
+     "kind": "line",
+     "text": "throws her down, and strikes her with his foot.",
+     "who": "p_vasanti",
+     "secs": 4.199999999999999,
+     "conv": "c_court",
+     "k": "cutscene"
+    },
+    {
+     "t": 1958.9,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "the_court",
+     "kind": "line",
+     "text": "Then he stands back, breathing.)",
+     "who": "p_vasanti",
+     "secs": 3,
+     "conv": "c_court",
+     "k": "cutscene"
+    },
+    {
+     "t": 1961.9,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "the_court",
+     "kind": "line",
+     "text": "(The cook Ballava is staring at a tree in the courtyard",
+     "who": "p_vasanti",
+     "secs": 4.8,
+     "conv": "c_court",
+     "k": "cutscene"
+    },
+    {
+     "t": 1966.7,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "the_court",
+     "kind": "line",
+     "text": "as if he would tear it out of the ground.",
+     "who": "p_vasanti",
+     "secs": 4.5,
+     "conv": "c_court",
+     "k": "cutscene"
+    },
+    {
+     "t": 1971.2,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "the_court",
+     "kind": "line",
+     "text": "Kanka presses his foot down on Ballava's, without looking.)",
+     "who": "p_vasanti",
+     "secs": 4.199999999999999,
+     "conv": "c_court",
+     "k": "cutscene"
+    },
+    {
+     "t": 1975.4,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "the_court",
+     "kind": "line",
+     "text": "King of Matsya! In your own court a woman who serves your",
+     "who": "npc_draupadi",
+     "secs": 5.1,
+     "conv": "c_court",
+     "k": "cutscene"
+    },
+    {
+     "t": 1980.5,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "the_court",
+     "kind": "line",
+     "text": "queen is struck before your eyes, and you sit?",
+     "who": "npc_draupadi",
+     "secs": 4.199999999999999,
+     "conv": "c_court",
+     "k": "cutscene"
+    },
+    {
+     "t": 1984.7,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "the_court",
+     "kind": "line",
+     "text": "Is this the justice of Matsya?",
+     "who": "npc_draupadi",
+     "secs": 3.3,
+     "conv": "c_court",
+     "k": "cutscene"
+    },
+    {
+     "t": 1988,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "the_court",
+     "kind": "line",
+     "text": "I... I did not see what passed between you before.",
+     "who": "npc_virata",
+     "secs": 4.5,
+     "conv": "c_court",
+     "k": "cutscene"
+    },
+    {
+     "t": 1992.5,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "the_court",
+     "kind": "line",
+     "text": "I cannot judge what I did not see.",
+     "who": "npc_virata",
+     "secs": 3.9,
+     "conv": "c_court",
+     "k": "cutscene"
+    },
+    {
+     "t": 1996.4,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "the_court",
+     "kind": "line",
+     "text": "Sairandhri. Go to the queen's apartments.",
+     "who": "npc_yudhishthira",
+     "secs": 3.3,
+     "conv": "c_court",
+     "k": "cutscene"
+    },
+    {
+     "t": 1999.7,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "the_court",
+     "kind": "line",
+     "text": "A court is not the place for this.",
+     "who": "npc_yudhishthira",
+     "secs": 3.9,
+     "conv": "c_court",
+     "k": "cutscene"
+    },
+    {
+     "t": 2003.6,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "the_court",
+     "kind": "line",
+     "text": "Those who protect you know the right time.",
+     "who": "npc_yudhishthira",
+     "secs": 3.9,
+     "conv": "c_court",
+     "k": "cutscene"
+    },
+    {
+     "t": 2007.5,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "the_court",
+     "kind": "line",
+     "text": "(She looks at Kanka a long moment.) They are too patient,",
+     "who": "npc_draupadi",
+     "secs": 4.8,
+     "conv": "c_court",
+     "k": "cutscene"
+    },
+    {
+     "t": 2012.3,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "the_court",
+     "kind": "line",
+     "text": "those who protect me. One day their patience will be very expensive.",
+     "who": "npc_draupadi",
+     "secs": 5.1,
+     "conv": "c_court",
+     "k": "cutscene"
+    },
+    {
+     "t": 2017.4,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "the_court",
+     "kind": "line",
+     "text": "(Go to her. Get her out of the court. Now.)",
+     "who": "p_vasanti",
+     "secs": 4.5,
+     "conv": "c_court",
+     "k": "cutscene"
+    },
+    {
+     "t": 2021.9,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "tend",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 2021.9,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "tend",
+     "kind": "objective",
+     "text": "Bring salve and water to Malini in the women's quarters."
+    },
+    {
+     "t": 2041.7,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "tend",
+     "kind": "line",
+     "text": "Hold still. This stings.",
+     "who": "p_vasanti",
+     "secs": 2.7,
+     "conv": "c_tend",
+     "k": "cutscene"
+    },
+    {
+     "t": 2041.7,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "tend",
+     "kind": "objective",
+     "text": "Sit with her."
+    },
+    {
+     "t": 2044.4,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "tend",
+     "kind": "line",
+     "text": "Nothing stings any more, Vasanti.",
+     "who": "npc_draupadi",
+     "secs": 3,
+     "conv": "c_tend",
+     "k": "cutscene"
+    },
+    {
+     "t": 2047.4,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "tend",
+     "kind": "line",
+     "text": "I have been dragged by the hair in two courts now.",
+     "who": "npc_draupadi",
+     "secs": 4.8,
+     "conv": "c_tend",
+     "k": "cutscene"
+    },
+    {
+     "t": 2052.2,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "tend",
+     "kind": "line",
+     "text": "The first had kings in it too.",
+     "who": "npc_draupadi",
+     "secs": 3.6,
+     "conv": "c_tend",
+     "k": "cutscene"
+    },
+    {
+     "t": 2055.8,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "tend",
+     "kind": "line",
+     "text": "(The queen stands in the door. She does not come in.) Malini...",
+     "who": "npc_sudeshna",
+     "secs": 5.1,
+     "conv": "c_tend",
+     "k": "cutscene"
+    },
+    {
+     "t": 2060.9,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "tend",
+     "kind": "line",
+     "text": "I did not think he would...",
+     "who": "npc_sudeshna",
+     "secs": 3.3,
+     "conv": "c_tend",
+     "k": "cutscene"
+    },
+    {
+     "t": 2064.2,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "tend",
+     "kind": "line",
+     "text": "You sent me, my queen. He will die for it.",
+     "who": "npc_draupadi",
+     "secs": 4.5,
+     "conv": "c_tend",
+     "k": "cutscene"
+    },
+    {
+     "t": 2068.7,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "tend",
+     "kind": "line",
+     "text": "My gandharvas do not forget.",
+     "who": "npc_draupadi",
+     "secs": 3,
+     "conv": "c_tend",
+     "k": "cutscene"
+    },
+    {
+     "t": 2071.7,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "tend",
+     "kind": "line",
+     "text": "(She goes away without a word.)",
+     "who": "npc_sudeshna",
+     "secs": 3.3,
+     "conv": "c_tend",
+     "k": "cutscene"
+    },
+    {
+     "t": 2075,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "tend",
+     "kind": "line",
+     "text": "Tonight I must go somewhere, Vasanti.",
+     "who": "npc_draupadi",
+     "secs": 3.3,
+     "conv": "c_tend",
+     "k": "cutscene"
+    },
+    {
+     "t": 2078.3,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "tend",
+     "kind": "line",
+     "text": "If anyone asks, I was asleep beside you.",
+     "who": "npc_draupadi",
+     "secs": 3.9,
+     "conv": "c_tend",
+     "k": "cutscene"
+    },
+    {
+     "t": 2082.2,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "tend",
+     "kind": "line",
+     "text": "You were asleep beside me all night. You snore.",
+     "who": "p_vasanti",
+     "secs": 4.199999999999999,
+     "conv": "c_tend",
+     "k": "cutscene"
+    },
+    {
+     "t": 2086.4,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "night_kitchen",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 2086.4,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "night_kitchen",
+     "kind": "line",
+     "text": "(low, from the dark of the kitchen) ...in the dancing hall. Tomorrow night.",
+     "who": "npc_bhima",
+     "secs": 5.4,
+     "conv": "c_kitchen",
+     "k": "cutscene"
+    },
+    {
+     "t": 2086.4,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "night_kitchen",
+     "kind": "objective",
+     "text": "Draw the old chamberlain away."
+    },
+    {
+     "t": 2091.9,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "night_kitchen",
+     "kind": "line",
+     "text": "Tell him to come alone.",
+     "who": "npc_bhima",
+     "secs": 3,
+     "conv": "c_kitchen",
+     "k": "cutscene"
+    },
+    {
+     "t": 2094.9,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "night_kitchen",
+     "kind": "line",
+     "text": "(That is all you hear. That is more than you should.)",
+     "who": "p_vasanti",
+     "secs": 4.8,
+     "conv": "c_kitchen",
+     "k": "cutscene"
+    },
+    {
+     "t": 2101,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "night_kitchen",
+     "kind": "toast",
+     "text": "Talk: Old chamberlain"
+    },
+    {
+     "t": 2101,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "night_kitchen",
+     "kind": "objective",
+     "text": "Keep the lamps from the kitchen (90 s)."
+    },
+    {
+     "t": 2176.5,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "night_kitchen",
+     "kind": "objective",
+     "text": "Snuff the corridor lamps (3)."
+    },
+    {
+     "t": 2177,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "night_kitchen",
+     "kind": "toast",
+     "text": "1 / 3"
+    },
+    {
+     "t": 2177,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "night_kitchen",
+     "kind": "toast",
+     "text": "2 / 3"
+    },
+    {
+     "t": 2177.2,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "night_kitchen",
+     "kind": "toast",
+     "text": "0 / 0"
+    },
+    {
+     "t": 2177.3,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "empty_hall",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 2177.3,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "empty_hall",
+     "kind": "objective",
+     "text": "The dance teacher closes the hall."
+    },
+    {
+     "t": 2178.3,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "empty_hall",
+     "kind": "line",
+     "text": "Enough for today, girls. Your feet are better than your memory.",
+     "who": "npc_arjuna",
+     "secs": 4.8,
+     "conv": "c_hall",
+     "k": "cutscene"
+    },
+    {
+     "t": 2183.2,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "empty_hall",
+     "kind": "line",
+     "text": "Go with the sairandhri.",
+     "who": "npc_arjuna",
+     "secs": 2.7,
+     "conv": "c_hall",
+     "k": "cutscene"
+    },
+    {
+     "t": 2185.8,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "empty_hall",
+     "kind": "line",
+     "text": "Brihannala, you always end early when the moon is dark.",
+     "who": "npc_uttaraa",
+     "secs": 4.5,
+     "conv": "c_hall",
+     "k": "cutscene"
+    },
+    {
+     "t": 2190.3,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "empty_hall",
+     "kind": "line",
+     "text": "Dancers should sleep on dark nights, princess. It is an old rule.",
+     "who": "npc_arjuna",
+     "secs": 5.1,
+     "conv": "c_hall",
+     "k": "cutscene"
+    },
+    {
+     "t": 2195.4,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "empty_hall",
+     "kind": "line",
+     "text": "(The teacher closes the big doors and does not bar them.",
+     "who": "p_vasanti",
+     "secs": 4.8,
+     "conv": "c_hall",
+     "k": "cutscene"
+    },
+    {
+     "t": 2200.2,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "empty_hall",
+     "kind": "line",
+     "text": "He looks at you once, the way an archer looks at a mark.)",
+     "who": "p_vasanti",
+     "secs": 5.4,
+     "conv": "c_hall",
+     "k": "cutscene"
+    },
+    {
+     "t": 2205.7,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "empty_hall",
+     "kind": "line",
+     "text": "Good night, sairandhri. Sleep well. Sleep early.",
+     "who": "npc_arjuna",
+     "secs": 3.6,
+     "conv": "c_hall",
+     "k": "cutscene"
+    },
+    {
+     "t": 2209.2,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "empty_hall",
+     "kind": "line",
+     "text": "I always do, teacher.",
+     "who": "p_vasanti",
+     "secs": 2.7,
+     "conv": "c_hall",
+     "k": "cutscene"
+    },
+    {
+     "t": 2211.9,
+     "m": "ch12_wine_from_kichakas_house",
+     "s": "empty_hall",
+     "kind": "objective",
+     "text": "Take the dancing girls home before dark."
+    },
+    {
+     "t": 2272.9,
+     "m": null,
+     "s": null,
+     "kind": "ended",
+     "text": "ch12_wine_from_kichakas_house passed"
+    },
+    {
+     "t": 2272.9,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "+4 Dharma"
+    },
+    {
+     "t": 2272.9,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Respect +1: Matsya"
+    },
+    {
+     "t": 2273.2,
+     "m": null,
+     "s": null,
+     "kind": "next",
+     "text": "Next: The Night Watch"
+    },
+    {
+     "t": 2273.3,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Level 6"
+    }
+   ]
+  },
+  {
+   "id": "ch12_the_cattle_raid",
+   "status": "passed",
+   "why": "after: waiting for the choice",
+   "wall_s": 14,
+   "game_s": 484,
+   "from_last_end_m": 1643,
+   "total": {
+    "still": 153,
+    "move": 96,
+    "cutscene": 224,
+    "still+talk": 11,
+    "move+talk": 3,
+    "fight": 2,
+    "answer": 0
+   },
+   "metres": 509,
+   "skippedKm": 0,
+   "spans": {
+    "the_border": {
+     "metres": 1,
+     "by": {
+      "still": 53.2,
+      "move": 0.2,
+      "cutscene": 54.6
+     }
+    },
+    "round_up": {
+     "metres": 339,
+     "by": {
+      "still+talk": 0.1,
+      "move+talk": 3.2,
+      "move": 60.1,
+      "still": 11.6,
+      "cutscene": 6.1
+     }
+    },
+    "the_slingers": {
+     "metres": 0,
+     "by": {
+      "still+talk": 2.4,
+      "move+talk": 0.3,
+      "fight": 1.5,
+      "still": 35.8
+     }
+    },
+    "the_prince": {
+     "metres": 4,
+     "by": {
+      "cutscene": 30.9,
+      "still": 3.7,
+      "move": 0.3
+     }
+    },
+    "the_shami": {
+     "metres": 22,
+     "by": {
+      "still": 2.2,
+      "move": 13.3,
+      "cutscene": 52.5
+     }
+    },
+    "report": {
+     "metres": 143,
+     "by": {
+      "still": 45.6,
+      "move": 23,
+      "cutscene": 78.9,
+      "still+talk": 8.6,
+      "move+talk": 0.1,
+      "answer": 0.1
+     }
+    }
+   },
+   "quiet": [
+    {
+     "t": 2388,
+     "m": "ch12_the_cattle_raid",
+     "s": "round_up",
+     "secs": 72,
+     "metres": 317,
+     "pic": true
+    },
+    {
+     "t": 2470,
+     "m": "ch12_the_cattle_raid",
+     "s": "the_slingers",
+     "secs": 36,
+     "metres": 0,
+     "pic": true
+    },
+    {
+     "t": 2537,
+     "m": "ch12_the_cattle_raid",
+     "s": "the_prince",
+     "secs": 20,
+     "metres": 22,
+     "pic": true
+    },
+    {
+     "t": 2609,
+     "m": "ch12_the_cattle_raid",
+     "s": "report",
+     "secs": 65,
+     "metres": 127,
+     "pic": true
+    }
+   ],
+   "jumps": [
+    {
+     "t": 2274,
+     "m": null,
+     "s": null,
+     "metres": 1643
+    },
+    {
+     "t": 2388,
+     "m": "ch12_the_cattle_raid",
+     "s": "round_up",
+     "metres": 503
+    },
+    {
+     "t": 2540,
+     "m": "ch12_the_cattle_raid",
+     "s": "the_prince",
+     "metres": 505
+    },
+    {
+     "t": 2612,
+     "m": "ch12_the_cattle_raid",
+     "s": "report",
+     "metres": 359
+    }
+   ],
+   "fails": [],
+   "choices": [
+    "c_after: loyal"
+   ],
+   "log": [
+    {
+     "t": 2286.1,
+     "m": "ch12_the_cattle_raid",
+     "s": "the_border",
+     "kind": "toast",
+     "text": "News from Nila"
+    },
+    {
+     "t": 2330.1,
+     "m": "ch12_the_cattle_raid",
+     "s": "the_border",
+     "kind": "line",
+     "text": "Bhanu. Good. Susharma has drawn Virata south.",
+     "who": "npc_karna",
+     "secs": 3.6,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 2333.7,
+     "m": "ch12_the_cattle_raid",
+     "s": "the_border",
+     "kind": "line",
+     "text": "The city is empty, the north herds have nobody but cowherds.",
+     "who": "npc_karna",
+     "secs": 4.8,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 2338.5,
+     "m": "ch12_the_cattle_raid",
+     "s": "the_border",
+     "kind": "line",
+     "text": "And the prince thinks the Pandavas are hiding in Matsya.",
+     "who": "p_bhanu",
+     "secs": 4.5,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 2343,
+     "m": "ch12_the_cattle_raid",
+     "s": "the_border",
+     "kind": "line",
+     "text": "The prince thinks a man who kills",
+     "who": "npc_karna",
+     "secs": 3.6,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 2346.6,
+     "m": "ch12_the_cattle_raid",
+     "s": "the_border",
+     "kind": "line",
+     "text": "Kichaka with his hands must be Bhima.",
+     "who": "npc_karna",
+     "secs": 3.6,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 2350.2,
+     "m": "ch12_the_cattle_raid",
+     "s": "the_border",
+     "kind": "line",
+     "text": "If they come out to save the cows,",
+     "who": "npc_karna",
+     "secs": 3.9,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 2354.1,
+     "m": "ch12_the_cattle_raid",
+     "s": "the_border",
+     "kind": "line",
+     "text": "they are found before the thirteenth year is done,",
+     "who": "npc_karna",
+     "secs": 4.199999999999999,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 2358.3,
+     "m": "ch12_the_cattle_raid",
+     "s": "the_border",
+     "kind": "line",
+     "text": "and they go back to the forest for twelve more.",
+     "who": "npc_karna",
+     "secs": 4.5,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 2362.8,
+     "m": "ch12_the_cattle_raid",
+     "s": "the_border",
+     "kind": "line",
+     "text": "And if they do not come out, we take sixty thousand cows home. Either way.",
+     "who": "npc_vrishasena",
+     "secs": 6,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 2368.8,
+     "m": "ch12_the_cattle_raid",
+     "s": "the_border",
+     "kind": "line",
+     "text": "Use the goad on the cows, not the bow on the cowherds.",
+     "who": "npc_karna",
+     "secs": 5.1,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 2373.9,
+     "m": "ch12_the_cattle_raid",
+     "s": "the_border",
+     "kind": "line",
+     "text": "We are here for cattle.",
+     "who": "npc_karna",
+     "secs": 3,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 2376.9,
+     "m": "ch12_the_cattle_raid",
+     "s": "the_border",
+     "kind": "line",
+     "text": "(Karna does not like this errand.",
+     "who": "p_bhanu",
+     "secs": 3.3,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 2380.2,
+     "m": "ch12_the_cattle_raid",
+     "s": "the_border",
+     "kind": "line",
+     "text": "You can tell by how carefully he gives the order.)",
+     "who": "p_bhanu",
+     "secs": 4.5,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 2384.7,
+     "m": "ch12_the_cattle_raid",
+     "s": "round_up",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 2384.7,
+     "m": "ch12_the_cattle_raid",
+     "s": "round_up",
+     "kind": "line",
+     "text": "Hai! Hai! Turn them, turn them!",
+     "who": "npc_vrishasena",
+     "secs": 3.3,
+     "conv": "c_round_up",
+     "k": "scripted"
+    },
+    {
+     "t": 2384.7,
+     "m": "ch12_the_cattle_raid",
+     "s": "round_up",
+     "kind": "objective",
+     "text": "Drive Karna's chariot down into the north pastures with the Kuru line."
+    },
+    {
+     "t": 2388.3,
+     "m": "ch12_the_cattle_raid",
+     "s": "round_up",
+     "kind": "toast",
+     "text": "Near: North pastures of Matsya"
+    },
+    {
+     "t": 2423.4,
+     "m": "ch12_the_cattle_raid",
+     "s": "round_up",
+     "kind": "objective",
+     "text": "Turn the herds with the goad (4)."
+    },
+    {
+     "t": 2437.4,
+     "m": "ch12_the_cattle_raid",
+     "s": "round_up",
+     "kind": "toast",
+     "text": "1 / 4"
+    },
+    {
+     "t": 2459.5,
+     "m": "ch12_the_cattle_raid",
+     "s": "round_up",
+     "kind": "toast",
+     "text": "2 / 4"
+    },
+    {
+     "t": 2459.6,
+     "m": "ch12_the_cattle_raid",
+     "s": "round_up",
+     "kind": "toast",
+     "text": "3 / 4"
+    },
+    {
+     "t": 2459.6,
+     "m": "ch12_the_cattle_raid",
+     "s": "round_up",
+     "kind": "toast",
+     "text": "0 / 0"
+    },
+    {
+     "t": 2459.7,
+     "m": "ch12_the_cattle_raid",
+     "s": "round_up",
+     "kind": "line",
+     "text": "The Kurus! The Kurus have the north herds! Run to the prince! Run to Uttara!",
+     "who": "npc_s_gopa",
+     "secs": 6,
+     "conv": "c_cowherds_run",
+     "k": "cutscene"
+    },
+    {
+     "t": 2459.7,
+     "m": "ch12_the_cattle_raid",
+     "s": "round_up",
+     "kind": "objective",
+     "text": "The cowherds run for the city."
+    },
+    {
+     "t": 2465.8,
+     "m": "ch12_the_cattle_raid",
+     "s": "the_slingers",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 2465.8,
+     "m": "ch12_the_cattle_raid",
+     "s": "the_slingers",
+     "kind": "line",
+     "text": "Brave boys. Do not kill them, Bhanu. Drive past.",
+     "who": "npc_karna",
+     "secs": 4.199999999999999,
+     "conv": "c_slings",
+     "k": "scripted"
+    },
+    {
+     "t": 2465.8,
+     "m": "ch12_the_cattle_raid",
+     "s": "the_slingers",
+     "kind": "objective",
+     "text": "The cowherds throw stones with slings. Keep moving."
+    },
+    {
+     "t": 2505.8,
+     "m": "ch12_the_cattle_raid",
+     "s": "the_prince",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 2505.8,
+     "m": "ch12_the_cattle_raid",
+     "s": "the_prince",
+     "kind": "line",
+     "text": "One chariot. A boy in armour too big for him,",
+     "who": "npc_karna",
+     "secs": 4.5,
+     "conv": "c_one_chariot",
+     "k": "cutscene"
+    },
+    {
+     "t": 2505.8,
+     "m": "ch12_the_cattle_raid",
+     "s": "the_prince",
+     "kind": "objective",
+     "text": "One chariot comes out of the city."
+    },
+    {
+     "t": 2510.3,
+     "m": "ch12_the_cattle_raid",
+     "s": "the_prince",
+     "kind": "line",
+     "text": "and a charioteer with bangles on his arms and a long braid.",
+     "who": "npc_karna",
+     "secs": 5.1,
+     "conv": "c_one_chariot",
+     "k": "cutscene"
+    },
+    {
+     "t": 2515.5,
+     "m": "ch12_the_cattle_raid",
+     "s": "the_prince",
+     "kind": "line",
+     "text": "That is what Matsya sends?",
+     "who": "npc_karna",
+     "secs": 3,
+     "conv": "c_one_chariot",
+     "k": "cutscene"
+    },
+    {
+     "t": 2518.4,
+     "m": "ch12_the_cattle_raid",
+     "s": "the_prince",
+     "kind": "line",
+     "text": "The boy is turning back. He has seen the army.",
+     "who": "p_bhanu",
+     "secs": 4.5,
+     "conv": "c_one_chariot",
+     "k": "cutscene"
+    },
+    {
+     "t": 2522.9,
+     "m": "ch12_the_cattle_raid",
+     "s": "the_prince",
+     "kind": "line",
+     "text": "He is jumping off the chariot and running.",
+     "who": "p_bhanu",
+     "secs": 3.9,
+     "conv": "c_one_chariot",
+     "k": "cutscene"
+    },
+    {
+     "t": 2526.8,
+     "m": "ch12_the_cattle_raid",
+     "s": "the_prince",
+     "kind": "line",
+     "text": "(He stops smiling.) And the charioteer is running after him.",
+     "who": "npc_karna",
+     "secs": 4.5,
+     "conv": "c_one_chariot",
+     "k": "cutscene"
+    },
+    {
+     "t": 2531.3,
+     "m": "ch12_the_cattle_raid",
+     "s": "the_prince",
+     "kind": "line",
+     "text": "Look how that one runs. Bhanu, take my spare horse and follow them.",
+     "who": "npc_karna",
+     "secs": 5.4,
+     "conv": "c_one_chariot",
+     "k": "cutscene"
+    },
+    {
+     "t": 2536.7,
+     "m": "ch12_the_cattle_raid",
+     "s": "the_prince",
+     "kind": "objective",
+     "text": "Follow the chariot at a distance."
+    },
+    {
+     "t": 2539.9,
+     "m": "ch12_the_cattle_raid",
+     "s": "the_prince",
+     "kind": "toast",
+     "text": "Near: Shami tree with the hidden weapons"
+    },
+    {
+     "t": 2540.7,
+     "m": "ch12_the_cattle_raid",
+     "s": "the_shami",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 2540.7,
+     "m": "ch12_the_cattle_raid",
+     "s": "the_shami",
+     "kind": "objective",
+     "text": "Get into the long grass where you can see the shami tree."
+    },
+    {
+     "t": 2556.2,
+     "m": "ch12_the_cattle_raid",
+     "s": "the_shami",
+     "kind": "line",
+     "text": "Climb, prince. The bundle in the high branches.",
+     "who": "npc_arjuna",
+     "secs": 3.9,
+     "conv": "c_shami",
+     "k": "cutscene"
+    },
+    {
+     "t": 2556.2,
+     "m": "ch12_the_cattle_raid",
+     "s": "the_shami",
+     "kind": "objective",
+     "text": "The prince is climbing the tree by the cremation ground."
+    },
+    {
+     "t": 2560.1,
+     "m": "ch12_the_cattle_raid",
+     "s": "the_shami",
+     "kind": "line",
+     "text": "The people here think it is a corpse. It is not.",
+     "who": "npc_arjuna",
+     "secs": 4.8,
+     "conv": "c_shami",
+     "k": "cutscene"
+    },
+    {
+     "t": 2564.9,
+     "m": "ch12_the_cattle_raid",
+     "s": "the_shami",
+     "kind": "line",
+     "text": "(He unwraps it on the ground, and steps back.) Bows.",
+     "who": "npc_uttara",
+     "secs": 4.5,
+     "conv": "c_shami",
+     "k": "cutscene"
+    },
+    {
+     "t": 2569.4,
+     "m": "ch12_the_cattle_raid",
+     "s": "the_shami",
+     "kind": "line",
+     "text": "Quivers that never empty. That bow...",
+     "who": "npc_uttara",
+     "secs": 3.3,
+     "conv": "c_shami",
+     "k": "cutscene"
+    },
+    {
+     "t": 2572.7,
+     "m": "ch12_the_cattle_raid",
+     "s": "the_shami",
+     "kind": "line",
+     "text": "it is covered in gold, and it is taller than I am. Whose are these?",
+     "who": "npc_uttara",
+     "secs": 6,
+     "conv": "c_shami",
+     "k": "cutscene"
+    },
+    {
+     "t": 2578.7,
+     "m": "ch12_the_cattle_raid",
+     "s": "the_shami",
+     "kind": "line",
+     "text": "That one is Gandiva. It belongs to Arjuna.",
+     "who": "npc_arjuna",
+     "secs": 3.9,
+     "conv": "c_shami",
+     "k": "cutscene"
+    },
+    {
+     "t": 2582.6,
+     "m": "ch12_the_cattle_raid",
+     "s": "the_shami",
+     "kind": "line",
+     "text": "And Arjuna is the one talking to you.",
+     "who": "npc_arjuna",
+     "secs": 3.9,
+     "conv": "c_shami",
+     "k": "cutscene"
+    },
+    {
+     "t": 2586.5,
+     "m": "ch12_the_cattle_raid",
+     "s": "the_shami",
+     "kind": "line",
+     "text": "Then... Kanka? Ballava? Granthika, Tantipala... and the sairandhri?",
+     "who": "npc_uttara",
+     "secs": 3.9,
+     "conv": "c_shami",
+     "k": "cutscene"
+    },
+    {
+     "t": 2590.4,
+     "m": "ch12_the_cattle_raid",
+     "s": "the_shami",
+     "kind": "line",
+     "text": "Later. Drive for me now, prince. I will do the rest.",
+     "who": "npc_arjuna",
+     "secs": 4.8,
+     "conv": "c_shami",
+     "k": "cutscene"
+    },
+    {
+     "t": 2595.2,
+     "m": "ch12_the_cattle_raid",
+     "s": "the_shami",
+     "kind": "line",
+     "text": "(You are too far to hear the words.",
+     "who": "p_bhanu",
+     "secs": 3.9,
+     "conv": "c_shami",
+     "k": "cutscene"
+    },
+    {
+     "t": 2599.1,
+     "m": "ch12_the_cattle_raid",
+     "s": "the_shami",
+     "kind": "line",
+     "text": "But you see the bow strung, and you hear it.",
+     "who": "p_bhanu",
+     "secs": 4.5,
+     "conv": "c_shami",
+     "k": "cutscene"
+    },
+    {
+     "t": 2603.6,
+     "m": "ch12_the_cattle_raid",
+     "s": "the_shami",
+     "kind": "line",
+     "text": "You have heard that sound once before, at the tournament in Hastinapura.)",
+     "who": "p_bhanu",
+     "secs": 5.1,
+     "conv": "c_shami",
+     "k": "cutscene"
+    },
+    {
+     "t": 2608.7,
+     "m": "ch12_the_cattle_raid",
+     "s": "report",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 2608.7,
+     "m": "ch12_the_cattle_raid",
+     "s": "report",
+     "kind": "objective",
+     "text": "Ride back to the Kuru line, fast."
+    },
+    {
+     "t": 2611.9,
+     "m": "ch12_the_cattle_raid",
+     "s": "report",
+     "kind": "toast",
+     "text": "Near: North pastures of Matsya"
+    },
+    {
+     "t": 2628.8,
+     "m": "ch12_the_cattle_raid",
+     "s": "report",
+     "kind": "objective",
+     "text": "The elders of the Kurus are arguing in front of the line."
+    },
+    {
+     "t": 2674.1,
+     "m": "ch12_the_cattle_raid",
+     "s": "report",
+     "kind": "line",
+     "text": "It is Arjuna. At the shami tree. He has the Gandiva.",
+     "who": "p_bhanu",
+     "secs": 4.8,
+     "conv": "c_elders",
+     "k": "cutscene"
+    },
+    {
+     "t": 2679,
+     "m": "ch12_the_cattle_raid",
+     "s": "report",
+     "kind": "line",
+     "text": "I said it. The jackals howl on the right,",
+     "who": "npc_drona",
+     "secs": 4.199999999999999,
+     "conv": "c_elders",
+     "k": "cutscene"
+    },
+    {
+     "t": 2683.1,
+     "m": "ch12_the_cattle_raid",
+     "s": "report",
+     "kind": "line",
+     "text": "the wind brings dust, and the horses weep. It is Partha.",
+     "who": "npc_drona",
+     "secs": 4.8,
+     "conv": "c_elders",
+     "k": "cutscene"
+    },
+    {
+     "t": 2687.9,
+     "m": "ch12_the_cattle_raid",
+     "s": "report",
+     "kind": "line",
+     "text": "Then they are found before the year is out.",
+     "who": "npc_duryodhana",
+     "secs": 4.199999999999999,
+     "conv": "c_elders",
+     "k": "cutscene"
+    },
+    {
+     "t": 2692.1,
+     "m": "ch12_the_cattle_raid",
+     "s": "report",
+     "kind": "line",
+     "text": "Twelve more years in the forest!",
+     "who": "npc_duryodhana",
+     "secs": 3.3,
+     "conv": "c_elders",
+     "k": "cutscene"
+    },
+    {
+     "t": 2695.4,
+     "m": "ch12_the_cattle_raid",
+     "s": "report",
+     "kind": "line",
+     "text": "Let him come. Arjuna is not a quarter of me.",
+     "who": "npc_karna",
+     "secs": 4.5,
+     "conv": "c_elders",
+     "k": "cutscene"
+    },
+    {
+     "t": 2699.9,
+     "m": "ch12_the_cattle_raid",
+     "s": "report",
+     "kind": "line",
+     "text": "I will meet him alone and pay my debt to the prince today.",
+     "who": "npc_karna",
+     "secs": 5.4,
+     "conv": "c_elders",
+     "k": "cutscene"
+    },
+    {
+     "t": 2705.3,
+     "m": "ch12_the_cattle_raid",
+     "s": "report",
+     "kind": "line",
+     "text": "Karna, you always talk of fighting Arjuna",
+     "who": "npc_kripa",
+     "secs": 3.6,
+     "conv": "c_elders",
+     "k": "cutscene"
+    },
+    {
+     "t": 2708.9,
+     "m": "ch12_the_cattle_raid",
+     "s": "report",
+     "kind": "line",
+     "text": "and you have never yet done it. Talking is easy.",
+     "who": "npc_kripa",
+     "secs": 4.5,
+     "conv": "c_elders",
+     "k": "cutscene"
+    },
+    {
+     "t": 2713.4,
+     "m": "ch12_the_cattle_raid",
+     "s": "report",
+     "kind": "line",
+     "text": "Where were you when the gandharvas took the prince?",
+     "who": "npc_kripa",
+     "secs": 4.199999999999999,
+     "conv": "c_elders",
+     "k": "cutscene"
+    },
+    {
+     "t": 2717.6,
+     "m": "ch12_the_cattle_raid",
+     "s": "report",
+     "kind": "line",
+     "text": "And we came here as thieves, for cows.",
+     "who": "npc_ashvatthama",
+     "secs": 3.9,
+     "conv": "c_elders",
+     "k": "cutscene"
+    },
+    {
+     "t": 2721.5,
+     "m": "ch12_the_cattle_raid",
+     "s": "report",
+     "kind": "line",
+     "text": "Do not call it a victory.",
+     "who": "npc_ashvatthama",
+     "secs": 3.3,
+     "conv": "c_elders",
+     "k": "cutscene"
+    },
+    {
+     "t": 2724.8,
+     "m": "ch12_the_cattle_raid",
+     "s": "report",
+     "kind": "line",
+     "text": "Enough. This is not the time to quarrel.",
+     "who": "npc_bhishma",
+     "secs": 3.9,
+     "conv": "c_elders",
+     "k": "cutscene"
+    },
+    {
+     "t": 2728.7,
+     "m": "ch12_the_cattle_raid",
+     "s": "report",
+     "kind": "line",
+     "text": "(To Duryodhana:) And count again, grandson.",
+     "who": "npc_bhishma",
+     "secs": 3.3,
+     "conv": "c_elders",
+     "k": "cutscene"
+    },
+    {
+     "t": 2732,
+     "m": "ch12_the_cattle_raid",
+     "s": "report",
+     "kind": "line",
+     "text": "With the extra months of the moon years,",
+     "who": "npc_bhishma",
+     "secs": 3.9,
+     "conv": "c_elders",
+     "k": "cutscene"
+    },
+    {
+     "t": 2735.9,
+     "m": "ch12_the_cattle_raid",
+     "s": "report",
+     "kind": "line",
+     "text": "the thirteenth year was complete yesterday. Arjuna knew it to the day.",
+     "who": "npc_bhishma",
+     "secs": 5.1,
+     "conv": "c_elders",
+     "k": "cutscene"
+    },
+    {
+     "t": 2741,
+     "m": "ch12_the_cattle_raid",
+     "s": "report",
+     "kind": "line",
+     "text": "Let the prince start for home with a",
+     "who": "npc_bhishma",
+     "secs": 3.9,
+     "conv": "c_elders",
+     "k": "cutscene"
+    },
+    {
+     "t": 2744.9,
+     "m": "ch12_the_cattle_raid",
+     "s": "report",
+     "kind": "line",
+     "text": "quarter of the army and the cattle.",
+     "who": "npc_bhishma",
+     "secs": 3.6,
+     "conv": "c_elders",
+     "k": "cutscene"
+    },
+    {
+     "t": 2748.5,
+     "m": "ch12_the_cattle_raid",
+     "s": "report",
+     "kind": "line",
+     "text": "The rest of us will stand here and meet him.",
+     "who": "npc_bhishma",
+     "secs": 4.5,
+     "conv": "c_elders",
+     "k": "cutscene"
+    },
+    {
+     "t": 2753,
+     "m": "ch12_the_cattle_raid",
+     "s": "report",
+     "kind": "line",
+     "text": "(He climbs into the chariot without looking at you.",
+     "who": "npc_karna",
+     "secs": 4.199999999999999,
+     "conv": "c_after",
+     "k": "choice"
+    },
+    {
+     "t": 2753,
+     "m": "ch12_the_cattle_raid",
+     "s": "report",
+     "kind": "objective",
+     "text": "Karna comes back to his chariot."
+    },
+    {
+     "t": 2760.4,
+     "m": "ch12_the_cattle_raid",
+     "s": "report",
+     "kind": "line",
+     "text": "His jaw is tight.) Well, Bhanu? You heard the acharya.",
+     "who": "npc_karna",
+     "secs": 4.5,
+     "conv": "c_after",
+     "k": "choice"
+    },
+    {
+     "t": 2764.9,
+     "m": "ch12_the_cattle_raid",
+     "s": "report",
+     "kind": "choice",
+     "text": "Kripa is old and bitter. You will show them today. || He was not wrong about the gandharvas. Fight Arjuna today, but fight him, do not talk. || Say nothing. Check the traces."
+    },
+    {
+     "t": 2765,
+     "m": null,
+     "s": null,
+     "kind": "ended",
+     "text": "ch12_the_cattle_raid passed"
+    },
+    {
+     "t": 2765.1,
+     "m": null,
+     "s": null,
+     "kind": "next",
+     "text": "Next: The Conch at the Shami Tree"
+    },
+    {
+     "t": 2766,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Level 6"
+    }
+   ]
+  },
+  {
+   "id": "ch12_the_blood_on_the_dice",
+   "status": "passed",
+   "why": "stay_or_go: waiting for the choice",
+   "wall_s": 17,
+   "game_s": 688,
+   "from_last_end_m": 920,
+   "total": {
+    "move+talk": 18,
+    "move": 323,
+    "still": 88,
+    "cutscene": 207,
+    "still+talk": 65,
+    "answer": 0
+   },
+   "metres": 1142,
+   "skippedKm": 0,
+   "spans": {
+    "garlands": {
+     "metres": 325,
+     "by": {
+      "move+talk": 14.4,
+      "move": 75.6
+     }
+    },
+    "the_dice": {
+     "metres": 0,
+     "by": {
+      "move": 0.1,
+      "still": 63.8,
+      "cutscene": 85.5
+     }
+    },
+    "the_blood": {
+     "metres": 87,
+     "by": {
+      "still+talk": 0.1,
+      "move+talk": 4.1,
+      "move": 40.9
+     }
+    },
+    "the_door": {
+     "metres": 91,
+     "by": {
+      "still": 0.1,
+      "move": 25.2,
+      "move+talk": 0.1,
+      "still+talk": 11.3,
+      "answer": 0.1
+     }
+    },
+    "kanaka": {
+     "metres": 151,
+     "by": {
+      "still": 0.2,
+      "move": 41.9,
+      "move+talk": 0.1,
+      "still+talk": 28.4,
+      "answer": 0.1
+     }
+    },
+    "lead_out": {
+     "metres": 26,
+     "by": {
+      "still": 0.2,
+      "move": 10.1
+     }
+    },
+    "third_day": {
+     "metres": 399,
+     "by": {
+      "move": 110.9,
+      "cutscene": 34.9
+     }
+    },
+    "thrones": {
+     "metres": 63,
+     "by": {
+      "still": 24.3,
+      "move": 17.5,
+      "cutscene": 85.5,
+      "still+talk": 25.5,
+      "answer": 0.1
+     }
+    }
+   },
+   "quiet": [
+    {
+     "t": 2783,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "garlands",
+     "secs": 139,
+     "metres": 273,
+     "pic": true
+    },
+    {
+     "t": 3012,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "the_blood",
+     "secs": 66,
+     "metres": 163,
+     "pic": true
+    },
+    {
+     "t": 3090,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "kanaka",
+     "secs": 42,
+     "metres": 151,
+     "pic": true
+    },
+    {
+     "t": 3160,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "lead_out",
+     "secs": 121,
+     "metres": 425,
+     "pic": true
+    },
+    {
+     "t": 3317,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "thrones",
+     "secs": 42,
+     "metres": 63,
+     "pic": true
+    }
+   ],
+   "jumps": [
+    {
+     "t": 2766,
+     "m": null,
+     "s": null,
+     "metres": 920
+    },
+    {
+     "t": 3093,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "kanaka",
+     "metres": 87
+    },
+    {
+     "t": 3164,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "lead_out",
+     "metres": 172
+    }
+   ],
+   "fails": [],
+   "choices": [
+    "c_door: queen",
+    "c_kanaka: lead_out",
+    "c_choice: stay"
+   ],
+   "log": [
+    {
+     "t": 2817.9,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "garlands",
+     "kind": "toast",
+     "text": "1 / 6"
+    },
+    {
+     "t": 2818,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "garlands",
+     "kind": "toast",
+     "text": "2 / 6"
+    },
+    {
+     "t": 2818.1,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "garlands",
+     "kind": "toast",
+     "text": "3 / 6"
+    },
+    {
+     "t": 2818.2,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "garlands",
+     "kind": "toast",
+     "text": "4 / 6"
+    },
+    {
+     "t": 2818.4,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "garlands",
+     "kind": "toast",
+     "text": "5 / 6"
+    },
+    {
+     "t": 2818.4,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "garlands",
+     "kind": "toast",
+     "text": "0 / 0"
+    },
+    {
+     "t": 2818.5,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "garlands",
+     "kind": "objective",
+     "text": "Bring the queen's flowers to court."
+    },
+    {
+     "t": 2858.4,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "the_dice",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 2858.4,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "the_dice",
+     "kind": "objective",
+     "text": "Virata sits down to dice with Kanka."
+    },
+    {
+     "t": 2922.3,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "the_dice",
+     "kind": "line",
+     "text": "My son! My son has beaten the Kurus! Did you hear, Kanka?",
+     "who": "npc_virata",
+     "secs": 5.1,
+     "conv": "c_dice",
+     "k": "cutscene"
+    },
+    {
+     "t": 2927.5,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "the_dice",
+     "kind": "line",
+     "text": "Bhishma, Drona, Karna, all driven off by Uttara!",
+     "who": "npc_virata",
+     "secs": 3.9,
+     "conv": "c_dice",
+     "k": "cutscene"
+    },
+    {
+     "t": 2931.3,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "the_dice",
+     "kind": "line",
+     "text": "With Brihannala as his charioteer, how could he not win, king?",
+     "who": "npc_yudhishthira",
+     "secs": 4.8,
+     "conv": "c_dice",
+     "k": "cutscene"
+    },
+    {
+     "t": 2936.1,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "the_dice",
+     "kind": "line",
+     "text": "Brihannala! I speak of my son, and you talk of the dancing-teacher!",
+     "who": "npc_virata",
+     "secs": 5.1,
+     "conv": "c_dice",
+     "k": "cutscene"
+    },
+    {
+     "t": 2941.2,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "the_dice",
+     "kind": "line",
+     "text": "With Brihannala as his charioteer, he would have beaten the gods.",
+     "who": "npc_yudhishthira",
+     "secs": 4.8,
+     "conv": "c_dice",
+     "k": "cutscene"
+    },
+    {
+     "t": 2946,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "the_dice",
+     "kind": "line",
+     "text": "(The king throws the die into Kanka's face. Blood runs from his nose.",
+     "who": "p_vasanti",
+     "secs": 5.4,
+     "conv": "c_dice",
+     "k": "cutscene"
+    },
+    {
+     "t": 2951.5,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "the_dice",
+     "kind": "line",
+     "text": "Kanka does not move.",
+     "who": "p_vasanti",
+     "secs": 2.7,
+     "conv": "c_dice",
+     "k": "cutscene"
+    },
+    {
+     "t": 2954.2,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "the_dice",
+     "kind": "line",
+     "text": "He cups his hand under it so it does not fall.)",
+     "who": "p_vasanti",
+     "secs": 4.8,
+     "conv": "c_dice",
+     "k": "cutscene"
+    },
+    {
+     "t": 2959,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "the_dice",
+     "kind": "line",
+     "text": "(She is there at once,",
+     "who": "npc_draupadi",
+     "secs": 3,
+     "conv": "c_dice",
+     "k": "cutscene"
+    },
+    {
+     "t": 2961.9,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "the_dice",
+     "kind": "line",
+     "text": "with a golden bowl of water, and catches every drop.",
+     "who": "npc_draupadi",
+     "secs": 4.5,
+     "conv": "c_dice",
+     "k": "cutscene"
+    },
+    {
+     "t": 2966.4,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "the_dice",
+     "kind": "line",
+     "text": "She does not look at the king.)",
+     "who": "npc_draupadi",
+     "secs": 3.6,
+     "conv": "c_dice",
+     "k": "cutscene"
+    },
+    {
+     "t": 2970,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "the_dice",
+     "kind": "line",
+     "text": "Why do you do that, sairandhri?",
+     "who": "npc_virata",
+     "secs": 3.3,
+     "conv": "c_dice",
+     "k": "cutscene"
+    },
+    {
+     "t": 2973.3,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "the_dice",
+     "kind": "line",
+     "text": "If the blood of this man falls",
+     "who": "npc_draupadi",
+     "secs": 3.6,
+     "conv": "c_dice",
+     "k": "cutscene"
+    },
+    {
+     "t": 2976.9,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "the_dice",
+     "kind": "line",
+     "text": "on the ground of your kingdom, king,",
+     "who": "npc_draupadi",
+     "secs": 3.6,
+     "conv": "c_dice",
+     "k": "cutscene"
+    },
+    {
+     "t": 2980.5,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "the_dice",
+     "kind": "line",
+     "text": "the rain will not fall on it",
+     "who": "npc_draupadi",
+     "secs": 3.6,
+     "conv": "c_dice",
+     "k": "cutscene"
+    },
+    {
+     "t": 2984.1,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "the_dice",
+     "kind": "line",
+     "text": "for as many years as the drops. I am saving your kingdom.",
+     "who": "npc_draupadi",
+     "secs": 5.1,
+     "conv": "c_dice",
+     "k": "cutscene"
+    },
+    {
+     "t": 2989.2,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "the_dice",
+     "kind": "line",
+     "text": "(Very low, to Vasanti, while the king is turned away:) Girl.",
+     "who": "npc_yudhishthira",
+     "secs": 4.8,
+     "conv": "c_dice",
+     "k": "cutscene"
+    },
+    {
+     "t": 2994,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "the_dice",
+     "kind": "line",
+     "text": "Run to the door. Let the prince in alone.",
+     "who": "npc_yudhishthira",
+     "secs": 4.199999999999999,
+     "conv": "c_dice",
+     "k": "cutscene"
+    },
+    {
+     "t": 2998.2,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "the_dice",
+     "kind": "line",
+     "text": "Do not let Brihannala in until this is gone.",
+     "who": "npc_yudhishthira",
+     "secs": 4.199999999999999,
+     "conv": "c_dice",
+     "k": "cutscene"
+    },
+    {
+     "t": 3002.4,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "the_dice",
+     "kind": "line",
+     "text": "She has sworn to kill anyone who sheds my blood outside of battle.",
+     "who": "npc_yudhishthira",
+     "secs": 5.4,
+     "conv": "c_dice",
+     "k": "cutscene"
+    },
+    {
+     "t": 3007.8,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "the_blood",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 3007.8,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "the_blood",
+     "kind": "line",
+     "text": "A bowl, Vasanti! Not one drop on the floor!",
+     "who": "npc_draupadi",
+     "secs": 4.199999999999999,
+     "conv": "c_blood",
+     "k": "scripted"
+    },
+    {
+     "t": 3007.8,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "the_blood",
+     "kind": "objective",
+     "text": "Fetch the bowl of water by the court door."
+    },
+    {
+     "t": 3007.8,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "the_blood",
+     "kind": "timer",
+     "text": "blood 60 s"
+    },
+    {
+     "t": 3019.4,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "the_blood",
+     "kind": "toast",
+     "text": "Carry it over"
+    },
+    {
+     "t": 3052.8,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "the_blood",
+     "kind": "toast",
+     "text": "0 / 0"
+    },
+    {
+     "t": 3052.9,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "the_door",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 3052.9,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "the_door",
+     "kind": "objective",
+     "text": "Run to the outer door first."
+    },
+    {
+     "t": 3068,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "the_door",
+     "kind": "toast",
+     "text": "Too late for the medal."
+    },
+    {
+     "t": 3078.2,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "the_door",
+     "kind": "line",
+     "text": "Let me in! My father is waiting! Come, Brihannala!",
+     "who": "npc_uttara",
+     "secs": 4.199999999999999,
+     "conv": "c_door",
+     "k": "choice"
+    },
+    {
+     "t": 3078.2,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "the_door",
+     "kind": "objective",
+     "text": "Brihannala is at the door with Uttara."
+    },
+    {
+     "t": 3082.4,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "the_door",
+     "kind": "line",
+     "text": "(Brihannala looks at you, then at your hands,",
+     "who": "npc_arjuna",
+     "secs": 3.9,
+     "conv": "c_door",
+     "k": "choice"
+    },
+    {
+     "t": 3086.3,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "the_door",
+     "kind": "line",
+     "text": "which are shaking.) What is it?",
+     "who": "npc_arjuna",
+     "secs": 3.3,
+     "conv": "c_door",
+     "k": "choice"
+    },
+    {
+     "t": 3089.6,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "the_door",
+     "kind": "choice",
+     "text": "\"The queen's women are waiting for you with the princess. She wants to hear about the battle first.\" || \"Kanka asks you to wait outside. He says you will know why.\""
+    },
+    {
+     "t": 3089.7,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "kanaka",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 3089.7,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "kanaka",
+     "kind": "objective",
+     "text": "Find Kanaka. Keep him from the court."
+    },
+    {
+     "t": 3092.9,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "kanaka",
+     "kind": "toast",
+     "text": "Near: Sura house by the horse market"
+    },
+    {
+     "t": 3131.8,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "kanaka",
+     "kind": "line",
+     "text": "The little maid from Hastinapura.",
+     "who": "npc_o_kanaka",
+     "secs": 3,
+     "conv": "c_kanaka",
+     "k": "choice"
+    },
+    {
+     "t": 3131.8,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "kanaka",
+     "kind": "objective",
+     "text": "Kanaka is drinking alone."
+    },
+    {
+     "t": 3134.8,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "kanaka",
+     "kind": "line",
+     "text": "I hear the dice-man of Matsya had a nosebleed today. Clumsy of him.",
+     "who": "npc_o_kanaka",
+     "secs": 5.4,
+     "conv": "c_kanaka",
+     "k": "choice"
+    },
+    {
+     "t": 3140.3,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "kanaka",
+     "kind": "line",
+     "text": "You hear a great deal.",
+     "who": "p_vasanti",
+     "secs": 3,
+     "conv": "c_kanaka",
+     "k": "choice"
+    },
+    {
+     "t": 3143.2,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "kanaka",
+     "kind": "line",
+     "text": "I hear that the Kurus went home without their upper cloths.",
+     "who": "npc_o_kanaka",
+     "secs": 4.8,
+     "conv": "c_kanaka",
+     "k": "choice"
+    },
+    {
+     "t": 3148.1,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "kanaka",
+     "kind": "line",
+     "text": "I hear Duryodhana says the thirteenth year was not over.",
+     "who": "npc_o_kanaka",
+     "secs": 4.5,
+     "conv": "c_kanaka",
+     "k": "choice"
+    },
+    {
+     "t": 3152.5,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "kanaka",
+     "kind": "line",
+     "text": "I would like very much to see this Kanka's face,",
+     "who": "npc_o_kanaka",
+     "secs": 4.5,
+     "conv": "c_kanaka",
+     "k": "choice"
+    },
+    {
+     "t": 3157,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "kanaka",
+     "kind": "line",
+     "text": "close up, before the third day.",
+     "who": "npc_o_kanaka",
+     "secs": 3.3,
+     "conv": "c_kanaka",
+     "k": "choice"
+    },
+    {
+     "t": 3160.3,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "kanaka",
+     "kind": "choice",
+     "text": "Tell him Kanka was sent away to the eastern villages in disgrace, and the road is that way. || Laugh and leave. Then keep an eye on him for two days."
+    },
+    {
+     "t": 3160.4,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "lead_out",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 3160.4,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "lead_out",
+     "kind": "objective",
+     "text": "See him onto the east road."
+    },
+    {
+     "t": 3163.6,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "lead_out",
+     "kind": "toast",
+     "text": "Near: East gate of Viratanagara"
+    },
+    {
+     "t": 3170.7,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "third_day",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 3170.7,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "third_day",
+     "kind": "objective",
+     "text": "The third morning. Go to the sairandhri in the queen's quarters."
+    },
+    {
+     "t": 3281.6,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "third_day",
+     "kind": "toast",
+     "text": "Talk: Draupadi"
+    },
+    {
+     "t": 3281.6,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "third_day",
+     "kind": "line",
+     "text": "The year is over. Let me braid your hair, my lady. For the court.",
+     "who": "p_vasanti",
+     "secs": 5.7,
+     "conv": "c_hair",
+     "k": "cutscene"
+    },
+    {
+     "t": 3281.6,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "third_day",
+     "kind": "objective",
+     "text": "She is sitting with her hair loose."
+    },
+    {
+     "t": 3287.4,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "third_day",
+     "kind": "line",
+     "text": "(She puts her hand over yours, gently.) Not yet.",
+     "who": "npc_draupadi",
+     "secs": 4.199999999999999,
+     "conv": "c_hair",
+     "k": "cutscene"
+    },
+    {
+     "t": 3291.6,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "third_day",
+     "kind": "line",
+     "text": "My lady?",
+     "who": "p_vasanti",
+     "secs": 2.1,
+     "conv": "c_hair",
+     "k": "cutscene"
+    },
+    {
+     "t": 3293.7,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "third_day",
+     "kind": "line",
+     "text": "I was dragged by this hair into the hall of the Kurus.",
+     "who": "npc_draupadi",
+     "secs": 5.1,
+     "conv": "c_hair",
+     "k": "cutscene"
+    },
+    {
+     "t": 3298.8,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "third_day",
+     "kind": "line",
+     "text": "I will tie it up again when that is answered for. Not before.",
+     "who": "npc_draupadi",
+     "secs": 5.4,
+     "conv": "c_hair",
+     "k": "cutscene"
+    },
+    {
+     "t": 3304.2,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "third_day",
+     "kind": "line",
+     "text": "But you may put this in it.",
+     "who": "npc_draupadi",
+     "secs": 3.6,
+     "conv": "c_hair",
+     "k": "cutscene"
+    },
+    {
+     "t": 3307.8,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "third_day",
+     "kind": "line",
+     "text": "(She gives you a single white flower.) Today I am a queen again.",
+     "who": "npc_draupadi",
+     "secs": 5.4,
+     "conv": "c_hair",
+     "k": "cutscene"
+    },
+    {
+     "t": 3313.2,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "third_day",
+     "kind": "line",
+     "text": "A queen may wear one flower.",
+     "who": "npc_draupadi",
+     "secs": 3.3,
+     "conv": "c_hair",
+     "k": "cutscene"
+    },
+    {
+     "t": 3316.5,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "thrones",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 3316.5,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "thrones",
+     "kind": "objective",
+     "text": "Go to the court. Something is happening."
+    },
+    {
+     "t": 3334,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "thrones",
+     "kind": "objective",
+     "text": "Five men in white sit on the thrones."
+    },
+    {
+     "t": 3358.3,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "thrones",
+     "kind": "line",
+     "text": "Kanka! The dice-man, on the seat of kings? Who gave you leave?",
+     "who": "npc_virata",
+     "secs": 5.1,
+     "conv": "c_reveal",
+     "k": "cutscene"
+    },
+    {
+     "t": 3363.5,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "thrones",
+     "kind": "line",
+     "text": "King, this man is fit to sit on the throne of Indra himself.",
+     "who": "npc_arjuna",
+     "secs": 5.4,
+     "conv": "c_reveal",
+     "k": "cutscene"
+    },
+    {
+     "t": 3368.9,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "thrones",
+     "kind": "line",
+     "text": "He is Yudhishthira, son of Kunti, Dharma's son. The year is over.",
+     "who": "npc_arjuna",
+     "secs": 5.1,
+     "conv": "c_reveal",
+     "k": "cutscene"
+    },
+    {
+     "t": 3374,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "thrones",
+     "kind": "line",
+     "text": "Your cook is Bhima. Your horse-keeper is Nakula, your cattle-keeper Sahadeva.",
+     "who": "npc_arjuna",
+     "secs": 4.8,
+     "conv": "c_reveal",
+     "k": "cutscene"
+    },
+    {
+     "t": 3378.8,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "thrones",
+     "kind": "line",
+     "text": "Your queen's sairandhri is Draupadi. And I am Arjuna.",
+     "who": "npc_arjuna",
+     "secs": 4.199999999999999,
+     "conv": "c_reveal",
+     "k": "cutscene"
+    },
+    {
+     "t": 3383,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "thrones",
+     "kind": "line",
+     "text": "Father, it was he who beat the Kurus, not I. I only drove.",
+     "who": "npc_uttara",
+     "secs": 5.4,
+     "conv": "c_reveal",
+     "k": "cutscene"
+    },
+    {
+     "t": 3388.4,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "thrones",
+     "kind": "line",
+     "text": "(He looks at Yudhishthira's face, at the mark of the die,",
+     "who": "npc_virata",
+     "secs": 4.8,
+     "conv": "c_reveal",
+     "k": "cutscene"
+    },
+    {
+     "t": 3393.2,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "thrones",
+     "kind": "line",
+     "text": "and his eyes fill.) I struck you.",
+     "who": "npc_virata",
+     "secs": 3.6,
+     "conv": "c_reveal",
+     "k": "cutscene"
+    },
+    {
+     "t": 3396.8,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "thrones",
+     "kind": "line",
+     "text": "In my own court I struck you,",
+     "who": "npc_virata",
+     "secs": 3.6,
+     "conv": "c_reveal",
+     "k": "cutscene"
+    },
+    {
+     "t": 3400.4,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "thrones",
+     "kind": "line",
+     "text": "and you caught the blood so it would not hurt my land.",
+     "who": "npc_virata",
+     "secs": 5.1,
+     "conv": "c_reveal",
+     "k": "cutscene"
+    },
+    {
+     "t": 3405.5,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "thrones",
+     "kind": "line",
+     "text": "You sheltered us for a year, king. That is all I will remember.",
+     "who": "npc_yudhishthira",
+     "secs": 5.4,
+     "conv": "c_reveal",
+     "k": "cutscene"
+    },
+    {
+     "t": 3410.9,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "thrones",
+     "kind": "line",
+     "text": "Then let Matsya be bound to you.",
+     "who": "npc_virata",
+     "secs": 3.6,
+     "conv": "c_reveal",
+     "k": "cutscene"
+    },
+    {
+     "t": 3414.5,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "thrones",
+     "kind": "line",
+     "text": "Arjuna, take my daughter Uttaraa as your wife.",
+     "who": "npc_virata",
+     "secs": 3.9,
+     "conv": "c_reveal",
+     "k": "cutscene"
+    },
+    {
+     "t": 3418.3,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "thrones",
+     "kind": "line",
+     "text": "King, for a year I taught her to dance,",
+     "who": "npc_arjuna",
+     "secs": 4.199999999999999,
+     "conv": "c_reveal",
+     "k": "cutscene"
+    },
+    {
+     "t": 3422.5,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "thrones",
+     "kind": "line",
+     "text": "and she trusted me as a daughter trusts her father.",
+     "who": "npc_arjuna",
+     "secs": 4.5,
+     "conv": "c_reveal",
+     "k": "cutscene"
+    },
+    {
+     "t": 3427,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "thrones",
+     "kind": "line",
+     "text": "I will take her as my daughter:",
+     "who": "npc_arjuna",
+     "secs": 3.6,
+     "conv": "c_reveal",
+     "k": "cutscene"
+    },
+    {
+     "t": 3430.6,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "thrones",
+     "kind": "line",
+     "text": "as the wife of my son Abhimanyu, Subhadra's son.",
+     "who": "npc_arjuna",
+     "secs": 4.199999999999999,
+     "conv": "c_reveal",
+     "k": "cutscene"
+    },
+    {
+     "t": 3434.8,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "thrones",
+     "kind": "line",
+     "text": "(She hides her smile behind her sleeve and",
+     "who": "npc_uttaraa",
+     "secs": 3.9,
+     "conv": "c_reveal",
+     "k": "cutscene"
+    },
+    {
+     "t": 3438.7,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "thrones",
+     "kind": "line",
+     "text": "runs to tell her dolls about it, still wearing the Kurus' cloths.)",
+     "who": "npc_uttaraa",
+     "secs": 5.1,
+     "conv": "c_reveal",
+     "k": "cutscene"
+    },
+    {
+     "t": 3443.8,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "thrones",
+     "kind": "line",
+     "text": "Vasanti. We go to Upaplavya,",
+     "who": "npc_draupadi",
+     "secs": 3,
+     "conv": "c_choice",
+     "k": "choice"
+    },
+    {
+     "t": 3443.8,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "thrones",
+     "kind": "objective",
+     "text": "Draupadi sends for you."
+    },
+    {
+     "t": 3446.8,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "thrones",
+     "kind": "line",
+     "text": "and then there will be messengers, and perhaps a war.",
+     "who": "npc_draupadi",
+     "secs": 4.5,
+     "conv": "c_choice",
+     "k": "choice"
+    },
+    {
+     "t": 3451.3,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "thrones",
+     "kind": "line",
+     "text": "You came here for Vidura.",
+     "who": "npc_draupadi",
+     "secs": 3,
+     "conv": "c_choice",
+     "k": "choice"
+    },
+    {
+     "t": 3454.3,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "thrones",
+     "kind": "line",
+     "text": "You may go back to him with all of this,",
+     "who": "npc_draupadi",
+     "secs": 4.5,
+     "conv": "c_choice",
+     "k": "choice"
+    },
+    {
+     "t": 3458.8,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "thrones",
+     "kind": "line",
+     "text": "or you may stay with me.",
+     "who": "npc_draupadi",
+     "secs": 3.3,
+     "conv": "c_choice",
+     "k": "choice"
+    },
+    {
+     "t": 3462.1,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "thrones",
+     "kind": "line",
+     "text": "(Hastinapura, Vidura's house, the court where she was dragged.",
+     "who": "p_vasanti",
+     "secs": 4.199999999999999,
+     "conv": "c_choice",
+     "k": "choice"
+    },
+    {
+     "t": 3466.3,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "thrones",
+     "kind": "line",
+     "text": "Or the road with her.)",
+     "who": "p_vasanti",
+     "secs": 3,
+     "conv": "c_choice",
+     "k": "choice"
+    },
+    {
+     "t": 3469.3,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "thrones",
+     "kind": "choice",
+     "text": "Stay with Draupadi, and go to Upaplavya. || Go back to Vidura with everything you saw."
+    },
+    {
+     "t": 3469.4,
+     "m": "ch12_the_blood_on_the_dice",
+     "s": "thrones",
+     "kind": "feed",
+     "text": "Respect +1: House of Pandu"
+    },
+    {
+     "t": 3469.4,
+     "m": null,
+     "s": null,
+     "kind": "ended",
+     "text": "ch12_the_blood_on_the_dice passed"
+    },
+    {
+     "t": 3469.4,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Respect +1: Matsya"
+    },
+    {
+     "t": 3469.4,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Respect +2: House of Pandu"
+    },
+    {
+     "t": 3469.7,
+     "m": null,
+     "s": null,
+     "kind": "next",
+     "text": "Next: The Wedding at Upaplavya"
+    },
+    {
+     "t": 3469.9,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Level 8"
+    },
+    {
+     "t": 3469.9,
+     "m": null,
+     "s": null,
+     "kind": "feed",
+     "text": "Rank: Patti"
+    }
+   ]
+  }
+ ],
+ "times": {
+  "opening_plan": {
+   "cold": [
+    3.8,
+    4.15,
+    3.8,
+    3.8000000000000003
+   ],
+   "cards": 5.6000000000000005,
+   "intro": [
+    4,
+    4.7,
+    4.2,
+    3.8
+   ],
+   "loading": 0.8,
+   "fight": 90
+  }
+ },
+ "seconds": 154
+}
