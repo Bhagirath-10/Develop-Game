@@ -6,7 +6,7 @@
   "summary": {
     "key": "m.ch07_prep_gate_servant.summary",
     "en": "Preparation for both approaches. Shona hires Bhanu, a suta of Anga, to bring a string of horses into Girivraja. The gate servant who keeps the stable yard loves the wrestling pit more than his king: win him over, learn the prison watch, and carry it back to Shona word for word.",
-    "hi": "दोनों रास्तों की तैयारी। शोण अंग के सूत भानु को घोड़ों की एक क़तार गिरिव्रज ले जाने के लिए रखता है। अस्तबल का द्वार-सेवक अपने राजा से ज़्यादा अखाड़े का दीवाना है: उसे अपनी ओर करो, कारागार का पहरा जानो, और उसे शब्दशः शोण तक पहुँचाओ।"
+    "hi": "दोनों रास्तों की तैयारी। शोणा अंग के सूत भानु को घोड़ों की एक क़तार गिरिव्रज ले जाने के लिए रखती है। अस्तबल का द्वार-सेवक अपने राजा से ज़्यादा अखाड़े का दीवाना है: उसे अपनी ओर करो, कारागार का पहरा जानो, और उसे शब्दशः शोणा तक पहुँचाओ।"
   },
   "chapter": 7,
   "kingdom": "magadha",
@@ -107,8 +107,8 @@
       "checkpoint": true,
       "on_enter": [ { "do": "set_time", "hour": 16 } ],
       "objectives": [
-        { "id": "ride_back", "type": "go_to", "hud": { "key": "m.ch07_prep_gate_servant.o.back", "en": "Ride back to Shona at the valley village.", "hi": "घाटी के गाँव में शोण के पास लौटो।" }, "params": { "cut_to_m": 150 }, "location": "loc_magadha_grama", "radius_m": 6 },
-        { "id": "say_watch", "type": "recite", "hud": { "key": "m.ch07_prep_gate_servant.o.recite", "en": "Tell Shona the prison watch word for word.", "hi": "शोण को कारागार का पहरा शब्दशः बताओ।" }, "target": "npc_o_shona", "minigame": "recite_message", "params": { "words": ["three jailers", "at first watch", "the keys", "are with the old one", "who sleeps", "after the drums"], "mistakes_counter": "watch_mistakes" } }
+        { "id": "ride_back", "type": "go_to", "hud": { "key": "m.ch07_prep_gate_servant.o.back", "en": "Ride back to Shona at the valley village.", "hi": "घाटी के गाँव में शोणा के पास लौटो।" }, "params": { "cut_to_m": 150 }, "location": "loc_magadha_grama", "radius_m": 6 },
+        { "id": "say_watch", "type": "recite", "hud": { "key": "m.ch07_prep_gate_servant.o.recite", "en": "Tell Shona the prison watch word for word.", "hi": "शोणा को कारागार का पहरा शब्दशः बताओ।" }, "target": "npc_o_shona", "minigame": "recite_message", "params": { "words": ["three jailers", "at first watch", "the keys", "are with the old one", "who sleeps", "after the drums"], "mistakes_counter": "watch_mistakes" } }
       ],
       "on_exit": [{ "do": "set_npc_task", "id": "shona", "task": "follow_player" }, { "do": "play_dialogue", "conversation": "c_paid" }],
       "next": "pass"

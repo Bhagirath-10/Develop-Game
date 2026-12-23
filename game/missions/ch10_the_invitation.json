@@ -68,7 +68,7 @@
         {
           "id": "mount",
           "type": "go_to",
-          "hud": {"key": "m.ch10_the_invitation.o.mount", "en": "Take your horse at the royal stables.", "hi": "शाही अस्तबल से अपना घोड़ा लो।"},
+          "hud": {"key": "m.ch10_the_invitation.o.mount", "en": "Go to the royal stables. Whistle for your horse.", "hi": "शाही अस्तबल जाओ। सीटी बजाकर घोड़ा बुलाओ।"},
           "params": { "cut_to_m": 150 },
           "location": "loc_royal_stables",
           "radius_m": 6

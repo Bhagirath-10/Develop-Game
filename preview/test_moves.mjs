@@ -309,7 +309,7 @@ async function run(name, opts) {
 
     // ---------------------------------------------------------------- 10. the camera swings back behind the horse
     step('horse camera');
-    await home();
+    await home(); await E(() => { const g = window.__preview.game._game; if (g.heat) g.heat.clear(true); }); await frames(2);      // (the watch is still after him from the silent kill)
     const horse = await E(async () => { const h = window.__preview.hero._h; if (!h.mount.horse) await h.mount.spawnHorse(); h.mount.horse.state = 'waiting'; h.mount.horse.pos.copy(h.state.pos).add({ x: 2.5, y: 0, z: 0 }); return true; }).catch((e) => String(e));
     if (horse === true) {
       await E(() => window.__preview.hero.nextTo('horse')); await frames(2);
