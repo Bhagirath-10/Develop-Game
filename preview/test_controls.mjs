@@ -218,7 +218,9 @@ async function run(name, opts) {
   check('light strike: the foe loses health (systems.js damage)', hp1 && hp0 && hp1.hp < hp0.hp, { before: hp0, after: hp1 });
   if (touch) await shot('fight', 'a fight on the phone: lock ring, Strike / Block / Kick / Roll / Target', 2);
   else await shot('fight', 'a fight: the lock-on ring over the foe, the sword drawn');
-  // heavy: hold
+  // heavy: hold.  (On a slow page the held button gives two, the second on his open guard: 20 + 34 + 44 of his 90, and nobody was
+  // left to strike at the guard below; he has his health back first)
+  await E(() => { for (const n of window.__preview.hero._h.game.npcs.values()) if (n.localId === 'test_bandit' && !n.down) n.hp = n.maxHp || 90; });
   if (touch) await tapBtn('attack', 6); else { await page.mouse.down(); await frames(4); await sleep(700); await frames(1); await page.mouse.up(); }
   s = await until('heavy strike', (x) => x.attack === 'chop' || x.melee.filter((m) => m.startsWith('hit ')).length >= 2, 30000);
   check('heavy strike (hold)', s.attack === 'chop' || s.melee.filter((m) => m.startsWith('hit ')).length >= 2, s.melee);
