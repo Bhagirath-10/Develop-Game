@@ -239,7 +239,7 @@ export const SETS = {
       }
     },
     open: (h, state) => state === 'show',
-    people(T) { SETS.arena.make(Object.assign(T, { P: Object.assign([], { flames: [] }), bins: new Bins() }), 'show'); for (const q of T.P) q.dispose(); T.P = null; T.bins = null; const py = T.y(-30, -51) + 0.31; for (const [x, z, a] of [[-31.4, -52.6, 'sit'], [-34, -51, 'idle'], [-26, -51.5, 'idle'], [-28.6, -50, 'attend'], [-35.6, -50.4, 'idle'], [-24.4, -50.2, 'attend']]) T.seat(x, z, 0, a, py); },
+    people(T) { SETS.arena.make(Object.assign(T, { P: Object.assign([], { flames: [] }), flat: [], bins: new Bins() }), 'show'); for (const q of [...T.P, ...T.flat]) q.dispose(); T.P = null; T.flat = null; T.bins = null; const py = T.y(-30, -51) + 0.31; for (const [x, z, a] of [[-31.4, -52.6, 'sit'], [-34, -51, 'idle'], [-26, -51.5, 'idle'], [-28.6, -50, 'attend'], [-35.6, -50.4, 'idle'], [-24.4, -50.2, 'attend']]) T.seat(x, z, 0, a, py); },
   },
   // The stand beside the start of the arena road (ch02, the race): two rows of benches under a cloth; people along the rope at the start.
   race_stand: {
@@ -248,7 +248,7 @@ export const SETS = {
     make(T, state) { const y = T.y(0, -3); T.tiers(0, -1.6, 14, 0, 3, 0.45, state === 'race' ? 0.6 : null); T.awning(0, -9.2, 9, 3.2, 3.6, C.ochre, C.red); void y; for (const x of [-8.4, 8.4]) T.flag(x, 0.6, 6, x < 0 ? C.red : C.blue, 2); T.thing('jar', -8, -3); T.thing('jar', -8.5, -3.4); T.thing('bench', 9.2, -2.4, 1.2);
       if (state === 'race') { T.rope([[-9, 26], [-5, 26.4], [-1, 26.6], [3, 26.6], [7, 26.4]]); for (let i = 0; i < 15; i++) T.watch(-9 + i * 1.15, 24.6 - (i % 3) * 0.8, 2, 45, i % 2 ? 'cheer' : 'idle'); } },
     open: (h, state) => state === 'race',
-    people(T) { SETS.race_stand.make(Object.assign(T, { P: Object.assign([], { flames: [] }), bins: new Bins() }), 'race'); for (const q of T.P) q.dispose(); T.P = null; T.bins = null; },
+    people(T) { SETS.race_stand.make(Object.assign(T, { P: Object.assign([], { flames: [] }), flat: [], bins: new Bins() }), 'race'); for (const q of [...T.P, ...T.flat]) q.dispose(); T.P = null; T.flat = null; T.bins = null; },
   },
   // The king's stables east of the palace (ch02): a long open stall with the Sindhu horses, the harness rail, hay, a car being greased.
   royal_stables: { see: 95, keep: 125, make(T) { stable(T, C.red, 4); T.chariot(8.6, 0.5, -1.9); T.flag(-9, 1.5, 5.2, C.red, 1.7); } },
@@ -407,6 +407,7 @@ export class ScenePlaces {
       const d = Math.hypot(at.x - km.x, at.y - km.y) * 1000, L = this.live.get(l.id), state = S.state ? S.state(g) : 'on';
       if (L && (d > S.keep || L.state !== state || L.tile !== g.world.tileAt(at.x, at.y) || (L.tile && L.near !== this.tilesRound(at).length) || (!L.fine && this.fine(at)))) { this.drop(l.id); continue; }
       if (!L && d < S.see && state) { this.build(l, S, at, state); continue; }
+      if (L && S.plan) { const o = L.group.position, h = g.heroF0(), F = L.floor, x = (h.x - o.x) * F.c - (h.z - o.z) * F.s, z = (h.z - o.z) * F.c + (h.x - o.x) * F.s, deep = Math.abs(x) < S.plan.w / 2 && Math.abs(z) < S.plan.d / 2 && z < S.plan.d / 2 - 3; if (deep !== !!L.deep) { L.deep = deep; this.walls(); } }          // (is he well inside: the camera stays in)
       if (L) { L.group.visible = !(RQ.phone && (L.tile || S.town)) || d < 60 + L.r || !!g.camOverride; this.life(L, S, d, hour); }          // (in a town nobody sees further than the next street)
     }
   }
@@ -437,7 +438,7 @@ export class ScenePlaces {
     if (S.level) { const F = S.floor; let hi = 0, lo = 0; for (let i = 0; i <= 12; i++) for (let j = 0; j <= 12; j++) { const h = T.y(F.x + (i / 12 - 0.5) * F.w, F.z + (j / 12 - 0.5) * F.d); hi = Math.max(hi, h); lo = Math.min(lo, h); } hi = Math.min(1.2, hi) + 0.08; o.y += hi; T.low = lo - hi; T.y = () => 0; }          // (a room: its floor level, over the highest ground under it)
     S.make(T, state, g); const group = new THREE.Group(); group.name = 'set:' + l.set; group.position.copy(o); group.rotation.y = turn;
     for (const [x, z, w, h, d, ry] of T.shades) part(T.caps || (T.caps = []), new THREE.BoxGeometry(w, h, d), C.linen, x, T.y(x, z) + h / 2, z, 0, ry, 0);         // (tents)
-    group.add(...setMeshes(T, g, !!e || S.town, !!S.people)); for (const [P, name] of [[T.caps, 'set_cap'], [T.veils, 'set_veil']]) if (P) { const m = new THREE.Mesh(mergeGeometries(P, false), plainMat); m.name = name; m.visible = false; group.add(m); } g.root.add(group);
+    group.add(...setMeshes(T, g, !!e || S.town, !!S.people)); for (const [P, name] of [[T.caps, 'set_cap'], [T.veils, 'set_veil'], [T.fronts, 'set_front']]) if (P) { const m = new THREE.Mesh(mergeGeometries(P, false), plainMat); m.name = name; m.visible = false; group.add(m); } g.root.add(group);
     const L = { group, state, tile: e, fine: this.fine(at), solids: [], T, who: null, r: l.set === 'arena' ? 80 : l.clear_radius_m || 9, floor: S.floor ? { ...S.floor, level: S.level, c: tc, s: ts } : null }; this.live.set(l.id, L);
     if (T.beasts.length) beasts(g, group, T.beasts).catch(() => {});
     // what is in the way: on a built tile told to its list (main.js treeAt), on the open land asked by game.js bump
@@ -447,7 +448,7 @@ export class ScenePlaces {
       const [a, b] = at2(x, z); if (!e) { L.solids.push({ x: o.x + a, z: o.z + b, r }); continue; }
       for (const q of near) { const s = { x: (km.x - q.tile.x) * 1000 + a, y: (km.y - q.tile.y) * 1000 - b, r }; if (s.x < -2 || s.y < -2 || s.x > 1002 || s.y > 1002) continue; (q.place.dressSolids || (q.place.dressSolids = [])).push(s); L.solids.push(s); }
     }
-    this.walls(); this.log.push(`${l.id}: ${l.set} ${state}`); T.bins = null; T.P = null; T.flat = null; T.caps = T.veils = null;
+    this.walls(); this.log.push(`${l.id}: ${l.set} ${state}`); T.bins = null; T.P = null; T.flat = null; T.caps = T.veils = T.fronts = null;
   }
   tilesRound(at) { const out = []; for (const e of this.g.world.tiles.values()) if (e.place && at.x > e.tile.x - 0.06 && at.x < e.tile.x + 1.06 && at.y > e.tile.y - 0.06 && at.y < e.tile.y + 1.06) out.push(e); return out; }
   // those who watch: only while the place is open and he is near
@@ -472,7 +473,7 @@ export class ScenePlaces {
   // the town's cattle and dogs stay out of a set (x, z in the scene)
   grazing(x, z) { for (const L of this.live.values()) if (L.state !== 'old') { const c = this.g.sceneOf(L.group.position); if ((c.x - x) ** 2 + (c.z - z) ** 2 < L.r * L.r) return true; } return false; }
   // walls and roofs the follow camera keeps on the hero's side of (main.js)
-  walls() { this.blockers = []; for (const L of this.live.values()) for (const m of L.group.children) if (/^(dress_(mud|thatch)|set_cap|set_veil)$/.test(m.name)) this.blockers.push(m); for (const p of this.g.props.values()) if (p.look && p.look.userData.walls) this.blockers.push(...p.look.userData.walls); }
+  walls() { this.blockers = []; for (const L of this.live.values()) for (const m of L.group.children) if (/^(dress_(mud|thatch)|set_cap|set_veil)$/.test(m.name) || (L.deep && m.name === 'set_front')) this.blockers.push(m); for (const p of this.g.props.values()) if (p.look && p.look.userData.walls) this.blockers.push(...p.look.userData.walls); }
   testApi() { return { live: () => [...this.live].map(([id, L]) => ({ id, state: L.state, meshes: L.group.children.length, solids: L.solids.length, people: L.who ? L.who.children.length : 0 })), list: () => (this.list || []).map((l) => [l.id, l.set]) }; }
 }
 let flameMat = null;
