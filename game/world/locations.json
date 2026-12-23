@@ -4310,6 +4310,8 @@
    "at": {
     "poi": "serpent_pool"
    },
+   "set": "naga_pool",
+   "clear_radius_m": 14,
    "offset_m": [0, 0],
    "kind": "river",
    "chapters": [6, 6],

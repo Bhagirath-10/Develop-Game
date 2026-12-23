@@ -144,6 +144,9 @@ const netRack = (T, x, z, ry = 0, w = 4) => sub(T, x, z, ry, (Q) => { const y = 
 const only = (...ids) => (g) => (g.runner && g.runner.state !== 'idle' && g.def && ids.includes(g.def.id) ? 'on' : null);
 const day = (h) => h >= 6 && h < 19;
 
+// a post carved as a serpent with a hood, on a low round of earth, flowers before it (ch06; how the forest people lived is ours)
+function nagaPost(T, x, z) {
+  const y = T.y(x, z); part(T.P, new THREE.CylinderGeometry(1.3, 1.5, 0.35, 12), 0x8d7a5c, x, y + 0.12, z); T.stick(C.dark, [x, y, z], [x, y + 3.4, z], 0.24, 0.2, 8); for (let i = 0; i < 26; i++) { const a = i * 0.62; part(T.P, new THREE.SphereGeometry(0.12, 6, 5), i % 2 ? 0x4f6b3a : C.ochre, x + Math.cos(a) * 0.3, y + 0.4 + i * 0.105, z + Math.sin(a) * 0.3); } part(T.P, new THREE.SphereGeometry(0.62, 12, 8).scale(1, 1.05, 0.24), 0x4f6b3a, x, y + 3.75, z + 0.1); part(T.P, new THREE.SphereGeometry(0.2, 8, 6).scale(0.8, 0.7, 1.5), C.ochre, x, y + 3.75, z + 0.42); for (const k of [-1, 1]) part(T.P, new THREE.SphereGeometry(0.05, 5, 4), 0x1a1412, x + k * 0.1, y + 3.83, z + 0.62); T.solids.push([x, z, 1.4]); for (let i = 0; i < 6; i++) part(T.P, new THREE.TorusGeometry(0.1, 0.03, 4, 9), i % 2 ? C.ochre : C.linen, x + Math.cos(i) * 1.1, y + 0.33, z + Math.sin(i) * 1.1, PI / 2); }
 export const SETS_MID = {
   // ------------------------------------------------------------------ chapter 4
   // The yard of the king's store north-east of the palace (ch04): a long walled store, the great jars under seal in rows, bales,
@@ -521,11 +524,20 @@ export const SETS_MID = {
   naga_hamlet: {
     see: 140, keep: 200, crowd: { bodies: 3, tris: 420 },
     make(T) {
-      { const x = -5.4, z = -6.8, y = T.y(x, z); part(T.P, new THREE.CylinderGeometry(1.3, 1.5, 0.35, 12), 0x8d7a5c, x, y + 0.12, z); T.stick(C.dark, [x, y, z], [x, y + 3.4, z], 0.24, 0.2, 8); for (let i = 0; i < 26; i++) { const a = i * 0.62; part(T.P, new THREE.SphereGeometry(0.12, 6, 5), i % 2 ? 0x4f6b3a : C.ochre, x + Math.cos(a) * 0.3, y + 0.4 + i * 0.105, z + Math.sin(a) * 0.3); } part(T.P, new THREE.SphereGeometry(0.62, 12, 8).scale(1, 1.05, 0.24), 0x4f6b3a, x, y + 3.75, z + 0.1); part(T.P, new THREE.SphereGeometry(0.2, 8, 6).scale(0.8, 0.7, 1.5), C.ochre, x, y + 3.75, z + 0.42); for (const k of [-1, 1]) part(T.P, new THREE.SphereGeometry(0.05, 5, 4), 0x1a1412, x + k * 0.1, y + 3.83, z + 0.62); T.solids.push([x, z, 1.4]); for (let i = 0; i < 6; i++) part(T.P, new THREE.TorusGeometry(0.1, 0.03, 4, 9), i % 2 ? C.ochre : C.linen, x + Math.cos(i) * 1.1, y + 0.33, z + Math.sin(i) * 1.1, PI / 2); }
+      nagaPost(T, -5.4, -6.8);
       T.fire(-1.4, 7.6, 0.5); T.thing('jar', -2.6, 8.2); T.thing('basket', 0.2, 8.6); T.thing('basket', 0.8, 8.1, 0, null, 0x7f6a3a); for (const [x, z, a] of [[7.6, -7.2, -0.6], [-9.6, 1.2, 1.4]]) sub(T, x, z, a, (Q) => { const y = Q.y(0, 0); for (const k of [-1, 1]) { Q.stick(C.wood, [k * 0.9, y - 0.2, 0], [k * 0.9, y + 2.1, 0], 0.05, 0.045, 5); Q.solids.push([k * 0.9, 0, 0.25]); } for (const h of [0.35, 2]) Q.stick(C.wood, [-1, y + h, 0], [1, y + h, 0], 0.04, 0.04, 5); Q.box(0x8a5f3c, 1.4, 1.4, 0.03, 0, y + 0.48, 0); });
       for (const [x, z, a] of [[10.6, 5.4, -1.2], [-9.4, 9.6, 2]]) sub(T, x, z, a, (Q) => { const y = Q.y(0, 0); for (const k of [-1, 1]) Q.box(0x5f6b38, 2.6, 0.08, 2.4, 0, y + 0.86, k * 0.72, 0, k * 0.9); Q.stick(C.wood, [-1.5, y + 1.86, 0], [1.5, y + 1.86, 0], 0.06, 0.05, 5); Q.solids.push([0, 0, 1.3]); }); tree(T, 3, -13.6, 5.2, 9.6, 98); tree(T, -14.6, -5, 4.6, 9, 99); T.beast('goat', 8.8, 9.6, 1, 0); T.beast('goat', 10, 10.6, -0.6, 1);
     },
     people(T) { for (const [x, z, tx, tz, k] of [[-2.8, 6.8, -1.4, 7.6, 'sit'], [-0.2, 6.6, -1.4, 7.6, 'sit'], [6.8, -6.2, 7.6, -7.2, 'tend'], [8, 8.4, 8.8, 9.6, 'tend']]) T.watch(x, z, tx, tz, k); }, open: (h) => h >= 5 && h < 21,
+  },
+  // The pool of the Nagas (ch06): a quiet water under trees, a stage for dugouts, the bundles the families carried here, leaf shelters, the serpent post.
+  naga_pool: {
+    see: 150, keep: 210,
+    make(T) {
+      bank(T, (Q) => { sub(Q, -7.5, 0, 0, (J) => jetty(J, 5, 1.6)); boat(Q, -10, 3, 0.15, 0.85); reedBelt(Q, 12, 30, 2.2); for (const [x, z, w] of [[-4.6, -3, 'basket'], [-4, -2.4, 'bundle'], [5.6, -2.8, 'basket'], [6.2, -2.2, 'jar'], [6.4, -3.2, 'bundle']]) Q.thing(w, x, z, x); });
+      nagaPost(T, -11, 3.4); for (const [x, z, a] of [[-10.6, -5.6, 1.9], [-17, 1.6, 1.4]]) sub(T, x, z, a, (Q) => { const y = Q.y(0, 0); for (const k of [-1, 1]) Q.box(0x5f6b38, 2.6, 0.08, 2.4, 0, y + 0.86, k * 0.72, 0, k * 0.9); Q.stick(C.wood, [-1.5, y + 1.86, 0], [1.5, y + 1.86, 0], 0.06, 0.05, 5); Q.solids.push([0, 0, 1.3]); });
+      tree(T, -16.4, -7.6, 5, 9.4, 211); tree(T, -15.6, 9.6, 4.6, 9, 212); tree(T, -2.4, -15.4, 4.8, 9.2, 213); T.thing('basket', -8.6, -3); T.thing('jar', -8, -3.6); T.fire(-12.6, -1.6, 0.3); T.thing('logs', -13.4, 7, 0.9);
+    }, open: () => true,
   },
   // The digging of the moat (ch06, only on the day of the measuring): heaps of earth, baskets, planks down into the cut, diggers in a row.
   moat_works: {
