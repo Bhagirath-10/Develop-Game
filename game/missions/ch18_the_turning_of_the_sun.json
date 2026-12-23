@@ -372,8 +372,8 @@
           "type": "recite",
           "hud": {
             "key": "m.ch18_the_turning_of_the_sun.o.learn",
-            "en": "In the evening, say back what you heard today. Remember it in order.",
-            "hi": "संध्या को जो आज सुना वह दोहराओ। क्रम से याद रखो।"
+            "en": "Remember it in order. In the evening, say back what you heard today.",
+            "hi": "क्रम से याद रखो। संध्या को जो आज सुना वह दोहराओ।"
           },
           "minigame": "recite_message",
           "params": {

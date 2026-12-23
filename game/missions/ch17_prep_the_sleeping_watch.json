@@ -152,8 +152,8 @@
           "type": "talk_to",
           "hud": {
             "key": "m.ch17_prep_the_sleeping_watch.o.men",
-            "en": "Find men who can still stay awake (4). Splash water, argue, shame or bribe them.",
-            "hi": "ऐसे आदमी खोजो जो अब भी जाग सकें (4)। पानी छिड़को, समझाओ, लज्जित करो या कुछ दो।"
+            "en": "Splash water, argue, shame or bribe them. Find men who can still stay awake (4).",
+            "hi": "पानी छिड़को, समझाओ, लज्जित करो या कुछ दो। ऐसे आदमी खोजो जो अब भी जाग सकें (4)।"
           },
           "target": "npc_s_padati",
           "count": 4,

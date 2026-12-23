@@ -437,8 +437,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch13_deed_envoys_road.o.hired",
-            "en": "Drive the hired men off the bank (8). Men who throw down their knives are not to be struck.",
-            "hi": "भाड़े के आदमियों को किनारे से भगाओ (8)। जो चाकू फेंक दें, उन्हें मारना नहीं।"
+            "en": "Men who throw down their knives are not to be struck. Drive the hired men off the bank (8).",
+            "hi": "जो चाकू फेंक दें, उन्हें मारना नहीं। भाड़े के आदमियों को किनारे से भगाओ (8)।"
           },
           "target": "npc_x_hired_ferryhand",
           "count": 8,
@@ -582,8 +582,8 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch13_deed_envoys_road.o.unseen",
-            "en": "Keep the torches shuttered. Kanaka's last watchers are on the high bank.",
-            "hi": "मशालें ढककर रखो। कनक के आख़िरी पहरेदार ऊँचे किनारे पर हैं।"
+            "en": "Kanaka's last watchers are on the high bank. Cross the ford with the torches shuttered.",
+            "hi": "कनक के आख़िरी पहरेदार ऊँचे किनारे पर हैं। मशालें ढककर घाट पार करो।"
           },
           "location": "loc_khandava_far_bank",
           "radius_m": 15,

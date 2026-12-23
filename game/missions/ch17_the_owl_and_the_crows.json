@@ -351,7 +351,7 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch17_the_owl_and_the_crows.o.drive_gate",
-            "en": "Drive to the gate of the Pandava camp. Slowly. No sound.",
+            "en": "Slowly. No sound. Drive to the gate of the Pandava camp.",
             "hi": "पांडव शिविर के द्वार तक चलो। धीरे। कोई आवाज़ नहीं।"
           },
           "location": "loc_pandava_camp_gate",

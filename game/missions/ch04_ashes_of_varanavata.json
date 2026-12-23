@@ -185,7 +185,7 @@
         {
           "id": "sweep_prints",
           "type": "collect",
-          "hud": { "key": "m.ch04a.o.prints", "en": "Sweep the miner's footprints (3). Step away when Kanaka looks!", "hi": "खनक के पैरों के निशान मिटाओ (3)। कनक देखे तो हट जाओ!" },
+          "hud": { "key": "m.ch04a.o.prints", "en": "Sweep the miner's footprints (3). Step away when Kanaka looks!", "hi": "पैरों के निशान मिटाओ (3)। कनक देखे तो हटो!" },
           "target": "obj_ash_prints",
           "count": 3,
           "params": {"after": "face_kanaka", "watchers": ["kanaka"], "detect_flag": "ch04.kanaka_found_tunnel", "half_seen_flag": "ch04.kanaka_near", "sight_m": 9, "detect_meter_s": 1.8, "comes_and_goes": {"who": "kanaka", "at": "loc_lac_house_inner", "away_m": 22, "gone_s": 11, "stay_s": 4}}
@@ -237,7 +237,7 @@
           "hud": {
             "key": "m.ch04_ashes_of_varanavata.o.to_vidura",
             "en": "Kanaka's rider watches Vidura's door. Slip in when he turns.",
-            "hi": "कनक का सवार विदुर का द्वार देखता है। वह हटे तो भीतर जाओ।"
+            "hi": "कनक का सवार हटे, तब विदुर के द्वार से भीतर जाओ।"
           },
           "location": "loc_vidura_house",
           "radius_m": 5,

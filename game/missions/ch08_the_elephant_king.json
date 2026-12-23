@@ -131,8 +131,8 @@
           "id": "ride_after", "type": "go_to",
           "hud": {
             "key": "m.ch08_the_elephant_king.o.after",
-            "en": "A young elephant has bolted toward the terai village. Get there first.",
-            "hi": "एक युवा हाथी तराई के गाँव की ओर भाग निकला है। पहले वहाँ पहुँचो।"
+            "en": "A young elephant has bolted. Reach the terai village first.",
+            "hi": "एक युवा हाथी भाग निकला है। हाथी से पहले तराई के गाँव पहुँचो।"
           },
           "params": { "cut_to_m": 150 },
           "location": "loc_terai_grama", "radius_m": 20
@@ -213,7 +213,7 @@
         { "do": "spawn_npc", "id": "enemy_mahout", "npc": "npc_x_wounded_mahout", "model": "mahout_hurt", "location": "loc_rhino_grass" }
       ],
       "objectives": [
-        { "id": "find_wounded", "type": "go_to", "hud": { "key": "m.ch08_the_elephant_king.o.wounded", "en": "Walk back through the battle grass. Someone is calling for water.", "hi": "युद्ध की घास से वापस चलो। कोई पानी माँग रहा है।" }, "params": { "cut_to_m": 150 }, "location": "loc_rhino_grass", "radius_m": 10 },
+        { "id": "find_wounded", "type": "go_to", "hud": { "key": "m.ch08_the_elephant_king.o.wounded", "en": "Someone is calling for water. Walk back through the battle grass.", "hi": "कोई पानी माँग रहा है। युद्ध की घास से वापस चलो।" }, "params": { "cut_to_m": 150 }, "location": "loc_rhino_grass", "radius_m": 10 },
         { "id": "decide", "type": "choose", "hud": { "key": "m.ch08_the_elephant_king.o.decide", "en": "A wounded driver of Bhagadatta's elephants.", "hi": "भगदत्त के हाथियों का एक घायल महावत।" }, "target": "npc_x_wounded_mahout", "params": { "conversation": "c_wounded" } }
       ],
       "next": [

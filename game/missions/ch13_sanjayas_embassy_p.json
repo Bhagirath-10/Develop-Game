@@ -400,7 +400,7 @@
           "hud": {
             "key": "m.ch13_sanjayas_embassy_p.o.the_listener_slip",
             "en": "Follow the envoy's servant unseen. He looks back: stand still!",
-            "hi": "दूत के सेवक का छिपकर पीछा करो। वह मुड़े तो रुको!"
+            "hi": "दूत के सेवक का छिपकर पीछा करो। मुड़े तो रुको!"
           },
           "target": "obj_envoy_servant",
           "location": "loc_upaplavya_gate",

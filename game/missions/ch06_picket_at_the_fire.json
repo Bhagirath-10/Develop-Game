@@ -261,7 +261,7 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch06_picket_at_the_fire.o.to_north_end",
-            "en": "A shout from the north! Run, the fire is behind you.",
+            "en": "Run north to the shout! The fire is behind you.",
             "hi": "उत्तर से पुकार! भागो, आग पीछे है।"
           },
           "location": "loc_maya_escape",
@@ -380,7 +380,7 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch06_picket_at_the_fire.o.lead_unseen",
-            "en": "Lead the family to the ferry. Wait when the picket comes!",
+            "en": "Lead them to the ferry. Wait when the picket comes!",
             "hi": "परिवार को घाट तक ले चलो। पहरा आए तो रुको!"
           },
           "target": "obj_naga_family",
@@ -436,7 +436,7 @@
           "type": "escort",
           "hud": {
             "key": "m.ch06_picket_at_the_fire.o.lead_to_pool",
-            "en": "Bring the family to the pool. The fire is close behind!",
+            "en": "Bring the family to the pool. The fire is close!",
             "hi": "परिवार को सरोवर तक ले चलो। आग ठीक पीछे है!"
           },
           "target": "obj_naga_family",

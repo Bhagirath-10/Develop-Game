@@ -163,8 +163,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch18_the_forest_fire.o.lead",
-            "en": "Lead the blind king and queen out through the city. Gandhari holds the king's shoulder; Kunti holds Gandhari's.",
-            "hi": "अंधे राजा और रानी को नगर से बाहर ले चलो। गांधारी राजा का कंधा पकड़ती हैं; कुंती गांधारी का।"
+            "en": "Gandhari holds the king's shoulder; Kunti holds Gandhari's. Lead the blind king and queen out through the city.",
+            "hi": "गांधारी राजा का कंधा पकड़ती हैं; कुंती गांधारी का। अंधे राजा और रानी को नगर से बाहर ले चलो।"
           },
           "target": "npc_dhritarashtra",
           "location": "loc_hastinapura_west_gate",

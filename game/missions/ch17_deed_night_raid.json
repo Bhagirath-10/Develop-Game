@@ -383,7 +383,7 @@
           "hud": {
             "key": "m.ch17_deed_night_raid.o.blow",
             "en": "Blow the conch. Blow it until the camp hears.",
-            "hi": "शंख बजाओ। तब तक बजाओ जब तक शिविर न सुन ले।"
+            "hi": "शंख बजाते रहो, जब तक शिविर न सुन ले।"
           },
           "minigame": "recite_message",
           "params": {
@@ -996,8 +996,8 @@
           "type": "wait",
           "hud": {
             "key": "m.ch17_deed_night_raid.o.the_glow",
-            "en": "Wait at the drain you staked. The fires start in three places.",
-            "hi": "खूँटों से बंद की नाली पर प्रतीक्षा करो। तीन स्थानों पर आग लगती है।"
+            "en": "The fires start in three places. Wait at the drain you staked.",
+            "hi": "तीन स्थानों पर आग लगती है। खूँटों से बंद की नाली पर प्रतीक्षा करो।"
           },
           "location": "loc_ditch_drain",
           "radius_m": 8,

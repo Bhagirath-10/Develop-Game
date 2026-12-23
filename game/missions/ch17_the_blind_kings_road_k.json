@@ -156,8 +156,8 @@
           "type": "talk_to",
           "hud": {
             "key": "m.ch17_the_blind_kings_road_k.o.drivers",
-            "en": "Find drivers for the carts. Most of the grooms have run away (4).",
-            "hi": "गाड़ियों के लिए चालक खोजो। अधिकतर साईस भाग गए हैं (4)।"
+            "en": "Most of the grooms have run away. Find drivers for the carts (4).",
+            "hi": "अधिकतर साईस भाग गए हैं। गाड़ियों के लिए चालक खोजो (4)।"
           },
           "target": "npc_s_cart_driver",
           "count": 4
@@ -225,7 +225,7 @@
           "hud": {
             "key": "m.ch17_the_blind_kings_road_k.o.wheel",
             "en": "A cart wheel cracks. Change it before the line stops.",
-            "hi": "एक गाड़ी का पहिया टूटता है। पंक्ति रुकने से पहले बदलो।"
+            "hi": "एक गाड़ी का पहिया टूटता है। पंक्ति रुकने से पहले पहिया बदलो।"
           },
           "minigame": "wheel_fitting",
           "optional": true,
@@ -240,8 +240,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch17_the_blind_kings_road_k.o.lead",
-            "en": "Lead the procession out by the west gate and along the Kurukshetra road. Keep the carts together.",
-            "hi": "शोभायात्रा को पश्चिमी फाटक से निकालकर कुरुक्षेत्र मार्ग पर ले चलो। गाड़ियों को साथ रखो।"
+            "en": "Keep the carts together. Lead the procession out by the west gate and along the Kurukshetra road.",
+            "hi": "गाड़ियों को साथ रखो। शोभायात्रा को पश्चिमी फाटक से निकालकर कुरुक्षेत्र मार्ग पर ले चलो।"
           },
           "target": "npc_dhritarashtra",
           "location": "loc_kurujangala_road_shrine",

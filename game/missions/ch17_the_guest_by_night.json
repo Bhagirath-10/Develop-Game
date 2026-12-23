@@ -208,7 +208,7 @@
           "type": "escort",
           "hud": {
             "key": "m.ch17_the_guest_by_night.o.lead",
-            "en": "Lead Krishna through the corridors to the queen. Keep the lamp high.",
+            "en": "Lead Krishna to the queen. Keep the lamp high.",
             "hi": "दीप ऊँचा रखकर कृष्ण को गलियारों से रानी तक ले चलो।"
           },
           "target": "npc_krishna",

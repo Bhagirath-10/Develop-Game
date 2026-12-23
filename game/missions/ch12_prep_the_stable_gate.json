@@ -152,8 +152,8 @@
           "type": "talk_to",
           "hud": {
             "key": "m.ch12_prep_the_stable_gate.o.find_old",
-            "en": "The old keeper of keys sits by the inner gate. Get the stable key from him.",
-            "hi": "चाबियों का बूढ़ा रखवाला भीतरी द्वार के पास बैठता है। उससे अस्तबल की चाबी लो।"
+            "en": "Get the stable key from the old keeper by the inner gate.",
+            "hi": "भीतरी द्वार के पास बैठे बूढ़े रखवाले से अस्तबल की चाबी लो।"
           },
           "target": "npc_s_old_chamberlain",
           "location": "loc_virata_palace_gate",

@@ -136,7 +136,7 @@
           "type": "collect",
           "hud": {
             "key": "m.ch04_purochanas_mule_car.o.load_jars",
-            "en": "Load the six sealed jars. Walk: they break if you run!",
+            "en": "Load the six jars. Walk: they break if you run!",
             "hi": "छह बंद घड़े लादो। चलो, दौड़ोगे तो टूटेंगे!"
           },
           "target": "obj_sealed_jars",

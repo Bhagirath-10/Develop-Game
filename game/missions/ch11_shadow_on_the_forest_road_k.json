@@ -491,7 +491,7 @@
           "hud": {
             "key": "m.ch11_shadow_on_the_forest_road_k.o.ride",
             "en": "Ride hard for Hastinapura. Bahu waits with the prince's men.",
-            "hi": "हस्तिनापुर की ओर तेज़ घोड़ा दौड़ाओ। बाहु राजकुमार के आदमियों के साथ प्रतीक्षा कर रहा है।"
+            "hi": "बाहु राजकुमार के आदमियों के साथ प्रतीक्षा कर रहा है। हस्तिनापुर की ओर तेज़ घोड़ा दौड़ाओ।"
           },
           "location": "loc_kuru_goshtha",
           "radius_m": 10,

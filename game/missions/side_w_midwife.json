@@ -153,8 +153,8 @@
           "type": "escort",
           "hud": {
             "key": "m.side_w_midwife.o.walk_pushkala",
-            "en": "Walk Pushkala down the road past the burning ground. Her legs are old; stay at her side.",
-            "hi": "पुष्कला को श्मशान वाले रास्ते से ले चलो। उसके पैर बूढ़े हैं; उसके साथ रहो।"
+            "en": "Her legs are old; stay at her side. Walk Pushkala down the road past the burning ground.",
+            "hi": "उसके पैर बूढ़े हैं; उसके साथ रहो। पुष्कला को श्मशान वाले रास्ते से ले चलो।"
           },
           "target": "npc_x_pushkala",
           "location": "loc_hastina_shmashana",
@@ -279,8 +279,8 @@
           "type": "escort",
           "hud": {
             "key": "m.side_w_midwife.o.walk_on",
-            "en": "On to the ferry hamlet. Pushkala says she can hear the mother from here.",
-            "hi": "आगे घाट-बस्ती तक। पुष्कला कहती है उसे यहाँ से माँ की आवाज़ सुनाई दे रही है।"
+            "en": "She says she can hear the mother from here. Go on with Pushkala to the ferry hamlet.",
+            "hi": "वह कहती है उसे यहाँ से माँ की आवाज़ सुनाई दे रही है। पुष्कला को आगे घाट-बस्ती तक ले चलो।"
           },
           "target": "npc_x_pushkala",
           "location": "loc_hastina_ghat",

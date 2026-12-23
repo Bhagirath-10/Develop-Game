@@ -831,8 +831,8 @@
           "type": "deliver",
           "hud": {
             "key": "m.ch14_the_first_morning_p.o.wounded",
-            "en": "Carry your wounded back to the camp (3). Men of the other side are carrying theirs beside you.",
-            "hi": "अपने घायलों को शिविर तक ढोओ (3)। दूसरी ओर के लोग तुम्हारे साथ-साथ अपने घायल ढो रहे हैं।"
+            "en": "Men of the other side are carrying theirs beside you. Carry your wounded back to the camp (3).",
+            "hi": "दूसरी ओर के लोग तुम्हारे साथ-साथ अपने घायल ढो रहे हैं। अपने घायलों को शिविर तक ढोओ (3)।"
           },
           "target": "obj_wounded",
           "count": 3,

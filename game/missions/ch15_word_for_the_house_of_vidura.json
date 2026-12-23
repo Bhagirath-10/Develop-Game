@@ -298,8 +298,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch15_word_for_the_house_of_vidura.o.to_vidura",
-            "en": "Cross the silent city to Vidura's house. Keep away from the watchmen's torches.",
-            "hi": "शांत नगर पार कर विदुर के घर तक जाओ। पहरेदारों की मशालों से दूर रहो।"
+            "en": "Keep away from the watchmen's torches. Cross the silent city to Vidura's house.",
+            "hi": "पहरेदारों की मशालों से दूर रहो। शांत नगर पार कर विदुर के घर तक जाओ।"
           },
           "location": "loc_vidura_house",
           "radius_m": 8,
