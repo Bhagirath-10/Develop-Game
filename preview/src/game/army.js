@@ -339,7 +339,7 @@ export class Army {
     geo.setAttribute('aCol', new THREE.BufferAttribute(new Float32Array(n * 4), 4));
     const mat = new THREE.ShaderMaterial({
       transparent: true, depthWrite: false,
-      vertexShader: 'attribute float aSize; attribute vec4 aCol; varying vec4 vCol; void main(){ vCol = aCol; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_PointSize = aSize * 320.0 / max(1.0, -mv.z); gl_Position = projectionMatrix * mv; }',
+      vertexShader: 'attribute float aSize; attribute vec4 aCol; varying vec4 vCol; void main(){ vCol = aCol; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_PointSize = max(aSize * 320.0 / max(1.0, -mv.z), step(0.01, aSize) * 2.5); gl_Position = projectionMatrix * mv; }',
       fragmentShader: 'varying vec4 vCol; void main(){ vec2 c = gl_PointCoord - 0.5; float d = length(c); if (d > 0.5) discard; float a = vCol.a * (vCol.a < 0.95 ? smoothstep(0.5, 0.0, d) : 1.0); gl_FragColor = vec4(vCol.rgb, a); }',
     });
     const pts = new THREE.Points(geo, mat); pts.frustumCulled = false; pts.name = 'army_dust_birds'; pts.visible = false; this.g.root.add(pts);
