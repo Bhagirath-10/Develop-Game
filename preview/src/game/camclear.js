@@ -52,6 +52,11 @@ export class WallSwing {
   }
 }
 
+// The tiles' walls with both faces to ask: a ray that slips in under a wall's foot (the palace's wall stands over the
+// edge of its platform) met only the back of the outer face, and the camera stood outside, the wall before him
+const BOTH = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), twins = new WeakMap();
+export function twoFaced(list) { return list.map((c) => { let m = twins.get(c); if (!m || m.geometry !== c.geometry) { m = new THREE.Mesh(c.geometry, BOTH); m.matrixAutoUpdate = false; twins.set(c, m); } m.matrixWorld = c.matrixWorld; return m; }); }
+
 // The last look before the picture: from `from` (his head) to the camera nothing solid may stand.  What stands there
 // pulls the camera in before it.  cast(from, dir, far): the distance of the first thing, or null; true: it was moved
 export function keepSide(cast, from, cam) {

@@ -1,6 +1,6 @@
 // Rathayuga review preview: walk the built world tiles with a built character.
 // This is a viewer for the pipeline outputs, NOT the game (the game is made in Unity, docs/design/14-engine-plan.md).
-import { NearHide, WallSwing, camFloor, keepSide } from './game/camclear.js';
+import { NearHide, WallSwing, camFloor, keepSide, twoFaced } from './game/camclear.js';
 import { collidersNear } from './game/near_walls.js';
 import { SolidProbe } from './game/solid_probe.js';
 import { Solid } from './game/solid.js';
@@ -877,7 +877,7 @@ function updateCamera(dt) {
   const shoulder = state.fast ? 0 : 0.5 * THREE.MathUtils.clamp(state.camDist / 4.2, 0.45, 1.2);
   // keep the camera out of walls: rays from the head to the shoulder and from there back; pull in at once, ease out
   let d = dist;
-  const objs = solidsNear(state.pos).concat(world.props ? world.props.blockers : [], world.dressBlockers(), game && game.places ? game.places.blockers : []);   // walls, roofs, close props (stall awnings, carts), huts
+  const objs = twoFaced(solidsNear(state.pos)).concat(world.props ? world.props.blockers : [], world.dressBlockers(), game && game.places ? game.places.blockers : []);   // walls, roofs, close props (stall awnings, carts), huts
   if (feel) for (const o of feel.camBlockers()) objs.push(o);          // the mission's own huts, tents and carts (feel.js)
   const cast = (from, dir, far) => { if (!objs.length) return null; ray.set(from, dir); ray.far = far; const h = ray.intersectObjects(objs, false)[0]; return h ? h.distance : null; };
   // (the spring is still on the other side of a corner he went round: the camera belongs on his side)
