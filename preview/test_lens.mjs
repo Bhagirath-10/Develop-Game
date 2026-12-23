@@ -44,6 +44,17 @@ for (const [name, q, viewport] of [['phone', 'phone', { width: 760, height: 340 
   }, staged);
   const a = await lens(false);
   check(`[${name}] a walker right before the lens is not drawn, and is himself again when he has gone by`, a.at_lens === false && !a.lens_after, a);
+  // one at the hero's back, in the line from the camera to him: not drawn; a foe and a fallen one are; beside the line he is
+  const line = await E(async () => {
+    const g = window.__preview.game._game, ctl = g.c.heroControls, cam = g.c.camera, w = g.c.walkers().find((n) => n.rig && !n.gone), home = w.obj.position.clone(), out = {}, isFoe = ctl.melee.isFoe;
+    const at = async (t, side) => { let seen = null; const end = window.__preview.frames + 4; while (window.__preview.frames < end) {
+      const h = g.c.state.pos, dx = h.x - cam.position.x, dz = h.z - cam.position.z, l = Math.hypot(dx, dz), p = cam.position.clone(); p.x += dx * t - dz / l * side; p.z += dz * t + dx / l * side; p.y = h.y; w.obj.parent.worldToLocal(p); w.obj.position.copy(p); await new Promise((r) => setTimeout(r, 0)); seen = w.rig.root.visible; } return seen; };
+    out.m = Math.hypot(g.c.state.pos.x - cam.position.x, g.c.state.pos.z - cam.position.z).toFixed(1);
+    out.behind = await at(0.5, 0.3); out.beside = await at(0.5, 1.3); out.before = await at(1.4, 0);
+    ctl.melee.isFoe = (a) => a.ref === w || isFoe.call(ctl.melee, a); out.foe = await at(0.5, 0.3); ctl.melee.isFoe = isFoe;
+    const was = w.down; w.down = true; out.fallen = await at(0.5, 0.3); w.down = was; w.obj.position.copy(home); await window.__fr(3); return out;
+  });
+  check(`[${name}] one at the hero's back does not stand before him in the picture; a foe or a fallen man is always drawn`, line.behind === false && line.beside && line.before && line.foe && line.fallen, line);
   // a mission's cow: the cow, not the person whose place she takes
   const c = await E(async () => {
     const g = window.__preview.game._game; const id = g.spawnNpc({ npcId: 'cow', model: 'cow', localId: 'cow_1', entityId: 'lens_cow' }); const n = g.npcs.get(id);

@@ -11,9 +11,9 @@ import { build } from 'esbuild';
 const HERE = path.dirname(fileURLToPath(import.meta.url)), json = (f) => JSON.parse(fs.readFileSync(path.join(HERE, '../game', f)));
 globalThis.self = globalThis;
 const dir = fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), 'places_')), entry = path.join(dir, 'e.js'), out = path.join(dir, 'o.mjs');
-fs.writeFileSync(entry, `export { layout } from ${JSON.stringify(path.join(HERE, 'src/land/towns.js'))}; export { makeSpec } from ${JSON.stringify(path.join(HERE, 'src/land/spec.js'))}; export { LandFn } from ${JSON.stringify(path.join(HERE, 'src/land/height.js'))};`);
+fs.writeFileSync(entry, `export { layout } from ${JSON.stringify(path.join(HERE, 'src/land/towns.js'))}; export { makeSpec } from ${JSON.stringify(path.join(HERE, 'src/land/spec.js'))}; export { LandFn } from ${JSON.stringify(path.join(HERE, 'src/land/height.js'))}; export { buildTrees } from ${JSON.stringify(path.join(HERE, 'src/land/build.js'))}; export { cropPlot } from ${JSON.stringify(path.join(HERE, 'src/land/cover.js'))}; export { CLEAR_KM, WATER_Y } from ${JSON.stringify(path.join(HERE, 'src/land/spec.js'))};`);
 await build({ entryPoints: [entry], outfile: out, bundle: true, format: 'esm', platform: 'browser', logLevel: 'error', nodePaths: [path.join(HERE, 'node_modules')], alias: { three: path.join(HERE, 'node_modules/three') }, loader: { '.glsl': 'text' } });
-const { layout, makeSpec, LandFn } = await import(pathToFileURL(out)); fs.rmSync(dir, { recursive: true, force: true });
+const { layout, makeSpec, LandFn, buildTrees, cropPlot, CLEAR_KM, WATER_Y } = await import(pathToFileURL(out)); fs.rmSync(dir, { recursive: true, force: true });
 
 const spec = makeSpec(json('world/regions.json'), json('world/locations.json'));
 const land = new LandFn(spec);          // (it says which places have a wall, and where: spec.settlements[].walled, .wallS)
@@ -48,6 +48,29 @@ for (const s of spec.settlements) for (const chapter of s.kind === 'war_camp' ? 
 }
 // a place on the land in deep water (a ford, a ferry, a boat or a landing may be)
 for (const [x, y, kind, id] of spec.spots) { if (!id || built(x, y)) continue; const h = land.height(x, y); if (h < 0.65 - 1.1) { const t = spec.settlements.reduce((a, b) => (Math.hypot(b.x - x, b.y - y) < Math.hypot(a.x - x, a.y - y) ? b : a)); bad.push({ id, town: t.id, chapter: 1, why: `lies in water ${(0.65 - h).toFixed(1)} m deep (${kind})`, at: [Math.round((x - t.x) * 1000), Math.round((y - t.y) * 1000)], wall: null, missions: used.get(id) || [] }); } }
-for (const b of bad) { const use = b.missions.length || /^has a /.test(b.why);
+// Round a place of a mission, 35 m clear of crops and trees (people fight there and must be seen), save the places
+// meant to lie among them (spec.js greenPlace: a forest place that is no glade or ground, a field named for its crop);
+// and every place reached on foot from the open land (no island, no bank cut off by deep water)
+const deep = WATER_Y - 1.1, green = [];
+for (const [x, y, kind, id, , g] of spec.spots) {
+  if (!id || built(x, y) || x < -23 || y < -19 || x > 39 || y > 43) continue;
+  const t = spec.settlements.reduce((a, b) => (Math.hypot(b.x - x, b.y - y) < Math.hypot(a.x - x, a.y - y) ? b : a)), u = used.get(id) || [];
+  const at = [Math.round((x - t.x) * 1000), Math.round((y - t.y) * 1000)];
+  if (g) { green.push(id); } else {
+    let crops = 0; const o = {};
+    for (let dy = -34; dy <= 34; dy += 2) for (let dx = -34; dx <= 34; dx += 2) { if (dx * dx + dy * dy > 34 * 34) continue; const X = x + dx / 1000, Y = y + dy / 1000; land.sample(X, Y, o); if (cropPlot({ farm: o.farm, forest: o.forest, road: Math.max(o.road, o.street || 0), h: o.h }, X * 1000, Y * 1000, land)) crops++; }
+    const tr = buildTrees(land, Math.floor(x), Math.floor(y), 0.011, 1e6, [x - CLEAR_KM, y - CLEAR_KM, x + CLEAR_KM, y + CLEAR_KM]);
+    let trees = 0; for (let i = 0; i < tr.length; i += 6) { const X = Math.floor(x) + tr[i] / 1000, Y = Math.floor(y) - tr[i + 2] / 1000; if (Math.hypot(X - x, Y - y) < CLEAR_KM - 0.002) trees++; }
+    if (crops || trees) bad.push({ id, town: t.id, chapter: 1, why: `has ${crops ? crops + ' crop clumps' : ''}${crops && trees ? ' and ' : ''}${trees ? trees + ' trees or bushes' : ''} within 35 m`, at, missions: u, must: true });
+  }
+  // on foot from here (5 m steps) out to 400 m, never through water deeper than a wade
+  if (land.height(x, y) >= deep) {
+    const ST = Number(process.env.PLACES_STEP || 5), seen = new Set(["0,0"]), q = [[0, 0]]; let out = false;
+    while (q.length && !out) { const [i, j] = q.shift(); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const I = i + a, J = j + b, k = I + ',' + J; if (seen.has(k)) continue; seen.add(k); if (Math.hypot(I, J) * ST > 400) { out = true; break; } if (land.height(x + I * ST / 1000, y + J * ST / 1000) >= deep) q.push([I, J]); } if (seen.size > 30000) break; }
+    if (!out && seen.size <= 30000) bad.push({ id, town: t.id, chapter: 1, why: 'lies on an island or a bank cut off by deep water (no way on foot to the land 400 m round)', at, missions: u, must: true });
+  }
+}
+console.log(`  (kept among crops or trees, as meant: ${green.join(', ')})`);
+for (const b of bad) { const use = b.missions.length || /^has a /.test(b.why) || b.must;
   if (use) failed++; console.log(`${use ? 'FAIL' : 'note'} ${b.id} (${b.town}${b.chapter > 1 ? ', in the war' : ''}) ${b.why}; it is ${b.at[0]} m east, ${b.at[1]} m north of the middle${b.wall ? `, the wall is at ${Math.round(b.wall)} m` : ''}; used by ${b.missions.join(', ') || 'no mission'}`); }
 console.log(`${failed ? 'FAILED' : 'PASSED'}: ${seen} places in ${spec.settlements.length} towns, villages and camps looked at, ${failed} wrong`); process.exit(failed ? 1 : 0);

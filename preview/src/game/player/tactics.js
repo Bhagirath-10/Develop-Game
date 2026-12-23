@@ -361,7 +361,13 @@ export class Tactics {
   }
   // where a body lands after a knock-back (melee.knock) or a dodge (p in the mission's frame): the one function for it,
   // so the body-separation work (ui10/solid) can put a safe-placement rule here
-  landAt(n, p) { const g = this.g; g.sys.moveThing(n, g.onGround(p.clone())); }
+  // (only onto a free place, solid.js: a dodge's step is refused by a wall, a trunk or a body; "the next man" who comes in
+  // from 7 m off stands on the nearest open ground, not in the house beside the lane)
+  landAt(n, p) {
+    const g = this.g;
+    if (g.solid && g.solid.on) { const d = flat(p).sub(flat(n.pos)), L = d.length(); if (L > 1e-3 && L < 1.5) { if (!g.stepClear(n, d.divideScalar(L), L)) return; } else if (L >= 1.5 && g.world.heightAt(g.sceneOf(p), false) !== null) p = g.free(p, 5, 0.5); }
+    g.sys.moveThing(n, g.onGround(p.clone()));
+  }
   release(n) { const T = n.tac; if (T && T.token) { T.token = false; T.tokenKind = null; } }
   turnFree(kind, n) {
     const D = this.D; const cap = kind === 'archers' ? D.archers : kind === 'riders' ? D.riders : D.attackers;

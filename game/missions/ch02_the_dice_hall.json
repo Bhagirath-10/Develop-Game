@@ -110,7 +110,7 @@
           "id": "play_dice", "type": "minigame",
           "hud": { "key": "m.ch02d.o.play", "en": "Win the spear (best of three)", "hi": "भाला जीतिए (तीन में दो)" },
           "target": "npc_x_dice_cheat", "minigame": "dice",
-          "params": { "rounds": 3, "need_wins": 2, "stake_item": "item_school_spear", "player_stake_nishka": 1, "wins_counter": "dice_wins", "opponent_cheats": true }
+          "params": { "rounds": 3, "need_wins": 2, "stake_item": "item_school_spear", "player_stake_nishka": 1, "wins_counter": "dice_wins", "lost_flag": "ch02_dice.lost_game", "opponent_cheats": true }
         }
       ],
       "next": [
