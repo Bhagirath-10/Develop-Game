@@ -90,7 +90,7 @@ export class Radar {
       const lr = far ? land.route(me, tg) : null;
       const open = land && !this.o.world.tileAt(me.x, me.y) && !this.o.world.tileAt(tg.x, tg.y);      // both on the open land: straight over it
       const people = this.game() && this.game().sys && this.game().sys.ways, feel = people && people.planner.tiles && people.planner.tiles.open;
-      if (feel && (!this.felt || this.felt.open !== feel)) this.felt = new TileWays(this.nav, feel, people.planner.tiles.wall);
+      if (feel && (!this.felt || this.felt.open !== feel)) { this.felt = new TileWays(this.nav, feel, people.planner.tiles.wall); this.nav.far = true; }
       P.far = !!(lr || open || (land && Math.hypot(tg.x - me.x, tg.y - me.y) > 1.2));          // (no road helps: straight over the land and through the streets; the town's planner alone looks 1.3 km far and said "No road")
       if (P.far) { this.job = this.overLand(lr || [{ x: me.x, y: me.y }, { x: tg.x, y: tg.y }], { x: me.x, y: me.y }, feel ? this.felt : null); this.jobT = now; } else {       // (through the gates and streets of the places on the way: nav_land.js)
         // (as the people go, ways_tile.js: out of a yard, a lane or a house whose cells are shut the way is felt; the plan
