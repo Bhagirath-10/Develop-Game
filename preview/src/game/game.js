@@ -384,7 +384,7 @@ export class Game {
       const one = this.locs.get(loc); if (one && one.spot && !k.other) { k.other++; return this.onGround(this.free(base, 1.5, 0.25)); }       // (a place for one man stands exactly there: a seat at the dice)
       const a = (k.other++) * 2.1 + 0.7; p = base.clone().add(V(Math.sin(a) * 2.2, 0, Math.cos(a) * 2.2));
     }
-    return this.onGround(this.free(p, 4, 0.5));
+    p = this.onGround(this.free(p, 4, 0.5)); return this.places ? this.places.yard(p, req.model) : p;
   }
   async loadBody(n) {
     // his own built character (cast.js); a stand-in (another built body, other clothes) only when it was not built
@@ -442,7 +442,7 @@ export class Game {
   // ------------------------------------------------------------ props (IWorld.SpawnProp)
   spawnProp(model, pos, meta = {}) {
     const id = `prop${this.nextId++}`;
-    const p = { id, model, localId: meta.localId, pos: this.onGround(this.kmToF0(pos)), obj: new THREE.Group(), pickups: [] };
+    const p = { id, model, localId: meta.localId, pos: this.onGround(this.kmToF0(pos)), obj: new THREE.Group(), pickups: [] }; if (this.places) p.pos = this.places.yard(p.pos, model);          // (a cart does not stand in a room: scene_places.js)
     // a standard, banner or pole stands beside its place, 3.5 m to the side of the way he comes: the place is where the
     // hero goes to stand (a slot in the array), and a pole on it went up through his head, in the camera's view
     if (POLE.test(model)) {

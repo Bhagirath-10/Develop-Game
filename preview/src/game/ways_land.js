@@ -19,19 +19,20 @@ export class LandWalls {
   get land() { const l = this.world.land; return l && l.towns && l.spec ? l : null; }
   // the places whose square reaches the half kilometre round a point
   near(x, y) {
-    const l = this.land; if (!l) return NONE; const ch = l.towns.chapter ? l.towns.chapter() >= 13 : 0; if (ch !== this.chap) { this.chap = ch; this.squares.clear(); }
+    const l = this.land; if (!l) return NONE; const ch = l.towns.chapter ? l.towns.chapter() >= 13 : 0; if (ch !== this.chap || this.rooms !== this.world.rooms) { this.chap = ch; this.rooms = this.world.rooms; this.squares.clear(); }
     const i = Math.floor(x / SQ), j = Math.floor(y / SQ), k = i * 65536 + j; let a = this.squares.get(k); if (a) return a; a = [];
     for (const s of l.spec.settlements) {
       if (Math.abs(s.x - x) > s.size + 2.5 || Math.abs(s.y - y) > s.size + 2.5 || l.towns.builtSquare(s.x, s.y)) continue;
       const L = l.towns.lay(s); if (!L.solids.length) continue; const r = (L.R + 30) / 1000;
       if (s.x + r > i * SQ && s.x - r < (i + 1) * SQ && s.y + r > j * SQ && s.y - r < (j + 1) * SQ) a.push(s);
     }
+    for (const s of this.world.rooms || []) { const r = (s.L.R + 30) / 1000; if (s.x + r > i * SQ && s.x - r < (i + 1) * SQ && s.y + r > j * SQ && s.y - r < (j + 1) * SQ) a.push(s); }          // (the story's halls and houses: scene_places.js)
     this.squares.set(k, a); return a;
   }
   grid(s) {
-    const L = this.land.towns.lay(s); let g = this.index.get(L); if (g) return g; g = new Map();
+    const L = s.L || this.land.towns.lay(s); let g = this.index.get(L); if (g) return g; g = new Map();
     for (const b of L.solids) {
-      if (b.ring) continue; const c = Math.abs(Math.cos(b.rot)), n = Math.abs(Math.sin(b.rot)), rx = c * b.hw + n * b.hd + 1.6, ry = n * b.hw + c * b.hd + 1.6;
+      if (b.ring || b.door) continue; const c = Math.abs(Math.cos(b.rot)), n = Math.abs(Math.sin(b.rot)), rx = c * b.hw + n * b.hd + 1.6, ry = n * b.hw + c * b.hd + 1.6;
       const o = { s, x: b.x, y: b.y, hw: b.hw, hd: b.hd, c: Math.cos(b.rot), n: Math.sin(b.rot) };
       for (let j = Math.floor((b.y - ry) / CELL); j <= Math.floor((b.y + ry) / CELL); j++) for (let i = Math.floor((b.x - rx) / CELL); i <= Math.floor((b.x + rx) / CELL); i++) { const k = i * 65536 + j; let a = g.get(k); if (!a) g.set(k, (a = [])); a.push(o); }
     }
@@ -116,12 +117,12 @@ export class WayPlan {
   cutAt(line, km) {
     let s = 0; for (let i = 0; i + 1 < line.length; i++) {
       const d = hyp(line[i], line[i + 1]); if (s + d <= km) { s += d; continue; }
-      for (let u = km - s; ; u -= 0.05) { if (u < 0) break; const p = lerp(line[i], line[i + 1], u / d); if (!this.walls.near(p.x, p.y).some((q) => Math.max(Math.abs(q.x - p.x), Math.abs(q.y - p.y)) < (this.walls.land.towns.lay(q).R + 60) / 1000) && !this.walls.wet(p.x, p.y)) return [...line.slice(0, i + 1), p]; }
+      for (let u = km - s; ; u -= 0.05) { if (u < 0) break; const p = lerp(line[i], line[i + 1], u / d); if (!this.walls.near(p.x, p.y).some((q) => Math.max(Math.abs(q.x - p.x), Math.abs(q.y - p.y)) < ((q.L || this.walls.land.towns.lay(q)).R + 60) / 1000) && !this.walls.wet(p.x, p.y)) return [...line.slice(0, i + 1), p]; }
       return i > 0 ? this.cutBack(line.slice(0, i + 1)) : [line[0], lerp(line[0], line[1], Math.min(1, km / d))];
     }
     return null;
   }
-  cutBack(l) { while (l.length > 2 && this.walls.near(l[l.length - 1].x, l[l.length - 1].y).some((q) => hyp(q, l[l.length - 1]) < (this.walls.land.towns.lay(q).R + 60) / 1000)) l.pop(); return l; }
+  cutBack(l) { while (l.length > 2 && this.walls.near(l[l.length - 1].x, l[l.length - 1].y).some((q) => hyp(q, l[l.length - 1]) < ((q.L || this.walls.land.towns.lay(q)).R + 60) / 1000)) l.pop(); return l; }
   firstBad(path, swim) {
     for (let i = 0; i + 1 < path.length; i++) {
       const p = path[i], q = path[i + 1]; if (this.world.tileAt((p.x + q.x) / 2, (p.y + q.y) / 2)) continue;
@@ -149,7 +150,7 @@ export class WayPlan {
     let b0 = goal; if (hyp(bad, goal) > 0.4) { b0 = null; for (let d = 0.06; d < 0.6; d += 0.03) { const p = lerp(bad, path[bad.i + 1], Math.min(1, d / hyp(bad, path[bad.i + 1]))); if (!W.at(p.x, p.y, ROOM) && (swim || !W.wet(p.x, p.y))) { b0 = p; break; } } if (!b0) return null; }
     const d = hyp(a0, b0), r = Math.min(0.55, Math.max(0.09, d * 0.75 + 0.06)); if (d > 1) return null;
     const pl = { s: { id: 'way' + ++this.n, x: (a0.x + b0.x) / 2, y: (a0.y + b0.y) / 2, size: 0, walled: false }, L: { solids: [], R: 0 }, r };
-    const g = yield* this.nav.grid(pl); this.nav.grids.delete(pl.s.id + ':0'); if (swim) for (let k = 0; k < g.c.length; k++) if (g.c[k] === 2) g.c[k] = 1;
+    const g = yield* this.nav.grid(pl); for (const k of [...this.nav.grids.keys()]) if (k.startsWith(pl.s.id + ':')) this.nav.grids.delete(k); if (swim) for (let k = 0; k < g.c.length; k++) if (g.c[k] === 2) g.c[k] = 1;
     const a = this.nav.freeNear(g, this.nav.cell(g, a0)), b = this.nav.freeNear(g, this.nav.cell(g, b0)); if (a < 0 || b < 0) return null;
     const way = yield* this.nav.search(g, a, b); if (!way) return null; const pts = way.map((k) => this.nav.km(g, k));
     if (W.cross(a0, pts[0], 0) || W.cross(pts[pts.length - 1], b0, 0)) return null;

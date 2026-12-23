@@ -697,6 +697,8 @@
    "at": {
     "poi": "dance_hall"
    },
+   "set": "dance_hall",
+   "set_turn": 180,
    "offset_m": [0, 0],
    "kind": "hall",
    "chapters": [12, 12],
@@ -1599,6 +1601,7 @@
    "at": {
     "poi": "raja_nivesana"
    },
+   "set": "queens_room",
    "offset_m": [-50, 40],
    "kind": "palace",
    "chapters": [10, 17],
@@ -1893,6 +1896,7 @@
    "at": {
     "poi": "raja_nivesana"
    },
+   "set": "queens_room",
    "offset_m": [-75, 28],
    "kind": "palace",
    "chapters": [10, 10],
@@ -2539,6 +2543,7 @@
    "at": {
     "settlement": "hastinapura"
    },
+   "set": "house_karna",
    "offset_m": [285, -270],
    "kind": "house",
    "chapters": [7, 11],
@@ -2834,6 +2839,7 @@
    "at": {
     "settlement": "viratanagara"
    },
+   "set": "house_kichaka",
    "offset_m": [145, 100],
    "kind": "house",
    "chapters": [12, 12],
@@ -2894,6 +2900,7 @@
    "at": {
     "poi": "raja_nivesana"
    },
+   "set": "kings_room",
    "offset_m": [12, 20],
    "kind": "palace",
    "chapters": [11, 17],
@@ -3077,6 +3084,7 @@
    "at": {
     "poi": "raja_nivesana"
    },
+   "set": "levy_hall",
    "offset_m": [130, -40],
    "kind": "hall",
    "chapters": [10, 18],
@@ -3290,6 +3298,7 @@
    "at": {
     "poi": "raja_nivesana"
    },
+   "set": "women_hall",
    "offset_m": [-40, 58],
    "kind": "palace",
    "chapters": [10, 17],
@@ -3446,6 +3455,7 @@
    "at": {
     "poi": "maya_sabha"
    },
+   "set": "maya_hall",
    "offset_m": [0, 0],
    "kind": "hall",
    "chapters": [7, 10],
@@ -3959,6 +3969,7 @@
    "at": {
     "poi": "raja_nivesana"
    },
+   "set": "kings_house",
    "offset_m": [0, 0],
    "kind": "palace",
    "chapters": [6, 18],
@@ -4001,6 +4012,7 @@
    "at": {
     "poi": "rajasuya_ground"
    },
+   "set": "sadas",
    "offset_m": [0, 20],
    "kind": "hall",
    "chapters": [9, 9],
@@ -4440,6 +4452,7 @@
    "at": {
     "poi": "raja_nivesana"
    },
+   "set": "house_shakuni",
    "offset_m": [-230, 0],
    "kind": "house",
    "chapters": [4, 18],
@@ -4554,6 +4567,7 @@
    "at": {
     "settlement": "viratanagara"
    },
+   "set": "sudeshna_room",
    "offset_m": [-20, 175],
    "kind": "palace",
    "chapters": [12, 12],
@@ -4840,6 +4854,7 @@
    "at": {
     "settlement": "hastinapura"
    },
+   "set": "house_vidura",
    "offset_m": [-150, 160],
    "kind": "house",
    "chapters": [4, 18],
@@ -4854,6 +4869,7 @@
    "at": {
     "poi": "rajasuya_ground"
    },
+   "set": "house_lodging",
    "offset_m": [-150, 100],
    "kind": "house",
    "chapters": [9, 9],
@@ -4924,6 +4940,7 @@
    "at": {
     "settlement": "viratanagara"
    },
+   "set": "royal_kitchen",
    "offset_m": [85, 150],
    "kind": "palace",
    "chapters": [12, 12],
@@ -4994,6 +5011,7 @@
    "at": {
     "settlement": "viratanagara"
    },
+   "set": "virata_court",
    "offset_m": [45, 135],
    "kind": "hall",
    "chapters": [12, 12],
@@ -6213,7 +6231,7 @@
   "at": {
    "settlement": "viratanagara"
   },
-  "offset_m": [80, 155],
+  "offset_m": [80, 157.5],
   "kind": "palace",
   "chapters": [12, 12],
   "note": "Scenery of the side mission, a few steps from its people. [DESIGN]"

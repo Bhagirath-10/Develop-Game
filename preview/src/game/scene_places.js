@@ -17,6 +17,8 @@ import { SHAPES, part, plainMat } from './prop_plain.js';
 import { flameTexture } from '../render/flame.js';
 import { RQ } from '../render/quality.js';
 import { SETS_MID } from './scene_places_mid.js';          // chapters 4 to 6
+import { rooms } from './scene_rooms.js';
+import { wallsOfRoom } from './scene_rooms_plan.js';                  // the rooms: halls, chambers, houses, a kitchen
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0);
 export const C = { wood: 0x6b4a2c, dark: 0x4a321e, pale: 0x8a6a44, red: 0x9c2f22, ochre: 0xb8862f, gold: 0xc9973a, linen: 0xe6dcc4, blue: 0x2f4a6e, straw: 0xc2a45c, clay: 0x9a5b3a, sand: 0xc4a878, nut: 0x5a3a22, mat: 0xb89a5e, stone: 0x8d8574, leaf: 0x55692f };
@@ -358,9 +360,9 @@ export const SETS = {
       for (let i = 0; i < 16; i++) { const x = ((i * 37) % 23) - 11, z = ((i * 53) % 29) - 13, a = i * 1.7; T.stick(C.wood, [x, T.y(x, z) + 0.02, z], [x + Math.cos(a) * 0.35, T.y(x, z) + 0.62, z + Math.sin(a) * 0.35], 0.012, 0.012, 4); }
     } },
 };
-Object.assign(SETS, SETS_MID);
+Object.assign(SETS, SETS_MID, rooms());
 // a low hip roof with a thick edge, its eaves at y = 0
-function hip(w, d, h, th = 0.34) {
+export function hip(w, d, h, th = 0.34) {
   const W = w / 2, D = d / 2, r = Math.max(0.3, W - D), p = [], uv = [], k = 1 / 1.6, sl = Math.hypot(D, h);
   const tri = (a, b, c, ua, ub, uc) => { p.push(...a, ...b, ...c); uv.push(...ua, ...ub, ...uc); }, quad = (a, b, c, e, ua, ub, uc, ue) => { tri(a, b, c, ua, ub, uc); tri(a, c, e, ua, uc, ue); };
   quad([-W, 0, D], [W, 0, D], [r, h, 0], [-r, h, 0], [-W * k, 0], [W * k, 0], [r * k, sl * k], [-r * k, sl * k]);
@@ -398,7 +400,7 @@ export class ScenePlaces {
     this.t = 0.5; this.real = now; this.at = p.clone();
     { let n = 0; for (const p of g.props.values()) if (p.look && p.look.userData.walls) n += p.look.id; if (n !== this.houses) { this.houses = n; this.walls(); } }         // (a house a mission builds: big_scenes.js)
     if (!this.list) this.list = [...g.locs.values()].filter((l) => l.set && SETS[l.set]);
-    const km = g.hub.world.playerPosition(), hour = g.hub.clock.hour, A = g.world.animals; if (A && !A.keepOut) A.keepOut = (x, z) => this.grazing(x, z);
+    this.plans(); const km = g.hub.world.playerPosition(), hour = g.hub.clock.hour, A = g.world.animals; if (A && !A.keepOut) A.keepOut = (x, z) => this.grazing(x, z);
     for (const l of this.list) {
       const S = SETS[l.set], at = g.rawLocation(l.id, 0) ?? g.sys.rawPlace(l.id); if (!at) continue;
       const d = Math.hypot(at.x - km.x, at.y - km.y) * 1000, L = this.live.get(l.id), state = S.state ? S.state(g) : 'on';
@@ -408,15 +410,34 @@ export class ScenePlaces {
     }
   }
   // is the land's square under a place drawn in its fine form (its heights differ from the coarse one by up to a metre: the place is built again)
+  // the walls of the rooms off the built tiles, for the ways of the people and the gold line of the radar: always, also while a room is
+  // not put together yet (a way is planned 2 km ahead); again when a room comes or goes with the story
+  plans() {
+    const g = this.g, w = g.world, on = this.list.filter((l) => { const S = SETS[l.set]; if (!S.plan) return false; const st = S.state ? S.state(g) : 'on'; return st && st !== 'raw'; }), key = on.map((l) => l.id).join(); if (key === this.planned) return;
+    const out = [], yards = []; let all = true; for (const l of on) {
+      const at = g.rawLocation(l.id, 0) ?? g.sys.rawPlace(l.id); if (!at) { all = false; continue; }
+      const S = SETS[l.set], P = wallsOfRoom(S.plan), a = l.set_turn ? l.set_turn * Math.PI / 180 : S.turn || 0, c = Math.cos(a), s = Math.sin(a); yards.push({ at, c, s, w: S.plan.w / 2 + 0.5, d: S.plan.d / 2 + 0.5, x: P.door[0], out: S.plan.d / 2 + (S.plan.porch ? 7.4 : 4.6) }); if (g.sys.builtTile(at)) continue;
+      const box = ([x, z, hw, hd], door) => ({ x: x * c + z * s, y: x * s - z * c, hw, hd, rot: a, ...(door ? { door } : {}) });
+      out.push({ id: 'room_' + l.id, x: at.x, y: at.y, size: 0, walled: false, L: { solids: [...P.walls.map((b) => box(b)), box(P.door, true)], R: P.R } });
+    }
+    if (all) this.planned = key; this.yards = yards; w.rooms = out; w.roomsAt = (w.roomsAt || 0) + 1;
+  }
+  // a cart, a chariot, a horse that a mission puts at a place with a room of ours stands before its door, not between the beds
+  yard(p, model) {
+    if (!/cart|chariot|wagon|horse|bullock|elephant|_ox/.test(model || '')) return p; if (!this.list) this.tick(1); const g = this.g;
+    for (const Y of this.yards || []) { const o = g.kmToF0(Y.at), a = p.x - o.x, b = p.z - o.z, x = a * Y.c - b * Y.s, z = b * Y.c + a * Y.s; if (Math.abs(x) > Y.w || Math.abs(z) > Y.d) continue; const X = Y.x + Math.max(-3, Math.min(3, x)) + 3.4, Z = Y.out; return g.onGround(V(o.x + X * Y.c + Z * Y.s, 0, o.z + Z * Y.c - X * Y.s)); }
+    return p;
+  }
   fine(at) { const T = this.g.world.land && this.g.world.land.terrain, c = T && !this.g.world.tileAt(at.x, at.y) && T.chunks.get(Math.floor(at.x) + ',' + Math.floor(at.y)); return !!(c && c.data && c.segs === 64); }
   build(l, S, at, state) {
     const g = this.g, o = g.kmToF0(at), gy = g.ground(o); if (gy === null) return; const e = g.world.tileAt(at.x, at.y); if (!e && g.sys.builtTile(at)) { this.t = 0.05; return; }       // (its ground is still coming)
-    o.y = gy; const tc = Math.cos(S.turn || 0), ts = Math.sin(S.turn || 0), at2 = (x, z) => [x * tc + z * ts, z * tc - x * ts];
+    o.y = gy; const turn = l.set_turn ? l.set_turn * Math.PI / 180 : S.turn || 0, tc = Math.cos(turn), ts = Math.sin(turn), at2 = (x, z) => [x * tc + z * ts, z * tc - x * ts];
     const T = new Maker((x, z) => { const [a, b] = at2(x, z), y = g.world.heightAt(g.sceneOf(V(o.x + a, 0, o.z + b)), false); return y === null ? 0 : y - gy; }); T.sea = 0.65 - gy; T.town = !!e;          // (the river's level, land/height.js)
-    S.make(T, state, g); const group = new THREE.Group(); group.name = 'set:' + l.set; group.position.copy(o); group.rotation.y = S.turn || 0;
+    if (S.level) { const F = S.floor; let hi = 0, lo = 0; for (let i = 0; i <= 12; i++) for (let j = 0; j <= 12; j++) { const h = T.y(F.x + (i / 12 - 0.5) * F.w, F.z + (j / 12 - 0.5) * F.d); hi = Math.max(hi, h); lo = Math.min(lo, h); } hi = Math.min(1.2, hi) + 0.08; o.y += hi; T.low = lo - hi; T.y = () => 0; }          // (a room: its floor level, over the highest ground under it)
+    S.make(T, state, g); const group = new THREE.Group(); group.name = 'set:' + l.set; group.position.copy(o); group.rotation.y = turn;
     for (const [x, z, w, h, d, ry] of T.shades) part(T.caps || (T.caps = []), new THREE.BoxGeometry(w, h, d), C.linen, x, T.y(x, z) + h / 2, z, 0, ry, 0);         // (tents)
     group.add(...setMeshes(T, g, !!e || S.town, !!S.people)); if (T.caps) { const m = new THREE.Mesh(mergeGeometries(T.caps, false), plainMat); m.name = 'set_cap'; m.visible = false; group.add(m); } g.root.add(group);
-    const L = { group, state, tile: e, fine: this.fine(at), solids: [], T, who: null, r: l.set === 'arena' ? 80 : l.clear_radius_m || 9, floor: S.floor ? { ...S.floor, c: tc, s: ts } : null }; this.live.set(l.id, L);
+    const L = { group, state, tile: e, fine: this.fine(at), solids: [], T, who: null, r: l.set === 'arena' ? 80 : l.clear_radius_m || 9, floor: S.floor ? { ...S.floor, level: S.level, c: tc, s: ts } : null }; this.live.set(l.id, L);
     if (T.beasts.length) beasts(g, group, T.beasts).catch(() => {});
     // what is in the way: on a built tile told to its list (main.js treeAt), on the open land asked by game.js bump
     const D = e ? e.place.dressSolids || (e.place.dressSolids = []) : null, km = g.f0ToKm(o), ex = e ? (km.x - e.tile.x) * 1000 : 0, ey = e ? (km.y - e.tile.y) * 1000 : 0;
@@ -432,7 +453,8 @@ export class ScenePlaces {
   // a carpet over a floor (S.floor: a rectangle of the place, and how far over the floor it lies): who stands at v (the
   // mission's frame) on the floor at y stands that much higher
   lift(v, y) {
-    for (const L of this.live.values()) { const F = L.floor; if (!F) continue; const o = L.group.position; if (Math.abs(y - o.y) > 0.4) continue; const a = v.x - o.x, b = v.z - o.z, x = a * F.c - b * F.s, z = b * F.c + a * F.s; if (Math.abs(x - F.x) < F.w / 2 && Math.abs(z - F.z) < F.d / 2) return F.lift; }
+    for (const L of this.live.values()) { const F = L.floor; if (!F) continue; const o = L.group.position; if (Math.abs(y - o.y) > (F.level ? 1.5 : 0.4)) continue; const a = v.x - o.x, b = v.z - o.z, x = a * F.c - b * F.s, z = b * F.c + a * F.s; const over = z - F.z - F.d / 2; if (F.ramp && over >= 0 && over < F.ramp && Math.abs(x - F.x) < F.w / 2) return Math.max(0, (o.y + 0.012 - y) * (1 - over / F.ramp));          // (the steps before a hall)
+      if (Math.abs(x - F.x) < F.w / 2 && Math.abs(z - F.z) < F.d / 2) return F.level ? o.y + 0.012 - y : F.lift; }
     return 0;
   }
   // off the built tiles: does a point of the mission's frame stand in something
