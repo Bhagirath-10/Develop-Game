@@ -289,7 +289,7 @@ export class Army {
       // where the two fronts meet: just past his clearing (12 m), his own ranks round him and behind, the foe's beyond
       // (the foe's block is only some 9 m deep: met at 6 m it lay all in his clearing and the picture was empty); falling
       // back, his line goes 10 m behind him and the foe stands 13 m before him: he is alone between them
-      const want = st === 'hold' ? (this.lineS ?? sH + 9) : st === 'push' ? sH + 14 + push : st === 'fall_back' ? sH + 12 : sH + 9 + push;
+      const want = st === 'hold' ? (this.lineS != null && Math.abs(this.lineS - sH - 9) < 15 ? this.lineS : sH + 9) : st === 'push' ? sH + 14 + push : st === 'fall_back' ? sH + 12 : sH + 9 + push;
       // (far from him, the line is already where he is: he came by a cut of the road, a change of hero, a retry, a
       // teleport; walking 2.5 m a second a kilometre back, the field round him stood empty)
       if (this.lineS != null && Math.abs(want - this.lineS) > 60) { this.lineS = null; this.snap = true; this.snapShort = 0; }

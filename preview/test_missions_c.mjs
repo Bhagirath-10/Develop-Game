@@ -333,6 +333,12 @@ try {
         for (const f of mi.fights) {
           await o.jump(f.stage, f.at, 2);
           await o.gameSecs(5);
+          // (a choice or a scene of the stage holds the camera on a face: answered, and the fight looked at after it)
+          for (let k = 0; k < 3; k++) {
+            const st = await o.S(); if (!st.choice && !st.cine && !st.conversation) break;
+            if (st.choice && st.choice.length) await E((c) => window.__preview.game.choose(c), st.choice[0]); else await E(() => window.__preview.game.skip());
+            await o.gameSecs(2);
+          }
           const faced = await E(() => { const a = window.__preview.game.army(); return a.faceFoe ? a.faceFoe() : false; });
           if (!faced && f.look) await E((l) => window.__preview.game.face(l), f.look);
           await o.drawn(2);
