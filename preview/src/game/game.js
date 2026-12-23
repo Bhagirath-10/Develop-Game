@@ -1416,9 +1416,9 @@ export class Game {
     return false;
   }
 
-  // the longer lens of a close picture (scene_shot.js); everything else has the game's own
+  // the lens of a scene's picture (scene_shot.js); everything else has the game's own
   setLens(sh) {
-    const f = sh && sh.fov ? lensOf(this, sh) : 0; if (f === (this.lens || 0)) return;
+    const f = sh ? lensOf(this, sh) : 0; if (f === (this.lens || 0)) return;
     if (!this.lens) this.lensBase = this.camera.fov; this.lens = f; this.camera.fov = f || this.lensBase; this.camera.updateProjectionMatrix();
   }
 
