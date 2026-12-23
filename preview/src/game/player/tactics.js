@@ -166,7 +166,7 @@ export class Tactics {
     // a body that stands for several men of a group (a battle: "stop the spearmen (4)" with one body): the rank and
     // file of a battle, felled in two or three blows each (Easy 0.35, Normal 0.45, Hard 0.6 of a man's health); their
     // blows weaker too; never a named champion
-    const extra = kind !== 'champion' && this.standsForMany(n);
+    const extra = kind !== 'champion' && (!!n.extraFor || this.standsForMany(n));      // (extraFor: the men mission_twists.js sends beside such a body)
     n.maxHp = Math.round(base * D.hp * (extra ? D.extraHp : 1)); if (n.hp == null || n.hp === 100 || !n.hurt) n.hp = n.maxHp;
     const T = n.tac = { kind, K, state: 'idle', t: 0, cd: rnd(0.3, 1.2), token: false, engaged: false, alerted: false, poise: K.poise, hits: 0, slotA: null,
       band: n.group || n.localId || n.hostileFor || 'all', openUntil: 0, warn: null, warnK: 0, say: null, mounted: false, retreated: false, waitT: 0, combo: 0, heavy: false, extra };
