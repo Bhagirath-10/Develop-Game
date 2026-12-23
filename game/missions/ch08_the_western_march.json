@@ -328,13 +328,6 @@
           "model": "hill_warrior_young",
           "location": "loc_prasthala_east"
         },
-        {
-          "do": "spawn_npc",
-          "id": "hill_hotheads_3",
-          "npc": "npc_x_trigarta_hothead_young",
-          "model": "hill_warrior_young",
-          "location": "loc_prasthala_west"
-        },
         { "do": "set_npc_task", "id": "hill_hotheads", "task": "fight_player" },
         { "do": "play_dialogue", "conversation": "c_ambush" }
       ],
@@ -344,11 +337,11 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch08_the_western_march.o.stop_hotheads",
-            "en": "Hotheads attack! Knock them down, kill none (3).",
-            "hi": "उग्र युवक टूटे! गिराओ, मारो मत (3)।"
+            "en": "Hotheads attack! Knock them down, kill none (2).",
+            "hi": "उग्र युवक टूटे! गिराओ, मारो मत (2)।"
           },
           "target": "obj_hill_hotheads",
-          "count": 3,
+          "count": 2,
           "params": { "nonlethal": true, "count_kills_in": "hotheads_killed" }
         },
         {

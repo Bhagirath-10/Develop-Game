@@ -259,7 +259,7 @@ async function partDesktop() {
   await E(() => { const g = window.__preview.game._game; const n = [...g.npcs.values()].find((x) => /^hill_hotheads_/.test(x.localId || '')); g.sys.damage(n, 300, true, true); });
   await P.frames(3);
   const m2 = await M(); const hd = await E(() => [...window.__preview.game._game.npcs.values()].filter((n) => /^hill_hotheads_/.test(n.localId || '')).map((n) => ({ down: !!n.down, dead: !!n.dead })));
-  check('the Hill Fort talk way: the hotheads attack (they fight); a killing blow only knocks one down (the truce holds)', hh.length === 3 && hh.every((t) => t === 'fight_player') && m2.stage === 'parley_ambush' && !hd.some((x) => x.dead), { hh, stage: m2.stage, hd });
+  check('the Hill Fort talk way: the hotheads attack (they fight); a killing blow only knocks one down (the truce holds)', hh.length === 2 && hh.every((t) => t === 'fight_player') && m2.stage === 'parley_ambush' && !hd.some((x) => x.dead), { hh, stage: m2.stage, hd });
   await quit();
   check('desktop: no page errors', P.errors.length === 0, P.errors.slice(0, 6));
   await P.close();
