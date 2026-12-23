@@ -44,6 +44,13 @@ export class Feel {
     this.dom(); this.listen(); this.wrapObjective();
   }
   lang() { return this.g.hud.lang === 'hi' ? 'hi' : 'en'; }
+  // a moment of ours on the screen (one_text.js waits for it: one text at a time)
+  busy() { return !!(this.bandNow || this.call || this.stampEl.classList.contains('on')); }
+  // someone talks, a scene plays, a fight is on: a moment waits for the end of it (never over a fight or a talk)
+  talking() {
+    const g = this.g, h = this.h;
+    return !!(g.cine || g.choice || g.runner.dialogue.current || g.hud.render.sub || (h && h.melee && h.melee.foes && h.melee.foes().length));
+  }
   w(k, v) { return fw(this.lang(), k, v); }
   note(s) { this.log.push(s); if (this.log.length > 30) this.log.shift(); }
   playing() { const u = this.c.ui; return !u || u.mode === 'play'; }
@@ -109,7 +116,7 @@ export class Feel {
     this.stampEl.innerHTML = `<b>${esc(place || tn)}</b><span>${esc([place ? tn : '', tod].filter(Boolean).join(' · '))}</span>`;
     this.lastStamp = this.stampEl.textContent;
     // (it comes once the start card has gone: the two lay over each other on a phone; doc 20)
-    this.stampWait = 0.4; this.stampEl.classList.remove('on');
+    this.stampWait = 0.4; this.stampAge = 0; this.stampEl.classList.remove('on');
   }
 
   // ------------------------------------------------------------ a new objective: slide in, a soft whoosh
@@ -203,6 +210,7 @@ export class Feel {
     try { audio.play('dundubhi', { bus: 'ui', gain: 0.7, prio: 3, as: 'fx_seized' }); } catch { /* no sound yet */ }
   }
 
+  bandLater(...args) { if (this.talking() && !this.hold) this.bandQ = { args, age: 0 }; else this.band(...args); }
   // the big band across the screen: kind, the word, a line under it, numbers that count up; secs on screen (0: until null)
   band(kind, word, line, stats = [], secs = 0) {
     const el = this.bandEl; clearTimeout(this._bandT); cancelAnimationFrame(this._countF);
@@ -292,14 +300,14 @@ export class Feel {
   onJobStart(e) {
     if (!JOB_KINDS.includes(e.kind)) return;
     this.n.jobStart++; this.note('job ' + e.kind);
-    this.band('job', this.w('j_' + e.kind), this.w('jl_' + e.kind) + (e.wager ? ' · ' + this.w('wager', { n: e.wager }) : ''), [], 2.4);
+    this.bandLater('job', this.w('j_' + e.kind), this.w('jl_' + e.kind) + (e.wager ? ' · ' + this.w('wager', { n: e.wager }) : ''), [], 2.4);
     try { audio.play('dundubhi', { bus: 'ui', gain: 0.6, prio: 2, as: 'fx_job' }); audio.play('dhol_dagga', { bus: 'ui', gain: 0.5, delay: 0.22, prio: 2, as: 'fx_job2' }); } catch { /* none */ }
   }
   onJobEnd(e) {
     if (!JOB_KINDS.includes(e.kind) || e.abandoned) return;
     this.n.jobEnd++; this.note('job end ' + e.kind + (e.won ? ' won' : ' lost'));
     const stats = e.won && e.pay > 0 ? [[Math.round(e.pay * 100) / 100, this.w('nishka'), 'money']] : [];
-    this.band(e.won ? 'jobwin' : 'joblose', this.w(e.won ? (e.kind === 'courier' ? 'job_done' : 'job_won') : 'job_lost'), this.w('j_' + e.kind), stats, 2.6);
+    this.bandLater(e.won ? 'jobwin' : 'joblose', this.w(e.won ? (e.kind === 'courier' ? 'job_done' : 'job_won') : 'job_lost'), this.w('j_' + e.kind), stats, 2.6);
     if (e.won) { this.grade({ sat: 1.12, exp: 1.04, gain: [1.04, 1, 0.92] }, 2.4); if (CHEER_KINDS.has(e.kind)) this.cheer(); try { if (audio.music) audio.music.sting('victory'); } catch { /* none */ } }
     else try { audio.play('ui_failed', { bus: 'ui', gain: 0.4, prio: 2, as: 'fx_joblose' }); } catch { /* none */ }
   }
@@ -351,9 +359,14 @@ export class Feel {
       const slowTest = (this.g.timeScale ?? 1) < 0.5;          // (a test holds it on screen with game.slow)
       if (!slowTest && !this.hold && (this.cardT > 6.5 || (this.cardT > 3 && hud.render.objective && !this.g.cine))) { hud.card.classList.remove('on'); hud.cardLeft = 0; }
     }
-    if (this.stampWait != null && (!hud.card.classList.contains('on') || this.hold)) {
-      this.stampWait -= dt; if (this.stampWait <= 0) { this.stampWait = null; this.showStamp(); }
+    if (this.stampWait != null) {
+      this.stampAge = (this.stampAge || 0) + dt;
+      if (this.stampAge > 20 && !this.hold) { this.stampWait = null; this.stampAge = 0; }          // (the scene was long: too late now)
+      else if (this.hold || (!hud.card.classList.contains('on') && !this.talking())) { this.stampWait -= dt; if (this.stampWait <= 0) { this.stampWait = null; this.stampAge = 0; this.showStamp(); } }
     }
+    // a side job's band that waited for a talk to end (8 s at the most)
+    const q = this.bandQ;
+    if (q) { q.age += dt; if (q.age > 8) this.bandQ = null; else if (!this.talking() || this.hold) { this.bandQ = null; this.band(...q.args); } }
   }
 
   // ------------------------------------------------------------ every frame (main.js, after the hero's controls)

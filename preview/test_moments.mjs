@@ -6,10 +6,10 @@
 //     the last blow's slow motion, camera shake, the passed band with numbers counting up, then the card
 //   - fainted, seized by the watch, a side job's start band and its pay (a cheer from the people near), a letter while
 //     riding comes as a call (and is read)
-//   - the frame cost on the phone tier (draws, triangles, JS a frame), printed and kept in out/feel/report.json
-// Pictures of 6 scenes in out/feel/<tier>_<scene>_<tag>.png; with FEEL_BEFORE=<site folder> the same pictures of that
+//   - the frame cost on the phone tier (draws, triangles, JS a frame), printed and kept in out/moments/report.json
+// Pictures of 6 scenes in out/moments/<tier>_<scene>_<tag>.png; with MOMENTS_BEFORE=<site folder> the same pictures of that
 // copy too, and before | after side by side (<tier>_<scene>_ab.png).
-//   node test_feel.mjs                       FEEL_TIERS=desk,phone   FEEL_BEFORE=<folder>   FEEL_ONLY=before|after   CI=1 (longer waits)
+//   node test_moments.mjs                       MOMENTS_TIERS=desk,phone   MOMENTS_BEFORE=<folder>   MOMENTS_ONLY=before|after   CI=1 (longer waits)
 // Fails (exit 1) on a failed check or a page error.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -21,9 +21,9 @@ const require = createRequire(import.meta.url);
 let playwright;
 try { playwright = require('playwright'); } catch { playwright = require('/opt/node-tools/node_modules/playwright'); }
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const OUT = path.join(HERE, 'out', 'feel');
+const OUT = path.join(HERE, 'out', 'moments');
 fs.mkdirSync(OUT, { recursive: true });
-const TIERS = (process.env.FEEL_TIERS || 'desk,phone').split(',');
+const TIERS = (process.env.MOMENTS_TIERS || 'desk,phone').split(',');
 const SLOW = process.env.CI ? 3 : 1;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let failed = false;
@@ -34,6 +34,7 @@ const SCENES = {
   street: { x: 9.0, y: 9.405, deg: 0, time: 'afternoon' },
   dusk: { x: 8.68, y: 9.28, deg: 268, time: 'evening' },
   river: { x: 9.73, y: 9.30, deg: 95, time: 'morning' },
+  night: { x: 8.68, y: 9.28, deg: 60, time: 'night' },
 };
 
 function server(dir) {
@@ -47,9 +48,9 @@ function server(dir) {
 }
 
 const browser = await playwright.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-let sites = [[process.env.FEEL_AS || 'after', null]];      // FEEL_AS=before: this page is the one before (its pictures only, no checks of the feel)
-if (process.env.FEEL_BEFORE) sites.unshift(['before', process.env.FEEL_BEFORE]);
-if (process.env.FEEL_ONLY) sites = sites.filter(([t]) => t === process.env.FEEL_ONLY);      // FEEL_ONLY=before: that copy's pictures alone (paired with an earlier run's)
+let sites = [[process.env.MOMENTS_AS || 'after', null]];      // MOMENTS_AS=before: this page is the one before (its pictures only, no checks of the feel)
+if (process.env.MOMENTS_BEFORE) sites.unshift(['before', process.env.MOMENTS_BEFORE]);
+if (process.env.MOMENTS_ONLY) sites = sites.filter(([t]) => t === process.env.MOMENTS_ONLY);      // MOMENTS_ONLY=before: that copy's pictures alone (paired with an earlier run's)
 const files = {};
 
 for (const [tag, dir] of sites) {
@@ -66,7 +67,7 @@ for (const [tag, dir] of sites) {
     const step = (s) => console.log(`  [${tag} ${tier} ${Math.round((Date.now() - t0) / 1000)} s] ${s}`);
     const draw = async (k = 2) => { await E((x) => window.__preview.draw(x), k); await page.waitForFunction(() => window.__preview.drawLeft === 0, null, { timeout: 300000 * SLOW }); };
     const frames = async (n) => { const f0 = await E(() => window.__preview.frames); await page.waitForFunction((f) => window.__preview.frames >= f, f0 + n, { timeout: 120000 * SLOW }); };
-    const hud = async (on) => E((on) => { let s = document.getElementById('feel-test-hide'); if (!s) { s = document.createElement('style'); s.id = 'feel-test-hide'; s.textContent = 'body > *:not(#view) { display: none !important; }'; document.head.appendChild(s); } s.disabled = on; }, on);
+    const hud = async (on) => E((on) => { let s = document.getElementById('moments-test-hide'); if (!s) { s = document.createElement('style'); s.id = 'moments-test-hide'; s.textContent = 'body > *:not(#view) { display: none !important; }'; document.head.appendChild(s); } s.disabled = on; }, on);
     const shot = async (name, note, k = 3) => {
       await draw(k);
       const f = path.join(OUT, `${tier}_${name}_${tag}.png`);
@@ -98,14 +99,14 @@ for (const [tag, dir] of sites) {
     await page.waitForFunction(() => window.__preview.ui.mode() === 'play', null, { timeout: 60000 * SLOW });
     await hud(false);
     for (const [name, s] of Object.entries(SCENES)) {
-      await E(({ s }) => { const P = window.__preview, i = ['afternoon', 'morning', 'noon', 'evening'].indexOf(s.time); P.setTime(i); P.teleportKm(s.x, s.y); P.face(s.deg); P.setView('follow'); }, { s });
+      await E(({ s }) => { const P = window.__preview, i = ['afternoon', 'morning', 'noon', 'evening', 'night'].indexOf(s.time); P.setTime(i); P.teleportKm(s.x, s.y); P.face(s.deg); P.setView('follow'); }, { s });
       await frames(12); await draw(4);
       // (the game's own clock may have moved the hour meanwhile: the scene's time again, just before the picture)
-      await E(({ s }) => { window.__preview.setTime(['afternoon', 'morning', 'noon', 'evening'].indexOf(s.time)); }, { s });
+      await E(({ s }) => { window.__preview.setTime(['afternoon', 'morning', 'noon', 'evening', 'night'].indexOf(s.time)); }, { s });
       await shot(name, `${s.time}`, 3);
       if (after && name === 'street') {
         const sky = await E(() => window.__preview.sky());
-        check(`${tier}: birds, smoke and banners round the hero`, sky.on && sky.birds >= 15 && sky.smoke >= 1 && sky.banners >= 2, sky);
+        check(`${tier}: kitchen smoke and banners round the hero`, sky.on && sky.smoke >= 1 && sky.banners >= 2, sky);
         const rim = await E(() => { const r = []; window.__preview.three.scene.traverse((o) => { if (o.isSkinnedMesh || o.isMesh) for (const m of [].concat(o.material || [])) if (m.defines && 'RIM_LIGHT' in m.defines) r.push(m.uuid); }); return new Set(r).size; });
         check(`${tier}: people carry the rim light`, rim >= 3, rim);
         const water = await E(() => { let n = 0; window.__preview.three.scene.traverse((o) => { if (o.material && o.material.name === 'river' && o.material.customProgramCacheKey && o.material.customProgramCacheKey() === 'water-glints') n++; }); return n; });
@@ -120,6 +121,7 @@ for (const [tag, dir] of sites) {
       const Q = await E(() => { const q = window.__preview.quality(); return { draws: q.calls, triangles: q.triangles, js: q.js, jsMax: q.jsMax, frameMs: q.frameMs, step: q.stepName, programs: window.__preview.three.renderer.info.programs.length }; });
       await E(() => { window.__preview.drawOnDemand = true; });
       R.cost = Q; step(`phone cost: ${JSON.stringify(Q)}`);
+      console.log(`  note: phone budget 90 draws / 450k triangles: ${Q.draws} draws, ${Math.round(Q.triangles / 1000)}k triangles${Q.draws > 90 || Q.triangles > 450000 ? ' (OVER)' : ''}`);
       if (after) {
         // the low step: no birds, smoke or banners
         await E(() => window.__preview.setPhoneStep(1)); await frames(2);
@@ -263,7 +265,7 @@ await browser.close();
     const [A, B] = await Promise.all([v.before, v.after].map((f) => sharp(f).resize(w, h).toBuffer()));
     await sharp({ create: { width: w * 2 + 8, height: h, channels: 3, background: '#000' } })
       .composite([{ input: A, left: 0, top: 0 }, { input: B, left: w + 8, top: 0 }]).png().toFile(path.join(OUT, `${k}_ab.png`));
-    console.log(`side by side: out/feel/${k}_ab.png`);
+    console.log(`side by side: out/moments/${k}_ab.png`);
   }
 }
 fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify(report, null, 1));

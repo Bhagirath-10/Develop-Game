@@ -3,16 +3,17 @@
 //             against the dusty ground (people.js marks their materials: RIM_LIGHT)
 //   water     the river's surface moves: small waves bend its normal, so the low sun breaks into glints on it
 //             (materials.js: the water material)
-//   sky life  birds wheeling over the land, smoke from the kitchen fires of the camps and houses, Kuru banners
+//   sky life  smoke from the kitchen fires of the camps and houses, Kuru banners
 //             (crimson and turmeric gold) on the gates, palaces and the arena, moving in the wind
 //   shafts    rays of light through the trees and past the houses toward a low sun (the computer's image chain, medium
 //             and high tiers only: look.js)
-// The phone pays little: the rim and the water are a few sums in shaders already drawn; the birds, smoke and banners
+// The phone pays little: the rim and the water are a few sums in shaders already drawn; the smoke and the banners
 // are one draw each, moved in their shaders (no work per bird or puff on the CPU), and only at the phone's full step
 // (not on the low and lite steps, not in Battery mode).  Shafts are not on the phone.
 import * as THREE from 'three';
 import { Effect, EffectAttribute, BlendFunction } from 'postprocessing';
 import { PH } from './phone.js';          // (first: its shader chunks are the ones changed below)
+import { dull } from './burning.js';      // (the smoke's flat colour follows the light of the hour: no glow at night)
 
 // ---------------------------------------------------------------- the rim on people
 export const RIM = { dir: { x: 0, y: 1, z: 0, w: 0 }, col: { x: 0, y: 0, z: 0, w: 1 } };
@@ -49,10 +50,10 @@ export function rimLight(root) {
   });
 }
 // the rim's colour and the sun's direction for the time of day (look.js setTime)
-export function setRim(sunDir, sunColor, el) {
-  Object.assign(RIM.dir, { x: sunDir.x, y: sunDir.y, z: sunDir.z, w: 0.1 + 0.3 * (1 - Math.min(1, Math.max(0, el) / 60)) });
+export function setRim(sunDir, sunColor, el, night = 0) {
+  Object.assign(RIM.dir, { x: sunDir.x, y: sunDir.y, z: sunDir.z, w: (0.1 + 0.3 * (1 - Math.min(1, Math.max(0, el) / 60))) * (1 - 0.5 * night) });
   const low = 1 - Math.min(1, Math.max(0, el) / 60);           // a low sun draws a stronger rim
-  const k = 0.6 + 1.3 * low;
+  const k = (0.6 + 1.3 * low) * (1 - 0.6 * night);      // (by the moon: a faint cool edge)
   Object.assign(RIM.col, { x: sunColor.r * k, y: sunColor.g * k, z: sunColor.b * k, w: 1 });
 }
 
@@ -119,49 +120,10 @@ export class ShaftsEffect extends Effect {
 }
 
 // ---------------------------------------------------------------- birds, smoke, banners
-const BIRD_FLOCKS = 3, BIRDS = 7, PUFFS = 16, MAX_SMOKE = 8, MAX_BANNERS = 14;
+const PUFFS = 16, MAX_SMOKE = 8, MAX_BANNERS = 14;
 const SMOKE_KINDS = new Set(['camp', 'house']);
 const BANNER_KINDS = new Set(['gate', 'palace', 'arena']);
 const hash = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
-
-function birdGeometry() {
-  // a bird seen from below: a body line and two wings (each a crease and a tip), 4 triangles
-  const P = [0, 0, 0.32, 0, 0, -0.28, -0.9, 0, 0.02, 0, 0, 0.32, 0, 0, -0.28, 0.9, 0, 0.02, -0.9, 0, 0.02, -0.45, 0, -0.12, 0, 0, -0.28, 0.9, 0, 0.02, 0.45, 0, -0.12, 0, 0, -0.28];
-  const W = [0, 0, 1, 0, 0, 1, 1, 0.5, 0, 1, 0.5, 0];        // how much of the flap each corner takes (wing tips most)
-  const g = new THREE.InstancedBufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
-  g.setAttribute('flap', new THREE.Float32BufferAttribute(W, 1));
-  g.setAttribute('normal', new THREE.Float32BufferAttribute(new Array(P.length).fill(0).map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
-  const n = BIRD_FLOCKS * BIRDS, a = new Float32Array(n * 4), b = new Float32Array(n * 4);
-  for (let f = 0; f < BIRD_FLOCKS; f++) {
-    const cx = (hash(f * 7 + 1) - 0.5) * 360, cz = (hash(f * 7 + 2) - 0.5) * 360, r = 30 + hash(f * 7 + 3) * 40, h = 38 + hash(f * 7 + 4) * 30;
-    for (let i = 0; i < BIRDS; i++) {
-      const k = f * BIRDS + i;
-      a.set([cx + (hash(k + 50) - 0.5) * 16, cz + (hash(k + 60) - 0.5) * 16, r + (hash(k + 70) - 0.5) * 10, hash(k + 80) * 6.28], k * 4);
-      b.set([h + (hash(k + 90) - 0.5) * 8, (0.22 + hash(f + 9) * 0.1) * (f % 2 ? -1 : 1), 0.8 + hash(k + 99) * 0.5, hash(k + 110) * 6.28], k * 4);
-    }
-  }
-  g.setAttribute('aBird', new THREE.InstancedBufferAttribute(a, 4)); g.setAttribute('aBird2', new THREE.InstancedBufferAttribute(b, 4));
-  g.instanceCount = n;
-  return g;
-}
-function birdMaterial(T) {
-  const m = new THREE.MeshBasicMaterial({ color: 0x1d1410, side: THREE.DoubleSide });
-  m.onBeforeCompile = (sh) => {
-    sh.uniforms.uT = T;
-    sh.vertexShader = 'uniform float uT;\nattribute vec4 aBird;\nattribute vec4 aBird2;\nattribute float flap;\n' + sh.vertexShader.replace('#include <begin_vertex>', `
-      float ba = aBird.w + uT * aBird2.y;                          // the angle round the flock's circle
-      float bs = aBird2.z;                                         // size
-      vec3 bp = vec3( aBird.x + cos( ba ) * aBird.z, aBird2.x + sin( uT * 0.3 + aBird2.w ) * 3.0, aBird.y + sin( ba ) * aBird.z );
-      float heading = - ba + ( aBird2.y > 0.0 ? 0.0 : 3.14159 );
-      float fl = sin( uT * 9.0 * bs + aBird2.w ) * ( 0.6 + 0.4 * sin( uT * 0.7 + aBird2.w ) );
-      vec3 lp = position * bs * 0.55; lp.y += fl * flap * 0.5 * bs;
-      float ch = cos( heading ), sn = sin( heading );
-      vec3 transformed = bp + vec3( lp.x * ch - lp.z * sn, lp.y, lp.x * sn + lp.z * ch );`);
-  };
-  m.customProgramCacheKey = () => 'feel-birds';
-  return m;
-}
 
 let _puffTex = null;
 function puffTexture() {
@@ -210,8 +172,7 @@ export class SkyLife {
   constructor(c) {
     this.c = c; this.T = { value: 0 }; this.on = false; this.anchor = null; this.origin = null; this.scanT = 0;
     this.group = new THREE.Group(); this.group.name = 'sky_life'; c.scene.add(this.group);
-    this.birds = new THREE.Mesh(birdGeometry(), birdMaterial(this.T)); this.birds.frustumCulled = false; this.birds.name = 'birds';
-    this.birdHome = new THREE.Group(); this.birdHome.add(this.birds); this.group.add(this.birdHome);
+    // (the birds of the sky were dropped on Dec 23: the land's own birds and vultures are wild.js's, one draw for all)
     this.smoke = null; this.banners = null; this.places = { smoke: [], banners: [] }; this.seen = new Set();
   }
   setTier(T) {
@@ -224,9 +185,6 @@ export class SkyLife {
     if (!this.on) return;
     const w = this.c.world; if (!w) return;
     const km = w.toWorldKm(heroPos);
-    // the birds wheel over a spot near him (moved on in steps of 300 m, while they are far off)
-    const bx = Math.round(km.x / 0.3) * 0.3, by = Math.round(km.y / 0.3) * 0.3;
-    if (!this.birdAt || this.birdAt.x !== bx || this.birdAt.y !== by || this.originMoved(w)) { this.birdAt = { x: bx, y: by }; const p = w.toLocal(bx, by); p.y = (w.heightAt(heroPos, false) ?? heroPos.y); this.birdHome.position.copy(p); }
     if (this.originMoved(w, true)) this.place();
     this.scanT -= dt; if (this.scanT <= 0) { this.scanT = 4; this.scan(km); }
   }
@@ -266,7 +224,7 @@ export class SkyLife {
       const n = this.places.smoke.length * PUFFS, P = new Float32Array(n * 3), Q = new Float32Array(n * 3);
       this.places.smoke.forEach((s, j) => { const [x, z] = off(s); for (let i = 0; i < PUFFS; i++) { const k = j * PUFFS + i; P.set([x, s.h + 2.5, z], k * 3); Q.set([i / PUFFS + hash(k) * 0.03, hash(k + 7), 16 + hash(j) * 10], k * 3); } });
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('aPuff', new THREE.BufferAttribute(Q, 3));
-      this.smoke = new THREE.Points(g, this.smokeMat || (this.smokeMat = smokeMaterial(this.T))); this.smoke.frustumCulled = false; this.smoke.name = 'smoke'; this.smoke.renderOrder = 9;
+      this.smoke = new THREE.Points(g, this.smokeMat || (this.smokeMat = dull(smokeMaterial(this.T)))); this.smoke.frustumCulled = false; this.smoke.name = 'smoke'; this.smoke.renderOrder = 9;
       this.group.add(this.smoke);
     }
     // banners: a pole and a swallow-tailed pennant, crimson with a gold edge, merged in one mesh
@@ -306,5 +264,5 @@ export class SkyLife {
     if (this.smoke) this.smoke.position.set(p.x, 0, p.z);
     if (this.banners) this.banners.position.set(p.x, 0, p.z);
   }
-  state() { return { on: this.on, birds: this.birds.geometry.instanceCount, smoke: this.places.smoke.length, banners: this.places.banners.length, t: Math.round(this.T.value) }; }
+  state() { return { on: this.on, smoke: this.places.smoke.length, banners: this.places.banners.length, t: Math.round(this.T.value) }; }
 }
