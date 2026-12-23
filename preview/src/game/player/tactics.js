@@ -348,8 +348,7 @@ export class Tactics {
         // at least 6 m off (doc 21 C6), at full strength
         n.speed = 0; n.faceTarget = null;
         if (T.t <= 0) {
-          const b = Math.atan2(n.pos.x - hero.x, n.pos.z - hero.z) + (Math.random() < 0.5 ? 1 : -1) * rnd(0.9, 1.6);
-          this.landAt(n, flat(hero).add(V(Math.sin(b), 0, Math.cos(b)).multiplyScalar(rnd(6.5, 8))));
+          this.landAt(n, this.nextAt(n, hero));
           if (n.obj) n.obj.rotation.z = 0; T.poise = T.K.poise; T.openUntil = 0; this.log.push('next_man ' + n.id); this.toCircle(n);
         }
         break;
@@ -410,6 +409,16 @@ export class Tactics {
     if (Math.abs(da) < 0.4) return flat(hero).add(V(Math.sin(a), 0, Math.cos(a)).multiplyScalar(r));
     const step = b + Math.sign(da) * 0.6; const rr = Math.max(r + 1.2, Math.min(d, 3.4));      // (outside the strikers at blow range)
     return flat(hero).add(V(Math.sin(step), 0, Math.cos(step)).multiplyScalar(rr));
+  }
+  // where "the next man" comes in: at the side, 6 m off or more.  By a wall the free place found for him could be much nearer
+  // to the hero (he stood there out of nothing): the other side is tried then, the farthest of six counts
+  nextAt(n, hero) {
+    let to = null, far = 0; const side = Math.random() < 0.5 ? 1 : -1;
+    for (let k = 0; k < 6 && far < 6; k++) {
+      const b = Math.atan2(n.pos.x - hero.x, n.pos.z - hero.z) + (k % 2 ? -side : side) * rnd(0.9, 1.6 + k * 0.3), q = flat(hero).add(V(Math.sin(b), 0, Math.cos(b)).multiplyScalar(rnd(6.5, 8)));
+      const f = (this.g.free && this.g.free(q.clone(), 5, 0.5)) || q, d = flat(f).distanceTo(flat(hero)); if (d > far) { far = d; to = f; }
+    }
+    return to;
   }
   // where a body lands after a knock-back (melee.knock) or a dodge (p in the mission's frame): the one function for it,
   // so the body-separation work (ui10/solid) can put a safe-placement rule here

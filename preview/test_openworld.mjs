@@ -123,6 +123,9 @@ const horses = (h) => h.scene.children.length;
     const h = { weapons: w, said: [], say(k) { this.said.push(k); }, mount: {}, moves: {}, carry: {}, melee: {}, bow: {} }, t = { h, g: {}, log: [], calmT: 0, noKill: () => false }, run = (near, any, s) => { for (let i = 0; i < s * 10; i++) Tactics.prototype.autoDraw.call(t, near, any, 0.1); };
     run(true, false, 20); check('a fight with the watch: the sword comes out once and stays out', w.drawn && h.said.length === 1, h.said);
     run(false, false, 6); check('the fight is over: it is put away', !w.drawn && h.said.length === 2, h.said); }
+  // the next man of a group beside a wall: the free place on that side lies 4 m from the hero, he comes from the other
+  { const at = (x, z) => new THREE.Vector3(x, 0, z), hero = at(0, 0), n = { pos: at(0, 2) }, me = { g: { free: (q) => (q.x < 0 ? q.clone().setLength(4) : q) } }; let near = 99;
+    for (let i = 0; i < 300; i++) near = Math.min(near, Tactics.prototype.nextAt.call(me, n, hero).length()); check('beside a wall the next man of a group still comes in from 6 m or more', near >= 6, near); }
   { const e = new EaveDrop(); let y = 0; for (let i = 0; i < 90; i++) y = e.update(0.06, 1.4, 1 / 30); check('close under an eave the camera sinks until there is air over it', y > 0.8 && y < 0.95, y);
     for (let i = 0; i < 90; i++) y = e.update(0.06, 0.3, 1 / 30); check('but not under his chest', Math.abs(y - 0.3) < 0.01, y);
     for (let i = 0; i < 90; i++) y = e.update(Infinity, 1.4, 1 / 30); check('in the open it is where it was', y === 0, y); }
