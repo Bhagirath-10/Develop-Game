@@ -1,17 +1,20 @@
 // Worker: the land's pieces (src/land/build.js) made off the page's main thread: chunk meshes, their trees, the
 // painted map.  Bundled on its own by `npm run build` (land.worker.gen.txt) and started from a Blob inside app.js.
 // in:  { type: 'init', regions, locs } | { type: 'tiles', tiles: [{ id, x, y, edges, cols }] }
+//      { id, type: 'houses', part, circles } (land/open_ground.js: which houses give way to a story place's open ground)
 //      { id, type: 'chunk', x0, y0, size, segs, skirt, seam, trees } | { id, type: 'paint', box, w, h }
 // out: { id, ...arrays } (buffers transferred) or { id, error }
 import { makeSpec } from '../land/spec.js';
 import { LandFn } from '../land/height.js';
 import { buildChunk, buildTrees, paintLand } from '../land/build.js';
+import { housesOn } from '../land/open_ground.js';
 
 let fn = null;
 self.onmessage = ({ data }) => {
   try {
     if (data.type === 'init') { fn = new LandFn(makeSpec(data.regions, data.locs)); return; }
     if (data.type === 'tiles') { for (const t of data.tiles) fn.setTile(t.id, t.x, t.y, t.edges, t.cols); return; }
+    if (data.type === 'houses') { const { gone } = housesOn(data.part, data.circles); self.postMessage({ id: data.id, gone }, [gone.buffer]); return; }
     if (!fn) { self.postMessage({ id: data.id, error: 'not ready' }); return; }
     if (data.type === 'chunk') {
       const c = buildChunk(fn, data.x0, data.y0, data.size, data.segs, data.skirt, data.seam);

@@ -17,6 +17,7 @@ import { LandExplore } from './explore.js';
 import { LandCover } from './cover.js';
 import { setMapLand, mapLand } from '../ui/mapland.js';
 import { buildBvh, positions } from '../render/bvh.js';
+import { nearPart } from './open_ground.js';
 import { nextFrame, span } from '../render/perf.js';
 
 const CSS = `
@@ -176,33 +177,49 @@ export class Land {
       if (o.name !== 'collider' && KEEP.test((o.material && o.material.name) || '')) return;
       if (o.geometry.attributes.position) list.push(o);
     });
-    let t0 = performance.now(), xz = null, from = null, mine = 6;
+    let t0 = performance.now(), own = null, from = null, mine = 6;
     const brk = async () => { if (performance.now() - t0 < mine) return; span('land_clear', performance.now() - t0); const g0 = this.gt || 0; await nextFrame(); mine = this.share(g0); t0 = performance.now(); };
+    // which houses go, whole ones: decided once, on the collider, and carried to the drawn meshes by their corners' numbers
+    // (open_ground.js); gone[corner of the collider]: 0 stays, 1 goes, 2 cut by the circle, triangle by triangle
+    const col = e.collider && e.collider.userData.meshes ? e.collider : null, of = new Map(); let gone = null;
+    if (col) {
+      const meshes = col.userData.meshes, P = col.geometry.attributes.position; for (const q of meshes) of.set(q.of, q.at);
+      const part = await nearPart(P.array, col.geometry.index.array, meshes.map((q) => q.at), meshes.map((q) => q.flat), circles, brk), { vs, ...send } = part;
+      const r = await this.worker.run({ type: 'houses', part: send, circles }); t0 = performance.now();
+      gone = new Uint8Array(P.count); for (let i = 0; i < vs.length; i++) gone[vs[i]] = r.gone[i];
+      await brk();
+    }
     // (the walls first: from then on the ground is open for all who ask; the drawn houses follow)
     const wall = (o) => o.name === 'collider', walls = list.filter(wall); e._mgrid = null;
     for (const o of walls.concat(list.filter((o) => !wall(o)).sort((a, b) => (a.geometry.attributes.position === b.geometry.attributes.position ? 0 : a.geometry.attributes.position.count - b.geometry.attributes.position.count)))) {
       if (!wall(o) && !e.cleared) { e.cleared = true; this.world.nearAt = null; }
-      const g = o.geometry, pos = g.attributes.position; m.multiplyMatrices(inv.copy(e.group.matrixWorld).invert(), o.matrixWorld);          // (asked anew each time: the map's middle may move between two frames, then nothing was cut and the houses stood in the story's rooms)
-      const el = m.elements, key = pos.uuid || pos;
-      if (from !== key || o.name === 'collider') {                 // the pieces of one mesh share its corners
-        const p = positions(g); xz = new Float32Array(pos.count * 2); from = key;
-        for (let i = 0, j = 0; i < p.length; i += 3, j += 2) { xz[j] = el[0] * p[i] + el[4] * p[i + 1] + el[8] * p[i + 2] + el[12]; xz[j + 1] = -(el[2] * p[i] + el[6] * p[i + 1] + el[10] * p[i + 2] + el[14]); }
+      const g = o.geometry, pos = g.attributes.position, n = g.index ? g.index.count : pos.count, ia = g.index ? g.index.array : null, at = o === col ? 0 : of.get(pos);
+      // its corners on the map, where the circle cuts: the collider's own numbers; of what is not in it (a yard) anew each
+      // time, for the map's middle may move between two frames
+      const C = at === undefined ? null : col.geometry.attributes.position.array;
+      if (!C && from !== (pos.uuid || pos)) {
+        m.multiplyMatrices(inv.copy(e.group.matrixWorld).invert(), o.matrixWorld); const el = m.elements;
+        const p = positions(g); own = new Float32Array(pos.count * 2); from = pos.uuid || pos;
+        for (let i = 0, j = 0; i < p.length; i += 3, j += 2) { own[j] = el[0] * p[i] + el[4] * p[i + 1] + el[8] * p[i + 2] + el[12]; own[j + 1] = -(el[2] * p[i] + el[6] * p[i + 1] + el[10] * p[i + 2] + el[14]); }
         await brk();
       }
-      const n = g.index ? g.index.count : pos.count, ia = g.index ? g.index.array : null;
+      const xz = own;
+      const cut = C ? (a, b, c) => { const f = gone[at + a]; if (f < 2) return f === 1; a = (at + a) * 3; b = (at + b) * 3; c = (at + c) * 3; return inside((C[a] + C[b] + C[c]) / 3, -(C[a + 2] + C[b + 2] + C[c + 2]) / 3); }
+        : (a, b, c) => inside((xz[a * 2] + xz[b * 2] + xz[c * 2]) / 3, (xz[a * 2 + 1] + xz[b * 2 + 1] + xz[c * 2 + 1]) / 3);
       // a drawn mesh: its triangles there are folded to a point, in place (the lists of its pieces stay as they are);
       // the collider: without them, or a ray through the point would hit
-      const inPlace = o.name !== 'collider' && ia, keep = inPlace ? null : new Uint32Array(n); let kn = 0, cutN = 0;
+      const inPlace = !wall(o) && ia, keep = inPlace ? null : new Uint32Array(n); let kn = 0, cutN = 0;
       for (let k = 0; k < n; k += 3) {
+        if (k % 60000 === 59997) await brk();
         const a = ia ? ia[k] : k, b = ia ? ia[k + 1] : k + 1, c = ia ? ia[k + 2] : k + 2;
-        if (inside((xz[a * 2] + xz[b * 2] + xz[c * 2]) / 3, (xz[a * 2 + 1] + xz[b * 2 + 1] + xz[c * 2 + 1]) / 3)) { cutN++; if (inPlace) ia[k + 1] = ia[k + 2] = a; continue; }
+        if (cut(a, b, c)) { cutN++; if (inPlace) ia[k + 1] = ia[k + 2] = a; continue; }
         if (keep) { keep[kn++] = a; keep[kn++] = b; keep[kn++] = c; }
       }
       dropped += cutN; if (inPlace && cutN) g.index.needsUpdate = true;
       await brk();
       if (inPlace || !cutN) continue;
-      const cut = keep.slice(0, kn), index = new THREE.BufferAttribute(pos.count > 65535 ? cut : new Uint16Array(cut), 1);
-      if (o.name !== 'collider' || !g.boundsTree) { g.setIndex(index); continue; }
+      const left = keep.slice(0, kn), index = new THREE.BufferAttribute(pos.count > 65535 ? left : new Uint16Array(left), 1);
+      if (!wall(o) || !g.boundsTree) { g.setIndex(index); continue; }
       // the collider: a new shape with its own tree; the old one holds until that is ready
       const ng = new THREE.BufferGeometry(); ng.setAttribute('position', pos); ng.setIndex(index);
       await buildBvh(ng); o.geometry = ng; t0 = performance.now();
