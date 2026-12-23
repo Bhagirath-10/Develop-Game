@@ -156,6 +156,8 @@
           "target": "npc_s_padati",
           "count": 4,
           "params": {
+            "late_after_s": 150,
+            "late_flag": "ch17.watch_late",
             "skill": "vak",
             "methods": [
               "water",
@@ -189,6 +191,7 @@
           "target": "npc_x_gate_watchman",
           "location": "loc_pandava_camp_gate",
           "params": {
+            "noise_counter": "noise_full",
             "item": "item_conch",
             "escort_count": 4
           }
@@ -266,6 +269,7 @@
           "location": "loc_pandava_camp_gate",
           "radius_m": 6,
           "params": {
+            "noise_counter": "noise_full",
             "crawl": true,
             "noise_meter": true
           }
@@ -633,8 +637,8 @@
               "do": "show_hint",
               "text": {
                 "key": "hint.ch17_prep_the_sleeping_watch.prayaschitta.c_k_conch.kill",
-                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
-                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+                "en": "To atone, see the old river priest.",
+                "hi": "प्रायश्चित्त के लिए घाट के पुरोहित से मिलो।"
               }
             }
           ],
@@ -779,19 +783,10 @@
       "id": "awake",
       "text": {
         "key": "m.ch17_prep_the_sleeping_watch.medal.awake",
-        "en": "All four watchmen are awake when you come back.",
-        "hi": "जब तुम लौटो तो चारों पहरेदार जागे हों।"
+        "en": "Rouse four men within two and a half minutes.",
+        "hi": "ढाई मिनट में चारों आदमियों को जगाओ।"
       },
-      "check": {
-        "type": "not",
-        "of": [
-          {
-            "type": "counter_at_least",
-            "counter": "watch_asleep",
-            "value": 1
-          }
-        ]
-      }
+      "check": {"type": "all", "of": [{"type": "objective_done", "objective": "men"}, {"type": "not", "of": [{"type": "flag", "flag": "ch17.watch_late", "equals": true}]}]}
     },
     {
       "id": "no_noise",
