@@ -1,0 +1,628 @@
+{
+ "shard": "1/1",
+ "quality": "low",
+ "limit_s": 900,
+ "started": "2026-12-23T13:06:12.656Z",
+ "seconds": 421,
+ "crashed": null,
+ "results": [
+  {
+   "id": "ch14_the_grandsires_secret_k",
+   "kind": "story",
+   "chapter": 14,
+   "title": "The Grandsire's Secret (The Night Guard)",
+   "stages": 6,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch14_the_grandsires_secret_k_1_start.jpg",
+     "note": "started (direct (trigger enter_blip)), stage day9"
+    },
+    {
+     "file": "shots/ch14_the_grandsires_secret_k_2_mid.jpg",
+     "note": "stage the_visit: watch: waiting"
+    },
+    {
+     "file": "shots/ch14_the_grandsires_secret_k_4_end.jpg",
+     "note": "passed: stage bed - ring: holding on (60 / 60 s)"
+    }
+   ],
+   "load_s": 15,
+   "stage": "bed",
+   "stages_reached": [
+    "day9",
+    "night",
+    "the_visit",
+    "wheel_guard",
+    "day10",
+    "bed"
+   ],
+   "objectives": [],
+   "why": "ring: holding on (60 / 60 s)",
+   "fails": [],
+   "start": "direct (trigger enter_blip)",
+   "result": {
+    "missionId": "ch14_the_grandsires_secret_k",
+    "passed": true,
+    "medals": [
+     "clean",
+     "kept_word",
+     "bowed",
+     "left_held"
+    ],
+    "outcome": "done",
+    "seconds": 417
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_kaurava_camp": "not built (tile t_04_12): flat stand-in ground",
+     "loc_bhishma_division_slot_k": "not built (tile t_04_12): flat stand-in ground",
+     "loc_kurukshetra_middle": "not built (tile t_03_12): flat stand-in ground",
+     "loc_bhishma_tent_k": "not built (tile t_04_12): flat stand-in ground",
+     "foe:wheel_guard_win": "defeat wheel_guard_win: its foes stood 1456 m away; brought to 20 m from the player",
+     "loc_bed_of_arrows": "not built (tile t_03_11): flat stand-in ground"
+    },
+    "characters": {
+     "s_padati": "not built: stand-in body balarama",
+     "x_pandava_footman": "not in the roster: stand-in body o_w_ascetic",
+     "s_sarathi": "not built: stand-in body o_vishvaka",
+     "x_panchala_rathin": "not in the roster: stand-in body b_padati_1"
+    },
+    "props": {
+     "bed_of_arrows": "no model in the preview: a plain shape"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_choice: keep",
+    "c_leave: bow"
+   ],
+   "prereqs": [
+    "start: flag ch14_the_idle_chariot.done = true",
+    "start: flag dharma.side = \"kaurava\""
+   ],
+   "sim_s": 421,
+   "teleports": 9,
+   "skipped_km": 0,
+   "log": [
+    "[gap] places loc_kaurava_camp: not built (tile t_04_12): flat stand-in ground",
+    "army: clash",
+    "[mission ch14_the_grandsires_secret_k] set_weather: the preview has one weather",
+    "[gap] places loc_bhishma_division_slot_k: not built (tile t_04_12): flat stand-in ground",
+    "[gap] characters s_padati: not built: stand-in body balarama",
+    "[gap] places loc_kurukshetra_middle: not built (tile t_03_12): flat stand-in ground",
+    "[gap] characters x_pandava_footman: not in the roster: stand-in body o_w_ascetic",
+    "[mission ch14_the_grandsires_secret_k] conversation c_day9 cut: its speaker is too far",
+    "army: night",
+    "[gap] places loc_bhishma_tent_k: not built (tile t_04_12): flat stand-in ground",
+    "[gap] characters s_sarathi: not built: stand-in body o_vishvaka",
+    "army: night",
+    "army: clash",
+    "[gap] characters x_panchala_rathin: not in the roster: stand-in body b_padati_1",
+    "[gap] places foe:wheel_guard_win: defeat wheel_guard_win: its foes stood 1456 m away; brought to 20 m from the player",
+    "army: fall_back",
+    "army: withdraw",
+    "[mission ch14_the_grandsires_secret_k] despawn: nothing called yudhishthira",
+    "[gap] places loc_bed_of_arrows: not built (tile t_03_11): flat stand-in ground",
+    "[gap] props bed_of_arrows: no model in the preview: a plain shape"
+   ],
+   "seconds": 59
+  },
+  {
+   "id": "ch14_the_grandsires_secret_p",
+   "kind": "story",
+   "chapter": 14,
+   "title": "The Grandsire's Secret (The Torch)",
+   "stages": 9,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch14_the_grandsires_secret_p_1_start.jpg",
+     "note": "started (direct (trigger enter_blip)), stage day9"
+    },
+    {
+     "file": "shots/ch14_the_grandsires_secret_p_2_mid.jpg",
+     "note": "stage outside: skipping c_tent_guard"
+    },
+    {
+     "file": "shots/ch14_the_grandsires_secret_p_4_end.jpg",
+     "note": "passed: stage bed - ring: holding on (60 / 60 s)"
+    }
+   ],
+   "load_s": 18,
+   "stage": "bed",
+   "stages_reached": [
+    "day9",
+    "night",
+    "the_torch",
+    "the_tent",
+    "outside",
+    "walk_back",
+    "patrol",
+    "day10",
+    "bed"
+   ],
+   "objectives": [],
+   "why": "ring: holding on (60 / 60 s)",
+   "fails": [],
+   "start": "direct (trigger enter_blip)",
+   "result": {
+    "missionId": "ch14_the_grandsires_secret_p",
+    "passed": true,
+    "medals": [
+     "clean",
+     "together",
+     "bowed",
+     "cover"
+    ],
+    "outcome": "done",
+    "seconds": 442
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_pandava_camp": "not built (tile t_02_11): flat stand-in ground",
+     "loc_vajra_slot_p": "not built (tile t_02_11): flat stand-in ground",
+     "loc_kurukshetra_middle": "not built (tile t_03_12): flat stand-in ground",
+     "loc_pandava_council_tent": "not built (tile t_02_11): flat stand-in ground",
+     "loc_bhishma_tent_k": "not built (tile t_04_12): flat stand-in ground",
+     "loc_bed_of_arrows": "not built (tile t_03_11): flat stand-in ground"
+    },
+    "characters": {
+     "s_padati": "not built: stand-in body balarama",
+     "s_palace_guard": "not built: stand-in body kichaka",
+     "x_kuru_sentry": "not in the roster: stand-in body daruka"
+    },
+    "props": {
+     "bed_of_arrows": "no model in the preview: a plain shape"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {
+    "journey": "roads over 1.5 km are skipped to their last 200 m (as the engine's skip journey)"
+   },
+   "choices": [
+    "c_leave: bow"
+   ],
+   "prereqs": [
+    "start: flag ch14_the_idle_chariot.done = true",
+    "start: flag dharma.side = \"pandava\""
+   ],
+   "sim_s": 447,
+   "teleports": 8,
+   "skipped_km": 2.9,
+   "log": [
+    "[gap] places loc_pandava_camp: not built (tile t_02_11): flat stand-in ground",
+    "army: fall_back (volleys hero)",
+    "[mission ch14_the_grandsires_secret_p] set_weather: the preview has one weather",
+    "[gap] places loc_vajra_slot_p: not built (tile t_02_11): flat stand-in ground",
+    "[gap] characters s_padati: not built: stand-in body balarama",
+    "[gap] places loc_kurukshetra_middle: not built (tile t_03_12): flat stand-in ground",
+    "[mission ch14_the_grandsires_secret_p] conversation c_day9 cut: its speaker is too far",
+    "army: night",
+    "[gap] places loc_pandava_council_tent: not built (tile t_02_11): flat stand-in ground",
+    "[gap] places loc_bhishma_tent_k: not built (tile t_04_12): flat stand-in ground",
+    "[gap] characters s_palace_guard: not built: stand-in body kichaka",
+    "army: night",
+    "army: night",
+    "talked to npc14",
+    "army: night",
+    "army: night",
+    "army: night",
+    "[gap] characters x_kuru_sentry: not in the roster: stand-in body daruka",
+    "army: push",
+    "[mission ch14_the_grandsires_secret_p] despawn: nothing called bhishma",
+    "army: withdraw",
+    "[mission ch14_the_grandsires_secret_p] despawn: nothing called yudhishthira",
+    "[gap] places loc_bed_of_arrows: not built (tile t_03_11): flat stand-in ground",
+    "[gap] props bed_of_arrows: no model in the preview: a plain shape"
+   ],
+   "seconds": 61
+  },
+  {
+   "id": "ch14_the_news_at_night",
+   "kind": "story",
+   "chapter": 14,
+   "title": "The News at Night",
+   "stages": 6,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch14_the_news_at_night_1_start.jpg",
+     "note": "started (direct (trigger enter_blip)), stage lamps"
+    },
+    {
+     "file": "shots/ch14_the_news_at_night_2_mid.jpg",
+     "note": "stage gate: light: waiting"
+    },
+    {
+     "file": "shots/ch14_the_news_at_night_4_end.jpg",
+     "note": "passed: stage gandhari - skipping c_gandhari"
+    }
+   ],
+   "load_s": 18,
+   "stage": "gandhari",
+   "stages_reached": [
+    "whispers",
+    "lamps",
+    "gate",
+    "chamber",
+    "listener",
+    "gandhari"
+   ],
+   "objectives": [],
+   "why": "skipping c_gandhari",
+   "fails": [],
+   "start": "direct (trigger enter_blip)",
+   "result": {
+    "missionId": "ch14_the_news_at_night",
+    "passed": true,
+    "medals": [
+     "kind_words",
+     "quick_lamps",
+     "clear_way",
+     "unstopped"
+    ],
+    "outcome": "done",
+    "seconds": 174
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {},
+    "characters": {
+     "s_queen_attendants": "not built: stand-in body kripi",
+     "s_attendant": "not built: stand-in body sudeshna",
+     "s_palace_guard": "not built: stand-in body maya",
+     "s_old_chamberlain": "not built: stand-in body shrutayu_kalinga",
+     "x_palace_listener": "not in the roster: stand-in body ekalavya"
+    },
+    "props": {
+     "clay_lamps_with_oil": "no model in the preview: a plain shape"
+    },
+    "systems": {
+     "lead:listener_catch": "follow listener_catch: npc_x_palace_listener has no pace in the data; the preview leads it at 2.5 m/s to beat the stage timer"
+    },
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_maids: work",
+    "c_queen_choice: self"
+   ],
+   "prereqs": [
+    "start: flag ch14_the_grandsires_secret_p.done = true"
+   ],
+   "sim_s": 179,
+   "teleports": 4,
+   "skipped_km": 0,
+   "log": [
+    "place loc_maids_hall: designed spot under a house, moved 4.5 m to open ground",
+    "hero: p_sainik -> p_vasanti mission ch14_the_news_at_night",
+    "[mission ch14_the_news_at_night] set_weather: the preview has one weather",
+    "[gap] characters s_queen_attendants: not built: stand-in body kripi",
+    "[gap] props clay_lamps_with_oil: no model in the preview: a plain shape",
+    "[gap] characters s_attendant: not built: stand-in body sudeshna",
+    "[gap] characters s_palace_guard: not built: stand-in body maya",
+    "[gap] characters s_old_chamberlain: not built: stand-in body shrutayu_kalinga",
+    "[mission ch14_the_news_at_night] conversation c_corridor cut: its speaker is too far",
+    "[mission ch14_the_news_at_night] conversation c_door cut: its speaker is too far",
+    "[gap] characters x_palace_listener: not in the roster: stand-in body ekalavya",
+    "[gap] systems lead:listener_catch: follow listener_catch: npc_x_palace_listener has no pace in the data; the preview leads it at 2.5 m/s to beat the stage timer"
+   ],
+   "seconds": 103
+  },
+  {
+   "id": "ch16_the_arrow_carrier_k",
+   "kind": "story",
+   "chapter": 16,
+   "title": "The Arrow Carrier (Kaurava side)",
+   "stages": 6,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch16_the_arrow_carrier_k_1_start.jpg",
+     "note": "started (direct (trigger enter_blip)), stage orders"
+    },
+    {
+     "file": "shots/ch16_the_arrow_carrier_k_2_mid.jpg",
+     "note": "stage cart_fire: runs: picking up item_arrow_bundles_6"
+    },
+    {
+     "file": "shots/ch16_the_arrow_carrier_k_4_end.jpg",
+     "note": "passed: stage tent - guard: holding on (40 / 40 s)"
+    }
+   ],
+   "load_s": 29,
+   "stage": "tent",
+   "stages_reached": [
+    "orders",
+    "carry",
+    "cart_fire",
+    "spare",
+    "message",
+    "tent"
+   ],
+   "objectives": [],
+   "why": "guard: holding on (40 / 40 s)",
+   "fails": [],
+   "start": "direct (trigger enter_blip)",
+   "result": {
+    "missionId": "ch16_the_arrow_carrier_k",
+    "passed": true,
+    "medals": [
+     "no_loss",
+     "exact"
+    ],
+    "outcome": "plain",
+    "seconds": 87
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_kaurava_camp": "not built (tile t_04_12): flat stand-in ground",
+     "loc_field_arrow_carts_k": "not built (tile t_04_12): flat stand-in ground",
+     "loc_field_middle": "not built (tile t_03_12): flat stand-in ground",
+     "loc_field_pandava_front": "not built (tile t_03_11): flat stand-in ground",
+     "loc_kaurava_council_tent": "not built (tile t_04_12): flat stand-in ground",
+     "loc_karna_tent": "not built (tile t_04_12): flat stand-in ground"
+    },
+    "characters": {
+     "s_padati": "not built: stand-in body balarama",
+     "s_archer": "not built: stand-in body b_gopa",
+     "x_pandava_skirmisher": "not in the roster: stand-in body o_suketu",
+     "x_madra_guard": "not in the roster: stand-in body o_bahu"
+    },
+    "props": {},
+    "systems": {
+     "deliver:runs": "deliver runs: item_arrow_bundles_6 is picked up at loc_field_arrow_carts_k (preview pickup)"
+    },
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_gossip: block"
+   ],
+   "prereqs": [
+    "start: flag ch16_water_for_the_womens_tents.done = true",
+    "start: flag dharma.side = \"kaurava\""
+   ],
+   "sim_s": 91,
+   "teleports": 14,
+   "skipped_km": 0,
+   "log": [
+    "[gap] places loc_kaurava_camp: not built (tile t_04_12): flat stand-in ground",
+    "army: form",
+    "[mission ch16_the_arrow_carrier_k] set_weather: the preview has one weather",
+    "[gap] places loc_field_arrow_carts_k: not built (tile t_04_12): flat stand-in ground",
+    "[gap] characters s_padati: not built: stand-in body balarama",
+    "army: clash (volleys hero)",
+    "[gap] places loc_field_middle: not built (tile t_03_12): flat stand-in ground",
+    "[gap] places loc_field_pandava_front: not built (tile t_03_11): flat stand-in ground",
+    "[gap] characters s_archer: not built: stand-in body b_gopa",
+    "[gap] systems deliver:runs: deliver runs: item_arrow_bundles_6 is picked up at loc_field_arrow_carts_k (preview pickup)",
+    "army: hold (volleys hero)",
+    "[gap] characters x_pandava_skirmisher: not in the roster: stand-in body o_suketu",
+    "army: push",
+    "army: withdraw",
+    "[gap] places loc_kaurava_council_tent: not built (tile t_04_12): flat stand-in ground",
+    "[gap] places loc_karna_tent: not built (tile t_04_12): flat stand-in ground",
+    "talked to npc6",
+    "minigame recite_message: won (0 wins, 0 mistakes)",
+    "army: night",
+    "[gap] characters x_madra_guard: not in the roster: stand-in body o_bahu"
+   ],
+   "seconds": 66
+  },
+  {
+   "id": "ch18_the_forest_fire",
+   "kind": "story",
+   "chapter": 18,
+   "title": "The Forest Fire",
+   "stages": 6,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch18_the_forest_fire_1_start.jpg",
+     "note": "started (start blip (E)), stage leaving"
+    },
+    {
+     "file": "shots/ch18_the_forest_fire_2_mid.jpg",
+     "note": "stage vidura_walks: fire: waiting"
+    },
+    {
+     "file": "shots/ch18_the_forest_fire_4_end.jpg",
+     "note": "passed: stage farewell - skipping c_exact"
+    }
+   ],
+   "load_s": 16,
+   "stage": "farewell",
+   "stages_reached": [
+    "leaving",
+    "hermitage",
+    "vidura_walks",
+    "the_fire",
+    "escape",
+    "farewell"
+   ],
+   "objectives": [],
+   "why": "skipping c_exact",
+   "fails": [],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "ch18_the_forest_fire",
+    "passed": true,
+    "medals": [
+     "exact",
+     "cow"
+    ],
+    "outcome": "done",
+    "seconds": 350
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_gangadvara_forest": "not built (tile t_11_14): flat stand-in ground",
+     "loc_elders_hermitage": "not built (tile t_11_14): flat stand-in ground",
+     "loc_vidura_tree": "not built (tile t_11_14): flat stand-in ground",
+     "loc_gangadvara_ghat": "not built (tile t_10_15): flat stand-in ground"
+    },
+    "characters": {
+     "a_townsman": "not built: stand-in body arjuna",
+     "cow": "not built: stand-in body town_chowki_veeru"
+    },
+    "props": {
+     "forest_fruit_x8": "no model in the preview: a plain shape",
+     "forest_fire_front": "no model in the preview: a plain shape"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {
+    "journey": "roads over 1.5 km are skipped to their last 200 m (as the engine's skip journey)"
+   },
+   "choices": [
+    "c_tell: exact"
+   ],
+   "prereqs": [
+    "start: flag ch18_the_old_kings_gifts.done = true"
+   ],
+   "sim_s": 352,
+   "teleports": 7,
+   "skipped_km": 0,
+   "log": [
+    "hero: p_sainik -> p_vasanti mission ch18_the_forest_fire",
+    "[mission ch18_the_forest_fire] set_weather: the preview has one weather",
+    "place loc_hastina_royal_road: designed spot under a house, moved 3.0 m to open ground",
+    "[gap] characters a_townsman: not built: stand-in body arjuna",
+    "road of lead cut: 357 m, on to loc_hastinapura_west_gate from 183 m",
+    "autopilot: jump refused, walking: no way to 8.40,9.46 (8.4050,9.4600: shut in on the old ground)",
+    "talked to npc7",
+    "talked to npc7",
+    "talked to npc7",
+    "[gap] places loc_gangadvara_forest: not built (tile t_11_14): flat stand-in ground",
+    "[gap] props forest_fruit_x8: no model in the preview: a plain shape",
+    "[gap] places loc_elders_hermitage: not built (tile t_11_14): flat stand-in ground",
+    "[gap] places loc_vidura_tree: not built (tile t_11_14): flat stand-in ground",
+    "road of follow cut: 250 m, on to loc_vidura_tree from 59 m",
+    "[gap] props forest_fire_front: no model in the preview: a plain shape",
+    "minigame recite_message: won (0 wins, 0 mistakes)",
+    "[gap] characters cow: not built: stand-in body town_chowki_veeru",
+    "[gap] places loc_gangadvara_ghat: not built (tile t_10_15): flat stand-in ground",
+    "road of lead_escape cut: 830 m, on to loc_gangadvara_ghat from 183 m"
+   ],
+   "seconds": 80
+  },
+  {
+   "id": "ch18_the_son_at_manipura",
+   "kind": "story",
+   "chapter": 18,
+   "title": "The Son at Manipura",
+   "stages": 8,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch18_the_son_at_manipura_1_start.jpg",
+     "note": "started (start blip (E)), stage east_road"
+    },
+    {
+     "file": "shots/ch18_the_son_at_manipura_2_mid.jpg",
+     "note": "stage cut_off: skipping c_gifts"
+    },
+    {
+     "file": "shots/ch18_the_son_at_manipura_4_end.jpg",
+     "note": "passed: stage the_gem - watch_the_gem: holding on (45 / 45 s)"
+    }
+   ],
+   "load_s": 14,
+   "stage": "the_gem",
+   "stages_reached": [
+    "east_road",
+    "the_ford",
+    "the_gifts",
+    "cut_off",
+    "the_battle",
+    "the_horses",
+    "bring_back",
+    "the_gem"
+   ],
+   "objectives": [],
+   "why": "watch_the_gem: holding on (45 / 45 s)",
+   "fails": [],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "ch18_the_son_at_manipura",
+    "passed": true,
+    "medals": [
+     "all_riders",
+     "no_scratch",
+     "fast_catch"
+    ],
+    "outcome": "done",
+    "seconds": 71
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_east_road_escort_camp": "not built (tile t_15_01): flat stand-in ground",
+     "loc_manipura_river_ford": "not built (tile t_21_13): flat stand-in ground",
+     "loc_manipura_gate": "not built (tile t_21_13): flat stand-in ground",
+     "loc_manipura_field": "not built (tile t_21_13): flat stand-in ground"
+    },
+    "characters": {
+     "x_vrishaketu": "not in the roster: stand-in body kichaka",
+     "horse_ashvamedha": "not built: stand-in body o_w_physician",
+     "s_archer": "not built: stand-in body b_gopa",
+     "s_cavalry": "not built: stand-in body o_bahu"
+    },
+    "props": {},
+    "systems": {
+     "vehicle": "no driving or riding: drive_chariot puts the player on the vehicle, which moves with him"
+    },
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_song: son"
+   ],
+   "prereqs": [
+    "start: flag ch18_the_white_horse.done = true"
+   ],
+   "sim_s": 72,
+   "teleports": 7,
+   "skipped_km": 0,
+   "log": [
+    "[gap] places loc_east_road_escort_camp: not built (tile t_15_01): flat stand-in ground",
+    "hero: p_sainik -> p_bhanu mission ch18_the_son_at_manipura",
+    "army: none",
+    "[mission ch18_the_son_at_manipura] set_weather: the preview has one weather",
+    "[gap] characters x_vrishaketu: not in the roster: stand-in body kichaka",
+    "[gap] characters horse_ashvamedha: not built: stand-in body o_w_physician",
+    "[gap] places loc_manipura_river_ford: not built (tile t_21_13): flat stand-in ground",
+    "[gap] systems vehicle: no driving or riding: drive_chariot puts the player on the vehicle, which moves with him",
+    "army: none",
+    "[gap] places loc_manipura_gate: not built (tile t_21_13): flat stand-in ground",
+    "army: form",
+    "[gap] characters s_archer: not built: stand-in body b_gopa",
+    "army: fall_back (volleys hero)",
+    "[gap] places loc_manipura_field: not built (tile t_21_13): flat stand-in ground",
+    "army: fall_back",
+    "[gap] characters s_cavalry: not built: stand-in body o_bahu",
+    "[mission ch18_the_son_at_manipura] conversation c_battle cut: its speaker is too far",
+    "army: hold",
+    "army: hold",
+    "army: hold"
+   ],
+   "seconds": 52
+  }
+ ]
+}
