@@ -44,8 +44,8 @@ try {
     const f = C.frame.bind(C); C.frame = (dt) => {
       const before = new Map(C.live.map((n) => [n, n.obj.position.clone()])), fills = C.stat.fills, filling = C.t < C.fillUntil; f(dt); if (!W.on) return; W.n++; let k = 0;
       const fresh = filling || C.stat.fills !== fills || C.t < C.fillUntil;
-      for (const n of C.live) if (!before.has(n) && !fresh && !C.unseen(n.obj.position, n.sitting ? 0.95 : 1.75, 0.55)) W.pops.push(['in', n.c.id, n.role, +C.t.toFixed(1)]);
-      for (const [n, p] of before) if (!C.live.includes(n) && !fresh && !C.unseen(p, n.sitting ? 0.95 : 1.75, 0.55)) W.pops.push(['out', n.c.id, n.role, +C.t.toFixed(1)]);
+      for (const n of C.live) if (!before.has(n) && !n.still && !fresh && !C.unseen(n.obj.position, n.sitting ? 0.95 : 1.75, 0.55)) W.pops.push(['in', n.c.id, n.role, +C.t.toFixed(1)]);
+      for (const [n, p] of before) if (!C.live.includes(n) && !fresh && !(n.folk && n.wasStill) && !C.unseen(p, n.sitting ? 0.95 : 1.75, 0.55)) W.pops.push(['out', n.c.id, n.role, +C.t.toFixed(1)]);
       for (const n of C.live) {
         const p = n.obj.position, s = n.tl, o = s.post; if (!C.hidden(p, 0.4)) k++;
         const r = C.net.room(C.wx(p), C.wy(p), o ? o.ex : undefined, o ? o.ey : undefined); if (r < 0.12 && s.mode !== 'stay') W.inWall.push([n.c.id, n.role, s.mode, +r.toFixed(2), Math.round(C.wx(p)), Math.round(C.wy(p))]);
@@ -68,7 +68,8 @@ try {
     const off = p.filter((x) => (x.house && !inGate(x)) || x.ground === null || Math.abs(x.y - x.ground) >= 0.5); check(`${part}: nobody under a roof or off the ground`, !off.length, off.map((x) => [x.id, x.role, x.y, x.ground, Math.round(x.x), Math.round(x.y0)]));
   };
   // who stands before the hero, as far as he would call it his street
-  const inView = () => E(() => window.__preview.city.people().filter((x) => x.seen && x.d < 50).map((x) => `${x.role} ${Math.round(x.d)}`));
+  // (with the still people of the market: city_market.js)
+  const inView = () => E(() => [...window.__preview.city.people().filter((x) => x.seen && x.d < 50).map((x) => `${x.role} ${Math.round(x.d)}`), ...window.__preview.city.market.people().filter((x) => x.shown >= 0 && x.d < 50).map((x) => `still ${x.role} ${Math.round(x.d)}`)]);
   const NEED = { market: 6, lane: 3, horse: 6, gate: 3, night: 1, fear: 3, scene: 3, town: 5, village: 3, road: 0 };
   const walk = async (s, keys = ['KeyW']) => { for (const k of keys) await page.keyboard.down(k); const end = Date.now() + s * 1000; while (Date.now() < end) await frames(2); for (const k of keys) await page.keyboard.up(k); };
   const st0 = await until((s) => s.slots >= s.most || (s.failed.length && !s.loading), 90000); step(`bodies ${st0.slots} of ${st0.most}`); check('the bodies are in', st0.slots >= st0.most, st0); await hour(9);
@@ -103,7 +104,7 @@ try {
       if (part === 'fear') {
         const mid = await E(() => { const C = window.__preview.game._game.city; const n = C.live.slice().sort((a, b) => a.obj.position.distanceTo(C.state.pos) - b.obj.position.distanceTo(C.state.pos)); const p = C.state.pos.clone(); C.bus.emit('Commotion', { pos: p, radius: 30, kind: 'fight' }); return n.length; }); await frames(12); await shot('fear_2'); const pp = await P(); check('fear: they run, cower or stand up', pp.filter((x) => /flee|afraid|cower|brave|stepping/.test(x.mode)).length >= 1, pp.map((x) => [x.role, x.mode, x.d])); await E(() => window.__preview.city.calmNow()); await walk(6); const p2 = await P(); check('fear: then the day goes on', p2.filter((x) => /flee|afraid|cower/.test(x.mode)).length <= 1, p2.map((x) => [x.role, x.mode])); void mid;
       } else if (part === 'scene') {
-        await E(() => { window.__preview.game._game.sabha = { on: true }; }); await frames(3); check('scene: nobody in a room with other players', (await S()).live === 0); await E(() => { window.__preview.game._game.sabha = null; }); await frames(6); check('scene: and back after it', (await S()).live > 2, (await S()).live);
+        await E(() => { window.__preview.game._game.sabha = new Proxy({ on: true }, { get: (o, k) => (k in o ? o[k] : typeof k === 'string' && k !== 'then' ? () => null : undefined) }); }); await frames(3); check('scene: nobody in a room with other players', (await S()).live === 0); await E(() => { window.__preview.game._game.sabha = null; }); await frames(6); check('scene: and back after it', (await S()).live > 2, (await S()).live);
       } else { await walk(Number(process.env.CITY_S || 14)); await shot(part + '_2'); const seen2 = await inView(); check(`${part}: enough in view after a walk`, seen2.length >= Math.max(part === 'road' ? 0 : 1, NEED[part] - (part === 'horse' ? 4 : 1)), seen2); await walk(Number(process.env.CITY_S || 14) / 2, ['KeyW', 'ShiftLeft']); await shot(part + '_3'); console.log('  third picture', JSON.stringify(await inView()), JSON.stringify(await E(() => { const C = window.__preview.game._game.city, p = C.state.pos; return { at: [Math.round(C.wx(p)), Math.round(C.wy(p))], v: C.speedNow(), riding: !!C.h.mount.riding }; })));
         if (part === 'horse') await E(() => window.__preview.game._game.city.h.mount.dismount(true)); }
       check(`${part}: in view when he arrives`, seen1.length >= NEED[part], seen1); const w = await watch(false); await judge(part, w, part === 'night' ? 2 : part === 'road' ? 1 : part === 'gate' || part === 'village' ? 3 : 5); report.numbers[part] = { ...w, state: await S() }; console.log('  ' + JSON.stringify((await S()).stat));

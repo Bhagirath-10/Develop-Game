@@ -15,6 +15,7 @@ import { applyPose, track } from './player/body.js';
 import { ACTS } from './acting_acts.js';
 import { makeProp } from './acting_props.js';
 import { DYES, realChild } from './city_rules.js';
+import { folkBody, folkReady, cutCloths, tuck } from './city_cloth.js';
 import { RQ } from '../render/quality.js';
 import { burns } from '../render/burning.js';
 
@@ -24,6 +25,7 @@ const matName = (m) => ((m && m.name) || '').replace(/_glb/g, '').replace(/\.\d+
 // never on a passer-by: weapons, crowns, gold and gems, the hunter's feathers, the soldier's straps
 const AWAY_MAT = /^(gold|ruby|emerald|pearl|silver|capcloth|feather|forest_feather|quill|quiverleather|arrow_wood|bone|bead|spear|leather|steel|iron|seed|wood)/i;
 const AWAY_NAME = /^(bow|arrow|quiver|crown|mukuta|kirita|spear|cone|sphere|mace|sword|shield|necklace|pendant|peacock|strap|bracer)/i;
+const CLOTHS = /^(dhoti|sash|choli|blouse|skirt|sari|lungi|uttariya|veil|shawl|turban)/i, MAPPED = 1.55;
 const HAIR = /^hair_\d+_(shell|cap|cards)|^hair_cap/i;
 
 // ---------------------------------------------------------------- one body's parts, found once for each model
@@ -49,7 +51,7 @@ function hairVariant(geo, headY, headZ, keep) {
   return (v[keep] = g);
 }
 // (metres of the body: the head bone sits at the skull's base, about the height of the ear's lower end)
-const isBeard = (y, z, hy, hz) => y < hy + 0.045 && z > hz + 0.02;
+export const isBeard = (y, z, hy, hz) => y < hy + 0.045 && z > hz + 0.02;
 const isChin = (y, hy) => y < hy + 0.0;
 
 // fewer triangles over the same corners (the simplifier's own error in parts of the size; what it cannot do stays whole)
@@ -66,7 +68,7 @@ export function fewer(ix, pos, tris, err = 0.05) {
 export function thinMesh(g, tris) { const ix = g.index; if (!ix) return g; let t = thins.get(g); if (!t) { const a = fewer(ix, g.attributes.position, tris); t = g; if (a !== ix.array) { t = new THREE.BufferGeometry(); for (const [k, x] of Object.entries(g.attributes)) t.setAttribute(k, x); t.setIndex(new THREE.BufferAttribute(g.attributes.position.count > 65535 ? new Uint32Array(a) : new Uint16Array(a), 1)); t.boundingBox = g.boundingBox; t.boundingSphere = g.boundingSphere; } thins.set(g, t); } return t; }
 
 // the far body: which run of corners belongs to which part's material (people.js puts part after part, each in one colour)
-function farRuns(rig) {
+export function farRuns(rig) {
   const far = rig.far && rig.far.mesh; if (!far) return null;
   const pos = far.geometry.attributes.position, col = far.geometry.attributes.color; let runs = kits.get(pos); if (runs) return runs;
   runs = []; let start = 0;
@@ -79,54 +81,55 @@ function farRuns(rig) {
   for (let i = 1; i <= pos.count; i++) {
     if (i < pos.count && col.getX(i) === col.getX(start) && col.getY(i) === col.getY(start) && col.getZ(i) === col.getZ(start)) continue;
     const o = find(start); const m = o && (Array.isArray(o.material) ? o.material[0] : o.material);
-    runs.push({ v0: start, v1: i, mat: matName(m), name: o ? nameOf(o) : '', c: [col.getX(start), col.getY(start), col.getZ(start)] }); start = i;
+    // (tint: what the cloth's own picture makes of a dye on the whole body, Wardrobe.dye below; the far body has no pictures)
+    const c = [col.getX(start), col.getY(start), col.getZ(start)], tint = m && m.map && CLOTHS.test(matName(m)) ? [m.color.r, m.color.g, m.color.b].map((x, k) => Math.min(1.3, (c[k] / Math.max(x, 1e-3)) * MAPPED)) : null;
+    runs.push({ v0: start, v1: i, mat: matName(m), name: o ? nameOf(o) : '', c, tint }); start = i;
   }
   kits.set(pos, runs); return runs;
 }
 
-// ---------------------------------------------------------------- the veil and the shawl: made cloth
-// The veil: a cloth over the crown that falls to the shoulder blades, open at the face; in the head bone's place, in metres
-// for a head as wide as 1 (scaled to the body's own).
-let VEIL = null, SHAWL = null;
-function clothGrid(nu, nv, f) {
-  const P = [], I = [], uv = [];
-  for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const p = f(i / nu, j / nv); P.push(p[0], p[1], p[2]); uv.push(i / nu, j / nv); }
-  for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = j * (nu + 1) + i, b = a + 1, c = a + nu + 1, d = c + 1; I.push(a, c, b, b, c, d); }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(I); g.computeVertexNormals(); return g;
+// how one part of the far body is dressed: its colour into rgb (linear), and 0: put away, 1: worn, 2: hair without the beard
+const _rgb = [0, 0, 0];
+export function runDress(r, look, { up, lo, hd, woman, beard, grey }, rgb) {
+  let k = 1, d = null; const mn = r.mat, c = r.c;
+  if (AWAY_MAT.test(mn) || AWAY_NAME.test(r.name)) k = 0;
+  else if (/^turban/i.test(mn)) { d = hd; k = hd && !woman ? 1 : 0; }
+  else if (/^(uttariya|shawl)/i.test(mn)) { d = woman && hd ? hd : up; k = woman || look.shawl ? 1 : 0; }
+  else if (/^veil/i.test(mn)) { d = hd; k = hd ? 1 : 0; }
+  else if (/^(choli|blouse)/i.test(mn)) d = up; else if (/^sash/i.test(mn)) d = woman ? lo : up; else if (/^(dhoti|skirt|sari|lungi)/i.test(mn)) d = lo;
+  else if (/^human\.body/i.test(mn)) { rgb[0] = c[0] * look.skin; rgb[1] = c[1] * look.skin; rgb[2] = c[2] * look.skin; return 1; }
+  else if (HAIR.test(mn)) { d = grey ? GREY : c; k = beard === 'dark' || beard === 'grey' || woman ? 1 : 2; if (woman && hd && /cards/i.test(mn)) k = 0; }        // (a woman's braid lies under her veil)
+  const q = d || c, s = r.shade || 1, t = d && r.tint; for (let e = 0; e < 3; e++) rgb[e] = q[e] * s * (t ? t[e] : 1); return k;        // (shade: the folds of a skirt)
 }
-const lerp = (a, b, k) => a + (b - a) * k;
-// arches from the forehead back over the crown and down the back: [y of the arch's top, its half width, how far its ends hang below the top, z]
-const VEIL_ARCHES = [[0.196, 0.083, 0.20, 0.088], [0.222, 0.098, 0.27, 0.05], [0.232, 0.106, 0.34, 0.0], [0.212, 0.108, 0.38, -0.055], [0.15, 0.104, 0.36, -0.105], [0.05, 0.106, 0.28, -0.125], [-0.05, 0.128, 0.2, -0.138], [-0.16, 0.16, 0.12, -0.158], [-0.28, 0.17, 0.06, -0.165]];
-function veilGeo() {
-  if (VEIL) return VEIL;
-  const n = VEIL_ARCHES.length - 1;
-  VEIL = clothGrid(16, 14, (u, v) => {
-    const f = v * n, i = Math.min(n - 1, Math.floor(f)), k = f - i, A = VEIL_ARCHES[i], B = VEIL_ARCHES[i + 1];
-    const y = lerp(A[0], B[0], k), w = lerp(A[1], B[1], k), h = lerp(A[2], B[2], k), z = lerp(A[3], B[3], k);
-    const a = (u * 2 - 1) * 1.0; const s = Math.sign(a), t = Math.abs(a);
-    // over the top round like the head, then straight down at the sides; small folds in the falling part
-    const arc = Math.min(1, t / 0.55) * Math.PI / 2, down = Math.max(0, (t - 0.55) / 0.45);
-    const fold = 0.007 * Math.sin(u * 19 + v * 5) * Math.min(1, down + v);
-    return [s * (w * Math.sin(arc) + down * 0.012 + fold), y - w * 0.9 * (1 - Math.cos(arc)) - down * Math.max(0, h - w * 0.9), z + down * 0.018 * (1 - v) + fold - (1 - Math.cos(arc)) * 0.0];
-  });
-  return VEIL;
+const GREY = [0.2, 0.2, 0.21];
+// what a look wears, in the wardrobe's words
+export function wornOf(look, woman) { return { up: DYES[look.upper], lo: DYES[look.lower], hd: look.head ? DYES[look.head] : null, woman, beard: woman ? 'dark' : look.beard, grey: look.beard === 'grey' || (look.cls === 'old' && woman) }; }
+function paintRun(col, r, rgb) {
+  const a = Math.min(255, Math.round(rgb[0] * 255)), b = Math.min(255, Math.round(rgb[1] * 255)), e = Math.min(255, Math.round(rgb[2] * 255));
+  for (let v = r.v0; v < r.v1; v++) { col.array[v * 3] = a; col.array[v * 3 + 1] = b; col.array[v * 3 + 2] = e; }
 }
-// a man's shawl: over the left shoulder, a panel falling in front and one behind (hung on the chest bone)
-function shawlGeo() {
-  if (SHAWL) return SHAWL;
-  SHAWL = clothGrid(5, 16, (u, v) => {
-    const x = 0.075 + u * 0.12, t = v * 2 - 1;                      // (across the shoulder, from the front's hem over it to the back's)
-    const over = Math.min(1, Math.abs(t) / 0.22), down = Math.max(0, (Math.abs(t) - 0.22) / 0.78);
-    const top = 0.02 - (u * u) * 0.035;
-    const z = Math.sign(t) * -1 * (Math.sin(over * Math.PI / 2) * 0.115 + 0.012 * Math.sin(down * 3)) + 0.004 * Math.sin(u * 16 + v * 9);
-    return [x + 0.012 * Math.sin(down * 5 + u), top - (1 - Math.cos(over * Math.PI / 2)) * 0.07 - down * (t < 0 ? 0.44 : 0.5), z];
-  });
-  return SHAWL;
+// another person's far body dyed (townsfolk.js): dye(material's name, mesh's name) says [r, g, b], false (put away) or null (as
+// it is).  The corners stay shared with the other copies, the colours and the triangles become his own
+export function dyeFar(rig, dye) {
+  const far = rig.far && rig.far.mesh, runs = farRuns(rig); if (!far || !runs) return false;
+  const s = far.geometry, n = s.attributes.position.count, g = new THREE.BufferGeometry(), keep = [], of = new Uint8Array(n); const col = new THREE.BufferAttribute(new Uint8Array(n * 3), 3, true);
+  for (const k of ['position', 'normal', 'skinIndex', 'skinWeight']) g.setAttribute(k, s.attributes[k]);
+  runs.forEach((r, i) => { const d = dye(r.mat, r.name); keep[i] = d !== false; paintRun(col, r, d || r.c); of.fill(i, r.v0, r.v1); }); g.setAttribute('color', col);
+  const ix = s.index.array, out = []; for (let t = 0; t < ix.length; t += 3) if (keep[of[ix[t]]]) out.push(ix[t], ix[t + 1], ix[t + 2]);
+  g.setIndex(new THREE.BufferAttribute(n > 65535 ? new Uint32Array(out) : new Uint16Array(out), 1)); g.boundingSphere = s.boundingSphere; g.boundingBox = s.boundingBox; far.geometry = g; return true;
+}
+
+// (the desktop's people have no far body: their skin and hair alone, to cut a veil by; one for all copies)
+const cuts = new WeakMap();
+function clothBody(rig) {
+  const l = []; rig.root.traverse((o) => { if (!o.isSkinnedMesh) return; const m = matName(Array.isArray(o.material) ? o.material[0] : o.material); if (/^human\.body/i.test(m) || HAIR.test(m)) l.push([o, m]); }); const k = l.length ? l[0][0].geometry : rig; if (cuts.has(k)) return cuts.get(k);
+  const P = [], runs = []; for (const [o, mat] of l) { const p = o.geometry.attributes.position, v0 = P.length / 3; for (let i = 0; i < p.count; i++) P.push(p.getX(i), p.getY(i), p.getZ(i)); runs.push({ v0, v1: P.length / 3, mat, name: nameOf(o) }); }
+  const b = { attributes: { position: new THREE.Float32BufferAttribute(P, 3) }, runs }; cuts.set(k, b); return b;
 }
 
 // ---------------------------------------------------------------- the wardrobe of one copy
-const _c = new THREE.Color();
-const FAR_TRIS = 1300;
+// before a body's first wardrobe: its far body made in small steps
+export const clothesReady = (rig) => folkReady(rig, farRuns(rig));
 export class Wardrobe {
   constructor(rig, body) {
     this.rig = rig; this.body = body; this.look = null;
@@ -147,23 +150,22 @@ export class Wardrobe {
     for (const o of away) if (o.parent) o.parent.remove(o);
     this.head = headFrame(rig);
     // a far body of his own: the corners shared, the colours and the triangles his
-    const far = rig.far && rig.far.mesh; this.runs = farRuns(rig);
-    if (far && this.runs) {
-      const s = far.geometry, g = new THREE.BufferGeometry();
-      for (const k of ['position', 'normal', 'skinIndex', 'skinWeight']) g.setAttribute(k, s.attributes[k]);
-      g.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(s.attributes.position.count * 3), 3, true));
-      this.farIx = s.index; this.thinIx = fewer(s.index, s.attributes.position, FAR_TRIS); const all = s.index.count + this.thinIx.length;      // (both one after the other: the far one, and for further off a third of it)
-      g.setIndex(new THREE.BufferAttribute(s.attributes.position.count > 65535 ? new Uint32Array(all) : new Uint16Array(all), 1));
-      g.boundingSphere = s.boundingSphere; g.boundingBox = s.boundingBox; far.geometry = g; this.farGeo = g;
-      if (!this.runs.of) { const of = (this.runs.of = new Uint8Array(s.attributes.position.count)); this.runs.forEach((r, i) => of.fill(i, r.v0, r.v1)); }
+    const far = rig.far && rig.far.mesh, runs = farRuns(rig);
+    if (far && runs) {
+      // (the street's own far body, every garment whole: city_cloth.js; the near list and, for further off, the thinner one after it)
+      const B = (this.folk = folkBody(rig, runs)), g = new THREE.BufferGeometry(), n = B.of.length; this.runs = B.runs; this.lists = B.lists;
+      for (const k of ['position', 'normal', 'skinIndex', 'skinWeight']) g.setAttribute(k, B.attributes[k]);
+      g.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(n * 3), 3, true)); g.setIndex(new THREE.BufferAttribute(new Uint16Array(B.lists[0].length + B.lists[1].length), 1));
+      g.boundingSphere = far.geometry.boundingSphere; g.boundingBox = far.geometry.boundingBox; g.userData.runs = B.runs; far.geometry = g; this.farGeo = g; kits.set(B.attributes.position, B.runs);
     }
+    tuck(rig);
     this.speeds = rig.anim ? rig.anim.loco.map((c) => ({ v: c.v, stride: c.stride })) : [];
   }
   show(e, on) { if (on) { if (e.o.parent !== e.parent) e.parent.add(e.o); } else if (e.o.parent) e.o.parent.remove(e.o); }
   dye(m, base, d, k = 1) {
     if (!d) { m.color.copy(base); return; }
     // (a woven cloth's picture is light grey to cream: the dye a little stronger under it)
-    m.color.setRGB(d[0], d[1], d[2]); m.color.multiplyScalar(m.map ? 1.55 * k : k);
+    m.color.setRGB(d[0], d[1], d[2]); m.color.multiplyScalar(m.map ? MAPPED * k : k);
   }
   // dress him: look = city_rules.js randomLook
   wear(look) {
@@ -183,8 +185,8 @@ export class Wardrobe {
       if (grey) e.m.color.setRGB(3.6, 3.6, 3.8); else e.m.color.copy(e.base);
     }
     // the made cloth
-    this.made('veil', woman && !!hd && !P.wrap.some((e) => /veil/i.test(e.mn)), 'DEF-spine.006', veilGeo, hd, child);
-    this.made('shawl', !woman && look.shawl && !P.wrap.length, 'DEF-spine.003', shawlGeo, up, child);
+    const veiled = woman && !!hd && !P.wrap.some((e) => /veil/i.test(e.mn));
+    this.made('veil', veiled, 'DEF-spine.006', hd); this.made('mantle', veiled, 'DEF-spine.003', hd); this.made('shawl', !woman && look.shawl && !P.wrap.length, 'DEF-spine.003', up);
     // his size; the gait's step with it, so the feet do not slide
     const s = look.tall, real = child && realChild(this.body), k = real ? 1 + (s - 0.67) * 0.8 : s;
     rig.root.scale.set(k * look.wide, k, k * look.wide); rig.footY = this.footY * k; rig.height = this.height * k; rig.root.position.y = -rig.footY;
@@ -194,11 +196,17 @@ export class Wardrobe {
     this.k = k;
   }
   canVeil() { return true; }
-  made(id, on, bone, geo, d, child) {
+  // the cloths cut to this body (one cut for all its copies); without a far body (the desktop) from the common measures
+  cloths() {
+    if (this.cut_) return this.cut_; const at = (b, d) => { const o = this.rig.bones[b]; if (!o) return d; this.rest(o); return this.bonePos.clone(); };
+    const head = at('DEF-spine.006', V(0, this.height - 0.22, 0)), chest = at('DEF-spine.003', V(0, this.height * 0.68, 0)), arm = at('DEF-upper_arm.L', V(0.15, this.height * 0.81, 0)); arm.x = Math.abs(arm.x);
+    return (this.cut_ = cutCloths(this.folk || clothBody(this.rig), { head, chest, arm }));
+  }
+  made(id, on, bone, d) {
     let m = this[id];
     if (!on || !d) { if (m && m.parent) m.parent.remove(m); return; }
     if (!m) {
-      m = this[id] = new THREE.Mesh(geo(), new THREE.MeshStandardMaterial({ name: 'Uttariya_city', side: THREE.DoubleSide, roughness: 0.92, metalness: 0 })); m.name = 'city_' + id; m.receiveShadow = true; m.castShadow = !RQ.phone; m.frustumCulled = false;
+      m = this[id] = new THREE.Mesh(this.cloths()[id], new THREE.MeshStandardMaterial({ name: 'Uttariya_city', side: THREE.DoubleSide, roughness: 0.92, metalness: 0 })); m.name = 'city_' + id; m.receiveShadow = true; m.castShadow = !RQ.phone; m.frustumCulled = false;
     }
     const b = this.rig.bones[bone]; if (!b) return;
     if (m.parent !== b) {
@@ -209,35 +217,23 @@ export class Wardrobe {
       const M = p.clone().invert().multiply(new THREE.Matrix4().makeTranslation(this.bonePos.x, this.bonePos.y, this.bonePos.z)); M.decompose(m.position, m.quaternion, m.scale);
       root.scale.copy(s); root.quaternion.copy(q);
     }
-    m.material.color.setRGB(d[0], d[1], d[2]); void child;
+    m.material.color.setRGB(d[0], d[1], d[2]);
   }
   // the bone's place in the rest pose, in the body's frame (from the skeleton's own inverse matrices, so it does not matter how
   // he stands now)
   rest(b) {
     let sk = null; this.rig.root.traverse((o) => { if (!sk && o.isSkinnedMesh && o.skeleton.bones.includes(b)) sk = o; });
     const M = new THREE.Matrix4();
-    if (sk) { const i = sk.skeleton.bones.indexOf(b); M.copy(sk.skeleton.boneInverses[i]).invert(); M.premultiply(sk.bindMatrixInverse); let o = sk; const chain = []; while (o && o !== this.rig.root) { chain.push(o); o = o.parent; } for (const x of chain) { x.updateMatrix(); M.premultiply(x.matrix); } }
+    if (sk) M.copy(sk.skeleton.boneInverses[sk.skeleton.bones.indexOf(b)]).invert();      // (nothing of where he stands: bindMatrixInverse follows his turn in the world, and a veil put on a turned woman hung turned)
     this.bonePos = V().setFromMatrixPosition(M); return M;
   }
   wearFar(look, { up, lo, hd, woman, beard, grey }) {
     const g = this.farGeo; if (!g) return;
     const col = g.attributes.color, runs = this.runs, keep = this.keep || (this.keep = new Uint8Array(runs.length));
     const pos = g.attributes.position, hy = this.head.y, hz = this.head.z;
-    runs.forEach((r, i) => {
-      let k = 1, c = r.c, d = null; const mn = r.mat;
-      if (AWAY_MAT.test(mn) || AWAY_NAME.test(r.name)) k = 0;
-      else if (/^turban/i.test(mn)) { d = hd; k = hd && !woman ? 1 : 0; }
-      else if (/^(uttariya|shawl)/i.test(mn)) { d = woman && hd ? hd : up; k = woman || look.shawl ? 1 : 0; }
-      else if (/^veil/i.test(mn)) { d = hd; k = hd ? 1 : 0; }
-      else if (/^(choli|blouse)/i.test(mn)) d = up; else if (/^sash/i.test(mn)) d = woman ? lo : up; else if (/^(dhoti|skirt|sari|lungi)/i.test(mn)) d = lo;
-      else if (/^human\.body/i.test(mn)) { _c.setRGB(c[0], c[1], c[2]).multiplyScalar(look.skin); d = [_c.r, _c.g, _c.b]; }
-      else if (HAIR.test(mn)) { d = grey ? [0.2, 0.2, 0.21] : c; k = beard === 'dark' || beard === 'grey' || woman ? 1 : 2; }
-      const q = d || c; keep[i] = k;
-      const a = Math.min(255, Math.round(q[0] * 255)), b = Math.min(255, Math.round(q[1] * 255)), e = Math.min(255, Math.round(q[2] * 255));
-      for (let v = r.v0; v < r.v1; v++) { col.array[v * 3] = a; col.array[v * 3 + 1] = b; col.array[v * 3 + 2] = e; }
-    });
-    const out = g.index.array, of = runs.of; let n = 0; this.cut = 0;
-    for (const src of [this.farIx.array, this.thinIx]) { if (src === this.thinIx) this.cut = n;
+    runs.forEach((r, i) => { keep[i] = runDress(r, look, { up, lo, hd, woman, beard, grey }, _rgb); paintRun(col, r, _rgb); });
+    const out = g.index.array, of = this.folk.of; let n = 0; this.cut = 0;
+    for (const src of [this.lists[0], this.lists[1]]) { if (src === this.lists[1]) this.cut = n;
     for (let t = 0; t < src.length; t += 3) {
       const k = keep[of[src[t]]]; if (!k) continue;
       if (k === 2) { const i = src[t]; if (isBeard(pos.getY(i), pos.getZ(i), hy, hz)) continue; }
@@ -252,7 +248,7 @@ export class Wardrobe {
   pose() { if (this.headK !== 1) { const b = this.rig.bones['DEF-spine.006']; if (b) b.scale.setScalar(this.headK); } }
   dispose() {
     if (this.farGeo) this.farGeo.dispose();
-    for (const m of [this.veil, this.shawl]) if (m) m.material.dispose();
+    for (const m of [this.veil, this.mantle, this.shawl]) if (m) m.material.dispose();
     const seen = new Set(); this.rig.root.traverse((o) => { if (o.isMesh) for (const m of Array.isArray(o.material) ? o.material : [o.material]) seen.add(m); });
     for (const l of Object.values(this.parts)) for (const e of l) seen.add(e.m);
     for (const m of seen) if (m.name !== 'acting_props' && m.name !== 'acting_flame') m.dispose();          // (the pictures stay: they are shared by the copies)
