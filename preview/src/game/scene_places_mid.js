@@ -20,6 +20,7 @@ function sub(T, x, z, ry, fn) {
   Q.bins = { add: (key, geo, mat, ...more) => bins && bins.add(key, geo, mat ? m.clone().multiply(mat) : m, ...more) };
   fn(Q);
   if (T.P) { for (const g of Q.P) T.P.push(g.applyMatrix4(m)); for (const f of Q.P.flames) { const v = V(f[0], f[1], f[2]).applyMatrix4(m); T.P.flames.push([v.x, v.y, v.z, f[3], f[4]]); } } else for (const g of Q.P) g.dispose();
+  for (const q of Q.shades) { const [a, b] = at(q[0], q[1]); T.shades.push([a, b, q[2], q[3], q[4], q[5] + ry]); }
   for (const q of Q.solids) T.solids.push([...at(q[0], q[1]), q[2]]);
   for (const q of Q.seats) { const [a, b] = at(q.x, q.z); T.seats.push({ ...q, x: a, z: b, yaw: q.yaw + ry }); }
   for (const q of Q.beasts) { const [a, b] = at(q.x, q.z); T.beasts.push({ ...q, x: a, z: b, yaw: q.yaw + ry }); }
@@ -67,13 +68,13 @@ function ridge(T, x, z, ry, cloth = K.white, band = K.red, w = 3.6, l = 5, h = 2
       for (const k of [-0.8, 0.8]) Q.stick(C.straw, [s * e * 0.5, H - (H - lo) * 0.5, f * k], [s * (e + 1.1), Q.y(s * (e + 1.1), f * k), f * k], 0.014, 0.014, 3); }
     Q.box(0x3a2a1c, w * 0.8, 0.02, l * 0.92, 0, y + 0.04, 0); Q.stick(C.wood, [0, y - 0.1, f - 0.1], [0, H + 0.7, f - 0.1], 0.05, 0.04, 5); Q.stick(C.wood, [0, y - 0.1, -f + 0.1], [0, H + 0.1, -f + 0.1], 0.05, 0.04, 5);
     const fl = new THREE.BufferGeometry(); fl.setAttribute('position', new THREE.Float32BufferAttribute([0, H + 0.68, f - 0.1, 0, H + 0.34, f - 0.1, 0.75, H + 0.5, f - 0.05, 0, H + 0.68, f - 0.1, 0.75, H + 0.5, f - 0.05, 0, H + 0.34, f - 0.1], 3)); fl.computeVertexNormals(); part(Q.P, fl, band);
-    for (let k = -f; k <= f; k += 1) Q.solids.push([-e * 0.6, k, 0.75], [e * 0.6, k, 0.75]); Q.solids.push([0, -f, 0.7]);
+    Q.shades.push([0, 0, w * 0.55, h, l, 0]); for (let k = -f; k <= f; k += 1) Q.solids.push([-e * 0.6, k, 0.75], [e * 0.6, k, 0.75]); Q.solids.push([0, -f, 0.7]);
   });
 }
 // a king's round pavilion: a wall of cloth in two colours, a high roof with a hem, a gold ball, a long flag; the door to +z
 function pavilion(T, x, z, ry, cloth = K.white, band = K.red, r = 3.4) {
   sub(T, x, z, ry, (Q) => {
-    const y = Q.y(0, 0), n = 16, wh = 2.2;
+    const y = Q.y(0, 0), n = 16, wh = 2.2; Q.shades.push([0, 0, r * 1.7, wh + 1, r * 1.7, 0]);
     for (let i = 0; i < n; i++) { const a = (i / n) * 2 * PI, b = ((i + 1) / n) * 2 * PI, mid = (a + b) / 2, door = Math.abs(Math.atan2(Math.sin(mid), Math.cos(mid))) < 0.25; if (door) continue; const L = 2 * r * Math.sin(PI / n); Q.box(i % 2 ? band : cloth, L + 0.02, wh + 0.4, 0.05, Math.sin(mid) * r * 0.985, y - 0.3, Math.cos(mid) * r * 0.985, mid); Q.solids.push([Math.sin(mid) * r, Math.cos(mid) * r, 0.75]); }
     part(Q.P, new THREE.ConeGeometry(r + 0.45, 2.1, n, 1, true), cloth, 0, y + wh + 1.05, 0); part(Q.P, new THREE.CylinderGeometry(r + 0.46, r + 0.5, 0.42, n, 1, true), band, 0, y + wh - 0.08, 0); part(Q.P, new THREE.ConeGeometry(r * 0.42, 0.95, n, 1, true), band, 0, y + wh + 1.66, 0);
     Q.box(0x33241a, 1.2, 2.0, 0.05, 0, y, r * 0.93); Q.lay(band, 1.4, 2.2, 0, r + 1.0, 0, 0.03); Q.stick(C.wood, [0, y + wh + 1.9, 0], [0, y + wh + 3.7, 0], 0.05, 0.04, 6); part(Q.P, new THREE.SphereGeometry(0.13, 8, 6), C.gold, 0, y + wh + 3.75, 0);
@@ -190,6 +191,8 @@ export const SETS_MID = {
       T.hut(2.4, -6.4, 2.2, -0.35); T.shed(-4.4, -7, 3.6, 2.8, 0.1, { h: 2.1 }); T.wall(5.4, -4.6, 7.6, -1.6, 1.0, 0.28);
       for (const [x, z] of [[-3.4, -4.2], [-2.7, -4.6], [-4.1, -4.7], [4.6, -3.2]]) T.thing('basket', x, z, x, null, 0x7d6242); T.thing('heap', -7.4, -4.4); T.thing('heap', -8.2, -5.2, 1); T.thing('logs', 6.6, -6.6, 1.1); T.thing('jar', 0.4, -4.3); T.thing('jar', 0.9, -4); T.thing('weapons', -5.2, -5.6, 0.7); T.thing('rope', -2, -5.6); T.wheel(-6.2, -5.6, 0.8, 0.3);
       T.fire(-0.6, -2.9, 0.34); T.lamp(1.1, -4.5, 1.2, 'hand'); palm(T, 8.6, -7.4, 6.4, 7); T.lay(C.mat, 1, 2, -4.4, -7);
+      // on the side of the moat: his barrow of earth, straw, a fence with washing, a lamp in a tree's shade
+      T.chariot(-6.4, 8.2, 0.7, true); stack(T, 7.4, 9.4, 0.85); tree(T, 12, 5.4, 4.2, 8.2, 65); T.lamp(4.4, 7.6, 1.4); T.thing('planks', 1.6, 9.6, 0.2); for (let i = 0; i < 4; i++) { const x = -3 + i * 1.7; T.stick(C.wood, [x, T.y(x, 11) - 0.2, 11], [x, T.y(x, 11) + 1.5, 11], 0.05, 0.04, 5); T.solids.push([x, 11, 0.4]); } T.stick(C.straw, [-3, T.y(-3, 11) + 1.4, 11], [2.1, T.y(2.1, 11) + 1.4, 11], 0.015, 0.015, 3); T.hang(C.linen, 1.3, 0.9, -1.9, T.y(-1.9, 11) + 1.4, 11, 0, 3); T.hang(K.red, 1.2, 0.8, 0.8, T.y(0.8, 11) + 1.4, 11, 0, 3);
     },
   },
   // The festival ground of Varanavata (ch04).  The critical edition: the festival of Pashupati draws the city out.  Lamps, drums, the
@@ -364,6 +367,28 @@ export const SETS_MID = {
   },
 
   // ------------------------------------------------------------------ the banks, the yards and the posts of chapter 4
+  // Before the west gate, where the roads leave: sellers under cloths, a shade tree with a bench round it, loaded carts, a gateway of garlands
+  // over the road, flags.  The wall of the town stands behind it in the east.
+  gate_ground: {
+    see: 150, keep: 210, crowd: { bodies: 5, tris: 420 },
+    make(T) {
+      stall(T, -11.6, 4.6, 2.1, C.linen, GOODS.fruit); stall(T, -12.4, -1.6, 1.5, C.ochre, GOODS.grain); stall(T, -10.4, -7.6, 1.0, C.blue, GOODS.pots); stall(T, 9.4, -11.4, -0.5, C.red, GOODS.flowers);
+      tree(T, 3.4, -15, 5.2, 9.8, 81); part(T.P, new THREE.CylinderGeometry(2.1, 2.3, 0.45, 14), 0xb09070, 3.4, T.y(3.4, -15) + 0.18, -15); T.thing('jar', 6, -13); T.thing('jar', 6.5, -13.4, 0, null, C.dark); T.thing('bench', -1.8, -12.8, 0.1);
+      T.chariot(12.6, 3.4, 2.4, true); T.beast('bullock', 14.8, 6, 2.2, 0); for (const [x, z, n] of [[12.4, -2.6, 0], [13.1, -2.2, 1], [12.7, -3.3, 2]]) T.thing('sack', x, z, n); T.thing('chest', 11.4, -3.6, 0.5); T.thing('rolls', 12, -4.4, 0.2); T.box('timber', 2.2, 0.45, 0.7, 14.2, T.y(14.2, 9), 9, 0.4);
+      sub(T, -1, 14.6, 0.35, (Q) => { for (const k of [-1, 1]) { Q.pillar(k * 3.4, 0, Q.y(k * 3.4, 0) + 5, 0.2); Q.flag(k * 4.8, 0, 7.4, k < 0 ? C.red : C.ochre, 2.2); } Q.box('timber', 8.2, 0.28, 0.32, 0, Q.y(0, 0) + 4.95, 0); for (let i = 0; i < 17; i++) part(Q.P, new THREE.ConeGeometry(0.13, 0.42, 4).rotateX(PI), i % 2 ? C.leaf : C.ochre, -3.2 + i * 0.4, Q.y(0, 0) + 4.72 - 0.1 * Math.sin(i * 0.4), 0.1); });
+      pennants(T, -14.6, 7.6, -7.6, -13.6, 4.4); T.lamp(-7.6, 7.8, 1.8); T.lamp(7.4, -9, 1.8);
+    },
+    people(T) { for (const [x, z, tx, tz, k] of [[-12.3, 5, 0, 2, 'sell'], [-13.2, -1.6, 0, -1, 'sell'], [-11, -8, 0, -4, 'sell'], [9.8, -12.2, 4, 0, 'sell'], [-9.6, 3.4, -11.6, 4.6, 'talk'], [-9.8, -2.4, -12, -1.6, 'point'], [2, -12.6, 0, 0, 'sit'], [4.4, -12.5, 0, 0, 'sit'], [11.4, 1.8, 12.6, 3.4, 'carry'], [13.4, 7, 14.8, 6, 'tend']]) T.watch(x, z, tx, tz, k); }, open: day,
+  },
+  // The resting place at the ford of the Hindon (ch04, ch06): a shed for travellers, a tree, a cart, stakes that show the way through the water.
+  ford_rest: {
+    see: 150, keep: 210, crowd: { bodies: 3, tris: 420 },
+    make(T) {
+      const e = bank(T, (Q) => { for (const k of [-3.4, 3.4]) for (const z of [-2.4, 1.4, 5.2, 9]) { const y = Math.max(Q.y(k, z), (Q.sea ?? -9) - 0.6); Q.stick(C.dark, [k, y - 0.4, z], [k, y + 1.9, z], 0.09, 0.07, 6); Q.box(C.linen, 0.3, 0.18, 0.04, k, y + 1.6, z + 0.08); } reedBelt(Q, 8, 26, 2.2); }, 90); const a = e ? Math.atan2(e[1], e[2]) : 0;
+      sub(T, 0, 0, a, (Q) => { Q.shed(-11, -4, 6, 3.6, 1.1, { h: 2.5 }); Q.fire(-8, 0.6, 0.45); Q.thing('bench', -9.4, 1.8, 1.4); Q.thing('jar', -9.6, -1.6); Q.thing('jar', -9.2, -2.1); tree(Q, 11, -6, 4.8, 9.2, 82); Q.chariot(12.6, 2.6, 0.5, true); Q.beast('bullock', 9.8, 4.6, 0.8, 1); Q.thing('sack', 10.4, 1.4); Q.thing('sack', 10.9, 0.8); Q.flag(-6.2, 6.4, 6.2, C.ochre, 2); });
+    },
+    people(T) { const e = shore(T, 90); sub(T, 0, 0, e ? Math.atan2(e[1], e[2]) : 0, (Q) => { for (const [x, z, tx, tz, k] of [[-9.3, 1.7, -8, 0.6, 'sit'], [-7, 1.8, -8, 0.6, 'sit'], [11.4, 3.8, 12.6, 2.6, 'tend']]) Q.watch(x, z, tx, tz, k); }); }, open: (h) => h >= 5.5 && h < 21,
+  },
   // Where Vidura's boatman waits (ch04): a hidden landing: a short stage, reeds, one boat, his hut and a covered lamp.
   boat_landing: {
     see: 130, keep: 190,

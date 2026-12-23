@@ -2044,6 +2044,8 @@
    "at": {
     "settlement": "hastinapura"
    },
+   "set": "gate_ground",
+   "clear_radius_m": 15,
    "offset_m": [-595, 60],
    "kind": "gate",
    "chapters": [4, 18],
@@ -2058,6 +2060,8 @@
    "at": {
     "poi": "hindon_ford"
    },
+   "set": "ford_rest",
+   "clear_radius_m": 15,
    "offset_m": [0, 0],
    "kind": "ford",
    "chapters": [4, 13],

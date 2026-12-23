@@ -21,9 +21,11 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0);
 export const C = { wood: 0x6b4a2c, dark: 0x4a321e, pale: 0x8a6a44, red: 0x9c2f22, ochre: 0xb8862f, gold: 0xc9973a, linen: 0xe6dcc4, blue: 0x2f4a6e, straw: 0xc2a45c, clay: 0x9a5b3a, sand: 0xc4a878, nut: 0x5a3a22, mat: 0xb89a5e, stone: 0x8d8574, leaf: 0x55692f };
 
 // ---------------------------------------------------------------- the maker of one set
+const SHADE = new THREE.MeshBasicMaterial();
 export class Maker {
   // y(x, z): the ground there, measured from the ground of the set's middle
-  constructor(y) { this.y = y; this.bins = new Bins(); this.P = []; this.P.flames = []; this.seats = []; this.beasts = []; this.solids = []; this.R = rng(7); }
+  constructor(y) { this.y = y; this.bins = new Bins(); this.P = []; this.P.flames = []; this.seats = []; this.beasts = []; this.solids = []; this.shades = [];         // shades: tents, for the camera alone: [x, z, width, height, depth, turn]
+    this.R = rng(7); }
   // a box of a kit material, or painted (a colour); y: of its foot over the ground of the middle
   box(key, w, h, d, x, y, z, ry = 0, rx = 0, rz = 0, rep = 1.4) {
     const g = new THREE.BoxGeometry(w, h, d);
@@ -407,6 +409,7 @@ export class ScenePlaces {
     const T = new Maker((x, z) => { const [a, b] = at2(x, z), y = g.world.heightAt(g.sceneOf(V(o.x + a, 0, o.z + b)), false); return y === null ? 0 : y - gy; }); T.sea = 0.65 - gy;          // (the river's level, land/height.js)
     S.make(T, state, g); const group = new THREE.Group(); group.name = 'set:' + l.set; group.position.copy(o); group.rotation.y = S.turn || 0;
     group.add(...setMeshes(T, g)); g.root.add(group);
+    for (const [x, z, w, h, d, ry] of T.shades) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), SHADE); m.name = 'shade'; m.visible = false; m.position.set(x, T.y(x, z) + h / 2, z); m.rotation.y = ry; group.add(m); }
     const L = { group, state, tile: e, solids: [], T, who: null, r: l.set === 'arena' ? 80 : l.clear_radius_m || 9 }; this.live.set(l.id, L);
     if (T.beasts.length) beasts(g, group, T.beasts).catch(() => {});
     // what is in the way: on a built tile told to its list (main.js treeAt), on the open land asked by game.js bump
@@ -429,7 +432,7 @@ export class ScenePlaces {
   // the town's cattle and dogs stay out of a set (x, z in the scene)
   grazing(x, z) { for (const L of this.live.values()) if (L.state !== 'old') { const c = this.g.sceneOf(L.group.position); if ((c.x - x) ** 2 + (c.z - z) ** 2 < L.r * L.r) return true; } return false; }
   // walls and roofs the follow camera keeps on the hero's side of (main.js)
-  walls() { this.blockers = []; for (const L of this.live.values()) for (const m of L.group.children) if (/^dress_(mud|thatch)$/.test(m.name)) this.blockers.push(m); for (const p of this.g.props.values()) if (p.look && p.look.userData.walls) this.blockers.push(...p.look.userData.walls); }
+  walls() { this.blockers = []; for (const L of this.live.values()) for (const m of L.group.children) if (/^(dress_(mud|thatch)|shade)$/.test(m.name)) this.blockers.push(m); for (const p of this.g.props.values()) if (p.look && p.look.userData.walls) this.blockers.push(...p.look.userData.walls); }
   testApi() { return { live: () => [...this.live].map(([id, L]) => ({ id, state: L.state, meshes: L.group.children.length, solids: L.solids.length, people: L.who ? L.who.children.length : 0 })), list: () => (this.list || []).map((l) => [l.id, l.set]) }; }
 }
 // the meshes of a set: one a material, one for the painted things, one for the flames
