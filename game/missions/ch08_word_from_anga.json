@@ -153,7 +153,7 @@
           "lead_flag": { "flag": "ch08.big_lead", "meters": 500 },
           "cut_to_m": 1500
         } },
-        { "id": "change_horses", "type": "go_to", "optional": true, "hud": { "key": "m.ch08_word_from_anga.o.relay", "en": "Change horses at the Doab relay station.", "hi": "दोआब की डाक-चौकी पर घोड़े बदलो।" }, "location": "loc_doab_relay", "radius_m": 15 }
+        { "id": "change_horses", "type": "go_to", "optional": true, "hud": { "key": "m.ch08_word_from_anga.o.relay", "en": "Change horses at the Doab relay station.", "hi": "दोआब की दूत-पड़ाव पर घोड़े बदलो।" }, "location": "loc_doab_relay", "radius_m": 15 }
       ],
       "fail": [
         { "id": "lost_race", "when": { "type": "flag", "flag": "ch08.kanaka_first", "equals": true }, "reason": { "key": "m.ch08_word_from_anga.f.lost", "en": "Shakuni's man reached the palace first. Duryodhana heard the news from his uncle's spy.", "hi": "शकुनि का आदमी पहले महल पहुँच गया। दुर्योधन ने समाचार अपने मामा के जासूस से सुना।" } }
@@ -294,7 +294,7 @@
 
   "medals": [
     { "id": "big_lead", "text": { "key": "m.ch08_word_from_anga.medal.lead", "en": "Reach the palace with Kanaka out of sight behind you.", "hi": "ऐसे महल पहुँचो कि कनक पीछे दिखे भी नहीं।" }, "check": { "type": "flag", "flag": "ch08.big_lead", "equals": true } },
-    { "id": "relay", "text": { "key": "m.ch08_word_from_anga.medal.relay", "en": "Change horses at the Doab relay.", "hi": "दोआब की डाक-चौकी पर घोड़े बदलो।" }, "check": { "type": "objective_done", "objective": "change_horses" } },
+    { "id": "relay", "text": { "key": "m.ch08_word_from_anga.medal.relay", "en": "Change horses at the Doab relay.", "hi": "दोआब की दूत-पड़ाव पर घोड़े बदलो।" }, "check": { "type": "objective_done", "objective": "change_horses" } },
     {
       "id": "quick_hands",
       "text": { "key": "m.ch08_word_from_anga.medal.quick_hands", "en": "Stop the groom in under twenty breaths.", "hi": "बीस साँसों में साईस को रोको।" },

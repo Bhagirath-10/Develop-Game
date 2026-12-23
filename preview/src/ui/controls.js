@@ -215,7 +215,9 @@ export class Controls {
       for (const [id, t] of this.upIds) if (now - t > 5000) this.upIds.delete(id);
       // the click carries the touch's pointer id (Chrome); without one, a click soon after a button's touch
       const mine = e.pointerId !== undefined && e.pointerId > 0 ? this.upIds.has(e.pointerId) : this.lastUp && now - this.lastUp < 900;
-      if (!mine || (e.target.closest && e.target.closest('.hc-btn'))) return;
+      // (a button that acts on the press, data-down, does nothing with a click; the letters' leaf and other buttons that
+      // act on the click are not theirs: one slid under the finger, and the whistle opened the letters)
+      if (!mine || (e.target.closest && e.target.closest('.hc-btn[data-down]'))) return;
       this.upIds.delete(e.pointerId); this.lastUp = 0; e.preventDefault(); e.stopImmediatePropagation();
     }, true);
     this.wheel.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') this.wheelPoint(e.clientX, e.clientY); });
@@ -382,15 +384,16 @@ export class Controls {
         if (s.stick) {
           const inp = this.h.input; inp.stick.x = inp.stick.y = 0; inp.stick.edge = false; inp.stick.on = false; this.stickHome();
           // a tap (no walk) on a foe on the left side: lock onto him too (doc 18 MO8)
-          if (performance.now() - s.t0 < 350 && Math.hypot(t.clientX - s.x0, t.clientY - s.y0) < 14 && !this.h.bow.aiming) this.h.melee.lockAtScreen(t.clientX, t.clientY);
+          if (e.timeStamp - s.ts0 < 350 && Math.hypot(t.clientX - s.x0, t.clientY - s.y0) < 14 && !this.h.bow.aiming) this.h.melee.lockAtScreen(t.clientX, t.clientY);
           continue;
         }
-        const dt = performance.now() - s.t0, dx = t.clientX - s.x0, dy = t.clientY - s.y0;
+        // (the time of the touches themselves: a busy frame between them, half a second on a slow phone, does not make a
+        // swipe or a tap slow: the roll was lost)
+        const dt = e.timeStamp - s.ts0, dx = t.clientX - s.x0, dy = t.clientY - s.y0;
         this.lastLook = { ms: Math.round(e.timeStamp - s.ts0), dx: Math.round(s.x - s.x0), dy: Math.round(s.y - s.y0), x0: Math.round(s.x0) };      // (the tests)
         // a quick swipe on the right side in a fight: the dodge, in that direction (doc 08 C5.1)
         if (dt < 350 && Math.hypot(dx, dy) > 60 && this.h.ctxNow === 'melee') this.swipe = { dx, dy };
         // a quick swipe up on the right half out of a fight: the wind's gust (Settings > Guide > Wind, src/game/guide.js)
-        // (the time of the touches themselves: a busy frame between them does not make the flick slow)
         // (and its way by the last move seen: a lift reports no new place on some devices)
         else if (e.timeStamp - s.ts0 < 400 && s.y - s.y0 < -70 && Math.abs(s.x - s.x0) < (s.y0 - s.y) * 0.6 && s.x0 > innerWidth * 0.5) { this.h.input.tap('t:gust'); if (document.body.dataset.guidance === 'wind' && s.pitch0 !== undefined) this.h.state.camPitch = s.pitch0; }     // (the camera's tilt of the flick undone)
         // a tap while in dhyana: mark the target under it (doc 08 C4.4)
