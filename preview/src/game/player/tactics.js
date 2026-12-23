@@ -856,11 +856,21 @@ export class Tactics {
   // armed groom, on the keyboard too) the main weapon comes out when a fight starts (a foe within 12 m), and goes back
   // once it is over (4 s with nobody near); a weapon he chose himself is left in his hand, and one he put away himself
   // in the fight stays away until it is over
+  // a fight in which a dead man fails the mission ("Use fists. Do not kill."), and which has no rule that turns the blade
+  // flat (non_lethal): the sword stays where it is unless he draws it himself (it came out by itself and killed the thief)
+  noKill() {
+    const sys = this.g.sys, st = sys.ctx && sys.ctx.stage; if (!st || !st.fail || !st.fail.length) return false;
+    if (this.nkFor !== st) { this.nkFor = st; const dead = []; const walk = (w) => { if (!w) return; if (w.type === 'npc_dead') dead.push(w.npc); for (const x of w.of || []) walk(x); }; for (const f of st.fail) if (f.when && f.when.type !== 'not') walk(f.when); this.nkDead = dead; }
+    return this.nkDead.length > 0 && sys.activeDefeat().some((o) => { const q = o.def.params || {}; return this.nkDead.includes(o.def.target) && !(q.nonlethal || q.non_lethal || q.scare_only || q.tackle || q.use_calm); });
+  }
   autoDraw(near, any, dt) {
     const h = this.h, w = h.weapons;
     if (this.declined) { if (!near) { this.calmT += dt; if (this.calmT > 4) { this.declined = false; this.calmT = 0; } } else this.calmT = 0; return; }
     const busy = h.mount.riding || h.mount.driving || h.moves.swim || h.carry.held || h.melee.practiceOnly || h.wheelOpen || h.bow.aiming || (this.g.inputLocked && this.g.inputLocked())
-      || !!(h.fair && h.fair.fists && h.fair.fists());          // a lesson with bare fists (fair_fight.js): no weapon comes out
+      || !!(h.fair && h.fair.fists && h.fair.fists())          // a lesson with bare fists (fair_fight.js): no weapon comes out
+      || this.noKill();
+    // (it came out for the fight before this one: away with it)
+    if (this.autoDrawn && w.drawn && w.current === this.autoDrawn && w.def && w.def.lethal && this.noKill()) { w.holster(); this.autoDrawn = null; this.log.push('auto_sheathe no_kill'); return; }
     if (near && !w.drawn && !busy) {
       const main = w.selected && w.selected !== 'bow' && w.selected !== 'fists' && w.carried(w.selected) ? w.selected : w.waist === 'sword' ? 'sword' : w.back !== 'bow' ? w.back : null;
       if (main && w.choose(main)) { this.autoDrawn = main; this.calmT = 0; h.say(main, 1); this.log.push('auto_draw ' + main); }
