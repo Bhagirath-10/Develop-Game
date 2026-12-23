@@ -176,7 +176,7 @@
           "target": "obj_karna_chariot",
           "location": "loc_hastina_steps",
           "radius_m": 20,
-          "params": { "gentle": false, "cut_to_m": 300 }
+          "params": { "passenger": "karna", "gentle": false, "cut_to_m": 300 }
         },
         {
           "id": "line",
@@ -399,7 +399,7 @@
           "target": "obj_karna_chariot",
           "location": "loc_karna_house",
           "radius_m": 8,
-          "params": { "gentle": true, "jolt_counter": "jolts", "cut_to_m": 300 }
+          "params": { "passenger": "karna", "gentle": true, "jolt_counter": "jolts", "cut_to_m": 300 }
         },
         {
           "id": "physician",

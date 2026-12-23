@@ -10,6 +10,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { serve } from './serve.mjs';
 import { unlike, TWINS } from './src/game/city_rules.js';
+import { knownParts } from './part_names.mjs'; knownParts('CITY_PARTS', ['look', 'market', 'lane', 'gate', 'night', 'horse', 'fear', 'scene', 'cost']);
 
 const require = createRequire(import.meta.url);
 let playwright;

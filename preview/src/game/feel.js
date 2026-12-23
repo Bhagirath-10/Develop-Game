@@ -355,6 +355,7 @@ export class Feel {
     this.stampEl.classList.remove('on'); void this.stampEl.offsetWidth; this.stampEl.classList.add('on');
     clearTimeout(this._stampT); if (!this.hold) this._stampT = setTimeout(() => this.stampEl.classList.remove('on'), 4200);
   }
+  heroCard() { const c = document.querySelector('.hs-card'); return !!c && c.classList.contains('on'); }          // ui/hero_wheel.js card
   // the start card goes by the clock too (game time stood still in some side missions and it stayed into the middle,
   // over the objective: doc 20), and once the first objective is up and it was read for a while
   tickCard(dt) {
@@ -364,10 +365,12 @@ export class Feel {
       const slowTest = (this.g.timeScale ?? 1) < 0.5;          // (a test holds it on screen with game.slow)
       if (!slowTest && !this.hold && (this.cardT > 6.5 || (this.cardT > 3 && hud.render.objective && !this.g.cine))) { hud.card.classList.remove('on'); hud.cardLeft = 0; }
     }
+    // the hero's own card ("You are Bhanu of Anga ...") has the same corner: the name of the place waits, or gives way
+    const who = this.heroCard(); if (who && this.stampEl.classList.contains('on')) { this.dropStamp(); this.stampWait = 0.4; this.stampAge = 0; }
     if (this.stampWait != null) {
       this.stampAge = (this.stampAge || 0) + dt;
       if (this.stampAge > 20 && !this.hold) { this.stampWait = null; this.stampAge = 0; }          // (the scene was long: too late now)
-      else if (this.hold || (!hud.card.classList.contains('on') && !this.talking())) { this.stampWait -= dt; if (this.stampWait <= 0) { this.stampWait = null; this.stampAge = 0; this.showStamp(); } }
+      else if (this.hold || (!hud.card.classList.contains('on') && !who && !this.talking())) { this.stampWait -= dt; if (this.stampWait <= 0) { this.stampWait = null; this.stampAge = 0; this.showStamp(); } }
     }
     // a side job's band that waited for a talk to end (8 s at the most)
     const q = this.bandQ;

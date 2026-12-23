@@ -271,11 +271,11 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch10_cushions_for_the_new_hall.o.to_hall",
-            "en": "Drive to the main door of the new hall.",
-            "hi": "नई सभा के मुख्य द्वार तक गाड़ी ले जाओ।"
+            "en": "Drive to the steps before the new hall.",
+            "hi": "नई सभा की सीढ़ियों तक गाड़ी ले जाओ।"
           },
           "target": "obj_cart",
-          "location": "loc_sabha_hall_door",
+          "location": "loc_hastinapura_palace_gate",
           "radius_m": 12
         },
         {

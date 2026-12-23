@@ -22,7 +22,7 @@ A stops the player, B looks or feels broken, C is small. "Check" names the part 
 | 14 | C | Under a low porch roof the rider is hidden | Ride under a porch | open |
 | 15 | B | On foot, pressed with the stick against a wall at his side: the camera sits 0.7 m off and he is not drawn, an empty lane | 8.810, 9.638, stick right and down for 3 s | repaired: the camera comes round to the open side (`camclear.js` WallSwing), looked at, check (test_doc21 CAM) |
 | 16 | B | Phone held upright: the top buttons lie on each other, the line "Next: ..." on the small map | Turn the phone upright | the buttons repaired (a column at the left edge), looked at, check (test_doc21 UP); the line "Next: ..." was not touched, the game is played sideways |
-| 17 | C | The name label lies under the subtitle | A scene beside a speaker | open |
+| 17 | C | The name label lies under the subtitle | A scene beside a speaker | repaired: ui/label_declutter.js keeps names off the words being spoken, from the first frame of a line; test_labels.mjs |
 
 ## Tried and good
 

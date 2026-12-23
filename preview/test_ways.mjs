@@ -9,6 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
+import { knownParts } from './part_names.mjs'; knownParts('WAYS_ONLY', ['races'], true);
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), json = (f) => JSON.parse(fs.readFileSync(path.join(HERE, '../game/world', f)));
 const el = () => ({ style: {}, classList: { add() {}, remove() {}, contains: () => false }, appendChild() {}, addEventListener() {}, removeEventListener() {}, setAttribute() {}, getContext: () => null, querySelectorAll: () => [], querySelector: () => null });

@@ -9,6 +9,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { serve } from './serve.mjs';
+import { knownParts } from './part_names.mjs'; knownParts('RIDES_ONLY', ['fight', 'ways'], true);
 
 const require = createRequire(import.meta.url);
 let playwright;
@@ -170,7 +171,8 @@ try {
     await place(); await E(() => window.__preview.hero._h.mount.mount()); await sleep(700);
     await E(([gait, v]) => { const P = window.__preview, h = P.hero._h, g = P.game._game, m = h.mount, x = m.horse; m.gait = gait; x.speed = v;
       const f = { x: Math.sin(x.yaw), z: Math.cos(x.yaw) }; const n = [...g.npcs.values()].find((q) => q.obj && !q.gone && !q.down && !q.watch && !q.rides && q.obj.visible); if (!n) return; const p = x.pos.clone(); p.x += f.x * 4; p.z += f.z * 4; n.pos.copy(p.sub(g.root.position)); n.obj.position.copy(n.pos); window.__at = x.pos.clone(); }, [gait, v]);
-    await sleep(6000); await frames(10); const r = await E(() => { const m = window.__preview.hero._h.mount; return { gait: m.gait, speed: +m.horse.speed.toFixed(1), went: +m.horse.pos.distanceTo(window.__at).toFixed(1), blocked: window.__preview.hero._h.state.blocked }; });
+    // (until he is past him, a minute at the most: a slow machine draws few pictures in 6 s, he was 5 m on and trotting)
+    await sleep(6000); await page.waitForFunction(() => { const x = window.__preview.hero._h.mount.horse; return x && x.pos.distanceTo(window.__at) > 6.2; }, null, { timeout: 60000, polling: 300 }).catch(() => {}); await frames(4); const r = await E(() => { const m = window.__preview.hero._h.mount; return { gait: m.gait, speed: +m.horse.speed.toFixed(1), went: +m.horse.pos.distanceTo(window.__at).toFixed(1), blocked: window.__preview.hero._h.state.blocked }; });
     check(`at a ${word} a man is in the way: he steps aside and the horse goes on (it stood there for good)`, r.gait > 0 && r.speed > 2 && r.went > 6, r);
   }
 

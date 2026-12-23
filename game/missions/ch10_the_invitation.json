@@ -61,7 +61,8 @@
             "en": "No saddle and no stirrups: grip with the knees. A trot keeps pace with the chariot; a gallop leaves it behind.",
             "hi": "न काठी, न रकाब: घुटनों से पकड़ो। दुलकी चाल रथ के साथ चलती है; सरपट उसे पीछे छोड़ देती है।"
           }
-        }
+        },
+        { "do": "set_npc_task", "id": "vidura", "task": "follow_player" }
       ],
       "objectives": [
         {
