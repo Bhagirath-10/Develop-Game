@@ -416,6 +416,17 @@
       ],
       "objectives": [
         {
+          "id": "riders",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch16_the_arrow_carrier_p.o.riders",
+            "en": "Turn back the Kaurava horsemen chasing the king's chariot (6).",
+            "hi": "राजा के रथ का पीछा करते कौरव घुड़सवारों को लौटाओ (6)।"
+          },
+          "target": "npc_s_cavalry",
+          "count": 6
+        },
+        {
           "id": "escort_king",
           "type": "escort",
           "hud": {
@@ -427,20 +438,9 @@
           "location": "loc_pandava_camp",
           "radius_m": 25,
           "params": {
-            "by_chariot": false,
+            "after": "riders", "by_chariot": false,
             "cut_to_m": 183
           }
-        },
-        {
-          "id": "riders",
-          "type": "defeat",
-          "hud": {
-            "key": "m.ch16_the_arrow_carrier_p.o.riders",
-            "en": "Turn back the Kaurava horsemen chasing the king's chariot (6).",
-            "hi": "राजा के रथ का पीछा करते कौरव घुड़सवारों को लौटाओ (6)।"
-          },
-          "target": "npc_s_cavalry",
-          "count": 6
         }
       ],
       "fail": [

@@ -138,7 +138,7 @@
           "do": "spawn_prop",
           "id": "obj_follower_group",
           "model": "pilgrim_group_x3",
-          "location": "loc_hastinapura_west_gate"
+          "location": "loc_pramana_banyan"
         },
         {
           "do": "spawn_npc",

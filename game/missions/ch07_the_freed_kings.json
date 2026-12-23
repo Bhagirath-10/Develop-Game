@@ -97,7 +97,7 @@
       "checkpoint": true,
       "on_enter": [
         { "do": "set_time", "hour": 21 },
-        { "do": "spawn_prop", "id": "obj_neem_branches", "model": "neem_branch_low_x3", "location": "loc_doab_tank" }
+        { "do": "spawn_prop", "id": "obj_neem_branches", "model": "neem_branch_low_x3", "location": "loc_doab_station_well" }
       ],
       "objectives": [
         { "id": "to_station", "type": "drive_chariot", "hud": { "key": "m.ch07_the_freed_kings.o.station", "en": "The king is burning with fever. Stop at the road station.", "hi": "राजा ज्वर से तप रहे हैं। सड़क की चौकी पर रुको।" }, "params": { "passenger": "old_king", "cut_to_m": 300 }, "target": "obj_kings_chariot", "location": "loc_doab_waystation", "radius_m": 20 },
