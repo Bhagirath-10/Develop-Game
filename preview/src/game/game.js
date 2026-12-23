@@ -854,7 +854,7 @@ class Game {
   walkPath(n, dt) { if (this.moveToward(n, n.path[0], dt)) n.path.shift(); }
   princeShoots(n, dt) {
     // the princes shoot at the butts while nothing lies on the range and the player is not shooting there
-    if (this.arch || this.spent || this.cine || !n.loaded) return;
+    if (this.arch || this.spent || this.cine || !n.loaded || (n.act && n.act.id !== 'shoot_bow')) return;
     if (flat(n.pos).distanceTo(flat(this.heroF0())) > 120) return;
     n.shootT -= dt; if (n.shootT > 0) return;
     n.shootT = 4 + Math.random() * 5;
@@ -940,6 +940,22 @@ class Game {
     this.arch = { objectiveId: e.objectiveId, target: this.runner.ctx?.stage?.objectives.find((o) => o.id === e.objectiveId)?.target, minigame: e.minigame, total: e.params.arrows || e.params.max_shots || 5, left: e.params.arrows || e.params.max_shots || 5, hits: 0, need: this.runner.ctx?.stage?.objectives.find((o) => o.id === e.objectiveId)?.count || 1, inFlight: 0, done: false, draw: 0, drawing: false };
     this.flight.wind.copy(this.rangePerp).multiplyScalar((e.params.wind || 0) * 4);
     this.touchButtons(true); this.bowLesson.begin();
+  }
+  // the view turns to the targets as the shooting begins (they were behind the player: he looked at Arjuna's face); his own
+  // hand on the view, or a drawn bow, ends it
+  turnToTargets(a, dt) {
+    if (a.look === null) return;
+    const S = this.state, h = this.sceneOf(this.heroF0());
+    if (a.look === undefined) {
+      const all = this.arrowTargets(), own = all.filter((t) => (/bird/.test(a.target || '') ? t.kind === 'bird' : t.kind === 'straw')), T = own.length ? own : all;
+      if (!T.length) { a.look = null; return; }
+      const c = T.reduce((v, t) => v.add(flat(t.centre).sub(flat(h))), V()).divideScalar(T.length); const yaw = Math.atan2(c.x, c.z);
+      const off = Math.abs(Math.atan2(Math.sin(yaw - S.camYaw), Math.cos(yaw - S.camYaw)));
+      a.look = off > 0.35 && c.length() > 3 ? { yaw, left: 0.9, last: S.camYaw } : null; if (!a.look) return;
+    }
+    const L = a.look; L.left -= dt;
+    if (a.drawing || L.left <= 0 || Math.abs(S.camYaw - L.last) > 0.004) { a.look = null; return; }
+    S.camYaw = lerpAngle(S.camYaw, L.yaw, 1 - Math.exp(-dt * 7)); L.last = S.camYaw; if (S.speed < 0.1) S.yaw = S.camYaw;
   }
   stopArchery() { if (this.arch && this.arch.drawing) audio.bowCancel(); this.arch = null; this.aiming = false; this.hud.archery(null); this.flight.wind.set(0, 0, 0); this.touchButtons(false); if (this.nocked) { this.c.hero.obj.remove(this.nocked); this.nocked = null; } this.arc && (this.arc.visible = false); }
   aimDir() { const y = this.state.camYaw, p = this.state.camPitch; return V(Math.sin(y) * Math.cos(p), Math.sin(p), Math.cos(y) * Math.cos(p)); }
@@ -1232,6 +1248,7 @@ class Game {
     const a = this.arch;
     if (!a) return;
     if (a.drawing && a.left > 0) a.draw = Math.min(1, a.draw + dt / 0.7);
+    this.turnToTargets(a, dt);
     if (this.aiming) this.state.yaw = this.state.camYaw;
     // an arrow on the string while drawing; a dotted arc at full draw (Kripa's lesson)
     if (a.drawing && !this.nocked) { this.nocked = arrowMesh(); this.nocked.position.set(-0.1, 1.45, 0.3); this.c.hero.obj.add(this.nocked); audio.bowDraw(this.launchPoint()); }
