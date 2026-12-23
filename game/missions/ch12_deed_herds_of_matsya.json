@@ -425,11 +425,7 @@
           },
           "location": "loc_matsya_ghosha_1",
           "radius_m": 30,
-          "params": {
-            "formation": "column",
-            "keep_within_m": 40,
-            "crew_role": "suta_driver"
-          }
+          "params": { "formation": "column", "keep_within_m": 40, "crew_role": "suta_driver", "cut_to_m": 300 }
         }
       ],
       "next": [
@@ -509,7 +505,7 @@
           "params": {
             "from_chariot": true,
             "spare_fleeing": true,
-            "struck_fleeing_flag": "ch12.struck_fleeing",
+            "on_kill_flag": "ch12.struck_fleeing",
             "avoid_herd": true
           }
         },
@@ -575,6 +571,7 @@
             "en": "Ride ahead with Nila to the bends below the pass. The cowherds are waiting there with the drums.",
             "hi": "नीला के साथ आगे दर्रे के नीचे के मोड़ों तक जाओ। ग्वाले वहाँ ढोल लिए प्रतीक्षा कर रहे हैं।"
           },
+          "params": { "cut_to_m": 150 },
           "location": "loc_raiders_pass",
           "radius_m": 60
         },
@@ -703,7 +700,7 @@
           "count": 6,
           "params": {
             "spare_fleeing": true,
-            "struck_fleeing_flag": "ch12.struck_fleeing"
+            "on_kill_flag": "ch12.struck_fleeing"
           }
         }
       ],
@@ -766,7 +763,7 @@
           "count": 8,
           "params": {
             "spare_fleeing": true,
-            "struck_fleeing_flag": "ch12.struck_fleeing"
+            "on_kill_flag": "ch12.struck_fleeing"
           }
         }
       ],
@@ -881,10 +878,7 @@
           },
           "location": "loc_banganga_ford",
           "radius_m": 30,
-          "params": {
-            "herding": true,
-            "with": "herd"
-          }
+          "params": { "herding": true, "with": "herd", "cut_to_m": 150 }
         },
         {
           "id": "hold",
@@ -972,10 +966,7 @@
           "target": "npc_cow",
           "location": "loc_matsya_ghosha_1",
           "radius_m": 30,
-          "params": {
-            "herding": true,
-            "count_in_counter": "cows_home"
-          }
+          "params": { "herding": true, "count_in_counter": "cows_home", "cut_to_m": 150 }
         },
         {
           "id": "counted",
@@ -1582,8 +1573,8 @@
       "id": "mercy",
       "text": {
         "key": "m.ch12_deed_herds_of_matsya.medal.mercy",
-        "en": "Let every fleeing rider go.",
-        "hi": "हर भागते सवार को जाने दो।"
+        "en": "Beat the riders without killing one.",
+        "hi": "एक को भी मारे बिना सवारों को हराओ।"
       },
       "check": {
         "type": "not",
