@@ -1073,8 +1073,8 @@
   "fail_tips": {
     "boy_bitten": {
       "key": "m.side_w_nishada_boy.tip.boy_bitten",
-      "en": "Stay at his side; shout at the dogs.",
-      "hi": "उसके पास रहो; कुत्तों पर चिल्लाओ।"
+      "en": "Stay at his side and drive the dogs off.",
+      "hi": "उसके पास रहो और कुत्तों को भगाओ।"
     }
   }
 }

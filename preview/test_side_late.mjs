@@ -73,8 +73,10 @@ for (const [n, p] of plays.entries()) {
         // (honest: a small game runs in real time, so the clock of the play does too while one is open; else its minutes are not a player's)
         if (ap.opts.honest) { const frame = ap.frame.bind(ap), fast = ap.opts.simPerFrame; ap.frame = (dt) => { ap.opts.simPerFrame = g.runner.clockHeld && g.runner.clockHeld() ? ap.opts.step : fast; frame(dt); }; }
         const watch = ap.watch.bind(ap);
+        // and a picture as he comes to the place of a goal, on foot or in a boat: what stands there is to be seen
+        const come = new Set(), goalNear = () => { for (const o of g.runner.tracker?.active || []) { const d = o.def, km = d.location && o.state === 'active' && g.runner.ctx.resolveLocation(d.location); if (!km || come.has(d.id)) continue; const q = g.kmToF0(km), h = g.heroF0(); if (Math.hypot(q.x - h.x, q.z - h.z) < 22) { come.add(d.id); return 'at-' + d.id; } } return null; };
         const spent = window.__late.spent = {};      // game seconds by what the robot did (its note without the numbers)
-        ap.watch = () => { watch(); if (ap.opts.honest && !ap.paused) { const w = `${g.runner.ctx?.stageId}: ${g.runner.dialogue.current ? 'scene ' + g.runner.dialogue.current : String(ap.why || '').replace(/[-\d.]+/g, '#').slice(0, 50)}`; spent[w] = (spent[w] || 0) + ap.opts.step; } const l = window.__late; if (pics && !ap.paused && !window.__faces.ready && !l.ready && l.want && ap.simT - l.t >= 0.05) { l.ready = l.want; l.want = null; ap.paused = true; ap.renderLeft = 3; } };
+        ap.watch = () => { watch(); if (ap.opts.honest && !ap.paused) { const w = `${g.runner.ctx?.stageId}: ${g.runner.dialogue.current ? 'scene ' + g.runner.dialogue.current : String(ap.why || '').replace(/[-\d.]+/g, '#').slice(0, 50)}`; spent[w] = (spent[w] || 0) + ap.opts.step; } const l = window.__late; if (pics && !l.want && !l.ready && !ap.paused && !g.cine) { l.want = goalNear(); if (l.want) l.t = ap.simT; } if (pics && !ap.paused && !window.__faces.ready && !l.ready && l.want && ap.simT - l.t >= 0.05) { l.ready = l.want; l.want = null; ap.paused = true; ap.renderLeft = 3; } };
       });
     }, { fl: p.flags, choice: p.choice, pics: PICS });
     for (;;) {

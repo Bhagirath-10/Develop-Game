@@ -301,8 +301,8 @@
           "type": "minigame",
           "hud": {
             "key": "m.side_w_physician.o.hold",
-            "en": "Hold the leg steady while Bhishak sets the bone. Breathe with the man.",
-            "hi": "जब भिषक हड्डी बैठाए, टाँग स्थिर पकड़े रहो। उस आदमी के साथ साँस लो।"
+            "en": "Hold the leg steady while Bhishak sets the bone.",
+            "hi": "जब भिषक हड्डी बैठाए, टाँग स्थिर पकड़े रहो।"
           },
           "target": "npc_x_porter_nanda",
           "minigame": "wheel_fitting",

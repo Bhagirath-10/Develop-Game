@@ -122,8 +122,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.side_job_navika.o.row",
-            "en": "Row them to the far landing. Keep her nose into the current.",
-            "hi": "उन्हें दूसरी ओर के घाट तक ले चलो। नाव की नाक धारा की ओर रखो।"
+            "en": "Row them to the far landing. Keep a straight line.",
+            "hi": "उन्हें दूसरी ओर के घाट तक ले चलो। नाव सीधी रखो।"
           },
           "location": "loc_ganga_far_landing",
           "radius_m": 10,

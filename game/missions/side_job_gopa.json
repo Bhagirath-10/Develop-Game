@@ -205,8 +205,8 @@
           "type": "defend",
           "hud": {
             "key": "m.side_job_gopa.o.guard",
-            "en": "Wolves at the edge of the grass! Keep them off the herd. Shout, wave the staff, use a torch.",
-            "hi": "घास के किनारे भेड़िए! उन्हें झुंड से दूर रखो। चिल्लाओ, लाठी घुमाओ, मशाल लो।"
+            "en": "Wolves at the edge of the grass! Stay with the herd.",
+            "hi": "घास के किनारे भेड़िए! झुंड के साथ रहो।"
           },
           "target": "obj_kuru_herd",
           "time_limit_s": 45,
