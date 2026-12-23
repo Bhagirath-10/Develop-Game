@@ -44,7 +44,7 @@ for (const [size, w, h] of [['phone', 640, 360], ['desktop', 1280, 720]]) for (c
     if (lang === 'hi') check(`${tag}: no English in Hindi`, !/[A-Za-z]{2,}/.test(all), all);
     else check(`${tag}: proper names with a capital`, !/\b(anga|arjuna|bhima|drona|drupada|ganga|karna)\b/.test(all), all);
     if (L.params.verses || L.params.lines) check(`${tag}: heard once first`, r.learn, r);
-    if (L.params.mode === 'conch_breath') check(`${tag}: a breath, not words`, r.kind !== "recite", r);
+    if (L.params.mode === 'conch_breath') check(`${tag}: a breath, not words`, r.kind !== 'recite', r);
   }
   if (process.env.SAY_SHOTS !== '0') for (const [id, k] of [['ch17_water_for_karna', 0], ['ch08_the_treasure_home', 1], ['ch09_the_tribute_count', 0], ['ch12_prep_drums_and_torches', 0], ['ch17_deed_night_raid', 0], ['side_re_wounded_traveller', 2]]) {
     const L = list.find((x) => x.m === id); if (!L) continue;

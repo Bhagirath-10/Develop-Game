@@ -1,4 +1,4 @@
-// The missions' small games (systems.js startMinigame opens one): seven that feel different, each round some seconds long,
+// The missions' small games (systems.js startMinigame opens one): eight that feel different, each round some seconds long,
 // each learned from its picture and one line.
 //   heave    hold and let go at the right strain: wheels, axles, a leg under a cart, the bellows
 //   beat     blows in a rhythm: pins, iron
