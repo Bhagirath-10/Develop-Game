@@ -1574,8 +1574,8 @@
      "name": "Ganga steps of Kampilya",
      "kind": "tirtha",
      "pos_km": [
-      13.492,
-      3.47
+      13.605,
+      3.06
      ],
      "basis": "DESIGN"
     },
@@ -1584,8 +1584,8 @@
      "name": "Ganga ferry of Kampilya",
      "kind": "ferry",
      "pos_km": [
-      13.495,
-      3.33
+      13.535,
+      3.17
      ],
      "basis": "DESIGN"
     },
