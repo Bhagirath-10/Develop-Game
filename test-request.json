@@ -1,0 +1,14 @@
+{
+ "preview_run": "51092513419",
+ "tests": [
+  {
+   "name": "side_late-ch02_crowd_guard-0-ch02_ra",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch02_crowd_guard:0/ch02_race_for_anga:0/ch02_sons_of_the_reins:0/ch02_karnas_challenge:0",
+    "PLAY_TIME_S": "420",
+    "WHO": "1"
+   }
+  }
+ ]
+}
