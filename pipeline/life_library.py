@@ -102,9 +102,12 @@ Z = {
                  out_m=1.4, fill=0.85, seed=9, sets=dict(stoop_pots=3, cot_rest=3, cooking=3, cow_tied=4, goats_tied=3, grain_work=2, dung_drying=3, hens=3, dog_rest=2, storage=1, stool_pot=1)),
 }
 lib = LP.library_from_catalogues()
-GUESS = dict(cow=(0.7, 2.4), bullock=(0.85, 2.7), calf=(0.45, 1.5), goat=(0.4, 1.15), dog=(0.3, 1.0), chicken=(0.22, 0.42), horse=(0.75, 2.5))
+GUESS = dict(cow=(0.7, 2.4), bullock=(0.85, 2.7), calf=(0.45, 1.5), goat=(0.4, 1.15), dog=(0.3, 1.0), chicken=(0.22, 0.42), horse=(0.75, 2.5),
+             # wild, working and war animals: in no set (missions place them); the birds do not block the way
+             elephant=(1.46, 4.08), elephant_work=(1.48, 4.08), elephant_war=(1.66, 4.08), elephant_young=(0.88, 2.18), chital=(0.36, 1.3), chital_doe=(0.26, 1.12), jackal=(0.16, 0.82), donkey=(0.4, 1.68), vulture=(0.28, 0.78), crow=(0.1, 0.44))
 for a, (w, l) in GUESS.items():
-    lib['animals'].setdefault(a, dict(kind='animal', box=[-w / 2, -l / 2, w / 2, l / 2], blocks=a not in ('chicken',), lod_tris=[0, 0]))
+    lib['animals'].setdefault(a, dict(kind='animal', box=[-w / 2, -l / 2, w / 2, l / 2], blocks=a not in ('chicken', 'vulture', 'crow'), lod_tris=[0, 0]))
+for a in ('vulture', 'crow'): lib['animals'][a]['blocks'] = False
 L = dict(schema_version='1.0',
  about='Street life of towns and villages (doc 12): which props (pipeline/props.py) and animals (pipeline/animals.py) go where, in sets, with density and seeds, and what must be kept clear. pipeline/life_plan.py turns this and a settlement layout (tile_build.settlement_plan) into placements; tests/test_life.py checks both.',
  units=dict(spacing_m='metres between anchors along an edge or a row', fill='share of anchors that get a set (0..1), times the settlement density', band_m='metres from the block edge the set must stay in (house fronts: + into the street; courtyards: in from the edge)',

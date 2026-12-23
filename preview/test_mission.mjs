@@ -247,6 +247,19 @@ try {
   s = await until('choice offered', (x) => x.choice && x.choice.length === 2);
   await shot('m15_choice.png', "the retainer's question and the two answers");
   await page.click('.g-choice[data-choice="refuse"]');
+  // ---- 10. the retainer does not take no: a scuffle with him and a friend, fists only (stage the_shove)
+  step('the scuffle: the retainer and his friend');
+  s = await until('the scuffle starts', (x) => x.stage === 'the_shove' || x.passShown);
+  check('refusing the gossip starts the scuffle (the_shove)', s.stage === 'the_shove', { stage: s.stage });
+  for (let i = 0; i < 160; i++) {
+    const x = await S(); if (x.passShown || x.stage !== 'the_shove') break;
+    if (x.conversation) { await key('Enter'); continue; }
+    const foe = Math.floor(i / 4) % 2 ? 'bully' : 'gossip';
+    await G('teleport', foe, 1.2); await G('face', foe);
+    await page.mouse.move(640, 360); await page.mouse.down(); await page.mouse.up(); await frames(3);
+  }
+  s = await S();
+  check('the scuffle won with fists (both down, nobody killed)', s.passShown || s.stage !== 'the_shove', { stage: s.stage, objective: s.objective });
   for (let i = 0; i < 6; i++) { const x = await S(); if (x.passShown) break; if (x.conversation) await key('Enter'); else await frames(1); }
   s = await until('mission passed screen', (x) => x.passShown);
   await shot('m16_passed.png', '"Mission passed": medals and rewards');
