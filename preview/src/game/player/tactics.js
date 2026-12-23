@@ -257,7 +257,9 @@ export class Tactics {
       const crouch = this.h.moves.crouch;
       // (seen: within his sight and not behind a wall, doc 21 C4; heard: a fight or a sprint close by; struck; called)
       const heard = d < 8 && (!!this.h.melee.attack || this.h.moves.mode === 'sprint');
-      const sees = (d < (crouch ? D.sneakSight : D.sight) && this.seesHero(n)) || heard || n.hurt || T.alerted;
+      // (sneaking, he is seen only in front of a man (his eyes: 120 degrees) or right behind him, under 2 m)
+      const inView = !crouch || d < 2 || this.facesHero(n, hero) > 0.5;
+      const sees = (d < (crouch ? D.sneakSight : D.sight) && inView && this.seesHero(n)) || heard || n.hurt || T.alerted;
       if (!sees || heroDown) { n.speed = 0; n.faceTarget = d < D.sight * 1.5 && !crouch ? hero.clone() : null; return true; }
       T.engaged = true; T.engagedAt = now();
       const b = this.bandOf(n);
@@ -371,6 +373,14 @@ export class Tactics {
     if (T.losAt && t - T.losAt < 0.25) return T.los;
     T.losAt = t; T.los = !lineBlocked(g, g.sceneOf(n.pos).add(V(0, 1.55, 0)), this.h.state.pos.clone().add(V(0, 1.25, 0)));
     return T.los;
+  }
+  // how much he faces the hero: his forward . (him -> hero), 1 = straight at him
+  facesHero(n, hero) { const to = flat(hero).sub(flat(n.pos)); const L = to.length(); if (L < 1e-3) return 1; return (Math.sin(n.yaw) * to.x + Math.cos(n.yaw) * to.z) / L; }
+  // a foe who has really turned on the hero: he saw him and comes, winds up, strikes or calls; a watchman who chases him
+  hostile(n) {
+    if (n.tac) return n.tac.engaged && (!this.h.moves.crouch || ['approach', 'windup', 'strike', 'recover', 'call', 'charge', 'aim'].includes(n.tac.state) || this.h.melee.flinch > 0);
+    if (n.watch) return n.mode === 'chase' && !!n.sees;
+    return n.task === 'fight_player';
   }
   wallTo(n) { const g = this.g; return wallBetween(this.h.wallAhead, g.sceneOf(n.pos), this.h.state.pos); }
   // the way to a spot at angle a, r m from the hero: round him (along a ring at his distance) while the spot is on the
@@ -773,7 +783,8 @@ export class Tactics {
     const foes = g.sys.foes().filter((n) => n.tac && n.tac.engaged && !n.down && n.task === 'fight_player');
     // a fight: a man fighting him (tactics), or a mission's foe to defeat, within 12 m
     this.getUp(dt);
-    const near = g.sys.foes().some((n) => n.obj && n.pickups === undefined && (n.tac ? n.tac.engaged : true) && g.sceneOf(n.pos).distanceTo(h.state.pos) < 12);
+    // (no weapon by itself while he sneaks past men who have not turned on him, nor for a calm watchman: tactics.hostile)
+    const near = g.sys.foes().some((n) => n.obj && n.pickups === undefined && this.hostile(n) && g.sceneOf(n.pos).distanceTo(h.state.pos) < 12);
     this.autoDraw(near, foes.length > 0, dt);
     this.drawSigns(foes);
     for (const r of this.horses) { const sp = r.loose ? 0 : (r.n.tac && r.n.tac.hSpeed) || 0; animateHorse(r.H, sp, dt); if (r.n.tac) r.n.tac.hSpeed = 0; }

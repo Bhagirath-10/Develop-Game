@@ -158,10 +158,10 @@ body.hc-menu #hero-ui .hc-stick { visibility: hidden; }
 // the hero, the player's own places from the layout editor); the top bar and its rail are placed here
 // the button names (data-hc) kept by the tests and the pad: [name, slot or bar]
 const BTN = [['attack', 'A'], ['second', 'B'], ['third', 'C'], ['dodge', 'D'], ['target', 'D'], ['context', 'X'], ['faster', 'B'], ['slower', 'D'],
-  ['weapon', 'top'], ['satchel', 'rail'], ['quick', 'rail'], ['whistle', 'rail'], ['more', 'rail'], ['view', 'tray'], ['heroes', 'tray']];
+  ['weapon', 'top'], ['satchel', 'rail'], ['quick', 'rail'], ['whistle', 'rail'], ['more', 'rail'], ['view', 'tray'], ['heroes', 'tray'], ['sneak', 'tray']];
 // (the letters' leaf comes and goes with a letter: at the outer end, so that no other button moves under a finger)
 const RAIL = ['patra', 'heroes', 'satchel', 'quick', 'whistle', 'more'];
-const TRAY = ['patra', 'view', 'heroes'];       // (heroes: the hero wheel, heroes.js; on the rail where the screen is wide enough)
+const TRAY = ['patra', 'view', 'heroes', 'sneak'];      // (sneak: in a fight, where Block has its place)       // (heroes: the hero wheel, heroes.js; on the rail where the screen is wide enough)
 const ACTION = ['attack', 'second', 'third', 'dodge', 'target', 'faster', 'slower', 'context'];
 // Settings > Tap, not hold (doc 18 HUD8, access.js): the held buttons as taps.  LATCH: a tap keeps it down until the
 // next tap (the guard, the bow's draw); DOUBLE: a double tap is the hold's own meaning (a hold still works as ever)
@@ -622,9 +622,12 @@ export class Controls {
     // the tray under "more": the view button and the Patra's leaf; a leaf that waits unread puts it on the rail
     const pt = this.patraBtn();
     const badge = !!(pt && pt.querySelector('.pt-badge.on'));
-    if (!L.view && !pt) delete L.more;
+    // with a weapon out (the fight's buttons: Block where Sneak was) Sneak stays under "more"
+    if (c === 'melee' && !riding) { L.sneak = ['crouch', 'crouch', this.t(h.moves.crouch ? 'stand' : 'crouch')]; if (!L.more) L.more = ['more', 'more', '']; }
+    if (!L.view && !pt && !L.sneak) delete L.more;
     const trayOn = !!(L.more && this.trayOpen);
     if (L.view && !trayOn) delete L.view;
+    if (L.sneak && !trayOn) delete L.sneak;
     if (pt && (badge || trayOn) && !h.wheelOpen && !(h.acts && h.acts.wheel.open)) L.patra = ['patra', null, ''];
     const menuKey = (h.social.menu ? 'M' : '') + (h.satchelOpen ? 'S' : '') + (h.shopOpen ? 'B' : '');
     const key = JSON.stringify(L) + this.set + (h.melee.blocking ? 'B' : '') + (h.bow.drawing ? 'D' : '') + menuKey + (trayOn ? 'T' : '') + (badge ? '!' : '') +

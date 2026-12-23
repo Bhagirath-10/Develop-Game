@@ -200,7 +200,8 @@ export class HeroControl {
     if (this.carry.held) return 'carry';
     if (this.weapons.bowReady || this.bow.aiming || (this.game && this.game.arch)) return 'bow';
     if (this.weapons.melee && this.weapons.drawn) return 'melee';
-    if (this.melee.foes().some((a) => a.pos(_a).distanceTo(this.state.pos) < 6)) return 'melee';
+    // (a fight: a foe within 6 m who has turned on him; a man who has not seen him leaves him sneaking: tactics.hostile)
+    if (this.melee.foes().some((a) => a.pos(_a).distanceTo(this.state.pos) < 6 && (a.kind !== 'mission' || this.tactics.hostile(a.ref)))) return 'melee';
     return 'foot';
   }
   // what the context button does here, for the prompt and the button's word
