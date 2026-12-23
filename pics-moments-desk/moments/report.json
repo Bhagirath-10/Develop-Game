@@ -1,0 +1,68 @@
+{
+ "at": "2026-12-23T03:09:10.480Z",
+ "runs": {
+  "desk_after": {
+   "checks": [],
+   "water": 0,
+   "feel": {
+    "n": {
+     "intro": 1,
+     "passed": 1,
+     "failed": 1,
+     "fainted": 1,
+     "seized": 1,
+     "call": 1,
+     "jobStart": 1,
+     "jobEnd": 1,
+     "cheer": 1,
+     "nod": 0,
+     "slowmo": 2,
+     "shake": 2,
+     "objective": 4
+    },
+    "log": [
+     "start ch01_school_of_arms",
+     "slowmo test",
+     "failed seen",
+     "passed",
+     "fainted",
+     "slowmo fainted",
+     "seized",
+     "job race",
+     "job end race won",
+     "cheer 1",
+     "call drona_range"
+    ],
+    "slow": 1,
+    "shake": 0,
+    "sweep": false,
+    "bars": false,
+    "choiceK": 0,
+    "shotPlans": 2,
+    "plan": null,
+    "stamp": null,
+    "lastStamp": "Armoury of the schoolHastinapura · Afternoon",
+    "lastBand": {
+     "kind": "jobwin",
+     "word": "Won",
+     "line": "Horse race"
+    },
+    "band": null,
+    "call": null,
+    "grade": null,
+    "stats": [
+     [
+      1,
+      "money"
+     ],
+     [
+      2.8,
+      "kirti"
+     ]
+    ],
+    "cheered": 1
+   },
+   "errors": []
+  }
+ }
+}
