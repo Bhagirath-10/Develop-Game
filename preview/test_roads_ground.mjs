@@ -10,6 +10,7 @@ import { makeSpec, WATER_Y } from './src/land/spec.js';
 import { LandFn } from './src/land/height.js';
 import { LandRoads } from './src/land/roads.js';
 import { buildChunk, gridHeight } from './src/land/build.js';
+import { build } from 'esbuild';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), J = (f) => JSON.parse(fs.readFileSync(path.join(HERE, '../game/world', f)));
 let failed = 0; const check = (w, ok, d) => { if (!ok) failed++; console.log(`${ok ? 'PASS' : 'FAIL'} ${w} ${JSON.stringify(d).slice(0, 600)}`); };
@@ -62,5 +63,18 @@ for (const grid of (process.env.ROADS_GRID || '64,32').split(',').map(Number)) {
     for (let i = 0; i <= 64; i++) for (const [k, B, s] of [[64 * 65 + i, b, 1], [i * 65 + 64, c, 33]]) { const p = Math.floor(i / 2); gap = Math.max(gap, Math.abs(a.h[k] - (i % 2 ? (B.h[p * s] + B.h[(p + 1) * s]) / 2 : B.h[p * s]))); for (let q = 0; q < 3; q++) { const o = Math.floor(i / 2), v = i % 2 ? (B.col[o * s * 3 + q] + B.col[(o + 1) * s * 3 + q]) / 2 : B.col[o * s * 3 + q]; worst = Math.max(worst, Math.abs(a.col[k * 3 + q] - v)); n++; } } }
   check('no hard line of colour where squares of different detail meet', worst < 0.002, { points: n, worst: +worst.toFixed(4) });
   check('no gap in the ground where squares of different detail meet', gap < 0.001, { points: n / 3, metres: +gap.toFixed(4) });
+}
+// a built tile's road: the same edge from the file as built (all first triangles of the pieces, then all second ones:
+// pipeline/tile_export.py flat_mesh) and from the phone's packed one (the two of a piece side by side: mobile_pack.mjs)
+{
+  const tmp = path.join(HERE, `.roadedge_${process.pid}.mjs`); let roadEdge;          // (bvh.js reads its worker as text: bundled, with the same three)
+  try { await build({ entryPoints: [process.env.ROADEDGE_SRC || path.join(HERE, 'src/render/roadedge.js')], bundle: true, format: 'esm', external: ['three'], loader: { '.txt': 'text' }, logLevel: 'error', outfile: tmp }); ({ roadEdge } = await import(tmp)); } finally { fs.rmSync(tmp, { force: true }); }
+  const N = 24, h = (z) => 2.4 - 1.9 * Math.max(0, (-z - 400) / 200), pos = [], uv = [], one = [], two = [], packed = [], grid = [];
+  for (let k = 0; k < N; k++) { const z = -390 - k * 10, o = k * 4; for (const [x, d] of [[495.5, 0.6], [504.5, 0.6], [504.5, -10.6], [495.5, -10.6]]) { pos.push(x, h(z + d) + 0.1, z + d); uv.push(x / 9, d / 9); } one.push(o, o + 1, o + 2); two.push(o, o + 2, o + 3); packed.push(o, o + 1, o + 2, o, o + 2, o + 3); }
+  for (let b = 0; b <= 100; b++) for (let a = 0; a <= 100; a++) grid.push(a * 10, h(-b * 10), -b * 10);
+  const mesh = (p, i) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); if (i) { g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(i); } return new THREE.Mesh(g, new THREE.MeshStandardMaterial()); };
+  const lay = async (i) => { const r = mesh(pos, i), g = new THREE.Group(), e = await roadEdge(r, mesh(grid), g); const I = r.geometry.index.array; let left = 0; for (let k = 0; k < I.length; k += 3) if (I[k] !== I[k + 1]) left++; return e && { pieces: e.userData.at.length / 2, bank: e.userData.bank.length / 2, left, p: [...e.geometry.attributes.position.array].join(), i: [...e.geometry.index.array].join() }; };
+  const A = await lay(packed.slice()), B = await lay([...one, ...two]);
+  check("a tile's road has its faded edge in both orders of the file, the same one", !!A && !!B && A.pieces === N && A.bank > 0 && A.left === 2 * (N - A.bank) && B.left === A.left && A.p === B.p && A.i === B.i, { packed: A && [A.pieces, A.bank, A.left], built: B && [B.pieces, B.bank, B.left] });
 }
 console.log(failed ? `FAILED ${failed}` : 'PASSED'); process.exit(failed ? 1 : 0);

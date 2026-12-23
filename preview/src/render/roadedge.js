@@ -24,14 +24,21 @@ export async function roadEdge(road, ground, group, { step = 10, size = 1000, lo
   const high = (x, z, or) => { const u = Math.max(0, Math.min(n - 1.001, x / step)), v = Math.max(0, Math.min(n - 1.001, -z / step)), a = Math.floor(u), b = Math.floor(v), s = u - a, t = v - b, h = (H[b * n + a] * (1 - s) + H[b * n + a + 1] * s) * (1 - t) + (H[(b + 1) * n + a] * (1 - s) + H[(b + 1) * n + a + 1] * s) * t; return Number.isNaN(h) ? or : h; };
   // the pieces: two triangles with a common side, their four corners in order round the piece
   const quads = [], seen = new Set();
-  for (let k = 0; k + 5 < I.length; k += 6) {
-    const A = [I[k], I[k + 1], I[k + 2]], b = [I[k + 3], I[k + 4], I[k + 5]].find((i) => !A.includes(i)), own = A.findIndex((i) => ![I[k + 3], I[k + 4], I[k + 5]].includes(i));
-    if (b === undefined || own < 0 || A.filter((i) => [I[k + 3], I[k + 4], I[k + 5]].includes(i)).length !== 2) return null;            // (not the pieces this knows: the road stays as it is)
+  // (the two stand side by side in a packed file; as built, all the first ones come before all the second ones)
+  const sides = new Map(), pair = new Map(), side = (a, b) => (a < b ? a + ',' + b : b + ',' + a);
+  for (let k = 0; k + 2 < I.length; k += 3) for (let e = 0; e < 3; e++) {
+    const key = side(I[k + e], I[k + (e + 1) % 3]), o = sides.get(key);
+    if (o === undefined) sides.set(key, k); else if (pair.has(o) || pair.has(k)) return null; else { pair.set(o, k); pair.set(k, o); }          // (not the pieces this knows: the road stays as it is)
+  }
+  for (let k = 0; k + 2 < I.length; k += 3) {
+    const k2 = pair.get(k); if (k2 === undefined) return null; if (k2 < k) continue;
+    const A = [I[k], I[k + 1], I[k + 2]], B = [I[k2], I[k2 + 1], I[k2 + 2]], b = B.find((i) => !A.includes(i)), own = A.findIndex((i) => !B.includes(i));
+    if (b === undefined || own < 0) return null;
     const q = [A[own], A[(own + 1) % 3], b, A[(own + 2) % 3]], X = q.map((i) => P[i * 3]), Z = q.map((i) => P[i * 3 + 2]);
     // (two roads that leave a gate together lie in the same place: one fringe)
     const same = X.concat(Z).map((v) => Math.round(v * 5)).sort().join(); if (seen.has(same)) continue; seen.add(same);
     let area = 0; for (let i = 0; i < 4; i++) area += X[i] * Z[(i + 1) % 4] - X[(i + 1) % 4] * Z[i];
-    quads.push({ k, q, X, Z, s: Math.sign(area), x0: Math.min(...X), x1: Math.max(...X), z0: Math.min(...Z), z1: Math.max(...Z) });
+    quads.push({ k, k2, q, X, Z, s: Math.sign(area), x0: Math.min(...X), x1: Math.max(...X), z0: Math.min(...Z), z1: Math.max(...Z) });
   }
   const covered = (x, z, me) => { for (const Q of quads) { if (Q === me || x < Q.x0 || x > Q.x1 || z < Q.z0 || z > Q.z1) continue; let inside = true; for (let i = 0; i < 4 && inside; i++) { const j = (i + 1) % 4; inside = ((Q.X[j] - Q.X[i]) * (z - Q.Z[i]) - (Q.Z[j] - Q.Z[i]) * (x - Q.X[i])) * Q.s > 0; } if (inside) return true; } return false; };
   const pos = [], uv = [], col = [], idx = [], at = [], ends = [], bank = [];
@@ -48,7 +55,7 @@ export async function roadEdge(road, ground, group, { step = 10, size = 1000, lo
     let low = Infinity, lift = 0; for (let s = 0; s <= 1; s += 0.25) for (let t = 0; t <= 1; t += 0.25) { const y = bil(Y_, s, t), h = high(bil(X_, s, t), bil(Z_, s, t), y); low = Math.min(low, h); lift = Math.max(lift, y - h); }
     Q.bank = low < WATER_Y + 0.56 || lift > 0.14;
     if (Q.bank) {
-      bank.push((Q.x0 + Q.x1) / 2, (Q.z0 + Q.z1) / 2); for (let e = 1; e < 6; e++) I[Q.k + e] = I[Q.k];
+      bank.push((Q.x0 + Q.x1) / 2, (Q.z0 + Q.z1) / 2); for (const t of [Q.k, Q.k2]) I[t + 1] = I[t + 2] = I[t];
       const cut = [0, 0, 0, 0], len = [0, 0, 0, 0];
       for (let i = 0; i < 4; i++) { const j = (i + 1) % 4, dx = Q.X[j] - Q.X[i], dz = Q.Z[j] - Q.Z[i]; len[i] = Math.hypot(dx, dz) || 1; if (covered((Q.X[i] + Q.X[j]) / 2 + (dz / len[i]) * Q.s * 0.12, (Q.Z[i] + Q.Z[j]) / 2 - (dx / len[i]) * Q.s * 0.12, Q)) cut[i] = 0.6; }
       const s0 = cut[3] / len[0], s1 = 1 - cut[1] / len[0], t0_ = cut[0] / len[1], t1 = 1 - cut[2] / len[1], ns = Math.max(2, Math.round(len[0] / 1.5)), nt = Math.max(2, Math.round(len[1] / 1.5)), base = pos.length / 3;
