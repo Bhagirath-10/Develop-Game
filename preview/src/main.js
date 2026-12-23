@@ -466,22 +466,24 @@ async function loadRest(rest, others, startPos, startYaw) {
       world.nearAt = null; world.cullAt = null; updateFarLand();
     }
   };
-  // what stands within 80 m of him first: the tiles that come so near, the trees, props and animals, the people, the
+  // what stands within 80 m of him first: the people, the trees, props and animals, the tiles that come so near, the
   // grass; the other tiles after them (they came first, and he stood alone in a bare street until the whole town was in)
   const at = world.toWorldKm(state.pos), by = new Map(manifest.tiles.map((t) => [t.id, t])), close = (id) => tileKm(by.get(id), at.x, at.y) < 0.08;
-  await tiles(rest.filter(close));
-  mark('near_tiles');
-  await world.lifeLoading();
-  for (const g of [world.near && world.near.group, world.props && world.props.group, world.animals && world.animals.models()]) await warm(g);
-  world.nearAt = null; world.updateTrees(state.pos);
-  mark('life');
+  // (the people stand up to 14 m from him, on the tile that is there; only one whose edge is that near comes before them)
+  await tiles(rest.filter((id) => tileKm(by.get(id), at.x, at.y) < 0.03));
   const rigs = await npcP;
   for (const r of rigs) if (r) await warm(r.root);
   placePeople(rigs, others, startPos, startYaw);
   mark('people');
+  await world.lifeLoading();
+  for (const g of [world.near && world.near.group, world.props && world.props.group, world.animals && world.animals.models()]) await warm(g);
+  world.nearAt = null; world.updateTrees(state.pos);
+  mark('life');
+  await tiles(rest.filter((id) => close(id) && !world.tiles.has(id)));
+  mark('near_tiles');
   if (ground) { await ground.prepareAsync(world, state.pos, pause); ground.lazy = false; ground.at = null; await warm(ground.group); }
   mark('grass');
-  await tiles(rest.filter((id) => !close(id)));
+  await tiles(rest.filter((id) => !close(id) && !world.tiles.has(id)));
   mark('tiles');
   world.nearAt = null; world.updateTrees(state.pos);
   await restDrawn; await warm(scene);                       // anything else (the mission's people that came in meanwhile)
