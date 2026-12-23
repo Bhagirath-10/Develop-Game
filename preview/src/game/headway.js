@@ -41,8 +41,13 @@ export class Headway {
     const to = this.spot(n, goal, stopAt); if (!to) { if (last) H.t = HOLD; return false; }
     if (!last && this.seen(to)) return false;                   // he does not pop up before the player's eyes either
     // (for the tests: what held him: a wall or prop a step ahead, a body, or nothing that is seen)
-    const sol = g.solid, dx = goal.x - n.pos.x, dz = goal.z - n.pos.z, dl = Math.hypot(dx, dz) || 1; let why = { dist: Math.round(dl * 10) / 10, task: n.task || (n.escort ? 'escort' : n.lead ? 'lead' : ''), stage: g.runner && g.runner.ctx ? g.runner.ctx.stageId : null };
+    const sol = g.solid, dx = goal.x - n.pos.x, dz = goal.z - n.pos.z, dl = Math.hypot(dx, dz) || 1; let why = { dist: Math.round(dl * 10) / 10, task: n.task || (n.escort ? 'escort' : n.lead ? 'lead' : ''), stage: g.runner && g.runner.ctx ? g.runner.ctx.stageId : null, blocked: Math.round((n.blocked || 0) * 10) / 10, tile: g.world.heightAt(g.sceneOf(n.pos), false) !== null, y: Math.round(n.pos.y * 10) / 10, detour: n.detour ? (n.detour.path ? 'path' : n.detour.none ? 'none' : 'asks') : '' };
     if (sol && sol.on) { const q = g.sceneOf(n.pos); q.x += (dx / dl) * 0.6; q.z += (dz / dl) * 0.6; why.held = !sol.clearAt(q, { self: n, people: false }) ? 'wall or prop' : !sol.clearAt(q, { self: n }) ? 'a body' : 'nothing seen'; }
+    { const at = g.sceneOf(n.pos), dir = at.clone().set(dx / dl, 0, dz / dl), nx = at.clone().addScaledVector(dir, 0.3); const r = [];
+      if (g.c.wallAhead && g.c.wallAhead(at, dir, 0.6)) r.push('wall'); if (g.c.treeAt && g.c.treeAt(nx, 0.3)) r.push('tree');
+      const gy = g.world.heightAt(nx, false), g0 = g.world.heightAt(at, false); if (gy !== null && gy < 0.15 && (g0 === null || gy < g0)) r.push('water rule (ground ' + gy.toFixed(2) + ')');
+      const hp = g.heroF0(); for (const m of [{ pos: hp, id: 'hero' }, ...g.npcs.values()]) if (m !== n && !m.gone && Math.hypot(m.pos.x - n.pos.x - (dx / dl) * 0.3, m.pos.z - n.pos.z - (dz / dl) * 0.3) < 0.75) r.push('person ' + (m.localId || m.npcId || m.id));
+      why.rules = r.join(', '); }
     g.placeNpc(n, g.onGround(to)); n.blocked = 0; n.detour = null; n._hw = null;
     this.counts[last ? 'last' : 'unseen']++; if (this.log.length < 40) this.log.push({ who: n.localId || n.npcId || n.id, t: Math.round(now), last, ...why });
     return true;
