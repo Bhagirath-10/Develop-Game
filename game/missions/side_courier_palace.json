@@ -427,12 +427,12 @@
         {
           "do": "start_timer",
           "timer": "gate",
-          "seconds": 240
+          "seconds": 290
         },
         {
           "do": "start_timer",
           "timer": "gate_half",
-          "seconds": 120
+          "seconds": 145
         },
         {
           "do": "show_hint",
