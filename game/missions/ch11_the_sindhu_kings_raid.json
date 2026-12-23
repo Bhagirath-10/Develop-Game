@@ -184,6 +184,8 @@
           "count": 1,
           "params": {
             "target_animal": "chital",
+            "shot_at": "deer",
+            "distance_m": 18,
             "clean_kill_flag": "ch11.p_clean_kill",
             "max_shots": 3
           }
