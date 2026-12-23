@@ -271,7 +271,7 @@
           "hud": {
             "key": "m.ch11_the_golden_plough.o.say_it",
             "en": "Tell Vidura, word for word, what the son of Pandu sent back.",
-            "hi": "विदुर को शब्दशः बताओ कि पाण्डु के पुत्र ने क्या उत्तर भेजा।"
+            "hi": "विदुर को शब्दशः बताओ कि पांडु के पुत्र ने क्या उत्तर भेजा।"
           },
           "params": {
             "minigame": "recite_message",

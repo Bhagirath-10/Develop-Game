@@ -126,13 +126,6 @@
           "model": "magadha_soldier",
           "location": "loc_doab_waystation_east"
         },
-        {
-          "do": "spawn_npc",
-          "id": "loyalists_3",
-          "npc": "npc_x_magadha_loyalist_young",
-          "model": "magadha_soldier",
-          "location": "loc_doab_waystation_west"
-        },
         { "do": "set_npc_task", "id": "loyalists", "task": "fight_player" },
         { "do": "play_dialogue", "conversation": "c_loyalists" }
       ],
@@ -140,9 +133,9 @@
         {
           "id": "stop_loyalists",
           "type": "defeat",
-          "hud": { "key": "m.ch07_the_freed_kings.o.stop_loyalists", "en": "Stop Jarasandha's men (3).", "hi": "जरासंध के आदमियों को रोको (3)।" },
+          "hud": { "key": "m.ch07_the_freed_kings.o.stop_loyalists", "en": "Stop Jarasandha's men (2).", "hi": "जरासंध के आदमियों को रोको (2)।" },
           "target": "obj_loyalists",
-          "count": 3,
+          "count": 2,
           "params": { "count_kills_in": "loyalists_killed" }
         },
         {

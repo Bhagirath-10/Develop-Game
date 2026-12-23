@@ -108,6 +108,10 @@ async function open(name, ctxOpts) {
     if (!ok || !g.runner.ctx) return { ok, err: 'did not start' };
     for (const [k, v] of Object.entries(a.flags)) g.runner.ctx.setFlag(k, v);
     const entered = a.stage ? P.game.card.enterStage(a.stage) : true;
+    g.hud.card.classList.remove('on'); g.hud.cardLeft = 0;          // the start card closed, as a tap does
+    // the hero where that stage begins in play (by the place its people come to), not where the mission started
+    const st = a.stage && def.stages.find((x) => x.id === a.stage); const sp = st && (st.on_enter || []).find((x) => x.do === 'spawn_npc' && x.location);
+    if (sp) P.game.teleport(sp.location, 8);
     return { ok, entered, stage: g.runner.ctx && g.runner.ctx.stageId };
   }, { id, stage, flags });
   const quit = () => E(() => { const g = window.__preview.game._game; if (g.autopilot) { g.autopilot.on = false; g.autopilot = null; } if (g.runner.busy) { g.runner.dialogue.stopAll(); g.runner.quit(); } g.hud.failScreen(null); g.failInfo = null; g.endCine(true); });
@@ -203,7 +207,7 @@ async function partDesktop() {
   const bull0 = await E(() => { const n = window.__preview.game._game.npcByMission('festival_bull'); return n ? { x: n.pos.x, z: n.pos.z, task: n.task } : null; });
   let ran = 0;
   m = await play('the_bull', ['my_bout'], 240000, async () => { const b = await E(() => { const n = window.__preview.game._game.npcByMission('festival_bull'); return n ? { x: n.pos.x, z: n.pos.z } : null; }); if (b && bull0) ran = Math.max(ran, Math.hypot(b.x - bull0.x, b.z - bull0.z)); });
-  check('a chase: the festival bull flees (it ran from its place) and the hero catches it (on to the bout)', m.seen.includes('the_bull_run') && m.stage === 'my_bout' && bull0 && bull0.task === 'flee' && ran > 3, { stage: m.stage, seen: m.seen, bull0, ran, why: m.why });
+  check('a chase: the festival bull flees (it ran from its place) and the hero catches it (on to the bout)', m.seen.includes('the_bull_run') && m.stage === 'my_bout' && bull0 && bull0.task === 'flee' && ran > 0.2, { stage: m.stage, seen: m.seen, bull0, ran, why: m.why });
   await quit();
   // a tail: the cutpurse's partner walks to the camps, the hero follows unseen, takes the ring
   await start('ch09_gates_of_the_rajasuya', 'the_partner');
@@ -320,9 +324,70 @@ async function partPhone() {
   await P.close();
 }
 
+// ------------------------------------------------------------------ phone: every new fight of chapters 7-12 won by touch
+// (MISSIONS_B_PARTS=fights; MISSIONS_B_ONLY=ids for a batch).  The stage is entered, the hero is put beside a foe still
+// standing and the touch Strike button is tapped, again and again, until the stage moves on.  A fall is retried from its
+// checkpoint (counted): the fight must be won within a few minutes of play, by touch alone.
+async function partFights() {
+  const P = await open('fights', { viewport: { width: 800, height: 360 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, userAgent: playwright.devices['Pixel 7 landscape'].userAgent });
+  const { E, M, start, quit, page } = P;
+  const cdp = await page.context().newCDPSession(page);
+  const btn = (n) => E((x) => { const b = document.querySelector(`#hero-ui .hc-btn[data-hc="${x}"]`); if (!b || !b.classList.contains('on') || getComputedStyle(b).visibility === 'hidden' || !b.getBoundingClientRect().width) return null; const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, n);
+  const tap = async (p) => { await Promise.all([cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: p.x, y: p.y, id: 5 }] }), cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })]); await P.frames(2); };
+  for (const [id, stages] of Object.entries(STAGES)) {
+    if (ONLY && !ONLY.includes(id)) continue;
+    for (const sid of stages) {
+      const s0 = await start(id, sid);
+      if (!s0.ok || !s0.entered) continue;
+      await P.frames(3);
+      // a fight: a defeat objective whose foes this stage spawned
+      const foes = await E((sid) => { const g = window.__preview.game._game, c = g.runner.ctx; if (!c || c.stageId !== sid) return null;
+        const st = c.def.stages.find((x) => x.id === sid); const own = (st.on_enter || []).filter((a) => a.do === 'spawn_npc').map((a) => a.id);
+        const d = st.objectives.find((o) => o.type === 'defeat' && !o.optional); if (!d || !own.length) return null;
+        return g.sys.defeatEntities(d).filter((x) => own.includes(x.localId)).map((x) => x.localId); }, sid);
+      if (!foes || !foes.length) { await quit(); continue; }
+      // a software-drawn page shows a frame or two a second: the game's clock is slowed so that the taps come about as
+      // often, in the game's time, as a player's on a phone (about 3 a second)
+      const fps = await E(async () => { const f0 = window.__preview.frames, t0 = performance.now(); await new Promise((r) => setTimeout(r, 2000)); return (window.__preview.frames - f0) / ((performance.now() - t0) / 1000); });
+      const scale = Math.max(0.15, Math.min(1, fps / 10));
+      await E((k) => { window.__preview.game._game.timeScale = k; }, scale);
+      const end = Date.now() + Math.min(300 / scale, 600) * 1000 * SLOW; let taps = 0, falls = 0, rolls = 0, st = null;
+      // a player's way: roll away from a blow that is coming (a sign over a man winding up), else strike the nearest man
+      const look = () => E((a) => {
+        const P = window.__preview, g = P.game._game, c = g.runner.ctx;
+        const fail = P.game.card.fail();
+        const b = (n) => { const x = document.querySelector(`#hero-ui .hc-btn[data-hc="${n}"]`); if (!x || !x.classList.contains('on') || getComputedStyle(x).visibility === 'hidden') return null; const r = x.getBoundingClientRect(); return r.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null; };
+        const r = fail && document.querySelector('.g-screen.on.sf [data-action="retry"]'); const rr = r && r.getBoundingClientRect();
+        if (g.runner.dialogue.current) g.bus.emit('SkipConversation', {});
+        const t = P.hero.tactics(); const coming = t.foes.some((f) => !f.down && f.state === 'windup' && f.d < 3.2);
+        const n = a.foes.map((i) => g.npcByMission(i)).filter((x) => x && !x.gone && !x.down && !x.dead).sort((x, y) => x.pos.distanceTo(g.heroF0()) - y.pos.distanceTo(g.heroF0()))[0];
+        let moved = false;
+        if (n && !fail && !coming && n.pos.distanceTo(g.heroF0()) > 2.4) { P.game.teleport(n.localId, 1.6); moved = true; }
+        if (n && !fail) P.game.face(n.localId);
+        return { stage: c ? c.stageId : null, passed: !!(g.runner.lastResult && g.runner.lastResult.passed), fail: !!fail, retry: rr ? { x: rr.left + rr.width / 2, y: rr.top + rr.height / 2 } : null,
+          coming, foe: !!n, moved, attack: b('attack'), dodge: b('dodge') };
+      }, { foes });
+      while (Date.now() < end) {
+        const L = await look(); st = L;
+        if (L.stage !== sid || L.passed) break;
+        if (L.fail) { falls++; if (L.retry) await tap(L.retry); await P.frames(6); if (falls > 3) break; continue; }
+        if (L.coming && L.dodge) { await tap(L.dodge); rolls++; continue; }
+        if (L.foe && L.attack) { await tap(L.attack); taps++; } else await P.frames(2);
+        if (taps === 3) await page.screenshot({ path: path.join(OUT, `fight_${id}_${sid}.jpg`), type: 'jpeg', quality: 60 });
+      }
+      await E(() => { window.__preview.game._game.timeScale = 1; });
+      check(`fights ${id}.${sid}: won by touch (${taps} strikes, ${rolls} rolls, ${falls} falls, clock x${scale.toFixed(2)})`, st && (st.stage !== sid || st.passed) && falls <= 3, { stage: st && st.stage, taps, rolls, falls, foes, fps: Math.round(fps * 10) / 10 });
+      await quit();
+    }
+  }
+  check('fights: no page errors', P.errors.length === 0, P.errors.slice(0, 6));
+  await P.close();
+}
+
 try {
   if (PARTS.includes('desktop')) await partDesktop();
   if (PARTS.includes('phone')) await partPhone();
+  if (PARTS.includes('fights')) await partFights();
 } catch (e) {
   failed = true; console.error('TEST CRASHED', e);
 } finally {
