@@ -22,6 +22,13 @@
   "player": {"start_as": "p_vasanti", "outfit": "own", "loadout": ["item_comb_of_ivory", "item_shuttered_lamp"], "keep_loadout_after": false},
   "kings_men": {"allowed": false, "max_level": 0, "clear_on_start": true},
   "retry": {"from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission"},
+  "fail_tips": {
+    "caught_out": {
+      "key": "m.ch09_whispers_in_the_camps.tip.caught_out",
+      "en": "Wait behind cover till he turns away.",
+      "hi": "ओट में रुको, जब तक वह मुड़ न जाए।"
+    }
+  },
   "replay": { "allowed": true},
   "start_stage": "briefing",
   "stages": [
@@ -70,6 +77,7 @@
             "en": "Walk through the kings' camps to the camp of Chedi.",
             "hi": "राजाओं के डेरों से होकर चेदि के डेरे तक चलो।"
           },
+          "params": { "cut_to_m": 150 },
           "location": "loc_chedi_camp",
           "radius_m": 20
         },
@@ -86,7 +94,7 @@
     {
       "id": "the_ladies",
       "checkpoint": true,
-      "on_enter": [{"do": "play_dialogue", "conversation": "c_ladies"}],
+      "on_enter": [{"do": "play_dialogue", "conversation": "c_ladies"}, { "do": "spawn_prop", "id": "seal_ring", "model": "gold_ring", "location": "loc_chedi_ladies_tent" }],
       "objectives": [
         {
           "id": "dress_hair",
@@ -107,6 +115,20 @@
           "hud": {"key": "m.ch09_whispers_in_the_camps.o.ask_more", "en": "Ask about the king, carefully.", "hi": "राजा के बारे में सावधानी से पूछो।"},
           "target": "npc_x_chedi_lady",
           "params": {"conversation": "c_ask"}
+        },
+        {
+          "id": "find_seal",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch09_whispers_in_the_camps.o.find_seal",
+            "en": "Pick up the seal ring by the mirror.",
+            "hi": "दर्पण के पास की मुहर-अँगूठी उठाओ।"
+          },
+          "target": "obj_seal_ring",
+          "location": "loc_chedi_ladies_tent",
+          "count": 1,
+          "optional": true,
+          "show_blip": false
         }
       ],
       "next": "the_council"
@@ -168,6 +190,41 @@
           "params": {"seconds": 50, "stay_in_radius_m": 3}
         }
       ],
+      "next": "the_search"
+    },
+    {
+      "id": "the_search",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "search_guard", "npc": "npc_s_palace_guard", "model": "guard_chedi", "location": "loc_chedi_ladies_tent" },
+        { "do": "set_npc_task", "id": "search_guard", "task": "stand_guard" },
+        { "do": "play_dialogue", "conversation": "c_search" }
+      ],
+      "objectives": [
+        {
+          "id": "slip_away",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch09_whispers_in_the_camps.o.slip_away",
+            "en": "A guard heard you. Slip back to the ladies' tent.",
+            "hi": "पहरेदार ने सुन लिया। छिपकर स्त्रियों के तंबू लौटो।"
+          },
+          "location": "loc_chedi_ladies_tent",
+          "radius_m": 4,
+          "params": { "watchers": ["search_guard"], "detect_meter_s": 2.0, "seen_flag": "ch09.vasanti_caught_out" }
+        }
+      ],
+      "fail": [
+        {
+          "id": "caught_out",
+          "when": { "type": "flag", "flag": "ch09.vasanti_caught_out", "equals": true },
+          "reason": {
+            "key": "m.ch09_whispers_in_the_camps.f.caught_out",
+            "en": "A Chedi guard caught you by the council tent.",
+            "hi": "चेदि के पहरेदार ने तुम्हें मंत्रणा-तंबू के पास पकड़ा।"
+          }
+        }
+      ],
       "next": "kanaka"
     },
     {
@@ -184,8 +241,8 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch09_whispers_in_the_camps.o.lose_kanaka",
-            "en": "Shakuni's man is on the lane. Get back to Vidura without him seeing where you go.",
-            "hi": "शकुनि का आदमी गली में है। उसके देखे बिना विदुर के पास लौटो।"
+            "en": "Get back to Vidura. Kanaka must not see.",
+            "hi": "विदुर तक लौटो। कनक न देखे।"
           },
           "location": "loc_vidura_lodging_ip",
           "radius_m": 4,
@@ -195,7 +252,8 @@
             "detect_meter_s": 2.5,
             "seen_flag": "ch09.kanaka_followed",
             "glance_flag": "ch09.kanaka_glanced",
-            "disguise_swap": "loc_cook_lines_ip"
+            "disguise_swap": "loc_cook_lines_ip",
+            "cut_to_m": 150
           }
         }
       ],
@@ -569,6 +627,18 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_search",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_s_palace_guard",
+          "mood": "stern",
+          "text": { "key": "d.ch09_whispers_in_the_camps.c_search.1", "en": "Who is behind the tent? Show yourself!", "hi": "तंबू के पीछे कौन? सामने आओ!" }
+        }
+      ]
     }
   ],
   "medals": [
@@ -598,6 +668,15 @@
         "hi": "चेदि की स्त्री से राजा की योजना सुन लो।"
       },
       "check": {"type": "flag", "flag": "ch09.lady_talked", "equals": true}
+    },
+    {
+      "id": "the_seal",
+      "text": {
+        "key": "m.ch09_whispers_in_the_camps.medal.the_seal",
+        "en": "Find the seal ring in the ladies' tent.",
+        "hi": "स्त्रियों के तंबू में मुहर-अँगूठी ढूँढो।"
+      },
+      "check": { "type": "objective_done", "objective": "find_seal" }
     }
   ],
   "rewards": {"nishka": 6, "xp": 280, "skill_xp": {"gudha": 60, "vak": 25}, "standing": {"kuru": 1}},
@@ -622,6 +701,7 @@
     {
       "kind": "design",
       "note": "Vidura's errand, the night in the Chedi camp, the lady, the overheard council and Kanaka are our own design; they foreshadow the epic events of the next mission and change none of them. Shishupala's words here are our invention in the spirit of his speech in the hall. New places: loc_vidura_lodging_ip (Vidura's lodging in the guest quarter at poi rajasuya_ground), loc_chedi_camp (camp of Chedi in loc_kings_camps_ip), loc_chedi_ladies_tent and loc_chedi_council_tent (tents inside loc_chedi_camp), loc_cook_lines_ip (cook fires of the sacrifice, between loc_kings_camps_ip and poi rajasuya_ground). Extras: npc_x_chedi_lady (s_queen_attendants), npc_x_chedi_captain (s_swordsman)."
-    }
+    },
+    { "kind": "design", "note": "Wave 8: the guard who hears Vasanti at the tent wall, and the seal ring, are our invention." }
   ]
 }

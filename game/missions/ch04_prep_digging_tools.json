@@ -125,7 +125,10 @@
           "do": "set_npc_task",
           "id": "watchman",
           "task": "sit"
-        }
+        },
+        {"do": "spawn_prop", "id": "lac_house_big", "model": "lac_house_new", "location": "loc_lac_house"},
+        {"do": "spawn_npc", "id": "purochana_men", "npc": "npc_s_palace_guard", "model": "guard_night", "location": "loc_builders_yard"},
+        {"do": "set_npc_task", "id": "purochana_men", "task": "stand_guard"}
       ],
       "objectives": [
         {
@@ -142,7 +145,9 @@
             "watchers": [
               "purochana_men"
             ],
-            "detect_meter_s": 1.5
+            "detect_meter_s": 1.5,
+            "cut_to_m": 60,
+            "sight_m": 22
           }
         },
         {
@@ -154,7 +159,8 @@
             "hi": "बूढ़ा चौकीदार जाग रहा है।"
           },
           "params": {
-            "conversation": "c_watchman"
+            "conversation": "c_watchman",
+            "after": "reach_yard"
           }
         }
       ],
@@ -195,11 +201,11 @@
           "type": "wait",
           "hud": {
             "key": "m.ch04_prep_digging_tools.o.hide_wait",
-            "en": "Hide behind the woodpile until he sleeps.",
-            "hi": "उसके सोने तक लकड़ी के ढेर के पीछे छिपे रहो।"
+            "en": "Wait in the dark until he sleeps.",
+            "hi": "अँधेरे में रुको, जब तक वह सो न जाए।"
           },
           "params": {
-            "seconds": 45,
+            "seconds": 20,
             "stay_hidden": true
           }
         }
@@ -215,7 +221,7 @@
           "reason": {
             "key": "m.ch04_prep_digging_tools.f.seen_waiting",
             "en": "The watchman saw you behind the woodpile.",
-            "hi": "पहरेदार ने तुम्हें लकड़ी के ढेर के पीछे देख लिया।"
+            "hi": "चौकीदार ने तुम्हें लकड़ी के ढेर के पीछे देख लिया।"
           }
         }
       ],
@@ -244,11 +250,13 @@
           "type": "collect",
           "hud": {
             "key": "m.ch04_prep_digging_tools.o.take_spades",
-            "en": "Take three iron spades.",
-            "hi": "तीन लोहे के फावड़े लो।"
+            "en": "Take three iron spades. Hide when the guard comes!",
+            "hi": "लोहे के तीन फावड़े लो। पहरेदार आए तो छिप जाओ!"
           },
           "target": "obj_iron_spades",
-          "count": 3
+          "count": 3,
+          "params": {"watchers": ["purochana_men"], "detect_meter_s": 1.6, "sight_m": 13, "comes_and_goes": {"who": "purochana_men", "at": "loc_builders_yard", "away_m": 28, "gone_s": 11, "stay_s": 4}},
+          "location": "loc_builders_yard"
         },
         {
           "id": "take_baskets",
@@ -259,15 +267,17 @@
             "hi": "मिट्टी की दो टोकरियाँ लो।"
           },
           "target": "obj_baskets",
-          "count": 2
+          "count": 2,
+          "params": {"after": "take_spades", "watchers": ["purochana_men"], "detect_meter_s": 1.6, "sight_m": 13, "comes_and_goes": {"who": "purochana_men", "at": "loc_builders_yard", "away_m": 28, "gone_s": 9, "stay_s": 4}},
+          "location": "loc_builders_yard"
         },
         {
           "id": "broken_spade",
           "type": "deliver",
           "hud": {
             "key": "m.ch04_prep_digging_tools.o.broken_spade",
-            "en": "Optional: leave a broken spade in the ditch so nothing seems missing.",
-            "hi": "वैकल्पिक: खाई में एक टूटा फावड़ा छोड़ दो ताकि कुछ गायब न लगे।"
+            "en": "Optional: leave a broken spade in the ditch.",
+            "hi": "चाहो तो: टूटा फावड़ा खाई में छोड़ दो।"
           },
           "target": "item_broken_spade",
           "location": "loc_earth_ditch",
@@ -281,7 +291,8 @@
           "item": "item_spade_bundle"
         }
       ],
-      "next": "carry"
+      "next": "carry",
+      "fail": [{"id": "seen_taking", "when": {"type": "flag", "flag": "ch04.seen_in_yard", "equals": true}, "reason": {"key": "m.ch04_prep_digging_tools.f.seen_yard", "en": "You were seen in the yard. Purochana will guard his tools now.", "hi": "तुम आँगन में देख लिए गए। अब पुरोचन अपने औज़ारों पर पहरा बिठाएगा।"}}]
     },
     {
       "id": "carry",
@@ -292,15 +303,16 @@
           "type": "deliver",
           "hud": {
             "key": "m.ch04_prep_digging_tools.o.carry_out",
-            "en": "Carry the bundle to the miner's hut. Walk, do not run: iron rings.",
-            "hi": "गट्ठर खनिक की झोंपड़ी तक ले जाओ। चलो, दौड़ो मत: लोहा बजता है।"
+            "en": "Carry the bundle to the miner. Walk: iron rings!",
+            "hi": "गट्ठर खनक तक ले जाओ। धीरे चलो: लोहा बजता है!"
           },
           "target": "item_spade_bundle",
           "location": "loc_miner_hut",
           "radius_m": 3,
           "params": {
             "walk_only": true,
-            "noise_meter": true
+            "noise_meter": true,
+            "cut_to_m": 80
           }
         }
       ],
@@ -469,7 +481,7 @@
           "text": {
             "key": "d.ch04_prep_digging_tools.c_watchman.choice.knock_out",
             "en": "(Knock him out with the butt of your spear.)",
-            "hi": "(भाले के कुंदे से उसे बेहोश कर दो।)"
+            "hi": "(भाले के कुंदे से उसे अचेत कर दो।)"
           },
           "effects": [
             {
@@ -510,7 +522,7 @@
       "text": {
         "key": "m.ch04_prep_digging_tools.medal.cover",
         "en": "Leave the broken spade in the ditch.",
-        "hi": "टूटी कुदाल खाई में छोड़ दो।"
+        "hi": "टूटा फावड़ा खाई में छोड़ दो।"
       },
       "check": {
         "type": "objective_done",

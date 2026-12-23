@@ -1,0 +1,10 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "set_ways",
+   "file": "test_set_ways.mjs",
+   "env": {}
+  }
+ ]
+}
