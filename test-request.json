@@ -1,0 +1,12 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "beside-site-assets-tiles",
+   "file": "test_beside.mjs",
+   "env": {
+    "TILES": "site/assets/tiles"
+   }
+  }
+ ]
+}
