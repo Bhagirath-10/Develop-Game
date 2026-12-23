@@ -538,7 +538,14 @@
               "text": { "$ref": "#/$defs/text" },
               "audio": { "type": "string", "description": "Audio file id. Left out until the line is recorded." },
               "mood": { "enum": ["neutral", "calm", "angry", "afraid", "proud", "sad", "amused", "stern", "urgent"] },
-              "anim": { "$ref": "#/$defs/act", "description": "The speaker's act for this line (else one is read from the line and its mood: preview/src/game/acting_rules.js)." }
+              "anim": { "$ref": "#/$defs/act", "description": "The speaker's act for this line (else one is read from the line and its mood: preview/src/game/acting_rules.js)." },
+              "view": { "type": "string", "description": "In a cutscene: the camera shows this instead of the speaker's face: the id of a prop or a person the mission spawned, or a place (the burning house, the whole fight)." },
+              "view_m": { "type": "number", "exclusiveMinimum": 0, "description": "How far back the camera stands from the thing of view." },
+              "shake": { "type": "boolean", "description": "The camera shakes while this line is said (with view)." },
+              "acts": {
+                "type": "array", "description": "What others do while this line is said.",
+                "items": { "type": "object", "required": ["id", "act"], "additionalProperties": false, "properties": { "id": { "type": "string" }, "act": { "$ref": "#/$defs/act" }, "near": { "type": "number", "description": "He stands that many metres from the target." }, "hold": { "enum": ["tree"], "description": "A torn-out tree in his fist while the line is said." }, "target": { "type": "string" }, "seconds": { "type": "number", "exclusiveMinimum": 0 } } }
+              }
             }
           }
         },

@@ -80,6 +80,7 @@
       "id": "dawn",
       "checkpoint": true,
       "on_enter": [
+        {"do": "spawn_prop", "id": "lac_house_big", "model": "lac_house_ashes", "location": "loc_lac_house"},
         {
           "do": "set_time",
           "hour": 6
@@ -135,7 +136,8 @@
           },
           "show_blip": false,
           "params": {
-            "conversation": "c_dawn"
+            "conversation": "c_dawn",
+            "start_at": "loc_lac_house"
           }
         }
       ],
@@ -145,15 +147,11 @@
       "id": "cover_miner",
       "checkpoint": true,
       "on_enter": [
+        {"do": "spawn_prop", "id": "lac_house_big", "model": "lac_house_ashes", "location": "loc_lac_house"},
         {
           "do": "set_npc_task",
           "id": "miner",
           "task": "work"
-        },
-        {
-          "do": "set_npc_task",
-          "id": "kanaka",
-          "task": "walk_to"
         },
         { "do": "spawn_prop", "id": "ash_prints_1", "model": "ash_footprints", "location": "loc_lac_house_inner" },
         { "do": "spawn_prop", "id": "ash_prints_2", "model": "ash_footprints", "location": "loc_lac_house_inner" },
@@ -177,18 +175,20 @@
           "type": "defend",
           "hud": {
             "key": "m.ch04_ashes_of_varanavata.o.hold_kanaka",
-            "en": "Keep Kanaka away from the inner room while the miner fills the hole with ashes.",
-            "hi": "जब तक खनिक बिल को राख से भरे, कनक को भीतरी कक्ष से दूर रखो।"
+            "en": "Give the miner time to fill the hole with ashes.",
+            "hi": "खनक को गड्ढा राख से भरने का समय दो।"
           },
           "target": "npc_khanaka",
-          "time_limit_s": 90
+          "time_limit_s": 40,
+          "params": {"after": "face_kanaka"}
         },
         {
           "id": "sweep_prints",
           "type": "collect",
-          "hud": { "key": "m.ch04a.o.prints", "en": "Sweep the miner's prints from the ash (3)", "hi": "राख से खनिक के पैरों के निशान मिटाओ (3)" },
+          "hud": { "key": "m.ch04a.o.prints", "en": "Sweep the miner's footprints (3). Step away when Kanaka looks!", "hi": "खनक के पैरों के निशान मिटाओ (3)। कनक देखे तो हट जाओ!" },
           "target": "obj_ash_prints",
-          "count": 3
+          "count": 3,
+          "params": {"after": "face_kanaka", "watchers": ["kanaka"], "detect_flag": "ch04.kanaka_found_tunnel", "half_seen_flag": "ch04.kanaka_near", "sight_m": 9, "detect_meter_s": 1.8, "comes_and_goes": {"who": "kanaka", "at": "loc_lac_house_inner", "away_m": 22, "gone_s": 11, "stay_s": 4}}
         }
       ],
       "fail": [
@@ -223,12 +223,7 @@
           "id": "kanaka_rider",
           "npc": "npc_s_spy",
           "model": "gandhara_rider",
-          "location": "loc_varanavata"
-        },
-        {
-          "do": "set_npc_task",
-          "id": "kanaka_rider",
-          "task": "follow_player"
+          "location": "loc_vidura_house"
         },
         {
           "do": "set_blip",
@@ -241,8 +236,8 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch04_ashes_of_varanavata.o.to_vidura",
-            "en": "Go home to Hastinapura and reach Vidura's house without Kanaka's rider seeing you go in.",
-            "hi": "हस्तिनापुर लौटो और कनक के घुड़सवार की नज़र से बचकर विदुर के घर में जाओ।"
+            "en": "Kanaka's rider watches Vidura's door. Slip in when he turns.",
+            "hi": "कनक का सवार विदुर का द्वार देखता है। वह हटे तो भीतर जाओ।"
           },
           "location": "loc_vidura_house",
           "radius_m": 5,
@@ -250,13 +245,12 @@
             "watchers": [
               "kanaka_rider"
             ],
-            "lose_tail": true,
-            "hide_spots": [
-              "market_crowd",
-              "washing_steps",
-              "garland_stalls"
-            ],
-            "seen_flag": "ch04.led_spy_to_vidura"
+            "seen_flag": "ch04.led_spy_to_vidura",
+            "start_at": "loc_hastinapura_west_gate",
+            "cut_to_m": 110,
+            "settle_s": 8,
+            "sight_m": 26,
+            "comes_and_goes": {"who": "kanaka_rider", "at": "loc_vidura_house", "away_m": 30, "gone_s": 13, "stay_s": 5}
           }
         }
       ],
@@ -285,7 +279,7 @@
           "target": "obj_kanaka_rider",
           "location": "loc_shakuni_house",
           "radius_m": 8,
-          "params": { "catch_m": 3, "lost_flag": "ch04.rider_reached_shakuni" }
+          "params": { "catch_m": 3, "lost_flag": "ch04.rider_reached_shakuni", "head_start_m": 28, "lose_distance_m": 110 }
         }
       ],
       "fail": [
@@ -359,15 +353,18 @@
           },
           "show_blip": false,
           "params": {
-            "conversation": "c_mourning"
+            "conversation": "c_mourning",
+            "start_at": "loc_sabha_hall"
           }
         }
       ],
-      "next": "report"
+      "next": "report",
+      "checkpoint": true
     },
     {
       "id": "report",
       "checkpoint": true,
+      "on_enter": [{"do": "despawn", "id": "vidura"}, {"do": "spawn_npc", "id": "vidura", "npc": "npc_vidura", "model": "minister", "location": "loc_vidura_house"}],
       "objectives": [
         {
           "id": "to_vidura_room",
@@ -379,7 +376,8 @@
           },
           "target": "npc_vidura",
           "location": "loc_vidura_house",
-          "radius_m": 3
+          "radius_m": 3,
+          "params": {"start_at": "loc_vidura_house"}
         },
         {
           "id": "answer",
@@ -390,7 +388,8 @@
             "hi": "विदुर पूछते हैं किसने तुम्हारी सहायता की।"
           },
           "params": {
-            "conversation": "c_report"
+            "conversation": "c_report",
+            "after": "to_vidura_room"
           }
         }
       ],
@@ -451,7 +450,8 @@
             "key": "d.ch04_ashes_of_varanavata.c_dawn.1",
             "en": "Six bodies by the inner wall. A mother and five sons. Kunti and the princes!",
             "hi": "भीतरी दीवार के पास छह शव। एक माँ और पाँच बेटे। कुंती और राजकुमार!"
-          }
+          },
+          "view": "lac_house_big"
         },
         {
           "speaker": "npc_a_townsman",

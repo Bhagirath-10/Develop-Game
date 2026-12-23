@@ -246,6 +246,9 @@ async function run(name, opts) {
   // ---------------------------------------------------------------- 8. the silent kill with a blade
   step('silent kill');
   await home(); await E(() => { window.__crimes.length = 0; });
+  // nobody after him: somebody may have seen the choke, and with a watchman within 12 m the sword comes out by itself; then
+  // the phone's sneak button is Block and the weapon button puts the sword away (0 of 5 tries; without a watchman 11 of 12)
+  await E(() => { const g = window.__preview.game._game, h = window.__preview.hero._h; if (g.heat) g.heat.clear(true); h.weapons.holster(); h.tactics.autoDrawn = null; h.tactics.declined = false; }); await frames(2);
   // sneak, then draw the sword (on the phone the melee layout has no sneak button: sneak first)
   if (touch) { await tapBtn('second'); await tapBtn('weapon'); } else { await key('ControlLeft'); await key('KeyR'); }
   await until('sneaking with the sword drawn', (x) => x.crouch && x.drawn);

@@ -124,7 +124,8 @@
           "id": "obj_fodder",
           "model": "fodder_bundles",
           "location": "loc_kampilya_market"
-        }
+        },
+        {"do": "spawn_prop", "id": "obj_fodder_cart", "model": "ox_cart", "location": "loc_kampilya_market"}
       ],
       "objectives": [
         {
@@ -136,7 +137,8 @@
             "hi": "कांपिल्य के बाज़ार जाओ।"
           },
           "location": "loc_kampilya_market",
-          "radius_m": 10
+          "radius_m": 10,
+          "params": {"cut_to_m": 110, "settle_s": 8}
         },
         {
           "id": "find_seller",
@@ -148,7 +150,8 @@
           },
           "target": "npc_x_fodder_seller",
           "location": "loc_kampilya_market",
-          "radius_m": 3
+          "radius_m": 3,
+          "params": {"after": "to_market"}
         },
         {
           "id": "bargain",
@@ -159,7 +162,8 @@
             "hi": "दाम तय करो।"
           },
           "params": {
-            "conversation": "c_seller"
+            "conversation": "c_seller",
+            "after": "find_seller"
           }
         },
         {
@@ -167,13 +171,14 @@
           "type": "collect",
           "hud": {
             "key": "m.ch05_fodder_at_kampilya.o.load_fodder",
-            "en": "Load the fodder (3).",
-            "hi": "चारा लादो (3)।"
+            "en": "Carry the fodder to the cart, bundle by bundle (3).",
+            "hi": "चारे के गट्ठर एक-एक कर गाड़ी तक ले जाओ (3)।"
           },
           "target": "obj_fodder",
           "count": 3,
           "location": "loc_kampilya_market",
-          "radius_m": 8
+          "radius_m": 8,
+          "params": {"after": "bargain", "carry_to": "obj_fodder_cart"}
         }
       ],
       "next": "camp"
@@ -192,7 +197,7 @@
         {
           "do": "start_timer",
           "timer": "thirsty",
-          "seconds": 900
+          "seconds": 210
         }
       ],
       "objectives": [
@@ -206,7 +211,8 @@
           },
           "target": "obj_fodder",
           "location": "loc_kuru_camp_kampilya",
-          "radius_m": 5
+          "radius_m": 5,
+          "params": {"cut_to_m": 100, "settle_s": 6}
         },
         {
           "id": "water",
@@ -220,7 +226,8 @@
           "radius_m": 5,
           "params": {
             "seconds": 20,
-            "activity": "water_horses"
+            "activity": "water_horses",
+            "after": "feed"
           }
         },
         {
@@ -230,7 +237,8 @@
           "target": "npc_x_kosala_groom",
           "location": "loc_kings_camp_well",
           "radius_m": 3,
-          "optional": true
+          "optional": true,
+          "params": {"after": "feed"}
         }
       ],
       "on_exit": [
@@ -243,13 +251,29 @@
           "conversation": "c_well"
         }
       ],
+      "next": "straw_trail"
+    },
+    {
+      "id": "straw_trail",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 18 },
+        { "do": "play_dialogue", "conversation": "c_straw" }
+      ],
+      "objectives": [
+        {
+          "id": "follow_straw", "type": "collect", "target": "obj_dropped_straw", "count": 5,
+          "hud": { "key": "m.ch05_fodder_at_kampilya.o.follow_straw", "en": "Fodder is missing! Follow the dropped straw (5).", "hi": "चारा गायब है! गिरा हुआ भूसा देखते चलो (5)।" },
+          "params": { "start_at": "loc_kuru_camp_kampilya", "trail_from": "loc_kuru_camp_kampilya", "trail_to": "loc_kings_camp_kampilya", "trail_look": "straw" }
+        }
+      ],
       "next": "fodder_thief"
     },
     {
       "id": "fodder_thief",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_npc", "id": "madra_groom", "npc": "npc_x_madra_groom", "model": "groom", "location": "loc_kuru_camp_kampilya" },
+        { "do": "spawn_npc", "id": "madra_groom", "npc": "npc_x_madra_groom", "model": "groom", "location": "loc_kings_camp_kampilya" },
         { "do": "set_npc_task", "id": "madra_groom", "task": "flee" },
         { "do": "play_dialogue", "conversation": "c_thief" }
       ],
@@ -259,9 +283,9 @@
           "type": "follow",
           "hud": { "key": "m.ch05f.o.thief", "en": "A Madra groom runs with your fodder! Catch him", "hi": "मद्र का साईस चारा लेकर भागा! पकड़ो" },
           "target": "obj_madra_groom",
-          "location": "loc_kings_camp_kampilya",
+          "location": "loc_field_east_gate",
           "radius_m": 10,
-          "params": { "catch_m": 3, "lost_flag": "ch05.fk_fodder_lost" }
+          "params": { "catch_m": 3, "lost_flag": "ch05.fk_fodder_lost", "head_start_m": 26, "lose_distance_m": 95 }
         }
       ],
       "fail": [
@@ -293,7 +317,8 @@
             "hi": "कर्ण के पास लौटो।"
           },
           "location": "loc_kuru_camp_kampilya",
-          "radius_m": 6
+          "radius_m": 6,
+          "params": {"cut_to_m": 90, "settle_s": 5}
         },
         {
           "id": "answer_karna",
@@ -304,7 +329,8 @@
             "hi": "कर्ण को उत्तर दो।"
           },
           "params": {
-            "conversation": "c_karna"
+            "conversation": "c_karna",
+            "after": "back"
           }
         },
         {
@@ -317,7 +343,8 @@
           },
           "show_blip": false,
           "params": {
-            "conversation": "c_end"
+            "conversation": "c_end",
+            "after": "answer_karna"
           }
         }
       ],
@@ -602,7 +629,8 @@
           "text": { "key": "d.ch05f.thief.1", "en": "Hey! That bundle is Anga's! Stop!", "hi": "अरे! वह गट्ठर अंग का है! रुको!" }
         }
       ]
-    }
+    },
+    {"id": "c_straw", "kind": "scripted", "lines": [{"speaker": "p_bhanu", "text": {"key": "m.ch05_fodder_at_kampilya.d.straw.0", "en": "One bundle is gone. And here is straw on the ground.", "hi": "एक गट्ठर गायब है। और यहाँ ज़मीन पर भूसा गिरा है।"}, "mood": "calm"}, {"speaker": "p_bhanu", "text": {"key": "m.ch05_fodder_at_kampilya.d.straw.1", "en": "A thief who leaves a road. Kind of him.", "hi": "रास्ता छोड़ जाने वाला चोर। बड़ी कृपा है।"}, "mood": "amused"}]}
   ],
   "medals": [
     {
