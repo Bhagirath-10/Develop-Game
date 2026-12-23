@@ -4,12 +4,14 @@
 //           every place of a mission, a job, a secret or a strange sight lies on a tile of the page or on the land
 //           made at run time (src/land, doc 04 C9)
 //   models  every character file: skinned, the clips the game plays, face and eyes with their pictures, his height
+//   arms    no skin through a blouse with the arms hanging down (every file, from eight sides, without a browser)
+//   sheet   (only when asked for) pictures: everybody from the front, from behind and seated, and the animals
 //   page    every character stands in the page (pictures of all of them, a dozen at a time): body, clips, height; the
 //           people at the start are townsfolk; a crowd of forty is not clones; two alike share their meshes
 //   phone   the phone pack of a few of them: while the packs are still to come, a named person is an ordinary body of
 //           his age and sex, never a king and never nothing, and gets his own out of sight; draws, triangles, memory
 //           and the time a body takes
-// node preview/test_cast.mjs      Env: CAST_PARTS=data,models,page,phone   CAST_PAGE=1/3 (a share of the pictures)
+// node preview/test_cast.mjs      Env: CAST_PARTS=data,models,arms,page,phone   CAST_PAGE=1/3 (a share of the pictures)
 // Writes preview/out/cast/report.json and pictures; exits with 1 on a failure.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -23,7 +25,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url)), REPO = path.dirname(H
 const OUT = path.join(HERE, 'out', 'cast'); fs.mkdirSync(OUT, { recursive: true });
 const SITE = process.env.SITE_DIR ? path.resolve(process.env.SITE_DIR) : path.join(HERE, 'site');
 const ONLY = (process.env.CAST_ONLY || '').split(',').filter(Boolean);      // (CAST_ONLY=kripa,bhima: these alone are looked at)
-const PARTS = (process.env.CAST_PARTS || 'data,models,page,phone').split(',');
+const PARTS = (process.env.CAST_PARTS || 'data,models,arms,page,phone').split(',');
 const SLOW = process.env.CI ? 3 : 1;
 const J = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
 const report = { started: new Date().toISOString(), checks: [], shots: [] };
@@ -135,8 +137,25 @@ if (PARTS.includes('models')) {
   check(`no model is missing or broken: ${rows.length} characters with skin, eyes, clothes and the clips ${CLIPS.join(', ')}`, rows.length === manifest.characters.length && !bad.length, bad);
 }
 
+// what comes through the clothes in the poses one sees most, all women with the arms hanging down first of all: every
+// file is posed by his own clip and drawn from eight sides (cloth_view.mjs); an island of skin with nothing but one
+// garment round it is a hole in that garment
+if (PARTS.includes('arms')) {
+  step('arms');
+  const { loadBody, posed, view, holes } = await import('./cloth_view.mjs'); const POSES = [['idle', 0.4], ['idle', 2], ['walk', 0], ['walk', 0.3], ['walk', 0.6], ['talk', 1]], rows = [];
+  const [k, of] = (process.env.CAST_ARMS || '1/1').split('/').map(Number);
+  for (const c of manifest.characters.filter((c) => (!ONLY.length || ONLY.includes(c.id))).filter((_, i) => i % of === k - 1)) {
+    const f = path.join(SITE, 'assets', c.glb); if (!fs.existsSync(f)) continue; const g = await loadBody(f), r = { id: c.id, woman: c.sex === 'f' || c.sex === 'female', blouse: 0, skirt: 0, other: 0, worst: null, wears: false }; rows.push(r); let top = 0;
+    for (const [clip, t] of POSES) { const T = posed(g, clip, t); if (!T) { r.none = clip; continue; } r.wears = r.wears || T.some((x) => x.part === 'blouse');
+      for (let i = 0; i < 8; i++) for (const h of holes(T, view(T, { az: i * Math.PI / 4, y: 0.85, high: 1.8, H: 520, W: 420 }))) { const w = h.part === 'blouse' || h.part === 'skirt' ? h.part : 'other'; r[w] = Math.max(r[w], h.mm2); if (h.mm2 > top) { top = h.mm2; r.worst = [clip, t, i * 45, h.part]; } } }
+  }
+  report.arms = rows; const bl = rows.filter((x) => x.wears), over = (p, mm) => rows.filter((x) => x[p] > mm).sort((x, y) => y[p] - x[p]);
+  check(`arms hanging down, walking and talking, no skin comes through a blouse (${bl.length} blouses; a spot of 4 cm2 or more; it was 47 to 49; up to 3 is skin seen past the sleeve's edge)`, bl.length > (ONLY.length ? 0 : 20 / of) && !bl.some((x) => x.blouse >= 400) && !rows.some((x) => x.none), { over: over('blouse', 399).map((x) => [x.id, x.blouse, x.worst]), no_clip: rows.filter((x) => x.none).map((x) => [x.id, x.none]) });
+  console.log('  legs through the skirt or dhoti (mm2, the largest spot): ' + JSON.stringify(over('skirt', 199).map((x) => [x.id, x.skirt, x.worst])).slice(0, 6000));
+}
+
 let playwright = null, browser = null;
-if (PARTS.includes('page') || PARTS.includes('phone')) {
+if (['page', 'phone', 'sheet'].some((p) => PARTS.includes(p))) {
   const require = createRequire(import.meta.url);
   try { playwright = require('playwright'); } catch { playwright = require('/opt/node-tools/node_modules/playwright'); }
   browser = await playwright.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
@@ -221,15 +240,6 @@ if (PARTS.includes('page')) {
     const ids = all.slice(i, i + 6); const r = await E(LINE, ids.map((char) => ({ char, close: true }))); rows.push(...r); skins.push(...await E(SKIN, ids.map((id) => ({ id, url: '/assets/' + manifest.characters.find((c) => c.id === id).glb }))));
     await shot(`people_${k}_${String(i / 6 + 1).padStart(2, '0')}.png`, ids.join(', ')); step(ids.join(', '));
   }
-  // seated on the ground, and the hair from behind two steps away (pictures; the cloth over the knees is measured below)
-  const special = async (file, ids, how) => {
-    await E(LINE, ids.map((char) => ({ char, close: true })));
-    await E((sit) => { const P = window.__preview, g = P.game._game; let i = 0; for (const n of g.npcs.values()) if (/^line_/.test(n.id)) { if (sit) g.acting.perform(n.id, 'sit'); else { n.yaw += Math.PI; n.obj.rotation.y = n.yaw; n.faceTarget = null; } i++; } return i; }, how === 'seated');
-    await P.drawn(14); await shot(file, `${how}: ${ids.join(', ')}`);
-  };
-  await special(`seated_${k}.png`, all.slice(0, 4), 'seated');
-  const behind = ['draupadi', 'bhanumati', 'subhadra', 'uttara', 'rukmini', 'satyabhama', 'kunti', 'gandhari', 'b_townswoman_1', 'b_townswoman_2', 'b_village_woman', 'b_townsgirl'].filter((id) => manifest.characters.some((c) => c.id === id)).filter((_, i) => i % of === k - 1);
-  if (behind.length) await special(`behind_${k}.png`, behind, 'from behind');
   check('seated on the ground everybody\'s cloth is laid over his knees (the eight cloth bones of the clip)', rows.every((x) => x.lap === null || x.lap === 8), rows.filter((x) => x.lap !== null && x.lap !== 8).map((x) => [x.want, x.lap]));
   const tall = (id) => ((named.get(id) || ord.get(id) || {}).height_cm || 170) / 100;
   const broken = rows.filter((x) => !x.rig || !x.clips || x.char !== x.want || x.standIn || Math.abs(x.height - tall(x.want)) > 0.32);
@@ -289,6 +299,24 @@ if (PARTS.includes('page')) {
     check('no name on a wall for the man behind it', wall.no === false && wall.yes === true, wall);
   }
   check('no page error', !P.errors.length, P.errors.slice(0, 5));
+  await P.ctx.close(); server.close();
+}
+
+// pictures to look at, no checks: everybody from the front and from behind with the arms down, seated, and the animals
+if (PARTS.includes('sheet')) {
+  step('sheet');
+  const server = await serve(0); const P = await open(`http://127.0.0.1:${server.address().port}/?q=low`, { viewport: { width: 1280, height: 720 } }); const { E, shot } = P; const [k, of] = (process.env.CAST_PAGE || '1/1').split('/').map(Number);
+  await P.page.addStyleTag({ content: 'body.cast-close #labels, body.cast-close #game-ui, body.cast-close #ui { visibility: hidden !important; }' });
+  const all = manifest.characters.map((c) => c.id).filter((id) => !ONLY.length || ONLY.includes(id)).filter((_, i) => i % of === k - 1);
+  for (let i = 0; i < all.length; i += 6) { const ids = all.slice(i, i + 6), no = `${k}_${String(i / 6 + 1).padStart(2, '0')}`; step(ids.join(', '));
+    await E(LINE, ids.map((char) => ({ char, close: true }))); await P.drawn(6); await shot(`front_${no}.png`, ids.join(', '));
+    await E(() => { for (const n of window.__preview.game._game.npcs.values()) if (/^line_/.test(n.id)) { n.yaw += Math.PI; n.obj.rotation.y = n.yaw; n.faceTarget = null; } }); await P.drawn(8); await shot(`behind_${no}.png`, ids.join(', '));
+    await E(() => { const g = window.__preview.game._game; for (const n of g.npcs.values()) if (/^line_/.test(n.id)) { n.yaw += Math.PI; n.obj.rotation.y = n.yaw; g.acting.perform(n.id, 'sit'); } }); await P.drawn(14); await shot(`seated_${no}.png`, ids.join(', ')); }
+  if (k === 1) {
+    await E(LINE, []); await E(() => { document.body.classList.add('cast-close'); const P = window.__preview; P.hero._h.game.c.hero.obj.visible = false; });
+    for (const [m, ahead] of [['crow_flock', 3], ['vultures_x10', 4], ['jackal_pack_x6', 3.5], ['donkey', 4], ['chital', 5], ['elephant_tribute_line_6', 9], ['elephant_young_panicked', 6], ['war_elephant_supratika', 9], ['gharial_group', 5]]) {
+      const id = await E(([m, ahead]) => window.__preview.game.acting.spawn(m, { ahead, side: 0 }), [m, ahead]); await P.page.waitForFunction((id) => window.__preview.game.acting.ready(id), id); await P.drawn(14); await shot(`animal_${m}.png`, m); await E((id) => window.__preview.game._game.despawnNpc(id), id); }
+  }
   await P.ctx.close(); server.close();
 }
 
