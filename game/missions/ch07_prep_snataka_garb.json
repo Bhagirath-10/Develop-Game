@@ -55,7 +55,7 @@
         { "do": "play_dialogue", "conversation": "c_shona_list" }
       ],
       "objectives": [
-        { "id": "talk_washer", "type": "talk_to", "hud": { "key": "m.ch07_prep_snataka_garb.o.washer", "en": "Ask the washerwoman at the hot springs for white garments.", "hi": "गर्म सोतों पर धोबिन से श्वेत वस्त्र माँगो।" }, "target": "npc_a_washer", "location": "loc_hot_springs", "radius_m": 3 },
+        { "id": "talk_washer", "type": "talk_to", "hud": { "key": "m.ch07_prep_snataka_garb.o.washer", "en": "Ask the washerwoman at the hot springs for white garments.", "hi": "गर्म सोतों पर धोबिन से श्वेत वस्त्र माँगो।" }, "params": { "cut_to_m": 150 }, "target": "npc_a_washer", "location": "loc_hot_springs", "radius_m": 3 },
         { "id": "deal_washer", "type": "choose", "hud": { "key": "m.ch07_prep_snataka_garb.o.deal", "en": "Make a deal for the cloth.", "hi": "वस्त्रों का सौदा करो।" }, "target": "npc_a_washer", "params": { "conversation": "c_washer" } },
         { "id": "take_cloths", "type": "collect", "hud": { "key": "m.ch07_prep_snataka_garb.o.cloths", "en": "Take the white garments (4).", "hi": "श्वेत वस्त्र लो (4)।" }, "target": "obj_white_cloths", "count": 4 }
       ],
@@ -70,7 +70,7 @@
         { "do": "spawn_npc", "id": "flower_women", "npc": "npc_a_garland_seller", "model": "garland_seller", "location": "loc_girivraja" }
       ],
       "objectives": [
-        { "id": "buy_paste", "type": "talk_to", "hud": { "key": "m.ch07_prep_snataka_garb.o.paste", "en": "Buy sandal paste and four bamboo staffs in the market.", "hi": "बाज़ार से चंदन का लेप और बाँस के चार दंड ख़रीदो।" }, "target": "npc_a_merchant", "location": "loc_girivraja", "radius_m": 3, "params": { "price_krishnala": 60 } },
+        { "id": "buy_paste", "type": "talk_to", "hud": { "key": "m.ch07_prep_snataka_garb.o.paste", "en": "Buy sandal paste and four bamboo staffs in the market.", "hi": "बाज़ार से चंदन का लेप और बाँस के चार दंड ख़रीदो।" }, "target": "npc_a_merchant", "location": "loc_girivraja", "radius_m": 3, "params": { "price_krishnala": 60, "cut_to_m": 150 } },
         { "id": "garlands", "type": "choose", "hud": { "key": "m.ch07_prep_snataka_garb.o.garlands", "en": "Get fresh garlands from the flower sellers.", "hi": "फूल वालियों से ताज़ी मालाएँ लो।" }, "target": "npc_a_garland_seller", "params": { "conversation": "c_garlands" } }
       ],
       "next": "carry_home"
@@ -85,7 +85,7 @@
         { "do": "show_hint", "text": { "key": "hint.ch07_prep_snataka_garb.patrol", "en": "The gate patrol opens bundles today. Go round them through the potters' lane, or walk behind a cart.", "hi": "आज द्वार की गश्त गठरियाँ खोल रही है। कुम्हारों की गली से घूमकर निकलो, या किसी गाड़ी के पीछे चलो।" } }
       ],
       "objectives": [
-        { "id": "bring_bundle", "type": "deliver", "hud": { "key": "m.ch07_prep_snataka_garb.o.bundle", "en": "Carry the bundle out of the city to the valley house without being searched.", "hi": "गठरी को बिना तलाशी के नगर से बाहर घाटी वाले घर तक ले जाओ।" }, "target": "item_snataka_bundle", "location": "loc_magadha_grama", "radius_m": 5, "params": { "watchers": ["patrol"], "detect_meter_s": 2.5 } }
+        { "id": "bring_bundle", "type": "deliver", "hud": { "key": "m.ch07_prep_snataka_garb.o.bundle", "en": "Carry the bundle out of the city to the valley house without being searched.", "hi": "गठरी को बिना तलाशी के नगर से बाहर घाटी वाले घर तक ले जाओ।" }, "target": "item_snataka_bundle", "location": "loc_magadha_grama", "radius_m": 5, "params": { "watchers": ["patrol"], "detect_meter_s": 2.5, "cut_to_m": 150 } }
       ],
       "fail": [
         { "id": "searched", "when": { "type": "flag", "flag": "ch07.bundle_searched", "equals": true }, "reason": { "key": "m.ch07_prep_snataka_garb.f.searched", "en": "The patrol searched your bundle. Four snataka garments and four garlands: they will be watching for four guests now.", "hi": "गश्त ने तुम्हारी गठरी टटोल ली। चार स्नातक-वस्त्र और चार मालाएँ: अब वे चार अतिथियों पर नज़र रखेंगे।" } },
