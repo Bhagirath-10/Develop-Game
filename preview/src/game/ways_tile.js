@@ -16,6 +16,8 @@ export class TileWays {
     // (an end known to lie in a closed piece: no search over the whole town for it, that is the dear kind)
     const N = this.nav, shut = (p) => { const i = Math.floor(p.x * 1000 / CELL), j = Math.floor(p.y * 1000 / CELL); return N.knows(i, j) && !N.blockedGlobal(i, j) && !this.wide(i, j, new Map()); };
     if (N.fresh) N.fresh();
+    // (the very seam of two tiles has no ground: one centimetre beside it)
+    const off = (v) => (Math.abs(v - Math.round(v)) < 5e-6 ? Math.round(v) + 1e-5 : v), offSeam = (p) => (off(p.x) === p.x && off(p.y) === p.y ? p : { ...p, x: off(p.x), y: off(p.y) }); a = offSeam(a); b = offSeam(b);
     let r = shut(a) || shut(b) ? null : yield* N.plan(a, b);
     // (a goal in a shut cell: the plan ends on the nearest open one, and that may lie behind the wall it stands at)
     const last = r && r[r.length - 1], ends = () => hyp(last, b) < 1e-5 || (hyp(last, b) < 0.02 && this.open(last, b));

@@ -370,7 +370,7 @@ export class MissionWorld {
   // he, and who is on this road with him, are put k.m metres before its end on the way that comes from `from`
   putOnRoad(k, from) {
     const g = this.g; if (g.places && g.places.ensure) g.places.ensure(g.f0ToKm(k.goal)); const back = flat(from).sub(flat(k.goal)).normalize(), side = V(-back.z, 0, back.x);
-    const onWay = this.ways.before(k.goal, from, k.m);          // on the way there, not straight behind it: never in a house or behind a wall
+    const onWay = !P(k.d, 'boat_ride') && this.ways.before(k.goal, from, k.m);          // on the way there, not straight behind it: never in a house or behind a wall
     let at = g.onGround(onWay || k.goal.clone().addScaledVector(back, k.m)); const km = g.f0ToKm(at), built = !!this.builtTile(km);
     if (built && g.world.tileAt(km.x, km.y)) at = g.onGround(g.free(at, 30, 1));
     let yaw = Math.atan2(-back.x, -back.z);

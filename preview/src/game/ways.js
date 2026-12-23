@@ -230,7 +230,16 @@ export class Ways {
     let r = null; const long = (p) => p.reduce((t, q, i) => t + (i ? Math.hypot(q.x - p[i - 1].x, q.y - p[i - 1].y) : 0), 0) * 1000;
     for (let h = Math.max(0.3, m / 1000 + 0.15), i = 0; i < 4; i++, h *= 2) { r = this.planNow(this.km(goal), this.km(from), swim, h); if (!r || !r.more || long(r.path) >= m) break; }          // (its cut end never lies in a town: from the middle of a wide one it was cut to nothing, and he was set down on the goal)
     if (r && r.loose && swim) r = this.streets(this.km(goal), this.km(from), m) || r;          // (a line over the houses is no way)
-    return r;
+    if (r && !r.loose && r.path.length > 2) r.path = this.noSpur(r.path, m); return r;
+  }
+  // a way that runs some metres off to the road and comes back past its own start (the shrine beside the road: 10 m out and
+  // 10 m back, and he was set down 14 m from it, not 30): it begins where it passes
+  noSpur(path, m) {
+    const a = path[0]; let gone = 0, cut = null;
+    for (let i = 0; i + 1 < path.length && gone < m; i++) { const p = path[i], q = path[i + 1], L = Math.hypot(q.x - p.x, q.y - p.y) * 1000;
+      for (let d = 0; d < L && gone + d < m; d += 3) { const k = d / L, c = { x: p.x + (q.x - p.x) * k, y: p.y + (q.y - p.y) * k }, s = Math.hypot(c.x - a.x, c.y - a.y) * 1000; if (gone + d > 8 && s < (gone + d) * 0.6 && this.walls.clear(a, c, 0.7, false)) cut = [a, c, ...path.slice(i + 1)]; }
+      gone += L; }
+    return cut || path;
   }
   // a way over the built town's own streets from a (km): to b, or when b is outside it to a spot that way, then to the
   // sides (a long line comes from the map of the roads, and its cut end may lie in a house)

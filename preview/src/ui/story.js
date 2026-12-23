@@ -51,17 +51,16 @@ export class ColdOpen {
     const runFrom = g.onGround(g.free(gate.clone().addScaledVector(inward, 17).addScaledVector(side, -1.5), 5, 0.5));
     const runTo = g.onGround(g.free(gate.clone().addScaledVector(inward, 1.4), 2, 0.4));
     // (the man who runs out comes after the fight: shot())
-    // the camp burning beyond the gate: soft glows (additive sprites, no light)
-    // (the phone adds the glows on the finished picture, without the desktop's tone curve after: a third of the light, or
-    // they burn out to one flat yellow cloud)
+    // the camp burning beyond the wall: one wide low glow on the night sky far behind it, and a few hotter places in it that
+    // flicker; the wall and the houses stand dark before it.  (Clouds of glow this side of the wall lay over it as pink
+    // stains, and an orange colour on an orange picture is red.)
     const dim = g.c.looks && g.c.looks.T.phone ? 0.3 : 1;
     const tex = glowTexture();
     const fire = new THREE.Group(); fire.name = 'cold_open_fire';
-    // (low on the horizon, orange and flat, not big clouds in the sky: two pink stains were seen there, int5 01_cold_open)
-    for (let k = 0; k < 9; k++) {
-      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: k % 3 ? 0xff7a1c : 0xffa23c, transparent: true, opacity: k > 5 ? 0.34 : 0.5, depthWrite: false, fog: false }));          // (laid over the sky: added to its blue it was a pink stain)
-      const p = gate.clone().addScaledVector(inward, 34 + k * 9).addScaledVector(side, ((k * 37) % 9) * 5 - 20); p.y = (g.ground(p) ?? p.y) + 6 + (k % 3) * 1.5 + (k > 5 ? 2 : 0);    // just over the wall: the camp's fire low on the night sky
-      s.position.copy(p); const sc = (k > 5 ? 20 : 12) + (k % 4) * 3; s.scale.set(sc, sc * 0.5, 1); s.userData.base = sc; s.userData.ph = k * 1.7; s.userData.flat = true;
+    for (const [at, up, wide, high, o] of [[0, 26, 440, 150, 0.8], [-70, 18, 170, 84, 0.5], [40, 20, 200, 96, 0.55], [110, 16, 140, 70, 0.42]]) {
+      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: skyGlowTexture(), color: 0xffffff, transparent: true, opacity: o, depthWrite: false, fog: false }));
+      const p = gate.clone().addScaledVector(inward, GLOW_FAR).addScaledVector(side, at); p.y = gate.y + up;
+      s.position.copy(p); s.scale.set(wide, high, 1); s.userData.wide = [wide, high]; s.userData.ph = at * 0.13; s.renderOrder = -1;
       fire.add(s);
     }
     // the smoke of the burning camp: dark, rising slowly over the glow (normal blending: it hides the stars behind it)
@@ -161,9 +160,9 @@ export class ColdOpen {
     for (const sp of this.staged.fire.children) {
       const u = sp.userData;
       if (u.smoke != null) { const r = (now * 0.08 + u.ph) % 1; sp.position.y = u.smoke + r * 14; sp.material.opacity = 0.55 * Math.sin(r * Math.PI); sp.scale.set(u.base * (1 + r * 0.6), u.base * 0.7 * (1 + r * 0.6), 1); continue; }
+      if (u.wide) { if (u.o0 == null) u.o0 = sp.material.opacity; const q = u.wide[0] > 300 ? 0.04 : 0.16; sp.material.opacity = u.o0 * (1 - q + q * Math.sin(now * 3.1 + u.ph) * Math.sin(now * 7.3 + u.ph * 1.7)); continue; }      // (it flickers)
       const f = 1 + 0.12 * Math.sin(now * 5.3 + u.ph) + 0.07 * Math.sin(now * 11.1 + u.ph * 2); const fl = u.low ? 1 + 0.18 * Math.sin(now * 9.7 + u.ph * 3) : 1;
-      sp.scale.set(u.base * f, u.base * (u.low ? 2 * fl : u.flat ? 0.5 : 0.8) * f, 1);
-      if (u.flat) { if (u.o0 == null) u.o0 = sp.material.opacity; sp.material.opacity = u.o0 * (0.8 + 0.2 * Math.sin(now * 7.1 + u.ph * 1.3)); }      // (it flickers)
+      sp.scale.set(u.base * f, u.base * (u.low ? 2 * fl : 0.8) * f, 1);
     }
   }
   update(dt) {
@@ -178,6 +177,18 @@ export class ColdOpen {
     if (this.staged.runner && this.staged.runner.task !== 'walk_to' && COLD_OPEN[this.i]?.shot !== 'wide') this.staged.runner.faceTarget = this.staged.hero.clone();
     return true;
   }
+}
+const GLOW_FAR = 420;          // metres behind the gate: beyond the wall and the houses, nearer than the hills
+// the glow of a great fire below the horizon: yellow at its foot, orange, gone without an edge
+let skyGlowTex = null;
+function skyGlowTexture() {
+  if (skyGlowTex) return skyGlowTex;
+  const N = 128, c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d'), I = x.createImageData(N, N);
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const r = Math.min(1, Math.hypot(i + 0.5 - N / 2, j + 0.5 - N / 2) / (N / 2)), a = (1 - r * r) ** 3, k = (j * N + i) * 4;
+    I.data[k] = 255; I.data[k + 1] = 104 + 56 * a; I.data[k + 2] = 26 + 30 * a; I.data[k + 3] = 255 * a;
+  }
+  x.putImageData(I, 0, 0); skyGlowTex = new THREE.CanvasTexture(c); skyGlowTex.colorSpace = THREE.SRGBColorSpace; return skyGlowTex;
 }
 let glowTex = null;
 function glowTexture() {

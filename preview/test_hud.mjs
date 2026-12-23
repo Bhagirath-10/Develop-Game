@@ -223,6 +223,11 @@ async function run(name, opts, query, sizes) {
     await E(async () => { const h = window.__preview.hero._h; const m = h.mount; if (!m.horse) await m.spawnHorse(); m.horse.pos.copy(h.state.pos); m.horse.state = 'waiting'; m.mount(); m.faster(); m.faster(); });
     await until('riding', (s) => s.mount.riding && s.ctx === 'horse', 60000);
     await look('horse', 'on horseback at a trot');
+    // an archery round in the saddle: Aim and Draw beside Faster, not on it
+    await E(() => { const g = window.__preview.game._game; g.startArchery({ objectiveId: 'test_round', params: { arrows: 5 } }); });
+    await page.waitForFunction(() => window.__preview.hero._h.mount.riding && !!window.__preview.game._game.arch && !!document.querySelector('.g-tbtn.draw'), null, { polling: 200, timeout: 60000 }); await frames(3);
+    await look('horse_round', 'an archery round on horseback');
+    await E(() => window.__preview.game._game.stopArchery());
     await E(() => { const m = window.__preview.hero._h.mount; m.gait = 0; m.dismount(true); });
     await frames(3);
   }

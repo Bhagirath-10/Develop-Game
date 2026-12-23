@@ -31,12 +31,18 @@ function heightGrid(tile, ground) {
     const i = Math.round(gp.getX(k) / step), j = Math.round(-gp.getZ(k) / step);
     if (i >= 0 && j >= 0 && i < n && j < n) H[j * n + i] = gp.getY(k);
   }
-  return (x, y) => {
-    const fx = Math.min(n - 1.001, Math.max(0, x / step)), fy = Math.min(n - 1.001, Math.max(0, y / step)), i = Math.floor(fx), j = Math.floor(fy), u = fx - i, v = fy - j;
-    const h = (a, b) => H[b * n + a];
-    const r = (h(i, j) * (1 - u) + h(i + 1, j) * u) * (1 - v) + (h(i, j + 1) * (1 - u) + h(i + 1, j + 1) * u) * v;
-    return Number.isNaN(r) ? null : r;
+  const at = (x, y) => {
+    let fx = x / step, fy = y / step; fx = fx < 0 ? 0 : fx > n - 1.001 ? n - 1.001 : fx; fy = fy < 0 ? 0 : fy > n - 1.001 ? n - 1.001 : fy; const i = fx | 0, j = fy | 0, u = fx - i, v = fy - j, k = j * n + i;
+    const r = (H[k] * (1 - u) + H[k + 1] * u) * (1 - v) + (H[k + n] * (1 - u) + H[k + n + 1] * u) * v;
+    return r !== r ? null : r;          // (NaN)
   };
+  // the highest ground under a box (metres), or NaN where some of it is not known or lies over the edge
+  at.top = (x0, x1, y0, y1) => {
+    if (!(x0 >= 0 && y0 >= 0 && x1 < (n - 1) * step && y1 < (n - 1) * step)) return NaN; let m = -Infinity; const I = (x1 / step | 0) + 1, J = (y1 / step | 0) + 1;
+    for (let j = y0 / step | 0; j <= J; j++) for (let i = x0 / step | 0; i <= I; i++) { const h = H[j * n + i]; if (h !== h) return NaN; if (h > m) m = h; }
+    return m;
+  };
+  return at;
 }
 
 // what of a tile's walls lies over its edge (the palace's platform reaches 76 m into the next tile) goes into out.over:
@@ -70,9 +76,9 @@ function* buildTile(e, out, tiles) {
   // the floors built on the ground (a plinth, a stair's treads, the palace's platform), one look a square metre, in cm:
   // a wall is as high as it stands over the floor before it.  Measured from the earth, every step of the palace's stair
   // was a wall 0.9 to 1.8 m high, and the walls that stand on its platform began over a man's head
-  const F0 = 100, FN = 1200, floor = new Uint8Array(FN * FN);
+  const F0 = 100, FN = 1200, floor = new Uint8Array(FN * FN), T3 = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
   for (let t = 0; t < triCount; t++) {
-    const p = [0, 1, 2].map((k) => { const v = (idx ? idx[t * 3 + k] : t * 3 + k) * 3; return [pos[v], pos[v + 1], -pos[v + 2]]; }), [A, B, C] = p;
+    for (let k = 0; k < 3; k++) { const v = (idx ? idx[t * 3 + k] : t * 3 + k) * 3, p = T3[k]; p[0] = pos[v]; p[1] = pos[v + 1]; p[2] = -pos[v + 2]; } const [A, B, C] = T3;
     const ux = B[0] - A[0], uz = B[2] - A[2], vx = C[0] - A[0], vz = C[2] - A[2], ny = ux * vz - uz * vx; if (Math.abs(ny) < 0.12) continue;
     const uy = B[1] - A[1], vy = C[1] - A[1], nx = uy * vz - uz * vy, nz = ux * vy - uy * vx; if (ny * ny < 0.64 * (nx * nx + ny * ny + nz * nz)) continue;
     const x0 = Math.min(A[0], B[0], C[0]), x1 = Math.max(A[0], B[0], C[0]), z0 = Math.min(A[2], B[2], C[2]), z1 = Math.max(A[2], B[2], C[2]);
@@ -86,6 +92,8 @@ function* buildTile(e, out, tiles) {
   const floorAt = (x, z) => { const i = Math.floor(x + F0), j = Math.floor(z + F0); return i >= 0 && j >= 0 && i < FN && j < FN ? floor[j * FN + i] / 100 : 0; };
   for (let t = 0; t < triCount; t++) {
     for (let k = 0; k < 3; k++) { const v = idx ? idx[t * 3 + k] : t * 3 + k; P[k].set(pos[v * 3], pos[v * 3 + 1], -pos[v * 3 + 2]); }   // (east, up, north)
+    // (high over the ground: a roof, an upper floor, no wall for one who walks)
+    { const [A, B, C] = P, low = Math.min(A.y, B.y, C.y), top = hAt.top ? hAt.top(Math.min(A.x, B.x, C.x), Math.max(A.x, B.x, C.x), Math.min(A.z, B.z, C.z), Math.max(A.z, B.z, C.z)) : NaN; if (low - top >= BAND_HI + FLOOR_MAX) { work++; continue; } }
     // the longest edge is the base; slices from it up to the apex, each slice sampled along at 0.75 m
     let a = 0; let best = -1;
     for (let k = 0; k < 3; k++) { const d = P[k].distanceToSquared(P[(k + 1) % 3]); if (d > best) { best = d; a = k; } }
@@ -103,6 +111,7 @@ function* buildTile(e, out, tiles) {
       const ks = Math.max(1, Math.ceil(base * (1 - f) / 0.75));
       for (let q = 0; q <= ks; q++) {
         const g = q / ks, x = x0 + (x1 - x0) * g, y = y0 + (y1 - y0) * g, n = z0 + (z1 - z0) * g;
+        if (x >= 0 && n >= 0 && x < far && n < far && blk[(n / CELL | 0) * N + (x / CELL | 0)]) continue;          // (shut already)
         const h = ground(x, n);
         let up = y - (h === null ? Math.min(A.y, B.y, C.y) : h); if (up <= BAND_LO || up >= BAND_HI + FLOOR_MAX) continue;
         up -= Math.min(floorAt(x + sx, n + sz), floorAt(x - sx, n - sz)); if (up > BAND_LO && up < BAND_HI) mark(x, n);
