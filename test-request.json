@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "town_roads-look-9-2_9-704-9-205_9-68",
+   "file": "test_town_roads.mjs",
+   "env": {
+    "TOWN_PARTS": "look",
+    "TOWN_AT": "9.2_9.704,9.205_9.689",
+    "TOWN_VIEW": "south"
+   }
+  }
+ ]
+}
