@@ -171,6 +171,7 @@
       "id": "eavesdrop",
       "checkpoint": true,
       "on_enter": [
+        {"do": "spawn_npc", "id": "captain", "npc": "npc_s_palace_guard", "model": "guard_captain", "location": "loc_purochana_post"},
         {"do": "spawn_prop", "id": "guards_campfire", "model": "campfire", "location": "loc_purochana_post"},
         {
           "do": "spawn_npc",

@@ -1277,6 +1277,20 @@
    "note": "On road_east before the map gate. [DESIGN]"
   },
   {
+   "id": "loc_ekachakra_fields",
+   "name": {
+    "en": "Fields of Ekachakra",
+    "hi": "एकचक्रा के खेत"
+   },
+   "at": {
+    "settlement": "ekachakra"
+   },
+   "offset_m": [75, -190],
+   "kind": "field",
+   "chapters": [4, 4],
+   "note": "The field path from Baka's forest, outside the last houses (ch04). [DESIGN]"
+  },
+  {
    "id": "loc_ekachakra",
    "name": {
     "en": "Ekachakra",

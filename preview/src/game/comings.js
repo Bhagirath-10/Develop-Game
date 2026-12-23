@@ -82,7 +82,7 @@ export function onlyOnce(g, req, at) {
     if (n.npcId !== req.npcId || n.gone || n.dead || n.down) continue;
     const same = req.localId && n.localId === req.localId;
     if (!same && at && Math.hypot(n.pos.x - at.x, n.pos.z - at.z) > TWICE_M) continue;
-    if (n.at && n.at === req.location) place = n.pos.clone();
+    if ((n.at && n.at === req.location) || (same && at && Math.hypot(n.pos.x - at.x, n.pos.z - at.z) < 12)) place = n.pos.clone();          // (or he has walked there himself: he stays where he stands)
     const ctx = g.runner && g.runner.ctx, k = ctx ? ctx.cleanup.findIndex((e) => e.entityId === n.id) : -1; if (k >= 0) ctx.cleanup.splice(k, 1);
     g.despawnNpc(n.id);
   }
