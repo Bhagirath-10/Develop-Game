@@ -7,8 +7,8 @@
 // Speed-up for computers without a GPU: several logic steps per frame (opts.simPerFrame seconds of game time in
 // steps of opts.step), and no drawing while it plays (main.js asks skipRender()) except when the test asks for a
 // picture (renderFrames).  What it did and where it got stuck is in status() for the report.
-// opts.honest (test_opening.mjs, how long a mission takes a player): no jumps shorter than LONG_M (it walks or runs
-// there at the speed the hero may go, e.g. a walk with the bow bundle), cutscenes play to their end (talk while
+// opts.honest (test_opening.mjs, how long a mission takes a player): no jumps at all, however long the road (it walks,
+// runs or, after a runner, sprints there at the speed the hero may go, e.g. a walk with the bow bundle), cutscenes play to their end (talk while
 // walking plays on), about 3 s to read an answer, 2 s between shots.  Its game time is the player's time (in straight
 // lines: a real way round fences is a little longer).
 import * as THREE from 'three';
@@ -18,7 +18,8 @@ import { SPEED } from './systems.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const flat = (v) => V(v.x, 0, v.z);
 const P = (def, k) => (def && def.params && def.params[k] !== undefined ? def.params[k] : undefined);
-const LONG_M = 1500;         // a road longer than this is skipped (as the engine's "skip journey"), recorded
+const LONG_M = 1500;         // a road longer than this is skipped (as the engine's "skip journey"), recorded; never with opts.honest
+const SPRINT = 6.6, SWIM = 1.5, OX = 2.8;      // the hero's sprint, and his swim (slow 1.15, fast 1.9; player/moves.js), a bullock cart (player/mount.js)
 
 export class Autopilot {
   constructor(game, opts = {}) {
@@ -120,11 +121,12 @@ export class Autopilot {
       const conv = d.cur && d.cur.conv;
       if (!conv || conv.kind === 'cutscene') { this.why = 'watching ' + d.current; return; }
       // talk that waits for the player to come near its speaker: walk up to him
-      const sp = d.paused && this.speaker(); const n = sp && g.npcByMission(sp);
-      if (n) { this.travel(n.pos, SPEED.run, dt, 2.5, 'to ' + sp); return; }
+      const busy = r.tracker.active.some((x) => x.state === 'active' && (x.def.type === 'race' || (this.opts.honest && x.def.type === 'follow')));      // nobody turns back in a race, or from the one he follows, to hear a line
+      const sp = d.paused && !busy && this.speaker(); const n = sp && g.npcByMission(sp);
+      if (n) { this.travel(n.pos, this.opts.honest && n.task === 'flee' ? SPRINT : SPEED.run, dt, 2.5, 'to ' + sp); return; }
     }
     const sys = g.sys;
-    if (sys.mg) { this.playMinigame(); return; }
+    if (sys.mg && !sys.mgHidden) { this.playMinigame(); return; }
     if (sys.board) { this.playBoard(); }
     if (r.phase !== 'running') { this.why = 'stage actions running (' + r.phase + ')'; return; }
     const act = r.tracker.active.filter((o) => o.state === 'active');
@@ -144,6 +146,9 @@ export class Autopilot {
     }
     // opts.leave: objective types the test plays itself by touch (test_realplay.mjs: a fight, a drive)
     if (this.opts.leave && this.opts.leave.includes(o.def.type)) { this.why = `${o.def.id}: left to the test (${o.def.type})`; return; }
+    const D = g.sys.dangers, side = this.opts.honest && D.dodge(g.heroF0()); if (side) { this.travel(side, SPRINT, dt, 0.3, 'out of the red ring'); return; }
+    const work = this.opts.honest && (g.sys.rings.goal() || g.sys.crowdPress.goal(g.heroF0())); if (work) { this.travel(work, SPEED.run, dt, 0.5, `${o.def.id}: to the ring`); if (flat(work).distanceTo(flat(g.heroF0())) < 0.7) g.state.speed = 0; return; }
+    const hide = D.hide(g.heroF0(), this.posOf(this.placeOf(o))); if (hide) { this.travel(hide, SPEED.run, dt, 0.5, `${o.def.id}: he comes, out of his sight`); if (flat(hide).distanceTo(flat(g.heroF0())) < 0.6) g.state.speed = 0; return; }
     const fn = this['do_' + o.def.type];
     if (!fn) { this.why = `no autopilot for objective type ${o.def.type}`; this.note('unsupported:' + o.def.type, this.why); return; }
     fn.call(this, o, dt);
@@ -221,7 +226,7 @@ export class Autopilot {
   playMinigame() {
     const mg = this.g.sys.mg;
     if (mg.kind === 'recite') { if (this.ready('recite', 0.3)) this.g.sys.answer(mg.words[mg.round]); return; }
-    if (mg.pos >= mg.zone[0] + 0.02 && mg.pos <= mg.zone[1] - 0.02 && this.ready('press', 0.2)) this.g.sys.press();
+    if (this.g.sys.small) this.g.sys.small.bot(!!this.opts.lose);        // each small game plays itself (smallgames/*.js bot)
   }
   playBoard() {
     const sys = this.g.sys; const b = sys.board; if (!this.ready('board', 0.3)) return;
@@ -246,10 +251,15 @@ export class Autopilot {
   // (opts.honest: a step toward it at the hero's speed instead; true once he is there)
   jump(p) {
     const g = this.g; const q = p.clone(); g.onGround(q);
-    if (this.opts.honest) { const d = flat(q).distanceTo(flat(g.heroF0())); if (d > 0.35 && d < LONG_M) return this.travel(q, SPEED.run, this.opts.step, 0.3, 'on foot'); }
+    if (this.opts.honest) { const d = flat(q).distanceTo(flat(g.heroF0())); if (d > 0.35) return this.travel(q, SPEED.run, this.opts.step, 0.3, 'on foot'); }
     g.state.pos.copy(g.sceneOf(q)); g.state.vy = 0; g.state.speed = 0;
-    this.teleports++;
+    this.teleports++; this.withMount();
     return true;
+  }
+  // the horse or the chariot under him is where he is: each frame the page puts him where it stands (player/mount.js)
+  withMount() {
+    const s = this.g.state, m = this.g.c.heroControls && this.g.c.heroControls.mount; const x = m && (m.riding ? m.horse : m.driving ? m.chariot : null);
+    if (x) { x.pos.copy(s.pos); x.yaw = s.yaw; }
   }
   // go next to a place / person (within r metres); far: in one jump
   near(id, r, why) {
@@ -269,19 +279,23 @@ export class Autopilot {
     const to = flat(p).sub(flat(hero)); const len = to.length();
     if (len <= stop) return true;
     if (this.opts.honest && g.speedCap) speed = Math.min(speed, g.speedCap(SPEED));
-    if (len > LONG_M) {
+    const B = g.sys.boat; if (B.waits) { this.why = `${why}: into the boat`; g.state.speed = 0; return false; }
+    if (B.aboard) { const by = B.steer(hero, p); if (by) to.copy(flat(by).sub(flat(hero))); }
+    if (len > LONG_M && !this.opts.honest) {
       const q = p.clone().addScaledVector(to.normalize(), -Math.min(200, len - stop)); this.skippedKm += (len - 200) / 1000;
       this.note('journey', 'roads over 1.5 km are skipped to their last 200 m (as the engine\'s skip journey)');
       this.jump(q); return false;
     }
+    if (this.opts.honest && !g.sys.vehicle) { const deep = 0.65 - g.state.pos.y; speed = deep > 1.15 ? Math.min(speed, SWIM) : deep > 0.45 ? speed * 0.6 : speed; }      // he swims, he wades (player/moves.js)
     const s = Math.min(len - stop, speed * dt);
-    const q = hero.clone().addScaledVector(to.normalize(), s); g.onGround(q);
+    const q = hero.clone().addScaledVector(to.normalize(), s); if (B.aboard) { if (!B.wet(q)) q.copy(hero); q.y = hero.y; } else g.onGround(q);
     g.state.pos.copy(g.sceneOf(q)); g.state.speed = speed;
-    g.state.yaw = g.state.camYaw = Math.atan2(to.x, to.z);
+    g.state.yaw = g.state.camYaw = Math.atan2(to.x, to.z); this.withMount();
     this.why = `${why} ${Math.round(len)} m to go`;
     return false;
   }
   speedFor(o) {
+    if (P(o.def, 'cart') === true) return OX;
     if (this.g.sys.vehicle || o.def.type === 'drive_chariot' || o.def.type === 'race') return SPEED.chariot;
     if (P(o.def, 'walk_only') || P(o.def, 'walk_pace') || P(o.def, 'slow')) return SPEED.walk;
     return SPEED.run;
@@ -322,6 +336,7 @@ export class Autopilot {
     const id = this.placeOf(o); const p = this.posOf(id);
     if (!p) { this.why = `${o.def.id}: no position for ${id}`; return; }
     if (this.blown()) { this.travel(p, SPEED.run, dt, o.radius(3) * 0.8, `${o.def.id}: seen already (${o.unseen.seenFlag}), going on`); return; }
+    if (this.opts.honest && this.g.sys.dangers.rounds.has(o.def.id)) { this.travel(p, this.speedFor(o), dt, o.radius(3) * 0.6, `${o.def.id}: he is away, now`); return; }      // somebody who comes and goes: hide() tells when to wait
     this.sneakTo(p, o.radius(3), dt, o.def.id, true);
   }
   // is a stealth session watching a hero standing at p (a session with a place: only within 30 m of it)
@@ -541,6 +556,7 @@ export class Autopilot {
   do_choose(o) { if (!this.conversationTarget(o)) this.why = `${o.def.id}: waiting for the choice`; }
   do_collect(o, dt) {
     const g = this.g;
+    const L = g.sys.loads; if (L.on) { const to = L.goal(); if (to) this.travel(to, SPEED.walk, dt, 1.6, `${o.def.id}: carrying it over`); return; }
     const mine = g.sys.pickups.filter((p) => !p.taken && p.objectiveId === o.def.id);
     const arrows = g.spent ? g.spent.pickups.filter((x) => !x.taken) : [];
     const list = mine.length ? mine : arrows;
@@ -567,11 +583,15 @@ export class Autopilot {
   do_minigame(o) {
     const g = this.g;
     if (g.arch && g.arch.objectiveId === o.def.id) { this.do_hit_targets(o); return; }
-    this.why = `${o.def.id}: waiting for the minigame ${o.def.minigame ?? P(o.def, 'kind')}`;
+    this.toSmall(o); this.why = `${o.def.id}: waiting for the minigame ${o.def.minigame ?? P(o.def, 'kind')}`;
   }
-  do_recite(o) { if (o.def.target && this.g.npcByMission(o.def.target)) this.near(o.def.target, 2.5, o.def.id); this.why = `${o.def.id}: reciting`; }
-  do_wait(o) {
+  // a small game opens beside the wheel, the horse or the man it is about (systems.js atHand)
+  toSmall(o) { const w = this.g.sys.mgWait.find((x) => x.objectiveId === o.def.id); if (w && w.at) this.near(w.at, 3, o.def.id); }
+  do_recite(o) { this.toSmall(o); if (o.def.target && this.g.npcByMission(o.def.target)) this.near(o.def.target, 2.5, o.def.id); this.why = `${o.def.id}: reciting`; }
+  do_wait(o, dt) {
     const d = o.def; const sys = this.g.sys;
+    if (d.location && (o.work || o.post.counts) && !o.playerNear(d.location, Math.min(2.5, o.post.r || 2.5))) { this.travel(this.posOf(d.location), this.speedFor(o), dt, 1.5, `${d.id}: to the place`); return; }
+    this.g.state.speed = 0;
     const hero = P(d, 'switch_to'); if (hero && this.g.hub.world.heroId !== hero) sys.switchHero(hero);
     const days = Number(P(d, 'game_days')) || 0;
     if (days > 0 && this.ready('rest', 2)) { sys.restDay(); this.note('rest', 'wait game_days: the autopilot rests a day'); }
@@ -590,6 +610,7 @@ export class Autopilot {
   do_survive(o, dt) { this.guard(o, dt); }
   fight(foe) {
     const g = this.g; const h = g.heroF0();
+    if (this.opts.honest && foe.task === 'flee' && flat(foe.pos).distanceTo(flat(h)) > 4) { this.travel(foe.pos, SPRINT, this.opts.step, 1.5, 'after ' + (foe.npcId || foe.id)); return; }      // a player sprints after him
     if (flat(foe.pos).distanceTo(flat(h)) > 2.0) { const dir = flat(h).sub(flat(foe.pos)); if (dir.lengthSq() < 1e-6) dir.set(1, 0, 0); this.jump(foe.pos.clone().addScaledVector(dir.normalize(), 1.3)); }
     this.face(foe.pos);
     // to kill only when the objective needs him dead (its done_when asks npc_dead / entity_destroyed), else he goes down
@@ -609,6 +630,7 @@ export class Autopilot {
     if (!tgt) { this.why = `${d.id}: nobody to escort (${d.target})`; return; }
     const goal = this.posOf(d.location);
     if (!goal) { this.why = `${d.id}: no end place`; return; }
+    if (tgt.fetch) { this.travel(tgt.pos, this.speedFor(o), dt, 1.5, `${d.id}: to ${d.target}`); return; }      // he waits to be fetched
     // stay with the escorted: wait when he falls behind
     if (flat(tgt.pos).distanceTo(flat(g.heroF0())) > 8) { this.why = `${d.id}: waiting for ${d.target}`; return; }
     this.travel(goal, Math.min(this.speedFor(o), g.sys.vehicle ? SPEED.chariot : SPEED.run), dt, 0.5, d.id);
@@ -616,6 +638,7 @@ export class Autopilot {
   do_follow(o, dt) {
     const d = o.def; const g = this.g; const tgt = g.sys.entities(d.target)[0];
     if (!tgt) { this.why = `${d.id}: nobody to follow (${d.target})`; return; }
+    if (tgt.lead && tgt.lead.back && (tgt.lead.t || 0) % tgt.lead.back > tgt.lead.back - 2.7) { g.state.speed = 0; this.why = `${d.id}: he looks back, standing still`; return; }
     const lead = tgt.lead; const goal = lead && lead.goal ? g.onGround(g.kmToF0(lead.goal)) : this.posOf(routeEnd(d, g.runner.ctx));
     const behind = goal ? flat(tgt.pos).sub(flat(goal)) : V(1, 0, 0); if (behind.lengthSq() < 1e-6) behind.set(1, 0, 0);
     const catchM = isChase(d) ? Number(P(d, 'catch_m')) || 3 : 0;
@@ -628,9 +651,10 @@ export class Autopilot {
     const want = tgt.pos.clone().addScaledVector(behind.normalize(), gap);
     // someone (the followed one, a guard) must not see the player: creep after him out of their view, never jump
     if (this.watched(want) && flat(want).distanceTo(flat(g.heroF0())) < 45) { this.sneakTo(want, 3, dt, `${d.id}: following ${d.target}`); return; }
-    if (flat(want).distanceTo(flat(g.heroF0())) > 30) this.jump(want); else this.travel(want, SPEED.chariot * 1.2, dt, 0.3, d.id);
+    if (this.opts.honest) this.travel(want, g.sys.vehicle ? SPEED.chariot : catchM ? SPRINT : SPEED.run, dt, 0.3, d.id);
+    else if (flat(want).distanceTo(flat(g.heroF0())) > 30) this.jump(want); else this.travel(want, SPEED.chariot * 1.2, dt, 0.3, d.id);
     // long roads: the led one is skipped along too (the engine's skip journey takes the followed target)
-    if (goal && flat(tgt.pos).distanceTo(flat(goal)) > LONG_M) {
+    if (goal && !this.opts.honest && flat(tgt.pos).distanceTo(flat(goal)) > LONG_M) {
       g.sys.moveThing(tgt, g.onGround(goal.clone().addScaledVector(behind, 200)));
       // the rest of the column (people walking to the same place) is skipped along with it, just behind it
       const where = (lead && lead.location) || routeEnd(d, g.runner.ctx); let k = 0;

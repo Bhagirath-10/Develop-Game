@@ -772,8 +772,40 @@ Rules for every type:
 
 - **`done_flag` / `found_flag`**: set to true when the objective is done.
 - **World incidents**: a world system reports what happened to an objective with `ObjectiveIncident {objectiveId, param, amount, value}`. A param with "flag" in its name sets the flag it names (to `value`, default true); any other param adds `amount` (default 1) to the counter it names. The param may also be an object with the name in `flag` / `counter`. This is how `jolt_counter`, `spill_flag`, `weapon_drawn_flag`, `sets_flag_on_fail` and the like are written.
+- **Tallies: what medals and fails count** (`preview/src/game/tallies.js`). For a new mission:
+  1. Give the objective a param from the table `TALLIES` with your counter's or flag's name, e.g. `"jolt_counter": "jolts"` (also `hurt_counter`, `noise_counter`, `rule_counter`, `left_flag` with `left_m`, `late_flag` with `late_after_s`). The game then counts it, tells the player in a word ("A jolt!") and puts the count back at a retry. A name that nothing tells leaves its medal always or never won: `tests/test_medals_true.py` refuses it.
+  2. Test that name in the medal (`not` + `counter_at_least`). The text says what is counted, in 9 English words at most.
+  3. A timed medal has a round time: 5 or 10 s steps up to two minutes, then half minutes. The clock (`start_timer` or `late_after_s`), the English and the Hindi text say the same, and it is shorter than the mission's own time limit.
+  4. A count that ends the mission (`counter_at_least` in `fail` or `global_fail`) needs a hint or goal that says so before, and its own line in `fail_tips`. At the last but one the player reads "One more and it is over!" by itself; no `warn_first` is needed (a count never goes down, so it would come too late).
+  5. Set such a limit well above the medal's, for a thumb on a phone: 12 to 15 knocks of a chariot, 5 people hurt or shoved.
 - **`obj_` targets**: an `obj_x` id is first the entity the mission spawned as `obj_x`; if there is none, the one spawned as `x`, or with model `x`; else a world group named `obj_x`.
 - **Unseen**: `reach_unseen` always; `follow` / `escort` with a seen or half-seen flag, `watchers`, `patrols`, `detect_meter_s` or `stay_hidden`; any other type with `watchers`, `patrols`, `detect_meter_s`, `stay_hidden` or a seen flag. Watchers: `params.watchers`, else `params.patrols`, else (follow) the target, else anyone. A full detect meter sets `seen_flag` / `detect_flag` / (reach_unseen, follow) `fail_flag`, else the stage's first fail flag; with none of these it adds 1 to the counter of the stage's first `counter_at_least` fail (sightings, not frames); `count_spotted_in` counts sightings too. Seen with nothing to set, the objective fails. A partly filled meter sets `half_seen_flag` / `half_flag` / `glance_flag`, else `<first part of the seen flag>.half_seen`.
+
+### What a mission file can ask of a scene (params of any objective)
+
+`after` and the wait rules are in both runtimes; the rest is shown by the preview (`preview/src/game/`), the C# rules do not need it: a mission is won the same way without it.
+
+| Param | What the player gets |
+|---|---|
+| `after`: an objective of the same stage | It begins only when that one is done |
+| `cut_to_m`, `settle_s`, `start_at`: a place | A long road goes dark after `settle_s` and goes on `cut_to_m` before its end; or the scene starts at that place |
+| `head_start_m`, `lose_distance_m` (a chase) | How far ahead the runner is, and when he is lost |
+| `looks_back_s`, `lead_m` (a follow) | He looks back every so many seconds: stand still |
+| `comes_and_goes`: { who, at, away_m, gone_s, stay_s }, `sight_m` | A watcher comes, looks round and goes again |
+| `carry_to`: a place or a spawned thing (`collect`) | One thing at a time in his arms; `walk_only`: running makes it slip; more than 80 m from the pile to the place: nothing is carried, it counts when picked up |
+| `trail_to`, `trail_from`, `short_m`, `trail_look` (`collect`) | The things lie in a line, as a trail to follow |
+| `spot_by`, `see_m` (`collect`) | Seen in passing, not picked up |
+| `activity` with a place (`wait`) | Work with a bar; it goes on only there and only while he stands still |
+| `press`: { who, n, limit, lost_flag } (`defend`) | People push forward; he stands in their way |
+| `stampede`: { who, model, n } | A crowd, or deer, run across his way |
+| `shadow`: { who, gap_m, lose_m, seen_flag } | Somebody walks behind him and must be lost |
+| `calm_animals` or `horses_spook`: [ids] | A beast shies: a moment in the ring calms it (`spook_flag`, `bolt_flag`) |
+| `sparks`: { limit, around_m, lost_flag } | Fires to beat out, each in its ring |
+| `falling_branches`: { at, within_m, every_s } | A red ring, then burning wood falls |
+| `fire_front`: { model, speed, behind_m } | A line of fire comes after him |
+| `tow`: a boat, `boat_ride`: { boat, with, logs, burning } | He pulls the boat along the bank; he rows it himself, round floating trunks |
+
+A line of a cutscene can show a thing or a person: `view` (an id or a place), `view_m`, `acts`: [{ id, act, target }]. Big things to spawn: `lac_house_new`, `lac_house_burning`, `lac_house_ashes`, `wood_on_fire_70` (metres), `drupada_device_turning`, `drupada_device_hit`.
 
 ### Why data files
 
