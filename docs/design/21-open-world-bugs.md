@@ -476,6 +476,7 @@ Ranked by how often a player will meet it in our game now, then by how much it c
 | S4 | A race's rivals drive through the trees beside the course and through the hero's chariot at the start | ours | – | – | fixed | game/systems.js race (rivals are timed along the course) | Keep them a car's length off walls, trees and each other. | M | P1 |
 | S5 | A townsman's cart stands with its pole in a wall | ours | – | – | fixed | game/townlife.js (where carts stand) | Ask the free spot with the length of the cart and its team. | S | P1 |
 | S6 | A few pin-holes in the ground beside the festival ground (loc_pashupati_festival), looking north | ours | – | – | open, small, low tier only | tile t_07_09, km 7.098 / 9.906 and 7.093 / 9.912, 13 to 20 m before him | Cause not known. Seen on the low tier in three runs of test_ground: 0, 2 and 8 of 54,320 looks; on the phone 0 in all three. No road within 370 m. | S | – |
+| S11 | A scene's start on the lowest sand of a bank is not moved up when the place itself lies low | ours | – | – | open, small, not before the APK | game/shore.js dryStart (`if (!dry(place)`) | Nobody stands in the water today: the lowest start lies 18 cm above it (loc_hindon_tow_start, ch04_prep_hide_the_boat). A place under 50 cm above the water is taken for a bath and left as it is; it should be one only when its ground lies under the water. | S | – |
 
 ---
 
