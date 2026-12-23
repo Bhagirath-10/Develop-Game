@@ -50,8 +50,9 @@ export const KINDS = {
   rider: { hp: 90, speed: 3.0, light: 8, heavy: 16, charge: 14, pHeavy: 0.25, combo: [1, 2], block: 0.2, dodge: 0.1, parry: 0, poise: 80, armor: false, weapon: 'spear', flee: 0.5, retreatAt: 0, reach: 2.2 },
   beast: { hp: 80, speed: 4.2, light: 8, heavy: 15, pHeavy: 0.35, combo: [1, 1], block: 0, dodge: 0.3, parry: 0, poise: 50, armor: false, weapon: null, flee: 0, retreatAt: 0.25, reach: 1.7 },
 };
-// the robbers of the war years and after (chapters 10 to 18): men who ran from an army, with its arms and its training
-const LATE_BANDIT = { ...KINDS.bandit, hp: 90, light: 9, heavy: 20, pHeavy: 0.3, block: 0.25, poise: 55, flee: 0.45, retreatAt: 0.25 };
+// robbers and thugs by the story: chapters 1-3 as above; 4-9 hired men who mean it (two of them took 7 of 100 prana);
+// 10-18 men who ran from an army, with its arms and its training
+const BANDITS = [KINDS.bandit, { ...KINDS.bandit, hp: 80, light: 9, heavy: 19, pHeavy: 0.28, block: 0.18, poise: 48, flee: 0.55, retreatAt: 0.3 }, { ...KINDS.bandit, hp: 90, light: 9, heavy: 20, pHeavy: 0.3, block: 0.25, poise: 55, flee: 0.45, retreatAt: 0.25 }];
 // ---- the difficulty (Settings > Difficulty: katha / yoddha / maharathi)
 export const DIFF = {
   easy: { attackers: 1, archers: 1, riders: 1, maxEngaged: 3, windup: 1.0, heavyWindup: 1.4, aim: 1.6, open: 1.4, gap: [2.2, 3.4], dmg: 0.6, hp: 0.85, react: 0.42, block: 0.5, dodge: 0.5,
@@ -170,7 +171,7 @@ export class Tactics {
     return 'bandit';
   }
   init(n) {
-    const kind = this.kindOf(n); const K = kind === 'bandit' && this.tier() === 2 ? LATE_BANDIT : KINDS[kind]; const D = this.D;
+    const kind = this.kindOf(n); const K = kind === 'bandit' ? BANDITS[this.tier()] : KINDS[kind]; const D = this.D;
     // health: the kind's (a 100 nobody set is the old default); a number a system set (an encounter's 60) is kept
     const base = n.hp == null || (n.hp === 100 && !n.hurt) ? K.hp : n.hp;
     // a body that stands for several men of a group (a battle: "stop the spearmen (4)" with one body): the rank and
