@@ -145,7 +145,7 @@ const runInfo = (P) => P.E(() => { const g = window.__preview.game._game, a = g.
 
 // ---------------------------------------------------------------- clock
 async function partClock() {
-  const P = await openPhone('clock', '?title=0&events=0');
+  const P = await openPhone('clock', '?title=0&events=0' + (process.env.REVIEW_SLOWCLEAR ? '&slowclear=' + process.env.REVIEW_SLOWCLEAR : ''));
   await P.page.waitForFunction(() => window.__preview && (window.__preview.ready || window.__preview.errors.length), null, { timeout: 400000 * SLOW });
   report.times.opening_plan = await P.E(() => window.__preview.ui.openingPlan());
   await P.E(recorder); const SHOTS = (process.env.REVIEW_SHOTS || '').split(',').filter(Boolean).map((x) => [x.split(':')[0], parseFloat(x.split(':')[1] || 1), /h$/.test(x)]);

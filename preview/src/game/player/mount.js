@@ -181,7 +181,8 @@ export class Mount {
     if (this.driving) return;
     // the one he left somewhere else is brought to him (board() took him to where it stood, a kilometre back)
     const c = this.chariot, s = this.h.state;
-    if (c.pos.distanceTo(s.pos) > 3.4) { c.pos.copy(s.pos); c.yaw = s.yaw; }
+    const at = this.h.game && this.h.game.sys && this.h.game.sys.carAt; if (at) { c.pos.copy(at.pos); c.yaw = at.yaw; this.h.game.sys.carAt = null; }          // (with room for the team: systems.js carSpot)
+    else if (c.pos.distanceTo(s.pos) > 3.4) { c.pos.copy(s.pos); c.yaw = s.yaw; }
     this.board(true);
   }
   // ---- getting on and off

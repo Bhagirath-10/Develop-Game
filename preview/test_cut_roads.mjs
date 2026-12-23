@@ -16,12 +16,14 @@ async function look(cut, only) {
   const M = await code(cut), T = M.THREE, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), tiles = await realTiles(M, ['t_08_09', 't_09_09', 't_08_10', 't_09_10']); if (!tiles) return null;
   const w = worldOf(M, tiles), spec = M.makeSpec(read('world/regions.json'), read('world/locations.json')); clearGround(M, w, spec); const all = new Map(w.tiles); w.m.tiles = tiles.map((e) => ({ x: e.tile.x, y: e.tile.y }));
   const fn = new M.LandFn(spec), group = new T.Group(), towns = new M.LandTowns({ world: w, group, fn, spec, phone: true }), roads = new M.LandRoads({ world: w, group, fn, spec, phone: true, heightKm: (x, y) => fn.height(x, y) });
-  const land = w.land = { towns, roads, spec, fn, treeAt: () => null, heightAt: (p) => { const k = w.toWorldKm(p); return fn.height(k.x, k.y); }, ready: async () => {} }; roads.buildGraph();
+  const land = w.land = { towns, roads, spec, fn, treeAt: (p, pad) => towns.bump(p, pad), wallAhead: (p, d, l) => towns.wallAhead(p, d, l), heightAt: (p) => { const k = w.toWorldKm(p); return fn.height(k.x, k.y); }, ready: async () => {} }; roads.buildGraph();
   const near = M.main.near({ world: w, land }), origin = { x: 8, y: 9 };
+  // the trunks of the built tiles (main.js treeAt)
+  const treeAt = (p, pad = 0) => { const k = w.toWorldKm(p), e = w.tileAt(k.x, k.y); if (!e) return null; const x = (k.x - e.tile.x) * 1000, y = (k.y - e.tile.y) * 1000; return ((e.place && e.place.trees) || []).some((t) => (t.pos[0] - x) ** 2 + (t.pos[1] - y) ** 2 < (0.3 + 0.25 * (t.size || 1) + pad) ** 2) ? 'tree' : null; };
   const mk = () => {
     const g = Object.create(M.Game.prototype); Object.assign(g, { world: w, origin0: { ...origin }, root: { position: V() }, npcs: new Map(), props: new Map(), locs: new Map(read('world/locations.json').locations.map((l) => [l.id, l])), hub: { log() {} }, bus: { emit() {}, on() {} }, hud: { lang: 'en', toast() {} }, manifest: { tiles: w.m.tiles },
-      state: { pos: V(), yaw: 0, camYaw: 0, speed: 0 }, c: { freeSpot: near.freeSpot, wallAhead: near.wallAhead, treeAt: null }, camera: null });
-    g.placeHero = (at) => { g.state.pos.copy(at); }; g.ground = (v) => w.heightAt(v, false);
+      state: { pos: V(), yaw: 0, camYaw: 0, speed: 0 }, c: { freeSpot: near.freeSpot, wallAhead: near.wallAhead, treeAt }, camera: null });
+    g.placeHero = (at, yaw) => { g.state.pos.copy(at); g.state.yaw0 = yaw; }; g.ground = (v) => w.heightAt(v, false);
     const s = Object.create(M.MissionWorld.prototype); Object.assign(s, { g, cuts: [], passengers: () => [] }); s.passengerOf = () => false; Object.defineProperty(s, 'ctx', { value: { entitiesFor: () => [], cleanup: [], runner: { dialogue: { queue: [], current: null, speakerTooFar: () => false }, tracker: { active: [] } } } }); g.sys = s; s.ways = new M.Ways(g); return g;
   };
   const spot = new Map(spec.spots.map((q) => [q[3], { x: q[0], y: q[1] }])), out = [], g = mk(), W = g.sys.ways, seen = new Set(); let n = 0;
@@ -35,7 +37,9 @@ async function look(cut, only) {
       const goal = g.onGround(g.kmToF0(to)); g.placeHero(g.onGround(g.kmToF0(from))); g.sys.dark = null; g.sys.cuts = []; const k = { d: { type: o.type, id: o.id, target: o.target, params: p }, id: place, goal, m, t: 9, from: g.heroF0() };
       const e = { id: `${id}/${o.id}`, m, place }; try {
         g.sys.cutRoad(k); w.tiles = new Map(all); if (g.sys.dark) g.sys.updateCut(0.05);
-        const h = g.heroF0(), c = W.whole(W.km(h), W.km(goal), true); let len = 0; if (c) { let q = W.km(h); for (const r of c) { len += Math.hypot(r.x - q.x, r.y - q.y) * 1000; q = r; } }
+        const h = g.heroF0(), rides = !/^(foot|boat)$/.test(M.setDown.bodyOn(g, k.d)), c = (rides && W.whole(W.km(h), W.km(goal), false)) || W.whole(W.km(h), W.km(goal), true); let len = 0; if (c) { let q = W.km(h); for (const r of c) { len += Math.hypot(r.x - q.x, r.y - q.y) * 1000; q = r; } }
+        // with a team or a horse: room for all of it as he is set down, along the way; nobody stands in water (two fords have none but ankle-deep ground round them: 0.35 m)
+        const body = M.setDown.bodyOn(g, k.d), yaw = g.state.yaw0; e.body = body; if (body !== 'boat') { e.wet = !M.setDown.dry(g, h, 0.5); if (body !== 'foot') { e.tight = !M.setDown.roomFor(g, h, yaw, body); const q = c && c.find((r) => Math.hypot(r.x - W.km(h).x, r.y - W.km(h).y) > 0.004); if (q) { const want = Math.atan2(q.x - W.km(h).x, -(q.y - W.km(h).y)); if (body === 'team') e.dry = !!W.whole(W.km(h), W.km(goal), false); e.turn = Math.round(Math.abs(Math.atan2(Math.sin(want - yaw), Math.cos(want - yaw))) * 57.3); } } }
         const kh = W.km(h); Object.assign(e, { way: c ? Math.round(len) : null, at: [+kh.x.toFixed(4), +kh.y.toFixed(4)], straight: Math.round(Math.hypot(h.x - goal.x, h.z - goal.z)) });
       } catch (x) { e.error = String(x && x.stack).slice(0, 300); }
       e.bad = !!e.error || e.way === null || e.way > m * LONGER || e.way < m * SHORT; out.push(e);
@@ -48,6 +52,9 @@ const only = process.env.CUT_ONLY ? process.env.CUT_ONLY.split(',') : null, r = 
 if (!r) console.log("skipped: the town's real tiles are not at hand");
 else {
   if (process.env.CUT_ALL) for (const e of r.out) console.log('  ', e.id, e.m, e.way, e.straight, (e.at || [e.error]).join());
+  const rode = r.out.filter((e) => e.body && e.body !== 'boat' && e.body !== 'foot'), tight = rode.filter((e) => e.tight || e.turn > 75), wet = r.out.filter((e) => e.wet); for (const e of new Set([...tight, ...wet])) console.log('  ', JSON.stringify(e));
+  say('a team or a horse is set down with room for all of it, facing along the way', !tight.length && (only || rode.length > 60), { rode: rode.length, wrong: tight.length }); say('nobody is set down in water', !wet.length, { wet: wet.length });
+  if (process.env.CUT_ALL) for (const e of rode.filter((x) => x.dry === false)) console.log('   no dry way', e.id, e.place, e.at.join());
   const bad = r.out.filter((e) => e.bad && !MEANT.has(e.id)); for (const e of bad) console.log('  ', JSON.stringify(e));
   say('after a cut road the way that is left is about as long as the mission says', !bad.length && r.n > (only ? 0 : 100), { roads: r.n, too_long_or_none: bad.length });
   if (process.env.PROVE !== '0') { const c = await look([['game/systems.js', 'if (this.dark.road) this.dark.road(); else this.putHero(', 'this.putHero(']], ['ch04_horses_for']); say('without the second look the check fails', c.out.some((e) => e.bad), c.out.map((e) => [e.id, e.m, e.way])); }

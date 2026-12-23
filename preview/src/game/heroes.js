@@ -304,7 +304,8 @@ export class Heroes {
   // (src/land makes it round where he stands, so he is put there first and set on the finished ground after)
   async ground(x, y) {
     const u = this.ui && this.ui.c, land = this.c.world.land; if (u) await u.loadAroundKm(x, y);
-    if (land && !(this.c.world.tileAt(x, y))) { await land.ready({ x, y }, 15000); land.towns.update({ x, y }); }
+    if (land && this.c.world.tileAt(x, y)) await land.ready({ x, y }, 4000);          // (the houses on a story place's open ground)
+    else if (land) { await land.ready({ x, y }, 15000); land.towns.update({ x, y }); }
   }
   wheelItems() {
     const g = this.g, n = waiting(g.campaign && !g.runner.busy ? g.campaign.openChain().map((m) => ({ hero: m.hero })) : []); const F = this.facts();
