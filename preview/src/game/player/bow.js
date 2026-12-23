@@ -9,6 +9,7 @@
 // The archery minigame of the mission (game.js arch) keeps its own draw and shot; this file only plays the hero's
 // bow clips for it.
 import * as THREE from 'three';
+import { lineBlocked } from './sight.js';
 import { aimDirection } from '../archery.js';
 import { aimAssist } from '../../ui/access.js';
 
@@ -41,7 +42,7 @@ export class Bow {
       const ang = THREE.MathUtils.radToDeg(Math.acos(THREE.MathUtils.clamp(to.normalize().dot(dir), -1, 1)));
       if (ang > maxDeg) continue;
       const sc = ang + d * 0.5 - (t.foe ? 15 : 0);
-      if (sc < bs) { bs = sc; best = t; }
+      if (sc < bs && !lineBlocked(this.game, this.h.state.pos.clone().add(V(0, 1.5, 0)), c)) { bs = sc; best = t; }      // not one behind a wall (doc 21 C2)
     }
     return best;
   }
