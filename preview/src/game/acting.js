@@ -22,6 +22,7 @@ import { ACTS, DROP } from './acting_acts.js';
 import { roleOf, taskAct, lineAct, listenAct, ACT_IDS } from './acting_rules.js';
 import { makeProp } from './acting_props.js';
 import { loadHorse, makeHorse, animateHorse, CHARIOT } from './player/mount.js';
+import { saddleOf, sitOn, sitHeight, wearRiding, swayRiding } from './player/riding.js';
 import { propLook } from './prop_looks.js';
 import { Herd, makeGharial, sweep } from './acting_animals.js';
 import { cast } from './cast.js';
@@ -200,14 +201,14 @@ export class Acting {
     if (!S) H.update(dt);
     if (H.seat(_a)) { a.lift = _a.y; a.seatZ = _a.z; n.height = a.baseH * 0.52 + a.lift; }
   }
-  // a horse under the rider: his body in the saddle (mount.js seat()), the ride pose
+  // a horse under the rider: his body on its back (player/riding.js), the ride pose
   mountHorse(n) {
     const g = this.g; this.mounted.horse.add(n.id); this.counts.horses++;
     n.mountObj = new THREE.Group(); n.obj.add(n.mountObj);
     loadHorse(g.c.base, g.world).then((src) => {
       if (n.gone) return;
-      const H = makeHorse(src); H.o.position.z = 0.12; n.mountObj.add(H.o); n.horse = H;
-      n.act.lift = H.height * 0.6 - (n.rig.height || 1.75) * 0.53;
+      const H = makeHorse(src); n.mountObj.add(H.o); n.saddle = saddleOf(H.o); H.o.position.z = -n.saddle.S.z; n.horse = H;       // (the seat over the point he stands on)
+      n.act.lift = n.saddle.S.top - sitHeight(n.rig);
       n.height = n.act.baseH + n.act.lift;
     }).catch(() => { this.mounted.horse.delete(n.id); });
   }
@@ -273,6 +274,7 @@ export class Acting {
     if (a.clip) { setClip(n.rig, null); a.clip = null; }
     this.props(n, {});
     n.rig.root.rotation.x = 0; n.rig.root.position.set(0, a.base, 0);
+    if (n.horse) wearRiding(n.rig, null);
     if (n.actFace) { n.faceTarget = null; n.actFace = false; }
     n.contact = null; a.id = null;
   }
@@ -371,18 +373,24 @@ export class Acting {
       rig.root.rotation.x = -Math.PI / 2; rig.root.position.set(0, 0.13 * scale, -a.base + (a.baseH * 0.5));
     } else {
       if (rig.root.rotation.x === -Math.PI / 2) rig.root.rotation.x = 0;
-      rig.root.position.set(0, y, n.horse ? -0.12 : n.mountObj && a.seatZ ? a.seatZ : 0);
+      rig.root.position.set(0, y, n.mountObj && a.seatZ ? a.seatZ : 0);
     }
     if (def.hop) rig.root.position.y += Math.max(0, Math.sin(a.t * 6)) * 0.08;
-    if (n.horse) animateHorse(n.horse, n.speed || 0, dt);
+    if (n.horse) {
+      // he goes with the horse's back in every gait
+      animateHorse(n.horse, n.speed || 0, dt);
+      if (!skipped(rig)) { n.obj.worldToLocal(sitOn(_a, n.saddle, rig, n.speed || 0)); rig.root.position.set(_a.x, a.base + _a.y, _a.z); }
+    }
     if (!rig.anim || skipped(rig)) return;
     // the pose (held or keyframes), the blade in a fighter's hand
     let p = null;
     if (def.pose) p = def.pose.keys ? track(def.pose.keys, (a.t / def.pose.period) % 1) : def.pose;
     if (a.id === 'fight') p = this.fightPose(n, dt);
-    if (n.horse) p = p ? (p.legs ? p : { ...p, legs: MOVES.ride.legs }) : MOVES.ride;     // astride the horse whatever he does
+    if (n.horse) p = p ? { ...p, legs: MOVES.ride.legs } : MOVES.ride;     // astride the horse whatever he does
     const blade = def.blade && a.props.R ? a.props.R.mesh : null;
+    if (n.horse) wearRiding(rig, n.saddle, p.legs);
     if (p) applyPose(rig, n.obj, p, { blade });
+    if (n.horse) swayRiding(rig, n.speed || 0, a.t);
     if (a.over) { const o = ACTS[a.over].pose; const q = o.keys ? track(o.keys, (a.t / o.period) % 1) : o; applyPose(rig, n.obj, { armR: q.armR, armL: q.armL }); }
     // things held upright: their up and forward in his frame
     const own = ACTS[n.role.act] || {};          // a prop of his part kept through a gesture is held the way his part holds it

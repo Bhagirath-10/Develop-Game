@@ -260,6 +260,7 @@
             "hi": "साथी चुनो।"
           },
           "params": {
+            "hired_flag": {"flag": "ch04.crew_hired_outside", "roles": ["miner", "boatman"], "best": ["npc_khanaka", "npc_x_vidura_boatman"]},
             "from": "crew"
           }
         }
@@ -306,6 +307,7 @@
           "location": "loc_earth_ditch",
           "radius_m": 4,
           "params": {
+            "half_seen_flag": "ch04.tunnel_half_seen",
             "watchers": [
               "purochana_men"
             ],
@@ -592,6 +594,7 @@
           "location": "loc_vidura_boat_landing",
           "radius_m": 12,
           "params": {
+            "half_seen_flag": "ch04.tunnel_half_seen",
             "max_gap_m": 20,
             "watchers": [
               "fire_runners"
@@ -651,6 +654,7 @@
           "location": "loc_vidura_boat_landing",
           "radius_m": 12,
           "params": {
+            "half_seen_flag": "ch04.tunnel_half_seen",
             "vehicle": "obj_vidura_boat",
             "passengers": "obj_pandava_family",
             "watchers": [
@@ -702,7 +706,7 @@
         {
           "do": "start_timer",
           "timer": "dawn",
-          "seconds": 255
+          "seconds": 270
         },
         {
           "do": "spawn_prop",

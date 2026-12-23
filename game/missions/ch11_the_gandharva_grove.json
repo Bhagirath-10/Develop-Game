@@ -1993,29 +1993,10 @@
       "id": "all_herds",
       "text": {
         "key": "m.ch11_the_gandharva_grove.medal.all_herds",
-        "en": "Kaurava side: turn the herds with fewer than 50 head lost.",
-        "hi": "कौरव पक्ष: 50 से कम पशु खोकर झुंडों को मोड़ो।"
+        "en": "Kaurava side: turn the herds; let none stray.",
+        "hi": "कौरव पक्ष: झुंड मोड़ो; एक भी न भटके।"
       },
-      "check": {
-        "type": "all",
-        "of": [
-          {
-            "type": "flag",
-            "flag": "dharma.side",
-            "equals": "kaurava"
-          },
-          {
-            "type": "not",
-            "of": [
-              {
-                "type": "counter_at_least",
-                "counter": "cattle_lost",
-                "value": 50
-              }
-            ]
-          }
-        ]
-      }
+      "check": {"type": "all", "of": [{"type": "flag", "flag": "dharma.side", "equals": "kaurava"}, {"type": "not", "of": [{"type": "counter_at_least", "counter": "cattle_lost", "value": 1}]}]}
     },
     {
       "id": "calves",

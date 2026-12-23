@@ -44,7 +44,8 @@ async function run(name, opts) {
   const S = () => E(() => window.__preview.hero.state());
   const until = async (what, fn, ms = 60000) => {
     const end = Date.now() + ms * (process.env.CI ? 3 : 1);
-    for (;;) { const s = await S(); let ok = false; try { ok = fn(s); } catch { ok = false; } if (ok) return s; if (Date.now() > end) { check(what, false, { first: s.first, menu: s.menu, drawn: s.drawn, crouch: s.crouch, ctx: s.ctx, mode: s.mode, busy: s.busy, context: s.context, spot: s.spot, td: s.td, acts: s.acts, log: s.actLog, toast: s.toast }); return s; } await frames(1); }
+    for (;;) { const s = await S(); let ok = false; try { ok = fn(s); } catch { ok = false; } if (ok) return s; if (Date.now() > end) { check(what, false, { ...(await E(() => { const P = window.__preview, st = P.state(), g = P.game._game, h = g.heroF0();
+      return { at: [st.x_km, st.y_km], running: g.runner.busy, near: [...g.npcs.values()].map((n) => [n.npcId || n.localId || n.id, Math.round(n.pos.distanceTo(h) * 10) / 10]).filter((x) => x[1] < 8).slice(0, 5) }; })), first: s.first, menu: s.menu, drawn: s.drawn, crouch: s.crouch, ctx: s.ctx, mode: s.mode, busy: s.busy, context: s.context, spot: s.spot, td: s.td, acts: s.acts, log: s.actLog, toast: s.toast }); return s; } await frames(1); }
   };
   const step = (s) => console.log(`  [${name} ${Math.round((Date.now() - t0) / 1000)} s] ${s}`);
   const shot = async (file, note) => { if ((await E(() => window.__preview.ui.mode())) === 'play') await frames(2); else await sleep(600); const f = path.join(OUT, `${name}_${file}.png`); await page.screenshot({ path: f, timeout: 300000 }); R.shots.push({ file: path.relative(HERE, f), note }); };

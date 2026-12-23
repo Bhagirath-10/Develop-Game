@@ -2220,13 +2220,13 @@
   {
    "id": "loc_kampilya_gate",
    "name": {
-    "en": "North-west gate of Kampilya",
-    "hi": "कांपिल्य का उत्तर-पश्चिमी द्वार"
+    "en": "North gate of Kampilya",
+    "hi": "कांपिल्य का उत्तरी द्वार"
    },
    "at": {
     "settlement": "kampilya"
    },
-   "offset_m": [-300, 390],
+   "offset_m": [0, 470],
    "kind": "gate",
    "chapters": [3, 3],
    "note": "Facing the levy camp and the road from Hastinapura. [DESIGN]"

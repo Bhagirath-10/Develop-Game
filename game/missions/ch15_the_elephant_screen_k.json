@@ -204,6 +204,7 @@
           "location": "loc_field_middle",
           "radius_m": 20,
           "params": {
+            "left_counter": "legs_left",
             "keep_distance_m": [
               3,
               15
@@ -220,7 +221,7 @@
       "objectives": [
         {
           "id": "axemen",
-          "type": "defeat",
+          "type": "defeat", "params": {"hit_counter": "axe_blows"},
           "hud": {
             "key": "m.ch15_the_elephant_screen_k.o.axemen",
             "en": "Stop the Pandava footmen trying to reach the legs (10).",
@@ -905,8 +906,8 @@
               "do": "show_hint",
               "text": {
                 "key": "hint.ch15_the_elephant_screen_k.prayaschitta.c_mercy.kill",
-                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
-                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+                "en": "To atone, see the old river priest.",
+                "hi": "प्रायश्चित्त के लिए घाट के पुरोहित से मिलो।"
               }
             }
           ]
@@ -1018,19 +1019,10 @@
       "id": "no_losses",
       "text": {
         "key": "m.ch15_the_elephant_screen_k.medal.no_losses",
-        "en": "Lose no more than two men of your patti.",
-        "hi": "अपनी पत्ति के दो से अधिक आदमी मत खोओ।"
+        "en": "Beat the axemen; take at most seven blows.",
+        "hi": "कुल्हाड़ी वालों को हराओ; सात से ज़्यादा वार न खाओ।"
       },
-      "check": {
-        "type": "not",
-        "of": [
-          {
-            "type": "counter_at_least",
-            "counter": "patti_lost",
-            "value": 3
-          }
-        ]
-      }
+      "check": {"type": "not", "of": [{"type": "counter_at_least", "counter": "axe_blows", "value": 8}]}
     },
     {
       "id": "mercy",
@@ -1049,19 +1041,10 @@
       "id": "clean_legs",
       "text": {
         "key": "m.ch15_the_elephant_screen_k.medal.clean_legs",
-        "en": "No Pandava footman touches Supratika's legs.",
-        "hi": "कोई पांडव पैदल सैनिक सुप्रतीक की टाँगों को न छुए।"
+        "en": "Stay by Supratika's legs all the way.",
+        "hi": "पूरे रास्ते सुप्रतीक के पैरों के पास रहो।"
       },
-      "check": {
-        "type": "not",
-        "of": [
-          {
-            "type": "counter_at_least",
-            "counter": "legs_touched",
-            "value": 1
-          }
-        ]
-      }
+      "check": {"type": "not", "of": [{"type": "counter_at_least", "counter": "legs_left", "value": 1}]}
     },
     {
       "id": "axe_captain",

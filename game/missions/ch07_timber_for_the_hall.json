@@ -71,7 +71,7 @@
       "on_enter": [
         { "do": "spawn_prop", "id": "obj_stone_blocks", "model": "dressed_stone_block_x6", "location": "loc_ridge_quarry_camp" },
         { "do": "spawn_prop", "id": "obj_stone_cart", "model": "ox_cart_heavy", "location": "loc_ridge_quarry_camp" },
-        { "do": "start_timer", "timer": "load_fast", "seconds": 170 },
+        { "do": "start_timer", "timer": "load_fast", "seconds": 180 },
         { "do": "show_hint", "text": { "key": "hint.ch07_timber_for_the_hall.lift", "en": "Lift with your legs. Heavy loads drain strength (bala); rest a moment when the bar is low.", "hi": "पैरों के ज़ोर से उठाओ। भारी बोझ से बल घटता है; पट्टी कम हो तो पल भर रुको।" } }
       ],
       "objectives": [
@@ -156,7 +156,7 @@
         { "do": "spawn_prop", "id": "obj_mace_litter", "model": "litter_with_great_mace", "location": "loc_maya_sabha" }
       ],
       "objectives": [
-        { "id": "carry_mace", "type": "deliver", "hud": { "key": "m.ch07_timber_for_the_hall.o.carry_mace", "en": "Carry the mace to Bhima. Keep in step.", "hi": "गदा भीम तक ले चलो। कदम मिलाओ।" }, "target": "obj_mace_litter", "location": "loc_maya_sabha", "radius_m": 4, "params": { "walk_only": true, "rhythm": "step_with_porters", "count_misses_in": "missteps" } },
+        { "id": "carry_mace", "type": "deliver", "hud": { "key": "m.ch07_timber_for_the_hall.o.carry_mace", "en": "Carry the mace to Bhima. Keep in step.", "hi": "गदा भीम तक ले चलो। कदम मिलाओ।" }, "target": "obj_mace_litter", "location": "loc_maya_sabha", "radius_m": 4, "params": { "walk_only": true, "rhythm": "step_with_porters", "misstep_counter": "missteps" } },
         { "id": "watch_mace", "type": "watch_cutscene", "hud": { "key": "m.ch07_timber_for_the_hall.o.watch_mace", "en": "Maya's gifts.", "hi": "मय के उपहार।" }, "show_blip": false, "params": { "conversation": "c_gifts" } }
       ],
       "on_exit": [ { "do": "play_cutscene", "conversation": "c_gifts" } ],
@@ -320,7 +320,7 @@
   ],
 
   "medals": [
-    { "id": "fast_load", "text": { "key": "m.ch07_timber_for_the_hall.medal.fast", "en": "Load all six stones in under two minutes.", "hi": "छहों पत्थर दो मिनट से कम में लादो।" }, "check": { "type": "not", "of": [ { "type": "timer_expired", "timer": "load_fast" } ] } },
+    { "id": "fast_load", "text": { "key": "m.ch07_timber_for_the_hall.medal.fast", "en": "Load all six stones within three minutes.", "hi": "छहों पत्थर तीन मिनट में लादो।" }, "check": { "type": "not", "of": [ { "type": "timer_expired", "timer": "load_fast" } ] } },
     { "id": "no_cracks", "text": { "key": "m.ch07_timber_for_the_hall.medal.no_cracks", "en": "Bring the cart down without cracking a stone.", "hi": "एक भी पत्थर चटकाए बिना गाड़ी नीचे लाओ।" }, "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "cracked_stones", "value": 1 } ] } },
     { "id": "in_step", "text": { "key": "m.ch07_timber_for_the_hall.medal.in_step", "en": "Carry the mace without a single misstep.", "hi": "एक भी गलत कदम के बिना गदा पहुँचाओ।" }, "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "missteps", "value": 1 } ] } },
     {

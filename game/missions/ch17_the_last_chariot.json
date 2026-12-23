@@ -188,7 +188,7 @@
           "params": {
             "lights": false,
             "picket_cones": true,
-            "counter_on_seen": "seen_by_pickets",
+            "whip_counter": "galloped",
             "cut_to_m": 265
           }
         },
@@ -658,19 +658,10 @@
       "id": "unseen",
       "text": {
         "key": "m.ch17_the_owl_and_the_crows.medal.unseen",
-        "en": "Reach Samantapanchaka without a single picket seeing the chariot.",
-        "hi": "एक भी पहरेदार के रथ देखे बिना समन्तपंचक तक पहुँचो।"
+        "en": "Drive quietly in the dark: never gallop.",
+        "hi": "अँधेरे में चुपचाप हाँको: सरपट कभी नहीं।"
       },
-      "check": {
-        "type": "not",
-        "of": [
-          {
-            "type": "counter_at_least",
-            "counter": "seen_by_pickets",
-            "value": 1
-          }
-        ]
-      }
+      "check": {"type": "not", "of": [{"type": "counter_at_least", "counter": "galloped", "value": 1}]}
     },
     {
       "id": "clean_water",

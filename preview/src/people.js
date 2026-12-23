@@ -172,19 +172,41 @@ function averageColour(m) {
   }
   return c.multiply(a);
 }
-// the phone: a moustache, beard or hair made of hundreds of loose strands (11 000 triangles, as many as the whole
-// body) with about a fifth of them; the simplifier drops corners only, so the shape and the skin weights stay
-async function fewerStrands(root) {
+// The phone and the low tier: no part with more triangles than it needs there.  A moustache, beard or hair made of
+// hundreds of loose strands (11 000 triangles, as many as a whole body) keeps about a fifth of them; and a computer's
+// unpacked models (a skirt of 213 000, a person of 330 000) come down to about what the packed models of a phone have.
+// The simplifier drops corners only, so the shape, the pictures and the skin weights stay.
+const PART_MOST = { cloth: 7000, body: 12000, strands: 3500 };
+async function lighterParts(root) {
   try { await MeshoptSimplifier.ready; } catch { return; }
-  root.traverse((o) => {
-    if (!o.isSkinnedMesh || Array.isArray(o.material) || !o.geometry.index || o.material.map || !/^(moustache|beard|hair)/i.test(o.name)) return;
-    const g = o.geometry, n = g.index.count; if (n < 9000) return;
-    const p = g.attributes.position, F = new Float32Array(p.count * 3);
+  const list = []; root.traverse((o) => { if (o.isSkinnedMesh && !Array.isArray(o.material) && o.geometry.index && !Object.keys(o.geometry.morphAttributes).length) list.push(o); });
+  for (const o of list) {
+    const g = o.geometry, n = g.index.count / 3, strands = !o.material.map && /^(moustache|beard|hair)/i.test(o.name) && n > 3000;
+    const most = strands ? Math.min(PART_MOST.strands, n * (/^moustache/i.test(o.name) ? 0.18 : 0.35)) : /human\.body/i.test(o.material.name || '') ? PART_MOST.body : PART_MOST.cloth;
+    if (n <= most * 1.3) continue;
+    const p = g.attributes.position, F = new Float32Array(p.count * 3), want = Math.floor(most) * 3;
     for (let i = 0; i < p.count; i++) { F[i * 3] = p.getX(i); F[i * 3 + 1] = p.getY(i); F[i * 3 + 2] = p.getZ(i); }
-    const keep = /^moustache/i.test(o.name) ? [0.18, 0.04] : [0.35, 0.02];
-    try { const [x] = MeshoptSimplifier.simplify(new Uint32Array(g.index.array), F, 3, Math.floor((n * keep[0]) / 3) * 3, keep[1], []); if (x && x.length >= 3) g.setIndex(new THREE.BufferAttribute(p.count > 65535 ? x : new Uint16Array(x), 1)); } catch { /* keep all */ }
-  });
+    try {
+      const idx = new Uint32Array(g.index.array); let [x] = MeshoptSimplifier.simplify(idx, F, 3, want, strands ? 0.04 : 0.01, []);
+      if (strands && x.length > want * 2) { const [b] = MeshoptSimplifier.simplifySloppy(idx, F, 3, null, want, 0.05); if (b && b.length >= 3 && b.length < x.length) x = b; }      // (many loose pieces: the careful way cannot join them)
+      if (x && x.length >= 3 && x.length < idx.length) keepCorners(g, x);
+    } catch { /* as it is */ }
+    if (n > 40000) await new Promise((ok) => setTimeout(ok, 0));      // (a big one takes a while: a break for the frame)
+  }
 }
+// a geometry with these triangles and only their corners
+function keepCorners(g, idx) {
+  const at = new Int32Array(g.attributes.position.count).fill(-1), from = []; const out = new Uint32Array(idx.length);
+  for (let i = 0; i < idx.length; i++) { const v = idx[i]; if (at[v] < 0) { at[v] = from.length; from.push(v); } out[i] = at[v]; }
+  for (const [k, a] of Object.entries(g.attributes)) {
+    if (a.isInterleavedBufferAttribute) { g.setAttribute(k, a.clone()); }
+    const b = g.attributes[k], z = b.itemSize, d = new b.array.constructor(from.length * z);
+    for (let i = 0; i < from.length; i++) for (let c = 0; c < z; c++) d[i * z + c] = b.array[from[i] * z + c];
+    const q = new THREE.BufferAttribute(d, z, b.normalized); q.gpuType = b.gpuType; g.setAttribute(k, q);
+  }
+  g.setIndex(new THREE.BufferAttribute(from.length > 65535 ? out : new Uint16Array(out), 1));
+}
+const FAR_MOST = 7000;
 async function farBody(root) {
   try { await MeshoptSimplifier.ready; } catch { return null; }
   root.updateMatrixWorld(true);
@@ -204,6 +226,9 @@ async function farBody(root) {
   if (!parts.length) return null;
   const P = [], N = [], SI = [], SW = [], C = [], I = [];
   let base = 0;
+  // about a quarter of the triangles (the phone tier's low step, RQ.low: an eighth), and never more than FAR_MOST in all:
+  // the unpacked models of a computer have ten times those of a phone, and nine people far off were 249 000 triangles
+  const all = parts.reduce((n, o) => n + o.geometry.index.count / 3, 0), share = Math.min(RQ.low ? 0.12 : 0.25, FAR_MOST / all);
   for (const o of parts) {
     const g = o.geometry, pos = g.attributes.position, nor = g.attributes.normal, si = g.attributes.skinIndex, sw = g.attributes.skinWeight;
     if (!nor || !si || !sw) continue;
@@ -212,9 +237,12 @@ async function farBody(root) {
     if (n / 3 > 400) {
       const F = new Float32Array(pos.count * 3);
       for (let i = 0; i < pos.count; i++) { F[i * 3] = pos.getX(i); F[i * 3 + 1] = pos.getY(i); F[i * 3 + 2] = pos.getZ(i); }
-      // (the phone tier's low step, RQ.low: about an eighth)
-      const keep = RQ.low ? 0.12 : 0.25, least = RQ.low ? 150 : 300;
-      try { const [lod] = MeshoptSimplifier.simplify(idx, F, 3, Math.max(least, Math.floor((n * keep) / 3)) * 3, RQ.low ? 0.04 : 0.02, []); if (lod && lod.length >= 3) idx = lod; } catch { /* keep all */ }
+      const want = Math.max(RQ.low ? 150 : 300, Math.floor((n * share) / 3)) * 3;
+      try {
+        let [lod] = MeshoptSimplifier.simplify(idx, F, 3, want, RQ.low ? 0.04 : 0.02, []);
+        if (lod.length > want * 2) { const [b] = MeshoptSimplifier.simplifySloppy(idx, F, 3, null, want, 0.05); if (b && b.length >= 3 && b.length < lod.length) lod = b; }      // (many loose pieces: the careful way cannot join them)
+        if (lod && lod.length >= 3) idx = lod;
+      } catch { /* keep all */ }
     }
     const remap = new Map(); const col = averageColour(o.material);
     for (const v of idx) {
@@ -384,7 +412,7 @@ async function readBody(url, colours) {
   const g = await new Promise((ok, fail) => gltf.load(url, ok, undefined, fail));
   const root = g.scene;
   timed('char_merge', () => { mergeSkinned(root); paint(root, colours || {}); });
-  if (RQ.light) await fewerStrands(root);
+  if (RQ.light) await lighterParts(root);
   const tf = performance.now();
   const far = RQ.light ? await farBody(root) : null;
   span('char_far_body', performance.now() - tf);

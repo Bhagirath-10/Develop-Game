@@ -83,9 +83,11 @@ export function wireJoined(mesh, parts) {
   mesh.onBeforeRender = () => {
     for (let k = 0; k < parts.length; k++) {
       const o = parts[k], c = o.material.color, same = o.geometry === shape[k] && !o.material.map && !o.material.transparent;
-      // (given another shape or a picture, the hair of the city's people: drawn by itself again from the next frame)
+      // (given another shape or a picture, the hair of the city's people, a rider's clothes: drawn by itself again, and
+      // here in its old shape until it is: warmup.js hold() keeps it back while its shader is made)
+      const itself = !same && o.layers.mask !== 0;
       if (same !== o.userData.inJoined) { o.userData.inJoined = same; o.layers.mask = same ? 0 : 1; }
-      part.value[k].set(c.r, c.g, c.b, same && o.visible && o.parent && o.material.visible ? 1 : 0); shine.value[k].set(o.material.roughness, o.material.metalness);
+      part.value[k].set(c.r, c.g, c.b, !itself && o.visible && o.parent && o.material.visible ? 1 : 0); shine.value[k].set(o.material.roughness, o.material.metalness);
     }
     m.uniformsNeedUpdate = true;
   };

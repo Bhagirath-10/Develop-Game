@@ -85,7 +85,7 @@
         { "do": "show_hint", "text": { "key": "hint.ch07_prep_snataka_garb.patrol", "en": "The gate patrol opens bundles today. Go round them through the potters' lane, or walk behind a cart.", "hi": "आज द्वार की गश्त गठरियाँ खोल रही है। कुम्हारों की गली से घूमकर निकलो, या किसी गाड़ी के पीछे चलो।" } }
       ],
       "objectives": [
-        { "id": "bring_bundle", "type": "deliver", "hud": { "key": "m.ch07_prep_snataka_garb.o.bundle", "en": "Carry the bundle out of the city to the valley house without being searched.", "hi": "गठरी को बिना तलाशी के नगर से बाहर घाटी वाले घर तक ले जाओ।" }, "target": "item_snataka_bundle", "location": "loc_magadha_grama", "radius_m": 5, "params": { "watchers": ["patrol"], "detect_meter_s": 2.5, "cut_to_m": 150 } }
+        { "id": "bring_bundle", "type": "deliver", "hud": { "key": "m.ch07_prep_snataka_garb.o.bundle", "en": "Carry the bundle out of the city to the valley house without being searched.", "hi": "गठरी को बिना तलाशी के नगर से बाहर घाटी वाले घर तक ले जाओ।" }, "target": "item_snataka_bundle", "location": "loc_magadha_grama", "radius_m": 5, "params": { "half_seen_flag": "ch07.bundle_half_seen", "watchers": ["patrol"], "detect_meter_s": 2.5, "cut_to_m": 150 } }
       ],
       "fail": [
         { "id": "searched", "when": { "type": "flag", "flag": "ch07.bundle_searched", "equals": true }, "reason": { "key": "m.ch07_prep_snataka_garb.f.searched", "en": "The patrol searched your bundle. Four snataka garments and four garlands: they will be watching for four guests now.", "hi": "गश्त ने तुम्हारी गठरी टटोल ली। चार स्नातक-वस्त्र और चार मालाएँ: अब वे चार अतिथियों पर नज़र रखेंगे।" } },

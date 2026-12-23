@@ -102,15 +102,16 @@ export function bannerGeometry() {
 // The material: Lambert (cheap, fogged), the colour of a cloth vertex from the instance; the vertex shader moves the
 // legs, the weapon arm and the flag by the side's mode, adds the side's offset, lays the fallen down (army.js writes
 // their matrices) and hides the living inside a bubble.  hip: the height the legs swing from.
-export function armyMaterial(U, hip = 0.8) {
+export function armyMaterial(U, hip = 0.8, near = 0) {
   const m = new THREE.MeshLambertMaterial({ vertexColors: true });
   m.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, U, { uHip: { value: hip } });
+    Object.assign(sh.uniforms, U, { uHip: { value: hip }, uNear: { value: near } });
+    m.userData.shader = sh;
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>
 attribute float aPart; attribute float aCloth; attribute vec4 aA; attribute vec4 aB;
 uniform float uTime; uniform vec3 uOff0; uniform vec3 uOff1; uniform float uMode0; uniform float uMode1; uniform float uTurn0; uniform float uTurn1;
-uniform float uHideAlive; uniform vec4 uBub[${BUBBLES}]; uniform float uHip;
+uniform float uHideAlive; uniform vec4 uBub[${BUBBLES}]; uniform float uHip; uniform float uNear;
 vec2 rot2(vec2 p, float a) { float c = cos(a), s = sin(a); return vec2(p.x * c - p.y * s, p.x * s + p.y * c); }`)
       .replace('#include <color_vertex>', `vColor = vec3(1.0);
 #ifdef USE_COLOR
@@ -142,11 +143,12 @@ if (turn > 0.5 && alive > 0.5) transformed.xz = -transformed.xz;`)
 vec4 ip = instanceMatrix * vec4(transformed, 1.0); ip.xyz += off;
 vec3 io = (instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz + off;
 float hide = uHideAlive * alive;
+{ vec2 dh = io.xz - uBub[0].xz; if (uNear > 0.0 && dot(dh, dh) < uNear * uNear) hide = max(hide, alive); }      // (a stand-in shape is kept off the hero's shoulder)
 for (int i = 0; i < ${BUBBLES}; i++) { vec4 b = uBub[i]; vec2 d = io.xz - b.xz; if (b.w > 0.0 && dot(d, d) < b.w * b.w) hide = max(hide, alive); }
 ip.xyz = mix(ip.xyz, io - vec3(0.0, 80.0, 0.0), hide);
 vec4 mvPosition = modelViewMatrix * ip;
 gl_Position = projectionMatrix * mvPosition;`);
   };
-  m.customProgramCacheKey = () => 'army' + hip;
+  m.customProgramCacheKey = () => 'army' + hip + '_' + near;
   return m;
 }
