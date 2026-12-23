@@ -191,7 +191,7 @@
             "left_m": 40,
             "tool": "item_wet_blanket",
             "left_flag": "ch06.left_the_field",
-            "sparks": {"limit": 6, "around_m": 13, "lost_flag": "ch06.barley_burnt"}
+            "sparks": {"limit": 6, "around_m": 9, "lost_flag": "ch06.barley_burnt"}
           }
         }
       ],

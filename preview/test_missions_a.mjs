@@ -72,6 +72,8 @@ const NEW = {
   ch06_the_half_kingdom: [],
   ch06_warn_the_naga_village: ['boy_runs_back'],
 };
+// missions whose new stage comes after a lost game: the games the robot plays badly here (the branches part wins them)
+const LOSES = { ch02_the_dice_hall: ['play_dice'] };
 // old stages worth a picture too: the races (their course of flags, the rivals in their lanes)
 const PICS = { ch02_race_for_anga: ['race'], ch06_race_of_the_new_city: ['the_race'] };
 // twists the autopilot does not meet by itself (being seen in a stealth stage): when stage `at` starts, the test sets
@@ -152,7 +154,7 @@ try {
       const t0 = Date.now();
       const P = await open(id);
       try {
-        await P.E(() => window.__preview.game.autopilot({ simPerFrame: 1.5 }));
+        await P.E((lose) => window.__preview.game.autopilot({ simPerFrame: 1.5, lose }), LOSES[id] || false);
         const st = await drive(P, null, LIMIT_S, [...NEW[id], ...(PICS[id] || [])], id);
         await P.shot(`${id}_end.jpg`);
         check(`${id}: passes (autopilot, desktop)`, st.status === 'passed', brief(st));
