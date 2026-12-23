@@ -141,6 +141,7 @@
           "location": "loc_purochana_post",
           "radius_m": 10,
           "params": {
+            "half_seen_flag": "ch04.captain_half_seen",
             "min_gap_m": 10,
             "max_gap_m": 50,
             "detect_meter_s": 2.5,
@@ -201,8 +202,8 @@
           "do": "show_hint",
           "text": {
             "key": "hint.ch04_prep_guard_watches.listen",
-            "en": "Stay inside the listening ring until the talk ends. Kanaka walks the yard: keep out of his sight.",
-            "hi": "बातचीत खत्म होने तक सुनने के घेरे में रहो। कनक आँगन में घूम रहा है: उसकी नज़र से बचो।"
+            "en": "Stay in the ring. Avoid Kanaka's eyes.",
+            "hi": "घेरे में रहकर सुनो। कनक की नज़र से बचो।"
           }
         }
       ],
@@ -218,6 +219,7 @@
           "location": "loc_purochana_post",
           "radius_m": 12,
           "params": {
+            "half_seen_flag": "ch04.captain_half_seen",
             "seconds": 45,
             "stay_in_radius": true,
             "stay_hidden": true
@@ -248,7 +250,7 @@
         {
           "do": "set_flag",
           "flag": "ch04.watch_words",
-          "value": "first|watch|four|at|gate|second|watch|two|third|watch|sleeps|by|fire"
+          "value": "first_watch|four_at_the_gate|second_watch|only_two|third_watch|sleeps_by_the_fire"
         },
         {
           "do": "set_blip",
@@ -347,7 +349,7 @@
           "text": {
             "key": "d.ch04_prep_guard_watches.c_watches.6",
             "en": "I am a sairandhri. Nobody looks at the woman with the basket.",
-            "hi": "मैं सैरंध्री हूँ। टोकरी वाली औरत को कोई नहीं देखता।"
+            "hi": "मैं सैरंध्री हूँ। टोकरी वाली स्त्री को कोई नहीं देखता।"
           }
         }
       ]
@@ -382,7 +384,7 @@
           "text": {
             "key": "d.ch04_prep_guard_watches.c_guards.3",
             "en": "He says the house guards itself. Then he laughs.",
-            "hi": "कहते हैं घर अपनी रक्षा खुद करता है। फिर हँसते हैं।"
+            "hi": "कहते हैं घर अपनी रक्षा ख़ुद करता है। फिर हँसते हैं।"
           }
         },
         {
@@ -420,8 +422,8 @@
       "id": "unseen",
       "text": {
         "key": "m.ch04_prep_guard_watches.medal.unseen",
-        "en": "Never let the captain's detect meter fill halfway.",
-        "hi": "नायक का पहचान-मीटर कभी आधा न भरने दो।"
+        "en": "Never make the captain look back.",
+        "hi": "नायक एक बार भी मुड़कर न देखे।"
       },
       "check": {
         "type": "not",

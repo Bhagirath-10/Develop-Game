@@ -275,6 +275,18 @@ def _neck_like_charmorph(meta, above=0.035):
         else: print('neck joint left (spine.004 %.3f..%.3f, target %.3f)' % (h.z, t.z, z))
     bpy.ops.object.mode_set(mode='OBJECT')
 
+def _child_size(body, height=1.62):
+    """A child's body (its own proportions) brought to a grown person's height while it is dressed: the clothes, the hair
+    and the face work (lib_outfit, lib_scene) are in metres for grown bodies.  char_build scales it to the roster height."""
+    me = body.data; N = 13380                            # the base mesh's own vertices; the rest are helpers round it
+    n = len(me.vertices); co = np.zeros(n * 3, np.float32)
+    dep = body.evaluated_get(__import__('bpy').context.evaluated_depsgraph_get()).data
+    dep.vertices.foreach_get('co', co); z = co.reshape(-1, 3)[:N, 2]; k = height / float(z.max() - z.min())
+    blocks = [me.vertices] + ([b.data for b in me.shape_keys.key_blocks] if me.shape_keys else [])
+    for b in blocks:
+        b.foreach_get('co', co); co *= k; b.foreach_set('co', co)
+    me.update(); print('child body: x %.3f while it is dressed' % k)
+
 def make_body(p):
     import bpy
     t0 = time.time()
@@ -290,6 +302,7 @@ def make_body(p):
     body = HumanService.create_human(macro_detail_dict=mi)
     body['body_backend'] = 'mpfb'
     apply_face(body, p)                                  # FACE_VARIETY=0 keeps the default face
+    if p.get('years', 30) < 15: _child_size(body)
     HumanService.set_character_skin(os.path.join(MH, 'skins', 'default.mhmat'), body, skin_type='LAYERED')
     meta = HumanService.add_builtin_rig(body, 'rigify.human')
     _neck_like_charmorph(meta)

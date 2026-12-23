@@ -1,0 +1,51 @@
+{
+ "preview_run": "51092513419",
+ "tests": [
+  {
+   "name": "missions_c-desktop",
+   "file": "test_missions_c.mjs",
+   "env": {
+    "MC_ONLY": "desktop"
+   }
+  },
+  {
+   "name": "missions_c-phone",
+   "file": "test_missions_c.mjs",
+   "env": {
+    "MC_ONLY": "phone"
+   }
+  },
+  {
+   "name": "missions_c-sheet-0-4",
+   "file": "test_missions_c.mjs",
+   "env": {
+    "MC_ONLY": "sheet",
+    "MC_SHARD": "0/4"
+   }
+  },
+  {
+   "name": "missions_c-sheet-1-4",
+   "file": "test_missions_c.mjs",
+   "env": {
+    "MC_ONLY": "sheet",
+    "MC_SHARD": "1/4"
+   }
+  },
+  {
+   "name": "missions_c-sheet-2-4",
+   "file": "test_missions_c.mjs",
+   "env": {
+    "MC_ONLY": "sheet",
+    "MC_SHARD": "2/4"
+   }
+  },
+  {
+   "name": "missions_c-sheet-3-4",
+   "file": "test_missions_c.mjs",
+   "env": {
+    "MC_ONLY": "sheet",
+    "MC_SHARD": "3/4"
+   }
+  }
+ ]
+}
