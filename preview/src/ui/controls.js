@@ -12,9 +12,10 @@ import { W } from '../game/player/words.js';
 import { WHEEL_ORDER } from '../game/player/weapons.js';
 import { TalkUI } from './talk_ui.js';
 import { HudMode } from './hudmode.js';
-import { SET_ORDER, SETS, setOf, placeSet, layoutKey, geometry, STICK_R } from './touch_layout.js';
+import { SET_ORDER, SETS, setOf, placeSet, layoutKey, geometry, STICK_R, GAP } from './touch_layout.js';
 import { access } from './access.js';
 import { keyCap } from './padmode.js';
+import { glowTick } from './glow.js';
 
 const el = (tag, cls, parent, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; };
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -127,13 +128,15 @@ body.hero-touch .hc-prompt { display: none !important; }
 body.hero-touch #hero-ui kbd, body.hero-touch #game-ui kbd { display: none !important; }
 body:not(.hero-touch) .hc-wpn .ic { display: block; }
 body.hero-touch .hc-row { min-height: 46px; }
-.hc-btn { position: fixed; transform: translate(-50%, -50%); width: var(--s, 60px); height: var(--s, 60px); border-radius: 50%; border: 1px solid var(--hud-line); background: rgba(14,11,8,0.5); color: var(--hud-ink);
-  display: none; flex-direction: column; align-items: center; justify-content: center; font: 600 10px/1.05 inherit; pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; opacity: var(--bo, max(var(--touch-op, 0.6), 0.72)); padding: 0; box-sizing: border-box; }
-.hc-btn.on { display: flex; } .hc-btn.down, .hc-btn.lit { background: var(--hud-gold); color: #1b140d; border-color: var(--hud-gold); opacity: 1; } .hc-btn svg { width: 44%; height: 44%; margin-bottom: 1px; }
-.hc-btn.big { font-size: 11px; border-color: rgba(227,173,74,0.75); } .hc-btn.big svg { width: 40%; height: 40%; }
-.hc-btn[data-hc="context"] { font-size: 11px; border-color: rgba(227,173,74,0.75); } .hc-btn[data-hc="context"] svg { width: 38%; height: 38%; }
+/* see-through by its colours (--op), not by 'opacity': that makes each button a picture of its own on the graphics chip, ten
+   a frame on a phone, and where the driver used one again too early a button showed parts of its neighbour */
+.hc-btn { --op: var(--bo, max(var(--touch-op, 0.6), 0.72)); position: fixed; transform: translate(-50%, -50%); width: var(--s, 60px); height: var(--s, 60px); border-radius: 50%; border: 1px solid rgba(255,244,222,calc(var(--op) * 0.22)); background: rgba(14,11,8,calc(var(--op) * 0.5)); color: rgba(246,238,221,var(--op));
+  display: none; flex-direction: column; align-items: center; justify-content: center; font: 600 10px/1.05 inherit; pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; padding: 0; box-sizing: border-box; }
+.hc-btn.on { display: flex; } .hc-btn.down, .hc-btn.lit { background: var(--hud-gold); color: #1b140d; border-color: var(--hud-gold); } .hc-btn svg { width: 44%; height: 44%; margin-bottom: 1px; }
+.hc-btn.big { font-size: 11px; border-color: rgba(227,173,74,calc(var(--op) * 0.75)); } .hc-btn.big svg { width: 40%; height: 40%; }
+.hc-btn[data-hc="context"] { font-size: 11px; border-color: rgba(227,173,74,calc(var(--op) * 0.75)); } .hc-btn[data-hc="context"] svg { width: 38%; height: 38%; }
 #hero-ui.hi .hc-btn { font-size: 12px; line-height: 1.15; } #hero-ui.hi .hc-btn small { font-size: 11px; }
-.hc-touch.swap .hc-btn.on { animation: hcswap 0.15s; } @keyframes hcswap { from { opacity: 0.2; } }
+.hc-touch.swap .hc-btn.on { animation: hcswap 0.15s; } @keyframes hcswap { from { color: rgba(246,238,221,0.15); background: rgba(14,11,8,0.1); } }
 .hc-safe { position: fixed; left: 0; top: 0; width: 0; height: 0; visibility: hidden; pointer-events: none; padding: var(--safe-t, 0px) var(--safe-r, 0px) var(--safe-b, 0px) var(--safe-l, 0px); }
 .hc-btn.ico svg { width: 52%; height: 52%; margin: 0; } .hc-btn.ico > span:not(.q):not(.pt-badge) { display: none; }
 .hc-btn small { font-size: 9px; font-weight: 400; opacity: 0.85; }
@@ -141,8 +144,8 @@ body.hero-touch .hc-row { min-height: 46px; }
 .hc-btn .q { position: absolute; right: -3px; bottom: -3px; min-width: 18px; height: 18px; border-radius: 9px; background: var(--hud-ink); color: #1b140d; font: 700 11px/18px system-ui; text-align: center; }
 .hc-btn .dot { position: absolute; right: 2px; top: 2px; width: 10px; height: 10px; border-radius: 50%; background: #e2553a; display: none; }
 .hc-btn.badge .dot { display: block; }
-.hc-stick { position: fixed; width: ${STICK_R * 2}px; height: ${STICK_R * 2}px; margin: -${STICK_R}px 0 0 -${STICK_R}px; border-radius: 50%; border: 1px solid rgba(255,244,222,0.3); background: rgba(14,11,8,0.18); pointer-events: none; opacity: var(--touch-op, 0.6); box-sizing: border-box; }
-.hc-stick i { position: absolute; left: 50%; top: 50%; width: 48px; height: 48px; margin: -24px 0 0 -24px; border-radius: 50%; background: rgba(255,244,222,0.5); }
+.hc-stick { position: fixed; width: ${STICK_R * 2}px; height: ${STICK_R * 2}px; margin: -${STICK_R}px 0 0 -${STICK_R}px; border-radius: 50%; border: 1px solid rgba(255,244,222,calc(var(--touch-op, 0.6) * 0.3)); background: rgba(14,11,8,calc(var(--touch-op, 0.6) * 0.18)); pointer-events: none; box-sizing: border-box; }
+.hc-stick i { position: absolute; left: 50%; top: 50%; width: 48px; height: 48px; margin: -24px 0 0 -24px; border-radius: 50%; background: rgba(255,244,222,calc(var(--touch-op, 0.6) * 0.5)); }
 .hc-stick.sprint { border-color: var(--hud-gold); } .hc-stick.sprint i { background: var(--hud-gold); }
 /* a menu with the screen (satchel, wheels, a stall, the Patra): the play HUD steps aside */
 body.hc-modal #minimap, body.hc-modal .ui-pausebtn, body.hc-modal #hero-ui .hc-bars, body.hc-modal #hero-ui .hc-status, body.hc-modal #hero-ui .hc-stick,
@@ -155,9 +158,10 @@ body.hc-menu #hero-ui .hc-stick { visibility: hidden; }
 // the hero, the player's own places from the layout editor); the top bar and its rail are placed here
 // the button names (data-hc) kept by the tests and the pad: [name, slot or bar]
 const BTN = [['attack', 'A'], ['second', 'B'], ['third', 'C'], ['dodge', 'D'], ['target', 'D'], ['context', 'X'], ['faster', 'B'], ['slower', 'D'],
-  ['weapon', 'top'], ['satchel', 'rail'], ['quick', 'rail'], ['whistle', 'rail'], ['more', 'rail'], ['view', 'tray']];
-const RAIL = ['satchel', 'quick', 'whistle', 'patra', 'more'];
-const TRAY = ['patra', 'view'];
+  ['weapon', 'top'], ['satchel', 'rail'], ['quick', 'rail'], ['whistle', 'rail'], ['more', 'rail'], ['view', 'tray'], ['heroes', 'tray']];
+// (the letters' leaf comes and goes with a letter: at the outer end, so that no other button moves under a finger)
+const RAIL = ['patra', 'heroes', 'satchel', 'quick', 'whistle', 'more'];
+const TRAY = ['patra', 'view', 'heroes'];       // (heroes: the hero wheel, heroes.js; on the rail where the screen is wide enough)
 const ACTION = ['attack', 'second', 'third', 'dodge', 'target', 'faster', 'slower', 'context'];
 // Settings > Tap, not hold (doc 18 HUD8, access.js): the held buttons as taps.  LATCH: a tap keeps it down until the
 // next tap (the guard, the bow's draw); DOUBLE: a double tap is the hold's own meaning (a hold still works as ever)
@@ -211,7 +215,9 @@ export class Controls {
       for (const [id, t] of this.upIds) if (now - t > 5000) this.upIds.delete(id);
       // the click carries the touch's pointer id (Chrome); without one, a click soon after a button's touch
       const mine = e.pointerId !== undefined && e.pointerId > 0 ? this.upIds.has(e.pointerId) : this.lastUp && now - this.lastUp < 900;
-      if (!mine || (e.target.closest && e.target.closest('.hc-btn'))) return;
+      // (a button that acts on the press, data-down, does nothing with a click; the letters' leaf and other buttons that
+      // act on the click are not theirs: one slid under the finger, and the whistle opened the letters)
+      if (!mine || (e.target.closest && e.target.closest('.hc-btn[data-down]'))) return;
       this.upIds.delete(e.pointerId); this.lastUp = 0; e.preventDefault(); e.stopImmediatePropagation();
     }, true);
     this.wheel.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') this.wheelPoint(e.clientX, e.clientY); });
@@ -257,7 +263,7 @@ export class Controls {
     this.G = G;
     this.touchOn = touch; this.subZone(true);
     // the status: from the weapon button to the rail (touch) or a third of the screen (desktop)
-    set('--st-w', Math.max(120, (touch ? railR - 4 * (bt + 6) - 8 : W * 0.45) - stL) + 'px');
+    set('--st-w', Math.max(120, (touch ? railR - 4 * (bt + GAP) - 8 : W * 0.45) - stL) + 'px');
     this.stW = null;
     this.lastKey = '';
     this.stickHome();
@@ -286,7 +292,7 @@ export class Controls {
   placeButtons(L) {
     const G = this.G; if (!G) return;
     const pos = (b, x, y, s) => { const k = `${Math.round(x)},${Math.round(y)},${s}`; if (b._pos === k) return; b._pos = k; b.style.left = Math.round(x) + 'px'; b.style.top = Math.round(y) + 'px'; b.style.setProperty('--s', s + 'px'); };
-    if (L.weapon) pos(this.btn.weapon, G.ML + G.pause + 6 + G.bt / 2, G.MT + G.rowH / 2, G.bt);
+    if (L.weapon) pos(this.btn.weapon, G.ML + G.pause + GAP + G.bt / 2, G.MT + G.rowH / 2, G.bt);
     // the action cluster: the set's places (touch_layout.js: the defaults or the player's own, pushed clear)
     const P = placeSet(G, this.set, ACTION.filter((n) => L[n]));
     for (const [n, p] of Object.entries(P)) {
@@ -296,14 +302,14 @@ export class Controls {
     // the rail, right to left from the radar (the Patra's leaf joins it while a leaf waits unread)
     let x = G.railR;
     const btnOf = (n) => (n === 'patra' ? this.patraBtn() : this.btn[n]);
-    const rail = RAIL.filter((n) => L[n] && btnOf(n));
-    for (let i = rail.length - 1; i >= 0; i--) { pos(btnOf(rail[i]), x - G.bt / 2, G.MT + G.rowH / 2, G.bt); x -= G.bt + 6; }
+    const rail = RAIL.filter((n) => L[n] && btnOf(n) && (n !== 'heroes' || G.W >= 740));
+    for (let i = rail.length - 1; i >= 0; i--) { pos(btnOf(rail[i]), x - G.bt / 2, G.MT + G.rowH / 2, G.bt); x -= G.bt + GAP; }
     // the status ends where the rail begins
-    const w = Math.max(80, Math.round(x + 6 - 8 - Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--st-l'))));
+    const w = Math.max(80, Math.round(x + GAP - 8 - Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--st-l'))));
     if (w !== this.stW) { this.stW = w; document.documentElement.style.setProperty('--st-w', w + 'px'); }
     // the tray drops under "more"
     const more = this.btn.more; const mx = more._pos ? Number(more._pos.split(',')[0]) : G.railR - G.bt / 2;
-    TRAY.filter((n) => L[n] && !rail.includes(n)).forEach((n, i) => { const b = btnOf(n); if (b) pos(b, mx, G.MT + G.rowH + 6 + G.bt / 2 + i * (G.bt + 6), G.bt); });
+    TRAY.filter((n) => L[n] && !rail.includes(n)).forEach((n, i) => { const b = btnOf(n); if (b) pos(b, mx, G.MT + G.rowH + GAP + G.bt / 2 + i * (G.bt + GAP), G.bt); });
   }
   patraBtn() { return this.touch.querySelector('.pt-tbtn'); }
 
@@ -330,7 +336,7 @@ export class Controls {
     // the small "more" button opens the tray (the view button, the Patra); a mission's prompt is the context button
     if (act === 'more') { if (down) { this.trayOpen = !this.trayOpen; this.trayAt = performance.now(); this.trayN = 0; this.lastKey = ''; } return; }
     if (act === 'gprompt') { if (down && this.h.game) this.h.game.interact(); return; }
-    if (name === 'view' && down) { this.trayOpen = false; this.lastKey = ''; }
+    if ((name === 'view' || name === 'heroes') && down) { this.trayOpen = false; this.lastKey = ''; }
     if (access.taps && this.tapInstead(b, act, down)) return;
     const inp = this.h.input;
     if (down) inp.press('t:' + act); else inp.release('t:' + act);
@@ -378,15 +384,16 @@ export class Controls {
         if (s.stick) {
           const inp = this.h.input; inp.stick.x = inp.stick.y = 0; inp.stick.edge = false; inp.stick.on = false; this.stickHome();
           // a tap (no walk) on a foe on the left side: lock onto him too (doc 18 MO8)
-          if (performance.now() - s.t0 < 350 && Math.hypot(t.clientX - s.x0, t.clientY - s.y0) < 14 && !this.h.bow.aiming) this.h.melee.lockAtScreen(t.clientX, t.clientY);
+          if (e.timeStamp - s.ts0 < 350 && Math.hypot(t.clientX - s.x0, t.clientY - s.y0) < 14 && !this.h.bow.aiming) this.h.melee.lockAtScreen(t.clientX, t.clientY);
           continue;
         }
-        const dt = performance.now() - s.t0, dx = t.clientX - s.x0, dy = t.clientY - s.y0;
+        // (the time of the touches themselves: a busy frame between them, half a second on a slow phone, does not make a
+        // swipe or a tap slow: the roll was lost)
+        const dt = e.timeStamp - s.ts0, dx = t.clientX - s.x0, dy = t.clientY - s.y0;
         this.lastLook = { ms: Math.round(e.timeStamp - s.ts0), dx: Math.round(s.x - s.x0), dy: Math.round(s.y - s.y0), x0: Math.round(s.x0) };      // (the tests)
         // a quick swipe on the right side in a fight: the dodge, in that direction (doc 08 C5.1)
         if (dt < 350 && Math.hypot(dx, dy) > 60 && this.h.ctxNow === 'melee') this.swipe = { dx, dy };
         // a quick swipe up on the right half out of a fight: the wind's gust (Settings > Guide > Wind, src/game/guide.js)
-        // (the time of the touches themselves: a busy frame between them does not make the flick slow)
         // (and its way by the last move seen: a lift reports no new place on some devices)
         else if (e.timeStamp - s.ts0 < 400 && s.y - s.y0 < -70 && Math.abs(s.x - s.x0) < (s.y0 - s.y) * 0.6 && s.x0 > innerWidth * 0.5) { this.h.input.tap('t:gust'); if (document.body.dataset.guidance === 'wind' && s.pitch0 !== undefined) this.h.state.camPitch = s.pitch0; }     // (the camera's tilt of the flick undone)
         // a tap while in dhyana: mark the target under it (doc 08 C4.4)
@@ -505,22 +512,25 @@ export class Controls {
     // (a far one not in the top band: a witness's "Help! I saw it!" sat on the radar, and his subtitle says it too)
     bs.forEach((b, i) => { const e = this.bubbles.children[i]; let p = this.screen(b.a.head(_v).add(new THREE.Vector3(0, 0.45, 0))); if (p && inTopBand(p.y) && b.a.pos(new THREE.Vector3()).distanceTo(this.h.state.pos) > 6) p = null; e.style.display = p ? 'block' : 'none'; if (p) { e.style.left = p.x + 'px'; e.style.top = p.y + 'px'; } if (e.textContent !== b.text) e.textContent = b.text; });
     if (this.trayOpen) this.trayN = (this.trayN || 0) + 1;          // frames the tray has been drawn open
-    // the rest ten times a second
-    if (now - this.tick < 100) return; this.tick = now;
+    // the rest ten times a second; at once when what he does has changed (a pot picked up: a tap on Drop just after it was
+    // still Block when the labels had been renewed a moment before, and on a slow phone the next frame is far away; so
+    // with Stand up after he sat down, and the sneaking buttons)
+    const doing = `${h.ctxNow}|${h.moves.crouch}|${h.acts && h.acts.busy ? h.acts.busy.kind : ''}`;
+    if (now - this.tick < 100 && doing === this.doing) return; this.tick = now; this.doing = doing;
     this.hudMode.update(now);
     this.checkLatches();
     this.place();
     this.link();
     // a menu with the screen: the play HUD steps aside; the talk menu keeps the radar, the stick goes
     const bd = document.body.classList;
-    const modal = !!(h.satchelOpen || h.wheelOpen || h.shopOpen || (h.acts && h.acts.wheel.open) || (h.patra && h.patra.open));
+    const modal = !!(h.satchelOpen || h.wheelOpen || h.shopOpen || (h.acts && h.acts.wheel.open) || (h.patra && h.patra.open) || (h.game && h.game.heroes && h.game.heroes.wheel.open));
     if (bd.contains('hc-modal') !== modal) bd.toggle('hc-modal', modal);
     const menu = !!h.social.menu;
     if (bd.contains('hc-menu') !== (menu || modal)) bd.toggle('hc-menu', menu || modal);
     this.btn.weapon.classList.toggle('keep', !!h.wheelOpen);
     // the tray closes by itself after 5 s, and not before it has been on screen for some frames (a slow phone draws a
     // frame in a second or more: it was gone before a finger could reach it)
-    if (this.trayOpen && now - this.trayAt > 5000 && this.trayN > 12) { this.trayOpen = false; this.lastKey = ''; }
+    if (this.trayOpen && now - this.trayAt > 5000 && this.trayN > 40) { this.trayOpen = false; this.lastKey = ''; }
     const set = (k, v, on = true) => { const e = this.barEls[k]; e.style.display = on ? '' : 'none'; e.style.setProperty('--v', Math.max(0, Math.min(100, v)) + '%'); e.classList.toggle('low', v < 25); };
     set('prana', h.hp()); set('bala', h.moves.bala); set('dhyana', h.bow.dhyana);
     const horse = h.mount.horse; set('horse', horse ? horse.stamina : 0, !!(horse && h.mount.riding));
@@ -537,13 +547,17 @@ export class Controls {
     // the desktop prompt: what F / Space would do here (the mission's own prompt is shown by the mission)
     const ctxAct = h.contextAction(); const g = h.game;
     const ob = !h.moves.air && !h.mount.riding && !h.mount.driving ? h.moves.obstacle(new THREE.Vector3(Math.sin(s.yaw), 0, Math.cos(s.yaw))) : null;
+    // (none in a cutscene, over answers or behind a pass / fail card: "F Talk: Armoury master" stood in the black bar while
+    // he was talking, once this box had moved into the mission's own column, where the rule for cutscenes did not reach it)
+    const shut = !!(g && g.inputLocked && g.inputLocked());
     let ptxt = '';
-    if (ob) ptxt = `${keyCap('Space', 'X')}${esc(this.t(ob.kind))}`;
-    else if (ctxAct && ctxAct !== 'mission' && !(g && g.hud.lastPrompt) && !h.shopOpen && !h.social.menu) ptxt = `${keyCap('F', 'Y')}${esc(this.t(ctxAct))}${ctxAct === 'talk' && h.social.nearest() ? ': ' + esc(h.social.nearest().name()) : ctxAct === 'pick_up' ? ': ' + esc(this.t(h.carry.nearest().kind)) : ''}`;
+    if (ob && !shut) ptxt = `${keyCap('Space', 'X')}${esc(this.t(ob.kind))}`;
+    else if (!shut && ctxAct && ctxAct !== 'mission' && !(g && g.hud.lastPrompt) && !h.shopOpen && !h.social.menu) ptxt = `${keyCap('F', 'Y')}${esc(this.t(ctxAct))}${ctxAct === 'talk' && h.social.nearest() ? ': ' + esc(h.social.nearest().name()) : ctxAct === 'pick_up' ? ': ' + esc(this.t(h.carry.nearest().kind)) : ''}`;
     if (this.prompt.innerHTML !== ptxt) this.prompt.innerHTML = ptxt;
     this.prompt.classList.toggle('on', !!ptxt);
     this.obstacleNow = ob;
     if (this.isTouch) this.layout(ctxAct, ob);
+    glowTick(this);                                            // the button a lesson asks for (glow.js)
   }
   // the mission HUD's pieces that live in the hero's zones: the Dharma wheel and what is carried in the status, the
   // desktop prompt with the mission's prompt (src/game/hud.js); once, when the mission HUD is there
@@ -595,6 +609,8 @@ export class Controls {
     if (ctxAct === 'mission') L.context = ['context', 'mission', verbOf(mp) || this.t('interact')];
     else if (ctxAct) L.context = ['context', CTX_ICON[ctxAct] || null, this.t(ctxAct === 'talk' ? 'talk' : ctxAct)];
     else if (mp && !arch) L.context = ['gprompt', 'mission', verbOf(mp) || this.t('interact')];
+    if (g && g.choice) delete L.context;           // answers are up: no Talk, Trade or Use button beside or under them
+    const small = !!(g && g.sys && g.sys.mg && !g.sys.mgHidden);           // a small game ("Say it back" too) has its own buttons: nothing else but Pause
     // the quick-use slot: the first quick item and how many
     const qid = h.satchel.quick.find((id) => h.satchel.count(id) > 0);
     if (qid) L.quick = ['quick', 'meal', `<span class="q">${qid === 'item_water_skin' ? h.satchel.waterUses : h.satchel.count(qid)}</span>`];
@@ -613,6 +629,7 @@ export class Controls {
     const menuKey = (h.social.menu ? 'M' : '') + (h.satchelOpen ? 'S' : '') + (h.shopOpen ? 'B' : '');
     const key = JSON.stringify(L) + this.set + (h.melee.blocking ? 'B' : '') + (h.bow.drawing ? 'D' : '') + menuKey + (trayOn ? 'T' : '') + (badge ? '!' : '') +
       (pt && pt.classList.contains('on') !== !!L.patra ? '?' + performance.now() : '');      // the Patra's own update turned its leaf on (patra.js)
+    if (small) for (const k of Object.keys(L)) delete L[k];
     this.meaning = Object.fromEntries(Object.entries(L).map(([k, v]) => [k, v[0]]));
     if (key === this.lastKey) return; this.lastKey = key;
     this.placeButtons(L);
