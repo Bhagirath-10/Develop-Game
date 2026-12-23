@@ -261,7 +261,7 @@
         {
           "do": "start_timer",
           "timer": "t_gap",
-          "seconds": 95
+          "seconds": 90
         },
         {
           "do": "play_dialogue",
@@ -280,7 +280,7 @@
           "location": "loc_gandhara_horse_k",
           "radius_m": 30,
           "params": {
-            "seconds": 50
+            "seconds": 45
           }
         },
         {
@@ -288,11 +288,11 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch14_the_eighth_day_k.o.gap_foes",
-            "en": "Bring down the riders in the gap (5).",
-            "hi": "दरार में घुसे सवारों को गिराओ (5)।"
+            "en": "Bring down the riders in the gap (4).",
+            "hi": "दरार में घुसे सवारों को गिराओ (4)।"
           },
           "target": "obj_naga_breakers",
-          "count": 5
+          "count": 4
         }
       ],
       "fail": [

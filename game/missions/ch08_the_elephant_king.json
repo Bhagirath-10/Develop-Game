@@ -112,7 +112,7 @@
           },
           "target": "obj_hot_riders",
           "count": 2,
-          "params": { "nonlethal": true, "count_kills_in": "riders_killed" }
+          "params": { "nonlethal_ok": true, "count_kills_in": "riders_killed" }
         }
       ],
       "fail": [

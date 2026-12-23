@@ -64,7 +64,9 @@
     ],
     "keep_loadout_after": false
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "start",
   "stages": [
     {
@@ -420,7 +422,10 @@
             "type": "npc_hurt_by_player",
             "npc": "npc_p_bhanu"
           },
-          { "type": "npc_hurt_by_player", "npc": "npc_x_gate_watchman" }
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_gate_watchman"
+          }
         ]
       },
       "reason": {
@@ -632,7 +637,10 @@
               "counter": "fair_war_broken",
               "amount": 1
             },
-            { "do": "unlock_mission", "mission": "side_act_prayaschitta" },
+            {
+              "do": "unlock_mission",
+              "mission": "side_act_prayaschitta"
+            },
             {
               "do": "show_hint",
               "text": {

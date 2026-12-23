@@ -661,7 +661,7 @@
           "show_blip": false,
           "params": {
             "conversation": "c_switch_bhanu",
-            "switch_to": "npc_p_bhanu"
+            "switch_to": "p_bhanu"
           }
         },
         {
