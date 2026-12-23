@@ -45,7 +45,7 @@ export class Feet {
     if (r.unproven && this.jumps.unproven.length < 30) { const a = W.km(g.heroF0()), b = W.km(q); this.jumps.unproven.push(`${why || ''} ${a.x.toFixed(3)},${a.y.toFixed(3)} -> ${b.x.toFixed(3)},${b.y.toFixed(3)}`); }
     this.put(q); this.jumps.made++; return true;
   }
-  put(q) { const g = this.g, s = g.state; s.pos.copy(g.sceneOf(q)); s.vy = 0; s.speed = 0; if (this.seat) this.seat.pos.copy(s.pos); this.way = null; this.stuck = null; }
+  put(q) { const g = this.g, s = g.state; s.pos.copy(g.sceneOf(q)); s.vy = 0; s.speed = 0; if (this.seat) this.seat.pos.copy(s.pos); this.way = null; this.stuck = null; this.out = null; }
   refuse(q, reason, why) { const b = this.ways.km(q), t = `${why || ''}: no way to ${b.x.toFixed(4)},${b.y.toFixed(4)} (${reason})`; if (!this.jumps.refused.includes(t) && this.jumps.refused.length < 30) { this.jumps.refused.push(t); this.g.hub.log('autopilot: jump refused, ' + t); } }
   // over a long road: to the point `left` metres before its end, on the way itself; is that in a river, then to this side of it
   skip(p, left) {
@@ -58,9 +58,9 @@ export class Feet {
   corner(p, dt) {
     const g = this.g, h = g.heroF0(); let w = this.way; this.t += dt; const moved = w ? d2(w.to, p) : 1e9;
     if (!w || this.t > w.look || moved > 3) {
-      if (d2(h, p) < 200 && this.ways.clear(h, p, 0.5, true)) w = this.way = { to: V().copy(p), look: this.t + 0.4, pts: null };
+      if (d2(h, p) < 200 && this.ways.clear(h, p, this.seat ? 1.4 : 0.5, !this.seat)) w = this.way = { to: V().copy(p), look: this.t + 0.4, pts: null };
       else if (!w || !w.pts || moved > Math.max(3, d2(h, p) * 0.1) || w.again) { const r = this.route(h, p); w = this.way = { to: V().copy(p), look: this.t + (r.pts ? 0.4 : 5), pts: r.pts ? r.pts.slice() : null, why: r.pts ? null : r.why }; if (!r.pts) this.refuse(p, r.why, 'walking'); }
-      else { w.look = this.t + 0.4; if (w.pts.length > 1 && this.ways.clear(h, g.onGround(V(w.pts[1].x, 0, w.pts[1].z)), 0.7, true)) w.pts.shift(); }
+      else { w.look = this.t + 0.4; if (w.pts.length > 1 && this.ways.clear(h, g.onGround(V(w.pts[1].x, 0, w.pts[1].z)), this.seat ? 1.4 : 0.7, !this.seat)) w.pts.shift(); }
     }
     if (w.pts) { const near = this.seat ? 3 : 0.7; while (w.pts.length > 1 && d2(w.pts[0], h) < near) w.pts.shift(); return w.pts.length > 1 || d2(w.pts[0], h) > near ? w.pts[0] : p; }      // (the last corner is up to a few metres beside the place itself)
     return p;
@@ -90,11 +90,20 @@ export class Feet {
     const g = this.g, s = g.state, bed = g.world.heightAt(s.pos, false); if (bed !== null && WATER_Y - bed > AFLOAT) { s.pos.y = WATER_Y - HEAD_OUT; return; }
     const f = this.ctl && this.ctl.floorAt ? this.ctl.floorAt(s.pos, Math.max(s.pos.y, WATER_Y - HEAD_OUT)) : null; if (f !== null) s.pos.y = f; else s.pos.copy(g.sceneOf(g.onGround(g.heroF0())));
   }
-  // the reins: as fast as the way before him allows; for a tight turn he stops and turns the team
+  // the reins: as fast as the way before him allows; for a tight turn he stops and turns the team.  Something before the
+  // horses: he turns to where there is room, drives a few metres off and looks for his way again, as a player does
   ride(dir, len, speed, dt) {
-    const m = this.ctl.mount, x = this.seat, s = this.g.state; if (x.pos.distanceTo(s.pos) > 0.5) x.pos.copy(s.pos); if (this.side && this.side.t > 0) { this.side.t -= dt; dir.applyAxisAngle(new THREE.Vector3(0, 1, 0), this.side.a); }
-    const off = Math.abs(wrap(Math.atan2(dir.x, dir.z) - x.yaw)), top = speed > 8 ? 4 : 3, gait = off > 0.9 || (off > 0.35 && len < 12) ? 0 : len < 7 || off > 0.5 ? 1 : len < 22 ? 2 : top;
-    m.gait = Math.min(gait, m.gait + (this.t - (this.gaitT || 0) > 0.4 ? (this.gaitT = this.t, 1) : 0)); m.drive(dt, { dir, mag: 1, hold: gait > 0 }); s.camYaw = x.yaw;
+    const m = this.ctl.mount, x = this.seat, s = this.g.state; if (x.pos.distanceTo(s.pos) > 0.5) x.pos.copy(s.pos);
+    let O = this.out; if (O) { dir = O.dir; len = Math.max(1, O.far - O.m); O.t += dt; if (O.m >= O.far || O.t > 16) { O = this.out = null; if (this.way) { this.way.again = true; this.way.look = 0; } } }
+    const off = Math.abs(wrap(Math.atan2(dir.x, dir.z) - x.yaw)), top = speed > 8 ? 4 : 3, gait = off > 0.9 || (off > 0.35 && len < 12) ? 0 : O || len < 7 || off > 0.5 ? 1 : len < 22 ? 2 : top;
+    m.gait = Math.min(gait, m.gait + (this.t - (this.gaitT || 0) > 0.4 ? (this.gaitT = this.t, 1) : 0)); s.blocked = ''; const px = x.pos.x, pz = x.pos.z; m.drive(dt, { dir, mag: 1, hold: gait > 0 }); s.camYaw = x.yaw;
+    const gone = Math.hypot(x.pos.x - px, x.pos.z - pz); if (O) O.m += gone;
+    if (s.blocked && gone < 1e-3 && gait > 0) { this.blocked[s.blocked] = (this.blocked[s.blocked] || 0) + 1; this.turnOff(dir, (O ? O.n : 0) + 1); }
+  }
+  turnOff(dir, n) {
+    const g = this.g, p = this.seat.pos, a0 = Math.atan2(dir.x, dir.z), l = n % 2 ? 1 : -1, room = (d) => { for (const k of [0, 1.3, -1.3]) { const q = V(p.x - d.z * k, p.y, p.z + d.x * k); if (g.c.wallAhead(q, d, 10)) return false; } return !this.ctl.bumpInto || !this.ctl.bumpInto(V(p.x + d.x * 6, p.y, p.z + d.z * 6)); };
+    for (const a of [0.7, -0.7, 1.2, -1.2, 1.8, -1.8, 2.5, -2.5, Math.PI].slice(Math.min(6, (n - 1) * 2))) { const b = a0 + a * l, d = V(Math.sin(b), 0, Math.cos(b)); if (room(d)) { this.out = { dir: d, m: 0, t: 0, far: 7, n }; return; } }
+    this.out = { dir: V(-dir.x, 0, -dir.z), m: 0, t: 0, far: 3, n: 0 };
   }
   report() { return { made: this.jumps.made, refused: this.jumps.refused.slice(), unproven: this.jumps.unproven.slice(), blocked: { ...this.blocked } }; }
 }
