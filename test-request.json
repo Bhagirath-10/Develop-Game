@@ -1,0 +1,14 @@
+{
+ "preview_run": "51092513419",
+ "tests": [
+  {
+   "name": "groundlow-low-open_ground_25-5",
+   "file": "test_groundlow.mjs",
+   "env": {
+    "GROUND_Q": "low",
+    "GROUND_ONLY": "open_ground_25",
+    "GROUND_TIMES": "5"
+   }
+  }
+ ]
+}
