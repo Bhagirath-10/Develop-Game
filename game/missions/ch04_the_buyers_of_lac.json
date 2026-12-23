@@ -5,8 +5,8 @@
   "title": { "key": "m.ch04_the_buyers_of_lac.title", "en": "The Buyers of Lac", "hi": "लाख के ख़रीदार" },
   "summary": {
     "key": "m.ch04_the_buyers_of_lac.summary",
-    "en": "In three days the lac sellers of Hastinapura have sold out, and resin, hemp and ghee are going the same way. Vidura's steward sends Vasanti into the market with her comb box. Find out who buys, follow the carts to Shakuni's house, count the sealed jars at the storehouse, and tell Vidura word for word what a house at Varanavata is to be made of.",
-    "hi": "तीन दिन में हस्तिनापुर के लाख वाले सब बेच चुके हैं, और राल, सन और घी भी उसी राह जा रहे हैं। विदुर का कारिंदा वसंती को उसकी कंघी की पेटी के साथ बाज़ार भेजता है। पता करो कि कौन ख़रीद रहा है, गाड़ियों के पीछे शकुनि के घर तक जाओ, भंडार में बंद मटके गिनो, और विदुर को शब्दशः बताओ कि वारणावत का एक घर किससे बनने वाला है।"
+    "en": "Someone buys all the lac in Hastinapura. Follow the carts, and tell Vidura why.",
+    "hi": "कोई हस्तिनापुर की सारी लाख ख़रीद रहा है। गाड़ियों के पीछे जाओ, विदुर को बताओ।"
   },
   "chapter": 4,
   "kingdom": "kuru",
@@ -40,7 +40,7 @@
         {
           "id": "watch_brief",
           "type": "watch_cutscene",
-          "hud": { "key": "m.ch04_the_buyers_of_lac.o.watch_brief", "en": "Hear Sumukha, Vidura's steward.", "hi": "विदुर के कारिंदे सुमुख की बात सुनो।" },
+          "hud": { "key": "m.ch04_the_buyers_of_lac.o.watch_brief", "en": "Hear Sumukha, Vidura's steward.", "hi": "विदुर के प्रबंधक सुमुख की बात सुनो।" },
           "show_blip": false,
           "params": { "conversation": "c_brief" }
         }
@@ -58,8 +58,8 @@
           "do": "show_hint",
           "text": {
             "key": "hint.ch04_the_buyers_of_lac.1",
-            "en": "A sairandhri with a comb box is welcome at every stall. Walk openly; only hide when someone has reason to look for you.",
-            "hi": "कंघी की पेटी वाली सैरंध्री का हर दुकान पर स्वागत है। खुलकर चलो; तभी छिपो जब किसी के पास तुम्हें ढूँढ़ने का कारण हो।"
+            "en": "Walk openly. A sairandhri is welcome everywhere.",
+            "hi": "खुलकर चलो। सैरंध्री का हर दुकान पर स्वागत है।"
           }
         }
       ],
@@ -69,26 +69,28 @@
           "type": "go_to",
           "hud": { "key": "m.ch04_the_buyers_of_lac.o.to_market", "en": "Go to the market lane with your comb box.", "hi": "अपनी कंघी की पेटी लेकर बाज़ार की गली में जाओ।" },
           "location": "loc_market_lane",
-          "radius_m": 15
+          "radius_m": 15,
+          "params": {"cut_to_m": 100}
         },
         {
           "id": "meet_seller",
           "type": "talk_to",
           "hud": {
             "key": "m.ch04_the_buyers_of_lac.o.meet_seller",
-            "en": "Find the lac seller whose stall stands empty.",
-            "hi": "उस लाख बेचने वाली को खोजो जिसकी दुकान ख़ाली पड़ी है।"
+            "en": "Find the lac seller's empty stall.",
+            "hi": "लाख बेचने वाली की खाली दुकान खोजो।"
           },
           "target": "npc_x_lac_seller",
           "location": "loc_market_lane",
-          "radius_m": 3
+          "radius_m": 3,
+          "params": {"after": "to_market"}
         },
         {
           "id": "ask_seller",
           "type": "choose",
           "hud": { "key": "m.ch04_the_buyers_of_lac.o.ask_seller", "en": "Ask her who bought all her lac.", "hi": "उससे पूछो कि उसकी सारी लाख किसने ख़रीदी।" },
           "target": "npc_x_lac_seller",
-          "params": { "conversation": "c_seller" }
+          "params": { "conversation": "c_seller", "after": "meet_seller" }
         }
       ],
       "next": "follow_buyer"
@@ -97,25 +99,11 @@
       "id": "follow_buyer",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_prop", "id": "obj_lac_cart", "model": "ox_cart_jars", "location": "loc_market_lane" },
-        { "do": "set_npc_task", "id": "buyer", "task": "walk_to", "location": "loc_shakuni_house" },
+        {"do": "despawn", "id": "buyer"},
+        { "do": "spawn_prop", "id": "obj_lac_cart", "model": "ox_cart_jars", "location": "loc_shakuni_house" },
         { "do": "play_dialogue", "conversation": "c_buyer_cart" }
       ],
-      "objectives": [
-        {
-          "id": "follow",
-          "type": "follow",
-          "hud": {
-            "key": "m.ch04_the_buyers_of_lac.o.follow",
-            "en": "The buyer is loading the last jars. Follow his cart at a distance.",
-            "hi": "ख़रीदार आख़िरी मटके लाद रहा है। दूरी रखकर उसकी गाड़ी के पीछे चलो।"
-          },
-          "target": "npc_x_lac_buyer",
-          "location": "loc_shakuni_house",
-          "radius_m": 12,
-          "params": { "max_distance_m": 70, "lost_after_s": 15, "lost_flag": "ch04.lb_lost_buyer" }
-        }
-      ],
+      "objectives": [{ "id": "follow", "type": "collect", "hud": {"key": "m.ch04_the_buyers_of_lac.o.follow", "en": "His cart is gone, but it drops red lac. Follow the trail (6).", "hi": "गाड़ी चली गई, पर लाल लाख गिरती गई। उसके पीछे जाओ (6)।"}, "target": "obj_lac_trail", "count": 6, "params": { "trail_from": "loc_market_lane", "trail_to": "loc_shakuni_house", "short_m": 30, "trail_look": "lac_cakes" } }],
       "next": "the_wall"
     },
     {
@@ -148,18 +136,8 @@
           }
         }
       ],
-      "fail": [
-        {
-          "id": "seen",
-          "when": { "type": "flag", "flag": "ch04.lb_seen", "equals": true },
-          "reason": {
-            "key": "m.ch04_the_buyers_of_lac.f.seen",
-            "en": "The doorkeeper caught the queens' sairandhri under Shakuni's window.",
-            "hi": "द्वारपाल ने रानियों की सैरंध्री को शकुनि की खिड़की के नीचे पकड़ लिया।"
-          }
-        }
-      ],
-      "next": "listen"
+      "fail": [],
+      "next": [ { "if": { "type": "flag", "flag": "ch04.lb_seen", "equals": true }, "goto": "run_from_door" }, { "goto": "listen" } ]
     },
     {
       "id": "listen",
@@ -169,9 +147,41 @@
           "id": "listen",
           "type": "wait",
           "hud": { "key": "m.ch04_the_buyers_of_lac.o.listen", "en": "Listen at the window. Stay where you are.", "hi": "खिड़की से कान लगाकर सुनो। जहाँ हो वहीं रहो।" },
-          "params": { "seconds": 45, "stay_in_radius_m": 4 }
+          "params": { "seconds": 26, "stay_in_radius_m": 4 }
         }
       ],
+      "next": "storehouse"
+    },
+    {
+      "id": "run_from_door",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_npc_task", "id": "doorkeeper", "task": "fight_player" },
+        { "do": "start_timer", "timer": "door_catch", "seconds": 60 },
+        { "do": "play_dialogue", "conversation": "c_run" },
+        {
+          "do": "show_hint",
+          "text": { "key": "hint.ch04l.run", "en": "Run for the market crowd. Do not stop.", "hi": "बाज़ार की भीड़ की ओर भागो। रुको मत।" }
+        }
+      ],
+      "objectives": [
+        {
+          "id": "lose_doorkeeper",
+          "type": "go_to",
+          "hud": { "key": "m.ch04l.o.run", "en": "The doorkeeper saw you! Lose him in the market", "hi": "द्वारपाल ने देख लिया! बाज़ार में खो जाओ" },
+          "location": "loc_market_lane",
+          "radius_m": 15,
+          "params": {"cut_to_m": 170, "settle_s": 9}
+        }
+      ],
+      "fail": [
+        {
+          "id": "doorkeeper_caught",
+          "when": { "type": "timer_expired", "timer": "door_catch" },
+          "reason": { "key": "m.ch04l.f.caught", "en": "The doorkeeper caught the queens' sairandhri.", "hi": "द्वारपाल ने रानियों की सैरंध्री को पकड़ लिया।" }
+        }
+      ],
+      "on_exit": [ { "do": "stop_timer", "timer": "door_catch" }, { "do": "set_npc_task", "id": "doorkeeper", "task": "idle" } ],
       "next": "storehouse"
     },
     {
@@ -188,13 +198,13 @@
           "type": "collect",
           "hud": {
             "key": "m.ch04_the_buyers_of_lac.o.count_jars",
-            "en": "Look over the jars at the royal storehouse like a woman sent for ghee: find what does not belong (3).",
-            "hi": "राजकीय भंडार के मटकों को घी लेने आई स्त्री की तरह देखो: जो अपनी जगह का नहीं, उसे खोजो (3)।"
+            "en": "Look over the jars. Find what does not belong (3).",
+            "hi": "घड़ों को देखो। जो यहाँ का नहीं है उसे खोजो (3)।"
           },
           "target": "obj_store_clue",
           "location": "loc_royal_storehouse",
           "count": 3,
-          "params": { "look_mode": true, "clues": ["lac_cakes_by_the_cartload", "resin_in_sealed_jars", "hemp_bales_marked_for_varanavata"] }
+          "params": { "look_mode": true, "clues": ["lac_cakes_by_the_cartload", "resin_in_sealed_jars", "hemp_bales_marked_for_varanavata"], "start_at": "loc_royal_storehouse" }
         }
       ],
       "next": "to_vidura"
@@ -207,9 +217,10 @@
         {
           "id": "go_home",
           "type": "go_to",
-          "hud": { "key": "m.ch04_the_buyers_of_lac.o.go_home", "en": "Take the long way back to Vidura's house.", "hi": "लंबे रास्ते से विदुर के घर लौटो।" },
+          "hud": { "key": "m.ch04_the_buyers_of_lac.o.go_home", "en": "Take the news to Vidura's house.", "hi": "ख़बर लेकर विदुर के घर जाओ।" },
           "location": "loc_vidura_house",
-          "radius_m": 5
+          "radius_m": 5,
+          "params": {"cut_to_m": 90}
         },
         {
           "id": "say_it",
@@ -222,7 +233,8 @@
           "params": {
             "minigame": "recite_message",
             "words": ["lac", "resin", "hemp", "ghee", "in the clay of the walls", "at Varanavata", "Purochana builds it", "before the festival"],
-            "mistakes_counter": "mistakes"
+            "mistakes_counter": "mistakes",
+            "after": "go_home"
           }
         },
         {
@@ -230,7 +242,7 @@
           "type": "choose",
           "hud": { "key": "m.ch04_the_buyers_of_lac.o.vidura_asks", "en": "Vidura has one more question.", "hi": "विदुर का एक और प्रश्न है।" },
           "target": "npc_vidura",
-          "params": { "conversation": "c_vidura" }
+          "params": { "conversation": "c_vidura", "after": "say_it" }
         }
       ],
       "next": "pass"
@@ -320,8 +332,8 @@
           "id": "pay",
           "text": {
             "key": "d.ch04_the_buyers_of_lac.c_seller.pay",
-            "en": "(Give her a nishka for her loss.) Who bought it, mother?",
-            "hi": "(उसके नुकसान के लिए उसे एक निष्क दो।) माँ, किसने ख़रीदा?"
+            "en": "(Give her a nishka for her loss.) Who bought it, sister?",
+            "hi": "(उसके नुकसान के लिए उसे एक निष्क दो।) किसने ख़रीदा, बहन?"
           },
           "effects": [ { "do": "set_flag", "flag": "ch04.lb_seller", "value": "paid" }, { "do": "add_nishka", "amount": -1 }, { "do": "add_dharma", "amount": 1 } ]
         },
@@ -353,8 +365,8 @@
           "mood": "neutral",
           "text": {
             "key": "d.ch04_the_buyers_of_lac.c_buyer_cart.1",
-            "en": "That one, by the ox cart. He says he buys for a builder of the prince. Go, before he is gone.",
-            "hi": "वह, बैलगाड़ी के पास। कहता है कि राजकुमार के किसी कारीगर के लिए ख़रीद रहा है। जाओ, उसके जाने से पहले।"
+            "en": "He says he buys for a builder of the prince. He has just gone, up the lane.",
+            "hi": "कहता है राजकुमार के कारीगर के लिए लेता है। अभी-अभी गली से ऊपर गया।"
           }
         },
         {
@@ -362,8 +374,8 @@
           "mood": "calm",
           "text": {
             "key": "d.ch04_the_buyers_of_lac.c_buyer_cart.2",
-            "en": "A builder of the prince, buying lac. In summer.",
-            "hi": "राजकुमार का कारीगर, लाख ख़रीदता हुआ। गर्मियों में।"
+            "en": "And his baskets leak. Red lac, all along the lane.",
+            "hi": "और उसकी टोकरियाँ रिसती हैं। पूरी गली में लाल लाख।"
           }
         }
       ]
@@ -397,8 +409,8 @@
           "mood": "calm",
           "text": {
             "key": "d.ch04_the_buyers_of_lac.c_overhear.3",
-            "en": "At Varanavata, everything is an accident. I will live in the gatehouse myself, to be sure of it.",
-            "hi": "वारणावत में सब कुछ दुर्घटना है। पक्का करने के लिए मैं स्वयं द्वार-घर में रहूँगा।"
+            "en": "I will see to it. I will live in the gatehouse myself.",
+            "hi": "वारणावत में मैं स्वयं देखूँगा। मैं द्वार के पास ही रहूँगा।"
           }
         }
       ]
@@ -450,6 +462,17 @@
           "effects": [ { "do": "set_flag", "flag": "ch04.lb_told_vidura", "value": "no_one" } ]
         }
       ]
+    },
+    {
+      "id": "c_run",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_s_doorkeeper",
+          "mood": "angry",
+          "text": { "key": "d.ch04l.run.1", "en": "You! Under the master's window! Stop!", "hi": "तुम! स्वामी की खिड़की के नीचे! रुको!" }
+        }
+      ]
     }
   ],
 
@@ -458,8 +481,8 @@
       "id": "ghost",
       "text": {
         "key": "m.ch04_the_buyers_of_lac.medal.ghost",
-        "en": "Reach Shakuni's window without the doorkeeper's eye even half on you.",
-        "hi": "द्वारपाल की आधी नज़र भी पड़े बिना शकुनि की खिड़की तक पहुँचो।"
+        "en": "Reach Shakuni's window unnoticed by the doorkeeper.",
+        "hi": "द्वारपाल को भनक लगे बिना शकुनि की खिड़की तक पहुँचो।"
       },
       "check": { "type": "not", "of": [ { "type": "flag", "flag": "ch04.lb_half_seen", "equals": true } ] }
     },
@@ -505,5 +528,12 @@
       "kind": "design",
       "note": "Vasanti's errand, the lac seller, the buyer, the overheard talk at Shakuni's house and the storehouse are our own design: they show how Vidura could have learned the plan, which the epic does not say. Kanaka is our character (roster o_kanaka). Inserted in the chapter chain before ch04_purochanas_mule_car (doc 16 item 5, hero balance)."
     }
-  ]
+  ],
+  "fail_tips": {
+    "doorkeeper_caught": {
+      "key": "m.ch04_the_buyers_of_lac.tip.doorkeeper_caught",
+      "en": "Wait for the doorkeeper to turn. Then move.",
+      "hi": "द्वारपाल के मुड़ने तक रुको। फिर चलो।"
+    }
+  }
 }
