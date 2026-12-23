@@ -149,12 +149,19 @@ export class Autopilot {
     }
     // opts.leave: objective types the test plays itself by touch (test_realplay.mjs: a fight, a drive)
     if (this.opts.leave && this.opts.leave.includes(o.def.type)) { this.why = `${o.def.id}: left to the test (${o.def.type})`; return; }
-    const D = g.sys.dangers, side = this.opts.honest && D.dodge(g.heroF0()); if (side) { this.travel(side, SPRINT, dt, 0.3, 'out of the red ring'); return; }
-    const work = g.sys.rings.goal() || g.sys.crowdPress.goal(g.heroF0()); if (work) { this.travel(work, SPEED.run, dt, 0.5, `${o.def.id}: to the ring`); if (flat(work).distanceTo(flat(g.heroF0())) < 0.7) g.state.speed = 0; return; }
-    const hide = D.hide(g.heroF0(), this.posOf(this.placeOf(o))); if (hide) { this.travel(hide, SPEED.run, dt, 0.5, `${o.def.id}: he comes, out of his sight`); if (flat(hide).distanceTo(flat(g.heroF0())) < 0.6) g.state.speed = 0; return; }
+    const D = g.sys.dangers, late = this.opts.honest ? 0.7 : 0, side = this.opts.honest && D.dodge(g.heroF0(), late); if (side) { this.travel(side, SPEED.run, dt, 0.3, 'out of the red ring'); return; }
+    const work = g.sys.rings.goal() || g.sys.crowdPress.goal(g.heroF0()); if (work && late && !this.seen(work.key, late, dt)) { g.state.speed = 0; this.why = `${o.def.id}: has not seen the new ring yet`; return; }
+    if (work) { this.travel(work, SPEED.run, dt, 0.5, `${o.def.id}: to the ring`); if (flat(work).distanceTo(flat(g.heroF0())) < 0.7) g.state.speed = 0; return; }
+    const hide = D.hide(g.heroF0(), this.posOf(this.placeOf(o)), late); if (hide) { this.travel(hide, SPEED.run, dt, 0.5, `${o.def.id}: he comes, out of his sight`); if (flat(hide).distanceTo(flat(g.heroF0())) < 0.6) g.state.speed = 0; return; }
     const fn = this['do_' + o.def.type];
     if (!fn) { this.why = `no autopilot for objective type ${o.def.type}`; this.note('unsupported:' + o.def.type, this.why); return; }
     fn.call(this, o, dt);
+  }
+  // the honest robot turns to a new ring (or a new man who presses) 0.7 s after it is there, and every fourth time
+  // 2.2 s after it: a player who looked elsewhere
+  seen(key, late, dt) {
+    const S = this.look || (this.look = { key: null, t: 0, n: 0 }); if (S.key !== key) { S.key = key; S.t = 0; S.n++; }
+    S.t += dt; return S.t >= (S.n % 4 ? late : late + 1.5);
   }
   start() {
     const g = this.g; const def = g.def; const t = def.trigger || {};
@@ -653,6 +660,7 @@ export class Autopilot {
     const want = this.feet.behind(tgt, gap, behind.normalize());          // in his steps, as a player follows: never a spot in a house beside him
     // someone (the followed one, a guard) must not see the player: creep after him out of their view, never jump
     if (this.watched(want) && flat(want).distanceTo(flat(g.heroF0())) < 45) { this.sneakTo(want, 3, dt, `${d.id}: following ${d.target}`); return; }
+    const lane = g.sys.chase && g.sys.chase.n === tgt ? g.sys.chase : null; if (lane) { this.travel(lane.next(g.heroF0()), SPRINT * 0.85, dt, 0.3, d.id); this.why = `${d.id}: after ${d.target} through the lanes`; return; }
     if (this.opts.honest) this.travel(want, g.sys.vehicle ? SPEED.chariot : catchM ? SPRINT : SPEED.run, dt, 0.3, d.id);
     else if (flat(want).distanceTo(flat(g.heroF0())) > 30) this.jump(want); else this.travel(want, SPEED.chariot * 1.2, dt, 0.3, d.id);
     // long roads: the led one is skipped along too (the engine's skip journey takes the followed target)

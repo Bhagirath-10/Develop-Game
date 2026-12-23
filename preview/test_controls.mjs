@@ -10,6 +10,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { serve } from './serve.mjs';
+import { knownParts } from './part_names.mjs'; knownParts('CONTROLS_ONLY', ['desktop', 'phone'], true);
 
 const require = createRequire(import.meta.url);
 let playwright;
@@ -106,7 +107,10 @@ async function run(name, opts) {
     await page.keyboard.down('KeyW'); await frames(2);
     await page.keyboard.down('ShiftLeft'); await frames(2);
     const run = await S();
-    await page.keyboard.up('ShiftLeft'); await page.keyboard.down('ShiftLeft');          // a second tap, held: sprint (RDR2)
+    await page.keyboard.up('ShiftLeft'); await frames(2);
+    // two quick taps, the second held: sprint (RDR2).  (Sent in one go: a look at the hero between them took longer than
+    // the 0.6 s two taps may be apart, on a busy machine.)
+    await Promise.all([page.keyboard.down('ShiftLeft'), page.keyboard.up('ShiftLeft')]); await frames(1); await page.keyboard.down('ShiftLeft');
     const s1 = await until('sprint (Shift tapped twice and held)', (s) => s.mode === 'sprint' && s.speed > 4);
     await frames(6); const s2 = await S(); sprintBala = s2.bala;
     check('Shift held jogs, a second tap held sprints; running costs no bala (as in GTA)', run.mode === 'run' && s1.mode === 'sprint' && s2.mode === 'sprint' && s2.bala >= 99, { run: run.mode, mode: s2.mode, bala: s2.bala, speed: s2.speed });

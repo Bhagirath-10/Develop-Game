@@ -95,49 +95,49 @@
           "id": "arjuna",
           "npc": "npc_arjuna",
           "model": "prince_armoured",
-          "location": "loc_levy_camp"
+          "location": "loc_levy_camp_lord"
         },
         {
           "do": "spawn_npc",
           "id": "bhima",
           "npc": "npc_bhima",
           "model": "prince_armoured",
-          "location": "loc_levy_camp"
+          "location": "loc_levy_camp_left"
         },
         {
           "do": "spawn_npc",
           "id": "yudhishthira",
           "npc": "npc_yudhishthira",
           "model": "prince",
-          "location": "loc_levy_camp"
+          "location": "loc_levy_camp_right"
         },
         {
           "do": "spawn_npc",
           "id": "nakula",
           "npc": "npc_nakula",
           "model": "prince_armoured",
-          "location": "loc_levy_camp"
+          "location": "loc_levy_camp_far_left"
         },
         {
           "do": "spawn_npc",
           "id": "sahadeva",
           "npc": "npc_sahadeva",
           "model": "prince_armoured",
-          "location": "loc_levy_camp"
+          "location": "loc_levy_camp_edge"
         },
         {
           "do": "spawn_npc",
           "id": "bhadra",
           "npc": "npc_o_bhadra",
           "model": "guard",
-          "location": "loc_levy_camp"
+          "location": "loc_levy_camp_far_right"
         },
         {
           "do": "spawn_npc",
           "id": "kshema",
           "npc": "npc_o_kshema",
           "model": "guard",
-          "location": "loc_levy_camp"
+          "location": "loc_levy_camp_near_right"
         },
         {
           "do": "play_cutscene",
@@ -517,6 +517,7 @@
     {
       "id": "c_order",
       "kind": "cutscene",
+      "hero_at": "loc_levy_camp_hero",
       "lines": [
         {
           "speaker": "npc_arjuna",
@@ -1013,6 +1014,7 @@
     {
       "kind": "design",
       "note": "The levy's spear line, Kshema, the wounded spearman and the loot choice are our own invention. Yudhishthira's line is our invention."
-    }
+    },
+    { "kind": "design", "note": "The command tent and what blocks the street of Kampilya are our invention." }
   ]
 }

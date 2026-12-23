@@ -488,7 +488,8 @@
           "show_blip": false,
           "params": {
             "conversation": "c_feast",
-            "after": "switch"
+            "after": "switch",
+            "start_at": "loc_lac_house_yard"
           }
         },
         {
@@ -560,7 +561,8 @@
           "show_blip": false,
           "params": {
             "conversation": "c_fire",
-            "after": "switch_back"
+            "after": "switch_back",
+            "start_at": "loc_tunnel_mouth"
           }
         }
       ],
@@ -772,7 +774,7 @@
           },
           "target": "obj_water_jars",
           "count": 3,
-          "params": {"after": "back_to_fire", "carry_to": "loc_lac_house", "falling_branches": {"at": "loc_lac_house", "within_m": 45, "every_s": 4.5}}
+          "params": {"after": "back_to_fire", "carry_to": "loc_lac_house", "falling_branches": {"at": "loc_lac_house", "within_m": 45, "every_s": 6}}
         }
       ],
       "next": "pass"

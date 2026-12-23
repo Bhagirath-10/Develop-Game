@@ -466,7 +466,7 @@
       ],
       "objectives": [
         {
-          "id": "watch",
+          "id": "watch_the_gem",
           "type": "defend",
           "hud": {
             "key": "m.ch18_the_son_at_manipura.o.watch",

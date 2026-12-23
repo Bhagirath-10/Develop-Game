@@ -18,13 +18,14 @@
 //     guard and dodge, help radius, how far foes see, how archers lead the hero; health only a little.
 // The cold open's fight (ui/coldfight.js) keeps its own simple model.  The mission robot (autopilot.js) strikes
 // through systems.strike and takes a third of the damage.  ?diff=easy|normal|hard sets the difficulty for a test page.
+import { inTopBand } from '../../ui/labelzone.js';
 import * as THREE from 'three';
 import { MOVES, track, applyPose, addPoses, scalePose, skipped } from './body.js';
 import { makeWeaponMesh, WEAPONS } from './weapons.js';
 import { arrowMesh } from '../archery.js';
 import { loadHorse, makeHorse, animateHorse } from './mount.js';
 import { saddleOf, sitOn, sitHeight, wearRiding, swayRiding } from './riding.js';
-import './tactics_words.js';
+import { hintFits } from './tactics_words.js';
 import { wallBetween, lineBlocked } from './sight.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -49,6 +50,9 @@ export const KINDS = {
   rider: { hp: 90, speed: 3.0, light: 8, heavy: 16, charge: 14, pHeavy: 0.25, combo: [1, 2], block: 0.2, dodge: 0.1, parry: 0, poise: 80, armor: false, weapon: 'spear', flee: 0.5, retreatAt: 0, reach: 2.2 },
   beast: { hp: 80, speed: 4.2, light: 8, heavy: 15, pHeavy: 0.35, combo: [1, 1], block: 0, dodge: 0.3, parry: 0, poise: 50, armor: false, weapon: null, flee: 0, retreatAt: 0.25, reach: 1.7 },
 };
+// robbers and thugs by the story: chapters 1-3 as above; 4-9 hired men who mean it (two of them took 7 of 100 prana);
+// 10-18 men who ran from an army, with its arms and its training
+const BANDITS = [KINDS.bandit, { ...KINDS.bandit, hp: 80, light: 9, heavy: 19, pHeavy: 0.28, block: 0.18, poise: 48, flee: 0.55, retreatAt: 0.3 }, { ...KINDS.bandit, hp: 90, light: 9, heavy: 20, pHeavy: 0.3, block: 0.25, poise: 55, flee: 0.45, retreatAt: 0.25 }];
 // ---- the difficulty (Settings > Difficulty: katha / yoddha / maharathi)
 export const DIFF = {
   easy: { attackers: 1, archers: 1, riders: 1, maxEngaged: 3, windup: 1.0, heavyWindup: 1.4, aim: 1.6, open: 1.4, gap: [2.2, 3.4], dmg: 0.6, hp: 0.85, react: 0.42, block: 0.5, dodge: 0.5,
@@ -121,6 +125,9 @@ const HOLD_BOW = { armL: [-0.25, -0.8, 0.4, -0.1, -0.2, 1, 0.8] };
 const SHIELD_UP = { armL: [-0.15, -0.3, 0.95, 0.75, 0.45, 0.45, 1] };
 const LANCE = { armR: [0.25, -0.6, 0.6, 0, 0, 1, 1], blade: [0, -0.08, 1, 1] };
 
+const MANY = { hp: [1, 1.25, 1.6], dmg: [1, 1.15, 1.2] };      // the rank and file of a group (extraHp, extraDmg) in chapters 1-3, 4-9, 10-18: ch17's four bandits took 6 of 100 prana
+const PAUSE = [1, 0.7, 0.5];      // a foe's pause between his blows: chapters 1-3, 4-9, 10-18 (tier() below); on Hard, whose pause is short already, it stays whole
+const HARD_DMG = [1, 0.9, 0.78];      // Hard's blows (1.45) with the late chapters' heavier foes: dead in 7 to 30 s in chapter 14, 0 of 5 won
 export class Tactics {
   constructor(h) {
     this.h = h;
@@ -144,6 +151,7 @@ export class Tactics {
   // a first-time hint (once a save), one at a time: one that would cover another waits for a later fight
   hint(key, secs = 4.5) {
     const g = this.g; if (!g || !g.hud || (g.inputLocked && g.inputLocked()) || now() < (this.hintUntil || 0)) return;
+    if (!hintFits(key, this.h.ctxNow)) return;          // no button for it now: not said, and not used up
     if (g.hud.hintOnce && !g.hud.hintOnce('hint.' + key)) return;
     g.hud.showHint(this.h.w(key), secs); this.hintUntil = now() + secs + 0.5; this.log.push('hint ' + key);
   }
@@ -165,14 +173,14 @@ export class Tactics {
     return 'bandit';
   }
   init(n) {
-    const kind = this.kindOf(n); const K = KINDS[kind]; const D = this.D;
+    const kind = this.kindOf(n); const K = kind === 'bandit' ? BANDITS[this.tier()] : KINDS[kind]; const D = this.D;
     // health: the kind's (a 100 nobody set is the old default); a number a system set (an encounter's 60) is kept
     const base = n.hp == null || (n.hp === 100 && !n.hurt) ? K.hp : n.hp;
     // a body that stands for several men of a group (a battle: "stop the spearmen (4)" with one body): the rank and
     // file of a battle, felled in two or three blows each (Easy 0.35, Normal 0.45, Hard 0.6 of a man's health); their
     // blows weaker too; never a named champion
     const extra = kind !== 'champion' && (!!n.extraFor || this.standsForMany(n));      // (extraFor: the men mission_twists.js sends beside such a body)
-    n.maxHp = Math.round(base * D.hp * (extra ? D.extraHp : 1)); if (n.hp == null || n.hp === 100 || !n.hurt) n.hp = n.maxHp;
+    n.maxHp = Math.round(base * D.hp * (extra ? Math.min(0.75, D.extraHp * MANY.hp[this.tier()]) : 1)); if (n.hp == null || n.hp === 100 || !n.hurt) n.hp = n.maxHp;
     const T = n.tac = { kind, K, state: 'idle', t: 0, cd: rnd(0.3, 1.2), token: false, engaged: false, alerted: false, poise: K.poise, hits: 0, slotA: null,
       band: n.group || n.localId || n.hostileFor || 'all', openUntil: 0, warn: null, warnK: 0, say: null, mounted: false, retreated: false, waitT: 0, combo: 0, heavy: false, extra };
     this.dress(n);
@@ -189,9 +197,10 @@ export class Tactics {
   // the foes' turns
   // the story's pressure: the later the chapter, the harder its fights (by how they fight, not by health or blows):
   // chapters 1-3 as set, 4-9 shorter pauses, 10-18 one striker more and shorter pauses still; a felled man's breath
-  // half from chapter 4 on.  Free roam and side stories: as chapters 1-3
+  // half from chapter 4 on.  Free roam, side stories and a brawl nobody dies in (fair_fight.js): as chapters 1-3.
+  // Hard has its three strikers in every chapter: five at once left no answer (ch14: 0 of 5 won, down after 9 to 23 s)
   tier() {
-    const g = this.g, id = g && g.runner && g.runner.ctx && g.runner.ctx.def.id; const m = id && /^ch(\d+)/.exec(id);
+    const g = this.g, id = g && g.runner && g.runner.ctx && g.runner.ctx.def.id; if (this.h.fair && this.h.fair.on()) return 0; const m = id && /^ch(\d+)/.exec(id);
     const n = m ? Number(m[1]) : 0; return n >= 10 ? 2 : n >= 4 ? 1 : 0;
   }
   battle() {
@@ -317,7 +326,7 @@ export class Tactics {
           if (T.heavy) { T.openUntil = now() + D.open; this.counts.opens++; this.hint('t_hint_open', 2.5); }
         }
         break;
-      case 'recover': if (T.openUntil > now()) T.warn = 'open'; if (T.t <= 0) { this.release(n); T.cd = rnd(...D.gap) * (this.inBattle && this.tierNow < 2 ? 1.4 : 1) * [1, 0.85, 0.65][this.tierNow || 0]; this.toCircle(n); } break;
+      case 'recover': if (T.openUntil > now()) T.warn = 'open'; if (T.t <= 0) { this.release(n); T.cd = rnd(...D.gap) * (this.inBattle && this.tierNow < 2 ? 1.4 : 1) * Math.max(PAUSE[this.tierNow || 0], this.diff === 'hard' ? 1 : 0); this.toCircle(n); } break;
       case 'guard': if (d > 2.6) g.sys.step(n, hero, dt, 1.2, 2.2); if (T.t <= 0) this.toCircle(n); break;
       case 'parry': if (T.t <= 0) this.toCircle(n); break;
       case 'dodge': {
@@ -389,7 +398,9 @@ export class Tactics {
   hostile(n) {
     if (n.tac) return n.tac.engaged && (!this.h.moves.crouch || ['approach', 'windup', 'strike', 'recover', 'call', 'charge', 'aim'].includes(n.tac.state) || this.h.melee.flinch > 0);
     if (n.watch) return n.mode === 'chase' && !!n.sees;
-    return n.task === 'fight_player';
+    // (a man just set down, his body still loading, not driven once: he has not seen a sneaking hero yet.  A slow phone
+    // drew the sword at each such man, and it stayed out behind the calm guard)
+    return n.task === 'fight_player' && !this.h.moves.crouch;
   }
   wallTo(n) { const g = this.g; return wallBetween(this.h.wallAhead, g.sceneOf(n.pos), this.h.state.pos); }
   // the way to a spot at angle a, r m from the hero: round him (along a ring at his distance) while the spot is on the
@@ -567,7 +578,7 @@ export class Tactics {
 
   // ---------------------------------------------------------------- the blow lands on the hero (melee.incoming decides)
   hitHero(n, base, kind) {
-    const g = this.g; let dmg = base * this.D.dmg * (n.tac && n.tac.extra ? this.D.extraDmg : 1);
+    const g = this.g; let dmg = base * this.D.dmg * (this.diff === 'hard' ? HARD_DMG[this.tier()] : 1) * (n.tac && n.tac.extra ? Math.min(1, this.D.extraDmg * MANY.dmg[this.tier()]) : 1);
     if (g.autopilot && g.autopilot.on) dmg *= 0.33;         // the mission robot does not block or roll
     const sys = g.sys; sys.hitBy = n; sys.hitKind = kind;
     const before = sys.heroHp;
@@ -708,7 +719,7 @@ export class Tactics {
     const reeling = h.melee.flinch > 0.15 || h.moves.bala < 5;
     const allies = this.battle(); this.inBattle = allies; const tier = this.tier(); this.tierNow = tier;
     // (his own side takes a striker's turn, except in the last chapters' battles; the last chapters bring one more)
-    const want = Math.max(1, D.attackers - (allies && tier < 2 ? 1 : 0) + (tier >= 2 ? 1 : 0)) + (D.pile && reeling && (!allies || tier >= 2) ? 1 : 0);
+    const want = Math.max(1, D.attackers - (allies && tier < 2 ? 1 : 0) + (tier >= 2 && D.attackers < 3 ? 1 : 0)) + (D.pile && reeling && D.attackers < 3 && (!allies || tier >= 2) ? 1 : 0);
     this.maxTokens = Math.max(this.maxTokens, holders);
     if (holders < want) {
       const free = melee.filter((n) => n.tac.state === 'circle' && n.tac.cd <= 0 && !n.tac.token);
@@ -852,11 +863,21 @@ export class Tactics {
   // armed groom, on the keyboard too) the main weapon comes out when a fight starts (a foe within 12 m), and goes back
   // once it is over (4 s with nobody near); a weapon he chose himself is left in his hand, and one he put away himself
   // in the fight stays away until it is over
+  // a fight in which a dead man fails the mission ("Use fists. Do not kill."), and which has no rule that turns the blade
+  // flat (non_lethal): the sword stays where it is unless he draws it himself (it came out by itself and killed the thief)
+  noKill() {
+    const sys = this.g.sys, st = sys.ctx && sys.ctx.stage; if (!st || !st.fail || !st.fail.length) return false;
+    if (this.nkFor !== st) { this.nkFor = st; const dead = []; const walk = (w) => { if (!w) return; if (w.type === 'npc_dead') dead.push(w.npc); for (const x of w.of || []) walk(x); }; for (const f of st.fail) if (f.when && f.when.type !== 'not') walk(f.when); this.nkDead = dead; }
+    return this.nkDead.length > 0 && sys.activeDefeat().some((o) => { const q = o.def.params || {}; return this.nkDead.includes(o.def.target) && !(q.nonlethal || q.non_lethal || q.scare_only || q.tackle || q.use_calm); });
+  }
   autoDraw(near, any, dt) {
     const h = this.h, w = h.weapons;
     if (this.declined) { if (!near) { this.calmT += dt; if (this.calmT > 4) { this.declined = false; this.calmT = 0; } } else this.calmT = 0; return; }
     const busy = h.mount.riding || h.mount.driving || h.moves.swim || h.carry.held || h.melee.practiceOnly || h.wheelOpen || h.bow.aiming || (this.g.inputLocked && this.g.inputLocked())
-      || !!(h.fair && h.fair.fists && h.fair.fists());          // a lesson with bare fists (fair_fight.js): no weapon comes out
+      || !!(h.fair && h.fair.fists && h.fair.fists())          // a lesson with bare fists (fair_fight.js): no weapon comes out
+      || this.noKill();
+    // (it came out for the fight before this one: away with it)
+    if (this.autoDrawn && w.drawn && w.current === this.autoDrawn && w.def && w.def.lethal && this.noKill()) { w.holster(); this.autoDrawn = null; this.log.push('auto_sheathe no_kill'); return; }
     if (near && !w.drawn && !busy) {
       const main = w.selected && w.selected !== 'bow' && w.selected !== 'fists' && w.carried(w.selected) ? w.selected : w.waist === 'sword' ? 'sword' : w.back !== 'bow' ? w.back : null;
       if (main && w.choose(main)) { this.autoDrawn = main; this.calmT = 0; h.say(main, 1); this.log.push('auto_draw ' + main); }
@@ -898,7 +919,7 @@ export class Tactics {
       const T = n.tac;
       const head = g.sceneOf(n.pos).add(V(0, (n.height || 1.75) + (T.mounted ? (T.lift || 0) + 0.4 : 0) + 0.35, 0));
       const p = head.clone().project(cam); const on = p.z < 1 && Math.abs(p.x) < 0.95 && Math.abs(p.y) < 0.95;
-      const sx = (p.x * 0.5 + 0.5) * W, sy = (-p.y * 0.5 + 0.5) * H;
+      const sx = (p.x * 0.5 + 0.5) * W; let sy = (-p.y * 0.5 + 0.5) * H; if (on) for (let k = 0; k < 20 && inTopBand(sy); k++) sy += 6;      // (never on the goal line: ui/labelzone.js)
       const kind = T.warn || (T.leader && on ? 'lead' : null);
       if (kind && on) {
         const e = this.take('fw', iw++); e.className = 'fw ' + kind; e.style.display = 'block';

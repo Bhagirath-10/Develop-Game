@@ -197,8 +197,8 @@
     {
       "id": "seven_arrows",
       "on_enter": [
-        { "do": "spawn_npc", "id": "ekalavya", "npc": "npc_ekalavya", "model": "forest", "location": "loc_ekalavya_ground" },
-        { "do": "spawn_prop", "id": "obj_clay_teacher", "model": "clay_figure_drona", "location": "loc_ekalavya_ground" },
+        { "do": "spawn_npc", "id": "ekalavya", "npc": "npc_ekalavya", "model": "forest", "location": "loc_ekalavya_seat" },
+        { "do": "spawn_prop", "id": "obj_clay_teacher", "model": "clay_figure_drona", "location": "loc_ekalavya_shrine" },
         { "do": "play_cutscene", "conversation": "c_seven_arrows" }
       ],
       "objectives": [
@@ -553,6 +553,7 @@
     { "kind": "fact", "note": "Ekalavya, son of Hiranyadhanus king of the Nishadas, is refused by Drona because of his birth. He makes a clay image of Drona and teaches himself. The princes go hunting; an attendant follows with a dog; the dog barks at Ekalavya, who fills its mouth with seven arrows; the dog returns to the princes. Ekalavya says he is Drona's pupil. Arjuna reminds Drona of his promise; Drona goes to Ekalavya with Arjuna and asks for his right thumb as the teacher's fee, and Ekalavya gives it. Adi Parva (Ganguli section 132; 123 in some editions). Dialogue is our paraphrase, not a quote." },
     { "kind": "guess", "note": "The text says the dog came back with its mouth full of arrows; that it was not wounded is our reading, so that no animal is shown suffering." },
     { "kind": "design", "note": "The player is the attendant with the dog. The dog's name, the nets, the tracking, the walk with Drona's water pot, the choice to stay and bind Ekalavya's hand, Shanku and Kshema are our invention. The cutting itself is never shown: the camera stays on the Sainik's face (doc 03, Part 8, rule 6: the injustice of birth is shown as injustice)." },
-    { "kind": "design", "note": "Requires the school mission. ch01_school_of_arms sets 'ch01.school_of_arms' and not 'ch01_school_of_arms.done', so the check also accepts mission_passed." }
+    { "kind": "design", "note": "Requires the school mission. ch01_school_of_arms sets 'ch01.school_of_arms' and not 'ch01_school_of_arms.done', so the check also accepts mission_passed." },
+    { "kind": "design", "note": "The clay teacher that Ekalavya made is in the epic; the leaf roof over it, the garland, the hut and the fire are ours." }
   ]
 }

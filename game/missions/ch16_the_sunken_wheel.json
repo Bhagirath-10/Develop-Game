@@ -490,7 +490,7 @@
       ],
       "objectives": [
         {
-          "id": "sainik",
+          "id": "sainik_escort_k",
           "type": "escort",
           "hud": {
             "key": "m.ch16_the_sunken_wheel.o.sainik",

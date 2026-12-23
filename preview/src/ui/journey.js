@@ -134,7 +134,7 @@ export function buildJourney(body, res, u, J, profile) {
   stat('time', esc(playText(u.lang, J.playTime)));
   stat('dharma', `<span class="jy-band b-${J.band}"></span>${esc(w('band_' + J.band))}`);
   { const r = rankOf(J.level); stat2(lw(u.lang, 'level'), `${J.level} <small>${esc(u.lang === 'hi' ? r.hi : r.en)}</small>`, 'journey_level'); }
-  stat('purse', `${Math.floor(J.money + 1e-9)} <small>${esc(w('nishka'))}</small>`);
+  stat('purse', `${Math.floor(J.money * 10 + 1e-6) / 10} <small>${esc(w('nishka'))}</small>`);
   // the chapters as a path of nodes
   const path = el('div', 'jy-path', body);
   const nodes = J.chapters.map((c) => {

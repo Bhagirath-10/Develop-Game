@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { serve } from './serve.mjs';
 import { timeAt, whole, nameAt, NIGHT } from './src/render/night.js';
 import { TIMES as LT } from './src/render/look.js';
+import { knownParts } from './part_names.mjs'; knownParts('NIGHT_PARTS', ['rules', 'look', 'times', 'clock', 'moonless', 'hearth', 'land', 'mission', 'cost']);
 
 const require = createRequire(import.meta.url);
 let playwright;

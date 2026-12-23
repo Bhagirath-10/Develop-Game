@@ -19,6 +19,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { serve } from './serve.mjs';
+import { knownParts } from './part_names.mjs'; knownParts('COMBAT_ONLY', ['desktop', 'phone'], true); knownParts('COMBAT_PART', ['balance', 'tempo', 'sneak', 'far', 'down', 'bystanders', 'walls'], true);
 
 const require = createRequire(import.meta.url);
 let playwright;
@@ -38,7 +39,8 @@ const browser = await playwright.chromium.launch({ args: ['--use-angle=swiftshad
 // reacts after 0.5 s (blocks a gold sign, rolls from a red one, strikes an open man, else the nearest in reach) plays one
 // fight each of the chapters, BALANCE_TRIES times (5), on BALANCE_DIFF (normal); BALANCE=1,4,... picks chapters.
 // Wanted on Normal: lowest prana (of 100) chapters 1-3 about 70-85, 4-9 about 50-70, 10-18 about 30-55, 4 or 5 wins of 5
-const FIGHTS = { 1: ['ch01_iron_for_the_smith', 'ambush', null], 4: ['ch04_purochanas_mule_car', 'closed_mouths', 'loc_varanavata'], 9: ['ch09_gates_of_the_rajasuya', 'brawl', 'loc_rajasuya_gate'],
+// (the fourth: the stage before it, which brings the fighters in; without it a fight had stand-ins only)
+const FIGHTS = { 1: ['ch01_iron_for_the_smith', 'ambush', 'loc_market_lane', 'through_market'], 4: ['ch04_purochanas_mule_car', 'closed_mouths', 'loc_varanavata'], 9: ['ch09_gates_of_the_rajasuya', 'brawl', 'loc_rajasuya_gate', 'the_quarrel'],
   12: ['ch12_deed_herds_of_matsya', 'plain_battle', 'loc_matsya_ghosha_1'], 14: ['ch14_the_first_morning_p', 'breach', 'loc_vajra_slot_p'], 15: ['ch15_outside_the_wheel_k', 'mace', 'loc_chakravyuha_mouth'],
   17: ['ch17_the_blind_kings_road_k', 'road_bandits', 'loc_kurujangala_road_shrine'] };
 const WANT = (ch) => (ch <= 3 ? [70, 85] : ch <= 9 ? [50, 70] : [30, 55]);
@@ -47,7 +49,7 @@ async function balance(R, check) {
   const diff = process.env.BALANCE_DIFF || 'normal'; const dset = { easy: 'katha', normal: 'yoddha', hard: 'maharathi' }[diff];
   R.balance = {};
   for (const ch of chs) {
-    const [mid, stage, place] = FIGHTS[ch];
+    const [mid, stage, place, before] = FIGHTS[ch];
     const ctx = await browser.newContext({ ...playwright.devices['Pixel 7 landscape'] }); const page = await ctx.newPage(); page.setDefaultTimeout(240000);
     page.on('pageerror', (e) => R.errors.push(String(e)));
     await page.goto(`http://127.0.0.1:${port}/?q=phone&mission=${mid}`, { waitUntil: 'load' });
@@ -55,21 +57,27 @@ async function balance(R, check) {
     const E = (fn, a) => page.evaluate(fn, a);
     const rows = [];
     for (let k = 0; k < tries; k++) {
-      await E(async ([m, st, pl, ds]) => {
+      await E(async ([m, st, pl, ds, bf]) => {
         const W = window.__preview, g = W.game._game, h = W.hero._h; document.body.dataset.difficulty = ds;
         if (g.failInfo) { g.hud.failScreen(null); g.failInfo = null; } if (g.runner.ctx) g.runner.quit();
         g.sys.heroHp = 100; h.moves.bala = 100; for (const n of [...g.npcs.values()]) if (n.tac) g.despawnNpc(n.id);
-        await W.game.army().start(m); if (pl) W.game.teleport(pl); W.game.army().jump(st);
-        const B = window.__bot = { t: 0, hp: [], seen: new Map(), end: null, stage0: st, react: 0.5 };
+        await W.game.army().start(m); if (pl) W.game.teleport(pl);
+        if (bf) { W.game.army().jump(bf); for (let i = 0; i < 40 && [...g.npcs.values()].some((n) => !n.loaded); i++) await new Promise((r) => setTimeout(r, 1000)); }
+        W.game.army().jump(st);
+        const B = window.__bot = { t: 0, hp: [], seen: new Map(), tr: [], end: null, stage0: st, react: 0.5 };
         if (!g.__botStep) { g.__botStep = g.step.bind(g); g.step = (dt) => { g.__botStep(dt); if (window.__bot && dt > 0) window.__botTick(dt); }; }
+        const foes0 = () => [...g.npcs.values()].filter((n) => n.tac && !n.down && n.task === 'fight_player').length;
         window.__botTick = (dt) => {
           const B = window.__bot, tc = h.tactics; if (B.end) return; B.t += dt;
           if (g.failInfo) { B.end = { win: false, why: g.failInfo.reason || 'fail', t: Math.round(B.t) }; return; }
           if (g.runner.ctx && g.runner.ctx.stageId !== B.stage0) { B.end = { win: true, t: Math.round(B.t) }; return; }
           if (B.t > 300) { B.end = { win: false, why: 'time', t: 300 }; return; }
           if (g.runner.dialogue.current) g.bus.emit('SkipConversation', {});
-          B.hp.push(g.sys.heroHp);
+          B.hp.push(g.sys.heroHp); B.most = Math.max(B.most || 0, foes0());
           const foes = [...g.npcs.values()].filter((n) => n.tac && !n.down && n.task === 'fight_player');
+          // (ch01: the runner with the iron is a chase of its own, played by the mission tests; here the fight is over when its fighters are down)
+          if (foes.length) B.fought = true; else if (B.fought && [...g.npcs.values()].some((n) => n.task === 'flee' && !n.down && !n.gone)) { B.end = { win: true, t: Math.round(B.t) }; return; }
+          if (B.t > (B.tr.length ? B.tr[B.tr.length - 1][0] : -9) + 3) B.tr.push([+B.t.toFixed(1), Math.round(g.sys.heroHp), h.melee.attack ? h.melee.attack.kind || 1 : 0, h.melee.canAct() ? 1 : 0, ...[...g.npcs.values()].filter((n) => n.tac || n.task === 'flee').map((n) => `${n.localId || n.id} ${n.task} ${n.tac ? n.tac.state + ' ' + (n.tac.d || 0).toFixed(1) + 'm hp' + Math.round(n.hp) + '/' + n.maxHp : ''}${n.down ? ' down' : ''}`)]);
           for (const n of foes) { const w = n.tac.state === 'windup' ? (n.tac.heavy ? 'heavy' : 'light') : null; if (w && !B.seen.has(n.id + w)) B.seen.set(n.id + w, B.t); if (!w) { B.seen.delete(n.id + 'light'); B.seen.delete(n.id + 'heavy'); } }
           const ready = (n, w) => B.seen.has(n.id + w) && B.t - B.seen.get(n.id + w) >= B.react;
           const near = foes.filter((n) => n.tac.d < 3.2).sort((a, b) => a.tac.d - b.tac.d);
@@ -85,11 +93,12 @@ async function balance(R, check) {
           if (tgt.tac.d > 1.6) { const p = g.sceneOf(tgt.pos); const to = p.clone().sub(h.state.pos).setY(0); const L = to.length(); if (L > 1.5) h.state.pos.addScaledVector(to.normalize(), Math.min(L - 1.4, 3.6 * dt)); return; }
           if (!h.melee.attack && h.melee.canAct()) { h.melee.lock = h.actorFor('mission', tgt); h.melee.light(); }
         };
-      }, [mid, stage, place, dset]);
-      const end = Date.now() + 900000;
-      let b; for (;;) { await sleep(2000); b = await E(() => { const B = window.__bot; return { end: B.end, low: Math.round(Math.min(100, ...B.hp)), t: Math.round(B.t) }; }); if (b.end || Date.now() > end) break; }
-      rows.push({ win: !!(b.end && b.end.win), low: b.low, t: b.end ? b.end.t : b.t, why: b.end && b.end.why });
+      }, [mid, stage, place, dset, before || null]);
+      const end = Date.now() + 1500000;          // (the whole battle of ch12 takes over 200 s of the game's time)
+      let b; for (;;) { await sleep(2000); b = await E(() => { const B = window.__bot; return { end: B.end, low: Math.round(Math.min(100, ...B.hp)), t: Math.round(B.t), most: B.most, blows: (window.__preview.hero._h.melee.log || []).length }; }); if (b.end || Date.now() > end) break; }
+      rows.push({ win: !!(b.end && b.end.win), low: b.low, t: b.end ? b.end.t : b.t, men: b.most, why: b.end && b.end.why });
       console.log(`  balance ch${ch} ${diff} try ${k + 1}: ${JSON.stringify(rows[rows.length - 1])}`);
+      if (process.env.BALANCE_TRACE) for (const l of await E(() => window.__bot.tr)) console.log('    ' + JSON.stringify(l));
     }
     await ctx.close();
     const wins = rows.filter((r) => r.win).length, lows = rows.map((r) => r.low).sort((a, b) => a - b), med = lows[Math.floor(lows.length / 2)];
@@ -246,7 +255,7 @@ async function run(name, opts) {
         if (L > 3) h.state.pos.addScaledVector(to.normalize(), Math.min(0.6, L - 3)); n.yaw = Math.atan2(p.x - h.state.pos.x, p.z - h.state.pos.z); n.obj.rotation.y = n.yaw; n.faceTarget = null; }, [gid, k]);
       await frames(2);
     }
-    const calm = await E((id) => { const g = window.__preview.game._game, h = window.__preview.hero._h, n = g.npcs.get(id); return { d: Math.round(g.sceneOf(n.pos).distanceTo(h.state.pos) * 10) / 10, drawn: h.weapons.drawn, crouch: h.moves.crouch, engaged: !!(n.tac && n.tac.engaged), second: h.ui.meaning && h.ui.meaning.second, ctx: h.ctxNow }; }, gid);
+    const calm = await E((id) => { const g = window.__preview.game._game, h = window.__preview.hero._h, n = g.npcs.get(id); return { d: Math.round(g.sceneOf(n.pos).distanceTo(h.state.pos) * 10) / 10, drawn: h.weapons.drawn, crouch: h.moves.crouch, engaged: !!(n.tac && n.tac.engaged), second: h.ui.meaning && h.ui.meaning.second, ctx: h.ctxNow, tac: !!n.tac, log: h.tactics.log.slice(-6) }; }, gid);
     check('phone: sneaking up behind a calm guard to 3 m: no weapon comes out, the Sneak button stays (Stand)', calm.d <= 3.3 && !calm.drawn && calm.crouch && !calm.engaged && calm.second === 'crouch', calm);
     await shot('sneak_guard', 'phone: sneaking behind a calm guard, no weapon, Stand / Sneak in its place');
     // he turns round: seen, he comes at the hero; the weapon comes out
@@ -289,6 +298,205 @@ async function run(name, opts) {
     check('doc 21 B5: the fight\'s foes 100 m away, the hero waiting: one comes to him within 45 game seconds', !r.error && r.came !== null && r.came <= 45, r);
   };
   if (process.env.COMBAT_PART === 'far') { await partFar(); check('no page errors', R.errors.length === 0, R.errors.slice(0, 3)); await ctx.close(); return; }
+  const partBystanders = async () => {
+  // ---------------------------------------------------------------- 5b. a townsman between or beside the hero and his foe: the blows go to the foe
+  step('bystanders');
+  await home();
+  const by = await E(async () => {
+    const h = window.__preview.hero._h, g = h.game, tc = h.tactics; const V3 = h.state.pos.constructor;
+    const fwd = new V3(Math.sin(h.state.yaw), 0, Math.cos(h.state.yaw)), side = new V3(fwd.z, 0, -fwd.x);
+    const put = (n, scene) => { n.pos.copy(scene.clone().sub(g.root.position)); g.onGround(n.pos); n.obj.position.copy(n.pos); };
+    const foe = g.npcs.get(tc.testSpawn('bandit', 1.4, 0, 'test_by'));
+    const t1 = g.npcs.get(g.spawnNpc({ npcId: null, model: 'townsman', localId: 'test_by_town', entityId: 'test_by_town_a' }));
+    const t2 = g.npcs.get(g.spawnNpc({ npcId: null, model: 'townsman', localId: 'test_by_town', entityId: 'test_by_town_b' }));
+    for (let k = 0; k < 1200 && !(foe.loaded && t1.loaded && t2.loaded); k++) await new Promise((r) => setTimeout(r, 50));
+    window.__by = { foe: foe.id, t1: t1.id, t2: t2.id, at: { foe: h.state.pos.clone().addScaledVector(fwd, 1.4), t1: h.state.pos.clone().addScaledVector(fwd, 0.85).addScaledVector(side, 0.2), t2: h.state.pos.clone().addScaledVector(fwd, 0.9).addScaledVector(side, -0.75) }, put };
+    h.melee.log.length = 0; return { loaded: foe.loaded && t1.loaded && t2.loaded };
+  });
+  // ten real blows (a click, a tap of Strike); before each the three stand where they were (a blow pushes a man back)
+  const placeBy = () => E(() => { const h = window.__preview.hero._h, g = h.game, B = window.__by; const f = g.npcs.get(B.foe);
+    for (const k of ['foe', 't1', 't2']) { const n = g.npcs.get(B[k]); if (n) B.put(n, B.at[k]); }
+    if (f && f.tac) { f.tac.cd = 99; f.tac.state = 'circle'; f.tac.token = false; f.hp = f.maxHp = 9999; } g.sys.heroHp = 100; h.melee.flinch = 0; h.melee.lock = null; h.moves.bala = Math.max(h.moves.bala, 60); window.__byBala = Math.min(window.__byBala ?? 100, h.moves.bala); });
+  const trace = [];
+  for (let i = 0; i < 10; i++) {
+    await placeBy(); await frames(1);
+    if (touch) { const b = await E(() => { const e = document.querySelector('#hero-ui .hc-btn[data-hc="attack"].on'); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }); if (b) await page.touchscreen.tap(b.x, b.y); }
+    else { await page.mouse.move(640, 360); await page.mouse.down(); await page.mouse.up(); }
+    let saw = false, left = 0; for (let f = 0; f < 60; f++) { await frames(1); const m = await E(() => { const m = window.__preview.hero._h.melee; return { a: !!m.attack, q: !!m.queued, c: m.charge, f: m.flinch }; }); saw = saw || m.a; left = m; if (!m.a && !m.q && (saw || f > 5)) break; }
+    trace.push(await E(([saw, left]) => { const h = window.__preview.hero._h, B = window.__by, g = h.game, f = g.npcs.get(B.foe); return { saw, left: saw ? undefined : left, hits: h.melee.log.length, last: h.melee.log.at(-1), foe: f && f.pos ? Math.round(g.sceneOf(f.pos).distanceTo(h.state.pos) * 100) / 100 : null, yaw: Math.round(h.state.yaw * 100) / 100, bala: Math.round(h.moves.bala), dt: h.dtNow }; }, [saw, left]));
+  }
+  const byLog = await E(() => window.__preview.hero._h.melee.log.slice());
+  const byWhy = await E(() => { const h = window.__preview.hero._h, g = h.game; const el = document.elementFromPoint(640, 360); return { locked: g.inputLocked(), ui: window.__preview.ui.mode(), at: el ? (el.id || el.className || el.tagName) : null, ctx: h.ctxNow, weapon: h.weapons.current, strikes: h.counts.strike, bala: Math.round(h.moves.bala), mission: g.runner.ctx && g.runner.ctx.def.id, cine: !!g.cine, choice: !!g.choice, fail: !!g.failInfo }; });
+  const onFoe = byLog.filter((l) => /^hit test_by|^foe_/.test(l)).length, onTown = byLog.filter((l) => l.startsWith('innocent')).length;
+  check(`a townsman between and one beside the hero and his foe: ten ${touch ? 'taps of Strike' : 'clicks'} never strike a townsman`, by.loaded && onTown === 0 && onFoe >= 5, { onFoe, onTown, log: byLog.slice(-8), why: byWhy, trace });
+  // with no foe near, a blow at a townsman is still a crime
+  const crime = await E(async () => {
+    const h = window.__preview.hero._h, g = h.game, B = window.__by; let seen = 0; const off = g.bus.on('Crime', (e) => { if (e.kind === 'strike_person') seen++; });
+    g.despawnNpc(B.foe); B.put(g.npcs.get(B.t1), B.at.t1); h.melee.log.length = 0; h.melee.attack = null; h.melee.flinch = 0;
+    h.melee.light(); for (let k = 0; k < 120 && h.melee.attack; k++) await new Promise((r) => setTimeout(r, 50));
+    if (typeof off === 'function') off();
+    return { seen, log: h.melee.log.slice(-3) };
+  });
+  check('with no foe near, a blow at a townsman still lands on him and is a crime', crime.seen >= 1 && crime.log.some((l) => l.startsWith('innocent')), crime);
+  await E(() => { const g = window.__preview.game._game, B = window.__by; for (const k of ['t1', 't2', 'foe']) if (g.npcs.has(B[k])) g.despawnNpc(B[k]); });
+  await clear();
+  };
+  if (process.env.COMBAT_PART === 'bystanders') { await partBystanders(); check('no page errors', R.errors.length === 0, R.errors.slice(0, 3)); await ctx.close(); return; }
+
+  const partWalls = async () => {
+  // ---------------------------------------------------------------- 8. doc 21 P3: blows, aim and targets (walls, bystanders, holds)
+  if (!touch) {
+    step('doc 21 P3: walls and bystanders');
+    await home();
+    // a wall near the start: a house side within 10 m (the hero's own wall test), the hero 0.8 m before it
+    const W = await E(() => {
+      const h = window.__preview.hero._h, g = h.game; const THREE_V = h.state.pos.constructor;
+      // (the start's town has its houses about 110 m off: rings of points out to 160 m, eight ways from each)
+      const P0 = h.state.pos.clone();
+      for (let r0 = 0; r0 <= 160; r0 += 10) for (let k = 0; k < 24; k++) {
+        const ak = (k / 24) * Math.PI * 2; const from = P0.clone().add(new THREE_V(Math.sin(ak) * r0, 0, Math.cos(ak) * r0)); const fy = h.world.heightAt(from, false); if (fy === null) continue; from.y = fy;
+        for (let j = 0; j < 8; j++) {
+          const a = (j / 8) * Math.PI * 2; const dir = new THREE_V(Math.sin(a), 0, Math.cos(a));
+          // (wallAhead looks 0.3 m past its distance: the wall stands at the first x that hits, plus 0.3)
+          let wd = null; for (let x = 1; x < 6; x += 0.05) if (h.wallAhead(from, dir, x)) { wd = x + 0.3; break; }
+          if (wd === null) continue;
+          const stand = from.clone().addScaledVector(dir, wd - 0.5); const gy = h.world.heightAt(stand, false); if (gy === null) continue; stand.y = gy;
+          if (!h.wallAhead(stand, dir, 0.4) || h.wallAhead(stand, dir.clone().negate(), 4.5)) continue;      // (open behind him: the bystander check backs off 4 m)
+          h.state.pos.copy(stand); h.state.yaw = h.state.camYaw = a; window.__wallStand = { pos: stand.clone(), yaw: a };
+          return { a, wd, r0, ok: true };
+        }
+      }
+      return { ok: false };
+    });
+    W.at = await E(() => { const h = window.__preview.hero._h, k = h.world.toWorldKm(h.state.pos); return { km: [k.x, k.y].map((v) => Math.round(v * 1e5) / 1e5), home: window.__home }; });
+    check('a house wall found near the start for the wall checks', W.ok, W);
+    if (W.ok) {
+      const P3 = await E(async () => {
+        const h = window.__preview.hero._h, g = h.game, tc = h.tactics, mel = h.melee; const out = {};
+        const V3 = h.state.pos.constructor; const fwd = new V3(Math.sin(h.state.yaw), 0, Math.cos(h.state.yaw));
+        const put = (id, scene) => { const n = g.npcs.get(id); n.pos.copy(scene.clone().sub(g.root.position)); g.onGround(n.pos); n.obj.position.copy(n.pos); return n; };
+        const behind = (m) => h.state.pos.clone().addScaledVector(fwd, m);
+        // C3: a foe 1.6 m away on the other side of the wall: 30 blows each way, no hit
+        const fid = tc.testSpawn('bandit', 2, 0, 'test_wall'); const f = put(fid, behind(1.3)); tc.init(f); f.tac.engaged = true;
+        const A = h.actorFor('mission', f); mel.lock = A; const hp0 = f.hp, hh0 = g.sys.heroHp;
+        for (let i = 0; i < 30; i++) { f.tac.state = 'circle'; mel.resolve({ kind: 'light', weapon: 'sword', move: 'cut' }); }
+        for (let i = 0; i < 30; i++) { f.tac.heavy = false; tc.strike(f, 1.5); }
+        out.c3 = { foeLost: hp0 - f.hp, heroLost: hh0 - g.sys.heroHp, wall: tc.wallTo(f) };
+        // C3: 30 arrows from an archer behind the wall: they stop at it
+        const aid = tc.testSpawn('archer', 2, 0, 'test_wall'); const ar = put(aid, behind(8)); tc.init(ar);
+        const ah0 = tc.counts.arrowHits, aw0 = tc.counts.arrowWalls || 0;
+        for (let i = 0; i < 30; i++) { tc.loose(ar, g.heroF0()); for (let k = 0; k < 20; k++) tc.tick(0.03); }
+        out.c3arrows = { hits: tc.counts.arrowHits - ah0, stopped: (tc.counts.arrowWalls || 0) - aw0 };
+        // C2: the lock takes the open foe at 9 m, not the one behind the wall at 5 m
+        g.despawnNpc(aid); put(fid, behind(5));
+        // the open one at 9 m where the hero sees him clearly (behind the hero or to a side: a tree or a house there too
+        // on the full page would hide him as well)
+        const oid = tc.testSpawn('bandit', 9, Math.PI, 'test_open'); const o = g.npcs.get(oid); tc.init(o); o.tac.engaged = true;
+        const tried = [];
+        for (const a2 of [Math.PI, Math.PI - 0.6, Math.PI + 0.6, Math.PI / 2, -Math.PI / 2, Math.PI - 1.2, Math.PI + 1.2]) {
+          const y = h.state.yaw + a2; put(oid, h.state.pos.clone().add(new V3(Math.sin(y) * 9, 0, Math.cos(y) * 9)));
+          const bw = mel.behindWall(h.actorFor('mission', o)); tried.push([Math.round(a2 * 10) / 10, bw]); if (!bw) break;
+        }
+        out.c2tried = tried;
+        if (tried.every((t) => t[1])) {      // (every way blocked: what blocks each, from the hero and from the man, at 0.6 to 1.6 m; the ground between)
+          const at = h.state.pos.clone(), r1 = (v) => (v === null ? null : Math.round(v * 100) / 100);
+          const first = (p, d) => [0.6, 1, 1.3, 1.5].map((y) => { const q = p.clone(); q.y += y - 0.75; for (let x = 0; x < 9; x += 0.1) if (h.wallAhead(q, d, x)) return r1(x + 0.3); return null; });
+          out.c2why = tried.map(([a2]) => { const y = h.state.yaw + a2, d = new V3(Math.sin(y), 0, Math.cos(y)), b = at.clone().addScaledVector(d, 9); b.y = h.world.heightAt(b, false) ?? at.y; let top = -99; for (let x = 0; x <= 9; x += 0.5) top = Math.max(top, h.world.heightAt(at.clone().addScaledVector(d, x), false) ?? -99); return { a: a2, hero: first(at, d), foe: first(b, d.clone().negate()), feet: [r1(at.y), r1(b.y)], ground: r1(top) }; });
+        }
+        mel.lock = null; const r = mel.ranked(); out.c2 = { first: r[0] && r[0].a.ref.id, open: oid, behindLock: r.some((x) => x.a.ref.id === fid), tried: out.c2tried, why: out.c2why, foes: mel.foes().map((a) => [a.ref.id, Math.round(a.pos(new V3()).distanceTo(h.state.pos) * 10) / 10, a.down]) };
+        // C4: a foe behind the house at 10 m stays idle for 20 s
+        g.despawnNpc(oid); g.despawnNpc(fid);
+        const iid = tc.testSpawn('bandit', 2, 0, 'test_idle'); const idle = put(iid, behind(10));
+        for (let k = 0; k < 1200 && !idle.loaded; k++) await new Promise((r) => setTimeout(r, 50));      // (driven once his body is there)
+        for (let i = 0; i < 200; i++) g.step(0.1);
+        out.c4 = { engaged: !!(idle.tac && idle.tac.engaged), seesLine: idle.tac ? idle.tac.los : null };
+        g.despawnNpc(iid);
+        // C5: a watchman 1.5 m away on the other side of the wall does not see him
+        const wid = g.spawnNpc({ npcId: null, model: 'guard', localId: 'test_watch', entityId: 'test_watch_' + g.nextId }); const wn = put(wid, behind(1.5));
+        out.c5 = { sees: g.heat && g.heat.sees ? g.heat.sees(wn, 1.5) : 'no heat' };
+        g.despawnNpc(wid);
+        // C1: a foe at 1.3 m and a townsman at 0.9 m in front (back from the wall): 50 blows, all on the foe
+        h.state.pos.addScaledVector(fwd, -4); h.state.yaw += Math.PI; h.state.camYaw = h.state.yaw; const fw2 = fwd.clone().negate();
+        const f2 = put(tc.testSpawn('bandit', 2, 0, 'test_c1'), h.state.pos.clone().addScaledVector(fw2, 1.3));
+        for (let k = 0; k < 1200 && !f2.loaded; k++) await new Promise((r) => setTimeout(r, 50));      // (a man is driven once his body is there)
+        tc.init(f2); f2.maxHp = f2.hp = 99999;
+        const tid = g.spawnNpc({ npcId: null, model: 'townsman', localId: 'test_c1_town', entityId: 'test_c1_town_' + g.nextId }); put(tid, h.state.pos.clone().addScaledVector(fw2, 0.9).addScaledVector(new V3(fw2.z, 0, -fw2.x), 0.15));
+        mel.lock = null; mel.log.length = 0;
+        const f2at = h.state.pos.clone().addScaledVector(fw2, 1.3), tat = h.state.pos.clone().addScaledVector(fw2, 0.9).addScaledVector(new V3(fw2.z, 0, -fw2.x), 0.15);
+        for (let i = 0; i < 50; i++) { put(f2.id, f2at); put(tid, tat); f2.tac.state = 'circle'; f2.tac.openUntil = 0; mel.resolve({ kind: 'light', weapon: 'sword', move: 'cut' }); }     // (both put back: a blow knocks them off)
+        out.c1 = { foe: mel.log.filter((l) => l.startsWith('hit ' + f2.id)).length, innocent: mel.log.filter((l) => l.startsWith('innocent')).length };
+        // C8: a man held in a choke goes free (and so does the hero) when the hero is struck
+        const tn = g.npcs.get(tid); const ta = h.actorFor('mission', tn);
+        h.acts.startTakedown(ta, false); const held = !!h.acts.busy;
+        g.sys.heroHp = 100; tc.hitHero(f2, 8, 'light');
+        out.c8 = { held, busyAfter: !!h.acts.busy, heldDown: !!tn.heldDown };
+        g.despawnNpc(tid);
+        // C6: a body that stands for more men falls (seen lying), and the next comes in from 6 m or more
+        f2.maxHp = 60; f2.hp = 10; f2.downFor = null; f2.downsLeft = 2; f2.tac.state = 'circle';      // (no objective: downFor null)
+        g.sys.damage(f2, 20, true, false);
+        const fell = { state: f2.tac.state, lying: Math.abs(f2.obj.rotation.z) > 1 };
+        let dist = null; for (let i = 0; i < 40 && dist === null; i++) { g.step(0.1); if (f2.tac.state !== 'relieve') dist = Math.round(g.sceneOf(f2.pos).distanceTo(h.state.pos) * 10) / 10; }
+        out.c6 = { ...fell, after: f2.tac.state, dist, standing: Math.abs(f2.obj.rotation.z) < 0.1 };
+        g.despawnNpc(f2.id); mel.lock = null; g.sys.heroHp = 100;
+        return out;
+      });
+      check('doc 21 C3: 30 blows each way through a wall: no hit', P3.c3.wall && P3.c3.foeLost === 0 && P3.c3.heroLost === 0, P3.c3);
+      check('doc 21 C3: 30 arrows at a wall: none gets through, they stop at it', P3.c3arrows.hits === 0 && P3.c3arrows.stopped >= 20, P3.c3arrows);
+      check('doc 21 C2: the lock takes the open foe at 9 m, not the one behind the wall at 5 m', P3.c2.first === P3.c2.open && !P3.c2.behindLock, P3.c2);
+      check('doc 21 C4: a foe behind the house at 10 m stays idle for 20 s (his sight asked, and blocked)', !P3.c4.engaged && P3.c4.seesLine === false, P3.c4);
+      check('doc 21 C5: a watchman 1.5 m away through a wall does not see him', P3.c5.sees === false, P3.c5);
+      check('doc 21 C1: a foe at 1.3 m and a townsman at 0.9 m: the foe takes 50 of 50 blows', P3.c1.foe === 50 && P3.c1.innocent === 0, P3.c1);
+      check('doc 21 C8: struck while holding a man: both are free at once', P3.c8.held && !P3.c8.busyAfter && !P3.c8.heldDown, P3.c8);
+      check('doc 21 C6: one body for several men falls (lying), and the next comes from 6 m or more', P3.c6.state === 'relieve' && P3.c6.lying && P3.c6.dist >= 6 && P3.c6.standing, P3.c6);
+      // B3: a rider charging at the hero with the wall behind him never rides into it (he turns before it)
+      const B3 = await E(async () => {
+        const h = window.__preview.hero._h, g = h.game, tc = h.tactics; const ws = window.__wallStand;
+        h.state.pos.copy(ws.pos); h.state.yaw = h.state.camYaw = ws.yaw + Math.PI; g.sys.heroHp = 100;
+        const id = tc.testSpawn('rider', 14, 0, 'test_wall_rider'); const n = g.npcs.get(id);
+        for (let k = 0; k < 1500 && !(n.tac && n.tac.mounted); k++) { g.step(0.02); await new Promise((r) => setTimeout(r, 20)); }
+        if (!n.tac || !n.tac.mounted) { g.despawnNpc(id); return { mounted: false }; }
+        const start = g.sceneOf(n.pos); let crossed = 0, charges = 0, steps = 0;
+        for (let c = 0; c < 5; c++) {
+          n.tac.state = 'charge'; n.tac.passed = false; n.tac.t = 0; const to = g.heroF0().sub(n.pos).setY(0).normalize(); n.tac.goal = g.heroF0().addScaledVector(to, 8); charges++;
+          for (let k = 0; k < 120 && n.tac.state === 'charge'; k++) { g.step(0.05); steps++; if (tc.wallTo(n) && h.wallAhead(start, g.sceneOf(n.pos).sub(start).setY(0).normalize(), g.sceneOf(n.pos).distanceTo(start))) crossed++; g.sys.heroHp = 100; }
+          for (let k = 0; k < 60; k++) g.step(0.05);
+          n.tac.cd = 99;
+        }
+        const out = { mounted: true, charges, steps, crossed, blocked: tc.log.filter((l) => l.startsWith('rider_blocked')).length };
+        g.despawnNpc(id); return out;
+      });
+      check('doc 21 B3: five charges at a man with a wall behind him: the horse never goes through it', B3.mounted && B3.crossed === 0, B3);
+      // A7: 200 blows that knock men back by the wall, round a tree and in a crowd: no body goes through a wall, into a
+      // trunk or into another body
+      const A7 = await E(async () => {
+        const h = window.__preview.hero._h, g = h.game, tc = h.tactics, mel = h.melee; const ws = window.__wallStand; const V3 = h.state.pos.constructor;
+        h.state.pos.copy(ws.pos); h.state.yaw = h.state.camYaw = ws.yaw;
+        const ids = []; for (let i = 0; i < 4; i++) ids.push(tc.testSpawn(['bandit', 'soldier', 'bandit', 'soldier'][i], 1.2 + i * 0.4, (i - 1.5) * 0.7, 'test_a7'));
+        const men = ids.map((id) => g.npcs.get(id)); for (let k = 0; k < 1200 && !men.every((m) => m.loaded); k++) await new Promise((r) => setTimeout(r, 50));
+        for (const m of men) { tc.init(m); m.maxHp = m.hp = 99999; }
+        let blows = 0, bad = 0; const why = [];
+        const near = (m, q, r) => men.some((o) => o !== m && Math.hypot(o.pos.x - q.x, o.pos.z - q.z) < r);
+        for (let i = 0; i < 200; i++) {
+          const m = men[i % men.length]; const a = h.actorFor('mission', m);
+          const p = g.sceneOf(m.pos); const ang = Math.random() * Math.PI * 2;
+          h.state.pos.copy(h.freeSpot(p.clone().add(new V3(Math.sin(ang) * 1.1, 0, Math.cos(ang) * 1.1)), 1, 0.3));
+          const before = m.pos.clone(); const crowdBefore = near(m, before, 0.45);
+          mel.knock(a, 0.3 + Math.random() * 0.5); blows++;
+          const after = m.pos.clone(); const moved = Math.hypot(after.x - before.x, after.z - before.z) > 0.02; if (!moved) continue;
+          const sa = g.sceneOf(after), sb = g.sceneOf(before); const d = sa.clone().sub(sb).setY(0); const L = d.length(); d.normalize();
+          const wall = !!h.wallAhead(sb, d, Math.max(0, L - 0.3)); const tree = !!(h.treeAt && h.treeAt(sa, 0.2)); const crowd = !crowdBefore && near(m, after, 0.45);
+          if (wall || tree || crowd) { bad++; if (why.length < 4) why.push({ wall, tree, crowd, L: Math.round(L * 100) / 100 }); }
+        }
+        for (const id of ids) g.despawnNpc(id);
+        return { blows, bad, why };
+      });
+      check('doc 21 A7: 200 blows by a wall and in a crowd: no body knocked into a wall, a trunk or another body', A7.blows === 200 && A7.bad === 0, A7);
+    }
+    await clear();
+  }
+  };
+  if (process.env.COMBAT_PART === 'walls') { await partWalls(); check('no page errors', R.errors.length === 0, R.errors.slice(0, 3)); await ctx.close(); return; }
+
   // COMBAT_PART=down: only that part (a quick look on a slow machine)
   if (process.env.COMBAT_PART === 'down') { await partDown(); check('no page errors', R.errors.length === 0, R.errors.slice(0, 3)); await ctx.close(); return; }
 
@@ -477,46 +685,7 @@ async function run(name, opts) {
     await clear();
   }
 
-  // ---------------------------------------------------------------- 5b. a townsman between or beside the hero and his foe: the blows go to the foe
-  step('bystanders');
-  await home();
-  const by = await E(async () => {
-    const h = window.__preview.hero._h, g = h.game, tc = h.tactics; const V3 = h.state.pos.constructor;
-    const fwd = new V3(Math.sin(h.state.yaw), 0, Math.cos(h.state.yaw)), side = new V3(fwd.z, 0, -fwd.x);
-    const put = (n, scene) => { n.pos.copy(scene.clone().sub(g.root.position)); g.onGround(n.pos); n.obj.position.copy(n.pos); };
-    const foe = g.npcs.get(tc.testSpawn('bandit', 1.4, 0, 'test_by'));
-    const t1 = g.npcs.get(g.spawnNpc({ npcId: null, model: 'townsman', localId: 'test_by_town', entityId: 'test_by_town_a' }));
-    const t2 = g.npcs.get(g.spawnNpc({ npcId: null, model: 'townsman', localId: 'test_by_town', entityId: 'test_by_town_b' }));
-    for (let k = 0; k < 1200 && !(foe.loaded && t1.loaded && t2.loaded); k++) await new Promise((r) => setTimeout(r, 50));
-    window.__by = { foe: foe.id, t1: t1.id, t2: t2.id, at: { foe: h.state.pos.clone().addScaledVector(fwd, 1.4), t1: h.state.pos.clone().addScaledVector(fwd, 0.85).addScaledVector(side, 0.2), t2: h.state.pos.clone().addScaledVector(fwd, 0.9).addScaledVector(side, -0.75) }, put };
-    h.melee.log.length = 0; return { loaded: foe.loaded && t1.loaded && t2.loaded };
-  });
-  // ten real blows (a click, a tap of Strike); before each the three stand where they were (a blow pushes a man back)
-  const placeBy = () => E(() => { const h = window.__preview.hero._h, g = h.game, B = window.__by; const f = g.npcs.get(B.foe);
-    for (const k of ['foe', 't1', 't2']) { const n = g.npcs.get(B[k]); if (n) B.put(n, B.at[k]); }
-    if (f && f.tac) { f.tac.cd = 99; f.tac.state = 'circle'; f.tac.token = false; f.hp = f.maxHp = 9999; } g.sys.heroHp = 100; h.melee.flinch = 0; h.melee.lock = null; h.moves.bala = Math.max(h.moves.bala, 60); window.__byBala = Math.min(window.__byBala ?? 100, h.moves.bala); });
-  for (let i = 0; i < 10; i++) {
-    await placeBy(); await frames(1);
-    if (touch) { const b = await E(() => { const e = document.querySelector('#hero-ui .hc-btn[data-hc="attack"].on'); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }); if (b) await page.touchscreen.tap(b.x, b.y); }
-    else { await page.mouse.move(640, 360); await page.mouse.down(); await page.mouse.up(); }
-    for (let f = 0; f < 30; f++) { await frames(1); if (!(await E(() => !!window.__preview.hero._h.melee.attack))) break; }
-  }
-  const byLog = await E(() => window.__preview.hero._h.melee.log.slice());
-  const byWhy = await E(() => { const h = window.__preview.hero._h, g = h.game; const el = document.elementFromPoint(640, 360); return { locked: g.inputLocked(), ui: window.__preview.ui.mode(), at: el ? (el.id || el.className || el.tagName) : null, ctx: h.ctxNow, weapon: h.weapons.current, strikes: h.counts.strike, bala: Math.round(h.moves.bala), mission: g.runner.ctx && g.runner.ctx.def.id, cine: !!g.cine, choice: !!g.choice, fail: !!g.failInfo }; });
-  const onFoe = byLog.filter((l) => /^hit test_by|^foe_/.test(l)).length, onTown = byLog.filter((l) => l.startsWith('innocent')).length;
-  check(`a townsman between and one beside the hero and his foe: ten ${touch ? 'taps of Strike' : 'clicks'} never strike a townsman`, by.loaded && onTown === 0 && onFoe >= 5, { onFoe, onTown, log: byLog.slice(-8), why: byWhy });
-  // with no foe near, a blow at a townsman is still a crime
-  const crime = await E(async () => {
-    const h = window.__preview.hero._h, g = h.game, B = window.__by; let seen = 0; const off = g.bus.on('Crime', (e) => { if (e.kind === 'strike_person') seen++; });
-    g.despawnNpc(B.foe); B.put(g.npcs.get(B.t1), B.at.t1); h.melee.log.length = 0; h.melee.attack = null; h.melee.flinch = 0;
-    h.melee.light(); for (let k = 0; k < 120 && h.melee.attack; k++) await new Promise((r) => setTimeout(r, 50));
-    if (typeof off === 'function') off();
-    return { seen, log: h.melee.log.slice(-3) };
-  });
-  check('with no foe near, a blow at a townsman still lands on him and is a crime', crime.seen >= 1 && crime.log.some((l) => l.startsWith('innocent')), crime);
-  await E(() => { const g = window.__preview.game._game, B = window.__by; for (const k of ['t1', 't2', 'foe']) if (g.npcs.has(B[k])) g.despawnNpc(B[k]); });
-  await clear();
-
+  await partBystanders();
   await partSneak();
 
   // ---------------------------------------------------------------- 6. the setting by the Settings screen (English and Hindi)
@@ -565,156 +734,7 @@ async function run(name, opts) {
     await clear();
   }
 
-  // ---------------------------------------------------------------- 8. doc 21 P3: blows, aim and targets (walls, bystanders, holds)
-  if (!touch) {
-    step('doc 21 P3: walls and bystanders');
-    await home();
-    // a wall near the start: a house side within 10 m (the hero's own wall test), the hero 0.8 m before it
-    const W = await E(() => {
-      const h = window.__preview.hero._h, g = h.game; const THREE_V = h.state.pos.constructor;
-      // (the start's town has its houses about 110 m off: rings of points out to 160 m, eight ways from each)
-      const P0 = h.state.pos.clone();
-      for (let r0 = 0; r0 <= 160; r0 += 10) for (let k = 0; k < 24; k++) {
-        const ak = (k / 24) * Math.PI * 2; const from = P0.clone().add(new THREE_V(Math.sin(ak) * r0, 0, Math.cos(ak) * r0)); const fy = h.world.heightAt(from, false); if (fy === null) continue; from.y = fy;
-        for (let j = 0; j < 8; j++) {
-          const a = (j / 8) * Math.PI * 2; const dir = new THREE_V(Math.sin(a), 0, Math.cos(a));
-          // (wallAhead looks 0.3 m past its distance: the wall stands at the first x that hits, plus 0.3)
-          let wd = null; for (let x = 1; x < 6; x += 0.05) if (h.wallAhead(from, dir, x)) { wd = x + 0.3; break; }
-          if (wd === null) continue;
-          const stand = from.clone().addScaledVector(dir, wd - 0.5); const gy = h.world.heightAt(stand, false); if (gy === null) continue; stand.y = gy;
-          if (!h.wallAhead(stand, dir, 0.4) || h.wallAhead(stand, dir.clone().negate(), 4.5)) continue;      // (open behind him: the bystander check backs off 4 m)
-          h.state.pos.copy(stand); h.state.yaw = h.state.camYaw = a; window.__wallStand = { pos: stand.clone(), yaw: a };
-          return { a, wd, r0, ok: true };
-        }
-      }
-      return { ok: false };
-    });
-    check('a house wall found near the start for the wall checks', W.ok, W);
-    if (W.ok) {
-      const P3 = await E(async () => {
-        const h = window.__preview.hero._h, g = h.game, tc = h.tactics, mel = h.melee; const out = {};
-        const V3 = h.state.pos.constructor; const fwd = new V3(Math.sin(h.state.yaw), 0, Math.cos(h.state.yaw));
-        const put = (id, scene) => { const n = g.npcs.get(id); n.pos.copy(scene.clone().sub(g.root.position)); g.onGround(n.pos); n.obj.position.copy(n.pos); return n; };
-        const behind = (m) => h.state.pos.clone().addScaledVector(fwd, m);
-        // C3: a foe 1.6 m away on the other side of the wall: 30 blows each way, no hit
-        const fid = tc.testSpawn('bandit', 2, 0, 'test_wall'); const f = put(fid, behind(1.3)); tc.init(f); f.tac.engaged = true;
-        const A = h.actorFor('mission', f); mel.lock = A; const hp0 = f.hp, hh0 = g.sys.heroHp;
-        for (let i = 0; i < 30; i++) { f.tac.state = 'circle'; mel.resolve({ kind: 'light', weapon: 'sword', move: 'cut' }); }
-        for (let i = 0; i < 30; i++) { f.tac.heavy = false; tc.strike(f, 1.5); }
-        out.c3 = { foeLost: hp0 - f.hp, heroLost: hh0 - g.sys.heroHp, wall: tc.wallTo(f) };
-        // C3: 30 arrows from an archer behind the wall: they stop at it
-        const aid = tc.testSpawn('archer', 2, 0, 'test_wall'); const ar = put(aid, behind(8)); tc.init(ar);
-        const ah0 = tc.counts.arrowHits, aw0 = tc.counts.arrowWalls || 0;
-        for (let i = 0; i < 30; i++) { tc.loose(ar, g.heroF0()); for (let k = 0; k < 20; k++) tc.tick(0.03); }
-        out.c3arrows = { hits: tc.counts.arrowHits - ah0, stopped: (tc.counts.arrowWalls || 0) - aw0 };
-        // C2: the lock takes the open foe at 9 m, not the one behind the wall at 5 m
-        g.despawnNpc(aid); put(fid, behind(5));
-        // the open one at 9 m where the hero sees him clearly (behind the hero or to a side: a tree or a house there too
-        // on the full page would hide him as well)
-        const oid = tc.testSpawn('bandit', 9, Math.PI, 'test_open'); const o = g.npcs.get(oid); tc.init(o); o.tac.engaged = true;
-        const tried = [];
-        for (const a2 of [Math.PI, Math.PI - 0.6, Math.PI + 0.6, Math.PI / 2, -Math.PI / 2, Math.PI - 1.2, Math.PI + 1.2]) {
-          const y = h.state.yaw + a2; put(oid, h.state.pos.clone().add(new V3(Math.sin(y) * 9, 0, Math.cos(y) * 9)));
-          const bw = mel.behindWall(h.actorFor('mission', o)); tried.push([Math.round(a2 * 10) / 10, bw]); if (!bw) break;
-        }
-        out.c2tried = tried;
-        if (tried.every((t) => t[1])) {      // (every way blocked: what blocks, from the hero and from the man)
-          const y = h.state.yaw + Math.PI; const dir = new V3(Math.sin(y), 0, Math.cos(y)); const op = h.actorFor('mission', o).pos(new V3());
-          let fromHero = null, fromFoe = null; for (let x = 0; x < 9; x += 0.25) { if (fromHero === null && h.wallAhead(h.state.pos, dir, x)) fromHero = x + 0.3; if (fromFoe === null && h.wallAhead(op, dir.clone().negate(), x)) fromFoe = x + 0.3; }
-                    out.c2why = { fromHero, fromFoe, eyeHits: (() => { const g2 = h.game; const eye = h.state.pos.clone().add(new V3(0, 1.5, 0)), ch = op.clone().add(new V3(0, 1.3, 0)); const d = ch.clone().sub(eye); const L = d.length(); d.normalize(); const rc = h.c && h.c.ray; void rc; return { L: Math.round(L * 10) / 10, heroY: Math.round(h.state.pos.y * 100) / 100, foeY: Math.round(op.y * 100) / 100 }; })() };
-        }
-        mel.lock = null; const r = mel.ranked(); out.c2 = { first: r[0] && r[0].a.ref.id, open: oid, behindLock: r.some((x) => x.a.ref.id === fid), tried: out.c2tried, why: out.c2why, foes: mel.foes().map((a) => [a.ref.id, Math.round(a.pos(new V3()).distanceTo(h.state.pos) * 10) / 10, a.down]) };
-        // C4: a foe behind the house at 10 m stays idle for 20 s
-        g.despawnNpc(oid); g.despawnNpc(fid);
-        const iid = tc.testSpawn('bandit', 2, 0, 'test_idle'); const idle = put(iid, behind(10));
-        for (let k = 0; k < 1200 && !idle.loaded; k++) await new Promise((r) => setTimeout(r, 50));      // (driven once his body is there)
-        for (let i = 0; i < 200; i++) g.step(0.1);
-        out.c4 = { engaged: !!(idle.tac && idle.tac.engaged), seesLine: idle.tac ? idle.tac.los : null };
-        g.despawnNpc(iid);
-        // C5: a watchman 1.5 m away on the other side of the wall does not see him
-        const wid = g.spawnNpc({ npcId: null, model: 'guard', localId: 'test_watch', entityId: 'test_watch_' + g.nextId }); const wn = put(wid, behind(1.5));
-        out.c5 = { sees: g.heat && g.heat.sees ? g.heat.sees(wn, 1.5) : 'no heat' };
-        g.despawnNpc(wid);
-        // C1: a foe at 1.3 m and a townsman at 0.9 m in front (back from the wall): 50 blows, all on the foe
-        h.state.pos.addScaledVector(fwd, -4); h.state.yaw += Math.PI; h.state.camYaw = h.state.yaw; const fw2 = fwd.clone().negate();
-        const f2 = put(tc.testSpawn('bandit', 2, 0, 'test_c1'), h.state.pos.clone().addScaledVector(fw2, 1.3));
-        for (let k = 0; k < 1200 && !f2.loaded; k++) await new Promise((r) => setTimeout(r, 50));      // (a man is driven once his body is there)
-        tc.init(f2); f2.maxHp = f2.hp = 99999;
-        const tid = g.spawnNpc({ npcId: null, model: 'townsman', localId: 'test_c1_town', entityId: 'test_c1_town_' + g.nextId }); put(tid, h.state.pos.clone().addScaledVector(fw2, 0.9).addScaledVector(new V3(fw2.z, 0, -fw2.x), 0.15));
-        mel.lock = null; mel.log.length = 0;
-        const f2at = h.state.pos.clone().addScaledVector(fw2, 1.3), tat = h.state.pos.clone().addScaledVector(fw2, 0.9).addScaledVector(new V3(fw2.z, 0, -fw2.x), 0.15);
-        for (let i = 0; i < 50; i++) { put(f2.id, f2at); put(tid, tat); f2.tac.state = 'circle'; f2.tac.openUntil = 0; mel.resolve({ kind: 'light', weapon: 'sword', move: 'cut' }); }     // (both put back: a blow knocks them off)
-        out.c1 = { foe: mel.log.filter((l) => l.startsWith('hit ' + f2.id)).length, innocent: mel.log.filter((l) => l.startsWith('innocent')).length };
-        // C8: a man held in a choke goes free (and so does the hero) when the hero is struck
-        const tn = g.npcs.get(tid); const ta = h.actorFor('mission', tn);
-        h.acts.startTakedown(ta, false); const held = !!h.acts.busy;
-        g.sys.heroHp = 100; tc.hitHero(f2, 8, 'light');
-        out.c8 = { held, busyAfter: !!h.acts.busy, heldDown: !!tn.heldDown };
-        g.despawnNpc(tid);
-        // C6: a body that stands for more men falls (seen lying), and the next comes in from 6 m or more
-        f2.maxHp = 60; f2.hp = 10; f2.downFor = null; f2.downsLeft = 2; f2.tac.state = 'circle';      // (no objective: downFor null)
-        g.sys.damage(f2, 20, true, false);
-        const fell = { state: f2.tac.state, lying: Math.abs(f2.obj.rotation.z) > 1 };
-        let dist = null; for (let i = 0; i < 40 && dist === null; i++) { g.step(0.1); if (f2.tac.state !== 'relieve') dist = Math.round(g.sceneOf(f2.pos).distanceTo(h.state.pos) * 10) / 10; }
-        out.c6 = { ...fell, after: f2.tac.state, dist, standing: Math.abs(f2.obj.rotation.z) < 0.1 };
-        g.despawnNpc(f2.id); mel.lock = null; g.sys.heroHp = 100;
-        return out;
-      });
-      check('doc 21 C3: 30 blows each way through a wall: no hit', P3.c3.wall && P3.c3.foeLost === 0 && P3.c3.heroLost === 0, P3.c3);
-      check('doc 21 C3: 30 arrows at a wall: none gets through, they stop at it', P3.c3arrows.hits === 0 && P3.c3arrows.stopped >= 20, P3.c3arrows);
-      check('doc 21 C2: the lock takes the open foe at 9 m, not the one behind the wall at 5 m', P3.c2.first === P3.c2.open && !P3.c2.behindLock, P3.c2);
-      check('doc 21 C4: a foe behind the house at 10 m stays idle for 20 s (his sight asked, and blocked)', !P3.c4.engaged && P3.c4.seesLine === false, P3.c4);
-      check('doc 21 C5: a watchman 1.5 m away through a wall does not see him', P3.c5.sees === false, P3.c5);
-      check('doc 21 C1: a foe at 1.3 m and a townsman at 0.9 m: the foe takes 50 of 50 blows', P3.c1.foe === 50 && P3.c1.innocent === 0, P3.c1);
-      check('doc 21 C8: struck while holding a man: both are free at once', P3.c8.held && !P3.c8.busyAfter && !P3.c8.heldDown, P3.c8);
-      check('doc 21 C6: one body for several men falls (lying), and the next comes from 6 m or more', P3.c6.state === 'relieve' && P3.c6.lying && P3.c6.dist >= 6 && P3.c6.standing, P3.c6);
-      // B3: a rider charging at the hero with the wall behind him never rides into it (he turns before it)
-      const B3 = await E(async () => {
-        const h = window.__preview.hero._h, g = h.game, tc = h.tactics; const ws = window.__wallStand;
-        h.state.pos.copy(ws.pos); h.state.yaw = h.state.camYaw = ws.yaw + Math.PI; g.sys.heroHp = 100;
-        const id = tc.testSpawn('rider', 14, 0, 'test_wall_rider'); const n = g.npcs.get(id);
-        for (let k = 0; k < 1500 && !(n.tac && n.tac.mounted); k++) { g.step(0.02); await new Promise((r) => setTimeout(r, 20)); }
-        if (!n.tac || !n.tac.mounted) { g.despawnNpc(id); return { mounted: false }; }
-        const start = g.sceneOf(n.pos); let crossed = 0, charges = 0, steps = 0;
-        for (let c = 0; c < 5; c++) {
-          n.tac.state = 'charge'; n.tac.passed = false; n.tac.t = 0; const to = g.heroF0().sub(n.pos).setY(0).normalize(); n.tac.goal = g.heroF0().addScaledVector(to, 8); charges++;
-          for (let k = 0; k < 120 && n.tac.state === 'charge'; k++) { g.step(0.05); steps++; if (tc.wallTo(n) && h.wallAhead(start, g.sceneOf(n.pos).sub(start).setY(0).normalize(), g.sceneOf(n.pos).distanceTo(start))) crossed++; g.sys.heroHp = 100; }
-          for (let k = 0; k < 60; k++) g.step(0.05);
-          n.tac.cd = 99;
-        }
-        const out = { mounted: true, charges, steps, crossed, blocked: tc.log.filter((l) => l.startsWith('rider_blocked')).length };
-        g.despawnNpc(id); return out;
-      });
-      check('doc 21 B3: five charges at a man with a wall behind him: the horse never goes through it', B3.mounted && B3.crossed === 0, B3);
-      // A7: 200 blows that knock men back by the wall, round a tree and in a crowd: no body goes through a wall, into a
-      // trunk or into another body
-      const A7 = await E(async () => {
-        const h = window.__preview.hero._h, g = h.game, tc = h.tactics, mel = h.melee; const ws = window.__wallStand; const V3 = h.state.pos.constructor;
-        h.state.pos.copy(ws.pos); h.state.yaw = h.state.camYaw = ws.yaw;
-        const ids = []; for (let i = 0; i < 4; i++) ids.push(tc.testSpawn(['bandit', 'soldier', 'bandit', 'soldier'][i], 1.2 + i * 0.4, (i - 1.5) * 0.7, 'test_a7'));
-        const men = ids.map((id) => g.npcs.get(id)); for (let k = 0; k < 1200 && !men.every((m) => m.loaded); k++) await new Promise((r) => setTimeout(r, 50));
-        for (const m of men) { tc.init(m); m.maxHp = m.hp = 99999; }
-        let blows = 0, bad = 0; const why = [];
-        const near = (m, q, r) => men.some((o) => o !== m && Math.hypot(o.pos.x - q.x, o.pos.z - q.z) < r);
-        for (let i = 0; i < 200; i++) {
-          const m = men[i % men.length]; const a = h.actorFor('mission', m);
-          const p = g.sceneOf(m.pos); const ang = Math.random() * Math.PI * 2;
-          h.state.pos.copy(h.freeSpot(p.clone().add(new V3(Math.sin(ang) * 1.1, 0, Math.cos(ang) * 1.1)), 1, 0.3));
-          const before = m.pos.clone(); const crowdBefore = near(m, before, 0.45);
-          mel.knock(a, 0.3 + Math.random() * 0.5); blows++;
-          const after = m.pos.clone(); const moved = Math.hypot(after.x - before.x, after.z - before.z) > 0.02; if (!moved) continue;
-          const sa = g.sceneOf(after), sb = g.sceneOf(before); const d = sa.clone().sub(sb).setY(0); const L = d.length(); d.normalize();
-          const wall = !!h.wallAhead(sb, d, Math.max(0, L - 0.3)); const tree = !!(h.treeAt && h.treeAt(sa, 0.2)); const crowd = !crowdBefore && near(m, after, 0.45);
-          if (wall || tree || crowd) { bad++; if (why.length < 4) why.push({ wall, tree, crowd, L: Math.round(L * 100) / 100 }); }
-        }
-        for (const id of ids) g.despawnNpc(id);
-        return { blows, bad, why };
-      });
-      check('doc 21 A7: 200 blows by a wall and in a crowd: no body knocked into a wall, a trunk or another body', A7.blows === 200 && A7.bad === 0, A7);
-    }
-    await clear();
-  }
-
+  await partWalls();
   await partTempo();
   await partFar();
   await partDown();

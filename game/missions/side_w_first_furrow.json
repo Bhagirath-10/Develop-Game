@@ -399,7 +399,7 @@
       ],
       "objectives": [
         {
-          "id": "furrow",
+          "id": "furrow_wrestler",
           "type": "escort",
           "hud": {
             "key": "m.side_w_first_furrow.o.furrow_wrestler",
@@ -435,7 +435,7 @@
       ],
       "objectives": [
         {
-          "id": "furrow",
+          "id": "furrow_shoulders",
           "type": "escort",
           "hud": {
             "key": "m.side_w_first_furrow.o.furrow_shoulders",
@@ -667,7 +667,7 @@
       ],
       "objectives": [
         {
-          "id": "sit",
+          "id": "sit_hearth_lie",
           "type": "watch_cutscene",
           "hud": {
             "key": "m.side_w_first_furrow.o.sit_lie",
@@ -706,7 +706,7 @@
       ],
       "objectives": [
         {
-          "id": "sit",
+          "id": "sit_hearth_new",
           "type": "watch_cutscene",
           "hud": {
             "key": "m.side_w_first_furrow.o.sit_new",

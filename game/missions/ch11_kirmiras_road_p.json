@@ -220,7 +220,16 @@
         {
           "do": "play_dialogue",
           "conversation": "c_road"
-        }
+        },
+        { "do": "set_npc_task", "id": "yudhishthira", "task": "walk_to", "location": "loc_pramana_banyan" },
+        { "do": "set_npc_task", "id": "bhima", "task": "walk_to", "location": "loc_pramana_banyan" },
+        { "do": "set_npc_task", "id": "arjuna", "task": "walk_to", "location": "loc_pramana_banyan" },
+        { "do": "set_npc_task", "id": "nakula", "task": "walk_to", "location": "loc_pramana_banyan" },
+        { "do": "set_npc_task", "id": "sahadeva", "task": "walk_to", "location": "loc_pramana_banyan" },
+        { "do": "set_npc_task", "id": "draupadi", "task": "walk_to", "location": "loc_pramana_banyan" },
+        { "do": "set_npc_task", "id": "dhaumya", "task": "walk_to", "location": "loc_pramana_banyan" },
+        { "do": "set_npc_task", "id": "followers", "task": "walk_to", "location": "loc_pramana_banyan" },
+        { "do": "set_npc_task", "id": "brahmins", "task": "walk_to", "location": "loc_pramana_banyan" }
       ],
       "objectives": [
         {
@@ -367,7 +376,13 @@
         { "do": "spawn_prop", "id": "obj_cart_torch", "model": "cart_torch_x3", "location": "loc_kamyaka_forest_road" },
         { "do": "set_npc_task", "id": "bhima", "task": "follow_player" },
         { "do": "set_npc_task", "id": "dhaumya", "task": "follow_player" },
-        { "do": "play_dialogue", "conversation": "c_forest" }
+        { "do": "play_dialogue", "conversation": "c_forest" },
+        { "do": "set_npc_task", "id": "yudhishthira", "task": "walk_to", "location": "loc_kamyaka_forest_road" },
+        { "do": "set_npc_task", "id": "arjuna", "task": "walk_to", "location": "loc_kamyaka_forest_road" },
+        { "do": "set_npc_task", "id": "nakula", "task": "walk_to", "location": "loc_kamyaka_forest_road" },
+        { "do": "set_npc_task", "id": "sahadeva", "task": "walk_to", "location": "loc_kamyaka_forest_road" },
+        { "do": "set_npc_task", "id": "draupadi", "task": "walk_to", "location": "loc_kamyaka_forest_road" },
+        { "do": "set_npc_task", "id": "brahmins", "task": "walk_to", "location": "loc_kamyaka_forest_road" }
       ],
       "objectives": [
         {

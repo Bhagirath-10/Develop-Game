@@ -17,6 +17,7 @@ import { fileURLToPath } from 'node:url';
 import { serve } from './serve.mjs';
 import { lastChapter } from './src/game/closing.js';
 import { OfferClock } from './src/game/comings.js';
+import { knownParts } from './part_names.mjs'; knownParts('COMINGS_PARTS', ['node', 'desk', 'phone']);
 
 const require = createRequire(import.meta.url);
 let playwright;

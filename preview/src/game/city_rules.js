@@ -15,6 +15,8 @@ export function density(hour) {
 // (Math.hypot makes garbage in a loop)
 export const hyp = (a, b) => Math.sqrt(a * a + b * b);
 export const isNight = (hour) => hour >= 19.5 || hour < 5.2;
+// which greeting fits the hour (city_words.js): at night never a word of the day or the sun, whoever says it
+export const greetAt = (hour, r = Math.random()) => (isNight(hour) ? 'greet_night' : r < 0.5 ? 'greet' : hour < 9 ? 'greet_morning' : hour > 16.5 ? 'greet_evening' : 'greet');
 // how alive a settlement of this kind is (0: no city people)
 export const SETTLED = { capital: 1, city: 1, town: 0.9, fort: 0.5, hill_fort: 0.5, village: 0.5, ghat_village: 0.5, hamlet: 0.3 };
 // how many of them wear the whole body on a phone (the others the far one: one draw)

@@ -24,17 +24,32 @@ function firstLanguage() {
   if (START_IN !== 'phone') return START_IN;
   try { return /^hi\b/i.test((navigator.languages && navigator.languages[0]) || navigator.language || '') ? 'hi' : 'en'; } catch { return 'en'; }
 }
+// The font size set on the phone (1 normal, up to 2): the app hands it over (DeviceBridge.java), a test page with
+// ?font=1.3.  Who reads large letters there starts with the game's own large text; what he chooses later stays.
+export const BIG_FROM = 1.15;
+export function phoneFont() {
+  try {
+    const q = Number(new URLSearchParams(location.search).get('font')); if (q > 0) return q;
+    const D = window.RathayugaDevice; const f = D && Number(JSON.parse(D.state()).font); return f > 0 ? f : 1;
+  } catch { return 1; }
+}
 export function defaults(fromUi) {
   const d = { ...BASE };
   for (const k of Object.keys(BASE)) if (fromUi && fromUi[k] !== undefined && typeof fromUi[k] !== 'object') d[k] = fromUi[k];
   d.language = firstLanguage();
+  if (phoneFont() >= BIG_FROM) d.big_text = true;
   return d;
 }
+
+// a blocked store (a private window): the settings are kept here for this session (the language chosen on the first
+// screen was lost again when the game began)
+const kept = new Map();
+const read = () => { try { const raw = localStorage.getItem(KEY()); if (raw) return raw; } catch { /* no storage */ } return kept.get(KEY()) || null; };
 
 export function loadSettings(fromUi) {
   const d = defaults(fromUi);
   try {
-    const raw = localStorage.getItem(KEY());
+    const raw = read();
     if (raw) { const s = JSON.parse(raw); for (const k of Object.keys(d)) if (s[k] !== undefined && typeof s[k] === typeof d[k]) d[k] = s[k]; }
     if (d.language !== 'hi') d.language = 'en';      // an old 'system' setting: English, as that player has seen it so far
     if (!raw && activeProfile()) d.language = 'en';  // a player from before the choice on the first screen, who never opened Settings: as it was
@@ -45,7 +60,8 @@ export function loadSettings(fromUi) {
 }
 
 export function storeSettings(s) {
-  try { localStorage.setItem(KEY(), JSON.stringify(s)); return true; } catch { return false; }
+  const raw = JSON.stringify(s);
+  try { localStorage.setItem(KEY(), raw); kept.delete(KEY()); return true; } catch { kept.set(KEY(), raw); return false; }
 }
 
 // the language to show: the player's setting (English till he chooses Hindi), or a test page's ?lang=hi

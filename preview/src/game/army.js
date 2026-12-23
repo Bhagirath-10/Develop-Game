@@ -562,7 +562,8 @@ export class Army {
     }
     // at the hero: the ring shows where, then the arrows fall there; standing in it hurts
     const v = this.volley;
-    if (v && this.g.runner.state === 'stage') {
+    if (v && this.g.sys.inDark) { v.phase = 'wait'; v.t = Math.max(v.t, 2.5); this.ring.visible = false; }          // (the road is being cut: first he sees where he is)
+    else if (v && this.g.runner.state === 'stage') {
       v.t -= dt;
       if (v.phase === 'wait' && v.t <= 0) {
         const lead = this.lastHero ? flat(hero).sub(flat(this.lastHero)).multiplyScalar(1 / Math.max(dt, 1e-3)).clampLength(0, 6) : V();

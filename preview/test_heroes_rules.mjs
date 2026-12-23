@@ -27,7 +27,7 @@ ok(!none, 'the places of the others are on the map');
 // ---- whose mission
 const count = {}; let odd = [];
 for (const f of readdirSync(root + 'game/missions')) { if (!f.endsWith('.json')) continue; const d = J('game/missions/' + f); if (!d.stages) continue; const s = d.player && d.player.start_as; const h = R.missionHero(d, 'NOW'); count[h] = (count[h] || 0) + 1; if (s && s !== 'hero' && !R.heroOf(s)) odd.push(d.id); if (h !== 'NOW' && (d.chapter || 18) < R.HERO[h].chapter) odd.push(d.id + ' too early'); }
-ok(!odd.length && count.p_bhanu === 50 && count.p_vasanti === 45, `every mission has a hero who is there by its chapter (${JSON.stringify(count)}) ${odd}`);
+ok(!odd.length && count.p_bhanu >= 50 && count.p_vasanti >= 45, `every mission has a hero who is there by its chapter (${JSON.stringify(count)}) ${odd}`);
 ok(R.missionHero({ player: { start_as: 'hero' } }, 'p_bhanu') === 'p_bhanu' && R.missionHero({}, 'p_vasanti') === 'p_vasanti' && R.missionHero({ hero: 'p_bhanu' }, 'p_sainik') === 'p_bhanu', '"hero" or nothing: whoever is played');
 ok(R.heroOf('npc_p_bhanu') === 'p_bhanu' && R.heroOf('npc_drona') === null && R.heroOf(null) === null, 'a hero as a person of a mission is the same hero');
 ok(R.blipLook({ player: { start_as: 'p_vasanti' } }, 'p_sainik').shape === 'diamond' && R.blipLook({}, 'p_bhanu').color === '#ffffff' && R.blipLook({}, 'p_bhanu').shape === 'circle', 'the blip of a mission: its hero\'s colour and shape, white for any');

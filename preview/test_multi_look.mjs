@@ -16,6 +16,7 @@ import { fileURLToPath } from 'node:url';
 import { startServer } from '../server/sabha/server.js';
 import { connect } from '../server/sabha/test/client.mjs';
 import * as R from '../server/sabha/rules.js';
+import { knownParts } from './part_names.mjs'; knownParts('LOOK_PARTS', ['live', 'states', 'leak']);
 
 const require = createRequire(import.meta.url);
 let playwright;

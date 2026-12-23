@@ -17,9 +17,10 @@
 import { NAMES } from './text.js';
 import { PLACE } from './player/words.js';
 import { MW } from './memory_words.js';
+import { withPlace } from './hindi.js';            // a place's name before "पर", "के पास" (its oblique form)
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const fill = (s, o) => String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (o[k] != null ? o[k] : m));
+const fill = (s, o) => (o && o.place != null ? withPlace(s, o.place) : String(s ?? '')).replace(/\{(\w+)\}/g, (m, k) => (o[k] != null ? o[k] : m));
 const pickR = (a) => (Array.isArray(a) ? a[Math.floor(Math.random() * a.length)] : a);
 // the deeds the town holds against him (the reason word of a refusal), and the ones it thanks him for
 const BAD = { strike_person: 'strike', down_person: 'down', kill_person: 'down', strike_guard: 'strike', down_guard: 'down', kill_guard: 'down', theft: 'theft', horse_theft: 'theft', intimidate: 'threat' };

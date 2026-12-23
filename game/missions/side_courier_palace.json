@@ -232,7 +232,7 @@
       ],
       "objectives": [
         {
-          "id": "reach_steps",
+          "id": "reach_steps_travel_forest",
           "type": "go_to",
           "hud": {
             "key": "m.courier.o.reach",

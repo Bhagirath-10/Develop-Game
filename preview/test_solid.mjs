@@ -32,6 +32,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { serve } from './serve.mjs';
+import { knownParts } from './part_names.mjs';
 
 const require = createRequire(import.meta.url);
 let playwright;
@@ -43,6 +44,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const SLOW = process.env.CI ? 3 : 1;
 const FIX = process.env.SOLID !== '0';                  // 0: the separation off, as the game was (the "before" numbers)
 const ALL = ['rules', 'detector', 'grooms', 'town', 'follow', 'beasts', 'brawl', 'mount', 'hero', 'place', 'labels', 'missions', 'cost'];
+knownParts('SOLID_PARTS', ALL);
 const PARTS = (process.env.SOLID_PARTS || ALL.join(',')).split(',');
 // a sample of every chapter (short ones with people, fights, escorts, cutscenes)
 const SAMPLE = ['ch01_school_of_arms', 'ch02_race_for_anga', 'ch02_crowd_guard', 'ch03_karnas_charge', 'ch04_escort_to_varanavata', 'ch05_the_bow_contest', 'ch06_picket_at_the_fire', 'ch07_the_freed_kings', 'ch08_the_tribute_column',
@@ -232,7 +234,7 @@ async function partGrooms() {
   const st = await E(() => {
     const S = window.S, g = S.g; const tags = [...document.querySelectorAll('#labels .g-tag')].filter((e) => e.style.display !== 'none').map((e) => ({ text: e.textContent, r: e.getBoundingClientRect() })).map((t) => ({ text: t.text, x: Math.round(t.r.left), y: Math.round(t.r.top), w: Math.round(t.r.width), h: Math.round(t.r.height) }));
     const d = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
-    return { prompt: g.hud.lastPrompt || null, tags, down: !!S.g2.down, heroToG1: +d(g.sceneOf(S.g1.pos), S.c.state.pos).toFixed(2), heroToG2: +d(g.sceneOf(S.g2.pos), S.c.state.pos).toFixed(2), seen: [S.g1, S.g2].map((n) => ({ vis: n.obj.visible, y: +(n.pos.y - S.g.heroF0().y).toFixed(2), lie: n._lie ? { lean: !!n._lie.lean, rz: +n._lie.rz.toFixed(2) } : null, task: n.task || null })), now: S.pr.now().faults };
+    return { prompt: g.hud.lastPrompt || null, tags, down: !!S.g2.down, heroToG1: +d(g.sceneOf(S.g1.pos), S.c.state.pos).toFixed(2), heroToG2: +d(g.sceneOf(S.g2.pos), S.c.state.pos).toFixed(2), seen: [S.g1, S.g2].map((n) => ({ vis: n.obj.visible, mounted: !!n.mounted, tac: n.tac && n.tac.state, y: +(n.pos.y - S.g.heroF0().y).toFixed(2), lie: n._lie ? { lean: !!n._lie.lean, rz: +n._lie.rz.toFixed(2) } : null, task: n.task || null })), now: S.pr.now().faults };
   });
   // seen from the open side, the wall behind them (as in the owner's picture), and from along the wall
   await E(() => { const S = window.S, n = S.wall.normal; S.g.sys.heroHp = 100; S.c.state.camYaw = Math.atan2(-n.x, -n.z); S.c.state.camPitch = -0.35; });
@@ -249,7 +251,10 @@ async function partGrooms() {
   check('grooms: at most one name tag (the fallen man has none; the one who fights may stand out of sight), not two of one name', st.down && st.tags.length <= 1, st.tags);
   // the two standing: told apart
   await E(() => { const S = window.S; S.g3 = S.spawn('npc_s_ashvapala', 'groom_gandhara', S.c.state.pos.clone().addScaledVector(S.wall.normal, 3), null); });
-  await page_wait(P, () => window.S.g3.loaded); await frames(6);
+  await page_wait(P, () => window.S.g3.loaded);
+  // both before the lens: he looks from the wall into the open, the other groom is set beside this one
+  await E(() => { const S = window.S, g = S.g, n = S.wall.normal, side = S.V(-n.z, 0, n.x); S.g1.task = null; for (const [m, k] of [[S.g1, -1.2], [S.g3, 1.2]]) { const q = S.c.state.pos.clone().addScaledVector(n, 5).addScaledVector(side, k); g.placeNpc(m, g.onGround(q.sub(g.root.position))); } S.c.state.camYaw = S.c.state.yaw = Math.atan2(n.x, n.z); S.c.state.camPitch = 0; });
+  await frames(12); await shot('grooms_two', 'two standing men of one name');
   const two = await E(() => [...document.querySelectorAll('#labels .g-tag')].filter((e) => e.style.display !== 'none').map((e) => e.textContent));
   check('grooms: two standing men of one name are told apart (a number on each tag that is shown)', two.length >= 1 && new Set(two).size === two.length && two.every((t) => /\d$/.test(t)), two);
   await P.ctx.close();
@@ -312,10 +317,10 @@ async function partFollow() {
   const a9 = await E(async () => {
     const S = window.S, g = S.g, n = S.fol[0], { side, n: wn } = S.fw; const hw = g.sys.headway;
     g.placeNpc(n, g.onGround(g.heroF0().clone().addScaledVector(side, 30).addScaledVector(wn, 1.5)));
-    let last = n.pos.clone(), maxSeen = 0, t0 = performance.now(), back = null, frames = 0, seen = 0;
-    while (performance.now() - t0 < 15000) { await new Promise((r) => requestAnimationFrame(r)); frames++;
+    let last = n.pos.clone(), maxSeen = 0, r0 = performance.now(), t0 = g.simT * 1000, back = null, frames = 0, seen = 0;          // (15 s of the game's time: a busy machine runs slower than the clock)
+    while (g.simT * 1000 - t0 < 15000 && performance.now() - r0 < 120000) { await new Promise((r) => requestAnimationFrame(r)); frames++;
       const step = Math.hypot(n.pos.x - last.x, n.pos.z - last.z); if (hw && (hw.seen(n.pos) || hw.seen(last))) { seen++; maxSeen = Math.max(maxSeen, step); } last.copy(n.pos);
-      const d = Math.hypot(n.pos.x - g.heroF0().x, n.pos.z - g.heroF0().z); if (d < 5) { back = (performance.now() - t0) / 1000; break; } }
+      const d = Math.hypot(n.pos.x - g.heroF0().x, n.pos.z - g.heroF0().z); if (d < 5) { back = +(g.simT - t0 / 1000).toFixed(1); break; } }
     return { maxSeen: +maxSeen.toFixed(2), back, frames, seenFrames: seen, left: +Math.hypot(n.pos.x - g.heroF0().x, n.pos.z - g.heroF0().z).toFixed(1) };
   });
   console.log('  follow a9', JSON.stringify(a9));
@@ -533,6 +538,7 @@ async function partLabels() {
 async function partMissions() {
   const MDIR = path.join(HERE, 'site', 'assets', 'game', 'missions');
   const all = fs.readdirSync(MDIR).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)).sort();
+  knownParts('SOLID_MISSIONS', ['all', ...all]);
   let ids = process.env.SOLID_MISSIONS === 'all' ? all.slice() : process.env.SOLID_MISSIONS ? process.env.SOLID_MISSIONS.split(',') : SAMPLE.map((s) => all.find((a) => a === s) || all.find((a) => a.startsWith(s + '_'))).filter(Boolean);
   if (process.env.SOLID_SHARD) { const [i, n] = process.env.SOLID_SHARD.split('/').map(Number); ids = ids.filter((_, k) => k % n === i - 1); }
   const LIMIT = Number(process.env.SOLID_MISSION_S || 75) * SLOW;
@@ -551,10 +557,10 @@ async function partMissions() {
         if (['passed', 'failed', 'softlock'].includes(st.status) || Date.now() > end) break; }
       const r = await E(() => window.__preview.solidProbe().stop().report(5));
       out[id] = { status: st.status, stage: st.stage, sim_s: st.sim, total: r.total, bodies: bodyFaults(r), by: Object.fromEntries(Object.entries(r.by).map(([k, v]) => [k, { count: v.count, seconds: v.seconds, worstCm: v.worstCm, worst: v.worst }])), exempt: r.exempt, events: (r.events || []).filter((e) => !/ground|camera/.test(e.type)).slice(0, 40) };
-      const hw = await E(() => { const y = window.__preview.game._game.sys.headway; return y ? { ...y.counts, who: y.log.map((l) => `${l.who}${l.last ? '!' : ''}[${l.stage} ${l.task} ${l.dist}m: ${l.held}, blocked ${l.blocked}${l.tile ? '' : ', off the tiles'}${l.detour ? ', way ' + l.detour : ''}${l.rules ? '; step refused by: ' + l.rules : ''}]`).join(' ') } : null; });
+      const hw = await E(() => { const y = window.__preview.game._game.sys.headway; return y ? { ...y.counts, who: y.log.map((l) => `${l.who}${l.last ? '!' : ''}[${l.stage} ${l.task} ${l.dist}m: ${l.held}, blocked ${l.blocked}${l.tile ? '' : ', off the tiles'}${l.way ? ', way ' + l.way : ''}${l.rules ? '; step refused by: ' + l.rules : ''}]`).join(' ') } : null; });
       out[id].headway = hw;
       console.log(`  ${id}: ${st.status} at ${st.stage}, ${st.sim} game s: ${JSON.stringify(brief(r).by)}` + (hw && hw.held ? ` | let through ${hw.unseen} unseen, ${hw.last} at last (${hw.who})` : ''));
-      if (st.status !== 'passed') console.log('    stopped:', st.why, '| active', st.act, '|', JSON.stringify(await E(() => { const g = window.__preview.game._game; const r = (v) => v && [Math.round(v.x * 10) / 10, Math.round(v.y * 10) / 10, Math.round(v.z * 10) / 10]; return { hero: r(g.heroF0()), people: [...g.npcs.values()].filter((n) => n.escort || n.lead || n.task === 'follow_player').map((n) => ({ id: n.localId, pos: r(n.pos), escort: n.escort || null, task: n.task || null, blocked: Math.round((n.blocked || 0) * 10) / 10, detour: n.detour ? { path: n.detour.path ? n.detour.path.length : 0, none: !!n.detour.none, held: Math.round(n.detour.held || 0) } : null, down: !!n.down, act: n.act || (n.acting && n.acting.act) || null, contact: n.contact || null, loaded: !!n.loaded })), solid: g.solid ? g.solid.counts : null, detour: g.detour ? g.detour.counts : null, headway: g.sys.headway ? { ...g.sys.headway.counts, log: g.sys.headway.log.slice(-6) } : null }; })));
+      if (st.status !== 'passed') console.log('    stopped:', st.why, '| active', st.act, '|', JSON.stringify(await E(() => { const g = window.__preview.game._game; const r = (v) => v && [Math.round(v.x * 10) / 10, Math.round(v.y * 10) / 10, Math.round(v.z * 10) / 10]; return { hero: r(g.heroF0()), people: [...g.npcs.values()].filter((n) => n.escort || n.lead || n.task === 'follow_player').map((n) => ({ id: n.localId, pos: r(n.pos), escort: n.escort || null, task: n.task || null, blocked: Math.round((n.blocked || 0) * 10) / 10, way: n.way ? { path: n.way.path ? n.way.path.length : 0, none: !!n.way.none, straight: !!n.way.straight } : null, down: !!n.down, act: n.act || (n.acting && n.acting.act) || null, contact: n.contact ? (typeof n.contact === 'object' ? Object.keys(n.contact).join(',') : String(n.contact)) : null, loaded: !!n.loaded })), solid: g.solid ? g.solid.counts : null, ways: g.sys.ways ? g.sys.ways.state() : null, headway: g.sys.headway ? { ...g.sys.headway.counts, log: g.sys.headway.log.slice(-6) } : null }; })));
       if (bodyFaults(r) && process.env.SOLID_SHOTS) { await E(() => { const a = window.__preview.game.autopilot(); a.pause(true); a.render(3); }); await shot('m_' + id, 'the end of the run'); }
     } catch (e) { out[id] = { error: String(e).slice(0, 200) }; report.errors.push(`${id}: ${String(e).slice(0, 200)}`); }
     await P.ctx.close();

@@ -6,6 +6,7 @@
 // It looks out farther when the hero rides fast.  The pause map draws the same route (map.js gpsRoute()).
 import * as THREE from 'three';
 import { Nav } from '../game/nav.js';
+import { TileWays } from '../game/ways_tile.js';
 import { LandNav } from '../game/nav_land.js';
 import { blipSpec, drawBlip, drawRumourArea } from './radar_kinds.js';
 import { access } from './access.js';
@@ -35,7 +36,7 @@ export class Radar {
     this.cv.style.borderRadius = '50%';
     // the painted map of each built tile (src/ui/mappaint.js), made a few ms at a time after the tile has loaded
     this.painter = new TileMapPainter(o.world, o.manifest);
-    this.nav = new Nav(o.world); this.landNav = new LandNav(o.world);
+    this.nav = new Nav(o.world); this.landNav = new LandNav(o.world); this.felt = null;
     this.route = null; this.job = null; this.target = null;
     this.planAt = { t: -1e9, x: 0, y: 0, tx: NaN, ty: NaN };
     this.R = R_WALK; this.speed = 0; this.last = null;
@@ -82,7 +83,11 @@ export class Radar {
       const lr = far ? land.route(me, tg) : null;
       const open = land && !this.o.world.tileAt(me.x, me.y) && !this.o.world.tileAt(tg.x, tg.y);      // both on the open land: straight over it
       if (lr || open) { this.job = this.landNav.plan(lr || [{ x: me.x, y: me.y }, { x: tg.x, y: tg.y }], { x: me.x, y: me.y }); this.jobT = now; } else {       // (through the gates and streets of the places on the way: nav_land.js)
-        this.job = this.nav.plan({ x: me.x, y: me.y }, { x: tg.x, y: tg.y }); this.jobT = now; }
+        // (as the people go, ways_tile.js: out of a yard, a lane or a house whose cells are shut the way is felt; the plan
+        // alone failed there and the line was drawn straight through the houses)
+        const people = this.game() && this.game().sys && this.game().sys.ways, open = people && people.planner.tiles && people.planner.tiles.open;
+        if (open && (!this.felt || this.felt.open !== open)) this.felt = new TileWays(this.nav, open);
+        this.job = (open ? this.felt : this.nav).plan({ x: me.x, y: me.y }, { x: tg.x, y: tg.y }); this.jobT = now; }
       P.t = now; P.x = me.x; P.y = me.y; P.tx = tg.x; P.ty = tg.y;
     }
     if (this.job) {

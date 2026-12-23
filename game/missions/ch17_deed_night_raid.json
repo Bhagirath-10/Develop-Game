@@ -852,7 +852,7 @@
       ],
       "objectives": [
         {
-          "id": "the_light",
+          "id": "the_light_k_gate_hold",
           "type": "watch_cutscene",
           "hud": {
             "key": "m.ch17_deed_night_raid.o.the_light",
@@ -946,7 +946,7 @@
           }
         },
         {
-          "id": "the_running",
+          "id": "the_running_k_ditch_hold",
           "type": "defend",
           "hud": {
             "key": "m.ch17_deed_night_raid.o.the_running",
@@ -988,7 +988,7 @@
       ],
       "objectives": [
         {
-          "id": "the_glow",
+          "id": "the_glow_k_ditch_staked",
           "type": "wait",
           "hud": {
             "key": "m.ch17_deed_night_raid.o.the_glow",

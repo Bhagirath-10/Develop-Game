@@ -97,6 +97,8 @@ export class EndCards {
     this.t = (this.t || 0) + dt;
     this.gate.t += dt; if (this.gate.t >= 0.2) { this.watchGate(); this.gate.t = 0; }
     if (this.wheel.dropAt != null && this.t >= this.wheel.dropAt) this.dropWheel();
+    // (an answer that ends the mission: "Mission passed" comes in the same place)
+    if (this.wheel.el && (this.g.passResult || this.g.passShown || this.g.failInfo)) { const el = this.wheel.el; this.dropWheel(); el.remove(); }
     if (this.wheel.el && this.gate.t === 0) this.placeWheel();
     this.afterWar(dt);
   }
@@ -166,7 +168,7 @@ export class EndCards {
   placeWheel() {
     const el = this.wheel.el, cb = this.g.hud.choiceBox; if (!el || !cb || !cb.classList.contains('on')) return;
     const r = cb.getBoundingClientRect(); if (!r.height) return;
-    el.style.top = 'auto'; el.style.bottom = `${Math.round(innerHeight - r.top + 6)}px`;
+    el.style.left = `${Math.round(r.left + r.width / 2)}px`; el.style.top = 'auto'; el.style.bottom = `${Math.round(innerHeight - r.top + 6)}px`;
     // room between the objective line and the answers: on a small phone with a two-line objective the wheel stood on it.
     // Then the wheel is small, beside its words; with no room even for that the objective waits till the answer
     const ob = this.g.hud.objBox, o = ob && ob.classList.contains('on') ? ob.getBoundingClientRect().bottom : 0;

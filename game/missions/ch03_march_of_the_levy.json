@@ -96,28 +96,28 @@
           "id": "drona",
           "npc": "npc_drona",
           "model": "guru",
-          "location": "loc_school_of_arms"
+          "location": "loc_school_talk_teacher"
         },
         {
           "do": "spawn_npc",
           "id": "duryodhana",
           "npc": "npc_duryodhana",
           "model": "prince",
-          "location": "loc_school_of_arms"
+          "location": "loc_school_talk_left"
         },
         {
           "do": "spawn_npc",
           "id": "arjuna",
           "npc": "npc_arjuna",
           "model": "prince",
-          "location": "loc_school_of_arms"
+          "location": "loc_school_talk_right"
         },
         {
           "do": "spawn_npc",
           "id": "shanku",
           "npc": "npc_o_armoury_master",
           "model": "guard",
-          "location": "loc_school_of_arms"
+          "location": "loc_school_talk_near"
         },
         {
           "do": "play_cutscene",
@@ -564,6 +564,7 @@
     {
       "id": "c_fee",
       "kind": "cutscene",
+      "hero_at": "loc_school_talk_hero",
       "lines": [
         {
           "speaker": "npc_drona",
@@ -1241,6 +1242,7 @@
     {
       "kind": "design",
       "note": "The levy, Bhadra, Kshema, Shanku, the grain carts, the Panchala night scouts and the mercy choice are our own invention. The player is never one of the heroes of the epic."
-    }
+    },
+    { "kind": "design", "note": "The road station with its fires is our invention." }
   ]
 }
