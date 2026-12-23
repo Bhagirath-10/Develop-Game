@@ -321,6 +321,15 @@ export class Controls {
     const mx = G.railR - G.bt / 2;
     TRAY.filter((n) => L[n] && !rail.includes(n)).forEach((n, i) => { const b = btnOf(n); if (b) pos(b, mx, G.MT + G.rowH + GAP + G.bt / 2 + i * (G.bt + GAP), G.bt); });
   }
+  // an archery round in the saddle: its Draw and Aim (bow_lesson.js) take the horse's bow places; at their own they lay on Faster
+  placeRound(on) {
+    const l = this.h.game && this.h.game.bowLesson, G = this.G; if (!l || !l.draw || !G) return;
+    const want = on ? G : null; if (l.draw._at === want || (!on && !l.draw._at)) return; l.draw._at = want;
+    const P = on ? placeSet(G, 'horse', SETS.horse.map((b) => b[0])) : null;
+    for (const [b, n] of [[l.draw, 'attack'], [l.aim, 'third']]) {
+      const p = P && P[n]; b.style.cssText = p ? `position:fixed;left:${Math.round(p.x - p.s / 2)}px;top:${Math.round(p.y - p.s / 2)}px;width:${p.s}px;height:${p.s}px;transform:none` : '';
+    }
+  }
   patraBtn() { return this.touch.querySelector('.pt-tbtn'); }
 
   // ---- a touch button: pressed while its finger is down (multi-touch), released when it lifts
@@ -613,6 +622,7 @@ export class Controls {
       if (c === 'horse' && w.bowReady) L.attack = ['draw', 'bow', this.t('draw')];
       else if (c === 'horse' && w.melee && w.drawn) L.attack = ['attack', w.current, this.t('attack')];
       if (c === 'horse' && h.bow.aiming) L.third = ['dhyana', 'dhyana', this.t('dhyana')];
+      if (arch) { delete L.attack; delete L.third; }          // (the round's own Draw and Aim stand there: placeRound)
     } else if (c === 'water') {
       // swimming: no weapons (the stick swims; at its edge he swims harder)
     } else if (arch) {
@@ -660,6 +670,7 @@ export class Controls {
       (pt && pt.classList.contains('on') !== !!L.patra ? '?' + performance.now() : '');      // the Patra's own update turned its leaf on (patra.js)
     if (small) for (const k of Object.keys(L)) delete L[k];
     this.meaning = Object.fromEntries(Object.entries(L).map(([k, v]) => [k, v[0]]));
+    this.placeRound(arch && riding);
     if (key === this.lastKey) return; this.lastKey = key;
     this.placeButtons(L);
     if (pt) {

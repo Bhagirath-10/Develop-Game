@@ -13,10 +13,10 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 // (bundled first, as the page is: some modules read text files through the bundler; three stays one copy)
 mkdirSync('out/openworld', { recursive: true });
 const file = `out/openworld/code_${process.pid}.mjs`;
-buildSync({ stdin: { contents: `export { Mount } from './src/game/player/mount.js'; export { placed } from './src/game/player/placed.js'; export { camClear, NearHide, EaveDrop } from './src/game/camclear.js'; export { View } from './src/game/player/view.js'; export { Tactics } from './src/game/player/tactics.js'; export { Carry } from './src/game/player/satchel.js'; export { MissionRunner, Bus } from './src/game/mission.js';`, resolveDir: process.cwd() },
+buildSync({ stdin: { contents: `export { Mount } from './src/game/player/mount.js'; export { placed } from './src/game/player/placed.js'; export { camClear, NearHide, EaveDrop } from './src/game/camclear.js'; export { View } from './src/game/player/view.js'; export { Tactics } from './src/game/player/tactics.js'; export { Carry } from './src/game/player/satchel.js'; export { MissionRunner, Bus } from './src/game/mission.js'; export { Campaign } from './src/game/campaign.js';`, resolveDir: process.cwd() },
   bundle: true, format: 'esm', platform: 'neutral', mainFields: ['module', 'main'], external: ['three', 'three/*'], loader: { '.txt': 'text' }, outfile: file, logLevel: 'error' });
 let mod; try { mod = await import('./' + file); } finally { rmSync(file, { force: true }); }
-const { Mount, placed, camClear, NearHide, EaveDrop, View, Tactics, Carry, MissionRunner, Bus } = mod;
+const { Mount, placed, camClear, NearHide, EaveDrop, View, Tactics, Carry, MissionRunner, Bus, Campaign } = mod;
 
 // ---- a flat world: walls are boxes; the hero's own tests on them (main.js wallAhead / freeSpot / bumpInto)
 const box = (x, z, w, d, h = 3) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })); m.position.set(x, h / 2, z); m.updateMatrixWorld(true); return m; };
@@ -168,6 +168,11 @@ const horses = (h) => h.scene.children.length;
   me = { x: 0.2, y: 0 }; run(3); const told = seen.filter((x) => x !== null).length; me = { x: 0, y: 0 }; run(1);
   check('too far: warned with the seconds left, gone when he is close again', told > 5 && seen.at(-1) === null && r.state === 'stage', seen.slice(-3));
   me = { x: 0.2, y: 0 }; run(9); check('left behind for good: the mission fails, and the warning is gone', r.state === 'failed' && seen.at(-1) === null, r.state);
+}
+// ---- 9c: the hour goes on in free play and stands still in the opening (a fight of 90 s at the gate brought the day)
+{
+  const run = (coldOpen) => { const g = { hour: 8, coldOpen, runner: { busy: false }, setHour(h) { this.hour = h; } }, c = Object.assign(Object.create(Campaign.prototype), { g, freeT: 0, acc: -1e9, clockBucket: null, watchNumbers() {} }); for (let t = 0; t < 100; t += 0.5) c.tick(0.5); return +g.hour.toFixed(2); };
+  check('the hour goes on in free play', run(false) > 9, run(false)); check('the opening stays one night, however long the fight lasts', run(true) === 8, run(true));
 }
 // ---- 10: the review keys are not the player's
 check('fast review travel and the views from above need the debug view', /if \(game && !document\.body\.classList\.contains\('debug'\) && e\.code !== 'Escape'\) return;\s+if \(e\.code === 'Backquote'\)/.test(readFileSync('src/main.js', 'utf8')));

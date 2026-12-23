@@ -174,15 +174,17 @@ export class Melee {
     const reach = (at.weapon === 'kick' ? 1.1 : w.reach) + 0.45;
     const fwd = V(Math.sin(h.state.yaw), 0, Math.cos(h.state.yaw));
     const wide = at.move === 'sweep' || at.move === 'cut';
-    const hits = [];
+    const hits = []; let spare = null;
     for (const a of h.actorsNear(h.state.pos, reach + 0.4)) {
       if (a.down) continue;
       const to = flat(a.pos(_a)).sub(flat(h.state.pos)); const d = to.length(); if (d > reach) continue;
       const cos = d > 0.05 ? to.normalize().dot(fwd) : 1;
       if (cos < (wide ? 0.2 : 0.55) && a !== this.lock) continue;
       if (wallBetween(h.wallAhead, h.state.pos, a.pos(_b))) continue;          // no blow through a wall (doc 21 C3)
+      if (a.revered) { spare = a; continue; }
       hits.push({ a, d, foe: this.isFoe(a) });
     }
+    if (spare && !hits.some((x) => x.foe)) this.spared(spare);          // (in a fight beside him no word about it)
     // the locked one, then foes, then the nearest; a bystander is struck only when no foe is in reach (doc 21 C1)
     hits.sort((x, y) => (x.a === this.lock ? -1 : 0) - (y.a === this.lock ? -1 : 0) || (y.foe ? 1 : 0) - (x.foe ? 1 : 0) || x.d - y.d);
     const many = at.kind === 'heavy' && (at.move === 'sweep' || at.move === 'smash');
@@ -238,6 +240,11 @@ export class Melee {
     const gy = h.world.heightAt(p, false); if (gy !== null) p.y = gy;
     const sol = h.game && h.game.solid; if (sol && sol.on && !sol.clearAt(p, { people: false })) return;          // not against a wall's face, not into a trunk (solid.js)
     a.setPos(p);
+  }
+  // Krishna, an elder, a queen (actors.js REVERED): the hand stops, nothing happens to them, a line says so now and then
+  spared(a) {
+    if (this.now() - (this.sparedT ?? -99) > 4) { this.sparedT = this.now(); this.h.toast(this.h.w('spared_revered').replace('{name}', a.name()), 1.8); }
+    this.log.push('spared ' + a.name());
   }
   strikeInnocent(a) {
     // townsfolk and the mission's people who do not fight are not foes (doc 08 C7.4): they flinch and step back;
