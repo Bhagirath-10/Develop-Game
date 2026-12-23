@@ -2,6 +2,7 @@
 // placements (place.life). Only props within `far` metres are drawn, as instanced copies of each prop model:
 // the full model (<id>_LOD0) within `lod0` metres, the light one (<id>_LOD1) beyond. Rebuilt with the near trees
 // (every 8 m of movement). Animals are NearAnimals below.
+import { plainAll } from './render/plain.js';
 import * as THREE from 'three';
 import { gltfLoader } from './gltf.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
@@ -86,6 +87,10 @@ export class NearProps {
 // skinned copies playing their clip (idle, graze, peck, sniff; a walker paces up and down a few metres). Copies are
 // reused as the walker moves; the rest are not drawn. tick(dt) runs every frame, update() with the near props.
 
+// the animals of the streets, loaded at the start; every other one of the catalogue (elephants, deer, birds: about 1 to 2 MB
+// each) only when a tile has one near the walker or somebody asks for it: need(id)
+export const STREET_ANIMALS = new Set(['cow', 'bullock', 'calf', 'goat', 'dog', 'chicken', 'horse']);
+
 export class NearAnimals {
   // manifest.life.animals = { dir, catalogue: [{ id, clips }] }; opts: { shadows, far, max }
   constructor(manifest, base, opts = {}) {
@@ -94,15 +99,25 @@ export class NearAnimals {
     this.src = new Map(); this.live = new Map(); this.free = new Map(); this.ready = false; this.shown = 0;
     const lib = manifest.life && manifest.life.animals;
     if (!lib || !this.max) { this.loading = Promise.resolve(); return; }
-    this.loading = Promise.all(lib.catalogue.map((a) => {
-      const url = base + lib.dir + a.id + '.glb', here = content.has(url);
-      const one = loadGLB(url).then((g) => {
-        g.scene.traverse((o) => { if (o.isMesh && o.name.endsWith('_LOD1')) o.visible = false; });
-        this.src.set(a.id, { g, clips: a.clips || {} });
-        if (!here && this.onLate) this.onLate();
-      }).catch(() => null);
+    this.base = base + lib.dir; this.list = new Map(lib.catalogue.map((a) => [a.id, a])); this.asked = new Map();
+    this.loading = Promise.all(lib.catalogue.filter((a) => STREET_ANIMALS.has(a.id)).map((a) => {
+      const here = content.has(this.base + a.id + '.glb'), one = this.need(a.id, !here);
       return here ? one : null;
     })).then(() => { this.ready = true; });
+  }
+
+  // the model of an animal: { g, clips } when it is in, null when there is none.  late: tell the world when it comes
+  need(id, late = true) {
+    const a = this.list && this.list.get(id); if (!a) return Promise.resolve(null);
+    if (!this.asked.has(id)) this.asked.set(id, loadGLB(this.base + id + '.glb').then((g) => {
+      // (a model of two materials comes as a group: its parts are <id>_LOD1_1, <id>_LOD1_2; both models used to be drawn)
+      g.scene.traverse((o) => { if (o.isMesh && /_LOD1(_\d+)?$/.test(o.name)) o.visible = false; });
+      plainAll(g.scene);
+      this.src.set(id, { g, clips: a.clips || {} });
+      if (late && this.onLate) this.onLate();
+      return this.src.get(id);
+    }).catch(() => null));
+    return this.asked.get(id);
   }
 
   // the models as their copies are drawn (for making their shaders before the first copy is shown)
@@ -115,8 +130,9 @@ export class NearAnimals {
   take(id) {
     const pool = this.free.get(id); if (pool && pool.length) return pool.pop();
     const s = this.src.get(id); const o = cloneSkinned(s.g.scene);
-    o.traverse((c) => { if (c.isMesh) { c.castShadow = this.shadows; c.receiveShadow = true; c.frustumCulled = false; } });
-    return { o, mixer: new THREE.AnimationMixer(o), id };
+    const full = [], simple = [];                                  // (the tufts of mane and tail lie on the body's own shadow: a draw each for nothing)
+    o.traverse((c) => { if (c.isMesh) { c.userData.casts = this.shadows && !/hair/i.test((c.material && c.material.name) || ''); c.castShadow = c.userData.casts; c.receiveShadow = true; c.frustumCulled = false; (/_LOD1(_\d+)?$/.test(c.name) ? simple : full).push(c); } });
+    return { o, mixer: new THREE.AnimationMixer(o), id, full, simple, far: false };
   }
 
   update(world, centre) {
@@ -125,8 +141,10 @@ export class NearAnimals {
     for (const e of world.tiles.values()) {
       const life = e.place.life || []; const ox = e.group.position.x, oz = e.group.position.z;
       for (let i = 0; i < life.length; i++) {
-        const t = life[i]; if (t.type !== 'animal' || !this.src.has(t.id)) continue;
+        const t = life[i]; if (t.type !== 'animal') continue;
         const x = ox + t.pos[0], z = oz - t.pos[1], d2 = (x - centre.x) ** 2 + (z - centre.z) ** 2;
+        if (this.keepOut && this.keepOut(x, z)) continue;            // (no cattle on the sand of the arena or in a stall: scene_places.js)
+        if (!this.src.has(t.id)) { if (d2 < this.far * this.far) this.need(t.id); continue; }
         if (d2 < this.far * this.far) near.push({ key: e.tile.id + ':' + i, t, x, z, y: (t.z ?? 0) + e.group.position.y, d2 });
       }
     }
@@ -159,6 +177,13 @@ export class NearAnimals {
         a.wait = ((a.wait ?? Math.floor(Math.random() * 4)) + 1) % v.k;
         if (a.wait !== 0) continue;
       } else a.o.visible = true;
+      // a few steps away its simple version does (a third of the triangles)
+      if (a.simple.length) {
+        const far = a.o.position.distanceTo(crowd.cam) > (crowd.on ? 10 : 26) - (a.far ? 1.5 : 0);
+        if (far !== a.far) { a.far = far; for (const c of a.full) c.visible = !far; for (const c of a.simple) c.visible = far; }
+      }
+      // the phone's sun shadow reaches 26 m each way from the hero (quality.js sunShadow.box): an animal farther off was drawn into it for nothing
+      if (crowd.on && this.shadows) { const cast = a.o.position.distanceTo(crowd.cam) < 33; if (cast !== a.cast) { a.cast = cast; for (const c of a.full) c.castShadow = cast && c.userData.casts; for (const c of a.simple) c.castShadow = cast && c.userData.casts; } }
       const step = Math.min(a.acc, 0.3); a.acc = 0;
       a.mixer.update(step);
       const p = a.pace; if (!p) continue;
