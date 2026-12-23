@@ -43,7 +43,10 @@ function lying(m4, u) {
 }
 // nobody of an army stands in a river or a lake: whoever's ground lies lower than this is left out while his place is
 // there (aB.z 1: the far figure, the near one, the elephant, the torch, all read the one mark).  0.5 m over the water:
-// the marks follow a walking block in some frames, so he is out before he is wet (test_army_dry.mjs asks for 0.3 m)
+// the marks follow a walking block in some frames, so he is out before he is wet (test_army_dry.mjs asks for 0.3 m).
+// A fight's blocks go along with the hero, so on a shore men's places cross the water line all the time: nobody comes or
+// goes before his eyes (`sees`): whose place goes into the water there halts on the bank (`halted`), whose place comes
+// out of it waits until he looks away.
 const DRY = WATER_Y + 0.5;
 const HAND_FAR = { x: 0.27, y: 1.3, z: 0.22 };      // the far figure's spear hand (army_look.js soldierGeometry)
 const STATES = new Set(['none', 'camp', 'form', 'advance', 'clash', 'push', 'hold', 'fall_back', 'rout', 'withdraw', 'night', 'fallen']);
@@ -195,6 +198,7 @@ export class Army {
     if (!this.on) return;
     const F = this.F = this.frame(); const g = this.g; const r = rng(7 + (this.def.id || '').length * 131);
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = V(1, 1, 1), up = V(0, 1, 0), col = new THREE.Color();      // (sc: set per figure in put)
+    for (const m of Object.values(this.meshes)) if (m) m.userData.halted = null;
     const at = { foot: 0, chariot: 0, horse: 0, elephant: 0, banner: 0 };
     this.ranges = { foot: [], chariot: [], horse: [], elephant: [], banner: [] };
     for (const s of this.sides) {
@@ -318,7 +322,7 @@ export class Army {
     for (const [s, v] of [[own, vOwn], [foe, vFoe]]) {
       const d = s.goal.clone().sub(s.off); const len = d.length();
       const moving = len > 0.4;
-      if (moving) s.off.addScaledVector(d, Math.min(1, (v * dt) / len));
+      if (moving) { s.off.addScaledVector(d, Math.min(1, (v * dt) / len)); s.way = d.clone().multiplyScalar(1 / len); }
       const fighting = FIGHTING.has(st) && !moving || (FIGHTING.has(st) && len < 4);
       s.mode = st === 'rout' && s === foe ? MODE.flee : st === 'rout' && s === own ? (moving ? MODE.walk : MODE.cheer)
         : fighting ? MODE.fight : moving ? (v > 2 && len > 6 ? MODE.run : MODE.walk) : MODE.still;
@@ -345,7 +349,7 @@ export class Army {
       s.fallT = (s.fallT || 0) + dt * rate;
       while (s.fallT >= 1) { s.fallT -= 1; this.fall(s); }
     }
-    this.reground(jumped);
+    this.reground(jumped); this.holdHalted();
     this.pickNear(dt);
     this.updateFx(dt, hero);
     if (FIGHTING.has(st)) for (const sd of this.sides) { sd.wreckT = (sd.wreckT ?? 20 + Math.random() * 20) - dt; if (sd.wreckT <= 0) { sd.wreckT = 25 + Math.random() * 25; this.wreck(sd); } }
@@ -491,7 +495,7 @@ export class Army {
   // a slice of the figures a frame gets the ground's height under where it stands now (one upload range a frame)
   // (all: every one of them now, after a block was set down elsewhere)
   reground(all = false) {
-    if (all) { for (const m of Object.values(this.meshes)) if (m && m !== this.meshes.near) this.groundRange(m, 0, m.count); this.nearDirty = true; return; }
+    if (all) { for (const m of Object.values(this.meshes)) if (m && m !== this.meshes.near) this.groundRange(m, 0, m.count, true); this.nearDirty = true; return; }
     const kinds = ['foot', 'chariot', 'horse', 'elephant', 'banner'].filter((k) => this.meshes[k]); if (!kinds.length) return;
     const per = RQ.phone ? 70 : 180;
     this.rg = this.rg || { k: 0, i: 0 };
@@ -500,17 +504,50 @@ export class Army {
     this.groundRange(m, i0, i1);
     if (i1 >= n) { this.rg.i = 0; this.rg.k++; } else this.rg.i = i1;
   }
-  groundRange(m, i0, i1) {
+  // is a place of the field before the hero's eyes: near him, in the camera's view, outside his clearing
+  sees(x, z) {
+    const h = this.g.heroF0(), d2 = (x - h.x) ** 2 + (z - h.z) ** 2, r = (this.heroR || 6) - 1; if (d2 > 90 * 90 || d2 < r * r) return false;
+    const c = this.g.camera, f = c.getWorldDirection(_p), l = Math.hypot(f.x, f.z) || 1, ax = x + this.g.root.position.x - c.position.x, az = z + this.g.root.position.z - c.position.z;
+    return (ax * f.x + az * f.z) / l > 0.4 * Math.hypot(ax, az);
+  }
+  groundRange(m, i0, i1, all = false) {
     const arr = m.instanceMatrix.array, A = m.geometry.attributes.aA.array, Bt = m.geometry.attributes.aB, B = Bt.array, p = V(); let turned = false;
+    const mark = (i, w) => { if (B[i * 4 + 2] === w) return; B[i * 4 + 2] = w; turned = true; if (m === this.meshes.foot) this.nearDirty = true; };
     for (let i = i0; i < i1; i++) {
       if (B[i * 4] > 0.5) continue;                                  // the fallen keep the ground they fell on
-      const off = this.sides[A[i * 4 + 1] > 0.5 ? 1 : 0].off;
-      p.set(arr[i * 16 + 12] + off.x, 0, arr[i * 16 + 14] + off.z);
-      const h = this.g.ground(p); if (h === null) continue; arr[i * 16 + 13] = h;
-      const w = this.wet(h); if (w !== B[i * 4 + 2]) { B[i * 4 + 2] = w; turned = true; if (m === this.meshes.foot) this.nearDirty = true; }
+      const o = i * 16, off = this.sides[A[i * 4 + 1] > 0.5 ? 1 : 0].off, H = m.userData.halted && m.userData.halted.get(i);
+      p.set((H ? H.x : arr[o + 12]) + off.x, 0, (H ? H.z : arr[o + 14]) + off.z);
+      const h = this.g.ground(p); if (h === null) continue; const w = this.wet(h);
+      if (H) {
+        if (!all && this.sees(H.wx, H.wz) && (w || (p.x - H.wx) ** 2 + (p.z - H.wz) ** 2 > 1)) continue;      // he stays on the bank
+        m.userData.halted.delete(i); arr[o + 12] = H.x; arr[o + 14] = H.z; arr[o + 13] = h; mark(i, w); if (m === this.meshes.foot) this.nearDirty = true; continue;
+      }
+      arr[o + 13] = h;
+      if (w === B[i * 4 + 2]) continue;
+      if (all || !this.sees(p.x, p.z)) mark(i, w);
+      else if (w) {                                                    // (he halts here, or on the last dry step of the way he came)
+        const s = this.sides[A[i * 4 + 1] > 0.5 ? 1 : 0]; let k = 0, y = h; const x = p.x, z = p.z;
+        while (y < WATER_Y + 0.35 && k < 2.4 && s.way) { k += 0.3; p.set(x - s.way.x * k, 0, z - s.way.z * k); y = this.g.ground(p) ?? y; }
+        if (y < WATER_Y + 0.35) { mark(i, w); continue; }
+        (m.userData.halted || (m.userData.halted = new Map())).set(i, { x: arr[o + 12], z: arr[o + 14], wx: p.x, wz: p.z }); arr[o + 13] = y;
+      }
     }
     m.instanceMatrix.addUpdateRange(i0 * 16, (i1 - i0) * 16); m.instanceMatrix.needsUpdate = true;
     if (turned) Bt.needsUpdate = true;
+  }
+  // those who halted on the bank stay where they are while their block goes on
+  holdHalted() {
+    for (const m of Object.values(this.meshes)) {
+      const H = m && m.userData.halted; if (!H || !H.size) continue;
+      const arr = m.instanceMatrix.array, A = m.geometry.attributes.aA.array, B = m.geometry.attributes.aB.array; let i0 = 1e9, i1 = -1;
+      for (const [i, q] of H) {
+        if (B[i * 4] > 0.5) { H.delete(i); continue; }                 // (he fell there)
+        const off = this.sides[A[i * 4 + 1] > 0.5 ? 1 : 0].off, x = q.wx - off.x, z = q.wz - off.z; if (arr[i * 16 + 12] === Math.fround(x) && arr[i * 16 + 14] === Math.fround(z)) continue;
+        arr[i * 16 + 12] = x; arr[i * 16 + 14] = z; i0 = Math.min(i0, i); i1 = Math.max(i1, i);
+        if (m === this.meshes.foot && this.nearSet && this.nearSet.has(i)) this.nearDirty = true;
+      }
+      if (i1 >= 0) { m.instanceMatrix.addUpdateRange(i0 * 16, (i1 - i0 + 1) * 16); m.instanceMatrix.needsUpdate = true; }
+    }
   }
   // one of the front ranks of side s falls where he stands now (his matrix laid down, no longer moved by the side)
   fall(s) {
