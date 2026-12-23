@@ -88,6 +88,7 @@ async function run(name, opts) {
     await key('e');
     s = await P();
     check('E goes to the Contacts tab', s.tab === 'contacts', s.tab);
+    { const help = await page.evaluate(() => document.querySelector('.pt-help').textContent); check('the line below says what works here', /^U or Esc/.test(help), help); }
     await shot('contacts', 'Contacts: horse, charioteer, the friend\'s advice, a meeting');
     // ask the friend for advice (third row)
     await key('ArrowDown'); await key('ArrowDown'); await key('Enter');
@@ -200,6 +201,7 @@ async function run(name, opts) {
     await tapAt(await centre('.pt-tab[data-pt="tab_contacts"]'));
     s = await P();
     check('phone: the Contacts tab by a tap', s.tab === 'contacts', s.tab);
+    { const help = await page.evaluate(() => document.querySelector('.pt-help').textContent); check('phone: the line below says what works here', /choose/.test(help), help); }
     await shot('contacts', 'phone: Contacts');
     await tapAt(await centre('.pt-x'));
     s = await P();
