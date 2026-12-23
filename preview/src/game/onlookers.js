@@ -1,7 +1,7 @@
 // People who only watch: the benches of the arena, the men round a dice mat, a street full of citizens.  A living person of the
 // game costs one draw or more and is moved every frame; a hundred of them no phone can pay.  Here the game's own built people
 // are taken once each, sat down or stood up in the pose of an act (acting_acts.js), and what they look like then is kept as plain
-// corners with the colours of their clothes: a few hundred triangles a person.  Every seat gets one of these figures, turned,
+// corners with the colours of their clothes: about a thousand triangles a person (o.tris).  Every seat gets one of these figures, turned,
 // a little taller or shorter, its clothes lighter or darker, and all of them are one mesh and one draw (a crowd that cheers:
 // a few, each hopping in its own time).  Meant for 6 m and further; those the player speaks to stay living people.
 import * as THREE from 'three';
@@ -37,7 +37,7 @@ async function figure(g, ch, act, k, tris) {
     const pos = mesh.geometry.attributes.position, n = pos.count, P = new Float32Array(n * 3), v = V();
     for (let i = 0; i < n; i++) { v.fromBufferAttribute(pos, i); mesh.applyBoneTransform(i, v); v.applyMatrix4(mesh.matrixWorld); P[i * 3] = v.x; P[i * 3 + 1] = v.y; P[i * 3 + 2] = v.z; }
     let ix = new Uint32Array(mesh.geometry.index.array);
-    if (ix.length / 3 > tris) { try { await MeshoptSimplifier.ready; const [l] = MeshoptSimplifier.simplify(ix, P, 3, tris * 3, tris < 300 ? 0.16 : 0.06, []); if (l && l.length >= 300) ix = l; } catch { /* whole */ } }
+    if (ix.length / 3 > tris) { try { await MeshoptSimplifier.ready; const [l] = MeshoptSimplifier.simplify(ix, P, 3, tris * 3, 0.03, []); if (l && l.length >= 300) ix = l; } catch { /* whole */ } }
     // only the corners that are left, and their colours
     const C = mesh.geometry.attributes.color, at = new Map(), p2 = [], c2 = [], i2 = [];
     for (const i of ix) { let q = at.get(i); if (q === undefined) { q = at.size; at.set(i, q); p2.push(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); c2.push(C.getX(i), C.getY(i), C.getZ(i)); } i2.push(q); }
@@ -49,8 +49,46 @@ async function figure(g, ch, act, k, tris) {
   return made;
 }
 
+// One of a great crowd (the stands of the arena, a race): a person of our own few shapes, not a cut-down body - a body with
+// its layers of cloth falls to splinters at two hundred triangles, these shapes stay whole when the hero walks past the front row.
+// k: which one (skin, cloth, turban, beard, shawl); near: the front rows (about 330 triangles, the others about 170)
+const SKINS = [0x5a3420, 0x6e4329, 0x7d4f33, 0x8d5f3f], CLOTHS = [0xe6dcc4, 0xd9cdb0, 0x9c2f22, 0xb8862f, 0x2f4a6e, 0x55692f, 0x8a4a5e, 0xc97a3a];
+const plain = new Map();
+function crowdFigure(act, k, near) {
+  const key = `${act}|${k}|${near}`; if (plain.has(key)) return plain.get(key);
+  const P = [], M = Math.PI, sit = act === 'sit', up = act === 'cheer', skin = SKINS[k % 4], A = CLOTHS[(k * 3 + 1) % 8], B = CLOTHS[(k * 5 + 2) % 8], woman = k % 3 === 1, h = sit ? 0 : 0.78;
+  const add = (g, c, x = 0, y = 0, z = 0) => { g.translate(x, y + h, z); const n = g.attributes.position.count, q = new THREE.Color(c), C = new Float32Array(n * 3); for (let i = 0; i < n; i++) { C[i * 3] = q.r; C[i * 3 + 1] = q.g; C[i * 3 + 2] = q.b; } g.setAttribute('color', new THREE.BufferAttribute(C, 3)); g.deleteAttribute('uv'); P.push(g); };
+  // a limb from a to b
+  const limb = (a, b, r0, r1, c) => { const d = V(...b).sub(V(...a)), g = new THREE.CylinderGeometry(r1, r0, d.length(), near ? 6 : 4, 1, true).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(UP, d.clone().normalize())); add(g, c, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2); };
+  const n = near ? 9 : 6;
+  if (sit) {       // the folded legs under the cloth, the knees out to the sides
+    add(new THREE.SphereGeometry(1, n, near ? 3 : 2, 0, M * 2, 0, M / 2).scale(0.37, 0.2, 0.29), A, 0, 0, 0.09);
+    if (near) for (const s of [-1, 1]) add(new THREE.SphereGeometry(0.115, 6, 4).scale(1.15, 0.85, 1.2), A, s * 0.27, 0.09, 0.13);
+  } else { add(new THREE.CylinderGeometry(0.155, woman ? 0.27 : 0.2, 0.8, n, 1, true).scale(1, 1, 0.78), A, 0, -0.36, 0); for (const s of [-1, 1]) if (near) add(new THREE.BoxGeometry(0.08, 0.06, 0.2), skin, s * 0.09, -0.75, 0.06); }
+  // the trunk, wider at the shoulders; the cloth over one shoulder, or all round (a woman's)
+  const trunk = woman ? B : skin; add(new THREE.CylinderGeometry(woman ? 0.17 : 0.195, 0.145, 0.42, n, 1, true).scale(1, 1, 0.62), trunk, 0, 0.27, 0); add(new THREE.SphereGeometry(1, n, 2, 0, M * 2, 0, M / 2).scale(woman ? 0.17 : 0.195, 0.085, 0.121), trunk, 0, 0.48, 0);
+  add(new THREE.CylinderGeometry(0.155, 0.16, 0.07, n, 1, true).scale(1, 1, 0.68), B, 0, 0.075, 0);
+  if (!woman && k % 2 === 0) { add(new THREE.CylinderGeometry(0.21, 0.165, 0.5, near ? 6 : 3, 1, true, k % 4 ? 0.2 : M + 0.2, M * 0.8).scale(1, 1, 0.68).rotateZ(k % 4 ? 0.1 : -0.1), B, 0, 0.29, 0); }
+  // neck, head, hair or turban, beard
+  if (near) add(new THREE.CylinderGeometry(0.05, 0.06, 0.12, 6, 1, true), skin, 0, 0.58, 0);
+  add(new THREE.SphereGeometry(1, near ? 8 : 6, near ? 6 : 4).scale(0.087, 0.122, 0.102), skin, 0, 0.715, 0.012);
+  if (woman) add(new THREE.SphereGeometry(1, near ? 8 : 6, near ? 4 : 3, 0, M * 2, 0, M * 0.72).scale(0.112, 0.15, 0.115).rotateX(-0.5), k % 2 ? B : 0x17100c, 0, 0.715, -0.02);
+  else if (k % 4 === 3) add(new THREE.SphereGeometry(1, near ? 8 : 6, 3, 0, M * 2, 0, M * 0.6).scale(0.1, 0.135, 0.114).rotateX(-0.45), 0x17100c, 0, 0.72, -0.004);
+  else { add(new THREE.SphereGeometry(1, near ? 9 : 6, near ? 4 : 3).scale(0.135, 0.075, 0.14), CLOTHS[(k * 7 + 2) % 8], 0, 0.8, -0.005); }
+  if (!woman && k % 3 === 0) add(new THREE.SphereGeometry(1, 6, near ? 3 : 2).scale(0.062, 0.075, 0.05), k % 2 ? 0x17100c : 0x9a948a, 0, 0.625, 0.075);
+  // the arms: on the knees, up in the air, or folded before him; one arm is bare
+  for (const s of [-1, 1]) {
+    const S0 = [s * 0.2, 0.46, 0], E = up ? [s * 0.31, 0.66 + (k % 2) * 0.05, 0.08] : sit ? [s * 0.29, 0.25, 0.06] : [s * 0.25, 0.22, 0.02], H = up ? [s * (0.2 + (k % 3) * 0.05), 0.93, 0.13] : sit ? [s * 0.23, 0.17, 0.27] : [s * 0.04, 0.23, 0.19];
+    limb(S0, E, 0.05, 0.042, woman ? B : skin); limb(E, H, 0.042, 0.03, skin); if (near) add(new THREE.OctahedronGeometry(0.048), skin, ...H);
+  }
+  const g = mergeGeometries(P.map((q) => (q.index ? q : q.setIndex([...Array(q.attributes.position.count).keys()]))), false);
+  const f = { p: [...g.attributes.position.array], n: g.attributes.normal.array, c: [...g.attributes.color.array], i: [...g.index.array] }; plain.set(key, f); return f;
+}
+
 // seats: [{ x, y, z, yaw, act, s }] (metres of the group); o: { tris a person, bodies (how many different ones), hop (they cheer) }
+// plain: a great crowd, of our own shapes (crowdFigure)
 // Fills the group when the figures are there.  mat: the plain painted material (prop_plain.js)
+export { crowdFigure };
 export async function onlookers(g, group, seats, mat, o = {}) {
   const list = townWalkers(g.manifest, g.c.hero.c, 40) || g.manifest.characters.filter((c) => c.id !== g.c.hero.c.id);
   const here = list.filter((c) => !g.c.bodyHere || g.c.bodyHere(c.id)), many = o.bodies || 5;
@@ -63,7 +101,8 @@ export async function onlookers(g, group, seats, mat, o = {}) {
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), v = V(); let sat = 0;
   for (const [j, s] of seats.entries()) {
     let f = null; const r = Math.abs(Math.sin(j * 91.7 + 3)); 
-    try { f = await figure(g, who[Math.floor(r * 997) % who.length], s.act, j % 2, s.near ? 520 : o.tris || 420); } catch { f = null; }
+    if (o.plain) f = crowdFigure(s.act, Math.floor(r * 997) % 24, !!(s.near || o.near));
+    else try { f = await figure(g, who[Math.floor(r * 997) % who.length], s.act, j % 2, o.tris || 1100); } catch { f = null; }
     if (group.userData.gone) return 0;
     if (!f) continue;
     const T = parts[side(s, j)], k = 0.8 + 0.28 * Math.abs(Math.sin(j * 37.1)), size = (s.s || 1) * (0.95 + 0.09 * Math.abs(Math.sin(j * 17.3)));
