@@ -78,7 +78,7 @@ export class MapLand {
     // Bharata: the sea, the land, the mountains, the desert, the rivers (strongest zoomed out)
     ctx.fillStyle = '#4f7f90'; ctx.fillRect(0, 0, w, h);
     // (the colours of the painted land, so the two meet without a seam)
-    this.poly(ctx, M, COAST, '#8f8a62'); this.poly(ctx, M, LANKA, '#8f8a62');
+    this.poly(ctx, M, COAST, '#a89a6c'); this.poly(ctx, M, LANKA, '#a89a6c');
     this.poly(ctx, M, DESERT, 'rgba(190,164,118,0.9)');
     this.poly(ctx, M, HIMAVAT, '#8b8574');
     if (s < 60) {
