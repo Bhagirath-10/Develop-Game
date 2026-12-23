@@ -75,9 +75,11 @@ export class Radar {
     const moved = Math.hypot(me.x - P.x, me.y - P.y) * 1000, tMoved = Math.hypot(tg.x - P.tx, tg.y - P.ty) * 1000;
     // (no way found last time to the same target: try again only now and then, a failed search is the costly kind)
     const want = !(tMoved < 6) || (this.route && !this.routeOk ? now - P.t > 6000 : moved >= REPLAN_M || (now - P.t >= REPLAN_MS && moved > 1.5) || !this.route);
+    // a town's walls came in: the line made without them ran straight at the wall, planned again at once
+    let built = 0; for (const e of this.o.world.tiles.values()) if (e.collider) built++; const fresh = built !== P.built && this.route; if (built !== P.built) { P.built = built; if (fresh) this.job = null; }
     // a plan still running while the hero has gone far from where it started (a gallop, a slow phone): start again
     if (this.job && moved > 50) this.job = null;
-    if (!this.job && want && (now - P.t > 400 || !(tMoved < 6) || force)) {
+    if (!this.job && (want || fresh) && (now - P.t > 400 || !(tMoved < 6) || force || fresh)) {
       // far, or off the built tiles: along the land's roads (src/land/roads.js); near in the town: the walk grid
       const land = o_land(this), far = land && (Math.hypot(tg.x - me.x, tg.y - me.y) > 1.2 || !this.o.world.tileAt(me.x, me.y) || !this.o.world.tileAt(tg.x, tg.y));
       const lr = far ? land.route(me, tg) : null;
