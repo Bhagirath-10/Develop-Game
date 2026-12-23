@@ -93,11 +93,20 @@ export class Moves {
       const land = s.pos.clone().addScaledVector(dir, face.distance + 1.0);
       const fy = h.floorAt(land, top + 0.1);
       if (fy !== null && fy < top - 0.3 && !h.wallAhead(V(over.x, top + 0.05, over.z), dir, 0.6) && this.landClear(land.setY(fy))) return { kind: 'vault', top, land };
-      return { kind: 'climb', top, land: over.clone().addScaledVector(dir, 0.3).setY(top) };
+      return this.ledge(over, dir, top);
     }
     // a ledge he can pull himself onto: room on top (nothing at head height there)
     if (h.wallAhead(V(over.x, top + 0.05, over.z), dir, 0.4)) return null;
-    return { kind: 'climb', top, land: over.clone().addScaledVector(dir, 0.3).setY(top) };
+    return this.ledge(over, dir, top);
+  }
+  // up onto what is under his feet there, as deep on it as it goes and clear; on a thin wall he stood in the air behind
+  // it and fell into the trunk or the man there (doc 21 A14)
+  ledge(over, dir, top) {
+    for (const on of [0.3, 0.05, -0.1]) {
+      const land = over.clone().addScaledVector(dir, on).setY(top), f = this.h.floorAt(land, top + 0.1);
+      if (f !== null && f > top - 0.15 && this.landClear(land)) return { kind: 'climb', top, land };
+    }
+    return null;
   }
 
   // where a vault ends: not in a trunk, a prop, a wall or a person (game/solid.js); else there is no vault
