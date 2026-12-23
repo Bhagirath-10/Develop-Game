@@ -11,7 +11,7 @@
 import * as THREE from 'three';
 import * as R from './city_rules.js';
 import { runDress, wornOf, clothesReady } from './city_look.js';
-import { clipOf, actPose, dropOf, KEY, KEYS, makeKit, Stills, thingKit, toolAt, toolGeo, useOf, WALK, RUNS } from './city_stills.js';
+import { clipOf, actPose, dropOf, KEY, KEYS, POSES, makeKit, Stills, thingKit, toolAt, toolGeo, useOf, WALK, RUNS } from './city_stills.js';
 import { setClip } from '../people.js';
 import { crowd } from '../render/crowd.js';
 import { burns } from '../render/burning.js';
@@ -272,6 +272,8 @@ export class Market {
   // his pose now, laid over the clip (city_life.js poseAll)
   pose(n) {
     const p = n.still, rig = n.rig; if (n.hail > 1.9 && !/c$/.test(p.does) && p.tr >= 1) p.left = 0;
+    // (his clip keeps the still body's time: with a clock of its own a hand stood up to 20 cm elsewhere when they were exchanged)
+    const A = rig.anim, clip = clipOf(p.a); if (A && A.act[clip] && A.by[clip] && clip === clipOf(p.b)) { const u = POSES[KEYS[p.a]].at, w = POSES[KEYS[p.b]].at; A.act[clip].time = (u + (w - u) * p.k) * A.by[clip].duration; }
     actPose(rig, n.obj, p.a, p.b, p.k); const d = dropOf(p.a, p.b, p.k); if (d) rig.root.position.y -= d * (rig.height / 1.75);
     if (n.toolM && n.toolM.parent) { n.obj.updateWorldMatrix(true, true); toolAt(n.toolId, rig, n.obj, useOf(n.toolId, p.a, p.b, p.k), n.toolM.matrix); n.toolM.matrixWorldNeedsUpdate = true; }
   }
@@ -306,17 +308,18 @@ export class Market {
     }
     this.force = false;
     // too much for the machine: every step of detail a little nearer; room again: a little further
-    const B = this.budget(); if (sum > B) this.near = Math.max(0.5, near * (sum > B * 1.15 ? 0.85 : 0.95)); else if (sum < B * 0.8 && near < 1.25) this.near = Math.min(1.25, near * 1.02);
+    const B = this.budget(); if (sum > B) this.near = Math.max(0.3, near * (sum > B * 1.15 ? 0.85 : 0.95)); else if (sum < B * 0.8 && near < 1.25) this.near = Math.min(1.25, near * 1.02);
     this.full(out); if (S.dirty) for (const o of this.out) { o.seen = false; S.set(o.x_, -1); } S.end(); this.stat.ms = performance.now() - t0; this.stat.avg = this.stat.avg * 0.97 + this.stat.ms * 0.03; this.stat.tris = S.tris;
   }
   lod(o, x_, x, y, d, r, k) {
     // (in the picture: a little before he is in it, and out of the list only when he is well out of it)
-    const C = this.C; if (this.phone && d > (x_.lod < 0 ? 86 : 90)) { o.seen = false; this.S.set(x_, -1); return; }      // (on a phone a person there is eight pixels high)
+    // (below 0.5 the steps stay where they are and the farthest people are left out: fewer of them, never torn clothes)
+    const C = this.C, far = o.role && k < 0.5 ? 172 * k : 86; k = Math.max(0.5, k); if (this.phone && d > (x_.lod < 0 ? far : far + 4)) { o.seen = false; this.S.set(x_, -1); return; }      // (on a phone a person there is eight pixels high)
     _s.center.set(x - C.ox, C.state.pos.y + 0.8, C.oy - y); _s.radius = r + 0.9; if (!_f.intersectsSphere(_s)) { if (x_.lod < 0) { o.seen = false; return; } _s.radius = r + 4; if (!_f.intersectsSphere(_s)) { this.out.push(o); return; } }
     o.seen = true; let l = 0; for (let i = 0; i < 3; i++) if (d > LOD[i] * k * (x_.lod >= 0 && x_.lod <= i ? 1.07 : 0.95)) l = i + 1; if (this.step === 2 && l === 0) l = 1; this.S.set(x_, l);
   }
   full(out) {
-    const C = this.C, L = this.close; if (!L.length || !C.was || this.held) return; L.sort(byNear); const most = this.fulls();
+    const C = this.C, L = this.close; if (this.held) { const k = L.findIndex((p) => p.id === this.held.only); if (k < 0) return; L.splice(0, L.length, L[k]); } if (!L.length || !C.was) return; L.sort(byNear); const most = this.fulls();
     for (let i = 0; i < L.length && i < most; i++) {
       const p = L[i]; if (out >= most) {      // the farthest of the full ones gives way to a nearer one
         let far = null, fd = p.dh + 1.6; for (const q of this.people) if (q.n && q.n.tl.mode === 'post' && !q.n.busy && !C.talking(q.n)) { const d = R.hyp(q.x - C.wx(C.state.pos), q.y - C.wy(C.state.pos)); if (d > fd) { fd = d; far = q; } } if (!far) break; this.swapOut(far); out--; }
@@ -356,7 +359,7 @@ export class Market {
       // one of them from close by, from a side of his: deg 0 his face, 180 his back (the picture as a data link)
       portrait: ({ id, deg }) => { const p = M.people.find((x) => x.id === id), cam = C.camera.clone(), a = p.yaw + (deg * Math.PI) / 180, y = p.z + (p.seat > 0.1 || p.role === 'mat' ? 0.5 : 0.86), x = p.x - C.ox, z = C.oy - p.y, G = C.g.c.renderer, r = 2.9; let top = C.world.root; while (top.parent) top = top.parent; cam.fov = 40; cam.near = r - 1;      // (who stands between is cut away)
          cam.position.set(x + Math.sin(a) * r, y + 0.5, z + Math.cos(a) * r); cam.lookAt(x, y, z); cam.updateProjectionMatrix(); cam.updateMatrixWorld(true); if (p.n) { p.n.rig.root.visible = true; } G.render(top, cam); return G.domElement.toDataURL('image/jpeg', 0.92); },
-      hold: (v) => { M.held = v; if (v) for (const p of M.people) if (p.n) M.swapOut(p); }, pause: (v) => { M.paused = v; }, show: (v) => { if (M.S && M.S.mesh) M.S.mesh.layers.mask = v ? 1 : 0; },
+      hold: (v) => { M.held = v; if (v === true) for (const p of M.people) if (p.n) M.swapOut(p); }, pause: (v) => { M.paused = v; }, show: (v) => { if (M.S && M.S.mesh) M.S.mesh.layers.mask = v ? 1 : 0; },
       trace: () => M.trace.slice(), on: (v) => { M.on = v; if (!v) { M.hideAll(); for (const s of M.sites.values()) M.drop(s); M.sites.clear(); } }, alarm: (r = 25) => C.bus.emit('Commotion', { pos: C.state.pos.clone(), radius: r, kind: 'fight' }), calm: () => { for (const p of M.people) p.calm = 0; C.live.forEach((n) => { n.tl.calmAt = 0; }); },
       // a full one beside the still one he took the place of: how far apart the same corners are now (m), the colours' difference (0..1)
       compare: () => M.people.filter((p) => p.n && p.n.tl.mode === 'post').map((p) => {
