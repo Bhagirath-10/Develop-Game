@@ -1100,6 +1100,7 @@ export class Game {
     this.cine = { conv, shot: null };
     this.hud.letterboxOn(true);
     if (conv === 'c_the_test') { this.flash(); this.stageTest(); }
+    this.settled.aside(true);
     // a scene that says where the player stands (hero_at): there, facing the first who speaks, behind a short dark
     const def = (this.def.dialogue || []).find((d) => d.id === conv), at = def && def.hero_at && this.locF0(def.hero_at);
     if (at) { const mt = this.c.heroControls && this.c.heroControls.mount; if (mt && mt.driving) mt.leaveChariot(); else if (mt && mt.riding) mt.dismount(true); this.flash(); const n = this.npcByMission(def.lines[0].speaker); this.placeHero(at, n ? yawTo(at, n.pos) : undefined);

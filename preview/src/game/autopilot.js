@@ -23,6 +23,7 @@ const P = (def, k) => (def && def.params && def.params[k] !== undefined ? def.pa
 const LONG_M = 1500;         // a road longer than this is skipped (as the engine's "skip journey"), recorded; never with opts.honest
 const SPRINT = 6.6, SWIM = 1.5, OX = 2.8;      // the hero's sprint, and his swim (slow 1.15, fast 1.9; player/moves.js), a bullock cart (player/mount.js)
 
+const STEP_DOWN = /^(go_to|talk_to|watch_cutscene|collect|deliver|choose|wait|minigame|defeat)$/;
 export class Autopilot {
   constructor(game, opts = {}) {
     this.g = game; this.on = true; this.paused = false;
@@ -302,7 +303,8 @@ export class Autopilot {
     } else {
       // on wheels he turns round and round before a stair: near the place he gets off, as a player does (the carpets of ch10)
       const F = this.feet, m = F.seat && F.ctl.mount, rides = ['drive_chariot', 'race'].includes((g.runner && g.runner.tracker.active.find((x) => x.state === 'active') || { def: {} }).def.type);
-      if (m && m.driving && !rides && len < 120 && ((F.ring && F.ring.k > 1) || (F.stuck && F.stuck.k > 2))) { m.leaveChariot(); F.way = F.ring = F.stuck = null; this.note('on-foot', 'got off the chariot where it could go no farther'); }
+      if (m && m.driving && !rides && !g.sys.vehicle && len < 10 && STEP_DOWN.test((g.runner.tracker.active.find((x) => x.state === 'active') || { def: {} }).def.type)) { m.leaveChariot(); F.way = F.ring = F.stuck = null; this.note('on-foot', 'stepped down beside the one he came to'); }          // (nobody turns a team round and round before the man he will speak to)
+      else if (m && m.driving && !rides && len < 120 && ((F.ring && F.ring.k > 1) || (F.stuck && F.stuck.k > 2))) { m.leaveChariot(); F.way = F.ring = F.stuck = null; this.note('on-foot', 'got off the chariot where it could go no farther'); }
       F.go(p, speed, dt, stop);
     }
     this.why = `${why} ${Math.round(len)} m to go`;

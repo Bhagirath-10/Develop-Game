@@ -495,7 +495,7 @@ export class MissionWorld {
     if (drift && spots.length) this.setDrift(spots[0], drift);
     const see = P(d, 'spot_by') ? Number(P(d, 'see_m')) || 16 : 0;      // seen from a chariot, not picked up by hand
     for (const s of spots) this.addPickup({ ...s, objectiveId: d.id, see });
-    this.loads.begin(d); if (!see && !drift) for (const p of this.pickups) if (p.objectiveId === d.id) g.settled.piece(p);          // (each piece where a man can come to it)
+    this.loads.begin(d); if (!see && !drift) g.settled.aside(); if (!see && !drift) for (const p of this.pickups) if (p.objectiveId === d.id) g.settled.piece(p);          // (each piece where a man can come to it)
     void c;
   }
   // where the pieces of a trail lie: on the line from -> end, or through the corners of params.trail_way (km points: a
