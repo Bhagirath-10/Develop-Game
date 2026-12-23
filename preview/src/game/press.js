@@ -5,7 +5,7 @@
 //   stampede  a crowd runs over the way: { "who": "npc_a_townsman", "n": 4 }.  Whoever is run into is hurt and thrown back.
 //   shadow    somebody walks after him: { "who": "kanaka", "gap_m": 15, "lose_m": 34, "seen_flag": "x" }.  More than
 //             lose_m away for three seconds and he has lost him; at the end of the way with him behind sets the flag.
-// Each person is one of the page's ordinary people (3 on a phone, n else); nothing is made when no param asks.
+// Each person is one of the page's ordinary people (3 on a phone and always 3 who press, n else); nothing is made when no param asks.
 import * as THREE from 'three';
 import { RQ } from '../render/quality.js';
 import { audio } from '../audio/audio.js';
@@ -41,7 +41,8 @@ export class Press {
   }
   guarded() { const O = this.on; const x = O.d.target && this.sys.entities(O.d.target)[0]; const km = !x && O.d.location && this.sys.ctx.resolveLocation(O.d.location); return x ? x.pos : km ? this.g.kmToF0(km) : null; }
   fill() {
-    const O = this.on, g = this.g, n = Math.min(O.c.n || 4, RQ.phone ? 3 : 6); const hero = g.heroF0(), at = O.kind === 'press' ? this.guarded() : hero; if (!at) return;
+    const O = this.on, g = this.g, n = Math.min(O.c.n || 4, RQ.phone || O.kind === 'press' ? 3 : 6);         // (those who press: three on every machine, one every 3 s)
+    const hero = g.heroF0(), at = O.kind === 'press' ? this.guarded() : hero; if (!at) return;
     for (let i = O.list.length; i < n; i++) { const a = O.kind === 'press' ? i * 6.283 / n + 0.4 : 0; const x = this.spawn(O.d, O.c, i, O.kind === 'press' ? at.clone().add(V(Math.sin(a) * 13, 0, Math.cos(a) * 13)) : hero.clone()); if (!x) return; x.pr = { a, wait: 1 + i * 2.2, back: 0 }; x.ai = (y, h, dt) => this.move(y, h, dt); O.list.push(x); if (O.kind === 'run') this.lane(x, hero, 8 + i * 5); }
   }
   // a runner starts ahead of the hero, to one side, and runs across his way

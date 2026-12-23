@@ -95,7 +95,9 @@ export class Dangers {
     if (b.at && flat(hero).distanceTo(flat(b.at)) > b.within) return;
     if (!this.ring) this.build(); b.t -= dt;
     if (b.t <= 0 && !this.drop) {
-      const S = g.state, ahead = V(Math.sin(S.yaw), 0, Math.cos(S.yaw)).multiplyScalar(Math.min(4.5, (S.speed || 0) * 1.2)); this.drop = { at: g.onGround(hero.clone().add(ahead).add(V(Math.random() - 0.5, 0, Math.random() - 0.5))), t: 0 }; b.t = b.every * (0.8 + Math.random() * 0.4);
+      const S = g.state, ahead = V(Math.sin(S.yaw), 0, Math.cos(S.yaw)).multiplyScalar(Math.min(4.5, (S.speed || 0) * 1.2)); const to = hero.clone().add(ahead).add(V(Math.random() - 0.5, 0, Math.random() - 0.5));
+      if (b.last && flat(to).distanceTo(flat(b.last)) < 3) { const w = flat(to).sub(flat(b.last)); if (w.lengthSq() < 0.01) w.set(1, 0, 0); to.copy(b.last).addScaledVector(w.normalize(), 3); }      // (never twice in a row on the same spot)
+      this.drop = { at: g.onGround(to), t: 0 }; b.last = this.drop.at.clone(); b.t = b.every * (0.8 + Math.random() * 0.4);
       if (this.drop.at.y < WATER_Y) this.drop.at.y = WATER_Y; this.ring.position.copy(this.drop.at).add(V(0, 0.09, 0)); this.ring.visible = true; this.beam.rotation.y = Math.random() * 6.3;
     }
     const D = this.drop; if (!D) return; D.t += dt; this.ring.material.opacity = 0.45 + 0.4 * Math.sin(D.t * 14);
