@@ -771,7 +771,7 @@
     },
     {
       "kind": "design",
-      "note": "Places: loc_royal_stables = royal stables of Hastinapura; new loc_minister_house = a minister's house on the street south of poi raja_nivesana (Hastinapura); loc_hastina_steps = poi hastina_steps."
+      "note": "Places: loc_royal_stables = royal stables of Hastinapura; new loc_minister_house = a minister's house at the corner of the main street, south of poi raja_nivesana (Hastinapura); loc_hastina_steps = poi hastina_steps."
     },
     {
       "kind": "design",

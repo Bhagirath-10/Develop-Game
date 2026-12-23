@@ -66,6 +66,9 @@ for (const [n, p] of plays.entries()) {
         window.__late = { want: null, ready: null, t: 0, seen: [] };
         g.bus.on('StageStarted', (e) => { window.__late.seen.push(e.stageId); window.__late.want = e.stageId; window.__late.t = ap.simT; });
         if (g.runner.ctx?.stageId) window.__late.want = g.runner.ctx.stageId;
+        // where a team has to stop: how much is free round the goal, to every side (m, 12 at most), and where he stood
+        window.__late.rooms = []; const flat2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), room = (p) => { const D = p.clone(); let r = 12; for (let k = 0; k < 24; k++) { D.set(Math.sin(k * Math.PI / 12), 0, Math.cos(k * Math.PI / 12)); while (r > 0.5 && g.c.wallAhead(g.sceneOf(p), D, r)) r -= 0.5; } return r; };
+        g.bus.on('ObjectiveEnded', (e) => { const o = (g.def.stages.find((s) => s.id === g.runner.ctx?.stageId)?.objectives || []).find((x) => x.id === e.objectiveId), km = o && ['drive_chariot', 'race'].includes(o.type) && o.location && g.runner.ctx.resolveLocation(o.location); if (km) { const p = g.onGround(g.kmToF0(km)); window.__late.rooms.push(`${o.id} at ${o.location}: ${room(p)} m free, he stopped ${flat2(p, g.heroF0()).toFixed(1)} m from it`); } });
         // (honest: a small game runs in real time, so the clock of the play does too while one is open; else its minutes are not a player's)
         if (ap.opts.honest) { const frame = ap.frame.bind(ap), fast = ap.opts.simPerFrame; ap.frame = (dt) => { ap.opts.simPerFrame = g.runner.clockHeld && g.runner.clockHeld() ? ap.opts.step : fast; frame(dt); }; }
         const watch = ap.watch.bind(ap);
@@ -87,6 +90,7 @@ for (const [n, p] of plays.entries()) {
   console.log(`${ok ? 'ok   ' : 'FAIL '} ${p.id} (answer ${p.choice}${p.flags.length ? ', ' + p.flags.map((f) => f.join('=')).join(' ') : ''}): ${st.status} in ${Math.round((Date.now() - t0) / 1000)} s; ${face.lines} lines of scenes looked at for the speaker's face; stages ${seen.join(' > ')}${ok ? '' : ` | at ${st.stage}: ${st.why || ''} | fails ${JSON.stringify(st.fails || []).slice(0, 300)} | ${errors.join(' | ')}`}`);
   if (!ok && (st.held || st.jumps)) console.log(`      held ${JSON.stringify(st.held || null).slice(0, 700)}; ways refused ${JSON.stringify((st.jumps || {}).refused || []).slice(0, 500)}`);
   if (st.gaps) console.log(`      result ${JSON.stringify(st.result || {}).slice(0, 400)}`);
+  { const rooms = await page.evaluate(() => window.__late.rooms).catch(() => []); if (rooms && rooms.length) console.log(`      room for the team: ${rooms.join('; ')}`); }
   if (process.env.HONEST === '1') console.log(`      game time ${st.simSeconds} s; each stage from second ${JSON.stringify(st.stageAt || {})}; jumps ${st.teleports}, road skipped ${st.skippedKm} km; longest: ${(await page.evaluate(() => Object.entries(window.__late.spent).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, v]) => `${Math.round(v)} s ${k}`)).catch(() => [])).join(' | ')}`);
   await ctx.close().catch(() => {});
 }
