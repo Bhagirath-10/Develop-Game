@@ -22,7 +22,7 @@ export const W = {
     // carrying
     carrying_stone: 'Stone in hand', carrying_pot: 'Pot in hand', stone: 'stone', pot: 'pot', noise: 'A noise',
     // mount
-    horse_coming: 'Your horse is coming', horse_far: 'Horse too far', chariot_coming: 'Your chariot is coming', chariot_here: 'Chariot ready',
+    horse_coming: 'Your horse is coming', horse_far: 'Horse too far', horse_shore: 'Call your horse from the bank', too_deep: 'Too deep to go on', chariot_coming: 'Your chariot is coming', chariot_here: 'Chariot ready',
     gait_stop: 'Halt', gait_walk: 'Walk', gait_trot: 'Trot', gait_canter: 'Canter', gait_gallop: 'Gallop', horse_tired: 'Horse is tired',
     // fights
     locked: 'Locked on', parry: 'Parry!', counter: 'Counter!', blocked: 'Blocked', guard_broken: 'Guard broken', out_of_breath: 'Out of breath',
@@ -66,7 +66,7 @@ export const W = {
     satchel_title: 'झोला', quick: 'झटपट', use: 'लें', set_quick: 'झटपट में रखें', empty_bag: 'झोला खाली', ate: 'खाया', drank: 'पिया',
     full_health: 'चोट नहीं', prana: 'प्राण', bala: 'बल', dhyana_bar: 'ध्यान',
     carrying_stone: 'हाथ में पत्थर', carrying_pot: 'हाथ में घड़ा', stone: 'पत्थर', pot: 'घड़ा', noise: 'आवाज़',
-    horse_coming: 'घोड़ा आ रहा है', horse_far: 'घोड़ा बहुत दूर', chariot_coming: 'रथ आ रहा है', chariot_here: 'रथ तैयार',
+    horse_coming: 'घोड़ा आ रहा है', horse_far: 'घोड़ा बहुत दूर', horse_shore: 'किनारे से घोड़ा बुलाएँ', too_deep: 'आगे पानी गहरा है', chariot_coming: 'रथ आ रहा है', chariot_here: 'रथ तैयार',
     gait_stop: 'रुका', gait_walk: 'कदम', gait_trot: 'दुलकी', gait_canter: 'मंद दौड़', gait_gallop: 'सरपट', horse_tired: 'घोड़ा थका',
     locked: 'लक्ष्य बँधा', parry: 'वार काटा!', counter: 'पलटवार!', blocked: 'रोका', guard_broken: 'रक्षा टूटी', out_of_breath: 'साँस फूली',
     yields: 'हार मानता है', you_yield: 'आपने हार मानी', spar_start: 'अभ्यास: केवल मुक्के', spar_won: 'आप जीते',
