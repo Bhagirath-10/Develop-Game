@@ -739,6 +739,7 @@ function treeAt(p, pad = 0) {
 }
 
 function updateHero(dt) {
+  if (!state.fast) outOfFloor();
   if (ctl) { ctl.move(dt); recentre(); return; }    // the hero's own moves (src/game/player/moves.js)
   const locked = game && game.inputLocked();     // cutscenes, mission screens
   const f = locked ? 0 : (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0) - stick.y - tune.pad.y;
@@ -1144,10 +1145,19 @@ addEventListener('resize', () => {
 });
 
 // put the hero exactly at a km point (a save put back): on the floor under z (m) or on the ground, facing deg (0 north)
+// the ground at p, or a floor built on it up to 2 m higher (game.js ground): set down on the earth under the king's hall,
+// he stood in its floor
+function raised(p) { return game && game.ground && game.root ? game.ground(p.clone().sub(game.root.position)) : null; }
+// the building he stands in came after him: once, when the walls of his piece of the map are there, up onto its floor
+let stoodIn = null;
+function outOfFloor() {
+  const e = world.tileAt(world.toWorldKm(state.pos).x, world.toWorldKm(state.pos).y), c = (e && e.collider) || null; if (c === stoodIn) return; stoodIn = c; if (!c) return;
+  const y = raised(state.pos); if (y !== null && y - state.pos.y > 0.3 && y - state.pos.y < 2.1) { state.pos.y = y; state.vy = 0; }
+}
 function placeKm(x, y, z, deg) {
   const p = world.toLocal(x, y);
   const f = z != null ? floorAt(p, z) : null;
-  p.y = f ?? world.heightAt(p, false) ?? 0;
+  p.y = f ?? raised(p) ?? world.heightAt(p, false) ?? 0;
   // a save put back: if someone or something stands there now, the free spot beside it (game/solid.js)
   if (solid && solid.on && !solid.clearAt(p, { self: state })) p.copy(solid.safeSpot(p, { self: state, maxR: 2 }));
   state.pos.copy(p); state.vy = 0; state.speed = 0;
