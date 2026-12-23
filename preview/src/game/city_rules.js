@@ -76,7 +76,8 @@ export const DYES = {
 };
 const FOR = {
   man: { lower: ['cotton', 'white', 'ochre', 'faded', 'earth', 'moss', 'brick', 'cotton'], upper: ['madder', 'indigo', 'turmeric', 'leaf', 'cotton', 'saffron', 'earth', 'plum'], head: ['madder', 'white', 'saffron', 'indigo', 'moss', 'turmeric', 'cotton', 'faded'] },
-  woman: { lower: ['madder', 'indigo', 'turmeric', 'leaf', 'plum', 'brick', 'saffron', 'faded', 'cotton'], upper: ['turmeric', 'indigo', 'madder', 'leaf', 'white', 'plum', 'ochre'], head: ['madder', 'turmeric', 'white', 'leaf', 'saffron', 'faded', 'brick', 'plum', 'indigo'] },
+  // (no brick for women: beside the skin it reads as skin, and a covered back looked bare)
+  woman: { lower: ['madder', 'indigo', 'turmeric', 'leaf', 'plum', 'moss', 'saffron', 'faded', 'cotton'], upper: ['turmeric', 'indigo', 'madder', 'leaf', 'white', 'plum', 'ochre'], head: ['madder', 'turmeric', 'white', 'leaf', 'saffron', 'faded', 'moss', 'plum', 'indigo'] },
   guard: { lower: ['cotton', 'white'], upper: ['madder'], head: ['madder', 'brick'] },
 };
 FOR.old = { ...FOR.man, lower: ['white', 'cotton', 'white', 'ochre'], head: ['white', 'cotton', 'saffron'] };
