@@ -65,7 +65,7 @@ async function partTitle() {
     await sleep(500); const p = { x: VP.width * fx, y: VP.height * fy };
     // (a double tap is two taps within 0.4 s by the page's own clock, sent in one go; a busy machine may still send the second one later:
     // that is a tap on the menu the player has seen, and it is tried again)
-    await P.E(() => { if (window.__hit) return; window.__hit = []; for (const k of ['pointerdown', 'pointerup', 'pointercancel', 'click']) window.addEventListener(k, (e) => window.__hit.push([k, Math.round(e.timeStamp), Math.round(performance.now()), String(e.target.className || e.target.nodeName), e.target.isConnected, window.__preview.ui.mode]), true); });
+    await P.E(() => { if (window.__hit) return; window.__hit = []; for (const k of ['pointerdown', 'pointerup', 'pointercancel', 'click']) window.addEventListener(k, (e) => window.__hit.push([k, Math.round(e.timeStamp), Math.round(performance.now()), String(e.target.className || e.target.nodeName), e.target.isConnected, window.__preview.ui.mode()]), true); });
     if (twice) await P.E(() => { window.__taps = []; window.addEventListener('pointerdown', (e) => window.__taps.push(e.timeStamp), true); });
     for (let k = 0; k < 5; k++) {
       if (!twice) { await P.tapAt(p, 60); break; }
