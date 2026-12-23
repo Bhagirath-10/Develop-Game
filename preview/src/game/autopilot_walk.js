@@ -47,7 +47,7 @@ export class Feet {
     this.put(q); this.jumps.made++; return true;
   }
   put(q) { const g = this.g, s = g.state; s.pos.copy(g.sceneOf(q)); s.vy = 0; s.speed = 0; if (this.seat) this.seat.pos.copy(s.pos); this.way = null; this.stuck = null; this.out = null; }
-  refuse(q, reason, why) { const b = this.ways.km(q), t = `${why || ''}: no way to ${b.x.toFixed(4)},${b.y.toFixed(4)} (${reason})`; if (!this.jumps.refused.includes(t) && this.jumps.refused.length < 30) { this.jumps.refused.push(t); this.g.hub.log('autopilot: jump refused, ' + t); } }
+  refuse(q, reason, why) { const b = this.ways.km(q), at = `no way to ${b.x.toFixed(2)},${b.y.toFixed(2)}`, t = `${why || ''}: ${at} (${b.x.toFixed(4)},${b.y.toFixed(4)}: ${reason})`; if (!this.jumps.refused.some((x) => x.includes(at)) && this.jumps.refused.length < 30) { this.jumps.refused.push(t); this.g.hub.log('autopilot: jump refused, ' + t); } }
   // over a long road: to the point `left` metres before its end, on the way itself; is that in a river, then to this side of it
   skip(p, left) {
     const r = this.reach(p); if (!r.pts) { this.refuse(p, r.why, 'long road'); return 0; } const W = this.ways, pts = [this.g.heroF0(), ...r.pts]; let m = left, i = pts.length - 1;
@@ -67,6 +67,12 @@ export class Feet {
     return p;
   }
 
+  // the spot `gap` metres behind somebody, on the way he came; before he has gone that far, straight behind him if that is open
+  behind(n, gap, dir) {
+    let T = this.track; const p = n.pos, l = T && T.pts[T.pts.length - 1]; if (!T || T.n !== n || d2(l, p) > 8) T = this.track = { n, pts: [V().copy(p)] }; else if (d2(l, p) > 0.6) { T.pts.push(V().copy(p)); if (T.pts.length > 160) T.pts.splice(0, 40); }
+    let left = gap, at = p; for (let i = T.pts.length - 1; i >= 0; i--) { const q = T.pts[i], d = d2(at, q); if (d >= left) return this.g.onGround(V(at.x + (q.x - at.x) * left / d, 0, at.z + (q.z - at.z) * left / d)); left -= d; at = q; }
+    const s = this.g.onGround(V(at.x + dir.x * left, 0, at.z + dir.z * left)); return this.ways.clear(at, s, 0.4, true) ? s : V().copy(at);
+  }
   // where to creep to on the way to p: p itself, or the next corner round what stands between (looked at every 3 s anew)
   lead(p) {
     const h = this.g.heroF0(), ok = (q) => this.ways.clear(h, this.g.onGround(V(q.x, 0, q.z)), 0.45, true); if (ok(p)) { this.leads = null; return p; }

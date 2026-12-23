@@ -635,7 +635,7 @@ export class Autopilot {
     const lo = num('min_distance_m') || num('min_m') || num('min_gap_m') || num('keep_distance_m') || between(d, 0);
     const hi = num('max_distance_m') || num('leash_m') || num('max_gap_m') || num('keep_within_m') || num('max_m') || num('lose_distance_m') || between(d, 1);
     const gap = catchM ? catchM * 0.5 : lo > 0 ? Math.min(lo + Math.max(2, Math.min(6, hi ? (hi - lo) * 0.2 : 3)), hi ? hi - 3 : 1e9) : 5;
-    const want = tgt.pos.clone().addScaledVector(behind.normalize(), gap);
+    const want = this.feet.behind(tgt, gap, behind.normalize());          // in his steps, as a player follows: never a spot in a house beside him
     // someone (the followed one, a guard) must not see the player: creep after him out of their view, never jump
     if (this.watched(want) && flat(want).distanceTo(flat(g.heroF0())) < 45) { this.sneakTo(want, 3, dt, `${d.id}: following ${d.target}`); return; }
     if (this.opts.honest) this.travel(want, g.sys.vehicle ? SPEED.chariot : catchM ? SPRINT : SPEED.run, dt, 0.3, d.id);
@@ -668,9 +668,11 @@ export class Autopilot {
     if (c.type === 'all' || c.type === 'any') { for (const x of c.of || []) this.helpCondition(x, o, dt); return; }
     if (c.type === 'distance_greater' || c.type === 'distance_less') {
       const other = this.posOf(c.npc ?? c.location ?? c.entity); if (!other) return;
-      const h = this.g.heroF0(); const dir = flat(h).sub(flat(other)); if (dir.lengthSq() < 1e-6) dir.set(1, 0, 0); dir.normalize();
+      const g = this.g, h = g.heroF0(); const dir = flat(h).sub(flat(other)); if (dir.lengthSq() < 1e-6) dir.set(1, 0, 0); dir.normalize();
       const want = c.type === 'distance_greater' ? c.meters + 10 : Math.max(0.5, c.meters * 0.5);
-      this.travel(other.clone().addScaledVector(dir, want), SPEED.run, dt, 0.5, 'done_when distance');
+      const spot = () => { for (let k = 0; k < 12; k++) { const q = g.onGround(other.clone().addScaledVector(dir.clone().applyAxisAngle(V(0, 1, 0), (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.5), want)); if (this.feet.reach(q).pts) return q; } return other.clone().addScaledVector(dir, want); };
+      if (!this.helpAt || this.simT - this.helpAt.t > 4 || this.helpAt.c !== c) this.helpAt = { t: this.simT, c, q: spot() };
+      this.travel(this.helpAt.q, SPEED.run, dt, 0.5, 'done_when distance');
     }
   }
 
