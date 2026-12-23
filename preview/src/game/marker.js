@@ -20,13 +20,17 @@ function geoms() {
   // one alpha for all of a flat shape, in its colours
   const flat = (g, o) => { const n = g.attributes.position.count, c = new Float32Array(n * 4).fill(1); for (let i = 0; i < n; i++) c[i * 4 + 3] = o; g.setAttribute('color', new THREE.BufferAttribute(c, 4)); return g; };
   const ring = (inner = 0.9, n = 64) => new THREE.RingGeometry(inner, 1, n).rotateX(-Math.PI / 2);
+  // the band of light on the line of a wide ring: h of the radius high, gone at the top
+  const wall = (h, n) => { const g = new THREE.CylinderGeometry(1, 1, h, n, 1, true).translate(0, h / 2, 0), p = g.attributes.position, c = new Float32Array(p.count * 4).fill(1); for (let i = 0; i < p.count; i++) c[i * 4 + 3] = p.getY(i) > h / 2 ? 0 : 0.85; g.setAttribute('color', new THREE.BufferAttribute(c, 4)); return g; };
   shared = {
     beam: mergeGeometries([beam(0.95, 70, 0.3), beam(0.2, 70, 0.75)]),
     area: mergeGeometries([flat(new THREE.CircleGeometry(1, 48).rotateX(-Math.PI / 2), 0.16), flat(ring(), 0.95)]),
     ring: ring(),
-    // a wide place: a ring of a tenth of its size was a yellow road (300 m: 30 m broad, all the ground was gold)
-    mid: mergeGeometries([flat(new THREE.CircleGeometry(1, 48).rotateX(-Math.PI / 2), 0.1), flat(ring(0.96, 80), 0.9)]), midRing: ring(0.96, 80),
-    wide: flat(ring(0.985, 112), 0.8), wideRing: ring(0.985, 112),
+    // a wide place: a ring of a tenth of its size was a yellow road (300 m: 30 m broad, all the ground was gold).  A line
+    // that lies flat 30 m off is less than one dot high and breaks into dashes: a low band of light stands on it
+    mid: mergeGeometries([flat(new THREE.CircleGeometry(1, 48).rotateX(-Math.PI / 2), 0.1), flat(ring(0.96, 80), 0.9), wall(0.012, 80)]), midRing: ring(0.96, 80),
+    broad: mergeGeometries([flat(ring(0.977, 96), 0.9), wall(0.011, 96)]), broadRing: ring(0.977, 96),
+    wide: mergeGeometries([flat(ring(0.985, 112), 0.8), wall(0.008, 112)]), wideRing: ring(0.985, 112),
     gem: new THREE.OctahedronGeometry(0.35, 0).scale(0.8, 1.3, 0.8),
   };
   return shared;
@@ -52,9 +56,9 @@ export function makeMarker(kind) {
   return g;
 }
 
-// which ring for a place of this radius: its line is never broader than 1.4 m; over 90 m he stands in a whole field and
+// which ring for a place of this radius: its line is about a metre broad, never more than 1.4 m; over 90 m he stands in a whole field and
 // sees no ring of it (the beam and the arrow on the map show where)
-export const ringOf = (r) => (r <= 8 ? 'area' : r <= 25 ? 'mid' : r <= 90 ? 'wide' : null);
+export const ringOf = (r) => (r <= 8 ? 'area' : r <= 35 ? 'mid' : r <= 60 ? 'broad' : r <= 90 ? 'wide' : null);
 
 // each frame: the ground ring the size of the place (radius in metres, at least 1.6 m), the pulse running out
 export function poseMarker(m, radius, t) {

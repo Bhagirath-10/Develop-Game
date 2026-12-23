@@ -263,7 +263,8 @@
           },
           "show_blip": false,
           "params": {
-            "conversation": "c_gita"
+            "conversation": "c_gita",
+            "during": true
           }
         }
       ],
