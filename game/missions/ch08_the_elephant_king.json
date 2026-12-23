@@ -177,8 +177,8 @@
           "id": "turn_elephant", "type": "follow",
           "hud": {
             "key": "m.ch08_the_elephant_king.o.turn",
-            "en": "Stay close to the mahout. He takes the elephant to the stockade.",
-            "hi": "महावत के पास रहो। वह हाथी को बाड़े तक ले जाता है।"
+            "en": "Stay close to the mahout, all the way to the stockade.",
+            "hi": "बाड़े तक महावत के पास रहो।"
           },
           "target": "npc_s_mahout", "location": "loc_kheda_stockade", "radius_m": 12,
           "params": { "herd_target": "young_elephant", "torch_steers": true, "cut_to_m": 150 }
@@ -291,7 +291,7 @@
       "interrupt": "drop",
       "lines": [
         { "speaker": "npc_s_mahout", "mood": "urgent", "text": { "key": "d.ch08_the_elephant_king.c_runaway.1", "en": "The young one! He lost his mother in the charge and he is running for the village! Help me turn him!", "hi": "छोटा वाला! धावे में इसकी माँ बिछड़ गई और यह गाँव की ओर भाग रहा है! इसे मोड़ने में मेरी मदद करो!" } },
-        { "speaker": "npc_s_mahout", "mood": "urgent", "text": { "key": "d.ch08_the_elephant_king.c_runaway.2", "en": "No spears! Fire on his left side, I take the right!", "hi": "भाले नहीं! उसकी बाईं ओर आग, दाईं मैं सँभालता हूँ!" } }
+        { "speaker": "npc_s_mahout", "mood": "urgent", "text": { "key": "d.ch08_the_elephant_king.c_runaway.2", "en": "No spears! Walk on his left side, I take the right!", "hi": "भाले नहीं! तुम उसकी बाईं ओर चलो, दाईं मैं सँभालता हूँ!" } }
       ]
     },
     {
