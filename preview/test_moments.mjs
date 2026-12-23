@@ -183,8 +183,9 @@ for (const [tag, dir] of sites) {
         await sleep(1500);
         await page.click('.g-screen.on.sf [data-action="retry"]');
         await until('retried', (x) => x.mission === 'stage' && !x.fail);
-        await sleep(1500);
-        check(`${tier}: after Retry the colour comes back`, !(await F()).grade || (await F()).grade.sat > 0.9, (await F()).grade);
+        await page.waitForFunction(() => { const g = window.__preview.feel.state().grade; return !g || g.sat > 0.9; }, null, { timeout: 30000 * SLOW }).catch(() => {});
+        const gr = (await F()).grade;
+        check(`${tier}: after Retry the colour comes back`, !gr || gr.sat > 0.9, gr);
       }
       // the pass: the band with the numbers, then the card
       if (after) await E(() => window.__preview.feel.hold(true));

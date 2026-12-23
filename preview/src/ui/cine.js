@@ -22,7 +22,14 @@ function scenePoint(world, x, y, up, clearRoofs = true) {
 // the school of arms, then slow dolly shots over the royal palace, the river steps and the streets (the opening's own
 // places, SHOTS below), cut one to the next; a shot whose tiles are not in yet (they stream in behind the title) is
 // passed over.  ?titletour=0: the circle only.
-const TOUR = [{ circle: true, s: 16 }, { shot: 1, s: 12 }, { shot: 3, s: 12 }, { shot: 2, s: 12 }, { shot: 4, s: 12 }];
+// (its own places: the opening's SHOTS change with the opening)
+const TITLE_SHOTS = [
+  { from: [9.3, 9.41, 38], to: [9.2, 9.49, 30], look: [9.0, 9.6, 8] },          // the royal palace
+  { from: [9.58, 9.17, 20], to: [9.61, 9.24, 15], look: [9.78, 9.32, 2] },        // the river steps
+  { from: [8.78, 9.64, 24], to: [8.87, 9.6, 20], look: [9.0, 9.5, 4] },           // streets and the assembly hall
+  { from: [8.86, 9.14, 48], to: [8.79, 9.21, 32], look: [8.7, 9.3, 2] },          // the school of arms
+];
+const TOUR = [{ circle: true, s: 16 }, { shot: 0, s: 12 }, { shot: 1, s: 12 }, { shot: 2, s: 12 }, { shot: 3, s: 12 }];
 export class TitleCam {
   constructor(ctx) { this.ctx = ctx; this.t = 0; this.a0 = 2.35; this.k = 0; this.st = 0; this.tour = new URLSearchParams(location.search).get('titletour') !== '0'; this.cuts = 0; }
   centre() {
@@ -32,7 +39,7 @@ export class TitleCam {
   // the shot's places on loaded tiles
   ready(i) {
     const T = TOUR[i]; if (T.circle) return true;
-    const S = SHOTS[T.shot], w = this.ctx.world;
+    const S = TITLE_SHOTS[T.shot], w = this.ctx.world;
     return !!(w && w.tileAt(S.from[0], S.from[1]) && w.tileAt(S.look[0], S.look[1]));
   }
   update(dt) {
@@ -43,7 +50,7 @@ export class TitleCam {
     }
     const T = TOUR[this.k];
     if (!T.circle) {
-      const S = SHOTS[T.shot], k = ease(Math.min(1, this.st / T.s));
+      const S = TITLE_SHOTS[T.shot], k = ease(Math.min(1, this.st / T.s));
       const a = scenePoint(world, S.from[0], S.from[1], S.from[2]), b = scenePoint(world, S.to[0], S.to[1], S.to[2]);
       camera.position.lerpVectors(a, b, k); camera.lookAt(scenePoint(world, S.look[0], S.look[1], S.look[2], false));
       this.ctx.looks.overview = false;
