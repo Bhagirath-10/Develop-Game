@@ -612,11 +612,12 @@ def shawl(body, rig, mat, seed=5, name='shawl', under=None):
     _, nh, nt = bone_world(rig, 'DEF-spine.004'); _, s2h, _ = bone_world(rig, 'DEF-spine.002'); _, s1h, _ = bone_world(rig, 'DEF-spine.001')
     shs = [bone_world(rig, 'DEF-upper_arm.' + s)[1] for s in 'LR']
     half = abs(shs[0].x - shs[1].x) / 2; cx = (shs[0].x + shs[1].x) / 2; zs_ = (shs[0].z + shs[1].z) / 2
-    sel = (arm < 0.2) & (~head) & (co[:, 2] < nh.z + 0.004) & ((upper < 0.5) | (co[:, 2] > zs_ - 0.07))
+    sel = (arm < 0.2) & (~head) & ((upper < 0.5) | (co[:, 2] > zs_ - 0.07))
     P = co[sel]
     if under is not None: P = np.concatenate([P, under[under[:, 2] > s2h.z - 0.2]])
     neck = co[(~head) & (np.abs(co[:, 2] - (nh.z + 0.02)) < 0.012) & (np.abs(co[:, 0] - cx) < 0.12) & (upper < 0.1)]
     xn = (np.abs(neck[:, 0] - cx).max() if len(neck) else 0.055) + 0.004
+    P = P[(np.abs(P[:, 0] - cx) > xn * 0.8) | (P[:, 2] < nh.z + 0.004)]        # (behind the neck the cloth lies on the back, not up the neck; on the slope of the shoulder it lies on that)
     rng = np.random.default_rng(seed); obs_v, faces, uvs = [], [], []
     z_f = s1h.z + 0.05; z_b = s2h.z - 0.03; short = int(rng.integers(0, 2)) * 2 - 1; by = rng.uniform(0.06, 0.14)          # (one end hangs lower than the other)
     xo = half + 0.022
