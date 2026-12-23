@@ -1353,8 +1353,8 @@
               "do": "show_hint",
               "text": {
                 "key": "hint.ch11_the_sindhu_kings_raid.prayaschitta.c_k_choice.hold_horses",
-                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
-                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+                "en": "To atone, see the old river priest.",
+                "hi": "प्रायश्चित्त के लिए घाट के पुरोहित से मिलो।"
               }
             }
           ]
@@ -1561,8 +1561,8 @@
       "id": "mercy",
       "text": {
         "key": "m.ch11_the_sindhu_kings_raid.medal.mercy",
-        "en": "Pandava side: let at least four fleeing Sindhu men go.",
-        "hi": "पांडव पक्ष: कम से कम चार भागते सिंधु सैनिकों को जाने दो।"
+        "en": "Pandava side: leave four Sindhu men alive.",
+        "hi": "पांडव पक्ष: चार सिंधु सैनिक जीवित छोड़ो।"
       },
       "check": {
         "type": "counter_at_least",

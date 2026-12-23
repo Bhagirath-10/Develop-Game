@@ -836,6 +836,7 @@
     }
   ],
   "fail_tips": {
+    "forgot": { "key": "m.side_courier_palace.tip.forgot", "en": "Say the lines in the order you heard.", "hi": "सुने हुए क्रम में बोलो।" },
     "gate_shut": {
       "key": "m.side_courier_palace.tip.gate_shut",
       "en": "Ride, do not walk, back to the gate.",

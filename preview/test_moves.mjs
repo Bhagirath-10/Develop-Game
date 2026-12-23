@@ -44,7 +44,8 @@ async function run(name, opts) {
   const S = () => E(() => window.__preview.hero.state());
   const until = async (what, fn, ms = 60000) => {
     const end = Date.now() + ms * (process.env.CI ? 3 : 1);
-    for (;;) { const s = await S(); let ok = false; try { ok = fn(s); } catch { ok = false; } if (ok) return s; if (Date.now() > end) { check(what, false, { first: s.first, menu: s.menu, drawn: s.drawn, crouch: s.crouch, ctx: s.ctx, mode: s.mode, busy: s.busy, context: s.context, spot: s.spot, td: s.td, acts: s.acts, log: s.actLog, toast: s.toast }); return s; } await frames(1); }
+    for (;;) { const s = await S(); let ok = false; try { ok = fn(s); } catch { ok = false; } if (ok) return s; if (Date.now() > end) { check(what, false, { ...(await E(() => { const P = window.__preview, st = P.state(), g = P.game._game, h = g.heroF0();
+      return { at: [st.x_km, st.y_km], running: g.runner.busy, near: [...g.npcs.values()].map((n) => [n.npcId || n.localId || n.id, Math.round(n.pos.distanceTo(h) * 10) / 10]).filter((x) => x[1] < 8).slice(0, 5) }; })), first: s.first, menu: s.menu, drawn: s.drawn, crouch: s.crouch, ctx: s.ctx, mode: s.mode, busy: s.busy, context: s.context, spot: s.spot, td: s.td, acts: s.acts, log: s.actLog, toast: s.toast }); return s; } await frames(1); }
   };
   const step = (s) => console.log(`  [${name} ${Math.round((Date.now() - t0) / 1000)} s] ${s}`);
   const shot = async (file, note) => { if ((await E(() => window.__preview.ui.mode())) === 'play') await frames(2); else await sleep(600); const f = path.join(OUT, `${name}_${file}.png`); await page.screenshot({ path: f, timeout: 300000 }); R.shots.push({ file: path.relative(HERE, f), note }); };
@@ -130,6 +131,7 @@ async function run(name, opts) {
     await frames(10); await sleep(1500); await frames(4);
     const sm = await S();
     check('meditate (the wheel): he sits cross-legged and dhyana comes back', sm.busy === 'g_meditate' && sm.clip === 'sit_cross' && sm.dhyana > 20, { busy: sm.busy, clip: sm.clip, dhyana: sm.dhyana, context: sm.context });
+    { const off = await E(() => window.__preview.hero.state().shieldOff); check('sitting on the ground: the shield is on his back, not in the air over him', off === null || off < 0.4, off); }
     await shot('meditate', 'meditating (sit_cross, folded hands)');
     await page.keyboard.down('KeyW'); s = await until('up again', (x) => !x.busy); await page.keyboard.up('KeyW');
     check('walking gets him up', !s.busy, s.busy);
@@ -146,6 +148,7 @@ async function run(name, opts) {
     s = await until('sitting', (x) => x.busy === 'sit');
     await frames(4); s = await S();
     check(`${touch ? 'the context button' : 'F'} by a ${seat}: he sits on it (sit_cross, on the seat)`, s.busy === 'sit' && s.clip === 'sit_cross' && s.y > y0 + 0.1 && s.context === 'stand_up', { y0, y: s.y, clip: s.clip, context: s.context, at });
+    { const off = await E(() => window.__preview.hero.state().shieldOff); check('sitting on a seat: the shield is on his back, not in the air over him', off === null || off < 0.4, off); }
     await shot('sit', `sitting on a ${seat}`);
     if (touch) await stick(-60); else await page.keyboard.down('KeyW');
     s = await until('stood up', (x) => !x.busy);

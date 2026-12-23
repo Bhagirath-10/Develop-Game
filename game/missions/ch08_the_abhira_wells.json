@@ -479,7 +479,7 @@
         {
           "speaker": "npc_a_abhira", "mood": "urgent",
           "text": {
-            "key": "d.ch08_the_western_march.c_storm.1",
+            "key": "d.ch08_the_abhira_wells.c_storm.1",
             "en": "The sand wind! The calves broke the fence, they are in the dunes! They will run until they drop!",
             "hi": "रेत की आँधी! बछड़े बाड़ा तोड़कर टीलों में चले गए हैं! वे तब तक भागेंगे जब तक गिर न पड़ें!"
           }
@@ -487,7 +487,7 @@
         {
           "speaker": "p_sainik", "mood": "stern",
           "text": {
-            "key": "d.ch08_the_western_march.c_storm.2",
+            "key": "d.ch08_the_abhira_wells.c_storm.2",
             "en": "Cloth over your mouth, Kshema. Listen for them, you cannot see a spear's length.",
             "hi": "मुँह पर कपड़ा बाँधो, क्षेम। उनकी आवाज़ सुनो, भाले भर दूर भी नहीं दिखता।"
           }
@@ -594,7 +594,7 @@
         "en": "Carry the water without spilling a jar.",
         "hi": "एक भी घड़ा छलकाए बिना पानी लाओ।"
       },
-      "check": { "type": "not", "of": [{ "type": "counter_at_least", "counter": "jars_spilled", "value": 1 }] }
+      "check": {"type": "all", "of": [{"type": "objective_done", "objective": "haul"}, {"type": "not", "of": [{"type": "counter_at_least", "counter": "jars_spilled", "value": 1}]}]}
     },
     {
       "id": "fast_thief",

@@ -38,7 +38,10 @@ export class OneText {
     hud.teaser = (info) => { this.q = this.q.filter((x) => x.k !== 'teaser'); this.add({ k: 'teaser', info }); };
     hud.waits = (key) => this.q.some((x) => x.key === key);                       // (a sum goes on while its line waits: game.js)
     hud.forget = (key) => { this.q = this.q.filter((x) => x.key !== key); };
-    g.bus.on('MissionStarted', () => { this.q = this.q.filter((x) => x.k !== 'teaser'); });
+    g.bus.on('MissionStarted', () => {
+      this.q = this.q.filter((x) => x.k !== 'teaser');
+      for (const x of hud.feed.querySelectorAll('.event_blue, .event_red, .event_white')) x.remove();      // help somewhere near: not into the first talk of a mission
+    });
     const s = document.createElement('style'); s.textContent = 'body.one-text #game-ui .g-next { display: none; } #game-ui .g-feedline .ot-why { display: block; font-weight: 400; font-size: 0.93em; line-height: 1.3; color: #e8dcc0; } #game-ui .g-feedline:has(.ot-why) { display: block; white-space: normal; overflow: visible; max-height: none; -webkit-line-clamp: none; }'; document.head.appendChild(s);
   }
   passed() { return this.g.hub.missionLog.passed.size; }

@@ -608,8 +608,8 @@
       "id": "swift",
       "text": {
         "key": "m.side_tale_banyan_vow.medal.swift",
-        "en": "Reach the stream with Revati within 150 seconds.",
-        "hi": "रेवती के साथ 150 सेकंड में धारा तक पहुँचो।"
+        "en": "Reach the stream within two and a half minutes.",
+        "hi": "रेवती के साथ ढाई मिनट में धारा तक पहुँचो।"
       },
       "check": {
         "type": "not",

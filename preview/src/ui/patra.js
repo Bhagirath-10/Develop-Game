@@ -359,7 +359,7 @@ export class Patra {
     if (this.tab === 'contacts' && this.reply) body += `<div class="pt-reply" data-pt="reply"><small>${esc(this.w('friend_says', { friend: this.w('n_' + this.reply.who) }))}</small>${esc(this.reply.text)}</div>`;
     if (this.tab === 'tasks' && !this.tasks().way) body += `<p class="pt-note">${esc(this.w('t_way_none'))}</p>`;
     this.panel.innerHTML = `<div class="pt-head">${LEAF_SVG}<b>${esc(this.w('patra'))}</b><div class="pt-tabs">${tabs}</div><button type="button" class="pt-x" data-pt="close" aria-label="${esc(this.w('close'))}">×</button></div>` +
-      `<div class="pt-body">${body}</div><div class="pt-help">${esc(this.w(touch ? 'help_touch' : pad ? 'help_pad' : 'help_kb'))}</div>`;
+      `<div class="pt-body">${body}</div><div class="pt-help">${esc(this.w(touch ? (this.tab === 'msgs' && !this.reading ? 'help_touch' : 'help_touch2') : pad ? 'help_pad' : 'help_kb'))}</div>`;
     const host = this.panel.querySelector('.pt-rows');
     // the Tasks rows go under their headings
     let sec = null;

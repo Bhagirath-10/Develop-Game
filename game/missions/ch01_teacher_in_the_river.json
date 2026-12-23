@@ -337,6 +337,7 @@
     },
     {
       "id": "c_seized",
+      "max_distance_m": 80,
       "kind": "scripted",
       "lines": [
         { "speaker": "npc_a_bather", "mood": "afraid", "text": { "key": "d.ch01r.seized.1", "en": "Crocodile! It has the teacher!", "hi": "मगरमच्छ! उसने गुरुजी को पकड़ लिया!" } },
@@ -357,6 +358,7 @@
     },
     {
       "id": "c_panic",
+      "max_distance_m": 80,
       "kind": "scripted",
       "interrupt": "next_line",
       "lines": [

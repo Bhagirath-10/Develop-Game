@@ -364,6 +364,7 @@
           },
           "minigame": "recite_message",
           "params": {
+            "mistakes_counter": "verse_mistakes",
             "verses": [
               "the_basket_on_the_river",
               "the_arena_and_anga",
@@ -452,6 +453,7 @@
           "location": "loc_ganga_rites_ghat",
           "radius_m": 20,
           "params": {
+            "jolt_counter": "cart_jolts",
             "vehicle": "cart",
             "gentle_driving": true,
             "cut_to_m": 265

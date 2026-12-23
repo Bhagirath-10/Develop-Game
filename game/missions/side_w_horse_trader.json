@@ -720,8 +720,8 @@
       "id": "all_six",
       "text": {
         "key": "m.side_w_horse_trader.medal.all_six",
-        "en": "Bring every horse in without a scratch.",
-        "hi": "हर घोड़े को बिना खरोंच के पहुँचाओ।"
+        "en": "Bring every horse in without one hard knock.",
+        "hi": "एक भी ज़ोर की टक्कर बिना सब घोड़े पहुँचाओ।"
       },
       "check": {
         "type": "not",
@@ -738,8 +738,8 @@
       "id": "no_tangle",
       "text": {
         "key": "m.side_w_horse_trader.medal.no_tangle",
-        "en": "Never tangle the string.",
-        "hi": "घोड़ों की पंक्ति कभी उलझने मत दो।"
+        "en": "Never gallop with the string tied behind.",
+        "hi": "पीछे घोड़े बँधे हों तो सरपट न दौड़ो।"
       },
       "check": {
         "type": "not",

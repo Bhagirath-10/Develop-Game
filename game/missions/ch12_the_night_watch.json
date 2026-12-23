@@ -390,13 +390,7 @@
             "key": "m.ch12_the_night_watch.f.bier_spotted",
             "en": "The kinsmen saw you twice and turned on you.",
             "hi": "संबंधियों ने तुम्हें दो बार देखा और पलट पड़े।"
-          },
-          "warn_first": {
-            "key": "m.ch12_the_night_watch.w.bier_spotted",
-            "en": "A torch turns your way. Get down.",
-            "hi": "एक मशाल तुम्हारी ओर मुड़ी। झुको।"
-          },
-          "warn_seconds": 4
+          }
         }
       ],
       "next": "cremation_ground"

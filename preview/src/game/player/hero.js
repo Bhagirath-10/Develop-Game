@@ -22,6 +22,7 @@ import { FairFight } from './fair_fight.js';
 import { Weapons } from './weapons.js';
 import { Bow } from './bow.js';
 import { Mount } from './mount.js';
+import { wearRiding, swayRiding, astride } from './riding.js';
 import { Rides } from './rides.js';
 import { attachElephants } from './elephant.js';
 import { Satchel, Carry } from './satchel.js';
@@ -468,7 +469,7 @@ export class HeroControl {
   // the procedural layer over the clip (body.js)
   poseHero(dt, seat) {
     const rig = this.hero.rig, obj = this.hero.obj, ps = [];
-    if (seat) ps.push(MOVES[seat.pose]);
+    if (seat) ps.push(seat.astride < 1 ? astride(seat.astride) : MOVES[seat.pose]);
     if (this.moves.swim && !seat) { const k = (Math.sin(performance.now() / 420) + 1) / 2; ps.push(addPoses(scalePose(MOVES.swimA, k), scalePose(MOVES.swimB, 1 - k))); }
     if (this.moves.air) ps.push(MOVES.tuck);
     if (this.moves.action) ps.push(this.moves.action.kind === 'vault' ? MOVES.vault : MOVES.climb);
@@ -483,8 +484,10 @@ export class HeroControl {
     if (this.gesture) { this.gesture.t += dt; const k = this.gesture.t / this.gesture.dur; ps.push(scalePose(MOVES[this.gesture.kind], Math.min(1, Math.sin(Math.min(1, k) * Math.PI) * 5))); if (k >= 1) this.gesture = null; }
     const lp = this.patra.leaf.pose(dt); if (lp) ps.push(lp);          // the palm leaf in his hands (src/ui/patra_leaf.js)
     if (this.debugPose) { ps.length = 0; ps.push(this.debugPose); }
+    wearRiding(rig, seat && seat.saddle, seat && MOVES[seat.pose].legs);          // his long clothes over the saddle, or as they were
     if (ps.length) applyPose(rig, obj, addPoses(...ps), { blade: this.weapons.handMesh() });
-    this.weapons.orientShield(obj, this.melee.blocking);
+    if (seat && seat.saddle) swayRiding(rig, this.state.speed, performance.now() / 1000);
+    this.weapons.orientShield(obj, this.melee.blocking); this.weapons.follow();
   }
 
   // ======================================================================= after the mission and the people (main.js)
@@ -518,7 +521,7 @@ export class HeroControl {
       patra: h.patra.testApi(), padNav: () => h.padNav.state(), leaf: () => h.patra.leaf.state(),
       state: () => ({ ctx: h.ctxNow, mode: h.moves.mode, speed: r1(h.state.speed), bala: r1(h.moves.bala), crouch: h.moves.crouch, swim: h.moves.swim, wade: h.moves.wade, air: h.moves.air, action: h.moves.action && h.moves.action.kind,
         y: r1(h.state.pos.y * 10) / 10, hp: r1(h.hp()), dhyana: r1(h.bow.dhyana), focus: h.bow.focus, marks: h.bow.marks.length, aiming: h.bow.aiming, draw: r1(h.bow.draw), arrows: h.weapons.arrows, shots: h.bow.shots,
-        weapon: h.weapons.current, selected: h.weapons.selected, drawn: h.weapons.drawn, shield: h.weapons.shieldOn, back: h.weapons.back, horseCarries: h.weapons.horseCarries.slice(),
+        weapon: h.weapons.current, selected: h.weapons.selected, drawn: h.weapons.drawn, shield: h.weapons.shieldOn, shieldOff: h.weapons.shieldOff(), back: h.weapons.back, horseCarries: h.weapons.horseCarries.slice(),
         lock: h.melee.lock ? h.melee.lock.name() : null, attack: h.melee.attack && h.melee.attack.move, blocking: h.melee.blocking, dodge: !!h.melee.dodge, melee: h.melee.log.slice(-12),
         wheel: h.wheelOpen, satchel: h.satchelOpen, timeScale: h.timeScale, menu: h.social.menu ? h.social.menu.list.slice() : null, talkLog: h.social.log.slice(-8), line: h.social.lastLine || null,
         mount: h.mount.state(), held: h.carry.held ? h.carry.held.kind : null, things: h.carry.things.length, carryLog: h.carry.log.slice(-6), items: Object.fromEntries(h.satchel.items().map((x) => [x.id, x.n])),

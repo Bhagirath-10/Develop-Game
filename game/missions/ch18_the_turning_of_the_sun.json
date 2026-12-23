@@ -140,6 +140,7 @@
           "location": "loc_hastina_royal_road",
           "radius_m": 40,
           "params": {
+            "hurt_counter": "crowd_struck",
             "seconds": 120,
             "crowd_control": true
           }
@@ -334,6 +335,7 @@
           "location": "loc_bed_of_arrows",
           "radius_m": 30,
           "params": {
+            "hurt_counter": "crowd_struck",
             "seconds": 150,
             "allow": [
               "npc_a_ascetic",
@@ -369,6 +371,7 @@
           },
           "minigame": "recite_message",
           "params": {
+            "mistakes_counter": "verse_mistakes",
             "verses": [
               "the_king_is_the_shelter",
               "protect_the_weak",
@@ -896,8 +899,8 @@
       "id": "staff",
       "text": {
         "key": "m.ch18_the_turning_of_the_sun.medal.staff",
-        "en": "Keep the road without striking anyone, even with the staff.",
-        "hi": "लाठी से भी किसी पर प्रहार किए बिना मार्ग संभालो।"
+        "en": "Hold the road and the ring; strike no one.",
+        "hi": "सड़क और घेरा थामो; किसी को न मारो।"
       },
       "check": {
         "type": "not",
