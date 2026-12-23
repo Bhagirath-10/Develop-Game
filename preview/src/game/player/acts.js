@@ -201,7 +201,9 @@ export class Acts {
       const move = Math.hypot(f, r) > 0.35;
       const jump = P('k:Space') || P('p:2') || P('t:jump'), crouch = P('k:ControlLeft') || P('k:ControlRight') || P('p:10') || P('t:crouch');
       const ctxKey = P('k:KeyF') || P('k:KeyE') || P('p:3') || P('t:context');
+      const on = ctxKey && h.getsOn();                          // the button says Mount: one press ends the gesture and gets on
       if (move || jump || crouch || ctxKey) this.stop();
+      if (on) h.doContext();
       return true;
     }
     // shove: G / B on foot with nothing in the hand
@@ -274,6 +276,13 @@ export class Acts {
     else if (g === 'g_wave' && a) h.social.reply(a, 'r_wave');
     else if (g === 'g_taunt') { if (a && !h.melee.isFoe(a)) { h.social.reply(a, 'r_taunt'); h.social.react(a, 'step_back'); } this.emit('Commotion', { pos: s.pos.clone(), radius: 8, kind: 'taunt' }); }
     return true;
+  }
+  // a hold let go before its end (doc 21 C8): the hero struck, fallen, or the mission failed; both are free at once
+  letGo(why) {
+    const b = this.busy; if (!b || b.kind !== 'takedown') return false;
+    this.busy = null; this.h.moves.mode = 'stand';
+    const r = b.a && b.a.ref; if (r) { r.heldDown = false; if (b.a.kind === 'walker') r.busy = false; else r.hitT = 1.2; }
+    this.log.push('let go ' + why); return true;
   }
   stop() {
     const b = this.busy; if (!b) return;
