@@ -10,6 +10,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { serve } from './serve.mjs';
+import { knownParts } from './part_names.mjs'; knownParts('PATRA_ONLY', ['desktop', 'phone'], true);
 
 const require = createRequire(import.meta.url);
 let playwright;
@@ -64,6 +65,11 @@ async function run(name, opts) {
   let badgeVisible = await badgeSeen();
   for (const e1 = Date.now() + 30000 * (process.env.CI ? 3 : 1); !badgeVisible && Date.now() < e1;) { await frames(1); badgeVisible = await badgeSeen(); }
   check(touch ? 'the leaf button of the top bar carries the badge' : 'the leaf chip of the HUD carries the badge', badgeVisible);
+  if (touch) {
+    // (a leaf in the middle of the row pushed the whistle aside just as a finger came down on it: the letters opened)
+    const row = await E(() => Object.fromEntries(['patra', 'satchel', 'quick', 'whistle', 'more'].map((n) => { const r = document.querySelector(`#hero-ui [data-hc="${n}"]`)?.getBoundingClientRect(); return [n, r && r.width ? Math.round(r.left) : null]; })));
+    check('a coming letter moves no other button: its leaf is at the outer end of the row', row.patra != null && Object.entries(row).every(([n, x]) => n === 'patra' || x == null || x > row.patra), row);
+  }
   await shot('badge', 'a letter came: the toast and the unread badge');
 
   if (!touch) {
@@ -83,6 +89,7 @@ async function run(name, opts) {
     await key('e');
     s = await P();
     check('E goes to the Contacts tab', s.tab === 'contacts', s.tab);
+    { const help = await page.evaluate(() => document.querySelector('.pt-help').textContent); check('the line below says what works here', /^U or Esc/.test(help), help); }
     await shot('contacts', 'Contacts: horse, charioteer, the friend\'s advice, a meeting');
     // ask the friend for advice (third row)
     await key('ArrowDown'); await key('ArrowDown'); await key('Enter');
@@ -114,17 +121,39 @@ async function run(name, opts) {
     await until('the Nishada runner\'s letter comes after the hunt', (x) => x.got.some((y) => y.id === 'nishada_feather'));
     const before = await P();
     // the pause menu (no frames are drawn while it is up); Esc first closes a menu that is open (a chance meeting's on
-    // the road, the opened town's, src/game/encounters.js), as a player presses it again then
-    for (let i = 0; i < 4 && (await E(() => window.__preview.ui.mode())) !== 'pause'; i++) {
+    // the road, the opened town's, src/game/encounters.js), as a player presses it again then.  Esc does nothing while
+    // the game loads (mode 'loading': a slow runner was still loading after the hunt) or a camera of its own is up, so
+    // each press waits for play first; what held the menu back is printed
+    const SLOW = process.env.CI ? 3 : 1;
+    const mode = () => E(() => window.__preview.ui.mode());
+    const held = () => E(() => { const P = window.__preview, g = P.game._game, h = g.c.heroControls;
+      return { mode: P.ui.mode(), view: g.c.state ? g.c.state.view : null, cine: !!g.cine, job: g.jobs && g.jobs.run ? g.jobs.run.kind : null, enc: !!(g.encounters && g.encounters.menu),
+        tale: !!(g.tales && g.tales.telling), post: !!(g.jobpost && g.jobpost.board), talk: !!(h && h.social && h.social.menu), patra: !!(h && h.patra && h.patra.open) }; }).catch((e) => String(e));
+    // (the run on GitHub saw the menu come and go again: it must still be up a moment later)
+    for (let i = 0; i < 8; i++) {
+      if ((await mode()) === 'pause') { await sleep(1500); if ((await mode()) === 'pause') break; console.log('  the pause menu closed again:', JSON.stringify(await held())); continue; }
+      if ((await mode()) !== 'play') await page.waitForFunction(() => window.__preview.ui.mode() === 'play' || window.__preview.ui.mode() === 'pause', null, { timeout: 120000 * SLOW }).catch(() => {});
+      if ((await mode()) === 'pause') continue;
+      if (i) console.log('  Esc again; the pause menu did not come:', JSON.stringify(await held()));
       await page.keyboard.press('Escape');
-      await page.waitForFunction(() => window.__preview.ui.mode() === 'pause', null, { timeout: 15000 * (process.env.CI ? 3 : 1) }).catch(() => {});
+      await page.waitForFunction(() => window.__preview.ui.mode() === 'pause', null, { timeout: 15000 * SLOW }).catch(() => {});
     }
+    if ((await mode()) !== 'pause') console.log('  the pause menu did not come:', JSON.stringify(await held()));
     await page.waitForFunction(() => window.__preview.ui.mode() === 'pause', null, { timeout: 60000 });
     const press = async (id) => { const sel = `[data-ui="${id}"]`; await page.waitForSelector(sel, { state: 'visible' }); await page.click(sel); await sleep(250); };
     await press('save');
-    const slot = await E(() => [...document.querySelectorAll('.sv-card.empty')][0]?.dataset.ui);
-    await press(slot);
-    await page.waitForFunction(() => window.__preview.ui.lastSave() && window.__preview.ui.lastSave().ok !== undefined, null, { timeout: 60000 });
+    // (on GitHub the save never came within 60 s of the click: on a slow runner the save page is drawn again after the
+    // click lands, or a picture of the game is still being taken; the slot is clicked again if nothing started, an
+    // overwrite question is answered, and the save may take three times longer there)
+    await page.waitForFunction(() => window.__preview.ui.screen() === 'save' && document.querySelector('.sv-card.empty'), null, { timeout: 60000 * SLOW });
+    for (let i = 0; i < 3 && !(await E(() => window.__preview.ui.lastSave())); i++) {
+      const slot = await E(() => [...document.querySelectorAll('.sv-card.empty')][0]?.dataset.ui);
+      if (slot) await press(slot);
+      if (await page.waitForSelector('.ui-modal [data-ui="modal_yes"]', { state: 'visible', timeout: 3000 }).catch(() => null)) await press('modal_yes');
+      const saved = await page.waitForFunction(() => window.__preview.ui.lastSave() && window.__preview.ui.lastSave().ok !== undefined, null, { timeout: 30000 * SLOW }).then(() => true, () => false);
+      if (!saved) console.log('  no save yet after a click on', slot, JSON.stringify(await E(() => ({ screen: window.__preview.ui.screen(), mode: window.__preview.ui.mode(), saving: !!document.querySelector('.ui-saving.on, .saving.on'), modal: !!document.querySelector('.ui-modal') }))));
+    }
+    await page.waitForFunction(() => window.__preview.ui.lastSave() && window.__preview.ui.lastSave().ok !== undefined, null, { timeout: 60000 * SLOW });
     check('saved', (await E(() => window.__preview.ui.lastSave())).ok);
     await press('back'); await press('quit_title'); await page.waitForSelector('.ui-modal'); await press('modal_yes');
     await page.waitForFunction(() => window.__preview.ui.mode() === 'title', null, { timeout: 60000 });
@@ -173,6 +202,7 @@ async function run(name, opts) {
     await tapAt(await centre('.pt-tab[data-pt="tab_contacts"]'));
     s = await P();
     check('phone: the Contacts tab by a tap', s.tab === 'contacts', s.tab);
+    { const help = await page.evaluate(() => document.querySelector('.pt-help').textContent); check('phone: the line below says what works here', /choose/.test(help), help); }
     await shot('contacts', 'phone: Contacts');
     await tapAt(await centre('.pt-x'));
     s = await P();
