@@ -332,7 +332,7 @@ export class Army {
   }
   // dust over the press and birds wheeling high above the field (the field of the dead: vultures): one draw of soft points
   makeFx() {
-    const N = this.fxN = { dust: RQ.phone ? 28 : 56, birds: RQ.phone ? 12 : 22 }; const n = N.dust + N.birds;
+    const N = this.fxN = { dust: RQ.phone ? 28 : 56, birds: RQ.phone ? 12 : 22, torches: RQ.phone ? 18 : 36 }; const n = N.dust + N.birds + N.torches;
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
     geo.setAttribute('aSize', new THREE.BufferAttribute(new Float32Array(n), 1));
@@ -345,12 +345,15 @@ export class Army {
     const pts = new THREE.Points(geo, mat); pts.frustumCulled = false; pts.name = 'army_dust_birds'; pts.visible = false; this.g.root.add(pts);
     this.fx = { pts, dust: [], birds: [] };
     for (let i = 0; i < N.dust; i++) this.fx.dust.push({ p: V(), life: -Math.random() * 6, T: 5 + Math.random() * 4 });
+    // torches carried in the ranks at night (a man in every few of the front ranks; they go where his block goes)
+    this.fx.torches = [];          // (chosen once the ranks are laid out: updateFx)
     for (let i = 0; i < N.birds; i++) this.fx.birds.push({ a: Math.random() * 6.28, r: 25 + Math.random() * 45, h: 28 + Math.random() * 20, w: (0.12 + Math.random() * 0.1) * (Math.random() < 0.5 ? 1 : -1) });
   }
   updateFx(dt, hero) {
     const fx = this.fx; if (!fx) return;
-    const st = this.state, F = this.F, fight = FIGHTING.has(st) || st === 'rout' || st === 'advance', birds = fight || st === 'fallen' || st === 'withdraw';
-    fx.pts.visible = fight || birds; if (!fx.pts.visible) return;
+    const st = this.state, F = this.F, fight = FIGHTING.has(st) || st === 'rout' || st === 'advance', h = this.g.hour ?? 12, dark = h >= 18.7 || h < 5.3;
+    const birds = !dark && (fight || st === 'fallen' || st === 'withdraw'), torches = dark && !['none', 'night', 'fallen'].includes(st);
+    fx.pts.visible = fight || birds || torches; if (!fx.pts.visible) return;
     const pos = fx.pts.geometry.attributes.position.array, size = fx.pts.geometry.attributes.aSize.array, col = fx.pts.geometry.attributes.aCol.array;
     const line = F.front.clone().addScaledVector(F.fwd, this.lineS ?? F.D / 2).addScaledVector(F.lat, this.latS || 0);
     let i = 0;
@@ -366,6 +369,13 @@ export class Army {
       b.a += b.w * dt; const y = (this.g.ground(c0) ?? c0.y) + b.h + Math.sin(b.a * 3) * 1.5;
       pos[i * 3] = c0.x + Math.cos(b.a) * b.r; pos[i * 3 + 1] = y; pos[i * 3 + 2] = c0.z + Math.sin(b.a) * b.r;
       size[i] = birds ? 0.5 : 0; col.set([0.08, 0.07, 0.06, birds ? 1 : 0], i * 4); i++;
+    }
+    const fm = this.meshes.foot, arr = fm ? fm.instanceMatrix.array : null, Bf = fm ? fm.geometry.attributes.aB.array : null;
+    if (torches && fm && !fx.torches.length && this.ranges) for (const sd of this.sides) { const [i0, cnt] = this.ranges.foot[sd.i]; const A = fm.geometry.attributes.aA.array; for (let i = i0, k = 0; i < i0 + cnt && k < this.fxN.torches / 2; i += 7) if (A[i * 4 + 2] < 0.6) { fx.torches.push({ i, side: sd.i, ph: Math.random() * 6 }); k++; } }
+    for (let j = 0; j < this.fxN.torches; j++) {
+      const t = fx.torches[j]; const on = torches && t && arr && Bf[t.i * 4] < 0.5;
+      if (on) { const off = this.sides[t.side].off; pos[i * 3] = arr[t.i * 16 + 12] + off.x + 0.3; pos[i * 3 + 1] = arr[t.i * 16 + 13] + 2.35; pos[i * 3 + 2] = arr[t.i * 16 + 14] + off.z; }
+      size[i] = on ? 0.55 + 0.12 * Math.sin(this.t * 13 + (t ? t.ph : 0)) : 0; col.set([1.0, 0.62, 0.22, on ? 0.9 : 0], i * 4); i++;
     }
     for (const k of ['position', 'aSize', 'aCol']) fx.pts.geometry.attributes[k].needsUpdate = true;
   }
