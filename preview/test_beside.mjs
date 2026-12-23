@@ -13,7 +13,7 @@ ${cut('function solidsNear(p) {', '// floating origin\nfunction recentre')}
 ${cut('function clearAround(q, room) {', '// ---------------------------------------------------------------- input')}
 return { wallAhead, freeSpot, openFloor, inHall }; }`;
 const page = path.join(dir, 'main_parts.js'); fs.writeFileSync(page, parts);
-fs.writeFileSync(entry, `export * from ${J('mission.js')}; export { Beside } from ${J('beside.js')}; export * as THREE from 'three'; export { near } from ${JSON.stringify(page)}; export { Game } from ${J('game.js')}; export { World } from ${S('world.js')}; export { LandTowns } from ${S('land/towns.js')};
+fs.writeFileSync(entry, `export * from ${J('mission.js')}; export { Beside } from ${J('beside.js')}; export { onlyOnce } from ${J('comings.js')}; export * as THREE from 'three'; export { near } from ${JSON.stringify(page)}; export { Game } from ${J('game.js')}; export { World } from ${S('world.js')}; export { LandTowns } from ${S('land/towns.js')};
   export { makeSpec } from ${S('land/spec.js')}; export { LandFn } from ${S('land/height.js')}; export { LandWalls } from ${J('ways_land.js')}; export { openPalace } from ${S('render/doorways.js')}; export { positions } from ${S('render/bvh.js')};
   export { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'; export { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'; export { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';`);
 await build({ entryPoints: [entry], outfile: out, bundle: true, format: 'esm', platform: 'browser', logLevel: 'error', nodePaths: [path.join(HERE, 'node_modules')], alias: { three: path.join(HERE, 'node_modules/three') }, loader: { '.txt': 'text', '.glsl': 'text' } });
@@ -30,8 +30,9 @@ function world(def, rule, G = null) {
   const hub = { bus, flags: new Map(), hud: new Proxy({}, { get: () => none }), log: none, lookup: () => null, progress: { chapter: 1, dharma: 0, standing: {}, skill: {}, xp: 0, level: 1, grade: 'padati', kingsMen: 0 },
     clock: { hour: 9, day: 1, setHour: none }, inventory: { count: () => 9, give: none, take: none, nishka: () => 99, addNishka: none },
     world: { heroId: 'p_sainik', playerPosition: () => km(hero), resolveLocation: (l) => place(l), position: (l) => { const x = npcs.get(l) || props.get(l); return x ? km(x.pos) : place(l); }, spawnProp: (model, at, r) => make(props, { ...r, model }, at), despawn: (e) => props.delete(e) },
-    npcs: { spawn: (r) => make(npcs, r, r.position), setTask: (e, task) => { const n = npcs.get(e); if (n) n.task = task; }, position: (e) => { const n = npcs.get(e); return n ? km(n.pos) : null; }, isDead: () => false, wasHurtByPlayer: () => false, exists: (e) => npcs.has(e), despawn: (e) => npcs.delete(e) } };
-  const runner = new MissionRunner(hub, { [def.id]: def }), g = G ? G.game({ bus, runner, npcs, props, hero }) : { bus, runner, npcs, props, state: { yaw: 0.7 }, c: {}, world: { heightAt: () => 4 }, heroF0: () => hero.clone(), sceneOf: (v) => v.clone(), onGround: (v) => v, free: (v) => v.clone() }; g.sys = { moveThing: (x, to) => { x.pos.copy(to); } };
+    npcs: { spawn: (r) => { M.onlyOnce(g, r, V(r.position)); return make(npcs, r, r.position); },          // (nobody exists twice, as in the page)
+      setTask: (e, task) => { const n = npcs.get(e); if (n) n.task = task; }, position: (e) => { const n = npcs.get(e); return n ? km(n.pos) : null; }, isDead: () => false, wasHurtByPlayer: () => false, exists: (e) => npcs.has(e), despawn: (e) => npcs.delete(e) } };
+  const runner = new MissionRunner(hub, { [def.id]: def }), g = G ? G.game({ bus, runner, npcs, props, hero }) : { bus, runner, npcs, props, state: { yaw: 0.7 }, c: {}, world: { heightAt: () => 4 }, heroF0: () => hero.clone(), sceneOf: (v) => v.clone(), onGround: (v) => v, free: (v) => v.clone() }; g.despawnNpc = (e) => npcs.delete(e); g.sys = { moveThing: (x, to) => { x.pos.copy(to); } };
   return { bus, hero, npcs, props, runner, g, beside: rule ? new Beside(g) : null };
 }
 // the stages on the shortest way to one stage

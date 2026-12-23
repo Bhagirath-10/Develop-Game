@@ -13,7 +13,6 @@
 // report keeps content gaps apart from logic bugs.  Nothing here knows a mission id.
 import { Aboard, notYet } from './aboard.js';
 import { Beside } from './beside.js';
-import { bodyOn, dry, onLine, parkAt, roomFor } from './set_down.js';
 import { Ways } from './ways.js';
 import { Headway } from './headway.js';      // never a stuck mission: no headway for some seconds, let through unseen
 import * as THREE from 'three';
