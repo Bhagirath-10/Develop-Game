@@ -146,7 +146,7 @@ export class LampField {
     for (const it of (pl.lay && pl.lay.items) || []) {
       const ox = Math.sin(it.rot || 0), oy = -Math.cos(it.rot || 0), side = 0.24 * it.w;
       if (/^(flat|thatch|tall|round|leaf|tent|tentR)$/.test(it.k)) { if (hash(it.x, it.y + 5) < 0.6) put('door', it.x + ox * (it.d / 2 + 0.45) - oy * side, it.y + oy * (it.d / 2 + 0.45) + ox * side); } else if (it.k === 'fire' || it.k === 'altar') put('fire', it.x, it.y); else if (it.k === 'stall') put('stall', it.x + ox * 1.8, it.y + oy * 1.8);
-      else if (it.k === 'gatehouse') for (const v of [-1, 1]) for (const u of [-1, 1]) { const a = u * (it.w / 2 - 5), b = v * (it.d / 2 + 2.5); put('gate', it.x - oy * a + ox * b, it.y + ox * a + oy * b); }
+      else if (it.k === 'gatehouse') for (const v of [-1, 1]) for (const u of [-1, 1]) { const a = u * (it.w / 2 - 3.6), b = v * (it.d / 2 + 4.8); put('gate', it.x - oy * a + ox * b, it.y + ox * a + oy * b); }
     }
     return { cells, n, id: s.id };
   }

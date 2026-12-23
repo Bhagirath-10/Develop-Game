@@ -25,8 +25,8 @@ export const NIGHT = {
 // the same without a moon (a mission's weather clear_no_moon: amavasya, or the moon is not up yet): a black-blue sky full of
 // stars; the light has no side, it comes from nearly overhead and throws hardly a shadow
 export const DARK = {
-  ...NIGHT, el: 76, az: 20, exposure: 1.22, sun: [0.47, 0.64, 1.0], sunI: 1.05, env: 1.5,
-  fog: [0.030, 0.062, 0.128], glow: 0, bounce: 0.24, cloud: 0.05, top: [0.006, 0.018, 0.062], low: [0.036, 0.078, 0.166], moon: 0, stars: 2.2, shade: 0.3,
+  ...NIGHT, el: 76, az: 20, exposure: 1.22, sun: [0.36, 0.58, 1.0], sunI: 1.75, env: 1.9,
+  fog: [0.029, 0.060, 0.124], glow: 0, bounce: 0.24, cloud: 0.05, top: [0.005, 0.015, 0.054], low: [0.034, 0.074, 0.158], moon: 0, stars: 3, shade: 0.3,
 };
 // the sun on the horizon, red; the first lamps
 const DUSK = {
@@ -78,7 +78,7 @@ export function mixTimes(a0, b0, k) {
   for (const f of ['sat', 'vib', 'contrast']) o.grade[f] = lerp(a.grade[f] || 0, b.grade[f] || 0, k);
   for (const f of ['warm', 'cool', 'gain']) o.grade[f] = mixA(a.grade[f], b.grade[f], k);
   const near = Math.abs(a.az - b.az) < 8, from = near ? null : a.sunI === 0 ? b : b.sunI === 0 ? a : k < 0.5 ? a : b;
-  if (from) { o.el = from.el; o.az = from.az; if (a.sunI && b.sunI) o.sunI *= Math.min(1, 0.06 + Math.abs(k - 0.5) * 2); } else { o.el = lerp(a.el, b.el, k); o.az = lerp(a.az, b.az, k); }
+  if (from) { o.el = from.el; o.az = from.az; if (a.sunI && b.sunI) o.sunI *= Math.min(1, Math.max(a.night && b.night ? 0.6 : 0, 0.06 + Math.abs(k - 0.5) * 2)); } else { o.el = lerp(a.el, b.el, k); o.az = lerp(a.az, b.az, k); }
   return o;
 }
 

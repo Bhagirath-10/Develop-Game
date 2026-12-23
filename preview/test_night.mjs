@@ -1,7 +1,7 @@
 // Automatic check of the night (src/render/night.js, lamps.js, stars.js): every time of the day in the market, a lane,
 // at a gate, in a village, on open land, by the river, in a forest and in missions that happen at night; how bright the
 // pictures are, a slow run of the clock through dusk, night and dawn without a jump, and what the night costs a frame.
-//   NIGHT_PARTS=rules,look,times,clock,mission,cost NIGHT_Q=phone|medium|high NIGHT_SIZE=800x360 NIGHT_AT=market,lane NIGHT_HOURS=22,19 node preview/test_night.mjs
+//   NIGHT_PARTS=rules,moonless,hearth,land,look,times,clock,mission,cost NIGHT_Q=phone|medium|high NIGHT_SIZE=800x360 NIGHT_AT=market,lane NIGHT_HOURS=22,19 node preview/test_night.mjs
 // Writes preview/out/night/<part>_<place>_<hour>_<tier>.png and a report (json); exits with 1 on a failed check or a page error.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -16,7 +16,7 @@ let playwright;
 try { playwright = require('playwright'); } catch { playwright = require('/opt/node-tools/node_modules/playwright'); }
 const sharp = require('sharp');
 const HERE = path.dirname(fileURLToPath(import.meta.url)), OUT = path.join(HERE, 'out', 'night'); fs.mkdirSync(OUT, { recursive: true });
-const PARTS = (process.env.NIGHT_PARTS || 'rules,look,times,clock,mission,cost').split(','), Q = process.env.NIGHT_Q || 'phone', PHONE = Q.startsWith('phone');
+const PARTS = (process.env.NIGHT_PARTS || 'rules,look,times,clock,moonless,hearth,land,mission,cost').split(','), Q = process.env.NIGHT_Q || 'phone', PHONE = Q.startsWith('phone');
 const [W, H] = (process.env.NIGHT_SIZE || (PHONE ? '800x360' : '1280x720')).split('x').map(Number), TAG = process.env.NIGHT_TAG || `${Q}_${W}`;
 const HUD = process.env.NIGHT_HUD !== '0';
 const report = { q: Q, checks: [], errors: [], numbers: {} }; let failed = false;
@@ -80,13 +80,16 @@ function judge(name, v) {
 // the light's numbers over the whole day, without a page: no step where the clock runs, the light's place changes only
 // where there is no light, and the hours of the day as they always were
 function rules() {
-  const T = LT; let was = null, worst = [0, ''], swing = null;
+  for (const dark of [false, true]) {
+  const T = LT, on = dark ? ' (no moon)' : ''; let was = null, worst = [0, ''], swing = null;
   for (let h = 17.5; h < 29.4; h += 1 / 270) {
-    const x = timeAt(h % 24, T), t = whole(x.time), v = [t.exposure, t.sunI / 5, t.env, t.fogD * 500, t.glow / 2, t.skyHaze, t.cloud, t.bounce, t.night, t.lamps, ...t.sun, ...t.fog, ...t.top, ...t.low, ...t.band];
+    const x = timeAt(h % 24, T, dark), t = whole(x.time), v = [t.exposure, t.sunI / 5, t.env, t.fogD * 500, t.glow / 2, t.skyHaze, t.cloud, t.bounce, t.night, t.lamps, ...t.sun, ...t.fog, ...t.top, ...t.low, ...t.band];
     if (was) { v.forEach((q, i) => { const d = Math.abs(q - was.v[i]); if (d > worst[0]) worst = [+d.toFixed(4), `${h.toFixed(2)} #${i}`]; }); if ((Math.abs(t.az - was.t.az) > 1 || Math.abs(t.el - was.t.el) > 1) && Math.max(t.sunI, was.t.sunI) > 0.03) swing = [h, t.sunI, was.t.sunI]; }
     was = { v, t };
   }
-  check('rules: the evening, the night and the morning run into each other without a step', worst[0] < 0.03, worst); check('rules: the light changes its place only in the dark of the blue hour', !swing, swing);
+  check('rules: the evening, the night and the morning run into each other without a step' + on, worst[0] < 0.03, worst); check('rules: the light changes its place only in the dark of the blue hour' + on, !swing, swing);
+  }
+  const T = LT;
   const want = { 5: 'morning', 6.5: 'morning', 8.9: 'morning', 9: 'noon', 12: 'noon', 13: 'afternoon', 16.9: 'afternoon', 17: 'evening', 18: 'evening' }; const bad = Object.entries(want).filter(([h, n]) => { const x = timeAt(Number(h), T); return x.k !== 0 || x.time !== T.find((t) => t.name === n); });
   check('rules: the hours of the day look as they did', !bad.length, bad); check('rules: 20:00 to 4:00 is the full night', [20, 22, 23.9, 0, 2, 4].every((h) => timeAt(h, T).time === NIGHT && nameAt(h) === 'night'));
 }
@@ -120,6 +123,23 @@ async function cost() {
   { const a = N['market day'], b = N['market night']; check('cost: no light more or less at night', a.lights === b.lights, [a.lights, b.lights]); check('cost: the night makes at most 5 new shaders (flames, stars, the mix of two skies)', b.programs - a.programs <= 5, [a.programs, b.programs]); }
   const d = N['market day'].night; check('cost: by day nothing of it is drawn', !Object.keys(d).length, d);
 }
+// a night without a moon (the missions' weather clear_no_moon) beside the same place with it: no moon, more stars, and the
+// ground ahead no darker
+async function moonless() {
+  const moon = async (on) => { await E((v) => window.__preview.game._game.setMoon(v), on); await hour(21); await hour(22); }, N = {};
+  for (const a of ['market', 'lane', 'gate', 'village']) {
+    await go(AT[a]); await moon(true); await frames(6); const m = await shot(`moon_${a}`); await moon(false); await frames(6); const d = await shot(`dark_${a}`), L = await E(() => window.__preview.light()); N[a] = [m.ground, d.ground];
+    check(`no moon: ${a}: no moon stands in the sky`, L.moon === 0 && L.name === 'night', L.moon); judge(`no moon: ${a}`, d); check(`no moon: ${a}: the ground 8 to 18 m ahead is no darker than under the moon`, d.ground >= m.ground * 0.95, [m.ground, d.ground]);
+  }
+  await E(() => { window.__preview.face(150); window.__preview.game._game.c.state.camPitch = 0.22; }); await frames(5); await shot('dark_sky');
+  await hour(12); await hour(22); await frames(3); check('no moon: the next night has its moon again', (await E(() => window.__preview.light().moon)) === 1); report.numbers.moonless = N;
+}
+// a hearth on the ground from near by: its glow must not end in a line where it meets the ground (to be looked at)
+async function hearth() {
+  await hour(21); await go(AT.lane); await frames(20);
+  const at = await E(() => { const g = window.__preview.game._game, m = g.c.scene.getObjectByName('night_flames'), a = m.geometry.attributes.at.array, b = m.geometry.attributes.kind.array, p = g.c.state.pos, w = g.c.world; let best = null; for (let i = 0; i < m.geometry.instanceCount; i++) if (b[i * 4 + 3] < -0.2 && b[i * 4 + 3] > -0.4) { const d = Math.hypot(a[i * 4] - p.x, a[i * 4 + 2] - p.z); if (!best || d < best[2]) best = [w.origin.x + (a[i * 4] - 1.6) / 1000, w.origin.y - (a[i * 4 + 2] + 3) / 1000, d]; } return best; });
+  check('hearth: there is one near', !!at, at); if (at) { await go([at[0], at[1], 0]); await frames(6); await shot('hearth'); }
+}
 // missions that happen at night by their own data: started as a player would, the picture of their first stage
 async function mission() {
   for (const id of (process.env.NIGHT_MISSIONS || 'ch12_the_night_watch').split(',')) {
@@ -131,7 +151,7 @@ async function mission() {
     // (out of a scene's flight over the place: a player's view, the hero in the picture)
     for (let i = 0; i < 60; i++) { await frames(3); const m = await marks(); if (m.head[2] < 1 && m.head[0] > 0 && m.head[0] < W && m.head[1] > 0 && m.foot[1] < H && m.foot[1] - m.head[1] > 40) break; await page.waitForTimeout(1000); }
     await E(() => window.__preview.game.autopilot().pause(true)); await frames(4); console.log('  ' + JSON.stringify(s));
-    const v = await shot(`mission_${id}`), L = await E(() => window.__preview.light()); check(`mission ${id}: its own clock says night and the night is shown`, L.night > 0.9 && L.name === 'night', { ...s, now: L.name }); judge(`mission ${id}`, v); auto = false; await ctx.close();
+    const v = await shot(`mission_${id}`), L = await E(() => window.__preview.light()); check(`mission ${id}: its own clock says night and the night is shown`, L.night > 0.9 && L.name === 'night', { ...s, now: L.name }); if (/night_watch/.test(id)) check(`mission ${id}: the dark of the moon: no moon`, L.moon === 0, L.moon); judge(`mission ${id}`, v); auto = false; await ctx.close();
   }
 }
 try {
@@ -144,6 +164,10 @@ try {
       if (part === 'foes') { await go(AT.lane); await hour(22); await E(() => { const h = window.__preview.hero; h.spawnFoe(4); h.spawnFoe(8); }); await frames(20); for (const k of [1, 2, 3]) { await frames(10); await shot(`foes${k}`); } }
       if (part === 'clock') await clock();
       if (part === 'cost') await cost();
+      if (part === 'moonless') await moonless();
+      if (part === 'hearth') await hearth();
+      // a town, its gate, a camp and a great city on the land round the built tiles
+      if (part === 'land') for (const a of ['town', 'towngate', 'camp', 'bigcity']) { await hour(21); await go(AT[a]); judge(`land: ${a}`, await shot(`land_${a}`)); const L = await E(() => window.__preview.light()); check(`land: ${a}: its lamps burn`, L.field.lamps > 0, L.field); }
       if (part === 'times') { const L = []; for (const h of [7, 11, 15, 17.5, 18.5, 19, 19.5, 21, 3, 4.4, 4.8]) { await hour(h); await go(AT.market); await frames(3); L.push([h, await shot(`times_${h}`)]); } }
     }
   }
