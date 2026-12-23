@@ -121,7 +121,7 @@
         {
           "do": "start_timer",
           "timer": "morning",
-          "seconds": 900
+          "seconds": 300
         }
       ],
       "objectives": [
@@ -147,7 +147,8 @@
           "target": "obj_flowers",
           "count": 3,
           "location": "loc_kampilya_steps",
-          "radius_m": 8
+          "radius_m": 8,
+          "params": {"after": "to_steps"}
         },
         {
           "id": "weave",
@@ -161,7 +162,8 @@
           "radius_m": 5,
           "params": {
             "seconds": 20,
-            "activity": "weave_garland"
+            "activity": "weave_garland",
+            "after": "buy_flowers"
           }
         }
       ],
@@ -200,7 +202,8 @@
             "hi": "बाज़ार में जगह ढूँढो।"
           },
           "location": "loc_kampilya_market",
-          "radius_m": 10
+          "radius_m": 10,
+          "params": {"cut_to_m": 110, "settle_s": 8}
         },
         {
           "id": "meet_headman",
@@ -212,7 +215,8 @@
           },
           "target": "npc_x_market_headman",
           "location": "loc_kampilya_market",
-          "radius_m": 3
+          "radius_m": 3,
+          "params": {"after": "to_market"}
         },
         {
           "id": "settle_fee",
@@ -223,7 +227,8 @@
             "hi": "जगह का शुल्क तय करो।"
           },
           "params": {
-            "conversation": "c_headman"
+            "conversation": "c_headman",
+            "after": "meet_headman"
           }
         },
         {
@@ -238,7 +243,8 @@
           "radius_m": 5,
           "params": {
             "seconds": 25,
-            "activity": "sell_listen"
+            "activity": "sell_listen",
+            "after": "settle_fee"
           }
         },
         {
@@ -252,7 +258,7 @@
           "location": "loc_kampilya_well",
           "radius_m": 4,
           "optional": true,
-          "params": { "watchers": ["spy_1", "spy_2"], "detect_meter_s": 1.6, "seen_flag": "ch05.sm_spies_saw" }
+          "params": { "watchers": ["spy_1", "spy_2"], "detect_meter_s": 1.6, "seen_flag": "ch05.sm_spies_saw", "after": "settle_fee", "sight_m": 11, "comes_and_goes": {"who": "spy_1", "at": "loc_kampilya_well", "away_m": 18, "gone_s": 10, "stay_s": 5} }
         }
       ],
       "on_exit": [
@@ -284,7 +290,7 @@
           "target": "obj_cutpurse",
           "location": "loc_kampilya_streets",
           "radius_m": 8,
-          "params": { "catch_m": 3, "lost_flag": "ch05.sm_purse_lost" }
+          "params": { "catch_m": 3, "lost_flag": "ch05.sm_purse_lost", "head_start_m": 28, "lose_distance_m": 95 }
         }
       ],
       "fail": [

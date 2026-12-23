@@ -62,7 +62,11 @@ export function clearLine(g, dt) {
     const side = vx * -dz + vz * dx;                // signed distance from the line (left +)
     if (Math.abs(side) >= 1.3) continue;
     const s = side >= 0 ? 1 : -1; const move = Math.min(1.4 - Math.abs(side), 2.5 * step);
-    const to = n.pos.clone(); to.x += -dz * s * move; to.z += dx * s * move;
+    // only onto a free place (a wall, a trunk, another body, the river: game.stepClear); else the other side if that
+    // clears the line too, else he stays (solid.js: nobody is moved into a thing)
+    let way = s; const dir = n.pos.clone().set(-dz * s, 0, dx * s);
+    if (g.stepClear && !g.stepClear(n, dir, move)) { dir.negate(); way = -s; if (Math.abs(side) > 0.5 || !g.stepClear(n, dir, Math.min(1.4 + Math.abs(side), 2.5 * step))) continue; }
+    const to = n.pos.clone(); to.x += -dz * way * move; to.z += dx * way * move;
     if (g.ground) { const y = g.ground(to); if (y !== null && y !== undefined) to.y = y; }
     g.placeNpc(n, to); n.sidestepT = performance.now();
   }

@@ -146,6 +146,9 @@ export class Autopilot {
     }
     // opts.leave: objective types the test plays itself by touch (test_realplay.mjs: a fight, a drive)
     if (this.opts.leave && this.opts.leave.includes(o.def.type)) { this.why = `${o.def.id}: left to the test (${o.def.type})`; return; }
+    const D = g.sys.dangers, side = this.opts.honest && D.dodge(g.heroF0()); if (side) { this.travel(side, SPRINT, dt, 0.3, 'out of the red ring'); return; }
+    const work = g.sys.rings.goal() || g.sys.crowdPress.goal(g.heroF0()); if (work) { this.travel(work, SPEED.run, dt, 0.5, `${o.def.id}: to the ring`); if (flat(work).distanceTo(flat(g.heroF0())) < 0.7) g.state.speed = 0; return; }
+    const hide = D.hide(g.heroF0(), this.posOf(this.placeOf(o))); if (hide) { this.travel(hide, SPEED.run, dt, 0.5, `${o.def.id}: he comes, out of his sight`); if (flat(hide).distanceTo(flat(g.heroF0())) < 0.6) g.state.speed = 0; return; }
     const fn = this['do_' + o.def.type];
     if (!fn) { this.why = `no autopilot for objective type ${o.def.type}`; this.note('unsupported:' + o.def.type, this.why); return; }
     fn.call(this, o, dt);
@@ -223,7 +226,7 @@ export class Autopilot {
   playMinigame() {
     const mg = this.g.sys.mg;
     if (mg.kind === 'recite') { if (this.ready('recite', 0.3)) this.g.sys.answer(mg.words[mg.round]); return; }
-    if (this.g.sys.small) this.g.sys.small.bot(!!this.opts.lose);        // each small game plays itself (smallgames/*.js bot)
+    const lose = this.opts.lose; if (this.g.sys.small) this.g.sys.small.bot(Array.isArray(lose) ? lose.includes(this.g.sys.mg.objectiveId) : !!lose);        // each small game plays itself (smallgames/*.js bot)
   }
   playBoard() {
     const sys = this.g.sys; const b = sys.board; if (!this.ready('board', 0.3)) return;
@@ -276,6 +279,8 @@ export class Autopilot {
     const to = flat(p).sub(flat(hero)); const len = to.length();
     if (len <= stop) return true;
     if (this.opts.honest && g.speedCap) speed = Math.min(speed, g.speedCap(SPEED));
+    const B = g.sys.boat; if (B.waits) { this.why = `${why}: into the boat`; g.state.speed = 0; return false; }
+    if (B.aboard) { const by = B.steer(hero, p); if (by) to.copy(flat(by).sub(flat(hero))); }
     if (len > LONG_M && !this.opts.honest) {
       const q = p.clone().addScaledVector(to.normalize(), -Math.min(200, len - stop)); this.skippedKm += (len - 200) / 1000;
       this.note('journey', 'roads over 1.5 km are skipped to their last 200 m (as the engine\'s skip journey)');
@@ -283,7 +288,7 @@ export class Autopilot {
     }
     if (this.opts.honest && !g.sys.vehicle) { const deep = 0.65 - g.state.pos.y; speed = deep > 1.15 ? Math.min(speed, SWIM) : deep > 0.45 ? speed * 0.6 : speed; }      // he swims, he wades (player/moves.js)
     const s = Math.min(len - stop, speed * dt);
-    const q = hero.clone().addScaledVector(to.normalize(), s); g.onGround(q);
+    const q = hero.clone().addScaledVector(to.normalize(), s); if (B.aboard) { if (!B.wet(q)) q.copy(hero); q.y = hero.y; } else g.onGround(q);
     g.state.pos.copy(g.sceneOf(q)); g.state.speed = speed;
     g.state.yaw = g.state.camYaw = Math.atan2(to.x, to.z); this.withMount();
     this.why = `${why} ${Math.round(len)} m to go`;
@@ -331,6 +336,7 @@ export class Autopilot {
     const id = this.placeOf(o); const p = this.posOf(id);
     if (!p) { this.why = `${o.def.id}: no position for ${id}`; return; }
     if (this.blown()) { this.travel(p, SPEED.run, dt, o.radius(3) * 0.8, `${o.def.id}: seen already (${o.unseen.seenFlag}), going on`); return; }
+    if (this.opts.honest && this.g.sys.dangers.rounds.has(o.def.id)) { this.travel(p, this.speedFor(o), dt, o.radius(3) * 0.6, `${o.def.id}: he is away, now`); return; }      // somebody who comes and goes: hide() tells when to wait
     this.sneakTo(p, o.radius(3), dt, o.def.id, true);
   }
   // is a stealth session watching a hero standing at p (a session with a place: only within 30 m of it)
@@ -550,6 +556,7 @@ export class Autopilot {
   do_choose(o) { if (!this.conversationTarget(o)) this.why = `${o.def.id}: waiting for the choice`; }
   do_collect(o, dt) {
     const g = this.g;
+    const L = g.sys.loads; if (L.on) { const to = L.goal(); if (to) this.travel(to, SPEED.walk, dt, 1.6, `${o.def.id}: carrying it over`); return; }
     const mine = g.sys.pickups.filter((p) => !p.taken && p.objectiveId === o.def.id);
     const arrows = g.spent ? g.spent.pickups.filter((x) => !x.taken) : [];
     const list = mine.length ? mine : arrows;
@@ -581,8 +588,10 @@ export class Autopilot {
   // a small game opens beside the wheel, the horse or the man it is about (systems.js atHand)
   toSmall(o) { const w = this.g.sys.mgWait.find((x) => x.objectiveId === o.def.id); if (w && w.at) this.near(w.at, 3, o.def.id); }
   do_recite(o) { this.toSmall(o); if (o.def.target && this.g.npcByMission(o.def.target)) this.near(o.def.target, 2.5, o.def.id); this.why = `${o.def.id}: reciting`; }
-  do_wait(o) {
+  do_wait(o, dt) {
     const d = o.def; const sys = this.g.sys;
+    if (d.location && (o.work || o.post.counts) && !o.playerNear(d.location, Math.min(2.5, o.post.r || 2.5))) { this.travel(this.posOf(d.location), this.speedFor(o), dt, 1.5, `${d.id}: to the place`); return; }
+    this.g.state.speed = 0;
     const hero = P(d, 'switch_to'); if (hero && this.g.hub.world.heroId !== hero) sys.switchHero(hero);
     const days = Number(P(d, 'game_days')) || 0;
     if (days > 0 && this.ready('rest', 2)) { sys.restDay(); this.note('rest', 'wait game_days: the autopilot rests a day'); }
@@ -629,6 +638,7 @@ export class Autopilot {
   do_follow(o, dt) {
     const d = o.def; const g = this.g; const tgt = g.sys.entities(d.target)[0];
     if (!tgt) { this.why = `${d.id}: nobody to follow (${d.target})`; return; }
+    if (tgt.lead && tgt.lead.back && (tgt.lead.t || 0) % tgt.lead.back > tgt.lead.back - 2.7) { g.state.speed = 0; this.why = `${d.id}: he looks back, standing still`; return; }
     const lead = tgt.lead; const goal = lead && lead.goal ? g.onGround(g.kmToF0(lead.goal)) : this.posOf(routeEnd(d, g.runner.ctx));
     const behind = goal ? flat(tgt.pos).sub(flat(goal)) : V(1, 0, 0); if (behind.lengthSq() < 1e-6) behind.set(1, 0, 0);
     const catchM = isChase(d) ? Number(P(d, 'catch_m')) || 3 : 0;

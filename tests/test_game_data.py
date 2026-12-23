@@ -180,7 +180,7 @@ def mission_minutes(m):
 # where the person stands to the end of the way (params.cut_to_m taken off), his speed, the seconds.  At most about 300 m on
 # foot or 650 m on wheels, and at most 2 minutes.  Chapters 1 to 3 must keep it; the later chapters' legs are notes until
 # they are cut as well (their list is the work that is left).
-LEG_M, LEG_WHEEL_M, LEG_S, LEG_STRICT = 310, 660, 120, 3
+LEG_M, LEG_WHEEL_M, LEG_S, LEG_STRICT = 310, 660, 120, 6
 OWN_PACE = ('watchers', 'patrols', 'detect_meter_s', 'stay_hidden', 'seen_flag', 'detect_flag', 'half_seen_flag', 'half_flag', 'glance_flag', 'fail_flag',
             'min_distance_m', 'min_gap_m', 'min_m', 'keep_distance_m', 'keep_between_m')         # he keeps his own pace (systems.js OWN_PACE)
 def legs(m):
@@ -353,6 +353,17 @@ total = sum(by_hero.get(h, 0) for h in ('p_sainik', 'p_bhanu', 'p_vasanti'))
 for h, want in (('p_sainik', 40), ('p_bhanu', 30), ('p_vasanti', 30)):
     pct = 100.0 * by_hero.get(h, 0) / total if total else 0.0
     check(abs(pct - want) <= 3, 'hero balance: %s has %d of %d story missions (%.1f%%, aim %d%% +-3)' % (h, by_hero.get(h, 0), total, pct, want))
+# a stage that goes on elsewhere after a lost game: without lost_flag the lost game fails the mission and nobody sees that way
+for f in sorted(os.listdir(mdir)):
+    if not f.endswith('.json'): continue
+    try: m = json.load(open(os.path.join(mdir, f), encoding='utf-8'))
+    except Exception: continue
+    for st in m.get('stages') or []:
+        for o in st.get('objectives') or []:
+            p = o.get('params') or {}; c = p.get('wins_counter')
+            if o.get('type') != 'minigame' or o.get('optional') or not c or not isinstance(st.get('next'), list): continue
+            asks = any((n.get('if') or {}).get('type') == 'counter_at_least' and (n.get('if') or {}).get('counter') == c for n in st['next'])
+            check(not asks or p.get('lost_flag') or p.get('lose_flag'), '%s %s: the way after a lost game can be reached (lost_flag)' % (f[:-5], o['id']))
 # medals and outcomes that tell the truth
 sys.path.insert(0, os.path.join(REPO, 'tests'))
 import test_medals_true

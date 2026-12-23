@@ -206,7 +206,10 @@
         {
           "do": "give_item",
           "item": "item_bow_bamboo"
-        }
+        },
+        {"do": "spawn_npc", "id": "arjuna", "npc": "npc_arjuna", "model": "warrior", "location": "loc_khandava_reed_ford"},
+        {"do": "spawn_npc", "id": "krishna", "npc": "npc_krishna", "model": "krishna", "location": "loc_khandava_reed_ford"},
+        {"do": "spawn_prop", "id": "ape_chariot", "model": "chariot_two_horse", "location": "loc_khandava_reed_ford"}
       ],
       "objectives": [
         {
@@ -220,7 +223,8 @@
           "target": "npc_o_nila",
           "location": "loc_khandava_overlook",
           "radius_m": 10,
-          "time_limit_s": 150
+          "time_limit_s": 150,
+          "params": {"cut_to_m": 110, "settle_s": 12, "lead_m": 8}
         },
         {
           "id": "watch_river",
@@ -232,7 +236,8 @@
           },
           "show_blip": false,
           "params": {
-            "conversation": "c_overlook"
+            "conversation": "c_overlook",
+            "after": "run_overlook"
           }
         }
       ],
@@ -248,15 +253,16 @@
       "id": "into_the_forest",
       "checkpoint": true,
       "on_enter": [
+        {"do": "spawn_prop", "id": "near_fire", "model": "wood_on_fire_70", "location": "loc_naga_fire"},
         {
           "do": "start_timer",
           "timer": "ring",
-          "seconds": 720
+          "seconds": 960
         },
         {
           "do": "start_timer",
           "timer": "ring_fast",
-          "seconds": 690
+          "seconds": 840
         },
         {
           "do": "set_npc_task",
@@ -271,15 +277,19 @@
           "type": "follow",
           "hud": {
             "key": "m.ch06_warn_the_naga_village.o.to_village",
-            "en": "Follow Nila down the forest paths to the Naga village.",
-            "hi": "वन के रास्तों से नीला के पीछे नाग गाँव तक चलो।"
+            "en": "Follow Nila to the village. Keep out of the deer's way!",
+            "hi": "नीला के पीछे गाँव चलो। भागते हिरनों से बचो!"
           },
           "target": "npc_o_nila",
           "location": "loc_naga_village",
           "radius_m": 20,
           "params": {
             "terrain": "dense_forest",
-            "animals_fleeing": true
+            "animals_fleeing": true,
+            "cut_to_m": 170,
+            "settle_s": 24,
+            "lead_m": 8,
+            "stampede": {"who": "npc_x_deer", "model": "chital", "n": 4, "words": "beasts"}
           }
         }
       ],
@@ -288,6 +298,8 @@
     {
       "id": "the_headman",
       "on_enter": [
+        {"do": "despawn", "id": "near_fire"},
+        {"do": "spawn_prop", "id": "near_fire", "model": "wood_on_fire_70", "location": "loc_naga_fire"},
         {
           "do": "spawn_npc",
           "id": "elder",
@@ -314,7 +326,8 @@
           },
           "target": "npc_a_naga",
           "location": "loc_naga_village",
-          "radius_m": 4
+          "radius_m": 4,
+          "params": {"start_at": "loc_naga_village"}
         },
         {
           "id": "persuade",
@@ -325,7 +338,8 @@
             "hi": "उसे सुनने को मनाओ।"
           },
           "params": {
-            "conversation": "c_headman"
+            "conversation": "c_headman",
+            "after": "speak_elder"
           }
         }
       ],
@@ -368,7 +382,11 @@
           "location": "loc_naga_village",
           "time_limit_s": 300,
           "params": {
-            "guide": "nila"
+            "guide": "nila",
+            "trail_from": "loc_naga_village",
+            "trail_to": "loc_serpent_pool",
+            "short_m": 860,
+            "trail_look": "basket"
           }
         },
         {
@@ -402,7 +420,7 @@
           "target": "obj_goat_boy",
           "location": "loc_fire_start",
           "radius_m": 12,
-          "params": { "catch_m": 3, "lost_flag": "ch06.goat_boy_lost" }
+          "params": { "catch_m": 3, "lost_flag": "ch06.goat_boy_lost", "head_start_m": 28, "lose_distance_m": 95 }
         }
       ],
       "fail": [
@@ -419,6 +437,10 @@
       "id": "to_the_river",
       "checkpoint": true,
       "on_enter": [
+        {"do": "despawn", "id": "elder"},
+        {"do": "spawn_npc", "id": "elder", "npc": "npc_a_naga", "model": "naga_chief", "location": "loc_naga_village"},
+        {"do": "despawn", "id": "nila"},
+        {"do": "spawn_npc", "id": "nila", "npc": "npc_o_nila", "model": "forest_woman", "location": "loc_naga_village"},
         {
           "do": "set_weather",
           "value": "smoke"
@@ -454,7 +476,10 @@
           "radius_m": 15,
           "params": {
             "lost_flag": "ch06.family_lost",
-            "fire_front": "west"
+            "fire_front": {"model": "wood_on_fire_70", "speed": 1.5, "behind_m": 42},
+            "cut_to_m": 170,
+            "settle_s": 16,
+            "start_at": "loc_naga_village"
           }
         },
         {
@@ -462,12 +487,13 @@
           "type": "wait",
           "hud": {
             "key": "m.ch06_warn_the_naga_village.o.ferry",
-            "en": "Hold the bank while the boats cross.",
-            "hi": "नावें पार होने तक किनारा सँभाले रहो।"
+            "en": "Hold the bank while the boats cross. Mind the burning trees!",
+            "hi": "नावें पार हों तब तक डटे रहो। जलते पेड़ों से बचो!"
           },
           "params": {
             "seconds": 45,
-            "falling_branches": true
+            "falling_branches": {"at": "loc_serpent_pool", "within_m": 60, "every_s": 5},
+            "after": "lead_out"
           }
         }
       ],
@@ -492,6 +518,8 @@
       "id": "river_put_in",
       "checkpoint": true,
       "on_enter": [
+        {"do": "despawn", "id": "nila"},
+        {"do": "spawn_npc", "id": "nila", "npc": "npc_o_nila", "model": "forest_woman", "location": "loc_settlers_grama"},
         {
           "do": "start_timer",
           "timer": "ring",
@@ -500,7 +528,7 @@
         {
           "do": "start_timer",
           "timer": "ring_fast",
-          "seconds": 570
+          "seconds": 480
         },
         {
           "do": "spawn_prop",
@@ -529,7 +557,8 @@
             "hi": "सरकंडा घाट पर डोंगियों तक दौड़ो।"
           },
           "location": "loc_khandava_reed_ford",
-          "radius_m": 8
+          "radius_m": 8,
+          "params": {"cut_to_m": 90, "settle_s": 6, "start_at": "loc_settlers_grama"}
         }
       ],
       "next": "river_down"
@@ -537,6 +566,7 @@
     {
       "id": "river_down",
       "on_enter": [
+        {"do": "spawn_prop", "id": "my_dugout", "model": "boat_dugout", "location": "loc_khandava_reed_ford"},
         {
           "do": "set_npc_task",
           "id": "nila",
@@ -549,13 +579,17 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch06_warn_the_naga_village.o.pole_down",
-            "en": "Pole down the river to the village.",
-            "hi": "डोंगी खेकर नदी से गाँव तक जाओ।"
+            "en": "Row up the river to the village. Steer round the fire!",
+            "hi": "नाव से गाँव तक जाओ। जलते तनों से बचकर निकलो!"
           },
-          "location": "loc_naga_village",
-          "radius_m": 12,
+          "location": "loc_serpent_pool",
+          "radius_m": 16,
           "params": {
-            "by_boat": true
+            "by_boat": true,
+            "start_at": "loc_khandava_reed_ford",
+            "cut_to_m": 300,
+            "settle_s": 16,
+            "boat_ride": {"boat": "my_dugout", "with": ["nila"], "logs": 5, "burning": true}
           }
         }
       ],
@@ -579,7 +613,7 @@
           "do": "spawn_prop",
           "id": "obj_village_dugouts",
           "model": "dugout_boats_3",
-          "location": "loc_naga_village"
+          "location": "loc_serpent_pool"
         },
         {
           "do": "play_dialogue",
@@ -592,11 +626,13 @@
           "type": "wait",
           "hud": {
             "key": "m.ch06_warn_the_naga_village.o.load_boats",
-            "en": "Load the boats, three at a time. Stay close.",
-            "hi": "नावें भरो, तीन-तीन करके। पास रहो।"
+            "en": "Load the boats. Stay close, and mind the burning trees!",
+            "hi": "नावें भरो। पास रहो, और जलते पेड़ों से बचो!"
           },
           "params": {
-            "seconds": 40
+            "seconds": 40,
+            "start_at": "loc_serpent_pool",
+            "falling_branches": {"at": "loc_serpent_pool", "within_m": 60, "every_s": 5}
           }
         }
       ],
@@ -605,7 +641,7 @@
           "id": "left_boats",
           "when": {
             "type": "distance_greater",
-            "location": "loc_naga_village",
+            "location": "loc_serpent_pool",
             "meters": 60
           },
           "reason": {
@@ -653,6 +689,7 @@
     }
   ],
   "fail_tips": {
+    "died": {"key": "m.ch06_warn_the_naga_village.tip.died", "en": "Keep out of the red rings and off the trunks.", "hi": "लाल घेरों और तैरते तनों से दूर रहो।"},
     "left_boats": {
       "key": "m.ch06_warn_the_naga_village.tip.boats",
       "en": "Stay at the landing while they load.",
@@ -770,7 +807,9 @@
             "key": "d.ch06_warn_the_naga_village.c_overlook.1",
             "en": "There, by the river. Two chariots. One has an ape on its banner.",
             "hi": "वहाँ, नदी के पास। दो रथ। एक के ध्वज पर वानर है।"
-          }
+          },
+          "view": "ape_chariot",
+          "view_m": 13
         },
         {
           "speaker": "npc_o_nila",
@@ -779,7 +818,10 @@
             "key": "d.ch06_warn_the_naga_village.c_overlook.2",
             "en": "The brahmin gave them a great bow. To the dark chief, a discus.",
             "hi": "ब्राह्मण ने उन्हें एक विशाल धनुष दिया। और साँवले प्रमुख को एक चक्र।"
-          }
+          },
+          "view": "arjuna",
+          "view_m": 5,
+          "acts": [{"id": "arjuna", "act": "hold_bow"}]
         },
         {
           "speaker": "p_sainik",

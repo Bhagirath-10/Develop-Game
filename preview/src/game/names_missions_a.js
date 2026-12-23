@@ -52,7 +52,7 @@ export const MISSION_A_NAMES = {
   npc_x_chedi_spear: { en: 'Chedi spearman', hi: 'चेदि भालेबाज़' },
   npc_x_chedi_shield: { en: 'Chedi shieldman', hi: 'चेदि ढालवाला' },
   npc_x_trampled_boy: { en: 'Lost boy', hi: 'खोया लड़का' },
-  npc_x_runaway_ox: { en: 'Runaway ox', hi: 'भागा बैल' },
+  npc_x_runaway_ox: { en: 'Ox', hi: 'बैल' },
   npc_x_stableman_rope: { en: 'Stableman with a rope', hi: 'रस्सी वाला साईस' },
   npc_x_stableman_whip: { en: 'Stableman with a whip', hi: 'चाबुक वाला साईस' },
   npc_x_nishada_boy: { en: 'Nishada boy', hi: 'निषाद लड़का' },
