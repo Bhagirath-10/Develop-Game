@@ -201,7 +201,7 @@ const CHECKS = {
     } },
   // ---- the follow camera (main.js updateCamera itself) by a wall, on foot
   CAM: { what: 'on foot, pressed against a wall at his side, he stays in the picture',
-    cut: [['game/camclear.js', 'if (straight < Math.min(NEAR_M, dist)) {', 'if (false) {']],
+    cut: [['game/camclear.js', 'if (straight < Math.min(this.to || this.up ? ENOUGH_M : NEAR_M, dist)) {', 'if (false) {']],
     async run(M, say) {
       for (const [name, w, at] of [['the made lane', made(M), [150, 102]], ['the town, the lane at 8.810, 9.638', await realWorld(M), [810.138, 638.62]]]) {
         if (!w) continue; let hid = 0, looks = 0, corners = 0, worst = 9, jump = 0; const first = [];
@@ -226,6 +226,18 @@ const CHECKS = {
           for (const a of mine) { const E2 = eye(M, w, [x, y]); E2.s.camYaw = E2.s.yaw = a; for (let k = 0; k < 90; k++) E2.frame(); const r = E2.see(), p = E2.camera.position.clone(); E2.frame(); looks++; jump = Math.max(jump, p.distanceTo(E2.camera.position)); near = Math.min(near, r.d); if (!r.breast) low++; if (!r.shown || r.wall) hid.push([+x.toFixed(1), +y.toFixed(1), +a.toFixed(2), +r.d.toFixed(2), r.shown, r.wall]); }
         }
         say(`${spots.length} tight corners of the town, ${looks} looks`, spots.length >= 20 && !hid.length && jump < 0.01, { no_room_to_any_side: corners, breast_behind_a_low_wall: low, hidden: hid.length, nearest: +near.toFixed(2), jump: +jump.toFixed(3), first: hid.slice(0, 6) });
+      }
+      // he walks 10 s among walls, eight ways from six places: the camera glides round (never in one jump) and does not swing to and fro
+      if (w) {
+        let walks = 0, changes = 0, soon = 0, most = 0, turn = 0; for (const [x, y] of [[806, 640], [810, 638], [827.5, 382], [1143.9, 682.4], [1153.6, 583.8], [900, 600]]) for (let h = 0; h < 8; h++) {
+          const E = eye(M, w, [x, y]), s = E.s, W = E.cam.swing, wall = (a) => E.near.wallAhead(s.pos, E.V(Math.sin(a), 0, Math.cos(a)), 0.4); let yaw = h * Math.PI / 4, sign = 0, n = 0, at = -999; s.camYaw = s.yaw = yaw; for (let i = 0; i < 60; i++) E.frame(); let was = W.a;
+          for (let i = 0; i < 300; i++) {
+            const t = wall(yaw) ? [0.4, -0.4, 0.8, -0.8, 1.2, -1.2, 1.6, -1.6, 2.4].find((t) => !wall(yaw + t)) : 0; if (t === undefined) break; yaw += t; s.yaw = yaw; s.camYaw += Math.atan2(Math.sin(yaw - s.camYaw), Math.cos(yaw - s.camYaw)) * 0.06;
+            s.pos.addScaledVector(E.V(Math.sin(yaw), 0, Math.cos(yaw)), 1.35 / 30); s.pos.y = w.heightAt(s.pos, false); E.frame(); turn = Math.max(turn, Math.abs(W.a - was)); was = W.a;
+            const g = W.a > 0.15 ? 1 : W.a < -0.15 ? -1 : 0; if (g && sign && g !== sign) { n++; if (i - at < 60) soon++; at = i; } if (g) sign = g;
+          } walks++; changes += n; most = Math.max(most, n);
+        }
+        say(`${walks} walks of 10 s among walls: changes of side`, turn < 0.16 && most <= 3 && soon <= 2, { all: changes, most_in_one: most, again_within_2_s: soon, turned_in_one_picture: +turn.toFixed(3) });
       }
       // and the corners of the story's rooms (scene_rooms.js), under their ceilings
       if (w) {
@@ -283,7 +295,7 @@ const CHECKS = {
 function eye(M, w, at, riding = false, game = null) {
   const V = vec(M), near = M.main.near({ world: w }), p = V(at[0], 0, -at[1]); p.y = w.heightAt(p, false); const s = { pos: p, yaw: 0, camYaw: 0, camPitch: -0.28, camDist: 4.2, speed: 0, view: 'follow' }, camera = new M.THREE.PerspectiveCamera(55, 2, 0.1, 500), hide = new M.NearHide(), obj = { visible: true };
   w.dressBlockers = () => []; const F = M.main.follow({ state: s, camera, world: w, game, solidsNear: near.solidsNear, ctl: { view: { camera: () => false }, mount: { riding, driving: false }, elephants: null } }), ray = new M.THREE.Raycaster();
-  return { V, s, near, camera, frame: (dt = 1 / 30) => { clock += dt * 1000; F.updateCamera(dt); camera.updateMatrixWorld(true); hide.update(obj, V(s.pos.x, s.pos.y + 1.55, s.pos.z), camera); },
+  return { cam: F.cam, V, s, near, camera, frame: (dt = 1 / 30) => { clock += dt * 1000; F.updateCamera(dt); camera.updateMatrixWorld(true); hide.update(obj, V(s.pos.x, s.pos.y + 1.55, s.pos.z), camera); },
     corner: () => { const head = V(s.pos.x, s.pos.y + 1.55, s.pos.z); for (let a = -80; a <= 80; a += 10) { const y = s.camYaw + Math.PI + a * Math.PI / 180; ray.set(head, V(Math.sin(y) * Math.cos(s.camPitch), -Math.sin(s.camPitch), Math.cos(y) * Math.cos(s.camPitch))); ray.far = 1.5; if (!ray.intersectObjects(near.solidsNear(s.pos), false).length) return false; } return true; },
     // (inside a house's block or under its roof: no player stands there)
     inside: () => { ray.set(V(s.pos.x, s.pos.y + 60, s.pos.z), V(0, -1, 0)); ray.far = 80; const h = ray.intersectObjects(near.solidsNear(s.pos), false)[0]; return !h || h.point.y > s.pos.y + 0.5; },
