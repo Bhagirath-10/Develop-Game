@@ -9,7 +9,7 @@
 //            with taps on the touch attack button, the objective line shows the new stage, and the mission passes.
 //   cd preview && npm run build && node test_missions_a.mjs
 // Env: PART=desktop,branches,phone (default all), MISSIONS=a,b (desktop: only these), CI=1 (slow runner: longer waits),
-// MISSION_TIME_S (wall time per mission, default 420; with CI 900).  Pictures: preview/out/missions_a/*.jpg.
+// BRANCH=a,b (branches: only these missions), MISSION_TIME_S (wall time per mission, default 420; with CI 900).  Pictures: preview/out/missions_a/*.jpg.
 // Exits with 1 on a failed check or a page error.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -167,7 +167,7 @@ try {
 
   // ---------------------------------------------------------------- branches: seen / lost changes the stage
   if (PARTS.has('branches')) {
-    for (const b of BRANCHES) {
+    for (const b of BRANCHES) { if (process.env.BRANCH && !process.env.BRANCH.split(',').includes(b.id)) continue;
       if (process.env.MISSIONS && !process.env.MISSIONS.split(',').includes(b.id)) continue;
       const P = await open(b.id);
       try {
