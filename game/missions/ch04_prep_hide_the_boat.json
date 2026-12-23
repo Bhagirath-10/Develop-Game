@@ -287,8 +287,8 @@
           },
           "reason": {
             "key": "m.ch04_prep_hide_the_boat.f.post_empty",
-            "en": "The watch changed and your post at the house was empty. Purochana's captain wants to know where a guard goes at night.",
-            "hi": "पहरा बदल गया और घर पर तुम्हारी चौकी ख़ाली थी। पुरोचन का नायक जानना चाहता है कि रात में एक रक्षक कहाँ जाता है।"
+            "en": "Your post was empty when the watch changed.",
+            "hi": "पहरा बदला, और तुम्हारी चौकी खाली मिली।"
           }
         }
       ],
@@ -404,8 +404,8 @@
           "speaker": "npc_x_reed_fisher",
           "text": {
             "key": "d.ch04_prep_hide_the_boat.c_fisher.2",
-            "en": "The builder pays well, I know. My cousin and her five sons carry lac for him. They say there will be a feast at the new house, and they are all invited.",
-            "hi": "निर्माता अच्छा देता है, मैं जानता हूँ। मेरी चचेरी बहन और उसके पाँच बेटे उसके लिए लाख ढोते हैं। कहते हैं नए घर में भोज होगा, और सब बुलाए गए हैं।"
+            "en": "My cousin and her five sons carry his lac, and join his feast.",
+            "hi": "मेरी बहन और उसके पाँच बेटे निर्माता की लाख ढोते हैं। भोज में सब बुलाए गए हैं।"
           },
           "mood": "calm"
         }
@@ -476,8 +476,8 @@
       "id": "silent_oars",
       "text": {
         "key": "m.ch04_prep_hide_the_boat.medal.silent",
-        "en": "Pass the river watch without the noise meter going above half.",
-        "hi": "आहट का मीटर आधे से ऊपर गए बिना नदी-पहरे के पास से निकलो।"
+        "en": "Row past the river watch without splashing.",
+        "hi": "पानी छपकाए बिना नदी के पहरे से निकलो।"
       },
       "check": {
         "type": "not",
