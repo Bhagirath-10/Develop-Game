@@ -328,6 +328,7 @@
             "hi": "द्वार पर एक लड़का वीणा छीन ले गया! पीछा करो!"
           },
           "params": {
+            "head_start_m": 40,
             "catch": true,
             "lose_distance_m": 130,
             "lost_flag": "wan.singing_suta.lute_gone"

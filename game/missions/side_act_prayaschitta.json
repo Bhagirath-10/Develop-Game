@@ -434,6 +434,7 @@
             "hi": "बूढ़ी गाय भागी! उसकी रस्सी पकड़ो।"
           },
           "params": {
+            "head_start_m": 45,
             "catch": true,
             "lose_distance_m": 140,
             "lost_flag": "act.pr.cow_lost"

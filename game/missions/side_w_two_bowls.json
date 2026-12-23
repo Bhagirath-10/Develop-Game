@@ -365,6 +365,7 @@
           "location": "loc_pandava_gate_reeds",
           "radius_m": 4,
           "params": {
+            "head_start_m": 45,
             "catch": true,
             "lose_distance_m": 130,
             "lost_flag": "wan.bowls.gone"

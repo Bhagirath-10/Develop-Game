@@ -187,6 +187,7 @@
             "hi": "वह दाँव उठाकर भागता है। पकड़ो!"
           },
           "params": {
+            "head_start_m": 40,
             "catch": true,
             "lose_distance_m": 130,
             "lost_flag": "re.dice.cheat_escaped"

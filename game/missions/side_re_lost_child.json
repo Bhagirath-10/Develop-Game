@@ -154,6 +154,7 @@
             "hi": "वह एक बंदर के पीछे पानी की ओर भागा!"
           },
           "params": {
+            "head_start_m": 30,
             "catch": true,
             "lose_distance_m": 90,
             "lost_flag": "re.child.in_water"
