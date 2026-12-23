@@ -104,9 +104,9 @@ for (const f of fs.readdirSync(D).sort()) if (f.endsWith('.json')) {
 // one whom he walks away from in the middle of a talk: the marker of the goal is at him until he is heard again
 {
   const at = 'loc_hastinapura_west_gate', goal = 'loc_hastinapura_palace_gate', P = place(at), line = (speaker) => ({ speaker, text: { en: 'One two three four five six seven eight nine ten.', hi: 'एक दो तीन चार पाँच छह सात आठ नौ दस।' } });
-  const run = (speaker, walk, { task = null, type = 'go_to', gone = false } = {}) => {
+  const run = (speaker, walk, { task = null, type = 'go_to', gone = false, more = {} } = {}) => {
     const W = world({ id: 'made', chapter: 1, trigger: {}, start_stage: 'a', dialogue: [{ id: 'c', kind: 'scripted', max_distance_m: 25, lines: [line(speaker), line(speaker), line(speaker)] }],
-      stages: [{ id: 'a', on_enter: [...(gone ? [] : [{ do: 'spawn_npc', id: 'k', npc: 'npc_o_kshema', location: at, ...(task ? { task } : {}) }]), { do: 'play_dialogue', conversation: 'c' }], objectives: [{ id: 'g', type, location: goal, radius_m: 8, hud: 'x' }], next: 'pass' }] });
+      stages: [{ id: 'a', on_enter: [...(gone ? [] : [{ do: 'spawn_npc', id: 'k', npc: 'npc_o_kshema', location: at, ...(task ? { task } : {}) }]), { do: 'play_dialogue', conversation: 'c' }], objectives: [{ id: 'g', type, location: goal, radius_m: 8, hud: 'x', ...more }], next: 'pass' }] });
     const blips = new Map(), hub = W.runner.hub; hub.hud = new Proxy({ blips, setBlip: (i, b) => blips.set(i, b), clearBlip: (i) => blips.delete(i) }, { get: (t, k) => t[k] || none }); W.hero = { x: P.x, y: P.y }; W.runner.start('made'); const seen = [];
     for (const [m, secs] of walk) { W.hero = { x: P.x, y: P.y + m / 1000 }; for (let t = 0; t < secs; t += DT) { const n = [...W.npcs.values()][0]; if (n && task) n.pos = { ...P }; W.runner.tick(DT); const b = blips.get('obj:g'), w = b ? (b.follow ? 'him' : b.location === goal ? 'goal' : '?') : 'none'; if (seen[seen.length - 1] !== w) seen.push(w); } }
     return seen.join(' ');
@@ -114,7 +114,7 @@ for (const f of fs.readdirSync(D).sort()) if (f.endsWith('.json')) {
   const K = 'npc_o_kshema', R = {
     'he walks off and comes back': [run(K, [[2, 1], [40, 4], [10, 3]]), 'goal him goal'], 'a step over the edge for a moment changes nothing': [run(K, [[2, 1], [26, 0.6], [20, 1]]), 'goal'],
     'to and fro over the edge: one change': [run(K, [[2, 1], [27, 2], [24, 0.3], [26, 0.3], [24, 0.3], [26, 0.3], [24, 0.3], [27, 1.5]]), 'goal him'], 'his own words and the storyteller': [run('hero', [[2, 1], [60, 4]]) + '/' + run('narrator', [[2, 1], [60, 4]]) + '/' + run('p_sainik', [[2, 1], [60, 4]]), 'goal/goal/goal'],
-    'nobody there': [run(K, [[2, 1], [60, 4]], { gone: true }), 'goal'], 'one who comes after him': [run(K, [[2, 1], [60, 4]], { task: 'follow_player' }), 'goal'], 'a race keeps its marks': [run(K, [[2, 1], [60, 4]], { type: 'race' }), 'goal'],
+    'nobody there': [run(K, [[2, 1], [60, 4]], { gone: true }), 'goal'], 'one who comes after him': [run(K, [[2, 1], [60, 4]], { task: 'follow_player' }), 'goal'], 'a race, one to follow, a fight and a goal against the time keep their marks': [['race', 'follow', 'defeat', 'defend'].map((type) => run(K, [[2, 1], [60, 4]], { type })).join() + run(K, [[2, 1], [60, 4]], { more: { time_limit_s: 90 } }), 'goal,goal,goal,goalgoal'],
   }, bad = Object.entries(R).filter(([, [is, want]]) => is !== want);
   say('the marker is at whoever waits to be heard, then at the goal again', !bad.length, bad.length ? bad : Object.keys(R).length);
 }

@@ -899,6 +899,7 @@ export const OBJECTIVES = { go_to: GoTo, deliver: Deliver, reach_unseen: ReachUn
   minigame: Minigame, wait: Wait, watch_cutscene: WatchCutscene, choose: Choose, defeat: Defeat, defend: Defend, survive: Survive,
   follow: Follow, escort: Escort, drive_chariot: DriveChariot, race: Race, recite: Recite };
 
+const KEEPS_MARK = /^(race|follow|escort|defeat|defend|survive)$/;
 class Tracker {
   constructor(runner) { this.runner = runner; this.active = []; this.hudText = null; this.blips = new Set(); }
   startStage(stage, ctx) {
@@ -958,12 +959,12 @@ class Tracker {
   }
   clearBlips() { if (this.ctx) for (const id of this.blips) this.ctx.hub.hud.clearBlip(id); this.blips.clear(); this.turned = null; }
   // one who stopped speaking because the player walked off (DialoguePlayer.waitsFor): the marker of the open goal is at him
-  // until the player is back, then at the goal again.  A race or a chase keeps its own marker.
+  // until the player is back, then at the goal again.  A goal that moves on, a fight and one against the time keep their own.
   turnTo(who) {
     const hud = this.ctx && this.ctx.hub.hud, t = this.turned; if (!hud || (t && t.who === who && this.blips.has(t.id)) || (!t && !who)) return;
     if (t) { this.turned = null; const b = this.blips.has(t.id) && this.blipOf(t.o); if (b) hud.setBlip(t.id, b); }
     const o = who && (this.active.find((x) => x.state === 'active' && !x.def.optional) || this.active.find((x) => x.state === 'active')), id = o && 'obj:' + o.def.id;
-    if (!o || !this.blips.has(id) || o.def.type === 'race' || isChase(o.def)) return;
+    if (!o || !this.blips.has(id) || KEEPS_MARK.test(o.def.type) || o.durationS > 0 || isChase(o.def)) return;
     const pos = this.ctx.positionOf(who); if (!pos) return;
     this.turned = { id, who, o }; hud.setBlip(id, { pos, follow: who, kind: 'objective', radius: 2 });
   }
