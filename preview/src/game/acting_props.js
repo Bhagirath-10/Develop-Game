@@ -8,6 +8,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { makeWeaponMesh } from './player/weapons.js';
 import { RQ } from '../render/quality.js';
 import { burns } from '../render/burning.js';
+import { makeFlame } from '../render/flame.js';
 
 const col = (hex) => new THREE.Color(hex);
 function paint(g, c) {
@@ -24,8 +25,6 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const WOOD = 0x5a3b22, DARK = 0x2e1c10, BAMBOO = 0x9b8452, CLAY = 0x8c4a2a, IRON = 0x55524e, STRAW = 0xb59a5a, GREEN = 0x4d7a2a, WHITE = 0xe8e2d2, RED = 0x8a2a1a, HIDE = 0x8a6a45;
 let MAT = null;
 const mat = () => (MAT || (MAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, metalness: 0.1, name: 'acting_props' })));
-let FLAME = null;
-const flameMat = () => (FLAME || (FLAME = new THREE.MeshBasicMaterial({ color: 0xffa040, transparent: true, opacity: 0.85, depthWrite: false, blending: THREE.AdditiveBlending, name: 'acting_flame' })));
 
 // id -> a function that makes the merged geometry (made once)
 const MAKE = {
@@ -82,9 +81,9 @@ function geoOf(id) {
 export function makeProp(id) {
   const g = geoOf(id); if (!g) return null;
   const m = new THREE.Mesh(g, mat()); m.name = 'prop_' + id; m.castShadow = !RQ.phone; m.frustumCulled = false;
-  if (id === 'torch' || id === 'hearth') {           // a flame: a soft cone that flickers (acting.js)
-    const f = new THREE.Mesh(new THREE.ConeGeometry(id === 'torch' ? 0.06 : 0.13, id === 'torch' ? 0.22 : 0.4, 7), flameMat());
-    f.position.y = id === 'torch' ? 0.66 : 0.22; f.name = 'flame'; m.add(f); m.userData.flame = burns(f, id);
+  if (id === 'torch' || id === 'hearth') {           // a flame, in a holder that others make flicker (acting.js, townsfolk.js, sabha_people.js)
+    const f = new THREE.Group(); f.add(makeFlame(id === 'torch' ? 0.26 : 0.42));
+    f.position.y = id === 'torch' ? 0.55 : 0.03; m.add(f); m.userData.flame = burns(f, id);
   }
   return m;
 }

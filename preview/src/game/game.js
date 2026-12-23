@@ -5,7 +5,6 @@
 import { dyeRig, dressOne } from './dye.js';
 import { makeMarker, poseMarker } from './marker.js';
 import * as THREE from 'three';
-import { lineShot, findPerson } from './cine_shot.js';
 import { Bus, MissionRunner, TriggerManager, MissionLog, flatM, textOf } from './mission.js';
 import { Hud } from './hud.js';
 import { HI, NAMES, ORGS } from './text.js';
@@ -40,6 +39,7 @@ import { Bins, kitMaterials, smallCrown } from '../render/kit.js';
 import { audio } from '../audio/audio.js';
 import { drawShopBlip } from './economy.js';
 import { failCard, wireMissionCard, missionCardTest, oneLine } from './mission_card.js';
+import { sceneShot, stepApart, toldOf, findPerson, shotFault, shotCamera } from './scene_shot.js';
 import { inTopBand, inFeed } from '../ui/labelzone.js';
 import { clueHidesMarker } from '../ui/guidance.js';
 import { Acting } from './acting.js';
@@ -185,6 +185,7 @@ export class Game {
         wasHurtByPlayer: (id) => !!(this.npcs.get(id) || {}).hurt,
         exists: (id) => { const n = this.npcs.get(id); return !!n && !n.gone; },
         despawn: (id) => this.despawnNpc(id),
+        bodyThere: (id) => { const n = this.npcByMission(id); return !n || n.gone || !!n.loaded; },      // (a scene waits for the bodies of its speakers)
         perform: (id, act, args) => this.acting.perform(id, act, args),     // the "perform" action (acting.js)
         retire: (id) => this.leavers.retire(id),          // an ended mission's people walk off out of sight (comings.js)
       },
@@ -1150,30 +1151,43 @@ export class Game {
     this.cine.line = e;
     const conv = this.def.dialogue.find((d) => d.id === e.conversation);
     const lines = conv.lines;
-    const ent = (sp) => (sp === 'hero' ? 'hero' : sp === 'narrator' ? null : this.npcByMission(sp));
-    const speaker = ent(e.speaker);
+    // the hero speaks as 'hero' or under his own name (p_sainik): one of the three who is not here as another person is the player
+    const ent = (sp) => (sp === 'hero' || sp === this.hub.world.heroId ? 'hero' : sp === 'narrator' ? null : this.npcByMission(sp) || (/^p_/.test(sp) ? 'hero' : null));
+    const speaker = ent(e.speaker) || findPerson(this, e.speaker, this.heroF0());        // (the mission's lookup found nobody: the person standing there)
     // who listens: the next other speaker of the conversation, else the one before, else the player
     let listener = null;
     for (let i = e.index + 1; i < lines.length && !listener; i++) if (lines[i].speaker !== e.speaker && lines[i].speaker !== 'narrator') listener = ent(lines[i].speaker);
     for (let i = e.index - 1; i >= 0 && !listener; i--) if (lines[i].speaker !== e.speaker && lines[i].speaker !== 'narrator') listener = ent(lines[i].speaker);
     if (!listener && speaker !== 'hero') listener = 'hero';
+    if (!listener) listener = findPerson(this, (lines.find((l) => l.speaker !== e.speaker && l.speaker !== 'narrator') || {}).speaker, this.heroF0());
     if (e.key === 'd.ch01.test.9') this.arjunaShoots();
+    const pair = speaker === 'hero' ? listener : listener === 'hero' ? speaker : null;
+    if (pair) stepApart(this, pair);
     if (speaker && speaker !== 'hero') speaker.faceTarget = listener === 'hero' ? this.heroF0() : listener ? listener.pos.clone() : null;
     if (listener && listener !== 'hero' && speaker) listener.faceTarget = speaker === 'hero' ? this.heroF0() : speaker.pos.clone();
     const other = speaker === 'hero' ? listener : listener === 'hero' ? speaker : null;
     if (other && other !== 'hero') this.state.yaw = yawTo(this.heroF0(), other.pos);
-    this.cine.who = { speaker, listener, e }; lineActs(this, lines[e.index]);
+    // the picture cuts to him: he looks at the listener already, and is not seen to turn
+    for (const x of [speaker, listener]) if (x && x !== 'hero' && x.faceTarget && x.pos && !(x.speed > 0.05)) x.yaw = yawTo(x.pos, x.faceTarget);
+    this.cine.who = { speaker, listener, e, told: speaker ? null : toldOf(this, lines, e.index, ent) }; lineActs(this, lines[e.index]);
   }
-  // the camera of a cutscene line: over the listener's shoulder at the speaker; wide and bird shots in Drona's test
+  // for the play tests: what is wrong with the picture of the one who speaks now (null: his face is well seen)
+  sceneFault(planned) { const w = this.cine && this.cine.who; return w && w.speaker ? shotFault(this, planned ? shotCamera(this) : this.camera, w.speaker, w.listener) : null; }
+  // where the face of one in a scene really is: by the head bone, so one who sits, kneels, lies or stands on a chariot is
+  // looked at, not the air above him; it glides after him, so the camera does not nod with every gesture
+  face(x) {
+    const at = x === 'hero' ? this.heroHead() : this.headOf(x), rig = x === 'hero' ? this.c.hero.rig : x.animalObj ? null : x.rig, b = rig && rig.bones && rig.bones['DEF-spine.006'], o = x === 'hero' ? this : x;
+    if (!b) return at;
+    const p = b.getWorldPosition(V()).add(V(0, 0.09, 0)); if (p.distanceTo(at) > 2.2) return at;
+    if (flat(p).distanceTo(flat(at)) < 0.35) { p.x = at.x; p.z = at.z; }
+    const was = o.faceAt, now = performance.now(), k = was && now - was.t < 500 && was.p.distanceTo(p) < 2.5 ? Math.min(1, (now - was.t) / 350) : 1;
+    const q = k < 1 ? was.p.clone().lerp(p, k) : p; o.faceAt = { p: q, t: now }; return q.clone();
+  }
+  // the camera of a cutscene line (scene_shot.js); wide and bird shots in Drona's test
   shot() {
     const w = this.cine && this.cine.who; if (!w) return null;
     const seen = viewShot(this, w); if (seen) return seen;       // the line shows a thing (big_scenes.js)
-    let { speaker, listener } = w; const { e } = w;
-    // (the mission's lookup found nobody: the person standing there, cine_shot.js)
-    if (!speaker && e.speaker && e.speaker !== 'narrator') speaker = findPerson(this, e.speaker, this.heroF0());
-    if (!listener && speaker === 'hero') listener = findPerson(this, ((this.def.dialogue || []).find((d) => d.id === e.conversation)?.lines || []).find((l) => l.speaker !== 'hero' && l.speaker !== 'narrator')?.speaker, this.heroF0());
-    if (!listener && speaker && speaker !== 'hero') listener = 'hero';
-    const pos = (x) => (x === 'hero' ? this.heroHead() : x ? this.headOf(x) : null);
+    const { speaker, e } = w;
     if (e.conversation === 'c_the_test' && this.staged && (e.key === 'd.ch01.test.9' || e.key === 'd.ch01.test.10' || e.speaker === 'narrator')) {
       const st = this.staged; const bird = this.sceneOf(st.bird);
       if (e.speaker === 'narrator' && e.key !== 'd.ch01.test.10') return { pos: this.sceneOf(st.spot).addScaledVector(st.toTree, -7).add(V(0, 2.6, 0)).addScaledVector(st.side, -1.5), look: bird.clone().add(V(0, -2.2, 0)) };
@@ -1186,10 +1200,7 @@ export class Game {
       // no clear place near the tree: the wide shot from behind the princes
       return { pos: this.sceneOf(st.spot).addScaledVector(st.toTree, -7).add(V(0, 2.6, 0)).addScaledVector(st.side, 2), look: bird.clone().add(V(0, -1.2, 0)) };
     }
-    const S = pos(speaker), L = pos(listener);
-    if (S && L) { const ob = (x) => (x === 'hero' ? this.c.hero.obj : x && x.obj); const sh = lineShot(this, S, L, ob(speaker), ob(listener), `${e.conversation}:${e.index}`); if (sh) sh.over = L; return sh; }     // (the speaker seen, nothing before his face: cine_shot.js)
-    if (S) return { pos: S.clone().add(V(2, 0.3, 2)), look: S, over: S };
-    return null;
+    return speaker || w.told ? sceneShot(this, w) : null;       // the face of the one who speaks, seen (scene_shot.js)
   }
   arjunaShoots() {
     const n = this.npcByMission('arjuna'); if (!n || !this.bird || this.headOff) return;
@@ -1232,7 +1243,7 @@ export class Game {
     const objBlip = [...this.hud.blips.values()].find((b) => b.kind === 'objective');
     this.hud.objectiveDistance(objBlip ? flatM(this.hub.world.playerPosition(), this.blipPos(objBlip) || objBlip.pos) : null);
     // after a pass: the screen comes when the last words are spoken
-    if (this.passResult && !this.passShown && !this.runner.dialogue.current) {
+    if (this.passResult && !this.passShown && !this.runner.dialogue.current && !this.runner.dialogue.queue.length) {
       // the last mission of the story: its ending plays instead of the pass screen (ui story.js)
       const end = this.campaign && this.campaign.takeEnding();
       if (end && this.onEnding) { this.passShown = true; this.endingRunning = true; this.onEnding(end); return; }

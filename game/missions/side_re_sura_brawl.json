@@ -101,6 +101,18 @@
         {
           "do": "play_dialogue",
           "conversation": "c_shout"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "set_jars",
+          "model": "sura_jars_x6",
+          "location": "loc_sura_house_jars"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "set_bench",
+          "model": "wooden_bench_x2",
+          "location": "loc_sura_house_bench"
         }
       ],
       "objectives": [

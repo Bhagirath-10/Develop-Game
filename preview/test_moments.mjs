@@ -149,14 +149,14 @@ for (const [tag, dir] of sites) {
       await shot('mission_start', 'the start of a mission', 2);
       if (after) {
         const who = () => E(() => { const g = window.__preview.game._game, w = g.cine && g.cine.who, id = (x) => (x === 'hero' ? 'hero' : x ? x.id || x.npcId : null);
-          return { cine: !!g.cine, sp: w ? id(w.speaker) : null, li: w ? id(w.listener) : null, line: w ? w.e.key : null, plans: g.shotPlans || 0, plan: g.cine && g.cine.plan ? g.cine.plan.slice(0, 3) : null }; });
+          return { cine: !!g.cine, sp: w ? id(w.speaker) : null, li: w ? id(w.listener) : null, line: w ? w.e.key : null, plans: g.shotPlans || 0, fault: g.sceneFault ? g.sceneFault(true) : null }; });
         const w0 = await who();
         await E(() => window.__preview.game.next()); await frames(4);
         const w1 = await who();
         // (planned whenever the one who speaks is there; on the full page in the title-to-play flow the ch01 giver was not
         // in the world when the scene played: then there is nobody to frame, noted)
         if (!w0.sp && !w1.li) console.log(`  note: ${tier}: the speaker of the start scene is not in the world (${w0.line})`);
-        check(`${tier}: the cutscene line's camera is planned (speaker seen, nothing before his face)`, w1.plans >= 1 || (!w0.sp && !w1.li), { w0, w1 });
+        check(`${tier}: the cutscene line's camera is planned (speaker seen, nothing before his face)`, (w1.plans >= 1 && !w0.fault && !w1.fault) || (!w0.sp && !w1.li), { w0, w1 });
         await shot('cutscene_line', 'the next line of the start scene', 2);
       }
       // the intro cutscene skipped, the first objective slides in

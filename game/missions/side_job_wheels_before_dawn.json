@@ -83,6 +83,18 @@
       "id": "shed",
       "on_enter": [
         {
+          "do": "spawn_prop",
+          "id": "roof",
+          "model": "wheel_shed",
+          "location": "loc_wheel_shed"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "tents",
+          "model": "camp_tent_x4",
+          "location": "loc_wheel_tents"
+        },
+        {
           "do": "spawn_npc",
           "id": "wright",
           "npc": "npc_x_camp_wheelwright",

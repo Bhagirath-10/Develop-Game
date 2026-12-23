@@ -868,7 +868,7 @@ export class MissionWorld {
     if (x.downsLeft > 0) { x.hp = x.maxHp || 100; this.g.c.heroControls?.tactics?.restand(x); return; }      // he falls; the next man comes (tactics.js)
     x.down = true; if (killed) x.dead = true;
     if (x.task === 'fight_player') x.task = null;
-    if (x.obj) { x.obj.rotation.z = Math.PI / 2; }
+    if (x.obj && !x.animal) { x.obj.rotation.z = Math.PI / 2; }        // (a herd falls or runs by itself: acting_animals.js)
   }
   hurtHero(amount) {
     if (this.heroHp <= 0) return;

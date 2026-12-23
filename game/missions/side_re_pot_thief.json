@@ -105,6 +105,12 @@
           "do": "start_timer",
           "timer": "catch",
           "seconds": 45
+        },
+        {
+          "do": "spawn_prop",
+          "id": "set_well",
+          "model": "stone_well",
+          "location": "loc_lane_well_stone"
         }
       ],
       "objectives": [

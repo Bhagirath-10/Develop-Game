@@ -123,9 +123,9 @@ export class Herd {
     }
   }
   one(m, dt, v, down, near) {
-    // killed: it goes down on its side; the others of the group turn and run
+    // killed: it goes down on its side; the others of the group turn and run.  A pack that is only driven off runs, all of it
     if (down) {
-      if (m.i === 0) { m.tip = Math.min(1, m.tip + dt / (this.big ? 1.6 : 0.8)); const e = m.tip * m.tip * (3 - 2 * m.tip); this.play(m, 'idle', dt, 1 - e); m.o.rotation.z = e * Math.PI / 2 * 0.96; m.o.position.set(m.at.x + e * m.h * 0.3, m.y + e * m.w * 0.42, m.at.z); return; }
+      if (m.i === 0 && (this.n.dead || this.m.length === 1)) { m.tip = Math.min(1, m.tip + dt / (this.big ? 1.6 : 0.8)); const e = m.tip * m.tip * (3 - 2 * m.tip); this.play(m, 'idle', dt, 1 - e); m.o.rotation.z = e * Math.PI / 2 * 0.96; m.o.position.set(m.at.x + e * m.h * 0.3, m.y + e * m.w * 0.42, m.at.z); return; }
       const pace = this.bird ? 9 : this.speedOf(m, this.gait(m, 4)); m.gone = (m.gone || 0) + dt; m.off.z -= pace * dt; if (this.bird) m.air = Math.min(12, m.air + 4 * dt);
       this.play(m, this.bird ? 'fly' : this.gait(m, 4), dt); m.o.rotation.y = Math.PI; m.o.position.set(m.at.x, m.y + m.air, m.at.z + m.off.z); if (m.gone > 9) m.left = true; return;
     }
