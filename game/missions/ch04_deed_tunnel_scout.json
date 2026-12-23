@@ -9,8 +9,8 @@
   },
   "summary": {
     "key": "m.ch04_deed_tunnel_scout.summary",
-    "en": "Deed: The Tunnel. The miner needs to know where the ground is soft, where Purochana's men walk at night and where the tunnel can come up. Scout outside as the Sainik and inside as Vasanti, then choose how the tunnel will be dug.",
-    "hi": "कारनामा: सुरंग। खनिक को जानना है कि ज़मीन कहाँ नरम है, पुरोचन के आदमी रात में कहाँ घूमते हैं, और सुरंग कहाँ निकल सकती है। सैनिक बनकर बाहर और वसंती बनकर भीतर टोह लो, फिर तय करो कि सुरंग कैसे खुदेगी।"
+    "en": "Find soft ground and Purochana's night watch. Scout outside as the Sainik, inside as Vasanti. Then choose how to dig.",
+    "hi": "नरम ज़मीन और पुरोचन का रात का पहरा खोजो। बाहर सैनिक बनकर, भीतर वसंती बनकर टोह लो। फिर तय करो कि कैसे खोदें।"
   },
   "chapter": 4,
   "kingdom": "kuru",
@@ -82,6 +82,10 @@
         {
           "do": "set_time",
           "hour": 21
+        },
+        {
+          "do": "set_weather",
+          "value": "clear_no_moon"
         },
         {
           "do": "spawn_npc",
@@ -431,7 +435,7 @@
           "mood": "calm",
           "text": {
             "key": "d.ch04_deed_tunnel_scout.c_inside.2",
-            "en": "Sairandhri? You are up late.",
+            "en": "Sairandhri? Awake so late?",
             "hi": "सैरंध्री? इतनी रात तक जाग रही हो?"
           }
         },
@@ -526,8 +530,8 @@
       "id": "ghost",
       "text": {
         "key": "m.ch04_deed_tunnel_scout.medal.ghost",
-        "en": "Scout without any detect meter filling halfway.",
-        "hi": "किसी भी पहचान-मीटर के आधा भरे बिना टोह लो।"
+        "en": "Let no guard even look up.",
+        "hi": "किसी पहरेदार को भनक तक न लगने दो।"
       },
       "check": {
         "type": "not",
