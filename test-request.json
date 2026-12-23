@@ -1,0 +1,31 @@
+{
+ "preview_run": "51092513419",
+ "tests": [
+  {
+   "name": "moments-desk",
+   "file": "test_moments.mjs",
+   "env": {
+    "MOMENTS_TIERS": "desk"
+   }
+  },
+  {
+   "name": "moments-phone",
+   "file": "test_moments.mjs",
+   "env": {
+    "MOMENTS_TIERS": "phone"
+   }
+  },
+  {
+   "name": "thermal",
+   "file": "test_thermal.mjs",
+   "env": {}
+  },
+  {
+   "name": "speed-0",
+   "file": "test_speed.mjs",
+   "env": {
+    "SPEED_STEP": "0"
+   }
+  }
+ ]
+}
