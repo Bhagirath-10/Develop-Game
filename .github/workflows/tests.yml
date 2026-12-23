@@ -41,10 +41,10 @@ jobs:
     if: ${{ (github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game') }}
     name: Fast checks
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
           python-version: "3.11"
       - name: Fast checks
@@ -55,8 +55,33 @@ jobs:
         run: |
           pip install -q jsonschema==4.26.0
           python tests/test_game_data.py
+          python tests/test_texts.py
+      - name: The Unreal project's files (no engine; its own workflow is started by hand only)
+        run: |
+          pip install -q "$(grep -i '^numpy' requirements.txt)"
+          python tests/test_unreal.py
           if [ -f game/characters/roster.json ]; then python tests/test_characters.py; fi
           if [ -f game/world/regions.json ]; then python tests/test_world.py; fi
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4.4.0
+        with:
+          node-version: "22"
+      - name: The Sabha server (playing together; no dependencies)
+        working-directory: server/sabha
+        run: node --test test/*.test.mjs
+      - name: The gold line on the big land goes through gates, not walls; what the medals count (no browser)
+        working-directory: preview
+        run: |
+          npm ci --silent
+          node test_gps_land.mjs
+          node test_ways.mjs
+          node test_doc21.mjs
+          node test_places.mjs
+          node test_tallies.mjs
+          node test_order.mjs
+          node test_countdown.mjs
+          node test_aboard.mjs
+          node test_place_name.mjs
+          node test_chase.mjs
 
   engine-core:
     # public repositories only: no job runs in a private repository (owner's rule)
@@ -65,8 +90,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9  # v4.3.1
         with:
           dotnet-version: "8.0.x"
       - name: Build and test the game code (net8.0 + netstandard2.1 check)
@@ -83,8 +108,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
           python-version: "3.11"
           cache: pip
@@ -95,7 +120,7 @@ jobs:
           pip install -q -r requirements.txt
       - name: Build the city and render three small pictures
         run: python tests/test_smoke.py
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
         if: always()
         with:
           name: smoke-pictures
@@ -111,8 +136,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
           python-version: "3.11"
           cache: pip
@@ -141,7 +166,7 @@ jobs:
           assert all(len(v) == len(e['south']) for v in e.values()), 'edge lists differ'
           print('tile ok')
           PY
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
         if: always()
         with:
           name: tile-smoke
