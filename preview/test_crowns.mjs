@@ -80,6 +80,16 @@ const RUN = {
     for (const [name, x, y, deg, h] of AT.filter((a) => !ONLY.length || ONLY.includes(a[0]))) {
       await hour(h); await go(x, y, deg);
       const c = await least(); await shot('at_' + name); const f = await E(() => ({ ...window.__preview.green.green.place.world.land.flora.counts })); info(name, { ...c, ...f });
+      // the king's road under his feet: its strip faces up and lies on the drawn ground
+      if (name === 'forest_road') {
+        const r = await E(() => {
+          const v = window.__preview, W = v.green.green.place.world, L = W.land, M = L.roads.mesh, P = M.geometry.attributes.position, I = M.geometry.index.array, O = W.origin, st = v.game._game.state; let up = 0, down = 0, under = 0, n = 0;
+          for (let i = 0; i < I.length; i += 3) { const [a, b, c] = [I[i], I[i + 1], I[i + 2]], q = (P.getZ(b) - P.getZ(a)) * (P.getX(c) - P.getX(a)) - (P.getX(b) - P.getX(a)) * (P.getZ(c) - P.getZ(a)); if (q > 0) up++; else down++; }
+          for (let i = 0; i < P.count; i++) if (Math.hypot(P.getX(i) - st.pos.x, P.getZ(i) - st.pos.z) < 200) { n++; if (P.getY(i) < L.terrain.drawnHeightKm(P.getX(i) / 1000 + O.x, O.y - P.getZ(i) / 1000)) under++; }
+          return { up, down, n, under };
+        });
+        check('the road is drawn on the ground, facing up', r.up > 100 && r.down < r.up * 0.02 && r.n > 100 && r.under < r.n * 0.03, r);
+      }
     }
   },
 };

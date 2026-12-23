@@ -61,7 +61,7 @@ export class LandRoads {
         let tx = xb - xa, ty = yb - ya; const tl = Math.hypot(tx, ty) || 1; tx /= tl; ty /= tl;
         const nx = -ty, ny = tx;           // left (km frame)
         // near him each corner lies on the ground as it is drawn now: a strip at the land's own height lay up to 12 cm
-        // under a square drawn in a coarser grid (the king's road at 10.58, 8.98 looked like a lawn)
+        // under a square drawn in a coarser grid
         const base = pos.length / 3, h = L.H[j] + 0.07, near = this.drawnKm && (x - km.x) ** 2 + (y - km.y) ** 2 < NEAR2;
         for (let a = 0; a < across.length; a++) {
           const [u, alpha] = across[a], w = (u * hw) / 1000;
@@ -69,7 +69,7 @@ export class LandRoads {
           // (going down a bank to the water the strip fades: the ground's own trodden earth goes on, the water hides it)
           col.push(c[0] * shade[a], c[1] * shade[a], c[2] * shade[a], alpha * Math.min(1, Math.max(0, (L.H[j] - WATER_Y - 0.6) / 1.4)));
         }
-        if (prev >= 0) for (let a = 0; a < across.length - 1; a++) { const p0 = prev + a, p1 = base + a; idx.push(p0, p0 + 1, p1 + 1, p0, p1 + 1, p1); }
+        if (prev >= 0) for (let a = 0; a < across.length - 1; a++) { const p0 = prev + a, p1 = base + a; idx.push(p0, p1 + 1, p0 + 1, p0, p1, p1 + 1); }          // (facing up: the other way round no strip was ever seen from above)
         prev = base;
       }
     }
