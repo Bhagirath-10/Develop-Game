@@ -1,0 +1,14 @@
+{
+ "preview_run": "51092513419",
+ "tests": [
+  {
+   "name": "side_late-side_re_flood_at_the_ferry",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "side_re_flood_at_the_ferry:0/side_re_wounded_traveller:0/side_w_physician:0/side_job_suta_driver:0/side_re_cattle_thief:0/side_w_two_bowls:0/side_w_fire_from_the_hearth:0/side_re_deer_on_the_field:0/side_w_last_deer:0/side_re_eyes_of_the_road:0/side_w_dead_mans_bundle:0/side_w_mare_that_stays:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "640"
+   }
+  }
+ ]
+}

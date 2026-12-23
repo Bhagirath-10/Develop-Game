@@ -59,7 +59,7 @@
       "id": "lead_horses",
       "checkpoint": true,
       "objectives": [
-        { "id": "bring_string", "type": "deliver", "hud": { "key": "m.ch07_prep_gate_servant.o.string", "en": "Lead the string of six horses up the valley road to the royal stable yard. Do not let them bolt at the carts.", "hi": "छह घोड़ों की क़तार को घाटी की सड़क से शाही अस्तबल के आँगन तक ले चलो। गाड़ियों से भड़ककर भागने न देना।" }, "target": "obj_horse_string", "location": "loc_girivraja_stable_yard", "radius_m": 10, "params": { "road": "road_magadha", "mount": "horse_riding", "count_bolts_in": "bolted" } }
+        { "id": "bring_string", "type": "deliver", "hud": { "key": "m.ch07_prep_gate_servant.o.string", "en": "Lead the string of six horses up the valley road to the royal stable yard. Do not let them bolt at the carts.", "hi": "छह घोड़ों की क़तार को घाटी की सड़क से शाही अस्तबल के आँगन तक ले चलो। गाड़ियों से भड़ककर भागने न देना।" }, "target": "obj_horse_string", "location": "loc_girivraja_stable_yard", "radius_m": 10, "params": { "road": "road_magadha", "mount": "horse_riding", "count_bolts_in": "bolted", "cut_to_m": 300 } }
       ],
       "next": "the_pit"
     },
@@ -86,7 +86,7 @@
       "checkpoint": true,
       "on_enter": [ { "do": "play_dialogue", "conversation": "c_bout" } ],
       "objectives": [
-        { "id": "wrestle", "type": "minigame", "hud": { "key": "m.ch07_prep_gate_servant.o.wrestle", "en": "Wrestle the pit's young malla. Stay in the ring for three falls.", "hi": "अखाड़े के युवा मल्ल से कुश्ती लड़ो। तीन पटखनियों तक घेरे में टिके रहो।" }, "target": "npc_s_malla", "minigame": "wrestling", "params": { "rounds": 3, "difficulty": 0.45, "win_needed": false, "count_falls_won_in": "falls_won" } }
+        { "id": "wrestle", "type": "minigame", "hud": { "key": "m.ch07_prep_gate_servant.o.wrestle", "en": "Wrestle the pit's young malla. Stay in the ring for three falls.", "hi": "अखाड़े के युवा मल्ल से कुश्ती लड़ो। तीन पटखनियों तक घेरे में टिके रहो।" }, "target": "npc_s_malla", "minigame": "wrestling", "params": { "rounds": 3, "difficulty": 0.45, "win_needed": false, "count_falls_won_in": "falls_won", "lost_flag": "ch07.prep_gate_servant_wrestle_lost" } }
       ],
       "fail": [
         { "id": "ring_out", "when": { "type": "flag", "flag": "ch07.bhanu_left_ring", "equals": true }, "reason": { "key": "m.ch07_prep_gate_servant.f.ring_out", "en": "You ran out of the ring. The crowd laughs and the servant turns away.", "hi": "तुम घेरे से भाग निकले। भीड़ हँसती है और सेवक मुँह फेर लेता है।" } }
@@ -107,10 +107,10 @@
       "checkpoint": true,
       "on_enter": [ { "do": "set_time", "hour": 16 } ],
       "objectives": [
-        { "id": "ride_back", "type": "go_to", "hud": { "key": "m.ch07_prep_gate_servant.o.back", "en": "Ride back to Shona at the valley village.", "hi": "घाटी के गाँव में शोण के पास लौटो।" }, "location": "loc_magadha_grama", "radius_m": 6 },
-        { "id": "say_watch", "type": "recite", "hud": { "key": "m.ch07_prep_gate_servant.o.recite", "en": "Tell Shona the prison watch word for word.", "hi": "शोण को कारागार का पहरा शब्दशः बताओ।" }, "target": "npc_o_shona", "minigame": "recite_message", "params": { "words": ["three", "jailers", "first", "watch", "keys", "with", "the", "old", "one", "who", "sleeps", "after", "the", "drums"], "mistakes_counter": "watch_mistakes" } }
+        { "id": "ride_back", "type": "go_to", "hud": { "key": "m.ch07_prep_gate_servant.o.back", "en": "Ride back to Shona at the valley village.", "hi": "घाटी के गाँव में शोण के पास लौटो।" }, "params": { "cut_to_m": 150 }, "location": "loc_magadha_grama", "radius_m": 6 },
+        { "id": "say_watch", "type": "recite", "hud": { "key": "m.ch07_prep_gate_servant.o.recite", "en": "Tell Shona the prison watch word for word.", "hi": "शोण को कारागार का पहरा शब्दशः बताओ।" }, "target": "npc_o_shona", "minigame": "recite_message", "params": { "words": ["three jailers", "at first watch", "the keys", "are with the old one", "who sleeps", "after the drums"], "mistakes_counter": "watch_mistakes" } }
       ],
-      "on_exit": [ { "do": "play_dialogue", "conversation": "c_paid" } ],
+      "on_exit": [{ "do": "set_npc_task", "id": "shona", "task": "follow_player" }, { "do": "play_dialogue", "conversation": "c_paid" }],
       "next": "pass"
     }
   ],
