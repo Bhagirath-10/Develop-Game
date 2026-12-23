@@ -214,7 +214,9 @@ export class HeroControl {
     return 'foot';
   }
   // what the context button does here, for the prompt and the button's word
-  contextAction() {
+  // (otherAt: when the button last did something else than a journey or a gesture; game.js travelNow)
+  contextAction() { const a = this.contextNow(); if (a && a !== 'gesture' && a !== 'mission') this.otherAt = performance.now(); return a; }
+  contextNow() {
     const m = this.mount, g = this.game;
     if (m.riding) return 'dismount';
     if (m.driving) return 'leave_chariot';

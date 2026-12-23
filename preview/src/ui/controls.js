@@ -412,6 +412,11 @@ export class Controls {
       const st = this.h.input.stick; const had = this.touches.size || st.on; this.touches.clear();
       st.x = st.y = 0; st.edge = false; st.on = false; this.swipe = null; if (had) this.stickHome();
     };
+    // a tap belongs to the thing the finger came down on: the bag opens at the touch, and on a slow phone the click of the
+    // same tap fell on the first row of the new panel (he ate a cake he only wanted to look at)
+    const downs = new Map();
+    addEventListener('pointerdown', (e) => { if (downs.size > 8) downs.delete(downs.keys().next().value); if (e.pointerType === 'touch') downs.set(e.pointerId, e.target); }, true);
+    addEventListener('click', (e) => { const f = downs.get(e.pointerId); downs.delete(e.pointerId); if (e.isTrusted && f && f.isConnected && !f.contains(e.target) && !e.target.contains(f)) { e.stopPropagation(); e.preventDefault(); } }, true);
     addEventListener('blur', drop); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') drop(); });
   }
   stickHome() { const st = this.G ? this.G.stick : { x: innerWidth * 0.15, y: innerHeight * 0.72 }; this.stickEl.style.left = st.x + 'px'; this.stickEl.style.top = st.y + 'px'; this.stickEl.firstChild.style.transform = ''; this.stickEl.classList.remove('sprint'); }

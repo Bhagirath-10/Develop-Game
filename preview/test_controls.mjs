@@ -416,7 +416,10 @@ async function run(name, opts) {
     const p = await btn('satchel');
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: p.x, y: p.y, id: 5 }] });
     await until('the satchel opens', (x) => x.satchel, 30000);
+    const had = await E(() => window.__preview.hero._h.satchel.items().map((x) => x.id + x.n).join());
+    await page.waitForTimeout(450);          // (longer than the panel's own pause: the click of this same tap comes late on a slow phone)
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await frames(2);
+    { const o = await E(() => ({ open: window.__preview.hero._h.satchelOpen, has: window.__preview.hero._h.satchel.items().map((x) => x.id + x.n).join() })); check('the tap that opens the bag eats nothing out of it', o.open && o.has === had, { had, ...o }); }
     await shot('satchel', 'the satchel: food and medicine, tap to eat', 6);
     await page.tap('#hero-ui .hc-row[data-hc="item_meal_odana"]');
   } else {
