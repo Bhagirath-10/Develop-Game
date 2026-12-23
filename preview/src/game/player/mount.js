@@ -298,7 +298,10 @@ export class Mount {
       const blocked = h.wallAhead(x.pos.clone().addScaledVector(fwd, len * 0.5), fwd, len * 0.5 + step + 0.3) || h.bumpInto(ahead) || standsAhead(h, x, fwd, nose, isHorse ? 0.42 : 0.92) || mountBlocked(h, x, fwd, step, isHorse, len) || this.headHits(h, x, fwd, step, isHorse) || h.moves.waterDepth(ahead) > 0.9 || (h.world.heightAt(ahead, false) === null && h.floorAt(ahead, x.pos.y + 0.5) === null);
       if (blocked && x.speed > 1.5 && h.game) h.game.bus.emit('MountBump', { speed: x.speed, what: blocked === true ? 'wall' : blocked, vehicle: !isHorse });     // a knock (tallies.js)
       if (blocked) { x.speed = 0; if (!making) this.gait = 0; else if (fast) this.gait = Math.min(this.gait, 2); s.blocked = typeof blocked === 'string' ? blocked : 'wall'; }
-      else x.pos.addScaledVector(fwd, step);
+      else {          // (a race rival's chariot before him: at that one's pace, never into it: race_lane.js)
+        const L = !isHorse && h.game && h.game.sys.race && h.game.sys.race.lanes, pace = L ? L.stops(x.pos.clone().sub(h.game.root.position), x.yaw, step) : null;
+        if (pace === null) x.pos.addScaledVector(fwd, step); else x.speed = Math.min(x.speed, pace);
+      }
     }
     const gy = h.floorAt(x.pos, x.pos.y + 0.5); if (gy !== null) x.pos.y = gy;
     s.pos.copy(x.pos); s.yaw = x.yaw; s.speed = x.speed;
@@ -373,13 +376,19 @@ export class Mount {
     }
     const to = V(goal.x - x.pos.x, 0, goal.z - x.pos.z); const d = to.length();
     x.comeT = (x.comeT || 0) + dt;
+    // round the walls and houses, through the gate (game/ways.js): the next corner, the goal itself, or null: it waits for its way
+    const W = h.game && h.game.sys && h.game.sys.ways, via = W && W.on ? W.turnScene(x, x.pos, goal, dt) : goal, bend = via !== goal;
+    if (bend) {
+      if (via) to.set(via.x - x.pos.x, 0, via.z - x.pos.z);
+      if (!via || x.comeT > 25) { x.speed = 0; if (x.comeT > 12 && !W.seenScene(x.pos) && !W.seenScene(goal)) { x.pos.copy(h.freeSpot(goal, 2, 0.5)); x.way = null; } if (!via) return; }
+    }
     // there; or long on the way close by (a wall, a crowd, the hero walking on): it stands where it is if within reach to
     // mount, else on free ground by its spot; it always arrives
     const reach = x.pos.distanceTo(s.pos) < 2.9;
-    if (d < 0.3 || (x.comeT > 12 && (reach || d < 8)) || (reach && s.speed > 0.5 && x.comeT > 3)) {
+    if (d < 0.3 || (x.comeT > 12 && !bend && (reach || d < 8)) || (reach && s.speed > 0.5 && x.comeT > 3)) {
       if (d >= 0.3 && !reach) x.pos.copy(h.freeSpot(goal, 2, 0.5));
       x.state = 'waiting'; x.speed = 0; x.yaw = s.yaw; x.comeT = 0; x.side = 0; x.stuckT = 0; x.flipped = false;
-    } else if (d < 4.5) {
+    } else if (d < 4.5 && !bend) {
       // the last metres: straight in at a walk, turning to the hero's way as he stands
       x.speed = Math.max(1.0, Math.min(3.2, d * 1.1));
       to.normalize(); const go = Math.min(d, x.speed * dt);
@@ -391,12 +400,15 @@ export class Mount {
       const way = this.clearWay(x.pos, to.clone().normalize(), 0.5, 2.2) || to.clone().normalize();
       const want = Math.atan2(way.x, way.z); let dy = want - x.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); x.yaw += dy * Math.min(1, dt * 3);
       x.speed += ((d > 12 ? 9 : 3.6) - x.speed) * Math.min(1, dt * 2);
-      const fwd = V(Math.sin(x.yaw), 0, Math.cos(x.yaw)); const step = Math.min(x.speed * dt, Math.max(0.2, d - 4));
-      if (!this.clearWay(x.pos, fwd, step, 0.8, true)) {
+      const fwd = V(Math.sin(x.yaw), 0, Math.cos(x.yaw)); const step = Math.min(x.speed * dt, bend ? to.length() + 0.4 : Math.max(0.2, d - 4));
+      if (this.clearWay(x.pos, fwd, step, 0.8, true)) x.pos.addScaledVector(fwd, step);
+      else if (bend) {          // (a tight turn on its way round: at a walk)
+        x.speed = 0; x.way.look = 0; to.normalize(); if (this.clearWay(x.pos, to, step, 0.1, true)) x.pos.addScaledVector(to, Math.min(step, 1.5 * dt));
+      } else {
         // held up: it slows and looks for a way; after a moment it comes on from behind the camera, never set down before his eyes
         x.speed = 0; x.stuckT = (x.stuckT || 0) + dt;
         if (x.stuckT > 1.2) { x.stuckT = 0; x.pos.copy(this.startSpot(7)); }
-      } else x.pos.addScaledVector(fwd, step);
+      }
     }
     const gy = h.world.heightAt(x.pos, false); if (gy !== null) x.pos.y = gy;
   }

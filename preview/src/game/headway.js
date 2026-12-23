@@ -41,22 +41,24 @@ export class Headway {
     const to = this.spot(n, goal, stopAt); if (!to) { if (last) H.t = HOLD; return false; }
     if (!last && this.seen(to)) return false;                   // he does not pop up before the player's eyes either
     // (for the tests: what held him: a wall or prop a step ahead, a body, or nothing that is seen)
-    const sol = g.solid, dx = goal.x - n.pos.x, dz = goal.z - n.pos.z, dl = Math.hypot(dx, dz) || 1; let why = { dist: Math.round(dl * 10) / 10, task: n.task || (n.escort ? 'escort' : n.lead ? 'lead' : ''), stage: g.runner && g.runner.ctx ? g.runner.ctx.stageId : null, blocked: Math.round((n.blocked || 0) * 10) / 10, tile: g.world.heightAt(g.sceneOf(n.pos), false) !== null, y: Math.round(n.pos.y * 10) / 10, detour: n.detour ? (n.detour.path ? 'path' : n.detour.none ? 'none' : 'asks') : '' };
+    const sol = g.solid, dx = goal.x - n.pos.x, dz = goal.z - n.pos.z, dl = Math.hypot(dx, dz) || 1; let why = { dist: Math.round(dl * 10) / 10, task: n.task || (n.escort ? 'escort' : n.lead ? 'lead' : ''), stage: g.runner && g.runner.ctx ? g.runner.ctx.stageId : null, blocked: Math.round((n.blocked || 0) * 10) / 10, tile: g.world.heightAt(g.sceneOf(n.pos), false) !== null, y: Math.round(n.pos.y * 10) / 10, way: n.way ? (n.way.none ? 'none' : n.way.straight ? 'straight' : n.way.path ? 'path' : 'asks') : '' };
     if (sol && sol.on) { const q = g.sceneOf(n.pos); q.x += (dx / dl) * 0.6; q.z += (dz / dl) * 0.6; why.held = !sol.clearAt(q, { self: n, people: false }) ? 'wall or prop' : !sol.clearAt(q, { self: n }) ? 'a body' : 'nothing seen'; }
     { const at = g.sceneOf(n.pos), dir = at.clone().set(dx / dl, 0, dz / dl), nx = at.clone().addScaledVector(dir, 0.3); const r = [];
       if (g.c.wallAhead && g.c.wallAhead(at, dir, 0.6)) r.push('wall'); if (g.c.treeAt && g.c.treeAt(nx, 0.3)) r.push('tree');
       const gy = g.world.heightAt(nx, false), g0 = g.world.heightAt(at, false); if (gy !== null && gy < 0.15 && (g0 === null || gy < g0)) r.push('water rule (ground ' + gy.toFixed(2) + ')');
       const hp = g.heroF0(); for (const m of [{ pos: hp, id: 'hero' }, ...g.npcs.values()]) if (m !== n && !m.gone && Math.hypot(m.pos.x - n.pos.x - (dx / dl) * 0.3, m.pos.z - n.pos.z - (dz / dl) * 0.3) < 0.75) r.push('person ' + (m.localId || m.npcId || m.id));
       why.rules = r.join(', '); }
-    g.placeNpc(n, g.onGround(to)); n.blocked = 0; n.detour = null; n._hw = null;
+    g.placeNpc(n, g.onGround(to)); n.blocked = 0; n.way = null; n._hw = null;
     this.counts[last ? 'last' : 'unseen']++; if (this.log.length < 40) this.log.push({ who: n.localId || n.npcId || n.id, t: Math.round(now), last, ...why });
     return true;
   }
   // the next free spot on his straight way past what holds him (3 to 25 m on), else the free spot at his goal
+  // (with the way finder: on his own way, ways.js past(); no way, no spot: nobody is set down behind a wall)
   spot(n, goal, stopAt) {
-    const g = this.g, sol = g.solid; const dx = goal.x - n.pos.x, dz = goal.z - n.pos.z; const len = Math.hypot(dx, dz); if (len < 1e-3) return null;
+    const g = this.g, sol = g.solid, W = g.sys && g.sys.ways; const dx = goal.x - n.pos.x, dz = goal.z - n.pos.z; const len = Math.hypot(dx, dz); if (len < 1e-3) return null;
     const end = Math.max(0, len - Math.max(stopAt, 0.9)); const p = n.pos.clone();
     const free = (q) => { if (!sol || !sol.on) return true; const s = g.sceneOf(q); const y = g.world.heightAt(s, false); if (y !== null) s.y = y; return sol.clearAt(s, { self: n }); };
+    if (W && W.on) return W.past(n, goal, stopAt, free);
     for (const d of [3, 4.5, 6, 8, 11, 15, 20, 25]) { if (d >= end) break; p.set(n.pos.x + (dx / len) * d, n.pos.y, n.pos.z + (dz / len) * d); if (free(p)) return p; }
     p.set(n.pos.x + (dx / len) * end, goal.y, n.pos.z + (dz / len) * end);
     if (free(p)) return p;

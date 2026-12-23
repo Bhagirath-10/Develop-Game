@@ -64,12 +64,3 @@ export function drawCourse(g, r) {
   return grp;
 }
 export function removeCourse(g, grp) { if (grp && grp.parent) grp.parent.remove(grp); }
-
-// a rival's place on the course: moved sideways into a lane of his own (2.4 m, -2.4 m, 4.6 m ... off the line the
-// player drives), along to -> ahead
-export function laneShift(to, ahead, i) {
-  if (!ahead) return to;
-  const d = ahead.clone().sub(to); d.y = 0; if (d.lengthSq() < 1e-6) return to; d.normalize();
-  const lane = (i % 2 ? -1 : 1) * (2.4 + 2.2 * Math.floor(i / 2));
-  return to.addScaledVector(new THREE.Vector3(d.z, 0, -d.x), lane);
-}
