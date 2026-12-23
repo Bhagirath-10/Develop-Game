@@ -36,17 +36,16 @@ export class TitleCam {
   }
 }
 
-// The opening: six shots, one narration line each (strings.js INTRO).  `hero` is where the player stands at the end.
+// The opening: four shots, one narration line each (strings.js INTRO).  `hero` is where the player stands at the end.
 export const SHOTS = [
   { from: [10.06, 9.02, 150], to: [9.98, 9.14, 128], look: [9.0, 9.5, 0], wide: true, place: true },   // the city from over the Ganga
   { from: [9.3, 9.41, 38], to: [9.2, 9.49, 30], look: [9.0, 9.6, 8] },                                    // the royal palace
-  { from: [8.78, 9.64, 24], to: [8.87, 9.6, 20], look: [9.0, 9.5, 4] },                                   // streets and the assembly hall
-  { from: [9.58, 9.17, 20], to: [9.61, 9.24, 15], look: [9.78, 9.32, 2] },                                // the river steps
   { from: [8.86, 9.14, 48], to: [8.79, 9.21, 32], look: [8.7, 9.3, 2] },                                  // the school of arms
   { hero: true },                                                                                          // down to the bow carrier
 ];
-// seconds a line stays (doc 11 C14: at least 1.2 s + 0.06 s a letter), never less than 6 s for a camera move
-export const lineSeconds = (text) => Math.max(6.5, 1.2 + 0.06 * (text || '').length);
+// seconds a line stays: time to read it calmly (1 s + 0.05 s a letter, 3.8 s at the least).  It was 6.5 s and more, and
+// the player had no control for 71 s between the battle and the school; now about 30 s, and a tap goes on at once
+export const lineSeconds = (text) => Math.max(3.8, 1 + 0.05 * (text || '').length);
 
 export class IntroCam {
   constructor(ctx) { this.ctx = ctx; this.i = -1; this.t = 0; this.dur = 1; }
