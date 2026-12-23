@@ -372,26 +372,41 @@
         {
           "do": "set_npc_task",
           "id": "obj_envoy_servant",
-          "task": "stand_guard"
+          "task": "walk_to",
+          "location": "loc_upaplavya_gate"
+        },
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "m.ch13_sanjayas_embassy_p.hint.servant",
+            "en": "He passes the guest house. Where is he going?",
+            "hi": "वह अतिथि-गृह से आगे निकल गया। कहाँ जा रहा है?"
+          }
         }
       ],
       "objectives": [
         {
           "id": "the_listener_slip",
-          "type": "reach_unseen",
+          "type": "follow",
           "hud": {
             "key": "m.ch13_sanjayas_embassy_p.o.the_listener_slip",
-            "en": "Shadow the envoy's servant to the guest house.",
-            "hi": "दूत के सेवक का छिपकर पीछा करो।"
+            "en": "Follow the envoy's servant unseen. He looks back: stand still!",
+            "hi": "दूत के सेवक का छिपकर पीछा करो। वह मुड़े तो रुको!"
           },
-          "location": "loc_upaplavya_guest_house",
-          "radius_m": 8,
+          "target": "obj_envoy_servant",
+          "location": "loc_upaplavya_gate",
+          "radius_m": 25,
           "params": {
-            "watchers": [
-              "obj_envoy_servant"
+            "unseen": true,
+            "detect_flag": "ch13.the_listener_seen",
+            "keep_distance_m": [
+              12,
+              55
             ],
-            "detect_meter_s": 2.0,
-            "seen_flag": "ch13.the_listener_seen"
+            "cut_to_m": 115,
+            "settle_s": 20,
+            "looks_back_s": 8,
+            "lead_m": 18
           }
         }
       ],

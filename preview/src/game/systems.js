@@ -331,6 +331,8 @@ export class MissionWorld {
     return all.sort((a, b) => flat(b).distanceTo(flat(k.goal)) - flat(a).distanceTo(flat(k.goal)))[0];
   }
   roadLeft(k) { return flat(this.farthest(k)).distanceTo(flat(k.goal)); }
+  // the picture is dark (a road being cut): nothing falls on the hero and nobody hurts him, he cannot see it come
+  get inDark() { return !!(this.dark || (this.cuts && this.cuts[0] && this.cuts[0].fade != null)); }
   updateCut(dt) {
     if (this.dark) {          // until the ground at the new place is there
       this.dark.t += dt; const { t, km } = this.dark;
@@ -879,7 +881,7 @@ export class MissionWorld {
     if (x.obj && !x.animal) { x.obj.rotation.z = Math.PI / 2; }        // (a herd falls or runs by itself: acting_animals.js)
   }
   hurtHero(amount) {
-    if (this.heroHp <= 0) return;
+    if (this.heroHp <= 0 || this.inDark) return;
     this.heroHp -= amount;
     if (this.hpFloor && this.heroHp < this.hpFloor) this.heroHp = this.hpFloor;      // the cold open's fight: he cannot fall there (ui/coldfight.js)
     if (this.heroHp <= 0) { this.heroHp = 0; this.g.bus.emit('PlayerDied', { heroId: this.g.hub.world.heroId }); }
