@@ -16,6 +16,8 @@ import { flatM, isChase, routeEnd, between } from './mission.js';
 import { strawTarget } from './archery.js';
 import { mgw, mgTitle, reciteParts, reciteWord } from './minigame_words.js';
 import { Small, smallCss } from './smallgames/index.js';
+import { SKY } from './smallgames/art.js';
+import { isNight } from './city_rules.js';
 import { audio } from '../audio/audio.js';
 import { gltfLoader } from '../gltf.js';
 import { makeChariot, makeHorse, CHARIOT } from './player/mount.js';
@@ -710,6 +712,7 @@ export class MissionWorld {
     const mg = { kind: 'small', minigame: e.minigame, objectiveId: e.objectiveId, params: p, round: 0, wins: 0, mistakes: 0, t: 0 };
     mg.rounds = Number(p.rounds) || Number(p.falls_to_win) * 2 - 1 || Number(p.throws) || Number(p.need_wins) * 2 - 1 || 3; if (!(mg.rounds > 0)) mg.rounds = 3;
     mg.need = Number(p.need_wins) || Number(p.falls_to_win) || Number(p.win_needed) || Math.ceil(mg.rounds / 2);
+    SKY.night = isNight(this.g.hour ?? 12);
     this.mg = mg; this.small = new Small(this, mg, { title: mgTitle(lang, mg.minigame, this.g.def && this.g.def.id, mg.objectiveId), lang, place, optional: e.optional, seed: this.smallSeed });
   }
   // an optional one he does not want: the window goes, the objective stays open and undone

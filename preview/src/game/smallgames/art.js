@@ -33,14 +33,16 @@ export function joint(ax, ay, bx, by, l1, l2, bend) {
   return [ax + (dx * a - dy * h * bend) / d, ay + (dy * a + dx * h * bend) / d];
 }
 
-// dusk or night over dry ground; y: where the ground begins
+// dusk or night over dry ground; y: where the ground begins; SKY.night: it is night in the world now (systems.js)
+export const SKY = { night: false };
 export function land(c, y, o = {}) {
-  c.fillStyle = o.night ? lg(c, 0, 0, 0, y, '#0d1420', '#22304a') : lg(c, 0, 0, 0, y, '#3a2417', '#8a5227', '#c98a45'); c.fillRect(0, 0, W, y + 1);
-  if (o.night) { for (let i = 0; i < 26; i++) disc(c, (i * 97) % W, (i * 53) % (y - 20), i % 5 ? 0.6 : 1, 'rgba(240,235,215,0.55)'); }
+  const night = o.night || SKY.night;
+  c.fillStyle = night ? lg(c, 0, 0, 0, y, '#0d1420', '#22304a') : lg(c, 0, 0, 0, y, '#3a2417', '#8a5227', '#c98a45'); c.fillRect(0, 0, W, y + 1);
+  if (night) { for (let i = 0; i < 26; i++) disc(c, (i * 97) % W, (i * 53) % (y - 20), i % 5 ? 0.6 : 1, 'rgba(240,235,215,0.55)'); }
   else disc(c, o.sun ?? 352, y - 12, 13, 'rgba(255,214,140,0.55)');
   // far trees
-  c.fillStyle = o.night ? '#0f1622' : '#5a3719'; c.beginPath(); c.moveTo(0, y + 1); for (let x = 0; x <= W; x += 11) c.lineTo(x, y - 4 - 5 * Math.abs(Math.sin(x * 0.041 + 1) + 0.5 * Math.sin(x * 0.13))); c.lineTo(W, y + 1); c.closePath(); c.fill();
-  c.fillStyle = o.night ? lg(c, 0, y, 0, H, '#2a2a2c', '#141417') : lg(c, 0, y, 0, H, '#7a5229', '#432a14'); c.fillRect(0, y, W, H - y);
+  c.fillStyle = night ? '#0f1622' : '#5a3719'; c.beginPath(); c.moveTo(0, y + 1); for (let x = 0; x <= W; x += 11) c.lineTo(x, y - 4 - 5 * Math.abs(Math.sin(x * 0.041 + 1) + 0.5 * Math.sin(x * 0.13))); c.lineTo(W, y + 1); c.closePath(); c.fill();
+  c.fillStyle = night ? lg(c, 0, y, 0, H, '#2a2a2c', '#141417') : lg(c, 0, y, 0, H, '#7a5229', '#432a14'); c.fillRect(0, y, W, H - y);
   c.fillStyle = 'rgba(0,0,0,0.16)'; for (let i = 0; i < 40; i++) c.fillRect((i * 83) % W, y + 5 + ((i * 37) % (H - y)), 5 + (i % 4) * 4, 1);
 }
 // packed earth seen from above (the prints lie in it)

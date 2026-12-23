@@ -105,6 +105,12 @@ if (PARTS.includes('scene')) {
   await page.evaluate(() => { const g = window.__preview.game._game; g.runner.dialogue.play({ id: 'test_talk', kind: 'talk', lines: [{ speaker: 'narrator', text: { en: 'One moment, please, and then one more moment.', hi: 'एक क्षण।' } }, { speaker: 'narrator', text: { en: 'Listen first, and listen well, to all of it.', hi: 'पहले सुनो।' } }] }, g.runner.ctx); }); await page.waitForTimeout(700);
   a = await look(); await page.waitForTimeout(700); const a2 = await look(); check('a talk hides it and its clock stands', !a.shown && a.hidden && a.mg === 'search' && a.t === a2.t, { a, a2 });
   await skip(); await page.waitForTimeout(400); a = await look(); check('after the talk it is back', a.shown && !a.hidden && a.mg === 'search', a);
+  // the mission's count-down stands while the window covers it, and goes on after it
+  const count = () => page.evaluate(() => { const T = window.__preview.game._game.runner.ctx.timers.get('test_clock'); return T.left; });
+  await page.evaluate(() => { window.__preview.game._game.runner.ctx.startTimer('test_clock', 500); }); await page.waitForTimeout(700); const left = await count();
+  check('the count-down stands while a small game is up', left === 500, left);
+  await page.evaluate(() => window.__preview.game._game.sys.closeMinigame()); await page.waitForTimeout(700); const left2 = await count(); check('it goes on when the small game is gone', left2 < 500, left2);
+  await page.evaluate(() => window.__preview.game._game.runner.ctx.timers.delete('test_clock'));
   // say it back in the same stage: no other button either
   await page.evaluate(() => { const s = window.__preview.game._game.sys; s.closeMinigame(); s.mgWait = []; s.startMinigame({ minigame: 'recite_message', objectiveId: 'search', params: { words: ['one', 'two', 'three', 'four'] } }); }); await page.waitForTimeout(900); a = await look(); o = await others(); check('no button but Pause beside "Say it back"', a.shown && !o.L.length && o.pause, { a, o }); await shot('sayback');
   await page.evaluate(() => window.__preview.game._game.sys.closeMinigame()); await page.waitForTimeout(600); o = await others(); check('the phone\'s buttons come back', o.L.length > 2, o);
