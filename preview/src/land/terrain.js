@@ -262,7 +262,13 @@ export class LandTerrain {
     // coarser square is not used here: where a fine square meets a coarse one the two grids differ by up to a metre,
     // a step the walk would stop at, w9g at Indraprastha's east gate on the phone.  Things set on a coarse square for
     // the eye use drawnHeightKm.)
-    if (c && c.data && c.segs === FINE) return gridHeight(c.data, x, y);
+    if (c && c.data && c.segs === FINE) {
+      // (toward the square's edges the drawn grid gives way to the formula the next square is walked on: no step where
+      // the two differ, as at a moat by a gate, w9h Upaplavya's south gate on the phone)
+      const e = Math.min(x - c.x, c.x + 1 - x, y - c.y, c.y + 1 - y), k = Math.min(1, e / 0.02);
+      const g = gridHeight(c.data, x, y);
+      return k >= 1 ? g : this.fn.height(x, y) * (1 - k) + g * k;
+    }
     return this.fn.height(x, y);
   }
   // the ground as it is drawn now, whatever the square's detail (for what only has to stand on it to the eye)
