@@ -10,7 +10,7 @@
 // The four stalls of the trade system (economy.js) are its own: nobody of ours stands there.
 import * as THREE from 'three';
 import * as R from './city_rules.js';
-import { runDress, wornOf } from './city_look.js';
+import { runDress, wornOf, clothesReady } from './city_look.js';
 import { clipOf, actPose, dropOf, KEY, makeKit, Stills, thingKit, toolAt, toolGeo, useOf, WALK, RUNS } from './city_stills.js';
 import { setClip } from '../people.js';
 import { crowd } from '../render/crowd.js';
@@ -92,7 +92,7 @@ export class Market {
   // one more copy of a body, for one who comes near (the first of each also gives the poses)
   async bring(b) {
     const C = this.C, c = C.o.manifest.characters.find((x) => x.id === b.body); const rig = await C.o.loadCharacter(C.o.base + c.glb, c.colours); if (!rig || !rig.anim) throw new Error('no body');
-    if (!rig.far && C.o.farBody) rig.far = await C.o.farBody(rig.root); const n = C.person(100 + this.pool.length, b, rig); n.folk = true; if (!rig.far || !n.ward.farGeo) throw new Error('no far body'); if (C.o.warm) await C.o.warm(n.obj); this.pool.push(n); return n;
+    if (!rig.far && C.o.farBody) rig.far = await C.o.farBody(rig.root); await clothesReady(rig); const n = C.person(100 + this.pool.length, b, rig); n.folk = true; if (!rig.far || !n.ward.farGeo) throw new Error('no far body'); if (C.o.warm) await C.o.warm(n.obj); this.pool.push(n); return n;
   }
   make() {
     const C = this.C; if (this.loading) return;

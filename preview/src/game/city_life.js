@@ -24,7 +24,7 @@ import { inPicture } from './comings.js';
 import { TownLife } from './townlife.js';
 import { NAMES_PLAIN } from './names_plain.js';
 import { CITY_WORDS, CITY_NAMES } from './city_words.js';
-import { Wardrobe, Load, actPose } from './city_look.js';
+import { Wardrobe, Load, actPose, clothesReady } from './city_look.js';
 import * as R from './city_rules.js';
 import { CityDraw } from './city_draw.js';
 import { Market } from './city_market.js';
@@ -321,7 +321,7 @@ this.draw = new CityDraw(this); this.folk = new Market(this); this.lands = []; t
     const c = this.o.manifest.characters.find((x) => x.id === b.body); this.loading = b.body;
     (async () => {
       const rig = await this.o.loadCharacter(this.o.base + c.glb, c.colours);
-      if (!rig) throw new Error('no body');
+      if (!rig) throw new Error('no body'); await clothesReady(rig);
       const n = this.person(i, b, rig); if (this.o.warm) await this.o.warm(n.obj);
       if (old) this.scrap(old); this.slots.push(n);
     })().catch((e) => { this.failed.add(b.body); this.log.push(`${b.body}: ${e && e.message}`); }).finally(() => { this.loading = null; });

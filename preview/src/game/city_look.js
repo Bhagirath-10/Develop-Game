@@ -15,7 +15,7 @@ import { applyPose, track } from './player/body.js';
 import { ACTS } from './acting_acts.js';
 import { makeProp } from './acting_props.js';
 import { DYES, realChild } from './city_rules.js';
-import { folkBody, cutCloths, tuck } from './city_cloth.js';
+import { folkBody, folkReady, cutCloths, tuck } from './city_cloth.js';
 import { RQ } from '../render/quality.js';
 import { burns } from '../render/burning.js';
 
@@ -128,6 +128,8 @@ function clothBody(rig) {
 }
 
 // ---------------------------------------------------------------- the wardrobe of one copy
+// before a body's first wardrobe: its far body made in small steps
+export const clothesReady = (rig) => folkReady(rig, farRuns(rig));
 export class Wardrobe {
   constructor(rig, body) {
     this.rig = rig; this.body = body; this.look = null;
@@ -154,7 +156,7 @@ export class Wardrobe {
       const B = (this.folk = folkBody(rig, runs)), g = new THREE.BufferGeometry(), n = B.of.length; this.runs = B.runs; this.lists = B.lists;
       for (const k of ['position', 'normal', 'skinIndex', 'skinWeight']) g.setAttribute(k, B.attributes[k]);
       g.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(n * 3), 3, true)); g.setIndex(new THREE.BufferAttribute(new Uint16Array(B.lists[0].length + B.lists[1].length), 1));
-      g.boundingSphere = far.geometry.boundingSphere; g.boundingBox = far.geometry.boundingBox; far.geometry = g; this.farGeo = g; kits.set(B.attributes.position, B.runs);
+      g.boundingSphere = far.geometry.boundingSphere; g.boundingBox = far.geometry.boundingBox; g.userData.runs = B.runs; far.geometry = g; this.farGeo = g; kits.set(B.attributes.position, B.runs);
     }
     tuck(rig);
     this.speeds = rig.anim ? rig.anim.loco.map((c) => ({ v: c.v, stride: c.stride })) : [];

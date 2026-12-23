@@ -75,7 +75,13 @@ function sling(at, cols, ease) {
 
 const kept = new WeakMap();            // the far body's shared corners -> what was made of them
 // { position, normal, skinIndex, skinWeight: attributes; runs: [{ v0, v1, mat, name, c, shade }], of: which run a corner is of; lists: [5] }
-export function folkBody(rig, runs) {
+export function folkBody(rig, runs) { let r; const g = folkSteps(rig, runs); do r = g.next(); while (!r.done); return r.value; }
+// the same in small steps, a few milliseconds a frame, while a body is being brought (city_life.js, city_market.js): so its first
+// wardrobe finds everything ready
+export async function folkReady(rig, runs) {
+  for (const g of rig.far && runs ? [folkSteps(rig, runs), tuckSteps(rig)] : [tuckSteps(rig)]) for (let r = { done: false }; !r.done;) { const t0 = performance.now(); do r = g.next(); while (!r.done && performance.now() - t0 < 3); if (!r.done) await new Promise((ok) => setTimeout(ok, 12)); }
+}
+function* folkSteps(rig, runs) {
   const far = rig.far.mesh, A = far.geometry.attributes, had = kept.get(A.position); if (had) return had;
   const bones = far.skeleton.bones.map(boneName), si = A.skinIndex, sw = A.skinWeight, pos = A.position, nor = A.normal, full = far.geometry.index.array;
   const of = new Uint8Array(pos.count); runs.forEach((r, i) => of.fill(i, r.v0, r.v1)); const main = (v) => { let k = 0; for (let e = 1; e < 4; e++) if (sw.getComponent(v, e) > sw.getComponent(v, k)) k = e; return bones[si.getComponent(v, k)] || ''; };
@@ -84,7 +90,7 @@ export function folkBody(rig, runs) {
   const out = [];                     // { mat, name, c, shade, P, N, SI, SW, lists }
   const add = (r, P, N, SI, SW, lists, shade = 1) => { if (lists.some((l) => l.length)) out.push({ mat: r.mat, name: r.name, c: r.c, tint: r.tint, shade, P, N, SI, SW, lists }); };
   // the real cloth's corners (all of them, not the far body's few)
-  const corners = (test) => { const l = []; for (const o of rig.far.hide) { const m = Array.isArray(o.material) ? o.material[0] : o.material; if (!test(matName(m), nameOf(o))) continue; const g = o.geometry.attributes; for (let i = 0; i < g.position.count; i++) l.push({ x: g.position.getX(i), y: g.position.getY(i), z: g.position.getZ(i), si: [0, 1, 2, 3].map((e) => g.skinIndex.getComponent(i, e)), sw: [0, 1, 2, 3].map((e) => g.skinWeight.getComponent(i, e)) }); } return l; };
+  const corners = (test) => { const l = []; for (const o of rig.far.hide) { const m = Array.isArray(o.material) ? o.material[0] : o.material; if (!test(matName(m), nameOf(o))) continue; const { position: p, skinIndex: a, skinWeight: b } = o.geometry.attributes; for (let i = 0; i < p.count; i++) l.push({ x: p.getX(i), y: p.getY(i), z: p.getZ(i), si: [a.getX(i), a.getY(i), a.getZ(i), a.getW(i)], sw: [b.getX(i), b.getY(i), b.getZ(i), b.getW(i)] }); } return l; };
   const span = (l) => { let a = 1e9, b = -1e9; for (const p of l) { a = Math.min(a, p.y); b = Math.max(b, p.y); } return [b, a]; };
   // rings with their folds: the corners of every second one darker, the hem darkest (each a run of its own)
   const ringed = (r, at, ease, near, mid, folds, tight = 0) => {
@@ -94,14 +100,17 @@ export function folkBody(rig, runs) {
     }
     return true;
   };
-  const woman = runs.some((r) => CHOLI.test(r.mat)), blouse = corners((m) => CHOLI.test(m)), lower = corners((m) => LOWER.test(m)), sash = corners((m) => SASH.test(m));
+  yield; const woman = runs.some((r) => CHOLI.test(r.mat)), blouse = corners((m) => CHOLI.test(m)); yield; const lower = corners((m) => LOWER.test(m)); yield; const sash = corners((m) => SASH.test(m)); yield;
   const [lt, lb] = lower.length ? span(lower) : [0, 0], [st, sb] = sash.length ? span(sash) : [0, 0], doneRuns = new Set(); let waist = null;
   const lr = runs.find((r) => LOWER.test(r.mat)), sr = runs.find((r) => SASH.test(r.mat));
+  yield;
   // (a cloth that also goes over the shoulder is no ring)
   let hip = 0; for (let v = 0; v < pos.count; v++) if (SKIN.test(runs[of[v]].mat) && /thigh/i.test(main(v))) hip = Math.max(hip, F[v * 3 + 1]);
   if (lr && lower.length > 40 && lt < hip + 0.25 && ringed(lr, lower, 0.004, [30, [0, 0.14, 0.36, 0.62, 0.88, 1], [[1, [0, 1, 2, 3, 4, 5]], null, null, null, null]], [18, [0, 0.4, 0.86, 1], [null, [1, [0, 1, 2, 3]], [1, [0, 1, 3]], [3, [0, 1, 3]], [3, [0, 3]]]], 1, 0.06)) { doneRuns.add(lr.mat); waist = { top: lt, low: lb }; }
+  yield;
   if (sr && waist && sash.length > 20 && st - sb < 0.3 && ringed(sr, sash, 0.014, [20, [0, 0.3, 0.7, 1], [[1, [0, 1, 2, 3]], null, null, null, null]], [12, [0, 0.45, 1], [null, [1, [0, 1, 2]], [1, [0, 2]], [2, [0, 2]], [2, [0, 2]]]], 0, 0.12)) { doneRuns.add(sr.mat); waist.top = Math.max(waist.top, st); }
 
+  yield;
   // where the choli lies: near the real one, and the back, chest and shoulders between its lower edge and the neck
   const cell = 0.04, net = new Map(), key = (x, y, z) => Math.floor(x / cell) * 73856093 ^ Math.floor(y / cell) * 19349663 ^ Math.floor(z / cell) * 83492791; for (const p of blouse) { const k = key(p.x, p.y, p.z); let c = net.get(k); if (!c) net.set(k, (c = [])); c.push(p); }
   const beside = (v) => { const x = F[v * 3], y = F[v * 3 + 1], z = F[v * 3 + 2]; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (let c = -1; c <= 1; c++) for (const p of net.get(key(x + a * cell, y + b * cell, z + c * cell)) || []) if ((p.x - x) ** 2 + (p.y - y) ** 2 + (p.z - z) ** 2 < 0.03 * 0.03) return true; return false; };
@@ -110,13 +119,14 @@ export function folkBody(rig, runs) {
   const reach = (x, y, z) => { const s = x > 0 ? 'L' : 'R', j = joint[s]; return j ? [s, Math.hypot(x - j.x, y - j.y, z - j.z)] : [s, 9]; }; for (const p of blouse) { let k = 0; for (let e = 1; e < 4; e++) if (p.sw[e] > p.sw[k]) k = e; if (!/upper_arm/i.test(bones[p.si[k]] || '')) continue; const [s, d] = reach(p.x, p.y, p.z); if (d < 0.2) sleeve[s] = Math.max(sleeve[s], d); }
   const cover = new Uint8Array(pos.count); const [bt, bb] = blouse.length ? span(blouse) : [0, 0];
   if (woman) for (let v = 0; v < pos.count; v++) { if (!SKIN.test(runs[of[v]].mat)) continue; const y = F[v * 3 + 1], b = main(v); if (HEAD.test(b) || y > bt) continue; if (ARM.test(b)) { const [s, d] = reach(F[v * 3], y, F[v * 3 + 2]); if (/upper_arm/i.test(b) && d < sleeve[s] - 0.01) cover[v] = 1; } else if (y > bb - 0.004 && (y < bt - 0.06 - (nor.getZ(v) > 0.2 ? 0.03 : 0) || beside(v))) cover[v] = 1; }
-  const isHead = (v) => HEAD.test(main(v));
+  yield; const isHead = (v) => HEAD.test(main(v));
   // the skin that is seen: not the legs under a skirt or dhoti, not the back under the choli
   const legs = new Uint8Array(pos.count); if (waist) for (let v = 0; v < pos.count; v++) { const y = F[v * 3 + 1], b = main(v); if (!ARM.test(b) && y < waist.top - 0.05 && y > waist.low + 0.09) legs[v] = 1; }
   const skinR = runs.find((r) => SKIN.test(r.mat)), skin = [], bare = [], face = [], cloth = [], choliR = runs.find((r) => CHOLI.test(r.mat));
   for (let t = 0; t < full.length; t += 3) { const a = full[t], b = full[t + 1], c = full[t + 2]; if (!SKIN.test(runs[of[a]].mat)) continue; if (legs[a] && legs[b] && legs[c]) continue; const n = cover[a] + cover[b] + cover[c]; if (n) cloth.push(a, b, c); if (n < 3 && !(isHead(a) && isHead(b) && isHead(c))) { skin.push(a, b, c); if (!n || (!ARM.test(main(a)) && Math.min(F[a * 3 + 1], F[b * 3 + 1], F[c * 3 + 1]) < bb)) bare.push(a, b, c); } }
-  const take = (r, ix, share, puff = 0, src = { F, nor, si, sw }, edge = null) => {
-    let l = new Uint32Array(ix); const lists = share.map((k) => { if (k <= 0) return []; l = simpler(l, src.F, k); return Array.from(l); }), at = new Map(), P = [], N = [], SI = [], SW = [];
+  const take = function* (r, ix, share, puff = 0, src = { F, nor, si, sw }, edge = null) {
+    let l = new Uint32Array(ix); const lists = []; for (const k of share) { if (k <= 0) { lists.push([]); continue; } l = simpler(l, src.F, k); lists.push(Array.from(l)); yield; }
+    const at = new Map(), P = [], N = [], SI = [], SW = [];
     const into = (v) => { let k = at.get(v); if (k === undefined) { k = at.size; at.set(v, k); const n = [src.nor.getX(v), src.nor.getY(v), src.nor.getZ(v)]; for (let e = 0; e < 3; e++) { P.push(src.F[v * 3 + e] + n[e] * puff); N.push(n[e]); } if (edge) edge(v, P, k * 3); for (let e = 0; e < 4; e++) { SI.push(src.si.getComponent(v, e)); SW.push(src.sw.getComponent(v, e)); } } return k; };
     add(r, P, N, SI, SW, lists.map((q) => q.map(into)));
   };
@@ -126,32 +136,34 @@ export function folkBody(rig, runs) {
   if (skinR && hp) {
     const g = hp.geometry.attributes, n = g.position.count, f = new Float32Array(n * 3), top = new Uint8Array(n); let y0 = 1e9, y1 = -1e9, z0 = 1e9, z1 = -1e9;
     for (let v = 0; v < n; v++) { let k = 0; for (let e = 1; e < 4; e++) if (g.skinWeight.getComponent(v, e) > g.skinWeight.getComponent(v, k)) k = e; f[v * 3] = g.position.getX(v); f[v * 3 + 1] = g.position.getY(v); f[v * 3 + 2] = g.position.getZ(v); if (!HEAD.test(bones[g.skinIndex.getComponent(v, k)] || '')) continue; top[v] = 1; y0 = Math.min(y0, f[v * 3 + 1]); y1 = Math.max(y1, f[v * 3 + 1]); z0 = Math.min(z0, f[v * 3 + 2]); z1 = Math.max(z1, f[v * 3 + 2]); }
-    const cy = (y0 + y1) / 2, cz = (z0 + z1) / 2, dir = (x, y, z) => Math.round(Math.atan2(x, z) * 8) * 64 + Math.round(Math.asin(Math.max(-1, Math.min(1, y / (Math.hypot(x, y, z) || 1)))) * 8), out_ = new Map(), nr = new Float32Array(n * 3), ix = hp.geometry.index.array;
+    yield; const cy = (y0 + y1) / 2, cz = (z0 + z1) / 2, dir = (x, y, z) => Math.round(Math.atan2(x, z) * 8) * 64 + Math.round(Math.asin(Math.max(-1, Math.min(1, y / (Math.hypot(x, y, z) || 1)))) * 8), out_ = new Map(), nr = new Float32Array(n * 3), ix = hp.geometry.index.array;
     for (let v = 0; v < n; v++) if (top[v]) { const x = f[v * 3], y = f[v * 3 + 1] - cy, z = f[v * 3 + 2] - cz, r = Math.hypot(x, y, z), k = dir(x, y, z); if (r > (out_.get(k) || 0)) out_.set(k, r); }
     for (let v = 0; v < n; v++) { const x = f[v * 3], y = f[v * 3 + 1] - cy, z = f[v * 3 + 2] - cz, r = Math.hypot(x, y, z) || 1, q = [x / r * 0.7 + g.normal.getX(v) * 0.3, y / r * 0.7 + g.normal.getY(v) * 0.3, z / r * 0.7 + g.normal.getZ(v) * 0.3], l = Math.hypot(...q) || 1; for (let e = 0; e < 3; e++) nr[v * 3 + e] = q[e] / l; }
     for (let t = 0; t < ix.length; t += 3) { const l = [ix[t], ix[t + 1], ix[t + 2]]; if (!l.some((v) => top[v])) continue; let x = 0, y = 0, z = 0; for (const v of l) { x += f[v * 3] / 3; y += (f[v * 3 + 1] - cy) / 3; z += (f[v * 3 + 2] - cz) / 3; } if (Math.hypot(x, y, z) < (out_.get(dir(x, y, z)) || 0) - 0.04) continue; const e = [0, 1, 2].map((q) => f[l[1] * 3 + q] - f[l[0] * 3 + q]), h = [0, 1, 2].map((q) => f[l[2] * 3 + q] - f[l[0] * 3 + q]), w = [e[1] * h[2] - e[2] * h[1], e[2] * h[0] - e[0] * h[2], e[0] * h[1] - e[1] * h[0]]; if (w[0] * x + w[1] * y + w[2] * z < -0.35 * Math.hypot(...w) * Math.hypot(x, y, z)) continue; face.push(...l); }
-    take(skinR, face, SHARE.face, 0, { F: f, nor: new THREE.BufferAttribute(nr, 3), si: g.skinIndex, sw: g.skinWeight });
+    yield* take(skinR, face, SHARE.face, 0, { F: f, nor: new THREE.BufferAttribute(nr, 3), si: g.skinIndex, sw: g.skinWeight });
   }
   // (the strip under the choli's edges only near: further off it would come through)
-  if (skinR) { take(skinR, skin, SHARE.skin.map((k, i) => (i ? 0 : k))); take(skinR, bare, SHARE.skin.map((k, i) => (i ? k : -1)), 0, undefined, (v, P, i) => { if (cover[v]) { P[i] -= nor.getX(v) * 0.03; P[i + 1] -= nor.getY(v) * 0.03; P[i + 2] -= nor.getZ(v) * 0.03; } }); }
+  if (skinR) { yield* take(skinR, skin, SHARE.skin.map((k, i) => (i ? 0 : k))); yield* take(skinR, bare, SHARE.skin.map((k, i) => (i ? k : -1)), 0, undefined, (v, P, i) => { if (cover[v]) { P[i] -= nor.getX(v) * 0.03; P[i + 1] -= nor.getY(v) * 0.03; P[i + 2] -= nor.getZ(v) * 0.03; } }); }
   {
     const wr = runs.find((r) => /^uttariya/i.test(r.mat)), at = wr ? corners((m) => /^uttariya/i.test(m)) : [], V = at.length > 40 ? sling(at, 20, 0.012) : null; if (V) { out.push({ mat: wr.mat, name: wr.name, c: wr.c, tint: wr.tint, shade: 0.9, V, lists: [V.tris(1), V.tris(1), V.tris(2), V.tris(2), []], mine: () => true }); doneRuns.add(wr.mat); }
     // the turban: its rolls one over the other, closed at the top
     const tr = runs.find((r) => TURBAN.test(r.mat)), tu = tr ? corners((m) => TURBAN.test(m)) : []; if (tu.length > 60 && ringed(tr, tu, 0.004, [16, [0, 0.16, 0.36, 0.55, 0.78, 1], [[1, [0, 1, 2, 3, 4, 5]], null, null, null, null]], [10, [0, 0.2, 0.6, 1], [null, [1, [0, 1, 2, 3]], [1, [0, 1, 3]], [2, [0, 1, 3]], [2, [0, 1, 3]]]], 2, 0.8)) doneRuns.add(tr.mat);
   } if (choliR && cloth.length) { 
     // (its edges drawn straight: the lower one all round, the sleeves' ends)
-    take(choliR, cloth, SHARE.choli, 0.011, undefined, (v, P, i) => { if (cover[v]) return; if (/upper_arm|forearm|elbow/i.test(main(v))) { const [s, d] = reach(P[i], P[i + 1], P[i + 2]), j = joint[s], k = j ? sleeve[s] / Math.max(d, 1e-3) : 1; if (k < 1) { P[i] = j.x + (P[i] - j.x) * (0.25 + 0.75 * k); P[i + 1] = j.y + (P[i + 1] - j.y) * k; P[i + 2] = j.z + (P[i + 2] - j.z) * (0.25 + 0.75 * k); } } else if (P[i + 1] < bb) P[i + 1] = bb - 0.006; }); doneRuns.add(choliR.mat); }
-  for (const r of runs) { if (SKIN.test(r.mat) || [...doneRuns].some((m) => m === r.mat)) continue; const s = TURBAN.test(r.mat) ? 'turban' : /^hair.*shell/i.test(r.mat) ? 'shell' : /^hair/i.test(r.mat) ? 'cap' : WRAP.test(r.mat) || LOWER.test(r.mat) || SASH.test(r.mat) || CHOLI.test(r.mat) ? 'wrap' : 'small'; take(r, trisOf((x) => x === r), SHARE[s], s === 'wrap' && woman ? 0.012 : s === 'cap' ? 0.013 : 0); }
+    yield* take(choliR, cloth, SHARE.choli, 0.011, undefined, (v, P, i) => { if (cover[v]) return; if (/upper_arm|forearm|elbow/i.test(main(v))) { const [s, d] = reach(P[i], P[i + 1], P[i + 2]), j = joint[s], k = j ? sleeve[s] / Math.max(d, 1e-3) : 1; if (k < 1) { P[i] = j.x + (P[i] - j.x) * (0.25 + 0.75 * k); P[i + 1] = j.y + (P[i + 1] - j.y) * k; P[i + 2] = j.z + (P[i + 2] - j.z) * (0.25 + 0.75 * k); } } else if (P[i + 1] < bb) P[i + 1] = bb - 0.006; }); doneRuns.add(choliR.mat); }
+  for (const r of runs) { if (SKIN.test(r.mat) || [...doneRuns].some((m) => m === r.mat)) continue; const s = TURBAN.test(r.mat) ? 'turban' : /^hair.*shell/i.test(r.mat) ? 'shell' : /^hair/i.test(r.mat) ? 'cap' : WRAP.test(r.mat) || LOWER.test(r.mat) || SASH.test(r.mat) || CHOLI.test(r.mat) ? 'wrap' : 'small'; yield* take(r, trisOf((x) => x === r), SHARE[s], s === 'wrap' && woman ? 0.012 : s === 'cap' ? 0.013 : 0); }
+  yield;
   // what people.js leaves out of a far body: a woman's braid, and the eyes (else two holes through the head)
   for (const o of rig.far.hide) {
     const g = o.geometry, a = g.attributes, m = Array.isArray(o.material) ? o.material[0] : o.material; if (!g.index || !a.skinIndex) continue; const FF = () => { const f = new Float32Array(a.position.count * 3); for (let i = 0; i < a.position.count; i++) { f[i * 3] = a.position.getX(i); f[i * 3 + 1] = a.position.getY(i); f[i * 3 + 2] = a.position.getZ(i); } return f; };
-    if (woman && /braid/i.test(nameOf(o)) && /^hair/i.test(matName(m))) { const cap = runs.find((r) => /^hair_cap/i.test(r.mat)); take({ mat: 'hair_0_cards', name: nameOf(o), c: cap ? cap.c : [0.02, 0.017, 0.015] }, g.index.array, SHARE.braid, 0, { F: FF(), nor: a.normal, si: a.skinIndex, sw: a.skinWeight }); }
+    if (woman && /braid/i.test(nameOf(o)) && /^hair/i.test(matName(m))) { const cap = runs.find((r) => /^hair_cap/i.test(r.mat)); yield* take({ mat: 'hair_0_cards', name: nameOf(o), c: cap ? cap.c : [0.02, 0.017, 0.015] }, g.index.array, SHARE.braid, 0, { F: FF(), nor: a.normal, si: a.skinIndex, sw: a.skinWeight }); }
     if (/^human\.high-poly/i.test(matName(m))) for (const s of [-1, 1]) {
       const f = FF(); let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, z = -1e9, k = -1; for (let i = 0; i < a.position.count; i++) if (f[i * 3] * s > 0) { x0 = Math.min(x0, f[i * 3]); x1 = Math.max(x1, f[i * 3]); y0 = Math.min(y0, f[i * 3 + 1]); y1 = Math.max(y1, f[i * 3 + 1]); if (f[i * 3 + 2] > z) { z = f[i * 3 + 2]; k = i; } } if (k < 0 || x1 - x0 > 0.06) continue;
       const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, P = [], N = [], SI = [], SW = []; for (const [u, v] of [[-0.018, 0], [0, -0.008], [0.018, 0], [0, 0.008]]) { P.push(cx + u, cy + v, z - Math.abs(u) * 0.45 + 0.006); N.push(0, 0, 1); for (let e = 0; e < 4; e++) { SI.push(a.skinIndex.getComponent(k, e)); SW.push(a.skinWeight.getComponent(k, e)); } }
       const q = [0, 1, 2, 0, 2, 3]; add({ mat: 'eye', name: 'eye', c: [0.035, 0.022, 0.016] }, P, N, SI, SW, [q, q, q, [], []]);
     }
   }
+  yield;
   // all of it in one row of corners, run after run
   const P = [], N = [], SI = [], SW = [], R = [], lists = Array.from({ length: LISTS }, () => []); let n = 0; const groups = new Map();
   for (const o of out) {
@@ -169,17 +181,19 @@ export function folkBody(rig, runs) {
 // the whole body's skin a little thinner where cloth lies over it (a centimetre under a blouse, three under a skirt), so an arm
 // that is lifted or a leg in its step does not come through: one more list of places for each body, shared by all its copies
 const tucked = new WeakMap();
-export function tuck(rig) {
+export function tuck(rig) { const g = tuckSteps(rig); while (!g.next().done) { /* on */ } }
+function* tuckSteps(rig) {
   const m = (o) => matName(Array.isArray(o.material) ? o.material[0] : o.material), l = []; rig.root.traverse((o) => { if (o.isSkinnedMesh && o.name !== 'far_body') l.push(o); });
   const skin = l.find((o) => SKIN.test(m(o)) && o.geometry.attributes.position.count > 1500), blouse = l.find((o) => CHOLI.test(m(o))), skirt = l.find((o) => LOWER.test(m(o))); if (!skin || !blouse) return;
   const g = skin.geometry; let t = tucked.get(g);
   if (!t) {
     const p = g.attributes.position, n = g.attributes.normal, si = g.attributes.skinIndex, sw = g.attributes.skinWeight, bones = skin.skeleton.bones.map(boneName), cell = 0.035, net = new Map(), key = (x, y, z) => Math.floor(x / cell) * 73856093 ^ Math.floor(y / cell) * 19349663 ^ Math.floor(z / cell) * 83492791, b = blouse.geometry.attributes.position, P = new Float32Array(p.count * 3);
     for (let i = 0; i < b.count; i++) { const k = key(b.getX(i), b.getY(i), b.getZ(i)); let c = net.get(k); if (!c) net.set(k, (c = [])); c.push(b.getX(i), b.getY(i), b.getZ(i)); } let lo = 1e9, hi = -1e9; if (skirt) { const q = skirt.geometry.attributes.position; for (let i = 0; i < q.count; i++) { lo = Math.min(lo, q.getY(i)); hi = Math.max(hi, q.getY(i)); } }
+    let bl = 1e9; for (let i = 0; i < b.count; i++) bl = Math.min(bl, b.getY(i)); yield;
     for (let v = 0; v < p.count; v++) {
-      const x = p.getX(v), y = p.getY(v), z = p.getZ(v); let k = 0, d = 0; for (let e = 1; e < 4; e++) if (sw.getComponent(v, e) > sw.getComponent(v, k)) k = e; const name = bones[si.getComponent(v, k)] || '';
+      if (v % 700 === 699) yield; const x = p.getX(v), y = p.getY(v), z = p.getZ(v); let k = 0, d = 0; for (let e = 1; e < 4; e++) if (sw.getComponent(v, e) > sw.getComponent(v, k)) k = e; const name = bones[si.getComponent(v, k)] || '';
       if (/thigh|shin|knee/i.test(name)) d = 0.03 * Math.max(0, Math.min(1, (y - lo - 0.05) / 0.1, (hi - 0.02 - y) / 0.06));
-      else for (let a = -1; a <= 1 && d < 0.011; a++) for (let c = -1; c <= 1; c++) for (let e = -1; e <= 1; e++) { const q = net.get(key(x + a * cell, y + c * cell, z + e * cell)); if (q) for (let i = 0; i < q.length; i += 3) { const w = Math.hypot(q[i] - x, q[i + 1] - y, q[i + 2] - z); d = Math.max(d, 0.011 * Math.min(1, Math.max(0, (0.026 - w) / 0.008))); } }
+      else if (y > bl - 0.03 && !/forearm|hand|thumb|f_|palm|spine\.?00[56]/i.test(name)) for (let a = -1; a <= 1 && d < 0.011; a++) for (let c = -1; c <= 1; c++) for (let e = -1; e <= 1; e++) { const q = net.get(key(x + a * cell, y + c * cell, z + e * cell)); if (q) for (let i = 0; i < q.length; i += 3) { const w = Math.hypot(q[i] - x, q[i + 1] - y, q[i + 2] - z); d = Math.max(d, 0.011 * Math.min(1, Math.max(0, (0.026 - w) / 0.008))); } }
       P[v * 3] = x - n.getX(v) * d; P[v * 3 + 1] = y - n.getY(v) * d; P[v * 3 + 2] = z - n.getZ(v) * d;
     }
     t = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(g.attributes)) t.setAttribute(k, a); t.setAttribute('position', new THREE.BufferAttribute(P, 3)); t.setIndex(g.index); for (const q of g.groups) t.addGroup(q.start, q.count, q.materialIndex); t.boundingBox = g.boundingBox; t.boundingSphere = g.boundingSphere; tucked.set(g, t);
