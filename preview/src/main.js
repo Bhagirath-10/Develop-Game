@@ -921,7 +921,9 @@ function updateCamera(dt) {
   camera.position.addScaledVector(right, swayX); camera.position.y += bobY;
   if (objs.length && !state.fast) {
     ray.set(camera.position, _cu); ray.far = 1; const hit = ray.intersectObjects(objs, false)[0];
-    camera.position.y -= cam.eave.update(hit ? hit.distance : Infinity, camera.position.y - camTarget.y + 0.45, dt);          // (out from under an eave's dark underside: camclear.js)
+    // (close over his shoulder it does not sink into his head: 1.2 m off at least)
+    const up = camera.position.y - camTarget.y, near = Math.hypot(camera.position.x - camTarget.x, camera.position.z - camTarget.z);
+    camera.position.y -= cam.eave.update(hit ? hit.distance : Infinity, near < 1.2 ? Math.max(0, up - Math.sqrt(1.44 - near * near)) : up + 0.45, dt);          // (out from under an eave's dark underside: camclear.js)
   }
   const g = world.heightAt(camera.position, false);
   camera.position.y = Math.max(camera.position.y, camFloor(g, 0.35));          // over the ground, and over the water when he swims
