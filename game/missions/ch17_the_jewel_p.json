@@ -548,7 +548,8 @@
             "hi": "रास्ते में भीम बोलते हैं।"
           },
           "params": {
-            "conversation": "c_road"
+            "conversation": "c_road",
+            "during": true
           }
         },
         {

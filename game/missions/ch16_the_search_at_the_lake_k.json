@@ -122,6 +122,10 @@
           "model": "horseman_group",
           "location": "loc_field_middle",
           "task": "fight_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_shalya_leads"
         }
       ],
       "objectives": [
@@ -420,7 +424,8 @@
           },
           "show_blip": false,
           "params": {
-            "conversation": "c_bank"
+            "conversation": "c_bank",
+            "during": true
           }
         }
       ],
@@ -894,18 +899,24 @@
       ]
     },
     {
-      "id": "c_shalya",
-      "kind": "cutscene",
+      "id": "c_shalya_leads",
+      "kind": "scripted",
       "lines": [
         {
           "speaker": "npc_o_bhadra",
           "mood": "stern",
           "text": {
-            "key": "d.ch16_the_search_at_the_lake_k.c_shalya.1",
+            "key": "d.ch16_the_search_at_the_lake_k.c_shalya_leads.1",
             "en": "Shalya leads us now. Madra, Kuru, what is left of Gandhara: one army, the last.",
             "hi": "अब शल्य हमारा नेतृत्व करते हैं। मद्र, कुरु, गांधार का जो बचा: एक सेना, अंतिम।"
           }
-        },
+        }
+      ]
+    },
+    {
+      "id": "c_shalya",
+      "kind": "cutscene",
+      "lines": [
         {
           "speaker": "npc_sanjaya",
           "mood": "sad",
