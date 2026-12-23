@@ -39,6 +39,7 @@ import { aimAssist } from '../../ui/access.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const _a = new THREE.Vector3();
+const GET_ON = new Set(['mount', 'board', 'take_horse', 'take_cart', 'ride_elephant']);      // the context actions that get on something
 const CLIP_PRIO = ['once', 'act', 'bow', 'mount', 'swim', 'crouch'];
 const MOVE_KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ShiftLeft', 'ShiftRight']);
 
@@ -147,7 +148,7 @@ export class HeroControl {
     // the mission's talk prompt is not shown over a foe (the context there is the fight); none in a cutscene, a choice or
     // a pass / fail screen (the mission cleared it: the talk prompt and the mount prompt are not put back)
     const prompt = g.updatePrompt.bind(g);
-    g.updatePrompt = () => { prompt(); if (g.inputLocked()) return; const n = !g.hud.lastPrompt || g.triggers.offered ? null : g.nearestTalkable(); if (n && g.sys.isFoe(n)) g.hud.prompt(null); const st = this.seatAction(); if (st) g.hud.prompt('E', this.w(st)); else this.social.prompt(); };
+    g.updatePrompt = () => { prompt(); if (g.inputLocked()) return; const n = !g.hud.lastPrompt || g.triggers.offered ? null : g.nearestTalkable(); if (n && g.sys.isFoe(n)) g.hud.prompt(null); const st = this.seatAction(); if (st) g.hud.prompt('E', this.w(st)); else this.social.prompt(); if (g.hud.lastPrompt && this.input.device === 'pad' && this.kicks()) g.hud.prompt('Y', this.w('kick')); };          // (Y is the kick now, and says so)
     const sees = g.watcherSees.bind(g);
     g.watcherSees = (w, p) => {
       const d = sees(w, p); if (d === null || p) return d;
@@ -238,6 +239,23 @@ export class HeroControl {
     // interact); touch: the gestures.  The spot comes before Travel, which is offered everywhere: he could never drink.
     const spot = this.acts.contextLast();
     return g && (!spot || spot === 'gesture') && g.travelNow() ? 'mission' : spot;
+  }
+  // F (Y on a pad) in a fight: a foe within 4 m and a weapon drawn, and it is the kick; but by a horse, a chariot or an
+  // elephant it gets on, as the prompt says (the weapon comes out by itself when a watchman comes near: he kicked the
+  // man beside his horse, was beaten down and never got away).  The prompt asks here too (src/ui/controls.js)
+  getsOn() { return GET_ON.has(this.contextAction()); }
+  kicks() {
+    if (!this.weapons.drawn || this.context() !== 'melee') return false;
+    const foes = this.melee.foes().filter((a) => a.pos(_a).distanceTo(this.state.pos) < 4); if (!foes.length) return false;
+    const on = this.contextAction(); return !GET_ON.has(on) || this.turnedToFoe(foes, on);
+  }
+  // by a mount the kick is for a foe who stands nearer than it and whom he looks at, the mount well to the side: E gets
+  // on then, and the prompt says E.  Not on a pad: it has one button for both, and there that button always gets on
+  turnedToFoe(foes, on) {
+    if (this.input.device === 'pad') return false;
+    const m = this.mount, s = this.state, R = this.rides.nearest(), x = on === 'mount' ? m.horse : on === 'board' ? m.chariot : on === 'ride_elephant' ? this.elephants.E.x : R && R.x; if (!x) return false;
+    const look = (p) => { const dx = p.x - s.pos.x, dz = p.z - s.pos.z, d = Math.hypot(dx, dz) || 1e-3; return { d, cos: (dx * Math.sin(s.camYaw) + dz * Math.cos(s.camYaw)) / d }; };
+    const to = look(x.pos); return to.cos < 0.5 && foes.some((a) => { const f = look(a.pos(_a)); return f.d < to.d && f.cos > 0.82; });
   }
   // how near a place is, counting the turn to it: its distance plus up to 1.6 m for one behind him
   faceScore(p) {
@@ -415,8 +433,8 @@ export class HeroControl {
       if ((Rl('m:0') && inp.mouse.drag < 8) || P('p:7') || P('p:5') || P('t:attack')) { this.throwAnim = { t: 0 }; this.carry.throw(); }
     }
     // ---- the context button: F / E / Y / the touch button (melee: F is the kick, doc 11 C12)
-    // F / Y kick only in a fight (a foe within 4 m and a weapon drawn); else they are the context button
-    const kickMode = ctx === 'melee' && wpn.drawn && mel.foes().some((a) => a.pos(_a).distanceTo(this.state.pos) < 4);
+    // F / Y kick only in a fight (kicks()); else they are the context button
+    const kickMode = (P('k:KeyF') || P('p:3')) && this.kicks();
     const useKey = kickMode ? false : P('k:KeyF');
     if (useKey || P('k:KeyE') || P('t:context') || (P('p:3') && !kickMode)) { if (!(ctx === 'bow' && bow.aiming && P('k:KeyE'))) this.doContext(); }
     // ---- jump / vault / climb (Space, X); with a melee weapon Space is the dodge
@@ -584,7 +602,7 @@ export class HeroControl {
         h.state.pos.copy(h.freeSpot(x.pos.clone().addScaledVector(side, d), 1.5, 0.3)); return true;
       },
       emitVehicle: (id) => { const g = h.game; if (g) g.bus.emit('PlayerVehicleChanged', { vehicle: id }); return !!g; },
-      goToThing: (kind = 'stone') => { const t = h.carry.things.find((x) => x.kind === kind); if (!t) return false; const q = t.pos.clone().add(V(0.6, 0, 0)); h.state.pos.copy(h.freeSpot(q, 1, 0.2)); return true; },
+      goToThing: (kind = 'stone') => { const t = h.carry.things.find((x) => x.kind === kind); if (!t) return false; const q = t.pos.clone().add(V(0.6, 0, 0)); const p = h.state.pos.copy(h.freeSpot(q, 1, 0.2)); h.state.yaw = Math.atan2(t.pos.x - p.x, t.pos.z - p.z); return true; },
       hurt: (n) => h.hurt(n), heal: (n) => h.heal(n), setBala: (n) => { h.moves.bala = n; }, setDhyana: (n) => { h.bow.dhyana = n; },
       give: (id, n = 1) => h.satchel.give(id, n),
       screenOf: (what) => {

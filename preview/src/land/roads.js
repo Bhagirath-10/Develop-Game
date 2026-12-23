@@ -4,7 +4,7 @@
 // (route(): along the roads from the road nearest the hero to the road nearest the way mark, the gold line of the
 // radar and the map).  No strip on a loaded built tile: the tile has its own streets.
 import * as THREE from 'three';
-import { ROAD_HALF } from './spec.js';
+import { WATER_Y, ROAD_HALF } from './spec.js';
 
 const COL = { kings_road: [0.34, 0.27, 0.18], village_track: [0.31, 0.25, 0.17], pilgrim_path: [0.3, 0.25, 0.17], track: [0.3, 0.24, 0.16] };
 const STEP = 0.008;                       // km between the strip's cross sections
@@ -61,7 +61,8 @@ export class LandRoads {
         for (let a = 0; a < across.length; a++) {
           const [u, alpha] = across[a], w = (u * hw) / 1000;
           pos.push((x + nx * w - O.x) * 1000, h, -((y + ny * w) - O.y) * 1000);
-          col.push(c[0] * shade[a], c[1] * shade[a], c[2] * shade[a], alpha);
+          // (going down a bank to the water the strip fades: the ground's own trodden earth goes on, the water hides it)
+          col.push(c[0] * shade[a], c[1] * shade[a], c[2] * shade[a], alpha * Math.min(1, Math.max(0, (L.H[j] - WATER_Y - 0.6) / 1.4)));
         }
         if (prev >= 0) for (let a = 0; a < across.length - 1; a++) { const p0 = prev + a, p1 = base + a; idx.push(p0, p0 + 1, p1 + 1, p0, p1 + 1, p1); }
         prev = base;

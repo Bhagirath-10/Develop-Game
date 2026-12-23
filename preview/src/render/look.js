@@ -482,12 +482,12 @@ export class Look {
     this.stars.userData.set(t, this.moonDir); if (this.stars.visible && !this.stars.parent) this.scene.add(this.stars);
     const sc = new THREE.Color(t.sun[0], t.sun[1], t.sun[2]);
     this.sunColor = sc;
-    this.sun.color.copy(sc); this.sun.intensity = t.sunI;
+    this.sun.color.copy(sc); const sunI = t.sunI * (this.T.phone ? 1 : t.desk); this.sun.intensity = sunI;
     setRim(this.sunDir, sc, t.el, t.night || 0);
-    for (const l of [this.sun, ...(this.csm ? this.csm.lights : [])]) l.shadow.intensity = 1 - 0.35 * t.night;        // (the moon's shadows are soft: what stands in them is still seen)
+    for (const l of [this.sun, ...(this.csm ? this.csm.lights : [])]) l.shadow.intensity = t.shade;        // (the moon's shadows are soft: what stands in them is still seen)
     if (this.csm) {
       this.csm.lightDirection.copy(this.sunDir).negate();
-      for (const l of this.csm.lights) { l.color.copy(sc); l.intensity = t.sunI; }
+      for (const l of this.csm.lights) { l.color.copy(sc); l.intensity = sunI; }
     }
     this.bounce.color.setRGB(0.25, 0.3, 0.38); this.bounce.groundColor.setRGB(0.55, 0.42, 0.3).multiply(sc);
     this.bounce.intensity = t.bounce;
@@ -496,7 +496,7 @@ export class Look {
     for (const [k, rt] of this.envs) if (k !== A && k !== B) { rt.dispose(); this.envs.delete(k); }
     if (B === A) this.envMix.free();
     this.scene.environment = (B === A ? ea : this.envMix.mix(ea, eb, m.k)).texture;
-    this.scene.environmentIntensity = t.env * (this.T.phone ? 1 : 1 + 0.8 * t.night);        // (the desktop's shadows are real ones: more of the night sky in them)
+    this.scene.environmentIntensity = t.env * (this.T.phone ? 1 : (1 + 0.8 * t.night) * t.desk);        // (the desktop's shadows are real ones: more of the night sky in them)
     // haze, exposure, grade
     const U = this.atmos.uniforms;
     U.get('fogCol').value.setRGB(t.fog[0], t.fog[1], t.fog[2]).multiplyScalar(1.1 + 1.1 * t.lit);

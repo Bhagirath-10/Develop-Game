@@ -96,6 +96,7 @@ function crossGeometry() {
   g.setIndex(idx); return g;
 }
 
+const _zero = new THREE.Matrix4().makeScale(0, 0, 0);
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _up = new THREE.Vector3(0, 1, 0), _c = new THREE.Color();
 
 export class LandFlora {
@@ -118,6 +119,10 @@ export class LandFlora {
       for (const m of parts) { m.count = 0; m.frustumCulled = false; m.castShadow = !!o.shadows && !this.phone; m.receiveShadow = true; m.name = 'land_tree'; this.group.add(m); }
       return { parts, leaves: l };
     });
+    // fallen trunks on the forest floor (the trees' own bark material): one draw
+    this.logMax = this.phone ? 40 : 160;
+    this.logs = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.22, 0.3, 1, 7, 1).rotateZ(Math.PI / 2), TRUNK_MAT, this.logMax);
+    this.logs.count = 0; this.logs.frustumCulled = false; this.logs.castShadow = !!o.shadows && !this.phone; this.logs.receiveShadow = true; this.logs.name = 'land_logs'; this.group.add(this.logs);
     // the far pictures: one draw
     const mat = new THREE.MeshStandardMaterial({ map: atlas(), alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.95 });
     mat.onBeforeCompile = (sh) => {
@@ -180,6 +185,7 @@ export class LandFlora {
       for (const t of this.realList.splice(this.realMax)) { const list = lists[SHAPE[t.kind]]; if (list.length < this.maxNear * 7) list.push(t.x, t.y, t.z, L0scale(t), 0, t.kind, t.i); }
     }
     let nn = 0;
+    this.low = [];
     lists.forEach((list, s) => {
       const T = this.near[s]; let n = 0;
       for (let i = 0; i < list.length; i += 7) {
@@ -187,6 +193,13 @@ export class LandFlora {
         _p.set(list[i], list[i + 1] - 0.15, list[i + 2]); _q.setFromAxisAngle(_up, list[i + 4]); _s.set(k, k, k);
         _m.compose(_p, _q, _s);
         for (const m of T.parts) m.setMatrixAt(n, _m);
+        // a bush or a low crown within 40 m: taken away while it stands at his side or between him and the camera
+        const kd = list[i + 5];
+        if ((list[i] - p.x) ** 2 + (list[i + 2] - p.z) ** 2 < 40 * 40) {
+          const hgt = (kd === 5 ? 17 : kd === 6 ? 16 : kd === 4 ? 4 : 14) * k, w = (kd === 5 ? 8 : kd === 6 ? 8 : kd === 4 ? 6 : kd === 1 ? 17 : 15) * k;
+          const bottom = kd === 4 ? 0 : hgt * 0.66 - hgt * 0.3;
+          if (bottom < 3.2) this.low.push({ s, n, x: list[i], y: list[i + 1], z: list[i + 2], r: w * 0.42, top: list[i + 1] + hgt, m: _m.clone(), hidden: false, bush: kd === 4 });
+        }
         const cols = COLS[list[i + 5]]; _c.setHex(cols[(list[i + 6] / 6) % cols.length | 0]).multiplyScalar(0.85 + ((list[i + 6] * 7) % 10) / 30);
         T.leaves.setColorAt(n, _c); n++;
       }
@@ -217,23 +230,33 @@ export class LandFlora {
   fill(p, O, lists) {
     const T = this.terrain; if (!T || !this.fn) return;
     const R = this.phone ? 70 : 115, cell = this.phone ? 6.5 : 5, km = this.world.toWorldKm(p), PX = km.x * 1000, PY = km.y * 1000;
-    let added = 0;
+    let added = 0, logs = 0;
     for (let gy = Math.floor((PY - R) / cell); gy <= Math.ceil((PY + R) / cell); gy++) for (let gx = Math.floor((PX - R) / cell); gx <= Math.ceil((PX + R) / cell); gx++) {
       const x = (gx + 0.15 + hash2(gx, gy, 81) * 0.7) * cell, y = (gy + 0.15 + hash2(gx, gy, 82) * 0.7) * cell, d2 = (x - PX) ** 2 + (y - PY) ** 2;
       if (d2 > R * R) continue;
       const c = T.chunks.get(Math.floor(x / 1000) + ',' + Math.floor(y / 1000)); if (!c || !c.data || !c.data.aux) continue;
       const D = c.data, N = D.segs + 1, st = D.size / D.segs, i = Math.min(D.segs, Math.round((x / 1000 - D.x0) / st)), j = Math.min(D.segs, Math.round((y / 1000 - D.y0) / st)), k = (j * N + i) * 4;
       const forest = D.aux[k + 1] / 255; if (forest < 0.6 || D.aux[k + 2] > 40 || D.aux[k + 3] > 60) continue;
-      const r = hash2(gx, gy, 83); if (r > (forest - 0.55) * 2.4) continue;
+      const r = hash2(gx, gy, 83);
+      // (now and then a fallen trunk instead, 3 to 8 m long, lying where it fell)
+      if (r > 0.97 && logs < this.logMax && this.fn.clearDist(x / 1000, y / 1000) > 0.035 && !this.world.tileAt(x / 1000, y / 1000)) {
+        const h0 = gridHeight(D, x / 1000, y / 1000); if (h0 < WATER_Y + 0.4) continue;
+        const len = 3 + hash2(gx, gy, 86) * 5, yaw = hash2(gx, gy, 87) * 6.283, th = 0.7 + hash2(gx, gy, 88) * 0.6, sx = x - O.x * 1000, sz = -(y - O.y * 1000);
+        _p.set(sx, h0 + 0.18 * th, sz); _q.setFromAxisAngle(_up, yaw); _s.set(len, th, th); this.logs.setMatrixAt(logs++, _m.compose(_p, _q, _s));
+        if (d2 < 60 * 60) for (let u = -len / 2 + 0.4; u < len / 2; u += 0.7) { const lx = sx + Math.cos(yaw) * u, lz = sz - Math.sin(yaw) * u, key = Math.floor(lx / 4) + ',' + Math.floor(lz / 4); let a = this.solid.get(key); if (!a) this.solid.set(key, (a = [])); a.push(lx, lz, 0.3 * th); }
+        continue;
+      }
+      if (r > (forest - 0.55) * 2.4) continue;
       const h = gridHeight(D, x / 1000, y / 1000); if (h < WATER_Y + 0.4) continue;
-      if (this.world.tileAt(x / 1000, y / 1000) || this.fn.spotDist(x / 1000, y / 1000) < 0.035) continue;
+      if (this.world.tileAt(x / 1000, y / 1000) || this.fn.clearDist(x / 1000, y / 1000) < 0.035 || this.fn.spotDist(x / 1000, y / 1000) < 0.006) continue;
       const q = hash2(gx, gy, 84), kind = q < 0.3 ? 4 : q < 0.65 ? 6 : q < 0.85 ? 3 : 2, sc = kind === 4 ? 0.35 + r * 0.3 : 0.55 + hash2(gx, gy, 85) * 0.5;
       const sx = x - O.x * 1000, sz = -(y - O.y * 1000), list = lists[SHAPE[kind]]; if (list.length >= this.maxNear * 7) continue;
       list.push(sx, h, sz, sc * SCALE[kind], q * 40, kind, gx * 7 + gy);
       if (d2 < 60 * 60) { if (kind !== 4) { const key = Math.floor(sx / 4) + ',' + Math.floor(sz / 4); let a = this.solid.get(key); if (!a) this.solid.set(key, (a = [])); a.push(sx, sz, TRUNK_R[kind] * sc); } this.crown(sx, h, sz, kind, sc * SCALE[kind]); }
       added++;
     }
-    this.counts.fill = added;
+    this.counts.fill = added; this.counts.logs = logs;
+    this.logs.count = logs; this.logs.visible = logs > 0; this.logs.instanceMatrix.needsUpdate = true;
   }
   // a tree's crown for the camera (an ellipsoid: middle, across, up), kept in 8 m cells
   crown(x, y, z, kind, sc) {
@@ -260,6 +283,26 @@ export class LandFlora {
       }
     }
     return best < d ? Math.max(0.6, best - 0.3) : d;
+  }
+  // every frame: the bushes and low crowns near him that stand within 4 m of him or across the line from the camera to
+  // him are hidden (scaled to nothing), the others shown; only the few within 40 m are looked at
+  hideNear(hero, cam) {
+    if (!this.low || !this.low.length) return;
+    const ax = cam.x, az = cam.z, bx = hero.x, bz = hero.z, dx = bx - ax, dz = bz - az, L2 = dx * dx + dz * dz || 1;
+    const dirty = new Set();
+    for (const t of this.low) {
+      const hx = t.x - bx, hz = t.z - bz; let hide = hx * hx + hz * hz < (t.r + 3) ** 2;          // (its edge within 3 m of him)
+      if (!hide) {
+        const u = Math.max(0, Math.min(1, ((t.x - ax) * dx + (t.z - az) * dz) / L2)), qx = ax + dx * u - t.x, qz = az + dz * u - t.z;
+        hide = qx * qx + qz * qz < (t.r + 0.6) ** 2 && Math.min(cam.y, hero.y + 1.6) < t.top;
+      }
+      if (hide === t.hidden) continue;
+      t.hidden = hide; const T = this.near[t.s];
+      // (a tree keeps its trunk, only the low crown goes; a bush, or the phone's one-piece tree, goes whole)
+      for (const m of T.parts) if (m === T.leaves || t.bush || T.parts.length === 1) m.setMatrixAt(t.n, hide ? _zero : t.m);
+      dirty.add(t.s);
+    }
+    for (const s of dirty) for (const m of this.near[s].parts) m.instanceMatrix.needsUpdate = true;
   }
   // a trunk at a scene point (widened by pad m), or null
   treeAt(p, pad = 0) {
