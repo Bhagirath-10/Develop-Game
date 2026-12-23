@@ -52,6 +52,7 @@ import { warnClosing } from './closing.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const UP = V(0, 1, 0);
 const flat = (v) => V(v.x, 0, v.z);
+const POLE = /standard|banner|flag|dhvaja|pennant|pole\b|totem/i;      // (spawnProp: tall things on a pole)
 const yawTo = (from, to) => Math.atan2(to.x - from.x, to.z - from.z);
 const SCAN_S = 6;      // a guard at his post looks a quarter turn aside every SCAN_S seconds (Game.postGuards)
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -214,6 +215,7 @@ export class Game {
       }
     }
     if (!this.triggers) this.triggers = new TriggerManager(hub, this.runner, { [mission.id]: mission });
+    if (!this.campaign) fetch(`${base}ui_data.json`).then((r) => (r.ok ? r.json() : null)).then((d) => { if (d && Array.isArray(d.chapters)) this.chapterList = d.chapters; }).catch(() => {});
     // the arrows fly in the mission's frame (this.root); targets and walls are in the scene: off the start origin
     // (the floating origin moved, far missions) they are put into the same frame
     this.flight = new ArrowFlight(this.root, { targets: () => this.arrowTargets().map((t) => ({ ...t, centre: t.centre.clone().sub(this.root.position) })),
@@ -432,6 +434,12 @@ export class Game {
   spawnProp(model, pos, meta = {}) {
     const id = `prop${this.nextId++}`;
     const p = { id, model, localId: meta.localId, pos: this.onGround(this.kmToF0(pos)), obj: new THREE.Group(), pickups: [] };
+    // a standard, banner or pole stands beside its place, 3.5 m to the side of the way he comes: the place is where the
+    // hero goes to stand (a slot in the array), and a pole on it went up through his head, in the camera's view
+    if (POLE.test(model)) {
+      const h = this.heroF0(); const d = flat(p.pos).sub(flat(h)); if (d.lengthSq() < 1) d.set(Math.sin(this.state.yaw), 0, Math.cos(this.state.yaw));
+      d.normalize(); p.pos = this.onGround(p.pos.clone().add(V(d.z, 0, -d.x).multiplyScalar(3.5)));
+    }
     if (model === 'wooden_bird' && this.tree) {
       const b = woodenBird(); b.position.copy(this.tree.perchWorld); b.rotation.y = this.tree.facing; p.obj.add(b); p.bird = b; p.pos = this.tree.pos.clone();
       this.bird = p; if (this.headOff) this.knockHead(true);
@@ -670,7 +678,8 @@ export class Game {
     return null;          // no clear side: the usual camera stays
   }
   chapterName(n) {
-    const ch = this.campaign && n ? this.campaign.data.chapters[n - 1] : null;
+    const list = this.campaign ? this.campaign.data.chapters : this.chapterList;      // (a mission played alone: the names read on the side)
+    const ch = list && n ? list[n - 1] : null;
     return ch ? (ch.title[this.hud.lang] || ch.title.en) : null;
   }
   // ------------------------------------------------------------ the campaign's givers: a person stands at each story blip near the player
@@ -1537,6 +1546,10 @@ export class Game {
   updateTags() {
     const box = document.getElementById('labels'); const cam = this.camera; const w = innerWidth, h = innerHeight;
     const bub = this.c.heroControls && this.c.heroControls.social ? this.c.heroControls.social.bubbles : null;     // a person speaking in a bubble: the bubble, not his name under it
+    // in a battle (the armies on the field) the rank and file have no names over them, only the people who matter: the
+    // epic's own, the hero's friends, and whom the goal is about (plates on each other: ui/label_declutter.js)
+    const battle = this.army && this.army.on && this.army.state !== 'none';
+    const goal = new Set(); if (battle) for (const o of (this.runner.ctx && this.runner.ctx.stage && this.runner.ctx.stage.objectives) || []) if (o.target && o.type !== 'defeat') goal.add(o.target);
     // two people with one name near each other (two grooms, both "Ashvapala") are told apart: "Ashvapala 1", "Ashvapala 2"
     const same = new Map();
     for (const n of this.npcs.values()) { if (n.down || n.dead || n.gone) continue; const k = this.hud.name(n.npcId); let a = same.get(k); if (!a) same.set(k, (a = [])); a.push(n); }
@@ -1545,8 +1558,10 @@ export class Game {
       let el = this.tags.get(n.id);
       if (!el) { el = document.createElement('div'); el.className = 'label g-tag'; box.appendChild(el); this.tags.set(n.id, el); el.dataset.npc = n.npcId; }
       const p = this.headOf(n).add(V(0, 0.35, 0)); const dist = p.distanceTo(cam.position); p.project(cam);
+      const file = battle && (!n.npcId || /^npc_[sx]_/.test(n.npcId) || !!n.group) && !goal.has(n.npcId) && !goal.has(n.localId) && !goal.has(n.group);
+      el.dataset.goal = battle && (goal.has(n.npcId) || goal.has(n.localId) || goal.has(n.group)) ? '1' : '';
       // (a man on the ground has no name over him: he is out of it, and his name read as one more man to deal with)
-      const show = n.loaded && !n.retired && !this.cine && !this.failInfo && !n.down && !n.dead && !(bub && bub.has('mission:' + n.id)) && dist < 22 && p.z < 1 && p.z > -1 && Math.abs(p.x) < 1.1 && Math.abs(p.y) < 1.1 && !inTopBand((-p.y * 0.5 + 0.5) * h) && !inFeed((p.x * 0.5 + 0.5) * w, (-p.y * 0.5 + 0.5) * h) && this.inSight(n);
+      const show = !file && n.loaded && !n.retired && !this.cine && !this.failInfo && !n.down && !n.dead && !(bub && bub.has('mission:' + n.id)) && dist < 22 && p.z < 1 && p.z > -1 && Math.abs(p.x) < 1.1 && Math.abs(p.y) < 1.1 && !inTopBand((-p.y * 0.5 + 0.5) * h) && !inFeed((p.x * 0.5 + 0.5) * w, (-p.y * 0.5 + 0.5) * h) && this.inSight(n);
       el.style.display = show || (n.meter > 0 && !n.down && !n.dead) ? 'block' : 'none';
       if (!show && !(n.meter > 0 && !n.down && !n.dead)) continue;
       const html = `${this.hud.name(n.npcId)}${n.nameNo ? ' ' + n.nameNo : ''}${n.standIn && document.body.classList.contains('debug') ? ' <small>· stand-in</small>' : ''}` + (n.meter > 0 ? `<i class="eye" style="--m:${n.meter.toFixed(2)}"></i>` : '');

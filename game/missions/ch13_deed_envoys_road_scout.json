@@ -236,7 +236,8 @@
           "minigame": "tracking",
           "params": {
             "difficulty": 2,
-            "to": "loc_ferry_watchers_camp"
+            "to": "loc_ferry_watchers_camp",
+            "lost_flag": "ch13.deed_envoys_road_scout_tracks_lost"
           }
         }
       ],

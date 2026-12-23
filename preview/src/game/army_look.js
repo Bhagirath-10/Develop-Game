@@ -55,7 +55,16 @@ function prim(g, rgb, part = 0, cloth = 0) {
 const tube = (rTop, rBot, h, seg, x, y, z) => new THREE.CylinderGeometry(rTop, rBot, h, seg, 1).translate(x, y, z);
 // a foot soldier facing +z (about 180 triangles): round limbs tapering to the ankle, a wrapped dhoti and a quilted coat
 // in the side's colour, a round hide shield like the hero's, a bronze cap, a long bamboo spear
-export function soldierGeometry() {
+export function soldierGeometry(light = false) {
+  // (light, the phone: fewer sides, no ends on the limbs and the spear: about 140 triangles; the near ranks are the
+  // real body, army_men.js, so this one is only ever seen from 25 m and more)
+  if (light) return mergeGeometries([
+    prim(new THREE.CylinderGeometry(0.075, 0.05, 0.82, 4, 1, true).translate(-0.1, 0.41, 0), SKIN, 1), prim(new THREE.CylinderGeometry(0.075, 0.05, 0.82, 4, 1, true).translate(0.1, 0.41, 0), SKIN, 2),
+    prim(tube(0.17, 0.2, 0.34, 5, 0, 0.86, 0), WHITE, 0, 1), prim(tube(0.19, 0.16, 0.5, 5, 0, 1.25, 0), [0.78, 0.78, 0.78], 0, 1),
+    prim(new THREE.IcosahedronGeometry(0.115, 0).translate(0, 1.63, 0.01), SKIN), prim(new THREE.ConeGeometry(0.13, 0.16, 5).translate(0, 1.76, 0), BRONZE),
+    prim(new THREE.CylinderGeometry(0.27, 0.27, 0.05, 6).rotateZ(Math.PI / 2).translate(-0.29, 1.18, 0.12), HIDE),
+    prim(new THREE.CylinderGeometry(0.045, 0.04, 0.5, 3, 1, true).translate(0.24, 1.2, 0.08), SKIN, 3), prim(new THREE.CylinderGeometry(0.018, 0.018, 2.3, 3, 1, true).translate(0.27, 1.35, 0.22), WOOD, 3), prim(new THREE.ConeGeometry(0.035, 0.2, 3).translate(0.27, 2.6, 0.22), BRONZE, 3),
+  ]);
   return mergeGeometries([
     prim(tube(0.075, 0.05, 0.82, 5, -0.1, 0.41, 0), SKIN, 1), prim(tube(0.075, 0.05, 0.82, 5, 0.1, 0.41, 0), SKIN, 2),
     prim(tube(0.17, 0.2, 0.34, 6, 0, 0.86, 0), WHITE, 0, 1), prim(tube(0.19, 0.16, 0.5, 6, 0, 1.25, 0), [0.78, 0.78, 0.78], 0, 1),
@@ -102,16 +111,17 @@ export function bannerGeometry() {
 // The material: Lambert (cheap, fogged), the colour of a cloth vertex from the instance; the vertex shader moves the
 // legs, the weapon arm and the flag by the side's mode, adds the side's offset, lays the fallen down (army.js writes
 // their matrices) and hides the living inside a bubble.  hip: the height the legs swing from.
-export function armyMaterial(U, hip = 0.8, near = 0) {
-  const m = new THREE.MeshLambertMaterial({ vertexColors: true });
+// far: 1 for the far figures of the foot (an instance the near men draw, aB.y 1, is hidden here)
+export function armyMaterial(U, hip = 0.8, near = 0, far = 0) {
+  const m = new THREE.MeshLambertMaterial({ vertexColors: true }); m.userData.near = near;
   m.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, U, { uHip: { value: hip }, uNear: { value: near } });
+    Object.assign(sh.uniforms, U, { uHip: { value: hip }, uNear: { value: near }, uFar: { value: far } });
     m.userData.shader = sh;
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>
 attribute float aPart; attribute float aCloth; attribute vec4 aA; attribute vec4 aB;
 uniform float uTime; uniform vec3 uOff0; uniform vec3 uOff1; uniform float uMode0; uniform float uMode1; uniform float uTurn0; uniform float uTurn1;
-uniform float uHideAlive; uniform vec4 uBub[${BUBBLES}]; uniform float uHip; uniform float uNear;
+uniform float uHideAlive; uniform vec4 uBub[${BUBBLES}]; uniform float uHip; uniform float uNear; uniform float uFar;
 vec2 rot2(vec2 p, float a) { float c = cos(a), s = sin(a); return vec2(p.x * c - p.y * s, p.x * s + p.y * c); }`)
       .replace('#include <color_vertex>', `vColor = vec3(1.0);
 #ifdef USE_COLOR
@@ -138,17 +148,19 @@ if (aPart > 3.5) transformed.x += sin(uTime * 3.2 + transformed.z * 2.5 + ph) * 
 transformed.z += fight * front * sin(uTime * 1.3 + ph * 2.0) * 0.45;
 transformed.x += fight * front * sin(uTime * 0.9 + ph * 5.0) * 0.3;
 transformed.y += (mode > 3.5 && mode < 4.5 ? abs(sin(uTime * 5.0 + ph)) * 0.18 : abs(sin(t)) * 0.05 * min(pace, 1.0)) * alive;
-if (turn > 0.5 && alive > 0.5) transformed.xz = -transformed.xz;`)
+if (turn > 0.5 && alive > 0.5) transformed.xz = -transformed.xz;
+if (aPart > 4.5 && aA.w > 0.62) transformed = vec3(0.0);      // (a hide shield on two men of three)`)
       .replace('#include <project_vertex>', `vec3 off = mix(uOff0, uOff1, side) * alive;
 vec4 ip = instanceMatrix * vec4(transformed, 1.0); ip.xyz += off;
 vec3 io = (instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz + off;
-float hide = uHideAlive * alive;
+float hide = max(uHideAlive * alive, uFar * step(0.5, aB.y));
 { vec2 dh = io.xz - uBub[0].xz; if (uNear > 0.0 && dot(dh, dh) < uNear * uNear) hide = max(hide, alive); }      // (a stand-in shape is kept off the hero's shoulder)
 for (int i = 0; i < ${BUBBLES}; i++) { vec4 b = uBub[i]; vec2 d = io.xz - b.xz; if (b.w > 0.0 && dot(d, d) < b.w * b.w) hide = max(hide, alive); }
+{ vec2 d0 = io.xz - uBub[0].xz; if (alive < 0.5 && dot(d0, d0) < 6.25) hide = 1.0; }      // (no body of the ranks lies under the hero's feet)
 ip.xyz = mix(ip.xyz, io - vec3(0.0, 80.0, 0.0), hide);
 vec4 mvPosition = modelViewMatrix * ip;
 gl_Position = projectionMatrix * mvPosition;`);
   };
-  m.customProgramCacheKey = () => 'army' + hip + '_' + near;
+  m.customProgramCacheKey = () => 'army' + hip + '_' + near + '_' + far;
   return m;
 }

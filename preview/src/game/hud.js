@@ -75,7 +75,7 @@ export class Hud {
     this.objBox.classList.toggle('on', !!text);
     if (text) { this.objBox.classList.remove('new'); void this.objBox.offsetWidth; this.objBox.classList.add('new'); }
   }
-  objectiveDistance(m) { const d = this.objBox.querySelector('.d'); if (d) d.textContent = m == null ? '' : ` · ${Math.round(m)}\u00a0${this.t('m')}`; }
+  objectiveDistance(m) { const d = this.objBox.querySelector('.d'); if (d) d.textContent = m == null || m < 5 ? '' : ` · ${Math.round(m)}\u00a0${this.t('m')}`; }      // (no "· 0 m" where he stands: under 5 m the place is here)
   showSubtitle(speaker, text, secs, info) {
     this.render.sub = speaker === null && text == null ? null : { speaker, text, info };
     if (!this.render.sub) { this.subBox.classList.remove('on'); this.subBox.innerHTML = ''; return; }
@@ -165,8 +165,9 @@ export class Hud {
   tickCard(dt) { if (this.cardLeft > 0 && (this.cardLeft -= dt) <= 0) this.card.classList.remove('on'); }
   letterboxOn(on) { this.letterbox.classList.toggle('on', on); this.root.classList.toggle('cine', on); }
   startCard(def, text, chapterName) {
-    const where = chapterName || (def.chapter == null ? this.t('kind_' + def.kind) : this.t('school'));
-    startCard(this.card, def, text, this.lang, `${def.chapter != null ? `${this.t('chapter')} ${def.chapter} · ` : ''}${where}`);
+    // (a chapter's own name, never chapter 1's for another chapter: "CHAPTER 14 · SCHOOL OF ARMS" when the names were not read)
+    const where = chapterName || (def.chapter == null ? this.t('kind_' + def.kind) : '');
+    startCard(this.card, def, text, this.lang, [def.chapter != null ? `${this.t('chapter')} ${def.chapter}` : '', where].filter(Boolean).join(' · '));
     this.cardLeft = 5;           // seconds of game time (the glue counts it down, so a slow computer still shows it)
   }
   choices(list, pick, opts) {
