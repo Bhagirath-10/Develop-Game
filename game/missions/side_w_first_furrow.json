@@ -482,6 +482,12 @@
       "id": "sower_son",
       "on_enter": [
         {
+          "do": "spawn_prop",
+          "id": "furrows",
+          "model": "ploughed_furrows",
+          "location": "loc_furrows"
+        },
+        {
           "do": "spawn_npc",
           "id": "sower",
           "npc": "npc_x_young_deserter",
@@ -514,6 +520,12 @@
     {
       "id": "sower_child",
       "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "furrows",
+          "model": "ploughed_furrows",
+          "location": "loc_furrows"
+        },
         {
           "do": "spawn_npc",
           "id": "sower_c",

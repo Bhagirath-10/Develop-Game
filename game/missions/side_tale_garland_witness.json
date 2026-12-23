@@ -136,6 +136,12 @@
           "npc": "npc_x_tale_milk_woman",
           "model": "townswoman",
           "location": "loc_milk_sellers_yard"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "set_garlands",
+          "model": "garland_basket_x3",
+          "location": "loc_milk_sellers_yard"
         }
       ],
       "objectives": [

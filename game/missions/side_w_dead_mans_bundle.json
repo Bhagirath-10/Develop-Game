@@ -134,6 +134,12 @@
       "checkpoint": true,
       "on_enter": [
         {
+          "do": "spawn_prop",
+          "id": "well",
+          "model": "stone_well",
+          "location": "loc_lane_well_stone"
+        },
+        {
           "do": "spawn_npc",
           "id": "widow",
           "npc": "npc_x_young_widow",
@@ -392,7 +398,17 @@
           "target": "npc_x_old_widow",
           "minigame": "recite_message",
           "params": {
-            "words": ["the wells are low", "drive the herds home", "before the full moon"],
+            "words": [
+              "wells",
+              "are",
+              "low",
+              "drive",
+              "herds",
+              "home",
+              "before",
+              "full",
+              "moon"
+            ],
             "mistakes_counter": "late_slips",
             "max_mistakes": 4
           }

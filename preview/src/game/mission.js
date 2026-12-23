@@ -939,11 +939,11 @@ export class DialoguePlayer {
   nextLine() { if (this.cur && !this.waitingChoice && !this.paused) this.lineLeft = 0; }
   stopAll() { this.queue = []; this.cur = null; this.waitingChoice = false; this.unpause(); this.hub.hud.showSubtitle(null); }
   unpause() { if (this.paused) { this.paused = false; this.hub.hud.dialoguePaused(false, null); } }
-  // a scene waits until the body of everyone who speaks in it is there, 4 s of the clock at most: a phone reads a new body
+  // a scene waits until the body of everyone who speaks in it is there, 8 s of the clock at most: a phone reads a new body
   // in for a moment, and the camera looked at an empty place while he spoke
   waits() {
     const e = this.queue[0], there = this.hub.npcs && this.hub.npcs.bodyThere; if (!there || !e.conv || e.conv.kind !== 'cutscene') return false;
-    e.since = e.since || performance.now(); if (performance.now() - e.since > 4000) return false;
+    e.since = e.since || performance.now(); if (performance.now() - e.since > 8000) return false;
     return e.conv.lines.some((l) => l.speaker && l.speaker !== 'hero' && l.speaker !== 'narrator' && !there(l.speaker));
   }
   startNext() {

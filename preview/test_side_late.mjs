@@ -5,6 +5,7 @@
 // Each play: the mission, the answer the robot picks (default 0), flags set before it starts (a repeatable job shows
 // another evening); chapter=16 sets the chapter.  Env: PICS=0 (no pictures), LANG2=hi (Hindi words), SIZE=800x360, PLAY_TIME_S (default 240, on GitHub's slower machines 420), SLOW=ms (every body comes that much later, as on a slow phone), WHO=1 (who stands where, in every stage).
 // Pictures: out/side_late/<mission>_<n>_<stage>.jpg, and ..._scene-<conversation>.jpg as each scene with its own camera begins.  Exit code 1 when a play does not end in MISSION PASSED.
+import { watchFaces, drawnFault } from './face_check.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -44,6 +45,7 @@ for (const [n, p] of plays.entries()) {
       if (!process.env.SLOW) await page.waitForFunction(() => window.__preview.game.autopilot().peek((g) => [...g.npcs.values()].every((n) => n.gone || n.loaded || Math.hypot(n.pos.x - g.heroF0().x, n.pos.z - g.heroF0().z) > 30)), null, { timeout: 30000 }).catch(() => {});
       await sleep(1200); await page.evaluate(() => window.__preview.game.autopilot().render(4));
       const f0 = await page.evaluate(() => window.__preview.frames); await page.waitForFunction((f) => window.__preview.frames >= f, f0 + 3, { timeout: 60000 });
+      if (tag.startsWith('scene-')) { const x = await drawnFault(page); if (x) errors.push(`scene ${tag.slice(6)}, as drawn: ${x}`); }
       await page.screenshot({ path: path.join(OUT, `${p.id}_${n}_${String(k++).padStart(2, '0')}_${tag}.jpg`), type: 'jpeg', quality: 70 });
     } catch (e) { errors.push('picture: ' + String(e).slice(0, 160)); } finally { await page.evaluate(() => window.__preview.game.autopilot().pause(false)).catch(() => {}); }
   };
@@ -52,32 +54,19 @@ for (const [n, p] of plays.entries()) {
     // as every stage begins, for its picture
     await page.goto(`http://127.0.0.1:${port}/?q=low&mission=${p.id}${process.env.LANG2 === 'hi' ? '&lang=hi' : ''}`, { waitUntil: 'load' });
     await page.waitForFunction(() => window.__preview && window.__preview.game && (window.__preview.ready || window.__preview.errors.length), null, { timeout: 240000 });
-    await page.evaluate(({ fl, choice, pics, nowait }) => {
-      window.__preview.game.autopilot({ simPerFrame: 0.6, choice }).peek((g, ap) => {
+    await page.evaluate(({ choice }) => { window.__preview.game.autopilot({ simPerFrame: 0.6, choice }); }, { choice: p.choice });
+    await page.evaluate(watchFaces, { nowait: !!process.env.NOWAIT });
+    await page.evaluate(({ fl, choice, pics }) => {
+      window.__preview.game.autopilot().peek((g, ap) => {
         for (const [f, v] of fl) if (f === 'chapter') g.progress.chapter = Number(v); else g.flags.set(f, v === 'true' ? true : v === 'false' ? false : v);
         const h = g.def?.availability?.hours, at = g.hub.clock.hour; if (h && !(at >= h.from && at < h.to)) g.hub.clock.setHour(h.from + 0.25);
         window.__late = { want: null, ready: null, t: 0, seen: [] };
         g.bus.on('StageStarted', (e) => { window.__late.seen.push(e.stageId); window.__late.want = e.stageId; window.__late.t = ap.simT; });
         if (g.runner.ctx?.stageId) window.__late.want = g.runner.ctx.stageId;
-        // every line of a scene with its own camera, at the moment it is spoken: has the one who speaks a body, is his face
-        // in the picture and is it not hidden behind the listener?  The robot stops at a scene's first spoken line for a picture.
-        if (nowait) g.hub.npcs.bodyThere = () => true;       // the control: the scene does not wait for the bodies (as before)
-        const lines = window.__late.lines = [], bad = window.__late.bad = [], shown = new Set();
-        g.bus.on('DialogueLine', (e) => {
-          const w = g.cine && g.cine.who; if (!g.cine || !e.speaker || e.speaker === 'narrator') return;
-          if (!w || !w.speaker || w.e.key !== e.key) { bad.push(`${e.conversation} line ${e.index + 1}: ${e.speaker} is not there`); return; }
-          const n = w.speaker, name = n === 'hero' ? 'hero' : n.npcId, say = (t) => bad.push(`${e.conversation} line ${e.index + 1}: ${t}`); lines.push(name);
-          if (!shown.has(e.conversation)) { shown.add(e.conversation); window.__late.ready = 'scene-' + e.conversation; ap.paused = true; ap.renderLeft = 3; }
-          if (n !== 'hero' && !n.loaded) return say(name + ' has no body yet');
-          const sh = g.shot(); if (!sh) return say('no shot of ' + name);
-          const cam = g.camera.clone(); cam.position.copy(sh.pos); cam.lookAt(sh.look); cam.updateMatrixWorld(true); cam.matrixWorldInverse.copy(cam.matrixWorld).invert();
-          const f = g.face(n), at = f.clone().project(cam); if (at.z > 1 || Math.abs(at.x) > 0.8 || Math.abs(at.y) > 0.75) return say(`the face of ${name} is out of the picture (${at.x.toFixed(2)}, ${at.y.toFixed(2)})`);
-          if (w.listener) { const l = g.face(w.listener).sub(cam.position), d = f.clone().sub(cam.position).normalize(), t = l.dot(d); if (t > 0 && t < f.distanceTo(cam.position) && l.sub(d.multiplyScalar(t)).length() < 0.14) say(`${name} stands behind the listener's head`); }
-        });
         const watch = ap.watch.bind(ap);
-        ap.watch = () => { watch(); const l = window.__late; if (pics && !ap.paused && !l.ready && l.want && ap.simT - l.t >= 0.05) { l.ready = l.want; l.want = null; ap.paused = true; ap.renderLeft = 3; } };
+        ap.watch = () => { watch(); const l = window.__late, F = window.__faces; if (F.ready) { if (pics) l.ready = 'scene-' + F.ready; else ap.paused = false; F.ready = null; return; } if (pics && !ap.paused && !l.ready && l.want && ap.simT - l.t >= 0.05) { l.ready = l.want; l.want = null; ap.paused = true; ap.renderLeft = 3; } };
       });
-    }, { fl: p.flags, choice: p.choice, pics: PICS, nowait: !!process.env.NOWAIT });
+    }, { fl: p.flags, choice: p.choice, pics: PICS });
     for (;;) {
       st = await status(); const ready = await page.evaluate(() => { const r = window.__late.ready; window.__late.ready = null; return r; });
       for (const x of await page.evaluate(() => window.__late.seen.splice(0))) seen.push(x);
@@ -85,7 +74,7 @@ for (const [n, p] of plays.entries()) {
       if (['passed', 'failed', 'softlock'].includes(st.status) || errors.some((e) => !/^(picture|scene)/.test(e)) || Date.now() - t0 > LIMIT) break;
       await sleep(120);
     }
-    face = await page.evaluate(() => ({ lines: window.__late.lines.length, bad: window.__late.bad })); errors.push(...face.bad.map((x) => 'scene ' + x));
+    face = await page.evaluate(() => ({ lines: window.__faces.lines, bad: window.__faces.bad })); errors.push(...face.bad.map((x) => 'scene ' + x));
     await shot('end_' + st.status);
   } catch (e) { errors.push(String(e && e.message || e).slice(0, 300)); }
   const ok = st.status === 'passed' && !errors.length; if (!ok) bad++;

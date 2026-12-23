@@ -6836,6 +6836,370 @@
   "kind": "arena",
   "chapters": [2, 2],
   "note": "One person's place in the scenes here. [DESIGN]"
+ },
+ {
+  "id": "loc_field_well",
+  "name": {
+   "en": "Well on the field",
+   "hi": "मैदान का कुआँ"
+  },
+  "at": {
+   "poi": "kshetra_view"
+  },
+  "offset_m": [109, -143],
+  "kind": "field",
+  "chapters": [15, 17],
+  "note": "Scenery of the side mission, a few steps from its people. [DESIGN]"
+ },
+ {
+  "id": "loc_water_gully_horse",
+  "name": {
+   "en": "Dead horse in the gully",
+   "hi": "नाले में मरा घोड़ा"
+  },
+  "at": {
+   "poi": "kshetra_view"
+  },
+  "offset_m": [118, -227],
+  "kind": "field",
+  "chapters": [14, 16],
+  "note": "Scenery of the side mission, a few steps from its people. [DESIGN]"
+ },
+ {
+  "id": "loc_mare_fallen",
+  "name": {
+   "en": "The fallen near the mare",
+   "hi": "घोड़ी के पास के मृत"
+  },
+  "at": {
+   "poi": "kshetra_view"
+  },
+  "offset_m": [25, -324],
+  "kind": "field",
+  "chapters": [14, 16],
+  "note": "Scenery of the side mission, a few steps from its people. [DESIGN]"
+ },
+ {
+  "id": "loc_mare_wreck",
+  "name": {
+   "en": "Wreck near the mare",
+   "hi": "घोड़ी के पास टूटा रथ"
+  },
+  "at": {
+   "poi": "kshetra_view"
+  },
+  "offset_m": [42, -324],
+  "kind": "field",
+  "chapters": [14, 16],
+  "note": "Scenery of the side mission, a few steps from its people. [DESIGN]"
+ },
+ {
+  "id": "loc_wheel_shed",
+  "name": {
+   "en": "Shed of the wheelwrights",
+   "hi": "पहिया-मिस्त्रियों का छप्पर"
+  },
+  "at": {
+   "settlement": "kaurava_camp"
+  },
+  "offset_m": [207, -155],
+  "kind": "camp",
+  "chapters": [16, 16],
+  "note": "Scenery of the side mission, a few steps from its people. [DESIGN]"
+ },
+ {
+  "id": "loc_wheel_tents",
+  "name": {
+   "en": "Tents by the wheel shed",
+   "hi": "छप्पर के पास के तंबू"
+  },
+  "at": {
+   "settlement": "kaurava_camp"
+  },
+  "offset_m": [212, -176],
+  "kind": "camp",
+  "chapters": [16, 16],
+  "note": "Scenery of the side mission, a few steps from its people. [DESIGN]"
+ },
+ {
+  "id": "loc_river_ring_lamp_a",
+  "name": {
+   "en": "Lamp of the river ring",
+   "hi": "नदी के अखाड़े का दीप"
+  },
+  "at": {
+   "poi": "hiranvati"
+  },
+  "offset_m": [72, 29],
+  "kind": "field",
+  "chapters": [14, 16],
+  "note": "Scenery of the side mission, a few steps from its people. [DESIGN]"
+ },
+ {
+  "id": "loc_river_ring_lamp_b",
+  "name": {
+   "en": "Second lamp of the river ring",
+   "hi": "नदी के अखाड़े का दूसरा दीप"
+  },
+  "at": {
+   "poi": "hiranvati"
+  },
+  "offset_m": [83, 19],
+  "kind": "field",
+  "chapters": [14, 16],
+  "note": "Scenery of the side mission, a few steps from its people. [DESIGN]"
+ },
+ {
+  "id": "loc_river_ring_fire",
+  "name": {
+   "en": "Fire by the river ring",
+   "hi": "नदी के अखाड़े की आग"
+  },
+  "at": {
+   "poi": "hiranvati"
+  },
+  "offset_m": [84, 30],
+  "kind": "field",
+  "chapters": [14, 16],
+  "note": "Scenery of the side mission, a few steps from its people. [DESIGN]"
+ },
+ {
+  "id": "loc_mothers_mat",
+  "name": {
+   "en": "Mat with two bowls",
+   "hi": "दो कटोरों वाली चटाई"
+  },
+  "at": {
+   "settlement": "kshetra_grama"
+  },
+  "offset_m": [-1102, -3],
+  "kind": "field",
+  "chapters": [17, 18],
+  "note": "Scenery of the side mission, a few steps from its people. [DESIGN]"
+ },
+ {
+  "id": "loc_hut_mat",
+  "name": {
+   "en": "Mat before the hut",
+   "hi": "झोंपड़ी के आगे की चटाई"
+  },
+  "at": {
+   "settlement": "kshetra_grama"
+  },
+  "offset_m": [-893, -168],
+  "kind": "house",
+  "chapters": [17, 18],
+  "note": "Scenery of the side mission, a few steps from its people. [DESIGN]"
+ },
+ {
+  "id": "loc_lane_well_stone",
+  "name": {
+   "en": "The lane well",
+   "hi": "गली का कुआँ"
+  },
+  "at": {
+   "settlement": "hastinapura"
+  },
+  "offset_m": [-219, -189],
+  "kind": "other",
+  "chapters": [1, 18],
+  "note": "Scenery of the side mission, a few steps from its people. [DESIGN]"
+ },
+ {
+  "id": "loc_furrows",
+  "name": {
+   "en": "The first furrows",
+   "hi": "पहली क्यारियाँ"
+  },
+  "at": {
+   "settlement": "kshetra_grama"
+  },
+  "offset_m": [-180, -52],
+  "kind": "field",
+  "chapters": [18, 18],
+  "note": "Scenery of the side mission, a few steps from its people. [DESIGN]"
+ },
+ {
+  "id": "loc_arena_sand",
+  "name": {
+   "en": "Sand of the wrestlers at the arena",
+   "hi": "रंगभूमि के पहलवानों की रेत"
+  },
+  "at": {
+   "poi": "arena"
+  },
+  "offset_m": [-66, 64],
+  "kind": "field",
+  "chapters": [14, 18],
+  "note": "Scenery of the side mission, a few steps from its people. [DESIGN]"
+ },
+ {
+  "id": "loc_grain_bins",
+  "name": {
+   "en": "Grain bins of the village",
+   "hi": "गाँव के अन्न-भंडार"
+  },
+  "at": {
+   "settlement": "kshetra_grama"
+  },
+  "offset_m": [26, -19],
+  "kind": "field",
+  "chapters": [14, 18],
+  "note": "Scenery of the side mission, a few steps from its people. [DESIGN]"
+ },
+ {
+  "id": "loc_potters_bier",
+  "name": {
+   "en": "Bier of the potter",
+   "hi": "कुम्हार की अरथी"
+  },
+  "at": {
+   "poi": "hastina_shmashana"
+  },
+  "offset_m": [5, 5],
+  "kind": "other",
+  "chapters": [1, 18],
+  "note": "Scenery of the side mission, a few steps from its people. [DESIGN]"
+ },
+ {
+  "id": "loc_potters_pyre",
+  "name": {
+   "en": "Half-built pyre",
+   "hi": "अधूरी चिता"
+  },
+  "at": {
+   "poi": "hastina_shmashana"
+  },
+  "offset_m": [6, -3],
+  "kind": "other",
+  "chapters": [1, 18],
+  "note": "Scenery of the side mission, a few steps from its people. [DESIGN]"
+ },
+ {
+  "id": "loc_lodging_door_mat",
+  "name": {
+   "en": "Mat at the lodging door",
+   "hi": "डेरे के द्वार की चटाई"
+  },
+  "at": {
+   "settlement": "hastinapura"
+  },
+  "offset_m": [-263, -157],
+  "kind": "house",
+  "chapters": [1, 18],
+  "note": "Scenery of the side mission, a few steps from its people. [DESIGN]"
+ },
+ {
+  "id": "loc_sura_house_jars",
+  "name": {
+   "en": "Jars of the drinking house",
+   "hi": "मदिरालय के घड़े"
+  },
+  "at": {
+   "settlement": "hastinapura"
+  },
+  "offset_m": [264, -207],
+  "kind": "shop",
+  "chapters": [1, 18],
+  "note": "Scenery of the side mission, a few steps from its people. [DESIGN]"
+ },
+ {
+  "id": "loc_sura_house_bench",
+  "name": {
+   "en": "Benches of the drinking house",
+   "hi": "मदिरालय की चौकियाँ"
+  },
+  "at": {
+   "settlement": "hastinapura"
+  },
+  "offset_m": [256, -207],
+  "kind": "shop",
+  "chapters": [1, 18],
+  "note": "Scenery of the side mission, a few steps from its people. [DESIGN]"
+ },
+ {
+  "id": "loc_steps_festival",
+  "name": {
+   "en": "Festival on the river steps",
+   "hi": "घाट का उत्सव"
+  },
+  "at": {
+   "poi": "hastina_steps"
+  },
+  "offset_m": [-34, 6],
+  "kind": "other",
+  "chapters": [1, 18],
+  "note": "Scenery of the side mission, a few steps from its people. [DESIGN]"
+ },
+ {
+  "id": "loc_boatmens_rope",
+  "name": {
+   "en": "Rope of the boatmen",
+   "hi": "नाविकों की रस्सी"
+  },
+  "at": {
+   "settlement": "hastina_ghat"
+  },
+  "offset_m": [-4, 4],
+  "kind": "other",
+  "chapters": [1, 18],
+  "note": "Scenery of the side mission, a few steps from its people. [DESIGN]"
+ },
+ {
+  "id": "loc_ascetics_dry_well",
+  "name": {
+   "en": "The dry well",
+   "hi": "सूखा कुआँ"
+  },
+  "at": {
+   "settlement": "doab_waystation"
+  },
+  "offset_m": [16, -14],
+  "kind": "other",
+  "chapters": [1, 18],
+  "note": "Scenery of the side mission, a few steps from its people. [DESIGN]"
+ },
+ {
+  "id": "loc_birth_hut_fire",
+  "name": {
+   "en": "Fire before the birth hut",
+   "hi": "प्रसूति-कुटी के आगे की आग"
+  },
+  "at": {
+   "settlement": "hastina_ghat"
+  },
+  "offset_m": [-5, 5],
+  "kind": "other",
+  "chapters": [1, 18],
+  "note": "Scenery of the side mission, a few steps from its people. [DESIGN]"
+ },
+ {
+  "id": "loc_birth_hut_water",
+  "name": {
+   "en": "Water for the birth hut",
+   "hi": "प्रसूति-कुटी का पानी"
+  },
+  "at": {
+   "settlement": "hastina_ghat"
+  },
+  "offset_m": [-8, 2],
+  "kind": "other",
+  "chapters": [1, 18],
+  "note": "Scenery of the side mission, a few steps from its people. [DESIGN]"
+ },
+ {
+  "id": "loc_ferry_pots",
+  "name": {
+   "en": "Pots for the ferry",
+   "hi": "नाव के घड़े"
+  },
+  "at": {
+   "poi": "hastina_ferry"
+  },
+  "offset_m": [-121, -4],
+  "kind": "other",
+  "chapters": [1, 18],
+  "note": "Scenery of the side mission, a few steps from its people. [DESIGN]"
  }
 ]
 }

@@ -13,7 +13,8 @@ import { Bins, kitMaterials, shed, roundHut, rng } from '../render/kit.js';
 import { burns } from '../render/burning.js';
 import { makeChariot } from './player/mount.js';
 import { onlookers, beasts } from './onlookers.js';
-import { SHAPES, part, plainMat, flameMat } from './prop_plain.js';
+import { SHAPES, part, plainMat } from './prop_plain.js';
+import { flameTexture } from '../render/flame.js';
 import { RQ } from '../render/quality.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0);
@@ -433,12 +434,16 @@ export class ScenePlaces {
   walls() { this.blockers = []; for (const L of this.live.values()) for (const m of L.group.children) if (/^(dress_(mud|thatch)|set_cap)$/.test(m.name)) this.blockers.push(m); }
   testApi() { return { live: () => [...this.live].map(([id, L]) => ({ id, state: L.state, meshes: L.group.children.length, solids: L.solids.length, people: L.who ? L.who.children.length : 0 })), list: () => (this.list || []).map((l) => [l.id, l.set]) }; }
 }
+let flameMat = null;
 // the meshes of a set: one a material, one for the painted things, one for the flames
 export function setMeshes(T, g) {
   const out = T.bins.meshes(kitMaterials(g.c.base, g.manifest), !RQ.phone);
   if (T.P.length) { const m = new THREE.Mesh(mergeGeometries(T.P, false), plainMat); m.name = 'set_painted'; m.castShadow = !RQ.phone; m.receiveShadow = true; out.push(m); for (const q of T.P) q.dispose(); }
   if (T.P.flames.length) {
-    out.push(new THREE.Mesh(mergeGeometries(T.P.flames.map(([x, y, z, h]) => new THREE.ConeGeometry(h * 0.32, h, 7).translate(x, y + h / 2, z))), flameMat));
+    // (the one picture of a flame, render/flame.js, on two crossed cards seen from both sides: all flames of a set are one draw)
+    flameMat = flameMat || new THREE.MeshBasicMaterial({ map: flameTexture(), transparent: true, depthWrite: false, name: 'set_flame' });
+    const m = new THREE.Mesh(mergeGeometries(T.P.flames.flatMap(([x, y, z, h], i) => [0, 1, 2, 3].map((k) => new THREE.PlaneGeometry(h * 0.78, h * 1.25).rotateY(i + k * Math.PI / 2).translate(x, y + h * 0.59, z)))), flameMat);
+    m.name = 'set_flames'; m.onBeforeRender = () => { const t = performance.now() / 1000; flameMat.color.setScalar(0.9 + 0.07 * Math.sin(t * 9.1) + 0.05 * Math.sin(t * 17.7)); }; out.push(m);
     for (const [x, y, z, h, kind] of T.P.flames) { const o = new THREE.Object3D(); o.position.set(x, y + h / 2, z); out.push(burns(o, kind || (h > 0.45 ? 'fire' : h > 0.2 ? 'torch' : 'hand'))); }
   }
   return out;

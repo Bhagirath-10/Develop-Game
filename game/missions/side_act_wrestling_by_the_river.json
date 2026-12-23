@@ -96,7 +96,7 @@
           "do": "spawn_prop",
           "id": "fire",
           "model": "camp_fire",
-          "location": "loc_river_ring"
+          "location": "loc_river_ring_fire"
         },
         {
           "do": "spawn_npc",
@@ -143,9 +143,21 @@
         },
         {
           "do": "spawn_prop",
-          "id": "lamps",
-          "model": "lamp_post_x4",
+          "id": "sand",
+          "model": "sand_ring",
           "location": "loc_river_ring"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "lamp_a",
+          "model": "lamp_post",
+          "location": "loc_river_ring_lamp_a"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "lamp_b",
+          "model": "lamp_post",
+          "location": "loc_river_ring_lamp_b"
         },
         {
           "do": "set_flag",

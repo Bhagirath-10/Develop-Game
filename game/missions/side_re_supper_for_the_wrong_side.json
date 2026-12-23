@@ -79,6 +79,12 @@
       "id": "found",
       "on_enter": [
         {
+          "do": "spawn_prop",
+          "id": "gully",
+          "model": "dry_gully",
+          "location": "loc_water_gully"
+        },
+        {
           "do": "spawn_npc",
           "id": "boy",
           "npc": "npc_x_little_cook",
