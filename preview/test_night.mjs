@@ -129,7 +129,7 @@ async function moonless() {
   const moon = async (on) => { await E((v) => window.__preview.game._game.setMoon(v), on); await hour(21); await hour(22); }, N = {};
   for (const a of ['market', 'lane', 'gate', 'village']) {
     await go(AT[a]); await moon(true); await frames(6); const m = await shot(`moon_${a}`); await moon(false); await frames(6); const d = await shot(`dark_${a}`), L = await E(() => window.__preview.light()); N[a] = [m.ground, d.ground];
-    check(`no moon: ${a}: no moon stands in the sky`, L.moon === 0 && L.name === 'night', L.moon); judge(`no moon: ${a}`, d); check(`no moon: ${a}: the ground 8 to 18 m ahead is no darker than under the moon`, d.ground >= m.ground * 0.95, [m.ground, d.ground]);
+    check(`no moon: ${a}: no moon stands in the sky`, L.moon === 0 && L.name === 'night', L.moon); judge(`no moon: ${a}`, d); check(`no moon: ${a}: the ground 8 to 18 m ahead is as bright as under the moon, no darker and not much brighter`, d.ground >= m.ground * 0.95 && d.ground <= m.ground * 1.15, [m.ground, d.ground]);
   }
   await E(() => { window.__preview.face(150); window.__preview.game._game.c.state.camPitch = 0.22; }); await frames(5); await shot('dark_sky');
   await hour(12); await hour(22); await frames(3); check('no moon: the next night has its moon again', (await E(() => window.__preview.light().moon)) === 1); report.numbers.moonless = N;

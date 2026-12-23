@@ -14,7 +14,8 @@ import * as THREE from 'three';
 //   lit: how much the day lights the air and the clouds (sin(el) when it is not given); bounce: the ground's bounced light;
 //   cloud: the clouds' brightness; night: how much of the sky is the night's; top, low: the night sky overhead and at the
 //   horizon; band: the last or first light at the horizon where the sun is; moon: the moon's disc; lamps: how much burns;
-//   stars: how bright they are; shade: how deep the shadows are
+//   stars: how bright they are; shade: how deep the shadows are; desk: how much of the
+//   light and the sky the desktop's picture takes (its night takes more sky than the phone's)
 export const NIGHT = {
   name: 'night', el: 33, az: 138, exposure: 1.18, sunEl: -14, sunAz: 290,
   sun: [0.38, 0.59, 1.0], sunI: 1.75, env: 0.95, turbidity: 2, rayleigh: 1, mie: 0.004, mieG: 0.8,
@@ -26,7 +27,7 @@ export const NIGHT = {
 // stars; the light has no side, it comes from nearly overhead and throws hardly a shadow
 export const DARK = {
   ...NIGHT, el: 76, az: 20, exposure: 1.22, sun: [0.36, 0.58, 1.0], sunI: 1.75, env: 1.9,
-  fog: [0.029, 0.060, 0.124], glow: 0, bounce: 0.24, cloud: 0.05, top: [0.005, 0.015, 0.054], low: [0.034, 0.074, 0.158], moon: 0, stars: 3, shade: 0.3,
+  fog: [0.029, 0.060, 0.124], glow: 0, bounce: 0.24, cloud: 0.05, top: [0.005, 0.015, 0.054], low: [0.034, 0.074, 0.158], moon: 0, stars: 3, shade: 0.3, desk: 0.7,
 };
 // the sun on the horizon, red; the first lamps
 const DUSK = {
@@ -59,15 +60,15 @@ export const nameAt = (h) => (h >= 5 && h < 9 ? 'morning' : h >= 9 && h < 13 ? '
 
 const lerp = (a, b, k) => a + (b - a) * k, mixA = (a, b, k) => a.map((v, i) => lerp(v, b[i], k));
 const RAD = Math.PI / 180;
-const DEF = { night: 0, moon: 0, lamps: 0, cloud: null, bounce: null, lit: null };
+const DEF = { desk: 1, night: 0, moon: 0, lamps: 0, cloud: null, bounce: null, lit: null };
 const field = (t, f) => {
   if (t[f] !== undefined) return t[f];
   if (f === 'sunEl') return t.el; if (f === 'sunAz') return t.az;
   const s = Math.sin(t.el * RAD);
   return f === 'lit' ? s : f === 'cloud' ? 0.45 + 0.55 * s : f === 'bounce' ? 0.45 + 0.35 * s : f === 'top' ? [0.05, 0.075, 0.17] : f === 'low' ? [0.24, 0.17, 0.22] : f === 'band' ? [0, 0, 0] : f === 'stars' ? 0.3 + 0.7 * Math.min(1, (t.moon || 0) * 1.2) : f === 'shade' ? 1 - 0.35 * (t.night || 0) : DEF[f] ?? 0;
 };
-export const whole = (t) => { const o = { ...t }; for (const f of ['sunEl', 'sunAz', 'lit', 'cloud', 'bounce', 'top', 'low', 'band', 'night', 'moon', 'lamps', 'stars', 'shade']) o[f] = field(t, f); return o; };
-const NUM = ['exposure', 'sunI', 'env', 'turbidity', 'rayleigh', 'mie', 'mieG', 'fogD', 'glow', 'skyHaze', 'motes', 'sunEl', 'sunAz', 'lit', 'cloud', 'bounce', 'night', 'moon', 'lamps', 'stars', 'shade'], ARR = ['sun', 'fog', 'top', 'low', 'band'];
+export const whole = (t) => { const o = { ...t }; for (const f of ['sunEl', 'sunAz', 'lit', 'cloud', 'bounce', 'top', 'low', 'band', 'night', 'moon', 'lamps', 'stars', 'shade', 'desk']) o[f] = field(t, f); return o; };
+const NUM = ['exposure', 'sunI', 'env', 'turbidity', 'rayleigh', 'mie', 'mieG', 'fogD', 'glow', 'skyHaze', 'motes', 'sunEl', 'sunAz', 'lit', 'cloud', 'bounce', 'night', 'moon', 'lamps', 'stars', 'shade', 'desk'], ARR = ['sun', 'fog', 'top', 'low', 'band'];
 // between two times, k 0..1.  The light's place is never moved across the sky: where one side has no light it is the
 // other's; between two times of the day (the clock runs over 9, 13 or 17 o'clock) it changes in the middle, while the
 // light is dimmed as by a passing cloud, so no shadow swings round.
