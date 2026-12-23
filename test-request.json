@@ -1,0 +1,33 @@
+{
+ "preview_run": "51092513419",
+ "tests": [
+  {
+   "name": "mission-1",
+   "file": "test_mission.mjs",
+   "env": {
+    "X": "1"
+   }
+  },
+  {
+   "name": "mission-2",
+   "file": "test_mission.mjs",
+   "env": {
+    "X": "2"
+   }
+  },
+  {
+   "name": "controls-phone",
+   "file": "test_controls.mjs",
+   "env": {
+    "CONTROLS_MODE": "phone"
+   }
+  },
+  {
+   "name": "moves-phone",
+   "file": "test_moves.mjs",
+   "env": {
+    "MOVES_MODE": "phone"
+   }
+  }
+ ]
+}
