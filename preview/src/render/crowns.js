@@ -49,9 +49,9 @@ function sheet() {
     g.strokeStyle = twig(l * 0.8); g.lineWidth = 2.2; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * len, y + Math.sin(a) * len); g.stroke(); const warm = A(0, 0.5);
     for (let i = 0; i < n; i++) { const t = (i + 0.6) / n; let b = a + (i % 2 ? 1 : -1) * A(0.5, 1.2) * (1 - t * 0.6); if (droop) b += Math.sin(-Math.PI / 2 - b) * droop; leaf(x + Math.cos(a) * len * t, y + Math.sin(a) * len * t, b, len0 * A(0.8, 1.15), w0 * A(0.85, 1.1), l * A(0.8, 1.12), warm); }
   };
-  for (const k of [NEEM, NEEM2]) cell(k, () => mass(27, 66, pinnate(13, 3.3, 7)));
-  cell(BROAD, () => mass(30, 50, bunch(16, 8.5, 7)));
-  cell(SAL, () => mass(25, 60, bunch(23, 7.5, 7, 0.55)));
+  for (const k of [NEEM, NEEM2]) cell(k, () => mass(36, 58, pinnate(10, 2.7, 8)));
+  cell(BROAD, () => mass(44, 42, bunch(12.5, 6.2, 7)));
+  cell(SAL, () => mass(36, 50, bunch(17.5, 5.6, 7, 0.55)));
   // a pine's bough: it grows from the lower edge up, needles along it
   cell(NEEDLE, () => { for (let i = 0; i < 26; i++) { const t = i / 26, y0 = -118 + t * 190, s = i % 2 ? 1 : -1, len = (1 - t * 0.62) * 92 * A(0.75, 1), a = Math.PI / 2 - s * A(0.75, 1.15); const x1 = Math.cos(a) * len, y1 = y0 + Math.sin(a) * len * 0.75; g.strokeStyle = twig(0.6); g.lineWidth = 2; g.beginPath(); g.moveTo(0, y0); g.lineTo(x1, y1); g.stroke();
     for (let q = 0; q < 18; q++) { const u = A(0.1, 1.05), b = a + A(-1, 1) * 0.85, l = A(0.35, 1); g.strokeStyle = tone(l, 0); g.lineWidth = 2.1; g.beginPath(); g.moveTo(x1 * u, y0 + (y1 - y0) * u); g.lineTo(x1 * u + Math.cos(b) * 20, y0 + (y1 - y0) * u + Math.sin(b) * 20); g.stroke(); } } });
@@ -112,7 +112,7 @@ function build({ leaves, n, cells, trunk, limbs = 4, roots = 0, seed = 5, grow =
     const up = L.slice(0, Math.max(limbs * 2, 8)).filter((c) => c[1] > fork + tall * 0.12).sort((a, b) => b[1] - a[1]).slice(0, limbs);
     up.forEach((c, i) => limb([top[0], fork - 0.25 - i * 0.12, top[2]], [c[0], c[1], c[2]], r * (0.55 - i * 0.05), r * 0.1, 3, 0, 1, 0.75));
     const low = all.slice(0, 44).filter((c) => Math.hypot(c[0], c[2]) > wide * 0.35).sort((a, b) => a[1] - b[1]);
-    for (let i = 0; i < roots && i < low.length; i++) { const c = low[i], x = c[0] * A2(R, 0.75, 0.95), z = c[2] * A2(R, 0.75, 0.95); limb([x + A2(R, -0.15, 0.15), -0.2, z], [x, c[1], z], r * 0.2, r * 0.12, 3, 0, 1, 0.75); }
+    for (let i = 0; i < roots && i < low.length; i++) { const c = low[i], x = c[0] * A2(R, 0.75, 0.95), z = c[2] * A2(R, 0.75, 0.95); limb([x + A2(R, -0.15, 0.15), -0.2, z], [x, c[1], z], r * 0.13, r * 0.08, 3, 0, 1, 0.75); }
   }
   L.forEach((c, i) => {
     const h = (c[1] - lo) / tall, d = Math.min(1, Math.hypot((c[0] - mx) / wide, (h - 0.45) * 1.5, (c[2] - mz) / wide)), q = new THREE.Vector3((c[0] - mx) / wide, (h - 0.38) * 1.7 * flat, (c[2] - mz) / wide).normalize();
@@ -168,7 +168,7 @@ export function landTree(k, far = false) {
 // ---------------------------------------------------------------- the material
 // `leaf`: a spray's corner from its middle (x, y as the camera sees it), its light, and what it is: 1 the trunk, 0.75 a
 // limb or a hanging root, 0 a spray, -1 a spray that points away from the crown's middle (palm, pine).  An instance
-// colour below 0: only its trunk is drawn (a crown the camera has to see past).
+// colour below 0: not drawn (a low crown the camera has to see past).
 const BARK_COLOUR = 'vec3(0.105, 0.075, 0.052)';
 export const TREE_MAT = new THREE.MeshStandardMaterial({ map: SHEET && SHEET.t, alphaTest: CUT, roughness: 0.92 });
 const corner = (lit) => /* glsl */`#include <project_vertex>
@@ -180,7 +180,7 @@ const corner = (lit) => /* glsl */`#include <project_vertex>
         leafK = length(instanceMatrix[1].xyz);
         #endif
         #if ${lit ? 1 : 0} && (defined(USE_INSTANCING_COLOR) || defined(USE_BATCHING_COLOR))
-        if (vColor.r < 0.0 && leaf.w < 0.9) { leafK = 0.0; mvPosition.xyz = vec3(0.0, 0.0, 1.0); }
+        if (vColor.r < 0.0) { leafK = 0.0; mvPosition.xyz = vec3(0.0, 0.0, 1.0); }
         #endif
         if (leaf.w < 0.5) {
           vec2 lo = leaf.xy, ln = ${lit ? 'vNormal.xy' : 'vec2(0.0)'}; if (leaf.w < -0.5) { ln = normalize(ln + vec2(0.0, 0.02)); lo = vec2(ln.y * lo.x + ln.x * lo.y, ln.y * lo.y - ln.x * lo.x); }
@@ -204,7 +204,7 @@ TREE_MAT.onBeforeCompile = (sh) => {
         #if defined(USE_COLOR) || defined(USE_INSTANCING_COLOR) || defined(USE_BATCHING_COLOR)
         lc = vColor;
         #endif
-        lc = mix(lc, lc * vec3(1.22, 1.08, 0.72), smoothstep(0.75, 1.0, vLeaf.x * lt.g)); diffuseColor.rgb = lc * lt.rgb * (2.1 * vLeaf.x);
+        lc = mix(lc, lc * vec3(1.22, 1.08, 0.72), smoothstep(0.75, 1.0, vLeaf.x * lt.g)); diffuseColor.rgb = lc * lt.rgb * (1.95 * vLeaf.x);
       }`);
 };
 TREE_MAT.customProgramCacheKey = () => 'trees';

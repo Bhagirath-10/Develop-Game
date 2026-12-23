@@ -36,7 +36,7 @@ const go = async (x, y, deg, pitch = -0.16) => {
   for (let i = 0; i < 2; i++) { await E(([a, b]) => window.__preview.teleportKm(a, b), [x, y]); await look(deg, pitch); await frames(2); await E(([a, b]) => window.__preview.land.ready(a, b), [x, y]); }
   await frames(12); await page.waitForTimeout(600); await frames(2);
 };
-const least = () => E(async () => { const v = window.__preview; let f = v.frames, n = 0, calls = 1e9, tris = 1e9; const t0 = performance.now(); while (n < 6) { await new Promise((r) => requestAnimationFrame(r)); if (v.frames === f) continue; f = v.frames; n++; const q = v.quality(); calls = Math.min(calls, q.calls); tris = Math.min(tris, q.tris); } return { calls, tris, ms: Math.round((performance.now() - t0) / 6) }; });
+const least = () => E(async () => { const v = window.__preview; let f = v.frames, n = 0, calls = 1e9, tris = 1e9; const t0 = performance.now(); while (n < 6) { await new Promise((r) => requestAnimationFrame(r)); if (v.frames === f) continue; f = v.frames; n++; const q = v.quality(); calls = Math.min(calls, q.calls); tris = Math.min(tris, q.triangles); } return { calls, tris, ms: Math.round((performance.now() - t0) / 6) }; });
 const shot = (name) => page.screenshot({ path: path.join(OUT, name + '.png'), timeout: 300000 });
 await E(() => { const g = window.__preview.game._game; if (g.runner.busy && g.runner.abort) g.runner.abort('test'); });
 const err = await E(() => window.__preview.errors.slice()); if (err.length) check('the page loaded', false, err);
@@ -57,7 +57,7 @@ const plant = (rows) => E(async (rows) => {
 }, rows);
 const ROW = [[5, 30], [10, -26], [20, -9], [40, 7], [60, 18]], CLEAN = [8.152, -7.663, 40];
 
-const AT = [['sal_forest', 10.72, 13.08, 90, 8], ['deep_forest', 10.74, 12.75, 120, 11], ['yamuna_bank', 6.152, 8.547, 60, 12], ['ganga_bank', 10.43, 10.55, 200, 7], ['terai', 26.461, 16.468, 20, 8], ['farmland', 14.5, 3.658, 90, 9], ['village_edge', 7.3, 12.66, 0, 10], ['foothills', 11.928, 18.599, 0, 8], ['desert', -17.401, 11.942, 80, 8], ['tile_edge', 8.45, 11.012, 180, 9], ['town_moat', 13.412, 8.92, 90, 10]];
+const AT = [['sal_forest', 10.72, 13.08, 90, 8], ['deep_forest', 10.74, 12.75, 120, 11], ['yamuna_bank', 6.152, 8.547, 60, 12], ['ganga_bank', 10.43, 10.55, 200, 7], ['terai', 26.461, 16.468, 20, 8], ['farmland', 14.5, 3.658, 90, 9], ['village_edge', 7.3, 12.66, 0, 10], ['foothills', 11.928, 18.599, 0, 8], ['desert', -17.401, 11.942, 80, 8], ['tile_edge', 8.45, 11.012, 180, 9], ['town_moat', 13.412, 8.92, 90, 10], ['forest_road', 10.582, 8.978, -13, 10], ['jangala', 6.45, 11.4, 200, 8]];
 const RUN = {
   async rows() {
     await go(...CLEAN);

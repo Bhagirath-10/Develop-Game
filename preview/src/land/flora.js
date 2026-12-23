@@ -217,7 +217,6 @@ export class LandFlora {
         hide = qx * qx + qz * qz < (t.r + 0.6) ** 2 && Math.min(cam.y, hero.y + 1.6) < t.top;
       }
       if (hide === t.hidden) continue;
-      // (a tree keeps its trunk, only the low crown goes: render/crowns.js; a bush goes whole)
       t.hidden = hide; if (hide) _c.setScalar(-1); else _c.copy(t.c); this.batch.setColorAt(t.n, _c);
     }
   }

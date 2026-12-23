@@ -152,9 +152,10 @@ class NearTrees {
     if (!manifest.trees) return;
     const tl = new THREE.TextureLoader();
     const tex = (f, rep) => { const t = tl.load(base + 'trees/' + f); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep[0], rep[1]); } return t; };
+    // (their green is the green of the shapes farther out, render/crowns.js; the low alpha test keeps a crown full at 40 m)
     const mats = {
-      leaf_neem: new THREE.MeshStandardMaterial({ map: tex('leaf_neem.png'), alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.6, color: new THREE.Color(0.75 * 0.85, 0.95 * 0.85, 0.6 * 0.85) }),
-      leaf_fig: new THREE.MeshStandardMaterial({ map: tex('leaf_fig.png'), alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.6, color: new THREE.Color(0.62 * 0.75, 0.85 * 0.75, 0.5 * 0.75) }),
+      leaf_neem: new THREE.MeshStandardMaterial({ map: tex('leaf_neem.png'), alphaTest: 0.32, side: THREE.DoubleSide, roughness: 0.6, color: new THREE.Color(0.66, 0.77, 0.36) }),
+      leaf_fig: new THREE.MeshStandardMaterial({ map: tex('leaf_fig.png'), alphaTest: 0.32, side: THREE.DoubleSide, roughness: 0.6, color: new THREE.Color(0.5, 0.62, 0.28) }),
       bark_oak: new THREE.MeshStandardMaterial({ map: tex('bark_oak.jpg', [1, 4]), roughness: 0.9, color: new THREE.Color(0.8, 0.72, 0.62) }),
       bark_willow: new THREE.MeshStandardMaterial({ map: tex('bark_willow.jpg', [1, 4]), roughness: 0.9, color: new THREE.Color(0.7, 0.62, 0.52) }),
     };
