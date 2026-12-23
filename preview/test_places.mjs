@@ -37,7 +37,8 @@ for (const s of spec.settlements) for (const chapter of s.kind === 'war_camp' ? 
     const item = hit && L.items.find((t) => Math.hypot(t.x - hit.x, t.y - hit.y) < 0.01), reached = Math.max(Math.abs(x), Math.abs(y)) >= H || !!way[k];
     // the way in for him who comes from outside: how far the straight line to the place meets a wall
     const S = s.walled ? s.wallS * 1000 : 0, inTown = S && Math.max(Math.abs(x), Math.abs(y)) < S;
-    const gate = /gate/.test(id) && !/palace|yard|stable/.test(id) && S && Math.max(Math.abs(x), Math.abs(y)) < S + 100 ? Math.min(...[[0, S], [0, -S], [S, 0], [-S, 0]].map(([a, b]) => Math.hypot(a - x, b - y))) : 0;
+    // (the kings' gate of the rajasuya is the gate of the sacrifice ground outside the walls, not one of the town)
+    const gate = /gate/.test(id) && !/palace|yard|stable|rajasuya/.test(id) && S && Math.max(Math.abs(x), Math.abs(y)) < S + 100 ? Math.min(...[[0, S], [0, -S], [S, 0], [-S, 0]].map(([a, b]) => Math.hypot(a - x, b - y))) : 0;
     // a well, an altar or a camp's logs within 3 m of a place: a person set there stands in it (towns.js sets them aside)
     const mid = L.items.find((t) => /^(well|altar|logs)$/.test(t.k) && Math.hypot(t.x - x, t.y - y) < 3);
     const why = mid ? `has a ${mid.k} ${Math.hypot(mid.x - x, mid.y - y).toFixed(1)} m off` : hit ? `stands in a ${item ? item.k : 'solid thing'}` : !reached ? 'no way leads there' : gate > 120 ? `is a gate, but the next opening is ${Math.round(gate)} m off` : null;

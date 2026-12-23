@@ -51,7 +51,7 @@ export const ACTS = {
   mourn: { pose: k(4, [0, { ...FOLDED, spine: [0, 0.3, 0] }], [0.5, { ...WEEP, spine: [0, 0.45, 0] }], [1, { ...FOLDED, spine: [0, 0.3, 0] }]), head: 0.45 },
   sad: { pose: { armR: A([0.25, -0.85, 0.45], [-0.75, 0.5, 0.35]), spine: [0, 0.15, 0] }, head: 0.3 },
   afraid: { pose: { ...MOVES.stepBack, spine: [0, -0.15, 0] } },
-  cower: { pose: COWER, ground: 'heels' },
+  cower: { pose: { ...COWER, legs: HEELS_LEGS }, ground: 'heels' },
   flee: { pose: both(A([0.35, 0.4, 0.85], [0, 0.95, 0.25], 0.75)), walk: true },
   angry: { clip: 'talk', pose: k(0.7, [0, { armR: A([0.35, -0.35, 0.85], [0, 0.9, 0.4]), spine: [0, 0.1, 0] }], [0.5, { armR: A([0.35, -0.35, 0.85], [0, 0.25, 0.95]), spine: [0, 0.14, 0] }], [1, { armR: A([0.35, -0.35, 0.85], [0, 0.9, 0.4]), spine: [0, 0.1, 0] }]) },
   stern: { clip: 'talk', pose: k(1.4, [0, { armR: A([0.25, -0.5, 0.85], [0, 0.75, 0.65]), armL: HIPS.armL }], [0.5, { armR: A([0.25, -0.5, 0.85], [0.15, 0.65, 0.7]), armL: HIPS.armL }], [1, { armR: A([0.25, -0.5, 0.85], [0, 0.75, 0.65]), armL: HIPS.armL }]) },

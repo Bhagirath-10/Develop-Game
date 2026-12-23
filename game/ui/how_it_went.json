@@ -463,6 +463,10 @@
     "mob": {"en": "You left the cattle thief to the angry herders.", "hi": "आपने गाय-चोर को क्रोधित ग्वालों पर छोड़ दिया।"},
     "works": {"en": "You let the thief work off his fine.", "hi": "आपने चोर को काम करके दंड चुकाने दिया।"}
   },
+  "side_re_deer_on_the_field": {
+    "shot": {"en": "You let the hungry boy shoot.", "hi": "आपने भूखे लड़के को बाण चलाने दिया।"},
+    "free": {"en": "You let one life leave the field.", "hi": "आपने एक जीवन को मैदान से जाने दिया।"}
+  },
   "side_re_deserter": {
     "hid_p": {"en": "You showed the frightened boy the way home.", "hi": "आपने डरे हुए लड़के को घर का रास्ता दिखाया।"},
     "hid_k": {"en": "You showed the frightened boy the way home.", "hi": "आपने डरे हुए लड़के को घर का रास्ता दिखाया।"},
@@ -476,6 +480,10 @@
     "shared": {"en": "You took the cheat's gold and kept silent.", "hi": "आपने ठग से हिस्सा लिया और चुप्पी साध ली।"},
     "walked": {"en": "You saw the cheat, and walked on.", "hi": "आपने ठगी देखी, और अपनी राह ली।"}
   },
+  "side_re_eyes_of_the_road": {
+    "truth": {"en": "You told the blind soldier the truth.", "hi": "आपने अंधे सैनिक को सच बताया।"},
+    "soft": {"en": "You gave the blind soldier his old city.", "hi": "आपने अंधे सैनिक को पुराना नगर दिखाया।"}
+  },
   "side_re_flood_at_the_ferry": {
     "confessed": {"en": "You owned up to an old lie.", "hi": "आपने अपना एक पुराना झूठ मान लिया।"},
     "cow": {"en": "You saved the family and their cow.", "hi": "आपने परिवार को और उनकी गाय को भी बचाया।"}
@@ -488,6 +496,11 @@
     "mercy": {"en": "You gave the pot thief money for rice.", "hi": "आपने घड़े के चोर को चावल के लिए धन दिया।"},
     "to_watch": {"en": "You gave the pot thief to the watchman.", "hi": "आपने घड़े के चोर को पहरेदार को सौंप दिया।"},
     "beaten": {"en": "You beat the pot thief with your fists.", "hi": "आपने घड़े के चोर को घूँसों से पीटा।"}
+  },
+  "side_re_supper_for_the_wrong_side": {
+    "shared": {"en": "You shared a supper meant for the enemy.", "hi": "आपने दुश्मन का भोजन मिल-बाँटकर खाया।"},
+    "carried": {"en": "You carried the pot home for the boy.", "hi": "आपने लड़के की हाँडी घर पहुँचाई।"},
+    "kept": {"en": "You kept the pot. The other fire went hungry.", "hi": "आपने हाँडी रख ली। दूसरी आग भूखी रही।"}
   },
   "side_re_sura_brawl": {
     "calmed": {"en": "You ended the fight without a blow.", "hi": "आपने बिना मारे झगड़ा शांत कराया।"},
