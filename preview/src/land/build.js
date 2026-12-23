@@ -1,7 +1,7 @@
 // The land's pieces as plain arrays (src/land): a chunk's ground mesh, its trees, the painted map.  Made in the land
 // worker (src/workers/land.worker.js), or here in the page where a worker cannot be made.  No three.js.
 import { smooth, lerp, hash2, fbm, vnoise } from './noise.js';
-import { WATER_Y } from './spec.js';
+import { WATER_Y, CLEAR_KM } from './spec.js';
 import { landPlot } from './plots.js';
 
 const SAND = [0.52, 0.43, 0.29], ROAD = [0.36, 0.29, 0.2], EARTH = [0.27, 0.22, 0.15], ROCK = [0.2, 0.18, 0.15], SNOW = [0.82, 0.84, 0.88];
@@ -122,12 +122,13 @@ export function gridHeight(c, x, y) {
 // land, avenues along the king's roads; none on roads, in towns, fields, water, on sand or a built tile.
 // Returns Float32Array of [x m east, height m, z m (-north), scale, turn, kind] from the square's south-west corner.
 // kind: 0 big neem, 1 fig / banyan, 2 neem, 3 small neem, 4 bush, 5 pine (high hills), 6 sal (tall, slim)
-export function buildTrees(fn, x0, y0, cell = 0.013, max = 4000) {
+export function buildTrees(fn, x0, y0, cell = 0.013, max = 4000, box = null) {
   const out = [], o = {};
   const n = Math.round(1 / cell);
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
     const ix = Math.round(x0) * 1000 + i, iy = Math.round(y0) * 1000 + j;
     const x = x0 + (i + 0.15 + hash2(ix, iy, 91) * 0.7) * cell, y = y0 + (j + 0.15 + hash2(ix, iy, 92) * 0.7) * cell;
+    if (box && (x < box[0] || y < box[1] || x > box[2] || y > box[3])) continue;
     fn.sample(x, y, o);
     if (o.h < WATER_Y + 0.5 || o.tile > 0.02) continue;
     // a forest in patches; the deep forests (Khandava, Kamyaka, Dvaita, Hidimba's, the sal woods) close in, with
@@ -138,7 +139,7 @@ export function buildTrees(fn, x0, y0, cell = 0.013, max = 4000) {
     p *= (1 - o.farm * 0.96) * (1 - o.town) * (1 - o.sand) * (1 - o.road);
     // round the places missions use, a grove a little way off (something to see), the place itself kept clear
     const sd = fn.spotDist(x, y);
-    if (sd < 0.03 * 1.0) p = 0; else if (sd < 0.12 && o.town < 0.3 && o.road < 0.2) p = Math.max(p, 0.1 * (1 - o.farm * 0.5));
+    if (sd < 0.12 && o.town < 0.3 && o.road < 0.2) p = Math.max(p, 0.1 * (1 - o.farm * 0.5));
     // lines of trees along some fields' edges (the bunds), and a grove round each village: something stands in every view
     let edgeTree = false;
     if (o.farm > 0.45 && o.town < 0.2 && o.road < 0.15 && sd > 0.04) {
@@ -147,6 +148,9 @@ export function buildTrees(fn, x0, y0, cell = 0.013, max = 4000) {
     }
     if (o.town > 0.04 && o.town < 0.35 && o.road < 0.2) p = Math.max(p, 0.28);
     if (o.street > 0.5) p = 0;
+    // the places missions use: nothing within 35 m (spec.js CLEAR_KM), save where the place is meant to lie among
+    // trees, which keeps only its own few metres
+    if (sd < 0.006 || fn.clearDist(x, y) < CLEAR_KM) p = 0;
     if (o.h > 3600) p = 0;                                 // above the tree line
     if (p < 0.004 || hash2(ix, iy, 93) > p) continue;
     const r = hash2(ix, iy, 94);
@@ -163,7 +167,7 @@ export function buildTrees(fn, x0, y0, cell = 0.013, max = 4000) {
   // the shade trees by the roads (spec.js roadside): big old neems and figs
   for (const t of fn.s.roadTrees || []) {
     const [x, y, kind, at] = t; if (x < x0 || y < y0 || x >= x0 + 1 || y >= y0 + 1) continue;
-    const tx = at ? at[0] : x, ty = at ? at[1] : y; fn.sample(tx, ty, o); if (o.h < WATER_Y + 0.5 || o.tile > 0.02) continue;
+    const tx = at ? at[0] : x, ty = at ? at[1] : y; fn.sample(tx, ty, o); if (o.h < WATER_Y + 0.5 || o.tile > 0.02 || fn.clearDist(tx, ty) < CLEAR_KM) continue;
     out.unshift((tx - x0) * 1000, o.h, -(ty - y0) * 1000, 1.3 + hash2(Math.round(tx * 1e4), Math.round(ty * 1e4), 97) * 0.4, hash2(Math.round(tx * 1e4), 1, 98) * 6.283, kind);
   }
   // over the cap: every k-th kept, over the whole square (not its southern part only)

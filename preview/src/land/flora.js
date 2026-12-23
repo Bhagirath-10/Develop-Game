@@ -239,7 +239,7 @@ export class LandFlora {
       const forest = D.aux[k + 1] / 255; if (forest < 0.6 || D.aux[k + 2] > 40 || D.aux[k + 3] > 60) continue;
       const r = hash2(gx, gy, 83);
       // (now and then a fallen trunk instead, 3 to 8 m long, lying where it fell)
-      if (r > 0.97 && logs < this.logMax && this.fn.spotDist(x / 1000, y / 1000) > 0.035 && !this.world.tileAt(x / 1000, y / 1000)) {
+      if (r > 0.97 && logs < this.logMax && this.fn.clearDist(x / 1000, y / 1000) > 0.035 && !this.world.tileAt(x / 1000, y / 1000)) {
         const h0 = gridHeight(D, x / 1000, y / 1000); if (h0 < WATER_Y + 0.4) continue;
         const len = 3 + hash2(gx, gy, 86) * 5, yaw = hash2(gx, gy, 87) * 6.283, th = 0.7 + hash2(gx, gy, 88) * 0.6, sx = x - O.x * 1000, sz = -(y - O.y * 1000);
         _p.set(sx, h0 + 0.18 * th, sz); _q.setFromAxisAngle(_up, yaw); _s.set(len, th, th); this.logs.setMatrixAt(logs++, _m.compose(_p, _q, _s));
@@ -248,7 +248,7 @@ export class LandFlora {
       }
       if (r > (forest - 0.55) * 2.4) continue;
       const h = gridHeight(D, x / 1000, y / 1000); if (h < WATER_Y + 0.4) continue;
-      if (this.world.tileAt(x / 1000, y / 1000) || this.fn.spotDist(x / 1000, y / 1000) < 0.035) continue;
+      if (this.world.tileAt(x / 1000, y / 1000) || this.fn.clearDist(x / 1000, y / 1000) < 0.035 || this.fn.spotDist(x / 1000, y / 1000) < 0.006) continue;
       const q = hash2(gx, gy, 84), kind = q < 0.3 ? 4 : q < 0.65 ? 6 : q < 0.85 ? 3 : 2, sc = kind === 4 ? 0.35 + r * 0.3 : 0.55 + hash2(gx, gy, 85) * 0.5;
       const sx = x - O.x * 1000, sz = -(y - O.y * 1000), list = lists[SHAPE[kind]]; if (list.length >= this.maxNear * 7) continue;
       list.push(sx, h, sz, sc * SCALE[kind], q * 40, kind, gx * 7 + gy);

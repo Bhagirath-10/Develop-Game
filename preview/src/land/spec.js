@@ -98,6 +98,12 @@ export function outerBiome(cx, cy) {
 
 // ---------------------------------------------------------------- the plan
 // regions: game/world/regions.json; locs: game/world/locations.json (optional: its fords)
+// The places missions use are kept clear of crops, thick forest and bushes for 35 m (people fight there and must be
+// seen), save those meant to lie in a field or among trees: a forest place that is no glade, clearing, ground, ridge or
+// lookout (a hunt, a hiding place, a lair, a thicket), and a few fields named for their crop or furrow.
+export const CLEAR_KM = 0.035;
+export const greenPlace = (kind, id) => (kind === 'forest' && !/glade|clearing|_ground|overlook|peak|ridge|lookout|crossing|herbs|firebreak|edge/.test(id)) || /barley|furrow|potters_field|kitchen_garden|rhino_grass|netline|horse_village/.test(id);
+
 export function makeSpec(regions, locs) {
   const spec = { domain: DOMAIN, heart: HEART, rivers: [], roads: [], settlements: [], pois: [], fords: [], ferries: [], spots: [], biome: new Map() };
   // biomes of the heartland squares
@@ -278,7 +284,8 @@ export function makeSpec(regions, locs) {
     };
     // every place of the missions and the world (a town's houses keep off them: towns.js)
     spec.spots = [];
-    for (const l of locs.locations) { const p = pos(l); if (p) spec.spots.push([p[0], p[1], l.kind || 'other', l.id, l.clear_radius_m || 0]); }
+    // (the sixth: the place is meant to lie in crops or among trees, so they are left round it: GREEN_PLACE)
+    for (const l of locs.locations) { const p = pos(l); if (p) spec.spots.push([p[0], p[1], l.kind || 'other', l.id, l.clear_radius_m || 0, greenPlace(l.kind, l.id)]); }
     // the race road of the arena (ch02): a straight track from its start past its turning post, a stand beside it
     const at = (id) => spec.spots.find((q) => q[3] === id);
     const st = at('loc_arena_road_start'), po = at('loc_arena_road_post'), sd = at('loc_arena_road_stand');
