@@ -250,11 +250,12 @@ export class Mount {
       const len = isHorse ? 1.2 : CHARIOT.poleTo + 1.2;
       const nose = x.pos.clone().addScaledVector(fwd, len);
       const ahead = nose.clone().addScaledVector(fwd, step + 0.3);
-      // a person in the way of an animal that starts or walks slowly steps aside for it (keepout.js); it goes on by itself
-      const making = x.speed < 1.5 && makeWay(h, x, fwd, ahead, dt);
+      // a person in the way steps aside (keepout.js): an animal that starts or walks slowly goes on by itself; a fast one
+      // stops at him and goes on at a trot (its pace was lost: among four watchmen it stood until W was pressed again)
+      const fast = x.speed >= 1.5, making = makeWay(h, x, fwd, ahead, dt);
       const blocked = h.wallAhead(x.pos.clone().addScaledVector(fwd, len * 0.5), fwd, len * 0.5 + step + 0.3) || h.bumpInto(ahead) || mountBlocked(h, x, fwd, step, isHorse, len) || h.moves.waterDepth(ahead) > 0.9 || (h.world.heightAt(ahead, false) === null && h.floorAt(ahead, x.pos.y + 0.5) === null);
       if (blocked && x.speed > 1.5 && h.game) h.game.bus.emit('MountBump', { speed: x.speed, what: blocked === true ? 'wall' : blocked, vehicle: !isHorse });     // a knock (tallies.js)
-      if (blocked) { x.speed = 0; if (!making) this.gait = 0; s.blocked = typeof blocked === 'string' ? blocked : 'wall'; }
+      if (blocked) { x.speed = 0; if (!making) this.gait = 0; else if (fast) this.gait = Math.min(this.gait, 2); s.blocked = typeof blocked === 'string' ? blocked : 'wall'; }
       else x.pos.addScaledVector(fwd, step);
     }
     const gy = h.floorAt(x.pos, x.pos.y + 0.5); if (gy !== null) x.pos.y = gy;
