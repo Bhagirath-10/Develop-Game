@@ -1,0 +1,23 @@
+{
+ "preview_run": "51092513419",
+ "tests": [
+  {
+   "name": "walls-mission-60-ch02_sons_of_the_re",
+   "file": "test_walls.mjs",
+   "env": {
+    "WALLS_PARTS": "mission",
+    "WALLS_LIMIT_S": "60",
+    "WALLS_MISSIONS": "ch02_sons_of_the_reins,ch03_the_new_border,ch03_word_to_hastinapura,ch06_colts_for_the_race,ch06_race_of_the_new_city,ch04_horses_for_varanavata"
+   }
+  },
+  {
+   "name": "walls-mission-60-ch02_race_for_anga-",
+   "file": "test_walls.mjs",
+   "env": {
+    "WALLS_PARTS": "mission",
+    "WALLS_LIMIT_S": "60",
+    "WALLS_MISSIONS": "ch02_race_for_anga,ch04_ashes_of_varanavata,ch04_escort_to_varanavata,ch04_the_buyers_of_lac,ch06_the_half_kingdom"
+   }
+  }
+ ]
+}

@@ -1,0 +1,108 @@
+// The people of the missions on the big land, without a browser: the led, the escorted, companions, foes and the watch
+// walk with the game's own steps (systems.js npcTask / step, game.js moveToward, ways.js) through every town and village
+// that has walls and houses.  Their places are looked at against the walls of land/towns.js (lay(s).solids) ten times a
+// second: nobody ever goes into one, or from a bank into deep water; those who are led arrive; a companion on the other
+// side of a wall comes round it; a foe may lose the player but does not come through.
+//   node preview/test_ways.mjs        WAYS_OFF=1: as it was before, straight on (it must fail)      WAYS_TOWN=<id>  WAYS_SHOW=1
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { build } from 'esbuild';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url)), json = (f) => JSON.parse(fs.readFileSync(path.join(HERE, '../game/world', f)));
+const el = () => ({ style: {}, classList: { add() {}, remove() {}, contains: () => false }, appendChild() {}, addEventListener() {}, removeEventListener() {}, setAttribute() {}, getContext: () => null, querySelectorAll: () => [], querySelector: () => null });
+globalThis.self = globalThis; globalThis.window = globalThis; globalThis.addEventListener = () => {}; globalThis.document = { createElement: el, createElementNS: el, getElementById: () => null, addEventListener() {}, removeEventListener() {}, head: el(), body: el(), querySelector: () => null, querySelectorAll: () => [] };
+globalThis.location = { search: '', href: 'http://x/', hostname: 'x' }; globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} }; globalThis.matchMedia = () => ({ matches: false, addEventListener() {} }); globalThis.innerWidth = 1280; globalThis.innerHeight = 720;
+const dir = fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), 'ways_')), entry = path.join(dir, 'e.js'), out = path.join(dir, 'o.mjs'), src = (f) => JSON.stringify(path.join(HERE, 'src', f));
+fs.writeFileSync(entry, `export * as THREE from 'three'; export { LandTowns } from ${src('land/towns.js')}; export { makeSpec } from ${src('land/spec.js')}; export { LandFn } from ${src('land/height.js')}; export { LandRoads } from ${src('land/roads.js')}; export { Game } from ${src('game/game.js')}; export { MissionWorld } from ${src('game/systems.js')}; export { Ways } from ${src('game/ways.js')};`);
+await build({ entryPoints: [entry], outfile: out, bundle: true, format: 'esm', platform: 'browser', logLevel: 'error', nodePaths: [path.join(HERE, 'node_modules')], alias: { three: path.join(HERE, 'node_modules/three') }, loader: { '.glsl': 'text' } });
+const { THREE, LandTowns, makeSpec, LandFn, LandRoads, Game, MissionWorld, Ways } = await import(pathToFileURL(out)); fs.rmSync(dir, { recursive: true, force: true });
+
+// ---------------------------------------------------------------- the land and a game with nothing in it but people
+const BUILT = [[8, 9], [8, 10], [9, 9], [9, 10]], isBuilt = (x, y) => BUILT.some(([a, b]) => Math.floor(x) === a && Math.floor(y) === b), OFF = !!process.env.WAYS_OFF, SHOW = !!process.env.WAYS_SHOW;
+const spec = makeSpec(json('regions.json'), json('locations.json')), fn = new LandFn(spec), O = { x: 8, y: 9 };
+const world = { origin: O, tiles: new Map(), tileAt: () => null, m: { tiles: BUILT.map(([x, y]) => ({ x, y })) }, toWorldKm: (p) => ({ x: O.x + p.x / 1000, y: O.y - p.z / 1000 }), heightAt: (p) => fn.height(O.x + p.x / 1000, O.y - p.z / 1000) };
+const group = new THREE.Group(), towns = new LandTowns({ world, group, fn, spec, phone: true }), roads = new LandRoads({ world, group, fn, spec, phone: true, heightKm: (x, y) => fn.height(x, y) });
+world.land = { towns, roads, spec, fn }; roads.buildGraph();          // (the page makes the road graph 4 s after its start)
+const camera = new THREE.PerspectiveCamera(60, 16 / 9, 0.1, 500);
+function game() {
+  const g = Object.create(Game.prototype); Object.assign(g, { world, origin0: { ...O }, root: { position: new THREE.Vector3() }, npcs: new Map(), props: new Map(), trail: [], hub: { log() {} }, bus: { emit(k, e) { if (k === 'NpcArrived') g.arrived.add(e.entityId); }, on() {} }, arrived: new Set(), hud: { lang: 'en', toast() {} },
+    state: { pos: new THREE.Vector3(), yaw: 0, camYaw: 0, speed: 0 }, camera, c: { camera, wallAhead: (p, d, m) => towns.wallAhead(p, d, m), treeAt: null } });
+  g.onGround = (v) => { v.y = Math.max(-3, world.heightAt(v)); return v; }; g.ground = (v) => world.heightAt(v);
+  g.free = (v) => v.clone(); const s = Object.create(MissionWorld.prototype); Object.assign(s, { g, gaps: {}, cuts: [], passengers: () => [], isFoe: (n) => n.task === 'fight_player', heroHp: 100, vehicle: null }); s.passengerOf = () => false; s.hurtHero = () => { g.hits = (g.hits || 0) + 1; }; g.sys = s; s.ways = new Ways(g); s.ways.on = !OFF; return g;
+}
+let serial = 0; const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const person = (g, km, o = {}) => { const n = { id: 'p' + ++serial, npcId: 'npc_t', rig: {}, loaded: true, obj: { position: V(), rotation: {} }, pos: g.onGround(g.kmToF0(km)), yaw: 0, speed: 0, ...o }; g.npcs.set(n.id, n); return n; };
+const inside = (b, x, y) => { const c = Math.cos(b.rot), s = Math.sin(b.rot), dx = x - b.x, dy = y - b.y; return Math.abs(dx * c + dy * s) < b.hw && Math.abs(-dx * s + dy * c) < b.hd; };
+const near = (k) => spec.settlements.filter((s) => !isBuilt(s.x, s.y) && Math.hypot(s.x - k.x, s.y - k.y) < s.size + 2 && Math.max(Math.abs(s.x - k.x), Math.abs(s.y - k.y)) * 1000 < towns.lay(s).R + 40);
+const cells = new Map(), listed = new Set();          // (the test's own list of the walls, by 20 m: not the one of ways_land.js)
+const list = (s) => { listed.add(s.id); for (const o of towns.lay(s).solids) { if (o.ring) continue; const r = o.hw + o.hd; for (let i = Math.floor((o.x - r) / 20); i <= Math.floor((o.x + r) / 20); i++) for (let j = Math.floor((o.y - r) / 20); j <= Math.floor((o.y + r) / 20); j++) { const k = s.id + i + ',' + j; if (!cells.has(k)) cells.set(k, []); cells.get(k).push(o); } } };
+const solidAt = (k) => { for (const s of near(k)) { if (!listed.has(s.id)) list(s); const x = (k.x - s.x) * 1000, y = (k.y - s.y) * 1000, a = cells.get(s.id + Math.floor(x / 20) + ',' + Math.floor(y / 20)); if (a && a.some((o) => inside(o, x, y))) return s.id; } return null; };
+// one is in a wall: he came into it (whoever was put into one may walk out)
+const faults = new Map(); let looks = 0;
+function look(g, n, what) { looks++; const k = g.f0ToKm(n.pos), s = solidAt(k), wet = fn.height(k.x, k.y) < 0.65 - 1.1; if (n.was === undefined) { n.was = { s: !!s, wet }; return; }
+  if (s && !n.was.s) { const e = `${what}: into a wall`; if (!faults.has(e)) faults.set(e, []); faults.get(e).push([s, n.id, Math.round(k.x * 1e4) / 1e4, Math.round(k.y * 1e4) / 1e4]); } if (wet && !n.was.wet && n.dryRule) { const e = `${what}: into deep water`; if (!faults.has(e)) faults.set(e, []); faults.get(e).push([n.id, Math.round(k.x * 1e4) / 1e4, Math.round(k.y * 1e4) / 1e4]); } n.was = { s: !!s, wet }; }
+const DT = 0.1; let ms = 0, plan = 0, worst = 0, worstPlan = 0, steps = 0, people = 0;
+const step = (g, hero, what) => { const t0 = performance.now(); g.sys.ways.tick(DT); const t1 = performance.now(); for (const n of g.npcs.values()) g.sys.npcTask(n, hero, DT); const t = performance.now() - t1; ms += t; plan += t1 - t0; worst = Math.max(worst, t); worstPlan = Math.max(worstPlan, t1 - t0); steps++; people += g.npcs.size; for (const n of g.npcs.values()) look(g, n, what); };
+const setHero = (g, k, yaw) => { g.state.pos.copy(g.onGround(g.kmToF0(k))); if (yaw !== undefined) g.state.yaw = g.state.camYaw = yaw; const b = V(-Math.sin(g.state.yaw), 0, -Math.cos(g.state.yaw)); camera.position.copy(g.state.pos).addScaledVector(b, 4).add(V(0, 2, 0)); camera.lookAt(g.state.pos.x, g.state.pos.y + 1.5, g.state.pos.z); camera.updateMatrixWorld(); };
+
+const places = spec.settlements.filter((s) => !isBuilt(s.x, s.y) && s.kind !== 'war_camp' && towns.lay(s).solids.length && (!process.env.WAYS_TOWN || s.id === process.env.WAYS_TOWN));
+const open = (s) => { towns.places.clear(); for (const q of spec.settlements) if (!isBuilt(q.x, q.y) && Math.hypot(q.x - s.x, q.y - s.y) < 2 + q.size) towns.places.set(q.id, { s: q, lay: towns.lay(q) }); };
+let failed = 0; const check = (w, ok, d) => { if (!ok) failed++; console.log(`${ok ? 'PASS' : 'FAIL'} ${w} ${JSON.stringify(d)}`); };
+const free = (x, y) => fn.height(x, y) > 0.3 && !new Ways(game()).walls.at(x, y, 0.8);
+
+// ---------------------------------------------------------------- 1. led to every place of the missions, from outside
+{
+  let n = 0, came = 0; const lost = [], t0 = performance.now(), slow = [];
+  for (const s of places) {
+    const L = towns.lay(s), spots = spec.spots.filter(([x, y, , id]) => id && !isBuilt(x, y) && Math.max(Math.abs(x - s.x), Math.abs(y - s.y)) * 1000 < L.R + 20); if (!spots.length) continue; open(s); const g = game(); setHero(g, { x: s.x + 3, y: s.y + 3 }, 0); const all = [];
+    spots.forEach(([x, y, , id], i) => { for (let k = 0; k < 2; k++) { const a = (i * 0.9 + k * 2.6) % 6.28, r = L.R / 1000 + 0.12, me = { x: s.x + Math.sin(a) * r, y: s.y + Math.cos(a) * r }; if (!free(me.x, me.y)) continue; const p = person(g, me, { task: 'walk_to', taskArgs: { x_km: x, y_km: y, location: id } }); all.push({ p, id, d: Math.hypot(me.x - x, me.y - y) * 1000 }); } });
+    const most = Math.max(...all.map((q) => q.d), 1) / 1.35 * 3 + 60; let t = 0; for (; t < most && all.some((q) => !g.arrived.has(q.p.id)); t += DT) { for (const n of g.npcs.values()) if (!g.arrived.has(n.id) && !n.task) n.task = 'walk_to'; step(g, g.heroF0(), 'led'); for (const q of all) if (g.arrived.has(q.p.id)) g.npcs.delete(q.p.id); }
+    for (const q of all) { n++; if (g.arrived.has(q.p.id)) came++; else { const k = g.f0ToKm(q.p.pos), w = q.p.way || {}; lost.push([s.id, q.id, Math.round((k.x - s.x) * 1000), Math.round((k.y - s.y) * 1000), w.none ? 'no way' : w.straight ? 'straight' : 'path']); } } slow.push([s.id, Math.round(t)]);
+  }
+  check(`the led: ${n} people to the places in and at the towns arrive`, n > 60 && came === n, { came, lost: lost.slice(0, 12), more: Math.max(0, lost.length - 12), took_s: Math.round((performance.now() - t0) / 1000) });
+}
+// ---------------------------------------------------------------- 2. a companion: the player goes through the town and out again
+{
+  let n = 0, far = 0, seenJump = 0; const bad = [];
+  for (const s of places.filter((q) => q.walled || q.size > 0.12).slice(0, 14)) {
+    open(s); const L = towns.lay(s), g = game(), W = g.sys.ways, R = L.R / 1000; let a = null, b = null; for (let k = 0; k < 24 && (!a || !b); k++) { const u = k * 0.785 + 0.3, p = { x: s.x + Math.sin(u) * (R + 0.02), y: s.y + Math.cos(u) * (R + 0.02) }; if (!free(p.x, p.y)) continue; if (!a) a = p; else if (Math.hypot(p.x - a.x, p.y - a.y) > R) b = p; } if (!a || !b) continue;
+    const mid = W.walls.free({ x: s.x + 0.02, y: s.y + 0.03 }) || s, w1 = W.planNow(a, mid), w2 = W.planNow(mid, b); if (!w1.ok || !w2.ok) { bad.push([s.id, 'no way for the player', w1.why, w2.why]); continue; }
+    const way = [...w1.path, ...w2.path.slice(1)]; setHero(g, a, 0); const c = person(g, W.walls.free({ x: a.x + 0.003, y: a.y }) || a, { task: 'follow_player' }), e = person(g, W.walls.free({ x: a.x, y: a.y + 0.004 }) || a, { escort: 'x' }); n += 2; g.state.speed = 3.6;
+    let at = { ...a }, i = 1, over = 0; const was = new Map();
+    for (let t = 0; i < way.length && t < 1200; t += DT) { let left = 3.6 * DT / 1000; while (i < way.length && left > 0) { const d = Math.hypot(way[i].x - at.x, way[i].y - at.y); if (d <= left) { left -= d; at = { ...way[i++] }; } else { at = { x: at.x + (way[i].x - at.x) * left / d, y: at.y + (way[i].y - at.y) * left / d }; left = 0; } } const to = way[Math.min(i, way.length - 1)];
+      setHero(g, at, Math.atan2(to.x - at.x, -(to.y - at.y))); const h = g.heroF0(), l = g.trail[g.trail.length - 1]; if (!l || l.distanceTo(h) > 0.7) g.trail.push(h.clone()); if (g.trail.length > 360) g.trail.splice(0, 60);
+      for (const p of g.npcs.values()) was.set(p, p.pos.clone()); step(g, h, 'companion'); for (const p of g.npcs.values()) { if (p.pos.distanceTo(was.get(p)) > 2 && (W.seen(p.pos) || W.seen(was.get(p)))) seenJump++; if (Math.hypot(p.pos.x - h.x, p.pos.z - h.z) > 30) over += DT; } }
+    g.state.speed = 0; for (let t = 0; t < 40; t += DT) step(g, g.heroF0(), 'companion'); for (const p of [c, e]) { const d = Math.hypot(p.pos.x - g.heroF0().x, p.pos.z - g.heroF0().z); if (d > 6) { far++; bad.push([s.id, Math.round(d) + ' m behind', p.way && p.way.none]); } } if (over > 30) bad.push([s.id, 'over 30 m behind for s', Math.round(over)]);
+  }
+  check(`companions: ${n} go with the player through the towns and are by him at the end`, n >= 10 && !far && !bad.length, { bad: bad.slice(0, 8) }); check('nobody is moved before the player\'s eyes', seenJump === 0, { seenJump });
+}
+// ---------------------------------------------------------------- 3. across a wall: the companion comes round, the foe too or not at all
+{
+  let n = 0, came = 0, foes = 0; const bad = [];
+  for (const s of places.filter((q) => q.walled).slice(0, 12)) {
+    open(s); const S = s.wallS * 1000; for (const [ux, uy] of [[1, 0.35], [-0.4, 1], [0.3, -1]]) {
+      const k = (m) => { const q = Math.abs(ux) === 1 ? { x: s.x + ux * (S + m) / 1000, y: s.y + uy * S / 1000 } : { x: s.x + ux * S / 1000, y: s.y + uy * (S + m) / 1000 }; return q; }, g = game(), W = g.sys.ways, inn = W.walls.free(k(-9)), oo = W.walls.free(k(6)); if (!inn || !oo || !W.walls.cross(oo, inn, 0)) continue;
+      setHero(g, inn, 0); const c = person(g, oo, { task: 'follow_player' }), f = person(g, { ...oo, x: oo.x + 0.0012 }, { task: 'fight_player', dryRule: true }); n++; foes++; camera.position.set(1e6, 0, 0); camera.updateMatrixWorld(); if (n % 2) W.seen = () => true;          // (every second one before the player's eyes: he walks all of it)
+      const far0 = Math.hypot(oo.x - inn.x, oo.y - inn.y) * 1000; let t = 0, walked = 0; const at0 = c.pos.clone(); for (; t < 400; t += DT) { step(g, g.heroF0(), 'across a wall'); walked += c.pos.distanceTo(at0); at0.copy(c.pos); if (Math.hypot(c.pos.x - g.heroF0().x, c.pos.z - g.heroF0().z) < 3.2) { came++; if (walked < far0 * 1.2) bad.push([s.id, ux, uy, 'too short a way', Math.round(walked), Math.round(far0)]); break; } } if (t >= 400) bad.push([s.id, ux, uy, Math.round(Math.hypot(c.pos.x - g.heroF0().x, c.pos.z - g.heroF0().z)), c.way && c.way.none]);
+    }
+  }
+  check(`across the town wall: ${n} companions come round`, n >= 4 && came === n && !bad.length, { came, foes, bad: bad.slice(0, 8) });
+}
+// ---------------------------------------------------------------- 4. one who runs from the player in a street; the watch at a river
+{
+  let n = 0; for (const s of places.filter((q) => q.walled).slice(0, 8)) { open(s); const g = game(), W = g.sys.ways; for (let k = 0; k < 4; k++) { const p = W.walls.free({ x: s.x + Math.sin(k * 1.6) * 0.05, y: s.y + Math.cos(k * 1.6) * 0.05 }); if (!p) continue; g.npcs.clear(); setHero(g, { x: p.x, y: p.y + 0.004 }, 0); person(g, p, { task: 'flee' }); n++; for (let t = 0; t < 40; t += DT) { step(g, g.heroF0(), 'one who flees'); } } }
+  // the watch on one bank, the player on the other; and a friend, who may swim it as the player does
+  let m = 0, over = 0; for (const v of spec.rivers) for (let i = 1; i < v.pts.length - 1 && m < 24; i += 4) {
+    const [qx, qy] = v.pts[i], l = Math.hypot(v.pts[i + 1][0] - qx, v.pts[i + 1][1] - qy) || 1, nx = -(v.pts[i + 1][1] - qy) / l, ny = (v.pts[i + 1][0] - qx) / l, bank = (w) => { for (let d = 0.006; d < 0.4; d += 0.004) { const p = { x: qx + nx * w * d, y: qy + ny * w * d }; if (fn.height(p.x, p.y) > 1) return p; } return null; }, a = bank(1), b = bank(-1), g = game();
+    if (!a || !b || isBuilt(a.x, a.y) || isBuilt(b.x, b.y) || isBuilt(qx, qy) || !g.sys.ways.walls.river(a, b) || g.sys.ways.walls.at(a.x, a.y, 1) || g.sys.ways.walls.at(b.x, b.y, 1)) continue;
+    towns.places.clear(); setHero(g, b, 0); camera.position.set(1e6, 0, 0); camera.updateMatrixWorld(); m++; person(g, a, { task: 'fight_player', dryRule: true, watch: true, ai: (n, h, dt) => { g.sys.step(n, h, dt, 4.2, 1.6); return true; } }); const c = person(g, a, { task: 'walk_to', taskArgs: { x_km: b.x, y_km: b.y } });
+    const most = Math.max(420, Math.hypot(a.x - b.x, a.y - b.y) * 1000 / 1.35 * 1.8 + 60); for (let t = 0; t < most && !g.arrived.has(c.id); t += DT) step(g, g.heroF0(), 'at a river'); if (g.arrived.has(c.id)) over++; else if (SHOW) console.log('not over', v.name, a, b, c.way && [c.way.none, c.way.swim]);
+  }
+  check(`rivers: ${m} times the watch stands on the other bank; a friend comes over (by the ford or swimming), at worst in 1.8 times the straight walk`, m > 8 && over === m, { m, over });
+  check(`${n} who flee were watched`, n > 8, { n });
+}
+check(`nobody went into a wall, a house or (foes) deep water: ${looks} looks`, faults.size === 0 && looks > 1e5, Object.fromEntries([...faults].map(([k, v]) => [k, { times: v.length, first: v.slice(0, 4) }])));
+if (!OFF) check('cheap: a step of one of them, and the planning a step', ms / people < 0.15 && plan / steps < 1.5 && worstPlan < 150, { a_person_us: Math.round(ms / people * 1000), planning_us_a_step: Math.round(plan / steps * 1000), worst_step_ms: Math.round(worst), worst_planning_ms: Math.round(worstPlan), steps });
+console.log(failed ? `FAILED ${failed}` : 'PASSED'); process.exit(failed ? 1 : 0);
