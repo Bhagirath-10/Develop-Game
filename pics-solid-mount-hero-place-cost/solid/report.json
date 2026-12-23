@@ -1,0 +1,487 @@
+{
+ "started": "2026-12-23T09:35:18.410Z",
+ "fix": true,
+ "parts": {
+  "mount": {
+   "total": 4,
+   "seconds": 137.9,
+   "samples": 4056,
+   "by": {
+    "mount/prop": {
+     "count": 3,
+     "seconds": 2.28,
+     "worstCm": 115,
+     "worst": {
+      "type": "mount/prop",
+      "a": "ride:ride2",
+      "b": "charpai",
+      "cm": 115,
+      "s": 1.08,
+      "from": 44.58,
+      "mission": null,
+      "stage": null,
+      "cine": false,
+      "where": {
+       "x_km": 8.6433,
+       "y_km": 9.3972,
+       "y": 4.94
+      },
+      "names": [
+       "a carter's cart",
+       "charpai"
+      ]
+     }
+    },
+    "mount/wall": {
+     "count": 1,
+     "seconds": 1.38,
+     "worstCm": 266.2,
+     "worst": {
+      "type": "mount/wall",
+      "a": "chariot",
+      "b": "wall",
+      "cm": 266.2,
+      "s": 1.38,
+      "from": 127.16,
+      "mission": null,
+      "stage": null,
+      "cine": false,
+      "where": {
+       "x_km": 8.6407,
+       "y_km": 9.3809,
+       "y": 4.25
+      },
+      "names": [
+       "the hero's chariot",
+       "wall"
+      ]
+     }
+    }
+   },
+   "exempt": {
+    "passenger": 2232,
+    "riding": 353
+   },
+   "events": [
+    {
+     "type": "mount/wall",
+     "a": "chariot",
+     "b": "wall",
+     "cm": 266.2,
+     "s": 1.38,
+     "from": 127.16,
+     "mission": null,
+     "stage": null,
+     "cine": false,
+     "where": {
+      "x_km": 8.6407,
+      "y_km": 9.3809,
+      "y": 4.25
+     },
+     "names": [
+      "the hero's chariot",
+      "wall"
+     ]
+    },
+    {
+     "type": "mount/prop",
+     "a": "ride:ride2",
+     "b": "charpai",
+     "cm": 115,
+     "s": 1.08,
+     "from": 44.58,
+     "mission": null,
+     "stage": null,
+     "cine": false,
+     "where": {
+      "x_km": 8.6433,
+      "y_km": 9.3972,
+      "y": 4.94
+     },
+     "names": [
+      "a carter's cart",
+      "charpai"
+     ]
+    },
+    {
+     "type": "mount/prop",
+     "a": "ride:ride2",
+     "b": "charpai",
+     "cm": 114.5,
+     "s": 1.08,
+     "from": 121.15,
+     "mission": null,
+     "stage": null,
+     "cine": false,
+     "where": {
+      "x_km": 8.6433,
+      "y_km": 9.3973,
+      "y": 4.94
+     },
+     "names": [
+      "a carter's cart",
+      "charpai"
+     ]
+    },
+    {
+     "type": "mount/prop",
+     "a": "horse",
+     "b": "charpai",
+     "cm": 41.5,
+     "s": 0.12,
+     "from": 1.05,
+     "mission": null,
+     "stage": null,
+     "cine": false,
+     "where": {
+      "x_km": 8.6437,
+      "y_km": 9.3975,
+      "y": 5.14
+     },
+     "names": [
+      "the hero's horse",
+      "charpai"
+     ]
+    }
+   ]
+  },
+  "hero": {
+   "fromMan": 1.41,
+   "fromFallen": 1.41,
+   "pastFallen": 1.88,
+   "stopAtMan": 0.59,
+   "longStepAtMan": 0.6,
+   "longStepFree": 1.6,
+   "fromTrunk": 1.41,
+   "longStepAtTrunk": 0.6,
+   "props": {
+    "well": {
+     "dist": 0.96,
+     "need": 0.95,
+     "blocked": "prop"
+    },
+    "straw_heap": {
+     "dist": 1.16,
+     "need": 1.15,
+     "blocked": "prop"
+    },
+    "firewood_stack": {
+     "dist": 0.36,
+     "need": 0.35,
+     "blocked": "prop"
+    },
+    "fodder_trough": {
+     "dist": 0.46,
+     "need": 0.45,
+     "blocked": "prop"
+    },
+    "water_trough": {
+     "dist": 0.46,
+     "need": 0.45,
+     "blocked": "prop"
+    },
+    "shrine": {
+     "dist": 1.06,
+     "need": 1.05,
+     "blocked": "prop"
+    },
+    "cart_solid": {
+     "dist": 1.06,
+     "need": 1.05,
+     "blocked": "prop"
+    },
+    "cart_spoked": {
+     "dist": 2.61,
+     "need": 1.05,
+     "blocked": "wall"
+    },
+    "stall_vegetables": {
+     "dist": 1.26,
+     "need": 1.25,
+     "blocked": "prop"
+    },
+    "stall_pottery": {
+     "dist": 1.26,
+     "need": 1.25,
+     "blocked": "prop"
+    },
+    "stall_cloth": {
+     "dist": 1.26,
+     "need": 1.25,
+     "blocked": "prop"
+    },
+    "stall_metalware": {
+     "dist": 1.26,
+     "need": 1.25,
+     "blocked": "prop"
+    }
+   },
+   "freeSpot": {
+    "asked": 300,
+    "bad": 0
+   }
+  },
+  "place": {
+   "on the hero": [],
+   "in a wall": [],
+   "at a wall": [],
+   "in a tree": [],
+   "on another man": [],
+   "the hero onto a man": [],
+   "spawned on a taken spot": []
+  },
+  "cost": {
+   "crowd": {
+    "ms": 0.162,
+    "bodies": 11,
+    "js": 24.11,
+    "tier": "low"
+   },
+   "brawl": {
+    "ms": 0.243,
+    "bodies": 17,
+    "js": 14.4
+   },
+   "note": "ms of the separation step a frame, beside the page's whole script time a frame (js), on this machine's software renderer"
+  }
+ },
+ "checks": [
+  {
+   "name": "mount: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "mount: after every get-off the hero stands free (not in the wall, the mount or a man)",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "mount: no person in a wall or a mount while mounting and getting off",
+   "ok": true,
+   "detail": {
+    "mount/prop": "3 (2.28 s, worst 115 cm)",
+    "mount/wall": "1 (1.38 s, worst 266.2 cm)"
+   },
+   "counted": true
+  },
+  {
+   "name": "hero: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "hero: 0.2 m from a standing man he can walk away (1 m in a second)",
+   "ok": true,
+   "detail": 1.41,
+   "counted": true
+  },
+  {
+   "name": "hero: a man on the ground does not hold him",
+   "ok": true,
+   "detail": [
+    1.41,
+    1.88
+   ],
+   "counted": true
+  },
+  {
+   "name": "hero: walking at a standing man he still stops before him (0.5 m or more)",
+   "ok": true,
+   "detail": 0.59,
+   "counted": true
+  },
+  {
+   "name": "hero: 0.2 m from a trunk he can walk away",
+   "ok": true,
+   "detail": 1.41,
+   "counted": true
+  },
+  {
+   "name": "hero: steps of 1.6 m (4 frames a second) do not carry him through a man or a trunk",
+   "ok": true,
+   "detail": [
+    0.6,
+    0.6
+   ],
+   "counted": true
+  },
+  {
+   "name": "hero: a long step in the open goes the whole way (1.6 m)",
+   "ok": true,
+   "detail": 1.6,
+   "counted": true
+  },
+  {
+   "name": "hero: carts, stalls, wells and troughs stop him (12 kinds near)",
+   "ok": true,
+   "detail": {
+    "well": {
+     "dist": 0.96,
+     "need": 0.95,
+     "blocked": "prop"
+    },
+    "straw_heap": {
+     "dist": 1.16,
+     "need": 1.15,
+     "blocked": "prop"
+    },
+    "firewood_stack": {
+     "dist": 0.36,
+     "need": 0.35,
+     "blocked": "prop"
+    },
+    "fodder_trough": {
+     "dist": 0.46,
+     "need": 0.45,
+     "blocked": "prop"
+    },
+    "water_trough": {
+     "dist": 0.46,
+     "need": 0.45,
+     "blocked": "prop"
+    },
+    "shrine": {
+     "dist": 1.06,
+     "need": 1.05,
+     "blocked": "prop"
+    },
+    "cart_solid": {
+     "dist": 1.06,
+     "need": 1.05,
+     "blocked": "prop"
+    },
+    "cart_spoked": {
+     "dist": 2.61,
+     "need": 1.05,
+     "blocked": "wall"
+    },
+    "stall_vegetables": {
+     "dist": 1.26,
+     "need": 1.25,
+     "blocked": "prop"
+    },
+    "stall_pottery": {
+     "dist": 1.26,
+     "need": 1.25,
+     "blocked": "prop"
+    },
+    "stall_cloth": {
+     "dist": 1.26,
+     "need": 1.25,
+     "blocked": "prop"
+    },
+    "stall_metalware": {
+     "dist": 1.26,
+     "need": 1.25,
+     "blocked": "prop"
+    }
+   },
+   "counted": true
+  },
+  {
+   "name": "hero: the free-spot finder never answers a spot in a wall, a trunk, a prop or a person",
+   "ok": true,
+   "detail": {
+    "asked": 300,
+    "bad": 0
+   },
+   "counted": true
+  },
+  {
+   "name": "place: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "place: a man put on the hero ends on a free spot",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "place: a man put in a wall ends on a free spot",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "place: a man put at a wall ends on a free spot",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "place: a man put in a tree ends on a free spot",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "place: a man put on another man ends on a free spot",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "place: a man put the hero onto a man ends on a free spot",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "place: a man put spawned on a taken spot ends on a free spot",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "cost: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "cost: the step takes under 0.5 ms a frame in the town and in a brawl (phone tier)",
+   "ok": true,
+   "detail": [
+    {
+     "ms": 0.162,
+     "bodies": 11,
+     "js": 24.11,
+     "tier": "low"
+    },
+    {
+     "ms": 0.243,
+     "bodies": 17,
+     "js": 14.4
+    }
+   ],
+   "counted": true
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  }
+ ],
+ "shots": [
+  {
+   "file": "out/solid/after_mount_horse.png",
+   "note": "got off the horse beside a wall"
+  },
+  {
+   "file": "out/solid/after_mount_chariot.png",
+   "note": "got off the chariot beside a wall"
+  }
+ ],
+ "errors": [],
+ "seconds": 327,
+ "passes": 23,
+ "failed": false
+}

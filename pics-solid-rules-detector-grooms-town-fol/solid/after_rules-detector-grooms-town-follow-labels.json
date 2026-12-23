@@ -1,0 +1,436 @@
+{
+ "started": "2026-12-23T09:58:06.077Z",
+ "fix": true,
+ "parts": {
+  "rules": "OK: 72 passed, 0 failed",
+  "detector": {
+   "clean": [],
+   "personPerson": 10,
+   "personApart": 0,
+   "feetOver": 30,
+   "feetUnder": 20,
+   "fallenUnderGround": 20,
+   "fallenState": "down",
+   "fallenLen": 1.36,
+   "fallenLevel": 0.07,
+   "heroOnFallen": 20.9,
+   "heroByFallen": 0,
+   "wall": true,
+   "inWall12": 12,
+   "insideWall": 26.7,
+   "offWall": 0,
+   "fallenInWall": 120,
+   "fallenFromWall": 0,
+   "camInWall": 1,
+   "camFree": 0,
+   "camInHead": 1,
+   "camByHead": 0,
+   "tree": true,
+   "inTree": 10,
+   "offTree": 0,
+   "inHorse": 36,
+   "byHorse": 0,
+   "heroInHorse": 46,
+   "ridingExempt": 1,
+   "ridingFaults": 0,
+   "fallenAsDropped": "a body dropped the game's way (a quarter turn about its feet) lies 20 cm in the ground"
+  },
+  "grooms": {
+   "total": 2,
+   "seconds": 9.2,
+   "samples": 168,
+   "by": {
+    "person/fallen": {
+     "count": 2,
+     "seconds": 0.3,
+     "worstCm": 18.2,
+     "worst": {
+      "type": "person/fallen",
+      "a": "mission:solid_1",
+      "b": "mission:solid_2",
+      "cm": 18.2,
+      "s": 0.2,
+      "from": 7.88,
+      "mission": null,
+      "stage": null,
+      "cine": false,
+      "where": {
+       "x_km": 8.6417,
+       "y_km": 9.3748,
+       "y": 4.51
+      },
+      "names": [
+       "npc_s_ashvapala",
+       "npc_s_ashvapala"
+      ]
+     }
+    }
+   },
+   "exempt": {},
+   "events": [
+    {
+     "type": "person/fallen",
+     "a": "mission:solid_1",
+     "b": "mission:solid_2",
+     "cm": 18.2,
+     "s": 0.2,
+     "from": 7.88,
+     "mission": null,
+     "stage": null,
+     "cine": false,
+     "where": {
+      "x_km": 8.6417,
+      "y_km": 9.3748,
+      "y": 4.51
+     },
+     "names": [
+      "npc_s_ashvapala",
+      "npc_s_ashvapala"
+     ]
+    },
+    {
+     "type": "person/fallen",
+     "a": "hero",
+     "b": "mission:solid_2",
+     "cm": 13.2,
+     "s": 0.1,
+     "from": 7.57,
+     "mission": null,
+     "stage": null,
+     "cine": false,
+     "where": {
+      "x_km": 8.6407,
+      "y_km": 9.3763,
+      "y": 4.51
+     },
+     "names": [
+      "hero",
+      "npc_s_ashvapala"
+     ]
+    }
+   ]
+  },
+  "town": {
+   "total": 0,
+   "seconds": 22.7,
+   "samples": 739,
+   "by": {},
+   "exempt": {},
+   "events": []
+  },
+  "follow": {
+   "total": 0,
+   "seconds": 20.2,
+   "samples": 730,
+   "by": {},
+   "exempt": {},
+   "events": []
+  },
+  "labels": {
+   "tags": [],
+   "over": 0
+  }
+ },
+ "checks": [
+  {
+   "name": "rules: the detector and the separation on a small world (node)",
+   "ok": true,
+   "detail": "OK: 72 passed, 0 failed",
+   "counted": true
+  },
+  {
+   "name": "detector: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "detector: an open spot reports nothing",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "detector: two people 10 cm in each other: 10 cm",
+   "ok": true,
+   "detail": 10,
+   "counted": true
+  },
+  {
+   "name": "detector: two people 10 cm apart: nothing",
+   "ok": true,
+   "detail": 0,
+   "counted": true
+  },
+  {
+   "name": "detector: feet 30 cm over the ground, 20 cm under it",
+   "ok": true,
+   "detail": [
+    30,
+    20
+   ],
+   "counted": true
+  },
+  {
+   "name": "detector: a fallen body is measured from its bones (lying level, 1.3 m or more from foot to head)",
+   "ok": true,
+   "detail": [
+    "down",
+    1.36,
+    0.07
+   ],
+   "counted": true
+  },
+  {
+   "name": "detector: the hero standing on a fallen man: 15 cm or more; 1.5 m beside him: nothing",
+   "ok": true,
+   "detail": [
+    20.9,
+    0
+   ],
+   "counted": true
+  },
+  {
+   "name": "detector: a real wall was found",
+   "ok": true,
+   "detail": null,
+   "counted": true
+  },
+  {
+   "name": "detector: a man 12 cm in a wall: 12 cm; 12 cm off it: nothing",
+   "ok": true,
+   "detail": [
+    12,
+    0
+   ],
+   "counted": true
+  },
+  {
+   "name": "detector: a man inside a wall: his radius and more",
+   "ok": true,
+   "detail": 26.7,
+   "counted": true
+  },
+  {
+   "name": "detector: a fallen man with his head through a wall: 40 cm or more; lying away from it: nothing",
+   "ok": true,
+   "detail": [
+    120,
+    0
+   ],
+   "counted": true
+  },
+  {
+   "name": "detector: the camera in a wall is found, before the wall not",
+   "ok": true,
+   "detail": [
+    1,
+    0
+   ],
+   "counted": true
+  },
+  {
+   "name": "detector: the camera in a head is found, 60 cm beside it not",
+   "ok": true,
+   "detail": [
+    1,
+    0
+   ],
+   "counted": true
+  },
+  {
+   "name": "detector: a man 10 cm in a tree trunk: 10 cm; 15 cm off it: nothing",
+   "ok": true,
+   "detail": [
+    true,
+    10,
+    0
+   ],
+   "counted": true
+  },
+  {
+   "name": "detector: a man in the horse: 20 cm or more; beside it: nothing; the hero in it too",
+   "ok": true,
+   "detail": [
+    36,
+    0,
+    46
+   ],
+   "counted": true
+  },
+  {
+   "name": "detector: the hero in the saddle is deliberate contact (exempt: riding), no fault",
+   "ok": true,
+   "detail": [
+    1,
+    0
+   ],
+   "counted": true
+  },
+  {
+   "name": "grooms: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "grooms: a wall for the scene",
+   "ok": true,
+   "detail": null,
+   "counted": true
+  },
+  {
+   "name": "grooms: after 4 s no body is in a body, a wall or the ground",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "grooms: the hero and the groom on his spot stand apart, at a blow's distance (0.9 m or more)",
+   "ok": true,
+   "detail": 5.43,
+   "counted": true
+  },
+  {
+   "name": "grooms: no \"Talk\" on a man who fights or lies there",
+   "ok": true,
+   "detail": null,
+   "counted": true
+  },
+  {
+   "name": "grooms: at most one name tag (the fallen man has none; the one who fights may stand out of sight), not two of one name",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "grooms: two standing men of one name are told apart (a number on each tag that is shown)",
+   "ok": false,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "town: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "town: no body in a body, a wall, a tree or a prop",
+   "ok": true,
+   "detail": {
+    "total": 0,
+    "seconds": 22.7,
+    "by": {},
+    "exempt": {}
+   },
+   "counted": true
+  },
+  {
+   "name": "follow: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "follow: no body in a body, a wall, a tree or a prop",
+   "ok": true,
+   "detail": {
+    "total": 0,
+    "seconds": 20.2,
+    "by": {},
+    "exempt": {}
+   },
+   "counted": true
+  },
+  {
+   "name": "follow: a companion left 30 m behind in plain sight is never moved more than 2 m in a step, and is back within 15 s (doc 21 A9)",
+   "ok": true,
+   "detail": {
+    "maxSeen": 0.29,
+    "back": 5.079099999999976,
+    "frames": 278,
+    "seenFrames": 278,
+    "left": 4.9
+   },
+   "counted": true
+  },
+  {
+   "name": "follow: no companion stays between the camera and the hero",
+   "ok": true,
+   "detail": {},
+   "counted": true
+  },
+  {
+   "name": "labels: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "labels: no name lies on another",
+   "ok": false,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "labels: a fallen man has no name over him",
+   "ok": true,
+   "detail": [
+    "Bahu",
+    [
+     "Wrestling bout",
+     "Shona",
+     "Groom"
+    ]
+   ],
+   "counted": true
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  }
+ ],
+ "shots": [
+  {
+   "file": "out/solid/after_grooms.png",
+   "note": "the two grooms by the wall: one fights, one lies there"
+  },
+  {
+   "file": "out/solid/after_grooms_along.png",
+   "note": "the same, seen along the wall"
+  },
+  {
+   "file": "out/solid/after_grooms_eye.png",
+   "note": "the same at eye height"
+  },
+  {
+   "file": "out/solid/after_town_crowd.png",
+   "note": "walking through the people of the first town"
+  },
+  {
+   "file": "out/solid/after_town_wall.png",
+   "note": "walking along a wall"
+  },
+  {
+   "file": "out/solid/after_follow_wall.png",
+   "note": "two followers, along a wall"
+  },
+  {
+   "file": "out/solid/after_follow_back.png",
+   "note": "two followers, turned round and walked back through them"
+  },
+  {
+   "file": "out/solid/after_labels.png",
+   "note": "three people close together: their names"
+  }
+ ],
+ "errors": [],
+ "townMounts": [],
+ "beast": null,
+ "seconds": 247,
+ "passes": 32,
+ "failed": true
+}
