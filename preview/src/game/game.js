@@ -142,7 +142,9 @@ export class Game {
   }
   // a place where no floor was found is looked at anew (ground() keeps its answer for 15 s)
   floorNew(v) { const s = this.sceneOf(v), k = Math.round(s.x * 4) + ',' + Math.round(s.z * 4), c = this.floors && this.floors.get(k); if (c && !c.up) this.floors.delete(k); }
-  free(v, r = 3, room = 0.8) { return this.c.freeSpot(this.sceneOf(v), r, room).sub(this.root.position); }
+  free(v, r = 3, room = 0.8) { if (this.beingCleared(v)) return this.onGround(v.clone()); return this.c.freeSpot(this.sceneOf(v), r, room).sub(this.root.position); }
+  // open ground of a story place whose houses are still being taken off (land/land.js): open, whatever stands there now
+  beingCleared(v) { const L = this.world.land; return !!(L && L.beingCleared && L.beingCleared(this.f0ToKm(v))); }
   onGround(v) { const h = this.ground(v); if (h !== null) v.y = h; return v; }
 
   async init() {
@@ -263,7 +265,7 @@ export class Game {
     // not on a built tile (or no spot known): the place stands on the stand-in ground and is recorded (systems.js)
     if (!raw || !this.sys.builtTile(raw)) { const km = this.sys.standInPlace(id, raw); this.locCache.set(id, km); return km; }
     if (!this.world.tileAt(raw.x, raw.y)) return raw;       // built but not loaded yet: the designed spot, snapped once it is
-    const want = this.onGround(this.kmToF0(raw));
+    const want = this.onGround(this.kmToF0(raw)); if (this.beingCleared(want)) return raw;          // (asked again when its houses are gone)
     const p = this.free(want, 45, ROOM[id] ?? 1.2);
     const off = flat(p).distanceTo(flat(want));
     if (off > 0.01) {
