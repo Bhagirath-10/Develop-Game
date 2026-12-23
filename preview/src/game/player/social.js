@@ -11,11 +11,12 @@ import { PLACE } from './words.js';
 import { TW } from './talk_words.js';
 import { access } from '../../ui/access.js';
 import { aw } from '../../ui/access_words.js';
+import { turnK } from './turn.js';           // the turns of the people facing him, by time (doc 21 H2)
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const _a = new THREE.Vector3();
-const ELDER = /drona|kripa|bhishma|vyasa|dhritarashtra|gandhari|kunti|o_armoury_master/;
-const WARRIOR = /arjuna|bhima|duryodhana|karna|yudhishthira|o_bahu|ekalavya|jayadratha|jarasandha|ghatotkacha|guard|soldier|retainer|scout|bandit/;
+const ELDER = /drona|kripa|bhishma|vyasa|dhritarashtra|gandhari|kunti|o_armoury_master|priest/;
+const WARRIOR = /arjuna|bhima|duryodhana|karna|yudhishthira|o_bahu|ekalavya|jayadratha|jarasandha|ghatotkacha|guard|soldier|retainer|scout|bandit|chowki|smith/;
 const DAY_S = 24 * 60;                        // a game day of the preview's daily limits (real seconds)
 
 // objective types (besides talk_to) whose target the hero talks to with E: the mission's interact, not the talk menu
@@ -119,7 +120,7 @@ export class Social {
     if (this.menu) { if (g.hud.lastPrompt) g.hud.prompt(null); return; }
     if (this.promptAct !== 'talk' || !this.promptWho) return;
     if (h.ui.isTouch) { if (g.hud.lastPrompt) g.hud.prompt(null); return; }
-    const text = `${this.label('m_talk')}: ${this.promptWho.name()}`;
+    const text = g.hud.named(this.label('m_talk'), this.promptWho.name());
     if (g.hud.lastPrompt !== text) g.hud.prompt('E', text);
   }
   // who the person is: a market keeper, a watchman, an elder or a priest, a man at arms
@@ -347,11 +348,11 @@ export class Social {
     const h = this.h;
     // the person of the open menu turns to face the hero
     const ma = this.menu && this.menu.a;
-    if (ma && ma.obj && !ma.sitting) { const p = ma.pos(_a); const want = Math.atan2(h.state.pos.x - p.x, h.state.pos.z - p.z); let d = want - ma.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); if (Math.abs(d) > 0.02) ma.yaw += d * 0.15; }
+    if (ma && ma.obj && !ma.sitting) { const p = ma.pos(_a); const want = Math.atan2(h.state.pos.x - p.x, h.state.pos.z - p.z); let d = want - ma.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); if (Math.abs(d) > 0.02) ma.yaw += d * turnK(this.poseDt); }
     for (const r of this.reacting.values()) {
       const a = r.a; if (!a.rig || skipped(a.rig)) continue;
       // the walker's people turn to the hero by themselves (main.js); the mission's people look at him (lookUntil)
-      if (a.kind === 'walker') { const p = a.pos(_a); const want = Math.atan2(h.state.pos.x - p.x, h.state.pos.z - p.z); let d = want - a.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); a.yaw += d * 0.15; }
+      if (a.kind === 'walker') { const p = a.pos(_a); const want = Math.atan2(h.state.pos.x - p.x, h.state.pos.z - p.z); let d = want - a.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); a.yaw += d * turnK(this.poseDt); }
       if (r.kind === 'namaste') applyPose(a.rig, a.obj, MOVES.namaste);
       else if (r.kind === 'bless') applyPose(a.rig, a.obj, MOVES.bless);
       else if (r.kind === 'step_back') applyPose(a.rig, a.obj, MOVES.stepBack);
