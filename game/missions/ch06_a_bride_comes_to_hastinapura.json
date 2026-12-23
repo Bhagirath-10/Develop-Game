@@ -178,6 +178,7 @@
     {
       "id": "arrival",
       "on_enter": [
+        {"do": "spawn_prop", "id": "street_crowd", "model": "street_crowd", "location": "loc_hastinapura_palace_gate"},
         { "do": "spawn_npc", "id": "yudhishthira", "npc": "npc_yudhishthira", "model": "royal", "location": "loc_hastinapura_palace_gate" },
         { "do": "spawn_npc", "id": "bhima", "npc": "npc_bhima", "model": "warrior", "location": "loc_hastinapura_palace_gate" },
         { "do": "spawn_npc", "id": "arjuna", "npc": "npc_arjuna", "model": "warrior", "location": "loc_hastinapura_palace_gate" },
@@ -192,6 +193,7 @@
           "params": { "conversation": "c_arrival" }, "show_blip": false
         }
       ],
+      "on_exit": [ {"do": "despawn", "id": "street_crowd"} ],
       "next": "cut_garlands"
     },
     {
@@ -420,7 +422,7 @@
             "hi": "वे जीवित हैं! वे जीवित हैं! पांडु के पुत्र आग से लौट आए!"
           },
           "view": "home_chariot",
-          "view_m": 11,
+          "view_m": 8.5,
           "acts": [{"id": "crowd", "act": "cheer"}, {"id": "yudhishthira", "act": "namaste"}, {"id": "bhima", "act": "wave"}]
         },
         {

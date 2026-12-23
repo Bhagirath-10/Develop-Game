@@ -151,16 +151,21 @@ function device(mode) {
 
 // The people in the stands of a contest field (land/towns.js, kind contest: four stands 50 m out, 46 m long, three rows):
 // about 390 seated people, 1 draw call, 18,000 triangles; the vertex shader moves them.  glad: they all throw up their arms.
-function crowd(glad) {
+// around: instead, about 90 people standing in a ring of 14 to 17 m round the place (a street full of people): 1 draw, 5,500 triangles.
+function crowd(glad, around) {
   const P = [], R = rnd(77), add = (geo, kind, arm, x, y, z, rx = 0, rz = 0) => { part(P, geo, 0xffffff, x, y, z, rx, 0, rz); const g = P[P.length - 1], n = g.attributes.position.count; g.setAttribute('bit', new THREE.BufferAttribute(new Float32Array(n * 2).map((_, i) => (i % 2 ? arm : kind)), 2)); };
-  add(box(0.46, 0.17, 0.52), 1, 0, 0, 0.1, -0.2); add(new THREE.CylinderGeometry(0.17, 0.21, 0.52, 5, 1, true), 1, 0, 0, 0.42, 0); add(new THREE.OctahedronGeometry(0.15, 0), 0, 0, 0, 0.83, 0); add(new THREE.ConeGeometry(0.17, 0.16, 5, 1, true), 2, 0, 0, 0.93, 0.02);
+  if (around) add(new THREE.CylinderGeometry(0.2, 0.27, 0.92, 5, 1, true), 1, 0, 0, -0.3, 0); else add(box(0.46, 0.17, 0.52), 1, 0, 0, 0.1, -0.2);
+  add(new THREE.CylinderGeometry(0.17, 0.21, 0.52, 5, 1, true), 1, 0, 0, 0.42, 0); add(new THREE.OctahedronGeometry(0.15, 0), 0, 0, 0, 0.83, 0); add(new THREE.ConeGeometry(0.17, 0.16, 5, 1, true), 2, 0, 0, 0.93, 0.02);
   for (const s of [-1, 1]) add(new THREE.CylinderGeometry(0.045, 0.06, 0.46, 3, 1, true), 0, 1, s * 0.24, 0.42, -0.08, 0.5, s * 0.15);
   const geo = mergeGeometries(P, false), M = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), at = [], tint = [], cap = [], ph = [], c = new THREE.Color();
   const cloth = [0xe9dfca, 0xd9c49a, 0xb5532b, 0xd98a1c, 0x8f2d25, 0x35608c, 0x4f7a4a, 0xe3d6b4, 0x7a4a6a], caps = [0xe9dfca, 0xb03a26, 0xd99a2b, 0x1a1412, 0x1a1412, 0x1a1412];
-  for (let side = 0; side < 4; side++) for (let row = 0; row < 3; row++) for (let k = 0; k < 41; k++) {
+  const look = () => { c.set(cloth[Math.floor(R() * cloth.length)]); tint.push(c.r, c.g, c.b); c.set(caps[Math.floor(R() * caps.length)]); cap.push(c.r, c.g, c.b); ph.push(R()); };
+  if (around) for (let k = 0; k < 92; k++) {
+    const a = k / 92 * Math.PI * 2 + (R() - 0.5) * 0.05, r = 14 + (k % 3) * 1.1 + R() * 0.6, s = 0.94 + R() * 0.14; q.setFromAxisAngle(up, a + (R() - 0.5) * 0.4); at.push(M.clone().compose(new THREE.Vector3(Math.sin(a) * r, 0.76 * s, Math.cos(a) * r), q, new THREE.Vector3(s, s, s))); look();
+  } else for (let side = 0; side < 4; side++) for (let row = 0; row < 3; row++) for (let k = 0; k < 41; k++) {
     if (R() > 0.8) continue; const a = side * Math.PI / 2, x = (k - 20) * 1.08 + (R() - 0.5) * 0.4, z = 48.35 + row * 1.65 + (R() - 0.5) * 0.25, y = [0.91, 1.77, 2.6][row] - 0.02, s = 0.92 + R() * 0.2;
     q.setFromAxisAngle(up, a + (R() - 0.5) * 0.5); at.push(M.clone().compose(new THREE.Vector3(x * Math.cos(a) + z * Math.sin(a), y, z * Math.cos(a) - x * Math.sin(a)), q, new THREE.Vector3(s, s, s)));
-    c.set(cloth[Math.floor(R() * cloth.length)]); tint.push(c.r, c.g, c.b); c.set(caps[Math.floor(R() * caps.length)]); cap.push(c.r, c.g, c.b); ph.push(R());
+    look();
   }
   geo.setAttribute('tint', new THREE.InstancedBufferAttribute(new Float32Array(tint), 3)); geo.setAttribute('cap', new THREE.InstancedBufferAttribute(new Float32Array(cap), 3)); geo.setAttribute('ph', new THREE.InstancedBufferAttribute(new Float32Array(ph), 1));
   const t = { value: 0 }, mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, name: 'stand_crowd' });
@@ -176,9 +181,10 @@ function crowd(glad) {
   const m = new THREE.InstancedMesh(geo, mat, at.length); at.forEach((x, i) => m.setMatrixAt(i, x)); m.name = 'stand_crowd'; m.frustumCulled = false; m.raycast = () => {}; m.onBeforeRender = () => { t.value = (performance.now() / 1000) % 5000; }; for (const g of P) g.dispose(); return m;
 }
 
-export const BIG = /^lac_house_(new|burning|ashes)$|^wood_on_fire(_\d+)?$|^drupada_device_(turning|hit)$/;
+export const BIG = /^lac_house_(new|burning|ashes)$|^wood_on_fire(_\d+)?$|^drupada_device_(turning|hit)$|^street_crowd$/;
 export function bigProp(model) {
   if (!BIG.test(model)) return null;
+  if (model === 'street_crowd') { const g = new THREE.Group(); g.add(crowd(true, true)); g.name = 'big:' + model; g.userData.big = true; return g; }
   const house = /^lac_house_(\w+)/.exec(model), dev = /^drupada_device_(\w+)/.exec(model), g = dev ? device(dev[1]) : house ? lacHouse(house[1]) : fireFront(Math.min(120, Number((/_(\d+)$/.exec(model) || [])[1] || 60)));
   g.name = 'big:' + model; g.userData.big = true; g.userData.mid = house ? [CX, 0, CZ] : dev ? [0, 0, -9] : [0, 0, 0]; return g;
 }

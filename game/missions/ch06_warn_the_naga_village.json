@@ -253,6 +253,7 @@
       "id": "into_the_forest",
       "checkpoint": true,
       "on_enter": [
+        {"do": "spawn_prop", "id": "near_fire", "model": "wood_on_fire_70", "location": "loc_naga_fire"},
         {
           "do": "start_timer",
           "timer": "ring",
@@ -297,6 +298,7 @@
     {
       "id": "the_headman",
       "on_enter": [
+        {"do": "despawn", "id": "near_fire"},
         {"do": "spawn_prop", "id": "near_fire", "model": "wood_on_fire_70", "location": "loc_naga_fire"},
         {
           "do": "spawn_npc",

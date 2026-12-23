@@ -905,8 +905,10 @@ export class DialoguePlayer {
     const c = this.cur; if (!c || c.conv.kind === 'cutscene') return false;
     const line = c.conv.lines[Math.min(this.line, c.conv.lines.length - 1)]; if (!line) return false;
     const sp = line.speaker; if (!sp || sp === 'hero' || sp === 'narrator') return false;
-    const d = c.ctx.playerDistanceTo(sp);
-    return d !== null && d > (c.conv.max_distance_m ?? 25);
+    let d = c.ctx.playerDistanceTo(sp); if (d === null) return false;
+    // one role spawned at two places (the farmers at the banyan, the farmers at the forest): the nearest one speaks
+    for (const e of c.ctx.cleanup) if (e.npcId === sp) { const m = c.ctx.playerDistanceTo(e.entityId); if (m !== null && m < d) d = m; }
+    return d > (c.conv.max_distance_m ?? 25);
   }
   nextLine() { if (this.cur && !this.waitingChoice && !this.paused) this.lineLeft = 0; }
   stopAll() { this.queue = []; this.cur = null; this.waitingChoice = false; this.unpause(); this.hub.hud.showSubtitle(null); }
