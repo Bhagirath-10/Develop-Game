@@ -49,6 +49,23 @@ export function writeSlotSync(slot, save, opts = {}) {
     try { const s = { ...save, header: { ...save.header, thumbnail: null } }; localStorage.setItem(pre() + slot, JSON.stringify(s)); return true; } catch { return false; }
   }
 }
+// many slots at once (saves read from a file, saves_safe.js): all of them, or on a full storage none (every slot as it
+// was).  The saves they replace stay as their copies where there is room.
+export function replaceSlots(saves) {
+  const P = pre(), old = new Map();
+  try { for (const slot of Object.keys(saves)) for (const k of [P + slot, P + slot + '.bak']) old.set(k, localStorage.getItem(k)); } catch { return false; }
+  const write = (map) => {
+    for (const k of old.keys()) localStorage.removeItem(k);          // (the room the old ones took)
+    for (const [slot, save] of Object.entries(saves)) localStorage.setItem(P + slot, JSON.stringify(map(save)));
+  };
+  let ok = false;
+  try { write((s) => s); ok = true; } catch {
+    try { write((s) => ({ ...s, header: { ...s.header, thumbnail: null } })); ok = true; } catch { /* not even without the pictures */ }
+  }
+  if (!ok) { try { for (const k of old.keys()) localStorage.removeItem(k); for (const [k, v] of old) if (v !== null) localStorage.setItem(k, v); } catch { /* they fitted before */ } return false; }
+  for (const slot of Object.keys(saves)) { const v = old.get(P + slot); if (v) { try { localStorage.setItem(P + slot + '.bak', v); } catch { break; } } }
+  return true;
+}
 export function deleteSlot(slot) { try { const P = pre(); localStorage.removeItem(P + slot); localStorage.removeItem(P + slot + '.bak'); return true; } catch { return false; } }
 
 // is the body what the checksum says?  (only to find damaged files, C11.5; not anti-cheat)

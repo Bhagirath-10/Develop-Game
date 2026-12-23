@@ -877,7 +877,7 @@ class Ui {
       this.memory = (save.body.journal && save.body.journal.remembered) || [];
       this.waypoint = null; this.setWaypoint(save.body.journal && save.body.journal.waypoint || null);
       // the save keeps the player's settings too (as asked for the preview; doc 11 C11.5 keeps them per device)
-      if (save.body.settings) for (const [k, v] of Object.entries(save.body.settings)) if (k in this.settings && k !== 'language') this.setSetting(k, v, true);
+      if (save.body.settings) for (const [k, v] of Object.entries(save.body.settings)) if (k in this.settings && k !== 'language' && typeof v === typeof this.settings[k] && !/[<>"]/.test(v)) this.setSetting(k, v, true);   // (a save read from a file may hold anything)
       storeSettings(this.settings);
       this.lastLoad = { slot, ...r, opened: pick.note || null };
       return r;
@@ -1213,6 +1213,7 @@ class Ui {
       openingPlan: () => ({ cold: COLD_OPEN.map((L) => lineSeconds(u.tx(L))), cards: 0.7 + 1.4 + 0.45 + TITLE_S + 0.45, intro: INTRO.map((L) => lineSeconds(u.tx(L))), loading: 0.4 + 0.4, fight: FIGHT.maxS - 5 }),
       // the cold open's fight: its state, and the end of it (as holding Skip does)
       fight: () => u.cold.fight.state(), fightResult: () => u.fightResult || null, skipFight: () => { if (u.cold.fight.on) u.cold.fight.finish('skipped'); return true; },
+      pause: (tab) => u.pause(tab), resume: () => u.resume(),   // (android/test/phone_check.mjs)
       _quit: () => u.quitToTitle(),        // (test_realplay.mjs: when the pause menu cannot be reached)
       skipToPlay: () => { u.introToken = null; u.stack = []; u.closeMap(); u.showLoading(false); u.setMode('play'); u.fade.classList.remove('on'); },
     };

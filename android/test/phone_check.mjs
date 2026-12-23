@@ -3,6 +3,8 @@
 // devtools socket (debug builds only) with plain CDP over Node's built-in WebSocket, and drives the game with real
 // touch input (adb shell input), the way a player's finger would.
 //
+// The saves go to a file and come back through Android's own file pickers, tapped as a player taps them (doc 21 M6).
+//
 // Checks: the app starts; the page loads with no errors; it picked the phone quality tier itself; frames keep coming;
 // a drag on the left half of the screen walks the hero; the hero's Sneak button crouches him (or RUN runs, ?controls=0); the app did not crash. Pictures of the phone screen and
 // report.json go to the folder given as the first argument.
@@ -287,6 +289,51 @@ if (heroCtl) {
     const t = await ev(`document.getElementById('run').textContent`);
     check('tapping RUN switches to running', t === 'WALK', { before: r.text, after: t });
   }
+}
+
+// 6b. all saves to a file and back through Android's own pickers (SaveFiles.java, preview/src/ui/saves_safe.js).  The
+// picker is another app: its buttons are found in the window list Android keeps (uiautomator) and tapped.
+{
+  const topApp = () => { try { return sh(`adb shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity'`); } catch { return ''; } };
+  const node = (re) => {               // the first node whose text or label fits, and its middle
+    let x = ''; try { sh('adb shell uiautomator dump /sdcard/window.xml'); x = sh('adb shell cat /sdcard/window.xml'); } catch { return null; }
+    for (const m of x.matchAll(/<node [^>]*>/g)) {
+      const at = (k) => (m[0].match(new RegExp(`${k}="([^"]*)"`)) || [])[1] || '';
+      const b = at('bounds').match(/\d+/g); if (!b || !(re.test(at('text')) || re.test(at('content-desc')))) continue;
+      return { x: (Number(b[0]) + Number(b[2])) / 2, y: (Number(b[1]) + Number(b[3])) / 2, text: at('text') };
+    }
+    return null;
+  };
+  const until = async (fn, s) => { for (let k = 0; k < s / 2; k++) { const r = await fn(); if (r) return r; await sleep(2000); } return null; };
+  const inPicker = () => until(() => /documentsui/i.test(topApp()), 60);
+  const tapNode = async (re, s = 60) => { const n = await until(() => node(re), s); if (n) sh(`adb shell input tap ${Math.round(n.x)} ${Math.round(n.y)}`); return n; };
+  const onPage = (sel) => ev(`(() => { const e = document.querySelector('${sel}'); if (!e) return null; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return r.width < 1 ? null : { x: (r.left + r.width / 2) * devicePixelRatio, y: (r.top + r.height / 2) * devicePixelRatio }; })()`);
+  const tapPage = async (sel) => { const p = await until(() => onPage(sel), 40); if (!p) return false; await inFront(); const q2 = (await onPage(sel)) || p; sh(`adb shell input tap ${Math.round(q2.x)} ${Math.round(q2.y)}`); return true; };
+  const modalText = (re) => until(async () => { const t = await ev(`document.querySelector('.ui-modal p')?.textContent || ''`); return t && re.test(t) ? t : null; }, 90);
+  const pic = (name, note) => { try { execSync(`adb exec-out screencap -p > ${OUT}/${name}.png`); console.log(`  [${secs()} s] ${name}.png (${note})`); } catch { /* no picture */ } };
+  const saved = () => ev(`(() => { const r = window.__preview.ui.saves2.raw('manual_01'); return r ? JSON.parse(r).header.saved_at : null; })()`);
+  closeDialogs(); await inFront();
+  await ev(`window.__preview.ui.saveTo('manual_01')`); const at0 = await saved();
+  await ev(`window.__preview.ui.pause('load')`); await sleep(3000);
+  const t1 = await tapPage('[data-ui="saves_to_file"]'); const p1 = t1 && (await inPicker());
+  const s1b = p1 ? await tapNode(/^save$/i) : null; pic('05_save_picker', 'Android asks where the saves go');
+  const said = s1b ? await modalText(/in the file/) : null;
+  let onDisk = ''; try { onDisk = sh(`adb shell "find /sdcard/ -name 'rathayuga-saves-*' -size +0 2>/dev/null"`); } catch { /* none */ }
+  check('To a file: Android\'s own picker opens, and the saves are written where it says', at0 && said && /rathayuga-saves-/.test(onDisk), { saved_at: at0, button: t1, picker: !!p1, save: s1b, said, onDisk, top: said ? undefined : topApp().trim() });
+  if (said) {
+    await tapPage('.ui-modal [data-ui="modal_yes"]'); await sleep(1500);
+    await ev(`(() => { for (const k of window.__preview.ui.saves2.keys()) localStorage.removeItem(k); })()`); const gone = await saved();
+    const t2 = await tapPage('[data-ui="saves_from_file"]'); const p2 = t2 && (await inPicker());
+    await sleep(2000); pic('05_open_picker', 'Android asks which file');
+    let f = p2 ? await tapNode(/^rathayuga-saves-/, 30) : null;
+    const ask = f ? await modalText(/Replace saves/) : null;
+    if (ask) await tapPage('.ui-modal [data-ui="modal_yes"]');
+    const done = ask ? await modalText(/read from the file/) : null; const back = await saved();
+    if (done) { shot('05_saves_back', 'the saves came back from the file'); await tapPage('.ui-modal [data-ui="modal_yes"]'); }
+    check('From a file: the file is picked in Android\'s own picker, and the deleted save is back', gone === null && done && back === at0, { gone, picker: !!p2, file: f, ask, done, back, top: done ? undefined : topApp().trim() });
+  }
+  if (!front()) await sleep(4000);
+  await ev(`window.__preview.ui.resume()`); await sleep(2000);
 }
 
 // 7. still no errors and no crash
