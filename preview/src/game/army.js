@@ -128,9 +128,9 @@ export class Army {
       elephant: this.sides.map((s) => Math.min(Number(s.cfg.elephants ?? 0), Math.round(B.elephant * s.share * 1.2))),
       banner: this.sides.map((s) => Math.min(Number(s.cfg.banners ?? 10), Math.round(B.banner * s.share * 1.2))),
     };
-    const mk = (kind, geo, hip) => {
+    const mk = (kind, geo, hip, near = 0) => {
       const total = this.counts[kind][0] + this.counts[kind][1]; if (!total) return null;
-      const g = geo(); const mat = armyMaterial(this.U, hip);
+      const g = geo(); const mat = armyMaterial(this.U, hip, near);
       const m = new THREE.InstancedMesh(g, mat, total);
       m.name = 'army_' + kind; m.frustumCulled = false; m.castShadow = false; m.receiveShadow = false;
       m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -140,7 +140,7 @@ export class Army {
       this.g.root.add(m);
       return m;
     };
-    this.meshes = { foot: mk('foot', soldierGeometry, 0.8), chariot: mk('chariot', chariotGeometry, 0.95), horse: mk('horse', horsemanGeometry, 0.95), elephant: mk('elephant', elephantGeometry, 1.4), banner: mk('banner', bannerGeometry, 0) };
+    this.meshes = { foot: mk('foot', soldierGeometry, 0.8), chariot: mk('chariot', chariotGeometry, 0.95), horse: mk('horse', horsemanGeometry, 0.95), elephant: mk('elephant', elephantGeometry, 1.4, 30), banner: mk('banner', bannerGeometry, 0) };
     // arrows in the air: short lines (one draw call, only while a volley flies)
     const ag = new THREE.BufferGeometry(); ag.setAttribute('position', new THREE.BufferAttribute(new Float32Array(96 * 6), 3));
     this.arrowLines = new THREE.LineSegments(ag, new THREE.LineBasicMaterial({ color: 0x2a2016 })); this.arrowLines.frustumCulled = false; this.arrowLines.visible = false; this.arrowLines.name = 'army_arrows';
@@ -542,6 +542,8 @@ export class Army {
       // tests: the foes the hero may strike now, nearest first (metres, the camera-relative bearing in degrees, label)
       foes: () => { const h = g.heroF0(); return g.sys.foes().filter((x) => !x.gone && x.pos).map((x) => { const dx = x.pos.x - h.x, dz = x.pos.z - h.z; return { id: x.id, local: x.localId || x.npcId, d: +Math.hypot(dx, dz).toFixed(1), yaw: Math.atan2(dx, dz) }; }).sort((a, b) => a.d - b.d).slice(0, 8); },
       hp: () => Math.round(g.sys.heroHp),
+      // the draws the armies add: every visible mesh, line and point set of the army (one draw each: no shadow, no groups)
+      draws: () => { let n = 0; g.root.traverse((o) => { if (!/^army_/.test(o.name)) return; let v = true; for (let p = o; p && p !== g.root; p = p.parent) if (!p.visible) v = false; if (v && (o.isMesh || o.isPoints || o.isLine)) n += Array.isArray(o.material) ? o.material.length : 1; if (v && o.name === 'army_elephant_near') o.traverse((c) => { if (c !== o && c.isMesh && c.visible) n++; }); }); return n; },
       steady: (on = true) => { g.sys.hpFloor = on ? 1 : 0; g.sys.heroHp = 100; },
       morale: (own, foe) => { if (own != null) this.sides[0].morale = own; if (foe != null) this.sides[1].morale = foe; },
       hero: (() => { if (!this.F) return null; const h = this.g.heroF0(); return Math.round(flat(h).sub(flat(this.F.front)).dot(this.F.fwd)); })(),

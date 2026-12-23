@@ -10,7 +10,7 @@ export const PW = {
     patra: 'Patra', patra_long: 'Patra · messages', tab_msgs: 'Messages', tab_contacts: 'Friends', tab_tasks: 'Tasks',
     runner_brings: 'News from {who}', no_msgs: 'No messages yet.',
     new: 'new', from: 'From', chapter: 'Chapter', back: 'Back', close: 'Close', mark_place: 'Mark it', waymark_set: 'Marked: {place}',
-    help_kb: 'B or Esc: close · Q / E: tabs · ↑ ↓: choose · Enter: open · Backspace: back', help_pad: 'Back or B: close · LB / RB: tabs · A: open', help_touch: 'Tap to read',
+    help_kb: 'U or Esc: close · Q / E: tabs · ↑ ↓: choose · Enter: open · Backspace: back', help_pad: 'Back or B: close · LB / RB: tabs · A: open', help_touch: 'Tap to read', help_touch2: 'Tap to choose',
     // contacts (a doota, a messenger, carries the word)
     c_horse: 'Call horse', c_horse_sub: 'A boy brings it', c_horse_sent: 'Your horse is coming',
     c_chariot: 'Call chariot', c_chariot_sub: 'Your driver brings it', c_chariot_sent: 'Your chariot is coming',
@@ -37,7 +37,7 @@ export const PW = {
     patra: 'पत्र', patra_long: 'पत्र · संदेश', tab_msgs: 'संदेश', tab_contacts: 'परिचित', tab_tasks: 'काम',
     runner_brings: '{who} का संदेश', no_msgs: 'अभी कोई संदेश नहीं।',
     new: 'नया', from: 'भेजने वाला', chapter: 'अध्याय', back: 'वापस', close: 'बंद करो', mark_place: 'चिह्न लगाओ', waymark_set: 'चिह्न: {place}',
-    help_kb: 'B या Esc: बंद · Q / E: टैब · ↑ ↓: चुनो · Enter: खोलो · Backspace: वापस', help_pad: 'Back या B: बंद · LB / RB: टैब · A: खोलो', help_touch: 'पढ़ने को छुओ',
+    help_kb: 'U या Esc: बंद · Q / E: टैब · ↑ ↓: चुनो · Enter: खोलो · Backspace: वापस', help_pad: 'Back या B: बंद · LB / RB: टैब · A: खोलो', help_touch: 'पढ़ने को छुओ', help_touch2: 'चुनने को छुओ',
     c_horse: 'घोड़ा बुलाओ', c_horse_sub: 'एक बालक लाएगा', c_horse_sent: 'घोड़ा आ रहा है',
     c_chariot: 'रथ बुलाओ', c_chariot_sub: 'सारथी लाएगा', c_chariot_sent: 'रथ आ रहा है',
     c_help: '{friend} से पूछो', c_help_sub: 'सलाह लो',
