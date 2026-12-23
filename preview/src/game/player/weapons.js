@@ -102,7 +102,7 @@ const HAND = { sword: [0, 0, -Math.PI / 2], mace: [0, 0, -Math.PI / 2], spear: [
 // the bone moves from there.  So a place given for a standing man is right when he sits, kneels, bows, rolls or lies.
 // (It hung at a standing man's height: he sat down and his shield stayed in the air over his head.)
 const HANGS = { back: ['DEF-spine.002', 'DEF-spine.003', 'DEF-spine.001'], waist: ['DEF-spine', 'DEF-spine.001'] };
-const SHIELD_R = 0.36;                    // m: the shield's half height
+const SHIELD_R = 0.34;                    // m: the shield's half height
 const _rest = new THREE.Matrix4(), _obj = new THREE.Matrix4();
 function restInverse(rig, bone) {         // of the bone, in the standing body (riding.js restOf)
   let m = null; rig.root.traverse((o) => { if (m || !o.isSkinnedMesh) return; const i = o.skeleton.bones.indexOf(bone); if (i >= 0) m = o.skeleton.boneInverses[i]; }); return m;
