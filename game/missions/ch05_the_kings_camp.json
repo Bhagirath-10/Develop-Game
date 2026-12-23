@@ -128,6 +128,7 @@
     {
       "id": "cross_river",
       "on_enter": [
+        {"do": "spawn_npc", "id": "ox", "npc": "npc_x_runaway_ox", "model": "ox_draught", "location": "loc_ganga_grama_s"},
         {
           "do": "spawn_prop",
           "id": "obj_gift_cart_1",
@@ -197,6 +198,7 @@
       "on_enter": [
         {"do": "despawn", "id": "ferryman"},
         {"do": "spawn_npc", "id": "ferryman", "npc": "npc_s_navika", "model": "porter", "location": "loc_kampilya_ferry"},
+        { "do": "despawn", "id": "ox" },
         { "do": "spawn_npc", "id": "ox", "npc": "npc_x_runaway_ox", "model": "ox_draught", "location": "loc_kampilya_ferry" },
         { "do": "set_npc_task", "id": "ox", "task": "flee" },
         { "do": "play_dialogue", "conversation": "c_ox" }

@@ -1,6 +1,7 @@
 // Loading by hand (collect with params.carry_to: a cart or a place): the hero takes one thing at a time into his arms,
 // walks it over and puts it down; there it stays, and then it counts.  params.walk_only: the thing is heavy or breaks:
 // he may walk with it; when he runs for a second it slips and lies where it was (the medals count the crack themselves).
+// More than 80 m from pile to place: nothing is carried, a thing counts when he picks it up.
 // Without it he cannot run with his arms full, that is all.  A few hundred triangles and one draw call for each thing.
 import * as THREE from 'three';
 import { plainProp } from './prop_plain.js';
@@ -8,7 +9,7 @@ import { plainProp } from './prop_plain.js';
 const WORDS = { slip: { en: 'It slipped! Walk with it.', hi: 'हाथ से फिसल गया! चलकर ले जाओ।' }, to: { en: 'Carry it over', hi: 'इसे वहाँ ले जाओ' } };
 const flat = (v) => new THREE.Vector3(v.x, 0, v.z);
 const P = (d, k) => (d && d.params ? d.params[k] : undefined);
-const REACH = 2.4;
+const REACH = 2.4, FAR = 80;
 // one thing out of a pile's name: jar_sealed_x6 -> jar_sealed
 const one = (model) => String(model || 'sack').replace(/_x\d+$|_\d+$/, '');
 
@@ -20,6 +21,8 @@ export class Loads {
     if (!P(d, 'carry_to')) return; this.def = d; const g = this.g; let i = 0;
     for (const x of this.sys.entities(d.target)) if (x.look) { x.look.visible = false; this.hid.push(x.look); this.model = one(x.model); }
     if (!this.model) this.model = one((d.target || '').replace(/^(obj|item)_/, '').replace(/s$/, ''));
+    const far = this.sys.pickups.find((p) => p.objectiveId === d.id), dest = this.goal();
+    if (far && dest && flat(far.pos).distanceTo(flat(dest)) > FAR) { this.def = null; this.model = null; for (const l of this.hid) l.visible = true; this.hid = []; return; }      // too far to walk once for each: picked up as before
     // the pile stands a few steps from where it goes (the mission puts the cart and the jars on one spot)
     const to = this.goal(), mine = this.sys.pickups.filter((p) => p.objectiveId === d.id); let base = null;
     if (to && mine.length && flat(mine[0].pos).distanceTo(flat(to)) < 6) { const w = flat(g.heroF0()).sub(flat(to)); if (w.length() < 1) w.set(1, 0, 0); base = g.free(to.clone().addScaledVector(w.normalize(), 8), 4, 1.2); }

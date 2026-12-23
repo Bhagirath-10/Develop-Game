@@ -25,7 +25,7 @@ export class BoatRide {
     const O = this.on, g = this.g, hc = g.c.heroControls, x = this.sys.entities(O.c.boat)[0], hero = g.heroF0(); if (!hc || !x) return;
     let best = null; for (let r = 0; r <= 90 && !best; r += 6) for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, p = hero.clone().add(V(Math.sin(a) * r, 0, Math.cos(a) * r)); if (this.wet(p) && this.wet(p.clone().add(V(Math.sin(a) * 4, 0, Math.cos(a) * 4)))) { best = p.add(V(Math.sin(a) * 4, 0, Math.cos(a) * 4)); break; } if (!r) break; }
     if (!best) return; const mt = hc.mount; if (mt.driving) mt.leaveChariot(); else if (mt.riding) mt.dismount(true);
-    const goal = this.goalAt(), to = goal ? flat(goal).sub(flat(best)) : V(0, 0, 1); O.yaw = Math.atan2(to.x, to.z); best.y = DECK; g.placeHero(best, O.yaw); O.boat = x; O.aboard = true; if (x.look) x.look.position.copy(x.base || x.pos);      // (a thing spawned at his feet is shown a little aside: game.js)
+    const goal = this.goalAt(), to = goal ? flat(goal).sub(flat(best)) : V(0, 0, 1); O.yaw = Math.atan2(to.x, to.z); best.y = DECK; g.placeHero(best, O.yaw); O.boat = x; O.aboard = true; if (x.look) { x.look.position.copy(x.base || x.pos); O.oarLook = this.paddle(); x.look.add(O.oarLook); }      // (a thing spawned at his feet is shown a little aside: game.js)
     const m = hc.moves, depth = m.waterDepth, floor = hc.floorAt; O.undo = () => { m.waterDepth = depth; hc.floorAt = floor; };
     m.waterDepth = () => 0;                      // he stands in the boat, he does not swim; the bank stops the boat
     hc.floorAt = (p) => { const h = hc.world.heightAt(p, false); return h !== null && h < WATER_Y - DEEP ? DECK : null; };
@@ -33,8 +33,12 @@ export class BoatRide {
     this.say('go', 3); if (O.c.logs) O.told = 5;
   }
   end(ashore) {
-    const O = this.on; if (!O) return; this.on = null; if (O.undo) O.undo(); for (const n of O.crew || []) n.ai = null; for (const l of O.logs) this.g.root.remove(l.o);
+    const O = this.on; if (!O) return; this.on = null; if (O.undo) O.undo(); if (O.oarLook && O.oarLook.parent) O.oarLook.parent.remove(O.oarLook); for (const n of O.crew || []) n.ai = null; for (const l of O.logs) this.g.root.remove(l.o);
     if (O.aboard && ashore) { this.on = O; const goal = this.goalAt(); this.on = null; const g = this.g, hero = g.heroF0(); if (goal && flat(goal).distanceTo(flat(hero)) < 90) { const at = g.onGround(g.free(goal.clone(), 8, 0.6)); if (at.y > WATER_Y - 0.3) { g.placeHero(at, g.state.yaw); (O.crew || []).forEach((n, i) => this.sys.moveThing(n, g.onGround(at.clone().add(V(1.6 + i, 0, 1))))); } } }
+  }
+  // his paddle: it dips beside the boat as he rows
+  paddle() {
+    const o = new THREE.Group(), m = this.bark || (this.bark = new THREE.MeshStandardMaterial({ color: 0x5a4028, roughness: 1 })); const s = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.026, 1.7, 6), m), b = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.46, 0.03), m); b.position.y = -0.95; s.position.y = -0.1; o.add(s, b); return o;
   }
   trunk() {
     const o = new THREE.Group(), R = this.bark || (this.bark = new THREE.MeshStandardMaterial({ color: 0x33241a, roughness: 1 })); const t = new THREE.Mesh(this.stem || (this.stem = new THREE.CylinderGeometry(0.24, 0.32, 4.4, 8).rotateZ(Math.PI / 2)), R); t.position.y = 0.06; o.add(t);
@@ -54,6 +58,7 @@ export class BoatRide {
     O.t += dt; let d = S.yaw - O.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); O.yaw += d * Math.min(1, dt * 2.4);
     const at = hero.clone(); at.y = WATER_Y - 0.1 + Math.sin(O.t * 1.7) * 0.03; this.sys.moveThing(O.boat, at); if (O.boat.look) O.boat.look.rotation.y = O.yaw; else O.boat.obj.rotation.y = O.yaw;
     if (S.speed > 0.4 && g.c.heroControls.heroGesture) { O.oar = (O.oar || 0) - dt; if (O.oar <= 0) { O.oar = 1.1; g.c.heroControls.heroGesture('work_row', 1.05); } }
+    if (O.oarLook) { const w = O.oar === undefined ? 0 : (1.1 - O.oar) / 1.1 * Math.PI * 2; O.oarLook.position.set(-0.42, 1.12, 0.42 + Math.cos(w) * 0.22); O.oarLook.rotation.set(-0.35 * Math.cos(w), 0, -0.42 + Math.sin(w) * 0.12); }
     O.crew.forEach((n, i) => { const p = at.clone().add(V(-Math.sin(O.yaw), 0, -Math.cos(O.yaw)).multiplyScalar(1.1 + i * 0.9)); p.y = DECK; n.pos.copy(p); n.obj.position.copy(p); n.yaw = O.yaw; n.obj.rotation.y = O.yaw; n.speed = 0; });
     if (!O.c.logs || !goal) return; const dir = flat(goal).sub(flat(hero)); if (dir.length() < 24) { for (const l of O.logs) l.o.visible = false; return; } dir.normalize();
     if (O.told !== undefined) { O.told -= dt; if (O.told > 0) return; O.told = undefined; this.say(O.c.burning ? 'fire' : 'logs', 3); }

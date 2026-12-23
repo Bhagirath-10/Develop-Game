@@ -792,7 +792,7 @@ Rules for every type:
 | `head_start_m`, `lose_distance_m` (a chase) | How far ahead the runner is, and when he is lost |
 | `looks_back_s`, `lead_m` (a follow) | He looks back every so many seconds: stand still |
 | `comes_and_goes`: { who, at, away_m, gone_s, stay_s }, `sight_m` | A watcher comes, looks round and goes again |
-| `carry_to`: a place or a spawned thing (`collect`) | One thing at a time in his arms; `walk_only`: running makes it slip |
+| `carry_to`: a place or a spawned thing (`collect`) | One thing at a time in his arms; `walk_only`: running makes it slip; more than 80 m from the pile to the place: nothing is carried, it counts when picked up |
 | `trail_to`, `trail_from`, `short_m`, `trail_look` (`collect`) | The things lie in a line, as a trail to follow |
 | `spot_by`, `see_m` (`collect`) | Seen in passing, not picked up |
 | `activity` with a place (`wait`) | Work with a bar; it goes on only there and only while he stands still |
