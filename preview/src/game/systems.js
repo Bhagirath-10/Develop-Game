@@ -14,7 +14,7 @@
 import * as THREE from 'three';
 import { flatM, isChase, routeEnd, between } from './mission.js';
 import { strawTarget } from './archery.js';
-import { mgw, reciteWord } from './minigame_words.js';
+import { mgw, mgTitle, reciteParts, reciteWord } from './minigame_words.js';
 import { audio } from '../audio/audio.js';
 import { gltfLoader } from '../gltf.js';
 import { makeChariot, makeHorse, CHARIOT } from './player/mount.js';
@@ -694,16 +694,13 @@ export class MissionWorld {
     const p = e.params || {};
     this.closeMinigame();
     const mg = { minigame: e.minigame, objectiveId: e.objectiveId, params: p, round: 0, wins: 0, mistakes: 0, t: 0 };
-    if (/recite/.test(e.minigame)) {
-      let words = Array.isArray(p.words) ? p.words.map(String) : null;
-      if (!words && p.message_text) words = c.text(p.message_text).split(/\s+/).filter(Boolean);
-      if (!words && p.message_flag) { const v = c.getFlag(p.message_flag); if (Array.isArray(v)) words = v.map(String); else if (typeof v === 'string' && /[|\s]/.test(v)) words = v.split(/[|\s]+/).filter(Boolean); }     // the data keeps them as a|b|c
-      if (!words || !words.length) {
-        words = ['word', 'for', 'word', 'as', 'it', 'was', 'given'];
-        this.gap('systems', 'recite:' + e.objectiveId, `recite ${e.objectiveId}: no words in the file (params.words / message_text / message_flag): placeholder words`);
+    if (/recite/.test(e.minigame) && p.mode !== 'conch_breath') {      // (the conch: breaths blown at the right moment)
+      let R = reciteParts(p, this.g.hud.lang, p.message_text ? c.text(p.message_text) : '', p.message_flag ? c.getFlag(p.message_flag) : null, (i) => hash(e.objectiveId + ':' + i));
+      if (!R) {
+        R = { words: ['word', 'for', 'word', 'as', 'it', 'was', 'given'] };
+        this.gap('systems', 'recite:' + e.objectiveId, `recite ${e.objectiveId}: no words in the file (params.words / verses / message_text / message_flag): placeholder words`);
       }
-      if (this.g.hud.lang === 'hi') { const w2 = words.filter((w) => reciteWord('hi', w) !== '—'); if (w2.length >= 3) words = w2; }     // (Hindi has no 'the')
-      mg.kind = 'recite'; mg.words = words.slice(0, 12); mg.rounds = mg.words.length; mg.allowed = Number(p.max_mistakes) || 2;
+      Object.assign(mg, { kind: 'recite', words: R.words, asks: R.asks || null, opts: R.opts || null, learn: !!R.learn, rounds: R.words.length, allowed: Number(p.max_mistakes) || 2 });
     } else {
       mg.kind = 'timing';
       mg.rounds = Number(p.rounds) || Number(p.falls_to_win) * 2 - 1 || Number(p.throws) || Number(p.need_wins) * 2 - 1 || 3;
@@ -717,10 +714,11 @@ export class MissionWorld {
   nextRound() {
     const mg = this.mg; if (!mg) return;
     if (mg.kind === 'recite') {
+      if (mg.opts) { mg.options = mg.opts[mg.round]; this.drawMinigame(); return; }
       const right = mg.words[mg.round];
       const others = [...new Set(mg.words.filter((w) => w !== right))];
       const opts = [right];
-      for (let i = 0; opts.length < 3 && i < others.length; i++) opts.push(others[(mg.round * 7 + i * 3) % others.length]);
+      for (let i = 0; opts.length < 3 && i < others.length; i++) opts.push(others[(mg.round * 7 + i * (others.length % 3 ? 3 : 1)) % others.length]);      // (step 3, but 1 where 3 would come back to the same word)
       while (opts.length < 3) opts.push(['silver', 'ninety', 'eastern', 'river'][opts.length]);
       const k = hash(mg.objectiveId + mg.round) % opts.length; [opts[0], opts[k]] = [opts[k], opts[0]];
       mg.options = [...new Set(opts)];
@@ -730,6 +728,7 @@ export class MissionWorld {
   // the player's answer (recite) or press (timing); the autopilot calls the same
   answer(word) {
     const mg = this.mg; if (!mg || mg.kind !== 'recite') return;
+    if (mg.learn) { mg.learn = false; this.drawMinigame(); return; }        // he has heard it: now he says it back
     if (word !== mg.words[mg.round]) { mg.mistakes++; this.g.bus.emit('ReciteMistake', { objectiveId: mg.objectiveId }); this.g.hud.toast('✗', 1); if (mg.mistakes > mg.allowed + mg.words.length) this.finishMinigame(false); return; }
     mg.round++;
     if (mg.round >= mg.rounds) this.finishMinigame(mg.mistakes <= mg.allowed); else this.nextRound();
@@ -768,11 +767,16 @@ export class MissionWorld {
     }
     // a short title and the round in the player's language; no key numbers on a phone (src/game/minigame_words.js)
     const lang = this.g.hud.lang, touch = document.body.classList.contains('hero-touch') || matchMedia('(pointer: coarse)').matches;
-    const title = `${mgw(lang, mg.minigame)} <small style="color:#c9b896">${mgw(lang, 'round', { n: Math.min(mg.round + 1, mg.rounds), of: mg.rounds })}</small>`;
+    const title = `${mgTitle(lang, mg.minigame, this.g.def && this.g.def.id, mg.objectiveId)} <small style="color:#c9b896">${mgw(lang, 'round', { n: Math.min(mg.round + 1, mg.rounds), of: mg.rounds })}</small>`;
     if (mg.kind === 'recite') {
-      el.innerHTML = `<div>${title}</div><div style="margin:6px 0;color:#c9b896">${mg.words.slice(0, mg.round).map((w) => reciteWord(lang, w)).join(' ')} …</div>` +
-        mg.options.map((w, i) => `<button type="button" data-w="${i}" style="margin:3px;padding:5px 12px;font:15px system-ui;background:#2a1e12;color:#fff;border:1px solid #d9a441;border-radius:4px">${touch ? '' : `${i + 1}. `}${reciteWord(lang, w)}</button>`).join('');
+      const cap = (t) => t.replace(/^./, (x) => x.toUpperCase()), say = (w) => cap(reciteWord(lang, w));
+      const long = mg.words.some((w) => reciteWord(lang, w).length > 16);       // whole sentences: one under the other
+      const head = mg.learn ? mg.words.map(say).join(long ? '<br>' : ' · ') : mg.asks ? mg.asks[mg.round] : mg.words.slice(0, mg.round).slice(long ? -1 : 0).map((w) => reciteWord(lang, w)).join(' ') + ' …';
+      const btn = (t, k) => `<button type="button" data-w="${k}" style="margin:3px;padding:5px 12px;font:15px system-ui;background:#2a1e12;color:#fff;border:1px solid #d9a441;border-radius:4px${long && !mg.learn ? ';display:block;width:calc(100% - 6px);text-align:left' : ''}">${t}</button>`;
+      el.innerHTML = `<div>${mg.learn ? mgw(lang, 'learn') : title}</div><div style="margin:6px 0;color:${mg.learn || mg.asks ? '#fff' : '#c9b896'};white-space:${mg.opts ? 'pre-wrap' : 'normal'}">${head}</div>` +
+        (mg.learn ? btn((touch ? '' : '1. ') + mgw(lang, 'learned'), 0) : mg.options.map((w, k) => btn((touch ? '' : `${k + 1}. `) + say(w), k)).join(''));
       el.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => this.answer(mg.options[Number(b.dataset.w)])));
+      el.style.marginTop = '0'; const over = el.getBoundingClientRect().bottom - innerHeight + 8; if (over > 0) el.style.marginTop = `${-over}px`;       // a long one on a small phone goes up
     } else {
       el.innerHTML = `<div>${title} · ${mgw(lang, 'wins', { n: mg.wins, of: mg.need })}</div><div style="position:relative;height:16px;margin:8px 0;background:#3a2c1c;border-radius:3px">` +
         `<b style="position:absolute;left:${mg.zone[0] * 100}%;width:${(mg.zone[1] - mg.zone[0]) * 100}%;top:0;bottom:0;background:#6a8a3a"></b><i style="position:absolute;top:-3px;width:4px;height:22px;background:#ffd640;left:0"></i></div><small>${mgw(lang, touch ? 'help_touch' : 'help_kb')}</small>`;
