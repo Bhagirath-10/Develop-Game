@@ -14,6 +14,7 @@
 import * as THREE from 'three';
 import { TWW } from './activities_twists_words.js';
 import { NAMES } from './text.js';
+import './side_names.js';                   // the names of the side missions' own people
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const flat = (v) => V(v.x, 0, v.z);

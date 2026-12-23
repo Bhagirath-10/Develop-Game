@@ -77,6 +77,7 @@ jobs:
           node test_doc21.mjs
           node test_reach.mjs
           AUDIT_ONLY=side_ AUDIT_STRICT=side_ node audit_walks.mjs
+          node test_mappaint.mjs
           node test_places.mjs
           node test_tallies.mjs
           node test_order.mjs

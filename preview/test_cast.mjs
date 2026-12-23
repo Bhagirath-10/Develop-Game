@@ -197,10 +197,11 @@ const LINE = async (list) => {
     const id = 'line_' + (window.__lineN = (window.__lineN || 0) + 1);
     const row = Math.floor(i / wide), x = (i % wide) - (wide - 1) / 2;
     const at = g.heroF0().addScaledVector(f, close ? -0.4 : 3.4 + row * 1.9).addScaledVector(r, -(x + (row % 2) * 0.5) * (close ? 0.85 : 0.95));
-    if (q.char) { const o = g.sys.specFor; g.sys.specFor = () => ({ char: q.char }); try { g.spawnNpc({ npcId: 'npc_' + q.char, model: 'world', entityId: id }); } finally { g.sys.specFor = o; } } else g.spawnNpc({ ...q, entityId: id });
+    if (q.char) { const o = g.sys.specFor; g.sys.specFor = () => ({ char: q.char }); try { g.spawnNpc({ npcId: (/^p_/.test(q.char) ? 'npc_look_' : 'npc_') + q.char, model: 'world', entityId: id }); } finally { g.sys.specFor = o; } } else g.spawnNpc({ ...q, entityId: id });
     const n = g.npcs.get(id); g.placeNpc(n, g.onGround(at)); n.yaw = yaw + Math.PI; n.obj.rotation.y = n.yaw; n.faceTarget = g.heroF0().addScaledVector(f, -30); ids.push(id);
   });
   // (by the clock: 3000 looks took over two hours on a slow machine, when one of them never came)
+  // (the three heroes under another name: the game never shows the one who is played a second time, heroes.js doubles)
   while (performance.now() - t < 300000 && !ids.every((i) => g.npcs.get(i).loaded)) await new Promise((ok) => setTimeout(ok, 100));
   if (h && h.pad) h.pad();
   return ids.map((i) => { const n = g.npcs.get(i); return { id: i, want: n.spec.char, char: n.charId, loaded: n.loaded, rig: !!n.rig, clips: !!(n.rig && n.rig.anim), lap: n.rig && n.rig.anim && n.rig.anim.by.sit_cross ? n.rig.anim.by.sit_cross.lap || 0 : null, height: n.height ? +n.height.toFixed(2) : null, standIn: n.standIn, wants: (n.rig && n.rig.wants) || null, shown: n.obj.visible, ms: Math.round(performance.now() - t) }; });
