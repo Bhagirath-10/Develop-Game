@@ -18,7 +18,6 @@ import { inPicture } from './comings.js';
 
 const LOOK_S = 0.55, STUCK_S = 5, ASIDE_S = 1.2, FAIL_S = 6, NEAR_M = 0.8;
 const BUDGET_MS = 1.5, BUDGET_TEST_MS = 12;
-const BUDGET_WHOLE_MS = 4;          // (a whole way through a city, once at the start of a stage: a second of work in all)
 const AFLOAT = /boat|raft|ferry|dugout|barge|canoe|float/i;          // things that go on the water: their way is the water
 const d2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const _a = new THREE.Vector3(), _d = new THREE.Vector3();
@@ -51,7 +50,7 @@ export class Ways {
   seen(p) { const g = this.g; return inPicture(g.c && g.c.camera, g.sceneOf(new THREE.Vector3(p.x, p.y ?? 0, p.z)), 1, 80); }
 
   // ------------------------------------------------------------------ the planning: one at a time, a little a step
-  tick(dt) { this.t += dt; const auto = this.g.autopilot && this.g.autopilot.on; if (this.job || this.queue.length) this.pump(auto ? BUDGET_TEST_MS : (this.job || this.queue[0]).whole ? BUDGET_WHOLE_MS : BUDGET_MS); }
+  tick(dt) { this.t += dt; const auto = this.g.autopilot && this.g.autopilot.on; if (this.job || this.queue.length) this.pump(auto ? BUDGET_TEST_MS : BUDGET_MS); }
   ask(n, from, goal, swim) {
     const w = n.way; if (w.asked) return; w.asked = true; w.since = 0;
     this.queue.push({ n, w, from: this.km(from), goal: { x: goal.x, y: goal.y, z: goal.z }, to: this.km(goal), swim });
@@ -59,9 +58,9 @@ export class Ways {
   pump(ms) {
     const t0 = performance.now();
     while (this.job || this.queue.length) {
-      if (!this.job) { const q = this.queue.shift(); if (!q.whole && (q.n.gone || q.n.way !== q.w)) { q.w.asked = false; continue; } q.run = this.planner.plan(q.from, q.to, { swim: q.swim }); this.job = q; this.counts.plans++; }
+      if (!this.job) { const q = this.queue.shift(); if (q.n.gone || q.n.way !== q.w) { q.w.asked = false; continue; } q.run = this.planner.plan(q.from, q.to, { swim: q.swim }); this.job = q; this.counts.plans++; }
       let r; try { r = this.job.run.next(); } catch (e) { this.error = String(e && e.message); r = { done: true, value: null }; }
-      if (r.done) { const q = this.job; this.job = null; if (q.whole) this.gotWhole(q, r.value); else this.got(q, r.value); }
+      if (r.done) { const q = this.job; this.job = null; this.got(q, r.value); }
       if (performance.now() - t0 > ms) break;
     }
     this.ms = performance.now() - t0;
@@ -199,12 +198,6 @@ export class Ways {
   }
   // a whole long way, piece by piece (km points without the first), or null
   whole(a, b, swim) { const c = []; let at = a; for (let i = 0; i < 20; i++) { const r = this.planNow(at, b, swim); if (!r.ok) return null; c.push(...r.path.slice(1)); if (!r.more) return c; at = r.end; } return null; }
-  // the same without a stop in the picture: some frames later done(points or null) is called (a trail laid through a city)
-  wholeSoon(a, b, swim, done) { this.queue.unshift({ from: a, to: b, swim, whole: { c: [], k: 0, done } }); }
-  gotWhole(q, r) {
-    const w = q.whole; if (!r || !r.ok || ++w.k > 20) { w.done(null); return; } w.c.push(...r.path.slice(1));
-    if (r.more) this.queue.unshift({ ...q, run: null, from: r.end }); else w.done(w.c);
-  }
   // the course of a race with the walls and rivers in it gone round: the marks' points with the corners between (km)
   course(start, marks) {
     const out = [], known = new Map(); let a = start;

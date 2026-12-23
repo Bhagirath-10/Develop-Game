@@ -441,9 +441,7 @@ export class MissionWorld {
     if (this.entities(d.target).some((x) => x.pickups && x.pickups.length)) return;
     const spots = [], end = P(d, 'trail_to') && this.entityPos(P(d, 'trail_to')), from = end && this.entityPos(P(d, 'trail_from')) || g.heroF0();
     if (end) {      // params.trail_to: a trail of dropped things from the hero (or trail_from) to a place, the last one shortly before it
-      // straight at once; a moment later, when the way is found, along the streets as one walks (trailWay)
-      for (const q of this.trailSpots(d, from, end, null)) spots.push({ pos: q, itemId: d.target.startsWith('item_') ? d.target : null, entityId: ents[0] && ents[0].id, tag: d.target, trail: P(d, 'trail_look') || 'heap' });
-      this.trailWay(d, from.clone(), end.clone());
+      for (const q of this.trailSpots(d, from, end)) spots.push({ pos: q, itemId: d.target.startsWith('item_') ? d.target : null, entityId: ents[0] && ents[0].id, tag: d.target, trail: P(d, 'trail_look') || 'heap' });
     } else if (ents.length) {
       const per = Math.ceil(n / ents.length);
       for (const x of ents) for (let i = 0; i < per && spots.length < n; i++) spots.push({ pos: x.pos.clone().add(V(Math.sin(i * 2.4) * 0.8 * (i > 0), 0, Math.cos(i * 2.4) * 0.8 * (i > 0))), entityId: x.id, tag: x.localId });
@@ -464,26 +462,18 @@ export class MissionWorld {
     this.loads.begin(d);
     void c;
   }
-  // where the pieces of a trail lie: on the line from -> end, or along the way through the streets (km points)
-  trailSpots(d, from, end, walk) {
-    const n = d.count > 0 ? d.count : 1, pts = [flat(from), ...(walk && walk.length ? walk.map((k) => { const q = this.ways.f0(k); return V(q.x, 0, q.z); }) : [flat(end)])], out = [];
+  // where the pieces of a trail lie: on the line from -> end, or through the corners of params.trail_way (km points: a
+  // cart keeps to the streets; laid straight through the houses, a piece lay in a walled yard)
+  trailSpots(d, from, end) {
+    const n = d.count > 0 ? d.count : 1, way = P(d, 'trail_way'), pts = [flat(from), ...(Array.isArray(way) ? way.map(([x, y]) => flat(this.g.kmToF0({ x, y }))) : []), flat(end)], out = [];
     let total = 0; for (let i = 1; i < pts.length; i++) total += pts[i].distanceTo(pts[i - 1]);
-    const L = Math.max(4, total - (Number(P(d, 'short_m')) || 9)), wide = Math.min(walk && walk.length > 1 ? 1.2 : 4, L * 0.05);
+    const L = Math.max(4, total - (Number(P(d, 'short_m')) || 9)), wide = Math.min(way ? 1.2 : 4, L * 0.05);
     for (let k = 1; k <= n; k++) {
       let m = (L * k) / n, i = 1; for (; i < pts.length - 1 && m > pts[i].distanceTo(pts[i - 1]); i++) m -= pts[i].distanceTo(pts[i - 1]);
-      const u = pts[i].clone().sub(pts[i - 1]); const l = u.length(); u.normalize();
+      const u = pts[i].clone().sub(pts[i - 1]), l = u.length(); u.normalize();
       out.push(this.g.free(pts[i - 1].clone().addScaledVector(u, Math.min(m, l)).addScaledVector(V(u.z, 0, -u.x), k < n ? Math.sin(k * 2.7) * wide : 0), 6, 0.6));
     }
     return out;
-  }
-  // a straight trail went through houses and one piece lay in a walled yard: laid again along the streets
-  trailWay(d, from, end) {
-    const W = this.ways, ctx = this.ctx, to = W.km(end);
-    W.wholeSoon(W.km(from), W.walls.free(to, 0.9, true) || to, false, (walk) => {
-      if (!walk || walk.length < 2 || this.ctx !== ctx) return;          // (no way, or straight already)
-      const mine = this.pickups.filter((p) => p.objectiveId === d.id && p.trail), at = this.trailSpots(d, from, end, walk);
-      mine.forEach((p, i) => { if (p.taken || !at[i]) return; p.pos.copy(at[i]); this.g.onGround(p.pos); p.mesh.position.copy(p.pos); });
-    });
   }
   setDrift(s, r) {
     const g = this.g, a = this.entityPos(r.from), t = this.entityPos(r.toward); if (!a || !t) return;
