@@ -222,6 +222,15 @@
             "seconds": 20,
             "activity": "water_horses"
           }
+        },
+        {
+          "id": "calm_kosala",
+          "type": "talk_to",
+          "hud": { "key": "m.ch05f.o.calm", "en": "Optional: calm the Kosala groom", "hi": "चाहो तो: कोसल के साईस को शांत करो" },
+          "target": "npc_x_kosala_groom",
+          "location": "loc_kings_camp_well",
+          "radius_m": 3,
+          "optional": true
         }
       ],
       "on_exit": [
@@ -234,6 +243,35 @@
           "conversation": "c_well"
         }
       ],
+      "next": "fodder_thief"
+    },
+    {
+      "id": "fodder_thief",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "madra_groom", "npc": "npc_x_madra_groom", "model": "groom", "location": "loc_kuru_camp_kampilya" },
+        { "do": "set_npc_task", "id": "madra_groom", "task": "flee" },
+        { "do": "play_dialogue", "conversation": "c_thief" }
+      ],
+      "objectives": [
+        {
+          "id": "catch_madra",
+          "type": "follow",
+          "hud": { "key": "m.ch05f.o.thief", "en": "A Madra groom runs with your fodder! Catch him", "hi": "मद्र का साईस चारा लेकर भागा! पकड़ो" },
+          "target": "obj_madra_groom",
+          "location": "loc_kings_camp_kampilya",
+          "radius_m": 10,
+          "params": { "catch_m": 3, "lost_flag": "ch05.fk_fodder_lost" }
+        }
+      ],
+      "fail": [
+        {
+          "id": "fodder_lost",
+          "when": { "type": "flag", "flag": "ch05.fk_fodder_lost", "equals": true },
+          "reason": { "key": "m.ch05f.f.fodder", "en": "The fodder is gone into the Madra lines.", "hi": "चारा मद्र की पाँत में चला गया।" }
+        }
+      ],
+      "on_exit": [ { "do": "set_npc_task", "id": "madra_groom", "task": "idle" } ],
       "next": "answer"
     },
     {
@@ -352,8 +390,8 @@
           "mood": "amused",
           "text": {
             "key": "d.ch05_fodder_at_kampilya.c_brief.3",
-            "en": "My temper is the calmest thing in this camp, lord.",
-            "hi": "स्वामी, इस डेरे में सबसे शांत चीज़ मेरा मिज़ाज है।"
+            "en": "Nobody in this camp is calmer than I am, lord.",
+            "hi": "स्वामी, इस डेरे में मुझसे शांत कोई नहीं।"
           }
         }
       ]
@@ -378,7 +416,7 @@
           "text": {
             "key": "d.ch05_fodder_at_kampilya.c_seller.choice.haggle",
             "en": "Yesterday's price, and I sing your daughter's wedding for nothing.",
-            "hi": "कल का दाम, और तुम्हारी बेटी के ब्याह में मैं मुफ़्त गाऊँगा।"
+            "hi": "कल का दाम, और तुम्हारी बेटी के ब्याह में मैं बिना कुछ लिए गाऊँगा।"
           },
           "requires": {
             "type": "skill_at_least",
@@ -403,7 +441,7 @@
           "text": {
             "key": "d.ch05_fodder_at_kampilya.c_seller.choice.pay",
             "en": "Three times, then. The horses cannot wait for a bargain.",
-            "hi": "तिगुना ही सही। घोड़े सौदे का इंतज़ार नहीं कर सकते।"
+            "hi": "तिगुना ही सही। मोल-भाव करते रहे, तो घोड़े भूखे रहेंगे।"
           },
           "effects": [
             {
@@ -549,8 +587,19 @@
           "text": {
             "key": "d.ch05_fodder_at_kampilya.c_end.1",
             "en": "Then make it a good one. Rub them down. Tomorrow they carry a king to a wedding.",
-            "hi": "तो अच्छा गीत बनाना। इन्हें मल दो। कल ये एक राजा को ब्याह में ले जाएँगे।"
+            "hi": "तो अच्छा गीत बनाना। इनकी मालिश कर दो। कल ये एक राजा को स्वयंवर में ले जाएँगे।"
           }
+        }
+      ]
+    },
+    {
+      "id": "c_thief",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "p_bhanu",
+          "mood": "angry",
+          "text": { "key": "d.ch05f.thief.1", "en": "Hey! That bundle is Anga's! Stop!", "hi": "अरे! वह गट्ठर अंग का है! रुको!" }
         }
       ]
     }
@@ -585,6 +634,11 @@
           }
         ]
       }
+    },
+    {
+      "id": "kind_words",
+      "text": { "key": "m.ch05f.medal.calm", "en": "Calm the Kosala groom", "hi": "कोसल के साईस को शांत करो" },
+      "check": { "type": "objective_done", "objective": "calm_kosala" }
     }
   ],
   "rewards": {
@@ -623,5 +677,8 @@
       "kind": "design",
       "note": "The fodder, the kings' well and Bhanu's answer are our invention. The svayamvara itself is played in ch05_the_bow_contest and ch05_karna_at_the_bow."
     }
-  ]
+  ],
+  "fail_tips": {
+    "fodder_lost": { "key": "m.ch05_fodder_at_kampilya.tip.fodder_lost", "en": "He is slow with the bundle. Sprint.", "hi": "गट्ठर से वह धीमा है। तेज़ दौड़ो।" }
+  }
 }
