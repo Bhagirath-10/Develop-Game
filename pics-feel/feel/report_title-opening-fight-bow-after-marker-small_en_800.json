@@ -1,0 +1,1025 @@
+{
+ "lang": "en",
+ "vp": {
+  "width": 800,
+  "height": 360
+ },
+ "checks": [
+  {
+   "name": "title: a tap at 0.5 0.5 opens the menu and nothing in it",
+   "ok": true,
+   "detail": {
+    "mode": "menu",
+    "panel": null
+   }
+  },
+  {
+   "name": "title: a tap at 0.5 0.8 opens the menu and nothing in it",
+   "ok": true,
+   "detail": {
+    "mode": "menu",
+    "panel": null
+   }
+  },
+  {
+   "name": "title: a tap at 0.2 0.4 opens the menu and nothing in it",
+   "ok": true,
+   "detail": {
+    "mode": "menu",
+    "panel": null
+   }
+  },
+  {
+   "name": "title: a tap at 0.2 0.6 opens the menu and nothing in it",
+   "ok": true,
+   "detail": {
+    "mode": "menu",
+    "panel": null
+   }
+  },
+  {
+   "name": "title: a tap at 0.4 0.6 opens the menu and nothing in it",
+   "ok": false,
+   "detail": {
+    "mode": "title",
+    "panel": null
+   }
+  },
+  {
+   "name": "title: a double tap at 0.2 0.5 opens the menu and nothing in it",
+   "ok": true,
+   "detail": {
+    "mode": "menu",
+    "panel": null
+   }
+  },
+  {
+   "name": "opening: from the battle to the school at most 32 s, untouched",
+   "ok": true,
+   "detail": {
+    "s": 30.7,
+    "plan": {
+     "cold": [
+      3.8,
+      4.15,
+      3.8,
+      3.8000000000000003
+     ],
+     "cards": 5.6000000000000005,
+     "intro": [
+      4,
+      4.7,
+      4.2,
+      3.8
+     ],
+     "loading": 0.8,
+     "fight": 90
+    }
+   }
+  },
+  {
+   "name": "opening: a tap goes to the next line, from the first one on",
+   "ok": true,
+   "detail": {
+    "i": 1,
+    "t": 141191.29999999993,
+    "mode": "intro"
+   }
+  },
+  {
+   "name": "opening: a second tap: the battle",
+   "ok": true
+  },
+  {
+   "name": "opening: Strike glows for the first man",
+   "ok": true,
+   "detail": [
+    "attack"
+   ]
+  },
+  {
+   "name": "opening: Roll glows for the two",
+   "ok": true,
+   "detail": [
+    "dodge"
+   ]
+  },
+  {
+   "name": "opening: used once, it is out",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "opening: no feed line in the battle",
+   "ok": true
+  },
+  {
+   "name": "fight: the stage begins",
+   "ok": true
+  },
+  {
+   "name": "fight: no card about the hero lies over the fight",
+   "ok": true,
+   "detail": {
+    "card": false
+   }
+  },
+  {
+   "name": "fight: the Block button glows",
+   "ok": true,
+   "detail": [
+    "Block"
+   ]
+  },
+  {
+   "name": "fight: no hint about the sword",
+   "ok": true,
+   "detail": "Fists only. Block, then strike."
+  },
+  {
+   "name": "fight: block, then strike: won in 40 s",
+   "ok": true,
+   "detail": {
+    "t": 27,
+    "end": 27.366699999999945,
+    "fail": false,
+    "both": 0,
+    "armed": false,
+    "min": 80,
+    "downs": 0,
+    "down": false,
+    "stopped": 7,
+    "st": []
+   }
+  },
+  {
+   "name": "fight: never two at once, no weapons",
+   "ok": true
+  },
+  {
+   "name": "fight: no fail",
+   "ok": true
+  },
+  {
+   "name": "fight: they stand up again",
+   "ok": true
+  },
+  {
+   "name": "fight: only tapping Strike never kills him, and takes longer than the lesson",
+   "ok": true,
+   "detail": {
+    "mash": 37.01640000000026,
+    "learn": 27.366699999999945,
+    "downs": 0
+   }
+  },
+  {
+   "name": "bow: the stage begins",
+   "ok": true
+  },
+  {
+   "name": "bow: no prince turns round with his bow drawn",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "bow: the view has turned to the targets",
+   "ok": true
+  },
+  {
+   "name": "bow: the two buttons are in the language of the game",
+   "ok": true,
+   "detail": [
+    "Aim",
+    "Draw"
+   ]
+  },
+  {
+   "name": "bow: Draw glows; the hint names the button, not a mouse",
+   "ok": true,
+   "detail": [
+    "Hold “Draw”",
+    0
+   ]
+  },
+  {
+   "name": "bow: held down, the thumb slides and the view turns",
+   "ok": true,
+   "detail": {
+    "yaw0": -1.5588802812892468,
+    "yaw": -1.3588802812892466
+   }
+  },
+  {
+   "name": "bow: the next word: slide, let go; no glow while he draws",
+   "ok": true,
+   "detail": [
+    "Slide to aim. Let go!",
+    0
+   ]
+  },
+  {
+   "name": "bow: the finger lifts: the arrow flies, the lesson is over",
+   "ok": true,
+   "detail": {
+    "words": [
+     "Aim",
+     "Draw"
+    ],
+    "glow": false,
+    "hint": "",
+    "stood": 46,
+    "on": false,
+    "left": 4,
+    "draw": 0,
+    "talk": false,
+    "yaw": -1.3588802812892466,
+    "x": 754,
+    "y": 314,
+    "w": 64
+   }
+  },
+  {
+   "name": "bow: it does not come again",
+   "ok": true,
+   "detail": {
+    "words": [
+     "Aim",
+     "Draw"
+    ],
+    "glow": false,
+    "hint": "",
+    "stood": 46,
+    "on": false,
+    "left": 3,
+    "draw": 0,
+    "talk": false,
+    "yaw": -1.3588802812892466,
+    "x": 754,
+    "y": 314,
+    "w": 64
+   }
+  },
+  {
+   "name": "after: the first mission passes (test hook)",
+   "ok": true
+  },
+  {
+   "name": "after: never two texts at once",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "after: while the horse waits: no card, no feed, no Next line",
+   "ok": true,
+   "detail": [
+    {
+     "key": "sub|horse|",
+     "k": [
+      "sub"
+     ],
+     "feeds": 0,
+     "next": false,
+     "step": "horse",
+     "t": 5.9,
+     "text": "Armoury master: You did well, boy. Take my old mare."
+    },
+    {
+     "key": "|horse|",
+     "k": [],
+     "feeds": 0,
+     "next": false,
+     "step": "horse",
+     "t": 9.3,
+     "text": ""
+    },
+    {
+     "key": "hint|horse|",
+     "k": [
+      "hint"
+     ],
+     "feeds": 0,
+     "next": false,
+     "step": "horse",
+     "t": 9.5,
+     "text": "Take the horse"
+    },
+    {
+     "key": "|horse|",
+     "k": [],
+     "feeds": 0,
+     "next": false,
+     "step": "horse",
+     "t": 10.4,
+     "text": ""
+    }
+   ]
+  },
+  {
+   "name": "after: riding, \"What next?\" is one line, not a card over the horse",
+   "ok": true,
+   "detail": {
+    "feed": "Respect +1: The cityPeople who respect you help you.",
+    "pill": "What next?RoamStoryThe Dog and the ArcherAbout 12 minSide jobArchery Contest at the School RangeAbout 7 minRumourA root that stops bleedingAbout 3 min"
+   }
+  },
+  {
+   "name": "after: one meter explained after this mission",
+   "ok": true,
+   "detail": {
+    "st": {
+     "off": false,
+     "waiting": [
+      "teaser"
+     ],
+     "log": [
+      "respect!",
+      "info",
+      "level",
+      "info"
+     ],
+     "quiet": false,
+     "busy": true
+    },
+    "flags": [
+     [
+      "hint.meter_respect",
+      true
+     ],
+     [
+      "hint.meter_at",
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "after: a tap on the line opens the card",
+   "ok": true
+  },
+  {
+   "name": "after: story, side job and rumour can all be tapped, none over another",
+   "ok": false,
+   "detail": [
+    {
+     "n": "title",
+     "l": 41,
+     "r": 129,
+     "t": 84,
+     "b": 98
+    },
+    {
+     "n": "next_close",
+     "l": 256,
+     "r": 327,
+     "t": 73,
+     "b": 109
+    },
+    {
+     "n": "next_story",
+     "l": 37,
+     "r": 327,
+     "t": 113,
+     "b": 157
+    },
+    {
+     "n": "next_job",
+     "l": 37,
+     "r": 327,
+     "t": 162,
+     "b": 206
+    },
+    {
+     "n": "next_rumour",
+     "l": 165,
+     "r": 257,
+     "t": 73,
+     "b": 109
+    }
+   ]
+  },
+  {
+   "name": "marker: one line with the name",
+   "ok": true,
+   "detail": {
+    "name": "The Captive Kings: White Cloth and Garlands",
+    "box": [
+     202,
+     396,
+     24
+    ],
+    "t": {
+     "w": 300,
+     "h": 18,
+     "l": 233,
+     "r": 533,
+     "o": 1,
+     "text": "Next: The Captive Kings: White Cloth and Garlands",
+     "cut": true
+    },
+    "d": {
+     "w": 49,
+     "h": 18,
+     "l": 541,
+     "r": 590,
+     "o": 1,
+     "text": "523 m",
+     "cut": false
+    }
+   }
+  },
+  {
+   "name": "marker: then only the letter and the distance",
+   "ok": true,
+   "detail": {
+    "box": [
+     356,
+     88,
+     24
+    ],
+    "t": {
+     "w": 0,
+     "h": 18,
+     "l": 387,
+     "r": 387,
+     "o": 0,
+     "text": "Next: The Captive Kings: White Cloth and Garlands",
+     "cut": true
+    },
+    "d": {
+     "w": 49,
+     "h": 18,
+     "l": 387,
+     "r": 436,
+     "o": 1,
+     "text": "523 m",
+     "cut": false
+    }
+   }
+  },
+  {
+   "name": "marker: one line with the name",
+   "ok": true,
+   "detail": {
+    "name": "The Elephant of Pragjyotisha (Kaurava side)",
+    "box": [
+     200,
+     401,
+     24
+    ],
+    "t": {
+     "w": 300,
+     "h": 18,
+     "l": 231,
+     "r": 531,
+     "o": 1,
+     "text": "Next: The Elephant of Pragjyotisha (Kaurava side)",
+     "cut": true
+    },
+    "d": {
+     "w": 54,
+     "h": 18,
+     "l": 539,
+     "r": 592,
+     "o": 1,
+     "text": "1.2 km",
+     "cut": false
+    }
+   }
+  },
+  {
+   "name": "marker: then only the letter and the distance",
+   "ok": true,
+   "detail": {
+    "box": [
+     354,
+     93,
+     24
+    ],
+    "t": {
+     "w": 0,
+     "h": 18,
+     "l": 385,
+     "r": 385,
+     "o": 0,
+     "text": "Next: The Elephant of Pragjyotisha (Kaurava side)",
+     "cut": true
+    },
+    "d": {
+     "w": 54,
+     "h": 18,
+     "l": 385,
+     "r": 438,
+     "o": 1,
+     "text": "1.2 km",
+     "cut": false
+    }
+   }
+  },
+  {
+   "name": "marker (mouse): one line with the name",
+   "ok": true,
+   "detail": {
+    "name": "The Captive Kings: White Cloth and Garlands",
+    "box": [
+     250,
+     300,
+     24
+    ],
+    "t": {
+     "w": 201,
+     "h": 20,
+     "l": 281,
+     "r": 482,
+     "o": 1,
+     "text": "Next: The Captive Kings: White Cloth and Garlands",
+     "cut": true
+    },
+    "d": {
+     "w": 52,
+     "h": 20,
+     "l": 490,
+     "r": 542,
+     "o": 1,
+     "text": "523 m",
+     "cut": false
+    }
+   }
+  },
+  {
+   "name": "marker (mouse): then only the letter and the distance",
+   "ok": true,
+   "detail": {
+    "box": [
+     354,
+     91,
+     24
+    ],
+    "t": {
+     "w": 0,
+     "h": 20,
+     "l": 385,
+     "r": 385,
+     "o": 0,
+     "text": "Next: The Captive Kings: White Cloth and Garlands",
+     "cut": true
+    },
+    "d": {
+     "w": 52,
+     "h": 20,
+     "l": 385,
+     "r": 438,
+     "o": 1,
+     "text": "523 m",
+     "cut": false
+    }
+   }
+  },
+  {
+   "name": "marker (mouse): one line with the name",
+   "ok": true,
+   "detail": {
+    "name": "The Elephant of Pragjyotisha (Kaurava side)",
+    "box": [
+     250,
+     300,
+     24
+    ],
+    "t": {
+     "w": 196,
+     "h": 20,
+     "l": 281,
+     "r": 477,
+     "o": 1,
+     "text": "Next: The Elephant of Pragjyotisha (Kaurava side)",
+     "cut": true
+    },
+    "d": {
+     "w": 57,
+     "h": 20,
+     "l": 485,
+     "r": 542,
+     "o": 1,
+     "text": "1.2 km",
+     "cut": false
+    }
+   }
+  },
+  {
+   "name": "marker (mouse): then only the letter and the distance",
+   "ok": true,
+   "detail": {
+    "box": [
+     352,
+     96,
+     24
+    ],
+    "t": {
+     "w": 0,
+     "h": 20,
+     "l": 383,
+     "r": 383,
+     "o": 0,
+     "text": "Next: The Elephant of Pragjyotisha (Kaurava side)",
+     "cut": true
+    },
+    "d": {
+     "w": 57,
+     "h": 20,
+     "l": 383,
+     "r": 440,
+     "o": 1,
+     "text": "1.2 km",
+     "cut": false
+    }
+   }
+  },
+  {
+   "name": "small: a Hindi phone starts in English too, and offers both",
+   "ok": true,
+   "detail": {
+    "html": "en",
+    "h": "Who is playing?",
+    "on": "English"
+   }
+  },
+  {
+   "name": "small: a tap on Hindi: Hindi at once, the name stays",
+   "ok": true,
+   "detail": {
+    "html": "hi",
+    "h": "कौन खेल रहा है?",
+    "on": "हिन्दी",
+    "nm": "Asha"
+   }
+  },
+  {
+   "name": "small: the choice is kept after a reload",
+   "ok": true
+  },
+  {
+   "name": "small: the top buttons are 48 px and 8 px apart",
+   "ok": true,
+   "detail": [
+    [
+     "ui-pausebtn",
+     12,
+     48
+    ],
+    [
+     "weapon",
+     68,
+     48
+    ],
+    [
+     "quick",
+     470,
+     48
+    ],
+    [
+     "satchel",
+     526,
+     48
+    ],
+    [
+     "whistle",
+     582,
+     48
+    ],
+    [
+     "more",
+     638,
+     48
+    ]
+   ]
+  },
+  {
+   "name": "small: the fail tip says what to do",
+   "ok": true,
+   "detail": {
+    "stage": "set_target",
+    "tip": "Stay low. Move when they look away."
+   }
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [
+  {
+   "file": "title_en_800_01_menu.jpg",
+   "note": "after one tap in the middle of the title"
+  },
+  {
+   "file": "opening_en_800_01_first_line.jpg",
+   "note": "the first line; \"Tap: next\""
+  },
+  {
+   "file": "opening_en_800_02_roll.jpg",
+   "note": "\"Tap Roll\", and the button glows"
+  },
+  {
+   "file": "opening_en_800_03_school.jpg",
+   "note": "the school"
+  },
+  {
+   "file": "fight_en_800_01_start.jpg",
+   "note": "the first moment"
+  },
+  {
+   "file": "fight_en_800_02_wind.jpg",
+   "note": "an arm is up: the Block button glows"
+  },
+  {
+   "file": "fight_en_800_03_learn_end.jpg",
+   "note": "the end"
+  },
+  {
+   "file": "fight_en_800_04_after.jpg",
+   "note": "they stand up again"
+  },
+  {
+   "file": "fight_en_800_05_mash_end.jpg",
+   "note": "the end"
+  },
+  {
+   "file": "bow_en_800_01_hold.jpg",
+   "note": "the lesson: the button glows, the hint names it"
+  },
+  {
+   "file": "bow_en_800_02_slide.jpg",
+   "note": "drawing: the second word"
+  },
+  {
+   "file": "bow_en_800_03_done.jpg",
+   "note": "after the first arrow"
+  },
+  {
+   "file": "after_en_800_01_horse.jpg",
+   "note": "first the horse alone"
+  },
+  {
+   "file": "after_en_800_02_mounted.jpg",
+   "note": "in the saddle: the title card alone"
+  },
+  {
+   "file": "after_en_800_03_feed.jpg",
+   "note": "Respect +1: The cityPeople who respect you help you."
+  },
+  {
+   "file": "after_en_800_04_pill.jpg",
+   "note": "What next?RoamStoryThe Dog and the ArcherAbout 12 minSide jo"
+  },
+  {
+   "file": "after_en_800_05_card.jpg",
+   "note": "the tap opens the card"
+  },
+  {
+   "file": "marker_en_800_01_name0.jpg",
+   "note": "a new goal: The Captive Kings: White Cloth and Garlands"
+  },
+  {
+   "file": "marker_en_800_02_short.jpg",
+   "note": "after seven seconds"
+  },
+  {
+   "file": "marker_en_800_03_name1.jpg",
+   "note": "a new goal: The Elephant of Pragjyotisha (Kaurava side)"
+  },
+  {
+   "file": "marker_mouse_en_800_01_name0.jpg",
+   "note": "a new goal: The Captive Kings: White Cloth and Garlands"
+  },
+  {
+   "file": "marker_mouse_en_800_02_short.jpg",
+   "note": "after seven seconds"
+  },
+  {
+   "file": "marker_mouse_en_800_03_name1.jpg",
+   "note": "a new goal: The Elephant of Pragjyotisha (Kaurava side)"
+  },
+  {
+   "file": "small_en_800_01_who_en.jpg",
+   "note": "the first screen on a Hindi phone"
+  },
+  {
+   "file": "small_en_800_02_who_hi.jpg",
+   "note": "after a tap on Hindi"
+  },
+  {
+   "file": "small_en_800_01_top.jpg",
+   "note": "the top buttons"
+  },
+  {
+   "file": "small_en_800_02_fail.jpg",
+   "note": "the fail card"
+  }
+ ],
+ "errors": [],
+ "firstAfter": [
+  2,
+  3
+ ],
+ "after": [
+  {
+   "key": "|wait|",
+   "k": [],
+   "feeds": 0,
+   "next": false,
+   "step": "wait",
+   "t": 5.2,
+   "text": ""
+  },
+  {
+   "key": "sub|horse|",
+   "k": [
+    "sub"
+   ],
+   "feeds": 0,
+   "next": false,
+   "step": "horse",
+   "t": 5.9,
+   "text": "Armoury master: You did well, boy. Take my old mare."
+  },
+  {
+   "key": "|horse|",
+   "k": [],
+   "feeds": 0,
+   "next": false,
+   "step": "horse",
+   "t": 9.3,
+   "text": ""
+  },
+  {
+   "key": "hint|horse|",
+   "k": [
+    "hint"
+   ],
+   "feeds": 0,
+   "next": false,
+   "step": "horse",
+   "t": 9.5,
+   "text": "Take the horse"
+  },
+  {
+   "key": "|horse|",
+   "k": [],
+   "feeds": 0,
+   "next": false,
+   "step": "horse",
+   "t": 10.4,
+   "text": ""
+  },
+  {
+   "key": "title|town|",
+   "k": [
+    "title"
+   ],
+   "feeds": 0,
+   "next": false,
+   "step": "town",
+   "t": 10.5,
+   "text": "RATHAYUGAHastinapuraRide where you like"
+  },
+  {
+   "key": "|next|town|",
+   "k": [],
+   "feeds": 0,
+   "next": true,
+   "step": "town",
+   "t": 12,
+   "text": ""
+  },
+  {
+   "key": "sub|next|town|",
+   "k": [
+    "sub"
+   ],
+   "feeds": 0,
+   "next": true,
+   "step": "town",
+   "t": 18.2,
+   "text": "Armoury master: Go and see the city. Come back at dawn."
+  },
+  {
+   "key": "|next|town|",
+   "k": [],
+   "feeds": 0,
+   "next": true,
+   "step": "town",
+   "t": 21.7,
+   "text": ""
+  },
+  {
+   "key": "sub|next|done|",
+   "k": [
+    "sub"
+   ],
+   "feeds": 0,
+   "next": true,
+   "step": "done",
+   "t": 22.2,
+   "text": "Town crier: Hear this: A healer knows a root that stops bleeding."
+  },
+  {
+   "key": "|next|done|",
+   "k": [],
+   "feeds": 0,
+   "next": true,
+   "step": "done",
+   "t": 27.4,
+   "text": ""
+  },
+  {
+   "key": "feed|next|done|Respect +1: The cityPeople who respect you help you.",
+   "k": [
+    "feed"
+   ],
+   "feeds": 1,
+   "next": true,
+   "step": "done",
+   "t": 27.9,
+   "text": "Respect +1: The cityPeople who respect you help you."
+  },
+  {
+   "key": "|next|done|",
+   "k": [],
+   "feeds": 0,
+   "next": true,
+   "step": "done",
+   "t": 28.4,
+   "text": ""
+  },
+  {
+   "key": "feed|next|done|? Rumour: a healing root?",
+   "k": [
+    "feed"
+   ],
+   "feeds": 1,
+   "next": true,
+   "step": "done",
+   "t": 28.9,
+   "text": "? Rumour: a healing root?"
+  },
+  {
+   "key": "|next|done|",
+   "k": [],
+   "feeds": 0,
+   "next": true,
+   "step": "done",
+   "t": 29.6,
+   "text": ""
+  },
+  {
+   "key": "feed|next|done|Level 3",
+   "k": [
+    "feed"
+   ],
+   "feeds": 1,
+   "next": true,
+   "step": "done",
+   "t": 30.2,
+   "text": "Level 3"
+  },
+  {
+   "key": "|next|done|",
+   "k": [],
+   "feeds": 0,
+   "next": true,
+   "step": "done",
+   "t": 31.3,
+   "text": ""
+  },
+  {
+   "key": "feed|next|done|? Work: Archery Contest at the School Range",
+   "k": [
+    "feed"
+   ],
+   "feeds": 1,
+   "next": true,
+   "step": "done",
+   "t": 31.8,
+   "text": "? Work: Archery Contest at the School Range"
+  },
+  {
+   "key": "|next|done|",
+   "k": [],
+   "feeds": 0,
+   "next": true,
+   "step": "done",
+   "t": 35.3,
+   "text": ""
+  },
+  {
+   "key": "+pill|done|",
+   "k": [],
+   "feeds": 0,
+   "next": false,
+   "step": "done",
+   "t": 35.5,
+   "text": ""
+  }
+ ]
+}
