@@ -388,7 +388,7 @@ export class Autopilot {
       let best = null;
       for (let k = 0; k < 24; k++) {
         const q = g.onGround(p.clone().add(V(Math.sin(k * Math.PI / 12) * rad, 0, Math.cos(k * Math.PI / 12) * rad)));
-        if (this.exposure(q) > 0) continue;
+        if (this.exposure(q) > 0 || !g.sys.ways.clear(p, q, 0.3, true)) continue;
         const e = this.exposure(p.clone().lerp(q, 0.5));
         if (!best || e < best.e) best = { q, e };
       }
@@ -431,7 +431,7 @@ export class Autopilot {
     } else runs.push(hero.clone().lerp(goal, Math.max(0, (d - r * 0.8) / d)));
     let run = null;
     for (const s of runs) {
-      if (flat(s).distanceTo(flat(hero)) > 14) continue;
+      if (flat(s).distanceTo(flat(hero)) > 14 || !g.sys.ways.clear(hero, s, 0.3, true)) continue;
       const pts = [hero, s];
       if (!ends && this.exposure(s) > 0) { const c = this.coverNear(s); if (!c) continue; pts.push(c); }
       const m = worst(pts);
@@ -468,14 +468,14 @@ export class Autopilot {
     // a step: of 24 ways (and standing still), the one nobody sees that gets closest; if every way is seen and here is
     // not, wait (the meters empty, a guard looks away); if here is seen too, the way that is seen least, at a run
     if (!this.sneak || this.simT - this.sneak.t > 0.3 || here > 0) {
-      const step = SPEED.run * 0.6;
+      const step = SPEED.run * 0.6, on = this.feet.lead(tgt);          // (toward the next corner round what stands between, never into a wall)
       let best = null;
       for (let k = 0; k <= 24; k++) {
         const dir = k < 24 ? V(Math.sin(k * Math.PI / 12), 0, Math.cos(k * Math.PI / 12)) : V(0, 0, 0);
         const q = hero.clone().addScaledVector(dir, step);
-        const q2 = hero.clone().addScaledVector(dir, step * 3);
+        const q2 = hero.clone().addScaledVector(dir, step * 3); if (k < 24 && !g.sys.ways.clear(hero, q, 0.35, true)) continue;
         const e = this.exposure(q) + 0.5 * this.exposure(q2);
-        const cost = e * 1000 + flat(q).distanceTo(flat(tgt));
+        const cost = e * 1000 + flat(q).distanceTo(flat(on));
         if (!best || cost < best.cost) best = { cost, dir, e };
       }
       if (best.e > 0 && here === 0) best = { dir: V(0, 0, 0), e: 0 };

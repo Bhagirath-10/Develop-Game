@@ -13,6 +13,7 @@
 import * as THREE from 'three';
 import { WayPlan, wallsOf, DEEP_Y } from './ways_land.js';
 import { Nav } from './nav.js';
+import { TileWays } from './ways_tile.js';
 import { inPicture } from './comings.js';
 
 const LOOK_S = 0.55, STUCK_S = 5, ASIDE_S = 1.2, FAIL_S = 6, NEAR_M = 0.8;
@@ -23,7 +24,7 @@ const _a = new THREE.Vector3(), _d = new THREE.Vector3();
 
 export class Ways {
   constructor(g) {
-    this.g = g; this.on = true; this.walls = wallsOf(g.world); this.planner = new WayPlan(g.world, this.walls, g.world.tiles && g.world.tiles.values ? new Nav(g.world) : null);
+    this.g = g; this.on = true; this.walls = wallsOf(g.world); this.planner = new WayPlan(g.world, this.walls, g.world.tiles && g.world.tiles.values ? new TileWays(new Nav(g.world), (a, b) => { const A = this.f0(a), B = this.f0(b); return this.clear(g.onGround(new THREE.Vector3(A.x, 0, A.z)), g.onGround(new THREE.Vector3(B.x, 0, B.z)), 0.2, true); }) : null);
     this.queue = []; this.job = null; this.t = 0;
     this.counts = { plans: 0, none: 0, held: 0, aside: 0, moved: 0, rejoined: 0, swam: 0 }; this.ms = 0; this.noWay = [];
   }
@@ -176,12 +177,14 @@ export class Ways {
     if (this.job) { this.queue.unshift({ ...this.job, run: null }); this.job = null; }          // (one plan at a time: theirs begins again)
     const run = this.planner.plan(a, b, { swim, horizon }); let r; do r = run.next(); while (!r.done); return r.value;
   }
+  // a whole long way, piece by piece (km points without the first), or null
+  whole(a, b, swim) { const c = []; let at = a; for (let i = 0; i < 20; i++) { const r = this.planNow(at, b, swim); if (!r.ok) return null; c.push(...r.path.slice(1)); if (!r.more) return c; at = r.end; } return null; }
   // the course of a race with the walls and rivers in it gone round: the marks' points with the corners between (km)
   course(start, marks) {
     const out = [], known = new Map(); let a = start;
     for (const b of marks) {
       const k = [a.x, a.y, b.x, b.y].join(); let c = known.get(k);
-      if (!c) { c = []; if (this.on && !this.walls.clear(a, b, 0.7, false)) { let at = a; for (let i = 0; i < 20; i++) { const r = this.planNow(at, b, false); if (!r.ok) { this.noWay.push(`race to ${b.x},${b.y}: ${r.why}`); c = []; break; } c.push(...r.path.slice(1)); if (!r.more) break; at = r.end; } } known.set(k, c); }
+      if (!c) { c = []; if (this.on && !this.walls.clear(a, b, 0.7, false)) { c = this.whole(a, b, false); if (!c) { this.noWay.push(`race to ${b.x},${b.y}: no dry way`); c = this.whole(a, b, true) || []; } } known.set(k, c); }
       out.push(...c.filter((p) => Math.hypot(p.x - b.x, p.y - b.y) > 0.002).map((km) => ({ km })), { km: b }); a = b;
     }
     return out;
@@ -199,5 +202,5 @@ export class Ways {
     return at.clone();
   }
   stand(k) { const q = this.walls.free(k, 1.0) || k, f = this.f0(q); return new THREE.Vector3(f.x, 0, f.z); }
-  state() { return { ...this.counts, waiting: this.queue.length + (this.job ? 1 : 0), ms: Math.round(this.ms * 10) / 10, noWay: this.noWay.slice(-5), error: this.error }; }
+  state() { return { ...this.counts, waiting: this.queue.length + (this.job ? 1 : 0), ms: Math.round(this.ms * 10) / 10, felt: this.planner.tiles ? this.planner.tiles.stats : null, noWay: this.noWay.slice(-5), error: this.error }; }
 }

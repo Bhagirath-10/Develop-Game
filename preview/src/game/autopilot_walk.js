@@ -25,6 +25,7 @@ export class Feet {
     const W = this.ways, pts = []; let at = W.km(a), len = 0, unproven = false; const to = W.km(b), end = W.walls.free(to, 0.9, true) || to;
     for (let k = 0; k < 60; k++) {
       const r = W.planNow(at, end, true); if (!r || !r.ok) return { pts: null, why: `${r ? r.why : 'no plan'} at ${r ? `${r.end.x.toFixed(4)},${r.end.y.toFixed(4)}` : '?'}` };
+      if (r.loose) return { pts: null, why: 'shut in on the old ground' };
       for (let i = 0; i + 1 < r.path.length; i++) { const p = r.path[i], q = r.path[i + 1]; len += Math.hypot(q.x - p.x, q.y - p.y) * 1000; const f = W.f0(q); if (W.onTile(p) || W.onTile(q)) { const e = W.f0(p); if (d2(e, f) > 0.5 && !this.open(e, f)) unproven = true; } pts.push(f); }
       if (!r.more) { const miss = Math.hypot(r.end.x - end.x, r.end.y - end.y) * 1000; return miss > 6 ? { pts: null, why: `ends ${Math.round(miss)} m short` } : { pts, len, unproven }; }
       if (Math.hypot(r.end.x - at.x, r.end.y - at.y) < 0.02) return { pts: null, why: 'goes nowhere' }; at = r.end;
@@ -64,6 +65,13 @@ export class Feet {
     }
     if (w.pts) { const near = this.seat ? 3 : 0.7; while (w.pts.length > 1 && d2(w.pts[0], h) < near) w.pts.shift(); return w.pts.length > 1 || d2(w.pts[0], h) > near ? w.pts[0] : p; }      // (the last corner is up to a few metres beside the place itself)
     return p;
+  }
+
+  // where to creep to on the way to p: p itself, or the next corner round what stands between (looked at every 3 s anew)
+  lead(p) {
+    const h = this.g.heroF0(), ok = (q) => this.ways.clear(h, this.g.onGround(V(q.x, 0, q.z)), 0.45, true); if (ok(p)) { this.leads = null; return p; }
+    let L = this.leads; const t = this.ap.simT; if (!L || t - L.t > 3 || d2(L.to, p) > 3) { const r = this.route(h, p); L = this.leads = { t, to: V().copy(p), pts: r.pts ? r.pts.slice() : [p] }; }
+    while (L.pts.length > 1 && (d2(L.pts[0], h) < 1 || ok(L.pts[1]))) L.pts.shift(); return L.pts[0];
   }
 
   // ---------------------------------------------------------------- one step toward p; stop: metres before it

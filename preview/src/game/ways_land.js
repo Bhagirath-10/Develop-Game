@@ -95,7 +95,7 @@ export class WayPlan {
   // -> { path: [km points, from `from` on], ok: nothing solid and (without swim) no deep water on it, end: where it ends,
   //      more: it goes on past the end (planned again when he is near it), why: what is in the way when not ok }
   *plan(from, to, o = {}) {
-    const W = this.walls, swim = !!o.swim, land = W.land; let line = [from, to], more = false;
+    const W = this.walls, swim = !!o.swim, land = W.land; let line = [from, to], more = false; this.loose = false;
     if (!land) return this.done(yield* this.overTiles(line), false, null);
     const a = W.free(from, ROOM, swim) || from, b = W.free(to, ROOM, swim) || to, inWall = !!W.at(to.x, to.y, 0.3);
     if (hyp(a, b) > 0.45) { const had = land.roads.last; land.roads.last = null; line = land.roads.route(a, b) || [a, b]; land.roads.last = had; yield; } else line = [a, b];
@@ -110,7 +110,8 @@ export class WayPlan {
     if (a !== from) path.unshift(from); if (!bad && !more && b !== to && !inWall) path.push(to);
     return this.done(path, more, bad ? bad.why : null);
   }
-  done(path, more, why) { path = path.map((p) => ({ x: p.x, y: p.y })); return { path, ok: !why, end: path[path.length - 1], more, why }; }
+  // loose: no way was found on a built tile, the line there is drawn straight
+  done(path, more, why) { path = path.map((p) => ({ x: p.x, y: p.y })); return { path, ok: !why, end: path[path.length - 1], more, why, loose: this.loose }; }
   // the first km of a long line; the end never in or beside a place, where a wall would be planned to
   cutAt(line, km) {
     let s = 0; for (let i = 0; i + 1 < line.length; i++) {
@@ -156,7 +157,7 @@ export class WayPlan {
     for (let i = 0; i < pts.length;) {
       if (!on(pts[i])) { if (!pts[i].add) out.push(pts[i]); i++; continue; }
       let j = i; while (j + 1 < pts.length && on(pts[j + 1])) j++; const p = pts[Math.max(0, i - 1)], q = pts[Math.min(pts.length - 1, j + 1)];
-      const r = p === q ? null : yield* this.tiles.plan(p, q); this.lastTile = !!r;
+      const r = p === q ? null : yield* this.tiles.plan(p, q); if (!r && p !== q) this.loose = true;
       if (r) { if (out.length) r.shift(); out.push(...r); } else for (let k = i; k <= j; k++) if (!pts[k].add) out.push(pts[k]);
       i = j + 2; if (j + 1 >= pts.length) break;
     }
