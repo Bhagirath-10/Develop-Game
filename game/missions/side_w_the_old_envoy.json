@@ -261,8 +261,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.side_w_the_old_envoy.o.clear",
-            "en": "Clear the lane. Fists only.",
-            "hi": "गली साफ़ करो। सिर्फ़ मुक्के।"
+            "en": "Clear the lane. Spill no blood.",
+            "hi": "गली साफ़ करो। खून मत बहाओ।"
           },
           "target": "npc_x_hothead",
           "count": 2,
