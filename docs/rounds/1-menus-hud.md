@@ -23,5 +23,30 @@ broken, C small. Pictures are the tester's and are not in the repository.
 | 15 | B | With a controller the opening's fight says "Click to strike"; neither keys nor a controller can skip it | controller, New game | gp4 | repaired |
 | 16 | C | The HUD setting's note tells of "Fade" whatever is chosen | Settings, HUD | f2 | repaired |
 | 17 | C | The town's own mark lies on its name on the map ("HAST_PURA") | map at 640 | w8_map | repaired |
+| 20 | C | Load: "To a file" comes first, "No saves yet." is glued under it; a save's title is cut | Load without a save | c3, gp2 | repaired |
+| 21 | C | The journal opens in its middle; "Tales that close" is a heading with nothing under it; the tab "Your path" looks chosen all the time | pause, Journal | r2, q_j | repaired |
+| 22 | C | Journey shows 0 nishka with 80 krishnala in the purse | Journey | op | repaired: one decimal |
+| 23 | C | Controls page names "Leaf button", "View button", which stand under the three dots on a phone | pause, Controls | q_ctl | repaired |
+| 24 | C | The news of a mission and the hero's card lie on each other | skip the opening at once | k1 | repaired: the hero's card waits |
 | 18 | B | Touch buttons (another task): the bag moves left when food appears, a tap at its old place eats the food | get food | F5, E1 | given on |
 | 19 | C | Touch buttons (another task): the size panel covers the button being edited | Settings, Touch layout | h1 | given on |
+
+## Small things still open (C)
+
+- Sliders are 40 px high to the finger, not 44; the letter tabs of the Patra 34, the map's tools 40.
+- The map's legend does not show that it scrolls. A dawn guard duty "Watch here till dawn" is offered by day.
+- "Copper s...", "Work: Archery Contest at the..." are cut on a 640 px phone.
+- Words nobody explains: Patra, Kirti, Padati, muhurta; 100 krishnala = 1 nishka is told nowhere.
+- Hindi mixes "छुओ" and "छुएँ"; the marks on the map carry Latin letters in Hindi too.
+- The fail card's "Quit" leaves the mission, not the game. Fame still rises a little after a failed mission.
+
+## Tried and good
+
+Loading screen, first launch, title, Journey, Credits, Players; settings act at once; the touch layout editor; the
+mission's start, dialogue, fail and complete cards; pause and resume, a double tap on pause; leaving the page and coming
+back; a thumb on the stick while the bag opens; map: pan, pinch, mark, route; letters, tasks, friends; bag, weapon wheel,
+whistle, first person, gestures; horse and chariot; shop: buy, sell, haggle; bow, sneaking; wanted and caught; the four
+small games in both languages at 640x360; save and load; menus with keys and with a controller; no page errors.
+
+The checks: `preview/test_menus.mjs` (a phone with a cut-out, a browser without storage, a controller),
+`preview/test_labels.mjs` (names, Hindi grammar, night greetings; no browser).

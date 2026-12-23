@@ -22,7 +22,7 @@ import { loadHorse, makeHorse, animateHorse } from './player/mount.js';
 import { MOVES, applyPose, skipped } from './player/body.js';
 import { saddleOf, sitOn, wearRiding, swayRiding } from './player/riding.js';
 import { withPlace } from './hindi.js';
-import { inTopBand, wantLabel } from '../ui/labelzone.js';
+import { inTopBand } from '../ui/labelzone.js';
 import { ActivityTwists } from './activities_twists.js';
 import { burns } from '../render/burning.js';
 
@@ -277,7 +277,7 @@ export class Activities {
       if (p) {
         const v = g.sceneOf(p).add(V(0, 4.2, 0)); const dist = flat(v).distanceTo(flat(g.state.pos)); v.project(g.camera);
         show = dist > 3 && v.z < 1 && v.z > -1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1 && !inTopBand((-v.y * 0.5 + 0.5) * innerHeight);
-        if (show) { const t = this.w(kind); if (el.textContent !== t) el.textContent = t; el.style.display = 'block'; wantLabel(el, (v.x * 0.5 + 0.5) * innerWidth, (-v.y * 0.5 + 0.5) * innerHeight, 2, dist); }
+        if (show) { const t = this.w(kind); if (el.textContent !== t) el.textContent = t; el.style.left = `${(v.x * 0.5 + 0.5) * innerWidth}px`; el.style.top = `${(-v.y * 0.5 + 0.5) * innerHeight}px`; }
       }
     }
     el.style.display = show ? 'block' : 'none';
