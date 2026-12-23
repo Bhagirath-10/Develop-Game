@@ -104,6 +104,7 @@ export class Green {
   }
   // how many of hers there are in mesh k
   herN(k) { const g = this.hers; return k < 4 && g && g.counts ? g.counts[HERS[k]] : 0; }
+  herSum() { return this.herN(0) + this.herN(1) + this.herN(2) + this.herN(3); }
   // hers alone (nothing of ours in the picture): the town's meshes just as the town made them
   release() {
     const g = this.hers; this.mine = false; this.meshes[BIG].count = 0; this.meshes[BIG].visible = false; this.shown.fill(0); this.near.fill(0); if (!g) return;
@@ -126,6 +127,8 @@ export class Green {
     const cam = this.camera.position, O = world.origin; this.t += dt;
     if (ground && ground.meshes) {
       this.adopt(ground); const g = ground.mats.grass.userData.uniforms, u = this.mat.userData.uniforms; u.uTime.value = g.uTime.value; u.uGust.value.copy(g.uGust.value); u.uGustO.value.copy(g.uGustO.value);
+      // the tile he stands on came in after hers were placed: she looks again (else only once he has gone on a little)
+      const e = world.tileAt((this.state.pos.x + O.x * 1000) / 1000, O.y - this.state.pos.z / 1000), gl = (e && e.groundLife) || null; if (gl !== this.gl) { this.gl = gl; if (gl && !this.herSum()) { ground.at = null; S.again = (S.again || 0) + 1; } }
       // hers were placed again: kept as they are, and only their part of the long lists goes to the GPU
       if (this.hers && ground.at !== this.herAt) {
         this.herAt = ground.at;
