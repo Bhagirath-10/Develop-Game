@@ -105,7 +105,7 @@ async function open(id, ctxOpts) {
   const page = await ctx.newPage();
   page.setDefaultTimeout(CI ? 600000 : 240000);
   const errs = [];
-  page.on('pageerror', (e) => errs.push('page: ' + String(e).slice(0, 300)));
+  page.on('pageerror', (e) => errs.push('page: ' + String((e && e.stack) || e).slice(0, 500)));
   page.on('crash', () => errs.push('page crashed'));
   await page.goto(`http://127.0.0.1:${port}/?q=low&mission=${id}&autopilot=1&apchoice=0`, { waitUntil: 'load' });
   await page.waitForFunction(() => window.__preview && (window.__preview.ready || window.__preview.errors.length), null, { timeout: CI ? 600000 : 300000 });
