@@ -78,7 +78,7 @@
         },
         {
           "do": "set_weather",
-          "value": "clear_night"
+          "value": "clear_no_moon"
         },
         {
           "do": "spawn_npc",

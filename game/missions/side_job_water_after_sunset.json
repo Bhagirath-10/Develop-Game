@@ -454,17 +454,7 @@
           "target": "npc_x_wounded_captain",
           "minigame": "recite_message",
           "params": {
-            "words": [
-              "wells",
-              "are",
-              "low",
-              "drive",
-              "herds",
-              "home",
-              "before",
-              "full",
-              "moon"
-            ],
+            "words": ["the wells are low", "drive the herds home", "before the full moon"],
             "mistakes_counter": "word_slips",
             "max_mistakes": 4
           }
