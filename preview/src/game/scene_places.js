@@ -190,7 +190,7 @@ export const SETS = {
       // the stands of the townspeople on the north, two wings beside them, the drivers' benches
       for (const [x, z, w, ry] of [[0, -65.5, 26, 0], [50, -43, 15, -0.86], [-65, -2, 20, 1.571], [-59, 26, 16, 2.0], [30, 60, 20, 2.68], [2, 67, 24, 3.14], [-27, 61, 20, -2.72]]) {
         if (frame) { for (let i = 0; i <= 4; i++) { const d = -w / 2 + i * w / 4, c = Math.cos(ry), sn = Math.sin(ry); for (const [b, h] of [[0, 0.6], [-2.2, 1.4], [-4.4, 2.2]]) { const px = x + d * c + b * sn, pz = z - d * sn + b * c; T.stick(C.pale, [px, T.y(px, pz) - 0.2, pz], [px, T.y(px, pz) + h, pz], 0.075, 0.065, 6); } } T.box('timber', w, 0.12, 0.2, x, T.y(x, z) + 0.6, z, ry); }
-        else T.tiers(x, z, w, ry, 3, 0.45, show ? 0.62 : null);
+        else { T.tiers(x, z, w, ry, state === 'old' ? 3 : 4, 0.8, show ? 0.7 : null); if (cloth) for (const k of [-1, 1]) { const c = Math.cos(ry), sn = Math.sin(ry), a = x + k * (w / 2 + 0.7) * c - 6.6 * sn, b = z - k * (w / 2 + 0.7) * sn - 6.6 * c; T.flag(a, b, 8.6, k < 0 ? C.red : C.ochre, 2.6, 0.4); } }
       }
       if (frame) { for (const [x, z, r] of [[-22, -52, 0.5], [6, -58, 1.3], [-52, 6, 0.2], [24, 52, 2]]) timber(x, z, r); for (const [x, z] of [[-26, -44], [-34, -39], [8, -56]]) T.thing('rope', x, z); T.thing('basket', -25, -47); T.arms(-20, -44, 0.2, 5); }
       // the viewing hall of the king: painted pillars, a gold net along the eaves, white cloth over it, seats, the umbrella
@@ -219,8 +219,11 @@ export const SETS = {
       for (const k of [-1, 1]) { const x = gx + k * 3.4 * c, z = gz - k * 3.4 * sn; T.pillar(x, z, T.y(x, z) + 4.8, 0.2, ry); if (cloth) T.flag(x + k * 0.9 * c, z - k * 0.9 * sn, 6.8, k < 0 ? C.red : C.ochre, 1.9); }
       if (!frame) { T.box('timber', 8.2, 0.28, 0.32, gx, T.y(gx, gz) + 4.75, gz, ry); if (cloth) for (let i = 0; i < 15; i++) { const d = -3.2 + i * 0.457; part(T.P, new THREE.ConeGeometry(0.13, 0.42, 4).rotateX(Math.PI), i % 2 ? C.leaf : C.ochre, gx + d * c, T.y(gx, gz) + 4.5, gz - d * sn); } }
       if (cloth) {
-        for (let i = 0; i < 22; i++) { const a = (i + 0.5) / 22 * 6.283, x = Math.cos(a) * 58, z = Math.sin(a) * 58; if (x > 48 && Math.abs(z) < 26) continue; if (Math.hypot(x + 30, z + 47) < 10 || Math.hypot(x - 32, z + 47) < 8 || Math.hypot(x + 55, z + 55) < 9) continue; T.flag(x, z, 5.2 + (i % 3) * 0.5, COL[i % 4], 1.9, 0.4); }
+        for (let i = 0; i < 22; i++) { const a = (i + 0.5) / 22 * 6.283, x = Math.cos(a) * 58, z = Math.sin(a) * 58; if (x > 48 && Math.abs(z) < 26) continue; if (Math.hypot(x + 30, z + 47) < 10 || Math.hypot(x - 32, z + 47) < 8 || Math.hypot(x + 55, z + 55) < 9) continue; T.flag(x, z, 6.8 + (i % 3) * 0.7, COL[i % 4], 2.4, 0.4); }
         T.rope([[-12, -59], [-8, -59.4], [-4, -59.6]]); T.rope([[4, -59.6], [8, -59.4], [12, -59]]); T.rope([[-59.5, 9], [-59.8, 5], [-59.8, 1], [-59.5, -3], [-59, -7]]); T.rope([[-12, 60.5], [-4, 61.5], [4, 61.5], [12, 60.5]]);
+        // the ring of white lime where they fight, low pennons round it with strings of marigolds between
+        { const g = new THREE.RingGeometry(17.6, 18, 72).rotateX(-Math.PI / 2), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, T.y(p.getX(i), p.getZ(i)) + 0.035); part(T.P, g, 0xf2ead6); }
+        for (let i = 0; i < 16; i++) { const a = (i + 0.5) / 16 * 6.283, x = Math.cos(a) * 24, z = Math.sin(a) * 24; T.flag(x, z, 3.1, COL[i % 4], 1.1, 0.4); if (i % 4 === 3) continue; const b = (i + 1.5) / 16 * 6.283, u = Math.cos(b) * 24, v = Math.sin(b) * 24; for (let k = 1; k < 12; k++) { const t = k / 12, X = x + (u - x) * t, Z = z + (v - z) * t; part(T.P, new THREE.IcosahedronGeometry(0.075, 0), k % 3 ? C.ochre : C.leaf, X, T.y(X, Z) + 2.3 - 0.8 * 4 * t * (1 - t) * 0.6, Z); } }
         T.arms(-42, -46, 0.5, 9); T.arms(-18, -48, -0.2, 8);
         // the drums and the water
         for (const [x, z] of [[-19.5, -52], [-17.8, -52.6]]) { part(T.P, new THREE.CylinderGeometry(0.55, 0.3, 0.8, 12), C.wood, x, T.y(x, z) + 0.45, z); part(T.P, new THREE.CylinderGeometry(0.56, 0.56, 0.06, 12), C.linen, x, T.y(x, z) + 0.88, z); T.solids.push([x, z, 0.6]); }
@@ -269,6 +272,20 @@ export const SETS = {
   },
   // The store yard by the palace kitchens (ch02): a roofed store, jars in rows, grain, chests under seal; the yard is open to a car.
   palace_store: { see: 120, keep: 180, make(T) { T.shed(0, -5.4, 9.4, 4.4, 0, { h: 2.8 }); const y = T.y(0, -5.4) + 0.2; for (let i = 0; i < 7; i++) for (let k = 0; k < 2; k++) if (i !== 3) T.thing('jar', -3.9 + i * 0.62, -6.9 + k * 0.55, 0, y, i % 3 ? C.clay : C.dark); for (let i = 0; i < 6; i++) T.thing('sack', 1.6 + (i % 3) * 0.62, -6.8 + Math.floor(i / 3) * 0.6, i, y + (i > 4 ? 0.1 : 0)); T.thing('chest', 3.9, -6.6, 1.5, y); T.thing('chest', 3.9, -5.4, 1.6, y); T.thing('rolls', 3.7, -4.5, 0.4, y); T.box('timber', 3.4, 0.08, 0.6, -2.4, y + 0.7, -4.4); for (const x of [-3.9, -0.9]) T.box('timber', 0.1, 0.7, 0.5, x, y, -4.4); T.thing('goldJar', -3.4, -4.4, 0, y + 0.78); T.thing('basket', -2.5, -4.4, 0, y + 0.78); T.thing('basket', -1.6, -4.4, 0, y + 0.78, C.ochre); for (const x of [-5.6, 5.6]) T.lamp(x, -2.8, 1.5); T.thing('sack', 6.2, -4.8); T.thing('sack', 6.8, -4.6); T.thing('basket', -6.4, -4.7); T.thing('jar', -6.2, -5.6); } },
+  // The market lane (ch01, ch02, ch03): a small square off the lane where the smiths' and drivers' wares, grain, cloth and garlands are sold.
+  market_lane: {
+    see: 130, keep: 190, turn: Math.PI / 2, crowd: { bodies: 4, tris: 420 },             // (open to the lane on the east)
+    make(T) {
+      const stall = (x, z, cloth, goods) => { T.awning(x, z, 3, 2.1, 2.35, cloth, C.linen); const y = T.y(x, z + 0.3); T.box('timber', 2.6, 0.08, 0.8, x, y + 0.62, z + 0.45); for (const k of [-1.2, 1.2]) T.box('timber', 0.09, 0.62, 0.7, x + k, y, z + 0.45); T.solids.push([x - 0.8, z + 0.4, 0.5], [x, z + 0.4, 0.5], [x + 0.8, z + 0.4, 0.5]); goods(x, z, y + 0.7); };
+      stall(-6.3, -7.4, C.ochre, (x, z, y) => { for (let i = 0; i < 4; i++) T.thing('basket', x - 0.95 + i * 0.62, z + 0.45, i, y, [C.straw, 0xc9b27a, 0x7d5a30, 0x9aa04a][i]); T.thing('sack', x - 1.1, z - 0.6); T.thing('sack', x - 0.4, z - 0.7); T.thing('sack', x + 0.9, z + 1.4); });
+      stall(-2.1, -8.0, C.red, (x, z, y) => { T.thing('rolls', x - 0.7, z + 0.45, 0.2, y); T.thing('rolls', x + 0.6, z + 0.45, 0.4, y); for (const [k, c] of [[-1, C.blue], [0, C.linen], [1, C.ochre]]) T.hang(c, 0.85, 1.15, x + k * 0.9, T.y(x, z) + 2.2, z - 0.9, 0, 3); });
+      stall(2.1, -8.0, C.linen, (x, z, y) => { for (let i = 0; i < 5; i++) T.thing('jar', x - 1 + i * 0.5, z + 0.45, i, y, i % 2 ? C.clay : C.dark); for (let i = 0; i < 4; i++) T.thing('jar', x + 1.9 + (i % 2) * 0.5, z + 0.6 + Math.floor(i / 2) * 0.5, i); });
+      stall(6.3, -7.4, C.blue, (x, z, y) => { for (let i = 0; i < 10; i++) part(T.P, new THREE.TorusGeometry(0.13, 0.035, 5, 12), i % 3 ? C.ochre : C.linen, x - 1 + i * 0.22, y + 0.03, z + 0.45 + 0.1 * (i % 2), Math.PI / 2 - 0.1); T.thing('basket', x - 0.6, z + 1.35, 0, null, C.ochre); T.thing('basket', x + 0.2, z + 1.4, 0, null, C.linen); });
+      T.wheel(8.6, -4.6, 1.2, 0.25); T.wheel(8.75, -4.2, 1.2, 0.28); T.thing('chest', 8.4, -2.8, 1.5); T.thing('planks', -9, -4.4, 1.5);
+    },
+    people(T) { for (const [x, z] of [[-6.3, -7.9], [-2.1, -8.6], [2.1, -8.6], [6.3, -7.9]]) T.watch(x, z, x, 0, 'idle'); for (const [x, z, tx, tz, a] of [[-5.6, -5.4, -6.3, -8, 'attend'], [-1.4, -5.8, -2.1, -8, 'idle'], [3.0, -5.7, 2.1, -8, 'attend']]) T.watch(x, z, tx, tz, a); },
+    open: (h) => h >= 6 && h < 19,
+  },
   // Ekalavya's ground (ch01).  The critical edition: he made a Drona of clay in the forest and honoured him as his teacher.  The leaf roof,
   // the marks on the trees and his hut are ours.  The clay figure itself is a thing of the mission (prop_plain.js clayTeacher).
   clay_teacher: {

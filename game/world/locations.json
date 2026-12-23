@@ -3128,6 +3128,8 @@
    "at": {
     "settlement": "hastinapura"
    },
+   "clear_radius_m": 12,
+   "set": "market_lane",
    "offset_m": [80, -130],
    "kind": "shop",
    "chapters": [1, 18],
