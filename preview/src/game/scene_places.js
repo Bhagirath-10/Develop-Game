@@ -15,6 +15,7 @@ import { makeChariot } from './player/mount.js';
 import { onlookers, beasts } from './onlookers.js';
 import { SHAPES, part, plainMat, flameMat } from './prop_plain.js';
 import { RQ } from '../render/quality.js';
+import { SETS_MID } from './scene_places_mid.js';          // chapters 4 to 6
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0);
 export const C = { wood: 0x6b4a2c, dark: 0x4a321e, pale: 0x8a6a44, red: 0x9c2f22, ochre: 0xb8862f, gold: 0xc9973a, linen: 0xe6dcc4, blue: 0x2f4a6e, straw: 0xc2a45c, clay: 0x9a5b3a, sand: 0xc4a878, nut: 0x5a3a22, mat: 0xb89a5e, stone: 0x8d8574, leaf: 0x55692f };
@@ -353,6 +354,7 @@ export const SETS = {
       for (let i = 0; i < 16; i++) { const x = ((i * 37) % 23) - 11, z = ((i * 53) % 29) - 13, a = i * 1.7; T.stick(C.wood, [x, T.y(x, z) + 0.02, z], [x + Math.cos(a) * 0.35, T.y(x, z) + 0.62, z + Math.sin(a) * 0.35], 0.012, 0.012, 4); }
     } },
 };
+Object.assign(SETS, SETS_MID);
 // a low hip roof with a thick edge, its eaves at y = 0
 function hip(w, d, h, th = 0.34) {
   const W = w / 2, D = d / 2, r = Math.max(0.3, W - D), p = [], uv = [], k = 1 / 1.6, sl = Math.hypot(D, h);
@@ -388,6 +390,7 @@ export class ScenePlaces {
   constructor(g) { this.g = g; this.t = 0; this.live = new Map(); this.list = null; this.log = []; this.blockers = []; }
   tick(dt) {
     this.t -= dt; if (this.t > 0) return; this.t = 0.5; const g = this.g;
+    { let n = 0; for (const p of g.props.values()) if (p.look && p.look.userData.walls) n += p.look.id; if (n !== this.houses) { this.houses = n; this.walls(); } }         // (a house a mission builds: big_scenes.js)
     if (!this.list) this.list = [...g.locs.values()].filter((l) => l.set && SETS[l.set]);
     const km = g.hub.world.playerPosition(), hour = g.hub.clock.hour, A = g.world.animals; if (A && !A.keepOut) A.keepOut = (x, z) => this.grazing(x, z);
     for (const l of this.list) {
@@ -426,7 +429,7 @@ export class ScenePlaces {
   // the town's cattle and dogs stay out of a set (x, z in the scene)
   grazing(x, z) { for (const L of this.live.values()) if (L.state !== 'old') { const c = this.g.sceneOf(L.group.position); if ((c.x - x) ** 2 + (c.z - z) ** 2 < L.r * L.r) return true; } return false; }
   // walls and roofs the follow camera keeps on the hero's side of (main.js)
-  walls() { this.blockers = []; for (const L of this.live.values()) for (const m of L.group.children) if (/^dress_(mud|thatch)$/.test(m.name)) this.blockers.push(m); }
+  walls() { this.blockers = []; for (const L of this.live.values()) for (const m of L.group.children) if (/^dress_(mud|thatch)$/.test(m.name)) this.blockers.push(m); for (const p of this.g.props.values()) if (p.look && p.look.userData.walls) this.blockers.push(...p.look.userData.walls); }
   testApi() { return { live: () => [...this.live].map(([id, L]) => ({ id, state: L.state, meshes: L.group.children.length, solids: L.solids.length, people: L.who ? L.who.children.length : 0 })), list: () => (this.list || []).map((l) => [l.id, l.set]) }; }
 }
 // the meshes of a set: one a material, one for the painted things, one for the flames

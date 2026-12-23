@@ -104,6 +104,9 @@ function lacHouse(mode) {
   }
   const lac = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: old ? 0.95 : 0.22, metalness: 0, name: 'lac_wall' }), wood = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, side: THREE.DoubleSide, name: 'lac_wood' });
   g.add(done(S, lac), done(P, wood));                 // the walls shine: lac, ghee and resin
+  // boxes nobody sees, for the camera alone (scene_places.js walls): it stays on the player's side of walls and roof
+  if (!ash) { const none = new THREE.MeshBasicMaterial({ visible: false }), W = (w, h, d, x, y, z) => { const m = new THREE.Mesh(box(w, h, d), none); m.position.set(x, y, z); m.visible = false; g.add(m); (g.userData.walls = g.userData.walls || []).push(m); };
+    W(HW * 2, high, 0.35, CX, high / 2, back); W(0.35, high, HD * 2, CX - HW, high / 2, CZ); W(0.35, high, HD * 2, CX + HW, high / 2, CZ); W(DOOR - 1.6 - CX + HW, high, 0.35, (DOOR - 1.6 + CX - HW) / 2, high / 2, front); W(CX + HW - DOOR - 1.6, high, 0.35, (CX + HW + DOOR + 1.6) / 2, high / 2, front); W(HW * 2 + 2, 0.5, HD * 2 + 5, CX, high + 0.1, CZ + 1.6); }
   if (mode === 'burning') g.add(makeFire([[CX, 0.3, CZ, 9, 5, 5.5, 5], [CX, high, CZ, 10, 5.5, 5, 6], [CX, high, front, 10, 0.4, 2.6, 3], [CX, 2.9, front + 2.4, 10, 0.3, 1.8, 2], [CX - HW, 1, CZ, 0.3, 5, 3, 1], [CX + HW, 1, CZ, 0.3, 5, 3, 1]],
     { flames: 190, smoke: 34, sparks: 60, rise: 34, glow: [[CX, front + 6, 26], [CX, CZ, 30]] }));
   if (ash) g.add(makeFire([[CX, 0.1, CZ, 9, 5, 0.5, 1]], { flames: 16, smoke: 16, sparks: 14, rise: 14, power: 0.55, glow: [[CX - 3, CZ, 4], [CX + 5, CZ - 2, 3]] }));
@@ -139,8 +142,8 @@ function device(mode) {
   else { disc(2.6, 0.62, Z + 2.2, 0.12); for (let i = 0; i < 5; i++) part(P, new THREE.CylinderGeometry(0.02, 0.02, 1, 4), 0xe9dcc0, 2.6 + Math.sin(i * 1.3) * 0.2, 1.05, Z + 2.2 + Math.cos(i * 1.3) * 0.2, (i - 2) * 0.07, 0, (i % 3 - 1) * 0.1); }
   const bow = new THREE.QuadraticBezierCurve3(new THREE.Vector3(-1.5, 0, 0), new THREE.Vector3(0, 1.5, 0), new THREE.Vector3(1.5, 0, 0));          // the bow no king could string
   part(P, new THREE.TubeGeometry(bow, 14, 0.065, 6), 0x2e2a2c, 0, 1.15, Z + 1.2); for (const s of [-1, 1]) { part(P, box(0.12, 0.75, 0.5), gold, s * 0.95, 0.85, Z + 1.2); part(P, new THREE.IcosahedronGeometry(0.1, 0), gold, s * 1.5, 1.15, Z + 1.2); }
-  for (let i = 0; i < 14; i++) {              // the banners, open to the south where the people come in
-    const a = (i / 13) * 4.1 + 1.09, r = 15, x = Math.sin(a) * r, z = Z / 2 + 2 + Math.cos(a) * r; part(P, new THREE.CylinderGeometry(0.05, 0.07, 6.6, 5), wood, x, 3, z); part(P, box(0.95, 2.5, 0.03), [red, 0xd98a1c, 0x2f5a8a, 0xe9dcc0][i % 4], x + Math.cos(a) * 0.5, 4.9, z - Math.sin(a) * 0.5, 0, a); part(P, new THREE.IcosahedronGeometry(0.11, 0), gold, x, 6.35, z);
+  for (let i = 0; i < 10; i++) {              // the banners stand behind it only: none before the eyes of him who comes from the south
+    const a = (i / 9) * 2.7 + 1.79, r = 16, x = Math.sin(a) * r, z = Z / 2 + 2 + Math.cos(a) * r; part(P, new THREE.CylinderGeometry(0.05, 0.07, 6.6, 5), wood, x, 3, z); part(P, box(0.95, 2.5, 0.03), [red, 0xd98a1c, 0x2f5a8a, 0xe9dcc0][i % 4], x + Math.cos(a) * 0.5, 4.9, z - Math.sin(a) * 0.5, 0, a); part(P, new THREE.IcosahedronGeometry(0.11, 0), gold, x, 6.35, z);
   }
   const R = 1.25, turn = Math.PI * 0.36;      // the wheel: a painted disc with one opening, spokes, a gold rim
   part(W, new THREE.RingGeometry(0.28, R, 30, 1, Math.PI / 2 + turn / 2, Math.PI * 2 - turn), 0x7a3b1c, 0, 0, 0); part(W, new THREE.TorusGeometry(R, 0.08, 6, 32), gold, 0, 0, 0); part(W, new THREE.TorusGeometry(0.28, 0.07, 5, 14), gold, 0, 0, 0);

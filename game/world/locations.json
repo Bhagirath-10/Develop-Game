@@ -1195,6 +1195,8 @@
    "at": {
     "settlement": "ekachakra"
    },
+   "set": "ekachakra_yard",
+   "clear_radius_m": 18,
    "offset_m": [0, 0],
    "kind": "other",
    "chapters": [4, 4],
@@ -1321,6 +1323,8 @@
    "at": {
     "poi": "svayamvara_field"
    },
+   "set": "field_gate",
+   "clear_radius_m": 17,
    "offset_m": [160, 0],
    "kind": "gate",
    "chapters": [5, 5],
@@ -1587,6 +1591,8 @@
    "at": {
     "settlement": "ganga_grama_s"
    },
+   "set": "ganga_landing",
+   "clear_radius_m": 18,
    "offset_m": [-188, -196],
    "kind": "other",
    "chapters": [5, 5],
@@ -2102,6 +2108,8 @@
    "at": {
     "settlement": "indraprastha"
    },
+   "set": "measured_ground",
+   "clear_radius_m": 20,
    "offset_m": [0, 0],
    "kind": "other",
    "chapters": [6, 18],
@@ -2295,6 +2303,8 @@
    "at": {
     "settlement": "kampilya"
    },
+   "set": "kampilya_market",
+   "clear_radius_m": 22,
    "offset_m": [60, -60],
    "kind": "shop",
    "chapters": [3, 5],
@@ -2309,6 +2319,8 @@
    "at": {
     "poi": "kampilya_steps"
    },
+   "set": "river_steps",
+   "clear_radius_m": 16,
    "offset_m": [0, 0],
    "kind": "river",
    "chapters": [5, 5]
@@ -2337,6 +2349,8 @@
    "at": {
     "settlement": "kampilya"
    },
+   "set": "street_well",
+   "clear_radius_m": 16,
    "offset_m": [-110, 90],
    "kind": "other",
    "chapters": [3, 5],
@@ -2644,6 +2658,8 @@
    "at": {
     "poi": "fire_start"
    },
+   "set": "fire_picket",
+   "clear_radius_m": 20,
    "offset_m": [420, -300],
    "kind": "forest",
    "chapters": [6, 6],
@@ -2725,6 +2741,8 @@
    "at": {
     "poi": "svayamvara_field"
    },
+   "set": "kings_camp",
+   "clear_radius_m": 28,
    "offset_m": [400, -200],
    "kind": "camp",
    "chapters": [5, 5],
@@ -2739,6 +2757,8 @@
    "at": {
     "poi": "svayamvara_field"
    },
+   "set": "camp_well",
+   "clear_radius_m": 16,
    "offset_m": [440, -250],
    "kind": "other",
    "chapters": [5, 5],
@@ -2907,6 +2927,8 @@
    "at": {
     "poi": "svayamvara_field"
    },
+   "set": "kuru_camp",
+   "clear_radius_m": 28,
    "offset_m": [600, 0],
    "kind": "camp",
    "chapters": [5, 5],
@@ -2962,6 +2984,8 @@
    "at": {
     "settlement": "kuru_goshtha"
    },
+   "set": "hay_field",
+   "clear_radius_m": 18,
    "offset_m": [-1000, 0],
    "kind": "field",
    "chapters": [1, 12],
@@ -3329,6 +3353,8 @@
    "at": {
     "settlement": "varanavata"
    },
+   "set": "miner_hut",
+   "clear_radius_m": 12,
    "offset_m": [262, -60],
    "kind": "house",
    "chapters": [4, 4],
@@ -3637,6 +3663,8 @@
    "at": {
     "poi": "pashupati_festival"
    },
+   "set": "pashupati_festival",
+   "clear_radius_m": 22,
    "offset_m": [0, 0],
    "kind": "field",
    "chapters": [4, 4],
@@ -3665,6 +3693,8 @@
    "at": {
     "poi": "potter_house"
    },
+   "set": "potter_yard",
+   "clear_radius_m": 14,
    "offset_m": [0, 0],
    "kind": "house",
    "chapters": [5, 8],
@@ -3997,6 +4027,8 @@
    "at": {
     "settlement": "hastinapura"
    },
+   "set": "royal_storehouse",
+   "clear_radius_m": 14,
    "offset_m": [200, 260],
    "kind": "other",
    "chapters": [4, 4],
@@ -4642,6 +4674,8 @@
    "at": {
     "settlement": "varanavata"
    },
+   "set": "varanavata_square",
+   "clear_radius_m": 20,
    "offset_m": [0, 0],
    "kind": "other",
    "chapters": [4, 10],

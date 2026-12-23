@@ -86,7 +86,7 @@ export const PIECES = {
   // a rack of spears and bows; a pavilion (four posts and a cloth roof); a rope on its posts; the guards' shelter
   rack: () => merge([box(0.06, 1, 0.06, -0.48, 0, 0, WOOD), box(0.06, 1, 0.06, 0.48, 0, 0, WOOD), box(1, 0.05, 0.08, 0, 0.75, 0, WOOD), ...[-0.35, -0.18, 0, 0.18, 0.35].map((x) => box(0.025, 1.25, 0.025, x, 0, 0.12, C(120, 96, 60)))]),
   canopy: () => merge([...[[-0.45, -0.45], [0.45, -0.45], [-0.45, 0.45], [0.45, 0.45]].map(([x, z]) => box(0.04, 0.85, 0.04, x, 0, z, WOOD)), hip(1.05, 1.05, 0.2, 0.84, CLOTH_R, 0.1), box(1, 0.08, 1, 0, 0, 0, C(190, 160, 120))]),
-  rope: () => merge([box(1, 0.02, 0.6, 0, 0.9, 0, C(200, 180, 140)), box(0.05, 1, 0.05, -0.49, 0, 0, WOOD), box(0.05, 1, 0.05, 0.49, 0, 0, WOOD)]),
+  rope: () => merge([box(1, 0.045, 0.045, 0, 0.9, 0, C(200, 180, 140)), box(0.05, 1, 0.05, -0.49, 0, 0, WOOD), box(0.05, 1, 0.05, 0.49, 0, 0, WOOD)]),
   guard: () => merge([box(1, 0.15, 1, 0, 0, 0, STONE), ...[[-0.42, -0.42], [0.42, -0.42], [-0.42, 0.42], [0.42, 0.42]].map(([x, z]) => box(0.07, 0.8, 0.07, x, 0.15, z, WOOD)), hip(1.15, 1.15, 0.25, 0.92, THATCH, 0.15), box(0.5, 0.3, 0.3, 0, 0.15, -0.3, WOOD)]),
   // a fence of sharpened stakes (a palisade run, 1 m long)
   stakes: () => merge([-0.4, -0.2, 0, 0.2, 0.4].map((x, i) => paint(new THREE.ConeGeometry(0.07, 1, 5).translate(x, 0.5 + (i % 2) * 0.05, 0), WOOD))),

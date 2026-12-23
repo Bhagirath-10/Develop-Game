@@ -152,7 +152,8 @@ KINDS = ('hall', 'camp', 'arena', 'stable', 'shop')
 DRESSED = {'school_of_arms': 'preview/src/school.js', 'kampilya': 'preview/src/land/towns.js: streets, stalls, walls',
            'levy_camp': 'preview/src/land/towns.js: tents'}
 src = open(os.path.join(REPO, 'preview', 'src', 'game', 'scene_places.js'), encoding='utf-8').read()
-made = set(re.findall(r'^  ([a-z][a-z0-9_]*): \{', src[src.index('export const SETS'):], re.M))
+mid = open(os.path.join(REPO, 'preview', 'src', 'game', 'scene_places_mid.js'), encoding='utf-8').read()      # chapters 4 to 6
+made = set(re.findall(r'^  ([a-z][a-z0-9_]*): \{', src[src.index('export const SETS'):] + mid[mid.index('export const SETS_MID'):], re.M))
 named = {l['set'] for l in L if l.get('set')}
 check(named <= made, '%d set pieces named by places are all made in scene_places.js' % len(named) + short(sorted(named - made)))
 check(made <= named, 'every set piece of scene_places.js stands somewhere' + short(sorted(made - named)))
