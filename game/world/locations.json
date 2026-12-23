@@ -7200,6 +7200,446 @@
   "kind": "other",
   "chapters": [1, 18],
   "note": "Scenery of the side mission, a few steps from its people. [DESIGN]"
+ },
+ {
+  "id": "loc_dice_run_1",
+  "name": {
+   "en": "Lanes by the dice hall",
+   "hi": "द्यूतशाला की गलियाँ"
+  },
+  "at": {
+   "poi": "raja_nivesana"
+  },
+  "spot": true,
+  "offset_m": [
+   -131,
+   -102
+  ],
+  "kind": "road",
+  "chapters": [
+   2,
+   2
+  ],
+  "note": "The way the cheat runs, round two corners of the town. [DESIGN]"
+ },
+ {
+  "id": "loc_dice_run_2",
+  "name": {
+   "en": "Lanes by the dice hall",
+   "hi": "द्यूतशाला की गलियाँ"
+  },
+  "at": {
+   "poi": "raja_nivesana"
+  },
+  "spot": true,
+  "offset_m": [
+   -138,
+   -104.8
+  ],
+  "kind": "road",
+  "chapters": [
+   2,
+   2
+  ],
+  "note": "The way the cheat runs, round two corners of the town. [DESIGN]"
+ },
+ {
+  "id": "loc_dice_run_3",
+  "name": {
+   "en": "Lanes by the dice hall",
+   "hi": "द्यूतशाला की गलियाँ"
+  },
+  "at": {
+   "poi": "raja_nivesana"
+  },
+  "spot": true,
+  "offset_m": [
+   -216,
+   -105.2
+  ],
+  "kind": "road",
+  "chapters": [
+   2,
+   2
+  ],
+  "note": "The way the cheat runs, round two corners of the town. [DESIGN]"
+ },
+ {
+  "id": "loc_dice_run_4",
+  "name": {
+   "en": "Lanes by the dice hall",
+   "hi": "द्यूतशाला की गलियाँ"
+  },
+  "at": {
+   "poi": "raja_nivesana"
+  },
+  "spot": true,
+  "offset_m": [
+   -222.4,
+   -108.6
+  ],
+  "kind": "road",
+  "chapters": [
+   2,
+   2
+  ],
+  "note": "The way the cheat runs, round two corners of the town. [DESIGN]"
+ },
+ {
+  "id": "loc_dice_run_5",
+  "name": {
+   "en": "Lanes by the dice hall",
+   "hi": "द्यूतशाला की गलियाँ"
+  },
+  "at": {
+   "poi": "raja_nivesana"
+  },
+  "spot": true,
+  "offset_m": [
+   -224.5,
+   -115
+  ],
+  "kind": "road",
+  "chapters": [
+   2,
+   2
+  ],
+  "note": "The way the cheat runs, round two corners of the town. [DESIGN]"
+ },
+ {
+  "id": "loc_dice_run_6",
+  "name": {
+   "en": "Lanes by the dice hall",
+   "hi": "द्यूतशाला की गलियाँ"
+  },
+  "at": {
+   "poi": "raja_nivesana"
+  },
+  "spot": true,
+  "offset_m": [
+   -224.5,
+   -157
+  ],
+  "kind": "road",
+  "chapters": [
+   2,
+   2
+  ],
+  "note": "The way the cheat runs, round two corners of the town. [DESIGN]"
+ },
+ {
+  "id": "loc_dice_run_7",
+  "name": {
+   "en": "Lanes by the dice hall",
+   "hi": "द्यूतशाला की गलियाँ"
+  },
+  "at": {
+   "poi": "raja_nivesana"
+  },
+  "spot": true,
+  "offset_m": [
+   -222.6,
+   -164.4
+  ],
+  "kind": "road",
+  "chapters": [
+   2,
+   2
+  ],
+  "note": "The way the cheat runs, round two corners of the town. [DESIGN]"
+ },
+ {
+  "id": "loc_dice_run_8",
+  "name": {
+   "en": "Lanes by the dice hall",
+   "hi": "द्यूतशाला की गलियाँ"
+  },
+  "at": {
+   "poi": "raja_nivesana"
+  },
+  "spot": true,
+  "offset_m": [
+   -216.5,
+   -168.6
+  ],
+  "kind": "road",
+  "chapters": [
+   2,
+   2
+  ],
+  "note": "The way the cheat runs, round two corners of the town. [DESIGN]"
+ },
+ {
+  "id": "loc_dice_friends_lane",
+  "name": {
+   "en": "Lane of the cheat's friends",
+   "hi": "ठग के साथियों की गली"
+  },
+  "at": {
+   "poi": "raja_nivesana"
+  },
+  "offset_m": [
+   -192,
+   -169
+  ],
+  "kind": "road",
+  "chapters": [
+   2,
+   2
+  ],
+  "note": "Where the cheat runs to: his friends block the lane. [DESIGN]"
+ },
+ {
+  "id": "loc_dice_run_jars_1",
+  "name": {
+   "en": "Jars by a door",
+   "hi": "द्वार के पास घड़े"
+  },
+  "at": {
+   "poi": "raja_nivesana"
+  },
+  "spot": true,
+  "offset_m": [
+   -158,
+   -101.9
+  ],
+  "kind": "road",
+  "chapters": [
+   2,
+   2
+  ],
+  "note": "The cheat turns them over as he runs. [DESIGN]"
+ },
+ {
+  "id": "loc_dice_run_jars_2",
+  "name": {
+   "en": "Jars by a door",
+   "hi": "द्वार के पास घड़े"
+  },
+  "at": {
+   "poi": "raja_nivesana"
+  },
+  "spot": true,
+  "offset_m": [
+   -221.3,
+   -130
+  ],
+  "kind": "road",
+  "chapters": [
+   2,
+   2
+  ],
+  "note": "The cheat turns them over as he runs. [DESIGN]"
+ },
+ {
+  "id": "loc_dice_run_jars_3",
+  "name": {
+   "en": "Jars by a door",
+   "hi": "द्वार के पास घड़े"
+  },
+  "at": {
+   "poi": "raja_nivesana"
+  },
+  "spot": true,
+  "offset_m": [
+   -227.7,
+   -149
+  ],
+  "kind": "road",
+  "chapters": [
+   2,
+   2
+  ],
+  "note": "The cheat turns them over as he runs. [DESIGN]"
+ },
+ {
+  "id": "loc_dice_run_passer_1",
+  "name": {
+   "en": "Lanes by the dice hall",
+   "hi": "द्यूतशाला की गलियाँ"
+  },
+  "at": {
+   "poi": "raja_nivesana"
+  },
+  "spot": true,
+  "offset_m": [
+   -149,
+   -105.8
+  ],
+  "kind": "road",
+  "chapters": [
+   2,
+   2
+  ],
+  "note": "One of those who jump aside. [DESIGN]"
+ },
+ {
+  "id": "loc_dice_run_passer_2",
+  "name": {
+   "en": "Lanes by the dice hall",
+   "hi": "द्यूतशाला की गलियाँ"
+  },
+  "at": {
+   "poi": "raja_nivesana"
+  },
+  "spot": true,
+  "offset_m": [
+   -178,
+   -104.6
+  ],
+  "kind": "road",
+  "chapters": [
+   2,
+   2
+  ],
+  "note": "One of those who jump aside. [DESIGN]"
+ },
+ {
+  "id": "loc_dice_run_passer_3",
+  "name": {
+   "en": "Lanes by the dice hall",
+   "hi": "द्यूतशाला की गलियाँ"
+  },
+  "at": {
+   "poi": "raja_nivesana"
+  },
+  "spot": true,
+  "offset_m": [
+   -224,
+   -138
+  ],
+  "kind": "road",
+  "chapters": [
+   2,
+   2
+  ],
+  "note": "One of those who jump aside. [DESIGN]"
+ },
+ {
+  "id": "loc_dice_run_cart",
+  "name": {
+   "en": "A cart in the lane",
+   "hi": "गली में गाड़ी"
+  },
+  "at": {
+   "poi": "raja_nivesana"
+  },
+  "spot": true,
+  "offset_m": [
+   -203,
+   -102.4
+  ],
+  "kind": "road",
+  "chapters": [
+   2,
+   2
+  ],
+  "note": "A cart left standing in the street. [DESIGN]"
+ },
+ {
+  "id": "loc_dice_lane_hero",
+  "name": {
+   "en": "Lane of the cheat's friends",
+   "hi": "ठग के साथियों की गली"
+  },
+  "at": {
+   "poi": "raja_nivesana"
+  },
+  "spot": true,
+  "offset_m": [
+   -199.2,
+   -168.8
+  ],
+  "kind": "road",
+  "chapters": [
+   2,
+   2
+  ],
+  "note": "One person's place in the scene here. [DESIGN]"
+ },
+ {
+  "id": "loc_dice_lane_kshema",
+  "name": {
+   "en": "Lane of the cheat's friends",
+   "hi": "ठग के साथियों की गली"
+  },
+  "at": {
+   "poi": "raja_nivesana"
+  },
+  "spot": true,
+  "offset_m": [
+   -200.2,
+   -167.3
+  ],
+  "kind": "road",
+  "chapters": [
+   2,
+   2
+  ],
+  "note": "One person's place in the scene here. [DESIGN]"
+ },
+ {
+  "id": "loc_dice_lane_friend_1",
+  "name": {
+   "en": "Lane of the cheat's friends",
+   "hi": "ठग के साथियों की गली"
+  },
+  "at": {
+   "poi": "raja_nivesana"
+  },
+  "spot": true,
+  "offset_m": [
+   -194.9,
+   -167.9
+  ],
+  "kind": "road",
+  "chapters": [
+   2,
+   2
+  ],
+  "note": "One person's place in the scene here. [DESIGN]"
+ },
+ {
+  "id": "loc_dice_lane_friend_2",
+  "name": {
+   "en": "Lane of the cheat's friends",
+   "hi": "ठग के साथियों की गली"
+  },
+  "at": {
+   "poi": "raja_nivesana"
+  },
+  "spot": true,
+  "offset_m": [
+   -194.6,
+   -170.0
+  ],
+  "kind": "road",
+  "chapters": [
+   2,
+   2
+  ],
+  "note": "One person's place in the scene here. [DESIGN]"
+ },
+ {
+  "id": "loc_dice_lane_cheat",
+  "name": {
+   "en": "Lane of the cheat's friends",
+   "hi": "ठग के साथियों की गली"
+  },
+  "at": {
+   "poi": "raja_nivesana"
+  },
+  "spot": true,
+  "offset_m": [
+   -192.2,
+   -168.9
+  ],
+  "kind": "road",
+  "chapters": [
+   2,
+   2
+  ],
+  "note": "One person's place in the scene here. [DESIGN]"
  }
 ]
 }

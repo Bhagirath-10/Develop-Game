@@ -38,12 +38,12 @@ import { Bins, kitMaterials, smallCrown } from '../render/kit.js';
 import { audio } from '../audio/audio.js';
 import { drawShopBlip } from './economy.js';
 import { failCard, wireMissionCard, missionCardTest, oneLine } from './mission_card.js';
-import { sceneShot, stepApart, shotFault, shotCamera } from './scene_shot.js';
+import { sceneShot, stepApart, shotFault, shotCamera, lensOf, headPart, handShot, showsThing } from './scene_shot.js';
 import { inTopBand, inFeed } from '../ui/labelzone.js';
 import { clueHidesMarker } from '../ui/guidance.js';
 import { ScenePlaces } from './scene_places.js';
 import { Acting } from './acting.js';
-import { Leavers, OfferClock } from './comings.js';
+import { Leavers, OfferClock, onlyOnce, standTwice } from './comings.js';
 import { BowLesson } from './bow_lesson.js';
 import { OneText } from './one_text.js';
 import { goalTip } from './fail_tips.js';
@@ -352,9 +352,9 @@ class Game {
   // ------------------------------------------------------------ NPCs (INpcService)
   spawnNpc(req) {
     const id = req.entityId || `npc${this.nextId++}`;
-    const pos = this.slotFor(req);
+    const pos = onlyOnce(this, req, req.location ? this.locF0(req.location) : this.heroF0()) || this.slotFor(req);       // (nobody exists twice: comings.js)
     const spec = castFor(this, req, PEOPLE[req.npcId] || this.sys.specFor({ ...req, at: pos }), pos);      // who plays him (cast.js)
-    const n = { id, npcId: req.npcId, localId: req.localId, model: req.model, spec, pos, yaw: this.rangeDir ? Math.atan2(this.rangeDir.x, this.rangeDir.z) : 0, home: pos.clone(),
+    const n = { id, npcId: req.npcId, localId: req.localId, at: req.location, model: req.model, spec, pos, yaw: this.rangeDir ? Math.atan2(this.rangeDir.x, this.rangeDir.z) : 0, home: pos.clone(),
       obj: new THREE.Group(), rig: null, standIn: false, task: req.task || null, hurt: false, dead: false, gone: false, phase: 0, breath: Math.random() * 6, speed: 0, path: null, meter: 0, headTurn: 0, nextTurn: 4 + Math.random() * 6, shootT: 2 + Math.random() * 5 };
     if (req.model === 'prince') n.yaw = Math.atan2(this.rangeDir.x, this.rangeDir.z);
     else if (req.location === 'loc_school_range') n.yaw = Math.atan2(this.rangeDir.x, this.rangeDir.z);
@@ -1166,7 +1166,9 @@ class Game {
     this.cine.who = { speaker, listener, e }; lineActs(this, lines[e.index]);
   }
   // for the play tests: what is wrong with the picture of the one who speaks now (null: his face is well seen)
-  sceneFault(planned) { const w = this.cine && this.cine.who; return w && w.speaker ? shotFault(this, planned ? shotCamera(this) : this.camera, w.speaker, w.listener) : null; }
+  sceneFault(planned) { const w = this.cine && this.cine.who; return w && w.speaker && !showsThing(this, w) ? shotFault(this, planned ? shotCamera(this) : this.camera, w.speaker, w.listener) : null; }
+  // how much of the picture's height the head of the one who speaks takes (preview/face_check.mjs)
+  sceneHead() { const w = this.cine && this.cine.who; return w && w.speaker && !showsThing(this, w) ? headPart(this, shotCamera(this), w.speaker) : null; }
   // where the face of one in a scene really is: by the head bone, so one who sits, kneels, lies or stands on a chariot is
   // looked at, not the air above him; it glides after him, so the camera does not nod with every gesture
   face(x) {
@@ -1180,7 +1182,7 @@ class Game {
   // the camera of a cutscene line (scene_shot.js); wide and bird shots in Drona's test
   shot() {
     const w = this.cine && this.cine.who; if (!w) return null;
-    const { speaker, listener, e } = w; const seen = viewShot(this, w); if (seen) return seen;       // the line shows a thing (big_scenes.js)
+    const { speaker, listener, e } = w; const seen = viewShot(this, w) || handShot(this, w); if (seen) return seen;       // the line shows a thing (big_scenes.js)
     if (e.conversation === 'c_the_test' && this.staged && (e.key === 'd.ch01.test.9' || e.key === 'd.ch01.test.10' || e.speaker === 'narrator')) {
       const st = this.staged; const bird = this.sceneOf(st.bird);
       if (e.speaker === 'narrator' && e.key !== 'd.ch01.test.10') return { pos: this.sceneOf(st.spot).addScaledVector(st.toTree, -7).add(V(0, 2.6, 0)).addScaledVector(st.side, -1.5), look: bird.clone().add(V(0, -2.2, 0)) };
@@ -1221,7 +1223,7 @@ class Game {
       if (d2 < 0.55 ** 2 && !(f && d2 >= (n.pos.x - f.x) ** 2 + (n.pos.z - f.z) ** 2)) return this.hud.name(n.npcId);
     }
     if (this.tree && (this.tree.pos.x - q.x) ** 2 + (this.tree.pos.z - q.z) ** 2 < 0.6 ** 2 && !(f && (this.tree.pos.x - q.x) ** 2 + (this.tree.pos.z - q.z) ** 2 >= (this.tree.pos.x - f.x) ** 2 + (this.tree.pos.z - f.z) ** 2)) return 'tree';
-    return this.places && !(f && this.places.bump(f, 0.2)) ? this.places.bump(q, 0.2) : null;
+    return (this.places && !(f && this.places.bump(f, 0.2)) ? this.places.bump(q, 0.2) : null) || (this.sys.chase && this.sys.chase.bump(q, f));
   }
   update(dt) {
     // the floating origin moved: keep the mission's things where they are in the world
@@ -1372,16 +1374,17 @@ class Game {
 
   // ------------------------------------------------------------ camera (true = the game placed it)
   cameraUpdate(dt) {
+    if (this.lens && (!this.cine || this.camOverride)) this.setLens(null);
     if (this.camOverride) { const o = this.camOverride(dt); if (o) { this.camera.position.copy(o.pos); this.camera.lookAt(o.look); return true; } }
     if (this.bigChoice && this.bigChoice.ang != null) {
       // close on the hero's face, slowly in: the moment is his (the face in the upper half, over the answers)
       const k = Math.min(1, this.bigChoice.t / 7); const e = k * k * (3 - 2 * k);
       const head = this.face('hero'); const a = this.state.yaw + this.bigChoice.ang; const dir = V(Math.sin(a), 0, Math.cos(a));
-      const pos = head.clone().addScaledVector(dir, 1.75 - 0.6 * e).add(V(0, 0.02, 0));
+      const pos = head.clone().addScaledVector(dir, 1.75 - 0.6 * e).add(V(0, 0.02, 0)); this.setLens(null);
       const top = this.world.heightAt(pos, true);
       if (top === null || top < pos.y - 0.3) { this.camera.position.copy(pos); this.camera.lookAt(head.clone().add(V(0, -0.32 + 0.08 * e, 0))); return true; }
     }
-    const sh = this.cine && this.shot();
+    const sh = this.cine && this.shot(); this.setLens(sh);
     if (sh) { this.camera.position.copy(sh.over ? camClear(this, sh.over, sh.pos) : sh.pos); this.camera.lookAt(sh.look); return true; }
     if (this.cine) return false;
     if (this.aiming) {
@@ -1392,6 +1395,12 @@ class Game {
       return true;
     }
     return false;
+  }
+
+  // the longer lens of a close picture (scene_shot.js); everything else has the game's own
+  setLens(sh) {
+    const f = sh && sh.fov ? lensOf(this, sh) : 0; if (f === (this.lens || 0)) return;
+    if (!this.lens) this.lensBase = this.camera.fov; this.lens = f; this.camera.fov = f || this.lensBase; this.camera.updateProjectionMatrix();
   }
 
   // ------------------------------------------------------------ input
@@ -1506,7 +1515,8 @@ class Game {
       const dist = flat(v).distanceTo(flat(this.heroF0()));
       m.userData.icon.position.y = (b.kind === 'npc' ? 0 : 3.4) + 0.15 * Math.sin(t * 2.2);
       m.userData.icon.rotation.y = t * 1.4;
-      if (m.userData.beam) m.userData.beam.visible = dist > 6;
+      // (a beam near the camera is a wall of light over half the picture: it fades out from 16 m to 9 m)
+      if (m.userData.beam) { const c = this.c.camera ? this.c.camera.position : this.state.pos, w = this.sceneOf(v), k = Math.min(1, (Math.hypot(w.x - c.x, w.z - c.z) - 9) / 7); m.userData.beam.visible = dist > 6 && k > 0; m.userData.beam.material.opacity = Math.max(0, k); }
       poseMarker(m, b.radius, t);
       m.userData.icon.visible = b.kind === 'npc' ? dist > 3 : dist > 4.5;
       const s = b.kind === 'npc' ? 1 : THREE.MathUtils.clamp(dist / 25, 1, 6); m.userData.icon.scale.setScalar(s);
@@ -1584,7 +1594,7 @@ class Game {
       heat: g.heat.testApi(),
       army: () => g.army.testApi(),       // the armies on the field (army.js)
       acting: g.acting.testApi(),
-      comings: { leavers: () => ({ ...g.leavers.counts, now: g.leavers.list.size }), offers: () => g.offers.state(), retire: (id) => g.leavers.retire(id) },
+      comings: { leavers: () => ({ ...g.leavers.counts, now: g.leavers.list.size }), offers: () => g.offers.state(), twice: () => standTwice(g), retire: (id) => g.leavers.retire(id) },
       card: missionCardTest(g),           // the start and fail cards (mission_card.js)
       state: () => {
         const r = g.runner, ctx = r.ctx;

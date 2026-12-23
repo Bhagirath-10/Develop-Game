@@ -64,6 +64,7 @@ const MAKE = {
     for (let i = 0; i < 3; i++) parts.push(part(new THREE.CylinderGeometry(0.02, 0.025, 0.36, 5), WOOD, M(0, 0.06, 0, Math.PI / 2, i * 1.05, 0.25)));
     return mergeGeometries(parts, false);
   },
+  nut: () => mergeGeometries([part(new THREE.SphereGeometry(0.017, 9, 7).scale(1, 0.8, 1.25), 0x4a2a14, M(0, 0, 0)), part(new THREE.ConeGeometry(0.005, 0.01, 5), DARK, M(0, 0, 0.022, Math.PI / 2))], false),      // a vibhitaka nut, the die of the old game
   bowl: () => mergeGeometries([part(new THREE.SphereGeometry(0.09, 8, 5, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), 0x7a5a3a, M(0, 0.09, 0))], false),
 };
 const WEAPON_IDS = new Set(['sword', 'spear', 'mace', 'shield', 'pot']);

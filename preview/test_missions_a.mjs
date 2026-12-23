@@ -43,7 +43,7 @@ const NEW = {
   ch02_karnas_challenge: ['the_lane'],
   ch02_race_for_anga: [],
   ch02_sons_of_the_reins: ['loose_colt'],
-  ch02_the_dice_hall: ['cheat_runs'],
+  ch02_the_dice_hall: ['the_fist', 'cheat_runs', 'the_lane'],
   ch03_karnas_charge: ['the_roofs'],
   ch03_march_of_the_levy: ['the_torch', 'second_wave'],
   ch03_the_new_border: ['grove_second'],
@@ -160,6 +160,7 @@ try {
         check(`${id}: passes (autopilot, desktop)`, st.status === 'passed', brief(st));
         const missing = NEW[id].filter((s) => !(st.stages || []).includes(s));
         check(`${id}: reaches its new stages ${NEW[id].join(', ') || '(twists inside old stages)'}`, !missing.length, { missing, stages: st.stages });
+        if (LOSES[id]) { const s = await P.E(() => window.__preview.game._game.sys.chaseT || 0); check(`${id}: the chase through the lanes is a real one (${s.toFixed(0)} s)`, s >= 15 && s <= 60, s); }
         check(`${id}: no page error`, !P.errs.length, P.errs);
         console.log(`  ${id}: ${st.status} in ${Math.round((Date.now() - t0) / 1000)} s wall, ${st.simSeconds} s game time`);
         pageErrors.push(...P.errs);

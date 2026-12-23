@@ -31,7 +31,7 @@ namespace Rathayuga.Missions
             "bound", "pray", "pray_fire", "teach", "stately", "attend", "shoot_bow", "aim_bow", "hold_bow", "fight",
             "hold_weapon", "spear_guard", "hold_torch", "drum", "conch", "dance", "wrestle", "carry", "carry_pot",
             "hammer", "sweep", "draw_water", "sell", "herd", "wash", "row", "cook", "play", "read_scroll", "tend",
-            "proclaim", "ride", "drive"
+            "proclaim", "ride", "drive", "held", "grip", "fist", "palm"
         };
 
         /// <summary>Adds "perform" to an ActionExec (one line in its constructor).</summary>

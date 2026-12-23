@@ -3,6 +3,7 @@
 //   inPicture(camera, p, r, far)   is a scene point (with a body of radius r) in the camera's picture, nearer than far?
 //   OfferClock                     one clock for every offer of the world (a chance meeting, a call for help, a tale,
 //                                  a job, a letter): no two within 60 s, none in the first 60 s after a mission (E3)
+//   onlyOnce(g, req)               somebody with a name comes: his other self within 40 m goes first
 //   Leavers                        the people of a mission that has ended stay while the player can see them and
 //                                  walk off; they go when out of the picture or far (G3)
 import * as THREE from 'three';
@@ -65,4 +66,34 @@ export class Leavers {
     }
   }
   clear() { for (const id of this.list.keys()) this.g.despawnNpc(id); this.list.clear(); }
+}
+
+// ---------------------------------------------------------------- nobody exists twice
+// Somebody with a name (not "a guard", not an animal) is one person.  A mission whose later stage brings him again (or
+// that begins again at a stage) finds him still there: the older one goes, and the new one stands where he stood.
+const BEAST = /^npc_(horse|cow|bull|ox|pony|donkey|elephant|dog|chital|cobra|crow|jackal|vulture|wolf|wild_boar|gharial|mugger|sloth_bear)(_|$)/;
+export const oneMan = (npcId) => !!npcId && !BEAST.test(npcId) && (/^npc_[op]_/.test(npcId) || /^npc_[a-z]{2}/.test(npcId));
+export const TWICE_M = 40;
+// the place of the one who went (when the new one comes to the same place), else null
+export function onlyOnce(g, req, at) {
+  if (!oneMan(req.npcId)) return null;
+  let place = null;
+  for (const n of [...g.npcs.values()]) {
+    if (n.npcId !== req.npcId || n.gone || n.dead || n.down) continue;
+    const same = req.localId && n.localId === req.localId;
+    if (!same && at && Math.hypot(n.pos.x - at.x, n.pos.z - at.z) > TWICE_M) continue;
+    if (n.at && n.at === req.location) place = n.pos.clone();
+    const ctx = g.runner && g.runner.ctx, k = ctx ? ctx.cleanup.findIndex((e) => e.entityId === n.id) : -1; if (k >= 0) ctx.cleanup.splice(k, 1);
+    g.despawnNpc(n.id);
+  }
+  return place;
+}
+// who stands twice near the player now (for the play tests): npc ids
+export function standTwice(g) {
+  const seen = new Map(), bad = [], h = g.heroF0();
+  for (const n of g.npcs.values()) {
+    if (!oneMan(n.npcId) || n.gone || !n.obj || !n.obj.visible || Math.hypot(n.pos.x - h.x, n.pos.z - h.z) > TWICE_M) continue;
+    if (seen.has(n.npcId)) bad.push(n.npcId); seen.set(n.npcId, n);
+  }
+  return bad;
 }
