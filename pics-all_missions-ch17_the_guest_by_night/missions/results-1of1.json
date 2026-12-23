@@ -1,0 +1,637 @@
+{
+ "shard": "1/1",
+ "quality": "low",
+ "limit_s": 420,
+ "started": "2026-12-23T23:30:44.845Z",
+ "seconds": 929,
+ "crashed": null,
+ "results": [
+  {
+   "id": "ch04_deed_the_tunnel",
+   "kind": "deed",
+   "chapter": 4,
+   "title": "The Tunnel",
+   "stages": 9,
+   "status": "softlock",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch04_deed_the_tunnel_1_start.jpg",
+     "note": "started (direct (trigger enter_blip)), stage the_plan"
+    },
+    {
+     "file": "shots/ch04_deed_the_tunnel_4_end.jpg",
+     "note": "softlock: stage last_earth - carry_earth: picking up: creeping unseen, 5 m to go"
+    }
+   ],
+   "load_s": 24,
+   "stage": "last_earth",
+   "stages_reached": [
+    "the_plan",
+    "last_earth"
+   ],
+   "objectives": [
+    {
+     "id": "carry_earth",
+     "type": "collect",
+     "state": "active",
+     "optional": false
+    }
+   ],
+   "why": "carry_earth: picking up: creeping unseen, 5 m to go",
+   "fails": [],
+   "start": "direct (trigger enter_blip)",
+   "result": null,
+   "unknown": [],
+   "gaps": {
+    "places": {},
+    "characters": {
+     "s_palace_guard": "not built: stand-in body o_matsya_chamberlain"
+    },
+    "props": {
+     "basket_earth_full_x8": "no model in the preview: a plain shape"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {
+    "stealth-bolt": "reach unseen: no way round the watchers opened in 8 s of empty meters; the autopilot ran for it"
+   },
+   "choices": [
+    "approach: under_earth (its prep missions not passed)",
+    "crew miner: npc_khanaka",
+    "crew boatman: npc_x_vidura_boatman",
+    "crew scout: npc_o_kshema"
+   ],
+   "prereqs": [
+    "start: flag ch04_deed_tunnel_scout.done = true",
+    "start: ch04_prep_guard_watches counted as passed"
+   ],
+   "sim_s": 906,
+   "teleports": 1,
+   "skipped_km": 0,
+   "log": [
+    "place loc_lac_house: designed spot under a house, moved 4.5 m to open ground",
+    "place loc_lac_house_inner: designed spot under a house, moved 6.0 m to open ground",
+    "[gap] props basket_earth_full_x8: no model in the preview: a plain shape",
+    "[gap] characters s_palace_guard: not built: stand-in body o_matsya_chamberlain",
+    "the player is brought to loc_lac_house",
+    "autopilot: jump refused, walking: no way to 7.51,9.41 (7.5124,9.4060: shut in on the old ground)",
+    "autopilot: no progress for 900 s: carry_earth: picking up: creeping unseen, 5 m to go"
+   ],
+   "seconds": 254
+  },
+  {
+   "id": "ch08_the_treasure_home",
+   "kind": "story",
+   "chapter": 8,
+   "title": "All Roads Home",
+   "stages": 14,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch08_the_treasure_home_1_start.jpg",
+     "note": "started (start blip (E)), stage four_roads"
+    },
+    {
+     "file": "shots/ch08_the_treasure_home_2_mid.jpg",
+     "note": "stage switch_back: skipping c_kanaka_ask"
+    },
+    {
+     "file": "shots/ch08_the_treasure_home_4_end.jpg",
+     "note": "passed: stage home_to_gauri - skipping c_gauri"
+    }
+   ],
+   "load_s": 43,
+   "stage": "home_to_gauri",
+   "stages_reached": [
+    "four_roads",
+    "the_procession",
+    "broken_wheel",
+    "switch_to_bhanu",
+    "bhanu_watches",
+    "bhanu_helps",
+    "switch_back",
+    "the_count",
+    "the_stranger",
+    "caught_kanaka",
+    "the_announcement",
+    "home_to_gauri"
+   ],
+   "objectives": [],
+   "why": "skipping c_gauri",
+   "fails": [],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "ch08_the_treasure_home",
+    "passed": true,
+    "medals": [
+     "gentle_hands",
+     "word_perfect"
+    ],
+    "outcome": "caught_the_watcher",
+    "seconds": 85
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_ip_moat": "not built (tile t_05_06): flat stand-in ground",
+     "loc_ip_royal_road": "not built (tile t_05_07): flat stand-in ground",
+     "loc_ip_royal_road_east": "not built (tile t_05_07): flat stand-in ground",
+     "loc_ip_rooftop": "not built (tile t_05_07): flat stand-in ground",
+     "loc_ip_treasury": "not built (tile t_05_07): flat stand-in ground",
+     "loc_maya_sabha": "not built (tile t_05_07): flat stand-in ground",
+     "loc_potter_house": "not built (tile t_12_03): flat stand-in ground"
+    },
+    "characters": {
+     "a_townsman": "not built: stand-in body b_merchant",
+     "a_townswoman": "not built: stand-in body sudeshna",
+     "s_drummer": "not built: stand-in body o_w_old_charioteer",
+     "a_child": "not built: stand-in body ashvatthama",
+     "x_cart_pickpocket_tall": "not in the roster: stand-in body abhimanyu",
+     "x_cart_pickpocket_old": "not in the roster: stand-in body o_bahu",
+     "horse_chariot": "not built: stand-in body b_townsman_old",
+     "s_palace_guard": "not built: stand-in body o_matsya_chamberlain",
+     "s_attendant": "not built: stand-in body sudeshna"
+    },
+    "props": {
+     "ox_cart_column_x6_garlanded": "no model in the preview: a plain shape",
+     "ox_cart_wheel_off": "no model in the preview: a plain shape"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {
+    "talk-direct": "talk: another person stood closer, the TalkedTo of E was sent for the wanted one"
+   },
+   "choices": [
+    "c_kanaka_ask: help",
+    "c_gauri: give_little"
+   ],
+   "prereqs": [
+    "start: flag ch08_the_nishada_king.done = true"
+   ],
+   "sim_s": 86,
+   "teleports": 8,
+   "skipped_km": 0,
+   "log": [
+    "[gap] places loc_ip_moat: not built (tile t_05_06): flat stand-in ground",
+    "[gap] places loc_ip_royal_road: not built (tile t_05_07): flat stand-in ground",
+    "[gap] characters a_townsman: not built: stand-in body b_merchant",
+    "[gap] characters a_townswoman: not built: stand-in body sudeshna",
+    "[gap] characters s_drummer: not built: stand-in body o_w_old_charioteer",
+    "[gap] props ox_cart_column_x6_garlanded: no model in the preview: a plain shape",
+    "[gap] characters a_child: not built: stand-in body ashvatthama",
+    "[gap] characters x_cart_pickpocket_tall: not in the roster: stand-in body abhimanyu",
+    "[gap] places loc_ip_royal_road_east: not built (tile t_05_07): flat stand-in ground",
+    "[gap] characters x_cart_pickpocket_old: not in the roster: stand-in body o_bahu",
+    "road of escort_road cut: 138 m, on to loc_ip_royal_road from 150 m",
+    "[gap] props ox_cart_wheel_off: no model in the preview: a plain shape",
+    "minigame wheel_fitting: won (2 wins, 0 mistakes)",
+    "[gap] places loc_ip_rooftop: not built (tile t_05_07): flat stand-in ground",
+    "[gap] characters horse_chariot: not built: stand-in body b_townsman_old",
+    "hero: p_sainik -> p_bhanu in ch08_the_treasure_home",
+    "talked to npc16",
+    "[gap] places loc_ip_treasury: not built (tile t_05_07): flat stand-in ground",
+    "[gap] characters s_palace_guard: not built: stand-in body o_matsya_chamberlain",
+    "hero: p_bhanu -> p_sainik in ch08_the_treasure_home",
+    "[gap] characters s_attendant: not built: stand-in body sudeshna",
+    "minigame recite_message: won (0 wins, 0 mistakes)",
+    "[gap] places loc_maya_sabha: not built (tile t_05_07): flat stand-in ground",
+    "[gap] places loc_potter_house: not built (tile t_12_03): flat stand-in ground"
+   ],
+   "seconds": 102
+  },
+  {
+   "id": "ch10_the_road_to_exile",
+   "kind": "story",
+   "chapter": 10,
+   "title": "The Road to Exile",
+   "stages": 11,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch10_the_road_to_exile_1_start.jpg",
+     "note": "started (start blip (E)), stage the_farewell"
+    },
+    {
+     "file": "shots/ch10_the_road_to_exile_2_mid.jpg",
+     "note": "stage jeerer_run: jeerer_go: waiting"
+    },
+    {
+     "file": "shots/ch10_the_road_to_exile_4_end.jpg",
+     "note": "passed: stage into_the_forest - skipping c_first_night"
+    }
+   ],
+   "load_s": 22,
+   "stage": "into_the_forest",
+   "stages_reached": [
+    "the_farewell",
+    "the_walk",
+    "the_gate",
+    "the_followers",
+    "jeerer",
+    "jeerer_run",
+    "the_mother",
+    "the_choice",
+    "into_the_forest"
+   ],
+   "objectives": [],
+   "why": "skipping c_first_night",
+   "fails": [],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "ch10_the_road_to_exile",
+    "passed": true,
+    "medals": [
+     "open_lane",
+     "no_stone",
+     "gentle"
+    ],
+    "outcome": "pandava_side",
+    "seconds": 50
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {},
+    "characters": {
+     "a_townsman": "not built: stand-in body b_merchant",
+     "x_kaurava_retainer_balcony": "not in the roster: stand-in body ekachakra_brahmin",
+     "x_angry_potter": "not in the roster: stand-in body o_dridha",
+     "x_follower_old_old_man": "not in the roster: stand-in body satyaki",
+     "x_follower_old_old_woman": "not in the roster: stand-in body town_sweeper_kamla",
+     "x_follower_old_child": "not in the roster: stand-in body dhrishtadyumna",
+     "x_follower_old": "not in the roster: stand-in body b_padati_old",
+     "x_kaurava_jeerer": "not in the roster: stand-in body b_groom",
+     "a_brahmin_student": "not built: stand-in body b_guard_palace"
+    },
+    "props": {},
+    "systems": {
+     "world:npc_x_follower_old": "world person npc_x_follower_old (talk_to) placed by the preview at loc_hastinapura_west_gate"
+    },
+    "notes": []
+   },
+   "notes": {
+    "talk-direct": "talk: another person stood closer, the TalkedTo of E was sent for the wanted one"
+   },
+   "choices": [
+    "c_stone: stop_him",
+    "c_choice: pandava"
+   ],
+   "prereqs": [
+    "start: flag ch10_the_second_summons.done = true"
+   ],
+   "sim_s": 51,
+   "teleports": 8,
+   "skipped_km": 0,
+   "log": [
+    "[gap] characters a_townsman: not built: stand-in body b_merchant",
+    "[gap] characters x_kaurava_retainer_balcony: not in the roster: stand-in body ekachakra_brahmin",
+    "[gap] characters x_angry_potter: not in the roster: stand-in body o_dridha",
+    "road of keep_lane cut: 480 m, on to loc_hastinapura_west_gate from 150 m",
+    "talked to npc13",
+    "[gap] characters x_follower_old_old_man: not in the roster: stand-in body satyaki",
+    "[gap] characters x_follower_old_old_woman: not in the roster: stand-in body town_sweeper_kamla",
+    "[gap] characters x_follower_old_child: not in the roster: stand-in body dhrishtadyumna",
+    "[gap] characters x_follower_old: not in the roster: stand-in body b_padati_old",
+    "[gap] systems world:npc_x_follower_old: world person npc_x_follower_old (talk_to) placed by the preview at loc_hastinapura_west_gate",
+    "[gap] characters x_kaurava_jeerer: not in the roster: stand-in body b_groom",
+    "[gap] characters a_brahmin_student: not built: stand-in body b_guard_palace",
+    "talked to npc19"
+   ],
+   "seconds": 145
+  },
+  {
+   "id": "ch12_the_night_watch",
+   "kind": "story",
+   "chapter": 12,
+   "title": "The Night Watch",
+   "stages": 11,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch12_the_night_watch_1_start.jpg",
+     "note": "started (direct (trigger enter_blip)), stage rounds"
+    },
+    {
+     "file": "shots/ch12_the_night_watch_2_mid.jpg",
+     "note": "stage cremation_ground: follow_bier: following obj_bier"
+    },
+    {
+     "file": "shots/ch12_the_night_watch_4_end.jpg",
+     "note": "passed: stage dawn - skipping c_dawn"
+    }
+   ],
+   "load_s": 52,
+   "stage": "dawn",
+   "stages_reached": [
+    "rounds",
+    "the_hall",
+    "kinsmen",
+    "block_gate",
+    "procession",
+    "cremation_ground",
+    "other_road",
+    "p_question",
+    "dawn"
+   ],
+   "objectives": [],
+   "why": "skipping c_dawn",
+   "fails": [],
+   "start": "direct (trigger enter_blip)",
+   "result": {
+    "missionId": "ch12_the_night_watch",
+    "passed": true,
+    "medals": [
+     "fast_feet",
+     "stood",
+     "unseen_road",
+     "unseen_follow"
+    ],
+    "outcome": "kept_the_gandharva",
+    "seconds": 68
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_virata_palace_gate": "not built (tile t_01_02): flat stand-in ground",
+     "loc_virata_palace": "not built (tile t_01_02): flat stand-in ground",
+     "loc_dance_hall": "not built (tile t_01_02): flat stand-in ground",
+     "loc_virata_shmashana": "not built (tile t_01_02): flat stand-in ground",
+     "loc_sudeshna_quarters": "not built (tile t_01_02): flat stand-in ground"
+    },
+    "characters": {
+     "x_old_guard_danda": "not in the roster: stand-in body ashvatthama",
+     "x_kichaka_kinsman": "not in the roster: stand-in body bhagadatta"
+    },
+    "props": {
+     "lamp_post_x4": "no model in the preview: a plain shape",
+     "bier_torch_procession": "no model in the preview: a plain shape",
+     "rope_bonds_x1": "no model in the preview: a plain shape"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_resist: block",
+    "c_p_question: gandharva"
+   ],
+   "prereqs": [
+    "start: flag ch12_wine_from_kichakas_house.done = true"
+   ],
+   "sim_s": 72,
+   "teleports": 7,
+   "skipped_km": 0,
+   "log": [
+    "[gap] places loc_virata_palace_gate: not built (tile t_01_02): flat stand-in ground",
+    "[mission ch12_the_night_watch] set_weather: the preview has one weather",
+    "[gap] places loc_virata_palace: not built (tile t_01_02): flat stand-in ground",
+    "[gap] props lamp_post_x4: no model in the preview: a plain shape",
+    "[gap] characters x_old_guard_danda: not in the roster: stand-in body ashvatthama",
+    "[gap] places loc_dance_hall: not built (tile t_01_02): flat stand-in ground",
+    "[gap] characters x_kichaka_kinsman: not in the roster: stand-in body bhagadatta",
+    "[gap] places loc_virata_shmashana: not built (tile t_01_02): flat stand-in ground",
+    "[gap] props bier_torch_procession: no model in the preview: a plain shape",
+    "road of follow_bier cut: 698 m, on to loc_virata_shmashana from 40 m",
+    "[gap] props rope_bonds_x1: no model in the preview: a plain shape",
+    "[gap] places loc_sudeshna_quarters: not built (tile t_01_02): flat stand-in ground",
+    "road of other_road cut: 645 m, on to loc_sudeshna_quarters from 150 m"
+   ],
+   "seconds": 122
+  },
+  {
+   "id": "ch17_deed_night_raid",
+   "kind": "deed",
+   "chapter": 17,
+   "title": "The Night Raid",
+   "stages": 11,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch17_deed_night_raid_1_start.jpg",
+     "note": "started (direct (trigger enter_blip)), stage post"
+    },
+    {
+     "file": "shots/ch17_deed_night_raid_2_mid.jpg",
+     "note": "stage p_news: skipping c_p_prisoner"
+    },
+    {
+     "file": "shots/ch17_deed_night_raid_4_end.jpg",
+     "note": "passed: stage p_news - skipping c_p_news"
+    }
+   ],
+   "load_s": 34,
+   "stage": "p_news",
+   "stages_reached": [
+    "post",
+    "p_gate_watch",
+    "p_fire",
+    "p_charioteer",
+    "p_dawn",
+    "p_news"
+   ],
+   "objectives": [],
+   "why": "skipping c_p_news",
+   "fails": [],
+   "start": "direct (trigger enter_blip)",
+   "result": {
+    "missionId": "ch17_deed_night_raid",
+    "passed": true,
+    "medals": [
+     "never_gate",
+     "clean"
+    ],
+    "outcome": "mercy",
+    "seconds": 168
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_kshetra_grama": "not built (tile t_03_11): flat stand-in ground",
+     "loc_pandava_camp_gate": "not built (tile t_02_11): flat stand-in ground",
+     "loc_pandava_cook_lines": "not built (tile t_02_11): flat stand-in ground",
+     "loc_pandava_horse_lines": "not built (tile t_02_11): flat stand-in ground",
+     "loc_pandava_healers": "not built (tile t_01_11): flat stand-in ground",
+     "loc_pandava_camp": "not built (tile t_02_11): flat stand-in ground",
+     "loc_hiranvati": "not built (tile t_02_12): flat stand-in ground",
+     "loc_pandava_gate_reeds": "not built (tile t_02_11): flat stand-in ground",
+     "loc_oghavati_bank": "not built (tile t_00_11): flat stand-in ground"
+    },
+    "characters": {
+     "x_gate_watchman": "not in the roster: stand-in body uttara",
+     "s_camp_follower": "not built: stand-in body shatanika",
+     "s_ashvapala": "not built: stand-in body susharma",
+     "horse_chariot": "not built: stand-in body b_townsman_old",
+     "s_padati": "not built: stand-in body o_vishvaka",
+     "x_dd_charioteer": "not in the roster: stand-in body o_w_singing_suta",
+     "x_kaurava_prisoner": "not in the roster: stand-in body o_armoury_master"
+    },
+    "props": {
+     "tent_fire_x4": "no model in the preview: a plain shape",
+     "camp_fire_three_places": "no model in the preview: a plain shape"
+    },
+    "systems": {
+     "world:npc_s_padati": "world person npc_s_padati (escort) placed by the preview at loc_hiranvati"
+    },
+    "notes": []
+   },
+   "notes": {
+    "choice-req:c_post": "c_post: no answer was open (each needs an earlier choice or mission); the first one's requirement was given",
+    "talk-direct": "talk: another person stood closer, the TalkedTo of E was sent for the wanted one",
+    "journey": "roads over 1.5 km are skipped to their last 200 m (as the engine's skip journey)"
+   },
+   "choices": [
+    "c_post: p_gate (requirement given)",
+    "c_p_prisoner: protect"
+   ],
+   "prereqs": [
+    "start: flag ch17_deed_night_raid_scout.done = true",
+    "start: ch17_prep_the_ditch_gap counted as passed",
+    "answer c_post:p_gate: flag dharma.side = \"pandava\"",
+    "answer c_post:p_gate: ch17_prep_the_sleeping_watch counted as passed"
+   ],
+   "sim_s": 172,
+   "teleports": 4,
+   "skipped_km": 1.6,
+   "log": [
+    "[gap] places loc_kshetra_grama: not built (tile t_03_11): flat stand-in ground",
+    "[mission ch17_deed_night_raid] set_weather: the preview has one weather",
+    "[gap] places loc_pandava_camp_gate: not built (tile t_02_11): flat stand-in ground",
+    "[gap] characters x_gate_watchman: not in the roster: stand-in body uttara",
+    "road of midnight cut: 1061 m, on to loc_pandava_camp_gate from 129 m",
+    "minigame recite_message: won (2 wins, 0 mistakes)",
+    "[gap] places loc_pandava_cook_lines: not built (tile t_02_11): flat stand-in ground",
+    "[gap] characters s_camp_follower: not built: stand-in body shatanika",
+    "[gap] places loc_pandava_horse_lines: not built (tile t_02_11): flat stand-in ground",
+    "[gap] characters s_ashvapala: not built: stand-in body susharma",
+    "[gap] characters horse_chariot: not built: stand-in body b_townsman_old",
+    "[gap] places loc_pandava_healers: not built (tile t_01_11): flat stand-in ground",
+    "[gap] props tent_fire_x4: no model in the preview: a plain shape",
+    "[gap] places loc_pandava_camp: not built (tile t_02_11): flat stand-in ground",
+    "[gap] props camp_fire_three_places: no model in the preview: a plain shape",
+    "[gap] places loc_hiranvati: not built (tile t_02_12): flat stand-in ground",
+    "[gap] characters s_padati: not built: stand-in body o_vishvaka",
+    "[gap] systems world:npc_s_padati: world person npc_s_padati (escort) placed by the preview at loc_hiranvati",
+    "road of lead_out cut: 869 m, on to loc_hiranvati from 30 m",
+    "[gap] places loc_pandava_gate_reeds: not built (tile t_02_11): flat stand-in ground",
+    "[gap] characters x_dd_charioteer: not in the roster: stand-in body o_w_singing_suta",
+    "[gap] characters x_kaurava_prisoner: not in the roster: stand-in body o_armoury_master",
+    "[gap] places loc_oghavati_bank: not built (tile t_00_11): flat stand-in ground"
+   ],
+   "seconds": 112
+  },
+  {
+   "id": "ch17_the_guest_by_night",
+   "kind": "story",
+   "chapter": 17,
+   "title": "The Guest by Night",
+   "stages": 8,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch17_the_guest_by_night_1_start.jpg",
+     "note": "started (direct (trigger enter_blip)), stage lamps"
+    },
+    {
+     "file": "shots/ch17_the_guest_by_night_2_mid.jpg",
+     "note": "stage the_door: lead 3 m to go"
+    },
+    {
+     "file": "shots/ch17_the_guest_by_night_4_end.jpg",
+     "note": "passed: stage report - skipping c_vidura"
+    }
+   ],
+   "load_s": 35,
+   "stage": "report",
+   "stages_reached": [
+    "lamps",
+    "the_guest",
+    "the_corridor",
+    "curtain",
+    "the_door",
+    "the_stables",
+    "the_streets",
+    "report"
+   ],
+   "objectives": [],
+   "why": "skipping c_vidura",
+   "fails": [],
+   "start": "direct (trigger enter_blip)",
+   "result": {
+    "missionId": "ch17_the_guest_by_night",
+    "passed": true,
+    "medals": [
+     "all_calm",
+     "unseen"
+    ],
+    "outcome": "done",
+    "seconds": 187
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {},
+    "characters": {
+     "a_widow": "not built: stand-in body b_townswoman_1",
+     "x_queen_doorkeeper": "not in the roster: stand-in body o_sharada",
+     "horse_krishna": "not built: stand-in body b_vassal_king",
+     "a_cook": "not built: stand-in body o_krita",
+     "a_physician": "not built: stand-in body dhrishtaketu",
+     "s_karmara": "not built: stand-in body shveta",
+     "a_horse_trader": "not built: stand-in body o_w_ascetic",
+     "a_priest": "not built: stand-in body o_dridha",
+     "x_west_gatekeeper": "not in the roster: stand-in body drona"
+    },
+    "props": {
+     "clay_lamps_x6": "no model in the preview: a plain shape"
+    },
+    "systems": {
+     "race": "race: the rivals are timed (route length / their speed), the player wins by reaching each mark of the route first"
+    },
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_gate: vidura",
+    "c_vidura: all"
+   ],
+   "prereqs": [
+    "start: flag ch17_the_owl_and_the_crows.done = true"
+   ],
+   "sim_s": 191,
+   "teleports": 7,
+   "skipped_km": 0,
+   "log": [
+    "place loc_maids_hall: designed spot under a house, moved 4.5 m to open ground",
+    "hero: p_sainik -> p_vasanti mission ch17_the_guest_by_night",
+    "[mission ch17_the_guest_by_night] set_weather: the preview has one weather",
+    "[gap] characters a_widow: not built: stand-in body b_townswoman_1",
+    "[gap] props clay_lamps_x6: no model in the preview: a plain shape",
+    "talked to npc2",
+    "talked to npc2",
+    "talked to npc2",
+    "road of lead cut: 222 m, on to loc_gandhari_quarters from 30 m",
+    "[gap] characters x_queen_doorkeeper: not in the roster: stand-in body o_sharada",
+    "[gap] characters horse_krishna: not built: stand-in body b_vassal_king",
+    "road of run cut: 316 m, on to loc_royal_stables from 260 m",
+    "[gap] systems race: race: the rivals are timed (route length / their speed), the player wins by reaching each mark of the route first",
+    "[gap] characters a_cook: not built: stand-in body o_krita",
+    "[gap] characters a_physician: not built: stand-in body dhrishtaketu",
+    "[gap] characters s_karmara: not built: stand-in body shveta",
+    "[gap] characters a_horse_trader: not built: stand-in body o_w_ascetic",
+    "race over in 64.7 s: place 2",
+    "talked to npc10",
+    "[gap] characters a_priest: not built: stand-in body o_dridha",
+    "[gap] characters x_west_gatekeeper: not in the roster: stand-in body drona",
+    "road of torch cut: 701 m, on to loc_hastinapura_west_gate from 183 m",
+    "talked to npc12"
+   ],
+   "seconds": 194
+  }
+ ]
+}
