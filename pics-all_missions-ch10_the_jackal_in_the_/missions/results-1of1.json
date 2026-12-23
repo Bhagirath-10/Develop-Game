@@ -1,0 +1,397 @@
+{
+ "shard": "1/1",
+ "quality": "low",
+ "limit_s": 420,
+ "started": "2026-12-23T07:54:52.319Z",
+ "seconds": 880,
+ "crashed": null,
+ "results": [
+  {
+   "id": "ch10_the_jackal_in_the_fire_house",
+   "kind": "story",
+   "chapter": 10,
+   "title": "The Jackal in the Fire-House",
+   "stages": 7,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch10_the_jackal_in_the_fire_house_1_start.jpg",
+     "note": "started (direct (trigger mission_passed)), stage the_corridors"
+    },
+    {
+     "file": "shots/ch10_the_jackal_in_the_fire_house_2_mid.jpg",
+     "note": "stage the_corridors: to_gandhari: creeping unseen, 43 m to go"
+    },
+    {
+     "file": "shots/ch10_the_jackal_in_the_fire_house_4_end.jpg",
+     "note": "passed: stage fresh_wrap - fetch_wrap: picking up (1 left)"
+    }
+   ],
+   "load_s": 15,
+   "stage": "fresh_wrap",
+   "stages_reached": [
+    "the_howl",
+    "the_fire_house",
+    "save_the_fire",
+    "the_corridors",
+    "the_queen_mother",
+    "the_boons",
+    "fresh_wrap"
+   ],
+   "objectives": [],
+   "why": "fetch_wrap: picking up (1 left)",
+   "fails": [],
+   "start": "direct (trigger mission_passed)",
+   "result": {
+    "missionId": "ch10_the_jackal_in_the_fire_house",
+    "passed": true,
+    "medals": [
+     "swift",
+     "steady"
+    ],
+    "outcome": "done",
+    "seconds": 62
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {},
+    "characters": {
+     "s_queen_attendants": "not built: stand-in body kripi",
+     "jackal": "not built: stand-in body b_boy_small",
+     "donkey": "not built: stand-in body o_matsya_chamberlain",
+     "crow": "not built: stand-in body b_farmer",
+     "x_fire_priest": "not in the roster: stand-in body o_kanaka",
+     "s_palace_guard": "not built: stand-in body maya"
+    },
+    "props": {},
+    "systems": {
+     "collect:bring_kusha": "collect bring_kusha: 'obj_dry_kusha' was never spawned: pickups at loc_palace_store_room"
+    },
+    "notes": []
+   },
+   "notes": {},
+   "choices": [],
+   "prereqs": [
+    "start: flag ch10_the_doorkeeper.done = true"
+   ],
+   "sim_s": 62,
+   "teleports": 8,
+   "skipped_km": 0,
+   "log": [
+    "hero: p_sainik -> p_vasanti mission ch10_the_jackal_in_the_fire_house",
+    "[gap] characters s_queen_attendants: not built: stand-in body kripi",
+    "[gap] characters jackal: not built: stand-in body b_boy_small",
+    "place loc_royal_stables: designed spot under a house, moved 4.5 m to open ground",
+    "[gap] characters donkey: not built: stand-in body o_matsya_chamberlain",
+    "[gap] characters crow: not built: stand-in body b_farmer",
+    "[gap] characters x_fire_priest: not in the roster: stand-in body o_kanaka",
+    "[gap] systems collect:bring_kusha: collect bring_kusha: 'obj_dry_kusha' was never spawned: pickups at loc_palace_store_room",
+    "[gap] characters s_palace_guard: not built: stand-in body maya",
+    "place loc_sabha_hall: designed spot under a house, moved 1.5 m to open ground"
+   ],
+   "seconds": 227
+  },
+  {
+   "id": "ch10_the_pale_prince",
+   "kind": "story",
+   "chapter": 10,
+   "title": "The Pale Prince",
+   "stages": 8,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch10_the_pale_prince_1_start.jpg",
+     "note": "started (direct (trigger enter_blip)), stage listen"
+    },
+    {
+     "file": "shots/ch10_the_pale_prince_2_mid.jpg",
+     "note": "stage shakuni_house: stand: waiting"
+    },
+    {
+     "file": "shots/ch10_the_pale_prince_4_end.jpg",
+     "note": "passed: stage to_vidura - skipping c_vidura"
+    }
+   ],
+   "load_s": 15,
+   "stage": "to_vidura",
+   "stages_reached": [
+    "brief",
+    "serve",
+    "listen",
+    "shakuni_house",
+    "overhear",
+    "lose_kanaka",
+    "the_builders",
+    "to_vidura"
+   ],
+   "objectives": [],
+   "why": "skipping c_vidura",
+   "fails": [],
+   "start": "direct (trigger enter_blip)",
+   "result": {
+    "missionId": "ch10_the_pale_prince",
+    "passed": true,
+    "medals": [
+     "ghost",
+     "pillar",
+     "word_perfect",
+     "ghost_lane"
+    ],
+    "outcome": "clean",
+    "seconds": 137
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {},
+    "characters": {
+     "s_palace_guard": "not built: stand-in body maya",
+     "x_master_carpenter": "not in the roster: stand-in body b_porter",
+     "s_takshan": "not built: stand-in body sanjaya"
+    },
+    "props": {},
+    "systems": {},
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_carpenter: admire",
+    "c_vidura: comfort"
+   ],
+   "prereqs": [
+    "start: flag ch09.done = true"
+   ],
+   "sim_s": 141,
+   "teleports": 6,
+   "skipped_km": 0,
+   "log": [
+    "hero: p_sainik -> p_vasanti mission ch10_the_pale_prince",
+    "place loc_shakuni_house: designed spot under a house, moved 3.0 m to open ground",
+    "[gap] characters s_palace_guard: not built: stand-in body maya",
+    "place loc_shakuni_house_window: designed spot under a house, moved 3.0 m to open ground",
+    "place loc_hastina_royal_road: designed spot under a house, moved 3.0 m to open ground",
+    "place loc_dice_hall_lane: designed spot under a house, moved 3.0 m to open ground",
+    "place loc_sabha_hall: designed spot under a house, moved 1.5 m to open ground",
+    "[gap] characters x_master_carpenter: not in the roster: stand-in body b_porter",
+    "[gap] characters s_takshan: not built: stand-in body sanjaya",
+    "talked to npc8",
+    "minigame recite_message: won (0 wins, 0 mistakes)",
+    "talked to npc10"
+   ],
+   "seconds": 235
+  },
+  {
+   "id": "ch10_the_road_to_exile",
+   "kind": "story",
+   "chapter": 10,
+   "title": "The Road to Exile",
+   "stages": 11,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch10_the_road_to_exile_1_start.jpg",
+     "note": "started (start blip (E)), stage the_walk"
+    },
+    {
+     "file": "shots/ch10_the_road_to_exile_2_mid.jpg",
+     "note": "stage jeerer_run: jeerer_go: waiting"
+    },
+    {
+     "file": "shots/ch10_the_road_to_exile_4_end.jpg",
+     "note": "passed: stage into_the_forest - skipping null"
+    }
+   ],
+   "load_s": 58,
+   "stage": "into_the_forest",
+   "stages_reached": [
+    "the_farewell",
+    "the_walk",
+    "the_gate",
+    "the_followers",
+    "jeerer",
+    "jeerer_run",
+    "the_mother",
+    "the_choice",
+    "into_the_forest"
+   ],
+   "objectives": [],
+   "why": "skipping null",
+   "fails": [],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "ch10_the_road_to_exile",
+    "passed": true,
+    "medals": [
+     "open_lane",
+     "no_stone",
+     "gentle"
+    ],
+    "outcome": "pandava_side",
+    "seconds": 59
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {},
+    "characters": {
+     "a_townsman": "not built: stand-in body arjuna",
+     "x_kaurava_retainer_balcony": "not in the roster: stand-in body o_w_physician",
+     "x_angry_potter": "not in the roster: stand-in body b_horseman",
+     "x_follower_old_old_man": "not in the roster: stand-in body o_w_physician",
+     "x_follower_old_old_woman": "not in the roster: stand-in body town_sweeper_kamla",
+     "x_follower_old_child": "not in the roster: stand-in body b_fighter_forest",
+     "x_follower_old": "not in the roster: stand-in body b_bandit",
+     "a_cook": "not built: stand-in body dhrishtadyumna",
+     "a_physician": "not built: stand-in body b_malla",
+     "s_karmara": "not built: stand-in body satyajit",
+     "a_horse_trader": "not built: stand-in body b_gopa_old",
+     "x_kaurava_jeerer": "not in the roster: stand-in body o_arena_master",
+     "a_brahmin_student": "not built: stand-in body o_sudatta"
+    },
+    "props": {},
+    "systems": {
+     "world:npc_x_follower_old": "world person npc_x_follower_old (talk_to) placed by the preview at loc_hastinapura_west_gate"
+    },
+    "notes": []
+   },
+   "notes": {
+    "talk-direct": "talk: another person stood closer, the TalkedTo of E was sent for the wanted one"
+   },
+   "choices": [
+    "c_stone: stop_him",
+    "c_choice: pandava"
+   ],
+   "prereqs": [
+    "start: flag ch10_the_second_summons.done = true"
+   ],
+   "sim_s": 60,
+   "teleports": 8,
+   "skipped_km": 0,
+   "log": [
+    "place loc_market_lane: designed spot under a house, moved 1.5 m to open ground",
+    "[gap] characters a_townsman: not built: stand-in body arjuna",
+    "[gap] characters x_kaurava_retainer_balcony: not in the roster: stand-in body o_w_physician",
+    "[gap] characters x_angry_potter: not in the roster: stand-in body b_horseman",
+    "road of keep_lane cut: 434 m, on to loc_hastinapura_west_gate from 150 m",
+    "talked to npc13",
+    "[gap] characters x_follower_old_old_man: not in the roster: stand-in body o_w_physician",
+    "[gap] characters x_follower_old_old_woman: not in the roster: stand-in body town_sweeper_kamla",
+    "[gap] characters x_follower_old_child: not in the roster: stand-in body b_fighter_forest",
+    "[gap] characters x_follower_old: not in the roster: stand-in body b_bandit",
+    "[gap] systems world:npc_x_follower_old: world person npc_x_follower_old (talk_to) placed by the preview at loc_hastinapura_west_gate",
+    "[gap] characters a_cook: not built: stand-in body dhrishtadyumna",
+    "[gap] characters a_physician: not built: stand-in body b_malla",
+    "[gap] characters s_karmara: not built: stand-in body satyajit",
+    "[gap] characters a_horse_trader: not built: stand-in body b_gopa_old",
+    "[gap] characters x_kaurava_jeerer: not in the roster: stand-in body o_arena_master",
+    "[gap] characters a_brahmin_student: not built: stand-in body o_sudatta"
+   ],
+   "seconds": 226
+  },
+  {
+   "id": "ch10_the_second_summons",
+   "kind": "story",
+   "chapter": 10,
+   "title": "The Second Summons",
+   "stages": 8,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch10_the_second_summons_1_start.jpg",
+     "note": "started (direct (trigger enter_blip)), stage stable_yard"
+    },
+    {
+     "file": "shots/ch10_the_second_summons_2_mid.jpg",
+     "note": "stage angry_road: skipping null"
+    },
+    {
+     "file": "shots/ch10_the_second_summons_4_end.jpg",
+     "note": "passed: stage the_share - skipping c_share"
+    }
+   ],
+   "load_s": 51,
+   "stage": "the_share",
+   "stages_reached": [
+    "stable_yard",
+    "the_chase",
+    "the_message",
+    "angry_road",
+    "lead_back",
+    "the_wheel",
+    "the_last_throw",
+    "the_share"
+   ],
+   "objectives": [],
+   "why": "skipping c_share",
+   "fails": [],
+   "start": "direct (trigger enter_blip)",
+   "result": {
+    "missionId": "ch10_the_second_summons",
+    "passed": true,
+    "medals": [
+     "fast_catch",
+     "quick_wheel"
+    ],
+    "outcome": "took",
+    "seconds": 80
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {},
+    "characters": {
+     "x_pratikamin": "not in the roster: stand-in body dhrishtaketu",
+     "a_townsman": "not built: stand-in body arjuna",
+     "s_sarathi": "not built: stand-in body b_navika",
+     "x_angry_follower_tall": "not in the roster: stand-in body o_w_horse_trader",
+     "x_angry_follower_old": "not in the roster: stand-in body o_w_horse_trader",
+     "x_angry_follower_young": "not in the roster: stand-in body b_porter",
+     "a_cook": "not built: stand-in body dhrishtadyumna",
+     "a_physician": "not built: stand-in body b_malla",
+     "s_karmara": "not built: stand-in body satyajit",
+     "a_horse_trader": "not built: stand-in body b_gopa_old"
+    },
+    "props": {},
+    "systems": {
+     "vehicle": "no driving or riding: drive_chariot puts the player on the vehicle, which moves with him"
+    },
+    "notes": []
+   },
+   "notes": {
+    "talk-direct": "talk: another person stood closer, the TalkedTo of E was sent for the wanted one"
+   },
+   "choices": [
+    "c_share: take"
+   ],
+   "prereqs": [
+    "start: flag ch10_the_jackal_in_the_fire_house.done = true"
+   ],
+   "sim_s": 84,
+   "teleports": 6,
+   "skipped_km": 0,
+   "log": [
+    "place loc_royal_stables: designed spot under a house, moved 4.5 m to open ground",
+    "hero: p_sainik -> p_bhanu mission ch10_the_second_summons",
+    "[gap] characters x_pratikamin: not in the roster: stand-in body dhrishtaketu",
+    "[gap] characters a_townsman: not built: stand-in body arjuna",
+    "[gap] characters s_sarathi: not built: stand-in body b_navika",
+    "[gap] systems vehicle: no driving or riding: drive_chariot puts the player on the vehicle, which moves with him",
+    "[gap] characters x_angry_follower_tall: not in the roster: stand-in body o_w_horse_trader",
+    "[gap] characters x_angry_follower_old: not in the roster: stand-in body o_w_horse_trader",
+    "[gap] characters x_angry_follower_young: not in the roster: stand-in body b_porter",
+    "place loc_sabha_hall_door: designed spot under a house, moved 1.5 m to open ground",
+    "road of lead_column cut: 155 m, on to loc_sabha_hall_door from 150 m",
+    "place loc_market_lane: designed spot under a house, moved 1.5 m to open ground",
+    "[gap] characters a_cook: not built: stand-in body dhrishtadyumna",
+    "[gap] characters a_physician: not built: stand-in body b_malla",
+    "[gap] characters s_karmara: not built: stand-in body satyajit",
+    "[gap] characters a_horse_trader: not built: stand-in body b_gopa_old",
+    "minigame wheel_fitting: won (2 wins, 0 mistakes)",
+    "place loc_dice_board_sabha: designed spot under a house, moved 1.5 m to open ground",
+    "place loc_sabha_hall: designed spot under a house, moved 1.5 m to open ground"
+   ],
+   "seconds": 191
+  }
+ ]
+}

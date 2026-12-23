@@ -1,0 +1,225 @@
+{
+ "shard": "1/1",
+ "quality": "low",
+ "limit_s": 420,
+ "started": "2026-12-23T07:54:55.729Z",
+ "seconds": 286,
+ "crashed": null,
+ "results": [
+  {
+   "id": "ch07_the_road_to_girivraja",
+   "kind": "story",
+   "chapter": 7,
+   "title": "The Road to Girivraja",
+   "stages": 9,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch07_the_road_to_girivraja_1_start.jpg",
+     "note": "started (direct (trigger enter_blip)), stage door_guard"
+    },
+    {
+     "file": "shots/ch07_the_road_to_girivraja_2_mid.jpg",
+     "note": "stage the_beggar: fighting npc_a_bandit (hp -28)"
+    },
+    {
+     "file": "shots/ch07_the_road_to_girivraja_4_end.jpg",
+     "note": "passed: stage past_the_scouts - slip_in: a quick run unseen, 10 m to go"
+    }
+   ],
+   "load_s": 15,
+   "stage": "past_the_scouts",
+   "stages_reached": [
+    "door_guard",
+    "meet_shona",
+    "ride_east",
+    "night_camp",
+    "the_beggar",
+    "to_the_gate",
+    "the_valley",
+    "past_the_scouts"
+   ],
+   "objectives": [],
+   "why": "slip_in: a quick run unseen, 10 m to go",
+   "fails": [],
+   "start": "direct (trigger enter_blip)",
+   "result": {
+    "missionId": "ch07_the_road_to_girivraja",
+    "passed": true,
+    "medals": [
+     "shona_unhurt"
+    ],
+    "outcome": "merciful",
+    "seconds": 139
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_maya_sabha": "not built (tile t_05_07): flat stand-in ground",
+     "loc_hall_council_door": "not built (tile t_05_07): flat stand-in ground",
+     "loc_ip_ghat": "not built (tile t_06_06): flat stand-in ground",
+     "loc_east_grama": "not built (tile t_15_02): flat stand-in ground",
+     "loc_east_gate": "not built (tile t_15_00): flat stand-in ground",
+     "loc_magadha_grama": "not built (tile t_21_12): flat stand-in ground",
+     "loc_magadha_grama_east": "not built (tile t_21_12): flat stand-in ground",
+     "loc_magadha_grama_west": "not built (tile t_20_12): flat stand-in ground"
+    },
+    "characters": {
+     "a_bandit": "not built: stand-in body maya",
+     "x_magadha_scout_tall": "not in the roster: stand-in body b_farmer",
+     "x_magadha_scout_old": "not in the roster: stand-in body o_w_singing_suta",
+     "x_magadha_scout_young": "not in the roster: stand-in body indra_brahmin"
+    },
+    "props": {
+     "riding_horse_x2": "no model in the preview: a plain shape",
+     "campfire_small": "no model in the preview: a plain shape"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {
+    "talk-direct": "talk: another person stood closer, the TalkedTo of E was sent for the wanted one",
+    "journey": "roads over 1.5 km are skipped to their last 200 m (as the engine's skip journey)"
+   },
+   "choices": [
+    "c_mercy: spare"
+   ],
+   "prereqs": [
+    "start: flag ch07_gifts_for_the_hall.done = true"
+   ],
+   "sim_s": 143,
+   "teleports": 6,
+   "skipped_km": 11.5,
+   "log": [
+    "[gap] places loc_maya_sabha: not built (tile t_05_07): flat stand-in ground",
+    "[gap] places loc_hall_council_door: not built (tile t_05_07): flat stand-in ground",
+    "[gap] places loc_ip_ghat: not built (tile t_06_06): flat stand-in ground",
+    "[gap] props riding_horse_x2: no model in the preview: a plain shape",
+    "[gap] places loc_east_grama: not built (tile t_15_02): flat stand-in ground",
+    "[gap] props campfire_small: no model in the preview: a plain shape",
+    "[gap] characters a_bandit: not built: stand-in body maya",
+    "[gap] places loc_east_gate: not built (tile t_15_00): flat stand-in ground",
+    "[gap] places loc_magadha_grama: not built (tile t_21_12): flat stand-in ground",
+    "[gap] characters x_magadha_scout_tall: not in the roster: stand-in body b_farmer",
+    "[gap] places loc_magadha_grama_east: not built (tile t_21_12): flat stand-in ground",
+    "[gap] characters x_magadha_scout_old: not in the roster: stand-in body o_w_singing_suta",
+    "[gap] places loc_magadha_grama_west: not built (tile t_20_12): flat stand-in ground",
+    "[gap] characters x_magadha_scout_young: not in the roster: stand-in body indra_brahmin"
+   ],
+   "seconds": 117
+  },
+  {
+   "id": "ch07_timber_for_the_hall",
+   "kind": "story",
+   "chapter": 7,
+   "title": "Timber for the Hall",
+   "stages": 8,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch07_timber_for_the_hall_1_start.jpg",
+     "note": "started (start blip (E)), stage the_beam"
+    },
+    {
+     "file": "shots/ch07_timber_for_the_hall_2_mid.jpg",
+     "note": "stage the_beam: reach_beam 28 m to go"
+    },
+    {
+     "file": "shots/ch07_timber_for_the_hall_4_end.jpg",
+     "note": "passed: stage beam_thieves - fighting npc_x_timber_hireling_young (hp -32)"
+    }
+   ],
+   "load_s": 36,
+   "stage": "beam_thieves",
+   "stages_reached": [
+    "intro",
+    "load_cart",
+    "rockfall",
+    "down_the_ridge",
+    "the_beam",
+    "the_mace",
+    "the_merchant",
+    "beam_thieves"
+   ],
+   "objectives": [],
+   "why": "fighting npc_x_timber_hireling_young (hp -32)",
+   "fails": [],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "ch07_timber_for_the_hall",
+    "passed": true,
+    "medals": [
+     "fast_load",
+     "no_cracks",
+     "in_step",
+     "no_blood",
+     "fast_clear"
+    ],
+    "outcome": "honest_hands",
+    "seconds": 33
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_ridge_quarry_camp": "not built (tile t_04_06): flat stand-in ground",
+     "loc_indraprastha": "not built (tile t_05_06): flat stand-in ground",
+     "loc_maya_sabha": "not built (tile t_05_07): flat stand-in ground",
+     "loc_hall_scaffold": "not built (tile t_05_07): flat stand-in ground",
+     "loc_hall_scaffold_east": "not built (tile t_05_07): flat stand-in ground",
+     "loc_hall_scaffold_west": "not built (tile t_05_07): flat stand-in ground"
+    },
+    "characters": {
+     "s_takshan": "not built: stand-in body sanjaya",
+     "a_porter": "not built: stand-in body o_w_physician",
+     "a_merchant": "not built: stand-in body ashvatthama",
+     "x_timber_hireling_tall": "not in the roster: stand-in body b_horseman",
+     "x_timber_hireling_old": "not in the roster: stand-in body b_gopa",
+     "x_timber_hireling_young": "not in the roster: stand-in body bhagadatta"
+    },
+    "props": {
+     "dressed_stone_block_x6": "no model in the preview: a plain shape",
+     "sal_beam_fallen": "no model in the preview: a plain shape",
+     "litter_with_great_mace": "no model in the preview: a plain shape"
+    },
+    "systems": {
+     "collect:clear_rocks": "collect clear_rocks: 'obj_fallen_rocks' was never spawned: pickups at loc_ridge_quarry_camp"
+    },
+    "notes": []
+   },
+   "notes": {
+    "talk-direct": "talk: another person stood closer, the TalkedTo of E was sent for the wanted one"
+   },
+   "choices": [
+    "c_merchant: refuse"
+   ],
+   "prereqs": [
+    "start: flag ch07_the_old_singer.done = true"
+   ],
+   "sim_s": 34,
+   "teleports": 12,
+   "skipped_km": 0,
+   "log": [
+    "[gap] places loc_ridge_quarry_camp: not built (tile t_04_06): flat stand-in ground",
+    "[gap] characters s_takshan: not built: stand-in body sanjaya",
+    "[gap] places loc_indraprastha: not built (tile t_05_06): flat stand-in ground",
+    "[gap] props dressed_stone_block_x6: no model in the preview: a plain shape",
+    "[gap] systems collect:clear_rocks: collect clear_rocks: 'obj_fallen_rocks' was never spawned: pickups at loc_ridge_quarry_camp",
+    "[gap] places loc_maya_sabha: not built (tile t_05_07): flat stand-in ground",
+    "[gap] places loc_hall_scaffold: not built (tile t_05_07): flat stand-in ground",
+    "[gap] props sal_beam_fallen: no model in the preview: a plain shape",
+    "[gap] characters a_porter: not built: stand-in body o_w_physician",
+    "[gap] props litter_with_great_mace: no model in the preview: a plain shape",
+    "[gap] characters a_merchant: not built: stand-in body ashvatthama",
+    "talked to npc1",
+    "[gap] characters x_timber_hireling_tall: not in the roster: stand-in body b_horseman",
+    "[gap] places loc_hall_scaffold_east: not built (tile t_05_07): flat stand-in ground",
+    "[gap] characters x_timber_hireling_old: not in the roster: stand-in body b_gopa",
+    "[gap] places loc_hall_scaffold_west: not built (tile t_05_07): flat stand-in ground",
+    "[gap] characters x_timber_hireling_young: not in the roster: stand-in body bhagadatta"
+   ],
+   "seconds": 168
+  }
+ ]
+}

@@ -1,0 +1,601 @@
+{
+ "shard": "1/1",
+ "quality": "low",
+ "limit_s": 420,
+ "started": "2026-12-23T07:42:00.962Z",
+ "seconds": 892,
+ "crashed": null,
+ "results": [
+  {
+   "id": "ch11_karnas_conquest",
+   "kind": "story",
+   "chapter": 11,
+   "title": "The Conquest of the Quarters",
+   "stages": 8,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch11_karnas_conquest_1_start.jpg",
+     "note": "started (start blip (E)), stage break_line"
+    },
+    {
+     "file": "shots/ch11_karnas_conquest_2_mid.jpg",
+     "note": "stage break_line: fighting npc_x_ford_spearman (hp 69)"
+    },
+    {
+     "file": "shots/ch11_karnas_conquest_4_end.jpg",
+     "note": "passed: stage home - skipping null"
+    }
+   ],
+   "load_s": 12,
+   "stage": "home",
+   "stages_reached": [
+    "vow",
+    "harness",
+    "the_road",
+    "the_ford",
+    "break_line",
+    "the_sons",
+    "tribute",
+    "home"
+   ],
+   "objectives": [],
+   "why": "skipping null",
+   "fails": [],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "ch11_karnas_conquest",
+    "passed": true,
+    "medals": [
+     "no_blood",
+     "fresh_team"
+    ],
+    "outcome": "harsh",
+    "seconds": 57
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {},
+    "characters": {
+     "x_ford_spearman": "not in the roster: stand-in body yuyutsu",
+     "x_ford_chief": "not in the roster: stand-in body baka",
+     "x_ford_chief_son_tall": "not in the roster: stand-in body o_w_physician",
+     "x_ford_chief_son_old": "not in the roster: stand-in body o_suketu",
+     "x_ford_chief_son_young": "not in the roster: stand-in body o_bahu",
+     "a_farmer": "not built: stand-in body town_priest_haridas"
+    },
+    "props": {
+     "war_kit_bundle": "no model in the preview: a plain shape"
+    },
+    "systems": {
+     "vehicle": "no driving or riding: drive_chariot puts the player on the vehicle, which moves with him"
+    },
+    "notes": []
+   },
+   "notes": {
+    "talk-direct": "talk: another person stood closer, the TalkedTo of E was sent for the wanted one"
+   },
+   "choices": [
+    "c_terms: all"
+   ],
+   "prereqs": [
+    "start: flag ch11_the_womens_carts.done = true"
+   ],
+   "sim_s": 59,
+   "teleports": 10,
+   "skipped_km": 0,
+   "log": [
+    "hero: p_sainik -> p_bhanu mission ch11_karnas_conquest",
+    "place loc_royal_stables: designed spot under a house, moved 4.5 m to open ground",
+    "place loc_royal_stables_yard: designed spot under a house, moved 1.5 m to open ground",
+    "[gap] props war_kit_bundle: no model in the preview: a plain shape",
+    "[gap] systems vehicle: no driving or riding: drive_chariot puts the player on the vehicle, which moves with him",
+    "[gap] characters x_ford_spearman: not in the roster: stand-in body yuyutsu",
+    "[gap] characters x_ford_chief: not in the roster: stand-in body baka",
+    "[gap] characters x_ford_chief_son_tall: not in the roster: stand-in body o_w_physician",
+    "[gap] characters x_ford_chief_son_old: not in the roster: stand-in body o_suketu",
+    "[gap] characters x_ford_chief_son_young: not in the roster: stand-in body o_bahu",
+    "[gap] characters a_farmer: not built: stand-in body town_priest_haridas"
+   ],
+   "seconds": 134
+  },
+  {
+   "id": "ch11_kirmiras_road_p",
+   "kind": "story",
+   "chapter": 11,
+   "title": "Kirmira's Road",
+   "stages": 9,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch11_kirmiras_road_p_1_start.jpg",
+     "note": "started (start blip (E)), stage with_the_exiles"
+    },
+    {
+     "file": "shots/ch11_kirmiras_road_p_2_mid.jpg",
+     "note": "stage forest_road: skipping null"
+    },
+    {
+     "file": "shots/ch11_kirmiras_road_p_4_end.jpg",
+     "note": "passed: stage the_hermitage - waiting for the stage to end"
+    }
+   ],
+   "load_s": 33,
+   "stage": "the_hermitage",
+   "stages_reached": [
+    "the_gate",
+    "with_the_exiles",
+    "banyan_night",
+    "the_vessel",
+    "forest_road",
+    "kirmira",
+    "hold_the_carts",
+    "after_the_fight",
+    "the_hermitage"
+   ],
+   "objectives": [],
+   "why": "waiting for the stage to end",
+   "fails": [],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "ch11_kirmiras_road_p",
+    "passed": true,
+    "medals": [
+     "no_dark",
+     "no_cart_lost",
+     "spared_clan"
+    ],
+    "outcome": "spared",
+    "seconds": 181
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_kamyaka_forest_road": "not built (tile t_02_09): flat stand-in ground",
+     "loc_kirmira_glade": "not built (tile t_01_08): flat stand-in ground",
+     "foe:down_warriors": "defeat down_warriors: its foes stood 1219 m away; brought to 20 m from the player",
+     "loc_exile_ashrama": "not built (tile t_01_09): flat stand-in ground",
+     "loc_kamyaka_pool": "not built (tile t_00_09): flat stand-in ground"
+    },
+    "characters": {
+     "a_townsman": "not built: stand-in body ekalavya",
+     "a_brahmin_student": "not built: stand-in body o_sudatta",
+     "a_rakshasa_clan": "not built: stand-in body b_gopa"
+    },
+    "props": {
+     "deadwood_pile_x6": "no model in the preview: a plain shape",
+     "cart_torch_x3": "no model in the preview: a plain shape"
+    },
+    "systems": {
+     "collect:fruit": "collect fruit: 'item_fruit_bilva' is not a spawned thing and has no place: pickups put next to the player"
+    },
+    "notes": []
+   },
+   "notes": {
+    "journey": "roads over 1.5 km are skipped to their last 200 m (as the engine's skip journey)"
+   },
+   "choices": [
+    "c_fleeing: bind_arm"
+   ],
+   "prereqs": [
+    "start: flag ch10.done = true",
+    "start: flag dharma.side = \"pandava\""
+   ],
+   "sim_s": 182,
+   "teleports": 14,
+   "skipped_km": 7.1,
+   "log": [
+    "[gap] places loc_kamyaka_forest_road: not built (tile t_02_09): flat stand-in ground",
+    "[gap] characters a_townsman: not built: stand-in body ekalavya",
+    "[gap] characters a_brahmin_student: not built: stand-in body o_sudatta",
+    "road of walk_column cut: 1207 m, on to loc_pramana_banyan from 150 m",
+    "[gap] props deadwood_pile_x6: no model in the preview: a plain shape",
+    "[gap] systems collect:fruit: collect fruit: 'item_fruit_bilva' is not a spawned thing and has no place: pickups put next to the player",
+    "[gap] props cart_torch_x3: no model in the preview: a plain shape",
+    "[gap] places loc_kirmira_glade: not built (tile t_01_08): flat stand-in ground",
+    "[gap] characters a_rakshasa_clan: not built: stand-in body b_gopa",
+    "[gap] places foe:down_warriors: defeat down_warriors: its foes stood 1219 m away; brought to 20 m from the player",
+    "[gap] places loc_exile_ashrama: not built (tile t_01_09): flat stand-in ground",
+    "[gap] places loc_kamyaka_pool: not built (tile t_00_09): flat stand-in ground"
+   ],
+   "seconds": 184
+  },
+  {
+   "id": "ch11_shadow_on_the_forest_road_k",
+   "kind": "story",
+   "chapter": 11,
+   "title": "Shadow on the Forest Road",
+   "stages": 9,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch11_shadow_on_the_forest_road_k_1_start.jpg",
+     "note": "started (start blip (E)), stage banyan_listen"
+    },
+    {
+     "file": "shots/ch11_shadow_on_the_forest_road_k_2_mid.jpg",
+     "note": "stage forest_edge: skipping c_guest"
+    },
+    {
+     "file": "shots/ch11_shadow_on_the_forest_road_k_4_end.jpg",
+     "note": "passed: stage report - skipping null"
+    }
+   ],
+   "load_s": 14,
+   "stage": "report",
+   "stages_reached": [
+    "orders",
+    "shadow",
+    "banyan_listen",
+    "hungry_guest",
+    "forest_edge",
+    "the_runner",
+    "the_hunted",
+    "ride_back",
+    "report"
+   ],
+   "objectives": [],
+   "why": "skipping null",
+   "fails": [],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "ch11_shadow_on_the_forest_road_k",
+    "passed": true,
+    "medals": [
+     "ghost",
+     "fast_horse",
+     "host"
+    ],
+    "outcome": "honest_eyes",
+    "seconds": 61
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_kirmira_glade": "not built (tile t_01_08): flat stand-in ground",
+     "loc_kamyaka_watch_tree": "not built (tile t_02_08): flat stand-in ground",
+     "loc_kamyaka_forest_road": "not built (tile t_02_09): flat stand-in ground",
+     "loc_kamyaka_forest_road_east": "not built (tile t_02_09): flat stand-in ground",
+     "loc_kamyaka_forest_road_west": "not built (tile t_02_09): flat stand-in ground"
+    },
+    "characters": {
+     "x_pandava_rear_guard": "not in the roster: stand-in body b_townsman_young",
+     "x_hungry_brahmin_boy": "not in the roster: stand-in body o_bahu",
+     "a_rakshasa_clan": "not built: stand-in body b_gopa",
+     "x_fleeing_clansman": "not in the roster: stand-in body abhimanyu",
+     "x_hunters_tall": "not in the roster: stand-in body khanaka",
+     "x_hunters_old": "not in the roster: stand-in body susharma",
+     "x_hunters_young": "not in the roster: stand-in body satyajit"
+    },
+    "props": {
+     "pilgrim_group_x3": "no model in the preview: a plain shape"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_guest: share",
+    "c_clansman: let_pass",
+    "c_report: truth"
+   ],
+   "prereqs": [
+    "start: flag ch10.done = true",
+    "start: flag dharma.side = \"kaurava\""
+   ],
+   "sim_s": 62,
+   "teleports": 8,
+   "skipped_km": 0,
+   "log": [
+    "[gap] props pilgrim_group_x3: no model in the preview: a plain shape",
+    "[gap] characters x_pandava_rear_guard: not in the roster: stand-in body b_townsman_young",
+    "road of keep_distance cut: 1483 m, on to loc_pramana_banyan from 40 m",
+    "[gap] characters x_hungry_brahmin_boy: not in the roster: stand-in body o_bahu",
+    "[gap] places loc_kirmira_glade: not built (tile t_01_08): flat stand-in ground",
+    "[gap] characters a_rakshasa_clan: not built: stand-in body b_gopa",
+    "[gap] places loc_kamyaka_watch_tree: not built (tile t_02_08): flat stand-in ground",
+    "[gap] characters x_fleeing_clansman: not in the roster: stand-in body abhimanyu",
+    "[gap] places loc_kamyaka_forest_road: not built (tile t_02_09): flat stand-in ground",
+    "[gap] characters x_hunters_tall: not in the roster: stand-in body khanaka",
+    "[gap] places loc_kamyaka_forest_road_east: not built (tile t_02_09): flat stand-in ground",
+    "[gap] characters x_hunters_old: not in the roster: stand-in body susharma",
+    "[gap] places loc_kamyaka_forest_road_west: not built (tile t_02_09): flat stand-in ground",
+    "[gap] characters x_hunters_young: not in the roster: stand-in body satyajit"
+   ],
+   "seconds": 161
+  },
+  {
+   "id": "ch11_the_armour_and_the_earrings",
+   "kind": "story",
+   "chapter": 11,
+   "title": "The Armour and the Earrings",
+   "stages": 8,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch11_the_armour_and_the_earrings_1_start.jpg",
+     "note": "started (direct (trigger enter_blip)), stage the_dream"
+    },
+    {
+     "file": "shots/ch11_the_armour_and_the_earrings_2_mid.jpg",
+     "note": "stage child_in_river: hold_back: holding on (90 / 90 s)"
+    },
+    {
+     "file": "shots/ch11_the_armour_and_the_earrings_4_end.jpg",
+     "note": "passed: stage evening - skipping null"
+    }
+   ],
+   "load_s": 28,
+   "stage": "evening",
+   "stages_reached": [
+    "the_dream",
+    "to_the_river",
+    "noon",
+    "child_in_river",
+    "the_brahmin",
+    "the_gift",
+    "home",
+    "evening"
+   ],
+   "objectives": [],
+   "why": "skipping null",
+   "fails": [],
+   "start": "direct (trigger enter_blip)",
+   "result": {
+    "missionId": "ch11_the_armour_and_the_earrings",
+    "passed": true,
+    "medals": [
+     "orderly",
+     "smooth",
+     "quick_rescue"
+    ],
+    "outcome": "song_on_the_steps",
+    "seconds": 98
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {},
+    "characters": {
+     "a_mendicant": "not built: stand-in body town_priest_haridas",
+     "a_townswoman": "not built: stand-in body sudeshna",
+     "x_river_child": "not in the roster: stand-in body virata",
+     "a_physician": "not built: stand-in body adhiratha",
+     "s_courier": "not built: stand-in body o_w_old_charioteer"
+    },
+    "props": {},
+    "systems": {
+     "vehicle": "no driving or riding: drive_chariot puts the player on the vehicle, which moves with him"
+    },
+    "notes": []
+   },
+   "notes": {
+    "talk-direct": "talk: another person stood closer, the TalkedTo of E was sent for the wanted one"
+   },
+   "choices": [
+    "c_knife: turn_crowd"
+   ],
+   "prereqs": [
+    "start: flag ch11_the_sindhu_kings_raid.done = true"
+   ],
+   "sim_s": 102,
+   "teleports": 7,
+   "skipped_km": 0,
+   "log": [
+    "hero: p_sainik -> p_bhanu mission ch11_the_armour_and_the_earrings",
+    "[gap] characters a_mendicant: not built: stand-in body town_priest_haridas",
+    "[gap] characters a_townswoman: not built: stand-in body sudeshna",
+    "[gap] systems vehicle: no driving or riding: drive_chariot puts the player on the vehicle, which moves with him",
+    "[gap] characters x_river_child: not in the roster: stand-in body virata",
+    "[gap] characters a_physician: not built: stand-in body adhiratha",
+    "[gap] characters s_courier: not built: stand-in body o_w_old_charioteer"
+   ],
+   "seconds": 151
+  },
+  {
+   "id": "ch11_the_cattle_expedition",
+   "kind": "story",
+   "chapter": 11,
+   "title": "The Cattle Expedition",
+   "stages": 10,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch11_the_cattle_expedition_1_start.jpg",
+     "note": "started (start blip (E)), stage the_wheel"
+    },
+    {
+     "file": "shots/ch11_the_cattle_expedition_2_mid.jpg",
+     "note": "stage the_wheel: skipping null"
+    },
+    {
+     "file": "shots/ch11_the_cattle_expedition_4_end.jpg",
+     "note": "passed: stage the_ask - skipping null"
+    }
+   ],
+   "load_s": 37,
+   "stage": "the_ask",
+   "stages_reached": [
+    "harness",
+    "procession",
+    "count_the_herds",
+    "the_grove",
+    "battle",
+    "the_wheel",
+    "the_escape",
+    "the_message",
+    "the_ask"
+   ],
+   "objectives": [],
+   "why": "skipping null",
+   "fails": [],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "ch11_the_cattle_expedition",
+    "passed": true,
+    "medals": [
+     "in_place",
+     "steady_hands",
+     "unseen_escape"
+    ],
+    "outcome": "humble",
+    "seconds": 26
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_kaurava_cattle_camp": "not built (tile t_04_07): flat stand-in ground",
+     "loc_dvaita_pastures": "not built (tile t_04_08): flat stand-in ground",
+     "loc_dvaita_lake": "not built (tile t_03_08): flat stand-in ground",
+     "loc_dvaita_ashrama": "not built (tile t_03_08): flat stand-in ground"
+    },
+    "characters": {
+     "c_kaurava_brother": "not built: stand-in body bhagadatta",
+     "s_gopa": "not built: stand-in body o_ashu",
+     "a_gandharva": "not built: stand-in body shikhandi",
+     "x_gandharva_captain": "not in the roster: stand-in body o_suketu",
+     "x_old_kuru_minister": "not in the roster: stand-in body o_w_old_charioteer"
+    },
+    "props": {
+     "tack_set_x3": "no model in the preview: a plain shape",
+     "cattle_herd_x4": "no model in the preview: a plain shape"
+    },
+    "systems": {
+     "vehicle": "no driving or riding: drive_chariot puts the player on the vehicle, which moves with him",
+     "race": "race: the rivals are timed (route length / their speed), the player wins by reaching each mark of the route first"
+    },
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_ask: kneel"
+   ],
+   "prereqs": [
+    "start: flag ch11_the_kings_regret.done = true"
+   ],
+   "sim_s": 27,
+   "teleports": 5,
+   "skipped_km": 0,
+   "log": [
+    "place loc_royal_stables: designed spot under a house, moved 4.5 m to open ground",
+    "hero: p_sainik -> p_bhanu mission ch11_the_cattle_expedition",
+    "[gap] props tack_set_x3: no model in the preview: a plain shape",
+    "[gap] characters c_kaurava_brother: not built: stand-in body bhagadatta",
+    "[gap] places loc_kaurava_cattle_camp: not built (tile t_04_07): flat stand-in ground",
+    "[gap] systems vehicle: no driving or riding: drive_chariot puts the player on the vehicle, which moves with him",
+    "[gap] places loc_dvaita_pastures: not built (tile t_04_08): flat stand-in ground",
+    "[gap] props cattle_herd_x4: no model in the preview: a plain shape",
+    "[gap] characters s_gopa: not built: stand-in body o_ashu",
+    "[gap] places loc_dvaita_lake: not built (tile t_03_08): flat stand-in ground",
+    "[gap] systems race: race: the rivals are timed (route length / their speed), the player wins by reaching each mark of the route first",
+    "[gap] characters a_gandharva: not built: stand-in body shikhandi",
+    "[gap] characters x_gandharva_captain: not in the roster: stand-in body o_suketu",
+    "minigame wheel_fitting: won (2 wins, 0 mistakes)",
+    "[gap] characters x_old_kuru_minister: not in the roster: stand-in body o_w_old_charioteer",
+    "[gap] places loc_dvaita_ashrama: not built (tile t_03_08): flat stand-in ground"
+   ],
+   "seconds": 168
+  },
+  {
+   "id": "ch11_the_gandharva_grove",
+   "kind": "story",
+   "chapter": 11,
+   "title": "The Gandharva Grove",
+   "stages": 21,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch11_the_gandharva_grove_1_start.jpg",
+     "note": "started (direct (trigger mission_passed)), stage p_march"
+    },
+    {
+     "file": "shots/ch11_the_gandharva_grove_4_end.jpg",
+     "note": "passed: stage p_end - skipping null"
+    }
+   ],
+   "load_s": 29,
+   "stage": "p_end",
+   "stages_reached": [
+    "which_shore",
+    "p_call",
+    "p_march",
+    "p_parley",
+    "p_fight",
+    "p_second_wave",
+    "p_chitrasena",
+    "p_free",
+    "p_end"
+   ],
+   "objectives": [],
+   "why": "skipping null",
+   "fails": [],
+   "start": "direct (trigger mission_passed)",
+   "result": {
+    "missionId": "ch11_the_gandharva_grove",
+    "passed": true,
+    "medals": [],
+    "outcome": "plain",
+    "seconds": 104
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_dvaita_lake": "not built (tile t_03_08): flat stand-in ground",
+     "loc_dvaita_ashrama": "not built (tile t_03_08): flat stand-in ground",
+     "loc_gandharva_grove": "not built (tile t_03_08): flat stand-in ground",
+     "loc_gandharva_grove_east": "not built (tile t_03_08): flat stand-in ground",
+     "loc_gandharva_grove_west": "not built (tile t_02_07): flat stand-in ground",
+     "loc_kaurava_cattle_camp": "not built (tile t_04_07): flat stand-in ground"
+    },
+    "characters": {
+     "x_lake_runner": "not in the roster: stand-in body shakuni",
+     "a_gandharva": "not built: stand-in body shikhandi",
+     "x_gandharva_captain": "not in the roster: stand-in body o_suketu",
+     "x_gandharva_archer_tall": "not in the roster: stand-in body town_priest_haridas",
+     "x_gandharva_archer_old": "not in the roster: stand-in body b_gopa",
+     "x_gandharva_archer_young": "not in the roster: stand-in body o_vishvaka",
+     "c_kaurava_brother": "not built: stand-in body bhagadatta"
+    },
+    "props": {
+     "rope_bonds_x6": "no model in the preview: a plain shape"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "approach: beside_arjuna"
+   ],
+   "prereqs": [
+    "start: flag ch11_the_cattle_expedition.done = true"
+   ],
+   "sim_s": 104,
+   "teleports": 12,
+   "skipped_km": 0,
+   "log": [
+    "[gap] places loc_dvaita_lake: not built (tile t_03_08): flat stand-in ground",
+    "[gap] characters x_lake_runner: not in the roster: stand-in body shakuni",
+    "[gap] places loc_dvaita_ashrama: not built (tile t_03_08): flat stand-in ground",
+    "[gap] places loc_gandharva_grove: not built (tile t_03_08): flat stand-in ground",
+    "road of follow_arjuna cut: 481 m, on to loc_gandharva_grove from 150 m",
+    "[gap] characters a_gandharva: not built: stand-in body shikhandi",
+    "[gap] characters x_gandharva_captain: not in the roster: stand-in body o_suketu",
+    "[gap] characters x_gandharva_archer_tall: not in the roster: stand-in body town_priest_haridas",
+    "[gap] places loc_gandharva_grove_east: not built (tile t_03_08): flat stand-in ground",
+    "[gap] characters x_gandharva_archer_old: not in the roster: stand-in body b_gopa",
+    "[gap] places loc_gandharva_grove_west: not built (tile t_02_07): flat stand-in ground",
+    "[gap] characters x_gandharva_archer_young: not in the roster: stand-in body o_vishvaka",
+    "[gap] props rope_bonds_x6: no model in the preview: a plain shape",
+    "[gap] characters c_kaurava_brother: not built: stand-in body bhagadatta",
+    "[gap] places loc_kaurava_cattle_camp: not built (tile t_04_07): flat stand-in ground",
+    "road of ladies cut: 859 m, on to loc_kaurava_cattle_camp from 150 m"
+   ],
+   "seconds": 93
+  }
+ ]
+}

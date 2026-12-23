@@ -1,0 +1,468 @@
+{
+ "shard": "1/1",
+ "quality": "low",
+ "limit_s": 420,
+ "started": "2026-12-23T07:50:43.946Z",
+ "seconds": 1310,
+ "crashed": null,
+ "results": [
+  {
+   "id": "ch11_the_golden_plough",
+   "kind": "story",
+   "chapter": 11,
+   "title": "The Golden Plough",
+   "stages": 7,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch11_the_golden_plough_1_start.jpg",
+     "note": "started (start blip (E)), stage weighing"
+    },
+    {
+     "file": "shots/ch11_the_golden_plough_2_mid.jpg",
+     "note": "stage follow_boy: watch_scales: waiting"
+    },
+    {
+     "file": "shots/ch11_the_golden_plough_4_end.jpg",
+     "note": "passed: stage to_vidura - skipping c_vidura"
+    }
+   ],
+   "load_s": 15,
+   "stage": "to_vidura",
+   "stages_reached": [
+    "brief",
+    "goldsmiths",
+    "weighing",
+    "follow_boy",
+    "the_fence",
+    "the_plough",
+    "to_vidura"
+   ],
+   "objectives": [],
+   "why": "skipping c_vidura",
+   "fails": [],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "ch11_the_golden_plough",
+    "passed": true,
+    "medals": [
+     "shadow",
+     "word_perfect"
+    ],
+    "outcome": "clean",
+    "seconds": 90
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {},
+    "characters": {
+     "x_master_goldsmith": "not in the roster: stand-in body vasudeva_elder",
+     "x_goldsmith_boy": "not in the roster: stand-in body b_groom",
+     "s_goldsmith": "not built: stand-in body khanaka",
+     "a_cook": "not built: stand-in body dhrishtadyumna",
+     "a_physician": "not built: stand-in body b_malla",
+     "s_karmara": "not built: stand-in body satyajit",
+     "a_horse_trader": "not built: stand-in body b_gopa_old",
+     "x_gold_buyer": "not in the roster: stand-in body b_townsman_young",
+     "a_priest": "not built: stand-in body o_w_ascetic",
+     "s_courier": "not built: stand-in body o_w_old_charioteer"
+    },
+    "props": {
+     "goldsmith_scales": "no model in the preview: a plain shape",
+     "gold_bead": "no model in the preview: a plain shape",
+     "plough_gold": "no model in the preview: a plain shape"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {
+    "talk-direct": "talk: another person stood closer, the TalkedTo of E was sent for the wanted one"
+   },
+   "choices": [
+    "c_boy: tell",
+    "c_vidura: honest"
+   ],
+   "prereqs": [
+    "start: flag ch11_karnas_conquest.done = true"
+   ],
+   "sim_s": 92,
+   "teleports": 7,
+   "skipped_km": 0,
+   "log": [
+    "hero: p_sainik -> p_vasanti mission ch11_the_golden_plough",
+    "place loc_market_lane: designed spot under a house, moved 1.5 m to open ground",
+    "[gap] characters x_master_goldsmith: not in the roster: stand-in body vasudeva_elder",
+    "[gap] characters x_goldsmith_boy: not in the roster: stand-in body b_groom",
+    "[gap] characters s_goldsmith: not built: stand-in body khanaka",
+    "[gap] props goldsmith_scales: no model in the preview: a plain shape",
+    "[gap] props gold_bead: no model in the preview: a plain shape",
+    "[gap] characters a_cook: not built: stand-in body dhrishtadyumna",
+    "[gap] characters a_physician: not built: stand-in body b_malla",
+    "[gap] characters s_karmara: not built: stand-in body satyajit",
+    "[gap] characters a_horse_trader: not built: stand-in body b_gopa_old",
+    "place loc_milk_sellers_yard: designed spot under a house, moved 3.0 m to open ground",
+    "[gap] characters x_gold_buyer: not in the roster: stand-in body b_townsman_young",
+    "talked to npc3",
+    "place loc_lodging_lane_well: designed spot under a house, moved 4.5 m to open ground",
+    "road of tail_fence cut: 142 m, on to loc_lodging_lane_well from 30 m",
+    "[gap] characters a_priest: not built: stand-in body o_w_ascetic",
+    "[gap] characters s_courier: not built: stand-in body o_w_old_charioteer",
+    "[gap] props plough_gold: no model in the preview: a plain shape",
+    "minigame recite_message: won (0 wins, 0 mistakes)",
+    "talked to npc1"
+   ],
+   "seconds": 255
+  },
+  {
+   "id": "ch11_the_kings_regret",
+   "kind": "story",
+   "chapter": 11,
+   "title": "Shakuni's Plot",
+   "stages": 7,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch11_the_kings_regret_1_start.jpg",
+     "note": "started (start blip (E)), stage kanaka_walks"
+    },
+    {
+     "file": "shots/ch11_the_kings_regret_3_fail.jpg",
+     "note": "mission failed at stage the_lattice"
+    },
+    {
+     "file": "shots/ch11_the_kings_regret_2_mid.jpg",
+     "note": "stage tell_vidura: off_roof: a quick run unseen, 6 m to go"
+    },
+    {
+     "file": "shots/ch11_the_kings_regret_4_end.jpg",
+     "note": "passed: stage the_sage - skipping null"
+    }
+   ],
+   "load_s": 56,
+   "stage": "the_sage",
+   "stages_reached": [
+    "kanaka_walks",
+    "the_lattice",
+    "the_roof",
+    "tell_vidura",
+    "the_stables",
+    "the_sage"
+   ],
+   "objectives": [],
+   "why": "skipping null",
+   "fails": [
+    {
+     "stage": "the_lattice",
+     "failId": "kanaka_saw",
+     "reason": "Kanaka turned and smiled at you. He knows he is being followed.",
+     "at_s": 63
+    }
+   ],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "ch11_the_kings_regret",
+    "passed": true,
+    "medals": [
+     "unseen_kanaka",
+     "perfect_words",
+     "old_friend",
+     "roof_ghost"
+    ],
+    "outcome": "friend_kept",
+    "seconds": 116
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {},
+    "characters": {
+     "x_gandhara_guard": "not in the roster: stand-in body indra_brahmin",
+     "s_ashvapala": "not built: stand-in body vikarna"
+    },
+    "props": {
+     "goad_on_peg_x3": "no model in the preview: a plain shape"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {
+    "stealth-bolt": "reach unseen: no way round the watchers opened in 8 s of empty meters; the autopilot ran for it"
+   },
+   "choices": [
+    "c_bhanu: trust"
+   ],
+   "prereqs": [
+    "start: flag ch11_vidura_sent_away.done = true"
+   ],
+   "sim_s": 117,
+   "teleports": 5,
+   "skipped_km": 0,
+   "log": [
+    "hero: p_sainik -> p_vasanti mission ch11_the_kings_regret",
+    "place loc_shakuni_house: designed spot under a house, moved 3.0 m to open ground",
+    "[gap] characters x_gandhara_guard: not in the roster: stand-in body indra_brahmin",
+    "road of tail cut: 183 m, on to loc_shakuni_house from 60 m",
+    "place loc_dice_hall_lane: designed spot under a house, moved 3.0 m to open ground",
+    "minigame recite_message: won (0 wins, 0 mistakes)",
+    "place loc_royal_stables: designed spot under a house, moved 4.5 m to open ground",
+    "[gap] props goad_on_peg_x3: no model in the preview: a plain shape",
+    "[gap] characters s_ashvapala: not built: stand-in body vikarna",
+    "place loc_sabha_hall: designed spot under a house, moved 1.5 m to open ground"
+   ],
+   "seconds": 388
+  },
+  {
+   "id": "ch11_the_sindhu_kings_raid",
+   "kind": "story",
+   "chapter": 11,
+   "title": "The Sindhu King's Raid",
+   "stages": 14,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch11_the_sindhu_kings_raid_1_start.jpg",
+     "note": "started (start blip (E)), stage p_hunt"
+    },
+    {
+     "file": "shots/ch11_the_sindhu_kings_raid_2_mid.jpg",
+     "note": "stage p_bring_back: skipping null"
+    },
+    {
+     "file": "shots/ch11_the_sindhu_kings_raid_4_end.jpg",
+     "note": "passed: stage judgment - skipping null"
+    }
+   ],
+   "load_s": 55,
+   "stage": "judgment",
+   "stages_reached": [
+    "start",
+    "p_hunt",
+    "p_alarm",
+    "p_track",
+    "p_battle",
+    "p_names",
+    "p_bring_back",
+    "judgment"
+   ],
+   "objectives": [],
+   "why": "skipping null",
+   "fails": [],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "ch11_the_sindhu_kings_raid",
+    "passed": true,
+    "medals": [
+     "clean_kill",
+     "mercy"
+    ],
+    "outcome": "plain",
+    "seconds": 144
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_exile_ashrama": "not built (tile t_01_09): flat stand-in ground",
+     "loc_nilgai_plain": "not built (tile t_00_07): flat stand-in ground",
+     "loc_sindhu_road_kamyaka": "not built (tile t_00_10): flat stand-in ground",
+     "loc_exile_ashrama_east": "not built (tile t_01_09): flat stand-in ground"
+    },
+    "characters": {
+     "chital": "not built: stand-in body o_kanaka",
+     "x_dhatreyika": "not in the roster: stand-in body uttaraa",
+     "s_padati": "not built: stand-in body balarama",
+     "x_sindhu_straggler_tall": "not in the roster: stand-in body satyaki",
+     "x_sindhu_straggler_old": "not in the roster: stand-in body b_boy_small"
+    },
+    "props": {},
+    "systems": {},
+    "notes": []
+   },
+   "notes": {},
+   "choices": [],
+   "prereqs": [
+    "start: flag ch11_the_golden_plough.done = true"
+   ],
+   "sim_s": 145,
+   "teleports": 5,
+   "skipped_km": 0,
+   "log": [
+    "[gap] places loc_exile_ashrama: not built (tile t_01_09): flat stand-in ground",
+    "[gap] places loc_nilgai_plain: not built (tile t_00_07): flat stand-in ground",
+    "[gap] characters chital: not built: stand-in body o_kanaka",
+    "minigame tracking: won (2 wins, 0 mistakes)",
+    "arrow: straw shot_at_0",
+    "arrow: straw shot_at_1",
+    "arrow: straw shot_at_-1",
+    "[gap] characters x_dhatreyika: not in the roster: stand-in body uttaraa",
+    "[gap] places loc_sindhu_road_kamyaka: not built (tile t_00_10): flat stand-in ground",
+    "minigame tracking: won (2 wins, 0 mistakes)",
+    "[gap] characters s_padati: not built: stand-in body balarama",
+    "[gap] characters x_sindhu_straggler_tall: not in the roster: stand-in body satyaki",
+    "[gap] places loc_exile_ashrama_east: not built (tile t_01_09): flat stand-in ground",
+    "[gap] characters x_sindhu_straggler_old: not in the roster: stand-in body b_boy_small",
+    "road of lead_horses cut: 1008 m, on to loc_exile_ashrama from 150 m"
+   ],
+   "seconds": 186
+  },
+  {
+   "id": "ch11_the_womens_carts",
+   "kind": "story",
+   "chapter": 11,
+   "title": "The Women's Carts",
+   "stages": 6,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch11_the_womens_carts_1_start.jpg",
+     "note": "started (start blip (E)), stage out"
+    },
+    {
+     "file": "shots/ch11_the_womens_carts_2_mid.jpg",
+     "note": "stage stuck_wheel: to_camp 10 m to go"
+    },
+    {
+     "file": "shots/ch11_the_womens_carts_4_end.jpg",
+     "note": "passed: stage rumour_run - catch_rumour_runner: following npc_x_camp_gossip"
+    }
+   ],
+   "load_s": 44,
+   "stage": "rumour_run",
+   "stages_reached": [
+    "brief",
+    "out",
+    "stuck_wheel",
+    "camp",
+    "rumour",
+    "rumour_run"
+   ],
+   "objectives": [],
+   "why": "catch_rumour_runner: following npc_x_camp_gossip",
+   "fails": [],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "ch11_the_womens_carts",
+    "passed": true,
+    "medals": [
+     "by_dusk",
+     "truth",
+     "quiet_city"
+    ],
+    "outcome": "plain",
+    "seconds": 180
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_kaurava_cattle_camp": "not built (tile t_04_07): flat stand-in ground"
+    },
+    "characters": {
+     "s_cart_driver": "not built: stand-in body jimuta",
+     "x_queens_attendant": "not in the roster: stand-in body o_shona",
+     "x_camp_gossip": "not in the roster: stand-in body ekalavya"
+    },
+    "props": {},
+    "systems": {},
+    "notes": []
+   },
+   "notes": {
+    "journey": "roads over 1.5 km are skipped to their last 200 m (as the engine's skip journey)",
+    "talk-direct": "talk: another person stood closer, the TalkedTo of E was sent for the wanted one"
+   },
+   "choices": [
+    "c_women: truth"
+   ],
+   "prereqs": [
+    "start: flag ch11_the_gandharva_grove.done = true"
+   ],
+   "sim_s": 181,
+   "teleports": 4,
+   "skipped_km": 11.6,
+   "log": [
+    "hero: p_sainik -> p_vasanti mission ch11_the_womens_carts",
+    "[gap] characters s_cart_driver: not built: stand-in body jimuta",
+    "[gap] places loc_kaurava_cattle_camp: not built (tile t_04_07): flat stand-in ground",
+    "road of lead_carts cut: 752 m, on to loc_pramana_banyan from 150 m",
+    "road of to_camp cut: 5770 m, on to loc_kaurava_cattle_camp from 150 m",
+    "minigame wheel_fitting: won (2 wins, 0 mistakes)",
+    "[gap] characters x_queens_attendant: not in the roster: stand-in body o_shona",
+    "road of home cut: 5116 m, on to loc_hastinapura_palace_gate from 150 m",
+    "[gap] characters x_camp_gossip: not in the roster: stand-in body ekalavya"
+   ],
+   "seconds": 218
+  },
+  {
+   "id": "ch11_vidura_sent_away",
+   "kind": "story",
+   "chapter": 11,
+   "title": "The King's Regret",
+   "stages": 4,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch11_vidura_sent_away_1_start.jpg",
+     "note": "started (start blip (E)), stage ladies_hair"
+    },
+    {
+     "file": "shots/ch11_vidura_sent_away_2_mid.jpg",
+     "note": "stage to_vidura: work: waiting"
+    },
+    {
+     "file": "shots/ch11_vidura_sent_away_4_end.jpg",
+     "note": "passed: stage getting_out - slip_out: a quick run unseen, 4 m to go"
+    }
+   ],
+   "load_s": 40,
+   "stage": "getting_out",
+   "stages_reached": [
+    "ladies_hair",
+    "to_vidura",
+    "kings_night",
+    "getting_out"
+   ],
+   "objectives": [],
+   "why": "slip_out: a quick run unseen, 4 m to go",
+   "fails": [],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "ch11_vidura_sent_away",
+    "passed": true,
+    "medals": [
+     "in_time",
+     "unseen_night"
+    ],
+    "outcome": "done",
+    "seconds": 79
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {},
+    "characters": {
+     "s_queen_attendants": "not built: stand-in body kripi",
+     "s_palace_guard": "not built: stand-in body maya"
+    },
+    "props": {},
+    "systems": {},
+    "notes": []
+   },
+   "notes": {},
+   "choices": [],
+   "prereqs": [
+    "start: flag ch11_kirmiras_road_p.done = true"
+   ],
+   "sim_s": 80,
+   "teleports": 5,
+   "skipped_km": 0,
+   "log": [
+    "hero: p_sainik -> p_vasanti mission ch11_vidura_sent_away",
+    "[gap] characters s_queen_attendants: not built: stand-in body kripi",
+    "[gap] characters s_palace_guard: not built: stand-in body maya",
+    "place loc_servants_stair: designed spot under a house, moved 4.5 m to open ground"
+   ],
+   "seconds": 263
+  }
+ ]
+}

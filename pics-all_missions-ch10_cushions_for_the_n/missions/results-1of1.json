@@ -1,0 +1,384 @@
+{
+ "shard": "1/1",
+ "quality": "low",
+ "limit_s": 420,
+ "started": "2026-12-23T07:57:43.757Z",
+ "seconds": 730,
+ "crashed": null,
+ "results": [
+  {
+   "id": "ch10_cushions_for_the_new_hall",
+   "kind": "story",
+   "chapter": 10,
+   "title": "Cushions for the New Hall",
+   "stages": 6,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch10_cushions_for_the_new_hall_1_start.jpg",
+     "note": "started (start blip (E)), stage carpet_thief_run"
+    },
+    {
+     "file": "shots/ch10_cushions_for_the_new_hall_2_mid.jpg",
+     "note": "stage carpet_thief_run: catch_carpet_thief: following npc_x_carpet_thief"
+    },
+    {
+     "file": "shots/ch10_cushions_for_the_new_hall_4_end.jpg",
+     "note": "passed: stage cushions - set_cushions: waiting"
+    }
+   ],
+   "load_s": 12,
+   "stage": "cushions",
+   "stages_reached": [
+    "brief",
+    "weavers",
+    "carpet_thief",
+    "carpet_thief_run",
+    "hall",
+    "cushions"
+   ],
+   "objectives": [],
+   "why": "set_cushions: waiting",
+   "fails": [],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "ch10_cushions_for_the_new_hall",
+    "passed": true,
+    "medals": [
+     "in_time",
+     "fair_pay",
+     "quick_hands"
+    ],
+    "outcome": "plain",
+    "seconds": 25
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {},
+    "characters": {
+     "x_weaver": "not in the roster: stand-in body o_w_horse_trader",
+     "x_carpet_thief": "not in the roster: stand-in body shatanika",
+     "a_cook": "not built: stand-in body dhrishtadyumna",
+     "a_physician": "not built: stand-in body b_malla",
+     "s_karmara": "not built: stand-in body satyajit",
+     "a_horse_trader": "not built: stand-in body b_gopa_old",
+     "x_hall_steward": "not in the roster: stand-in body uluka"
+    },
+    "props": {
+     "carpet_rolls": "no model in the preview: a plain shape"
+    },
+    "systems": {
+     "vehicle": "no driving or riding: drive_chariot puts the player on the vehicle, which moves with him"
+    },
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_weaver: own_coin"
+   ],
+   "prereqs": [
+    "start: flag ch10_the_pale_prince.done = true"
+   ],
+   "sim_s": 27,
+   "teleports": 5,
+   "skipped_km": 0,
+   "log": [
+    "hero: p_sainik -> p_bhanu mission ch10_cushions_for_the_new_hall",
+    "place loc_market_lane: designed spot under a house, moved 1.5 m to open ground",
+    "[gap] characters x_weaver: not in the roster: stand-in body o_w_horse_trader",
+    "[gap] props carpet_rolls: no model in the preview: a plain shape",
+    "[gap] systems vehicle: no driving or riding: drive_chariot puts the player on the vehicle, which moves with him",
+    "talked to npc3",
+    "[gap] characters x_carpet_thief: not in the roster: stand-in body shatanika",
+    "[gap] characters a_cook: not built: stand-in body dhrishtadyumna",
+    "[gap] characters a_physician: not built: stand-in body b_malla",
+    "[gap] characters s_karmara: not built: stand-in body satyajit",
+    "[gap] characters a_horse_trader: not built: stand-in body b_gopa_old",
+    "place loc_sabha_hall_door: designed spot under a house, moved 1.5 m to open ground",
+    "[gap] characters x_hall_steward: not in the roster: stand-in body uluka",
+    "place loc_dice_board_sabha: designed spot under a house, moved 1.5 m to open ground"
+   ],
+   "seconds": 189
+  },
+  {
+   "id": "ch10_the_doorkeeper",
+   "kind": "story",
+   "chapter": 10,
+   "title": "The Doorkeeper",
+   "stages": 9,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch10_the_doorkeeper_1_start.jpg",
+     "note": "started (start blip (E)), stage the_crowd"
+    },
+    {
+     "file": "shots/ch10_the_doorkeeper_2_mid.jpg",
+     "note": "stage the_usher: fighting npc_x_hall_retainer_young (hp -12)"
+    },
+    {
+     "file": "shots/ch10_the_doorkeeper_4_end.jpg",
+     "note": "passed: stage courier_chase - fighting npc_x_kanaka_hireling_old (hp -2)"
+    }
+   ],
+   "load_s": 41,
+   "stage": "courier_chase",
+   "stages_reached": [
+    "the_door",
+    "the_crowd",
+    "the_brothers",
+    "the_push",
+    "the_usher",
+    "the_doorway",
+    "the_question",
+    "the_runner",
+    "courier_chase"
+   ],
+   "objectives": [],
+   "why": "fighting npc_x_kanaka_hireling_old (hp -2)",
+   "fails": [],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "ch10_the_doorkeeper",
+    "passed": true,
+    "medals": [
+     "no_breach",
+     "gentle",
+     "clean_staff"
+    ],
+    "outcome": "barred",
+    "seconds": 171
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {},
+    "characters": {
+     "s_doorkeeper": "not built: stand-in body shikhandi",
+     "a_townsman": "not built: stand-in body arjuna",
+     "x_hall_retainer_tall": "not in the roster: stand-in body nakula",
+     "x_hall_retainer_old": "not in the roster: stand-in body b_porter",
+     "x_hall_retainer_young": "not in the roster: stand-in body baka",
+     "x_pratikamin": "not in the roster: stand-in body dhrishtaketu",
+     "x_young_courier": "not in the roster: stand-in body duhshasana",
+     "x_kanaka_hireling_tall": "not in the roster: stand-in body o_ashu",
+     "x_kanaka_hireling_old": "not in the roster: stand-in body shatanika"
+    },
+    "props": {},
+    "systems": {},
+    "notes": []
+   },
+   "notes": {
+    "talk-direct": "talk: another person stood closer, the TalkedTo of E was sent for the wanted one"
+   },
+   "choices": [
+    "c_door: bar",
+    "c_runner: let_go"
+   ],
+   "prereqs": [
+    "start: flag ch10_the_eve_of_the_game.done = true"
+   ],
+   "sim_s": 172,
+   "teleports": 4,
+   "skipped_km": 0,
+   "log": [
+    "place loc_sabha_hall_door: designed spot under a house, moved 1.5 m to open ground",
+    "[gap] characters s_doorkeeper: not built: stand-in body shikhandi",
+    "place loc_sabha_throne: designed spot under a house, moved 1.5 m to open ground",
+    "place loc_dice_board_sabha: designed spot under a house, moved 1.5 m to open ground",
+    "place loc_sabha_pandava_seats: designed spot under a house, moved 7.5 m to open ground",
+    "place loc_sabha_twins_seats: designed spot under a house, moved 9.0 m to open ground",
+    "[gap] characters a_townsman: not built: stand-in body arjuna",
+    "[gap] characters x_hall_retainer_tall: not in the roster: stand-in body nakula",
+    "[gap] characters x_hall_retainer_old: not in the roster: stand-in body b_porter",
+    "[gap] characters x_hall_retainer_young: not in the roster: stand-in body baka",
+    "[gap] characters x_pratikamin: not in the roster: stand-in body dhrishtaketu",
+    "talked to npc11",
+    "[gap] characters x_young_courier: not in the roster: stand-in body duhshasana",
+    "[gap] characters x_kanaka_hireling_tall: not in the roster: stand-in body o_ashu",
+    "[gap] characters x_kanaka_hireling_old: not in the roster: stand-in body shatanika"
+   ],
+   "seconds": 212
+  },
+  {
+   "id": "ch10_the_eve_of_the_game",
+   "kind": "story",
+   "chapter": 10,
+   "title": "The Eve of the Game",
+   "stages": 8,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch10_the_eve_of_the_game_1_start.jpg",
+     "note": "started (direct (trigger enter_blip)), stage two_masters"
+    },
+    {
+     "file": "shots/ch10_the_eve_of_the_game_2_mid.jpg",
+     "note": "stage into_the_hall: take_key: a quick run unseen, 3 m to go"
+    },
+    {
+     "file": "shots/ch10_the_eve_of_the_game_4_end.jpg",
+     "note": "passed: stage report - skipping c_report"
+    }
+   ],
+   "load_s": 38,
+   "stage": "report",
+   "stages_reached": [
+    "two_masters",
+    "the_queen",
+    "the_key",
+    "into_the_hall",
+    "listen",
+    "out",
+    "report"
+   ],
+   "objectives": [],
+   "why": "skipping c_report",
+   "fails": [],
+   "start": "direct (trigger enter_blip)",
+   "result": {
+    "missionId": "ch10_the_eve_of_the_game",
+    "passed": true,
+    "medals": [
+     "the_key"
+    ],
+    "outcome": "silent",
+    "seconds": 128
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {},
+    "characters": {
+     "s_attendant": "not built: stand-in body sudeshna",
+     "x_hall_steward": "not in the roster: stand-in body uluka",
+     "s_palace_guard": "not built: stand-in body maya"
+    },
+    "props": {},
+    "systems": {},
+    "notes": []
+   },
+   "notes": {
+    "talk-direct": "talk: another person stood closer, the TalkedTo of E was sent for the wanted one",
+    "stealth-bolt": "reach unseen: no way round the watchers opened in 8 s of empty meters; the autopilot ran for it"
+   },
+   "choices": [
+    "c_report: keep_silent"
+   ],
+   "prereqs": [
+    "start: flag ch10_the_invitation.done = true"
+   ],
+   "sim_s": 132,
+   "teleports": 6,
+   "skipped_km": 0,
+   "log": [
+    "hero: p_sainik -> p_vasanti mission ch10_the_eve_of_the_game",
+    "[gap] characters s_attendant: not built: stand-in body sudeshna",
+    "place loc_maids_hall: designed spot under a house, moved 4.5 m to open ground",
+    "[gap] characters x_hall_steward: not in the roster: stand-in body uluka",
+    "place loc_sabha_hall_door: designed spot under a house, moved 1.5 m to open ground",
+    "[gap] characters s_palace_guard: not built: stand-in body maya",
+    "place loc_sabha_hall: designed spot under a house, moved 1.5 m to open ground",
+    "place loc_dice_board_sabha: designed spot under a house, moved 1.5 m to open ground",
+    "talked to npc1"
+   ],
+   "seconds": 205
+  },
+  {
+   "id": "ch10_the_invitation",
+   "kind": "story",
+   "chapter": 10,
+   "title": "The Invitation",
+   "stages": 7,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch10_the_invitation_1_start.jpg",
+     "note": "started (start blip (E)), stage the_road"
+    },
+    {
+     "file": "shots/ch10_the_invitation_2_mid.jpg",
+     "note": "stage night_fire: waiting for the stage to end"
+    },
+    {
+     "file": "shots/ch10_the_invitation_4_end.jpg",
+     "note": "passed: stage ride_ahead - tell_sumukha: talking to npc_o_sumukha"
+    }
+   ],
+   "load_s": 12,
+   "stage": "ride_ahead",
+   "stages_reached": [
+    "summons",
+    "the_road",
+    "the_ford",
+    "night_fire",
+    "horse_thieves",
+    "the_answer",
+    "ride_ahead"
+   ],
+   "objectives": [],
+   "why": "tell_sumukha: talking to npc_o_sumukha",
+   "fails": [],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "ch10_the_invitation",
+    "passed": true,
+    "medals": [
+     "quick_wheel",
+     "fast_rider",
+     "no_blood"
+    ],
+    "outcome": "done",
+    "seconds": 182
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_indraprastha": "not built (tile t_05_06): flat stand-in ground",
+     "loc_maya_sabha": "not built (tile t_05_07): flat stand-in ground"
+    },
+    "characters": {
+     "x_night_thieves_tall": "not in the roster: stand-in body b_fighter_forest",
+     "x_night_thieves_old": "not in the roster: stand-in body b_vassal_king",
+     "x_night_thieves_young": "not in the roster: stand-in body duhshasana"
+    },
+    "props": {
+     "horse_riding_bay": "no model in the preview: a plain shape",
+     "campfire_small": "no model in the preview: a plain shape"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {
+    "journey": "roads over 1.5 km are skipped to their last 200 m (as the engine's skip journey)"
+   },
+   "choices": [
+    "c_fire: no"
+   ],
+   "prereqs": [
+    "start: flag ch10_cushions_for_the_new_hall.done = true"
+   ],
+   "sim_s": 183,
+   "teleports": 9,
+   "skipped_km": 4.7,
+   "log": [
+    "place loc_royal_stables: designed spot under a house, moved 4.5 m to open ground",
+    "[gap] props horse_riding_bay: no model in the preview: a plain shape",
+    "road of escort_vidura cut: 101 m, on to loc_hindon_ford from 300 m",
+    "minigame wheel_fitting: won (2 wins, 0 mistakes)",
+    "[gap] props campfire_small: no model in the preview: a plain shape",
+    "road of to_camp cut: 437 m, on to loc_varanavata from 150 m",
+    "talked to npc1",
+    "[gap] characters x_night_thieves_tall: not in the roster: stand-in body b_fighter_forest",
+    "[gap] characters x_night_thieves_old: not in the roster: stand-in body b_vassal_king",
+    "[gap] characters x_night_thieves_young: not in the roster: stand-in body duhshasana",
+    "[gap] places loc_indraprastha: not built (tile t_05_06): flat stand-in ground",
+    "[gap] places loc_maya_sabha: not built (tile t_05_07): flat stand-in ground",
+    "talked to npc2"
+   ],
+   "seconds": 124
+  }
+ ]
+}

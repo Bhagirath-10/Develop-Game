@@ -1,0 +1,420 @@
+{
+ "shard": "1/1",
+ "quality": "low",
+ "limit_s": 420,
+ "started": "2026-12-23T08:20:59.365Z",
+ "seconds": 427,
+ "crashed": null,
+ "results": [
+  {
+   "id": "ch09_gates_of_the_rajasuya",
+   "kind": "story",
+   "chapter": 9,
+   "title": "The Gates of the Rajasuya",
+   "stages": 10,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch09_gates_of_the_rajasuya_1_start.jpg",
+     "note": "started (start blip (E)), stage the_elephants"
+    },
+    {
+     "file": "shots/ch09_gates_of_the_rajasuya_2_mid.jpg",
+     "note": "stage ekalavya: fighting npc_x_kamboja_groom (hp -12)"
+    },
+    {
+     "file": "shots/ch09_gates_of_the_rajasuya_4_end.jpg",
+     "note": "passed: stage report - to_sudatta: talking to npc_o_sudatta"
+    }
+   ],
+   "load_s": 11,
+   "stage": "report",
+   "stages_reached": [
+    "intro",
+    "the_elephants",
+    "the_quarrel",
+    "brawl",
+    "ekalavya",
+    "the_thief",
+    "the_return",
+    "the_partner",
+    "the_ring",
+    "report"
+   ],
+   "objectives": [],
+   "why": "to_sudatta: talking to npc_o_sudatta",
+   "fails": [],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "ch09_gates_of_the_rajasuya",
+    "passed": true,
+    "medals": [
+     "gentle_giants",
+     "fast_thief"
+    ],
+    "outcome": "kings_gate",
+    "seconds": 76
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_rajasuya_gate": "not built (tile t_05_06): flat stand-in ground",
+     "loc_rajasuya_ground": "not built (tile t_05_06): flat stand-in ground",
+     "loc_elephant_lines": "not built (tile t_06_06): flat stand-in ground",
+     "loc_kings_camps_ip": "not built (tile t_05_06): flat stand-in ground"
+    },
+    "characters": {
+     "a_townsman": "not built: stand-in body arjuna",
+     "a_priest": "not built: stand-in body o_w_ascetic",
+     "elephant_work": "not built: stand-in body o_ashu",
+     "s_mahout": "not built: stand-in body o_vishvaka",
+     "x_chedi_captain": "not in the roster: stand-in body o_suketu",
+     "s_padati": "not built: stand-in body balarama",
+     "x_kamboja_groom": "not in the roster: stand-in body jayadratha",
+     "horse_riding": "not built: stand-in body abhimanyu",
+     "a_nishada": "not built: stand-in body satyaki",
+     "x_ip_gate_guard": "not in the roster: stand-in body b_townsman_old",
+     "x_tribute_bearer": "not in the roster: stand-in body o_krita",
+     "x_gate_cutpurse": "not in the roster: stand-in body o_suketu",
+     "x_cutpurse_partner": "not in the roster: stand-in body o_dridha"
+    },
+    "props": {
+     "gold_ring": "no model in the preview: a plain shape"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {
+    "talk-direct": "talk: another person stood closer, the TalkedTo of E was sent for the wanted one"
+   },
+   "choices": [
+    "c_quarrel: priests_first",
+    "c_ekalavya: kings_gate"
+   ],
+   "prereqs": [
+    "start: flag ch09_the_steward_of_the_sacrifice.done = true"
+   ],
+   "sim_s": 77,
+   "teleports": 23,
+   "skipped_km": 0,
+   "log": [
+    "[gap] places loc_rajasuya_gate: not built (tile t_05_06): flat stand-in ground",
+    "[gap] places loc_rajasuya_ground: not built (tile t_05_06): flat stand-in ground",
+    "[gap] characters a_townsman: not built: stand-in body arjuna",
+    "[gap] characters a_priest: not built: stand-in body o_w_ascetic",
+    "[gap] characters elephant_work: not built: stand-in body o_ashu",
+    "[gap] characters s_mahout: not built: stand-in body o_vishvaka",
+    "[gap] places loc_elephant_lines: not built (tile t_06_06): flat stand-in ground",
+    "road of lead_elephants cut: 356 m, on to loc_elephant_lines from 150 m",
+    "[gap] characters x_chedi_captain: not in the roster: stand-in body o_suketu",
+    "[gap] characters s_padati: not built: stand-in body balarama",
+    "[gap] characters x_kamboja_groom: not in the roster: stand-in body jayadratha",
+    "[gap] characters horse_riding: not built: stand-in body abhimanyu",
+    "[gap] characters a_nishada: not built: stand-in body satyaki",
+    "[gap] characters x_ip_gate_guard: not in the roster: stand-in body b_townsman_old",
+    "talked to npc12",
+    "[gap] characters x_tribute_bearer: not in the roster: stand-in body o_krita",
+    "[gap] characters x_gate_cutpurse: not in the roster: stand-in body o_suketu",
+    "[gap] characters x_cutpurse_partner: not in the roster: stand-in body o_dridha",
+    "[gap] places loc_kings_camps_ip: not built (tile t_05_06): flat stand-in ground",
+    "road of tail_partner cut: 313 m, on to loc_kings_camps_ip from 40 m",
+    "[gap] props gold_ring: no model in the preview: a plain shape",
+    "talked to npc1"
+   ],
+   "seconds": 92
+  },
+  {
+   "id": "ch09_the_crystal_floor",
+   "kind": "story",
+   "chapter": 9,
+   "title": "The Crystal Floor",
+   "stages": 6,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch09_the_crystal_floor_1_start.jpg",
+     "note": "started (direct (trigger enter_blip)), stage the_floor"
+    },
+    {
+     "file": "shots/ch09_the_crystal_floor_2_mid.jpg",
+     "note": "stage the_door: skipping c_choice"
+    },
+    {
+     "file": "shots/ch09_the_crystal_floor_4_end.jpg",
+     "note": "passed: stage the_dice_keeper - tell_krita: talking to npc_o_krita"
+    }
+   ],
+   "load_s": 24,
+   "stage": "the_dice_keeper",
+   "stages_reached": [
+    "the_hall",
+    "the_floor",
+    "the_door",
+    "night_road",
+    "the_yoke",
+    "the_dice_keeper"
+   ],
+   "objectives": [],
+   "why": "tell_krita: talking to npc_o_krita",
+   "fails": [],
+   "start": "direct (trigger enter_blip)",
+   "result": {
+    "missionId": "ch09_the_crystal_floor",
+    "passed": true,
+    "medals": [
+     "smooth",
+     "shadow",
+     "quick_pin"
+    ],
+    "outcome": "shielded",
+    "seconds": 20
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_maya_sabha": "not built (tile t_05_07): flat stand-in ground",
+     "loc_hall_crystal_floor": "not built (tile t_05_07): flat stand-in ground",
+     "loc_hall_lotus_pool": "not built (tile t_05_07): flat stand-in ground",
+     "loc_hall_steps": "not built (tile t_05_07): flat stand-in ground"
+    },
+    "characters": {
+     "s_attendant": "not built: stand-in body sudeshna"
+    },
+    "props": {
+     "garland": "no model in the preview: a plain shape"
+    },
+    "systems": {
+     "vehicle": "no driving or riding: drive_chariot puts the player on the vehicle, which moves with him"
+    },
+    "notes": []
+   },
+   "notes": {
+    "talk-direct": "talk: another person stood closer, the TalkedTo of E was sent for the wanted one"
+   },
+   "choices": [
+    "c_choice: shield_him",
+    "c_herd: wait"
+   ],
+   "prereqs": [
+    "start: flag ch09_the_ladies_of_chedi.done = true"
+   ],
+   "sim_s": 24,
+   "teleports": 5,
+   "skipped_km": 0,
+   "log": [
+    "[gap] places loc_maya_sabha: not built (tile t_05_07): flat stand-in ground",
+    "hero: p_sainik -> p_bhanu mission ch09_the_crystal_floor",
+    "[gap] characters s_attendant: not built: stand-in body sudeshna",
+    "[gap] places loc_hall_crystal_floor: not built (tile t_05_07): flat stand-in ground",
+    "[gap] places loc_hall_lotus_pool: not built (tile t_05_07): flat stand-in ground",
+    "talked to npc1",
+    "[gap] places loc_hall_steps: not built (tile t_05_07): flat stand-in ground",
+    "[gap] props garland: no model in the preview: a plain shape",
+    "[mission ch09_the_crystal_floor] set_weather: the preview has one weather",
+    "[gap] systems vehicle: no driving or riding: drive_chariot puts the player on the vehicle, which moves with him",
+    "talked to npc1",
+    "minigame wheel_fitting: won (2 wins, 0 mistakes)",
+    "place loc_dice_hall: designed spot under a house, moved 1.5 m to open ground"
+   ],
+   "seconds": 115
+  },
+  {
+   "id": "ch09_the_first_honour",
+   "kind": "story",
+   "chapter": 9,
+   "title": "The First Honour",
+   "stages": 9,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch09_the_first_honour_1_start.jpg",
+     "note": "started (start blip (E)), stage hold_the_door"
+    },
+    {
+     "file": "shots/ch09_the_first_honour_2_mid.jpg",
+     "note": "stage the_groom: skipping null"
+    },
+    {
+     "file": "shots/ch09_the_first_honour_4_end.jpg",
+     "note": "passed: stage the_crowning - to_sudatta: talking to npc_o_sudatta"
+    }
+   ],
+   "load_s": 44,
+   "stage": "the_crowning",
+   "stages_reached": [
+    "the_door",
+    "hold_the_door",
+    "the_end",
+    "the_son",
+    "the_groom",
+    "the_fires",
+    "arsonist",
+    "arsonist_run",
+    "the_crowning"
+   ],
+   "objectives": [],
+   "why": "to_sudatta: talking to npc_o_sudatta",
+   "fails": [],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "ch09_the_first_honour",
+    "passed": true,
+    "medals": [
+     "untouched",
+     "few_breaches",
+     "swift"
+    ],
+    "outcome": "kept_peace",
+    "seconds": 98
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_rajasuya_gate": "not built (tile t_05_06): flat stand-in ground",
+     "loc_sadas_door": "not built (tile t_05_06): flat stand-in ground",
+     "loc_rajasuya_sadas": "not built (tile t_05_06): flat stand-in ground",
+     "loc_chedi_camp": "not built (tile t_05_06): flat stand-in ground",
+     "loc_kings_camps_ip": "not built (tile t_05_06): flat stand-in ground",
+     "loc_cook_lines_ip": "not built (tile t_05_06): flat stand-in ground"
+    },
+    "characters": {
+     "s_vassal_king": "not built: stand-in body town_chowki_veeru",
+     "s_padati": "not built: stand-in body balarama",
+     "x_chedi_captain": "not in the roster: stand-in body o_suketu",
+     "x_hothead": "not in the roster: stand-in body o_matsya_chamberlain",
+     "x_pandava_soldier": "not in the roster: stand-in body o_w_singing_suta",
+     "x_chedi_groom": "not in the roster: stand-in body b_noble_young",
+     "x_chedi_arsonist": "not in the roster: stand-in body maya"
+    },
+    "props": {},
+    "systems": {
+     "collect:douse_fires": "collect douse_fires: 'obj_cook_fires' was never spawned: pickups at loc_cook_lines_ip"
+    },
+    "notes": []
+   },
+   "notes": {
+    "talk-direct": "talk: another person stood closer, the TalkedTo of E was sent for the wanted one"
+   },
+   "choices": [
+    "c_groom: stop"
+   ],
+   "prereqs": [
+    "start: flag ch09_whispers_in_the_camps.done = true"
+   ],
+   "sim_s": 99,
+   "teleports": 8,
+   "skipped_km": 0,
+   "log": [
+    "[gap] places loc_rajasuya_gate: not built (tile t_05_06): flat stand-in ground",
+    "[gap] places loc_sadas_door: not built (tile t_05_06): flat stand-in ground",
+    "[gap] places loc_rajasuya_sadas: not built (tile t_05_06): flat stand-in ground",
+    "[gap] characters s_vassal_king: not built: stand-in body town_chowki_veeru",
+    "[gap] characters s_padati: not built: stand-in body balarama",
+    "[gap] characters x_chedi_captain: not in the roster: stand-in body o_suketu",
+    "[gap] places loc_chedi_camp: not built (tile t_05_06): flat stand-in ground",
+    "[gap] places loc_kings_camps_ip: not built (tile t_05_06): flat stand-in ground",
+    "[gap] characters x_hothead: not in the roster: stand-in body o_matsya_chamberlain",
+    "[gap] places loc_cook_lines_ip: not built (tile t_05_06): flat stand-in ground",
+    "[gap] characters x_pandava_soldier: not in the roster: stand-in body o_w_singing_suta",
+    "[gap] characters x_chedi_groom: not in the roster: stand-in body b_noble_young",
+    "[gap] systems collect:douse_fires: collect douse_fires: 'obj_cook_fires' was never spawned: pickups at loc_cook_lines_ip",
+    "[gap] characters x_chedi_arsonist: not in the roster: stand-in body maya",
+    "talked to npc1"
+   ],
+   "seconds": 119
+  },
+  {
+   "id": "ch09_the_ladies_of_chedi",
+   "kind": "story",
+   "chapter": 9,
+   "title": "The Ladies of Chedi",
+   "stages": 5,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch09_the_ladies_of_chedi_1_start.jpg",
+     "note": "started (start blip (E)), stage bring_boy"
+    },
+    {
+     "file": "shots/ch09_the_ladies_of_chedi_2_mid.jpg",
+     "note": "stage bring_boy: walk_boy 148 m to go"
+    },
+    {
+     "file": "shots/ch09_the_ladies_of_chedi_4_end.jpg",
+     "note": "passed: stage crowning - walk_lady 5 m to go"
+    }
+   ],
+   "load_s": 25,
+   "stage": "crowning",
+   "stages_reached": [
+    "brief",
+    "food",
+    "the_hidden_boy",
+    "bring_boy",
+    "crowning"
+   ],
+   "objectives": [],
+   "why": "walk_lady 5 m to go",
+   "fails": [],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "ch09_the_ladies_of_chedi",
+    "passed": true,
+    "medals": [
+     "truth",
+     "with_her"
+    ],
+    "outcome": "plain",
+    "seconds": 90
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_vidura_lodging_ip": "not built (tile t_05_06): flat stand-in ground",
+     "loc_cook_lines_ip": "not built (tile t_05_06): flat stand-in ground",
+     "loc_chedi_ladies_tent": "not built (tile t_05_06): flat stand-in ground",
+     "loc_elephant_lines": "not built (tile t_06_06): flat stand-in ground",
+     "loc_rajasuya_sadas": "not built (tile t_05_06): flat stand-in ground"
+    },
+    "characters": {
+     "x_chedi_lady": "not in the roster: stand-in body subhadra",
+     "x_chedi_boy": "not in the roster: stand-in body b_horseman"
+    },
+    "props": {
+     "food_baskets": "no model in the preview: a plain shape"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {
+    "talk-direct": "talk: another person stood closer, the TalkedTo of E was sent for the wanted one"
+   },
+   "choices": [
+    "c_lady: truth"
+   ],
+   "prereqs": [
+    "start: flag ch09_the_first_honour.done = true"
+   ],
+   "sim_s": 92,
+   "teleports": 4,
+   "skipped_km": 0,
+   "log": [
+    "[gap] places loc_vidura_lodging_ip: not built (tile t_05_06): flat stand-in ground",
+    "hero: p_sainik -> p_vasanti mission ch09_the_ladies_of_chedi",
+    "[gap] places loc_cook_lines_ip: not built (tile t_05_06): flat stand-in ground",
+    "[gap] props food_baskets: no model in the preview: a plain shape",
+    "[gap] places loc_chedi_ladies_tent: not built (tile t_05_06): flat stand-in ground",
+    "[gap] characters x_chedi_lady: not in the roster: stand-in body subhadra",
+    "[gap] places loc_elephant_lines: not built (tile t_06_06): flat stand-in ground",
+    "[gap] characters x_chedi_boy: not in the roster: stand-in body b_horseman",
+    "[gap] places loc_rajasuya_sadas: not built (tile t_05_06): flat stand-in ground",
+    "road of walk_lady cut: 167 m, on to loc_rajasuya_sadas from 150 m"
+   ],
+   "seconds": 99
+  }
+ ]
+}

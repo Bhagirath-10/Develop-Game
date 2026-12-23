@@ -1,0 +1,469 @@
+{
+ "shard": "1/1",
+ "quality": "low",
+ "limit_s": 420,
+ "started": "2026-12-23T08:24:51.046Z",
+ "seconds": 623,
+ "crashed": null,
+ "results": [
+  {
+   "id": "ch12_the_northern_raid",
+   "kind": "story",
+   "chapter": 12,
+   "title": "The Conch at the Shami Tree",
+   "stages": 6,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch12_the_northern_raid_1_start.jpg",
+     "note": "started (start blip (E)), stage the_conch"
+    },
+    {
+     "file": "shots/ch12_the_northern_raid_2_mid.jpg",
+     "note": "stage get_out: skipping null"
+    },
+    {
+     "file": "shots/ch12_the_northern_raid_4_end.jpg",
+     "note": "passed: stage drive_home - skipping null"
+    }
+   ],
+   "load_s": 12,
+   "stage": "drive_home",
+   "stages_reached": [
+    "the_conch",
+    "karna_fight",
+    "get_out",
+    "the_wheel_off",
+    "the_sleep",
+    "drive_home"
+   ],
+   "objectives": [],
+   "why": "skipping null",
+   "fails": [],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "ch12_the_northern_raid",
+    "passed": true,
+    "medals": [
+     "steady",
+     "few_hits",
+     "quick_wheel"
+    ],
+    "outcome": "plain",
+    "seconds": 33
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_matsya_north_pastures": "not built (tile t_02_03): flat stand-in ground",
+     "loc_kuru_camp_matsya": "not built (tile t_02_03): flat stand-in ground"
+    },
+    "characters": {
+     "s_padati": "not built: stand-in body b_bandit"
+    },
+    "props": {},
+    "systems": {
+     "vehicle": "no driving or riding: drive_chariot puts the player on the vehicle, which moves with him"
+    },
+    "notes": []
+   },
+   "notes": {},
+   "choices": [],
+   "prereqs": [
+    "start: flag ch12_the_cattle_raid.done = true"
+   ],
+   "sim_s": 35,
+   "teleports": 2,
+   "skipped_km": 0,
+   "log": [
+    "[gap] places loc_matsya_north_pastures: not built (tile t_02_03): flat stand-in ground",
+    "hero: p_sainik -> p_bhanu mission ch12_the_northern_raid",
+    "[gap] characters s_padati: not built: stand-in body b_bandit",
+    "minigame chariot_race: won (2 wins, 0 mistakes)",
+    "[gap] systems vehicle: no driving or riding: drive_chariot puts the player on the vehicle, which moves with him",
+    "[gap] places loc_kuru_camp_matsya: not built (tile t_02_03): flat stand-in ground",
+    "minigame wheel_fitting: won (2 wins, 0 mistakes)"
+   ],
+   "seconds": 105
+  },
+  {
+   "id": "ch12_the_queens_brother",
+   "kind": "story",
+   "chapter": 12,
+   "title": "The Queen's Brother",
+   "stages": 5,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch12_the_queens_brother_1_start.jpg",
+     "note": "started (start blip (E)), stage the_lane"
+    },
+    {
+     "file": "shots/ch12_the_queens_brother_2_mid.jpg",
+     "note": "stage the_lane: past_men: creeping unseen, 42 m to go"
+    },
+    {
+     "file": "shots/ch12_the_queens_brother_4_end.jpg",
+     "note": "passed: stage bath - dress_hair: waiting"
+    }
+   ],
+   "load_s": 25,
+   "stage": "bath",
+   "stages_reached": [
+    "brief",
+    "herbs",
+    "the_lane",
+    "bath"
+   ],
+   "objectives": [],
+   "why": "dress_hair: waiting",
+   "fails": [],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "ch12_the_queens_brother",
+    "passed": true,
+    "medals": [
+     "hot_water",
+     "gandharvas"
+    ],
+    "outcome": "plain",
+    "seconds": 43
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_sudeshna_quarters": "not built (tile t_01_02): flat stand-in ground",
+     "loc_virata_kitchen_garden": "not built (tile t_01_02): flat stand-in ground",
+     "loc_virata_kitchen": "not built (tile t_01_02): flat stand-in ground",
+     "loc_virata_palace": "not built (tile t_01_02): flat stand-in ground",
+     "loc_virata_palace_east": "not built (tile t_01_02): flat stand-in ground"
+    },
+    "characters": {
+     "x_kichaka_retainer_tall": "not in the roster: stand-in body susharma",
+     "x_kichaka_retainer_old": "not in the roster: stand-in body b_driver"
+    },
+    "props": {
+     "herb_bunches": "no model in the preview: a plain shape",
+     "water_jars_hot": "no model in the preview: a plain shape"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {
+    "talk-direct": "talk: another person stood closer, the TalkedTo of E was sent for the wanted one"
+   },
+   "choices": [
+    "c_ask: gandharvas"
+   ],
+   "prereqs": [
+    "start: flag ch12_the_festival_of_brahma.done = true"
+   ],
+   "sim_s": 44,
+   "teleports": 6,
+   "skipped_km": 0,
+   "log": [
+    "[gap] places loc_sudeshna_quarters: not built (tile t_01_02): flat stand-in ground",
+    "hero: p_sainik -> p_vasanti mission ch12_the_queens_brother",
+    "[gap] places loc_virata_kitchen_garden: not built (tile t_01_02): flat stand-in ground",
+    "[gap] props herb_bunches: no model in the preview: a plain shape",
+    "[gap] places loc_virata_kitchen: not built (tile t_01_02): flat stand-in ground",
+    "[gap] props water_jars_hot: no model in the preview: a plain shape",
+    "[gap] places loc_virata_palace: not built (tile t_01_02): flat stand-in ground",
+    "[gap] characters x_kichaka_retainer_tall: not in the roster: stand-in body susharma",
+    "[gap] places loc_virata_palace_east: not built (tile t_01_02): flat stand-in ground",
+    "[gap] characters x_kichaka_retainer_old: not in the roster: stand-in body b_driver"
+   ],
+   "seconds": 122
+  },
+  {
+   "id": "ch12_the_spies_return",
+   "kind": "story",
+   "chapter": 12,
+   "title": "The Spies Return",
+   "stages": 7,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch12_the_spies_return_1_start.jpg",
+     "note": "started (start blip (E)), stage the_axle"
+    },
+    {
+     "file": "shots/ch12_the_spies_return_2_mid.jpg",
+     "note": "stage the_axle: skipping null"
+    },
+    {
+     "file": "shots/ch12_the_spies_return_4_end.jpg",
+     "note": "passed: stage council - skipping c_asked"
+    }
+   ],
+   "load_s": 27,
+   "stage": "council",
+   "stages_reached": [
+    "orders",
+    "to_relay",
+    "the_relay",
+    "the_axle",
+    "home",
+    "trigarta_riders",
+    "council"
+   ],
+   "objectives": [],
+   "why": "skipping c_asked",
+   "fails": [],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "ch12_the_spies_return",
+    "passed": true,
+    "medals": [
+     "fresh_team"
+    ],
+    "outcome": "boy_taken",
+    "seconds": 56
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_relay_station_kj": "not built (tile t_07_11): flat stand-in ground"
+    },
+    "characters": {
+     "s_spy": "not built: stand-in body b_fighter_forest",
+     "x_matsya_cowherd": "not in the roster: stand-in body dhaumya",
+     "x_trigarta_rider_tall": "not in the roster: stand-in body baka",
+     "x_trigarta_rider_old": "not in the roster: stand-in body sanjaya",
+     "x_trigarta_rider_young": "not in the roster: stand-in body b_bandit",
+     "s_minister": "not built: stand-in body balarama"
+    },
+    "props": {
+     "horse_dead": "no model in the preview: a plain shape"
+    },
+    "systems": {
+     "vehicle": "no driving or riding: drive_chariot puts the player on the vehicle, which moves with him"
+    },
+    "notes": []
+   },
+   "notes": {
+    "talk-direct": "talk: another person stood closer, the TalkedTo of E was sent for the wanted one"
+   },
+   "choices": [
+    "c_boy: take",
+    "c_asked: ready"
+   ],
+   "prereqs": [
+    "start: flag ch12_thirteen_days.done = true"
+   ],
+   "sim_s": 57,
+   "teleports": 7,
+   "skipped_km": 0,
+   "log": [
+    "place loc_royal_stables: designed spot under a house, moved 4.5 m to open ground",
+    "hero: p_sainik -> p_bhanu mission ch12_the_spies_return",
+    "[gap] places loc_relay_station_kj: not built (tile t_07_11): flat stand-in ground",
+    "[gap] systems vehicle: no driving or riding: drive_chariot puts the player on the vehicle, which moves with him",
+    "[gap] characters s_spy: not built: stand-in body b_fighter_forest",
+    "[gap] characters x_matsya_cowherd: not in the roster: stand-in body dhaumya",
+    "[gap] props horse_dead: no model in the preview: a plain shape",
+    "talked to npc5",
+    "minigame wheel_fitting: won (2 wins, 0 mistakes)",
+    "[gap] characters x_trigarta_rider_tall: not in the roster: stand-in body baka",
+    "[gap] characters x_trigarta_rider_old: not in the roster: stand-in body sanjaya",
+    "[gap] characters x_trigarta_rider_young: not in the roster: stand-in body b_bandit",
+    "place loc_sabha_hall: designed spot under a house, moved 1.5 m to open ground",
+    "[gap] characters s_minister: not built: stand-in body balarama"
+   ],
+   "seconds": 156
+  },
+  {
+   "id": "ch12_thirteen_days",
+   "kind": "story",
+   "chapter": 12,
+   "title": "Thirteen Days",
+   "stages": 7,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch12_thirteen_days_1_start.jpg",
+     "note": "started (start blip (E)), stage kitchen"
+    },
+    {
+     "file": "shots/ch12_thirteen_days_2_mid.jpg",
+     "note": "stage malini: to_garden: a quick run unseen, 6 m to go"
+    },
+    {
+     "file": "shots/ch12_thirteen_days_4_end.jpg",
+     "note": "passed: stage back - skipping c_queen"
+    }
+   ],
+   "load_s": 43,
+   "stage": "back",
+   "stages_reached": [
+    "brief",
+    "gate",
+    "kitchen",
+    "malini",
+    "the_return",
+    "back"
+   ],
+   "objectives": [],
+   "why": "skipping c_queen",
+   "fails": [],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "ch12_thirteen_days",
+    "passed": true,
+    "medals": [
+     "shadow",
+     "never_seen"
+    ],
+    "outcome": "plain",
+    "seconds": 38
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_sudeshna_quarters": "not built (tile t_01_02): flat stand-in ground",
+     "loc_virata_palace_gate": "not built (tile t_01_02): flat stand-in ground",
+     "loc_virata_kitchen": "not built (tile t_01_02): flat stand-in ground",
+     "loc_virata_kitchen_garden": "not built (tile t_01_02): flat stand-in ground"
+    },
+    "characters": {
+     "a_townswoman": "not built: stand-in body sudeshna",
+     "x_kuru_stranger": "not in the roster: stand-in body satyajit",
+     "x_kuru_stranger_friend": "not in the roster: stand-in body o_bahu"
+    },
+    "props": {},
+    "systems": {},
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_queen: plain"
+   ],
+   "prereqs": [
+    "start: flag ch12_the_night_watch.done = true"
+   ],
+   "sim_s": 39,
+   "teleports": 5,
+   "skipped_km": 0,
+   "log": [
+    "[gap] places loc_sudeshna_quarters: not built (tile t_01_02): flat stand-in ground",
+    "hero: p_sainik -> p_vasanti mission ch12_thirteen_days",
+    "[gap] places loc_virata_palace_gate: not built (tile t_01_02): flat stand-in ground",
+    "[gap] characters a_townswoman: not built: stand-in body sudeshna",
+    "[gap] places loc_virata_kitchen: not built (tile t_01_02): flat stand-in ground",
+    "[gap] characters x_kuru_stranger: not in the roster: stand-in body satyajit",
+    "[gap] places loc_virata_kitchen_garden: not built (tile t_01_02): flat stand-in ground",
+    "talked to npc4",
+    "[gap] characters x_kuru_stranger_friend: not in the roster: stand-in body o_bahu"
+   ],
+   "seconds": 130
+  },
+  {
+   "id": "ch12_wine_from_kichakas_house",
+   "kind": "story",
+   "chapter": 12,
+   "title": "Wine from Kichaka's House",
+   "stages": 7,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch12_wine_from_kichakas_house_1_start.jpg",
+     "note": "started (direct (trigger enter_blip)), stage the_order"
+    },
+    {
+     "file": "shots/ch12_wine_from_kichakas_house_2_mid.jpg",
+     "note": "stage the_court: waiting for the stage to end"
+    },
+    {
+     "file": "shots/ch12_wine_from_kichakas_house_4_end.jpg",
+     "note": "passed: stage empty_hall - girls 4 m to go"
+    }
+   ],
+   "load_s": 30,
+   "stage": "empty_hall",
+   "stages_reached": [
+    "the_order",
+    "follow",
+    "the_gate",
+    "the_court",
+    "tend",
+    "night_kitchen",
+    "empty_hall"
+   ],
+   "objectives": [],
+   "why": "girls 4 m to go",
+   "fails": [],
+   "start": "direct (trigger enter_blip)",
+   "result": {
+    "missionId": "ch12_wine_from_kichakas_house",
+    "passed": true,
+    "medals": [
+     "shadow",
+     "offered"
+    ],
+    "outcome": "offered",
+    "seconds": 147
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_sudeshna_quarters": "not built (tile t_01_02): flat stand-in ground",
+     "loc_viratanagara": "not built (tile t_01_02): flat stand-in ground",
+     "loc_kichaka_house": "not built (tile t_01_02): flat stand-in ground",
+     "loc_virata_sabha": "not built (tile t_01_02): flat stand-in ground",
+     "loc_virata_kitchen": "not built (tile t_01_02): flat stand-in ground",
+     "loc_dance_hall": "not built (tile t_01_02): flat stand-in ground"
+    },
+    "characters": {
+     "x_kichaka_retainer": "not in the roster: stand-in body b_navika",
+     "s_minister": "not built: stand-in body balarama",
+     "s_old_chamberlain": "not built: stand-in body shrutayu_kalinga",
+     "s_palace_guard": "not built: stand-in body maya"
+    },
+    "props": {
+     "oil_lamp": "no model in the preview: a plain shape",
+     "girls_group_x6": "no model in the preview: a plain shape"
+    },
+    "systems": {
+     "race": "race: the rivals are timed (route length / their speed), the player wins by reaching each mark of the route first"
+    },
+    "notes": []
+   },
+   "notes": {
+    "talk-direct": "talk: another person stood closer, the TalkedTo of E was sent for the wanted one"
+   },
+   "choices": [
+    "c_offer: go_instead"
+   ],
+   "prereqs": [
+    "start: flag ch12_the_queens_brother.done = true"
+   ],
+   "sim_s": 151,
+   "teleports": 5,
+   "skipped_km": 0,
+   "log": [
+    "[gap] places loc_sudeshna_quarters: not built (tile t_01_02): flat stand-in ground",
+    "hero: p_sainik -> p_vasanti mission ch12_wine_from_kichakas_house",
+    "[gap] places loc_viratanagara: not built (tile t_01_02): flat stand-in ground",
+    "[gap] places loc_kichaka_house: not built (tile t_01_02): flat stand-in ground",
+    "[gap] characters x_kichaka_retainer: not in the roster: stand-in body b_navika",
+    "[gap] places loc_virata_sabha: not built (tile t_01_02): flat stand-in ground",
+    "[gap] systems race: race: the rivals are timed (route length / their speed), the player wins by reaching each mark of the route first",
+    "race over in 11.2 s: place 1",
+    "[gap] characters s_minister: not built: stand-in body balarama",
+    "[gap] characters s_old_chamberlain: not built: stand-in body shrutayu_kalinga",
+    "[gap] places loc_virata_kitchen: not built (tile t_01_02): flat stand-in ground",
+    "[gap] characters s_palace_guard: not built: stand-in body maya",
+    "[gap] props oil_lamp: no model in the preview: a plain shape",
+    "[mission ch12_wine_from_kichakas_house] set_weather: the preview has one weather",
+    "[gap] places loc_dance_hall: not built (tile t_01_02): flat stand-in ground",
+    "[gap] props girls_group_x6: no model in the preview: a plain shape"
+   ],
+   "seconds": 110
+  }
+ ]
+}

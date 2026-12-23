@@ -1,0 +1,310 @@
+{
+ "shard": "1/1",
+ "quality": "low",
+ "limit_s": 420,
+ "started": "2026-12-23T07:29:47.076Z",
+ "seconds": 356,
+ "crashed": null,
+ "results": [
+  {
+   "id": "ch07_gifts_for_the_hall",
+   "kind": "story",
+   "chapter": 7,
+   "title": "Gifts for the Hall",
+   "stages": 9,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch07_gifts_for_the_hall_1_start.jpg",
+     "note": "started (start blip (E)), stage the_wonders"
+    },
+    {
+     "file": "shots/ch07_gifts_for_the_hall_2_mid.jpg",
+     "note": "stage the_wonders: hand_over: talking to npc_s_doorkeeper"
+    },
+    {
+     "file": "shots/ch07_gifts_for_the_hall_4_end.jpg",
+     "note": "passed: stage report - skipping c_report"
+    }
+   ],
+   "load_s": 13,
+   "stage": "report",
+   "stages_reached": [
+    "orders",
+    "to_the_stables",
+    "the_kings_road",
+    "road_thieves",
+    "the_gate",
+    "the_wonders",
+    "the_sage",
+    "home_road",
+    "report"
+   ],
+   "objectives": [],
+   "why": "skipping c_report",
+   "fails": [],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "ch07_gifts_for_the_hall",
+    "passed": true,
+    "medals": [
+     "fast_road",
+     "whole_jars",
+     "no_blood"
+    ],
+    "outcome": "told_all",
+    "seconds": 18
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_indraprastha": "not built (tile t_05_06): flat stand-in ground",
+     "loc_indraprastha_east": "not built (tile t_05_06): flat stand-in ground",
+     "loc_maya_sabha": "not built (tile t_05_07): flat stand-in ground",
+     "loc_hall_crystal_floor": "not built (tile t_05_07): flat stand-in ground",
+     "loc_hall_lotus_pool": "not built (tile t_05_07): flat stand-in ground",
+     "loc_hall_painted_door": "not built (tile t_05_07): flat stand-in ground"
+    },
+    "characters": {
+     "x_gift_thieves_tall": "not in the roster: stand-in body ekalavya",
+     "x_gift_thieves_old": "not in the roster: stand-in body b_boy_small",
+     "s_doorkeeper": "not built: stand-in body b_ascetic",
+     "a_priest": "not built: stand-in body o_w_ascetic",
+     "s_palace_guard": "not built: stand-in body maya",
+     "s_herald": "not built: stand-in body b_ascetic"
+    },
+    "props": {},
+    "systems": {
+     "vehicle": "no driving or riding: drive_chariot puts the player on the vehicle, which moves with him"
+    },
+    "notes": []
+   },
+   "notes": {
+    "talk-direct": "talk: another person stood closer, the TalkedTo of E was sent for the wanted one"
+   },
+   "choices": [
+    "c_report: tell_all"
+   ],
+   "prereqs": [
+    "start: flag ch07_timber_for_the_hall.done = true"
+   ],
+   "sim_s": 19,
+   "teleports": 8,
+   "skipped_km": 0,
+   "log": [
+    "hero: p_sainik -> p_bhanu mission ch07_gifts_for_the_hall",
+    "place loc_royal_stables: designed spot under a house, moved 4.5 m to open ground",
+    "[gap] places loc_indraprastha: not built (tile t_05_06): flat stand-in ground",
+    "[gap] systems vehicle: no driving or riding: drive_chariot puts the player on the vehicle, which moves with him",
+    "[gap] characters x_gift_thieves_tall: not in the roster: stand-in body ekalavya",
+    "[gap] places loc_indraprastha_east: not built (tile t_05_06): flat stand-in ground",
+    "[gap] characters x_gift_thieves_old: not in the roster: stand-in body b_boy_small",
+    "[gap] places loc_maya_sabha: not built (tile t_05_07): flat stand-in ground",
+    "[gap] characters s_doorkeeper: not built: stand-in body b_ascetic",
+    "[gap] characters a_priest: not built: stand-in body o_w_ascetic",
+    "[gap] characters s_palace_guard: not built: stand-in body maya",
+    "[gap] places loc_hall_crystal_floor: not built (tile t_05_07): flat stand-in ground",
+    "[gap] places loc_hall_lotus_pool: not built (tile t_05_07): flat stand-in ground",
+    "[gap] places loc_hall_painted_door: not built (tile t_05_07): flat stand-in ground",
+    "[gap] characters s_herald: not built: stand-in body b_ascetic",
+    "talked to npc1"
+   ],
+   "seconds": 106
+  },
+  {
+   "id": "ch07_the_freed_kings",
+   "kind": "story",
+   "chapter": 7,
+   "title": "The Freed Kings",
+   "stages": 8,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch07_the_freed_kings_1_start.jpg",
+     "note": "started (start blip (E)), stage the_ferry"
+    },
+    {
+     "file": "shots/ch07_the_freed_kings_2_mid.jpg",
+     "note": "stage fever_night: calm_horse: waiting"
+    },
+    {
+     "file": "shots/ch07_the_freed_kings_4_end.jpg",
+     "note": "passed: stage the_hall - skipping null"
+    }
+   ],
+   "load_s": 23,
+   "stage": "the_hall",
+   "stages_reached": [
+    "the_charge",
+    "valley_road",
+    "the_ferry",
+    "fever_night",
+    "the_ring",
+    "loyalists",
+    "to_indraprastha",
+    "the_hall"
+   ],
+   "objectives": [],
+   "why": "skipping null",
+   "fails": [],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "ch07_the_freed_kings",
+    "passed": true,
+    "medals": [
+     "soft_hands",
+     "no_kill"
+    ],
+    "outcome": "took_ring",
+    "seconds": 76
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_hot_springs": "not built (tile t_20_13): flat stand-in ground",
+     "loc_east_arrival": "not built (tile t_18_12): flat stand-in ground",
+     "loc_kampilya_ferry": "not built (tile t_13_03): flat stand-in ground",
+     "loc_doab_tank": "not built (tile t_08_05): flat stand-in ground",
+     "loc_doab_waystation": "not built (tile t_09_06): flat stand-in ground",
+     "loc_doab_waystation_east": "not built (tile t_09_06): flat stand-in ground",
+     "foe:stop_loyalists": "defeat stop_loyalists: its foes stood 12999 m away; brought to 20 m from the player",
+     "loc_maya_sabha": "not built (tile t_05_07): flat stand-in ground"
+    },
+    "characters": {
+     "x_captive_king": "not in the roster: stand-in body b_groom",
+     "s_navika": "not built: stand-in body o_arena_master",
+     "x_magadha_loyalist_tall": "not in the roster: stand-in body shrutayu_kalinga",
+     "x_magadha_loyalist_old": "not in the roster: stand-in body b_padati_3"
+    },
+    "props": {
+     "neem_branch_low_x3": "no model in the preview: a plain shape"
+    },
+    "systems": {
+     "vehicle": "no driving or riding: drive_chariot puts the player on the vehicle, which moves with him"
+    },
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_ring: take"
+   ],
+   "prereqs": [
+    "start: flag ch07_the_road_to_girivraja.done = true",
+    "start: flag ch07_deed_captive_kings.done = true"
+   ],
+   "sim_s": 78,
+   "teleports": 8,
+   "skipped_km": 0,
+   "log": [
+    "[gap] places loc_hot_springs: not built (tile t_20_13): flat stand-in ground",
+    "hero: p_sainik -> p_bhanu mission ch07_the_freed_kings",
+    "[gap] characters x_captive_king: not in the roster: stand-in body b_groom",
+    "[gap] places loc_east_arrival: not built (tile t_18_12): flat stand-in ground",
+    "[gap] systems vehicle: no driving or riding: drive_chariot puts the player on the vehicle, which moves with him",
+    "[gap] places loc_kampilya_ferry: not built (tile t_13_03): flat stand-in ground",
+    "[gap] characters s_navika: not built: stand-in body o_arena_master",
+    "[gap] places loc_doab_tank: not built (tile t_08_05): flat stand-in ground",
+    "[gap] props neem_branch_low_x3: no model in the preview: a plain shape",
+    "[gap] places loc_doab_waystation: not built (tile t_09_06): flat stand-in ground",
+    "talked to npc3",
+    "talked to npc3",
+    "[gap] characters x_magadha_loyalist_tall: not in the roster: stand-in body shrutayu_kalinga",
+    "[gap] places loc_doab_waystation_east: not built (tile t_09_06): flat stand-in ground",
+    "[gap] characters x_magadha_loyalist_old: not in the roster: stand-in body b_padati_3",
+    "[gap] places foe:stop_loyalists: defeat stop_loyalists: its foes stood 12999 m away; brought to 20 m from the player",
+    "[gap] places loc_maya_sabha: not built (tile t_05_07): flat stand-in ground"
+   ],
+   "seconds": 105
+  },
+  {
+   "id": "ch07_the_old_singer",
+   "kind": "story",
+   "chapter": 7,
+   "title": "The Old Singer",
+   "stages": 5,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch07_the_old_singer_1_start.jpg",
+     "note": "started (start blip (E)), stage learn"
+    },
+    {
+     "file": "shots/ch07_the_old_singer_2_mid.jpg",
+     "note": "stage learn: learn_verses: waiting"
+    },
+    {
+     "file": "shots/ch07_the_old_singer_4_end.jpg",
+     "note": "passed: stage the_contest - skipping null"
+    }
+   ],
+   "load_s": 28,
+   "stage": "the_contest",
+   "stages_reached": [
+    "brief",
+    "lute",
+    "the_snatch",
+    "learn",
+    "the_contest"
+   ],
+   "objectives": [],
+   "why": "skipping null",
+   "fails": [],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "ch07_the_old_singer",
+    "passed": true,
+    "medals": [
+     "no_slip",
+     "quick_feet",
+     "clean_line"
+    ],
+    "outcome": "plain",
+    "seconds": 32
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {},
+    "characters": {
+     "x_lute_mender": "not in the roster: stand-in body satyajit",
+     "x_lute_thief": "not in the roster: stand-in body o_w_nishada_boy",
+     "x_court_bard": "not in the roster: stand-in body b_boy_small"
+    },
+    "props": {
+     "lute": "no model in the preview: a plain shape"
+    },
+    "systems": {
+     "lead:catch_boy": "follow catch_boy: npc_x_lute_thief has no pace in the data; the preview leads it at 2.2 m/s to beat the stage timer"
+    },
+    "notes": []
+   },
+   "notes": {
+    "talk-direct": "talk: another person stood closer, the TalkedTo of E was sent for the wanted one"
+   },
+   "choices": [
+    "c_end_verse: bhishma"
+   ],
+   "prereqs": [
+    "start: flag ch06.done = true"
+   ],
+   "sim_s": 34,
+   "teleports": 5,
+   "skipped_km": 0,
+   "log": [
+    "place loc_royal_stables: designed spot under a house, moved 4.5 m to open ground",
+    "hero: p_sainik -> p_bhanu mission ch07_the_old_singer",
+    "place loc_market_lane: designed spot under a house, moved 1.5 m to open ground",
+    "[gap] characters x_lute_mender: not in the roster: stand-in body satyajit",
+    "[gap] props lute: no model in the preview: a plain shape",
+    "[gap] characters x_lute_thief: not in the roster: stand-in body o_w_nishada_boy",
+    "[gap] systems lead:catch_boy: follow catch_boy: npc_x_lute_thief has no pace in the data; the preview leads it at 2.2 m/s to beat the stage timer",
+    "[mission ch07_the_old_singer] conversation c_ruru cut: its speaker is too far",
+    "[gap] characters x_court_bard: not in the roster: stand-in body b_boy_small",
+    "minigame recite_message: won (0 wins, 0 mistakes)"
+   ],
+   "seconds": 144
+  }
+ ]
+}

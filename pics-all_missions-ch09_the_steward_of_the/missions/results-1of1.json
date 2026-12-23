@@ -1,0 +1,306 @@
+{
+ "shard": "1/1",
+ "quality": "low",
+ "limit_s": 420,
+ "started": "2026-12-23T08:08:01.324Z",
+ "seconds": 258,
+ "crashed": null,
+ "results": [
+  {
+   "id": "ch09_the_steward_of_the_sacrifice",
+   "kind": "story",
+   "chapter": 9,
+   "title": "The Steward of the Sacrifice",
+   "stages": 9,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch09_the_steward_of_the_sacrifice_1_start.jpg",
+     "note": "started (start blip (E)), stage cooks"
+    },
+    {
+     "file": "shots/ch09_the_steward_of_the_sacrifice_2_mid.jpg",
+     "note": "stage judge: skipping null"
+    },
+    {
+     "file": "shots/ch09_the_steward_of_the_sacrifice_4_end.jpg",
+     "note": "passed: stage store - hear_storekeeper: talking to npc_x_storekeeper"
+    }
+   ],
+   "load_s": 11,
+   "stage": "store",
+   "stages_reached": [
+    "brief",
+    "cooks",
+    "tail",
+    "jar",
+    "judge",
+    "store_back",
+    "store"
+   ],
+   "objectives": [],
+   "why": "hear_storekeeper: talking to npc_x_storekeeper",
+   "fails": [],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "ch09_the_steward_of_the_sacrifice",
+    "passed": true,
+    "medals": [
+     "by_noon",
+     "quiet_feet"
+    ],
+    "outcome": "plain",
+    "seconds": 66
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_vidura_lodging_ip": "not built (tile t_05_06): flat stand-in ground",
+     "loc_cook_lines_ip": "not built (tile t_05_06): flat stand-in ground",
+     "loc_rajasuya_gate": "not built (tile t_05_06): flat stand-in ground",
+     "loc_tribute_store": "not built (tile t_05_06): flat stand-in ground"
+    },
+    "characters": {
+     "x_head_cook": "not in the roster: stand-in body b_fighter_forest",
+     "x_cook_son": "not in the roster: stand-in body b_driver",
+     "x_store_skimmer": "not in the roster: stand-in body babhruvahana",
+     "x_storekeeper": "not in the roster: stand-in body daruka"
+    },
+    "props": {},
+    "systems": {},
+    "notes": []
+   },
+   "notes": {
+    "talk-direct": "talk: another person stood closer, the TalkedTo of E was sent for the wanted one"
+   },
+   "choices": [
+    "c_cook: report"
+   ],
+   "prereqs": [
+    "start: flag ch08.done = true"
+   ],
+   "sim_s": 68,
+   "teleports": 6,
+   "skipped_km": 0,
+   "log": [
+    "[gap] places loc_vidura_lodging_ip: not built (tile t_05_06): flat stand-in ground",
+    "hero: p_sainik -> p_vasanti mission ch09_the_steward_of_the_sacrifice",
+    "[gap] places loc_cook_lines_ip: not built (tile t_05_06): flat stand-in ground",
+    "[gap] characters x_head_cook: not in the roster: stand-in body b_fighter_forest",
+    "[gap] places loc_rajasuya_gate: not built (tile t_05_06): flat stand-in ground",
+    "road of tail_cook cut: 186 m, on to loc_rajasuya_gate from 40 m",
+    "[gap] characters x_cook_son: not in the roster: stand-in body b_driver",
+    "[gap] places loc_tribute_store: not built (tile t_05_06): flat stand-in ground",
+    "[gap] characters x_store_skimmer: not in the roster: stand-in body babhruvahana",
+    "[gap] characters x_storekeeper: not in the roster: stand-in body daruka"
+   ],
+   "seconds": 79
+  },
+  {
+   "id": "ch09_the_tribute_count",
+   "kind": "story",
+   "chapter": 9,
+   "title": "The Tribute Count",
+   "stages": 7,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch09_the_tribute_count_1_start.jpg",
+     "note": "started (start blip (E)), stage pearl_runner"
+    },
+    {
+     "file": "shots/ch09_the_tribute_count_2_mid.jpg",
+     "note": "stage pearl_runner: runner_go: waiting"
+    },
+    {
+     "file": "shots/ch09_the_tribute_count_4_end.jpg",
+     "note": "passed: stage report - skipping c_report"
+    }
+   ],
+   "load_s": 21,
+   "stage": "report",
+   "stages_reached": [
+    "orders",
+    "the_landing",
+    "the_horses",
+    "the_count",
+    "pearl_runner",
+    "pearl_run",
+    "report"
+   ],
+   "objectives": [],
+   "why": "skipping c_report",
+   "fails": [],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "ch09_the_tribute_count",
+    "passed": true,
+    "medals": [
+     "early",
+     "no_cracks",
+     "true_tally",
+     "fast_wheels"
+    ],
+    "outcome": "plain",
+    "seconds": 7
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_tribute_store": "not built (tile t_05_06): flat stand-in ground",
+     "loc_ip_ghat": "not built (tile t_06_06): flat stand-in ground",
+     "loc_tribute_paddock": "not built (tile t_05_06): flat stand-in ground",
+     "loc_rajasuya_ground": "not built (tile t_05_06): flat stand-in ground"
+    },
+    "characters": {
+     "s_tax_collector": "not built: stand-in body b_archer",
+     "s_navika": "not built: stand-in body o_arena_master",
+     "horse_riding": "not built: stand-in body abhimanyu",
+     "x_kamboja_groom": "not in the roster: stand-in body jayadratha",
+     "s_drummer": "not built: stand-in body b_townsman_old",
+     "x_pearl_runner": "not in the roster: stand-in body yuyutsu"
+    },
+    "props": {},
+    "systems": {
+     "deliver:load_wool": "deliver load_wool: item_trade_wool_blanket is picked up at loc_ip_ghat (preview pickup)",
+     "deliver:load_pearls": "deliver load_pearls: item_trade_pearls is picked up at loc_ip_ghat (preview pickup)",
+     "vehicle": "no driving or riding: drive_chariot puts the player on the vehicle, which moves with him"
+    },
+    "notes": []
+   },
+   "notes": {
+    "talk-direct": "talk: another person stood closer, the TalkedTo of E was sent for the wanted one"
+   },
+   "choices": [
+    "c_kanaka: refuse",
+    "c_report: truth"
+   ],
+   "prereqs": [
+    "start: flag ch09_gates_of_the_rajasuya.done = true"
+   ],
+   "sim_s": 8,
+   "teleports": 6,
+   "skipped_km": 0,
+   "log": [
+    "[gap] places loc_tribute_store: not built (tile t_05_06): flat stand-in ground",
+    "hero: p_sainik -> p_bhanu mission ch09_the_tribute_count",
+    "[gap] characters s_tax_collector: not built: stand-in body b_archer",
+    "[gap] places loc_ip_ghat: not built (tile t_06_06): flat stand-in ground",
+    "[gap] characters s_navika: not built: stand-in body o_arena_master",
+    "[gap] systems deliver:load_wool: deliver load_wool: item_trade_wool_blanket is picked up at loc_ip_ghat (preview pickup)",
+    "[gap] systems deliver:load_pearls: deliver load_pearls: item_trade_pearls is picked up at loc_ip_ghat (preview pickup)",
+    "[gap] places loc_tribute_paddock: not built (tile t_05_06): flat stand-in ground",
+    "[gap] characters horse_riding: not built: stand-in body abhimanyu",
+    "[gap] characters x_kamboja_groom: not in the roster: stand-in body jayadratha",
+    "[gap] places loc_rajasuya_ground: not built (tile t_05_06): flat stand-in ground",
+    "[gap] characters s_drummer: not built: stand-in body b_townsman_old",
+    "minigame recite_message: won (0 wins, 0 mistakes)",
+    "[gap] characters x_pearl_runner: not in the roster: stand-in body yuyutsu",
+    "[gap] systems vehicle: no driving or riding: drive_chariot puts the player on the vehicle, which moves with him",
+    "talked to npc1"
+   ],
+   "seconds": 89
+  },
+  {
+   "id": "ch09_whispers_in_the_camps",
+   "kind": "story",
+   "chapter": 9,
+   "title": "Whispers in the Camps",
+   "stages": 8,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch09_whispers_in_the_camps_1_start.jpg",
+     "note": "started (direct (trigger enter_blip)), stage briefing"
+    },
+    {
+     "file": "shots/ch09_whispers_in_the_camps_2_mid.jpg",
+     "note": "stage the_council: skipping c_ask"
+    },
+    {
+     "file": "shots/ch09_whispers_in_the_camps_4_end.jpg",
+     "note": "passed: stage report - skipping c_report"
+    }
+   ],
+   "load_s": 20,
+   "stage": "report",
+   "stages_reached": [
+    "briefing",
+    "to_the_camp",
+    "the_ladies",
+    "the_council",
+    "the_listening",
+    "the_search",
+    "kanaka",
+    "report"
+   ],
+   "objectives": [],
+   "why": "skipping c_report",
+   "fails": [],
+   "start": "direct (trigger enter_blip)",
+   "result": {
+    "missionId": "ch09_whispers_in_the_camps",
+    "passed": true,
+    "medals": [
+     "lost_him",
+     "the_lady_talks"
+    ],
+    "outcome": "clean",
+    "seconds": 91
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_vidura_lodging_ip": "not built (tile t_05_06): flat stand-in ground",
+     "loc_chedi_camp": "not built (tile t_05_06): flat stand-in ground",
+     "loc_chedi_ladies_tent": "not built (tile t_05_06): flat stand-in ground",
+     "loc_kings_camps_ip": "not built (tile t_05_06): flat stand-in ground",
+     "loc_chedi_council_tent": "not built (tile t_05_06): flat stand-in ground"
+    },
+    "characters": {
+     "s_palace_guard": "not built: stand-in body maya",
+     "x_chedi_lady": "not in the roster: stand-in body subhadra",
+     "s_vassal_king": "not built: stand-in body town_chowki_veeru",
+     "x_chedi_captain": "not in the roster: stand-in body o_sudatta"
+    },
+    "props": {
+     "gold_ring": "no model in the preview: a plain shape"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {
+    "talk-direct": "talk: another person stood closer, the TalkedTo of E was sent for the wanted one"
+   },
+   "choices": [
+    "c_guard: comb_box",
+    "c_ask: gossip",
+    "c_report: all"
+   ],
+   "prereqs": [
+    "start: flag ch09_the_tribute_count.done = true"
+   ],
+   "sim_s": 95,
+   "teleports": 6,
+   "skipped_km": 0,
+   "log": [
+    "[gap] places loc_vidura_lodging_ip: not built (tile t_05_06): flat stand-in ground",
+    "hero: p_sainik -> p_vasanti mission ch09_whispers_in_the_camps",
+    "[gap] places loc_chedi_camp: not built (tile t_05_06): flat stand-in ground",
+    "[gap] characters s_palace_guard: not built: stand-in body maya",
+    "[gap] places loc_chedi_ladies_tent: not built (tile t_05_06): flat stand-in ground",
+    "[gap] characters x_chedi_lady: not in the roster: stand-in body subhadra",
+    "[gap] places loc_kings_camps_ip: not built (tile t_05_06): flat stand-in ground",
+    "[gap] props gold_ring: no model in the preview: a plain shape",
+    "[gap] places loc_chedi_council_tent: not built (tile t_05_06): flat stand-in ground",
+    "[gap] characters s_vassal_king: not built: stand-in body town_chowki_veeru",
+    "[gap] characters x_chedi_captain: not in the roster: stand-in body o_sudatta",
+    "talked to npc1"
+   ],
+   "seconds": 90
+  }
+ ]
+}
