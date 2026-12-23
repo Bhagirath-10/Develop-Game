@@ -138,7 +138,7 @@
           },
           "target": "obj_chariot",
           "minigame": "wheel_fitting",
-          "params": { "difficulty": 3, "variant": "axle_pin" }
+          "params": { "difficulty": 3, "variant": "axle_pin", "lost_flag": "ch12.the_spies_return_fix_axle_lost" }
         }
       ],
       "fail": [
@@ -201,6 +201,7 @@
           "location": "loc_hastinapura_west_gate_west"
         },
         { "do": "set_npc_task", "id": "trigarta_riders", "task": "fight_player" },
+        { "do": "set_npc_task", "id": "kanaka", "task": "follow_player" },
         { "do": "play_dialogue", "conversation": "c_riders" }
       ],
       "objectives": [

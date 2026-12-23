@@ -70,13 +70,6 @@
     "skip_after_fails": 2,
     "on_death": "fail_mission"
   },
-  "fail_tips": {
-    "killed_thief": {
-      "key": "m.ch08_the_lame_relay_horse.tip.killed_thief",
-      "en": "Use the goad or fists. Knock down only.",
-      "hi": "अंकुश या मुक्के से। केवल गिराओ।"
-    }
-  },
   "replay": {
     "allowed": true
   },
@@ -273,6 +266,7 @@
           }
         }
       ],
+      "on_exit": [{ "do": "set_npc_task", "id": "lame_horse", "task": "idle" }],
       "fail": [
         {
           "id": "horse_gone",
@@ -326,6 +320,8 @@
         { "do": "spawn_npc", "id": "horse_thieves_1", "npc": "npc_x_horse_thief_tall", "model": "bandit", "location": "loc_doab_relay" },
         { "do": "spawn_npc", "id": "horse_thieves_2", "npc": "npc_x_horse_thief_old", "model": "bandit", "location": "loc_doab_relay_east" },
         { "do": "set_npc_task", "id": "horse_thieves", "task": "fight_player" },
+        { "do": "despawn", "id": "master" },
+        { "do": "spawn_npc", "id": "master", "npc": "npc_x_relay_master", "model": "courier", "location": "loc_doab_road_bend" },
         { "do": "play_dialogue", "conversation": "c_horse_thieves" }
       ],
       "objectives": [
@@ -339,20 +335,10 @@
           },
           "target": "obj_horse_thieves",
           "count": 2,
-          "params": { "nonlethal_ok": true, "count_kills_in": "thieves_killed" }
+          "params": { "nonlethal": true, "count_kills_in": "thieves_killed" }
         }
       ],
-      "fail": [
-        {
-          "id": "killed_thief",
-          "when": { "type": "counter_at_least", "counter": "thieves_killed", "value": 1 },
-          "reason": {
-            "key": "m.ch08_the_lame_relay_horse.f.killed_thief",
-            "en": "A suta does not kill for a horse. The master wanted them alive.",
-            "hi": "सूत घोड़े के लिए हत्या नहीं करता। मालिक उन्हें ज़िंदा चाहता था।"
-          }
-        }
-      ],
+      "fail": [],
       "next": "settle"
     },
     {
