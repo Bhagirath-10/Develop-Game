@@ -16,6 +16,7 @@ import { RQ } from './render/quality.js';
 import { buildBvh, positions } from './render/bvh.js';
 import { sightCut } from './render/sightcut.js';
 import { roadEdge } from './render/roadedge.js';
+import { softShore } from './render/waterside.js';
 import { townTree, treeBatch, withRoots } from './render/crowns.js';
 import { content } from './ui/content.js';
 import { MeshoptSimplifier } from 'meshoptimizer/simplifier';
@@ -374,6 +375,7 @@ async function finishTile(group, ground, st, place, opts, groundBvh) {
       for (const t of [m.map, m.normalMap, m.roughnessMap]) if (t) t.anisotropy = RQ.aniso;
       if (FLAT_PBR.has(name)) { m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -4; }
     } else o.material = staticMaterial(name);
+    if (WATERS.has(name)) softShore(o, (dx, dy) => !!opts.builtAt && opts.builtAt(tile.x + dx, tile.y + dy));
     if (!o.material.flatShading && !o.geometry.attributes.normal) o.geometry.computeVertexNormals();   // water is smooth
     o.castShadow = !['road', 'yard', 'crop', 'river', 'water', 'moat'].includes(o.material.name) && opts.shadows;
     o.receiveShadow = true;
@@ -405,6 +407,9 @@ async function finishTile(group, ground, st, place, opts, groundBvh) {
 
   const trees = makeTrees(place.trees || [], opts.shadows);
   group.add(trees);
+  // the roads' edges faded into the ground (before the road's mesh is cut in pieces)
+  const edges = [];
+  for (const o of st.scene.children.slice()) if (o.isMesh && o.material.name === 'road') { const f = await roadEdge(o, ground, group, { step: tile.grid_m || 10, long: RQ.light ? 2.5 : 1.2, pause }); if (f) { group.add(f); edges.push(f); } }
   // the phone and the low tier: the ground layers and the town's big meshes in pieces (see chunkMesh)
   const pieces = [], marks = RQ.light ? marksOf(place) : [];
   if (RQ.light) {
@@ -422,9 +427,6 @@ async function finishTile(group, ground, st, place, opts, groundBvh) {
       pieces.push(...await chunkMesh(o, group, SHORT[o.material.name] ? PIECE_SHORT : PIECE, pause, isStatic(o, st.scene) && markable(o.material.name) ? marks : [])); await pause();
     }
   }
-  // the roads' edges faded into the ground
-  const edges = [];
-  for (const o of st.scene.children.slice()) if (o.isMesh && !o.userData.chunk && o.material.name === 'road') { const f = await roadEdge(o, ground, group, { step: tile.grid_m || 10, long: RQ.light ? 2.5 : 1.2, pause }); if (f) { group.add(f); edges.push(f); } }
   await groundBvh; await colliderBvh;
   return { group, ground, collider, place, trees, dressed, pieces, marks, edges, town: st.scene };
 }
@@ -469,7 +471,7 @@ export class World {
   // props and animals round the walker (startLife / lifeLoading, streaming after the title)
   async load(ids, opts, progress) {
     let done = 0;
-    await this.dress.ready; opts = { ...opts, dress: this.dress };
+    await this.dress.ready; opts = { ...opts, dress: this.dress, builtAt: (x, y) => this.m.tiles.some((t) => t.x === x && t.y === y) };
     if (opts.life !== false) this.startLife(opts);
     // a tile still to come in the phone app's download is not loaded (src/ui/content.js; the far land covers it)
     ids = ids.filter((id) => content.tileReady(this.m.tiles.find((t) => t.id === id), this.base));
@@ -546,7 +548,7 @@ export class World {
         c.visible = any;
       }
       // the roads' faded edges: only where a road is near enough for them to be seen
-      for (const f of e.edges || []) { const A = f.userData.at, R2 = far === Infinity ? 200 * 200 : 80 * 80; f.visible = false; for (let i = 0; i < A.length && !f.visible; i += 2) f.visible = (A[i] - lx) ** 2 + (A[i + 1] - lz) ** 2 < R2; }
+      for (const f of e.edges || []) { const A = f.userData.at, R2 = far === Infinity ? 200 * 200 : 80 * 80; f.visible = false; for (let i = 0; i < A.length && !f.visible; i += 2) f.visible = (A[i] - lx) ** 2 + (A[i + 1] - lz) ** 2 < R2; const B = f.userData.bank; for (let i = 0; i < B.length && !f.visible; i += 2) f.visible = (B[i] - lx) ** 2 + (B[i + 1] - lz) ** 2 < 500 * 500; }
       const U = e.trees.userData;
       if (far === Infinity) { if (U.cut) setFarTrees(e.trees, undefined, null); }
       else if (!U.cut || U.cut.r !== far || (U.cut.x - lx) ** 2 + (U.cut.z - lz) ** 2 > 40 * 40) setFarTrees(e.trees, undefined, { x: lx, z: lz, r: far });

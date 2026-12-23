@@ -49,6 +49,20 @@ for (const [name, x, y, deg, h] of AT) {
   if (name.startsWith('tile_end')) check(`${name}: the land's roads near him lie on the drawn ground`, lie.n > 0 && lie.under === 0, lie);
   info(name, { off, on, st }); check(`${name}: a faded edge is there, in one draw a tile near him`, st.n > 0 && st.n <= st.tiles && st.shown > 0, st);
 }
+// the rule for the tiles' roads, over every loaded tile: no point that can be seen more than 15 cm over the ground or more
+// than 20 cm under the water (0.65 m)
+const rule = await E(() => { const W = window.__preview.green.green.place.world, out = { tiles: 0, points: 0, over: [], wet: [] };
+  for (const e of W.tiles.values()) {
+    const H = new Map(), step = e.tile.grid_m || 10, G = e.ground.geometry.attributes.position; for (let i = 0; i < G.count; i++) H.set(Math.round(G.getX(i) / step) + ',' + Math.round(-G.getZ(i) / step), G.getY(i));
+    const high = (x, z) => { const u = Math.min(99.999, Math.max(0, x / step)), v = Math.min(99.999, Math.max(0, -z / step)), a = Math.floor(u), b = Math.floor(v), s = u - a, t = v - b, h = (i, j) => H.get(i + ',' + j); return (h(a, b) * (1 - s) + h(a + 1, b) * s) * (1 - t) + (h(a, b + 1) * (1 - s) + h(a + 1, b + 1) * s) * t; };
+    const list = (e.edges || []).slice(); e.town.traverse((o) => { if (o.isMesh && !o.userData.chunk && o.material.name === 'road') list.push(o); }); out.tiles++; e.group.updateMatrixWorld(true); const inv = e.group.matrixWorld.clone().invert();
+    for (const o of list) { const m = inv.clone().multiply(o.matrixWorld).elements, p = o.geometry.attributes.position, c = o.material.transparent ? o.geometry.attributes.color : null, I = o.geometry.index.array, at = (i) => { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); return [m[0] * x + m[4] * y + m[8] * z + m[12], m[1] * x + m[5] * y + m[9] * z + m[13], m[2] * x + m[6] * y + m[10] * z + m[14], c ? c.getW(i) : 1]; };
+      for (let k = 0; k < I.length; k += 3) { if (I[k] === I[k + 1]) continue; const A = at(I[k]), B = at(I[k + 1]), C = at(I[k + 2]);
+        for (const [a, b] of [[1 / 3, 1 / 3], [0.5, 0.5], [0.5, 0], [0, 0.5], [0, 0], [1, 0], [0, 1]]) { const q = A.map((v, i) => v * (1 - a - b) + B[i] * a + C[i] * b); if (q[3] < 0.05) continue; out.points++; const up = q[1] - high(q[0], q[2]); if (up > 0.15) out.over.push([e.tile.id, Math.round(q[0]), Math.round(-q[2]), +up.toFixed(2)]); if (q[1] < 0.45) out.wet.push([e.tile.id, Math.round(q[0]), Math.round(-q[2]), +q[1].toFixed(2)]); } } } }
+  return { ...out, nOver: out.over.length, nWet: out.wet.length, over: out.over.slice(0, 5), wet: out.wet.slice(0, 5) }; });
+check("the tiles' roads lie on the ground and end at the water", rule.points > 1000 && !rule.nOver && !rule.nWet, rule);
+// three banks: the capital's road at the river (from the water and from the road), two of the land's roads
+for (const [name, x, y, deg, h] of [['bank_tile', 9.752, 9.262, 318, 9], ['bank_tile_down', 9.718, 9.302, 122, 9], ['bank_kurukshetra', 7.9, 10.997, 306, 10], ['bank_indraprastha', 7.057, 8.545, 196, 16]]) { await hour(h); await go(x, y, deg, -0.2); await shot(name); info(name, await least()); }
 await go(8.7, 9.5, 0); const far = await edges(true); info('inside the town', far);
 // two streets with trees in the yards beside them: a look at the near leaves in the town
 for (const [name, x, y, deg] of [['town_street', 8.583, 9.488, 0], ['town_street_2', 8.583, 9.495, 75], ['town_trees', 8.969, 9.755, 8], ['town_trees_2', 8.969, 9.62, 270]]) { await hour(10); await go(x, y, deg, -0.05); await shot(name); info(name, await least()); }

@@ -197,7 +197,7 @@ export class LandTerrain {
       c.trees = Math.max(Math.abs(dx), Math.abs(dy)) <= (this.phone ? 1 : 2);
     }
     // gone out of range: dropped
-    for (const [key, c] of this.chunks) if (!want.has(key) && !c.busy) { this.drop(c); this.chunks.delete(key); this.farDirty = true; }
+    for (const [key, c] of this.chunks) if (!want.has(key) && !c.busy) { this.drop(c); c.gone = true; this.chunks.delete(key); this.farDirty = true; }
     // tiles: a chunk on a loaded tile is hidden
     for (const c of this.chunks.values()) if (c.mesh) { const t = this.hasTile(c.x, c.y); if (c.mesh.visible === t) { c.mesh.visible = !t; this.farDirty = true; } }
     // builds: the nearest first; a chunk built for older tile edges is made again
@@ -273,7 +273,9 @@ export class LandTerrain {
   }
   // the ground as it is drawn now, whatever the square's detail (for what only has to stand on it to the eye)
   drawnHeightKm(x, y) {
-    const c = this.chunks.get(Math.floor(x) + ',' + Math.floor(y));
+    // (asked thousands of times in a row for one square, land/roads.js: the last square is kept)
+    const i = Math.floor(x), j = Math.floor(y); let c = this.lastC;
+    if (!c || c.x !== i || c.y !== j || c.gone) { const key = i + ',' + j; c = this.chunks.get(key); if (c) c.key = key; this.lastC = c; }
     return c && c.data && c.mesh && c.mesh.visible ? gridHeight(c.data, x, y) : this.fn.height(x, y);
   }
   // a built tile came in or went: the land along its edges is made again to meet it
