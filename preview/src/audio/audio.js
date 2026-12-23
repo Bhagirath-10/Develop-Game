@@ -55,7 +55,7 @@ class Sound {
   }
 
   // ---------------------------------------------------------------- set up (main.js)
-  // c: { camera, state, hero(), world(), game(), ui, timeName(), speeds(), ctl() the hero's controls, walkers() }
+  // c: { camera, state, hero(), world(), game(), ui, timeName(), speeds(), ctl() the hero's controls, walkers(), market() are the stalls open? }
   init(c) {
     this.c = c;
     const go = () => this.gesture();
