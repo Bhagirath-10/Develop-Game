@@ -294,7 +294,6 @@ APART_OK = {
     'ch08_the_abhira_wells.abhira_camp.c_angry_camp': 'npc_a_abhira and npc_o_kshema, 277 m apart: found by this scan on 23 Dec, not yet looked at in the page: chapter 08',
     'ch08_the_treasure_home.the_procession.c_crowd': 'npc_a_townswoman and npc_o_kshema, 269 m apart: found by this scan on 23 Dec, not yet looked at in the page: chapter 08',
     'ch09_the_first_honour.the_son.c_orders_son': 'npc_dhrishtaketu and npc_o_sudatta, 347 m apart: found by this scan on 23 Dec, not yet looked at in the page: chapter 09',
-    'ch11_karnas_conquest.the_ford.c_ford': 'npc_karna and npc_x_ford_chief, 2026 m apart: found by this scan on 23 Dec, not yet looked at in the page: chapter 11',
     'ch12_deed_herds_of_matsya.to_the_pass.c_pass': 'npc_o_nila and npc_x_gopa_dhenuka, 6016 m apart: found by this scan on 23 Dec, not yet looked at in the page: chapter 12',
     'ch12_deed_herds_scout.report.c_plan': 'npc_o_nila and npc_sahadeva, 1252 m apart: found by this scan on 23 Dec, not yet looked at in the page: chapter 12',
     'ch13_deed_envoys_road_scout.vrikasthala.c_headman': 'npc_o_dridha and npc_x_vrikasthala_headman, 1145 m apart: found by this scan on 23 Dec, not yet looked at in the page: chapter 13',
