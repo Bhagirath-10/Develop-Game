@@ -2998,6 +2998,34 @@
    "note": "Emptied in the war."
   },
   {
+   "id": "loc_kshetra_rites",
+   "name": {
+    "en": "Beside the pyre at the field village",
+    "hi": "खेत-गाँव की चिता के पास"
+   },
+   "at": {
+    "settlement": "kshetra_grama"
+   },
+   "offset_m": [3, 2],
+   "kind": "field",
+   "chapters": [8, 18],
+   "note": "side_w_first_furrow: where the potter prays for the man under the plough. [DESIGN]"
+  },
+  {
+   "id": "loc_kshetra_rites_side",
+   "name": {
+    "en": "At the pyre of the field village",
+    "hi": "खेत-गाँव की चिता के पास"
+   },
+   "at": {
+    "settlement": "kshetra_grama"
+   },
+   "offset_m": [4, -1.6],
+   "kind": "field",
+   "chapters": [8, 18],
+   "note": "side_w_first_furrow: his daughter, beside him and not before him. [DESIGN]"
+  },
+  {
    "id": "loc_kshetra_river_path",
    "name": {
     "en": "Footpath along the Hiranvati",

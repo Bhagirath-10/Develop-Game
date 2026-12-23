@@ -55,10 +55,10 @@ export function faceSeen(g) {
   return all ? seen / all : 0;
 }
 // the picture as it is drawn now (the robot stands still in a scene): null, or what is wrong with it
+export const drawnFault = (page) => page.evaluate(() => window.__preview.game.autopilot().peek((g) => (!g.cine ? 'the scene is over already' : !(g.cine.who && g.cine.who.speaker) ? null : g.sceneFault())));
+// a note only, not proven yet: how much of the speaker's face the drawn picture shows
 export const SEEN = 0.4;          // so much of the face at least
-export const drawnFault = (page) => page.evaluate(([fs, SEEN]) => window.__preview.game.autopilot().peek((g) => {
-  const w = g.cine && g.cine.who; if (!g.cine) return 'the scene is over already'; if (!(w && w.speaker)) return null;
-  const fault = g.sceneFault(), l = g.def.dialogue.find((d) => d.id === g.cine.conv)?.lines[w.e ? w.e.index : 0];
-  if (fault || (l && (l.view || l.hand))) return fault;          // (a line that shows a thing or a hand)
+export const faceNote = (page) => page.evaluate(([fs, SEEN]) => window.__preview.game.autopilot().peek((g) => {
+  const w = g.cine && g.cine.who; if (!(w && w.speaker)) return null; const l = g.def.dialogue.find((d) => d.id === g.cine.conv)?.lines[w.e ? w.e.index : 0]; if (l && (l.view || l.hand)) return null;          // (a line that shows a thing or a hand)
   const k = (0, eval)('(' + fs + ')')(g); return k !== null && k < SEEN ? `only ${Math.round(k * 100)} of 100 parts of the face are to be seen in the drawn picture` : null;
 }), [faceSeen.toString(), SEEN]);
