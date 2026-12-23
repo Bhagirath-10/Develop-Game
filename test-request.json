@@ -1,0 +1,14 @@
+{
+ "preview_run": "51092513419",
+ "tests": [
+  {
+   "name": "side_late-ch01_school_of_arms-0-ch01",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch01_school_of_arms:0/ch01_iron_for_the_smith:0/ch01_raising_the_arena:0/ch01_teacher_in_the_river:0/ch01_ekalavya:0",
+    "PLAY_TIME_S": "420",
+    "WHO": "1"
+   }
+  }
+ ]
+}
