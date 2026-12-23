@@ -24,6 +24,7 @@ import { EndCards } from './endcards.js';
 import { Heat } from './player/heat.js';
 import { Campaign, CampaignTriggers, CHAIN, bandOf } from './campaign.js';
 import { accidental, clearLine } from './accident.js';             // an accident in a story fight is not an attack
+import { lineActs, viewShot, tallness } from './big_scenes.js';       // the burning house, the camera on a thing, Baka's size
 import { ProgressGuard } from './progress.js';          // the story never stalls: a watchdog over the campaign
 import { Activities } from './activities.js';
 import { Echoes } from './echoes.js';
@@ -411,9 +412,16 @@ class Game {
     });
     return rig;
   }
-  wear(n, rig) { rig.root.position.y = -rig.footY; n.obj.add(rig.root); n.rig = rig; n.height = rig.height; }
+  wear(n, rig) { const big = tallness(n.npcId); rig.root.scale.multiplyScalar(big); rig.root.position.y = -rig.footY * big; n.obj.add(rig.root); n.rig = rig; n.height = rig.height * big; }
   despawnNpc(id) { const n = this.npcs.get(id); if (!n) return; n.gone = true; this.root.remove(n.obj); releaseBody(n.rig); releaseBody(n.rig2); this.npcs.delete(id); const t = this.tags.get(id); if (t) { t.remove(); this.tags.delete(id); } }
-  npcByMission(id) { const ctx = this.runner.ctx || this.runner.lastCtx; const ent = ctx ? ctx.entityIdOf(id) : id; return this.npcs.get(ent) || [...this.npcs.values()].find((n) => !n.retired && (n.npcId === id || n.localId === id)) || null; }
+  npcByMission(id) {
+    const ctx = this.runner.ctx || this.runner.lastCtx;
+    // one role spawned at two places: the one near the hero is meant (mission.js speakerTooFar)
+    if (ctx && id && id.startsWith('npc_') && ctx.cleanup.filter((e) => e.npcId === id).length > 1) {
+      const h = this.heroF0(); let best = null, m = Infinity; for (const n of this.npcs.values()) if (n.npcId === id && !n.retired && !n.gone) { const d = flat(n.pos).distanceTo(flat(h)); if (d < m) { m = d; best = n; } } if (best) return best;
+    }
+    const ent = ctx ? ctx.entityIdOf(id) : id; return this.npcs.get(ent) || [...this.npcs.values()].find((n) => !n.retired && (n.npcId === id || n.localId === id)) || null;
+  }
   headOf(n) { return this.sceneOf(n.pos).add(V(0, (n.height || 1.75) * 0.93, 0)); }
   heroHead() { return this.state.pos.clone().add(V(0, (this.c.hero.rig.height || 1.75) * 0.93, 0)); }
 
@@ -445,8 +453,8 @@ class Game {
     } else {
       // the plain shape of what it is, not a brown box (prop_plain.js); put down before the hero, not under his feet
       p.look = plainProp(model, this.c.heroControls); p.look.position.copy(p.pos); p.obj.add(p.look);
-      if (flat(p.pos).distanceTo(flat(this.heroF0())) < 1.4) p.look.position.copy(this.onGround(this.free(this.heroF0().addScaledVector(V(Math.sin(this.state.yaw), 0, Math.cos(this.state.yaw)), 1.9), 3, 0.4)));
-      this.sys.gap('props', model, 'no model in the preview: a plain shape');
+      if (!p.look.userData.big && flat(p.pos).distanceTo(flat(this.heroF0())) < 1.4) p.look.position.copy(this.onGround(this.free(this.heroF0().addScaledVector(V(Math.sin(this.state.yaw), 0, Math.cos(this.state.yaw)), 1.9), 3, 0.4)));
+      if (!p.look.userData.big) this.sys.gap('props', model, 'no model in the preview: a plain shape');
     }
     this.root.add(p.obj); this.props.set(id, p);
     return id;
@@ -515,7 +523,7 @@ class Game {
       this.choiceBefore = null;
     });
     b.on('MinigameRequested', (e) => { if (e.minigame === 'archery') this.startArchery(e); });
-    b.on('StealthStarted', (e) => { const s = { ...e, watchers: (e.watchers || []).map((id) => this.npcs.get(id)).filter(Boolean) }; this.stealth = s; this.postGuards(s); });
+    b.on('StealthStarted', (e) => { const s = { ...e, watchers: (e.watchers || []).map((id) => this.npcs.get(id)).filter(Boolean) }; this.stealth = s; for (const w of s.watchers) if (e.sight) w.sight = e.sight; else delete w.sight; this.postGuards(s); });
     // a session ends with its objective (objectives end with their stage; a done one no longer watches)
     const endStealth = (e) => {
       const s = this.stealths && this.stealths.get(e.objectiveId); if (!s) return;
@@ -889,7 +897,7 @@ class Game {
     const centre = poi ? this.onGround(this.kmToF0({ x: poi.pos_km[0], y: poi.pos_km[1] })) : null;
     const hero = this.heroF0();
     for (const w of s.watchers) {
-      if ((w.task && w.task !== 'stand_guard') || (w.path && w.path.length) || w.faceTarget || w.scan) continue;
+      if (w.round || (w.task && w.task !== 'stand_guard') || (w.path && w.path.length) || w.faceTarget || w.scan) continue;
       if (flat(w.pos).distanceTo(flat(at)) > 9 || flat(w.pos).distanceTo(flat(hero)) <= 12) continue;
       const base = centre && flat(at).distanceTo(flat(centre)) >= 3 ? yawTo(centre, at) : yawTo(hero, w.pos);
       w.yaw = base; w.obj.rotation.y = base;
@@ -906,11 +914,12 @@ class Game {
   // would watcher w see the hero standing at p (frame 0)?  60 degrees each side of where he looks, 45 m, line of sight
   watcherSees(w, p = this.heroF0()) {
     if (!w || w.gone || w.dead || w.down) return null;
+    if (w.glance && this.state.speed < 0.35 && flat(w.pos).distanceTo(flat(this.heroF0())) > 6) return null;       // he looks back, and sees people who stand about (systems.js lookBack)
     const chest = this.sceneOf(p).add(V(0, 1.2, 0));
     const eye = this.headOf(w); const to = chest.clone().sub(eye); const dist = to.length();
     const fwd = V(Math.sin(w.yaw), 0, Math.cos(w.yaw));
     const ang = Math.acos(THREE.MathUtils.clamp(flat(to).normalize().dot(fwd), -1, 1));
-    return dist < 45 && ang < THREE.MathUtils.degToRad(60) && this.lineOfSight(eye, chest) ? dist : null;
+    return dist < (w.sight || 45) && ang < THREE.MathUtils.degToRad(60) && this.lineOfSight(eye, chest) ? dist : null;
   }
   updateStealth(dt) {
     const all = this.stealthWatchers(); if (!all.size) return;
@@ -1132,12 +1141,12 @@ class Game {
     if (listener && listener !== 'hero' && speaker) listener.faceTarget = speaker === 'hero' ? this.heroF0() : speaker.pos.clone();
     const other = speaker === 'hero' ? listener : listener === 'hero' ? speaker : null;
     if (other && other !== 'hero') this.state.yaw = yawTo(this.heroF0(), other.pos);
-    this.cine.who = { speaker, listener, e };
+    this.cine.who = { speaker, listener, e }; lineActs(this, lines[e.index]);
   }
   // the camera of a cutscene line: over the listener's shoulder at the speaker; wide and bird shots in Drona's test
   shot() {
     const w = this.cine && this.cine.who; if (!w) return null;
-    const { speaker, listener, e } = w;
+    const { speaker, listener, e } = w; const seen = viewShot(this, w); if (seen) return seen;       // the line shows a thing (big_scenes.js)
     const pos = (x) => (x === 'hero' ? this.heroHead() : x ? this.headOf(x) : null);
     if (e.conversation === 'c_the_test' && this.staged && (e.key === 'd.ch01.test.9' || e.key === 'd.ch01.test.10' || e.speaker === 'narrator')) {
       const st = this.staged; const bird = this.sceneOf(st.bird);
@@ -1173,7 +1182,7 @@ class Game {
   speedCap(S) {
     if ((this.items.get('item_bow_bundle') || 0) > 0) return S.walk;      // "You cannot run while you carry a heavy load"
     if (this.aiming) return S.walk * 0.5;
-    return Infinity;
+    return this.sys ? Math.min(this.sys.loads.cap(S), this.sys.tow.cap(S)) : Infinity;       // his arms are full (loads.js)
   }
   bump(p) {
     const q = p.clone().sub(this.root.position);
@@ -1194,7 +1203,7 @@ class Game {
     this.updatePlaceLabel();
     this.updateStoryHud();
     const objBlip = [...this.hud.blips.values()].find((b) => b.kind === 'objective');
-    this.hud.objectiveDistance(objBlip ? flatM(this.hub.world.playerPosition(), objBlip.pos) : null);
+    this.hud.objectiveDistance(objBlip ? flatM(this.hub.world.playerPosition(), this.blipPos(objBlip) || objBlip.pos) : null);
     // after a pass: the screen comes when the last words are spoken
     if (this.passResult && !this.passShown && !this.runner.dialogue.current) {
       // the last mission of the story: its ending plays instead of the pass screen (ui story.js)

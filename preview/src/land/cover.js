@@ -73,11 +73,14 @@ export class LandCover {
       im.setMatrixAt(n[kind], _m.compose(_p, _q, _s)); im.setColorAt(n[kind], _c.setRGB(r, g, b)); n[kind]++;
     };
     const onTile = (x, y) => !!this.world.tileAt(x / 1000, y / 1000);
+    // (nothing is sown on ground a story place needs open: locations.json clear_radius_m)
+    const open = ((this.fn.s && this.fn.s.spots) || []).filter((q) => q[4] > 0 && Math.hypot(q[0] * 1000 - PX, q[1] * 1000 - PY) < q[4] + this.Rc + 2).map((q) => [q[0] * 1000, q[1] * 1000, q[4] * q[4]]);
     // the crops: a clump every half metre on the sown plots
     const Rc = this.Rc, cc = this.cc;
     for (let gy = Math.floor((PY - Rc) / cc); gy <= Math.ceil((PY + Rc) / cc); gy++) for (let gx = Math.floor((PX - Rc) / cc); gx <= Math.ceil((PX + Rc) / cc); gx++) {
       const x = (gx + 0.2 + hash2(gx, gy, 31) * 0.6) * cc, y = (gy + 0.2 + hash2(gx, gy, 32) * 0.6) * cc;
       if ((x - PX) ** 2 + (y - PY) ** 2 > Rc * Rc) continue;
+      if (open.some((q) => (x - q[0]) ** 2 + (y - q[1]) ** 2 < q[2])) continue;
       const L = this.look(x / 1000, y / 1000); if (!L || L.farm < 0.45 || L.forest > 0.35 || L.road > 0.3 || L.h < 1 || onTile(x, y)) continue;          // (no crop under the forest)
       const pl = landPlot(x, y); if (pl.edge < 0.7) continue;
       const t = CROP[pl.kind];

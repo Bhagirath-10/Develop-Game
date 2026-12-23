@@ -494,7 +494,7 @@ class Unseen {
     const w = named(P(d, 'watchers')) ?? named(P(d, 'patrols')) ?? (d.type === 'follow' && d.target ? [d.target] : null);
     if (w) { this.watchers = new Set(); for (const t of w) { for (const e of c.entitiesFor(t)) this.watchers.add(e.entityId); const id = c.entityIdOf(t); if (id) this.watchers.add(id); } }
     // PREVIEW: tell the page who watches and how fast the meter fills (the C# stealth lane owns this)
-    c.hub.bus.emit('StealthStarted', { objectiveId: d.id, watchers: this.watchers ? [...this.watchers] : null, detectS: PNum(d, 'detect_meter_s', 1.5), place: d.type === 'reach_unseen' ? o.placeId : null, target: d.target, follow: d.type === 'follow' });
+    c.hub.bus.emit('StealthStarted', { objectiveId: d.id, watchers: this.watchers ? [...this.watchers] : null, detectS: PNum(d, 'detect_meter_s', 1.5), sight: PNum(d, 'sight_m', 0), place: d.type === 'reach_unseen' ? o.placeId : null, target: d.target, follow: d.type === 'follow' });
   }
   // counters count sightings: a watcher's meter coming up full (not each frame it stays full)
   alert(a) {
@@ -589,9 +589,11 @@ class Minigame extends Objective {
 // params.game_days game days passed. A wait with a location and moved_flag / fail_flag but no stay radius is a post:
 // leaving the location's radius_m after being inside sets that flag (time counts as usual).
 class Wait extends Objective {
-  onStart() { this.counted = 0; this.post = new Post(this, false); this.startDay = this.ctx.hub.clock.day ?? 1; this.check(); }
+  onStart() { this.counted = 0; this.work = !!(P(this.def, 'activity') && this.placeId); this.post = new Post(this, true); this.startDay = this.ctx.hub.clock.day ?? 1; this.check(); }
   onTick(dt) {
-    if (this.post.inside()) this.counted += dt;
+    // work with the hands (params.activity at a place): only there, and only while he stands still (works.js shows it)
+    if (this.work) { const p = this.ctx.playerPosition(), q = this.last || p; this.last = { ...p }; this.working = flatM(p, q) < 0.6 * dt + 0.002 && this.playerNear(this.placeId, Math.max(3, this.radius(5))); }
+    if (this.post.inside() && (!this.work || this.working)) this.counted += dt;
     this.check();
   }
   check() {
@@ -604,14 +606,14 @@ class Wait extends Objective {
   }
 }
 // The place a wait or defend keeps the player at (StayPost): params.stay_in_radius_m (stay_in_radius = true: 5 m)
-// around where he stood when it started (defend: around its location, if it has one): time only counts inside, and
+// around its location, if it has one, else where he stood when it started: time only counts inside, and
 // being outside sets moved_flag / fail_flag. With no stay radius but a location and one of those flags: leaving the
 // location's radius_m after being inside sets the flag, and time counts everywhere.
 class Post {
   constructor(o, atLocation) {
     const d = o.def; this.o = o; this.was = false;
     this.flag = PFirst(d, 'moved_flag', 'fail_flag');
-    this.r = PNum(d, 'stay_in_radius_m', 0); if (this.r <= 0 && P(d, 'stay_in_radius') === true) this.r = 5;
+    this.r = PNum(d, 'stay_in_radius_m', 0); if (this.r <= 0 && P(d, 'stay_in_radius') === true) this.r = d.location && d.radius_m > 0 ? d.radius_m : 5;
     const loc = d.location ? o.ctx.resolveLocation(d.location) : null;
     if (this.r > 0) { this.centre = (atLocation && loc) || o.ctx.playerPosition(); this.counts = true; }
     else if (loc && this.flag) { this.centre = loc; this.r = d.radius_m > 0 ? d.radius_m : 5; this.counts = false; }
@@ -839,14 +841,21 @@ class Tracker {
       if (!T) { ctx.info('unknown objective type ' + def.type); continue; }   // PREVIEW: types this page cannot play are skipped
       this.active.push(new T(def, ctx));
     }
-    for (const o of this.active) {
+    // params.after (the id of an objective of this stage): it begins only when that one is done (the others begin together)
+    for (const o of this.active) if (P(o.def, 'after') && !ctx.doneObjectives.has(o.def.id) && !ctx.doneObjectives.has(P(o.def, 'after'))) o.state = 'waiting';
+    for (const o of this.active) if (o.state !== 'waiting') this.begin(o);
+    this.updateHud();
+  }
+  begin(o) {
+      const ctx = this.ctx;
       // PREVIEW: the page sets up what the engine's systems would (pickups, a race, a minigame panel, who walks where)
       if (!ctx.doneObjectives.has(o.def.id)) ctx.hub.bus.emit('ObjectiveStarted', { missionId: ctx.def.id, objectiveId: o.def.id, type: o.def.type, def: o.def });
       o.begin();
-    }
+  }
+  tick(dt) {
+    for (const o of this.active) { if (o.state === 'waiting' && this.ctx.doneObjectives.has(P(o.def, 'after'))) { o.state = 'active'; this.begin(o); } o.tick(dt); }
     this.updateHud();
   }
-  tick(dt) { for (const o of this.active) o.tick(dt); this.updateHud(); }
   get complete() {
     if (!this.stage) return false;
     const req = this.active.filter((o) => !o.def.optional);
@@ -873,7 +882,7 @@ class Tracker {
       const place = o.placeId;
       if (want && place && !this.blips.has(id)) {
         const p = this.ctx.resolveLocation(place);
-        if (p) { this.ctx.hub.hud.setBlip(id, { pos: p, kind: 'objective', radius: o.def.radius_m || 0, location: place }); this.blips.add(id); }
+        if (p) { this.ctx.hub.hud.setBlip(id, { pos: p, kind: 'objective', radius: isChase(o.def) && o.def.target ? 2 : o.def.radius_m || 0, ...(isChase(o.def) && o.def.target ? { follow: o.def.target } : { location: place }) }); this.blips.add(id); }
       } else if (!want && this.blips.has(id)) { this.ctx.hub.hud.clearBlip(id); this.blips.delete(id); }
     }
   }
@@ -922,8 +931,10 @@ export class DialoguePlayer {
     const c = this.cur; if (!c || c.conv.kind === 'cutscene') return false;
     const line = c.conv.lines[Math.min(this.line, c.conv.lines.length - 1)]; if (!line) return false;
     const sp = line.speaker; if (!sp || sp === 'hero' || sp === 'narrator') return false;
-    const d = c.ctx.playerDistanceTo(sp);
-    return d !== null && d > (c.conv.max_distance_m ?? 25);
+    let d = c.ctx.playerDistanceTo(sp); if (d === null) return false;
+    // one role spawned at two places (the farmers at the banyan, the farmers at the forest): the nearest one speaks
+    for (const e of c.ctx.cleanup) if (e.npcId === sp) { const m = c.ctx.playerDistanceTo(e.entityId); if (m !== null && m < d) d = m; }
+    return d > (c.conv.max_distance_m ?? 25);
   }
   nextLine() { if (this.cur && !this.waitingChoice && !this.paused) this.lineLeft = 0; }
   stopAll() { this.queue = []; this.cur = null; this.waitingChoice = false; this.unpause(); this.hub.hud.showSubtitle(null); }

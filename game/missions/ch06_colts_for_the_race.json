@@ -148,7 +148,8 @@
             "hi": "गांधार की अश्वशाला जाओ।"
           },
           "location": "loc_gandhara_stable",
-          "radius_m": 8
+          "radius_m": 8,
+          "params": {"cut_to_m": 120, "settle_s": 8}
         },
         {
           "id": "find_groom",
@@ -160,7 +161,8 @@
           },
           "target": "npc_x_gandhara_groom",
           "location": "loc_gandhara_stable",
-          "radius_m": 3
+          "radius_m": 3,
+          "params": {"after": "to_stable"}
         },
         {
           "id": "deal",
@@ -171,23 +173,12 @@
             "hi": "साईस को उत्तर दो।"
           },
           "params": {
-            "conversation": "c_groom"
+            "conversation": "c_groom",
+            "after": "find_groom"
           }
-        },
-        {
-          "id": "lead_colts",
-          "type": "escort",
-          "hud": {
-            "key": "m.ch06_colts_for_the_race.o.lead_colts",
-            "en": "Lead the colts to the start line of the arena road.",
-            "hi": "बछेड़ों को अखाड़े की सड़क की आरंभ-रेखा तक ले जाओ।"
-          },
-          "target": "npc_s_ashvapala",
-          "location": "loc_arena_road_start",
-          "radius_m": 8
         }
       ],
-      "next": [ { "if": { "type": "flag", "flag": "ch06.cr_powder", "equals": "refuse" }, "goto": "stable_gate" }, { "goto": "laps" } ]
+      "next": [ { "if": { "type": "flag", "flag": "ch06.cr_powder", "equals": "refuse" }, "goto": "stable_gate" }, { "goto": "lead_home" } ]
     },
     {
       "id": "stable_gate",
@@ -225,6 +216,18 @@
         }
       ],
       "on_exit": [ { "do": "stop_timer", "timer": "gate_fast" } ],
+      "next": "lead_home"
+    },
+    {
+      "id": "lead_home",
+      "checkpoint": true,
+      "objectives": [
+        {
+          "id": "lead_colts", "type": "escort", "target": "npc_s_ashvapala", "location": "loc_arena_road_start", "radius_m": 8,
+          "hud": { "key": "m.ch06_colts_for_the_race.o.lead_colts", "en": "Lead the colts home. When one shies, calm it in the ring!", "hi": "बछेड़ों को घर ले चलो। बिदके तो घेरे में शांत करो!" },
+          "params": { "calm_animals": ["colts"], "cut_to_m": 130, "settle_s": 24 }
+        }
+      ],
       "next": "laps"
     },
     {
@@ -238,7 +241,7 @@
         {
           "do": "start_timer",
           "timer": "lap",
-          "seconds": 300
+          "seconds": 240
         }
       ],
       "objectives": [
@@ -264,7 +267,8 @@
           },
           "target": "obj_light_chariot",
           "location": "loc_arena_road_start",
-          "radius_m": 12
+          "radius_m": 12,
+          "params": {"after": "to_post"}
         }
       ],
       "next": "cool_down"

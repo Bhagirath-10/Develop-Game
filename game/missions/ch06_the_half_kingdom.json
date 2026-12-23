@@ -173,19 +173,18 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch06_the_half_kingdom.o.pillar",
-            "en": "Stand behind the pillar where the attendants wait. Do not draw a prince's eye.",
-            "hi": "उस खंभे के पीछे खड़ी हो जहाँ दासियाँ प्रतीक्षा करती हैं। किसी राजकुमार की नज़र मत खींचो।"
+            "en": "Get behind the pillar. Wait until Duryodhana turns away!",
+            "hi": "खंभे के पीछे पहुँचो। दुर्योधन मुड़े तब बढ़ो!"
           },
           "target": "obj_attendant_pillar",
           "location": "loc_sabha_hall",
           "radius_m": 2,
           "params": {
-            "watchers": [
-              "duryodhana",
-              "karna"
-            ],
+            "watchers": ["duryodhana"],
             "detect_meter_s": 2.0,
-            "detect_flag": "ch06.noticed_in_council"
+            "detect_flag": "ch06.noticed_in_council",
+            "sight_m": 13,
+            "comes_and_goes": {"who": "duryodhana", "at": "loc_sabha_hall", "away_m": 15, "gone_s": 10, "stay_s": 4}
           }
         },
         {
@@ -198,7 +197,8 @@
           },
           "show_blip": false,
           "params": {
-            "conversation": "c_council_1"
+            "conversation": "c_council_1",
+            "after": "pillar"
           }
         }
       ],
@@ -250,7 +250,8 @@
               "bhishma",
               "drona"
             ],
-            "spill_counter": "spills"
+            "spill_counter": "spills",
+            "walk_only": true
           }
         }
       ],
@@ -295,8 +296,8 @@
           "type": "follow",
           "hud": {
             "key": "m.ch06_the_half_kingdom.o.tail",
-            "en": "Follow Kanaka to the Gandhara stables.",
-            "hi": "कनक के पीछे गांधार की अश्वशाला तक जाओ।"
+            "en": "Follow Kanaka to the stables. He looks back: stand still!",
+            "hi": "कनक के पीछे अश्वशाला तक चलो। वह मुड़े तो रुको!"
           },
           "target": "npc_o_kanaka",
           "location": "loc_gandhara_stable",
@@ -307,7 +308,11 @@
             "keep_distance_m": [
               12,
               50
-            ]
+            ],
+            "looks_back_s": 8,
+            "lead_m": 14,
+            "cut_to_m": 100,
+            "settle_s": 14
           }
         },
         {
@@ -320,7 +325,8 @@
           },
           "show_blip": false,
           "params": {
-            "conversation": "c_kanaka_rider"
+            "conversation": "c_kanaka_rider",
+            "after": "tail"
           }
         }
       ],
@@ -351,6 +357,7 @@
       "id": "the_horse",
       "checkpoint": true,
       "on_enter": [
+        {"do": "despawn", "id": "kanaka"},
         {
           "do": "spawn_prop",
           "id": "obj_rider_horse",
@@ -371,25 +378,23 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch06_the_half_kingdom.o.loose_horse",
-            "en": "Cut the rider's horse loose, unseen.",
-            "hi": "छिपकर सवार के घोड़े की रस्सी काट दो।"
+            "en": "The rider sleeps. Cut his horse loose when the groom goes!",
+            "hi": "सवार सोया है। साईस जाए तब उसका घोड़ा खोल दो!"
           },
           "target": "obj_rider_horse",
           "location": "loc_gandhara_stable",
           "radius_m": 2,
           "params": {
-            "watchers": [
-              "rider",
-              "kanaka",
-              "grooms"
-            ],
+            "watchers": ["grooms"],
             "cover": [
               "hay",
               "stall_wall",
               "water_trough"
             ],
             "detect_flag": "ch06.seen_in_stable",
-            "half_seen_flag": "ch06.half_seen_in_stable"
+            "half_seen_flag": "ch06.half_seen_in_stable",
+            "sight_m": 14,
+            "comes_and_goes": {"who": "grooms", "at": "loc_gandhara_stable", "away_m": 22, "gone_s": 12, "stay_s": 4}
           }
         },
         {
@@ -401,7 +406,8 @@
             "hi": "पीठ का थैला खुला लटका है।"
           },
           "params": {
-            "conversation": "c_gold"
+            "conversation": "c_gold",
+            "after": "loose_horse"
           }
         }
       ],
@@ -419,7 +425,7 @@
       "on_enter": [
         { "do": "set_npc_task", "id": "rider", "task": "fight_player" },
         { "do": "set_npc_task", "id": "grooms", "task": "fight_player" },
-        { "do": "start_timer", "timer": "rider_catch", "seconds": 50 },
+        { "do": "start_timer", "timer": "rider_catch", "seconds": 70 },
         { "do": "play_dialogue", "conversation": "c_rider_wakes" },
         {
           "do": "show_hint",
@@ -430,8 +436,8 @@
         {
           "id": "escape_stable",
           "type": "go_to",
-          "hud": { "key": "m.ch06h.o.escape", "en": "The rider woke! Get to the market lanes", "hi": "सवार जाग गया! बाज़ार की गलियों तक पहुँचो" },
-          "location": "loc_market_lane",
+          "hud": { "key": "m.ch06h.o.escape", "en": "The rider woke! Run to the palace gate!", "hi": "सवार जाग गया! महल के द्वार तक भागो!" },
+          "location": "loc_hastinapura_palace_gate",
           "radius_m": 15
         }
       ],
@@ -452,6 +458,8 @@
     {
       "id": "report",
       "on_enter": [
+        {"do": "despawn", "id": "vidura"},
+        {"do": "spawn_npc", "id": "vidura", "npc": "npc_vidura", "model": "minister", "location": "loc_vidura_house"},
         {
           "do": "set_blip",
           "id": "loc_vidura_house"

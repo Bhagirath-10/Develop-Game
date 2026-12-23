@@ -180,7 +180,7 @@ def mission_minutes(m):
 # where the person stands to the end of the way (params.cut_to_m taken off), his speed, the seconds.  At most about 300 m on
 # foot or 650 m on wheels, and at most 2 minutes.  Chapters 1 to 3 must keep it; the later chapters' legs are notes until
 # they are cut as well (their list is the work that is left).
-LEG_M, LEG_WHEEL_M, LEG_S, LEG_STRICT = 310, 660, 120, 3
+LEG_M, LEG_WHEEL_M, LEG_S, LEG_STRICT = 310, 660, 120, 6
 OWN_PACE = ('watchers', 'patrols', 'detect_meter_s', 'stay_hidden', 'seen_flag', 'detect_flag', 'half_seen_flag', 'half_flag', 'glance_flag', 'fail_flag',
             'min_distance_m', 'min_gap_m', 'min_m', 'keep_distance_m', 'keep_between_m')         # he keeps his own pace (systems.js OWN_PACE)
 def legs(m):
