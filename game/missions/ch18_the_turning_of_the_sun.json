@@ -64,7 +64,9 @@
     ],
     "keep_loadout_after": true
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "the_road",
   "stages": [
     {
@@ -138,6 +140,7 @@
           "location": "loc_hastina_royal_road",
           "radius_m": 40,
           "params": {
+            "hurt_counter": "crowd_struck",
             "seconds": 120,
             "crowd_control": true
           }
@@ -174,6 +177,84 @@
         {
           "do": "play_cutscene",
           "conversation": "c_crown"
+        }
+      ],
+      "next": "cutpurse"
+    },
+    {
+      "id": "cutpurse",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "obj_cutpurse",
+          "npc": "npc_x_cutpurse",
+          "model": "townsman",
+          "location": "loc_hastina_royal_road"
+        },
+        {
+          "do": "start_timer",
+          "timer": "t_cutpurse",
+          "seconds": 50
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_cutpurse"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "cutpurse_catch",
+          "type": "follow",
+          "hud": {
+            "key": "m.ch18_the_turning_of_the_sun.o.cutpurse_catch",
+            "en": "A cutpurse robs a widow in the crowd. Catch him!",
+            "hi": "भीड़ में एक जेबकतरे ने विधवा को लूटा। उसे पकड़ो!"
+          },
+          "target": "npc_x_cutpurse",
+          "params": {
+            "catch_m": 3,
+            "lost_flag": "ch18.cutpurse_escaped"
+          },
+          "location": "loc_shakuni_house"
+        }
+      ],
+      "fail": [
+        {
+          "id": "cutpurse_escaped",
+          "when": {
+            "type": "flag",
+            "flag": "ch18.cutpurse_escaped",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch18_the_turning_of_the_sun.f.cutpurse_escaped",
+            "en": "The cutpurse slipped into the lanes.",
+            "hi": "जेबकतरा गलियों में खिसक गया।"
+          }
+        },
+        {
+          "id": "cutpurse_escaped_late",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_cutpurse"
+          },
+          "reason": {
+            "key": "m.ch18_the_turning_of_the_sun.f.cutpurse_escaped_late",
+            "en": "The cutpurse slipped into the lanes.",
+            "hi": "जेबकतरा गलियों में खिसक गया।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "t_cutpurse"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "obj_cutpurse",
+          "task": "idle"
         }
       ],
       "next": "the_bed"
@@ -259,6 +340,7 @@
           "location": "loc_bed_of_arrows",
           "radius_m": 30,
           "params": {
+            "hurt_counter": "crowd_struck",
             "seconds": 150,
             "allow": [
               "npc_a_ascetic",
@@ -267,7 +349,8 @@
             "turn_back": [
               "npc_a_townsman",
               "npc_a_pilgrim"
-            ]
+            ],
+            "start_at": "loc_bed_of_arrows"
           }
         },
         {
@@ -289,11 +372,12 @@
           "type": "recite",
           "hud": {
             "key": "m.ch18_the_turning_of_the_sun.o.learn",
-            "en": "In the evening, say back what you heard today. Remember it in order.",
-            "hi": "संध्या को जो आज सुना वह दोहराओ। क्रम से याद रखो।"
+            "en": "Remember it in order. In the evening, say back what you heard today.",
+            "hi": "क्रम से याद रखो। संध्या को जो आज सुना वह दोहराओ।"
           },
           "minigame": "recite_message",
           "params": {
+            "mistakes_counter": "verse_mistakes",
             "verses": [
               "the_king_is_the_shelter",
               "protect_the_weak",
@@ -338,7 +422,12 @@
           "npc": "npc_gandhari",
           "model": "queen_blindfold_old",
           "location": "loc_bed_of_arrows"
-        }
+        },
+        { "do": "set_npc_task", "id": "pandavas", "task": "walk_to", "location": "loc_ganga_rites_ghat" },
+        { "do": "set_npc_task", "id": "yudhishthira2", "task": "walk_to", "location": "loc_ganga_rites_ghat" },
+        { "do": "set_npc_task", "id": "krishna", "task": "walk_to", "location": "loc_ganga_rites_ghat" },
+        { "do": "set_npc_task", "id": "kunti", "task": "walk_to", "location": "loc_ganga_rites_ghat" },
+        { "do": "set_npc_task", "id": "gandhari", "task": "walk_to", "location": "loc_ganga_rites_ghat" }
       ],
       "objectives": [
         {
@@ -382,7 +471,8 @@
           "radius_m": 20,
           "params": {
             "bearer": true,
-            "walk_only": true
+            "walk_only": true,
+            "cut_to_m": 183
           }
         }
       ],
@@ -469,10 +559,22 @@
             "type": "npc_hurt_by_player",
             "npc": "npc_gandhari"
           },
-          { "type": "npc_hurt_by_player", "npc": "npc_a_townsman" },
-          { "type": "npc_hurt_by_player", "npc": "npc_x_road_widow" },
-          { "type": "npc_hurt_by_player", "npc": "npc_a_pilgrim" },
-          { "type": "npc_hurt_by_player", "npc": "npc_a_ascetic" }
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_a_townsman"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_road_widow"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_a_pilgrim"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_a_ascetic"
+          }
         ]
       },
       "reason": {
@@ -786,6 +888,21 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_cutpurse",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        {
+          "speaker": "npc_x_road_widow",
+          "text": {
+            "en": "My last ring! That man!",
+            "hi": "मेरी आखिरी अंगूठी! वह आदमी!"
+          },
+          "mood": "afraid"
+        }
+      ]
     }
   ],
   "medals": [
@@ -793,8 +910,8 @@
       "id": "staff",
       "text": {
         "key": "m.ch18_the_turning_of_the_sun.medal.staff",
-        "en": "Keep the road without striking anyone, even with the staff.",
-        "hi": "लाठी से भी किसी पर प्रहार किए बिना मार्ग संभालो।"
+        "en": "Hold the road and the ring; strike no one.",
+        "hi": "सड़क और घेरा थामो; किसी को न मारो।"
       },
       "check": {
         "type": "not",
@@ -913,5 +1030,16 @@
       "kind": "design",
       "note": "Narration lines are spoken by Ruru the singing suta (roster o_w_singing_suta), the bard who collects stories, as the sutas tell the story in the epic itself. He is a voice over the scene, not present in it."
     }
-  ]
+  ],
+  "fail_tips": {
+    "cutpurse_escaped": {
+      "en": "Run at him. The crowd slows him.",
+      "hi": "उसकी ओर दौड़ो। भीड़ उसे धीमा करती है।"
+    },
+    "cutpurse_escaped_late": {
+      "en": "Run at him. The crowd slows him.",
+      "hi": "उसकी ओर दौड़ो। भीड़ उसे धीमा करती है।"
+    }
+  },
+  "est_minutes": 12
 }

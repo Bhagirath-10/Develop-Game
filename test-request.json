@@ -1,0 +1,12 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "all_missions-ch17_prep_the_ditch_gap",
+   "file": "test_all_missions.mjs",
+   "env": {
+    "MISSIONS": "ch17_prep_the_ditch_gap,ch17_prep_the_sleeping_watch,ch17_the_guest_by_night,ch17_the_women_on_the_field,ch18_the_son_at_manipura,ch18_the_turning_of_the_sun,side_act_prayaschitta,side_job_gudhapurusha,side_job_navika,side_re_cattle_thief,side_w_first_furrow"
+   }
+  }
+ ]
+}
