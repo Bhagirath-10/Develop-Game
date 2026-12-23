@@ -106,7 +106,7 @@ export const PIECES = {
 // (the plain boxes above stay for the hundreds of houses of a walled town, seen over its wall; a village's 8 to 34 houses
 // are one merged mesh, so these cost no draw): a plinth of beaten earth to sit on, a door in its frame, small barred
 // windows, a band of red earth round the foot of the wall, thatch with a thick dark eave and a tied ridge.
-const DARK = C(34, 26, 20), GERU = C(142, 82, 56), STRAW = C(150, 124, 84), STRAW_D = C(98, 80, 52);
+const DARK = C(34, 26, 20), GERU = C(150, 104, 76), STRAW = C(150, 124, 84), STRAW_D = C(98, 80, 52);
 SURF.set(STRAW, 2); SURF.set(STRAW_D, 2);
 // a door (z: the wall's face; w, h of the opening): the dark of the room, two posts, the lintel, a leaf half open
 const door = (z, w, h, y0) => [box(w, h, 0.01, 0, y0, z, DARK), box(0.03, h + 0.03, 0.035, -w / 2 - 0.012, y0, z, WOOD), box(0.03, h + 0.03, 0.035, w / 2 + 0.012, y0, z, WOOD), box(w + 0.09, 0.035, 0.04, 0, y0 + h, z, WOOD),
@@ -121,7 +121,7 @@ const VILLAGE = {
     // (a roof of beams and beaten earth: their ends stand out of the wall, a low rim round it, some straw drying)
     ...[-0.36, -0.12, 0.12, 0.36].map((x) => box(0.035, 0.035, 1.16, x, 0.84, 0, WOOD)), box(1.05, 0.1, 0.06, 0, 0.98, 0.5, MUD_D), box(1.05, 0.1, 0.06, 0, 0.98, -0.5, MUD_D), box(0.06, 0.1, 1.05, 0.5, 0.98, 0, MUD_D), box(0.06, 0.1, 1.05, -0.5, 0.98, 0, MUD_D), hip(0.4, 0.4, 0.14, 0.99, STRAW, 0.2)]),
   round: () => merge([paint(new THREE.CylinderGeometry(0.58, 0.61, 0.09, 12, 1).translate(0, 0.045, 0), EARTH), paint(new THREE.CylinderGeometry(0.49, 0.51, 0.74, 12, 1, true).translate(0, 0.43, 0), MUD), paint(new THREE.CylinderGeometry(0.513, 0.518, 0.1, 12, 1, true).translate(0, 0.14, 0), GERU), ...door(0.5, 0.18, 0.5, 0.09),
-    paint(new THREE.CylinderGeometry(0.72, 0.7, 0.07, 12, 1).translate(0, 0.735, 0), STRAW_D), paint(new THREE.ConeGeometry(0.72, 0.78, 12, 2, true).translate(0, 1.16, 0), STRAW), paint(new THREE.ConeGeometry(0.17, 0.2, 8, 1, true).translate(0, 1.49, 0), STRAW_D), box(0.03, 0.2, 0.03, 0, 1.5, 0, WOOD)]),
+    paint(new THREE.CylinderGeometry(0.72, 0.7, 0.07, 12, 1).translate(0, 0.735, 0), STRAW_D), paint(new THREE.ConeGeometry(0.72, 0.78, 12, 1, true).translate(0, 1.16, 0), STRAW), paint(new THREE.ConeGeometry(0.17, 0.2, 8, 1, true).translate(0, 1.49, 0), STRAW_D), box(0.03, 0.2, 0.03, 0, 1.5, 0, WOOD)]),
 };
 // The towns' material: the colours of the pieces with the detail of their surface drawn by their place in the world
 // (the pieces are boxes scaled to tens of metres, a picture on them would stretch): mud-brick courses with mortar on the
