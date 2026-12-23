@@ -260,7 +260,8 @@
             "items": [
               "item_cl_uttariya_plain"
             ],
-            "difficulty": 2
+            "difficulty": 2,
+            "lost_flag": "ch17.the_owl_and_the_crows_yoke_again_lost"
           }
         }
       ],

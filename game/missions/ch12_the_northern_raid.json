@@ -141,7 +141,8 @@
           "params": {
             "variant": "calm_team",
             "seconds": 20,
-            "bolted_flag": "ch12.team_bolted"
+            "bolted_flag": "ch12.team_bolted",
+            "lost_flag": "ch12.the_northern_raid_hold_horses_lost"
           }
         }
       ],
@@ -231,6 +232,7 @@
       "on_enter": [
         { "do": "start_timer", "timer": "arrows", "seconds": 80 },
         { "do": "start_timer", "timer": "arrows_fast", "seconds": 40 },
+        { "do": "set_npc_task", "id": "karna", "task": "follow_player" },
         { "do": "play_dialogue", "conversation": "c_wheel" }
       ],
       "objectives": [
@@ -244,7 +246,7 @@
           },
           "target": "obj_karna_chariot",
           "minigame": "wheel_fitting",
-          "params": { "difficulty": 3 }
+          "params": { "difficulty": 3, "lost_flag": "ch12.the_northern_raid_fit_wheel_lost" }
         }
       ],
       "fail": [

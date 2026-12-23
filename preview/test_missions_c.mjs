@@ -12,6 +12,9 @@
 //   touchplay (MC_ONLY=touchplay, not in the default run) two battles fought by touch on a phone at Normal, from their
 //            fight stage to its end: the stick walks at the nearest foe, Strike when he is in reach; it reports whether
 //            the goal and the foe were plain within 5 s, the first blow, the hero's lowest blood, and the end
+//   sheet    (MC_ONLY=sheet; a stage that ended in the 5 s, the armies going home, is not a fight, not in the default run; MC_SHARD=k/n) every battle of ch13-18 on a phone: each fight stage
+//            from its place, 5 s into the fight: men of the ranks in the picture, nothing of the army within 3 m of the
+//            hero or between the camera and him; a picture of each mission's first fight (sheet_<mission>_<stage>.jpg)
 //   CI=1 node test_missions_c.mjs           (after: npm run build; MC_ONLY=data|desktop|phone for one part)
 // Pictures in preview/out/missions_c/.  Exits 1 on a failed check or a page error.
 import fs from 'node:fs';
@@ -26,7 +29,7 @@ const GAME = path.join(HERE, '..', 'game');
 const OUT = path.join(HERE, 'out', 'missions_c');
 fs.mkdirSync(OUT, { recursive: true });
 const ONLY = process.env.MC_ONLY || '';
-const part = (p) => (!ONLY && p !== 'touchplay') || ONLY.split(',').includes(p);
+const part = (p) => (!ONLY && p !== 'touchplay' && p !== 'sheet') || ONLY.split(',').includes(p);
 const SLOW = process.env.CI ? 3 : 1;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let failed = false;
@@ -119,7 +122,7 @@ if (part('data')) {
 
 // ------------------------------------------------------------------ the browser parts
 let playwright = null;
-if (part('desktop') || part('phone') || part('touchplay')) { try { playwright = require('playwright'); } catch { playwright = require('/opt/node-tools/node_modules/playwright'); } }
+if (part('desktop') || part('phone') || part('touchplay') || part('sheet')) { try { playwright = require('playwright'); } catch { playwright = require('/opt/node-tools/node_modules/playwright'); } }
 const server = playwright ? await serve(0) : null;
 const port = server ? server.address().port : 0;
 const browser = playwright ? await playwright.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }) : null;
@@ -162,7 +165,21 @@ async function open(url, ctxOpt) {
     return { calls: Math.round(rows.reduce((a, c) => a + c.calls, 0) / n), tris: Math.round(rows.reduce((a, c) => a + c.tris, 0) / n) };
   };
   const armyVisible = (on) => E((v) => { const sc = window.__preview.three.scene; sc.traverse((o) => { if (/^army_/.test(o.name) && o.isMesh !== undefined) { if (v) { if (o.userData.was !== undefined) { o.visible = o.userData.was; delete o.userData.was; } } else { o.userData.was = o.visible; o.visible = false; } } }); }, on);
-  return { ctx, page, E, drawn, A, S, jump, until, draws, armyVisible, errs };
+  // what the player sees of the army (army.js seen) and the names over people (#labels): none on each other, none of
+  // the rank and file in a battle
+  const seen = () => E(() => { const a = window.__preview.game.army(); return a.seen ? a.seen() : null; });
+  const labels = () => E(() => {
+    const out = []; for (const el of document.querySelectorAll('#labels .g-tag')) { if (el.style.display === 'none' || !el.offsetParent) continue; const r = el.getBoundingClientRect(); out.push({ npc: el.dataset.npc, goal: el.dataset.goal === '1', t: el.textContent.trim(), r: [r.left, r.top, r.right, r.bottom].map(Math.round) }); }
+    const lap = []; for (let i = 0; i < out.length; i++) for (let j = i + 1; j < out.length; j++) { const a = out[i].r, b = out[j].r; if (a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1]) lap.push([out[i].t, out[j].t]); }
+    return { shown: out, lap, file: out.filter((x) => !x.goal && (/^npc_[sx]_/.test(x.npc || '') || x.npc === 'undefined' || !x.npc)).map((x) => x.t) };
+  });
+  // n seconds of the game's own time (the army's clock), however slow the browser
+  const gameSecs = async (n, wall = 150) => {
+    const t1 = await E(() => window.__preview.game.army().t); const end = Date.now() + wall * 1000 * SLOW;
+    if (t1 == null) { await sleep(n * 1600 * SLOW); return; }
+    while (Date.now() < end) { const t = await E(() => window.__preview.game.army().t); if (t >= t1 + n) return; await E(() => window.__preview.game.skip()); await sleep(300); }
+  };
+  return { ctx, page, E, drawn, A, S, jump, until, draws, armyVisible, errs, seen, labels, gameSecs };
 }
 
 try {
@@ -175,10 +192,12 @@ try {
     await jump('array', 'loc_vajra_slot_p', 8);
     let a = await A();
     check('desktop: two armies stand in their arrays', a.on && a.state === 'form' && a.sides.length === 2 && a.sides[0].form === 'vajra' && a.instances >= 600, { state: a.state, instances: a.instances, sides: a.sides });
-    check('desktop: the armies are a handful of meshes (one draw each)', a.meshes.length <= 5 && a.meshes.every((m) => m.count > 0), a.meshes);
+    check('desktop: the armies are a handful of meshes (one draw each)', a.meshes.length <= 6 && a.meshes.every((m) => m.count > 0 || m.kind === 'near'), a.meshes);
     await E(() => window.__preview.game.face('loc_bhishma_division_slot_k'));
     await o.drawn(3);
     await page.screenshot({ path: path.join(OUT, 'desktop_1_array.png') });
+    let sn = await o.seen();
+    check('desktop: in the array the ranks are in the picture, and nothing of the army (a standard\'s pole, a man) stands within 3 m of the hero or between the camera and him', sn && sn.men >= 20 && !sn.close.length && !sn.between.length, sn);
     await jump('clash', null, 6);
     const r = await until('desktop: the armies charge and fight round the hero', (x) => x.state === 'clash' && x.sides.every((s) => s.mode === 3) && x.bar, 90);
     if (r) {
@@ -189,9 +208,15 @@ try {
       await until('desktop: men fall in the fight', (x) => x.sides[0].fallen + x.sides[1].fallen >= 4, 60);
       await E(() => window.__preview.game.face('loc_bhishma_division_slot_k')); await o.drawn(3);
       await page.screenshot({ path: path.join(OUT, 'desktop_2_clash.png') });
+      sn = await o.seen();
+      check('desktop: in the clash men of the ranks fill the picture, none of them within 12 m of the hero (his real foes stand there), nothing between the camera and him', sn && sn.men >= 20 && sn.nearest >= 10.5 && !sn.close.length && !sn.between.length, sn);
+      const men = await until('desktop: the near ranks are the game\'s foot soldier made light (army_men.js), drawn within about 30 m', (x) => x.men && x.men.now > 0, 120);
+      if (men) check('desktop: a near man is a light body (at most 1000 triangles)', men.a.men.tris <= 1000, men.a.men);
+      const lb = await o.labels();
+      check('desktop: in the battle no two names lie on each other, and the rank and file have none', !lb.lap.length && !lb.file.length, lb);
       const withArmy = await draws(6); await armyVisible(false); const without = await draws(6); await armyVisible(true); const again = await draws(6);
       const own = await E(() => window.__preview.game.army().draws());
-      check('desktop: the armies add at most 10 draw calls (7 for the armies, 3 for the one war elephant drawn in full near the hero; their own visible meshes, the page before and after for the record)', own <= 10, { own, with: withArmy, without, again });
+      check('desktop: the armies add at most 10 draw calls (8 for the armies with their near men, 2 for the one war elephant drawn in full near the hero; their own visible meshes, the page before and after for the record)', own <= 10, { own, with: withArmy, without, again });
       report.desktop = { with: withArmy, without, instances: a.instances };
       // the hero brings foes down: their heart sinks, ours rises
       const m0 = (await A()).sides.map((s) => s.morale);
@@ -224,11 +249,19 @@ try {
     const foot = (a.meshes.find((m) => m.kind === 'foot') || {}).count || 0;
     check('phone: the phone draws a smaller army (at most 420 soldiers)', foot > 150 && foot <= 420, { foot, meshes: a.meshes });
     if (r) {
+      await until('phone: the near ranks are the game\'s foot soldier (army_men.js)', (x) => x.men && x.men.now > 0, 150);
       await E(() => window.__preview.game.face('loc_vajra_slot_p')); await o.drawn(3);
       await page.screenshot({ path: path.join(OUT, 'phone_1_clash.png') });
+      const sn = await o.seen();
+      check('phone: in the first clash men of the ranks are in the picture (not an empty meadow), none within 12 m of the hero, nothing between the camera and him', sn && sn.men >= 15 && sn.nearest >= 10.5 && !sn.close.length && !sn.between.length, sn);
+      const lb = await o.labels();
+      check('phone: no two names on each other, none for the rank and file', !lb.lap.length && !lb.file.length, lb);
+      const card = await E(() => { const w = document.querySelector('.hs-card.on'); const t = w ? w.textContent : ''; return /You are/.test(t) ? t.slice(0, 80) : ''; });
+      check('phone: the card about the hero does not come into the battle', !card, card);
+      a = await A();
       const withArmy = await draws(8); await armyVisible(false); const without = await draws(8); await armyVisible(true);
       const armyTris = a.meshes.reduce((s, m) => s + m.tris, 0); const own = await E(() => window.__preview.game.army().draws());
-      check('phone: the armies add at most 10 draw calls (7, and 3 for the near war elephant)', own <= 10 && withArmy.calls - without.calls <= 12, { own, with: withArmy, without });
+      check('phone: the armies add at most 10 draw calls (8 with the near men, and 2 for the near war elephant)', own <= 10 && withArmy.calls - without.calls <= 12, { own, with: withArmy, without });
       check('phone: a battle stays inside the phone budget (under 220 draws a frame)', withArmy.calls < 220, withArmy);
       check('phone: the army is under 100 k triangles', armyTris < 100000, { armyTris });
       report.phone = { with: withArmy, without, armyTris, foot };
@@ -270,8 +303,66 @@ try {
     check('phone: no page errors', !o.errs.length, o.errs.slice(0, 5));
     await o.ctx.close();
   }
+  if (part('sheet')) {
+    // every fight of ch13-18 (an army stage of clash, push, hold or fall_back), from where the hero is in it: the first
+    // place a goal of the stage names (else one it spawns somebody at, else his side's array)
+    const FIGHT = new Set(['clash', 'push', 'hold', 'fall_back']);
+    const list = [];
+    for (const f of fs.readdirSync(path.join(GAME, 'missions')).filter((x) => /^ch1[3-8]_/.test(x)).sort()) {
+      const m = JSON.parse(fs.readFileSync(path.join(GAME, 'missions', f), 'utf8')); if (!m.army) continue;
+      const st = m.army.stages || {}; const fights = [];
+      for (const s of m.stages) {
+        const v = st[s.id]; const state = typeof v === 'string' ? v : v && v.state; if (!FIGHT.has(state)) continue;
+        const goal = (s.objectives || []).find((o) => !o.optional && o.location && /^loc_/.test(o.location));
+        const spawn = (s.on_enter || []).find((a) => a.do === 'spawn_npc' && a.location);
+        fights.push({ stage: s.id, at: (goal && goal.location) || (spawn && spawn.location) || m.army.own.at, look: m.army.foe.at || m.army.front });
+      }
+      if (fights.length) list.push({ id: m.id, fights });
+    }
+    const [k, n] = String(process.env.MC_SHARD || '0/1').split('/').map(Number);
+    const mine = list.filter((_, i) => i % n === k);
+    step(`sheet: ${mine.length} of ${list.length} battle missions, ${mine.reduce((a, x) => a + x.fights.length, 0)} fights`);
+    const rows = [];
+    for (const mi of mine) {
+      let o = null;
+      try {
+        o = await open(`http://127.0.0.1:${port}/?q=phone&mission=${mi.id}`, { ...playwright.devices['Pixel 7 landscape'] });
+        const { E, page } = o;
+        await E(() => window.__preview.game.army().start()); await E(() => { const a = window.__preview.game.army(); if (a.steady) a.steady(true); });
+        let first = true;
+        for (const f of mi.fights) {
+          await o.jump(f.stage, f.at, 2);
+          await o.gameSecs(5);
+          // (a choice or a scene of the stage holds the camera on a face: answered, and the fight looked at after it)
+          for (let k = 0; k < 3; k++) {
+            const st = await o.S(); if (!st.choice && !st.cine && !st.conversation) break;
+            if (st.choice && st.choice.length) await E((c) => window.__preview.game.choose(c), st.choice[0]); else await E(() => window.__preview.game.skip());
+            await o.gameSecs(2);
+          }
+          const faced = await E(() => { const a = window.__preview.game.army(); return a.faceFoe ? a.faceFoe() : false; });
+          if (!faced && f.look) await E((l) => window.__preview.game.face(l), f.look);
+          await o.drawn(2);
+          const sn = await o.seen(); const a = await o.A();
+          const card = await E(() => { const w = document.querySelector('.hs-card.on'); return w && /You are/.test(w.textContent) ? w.textContent.slice(0, 40) : ''; });
+          const lb = await o.labels();
+          const row = { m: mi.id, s: f.stage, state: a.state, card, lap: lb.lap.length, file: lb.file.length, men: sn ? sn.men : null, nearest: sn ? sn.nearest : null, near: a.men ? a.men.now : null, close: sn ? sn.close.length : null, between: sn ? sn.between.length : null };
+          rows.push(row);
+          if (sn) check(`sheet: ${mi.id} ${f.stage}: 5 s into the fight men of the ranks are in the picture, none within 3 m of the hero or between the camera and him; no hero card, no names on each other or over the rank and file`, (!FIGHT.has(a.state) || (sn.men >= 12 && !sn.close.length && !sn.between.length)) && !card && !lb.lap.length && !lb.file.length, row);
+          if (first || process.env.MC_ALL_PICS) await page.screenshot({ path: path.join(OUT, `sheet_${mi.id}_${f.stage}.jpg`), type: 'jpeg', quality: 70 });
+          first = false;
+        }
+        check(`sheet: ${mi.id}: no page errors`, !o.errs.length, o.errs.slice(0, 3));
+      } catch (e) { check(`sheet: ${mi.id} played through its fights`, false, String(e).slice(0, 300)); }
+      finally { if (o) await o.ctx.close().catch(() => {}); }
+    }
+    report.sheet = rows;
+  }
+
   if (part('touchplay')) {
-    for (const [mid, stage, place, limit] of [['ch14_the_first_morning_p', 'breach', 'loc_vajra_slot_p', 420], ['ch15_outside_the_wheel_k', 'mace', 'loc_chakravyuha_mouth', 420]].filter((_, i) => !process.env.MC_TOUCH || String(i + 1) === process.env.MC_TOUCH)) {
+    // (3 to 5: one fight each of chapters 9, 12 and 17, played only when MC_TOUCH names them: the fairness of fights, tactics.js)
+    for (const [mid, stage, place, limit] of [['ch14_the_first_morning_p', 'breach', 'loc_vajra_slot_p', 420], ['ch15_outside_the_wheel_k', 'mace', 'loc_chakravyuha_mouth', 420],
+      ['ch09_gates_of_the_rajasuya', 'brawl', 'loc_rajasuya_gate', 420], ['ch12_deed_herds_of_matsya', 'plain_battle', 'loc_matsya_ghosha_1', 420], ['ch17_the_blind_kings_road_k', 'road_bandits', 'loc_kurujangala_road_shrine', 420]]
+      .filter((_, i) => (!process.env.MC_TOUCH && i < 2) || String(i + 1) === process.env.MC_TOUCH)) {
       step(`touchplay: ${mid} ${stage}`);
       const dev = playwright.devices['Pixel 7 landscape'];
       // (the game slowed to a third: a test browser draws a few frames a second, a player sees thirty; so the bot can

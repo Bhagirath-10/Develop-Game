@@ -44,7 +44,7 @@ async function run(name, opts) {
   const S = () => E(() => window.__preview.hero.state());
   const until = async (what, fn, ms = 60000) => {
     const end = Date.now() + ms * (process.env.CI ? 3 : 1);
-    for (;;) { const s = await S(); let ok = false; try { ok = fn(s); } catch { ok = false; } if (ok) return s; if (Date.now() > end) { check(what, false, { ...(await E(() => { const P = window.__preview, st = P.state(), g = P.game._game, h = g.heroF0();
+    for (;;) { const s = await S(); let ok = false; try { ok = fn(s); } catch { ok = false; } if (ok) return s; if (Date.now() > end) { if (touch) console.log(`  touches: ${JSON.stringify(await E(() => [window.__touches, window.__preview.frames, Math.round(performance.now())]))}`); check(what, false, { ...(await E(() => { const P = window.__preview, st = P.state(), g = P.game._game, h = g.heroF0();
       return { at: [st.x_km, st.y_km], running: g.runner.busy, near: [...g.npcs.values()].map((n) => [n.npcId || n.localId || n.id, Math.round(n.pos.distanceTo(h) * 10) / 10]).filter((x) => x[1] < 8).slice(0, 5) }; })), first: s.first, menu: s.menu, drawn: s.drawn, crouch: s.crouch, ctx: s.ctx, mode: s.mode, busy: s.busy, context: s.context, spot: s.spot, td: s.td, acts: s.acts, log: s.actLog, toast: s.toast }); return s; } await frames(1); }
   };
   const step = (s) => console.log(`  [${name} ${Math.round((Date.now() - t0) / 1000)} s] ${s}`);
@@ -73,6 +73,11 @@ async function run(name, opts) {
   await E(() => { const st = window.__preview.state(); window.__home = { x: st.x_km, y: st.y_km }; window.__crimes = []; window.__preview.game._game.bus.on('Crime', (e) => window.__crimes.push(e.kind)); });
   await frames(6);
 
+  // what the fingers met and what the game made of it, for a tap that did nothing (printed with a failed wait)
+  if (touch) await E(() => { const h = window.__preview.hero._h, L = window.__touches = [], at = () => [window.__preview.frames, Math.round(performance.now())], put = (...x) => { L.push([...x, ...at()]); if (L.length > 14) L.shift(); };
+    for (const t of ['pointerdown', 'pointerup', 'pointercancel']) addEventListener(t, (e) => put(t, (e.target.closest && e.target.closest('[data-hc]') || {}).dataset?.hc || e.target.id || e.target.tagName), true);
+    const press = h.input.press.bind(h.input); h.input.press = (n) => { put('press', n); return press(n); }; const act = h.doContext.bind(h); h.doContext = () => { const a = h.contextAction(), r = act(); put('did', a, r, window.__preview.game._game.inputLocked()); return r; }; });
+
   // ---------------------------------------------------------------- 1. the first-person view
   step('first person');
   if (touch) await tapBtn('view'); else await key('KeyV');
@@ -87,10 +92,10 @@ async function run(name, opts) {
   const cam2 = await E(() => window.__preview.hero.camera());
   check('the view again: over the shoulder (the camera behind, the body shown)', !s.first && cam2.dxz > 1.5 && cam2.visible, cam2);
   if (!touch) {
-    await page.keyboard.press('Shift+KeyV'); await frames(2);
-    const v = await E(() => window.__preview.state().view);
-    await page.keyboard.press('Shift+KeyV'); await frames(2);
-    check('Shift+V keeps the review flight view', v === 'aerial' && (await E(() => window.__preview.state().view)) === 'follow', v);
+    const view = () => E(() => window.__preview.state().view), press = async () => { await page.keyboard.press('Shift+KeyV'); await frames(2); return view(); };
+    const was = await E(() => document.body.classList.contains('debug')); await E(() => document.body.classList.remove('debug')); const player = await press();
+    await E(() => document.body.classList.add('debug')); const v = await press(), back = await press(); if (!was) await E(() => document.body.classList.remove('debug'));
+    check('Shift+V: nothing for a player, the flight view for the review', player === 'follow' && v === 'aerial' && back === 'follow', { player, v, back });
   }
 
   // ---------------------------------------------------------------- 2. gestures
@@ -187,8 +192,11 @@ async function run(name, opts) {
     if (riv) {
       await E((w) => { window.__preview.placeKm(w.x, w.y); window.__preview.setView('follow'); }, riv); await frames(3);
       s = await until('the context is "drink" at the river', (x) => x.context === 'drink' && x.spot === 'water', 30000);
+      const pr = () => E(() => { const g = window.__preview.game._game; g.updatePrompt(); g.tvT = -1; g.tvCache = undefined; return { prompt: g.hud.lastPrompt, go: !!g.travelNow(), far: !!(g.campaign && g.campaign.travelOffer()) }; });
+      const p1 = await pr(); check('at the river the journey waits: Drink, not "Go there"', p1.go === false && !/^(Go there|वहाँ)/.test(p1.prompt || ''), p1);
       await key('KeyF');
       s = await until('drinking from the river', (x) => x.busy === 'drink' && x.clip === 'crouch_walk', 30000);
+      const p2 = await pr(); check('nor is it offered while he drinks', p2.go === false && !/^(Go there|वहाँ)/.test(p2.prompt || ''), p2);
       await frames(4); await shot('drink_river', 'drinking from the river (crouched, a hand to the mouth)');
       s = await until('drunk', (x) => !x.busy, 60000);
       check('F at the river\'s edge: he kneels and drinks', s.acts.drink >= 2, s.acts);
@@ -246,6 +254,9 @@ async function run(name, opts) {
   // ---------------------------------------------------------------- 8. the silent kill with a blade
   step('silent kill');
   await home(); await E(() => { window.__crimes.length = 0; });
+  // nobody after him: somebody may have seen the choke, and with a watchman within 12 m the sword comes out by itself; then
+  // the phone's sneak button is Block and the weapon button puts the sword away (0 of 5 tries; without a watchman 11 of 12)
+  await E(() => { const g = window.__preview.game._game, h = window.__preview.hero._h; if (g.heat) g.heat.clear(true); h.weapons.holster(); h.tactics.autoDrawn = null; h.tactics.declined = false; }); await frames(2);
   // sneak, then draw the sword (on the phone the melee layout has no sneak button: sneak first)
   if (touch) { await tapBtn('second'); await tapBtn('weapon'); } else { await key('ControlLeft'); await key('KeyR'); }
   await until('sneaking with the sword drawn', (x) => x.crouch && x.drawn);

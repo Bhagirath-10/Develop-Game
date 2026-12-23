@@ -264,7 +264,7 @@ export class Encounters {
       const dq = flatD(q, hero); if (dq < NEAR_M[0] || dq > NEAR_M[1]) continue;
       const cand = { at: q, d: dq, off: Math.abs(THREE.MathUtils.radToDeg(Math.atan2(Math.sin(yawTo(hero, q) - way), Math.cos(yawTo(hero, q) - way)))), inView: this.inView(q) };
       if (!cand.inView) return cand;
-      fallback = fallback || cand;
+      if (!fallback && !g.lineOfSight(g.camera.position.clone(), g.sceneOf(q).setY(g.sceneOf(q).y + 1.5))) fallback = cand;      // in the picture, but behind a house
     }
     return fallback;
   }
@@ -355,7 +355,7 @@ export class Encounters {
       if (A.goal) {
         const to = _v.copy(A.goal).sub(A.pos).setY(0); const d = to.length();
         if (d < 0.6) { A.goal = null; this.animClip(A, 'idle'); if (A.hideAtGoal) { A.o.visible = false; } }
-        else { A.pos.addScaledVector(to.normalize(), Math.min(d, A.speed * dt)); g.onGround(A.pos); A.yaw = Math.atan2(to.x, to.z); }
+        else { const c = g.sys.ways.turn(A, A.pos, A.goal, dt); if (c) to.copy(c).sub(A.pos).setY(0); const l = to.length(); if (l > 1e-3 && c !== null) A.pos.addScaledVector(to.multiplyScalar(1 / l), Math.min(l, A.speed * dt)); g.onGround(A.pos); A.yaw = Math.atan2(to.x, to.z); }
       }
       A.o.position.copy(A.pos); A.o.rotation.y = A.yaw;
       if (flatD(A.pos, g.heroF0()) < 90) A.mixer.update(dt);

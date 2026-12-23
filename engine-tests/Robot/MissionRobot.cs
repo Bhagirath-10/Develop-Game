@@ -1087,6 +1087,12 @@ namespace Rathayuga.Tests.Robot
                 if (b.Start == null) b.Start = W.PlayerPosition;
                 double stay = d.PNum("stay_in_radius_m", 0);
                 if (stay <= 0 && d.PBool("stay_in_radius")) stay = 5;
+                if (d.Location != null && (stay > 0 || d.P("activity") != null) && ctx.TryResolveLocation(d.Location, out WorldPos post))
+                {
+                    if (DistTo(post) <= 2) { b.Set("at its place"); return null; }
+                    b.Set("to " + d.Location);
+                    return post;
+                }
                 if (stay > 0 && DistTo(b.Start.Value) > stay)
                 {
                     string mover = Runner.Tracker.Active.Where(x => x != o && x.Def.Type != "wait" && x.Def.Type != "watch_cutscene" && x.Def.Type != "choose")

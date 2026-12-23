@@ -2,6 +2,7 @@
 // It gives the runner its services (world places, NPCs, props, inventory, HUD, clock, flags), plays the parts the
 // mission file leaves to the engine (walk-and-talk, the princes' watch, the archery minigame, Drona's test, cutscene
 // cameras), draws blips and the waypoint, and has hooks for the automatic test (window.__preview.game).
+import { dyeRig, dressOne } from './dye.js';
 import { makeMarker, poseMarker } from './marker.js';
 import * as THREE from 'three';
 import { Bus, MissionRunner, TriggerManager, MissionLog, flatM, textOf } from './mission.js';
@@ -24,6 +25,7 @@ import { EndCards } from './endcards.js';
 import { Heat } from './player/heat.js';
 import { Campaign, CampaignTriggers, CHAIN, bandOf } from './campaign.js';
 import { accidental, clearLine } from './accident.js';             // an accident in a story fight is not an attack
+import { lineActs, viewShot, tallness } from './big_scenes.js';       // the burning house, the camera on a thing, Baka's size
 import { ProgressGuard } from './progress.js';          // the story never stalls: a watchdog over the campaign
 import { Activities } from './activities.js';
 import { Echoes } from './echoes.js';
@@ -31,11 +33,13 @@ import { Memory } from './memory.js';
 import { Encounters } from './encounters.js';
 import { Tales } from './tales.js';
 import { JobPost } from './jobpost.js';
+import { placed } from './player/placed.js';
+import { camClear } from './camclear.js';
 import { Bins, kitMaterials, smallCrown } from '../render/kit.js';
 import { audio } from '../audio/audio.js';
 import { drawShopBlip } from './economy.js';
 import { failCard, wireMissionCard, missionCardTest, oneLine } from './mission_card.js';
-import { sceneShot, stepApart, toldOf, shotFault, shotCamera } from './scene_shot.js';
+import { sceneShot, stepApart, toldOf, findPerson, shotFault, shotCamera } from './scene_shot.js';
 import { inTopBand, inFeed } from '../ui/labelzone.js';
 import { clueHidesMarker } from '../ui/guidance.js';
 import { Acting } from './acting.js';
@@ -49,6 +53,7 @@ import { warnClosing } from './closing.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const UP = V(0, 1, 0);
 const flat = (v) => V(v.x, 0, v.z);
+const POLE = /standard|banner|flag|dhvaja|pennant|pole\b|totem/i;      // (spawnProp: tall things on a pole)
 const yawTo = (from, to) => Math.atan2(to.x - from.x, to.z - from.z);
 const SCAN_S = 6;      // a guard at his post looks a quarter turn aside every SCAN_S seconds (Game.postGuards)
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -85,7 +90,7 @@ export async function startGame(ctx) {
   return g;
 }
 
-class Game {
+export class Game {
   constructor(c) {
     Object.assign(this, { c, world: c.world, scene: c.scene, camera: c.camera, state: c.state, manifest: c.manifest });
     this.params = c.params;
@@ -212,6 +217,7 @@ class Game {
       }
     }
     if (!this.triggers) this.triggers = new TriggerManager(hub, this.runner, { [mission.id]: mission });
+    if (!this.campaign) fetch(`${base}ui_data.json`).then((r) => (r.ok ? r.json() : null)).then((d) => { if (d && Array.isArray(d.chapters)) this.chapterList = d.chapters; }).catch(() => {});
     // the arrows fly in the mission's frame (this.root); targets and walls are in the scene: off the start origin
     // (the floating origin moved, far missions) they are put into the same frame
     this.flight = new ArrowFlight(this.root, { targets: () => this.arrowTargets().map((t) => ({ ...t, centre: t.centre.clone().sub(this.root.position) })),
@@ -407,15 +413,22 @@ class Game {
   async bodyFor(n, id) {
     const ch = this.manifest.characters.find((x) => x.id === id);
     const rig = await this.c.loadCharacter(this.c.base + ch.glb, ch.colours);
-    if (n.dye) rig.root.traverse((o) => {
-      if (!o.isMesh) return;
-      for (const m of Array.isArray(o.material) ? o.material : [o.material]) { const col = n.dye[(m.name || '').replace(/_(glb|game)$/, '').replace(/\.\d+$/, '')]; if (col && m.color) { m.color.setRGB(col[0], col[1], col[2]); if (m.map) { m.map = null; m.needsUpdate = true; } } }      // (the woven pattern has the old dye in it)
-    });
+    // his mission's or his part's dyes; an ordinary body worn by several people in town: another set for each (dye.js)
+    const b = !n.dye && cast.isBody(rig.bodyId) && cast.body(rig.bodyId);
+    if (b) dressOne(n, rig, b, n.id || n.npcId || id, [...this.npcs.values(), ...((this.c.walkers && this.c.walkers()) || [])].filter((x) => !x.pos || !n.pos || x.pos.distanceTo(n.pos) < 60));
+    else dyeRig(rig, n.dye);
     return rig;
   }
-  wear(n, rig) { rig.root.position.y = -rig.footY; n.obj.add(rig.root); n.rig = rig; n.height = rig.height; }
+  wear(n, rig) { const big = tallness(n.npcId); rig.root.scale.multiplyScalar(big); rig.root.position.y = -rig.footY * big; n.obj.add(rig.root); n.rig = rig; n.height = rig.height * big; }
   despawnNpc(id) { const n = this.npcs.get(id); if (!n) return; n.gone = true; this.root.remove(n.obj); releaseBody(n.rig); releaseBody(n.rig2); this.npcs.delete(id); const t = this.tags.get(id); if (t) { t.remove(); this.tags.delete(id); } }
-  npcByMission(id) { const ctx = this.runner.ctx || this.runner.lastCtx; const ent = ctx ? ctx.entityIdOf(id) : id; return this.npcs.get(ent) || [...this.npcs.values()].find((n) => !n.retired && (n.npcId === id || n.localId === id)) || null; }
+  npcByMission(id) {
+    const ctx = this.runner.ctx || this.runner.lastCtx;
+    // one role spawned at two places: the one near the hero is meant (mission.js speakerTooFar)
+    if (ctx && id && id.startsWith('npc_') && ctx.cleanup.filter((e) => e.npcId === id).length > 1) {
+      const h = this.heroF0(); let best = null, m = Infinity; for (const n of this.npcs.values()) if (n.npcId === id && !n.retired && !n.gone) { const d = flat(n.pos).distanceTo(flat(h)); if (d < m) { m = d; best = n; } } if (best) return best;
+    }
+    const ent = ctx ? ctx.entityIdOf(id) : id; return this.npcs.get(ent) || [...this.npcs.values()].find((n) => !n.retired && (n.npcId === id || n.localId === id)) || null;
+  }
   headOf(n) { return this.sceneOf(n.pos).add(V(0, (n.height || 1.75) * 0.93, 0)); }
   heroHead() { return this.state.pos.clone().add(V(0, (this.c.hero.rig.height || 1.75) * 0.93, 0)); }
 
@@ -423,6 +436,12 @@ class Game {
   spawnProp(model, pos, meta = {}) {
     const id = `prop${this.nextId++}`;
     const p = { id, model, localId: meta.localId, pos: this.onGround(this.kmToF0(pos)), obj: new THREE.Group(), pickups: [] };
+    // a standard, banner or pole stands beside its place, 3.5 m to the side of the way he comes: the place is where the
+    // hero goes to stand (a slot in the array), and a pole on it went up through his head, in the camera's view
+    if (POLE.test(model)) {
+      const h = this.heroF0(); const d = flat(p.pos).sub(flat(h)); if (d.lengthSq() < 1) d.set(Math.sin(this.state.yaw), 0, Math.cos(this.state.yaw));
+      d.normalize(); p.pos = this.onGround(p.pos.clone().add(V(d.z, 0, -d.x).multiplyScalar(3.5)));
+    }
     if (model === 'wooden_bird' && this.tree) {
       const b = woodenBird(); b.position.copy(this.tree.perchWorld); b.rotation.y = this.tree.facing; p.obj.add(b); p.bird = b; p.pos = this.tree.pos.clone();
       this.bird = p; if (this.headOff) this.knockHead(true);
@@ -443,12 +462,14 @@ class Game {
     } else if (model.startsWith('dropped:')) {
       const m = this.carryMesh(model.slice(8)); m.position.copy(p.pos).add(V(0, 0.12, 0)); m.rotation.z = Math.PI / 2; p.obj.add(m); p.item = model.slice(8);
     } else if ((p.look = propLook(model, this.c.heroControls))) {
+      // (a chariot or a cart is stood on open ground: its place point was in a wall or a jar now and then; solid.js)
+      if (this.solid && this.solid.on && this.world.heightAt(this.sceneOf(p.pos), false) !== null) p.pos = this.onGround(this.free(p.pos, 8, 1.6));
       p.look.position.copy(p.pos); p.look.rotation.y = Math.random() * Math.PI * 2; p.obj.add(p.look);       // a chariot or a cart (prop_looks.js)
     } else {
       // the plain shape of what it is, not a brown box (prop_plain.js); put down before the hero, not under his feet
       p.look = plainProp(model, this.c.heroControls); p.look.position.copy(p.pos); p.obj.add(p.look);
-      if (flat(p.pos).distanceTo(flat(this.heroF0())) < 1.4) p.look.position.copy(this.onGround(this.free(this.heroF0().addScaledVector(V(Math.sin(this.state.yaw), 0, Math.cos(this.state.yaw)), 1.9), 3, 0.4)));
-      this.sys.gap('props', model, 'no model in the preview: a plain shape');
+      if (!p.look.userData.big && flat(p.pos).distanceTo(flat(this.heroF0())) < 1.4) p.look.position.copy(this.onGround(this.free(this.heroF0().addScaledVector(V(Math.sin(this.state.yaw), 0, Math.cos(this.state.yaw)), 1.9), 3, 0.4)));
+      if (!p.look.userData.big) this.sys.gap('props', model, 'no model in the preview: a plain shape');
     }
     this.root.add(p.obj); this.props.set(id, p);
     return id;
@@ -517,7 +538,7 @@ class Game {
       this.choiceBefore = null;
     });
     b.on('MinigameRequested', (e) => { if (e.minigame === 'archery') this.startArchery(e); });
-    b.on('StealthStarted', (e) => { const s = { ...e, watchers: (e.watchers || []).map((id) => this.npcs.get(id)).filter(Boolean) }; this.stealth = s; this.postGuards(s); });
+    b.on('StealthStarted', (e) => { const s = { ...e, watchers: (e.watchers || []).map((id) => this.npcs.get(id)).filter(Boolean) }; this.stealth = s; for (const w of s.watchers) if (e.sight) w.sight = e.sight; else delete w.sight; this.postGuards(s); });
     // a session ends with its objective (objectives end with their stage; a done one no longer watches)
     const endStealth = (e) => {
       const s = this.stealths && this.stealths.get(e.objectiveId); if (!s) return;
@@ -659,7 +680,8 @@ class Game {
     return null;          // no clear side: the usual camera stays
   }
   chapterName(n) {
-    const ch = this.campaign && n ? this.campaign.data.chapters[n - 1] : null;
+    const list = this.campaign ? this.campaign.data.chapters : this.chapterList;      // (a mission played alone: the names read on the side)
+    const ch = list && n ? list[n - 1] : null;
     return ch ? (ch.title[this.hud.lang] || ch.title.en) : null;
   }
   // ------------------------------------------------------------ the campaign's givers: a person stands at each story blip near the player
@@ -756,9 +778,9 @@ class Game {
       // nobody stands inside the hero (a cutscene can leave the two on one spot: the armoury master after ch01's first
       // talk): out of a cutscene, one closer than 0.75 m takes a slow step aside
       const seated = !!(this.sys.vehicle || this.c.heroControls?.mount.riding || this.c.heroControls?.mount.driving);
-      if (!this.cine && !seated && !n.down && !n.gone && !n.ai && !n.vehicle && dHero < 0.75 && !this.sys.isProp(n)) {
+      if (!(this.solid && this.solid.on) && !this.cine && !seated && !n.down && !n.gone && !n.ai && !n.vehicle && dHero < 0.75 && !this.sys.isProp(n)) {      // (solid.js eases them apart, never into a wall)
         const away = flat(n.pos).sub(flat(hero)); if (away.lengthSq() < 1e-4) away.set(Math.sin(n.yaw + Math.PI), 0, Math.cos(n.yaw + Math.PI));
-        away.normalize(); n.pos.addScaledVector(away, Math.min(0.75 - dHero, 1.4 * dt)); this.onGround(n.pos); n.speed = Math.max(n.speed, 0.8); n.walkDir = away;
+        away.normalize(); const q = this.onGround(n.pos.clone().addScaledVector(away, Math.min(0.75 - dHero, 1.4 * dt))); if (this.sys.ways.clear(n.pos, q, 0.25)) n.pos.copy(q); n.speed = Math.max(n.speed, 0.8); n.walkDir = away;
       }
       // where he looks
       let face = null;
@@ -785,6 +807,7 @@ class Game {
   moveToward(n, target, dt, speed = 1.35) {
     const d = flat(target).sub(flat(n.pos)); const len = d.length();
     if (len < 1e-3) return true;
+    if (len > 8 && this.sys.ways.on) { this.sys.ways.walk(n, target, dt, speed, 0); return false; }      // the next point of his path is far: by the way there (ways.js)
     if (len > 8) { n.pos.copy(target); this.onGround(n.pos); return true; }      // the track jumps (teleport): he catches up out of sight
     const step = Math.min(len, speed * dt); d.divideScalar(len);
     // the way on: straight, else along the wall, else a step to either side round a person, a trunk or a corner
@@ -818,6 +841,8 @@ class Game {
       for (const k of [0, 1, -1]) if (this.c.wallAhead(at.clone().addScaledVector(side, k), dir, step + BODY_R)) return false;
     }
     if (this.c.treeAt && this.c.treeAt(this.sceneOf(next), BODY_R)) return false;
+    // not into the river: water over 0.5 m deep stops him, unless he stands in it already (then any way out is free)
+    if (this.solid && this.solid.on) { const gy = this.world.heightAt(this.sceneOf(next), false); if (gy !== null && gy < 0.65 - 0.5) { const g0 = this.world.heightAt(this.sceneOf(n.pos), false); if (g0 === null || gy < g0) return false; } }
     if (this.tree && flat(next).distanceTo(flat(this.tree.pos)) < 0.35 + BODY_R) return false;
     // people: never closer than two bodies, and never walk further into someone already that close
     const hero = this.heroF0();
@@ -830,6 +855,7 @@ class Game {
   }
   followTrail(n, hero, dt) {
     const d = flat(n.pos).distanceTo(flat(hero));
+    if (d > 15 && this.sys.ways.on) { this.sys.ways.follow(n, hero, dt, 2.4, Math.max(4.5, (this.state.speed || 0) * 1.15)); n.trailAt = this.trail.length - 1; return; }
     if (d > 15) {
       // the player jumped ahead (test teleport, fast travel): he catches up out of sight, a few steps behind
       const back = V(-Math.sin(this.state.yaw), 0, -Math.cos(this.state.yaw));
@@ -891,7 +917,7 @@ class Game {
     const centre = poi ? this.onGround(this.kmToF0({ x: poi.pos_km[0], y: poi.pos_km[1] })) : null;
     const hero = this.heroF0();
     for (const w of s.watchers) {
-      if ((w.task && w.task !== 'stand_guard') || (w.path && w.path.length) || w.faceTarget || w.scan) continue;
+      if (w.round || (w.task && w.task !== 'stand_guard') || (w.path && w.path.length) || w.faceTarget || w.scan) continue;
       if (flat(w.pos).distanceTo(flat(at)) > 9 || flat(w.pos).distanceTo(flat(hero)) <= 12) continue;
       const base = centre && flat(at).distanceTo(flat(centre)) >= 3 ? yawTo(centre, at) : yawTo(hero, w.pos);
       w.yaw = base; w.obj.rotation.y = base;
@@ -908,11 +934,12 @@ class Game {
   // would watcher w see the hero standing at p (frame 0)?  60 degrees each side of where he looks, 45 m, line of sight
   watcherSees(w, p = this.heroF0()) {
     if (!w || w.gone || w.dead || w.down) return null;
+    if (w.glance && this.state.speed < 0.35 && flat(w.pos).distanceTo(flat(this.heroF0())) > 6) return null;       // he looks back, and sees people who stand about (systems.js lookBack)
     const chest = this.sceneOf(p).add(V(0, 1.2, 0));
     const eye = this.headOf(w); const to = chest.clone().sub(eye); const dist = to.length();
     const fwd = V(Math.sin(w.yaw), 0, Math.cos(w.yaw));
     const ang = Math.acos(THREE.MathUtils.clamp(flat(to).normalize().dot(fwd), -1, 1));
-    return dist < 45 && ang < THREE.MathUtils.degToRad(60) && this.lineOfSight(eye, chest) ? dist : null;
+    return dist < (w.sight || 45) && ang < THREE.MathUtils.degToRad(60) && this.lineOfSight(eye, chest) ? dist : null;
   }
   updateStealth(dt) {
     const all = this.stealthWatchers(); if (!all.size) return;
@@ -929,6 +956,7 @@ class Game {
   lineOfSight(a, b) {
     const ray = new THREE.Raycaster(); ray.firstHitOnly = true; const d = b.clone().sub(a); const len = d.length();
     ray.set(a, d.normalize()); ray.far = len - 0.3;
+    const T = this.world.land && this.world.land.towns; if (T && len > 0.3 && T.rayDist(a, d, len - 0.3) < Infinity) return false;          // a wall or a house of the big land between them
     return ray.intersectObjects(this.solidsAt(a), false).length === 0;
   }
   solidsAt(p) {
@@ -1105,6 +1133,7 @@ class Game {
   placeHero(p, yaw) {
     const s = this.sceneOf(p); this.state.pos.copy(s); this.state.vy = 0; this.state.speed = 0;
     if (yaw !== undefined) { this.state.yaw = yaw; this.state.camYaw = yaw; }
+    placed(this.c.heroControls, s, yaw);          // his horse or chariot, his seat, a vault under way (player/placed.js)
     this.trail.push(p.clone());
   }
   flash() { const f = this.fadeEl; if (!f) return; f.classList.add('on'); setTimeout(() => f.classList.remove('on'), 350); }
@@ -1124,12 +1153,13 @@ class Game {
     const lines = conv.lines;
     // the hero speaks as 'hero' or under his own name (p_sainik): one of the three who is not here as another person is the player
     const ent = (sp) => (sp === 'hero' || sp === this.hub.world.heroId ? 'hero' : sp === 'narrator' ? null : this.npcByMission(sp) || (/^p_/.test(sp) ? 'hero' : null));
-    const speaker = ent(e.speaker);
+    const speaker = ent(e.speaker) || findPerson(this, e.speaker, this.heroF0());        // (the mission's lookup found nobody: the person standing there)
     // who listens: the next other speaker of the conversation, else the one before, else the player
     let listener = null;
     for (let i = e.index + 1; i < lines.length && !listener; i++) if (lines[i].speaker !== e.speaker && lines[i].speaker !== 'narrator') listener = ent(lines[i].speaker);
     for (let i = e.index - 1; i >= 0 && !listener; i--) if (lines[i].speaker !== e.speaker && lines[i].speaker !== 'narrator') listener = ent(lines[i].speaker);
     if (!listener && speaker !== 'hero') listener = 'hero';
+    if (!listener) listener = findPerson(this, (lines.find((l) => l.speaker !== e.speaker && l.speaker !== 'narrator') || {}).speaker, this.heroF0());
     if (e.key === 'd.ch01.test.9') this.arjunaShoots();
     const pair = speaker === 'hero' ? listener : listener === 'hero' ? speaker : null;
     if (pair) stepApart(this, pair);
@@ -1139,7 +1169,7 @@ class Game {
     if (other && other !== 'hero') this.state.yaw = yawTo(this.heroF0(), other.pos);
     // the picture cuts to him: he looks at the listener already, and is not seen to turn
     for (const x of [speaker, listener]) if (x && x !== 'hero' && x.faceTarget && x.pos && !(x.speed > 0.05)) x.yaw = yawTo(x.pos, x.faceTarget);
-    this.cine.who = { speaker, listener, e, told: speaker ? null : toldOf(this, lines, e.index, ent) };
+    this.cine.who = { speaker, listener, e, told: speaker ? null : toldOf(this, lines, e.index, ent) }; lineActs(this, lines[e.index]);
   }
   // for the play tests: what is wrong with the picture of the one who speaks now (null: his face is well seen)
   sceneFault(planned) { const w = this.cine && this.cine.who; return w && w.speaker ? shotFault(this, planned ? shotCamera(this) : this.camera, w.speaker, w.listener) : null; }
@@ -1156,6 +1186,7 @@ class Game {
   // the camera of a cutscene line (scene_shot.js); wide and bird shots in Drona's test
   shot() {
     const w = this.cine && this.cine.who; if (!w) return null;
+    const seen = viewShot(this, w); if (seen) return seen;       // the line shows a thing (big_scenes.js)
     const { speaker, e } = w;
     if (e.conversation === 'c_the_test' && this.staged && (e.key === 'd.ch01.test.9' || e.key === 'd.ch01.test.10' || e.speaker === 'narrator')) {
       const st = this.staged; const bird = this.sceneOf(st.bird);
@@ -1185,12 +1216,16 @@ class Game {
   speedCap(S) {
     if ((this.items.get('item_bow_bundle') || 0) > 0) return S.walk;      // "You cannot run while you carry a heavy load"
     if (this.aiming) return S.walk * 0.5;
-    return Infinity;
+    return this.sys ? Math.min(this.sys.loads.cap(S), this.sys.tow.cap(S)) : Infinity;       // his arms are full (loads.js)
   }
-  bump(p) {
-    const q = p.clone().sub(this.root.position);
-    for (const n of this.npcs.values()) if (!n.gone && (n.pos.x - q.x) ** 2 + (n.pos.z - q.z) ** 2 < 0.55 ** 2) return this.hud.name(n.npcId);
-    if (this.tree && (this.tree.pos.x - q.x) ** 2 + (this.tree.pos.z - q.z) ** 2 < 0.6 ** 2) return 'tree';
+  // from (the hero's own step, main.js bumpInto): only a step nearer to the one he touches is refused, and a man on the ground is not in the way
+  bump(p, from) {
+    const q = p.clone().sub(this.root.position); const f = from ? from.clone().sub(this.root.position) : null;
+    for (const n of this.npcs.values()) {
+      if (n.gone || (f && (n.down || n.dead))) continue; const d2 = (n.pos.x - q.x) ** 2 + (n.pos.z - q.z) ** 2;
+      if (d2 < 0.55 ** 2 && !(f && d2 >= (n.pos.x - f.x) ** 2 + (n.pos.z - f.z) ** 2)) return this.hud.name(n.npcId);
+    }
+    if (this.tree && (this.tree.pos.x - q.x) ** 2 + (this.tree.pos.z - q.z) ** 2 < 0.6 ** 2 && !(f && (this.tree.pos.x - q.x) ** 2 + (this.tree.pos.z - q.z) ** 2 >= (this.tree.pos.x - f.x) ** 2 + (this.tree.pos.z - f.z) ** 2)) return 'tree';
     return null;
   }
   update(dt) {
@@ -1206,7 +1241,7 @@ class Game {
     this.updatePlaceLabel();
     this.updateStoryHud();
     const objBlip = [...this.hud.blips.values()].find((b) => b.kind === 'objective');
-    this.hud.objectiveDistance(objBlip ? flatM(this.hub.world.playerPosition(), objBlip.pos) : null);
+    this.hud.objectiveDistance(objBlip ? flatM(this.hub.world.playerPosition(), this.blipPos(objBlip) || objBlip.pos) : null);
     // after a pass: the screen comes when the last words are spoken
     if (this.passResult && !this.passShown && !this.runner.dialogue.current && !this.runner.dialogue.queue.length) {
       // the last mission of the story: its ending plays instead of the pass screen (ui story.js)
@@ -1243,6 +1278,8 @@ class Game {
     if (this.campaign) { this.campaign.tick(gdt); this.giverT = (this.giverT || 0) + gdt; if (this.giverT > 1) { this.giverT = 0; this.updateGivers(); } }
     if (this.progressGuard) this.progressGuard.tick(gdt);
     clearLine(this, gdt);                 // the scene's people step out of the line of fire (accident.js)
+    if (this.solid && this.autopilot && this.autopilot.on) this.solid.step(gdt);      // the autopilot's steps between frames: bodies kept apart there too (solid.js)
+    if (this.afterStep) this.afterStep(gdt);          // the tests' overlap detector (solid_probe.js)
   }
   updatePickups() {
     const p = this.spent; if (!p || !this.runner.ctx) return;
@@ -1287,8 +1324,10 @@ class Game {
     let best = null, bs = 1e9;
     for (const n of this.npcs.values()) {
       if (n.gone || !n.loaded || n.retired) continue; const to = flat(n.pos).sub(flat(hero)); const d = to.length(); if (d > max) continue;
-      if ((n.down || n.dead || n.task === 'fight_player' || n.task === 'flee') && !wanted.has(n.npcId) && !wanted.has(n.localId)) continue;   // no Talk to one who fights, runs or lies down
-      const score = d + (1 - fwd.dot(to.normalize())) * 0.8 - (wanted.has(n.npcId) || wanted.has(n.localId) ? 1.5 : 0);
+      // nobody talks to a man on the ground, or to one who fights him or runs from him (unless the objective is to talk to him)
+      const want = wanted.has(n.npcId) || wanted.has(n.localId);
+      if (n.down || n.dead || (!want && (n.task === 'fight_player' || n.task === 'flee' || this.sys.isFoe(n)))) continue;
+      const score = d + (1 - fwd.dot(to.normalize())) * 0.8 - (want ? 1.5 : 0);
       if (score < bs) { bs = score; best = n; }
     }
     return best;
@@ -1306,12 +1345,14 @@ class Game {
     const ep = this.encounters && this.encounters.promptText(); if (typeof ep === 'string') { hud.prompt('E', ep || null); return; }
     const tp = this.tales && (this.tales.promptText() ?? this.jobpost.promptText()); if (typeof tp === 'string') { hud.prompt('E', tp || null); return; }
     const drop = this.droppedNear(); if (drop) { hud.prompt('E', `${hud.t('pick')}: ${hud.item(drop.item)}`); return; }
-    const n = this.nearestTalkable(); if (n) { hud.prompt('E', `${hud.t('talk')}: ${hud.name(n.npcId)}`); return; }
+    const n = this.nearestTalkable(); if (n) { hud.prompt('E', hud.named(hud.t('talk'), hud.name(n.npcId))); return; }
     const tv = this.travelNow(); if (tv) { hud.prompt('E', `${hud.t('travel')}: ${this.text(tv.mission.title)} · ${tv.km.toFixed(1)}\u00a0km`); return; }
     hud.prompt(null);
   }
   travelNow() {
     if (!this.campaign || this.runner.busy || this.campaign.travelling || this.endingRunning || (this.jobs && this.jobs.run)) return null;      // (not in the middle of a job: "Go there" stood under a running clock)
+    // what is right in front of him (a seat, a shrine, a well, the river), or what he is doing there, before a journey
+    const ac = this.c.heroControls && this.c.heroControls.acts; if (ac && (ac.busy || !['gesture', null].includes(ac.contextLast()))) return null;
     this.tvT = (this.tvT || 0) + 1; if (this.tvT % 10 && this.tvCache !== undefined) return this.tvCache;     // a few times a second is enough
     this.tvCache = this.campaign.travelOffer(); return this.tvCache;
   }
@@ -1323,7 +1364,7 @@ class Game {
     const drop = this.droppedNear();
     if (drop) { this.hub.inventory.give(drop.item, 1); this.despawnProp(drop.id); return true; }
     const n = this.nearestTalkable();
-    if (n) { this.hub.log(`talked to ${n.id}`); this.bus.emit('TalkedTo', { entityId: n.id, npcId: n.npcId }); n.lookUntil = performance.now() + 3000; this.hud.toast(`${this.hud.t('talk')}: ${this.hud.name(n.npcId)}`, 1.5); return true; }
+    if (n) { this.hub.log(`talked to ${n.id}`); this.bus.emit('TalkedTo', { entityId: n.id, npcId: n.npcId }); n.lookUntil = performance.now() + 3000; this.hud.toast(this.hud.named(this.hud.t('talk'), this.hud.name(n.npcId)), 1.5); return true; }
     const tv = this.travelNow(); if (tv) { this.tvCache = undefined; return this.travel(tv); }
     return false;
   }
@@ -1348,12 +1389,12 @@ class Game {
       if (top === null || top < pos.y - 0.3) { this.camera.position.copy(pos); this.camera.lookAt(head.clone().add(V(0, -0.32 + 0.08 * e, 0))); return true; }
     }
     const sh = this.cine && this.shot();
-    if (sh) { this.camera.position.copy(sh.pos); this.camera.lookAt(sh.look); return true; }
+    if (sh) { this.camera.position.copy(sh.over ? camClear(this, sh.over, sh.pos) : sh.pos); this.camera.lookAt(sh.look); return true; }
     if (this.cine) return false;
     if (this.aiming) {
       const dir = this.aimDir(); const right = V(-Math.cos(this.state.camYaw), 0, Math.sin(this.state.camYaw)).negate();
-      const pivot = this.state.pos.clone().add(V(0, 1.6, 0)).addScaledVector(right, 0.55);
-      this.camera.position.copy(pivot).addScaledVector(dir, -1.9);
+      const head = this.state.pos.clone().add(V(0, 1.6, 0)); const pivot = camClear(this, head, head.clone().addScaledVector(right, 0.55), 0);
+      this.camera.position.copy(camClear(this, pivot, pivot.clone().addScaledVector(dir, -1.9)));      // not in the wall or the bank behind him
       this.camera.lookAt(pivot.clone().addScaledVector(dir, 10));
       return true;
     }
@@ -1519,22 +1560,28 @@ class Game {
   updateTags() {
     const box = document.getElementById('labels'); const cam = this.camera; const w = innerWidth, h = innerHeight;
     const bub = this.c.heroControls && this.c.heroControls.social ? this.c.heroControls.social.bubbles : null;     // a person speaking in a bubble: the bubble, not his name under it
-    const put = [];          // the plates of this frame: two people close together do not cover each other's name, the later one goes above
+    // in a battle (the armies on the field) the rank and file have no names over them, only the people who matter: the
+    // epic's own, the hero's friends, and whom the goal is about (plates on each other: ui/label_declutter.js)
+    const battle = this.army && this.army.on && this.army.state !== 'none';
+    const goal = new Set(); if (battle) for (const o of (this.runner.ctx && this.runner.ctx.stage && this.runner.ctx.stage.objectives) || []) if (o.target && o.type !== 'defeat') goal.add(o.target);
+    // two people with one name near each other (two grooms, both "Ashvapala") are told apart: "Ashvapala 1", "Ashvapala 2"
+    const same = new Map();
+    for (const n of this.npcs.values()) { if (n.down || n.dead || n.gone) continue; const k = this.hud.name(n.npcId); let a = same.get(k); if (!a) same.set(k, (a = [])); a.push(n); }
+    for (const a of same.values()) { const many = a.length > 1 && a.some((n) => a.some((m) => m !== n && flat(m.pos).distanceTo(flat(n.pos)) < 25)); a.forEach((n, i) => { n.nameNo = many ? i + 1 : 0; }); }
     for (const n of this.npcs.values()) {
       let el = this.tags.get(n.id);
       if (!el) { el = document.createElement('div'); el.className = 'label g-tag'; box.appendChild(el); this.tags.set(n.id, el); el.dataset.npc = n.npcId; }
       const p = this.headOf(n).add(V(0, 0.35, 0)); const dist = p.distanceTo(cam.position); p.project(cam);
-      const show = n.loaded && !n.retired && !(n.animal && n.down && !n.dead) && !this.cine && !this.failInfo && !(bub && bub.has('mission:' + n.id)) && dist < 22 && p.z < 1 && p.z > -1 && Math.abs(p.x) < 1.1 && Math.abs(p.y) < 1.1 && !inTopBand((-p.y * 0.5 + 0.5) * h) && !inFeed((p.x * 0.5 + 0.5) * w, (-p.y * 0.5 + 0.5) * h) && this.inSight(n);
-      el.style.display = show || n.meter > 0 ? 'block' : 'none';
-      if (!show && !(n.meter > 0)) continue;
-      const html = `${this.hud.name(n.npcId)}${n.standIn && document.body.classList.contains('debug') ? ' <small>· stand-in</small>' : ''}` + (n.meter > 0 ? `<i class="eye" style="--m:${n.meter.toFixed(2)}"></i>` : '');
-      if (el.innerHTML !== html) { el.innerHTML = html; n.tagW = 0; }
+      const file = battle && (!n.npcId || /^npc_[sx]_/.test(n.npcId) || !!n.group) && !goal.has(n.npcId) && !goal.has(n.localId) && !goal.has(n.group);
+      el.dataset.goal = battle && (goal.has(n.npcId) || goal.has(n.localId) || goal.has(n.group)) ? '1' : '';
+      // (a man on the ground has no name over him: he is out of it, and his name read as one more man to deal with)
+      const show = !file && n.loaded && !n.retired && !this.cine && !this.failInfo && !n.down && !n.dead && !(bub && bub.has('mission:' + n.id)) && dist < 22 && p.z < 1 && p.z > -1 && Math.abs(p.x) < 1.1 && Math.abs(p.y) < 1.1 && !inTopBand((-p.y * 0.5 + 0.5) * h) && !inFeed((p.x * 0.5 + 0.5) * w, (-p.y * 0.5 + 0.5) * h) && this.inSight(n);
+      el.style.display = show || (n.meter > 0 && !n.down && !n.dead) ? 'block' : 'none';
+      if (!show && !(n.meter > 0 && !n.down && !n.dead)) continue;
+      const html = `${this.hud.name(n.npcId)}${n.nameNo ? ' ' + n.nameNo : ''}${n.standIn && document.body.classList.contains('debug') ? ' <small>· stand-in</small>' : ''}` + (n.meter > 0 ? `<i class="eye" style="--m:${n.meter.toFixed(2)}"></i>` : '');
+      if (el.innerHTML !== html) el.innerHTML = html;
       if (!html) { el.style.display = 'none'; continue; }          // nobody's name: no empty plate
-      const x = (p.x * 0.5 + 0.5) * w; let y = (-p.y * 0.5 + 0.5) * h; n.tagW = n.tagW || el.offsetWidth; n.tagH = n.tagH || el.offsetHeight || 18;
-      for (let k = 0; k < 4; k++) { const o = put.find((q) => Math.abs(q.x - x) < (q.w + n.tagW) / 2 && Math.abs(q.y - y) < n.tagH + 1); if (!o) break; y = o.y - n.tagH - 2; }
-      if (inTopBand(y)) { el.style.display = 'none'; continue; }       // pushed up into the line of what to do
-      put.push({ x, y, w: n.tagW });
-      el.style.left = `${x}px`; el.style.top = `${y}px`;
+      el.style.left = `${(p.x * 0.5 + 0.5) * w}px`; el.style.top = `${(-p.y * 0.5 + 0.5) * h}px`; el._dist = dist;
     }
   }
 

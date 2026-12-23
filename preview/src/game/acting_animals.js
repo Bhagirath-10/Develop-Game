@@ -165,20 +165,45 @@ export class Herd {
 // herds whose mission person has left
 export function sweep() { for (const h of live) if (h.n.gone) h.dispose(); }
 
-// a gharial (no built model yet): a long low body on the bank, a thin snout, a ridged tail
+// a gharial (no built model): made here, one mesh of some 1300 triangles with its colours in the corners.  A long low
+// body, dark bands over olive, a pale belly; rows of plates down the back that join into the high comb of the tail; the
+// eyes on the top of a flat head, and the thin snout with the knob of the grown male
+let gharial = null;
+function gharialGeo() {
+  // z along the body, half width, half height, height of the middle
+  const R = [[-2.45, 0.008, 0.03, 0.06], [-2.1, 0.022, 0.085, 0.10], [-1.7, 0.045, 0.105, 0.12], [-1.3, 0.075, 0.12, 0.135], [-0.95, 0.12, 0.135, 0.15], [-0.7, 0.17, 0.15, 0.165], [-0.4, 0.225, 0.17, 0.175], [0, 0.255, 0.185, 0.185], [0.4, 0.235, 0.17, 0.18],
+    [0.65, 0.18, 0.145, 0.175], [0.85, 0.145, 0.125, 0.17], [1.0, 0.15, 0.115, 0.17], [1.14, 0.16, 0.10, 0.17], [1.27, 0.13, 0.08, 0.16], [1.36, 0.075, 0.055, 0.15], [1.5, 0.045, 0.036, 0.142], [1.8, 0.036, 0.03, 0.137], [2.1, 0.034, 0.028, 0.135], [2.18, 0.052, 0.036, 0.138], [2.25, 0.045, 0.034, 0.138], [2.29, 0.012, 0.012, 0.135]];
+  const N = 16, pos = [], col = [], idx = [];
+  const back = [0.115, 0.105, 0.055], band = [0.035, 0.033, 0.02], under = [0.42, 0.39, 0.25];
+  const put = (x, y, z, c) => { pos.push(x, y, z); col.push(c[0], c[1], c[2]); return pos.length / 3 - 1; };
+  const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), sm = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
+  for (const [z, w, h, m] of R) for (let k = 0; k < N; k++) {
+    const a = k / N * Math.PI * 2, c = Math.cos(a), s = Math.sin(a); const flat = Math.sign(c) * Math.abs(c) ** 0.8;      // (a little square: the back is broad)
+    const spots = 0.5 + 0.5 * Math.sin(z * 13 + Math.sin(k * 5.3) * 0.5); put(flat * w, m + Math.max(-0.75, s) * h, z, mix(mix(back, band, sm(spots * 1.6 - 0.5) * (z < 1 ? 0.85 : 0.25)), under, sm((-s - 0.1) * 2.2)));
+  }
+  for (let i = 0; i < R.length - 1; i++) for (let k = 0; k < N; k++) { const a = i * N + k, b = i * N + (k + 1) % N; idx.push(a, a + N, b, b, a + N, b + N); }
+  const at = (z) => { let i = 1; while (i < R.length - 1 && R[i][0] < z) i++; const k = Math.min(1, Math.max(0, (z - R[i - 1][0]) / (R[i][0] - R[i - 1][0]))); return R[i - 1].map((v, j) => v + (R[i][j] - v) * k); };
+  // the plates: two rows on the back, one comb on the tail
+  const plate = (x, z, h, l) => { const [, w, hh, m] = at(z); const y = m + hh * Math.sqrt(Math.max(0, 1 - (x / Math.max(w, 0.01)) ** 2)) - 0.012; const c = mix(back, band, 0.55);
+    const a = put(x - 0.014, y, z + l * 0.5, c), b = put(x + 0.014, y, z + l * 0.5, c), t = put(x, y + h, z - l * 0.45, mix(c, under, 0.12)), d = put(x, y, z - l * 0.55, c); idx.push(a, b, t, b, d, t, d, a, t); };
+  for (let z = 0.6; z > -1.15; z -= 0.085) for (const m of [-1, 1]) for (const f of [0.22, 0.62]) plate(m * at(z)[1] * f * (z < -0.8 ? 0.6 : 1), z, 0.026, 0.075);
+  for (let z = -1.15; z > -2.4; z -= 0.075) plate(0, z, 0.075, 0.085);
+  // the eyes on their bumps
+  const ball = (x, y, z, r, sx, sy, sz, c) => { const o = pos.length / 3, A = 7, B = 5; for (let i = 0; i <= B; i++) for (let k = 0; k < A; k++) { const p = i / B * Math.PI, q = k / A * Math.PI * 2; put(x + Math.sin(p) * Math.cos(q) * r * sx, y + Math.cos(p) * r * sy, z + Math.sin(p) * Math.sin(q) * r * sz, c); }
+    for (let i = 0; i < B; i++) for (let k = 0; k < A; k++) { const a = o + i * A + k, b = o + i * A + (k + 1) % A; idx.push(a, b, a + A, b, b + A, a + A); } };
+  for (const m of [-1, 1]) { ball(m * 0.085, 0.262, 1.17, 0.034, 1, 1, 1.4, back); ball(m * 0.104, 0.27, 1.185, 0.018, 1, 1, 1, [0.2, 0.17, 0.03]); }
+  // the legs, out to the side: thigh, shin, a spread foot
+  const rod = (p, q, r0, r1, c) => { const o = pos.length / 3, A = 7, d = new THREE.Vector3(...q).sub(new THREE.Vector3(...p)).normalize(), u = new THREE.Vector3(0, 1, 0).cross(d).normalize(), v = d.clone().cross(u);
+    for (const [e, r] of [[p, r0], [q, r1]]) for (let k = 0; k < A; k++) { const t = k / A * Math.PI * 2; put(e[0] + (u.x * Math.cos(t) + v.x * Math.sin(t)) * r, e[1] + (u.y * Math.cos(t) + v.y * Math.sin(t)) * r, e[2] + (u.z * Math.cos(t) + v.z * Math.sin(t)) * r, c); }
+    for (let k = 0; k < A; k++) { const a = o + k, b = o + (k + 1) % A; idx.push(a, b, a + A, b, b + A, a + A); } };
+  for (const [m, z, big] of [[1, 0.52, 0.85], [-1, 0.5, 0.85], [1, -0.52, 1.1], [-1, -0.56, 1.1]]) {
+    const f = z > 0 ? 1 : -1, hip = [m * 0.17, 0.15, z], knee = [m * 0.36 * big, 0.15, z - f * 0.05 - 0.02], foot = [m * 0.42 * big, 0.025, z + 0.11];
+    rod(hip, knee, 0.075 * big, 0.05 * big, back); rod(knee, foot, 0.05 * big, 0.03, back);
+    for (const t of [-0.5, -0.17, 0.17, 0.5]) rod(foot, [foot[0] + Math.sin(t) * 0.11 + m * 0.02, 0.012, foot[2] + Math.cos(t) * 0.11], 0.022, 0.008, band);
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
+}
 export function makeGharial() {
-  const g = new THREE.Group(); const mat = new THREE.MeshStandardMaterial({ color: 0x4d4a35, roughness: 0.85 }), belly = new THREE.MeshStandardMaterial({ color: 0x3b3827, roughness: 0.9 });
-  const pts = [[-2.1, 0.015, 0.05], [-1.5, 0.06, 0.09], [-0.9, 0.12, 0.13], [-0.4, 0.21, 0.17], [0.1, 0.25, 0.19], [0.6, 0.22, 0.17], [0.95, 0.13, 0.13], [1.2, 0.145, 0.12], [1.42, 0.12, 0.10], [1.55, 0.05, 0.055], [1.9, 0.032, 0.035], [2.2, 0.04, 0.035], [2.24, 0.01, 0.01]];
-  const N = 14, pos = [], idx = [];
-  for (const [z, w, h] of pts) for (let k = 0; k < N; k++) { const a = k / N * Math.PI * 2; pos.push(Math.cos(a) * w, Math.max(-0.7, Math.sin(a)) * h + 0.15, z); }
-  for (let i = 0; i < pts.length - 1; i++) for (let k = 0; k < N; k++) { const a = i * N + k, b = i * N + (k + 1) % N; idx.push(a, a + N, b, b, a + N, b + N); }
-  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); geo.computeVertexNormals();
-  mat.side = THREE.DoubleSide; g.add(new THREE.Mesh(geo, mat));
-  const spike = new THREE.ConeGeometry(0.03, 0.08, 4);
-  const ridge = new THREE.InstancedMesh(spike, belly, 26), M = new THREE.Matrix4();
-  for (let i = 0; i < 26; i++) { const z = -2 + i * 0.115; const hz = pts.reduce((h, p, j) => (j && z >= pts[j - 1][0] && z <= p[0] ? THREE.MathUtils.lerp(pts[j - 1][2], p[2], (z - pts[j - 1][0]) / (p[0] - pts[j - 1][0])) : h), 0.1); M.makeTranslation(0, 0.15 + hz + 0.025, z); ridge.setMatrixAt(i, M); }
-  g.add(ridge);
-  for (const [x, z] of [[1, 0.55], [-1, 0.55], [1, -0.45], [-1, -0.45]]) { const l = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.24, 3, 6), mat); l.position.set(x * 0.3, 0.08, z); l.rotation.set(0.5, 0, x * 1.2); g.add(l); }
-  g.traverse((o) => { if (o.isMesh) { o.castShadow = !RQ.phone; o.receiveShadow = true; } });
-  return g;
+  if (!gharial) gharial = { geo: gharialGeo(), mat: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, side: THREE.DoubleSide }) };
+  const g = new THREE.Group(), o = new THREE.Mesh(gharial.geo, gharial.mat); o.name = 'gharial'; o.castShadow = !RQ.phone; o.receiveShadow = true; g.add(o); return g;
 }

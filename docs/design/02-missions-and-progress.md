@@ -781,6 +781,32 @@ Rules for every type:
 - **`obj_` targets**: an `obj_x` id is first the entity the mission spawned as `obj_x`; if there is none, the one spawned as `x`, or with model `x`; else a world group named `obj_x`.
 - **Unseen**: `reach_unseen` always; `follow` / `escort` with a seen or half-seen flag, `watchers`, `patrols`, `detect_meter_s` or `stay_hidden`; any other type with `watchers`, `patrols`, `detect_meter_s`, `stay_hidden` or a seen flag. Watchers: `params.watchers`, else `params.patrols`, else (follow) the target, else anyone. A full detect meter sets `seen_flag` / `detect_flag` / (reach_unseen, follow) `fail_flag`, else the stage's first fail flag; with none of these it adds 1 to the counter of the stage's first `counter_at_least` fail (sightings, not frames); `count_spotted_in` counts sightings too. Seen with nothing to set, the objective fails. A partly filled meter sets `half_seen_flag` / `half_flag` / `glance_flag`, else `<first part of the seen flag>.half_seen`.
 
+### What a mission file can ask of a scene (params of any objective)
+
+`after` and the wait rules are in both runtimes; the rest is shown by the preview (`preview/src/game/`), the C# rules do not need it: a mission is won the same way without it.
+
+| Param | What the player gets |
+|---|---|
+| `after`: an objective of the same stage | It begins only when that one is done |
+| `cut_to_m`, `settle_s`, `start_at`: a place | A long road goes dark after `settle_s` and goes on `cut_to_m` before its end; or the scene starts at that place |
+| `head_start_m`, `lose_distance_m` (a chase) | How far ahead the runner is, and when he is lost |
+| `looks_back_s`, `lead_m` (a follow) | He looks back every so many seconds: stand still |
+| `comes_and_goes`: { who, at, away_m, gone_s, stay_s }, `sight_m` | A watcher comes, looks round and goes again |
+| `carry_to`: a place or a spawned thing (`collect`) | One thing at a time in his arms; `walk_only`: running makes it slip; more than 80 m from the pile to the place: nothing is carried, it counts when picked up |
+| `trail_to`, `trail_from`, `short_m`, `trail_look` (`collect`) | The things lie in a line, as a trail to follow |
+| `spot_by`, `see_m` (`collect`) | Seen in passing, not picked up |
+| `activity` with a place (`wait`) | Work with a bar; it goes on only there and only while he stands still |
+| `press`: { who, n, limit, lost_flag } (`defend`) | People push forward; he stands in their way |
+| `stampede`: { who, model, n } | A crowd, or deer, run across his way |
+| `shadow`: { who, gap_m, lose_m, seen_flag } | Somebody walks behind him and must be lost |
+| `calm_animals` or `horses_spook`: [ids] | A beast shies: a moment in the ring calms it (`spook_flag`, `bolt_flag`) |
+| `sparks`: { limit, around_m, lost_flag } | Fires to beat out, each in its ring |
+| `falling_branches`: { at, within_m, every_s } | A red ring, then burning wood falls |
+| `fire_front`: { model, speed, behind_m } | A line of fire comes after him |
+| `tow`: a boat, `boat_ride`: { boat, with, logs, burning } | He pulls the boat along the bank; he rows it himself, round floating trunks |
+
+A line of a cutscene can show a thing or a person: `view` (an id or a place), `view_m`, `acts`: [{ id, act, target }]. Big things to spawn: `lac_house_new`, `lac_house_burning`, `lac_house_ashes`, `wood_on_fire_70` (metres), `drupada_device_turning`, `drupada_device_hit`.
+
 ### Why data files
 
 - Writers and designers can add missions without touching code.

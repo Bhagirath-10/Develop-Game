@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { gltfLoader } from '../gltf.js';
 import { makeHorse, makeChariot } from './player/mount.js';
+import { bigProp, BIG } from './big_scenes.js';
 import { burns } from '../render/burning.js';
 import { makeFlame } from '../render/flame.js';
 
@@ -101,7 +102,10 @@ const S = {
   arrowBed(P, x, z) { for (let i = 0; i < 40; i++) part(P, cyl(0.009, 0.75, 4), i % 3 ? STRAW : DARK, x + ((i % 5) - 2) * 0.14, 0.36, z - 0.9 + Math.floor(i / 5) * 0.26, 0.08 * ((i % 4) - 1.5), 0, 0.1 * ((i % 3) - 1)); part(P, new THREE.CapsuleGeometry(0.2, 1.25, 4, 10), LINEN, x, 0.9, z, Math.PI / 2); part(P, ball(0.14), 0xa5785a, x, 0.92, z + 0.88); },
   wheel(P, x, z) { part(P, new THREE.TorusGeometry(0.5, 0.05, 6, 20), WOOD, x, 0.5, z, -0.18); for (let i = 0; i < 6; i++) part(P, cyl(0.022, 0.96, 5), WOOD, x, 0.5, z, -0.18, 0, (i * Math.PI) / 6); part(P, cyl(0.09, 0.16, 8), DARK, x, 0.5, z, Math.PI / 2 - 0.18); },
   planks(P, x, z) { for (let i = 0; i < 6; i++) part(P, new THREE.BoxGeometry(0.16, 0.05, 1.5), i % 2 ? WOOD : DARK, x + Math.sin(i * 5) * 0.4, 0.05 + i * 0.05, z + Math.cos(i * 3) * 0.3, 0.05, i * 1.1, 0.06); S.wheel(P, x + 0.9, z); },
-  boat(P, x, z) { const h = new THREE.SphereGeometry(0.6, 14, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2); h.scale(1, 0.85, 3.4); part(P, h, WOOD, x, 0.5, z); for (const d of [-0.9, 0, 0.9]) part(P, new THREE.BoxGeometry(1.05, 0.05, 0.22), DARK, x, 0.42, z + d); },
+  boat(P, x, z) { const h = new THREE.SphereGeometry(0.6, 14, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2); h.scale(1, 0.85, 3.4); part(P, h, WOOD, x, 0.5, z);
+    const inner = new THREE.SphereGeometry(0.55, 14, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), ix = inner.index.array; for (let i = 0; i < ix.length; i += 3) { const t = ix[i]; ix[i] = ix[i + 1]; ix[i + 1] = t; }      // its inside, a floor over the water, the rim
+    inner.scale(1, 0.85, 3.4); inner.computeVertexNormals(); part(P, inner, DARK, x, 0.5, z); part(P, new THREE.CircleGeometry(0.46, 14).rotateX(-Math.PI / 2).scale(1, 1, 3.4), WOOD, x, 0.2, z); part(P, new THREE.RingGeometry(0.54, 0.62, 18).rotateX(-Math.PI / 2).scale(1, 1, 3.4), WOOD, x, 0.505, z);
+    for (const d of [-0.9, 0, 0.9]) part(P, new THREE.BoxGeometry(1.05, 0.05, 0.22), DARK, x, 0.42, z + d); },
   raft(P, x, z) { for (let i = -5; i <= 5; i++) part(P, cyl(0.13, 3.4, 7), i % 2 ? WOOD : DARK, x + i * 0.25, 0.12, z, Math.PI / 2); for (const d of [-1.1, 1.1]) part(P, cyl(0.05, 2.7, 6), JUTE, x, 0.28, z + d, 0, 0, Math.PI / 2); },
   tent(P, x, z) { part(P, new THREE.ConeGeometry(2.1, 2.3, 8), LINEN, x, 1.75, z); part(P, cyl(1.95, 0.7, 8), LINEN, x, 0.35, z); part(P, new THREE.BoxGeometry(0.8, 1.2, 0.06), DARK, x, 0.6, z + 1.84); part(P, cyl(0.04, 0.6, 5), WOOD, x, 3.1, z); },
   gate(P, x, z) { for (const d of [-1.6, 1.6]) part(P, cyl(0.16, 3.2, 8), WOOD, x + d, 1.6, z); for (const y of [2.5, 3.0]) part(P, cyl(0.1, 4, 7), DARK, x, y, z, 0, 0, Math.PI / 2); },
@@ -159,6 +163,7 @@ function animal(kind, hc) {
 
 // what a model's name is drawn as: { shape, n, gap } or { animal, n }, { cart, n }, { none } (tests read it)
 export function plainKind(model) {
+  if (BIG.test(model)) return { big: true, n: 1 };
   const n = countOf(model);
   if (/^(ox_cart|caravan_carts|settler_cart|mule_car|chariot_war)/.test(model) && !/wheel/.test(model)) return { cart: true, n: Math.min(n, 4) };
   if (!/cart|dead|marker|spare/.test(model) || /horse_dead/.test(model)) for (const [re, kind] of ANIMALS) if (re.test(model) && !/horse_dead|(^|_)pen(_|$)|drum/.test(model)) return { animal: kind, n: Math.min(n, 6) };
@@ -169,6 +174,7 @@ export function plainKind(model) {
 export function plainProp(model, hc) {
   const k = plainKind(model), g = new THREE.Group(); g.name = 'plain:' + model;
   if (k.none) return g;
+  if (k.big) return bigProp(model);
   if (k.cart) { places(k.n, 4.5).forEach(([x, z]) => { const C = makeChariot(true); C.g.position.set(x, 0, z); g.add(C.g); }); return g; }
   if (k.animal) {
     if (hc && hc.base) animal(k.animal, hc).then((a) => places(k.n, 2.6).forEach(([x, z], i) => { const h = makeHorse(a); h.mixer.update(0.3 + i * 0.7); h.o.position.set(x, 0, z); h.o.rotation.y = Math.sin(i * 5) * 0.9; g.add(h.o); })).catch(() => {});

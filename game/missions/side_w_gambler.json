@@ -247,6 +247,7 @@
             "player_stake_nishka": 2,
             "stake_for": "kitava_cows",
             "wins_counter": "dice_wins",
+            "lost_flag": "wan.gambler.lost_game",
             "opponent_cheats": false
           }
         }

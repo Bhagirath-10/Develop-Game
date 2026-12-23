@@ -149,7 +149,7 @@
     {
       "id": "drive_to_field",
       "checkpoint": true,
-      "on_enter": [ { "do": "start_timer", "timer": "drive_fast", "seconds": 210 }, { "do": "play_dialogue", "conversation": "c_drive" } ],
+      "on_enter": [ { "do": "start_timer", "timer": "drive_fast", "seconds": 120 }, { "do": "play_dialogue", "conversation": "c_drive" } ],
       "objectives": [
         {
           "id": "drive",
@@ -181,6 +181,7 @@
     {
       "id": "hold_horses",
       "on_enter": [
+        {"do": "spawn_prop", "id": "drupada_device", "model": "drupada_device_turning", "location": "loc_svayamvara_field"},
         {
           "do": "spawn_npc",
           "id": "other_driver",
@@ -199,12 +200,12 @@
           "type": "wait",
           "hud": {
             "key": "m.ch05_karna_at_the_bow.o.hold",
-            "en": "Hold the horses at the edge of the field. They do not like the drums.",
-            "hi": "मैदान के किनारे घोड़ों को थामे रहो। उन्हें नगाड़े पसंद नहीं।"
+            "en": "The drums scare the horses. Stand in the ring, calm them!",
+            "hi": "ढोल से घोड़े बिदकते हैं। घेरे में जाकर शांत करो!"
           },
           "params": {
-            "seconds": 60,
-            "horses_spook": true,
+            "seconds": 45,
+            "horses_spook": ["obj_karna_chariot"],
             "spook_flag": "ch05.horses_spooked",
             "bolt_flag": "ch05.horses_bolted"
           }
@@ -230,6 +231,8 @@
     {
       "id": "the_bow",
       "on_enter": [
+        {"do": "despawn", "id": "karna"},
+        {"do": "spawn_npc", "id": "karna", "npc": "npc_karna", "model": "karna", "location": "loc_svayamvara_field"},
         {
           "do": "spawn_npc",
           "id": "arjuna",
@@ -277,6 +280,10 @@
       "id": "into_the_brawl",
       "checkpoint": true,
       "on_enter": [
+        {"do": "despawn", "id": "drupada_device"},
+        {"do": "spawn_prop", "id": "drupada_device", "model": "drupada_device_hit", "location": "loc_svayamvara_field"},
+        {"do": "despawn", "id": "duryodhana"},
+        {"do": "spawn_npc", "id": "duryodhana", "npc": "npc_duryodhana", "model": "prince", "location": "loc_svayamvara_field"},
         {
           "do": "play_dialogue",
           "conversation": "c_brawl_call"
@@ -294,15 +301,16 @@
           "type": "defend",
           "hud": {
             "key": "m.ch05_karna_at_the_bow.o.stay_close",
-            "en": "Keep the chariot ready close behind Karna. Men are running everywhere.",
-            "hi": "रथ को कर्ण के ठीक पीछे तैयार रखो। चारों ओर लोग भाग रहे हैं।"
+            "en": "Keep the chariot ready behind Karna. Dodge the running crowd!",
+            "hi": "कर्ण के पीछे रथ तैयार रखो। भागती भीड़ से बचो!"
           },
           "target": "obj_karna_chariot",
-          "time_limit_s": 75,
+          "time_limit_s": 60,
           "params": {
             "keep_near": "npc_karna",
             "max_distance_m": 25,
-            "trample_flag": "ch05.bhanu_trampled_brahmin"
+            "trample_flag": "ch05.bhanu_trampled_brahmin",
+            "stampede": {"who": "npc_a_townsman", "n": 4}
           }
         }
       ],
@@ -317,7 +325,7 @@
         { "do": "set_npc_task", "id": "chedi_1", "task": "fight_player" },
         { "do": "set_npc_task", "id": "chedi_2", "task": "fight_player" },
         { "do": "play_dialogue", "conversation": "c_wheel_men" },
-        { "do": "start_timer", "timer": "wheel_men_fast", "seconds": 45 }
+        { "do": "start_timer", "timer": "wheel_men_fast", "seconds": 60 }
       ],
       "objectives": [
         {
@@ -381,7 +389,8 @@
           "radius_m": 12,
           "params": {
             "passenger": "npc_karna",
-            "crowd": "panic"
+            "crowd": "panic",
+            "after": "watch_withdraw"
           }
         }
       ],
@@ -399,6 +408,8 @@
           "do": "set_time",
           "hour": 21
         },
+        {"do": "despawn", "id": "karna"},
+        {"do": "spawn_npc", "id": "karna", "npc": "npc_karna", "model": "karna", "location": "loc_kuru_camp_kampilya"},
         {
           "do": "spawn_npc",
           "id": "anga_men",
@@ -661,7 +672,8 @@
             "key": "d.ch05_karna_at_the_bow.c_the_bow.1",
             "en": "Then my lord went down to the bow.",
             "hi": "फिर मेरे स्वामी धनुष के पास गए।"
-          }
+          },
+          "view": "drupada_device"
         },
         {
           "speaker": "npc_s_sarathi",
@@ -688,7 +700,10 @@
             "key": "d.ch05_karna_at_the_bow.c_the_bow.4",
             "en": "This I saw. He lifted the bow. He bent it. The field went quiet.",
             "hi": "यह मैंने देखा। उन्होंने धनुष उठाया। उसे झुकाया। सारा मैदान शांत हो गया।"
-          }
+          },
+          "view": "karna",
+          "view_m": 5,
+          "acts": [{"id": "karna", "act": "hold_bow"}]
         },
         {
           "speaker": "p_bhanu",
@@ -706,7 +721,10 @@
             "key": "d.ch05_karna_at_the_bow.c_the_bow.6",
             "en": "He put it down. He looked at the sun. He walked back, unhurried.",
             "hi": "उन्होंने धनुष रख दिया। सूर्य की ओर देखा। और बिना जल्दी किए अपने आसन पर लौट गए।"
-          }
+          },
+          "view": "karna",
+          "view_m": 7,
+          "acts": [{"id": "karna", "act": "proud"}]
         },
         {
           "speaker": "npc_s_sarathi",
@@ -715,7 +733,9 @@
             "key": "d.ch05_karna_at_the_bow.c_the_bow.7",
             "en": "And now a brahmin? A brahmin is walking down to the bow.",
             "hi": "और अब एक ब्राह्मण? एक ब्राह्मण धनुष की ओर जा रहा है।"
-          }
+          },
+          "view": "arjuna",
+          "view_m": 6
         },
         {
           "speaker": "p_bhanu",
@@ -724,7 +744,10 @@
             "key": "d.ch05_karna_at_the_bow.c_the_bow.8",
             "en": "He walks like a warrior. Like someone I saw at the arena of Hastinapura.",
             "hi": "वह योद्धा की तरह चलता है। जैसे किसी को मैंने हस्तिनापुर की रंगभूमि में देखा हो।"
-          }
+          },
+          "view": "arjuna",
+          "view_m": 4,
+          "acts": [{"id": "arjuna", "act": "aim_bow"}]
         },
         {
           "speaker": "npc_s_sarathi",
@@ -733,7 +756,10 @@
             "key": "d.ch05_karna_at_the_bow.c_the_bow.9",
             "en": "Five arrows. Through the opening. The target is down! Hear the conches!",
             "hi": "पाँच बाण। छिद्र में से। लक्ष्य गिर गया! शंख सुनो!"
-          }
+          },
+          "view": "drupada_device",
+          "view_m": 14,
+          "acts": [{"id": "arjuna", "act": "shoot_bow"}]
         }
       ]
     },
@@ -769,7 +795,8 @@
             "hi": "आपके पीछे, स्वामी। सदा।"
           }
         }
-      ]
+      ],
+      "max_distance_m": 120
     },
     {
       "id": "c_karna_withdraws",
@@ -1089,8 +1116,8 @@
       "id": "fast_drive",
       "text": {
         "key": "m.ch05_karna_at_the_bow.medal.fast_drive",
-        "en": "Reach the field within three and a half minutes.",
-        "hi": "साढ़े तीन मिनट में मैदान पहुँचो।"
+        "en": "Reach the field within two minutes.",
+        "hi": "दो मिनट में मैदान पहुँचो।"
       },
       "check": {
         "type": "not",
@@ -1104,7 +1131,7 @@
     },
     {
       "id": "quick_footmen",
-      "text": { "key": "m.ch05k.medal.men", "en": "Drive off the men in 45 seconds", "hi": "45 सेकंड में लोगों को भगाओ" },
+      "text": { "key": "m.ch05k.medal.men", "en": "Drive off the men in 60 seconds", "hi": "60 सेकंड में लोगों को भगाओ" },
       "check": {
         "type": "all",
         "of": [

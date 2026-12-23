@@ -208,7 +208,8 @@
           "npc": "npc_x_seller_lotus",
           "model": "disguise_garland_seller",
           "location": "loc_hastinapura_west_gate"
-        }
+        },
+        {"do": "set_npc_task", "id": "sharada", "task": "follow_player"}
       ],
       "objectives": [
         {
@@ -220,7 +221,8 @@
             "hi": "पश्चिमी द्वार जाओ, जहाँ नगर पांडु के पुत्रों के पीछे चल रहा है।"
           },
           "location": "loc_hastinapura_west_gate",
-          "radius_m": 25
+          "radius_m": 25,
+          "params": {"cut_to_m": 120}
         }
       ],
       "next": "the_boy"
@@ -242,7 +244,7 @@
           "target": "obj_boy",
           "location": "loc_hastinapura_palace_gate",
           "radius_m": 10,
-          "params": { "catch_m": 3, "lost_flag": "ch04.boy_got_close" }
+          "params": { "catch_m": 3, "lost_flag": "ch04.boy_got_close", "head_start_m": 30, "lose_distance_m": 100 }
         }
       ],
       "fail": [
@@ -283,7 +285,7 @@
         {
           "do": "start_timer",
           "timer": "vidura_talk",
-          "seconds": 75
+          "seconds": 60
         },
         {
           "do": "show_hint",
@@ -300,13 +302,14 @@
           "type": "talk_to",
           "hud": {
             "key": "m.ch04_words_in_a_strange_tongue.o.spot",
-            "en": "Find Kanaka in the crowd and stop him.",
-            "hi": "भीड़ में कनक को ढूँढो और उसे रोको।"
+            "en": "One garland seller is Kanaka. Find him, before Vidura speaks!",
+            "hi": "एक मालावाला कनक है। विदुर के बोलने से पहले उसे खोजो!"
           },
           "target": "npc_o_kanaka",
           "location": "loc_hastinapura_west_gate",
           "radius_m": 3,
-          "show_blip": false
+          "show_blip": false,
+          "params": {"late_after_s": 55, "late_flag": "ch04.kanaka_heard", "start_at": "loc_hastinapura_west_gate"}
         },
         {
           "id": "distract",
@@ -317,7 +320,8 @@
             "hi": "कनक को उलझाए रखो।"
           },
           "params": {
-            "conversation": "c_distract"
+            "conversation": "c_distract",
+            "after": "spot"
           }
         },
         {
@@ -329,7 +333,8 @@
             "hi": "विदुर के बोल लेने तक उसे दूर रखो।"
           },
           "params": {
-            "until_timer": "vidura_talk"
+            "until_timer": "vidura_talk",
+            "after": "distract"
           }
         }
       ],
@@ -373,7 +378,8 @@
           }
         }
       ],
-      "next": "join_train"
+      "next": "join_train",
+      "checkpoint": true
     },
     {
       "id": "join_train",
@@ -410,7 +416,9 @@
           "location": "loc_great_banyan_kuru",
           "radius_m": 20,
           "params": {
-            "max_gap_m": 25
+            "max_gap_m": 25,
+            "cut_to_m": 60,
+            "settle_s": 30
           }
         }
       ],
@@ -694,7 +702,9 @@
             "key": "d.ch04_words_in_a_strange_tongue.c_mleccha.2",
             "en": "The fire that burns the dry forest does not reach the creature that lives in a hole in the earth.",
             "hi": "जो आग सूखे वन को जलाती है, वह धरती के बिल में रहने वाले जीव तक नहीं पहुँचती।"
-          }
+          },
+          "view": "vidura",
+          "view_m": 4
         },
         {
           "speaker": "npc_vidura",

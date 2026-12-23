@@ -225,7 +225,8 @@
             "mistakes_counter": "trail_lost",
             "trail": "ashvatthama_footprints",
             "helper": "npc_o_nila",
-            "difficulty": 3
+            "difficulty": 3,
+            "lost_flag": "ch17.the_jewel_p_track_lost"
           }
         }
       ],
@@ -1000,7 +1001,16 @@
         "en": "Lead the students off the bank within 80 seconds.",
         "hi": "80 सेकंड में विद्यार्थियों को किनारे से हटाओ।"
       },
-      "check": {"type": "not", "of": [{"type": "flag", "flag": "ch17.jp_students_late", "equals": true}]}
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch17.jp_students_late",
+            "equals": true
+          }
+        ]
+      }
     },
     {
       "id": "tracker",

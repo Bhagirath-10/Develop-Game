@@ -11,6 +11,8 @@
 //     hit_targets away from the school range, approach and crew boards, hero switch and rest days for wait.
 // Every stand-in is reported in `gaps` (shown by the automatic test of all missions, test_all_missions.mjs) so the
 // report keeps content gaps apart from logic bugs.  Nothing here knows a mission id.
+import { Ways } from './ways.js';
+import { Headway } from './headway.js';      // never a stuck mission: no headway for some seconds, let through unseen
 import * as THREE from 'three';
 import { flatM, isChase, routeEnd, between } from './mission.js';
 import { strawTarget } from './archery.js';
@@ -23,7 +25,16 @@ import { gltfLoader } from '../gltf.js';
 import { makeChariot, makeHorse, CHARIOT } from './player/mount.js';
 import { rideRival, unrideRival } from './prop_looks.js';       // a race's rivals on chariots
 import { PlanCard } from './approach.js';      // the plan card of a mission's approaches (doc 18 MS9)
-import { drawCourse, removeCourse, laneShift } from './race_course.js';      // flags along a race's course, rivals in lanes
+import { drawCourse, removeCourse } from './race_course.js';      // flags along a race's course
+import { Lanes, laneOf, cornersOf } from './race_lane.js';      // the rivals' lanes, off the walls
+import { Dangers } from './dangers.js';  // who comes and goes, burning wood that falls, a fire that comes after him
+import { plainProp } from './prop_plain.js';
+import { Press } from './press.js';      // people who press forward, run across, walk behind him
+import { BoatRide } from './boat.js';      // a boat he rows himself
+import { Rings } from './rings.js';      // a horse to calm, sparks to beat out
+import { Tow } from './tow.js';          // a boat pulled along the bank (params.tow)
+import { Works } from './works.js';      // work with the hands: the pose and the bar (params.activity)
+import { Loads } from './loads.js';      // loading by hand: one jar at a time (params.carry_to)
 import { stepDownForFight } from './fight_on_foot.js';      // off the chariot for a fight on foot
 import { wallBetween } from './player/sight.js';      // no blow through a wall (doc 21 C3)
 
@@ -35,6 +46,7 @@ const WATER_Y = 0.65, HEAD_OUT = 1.25;      // the river's surface; how deep the
 const OX_SPEED = [0, 1.2, 2.2, 3.0, 3.6];    // a mission's bullock cart (params.cart), m/s by gait
 const WORDS = {
   near_place: { en: 'Near: {p}', hi: '{p} के पास' },
+  looks_back: { en: 'He looks back. Stand still!', hi: 'वह पीछे देख रहा है। रुक जाओ!' },
   got_him: { en: 'He holds on. Back to the steps!', hi: 'उसने पकड़ लिया। अब घाट पर!' },
 };
 const cutFrom = (m) => m + Math.min(80, 2 * m);       // a road longer than this is cut to its last m metres
@@ -80,9 +92,9 @@ export class MissionWorld {
     this.g = game;
     this.gaps = { places: {}, characters: {}, props: {}, systems: {}, notes: [] };
     this.pickups = []; this.mg = null; this.small = null; this.mgWait = []; this.mgHidden = false; this.race = null; this.boards = []; this.cuts = []; this.dark = null;
-    this.plan = new PlanCard(game);
+    this.plan = new PlanCard(game); this.loads = new Loads(this); this.works = new Works(this); this.dangers = new Dangers(this); this.tow = new Tow(this); this.crowdPress = new Press(this); this.rings = new Rings(this); this.boat = new BoatRide(this);
     this.heroHp = 100; this.day = 1; this.vehicle = null; this.standIns = new Map();
-    this.rigs = 0;
+    this.rigs = 0; this.ways = new Ways(game);          // everybody's way round walls, houses and water (ways.js)
     const self = this;
     // the clock gets game days (wait params.game_days) and the hero can be switched (wait params.switch_to)
     Object.defineProperty(game.hub.clock, 'day', { get: () => self.day, configurable: true });
@@ -252,7 +264,7 @@ export class MissionWorld {
       }
       const same = (x) => x.task === 'walk_to' && x.taskArgs && x.taskArgs.location === where;
       const led = this.entities(d.target);
-      for (const x of led) { if (goal && !same(x)) x.lead = { objectiveId: d.id, goal, location: where, speed }; }
+      for (const x of led) { if (goal && !same(x)) { x.lead = { objectiveId: d.id, goal, location: where, speed, back: Number(P(d, 'looks_back_s')) || 0 }; if (Number(P(d, 'lead_m')) > 0) this.putAhead(x, goal, Number(P(d, 'lead_m'))); } }
       if (goal && isChase(d) && Number(P(d, 'head_start_m')) > 0) for (const x of led) if (x.lead) this.headStart(x, d);
       // he keeps the player's pace, and so do the others who walk to the same place (paceOf)
       if (goal && !isChase(d) && !(between(d, 0) > 0) && !OWN_PACE.some((k) => P(d, k) != null)) {
@@ -271,7 +283,9 @@ export class MissionWorld {
       // 1.2 km off, the marker at the hero) come to 20 m in front of him, so a player can find the fight
       if (!this.isProp(x) && !x.down && !x.gone) {
         const h = this.g.heroF0(); const to = flat(x.pos).sub(flat(h)); const dist = to.length();
-        if (dist > 150 && !this.cuts.length) { to.normalize(); this.moveThing(x, this.g.onGround(this.g.free(h.clone().addScaledVector(to, 20), 6, 0.8))); this.gap('places', 'foe:' + d.id, `defeat ${d.id}: its foes stood ${Math.round(dist)} m away; brought to 20 m from the player`); }
+        // (each on his own place of an arc before him, 3 m apart: they were all brought to one spot and stood in each other)
+        if (dist > 150 && !this.cuts.length) { to.normalize(); const k = (this.broughtN = (this.broughtFor === d.id ? this.broughtN + 1 : 0)); this.broughtFor = d.id; const a = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.15; to.applyAxisAngle(V(0, 1, 0), a);
+          const at = h.clone().addScaledVector(to, 20 + (Math.ceil(k / 2) % 3) * 1.5); this.moveThing(x, this.g.onGround(this.g.world.heightAt(this.g.sceneOf(at), false) !== null ? this.g.free(at, 6, 0.8) : at)); this.gap('places', 'foe:' + d.id, `defeat ${d.id}: its foes stood ${Math.round(dist)} m away; brought to 20 m from the player`); }
       }
     }
   }
@@ -282,8 +296,13 @@ export class MissionWorld {
     const mt = g.c.heroControls && g.c.heroControls.mount; const rides = !!(this.vehicle || (mt && (mt.riding || mt.driving))) ? 1.7 : 1;      // after somebody on wheels: a longer start, a faster runner
     const m = Math.min(Number(P(d, 'head_start_m')) * rides * rides, L * 0.35);
     if (!this.isProp(x)) x.path = null;
-    this.moveThing(x, g.onGround(g.free(hero.clone().addScaledVector(way.normalize(), m), 4, 0.6)));
+    this.moveThing(x, g.onGround(g.free(this.ways.before(hero, goal, m) || hero.clone().addScaledVector(way.normalize(), m), 4, 0.6)));          // (m metres on along the way he will run)
     x.lead.run = { t: 0, f: rides * Math.max(0.55, Math.min(1, (L - m - (d.radius_m || 8)) / (80 * rides))) };
+  }
+  // params.lead_m (a follow): he is already that far ahead of the player, on his way (at most half of it), his back to him
+  putAhead(x, goalKm, m) {
+    const g = this.g, hero = g.heroF0(), way = flat(g.kmToF0(goalKm)).sub(flat(hero)); const at = hero.clone().addScaledVector(way.clone().normalize(), Math.min(m, way.length() / 2));
+    if (!this.isProp(x)) x.path = null; this.moveThing(x, g.onGround(g.free(at, 3, 0.6))); if (x.yaw !== undefined) { x.yaw = Math.atan2(way.x, way.z); if (x.obj) x.obj.rotation.y = x.yaw; } x.walkDir = way;
   }
   // params.fetch_m (an escort): the person is fetch_m from the end of the way, on the side where the mission put him (a
   // man in the river), and stays there until the player has come to him; then he holds on and is led to the place
@@ -328,7 +347,8 @@ export class MissionWorld {
   }
   cutRoad(k) {
     const g = this.g, was = g.heroF0(); const back = flat(this.farthest(k)).sub(flat(k.goal)).normalize(), side = V(-back.z, 0, back.x);
-    let at = g.onGround(k.goal.clone().addScaledVector(back, k.m)); const km = g.f0ToKm(at), built = !!this.builtTile(km);
+    const onWay = this.ways.before(k.goal, this.farthest(k), k.m);          // on the way there, not straight behind it: never in a house or behind a wall
+    let at = g.onGround(onWay || k.goal.clone().addScaledVector(back, k.m)); const km = g.f0ToKm(at), built = !!this.builtTile(km);
     if (built && g.world.tileAt(km.x, km.y)) at = g.onGround(g.free(at, 30, 1));
     const yaw = Math.atan2(-back.x, -back.z);
     // who is on this road with him (one who follows him or is escorted comes by himself: keepNear)
@@ -339,7 +359,7 @@ export class MissionWorld {
     if (mt && mt.driving) mt.leaveChariot(); else if (mt && mt.riding) mt.dismount(true);
     if (mt) mt.transit = null;
     this.putHero(at, yaw, side);
-    [...led, ...along].forEach((n, i) => this.moveThing(n, g.onGround(at.clone().addScaledVector(back, -6 + 1.6 * Math.ceil(i / 2)).addScaledVector(side, (i % 2 ? 1 : -1) * 1.5 * Math.ceil(i / 2)))));
+    [...led, ...along].forEach((n, i) => this.moveThing(n, this.ways.beside(at, at.clone().addScaledVector(back, -Math.max(6, Number(P(k.d, 'lead_m')) || 0) + 1.6 * Math.ceil(i / 2)).addScaledVector(side, (i % 2 ? 1 : -1) * 1.5 * Math.ceil(i / 2)))));
     const l = g.locs.get(k.id); if (l && l.name) g.hud.toast(say(g.hud.lang, 'near_place', { p: g.hud.lang === 'hi' ? l.name.hi || l.name.en : l.name.en }), 3);
     const talk = this.ctx.runner.dialogue; if (talk.cur && talk.cur.conv.kind === 'scripted' && talk.speakerTooFar()) g.bus.emit('SkipConversation', {});      // its speaker stayed behind
     this.dim(built ? km : null);
@@ -369,7 +389,7 @@ export class MissionWorld {
     const g = this.g, km = this.ctx.resolveLocation(id); if (!km) return;
     const to = g.kmToF0(km); if (flat(to).distanceTo(flat(g.heroF0())) < 40) return;
     const loaded = !!g.world.tileAt(km.x, km.y); const at = to.clone().add(V(0, 0, 3.2));
-    this.putHero(g.onGround(loaded ? g.free(at, 8, 0.6) : at), Math.PI, V(1, 0, 0));
+    this.putHero(g.onGround(loaded || g.world.land ? g.free(at, 8, 0.6) : at), Math.PI, V(1, 0, 0));
     this.dim(this.builtTile(km) ? km : null); g.hub.log(`the player is brought to ${id}`);
   }
   dim(km) { if (this.g.fadeEl) this.g.fadeEl.classList.add('on'); this.dark = { t: 0, km, snap: !!km && !this.g.world.tileAt(km.x, km.y) }; }
@@ -379,11 +399,12 @@ export class MissionWorld {
     const t = f && c.timers.get(f.when.timer); return t && t.running ? t : null;
   }
   onObjectiveEnd(e) {
+    this.loads.end(e.objectiveId);
     this.pickups = this.pickups.filter((p) => { if (p.objectiveId !== e.objectiveId) return true; this.g.root.remove(p.mesh); return false; });
     for (const x of [...this.g.npcs.values(), ...this.g.props.values()]) {
       if (x.escort === e.objectiveId) x.escort = null;
       if (x.fetch === e.objectiveId) x.fetch = null;
-      if (x.lead && x.lead.objectiveId === e.objectiveId) x.lead = null;
+      if (x.lead && x.lead.objectiveId === e.objectiveId) { x.lead = null; if (x.glance) { x.glance = false; x.faceTarget = null; } }
       if (x.pace && x.pace.objectiveId === e.objectiveId) { x.pace = null; this.paceCar(x, false); }
     }
     if (this.cuts.some((k) => k.d.id === e.objectiveId)) { this.cuts = this.cuts.filter((k) => k.d.id !== e.objectiveId); if (!this.dark) this.light(); }
@@ -397,7 +418,7 @@ export class MissionWorld {
   reset(keepVehicle) {
     for (const p of this.pickups) this.g.root.remove(p.mesh);
     if (this.dark || this.cuts.some((k) => k.fade != null)) this.light(); this.cuts = [];
-    this.pickups = []; this.endRace(); this.mgWait.forEach((w) => this.unmark(w)); this.mgWait = []; this.closeMinigame(); this.boards = []; this.plan.close(); this.clearTargets();
+    this.pickups = []; this.loads.reset(); this.endRace(); this.mgWait.forEach((w) => this.unmark(w)); this.mgWait = []; this.closeMinigame(); this.boards = []; this.plan.close(); this.clearTargets();
     for (const x of [...this.g.npcs.values()]) if (x.group) this.g.despawnNpc(x.id);   // world groups come again with their objective
     if (!keepVehicle && this.vehicle) { this.vehicle = null; this.g.bus.emit('PlayerVehicleChanged', { vehicle: null }); }
     this.g.c.heroControls?.tactics?.reset();          // arrows in flight, loose horses (player/tactics.js)
@@ -408,8 +429,11 @@ export class MissionWorld {
     const g = this.g; const c = this.ctx; const n = d.count > 0 ? d.count : 1;
     const ents = this.entities(d.target).filter((x) => !(x.pickups && x.pickups.length));   // ch01's spent arrows pick themselves up
     if (this.entities(d.target).some((x) => x.pickups && x.pickups.length)) return;
-    const spots = [];
-    if (ents.length) {
+    const spots = [], end = P(d, 'trail_to') && this.entityPos(P(d, 'trail_to')), from = end && this.entityPos(P(d, 'trail_from')) || g.heroF0();
+    if (end) {      // params.trail_to: a trail of dropped things from the hero (or trail_from) to a place, the last one shortly before it
+      const way = flat(end).sub(flat(from)), L = Math.max(4, way.length() - (Number(P(d, 'short_m')) || 9)); way.normalize(); const side = V(way.z, 0, -way.x);
+      for (let i = 1; i <= n; i++) spots.push({ pos: g.free(from.clone().addScaledVector(way, L * i / n).addScaledVector(side, i < n ? Math.sin(i * 2.7) * Math.min(4, L * 0.05) : 0), 6, 0.6), itemId: d.target.startsWith('item_') ? d.target : null, entityId: ents[0] && ents[0].id, tag: d.target, trail: P(d, 'trail_look') || 'heap' });
+    } else if (ents.length) {
       const per = Math.ceil(n / ents.length);
       for (const x of ents) for (let i = 0; i < per && spots.length < n; i++) spots.push({ pos: x.pos.clone().add(V(Math.sin(i * 2.4) * 0.8 * (i > 0), 0, Math.cos(i * 2.4) * 0.8 * (i > 0))), entityId: x.id, tag: x.localId });
     } else {
@@ -424,7 +448,9 @@ export class MissionWorld {
     }
     const drift = P(d, 'drift');      // { from: a place, out_m, toward: a place, mps, prop }: the thing floats down the river to the objective's place
     if (drift && spots.length) this.setDrift(spots[0], drift);
-    for (const s of spots) this.addPickup({ ...s, objectiveId: d.id });
+    const see = P(d, 'spot_by') ? Number(P(d, 'see_m')) || 16 : 0;      // seen from a chariot, not picked up by hand
+    for (const s of spots) this.addPickup({ ...s, objectiveId: d.id, see });
+    this.loads.begin(d);
     void c;
   }
   setDrift(s, r) {
@@ -447,19 +473,21 @@ export class MissionWorld {
     const bar = /iron|bloom|ingot/.test(`${p.itemId || ''} ${p.tag || ''}`);       // iron looks like iron: a dark bar, not a glint
     const mesh = bar ? new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.12, 0.14), new THREE.MeshStandardMaterial({ color: 0x55504c, roughness: 0.6, metalness: 0.5 })) : new THREE.Mesh(new THREE.OctahedronGeometry(0.16, 0), new THREE.MeshBasicMaterial({ color: 0xfff2b0 }));
     this.g.onGround(p.pos); mesh.position.copy(p.pos).add(V(0, 0.35, 0)); this.g.root.add(mesh);
+    if (p.trail) { const m = plainProp(p.trail, null); m.position.copy(p.pos); this.g.root.remove(mesh); this.g.root.add(m); p.still = true; this.pickups.push({ ...p, mesh: m, taken: false }); return; }
     this.pickups.push({ ...p, mesh, taken: false });
   }
   updatePickups(t) {
     const hero = this.g.heroF0();
     for (const p of this.pickups) {
       if (p.taken) continue;
-      p.mesh.rotation.y = t * 2;
+      if (!p.still) p.mesh.rotation.y = t * 2;
       if (p.drift && flat(p.pos).distanceTo(flat(p.drift.end)) > 1) {
         p.pos.addScaledVector(p.drift.v, Math.min(0.1, Math.max(0, t - (p.drift.t ?? t)))); p.mesh.position.set(p.pos.x, p.pos.y + 0.6, p.pos.z);
         for (const x of p.drift.prop ? this.entities(p.drift.prop) : []) this.moveThing(x, p.pos.clone());
       }
       if (p.drift) p.drift.t = t;
-      if (flat(p.pos).distanceTo(flat(hero)) > 1.3) continue;
+      if (flat(p.pos).distanceTo(flat(hero)) > (p.see || 1.3)) continue;
+      if (this.loads.carries(p)) { this.loads.take(p); continue; }
       p.taken = true; this.g.root.remove(p.mesh);
       if (p.itemId) this.g.hub.inventory.give(p.itemId, 1);
       this.g.bus.emit('ItemPicked', { entityId: p.entityId ?? null, itemId: p.itemId ?? null, tag: p.tag ?? null, count: 1 });
@@ -481,6 +509,9 @@ export class MissionWorld {
     }
     this.gap('systems', 'vehicle', 'no driving or riding: drive_chariot puts the player on the vehicle, which moves with him');
   }
+  // the chariot or cart the mission itself stood there: the one he drives when an objective names none (he drove a
+  // second one of his own on the same spot, solid.js)
+  missionCar(not = []) { const e = this.ctx && this.ctx.cleanup.filter((x) => x.kind === 'prop' && /chariot/.test(x.model || '') && !/broken|wheel|sunk|stuck|rival/.test((x.model || '') + (x.localId || '')) && !not.includes(x.localId)); return e && e.length === 1 ? e[0].localId : null; }          // (only when there is just the one)
   // his chariot is brought to him: getting on puts him where it stands (player/mount.js), and he left it on another road
   carHere() {
     const g = this.g, m = g.c.heroControls && g.c.heroControls.mount; if (!m || m.driving || !m.chariot) return;
@@ -532,7 +563,8 @@ export class MissionWorld {
       if (postKm) route.push({ km: postKm, id: post });
       route.push({ km: end, id: d.location || 'finish' });
     }
-    let len = 0, prev = start; for (const r of route) { len += flatM(prev, r.km); prev = r.km; }
+    const path = this.ways.course(start, route.map((r) => r.km));          // the rivals' road: round what stands between the marks
+    let len = 0, prev = start; for (const r of path) { len += flatM(prev, r.km); prev = r.km; }
     const rivalIds = [].concat(P(d, 'rivals') || [], typeof P(d, 'rival') === 'string' ? [P(d, 'rival')] : []);
     // a race against one person, named as its target: it is he who races
     if (!rivalIds.length && d.target !== P(d, 'vehicle') && this.entities(d.target).some((x) => !this.isProp(x))) rivalIds.push(d.target);
@@ -541,10 +573,10 @@ export class MissionWorld {
     // each rival needs about this many seconds (a little spread); the player's place is 1 + rivals home before him
     const rivals = []; for (let i = 0; i < nRivals; i++) rivals.push({ id: rivalIds[i] || `rival_${i + 1}`, time: (len / (SPEED.chariot * factor)) * (1 + 0.04 * i) + 2 });
     if (!this.vehicle && (P(d, 'vehicle') || P(d, 'by_chariot') || /chariot/.test(d.target || '') || !P(d, 'on_foot'))) {
-      const v = typeof P(d, 'vehicle') === 'string' ? P(d, 'vehicle') : d.target && /^obj_/.test(d.target) && !rivalIds.includes(d.target) ? d.target : 'chariot';
+      const v = typeof P(d, 'vehicle') === 'string' ? P(d, 'vehicle') : d.target && /^obj_/.test(d.target) && !rivalIds.includes(d.target) ? d.target : this.missionCar(rivalIds) || 'chariot';
       this.vehicle = v; this.carHere(); this.g.bus.emit('PlayerVehicleChanged', { vehicle: v });
     }
-    this.race = { objectiveId: d.id, route, next: 0, t: 0, len, rivals, start, onFoot: !!P(d, 'on_foot'), laps, perLap: Math.max(1, Math.round(route.length / laps)) };
+    this.race = { objectiveId: d.id, route, path, next: 0, t: 0, len, rivals, start, onFoot: !!P(d, 'on_foot'), laps, perLap: Math.max(1, Math.round(route.length / laps)) };
     this.gap('systems', 'race', 'race: the rivals are timed (route length / their speed), the player wins by reaching each mark of the route first');
     g.hud.toast(mgw(g.hud.lang, laps > 1 ? 'race_go_laps' : 'race_go', { n: laps }), 3);
     this.race.course = drawCourse(g, this.race);
@@ -563,11 +595,13 @@ export class MissionWorld {
     const mark = r.route[r.next];
     if (mark && flatM(me, mark.km) <= 12) { r.next++; this.raceMark(r); }
     // the rivals' bodies move along the route at their pace
+    // (in lanes of their own, off the walls, round the player's chariot and each other: race_lane.js)
+    const L = r.lanes || (r.lanes = new Lanes(this.g, (m) => this.g.kmToF0(this.along(r, m)), r.len, cornersOf(r.start, r.path), r.onFoot)), mt = this.g.c.heroControls && this.g.c.heroControls.mount, car = !r.onFoot && mt && mt.driving && mt.chariot, h = car ? car.pos.clone().sub(this.g.root.position) : this.g.heroF0();
+    L.t = r.t; const hero = { x: h.x, z: h.z, yaw: car ? car.yaw : this.g.state.yaw };
     for (const [ri, rv] of r.rivals.entries()) {
-      const f = Math.min(1, r.t / rv.time); const ents = this.entities(rv.id);
-      if (!ents.length) continue;
-      const p = this.along(r, f * r.len); const q = p && this.along(r, Math.min(r.len, f * r.len + 25));
-      if (p) for (const x of ents) { const to = this.g.onGround(laneShift(this.g.kmToF0(p), q && this.g.kmToF0(q), ri)); if (!this.isProp(x) && !r.onFoot) rideRival(x, q && this.g.onGround(this.g.kmToF0(q)), this.g.c.heroControls); this.moveThing(x, to); }
+      const ents = this.entities(rv.id); if (!ents.length) continue;
+      const q = L.drive(rv, Math.min(1, r.t / rv.time) * r.len, laneOf(ri), hero, dt), to = this.g.onGround(q.pos);
+      for (const x of ents) { if (!this.isProp(x) && !r.onFoot) { rideRival(x, this.g.onGround(q.ahead), this.g.c.heroControls); x.yaw = q.yaw; } this.moveThing(x, to.clone()); }
     }
     if (r.next >= r.route.length) {
       r.done = true;
@@ -580,7 +614,7 @@ export class MissionWorld {
   }
   along(r, m) {
     let prev = r.start;
-    for (const k of r.route) { const d = flatM(prev, k.km); if (m <= d) { const f = d > 0 ? m / d : 1; return { x: prev.x + (k.km.x - prev.x) * f, y: prev.y + (k.km.y - prev.y) * f }; } m -= d; prev = k.km; }
+    for (const k of r.path || r.route) { const d = flatM(prev, k.km); if (m <= d) { const f = d > 0 ? m / d : 1; return { x: prev.x + (k.km.x - prev.x) * f, y: prev.y + (k.km.y - prev.y) * f }; } m -= d; prev = k.km; }
     return prev;
   }
   endRace() { if (this.race) removeCourse(this.g, this.race.course); if (this.race) for (const rv of this.race.rivals) for (const x of this.entities(rv.id)) unrideRival(x); this.race = null; }
@@ -847,6 +881,7 @@ export class MissionWorld {
   npcTask(n, hero, dt) {
     if (n.down || n.dead) { n.speed = 0; return true; }
     if (n.ai && n.ai(n, hero, dt)) return true;            // a person with a mind of his own (the town watch, player/heat.js)
+    if (n.round && this.dangers.round(n, dt)) return true;
     if (n.fetch) {
       if (flat(n.pos).distanceTo(flat(hero)) > 2.6) { n.speed = 0; n.faceTarget = hero.clone(); return true; }
       n.fetch = null; this.g.hud.toast(say(this.g.hud.lang, 'got_him'), 2.5);
@@ -856,6 +891,7 @@ export class MissionWorld {
       const r = n.lead.run; r.t += dt;
       return this.walkTo(n, this.g.onGround(this.g.kmToF0(n.lead.goal)), dt, r.f * (4.4 - 2.2 * Math.min(1, r.t / 15)), n.lead.location);
     }
+    if (n.lead && n.lead.back && this.lookBack(n, hero, dt)) return true;
     if (n.lead && n.lead.goal) return this.walkTo(n, this.g.onGround(this.g.kmToF0(n.lead.goal)), dt, this.paceOf(n, n.lead.speed, hero), n.lead.location);
     const a = n.taskArgs || {};
     if (n.task === 'walk_to' && a.x_km != null) return this.walkTo(n, this.g.onGround(this.g.kmToF0({ x: a.x_km, y: a.y_km })), dt, this.paceOf(n, a.run ? SPEED.run : SPEED.walk, hero), a.location);
@@ -864,7 +900,7 @@ export class MissionWorld {
       const tac = this.g.c.heroControls?.tactics;
       if (!n.watch && tac && tac.safe('drive', () => tac.drive(n, hero, dt))) return true;    // how foes fight (player/tactics.js)
       const d = flat(n.pos).distanceTo(flat(hero));
-      if (d > 1.6 && d < 60) this.step(n, hero, dt, SPEED.run * 0.8, 1.6);
+      if (d > 1.6 && d < (n.hostileFor ? 160 : 60)) this.step(n, hero, dt, SPEED.run * 0.8, 1.6);        // (a foe of a defeat objective 60 to 150 m off stood for ever: he comes)
       n.hitT = (n.hitT ?? 1.5) - dt;
       if (d <= 1.9 && n.hitT <= 0 && !wallBetween(this.g.c.wallAhead, this.g.sceneOf(n.pos), this.g.sceneOf(hero))) { n.hitT = 1.8; this.hurtHero(3); }     // (not through a wall: doc 21 C3)
       n.faceTarget = hero.clone();
@@ -873,11 +909,20 @@ export class MissionWorld {
     if (n.task === 'flee') {
       const away = flat(n.pos).sub(flat(hero)); if (away.lengthSq() < 1e-4) away.set(1, 0, 0);
       const d = away.length();
-      if (d < 45) this.step(n, n.pos.clone().addScaledVector(away.normalize(), 5), dt, SPEED.run, 0);
+      if (d < 45) this.step(n, this.ways.fleeTo(n, hero), dt, SPEED.run, 0);
       else if (!n.fled && this.isFoe(n)) { n.fled = true; n.down = true; this.g.bus.emit('NpcDown', { entityId: n.id, npcId: n.npcId ?? null, tag: n.localId ?? null, fled: true, killed: false }); }
       return true;
     }
     return false;
+  }
+  // params.looks_back_s (a follow unseen): every so many seconds he slows down and looks over his shoulder.  Whoever
+  // stands still then, more than 6 m behind him, is one of the people in the street (game.watcherSees).
+  lookBack(n, hero, dt) {
+    const L = n.lead, was = L.t || 0; L.t = was + dt; const c = L.t % L.back, every = L.back, warn = every - 2.7, look = every - 1.9;
+    if (c < warn || flat(n.pos).distanceTo(flat(this.g.kmToF0(L.goal))) < 12) { if (n.glance) { n.glance = false; n.faceTarget = null; } return false; }
+    if (was % every < warn) { this.g.hud.toast(say(this.g.hud.lang, 'looks_back'), 2.2); audio.ui('objective'); }
+    if (c >= look) { n.glance = true; n.faceTarget = hero.clone(); }
+    n.speed = 0; return true;
   }
   // The speed of somebody the player follows: the player's own, never less than base.  He runs when the player runs,
   // goes on a chariot when the player rides (paceCar), and hurries when the player is in front of him.
@@ -893,20 +938,45 @@ export class MissionWorld {
   }
   passengerOf(n) { return this.vehicle && this.passengers().includes(n); }
   keepNear(n, hero, dt, gap) {
+    // (a cart or chariot that comes with him keeps its own length off: it drove in his chariot's body, solid.js)
+    if (this.g.solid && this.g.solid.on && n.look && /chariot|cart/.test(n.model || '')) gap = Math.max(gap, this.vehicle ? 6 : 3.6);
     const d = flat(n.pos).distanceTo(flat(hero));
-    if (d > 14) { this.moveThing(n, this.g.onGround(hero.clone().add(V(Math.sin(this.g.state.yaw + Math.PI) * gap, 0, Math.cos(this.g.state.yaw + Math.PI) * gap)))); return true; }
+    if (d > 14 && this.ways.on) return this.ways.follow(n, hero, dt, gap, Math.max(this.vehicle ? SPEED.chariot : SPEED.run * 1.25, Math.min(RIDE_TOP, this.g.state.speed || 0) * 1.15));      // he runs; out of sight he has caught up
+    n.farT = 0;
+    let hurry = 1;
+    if (d > 14) {
+      // left behind (doc 21 A9): he is set down behind the hero only while nobody looks: 8 m behind him, behind the
+      // lens, on a free spot (solid.js), and never while he or that spot is in the picture; in the picture he runs,
+      // faster than the hero.  Further off than anyone sees (45 m) he is set down in any case: he is never lost
+      const back = d > 45 ? gap : Math.max(gap, 8);
+      const at = hero.clone().add(V(Math.sin(this.g.state.yaw + Math.PI) * back, 0, Math.cos(this.g.state.yaw + Math.PI) * back));
+      const built = this.g.solid && this.g.solid.on && !this.isProp(n) && this.g.world.heightAt(this.g.sceneOf(at), false) !== null;
+      const spot = this.g.onGround(built ? this.g.free(at, 3, 0.4) : at); const hw = this.headway;
+      if (d > 45 || !hw || !(this.g.solid && this.g.solid.on) || (!hw.seen(n.pos) && !hw.seen(spot))) { this.moveThing(n, spot); return true; }
+      hurry = 1.6;
+    } else if (d > 8) hurry = 1.35;
     const s = Math.min(RIDE_TOP, this.g.state.speed || 0) * 1.1;          // a hero who sprints or rides is kept up with
-    if (d > gap) this.step(n, hero, dt, this.vehicle ? Math.max(SPEED.chariot, s) : Math.max(SPEED.walk, Math.min(Math.max(SPEED.run, s), (d - gap + 1) * (s > SPEED.run * 1.2 ? 2 : 1))), gap);
-    else if (d < 1.2 && !this.vehicle) {
+    if (d > gap) this.step(n, this.followSpot(n, hero), dt, (this.vehicle ? Math.max(SPEED.chariot, s) : Math.max(SPEED.walk, Math.min(Math.max(SPEED.run, s), (d - gap + 1) * (s > SPEED.run * 1.2 ? 2 : 1)))) * hurry, gap);
+    else if (d < 1.2 && !this.vehicle && !(this.g.solid && this.g.solid.on)) {      // (solid.js keeps them apart, never into a wall)
       // one who walks with him never stands inside him (after a cutscene both stand on one spot): a step aside
       const away = flat(n.pos).sub(flat(hero)); if (away.lengthSq() < 1e-4) away.set(-Math.sin(this.g.state.yaw), 0, -Math.cos(this.g.state.yaw));
-      this.moveThing(n, this.g.onGround(n.pos.clone().addScaledVector(away.normalize(), Math.min(1.2 - d, 1.5 * dt))));
+      const at = this.g.onGround(n.pos.clone().addScaledVector(away.normalize(), Math.min(1.2 - d, 1.5 * dt)));
+      if (!this.ways.on || this.ways.clear(n.pos, at, 0.25)) this.moveThing(n, at);
     }
     return true;
   }
+  // several who keep near him do not all run for the one spot behind him (two hired men ran 11 s in each other,
+  // ch13): each has his own place in the row, 1.2 m apart across his way; one alone aims at the hero himself
+  followSpot(n, hero) {
+    if (!(this.g.solid && this.g.solid.on) || n.rig === undefined) return hero;
+    let F = this._row; if (!F || F.tick !== this.headway.tick) { F = this._row = { tick: this.headway.tick, list: [] }; for (const x of this.g.npcs.values()) if (x.rig !== undefined && !x.gone && !x.down && !x.dead && (x.escort || x.task === 'follow_player')) F.list.push(x); }
+    const i = F.list.indexOf(n); if (i < 0 || F.list.length < 2) return hero;
+    const off = (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 1.2 + (F.list.length % 2 ? 0 : 0.6), yaw = this.g.state.yaw;
+    return hero.clone().add(V(Math.cos(yaw) * off, 0, -Math.sin(yaw) * off));
+  }
   walkTo(n, goal, dt, speed, locationId) {
     const d = flat(n.pos).distanceTo(flat(goal));
-    if (d < 1.0) {
+    if (d < 1.0 || this.ways.atEnd(n, goal)) {          // (or as near as a man can stand: the place is a well, a door)
       if (!n.arrived || n.arrivedAt !== locationId) { n.arrived = true; n.arrivedAt = locationId; this.g.bus.emit('NpcArrived', { entityId: n.id, locationId: locationId ?? null }); }
       if (n.task === 'walk_to') n.task = null;
       return true;
@@ -915,15 +985,17 @@ export class MissionWorld {
     this.step(n, goal, dt, speed, 0);
     return true;
   }
-  // a straight step (the preview's people have no path finding; on the built tiles game.moveToward walks round walls)
+  // a step toward the goal: ways.js; what is below it is for things on the water (a boat) and with ways.on = false
   step(n, goal, dt, speed, stopAt) {
+    if (this.headway && flat(goal).distanceTo(flat(n.pos)) > stopAt + 1e-3 && this.headway.watch(n, goal, dt, stopAt)) return;
+    if (this.ways.walk(n, goal, dt, speed, stopAt)) return;          // through the gates and streets, never through a wall (ways.js)
     const to = flat(goal).sub(flat(n.pos)); const len = to.length() - stopAt;
     if (len <= 1e-3) return;
     const s = Math.min(len, speed * dt);
     if (n.rig !== undefined && this.g.world.heightAt(this.g.sceneOf(n.pos), false) !== null && s < 1.5) {
       const tgt = n.pos.clone().addScaledVector(to.normalize(), s);
       if (this.g.moveToward(n, tgt, dt, speed)) return;
-      if ((n.blocked || 0) < 2) return;                       // stuck at a wall for 2 s: go straight on (no path finding)
+      if ((n.blocked || 0) < 2) return;
     }
     const next = n.pos.clone().addScaledVector(to.normalize(), s);
     const at = this.g.onGround(next); this.moveThing(n, n.escort && !this.isProp(n) ? this.afloat(at) : at); n.speed = speed; n.walkDir = to;
@@ -932,7 +1004,9 @@ export class MissionWorld {
   // ------------------------------------------------------------ every logic step
   update(dt, t) {
     const g = this.g; const hero = g.heroF0();
-    this.updateCut(dt); this.dropFarTalk(dt);
+    (this.headway || (this.headway = new Headway(g))).frame(t);
+    this.ways.tick(dt);
+    this.updateCut(dt); this.dropFarTalk(dt); this.loads.update(dt); this.works.update(dt); this.dangers.update(dt); this.tow.update(dt); this.rings.update(dt); this.boat.update(dt);
     if (this.ox && !g.runner.ctx) this.leaveCart();
     const seat = g.c.heroControls && (g.c.heroControls.mount.riding || g.c.heroControls.mount.driving);
     for (const n of g.npcs.values()) if (n.pace) this.paceCar(n, !!seat);

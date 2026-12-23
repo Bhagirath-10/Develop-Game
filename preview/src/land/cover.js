@@ -7,6 +7,16 @@ import { gridHeight } from './build.js';
 import { hash2 } from './noise.js';
 import { landPlot } from './plots.js';
 export { landPlot };
+import { CLEAR_KM } from './spec.js';
+// the plot a crop or its stubble stands on at absolute metres x, y, or null: the land there (L: farm, forest, road
+// (0..1), h) a field, not under the forest, off the roads and the water, not by a bund, and not within 35 m of a
+// place a mission uses (spec.js greenPlace says where it may).  test_places.mjs asks the same.
+export function cropPlot(L, x, y, fn) {
+  if (L.farm < 0.45 || L.forest > 0.35 || L.road > 0.3 || L.h < 1) return null;
+  const pl = landPlot(x, y); if (pl.edge < 0.7) return null;
+  if (fn && fn.clearDist(x / 1000, y / 1000) < CLEAR_KM) return null;
+  return pl;
+}
 
 // ---------------------------------------------------------------- the plots (the same numbers as terrain.js landPlot)
 // ---------------------------------------------------------------- the shapes (1 m units)
@@ -73,13 +83,16 @@ export class LandCover {
       im.setMatrixAt(n[kind], _m.compose(_p, _q, _s)); im.setColorAt(n[kind], _c.setRGB(r, g, b)); n[kind]++;
     };
     const onTile = (x, y) => !!this.world.tileAt(x / 1000, y / 1000);
+    // (nothing is sown on ground a story place needs open: locations.json clear_radius_m)
+    const open = ((this.fn.s && this.fn.s.spots) || []).filter((q) => q[4] > 0 && Math.hypot(q[0] * 1000 - PX, q[1] * 1000 - PY) < q[4] + this.Rc + 2).map((q) => [q[0] * 1000, q[1] * 1000, q[4] * q[4]]);
     // the crops: a clump every half metre on the sown plots
     const Rc = this.Rc, cc = this.cc;
     for (let gy = Math.floor((PY - Rc) / cc); gy <= Math.ceil((PY + Rc) / cc); gy++) for (let gx = Math.floor((PX - Rc) / cc); gx <= Math.ceil((PX + Rc) / cc); gx++) {
       const x = (gx + 0.2 + hash2(gx, gy, 31) * 0.6) * cc, y = (gy + 0.2 + hash2(gx, gy, 32) * 0.6) * cc;
       if ((x - PX) ** 2 + (y - PY) ** 2 > Rc * Rc) continue;
-      const L = this.look(x / 1000, y / 1000); if (!L || L.farm < 0.45 || L.forest > 0.35 || L.road > 0.3 || L.h < 1 || onTile(x, y)) continue;          // (no crop under the forest)
-      const pl = landPlot(x, y); if (pl.edge < 0.7) continue;
+      if (open.some((q) => (x - q[0]) ** 2 + (y - q[1]) ** 2 < q[2])) continue;
+      const L = this.look(x / 1000, y / 1000); if (!L || onTile(x, y)) continue;
+      const pl = cropPlot(L, x, y, this.fn); if (!pl) continue;
       const t = CROP[pl.kind];
       if (!t) {          // fallow: short dry stubble in tufts; ploughed: bare
         // (in the rows of the reaped crop, 0.6 m apart across the plot; thicker near him, low, a little varied)

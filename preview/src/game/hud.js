@@ -75,7 +75,7 @@ export class Hud {
     this.objBox.classList.toggle('on', !!text);
     if (text) { this.objBox.classList.remove('new'); void this.objBox.offsetWidth; this.objBox.classList.add('new'); }
   }
-  objectiveDistance(m) { const d = this.objBox.querySelector('.d'); if (d) d.textContent = m == null ? '' : ` · ${Math.round(m)}\u00a0${this.t('m')}`; }
+  objectiveDistance(m) { const d = this.objBox.querySelector('.d'); if (d) d.textContent = m == null || m < 5 ? '' : ` · ${Math.round(m)}\u00a0${this.t('m')}`; }      // (no "· 0 m" where he stands: under 5 m the place is here)
   showSubtitle(speaker, text, secs, info) {
     this.render.sub = speaker === null && text == null ? null : { speaker, text, info };
     if (!this.render.sub) { this.subBox.classList.remove('on'); this.subBox.innerHTML = ''; return; }
@@ -108,6 +108,8 @@ export class Hud {
     this.warnBox.innerHTML = text ? `${esc(text)}${left > 0 ? ` <b>${Math.ceil(left)}</b>` : ''}` : '';
     this.lastWarning = text || null;
   }
+  // the one he follows or walks with is getting away (mission.js TargetReachesPlace): the seconds left, or null: close again
+  farWarning(left) { this.showWarning(left === null ? null : this.lang === 'hi' ? 'दूर हो रहे हैं! पास जाएँ' : 'Too far! Get closer', left || 0); }
   // one toast at a time, short: a new one takes the old one's place (they never stack)
   holdFeed(item) {
     (this._held = this._held || []).push(item);
@@ -116,6 +118,7 @@ export class Hud {
   }
   toast(text, secs = 2) {
     if (!text) return;
+    text = String(text).replace(/\s*[:：]\s*$/, '');
     if (typeof document !== 'undefined' && document.getElementById('title2')) { this.holdFeed([esc(text), 'info', Math.max(2, secs), null]); return; }      // (a toast too, as a feed line after the card)
     clearTimeout(this._toastT);
     this.toastBox.textContent = '';
@@ -131,7 +134,10 @@ export class Hud {
   clearBlip(id) { this.blips.delete(id); }
 
   // ---- screens of the glue
+  // "Talk: Champa"; a person with no name of his own: only "Talk"
+  named(word, name) { return name ? `${word}: ${name}` : word; }
   prompt(keyLabel, text) {
+    if (text) text = text.replace(/\s*[:：]\s*$/, '');
     // touch: no key sign (the hero's context button does it there, src/ui/controls.js)
     // a controller: the pad's Y does the mission's prompt (the hero's context button, src/game/player/hero.js)
     this.promptBox.innerHTML = text ? `${keyCap(keyLabel, 'Y')}${inputMode() === 'kb' ? ' ' : ''}${esc(text)}` : '';
@@ -159,8 +165,9 @@ export class Hud {
   tickCard(dt) { if (this.cardLeft > 0 && (this.cardLeft -= dt) <= 0) this.card.classList.remove('on'); }
   letterboxOn(on) { this.letterbox.classList.toggle('on', on); this.root.classList.toggle('cine', on); }
   startCard(def, text, chapterName) {
-    const where = chapterName || (def.chapter == null ? this.t('kind_' + def.kind) : this.t('school'));
-    startCard(this.card, def, text, this.lang, `${def.chapter != null ? `${this.t('chapter')} ${def.chapter} · ` : ''}${where}`);
+    // (a chapter's own name, never chapter 1's for another chapter: "CHAPTER 14 · SCHOOL OF ARMS" when the names were not read)
+    const where = chapterName || (def.chapter == null ? this.t('kind_' + def.kind) : '');
+    startCard(this.card, def, text, this.lang, [def.chapter != null ? `${this.t('chapter')} ${def.chapter}` : '', where].filter(Boolean).join(' · '));
     this.cardLeft = 5;           // seconds of game time (the glue counts it down, so a slow computer still shows it)
   }
   choices(list, pick, opts) {

@@ -46,7 +46,7 @@ fs.rmSync(OUT, { recursive: true, force: true });
 
 // ---------------------------------------------------------------- settings
 const SMALL_TILE_MB = 0.45;         // a tile beside the first one whose two models are under this (zipped) is in the first pack
-const FIRST_BODIES = ['b_padati_1', 'b_townswoman_1', 'b_townsman_old'];   // who stands in while the rest is downloaded
+const FIRST_BODIES = ['b_padati_1', 'b_townswoman_1', 'b_townswoman_2', 'b_townsman_old'];   // who stands in while the rest is downloaded
 const FIRST_PROPS = ['archery_target', 'weapon_rack'];   // chapter 1's range and armoury
 const FIRST_ANIMALS = ['horse'];                          // the horse chapter 1 lends (and every ride)
 const STORED = new Set(['.jpg', '.jpeg', '.png', '.webp', '.woff2', '.ktx2', '.ogg', '.mp3']);   // as android/app/build.gradle noCompress

@@ -4,7 +4,7 @@
 // skips the rest of it) and stops the robot at the first line, so that the picture really drawn can be looked at too.
 export function watchFaces({ nowait } = {}) {
   window.__preview.game.autopilot().peek((g, ap) => {
-    const W = window.__faces = { lines: 0, scenes: 0, bad: [], ready: null }, seen = new Set();
+    const W = window.__faces = { lines: 0, scenes: 0, bad: [], other: [], ready: null }, seen = new Set();
     if (nowait) g.hub.npcs.bodyThere = () => true;       // the control: the scene does not wait for the bodies
     const decide = ap.decide.bind(ap); ap.decide = (dt) => { if (!ap.paused) decide(dt); };       // a robot that stands still does not skip the scene either
     let busy = false;
@@ -17,6 +17,7 @@ export function watchFaces({ nowait } = {}) {
           if (!l.speaker || l.speaker === 'narrator') return;
           g.onLine({ conversation: e.conversation, index, speaker: l.speaker, key: l.text && l.text.key }); W.lines++;
           const fault = g.cine.who.speaker ? g.sceneFault(true) : `${l.speaker} is not there`;
+          const sp = g.cine.who.speaker; if (sp && sp !== 'hero' && sp.npcId !== l.speaker && sp.localId !== l.speaker) W.other.push(`${l.speaker} is not there, the picture shows ${sp.npcId || sp.id}`);
           if (fault) W.bad.push(`${e.conversation} line ${index + 1}: ${fault}`);
         });
         g.onLine(e);

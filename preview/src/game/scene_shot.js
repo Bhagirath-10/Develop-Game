@@ -12,6 +12,9 @@ const mount = (g) => (g.c.heroControls && g.c.heroControls.mount) || {};
 export const heroSits = (g) => !!(g.sys.vehicle || mount(g).riding || mount(g).driving);
 const yawOf = (g, x) => (x === 'hero' ? g.state.yaw : x.yaw);
 
+// what somebody carries or wears stiffly (a spear, a bundle of bows, a shield), not his skinned body
+function carried(o) { const out = []; if (o) o.traverse((m) => { if (m.isMesh && !m.isSkinnedMesh && m.visible) out.push(m); }); return out; }
+
 // does somebody's head or trunk lie on the line from the camera to a face?  He is a post of the width of a head above
 // the shoulders and of a trunk below; the nearer he stands to the face, the more room the face itself needs
 function covers(at, cam, f, seated, wide = 0) {
@@ -35,6 +38,9 @@ export function shotFault(g, cam, who, listener, nice) {
   for (const n of g.npcs.values()) if (n !== who && !n.gone && n.loaded && n.pos && covers(g.face(n), c, f, false, n === listener ? 0 : 0.06)) return `${n.npcId || n.id} covers ${name}`;
   const ray = new THREE.Raycaster(), d = f.clone().sub(c), len = d.length(); ray.set(c, d.divideScalar(len)); ray.camera = cam; ray.near = 0; ray.far = Math.max(0.1, len - 0.35);
   for (const q of g.props.values()) if (q.obj && ray.intersectObject(q.obj, true).some((h) => !h.object.isSprite)) return `${q.model} covers ${name}`;
+  const obj = (x) => (x === 'hero' ? g.c.hero.obj : x && x.obj), near = [...new Set([who, listener])].filter(Boolean);
+  for (const x of near) if (ray.intersectObjects(carried(obj(x)), false).length) return `what ${x === 'hero' ? 'the hero' : x.npcId || x.id} carries covers ${name}`;
+  const ground = g.world.heightAt(c, false); if (ground !== null && ground !== undefined && c.y < ground + 0.15) return 'the camera is in the ground';
   if (!g.lineOfSight(c, f) || !g.lineOfSight(f, c)) return `a wall covers ${name}`;
   if (nice) for (const n of ['hero', ...g.npcs.values()]) {
     if (n === who || (n !== 'hero' && (n.gone || !n.loaded || !n.pos))) continue;
@@ -54,11 +60,11 @@ function place(g, way, speaker, listener, told) {
   const S = g.face(speaker), high = told ? 0.35 + Math.max(0, Math.min(0.9, g.face('hero').y - S.y)) : 0.04;        // the teller's picture: from a little above, on one who lies there most of all
   if (way.a !== undefined) {
     const y = way.yaw + way.a;
-    return { pos: S.clone().add(V(Math.sin(y) * way.r, high, Math.cos(y) * way.r)), look: S.clone().add(V(0, -0.1, 0)) };
+    return { pos: S.clone().add(V(Math.sin(y) * way.r, high, Math.cos(y) * way.r)), look: S.clone().add(V(0, -0.1, 0)), over: S };
   }
   const L = g.face(listener), d = flat(S.clone().sub(L)).normalize(), right = V(-d.z, 0, d.x);
   const low = Math.max(0, Math.min(1, (L.y - S.y - 0.3) / 0.5));      // he sits at the listener's feet: further out and higher, past the shoulder and the shield
-  return { pos: L.clone().addScaledVector(d, -0.95 - 0.15 * low).addScaledVector(right, way.side * (0.55 + 0.3 * low)).add(V(0, 0.12 + 0.25 * low + way.up, 0)), look: S.clone().add(V(0, -0.08, 0)) };
+  return { pos: L.clone().addScaledVector(d, -0.95 - 0.15 * low).addScaledVector(right, way.side * (0.55 + 0.3 * low)).add(V(0, 0.12 + 0.25 * low + way.up, 0)), look: S.clone().add(V(0, -0.08, 0)), over: L };        // over: from whom the camera is drawn in when a wall comes between (game.js camClear)
 }
 const see = (cam, sh) => { cam.position.copy(sh.pos); cam.lookAt(sh.look); cam.updateMatrixWorld(true); cam.matrixWorldInverse.copy(cam.matrixWorld).invert(); return cam; };
 let eye = null;
@@ -68,7 +74,7 @@ export function sceneShot(g, w) {
   const speaker = w.speaker || w.told, { listener } = w, now = performance.now();
   if (!w.way || (w.fault && !w.again && now - w.since > 700)) {
     eye = eye || g.camera.clone(); eye.projectionMatrix.copy(g.camera.projectionMatrix); eye.projectionMatrixInverse.copy(g.camera.projectionMatrixInverse);
-    w.again = !!w.way; w.since = now; let first = null, plain = null;
+    w.again = !!w.way; w.since = now; g.shotPlans = (g.shotPlans || 0) + 1; let first = null, plain = null;
     for (const way of ways(g, speaker, listener, !w.speaker)) {
       way.yaw = yawOf(g, speaker); see(eye, place(g, way, speaker, listener, !w.speaker)); const fault = shotFault(g, eye, speaker, listener);
       if (!first) first = { way, fault }; if (fault) continue;
@@ -90,6 +96,20 @@ export function toldOf(g, lines, index, ent) {
   for (let i = index + 1; i < lines.length; i++) { const x = ent(lines[i].speaker); if (here(x)) return x; }
   let best = null, bd = 9;
   for (const n of g.npcs.values()) if (here(n) && !n.retired) { const d = flat(g.heroF0().sub(n.pos)).length(); if (d < bd) { bd = d; best = n; } }
+  return best;
+}
+
+// the one a line names when the mission's own lookup found nobody (a person sent home or kept for a later scene still
+// stands there): any person of the mission with that id, not gone; else the nearest other person within 12 m of the
+// hero (the line is spoken by someone near; the camera frames the two rather than the hero alone: doc 20 #10)
+export function findPerson(g, id, hero) {
+  if (!id || id === 'narrator' || id === 'hero') return null;
+  let best = null, bd = 12;
+  for (const n of g.npcs.values()) {
+    if (n.gone || !n.pos) continue;
+    if (n.npcId === id || n.localId === id) return n;
+    if (hero) { const d = Math.hypot(n.pos.x - hero.x, n.pos.z - hero.z); if (d < bd && !(g.sys && g.sys.isFoe(n))) { bd = d; best = n; } }
+  }
   return best;
 }
 

@@ -30,7 +30,7 @@ const CSS = `
 #te .te-btn.sel { border: 2px solid #e3ad4a; box-shadow: 0 0 0 3px rgba(227,173,74,0.3); }
 #te .te-btn.drag { cursor: grabbing; border-color: #fff; }
 #te .te-btn.bad { border-color: #e2553a; box-shadow: 0 0 0 3px rgba(226,85,58,0.45); }
-#te .te-panel { position: absolute; top: 50%; transform: translateY(-50%); width: 230px; padding: 10px 14px; border-radius: 8px; background: rgba(14,11,8,0.92); border: 1px solid rgba(255,244,222,0.22); display: none; }
+#te .te-panel { position: absolute; top: 50%; transform: translateY(-50%); width: 260px; box-sizing: border-box; padding: 10px 14px; border-radius: 8px; background: rgba(14,11,8,0.92); border: 1px solid rgba(255,244,222,0.22); display: none; }
 #te .te-panel.on { display: block; }
 #te .te-panel h4 { margin: 0 0 6px; font-size: 14px; color: #e3ad4a; }
 #te .te-panel label { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; }
@@ -102,8 +102,11 @@ export function openTouchEditor(o = {}) {
     panel.querySelector('h4').textContent = sel === 'context' ? hmw(lang, 'use') : w(word[2]);
     sizeIn.value = Math.round((rec.k || 1) * 100); opIn.value = Math.round((rec.o ?? globalOp()) * 100);
     const [sb, ob] = panel.querySelectorAll('b'); sb.textContent = sizeIn.value + '%'; ob.textContent = opIn.value + '%';
-    // on the other side of the screen from the button
-    panel.style.left = p.x > G.W / 2 ? Math.max(G.ML, Math.round(G.W * 0.18)) + 'px' : ''; panel.style.right = p.x > G.W / 2 ? '' : Math.max(G.MR, Math.round(G.W * 0.18)) + 'px';
+    // at the far edge of the other side of the screen: never over the button it is about (it reached past the middle and lay
+    // on the inner buttons of a small phone); narrower where the room is short
+    const right = p.x > G.W / 2, room = (right ? p.x - p.s / 2 - G.ML : G.W - G.MR - p.x - p.s / 2) - 12;
+    panel.style.width = Math.max(180, Math.min(260, Math.round(room))) + 'px';
+    panel.style.left = right ? G.ML + 'px' : ''; panel.style.right = right ? '' : G.MR + 'px';
     panel.classList.add('on');
   };
   const no = (b) => { b.classList.add('bad'); msg.classList.add('on'); clearTimeout(msgT); msgT = setTimeout(() => { msg.classList.remove('on'); draw(); }, 900); };
@@ -121,7 +124,7 @@ export function openTouchEditor(o = {}) {
       if (!d || d.id !== e.pointerId) return;
       const dx = e.clientX - d.x0, dy = e.clientY - d.y0;
       if (!d.moved && Math.hypot(dx, dy) < 6) return;
-      d.moved = true; b.classList.add('drag');
+      d.moved = true; b.classList.add('drag'); panel.classList.remove('on');       // (out of the way while it moves; back on the far side when he lets go)
       const x = d.px + dx, y = d.py + dy; b.style.left = x + 'px'; b.style.top = y + 'px';
       b.classList.toggle('bad', !fits(G, { x, y, s: P[n].s }, others(n)));
     });

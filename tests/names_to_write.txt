@@ -277,7 +277,6 @@ npc_x_trigarta_archer_old              Trigarta archer old | त्रिगर�
 npc_x_trigarta_captain                 Trigarta captain | त्रिगर्त नायक | speaks | ch12_deed_herds_scout
 npc_x_trigarta_guard                   Trigarta guard | त्रिगर्त पहरेदार | label | ch08_the_western_march
 npc_x_trigarta_hothead_old             Trigarta hothead old | त्रिगर्त उग्र युवक बूढ़ा | label | ch08_the_western_march
-npc_x_trigarta_hothead_young           Trigarta hothead young | त्रिगर्त उग्र युवक युवा | label | ch08_the_western_march
 npc_x_trigarta_lord                    Trigarta lord | त्रिगर्त स्वामी | speaks | ch08_the_western_march
 npc_x_trigarta_prince                  Trigarta prince | त्रिगर्त राजकुमार | speaks | ch18_the_white_horse
 npc_x_trigarta_rider                   Trigarta rider | त्रिगर्त सवार | speaks | ch12_deed_herds_scout
