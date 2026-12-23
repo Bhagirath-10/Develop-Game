@@ -50,10 +50,11 @@ try {
     r.cost = await E(() => window.lab.cost()); check(`${id}: no draw call and no triangle more`, r.cost.after.calls <= r.cost.before.calls && r.cost.after.triangles <= r.cost.before.triangles, r.cost);
     // the light bodies of the phone and the coarse one he has some metres off; and an archer's clip, which stands side-on
     for (const far of [false, true]) {
-      if (await E((f) => window.lab.far(f), far) === null && far) continue; const m = await E(() => window.lab.measure(true, 'gallop')), t = await E(() => window.lab.tears()), who = `${id} ${far ? 'far off' : 'near'}`;
+      if (await E((f) => window.lab.far(f), far) === null && far) continue; const m = await E(() => window.lab.measure(true, 'gallop')), t = await E(() => window.lab.tears()), off = await E(() => (window.lab.measure(true, 'stand'), window.lab.standOff())), who = `${id} ${far ? 'far off' : 'near'}`;
       check(`${who}: his cloth is one sheet with one hem, no tears`, t <= 2, t);
       check(`${who}: his thighs are covered, no cloth in the horse`, m.bare_thigh_pct < 12 && m.cloth_in_pct < 2 && m.deepest_cm < 3, m);
-      if (SHOTS) for (const v of ['left', 'back', 'croup']) { await E((v) => window.lab.show(true, v), v); await page.screenshot({ path: path.join(OUT, `${id}_${far ? 'far' : 'near'}_${v}.jpg`), type: 'jpeg', quality: 88 }); }
+      if (process.env.LOG) console.log('off', who, JSON.stringify(off), JSON.stringify(await E(() => window.lab.standOff(8))));
+      if (SHOTS) for (const v of ['left', 'back', 'croup', 'rump']) { await E((v) => window.lab.show(true, v), v); await page.screenshot({ path: path.join(OUT, `${id}_${far ? 'far' : 'near'}_${v}.jpg`), type: 'jpeg', quality: 88 }); }
     }
     await E(() => window.lab.far(false)); await E(() => window.lab.clip('bow_hold')); const bow = await E(() => window.lab.measure(true, 'stand'));
     check(`${id} aiming a bow: his hips stay astride, his cloth lies as before`, bow.bare_thigh_pct < 12 && bow.cloth_in_pct < 2, bow); await E(() => window.lab.clip(null));
