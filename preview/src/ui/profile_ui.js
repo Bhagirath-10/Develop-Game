@@ -125,7 +125,7 @@ export class ProfileUi {
     });
     const btns = back.querySelector('.md-btns'); const inp = back.querySelector('input');
     const mk = (id, label, fn, cls) => { const b = el('button', 'ui-btn ' + cls, btns, esc(label)); b.type = 'button'; b.dataset.f = 'modal'; b.dataset.ui = 'edit_' + id; b.addEventListener('click', fn); return b; };
-    mk('delete', this.w('delete'), () => { close(); u.confirm(this.w('delete_q', { name: p.name }), () => this.remove(p.id)); }, 'pf-del');
+    mk('delete', this.w('delete'), () => { close(); u.confirm(this.w('delete_q', { name: p.name }), () => this.remove(p.id), null, true); }, 'pf-del');
     const sv = mk('save', this.w('save'), () => { updateProfile(p.id, { name: inp.value, crest: pick, color: CREST_COLOR[pick] }); close(); u.render(); }, 'gold');
     u.modal = { cancel: close };
     u.focusGroup = 'modal'; u.focusEl(sv);
