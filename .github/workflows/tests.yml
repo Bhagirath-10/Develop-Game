@@ -83,6 +83,7 @@ jobs:
           node test_mappaint.mjs
           node test_roads_ground.mjs
           node test_whole_houses.mjs
+          node test_street_lanes.mjs
           node test_turns.mjs
           node test_places.mjs
           node test_army_dry.mjs
