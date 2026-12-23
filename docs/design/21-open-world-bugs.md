@@ -6,9 +6,9 @@ First checked on 22 December 2026 against `dev` (3491cc3) by reading the code. E
 
 | status | meaning | count |
 |---|---|---|
-| fixed | in the game, and the check named beside it passed | 63 |
+| fixed | in the game, and the check named beside it passed | 64 |
 | fixed, no check yet | in the game, read in the code, but no check of its own has passed | 11 |
-| still open | something of it is in the game now; section 0 says what, and who should do it | 9 |
+| still open | something of it is in the game now; section 0 says what, and who should do it | 8 |
 | safe | the code rules it out, for the reason given in section 3 | 40 |
 | does not apply | our game has no such system | 3 |
 | all | | 126 |
@@ -27,9 +27,9 @@ The checks: `test_openworld.mjs` (node, 36 of 36), `test_solid_rules.mjs` (node,
 | 3 | A2 | The fallen lie through walls, through feet, stiff or half in the ground | solid.js lie, lieClear. Left: in a narrow lane a fallen man lay up to 88 cm in a wall | GitHub, run solid8: passes by a wall, FAILS in the lane | ui10/solid: written (83e41e53), its test is queued (run solid9) |
 | 9 | A6 | People walk through a house when they cannot get round it | detour.js: a way round over the walk grid. Left: with no way found he walks straight through the house in plain sight after 6 s (detour.js walk, last lines) | none of its own | int/walls (works on the same ways) |
 | 11 | A9 | A companion jumps to the player in plain sight, or is left behind | systems.js keepNear: a free spot. Left: past 14 m it is still a jump, maybe in the picture | none of its own | ui10/solid |
-| 20 | C2 | The lock takes someone behind a wall | melee.js behindWall, bow.js best. Left: with the open foe at 9 m nothing was locked | GitHub, run fair2: FAILS on the computer | ui8/combat: written (3563d419), its test is running (fair5) |
+| 20 | C2 | The lock takes someone behind a wall | melee.js behindWall, bow.js best; sight.js: a ray that meets something at once (it starts inside or under it, a low eave over a man by a house) is not asked, the other end is (3563d419): with the open foe at 9 m nothing was locked there, every way read as blocked | test_combat "doc 21 C2" (desktop, a house 110 m from the start; the test also says what blocks) | ui8/combat: written, its GitHub run is waiting |
 | 24 | M6 | The app is removed or the browser cleared: all is gone | saves_safe.js fileRow: all saves to a file and back. Left: the Android app has no download handler and no file chooser (MainActivity.java), so both buttons do nothing in the APK, where the loss matters most | works in a desktop browser (test_saves) | whoever builds the APK; else ui10/research |
-| 37 | B5 | The last foe is far off and never comes | systems.js:874 lets a foe come from up to 160 m. Left: it is never reached: tactics.js drive lets a foe who has not seen the hero stand beyond 18, 28 or 40 m (Easy, Normal, Hard) and returns first | none of its own | ui8/combat |
+| 37 | B5 | The last foe is far off and never comes | **fixed** (fce37a48): tactics.js tick: in a mission's fight with no foe engaged for 10 s (the hero not sneaking) the nearest is told of him and comes, from up to 160 m (a foe further than 160 m from the hero gives up) | test_combat "doc 21 B5": ch17's bandits 100 m off, the hero waiting: one came in 39 game s (wanted: 45); local, phone: passes | ui8/combat |
 | 60 | S4 | A race's rivals drive through the trees beside the course and through the hero's chariot at the start | rivals ignore what stands beside the course | none of its own | int/walls: written (8478bac5), not joined |
 | 61 | S5 | A townsman's cart stands with its pole in a wall | seen once in a picture of the full page | none of its own | ui10/solid |
 
@@ -37,7 +37,7 @@ The checks: `test_openworld.mjs` (node, 36 of 36), `test_solid_rules.mjs` (node,
 
 | rank | id | problem | what was done | the check to write | who (proposal) |
 |---|---|---|---|---|---|
-| 17 | A7 | A blow knocks a man into a wall, a tree or another man | tactics.js landAt asks the wall and the free spot; melee.js knock asks solid.clearAt | 200 random blows by walls, trees and in crowds: 0 bodies inside anything | ui8/combat |
+| 17 | A7 | A blow knocks a man into a wall, a tree or another man | tactics.js landAt: solid.js stepClear and free when solid is on; else the push is shortened (all, two thirds, a third) until the way (wallAhead), the spot (no trunk, no body within 0.6 m) are free (fce37a48) | test_combat "doc 21 A7": 200 blows by a house wall and in a crowd of four, desktop: 0 bodies through a wall, into a trunk or another body; its GitHub run is waiting | ui8/combat |
 | 19 | B4 | People walk into the river and on along its bed | game.js stepClear: stops at 0.5 m of water | lead a person across the ghat: his feet never lower than 0.5 m under the water | ui10/research |
 | 26 | A5 | People stand in raised floors and steps | game.js ground: the top of a plinth up to 0.65 m | walk a person over every raised floor of tile t_08_09: feet within 0.1 m of the floor under him | ui10/research |
 | 30 | B1 | Someone the mission needs stands still for ever | detour.js: out of sight with no way, set at his goal after 8 s | block a led person with a wall: arrives in under 40 s | int/walls |
@@ -71,7 +71,7 @@ Done on: ui10/solid.
 | 19 | B4 | People walk into the river and on along its bed | fixed, **no check yet** | game.js stepClear: stops at 0.5 m of water | none of its own | S | lead a person across the ghat: his feet never lower than 0.5 m under the water |
 | 26 | A5 | People stand in raised floors and steps | fixed, **no check yet** | game.js ground: the top of a plinth up to 0.65 m | the town walk of the detector (30 s, no foot in the ground) | S | walk a person over every raised floor of tile t_08_09: feet within 0.1 m of the floor under him |
 | 30 | B1 | Someone the mission needs stands still for ever | fixed, **no check yet** | detour.js: out of sight with no way, set at his goal after 8 s | none of its own | S | block a led person with a wall: arrives in under 40 s |
-| 37 | B5 | The last foe is far off and never comes | **still open** | systems.js:874 lets a foe come from up to 160 m. Left: it is never reached: tactics.js drive lets a foe who has not seen the hero stand beyond 18, 28 or 40 m (Easy, Normal, Hard) and returns first | none of its own | S | one foe at 100 m: in a fight within 45 s |
+| 37 | B5 | The last foe is far off and never comes | fixed | tactics.js tick (fce37a48): after 10 s of a mission's fight with no foe engaged, the nearest comes, from up to 160 m | test_combat "doc 21 B5": 100 m off, came in 39 game s (local, phone) | S | one foe at 100 m: in a fight within 45 s |
 | 60 | S4 | A race's rivals drive through the trees beside the course and through the hero's chariot at the start | **still open** | rivals ignore what stands beside the course | none of its own | M | a race: no rival in a wall, a tree or a chariot |
 | 61 | S5 | A townsman's cart stands with its pole in a wall | **still open** | seen once in a picture of the full page | none of its own | S | every standing cart of the town: no part in a collider |
 
@@ -218,7 +218,7 @@ Ranked by how often a player will meet it in our game now, then by how much it c
 | 34 | E4 | Punished for riding past | fixed | S | P5 |
 | 35 | G4 | A person's body comes late | fixed | S | P5 |
 | 36 | M5 | After a load he, or his car, stands inside something | fixed | S | P2 |
-| 37 | B5 | The last foe is far off and never comes | **still open** | S | P1 |
+| 37 | B5 | The last foe is far off and never comes | fixed | S | P1 |
 | 38 | E3 | Everything wants the player at once | fixed | M | P5 |
 | 39 | M4 | The old save is taken for the new one | fixed | S | P4 |
 | 40 | A16 | A hole at the edge of a map piece: walls of the next tile do not count | fixed, **no check yet** | S | P2 |
@@ -278,7 +278,7 @@ Ranked by how often a player will meet it in our game now, then by how much it c
 | B2 | A friend dies by himself and the mission fails | San Andreas, V | [P: missions that rely on others](https://www.sportskeeda.com/gta/5-gta-san-andreas-missions-cj-rely-npcs) | "stands around and keeps taking bullets" | safe | game/systems.js:588 (foes strike only the hero); 52 missions fail on a death, none by foes' own blows | A friend is hurt only by a mission's own event. | – | – |
 | B3 | Riders pass through walls | III, SA | [W: glitches in GTA III](https://gta.wiki/w/Glitches_in_GTA_III), [W: glitches in San Andreas](https://gta.wiki/w/Glitches_in_GTA_San_Andreas) | cars through barriers | fixed | ui8/combat tactics.js:418 go (no test at all) | Test with mountBlocked; turn away early. | S | P3 |
 | B4 | People walk into the river and on along its bed | San Andreas, III DE | [D: Obbe Vermeij on people walking into the water](https://www.gamesradar.com/games/grand-theft-auto/gta-san-andreas-tech-lead-busts-a-widely-believed-myth-says-the-suicidal-pedestrians-are-simply-unaware-of-the-water-between-them-and-their-destination), [O: GTA Trilogy update 1.04 notes](https://support.rockstargames.com/articles/6e6MeU5TnW1dGWUtFPBUa7/grand-theft-auto-the-trilogy-the-definitive-edition-title-update-notes-1-04-playstation-5-playstation-4-xbox-series-x-s-xbox-one-switch-pc) | a myth for 20 years: "simply unaware of the water" | fixed, **no check yet** | game/game.js:703 moveToward, 732 stepClear (no water test) | Stop at 0.5 m of water; the town walkers already do (townlife.js standOk). | S | P1 |
-| B5 | The last foe is far off and never comes | III DE | [O: GTA Trilogy update 1.04 notes](https://support.rockstargames.com/articles/6e6MeU5TnW1dGWUtFPBUa7/grand-theft-auto-the-trilogy-the-definitive-edition-title-update-notes-1-04-playstation-5-playstation-4-xbox-series-x-s-xbox-one-switch-pc) | kills not counted; patched | **still open** | game/systems.js:203 (only over 150 m), 586 (moves only within 60 m) | A foe 60 to 150 m away just stands. After 20 s without a foe within 40 m bring the nearest one on. | S | P1 |
+| B5 | The last foe is far off and never comes | III DE | [O: GTA Trilogy update 1.04 notes](https://support.rockstargames.com/articles/6e6MeU5TnW1dGWUtFPBUa7/grand-theft-auto-the-trilogy-the-definitive-edition-title-update-notes-1-04-playstation-5-playstation-4-xbox-series-x-s-xbox-one-switch-pc) | kills not counted; patched | fixed | game/systems.js:203 (only over 150 m), 586 (moves only within 60 m) | A foe 60 to 150 m away just stands. After 20 s without a foe within 40 m bring the nearest one on. | S | P1 |
 
 ### C · Blows, aim and targets
 

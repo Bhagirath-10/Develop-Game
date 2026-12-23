@@ -271,7 +271,10 @@ try {
     await o.ctx.close();
   }
   if (part('touchplay')) {
-    for (const [mid, stage, place, limit] of [['ch14_the_first_morning_p', 'breach', 'loc_vajra_slot_p', 420], ['ch15_outside_the_wheel_k', 'mace', 'loc_chakravyuha_mouth', 420]].filter((_, i) => !process.env.MC_TOUCH || String(i + 1) === process.env.MC_TOUCH)) {
+    // (3 to 5: one fight each of chapters 9, 12 and 17, played only when MC_TOUCH names them: the fairness of fights, tactics.js)
+    for (const [mid, stage, place, limit] of [['ch14_the_first_morning_p', 'breach', 'loc_vajra_slot_p', 420], ['ch15_outside_the_wheel_k', 'mace', 'loc_chakravyuha_mouth', 420],
+      ['ch09_gates_of_the_rajasuya', 'brawl', 'loc_rajasuya_gate', 420], ['ch12_deed_herds_of_matsya', 'plain_battle', 'loc_matsya_ghosha_1', 420], ['ch17_the_blind_kings_road_k', 'road_bandits', 'loc_kurujangala_road_shrine', 420]]
+      .filter((_, i) => (!process.env.MC_TOUCH && i < 2) || String(i + 1) === process.env.MC_TOUCH)) {
       step(`touchplay: ${mid} ${stage}`);
       const dev = playwright.devices['Pixel 7 landscape'];
       // (the game slowed to a third: a test browser draws a few frames a second, a player sees thirty; so the bot can
