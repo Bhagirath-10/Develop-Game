@@ -250,7 +250,7 @@
         {
           "do": "set_flag",
           "flag": "ch04.watch_words",
-          "value": "first|watch|four|at|gate|second|watch|two|third|watch|sleeps|by|fire"
+          "value": "first_watch|four_at_the_gate|second_watch|only_two|third_watch|sleeps_by_the_fire"
         },
         {
           "do": "set_blip",

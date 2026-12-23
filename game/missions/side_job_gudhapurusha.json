@@ -377,7 +377,7 @@
           "target": "npc_o_sumukha",
           "minigame": "recite_message",
           "params": {
-            "message_text": "the|gandhara|man|pays|the|dice|keeper|his|watcher|went|to|the|house|of|shakuni",
+            "message_text": "the_gandhara_man|pays_the_dice_keeper|his_watcher|went_to_the_house|of_shakuni",
             "mistakes_counter": "mistakes",
             "show_words_s": 0
           }
