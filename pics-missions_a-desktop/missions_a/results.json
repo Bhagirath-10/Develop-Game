@@ -1,0 +1,450 @@
+[
+ {
+  "name": "ch01_school_of_arms: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch01_school_of_arms: reaches its new stages the_shove",
+  "ok": true
+ },
+ {
+  "name": "ch01_school_of_arms: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch01_ekalavya: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch01_ekalavya: reaches its new stages the_boar",
+  "ok": true
+ },
+ {
+  "name": "ch01_ekalavya: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch01_iron_for_the_smith: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch01_iron_for_the_smith: reaches its new stages (twists inside old stages)",
+  "ok": true
+ },
+ {
+  "name": "ch01_iron_for_the_smith: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch01_raising_the_arena: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch01_raising_the_arena: reaches its new stages the_cut_rope",
+  "ok": true
+ },
+ {
+  "name": "ch01_raising_the_arena: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch01_teacher_in_the_river: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch01_teacher_in_the_river: reaches its new stages cloth_thief, second_bather",
+  "ok": true
+ },
+ {
+  "name": "ch01_teacher_in_the_river: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch02_crowd_guard: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch02_crowd_guard: reaches its new stages lost_child, both_sides",
+  "ok": true
+ },
+ {
+  "name": "ch02_crowd_guard: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch02_karnas_challenge: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch02_karnas_challenge: reaches its new stages the_lane",
+  "ok": true
+ },
+ {
+  "name": "ch02_karnas_challenge: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch02_race_for_anga: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch02_race_for_anga: reaches its new stages (twists inside old stages)",
+  "ok": true
+ },
+ {
+  "name": "ch02_race_for_anga: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch02_sons_of_the_reins: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch02_sons_of_the_reins: reaches its new stages loose_colt",
+  "ok": true
+ },
+ {
+  "name": "ch02_sons_of_the_reins: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch02_the_dice_hall: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch02_the_dice_hall: reaches its new stages cheat_runs",
+  "ok": false
+ },
+ {
+  "name": "ch02_the_dice_hall: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch03_karnas_charge: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch03_karnas_charge: reaches its new stages the_roofs",
+  "ok": true
+ },
+ {
+  "name": "ch03_karnas_charge: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch03_march_of_the_levy: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch03_march_of_the_levy: reaches its new stages the_torch, second_wave",
+  "ok": true
+ },
+ {
+  "name": "ch03_march_of_the_levy: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch03_the_new_border: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch03_the_new_border: reaches its new stages grove_second",
+  "ok": true
+ },
+ {
+  "name": "ch03_the_new_border: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch03_the_second_assault: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch03_the_second_assault: reaches its new stages the_flank, stop_looters",
+  "ok": true
+ },
+ {
+  "name": "ch03_the_second_assault: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch03_wheels_for_the_levy: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch03_wheels_for_the_levy: reaches its new stages snatched",
+  "ok": true
+ },
+ {
+  "name": "ch03_wheels_for_the_levy: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch03_word_to_hastinapura: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch03_word_to_hastinapura: reaches its new stages road_block",
+  "ok": true
+ },
+ {
+  "name": "ch03_word_to_hastinapura: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch04_ashes_of_varanavata: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch04_ashes_of_varanavata: reaches its new stages (twists inside old stages)",
+  "ok": true
+ },
+ {
+  "name": "ch04_ashes_of_varanavata: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch04_escort_to_varanavata: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch04_escort_to_varanavata: reaches its new stages (twists inside old stages)",
+  "ok": true
+ },
+ {
+  "name": "ch04_escort_to_varanavata: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch04_horses_for_varanavata: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch04_horses_for_varanavata: reaches its new stages the_buyer",
+  "ok": true
+ },
+ {
+  "name": "ch04_horses_for_varanavata: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch04_purochanas_mule_car: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch04_purochanas_mule_car: reaches its new stages closed_mouths",
+  "ok": true
+ },
+ {
+  "name": "ch04_purochanas_mule_car: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch04_the_buyers_of_lac: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch04_the_buyers_of_lac: reaches its new stages (twists inside old stages)",
+  "ok": true
+ },
+ {
+  "name": "ch04_the_buyers_of_lac: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch04_the_cart_for_baka: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch04_the_cart_for_baka: reaches its new stages slip_away",
+  "ok": true
+ },
+ {
+  "name": "ch04_the_cart_for_baka: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch04_words_in_a_strange_tongue: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch04_words_in_a_strange_tongue: reaches its new stages the_boy",
+  "ok": true
+ },
+ {
+  "name": "ch04_words_in_a_strange_tongue: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch05_a_stall_in_the_market: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch05_a_stall_in_the_market: reaches its new stages cutpurse",
+  "ok": true
+ },
+ {
+  "name": "ch05_a_stall_in_the_market: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch05_fodder_at_kampilya: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch05_fodder_at_kampilya: reaches its new stages fodder_thief",
+  "ok": true
+ },
+ {
+  "name": "ch05_fodder_at_kampilya: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch05_karna_at_the_bow: passes (autopilot, desktop)",
+  "ok": false
+ },
+ {
+  "name": "ch05_karna_at_the_bow: reaches its new stages the_wheel_men",
+  "ok": false
+ },
+ {
+  "name": "ch05_karna_at_the_bow: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch05_the_bow_contest: passes (autopilot, desktop)",
+  "ok": false
+ },
+ {
+  "name": "ch05_the_bow_contest: reaches its new stages the_stampede",
+  "ok": false
+ },
+ {
+  "name": "ch05_the_bow_contest: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch05_the_kings_camp: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch05_the_kings_camp: reaches its new stages the_ox",
+  "ok": true
+ },
+ {
+  "name": "ch05_the_kings_camp: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch05_the_potters_guests: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch05_the_potters_guests: reaches its new stages (twists inside old stages)",
+  "ok": true
+ },
+ {
+  "name": "ch05_the_potters_guests: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch05_word_of_the_bride: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch05_word_of_the_bride: reaches its new stages (twists inside old stages)",
+  "ok": true
+ },
+ {
+  "name": "ch05_word_of_the_bride: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch06_a_bride_comes_to_hastinapura: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch06_a_bride_comes_to_hastinapura: reaches its new stages cut_garlands",
+  "ok": true
+ },
+ {
+  "name": "ch06_a_bride_comes_to_hastinapura: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch06_colts_for_the_race: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch06_colts_for_the_race: reaches its new stages stable_gate",
+  "ok": true
+ },
+ {
+  "name": "ch06_colts_for_the_race: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch06_measuring_the_city: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch06_measuring_the_city: reaches its new stages pulled_pegs",
+  "ok": true
+ },
+ {
+  "name": "ch06_measuring_the_city: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch06_picket_at_the_fire: passes (autopilot, desktop)",
+  "ok": false
+ },
+ {
+  "name": "ch06_picket_at_the_fire: reaches its new stages wind_turns",
+  "ok": false
+ },
+ {
+  "name": "ch06_picket_at_the_fire: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch06_race_of_the_new_city: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch06_race_of_the_new_city: reaches its new stages ashus_grooms",
+  "ok": true
+ },
+ {
+  "name": "ch06_race_of_the_new_city: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch06_the_half_kingdom: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch06_the_half_kingdom: reaches its new stages (twists inside old stages)",
+  "ok": true
+ },
+ {
+  "name": "ch06_the_half_kingdom: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch06_warn_the_naga_village: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch06_warn_the_naga_village: reaches its new stages boy_runs_back",
+  "ok": true
+ },
+ {
+  "name": "ch06_warn_the_naga_village: no page error",
+  "ok": true
+ },
+ {
+  "name": "no page errors",
+  "ok": true
+ }
+]
