@@ -1,0 +1,515 @@
+{
+  "ch01_ekalavya": {
+    "stayed_with_ekalavya": {"en": "You stayed and bound Ekalavya's wounded hand.", "hi": "आपने रुककर एकलव्य के घायल हाथ पर पट्टी बाँधी।"},
+    "followed_the_teacher": {"en": "You followed Drona and left Ekalavya behind.", "hi": "आपने एकलव्य को वहीं छोड़कर गुरु की राह ली।"}
+  },
+  "ch01_iron_for_the_smith": {
+    "full_weight": {"en": "You brought all twenty-four arrowheads to the school.", "hi": "आपने बाण की चौबीसों नोकें विद्यालय पहुँचाईं।"},
+    "four_heads_missing": {"en": "You let the smith sell four of the arrowheads.", "hi": "आपने लोहार को बाण की चार नोकें बेचने दीं।"}
+  },
+  "ch01_raising_the_arena": {
+    "the_kings_field": {"en": "You fetched Vidura, and the benches stayed.", "hi": "आपने विदुर को बुलाया, और बेंचें वहीं रहीं।"},
+    "benches_moved": {"en": "You moved the benches for one nishka.", "hi": "आपने एक निष्क लेकर बेंचें हटा दीं।"}
+  },
+  "ch01_school_of_arms": {
+    "honest_boy": {"en": "You would not sell your teacher's words.", "hi": "आपने गुरु की बात बेचने से मना किया।"},
+    "open_ears": {"en": "You sold your teacher's words for gold.", "hi": "आपने सोने के लिए गुरु की बात बेच दी।"}
+  },
+  "ch01_teacher_in_the_river": {
+    "told_truth": {"en": "You told the truth: Arjuna saved the teacher.", "hi": "आपने सच कहा: गुरु को अर्जुन ने बचाया।"},
+    "sold_story": {"en": "You sold a false story for two nishka.", "hi": "आपने दो निष्क लेकर झूठी कहानी फैलाई।"}
+  },
+  "ch02_crowd_guard": {
+    "gentle_guard": {"en": "You held back the crowd at the gate.", "hi": "आपने द्वार पर भीड़ को रोके रखा।"}
+  },
+  "ch02_karnas_challenge": {
+    "sang": {"en": "You answered the laughing crowd with a song.", "hi": "आपने हँसती भीड़ को गीत से उत्तर दिया।"}
+  },
+  "ch02_race_for_anga": {
+    "won_with_a_cut_strap": {"en": "You cut Ashu's strap and won the race.", "hi": "आपने आशु का पट्टा काटा और दौड़ जीती।"},
+    "won_fair": {"en": "You won the chariot race fairly.", "hi": "आपने रथों की दौड़ बिना छल के जीती।"},
+    "lost_with_a_cut_strap": {"en": "You cut Ashu's strap, and still lost.", "hi": "आपने आशु का पट्टा काटा, फिर भी दौड़ हाथ से गई।"},
+    "lost_fair": {"en": "You raced fairly, and lost.", "hi": "आपने बिना छल के दौड़ लगाई, पर जीत नहीं मिली।"}
+  },
+  "ch02_sons_of_the_reins": {
+    "beat_ashu": {"en": "You beat Ashu to the stables.", "hi": "आपने अश्वशाला तक की दौड़ में आशु को हराया।"}
+  },
+  "ch02_the_dice_hall": {
+    "exposed_the_cheat": {"en": "You showed everyone the cheat's hidden nut.", "hi": "आपने ठग की छिपाई गुठली सबको दिखा दी।"},
+    "won_fair": {"en": "You won the spear back without cheating.", "hi": "आपने बिना छल के भाला वापस जीता।"},
+    "cheated": {"en": "You hid a nut in your own sleeve.", "hi": "आपने अपनी आस्तीन में एक गुठली छिपाई।"}
+  },
+  "ch03_karnas_charge": {
+    "truth": {"en": "You told Duryodhana that everyone had turned back.", "hi": "आपने दुर्योधन से कहा कि सभी पीछे मुड़े थे।"},
+    "blamed": {"en": "You put the blame on Ashu.", "hi": "आपने दोष आशु पर डाल दिया।"},
+    "silent": {"en": "You did not say who turned back first.", "hi": "आपने नहीं बताया कि पहले कौन मुड़ा।"}
+  },
+  "ch03_march_of_the_levy": {
+    "merciful": {"en": "You let the young Panchala scout live.", "hi": "आपने पांचाल के युवा गुप्तचर को जीने दिया।"},
+    "harsh": {"en": "You killed a scout who begged for mercy.", "hi": "आपने दया माँगते गुप्तचर को मार डाला।"}
+  },
+  "ch03_the_new_border": {
+    "peaceful_crossing": {"en": "You won over the ferrymen without a fight.", "hi": "आपने बिना लड़ाई के मल्लाहों को मना लिया।"},
+    "forced_crossing": {"en": "You took the ferrymen's boats by force.", "hi": "आपने मल्लाहों की नावें बल से ले लीं।"}
+  },
+  "ch03_the_second_assault": {
+    "kept_hands_clean": {"en": "You took nothing from the beaten city.", "hi": "आपने हारे हुए नगर से कुछ नहीं लूटा।"},
+    "looted": {"en": "You took gold from a beaten man's house.", "hi": "आपने हारे हुए मनुष्य के घर से सोना लूटा।"}
+  },
+  "ch03_word_to_hastinapura": {
+    "sold": {"en": "You changed Kripa's message for four nishka.", "hi": "आपने चार निष्क लेकर कृप का संदेश बदल दिया।"},
+    "true_word": {"en": "You carried Kripa's words home unchanged.", "hi": "आपने कृप का संदेश बिना बदले घर पहुँचाया।"}
+  },
+  "ch04_ashes_of_varanavata": {
+    "vidura_knows_bhanu": {"en": "You told Vidura that Bhanu had helped.", "hi": "आपने विदुर को बताया कि भानु ने सहायता की थी।"}
+  },
+  "ch04_deed_the_tunnel": {
+    "unseen": {"en": "You led the Pandavas out, and nobody knew.", "hi": "आपने पांडवों को बाहर निकाला, और किसी को पता न चला।"},
+    "close_call": {"en": "You led the Pandavas out, but only just.", "hi": "आपने पांडवों को निकाला, पर बाल-बाल बचकर।"}
+  },
+  "ch04_deed_tunnel_scout": {
+    "planned": {"en": "You chose where the tunnel would come out.", "hi": "आपने तय किया कि सुरंग कहाँ निकलेगी।"}
+  },
+  "ch04_escort_to_varanavata": {
+    "double_agent": {"en": "You agreed to spy for Purochana, but served Vidura.", "hi": "आपने पुरोचन को हाँ कहा, पर साथ विदुर का दिया।"},
+    "paid_by_purochana": {"en": "You took Purochana's gold to watch the princes.", "hi": "आपने राजकुमारों पर नज़र रखने को पुरोचन का सोना लिया।"}
+  },
+  "ch04_horses_for_varanavata": {
+    "told_steward": {"en": "You sent the thief to tell Vidura's steward everything.", "hi": "आपने चोर को विदुर के प्रबंधक के पास सब बताने भेजा।"},
+    "steady": {"en": "You chose two calm horses for Kunti.", "hi": "आपने कुंती के लिए दो शांत घोड़े चुने।"}
+  },
+  "ch04_prep_hide_the_boat": {
+    "trusted": {"en": "You trusted a fisherman to watch the hidden boat.", "hi": "आपने छिपी नाव की देखरेख एक मछुआरे को सौंपी।"}
+  },
+  "ch04_purochanas_mule_car": {
+    "told": {"en": "You told Vasanti about the lac in the walls.", "hi": "आपने वसंती को दीवारों के लाख की बात बता दी।"},
+    "silent": {"en": "You told Vasanti it was only jars.", "hi": "आपने वसंती से कहा कि बस घड़े थे।"}
+  },
+  "ch04_the_buyers_of_lac": {
+    "noticed": {"en": "Someone saw you near Shakuni's window.", "hi": "शकुनि की खिड़की के पास आप पर किसी की नज़र पड़ी।"},
+    "clean": {"en": "You listened at Shakuni's window, and nobody saw.", "hi": "आपने शकुनि की खिड़की पर कान लगाया, और किसी ने नहीं देखा।"}
+  },
+  "ch04_the_cart_for_baka": {
+    "secret_kept": {"en": "You never told who killed Baka.", "hi": "आपने किसी को नहीं बताया कि बक को किसने मारा।"},
+    "disguise_risked": {"en": "You told the village who killed Baka.", "hi": "आपने गाँव को बता दिया कि बक को किसने मारा।"}
+  },
+  "ch04_words_in_a_strange_tongue": {
+    "suspicious": {"en": "You spilled water, and Kanaka grew suspicious.", "hi": "आपने पानी गिराया, और कनक को शक हो गया।"},
+    "clean": {"en": "You kept Kanaka busy, and he suspected nothing.", "hi": "आपने कनक को उलझाए रखा, और उसे शक नहीं हुआ।"}
+  },
+  "ch05_karna_at_the_bow": {
+    "true_song": {"en": "You sang the truth about the bow.", "hi": "आपने धनुष का सच्चा गीत गाया।"},
+    "camp_song": {"en": "You sang that the brahmin had cheated.", "hi": "आपने गाया कि ब्राह्मण ने छल किया।"},
+    "no_song": {"en": "You put the lute away and did not sing.", "hi": "आपने वीणा रख दी और गीत नहीं गाया।"}
+  },
+  "ch05_the_bow_contest": {
+    "with_the_kings": {"en": "You fought on the side of the angry kings.", "hi": "आपने क्रोधित राजाओं का साथ दिया।"},
+    "with_the_brahmins": {"en": "You led the old brahmins out of the crush.", "hi": "आपने बूढ़े ब्राह्मणों को भगदड़ से बाहर निकाला।"}
+  },
+  "ch05_the_kings_camp": {
+    "shared_well": {"en": "You gave every camp a turn at the well.", "hi": "आपने हर शिविर को कुएँ पर बारी दी।"},
+    "kosala_first": {"en": "You let Kosala drink before all the others.", "hi": "आपने सबसे पहले कोसल को पानी लेने दिया।"}
+  },
+  "ch05_the_potters_guests": {
+    "sold_the_door": {"en": "You told Kanaka where the five brothers lived.", "hi": "आपने कनक को पाँचों भाइयों का ठिकाना बता दिया।"},
+    "kept_the_door": {"en": "You did not tell Kanaka where the brothers lived.", "hi": "आपने कनक को भाइयों का ठिकाना नहीं बताया।"}
+  },
+  "ch05_word_of_the_bride": {
+    "secret_kept": {"en": "You kept the news for Vidura alone.", "hi": "आपने यह समाचार केवल विदुर के लिए रखा।"},
+    "told_the_queens": {"en": "You told Sharada the news before Vidura.", "hi": "आपने विदुर से पहले शारदा को समाचार बता दिया।"}
+  },
+  "ch06_colts_for_the_race": {
+    "doped": {"en": "You bought powder to make the colts run.", "hi": "आपने बछेड़ों को दौड़ाने का चूर्ण ख़रीदा।"}
+  },
+  "ch06_measuring_the_city": {
+    "kept_boundary": {"en": "You left the forest across the stream alone.", "hi": "आपने धारा के पार का वन वनवासियों का रहने दिया।"},
+    "bargained": {"en": "You traded salt and cloth for fallen trees.", "hi": "आपने नमक और कपड़े के बदले गिरे पेड़ लिए।"},
+    "drove_off": {"en": "You drove the forest people back.", "hi": "आपने वन के लोगों को पीछे हटा दिया।"}
+  },
+  "ch06_picket_at_the_fire": {
+    "spared": {"en": "You helped a forest family escape the fire.", "hi": "आपने वन के एक परिवार को आग से बचाया।"},
+    "turned_back": {"en": "You had a family sent back into the forest.", "hi": "आपने एक परिवार को जलते वन में लौटवा दिया।"}
+  },
+  "ch06_race_of_the_new_city": {
+    "told_true": {"en": "You told Duryodhana the new city was strong.", "hi": "आपने दुर्योधन से कहा कि नया नगर मज़बूत है।"},
+    "flattered": {"en": "You told Duryodhana the new city was mud.", "hi": "आपने दुर्योधन से कहा कि नया नगर बस कीचड़ है।"}
+  },
+  "ch06_the_half_kingdom": {
+    "gold_weighed": {"en": "You took all of Shakuni's gold to Vidura.", "hi": "आपने शकुनि का सारा सोना विदुर को दे दिया।"},
+    "gold_skimmed": {"en": "You kept three nishka of Shakuni's gold.", "hi": "आपने शकुनि के सोने से तीन निष्क रख लिए।"},
+    "gold_left": {"en": "You left Shakuni's gold where it was.", "hi": "आपने शकुनि का सोना वहीं छोड़ दिया।"}
+  },
+  "ch06_warn_the_naga_village": {
+    "gap_kept": {"en": "You kept the Nagas' way out a secret.", "hi": "आपने नागों के निकलने का रास्ता गुप्त रखा।"},
+    "gap_reported": {"en": "You would not keep the Nagas' way out secret.", "hi": "आपने नागों का रास्ता गुप्त रखने से मना किया।"}
+  },
+  "ch07_deed_captive_kings": {
+    "clean_hands": {"en": "You freed the kings without killing a jailer.", "hi": "आपने किसी जेलर को मारे बिना राजाओं को छुड़ाया।"},
+    "blood_at_the_door": {"en": "You killed a jailer to free the kings.", "hi": "राजाओं को छुड़ाते हुए आपके हाथों जेलर मारा गया।"}
+  },
+  "ch07_deed_captive_kings_scout": {
+    "planned": {"en": "You chose the way into Girivraja.", "hi": "आपने गिरिव्रज में जाने का रास्ता चुना।"}
+  },
+  "ch07_gifts_for_the_hall": {
+    "told_all": {"en": "You told Duryodhana that a rajasuya was coming.", "hi": "आपने दुर्योधन को बताया कि राजसूय होने वाला है।"},
+    "kind_counsel": {"en": "You asked Duryodhana to go there as kin.", "hi": "आपने दुर्योधन से अपना बनकर वहाँ जाने को कहा।"},
+    "helped_carter": {"en": "You stopped to help with a farmer's broken cart.", "hi": "आपने रुककर किसान की टूटी गाड़ी में सहायता की।"}
+  },
+  "ch07_prep_gate_servant": {
+    "won_in_ring": {"en": "You lasted three falls in the wrestling ring.", "hi": "आपने अखाड़े में तीन पटखनियों तक हार नहीं मानी।"}
+  },
+  "ch07_prep_hill_paths": {
+    "spared_leopard": {"en": "You kept a leopard away from Nila.", "hi": "आपने तेंदुए को नील से दूर रखा।"}
+  },
+  "ch07_prep_snataka_garb": {
+    "clean": {"en": "You paid for the white cloth.", "hi": "आपने श्वेत वस्त्र दाम देकर लिए।"},
+    "stolen_cloth": {"en": "You stole the priests' white cloth.", "hi": "आपने पुरोहितों के श्वेत वस्त्र चुरा लिए।"}
+  },
+  "ch07_the_freed_kings": {
+    "refused_ring": {"en": "You would not take the old king's ring.", "hi": "आपने बूढ़े राजा की अँगूठी नहीं ली।"},
+    "took_ring": {"en": "You took the ring the old king offered.", "hi": "आपने बूढ़े राजा की दी हुई अँगूठी ले ली।"}
+  },
+  "ch07_the_road_to_girivraja": {
+    "merciful": {"en": "You let the last robber live.", "hi": "आपने आख़िरी डाकू को जीने दिया।"},
+    "cold_hand": {"en": "You killed a robber who had given up.", "hi": "आपने हार मान चुके डाकू को मार डाला।"}
+  },
+  "ch07_timber_for_the_hall": {
+    "honest_hands": {"en": "You would not sell the beams of the hall.", "hi": "आपने सभा के शहतीर बेचने से मना किया।"},
+    "light_fingers": {"en": "You sold four beams meant for the hall.", "hi": "आपने सभा के चार शहतीर बेच दिए।"}
+  },
+  "ch08_the_elephant_king": {
+    "merciful": {"en": "You carried a wounded enemy to the healers.", "hi": "आपने घायल शत्रु को वैद्यों तक पहुँचाया।"},
+    "looter": {"en": "You took the gold of a wounded man.", "hi": "आपने एक घायल मनुष्य का सोना ले लिया।"}
+  },
+  "ch08_the_kamboja_horses": {
+    "bargain": {"en": "You talked down the price of the horses.", "hi": "आपने मोल-भाव करके घोड़ों का दाम घटाया।"}
+  },
+  "ch08_the_lame_relay_horse": {
+    "paid": {"en": "You paid for the lame horse yourself.", "hi": "आपने लंगड़े घोड़े का दाम अपनी थैली से दिया।"}
+  },
+  "ch08_the_nishada_king": {
+    "forest_justice": {"en": "You left the robber chief to Ekalavya's law.", "hi": "आपने लुटेरों के सरदार को एकलव्य के न्याय पर छोड़ा।"},
+    "kings_justice": {"en": "You sent the robber chief to Sahadeva.", "hi": "आपने लुटेरों के सरदार को सहदेव के पास भेजा।"},
+    "blood_in_the_gully": {"en": "You killed the robber chief on his knees.", "hi": "आपने घुटनों पर बैठे सरदार को मार डाला।"}
+  },
+  "ch08_the_treasure_home": {
+    "caught_the_watcher": {"en": "You caught Kanaka counting the king's treasure.", "hi": "आपने राजा का ख़ज़ाना गिनते कनक को पकड़ लिया।"},
+    "warned_the_yard": {"en": "You warned the guard about Kanaka.", "hi": "आपने पहरेदार को कनक से सावधान किया।"}
+  },
+  "ch08_the_tribute_column": {
+    "fair_dealing": {"en": "You were fair to the herdsman about his oxen.", "hi": "आपने ग्वाले से उसके बैल न्याय से लिए।"},
+    "oxen_taken": {"en": "You took the herdsman's oxen in the king's name.", "hi": "आपने राजा के नाम पर ग्वाले के बैल छीन लिए।"}
+  },
+  "ch08_the_western_march": {
+    "spared_youth": {"en": "You gave a young enemy his knife and freedom.", "hi": "आपने युवा शत्रु को चाकू लौटाकर छोड़ दिया।"},
+    "beaten_youth": {"en": "You knocked a boy down before his father's men.", "hi": "आपने पिता के आदमियों के सामने लड़के को गिराया।"},
+    "kept_word": {"en": "You gave the hill lord your word.", "hi": "आपने पहाड़ी सरदार को अपना वचन दिया।"}
+  },
+  "ch08_word_from_anga": {
+    "straight": {"en": "You said plainly that Bhima had beaten Karna.", "hi": "आपने साफ़ कहा कि भीम ने कर्ण को हराया।"},
+    "proud": {"en": "You said Karna alone had faced a whole army.", "hi": "आपने कहा कि कर्ण अकेले पूरी सेना के सामने डटे।"},
+    "hidden": {"en": "You hid Karna's defeat from Duryodhana.", "hi": "आपने दुर्योधन से कर्ण की हार छिपाई।"}
+  },
+  "ch09_gates_of_the_rajasuya": {
+    "kings_gate": {"en": "You let Ekalavya in by the kings' gate.", "hi": "आपने एकलव्य को राजाओं के द्वार से भीतर आने दिया।"},
+    "back_gate": {"en": "You sent Ekalavya to the back gate.", "hi": "आपने एकलव्य को पीछे के द्वार पर भेज दिया।"}
+  },
+  "ch09_the_crystal_floor": {
+    "shielded": {"en": "You stood between the prince and the laughing men.", "hi": "आपने हँसते लोगों से राजकुमार को ओट दी।"},
+    "laughed": {"en": "You laughed when the prince fell in the water.", "hi": "राजकुमार पानी में गिरा, और आपकी हँसी निकल गई।"}
+  },
+  "ch09_the_first_honour": {
+    "kept_peace": {"en": "You stopped your own side from beating a groom.", "hi": "आपने अपने ही सैनिकों को साईस को पीटने से रोका।"},
+    "joined": {"en": "You held a groom's arms while he was beaten.", "hi": "साईस पिटता रहा, और आपने उसकी बाँहें पकड़े रखीं।"}
+  },
+  "ch09_the_tribute_count": {
+    "fed_envy": {"en": "You told Duryodhana they laughed counting the gold.", "hi": "आपने दुर्योधन से कहा कि वे सोना गिनते हुए हँसे।"},
+    "soothed": {"en": "You calmed Duryodhana with gentle words.", "hi": "आपने दुर्योधन को कोमल शब्दों से शांत किया।"},
+    "sold_count": {"en": "You sold Kanaka the count for a ring.", "hi": "आपने अँगूठी लेकर कनक को पूरी गिनती बता दी।"}
+  },
+  "ch09_whispers_in_the_camps": {
+    "followed": {"en": "Kanaka saw which way you went that night.", "hi": "उस रात कनक ने आपका रास्ता देख लिया।"},
+    "clean": {"en": "You reached Vidura without Kanaka seeing you.", "hi": "आपने कनक की नज़र से बचकर विदुर को ख़बर दी।"}
+  },
+  "ch10_the_doorkeeper": {
+    "barred": {"en": "You barred the door against Duhshasana.", "hi": "आपने द्वार पर दुःशासन का रास्ता रोका।"},
+    "aside": {"en": "You stepped aside and let Duhshasana pass.", "hi": "आपने हटकर दुःशासन को जाने दिया।"}
+  },
+  "ch10_the_eve_of_the_game": {
+    "warned": {"en": "You sent Draupadi a warning.", "hi": "आपने द्रौपदी तक चेतावनी पहुँचाई।"},
+    "silent": {"en": "You told what you heard to Vidura alone.", "hi": "आपने सुनी हुई बात केवल विदुर को बताई।"}
+  },
+  "ch10_the_pale_prince": {
+    "noticed": {"en": "Someone saw you near Shakuni's window.", "hi": "शकुनि की खिड़की के पास आप पर किसी की नज़र पड़ी।"},
+    "clean": {"en": "You heard the plan for the dice, unseen.", "hi": "आपने छिपकर पासों की पूरी योजना सुनी।"}
+  },
+  "ch10_the_road_to_exile": {
+    "pandava_side": {"en": "You followed the Pandavas into the forest.", "hi": "आपने पांडवों के साथ वन की राह ली।"},
+    "kaurava_side": {"en": "You stayed and served the Kuru court.", "hi": "आपने कुरु सभा की सेवा में रहना चुना।"}
+  },
+  "ch10_the_second_summons": {
+    "took": {"en": "You took a share of the Pandavas' gold.", "hi": "आपने पांडवों के सोने में से हिस्सा लिया।"},
+    "refused": {"en": "You refused the gold won at dice.", "hi": "आपने पासों में जीता सोना लेने से मना किया।"}
+  },
+  "ch11_karnas_conquest": {
+    "harsh": {"en": "You told Karna to take all the village had.", "hi": "आपने कर्ण से गाँव का सब कुछ लेने को कहा।"}
+  },
+  "ch11_kirmiras_road_p": {
+    "spared": {"en": "You bound a wounded enemy's arm.", "hi": "आपने घायल शत्रु की बाँह पर पट्टी बाँधी।"},
+    "blood_in_the_dark": {"en": "You killed a wounded man who could not run.", "hi": "आपने एक घायल को मार डाला, जो भाग नहीं सकता था।"}
+  },
+  "ch11_shadow_on_the_forest_road_k": {
+    "honest_eyes": {"en": "You told Duhshasana the truth about the exiles.", "hi": "आपने दुःशासन को निर्वासितों का सच बताया।"},
+    "sweet_lies": {"en": "You told Duhshasana what he wanted to hear.", "hi": "आपने दुःशासन को वही सुनाया जो वह चाहता था।"}
+  },
+  "ch11_the_armour_and_the_earrings": {
+    "song_on_the_steps": {"en": "Your song turned the crowd's eyes from Karna.", "hi": "आपने गाकर भीड़ की आँखें कर्ण से हटा दीं।"},
+    "cloth_in_the_water": {"en": "You hid Karna from the crowd with your cloth.", "hi": "आपने अपने वस्त्र से कर्ण को भीड़ से ओट दी।"}
+  },
+  "ch11_the_cattle_expedition": {
+    "humble": {"en": "You knelt and asked the Pandavas for help.", "hi": "आपने घुटने टेककर पांडवों से सहायता माँगी।"},
+    "for_the_ladies": {"en": "You asked the Pandavas to save the royal ladies.", "hi": "आपने पांडवों से राज-स्त्रियों को बचाने को कहा।"}
+  },
+  "ch11_the_gandharva_grove": {
+    "pandava_side": {"en": "You helped to free Duryodhana from the hill men.", "hi": "आपने दुर्योधन को पहाड़ी लोगों से छुड़ाने में साथ दिया।"},
+    "kaurava_side": {"en": "You saw the Pandavas save your prince.", "hi": "आपने पांडवों को अपने राजकुमार को बचाते देखा।"}
+  },
+  "ch11_the_golden_plough": {
+    "shared": {"en": "You shared the stolen gold with the boy.", "hi": "आपने चुराया हुआ सोना लड़के के साथ बाँट लिया।"},
+    "clean": {"en": "You took none of the queens' gold.", "hi": "आपने रानियों के सोने में से कुछ नहीं लिया।"}
+  },
+  "ch11_the_kings_regret": {
+    "friend_kept": {"en": "You trusted Bhanu, and he kept silent.", "hi": "आपने भानु पर भरोसा किया, और वह चुप रहा।"},
+    "friend_hurt": {"en": "You threatened Bhanu, your old friend.", "hi": "आपने अपने पुराने मित्र भानु को धमकाया।"}
+  },
+  "ch11_the_sindhu_kings_raid": {
+    "pandava_side": {"en": "You followed the tracks and brought Draupadi back.", "hi": "आपने रथ की लीक पकड़ी और द्रौपदी को वापस पहुँचाया।"},
+    "kaurava_told": {"en": "You helped the priest follow Draupadi's chariot.", "hi": "आपने पुरोहित को द्रौपदी के रथ के पीछे पहुँचाया।"},
+    "kaurava_helped": {"en": "You held the horses while Draupadi was taken.", "hi": "द्रौपदी का हरण हुआ, और आपने घोड़े थामे रखे।"}
+  },
+  "ch12_deed_herds_of_matsya": {
+    "herd_whole": {"en": "You brought the king's herd home by moonlight.", "hi": "आपने चाँदनी रात में राजा का झुंड घर पहुँचाया।"},
+    "herd_most": {"en": "You brought most of the king's herd home.", "hi": "आपने राजा के झुंड की अधिकतर गायें घर पहुँचाईं।"}
+  },
+  "ch12_deed_herds_scout": {
+    "warned_kurus": {"en": "You let the Trigartas know they were expected.", "hi": "आपने त्रिगर्तों तक ख़बर पहुँचा दी कि मत्स्य तैयार है।"}
+  },
+  "ch12_prep_drums_and_torches": {
+    "promised_calves": {"en": "You promised each cowherd family a calf.", "hi": "आपने हर ग्वाले परिवार को एक बछड़ा देने का वचन दिया।"}
+  },
+  "ch12_the_blood_on_the_dice": {
+    "stays": {"en": "You chose to stay with Draupadi.", "hi": "आपने द्रौपदी के साथ रहना चुना।"},
+    "returns": {"en": "You chose to go back to Vidura.", "hi": "आपने विदुर के पास लौटना चुना।"}
+  },
+  "ch12_the_festival_of_brahma": {
+    "kept_secret_p": {"en": "You kept people from guessing the cook was Bhima.", "hi": "आपने लोगों को भाँपने नहीं दिया कि रसोइया भीम हैं।"},
+    "named_the_cook": {"en": "You said the king's cook fought like Bhima.", "hi": "आपने बता दिया कि राजा का रसोइया भीम जैसा लड़ता है।"},
+    "kept_secret_k": {"en": "You said he was only a big cook.", "hi": "आपने कहा कि वह बस एक बड़ा-सा रसोइया है।"}
+  },
+  "ch12_the_new_sairandhri": {
+    "kanaka_far": {"en": "Your story sent Kanaka away toward Panchala.", "hi": "आपने बातों से कनक को पांचाल की ओर भेज दिया।"},
+    "kanaka_proud": {"en": "You hurt Kanaka's pride, and he left.", "hi": "आपने कनक के अभिमान को छेड़ा, और वह चला गया।"}
+  },
+  "ch12_the_night_watch": {
+    "kept_the_gandharva": {"en": "You said a gandharva had done it.", "hi": "आपने कहा कि यह एक गंधर्व का काम था।"},
+    "named_bhima": {"en": "You told Bahu's runner it was Bhima.", "hi": "आपने बाहु के हरकारे को बता दिया कि वे भीम थे।"}
+  },
+  "ch12_the_northern_raid": {
+    "honest_word": {"en": "You had told Karna to fight, not talk.", "hi": "आपने कर्ण से कहा था: लड़िए, बोलिए नहीं।"}
+  },
+  "ch12_the_spies_return": {
+    "boy_taken": {"en": "You brought the captive cowherd boy to the prince.", "hi": "आपने बंदी ग्वाले लड़के को राजकुमार के पास पहुँचाया।"}
+  },
+  "ch12_wine_from_kichakas_house": {
+    "stood_up": {"en": "You spoke up to the queen for Malini.", "hi": "आपने मालिनी के लिए रानी से साफ़ बात कही।"},
+    "offered": {"en": "You offered to go in Malini's place.", "hi": "आपने मालिनी की जगह ख़ुद जाने की बात कही।"}
+  },
+  "ch13_deed_envoys_road": {
+    "bloodless": {"en": "You brought Krishna's embassy through without killing anyone.", "hi": "आपने किसी को मारे बिना श्रीकृष्ण के दल को पहुँचाया।"}
+  },
+  "ch13_deed_envoys_road_scout": {
+    "clean": {"en": "You spied on Kanaka's men and stayed hidden.", "hi": "आपने छिपे रहकर कनक के आदमियों की बात सुनी।"}
+  },
+  "ch13_kuntis_message": {
+    "truth": {"en": "You told old Adhiratha the truth.", "hi": "आपने वृद्ध अधिरथ से सच कहा।"}
+  },
+  "ch13_prep_check_fords": {
+    "false_word": {"en": "You paid Kanaka's watcher to tell a lie.", "hi": "आपने कनक के पहरेदार को झूठ बोलने का सोना दिया।"}
+  },
+  "ch13_prep_escort_riders": {
+    "spy_caught": {"en": "You set a trap for the riders' hidden spy.", "hi": "आपने सवारों में छिपे भेदिये के लिए जाल बिछाया।"}
+  },
+  "ch13_prep_fresh_horses": {
+    "lame_horse": {"en": "You picked a lame horse for the envoy.", "hi": "आपने दूत के लिए एक लंगड़ा घोड़ा चुन लिया।"}
+  },
+  "ch13_sanjayas_embassy_k": {
+    "threatened_ferry": {"en": "You had threatened to burn the ferrymen's boats.", "hi": "आपने मल्लाहों को नावें जलाने की धमकी दी थी।"},
+    "bhima_calm": {"en": "You had told Bhima you slept badly since.", "hi": "आपने भीम से कहा था कि तब से नींद ठीक नहीं आई।"}
+  },
+  "ch13_sanjayas_embassy_p": {
+    "sold_false": {"en": "You sold Kanaka a false number.", "hi": "आपने सोना लेकर कनक को झूठी गिनती दी।"},
+    "caught_spy": {"en": "You brought Dridha to hear the spy himself.", "hi": "आपने दृढ़ को बुलाकर भेदिये की बात सुनवा दी।"}
+  },
+  "ch13_the_camp_ditches_p": {
+    "boy_sent_home": {"en": "You sent the captured boy home.", "hi": "आपने पकड़े गए लड़के को घर भेज दिया।"}
+  },
+  "ch13_the_mother_at_the_river": {
+    "silent_driver": {"en": "You drove Karna home and asked nothing.", "hi": "आपने बिना कुछ पूछे कर्ण को घर पहुँचाया।"}
+  },
+  "ch13_the_plot_in_the_hall": {
+    "told_gandhari": {"en": "You told Gandhari of the plot against Krishna.", "hi": "आपने गांधारी को श्रीकृष्ण के विरुद्ध षड्यंत्र की बात बताई।"}
+  },
+  "ch13_the_two_guests_at_dwaraka": {
+    "cut_traces": {"en": "You cut the harness of Arjuna's chariot.", "hi": "आपने अर्जुन के रथ की रस्सियाँ काट दीं।"},
+    "warned_rival": {"en": "You warned Arjuna's driver to guard his chariot.", "hi": "आपने अर्जुन के सारथी को रथ की रखवाली के लिए चेताया।"}
+  },
+  "ch14_the_healers_for_the_grandsire": {
+    "skimmed": {"en": "You kept a piece of the healers' gold.", "hi": "आपने वैद्यों के सोने का एक टुकड़ा रख लिया।"}
+  },
+  "ch14_the_idle_chariot": {
+    "stripped": {"en": "You took a wounded man's gold armlet.", "hi": "आपने एक घायल का सोने का बाजूबंद उतार लिया।"}
+  },
+  "ch14_the_kalinga_day": {
+    "saved_driver": {"en": "You brought a Kalinga driver off the field.", "hi": "आपने कलिंग के एक सारथी को रणभूमि से निकाला।"}
+  },
+  "ch15_ashvatthama_is_dead_k": {
+    "held": {"en": "You did not strike men who were unarmed.", "hi": "आपने निहत्थे सैनिकों पर वार नहीं किया।"}
+  },
+  "ch15_ashvatthama_is_dead_p": {
+    "truth": {"en": "You shouted that the dead one was an elephant.", "hi": "आपने पुकारकर कहा कि मरने वाला हाथी था।"}
+  },
+  "ch15_karna_takes_the_field": {
+    "driver_carried": {"en": "You lifted a wounded enemy driver onto your chariot.", "hi": "आपने घायल शत्रु सारथी को अपने रथ पर उठा लिया।"}
+  },
+  "ch15_outside_the_wheel_k": {
+    "refused_ring": {"en": "You stood against the killing of Abhimanyu.", "hi": "आपने अभिमन्यु को घेरकर मारने का विरोध किया।"}
+  },
+  "ch15_outside_the_wheel_p": {
+    "kept_peace": {"en": "You raised no hand beside Abhimanyu's body.", "hi": "आपने अभिमन्यु के शव के पास हाथ नहीं उठाया।"}
+  },
+  "ch15_the_elephant_screen_k": {
+    "spared": {"en": "You saved an enemy trapped under a chariot.", "hi": "आपने रथ के नीचे दबे शत्रु को बचाया।"},
+    "killed": {"en": "You killed a man trapped under a chariot.", "hi": "आपने रथ के नीचे दबे मनुष्य को मार डाला।"}
+  },
+  "ch15_the_elephant_screen_p": {
+    "spared": {"en": "You let the elephant's water boy live.", "hi": "आपने हाथी को पानी देने वाले लड़के को जीने दिया।"},
+    "killed": {"en": "You killed the elephant's unarmed water boy.", "hi": "आपने हाथी को पानी देने वाले निहत्थे लड़के को मार डाला।"}
+  },
+  "ch15_the_night_of_torches": {
+    "bow": {"en": "You told Karna his own bow was enough.", "hi": "आपने कर्ण से कहा कि उनका अपना धनुष ही बहुत है।"}
+  },
+  "ch15_word_for_the_house_of_vidura": {
+    "told_all": {"en": "You told Kunti every name, even Karna's.", "hi": "आपने कुंती को सब नाम बताए, कर्ण का भी।"}
+  },
+  "ch16_shalya_takes_the_reins": {
+    "sharp": {"en": "You gave proud Shalya a sharp answer.", "hi": "आपने अभिमानी शल्य को तीखा उत्तर दिया।"}
+  },
+  "ch16_the_arrow_carrier_k": {
+    "told": {"en": "You mocked Shalya's guards at the tent door.", "hi": "आपने तंबू के द्वार पर शल्य के पहरेदारों को ताना मारा।"}
+  },
+  "ch16_the_arrow_carrier_p": {
+    "told": {"en": "You told a soldier about the brothers' quarrel.", "hi": "आपने एक सैनिक को भाइयों के झगड़े की बात बता दी।"}
+  },
+  "ch16_the_road_of_the_women": {
+    "shamed": {"en": "Your words shamed the deserters on the road.", "hi": "आपकी बातों ने रास्ते में भगोड़ों को लज्जित किया।"}
+  },
+  "ch16_the_search_at_the_lake_k": {
+    "kshema_home": {"en": "You sent Kshema home that same night.", "hi": "आपने क्षेम को उसी रात घर भेज दिया।"},
+    "kshema_stayed": {"en": "You asked Kshema to stay one more night.", "hi": "आपने क्षेम को एक रात और रोक लिया।"}
+  },
+  "ch16_the_search_at_the_lake_p": {
+    "kshema_home": {"en": "You sent Kshema home that same night.", "hi": "आपने क्षेम को उसी रात घर भेज दिया।"},
+    "kshema_stayed": {"en": "You asked Kshema to stay one more night.", "hi": "आपने क्षेम को एक रात और रोक लिया।"}
+  },
+  "ch16_the_sunken_wheel": {
+    "kept": {"en": "You kept the secret of Karna's birth.", "hi": "आपने कर्ण के जन्म का भेद नहीं खोला।"},
+    "told": {"en": "You told Duryodhana that Karna was Kunti's son.", "hi": "आपने दुर्योधन को बता दिया कि कर्ण कुंती के पुत्र थे।"}
+  },
+  "ch17_deed_night_raid": {
+    "mercy": {"en": "On the night of fire, you showed mercy.", "hi": "आग की उस रात आपने दया दिखाई।"},
+    "blood": {"en": "On the night of fire, you struck the helpless.", "hi": "आग की उस रात आपने असहाय पर वार किया।"},
+    "stood_by": {"en": "On the night of fire, you let others die.", "hi": "आग की उस रात आपने दूसरों को मरने दिया।"}
+  },
+  "ch17_deed_night_raid_scout": {
+    "pandava": {"en": "You walked the rounds of the sleeping camp.", "hi": "आपने सोते हुए शिविर का पहरा दिया।"},
+    "kaurava": {"en": "You found an old drain under the enemy ditch.", "hi": "आपने शत्रु की खाई के नीचे पुरानी नाली खोज ली।"}
+  },
+  "ch17_prep_the_ditch_gap": {
+    "open": {"en": "You left the way under the ditch open.", "hi": "आपने खाई के नीचे का रास्ता खुला रखा।"},
+    "staked": {"en": "You closed the drain with sharp stakes.", "hi": "आपने नाली को नुकीले खूँटों से बंद कर दिया।"}
+  },
+  "ch17_the_owl_and_the_crows": {
+    "hid_groom": {"en": "You hid a young groom from Kritavarma.", "hi": "आपने एक युवा साईस को कृतवर्मा से छिपा लिया।"}
+  },
+  "ch18_the_caravan_from_dwaraka": {
+    "ending_shadow": {"en": "You left the city, and walked alone.", "hi": "आपने नगर छोड़ दिया और अकेले चलना चुना।"},
+    "ending_dharma": {"en": "You became master of arms at the old school.", "hi": "आपने पुराने विद्यालय में शस्त्र-विद्या सिखाई।"},
+    "ending_kuru": {"en": "You stayed to guard the boy king.", "hi": "आपने बालक राजा का पहरा दिया।"},
+    "ending_soldier": {"en": "You went home to your mother's wheel.", "hi": "आपने घर लौटकर माँ का चाक सँभाला।"}
+  },
+  "ch18_the_old_kings_gifts": {
+    "widows": {"en": "You gave a cart of gifts to soldiers' widows.", "hi": "आपने भेंट की एक गाड़ी सैनिकों की विधवाओं को दी।"}
+  },
+  "ch18_the_turning_of_the_sun": {
+    "kept": {"en": "You took the king's village, sworn to defend it.", "hi": "आपने राजा का दिया गाँव लिया और रक्षा की शपथ ली।"},
+    "given": {"en": "You gave your village to the soldiers' widows.", "hi": "आपने अपना गाँव सैनिकों की विधवाओं को दे दिया।"}
+  },
+  "side_re_atithi_guest": {
+    "sent_away": {"en": "You turned a hungry guest away.", "hi": "आपने भूखे अतिथि को द्वार से लौटा दिया।"},
+    "water_only": {"en": "You gave your guest water, but no food.", "hi": "आपने अतिथि को पानी दिया, भोजन नहीं।"},
+    "welcomed": {"en": "You gave your guest your only bowl of food.", "hi": "आपने अपना एकमात्र कटोरा भोजन अतिथि को दे दिया।"}
+  },
+  "side_re_cattle_thief": {
+    "mob": {"en": "You left the cattle thief to the angry herders.", "hi": "आपने गाय-चोर को क्रोधित ग्वालों पर छोड़ दिया।"},
+    "works": {"en": "You let the thief work off his fine.", "hi": "आपने चोर को काम करके दंड चुकाने दिया।"}
+  },
+  "side_re_deer_on_the_field": {
+    "shot": {"en": "You let the hungry boy shoot.", "hi": "आपने भूखे लड़के को बाण चलाने दिया।"},
+    "free": {"en": "You let one life leave the field.", "hi": "आपने एक जीवन को मैदान से जाने दिया।"}
+  },
+  "side_re_deserter": {
+    "hid_p": {"en": "You showed the frightened boy the way home.", "hi": "आपने डरे हुए लड़के को घर का रास्ता दिखाया।"},
+    "hid_k": {"en": "You showed the frightened boy the way home.", "hi": "आपने डरे हुए लड़के को घर का रास्ता दिखाया।"},
+    "handed_p": {"en": "You gave the runaway boy to the captain.", "hi": "आपने भागे हुए लड़के को नायक को सौंप दिया।"},
+    "handed_k": {"en": "You gave the runaway boy to the captain.", "hi": "आपने भागे हुए लड़के को नायक को सौंप दिया।"},
+    "returned": {"en": "You talked the runaway boy into coming back.", "hi": "आपने भागे हुए लड़के को लौटने के लिए मना लिया।"},
+    "looked_away": {"en": "You acted as if you never saw him.", "hi": "आपने ऐसे मुँह फेरा जैसे उसे देखा ही नहीं।"}
+  },
+  "side_re_dice_cheat": {
+    "exposed": {"en": "You caught the cheat by the wrist.", "hi": "आपने पासों के ठग की कलाई पकड़ ली।"},
+    "shared": {"en": "You took the cheat's gold and kept silent.", "hi": "आपने ठग से हिस्सा लिया और चुप्पी साध ली।"},
+    "walked": {"en": "You saw the cheat, and walked on.", "hi": "आपने ठगी देखी, और अपनी राह ली।"}
+  },
+  "side_re_eyes_of_the_road": {
+    "truth": {"en": "You told the blind soldier the truth.", "hi": "आपने अंधे सैनिक को सच बताया।"},
+    "soft": {"en": "You gave the blind soldier his old city.", "hi": "आपने अंधे सैनिक को पुराना नगर दिखाया।"}
+  },
+  "side_re_flood_at_the_ferry": {
+    "confessed": {"en": "You owned up to an old lie.", "hi": "आपने अपना एक पुराना झूठ मान लिया।"},
+    "cow": {"en": "You saved the family and their cow.", "hi": "आपने परिवार को और उनकी गाय को भी बचाया।"}
+  },
+  "side_re_loose_horse": {
+    "returned": {"en": "You took the lost mare home.", "hi": "आपने खोई हुई घोड़ी को घर पहुँचाया।"},
+    "sold": {"en": "You sold a mare that was not yours.", "hi": "आपने पराई घोड़ी बेच दी।"}
+  },
+  "side_re_pot_thief": {
+    "mercy": {"en": "You gave the pot thief money for rice.", "hi": "आपने घड़े के चोर को चावल के लिए धन दिया।"},
+    "to_watch": {"en": "You gave the pot thief to the watchman.", "hi": "आपने घड़े के चोर को पहरेदार को सौंप दिया।"},
+    "beaten": {"en": "You beat the pot thief with your fists.", "hi": "आपने घड़े के चोर को घूँसों से पीटा।"}
+  },
+  "side_re_supper_for_the_wrong_side": {
+    "shared": {"en": "You shared a supper meant for the enemy.", "hi": "आपने दुश्मन का भोजन मिल-बाँटकर खाया।"},
+    "carried": {"en": "You carried the pot home for the boy.", "hi": "आपने लड़के की हाँडी घर पहुँचाई।"},
+    "kept": {"en": "You kept the pot. The other fire went hungry.", "hi": "आपने हाँडी रख ली। दूसरी आग भूखी रही।"}
+  },
+  "side_re_sura_brawl": {
+    "calmed": {"en": "You ended the fight without a blow.", "hi": "आपने बिना मारे झगड़ा शांत कराया।"},
+    "joined": {"en": "You joined the fight with your fists.", "hi": "आपने भी झगड़े में घूँसे चलाए।"}
+  },
+  "side_re_wounded_traveller": {
+    "robbed": {"en": "You robbed a wounded man of his ring.", "hi": "आपने घायल मनुष्य की अँगूठी लूट ली।"},
+    "left": {"en": "You left a wounded man by the road.", "hi": "आपने घायल मनुष्य को रास्ते में छोड़ दिया।"},
+    "delivered": {"en": "You carried the wounded courier's message to Hastinapura.", "hi": "आपने घायल दूत का संदेश हस्तिनापुर पहुँचाया।"},
+    "saved": {"en": "You carried the wounded courier to safety.", "hi": "आपने घायल दूत को सुरक्षित जगह पहुँचाया।"}
+  }
+}
