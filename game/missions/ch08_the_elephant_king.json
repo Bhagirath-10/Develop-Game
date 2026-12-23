@@ -171,6 +171,7 @@
     {
       "id": "turn_elephant",
       "checkpoint": true,
+      "on_enter": [ { "do": "set_npc_task", "id": "young_elephant", "task": "walk_to", "location": "loc_kheda_stockade" } ],
       "objectives": [
         {
           "id": "turn_elephant", "type": "follow",
