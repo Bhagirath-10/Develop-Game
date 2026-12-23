@@ -655,7 +655,7 @@ export class Game {
   }
   showChoices() {
     const ctx = this.runner.ctx; if (!this.choice || !ctx) return;
-    this.hud.choices(this.choice.choices.map((c) => ({ id: c.id, label: ctx.text(c.text) })), (id) => this.choose(id), this.bigChoice ? { big: true } : null);
+    this.hud.choices(this.choice.choices.map((c) => ({ id: c.id, label: ctx.text(c.text) })), (id) => this.choose(id), this.bigChoice ? { big: true } : { ask: true });
   }
   // A great choice (doc 02 B7: the side in ch10, the night in ch17, the chapter's lasting Dharma choice, or an answer
   // worth 8 Dharma or more either way) is staged: letterbox, the camera close on the hero, the world slowed, the

@@ -250,6 +250,10 @@ async function partPhone() {
     await sleep(500);
     const w = await E(() => { const r = (el) => (el ? el.getBoundingClientRect().toJSON() : null); return { wheel: r(document.getElementById('ob6')), line: r(document.querySelector('#ob6 span')), choices: [...document.querySelectorAll('.g-choice')].map(r), kbd: !!document.querySelector('.g-choices kbd, #ob6 kbd') }; });
     check(`phone ${tag}: the wheel in view, above the answers, nothing overlaps, no key letters`, inView(w.wheel, W, H) && inView(w.line, W, H) && w.choices.length >= 2 && w.choices.every((c) => !overlap(c, w.wheel)) && !w.kbd, w);
+    // the hero (head, chest, hips) is seen beside the answers, and the stick and the buttons wait
+    const f = await E(() => { const h = window.__preview.hero._h, cam = h.camera, at = (y) => { const p = h.state.pos.clone(); p.y += y; p.project(cam); return [(p.x * 0.5 + 0.5) * innerWidth, (-p.y * 0.5 + 0.5) * innerHeight]; };
+      const on = [...document.querySelectorAll('.g-choice, .g-sub.on, #ob6, #minimap')].map((x) => x.getBoundingClientRect()), body = [1.6, 1.25, 0.95].map(at); return { body: body.map((b) => b.map(Math.round)), hidden: body.filter(([x, y]) => on.some((r) => x > r.left && x < r.right && y > r.top && y < r.bottom)).length, stick: [...document.querySelectorAll('#hero-ui .hc-stick, #hero-ui .hc-btn')].filter((b) => b.checkVisibility({ visibilityProperty: true })).length }; });
+    check(`phone ${tag}: the hero is seen beside the answers, no stick and no button over them`, f.hidden === 0 && f.stick === 0, f);
     await shot(`02_wheel_${tag}`);
     // a long objective (ch10's potter: two lines on a small phone): the wheel is not on it
     await E(() => window.__preview.game._game.hud.setObjective('A potter has a stone in his hand and his eyes on the balcony.')); await sleep(1500); await frames(2);

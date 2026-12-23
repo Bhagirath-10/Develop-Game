@@ -825,6 +825,10 @@
   body.hero-touch.hc-menu #game-ui .g-bottom { left: calc(12px + var(--sa-l, 0px)); right: calc(max(var(--talk-w, 280px), 292px) + var(--sa-r, 0px) + 28px); }
   body.hero-touch #game-ui.cine .g-bottom { left: 8%; right: 8%; bottom: 10.5vh; }
   body.hero-touch #game-ui .g-prompt { display: none !important; }
+  /* a question on a phone: nothing can be moved, so the stick and the buttons wait, and the words and answers take the
+     right side: in the middle they lay over the hero and the one who asks */
+  body.hero-touch.asking #hero-ui, body.hero-touch.asking #game-ui .g-touch { visibility: hidden; }
+  body.hero-touch.asking #game-ui .g-bottom, body.hero-touch.asking #game-ui.cine .g-bottom { left: 53%; right: calc(12px + var(--sa-r, 0px)); }
   body.hero-touch #game-ui .g-choice { min-height: 44px; padding: 8px 14px; font-size: 14px; }
   body.hero-touch #game-ui .g-touch { right: calc(14px + var(--sa-r, 0px)); bottom: calc(14px + var(--sa-b, 0px)); gap: 12px; }
   body.hero-touch #game-ui .g-tbtn { border-color: var(--hud-line); background: var(--hud-bg); }
