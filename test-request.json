@@ -1,0 +1,12 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "all_missions-ch18_the_forest_fire",
+   "file": "test_all_missions.mjs",
+   "env": {
+    "MISSIONS": "ch18_the_forest_fire"
+   }
+  }
+ ]
+}

@@ -114,8 +114,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch12_deed_herds_scout.o.ride_out",
-            "en": "Ride out to the south herd station. The cowherds sent for the palace guard.",
-            "hi": "दक्षिणी गोशाला तक जाओ। ग्वालों ने महल के रक्षकों को बुलाया है।"
+            "en": "The cowherds sent for the palace guard. Ride out to the south herd station.",
+            "hi": "ग्वालों ने महल के रक्षकों को बुलाया है। दक्षिणी गोशाला तक जाओ।"
           },
           "location": "loc_matsya_ghosha_1",
           "radius_m": 20
@@ -168,8 +168,8 @@
           "type": "minigame",
           "hud": {
             "key": "m.ch12_deed_herds_scout.o.read_ground",
-            "en": "Follow the hoof marks of the stolen cattle into the hills. Nila reads the ground with you.",
-            "hi": "चुराए गए पशुओं के खुरों के निशान पहाड़ियों तक पीछा करो। नीला तुम्हारे साथ ज़मीन पढ़ता है।"
+            "en": "Nila reads the ground with you. Follow the hoof marks of the stolen cattle into the hills.",
+            "hi": "नीला तुम्हारे साथ ज़मीन पढ़ती है। चुराए गए पशुओं के खुरों के निशान के पीछे पहाड़ियों तक जाओ।"
           },
           "minigame": "tracking",
           "location": "loc_raiders_pass",
@@ -234,7 +234,7 @@
           "text": {
             "key": "hint.ch12_deed_herds_scout.h_low",
             "en": "Stay low on the ridge. Nila goes where you go.",
-            "hi": "चोटी पर झुककर चलो। नीला वहीं जाता है जहाँ तुम जाते हो।"
+            "hi": "चोटी पर झुककर चलो। नीला वहीं जाती है जहाँ तुम जाते हो।"
           }
         }
       ],
@@ -250,13 +250,12 @@
           "location": "loc_trigarta_night_camp",
           "radius_m": 60,
           "params": {
-            "watchers": [
-              "sentries"
-            ],
+            "watchers": ["sentries"],
             "detect_meter_s": 3,
             "seen_flag": "ch12.scout_seen",
             "approach_from": "loc_ridge_top_m",
-            "hurt_counter": "trigartas_hurt"
+            "hurt_counter": "trigartas_hurt",
+            "cut_to_m": 150
           }
         }
       ],
@@ -388,6 +387,7 @@
             "en": "Get back to the herd station before the moon sets.",
             "hi": "चाँद डूबने से पहले गोशाला लौटो।"
           },
+          "params": { "cut_to_m": 150 },
           "location": "loc_matsya_ghosha_1",
           "radius_m": 20
         }
@@ -430,6 +430,7 @@
             "en": "Bahu's runner waits by the old boundary stone on the way home.",
             "hi": "घर के रास्ते पुराने सीमा-पत्थर के पास बाहु का हरकारा प्रतीक्षा कर रहा है।"
           },
+          "params": { "cut_to_m": 150 },
           "location": "loc_banganga_ford",
           "radius_m": 10
         },
@@ -477,6 +478,7 @@
             "en": "Tell the master of the king's cattle what you saw.",
             "hi": "राजा के पशुओं के अध्यक्ष को बताओ तुमने क्या देखा।"
           },
+          "params": { "cut_to_m": 150 },
           "target": "npc_sahadeva",
           "location": "loc_matsya_ghosha_1",
           "radius_m": 4
@@ -507,7 +509,7 @@
       "reason": {
         "key": "m.ch12_deed_herds_scout.f.nila_dead",
         "en": "Nila is dead.",
-        "hi": "नीला मर गया।"
+        "hi": "नीला मर गई।"
       }
     },
     {
@@ -837,7 +839,7 @@
           "text": {
             "key": "d.ch12_deed_herds_scout.c_plan.6",
             "en": "(Vasanti is at the palace. She will know how.)",
-            "hi": "(वासंती महल में है। उसे पता होगा कैसे।)"
+            "hi": "(वसंती महल में है। उसे पता होगा कैसे।)"
           }
         }
       ],
