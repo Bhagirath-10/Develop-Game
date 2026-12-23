@@ -1,0 +1,476 @@
+{
+ "started": "2026-12-22T21:31:15.463Z",
+ "fix": true,
+ "parts": {
+  "missions": {
+   "ch01_school_of_arms": {
+    "status": "passed",
+    "stage": "the_shove",
+    "sim_s": 28,
+    "total": 0,
+    "bodies": 0,
+    "by": {},
+    "exempt": {
+     "robot": 257
+    }
+   },
+   "ch02_crowd_guard": {
+    "status": "passed",
+    "stage": "the_stranger",
+    "sim_s": 224,
+    "total": 2,
+    "bodies": 1,
+    "by": {
+     "person/wall": {
+      "count": 1,
+      "seconds": 1.5,
+      "worstCm": 124,
+      "worst": {
+       "type": "person/wall",
+       "a": "mission:npc7",
+       "b": "wall",
+       "cm": 124,
+       "s": 1.5,
+       "from": 90.3,
+       "mission": "ch02_crowd_guard",
+       "stage": "lost_child",
+       "cine": false,
+       "where": {
+        "x_km": 9.2951,
+        "y_km": 9.2026,
+        "y": 6.31
+       },
+       "names": [
+        "npc_x_lost_child",
+        "wall"
+       ]
+      }
+     },
+     "feet under ground": {
+      "count": 1,
+      "seconds": 0.1,
+      "worstCm": 45.2,
+      "worst": {
+       "type": "feet under ground",
+       "a": "mission:npc7",
+       "b": "ground",
+       "cm": 45.2,
+       "s": 0.1,
+       "from": 92,
+       "mission": "ch02_crowd_guard",
+       "stage": "lost_child",
+       "cine": false,
+       "where": {
+        "x_km": 9.2999,
+        "y_km": 9.2043,
+        "y": 6.36
+       },
+       "names": [
+        "npc_x_lost_child",
+        "ground"
+       ]
+      }
+     }
+    },
+    "exempt": {
+     "robot": 2207,
+     "hidden": 209
+    }
+   },
+   "ch04_escort_to_varanavata": {
+    "status": "passed",
+    "stage": "contact",
+    "sim_s": 207,
+    "total": 4,
+    "bodies": 1,
+    "by": {
+     "feet under ground": {
+      "count": 1,
+      "seconds": 0.2,
+      "worstCm": 24.1,
+      "worst": {
+       "type": "feet under ground",
+       "a": "mission:npc2",
+       "b": "ground",
+       "cm": 24.1,
+       "s": 0.2,
+       "from": 181.1,
+       "mission": "ch04_escort_to_varanavata",
+       "stage": "the_house",
+       "cine": false,
+       "where": {
+        "x_km": 7.4948,
+        "y_km": 9.3894,
+        "y": 6.15
+       },
+       "names": [
+        "npc_o_kshema",
+        "ground"
+       ]
+      }
+     },
+     "feet over ground": {
+      "count": 2,
+      "seconds": 0.3,
+      "worstCm": 36.3,
+      "worst": {
+       "type": "feet over ground",
+       "a": "mission:npc2",
+       "b": "ground",
+       "cm": 36.3,
+       "s": 0.2,
+       "from": 184.7,
+       "mission": "ch04_escort_to_varanavata",
+       "stage": "the_house",
+       "cine": false,
+       "where": {
+        "x_km": 7.504,
+        "y_km": 9.402,
+        "y": 6.34
+       },
+       "names": [
+        "npc_o_kshema",
+        "ground"
+       ]
+      }
+     },
+     "person/wall": {
+      "count": 1,
+      "seconds": 0.3,
+      "worstCm": 16.6,
+      "worst": {
+       "type": "person/wall",
+       "a": "mission:npc2",
+       "b": "wall",
+       "cm": 16.6,
+       "s": 0.3,
+       "from": 184.9,
+       "mission": "ch04_escort_to_varanavata",
+       "stage": "the_house",
+       "cine": false,
+       "where": {
+        "x_km": 7.504,
+        "y_km": 9.402,
+        "y": 6.34
+       },
+       "names": [
+        "npc_o_kshema",
+        "wall"
+       ]
+      }
+     }
+    },
+    "exempt": {
+     "robot": 2044
+    }
+   },
+   "ch06_picket_at_the_fire": {
+    "status": "passed",
+    "stage": "report",
+    "sim_s": 253,
+    "total": 0,
+    "bodies": 0,
+    "by": {},
+    "exempt": {
+     "robot": 2499
+    }
+   },
+   "ch08_the_tribute_column": {
+    "status": "passed",
+    "stage": "night_raid",
+    "sim_s": 57,
+    "total": 0,
+    "bodies": 0,
+    "by": {},
+    "exempt": {
+     "robot": 544
+    }
+   },
+   "ch10_the_doorkeeper": {
+    "status": "passed",
+    "stage": "courier_chase",
+    "sim_s": 172,
+    "total": 41,
+    "bodies": 10,
+    "by": {
+     "person/person": {
+      "count": 10,
+      "seconds": 2.2,
+      "worstCm": 30.8,
+      "worst": {
+       "type": "person/person",
+       "a": "mission:npc6",
+       "b": "mission:npc14",
+       "cm": 30.8,
+       "s": 0.2,
+       "from": 27.9,
+       "mission": "ch10_the_doorkeeper",
+       "stage": "the_crowd",
+       "cine": false,
+       "where": {
+        "x_km": 8.9998,
+        "y_km": 9.4971,
+        "y": 6.47
+       },
+       "names": [
+        "npc_kripa",
+        "npc_bhima"
+       ]
+      }
+     },
+     "feet over ground": {
+      "count": 31,
+      "seconds": 1511.2,
+      "worstCm": 179.6,
+      "worst": {
+       "type": "feet over ground",
+       "a": "mission:npc1",
+       "b": "ground",
+       "cm": 179.6,
+       "s": 121,
+       "from": 1.2,
+       "mission": "ch10_the_doorkeeper",
+       "stage": "the_crowd",
+       "cine": false,
+       "where": {
+        "x_km": 8.9995,
+        "y_km": 9.4713,
+        "y": 6.21
+       },
+       "names": [
+        "npc_o_krita",
+        "ground"
+       ]
+      }
+     }
+    },
+    "exempt": {
+     "robot": 1694,
+     "hidden": 5524
+    }
+   },
+   "ch12_the_cattle_raid": {
+    "status": "passed",
+    "stage": "report",
+    "sim_s": 53,
+    "total": 0,
+    "bodies": 0,
+    "by": {},
+    "exempt": {
+     "robot": 13,
+     "riding": 442,
+     "hidden": 10
+    }
+   },
+   "ch14_linen_for_the_field": {
+    "status": "passed",
+    "stage": "tear",
+    "sim_s": 58,
+    "total": 0,
+    "bodies": 0,
+    "by": {},
+    "exempt": {
+     "robot": 548,
+     "hidden": 2
+    }
+   },
+   "ch16_kripas_counsel": {
+    "status": "passed",
+    "stage": "report",
+    "sim_s": 32,
+    "total": 0,
+    "bodies": 0,
+    "by": {},
+    "exempt": {
+     "robot": 295
+    }
+   },
+   "ch18_a_month_by_the_ganga": {
+    "status": "passed",
+    "stage": "gandhari",
+    "sim_s": 22,
+    "total": 0,
+    "bodies": 0,
+    "by": {},
+    "exempt": {
+     "robot": 196
+    }
+   },
+   "side_act_chariot_race": {
+    "status": "passed",
+    "stage": "results",
+    "sim_s": 411,
+    "total": 0,
+    "bodies": 0,
+    "by": {},
+    "exempt": {
+     "robot": 84,
+     "hidden": 193,
+     "riding": 1826,
+     "passenger": 1305
+    }
+   },
+   "side_re_deserter": {
+    "status": "passed",
+    "stage": "river_path",
+    "sim_s": 315,
+    "total": 0,
+    "bodies": 0,
+    "by": {},
+    "exempt": {
+     "robot": 3198
+    }
+   },
+   "side_tale_banyan_vow": {
+    "status": "passed",
+    "stage": "dawn",
+    "sim_s": 345,
+    "total": 0,
+    "bodies": 0,
+    "by": {},
+    "exempt": {
+     "robot": 3423
+    }
+   },
+   "ch03_the_second_assault": {
+    "status": "passed",
+    "stage": "stop_looters",
+    "sim_s": 197,
+    "total": 0,
+    "bodies": 0,
+    "by": {},
+    "exempt": {
+     "robot": 1942,
+     "hidden": 14
+    }
+   }
+  },
+  "missions_total": 12
+ },
+ "checks": [
+  {
+   "name": "m_ch01_school_of_arms: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch02_crowd_guard: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch04_escort_to_varanavata: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch06_picket_at_the_fire: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch08_the_tribute_column: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch10_the_doorkeeper: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch12_the_cattle_raid: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch14_linen_for_the_field: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch16_kripas_counsel: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch18_a_month_by_the_ganga: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_side_act_chariot_race: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_side_re_deserter: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_side_tale_banyan_vow: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch03_the_second_assault: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "missions: 14 missions through the autopilot, no body in a body, a wall, a tree or a prop",
+   "ok": false,
+   "detail": {
+    "ch02_crowd_guard": {
+     "person/wall": 1
+    },
+    "ch04_escort_to_varanavata": {
+     "person/wall": 1
+    },
+    "ch10_the_doorkeeper": {
+     "person/person": 10
+    }
+   },
+   "counted": true
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  }
+ ],
+ "shots": [
+  {
+   "file": "out/solid/after_m_ch02_crowd_guard.png",
+   "note": "the end of the run"
+  },
+  {
+   "file": "out/solid/after_m_ch04_escort_to_varanavata.png",
+   "note": "the end of the run"
+  },
+  {
+   "file": "out/solid/after_m_ch10_the_doorkeeper.png",
+   "note": "the end of the run"
+  }
+ ],
+ "errors": [],
+ "seconds": 573,
+ "passes": 15,
+ "failed": true
+}
