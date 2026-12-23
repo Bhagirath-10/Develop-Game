@@ -360,13 +360,15 @@ async function partFights() {
       const fps = await E(async () => { const f0 = window.__preview.frames, t0 = performance.now(); await new Promise((r) => setTimeout(r, 2000)); return (window.__preview.frames - f0) / ((performance.now() - t0) / 1000); });
       const scale = Math.max(0.15, Math.min(1, fps / 10));
       await E((k) => { window.__preview.game._game.timeScale = k; }, scale);
-      const end = Date.now() + Math.min(300 / scale, 600) * 1000 * SLOW; let taps = 0, falls = 0, rolls = 0, st = null;
+      const end = Date.now() + Math.min(300 / scale, 600) * 1000 * SLOW; let taps = 0, falls = 0, rolls = 0, kicks = 0, st = null;
       // a player's way: roll away from a blow that is coming (a sign over a man winding up), else strike the nearest man
       const look = () => E((a) => {
         const P = window.__preview, g = P.game._game, c = g.runner.ctx;
         const fail = P.game.card.fail();
         const b = (n) => { const x = document.querySelector(`#hero-ui .hc-btn[data-hc="${n}"]`); if (!x || !x.classList.contains('on') || getComputedStyle(x).visibility === 'hidden') return null; const r = x.getBoundingClientRect(); return r.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null; };
         const r = fail && document.querySelector('.g-screen.on.sf [data-action="retry"]'); const rr = r && r.getBoundingClientRect();
+        // the Kick button (a player kicks a man behind his shield: the guard breaks)
+        const kick = () => { const x = [...document.querySelectorAll('#hero-ui .hc-btn.on')].find((e) => /Kick/.test(e.textContent) && getComputedStyle(e).visibility !== 'hidden'); const r = x && x.getBoundingClientRect(); return r && r.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null; };
         if (g.runner.dialogue.current) g.bus.emit('SkipConversation', {});
         const t = P.hero.tactics(); const coming = t.foes.some((f) => !f.down && f.state === 'windup' && f.d < 3.2);
         const n = a.foes.map((i) => g.npcByMission(i)).filter((x) => x && !x.gone && !x.down && !x.dead).sort((x, y) => x.pos.distanceTo(g.heroF0()) - y.pos.distanceTo(g.heroF0()))[0];
@@ -374,19 +376,21 @@ async function partFights() {
         if (n && !fail && !coming && n.pos.distanceTo(g.heroF0()) > 2.4) { P.game.teleport(n.localId, 1.6); moved = true; }
         if (n && !fail) P.game.face(n.localId);
         return { stage: c ? c.stageId : null, passed: !!(g.runner.lastResult && g.runner.lastResult.passed), fail: !!fail, retry: rr ? { x: rr.left + rr.width / 2, y: rr.top + rr.height / 2 } : null,
-          coming, foe: !!n, moved, attack: b('attack'), dodge: b('dodge') };
+          coming, foe: !!n, moved, attack: b('attack'), dodge: b('dodge'), kick: kick(),
+          guard: !!(n && t.foes.some((f) => f.id === n.id && (f.state === 'guard' || f.state === 'block'))) };
       }, { foes });
       while (Date.now() < end) {
         const L = await look(); st = L;
         if (L.stage !== sid || L.passed) break;
         if (L.fail) { falls++; if (L.retry) await tap(L.retry); await P.frames(6); if (falls > 3) break; continue; }
         if (L.coming && L.dodge) { await tap(L.dodge); rolls++; continue; }
+        if (L.guard && L.kick) { await tap(L.kick); kicks++; continue; }
         if (L.foe && L.attack) { await tap(L.attack); taps++; } else await P.frames(2);
         if (taps === 3) await page.screenshot({ path: path.join(OUT, `fight_${id}_${sid}.jpg`), type: 'jpeg', quality: 60 });
       }
       const left = await E((fs) => fs.map((i) => { const g = window.__preview.game._game, n = g.npcByMission(i); return n ? { hp: n.hp ?? null, down: !!n.down, d: Math.round(n.pos.distanceTo(g.heroF0()) * 10) / 10, mounted: !!(g.c.heroControls && g.c.heroControls.mount && g.c.heroControls.mount.mounted) } : null; }), foes);
       await E(() => { window.__preview.game._game.timeScale = 1; });
-      check(`fights ${id}.${sid}: won by touch (${taps} strikes, ${rolls} rolls, ${falls} falls, clock x${scale.toFixed(2)})`, st && (st.stage !== sid || st.passed) && falls <= 3, { stage: st && st.stage, taps, rolls, falls, foes, left, fps: Math.round(fps * 10) / 10 });
+      check(`fights ${id}.${sid}: won by touch (${taps} strikes, ${kicks} kicks, ${rolls} rolls, ${falls} falls, clock x${scale.toFixed(2)})`, st && (st.stage !== sid || st.passed) && falls <= 3, { stage: st && st.stage, taps, rolls, falls, foes, left, fps: Math.round(fps * 10) / 10 });
       await quit();
     }
   }
