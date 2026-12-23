@@ -209,6 +209,31 @@ function keepCorners(g, idx) {
   g.setIndex(new THREE.BufferAttribute(from.length > 65535 ? out : new Uint16Array(out), 1));
 }
 const FAR_MOST = 7000;
+// The patterns of the clothes (stripes, borders) on the far body: one small picture a body, 256 x 128, the skirt in its upper
+// half and up to three other cloths under it.  It holds how far each place is from the garment's mean colour (a quarter
+// stands for the mean itself, the material's colour is 4), so the corners' colours, and the dyes put on them, count as
+// before, and a corner without a place in it (0, 0) is plain.  -> { map, cells: Map(material -> [u0, v0, wide, high, turns, from]) }
+const SKIRTS = /^(dhoti|sari|antariya|lungi)/i, WRAPS = /^(uttariya|choli|kavacha|sash)/i;
+const TO = new Float32Array(256).map((_, i) => { const x = i / 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; });
+const BACK = new Uint8ClampedArray(4097).map((_, i) => { const x = i / 4096; return 255 * (x <= 0.0031308 ? x * 12.92 : 1.055 * x ** (1 / 2.4) - 0.055); });
+function farPicture(parts) {
+  const W = 256, H = 128, cells = new Map(), rows = [[0, 4, 256, 58, SKIRTS], [0, 66, 84, 60, WRAPS], [86, 66, 84, 60, WRAPS], [172, 66, 84, 60, WRAPS]];
+  let px = null, g = null, cv = null;
+  for (const o of parts) {
+    const m = o.material, U = o.geometry.attributes.uv, t = m.map; if (!t || !t.image || !U || cells.has(m)) continue; const i = rows.findIndex((r) => r && r[4].test(m.name || '')); if (i < 0) continue;
+    let a = 1e9, b = -1e9, c = 1e9, d = -1e9; for (let k = 0; k < U.count; k++) { const u = U.getX(k), v = U.getY(k); if (u < a) a = u; if (u > b) b = u; if (v < c) c = v; if (v > d) d = v; }
+    a = Math.floor(a + 0.02); c = Math.floor(c + 0.02); const nu = Math.max(1, Math.ceil(b - a - 0.02)), nv = Math.max(1, Math.ceil(d - c - 0.02)); if (nu > 10 || nv > 6) continue;
+    const [x, y, w, h] = rows[i]; rows[i] = null;
+    try {
+      if (!g) { cv = document.createElement('canvas'); cv.width = W; cv.height = H; g = cv.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; }
+      for (let q = 0; q < nu; q++) for (let r = 0; r < nv; r++) g.drawImage(t.image, x + (q * w) / nu, y + (r * h) / nv, w / nu, h / nv);
+      const e = g.getImageData(x, y, w, h), avg = averageColour({ map: t }), D = e.data; for (let k = 0; k < D.length; k += 4) { const f = [avg.r, avg.g, avg.b]; for (let z = 0; z < 3; z++) D[k + z] = BACK[Math.min(4096, Math.round((TO[D[k + z]] / Math.max(0.004, f[z])) * 1024))]; D[k + 3] = 255; }
+      (px || (px = [])).push([e, x, y]); cells.set(m, [(x + 1) / W, (y + 1) / H, (w - 2) / W, (h - 2) / H, nu, a, nv, c]);
+    } catch { /* a picture that cannot be read: its mean colour alone */ }
+  }
+  if (!px) return null; const q = BACK[1024]; g.fillStyle = `rgb(${q},${q},${q})`; g.fillRect(0, 0, W, H); for (const [e, x, y] of px) g.putImageData(e, x, y);
+  const map = new THREE.CanvasTexture(cv); map.flipY = false; map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 2; return { map, cells };
+}
 // The clothes are made with a thickness: an outside and a lining a few millimetres under it.  Thinned each by itself, the
 // two came through each other (a blouse in patches of light and dark, a shawl in shreds).  The far body has the outside
 // only: a triangle that looks toward the bone it hangs on is lining.
@@ -245,7 +270,7 @@ export async function farBody(root, fine = false) {
     return Math.max(size.x, size.y, size.z) >= 0.16;
   });
   if (!parts.length) return null;
-  const P = [], N = [], SI = [], SW = [], C = [], I = [], runs = [];
+  const P = [], N = [], SI = [], SW = [], C = [], T = [], I = [], runs = [], pic = farPicture(parts);
   let base = 0;
   // about a quarter of the triangles (the phone tier's low step, RQ.low: an eighth), and never more than FAR_MOST in all:
   // the unpacked models of a computer have ten times those of a phone, and nine people far off were 249 000 triangles
@@ -266,26 +291,26 @@ export async function farBody(root, fine = false) {
       } catch { /* keep all */ }
     }
     const remap = new Map(); const col = averageColour(o.material);
-    const v0 = base;
+    const v0 = base, cell = (pic && pic.cells.get(o.material)) || null, uv = cell && g.attributes.uv;
     for (const v of idx) {
       if (!remap.has(v)) {
         remap.set(v, base + remap.size);
         P.push(pos.getX(v), pos.getY(v), pos.getZ(v)); N.push(nor.getX(v), nor.getY(v), nor.getZ(v));
         SI.push(si.getX(v), si.getY(v), si.getZ(v), si.getW(v)); SW.push(sw.getX(v), sw.getY(v), sw.getZ(v), sw.getW(v));
-        C.push(col.r, col.g, col.b);
+        C.push(col.r, col.g, col.b); if (cell) T.push(cell[0] + cell[2] * Math.min(1, Math.max(0, (uv.getX(v) - cell[5]) / cell[4])), cell[1] + cell[3] * Math.min(1, Math.max(0, (uv.getY(v) - cell[7]) / cell[6]))); else T.push(0, 0);
       }
       I.push(remap.get(v));
     }
     base += remap.size;
-    if (base > v0) runs.push({ v0, v1: base, mat: baseName(o.material), name: (o.userData && o.userData.name) || o.name || '', c: [col.r, col.g, col.b] });          // (which corners are the skirt's, the skin's: dye.js)
+    if (base > v0) runs.push({ v0, v1: base, mat: baseName(o.material), name: (o.userData && o.userData.name) || o.name || '', c: [col.r, col.g, col.b], cell });          // (which corners are the skirt's, the skin's: dye.js)
   }
   if (!I.length) return null;
   const geo = new THREE.BufferGeometry(); geo.userData.runs = runs;
   geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
   geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(SI, 4)); geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(SW, 4));
-  geo.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); geo.setIndex(I);
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); if (pic) geo.setAttribute('uv', new THREE.Float32BufferAttribute(T, 2)); geo.setIndex(I);
   const a = parts[0];
-  const mesh = new THREE.SkinnedMesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, metalness: 0, side: THREE.DoubleSide, name: 'far_body' }));
+  const mesh = new THREE.SkinnedMesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, metalness: 0, side: THREE.DoubleSide, name: 'far_body', ...(pic ? { map: pic.map, color: new THREE.Color(4, 4, 4) } : {}) }));
   mesh.name = 'far_body'; mesh.frustumCulled = false; mesh.visible = false; mesh.castShadow = false; mesh.receiveShadow = true;
   mesh.position.copy(a.position); mesh.quaternion.copy(a.quaternion); mesh.scale.copy(a.scale);
   mesh.bind(a.skeleton, a.bindMatrix);
