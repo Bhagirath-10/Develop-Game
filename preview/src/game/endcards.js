@@ -97,6 +97,8 @@ export class EndCards {
     this.t = (this.t || 0) + dt;
     this.gate.t += dt; if (this.gate.t >= 0.2) { this.watchGate(); this.gate.t = 0; }
     if (this.wheel.dropAt != null && this.t >= this.wheel.dropAt) this.dropWheel();
+    // (an answer that ends the mission: "Mission passed" comes in the same place)
+    if (this.wheel.el && (this.g.passResult || this.g.passShown || this.g.failInfo)) { const el = this.wheel.el; this.dropWheel(); el.remove(); }
     if (this.wheel.el && this.gate.t === 0) this.placeWheel();
     this.afterWar(dt);
   }
