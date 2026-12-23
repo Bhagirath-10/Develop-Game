@@ -183,7 +183,6 @@
     },
     {
       "id": "thieves",
-      "checkpoint": true,
       "on_enter": [
         {
           "do": "spawn_npc",
@@ -266,7 +265,6 @@
     },
     {
       "id": "road2",
-      "checkpoint": true,
       "on_enter": [
         {
           "do": "play_dialogue",

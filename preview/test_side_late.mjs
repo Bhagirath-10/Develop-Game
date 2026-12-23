@@ -68,7 +68,8 @@ for (const [n, p] of plays.entries()) {
         // (honest: a small game runs in real time, so the clock of the play does too while one is open; else its minutes are not a player's)
         if (ap.opts.honest) { const frame = ap.frame.bind(ap), fast = ap.opts.simPerFrame; ap.frame = (dt) => { ap.opts.simPerFrame = g.runner.clockHeld && g.runner.clockHeld() ? ap.opts.step : fast; frame(dt); }; }
         const watch = ap.watch.bind(ap);
-        ap.watch = () => { watch(); const l = window.__late; if (pics && !ap.paused && !window.__faces.ready && !l.ready && l.want && ap.simT - l.t >= 0.05) { l.ready = l.want; l.want = null; ap.paused = true; ap.renderLeft = 3; } };
+        const spent = window.__late.spent = {};      // game seconds by what the robot did (its note without the numbers)
+        ap.watch = () => { watch(); if (ap.opts.honest && !ap.paused) { const w = `${g.runner.ctx?.stageId}: ${g.runner.dialogue.current ? 'scene ' + g.runner.dialogue.current : String(ap.why || '').replace(/[-\d.]+/g, '#').slice(0, 50)}`; spent[w] = (spent[w] || 0) + ap.opts.step; } const l = window.__late; if (pics && !ap.paused && !window.__faces.ready && !l.ready && l.want && ap.simT - l.t >= 0.05) { l.ready = l.want; l.want = null; ap.paused = true; ap.renderLeft = 3; } };
       });
     }, { fl: p.flags, choice: p.choice, pics: PICS });
     for (;;) {
@@ -84,7 +85,7 @@ for (const [n, p] of plays.entries()) {
   const ok = st.status === 'passed' && !errors.length; if (!ok) bad++;
   console.log(`${ok ? 'ok   ' : 'FAIL '} ${p.id} (answer ${p.choice}${p.flags.length ? ', ' + p.flags.map((f) => f.join('=')).join(' ') : ''}): ${st.status} in ${Math.round((Date.now() - t0) / 1000)} s; ${face.lines} lines of scenes looked at for the speaker's face; stages ${seen.join(' > ')}${ok ? '' : ` | at ${st.stage}: ${st.why || ''} | fails ${JSON.stringify(st.fails || []).slice(0, 300)} | ${errors.join(' | ')}`}`);
   if (st.gaps) console.log(`      result ${JSON.stringify(st.result || {}).slice(0, 400)}`);
-  if (process.env.HONEST === '1') console.log(`      game time ${st.simSeconds} s; each stage from second ${JSON.stringify(st.stageAt || {})}; jumps ${st.teleports}, road skipped ${st.skippedKm} km`);
+  if (process.env.HONEST === '1') console.log(`      game time ${st.simSeconds} s; each stage from second ${JSON.stringify(st.stageAt || {})}; jumps ${st.teleports}, road skipped ${st.skippedKm} km; longest: ${(await page.evaluate(() => Object.entries(window.__late.spent).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, v]) => `${Math.round(v)} s ${k}`)).catch(() => [])).join(' | ')}`);
   await ctx.close().catch(() => {});
 }
 await browser.close(); server.close?.();

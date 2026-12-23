@@ -146,18 +146,32 @@
           "radius_m": 12,
           "params": {
             "line_m": 30,
-            "vehicle": "obj_ferry_boat",
-            "rowing": true,
-            "current": 0.7,
-            "drift_counter": "drift"
+            "drift_counter": "drift",
+            "boat_ride": {
+              "boat": "obj_ferry_boat"
+            },
+            "cut_to_m": 220
           }
         }
       ],
-      "next": "load"
+      "next": "load",
+      "fail": [
+        {
+          "id": "swamped",
+          "when": {
+            "type": "timer_expired",
+            "timer": "water"
+          },
+          "reason": {
+            "key": "m.side_re_flood_at_the_ferry.f.swamped",
+            "en": "The water closed over the sandbar. You were too slow.",
+            "hi": "पानी ने रेत के टापू को ढँक लिया। तुम बहुत धीमे थे।"
+          }
+        }
+      ]
     },
     {
       "id": "load",
-      "checkpoint": true,
       "objectives": [
         {
           "id": "people",
@@ -203,10 +217,14 @@
           "location": "loc_hastina_ferry",
           "radius_m": 10,
           "params": {
-            "vehicle": "obj_ferry_boat",
-            "rowing": true,
-            "current": 0.8,
-            "load": "heavy"
+            "boat_ride": {
+              "boat": "obj_ferry_boat",
+              "with": [
+                "family"
+              ]
+            },
+            "after": "people",
+            "cut_to_m": 220
           }
         }
       ],
@@ -265,9 +283,9 @@
           "location": "loc_hastina_ghat",
           "radius_m": 8,
           "params": {
-            "vehicle": "obj_ferry_boat",
-            "rowing": true,
-            "current": 0.9
+            "boat_ride": {
+              "boat": "obj_ferry_boat"
+            }
           },
           "hud": {
             "key": "m.side_re_flood_at_the_ferry.o.reach_boy",
@@ -281,7 +299,8 @@
           "target": "npc_x_swept_boy",
           "radius_m": 4,
           "params": {
-            "verb": "pull_clear"
+            "verb": "pull_clear",
+            "after": "reach_boy"
           },
           "hud": {
             "key": "m.side_re_flood_at_the_ferry.o.pull_boy",
