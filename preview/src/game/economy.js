@@ -167,8 +167,8 @@ export class Economy {
       if (own && w.back !== wid && !w.horseCarries.includes(wid)) w.horseCarries.push(wid);
       if (!own) {
         w.horseCarries = w.horseCarries.filter((x) => x !== wid);
-        if (w.back === wid) { w.back = 'bow'; w.horseCarries = w.horseCarries.filter((x) => x !== 'bow'); }
-        if (w.selected === wid) { w.selected = sw ? 'sword' : 'fists'; w.drawn = false; }
+        if (w.back === wid) { w.back = w.own.length ? null : 'bow'; w.horseCarries = w.horseCarries.filter((x) => x !== 'bow'); }
+        if (w.selected === wid) { w.selected = w.main; w.drawn = false; }
       }
     }
     const sh = this.bestOf(k.shields, 'item_shield_hide', 'item_shield_studded');
@@ -220,7 +220,7 @@ export class Economy {
       const p = g.onGround(g.free(want, 14, 1.9));
       s.pos = p; s.yaw = yaw; s.front = front.clone(); s.side = side.clone();
       s.mesh = makeStall(s.goods, s.cloth); s.mesh.position.copy(p); s.mesh.rotation.y = yaw; g.root.add(s.mesh);
-      s.keeperAt = p.clone().addScaledVector(front, -0.75); s.backAt = p.clone().addScaledVector(front, -4);
+      s.keeperAt = p.clone().addScaledVector(front, -0.75);
     });
     this.built = true;
     this.log.push('market built');
@@ -272,15 +272,22 @@ export class Economy {
     }
     if (this.shop) this.render();
   }
-  // the keeper looks at the hero, then away at his goods for a while (the moment to steal), never while he serves
+  // the keeper looks at the hero, then away at his goods for a while (the moment to steal), never while he serves nor in
+  // the first 4 s after somebody has come to his counter; he turns to the side the hero is not on, so one sees his face
+  // from the side and not his back
   watch(s, dt) {
     const n = this.keeper(s); if (!n || n.down || n.dead || n.task) return;        // a keeper in a fight (struck) has other things to do
     if (s.noticeT > 0) { s.noticeT -= dt; if (s.noticeT <= 0 && this.keeperUp(s)) this.say(s, this.t('l_who_took')); }
     const angry = this.banned(s);
     s.lookT -= dt;
-    if (s.lookT <= 0) { s.away = !s.away; s.lookT = s.away ? 2.5 + this.rand() * 2 : 4 + this.rand() * 4; }
+    const p = this.g.sceneOf(n.pos), hx = this.h.state.pos.x - p.x, hz = this.h.state.pos.z - p.z, by = hx * hx + hz * hz < 9;
+    if (by && !s.by) { s.away = false; s.lookT = Math.max(s.lookT, 4); } s.by = by;
+    if (s.lookT <= 0) { s.away = !s.away; s.lookT = s.away ? 2.5 + this.rand() * 2 : 4 + this.rand() * 4; s.turned = 0; }
     const away = s.forced != null ? s.forced : (s.away && this.shop !== s && !angry) || !this.open(s);
-    n.faceTarget = away ? s.backAt : null;
+    if (away && !s.turned) {          // 115 degrees off his counter, away from the hero (he sees 60 to each side)
+      const c = Math.cos(s.yaw), sn = Math.sin(s.yaw); s.turned = hx * c - hz * sn > 0 ? -1 : 1; const a = s.yaw + s.turned * 2; s.sideAt = s.keeperAt.clone().add(new THREE.Vector3(Math.sin(a) * 4, 0, Math.cos(a) * 4));
+    } else if (!away) s.turned = 0;
+    n.faceTarget = away ? s.sideAt : null;
     s.looking = !away;
   }
   // the hero cannot walk through a counter
@@ -399,7 +406,7 @@ export class Economy {
       deal: today ? { text: s.deal < 1 ? `${this.t('deal')} −${Math.round((1 - s.deal) * 100)}%` : `${this.t('dearer')} +${Math.round((s.deal - 1) * 100)}%`, bad: s.deal > 1 } : null,
       tabs: [{ id: 'buy', label: this.t('buy'), sel: this.tab === 'buy' }, { id: 'sell', label: this.t('sell'), sel: this.tab === 'sell' },
         { id: 'haggle', label: this.t('haggle'), off: s.haggleDay === this.day() }],
-      rows, sel: this.sel, empty: this.t('nothing_to_sell'), line: s.lastLine, why: g.memory ? g.memory.priceWhy() : null,
+      rows, sel: this.sel, empty: this.t('nothing_to_sell'), line: s.lastLine, why: g.memory ? g.memory.priceWhy() : null, act: dev === 'touch' ? this.t(this.tab === 'sell' ? 'sell' : 'buy') : null,
       help: this.t(dev === 'touch' ? 'shop_help_touch' : dev === 'pad' ? 'shop_help_pad' : 'shop_help'),
     });
   }
