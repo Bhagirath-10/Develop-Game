@@ -1,0 +1,535 @@
+{
+ "started": "2026-12-23T08:26:10.047Z",
+ "checks": [
+  {
+   "name": "page loaded",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "the default HUD mode is Fade",
+   "ok": true
+  },
+  {
+   "name": "640x360: food comes and no button moves (the satchel stays where it was)",
+   "ok": true,
+   "detail": {
+    "moved": [],
+    "no": {
+     "attack": [
+      540,
+      260
+     ],
+     "second": [
+      460,
+      288
+     ],
+     "third": [
+      568,
+      180
+     ],
+     "context": [
+      462,
+      182
+     ],
+     "weapon": [
+      68,
+      12
+     ],
+     "satchel": [
+      366,
+      12
+     ],
+     "whistle": [
+      422,
+      12
+     ],
+     "more": [
+      478,
+      12
+     ]
+    },
+    "yes": {
+     "attack": [
+      540,
+      260
+     ],
+     "second": [
+      460,
+      288
+     ],
+     "third": [
+      568,
+      180
+     ],
+     "context": [
+      462,
+      182
+     ],
+     "weapon": [
+      68,
+      12
+     ],
+     "satchel": [
+      366,
+      12
+     ],
+     "quick": [
+      310,
+      12
+     ],
+     "whistle": [
+      422,
+      12
+     ],
+     "more": [
+      478,
+      12
+     ]
+    }
+   }
+  },
+  {
+   "name": "915x412: food comes and no button moves (the satchel stays where it was)",
+   "ok": true,
+   "detail": {
+    "moved": [],
+    "no": {
+     "attack": [
+      812,
+      309
+     ],
+     "second": [
+      729,
+      338
+     ],
+     "third": [
+      841,
+      226
+     ],
+     "context": [
+      732,
+      229
+     ],
+     "weapon": [
+      68,
+      12
+     ],
+     "satchel": [
+      628,
+      12
+     ],
+     "whistle": [
+      684,
+      12
+     ],
+     "more": [
+      740,
+      12
+     ]
+    },
+    "yes": {
+     "attack": [
+      812,
+      309
+     ],
+     "second": [
+      729,
+      338
+     ],
+     "third": [
+      841,
+      226
+     ],
+     "context": [
+      732,
+      229
+     ],
+     "weapon": [
+      68,
+      12
+     ],
+     "satchel": [
+      628,
+      12
+     ],
+     "quick": [
+      572,
+      12
+     ],
+     "whistle": [
+      684,
+      12
+     ],
+     "more": [
+      740,
+      12
+     ]
+    }
+   }
+  },
+  {
+   "name": "editor at 640x360: the size panel lies on none of the buttons it is about",
+   "ok": true,
+   "detail": {
+    "seen": 26,
+    "over": []
+   }
+  },
+  {
+   "name": "the editor opens from Settings with the On foot set",
+   "ok": true,
+   "detail": {
+    "set": "foot",
+    "sel": null,
+    "places": {
+     "attack": {
+      "x": 780,
+      "y": 326,
+      "s": 72,
+      "o": null
+     },
+     "second": {
+      "x": 692,
+      "y": 346,
+      "s": 56,
+      "o": null
+     },
+     "third": {
+      "x": 800,
+      "y": 238,
+      "s": 56,
+      "o": null
+     },
+     "context": {
+      "x": 702,
+      "y": 248,
+      "s": 72,
+      "o": null
+     }
+    }
+   }
+  },
+  {
+   "name": "editor: Strike dragged to a new place (kept)",
+   "ok": true,
+   "detail": {
+    "place": {
+     "x": 610,
+     "y": 286,
+     "s": 72,
+     "o": null
+    },
+    "to": {
+     "x": 610,
+     "y": 286
+    },
+    "rec": {
+     "attack": {
+      "ax": "r",
+      "x": 234,
+      "ay": "b",
+      "y": 104,
+      "k": 1,
+      "o": null
+     }
+    }
+   }
+  },
+  {
+   "name": "editor: a tap chooses the button (its size and opacity)",
+   "ok": true
+  },
+  {
+   "name": "editor: Strike made bigger (120 %) and more see-through (50 %)",
+   "ok": true,
+   "detail": {
+    "rec": {
+     "ax": "r",
+     "x": 234,
+     "ay": "b",
+     "y": 104,
+     "k": 1.2,
+     "o": 0.5
+    },
+    "s": 86
+   }
+  },
+  {
+   "name": "editor: a drop on another button is refused (it goes back)",
+   "ok": true,
+   "detail": {
+    "third": {
+     "x": 800,
+     "y": 238,
+     "s": 56,
+     "o": null
+    },
+    "was": {
+     "x": 800,
+     "y": 238,
+     "s": 56,
+     "o": null
+    }
+   }
+  },
+  {
+   "name": "editor: the next set (Fight) has its own buttons",
+   "ok": true
+  },
+  {
+   "name": "editor: Done closes it",
+   "ok": true
+  },
+  {
+   "name": "in play: Strike where it was put, bigger, see-through",
+   "ok": true,
+   "detail": {
+    "a0": {
+     "x": 780,
+     "y": 326,
+     "s": 72,
+     "o": "0.72"
+    },
+    "a1": {
+     "x": 610,
+     "y": 286,
+     "s": 86,
+     "o": "0.5"
+    },
+    "to": {
+     "x": 610,
+     "y": 286
+    }
+   }
+  },
+  {
+   "name": "in play with the moved Strike: no two HUD pieces overlap",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "in play with the moved Strike: every piece on the screen",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "in play with the moved Strike: every touch target at least 44 px",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "after a reload: Strike still where it was put",
+   "ok": true,
+   "detail": {
+    "a1": {
+     "x": 610,
+     "y": 286,
+     "s": 86,
+     "o": "0.5"
+    },
+    "a2": {
+     "x": 610,
+     "y": 286,
+     "s": 86,
+     "o": "0.5"
+    }
+   }
+  },
+  {
+   "name": "the player playing keeps the layout made before",
+   "ok": true,
+   "detail": {
+    "p1": "pf_upltng05z",
+    "a3": {
+     "x": 610,
+     "y": 286,
+     "s": 86,
+     "o": "0.5"
+    }
+   }
+  },
+  {
+   "name": "a second player has the default layout",
+   "ok": true,
+   "detail": {
+    "a0": {
+     "x": 780,
+     "y": 326,
+     "s": 72,
+     "o": "0.72"
+    },
+    "a4": {
+     "x": 780,
+     "y": 326,
+     "s": 72,
+     "o": "0.72"
+    }
+   }
+  },
+  {
+   "name": "back to the first player: his layout comes back",
+   "ok": true,
+   "detail": {
+    "a1": {
+     "x": 610,
+     "y": 286,
+     "s": 86,
+     "o": "0.5"
+    },
+    "a5": {
+     "x": 610,
+     "y": 286,
+     "s": 86,
+     "o": "0.5"
+    }
+   }
+  },
+  {
+   "name": "Reset: the On foot set back to the defaults",
+   "ok": true,
+   "detail": {
+    "v": 1,
+    "sets": {}
+   }
+  },
+  {
+   "name": "after Reset, in play: Strike in its default place",
+   "ok": true,
+   "detail": {
+    "a0": {
+     "x": 780,
+     "y": 326,
+     "s": 72,
+     "o": "0.72"
+    },
+    "a6": {
+     "x": 780,
+     "y": 326,
+     "s": 72,
+     "o": "0.72"
+    }
+   }
+  },
+  {
+   "name": "notch 640x360: no two HUD pieces overlap",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "notch 640x360: every piece on the screen and inside the safe area",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "notch 640x360: every touch target at least 44 px",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "notch 844x390: no two HUD pieces overlap",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "notch 844x390: every piece on the screen and inside the safe area",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "notch 844x390: every touch target at least 44 px",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "notch 932x430: no two HUD pieces overlap",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "notch 932x430: every piece on the screen and inside the safe area",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "notch 932x430: every touch target at least 44 px",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "notch: the pause button 12 px clear of the notch",
+   "ok": true,
+   "detail": {
+    "x": 80,
+    "y": 36,
+    "w": 48
+   }
+  },
+  {
+   "name": "notch: the editor refuses a drop in the notch",
+   "ok": true
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [
+  {
+   "file": "out/hudmode/places_640_nofood.png",
+   "note": "640x360: no food: its place is empty"
+  },
+  {
+   "file": "out/hudmode/places_640_food.png",
+   "note": "640x360: food has come"
+  },
+  {
+   "file": "out/hudmode/places_915_nofood.png",
+   "note": "915x412: no food: its place is empty"
+  },
+  {
+   "file": "out/hudmode/places_915_food.png",
+   "note": "915x412: food has come"
+  },
+  {
+   "file": "out/hudmode/places_editor_640.png",
+   "note": "the editor at 640x360: Roll chosen, the panel at the far side"
+  },
+  {
+   "file": "out/hudmode/editor_open.png",
+   "note": "the touch layout editor: On foot"
+  },
+  {
+   "file": "out/hudmode/editor_resized.png",
+   "note": "the editor: Strike moved, 120 %, 50 % opacity"
+  },
+  {
+   "file": "out/hudmode/editor_fight.png",
+   "note": "the editor: the Fight set"
+  },
+  {
+   "file": "out/hudmode/play_moved.png",
+   "note": "in play: Strike moved, bigger and see-through"
+  },
+  {
+   "file": "out/hudmode/notch_640x360.png",
+   "note": "a notch on the left (44 px), round corners (24 px), the home bar (18 px) (640x360)"
+  },
+  {
+   "file": "out/hudmode/notch_844x390.png",
+   "note": "a notch on the left (44 px), round corners (24 px), the home bar (18 px) (844x390)"
+  },
+  {
+   "file": "out/hudmode/notch_932x430.png",
+   "note": "a notch on the left (44 px), round corners (24 px), the home bar (18 px) (932x430)"
+  },
+  {
+   "file": "out/hudmode/notch_editor.png",
+   "note": "the editor with a notch: the kept places hatched"
+  }
+ ],
+ "errors": [],
+ "passed": true,
+ "seconds": 566
+}
