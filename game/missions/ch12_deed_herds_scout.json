@@ -169,7 +169,7 @@
           "hud": {
             "key": "m.ch12_deed_herds_scout.o.read_ground",
             "en": "Follow the hoof marks of the stolen cattle into the hills. Nila reads the ground with you.",
-            "hi": "चुराए गए पशुओं के खुरों के निशान पहाड़ियों तक पीछा करो। नीला तुम्हारे साथ ज़मीन पढ़ता है।"
+            "hi": "चुराए गए पशुओं के खुरों के निशान पहाड़ियों तक पीछा करो। नीला तुम्हारे साथ ज़मीन पढ़ती है।"
           },
           "minigame": "tracking",
           "location": "loc_raiders_pass",
@@ -234,7 +234,7 @@
           "text": {
             "key": "hint.ch12_deed_herds_scout.h_low",
             "en": "Stay low on the ridge. Nila goes where you go.",
-            "hi": "चोटी पर झुककर चलो। नीला वहीं जाता है जहाँ तुम जाते हो।"
+            "hi": "चोटी पर झुककर चलो। नीला वहीं जाती है जहाँ तुम जाते हो।"
           }
         }
       ],
@@ -509,7 +509,7 @@
       "reason": {
         "key": "m.ch12_deed_herds_scout.f.nila_dead",
         "en": "Nila is dead.",
-        "hi": "नीला मर गया।"
+        "hi": "नीला मर गई।"
       }
     },
     {
