@@ -77,6 +77,7 @@
       "id": "the_procession",
       "checkpoint": true,
       "on_enter": [
+        { "do": "set_npc_task", "id": "kshema", "task": "follow_player" },
         { "do": "spawn_npc", "id": "running_boy", "npc": "npc_a_child", "model": "child_town", "location": "loc_ip_royal_road" },
         { "do": "show_hint", "text": { "key": "hint.ch08_the_treasure_home.crowd", "en": "Walk beside the lead cart. Push gently and hurt no one.", "hi": "आगे वाली गाड़ी के साथ चलो। धीरे हटाओ, किसी को चोट न लगे।" } },
         { "do": "play_dialogue", "conversation": "c_crowd" },
@@ -147,6 +148,7 @@
       "id": "switch_to_bhanu",
       "checkpoint": true,
       "on_enter": [
+        { "do": "set_npc_task", "id": "kshema", "task": "idle" },
         { "do": "spawn_npc", "id": "bhanu", "npc": "npc_p_bhanu", "model": "suta_driver", "location": "loc_ip_rooftop" },
         { "do": "spawn_npc", "id": "kanaka", "npc": "npc_o_kanaka", "model": "spy_merchant", "location": "loc_ip_rooftop" },
         { "do": "spawn_npc", "id": "gift_horses", "npc": "npc_horse_chariot", "model": "chariot_horse_pair_white", "location": "loc_ip_rooftop" },
@@ -222,6 +224,7 @@
       "id": "the_count",
       "checkpoint": true,
       "on_enter": [
+        { "do": "set_npc_task", "id": "kshema", "task": "follow_player" },
         { "do": "set_time", "hour": 12 },
         { "do": "spawn_npc", "id": "draupadi", "npc": "npc_draupadi", "model": "queen", "location": "loc_ip_treasury" },
         { "do": "spawn_npc", "id": "store_keeper", "npc": "npc_s_attendant", "model": "store_keeper", "location": "loc_ip_treasury" },

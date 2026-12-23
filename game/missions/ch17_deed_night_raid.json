@@ -1470,7 +1470,7 @@
           }
         },
         {
-          "speaker": "npc_s_ashvapala",
+          "speaker": "npc_s_camp_follower",
           "mood": "afraid",
           "text": {
             "key": "d.ch17_deed_night_raid.c_p_fire.4",

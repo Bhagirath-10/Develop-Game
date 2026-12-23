@@ -390,6 +390,7 @@
       "id": "feast",
       "checkpoint": true,
       "on_enter": [
+        { "do": "set_npc_task", "id": "miner", "task": "idle" },
         {"do": "spawn_prop", "id": "lac_house_big", "model": "lac_house_new", "location": "loc_lac_house"},
         {
           "do": "set_time",
