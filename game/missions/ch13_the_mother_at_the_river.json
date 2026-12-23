@@ -188,7 +188,8 @@
           },
           "show_blip": false,
           "params": {
-            "conversation": "c_chariot"
+            "conversation": "c_chariot",
+            "during": true
           }
         }
       ],
@@ -230,7 +231,8 @@
             "hi": "कर्ण ने एक शब्द भी नहीं कहा।"
           },
           "params": {
-            "conversation": "c_drive"
+            "conversation": "c_drive",
+            "during": true
           }
         }
       ],
@@ -397,7 +399,8 @@
           },
           "show_blip": false,
           "params": {
-            "conversation": "c_meeting"
+            "conversation": "c_meeting",
+            "during": true
           }
         }
       ],

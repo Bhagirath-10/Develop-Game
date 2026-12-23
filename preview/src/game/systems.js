@@ -373,10 +373,21 @@ export class MissionWorld {
       if (car && !led.includes(n)) { const j = i - led.length; this.moveThing(n, this.ways.beside(at, at.clone().addScaledVector(back, 3 + 1.6 * Math.floor(j / 2)).addScaledVector(side, (j % 2 ? 1 : -1) * 2.6))); return; }
       const to = at.clone().addScaledVector(back, -Math.max(6, m) + 1.6 * Math.ceil(i / 2)).addScaledVector(side, (i % 2 ? 1 : -1) * 1.5 * Math.ceil(i / 2)), spot = this.ways.beside(at, to.clone());
       this.moveThing(n, !i && m > 6 && flat(spot).distanceTo(flat(at)) < m * 0.6 ? g.onGround(g.free(to, 6, 0.6)) : spot); });
+    this.meetOnRoad(k, at, side);
     const l = g.locs.get(k.id); if (l && l.name) g.hud.toast(say(g.hud.lang, 'near_place', { p: g.hud.lang === 'hi' ? l.name.hi || l.name.en : l.name.en }), 3);
     const talk = this.ctx.runner.dialogue; if (talk.cur && talk.cur.conv.kind === 'scripted' && talk.speakerTooFar()) g.bus.emit('SkipConversation', {});      // its speaker stayed behind
     this.dim(built ? km : null);
     g.hub.log(`road of ${k.d.id} cut: ${Math.round(flat(was).distanceTo(flat(at)))} m, on to ${k.id} from ${k.m} m`);
+  }
+  // whom he meets on this road (a talk with params.during and a person: the potter with his stone, Bhima who watches the
+  // carts) stands by the rest of it, with those who speak there: they stayed 550 m behind on the part that was cut
+  meetOnRoad(k, at, side) {
+    for (const o of this.ctx.runner.tracker.active) {
+      if (o.state !== 'active' || !P(o.def, 'during') || o.started || !/^npc_/.test(o.def.target || '')) continue;
+      const conv = this.ctx.conversation(P(o.def, 'conversation')); if (!conv || k.m < 60) continue;
+      const spot = this.ways.before(k.goal, at, k.m - 35) || at.clone().lerp(k.goal, 35 / k.m);
+      [...new Set([o.def.target, ...conv.lines.map((l) => l.speaker)])].filter((x) => /^npc_/.test(x)).forEach((id, i) => { for (const x of this.entities(id)) if (!x.lead && !x.escort && x.task !== 'walk_to') this.moveThing(x, this.g.onGround(this.ways.beside(spot, spot.clone().addScaledVector(side, i ? -4.5 : 3)))); });
+    }
   }
   // a talk that waits for a speaker far away (over 150 m) is dropped after a while: he will not hear the end, and every
   // later talk would wait behind it
