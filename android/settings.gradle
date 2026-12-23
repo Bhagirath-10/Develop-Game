@@ -1,6 +1,16 @@
 // Android wrapper of the browser preview (preview/): one WebView that serves the built page from the APK's assets.
 // The real game is the Unreal Engine project in unreal/; this app is for playing the preview on a phone today.
+//
+// Two builds from one project (docs/release/02-build-and-key.md):
+//   gradle assembleDebug                the preview app that is side-loaded (.github/workflows/android.yml), as always
+//   gradle -Pstore bundleRelease        the Play Store app (.github/workflows/release.yml): Android 16 (API 36), its own app
+//                                       id, and the page in an install-time asset pack (page/), so nothing is downloaded later
 pluginManagement {
+    // API 36 needs Android Gradle plugin 8.9.1 or newer; the preview app stays on the version it is tested with
+    def agp = providers.gradleProperty('store').isPresent() ? '8.13.2' : '8.7.3'
+    plugins {
+        id 'com.android.application' version agp      // brings com.android.asset-pack (page/) with it
+    }
     repositories { google(); mavenCentral(); gradlePluginPortal() }
 }
 dependencyResolutionManagement {
@@ -9,3 +19,4 @@ dependencyResolutionManagement {
 }
 rootProject.name = 'RathayugaPreview'
 include ':app'
+if (providers.gradleProperty('store').isPresent()) include ':page'
