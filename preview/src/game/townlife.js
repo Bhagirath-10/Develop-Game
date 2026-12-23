@@ -493,7 +493,10 @@ export class TownLife {
     const s = n.tl; const p = n.obj.position;
     let away = _d.set(p.x - from.x, 0, p.z - from.z); if (away.lengthSq() < 0.01) away.set(Math.random() - 0.5, 0, Math.random() - 0.5); away.normalize();
     const a0 = Math.atan2(away.x, away.z);
-    for (const dist of [20, 12]) for (const da of [0, 0.55, -0.55, 1.1, -1.1]) {
+    // two who stood together (a talking pair) run apart, not into each other: each leans away from the nearest one beside him
+    let near = null, nd = 2.2; for (const m of this.live || this.people()) if (m !== n && m.obj && !m.away) { const d = Math.hypot(m.obj.position.x - p.x, m.obj.position.z - p.z); if (d < nd) { nd = d; near = m.obj.position; } }
+    const lean = near ? ((near.x - p.x) * Math.cos(a0) - (near.z - p.z) * Math.sin(a0) > 0 ? -0.32 : 0.32) : 0;
+    for (const dist of [20, 12]) for (const da of [lean, lean + 0.55, lean - 0.55, lean + 1.1, lean - 1.1]) {
       const q = V(p.x + Math.sin(a0 + da) * dist, p.y, p.z + Math.cos(a0 + da) * dist);
       if (!this.standOk(q) || this.crowded(q, n)) continue;
       if (this.clear(p, q)) { this.uncower(n); this.setWalk(n, [q], RUN * rnd(0.9, 1.08), 'flee'); s.mode = 'flee'; return; }
