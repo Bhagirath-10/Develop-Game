@@ -7,6 +7,7 @@
 // behind him: somebody comes who changes everything).  shotFault() says what is wrong with a picture: the camera
 // chooses with it, and the play tests (preview/face_check.mjs) measure with it.
 import * as THREE from 'three';
+import { camClear } from './camclear.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const flat = (v) => V(v.x, 0, v.z), wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -41,6 +42,9 @@ function beastBefore(g, c, f) {
   for (const { o, id } of herd.values()) { const h = BEAST[id]; if (h && o.visible && o.position.distanceTo(f) < FAR + 2) for (const k of [-0.8, 0, 0.8]) if (covers({ x: o.position.x + Math.sin(o.rotation.y) * k, y: o.position.y + h - 0.17, z: o.position.z + Math.cos(o.rotation.y) * k }, c, f, false, 0.12)) return id; }
   return null;
 }
+// whose head is too near to the camera at c (1.2 m for the one it looks at; past the others' shoulders it may look), or null
+const NEAR_FACE = 1.2, NEAR_HEAD = 0.9;
+function headAt(g, c, who) { for (const x of ['hero', ...g.npcs.values()]) if ((x === 'hero' || (!x.gone && x.loaded && x.pos)) && g.face(x).distanceTo(c) < (x === who ? NEAR_FACE : NEAR_HEAD) - 0.01) return x; return null; }
 // null: the face of `who` is well seen by this camera (a THREE camera, in place); else the reason, in words
 // `nice`: also when a second head looks out behind his (the camera then takes another side, if there is one)
 // `beasts`: false leaves the beasts of the streets out of it
@@ -51,6 +55,7 @@ export function shotFault(g, cam, who, listener, nice, beasts = true) {
   if (p.z > 1 || Math.abs(p.x) > 0.8 || p.y > 0.72 || p.y < -0.42) return `the face of ${name} is out of the picture (${p.x.toFixed(2)}, ${p.y.toFixed(2)})`;
   if (f.distanceTo(c) > FAR) return `${name} is ${f.distanceTo(c).toFixed(0)} m away`;
   if (Math.abs(wrap(Math.atan2(c.x - f.x, c.z - f.z) - yawOf(g, who))) > 1.75) return `${name} has turned away`;
+  const at = headAt(g, c, who); if (at) return `the camera stands in the face of ${at === 'hero' ? 'the hero' : at.npcId || at.id}`;
   // (the hero has a shield and a bow on his back, the listener stands sideways to the picture)
   if (who !== 'hero' && covers(g.face('hero'), c, f, heroSits(g), listener === 'hero' ? 0 : 0.18)) return `the hero covers ${name}`;
   for (const n of g.npcs.values()) if (n !== who && !n.gone && n.loaded && n.pos && covers(g.face(n), c, f, false, n === listener ? 0 : 0.06)) return `${n.npcId || n.id} covers ${name}`;
@@ -155,6 +160,19 @@ export function sceneShot(g, w) {
     if (!w.way || !first.fault) { w.way = first.way; w.fault = first.fault; }
   }
   return place(g, w.way, speaker, listener, !w.speaker);
+}
+// where the camera of a line stands in the end: drawn in when a wall comes between (camclear.js), but never into a face.
+// (A dead man lay close under something: the camera was drawn in to 0.3 m and showed his teeth from within.)  With less room
+// than that it takes the nearest other side of him, higher if it must, and keeps it while it is good
+export function standAt(g, sh, w) {
+  if (!sh.over) return sh.pos; const who = w.speaker || w.told, S = g.face(who), far = sh.pos.clone(), p = camClear(g, sh.over, sh.pos.clone()), bad = (c) => headAt(g, c, who) || S.distanceTo(c) < NEAR_FACE - 0.01;
+  if (!bad(p) && !w.fault) { w.aside = null; return p; }
+  const d = far.clone().sub(S), a0 = Math.atan2(d.x, d.z), from = ([a, e, r]) => camClear(g, S, S.clone().add(V(Math.sin(a0 + a) * Math.cos(e), Math.sin(e), Math.cos(a0 + a) * Math.cos(e)).multiplyScalar(r))), good = (c) => !bad(c) && g.lineOfSight(S, c) && g.lineOfSight(c, S);
+  if (!bad(p) && good(p)) { w.aside = null; return p; }
+  if (w.aside && !w.aside.none) { const c = from(w.aside); if (good(c)) return c; w.aside = null; }
+  if (!w.aside) for (const r of [1.9, 1.3]) for (const e of [0.05, 0.5, 0.95, 1.35]) for (const a of [0, 0.5, -0.5, 1, -1, 1.5, -1.5, 2.1, -2.1, 2.7, -2.7]) { const c = from([a, e, r]); if (good(c)) { w.aside = [a, e, r]; return c; } }
+  // (shut in on every side: from outside, the wall's back is not drawn; asked once)
+  w.aside = { none: true }; return !bad(p) ? p : bad(far) ? S.clone().addScaledVector(d.normalize(), 1.9) : far;
 }
 // the picture of a line as a camera, for the tests
 export function shotCamera(g) { const sh = g.shot(); return sh && see(g, g.camera.clone(), sh); }
