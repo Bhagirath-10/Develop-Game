@@ -5805,7 +5805,7 @@
   "at": {
    "settlement": "kshetra_grama"
   },
-  "offset_m": [-896, -161],
+  "offset_m": [-900, -157],
   "kind": "house",
   "chapters": [17, 18],
   "note": "Scenery of the side mission, a few steps from its people. [DESIGN]"
@@ -5875,7 +5875,7 @@
   "at": {
    "poi": "dvaita_lake"
   },
-  "offset_m": [-104, -157],
+  "offset_m": [-102, -160],
   "kind": "camp",
   "chapters": [11, 12],
   "note": "Scenery of the side mission, a few steps from its people. [DESIGN]"
