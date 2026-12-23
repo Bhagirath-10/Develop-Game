@@ -1,0 +1,348 @@
+{
+ "parts": [
+  "fear",
+  "women"
+ ],
+ "checks": [
+  {
+   "name": "page loaded",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "fear: they duck or run",
+   "ok": true,
+   "detail": {
+    "fled": 35,
+    "ducked": 20,
+    "near": 28,
+    "duck": 18,
+    "run": 10
+   }
+  },
+  {
+   "name": "fear, after they ran: nobody in goods, houses or trees",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "fear, after they ran: no buyer is in a wall or on a roof (the world's own collision)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "fear, after they ran: the lane's middle is free",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "fear, after they ran: all on the ground or on their seats",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "fear, after they ran: nobody in another person",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "fear: quiet again, most are back in their places",
+   "ok": true,
+   "detail": {
+    "home": 81,
+    "of": 96,
+    "left": 14,
+    "seconds": 30.9,
+    "modes": {
+     "go": 13,
+     "duck": 1
+    }
+   }
+  },
+  {
+   "name": "fear, later: nobody in goods, houses or trees",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "fear, later: no buyer is in a wall or on a roof (the world's own collision)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "fear, later: the lane's middle is free",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "fear, later: all on the ground or on their seats",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "fear, later: nobody in another person",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "women: every skirt and dhoti is closed all round in every list of triangles",
+   "ok": true,
+   "detail": [
+    [
+     "b_townswoman_1",
+     [
+      300,
+      0
+     ],
+     [
+      108,
+      0
+     ],
+     [
+      72,
+      0
+     ],
+     [
+      24,
+      0
+     ],
+     [
+      12,
+      0
+     ]
+    ],
+    [
+     "b_townsman_1",
+     [
+      300,
+      0
+     ],
+     [
+      108,
+      0
+     ],
+     [
+      72,
+      0
+     ],
+     [
+      24,
+      0
+     ],
+     [
+      12,
+      0
+     ]
+    ],
+    [
+     "b_porter",
+     [
+      300,
+      0
+     ],
+     [
+      108,
+      0
+     ],
+     [
+      72,
+      0
+     ],
+     [
+      24,
+      0
+     ],
+     [
+      12,
+      0
+     ]
+    ],
+    [
+     "b_townsman_old",
+     [
+      300,
+      0
+     ],
+     [
+      108,
+      0
+     ],
+     [
+      72,
+      0
+     ],
+     [
+      24,
+      0
+     ],
+     [
+      12,
+      0
+     ]
+    ],
+    [
+     "b_padati_1",
+     [
+      300,
+      0
+     ],
+     [
+      108,
+      0
+     ],
+     [
+      72,
+      0
+     ],
+     [
+      24,
+      0
+     ],
+     [
+      12,
+      0
+     ]
+    ],
+    [
+     "b_boy_small",
+     [
+      300,
+      0
+     ],
+     [
+      108,
+      0
+     ],
+     [
+      72,
+      0
+     ],
+     [
+      24,
+      0
+     ],
+     [
+      12,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "women: chest and back are cloth, from before and from behind, in every list",
+   "ok": true,
+   "detail": [
+    [
+     "b_townswoman_1",
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "women: no look puts choli, skirt, sash or shoulder cloth away",
+   "ok": true,
+   "detail": {
+    "b_townswoman_1": {
+     "hair_0_cards": 122
+    }
+   }
+  },
+  {
+   "name": "women: veil and mantle hang straight on every full body",
+   "ok": true,
+   "detail": [
+    [
+     "b_townswoman_1",
+     "veil",
+     0
+    ],
+    [
+     "b_townswoman_1",
+     "mantle",
+     0
+    ],
+    [
+     "b_townswoman_1",
+     "veil",
+     0
+    ],
+    [
+     "b_townswoman_1",
+     "mantle",
+     0
+    ],
+    [
+     "b_townswoman_1",
+     "veil",
+     0
+    ],
+    [
+     "b_townswoman_1",
+     "mantle",
+     0
+    ],
+    [
+     "b_townswoman_1",
+     "veil",
+     0
+    ],
+    [
+     "b_townswoman_1",
+     "mantle",
+     0
+    ],
+    [
+     "b_townswoman_1",
+     "veil",
+     0
+    ],
+    [
+     "b_townswoman_1",
+     "mantle",
+     0
+    ],
+    [
+     "b_townswoman_1",
+     "veil",
+     0
+    ],
+    [
+     "b_townswoman_1",
+     "mantle",
+     0
+    ]
+   ]
+  },
+  {
+   "name": "women: six of them looked at, still and full",
+   "ok": true,
+   "detail": 36
+  },
+  {
+   "name": "no error in the page",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "errors": [],
+ "numbers": {}
+}
