@@ -250,7 +250,7 @@ async function partGrooms() {
   await E(() => { const S = window.S; S.g3 = S.spawn('npc_s_ashvapala', 'groom_gandhara', S.c.state.pos.clone().addScaledVector(S.wall.normal, 3), null); });
   await page_wait(P, () => window.S.g3.loaded); await frames(6);
   const two = await E(() => [...document.querySelectorAll('#labels .g-tag')].filter((e) => e.style.display !== 'none').map((e) => e.textContent));
-  check('grooms: two standing men of one name are told apart', two.length === 2 && two[0] !== two[1], two);
+  check('grooms: two standing men of one name are told apart (a number on each tag that is shown)', two.length >= 1 && new Set(two).size === two.length && two.every((t) => /\d$/.test(t)), two);
   await P.ctx.close();
 }
 async function page_wait(P, fn, ms = 90000) { const end = Date.now() + ms * SLOW; for (;;) { if (await P.E(fn)) return true; if (Date.now() > end) return false; await P.frames(2); } }

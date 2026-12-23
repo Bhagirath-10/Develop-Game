@@ -286,7 +286,7 @@ export class Solid {
       // clear of walls, trunks and people; if there is no such way (a crowd in a lane): clear of walls and trunks, and the
       // people are eased off him
       for (const people of [1, 2, 0]) {                  // 1: clear of everyone; 2: of the others who lie there; 0: of walls only
-        for (const slide of [0, 0.5, 1.0, 1.6, 2.3]) {
+        for (const slide of people === 2 ? [0, 0.5, 1.0, 1.6, 2.3, 3.2, 4.2] : [0, 0.5, 1.0, 1.6, 2.3]) {          // (clear of the others who lie there: further along a lane full of them)
           for (let k = 0; k < 24 && !best; k++) {          // every 15 degrees: in a lane 2.3 m wide only the lane's own way fits
             const yaw = B.yaw + (k % 2 ? -1 : 1) * Math.ceil(k / 2) * (Math.PI / 12);
             // the head lies to his side: (-cos yaw, 0, sin yaw) from the feet (rotation.z = 90 degrees)
