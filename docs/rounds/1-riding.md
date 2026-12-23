@@ -17,11 +17,11 @@ A stops the player, B looks or feels broken, C is small. "Check" names the part 
 | 9 | B | Getting off beside a wall sets him behind the wall | Get off along a wall | repaired, check (ways) |
 | 10 | B | The story puts him elsewhere while he rides: he is drawn back to the horse | Retry while riding | repaired, check (ways) |
 | 11 | B | Beaten in the saddle or on foot he only flinches | Prana to 0 on the horse | a real fall, the horse steps away, check (fight) |
-| 12 | B | In lanes the camera hangs over the eaves: thatch, no rider | Ride along a narrow lane | repaired (`main.js`), looked at, no check |
+| 12 | B | In lanes the camera hangs over the eaves: thatch, no rider | Ride along a narrow lane | repaired (`main.js`), check (test_doc21 LANE). Left: straight across a lane whose eave is 1.1 m from the horse it still hides him |
 | 13 | C | The whistle in the water says "Horse too far"; no word at deep water | Whistle in the river, ride in deep | two words added, no check |
 | 14 | C | Under a low porch roof the rider is hidden | Ride under a porch | open |
-| 15 | B | On foot, pressed with the stick against a wall at his side: the camera sits 0.7 m off and he is not drawn, an empty lane | 8.810, 9.638, stick right and down for 3 s | open, camera (`main.js` updateCamera), not riding |
-| 16 | B | Phone held upright: the top buttons lie on each other, the line "Next: ..." on the small map | Turn the phone upright | open, belongs to the touch buttons |
+| 15 | B | On foot, pressed with the stick against a wall at his side: the camera sits 0.7 m off and he is not drawn, an empty lane | 8.810, 9.638, stick right and down for 3 s | repaired: the camera comes round to the open side (`camclear.js` WallSwing), looked at, check (test_doc21 CAM) |
+| 16 | B | Phone held upright: the top buttons lie on each other, the line "Next: ..." on the small map | Turn the phone upright | the buttons repaired (a column at the left edge), looked at, check (test_doc21 UP); the line "Next: ..." was not touched, the game is played sideways |
 | 17 | C | The name label lies under the subtitle | A scene beside a speaker | open |
 
 ## Tried and good

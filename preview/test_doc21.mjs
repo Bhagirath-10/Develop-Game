@@ -52,6 +52,7 @@ const CHECKS = {
   // ---- a vault or a climb ends in the open
   A14: { what: 'a vault or a climb ends clear of a trunk, a thing, a man, or there is none',
     cut: [['game/player/moves.js', 'return !so || !so.on || so.clearAt(p, { self: this.state });', 'return true;']],
+    cut2: [['game/player/moves.js', 'if (f !== null && f > top - 0.15 && this.landClear(land)) return', 'return']],
     async run(M, say) {
       const V = vec(M), fence = [[100, 500, 4], [110, 500, 4]];
       for (const [name, y0, place, man] of [['a fence, nothing behind it', 499.5, {}], ['a fence, a trunk behind it', 499.5, { trees: [{ pos: [105, 501.0], size: 1 }] }], ['a fence, a cart behind it', 499.5, { life: [{ type: 'prop', id: 'cart_solid', pos: [105, 501.0], rot: 0 }] }], ['a fence, a man behind it', 499.5, {}, [105, 500.8]],

@@ -74,6 +74,7 @@ jobs:
           npm ci --silent
           node test_gps_land.mjs
           node test_ways.mjs
+          node test_doc21.mjs
           node test_places.mjs
           node test_tallies.mjs
           node test_order.mjs
