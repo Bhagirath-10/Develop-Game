@@ -87,9 +87,23 @@
         },
         {
           "do": "spawn_npc",
-          "id": "family",
+          "id": "family_1",
           "npc": "npc_a_farmer",
-          "model": "farm_family_x3",
+          "model": "farmer",
+          "location": "loc_ganga_sandbar_hastina"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "family_2",
+          "npc": "npc_x_sukha_wife",
+          "model": "village_woman_old",
+          "location": "loc_ganga_sandbar_hastina"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "family_3",
+          "npc": "npc_x_sukha_daughter",
+          "model": "village_girl",
           "location": "loc_ganga_sandbar_hastina"
         },
         {
@@ -181,7 +195,7 @@
             "en": "Get the three of them into the boat, the old woman first.",
             "hi": "तीनों को नाव में बिठाओ, बूढ़ी माँ को पहले।"
           },
-          "target": "npc_a_farmer",
+          "target": "obj_family",
           "count": 3,
           "location": "loc_ganga_sandbar_hastina",
           "radius_m": 6,
@@ -220,9 +234,7 @@
           "params": {
             "boat_ride": {
               "boat": "obj_ferry_boat",
-              "with": [
-                "family"
-              ]
+              "with": ["family_2", "family_3", "family_1"]
             },
             "after": "people",
             "cut_to_m": 220

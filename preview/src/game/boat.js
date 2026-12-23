@@ -60,7 +60,8 @@ export class BoatRide {
     const at = hero.clone(); at.y = WATER_Y - 0.1 + Math.sin(O.t * 1.7) * 0.03; this.sys.moveThing(O.boat, at); if (O.boat.look) O.boat.look.rotation.y = O.yaw; else O.boat.obj.rotation.y = O.yaw;
     if (S.speed > 0.4 && g.c.heroControls.heroGesture) { O.oar = (O.oar || 0) - dt; if (O.oar <= 0) { O.oar = 1.1; g.c.heroControls.heroGesture('work_row', 1.05); } }
     if (O.oarLook) { const w = O.oar === undefined ? 0 : (1.1 - O.oar) / 1.1 * Math.PI * 2; O.oarLook.position.set(-0.42, 1.12, 0.42 + Math.cos(w) * 0.22); O.oarLook.rotation.set(-0.35 * Math.cos(w), 0, -0.42 + Math.sin(w) * 0.12); }
-    O.crew.forEach((n, i) => { const p = at.clone().add(V(-Math.sin(O.yaw), 0, -Math.cos(O.yaw)).multiplyScalar(1.1 + i * 0.9)); p.y = DECK; n.pos.copy(p); n.obj.position.copy(p); n.yaw = O.yaw; n.obj.rotation.y = O.yaw; n.speed = 0; });
+    O.crew.forEach((n, i) => { const p = at.clone().add(V(-Math.sin(O.yaw), 0, -Math.cos(O.yaw)).multiplyScalar(O.crew.length > 2 ? 1 + (i >> 1) * 0.8 : 1.1 + i * 0.9)); if (O.crew.length > 2 && (i % 2 || i + 1 < O.crew.length)) p.add(V(Math.cos(O.yaw), 0, -Math.sin(O.yaw)).multiplyScalar(i % 2 ? 0.27 : -0.27));          // (three and more sit two by two: the boat is short)
+      p.y = DECK; n.pos.copy(p); n.obj.position.copy(p); n.yaw = O.yaw; n.obj.rotation.y = O.yaw; n.speed = 0; });
     if (!O.c.logs || !goal) return; const dir = flat(goal).sub(flat(hero)); if (dir.length() < 24) { for (const l of O.logs) l.o.visible = false; return; } dir.normalize();
     if (O.told !== undefined) { O.told -= dt; if (O.told > 0) return; O.told = undefined; this.say(O.c.burning ? 'fire' : 'logs', 3); }
     while (O.logs.length < Math.min(5, O.c.logs)) { const l = { o: this.trunk(), pos: V(), first: true, turn: 0, hit: false }; g.root.add(l.o); O.logs.push(l); this.drift(l, hero, dir, true); }
