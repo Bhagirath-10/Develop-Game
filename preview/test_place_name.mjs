@@ -24,5 +24,8 @@ start.classList.add('on'); run(2); ok(!on(stamp), 'the start card is up: the nam
 start.classList.remove('on'); hero.classList.add('on'); run(4); ok(!on(stamp), 'the hero says who he is: it waits');
 hero.classList.remove('on'); run(1); ok(on(stamp) && shown === 1, 'his card is gone: here it is');
 hero.classList.add('on'); run(1); ok(!on(stamp), 'his card comes over it: it gives way'); hero.classList.remove('on'); run(1); ok(on(stamp) && shown === 2, 'and comes back after it');
-ok(both === 0, 'never both at once'); clearTimeout(f._stampT);
+ok(both === 0, 'never both at once');
+{ let time = 'night'; const e = cls(); const g = Object.create(Feel.prototype); Object.defineProperty(e, 'textContent', { get: () => String(e.innerHTML).replace(/<[^>]*>/g, ' ') }); e.offsetWidth = 1;
+  Object.assign(g, { hold: true, c: { timeName: () => time }, g: { hud: { lang: 'en' }, locs: new Map([['loc_x', { name: { en: 'The camp' } }]]) }, stampEl: e, lang: () => 'en' });
+  g.stamp({ giver: { location: 'loc_x' } }); time = 'morning'; g.showStamp(); ok(/Morning/i.test(g.lastStamp) && !/night/i.test(g.lastStamp), `the hour is the one of the moment it is shown: ${g.lastStamp.trim()}`); } clearTimeout(f._stampT);
 console.log(`${bad ? 'FAILED' : 'PASSED'}: ${n - bad} of ${n} checks`); process.exit(bad ? 1 : 0);

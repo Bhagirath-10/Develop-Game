@@ -107,16 +107,22 @@ export class Feel {
   }
   // the place stamp: the place of the mission, the town near it, the time of day
   stamp(def) {
+    if (!this.stampWords(def)) return;
+    this.stampDef = def;
+    // (it comes once the start card has gone: the two lay over each other on a phone; doc 20)
+    this.stampWait = 0.4; this.stampAge = 0; this.stampEl.classList.remove('on');
+  }
+  // its words, written again when it is shown: the first step of the mission sets the hour after this, and the ride may be
+  // long ("NIGHT" stood in the sunshine)
+  stampWords(def) {
     const g = this.g, L = this.lang();
     const loc = def.trigger?.location ?? def.giver?.location; const l = loc && g.locs && g.locs.get(loc);
     const place = l && l.name ? (L === 'hi' ? l.name.hi || l.name.en : l.name.en) : '';
     const town = l && l.at && (TOWNS[l.at.settlement] || TOWNS[POI_TOWN[l.at.poi]]); const tn = town ? town[L === 'hi' ? 1 : 0] : '';
     const tod = this.c.timeName ? this.w(this.c.timeName()) : '';
-    if (!place && !tn) return;
+    if (!place && !tn) return false;
     this.stampEl.innerHTML = `<b>${esc(place || tn)}</b><span>${esc([place ? tn : '', tod].filter(Boolean).join(' · '))}</span>`;
-    this.lastStamp = this.stampEl.textContent;
-    // (it comes once the start card has gone: the two lay over each other on a phone; doc 20)
-    this.stampWait = 0.4; this.stampAge = 0; this.stampEl.classList.remove('on');
+    this.lastStamp = this.stampEl.textContent; return true;
   }
 
   // ------------------------------------------------------------ a new objective: slide in, a soft whoosh
@@ -353,6 +359,7 @@ export class Feel {
 
   showStamp() {
     if (this.passShown || this.failShown) return;
+    if (this.stampDef) this.stampWords(this.stampDef);
     this.stampEl.classList.remove('on'); void this.stampEl.offsetWidth; this.stampEl.classList.add('on');
     clearTimeout(this._stampT); if (!this.hold) this._stampT = setTimeout(() => this.stampEl.classList.remove('on'), 4200);
   }
