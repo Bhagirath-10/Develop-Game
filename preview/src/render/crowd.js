@@ -92,7 +92,7 @@ export function setCrowdPhone(on, shadows = 0) {
 function setCast(rig, cast) {
   if (rig.cast === cast) return;
   rig.cast = cast;
-  rig.root.traverse((o) => { if (o.isMesh && o.name !== 'contact_shadow' && (o.name !== 'far_body' || crowd.shadows)) o.castShadow = cast && !(crowd.on && (rig.detail || []).includes(o)); });
+  rig.root.traverse((o) => { if (o.isMesh && o.name !== 'contact_shadow' && (o.name !== 'far_body' || crowd.shadows)) o.castShadow = cast && !(crowd.on && (/^beard_shell/.test(o.name) || (rig.detail || []).includes(o))); });      // (the beard's shell of hair falls inside the head's own shadow)
 }
 
 // Somebody stands right before the lens (a walker steps between the camera and the hero): a hand or a back filled a quarter

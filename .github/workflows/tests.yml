@@ -82,6 +82,7 @@ jobs:
           node test_scene_cast.mjs
           node test_mappaint.mjs
           node test_roads_ground.mjs
+          node test_whole_houses.mjs
           node test_turns.mjs
           node test_places.mjs
           node test_army_dry.mjs
