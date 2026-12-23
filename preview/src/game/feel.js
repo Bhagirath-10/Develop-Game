@@ -563,7 +563,8 @@ function css() {
   /* the big band is up: the result card and the lines under it wait (one lay on the other) */
   body:has(.fx-band.on) .g-jobcard, body:has(.fx-band.on) #game-ui .g-top { opacity: 0; }
   body:has(.fx-call.on) #game-ui .g-feed { opacity: 0; transition: opacity 0.3s; }
-  @media (max-height: 500px) { .fx-call { top: 24%; width: min(320px, 46vw); padding: 9px 12px 9px 9px; } .fx-ring { width: 36px; height: 36px; font-size: 16px; } .fx-call b { font-size: 15px; } .fx-call p { font-size: 13px; } }
+  /* (under the score and the objective, which it covered in a race) */
+  @media (max-height: 500px) { .fx-call { top: max(122px, 34%); width: min(320px, 46vw); padding: 9px 12px 9px 9px; } .fx-ring { width: 36px; height: 36px; font-size: 16px; } .fx-call b { font-size: 15px; } .fx-call p { font-size: 13px; } }
   /* the short cut to black */
   .fx-black { position: fixed; inset: 0; background: #000; opacity: 0; transition: opacity 0.35s; }
   .fx-black.on { opacity: 1; }
