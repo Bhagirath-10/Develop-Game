@@ -60,7 +60,7 @@ export class Land {
     this.flora = new LandFlora({ world: o.world, group, phone: this.phone, shadows: o.shadows, terrain: this.terrain, fn });
     this.cover = new LandCover({ world: o.world, group, terrain: this.terrain, fn, phone: this.phone });
     this.towns = new LandTowns({ world: o.world, group, fn, spec, phone: this.phone, chapter: o.chapter });
-    this.roads = new LandRoads({ world: o.world, group, fn, spec, phone: this.phone, heightKm: (x, y) => this.terrain.heightKm(x, y) });
+    this.roads = new LandRoads({ world: o.world, group, fn, spec, phone: this.phone, heightKm: (x, y) => this.terrain.heightKm(x, y), drawnKm: (x, y) => this.terrain.drawnHeightKm(x, y), built: () => this.terrain.stats.built });
     setTimeout(() => { if (!this.roads.graph) this.roads.buildGraph(); }, 4000);       // the GPS's road network, in a quiet moment after the start
     this.explore = new LandExplore({ land: this, world: o.world, state: o.state, game: o.game, ctl: o.ctl, place: o.place, lang: o.lang });
     this.landings();
