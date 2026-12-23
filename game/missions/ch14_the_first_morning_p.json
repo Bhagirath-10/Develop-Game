@@ -70,7 +70,9 @@
     ],
     "keep_loadout_after": true
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "dawn",
   "stages": [
     {
@@ -169,7 +171,7 @@
         {
           "do": "spawn_prop",
           "id": "obj_banners",
-          "model": "standard_kuru",
+          "model": "standard_pandava",
           "location": "loc_vajra_slot_p"
         }
       ],
@@ -186,7 +188,8 @@
           "radius_m": 8,
           "params": {
             "lead_unit": "patti",
-            "formation": "vajra"
+            "formation": "vajra",
+            "cut_to_m": 183
           }
         },
         {
@@ -222,6 +225,16 @@
           "location": "loc_kurukshetra_middle"
         },
         {
+          "do": "set_npc_task",
+          "id": "kshema",
+          "task": "follow_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "patti",
+          "task": "follow_player"
+        },
+        {
           "do": "play_dialogue",
           "conversation": "c_waiting"
         }
@@ -236,7 +249,7 @@
             "hi": "अर्जुन का रथ दोनों सेनाओं के बीच चला गया है, और रुक गया है। अपना स्थान थामे रहो।"
           },
           "params": {
-            "seconds": 60,
+            "seconds": 30,
             "stay_in_radius_m": 8
           }
         },
@@ -250,7 +263,8 @@
           },
           "show_blip": false,
           "params": {
-            "conversation": "c_gita"
+            "conversation": "c_gita",
+            "during": true
           }
         }
       ],
@@ -344,6 +358,16 @@
           "location": "loc_kurukshetra_middle"
         },
         {
+          "do": "set_npc_task",
+          "id": "kshema",
+          "task": "follow_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "captain",
+          "task": "follow_player"
+        },
+        {
           "do": "play_dialogue",
           "conversation": "c_clash"
         },
@@ -354,6 +378,13 @@
             "en": "Rules of fair war: do not strike a man who is fleeing, kneeling, disarmed, a driver, a drummer or a weapon carrier. Three great breaks and your captain sends you back.",
             "hi": "धर्मयुद्ध के नियम: भागते, घुटने टेके, निहत्थे व्यक्ति, सारथी, ढोलवाले या शस्त्र-वाहक पर वार मत करो। तीन बड़ी भूलें और तुम्हारा नायक तुम्हें वापस भेज देगा।"
           }
+        },
+        {
+          "do": "spawn_npc",
+          "id": "obj_kuru_standard",
+          "npc": "npc_x_kuru_standard_bearer",
+          "model": "soldier",
+          "location": "loc_kurukshetra_middle"
         }
       ],
       "objectives": [
@@ -388,13 +419,282 @@
             "slot_leave_warn_s": 30,
             "fail_flag": "ch14.d1_left_slot"
           }
+        },
+        {
+          "id": "standard",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch14_the_first_morning_p.o.standard",
+            "en": "Optional: bring down their standard-bearer.",
+            "hi": "वैकल्पिक: उनके ध्वजवाहक को गिराओ।"
+          },
+          "target": "obj_kuru_standard",
+          "count": 1,
+          "optional": true
+        }
+      ],
+      "next": "pressure"
+    },
+    {
+      "id": "pressure",
+      "checkpoint": true,
+      "on_enter": [],
+      "objectives": [
+        {
+          "id": "pressure_pick",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch14_the_first_morning_p.o.pressure_pick",
+            "en": "Choose, now.",
+            "hi": "अभी चुनो।"
+          },
+          "params": {
+            "conversation": "c_pressure"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "ch14.d1_saved_dhruva",
+            "equals": true
+          },
+          "goto": "dhruva"
+        },
+        {
+          "goto": "breach"
+        }
+      ]
+    },
+    {
+      "id": "dhruva",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_dhruva_down",
+          "model": "suta_wounded",
+          "location": "loc_field_pandava_front"
+        },
+        {
+          "do": "start_timer",
+          "timer": "t_dhruva",
+          "seconds": 150
+        }
+      ],
+      "objectives": [
+        {
+          "id": "dhruva_reach",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch14_the_first_morning_p.o.dhruva_reach",
+            "en": "Get to Dhruva, fast!",
+            "hi": "जल्दी ध्रुव के पास पहुँचो!"
+          },
+          "location": "loc_field_pandava_front",
+          "radius_m": 4,
+          "params": {
+            "cut_to_m": 129
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "dhruva_lost",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_dhruva"
+          },
+          "reason": {
+            "key": "m.ch14_the_first_morning_p.f.dhruva_lost",
+            "en": "Dhruva died out in front.",
+            "hi": "ध्रुव आगे ही मर गया।"
+          }
+        }
+      ],
+      "next": "dhruva_out"
+    },
+    {
+      "id": "dhruva_out",
+      "checkpoint": false,
+      "on_enter": [],
+      "objectives": [
+        {
+          "id": "dhruva_carry",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch14_the_first_morning_p.o.dhruva_carry",
+            "en": "Carry Dhruva back behind the carts.",
+            "hi": "ध्रुव को गाड़ियों के पीछे ले चलो।"
+          },
+          "target": "obj_dhruva_down",
+          "location": "loc_field_arrow_carts_p",
+          "radius_m": 15,
+          "count": 1,
+          "params": {
+            "carry": true
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "dhruva_lost",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_dhruva"
+          },
+          "reason": {
+            "key": "m.ch14_the_first_morning_p.f.dhruva_lost",
+            "en": "Dhruva died out in front.",
+            "hi": "ध्रुव आगे ही मर गया।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "t_dhruva"
+        }
+      ],
+      "next": "to_prince"
+    },
+    {
+      "id": "breach",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "obj_madra_foot",
+          "npc": "npc_x_madra_spearman",
+          "model": "soldier",
+          "location": "loc_vajra_slot_p"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "obj_madra_foot",
+          "task": "fight_player"
+        },
+        {
+          "do": "start_timer",
+          "timer": "t_breach",
+          "seconds": 90
+        },
+        {
+          "do": "set_npc_task",
+          "id": "kshema",
+          "task": "follow_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "captain",
+          "task": "follow_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_breach"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "breach_hold",
+          "type": "defend",
+          "hud": {
+            "key": "m.ch14_the_first_morning_p.o.breach_hold",
+            "en": "Hold the left prong. Do not give way.",
+            "hi": "बाईं नोक थामो। पीछे मत हटो।"
+          },
+          "location": "loc_vajra_slot_p",
+          "radius_m": 30,
+          "params": {
+            "seconds": 45
+          }
+        },
+        {
+          "id": "breach_foes",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch14_the_first_morning_p.o.breach_foes",
+            "en": "Stop the Madra spearmen (4).",
+            "hi": "मद्र के भालाधारियों को रोको (4)।"
+          },
+          "target": "obj_madra_foot",
+          "count": 4
+        }
+      ],
+      "fail": [
+        {
+          "id": "breach_broke",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_breach"
+          },
+          "reason": {
+            "key": "m.ch14_the_first_morning_p.f.breach_broke",
+            "en": "The left prong broke.",
+            "hi": "बाईं नोक टूट गई।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "t_breach"
+        }
+      ],
+      "next": "to_prince"
+    },
+    {
+      "id": "to_prince",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_stretcher",
+          "model": "litter_with_great_mace",
+          "location": "loc_field_pandava_front"
+        },
+        {
+          "do": "start_timer",
+          "timer": "t_prince",
+          "seconds": 170
+        }
+      ],
+      "objectives": [
+        {
+          "id": "reach_prince",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch14_the_first_morning_p.o.reach_prince",
+            "en": "Get to the fallen prince, fast!",
+            "hi": "जल्दी गिरे राजकुमार तक पहुँचो!"
+          },
+          "location": "loc_field_pandava_front",
+          "radius_m": 6,
+          "params": {
+            "cut_to_m": 129
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "trampled_early",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_prince"
+          },
+          "reason": {
+            "key": "m.ch14_the_first_morning_p.f.trampled_early",
+            "en": "The chariots crushed the prince's body.",
+            "hi": "रथों ने राजकुमार का शरीर कुचल दिया।"
+          }
         }
       ],
       "next": "the_turn"
     },
     {
       "id": "the_turn",
-      "checkpoint": true,
+      "checkpoint": false,
       "on_enter": [
         {
           "do": "set_time",
@@ -427,12 +727,6 @@
           "npc": "npc_bhishma",
           "model": "bhishma_white",
           "location": "loc_kurukshetra_middle"
-        },
-        {
-          "do": "spawn_prop",
-          "id": "obj_stretcher",
-          "model": "litter_with_great_mace",
-          "location": "loc_kurukshetra_middle"
         }
       ],
       "objectives": [
@@ -462,17 +756,36 @@
           "radius_m": 10,
           "params": {
             "carry_with": "kshema",
-            "slow": true
+            "slow": true,
+            "cut_to_m": 129
           }
         }
       ],
       "on_exit": [
         {
+          "do": "stop_timer",
+          "timer": "t_prince"
+        },
+        {
           "do": "play_cutscene",
           "conversation": "c_turn"
         }
       ],
-      "next": "sunset"
+      "next": "sunset",
+      "fail": [
+        {
+          "id": "trampled",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_prince"
+          },
+          "reason": {
+            "key": "m.ch14_the_first_morning_p.f.trampled",
+            "en": "The chariots crushed the prince's body.",
+            "hi": "रथों ने राजकुमार का शरीर कुचल दिया।"
+          }
+        }
+      ]
     },
     {
       "id": "sunset",
@@ -518,7 +831,10 @@
           "target": "obj_wounded",
           "count": 3,
           "location": "loc_pandava_camp",
-          "radius_m": 20
+          "radius_m": 20,
+          "params": {
+            "cut_to_m": 183
+          }
         },
         {
           "id": "roll_call",
@@ -550,8 +866,14 @@
             "type": "npc_hurt_by_player",
             "npc": "npc_o_suketu"
           },
-          { "type": "npc_hurt_by_player", "npc": "npc_yudhishthira" },
-          { "type": "npc_hurt_by_player", "npc": "npc_yuyutsu" }
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_yudhishthira"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_yuyutsu"
+          }
         ]
       },
       "reason": {
@@ -773,8 +1095,8 @@
           "mood": "calm",
           "text": {
             "key": "d.ch14_the_first_morning_p.c_gita.1",
-            "en": "(far away, in Hastinapura, his voice to the blind king) Seeing his teachers, his grandsire, his cousins and friends standing in both armies, Arjuna's limbs failed him, and he said: I will not fight.",
-            "hi": "(दूर, हस्तिनापुर में, अंधे राजा से उनकी वाणी) दोनों सेनाओं में अपने गुरुओं, पितामह, भाइयों और मित्रों को खड़ा देखकर अर्जुन के अंग शिथिल हो गए, और उन्होंने कहा: मैं नहीं लड़ूँगा।"
+            "en": "(ten days later, in Hastinapura, telling the blind king what was said here) Seeing his teachers, his grandsire, his cousins and friends standing in both armies, Arjuna's limbs failed him, and he said: I will not fight.",
+            "hi": "(दस दिन बाद, हस्तिनापुर में, अंधे राजा को यहाँ कही बातें सुनाते हुए) दोनों सेनाओं में अपने गुरुओं, पितामह, भाइयों और मित्रों को खड़ा देखकर अर्जुन के अंग शिथिल हो गए, और उन्होंने कहा: मैं नहीं लड़ूँगा।"
           }
         },
         {
@@ -808,6 +1130,7 @@
     },
     {
       "id": "c_walk",
+      "from_afar": true,
       "kind": "cutscene",
       "lines": [
         {
@@ -962,6 +1285,7 @@
     },
     {
       "id": "c_turn",
+      "from_afar": true,
       "kind": "cutscene",
       "lines": [
         {
@@ -1113,6 +1437,73 @@
           ]
         }
       ]
+    },
+    {
+      "id": "c_breach",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        {
+          "speaker": "npc_o_suketu",
+          "text": {
+            "en": "Shalya's men! The left prong bends!",
+            "hi": "शल्य के आदमी! बाईं नोक झुक रही है!"
+          },
+          "mood": "urgent"
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "text": {
+            "en": "Shields together! Hold!",
+            "hi": "ढालें मिलाओ! डटे रहो!"
+          },
+          "mood": "urgent"
+        }
+      ]
+    },
+    {
+      "id": "c_pressure",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_o_suketu",
+          "text": {
+            "en": "Dhruva is down out front! And the left prong bends!",
+            "hi": "ध्रुव आगे गिरा है! और बाईं नोक झुक रही है!"
+          },
+          "mood": "urgent"
+        }
+      ],
+      "choices": [
+        {
+          "id": "to_dhruva",
+          "text": {
+            "en": "Run for Dhruva",
+            "hi": "ध्रुव के पास दौड़ो"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch14.d1_saved_dhruva",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "to_prong",
+          "text": {
+            "en": "Hold the prong",
+            "hi": "नोक थामो"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch14.d1_saved_dhruva",
+              "value": false
+            }
+          ]
+        }
+      ]
     }
   ],
   "medals": [
@@ -1156,8 +1547,72 @@
           }
         ]
       }
+    },
+    {
+      "id": "standard",
+      "text": {
+        "key": "m.ch14_the_first_morning_p.medal.standard",
+        "en": "Brought down a standard-bearer",
+        "hi": "ध्वजवाहक को गिराया"
+      },
+      "check": {
+        "type": "objective_done",
+        "objective": "standard"
+      }
     }
   ],
+  "army": {
+    "own": {
+      "side": "pandava",
+      "at": "loc_vajra_slot_p",
+      "formation": "vajra",
+      "size": 1530900,
+      "morale": 60,
+      "chariots": 24,
+      "horse": 30,
+      "elephants": 6,
+      "banners": 14
+    },
+    "foe": {
+      "side": "kuru",
+      "at": "loc_bhishma_division_slot_k",
+      "formation": "line",
+      "size": 2405700,
+      "morale": 62,
+      "chariots": 30,
+      "horse": 30,
+      "elephants": 10,
+      "banners": 16
+    },
+    "stages": {
+      "dawn": {
+        "state": "camp",
+        "formation": "camp"
+      },
+      "array": "form",
+      "stillness": "form",
+      "the_walk": "form",
+      "clash": "clash",
+      "breach": {
+        "state": "fall_back",
+        "foe_morale": 70
+      },
+      "the_turn": {
+        "state": "hold",
+        "volleys": "hero"
+      },
+      "sunset": "withdraw",
+      "pressure": "clash",
+      "dhruva": {
+        "state": "fall_back",
+        "volleys": "hero"
+      },
+      "to_prince": {
+        "state": "hold",
+        "volleys": "hero"
+      }
+    }
+  },
   "rewards": {
     "nishka": 10,
     "xp": 650,
@@ -1216,5 +1671,28 @@
       "kind": "design",
       "note": "Places: loc_pandava_camp / loc_kaurava_camp (settlements, region kurukshetra); loc_vajra_slot_p = the Sainik's slot in the left prong of the Pandava Vajra, 600 m east of settlement pandava_camp; loc_bhishma_division_slot_k = the Sainik's slot in the front of Bhishma's division, 600 m west of settlement kaurava_camp; loc_kurukshetra_middle = the open ground between the armies by poi samantapanchaka."
     }
-  ]
+  ],
+  "fail_tips": {
+    "breach_broke": {
+      "en": "Fight at the prong. Do not chase.",
+      "hi": "नोक पर लड़ो। पीछा मत करो।"
+    },
+    "dhruva_lost": {
+      "en": "Run straight out and straight back.",
+      "hi": "सीधे जाओ, सीधे लौटो।"
+    },
+    "trampled_early": {
+      "en": "Run straight out to him.",
+      "hi": "सीधे उसके पास दौड़ो।"
+    },
+    "trampled": {
+      "en": "Keep moving out of the red rings.",
+      "hi": "लाल घेरों से बचते चलो।"
+    },
+    "deserted": {
+      "en": "Stay near your patti.",
+      "hi": "अपनी पत्ति के पास रहो।"
+    }
+  },
+  "est_minutes": 12
 }
