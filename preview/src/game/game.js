@@ -1275,12 +1275,14 @@ class Game {
     const ep = this.encounters && this.encounters.promptText(); if (typeof ep === 'string') { hud.prompt('E', ep || null); return; }
     const tp = this.tales && (this.tales.promptText() ?? this.jobpost.promptText()); if (typeof tp === 'string') { hud.prompt('E', tp || null); return; }
     const drop = this.droppedNear(); if (drop) { hud.prompt('E', `${hud.t('pick')}: ${hud.item(drop.item)}`); return; }
-    const n = this.nearestTalkable(); if (n) { hud.prompt('E', `${hud.t('talk')}: ${hud.name(n.npcId)}`); return; }
+    const n = this.nearestTalkable(); if (n) { hud.prompt('E', hud.named(hud.t('talk'), hud.name(n.npcId))); return; }
     const tv = this.travelNow(); if (tv) { hud.prompt('E', `${hud.t('travel')}: ${this.text(tv.mission.title)} · ${tv.km.toFixed(1)}\u00a0km`); return; }
     hud.prompt(null);
   }
   travelNow() {
     if (!this.campaign || this.runner.busy || this.campaign.travelling || this.endingRunning || (this.jobs && this.jobs.run)) return null;      // (not in the middle of a job: "Go there" stood under a running clock)
+    // what is right in front of him (a seat, a shrine, a well, the river), or what he is doing there, before a journey
+    const ac = this.c.heroControls && this.c.heroControls.acts; if (ac && (ac.busy || !['gesture', null].includes(ac.contextLast()))) return null;
     this.tvT = (this.tvT || 0) + 1; if (this.tvT % 10 && this.tvCache !== undefined) return this.tvCache;     // a few times a second is enough
     this.tvCache = this.campaign.travelOffer(); return this.tvCache;
   }
@@ -1292,7 +1294,7 @@ class Game {
     const drop = this.droppedNear();
     if (drop) { this.hub.inventory.give(drop.item, 1); this.despawnProp(drop.id); return true; }
     const n = this.nearestTalkable();
-    if (n) { this.hub.log(`talked to ${n.id}`); this.bus.emit('TalkedTo', { entityId: n.id, npcId: n.npcId }); n.lookUntil = performance.now() + 3000; this.hud.toast(`${this.hud.t('talk')}: ${this.hud.name(n.npcId)}`, 1.5); return true; }
+    if (n) { this.hub.log(`talked to ${n.id}`); this.bus.emit('TalkedTo', { entityId: n.id, npcId: n.npcId }); n.lookUntil = performance.now() + 3000; this.hud.toast(this.hud.named(this.hud.t('talk'), this.hud.name(n.npcId)), 1.5); return true; }
     const tv = this.travelNow(); if (tv) { this.tvCache = undefined; return this.travel(tv); }
     return false;
   }

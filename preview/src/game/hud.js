@@ -116,6 +116,7 @@ export class Hud {
   }
   toast(text, secs = 2) {
     if (!text) return;
+    text = String(text).replace(/\s*[:：]\s*$/, '');
     if (typeof document !== 'undefined' && document.getElementById('title2')) { this.holdFeed([esc(text), 'info', Math.max(2, secs), null]); return; }      // (a toast too, as a feed line after the card)
     clearTimeout(this._toastT);
     this.toastBox.textContent = '';
@@ -131,7 +132,10 @@ export class Hud {
   clearBlip(id) { this.blips.delete(id); }
 
   // ---- screens of the glue
+  // "Talk: Champa"; a person with no name of his own: only "Talk"
+  named(word, name) { return name ? `${word}: ${name}` : word; }
   prompt(keyLabel, text) {
+    if (text) text = text.replace(/\s*[:：]\s*$/, '');
     // touch: no key sign (the hero's context button does it there, src/ui/controls.js)
     // a controller: the pad's Y does the mission's prompt (the hero's context button, src/game/player/hero.js)
     this.promptBox.innerHTML = text ? `${keyCap(keyLabel, 'Y')}${inputMode() === 'kb' ? ' ' : ''}${esc(text)}` : '';
