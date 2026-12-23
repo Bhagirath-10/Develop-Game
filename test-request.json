@@ -1,0 +1,18 @@
+{
+ "preview_run": "51092513419",
+ "tests": [
+  {
+   "name": "review1-clock-1-11-800-45-ch11_karna",
+   "file": "test_review1.mjs",
+   "env": {
+    "REVIEW_PARTS": "clock",
+    "REVIEW_SKIP": "1",
+    "REVIEW_CH": "11",
+    "REVIEW_VP": "800",
+    "REVIEW_MIN": "45",
+    "REVIEW_ONLY": "ch11_karnas_conquest,ch11_kirmiras_road_p,ch11_shadow_on_the_forest_road_k,ch11_the_armour_and_the_earrings,ch11_the_cattle_expedition,ch11_the_gandharva_grove,ch11_the_golden_plough,ch11_the_kings_regret,ch11_the_sindhu_kings_raid,ch11_the_womens_carts,ch11_vidura_sent_away",
+    "REVIEW_SHOTS": "vow:4,break_line:6,the_sons:6,the_gate:4,after_the_fight:4,hold_the_carts:6,orders:4,the_hunted:6,the_brahmin:4,evening:4,noon:6,harness:4,the_message:4,the_pursuit:6,which_shore:4,k_fast:4,p_fight:6,p_second_wave:6,k_looters:6,brief:4,kanaka_walks:4,the_sage:4,roof_chase:6,start:4,judgment:4,p_battle:6,p_bring_back:6,k_flee:6,camp:4,rumour_run:3"
+   }
+  }
+ ]
+}
