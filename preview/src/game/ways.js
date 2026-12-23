@@ -67,9 +67,9 @@ export class Ways {
   }
   got(q, r) {
     const w = q.w; w.asked = false; if (q.n.way !== w) return;
-    if (r && !r.ok && r.why === 'water' && !q.swim && !this.dry(q.n)) { w.swim = true; this.counts.swam++; this.ask(q.n, q.n.pos, q.goal, true); return; }       // no dry way: he swims it, as the player does
+    if (r && !r.ok && !q.swim && !this.dry(q.n)) { w.swim = true; this.counts.swam++; this.ask(q.n, q.n.pos, q.goal, true); return; }       // no dry way: he swims it, as the player does
     w.fails = r && r.ok ? 0 : (w.fails || 0) + 1; w.none = !(r && r.ok); w.failAt = this.t; if (w.none) { this.counts.none++; if (this.noWay.length < 40) this.noWay.push({ id: q.n.npcId || q.n.localId || q.n.id, why: r ? r.why : 'error', from: q.from, to: q.to }); }
-    w.path = r ? r.path.slice(1).map((k) => this.f0(k)) : null; w.goal = q.goal; w.more = !!(r && r.more); w.short = r && r.ok && !r.more ? Math.hypot(r.end.x - q.to.x, r.end.y - q.to.y) * 1000 : 0; w.at = false; w.look = 0.2;
+    w.path = r ? r.path.slice(1).map((k) => this.f0(k)) : null; if (w.none && w.path && !w.path.some((p) => d2(p, q.n.pos) > 1)) w.path = null; w.goal = q.goal;          // (no way and not a step nearer: he waits, and looks again after a while) w.more = !!(r && r.more); w.short = r && r.ok && !r.more ? Math.hypot(r.end.x - q.to.x, r.end.y - q.to.y) * 1000 : 0; w.at = false; w.look = 0.2;
   }
   // foes and the watch do not swim after him: he may be lost
   dry(n) { return !!(n.watch || n.task === 'fight_player' || (this.g.sys.isFoe && !this.g.sys.isProp(n) && this.g.sys.isFoe(n))); }
@@ -92,7 +92,7 @@ export class Ways {
     if (w.straight) return goal; const p = w.path; if (!p) return null;
     while (p.length && d2(p[0], pos) < NEAR_M) { p.shift(); w.look = Math.min(w.look, 0.1); }
     if (p.length) { if (w.more && p.length < 2 && d2(p[0], pos) < 60 && !w.asked && w.since > 1.4) this.ask(n, pos, goal, w.swim); return p[0]; }
-    if (w.more && !w.asked) this.ask(n, pos, goal, w.swim); else if (!w.none && !w.more && w.goal && d2(w.goal, goal) < 2) w.at = true; else if (!w.none) w.path = null;
+    if (w.none) { w.path = null; return null; } if (w.more && !w.asked) this.ask(n, pos, goal, w.swim); else if (!w.none && !w.more && w.goal && d2(w.goal, goal) < 2) w.at = true; else if (!w.none) w.path = null;
     return null;
   }
   // the same for a scene point (the called horse, player/mount.js)
