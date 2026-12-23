@@ -226,7 +226,7 @@ export class Autopilot {
   playMinigame() {
     const mg = this.g.sys.mg;
     if (mg.kind === 'recite') { if (this.ready('recite', 0.3)) this.g.sys.answer(mg.words[mg.round]); return; }
-    if (this.g.sys.small) this.g.sys.small.bot(!!this.opts.lose);        // each small game plays itself (smallgames/*.js bot)
+    const lose = this.opts.lose; if (this.g.sys.small) this.g.sys.small.bot(Array.isArray(lose) ? lose.includes(this.g.sys.mg.objectiveId) : !!lose);        // each small game plays itself (smallgames/*.js bot)
   }
   playBoard() {
     const sys = this.g.sys; const b = sys.board; if (!this.ready('board', 0.3)) return;
