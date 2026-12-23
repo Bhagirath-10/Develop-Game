@@ -100,7 +100,7 @@ function mergeSimple(geos) {
 }
 
 // wind sway and growing out of the ground with distance, for an instanced material
-function swaying(mat, key, { sway = 0.08, flat = false } = {}) {
+export function swaying(mat, key, { sway = 0.08, flat = false } = {}) {
   // (uGust, uGustO: the wind's gust of Settings > Guide > Wind, src/game/guide.js: a band of bent grass that runs out
   // from uGustO along the direction uGust.xy; uGust.z its strength, 0 at rest; uGust.w how far the band has run, m)
   mat.userData.uniforms = { uTime: { value: 0 }, uRadius: { value: 40 }, uGust: { value: new THREE.Vector4(1, 0, 0, 0) }, uGustO: { value: new THREE.Vector2() } };
