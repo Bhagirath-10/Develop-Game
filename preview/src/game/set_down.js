@@ -10,7 +10,7 @@ const P = (d, k) => (d.params || {})[k];
 
 // what he has on this road: a team, a horse, or his feet
 export function bodyOn(g, d) {
-  if (P(d, 'rowing') || P(d, 'swim') || /boat|raft|ferry/.test(`${P(d, 'vehicle') || ''} ${d.type === 'drive_chariot' ? d.target : ''}`)) return 'boat';
+  if (P(d, 'boat_ride') || P(d, 'rowing') || P(d, 'swim') || /boat|raft|ferry/.test(`${P(d, 'vehicle') || ''} ${d.type === 'drive_chariot' ? d.target : ''}`)) return 'boat';
   const m = g.c && g.c.heroControls && g.c.heroControls.mount; if (m && m.driving) return 'team'; if (m && m.riding) return P(d, 'cart') || d.type === 'drive_chariot' ? 'team' : 'horse';
   if (P(d, 'on_horse') || /horse|bareback/.test(P(d, 'mount') || '')) return 'horse';
   if (d.type === 'drive_chariot' || P(d, 'cart') || P(d, 'drive') || P(d, 'by_chariot') === true || (P(d, 'vehicle')) || (d.type === 'race' && !P(d, 'on_foot') && !P(d, 'mounted') && !P(d, 'mount'))) return 'team';
