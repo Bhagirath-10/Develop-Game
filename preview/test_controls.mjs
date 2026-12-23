@@ -216,7 +216,10 @@ async function run(name, opts) {
   s = await until('heavy strike', (x) => x.attack === 'chop' || x.melee.filter((m) => m.startsWith('hit ')).length >= 2, 30000);
   check('heavy strike (hold)', s.attack === 'chop' || s.melee.filter((m) => m.startsWith('hit ')).length >= 2, s.melee);
   // block: held while the foe strikes (every 1.8 s within 1.9 m)
-  await E(() => { window.__preview.hero._h.melee.log.length = 0; });
+  // (a bandit under 35% of his health falls back for a while, by design: three good blows before this and he does not
+  // strike for some 10 s, longer than a slow runner waits.  So the swing ends first, then he is whole again.)
+  await until('the heavy strike is over', (x) => !x.attack, 30000);
+  await E(() => { const h = window.__preview.hero._h, id = window.__preview.hero.foeHp()[0]?.id, n = id && h.game.npcs.get(id); if (n) { n.hp = n.maxHp || 100; if (n.tac && n.tac.state === 'retreat') n.tac.t = 0; if (n.tac) n.tac.fallBack = false; } h.melee.log.length = 0; });
   if (touch) { const p = await btn('second'); await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: p.x, y: p.y, id: 5 }] }); }
   else await page.mouse.down({ button: 'right' });
   s = await until('a blow blocked or parried', (x) => x.melee.some((m) => m === 'blocked' || m === 'parry'), 60000);
@@ -383,7 +386,9 @@ async function run(name, opts) {
   await talkPick('m_directions');
   await frames(3);
   s = await S();
-  check('ask the way: how many paces and a direction', /\d+ (paces|कदम|क़दम) ?\S+/.test(s.line || ''), s.line);
+  // (what was said, from the log: somebody else nearby may say a word right after the answer)
+  const told = (s.talkLog || []).filter((l) => l.startsWith('says: ')).map((l) => l.slice(6)).join(' ');
+  check('ask the way: how many paces and a direction', /\d+ (paces|कदम|क़दम) ?\S+/.test(told), told);
   if (touch) await tapBtn('context'); else await key('KeyF');
   await until('the menu again', (x) => !!x.menu, 90000);
   const d1 = (await S()).dharma;

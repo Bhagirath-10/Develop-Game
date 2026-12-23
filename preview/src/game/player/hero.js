@@ -589,7 +589,7 @@ export class HeroControl {
         h.state.pos.copy(h.freeSpot(x.pos.clone().addScaledVector(side, d), 1.5, 0.3)); return true;
       },
       emitVehicle: (id) => { const g = h.game; if (g) g.bus.emit('PlayerVehicleChanged', { vehicle: id }); return !!g; },
-      goToThing: (kind = 'stone') => { const t = h.carry.things.find((x) => x.kind === kind); if (!t) return false; const q = t.pos.clone().add(V(0.6, 0, 0)); h.state.pos.copy(h.freeSpot(q, 1, 0.2)); return true; },
+      goToThing: (kind = 'stone') => { const t = h.carry.things.find((x) => x.kind === kind); if (!t) return false; const q = t.pos.clone().add(V(0.6, 0, 0)); const p = h.state.pos.copy(h.freeSpot(q, 1, 0.2)); h.state.yaw = Math.atan2(t.pos.x - p.x, t.pos.z - p.z); return true; },
       hurt: (n) => h.hurt(n), heal: (n) => h.heal(n), setBala: (n) => { h.moves.bala = n; }, setDhyana: (n) => { h.bow.dhyana = n; },
       give: (id, n = 1) => h.satchel.give(id, n),
       screenOf: (what) => {
