@@ -177,7 +177,7 @@ None found.
 | ch15_the_night_of_torches | story | passed | after | v0 passed (outcome plain) in 184 s, 5 stages — other plays: v1 passed; v2 passed |
 | ch15_word_for_the_house_of_vidura | story | passed | return | v0 passed (outcome told_all) in 155 s, 7 stages — other plays: v1 passed |
 | ch16_kripas_counsel | story | passed | report | v0 passed (outcome plain) in 38 s, 4 stages — other plays: v1 passed; v2 passed |
-| ch16_shalya_takes_the_reins | story | passed | charge | v0 passed (outcome plain) in 165 s, 7 stages — other plays: v1 passed; v2 passed |
+| ch16_shalya_takes_the_reins | story | passed | charge | v0 passed (outcome plain) in 166 s, 8 stages — other plays: v1 passed; v2 passed |
 | ch16_the_arrow_carrier_k | story | passed | tent | v0 passed (outcome plain) in 172 s, 6 stages — other plays: v1 passed |
 | ch16_the_arrow_carrier_p | story | passed | tent | v0 passed (outcome plain) in 122 s, 7 stages — other plays: v1 passed; v2 passed |
 | ch16_the_road_of_the_women | story | passed | palace | v0 passed (outcome plain) in 223 s, 10 stages — other plays: v1 passed |
