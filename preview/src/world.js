@@ -19,6 +19,7 @@ import { content } from './ui/content.js';
 import { MeshoptSimplifier } from 'meshoptimizer/simplifier';
 import { timed, span } from './render/perf.js';
 import { SHORT, bigFace } from './render/pieces.js';
+import { Landmarks, marksOf, markAt, markBox, markable, markNear } from './render/landmarks.js';
 
 THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
 THREE.BufferGeometry.prototype.disposeBoundsTree = disposeBoundsTree;
@@ -354,7 +355,7 @@ class NearTrees {
 // All pieces of a material are one draw (a BatchedMesh that shares the mesh's corners: WEBGL_multi_draw, in every
 // Android browser of the last years; where it is missing three.js draws them one by one), so they can be small.
 const PIECE = 125, PIECE_SHORT = 62.5, PIECE_MIN = 1500;        // metres; meshes under PIECE_MIN triangles stay whole
-async function chunkMesh(mesh, group, cell = PIECE, pause = () => null) {
+async function chunkMesh(mesh, group, cell = PIECE, pause = () => null, marks = []) {
   const g = mesh.geometry, pos = g.attributes.position, idx = g.index;
   const n = idx ? idx.count : pos.count; if (n < 3) return [];
   // (a copy: the collision tree made meanwhile puts the mesh's own list in another order, and that may fall in a pause below)
@@ -374,8 +375,10 @@ async function chunkMesh(mesh, group, cell = PIECE, pause = () => null) {
   const buckets = new Map(), short = SHORT[mesh.material.name];
   for (let t = 0; t < n; t += 3) {
     const a = ia0 ? ia0[t] : t, b = ia0 ? ia0[t + 1] : t + 1, c = ia0 ? ia0[t + 2] : t + 2;
-    // (a large face of a fine-detail material, a roof of timber: a piece of its own, drawn at every distance)
-    const key = short && bigFace(TX, TY, TZ, a, b, c) ? 'big' : Math.floor((TX[a] + TX[b] + TX[c]) / 3 / cell) + ',' + Math.floor(-(TZ[a] + TZ[b] + TZ[c]) / 3 / cell);
+    // (a large face of a fine-detail material, a roof of timber: in a piece that is drawn as far as the walls are; those
+    // of a landmark, the palace or a gate: in one that gives way to its plain shell, render/landmarks.js)
+    const big = !short || bigFace(TX, TY, TZ, a, b, c), mark = marks.length && big ? markAt(marks, (TX[a] + TX[b] + TX[c]) / 3, (TZ[a] + TZ[b] + TZ[c]) / 3) : -1;
+    const key = mark >= 0 ? 'mark ' + mark : (short && big ? 'big ' : '') + Math.floor((TX[a] + TX[b] + TX[c]) / 3 / cell) + ',' + Math.floor(-(TZ[a] + TZ[b] + TZ[c]) / 3 / cell);
     let list = buckets.get(key); if (!list) buckets.set(key, (list = []));
     list.push(t);
   }
@@ -392,7 +395,9 @@ async function chunkMesh(mesh, group, cell = PIECE, pause = () => null) {
       if (TX[i] < tx0) tx0 = TX[i]; if (TX[i] > tx1) tx1 = TX[i]; if (TZ[i] < tz0) tz0 = TZ[i]; if (TZ[i] > tz1) tz1 = TZ[i];
     }
     const box = new THREE.Box3(new THREE.Vector3(x0, y0, z0), new THREE.Vector3(x1, y1, z1));
-    ranges.push({ start, count: at - start }); boxes.push([tx0, tx1, tz0, tz1, (key !== 'big' && short) || Infinity]);      // (in the tile's metres; how near it is drawn)
+    ranges.push({ start, count: at - start }); 
+    // (in the tile's metres; how near it is drawn; part of a landmark)
+    if (key.startsWith('mark')) boxes.push([...markBox(marks[+key.slice(5)]), Infinity, true]); else boxes.push([tx0, tx1, tz0, tz1, (!key.startsWith('big') && short) || Infinity, false]);
     bounds.push({ boxInitialized: true, box, sphereInitialized: true, sphere: box.getBoundingSphere(new THREE.Sphere()) });
   }
   // The pieces as ranges of one triangle list over the mesh's own corners.  BatchedMesh.addGeometry would copy every
@@ -520,7 +525,7 @@ async function finishTile(group, ground, st, place, opts, groundBvh) {
   const trees = makeTrees(place.trees || [], opts.shadows);
   group.add(trees);
   // the phone and the low tier: the ground layers and the town's big meshes in pieces (see chunkMesh)
-  const pieces = [];
+  const pieces = [], marks = RQ.light ? marksOf(place) : [];
   if (RQ.light) {
     const big = [];
     group.traverse((o) => {
@@ -533,11 +538,11 @@ async function finishTile(group, ground, st, place, opts, groundBvh) {
       if (o.material.transparent && o.material.side === THREE.DoubleSide && (o.userData.isGround || !isStatic(o, st.scene) || WATERS.has(o.material.name))) o.material.forceSinglePass = true;
     });
     for (const o of big) {
-      pieces.push(...await chunkMesh(o, group, SHORT[o.material.name] ? PIECE_SHORT : PIECE, pause)); await pause();
+      pieces.push(...await chunkMesh(o, group, SHORT[o.material.name] ? PIECE_SHORT : PIECE, pause, isStatic(o, st.scene) && markable(o.material.name) ? marks : [])); await pause();
     }
   }
   await groundBvh; await colliderBvh;
-  return { group, ground, collider, place, trees, dressed, pieces };
+  return { group, ground, collider, place, trees, dressed, pieces, marks, town: st.scene };
 }
 // A town material without a picture (cloth, gold, goods) gets plain ones, so the phone makes one shader for the whole
 // town instead of one for each mix of pictures; it looks the same (white, flat, and 1 for the shine).
@@ -594,6 +599,7 @@ export class World {
         p = loadTile(tile, this.base, opts).then(async (e) => { if (opts.warm) await opts.warm(e.group); return e; }).then((e) => {
           e.tile = tile; this.tiles.set(id, e); this.placeTile(e); this.root.add(e.group);
           if (this.phoneTier !== undefined) this.castersOf(e);
+          if (e.marks.length) (this.far || (this.far = new Landmarks(this.root))).add(tile, e.marks, e.town, e.group);
           this.cullAt = null;
         }).finally(() => this.loadingTiles.delete(id));
         this.loadingTiles.set(id, p);
@@ -645,13 +651,14 @@ export class World {
     this.cullAt = cam.clone();
     const d2 = (x, z, b) => { const dx = Math.max(b[0] - x, 0, x - b[1]), dz = Math.max(b[2] - z, 0, z - b[3]); return dx * dx + dz * dz; };
     const F2 = far * far;
+    if (this.far) this.far.update(cam, far, (x, y) => this.toLocal(x, y), (id) => this.tiles.has(id));
     for (const e of this.tiles.values()) {
       const lx = cam.x - e.group.position.x, lz = cam.z - e.group.position.z;      // the camera in the tile's metres
       e.group.visible = far === Infinity || d2(lx, lz, [0, 1000, -1000, 0]) < F2;
       if (!e.group.visible) continue;
       for (const c of e.pieces || []) {
         const B = c.userData.boxes; let any = false;
-        for (let i = 0; i < B.length; i++) { const f = far === Infinity ? far : Math.min(far, B[i][4]), v = f === Infinity || d2(lx, lz, B[i]) < f * f; c.setVisibleAt(i, v); any = any || v; }
+        for (let i = 0; i < B.length; i++) { const f = far === Infinity ? far : B[i][5] ? markNear(far) : Math.min(far, B[i][4]), v = f === Infinity || d2(lx, lz, B[i]) < f * f; c.setVisibleAt(i, v); any = any || v; }
         c.visible = any;
       }
       const U = e.trees.userData;
