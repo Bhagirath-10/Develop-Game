@@ -1,0 +1,615 @@
+{
+ "started": "2026-12-23T19:34:57.153Z",
+ "lang": "en",
+ "vp": {
+  "width": 800,
+  "height": 360
+ },
+ "checks": [
+  {
+   "name": "clock: ch12_the_spies_return is played to its end",
+   "ok": false,
+   "detail": {
+    "why": "to_hall 50 m to go",
+    "stage": "council",
+    "fails": []
+   }
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [
+  {
+   "file": "clock_001_ch12_the_spies_return_stopped.jpg",
+   "note": "to_hall 50 m to go",
+   "wall": 75,
+   "screen": {
+    ".g-objective": {
+     "t": "Bring Kanaka into the assembly hall. · 50 m",
+     "pct": 3.1
+    },
+    "people60": {
+     "town": 0,
+     "mission": 5
+    },
+    "buttons": [
+     "third:Focus 728,180 56",
+     "context:Get off 622,182 72",
+     "faster:Faster 620,288 56",
+     "slower:Slower 536,286 56",
+     "weapon:Weapon 68,12 48",
+     "satchel:Bag 526,12 48",
+     "quick:2 470,12 48",
+     "more: 638,12 48"
+    ]
+   }
+  }
+ ],
+ "errors": [],
+ "missions": [
+  {
+   "id": "ch12_the_spies_return",
+   "status": "softlock",
+   "why": "to_hall 50 m to go",
+   "wall_s": 58,
+   "game_s": 858,
+   "from_last_end_m": null,
+   "total": {
+    "move": 410,
+    "still": 328,
+    "cutscene": 38,
+    "move+talk": 25,
+    "still+talk": 28,
+    "answer": 0,
+    "minigame": 9,
+    "fight": 27
+   },
+   "metres": 1251,
+   "skippedKm": 0,
+   "spans": {
+    "orders": {
+     "metres": 2,
+     "by": {
+      "move": 0.2,
+      "still": 50.1,
+      "cutscene": 37.5
+     }
+    },
+    "to_relay": {
+     "metres": 302,
+     "by": {
+      "still": 0.3,
+      "move": 47
+     }
+    },
+    "the_relay": {
+     "metres": 77,
+     "by": {
+      "move+talk": 8.1,
+      "still+talk": 21.4,
+      "still": 58,
+      "move": 43.5,
+      "answer": 0.1
+     }
+    },
+    "the_axle": {
+     "metres": 1,
+     "by": {
+      "still+talk": 3.7,
+      "move+talk": 0.2,
+      "minigame": 8.8,
+      "still": 0.1
+     }
+    },
+    "home": {
+     "metres": 406,
+     "by": {
+      "move+talk": 16.8,
+      "still+talk": 3,
+      "move": 56.9,
+      "still": 25.8
+     }
+    },
+    "trigarta_riders": {
+     "metres": 13,
+     "by": {
+      "move+talk": 0.1,
+      "fight": 27,
+      "still": 17.9
+     }
+    },
+    "council": {
+     "metres": 450,
+     "by": {
+      "still": 175.8,
+      "move": 262
+     }
+    }
+   },
+   "quiet": [
+    {
+     "t": 91,
+     "m": "ch12_the_spies_return",
+     "s": "to_relay",
+     "secs": 47,
+     "metres": 302,
+     "pic": true
+    },
+    {
+     "t": 149,
+     "m": "ch12_the_spies_return",
+     "s": "the_relay",
+     "secs": 101,
+     "metres": 63,
+     "pic": true
+    },
+    {
+     "t": 302,
+     "m": "ch12_the_spies_return",
+     "s": "home",
+     "secs": 83,
+     "metres": 297,
+     "pic": true
+    },
+    {
+     "t": 391,
+     "m": "ch12_the_spies_return",
+     "s": "trigarta_riders",
+     "secs": 11,
+     "metres": 0
+    }
+   ],
+   "jumps": [
+    {
+     "t": 1,
+     "m": null,
+     "s": null,
+     "metres": 570
+    },
+    {
+     "t": 94,
+     "m": "ch12_the_spies_return",
+     "s": "to_relay",
+     "metres": 2941
+    },
+    {
+     "t": 303,
+     "m": "ch12_the_spies_return",
+     "s": "home",
+     "metres": 2095
+    },
+    {
+     "t": 433,
+     "m": "ch12_the_spies_return",
+     "s": "council",
+     "metres": 441
+    }
+   ],
+   "fails": [],
+   "choices": [
+    "c_boy: take"
+   ],
+   "log": [
+    {
+     "t": 53.6,
+     "m": "ch12_the_spies_return",
+     "s": "orders",
+     "kind": "line",
+     "text": "The thirteenth year is almost over, Bhanu,",
+     "who": "npc_duryodhana",
+     "secs": 3.6,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 57.2,
+     "m": "ch12_the_spies_return",
+     "s": "orders",
+     "kind": "line",
+     "text": "and my spies have searched every forest,",
+     "who": "npc_duryodhana",
+     "secs": 3.6,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 60.8,
+     "m": "ch12_the_spies_return",
+     "s": "orders",
+     "kind": "line",
+     "text": "every hermitage and every river town from here to the sea.",
+     "who": "npc_duryodhana",
+     "secs": 4.8,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 65.6,
+     "m": "ch12_the_spies_return",
+     "s": "orders",
+     "kind": "line",
+     "text": "If the sons of Pandu are found before the year ends,",
+     "who": "npc_duryodhana",
+     "secs": 4.8,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 70.4,
+     "m": "ch12_the_spies_return",
+     "s": "orders",
+     "kind": "line",
+     "text": "they go back to the forest for twelve more.",
+     "who": "npc_duryodhana",
+     "secs": 4.199999999999999,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 74.6,
+     "m": "ch12_the_spies_return",
+     "s": "orders",
+     "kind": "line",
+     "text": "And the spies, lord?",
+     "who": "p_bhanu",
+     "secs": 2.7,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 77.3,
+     "m": "ch12_the_spies_return",
+     "s": "orders",
+     "kind": "line",
+     "text": "Are at the relay station on the Kuru road, with dead horses.",
+     "who": "npc_duryodhana",
+     "secs": 5.1,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 82.4,
+     "m": "ch12_the_spies_return",
+     "s": "orders",
+     "kind": "line",
+     "text": "Karna says you are the fastest driver he has.",
+     "who": "npc_duryodhana",
+     "secs": 4.199999999999999,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 86.6,
+     "m": "ch12_the_spies_return",
+     "s": "orders",
+     "kind": "line",
+     "text": "Bring them to the hall before the lamps are lit.",
+     "who": "npc_duryodhana",
+     "secs": 4.5,
+     "conv": "c_orders",
+     "k": "cutscene"
+    },
+    {
+     "t": 91.1,
+     "m": "ch12_the_spies_return",
+     "s": "to_relay",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 91.1,
+     "m": "ch12_the_spies_return",
+     "s": "to_relay",
+     "kind": "hint",
+     "text": "The spies have ridden their horses to death. Yours have to bring them home."
+    },
+    {
+     "t": 91.1,
+     "m": "ch12_the_spies_return",
+     "s": "to_relay",
+     "kind": "objective",
+     "text": "Drive to the relay station."
+    },
+    {
+     "t": 94.3,
+     "m": "ch12_the_spies_return",
+     "s": "to_relay",
+     "kind": "toast",
+     "text": "Near: Courier relay of Kurujangala"
+    },
+    {
+     "t": 138.4,
+     "m": "ch12_the_spies_return",
+     "s": "the_relay",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 138.4,
+     "m": "ch12_the_spies_return",
+     "s": "the_relay",
+     "kind": "line",
+     "text": "Bhanu of Anga. Good. We have nothing for the prince, nothing at all,",
+     "who": "npc_o_kanaka",
+     "secs": 5.4,
+     "conv": "c_relay",
+     "k": "scripted"
+    },
+    {
+     "t": 138.4,
+     "m": "ch12_the_spies_return",
+     "s": "the_relay",
+     "kind": "objective",
+     "text": "Find the prince's spies at the relay station."
+    },
+    {
+     "t": 143.9,
+     "m": "ch12_the_spies_return",
+     "s": "the_relay",
+     "kind": "line",
+     "text": "except one story from Matsya that no one wants to carry.",
+     "who": "npc_o_kanaka",
+     "secs": 4.8,
+     "conv": "c_relay",
+     "k": "scripted"
+    },
+    {
+     "t": 159.7,
+     "m": "ch12_the_spies_return",
+     "s": "the_relay",
+     "kind": "toast",
+     "text": "Talk: Kanaka"
+    },
+    {
+     "t": 159.7,
+     "m": "ch12_the_spies_return",
+     "s": "the_relay",
+     "kind": "objective",
+     "text": "The spies have a cowherd boy, tied."
+    },
+    {
+     "t": 250.2,
+     "m": "ch12_the_spies_return",
+     "s": "the_relay",
+     "kind": "line",
+     "text": "I told them everything! The general was killed in the dancing hall,",
+     "who": "npc_x_matsya_cowherd",
+     "secs": 5.1,
+     "conv": "c_boy",
+     "k": "choice"
+    },
+    {
+     "t": 250.2,
+     "m": "ch12_the_spies_return",
+     "s": "the_relay",
+     "kind": "toast",
+     "text": "Talk: Matsya cowherd"
+    },
+    {
+     "t": 255.3,
+     "m": "ch12_the_spies_return",
+     "s": "the_relay",
+     "kind": "line",
+     "text": "at night, and nobody saw who did it. They say a Gandharva.",
+     "who": "npc_x_matsya_cowherd",
+     "secs": 5.1,
+     "conv": "c_boy",
+     "k": "choice"
+    },
+    {
+     "t": 260.4,
+     "m": "ch12_the_spies_return",
+     "s": "the_relay",
+     "kind": "line",
+     "text": "Let me go home, my cows are alone.",
+     "who": "npc_x_matsya_cowherd",
+     "secs": 3.9,
+     "conv": "c_boy",
+     "k": "choice"
+    },
+    {
+     "t": 264.2,
+     "m": "ch12_the_spies_return",
+     "s": "the_relay",
+     "kind": "line",
+     "text": "He knows the paths to the herds. The prince may want him.",
+     "who": "npc_o_kanaka",
+     "secs": 5.1,
+     "conv": "c_boy",
+     "k": "choice"
+    },
+    {
+     "t": 269.4,
+     "m": "ch12_the_spies_return",
+     "s": "the_relay",
+     "kind": "choice",
+     "text": "He comes with us. The prince can decide. || Cut him loose. A boy who knows the paths knows them for anyone who asks."
+    },
+    {
+     "t": 269.5,
+     "m": "ch12_the_spies_return",
+     "s": "the_relay",
+     "kind": "feed",
+     "text": "−2 Dharma"
+    },
+    {
+     "t": 269.5,
+     "m": "ch12_the_spies_return",
+     "s": "the_axle",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 269.5,
+     "m": "ch12_the_spies_return",
+     "s": "the_axle",
+     "kind": "line",
+     "text": "Your wheels wobble, suta. Like the prince's hopes.",
+     "who": "npc_o_kanaka",
+     "secs": 3.9,
+     "conv": "c_axle",
+     "k": "scripted"
+    },
+    {
+     "t": 269.5,
+     "m": "ch12_the_spies_return",
+     "s": "the_axle",
+     "kind": "objective",
+     "text": "The axle pin is loose. Fix it before the road."
+    },
+    {
+     "t": 269.5,
+     "m": "ch12_the_spies_return",
+     "s": "the_axle",
+     "kind": "timer",
+     "text": "axle 80 s"
+    },
+    {
+     "t": 282.3,
+     "m": "ch12_the_spies_return",
+     "s": "home",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 282.3,
+     "m": "ch12_the_spies_return",
+     "s": "home",
+     "kind": "line",
+     "text": "Kichaka. The strongest man in Matsya,",
+     "who": "npc_o_kanaka",
+     "secs": 3.3,
+     "conv": "c_road",
+     "k": "scripted"
+    },
+    {
+     "t": 282.3,
+     "m": "ch12_the_spies_return",
+     "s": "home",
+     "kind": "objective",
+     "text": "Drive the spies home to Hastinapura."
+    },
+    {
+     "t": 285.6,
+     "m": "ch12_the_spies_return",
+     "s": "home",
+     "kind": "line",
+     "text": "folded up like a ball of cloth, with no wound on him.",
+     "who": "npc_o_kanaka",
+     "secs": 5.1,
+     "conv": "c_road",
+     "k": "scripted"
+    },
+    {
+     "t": 290.7,
+     "m": "ch12_the_spies_return",
+     "s": "home",
+     "kind": "line",
+     "text": "A Gandharva, they say.",
+     "who": "npc_o_kanaka",
+     "secs": 2.7,
+     "conv": "c_road",
+     "k": "scripted"
+    },
+    {
+     "t": 293.4,
+     "m": "ch12_the_spies_return",
+     "s": "home",
+     "kind": "line",
+     "text": "I know only one man who folds people up like cloth.",
+     "who": "p_bhanu",
+     "secs": 4.8,
+     "conv": "c_road",
+     "k": "scripted"
+    },
+    {
+     "t": 298.2,
+     "m": "ch12_the_spies_return",
+     "s": "home",
+     "kind": "line",
+     "text": "So do I, driver. So does everyone. Drive.",
+     "who": "npc_o_kanaka",
+     "secs": 3.9,
+     "conv": "c_road",
+     "k": "scripted"
+    },
+    {
+     "t": 302.4,
+     "m": "ch12_the_spies_return",
+     "s": "home",
+     "kind": "toast",
+     "text": "Near: West gate of Hastinapura"
+    },
+    {
+     "t": 384.8,
+     "m": "ch12_the_spies_return",
+     "s": "trigarta_riders",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 384.8,
+     "m": "ch12_the_spies_return",
+     "s": "trigarta_riders",
+     "kind": "line",
+     "text": "Trigarta men. Susharma wants Virata's cattle, not us. Drive!",
+     "who": "npc_o_kanaka",
+     "secs": 4.199999999999999,
+     "conv": "c_riders",
+     "k": "scripted"
+    },
+    {
+     "t": 384.8,
+     "m": "ch12_the_spies_return",
+     "s": "trigarta_riders",
+     "kind": "objective",
+     "text": "Trigarta riders shadow the chariot. Keep them off."
+    },
+    {
+     "t": 429.8,
+     "m": "ch12_the_spies_return",
+     "s": "council",
+     "kind": "toast",
+     "text": "Checkpoint"
+    },
+    {
+     "t": 429.8,
+     "m": "ch12_the_spies_return",
+     "s": "council",
+     "kind": "objective",
+     "text": "Bring Kanaka into the assembly hall."
+    },
+    {
+     "t": 433,
+     "m": "ch12_the_spies_return",
+     "s": "council",
+     "kind": "toast",
+     "text": "Near: Assembly hall"
+    }
+   ]
+  }
+ ],
+ "times": {
+  "opening_plan": {
+   "cold": [
+    3.8,
+    4.15,
+    3.8,
+    3.8000000000000003
+   ],
+   "cards": 5.6000000000000005,
+   "intro": [
+    4,
+    4.7,
+    4.2,
+    3.8
+   ],
+   "loading": 0.8,
+   "fight": 90
+  }
+ },
+ "seconds": 75
+}
