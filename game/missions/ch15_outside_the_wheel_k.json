@@ -121,7 +121,9 @@
           "id": "obj_wheel_array",
           "model": "chakravyuha_rings",
           "location": "loc_chakravyuha_mouth"
-        }
+        },
+        { "do": "set_npc_task", "id": "kshema", "task": "walk_to", "location": "loc_chakravyuha_mouth" },
+        { "do": "set_npc_task", "id": "patti", "task": "walk_to", "location": "loc_chakravyuha_mouth" }
       ],
       "objectives": [
         {
@@ -564,7 +566,10 @@
           "npc": "npc_x_runner_kuru",
           "model": "courier",
           "location": "loc_kaurava_camp"
-        }
+        },
+        { "do": "set_npc_task", "id": "bhadra", "task": "walk_to", "location": "loc_kaurava_camp" },
+        { "do": "set_npc_task", "id": "kshema", "task": "walk_to", "location": "loc_kaurava_camp" },
+        { "do": "set_npc_task", "id": "patti", "task": "walk_to", "location": "loc_kaurava_camp" }
       ],
       "objectives": [
         {

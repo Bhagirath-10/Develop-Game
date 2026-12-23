@@ -1277,6 +1277,20 @@
    "note": "On road_east before the map gate. [DESIGN]"
   },
   {
+   "id": "loc_ekachakra_fields",
+   "name": {
+    "en": "Fields of Ekachakra",
+    "hi": "एकचक्रा के खेत"
+   },
+   "at": {
+    "settlement": "ekachakra"
+   },
+   "offset_m": [75, -190],
+   "kind": "field",
+   "chapters": [4, 4],
+   "note": "The field path from Baka's forest, outside the last houses (ch04). [DESIGN]"
+  },
+  {
    "id": "loc_ekachakra",
    "name": {
     "en": "Ekachakra",
@@ -1995,6 +2009,20 @@
    "kind": "river",
    "chapters": [1, 11],
    "note": "In the stream; the water pot drifts south to the ferry. [DESIGN]"
+  },
+  {
+   "id": "loc_hastina_child",
+   "name": {
+    "en": "Water near the steps",
+    "hi": "सीढ़ियों के पास की धारा"
+   },
+   "at": {
+    "poi": "hastina_steps"
+   },
+   "offset_m": [64, -29],
+   "kind": "river",
+   "chapters": [11, 11],
+   "note": "Chapter 11: a child is swept off the steps, about 95 m from where Karna prays. [DESIGN]"
   },
   {
    "id": "loc_hastina_ferry",
@@ -3406,7 +3434,7 @@
    },
    "offset_m": [770, 2200],
    "kind": "road",
-   "chapters": [13, 13],
+   "chapters": [12, 13],
    "note": "About 2.3 km north-east on the road (notes: 3 km). [DESIGN]"
   },
   {
@@ -4198,10 +4226,10 @@
    },
    "set": "royal_storehouse",
    "clear_radius_m": 14,
-   "offset_m": [200, 260],
+   "offset_m": [200, 304],
    "kind": "other",
    "chapters": [4, 4],
-   "note": "Where Purochana loads the sealed jars (ch04). North-east of the palace. [DESIGN]"
+   "note": "Where Purochana loads the sealed jars (ch04). North-east of the palace, its open side to the street: 43 m further south it stood in the closed court of a block of houses, and nobody could walk in. [DESIGN]"
   },
   {
    "id": "loc_sabha_hall",
@@ -5026,6 +5054,20 @@
    "kind": "stable",
    "chapters": [12, 12],
    "note": "Behind the palace. [DESIGN]"
+  },
+  {
+   "id": "loc_virata_sabha_door",
+   "name": {
+    "en": "Door of Virata's court",
+    "hi": "विराट की सभा का द्वार"
+   },
+   "at": {
+    "settlement": "viratanagara"
+   },
+   "offset_m": [12, 99],
+   "kind": "palace",
+   "chapters": [12, 12],
+   "note": "Chapter 12: the water jars by the door, about 50 m from the dice board. [DESIGN]"
   },
   {
    "id": "loc_virata_sabha",

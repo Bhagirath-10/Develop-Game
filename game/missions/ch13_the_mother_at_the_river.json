@@ -292,8 +292,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch13_the_mother_at_the_river.o.to_bank",
-            "en": "Next dawn. Walk with Karna to his place of prayer on the Ganga.",
-            "hi": "अगली भोर। कर्ण के साथ गंगा पर उनके प्रार्थना-स्थल तक चलो।"
+            "en": "Next dawn. Go to Karna at his place of prayer on the Ganga.",
+            "hi": "अगली भोर। गंगा पर कर्ण के पास उनके प्रार्थना-स्थल तक जाओ।"
           },
           "location": "loc_karna_prayer_place",
           "radius_m": 10,

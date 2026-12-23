@@ -181,7 +181,8 @@
           "model": "pandava_archers_x10",
           "location": "loc_field_pandava_front",
           "task": "fight_player"
-        }
+        },
+        { "do": "set_npc_task", "id": "kshema", "task": "follow_player" }
       ],
       "objectives": [
         {
@@ -395,7 +396,8 @@
           "npc": "npc_duryodhana",
           "model": "warrior_prince",
           "location": "loc_kaurava_council_tent"
-        }
+        },
+        { "do": "set_npc_task", "id": "karna", "task": "walk_to", "location": "loc_karna_tent" }
       ],
       "objectives": [
         {

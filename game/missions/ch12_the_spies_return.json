@@ -225,13 +225,14 @@
         { "do": "set_time", "hour": 17 },
         { "do": "spawn_npc", "id": "duryodhana2", "npc": "npc_duryodhana", "model": "prince", "location": "loc_sabha_hall" },
         { "do": "spawn_npc", "id": "susharma", "npc": "npc_susharma", "model": "king_trigarta", "location": "loc_sabha_hall" },
-        { "do": "spawn_npc", "id": "ministers", "npc": "npc_s_minister", "model": "minister", "location": "loc_sabha_hall" }
+        { "do": "spawn_npc", "id": "ministers", "npc": "npc_s_minister", "model": "minister", "location": "loc_sabha_hall" },
+        { "do": "show_hint", "text": { "key": "hint.ch12_the_spies_return.2", "en": "A chariot cannot climb steps. Get off and walk in.", "hi": "रथ सीढ़ियाँ नहीं चढ़ सकता। उतरो और पैदल अंदर जाओ।" } }
       ],
       "objectives": [
         {
           "id": "to_hall",
           "type": "go_to",
-          "hud": { "key": "m.ch12_the_spies_return.o.to_hall", "en": "Bring Kanaka into the assembly hall.", "hi": "कनक को सभा-भवन में ले चलो।" },
+          "hud": { "key": "m.ch12_the_spies_return.o.to_hall", "en": "Bring Kanaka up the steps into the assembly hall.", "hi": "कनक को सीढ़ियों से सभा-भवन में ले चलो।" },
           "params": { "cut_to_m": 150 },
           "location": "loc_sabha_hall",
           "radius_m": 10

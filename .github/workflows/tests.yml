@@ -71,15 +71,18 @@ jobs:
         run: node --test test/*.test.mjs
       - name: The gold line on the big land goes through gates, not walls; what the medals count (no browser)
         working-directory: preview
+        env:
+          NO_TOWNS: "1"      # no built page here: what needs the towns' real tiles (reach, cut_roads, put_down, set_ways, line_ends) runs in systems.yml
         run: |
           npm ci --silent
           node test_gps_land.mjs
           node test_ways.mjs
           node test_doc21.mjs
-          node test_reach.mjs
           AUDIT_ONLY=side_ AUDIT_STRICT=side_ node audit_walks.mjs
+          node test_scene_cast.mjs
           node test_mappaint.mjs
           node test_roads_ground.mjs
+          node test_turns.mjs
           node test_places.mjs
           node test_army_dry.mjs
           node test_shore.mjs

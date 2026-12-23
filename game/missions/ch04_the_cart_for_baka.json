@@ -394,8 +394,8 @@
       "checkpoint": true,
       "on_enter": [
         { "do": "set_time", "hour": 3 },
-        { "do": "spawn_npc", "id": "hunter_1", "npc": "npc_x_hunter_torch", "model": "forest_clan_warrior", "location": "loc_ekachakra" },
-        { "do": "spawn_npc", "id": "hunter_2", "npc": "npc_x_hunter_bow", "model": "forest_clan_warrior", "location": "loc_ekachakra" },
+        { "do": "spawn_npc", "id": "hunter_1", "npc": "npc_x_hunter_torch", "model": "forest_clan_warrior", "location": "loc_ekachakra_fields" },
+        { "do": "spawn_npc", "id": "hunter_2", "npc": "npc_x_hunter_bow", "model": "forest_clan_warrior", "location": "loc_ekachakra_fields" },
         { "do": "set_npc_task", "id": "hunter_1", "task": "stand_guard" },
         { "do": "set_npc_task", "id": "hunter_2", "task": "stand_guard" },
         { "do": "play_dialogue", "conversation": "c_hunt" },
@@ -407,10 +407,10 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch04b.o.slip",
-            "en": "Baka's men watch the village path. Get in unseen",
-            "hi": "बक के आदमी गाँव की राह देख रहे हैं। चुपके से पहुँचो"
+            "en": "Baka's men watch the field path. Slip past them unseen",
+            "hi": "बक के आदमी खेत की राह देख रहे हैं। चुपके से निकल जाओ"
           },
-          "location": "loc_ekachakra",
+          "location": "loc_ekachakra_fields",
           "radius_m": 12,
           "params": { "watchers": ["hunter_1", "hunter_2"], "detect_meter_s": 1.6, "seen_flag": "ch04.clan_saw_sainik", "half_seen_flag": "ch04.clan_half", "cut_to_m": 80, "settle_s": 6, "sight_m": 18 }
         }
@@ -451,8 +451,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch04_the_cart_for_baka.o.back_village",
-            "en": "Get back to the village before dawn, by the field paths.",
-            "hi": "खेतों की पगडंडियों से भोर से पहले गाँव लौटो।"
+            "en": "You are past them. Run home before the sky grows light!",
+            "hi": "तुम निकल आए। उजाला होने से पहले घर दौड़ो!"
           },
           "location": "loc_ekachakra",
           "radius_m": 30

@@ -181,8 +181,21 @@ export class Mount {
     if (this.driving) return;
     // the one he left somewhere else is brought to him (board() took him to where it stood, a kilometre back)
     const c = this.chariot, s = this.h.state;
-    if (c.pos.distanceTo(s.pos) > 3.4) { c.pos.copy(s.pos); c.yaw = s.yaw; }
+    const at = this.h.game && this.h.game.sys && this.h.game.sys.carAt; if (at) { c.pos.copy(at.pos); c.yaw = at.yaw; this.h.game.sys.carAt = null; }          // (with room for the team: systems.js carSpot)
+    else if (c.pos.distanceTo(s.pos) > 3.4) { c.pos.copy(s.pos); c.yaw = s.yaw; }
     this.board(true);
+  }
+  // a race on horseback (systems.js startRace, params.mount / mounted): his own horse is brought to him and he is in the
+  // saddle, as soon as its model is in and no scene runs; a chariot he drives stays where it stands
+  missionHorse(on = true) { this.saddleUp = on; }
+  takeSaddle() {
+    const h = this.h, s = h.state; if (this.riding) { this.saddleUp = false; return; }
+    if (h.game.cine || h.moves.swim) return;
+    if (!this.horse) { if (!this.horseP) this.spawnHorse().catch(() => { this.saddleUp = false; }); return; }
+    if (this.driving) this.leaveChariot();
+    const x = this.horse, c = this.chariot, near = c && c.pos.distanceTo(s.pos) < 4.5; this.saddleUp = false; x.shy = null;
+    x.pos.copy(near ? this.footSpot(c, [[2.6, 0.5], [-2.6, 0.5], [0, -3.8], [3.2, 2.5], [-3.2, 2.5]]) : s.pos); x.yaw = near ? c.yaw : s.yaw;
+    if (this.mount()) this.log.push('in the saddle for the race');
   }
   // ---- getting on and off
   horseNear(r = 3) { return !!(this.horse && this.horse.state !== 'ridden' && this.horse.pos.distanceTo(this.h.state.pos) < r) || (this.riding && r > 3); }
@@ -313,10 +326,10 @@ export class Mount {
       // (one that it touches already is no wall: solid.js eases the two apart)
       const side = isHorse ? 0.32 : 0.75, other = mountAt(h, x, ahead, side, false), beast = other && !mountAt(h, x, nose, side - 0.1, false) ? other : null;
       const blocked = (slide ? null : wall) || h.bumpInto(ahead) || beast || standsAhead(h, x, fwd, nose, isHorse ? 0.42 : 0.92) || mountBlocked(h, x, fwd, step, isHorse, len) || this.headHits(h, x, slide || fwd, step, isHorse) || h.moves.waterDepth(ahead) > 0.9 || (h.world.heightAt(ahead, false) === null && h.floorAt(ahead, x.pos.y + 0.5) === null);
-      if (blocked && x.speed > 1.5 && h.game) h.game.bus.emit('MountBump', { speed: x.speed, what: blocked === true ? 'wall' : blocked, vehicle: !isHorse });     // a knock (tallies.js)
+      if (blocked && x.speed > 1.5 && h.game) h.game.bus.emit('MountBump', { speed: x.speed, what: typeof blocked === 'string' ? blocked : 'wall', vehicle: !isHorse });     // a knock (tallies.js)
       if (blocked) { x.speed = 0; if (!making) this.gait = 0; else if (fast) this.gait = Math.min(this.gait, 2); s.blocked = typeof blocked === 'string' ? blocked : 'wall'; }
-      else {          // (a race rival's chariot before him: at that one's pace, never into it: race_lane.js)
-        const L = !isHorse && h.game && h.game.sys.race && h.game.sys.race.lanes, pace = L ? L.stops(x.pos.clone().sub(h.game.root.position), x.yaw, step) : null;
+      else {          // (a race rival's chariot, or horse in a race on horseback, before him: at that one's pace, never into it: race_lane.js)
+        const R = h.game && h.game.sys.race, L = R && (!isHorse || R.horses) && R.lanes, pace = L ? L.stops(x.pos.clone().sub(h.game.root.position), x.yaw, step) : null;
         if (pace === null) x.pos.addScaledVector(slide || fwd, step); else x.speed = Math.min(x.speed, pace);
       }
       if (blocked && h.moves.waterDepth(ahead) > 0.9 && !(this.deepT > performance.now())) { this.deepT = performance.now() + 9000; h.say('too_deep', 1.6); }
@@ -360,6 +373,7 @@ export class Mount {
   update(dt) {
     const h = this.h, s = h.state;
     const cine = !!(h.game && h.game.cine); if (cine !== !!this.cineWas) { this.cineWas = cine; this.sceneStops(cine); }
+    if (this.saddleUp) this.takeSaddle();
     const x = this.horse;
     if (x) {
       if (x.state === 'coming') this.come(x, dt);

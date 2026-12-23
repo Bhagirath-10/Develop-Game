@@ -66,7 +66,7 @@ export function clearWay(h, x, fwd, nose, half, dt) {
     const lat = dx * fwd.z - dz * fwd.x, room = half + 0.3 + 0.35; if (Math.abs(lat) >= room) continue;
     const side = lat >= 0 ? 1 : -1;
     for (const s of [side, -side]) {
-      _f.set(fwd.z * s, 0, -fwd.x * s); if (h.wallAhead && h.wallAhead(_p, _f, 0.7)) continue;
+      _f.set(fwd.z * s, 0, -fwd.x * s); if (h.wallAhead && h.wallAhead(_p, _f, 0.7)) { if (s === side && Math.abs(lat) >= half + 0.25) break; continue; }          // (with his back to the wall and out of its way already, he stays: a guard of a town's gate stepped across, right before the team)
       // (the nearer the team, the quicker: a step at first, a leap at the last moment)
       _q.copy(_p).addScaledVector(_f, Math.min(room - lat * s, (along < 3 ? 4.5 : 2.6) * dt)); const gy = h.world && h.world.heightAt(_q, false); if (gy !== null && gy !== undefined && Math.abs(gy - _p.y) < 0.6) _q.y = gy;
       a.setPos(_q); n++; break;

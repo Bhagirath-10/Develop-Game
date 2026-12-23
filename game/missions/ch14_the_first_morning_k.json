@@ -173,7 +173,10 @@
           "id": "obj_banners",
           "model": "standard_kuru",
           "location": "loc_bhishma_division_slot_k"
-        }
+        },
+        { "do": "set_npc_task", "id": "captain", "task": "walk_to", "location": "loc_bhishma_division_slot_k" },
+        { "do": "set_npc_task", "id": "kshema", "task": "walk_to", "location": "loc_bhishma_division_slot_k" },
+        { "do": "set_npc_task", "id": "patti", "task": "walk_to", "location": "loc_bhishma_division_slot_k" }
       ],
       "objectives": [
         {
@@ -753,6 +756,9 @@
           "model": "suta_wounded",
           "location": "loc_kurukshetra_middle"
         },
+        { "do": "set_npc_task", "id": "captain", "task": "walk_to", "location": "loc_kaurava_camp" },
+        { "do": "set_npc_task", "id": "kshema", "task": "walk_to", "location": "loc_kaurava_camp" },
+        { "do": "set_npc_task", "id": "patti", "task": "walk_to", "location": "loc_kaurava_camp" },
         {
           "do": "play_cutscene",
           "conversation": "c_sunset"

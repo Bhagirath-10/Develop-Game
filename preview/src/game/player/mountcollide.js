@@ -43,7 +43,8 @@ function gridOf(e) {
   return e._mgrid;
 }
 // trees and props are added to a tile after it loads (the school's dressing, the townsfolk's spots): made again then
-const lenOf = (e) => ((e.place && e.place.trees) || []).length * 7 + ((e.place && e.place.life) || []).length;
+// (and the stalls and posts of a story place, which come and go with it: scene_places.js)
+const lenOf = (e) => ((e.place && e.place.trees) || []).length * 7 + ((e.place && e.place.life) || []).length + ((e.place && e.place.dressSolids) || []).length * 10007;
 
 // a circle of radius `pad` at the scene point p hits a trunk, a solid or a prop: its kind, else null
 export function solidAt(world, p, pad) {
