@@ -11,6 +11,9 @@ const S = { mode: null, toastT: 0, toastAt: -1e9, lang: 'en', installed: false }
 const touchy = () => matchMedia('(pointer: coarse)').matches || /Android|iPhone|iPad/.test(navigator.userAgent);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
+// what a key or the mouse makes it: on a phone still touch (a volume or Back key, a browser's own mouse event after a tap,
+// a small keyboard: the keys work, but no words of keys and mouse ever stand on a phone)
+export const keysMode = () => (touchy() ? 'touch' : 'kb');
 export function inputMode() { if (!S.mode) S.mode = touchy() ? 'touch' : 'kb'; return S.mode; }
 export const padOn = () => inputMode() === 'pad';
 export function setPadLang(l) { S.lang = l === 'hi' ? 'hi' : 'en'; }
@@ -71,9 +74,9 @@ export function installPadMode() {
   if (!document.getElementById('padmode-css')) { const st = document.createElement('style'); st.id = 'padmode-css'; st.textContent = CSS; document.head.appendChild(st); }
   addEventListener('pointerdown', (e) => {
     if (e.pointerType === 'touch' || e.pointerType === 'pen') setInputMode('touch');
-    else if (e.pointerType === 'mouse' && S.mode === 'pad' && e.isTrusted) setInputMode('kb');
+    else if (e.pointerType === 'mouse' && S.mode === 'pad' && e.isTrusted) setInputMode(keysMode());
   }, true);
   addEventListener('touchstart', () => setInputMode('touch'), { capture: true, passive: true });
   // a key of a keyboard (not a pad's button the WebView passed on as a key: those carry no key code or a "Gamepad" one)
-  addEventListener('keydown', (e) => { if (S.mode === 'pad' && e.isTrusted && e.code && !/^Gamepad|^(Unidentified|GoBack|BrowserBack)$/.test(e.code) && !/^Gamepad/.test(e.key || '')) setInputMode('kb'); }, true);
+  addEventListener('keydown', (e) => { if (S.mode === 'pad' && e.isTrusted && e.code && !/^Gamepad|^(Unidentified|GoBack|BrowserBack)$/.test(e.code) && !/^Gamepad/.test(e.key || '')) setInputMode(keysMode()); }, true);
 }
