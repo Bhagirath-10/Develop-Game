@@ -66,7 +66,8 @@ export class ArmyElephants {
     const s = await loadModel(this.g);
     if (!s || !s.scene) return;
     const r = rankGeometry(s.scene); if (!r) return;
-    this.model = { scene: s.scene, clips: s.animations || [], ...r };
+    let full = 0; s.scene.traverse((c) => { if (c.isMesh && !/_LOD[1-9]/.test(c.name)) full++; });
+    this.model = { scene: s.scene, clips: s.animations || [], full, ...r };
     this.apply();
   }
   apply() {
@@ -79,7 +80,7 @@ export class ArmyElephants {
     m.material.customProgramCacheKey = () => 'army_elephant_real';
     m.userData.real = true;
     // the model's light version may be heavy: the ranks keep within a triangle budget (fewer beasts, not a slower phone)
-    const tris = geo.attributes.position.count / 3, cap = RQ.phone ? 30000 : 90000;
+    const tris = geo.attributes.position.count / 3, cap = RQ.phone ? 15000 : 90000;
     if (tris * m.count > cap) m.count = Math.max(2, Math.floor(cap / tris));
   }
   clear() { for (const n of this.near) this.g.root.remove(n.o); this.near = []; }
@@ -87,7 +88,8 @@ export class ArmyElephants {
   // the instances there with its bubbles)
   tick(dt) {
     const a = this.army, m = a.meshes && a.meshes.elephant;
-    if (!m || !this.model || !m.visible) { if (this.near.length) this.clear(); return []; }
+    // (a model of more than three parts would cost more than +3 draws: then the ranks only)
+    if (!m || !this.model || !m.visible || this.model.full > 3) { if (this.near.length) this.clear(); return []; }
     const max = 1, hero = this.g.heroF0(), arr = m.instanceMatrix.array, A = m.geometry.attributes.aA.array, B = m.geometry.attributes.aB.array;
     const best = [];
     for (let i = 0; i < m.count; i++) {
@@ -121,7 +123,8 @@ export class ArmyElephants {
     const tint = this.army.colourOf(side);
     const gear = mergeGeometries([new THREE.BoxGeometry(0.34, 0.7, 0.3).translate(0, 3.35, 0.9), new THREE.BoxGeometry(0.06, 3.4, 0.06).translate(0, 4.4, -0.5),
       new THREE.BoxGeometry(0.03, 0.7, 1.1).translate(0, 5.6, -1.1)].map((x) => x.toNonIndexed()));
-    holder.add(new THREE.Mesh(gear, new THREE.MeshLambertMaterial({ color: tint })));          // one draw for all three
+    let parts = 0; o.traverse((c) => { if (c.isMesh && c.visible) parts++; });
+    if (parts < 3) holder.add(new THREE.Mesh(gear, new THREE.MeshLambertMaterial({ color: tint })));          // one draw for all three (only when the model leaves room in its +3)
     let mixer = null; const walk = this.model.clips.find((c) => /walk/i.test(c.name)) || this.model.clips[0];
     if (walk) { mixer = new THREE.AnimationMixer(o); mixer.clipAction(walk).play(); }
     g.root.add(holder);

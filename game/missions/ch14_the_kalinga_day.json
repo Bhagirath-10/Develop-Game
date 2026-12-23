@@ -166,6 +166,16 @@
           "location": "loc_garuda_right_wing_k"
         },
         {
+          "do": "set_npc_task",
+          "id": "runner",
+          "task": "follow_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "shrutayu",
+          "task": "follow_player"
+        },
+        {
           "do": "play_dialogue",
           "conversation": "c_order"
         }
@@ -262,6 +272,11 @@
           "npc": "npc_s_rathin",
           "model": "chariot_two_horse_pair",
           "location": "loc_garuda_right_wing_k"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "rathin",
+          "task": "follow_player"
         },
         {
           "do": "play_dialogue",
@@ -405,6 +420,11 @@
           "seconds": 60
         },
         {
+          "do": "set_npc_task",
+          "id": "rathin",
+          "task": "follow_player"
+        },
+        {
           "do": "play_dialogue",
           "conversation": "c_cut_off"
         }
@@ -458,6 +478,11 @@
         {
           "do": "stop_timer",
           "timer": "t_cut_off"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "obj_bolting_team",
+          "task": "idle"
         }
       ],
       "next": "to_healers"
@@ -530,6 +555,11 @@
           "npc": "npc_karna",
           "model": "karna",
           "location": "loc_karna_tent"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "karna2",
+          "task": "follow_player"
         },
         {
           "do": "play_dialogue",
