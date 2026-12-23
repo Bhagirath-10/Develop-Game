@@ -1,0 +1,256 @@
+{
+ "started": "2026-12-23T17:15:23.965Z",
+ "runs": {
+  "phone": {
+   "checks": [
+    {
+     "name": "page loaded",
+     "ok": true
+    },
+    {
+     "name": "who is playing: buttons 44 px high, beside the cut-out",
+     "ok": true,
+     "detail": {
+      "n": 9,
+      "low": [],
+      "under": []
+     }
+    },
+    {
+     "name": "main menu: buttons 44 px high, beside the cut-out",
+     "ok": false,
+     "detail": {
+      "n": 0,
+      "low": [],
+      "under": []
+     }
+    },
+    {
+     "name": "main menu in Hindi: no English",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "chapters: buttons 44 px high, beside the cut-out",
+     "ok": true,
+     "detail": {
+      "n": 9,
+      "low": [],
+      "under": []
+     }
+    },
+    {
+     "name": "chapters: the list and the chapter side by side, the start button in view",
+     "ok": true
+    },
+    {
+     "name": "chapters: a sign that the list goes on",
+     "ok": true
+    },
+    {
+     "name": "settings: buttons 44 px high, beside the cut-out",
+     "ok": true,
+     "detail": {
+      "n": 8,
+      "low": [],
+      "under": []
+     }
+    },
+    {
+     "name": "Reset asks first, \"No\" stands ready",
+     "ok": true,
+     "detail": {
+      "box": true,
+      "on": "modal_no",
+      "large": true
+     }
+    },
+    {
+     "name": "Reset: the settings go back, the language stays",
+     "ok": true,
+     "detail": {
+      "large": false,
+      "lang": "hi"
+     }
+    },
+    {
+     "name": "the last night: no townspeople, no speech bubbles",
+     "ok": true,
+     "detail": 0
+    },
+    {
+     "name": "the lock ring is never on the lesson's words",
+     "ok": true,
+     "detail": {
+      "seen": 10,
+      "clash": 0
+     }
+    },
+    {
+     "name": "the goal stands on a dark plate",
+     "ok": true,
+     "detail": {
+      "text": "फाटक थामे रहो",
+      "c": [
+       14,
+       11,
+       8,
+       0.78
+      ]
+     }
+    },
+    {
+     "name": "a new save holds no settings",
+     "ok": true,
+     "detail": {
+      "n": 1,
+      "found": 0
+     }
+    },
+    {
+     "name": "loading an old save leaves the settings alone",
+     "ok": true,
+     "detail": {
+      "large": true,
+      "dif": "hard",
+      "lang": "hi",
+      "mode": "play",
+      "last": {
+       "slot": "slot_1",
+       "mission": null,
+       "heat": 0,
+       "opened": null
+      }
+     }
+    },
+    {
+     "name": "pause: buttons 44 px high, beside the cut-out",
+     "ok": true,
+     "detail": {
+      "n": 7,
+      "low": [],
+      "under": []
+     }
+    },
+    {
+     "name": "pause in Hindi: no English",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "pause: a sign that the list goes on",
+     "ok": true
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": []
+  },
+  "nostore": {
+   "checks": [
+    {
+     "name": "page loaded",
+     "ok": true
+    },
+    {
+     "name": "no storage: the title is in Hindi",
+     "ok": true
+    },
+    {
+     "name": "no storage: the game is in Hindi",
+     "ok": true
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": []
+  },
+  "pad": {
+   "checks": [
+    {
+     "name": "page loaded",
+     "ok": true
+    },
+    {
+     "name": "a controller: the first lesson names its button",
+     "ok": true,
+     "detail": "RB to strike"
+    },
+    {
+     "name": "a controller: the Menu button held skips the fight",
+     "ok": true
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": []
+  },
+  "font": {
+   "checks": [
+    {
+     "name": "page loaded",
+     "ok": true
+    },
+    {
+     "name": "phone letters 1.15: large text is on at the first start",
+     "ok": true,
+     "detail": {
+      "on": true,
+      "body": "big-text game hero-touch ui-on ui-title-on hm-fade"
+     }
+    },
+    {
+     "name": "and stays on after the first screen",
+     "ok": true
+    },
+    {
+     "name": "large text: no word cut in the main menu",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "switched off by the player: off after the next start",
+     "ok": true,
+     "detail": {
+      "on": false,
+      "body": "game hero-touch ui-on ui-title-on hm-fade"
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": []
+  },
+  "font1": {
+   "checks": [
+    {
+     "name": "page loaded",
+     "ok": true
+    },
+    {
+     "name": "phone letters 1.1: as designed",
+     "ok": true
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": []
+  }
+ },
+ "failed": true
+}
