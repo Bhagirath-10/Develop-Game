@@ -835,6 +835,8 @@ function updateCamera(dt) {
   // a wider view when running and in fast travel
   setFov(cam.baseFov + (7 * run + (state.fast ? 9 : 0)) * tune.motion, dt * 3);
 }
+// who is drawn though he stands between the camera and the hero: a foe, one who lies on the ground (render/crowd.js)
+function keepInLine(rig) { const a = ctl.actorsNear(state.pos, 9).find((x) => x.rig === rig); return !!a && (a.down || ctl.melee.isFoe(a)); }
 function setFov(f, k) {
   const nf = cam.fov + (f - cam.fov) * Math.min(1, k);
   if (Math.abs(nf - camera.fov) > 0.01) { cam.fov = nf; camera.fov = nf; camera.updateProjectionMatrix(); }
@@ -955,6 +957,8 @@ function frame(now) {
   const frozen = ui.frozen();
   crowd.staged = !game || !!(game.cine || game.endingRunning || (game.coldOpen && !game.coldFight)) || (api.ui ? api.ui.mode() !== 'play' : false);      // (a shot chosen near a face)
   crowd.eyes = !!(ctl && ctl.view && ctl.view.first);
+  crowd.between = !!(ctl && !(ctl.mount && (ctl.mount.riding || ctl.mount.driving)) && !(game && game.sys.vehicle));
+  crowd.keep = keepInLine;
   updateCrowd(camera);            // the phone tier: who is in view, who is animated this frame (src/render/crowd.js)
   if (!frozen) {
     updateHero(dt);

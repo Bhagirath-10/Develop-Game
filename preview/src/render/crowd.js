@@ -6,6 +6,7 @@
 // people.js registers every character (track), main.js calls update(camera) once a frame before the people are posed;
 // pose() asks skip(rig) whether this frame is one of its frames, and NearAnimals (life.js) asks animalView() for its animals.
 import * as THREE from 'three';
+import { SIGHT } from './sightcut.js';
 
 // What is laid over the body after it was posed (applyPose of game/player/body.js: fear, a flinch, a guard; turnHead of people.js)
 // turns a bone from where it is.  Next frame that turn must be gone before a new one is made, and nothing else takes
@@ -75,16 +76,28 @@ function setCast(rig, cast) {
 // of the picture.  He is not drawn while he is that near.  Not in a staged shot (crowd.staged: a talk's close-up, the
 // opening), where the camera is meant to be near a face; through the hero's own eyes (crowd.eyes) only who stands in him;
 // never the hero.  He goes on moving and fighting as before.
-const LENS_M = 0.95, LENS_EYES_M = 0.35, LENS_BACK = 1.2;
+// The same for one who stands in the line from the camera to the hero (a companion at his back in a fight: his long spear cut
+// the hero in two), up to 62 % of the way.  Never a foe or a fallen one (crowd.keep, main.js), nor while the hero rides or
+// drives (crowd.between: his passengers stand there).
+const LENS_M = 0.95, LENS_EYES_M = 0.35, LENS_BACK = 1.2, LINE = { to: 0.62, side: 0.65, back: 1.3 };
+const _h = new THREE.Vector3();
+function inLine(rig, p, cam) {
+  if (!crowd.between || SIGHT.value.w < 0.5 || crowd.eyes) return false;
+  const hx = _h.x - cam.x, hz = _h.z - cam.z, l2 = hx * hx + hz * hz; if (l2 < 1) return false;
+  const k = rig.lens ? LINE.back : 1, x = p.x - cam.x, z = p.z - cam.z, t = (x * hx + z * hz) / l2; if (t < 0 || t > LINE.to * (rig.lens ? 1.08 : 1)) return false;
+  if (Math.hypot(x - hx * t, z - hz * t) > LINE.side * k) return false;
+  return cam.y + (_h.y - cam.y) * t < p.y + (rig.footY || 0) + (rig.height || 1.8) + 0.5 && !(crowd.keep && crowd.keep(rig));
+}
 function atLens(rig, p, cam) {
   const foot = p.y + (rig.footY || 0), y = cam.y - foot;
-  rig.lens = !rig.isHero && !crowd.staged && y > -0.2 && y < (rig.height || 1.8) + 0.7 && Math.hypot(p.x - cam.x, p.z - cam.z) < (crowd.eyes ? LENS_EYES_M : LENS_M) * (rig.lens ? LENS_BACK : 1);
+  rig.lens = !rig.isHero && !crowd.staged && (y > -0.2 && y < (rig.height || 1.8) + 0.7 && Math.hypot(p.x - cam.x, p.z - cam.z) < (crowd.eyes ? LENS_EYES_M : LENS_M) * (rig.lens ? LENS_BACK : 1) || inLine(rig, p, cam));
   return rig.lens;
 }
 
 export function updateCrowd(camera) {
   crowd.frame++;
   camera.updateMatrixWorld();
+  _h.set(SIGHT.value.x, SIGHT.value.y, SIGHT.value.z).applyMatrix4(camera.matrixWorld);      // the hero's head
   if (!crowd.on) {
     camera.getWorldPosition(crowd.cam);
     for (const w of items) {
