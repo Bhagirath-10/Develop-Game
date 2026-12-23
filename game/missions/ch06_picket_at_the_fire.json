@@ -396,7 +396,7 @@
             ],
             "detect_flag": "ch06.family_seen",
             "half_seen_flag": "ch06.family_half_seen",
-            "cut_to_m": 140,
+            "cut_to_m": 100,
             "settle_s": 18,
             "sight_m": 22,
             "comes_and_goes": {"who": "picket_men", "at": "loc_ip_ferry", "away_m": 36, "gone_s": 14, "stay_s": 5}
@@ -445,7 +445,7 @@
           "params": {
             "fire_front": {"model": "wood_on_fire_70", "speed": 1.5, "behind_m": 42},
             "lost_flag": "ch06.family_lost_at_pool",
-            "cut_to_m": 190,
+            "cut_to_m": 130,
             "settle_s": 14
           }
         }

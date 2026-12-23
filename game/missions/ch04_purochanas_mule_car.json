@@ -222,7 +222,7 @@
           "params": {
             "cargo_counter": "jars_broken",
             "vehicle": "obj_mule_car",
-            "cut_to_m": 130
+            "cut_to_m": 120
           }
         },
         {

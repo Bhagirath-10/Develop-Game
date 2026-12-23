@@ -224,7 +224,7 @@
           "location": "loc_khandava_overlook",
           "radius_m": 10,
           "time_limit_s": 150,
-          "params": {"cut_to_m": 150, "settle_s": 12, "lead_m": 8}
+          "params": {"cut_to_m": 110, "settle_s": 12, "lead_m": 8}
         },
         {
           "id": "watch_river",
@@ -558,7 +558,7 @@
           },
           "location": "loc_khandava_reed_ford",
           "radius_m": 8,
-          "params": {"cut_to_m": 110, "settle_s": 6, "start_at": "loc_settlers_grama"}
+          "params": {"cut_to_m": 90, "settle_s": 6, "start_at": "loc_settlers_grama"}
         }
       ],
       "next": "river_down"
