@@ -327,7 +327,10 @@ export const SETS = {
     for (const z of [1.6, 4.8, 8]) T.stick(C.dark, [-3, y + 0.3, d + z], [3, y + 0.3, d + z], 0.09, 0.09, 6); T.box(C.wood, 4.6, 0.07, 6.6, 0, y + 0.36, d + 4.8);
     for (const x of [-2.9, 2.9]) { for (const z of [1.4, 4.8, 8.2]) T.stick(C.wood, [x, y, d + z], [x, y + 1.25, d + z], 0.055, 0.05, 6); T.stick(C.linen, [x, y + 1.1, d + 1.4], [x, y + 1.1, d + 8.2], 0.025, 0.025, 5); }
     T.box(C.wood, 2.6, 0.08, 5, 0, Math.max(y + 0.36, T.y(0, d - 2)) + 0.02, d - 0.6); for (const x of [-1.9, 1.9]) { T.stick(C.dark, [x, T.y(x, d - 3) - 0.3, d - 3], [x, T.y(x, d - 3) + 1.2, d - 3], 0.1, 0.09, 7); T.stick(C.linen, [x, T.y(x, d - 3) + 0.8, d - 3], [x * 1.4, y + 0.4, d + 1.2], 0.03, 0.03, 5); }
-    for (const [x, a] of [[-7.5, 0.25], [8, -0.2]]) for (let k = 0; k < 9; k++) { const t = k / 8 * 2 - 1, w = 0.62 * (1 - t * t * 0.85), z = d + 2.4 + t * 2.7, q = x + t * 2.7 * a; T.box(k % 8 ? C.wood : C.dark, w * 2, 0.34 + 0.2 * t * t, 0.72, q, y - 0.16 + 0.16 * t * t, z, a); }
+    for (const [x, a] of [[-7.5, 0.25], [8, -0.2]]) {          // two boats: a round hull, the dark inside, thwarts
+      part(T.P, new THREE.SphereGeometry(1, 14, 6, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2).scale(0.72, 0.55, 3), C.wood, x, y + 0.36, d + 2.6, 0, a, 0); part(T.P, new THREE.CircleGeometry(1, 16).rotateX(-Math.PI / 2).scale(0.66, 1, 2.9), C.dark, x, y + 0.3, d + 2.6, 0, a, 0);
+      part(T.P, new THREE.TorusGeometry(1, 0.05, 4, 20).rotateX(Math.PI / 2).scale(0.7, 1, 2.96), C.wood, x, y + 0.36, d + 2.6, 0, a, 0); for (const k of [-1.1, 0.9]) T.box(C.wood, 1.2, 0.05, 0.26, x + k * Math.sin(a), y + 0.36, d + 2.6 + k * Math.cos(a), a);
+    }
     T.stick(C.wood, [2.4, y + 0.5, d + 2], [3.2, y + 0.8, d + 8.6], 0.04, 0.035, 6); T.lamp(-3.4, -1.6, 1.5);
   } },
   // Ahichchhatra hears its new lord (ch03): a cloth on the ground, the first grain and the cattle of the king's share, a bare pole for the standard, the people of the town.  Only in that mission.

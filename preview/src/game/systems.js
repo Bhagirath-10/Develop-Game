@@ -228,7 +228,7 @@ export class MissionWorld {
   onObjective(e) {
     const d = e.def; const c = this.ctx; if (!c) return;
     const t = d.type;
-    if (P(d, 'start_at')) this.startAt(P(d, 'start_at'));
+    if (P(d, 'start_at')) this.startAt(P(d, 'start_at'), Number(P(d, 'start_near_m')) || 40);
     if (Number(P(d, 'cut_to_m')) > 0) this.planCut(d);
     if (t === 'talk_to' || t === 'recite') this.ensureEntity(d.target, d.location, t, d);
     if ((t === 'watch_cutscene' || t === 'choose') && d.target && d.target.startsWith('npc_')) this.ensureEntity(d.target, d.location ?? P(d, 'at'), t);
@@ -365,9 +365,9 @@ export class MissionWorld {
   }
   // params.start_at (a place): the scene is there, the player is brought to it in the dark (nobody walks back 3 km to
   // hear a talk); the mission puts the other people there itself
-  startAt(id) {
+  startAt(id, near = 40) {          // (params.start_near_m: how near he must be to stay where he is)
     const g = this.g, km = this.ctx.resolveLocation(id); if (!km) return;
-    const to = g.kmToF0(km); if (flat(to).distanceTo(flat(g.heroF0())) < 40) return;
+    const to = g.kmToF0(km); if (flat(to).distanceTo(flat(g.heroF0())) < near) return;
     const loaded = !!g.world.tileAt(km.x, km.y); const at = to.clone().add(V(0, 0, 3.2));
     this.putHero(g.onGround(loaded ? g.free(at, 8, 0.6) : at), Math.PI, V(1, 0, 0));
     this.dim(this.builtTile(km) ? km : null); g.hub.log(`the player is brought to ${id}`);
