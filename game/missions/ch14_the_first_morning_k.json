@@ -225,6 +225,16 @@
           "location": "loc_kurukshetra_middle"
         },
         {
+          "do": "set_npc_task",
+          "id": "kshema",
+          "task": "follow_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "patti",
+          "task": "follow_player"
+        },
+        {
           "do": "play_dialogue",
           "conversation": "c_waiting"
         }
@@ -367,6 +377,16 @@
           "npc": "npc_s_rathin",
           "model": "chariot_column_pandava",
           "location": "loc_kurukshetra_middle"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "captain",
+          "task": "follow_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "kshema",
+          "task": "follow_player"
         },
         {
           "do": "play_dialogue",
@@ -534,6 +554,11 @@
           "do": "start_timer",
           "timer": "t_the_banner",
           "seconds": 160
+        },
+        {
+          "do": "set_npc_task",
+          "id": "captain",
+          "task": "follow_player"
         },
         {
           "do": "play_dialogue",

@@ -2,6 +2,7 @@
 // worker (src/workers/land.worker.js), or here in the page where a worker cannot be made.  No three.js.
 import { smooth, lerp, hash2, fbm, vnoise } from './noise.js';
 import { WATER_Y } from './spec.js';
+import { landPlot } from './plots.js';
 
 const SAND = [0.52, 0.43, 0.29], ROAD = [0.36, 0.29, 0.2], EARTH = [0.27, 0.22, 0.15], ROCK = [0.2, 0.18, 0.15], SNOW = [0.82, 0.84, 0.88];
 const MEADOW = [0.11, 0.13, 0.06];
@@ -50,7 +51,9 @@ export function buildChunk(fn, x0, y0, size, segs, skirt = 0) {
     r = lerp(r, SNOW[0], snow); g = lerp(g, SNOW[1], snow); b = lerp(b, SNOW[2], snow);
     // the river's sand and the wet edge
     r = lerp(r, SAND[0], L.sand * 0.85); g = lerp(g, SAND[1], L.sand * 0.85); b = lerp(b, SAND[2], L.sand * 0.85);
-    const wetDark = h < WATER_Y + 0.6 ? 0.55 : 1 - 0.2 * L.wet * (1 - L.sand);
+    // (wet sand darker toward the water, its line uneven: no straight cut)
+    const wl = WATER_Y + 0.5 + (vnoise(x * 60, y * 60, 73) - 0.5) * 0.7;
+    const wetDark = Math.min(1 - 0.2 * L.wet * (1 - L.sand), 0.58 + 0.42 * smooth(WATER_Y - 0.1, wl, h));
     r *= wetDark; g *= wetDark; b *= wetDark;
     // packed earth of roads, yards and streets
     const ro = Math.max(L.road * 0.9, L.street * 0.5, smooth(0.5, 1, L.town) * 0.3);
@@ -136,14 +139,22 @@ export function buildTrees(fn, x0, y0, cell = 0.013, max = 4000) {
     // round the places missions use, a grove a little way off (something to see), the place itself kept clear
     const sd = fn.spotDist(x, y);
     if (sd < 0.03 * 1.0) p = 0; else if (sd < 0.12 && o.town < 0.3 && o.road < 0.2) p = Math.max(p, 0.1 * (1 - o.farm * 0.5));
+    // lines of trees along some fields' edges (the bunds), and a grove round each village: something stands in every view
+    let edgeTree = false;
+    if (o.farm > 0.45 && o.town < 0.2 && o.road < 0.15 && sd > 0.04) {
+      const pl = landPlot(x * 1000, y * 1000);
+      if (pl.edge < 3 && pl.hs * 7 % 1 < 0.42 && hash2(ix, iy, 95) < 0.8) { p = 1; edgeTree = true; }
+    }
+    if (o.town > 0.04 && o.town < 0.35 && o.road < 0.2) p = Math.max(p, 0.28);
     if (o.street > 0.5) p = 0;
     if (o.h > 3600) p = 0;                                 // above the tree line
     if (p < 0.004 || hash2(ix, iy, 93) > p) continue;
     const r = hash2(ix, iy, 94);
     let kind;
-    if (o.h > 500) kind = r < 0.8 ? 5 : 6;
+    if (edgeTree) kind = r < 0.45 ? 2 : r < 0.7 ? 0 : r < 0.85 ? 1 : 4;
+    else if (o.h > 500) kind = r < 0.8 ? 5 : 6;
     else if (o.forest > 0.85 && o.h < 200) kind = r < 0.45 ? 6 : r < 0.68 ? 2 : r < 0.8 ? 0 : 4;
-    else if (deep > 0.3) kind = r < 0.3 ? 0 : r < 0.45 ? 1 : r < 0.75 ? 2 : r < 0.85 ? 3 : 4;
+    else if (deep > 0.3) kind = r < 0.4 ? 6 : r < 0.65 ? 2 : r < 0.8 ? 3 : r < 0.85 ? 1 : 4;          // (tall trunks, crowns high: one sees under them)
     else if (o.forest < 0.2) kind = r < 0.35 ? 1 : r < 0.7 ? 0 : 4;
     else kind = r < 0.25 ? 0 : r < 0.4 ? 1 : r < 0.75 ? 2 : r < 0.9 ? 3 : 4;
     const sc = 0.8 + hash2(ix, iy, 95) * 0.6 + (kind === 1 && o.forest < 0.2 ? 0.5 : 0);
