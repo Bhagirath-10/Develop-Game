@@ -85,7 +85,7 @@ SPEC = {
     'elephant_young': dict(roster='elephant_work', name='Young elephant (no tusks)', tris=9600, max_tris=10000, tex=1024, voxel=0.0085, clips=ELE, walk=(1.2, 1.1), trot=(3.2, 0.60), charge=(4.4, 0.50), zones=[]),
     'chital':         dict(roster='chital', name='Chital stag (spotted deer, antlers)', tris=9600, max_tris=10000, tex=1024, voxel=0.0046, clips=['idle', 'walk', 'trot', 'run', 'graze'], walk=(1.1, 1.0), trot=(3.0, 0.60), run=(8.0, 0.4667), zones=[]),
     'chital_doe':     dict(roster='chital', name='Chital doe (spotted deer)', tris=8600, max_tris=9000, tex=1024, voxel=0.0038, clips=['idle', 'walk', 'trot', 'run', 'graze'], walk=(1.0, 0.9333), trot=(2.8, 0.5667), run=(7.6, 0.4333), zones=[]),
-    'jackal':         dict(roster='jackal', name='Golden jackal', tris=7700, max_tris=8000, tex=1024, voxel=0.0034, clips=['idle', 'walk', 'trot', 'run', 'sniff', 'howl'], walk=(0.9, 0.6667), trot=(2.2, 0.40), run=(6.0, 0.3667), uv_angle=66, zones=[]),
+    'jackal':         dict(roster='jackal', name='Golden jackal', tris=7700, max_tris=8000, tex=1024, voxel=0.0034, clips=['idle', 'walk', 'trot', 'run', 'sniff', 'howl'], walk=(0.9, 0.6667), trot=(2.0, 0.3333), run=(6.0, 0.3667), uv_angle=66, zones=[]),
     'donkey':         dict(roster='donkey', name='Donkey (grey, dark cross on the back)', tris=10600, max_tris=11000, tex=1024, voxel=0.0064, clips=['idle', 'walk', 'trot', 'graze'], walk=(1.2, 1.0333), trot=(2.8, 0.60), zones=[]),
     'vulture':        dict(roster='vulture', name='Indian vulture', tris=5600, max_tris=6000, tex=1024, voxel=0.0044, clips=['idle', 'walk', 'hop', 'peck', 'takeoff', 'fly', 'glide'], walk=(0.55, 0.9), hop=(1.3, 0.50), fly=(11.0, 0.50), glide=(12.0, 6.0), zones=[]),
     'crow':           dict(roster='crow', name='House crow (grey neck)', tris=3900, max_tris=4000, tex=512, voxel=0.0019, clips=['idle', 'walk', 'hop', 'peck', 'takeoff', 'fly', 'glide'], walk=(0.40, 0.5333), hop=(1.0, 0.3333), fly=(9.0, 0.30), glide=(9.0, 4.0), zones=[]),
@@ -1832,7 +1832,8 @@ BEAST_LEG = dict(followf=0.62, followh=0.60, heelf=0.55, heelh=0.55, canrollf=0.
 def beast_frames(aid, name, sk, D):
     """Movement of the deer, the jackal and the donkey."""
     sp = SPEC[aid]; M = D['moves']; size = M['size']; rest = sk.world({}); out = []; v, T = sp.get(name, (0.0, {'idle': 8.0, 'graze': 6.0, 'sniff': 5.0, 'howl': 5.0}.get(name))); n = int(round(T * FPS)); T = n / FPS
-    g = dict(BEAST_LEG, **BEAST_GAIT.get(name, {})); g['reachf'] = M.get('reachf', 0.0) * (name in BEAST_GAIT); paw = 'reachf' in M; feed = name in ('graze', 'sniff')
+    g = dict(BEAST_LEG, **BEAST_GAIT.get(name, {})); g['reachf'] = M.get('reachf', 0.0) * {'trot': 0.4}.get(name, 1.0) * (name in BEAST_GAIT);     # (a trotting jackal takes short quick steps; it lunged at every one)
+    paw = 'reachf' in M; feed = name in ('graze', 'sniff')
     if paw: g.update(heelf=0.9, heelh=0.9, footflexf=0.5, footflexh=0.4)
     if feed:                                                                     # the neck's bend as for the village animals, by build
         al = M['graze']; key = (al, 'graze' if name == 'graze' else 'sniff'); _GRAZE.pop(key, None); down = graze_pose(sk, D, al, key[1]); _GRAZE.pop(key, None); chest = CHEST.get(al, 0.04)

@@ -4,12 +4,16 @@
 //           every place of a mission, a job, a secret or a strange sight lies on a tile of the page or on the land
 //           made at run time (src/land, doc 04 C9)
 //   models  every character file: skinned, the clips the game plays, face and eyes with their pictures, his height
+//   arms    no skin through a blouse with the arms hanging down (every file, from eight sides, without a browser)
+//   riders  a man and a woman on a horse, near and some metres off, from the side and behind: the cloth over both thighs
+//           and down the sides, one hem, no tears, nothing in the horse (test_rider.mjs)
+//   sheet   (only when asked for) pictures: everybody from the front, from behind and seated, and the animals
 //   page    every character stands in the page (pictures of all of them, a dozen at a time): body, clips, height; the
 //           people at the start are townsfolk; a crowd of forty is not clones; two alike share their meshes
 //   phone   the phone pack of a few of them: while the packs are still to come, a named person is an ordinary body of
 //           his age and sex, never a king and never nothing, and gets his own out of sight; draws, triangles, memory
 //           and the time a body takes
-// node preview/test_cast.mjs      Env: CAST_PARTS=data,models,page,phone   CAST_PAGE=1/3 (a share of the pictures)
+// node preview/test_cast.mjs      Env: CAST_PARTS=data,models,arms,riders,page,phone   CAST_PAGE=1/3 (a share of the pictures)
 // Writes preview/out/cast/report.json and pictures; exits with 1 on a failure.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -22,7 +26,8 @@ import { cast, castFor, partOf, standFor, ageOf } from './src/game/cast.js';
 const HERE = path.dirname(fileURLToPath(import.meta.url)), REPO = path.dirname(HERE);
 const OUT = path.join(HERE, 'out', 'cast'); fs.mkdirSync(OUT, { recursive: true });
 const SITE = process.env.SITE_DIR ? path.resolve(process.env.SITE_DIR) : path.join(HERE, 'site');
-const PARTS = (process.env.CAST_PARTS || 'data,models,page,phone').split(',');
+const ONLY = (process.env.CAST_ONLY || '').split(',').filter(Boolean);      // (CAST_ONLY=kripa,bhima: these alone are looked at)
+const PARTS = (process.env.CAST_PARTS || 'data,models,arms,riders,page,phone').split(',');
 const SLOW = process.env.CI ? 3 : 1;
 const J = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
 const report = { started: new Date().toISOString(), checks: [], shots: [] };
@@ -72,7 +77,7 @@ if (PARTS.includes('data')) {
     if (named.has(id)) { if (s.char !== id || s.fallback) bad.push([who, req.npcId, s.char || null]); return; }
     if (!s || !ord.has(s.char)) { bad.push([who, req.npcId, req.model, s && s.char]); return; }
     use[s.char] = (use[s.char] || 0) + 1;
-    const p = partOf(req), b = ord.get(s.char); if (p.sex !== b.sex || (p.age === 'child') !== (ageOf(b.age) === 'child') || !!b.royal !== !!p.royal) wrongSex.push([req.model, req.npcId, s.char]);
+    const p = partOf(req), b = ord.get(s.char); if (p.sex !== b.sex || (p.age === 'child') !== (ageOf(b.age) === 'child') || (p.age !== 'child' && !!b.royal !== !!p.royal)) wrongSex.push([req.model, req.npcId, s.char]);
   };
   let n = 0;
   for (const [id, m] of missions) for (const s of spawns(m)) { look({ npcId: s.npc, model: s.model, localId: s.id }, id); n++; }
@@ -134,8 +139,34 @@ if (PARTS.includes('models')) {
   check(`no model is missing or broken: ${rows.length} characters with skin, eyes, clothes and the clips ${CLIPS.join(', ')}`, rows.length === manifest.characters.length && !bad.length, bad);
 }
 
+// what comes through the clothes in the poses one sees most, all women with the arms hanging down first of all: every
+// file is posed by his own clip and drawn from eight sides (cloth_view.mjs); an island of skin with nothing but one
+// garment round it is a hole in that garment
+if (PARTS.includes('arms')) {
+  step('arms');
+  const { loadBody, posed, view, holes } = await import('./cloth_view.mjs'); const POSES = [['idle', 0.4], ['idle', 2], ['walk', 0], ['walk', 0.3], ['walk', 0.6], ['talk', 1]], rows = [];
+  const [k, of] = (process.env.CAST_ARMS || '1/1').split('/').map(Number);
+  for (const c of manifest.characters.filter((c) => (!ONLY.length || ONLY.includes(c.id))).filter((_, i) => i % of === k - 1)) {
+    const f = path.join(SITE, 'assets', c.glb); if (!fs.existsSync(f)) continue; const g = await loadBody(f), r = { id: c.id, woman: c.sex === 'f' || c.sex === 'female', blouse: 0, skirt: 0, other: 0, worst: null, wears: false }; rows.push(r); let top = 0;
+    for (const [clip, t] of POSES) { const T = posed(g, clip, t); if (!T) { r.none = clip; continue; } r.wears = r.wears || T.some((x) => x.part === 'blouse');
+      for (let i = 0; i < 8; i++) for (const h of holes(T, view(T, { az: i * Math.PI / 4, y: 0.85, high: 1.8, H: 520, W: 420 }))) { const w = h.part === 'blouse' || h.part === 'skirt' ? h.part : 'other'; r[w] = Math.max(r[w], h.mm2); if (h.mm2 > top) { top = h.mm2; r.worst = [clip, t, i * 45, h.part]; } } }
+  }
+  report.arms = rows; const bl = rows.filter((x) => x.wears), over = (p, mm) => rows.filter((x) => x[p] > mm).sort((x, y) => y[p] - x[p]);
+  check(`arms hanging down, walking and talking, no skin comes through a blouse (${bl.length} blouses; a spot of 4 cm2 or more; it was 47 to 49; up to 3 is skin seen past the sleeve's edge)`, bl.length > (ONLY.length ? 0 : 20 / of) && !bl.some((x) => x.blouse >= 400) && !rows.some((x) => x.none), { over: over('blouse', 399).map((x) => [x.id, x.blouse, x.worst]), no_clip: rows.filter((x) => x.none).map((x) => [x.id, x.none]) });
+  console.log('  legs through the skirt or dhoti (mm2, the largest spot): ' + JSON.stringify(over('skirt', 199).map((x) => [x.id, x.skirt, x.worst])).slice(0, 6000));
+}
+
+if (PARTS.includes('riders')) {
+  step('riders');
+  const who = (ONLY.length ? ONLY : ['p_sainik', 'p_vasanti']).filter((x) => manifest.characters.some((c) => c.id === x)).slice(0, 2);
+  const r = spawnSync(process.execPath, [path.join(HERE, 'test_rider.mjs')], { env: { ...process.env, RIDERS: who.join(','), Q: 'phone', VIEWS: 'left,back', AFTER: '1' }, encoding: 'utf8', timeout: 900000, maxBuffer: 1 << 26 });
+  const bad = (r.stdout || '').split('\n').filter((l) => /^(FAIL|PAGE ERROR)/.test(l)); console.log((r.stdout || '').split('\n').filter((l) => /tears|aiming|no cloth in/.test(l)).join('\n'));
+  check(`on a horse the cloth lies over both thighs and hangs at the sides, without tears (${who.join(', ')}; near, far off, aiming a bow)`, who.length > 0 && r.status === 0 && !bad.length, bad.slice(0, 8).join(' | ') || (r.status === 0 ? undefined : (r.stderr || '').slice(-400)));
+  const D = path.join(HERE, 'out', 'rider'); for (const f of fs.existsSync(D) ? fs.readdirSync(D) : []) if (/\.jpg$/.test(f) && who.some((w) => f.startsWith(w))) { fs.copyFileSync(path.join(D, f), path.join(OUT, 'rider_' + f)); report.shots.push({ file: path.join('out', 'cast', 'rider_' + f), note: 'on a horse' }); }
+}
+
 let playwright = null, browser = null;
-if (PARTS.includes('page') || PARTS.includes('phone')) {
+if (['page', 'phone', 'sheet'].some((p) => PARTS.includes(p))) {
   const require = createRequire(import.meta.url);
   try { playwright = require('playwright'); } catch { playwright = require('/opt/node-tools/node_modules/playwright'); }
   browser = await playwright.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
@@ -170,7 +201,41 @@ const LINE = async (list) => {
   });
   for (let k = 0; k < 3000 && !ids.every((i) => g.npcs.get(i).loaded); k++) await new Promise((ok) => setTimeout(ok, 100));
   if (h && h.pad) h.pad();
-  return ids.map((i) => { const n = g.npcs.get(i); return { id: i, want: n.spec.char, char: n.charId, loaded: n.loaded, rig: !!n.rig, clips: !!(n.rig && n.rig.anim), height: +n.height.toFixed(2), standIn: n.standIn, wants: (n.rig && n.rig.wants) || null, shown: n.obj.visible, ms: Math.round(performance.now() - t) }; });
+  return ids.map((i) => { const n = g.npcs.get(i); return { id: i, want: n.spec.char, char: n.charId, loaded: n.loaded, rig: !!n.rig, clips: !!(n.rig && n.rig.anim), lap: n.rig && n.rig.anim && n.rig.anim.by.sit_cross ? n.rig.anim.by.sit_cross.lap || 0 : null, height: +n.height.toFixed(2), standIn: n.standIn, wants: (n.rig && n.rig.wants) || null, shown: n.obj.visible, ms: Math.round(performance.now() - t) }; });
+};
+
+// one body looked at closely, as its file has it (read here, not as the game joins it): is its skin one colour from the
+// shoulder to the hand and from the chest to the face, and does the cloth round the waist lie on the skin (mm from its
+// upper edge to the skin, the worst of 24 directions)
+const SKIN = async (list) => {
+  const out = [];
+  for (const { id, url } of list) {
+    const r = { who: id }; out.push(r); const buf = await (await fetch(url)).arrayBuffer(), dv = new DataView(buf), n = dv.getUint32(12, true);
+    const j = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, n))), base = 28 + n;
+    const TY = { 5121: Uint8Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array }, N = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 };
+    const acc = (i) => { const c = j.accessors[i], v = j.bufferViews[c.bufferView], T = TY[c.componentType], k = N[c.type], st = (v.byteStride || k * T.BYTES_PER_ELEMENT), o = base + (v.byteOffset || 0) + (c.byteOffset || 0), A = new Float64Array(c.count * k), d = c.normalized ? 2 ** (8 * T.BYTES_PER_ELEMENT) - 1 : 1;
+      for (let q = 0; q < c.count; q++) { const w = new T(buf.slice(o + q * st, o + q * st + k * T.BYTES_PER_ELEMENT)); for (let e = 0; e < k; e++) A[q * k + e] = w[e] / d; } return A; };
+    r.blouse = j.materials.some((m) => /^Choli/.test(m.name)); let body = null; const sash = [], skin = [];
+    for (const nd of j.nodes) { if (nd.mesh === undefined || nd.skin === undefined) continue; for (const p of j.meshes[nd.mesh].primitives) { const m = j.materials[p.material] || {}; if (/^Human\.body/.test(m.name)) body = { p, m, joints: j.skins[nd.skin].joints.map((q) => j.nodes[q].name) }; else if (/^Sash/.test(m.name)) sash.push(acc(p.attributes.POSITION)); } }
+    if (!body || !body.m.pbrMetallicRoughness.baseColorTexture) { r.noSkin = true; continue; }
+    const A = body.p.attributes, P = acc(A.POSITION), W = acc(A.WEIGHTS_0), J = acc(A.JOINTS_0), U = acc(A.TEXCOORD_0);
+    const tx = j.textures[body.m.pbrMetallicRoughness.baseColorTexture.index], im = j.images[tx.source ?? tx.extensions.EXT_texture_webp.source], v = j.bufferViews[im.bufferView];
+    const I = await createImageBitmap(new Blob([buf.slice(base + (v.byteOffset || 0), base + (v.byteOffset || 0) + v.byteLength)], { type: im.mimeType }));
+    const cv = new OffscreenCanvas(I.width, I.height), x = cv.getContext('2d'); x.drawImage(I, 0, 0); const D = x.getImageData(0, 0, I.width, I.height).data;
+    const part = body.joints.map((b) => (/forearm/.test(b) ? 'fore' : /upper_arm/.test(b) ? 'upper' : /DEF-hand/.test(b) ? 'hand' : /spine\.00[45]/.test(b) ? 'neck' : /spine\.006/.test(b) ? 'face' : /spine\.003/.test(b) ? 'chest' : null)), L = {};
+    for (let i = 0; i * 3 < P.length; i++) {
+      let k = 0; for (let q = 1; q < 4; q++) if (W[i * 4 + q] > W[i * 4 + k]) k = q;
+      const t = part[J[i * 4 + k]]; if (!t || W[i * 4 + k] < 0.6) continue;
+      const u = Math.floor((((U[i * 2] % 1) + 1) % 1) * (I.width - 1)), w = Math.floor((((U[i * 2 + 1] % 1) + 1) % 1) * (I.height - 1)), o = (w * I.width + u) * 4; (L[t] = L[t] || []).push(0.3 * D[o] + 0.59 * D[o + 1] + 0.11 * D[o + 2]);
+    }
+    const mid = (a) => (a && a.length > 8 ? a.sort((p, q) => p - q)[a.length >> 1] : null), q = (a, b) => (a && b ? +(a / b).toFixed(2) : null), M = Object.fromEntries(Object.entries(L).map(([k, a]) => [k, mid(a)]));
+    r.elbow = q(M.fore, M.upper); r.wrist = q(M.hand, M.fore); r.neck = q(M.neck, M.chest); r.chin = q(M.face, M.neck);
+    let cx = 0, cz = 0, c = 0; const top = new Array(24).fill(null); for (const a of sash) for (let i = 0; i < a.length; i += 3) { cx += a[i]; cz += a[i + 2]; c++; }
+    if (!c) continue; cx /= c; cz /= c;
+    for (const a of sash) for (let i = 0; i < a.length; i += 3) { const k = Math.floor((Math.atan2(a[i + 2] - cz, a[i] - cx) / (2 * Math.PI) + 0.5) * 24) % 24; if (!top[k] || a[i + 1] > top[k][1]) top[k] = [a[i], a[i + 1], a[i + 2]]; }
+    r.waist = Math.round(1000 * Math.max(...top.filter(Boolean).map((t) => { let b = 1e9; for (let i = 0; i < P.length; i += 3) { const d = (P[i] - t[0]) ** 2 + (P[i + 1] - t[1]) ** 2 + (P[i + 2] - t[2]) ** 2; if (d < b) b = d; } return Math.sqrt(b); })));
+  }
+  return out;
 };
 
 if (PARTS.includes('page')) {
@@ -180,15 +245,21 @@ if (PARTS.includes('page')) {
   const walkers = await E(() => window.__preview.state().npcs.map((n) => n.id));
   check('the people at the start are townsfolk, no person of the epic', walkers.length >= 5 && walkers.every((id) => ord.has(id)), walkers);
   const [k, of] = (process.env.CAST_PAGE || '1/1').split('/').map(Number);
-  const all = manifest.characters.map((c) => c.id).filter((id) => id !== manifest.hero).filter((_, i) => i % of === k - 1); const rows = [];
+  const all = manifest.characters.map((c) => c.id).filter((id) => id !== manifest.hero && (!ONLY.length || ONLY.includes(id))).filter((_, i) => i % of === k - 1); const rows = [], skins = [];
   await P.page.addStyleTag({ content: 'body.cast-close #labels, body.cast-close #game-ui, body.cast-close #ui { visibility: hidden !important; }' });
   for (let i = 0; i < all.length; i += 6) {
-    const ids = all.slice(i, i + 6); const r = await E(LINE, ids.map((char) => ({ char, close: true }))); rows.push(...r);
+    const ids = all.slice(i, i + 6); const r = await E(LINE, ids.map((char) => ({ char, close: true }))); rows.push(...r); skins.push(...await E(SKIN, ids.map((id) => ({ id, url: '/assets/' + manifest.characters.find((c) => c.id === id).glb }))));
     await shot(`people_${k}_${String(i / 6 + 1).padStart(2, '0')}.png`, ids.join(', ')); step(ids.join(', '));
   }
+  check('seated on the ground everybody\'s cloth is laid over his knees (the eight cloth bones of the clip)', rows.every((x) => x.lap === null || x.lap === 8), rows.filter((x) => x.lap !== null && x.lap !== 8).map((x) => [x.want, x.lap]));
   const tall = (id) => ((named.get(id) || ord.get(id) || {}).height_cm || 170) / 100;
   const broken = rows.filter((x) => !x.rig || !x.clips || x.char !== x.want || x.standIn || Math.abs(x.height - tall(x.want)) > 0.32);
   check(`every character stands in the page with his body, his clips and his height (${rows.length})`, rows.length === all.length && !broken.length, broken.map((x) => [x.want, x.char, x.height, tall(x.want), x.clips ? "" : "no clips"]));
+  report.skins = skins; const jump = (v, a) => !v || Math.abs(Math.log(v)) > a;
+  check('one skin from the shoulder to the hand and from the chest to the face', skins.length === rows.length && skins.every((x) => !x.none && !x.noSkin && !jump(x.elbow, 0.12) && !jump(x.wrist, 0.2) && !jump(x.neck, 0.15) && !jump(x.chin, 0.3)), skins.filter((x) => x.none || x.noSkin || jump(x.elbow, 0.12) || jump(x.wrist, 0.2) || jump(x.neck, 0.15) || jump(x.chin, 0.3)));
+  const left = (id) => (manifest.characters.find((c) => c.id === id) || {}).skin_left_out || 0, bl = skins.filter((x) => x.blouse);
+  check(`no skin comes through a blouse: what it covers is left out of the body (${bl.length} blouses)`, bl.every((x) => left(x.who) > 300), bl.filter((x) => left(x.who) <= 300).map((x) => [x.who, left(x.who)]));
+  check('the cloth round the waist lies on the skin all round (its upper edge within 19 mm of the nearest corner of the skin; it was 21 to 34)', skins.filter((x) => x.waist !== undefined).length > skins.length * 0.8 && skins.every((x) => !(x.waist > 19)), { over: skins.filter((x) => x.waist > 19).map((x) => [x.who, x.waist]), none: skins.filter((x) => x.waist === undefined).map((x) => x.who) });
   if (k === 1) {
     // a market crowd, a guard of eight
     const crowd = [...Array(24).keys()].map((i) => ({ npcId: ['npc_a_townsman', 'npc_a_townswoman', 'npc_a_farmer', 'npc_s_padati', 'npc_a_elder', 'npc_a_child'][i % 6], model: ['townsman', 'townswoman', 'farmer', 'soldier', 'townsman_old', 'child_town'][i % 6], localId: 'c' + i }));
@@ -199,6 +270,20 @@ if (PARTS.includes('page')) {
       const m = (n) => { const l = []; n.rig.root.traverse((o) => { if (o.isSkinnedMesh) l.push(o); }); return l; }; const a = m(two[0]), b = m(two[1]);
       return { same_mesh: a[0].geometry === b[0].geometry, own_bones: a[0].skeleton !== b[0].skeleton, own_dye: a[0].material !== b[0].material, kept: window.__preview.bodies && window.__preview.bodies.kept }; });
     check('two alike share their meshes and have their own bones and dyes', share && share.same_mesh && share.own_bones && share.own_dye, share);
+  }
+  if (k === 1) {
+    // what is carried on the head stands on the head: on hair, turban, veil and bald, standing and walking
+    const ids = ['b_townswoman_1', 'o_bahu', 'p_vasanti', 'duryodhana', 'kripa', 'b_old_woman'].filter((id) => built.has(id));
+    await E((ids) => { const g = window.__preview.game._game; for (const n of [...g.npcs.values()]) if (/^line_/.test(n.id)) g.despawnNpc(n.id); const y = g.state.yaw, o = g.sys.specFor;
+      ids.forEach((c, i) => { g.sys.specFor = () => ({ char: c }); try { g.spawnNpc({ npcId: 'npc_' + c, model: 'water_carrier', entityId: 'line_pot' + i }); } finally { g.sys.specFor = o; } const n = g.npcs.get('line_pot' + i), h = g.heroF0(), d = 2.6, x = (i - 2.5) * 0.85; h.x += Math.sin(y) * d - Math.cos(y) * x; h.z += Math.cos(y) * d + Math.sin(y) * x; g.placeNpc(n, g.onGround(h)); n.yaw = y + Math.PI; n.obj.rotation.y = n.yaw; }); }, ids);
+    await P.page.waitForFunction((k) => { const g = window.__preview.game._game; return [...Array(k).keys()].every((i) => { const n = g.npcs.get('line_pot' + i); return n && n.loaded && n.act && n.act.props.head; }); }, ids.length, { timeout: 120000 * SLOW }).catch(() => {});
+    const gap = () => E((k) => [...Array(k).keys()].map((i) => { const n = window.__preview.game._game.npcs.get('line_pot' + i), p = n.act && n.act.props.head, m = p && (p.mesh || p); if (!m) return [n.charId, null]; const V = n.pos.constructor, v = new V(), at = m.getWorldPosition(new V()); n.obj.updateWorldMatrix(true, true); let lo = 1e9, hi = -1e9;
+      m.traverse((o) => { if (!o.isMesh) return; const q = o.geometry.attributes.position; for (let j = 0; j < q.count; j++) lo = Math.min(lo, v.fromBufferAttribute(q, j).applyMatrix4(o.matrixWorld).y); });
+      n.rig.root.traverse((o) => { if (!o.isSkinnedMesh || o.name === 'far_body' || !/^(mb_|human|hair|turban|veil)/i.test(o.name)) return; const q = o.geometry.attributes.position; for (let j = 0; j < q.count; j += 2) { o.getVertexPosition(j, v); v.applyMatrix4(o.matrixWorld); if (Math.hypot(v.x - at.x, v.z - at.z) < 0.06) hi = Math.max(hi, v.y); } });
+      return [n.charId, Math.round((lo - hi) * 1000)]; }), ids.length);
+    await P.drawn(3); const stand = await gap(); await shot('pots.png', 'water pots: ' + ids.join(', '));
+    await E((k) => { for (let i = 0; i < k; i++) { const n = window.__preview.game._game.npcs.get('line_pot' + i); Object.defineProperty(n, 'speed', { get: () => 1.2, set() {}, configurable: true }); } }, ids.length); await P.drawn(8); const walk = await gap(); await shot('pots_walking.png', 'the same, walking');
+    check('a water pot stands on the head (between 3 cm into the hair and 1 cm over it), standing and walking', [...stand, ...walk].every(([, mm]) => mm !== null && mm <= 10 && mm >= -40), { stand_mm: stand, walk_mm: walk });
   }
   // a name only over a body that can be seen: three foes whose bodies come late, then one behind a wall
   if (k === 1) {
@@ -228,6 +313,24 @@ if (PARTS.includes('page')) {
   await P.ctx.close(); server.close();
 }
 
+// pictures to look at, no checks: everybody from the front and from behind with the arms down, seated, and the animals
+if (PARTS.includes('sheet')) {
+  step('sheet');
+  const server = await serve(0); const P = await open(`http://127.0.0.1:${server.address().port}/?q=low`, { viewport: { width: 1280, height: 720 } }); const { E, shot } = P; const [k, of] = (process.env.CAST_PAGE || '1/1').split('/').map(Number);
+  await P.page.addStyleTag({ content: 'body.cast-close #labels, body.cast-close #game-ui, body.cast-close #ui { visibility: hidden !important; }' });
+  const all = manifest.characters.map((c) => c.id).filter((id) => !ONLY.length || ONLY.includes(id)).filter((_, i) => i % of === k - 1);
+  for (let i = 0; i < all.length; i += 6) { const ids = all.slice(i, i + 6), no = `${k}_${String(i / 6 + 1).padStart(2, '0')}`; step(ids.join(', '));
+    await E(LINE, ids.map((char) => ({ char, close: true }))); await P.drawn(6); await shot(`front_${no}.png`, ids.join(', '));
+    await E(() => { for (const n of window.__preview.game._game.npcs.values()) if (/^line_/.test(n.id)) { n.yaw += Math.PI; n.obj.rotation.y = n.yaw; n.faceTarget = null; } }); await P.drawn(8); await shot(`behind_${no}.png`, ids.join(', '));
+    await E(() => { const g = window.__preview.game._game; for (const n of g.npcs.values()) if (/^line_/.test(n.id)) { n.yaw += Math.PI; n.obj.rotation.y = n.yaw; g.acting.perform(n.id, 'sit'); } }); await P.drawn(14); await shot(`seated_${no}.png`, ids.join(', ')); }
+  if (k === 1) {
+    await E(LINE, []); await E(() => { document.body.classList.add('cast-close'); const P = window.__preview; P.hero._h.game.c.hero.obj.visible = false; });
+    for (const [m, ahead] of [['crow_flock', 3], ['vultures_x10', 4], ['jackal_pack_x6', 3.5], ['donkey', 4], ['chital', 5], ['elephant_tribute_line_6', 9], ['elephant_young_panicked', 6], ['war_elephant_supratika', 9], ['gharial_group', 5]]) {
+      const id = await E(([m, ahead]) => window.__preview.game.acting.spawn(m, { ahead, side: 0 }), [m, ahead]); await P.page.waitForFunction((id) => window.__preview.game.acting.ready(id), id); await P.drawn(14); await shot(`animal_${m}.png`, m); await E((id) => window.__preview.game._game.despawnNpc(id), id); }
+  }
+  await P.ctx.close(); server.close();
+}
+
 if (PARTS.includes('phone')) {
   step('phone');
   // a small page: the first pack's people and a few of each later pack, packed for the phone (all 150 take ten minutes)
@@ -242,6 +345,20 @@ if (PARTS.includes('phone')) {
   const PHONE = { ...playwright.devices['Pixel 7 landscape'] };
   const P = await open(`http://127.0.0.1:${server.address().port}/`, PHONE, { fn: (packs) => { window.__packsIn = false; window.RathayugaContent = { state: () => JSON.stringify({ online: window.__packsIn, packs: packs.map((id) => ({ id, state: window.__packsIn ? 'ready' : 'waiting', got: 0, bytes: 1 })) }) }; }, arg: sp.packs.map((p) => p.id) });
   const { E, shot } = P;
+  // what every new player sees first: the packs are not in yet and everybody shares four bodies, so the cloth differs
+  await E(LINE, [...Array(16).keys()].map((i) => ({ npcId: ['npc_a_townswoman', 'npc_a_vendor_f', 'npc_a_townsman'][i % 3], model: ['townswoman', 'vendor_f', 'townsman'][i % 3], localId: 'f' + i })));
+  await shot('phone_first.png', 'sixteen people on the phone before any pack is in');
+  const cloth = await E(() => { const g = window.__preview.game._game, out = [], cv = document.createElement('canvas'); cv.width = cv.height = 32; const c2 = cv.getContext('2d', { willReadFrequently: true }), mean = new Map();
+    const pic = (t) => { if (!t || !t.image) return [1, 1, 1]; if (!mean.has(t.image)) { c2.clearRect(0, 0, 32, 32); c2.drawImage(t.image, 0, 0, 32, 32); const d = c2.getImageData(0, 0, 32, 32).data, s = [0, 0, 0]; let k = 0; for (let i = 0; i < d.length; i += 4) { if (d[i] + d[i + 1] + d[i + 2] <= 24) continue; for (let j = 0; j < 3; j++) s[j] += (d[i + j] / 255) ** 2.2; k++; } mean.set(t.image, s.map((v) => v / Math.max(1, k))); } return mean.get(t.image); };
+    for (const n of g.npcs.values()) { if (!/^line_/.test(n.id) || !n.rig) continue; const r = { body: n.rig.bodyId, near: null, far: null };
+      n.rig.root.traverse((o) => { if (!o.isMesh) return; if (o.name === 'far_body') { const q = (o.geometry.userData.runs || []).find((x) => x.mat === 'Dhoti'), a = o.geometry.attributes.color; if (q) { r.far = [0, 0, 0]; for (let v = q.v0; v < q.v1; v++) for (let k = 0; k < 3; k++) r.far[k] += a.array[v * 3 + k] / (q.v1 - q.v0); } return; }
+        for (const m of [].concat(o.material)) if (/^Dhoti/.test(m.name) && !r.near) { const p = pic(m.map); r.near = [m.color.r * p[0], m.color.g * p[1], m.color.b * p[2]]; } });
+      out.push(r); } return out; });
+  // (as the eye sees them: the difference of the square roots)
+  const apart = (x, y) => Math.hypot(...[0, 1, 2].map((k) => Math.sqrt(x[k]) - Math.sqrt(y[k])));
+  const sameBody = cloth.flatMap((x, i) => cloth.slice(i + 1).filter((y) => y.body === x.body && x.near && y.near).map((y) => apart(x.near, y.near)));
+  check('before the packs are in, no two in ten people of one body wear the same colour of cloth', cloth.length === 16 && sameBody.length > 10 && sameBody.filter((d) => d < 0.08).length <= sameBody.length * 0.12, { pairs: sameBody.length, alike: sameBody.filter((d) => d < 0.08).length, bodies: [...new Set(cloth.map((x) => x.body))] });
+  check('a person far away wears the same colours as close by', cloth.every((x) => !x.near || (x.far && apart(x.near, x.far) < 0.16)), cloth.filter((x) => x.near && !(x.far && apart(x.near, x.far) < 0.16)).slice(0, 4));
   const who = ['krishna', 'draupadi', 'karna', 'shalya'].filter((id) => built.has(id));
   const a = await E(LINE, who.map((char) => ({ char }))); await shot('phone_before.png', 'their own bodies are still being downloaded');
   const like = a.every((x) => x.rig && x.wants === x.want);

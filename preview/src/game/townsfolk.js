@@ -12,6 +12,7 @@ import { applyPose, track, skipped } from './player/body.js';
 import { ACTS } from './acting_acts.js';
 import { makeProp } from './acting_props.js';
 import { onHead } from './acting.js';
+import { seatOn } from './crown.js';
 import { NAMES_PLAIN } from './names_plain.js';
 import { dyeFar } from './city_look.js';
 
@@ -111,10 +112,10 @@ export function work(n, dt, talking) {
     const p = W.props[k]; if (!p) continue;
     const o = k === 'head' ? [[0, 1, 0], [0, 0, 1]] : (def.orient && def.orient[k]) || (ACTS[t.work].orient && ACTS[t.work].orient[k]);
     if (o) orient(p, n.obj, o, def.sway && def.pose ? Math.sin((W.t / def.pose.period) * Math.PI * 2) * def.sway : 0);
-    if (k === 'head') onHead(p, n.obj, t.child && n.c.body !== t.id ? 0.72 : 1);
   }
   const f = W.props.front && W.props.front.userData.flame; if (f) f.scale.set(1, 0.85 + 0.3 * Math.abs(Math.sin(W.t * 9)), 1);
   if (def.head && !talking) turnHead(n.rig, 0, def.head * 0.5);
+  if (W.props.head) onHead(W.props.head, n.obj, n.rig, t.child && n.c.body !== t.id ? 0.72 : 1);       // (last: as his head is now)
   void _v;
 }
 function props(n, W, want) {
@@ -131,7 +132,7 @@ function props(n, W, want) {
     if (k === 'front') m.position.set(0.1, 0, id === 'hearth' ? 0.75 : 0.55);
     else {
       slot[k].updateWorldMatrix(true, false); const sc = new THREE.Vector3(); slot[k].getWorldScale(sc); m.scale.setScalar(1 / Math.max(1e-3, sc.x));
-      if (k === 'head') m.position.set(0, 0.24 / Math.max(1e-3, sc.x), 0); else m.rotation.set(0, 0, -Math.PI / 2);
+      if (k === 'head') seatOn(m, n.rig, Math.max(1e-3, sc.x)); else m.rotation.set(0, 0, -Math.PI / 2);
     }
     W.props[k] = m;
   }
