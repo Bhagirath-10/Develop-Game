@@ -6,6 +6,7 @@
 // about 3,000 triangles, a line of fire 70 m long 2 draw calls and 1,700.  Our own shapes, no files.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { open as openTo } from './scene_shot.js';
 
 const rnd = (seed) => { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; };
 
@@ -243,8 +244,10 @@ export function viewShot(g, w) {
   if (!w.view) {
     const n = g.npcByMission(line.view), p = n ? null : [...g.props.values()].find((x) => x.localId === line.view), km = n || p ? null : g.location(line.view); const at = n ? n.pos : p ? p.pos : km ? g.kmToF0(km) : null; if (!at) return null;
     const mid = p && p.look && p.look.userData.mid; const c = at.clone(); if (mid) c.add(V(...mid)); const [back, up, look] = n ? [4.2, 1.9, 1.1] : viewOf(p ? p.model : ''); const m = line.view_m || back;
-    const d = g.heroF0().sub(c).setY(0); if (d.length() < 2 || mid) d.set(0.45, 0, 1); d.normalize(); const cam = c.clone().addScaledVector(d, m); const gy = g.ground(cam); cam.y = Math.max(c.y + up * Math.max(0.6, m / back), (gy ?? c.y) + 1.5);
-    w.view = { cam, look: c.clone().add(V(0, look, 0)), t: performance.now() };
+    const d = g.heroF0().sub(c).setY(0); if (d.length() < 2 || mid) d.set(0.45, 0, 1); d.normalize(); const eye = c.clone().add(V(0, look, 0));
+    const from = (a) => { const cam = c.clone().add(d.clone().applyAxisAngle(V(0, 1, 0), a).multiplyScalar(m)); const gy = g.ground(cam); cam.y = Math.max(c.y + up * Math.max(0.6, m / back), (gy ?? c.y) + 1.5); return cam; };
+    const turn = n ? [0, 0.35, -0.35, 0.7, -0.7, 1.1, -1.1].find((a) => openTo(g, from(a), eye, 0.45)) || 0 : 0;       // a person: past the pillar of a hall
+    w.view = { cam: from(turn), look: eye, t: performance.now() };
   }
   const k = 1 - 0.1 * Math.min(1, (performance.now() - w.view.t) / 7000); const pos = g.sceneOf(w.view.look.clone().lerp(w.view.cam, k));
   if (line.shake) { const t = performance.now() / 1000, b = Math.max(0, Math.sin(t * 2.6)) ** 6 * 0.13; pos.y += Math.sin(t * 47) * b; pos.x += Math.sin(t * 39) * b; }      // line.shake: the earth shakes

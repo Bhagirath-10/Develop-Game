@@ -74,6 +74,7 @@ const NEW = {
 };
 // missions whose new stage comes after a lost game: the games the robot plays badly here (the branches part wins them)
 const LOSES = { ch02_the_dice_hall: ['play_dice'] };
+const WINS = { ch02_the_dice_hall: ['play', 'won_fair', 'shakuni', 'return_spear'] };        // ... and played once more with the game won: these stages
 // old stages worth a picture too: the races (their course of flags, the rivals in their lanes)
 const PICS = { ch02_race_for_anga: ['race'], ch06_race_of_the_new_city: ['the_race'] };
 // twists the autopilot does not meet by itself (being seen in a stealth stage): when stage `at` starts, the test sets
@@ -150,17 +151,18 @@ try {
     const elsewhere = new Set([...(PARTS.has('branches') ? BRANCHES.map((b) => b.id) : []), ...(PARTS.has('phone') ? PHONE.map((p) => p.id) : [])]);
     if (!process.env.MISSIONS) ids = ids.filter((i) => !elsewhere.has(i));
     if (process.env.MISSIONS) { const want = process.env.MISSIONS.split(','); ids = ids.filter((i) => want.includes(i)); }
-    for (const id of ids) {
-      const t0 = Date.now();
+    // (a mission with two ways through it is played on both: the lost game first, then the won one)
+    for (const { id, lose, want } of ids.flatMap((i) => [{ id: i, lose: LOSES[i] || false, want: NEW[i] }, ...(WINS[i] ? [{ id: i, lose: false, want: WINS[i] }] : [])])) {
+      const t0 = Date.now(), way = LOSES[id] ? (lose ? ' (the game lost)' : ' (the game won)') : '';
       const P = await open(id);
       try {
-        await P.E((lose) => window.__preview.game.autopilot({ simPerFrame: 1.5, lose }), LOSES[id] || false);
-        const st = await drive(P, null, LIMIT_S, [...NEW[id], ...(PICS[id] || [])], id);
+        await P.E((lose) => window.__preview.game.autopilot({ simPerFrame: 1.5, lose }), lose);
+        const st = await drive(P, null, LIMIT_S, [...want, ...(PICS[id] || [])], id);
         await P.shot(`${id}_end.jpg`);
-        check(`${id}: passes (autopilot, desktop)`, st.status === 'passed', brief(st));
-        const missing = NEW[id].filter((s) => !(st.stages || []).includes(s));
-        check(`${id}: reaches its new stages ${NEW[id].join(', ') || '(twists inside old stages)'}`, !missing.length, { missing, stages: st.stages });
-        if (LOSES[id]) { const s = await P.E(() => window.__preview.game._game.sys.chaseT || 0); check(`${id}: the chase through the lanes is a real one (${s.toFixed(0)} s)`, s >= 15 && s <= 60, s); }
+        check(`${id}${way}: passes (autopilot, desktop)`, st.status === 'passed', brief(st));
+        const missing = want.filter((s) => !(st.stages || []).includes(s));
+        check(`${id}${way}: reaches its new stages ${want.join(', ') || '(twists inside old stages)'}`, !missing.length, { missing, stages: st.stages });
+        if (lose) { const s = await P.E(() => window.__preview.game._game.sys.chaseT || 0); check(`${id}: the chase through the lanes is a real one (${s.toFixed(0)} s)`, s >= 15 && s <= 60, s); }
         check(`${id}: no page error`, !P.errs.length, P.errs);
         console.log(`  ${id}: ${st.status} in ${Math.round((Date.now() - t0) / 1000)} s wall, ${st.simSeconds} s game time`);
         pageErrors.push(...P.errs);
