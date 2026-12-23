@@ -1,0 +1,63 @@
+{
+ "started": "2026-12-23T00:44:13.450Z",
+ "checks": [
+  {
+   "name": "the page loads without errors (/?q=low)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "the people at the start are townsfolk, no person of the epic",
+   "ok": true,
+   "detail": [
+    "town_vendor_champa",
+    "town_water_ganga",
+    "town_chowki_veeru",
+    "town_smith_bhola",
+    "town_cowherd_gopu",
+    "town_priest_haridas",
+    "town_sweeper_kamla"
+   ]
+  },
+  {
+   "name": "every character stands in the page with his body, his clips and his height (38)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "no page error",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [
+  {
+   "file": "out/cast/people_2_01.png",
+   "note": "adhiratha, b_archer, b_brahmin, b_girl, b_guard_palace, b_merchant"
+  },
+  {
+   "file": "out/cast/people_2_02.png",
+   "note": "b_old_woman, b_padati_old, b_townsman_2, b_townswoman_2, babhruvahana, bhanumati"
+  },
+  {
+   "file": "out/cast/people_2_03.png",
+   "note": "chitrasena, dhrishtaketu, drupada, ekachakra_brahmin, indra_brahmin, jimuta"
+  },
+  {
+   "file": "out/cast/people_2_04.png",
+   "note": "kirmira, kritavarma, o_arena_master, o_bahu, o_dyuman, o_kshema"
+  },
+  {
+   "file": "out/cast/people_2_05.png",
+   "note": "o_shona, o_vishvaka, o_w_horse_trader, o_w_singing_suta, purochana, sahadeva_magadha"
+  },
+  {
+   "file": "out/cast/people_2_06.png",
+   "note": "shakuni, shishupala, sudeshna, town_priest_haridas, town_water_ganga, uttaraa"
+  },
+  {
+   "file": "out/cast/people_2_07.png",
+   "note": "virata, yuyutsu"
+  }
+ ]
+}

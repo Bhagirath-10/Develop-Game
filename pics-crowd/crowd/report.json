@@ -1,0 +1,692 @@
+{
+  "started": "2026-12-23T00:43:24.780Z",
+  "checks": [
+    {
+      "name": "page loaded with town life",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "the walker's people are there, with places to go round them",
+      "ok": true,
+      "detail": {
+        "people": 7,
+        "spots": 9,
+        "roles": [
+          "common",
+          "common",
+          "brave",
+          "brave",
+          "common",
+          "elder",
+          "common"
+        ]
+      }
+    },
+    {
+      "name": "everyone stands on the ground, nobody in a wall",
+      "ok": true,
+      "detail": [
+        {
+          "id": "town_vendor_champa",
+          "name": "Champa",
+          "x": 678.54,
+          "y": 4.64,
+          "z": -286.94,
+          "ground": 4.636294928083089,
+          "onGround": true,
+          "inside": false,
+          "mode": "home",
+          "walking": false,
+          "why": "",
+          "away": false,
+          "busy": false,
+          "sitting": false,
+          "role": "common",
+          "dist": 7.1
+        },
+        {
+          "id": "town_water_ganga",
+          "name": "Ganga",
+          "x": 676.04,
+          "y": 4.65,
+          "z": -286.62,
+          "ground": 4.646698358138508,
+          "onGround": true,
+          "inside": false,
+          "mode": "home",
+          "walking": false,
+          "why": "",
+          "away": false,
+          "busy": false,
+          "sitting": false,
+          "role": "common",
+          "dist": 7.7
+        },
+        {
+          "id": "town_chowki_veeru",
+          "name": "Vira",
+          "x": 677.02,
+          "y": 4.64,
+          "z": -288.93,
+          "ground": 4.643612208197226,
+          "onGround": true,
+          "inside": false,
+          "mode": "home",
+          "walking": false,
+          "why": "",
+          "away": false,
+          "busy": false,
+          "sitting": false,
+          "role": "brave",
+          "dist": 9.4
+        },
+        {
+          "id": "town_smith_bhola",
+          "name": "Bhola",
+          "x": 683.69,
+          "y": 4.6,
+          "z": -288.23,
+          "ground": 4.604604617057362,
+          "onGround": true,
+          "inside": false,
+          "mode": "home",
+          "walking": false,
+          "why": "",
+          "away": false,
+          "busy": false,
+          "sitting": false,
+          "role": "brave",
+          "dist": 9
+        },
+        {
+          "id": "town_cowherd_gopu",
+          "name": "Gopu",
+          "x": 683.51,
+          "y": 4.6,
+          "z": -290.72,
+          "ground": 4.603069594496105,
+          "onGround": true,
+          "inside": false,
+          "mode": "home",
+          "walking": false,
+          "why": "",
+          "away": false,
+          "busy": false,
+          "sitting": false,
+          "role": "common",
+          "dist": 11.3
+        },
+        {
+          "id": "town_priest_haridas",
+          "name": "Agnidatta",
+          "x": 680.4,
+          "y": 4.62,
+          "z": -294,
+          "ground": 4.619597377777097,
+          "onGround": true,
+          "inside": false,
+          "mode": "home",
+          "walking": false,
+          "why": "",
+          "away": false,
+          "busy": false,
+          "sitting": true,
+          "role": "elder",
+          "dist": 14
+        },
+        {
+          "id": "town_sweeper_kamla",
+          "name": "Kamla",
+          "x": 673,
+          "y": 4.66,
+          "z": -291.5,
+          "ground": 4.66238663196566,
+          "onGround": true,
+          "inside": false,
+          "mode": "home",
+          "walking": false,
+          "why": "",
+          "away": false,
+          "busy": false,
+          "sitting": false,
+          "role": "common",
+          "dist": 13.5
+        }
+      ]
+    },
+    {
+      "name": "walkers move: positions change, on the ground, nobody inside a wall or a house",
+      "ok": true,
+      "detail": [
+        {
+          "n": "Champa",
+          "moved": 0,
+          "g": true,
+          "in": false,
+          "mode": "home"
+        },
+        {
+          "n": "Ganga",
+          "moved": 0,
+          "g": true,
+          "in": false,
+          "mode": "home"
+        },
+        {
+          "n": "Vira",
+          "moved": 1.5,
+          "g": true,
+          "in": false,
+          "mode": "go"
+        },
+        {
+          "n": "Bhola",
+          "moved": 5.2,
+          "g": true,
+          "in": false,
+          "mode": "go"
+        },
+        {
+          "n": "Gopu",
+          "moved": 0,
+          "g": true,
+          "in": false,
+          "mode": "home"
+        },
+        {
+          "n": "Agnidatta",
+          "moved": 0,
+          "g": true,
+          "in": false,
+          "mode": "home"
+        },
+        {
+          "n": "Kamla",
+          "moved": 0,
+          "g": true,
+          "in": false,
+          "mode": "home"
+        }
+      ]
+    },
+    {
+      "name": "at the place he stays a while (stand, sit or talk)",
+      "ok": true,
+      "detail": {
+        "log": [
+          "Vira goes to the well",
+          "Bhola goes to the group"
+        ]
+      }
+    },
+    {
+      "name": "the talk menu opens with a person under way",
+      "ok": true,
+      "detail": {
+        "want": "Vira",
+        "who": "Vira"
+      }
+    },
+    {
+      "name": "Vira stops while the hero talks to them",
+      "ok": true,
+      "detail": {
+        "a": [
+          673.01,
+          -282.72
+        ],
+        "b": [
+          673.01,
+          -282.72
+        ]
+      }
+    },
+    {
+      "name": "the person walks on after the talk (or is back)",
+      "ok": true,
+      "detail": {
+        "id": "town_chowki_veeru",
+        "name": "Vira",
+        "x": 673.01,
+        "y": 4.66,
+        "z": -282.72,
+        "ground": 4.659175792026076,
+        "onGround": true,
+        "inside": false,
+        "mode": "go",
+        "walking": true,
+        "why": "trip",
+        "away": false,
+        "busy": false,
+        "sitting": false,
+        "role": "brave",
+        "dist": 1.4
+      }
+    },
+    {
+      "name": "a Commotion: everyone near reacts (runs, cowers or steps up)",
+      "ok": true,
+      "detail": {
+        "near": [
+          "Champa",
+          "Ganga",
+          "Vira",
+          "Bhola",
+          "Gopu",
+          "Agnidatta",
+          "Kamla"
+        ],
+        "react": [
+          "Champa cower",
+          "Ganga flee",
+          "Vira stepping",
+          "Bhola stepping",
+          "Gopu flee",
+          "Agnidatta flee",
+          "Kamla flee"
+        ]
+      }
+    },
+    {
+      "name": "a scream is heard (a line, English or Hindi)",
+      "ok": true,
+      "detail": "No fighting here!"
+    },
+    {
+      "name": "the ones who flee run away from the danger",
+      "ok": true,
+      "detail": [
+        {
+          "n": "Ganga",
+          "mode": "flee",
+          "d": 12.1
+        },
+        {
+          "n": "Gopu",
+          "mode": "flee",
+          "d": 14
+        },
+        {
+          "n": "Agnidatta",
+          "mode": "flee",
+          "d": 15.5
+        },
+        {
+          "n": "Kamla",
+          "mode": "flee",
+          "d": 16.6
+        }
+      ]
+    },
+    {
+      "name": "in the panic everyone stays on the ground, nobody in a wall",
+      "ok": true,
+      "detail": [
+        {
+          "id": "town_vendor_champa",
+          "name": "Champa",
+          "x": 678.54,
+          "y": 4.64,
+          "z": -286.94,
+          "ground": 4.636294928083089,
+          "onGround": true,
+          "inside": false,
+          "mode": "cower",
+          "walking": false,
+          "why": "",
+          "away": false,
+          "busy": false,
+          "sitting": false,
+          "role": "common",
+          "dist": 7
+        },
+        {
+          "id": "town_water_ganga",
+          "name": "Ganga",
+          "x": 668.01,
+          "y": 4.68,
+          "z": -285.99,
+          "ground": 4.6802784060523095,
+          "onGround": true,
+          "inside": false,
+          "mode": "flee",
+          "walking": true,
+          "why": "flee",
+          "away": false,
+          "busy": false,
+          "sitting": false,
+          "role": "common",
+          "dist": 5.5
+        },
+        {
+          "id": "town_chowki_veeru",
+          "name": "Vira",
+          "x": 676.03,
+          "y": 4.65,
+          "z": -284.22,
+          "ground": 4.6470074860934005,
+          "onGround": true,
+          "inside": false,
+          "mode": "stepping",
+          "walking": true,
+          "why": "brave",
+          "away": false,
+          "busy": false,
+          "sitting": false,
+          "role": "brave",
+          "dist": 6.7
+        },
+        {
+          "id": "town_smith_bhola",
+          "name": "Bhola",
+          "x": 676.35,
+          "y": 4.65,
+          "z": -289.67,
+          "ground": 4.647613131593516,
+          "onGround": true,
+          "inside": false,
+          "mode": "brave",
+          "walking": false,
+          "why": "brave",
+          "away": false,
+          "busy": false,
+          "sitting": false,
+          "role": "brave",
+          "dist": 4.3
+        },
+        {
+          "id": "town_cowherd_gopu",
+          "name": "Gopu",
+          "x": 683.18,
+          "y": 4.58,
+          "z": -300.57,
+          "ground": 4.584919332090635,
+          "onGround": true,
+          "inside": false,
+          "mode": "flee",
+          "walking": true,
+          "why": "flee",
+          "away": false,
+          "busy": false,
+          "sitting": false,
+          "role": "common",
+          "dist": 15.6
+        },
+        {
+          "id": "town_priest_haridas",
+          "name": "Agnidatta",
+          "x": 680.84,
+          "y": 4.6,
+          "z": -302.46,
+          "ground": 4.597446492520078,
+          "onGround": true,
+          "inside": false,
+          "mode": "flee",
+          "walking": true,
+          "why": "flee",
+          "away": false,
+          "busy": false,
+          "sitting": false,
+          "role": "elder",
+          "dist": 15.5
+        },
+        {
+          "id": "town_sweeper_kamla",
+          "name": "Kamla",
+          "x": 666.14,
+          "y": 4.69,
+          "z": -295.95,
+          "ground": 4.687091878017213,
+          "onGround": true,
+          "inside": false,
+          "mode": "flee",
+          "walking": true,
+          "why": "flee",
+          "away": false,
+          "busy": false,
+          "sitting": false,
+          "role": "common",
+          "dist": 8.7
+        }
+      ]
+    },
+    {
+      "name": "after the trouble: back home, on the ground, nobody in a wall",
+      "ok": true,
+      "detail": [
+        "Champa home",
+        "Ganga home",
+        "Vira home",
+        "Bhola home",
+        "Gopu back",
+        "Agnidatta back",
+        "Kamla home"
+      ]
+    },
+    {
+      "name": "the hero's melee blow on a person makes a Commotion (the street reacts)",
+      "ok": true,
+      "detail": {
+        "before": 1,
+        "after": 2,
+        "log": [
+          "alarm fight r 25: Champa cower, Ganga flee, Gopu flee, Bhola stepping, Agnidatta flee, Kamla flee, Vira stepping",
+          "alarm fight r 18: Champa cower, Ganga cower, Bhola brave, Kamla flee, Agnidatta flee, Gopu flee",
+          "alarm fight r 22: Champa cower, Ganga cower, Kamla flee, Bhola brave, Agnidatta flee, Gopu flee"
+        ]
+      }
+    },
+    {
+      "name": "a weapon pointed at people: a Crime \"brandish\" and they panic",
+      "ok": true,
+      "detail": {
+        "drawn": true,
+        "crimes": [
+          1,
+          2
+        ],
+        "modes": [
+          "Champa flee",
+          "Ganga flee",
+          "Vira stay",
+          "Bhola stepping",
+          "Gopu back",
+          "Agnidatta back",
+          "Kamla back"
+        ],
+        "line": "Put that weapon down!"
+      }
+    },
+    {
+      "name": "the hero running into a person: he stumbles and complains, nobody walks through",
+      "ok": true,
+      "detail": {
+        "bumps": [
+          0,
+          1
+        ],
+        "line": "Oof! Mind your feet!",
+        "log": [
+          "alarm brandish r 10: Ganga flee, Champa flee, Bhola stepping",
+          "bumped Bhola"
+        ]
+      }
+    },
+    {
+      "name": "at night a few stay out (or none), the rest are indoors",
+      "ok": true,
+      "detail": [
+        "Champa inside",
+        "Ganga inside",
+        "Vira home",
+        "Bhola indoors",
+        "Gopu inside",
+        "Agnidatta inside",
+        "Kamla inside"
+      ]
+    },
+    {
+      "name": "the morning: everyone out, on the ground, nobody in a wall",
+      "ok": true,
+      "detail": [
+        "Champa back",
+        "Ganga back",
+        "Vira home",
+        "Bhola back",
+        "Gopu back",
+        "Agnidatta back",
+        "Kamla back"
+      ]
+    },
+    {
+      "name": "no page errors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "phone tier: the page runs on the phone tier with the crowd culling on",
+      "ok": true,
+      "detail": {
+        "tier": "phone",
+        "crowd": {
+          "drawn": 9,
+          "hidden": 4,
+          "slow": 12,
+          "capped": 0,
+          "lens": 0
+        }
+      }
+    },
+    {
+      "name": "phone tier: the frame time is not worse with town life (JS ms a frame within 15% + 1 ms, frame within 20%)",
+      "ok": true,
+      "detail": {
+        "before": {
+          "js": 10.34,
+          "frameMs": 693
+        },
+        "with": {
+          "js": 9.81,
+          "frameMs": 720.5,
+          "moving": 0
+        }
+      }
+    },
+    {
+      "name": "phone tier: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "errors": [],
+  "shots": [
+    {
+      "file": "out/crowd/errand.png",
+      "note": "Vira on his way (Vira goes to the well)"
+    },
+    {
+      "file": "out/crowd/talk.png",
+      "note": "the talk menu with Vira, who stopped on his way"
+    },
+    {
+      "file": "out/crowd/commotion.png",
+      "note": "panic: Champa cower, Ganga flee, Vira stepping, Bhola brave, Gopu flee, Agnidatta flee, Kamla flee"
+    },
+    {
+      "file": "out/crowd/brandish.png",
+      "note": "a drawn weapon: Put that weapon down!"
+    },
+    {
+      "file": "out/crowd/night.png",
+      "note": "night: Vira, Bhola out"
+    }
+  ],
+  "perf": {
+    "before (?townlife=0)": {
+      "js": 10.34,
+      "frameMs": 693,
+      "tier": "phone",
+      "crowd": {
+        "drawn": 9,
+        "hidden": 4,
+        "slow": 12,
+        "capped": 0,
+        "lens": 0
+      },
+      "moving": 0,
+      "errors": []
+    },
+    "with town life": {
+      "js": 9.81,
+      "frameMs": 720.5,
+      "tier": "phone",
+      "crowd": {
+        "drawn": 9,
+        "hidden": 4,
+        "slow": 12,
+        "capped": 0,
+        "lens": 0
+      },
+      "moving": 0,
+      "errors": []
+    }
+  },
+  "people": [
+    {
+      "name": "Champa",
+      "role": "common"
+    },
+    {
+      "name": "Ganga",
+      "role": "common"
+    },
+    {
+      "name": "Vira",
+      "role": "brave"
+    },
+    {
+      "name": "Bhola",
+      "role": "brave"
+    },
+    {
+      "name": "Gopu",
+      "role": "common"
+    },
+    {
+      "name": "Agnidatta",
+      "role": "elder"
+    },
+    {
+      "name": "Kamla",
+      "role": "common"
+    }
+  ],
+  "counts": {
+    "trips": 3,
+    "arrived": 2,
+    "back": 15,
+    "fled": 9,
+    "cowered": 3,
+    "brave": 4,
+    "bumps": 1,
+    "home": 5,
+    "out": 5,
+    "commotions": 2,
+    "crimes": 2
+  },
+  "log": [
+    "Vira goes to the well",
+    "Bhola goes to the group",
+    "Gopu goes to the group",
+    "alarm fight r 25: Champa cower, Ganga flee, Gopu flee, Bhola stepping, Agnidatta flee, Kamla flee, Vira stepping",
+    "alarm fight r 18: Champa cower, Ganga cower, Bhola brave, Kamla flee, Agnidatta flee, Gopu flee",
+    "alarm fight r 22: Champa cower, Ganga cower, Kamla flee, Bhola brave, Agnidatta flee, Gopu flee",
+    "alarm brandish r 10: Ganga flee, Champa flee, Bhola stepping",
+    "bumped Bhola",
+    "night: going home",
+    "day: coming out"
+  ],
+  "ended": "2026-12-23T01:22:40.789Z",
+  "failed": false
+}
