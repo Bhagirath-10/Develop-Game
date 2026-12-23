@@ -347,12 +347,13 @@ export const SETS_MID = {
   fire_picket: {
     see: 170, keep: 230, crowd: { bodies: 5, tris: 420 }, state: only('ch06_picket_at_the_fire', 'ch06_measuring_the_city'),
     make(T) {
-      for (const [x, z, k] of [[-10, 6.6, 1.1], [-13.6, 9, 0.95], [9.6, 7.6, 1.15], [13.4, 5.2, 0.9], [2.4, 14.6, 1.1]]) stack(T, x, z, k); ridge(T, -7.4, 15, PI - 0.3, 0xcbb894, C.ochre); ridge(T, 8.6, 15.8, PI + 0.2, 0xcbb894, C.red); T.hut(-16.4, 3.4, 1.8, 1.4); T.hut(17, 12, 1.8, -1.2);
-      for (let i = 0; i < 12; i++) { const x = -12 + (i % 6) * 4.6, z = 10.8 + Math.floor(i / 6) * 1.7; if (Math.abs(x) < 3 && z > 12) continue; sheaf(T, x, z, 1.1); sheaf(T, x + 0.7, z + 0.3); }
+      for (const [x, z, k] of [[-10, 6.6, 1.1], [-13.6, 9, 0.95], [9.6, 7.6, 1.15], [13.4, 5.2, 0.9], [2.4, 14.6, 1.1]]) stack(T, x, z, k); ridge(T, -15.2, 15.4, PI - 0.3, 0xcbb894, C.ochre); ridge(T, 8.6, 15.8, PI + 0.2, 0xcbb894, C.red); T.hut(-16.4, 3.4, 1.8, 1.4); T.hut(17, 12, 1.8, -1.2);
+      for (let i = 0; i < 12; i++) { const x = -12 + (i % 6) * 4.6, z = 10.8 + Math.floor(i / 6) * 1.7; if ((Math.abs(x) < 3 && z > 12) || Math.abs(x + z * 0.46) < 3.2) continue; sheaf(T, x, z, 1.1);      // (the brush he cuts leads off south-west: that way is open)
+        sheaf(T, x + 0.7, z + 0.3); }
       T.chariot(15.6, 0.4, -2.2, true); T.beast('bullock', 18, 2, -2, 0); for (let i = 0; i < 6; i++) T.thing('jar', -11.4 + (i % 3) * 0.52, 2.4 + Math.floor(i / 3) * 0.52, i); for (const x of [-8.6, 8.2]) { const z = -5.4, y = T.y(x, z); T.stick(C.wood, [x - 1, y, z], [x - 1, y + 1.7, z], 0.05); T.stick(C.wood, [x + 1, y, z], [x + 1, y + 1.7, z], 0.05); T.stick(C.wood, [x - 1.2, y + 1.65, z], [x + 1.2, y + 1.65, z], 0.035); T.hang(0x5a4030, 1.7, 1.2, x, y + 1.62, z, 0, 4); }
       T.lay(0x6e5236, 44, 3.4, 0, -9, 0, 0.03); T.thing('weapons', 11.4, 2.2, 0.4); T.thing('bundle', -9.4, 4.2, 0.4);
     },
-    people(T) { for (const [x, z, tx, tz, k] of [[-7, -3.4, 0, -40, 'afraid'], [-9.6, -3.2, -9, -40, 'point'], [7.4, -3.2, 5, -40, 'point'], [9, -2.6, 9, -40, 'sweep'], [-10.4, 1.2, 0, -10, 'carry_pot'], [12.6, 2.6, 15, 0, 'carry'], [-6.2, 12.6, 0, -40, 'embrace'], [7.4, 13.2, 0, -40, 'cower']]) T.watch(x, z, tx, tz, k); },
+    people(T) { for (const [x, z, tx, tz, k] of [[-7, -3.4, 0, -40, 'afraid'], [-9.6, -3.2, -9, -40, 'point'], [7.4, -3.2, 5, -40, 'point'], [9, -2.6, 9, -40, 'sweep'], [-10.4, 1.2, 0, -10, 'carry_pot'], [12.6, 2.6, 15, 0, 'carry'], [-12.4, 13, 0, -40, 'embrace'], [7.4, 13.2, 0, -40, 'cower']]) T.watch(x, z, tx, tz, k); },
   },
 
   // ------------------------------------------------------------------ Hastinapura
