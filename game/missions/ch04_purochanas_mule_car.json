@@ -122,6 +122,9 @@
       "id": "load",
       "checkpoint": true,
       "on_enter": [
+        { "do": "despawn", "id": "purochana" }, { "do": "despawn", "id": "kanaka" },
+        { "do": "spawn_npc", "id": "purochana", "npc": "npc_purochana", "model": "minister", "location": "loc_royal_storehouse" },
+        { "do": "spawn_npc", "id": "kanaka", "npc": "npc_o_kanaka", "model": "gandhara_townsman", "location": "loc_royal_storehouse" },
         { "do": "spawn_prop", "id": "obj_mule_car", "model": "mule_car_closed", "location": "loc_royal_storehouse" },
         { "do": "spawn_prop", "id": "obj_sealed_jars", "model": "jar_sealed_x6", "location": "loc_royal_storehouse" },
         { "do": "start_timer", "timer": "load_fast", "seconds": 300 },
@@ -137,8 +140,10 @@
             "hi": "छह बंद घड़े लादो। चलो, दौड़ोगे तो टूटेंगे!"
           },
           "target": "obj_sealed_jars",
+          "location": "loc_royal_storehouse",
           "count": 6,
           "params": {
+            "cut_to_m": 40,
             "carry_to": "obj_mule_car",
             "walk_only": true
           }

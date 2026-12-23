@@ -25,7 +25,11 @@ export class Loads {
     if (far && dest && flat(far.pos).distanceTo(flat(dest)) > FAR) { this.def = null; this.model = null; for (const l of this.hid) l.visible = true; this.hid = []; return; }      // too far to walk once for each: picked up as before
     // the pile stands a few steps from where it goes (the mission puts the cart and the jars on one spot)
     const to = this.goal(), mine = this.sys.pickups.filter((p) => p.objectiveId === d.id); let base = null;
-    if (to && mine.length && flat(mine[0].pos).distanceTo(flat(to)) < 6) { const w = flat(g.heroF0()).sub(flat(to)); if (w.length() < 1) w.set(1, 0, 0); base = g.free(to.clone().addScaledVector(w.normalize(), 8), 4, 1.2); }
+    if (to && mine.length && flat(mine[0].pos).distanceTo(flat(to)) < 6) { const w = flat(g.heroF0()).sub(flat(to)); if (w.length() < 1) w.set(1, 0, 0); w.normalize();
+      const hc = g.c.heroControls; for (const k of [0, 1, -1, 2, -2, 3, -3, 4]) {      // not in the village well, nor behind a wall
+        const c = Math.cos(k * Math.PI / 4), n = Math.sin(k * Math.PI / 4), at = g.free(to.clone().add(new THREE.Vector3((w.x * c - w.z * n) * 8, 0, (w.x * n + w.z * c) * 8)), 4, 1.2), dir = flat(at).sub(flat(to)); if (!base) base = at;
+        if (!hc || !hc.wallAhead || dir.lengthSq() < 1 || !hc.wallAhead(g.onGround(to.clone()).add(g.root.position), dir.clone().normalize(), dir.length() + 1.3)) { base = at; break; }
+      } }
     for (const p of mine) {
       const a = i * 2.4, r = 0.35 + 0.32 * Math.sqrt(i); i++; g.root.remove(p.mesh); if (base) p.pos.copy(base); p.pos.add(new THREE.Vector3(Math.cos(a) * r, 0, Math.sin(a) * r)); g.onGround(p.pos);
       p.mesh = plainProp(this.model, null); p.mesh.position.copy(p.pos); p.still = true; g.root.add(p.mesh);
