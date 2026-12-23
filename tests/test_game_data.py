@@ -46,6 +46,10 @@ for f in sorted(os.listdir(mdir)):
     stages = {s['id']: s for s in m['stages']}
     check(len(stages) == len(m['stages']), '%s: stage ids unique' % f)
     check(m['start_stage'] in stages, '%s: start stage %r exists' % (f, m['start_stage']))
+    # a goal that is done stays done for the whole mission: a second one of the same id was done in its first second (the
+    # grandsire's last day, 150 s long, was over at once because "hold" had been done the day before)
+    ids = [o['id'] for x in m['stages'] for o in x.get('objectives', [])]; twice = sorted({i for i in ids if ids.count(i) > 1})
+    check(not twice, '%s: objective ids unique in the mission' % f + ('' if not twice else ' (twice: %s)' % ', '.join(twice)))
     refs = set(); bad = []
     for s in m['stages']:
         for k, v in walk(s):

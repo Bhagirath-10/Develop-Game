@@ -533,7 +533,7 @@
           }
         },
         {
-          "id": "hear",
+          "id": "hear_tent",
           "type": "watch_cutscene",
           "hud": {
             "key": "m.ch16_the_arrow_carrier_p.o.hear",
