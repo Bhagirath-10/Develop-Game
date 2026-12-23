@@ -179,6 +179,7 @@ class Game {
         wasHurtByPlayer: (id) => !!(this.npcs.get(id) || {}).hurt,
         exists: (id) => { const n = this.npcs.get(id); return !!n && !n.gone; },
         despawn: (id) => this.despawnNpc(id),
+        bodyThere: (id) => { const n = this.npcByMission(id); return !n || n.gone || !!n.loaded; },      // (a scene waits for the bodies of its speakers)
         perform: (id, act, args) => this.acting.perform(id, act, args),     // the "perform" action (acting.js)
         retire: (id) => this.leavers.retire(id),          // an ended mission's people walk off out of sight (comings.js)
       },
@@ -1178,7 +1179,7 @@ class Game {
     const objBlip = [...this.hud.blips.values()].find((b) => b.kind === 'objective');
     this.hud.objectiveDistance(objBlip ? flatM(this.hub.world.playerPosition(), objBlip.pos) : null);
     // after a pass: the screen comes when the last words are spoken
-    if (this.passResult && !this.passShown && !this.runner.dialogue.current) {
+    if (this.passResult && !this.passShown && !this.runner.dialogue.current && !this.runner.dialogue.queue.length) {
       // the last mission of the story: its ending plays instead of the pass screen (ui story.js)
       const end = this.campaign && this.campaign.takeEnding();
       if (end && this.onEnding) { this.passShown = true; this.endingRunning = true; this.onEnding(end); return; }
@@ -1488,6 +1489,7 @@ class Game {
   updateTags() {
     const box = document.getElementById('labels'); const cam = this.camera; const w = innerWidth, h = innerHeight;
     const bub = this.c.heroControls && this.c.heroControls.social ? this.c.heroControls.social.bubbles : null;     // a person speaking in a bubble: the bubble, not his name under it
+    const put = [];          // the plates of this frame: two people close together do not cover each other's name, the later one goes above
     for (const n of this.npcs.values()) {
       let el = this.tags.get(n.id);
       if (!el) { el = document.createElement('div'); el.className = 'label g-tag'; box.appendChild(el); this.tags.set(n.id, el); el.dataset.npc = n.npcId; }
@@ -1496,9 +1498,12 @@ class Game {
       el.style.display = show || n.meter > 0 ? 'block' : 'none';
       if (!show && !(n.meter > 0)) continue;
       const html = `${this.hud.name(n.npcId)}${n.standIn && document.body.classList.contains('debug') ? ' <small>· stand-in</small>' : ''}` + (n.meter > 0 ? `<i class="eye" style="--m:${n.meter.toFixed(2)}"></i>` : '');
-      if (el.innerHTML !== html) el.innerHTML = html;
+      if (el.innerHTML !== html) { el.innerHTML = html; n.tagW = 0; }
       if (!html) { el.style.display = 'none'; continue; }          // nobody's name: no empty plate
-      el.style.left = `${(p.x * 0.5 + 0.5) * w}px`; el.style.top = `${(-p.y * 0.5 + 0.5) * h}px`;
+      const x = (p.x * 0.5 + 0.5) * w; let y = (-p.y * 0.5 + 0.5) * h; n.tagW = n.tagW || el.offsetWidth; n.tagH = n.tagH || el.offsetHeight || 18;
+      for (let k = 0; k < 4; k++) { const o = put.find((q) => Math.abs(q.x - x) < (q.w + n.tagW) / 2 && Math.abs(q.y - y) < n.tagH + 1); if (!o) break; y = o.y - n.tagH - 2; }
+      put.push({ x, y, w: n.tagW });
+      el.style.left = `${x}px`; el.style.top = `${y}px`;
     }
   }
 

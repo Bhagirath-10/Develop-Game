@@ -27,6 +27,28 @@ const cyl = (r, h, n = 8, r2 = r) => new THREE.CylinderGeometry(r2, r, h, n);
 const ball = (r) => new THREE.SphereGeometry(r, 10, 7);
 const lathe = (pts) => new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), 12);
 
+// One who lies under a cloth: a sheet of 156 triangles drawn over head, chest, knees and feet, its hem in soft folds on
+// the ground.  Each a little longer or shorter, turned, and of another unbleached linen; several are still one mesh.
+const SHROUD = [0xb5a585, 0xa39274, 0xc0b190, 0xab9d84];
+//            z      half width, height, height of the middle line (the dip between the legs, the ridge of the face)
+const LIE = [[-0.95, 0.15, 0.02, 1], [-0.89, 0.18, 0.2, 0.8], [-0.8, 0.18, 0.165, 0.74], [-0.62, 0.18, 0.12, 0.76], [-0.38, 0.21, 0.175, 0.78], [-0.15, 0.24, 0.165, 0.82], [0.08, 0.27, 0.19, 1],
+  [0.28, 0.27, 0.205, 1.02], [0.47, 0.31, 0.235, 1], [0.6, 0.27, 0.19, 0.98], [0.68, 0.17, 0.15, 1.05], [0.76, 0.15, 0.2, 1.1], [0.86, 0.14, 0.19, 1.1], [0.95, 0.11, 0.02, 1]];
+let laid = 0;
+function shroud(P, x, y0, z, horse) {
+  const k = ++laid, r = (a) => Math.sin(k * 12.99 + a * 4.7), long = 1 + 0.05 * r(1), turn = 0.16 * r(2), head = 0.05 * r(3), knee = 0.04 * r(4), col = new THREE.Color(SHROUD[k % SHROUD.length]);
+  const U = [-1, -0.74, -0.4, 0, 0.4, 0.74, 1], UP = [0, 0.6, 0.97], pos = [], ink = [], idx = [], c = Math.cos(turn), s = Math.sin(turn);
+  LIE.forEach(([lz, hw, h, mid], i) => U.forEach((u, j) => {
+    const a = Math.abs(u), hem = a === 1, fold = Math.sin(i * 2.3 + j * 1.9 + k), wide = horse ? 1.75 : 1, up = horse ? 0.34 + 0.12 * Math.sin((i / 13) * 6) : h;
+    const px = (u * hw * (hem ? 1.22 + 0.2 * fold : 1) + (i > 10 ? head : i > 2 && i < 6 ? knee : 0)) * wide, pz = lz * long * (horse ? 1.25 : 1) + (hem ? 0.03 * fold : 0);
+    const py = hem || i === 0 || i === 13 ? 0.012 : up * (a === 0 ? (horse ? 1 : mid) : UP[a > 0.5 ? 1 : 2]) * (1 + 0.05 * fold);
+    pos.push(x + px * c + pz * s, y0 + py, z - px * s + pz * c);
+    const l = 0.7 + 0.3 * Math.min(1, py / 0.17) + 0.05 * fold; ink.push(col.r * l, col.g * l, col.b * l);
+  }));
+  for (let i = 0; i < 13; i++) for (let j = 0; j < 6; j++) { const a = i * 7 + j, b = a + 7; idx.push(a, b, a + 1, b, b + 1, a + 1); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(ink, 3)); g.setIndex(idx); g.computeVertexNormals();
+  P.push(g.toNonIndexed()); g.dispose();
+}
+
 // the shapes: each adds its parts round (x, z)
 const S = {
   jar(P, x, z, c = CLAY) { part(P, lathe([[0, 0], [0.12, 0.01], [0.21, 0.17], [0.19, 0.31], [0.09, 0.4], [0.13, 0.45], [0.1, 0.45]]), c, x, 0, z); },
@@ -44,9 +66,10 @@ const S = {
   lampPost(P, x, z) { part(P, cyl(0.05, 1.9, 7), WOOD, x, 0.95, z); part(P, lathe([[0, 0], [0.09, 0.02], [0.14, 0.08], [0.12, 0.08]]), CLAY, x, 1.9, z); P.flames.push([x, 2.02, z, 0.16]); },
   fire(P, x, z) { for (let i = 0; i < 5; i++) { const a = i * 1.257; part(P, cyl(0.06, 0.9, 6), DARK, x + Math.cos(a) * 0.2, 0.17, z + Math.sin(a) * 0.2, Math.PI / 2 - 0.35, -a - Math.PI / 2); } P.flames.push([x, 0.3, z, 0.8]); },
   altar(P, x, z) { part(P, new THREE.BoxGeometry(1.2, 0.3, 1.2), CLAY, x, 0.15, z); part(P, new THREE.BoxGeometry(0.8, 0.12, 0.8), DARK, x, 0.31, z); P.flames.push([x, 0.36, z, 0.5]); },
-  body(P, x, z) { part(P, new THREE.CapsuleGeometry(0.2, 1.25, 4, 10), LINEN, x, 0.16, z, Math.PI / 2); part(P, ball(0.13), LINEN, x, 0.18, z + 0.85); },
+  body(P, x, z) { shroud(P, x, 0, z); },
+  horseBody(P, x, z) { shroud(P, x, 0, z, true); },
   bier(P, x, z) { for (const d of [-0.3, 0.3]) part(P, cyl(0.04, 2.5, 6), WOOD, x + d, 0.62, z, Math.PI / 2); for (const d of [-0.9, 0, 0.9]) part(P, new THREE.BoxGeometry(0.6, 0.03, 0.12), DARK, x, 0.64, z + d);
-    for (const dx of [-0.3, 0.3]) for (const dz of [-0.9, 0.9]) part(P, cyl(0.04, 0.62, 6), WOOD, x + dx, 0.31, z + dz); part(P, new THREE.CapsuleGeometry(0.2, 1.25, 4, 10), LINEN, x, 0.82, z, Math.PI / 2); part(P, ball(0.13), LINEN, x, 0.84, z + 0.85); },
+    for (const dx of [-0.3, 0.3]) for (const dz of [-0.9, 0.9]) part(P, cyl(0.04, 0.62, 6), WOOD, x + dx, 0.31, z + dz); shroud(P, x, 0.66, z); },
   arrowBed(P, x, z) { for (let i = 0; i < 40; i++) part(P, cyl(0.009, 0.75, 4), i % 3 ? STRAW : DARK, x + ((i % 5) - 2) * 0.14, 0.36, z - 0.9 + Math.floor(i / 5) * 0.26, 0.08 * ((i % 4) - 1.5), 0, 0.1 * ((i % 3) - 1)); part(P, new THREE.CapsuleGeometry(0.2, 1.25, 4, 10), LINEN, x, 0.9, z, Math.PI / 2); part(P, ball(0.14), 0xa5785a, x, 0.92, z + 0.88); },
   wheel(P, x, z) { part(P, new THREE.TorusGeometry(0.5, 0.05, 6, 20), WOOD, x, 0.5, z, -0.18); for (let i = 0; i < 6; i++) part(P, cyl(0.022, 0.96, 5), WOOD, x, 0.5, z, -0.18, 0, (i * Math.PI) / 6); part(P, cyl(0.09, 0.16, 8), DARK, x, 0.5, z, Math.PI / 2 - 0.18); },
   planks(P, x, z) { for (let i = 0; i < 6; i++) part(P, new THREE.BoxGeometry(0.16, 0.05, 1.5), i % 2 ? WOOD : DARK, x + Math.sin(i * 5) * 0.4, 0.05 + i * 0.05, z + Math.cos(i * 3) * 0.3, 0.05, i * 1.1, 0.06); S.wheel(P, x + 0.9, z); },
@@ -75,7 +98,7 @@ const S = {
 // the name read word by word: the first line that fits.  [pattern, the shape, how far apart several stand (m)]
 const RULES = [
   [/(^|_)(spot|look_point|lake_clear|path_fork|clue_marker|chakravyuha|well_silted|barley_fields)|group_(market|pandavas)|^(girls|pilgrim|gossip|escort|naga_family|listeners|suta_wounded|torch_bearers|carter_bound)/, null],
-  [/dice/, 'board'], [/harness_marker/, 'marker', 2.2], [/rope_barrier/, 'post', 1.5], [/cobra/, 'rope'], [/horse_dead/, 'body'], [/drum/, 'basket', 0.8], [/plough/, 'small'],
+  [/dice/, 'board'], [/harness_marker/, 'marker', 2.2], [/rope_barrier/, 'post', 1.5], [/cobra/, 'rope'], [/horse_dead/, 'horseBody'], [/drum/, 'basket', 0.8], [/plough/, 'small'],
   [/bed_of_arrows/, 'arrowBed'], [/bier|litter/, 'bier'], [/body|dead_covered|fallen_towns|wounded/, 'body', 2.4],
   [/spare_wheel|wheel_spare|chariot_wheel|_wheel_off|wheel_gold|wheel_sunk/, 'wheel', 0.9], [/broken_chariot|harness/, 'planks', 5],
   [/camp_?fire|fire_front|forest_fire|oath_fire|tent_fire|beacon/, 'fire', 3], [/altar/, 'altar'], [/lamp_post/, 'lampPost', 4], [/torch/, 'torch', 1.6], [/lamp|fire_pot/, 'lamp', 0.6],

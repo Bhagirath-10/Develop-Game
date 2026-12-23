@@ -3,8 +3,8 @@
 // (between plays: ; or / ; the test machines of GitHub take only letters, digits and . , : = * / -)
 //   PLAYS="side_a;side_b:1;side_c:0:job.water.turn=voice,dharma.side=pandava" node test_side_late.mjs
 // Each play: the mission, the answer the robot picks (default 0), flags set before it starts (a repeatable job shows
-// another evening); chapter=16 sets the chapter.  Env: PICS=0 (no pictures), LANG2=hi (Hindi words), SIZE=800x360, PLAY_TIME_S (default 240), WHO=1 (who stands where, in every stage).
-// Pictures: out/side_late/<mission>_<n>_<stage>.jpg.  Exit code 1 when a play does not end in MISSION PASSED.
+// another evening); chapter=16 sets the chapter.  Env: PICS=0 (no pictures), LANG2=hi (Hindi words), SIZE=800x360, PLAY_TIME_S (default 240, on GitHub's slower machines 420), SLOW=ms (every body comes that much later, as on a slow phone), WHO=1 (who stands where, in every stage).
+// Pictures: out/side_late/<mission>_<n>_<stage>.jpg, and ..._scene-<conversation>.jpg as each scene with its own camera begins.  Exit code 1 when a play does not end in MISSION PASSED.
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -16,7 +16,7 @@ let playwright;
 try { playwright = require('playwright'); } catch { playwright = require('/opt/node-tools/node_modules/playwright'); }
 const HERE = path.dirname(fileURLToPath(import.meta.url)), OUT = path.join(HERE, 'out/side_late');
 fs.mkdirSync(OUT, { recursive: true });
-const [VW, VH] = (process.env.SIZE || '800x360').split('x').map(Number), LIMIT = Number(process.env.PLAY_TIME_S || 240) * 1000, PICS = process.env.PICS !== '0';
+const [VW, VH] = (process.env.SIZE || '800x360').split('x').map(Number), LIMIT = Number(process.env.PLAY_TIME_S || (process.env.CI ? 420 : 240)) * 1000, PICS = process.env.PICS !== '0';
 const plays = (process.env.PLAYS || '').split(/[;/]/).map((s) => s.trim()).filter(Boolean).map((s) => { const [id, choice, flags] = s.split(':'); return { id, choice: Number(choice || 0), flags: (flags || '').split(',').filter(Boolean).map((f) => f.split('=')) }; });
 if (!plays.length) { console.log('PASSED: no PLAYS given, nothing to do'); process.exit(0); }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -26,6 +26,7 @@ let bad = 0;
 for (const [n, p] of plays.entries()) {
   const ctx = await browser.newContext({ viewport: { width: VW, height: VH }, hasTouch: true }), page = await ctx.newPage(), errors = [], t0 = Date.now();
   page.setDefaultTimeout(120000);
+  if (process.env.SLOW) await page.route(/\/chars\/[^?]*\.glb/, async (x) => { await sleep(Number(process.env.SLOW)); await x.continue(); });
   page.on('pageerror', (e) => errors.push(String(e).slice(0, 300)));
   const status = () => page.evaluate(() => window.__preview.game.autopilot().status());
   let st = {}, k = 0; const seen = [];
@@ -40,6 +41,7 @@ for (const [n, p] of plays.entries()) {
         s.camDist = 7; s.camPitch = -0.3; ap.renderLeft = 3;
         if (!document.getElementById('late-css')) document.head.append(Object.assign(document.createElement('style'), { id: 'late-css', textContent: '.mc{display:none!important}' }));
       }));
+      if (!process.env.SLOW) await page.waitForFunction(() => window.__preview.game.autopilot().peek((g) => [...g.npcs.values()].every((n) => n.gone || n.loaded || Math.hypot(n.pos.x - g.heroF0().x, n.pos.z - g.heroF0().z) > 30)), null, { timeout: 30000 }).catch(() => {});
       await sleep(1200); await page.evaluate(() => window.__preview.game.autopilot().render(4));
       const f0 = await page.evaluate(() => window.__preview.frames); await page.waitForFunction((f) => window.__preview.frames >= f, f0 + 3, { timeout: 60000 });
       await page.screenshot({ path: path.join(OUT, `${p.id}_${n}_${String(k++).padStart(2, '0')}_${tag}.jpg`), type: 'jpeg', quality: 70 });
@@ -57,8 +59,9 @@ for (const [n, p] of plays.entries()) {
         window.__late = { want: null, ready: null, t: 0, seen: [] };
         g.bus.on('StageStarted', (e) => { window.__late.seen.push(e.stageId); window.__late.want = e.stageId; window.__late.t = ap.simT; });
         if (g.runner.ctx?.stageId) window.__late.want = g.runner.ctx.stageId;
+        g.bus.on('DialogueLine', (e) => { if (e.index === 0 && g.cine) window.__late.scene = 'scene-' + e.conversation; });
         const watch = ap.watch.bind(ap);
-        ap.watch = () => { watch(); const l = window.__late; if (pics && l.want && ap.simT - l.t >= 0.05) { l.ready = l.want; l.want = null; ap.paused = true; ap.renderLeft = 3; } };
+        ap.watch = () => { watch(); const l = window.__late; if (pics && l.scene) { l.ready = l.scene; l.scene = null; ap.paused = true; ap.renderLeft = 3; } else if (pics && l.want && ap.simT - l.t >= 0.05) { l.ready = l.want; l.want = null; ap.paused = true; ap.renderLeft = 3; } };
       });
     }, { fl: p.flags, choice: p.choice, pics: PICS });
     for (;;) {
