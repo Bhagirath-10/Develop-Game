@@ -70,14 +70,14 @@ async function balance(R, check) {
     const E = (fn, a) => page.evaluate(fn, a);
     const rows = [];
     for (let k = 0; k < tries; k++) {
-      await E(async ([m, st, pl, ds, bf, goal]) => {
+      await E(async ([m, st, pl, ds, bf, goal, wp]) => {
         const W = window.__preview, g = W.game._game, h = W.hero._h; document.body.dataset.difficulty = ds;
         if (g.failInfo) { g.hud.failScreen(null); g.failInfo = null; } if (g.runner.ctx) g.runner.quit();
         g.sys.heroHp = 100; h.moves.bala = 100; for (const n of [...g.npcs.values()]) if (n.tac) g.despawnNpc(n.id);
         await W.game.army().start(m); if (pl) W.game.teleport(pl);
         for (const id of [].concat(bf || [])) { W.game.army().jump(id); for (let i = 0; i < 40 && [...g.npcs.values()].some((n) => !n.loaded); i++) await new Promise((r) => setTimeout(r, 1000)); }
         W.game.army().jump(st);
-        const B = window.__bot = { t: 0, hp: [], seen: new Map(), tr: [], end: null, stage0: st, goal, by: 0, atk: {}, far: 0, kinds: {}, own: { rolls: 0 }, tl: h.tactics.log.length, react: 0.5 };
+        const B = window.__bot = { t: 0, hp: [], seen: new Map(), tr: [], end: null, stage0: st, goal, by: 0, atk: {}, far: 0, kinds: {}, own: { rolls: 0, swings: 0, hits: 0, shots: 0 }, seat: {}, ch: [], signs: [], unseen: 0, sg: new Map(), bow: wp === 'bow', ml: h.melee.log.length, bl: h.bow.log.length, tl: h.tactics.log.length, react: 0.5 };
         if (!g.__botStep) { g.__botStep = g.step.bind(g); g.step = (dt) => { g.__botStep(dt); if (window.__bot && dt > 0) window.__botTick(dt); }; }
         const foes0Now = () => [...g.npcs.values()].filter((n) => n.tac && !n.down && n.task === 'fight_player');
         const foes0 = () => [...g.npcs.values()].filter((n) => n.tac && !n.down && n.task === 'fight_player').length;
@@ -89,6 +89,10 @@ async function balance(R, check) {
           // (how many strike at one moment: winding up, striking, charging, aiming; what took his prana; what he did against it)
           { const on = foes0Now(), k = Math.min(9, on.filter((n) => ['windup', 'strike', 'charge', 'aim'].includes(n.tac.state)).length); B.atk[k] = (B.atk[k] || 0) + dt; if (!B.far && on.length) B.far = Math.round(Math.min(...on.map((n) => n.tac.d || 99)));
             for (const l of tc.log.slice(B.tl)) { const q = /^blow (\S+) (\S+) (\d+)$/.exec(l); if (q) { const key = q[2] + (Number(q[3]) ? '' : '_stopped'); const e = (B.kinds[key] ||= [0, 0]); e[0]++; e[1] += Number(q[3]); } } B.tl = tc.log.length;
+            for (const l of h.melee.log.slice(B.ml)) if (/^hit /.test(l)) B.own.hits++; B.ml = h.melee.log.length; for (const l of h.bow.log.slice(B.bl)) { if (l === 'shot') B.own.shots++; else if (/^hit /.test(l)) B.own.hits++; } B.bl = h.bow.log.length;
+            if (h.melee.attack && h.melee.attack !== B.at) B.own.swings++; B.at = h.melee.attack; const seat = h.mount.driving ? 'chariot' : h.mount.riding ? 'horse' : 'foot'; B.seat[seat] = (B.seat[seat] || 0) + dt;
+            // (each charge: when it began, how long its sign stood before the horse was on him, and whether a sign was there at all, over the rider or at the screen's edge)
+            for (const n of on) { const S = B.sg.get(n.id); if (n.tac.state === 'charge' && !n.tac.passed) { if (!S) { B.sg.set(n.id, { t: B.t }); B.ch.push(B.t); } if (!(tc.shown || []).some((k) => /charge$/.test(k))) B.unseen += dt; } else if (S) { B.signs.push(B.t - S.t); B.sg.delete(n.id); } }
             if (h.melee.dodge && !B.rolling) B.own.rolls++; B.rolling = !!h.melee.dodge; B.own.block_s = (B.own.block_s || 0) + (h.melee.blocking ? dt : 0); }
           { const me = g.heroF0(); B.by = Math.max(B.by, [...g.npcs.values()].filter((n) => !n.down && !n.gone && (n.task === 'follow_player' || n.escort || n.ally) && n.pos.distanceTo(me) < 15).length); }
           if (B.t > 300) { B.end = { win: false, why: 'time', t: 300 }; return; }
@@ -111,16 +115,21 @@ async function balance(R, check) {
           if (horse && !h.melee.dodge) { B.seen.set(horse.id + 'at', 0); h.melee.setBlock(false); const to = h.state.pos.clone().sub(g.sceneOf(horse.pos)).setY(0).normalize(); h.melee.startDodge(new to.constructor(-to.z, 0, to.x)); return; }
           if (light) { if (!h.melee.blocking) h.melee.setBlock(true); face(light); return; }
           h.melee.setBlock(false);
+          // BALANCE_WEAPON=bow: he shoots at whoever is nearest, a full draw, the aim held on him as a locked foe is on a phone
+          if (B.bow) {
+            const w = h.weapons; if (!w.bowReady && !h.melee.attack) w.choose('bow'); const t = foes.filter((n) => n.tac.state !== 'relieve').sort((a, b) => a.tac.d - b.tac.d)[0]; if (!t) return;
+            h.melee.lock = h.actorFor('mission', t); if (h.bow.drawing && h.bow.draw >= 0.9 && (h.bow.gap ?? 99) < 4) h.input.release('t:draw'); else if (!h.bow.drawing) { h.input.release('t:draw'); if (w.bowReady && !h.melee.dodge) h.input.press('t:draw'); } return;
+          }
           const open = near.find((n) => n.tac.openUntil > tc.clock() || n.tac.state === 'stagger' || n.tac.state === 'recover');
           const tgt = open || near[0] || foes.sort((a, b) => a.tac.d - b.tac.d)[0]; if (!tgt) return;
           face(tgt);
           if (tgt.tac.d > 1.6) { const p = g.sceneOf(tgt.pos); const to = p.clone().sub(h.state.pos).setY(0); const L = to.length(); if (L > 1.5) h.state.pos.addScaledVector(to.normalize(), Math.min(L - 1.4, 3.6 * dt)); return; }
           if (!h.melee.attack && h.melee.canAct()) { h.melee.lock = h.actorFor('mission', tgt); h.melee.light(); }
         };
-      }, [mid, stage, place, dset, before || null, goal || null]);
+      }, [mid, stage, place, dset, before || null, goal || null, process.env.BALANCE_WEAPON || null]);
       const end = Date.now() + 1500000;          // (the whole battle of ch12 takes over 200 s of the game's time)
-      let b; for (;;) { await sleep(2000); b = await E(() => { const B = window.__bot; return { end: B.end, low: Math.round(Math.min(100, ...B.hp)), t: Math.round(B.t), most: B.most, n: B.n, by: B.by, far: B.far, atk: Object.fromEntries(Object.entries(B.atk).map(([k, v]) => [k, Math.round(v)])), took: B.kinds, rolls: B.own.rolls, block_s: Math.round(B.own.block_s || 0), blows: (window.__preview.hero._h.melee.log || []).length }; }); if (b.end || Date.now() > end) break; }
-      rows.push({ win: !!(b.end && b.end.win), low: b.low, t: b.end ? b.end.t : b.t, men: b.most, by: b.by, felled: b.n, from_m: b.far, at_once_s: b.atk, took: b.took, rolls: b.rolls, block_s: b.block_s, why: b.end && b.end.why });
+      let b; for (;;) { await sleep(2000); b = await E(() => { const B = window.__bot; return { end: B.end, low: Math.round(Math.min(100, ...B.hp)), t: Math.round(B.t), most: B.most, n: B.n, by: B.by, far: B.far, atk: Object.fromEntries(Object.entries(B.atk).map(([k, v]) => [k, Math.round(v)])), took: B.kinds, rolls: B.own.rolls, swings: B.own.swings, shots: B.own.shots, hits: B.own.hits, seat: Object.fromEntries(Object.entries(B.seat).map(([k, v]) => [k, Math.round(v)])), charges: B.ch.length, gap_s: B.ch.slice(1).map((t, i) => Math.round((t - B.ch[i]) * 10) / 10).sort((a, b) => a - b), sign_s: B.signs.map((x) => Math.round(x * 10) / 10).sort((a, b) => a - b), unseen_s: Math.round(B.unseen * 10) / 10, block_s: Math.round(B.own.block_s || 0), blows: (window.__preview.hero._h.melee.log || []).length }; }); if (b.end || Date.now() > end) break; }
+      rows.push({ win: !!(b.end && b.end.win), low: b.low, t: b.end ? b.end.t : b.t, men: b.most, by: b.by, felled: b.n, from_m: b.far, at_once_s: b.atk, took: b.took, rolls: b.rolls, swings: b.swings, shots: b.shots, hits: b.hits, seat: b.seat, charges: b.charges, gap_s: b.gap_s, sign_s: b.sign_s, unseen_s: b.unseen_s, block_s: b.block_s, why: b.end && b.end.why });
       console.log(`  balance ch${ch} ${diff} try ${k + 1}: ${JSON.stringify(rows[rows.length - 1])}`);
       if (process.env.BALANCE_TRACE) for (const l of await E(() => window.__bot.tr)) console.log('    ' + JSON.stringify(l));
     }
