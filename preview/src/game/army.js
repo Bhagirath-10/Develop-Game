@@ -295,7 +295,7 @@ export class Army {
       if (this.lineS != null && Math.abs(want - this.lineS) > 60) { this.lineS = null; this.snap = true; this.snapShort = 0; }
       this.lineS = this.lineS == null ? want : this.lineS + THREE.MathUtils.clamp(want - this.lineS, -2.5 * dt, 2.5 * dt);
       sOwn = st === 'fall_back' ? this.lineS - 22 : this.lineS - 1.3; sFoe = this.lineS + 1.3;
-      vOwn = vFoe = 3.2;
+      vOwn = vFoe = 3.2; if (st === 'fall_back') vOwn = 1.2;      // (his line gives way slowly, step by step, facing the foe)
     } else if (st === 'rout') { sOwn = (this.lineS ?? sH) + 10; sFoe = F.D + 260; vFoe = 4; foe.turn = 1; }
     else if (st === 'withdraw') { sOwn = -70; sFoe = F.D + 70; own.turn = 1; foe.turn = 1; vOwn = vFoe = 1.2; }
     // across the field: in a fight both blocks slide to where the hero is (the battle is round him), in the arrays they
