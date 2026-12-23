@@ -242,6 +242,8 @@
       "id": "welcome",
       "checkpoint": true,
       "on_enter": [
+        {"do": "despawn", "id": "obj_pandava_carts"},
+        {"do": "spawn_prop", "id": "obj_pandava_carts", "model": "ox_cart_royal_x3", "location": "loc_varanavata"},
         {
           "do": "spawn_npc",
           "id": "welcomers",
@@ -272,6 +274,7 @@
           "radius_m": 15,
           "params": {
             "crowd_push": true,
+            "start_at": "loc_varanavata",
             "cut_to_m": 130,
             "settle_s": 14
           }

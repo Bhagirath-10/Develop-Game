@@ -335,7 +335,7 @@ export class MissionWorld {
       this.dark.t += dt; const { t, km } = this.dark;
       const there = km && this.g.world.tileAt(km.x, km.y);
       if (there && this.dark.snap) { this.dark.snap = false; this.dark.t = 0; this.putHero(this.g.onGround(this.g.free(this.g.heroF0(), 30, 1)), this.g.state.yaw, V(1, 0, 0)); }
-      else if (t > 8 || (t > 0.4 && (!km || there))) this.light();
+      else if (t > 8 || (t > 0.4 && !this.dark.wait && (!km || there))) this.light();
     }
     const k = this.cuts[0]; if (!k || !this.ctx) return;
     if (k.fade != null) { k.fade += dt; if (k.fade >= 0.3) { this.cuts.shift(); this.cutRoad(k); } return; }
@@ -393,7 +393,9 @@ export class MissionWorld {
     this.putHero(g.onGround(loaded || g.world.land ? g.free(at, 8, 0.6) : at), Math.PI, V(1, 0, 0));
     this.dim(this.builtTile(km) ? km : null); g.hub.log(`the player is brought to ${id}`);
   }
-  dim(km) { if (this.g.fadeEl) this.g.fadeEl.classList.add('on'); this.dark = { t: 0, km, snap: !!km && !this.g.world.tileAt(km.x, km.y) }; }
+  dim(km) { if (this.g.fadeEl) this.g.fadeEl.classList.add('on'); const D = this.dark = { t: 0, km, snap: !!km && !this.g.world.tileAt(km.x, km.y) }, land = this.g.world.land;
+    if (!km && land) { D.wait = true; land.ready(this.g.f0ToKm(this.g.heroF0()), 3500).catch(() => {}).then(() => { D.wait = false; }); }      // off the built tiles: until the land round him is drawn (a bank was under water for a moment)
+  }
   light() { this.dark = null; if (this.g.fadeEl) this.g.fadeEl.classList.remove('on'); }
   stageFailTimer() {
     const c = this.ctx; const f = (c.stage.fail || []).find((x) => x.when && x.when.type === 'timer_expired');

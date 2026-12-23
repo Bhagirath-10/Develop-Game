@@ -40,7 +40,7 @@ export class Rings {
     if (O.who && O.t <= 0) { const x = this.sys.entities(O.who)[0]; if (x && flat(x.pos).distanceTo(flat(hero)) < 60) O.at = x.pos.clone(); }      // the beast may be on its way
     if (O.t <= 0 && O.list.length < (spark ? 3 : 1)) {
       O.n++; const a = O.n * 2.39996, m = spark ? 3 + ((O.n * 37) % 100) / 100 * (O.c.around_m || 13) : 3.1, p = g.onGround(g.free(O.at.clone().add(V(Math.sin(a) * m, 0, Math.cos(a) * m)), 4, 0.6)); const o = this.make(O.kind); o.position.copy(p);
-      O.list.push({ o, p, left: spark ? 13 : 5.5, max: spark ? 13 : 5.5, in: 0 }); O.t = spark ? Math.max(3.9, 5.6 - O.n * 0.2) : 7.5; if (!spark) { this.say('shy'); audio.ui('objective'); }
+      O.list.push({ o, p, n: `r${O.n}`, left: spark ? 13 : 5.5, max: spark ? 13 : 5.5, in: 0 }); O.t = spark ? Math.max(3.9, 5.6 - O.n * 0.2) : 7.5; if (!spark) { this.say('shy'); audio.ui('objective'); }
     }
     for (const r of [...O.list]) {
       const inside = flat(r.p).distanceTo(flat(hero)) < 1.5; r.left -= dt; r.in = inside ? r.in + dt : Math.max(0, r.in - dt); const k = r.left / r.max; r.o.userData.ring.material.opacity = 0.5 + 0.35 * Math.sin(r.left * (k < 0.35 ? 16 : 7)); r.o.userData.ring.material.color.setHex(inside ? 0x8fe07a : k < 0.35 ? 0xff5a26 : 0xffc648);
@@ -48,9 +48,9 @@ export class Rings {
       if (r.in >= (spark ? 0.8 : 1)) { O.list.splice(O.list.indexOf(r), 1); this.free(r); audio.ui('pickup'); if (!spark && O.n % 2) this.say('calm', 1.2); continue; }
       if (r.left <= 0) {
         O.list.splice(O.list.indexOf(r), 1); this.free(r); O.bad++; this.say(spark ? 'burnt' : 'loose', 1.6); audio.ui('back'); const C = this.sys.ctx; if (!C) return;
-        const f = spark ? (O.bad >= (O.c.limit || 5) ? O.c.lost_flag : null) : O.bad >= 3 ? P(O.d, 'bolt_flag') : P(O.d, 'spook_flag'); if (f) C.setFlag(f, true);
+        const f = spark ? (O.bad >= (O.c.limit || 5) ? O.c.lost_flag : null) : O.bad >= 3 ? P(O.d, 'bolt_flag') : P(O.d, 'spook_flag'); if (f) C.setFlag(f, true); if (this.on !== O) return;          // (the flag ended the work: its rings are put away already)
       }
     }
   }
-  goal() { const O = this.on; if (!O || !O.list.length) return null; return O.list.slice().sort((a, b) => a.left - b.left)[0].p.clone(); }
+  goal() { const O = this.on; if (!O || !O.list.length) return null; const r = O.list.slice().sort((a, b) => a.left - b.left)[0], p = r.p.clone(); p.key = r.n; return p; }
 }

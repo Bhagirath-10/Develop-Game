@@ -18,7 +18,7 @@ export class Loads {
   say(k) { const w = WORDS[k]; this.g.hud.toast(w[this.g.hud.lang] || w.en, 2); }
   // the pickups of a carried collect look like what they are, and the pile they stand for goes
   begin(d) {
-    if (!P(d, 'carry_to')) return; this.def = d; const g = this.g; let i = 0;
+    if (!P(d, 'carry_to')) return; this.end(); this.def = d; const g = this.g; let i = 0;
     for (const x of this.sys.entities(d.target)) if (x.look) { x.look.visible = false; this.hid.push(x.look); this.model = one(x.model); }
     if (!this.model) this.model = one((d.target || '').replace(/^(obj|item)_/, '').replace(/s$/, ''));
     const far = this.sys.pickups.find((p) => p.objectiveId === d.id), dest = this.goal();

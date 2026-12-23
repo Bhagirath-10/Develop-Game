@@ -25,7 +25,7 @@ export class BoatRide {
     const O = this.on, g = this.g, hc = g.c.heroControls, x = this.sys.entities(O.c.boat)[0], hero = g.heroF0(); if (!hc || !x) return;
     let best = null; for (let r = 0; r <= 90 && !best; r += 6) for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, p = hero.clone().add(V(Math.sin(a) * r, 0, Math.cos(a) * r)); if (this.wet(p) && this.wet(p.clone().add(V(Math.sin(a) * 4, 0, Math.cos(a) * 4)))) { best = p.add(V(Math.sin(a) * 4, 0, Math.cos(a) * 4)); break; } if (!r) break; }
     if (!best) return; const mt = hc.mount; if (mt.driving) mt.leaveChariot(); else if (mt.riding) mt.dismount(true);
-    const goal = this.goalAt(), to = goal ? flat(goal).sub(flat(best)) : V(0, 0, 1); O.yaw = Math.atan2(to.x, to.z); best.y = DECK; g.placeHero(best, O.yaw); O.boat = x; O.aboard = true; if (x.look) { x.look.position.copy(x.base || x.pos); O.oarLook = this.paddle(); x.look.add(O.oarLook); }      // (a thing spawned at his feet is shown a little aside: game.js)
+    const goal = this.goalAt(), to = goal ? flat(goal).sub(flat(best)) : V(0, 0, 1); O.yaw = Math.atan2(to.x, to.z); best.y = DECK; g.placeHero(best, O.yaw); O.boat = x; O.aboard = true; if (x.look) { x.look.position.copy(x.base || x.pos); O.oarLook = O.oarLook || this.paddle(); x.look.add(O.oarLook); }      // (a thing spawned at his feet is shown a little aside: game.js)
     const m = hc.moves, depth = m.waterDepth, floor = hc.floorAt; O.undo = () => { m.waterDepth = depth; hc.floorAt = floor; };
     m.waterDepth = () => 0;                      // he stands in the boat, he does not swim; the bank stops the boat
     hc.floorAt = (p) => { const h = hc.world.heightAt(p, false); return h !== null && h < WATER_Y - DEEP ? DECK : null; };
@@ -48,7 +48,7 @@ export class BoatRide {
     const side = V(dir.z, 0, -dir.x); for (let k = 0; k < 6; k++) { const p = flat(hero).addScaledVector(dir, (first ? 26 : 44) + Math.random() * 26).addScaledVector(side, (Math.random() * 2 - 1) * (k < 3 ? 6 : 14)); if (this.wet(p)) { l.pos.copy(p); l.pos.y = WATER_Y; l.o.visible = true; l.hit = false; l.turn = Math.random() * 3; return; } } l.o.visible = false; l.pos.copy(hero).addScaledVector(dir, -60);
   }
   update(dt) {
-    const O = this.on; if (!O || O.landed) return; const g = this.g; if (!O.aboard) { if (!this.sys.dark) this.board(); return; } const S = g.state, hero = g.heroF0(), goal = this.goalAt();
+    const O = this.on; if (!O || O.landed) return; const g = this.g; if (!O.aboard) { O.look = (O.look || 0) - dt; if (!this.sys.dark && O.look <= 0) { O.look = 0.4; this.board(); } return; } const S = g.state, hero = g.heroF0(), goal = this.goalAt();
     if (!this.wet(hero)) { O.dry = (O.dry || 0) + dt; if (O.dry > 1) { O.undo(); O.aboard = false; O.dry = 0; this.board(); return; } } else O.dry = 0;      // brought to another place: again to the water
     // the bank before the goal: he steps ashore there and walks the rest
     if (goal) { const to = flat(goal).sub(flat(hero)), m = to.length(); to.normalize(); if (m < 60 && !this.wet(hero.clone().addScaledVector(to, 3)) && !this.wet(hero.clone().addScaledVector(to, 7))) {
@@ -62,7 +62,7 @@ export class BoatRide {
     O.crew.forEach((n, i) => { const p = at.clone().add(V(-Math.sin(O.yaw), 0, -Math.cos(O.yaw)).multiplyScalar(1.1 + i * 0.9)); p.y = DECK; n.pos.copy(p); n.obj.position.copy(p); n.yaw = O.yaw; n.obj.rotation.y = O.yaw; n.speed = 0; });
     if (!O.c.logs || !goal) return; const dir = flat(goal).sub(flat(hero)); if (dir.length() < 24) { for (const l of O.logs) l.o.visible = false; return; } dir.normalize();
     if (O.told !== undefined) { O.told -= dt; if (O.told > 0) return; O.told = undefined; this.say(O.c.burning ? 'fire' : 'logs', 3); }
-    while (O.logs.length < Math.min(5, O.c.logs)) { const l = { o: this.trunk(), pos: V(), first: true }; g.root.add(l.o); O.logs.push(l); this.drift(l, hero, dir, true); }
+    while (O.logs.length < Math.min(5, O.c.logs)) { const l = { o: this.trunk(), pos: V(), first: true, turn: 0, hit: false }; g.root.add(l.o); O.logs.push(l); this.drift(l, hero, dir, true); }
     for (const l of O.logs) {
       l.pos.addScaledVector(dir, -1.7 * dt); l.o.position.copy(l.pos); l.o.position.y = WATER_Y - 0.02 + Math.sin(O.t * 1.3 + l.turn) * 0.05; l.o.rotation.y = Math.atan2(dir.x, dir.z) + 0.5 * Math.sin(l.turn + O.t * 0.2);
       const w = flat(hero).sub(flat(l.pos)), ax = V(Math.cos(l.o.rotation.y), 0, -Math.sin(l.o.rotation.y)), k = Math.max(-2.2, Math.min(2.2, w.dot(ax))), away = w.addScaledVector(ax, -k), m = away.length();
