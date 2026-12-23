@@ -1,0 +1,524 @@
+{
+ "checks": [
+  {
+   "name": "data: every story mission of ch13-18 has a twist stage (59 of 59)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "data: the battle missions have armies (31), and an army names only stages of its mission",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "data: every new fail has its fail tip",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "data: chases and rescues are paced for a phone player",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "data: no follow or escort leg of ch13-18 takes much more than a minute (long roads cut)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "page loaded (?q=low&mission=ch14_the_first_morning_p)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "desktop: the mission starts",
+   "ok": true
+  },
+  {
+   "name": "desktop: two armies stand in their arrays",
+   "ok": true,
+   "detail": {
+    "state": "form",
+    "instances": 841,
+    "sides": [
+     {
+      "side": "pandava",
+      "form": "vajra",
+      "foot": 272,
+      "fallen": 0,
+      "morale": 60,
+      "mode": 0,
+      "turn": 0,
+      "off": [
+       0,
+       0
+      ]
+     },
+     {
+      "side": "kuru",
+      "form": "line",
+      "foot": 428,
+      "fallen": 0,
+      "morale": 62,
+      "mode": 0,
+      "turn": 0,
+      "off": [
+       0,
+       0
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "desktop: the armies are a handful of meshes (one draw each)",
+   "ok": true,
+   "detail": [
+    {
+     "kind": "foot",
+     "count": 700,
+     "visible": true,
+     "tris": 130200
+    },
+    {
+     "kind": "chariot",
+     "count": 43,
+     "visible": true,
+     "tris": 14276
+    },
+    {
+     "kind": "horse",
+     "count": 53,
+     "visible": true,
+     "tris": 6996
+    },
+    {
+     "kind": "elephant",
+     "count": 15,
+     "visible": true,
+     "tris": 74610
+    },
+    {
+     "kind": "banner",
+     "count": 30,
+     "visible": true,
+     "tris": 1080
+    },
+    {
+     "kind": "near",
+     "count": 40,
+     "visible": true,
+     "tris": 31480
+    }
+   ]
+  },
+  {
+   "name": "desktop: in the array the ranks are in the picture, and nothing of the army (a standard's pole, a man) stands within 3 m of the hero or between the camera and him",
+   "ok": true,
+   "detail": {
+    "inPic": {
+     "foot": 409,
+     "near": 4,
+     "chariot": 26,
+     "horse": 30,
+     "elephant": 9,
+     "banner": 17
+    },
+    "men": 413,
+    "nearest": 6.3,
+    "close": [],
+    "between": [],
+    "offs": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    "goals": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    "latS": 0,
+    "fwd": [
+     0.76,
+     -0.65
+    ],
+    "front": [
+     6,
+     -5
+    ]
+   }
+  },
+  {
+   "name": "desktop: the battle goal has its men there (three real foes near the hero, the rest as each falls; the army fights round them)",
+   "ok": true,
+   "detail": [
+    {
+     "id": "npc8",
+     "npc": "npc_s_padati",
+     "local": "obj_enemy_foot",
+     "want": "b_padati_3",
+     "char": "b_padati_3",
+     "standIn": false,
+     "loaded": true,
+     "task": null,
+     "dist": 19.9
+    },
+    {
+     "id": "obj_enemy_foot_more1",
+     "npc": "npc_s_padati",
+     "local": "obj_enemy_foot",
+     "want": "b_padati_2",
+     "char": "b_padati_2",
+     "standIn": false,
+     "loaded": true,
+     "task": "fight_player",
+     "dist": 14.4
+    },
+    {
+     "id": "obj_enemy_foot_more2",
+     "npc": "npc_s_padati",
+     "local": "obj_enemy_foot",
+     "want": "b_padati_1",
+     "char": "b_padati_1",
+     "standIn": false,
+     "loaded": true,
+     "task": "fight_player",
+     "dist": 10.7
+    }
+   ]
+  },
+  {
+   "name": "desktop: the fight is where the hero is (the line a few metres ahead of him)",
+   "ok": true,
+   "detail": {
+    "line": 1,
+    "hero": -8
+   }
+  },
+  {
+   "name": "desktop: in the clash men of the ranks fill the picture, none of them within 12 m of the hero (his real foes stand there), nothing between the camera and him",
+   "ok": true,
+   "detail": {
+    "inPic": {
+     "foot": 108,
+     "near": 31,
+     "elephant": 4,
+     "banner": 6
+    },
+    "men": 139,
+    "nearest": 12,
+    "close": [],
+    "between": [],
+    "offs": [
+     [
+      0,
+      0
+     ],
+     [
+      -241,
+      207
+     ]
+    ],
+    "goals": [
+     [
+      0,
+      0
+     ],
+     [
+      -241,
+      207
+     ]
+    ],
+    "latS": 0,
+    "fwd": [
+     0.76,
+     -0.65
+    ],
+    "front": [
+     6,
+     -5
+    ]
+   }
+  },
+  {
+   "name": "desktop: a near man is a light body (at most 1000 triangles)",
+   "ok": true,
+   "detail": {
+    "body": "b_padati_1",
+    "tris": 787,
+    "standIn": false,
+    "now": 40,
+    "r": 30
+   }
+  },
+  {
+   "name": "desktop: in the battle no two names lie on each other, and the rank and file have none",
+   "ok": true,
+   "detail": {
+    "shown": [],
+    "lap": [],
+    "file": []
+   }
+  },
+  {
+   "name": "desktop: the armies add at most 10 draw calls (8 for the armies with their near men, 2 for the one war elephant drawn in full near the hero; their own visible meshes, the page before and after for the record)",
+   "ok": true,
+   "detail": {
+    "own": 10,
+    "with": {
+     "calls": 170,
+     "tris": 1294137
+    },
+    "without": {
+     "calls": 175,
+     "tris": 1131935
+    },
+    "again": {
+     "calls": 182,
+     "tris": 1402744
+    }
+   }
+  },
+  {
+   "name": "desktop: the morale bar moves with the hero's blows (foe heart lower, or unchanged if no foe was in reach)",
+   "ok": true,
+   "detail": {
+    "before": [
+     60,
+     62
+    ],
+    "after": [
+     60,
+     62
+    ]
+   }
+  },
+  {
+   "name": "desktop: no page errors",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "page loaded (?q=phone&mission=ch14_the_first_morning_k)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "phone: the mission starts",
+   "ok": true
+  },
+  {
+   "name": "phone: the phone draws a smaller army (at most 420 soldiers)",
+   "ok": true,
+   "detail": {
+    "foot": 320,
+    "meshes": [
+     {
+      "kind": "foot",
+      "count": 320,
+      "visible": true,
+      "tris": 40960
+     },
+     {
+      "kind": "chariot",
+      "count": 29,
+      "visible": true,
+      "tris": 9628
+     },
+     {
+      "kind": "horse",
+      "count": 43,
+      "visible": true,
+      "tris": 5676
+     },
+     {
+      "kind": "elephant",
+      "count": 3,
+      "visible": true,
+      "tris": 14922
+     },
+     {
+      "kind": "banner",
+      "count": 24,
+      "visible": true,
+      "tris": 864
+     },
+     {
+      "kind": "near",
+      "count": 28,
+      "visible": true,
+      "tris": 21028
+     }
+    ]
+   }
+  },
+  {
+   "name": "phone: in the first clash men of the ranks are in the picture (not an empty meadow), none within 12 m of the hero, nothing between the camera and him",
+   "ok": true,
+   "detail": {
+    "inPic": {
+     "foot": 109,
+     "near": 13,
+     "banner": 9
+    },
+    "men": 122,
+    "nearest": 12.2,
+    "close": [],
+    "between": [],
+    "offs": [
+     [
+      0,
+      0
+     ],
+     [
+      241,
+      -207
+     ]
+    ],
+    "goals": [
+     [
+      0,
+      0
+     ],
+     [
+      241,
+      -207
+     ]
+    ],
+    "latS": 0,
+    "fwd": [
+     -0.76,
+     0.65
+    ],
+    "front": [
+     -6,
+     5
+    ]
+   }
+  },
+  {
+   "name": "phone: no two names on each other, none for the rank and file",
+   "ok": true,
+   "detail": {
+    "shown": [],
+    "lap": [],
+    "file": []
+   }
+  },
+  {
+   "name": "phone: the card about the hero does not come into the battle",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "phone: the armies add at most 10 draw calls (8 with the near men, and 2 for the near war elephant)",
+   "ok": true,
+   "detail": {
+    "own": 8,
+    "with": {
+     "calls": 87,
+     "tris": 424167
+    },
+    "without": {
+     "calls": 79,
+     "tris": 316520
+    }
+   }
+  },
+  {
+   "name": "phone: a battle stays inside the phone budget (under 220 draws a frame)",
+   "ok": true,
+   "detail": {
+    "calls": 87,
+    "tris": 424167
+   }
+  },
+  {
+   "name": "phone: the army is under 100 k triangles",
+   "ok": true,
+   "detail": {
+    "armyTris": 93078
+   }
+  },
+  {
+   "name": "phone: the tug bar covers nothing of the touch HUD",
+   "ok": true,
+   "detail": {
+    "bar": true,
+    "rect": [
+     357,
+     6,
+     150,
+     5
+    ],
+    "hits": []
+   }
+  },
+  {
+   "name": "phone: the banner twist starts with its timer",
+   "ok": true,
+   "detail": {
+    "stage": "the_banner",
+    "timers": {
+     "t_the_banner": 158.8
+    }
+   }
+  },
+  {
+   "name": "phone: the fail card gives the twist's tip",
+   "ok": true,
+   "detail": {
+    "card": "Preview, not the gameRathayuga review walker: pipeline tiles and characters as built\nloading…\nWASD walk · Shift jog (tap twice and hold: sprint) · Space jump / vault · Ctrl sneak · F/E talk / mount / ",
+    "fail": {
+     "reason": "The line broke.",
+     "why": "The line broke.",
+     "tip": "Fight at the line. Do not chase.",
+     "checkpoint": "the_line",
+     "failId": "the_line_broke",
+     "canSkip": false,
+     "restart": true,
+     "fails": 1
+    }
+   }
+  },
+  {
+   "name": "phone: no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "desktop": {
+  "with": {
+   "calls": 170,
+   "tris": 1294137
+  },
+  "without": {
+   "calls": 175,
+   "tris": 1131935
+  },
+  "instances": 841
+ },
+ "phone": {
+  "with": {
+   "calls": 87,
+   "tris": 424167
+  },
+  "without": {
+   "calls": 79,
+   "tris": 316520
+  },
+  "armyTris": 93078,
+  "foot": 320
+ }
+}
