@@ -156,7 +156,7 @@ this.draw = new CityDraw(this); this.folk = new Market(this); this.lands = []; t
     }
     if (t.s.walled) for (const [ox, oy] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) for (const k of [-1, 1]) for (const w of [1, -1]) {
       if (k > 0 && w > 0) (t.gates || (t.gates = [])).push([t.x0 + ox * t.s.wallS * 1000, t.y0 + oy * t.s.wallS * 1000, ox, oy]);
-      const S = t.s.wallS * 1000 + 6 * w; put('gate', ox * S - oy * 5.4 * k, oy * S + ox * 5.4 * k, ox * w, oy * w, { gate: true, id: 'gate' });
+      const S = t.s.wallS * 1000 + 6 * w; put('gate', ox * S - oy * 6.2 * k, oy * S + ox * 6.2 * k, ox * w, oy * w, { gate: true, id: 'gate' });
     }
   }
   // the settlement he is in: how alive it is (0: none)
