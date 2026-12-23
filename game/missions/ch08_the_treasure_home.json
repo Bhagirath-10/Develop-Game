@@ -38,6 +38,14 @@
 
   "kings_men": { "allowed": true, "max_level": 2, "clear_on_start": true },
   "retry": { "from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission" },
+  "fail_tips": {
+    "crowd_struck": { "key": "m.ch08_the_treasure_home.tip.crowd_struck", "en": "Walk, do not run. No blows near the crowd.", "hi": "चलो, दौड़ो मत। भीड़ के पास वार मत करो।" },
+    "crowd_at_gold": {
+      "key": "m.ch08_the_treasure_home.tip.crowd_at_gold",
+      "en": "Fit the pin fast. Kshema holds the crowd.",
+      "hi": "जल्दी कील लगाओ। क्षेम भीड़ रोकता है।"
+    }
+  },
 
   "replay": { "allowed": true},
   "start_stage": "four_roads",
@@ -70,15 +78,31 @@
       "checkpoint": true,
       "on_enter": [
         { "do": "spawn_npc", "id": "running_boy", "npc": "npc_a_child", "model": "child_town", "location": "loc_ip_royal_road" },
-        { "do": "show_hint", "text": { "key": "hint.ch08_the_treasure_home.crowd", "en": "Walk beside the lead cart and push the crowd back with the shaft of your spear, never the point. These people are cheering you.", "hi": "आगे वाली गाड़ी के साथ चलो और भीड़ को भाले के डंडे से पीछे धकेलो, नोक से कभी नहीं। ये लोग तुम्हारी जयकार कर रहे हैं।" } },
-        { "do": "play_dialogue", "conversation": "c_crowd" }
+        { "do": "show_hint", "text": { "key": "hint.ch08_the_treasure_home.crowd", "en": "Walk beside the lead cart. Push gently and hurt no one.", "hi": "आगे वाली गाड़ी के साथ चलो। धीरे हटाओ, किसी को चोट न लगे।" } },
+        { "do": "play_dialogue", "conversation": "c_crowd" },
+        { "do": "spawn_npc", "id": "pickpocket_1", "npc": "npc_x_cart_pickpocket_tall", "model": "townsman", "location": "loc_ip_royal_road" },
+        { "do": "spawn_npc", "id": "pickpocket_2", "npc": "npc_x_cart_pickpocket_old", "model": "townsman", "location": "loc_ip_royal_road_east" }
       ],
       "objectives": [
-        { "id": "escort_road", "type": "escort", "hud": { "key": "m.ch08_the_treasure_home.o.escort", "en": "Take the tribute carts along the royal road through the crowd.", "hi": "कर की गाड़ियों को भीड़ के बीच राजमार्ग पर ले चलो।" }, "target": "obj_treasure_carts", "location": "loc_ip_royal_road", "radius_m": 20, "params": { "crowd_density": "high", "shove_with": "spear_shaft", "count_hurt_in": "crowd_hurt" } },
-        { "id": "pull_boy", "type": "go_to", "hud": { "key": "m.ch08_the_treasure_home.o.boy", "en": "A boy has darted under the oxen for a fallen garland. Pull him clear!", "hi": "एक लड़का गिरी माला के लिए बैलों के नीचे घुस गया है। उसे बाहर खींचो!" }, "target": "npc_a_child", "location": "loc_ip_royal_road", "radius_m": 2 }
+        { "id": "escort_road", "type": "escort", "hud": { "key": "m.ch08_the_treasure_home.o.escort", "en": "Take the tribute carts along the royal road through the crowd.", "hi": "कर की गाड़ियों को भीड़ के बीच राजमार्ग पर ले चलो।" }, "target": "obj_treasure_carts", "location": "loc_ip_royal_road", "radius_m": 20, "params": { "crowd_density": "high", "shove_with": "spear_shaft", "count_hurt_in": "crowd_hurt", "cut_to_m": 150 } },
+        { "id": "pull_boy", "type": "go_to", "hud": { "key": "m.ch08_the_treasure_home.o.boy", "en": "Pull the boy from under the oxen!", "hi": "लड़के को बैलों के नीचे से खींचो!" }, "target": "npc_a_child", "location": "loc_ip_royal_road", "radius_m": 2 },
+        {
+          "id": "pickpockets",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch08_the_treasure_home.o.pickpockets",
+            "en": "Knock down the two cart pickpockets.",
+            "hi": "गाड़ियों के दो जेबकतरों को गिराओ।"
+          },
+          "target": "obj_pickpocket",
+          "count": 2,
+          "optional": true,
+          "show_blip": false,
+          "params": { "nonlethal": true }
+        }
       ],
       "fail": [
-        { "id": "crowd_struck", "when": { "type": "counter_at_least", "counter": "crowd_hurt", "value": 3 }, "reason": { "key": "m.ch08_the_treasure_home.f.crowd", "en": "You hurt the people who came to cheer the king's brothers.", "hi": "तुमने उन्हीं लोगों को चोट पहुँचाई जो राजा के भाइयों की जयकार करने आए थे।" }, "warn_first": { "key": "m.ch08_the_treasure_home.w.crowd", "en": "Gently! Use the shaft.", "hi": "धीरे! डंडे से।" }, "warn_seconds": 3 }
+        { "id": "crowd_struck", "when": { "type": "counter_at_least", "counter": "crowd_hurt", "value": 5 }, "reason": { "key": "m.ch08_the_treasure_home.f.crowd", "en": "You hurt the people who came to cheer the king's brothers.", "hi": "तुमने उन्हीं लोगों को चोट पहुँचाई जो राजा के भाइयों की जयकार करने आए थे।" } }
       ],
       "next": "broken_wheel"
     },
@@ -87,18 +111,34 @@
       "checkpoint": true,
       "on_enter": [
         { "do": "spawn_prop", "id": "obj_broken_cart", "model": "ox_cart_wheel_off", "location": "loc_ip_royal_road" },
-        { "do": "play_dialogue", "conversation": "c_wheel" }
+        { "do": "set_npc_task", "id": "kshema", "task": "follow_player" },
+        { "do": "play_dialogue", "conversation": "c_wheel" },
+        { "do": "start_timer", "timer": "crowd_gold", "seconds": 90 }
       ],
       "objectives": [
         {
           "id": "fit_wheel", "type": "minigame", "minigame": "wheel_fitting",
           "hud": {
             "key": "m.ch08_the_treasure_home.o.wheel",
-            "en": "The linchpin of the gold cart has snapped. Fit a new pin before the crowd gets to the chests.",
-            "hi": "सोने वाली गाड़ी की कील टूट गई है। भीड़ के पेटियों तक पहुँचने से पहले नई कील लगाओ।"
+            "en": "Fit a new linchpin, fast.",
+            "hi": "जल्दी नई कील लगाओ।"
           },
           "target": "obj_broken_cart",
-          "params": { "needs_item": "item_linchpin_kit", "kshema_holds_crowd": true }
+          "params": { "needs_item": "item_linchpin_kit", "kshema_holds_crowd": true, "lost_flag": "ch08.the_treasure_home_fit_wheel_lost" }
+        }
+      ],
+      "fail": [
+        {
+          "id": "crowd_at_gold",
+          "when": {
+            "type": "all",
+            "of": [{ "type": "timer_expired", "timer": "crowd_gold" }, { "type": "not", "of": [{ "type": "objective_done", "objective": "fit_wheel" }] }]
+          },
+          "reason": {
+            "key": "m.ch08_the_treasure_home.f.crowd_at_gold",
+            "en": "The crowd reached the gold before the wheel was on.",
+            "hi": "पहिया लगने से पहले भीड़ सोने तक पहुँच गई।"
+          }
         }
       ],
       "next": "switch_to_bhanu"
@@ -141,7 +181,7 @@
         { "do": "spawn_npc", "id": "yard_guard", "npc": "npc_s_palace_guard", "model": "guard_indraprastha", "location": "loc_ip_treasury" }
       ],
       "objectives": [
-        { "id": "drive_in", "type": "go_to", "hud": { "key": "m.ch08_the_treasure_home.o.drive_in", "en": "Drive Kanaka's covered cart in behind the last tribute cart, as if it belonged to the column.", "hi": "कनक की ढकी गाड़ी को आख़िरी कर-गाड़ी के ठीक पीछे भीतर ले जाओ, मानो वह काफ़िले की हो।" }, "target": "obj_merchant_cart", "location": "loc_ip_treasury", "radius_m": 10, "params": { "drive_cart": true, "tail_target": "obj_treasure_carts", "max_gap_m": 8 } }
+        { "id": "drive_in", "type": "go_to", "hud": { "key": "m.ch08_the_treasure_home.o.drive_in", "en": "Drive Kanaka's cart in behind the column.", "hi": "कनक की गाड़ी कतार के पीछे ले जाओ।" }, "target": "obj_merchant_cart", "location": "loc_ip_treasury", "radius_m": 10, "params": { "drive_cart": true, "tail_target": "obj_treasure_carts", "max_gap_m": 8, "cut_to_m": 150 } }
       ],
       "next": "switch_back"
     },
@@ -152,7 +192,7 @@
         { "do": "set_npc_task", "id": "kanaka", "task": "walk_to" }
       ],
       "objectives": [
-        { "id": "count_carts", "type": "collect", "hud": { "key": "m.ch08_the_treasure_home.o.count", "en": "Count the tribute from the roof as Duryodhana asked: carts, chests and beasts (12).", "hi": "दुर्योधन के कहे अनुसार छत से कर गिनो: गाड़ियाँ, पेटियाँ और पशु (12)।" }, "target": "obj_treasure_carts", "count": 12, "params": { "look_and_mark": true, "from": "loc_ip_rooftop" } }
+        { "id": "count_carts", "type": "collect", "hud": { "key": "m.ch08_the_treasure_home.o.count", "en": "Count the tribute from the roof (12).", "hi": "छत से भेंट गिनो (12)।" }, "target": "obj_treasure_carts", "count": 12, "params": { "look_and_mark": true, "from": "loc_ip_rooftop" } }
       ],
       "next": "switch_back"
     },
@@ -163,7 +203,7 @@
         { "do": "spawn_npc", "id": "yard_guard", "npc": "npc_s_palace_guard", "model": "guard_indraprastha", "location": "loc_ip_treasury" }
       ],
       "objectives": [
-        { "id": "tell_guard", "type": "talk_to", "hud": { "key": "m.ch08_the_treasure_home.o.guard", "en": "Walk down to the storehouse gate and say a quiet word to the guard, without Kanaka seeing.", "hi": "भंडार के द्वार तक उतरो और कनक के देखे बिना पहरेदार से धीरे से एक बात कहो।" }, "target": "npc_s_palace_guard", "location": "loc_ip_treasury", "radius_m": 3, "params": { "unseen_by": "npc_o_kanaka" } }
+        { "id": "tell_guard", "type": "talk_to", "hud": { "key": "m.ch08_the_treasure_home.o.guard", "en": "Warn the guard. Kanaka must not see.", "hi": "पहरेदार को बताओ। कनक न देखे।" }, "target": "npc_s_palace_guard", "location": "loc_ip_treasury", "radius_m": 3, "params": { "unseen_by": "npc_o_kanaka" } }
       ],
       "on_exit": [ { "do": "play_dialogue", "conversation": "c_guard_word" } ],
       "next": "switch_back"
@@ -205,11 +245,11 @@
         { "do": "play_dialogue", "conversation": "c_stranger" }
       ],
       "objectives": [
-        { "id": "catch_kanaka", "type": "go_to", "hud": { "key": "m.ch08_the_treasure_home.o.catch", "en": "A merchant with no business in the yard is counting the chests. Catch him!", "hi": "आँगन में बिना काम का एक व्यापारी पेटियाँ गिन रहा है। उसे पकड़ो!" }, "target": "npc_o_kanaka", "location": "loc_ip_royal_road", "radius_m": 2, "params": { "chase": true } },
+        { "id": "catch_kanaka", "type": "go_to", "hud": { "key": "m.ch08_the_treasure_home.o.catch", "en": "Catch the man counting the chests!", "hi": "संदूक गिनते आदमी को पकड़ो!" }, "target": "npc_o_kanaka", "location": "loc_ip_royal_road", "radius_m": 2, "params": { "chase": true } },
         { "id": "lost_him", "type": "wait", "hud": { "key": "m.ch08_the_treasure_home.o.lost", "en": "Do not lose him in the crowd.", "hi": "उसे भीड़ में खोने मत दो।" }, "show_blip": false, "done_when": { "type": "timer_expired", "timer": "chase" } }
       ],
       "complete_when": "any",
-      "on_exit": [ { "do": "stop_timer", "timer": "chase" } ],
+      "on_exit": [ { "do": "stop_timer", "timer": "chase" }, { "do": "set_npc_task", "id": "kanaka_yard", "task": "idle" } ],
       "next": [
         { "if": { "type": "objective_done", "objective": "catch_kanaka" }, "goto": "caught_kanaka" },
         { "goto": "the_announcement" }
@@ -249,7 +289,7 @@
         { "do": "set_npc_task", "id": "gauri", "task": "work" }
       ],
       "objectives": [
-        { "id": "ride_home", "type": "go_to", "hud": { "key": "m.ch08_the_treasure_home.o.home", "en": "Ride home to your mother's house in the potters' village of Hastinapura.", "hi": "हस्तिनापुर के कुम्हारों के गाँव में अपनी माँ के घर जाओ।" }, "location": "loc_potter_house", "radius_m": 8 },
+        { "id": "ride_home", "type": "go_to", "hud": { "key": "m.ch08_the_treasure_home.o.home", "en": "Ride home to your mother's house in the potters' village of Hastinapura.", "hi": "हस्तिनापुर के कुम्हारों के गाँव में अपनी माँ के घर जाओ।" }, "params": { "cut_to_m": 150 }, "location": "loc_potter_house", "radius_m": 8 },
         { "id": "talk_mother", "type": "choose", "hud": { "key": "m.ch08_the_treasure_home.o.mother", "en": "Your mother is at her wheel.", "hi": "तुम्हारी माँ अपने चाक पर है।" }, "target": "npc_o_gauri", "params": { "conversation": "c_gauri" } }
       ],
       "on_exit": [ { "do": "play_dialogue", "conversation": "c_gauri_end" } ],
@@ -427,7 +467,16 @@
   "medals": [
     { "id": "gentle_hands", "text": { "key": "m.ch08_the_treasure_home.medal.gentle", "en": "Get the carts through the crowd without hurting anyone.", "hi": "किसी को चोट पहुँचाए बिना गाड़ियाँ भीड़ से निकालो।" }, "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "crowd_hurt", "value": 1 } ] } },
     { "id": "word_perfect", "text": { "key": "m.ch08_the_treasure_home.medal.word", "en": "Recite the tally to Draupadi without a mistake.", "hi": "द्रौपदी को बिना भूल के सूची सुनाओ।" }, "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "tally_mistakes", "value": 1 } ] } },
-    { "id": "good_son", "text": { "key": "m.ch08_the_treasure_home.medal.son", "en": "Give your mother half of your pay.", "hi": "अपनी आधी कमाई माँ को दो।" }, "check": { "type": "flag", "flag": "ch08.gauri_gift", "equals": "half" } }
+    { "id": "good_son", "text": { "key": "m.ch08_the_treasure_home.medal.son", "en": "Give your mother half of your pay.", "hi": "अपनी आधी कमाई माँ को दो।" }, "check": { "type": "flag", "flag": "ch08.gauri_gift", "equals": "half" } },
+    {
+      "id": "sharp_watch",
+      "text": {
+        "key": "m.ch08_the_treasure_home.medal.sharp_watch",
+        "en": "Catch both pickpockets at the carts.",
+        "hi": "गाड़ियों के दोनों जेबकतरे पकड़ो।"
+      },
+      "check": { "type": "objective_done", "objective": "pickpockets" }
+    }
   ],
 
   "rewards": {
@@ -463,6 +512,7 @@
     { "kind": "fact", "note": "After the four brothers return from the digvijaya with great wealth, Yudhishthira resolves to perform the rajasuya and first sends for Krishna's counsel and presence; Krishna comes from Dwaraka with wealth of his own. Sabha Parva (Ganguli sections 32-33; from memory, to be checked). The words are our paraphrase." },
     { "kind": "fact", "note": "Draupadi says that she alone knew the income and expenditure of the Pandava household (Vana Parva, her talk with Satyabhama; from memory, to be checked), so she takes the tally here as in ch08_the_tribute_column. Messages and tallies are spoken, not written (docs/research/story.txt, section 4)." },
     { "kind": "fact", "note": "Duryodhana's envy of the wealth of Indraprastha leads to the dice game (Sabha Parva). Here it is only foreshadowed through his errand to Bhanu and Shakuni's watcher." },
-    { "kind": "design", "note": "The procession, the broken linchpin, the boy under the oxen, Bhanu's horses and errand, Kanaka's plan, the chase, the copper armlet and the visit to Gauri are our invention. Bhanu stays on the Kaurava side in every choice: even when he warns the yard guard he acts as a guest with a gift, not as a Pandava man. New places: loc_ip_royal_road = the main road of Indraprastha from the moat gate to the Hall of Maya; loc_ip_treasury = the royal storehouse yard beside the poi maya_sabha; loc_ip_rooftop = a flat roof over the royal road near the storehouse (Indraprastha settlement). loc_potter_house = Gauri's house in the potters' village kumbha_grama (Hastinapura), as in earlier chapters." }
+    { "kind": "design", "note": "The procession, the broken linchpin, the boy under the oxen, Bhanu's horses and errand, Kanaka's plan, the chase, the copper armlet and the visit to Gauri are our invention. Bhanu stays on the Kaurava side in every choice: even when he warns the yard guard he acts as a guest with a gift, not as a Pandava man. New places: loc_ip_royal_road = the main road of Indraprastha from the moat gate to the Hall of Maya; loc_ip_treasury = the royal storehouse yard beside the poi maya_sabha; loc_ip_rooftop = a flat roof over the royal road near the storehouse (Indraprastha settlement). loc_potter_house = Gauri's house in the potters' village kumbha_grama (Hastinapura), as in earlier chapters." },
+    { "kind": "design", "note": "Wave 8: the crowd timer at the broken wheel and the pickpockets in the procession are our invention." }
   ]
 }
