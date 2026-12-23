@@ -103,11 +103,11 @@ function mergeSimple(geos) {
 function swaying(mat, key, { sway = 0.08, flat = false } = {}) {
   // (uGust, uGustO: the wind's gust of Settings > Guide > Wind, src/game/guide.js: a band of bent grass that runs out
   // from uGustO along the direction uGust.xy; uGust.z its strength, 0 at rest; uGust.w how far the band has run, m)
-  mat.userData.uniforms = { uTime: { value: 0 }, uRadius: { value: 40 }, uGust: { value: new THREE.Vector4(1, 0, 0, 0) }, uGustO: { value: new THREE.Vector2() } };
+  mat.userData.uniforms = { uTime: { value: 0 }, uRadius: { value: 40 }, uGust: { value: new THREE.Vector4(1, 0, 0, 0) }, uGustO: { value: new THREE.Vector2() }, uSway: { value: sway } };
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, mat.userData.uniforms);
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nuniform float uTime;\nuniform float uRadius;\nuniform vec4 uGust;\nuniform vec2 uGustO;')
+      .replace('#include <common>', '#include <common>\nuniform float uTime;\nuniform float uRadius;\nuniform float uSway;\nuniform vec4 uGust;\nuniform vec2 uGustO;')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         {
           vec3 ip = vec3(instanceMatrix[3][0], instanceMatrix[3][1], instanceMatrix[3][2]);
@@ -116,8 +116,8 @@ function swaying(mat, key, { sway = 0.08, flat = false } = {}) {
           ${flat ? '' : `float hgt = pow(max(position.y, 0.0), 1.5);
           float gust = 0.6 + 0.4 * sin(uTime * 0.35 + ip.x * 0.02);
           float w = sin(uTime * 1.9 + ip.x * 0.31 + ip.z * 0.23) + 0.45 * sin(uTime * 3.7 + ip.x * 0.83 - ip.z * 0.61);
-          transformed.x += w * ${sway.toFixed(3)} * gust * hgt;
-          transformed.z += 0.5 * w * ${sway.toFixed(3)} * gust * hgt;`}
+          transformed.x += w * uSway * gust * hgt;
+          transformed.z += 0.5 * w * uSway * gust * hgt;`}
           transformed *= grow;
         }`);
     if (!flat) sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', THREE.ShaderChunk.project_vertex.replace('mvPosition = modelViewMatrix * mvPosition;', `
@@ -135,7 +135,7 @@ function swaying(mat, key, { sway = 0.08, flat = false } = {}) {
     // both sides of a blade lit like the ground it grows from (no dark back faces)
     if (!flat) sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n  normal = normalize( vNormal );');
   };
-  mat.customProgramCacheKey = () => 'groundlife-' + key;
+  mat.customProgramCacheKey = () => 'groundlife-' + (flat ? 'flat' : 'sway');       // (one shader for the grass and the flowers)
   return mat;
 }
 

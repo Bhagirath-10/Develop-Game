@@ -69,10 +69,10 @@ Use the same `GRID_M` for neighbouring tiles, or their edges will not meet exact
 | horse, chariot | `H` whistle, hold `H` chariot; `W` / `S` gait up / down, `A D` steer, `F` off | d-pad up; `A` / `B` | Whistle (hold: chariot); Faster / Slower |
 | satchel | `1`-`4` quick use, hold `C` the satchel | d-pad right, hold | the quick slot; hold Satchel |
 | drop / throw | `G` / left mouse | `B` / `RT` | Drop / Throw |
-| fast review travel | `` ` `` (56 km/h, flies over walls) | — | — |
+| fast review travel | `` ` `` with the debug view on (`I`) (56 km/h, flies over walls) | — | — |
 | look | drag with the mouse, wheel to zoom (riding: the camera swings back behind the mount by itself) | right stick | drag on the right side |
 | first-person view | `V` | View | the view button (top bar) |
-| views | `O` overview, `Shift+V` low flight, `N` next person, `Esc` back | — | — |
+| views | with the debug view on (`I`): `O` overview, `Shift+V` low flight, `N` next person; `Esc` back | — | — |
 | other | `T` time of day, `L` names on/off, `H` in a scene: Hindi | — | — |
 
 All of it is in the pause menu's Controls page (English and Hindi). The hero's controls are `src/game/player/`

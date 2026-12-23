@@ -1,6 +1,10 @@
 // Rathayuga review preview: walk the built world tiles with a built character.
 // This is a viewer for the pipeline outputs, NOT the game (the game is made in Unity, docs/design/14-engine-plan.md).
-import { crownLimit } from './game/player/mountcollide.js';
+import { NearHide, camFloor } from './game/camclear.js';
+import { SolidProbe } from './game/solid_probe.js';
+import { Solid } from './game/solid.js';
+import { declutter } from './ui/label_declutter.js';
+import { crownLimit, solidHit } from './game/player/mountcollide.js';
 import * as THREE from 'three';
 import { setSight, SIGHT } from './render/sightcut.js';
 import { World } from './world.js';
@@ -48,6 +52,8 @@ const BASE = 'assets/';
 const errors = [];
 // live: the world is drawn and the menus or play run (the start area is loaded); ready: everything is loaded
 const api = (window.__preview = { live: false, ready: false, errors, frames: 0, drawn: 0, perf });
+let solid = null;               // nobody inside anybody, a wall or a tree (game/solid.js); ?solid=0: off, as it was
+let solidProbe = null;          // the tests' overlap detector (game/solid_probe.js), made when a test asks for it
 api.townsfolk = () => npcs.map(townInfo);          // the town's people at their work (townsfolk.js, test_acting.mjs)
 mark('script');
 registerOffline(P, api);
@@ -79,7 +85,7 @@ renderer.setSize(window.innerWidth, window.innerHeight, false);
 const tierPick = pickTier(renderer, P);
 tierPick.autoTier = tierPick.tier;
 // what the models are loaded as (src/render/quality.js RQ): the phone's lighter versions when it starts on the phone tier
-RQ.phone = tierPick.tier === 'phone'; RQ.aniso = RQ.phone ? 2 : 8;
+RQ.phone = tierPick.tier === 'phone'; RQ.light = RQ.phone || tierPick.tier === 'low'; RQ.aniso = RQ.phone ? 2 : 8;
 // the phone tier's step (quality.js PHONE_STEPS): its low step for a weak GPU, by the GPU's name
 const stepPick = RQ.phone ? gpuStep(tierPick.gpu, P) : { step: 0, why: '' };
 RQ.low = stepPick.step >= 1; RQ.lite = stepPick.step === 2;
@@ -96,7 +102,7 @@ const T0 = RQ.phone ? phoneTier(stepPick.step) : TIERS[tierPick.tier];
 const thermal = new Thermal({ floor: RQ.phone ? stepPick.step : 0, maxStep: MAX_STEP });
 // the Graphics setting (Settings > Display): auto | high | balanced | battery (setQualityMode below)
 let qmode = 'auto';
-const OPT = { shadows: !NO_SHADOWS, nearTrees: T0.nearTrees, nearProps: T0.nearProps, nearAnimals: T0.nearAnimals, propsLod0: RQ.phone ? 14 : undefined };
+const OPT = { shadows: !NO_SHADOWS, nearTrees: T0.nearTrees, nearProps: T0.nearProps, nearAnimals: T0.nearAnimals, propsLod0: RQ.light ? 14 : undefined };
 
 const scene = new THREE.Scene();
 const LAND = P.get('land') !== '0';         // the land round the built tiles (src/land); ?land=0: the old flat plain
@@ -118,7 +124,7 @@ function setQuality(name) {
   looks.dynScale = 1; dynres.scale = 1; dynres.reset();
   looks.setTier(name);
   dynres.min = looks.T.minScale || 0.72;
-  setCrowdPhone(!!looks.T.phone);
+  setCrowdPhone(!!looks.T.phone || looks.tier === 'low', looks.T.crowdShadows);
   applyCounts(looks.T);
   governor.reset(); stepWatch.reset(); fitCamera();
   return looks.tier;
@@ -138,7 +144,7 @@ function applyCounts(T) {
   OPT.nearTrees = T.nearTrees; OPT.nearProps = T.nearProps; OPT.nearAnimals = T.nearAnimals;
   setCrowdStep(T.phone ? T.crowd : null);
 }
-setCrowdPhone(!!looks.T.phone); setCrowdStep(looks.T.crowd);
+setCrowdPhone(!!looks.T.phone || looks.tier === 'low', looks.T.crowdShadows); setCrowdStep(looks.T.crowd);
 // The phone tier's low step in play (quality.js PHONE_STEPS), without making every shader again: no sun shadow map,
 // a shorter view, a plainer ground, less grass, fewer real trees and props round the hero, people animated less often,
 // a lower floor for the dynamic resolution.  Kept for the rest of the run (also when the tier changes).
@@ -263,7 +269,7 @@ const ui = createUi({
   whenLoaded: () => loaded, showPerf: (on) => perfOverlay.show(on),
   loadAroundKm: async (x, y, onProgress) => {
     const ids = manifest.tiles.filter((t) => Math.abs(t.x - Math.floor(x)) <= 1 && Math.abs(t.y - Math.floor(y)) <= 1 && !world.tiles.has(t.id)).map((t) => t.id);
-    if (ids.length) { await world.load(ids, OPT, onProgress); world.nearAt = null; updateFarLand(); }
+    if (ids.length) { await world.load(ids, { ...OPT, pause, warm: (g) => warm(g) }, onProgress); world.nearAt = null; updateFarLand(); }
   },
 });
 api.ui = ui.testApi();
@@ -314,11 +320,12 @@ async function boot() {
   world.origin = { x: Math.floor(start.x_km), y: Math.floor(start.y_km) };
   const want = (P.get('tiles') || '').split(',').filter(Boolean);
   const sx = Math.floor(start.x_km), sy = Math.floor(start.y_km);
-  const ids = want.length ? want : manifest.tiles.filter((t) => Math.abs(t.x - sx) <= 1 && Math.abs(t.y - sy) <= 1).map((t) => t.id);
+  const ids = want.length ? want : manifest.tiles.filter((t) => tileNeeded(t, start.x_km, start.y_km)).map((t) => t.id);
   // streaming: the tile under the start first, the others after the title
   const startTile = manifest.tiles.find((t) => t.x === sx && t.y === sy);
   const first = STREAM && startTile && ids.includes(startTile.id) ? [startTile.id] : ids;
-  const rest = ids.filter((id) => !first.includes(id));
+  const kmOf = (id) => tileKm(manifest.tiles.find((t) => t.id === id), start.x_km, start.y_km);
+  const rest = ids.filter((id) => !first.includes(id)).sort((a, b) => kmOf(a) - kmOf(b));
 
   // hero and people (they come in while the tiles do)
   const heroId = P.get('hero') || manifest.hero;
@@ -359,7 +366,7 @@ async function boot() {
   const early = STREAM ? warmer.warm(scene, warmPause) : null;
   if (GAME) {
     progress(0.95, loadW('story'));
-    game = await startGame({ world, scene, camera, renderer, state, manifest, hero, freeSpot, loadCharacter, base: BASE, params: P, canvas, setTime, setHour, setMoon, TIMES, looks,
+    game = await startGame({ world, scene, camera, renderer, state, manifest, hero, freeSpot, floorAt, loadCharacter, base: BASE, params: P, canvas, setTime, setHour, setMoon, TIMES, looks,
       walkers: () => npcs, prepareCharacter, bodiesKept, bodyHere: (id) => content.bodyHere(id, manifest, BASE), wallAhead, treeAt, labels,      // the hero's own collision (tile colliders, tree trunks), reused for the mission's people
       // the one place that moves a mission person's body (people.js may change how characters are animated)
       animate: (rig, phase, amount, breath) => pose(rig, phase, amount, breath) });
@@ -374,6 +381,8 @@ async function boot() {
       floorAt, wallAhead, bumpInto, treeAt, freeSpot, solidsNear, ray, heightAtKm: (x, y) => world.heightAt(world.toLocal(x, y), false) });
     api.hero = ctl.testApi();
   }
+  solid = new Solid({ state, hero, world, camera, game: () => game, ctl: () => ctl, npcs: () => npcs, floorAt, frame: () => api.frames });
+  solid.on = P.get('solid') !== '0'; api.solid = solid.testApi(); if (game) game.solid = solid;
   if (game) api.econ = attachEconomy(game, ctl).testApi();          // the purse and the market (src/game/economy.js)
   if (game && ctl) api.heroes = attachHeroes(game, ctl, { world, state, camera }).testApi();     // the three heroes: whose mission it is, the hero wheel (src/game/heroes.js)
   if (game && ctl) api.curio = attachCurio(game, ctl, { world, state }).testApi();     // star stones, animals that lead, high places (src/game/curio.js)
@@ -381,7 +390,7 @@ async function boot() {
   if (game && ctl) api.guide = attachGuide(game, ctl, { world, state, ground, phone: !!looks.T.phone }).testApi();     // the wind, birds, smoke, clues (src/game/guide.js)
   if (game) { feel = attachFeel(game, ctl, { camera, state, looks, tune, ui, world, walkers: () => npcs.filter((n) => !n.away), timeName: () => TIMES[timeIdx].name, uiData: () => ui.data }); api.feel = feel.testApi(); }
   if (game && ctl) api.sabha = attachSabha(game, ctl, { world, scene, camera, state, manifest, base: BASE, loadCharacter, phone: !!looks.T.phone, teleportKm: (x, y) => api.teleportKm(x, y) }).testApi();     // playing together (src/net, server/sabha)
-  if (game && ctl) api.wild = attachWild(game, ctl, { world, state, camera }).testApi();     // herds, birds, jackals, elephants of the open land (src/game/wild.js)
+  if (game && ctl) { world.wild = attachWild(game, ctl, { world, state, camera }); api.wild = world.wild.testApi(); }     // herds, birds, jackals, elephants of the open land (src/game/wild.js)
   if (game && ctl) api.city = attachCity(game, ctl, { world, state, camera, manifest, base: BASE, loadCharacter, farBody, bodyHere: (id) => content.bodyHere(id, manifest, BASE), looks, heroId: heroC.id, npcs: () => npcs, wallAhead, treeAt, timeName: () => TIMES[timeIdx].name, warm: (o) => warm(o), ready: () => api.ready, playing: () => ui.mode === 'play' }).testApi();     // the living street (src/game/city_life.js)
   if (P.get('townlife') !== '0') {
     town = new TownLife({ world, state, camera, npcs: () => npcs, groups, game: () => game, hero: () => ctl, wallAhead, treeAt, timeName: () => TIMES[timeIdx].name });
@@ -464,34 +473,51 @@ function placePeople(npcRigs, others, startPos, startYaw) {
 // and its pictures uploaded one at a time, between frames.
 async function loadRest(rest, others, startPos, startYaw) {
   const t0 = performance.now();
+  // the people of the running scene first: the walker's people and the props start to come once those have their bodies
+  // (twelve bodies read at once kept the one he is to meet waiting; at most 12 s, for a body that does not come)
+  while (game && performance.now() - t0 < 12000 && [...game.npcs.values()].some((n) => !n.loaded && !n.gone)) await nextFrame();
+  mark('scene_people');
   const npcP = Promise.all(others.map((c) => loadCharacter(BASE + c.glb, c.colours).catch((e) => { errors.push(`character ${c.id}: ${e.message || e}`); return null; })));
   world.startLife(OPT);
   // each part's shaders and pictures are made before it is put into the world (a frame drawn in between would make
   // the rest of them at once)
-  for (const id of rest) {
-    try { await world.load([id], { ...OPT, life: false, pause, warm: (g) => warm(g) }); } catch (e) { errors.push(`tile ${id}: ${e.message || e}`); continue; }
-    world.nearAt = null; world.cullAt = null; updateFarLand();
-  }
-  mark('tiles');
-  await world.lifeLoading();
-  for (const g of [world.near && world.near.group, world.props && world.props.group, world.animals && world.animals.models()]) await warm(g);
-  world.nearAt = null; world.updateTrees(state.pos);
-  mark('life');
+  const tiles = async (ids) => {
+    for (const id of ids) {
+      try { await world.load([id], { ...OPT, life: false, pause, warm: (g) => warm(g) }); } catch (e) { errors.push(`tile ${id}: ${e.message || e}`); continue; }
+      world.nearAt = null; world.cullAt = null; updateFarLand();
+    }
+  };
+  // what stands within 80 m of him first: the people, the trees, props and animals, the tiles that come so near, the
+  // grass; the other tiles after them (they came first, and he stood alone in a bare street until the whole town was in)
+  const at = world.toWorldKm(state.pos), by = new Map(manifest.tiles.map((t) => [t.id, t])), close = (id) => tileKm(by.get(id), at.x, at.y) < 0.08;
+  // (the people stand up to 14 m from him, on the tile that is there; only one whose edge is that near comes before them)
+  await tiles(rest.filter((id) => tileKm(by.get(id), at.x, at.y) < 0.03));
   const rigs = await npcP;
   for (const r of rigs) if (r) await warm(r.root);
   placePeople(rigs, others, startPos, startYaw);
   mark('people');
+  await world.lifeLoading();
+  for (const g of [world.near && world.near.group, world.props && world.props.group, world.animals && world.animals.models()]) await warm(g);
+  world.nearAt = null; world.updateTrees(state.pos);
+  mark('life');
+  const restDrawn = warmer.drawRest();       // (first draws of what the first picture did not show: after what is near him)
+  await tiles(rest.filter((id) => close(id) && !world.tiles.has(id)));
+  mark('near_tiles');
   if (ground) { await ground.prepareAsync(world, state.pos, pause); ground.lazy = false; ground.at = null; await warm(ground.group); }
-  await warm(scene);                       // anything else (the mission's people that came in meanwhile)
   mark('grass');
+  await tiles(rest.filter((id) => !close(id) && !world.tiles.has(id)));
+  mark('tiles');
+  world.nearAt = null; world.updateTrees(state.pos);
+  await restDrawn; await warm(scene);                       // anything else (the mission's people that came in meanwhile)
   span('stream', performance.now() - t0);
 }
 
 // Shaders (src/render/warmup.js): made one object at a time, each waited for between frames, so no frame and no task
 // waits for a pile of them at once (on a phone with software graphics, the emulator, one pile took 27 s); pictures
 // uploaded to the GPU one at a time.
-const warmer = new ShaderWarmer({ renderer, scene, camera, target: () => (looks.composer ? looks.composer.inputBuffer : null) });
-api.warmer = warmer.stats; api.bodies = bodies; api.gpu = () => ({ ...renderer.info.memory });
+const warmer = new ShaderWarmer({ renderer, scene, camera, target: () => (looks.composer ? looks.composer.inputBuffer : null), live: () => !!api.live });
+warmer.off = warmer.slow = P.get('warm') === '0';      // ?warm=0: new shaders are drawn when they are seen, all at once (to compare on a phone)
+api.warmer = warmer.stats; api.pacing = () => warmer.pacing(); api.bodies = bodies; api.gpu = () => ({ ...renderer.info.memory });
 // a break for a frame when the work has had its share of the time, also under the loading screen (pause() above only
 // gives one once the world is on screen)
 async function warmPause() {
@@ -524,9 +550,11 @@ async function precompile() {
     await warm(scene, warmPause);
     // one whole frame from the hero, sun shadow map included (its depth shaders are made when it is first drawn)
     updateCamera(1 / 30); world.cullAt = null; world.cull(camera.position); renderer.shadowMap.needsUpdate = true;
+    await warmer.drawView();
     const t1 = performance.now();
     looks.render(0, state.pos, state.ground ?? state.pos.y);
     span('first_frame', performance.now() - t1);
+    await warmer.gpuDone(20000);
     warmer.markAll();
   } catch (e) { console.warn('precompile', e); }
   api.precompileMs = Math.round(performance.now() - t0);
@@ -550,10 +578,13 @@ function freeSpot(p, maxR = 60, room = 3) {
       const g = world.heightAt(q, false); if (g === null) continue;
       const top = world.heightAt(q, true);
       q.y = g;
-      if (top !== null && top - g < 0.25 && clearAround(q, room)) return q;
+      // (and free for a body at three heights, of trunks, props and people: game/solid.js; the hero himself is not in the way)
+      if (top !== null && top - g < 0.25 && clearAround(q, room) && (!solid || !solid.on || solid.clearAt(q, { r: Math.min(room, 0.6), self: state }))) return q;
     }
   }
-  const q = p.clone(); q.y = world.heightAt(q, false) ?? 0; return q;
+  const q = p.clone(); q.y = world.heightAt(q, false) ?? 0;
+  // nothing that open near: the nearest spot a body fits on, in finer steps (game/solid.js)
+  return solid && solid.on ? solid.safeSpot(q, { self: state, maxR: Math.max(8, maxR) }) : q;
 }
 
 // ---------------------------------------------------------------- input: keys, mouse, touch
@@ -570,6 +601,9 @@ addEventListener('keydown', (e) => {
   if (game && game.key(e)) { e.preventDefault(); return; }
   if (ctl && ctl.key(e)) { e.preventDefault(); return; }
   keys.add(e.code);
+  // the review keys (fast travel through walls, the views from above, the labels) only without the game, or with the
+  // debug view on (I): a player who hit one by accident ran through houses or lost his camera
+  if (game && !document.body.classList.contains('debug') && e.code !== 'Escape') return;
   if (e.code === 'Backquote') state.fast = !state.fast;          // fast review travel (F is the hero's interact / mount, doc 11 C12)
   if (e.code === 'KeyO') setView(state.view === 'overview' ? 'follow' : 'overview');
   if (e.code === 'KeyV') setView(state.view === 'aerial' ? 'follow' : 'aerial');
@@ -647,7 +681,17 @@ function floorAt(p, feetY) {
 }
 // is there a wall between the feet and the next step?
 function wallAhead(p, dir, dist) {
-  const km = world.toWorldKm(p); const e = world.tileAt(km.x, km.y); if (!e || !e.collider) return !e && land ? land.wallAhead(p, dir, dist) : null;
+  const km = world.toWorldKm(p); let e = world.tileAt(km.x, km.y);
+  if (!e) return land ? land.wallAhead(p, dir, dist) : null;          // off the built tiles: the wide land's own walls
+  // within 3 m of the tile's edge the step may end on the next tile: its walls count (the ray's end tells which)
+  if (e && (km.x - e.tile.x < 0.003 || km.y - e.tile.y < 0.003 || e.tile.x + 1 - km.x < 0.003 || e.tile.y + 1 - km.y < 0.003)) {
+    const k2 = world.toWorldKm(_edge.copy(p).addScaledVector(dir, dist + 0.3)); const e2 = world.tileAt(k2.x, k2.y);
+    if (e2 && e2 !== e && e2.collider) { const n = wallOf(e2, p, dir, dist); if (n) return n; }
+  }
+  return e && e.collider ? wallOf(e, p, dir, dist) : null;
+}
+const _edge = new THREE.Vector3();
+function wallOf(e, p, dir, dist) {
   for (const h of [0.75, 1.4]) {
     ray.set(new THREE.Vector3(p.x, p.y + h, p.z), dir); ray.far = dist + 0.3;
     const hit = ray.intersectObject(e.collider, false)[0];
@@ -664,10 +708,21 @@ function recentre() {
 }
 
 // people and tree trunks are solid too (trunk about 0.45 m across at the 0.62 x size scale of the tiles)
-function bumpInto(p) {
-  const g = game && game.bump(p); if (g) return g;
-  for (const n of npcs) { if (n.away) continue; const q = n.obj.position; if ((q.x - p.x) ** 2 + (q.z - p.z) ** 2 < 0.55 ** 2) return n.c.short; }
-  return treeAt(p);
+// from: where he stands now.  With it a step is refused only when it takes him nearer to what he touches: he can
+// always walk away from a person, a trunk or a cart he stands against (he was held fast: every step was refused, a
+// step away too).  A man on the ground does not stop him (he is eased round him: game/solid.js).  And the solid
+// things of the street (carts, stalls, wells, troughs, straw; the list a horse already stopped at) stop him too.
+function bumpInto(p, from) {
+  const g = game && game.bump(p, from); if (g) return g;
+  for (const n of npcs) {
+    if (n.away || (from && (n.down || n.dead))) continue; const q = n.obj.position; const d2 = (q.x - p.x) ** 2 + (q.z - p.z) ** 2;
+    if (d2 < 0.55 ** 2 && !(from && d2 >= (q.x - from.x) ** 2 + (q.z - from.z) ** 2)) return n.c.short;
+  }
+  if (!from || !solid || !solid.on) return treeAt(p);
+  const t = solidHit(world, p, 0, -0.45); if (!t) return treeAt(p);          // (treeAt: off the grid's cells nothing; kept for the school's own solids)
+  // already in its circle (put there, or pushed): the steps that lead out of it are free
+  if ((t.x - p.x) ** 2 + (t.z - p.z) ** 2 >= (t.x - from.x) ** 2 + (t.z - from.z) ** 2) return null;
+  return t.kind;
 }
 // a tree trunk at p (scene position), widened by `pad` metres (a person's radius)
 function treeAt(p, pad = 0) {
@@ -817,7 +872,8 @@ function updateCamera(dt) {
       const o = pivot.clone().addScaledVector(right, off);
       ray.set(o, back); ray.far = dist + 0.3;
       const hit = ray.intersectObjects(objs, false)[0];
-      if (hit) d = Math.min(d, Math.max(0.6, hit.distance - 0.3));
+      // (not nearer than 0.6 m to his head, unless the wall itself is nearer: then just before the wall, never in it)
+      if (hit) d = Math.min(d, Math.max(Math.min(0.6, hit.distance - 0.12), hit.distance - 0.3));
     }
   }
   if (!state.fast) { d = crownLimit(world, pivot, back, d); if (land) d = land.flora.crownLimit(pivot, back, d); }      // (and the land's trees: src/land/flora.js)          // out of the tree crowns (src/game/player/mountcollide.js)
@@ -840,7 +896,7 @@ function updateCamera(dt) {
   const bobY = Math.sin(cam.bob * 2) * 0.012 * moving, swayX = Math.sin(cam.bob) * 0.008 * moving;
   camera.position.addScaledVector(right, swayX); camera.position.y += bobY;
   const g = world.heightAt(camera.position, false);
-  if (g !== null && camera.position.y < g + 0.35) camera.position.y = g + 0.35;
+  camera.position.y = Math.max(camera.position.y, camFloor(g, 0.35));          // over the ground, and over the water when he swims
   _cf.copy(pivot).add(new THREE.Vector3(0, 0.12, 0)).addScaledVector(back, -2.5);
   camera.lookAt(_cf);
   camera.rotateZ(Math.sin(cam.bob) * 0.0035 * moving);
@@ -856,17 +912,28 @@ function setFov(f, k) {
 }
 
 // ---------------------------------------------------------------- streaming: load built neighbour tiles as the hero moves
-const loading = new Set();
+// a built tile is needed when its edge is nearer than the tier draws, and 150 m more (the time to load it at a gallop);
+// a tier that draws everything takes the square round him
+const tileKm = (t, x, y) => Math.hypot(Math.max(t.x - x, 0, x - t.x - 1), Math.max(t.y - y, 0, y - t.y - 1));
+function tileNeeded(t, x, y) {
+  if (Math.abs(t.x - Math.floor(x)) > 1 || Math.abs(t.y - Math.floor(y)) > 1) return false;
+  const v = looks.T.phone ? looks.T.viewDist : 0;
+  return !v || tileKm(t, x, y) < (v + 150) / 1000;
+}
+const loading = new Set(), failedTiles = new Set();       // (one that failed is asked for again after 20 s)
 let streamT = 0, dropped = 0;
 const STREAM_DROP = P.get('drop') !== '0';         // ?drop=0: the tiles stay once loaded
 const DROP_MS = Number(P.get('dropms')) || 30000;   // (a test lets them go sooner)
 function stream(now) {
   if (now - streamT < 1000) return; streamT = now;
   const km = world.toWorldKm(state.pos); const cx = Math.floor(km.x), cy = Math.floor(km.y);
-  for (const t of manifest.tiles) {
-    if (Math.abs(t.x - cx) > 1 || Math.abs(t.y - cy) > 1 || world.tiles.has(t.id) || loading.has(t.id) || !content.tileReady(t, BASE)) continue;
-    loading.add(t.id);
-    world.load([t.id], OPT).then(() => { loading.delete(t.id); world.nearAt = null; updateFarLand(); }).catch((e) => errors.push(`tile ${t.id}: ${e.message || e}`));
+  // the nearest one that is missing, one at a time, in pieces between frames and with its shaders and pictures made
+  // before it is put in (as after the title); not while the rest of the start streams in (loadRest brings them)
+  const next = loading.size || api.streaming ? null : manifest.tiles.filter((t) => tileNeeded(t, km.x, km.y) && !world.tiles.has(t.id) && !failedTiles.has(t.id) && content.tileReady(t, BASE))
+    .sort((a, b) => tileKm(a, km.x, km.y) - tileKm(b, km.x, km.y))[0];
+  if (next) {
+    const t = next; loading.add(t.id);
+    world.load([t.id], { ...OPT, pause, warm: (g) => warm(g) }).then(() => { loading.delete(t.id); world.nearAt = null; updateFarLand(); }).catch((e) => { loading.delete(t.id); failedTiles.add(t.id); setTimeout(() => failedTiles.delete(t.id), 20000); errors.push(`tile ${t.id}: ${e.message || e}`); });
   }
   // a tile over 2 km from him for half a minute is let go (world.unload; doc 21 O2); not while the rest streams in
   if (api.streaming || !STREAM_DROP) return;
@@ -945,6 +1012,7 @@ function updatePeople(dt) {
 
 // ---------------------------------------------------------------- main loop
 let last = performance.now(), lastDrawn = last, miniT = 0;
+const nearHide = new NearHide(), _nh = new THREE.Vector3();      // his own back does not fill the picture (camclear.js)
 let resized = false;            // a new window size emptied the canvas: the next frame is drawn, cap or not
 const jsMs = [];                // the main thread's time of the last frames (api.quality().js)
 const frameMs = [];             // the time between the last frames drawn
@@ -980,9 +1048,13 @@ function frame(now) {
     for (const n of npcs) townWork(n, dt, !!(n.group && n.group.members[n.group.speaker] === n));     // their work (townsfolk.js)
     if (ctl) ctl.update(dt, realDt);
     if (feel) feel.update(realDt);
+    if (solid) solid.step(dt);          // last: bodies out of each other, out of walls (game/solid.js)
   }
   if (!ui.update(dt) && !(game && game.cameraUpdate(dt))) { updateCamera(dt); if (feel) feel.camera(realDt); }
   if (sky) sky.update(frozen ? 0 : dt, state.pos);
+  // (from where his body is, in the saddle too; not while a scene shows his face: the big choice, a staged camera)
+  nearHide.update(hero.obj, _nh.copy(hero.obj.position).setY(hero.obj.position.y + 1.55), camera, !!(ctl && ctl.view.first) || ui.mode !== 'play' || !!(game && (game.bigChoice || game.camOverride)));
+  if (solidProbe && !frozen && !(game && game.autopilot && game.autopilot.on)) solidProbe.tick(dt);   // the tests' overlap detector (game/solid_probe.js)
   audio.update();
   world.updateTrees(state.view === 'overview' ? camera.position : state.pos);
   world.cull(camera.position);
@@ -992,7 +1064,7 @@ function frame(now) {
     ground.update(dt, world, state.view === 'overview' || state.view === 'aerial' ? state.pos : state.pos, camera);
     if (!state.fast) ground.feet(dt, state.pos, state.speed);
   }
-  if (frozen && !ui.wantsRender()) { api.drawLeft = 0; return; }   // behind the pause menu nothing changes: no new picture
+  if (frozen && !ui.wantsRender()) { api.drawLeft = 0; warmer.noFrame(); return; }   // behind the pause menu nothing changes: no new picture
   // depth of field in cutscenes: focus on the one the shot looks at
   const shot = game && game.cine && game.shot && game.shot();
   looks.focus = shot ? shot.look : null;
@@ -1019,6 +1091,8 @@ function frame(now) {
   }
   day.follow(frozen ? 0 : dt);
   if (lamps) lamps.update(frozen ? 0 : dt, state.pos, api.noLamps ? 0 : looks.lampLevel, looks.hour, looks.time.night || 0);
+  if (!skip && !api.drawOnDemand && P.get('hold') !== '0') warmer.hold(scene);
+  if (skip) warmer.noFrame(); else warmer.tick(rawDt * 1000);       // one first draw of a new shader, before the picture (which clears it)
   if (!skip) { looks.render(frozen ? 0 : dt, state.pos, state.ground ?? state.pos.y); api.drawn++; api.drawnAt = now; }
   // the first frame of the title and of play (its picture drawn, or not asked for: ?draw=demand): the load times of
   // the performance readout and the tests
@@ -1027,6 +1101,7 @@ function frame(now) {
   ui.afterRender(renderer.domElement);
   labels.poi = state.view !== 'npc'; labels.poiFar = state.view === 'overview' ? 4000 : 600;
   labels.update(camera, innerWidth, innerHeight);
+  declutter(labels.el);           // no name on top of another (ui/label_declutter.js)
   updateHud(now);
   // the minimap ten times a second on the phone tier (it is a canvas the browser composites anew each time)
   if (!(looks.T.phone || looks.T.miniEvery) || now - miniT > (looks.T.miniEvery || 95)) { miniT = now; drawMinimap(); }
@@ -1035,7 +1110,7 @@ function frame(now) {
   api.frames++;
 }
 // the performance readout (Settings > Show performance, src/ui/perf.js): what the owner screenshots and sends back
-const perfOverlay = api.perfOverlay = createPerfOverlay(() => ({ ...api.quality(), live: api.live, ready: api.ready, long: { ...perf.long }, programs: renderer.info.programs ? renderer.info.programs.length : 0,
+const perfOverlay = api.perfOverlay = createPerfOverlay(() => ({ ...api.quality(), pacing: api.pacing(), live: api.live, ready: api.ready, long: { ...perf.long }, programs: renderer.info.programs ? renderer.info.programs.length : 0,
   textures: renderer.info.memory.textures, view: looks.T.viewDist || null, ui: ui.mode }));
 requestAnimationFrame(frame);
 
@@ -1057,6 +1132,8 @@ function placeKm(x, y, z, deg) {
   const p = world.toLocal(x, y);
   const f = z != null ? floorAt(p, z) : null;
   p.y = f ?? world.heightAt(p, false) ?? 0;
+  // a save put back: if someone or something stands there now, the free spot beside it (game/solid.js)
+  if (solid && solid.on && !solid.clearAt(p, { self: state })) p.copy(solid.safeSpot(p, { self: state, maxR: 2 }));
   state.pos.copy(p); state.vy = 0; state.speed = 0;
   if (deg != null) { state.camYaw = state.yaw = Math.PI - THREE.MathUtils.degToRad(deg); state.camPitch = -0.28; }
   camTarget.set(state.pos.x, state.pos.y + 1.55, state.pos.z); cam.vel.set(0, 0, 0); cam.inited = false;
@@ -1064,6 +1141,8 @@ function placeKm(x, y, z, deg) {
 
 // ---------------------------------------------------------------- hooks for the automatic test (test_preview.mjs)
 Object.assign(api, {
+  // the overlap detector (test_solid.mjs): made when a test asks for it; with the autopilot it samples every logic step
+  solidProbe: () => { if (!solidProbe) { solidProbe = new SolidProbe({ state, hero, world, camera, game: () => game, ctl: () => ctl, npcs: () => npcs, town: () => town, solid: () => solid }); if (game) game.afterStep = (gdt) => { if (solidProbe.on && game.autopilot && game.autopilot.on) solidProbe.sample(gdt); }; } return solidProbe; },
   setView,
   // quality tier: setQuality('low' | 'medium' | 'high') returns the tier now in use; quality() what is on
   setQuality,
