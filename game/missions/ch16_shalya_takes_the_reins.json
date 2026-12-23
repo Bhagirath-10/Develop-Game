@@ -231,7 +231,8 @@
           },
           "show_blip": false,
           "params": {
-            "conversation": "c_crow"
+            "conversation": "c_crow",
+            "during": true
           }
         }
       ],

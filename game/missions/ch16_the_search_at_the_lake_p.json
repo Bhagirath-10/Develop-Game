@@ -136,6 +136,10 @@
           "npc": "npc_bhima",
           "model": "warrior_prince",
           "location": "loc_field_pandava_front"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_shalya_leads"
         }
       ],
       "objectives": [
@@ -476,7 +480,8 @@
           },
           "show_blip": false,
           "params": {
-            "conversation": "c_duel"
+            "conversation": "c_duel",
+            "during": true
           }
         }
       ],
@@ -713,18 +718,24 @@
       ]
     },
     {
-      "id": "c_shalya",
-      "kind": "cutscene",
+      "id": "c_shalya_leads",
+      "kind": "scripted",
       "lines": [
         {
           "speaker": "npc_o_suketu",
           "mood": "stern",
           "text": {
-            "key": "d.ch16_the_search_at_the_lake_p.c_shalya.1",
+            "key": "d.ch16_the_search_at_the_lake_p.c_shalya_leads.1",
             "en": "Shalya leads them now, and he leads from the front. The king of Madra wants to die like a king.",
             "hi": "अब शल्य उनका नेतृत्व करते हैं, और आगे रहकर करते हैं। मद्र के राजा राजा की तरह मरना चाहते हैं।"
           }
-        },
+        }
+      ]
+    },
+    {
+      "id": "c_shalya",
+      "kind": "cutscene",
+      "lines": [
         {
           "speaker": "npc_sanjaya",
           "mood": "sad",

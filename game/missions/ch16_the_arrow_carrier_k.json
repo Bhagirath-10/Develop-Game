@@ -506,7 +506,8 @@
           },
           "show_blip": false,
           "params": {
-            "conversation": "c_tent"
+            "conversation": "c_tent",
+            "during": true
           }
         },
         {

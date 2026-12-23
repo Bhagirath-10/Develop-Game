@@ -451,6 +451,19 @@
       ],
       "objectives": [
         {
+          "id": "hall",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch12_wine_from_kichakas_house.o.hall",
+            "en": "The dance teacher closes the hall.",
+            "hi": "नृत्य-शिक्षक नृत्यशाला बंद करते हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_hall"
+          }
+        },
+        {
           "id": "girls",
           "type": "escort",
           "hud": {
@@ -465,25 +478,6 @@
             "group": true,
             "max_gap_m": 15
           }
-        },
-        {
-          "id": "hall",
-          "type": "watch_cutscene",
-          "hud": {
-            "key": "m.ch12_wine_from_kichakas_house.o.hall",
-            "en": "The dance teacher closes the hall.",
-            "hi": "नृत्य-शिक्षक नृत्यशाला बंद करते हैं।"
-          },
-          "show_blip": false,
-          "params": {
-            "conversation": "c_hall"
-          }
-        }
-      ],
-      "on_exit": [
-        {
-          "do": "play_cutscene",
-          "conversation": "c_hall"
         }
       ],
       "next": "pass"
