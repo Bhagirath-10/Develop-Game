@@ -195,6 +195,11 @@
           "conversation": "c_council"
         },
         {
+          "do": "set_npc_task",
+          "id": "ashvatthama",
+          "task": "follow_player"
+        },
+        {
           "do": "play_dialogue",
           "conversation": "c_speak"
         }
@@ -276,6 +281,11 @@
           "do": "set_npc_task",
           "id": "obj_gate_pickets",
           "task": "stand_guard"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "kritavarma",
+          "task": "follow_player"
         },
         {
           "do": "play_dialogue",
@@ -405,6 +415,11 @@
           "npc": "npc_x_panchala_groom",
           "model": "groom_young_burned",
           "location": "loc_pandava_gate_reeds"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "kritavarma",
+          "task": "follow_player"
         },
         {
           "do": "play_dialogue",

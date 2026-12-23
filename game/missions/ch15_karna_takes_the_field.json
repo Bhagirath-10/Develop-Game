@@ -362,6 +362,11 @@
           "seconds": 210
         },
         {
+          "do": "set_npc_task",
+          "id": "karna_driver",
+          "task": "follow_player"
+        },
+        {
           "do": "play_dialogue",
           "conversation": "c_quiver"
         },
@@ -545,6 +550,11 @@
         {
           "do": "stop_timer",
           "timer": "t_bolted"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "obj_spare_team",
+          "task": "idle"
         }
       ],
       "next": "yudhishthira_push"
