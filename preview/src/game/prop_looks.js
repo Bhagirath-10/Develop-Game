@@ -24,8 +24,12 @@ export function propLook(model, hc) {
 
 // the mission's vehicle is now the hero's: the standing copy goes (it comes back when the mission lets it go)
 export function hideDriven(game) {
+  let last = null;
   game.bus.on('PlayerVehicleChanged', (e) => {
-    for (const p of game.props.values()) if (p.look) p.obj.visible = !(e.vehicle && p.localId === e.vehicle);
+    // he let it go: the car he drove still stands where he left it (player/mount.js), so the mission's own stays away (two cars
+    // stood in each other, the horses of the one in the car of the other)
+    const m = game.c.heroControls && game.c.heroControls.mount, was = e.vehicle ? null : last, own = was && m && m.chariot; last = e.vehicle || last;
+    for (const p of game.props.values()) if (p.look) p.obj.visible = !(e.vehicle && p.localId === e.vehicle) && !(own && p.localId === was && Math.hypot(m.chariot.pos.x - p.pos.x - game.root.position.x, m.chariot.pos.z - p.pos.z - game.root.position.z) < 30);
   });
 }
 

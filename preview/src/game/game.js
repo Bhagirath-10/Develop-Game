@@ -8,13 +8,23 @@ import { Bus, MissionRunner, TriggerManager, MissionLog, flatM, textOf } from '.
 import { Hud } from './hud.js';
 import { HI, NAMES, ORGS } from './text.js';
 import { ArrowFlight, aimDirection, strawTarget, woodenBird, arrowMesh } from './archery.js';
-import { MissionWorld, STAND_Y } from './systems.js';
+import { Army } from './army.js';            // whole armies on the field, few draw calls (army.js)
+import { MissionWorld, STAND_Y, ROYAL_PART } from './systems.js';
+import { cast, castFor } from './cast.js';
+import { BodySwap } from './swap.js';
+import { Preload } from './preload.js';
+import { releaseBody } from '../people.js';
+import { plainClothes } from './townsfolk.js';
 import { Autopilot } from './autopilot.js';
 import { propLook, hideDriven } from './prop_looks.js';      // a mission's chariot or cart, not a box
+import { openView } from './openview.js';
+import { plainProp } from './prop_plain.js';                // every other thing: jars, logs, a pyre, cows
 import { Opening } from './opening.js';
 import { EndCards } from './endcards.js';
 import { Heat } from './player/heat.js';
 import { Campaign, CampaignTriggers, CHAIN, bandOf } from './campaign.js';
+import { accidental, clearLine } from './accident.js';             // an accident in a story fight is not an attack
+import { ProgressGuard } from './progress.js';          // the story never stalls: a watchdog over the campaign
 import { Activities } from './activities.js';
 import { Echoes } from './echoes.js';
 import { Memory } from './memory.js';
@@ -27,6 +37,14 @@ import { drawShopBlip } from './economy.js';
 import { failCard, wireMissionCard, missionCardTest, oneLine } from './mission_card.js';
 import { inTopBand, inFeed } from '../ui/labelzone.js';
 import { clueHidesMarker } from '../ui/guidance.js';
+import { ScenePlaces } from './scene_places.js';
+import { Acting } from './acting.js';
+import { Leavers, OfferClock } from './comings.js';
+import { BowLesson } from './bow_lesson.js';
+import { OneText } from './one_text.js';
+import { goalTip } from './fail_tips.js';
+import { Tallies, gameSenses } from './tallies.js';
+import { warnClosing } from './closing.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const UP = V(0, 1, 0);
@@ -36,11 +54,10 @@ const SCAN_S = 6;      // a guard at his post looks a quarter turn aside every S
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const lerpAngle = (a, b, k) => { let d = b - a; d = Math.atan2(Math.sin(d), Math.cos(d)); return a + d * k; };
 
-// The mission's people and the built characters (game/characters/roster.json ids, pipeline/out/chars/<id>/<id>.glb) that
-// play them.  The two extras of ch01 have no roster entry of their own: the armoury master is o_armoury_master (Shanku),
-// the Kaurava retainer is played by o_bahu (a Kaurava-side man at arms, style "guard").  Only when a character's .glb
-// was not built does the person become a stand-in: another built body with the "fallback" clothes colours, marked
-// "stand-in" over the head.  .github/workflows/preview.yml builds all of MISSION_CHARS for the preview.
+// The people of the cold open and chapter 1 and the built characters (game/characters/roster.json ids) that play them:
+// preview/pack_split.mjs puts these into the phone's first download.  Everybody else is found by cast.js: a named person
+// in his own body, all others in an ordinary one (game/characters/bodies.json).  The fallback colours are for a page
+// built without a character.
 const PEOPLE = {
   npc_arjuna: { char: 'arjuna' },
   npc_bhima: { char: 'bhima' },
@@ -50,15 +67,13 @@ const PEOPLE = {
   npc_yudhishthira: { char: 'yudhishthira', fallback: { char: 'arjuna', colours: { Dhoti: [0.66, 0.6, 0.45], Uttariya: [0.7, 0.45, 0.03], Sash: [0.7, 0.45, 0.03] } } },
   npc_duryodhana: { char: 'duryodhana', fallback: { char: 'bhima', colours: { Dhoti: [0.42, 0.27, 0.02], Uttariya: [0.14, 0.01, 0.12], Sash: [0.14, 0.01, 0.12] } } },
   npc_o_armoury_master: { char: 'o_armoury_master', fallback: { char: 'bhima', colours: { Dhoti: [0.14, 0.09, 0.05], Uttariya: [0.07, 0.045, 0.025], Sash: [0.04, 0.03, 0.02] } } },
-  npc_x_kaurava_retainer: { char: 'o_bahu', fallback: { char: 'arjuna', colours: { Dhoti: [0.04, 0.04, 0.045], Uttariya: [0.22, 0.015, 0.015], Sash: [0.03, 0.03, 0.03] } } },
-  // the town watch of the wanted level (player/heat.js): the built soldier's body in the watch's clothes
-  npc_x_watchman: { char: 'p_sainik', fallback: { char: 'o_bahu', colours: { Dhoti: [0.5, 0.45, 0.36], Uttariya: [0.3, 0.025, 0.012], Sash: [0.55, 0.36, 0.03] } } },
-  // the cold open (ui story.js): a man running out of the burning camp, unarmed (no roster entry of his own: played by o_bahu)
-  // the cold open's fight (ui coldfight.js): men of the burning camp who run at the gate (the commoner's body, dyed dark)
-  npc_x_camp_soldier: { char: 'o_bahu', fallback: { char: 'arjuna', colours: { Dhoti: [0.1, 0.075, 0.05], Uttariya: [0.24, 0.035, 0.02], Sash: [0.07, 0.06, 0.05] } } },
-  npc_x_fleeing_soldier: { char: 'o_bahu', fallback: { char: 'arjuna', colours: { Dhoti: [0.05, 0.045, 0.04], Uttariya: [0.03, 0.03, 0.035], Sash: [0.12, 0.02, 0.01] } } },
+  // no roster entry of their own: ordinary bodies (cast.js picks a soldier, a watchman ...); the fallback is for a page without them
+  npc_x_kaurava_retainer: { char: null, fallback: { char: 'o_bahu', colours: { Dhoti: [0.04, 0.04, 0.045], Uttariya: [0.22, 0.015, 0.015], Sash: [0.03, 0.03, 0.03] } } },
+  npc_x_watchman: { char: null, fallback: { char: 'o_bahu', colours: { Dhoti: [0.5, 0.45, 0.36], Uttariya: [0.3, 0.025, 0.012], Sash: [0.55, 0.36, 0.03] } } },     // the town watch (player/heat.js)
+  npc_x_camp_soldier: { char: null, fallback: { char: 'o_bahu', colours: { Dhoti: [0.1, 0.075, 0.05], Uttariya: [0.24, 0.035, 0.02], Sash: [0.07, 0.06, 0.05] } } },        // the cold open's fight (ui coldfight.js)
+  npc_x_fleeing_soldier: { char: null, fallback: { char: 'o_bahu', colours: { Dhoti: [0.05, 0.045, 0.04], Uttariya: [0.03, 0.03, 0.035], Sash: [0.12, 0.02, 0.01] } } },   // a man running out of the burning camp (ui story.js)
 };
-export const MISSION_CHARS = [...new Set(Object.values(PEOPLE).map((p) => p.char))];
+export const MISSION_CHARS = [...new Set(Object.values(PEOPLE).map((p) => p.char).filter(Boolean))];
 // how much room (m) a mission place needs around it when it is snapped to open ground
 const ROOM = { loc_school_range: 5, loc_school_tree_target: 4.5, loc_school_armoury: 1.5 };
 const BODY_R = 0.3;              // a person's radius for walking into other people (m); the hero is blocked at 0.55 m
@@ -94,7 +109,29 @@ class Game {
   heroF0() { return this.state.pos.clone().sub(this.root.position); }
   kmToF0(p) { return V((p.x - this.origin0.x) * 1000, 0, -(p.y - this.origin0.y) * 1000); }
   f0ToKm(v) { return { x: this.origin0.x + v.x / 1000, y: this.origin0.y - v.z / 1000 }; }
-  ground(v) { return this.world.heightAt(this.sceneOf(v), false) ?? (this.sys ? STAND_Y : null); }   // off the built tiles: the stand-in ground (systems.js)
+  // the ground a person stands on: the terrain, or a floor built on it up to 1.8 m higher (a hall's plinth, a raised
+  // court: a person put there by the terrain alone stood in the floor to the waist); off the built tiles the stand-in
+  // ground (systems.js).  Cached on a 25 cm grid (people walk every frame); the cache is dropped when the origin moves.
+  ground(v) {
+    const s = this.sceneOf(v); const t = this.world.heightAt(s, false);
+    if (t === null) return this.sys ? STAND_Y : null;
+    const o = this.world.origin; if (!this.floors || this.floorsAt !== o.x + ',' + o.y || this.floors.size > 6000) { this.floors = new Map(); this.floorsAt = o.x + ',' + o.y; }
+    // (a cell with no floor is looked at again after 15 s: a tile's floors may come in after its ground)
+    const k = Math.round(s.x * 4) + ',' + Math.round(s.z * 4); const now = performance.now(); const c = this.floors.get(k); let up = c && (c.up > 0 || now - c.t < 15000) ? c.up : undefined;
+    if (up === undefined) {
+      // the colliders of the tiles within 60 m: a building near a tile's edge belongs to the tile next door
+      up = 0; const km = this.world.toWorldKm(s); const cols = [];
+      for (const dx of [-0.06, 0, 0.06]) for (const dy of [-0.06, 0, 0.06]) { const e = this.world.tileAt(km.x + dx, km.y + dy); if (e && e.collider && !cols.includes(e.collider)) cols.push(e.collider); }
+      if (cols.length) {
+        const rc = this.floorRay || (this.floorRay = new THREE.Raycaster());
+        rc.set(V(s.x, t + 1.8, s.z), V(0, -1, 0)); rc.far = 1.85;
+        const h = rc.intersectObjects(cols, false)[0];
+        if (h && h.point.y > t + 0.04) up = h.point.y - t;
+      }
+      this.floors.set(k, { up, t: now });
+    }
+    return t + up;
+  }
   free(v, r = 3, room = 0.8) { return this.c.freeSpot(this.sceneOf(v), r, room).sub(this.root.position); }
   onGround(v) { const h = this.ground(v); if (h !== null) v.y = h; return v; }
 
@@ -120,7 +157,7 @@ class Game {
       bus: this.bus, flags: this.flags, progress: this.progress, hud: this.hud, missionLog: new MissionLog(),
       lookup: (key, t) => (this.hud.lang === 'hi' ? HI[key] ?? t.hi ?? null : null),
       log: (m) => { this.log.push(m); if (this.log.length > 200) this.log.shift(); },
-      clock: { get hour() { return game.hour; }, setHour: (h) => this.setHour(h) },
+      clock: { get hour() { return game.hour; }, setHour: (h) => this.setHour(h), setMoon: (on) => this.setMoon(on) },
       inventory: {
         count: (i) => this.items.get(i) || 0,
         give: (i, n = 1) => { this.items.set(i, (this.items.get(i) || 0) + n); this.onItems(); },
@@ -143,15 +180,26 @@ class Game {
         wasHurtByPlayer: (id) => !!(this.npcs.get(id) || {}).hurt,
         exists: (id) => { const n = this.npcs.get(id); return !!n && !n.gone; },
         despawn: (id) => this.despawnNpc(id),
+        bodyThere: (id) => { const n = this.npcByMission(id); return !n || n.gone || !!n.loaded; },      // (a scene waits for the bodies of its speakers)
+        perform: (id, act, args) => this.acting.perform(id, act, args),     // the "perform" action (acting.js)
+        retire: (id) => this.leavers.retire(id),          // an ended mission's people walk off out of sight (comings.js)
       },
     };
     const game = this;
     // the generic world systems for every mission file (systems.js): stand-in places and people, tasks, fights, races ...
-    this.sys = new MissionWorld(this); this.simT = 0; hideDriven(this);
+    this.sys = new MissionWorld(this); this.simT = 0; hideDriven(this); this.swap = new BodySwap(this);
     await this.sys.init();
     this.heat = new Heat(this);          // the wanted level and the town watch (player/heat.js)
-    this.runner = new MissionRunner(hub, { [mission.id]: mission });
+    this.army = new Army(this);          // a mission's armies on the field (army.js)
+    openView(this);                      // put somewhere with a wall at his back: the camera turns to where it has room (openview.js)
+    this.places = new ScenePlaces(this); // the halls, stands and yards of the story, where the hero is near (scene_places.js)
+    this.acting = new Acting(this);      // every person does what the scene says (acting.js)
+    this.leavers = new Leavers(this); this.offers = new OfferClock();     // coming and going, one clock for offers (comings.js)
+    this.offers.busy = () => this.runner.busy; this.bus.on('MissionEnded', () => this.offers.ended());
+    this.runner = new MissionRunner(hub, { [mission.id]: mission }); this.runner.clockHeld = () => !!(this.sys && this.sys.mg && !this.sys.mgHidden);
+    this.tallies = new Tallies({ bus: this.bus, runner: this.runner, sense: gameSenses(this), say: (t, sec) => this.hud.toast(t, sec), lang: () => this.hud.lang });     // what the medals count (tallies.js)
     // the page follows the mission that is started (its people, places and screens); this.def is that mission's file
+    this.preload = new Preload(this);    // the people of the next stages, read in ahead (preload.js)
     const start0 = this.runner.start.bind(this.runner);
     this.runner.start = (id) => { if (this.runner.state === 'idle' && this.runner.missions[id]) this.def = this.runner.missions[id]; return start0(id); };
     if (this.campaignMode) {
@@ -183,6 +231,8 @@ class Game {
     if (this.campaign) { this.tales = new Tales(this); this.jobpost = new JobPost(this); }   // the wandering suta's tales, the job post (tales.js, jobpost.js)
     if (this.campaign) this.opening = new Opening(this);         // the first freedom: the master's horse, the town opens (opening.js)
     if (this.campaign) this.endcards = new EndCards(this);       // the title at the gate, the wheel at the first choice, after the war (endcards.js)
+    if (this.campaign) this.progressGuard = new ProgressGuard(this);   // nothing open, no blip, a card left behind: put right (progress.js)
+    this.oneText = new OneText(this);       // one text at a time in free roam (one_text.js)
     this.setupInput();
     this.setHelp();
     this.onItems();
@@ -228,6 +278,10 @@ class Game {
     if (!base && at.location) base = this.rawLocation(at.location, depth + 1);
     if (!base && at.settlement) {
       for (const e of this.world.tiles.values()) for (const s of e.place.settlements || []) if (s.id === at.settlement) base = { x: e.tile.x + s.pos[0] / 1000, y: e.tile.y + s.pos[1] / 1000 };
+      // a town whose tile is not loaded (the big land's towns): the land's plan, else the regions' list - a mission, the
+      // map and the travel lost the place (null) and the mission could not be started
+      if (!base) { const t = this.world.land && this.world.land.spec && (this.world.land.spec.settlements || []).find((x) => x.id === at.settlement); if (t) base = { x: t.x, y: t.y }; }
+      if (!base && this.sys && this.sys.settlements && this.sys.settlements.has(at.settlement)) { const q = this.sys.settlements.get(at.settlement); base = { x: q[0], y: q[1] }; }
     }
     if (!base) return null;
     const o = Array.isArray(l.offset_m) ? l.offset_m : l.offset_m ? [l.offset_m.east ?? l.offset_m.x ?? 0, l.offset_m.north ?? l.offset_m.y ?? 0] : [0, 0];
@@ -295,7 +349,7 @@ class Game {
   spawnNpc(req) {
     const id = req.entityId || `npc${this.nextId++}`;
     const pos = this.slotFor(req);
-    const spec = PEOPLE[req.npcId] || this.sys.specFor(req);
+    const spec = castFor(this, req, PEOPLE[req.npcId] || this.sys.specFor({ ...req, at: pos }), pos);      // who plays him (cast.js)
     const n = { id, npcId: req.npcId, localId: req.localId, model: req.model, spec, pos, yaw: this.rangeDir ? Math.atan2(this.rangeDir.x, this.rangeDir.z) : 0, home: pos.clone(),
       obj: new THREE.Group(), rig: null, standIn: false, task: req.task || null, hurt: false, dead: false, gone: false, phase: 0, breath: Math.random() * 6, speed: 0, path: null, meter: 0, headTurn: 0, nextTurn: 4 + Math.random() * 6, shootT: 2 + Math.random() * 5 };
     if (req.model === 'prince') n.yaw = Math.atan2(this.rangeDir.x, this.rangeDir.z);
@@ -316,38 +370,54 @@ class Game {
       if (req.model === 'prince') p = base.clone().addScaledVector(this.rangePerp, 1.2 + 1.8 * k.prince++);
       else p = base.clone().addScaledVector(this.rangeDir, -3.2).addScaledVector(this.rangePerp, 2 + 2.4 * k.other++);
     } else {
+      const one = this.locs.get(loc); if (one && one.spot && !k.other) { k.other++; return this.onGround(this.free(base, 1.5, 0.25)); }       // (a place for one man stands exactly there: a seat at the dice)
       const a = (k.other++) * 2.1 + 0.7; p = base.clone().add(V(Math.sin(a) * 2.2, 0, Math.cos(a) * 2.2));
     }
     return this.onGround(this.free(p, 4, 0.5));
   }
   async loadBody(n) {
-    // the person's own built character; a stand-in (another built body, other clothes) only when it was not built
+    // his own built character (cast.js); a stand-in (another built body, other clothes) only when it was not built
     const c = this.manifest.characters; const own = n.spec.char && c.find((x) => x.id === n.spec.char);
     const fb = n.spec.fallback || {};
-    const ch = own || c.find((x) => x.id === fb.char) || c.find((x) => x.sex === 'male' && x.id !== this.c.hero.c.id);
-    n.standIn = !own; n.charId = ch ? ch.id : null;
+    const ch = own || c.find((x) => x.id === fb.char) || c.find((x) => (cast.on ? cast.isBody(x.id) : x.sex === 'male' && x.id !== this.c.hero.c.id));
+    n.standIn = !own; n.charId = ch ? ch.id : null; n.dye = own ? n.spec.dye || null : fb.colours || null;
+    n.plain = !own && !(ch && cast.isBody(ch.id)) && !ROYAL_PART.test(`${n.model || ''} ${n.localId || ''} ${n.npcId || ''}`.toLowerCase());     // a borrowed body in plain clothes (townsfolk.js)
     if (!own) this.hub.log(`${n.npcId}: character ${n.spec.char || '?'} not built, stand-in on ${n.charId || 'a plain body'}`);
-    const colours = own ? null : fb.colours;
     let rig = null;
     if (ch) {
-      try { rig = await this.c.loadCharacter(this.c.base + ch.glb, ch.colours); } catch (e) { this.hub.log('character ' + ch.id + ': ' + e.message); }
+      try { rig = await this.bodyFor(n, ch.id); } catch (e) { this.hub.log('character ' + ch.id + ': ' + e.message); }
     }
     if (n.gone) return;
-    if (rig) {
-      if (colours) rig.root.traverse((o) => {
-        if (!o.isMesh) return;
-        for (const m of Array.isArray(o.material) ? o.material : [o.material]) { const col = colours[(m.name || '').replace(/\.\d+$/, '')]; if (col && m.color) m.color.setRGB(col[0], col[1], col[2]); }
-      });
-      rig.root.position.y = -rig.footY; n.obj.add(rig.root); n.rig = rig; n.height = rig.height;
-    } else {
+    if (!rig) {
+      // its body did not load (doc 21 I3: never a grey dummy in play): once more, then other built bodies of the same sex
+      const others = c.filter((x) => x !== ch && x.id !== this.c.hero.c.id && (!ch || x.sex === ch.sex)).slice(0, 3);
+      for (const alt of ch ? [ch, ...others] : others) {
+        try { rig = await this.bodyFor(n, alt.id); } catch (e) { this.hub.log('character ' + alt.id + ': ' + e.message); }
+        if (n.gone) return;
+        if (rig) { n.standIn = alt !== own; n.charId = alt.id; break; }
+      }
+    }
+    if (rig) { if (n.plain) n.plainAway = plainClothes(rig); this.wear(n, rig); }
+    else {
       // no built body at all: a plain mannequin
       const m = new THREE.Mesh(new THREE.CapsuleGeometry(0.25, 1.2, 4, 10), new THREE.MeshStandardMaterial({ color: 0x8a6a4a })); m.position.y = 0.85; m.castShadow = true;
-      n.obj.add(m); n.height = 1.75;
+      n.obj.add(m); n.height = 1.75; n.noBody = true;
     }
     n.loaded = true;
   }
-  despawnNpc(id) { const n = this.npcs.get(id); if (!n) return; n.gone = true; this.root.remove(n.obj); this.npcs.delete(id); const t = this.tags.get(id); if (t) { t.remove(); this.tags.delete(id); } }
-  npcByMission(id) { const ctx = this.runner.ctx || this.runner.lastCtx; const ent = ctx ? ctx.entityIdOf(id) : id; return this.npcs.get(ent) || [...this.npcs.values()].find((n) => n.npcId === id || n.localId === id) || null; }
+  // a new copy of a built character, in this person's dyes
+  async bodyFor(n, id) {
+    const ch = this.manifest.characters.find((x) => x.id === id);
+    const rig = await this.c.loadCharacter(this.c.base + ch.glb, ch.colours);
+    if (n.dye) rig.root.traverse((o) => {
+      if (!o.isMesh) return;
+      for (const m of Array.isArray(o.material) ? o.material : [o.material]) { const col = n.dye[(m.name || '').replace(/_(glb|game)$/, '').replace(/\.\d+$/, '')]; if (col && m.color) { m.color.setRGB(col[0], col[1], col[2]); if (m.map) { m.map = null; m.needsUpdate = true; } } }      // (the woven pattern has the old dye in it)
+    });
+    return rig;
+  }
+  wear(n, rig) { rig.root.position.y = -rig.footY; n.obj.add(rig.root); n.rig = rig; n.height = rig.height; }
+  despawnNpc(id) { const n = this.npcs.get(id); if (!n) return; n.gone = true; this.root.remove(n.obj); releaseBody(n.rig); releaseBody(n.rig2); this.npcs.delete(id); const t = this.tags.get(id); if (t) { t.remove(); this.tags.delete(id); } }
+  npcByMission(id) { const ctx = this.runner.ctx || this.runner.lastCtx; const ent = ctx ? ctx.entityIdOf(id) : id; return this.npcs.get(ent) || [...this.npcs.values()].find((n) => !n.retired && (n.npcId === id || n.localId === id)) || null; }
   headOf(n) { return this.sceneOf(n.pos).add(V(0, (n.height || 1.75) * 0.93, 0)); }
   heroHead() { return this.state.pos.clone().add(V(0, (this.c.hero.rig.height || 1.75) * 0.93, 0)); }
 
@@ -377,8 +447,10 @@ class Game {
     } else if ((p.look = propLook(model, this.c.heroControls))) {
       p.look.position.copy(p.pos); p.look.rotation.y = Math.random() * Math.PI * 2; p.obj.add(p.look);       // a chariot or a cart (prop_looks.js)
     } else {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.4, 0.4), new THREE.MeshStandardMaterial({ color: 0x8a6a4a })); m.position.copy(p.pos).add(V(0, 0.2, 0)); p.obj.add(m);
-      this.sys.gap('props', model, 'no model in the preview: a box');
+      // the plain shape of what it is, not a brown box (prop_plain.js); put down before the hero, not under his feet
+      p.look = plainProp(model, this.c.heroControls); p.look.position.copy(p.pos); p.obj.add(p.look);
+      if (flat(p.pos).distanceTo(flat(this.heroF0())) < 1.4) p.look.position.copy(this.onGround(this.free(this.heroF0().addScaledVector(V(Math.sin(this.state.yaw), 0, Math.cos(this.state.yaw)), 1.9), 3, 0.4)));
+      this.sys.gap('props', model, 'no model in the preview: a plain shape');
     }
     this.root.add(p.obj); this.props.set(id, p);
     return id;
@@ -461,6 +533,7 @@ class Game {
       audio.ui('failed');
       this.endCine(true); this.stopArchery(); this.stealth = null; this.choice = null; hud.choices(null);
       const { info, acts } = failCard(this, e);          // why, one tip, Retry / Restart / Skip / Quit (mission_card.js)
+      goalTip(this, info);                               // (no tip for this reason: one by the goal, fail_tips.js)
       this.failInfo = info;
       hud.failScreen(this.failInfo, acts);
     });
@@ -489,7 +562,7 @@ class Game {
     // the feed is short: "+2 Dharma", "Respect −2: Armoury master".  The same kind of change within a few seconds
     // adds up on one line instead of stacking new ones (sum: the running total of that line).
     const sums = new Map();
-    const sum = (key, d) => { const now = performance.now(), s = sums.get(key); const v = s && s.until > now ? s.v + d : d; sums.set(key, { v, until: now + 5000 }); return v; };
+    const sum = (key, d) => { const now = performance.now(), s = sums.get(key); const v = s && (s.until > now || (hud.waits && hud.waits(key))) ? s.v + d : d; sums.set(key, { v, until: now + 5000 }); if (!v && hud.forget) hud.forget(key); return v; };
     const sgn = (n) => `${n > 0 ? '+' : '−'}${Math.abs(n)}`;
     cam.on('Dharma', (e) => {
       const was = bandOf(e.from), now = bandOf(e.to); const v = sum('dharma', e.delta);
@@ -510,7 +583,7 @@ class Game {
       const loc = def && (def.trigger?.location ?? def.giver?.location); const l = loc && this.locs.get(loc);
       const place = l && l.name ? T(l.name) : '';
       hud.teaser({ head: `${hud.t('next_story')}${m.chapter ? ` · ${hud.t('chapter')} ${m.chapter}` : ''}`, title: this.text(m.title), line, letter: m.letter || def?.giver?.blip?.letter,
-        where: `${hud.t('next_go')} ${m.letter || ''}${place ? ' · ' + place : ''}` });
+        where: `${hud.t('next_go')} ${[m.letter, place].filter(Boolean).join(' · ')}` });       // (no letter: "Go to Field village", not "Go to  · Field village")
       audio.ui('objective');
     });
     cam.on('EventSpawned', (e) => {
@@ -519,8 +592,15 @@ class Game {
     });
     cam.on('TimePassed', () => hud.toast(hud.t('time_passes'), 2));
     cam.on('ChapterStarted', (e) => {
+      setTimeout(() => warnClosing(this, e.chapter), 8000);          // the open tales that end with this chapter, said once (closing.js)
       const ch = cam.data.chapters[e.chapter - 1]; if (!ch) return;
-      hud.chapterCard({ n: e.chapter, title: T(ch.title), parva: T(ch.parva), event: T(ch.event) });
+      // after the pass card, never over it: "The Forest Years" was written across "Mission complete" on a phone
+      const show = () => {
+        clearTimeout(this.chapT);
+        if (this.passResult || this.passShown || this.failInfo) { this.chapT = setTimeout(show, 300); return; }
+        hud.chapterCard({ n: e.chapter, title: T(ch.title), parva: T(ch.parva), event: T(ch.event) });
+      };
+      show();
     });
   }
   // per frame (cheap: the HUD writes only on a change): the wheel and the "Next" line
@@ -563,7 +643,7 @@ class Game {
   }
   // the side of the hero's face the camera of a great choice takes: the first with no one between it and his face
   bigChoiceAngle() {
-    const head = this.heroHead().sub(this.root.position);
+    const head = this.face('hero').sub(this.root.position);
     for (const a of [0.45, -0.45, 0.9, -0.9, 0, 1.3, -1.3]) {
       const y = this.state.yaw + a; const cam = head.clone().addScaledVector(V(Math.sin(y), 0, Math.cos(y)), 1.75);
       const seg = cam.clone().sub(head); const len = seg.length(); seg.normalize();
@@ -641,10 +721,10 @@ class Game {
     return true;
   }
   choose(id) { if (this.choice) this.bus.emit('PlayerChoseOption', { conversation: this.choice.conversation, choiceId: id }); }
+  setMoon(on) { if (this.c.setMoon) this.c.setMoon(on); }        // tonight's moon, or none (the missions' weather clear_no_moon)
   setHour(h) {
     this.hour = h;
-    const name = h >= 5 && h < 9 ? 'morning' : h >= 9 && h < 13 ? 'noon' : h >= 13 && h < 17 ? 'afternoon' : 'evening';
-    const i = this.c.TIMES.findIndex((t) => t.name === name); if (i >= 0) this.c.setTime(i);
+    this.c.setHour(h);          // the light of the hour (main.js, src/render/night.js)
   }
 
   // ------------------------------------------------------------ NPC behaviour
@@ -654,11 +734,17 @@ class Game {
     const back = this.trail.slice(0, (m.trailAt ?? 0) + 1).reverse();
     m.task = 'go_home'; m.path = back.length ? back : [m.home.clone()]; m.path.push(m.home.clone());
   }
+  // the track keeps its last `keep` steps (doc 21 O2: it grew for the whole play); those walking it keep their place
+  trimTrail(keep) {
+    const k = this.trail.length - keep; if (k <= 0) return;
+    this.trail.splice(0, k);
+    for (const n of this.npcs.values()) if (n.trailAt != null) n.trailAt = Math.max(0, n.trailAt - k);
+  }
   updateNpcs(dt) {
     const hero = this.heroF0();
     // the player's track for walk-and-talk
     const last = this.trail[this.trail.length - 1];
-    if (last && flat(hero).distanceTo(flat(last)) > 0.7) this.trail.push(hero.clone());
+    if (last && flat(hero).distanceTo(flat(last)) > 0.7) { this.trail.push(hero.clone()); if (this.trail.length > 360) this.trimTrail(300); }
     const wanted = this.talkTargets();
     for (const n of this.npcs.values()) {
       n.breath += dt; n.speed = 0;
@@ -857,8 +943,7 @@ class Game {
   startArchery(e) {
     this.arch = { objectiveId: e.objectiveId, target: this.runner.ctx?.stage?.objectives.find((o) => o.id === e.objectiveId)?.target, minigame: e.minigame, total: e.params.arrows || e.params.max_shots || 5, left: e.params.arrows || e.params.max_shots || 5, hits: 0, need: this.runner.ctx?.stage?.objectives.find((o) => o.id === e.objectiveId)?.count || 1, inFlight: 0, done: false, draw: 0, drawing: false };
     this.flight.wind.copy(this.rangePerp).multiplyScalar((e.params.wind || 0) * 4);
-    this.hud.toast(this.hud.t('aim_help'), 6);
-    this.touchButtons(true);
+    this.touchButtons(true); this.bowLesson.begin();
   }
   stopArchery() { if (this.arch && this.arch.drawing) audio.bowCancel(); this.arch = null; this.aiming = false; this.hud.archery(null); this.flight.wind.set(0, 0, 0); this.touchButtons(false); if (this.nocked) { this.c.hero.obj.remove(this.nocked); this.nocked = null; } this.arc && (this.arc.visible = false); }
   aimDir() { const y = this.state.camYaw, p = this.state.camPitch; return V(Math.sin(y) * Math.cos(p), Math.sin(p), Math.cos(y) * Math.cos(p)); }
@@ -881,7 +966,7 @@ class Game {
   }
   shoot() {
     const a = this.arch; if (!a || a.left <= 0 || a.done) return;
-    const draw = a.draw; a.draw = 0; a.drawing = false;
+    const draw = a.draw; a.draw = 0; a.drawing = false; this.bowLesson.shot(draw);
     if (draw < 0.25) { audio.bowCancel(); return; }
     a.left--; a.inFlight++;
     const { from, vel } = this.shotVelocity(draw);
@@ -922,7 +1007,7 @@ class Game {
       if (n.gone || !n.loaded) continue;
       const base = this.sceneOf(n.pos);
       for (const h of [0.95, 1.45]) out.push({ id: n.id, kind: 'npc', owner: 'npc:' + n.id, centre: base.clone().add(V(0, h, 0)), radius: 0.28, attach: n.obj,
-        onHit: (arrow) => { if (arrow.owner === 'player') { n.hurt = true; this.bus.emit('NpcHurt', { entityId: n.id, byPlayer: true }); } return true; } });
+        onHit: (arrow) => { if (arrow.owner === 'player' && !accidental(this, n.id, this.sys.isFoe(n), { x: arrow.vel ? arrow.vel.x : 0, z: arrow.vel ? arrow.vel.z : 0 })) { n.hurt = true; this.bus.emit('NpcHurt', { entityId: n.id, byPlayer: true }); } return true; } });     // (an arrow that strays in a story fight: accident.js)
     }
     return out;
   }
@@ -947,6 +1032,9 @@ class Game {
     this.cine = { conv, shot: null };
     this.hud.letterboxOn(true);
     if (conv === 'c_the_test') { this.flash(); this.stageTest(); }
+    // a scene that says where the player stands (hero_at): there, facing the first who speaks, behind a short dark
+    const def = (this.def.dialogue || []).find((d) => d.id === conv), at = def && def.hero_at && this.locF0(def.hero_at);
+    if (at) { this.flash(); const n = this.npcByMission(def.lines[0].speaker); this.placeHero(at, n ? yawTo(at, n.pos) : undefined); }
   }
   endCine(silent) {
     if (!this.cine) return;
@@ -1022,10 +1110,12 @@ class Game {
     this.cine.line = e;
     const conv = this.def.dialogue.find((d) => d.id === e.conversation);
     const lines = conv.lines;
-    const ent = (sp) => (sp === 'hero' ? 'hero' : sp === 'narrator' ? null : this.npcByMission(sp));
+    // (the files name the hero who is played: p_sainik, p_bhanu, p_vasanti - he was nobody here, so the camera never looked at
+    // the player and never past him, and a man spoken to by a prince was seen over a third one's shoulder)
+    const ent = (sp) => (sp === 'hero' || sp === this.hub.world.heroId ? 'hero' : sp === 'narrator' ? null : this.npcByMission(sp));
     const speaker = ent(e.speaker);
     // who listens: the next other speaker of the conversation, else the one before, else the player
-    let listener = null;
+    let listener = lines[e.index] && lines[e.index].to ? ent(lines[e.index].to) : null;       // (the line may say it itself: "to")
     for (let i = e.index + 1; i < lines.length && !listener; i++) if (lines[i].speaker !== e.speaker && lines[i].speaker !== 'narrator') listener = ent(lines[i].speaker);
     for (let i = e.index - 1; i >= 0 && !listener; i--) if (lines[i].speaker !== e.speaker && lines[i].speaker !== 'narrator') listener = ent(lines[i].speaker);
     if (!listener && speaker !== 'hero') listener = 'hero';
@@ -1036,11 +1126,21 @@ class Game {
     if (other && other !== 'hero') this.state.yaw = yawTo(this.heroF0(), other.pos);
     this.cine.who = { speaker, listener, e };
   }
+  // where the face of one in a scene really is: by the head bone, so one who sits, kneels, lies or stands on a chariot is
+  // looked at, not the air above him; it glides after him, so the camera does not nod with every gesture
+  face(x) {
+    const at = x === 'hero' ? this.heroHead() : this.headOf(x), rig = x === 'hero' ? this.c.hero.rig : x.animalObj ? null : x.rig, b = rig && rig.bones && rig.bones['DEF-spine.006'], o = x === 'hero' ? this : x;
+    if (!b) return at;
+    const p = b.getWorldPosition(V()).add(V(0, 0.09, 0)); if (p.distanceTo(at) > 2.2) return at;
+    if (flat(p).distanceTo(flat(at)) < 0.35) { p.x = at.x; p.z = at.z; }
+    const was = o.faceAt, now = performance.now(), k = was && now - was.t < 500 && was.p.distanceTo(p) < 2.5 ? Math.min(1, (now - was.t) / 350) : 1;
+    const q = k < 1 ? was.p.clone().lerp(p, k) : p; o.faceAt = { p: q, t: now }; return q.clone();
+  }
   // the camera of a cutscene line: over the listener's shoulder at the speaker; wide and bird shots in Drona's test
   shot() {
     const w = this.cine && this.cine.who; if (!w) return null;
     const { speaker, listener, e } = w;
-    const pos = (x) => (x === 'hero' ? this.heroHead() : x ? this.headOf(x) : null);
+    const pos = (x) => (x ? this.face(x) : null);
     if (e.conversation === 'c_the_test' && this.staged && (e.key === 'd.ch01.test.9' || e.key === 'd.ch01.test.10' || e.speaker === 'narrator')) {
       const st = this.staged; const bird = this.sceneOf(st.bird);
       if (e.speaker === 'narrator' && e.key !== 'd.ch01.test.10') return { pos: this.sceneOf(st.spot).addScaledVector(st.toTree, -7).add(V(0, 2.6, 0)).addScaledVector(st.side, -1.5), look: bird.clone().add(V(0, -2.2, 0)) };
@@ -1056,7 +1156,12 @@ class Game {
     const S = pos(speaker), L = pos(listener);
     if (S && L) {
       const d = flat(S.clone().sub(L)).normalize(); const right = V(-d.z, 0, d.x);
-      return { pos: L.clone().addScaledVector(d, -0.95).addScaledVector(right, 0.55).add(V(0, 0.12, 0)), look: S.clone().add(V(0, -0.08, 0)) };
+      const low = Math.max(0, Math.min(1, (L.y - S.y - 0.3) / 0.5));       // he sits at the listener's feet: further out and higher, past the shoulder and the shield
+      const look = S.clone().add(V(0, -0.08, 0)), at = ([back, across, up]) => L.clone().addScaledVector(d, -back).addScaledVector(right, across).add(V(0, up, 0));
+      const over = [[0.95 + 0.15 * low, 0.55 + 0.3 * low, 0.12 + 0.25 * low], [0.95 + 0.15 * low, -0.55 - 0.3 * low, 0.12 + 0.25 * low], [0.1, 0.6, 0.15], [0.1, -0.6, 0.15], [-0.45, 0.35, 0.1]];
+      // the shoulder with a free view (a wall or a post was in the picture); looked for at each line, and again now and then
+      const now = performance.now(); if (!w.over || now > w.overT) { w.overT = now + 700; w.over = over.findIndex((o) => { const p = at(o); return this.lineOfSight(p, look) && !(this.c.treeAt && this.c.treeAt(p, 0.12)); }) + 1 || 1; }
+      return { pos: at(over[w.over - 1]), look };
     }
     if (S) return { pos: S.clone().add(V(2, 0.3, 2)), look: S };
     return null;
@@ -1081,7 +1186,7 @@ class Game {
     const q = p.clone().sub(this.root.position);
     for (const n of this.npcs.values()) if (!n.gone && (n.pos.x - q.x) ** 2 + (n.pos.z - q.z) ** 2 < 0.55 ** 2) return this.hud.name(n.npcId);
     if (this.tree && (this.tree.pos.x - q.x) ** 2 + (this.tree.pos.z - q.z) ** 2 < 0.6 ** 2) return 'tree';
-    return null;
+    return this.places ? this.places.bump(q, 0.2) : null;
   }
   update(dt) {
     // the floating origin moved: keep the mission's things where they are in the world
@@ -1098,7 +1203,7 @@ class Game {
     const objBlip = [...this.hud.blips.values()].find((b) => b.kind === 'objective');
     this.hud.objectiveDistance(objBlip ? flatM(this.hub.world.playerPosition(), objBlip.pos) : null);
     // after a pass: the screen comes when the last words are spoken
-    if (this.passResult && !this.passShown && !this.runner.dialogue.current) {
+    if (this.passResult && !this.passShown && !this.runner.dialogue.current && !this.runner.dialogue.queue.length) {
       // the last mission of the story: its ending plays instead of the pass screen (ui story.js)
       const end = this.campaign && this.campaign.takeEnding();
       if (end && this.onEnding) { this.passShown = true; this.endingRunning = true; this.onEnding(end); return; }
@@ -1111,13 +1216,16 @@ class Game {
     this.hud.tickCard(gdt);
     this.triggers.tick(gdt);
     this.runner.tick(gdt);
-    this.updateNpcs(gdt);
+    this.updateNpcs(gdt); this.swap.update(gdt);
+    this.places.tick(gdt); this.acting.update(gdt); this.leavers.update(gdt); this.offers.tick(gdt);
     this.updateStealth(gdt);
     this.flight.update(gdt);
     this.updateFalling(gdt);
     this.updatePickups();
     this.updateArchery(gdt);
     this.sys.update(gdt, (this.simT += gdt));
+    this.tallies.update(gdt);
+    this.army.tick(gdt);
     if (this.jobs) this.jobs.tick(gdt);
     this.heat.update(gdt);
     if (this.echoes) this.echoes.tick(gdt);
@@ -1125,8 +1233,11 @@ class Game {
     if (this.encounters) this.encounters.tick(gdt);
     if (this.tales) { this.tales.tick(gdt); this.jobpost.tick(gdt); }
     if (this.opening) this.opening.tick(gdt);
+    this.oneText.tick(gdt);
     if (this.endcards) this.endcards.tick(gdt);
     if (this.campaign) { this.campaign.tick(gdt); this.giverT = (this.giverT || 0) + gdt; if (this.giverT > 1) { this.giverT = 0; this.updateGivers(); } }
+    if (this.progressGuard) this.progressGuard.tick(gdt);
+    clearLine(this, gdt);                 // the scene's people step out of the line of fire (accident.js)
   }
   updatePickups() {
     const p = this.spent; if (!p || !this.runner.ctx) return;
@@ -1161,6 +1272,7 @@ class Game {
       this.arc.geometry.attributes.position.needsUpdate = true;
     }
     this.hud.archery({ total: a.total, left: a.left, hits: a.hits, need: a.need, aiming: this.aiming, draw: a.draw });
+    this.bowLesson.update();
   }
   // the person to greet: close by, in front of the hero, and someone the objective asks for first
   nearestTalkable(max = 3) {
@@ -1168,7 +1280,8 @@ class Game {
     const wanted = this.talkTargets();
     let best = null, bs = 1e9;
     for (const n of this.npcs.values()) {
-      if (n.gone) continue; const to = flat(n.pos).sub(flat(hero)); const d = to.length(); if (d > max) continue;
+      if (n.gone || !n.loaded || n.retired) continue; const to = flat(n.pos).sub(flat(hero)); const d = to.length(); if (d > max) continue;
+      if ((n.down || n.dead || n.task === 'fight_player' || n.task === 'flee') && !wanted.has(n.npcId) && !wanted.has(n.localId)) continue;   // no Talk to one who fights, runs or lies down
       const score = d + (1 - fwd.dot(to.normalize())) * 0.8 - (wanted.has(n.npcId) || wanted.has(n.localId) ? 1.5 : 0);
       if (score < bs) { bs = score; best = n; }
     }
@@ -1188,11 +1301,11 @@ class Game {
     const tp = this.tales && (this.tales.promptText() ?? this.jobpost.promptText()); if (typeof tp === 'string') { hud.prompt('E', tp || null); return; }
     const drop = this.droppedNear(); if (drop) { hud.prompt('E', `${hud.t('pick')}: ${hud.item(drop.item)}`); return; }
     const n = this.nearestTalkable(); if (n) { hud.prompt('E', `${hud.t('talk')}: ${hud.name(n.npcId)}`); return; }
-    const tv = this.travelNow(); if (tv) { hud.prompt('E', `${hud.t('travel')}: ${this.text(tv.mission.title)} · ${tv.km.toFixed(1)} km`); return; }
+    const tv = this.travelNow(); if (tv) { hud.prompt('E', `${hud.t('travel')}: ${this.text(tv.mission.title)} · ${tv.km.toFixed(1)}\u00a0km`); return; }
     hud.prompt(null);
   }
   travelNow() {
-    if (!this.campaign || this.runner.busy || this.campaign.travelling || this.endingRunning) return null;
+    if (!this.campaign || this.runner.busy || this.campaign.travelling || this.endingRunning || (this.jobs && this.jobs.run)) return null;      // (not in the middle of a job: "Go there" stood under a running clock)
     this.tvT = (this.tvT || 0) + 1; if (this.tvT % 10 && this.tvCache !== undefined) return this.tvCache;     // a few times a second is enough
     this.tvCache = this.campaign.travelOffer(); return this.tvCache;
   }
@@ -1223,7 +1336,7 @@ class Game {
     if (this.bigChoice && this.bigChoice.ang != null) {
       // close on the hero's face, slowly in: the moment is his (the face in the upper half, over the answers)
       const k = Math.min(1, this.bigChoice.t / 7); const e = k * k * (3 - 2 * k);
-      const head = this.heroHead(); const a = this.state.yaw + this.bigChoice.ang; const dir = V(Math.sin(a), 0, Math.cos(a));
+      const head = this.face('hero'); const a = this.state.yaw + this.bigChoice.ang; const dir = V(Math.sin(a), 0, Math.cos(a));
       const pos = head.clone().addScaledVector(dir, 1.75 - 0.6 * e).add(V(0, 0.02, 0));
       const top = this.world.heightAt(pos, true);
       if (top === null || top < pos.y - 0.3) { this.camera.position.copy(pos); this.camera.lookAt(head.clone().add(V(0, -0.32 + 0.08 * e, 0))); return true; }
@@ -1279,16 +1392,7 @@ class Game {
     if (e.button === 2 && this.rmbAim) { this.rmbAim = false; this.aiming = false; this.arch.drawing = false; this.arch.draw = 0; return; }
     if (e.button === 0 && this.arch.drawing) this.shoot();
   }
-  touchButtons(on) {
-    const box = this.hud.touch; box.innerHTML = '';
-    if (!on) return;
-    const mk = (label, cls) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'g-tbtn ' + cls; b.textContent = label; box.appendChild(b); return b; };
-    const aim = mk('AIM', 'aim'), draw = mk('DRAW', 'draw');
-    draw.dataset.down = '';            // acts on the press itself (src/ui/tap.js leaves it alone)
-    aim.addEventListener('click', () => { this.aiming = !this.aiming; aim.classList.toggle('on', this.aiming); });
-    draw.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!this.aiming) { this.aiming = true; aim.classList.add('on'); } if (this.arch) this.arch.drawing = true; });
-    draw.addEventListener('pointerup', () => { if (this.arch && this.arch.drawing) this.shoot(); });
-  }
+  touchButtons(on) { (this.bowLesson = this.bowLesson || new BowLesson(this)).buttons(on); }      // (bow_lesson.js)
   setHelp() {
     const h = document.getElementById('help'); if (!h) return;
     const hi = this.hud.lang === 'hi';
@@ -1395,21 +1499,36 @@ class Game {
     el.style.display = show ? 'block' : 'none';
     this.placeLabelName = name; this.placeLabelShown = show;
   }
+  // is his body on the screen: loaded, shown, and no wall between (looked at now and then; no name floats over an empty
+  // place while the body loads, or on the wall he stands behind)
+  inSight(n) {
+    const now = performance.now(); if (n.sightT && now < n.sightT) return n.sight;
+    n.sightT = now + 350 + Math.random() * 150;
+    const solid = n.animalObj || (n.rig ? n.rig.root : n.obj); let up = solid; while (up && up !== n.obj.parent) { if (!up.visible) return (n.sight = false); up = up.parent; }
+    const cam = this.camera.position; const h = this.headOf(n);
+    return (n.sight = this.lineOfSight(cam, h) || this.lineOfSight(cam, h.add(V(0, -0.8, 0))));
+  }
   // names over the mission's people close by, the stealth eye, and (in the debug view, I) the stand-in note: a player
   // never sees a word of the build
   updateTags() {
     const box = document.getElementById('labels'); const cam = this.camera; const w = innerWidth, h = innerHeight;
     const bub = this.c.heroControls && this.c.heroControls.social ? this.c.heroControls.social.bubbles : null;     // a person speaking in a bubble: the bubble, not his name under it
+    const put = [];          // the plates of this frame: two people close together do not cover each other's name, the later one goes above
     for (const n of this.npcs.values()) {
       let el = this.tags.get(n.id);
       if (!el) { el = document.createElement('div'); el.className = 'label g-tag'; box.appendChild(el); this.tags.set(n.id, el); el.dataset.npc = n.npcId; }
       const p = this.headOf(n).add(V(0, 0.35, 0)); const dist = p.distanceTo(cam.position); p.project(cam);
-      const show = !this.cine && !this.failInfo && !(bub && bub.has('mission:' + n.id)) && dist < 22 && p.z < 1 && p.z > -1 && Math.abs(p.x) < 1.1 && Math.abs(p.y) < 1.1 && !inTopBand((-p.y * 0.5 + 0.5) * h) && !inFeed((p.x * 0.5 + 0.5) * w, (-p.y * 0.5 + 0.5) * h);
+      const show = n.loaded && !n.retired && !this.cine && !this.failInfo && !(bub && bub.has('mission:' + n.id)) && dist < 22 && p.z < 1 && p.z > -1 && Math.abs(p.x) < 1.1 && Math.abs(p.y) < 1.1 && !inTopBand((-p.y * 0.5 + 0.5) * h) && !inFeed((p.x * 0.5 + 0.5) * w, (-p.y * 0.5 + 0.5) * h) && this.inSight(n);
       el.style.display = show || n.meter > 0 ? 'block' : 'none';
       if (!show && !(n.meter > 0)) continue;
       const html = `${this.hud.name(n.npcId)}${n.standIn && document.body.classList.contains('debug') ? ' <small>· stand-in</small>' : ''}` + (n.meter > 0 ? `<i class="eye" style="--m:${n.meter.toFixed(2)}"></i>` : '');
-      if (el.innerHTML !== html) el.innerHTML = html;
-      el.style.left = `${(p.x * 0.5 + 0.5) * w}px`; el.style.top = `${(-p.y * 0.5 + 0.5) * h}px`;
+      if (el.innerHTML !== html) { el.innerHTML = html; n.tagW = 0; }
+      if (!html) { el.style.display = 'none'; continue; }          // nobody's name: no empty plate
+      const x = (p.x * 0.5 + 0.5) * w; let y = (-p.y * 0.5 + 0.5) * h; n.tagW = n.tagW || el.offsetWidth; n.tagH = n.tagH || el.offsetHeight || 18;
+      for (let k = 0; k < 4; k++) { const o = put.find((q) => Math.abs(q.x - x) < (q.w + n.tagW) / 2 && Math.abs(q.y - y) < n.tagH + 1); if (!o) break; y = o.y - n.tagH - 2; }
+      if (inTopBand(y)) { el.style.display = 'none'; continue; }       // pushed up into the line of what to do
+      put.push({ x, y, w: n.tagW });
+      el.style.left = `${x}px`; el.style.top = `${y}px`;
     }
   }
 
@@ -1418,6 +1537,9 @@ class Game {
     const g = this;
     return {
       heat: g.heat.testApi(),
+      army: () => g.army.testApi(),       // the armies on the field (army.js)
+      acting: g.acting.testApi(),
+      comings: { leavers: () => ({ ...g.leavers.counts, now: g.leavers.list.size }), offers: () => g.offers.state(), retire: (id) => g.leavers.retire(id) },
       card: missionCardTest(g),           // the start and fail cards (mission_card.js)
       state: () => {
         const r = g.runner, ctx = r.ctx;
@@ -1575,6 +1697,7 @@ class Game {
       plan: () => g.sys.plan.testApi(),           // the plan card of a mission's approaches (approach.js)
       opening: () => (g.opening ? g.opening.testApi() : null),
       endcards: () => (g.endcards ? g.endcards.testApi() : null),
+      progress: () => (g.progressGuard ? g.progressGuard.testApi() : null),
       autopilot: (opts) => { if (!g.autopilot) g.autopilot = new Autopilot(g, opts || {}); else if (opts) g.autopilot.configure(opts); return g.autopilot.api(); },
       debug: () => {
         const r = (v) => v && [Math.round(v.x * 10) / 10, Math.round(v.y * 10) / 10, Math.round(v.z * 10) / 10];

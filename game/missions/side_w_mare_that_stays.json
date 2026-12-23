@@ -1,0 +1,1208 @@
+{
+  "schema_version": "1.0",
+  "id": "side_w_mare_that_stays",
+  "kind": "wanderer",
+  "title": {
+    "key": "m.side_w_mare_that_stays.title",
+    "en": "The Mare That Will Not Leave",
+    "hi": "घोड़ी जो जाती नहीं"
+  },
+  "summary": {
+    "key": "m.side_w_mare_that_stays.summary",
+    "en": "A war horse stands over her fallen rider and lets nobody near. An old groom asks Bhanu to bring her in.",
+    "hi": "एक युद्ध-घोड़ी अपने गिरे सवार पर खड़ी है और किसी को पास नहीं आने देती। एक बूढ़ा साईस भानु से उसे लाने को कहता है।"
+  },
+  "tags": [
+    "wanderer",
+    "war",
+    "kurukshetra",
+    "night",
+    "horse",
+    "choice"
+  ],
+  "giver": {
+    "npc": "npc_x_old_groom",
+    "office": "wanderer",
+    "location": "loc_grooms_fire",
+    "blip": {
+      "icon": "wanderer",
+      "color": "white",
+      "short_range": true
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "chapter_at_least",
+        "value": 14
+      },
+      {
+        "type": "not",
+        "of": [
+          {
+            "type": "chapter_at_least",
+            "value": 17
+          }
+        ]
+      }
+    ],
+    "hours": {
+      "from": 18.5,
+      "to": 24
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "talk_to_npc",
+    "npc": "npc_x_old_groom",
+    "location": "loc_grooms_fire",
+    "radius_m": 5,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_bhanu",
+    "outfit": "own"
+  },
+  "kings_men": {
+    "allowed": false
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 2,
+    "on_death": "wake_at_healer"
+  },
+  "replay": {
+    "allowed": true
+  },
+  "start_stage": "fire",
+  "stages": [
+    {
+      "id": "fire",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "groom",
+          "npc": "npc_x_old_groom",
+          "model": "groom_old",
+          "location": "loc_grooms_fire"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "fire",
+          "model": "camp_fire",
+          "location": "loc_grooms_fire"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "fodder",
+          "model": "fodder_bundle_x3",
+          "location": "loc_grooms_fire"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "pots",
+          "model": "water_jars_x2",
+          "location": "loc_grooms_fire"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "mare",
+          "npc": "npc_x_war_mare",
+          "model": "horse_bay",
+          "location": "loc_mare_spot"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "fallen",
+          "model": "dead_covered_x3",
+          "location": "loc_mare_spot"
+        },
+        {
+          "do": "set_flag",
+          "flag": "wan.mare.moved",
+          "value": false
+        },
+        {
+          "do": "set_flag",
+          "flag": "wan.mare.end",
+          "value": ""
+        },
+        {
+          "do": "set_flag",
+          "flag": "wan.mare.fought",
+          "value": false
+        }
+      ],
+      "objectives": [
+        {
+          "id": "groom",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_w_mare_that_stays.o.groom",
+            "en": "Speak with the old groom.",
+            "hi": "बूढ़े साईस से बात करो।"
+          },
+          "target": "npc_x_old_groom",
+          "params": {
+            "conversation": "c_groom"
+          }
+        }
+      ],
+      "next": "near"
+    },
+    {
+      "id": "near",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "rider",
+          "npc": "npc_x_wounded_rider",
+          "model": "soldier_lying",
+          "location": "loc_mare_spot"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "harness",
+          "model": "broken_chariot",
+          "location": "loc_mare_spot"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "go",
+          "type": "go_to",
+          "hud": {
+            "key": "m.side_w_mare_that_stays.o.go",
+            "en": "Walk to the mare. Slowly.",
+            "hi": "घोड़ी के पास जाओ। धीरे।"
+          },
+          "location": "loc_mare_spot",
+          "radius_m": 9
+        }
+      ],
+      "next": "still"
+    },
+    {
+      "id": "still",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_warns"
+        },
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "m.side_w_mare_that_stays.hint.still",
+            "en": "Stand still. Let her look.",
+            "hi": "स्थिर रहो। उसे देखने दो।"
+          },
+          "seconds": 6
+        }
+      ],
+      "objectives": [
+        {
+          "id": "stand",
+          "type": "wait",
+          "hud": {
+            "key": "m.side_w_mare_that_stays.o.stand",
+            "en": "Do not move. Let her look.",
+            "hi": "हिलो मत। उसे देखने दो।"
+          },
+          "params": {
+            "seconds": 12,
+            "stay_in_radius_m": 2.5,
+            "moved_flag": "wan.mare.moved"
+          }
+        }
+      ],
+      "next": "feed"
+    },
+    {
+      "id": "feed",
+      "on_enter": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_hungry"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "grass",
+          "type": "collect",
+          "hud": {
+            "key": "m.side_w_mare_that_stays.o.grass",
+            "en": "Fetch green fodder from the fire.",
+            "hi": "आग के पास से हरा चारा लाओ।"
+          },
+          "target": "item_fodder_green",
+          "location": "loc_grooms_fire",
+          "count": 1
+        },
+        {
+          "id": "water",
+          "type": "collect",
+          "hud": {
+            "key": "m.side_w_mare_that_stays.o.water",
+            "en": "Fetch a pot of water.",
+            "hi": "पानी का एक घड़ा लाओ।"
+          },
+          "target": "item_water_pot",
+          "location": "loc_grooms_fire",
+          "count": 1
+        }
+      ],
+      "next": "breath"
+    },
+    {
+      "id": "breath",
+      "objectives": [
+        {
+          "id": "back",
+          "type": "go_to",
+          "hud": {
+            "key": "m.side_w_mare_that_stays.o.back",
+            "en": "Bring them to the mare.",
+            "hi": "घोड़ी के पास ले जाओ।"
+          },
+          "location": "loc_mare_spot",
+          "radius_m": 5
+        }
+      ],
+      "next": "breath_talk"
+    },
+    {
+      "id": "breath_talk",
+      "on_enter": [
+        {
+          "do": "take_item",
+          "item": "item_fodder_green",
+          "amount": 1
+        },
+        {
+          "do": "perform",
+          "id": "mare",
+          "act": "idle"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "see",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_w_mare_that_stays.o.see",
+            "en": "Look where her nose is.",
+            "hi": "देखो उसकी नाक कहाँ है।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_breath"
+          }
+        }
+      ],
+      "next": "ropes"
+    },
+    {
+      "id": "ropes",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "trader_a",
+          "npc": "npc_x_young_horse_trader",
+          "model": "rough_young",
+          "location": "loc_mare_spot"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "trader_b",
+          "npc": "npc_x_horse_trader",
+          "model": "merchant_heavy",
+          "location": "loc_mare_spot"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "traders",
+          "type": "choose",
+          "hud": {
+            "key": "m.side_w_mare_that_stays.o.traders",
+            "en": "Two men come with ropes.",
+            "hi": "दो आदमी रस्सी लिए आते हैं।"
+          },
+          "target": "npc_x_horse_trader",
+          "params": {
+            "conversation": "c_ropes"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "wan.mare.end",
+            "equals": "fight"
+          },
+          "goto": "brawl"
+        },
+        {
+          "if": {
+            "type": "flag",
+            "flag": "wan.mare.end",
+            "equals": "sold"
+          },
+          "goto": "carry_alone"
+        },
+        {
+          "goto": "carry"
+        }
+      ]
+    },
+    {
+      "id": "brawl",
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "trader_a",
+          "task": "fight_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "trader_b",
+          "task": "fight_player"
+        },
+        {
+          "do": "set_flag",
+          "flag": "wan.mare.fought",
+          "value": true
+        }
+      ],
+      "objectives": [
+        {
+          "id": "beat",
+          "type": "defeat",
+          "hud": {
+            "key": "m.side_w_mare_that_stays.o.beat",
+            "en": "Drive the rope men off.",
+            "hi": "रस्सी वालों को भगाओ।"
+          },
+          "target": "npc_x_young_horse_trader",
+          "count": 2,
+          "params": {
+            "group": [
+              "npc_x_young_horse_trader",
+              "npc_x_horse_trader"
+            ],
+            "nonlethal": true
+          }
+        }
+      ],
+      "next": "carry"
+    },
+    {
+      "id": "carry",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "despawn",
+          "id": "trader_a"
+        },
+        {
+          "do": "despawn",
+          "id": "trader_b"
+        },
+        {
+          "do": "despawn",
+          "id": "rider"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "litter",
+          "model": "suta_wounded",
+          "location": "loc_mare_spot"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "mother",
+          "npc": "npc_x_water_mother",
+          "model": "grandmother_old",
+          "location": "loc_field_middle"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "cart",
+          "model": "ox_cart",
+          "location": "loc_field_middle"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "lamp",
+          "model": "lamp_post",
+          "location": "loc_field_middle"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "mare",
+          "task": "follow_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_road"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "litter",
+          "type": "deliver",
+          "hud": {
+            "key": "m.side_w_mare_that_stays.o.litter",
+            "en": "Carry the rider to the water cart.",
+            "hi": "सवार को पानी की गाड़ी तक ले जाओ।"
+          },
+          "target": "obj_litter",
+          "location": "loc_field_middle",
+          "radius_m": 9,
+          "params": {
+            "carry": true,
+            "cut_to_m": 110
+          }
+        }
+      ],
+      "next": "handed"
+    },
+    {
+      "id": "carry_alone",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "trader_a",
+          "task": "walk_to",
+          "location": "loc_grooms_fire"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "trader_b",
+          "task": "walk_to",
+          "location": "loc_grooms_fire"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "mare",
+          "task": "walk_to",
+          "location": "loc_grooms_fire"
+        },
+        {
+          "do": "despawn",
+          "id": "rider"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "litter",
+          "model": "suta_wounded",
+          "location": "loc_mare_spot"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "mother",
+          "npc": "npc_x_water_mother",
+          "model": "grandmother_old",
+          "location": "loc_field_middle"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "cart",
+          "model": "ox_cart",
+          "location": "loc_field_middle"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "lamp",
+          "model": "lamp_post",
+          "location": "loc_field_middle"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_road_sold"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "litter",
+          "type": "deliver",
+          "hud": {
+            "key": "m.side_w_mare_that_stays.o.litter_sold",
+            "en": "Carry the rider to the water cart.",
+            "hi": "सवार को पानी की गाड़ी तक ले जाओ।"
+          },
+          "target": "obj_litter",
+          "location": "loc_field_middle",
+          "radius_m": 9,
+          "params": {
+            "carry": true,
+            "cut_to_m": 110
+          }
+        }
+      ],
+      "next": "handed_sold"
+    },
+    {
+      "id": "handed",
+      "on_enter": [
+        {
+          "do": "despawn",
+          "id": "litter"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "rider2",
+          "npc": "npc_x_wounded_rider",
+          "model": "soldier_lying",
+          "location": "loc_field_middle"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "offer",
+          "type": "choose",
+          "hud": {
+            "key": "m.side_w_mare_that_stays.o.offer",
+            "en": "Hear what the rider says.",
+            "hi": "सुनो, सवार क्या कहता है।"
+          },
+          "target": "npc_x_wounded_rider",
+          "params": {
+            "conversation": "c_offer"
+          }
+        }
+      ],
+      "next": "pass"
+    },
+    {
+      "id": "handed_sold",
+      "on_enter": [
+        {
+          "do": "despawn",
+          "id": "litter"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "rider2",
+          "npc": "npc_x_wounded_rider",
+          "model": "soldier_lying",
+          "location": "loc_field_middle"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "ask",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_w_mare_that_stays.o.ask_sold",
+            "en": "Hear what the rider says.",
+            "hi": "सुनो, सवार क्या कहता है।"
+          },
+          "target": "npc_x_wounded_rider",
+          "params": {
+            "conversation": "c_where"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_mare",
+      "when": {
+        "type": "npc_hurt_by_player",
+        "npc": "npc_x_war_mare"
+      },
+      "reason": {
+        "key": "m.side_w_mare_that_stays.f.hurt_mare",
+        "en": "You struck the mare. She will never trust a hand again.",
+        "hi": "तुमने घोड़ी को मारा। अब वह किसी हाथ पर भरोसा नहीं करेगी।"
+      }
+    },
+    {
+      "id": "hurt_groom",
+      "when": {
+        "type": "npc_hurt_by_player",
+        "npc": "npc_x_old_groom"
+      },
+      "reason": {
+        "key": "m.side_w_mare_that_stays.f.hurt_groom",
+        "en": "You struck an old man.",
+        "hi": "तुमने एक बूढ़े को मारा।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_groom",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_old_groom",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_w_mare_that_stays.c_groom.1",
+            "en": "Suta, you know horses. Look there. She has stood since the third watch of the day.",
+            "hi": "सूत, तुम घोड़ों को जानते हो। उधर देखो। वह तीसरे पहर से खड़ी है।"
+          },
+          "anim": "point"
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_w_mare_that_stays.c_groom.2",
+            "en": "Whose is she?",
+            "hi": "किसकी है?"
+          }
+        },
+        {
+          "speaker": "npc_x_old_groom",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_w_mare_that_stays.c_groom.3",
+            "en": "Some rider of the hills. He lies under her. She broke two ribs of my boy.",
+            "hi": "पहाड़ों के किसी सवार की। वह उसके नीचे पड़ा है। मेरे लड़के की दो पसलियाँ तोड़ दीं।"
+          }
+        },
+        {
+          "speaker": "npc_x_old_groom",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_w_mare_that_stays.c_groom.4",
+            "en": "At dawn the lines will run over her. Bring her in, or cut her throat gently.",
+            "hi": "भोर में सेनाएँ उस पर से दौड़ेंगी। उसे ले आओ, या धीरे से गला काट दो।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "stern",
+          "text": {
+            "key": "d.side_w_mare_that_stays.c_groom.5",
+            "en": "I have never cut a horse. I will talk to her.",
+            "hi": "मैंने कभी घोड़ा नहीं काटा। मैं उससे बात करूँगा।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_warns",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "p_bhanu",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_mare_that_stays.c_warns.1",
+            "en": "Easy, girl. I am only a driver. I have no rope.",
+            "hi": "शांत, बेटी। मैं बस सारथी हूँ। मेरे पास रस्सी नहीं।"
+          }
+        },
+        {
+          "speaker": "narrator",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_w_mare_that_stays.c_warns.2",
+            "en": "She lays her ears back and lifts one hoof.",
+            "hi": "वह कान पीछे करती है और एक खुर उठाती है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_hungry",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_mare_that_stays.c_hungry.1",
+            "en": "Her ears come forward. She has not eaten since dawn.",
+            "hi": "उसके कान आगे आते हैं। भोर से उसने कुछ नहीं खाया।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_mare_that_stays.c_hungry.2",
+            "en": "Grass and water, then. Do not go away.",
+            "hi": "तो घास और पानी। कहीं जाना मत।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_breath",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_w_mare_that_stays.c_breath.1",
+            "en": "She will not eat. She pushes the green stalks to the rider’s face.",
+            "hi": "वह खाती नहीं। हरे डंठल सवार के मुँह तक सरका देती है।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_w_mare_that_stays.c_breath.2",
+            "en": "He is past eating, girl. ... Wait.",
+            "hi": "अब ये नहीं खाएँगे, बेटी। ... रुको।"
+          },
+          "anim": "kneel"
+        },
+        {
+          "speaker": "narrator",
+          "mood": "urgent",
+          "text": {
+            "key": "d.side_w_mare_that_stays.c_breath.3",
+            "en": "The stalks move. In, and out.",
+            "hi": "डंठल हिलते हैं। भीतर, और बाहर।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "urgent",
+          "text": {
+            "key": "d.side_w_mare_that_stays.c_breath.4",
+            "en": "He breathes! You stood here all day to say that, and we threw stones.",
+            "hi": "ये साँस ले रहे हैं! दिन भर तुम यही कहने खड़ी रहीं, और हमने पत्थर फेंके।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_ropes",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_horse_trader",
+          "mood": "proud",
+          "text": {
+            "key": "d.side_w_mare_that_stays.c_ropes.1",
+            "en": "Well done, suta. She let you close. We take her from here.",
+            "hi": "शाबाश, सूत। उसने तुम्हें पास आने दिया। आगे हम ले जाएँगे।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "stern",
+          "text": {
+            "key": "d.side_w_mare_that_stays.c_ropes.2",
+            "en": "Her rider is alive.",
+            "hi": "इसका सवार ज़िंदा है।"
+          }
+        },
+        {
+          "speaker": "npc_x_young_horse_trader",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_w_mare_that_stays.c_ropes.3",
+            "en": "By dawn he is not. Three nishka for you, and you saw nothing.",
+            "hi": "भोर तक नहीं रहेगा। तुम्हें तीन निष्क, और तुमने कुछ नहीं देखा।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "shame",
+          "text": {
+            "key": "d.side_w_mare_that_stays.c_ropes.shame",
+            "en": "Touch her. She broke two ribs today. Yours look thin.",
+            "hi": "छूकर देखो। आज दो पसलियाँ तोड़ चुकी है। तुम्हारी तो पतली हैं।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "wan.mare.end",
+              "value": "talked"
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 15
+            }
+          ]
+        },
+        {
+          "id": "fight",
+          "text": {
+            "key": "d.side_w_mare_that_stays.c_ropes.fight",
+            "en": "Drop the ropes, or I drop you.",
+            "hi": "रस्सी गिराओ, नहीं तो मैं तुम्हें गिराऊँगा।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "wan.mare.end",
+              "value": "fight"
+            }
+          ]
+        },
+        {
+          "id": "sell",
+          "text": {
+            "key": "d.side_w_mare_that_stays.c_ropes.sell",
+            "en": "Three nishka. But I take the man.",
+            "hi": "तीन निष्क। पर आदमी को मैं ले जाऊँगा।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "wan.mare.end",
+              "value": "sold"
+            },
+            {
+              "do": "add_nishka",
+              "amount": 3
+            },
+            {
+              "do": "add_dharma",
+              "amount": -6
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_road",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_horse_trader",
+          "mood": "angry",
+          "text": {
+            "key": "d.side_w_mare_that_stays.c_road.1",
+            "en": "Mad driver. Mad horse.",
+            "hi": "पागल सारथी। पागल घोड़ी।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_mare_that_stays.c_road.2",
+            "en": "Up, brother. Your horse will walk behind. She does not ask where.",
+            "hi": "उठो, भाई। तुम्हारी घोड़ी पीछे चलेगी। वह नहीं पूछती कहाँ।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_road_sold",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_w_mare_that_stays.c_road_sold.1",
+            "en": "They tie her head low. She looks back until the dark takes her.",
+            "hi": "वे उसका सिर नीचे बाँध देते हैं। वह अँधेरे तक मुड़कर देखती है।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_w_mare_that_stays.c_road_sold.2",
+            "en": "Up, brother. You are alive. Hold on to that.",
+            "hi": "उठो, भाई। तुम ज़िंदा हो। उसी को थामे रहो।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_offer",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_water_mother",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_mare_that_stays.c_offer.1",
+            "en": "He is awake. The leg must go, but the man will stay.",
+            "hi": "होश आ गया। पैर जाएगा, पर आदमी रहेगा।"
+          }
+        },
+        {
+          "speaker": "npc_x_wounded_rider",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_mare_that_stays.c_offer.2",
+            "en": "They tell me what you did. I will not ride again. Take her, driver.",
+            "hi": "सबने बताया तुमने क्या किया। मैं अब सवारी नहीं करूँगा। इसे तुम ले लो, सारथी।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_w_mare_that_stays.c_offer.3",
+            "en": "(The mare stands with her chin on his shoulder.)",
+            "hi": "(घोड़ी उसके कंधे पर ठुड्डी टिकाए खड़ी है।)"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "leave_her",
+          "text": {
+            "key": "d.side_w_mare_that_stays.c_offer.leave_her",
+            "en": "She did not stand there for me. Keep her. She can pull a plough.",
+            "hi": "वह मेरे लिए नहीं खड़ी थी। इसे रखो। हल भी खींच लेगी।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "wan.mare.end",
+              "value": "stayed"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 4
+            }
+          ]
+        },
+        {
+          "id": "take_her",
+          "text": {
+            "key": "d.side_w_mare_that_stays.c_offer.take_her",
+            "en": "I will drive her well. You have my word.",
+            "hi": "मैं इसे अच्छे से हाँकूँगा। वचन देता हूँ।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "wan.mare.end",
+              "value": "taken"
+            }
+          ]
+        },
+        {
+          "id": "no_war",
+          "text": {
+            "key": "d.side_w_mare_that_stays.c_offer.no_war",
+            "en": "Then no war for her. I will send her to the river pastures.",
+            "hi": "तो इसके लिए अब युद्ध नहीं। मैं इसे नदी के चरागाह भेजूँगा।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "wan.mare.end",
+              "value": "pasture"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_where",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_wounded_rider",
+          "mood": "afraid",
+          "text": {
+            "key": "d.side_w_mare_that_stays.c_where.1",
+            "en": "Where is she? She was here. I heard her all day.",
+            "hi": "वह कहाँ है? यहीं थी। दिन भर उसकी साँस सुनी।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_w_mare_that_stays.c_where.2",
+            "en": "Men came with ropes.",
+            "hi": "कुछ आदमी रस्सी लेकर आए थे।"
+          }
+        },
+        {
+          "speaker": "npc_x_wounded_rider",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_w_mare_that_stays.c_where.3",
+            "en": "And you?",
+            "hi": "और तुम?"
+          }
+        },
+        {
+          "speaker": "narrator",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_w_mare_that_stays.c_where.4",
+            "en": "Bhanu looks at his own hands.",
+            "hi": "भानु अपने ही हाथों को देखता है।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "statue",
+      "text": {
+        "key": "m.side_w_mare_that_stays.medal.statue",
+        "en": "Stand still until the mare trusts you.",
+        "hi": "घोड़ी के भरोसे तक बिना हिले खड़े रहो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "wan.mare.moved",
+            "equals": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "no_blows",
+      "text": {
+        "key": "m.side_w_mare_that_stays.medal.no_blows",
+        "en": "Send the rope men away without a blow.",
+        "hi": "बिना मारे रस्सी वालों को लौटाओ।"
+      },
+      "check": {
+        "type": "all",
+        "of": [
+          {
+            "type": "not",
+            "of": [
+              {
+                "type": "flag",
+                "flag": "wan.mare.fought",
+                "equals": true
+              }
+            ]
+          },
+          {
+            "type": "not",
+            "of": [
+              {
+                "type": "flag",
+                "flag": "wan.mare.end",
+                "equals": "sold"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "together",
+      "text": {
+        "key": "m.side_w_mare_that_stays.medal.together",
+        "en": "Leave the mare with her rider.",
+        "hi": "घोड़ी को उसके सवार के पास रहने दो।"
+      },
+      "check": {
+        "type": "flag",
+        "flag": "wan.mare.end",
+        "equals": "stayed"
+      }
+    }
+  ],
+  "rewards": {
+    "xp": 130,
+    "skill_xp": {
+      "ashva": 25
+    }
+  },
+  "outcomes": [
+    {
+      "id": "stayed",
+      "when": {
+        "type": "flag",
+        "flag": "wan.mare.end",
+        "equals": "stayed"
+      },
+      "rewards": {
+        "dharma": 2,
+        "skill_xp": {
+          "ashva": 20
+        },
+        "flags": {
+          "side_w_mare_that_stays.done": true
+        }
+      }
+    },
+    {
+      "id": "taken",
+      "when": {
+        "type": "flag",
+        "flag": "wan.mare.end",
+        "equals": "taken"
+      },
+      "rewards": {
+        "nishka": 2,
+        "standing": {
+          "city": 1
+        },
+        "flags": {
+          "side_w_mare_that_stays.done": true
+        }
+      }
+    },
+    {
+      "id": "pasture",
+      "when": {
+        "type": "flag",
+        "flag": "wan.mare.end",
+        "equals": "pasture"
+      },
+      "rewards": {
+        "dharma": 1,
+        "flags": {
+          "side_w_mare_that_stays.done": true
+        }
+      }
+    },
+    {
+      "id": "sold",
+      "rewards": {
+        "standing": {
+          "city": -1
+        },
+        "flags": {
+          "side_w_mare_that_stays.done": true
+        }
+      }
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Horses and drivers fall in great numbers in the war books; grooms and drivers go over the field after sunset (Bhishma to Shalya Parva). Fighting stops at sunset except in the night of day 14."
+    },
+    {
+      "kind": "design",
+      "note": "The mare, her rider, the old groom and the men with ropes are our invention. The rider is from the hill countries that fight in both armies; his side is not told on purpose."
+    },
+    {
+      "kind": "design",
+      "note": "Remembered later: with wan.mare.end = stayed the rider lends the mare for the first furrow in side_w_first_furrow (chapter 18)."
+    }
+  ]
+}
