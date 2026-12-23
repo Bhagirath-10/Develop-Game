@@ -197,6 +197,9 @@
   },
   "replay": { "allowed": true},
   "start_stage": "the_plan",
+  "fail_tips": {
+    "died": {"key": "m.ch04_deed_the_tunnel.tip.died", "en": "Watch the ground. Leave the red ring.", "hi": "ज़मीन देखो। लाल घेरे से बाहर निकलो।"}
+  },
   "stages": [
     {
       "id": "the_plan",
@@ -260,6 +263,7 @@
             "hi": "साथी चुनो।"
           },
           "params": {
+            "hired_flag": {"flag": "ch04.crew_hired_outside", "roles": ["miner", "boatman"], "best": ["npc_khanaka", "npc_x_vidura_boatman"]},
             "from": "crew"
           }
         }
@@ -281,6 +285,8 @@
       "id": "last_earth",
       "checkpoint": true,
       "on_enter": [
+        {"do": "set_npc_task", "id": "miner", "task": "follow_player"},
+        {"do": "spawn_prop", "id": "lac_house_big", "model": "lac_house_new", "location": "loc_lac_house"},
         {
           "do": "spawn_prop",
           "id": "obj_earth_baskets",
@@ -290,26 +296,32 @@
         {
           "do": "play_dialogue",
           "conversation": "c_dig"
-        }
+        },
+        {"do": "spawn_npc", "id": "purochana_men", "npc": "npc_s_palace_guard", "model": "guard_night", "location": "loc_purochana_post"}
       ],
       "objectives": [
         {
           "id": "carry_earth",
-          "type": "deliver",
+          "type": "collect",
           "hud": {
             "key": "m.ch04_deed_the_tunnel.o.carry_earth",
-            "en": "Carry the last baskets of earth from the tunnel to the ditch, unseen (8).",
-            "hi": "सुरंग की आखिरी टोकरियाँ बिना दिखे खाई तक ढोओ (8)।"
+            "en": "Carry the last earth to the ditch (3). Hide from the guard!",
+            "hi": "आख़िरी मिट्टी खाई तक ले जाओ (3)। पहरेदार से छिपो!"
           },
           "target": "obj_earth_baskets",
-          "count": 8,
-          "location": "loc_earth_ditch",
-          "radius_m": 4,
+          "count": 3,
           "params": {
+            "half_seen_flag": "ch04.tunnel_half_seen",
             "watchers": [
               "purochana_men"
             ],
-            "walk_only": true
+            "walk_only": true,
+            "carry_to": "loc_earth_ditch",
+            "start_at": "loc_lac_house",
+            "detect_flag": "ch04.earth_seen",
+            "sight_m": 15,
+            "detect_meter_s": 1.8,
+            "comes_and_goes": {"who": "purochana_men", "at": "loc_earth_ditch", "away_m": 32, "gone_s": 14, "stay_s": 4}
           }
         }
       ],
@@ -355,7 +367,8 @@
             "hi": "सरकंडों में छिपी नाव जाँचो।"
           },
           "location": "loc_reed_bed_hindon",
-          "radius_m": 5
+          "radius_m": 5,
+          "params": {"start_at": "loc_hindon_river_watch"}
         },
         {
           "id": "lamp",
@@ -367,7 +380,8 @@
           },
           "target": "item_shuttered_lamp",
           "location": "loc_reed_bed_hindon",
-          "radius_m": 3
+          "radius_m": 3,
+          "params": {"after": "check_boat"}
         }
       ],
       "next": "feast"
@@ -376,6 +390,7 @@
       "id": "feast",
       "checkpoint": true,
       "on_enter": [
+        {"do": "spawn_prop", "id": "lac_house_big", "model": "lac_house_new", "location": "loc_lac_house"},
         {
           "do": "set_time",
           "hour": 20
@@ -472,7 +487,8 @@
           },
           "show_blip": false,
           "params": {
-            "conversation": "c_feast"
+            "conversation": "c_feast",
+            "after": "switch"
           }
         },
         {
@@ -485,7 +501,8 @@
           },
           "target": "npc_s_palace_guard",
           "location": "loc_lac_house",
-          "radius_m": 3
+          "radius_m": 3,
+          "params": {"after": "watch_feast", "start_at": "loc_lac_house"}
         }
       ],
       "on_exit": [
@@ -504,6 +521,8 @@
           "do": "set_time",
           "hour": 0
         },
+        {"do": "despawn", "id": "lac_house_big"},
+        {"do": "spawn_prop", "id": "lac_house_big", "model": "lac_house_burning", "location": "loc_lac_house"},
         {
           "do": "show_hint",
           "text": {
@@ -540,7 +559,8 @@
           },
           "show_blip": false,
           "params": {
-            "conversation": "c_fire"
+            "conversation": "c_fire",
+            "after": "switch_back"
           }
         }
       ],
@@ -561,6 +581,7 @@
       "id": "forest_path",
       "checkpoint": true,
       "on_enter": [
+        {"do": "spawn_prop", "id": "lac_house_big", "model": "lac_house_burning", "location": "loc_lac_house"},
         {
           "do": "spawn_prop",
           "id": "obj_pandava_family",
@@ -585,18 +606,25 @@
           "type": "escort",
           "hud": {
             "key": "m.ch04_deed_the_tunnel.o.lead_wood",
-            "en": "Lead the family through the dark wood to the Ganga. The town is running to the fire with torches: keep off the paths.",
-            "hi": "परिवार को अँधेरे जंगल से गंगा तक ले चलो। नगर मशालें लेकर आग की ओर दौड़ रहा है: रास्तों से दूर रहो।"
+            "en": "Lead the family to the Ganga. Men with torches: hide!",
+            "hi": "परिवार को गंगा तक ले चलो। मशाल वाले आएँ तो छिपो!"
           },
           "target": "obj_pandava_family",
           "location": "loc_vidura_boat_landing",
           "radius_m": 12,
           "params": {
+            "half_seen_flag": "ch04.tunnel_half_seen",
             "max_gap_m": 20,
             "watchers": [
               "fire_runners"
             ],
-            "detect_meter_s": 2.0
+            "detect_meter_s": 2.0,
+            "start_at": "loc_tunnel_mouth",
+            "settle_s": 24,
+            "cut_to_m": 130,
+            "sight_m": 20,
+            "falling_branches": {"at": "loc_tunnel_mouth", "within_m": 110, "every_s": 5},
+            "comes_and_goes": {"who": "fire_runners", "at": "loc_vidura_boat_landing", "away_m": 34, "gone_s": 12, "stay_s": 4}
           }
         }
       ],
@@ -610,8 +638,8 @@
           },
           "reason": {
             "key": "m.ch04_deed_the_tunnel.f.family_seen",
-            "en": "Someone saw the sons of Pandu alive in the wood. The whole plan is undone.",
-            "hi": "किसी ने पाण्डु के पुत्रों को वन में जीवित देख लिया। पूरी योजना बिगड़ गई।"
+            "en": "The sons of Pandu were seen alive.",
+            "hi": "किसी ने पांडु के पुत्रों को जीवित देख लिया।"
           }
         }
       ],
@@ -621,6 +649,7 @@
       "id": "river_run",
       "checkpoint": true,
       "on_enter": [
+        {"do": "spawn_prop", "id": "obj_vidura_boat", "model": "boat_sail_small", "location": "loc_reed_bed_hindon"},
         {
           "do": "spawn_prop",
           "id": "obj_pandava_family",
@@ -632,7 +661,7 @@
           "id": "river_watch",
           "npc": "npc_s_padati",
           "model": "guard_night",
-          "location": "loc_hindon_ford"
+          "location": "loc_hindon_river_watch"
         },
         {
           "do": "set_blip",
@@ -645,19 +674,22 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch04_deed_the_tunnel.o.run_river",
-            "en": "Take the boat down the Hindon to the Ganga landing. The river watch is staring at the fire; do not give it a reason to turn.",
-            "hi": "नाव को हिंडन से नीचे गंगा के घाट तक ले चलो। नदी का पहरा आग की ओर देख रहा है; उसे मुड़ने का कारण मत दो।"
+            "en": "The family lies low in the boat. Pull it past the river watch!",
+            "hi": "परिवार नाव में लेटा है। नाव को पहरे से आगे खींचो!"
           },
-          "location": "loc_vidura_boat_landing",
-          "radius_m": 12,
+          "location": "loc_hindon_tow_start",
+          "radius_m": 10,
           "params": {
-            "vehicle": "obj_vidura_boat",
-            "passengers": "obj_pandava_family",
+            "half_seen_flag": "ch04.tunnel_half_seen",
             "watchers": [
               "river_watch"
             ],
             "noise_meter": true,
-            "seen_flag": "ch04.family_seen"
+            "seen_flag": "ch04.family_seen",
+            "tow": "obj_vidura_boat",
+            "start_at": "loc_reed_bed_hindon",
+            "sight_m": 17,
+            "comes_and_goes": {"who": "river_watch", "at": "loc_hindon_river_watch", "away_m": 34, "gone_s": 13, "stay_s": 6}
           }
         }
       ],
@@ -689,7 +721,8 @@
           },
           "show_blip": false,
           "params": {
-            "conversation": "c_boatman"
+            "conversation": "c_boatman",
+            "start_at": "loc_vidura_boat_landing"
           }
         }
       ],
@@ -699,10 +732,11 @@
       "id": "be_seen",
       "checkpoint": true,
       "on_enter": [
+        {"do": "spawn_prop", "id": "lac_house_big", "model": "lac_house_burning", "location": "loc_lac_house"},
         {
           "do": "start_timer",
           "timer": "dawn",
-          "seconds": 255
+          "seconds": 90
         },
         {
           "do": "spawn_prop",
@@ -721,22 +755,24 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch04_deed_the_tunnel.o.back_to_fire",
-            "en": "Get back to the burning house before dawn, by another path.",
-            "hi": "भोर से पहले दूसरे रास्ते से जलते घर तक लौटो।"
+            "en": "Get back to the burning house, where all can see you.",
+            "hi": "जलते घर पर लौटो, जहाँ सब तुम्हें देखें।"
           },
           "location": "loc_lac_house",
-          "radius_m": 30
+          "radius_m": 30,
+          "params": {"start_at": "loc_varanavata", "cut_to_m": 120, "settle_s": 3}
         },
         {
           "id": "carry_water",
           "type": "collect",
           "hud": {
             "key": "m.ch04_deed_the_tunnel.o.carry_water",
-            "en": "Carry water to the fire with the townsfolk, where everyone can see you (3).",
-            "hi": "नगरवासियों के साथ आग पर पानी ढोओ, जहाँ सब तुम्हें देख सकें (3)।"
+            "en": "Carry water to the fire (3). Watch for falling wood!",
+            "hi": "आग तक पानी ले जाओ (3)। गिरती लकड़ी से बचो!"
           },
           "target": "obj_water_jars",
-          "count": 3
+          "count": 3,
+          "params": {"after": "back_to_fire", "carry_to": "loc_lac_house", "falling_branches": {"at": "loc_lac_house", "within_m": 45, "every_s": 4.5}}
         }
       ],
       "next": "pass"
@@ -774,8 +810,8 @@
           "mood": "calm",
           "text": {
             "key": "d.ch04_deed_the_tunnel.c_last_night.2",
-            "en": "The tunnel is ready but for the last earth. When the boards lift, the family comes out to you.",
-            "hi": "सुरंग तैयार है, बस आखिरी मिट्टी बाकी है। जब तख्ते उठेंगे, परिवार तुम्हारे पास निकल आएगा।"
+            "en": "Only the last earth is left. Then the family comes out to you.",
+            "hi": "बस आख़िरी मिट्टी बाकी है। फिर परिवार सुरंग से तुम्हारे पास निकल आएगा।"
           }
         },
         {
@@ -802,7 +838,7 @@
           "text": {
             "key": "d.ch04_deed_the_tunnel.c_last_night.5",
             "en": "Your share is from my master's own purse. Spend it far from Varanavata.",
-            "hi": "तुम्हारा हिस्सा मेरे स्वामी की अपनी थैली से है। इसे वारणावत से दूर खर्च करना।"
+            "hi": "तुम्हारा हिस्सा मेरे स्वामी की अपनी थैली से है। इसे वारणावत से दूर ख़र्च करना।"
           }
         },
         {
@@ -827,7 +863,7 @@
           "text": {
             "key": "d.ch04_deed_the_tunnel.c_dig.1",
             "en": "Small baskets. Many trips. A big basket spills, and spilled earth talks.",
-            "hi": "छोटी टोकरियाँ। कई चक्कर। बड़ी टोकरी छलकती है, और छलकी मिट्टी बोलती है।"
+            "hi": "छोटी टोकरियाँ। कई चक्कर। बड़ी टोकरी से मिट्टी गिरती है, और गिरी मिट्टी चुगली करती है।"
           }
         },
         {
@@ -844,8 +880,8 @@
           "mood": "amused",
           "text": {
             "key": "d.ch04_deed_the_tunnel.c_dig.3",
-            "en": "Wells, granaries, a drain under a king's kitchen. Never a road out of a fire. There is always a first time.",
-            "hi": "कुएँ, अन्न-भंडार, एक राजा की रसोई के नीचे नाली। आग से बाहर का रास्ता कभी नहीं। हर बात की पहली बार होती है।"
+            "en": "Wells, granaries, a king's drain. Never before a road out of fire.",
+            "hi": "कुएँ, कोठार, राजा की रसोई की नाली। पर आग से निकलने का रास्ता पहली बार।"
           }
         }
       ]
@@ -913,7 +949,9 @@
             "key": "d.ch04_deed_the_tunnel.c_feast.3",
             "en": "A fine feast. I will sleep well tonight, at my post by the door.",
             "hi": "बढ़िया भोज। आज रात मैं द्वार के पास अपनी जगह पर अच्छी नींद सोऊँगा।"
-          }
+          },
+          "view": "purochana",
+          "view_m": 3
         },
         {
           "speaker": "p_vasanti",
@@ -922,7 +960,9 @@
             "key": "d.ch04_deed_the_tunnel.c_feast.4",
             "en": "A Nishada woman has come in with her five sons. They eat at the far end of the hall. No one asks their names.",
             "hi": "एक निषाद स्त्री अपने पाँच बेटों के साथ आई है। वे कक्ष के दूर वाले छोर पर खा रहे हैं। कोई उनके नाम नहीं पूछता।"
-          }
+          },
+          "view": "nishada_family",
+          "view_m": 5
         },
         {
           "speaker": "npc_s_queen_attendants",
@@ -978,7 +1018,7 @@
           "text": {
             "key": "d.ch04_deed_the_tunnel.c_fire.1",
             "en": "Listen. The boards are moving. They are in the tunnel.",
-            "hi": "सुनो। तख्ते हिल रहे हैं। वे सुरंग में हैं।"
+            "hi": "सुनो। तख़्ते हिल रहे हैं। वे सुरंग में हैं।"
           }
         },
         {
@@ -988,24 +1028,28 @@
             "key": "d.ch04_deed_the_tunnel.c_fire.2",
             "en": "Go, all of you. I come last.",
             "hi": "चलो, सब। मैं सबसे पीछे आऊँगा।"
-          }
+          },
+          "view": "lac_house_big",
+          "view_m": 24
         },
         {
           "speaker": "p_sainik",
           "mood": "afraid",
           "text": {
             "key": "d.ch04_deed_the_tunnel.c_fire.3",
-            "en": "Smoke. The whole sky over Varanavata is red.",
-            "hi": "धुआँ। वारणावत के ऊपर सारा आसमान लाल है।"
-          }
+            "en": "The sky over Varanavata is red.",
+            "hi": "वारणावत का सारा आसमान लाल हो गया है।"
+          },
+          "view": "lac_house_big",
+          "view_m": 34
         },
         {
           "speaker": "npc_yudhishthira",
           "mood": "calm",
           "text": {
             "key": "d.ch04_deed_the_tunnel.c_fire.4",
-            "en": "Soldier. You are Vidura's man?",
-            "hi": "सैनिक। तुम विदुर के आदमी हो?"
+            "en": "Soldier. Did my uncle Vidura send you?",
+            "hi": "सैनिक। तुम्हें काका विदुर ने भेजा है?"
           }
         },
         {
@@ -1112,8 +1156,8 @@
       "id": "no_alarm",
       "text": {
         "key": "m.ch04_deed_the_tunnel.medal.alarm",
-        "en": "Finish the deed without any watcher's meter filling halfway.",
-        "hi": "किसी भी पहरेदार का मीटर आधा भरे बिना यह काम पूरा करो।"
+        "en": "Let no guard even look up.",
+        "hi": "किसी पहरेदार को भनक तक न लगने दो।"
       },
       "check": {
         "type": "not",

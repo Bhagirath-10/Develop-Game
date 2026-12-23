@@ -1,0 +1,1022 @@
+{
+  "schema_version": "1.0",
+  "id": "side_w_last_deer",
+  "kind": "wanderer",
+  "title": {
+    "key": "m.side_w_last_deer.title",
+    "en": "The Last Deer of Dvaita",
+    "hi": "द्वैत वन का आख़िरी हिरन"
+  },
+  "summary": {
+    "key": "m.side_w_last_deer.summary",
+    "en": "The exiled king left this wood because of a dream about deer. An old hunter needs one for his table.",
+    "hi": "वनवासी राजा हिरनों के एक सपने के कारण यह वन छोड़ गए। एक बूढ़े शिकारी को खाने के लिए एक हिरन चाहिए।"
+  },
+  "tags": [
+    "wanderer",
+    "forest",
+    "hunt",
+    "stealth",
+    "choice"
+  ],
+  "giver": {
+    "npc": "npc_x_old_hunter",
+    "office": "huntsman",
+    "location": "loc_dvaita_ashrama",
+    "blip": {
+      "icon": "wanderer",
+      "color": "white",
+      "short_range": true
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "chapter_at_least",
+        "value": 11
+      },
+      {
+        "type": "not",
+        "of": [
+          {
+            "type": "chapter_at_least",
+            "value": 13
+          }
+        ]
+      }
+    ],
+    "hours": {
+      "from": 5,
+      "to": 17
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "talk_to_npc",
+    "npc": "npc_x_old_hunter",
+    "location": "loc_dvaita_ashrama",
+    "radius_m": 5,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "forest"
+  },
+  "kings_men": {
+    "allowed": false
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 2,
+    "on_death": "wake_at_healer"
+  },
+  "replay": {
+    "allowed": true
+  },
+  "start_stage": "hut",
+  "stages": [
+    {
+      "id": "hut",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "hunter",
+          "npc": "npc_x_old_hunter",
+          "model": "hunter_old",
+          "location": "loc_dvaita_ashrama"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "fire",
+          "model": "camp_fire",
+          "location": "loc_dvaita_ashrama"
+        },
+        {
+          "do": "set_flag",
+          "flag": "wan.deer.end",
+          "value": ""
+        },
+        {
+          "do": "set_flag",
+          "flag": "wan.deer.startled",
+          "value": false
+        },
+        {
+          "do": "set_flag",
+          "flag": "wan.deer.caught",
+          "value": false
+        }
+      ],
+      "objectives": [
+        {
+          "id": "come",
+          "type": "go_to",
+          "hud": {
+            "key": "m.side_w_last_deer.o.come",
+            "en": "Go to the old hunter's fire.",
+            "hi": "बूढ़े शिकारी की आग तक जाओ।"
+          },
+          "location": "loc_dvaita_ashrama",
+          "radius_m": 8
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "job.gate.first",
+            "equals": "hunter"
+          },
+          "goto": "meet_known"
+        },
+        {
+          "goto": "meet"
+        }
+      ]
+    },
+    {
+      "id": "meet_known",
+      "objectives": [
+        {
+          "id": "know",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_w_last_deer.o.know",
+            "en": "Speak with the old hunter.",
+            "hi": "बूढ़े शिकारी से बात करो।"
+          },
+          "target": "npc_x_old_hunter",
+          "params": {
+            "conversation": "c_known"
+          }
+        }
+      ],
+      "next": "tracks"
+    },
+    {
+      "id": "meet",
+      "objectives": [
+        {
+          "id": "talk",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_w_last_deer.o.talk",
+            "en": "Speak with the old hunter.",
+            "hi": "बूढ़े शिकारी से बात करो।"
+          },
+          "target": "npc_x_old_hunter",
+          "params": {
+            "conversation": "c_hunter"
+          }
+        }
+      ],
+      "next": "tracks"
+    },
+    {
+      "id": "tracks",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "hunter",
+          "task": "follow_player"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "read",
+          "type": "minigame",
+          "hud": {
+            "key": "m.side_w_last_deer.o.read",
+            "en": "Read the tracks by the ashes.",
+            "hi": "राख के पास के निशान पढ़ो।"
+          },
+          "minigame": "tracking",
+          "params": {
+            "rounds": 5,
+            "need_wins": 3,
+            "difficulty": 1,
+            "wins_counter": "signs_read",
+            "lost_flag": "wan.deer.lost_track"
+          }
+        }
+      ],
+      "next": "hollow"
+    },
+    {
+      "id": "hollow",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "doe",
+          "npc": "npc_x_chital_mother",
+          "model": "chital_doe",
+          "location": "loc_deer_hollow"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "fawn",
+          "model": "calf_small",
+          "location": "loc_deer_hollow"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_signs"
+        },
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "m.side_w_last_deer.hint.low",
+            "en": "Low and slow. She listens.",
+            "hi": "झुककर, धीरे। वह सुन रही है।"
+          },
+          "seconds": 6
+        }
+      ],
+      "objectives": [
+        {
+          "id": "creep",
+          "type": "go_to",
+          "hud": {
+            "key": "m.side_w_last_deer.o.creep",
+            "en": "Creep to the hollow.",
+            "hi": "दबे पाँव घाटी तक जाओ।"
+          },
+          "location": "loc_deer_hollow",
+          "radius_m": 14
+        }
+      ],
+      "next": "see"
+    },
+    {
+      "id": "see",
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "hunter",
+          "task": "idle"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "bow",
+          "type": "choose",
+          "hud": {
+            "key": "m.side_w_last_deer.o.bow",
+            "en": "The old man gives you his bow.",
+            "hi": "बूढ़ा तुम्हें अपना धनुष देता है।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_bow"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "wan.deer.end",
+            "equals": "shot"
+          },
+          "goto": "shot"
+        },
+        {
+          "goto": "dogs"
+        }
+      ]
+    },
+    {
+      "id": "shot",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "despawn",
+          "id": "fawn"
+        },
+        {
+          "do": "despawn",
+          "id": "doe"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "killed",
+          "model": "hide_bundle",
+          "location": "loc_deer_hollow"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "carry",
+          "type": "deliver",
+          "hud": {
+            "key": "m.side_w_last_deer.o.carry",
+            "en": "Carry her to the hunter's fire.",
+            "hi": "उसे शिकारी की आग तक ले जाओ।"
+          },
+          "target": "obj_killed",
+          "location": "loc_dvaita_ashrama",
+          "radius_m": 9,
+          "params": {
+            "carry": true,
+            "cut_to_m": 130
+          }
+        }
+      ],
+      "next": "shot_end"
+    },
+    {
+      "id": "shot_end",
+      "objectives": [
+        {
+          "id": "eat",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_w_last_deer.o.eat",
+            "en": "Sit at his fire.",
+            "hi": "उसकी आग के पास बैठो।"
+          },
+          "target": "npc_x_old_hunter",
+          "params": {
+            "conversation": "c_shot"
+          }
+        }
+      ],
+      "next": "pass"
+    },
+    {
+      "id": "dogs",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "chief",
+          "npc": "npc_x_hired_hunter",
+          "model": "hunter_heavy",
+          "location": "loc_beaters_camp"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "young",
+          "npc": "npc_x_young_hunter",
+          "model": "hunter_young",
+          "location": "loc_beaters_camp"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "dog",
+          "npc": "npc_dog_hunting",
+          "model": "dog_hunting",
+          "location": "loc_beaters_camp"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "nets",
+          "model": "hunting_nets_x3",
+          "location": "loc_beaters_camp"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "chief",
+          "task": "stand_guard"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "young",
+          "task": "stand_guard"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_dogs"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "nets",
+          "type": "collect",
+          "hud": {
+            "key": "m.side_w_last_deer.o.nets",
+            "en": "Take their three nets, unseen.",
+            "hi": "चुपके से उनके तीनों जाल उठा लो।"
+          },
+          "target": "obj_nets",
+          "count": 3,
+          "params": {
+            "count_in": "nets_taken"
+          }
+        },
+        {
+          "id": "unseen",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.side_w_last_deer.o.unseen",
+            "en": "Do not let the beaters see you.",
+            "hi": "हाँका वाले तुम्हें न देखें।"
+          },
+          "location": "loc_beaters_camp",
+          "radius_m": 9,
+          "params": {
+            "watchers": [
+              "chief",
+              "young"
+            ],
+            "seen_flag": "wan.deer.caught",
+            "half_seen_flag": "wan.deer.half",
+            "detect_meter_s": 2.0
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "caught",
+          "when": {
+            "type": "flag",
+            "flag": "wan.deer.caught",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.side_w_last_deer.f.caught",
+            "en": "They saw you. The dogs go in, and the hollow is empty by noon.",
+            "hi": "उन्होंने देख लिया। कुत्ते छूटे, और दोपहर तक घाटी ख़ाली हो गई।"
+          }
+        }
+      ],
+      "next": "false_trail"
+    },
+    {
+      "id": "false_trail",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_trail"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "lead",
+          "type": "go_to",
+          "hud": {
+            "key": "m.side_w_last_deer.o.lead",
+            "en": "Drag the nets to the lake shore.",
+            "hi": "जालों को झील के किनारे तक घसीटो।"
+          },
+          "location": "loc_dvaita_lake",
+          "radius_m": 12
+        },
+        {
+          "id": "sink",
+          "type": "minigame",
+          "hud": {
+            "key": "m.side_w_last_deer.o.sink",
+            "en": "Lay a false trail in the mud.",
+            "hi": "कीचड़ में झूठे निशान बनाओ।"
+          },
+          "minigame": "tracking",
+          "params": {
+            "rounds": 3,
+            "need_wins": 2,
+            "difficulty": 2,
+            "wins_counter": "signs_read",
+            "lost_flag": "wan.deer.poor_trail"
+          }
+        }
+      ],
+      "next": "fire"
+    },
+    {
+      "id": "fire",
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "hunter",
+          "task": "walk_to",
+          "location": "loc_dvaita_ashrama"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "home",
+          "type": "go_to",
+          "hud": {
+            "key": "m.side_w_last_deer.o.home",
+            "en": "Go back to the old man's fire.",
+            "hi": "बूढ़े की आग के पास लौटो।"
+          },
+          "location": "loc_dvaita_ashrama",
+          "radius_m": 8,
+          "params": {
+            "cut_to_m": 120
+          }
+        },
+        {
+          "id": "supper",
+          "type": "choose",
+          "hud": {
+            "key": "m.side_w_last_deer.o.supper",
+            "en": "He has nothing in the pot.",
+            "hi": "उसकी हाँडी ख़ाली है।"
+          },
+          "target": "npc_x_old_hunter",
+          "params": {
+            "conversation": "c_supper"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_hunter",
+      "when": {
+        "type": "npc_hurt_by_player",
+        "npc": "npc_x_old_hunter"
+      },
+      "reason": {
+        "key": "m.side_w_last_deer.f.hurt_hunter",
+        "en": "You struck an old man who trusted you with his bow.",
+        "hi": "तुमने उस बूढ़े को मारा जिसने तुम्हें अपना धनुष सौंपा।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_hunter",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_old_hunter",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_w_last_deer.c_hunter.1",
+            "en": "The king in the bark cloth had a dream. The deer stood before him and wept.",
+            "hi": "छाल पहने राजा ने सपना देखा। हिरन उसके सामने खड़े रो रहे थे।"
+          }
+        },
+        {
+          "speaker": "npc_x_old_hunter",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_w_last_deer.c_hunter.2",
+            "en": "We are so few, they said, leave us as seed. And he packed up a hundred brahmins and left!",
+            "hi": "बोले, हम थोड़े बचे हैं, बीज के लिए छोड़ दो। और वह सौ ब्राह्मण समेटकर चला गया!"
+          }
+        },
+        {
+          "speaker": "npc_x_old_hunter",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_w_last_deer.c_hunter.3",
+            "en": "A king can walk to another wood. My knees cannot. I need one deer.",
+            "hi": "राजा दूसरे वन जा सकता है। मेरे घुटने नहीं। मुझे एक हिरन चाहिए।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_known",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_old_hunter",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_w_last_deer.c_known.1",
+            "en": "I know you! The great gate. You let me in before the king with nine umbrellas.",
+            "hi": "तुम्हें जानता हूँ! बड़ा द्वार। नौ छत्र वाले राजा से पहले तुमने मुझे भीतर जाने दिया।"
+          }
+        },
+        {
+          "speaker": "npc_x_old_hunter",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_w_last_deer.c_known.2",
+            "en": "The king in the bark cloth had a dream. The deer stood before him and wept.",
+            "hi": "छाल पहने राजा ने सपना देखा। हिरन उसके सामने खड़े रो रहे थे।"
+          }
+        },
+        {
+          "speaker": "npc_x_old_hunter",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_w_last_deer.c_known.3",
+            "en": "We are so few, they said, leave us as seed. And he packed up a hundred brahmins and left!",
+            "hi": "बोले, हम थोड़े बचे हैं, बीज के लिए छोड़ दो। और वह सौ ब्राह्मण समेटकर चला गया!"
+          }
+        },
+        {
+          "speaker": "npc_x_old_hunter",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_w_last_deer.c_known.4",
+            "en": "A king can walk to another wood. My knees cannot. I need one deer.",
+            "hi": "राजा दूसरे वन जा सकता है। मेरे घुटने नहीं। मुझे एक हिरन चाहिए।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_signs",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_old_hunter",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_w_last_deer.c_signs.1",
+            "en": "One doe. See, she puts the left foot down softly. Lame.",
+            "hi": "एक हिरनी। देखो, बायाँ पैर हल्के रखती है। लँगड़ी है।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_w_last_deer.c_signs.2",
+            "en": "And the small ones beside?",
+            "hi": "और बगल के छोटे निशान?"
+          }
+        },
+        {
+          "speaker": "npc_x_old_hunter",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_w_last_deer.c_signs.3",
+            "en": "I was hoping you would not see those.",
+            "hi": "मैं चाह रहा था वे तुम्हें न दिखें।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_bow",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_old_hunter",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_last_deer.c_bow.1",
+            "en": "(He holds out the bow.) My eyes water now. You shoot.",
+            "hi": "(धनुष बढ़ाता है।) अब मेरी आँखें भर आती हैं। तुम चलाओ।"
+          },
+          "anim": "give"
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_w_last_deer.c_bow.2",
+            "en": "(She looks straight at you. The fawn does not.)",
+            "hi": "(हिरनी सीधे तुम्हें देखती है। छौना नहीं देखता।)"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "spare",
+          "text": {
+            "key": "d.side_w_last_deer.c_bow.spare",
+            "en": "No. Seed corn is not for eating.",
+            "hi": "नहीं। बीज का अनाज खाया नहीं जाता।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "wan.deer.end",
+              "value": "spared"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 4
+            }
+          ]
+        },
+        {
+          "id": "shoot",
+          "text": {
+            "key": "d.side_w_last_deer.c_bow.shoot",
+            "en": "(One arrow. It is quick.)",
+            "hi": "(एक बाण। सब जल्दी होता है।)"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "wan.deer.end",
+              "value": "shot"
+            },
+            {
+              "do": "add_dharma",
+              "amount": -6
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "dhanus",
+              "amount": 10
+            }
+          ]
+        },
+        {
+          "id": "ask",
+          "text": {
+            "key": "d.side_w_last_deer.c_bow.ask",
+            "en": "You knew there was a fawn. Do you want me to shoot?",
+            "hi": "तुम्हें छौने का पता था। सच में चाहते हो कि चलाऊँ?"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "wan.deer.end",
+              "value": "asked"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_dogs",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_old_hunter",
+          "mood": "urgent",
+          "text": {
+            "key": "d.side_w_last_deer.c_dogs.1",
+            "en": "Dogs! That is some lord from the city, with nets. He will not take one. He will take all.",
+            "hi": "कुत्ते! नगर का कोई सरदार है, जाल लेकर। वह एक नहीं लेगा। सब ले जाएगा।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_w_last_deer.c_dogs.2",
+            "en": "How many nets?",
+            "hi": "कितने जाल?"
+          }
+        },
+        {
+          "speaker": "npc_x_old_hunter",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_last_deer.c_dogs.3",
+            "en": "Three. Behind their fire. I am too loud. You are not.",
+            "hi": "तीन। उनकी आग के पीछे। मैं आवाज़ करता हूँ। तुम नहीं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_trail",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_last_deer.c_trail.1",
+            "en": "Now a trail even a lord can follow. Straight into the lake.",
+            "hi": "अब ऐसे निशान जिन पर सरदार भी चल सके। सीधे झील में।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_shot",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_old_hunter",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_last_deer.c_shot.1",
+            "en": "Good meat. My daughter's children will sleep tonight.",
+            "hi": "अच्छा मांस है। मेरी बेटी के बच्चे आज सोएँगे।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_w_last_deer.c_shot.2",
+            "en": "And the fawn?",
+            "hi": "और छौना?"
+          }
+        },
+        {
+          "speaker": "npc_x_old_hunter",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_w_last_deer.c_shot.3",
+            "en": "Listen how quiet the wood is. When I was young we shouted to hear each other.",
+            "hi": "सुनो वन कितना चुप है। मेरे बचपन में एक-दूसरे को सुनने के लिए चिल्लाना पड़ता था।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_supper",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_old_hunter",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_w_last_deer.c_supper.1",
+            "en": "So. We saved the deer, and the pot is empty. We are two great fools.",
+            "hi": "तो। हिरन बचा लिए, और हाँडी ख़ाली है। हम दो बड़े मूर्ख हैं।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "barley",
+          "text": {
+            "key": "d.side_w_last_deer.c_supper.barley",
+            "en": "I carry barley. We eat like the exiles tonight.",
+            "hi": "मेरे पास जौ है। आज वनवासियों की तरह खाएँगे।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "wan.deer.supper",
+              "value": "barley"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 2
+            }
+          ]
+        },
+        {
+          "id": "nishka",
+          "text": {
+            "key": "d.side_w_last_deer.c_supper.nishka",
+            "en": "Take a nishka. Buy a goat, and guard this hollow.",
+            "hi": "एक निष्क लो। बकरी ख़रीदो, और इस घाटी की रखवाली करो।"
+          },
+          "requires": {
+            "type": "nishka_at_least",
+            "value": 1
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "wan.deer.supper",
+              "value": "goat"
+            },
+            {
+              "do": "add_nishka",
+              "amount": -1
+            },
+            {
+              "do": "add_dharma",
+              "amount": 3
+            }
+          ]
+        },
+        {
+          "id": "roots",
+          "text": {
+            "key": "d.side_w_last_deer.c_supper.roots",
+            "en": "Show me which roots a hunter eats when he does not hunt.",
+            "hi": "दिखाओ, शिकार न मिले तो शिकारी कौन-से कंद खाता है।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "wan.deer.supper",
+              "value": "roots"
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "mriga",
+              "amount": 20
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "ghost",
+      "text": {
+        "key": "m.side_w_last_deer.medal.ghost",
+        "en": "Take the nets and never be half seen.",
+        "hi": "जाल उठाओ, झलक भी न दिखे।"
+      },
+      "check": {
+        "type": "all",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "nets_taken",
+            "value": 3
+          },
+          {
+            "type": "not",
+            "of": [
+              {
+                "type": "flag",
+                "flag": "wan.deer.half",
+                "equals": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "reader",
+      "text": {
+        "key": "m.side_w_last_deer.medal.reader",
+        "en": "Read the forest five times.",
+        "hi": "वन के निशान पाँच बार सही पढ़ो।"
+      },
+      "check": {
+        "type": "counter_at_least",
+        "counter": "signs_read",
+        "value": 5
+      }
+    },
+    {
+      "id": "seed",
+      "text": {
+        "key": "m.side_w_last_deer.medal.seed",
+        "en": "Leave the last deer as seed.",
+        "hi": "आख़िरी हिरनों को बीज की तरह छोड़ दो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "wan.deer.end",
+            "equals": "shot"
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "xp": 130,
+    "skill_xp": {
+      "mriga": 25,
+      "gudha": 10
+    }
+  },
+  "outcomes": [
+    {
+      "id": "shot",
+      "when": {
+        "type": "flag",
+        "flag": "wan.deer.end",
+        "equals": "shot"
+      },
+      "rewards": {
+        "standing": {
+          "forest": -1
+        },
+        "flags": {
+          "side_w_last_deer.done": true,
+          "wan.deer.herd": false
+        }
+      }
+    },
+    {
+      "id": "spared",
+      "rewards": {
+        "dharma": 2,
+        "standing": {
+          "forest": 2
+        },
+        "flags": {
+          "side_w_last_deer.done": true,
+          "wan.deer.herd": true
+        }
+      }
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Vana Parva 244 (critical edition): in the Dvaita wood the deer come to Yudhishthira in a dream and weep: they are few, let them remain as seed. He leaves the wood the same day."
+    },
+    {
+      "kind": "design",
+      "note": "The old hunter, the doe and the lord's beaters are our invention. If the hunter was let in first at the great gate (job.gate.first of side_job_gate_steward), he knows the Sainik again. Remembered later: wan.deer.herd, in side_re_deer_on_the_field (chapter 18)."
+    }
+  ]
+}
