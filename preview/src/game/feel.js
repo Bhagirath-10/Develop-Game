@@ -173,7 +173,8 @@ export class Feel {
     const a = this.at0 || { money: g.money || 0, dharma: g.progress.dharma || 0, kirti: null };
     const k1 = this.kirti();
     const stats = replay ? [] : [
-      [Math.round(((g.money || 0) - a.money) * 100) / 100, this.w('nishka'), 'money'],
+      // (the pay, the same number as on the card after it: what he spent or paid as a fine on the way was taken off here)
+      [(def && def.rewards && def.rewards.nishka) || Math.round(((g.money || 0) - a.money) * 100) / 100, this.w('nishka'), 'money'],
       [(g.progress.dharma || 0) - a.dharma, this.w('dharma'), 'dharma'],
       [a.kirti != null && k1 != null ? Math.round((k1 - a.kirti) * 10) / 10 : 0, this.w('kirti') + ' %', 'kirti'],
     ].filter((x) => x[0]);

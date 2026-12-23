@@ -367,7 +367,10 @@ export class MissionWorld {
     this.putHero(at, yaw, side);
     // params.lead_m: he is so far ahead on the same way (beside() alone set him at the player's feet when a corner lay between, and he saw him)
     const m = Number(P(k.d, 'lead_m')) || 0, ahead = m > 6 && k.m > m && this.ways.before(k.goal, at, k.m - m);
+    // (before the horses they only stop them: who walks the same way as a driver is set down behind his chariot, to both sides)
+    const hm = g.c.heroControls && g.c.heroControls.mount, car = !!(hm && hm.driving);
     [...led, ...along].forEach((n, i) => { if (ahead && !i) { this.moveThing(n, g.onGround(ahead.clone())); return; }
+      if (car && !led.includes(n)) { const j = i - led.length; this.moveThing(n, this.ways.beside(at, at.clone().addScaledVector(back, 3 + 1.6 * Math.floor(j / 2)).addScaledVector(side, (j % 2 ? 1 : -1) * 2.6))); return; }
       const to = at.clone().addScaledVector(back, -Math.max(6, m) + 1.6 * Math.ceil(i / 2)).addScaledVector(side, (i % 2 ? 1 : -1) * 1.5 * Math.ceil(i / 2)), spot = this.ways.beside(at, to.clone());
       this.moveThing(n, !i && m > 6 && flat(spot).distanceTo(flat(at)) < m * 0.6 ? g.onGround(g.free(to, 6, 0.6)) : spot); });
     const l = g.locs.get(k.id); if (l && l.name) g.hud.toast(say(g.hud.lang, 'near_place', { p: g.hud.lang === 'hi' ? l.name.hi || l.name.en : l.name.en }), 3);
