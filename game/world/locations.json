@@ -2130,6 +2130,8 @@
    "at": {
     "poi": "ip_ferry"
    },
+   "set": "town_ferry",
+   "clear_radius_m": 14,
    "offset_m": [0, 0],
    "kind": "ford",
    "chapters": [6, 13]
@@ -2283,6 +2285,8 @@
    "at": {
     "poi": "kampilya_ferry"
    },
+   "set": "town_ferry",
+   "clear_radius_m": 14,
    "offset_m": [0, 0],
    "kind": "ford",
    "chapters": [3, 7]
@@ -3110,6 +3114,20 @@
    "kind": "house",
    "chapters": [4, 4],
    "note": "[EPIC]"
+  },
+  {
+   "id": "loc_lac_house_yard",
+   "name": {
+    "en": "The yard before the house of lac",
+    "hi": "लाक्षागृह का आँगन"
+   },
+   "at": {
+    "poi": "lac_house"
+   },
+   "offset_m": [5, -11],
+   "kind": "field",
+   "chapters": [4, 4],
+   "note": "[DESIGN] where carts stand and unload; the house itself lies north of it."
   },
   {
    "id": "loc_lac_house_inner",

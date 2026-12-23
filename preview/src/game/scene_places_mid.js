@@ -372,6 +372,15 @@ export const SETS_MID = {
       sub(T, 0, 0, a, (Q) => { Q.hut(-8.4, -4.6, 1.9, 1.2); netRack(Q, 8.6, -3.4, 0.5); Q.thing('logs', 7.8, 1, 0.4); Q.thing('jar', -6, -3.4); Q.thing('jar', -6.5, -2.8); Q.thing('bench', -5.6, -5.4, 0.8); tree(Q, -11, 2.4, 4.4, 8.6, 61); tree(Q, 12.4, -8, 4.8, 9.2, 62); });
     },
   },
+  // A town's ferry (Kampilya ch05, the new city ch06): a broad stage, two boats, the ferrymen's shed, goods that wait, a flag to be seen from the water.
+  town_ferry: {
+    see: 160, keep: 220, crowd: { bodies: 4, tris: 420 },
+    make(T) {
+      const e = bank(T, (Q) => { jetty(Q, 9, 3); reedBelt(Q, 9, 30, 2.2); boat(Q, 3.6, 3.4, 0.08); boat(Q, -4.2, 2.6, -0.2, 0.85); for (const k of [-1, 1]) { Q.stick(C.dark, [k * 2.6, Q.y(k * 2.6, -3) - 0.4, -3], [k * 2.6, Q.y(k * 2.6, -3) + 1.3, -3], 0.12, 0.1, 7); Q.solids.push([k * 2.6, -3, 0.25]); } Q.lamp(3.4, -3.6, 1.7); }); const a = e ? Math.atan2(e[1], e[2]) : 0;
+      sub(T, 0, 0, a, (Q) => { Q.shed(-9.6, -5.6, 6, 3.6, 0.5, { h: 2.5 }); Q.thing('bench', -9.8, -4.8, 0.5); for (let i = 0; i < 7; i++) Q.thing(i % 3 ? 'sack' : 'basket', -6 + (i % 4) * 0.72, -7.6 + Math.floor(i / 4) * 0.8, i); Q.thing('chest', 7.2, -5.4, 0.4); Q.thing('rolls', 8.4, -5, 0.2); Q.thing('logs', 10.4, -2, 1.3); Q.chariot(11.8, -8.2, 2.4, true); Q.beast('bullock', 9.6, -10.6, 2.2, 1); Q.flag(-5.8, -2.4, 6.8, C.ochre, 2.2); Q.flag(6, -2.4, 6.8, C.red, 2.2); netRack(Q, -14.6, -1, 0.9); tree(Q, 3.6, -14, 4.8, 9.2, 64); });
+    },
+    people(T) { const e = shore(T), n = e ? e[0] : 8; sub(T, 0, 0, e ? Math.atan2(e[1], e[2]) : 0, (Q) => { for (const [x, z, tx, tz, k] of [[-9.6, -4.2, 0, n, 'sit'], [-11, -4.4, 0, n, 'sit'], [6.6, -4, 0, n, 'talk'], [7.8, -3.6, 6.6, -4, 'listen'], [-4.4, -6, 0, n, 'carry'], [10.2, -9.2, 11.8, -8.2, 'tend']]) Q.watch(x, z, tx, tz, k); }); }, open: (h) => h >= 5.5 && h < 20,
+  },
   // The fishers' bank by the reed bed of the Hindon (ch04).
   fisher_bank: {
     see: 130, keep: 190, crowd: { bodies: 3, tris: 420 },
