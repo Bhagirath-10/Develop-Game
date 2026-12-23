@@ -9,10 +9,10 @@ import { build } from 'esbuild';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const dir = fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), 'aboard_')), entry = path.join(dir, 'e.js'), out = path.join(dir, 'o.mjs');
-fs.writeFileSync(entry, `export { Aboard, PLACES } from ${JSON.stringify(path.join(HERE, 'src/game/aboard.js'))}; export { talkRoom } from ${JSON.stringify(path.join(HERE, 'src/game/player/ridepath.js'))}; export { hintFits, TW } from ${JSON.stringify(path.join(HERE, 'src/game/player/tactics_words.js'))}; export { CHARIOT } from ${JSON.stringify(path.join(HERE, 'src/game/player/mount.js'))}; export * as THREE from 'three';`);
+fs.writeFileSync(entry, `export { Aboard, PLACES, notYet } from ${JSON.stringify(path.join(HERE, 'src/game/aboard.js'))}; export { talkRoom } from ${JSON.stringify(path.join(HERE, 'src/game/player/ridepath.js'))}; export { hintFits, TW } from ${JSON.stringify(path.join(HERE, 'src/game/player/tactics_words.js'))}; export { CHARIOT } from ${JSON.stringify(path.join(HERE, 'src/game/player/mount.js'))}; export * as THREE from 'three';`);
 globalThis.self = globalThis;
 await build({ entryPoints: [entry], outfile: out, bundle: true, format: 'esm', platform: 'browser', logLevel: 'error', nodePaths: [path.join(HERE, 'node_modules')], loader: { '.glsl': 'text' } });
-const { Aboard, PLACES, CHARIOT, THREE, talkRoom, hintFits, TW } = await import(pathToFileURL(out)); fs.rmSync(dir, { recursive: true, force: true });
+const { Aboard, PLACES, notYet, CHARIOT, THREE, talkRoom, hintFits, TW } = await import(pathToFileURL(out)); fs.rmSync(dir, { recursive: true, force: true });
 let n = 0, bad = 0;
 const ok = (yes, text) => { n++; if (!yes) bad++; console.log(`${yes ? 'ok  ' : 'FAIL'} ${text}`); };
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -35,10 +35,18 @@ const onFloor = (p) => Math.abs(p.x) < 0.575 && Math.abs(p.z) < 0.475 && Math.ab
   W.list.delete(k); W.run(0.2); ok(onFloor(W.local(k)), 'the next goal is not a drive: he stays on while nothing else is asked of him');
   W.g.cine = {}; W.run(0.05); const p = W.local(k); ok(!W.A.on.size && Math.abs(p.y) < 0.01 && Math.abs(p.x) > 1.2, 'a scene: he stands on the ground beside the wheel'); W.g.cine = null;
   k.pos.copy(W.car.pos).sub(W.g.root.position); W.list.add(k); W.A.take(k); W.run(1); k.task = 'fight_player'; W.list.delete(k); W.run(0.05); ok(!W.A.on.size, 'he has to fight: down'); }
-{ const W = world(), a = W.man(1), b = W.man(2), c = W.man(3); ok(W.A.take(a) && W.A.take(b) && !W.A.take(c), 'two fit on the floor, the third keeps by the chariot'); W.run(1);
+{ const W = world(), a = W.man(1), b = W.man(2), c = W.man(3); ok(W.A.take(a) && W.A.take(b), 'two fit on the floor'); W.run(1);
   ok(W.local(a).x * W.local(b).x < 0 && a.pos.distanceTo(b.pos) > 0.6, 'one on each side'); W.mount.driving = false; W.run(0.05); ok(!W.A.on.size && a.pos.y === 5 && b.pos.y === 5, 'the player gets off: they step down'); }
+{ const W = world(), a = W.man(1), b = W.man(2), c = W.man(3), d = W.man(0); ok(W.A.take(a) && W.A.take(b) && W.A.take(c) && !W.A.take(d), 'three warriors on one chariot, the fourth keeps by it'); W.run(1);
+  const P = [a, b, c].map(W.local), driver = { x: 0, z: 0.05 }, gap = Math.min(...[[0, 1], [0, 2], [1, 2]].map(([i, j]) => Math.hypot(P[i].x - P[j].x, P[i].z - P[j].z)), ...P.map((p) => Math.hypot(p.x - driver.x, p.z - driver.z)));
+  ok(P.every(onFloor) && gap > 0.38, `all three on the floor, nobody in another (${gap.toFixed(2)} m)`); c.gone = true; W.run(1); ok(Math.abs(W.local(a).z + 0.3) < 0.01, 'the third is gone: the two stand back in their places'); }
+{ const W = world(), M = [1, 2, 3].map(W.man); M.forEach((m) => W.A.take(m)); W.run(1); W.g.cine = {}; W.run(0.05); const P = M.map((m) => m.pos), d = Math.min(P[0].distanceTo(P[1]), P[0].distanceTo(P[2]), P[1].distanceTo(P[2]));
+  ok(!W.A.on.size && d > 2 && M.every((m) => { const p = W.local(m); return Math.abs(p.y) < 0.01 && (Math.abs(p.x) > 1.2 || p.z < -1.2); }), `a scene: three step down, each to his own place (${d.toFixed(1)} m apart)`); }
 { const W = world(), far = W.man(2); far.pos.x += 30; ok(!W.A.take(far), 'thirty metres off he has to come first'); const o = W.man(2); W.sys.ox = {}; ok(!W.A.take(o), 'no place on the bullock cart among its sacks'); }
 void PLACES;
+{ const T = (...a) => ({ stage: {}, active: a.map(([type, location, state = 'active', optional]) => ({ state, def: { type, location, optional } })) }), t = T(['watch_cutscene'], ['wait', 'bed'], ['escort', 'ghat']);
+  ok(notYet(t, 'ghat'), 'a scene and a watch come first: who goes along to the river waits'); t.active[0].state = 'done'; ok(notYet(t, 'ghat'), 'the watch is still open: he waits'); t.active[1].state = 'done'; ok(!notYet(t, 'ghat'), 'its turn: he sets out');
+  ok(!notYet(T(['talk_to', null, 'active', true], ['go_to', 'gate']), 'gate') && !notYet(T(['wait', 'bed']), 'elsewhere') && !notYet(null, 'gate'), 'an optional goal, a place that is no goal, no stage: nobody waits'); }
 
 { const at = V(0, 0, 0), ring = [0, 1, 2, 3, 4, 5].map((i) => V(2 * Math.sin(i), 0, 2 * Math.cos(i))), T = talkRoom(at, 0, ring), to = T && V(T[1] * T[0], 0, T[2] * T[0]);
   ok(T && T[0] <= 6 && talkRoom(to, 0, ring) === null, `in the middle of the ring of those who talk, people behind it too: ${T && T[0]} m off, and nobody is near the horses`);
@@ -53,8 +61,8 @@ for (const f of fs.readdirSync(D).filter((x) => x.endsWith('.json')).sort()) {
   const m = JSON.parse(fs.readFileSync(path.join(D, f), 'utf8')), ids = new Map();
   for (const s of m.stages) for (const a of [...(s.on_enter || []), ...(s.on_exit || [])]) if (a.do === 'spawn_npc') ids.set(a.id, a.npc);
   for (const s of m.stages) for (const o of s.objectives) {
-    if (o.type !== 'drive_chariot') continue; const p = (o.params || {}).passenger, w = /^(?:Drive|Get) (Karna|the prince|the old king|the king)\b(?!')/.exec(o.hud.en); if (!p && !w) continue; seen++;
-    if (p) ok(ids.has(p) || [...ids.values()].includes(p), `${m.id} ${s.id}: the passenger ${p} is somebody of the mission`); else ok(false, `${m.id} ${s.id}: "${o.hud.en}" has no passenger`);
+    const p = (o.params || {}).passenger; if (!p && o.type !== 'drive_chariot') continue; const w = /^(?:Drive|Get) (Karna|the prince|the old king|the king)\b(?!')/.exec(o.hud.en); if (!p && !w) continue; seen++;
+    if (p) for (const x of [].concat(p)) ok(ids.has(x) || [...ids.values()].includes(x), `${m.id} ${s.id}: the passenger ${x} is somebody of the mission`); else ok(false, `${m.id} ${s.id}: "${o.hud.en}" has no passenger`);
   }
 }
 ok(seen > 10, `${seen} drives with somebody on the chariot`);

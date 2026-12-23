@@ -1035,7 +1035,10 @@
           "npc": "npc_p_bhanu",
           "model": "suta_with_chariot",
           "location": "loc_pandava_gate_reeds"
-        }
+        },
+        { "do": "set_npc_task", "id": "kripa", "task": "walk_to", "location": "loc_kshetra_grama" },
+        { "do": "set_npc_task", "id": "kritavarma", "task": "walk_to", "location": "loc_kshetra_grama" },
+        { "do": "set_npc_task", "id": "ashvatthama", "task": "walk_to", "location": "loc_kshetra_grama" }
       ],
       "objectives": [
         {

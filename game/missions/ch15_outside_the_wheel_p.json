@@ -142,7 +142,9 @@
           "id": "obj_wheel_array",
           "model": "chakravyuha_rings",
           "location": "loc_chakravyuha_mouth"
-        }
+        },
+        { "do": "set_npc_task", "id": "kshema", "task": "walk_to", "location": "loc_field_middle" },
+        { "do": "set_npc_task", "id": "patti", "task": "walk_to", "location": "loc_field_middle" }
       ],
       "objectives": [
         {
@@ -539,6 +541,11 @@
     {
       "id": "carry_home",
       "checkpoint": true,
+      "on_enter": [
+        { "do": "set_npc_task", "id": "suketu", "task": "walk_to", "location": "loc_pandava_camp" },
+        { "do": "set_npc_task", "id": "kshema", "task": "walk_to", "location": "loc_pandava_camp" },
+        { "do": "set_npc_task", "id": "patti", "task": "walk_to", "location": "loc_pandava_camp" }
+      ],
       "objectives": [
         {
           "id": "carry_home",

@@ -135,6 +135,7 @@
           "model": "oath_fire_group_6",
           "location": "loc_field_south_flank"
         },
+        { "do": "set_npc_task", "id": "patti", "task": "walk_to", "location": "loc_field_kaurava_front" },
         {
           "do": "set_npc_task",
           "id": "kshema",
@@ -194,7 +195,11 @@
           "model": "panchala_footmen_axes_x12",
           "location": "loc_field_middle",
           "task": "fight_player"
-        }
+        },
+        { "do": "set_npc_task", "id": "bhadra", "task": "walk_to", "location": "loc_field_middle" },
+        { "do": "set_npc_task", "id": "patti", "task": "walk_to", "location": "loc_field_middle" },
+        { "do": "set_npc_task", "id": "mahout", "task": "walk_to", "location": "loc_field_middle" },
+        { "do": "set_npc_task", "id": "bhagadatta", "task": "walk_to", "location": "loc_field_middle" }
       ],
       "objectives": [
         {
@@ -536,6 +541,8 @@
           "model": "stretcher_pair",
           "location": "loc_field_middle"
         },
+        { "do": "set_npc_task", "id": "bhadra", "task": "walk_to", "location": "loc_kaurava_camp" },
+        { "do": "set_npc_task", "id": "patti", "task": "walk_to", "location": "loc_kaurava_camp" },
         {
           "do": "play_cutscene",
           "conversation": "c_arjuna"

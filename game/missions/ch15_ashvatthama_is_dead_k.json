@@ -582,7 +582,10 @@
           "npc": "npc_karna",
           "model": "karna",
           "location": "loc_kaurava_council_tent"
-        }
+        },
+        { "do": "set_npc_task", "id": "bhadra", "task": "walk_to", "location": "loc_kaurava_council_tent" },
+        { "do": "set_npc_task", "id": "kshema", "task": "walk_to", "location": "loc_kaurava_council_tent" },
+        { "do": "set_npc_task", "id": "patti", "task": "walk_to", "location": "loc_kaurava_council_tent" }
       ],
       "objectives": [
         {

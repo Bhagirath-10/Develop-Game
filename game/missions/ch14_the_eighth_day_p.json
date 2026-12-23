@@ -537,7 +537,11 @@
             "en": "On the field at dusk, men of both sides are looking for their dead.",
             "hi": "साँझ को रणभूमि पर दोनों पक्षों के लोग अपने मृतकों को खोज रहे हैं।"
           },
+          "target": "npc_x_enemy_searcher",
+          "location": "loc_kurukshetra_middle",
+          "radius_m": 6,
           "params": {
+            "cut_to_m": 78,
             "conversation": "c_dusk"
           }
         }

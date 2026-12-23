@@ -131,12 +131,13 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch15_the_night_of_torches.o.to_post",
-            "en": "Drive behind Karna to his post at the back of the lotus.",
-            "hi": "कर्ण के पीछे कमल के पिछले भाग में उनकी चौकी तक चलो।"
+            "en": "Drive Karna to his post at the back of the lotus.",
+            "hi": "कर्ण को कमल के पिछले भाग में उनकी चौकी तक ले चलो।"
           },
           "location": "loc_jayadratha_rear",
           "radius_m": 30,
           "params": {
+            "passenger": "karna",
             "cut_to_m": 370
           }
         },
@@ -236,6 +237,7 @@
           "location": "loc_jayadratha_rear",
           "radius_m": 20,
           "params": {
+            "passenger": "karna",
             "cut_to_m": 265
           }
         }
@@ -356,6 +358,7 @@
           "location": "loc_jayadratha_rear",
           "radius_m": 25,
           "params": {
+            "passenger": "karna",
             "obstacles": "broken_lotus"
           }
         },

@@ -886,6 +886,9 @@
           "model": "crowd_city",
           "location": "loc_hastinapura_west_gate"
         },
+        { "do": "set_npc_task", "id": "krishna2", "task": "walk_to", "location": "loc_hastinapura_west_gate" },
+        { "do": "set_npc_task", "id": "satyaki2", "task": "walk_to", "location": "loc_hastinapura_west_gate" },
+        { "do": "set_npc_task", "id": "daruka", "task": "walk_to", "location": "loc_hastinapura_west_gate" },
         {
           "do": "set_npc_task",
           "id": "dridha",

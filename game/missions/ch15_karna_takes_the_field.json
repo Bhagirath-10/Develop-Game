@@ -239,6 +239,7 @@
           "location": "loc_kaurava_council_tent",
           "radius_m": 20,
           "params": {
+            "passenger": "karna",
             "cut_to_m": 370
           }
         },
@@ -588,7 +589,8 @@
           "npc": "npc_arjuna",
           "model": "warrior_prince",
           "location": "loc_field_south_flank"
-        }
+        },
+        { "do": "set_npc_task", "id": "karna", "task": "walk_to", "location": "loc_field_pandava_front" }
       ],
       "objectives": [
         {
@@ -659,6 +661,7 @@
           "location": "loc_karna_tent",
           "radius_m": 15,
           "params": {
+            "passenger": "karna",
             "cut_to_m": 370
           }
         },

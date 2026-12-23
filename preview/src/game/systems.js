@@ -11,7 +11,7 @@
 //     hit_targets away from the school range, approach and crew boards, hero switch and rest days for wait.
 // Every stand-in is reported in `gaps` (shown by the automatic test of all missions, test_all_missions.mjs) so the
 // report keeps content gaps apart from logic bugs.  Nothing here knows a mission id.
-import { Aboard } from './aboard.js';
+import { Aboard, notYet } from './aboard.js';
 import { Ways } from './ways.js';
 import { Headway } from './headway.js';      // never a stuck mission: no headway for some seconds, let through unseen
 import * as THREE from 'three';
@@ -579,7 +579,7 @@ export class MissionWorld {
     const out = new Set();
     for (const o of c.runner.tracker.active) {
       if (o.state !== 'active') continue;
-      const p = P(o.def, 'passenger'); if (typeof p === 'string') for (const x of this.entities(p)) out.add(x);
+      const p = P(o.def, 'passenger'); for (const t of Array.isArray(p) ? p : p ? [p] : []) for (const x of this.entities(t)) out.add(x);          // one, or a list (three warriors on one chariot)
     }
     if (this.vehicle) for (const x of this.entities(this.vehicle)) out.add(x);
     return [...out];
@@ -933,7 +933,7 @@ export class MissionWorld {
     if (n.lead && n.lead.back && this.lookBack(n, hero, dt)) return true;
     if (n.lead && n.lead.goal) return this.walkTo(n, this.g.onGround(this.g.kmToF0(n.lead.goal)), dt, this.paceOf(n, n.lead.speed, hero), n.lead.location);
     const a = n.taskArgs || {};
-    if (n.task === 'walk_to' && a.x_km != null) return this.walkTo(n, this.g.onGround(this.g.kmToF0({ x: a.x_km, y: a.y_km })), dt, this.paceOf(n, a.run ? SPEED.run : SPEED.walk, hero), a.location);
+    if (n.task === 'walk_to' && a.x_km != null && !(a.location && this.ctx && notYet(this.ctx.runner.tracker, a.location))) return this.walkTo(n, this.g.onGround(this.g.kmToF0({ x: a.x_km, y: a.y_km })), dt, this.paceOf(n, a.run ? SPEED.run : SPEED.walk, hero), a.location);
     if (n.task === 'fight_player' && !n.loaded) return true;             // nobody strikes before he can be seen
     if (n.task === 'fight_player') {
       const tac = this.g.c.heroControls?.tactics;
