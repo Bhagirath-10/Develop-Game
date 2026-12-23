@@ -131,8 +131,8 @@
           "do": "show_hint",
           "text": {
             "key": "hint.side_job_palagala_relay.horse",
-            "en": "When the horse tires, slow down, or he breaks down.",
-            "hi": "घोड़ा थके तो धीमे चलो, नहीं तो वह बैठ जाएगा।"
+            "en": "Whistle, and your horse comes. When he tires, ride slowly.",
+            "hi": "सीटी बजाओ, घोड़ा आ जाएगा। वह थके तो धीमे चलो।"
           }
         },
         {
