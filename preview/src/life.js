@@ -141,11 +141,11 @@ export class NearAnimals {
     for (const e of world.tiles.values()) {
       const life = e.place.life || []; const ox = e.group.position.x, oz = e.group.position.z;
       for (let i = 0; i < life.length; i++) {
-        const t = life[i]; if (t.type !== 'animal') continue;
+        const t = life[i]; if (t.type !== 'animal') continue;          // (known by its entry, not its number: the list gets shorter when houses give way, land/open_ground.js yardsLeft)
         const x = ox + t.pos[0], z = oz - t.pos[1], d2 = (x - centre.x) ** 2 + (z - centre.z) ** 2;
         if (this.keepOut && this.keepOut(x, z)) continue;            // (no cattle on the sand of the arena or in a stall: scene_places.js)
         if (!this.src.has(t.id)) { if (d2 < this.far * this.far) this.need(t.id); continue; }
-        if (d2 < this.far * this.far) near.push({ key: e.tile.id + ':' + i, t, x, z, y: (t.z ?? 0) + e.group.position.y, d2 });
+        if (d2 < this.far * this.far) near.push({ key: t, t, x, z, y: (t.z ?? 0) + e.group.position.y, d2 });
       }
     }
     near.sort((a, b) => a.d2 - b.d2); const keep = new Map(near.slice(0, this.max).map((n) => [n.key, n]));

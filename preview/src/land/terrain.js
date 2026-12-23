@@ -5,6 +5,7 @@
 // their own ground: no chunk is drawn on a loaded tile's square, and the land next to it is blended into its edge.
 // The meshes are made in the land worker (src/workers/land.worker.js) a few at a time; the walking height comes from
 // the same numbers (heightAt), so the hero's feet are on the ground he sees.
+import { housesOn, yardsGone } from './open_ground.js';
 import * as THREE from 'three';
 import WORKER_SRC from '../workers/land.worker.gen.txt';
 import { DOMAIN, WATER_Y } from './spec.js';
@@ -18,21 +19,31 @@ export const FINE = 64;                       // squares a side of the chunk und
 // ---------------------------------------------------------------- the worker (or the same work here)
 export class LandWorker {
   constructor(fn, regions, locs) {
-    this.fn = fn; this.jobs = new Map(); this.next = 1; this.w = null;
+    this.fn = fn; this.jobs = new Map(); this.next = 1; this.w = null; this.side = null; this.sideJobs = 0;
     try {
-      const url = URL.createObjectURL(new Blob([WORKER_SRC], { type: 'text/javascript' }));
-      this.w = new Worker(url);
-      this.w.onmessage = ({ data }) => { const j = this.jobs.get(data.id); if (j) { this.jobs.delete(data.id); j(data); } };
+      this.url = URL.createObjectURL(new Blob([WORKER_SRC], { type: 'text/javascript' }));
+      this.w = new Worker(this.url);
+      this.w.onmessage = ({ data }) => this.answer(data);
       this.w.onerror = () => { this.fail(); };
       this.w.postMessage({ type: 'init', regions, locs });
     } catch { this.w = null; }
   }
   fail() { const w = this.w; this.w = null; if (w) try { w.terminate(); } catch { /* gone */ } for (const [id, j] of this.jobs) { this.jobs.delete(id); j({ error: 'worker' }); } }
+  answer(data) { const j = this.jobs.get(data.id); if (j) { this.jobs.delete(data.id); j(data); } }
+  // which houses give way (open_ground.js) does not wait behind the pieces of the land, seconds of work after a jump: a
+  // worker of its own, there only while it is asked
+  beside(msg) {
+    return new Promise((ok) => {
+      const w = this.side || (this.side = new Worker(this.url)), end = (d) => { this.jobs.delete(msg.id); if (--this.sideJobs <= 0 || d.error) { w.terminate(); if (this.side === w) { this.side = null; this.sideJobs = 0; } } ok(d.error ? this.here(msg) : d); };
+      this.sideJobs++; this.jobs.set(msg.id, end); w.onmessage = ({ data }) => this.answer(data);
+      w.onerror = () => { for (const id of [...(w.ids || [])]) this.answer({ id, error: 'worker' }); }; (w.ids || (w.ids = new Set())).add(msg.id); w.postMessage(msg);
+    });
+  }
   tiles(list) { if (this.w) this.w.postMessage({ type: 'tiles', tiles: list }); }
   // a job: in the worker, or here (a frame's pause first, so the page keeps drawing)
   run(msg) {
     if (this.w) {
-      const id = this.next++;
+      const id = this.next++; if (msg.type === 'houses') return this.beside({ ...msg, id }).catch(() => { this.jobs.delete(id); return this.here(msg); });
       return new Promise((ok) => { this.jobs.set(id, (d) => (d.error ? ok(this.here(msg)) : ok(d))); this.w.postMessage({ ...msg, id }); });
     }
     return new Promise((ok) => setTimeout(() => ok(this.here(msg)), 0));
@@ -41,6 +52,7 @@ export class LandWorker {
     const t0 = performance.now(); let out;
     if (m.type === 'trees') out = { trees: buildTrees(this.fn, m.x0, m.y0, m.trees.cell, m.trees.max) };
     else if (m.type === 'chunk') out = { chunk: buildChunk(this.fn, m.x0, m.y0, m.size, m.segs, m.skirt, m.seam), trees: m.trees ? buildTrees(this.fn, m.x0, m.y0, m.trees.cell, m.trees.max) : null };
+    else if (m.type === 'houses') { const { gone, plans } = housesOn(m.part, m.circles); out = { gone, yards: yardsGone(plans, m.yards) }; }
     else if (m.type === 'paint') out = { px: paintLand(this.fn, m.box, m.w, m.h) };
     span('land_main', performance.now() - t0);
     return out;

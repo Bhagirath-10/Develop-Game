@@ -133,6 +133,11 @@
           "id": "set_herbs",
           "model": "herb_bush_x6",
           "location": "loc_forest_edge_herbs"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "bhishak",
+          "task": "follow_player"
         }
       ],
       "objectives": [
@@ -231,11 +236,6 @@
           "location": "loc_hastina_steps"
         },
         {
-          "do": "set_npc_task",
-          "id": "bhishak",
-          "task": "walk_to"
-        },
-        {
           "do": "start_timer",
           "timer": "bleed",
           "seconds": 210
@@ -252,7 +252,10 @@
           },
           "location": "loc_hastina_steps",
           "radius_m": 10,
-          "time_limit_s": 150
+          "time_limit_s": 150,
+          "params": {
+            "cut_to_m": 230
+          }
         }
       ],
       "fail": [
@@ -298,8 +301,8 @@
           "type": "minigame",
           "hud": {
             "key": "m.side_w_physician.o.hold",
-            "en": "Breathe with the man. Hold the leg steady while Bhishak sets the bone.",
-            "hi": "उस आदमी के साथ साँस लो। जब भिषक हड्डी बैठाए, टाँग स्थिर पकड़े रहो।"
+            "en": "Hold the leg steady while Bhishak sets the bone.",
+            "hi": "जब भिषक हड्डी बैठाए, टाँग स्थिर पकड़े रहो।"
           },
           "target": "npc_x_porter_nanda",
           "minigame": "wheel_fitting",
@@ -322,7 +325,9 @@
           "radius_m": 8,
           "params": {
             "jolt_counter": "jolts",
-            "max_gap_m": 10
+            "max_gap_m": 10,
+            "cut_to_m": 160,
+            "after": "hold"
           }
         }
       ],
@@ -332,6 +337,22 @@
       "id": "the_truth",
       "checkpoint": true,
       "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "bhishak",
+          "task": "idle"
+        },
+        {
+          "do": "despawn",
+          "id": "nanda"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "nanda",
+          "npc": "npc_x_porter_nanda",
+          "model": "porter",
+          "location": "loc_physician_lane"
+        },
         {
           "do": "play_cutscene",
           "conversation": "c_truth"

@@ -29,7 +29,7 @@ export async function code(cut = null) {
   fs.writeFileSync(page, parts);
   fs.writeFileSync(entry, `export * as THREE from 'three'; export * as main from ${JSON.stringify(page)}; export { World } from ${J('world.js')}; export { Game } from ${J('game/game.js')}; export { Moves } from ${J('game/player/moves.js')}; export { HeroControl } from ${J('game/player/hero.js')};
     export { Solid } from ${J('game/solid.js')}; export { Rides } from ${J('game/player/rides.js')}; export { Witnesses } from ${J('game/player/heat_witness.js')}; export { Patra } from ${J('ui/patra.js')}; export { LETTERS } from ${J('ui/patra_words.js')}; export * as layout from ${J('ui/touch_layout.js')}; export { NearHide } from ${J('game/camclear.js')}; export { MissionWorld } from ${J('game/systems.js')}; export { Ways } from ${J('game/ways.js')}; export { LandTowns } from ${J('land/towns.js')}; export { LandFn } from ${J('land/height.js')}; export { LandRoads } from ${J('land/roads.js')}; export { LandNav } from ${J('game/nav_land.js')}; export { Headway } from ${J('game/headway.js')}; export { Nav, bars } from ${J('game/nav.js')}; export * as setDown from ${J('game/set_down.js')}; export { Settled } from ${J('game/settled.js')}; export { WalledIn } from ${J('game/walled_in.js')}; export { Feet } from ${J('game/autopilot_walk.js')}; export { ScenePlaces, SETS } from ${J('game/scene_places.js')}; export { Loads } from ${J('game/loads.js')}; export { openPalace } from ${J('render/doorways.js')}; export { Tactics } from ${J('game/player/tactics.js')}; export * as sight from ${J('game/player/sight.js')}; export { makeSpec } from ${J('land/spec.js')}; export { Radar } from ${J('ui/radar.js')}; export { TileMapPainter } from ${J('ui/mappaint.js')};
-    export { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'; export { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'; export { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'; export { positions } from ${J('render/bvh.js')};`);
+    export { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'; export { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'; export { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'; export { positions } from ${J('render/bvh.js')}; export { openNow } from ${J('land/open_ground.js')};`);
   try {
     await build({ entryPoints: [entry], outfile: out, bundle: true, format: 'esm', platform: 'browser', logLevel: 'error', nodePaths: [path.join(HERE, 'node_modules')], alias: { three: path.join(HERE, 'node_modules/three') }, loader: { '.txt': 'text', '.glsl': 'text' },
       plugins: [{ name: 'cut', setup(b) { b.onLoad({ filter: /\.js$/ }, (a) => (cut && a.path.startsWith(SRC) ? { contents: swap(fs.readFileSync(a.path, 'utf8'), path.relative(SRC, a.path)), loader: 'js' } : undefined)); } }] });
@@ -77,17 +77,18 @@ export async function realTiles(M, ids) {
     const flatten = (o) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(M.positions(o.geometry), 3)); g.setIndex(o.geometry.index); return g.applyMatrix4(o.matrixWorld); };
     const place = JSON.parse(fs.readFileSync(path.join(d, `${id}_placements.json`))); M.openPalace(place, st);
     let ground = null; const solids = []; ter.updateMatrixWorld(true); st.updateMatrixWorld(true); ter.traverse((o) => { if (o.isMesh && !ground) ground = o; }); st.traverse((o) => { if (o.isMesh && !NOT.includes(o.material.name)) solids.push(o); });
-    const mesh = (g) => new T.Mesh(g, new T.MeshBasicMaterial()); out.push({ tile: { x, y, id, grid_n: 101, grid_m: 10 }, group: new T.Group(), ground: mesh(flatten(ground)), collider: solids.length ? mesh(M.mergeGeometries(solids.map(flatten))) : null, st, place: { trees: [], life: [], dressSolids: [], ...place } });
+    const mesh = (g) => new T.Mesh(g, new T.MeshBasicMaterial()), made = solids.length ? mesh(M.mergeGeometries(solids.map(flatten))) : null; let from = 0; if (made) made.userData.meshes = solids.map((o) => { const m = { at: from, flat: /^(street|sand)/.test(o.material.name) }; from += o.geometry.attributes.position.count; return m; });
+    out.push({ tile: { x, y, id, grid_n: 101, grid_m: 10 }, group: new T.Group(), ground: mesh(flatten(ground)), collider: made, st, place: { trees: [], life: [], dressSolids: [], ...place } });
   }
   return out;
 }
-// the ground the story places need open: the tiles' houses there are gone (land/land.js clearTile, some frames after a tile
-// is in; here the walls only)
+// the ground the story places need open: the tiles' houses there are gone, whole ones, by the page's own rule
+// (land/open_ground.js, land/land.js clearTile, some frames after a tile is in; here the walls only)
 export function clearGround(M, w, spec) {
   const circles = [...spec.pois.filter((p) => p.clear > 0).map((p) => [p.x, p.y, p.clear]), ...spec.spots.filter((q) => q[4] > 0).map((q) => [q[0], q[1], q[4]])]; let cut = 0;
   for (const e of w.tiles.values()) {
-    if (!e.collider) continue; const g = e.collider.geometry, P = g.attributes.position, I = g.index ? g.index.array : null, n = I ? I.length : P.count, keep = [], C = circles.map(([x, y, r]) => [(x - e.tile.x) * 1000, (y - e.tile.y) * 1000, r]);
-    for (let k = 0; k < n; k += 3) { const t = [0, 1, 2].map((i) => (I ? I[k + i] : k + i)), x = (P.getX(t[0]) + P.getX(t[1]) + P.getX(t[2])) / 3, y = -(P.getZ(t[0]) + P.getZ(t[1]) + P.getZ(t[2])) / 3; if (C.some(([cx, cy, r]) => (x - cx) ** 2 + (y - cy) ** 2 < r * r)) cut++; else keep.push(...t); }
+    if (!e.collider) continue; const g = e.collider.geometry, P = g.attributes.position, I = g.index.array, C = circles.filter(([x, y]) => x > e.tile.x - 0.1 && x < e.tile.x + 1.1 && y > e.tile.y - 0.1 && y < e.tile.y + 1.1).map(([x, y, r]) => [(x - e.tile.x) * 1000, (y - e.tile.y) * 1000, r]);
+    const ms = e.collider.userData.meshes || [{ at: 0, flat: false }], { keep, life } = M.openNow(P.array, I, ms.map((m) => m.at), ms.map((m) => m.flat), C, e.place && e.place.life); if (life) e.place.life = life; cut += (I.length - keep.length) / 3;
     const ng = new M.THREE.BufferGeometry(); ng.setAttribute('position', P); ng.setIndex(keep); ng.computeBoundsTree(); e.collider.geometry = ng;
   }
   return cut;

@@ -363,6 +363,7 @@ export class Feel {
     this.stampEl.classList.remove('on'); void this.stampEl.offsetWidth; this.stampEl.classList.add('on');
     clearTimeout(this._stampT); if (!this.hold) this._stampT = setTimeout(() => this.stampEl.classList.remove('on'), 4200);
   }
+  panelUp() { const S = this.g.sys; return !!(S && (S.board || S.small)); }          // the choice of a way or a small game fills the screen: the stamp lay over its words
   heroCard() { const c = document.querySelector('.hs-card'); return !!c && c.classList.contains('on'); }          // ui/hero_wheel.js card
   // the start card goes by the clock too (game time stood still in some side missions and it stayed into the middle,
   // over the objective: doc 20), and once the first objective is up and it was read for a while
@@ -374,7 +375,7 @@ export class Feel {
       if (!slowTest && !this.hold && (this.cardT > 6.5 || (this.cardT > 3 && hud.render.objective && !this.g.cine))) { hud.card.classList.remove('on'); hud.cardLeft = 0; }
     }
     // the hero's own card ("You are Bhanu of Anga ...") has the same corner: the name of the place waits, or gives way
-    const who = this.heroCard(); if (who && this.stampEl.classList.contains('on')) { this.dropStamp(); this.stampWait = 0.4; this.stampAge = 0; }
+    const who = this.heroCard() || this.panelUp(); if (who && this.stampEl.classList.contains('on')) { this.dropStamp(); this.stampWait = 0.4; this.stampAge = 0; }
     if (this.stampWait != null) {
       this.stampAge = (this.stampAge || 0) + dt;
       if (this.stampAge > 20 && !this.hold) { this.stampWait = null; this.stampAge = 0; }          // (the scene was long: too late now)

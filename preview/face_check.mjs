@@ -36,5 +36,29 @@ export function watchFaces({ nowait } = {}) {
     if (g.cine && g.cine.line) look(g.cine.line);       // the scene began as the page came up
   });
 }
+// How much of the face is really in the picture: the scene is drawn small round the face, with the speaker and without
+// him; only where the two pictures differ is he seen.  This asks no collider and no list of things (sceneFault does, and
+// passed a wooden gate that has no collider).  Runs in the page; 0 to 1, null when nobody of the scene speaks.
+export function faceSeen(g) {
+  const w = g.cine && g.cine.who, sp = w && w.speaker, R = g.c.renderer; if (!sp || !R || (sp !== 'hero' && !sp.obj)) return null;
+  const body = sp === 'hero' ? g.c.hero.obj : sp.obj, N = 48, cam = g.camera.clone(), size = g.camera.aspect;
+  cam.updateMatrixWorld(true); const f = g.face(sp), d = f.distanceTo(cam.position), p = f.clone().project(cam), H = 2 * d * Math.tan(cam.fov * Math.PI / 360), part = 0.3 / H;          // a box of 30 cm round the face
+  cam.setViewOffset(1000 * size, 1000, (p.x + 1) / 2 * 1000 * size - 500 * part, (1 - p.y) / 2 * 1000 - 500 * part, 1000 * part, 1000 * part); cam.updateProjectionMatrix();
+  const old = R.getRenderTarget(), RT = window.__faceRT || (window.__faceRT = new (window.__preview.RenderTarget || old.constructor)(N, N)), px = () => { const b = new Uint8Array(N * N * 4); R.readRenderTargetPixels(RT, 0, 0, N, N, b); return b; };
+  const scene = g.scene, shadows = R.shadowMap.autoUpdate, back = scene.background; R.shadowMap.autoUpdate = false; R.setRenderTarget(RT);
+  const skin = []; body.traverse((m) => { if (m.isSkinnedMesh && m.visible) skin.push(m); });
+  R.render(scene, cam); const on = px(), was = body.visible; body.visible = false; R.render(scene, cam); const off = px(); body.visible = was;
+  // his face alone: nothing else is drawn
+  const mask = cam.layers.mask, alpha = R.getClearAlpha(); skin.forEach((m) => m.layers.enable(7)); cam.layers.set(7); scene.background = null; R.setClearAlpha(0); R.clear(); R.render(scene, cam); const own = px();
+  skin.forEach((m) => m.layers.disable(7)); cam.layers.mask = mask; scene.background = back; R.setClearAlpha(alpha); R.shadowMap.autoUpdate = shadows; R.setRenderTarget(old);
+  let all = 0, seen = 0; for (let i = 0; i < own.length; i += 4) if (own[i + 3] > 0) { all++; if (Math.abs(on[i] - off[i]) + Math.abs(on[i + 1] - off[i + 1]) + Math.abs(on[i + 2] - off[i + 2]) > 6) seen++; }
+  return all ? seen / all : 0;
+}
 // the picture as it is drawn now (the robot stands still in a scene): null, or what is wrong with it
 export const drawnFault = (page) => page.evaluate(() => window.__preview.game.autopilot().peek((g) => (!g.cine ? 'the scene is over already' : !(g.cine.who && g.cine.who.speaker) ? null : g.sceneFault())));
+// a note only, not proven yet: how much of the speaker's face the drawn picture shows
+export const SEEN = 0.4;          // so much of the face at least
+export const faceNote = (page) => page.evaluate(([fs, SEEN]) => window.__preview.game.autopilot().peek((g) => {
+  const w = g.cine && g.cine.who; if (!(w && w.speaker)) return null; const l = g.def.dialogue.find((d) => d.id === g.cine.conv)?.lines[w.e ? w.e.index : 0]; if (l && (l.view || l.hand)) return null;          // (a line that shows a thing or a hand)
+  const k = (0, eval)('(' + fs + ')')(g); return k !== null && k < SEEN ? `only ${Math.round(k * 100)} of 100 parts of the face are to be seen in the drawn picture` : null;
+}), [faceSeen.toString(), SEEN]);

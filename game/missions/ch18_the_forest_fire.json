@@ -183,8 +183,8 @@
           "type": "talk_to",
           "hud": {
             "key": "m.ch18_the_forest_fire.o.crowd",
-            "en": "The citizens block the road weeping. Let them say goodbye, then make a way (3).",
-            "hi": "नागरिक रोते हुए रास्ता रोकते हैं। उन्हें विदा कहने दो, फिर रास्ता बनाओ (3)।"
+            "en": "Citizens come weeping. Let them say goodbye (3).",
+            "hi": "नागरिक रोते हुए आते हैं। उन्हें विदा कहने दो (3)।"
           },
           "target": "npc_a_townsman",
           "count": 3,

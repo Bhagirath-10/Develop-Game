@@ -8,9 +8,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
 const HERE = path.dirname(fileURLToPath(import.meta.url)), DATA = path.join(HERE, '../game'), json = (f) => JSON.parse(fs.readFileSync(path.join(DATA, f)));
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'shore-')), entry = path.join(dir, 'e.js'), out = path.join(dir, 'o.mjs');
-fs.writeFileSync(entry, ['game/shore.js', 'land/spec.js', 'land/height.js', 'land/towns.js'].map((f) => `export * from ${JSON.stringify(path.join(HERE, 'src', f))};`).join('\n') + "\nexport * as THREE from 'three';");
+fs.writeFileSync(entry, ['game/shore.js', 'game/set_down.js', 'land/spec.js', 'land/height.js', 'land/towns.js'].map((f) => `export * from ${JSON.stringify(path.join(HERE, 'src', f))};`).join('\n') + "\nexport * as THREE from 'three';");
 await build({ entryPoints: [entry], outfile: out, bundle: true, format: 'esm', platform: 'browser', logLevel: 'error', nodePaths: [path.join(HERE, 'node_modules')], alias: { three: path.join(HERE, 'node_modules/three') }, loader: { '.glsl': 'text', '.txt': 'text' } });
-const { THREE, dryStart, walksOn, stepAshore, DRY_H, WATER_Y, makeSpec, LandFn } = await import(pathToFileURL(out)); fs.rmSync(dir, { recursive: true, force: true });
+const { THREE, bodyOn, dryStart, walksOn, stepAshore, DRY_H, WATER_Y, makeSpec, LandFn } = await import(pathToFileURL(out)); fs.rmSync(dir, { recursive: true, force: true });
 let failed = 0; const check = (n, ok, x) => { console.log((ok ? 'PASS ' : 'FAIL ') + n + (x === undefined ? '' : ' ' + JSON.stringify(x))); if (!ok) failed++; };
 const V = (x, z) => new THREE.Vector3(x, 0, z), spec = makeSpec(json('world/regions.json'), json('world/locations.json')), land = new LandFn(spec), spots = new Map(spec.spots.filter((s) => s[3]).map((s) => [s[3], { x: s[0], y: s[1] }]));
 const starts = new Map(), rides = new Map();
@@ -32,6 +32,20 @@ const round = (id) => { const k = spots.get(id); return k && ((p) => land.height
     for (let a = 0; a < 48; a++) for (let r = 58; r > 3; r -= 3) { const from = V(Math.cos(a * Math.PI / 24) * r, Math.sin(a * Math.PI / 24) * r), to = from.clone().negate().normalize(); if (!(g(from) < WATER_Y - 0.3)) continue; const on = (k) => g(from.clone().addScaledVector(to, k)) >= WATER_Y - 0.3; if (!on(3) || !on(7)) continue;
       n++; const p = stepAshore(g, from, to); if (!p) none++; else if (g(p) < WATER_Y - 0.11) bad.push([m, id, a, +(g(p) - WATER_Y).toFixed(2)]); } }
   check('out of the boat he stands on a bank he can walk up', rides.size > 0 && n > 20 && !bad.length && !none, { rides: rides.size, landings: n, 'no bank': none, bad: bad.slice(0, 5) });
+}
+// a road that is cut for one who rows (params.boat_ride and cut_to_m): he goes on in the boat, on the water.  Counted as a man
+// on foot he was set down on a walker's way, in a corner of the far bank (systems.js putOnRoad, boat.js board).
+{
+  const bad = [], seen = []; let n = 0;
+  for (const f of fs.readdirSync(path.join(DATA, 'missions')).filter((f) => f.endsWith('.json'))) { const m = json('missions/' + f); let last = m.giver && m.giver.location;
+    for (const s of m.stages) for (const o of s.objectives) { const P = o.params || {}, to = o.location;
+      if (P.boat_ride) { n++; const who = `${m.id} ${s.id}.${o.id}`; const on = bodyOn({ c: null }, o); if (on !== 'boat') bad.push([who, 'goes on as: ' + on]);
+        const a = spots.get(P.start_at || last), b = spots.get(to); if (P.cut_to_m && a && b && a !== b) {
+          const d = Math.hypot(a.x - b.x, a.y - b.y) * 1000; if (d > P.cut_to_m) { const g = round(to), at = V((a.x - b.x) * 1000 / d * P.cut_to_m, -(a.y - b.y) * 1000 / d * P.cut_to_m), wet = (p) => g(p) < WATER_Y - 0.3; let off = null;
+            for (let r = 0; r <= 90 && off === null; r += 6) for (let i = 0; i < 16; i++) { const k = i * Math.PI / 8, e = V(Math.sin(k), Math.cos(k)); if (wet(at.clone().addScaledVector(e, r)) && wet(at.clone().addScaledVector(e, r + 4))) { off = r; break; } }
+            seen.push(off); if (off === null || off > 30) bad.push([who, `water ${off === null ? 'nowhere near' : off + ' m aside'} where the road goes on, ${P.cut_to_m} m before ${to}`]); } } }
+      if (to && !o.optional) last = to; } }
+  check('who rows goes on in the boat, on the water, when his road is cut', n > 5 && !bad.length, { goals: n, 'metres to the water': seen, bad });
 }
 // made-up banks: the water is before z = 0, he comes along +z
 {
