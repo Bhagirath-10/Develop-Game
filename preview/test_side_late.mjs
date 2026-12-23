@@ -54,6 +54,8 @@ for (const [n, p] of plays.entries()) {
     // as every stage begins, for its picture
     await page.goto(`http://127.0.0.1:${port}/?q=low&mission=${p.id}${process.env.LANG2 === 'hi' ? '&lang=hi' : ''}`, { waitUntil: 'load' });
     await page.waitForFunction(() => window.__preview && window.__preview.game && (window.__preview.ready || window.__preview.errors.length), null, { timeout: 240000 });
+    // the honest player takes the mission where it is given (the page puts the hero into the school of Hastinapura, hours of road away)
+    if (process.env.HONEST === '1') { await page.evaluate(() => { const W = window.__preview; W.game.teleport(W.game._game.def.giver.location, 2); }); await sleep(3000); }
     await page.evaluate(({ choice, honest }) => { window.__preview.game.autopilot(honest ? { simPerFrame: 2, realMsPerFrame: 250, honest: true, choice } : { simPerFrame: 0.6, choice }); }, { choice: p.choice, honest: process.env.HONEST === '1' });
     await page.evaluate(watchFaces, { nowait: !!process.env.NOWAIT });
     await page.evaluate(({ fl, choice, pics }) => {
