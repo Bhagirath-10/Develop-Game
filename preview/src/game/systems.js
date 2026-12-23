@@ -7,7 +7,7 @@
 //   - a simple health model: the player strikes (X), hostile people strike back; down / fled people (NpcDown);
 //   - per objective type (ObjectiveStarted of mission.js): world people a talk_to needs, pickups for collect, the
 //     escorted / followed person walking, the vehicle of drive_chariot, a race against timed rivals, the recite
-//     minigame (choose the right next word) and a timing minigame for the other minigames, archery targets for
+//     minigame (choose the right next word), the small games for the other minigames (smallgames/), archery targets for
 //     hit_targets away from the school range, approach and crew boards, hero switch and rest days for wait.
 // Every stand-in is reported in `gaps` (shown by the automatic test of all missions, test_all_missions.mjs) so the
 // report keeps content gaps apart from logic bugs.  Nothing here knows a mission id.
@@ -15,6 +15,7 @@ import * as THREE from 'three';
 import { flatM, isChase, routeEnd, between } from './mission.js';
 import { strawTarget } from './archery.js';
 import { mgw, mgTitle, reciteParts, reciteWord } from './minigame_words.js';
+import { Small, smallCss } from './smallgames/index.js';
 import { audio } from '../audio/audio.js';
 import { gltfLoader } from '../gltf.js';
 import { makeChariot, makeHorse, CHARIOT } from './player/mount.js';
@@ -76,7 +77,7 @@ export class MissionWorld {
   constructor(game) {
     this.g = game;
     this.gaps = { places: {}, characters: {}, props: {}, systems: {}, notes: [] };
-    this.pickups = []; this.mg = null; this.race = null; this.boards = []; this.cuts = []; this.dark = null;
+    this.pickups = []; this.mg = null; this.small = null; this.mgWait = []; this.mgHidden = false; this.race = null; this.boards = []; this.cuts = []; this.dark = null;
     this.plan = new PlanCard(game);
     this.heroHp = 100; this.day = 1; this.vehicle = null; this.standIns = new Map();
     this.rigs = 0;
@@ -385,6 +386,7 @@ export class MissionWorld {
     }
     if (this.cuts.some((k) => k.d.id === e.objectiveId)) { this.cuts = this.cuts.filter((k) => k.d.id !== e.objectiveId); if (!this.dark) this.light(); }
     if (this.race && this.race.objectiveId === e.objectiveId) this.endRace();
+    if (this.mgWait.length) this.mgWait = this.mgWait.filter((w) => w.objectiveId !== e.objectiveId);
     if (this.mg && this.mg.objectiveId === e.objectiveId) this.closeMinigame();
     const nb = this.boards.length; this.boards = this.boards.filter((b) => b.objectiveId !== e.objectiveId);
     if (nb !== this.boards.length) { if (!this.g.choice) this.g.hud.choices(null); if (this.plan.open && !this.boards.some((b) => b.objectiveId === this.plan.objectiveId)) this.plan.close(); this.drawBoard(); }
@@ -393,7 +395,7 @@ export class MissionWorld {
   reset(keepVehicle) {
     for (const p of this.pickups) this.g.root.remove(p.mesh);
     if (this.dark || this.cuts.some((k) => k.fade != null)) this.light(); this.cuts = [];
-    this.pickups = []; this.endRace(); this.closeMinigame(); this.boards = []; this.plan.close(); this.clearTargets();
+    this.pickups = []; this.endRace(); this.mgWait = []; this.closeMinigame(); this.boards = []; this.plan.close(); this.clearTargets();
     for (const x of [...this.g.npcs.values()]) if (x.group) this.g.despawnNpc(x.id);   // world groups come again with their objective
     if (!keepVehicle && this.vehicle) { this.vehicle = null; this.g.bus.emit('PlayerVehicleChanged', { vehicle: null }); }
     this.g.c.heroControls?.tactics?.reset();          // arrows in flight, loose horses (player/tactics.js)
@@ -665,62 +667,78 @@ export class MissionWorld {
   restDay() { this.day++; }
 
   // ------------------------------------------------------------ minigames
-  // recite (choose the right next word of the message) and a timing minigame (stop the marker in the zone) for the
-  // others (wheel_fitting, tracking, wrestling, dice, forge, chariot_race ...): the same MinigameResult as the engine's.
+  // recite (choose the right next word of the message) and the small games of smallgames/ for the others (wheel_fitting,
+  // tracking, wrestling, dice, forge, chariot_race ...): the same MinigameResult as the engine's.
+  //
+  // One opens when its turn has come.  A stage's objectives all start at once, but the wheel is fitted after it was fetched,
+  // the thief thrown after he was caught: it waits for the required objectives named before it in the stage, for the one
+  // before it (the dice hall has two), and for a scene or a talk of the mission to end.  A talk that begins while it is open
+  // hides it and its clock stands.  (A line of a passer-by is no talk of the mission.)  A race is driven, not played here.
   startMinigame(e) {
     const c = this.ctx; if (!c) return;
+    const st = c.stage, L = (st && st.objectives) || [], i = L.findIndex((o) => o.id === e.objectiveId), d = L[i];
+    if (d && d.type === 'race') return;
+    this.mgWait.push({ ...e, optional: !!(d && d.optional), first: d && !d.optional && st.complete_when !== 'any' ? L.slice(0, i).filter((o) => !o.optional).map((o) => o.id) : [] });
+    this.nextMinigame(!st);
+  }
+  // a scene, an answer to give, or a talk of the mission that is being heard now (not one left behind: its speaker is too far)
+  get talking() { const D = this.g.runner.dialogue; return !!(this.g.cine || this.g.choice || (D && !D.paused && (D.current || D.queue.length))); }
+  nextMinigame(now) {
+    if (this.mg || (!now && this.talking)) return;
+    const T = this.g.runner.tracker, open = new Set(((T && T.active) || []).filter((o) => o.state === 'active' && !o.ruleMet).map((o) => o.def.id));
+    const flag = (w) => { const f = (w.params || {}).only_if_flag; return !f || !!this.ctx.getFlag(f); };       // (a cart that never went into the ditch is not lifted out)
+    const k = this.mgWait.findIndex((w) => flag(w) && !w.first.some((id) => open.has(id))); if (k < 0) return;
+    const [w] = this.mgWait.splice(k, 1); smallCss(); this.hideMinigame(false);
+    // his hands are needed here: the horse stands, the stick is let go
+    const h = this.g.c.heroControls; if (h) { if (h.mount.riding || h.mount.driving) h.mount.gait = 0; h.input.stick.x = h.input.stick.y = 0; }
+    if (/recite/.test(w.minigame) && (w.params || {}).mode !== 'conch_breath') this.openRecite(w); else this.openSmall(w);      // (the conch: breath, not words)
+  }
+  // the phone's buttons are away while a small game is up (controls.js), back while it is hidden or gone
+  hideMinigame(on) {
+    this.mgHidden = on; document.body.classList.toggle('sg-on', !on);
+    for (const x of [this.mgEl, this.mgShield, this.small && this.small.el]) if (x) x.style.visibility = on ? 'hidden' : '';
+    if (on && this.small) this.small.letGo();
+  }
+  openSmall(e) {
+    const p = e.params || {}, place = `${this.g.def && this.g.def.id}/${e.objectiveId}`, lang = this.g.hud.lang;
+    const mg = { kind: 'small', minigame: e.minigame, objectiveId: e.objectiveId, params: p, round: 0, wins: 0, mistakes: 0, t: 0 };
+    mg.rounds = Number(p.rounds) || Number(p.falls_to_win) * 2 - 1 || Number(p.throws) || Number(p.need_wins) * 2 - 1 || 3; if (!(mg.rounds > 0)) mg.rounds = 3;
+    mg.need = Number(p.need_wins) || Number(p.falls_to_win) || Number(p.win_needed) || Math.ceil(mg.rounds / 2);
+    this.mg = mg; this.small = new Small(this, mg, { title: mgTitle(lang, mg.minigame, this.g.def && this.g.def.id, mg.objectiveId), lang, place, optional: e.optional, seed: this.smallSeed });
+  }
+  // an optional one he does not want: the window goes, the objective stays open and undone
+  leaveMinigame() { this.closeMinigame(); }
+  openRecite(e) {
+    const c = this.ctx; if (!c) return;
     const p = e.params || {};
-    this.closeMinigame();
     const mg = { minigame: e.minigame, objectiveId: e.objectiveId, params: p, round: 0, wins: 0, mistakes: 0, t: 0 };
-    if (/recite/.test(e.minigame) && p.mode !== 'conch_breath') {      // (the conch: breaths blown at the right moment)
-      let R = reciteParts(p, this.g.hud.lang, p.message_text ? c.text(p.message_text) : '', p.message_flag ? c.getFlag(p.message_flag) : null, (i) => hash(e.objectiveId + ':' + i));
-      if (!R) {
-        R = { words: ['word', 'for', 'word', 'as', 'it', 'was', 'given'] };
-        this.gap('systems', 'recite:' + e.objectiveId, `recite ${e.objectiveId}: no words in the file (params.words / verses / message_text / message_flag): placeholder words`);
-      }
-      Object.assign(mg, { kind: 'recite', words: R.words, asks: R.asks || null, opts: R.opts || null, learn: !!R.learn, rounds: R.words.length, allowed: Number(p.max_mistakes) || 2 });
-    } else {
-      mg.kind = 'timing';
-      mg.rounds = Number(p.rounds) || Number(p.falls_to_win) * 2 - 1 || Number(p.throws) || Number(p.need_wins) * 2 - 1 || 3;
-      if (!(mg.rounds > 0)) mg.rounds = 3;
-      mg.need = Number(p.need_wins) || Number(p.falls_to_win) || Number(p.win_needed) || Math.ceil(mg.rounds / 2);
-      mg.zone = [0.42, 0.58]; mg.speed = 0.55 + 0.15 * (Number(p.difficulty) || 1);
-      this.gap('systems', 'minigame:' + e.minigame, `minigame ${e.minigame}: preview timing stand-in (stop the marker in the zone, best of ${mg.rounds})`);
+    let R = reciteParts(p, this.g.hud.lang, p.message_text ? c.text(p.message_text) : '', p.message_flag ? c.getFlag(p.message_flag) : null, (i) => hash(e.objectiveId + ':' + i));
+    if (!R) {
+      R = { words: ['word', 'for', 'word', 'as', 'it', 'was', 'given'] };
+      this.gap('systems', 'recite:' + e.objectiveId, `recite ${e.objectiveId}: no words in the file (params.words / verses / message_text / message_flag): placeholder words`);
     }
+    Object.assign(mg, { kind: 'recite', words: R.words, asks: R.asks || null, opts: R.opts || null, learn: !!R.learn, rounds: R.words.length, allowed: Number(p.max_mistakes) || 2 });
     this.mg = mg; this.nextRound();
   }
   nextRound() {
-    const mg = this.mg; if (!mg) return;
-    if (mg.kind === 'recite') {
-      if (mg.opts) { mg.options = mg.opts[mg.round]; this.drawMinigame(); return; }
-      const right = mg.words[mg.round];
-      const others = [...new Set(mg.words.filter((w) => w !== right))];
-      const opts = [right];
-      for (let i = 0; opts.length < 3 && i < others.length; i++) opts.push(others[(mg.round * 7 + i * (others.length % 3 ? 3 : 1)) % others.length]);      // (step 3, but 1 where 3 would come back to the same word)
-      while (opts.length < 3) opts.push(['silver', 'ninety', 'eastern', 'river'][opts.length]);
-      const k = hash(mg.objectiveId + mg.round) % opts.length; [opts[0], opts[k]] = [opts[k], opts[0]];
-      mg.options = [...new Set(opts)];
-    } else mg.pos = 0;
+    const mg = this.mg; if (!mg || mg.kind !== 'recite') return;
+    if (mg.opts) { mg.options = mg.opts[mg.round]; this.drawMinigame(); return; }
+    const right = mg.words[mg.round];
+    const others = [...new Set(mg.words.filter((w) => w !== right))];
+    const opts = [right];
+    for (let i = 0; opts.length < 3 && i < others.length; i++) opts.push(others[(mg.round * 7 + i * (others.length % 3 ? 3 : 1)) % others.length]);      // (step 3, but 1 where 3 would come back to the same word)
+    while (opts.length < 3) opts.push(['silver', 'ninety', 'eastern', 'river'][opts.length]);
+    const k = hash(mg.objectiveId + mg.round) % opts.length; [opts[0], opts[k]] = [opts[k], opts[0]];
+    mg.options = [...new Set(opts)];
     this.drawMinigame();
   }
-  // the player's answer (recite) or press (timing); the autopilot calls the same
+  // the player's answer (recite); the autopilot calls the same
   answer(word) {
     const mg = this.mg; if (!mg || mg.kind !== 'recite') return;
     if (mg.learn) { mg.learn = false; this.drawMinigame(); return; }        // he has heard it: now he says it back
     if (word !== mg.words[mg.round]) { mg.mistakes++; this.g.bus.emit('ReciteMistake', { objectiveId: mg.objectiveId }); this.g.hud.toast('✗', 1); if (mg.mistakes > mg.allowed + mg.words.length) this.finishMinigame(false); return; }
     mg.round++;
     if (mg.round >= mg.rounds) this.finishMinigame(mg.mistakes <= mg.allowed); else this.nextRound();
-  }
-  press() {
-    const mg = this.mg; if (!mg || mg.kind !== 'timing') return false;
-    const hit = mg.pos >= mg.zone[0] && mg.pos <= mg.zone[1];
-    if (hit) mg.wins++; else this.g.bus.emit('MinigameMiss', { minigame: mg.minigame, objectiveId: mg.objectiveId });     // (tallies.js)
-    this.g.hud.toast(hit ? '✓' : '✗', 0.8);
-    mg.round++;
-    if (mg.wins >= mg.need) this.finishMinigame(true);
-    else if (mg.round - mg.wins > mg.rounds - mg.need) this.finishMinigame(false);
-    else this.nextRound();
-    return true;
   }
   finishMinigame(success) {
     const mg = this.mg; if (!mg) return;
@@ -730,38 +748,38 @@ export class MissionWorld {
     this.g.bus.emit('MinigameResult', { minigame: mg.minigame, objectiveId: mg.objectiveId, success, score: mg.wins });
   }
   updateMinigame(dt) {
-    const mg = this.mg; if (!mg || mg.kind !== 'timing') return;
-    mg.t += dt; mg.pos = (Math.sin(mg.t * mg.speed * Math.PI) + 1) / 2;
-    if (this.mgEl) { const bar = this.mgEl.querySelector('i'); if (bar) bar.style.left = `${(mg.pos * 100).toFixed(1)}%`; }
+    if (!this.mg) { if (this.mgWait.length) this.nextMinigame(); return; }
+    if (this.talking !== this.mgHidden) this.hideMinigame(!this.mgHidden);
+    if (this.small && !this.mgHidden) this.small.tick(dt);
   }
   drawMinigame() {
-    const mg = this.mg; if (!mg) return;
+    const mg = this.mg; if (!mg || mg.kind !== 'recite') return;
     let el = this.mgEl;
     if (!el) {
       el = this.mgEl = document.createElement('div'); el.className = 'g-minigame';
       // (on a phone higher up: "Say it back" lay over the very words he has to say back)
       el.style.cssText = 'position:fixed;left:50%;top:min(58%, calc(100% - 205px));transform:translateX(-50%);min-width:320px;padding:10px 14px;background:rgba(12,9,6,0.88);border:1px solid rgba(217,164,65,0.6);border-radius:6px;color:#fff;font:15px system-ui;pointer-events:auto;text-align:center';
-      (document.getElementById('game-ui') || document.body).appendChild(el);
+      const ui = document.getElementById('game-ui') || document.body;
+      if (document.body.classList.contains('hero-touch')) { this.mgShield = document.createElement('div'); this.mgShield.style.cssText = 'position:fixed;inset:0;pointer-events:auto;touch-action:none'; ui.appendChild(this.mgShield); }      // the stick and the view wait too
+      ui.appendChild(el);
     }
     // a short title and the round in the player's language; no key numbers on a phone (src/game/minigame_words.js)
     const lang = this.g.hud.lang, touch = document.body.classList.contains('hero-touch') || matchMedia('(pointer: coarse)').matches;
     const title = `${mgTitle(lang, mg.minigame, this.g.def && this.g.def.id, mg.objectiveId)} <small style="color:#c9b896">${mgw(lang, 'round', { n: Math.min(mg.round + 1, mg.rounds), of: mg.rounds })}</small>`;
-    if (mg.kind === 'recite') {
-      const cap = (t) => t.replace(/^./, (x) => x.toUpperCase()), say = (w) => cap(reciteWord(lang, w));
-      const long = mg.words.some((w) => reciteWord(lang, w).length > 16);       // whole sentences: one under the other
-      const head = mg.learn ? mg.words.map(say).join(long ? '<br>' : ' · ') : mg.asks ? mg.asks[mg.round] : mg.words.slice(0, mg.round).slice(long ? -1 : 0).map((w) => reciteWord(lang, w)).join(' ') + ' …';
-      const btn = (t, k) => `<button type="button" data-w="${k}" style="margin:3px;padding:5px 12px;font:15px system-ui;background:#2a1e12;color:#fff;border:1px solid #d9a441;border-radius:4px${long && !mg.learn ? ';display:block;width:calc(100% - 6px);text-align:left' : ''}">${t}</button>`;
-      el.innerHTML = `<div>${mg.learn ? mgw(lang, 'learn') : title}</div><div style="margin:6px 0;color:${mg.learn || mg.asks ? '#fff' : '#c9b896'};white-space:${mg.opts ? 'pre-wrap' : 'normal'}">${head}</div>` +
-        (mg.learn ? btn((touch ? '' : '1. ') + mgw(lang, 'learned'), 0) : mg.options.map((w, k) => btn((touch ? '' : `${k + 1}. `) + say(w), k)).join(''));
-      el.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => this.answer(mg.options[Number(b.dataset.w)])));
-      el.style.marginTop = '0'; const over = el.getBoundingClientRect().bottom - innerHeight + 8; if (over > 0) el.style.marginTop = `${-over}px`;       // a long one on a small phone goes up
-    } else {
-      el.innerHTML = `<div>${title} · ${mgw(lang, 'wins', { n: mg.wins, of: mg.need })}</div><div style="position:relative;height:16px;margin:8px 0;background:#3a2c1c;border-radius:3px">` +
-        `<b style="position:absolute;left:${mg.zone[0] * 100}%;width:${(mg.zone[1] - mg.zone[0]) * 100}%;top:0;bottom:0;background:#6a8a3a"></b><i style="position:absolute;top:-3px;width:4px;height:22px;background:#ffd640;left:0"></i></div><small>${mgw(lang, touch ? 'help_touch' : 'help_kb')}</small>`;
-      el.onclick = () => this.press();
-    }
+    const cap = (t) => t.replace(/^./, (x) => x.toUpperCase()), say = (w) => cap(reciteWord(lang, w));
+    const long = mg.words.some((w) => reciteWord(lang, w).length > 16);       // whole sentences: one under the other
+    const head = mg.learn ? mg.words.map(say).join(long ? '<br>' : ' · ') : mg.asks ? mg.asks[mg.round] : mg.words.slice(0, mg.round).slice(long ? -1 : 0).map((w) => reciteWord(lang, w)).join(' ') + ' …';
+    const btn = (t, k) => `<button type="button" data-w="${k}" style="margin:3px;padding:5px 12px;font:15px system-ui;background:#2a1e12;color:#fff;border:1px solid #d9a441;border-radius:4px${long && !mg.learn ? ';display:block;width:calc(100% - 6px);text-align:left' : ''}">${t}</button>`;
+    el.innerHTML = `<div>${mg.learn ? mgw(lang, 'learn') : title}</div><div style="margin:6px 0;color:${mg.learn || mg.asks ? '#fff' : '#c9b896'};white-space:${mg.opts ? 'pre-wrap' : 'normal'}">${head}</div>` +
+      (mg.learn ? btn((touch ? '' : '1. ') + mgw(lang, 'learned'), 0) : mg.options.map((w, k) => btn((touch ? '' : `${k + 1}. `) + say(w), k)).join(''));
+    el.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => this.answer(mg.options[Number(b.dataset.w)])));
+    el.style.marginTop = '0'; const over = el.getBoundingClientRect().bottom - innerHeight + 8; if (over > 0) el.style.marginTop = `${-over}px`;       // a long one on a small phone goes up
   }
-  closeMinigame() { this.mg = null; if (this.mgEl) { this.mgEl.remove(); this.mgEl = null; } }
+  closeMinigame() {
+    if (this.mg) document.body.classList.remove('sg-on');
+    this.mg = null; this.mgHidden = false; if (this.small) { this.small.close(); this.small = null; }
+    for (const k of ['mgEl', 'mgShield']) if (this[k]) { this[k].remove(); this[k] = null; }
+  }
 
   // ------------------------------------------------------------ fights: a simple health model
   defeatEntities(d) {
@@ -923,8 +941,8 @@ export class MissionWorld {
   }
   key(e) {
     if (e.code === 'KeyX' && this.foes().length) { this.strike(null, e.shiftKey); return true; }
-    if (this.mg && this.mg.kind === 'timing' && (e.code === 'KeyE' || e.code === 'Space')) return this.press();
-    if (this.mg && this.mg.kind === 'recite' && /^Digit[1-9]$/.test(e.code)) { const w = this.mg.options[Number(e.code.slice(5)) - 1]; if (w) this.answer(w); return true; }
+    if (this.small && !this.mgHidden && this.small.key(e)) return true;
+    if (this.mg && !this.mgHidden && this.mg.kind === 'recite' && /^Digit[1-9]$/.test(e.code)) { const w = this.mg.options[Number(e.code.slice(5)) - 1]; if (w) this.answer(w); return true; }
     if (this.board && this.board.kind === 'approaches' && this.plan.key(e.code)) return true;
     if (this.board && this.board.kind !== 'switch' && /^Digit[1-9]$/.test(e.code)) { const b = this.g.hud.choiceBox.querySelectorAll('button')[Number(e.code.slice(5)) - 1]; if (b) b.click(); return true; }
     if (this.board && this.board.kind === 'switch' && e.code === 'KeyK') { this.switchHero(this.board.hero); return true; }
@@ -933,7 +951,7 @@ export class MissionWorld {
   state() {
     return { heroHp: Math.round(this.heroHp), vehicle: this.vehicle, day: this.day,
       race: this.race ? { next: this.race.next, marks: this.race.route.length, t: Math.round(this.race.t), len: Math.round(this.race.len) } : null,
-      minigame: this.mg ? { kind: this.mg.kind, game: this.mg.minigame, round: this.mg.round, rounds: this.mg.rounds } : null,
+      minigame: this.mg ? { kind: this.mg.kind, game: this.mg.minigame, play: this.mg.play, hidden: this.mgHidden, round: this.mg.round, rounds: this.mg.rounds } : null,
       board: this.board ? this.board.kind : null, pickups: this.pickups.filter((p) => !p.taken).length };
   }
 }

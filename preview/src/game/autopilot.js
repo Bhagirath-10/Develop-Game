@@ -126,7 +126,7 @@ export class Autopilot {
       if (n) { this.travel(n.pos, this.opts.honest && n.task === 'flee' ? SPRINT : SPEED.run, dt, 2.5, 'to ' + sp); return; }
     }
     const sys = g.sys;
-    if (sys.mg) { this.playMinigame(); return; }
+    if (sys.mg && !sys.mgHidden) { this.playMinigame(); return; }
     if (sys.board) { this.playBoard(); }
     if (r.phase !== 'running') { this.why = 'stage actions running (' + r.phase + ')'; return; }
     const act = r.tracker.active.filter((o) => o.state === 'active');
@@ -223,7 +223,7 @@ export class Autopilot {
   playMinigame() {
     const mg = this.g.sys.mg;
     if (mg.kind === 'recite') { if (this.ready('recite', 0.3)) this.g.sys.answer(mg.words[mg.round]); return; }
-    if (mg.pos >= mg.zone[0] + 0.02 && mg.pos <= mg.zone[1] - 0.02 && this.ready('press', 0.2)) this.g.sys.press();
+    if (this.g.sys.small) this.g.sys.small.bot(!!this.opts.lose);        // each small game plays itself (smallgames/*.js bot)
   }
   playBoard() {
     const sys = this.g.sys; const b = sys.board; if (!this.ready('board', 0.3)) return;
