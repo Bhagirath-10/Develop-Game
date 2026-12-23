@@ -211,7 +211,9 @@
           "model": "sindhu_shield_wall_x20",
           "location": "loc_chakravyuha_mouth",
           "task": "fight_player"
-        }
+        },
+        { "do": "set_npc_task", "id": "bhima", "task": "walk_to", "location": "loc_chakravyuha_mouth" },
+        { "do": "set_npc_task", "id": "patti", "task": "follow_player" }
       ],
       "objectives": [
         {

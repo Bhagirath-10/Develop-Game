@@ -465,6 +465,7 @@
           "do": "set_time",
           "hour": 12
         },
+        { "do": "set_npc_task", "id": "krishna", "task": "follow_player" },
         {
           "do": "set_npc_task",
           "id": "daruka",

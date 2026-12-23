@@ -387,7 +387,8 @@
           "model": "pandava_picket_x6",
           "location": "loc_field_middle",
           "task": "stand_guard"
-        }
+        },
+        { "do": "set_npc_task", "id": "stragglers", "task": "walk_to", "location": "loc_raiders_banyan" }
       ],
       "objectives": [
         {

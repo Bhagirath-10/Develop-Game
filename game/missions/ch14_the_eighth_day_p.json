@@ -126,6 +126,8 @@
           "model": "horse_riding_bay",
           "location": "loc_pandava_camp"
         },
+        { "do": "set_npc_task", "id": "kshema", "task": "walk_to", "location": "loc_naga_horse_p" },
+        { "do": "set_npc_task", "id": "patti", "task": "walk_to", "location": "loc_naga_horse_p" },
         {
           "do": "play_cutscene",
           "conversation": "c_dawn"
@@ -182,6 +184,8 @@
           "model": "gandhara_rider",
           "location": "loc_gandhara_horse_k"
         },
+        { "do": "set_npc_task", "id": "iravan", "task": "walk_to", "location": "loc_gandhara_horse_k" },
+        { "do": "set_npc_task", "id": "naga_horse", "task": "walk_to", "location": "loc_gandhara_horse_k" },
         {
           "do": "set_npc_task",
           "id": "kshema",

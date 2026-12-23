@@ -359,6 +359,7 @@
           "location": "loc_pandava_camp_gate",
           "radius_m": 12,
           "params": {
+            "cut_to_m": 129,
             "seconds": 60,
             "time_skip_to": 0
           }
@@ -437,6 +438,7 @@
           "location": "loc_pandava_horse_lines",
           "radius_m": 10,
           "params": {
+            "cut_to_m": 129,
             "seconds": 20,
             "time_skip_to": 0
           }
@@ -875,6 +877,7 @@
           "location": "loc_pandava_camp_gate",
           "radius_m": 20,
           "params": {
+            "cut_to_m": 129,
             "seconds": 150,
             "fleeing_waves": 4,
             "strike_counter": "struck_fleeing",
@@ -929,6 +932,7 @@
           "location": "loc_ditch_drain",
           "radius_m": 8,
           "params": {
+            "cut_to_m": 129,
             "seconds": 40,
             "time_skip_to": 0
           }
@@ -998,6 +1002,7 @@
           "location": "loc_ditch_drain",
           "radius_m": 8,
           "params": {
+            "cut_to_m": 129,
             "seconds": 40,
             "time_skip_to": 0
           }

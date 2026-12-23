@@ -256,6 +256,9 @@
     {
       "id": "the_ride",
       "checkpoint": true,
+      "on_enter": [
+        { "do": "set_npc_task", "id": "nakula", "task": "walk_to", "location": "loc_ganga_hermitage_ford" }
+      ],
       "objectives": [
         {
           "id": "keep_up",

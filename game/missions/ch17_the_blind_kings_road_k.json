@@ -464,6 +464,7 @@
           "timer": "haul",
           "seconds": 420
         },
+        { "do": "set_npc_task", "id": "satyaki", "task": "walk_to", "location": "loc_kurukshetra_meeting_ground" },
         { "do": "set_npc_task", "id": "dhritarashtra", "task": "walk_to", "location": "loc_kurukshetra_meeting_ground" },
         { "do": "set_npc_task", "id": "gandhari", "task": "walk_to", "location": "loc_kurukshetra_meeting_ground" },
         { "do": "set_npc_task", "id": "vidura", "task": "walk_to", "location": "loc_kurukshetra_meeting_ground" },
