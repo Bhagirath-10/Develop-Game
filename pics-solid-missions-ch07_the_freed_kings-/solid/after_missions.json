@@ -1,0 +1,529 @@
+{
+ "started": "2026-12-23T13:48:13.353Z",
+ "fix": true,
+ "parts": {
+  "missions": {
+   "ch07_the_freed_kings": {
+    "status": "passed",
+    "stage": "the_hall",
+    "sim_s": 116,
+    "total": 8,
+    "bodies": 0,
+    "by": {
+     "feet over ground": {
+      "count": 8,
+      "seconds": 41.9,
+      "worstCm": 50.1,
+      "worst": {
+       "type": "feet over ground",
+       "a": "chariot",
+       "b": "ground",
+       "cm": 50.1,
+       "s": 2.1,
+       "from": 26.9,
+       "mission": "ch07_the_freed_kings",
+       "stage": "the_ferry",
+       "cine": false,
+       "where": {
+        "x_km": 13.5376,
+        "y_km": 3.1754,
+        "y": 1.25
+       },
+       "names": [
+        "the hero's chariot",
+        "ground"
+       ]
+      }
+     }
+    },
+    "exempt": {
+     "robot": 263,
+     "riding": 896,
+     "passenger": 33
+    },
+    "events": [],
+    "headway": {
+     "held": 0,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   },
+   "ch10_the_doorkeeper": {
+    "status": "passed",
+    "stage": "courier_chase",
+    "sim_s": 211,
+    "total": 9,
+    "bodies": 0,
+    "by": {
+     "feet over ground": {
+      "count": 9,
+      "seconds": 1382.5,
+      "worstCm": 180.3,
+      "worst": {
+       "type": "feet over ground",
+       "a": "mission:npc21",
+       "b": "ground",
+       "cm": 180.3,
+       "s": 5.2,
+       "from": 160.1,
+       "mission": "ch10_the_doorkeeper",
+       "stage": "the_push",
+       "cine": false,
+       "where": {
+        "x_km": 8.9996,
+        "y_km": 9.4697,
+        "y": 6.21
+       },
+       "names": [
+        "npc_x_hall_retainer_young",
+        "ground"
+       ]
+      }
+     }
+    },
+    "exempt": {
+     "robot": 2109,
+     "hidden": 39
+    },
+    "events": [],
+    "headway": {
+     "held": 0,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   },
+   "ch11_karnas_conquest": {
+    "status": "passed",
+    "stage": "home",
+    "sim_s": 72,
+    "total": 2,
+    "bodies": 2,
+    "by": {
+     "person/mount": {
+      "count": 1,
+      "seconds": 0.1,
+      "worstCm": 22.1,
+      "worst": {
+       "type": "person/mount",
+       "a": "mission:npc8",
+       "b": "chariot",
+       "cm": 22.1,
+       "s": 0.1,
+       "from": 68.9,
+       "mission": "ch11_karnas_conquest",
+       "stage": "home",
+       "cine": false,
+       "where": {
+        "x_km": 7.2507,
+        "y_km": 9.0021,
+        "y": 5.82
+       },
+       "names": [
+        "npc_x_ford_chief",
+        "the hero's chariot"
+       ]
+      }
+     },
+     "mount/mount": {
+      "count": 1,
+      "seconds": 0.1,
+      "worstCm": 115.5,
+      "worst": {
+       "type": "mount/mount",
+       "a": "prop:prop14",
+       "b": "chariot",
+       "cm": 115.5,
+       "s": 0.1,
+       "from": 69.1,
+       "mission": "ch11_karnas_conquest",
+       "stage": "home",
+       "cine": true,
+       "where": {
+        "x_km": 8.4048,
+        "y_km": 9.4599,
+        "y": 5.14
+       },
+       "names": [
+        "cart_ox_tribute",
+        "the hero's chariot"
+       ]
+      }
+     }
+    },
+    "exempt": {
+     "robot": 683,
+     "riding": 7,
+     "rider": 1
+    },
+    "events": [
+     {
+      "type": "mount/mount",
+      "a": "prop:prop14",
+      "b": "chariot",
+      "cm": 115.5,
+      "s": 0.1,
+      "from": 69.1,
+      "mission": "ch11_karnas_conquest",
+      "stage": "home",
+      "cine": true,
+      "where": {
+       "x_km": 8.4048,
+       "y_km": 9.4599,
+       "y": 5.14
+      },
+      "names": [
+       "cart_ox_tribute",
+       "the hero's chariot"
+      ]
+     },
+     {
+      "type": "person/mount",
+      "a": "mission:npc8",
+      "b": "chariot",
+      "cm": 22.1,
+      "s": 0.1,
+      "from": 68.9,
+      "mission": "ch11_karnas_conquest",
+      "stage": "home",
+      "cine": false,
+      "where": {
+       "x_km": 7.2507,
+       "y_km": 9.0021,
+       "y": 5.82
+      },
+      "names": [
+       "npc_x_ford_chief",
+       "the hero's chariot"
+      ]
+     }
+    ],
+    "headway": {
+     "held": 0,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   },
+   "ch17_the_guest_by_night": {
+    "status": "passed",
+    "stage": "report",
+    "sim_s": 467,
+    "total": 8,
+    "bodies": 8,
+    "by": {
+     "person/prop": {
+      "count": 4,
+      "seconds": 1.5,
+      "worstCm": 9.7,
+      "worst": {
+       "type": "person/prop",
+       "a": "mission:npc6",
+       "b": "fodder_trough",
+       "cm": 9.7,
+       "s": 0.3,
+       "from": 368,
+       "mission": "ch17_the_guest_by_night",
+       "stage": "the_stables",
+       "cine": false,
+       "where": {
+        "x_km": 9.1964,
+        "y_km": 9.3005,
+        "y": 5.02
+       },
+       "names": [
+        "npc_vidura",
+        "fodder_trough"
+       ]
+      }
+     },
+     "person/mount": {
+      "count": 3,
+      "seconds": 1.8,
+      "worstCm": 16.7,
+      "worst": {
+       "type": "person/mount",
+       "a": "mission:npc6",
+       "b": "animal:t_09_09:1518",
+       "cm": 16.7,
+       "s": 0.6,
+       "from": 367,
+       "mission": "ch17_the_guest_by_night",
+       "stage": "the_stables",
+       "cine": false,
+       "where": {
+        "x_km": 9.193,
+        "y_km": 9.3013,
+        "y": 5.81
+       },
+       "names": [
+        "npc_vidura",
+        "cow"
+       ]
+      }
+     },
+     "person/person": {
+      "count": 1,
+      "seconds": 0.4,
+      "worstCm": 8.9,
+      "worst": {
+       "type": "person/person",
+       "a": "mission:npc6",
+       "b": "mission:npc7",
+       "cm": 8.9,
+       "s": 0.4,
+       "from": 269.7,
+       "mission": "ch17_the_guest_by_night",
+       "stage": "the_guest",
+       "cine": false,
+       "where": {
+        "x_km": 8.949,
+        "y_km": 9.6708,
+        "y": 4.79
+       },
+       "names": [
+        "npc_vidura",
+        "npc_krishna"
+       ]
+      }
+     }
+    },
+    "exempt": {
+     "robot": 4653
+    },
+    "events": [
+     {
+      "type": "person/mount",
+      "a": "mission:npc6",
+      "b": "animal:t_09_09:1518",
+      "cm": 16.7,
+      "s": 0.6,
+      "from": 367,
+      "mission": "ch17_the_guest_by_night",
+      "stage": "the_stables",
+      "cine": false,
+      "where": {
+       "x_km": 9.193,
+       "y_km": 9.3013,
+       "y": 5.81
+      },
+      "names": [
+       "npc_vidura",
+       "cow"
+      ]
+     },
+     {
+      "type": "person/mount",
+      "a": "mission:npc6",
+      "b": "animal:t_09_09:957",
+      "cm": 12.2,
+      "s": 0.4,
+      "from": 348,
+      "mission": "ch17_the_guest_by_night",
+      "stage": "the_stables",
+      "cine": false,
+      "where": {
+       "x_km": 9.1255,
+       "y_km": 9.3084,
+       "y": 5.21
+      },
+      "names": [
+       "npc_vidura",
+       "dog"
+      ]
+     },
+     {
+      "type": "person/mount",
+      "a": "mission:npc6",
+      "b": "animal:t_08_09:4490",
+      "cm": 12,
+      "s": 0.8,
+      "from": 255.6,
+      "mission": "ch17_the_guest_by_night",
+      "stage": "the_guest",
+      "cine": false,
+      "where": {
+       "x_km": 8.9361,
+       "y_km": 9.6723,
+       "y": 5.59
+      },
+      "names": [
+       "npc_vidura",
+       "bullock"
+      ]
+     },
+     {
+      "type": "person/prop",
+      "a": "mission:npc6",
+      "b": "fodder_trough",
+      "cm": 9.7,
+      "s": 0.3,
+      "from": 368,
+      "mission": "ch17_the_guest_by_night",
+      "stage": "the_stables",
+      "cine": false,
+      "where": {
+       "x_km": 9.1964,
+       "y_km": 9.3005,
+       "y": 5.02
+      },
+      "names": [
+       "npc_vidura",
+       "fodder_trough"
+      ]
+     },
+     {
+      "type": "person/person",
+      "a": "mission:npc6",
+      "b": "mission:npc7",
+      "cm": 8.9,
+      "s": 0.4,
+      "from": 269.7,
+      "mission": "ch17_the_guest_by_night",
+      "stage": "the_guest",
+      "cine": false,
+      "where": {
+       "x_km": 8.949,
+       "y_km": 9.6708,
+       "y": 4.79
+      },
+      "names": [
+       "npc_vidura",
+       "npc_krishna"
+      ]
+     },
+     {
+      "type": "person/prop",
+      "a": "mission:npc7",
+      "b": "fodder_trough",
+      "cm": 8.5,
+      "s": 0.5,
+      "from": 263.3,
+      "mission": "ch17_the_guest_by_night",
+      "stage": "the_guest",
+      "cine": false,
+      "where": {
+       "x_km": 8.9368,
+       "y_km": 9.6718,
+       "y": 4.56
+      },
+      "names": [
+       "npc_krishna",
+       "fodder_trough"
+      ]
+     },
+     {
+      "type": "person/prop",
+      "a": "mission:npc7",
+      "b": "fodder_trough",
+      "cm": 7.2,
+      "s": 0.5,
+      "from": 244,
+      "mission": "ch17_the_guest_by_night",
+      "stage": "the_guest",
+      "cine": false,
+      "where": {
+       "x_km": 8.9263,
+       "y_km": 9.6842,
+       "y": 4.46
+      },
+      "names": [
+       "npc_krishna",
+       "fodder_trough"
+      ]
+     },
+     {
+      "type": "person/prop",
+      "a": "mission:npc6",
+      "b": "water_trough",
+      "cm": 6.8,
+      "s": 0.2,
+      "from": 441.3,
+      "mission": "ch17_the_guest_by_night",
+      "stage": "the_streets",
+      "cine": false,
+      "where": {
+       "x_km": 8.4747,
+       "y_km": 9.394,
+       "y": 4.3
+      },
+      "names": [
+       "npc_vidura",
+       "water_trough"
+      ]
+     }
+    ],
+    "headway": {
+     "held": 2,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   }
+  },
+  "missions_total": 10
+ },
+ "checks": [
+  {
+   "name": "m_ch07_the_freed_kings: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch10_the_doorkeeper: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch11_karnas_conquest: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch17_the_guest_by_night: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "missions: 4 missions through the autopilot, no body in a body, a wall, a tree or a prop",
+   "ok": false,
+   "detail": {
+    "ch11_karnas_conquest": {
+     "person/mount": 1,
+     "mount/mount": 1
+    },
+    "ch17_the_guest_by_night": {
+     "person/prop": 4,
+     "person/mount": 3,
+     "person/person": 1
+    }
+   },
+   "counted": true
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  }
+ ],
+ "shots": [
+  {
+   "file": "out/solid/after_m_ch11_karnas_conquest.png",
+   "note": "the end of the run"
+  },
+  {
+   "file": "out/solid/after_m_ch17_the_guest_by_night.png",
+   "note": "the end of the run"
+  }
+ ],
+ "errors": [],
+ "seconds": 235,
+ "passes": 5,
+ "failed": true
+}
