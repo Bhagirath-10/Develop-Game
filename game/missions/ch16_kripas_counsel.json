@@ -200,7 +200,8 @@
           },
           "show_blip": false,
           "params": {
-            "conversation": "c_council"
+            "conversation": "c_council",
+            "during": true
           }
         }
       ],

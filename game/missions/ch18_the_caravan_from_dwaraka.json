@@ -472,7 +472,8 @@
             "hi": "स्त्रियों से भरी एक गाड़ी हाँकी जा रही है।"
           },
           "params": {
-            "conversation": "c_chase"
+            "conversation": "c_chase",
+            "during": 60
           }
         },
         {

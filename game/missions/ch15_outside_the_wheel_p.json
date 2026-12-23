@@ -624,7 +624,8 @@
           },
           "show_blip": false,
           "params": {
-            "conversation": "c_vow"
+            "conversation": "c_vow",
+            "during": true
           }
         }
       ],

@@ -352,7 +352,8 @@
           },
           "show_blip": false,
           "params": {
-            "conversation": "c_hall"
+            "conversation": "c_hall",
+            "during": true
           }
         }
       ],

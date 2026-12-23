@@ -1,5 +1,5 @@
 // The player's chariot and the people of the story: who rides with him stands on its floor (src/game/aboard.js), and every
-// stage whose goal says "Drive <name>" has him as its passenger; in a scene it stands back from those who talk (ridepath.js
+// stage whose goal says "Drive <name>" has him as its passenger; in a scene it stands off from those who talk (ridepath.js
 // talkRoom); no hint of the fight names a button a driver does not have (tactics_words.js hintFits).  No browser.   node preview/test_aboard.mjs
 import fs from 'node:fs';
 import os from 'node:os';
@@ -40,10 +40,10 @@ const onFloor = (p) => Math.abs(p.x) < 0.575 && Math.abs(p.z) < 0.475 && Math.ab
 { const W = world(), far = W.man(2); far.pos.x += 30; ok(!W.A.take(far), 'thirty metres off he has to come first'); const o = W.man(2); W.sys.ox = {}; ok(!W.A.take(o), 'no place on the bullock cart among its sacks'); }
 void PLACES;
 
-// (the nearest stands 1 m before the driver, the horses reach 3.3 m, 1.6 m is kept: 3.9, so 4 m in half metres)
-{ const at = V(0, 0, 0), ring = [V(1.5, 0, 2), V(-1.5, 0, 2.4), V(0, 0, 3.6), V(0.4, 0, 1)], b = talkRoom(at, 0, ring);
-  ok(b === 4 && talkRoom(V(0, 0, -b), 0, ring) === 0, `driven into the ring of those who talk: ${b} m back, and then nobody is near the horses`);
-  ok(talkRoom(at, 0, [V(2, 0, 1), V(-2.4, 0, 0)]) === 0, 'people beside the wheels: it stays where it is'); ok(talkRoom(at, 0, [V(0, 0, 4)]) === 1, 'one before the horses: a metre back'); }
+{ const at = V(0, 0, 0), ring = [0, 1, 2, 3, 4, 5].map((i) => V(2 * Math.sin(i), 0, 2 * Math.cos(i))), T = talkRoom(at, 0, ring), to = T && V(T[1] * T[0], 0, T[2] * T[0]);
+  ok(T && T[0] <= 6 && talkRoom(to, 0, ring) === null, `in the middle of the ring of those who talk, people behind it too: ${T && T[0]} m off, and nobody is near the horses`);
+  const W = talkRoom(at, 0, ring, (x, z) => z < 0); ok(W && W[2] === -1 && talkRoom(V(0, 0, -W[0]), 0, ring) === null, `walls beside and before it: ${W && W[0]} m back`); ok(talkRoom(at, 0, ring, () => false) === null, 'no room anywhere: it stays');
+  ok(talkRoom(at, 0, [V(2, 0, 1), V(-2.4, 0, 0)]) === null, 'people beside the wheels: it stays where it is'); ok(talkRoom(at, 0, [V(0, 0, 4)])[0] === 1, 'one before the horses: a metre'); }
 { const button = /block|roll|strike|shield/i, driver = Object.keys(TW.en).filter((k) => /^t_hint_/.test(k) && hintFits(k, 'chariot'));
   ok(driver.every((k) => !button.test(TW.en[k])), `on the chariot: only ${driver.join(', ')}`); ok(Object.keys(TW.en).filter((k) => /^t_hint_/.test(k)).every((k) => hintFits(k, 'melee')), 'in a fight on foot all of them'); }
 

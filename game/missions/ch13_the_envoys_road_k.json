@@ -399,7 +399,8 @@
             "hi": "पांडव सैनिक कुरु घुड़सवारों को देखने आते हैं।"
           },
           "params": {
-            "conversation": "c_jeers"
+            "conversation": "c_jeers",
+            "during": 20
           }
         }
       ],
