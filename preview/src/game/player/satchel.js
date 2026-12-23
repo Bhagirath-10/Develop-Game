@@ -19,6 +19,9 @@ export const FOOD = {
 const START = { item_meal_odana: 2, item_apupa: 2, item_saktu: 1, item_fruit_jujube: 3, item_water_skin: 1, item_herb_paste: 1, item_honey: 1 };
 const EAT_S = 1.1;
 
+// The phone's bag button.  false: a tap eats the first quick food, a long press opens the bag; true: a tap opens the bag (the
+// quick food has its own button beside it).  Which of the two is the owner's to say; test_controls.mjs checks what stands here
+export const BAG_OPENS_AT_TAP = false;
 export class Satchel {
   constructor(h) {
     this.h = h; this.local = new Map(); this.quick = ['item_apupa', 'item_meal_odana', 'item_water_skin', 'item_herb_paste'];

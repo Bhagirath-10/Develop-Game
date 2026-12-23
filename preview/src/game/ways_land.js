@@ -165,20 +165,22 @@ export class WayPlan {
   *overTiles(path) { const o = {}, r = yield* overTiles(this.world, this.tiles, path, o); if (o.loose) this.loose = true; return r; }
 }
 // the parts of a line on the loaded built tiles by their own walk grid (3 m cells made from the colliders), in pieces of a
-// kilometre at most (nav.js looks 1.3 km far, the rest it draws straight).  tiles: TileWays; o.loose: a piece had no way
+// kilometre at most (nav.js looks 1.3 km far, the rest it draws straight).  tiles: TileWays; o.loose: a piece had no way; o.shut: the first one, he
+// himself does not come out.  Each piece begins where it was asked from: its first point was left out, and the leg from the road's
+// last corner to the first corner in the town was another line than the one looked at, through the houses
 export function* overTiles(world, tiles, path, o = {}) {
     const w = world; if (!tiles || !w.tiles || !w.tiles.size) return path; const on = (p) => !!w.tileAt(p.x, p.y), pts = [];
     for (let i = 0; i < path.length; i++) { pts.push(path[i]); if (i + 1 < path.length) { const n = Math.floor(hyp(path[i], path[i + 1]) / 0.05); for (let k = 1; k < n; k++) pts.push({ ...lerp(path[i], path[i + 1], k / n), add: true }); } }
-    if (!pts.some(on)) return path; const out = [];
+    if (!pts.some(on)) return path; const out = [], join = (r) => { for (const p of r) if (!out.length || hyp(out[out.length - 1], p) > 1e-6) out.push({ x: p.x, y: p.y }); };
     for (let i = 0; i < pts.length;) {
       if (!on(pts[i])) { if (!pts[i].add) out.push(pts[i]); i++; continue; }
       let j = i; while (j + 1 < pts.length && on(pts[j + 1])) j++; let p = pts[Math.max(0, i - 1)]; const q = pts[Math.min(pts.length - 1, j + 1)];
       for (let k = i; hyp(p, q) > PIECE_KM && k < j;) {
         let m = k; while (m + 1 < j && hyp(p, pts[m + 1]) < PIECE_KM - 0.05) m++; if (m === k) break; const c = tiles.beside(pts[m]) || pts[m], r = yield* tiles.plan(p, c); if (!r) break;
-        if (out.length) r.shift(); out.push(...r); p = c; i = k = m;
+        join(r); p = c; i = k = m;
       }
-      const r = p === q ? null : yield* tiles.plan(p, q); if (!r && p !== q) o.loose = true;
-      if (r) { if (out.length) r.shift(); out.push(...r); } else for (let k = i; k <= j; k++) if (!pts[k].add) out.push(pts[k]);
+      const r = p === q ? null : yield* tiles.plan(p, q); if (!r && p !== q) { o.loose = true; if (p === path[0]) o.shut = true; }
+      if (r) join(r); else for (let k = i; k <= j; k++) if (!pts[k].add) out.push(pts[k]);
       i = j + 2; if (j + 1 >= pts.length) break;
     }
     return out.length > 1 ? out : path;

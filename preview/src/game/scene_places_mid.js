@@ -57,7 +57,7 @@ const GOODS = {
   copper: (Q, y) => { for (let i = 0; i < 6; i++) Q.thing('jar', -1.1 + i * 0.42, 0.45 + 0.2 * (i % 2), i, y, i % 3 ? 0xb06a3a : C.gold); Q.arms(0, -0.9, 0, 5); },
 };
 // a ridge tent, its open front to +z: cloth over a ridge pole, a coloured band, ropes to pegs, the dark inside, a pennon
-function ridge(T, x, z, ry, cloth = K.white, band = K.red, w = 3.6, l = 5, h = 2.7) {
+export function ridge(T, x, z, ry, cloth = K.white, band = K.red, w = 3.6, l = 5, h = 2.7) {
   sub(T, x, z, ry, (Q) => {
     const y = Math.min(Q.y(0, 0), Q.y(-w / 2, l / 2), Q.y(w / 2, -l / 2)) - 0.03, p = [], quad = (a, b, c, d) => p.push(...a, ...b, ...c, ...a, ...c, ...d, ...a, ...c, ...b, ...a, ...d, ...c), H = y + h, e = w / 2, f = l / 2, lo = y + 0.12;
     for (const s of [-1, 1]) quad([0, H, f], [s * e, lo, f + 0.12], [s * e, lo, -f], [0, H, -f]);           // (both sides of every cloth)

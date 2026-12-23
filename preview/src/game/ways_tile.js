@@ -20,7 +20,7 @@ export class TileWays {
     const off = (v) => (Math.abs(v - Math.round(v)) < 5e-6 ? Math.round(v) + 1e-5 : v), offSeam = (p) => (off(p.x) === p.x && off(p.y) === p.y ? p : { ...p, x: off(p.x), y: off(p.y) }); a = offSeam(a); b = offSeam(b);
     // (an end in a room of the story: the grid has it closed as a whole, the way through its door is felt)
     const room = (p) => N.rooms().has(cellKey(Math.floor(p.x * 1000 / CELL), Math.floor(p.y * 1000 / CELL)));
-    let r = room(a) || room(b) || shut(a) || shut(b) ? null : yield* N.plan(a, b);
+    const closed = room(a) || room(b) || shut(a) || shut(b); let r = closed ? null : yield* N.plan(a, b); const asked = !r && !closed;
     // (a goal in a shut cell: the plan ends on the nearest open one, and that may lie behind the wall it stands at)
     const last = r && r[r.length - 1], ends = () => hyp(last, b) < 1e-5 || (hyp(last, b) < 0.02 && this.open(last, b));
     if (r && r.length > 1 && this.open(r[0], r[1]) && this.open(r[r.length - 2], last) && ends()) { if (hyp(last, b) > 1e-5) r.push(b); return r; }
@@ -29,7 +29,9 @@ export class TileWays {
     // nobody can walk there: to the nearest place he can reach, not into the wall
     if (!inn) { this.stats.shut++; r = yield* N.plan(out.end, b); if (!r || !this.open(r[0], r[1] || r[0])) { const q = this.beside(b); r = q && (yield* N.plan(out.end, q)); } if (!r) return null; return [...out.pts, ...r.slice(1)]; }
     if (inn.met) return [a, ...inn.pts.slice().reverse()].filter((p, i, l) => !i || hyp(p, l[i - 1]) > 1e-5);
-    r = yield* N.plan(out.end, inn.end); if (!r) return null;
+    // (asked already from just these two spots: not twice.  The player's line, N.far: once more in a window of 3 km, a town's
+    // only gate on that side may lie a kilometre away; the road's own line ran through the wall there)
+    r = asked && hyp(out.end, a) < 1e-6 && hyp(inn.end, b) < 1e-6 ? null : yield* N.plan(out.end, inn.end); if (!r && N.far) r = yield* N.search(out.end, inn.end, 'far'); if (!r) { this.stats.none = [out.end, inn.end]; return null; }
     const line = [...out.pts, ...r.slice(1, -1), ...inn.pts.slice().reverse()]; return line.filter((p, i, l) => !i || hyp(p, l[i - 1]) > 1e-5);
   }
   // the way out of the goal, felt once: the gold line asks again every 1.5 s, and round a goal nobody can come to 10 000 spots

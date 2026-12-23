@@ -70,6 +70,18 @@ export function keepSide(cast, from, cam) {
   const hit = cast(from, _d, len + 0.1); if (hit === null || hit > len + 0.1) return false; cam.copy(from).addScaledVector(_d, Math.max(0.12, hit - 0.15)); return true;
 }
 
+// Close under an eave the dark underside of the roof was the upper third of the picture (beside the arena's houses it
+// looked like a hole in the sky): the camera sinks until there is ROOF_M of air over it, at most to his chest's height.
+// up(): how far it is up to a roof, or Infinity; low: the lowest it may go (m under where it is); returns the metres down.
+const ROOF_M = 0.95;
+export class EaveDrop {
+  constructor() { this.y = 0; }
+  update(up, low, dt) {
+    const to = Math.max(0, Math.min(ROOF_M - up, low)); this.y += (to - this.y) * Math.min(1, dt * 6);
+    if (this.y < 0.005 && !to) this.y = 0; return this.y;
+  }
+}
+
 // In a narrow place the camera is pushed up to his head and his back filled the picture: under 0.85 m he is not drawn,
 // from 1 m he is again.  Asked once a frame after every camera (main.js); the view through his own eyes hides him itself.
 export class NearHide {

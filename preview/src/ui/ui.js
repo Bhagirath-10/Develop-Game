@@ -3,7 +3,7 @@
 // gamepad (Gamepad API) and touch.  main.js asks it each frame whether the world is frozen and whether it moves the
 // camera (title flight, opening shots).  URL flags: ?title=1 always shows the title; ?skipintro=1, ?mission=... or
 // ?title=0 go straight into play as before (and so does a browser driven by a test, navigator.webdriver, unless ?title=1).
-import { pauseNextRow, stuckRetry, stuckWord } from '../game/progress_ui.js';
+import { pauseNextRow, stuckRetry, stuckWord, canLeave, leaveWork } from '../game/progress_ui.js';
 import { pickContinue, pickSlot, saveFailed, tickQuietSave, watchLoading, savesCss, sw as saveWord, heroKit, restoreKit, savesTestApi, fileRow, horseBack } from './saves_safe.js';     // saves that do not lose the game (doc 21 P4)      // the pause menu's "Next" line in free roam
 import { MedalsUi } from './medals_ui.js';
 import { KirtiUi } from './kirti_ui.js';
@@ -46,6 +46,7 @@ import { OB6 } from '../game/endcards.js';                        // "Your deeds
 import { ew } from '../game/endcards_words.js';
 import { installPadMode, keysMode, notePad, glyph, setPadLang } from './padmode.js';   // touch / keys / a controller (doc 18 MO7)
 import { padw } from './pad_words.js';
+const MARK_NEAR = 12, MARK_FAR = 25;                       // the player's mark on the map goes when he comes this near (m), once he was farther off
 const TITLE_S = 2.6;                                       // the RATHAYUGA card after the cold open's question (doc 18 OB1)
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -144,6 +145,7 @@ class Ui {
     tickQuietSave(this, dt);                // quiet free play is saved every five minutes (saves_safe.js)
     if (this.mode === 'play' && this.cold.fight.on) this.cold.fight.update(dt);       // the cold open's fight (coldfight.js)
     if (this.mode === 'play' && !this.game?.inputLocked?.()) this.playTime += dt;
+    if (this.mode === 'play' && this.waypoint) this.reachMark();
     if (this.mode === 'title' || this.mode === 'menu' || this.mode === 'who') { this.titleCam.update(dt); return true; }
     if (this.mode === 'intro') { if (!this.cold.update(dt)) this.introCam.update(dt); return true; }
     if (this.mode === 'ending') { if (this.endingCam) this.endingCam.update(dt); this.tickEnding(dt); return true; }
@@ -579,6 +581,7 @@ class Ui {
     const add = (id, label, fn) => { const b = el('button', 'mm-item', list, `<span>${esc(label)}</span>`); b.type = 'button'; b.dataset.f = 'main'; b.dataset.ui = id; b.addEventListener('click', fn); };
     add('resume', this.t('resume'), () => this.resume());
     if (r && r.state === 'stage') add('stuck', stuckWord(this.lang, 'stuck'), () => { this.resume(); setTimeout(() => stuckRetry(g), 60); });     // a way out of a mission that cannot go on (progress_ui.js)
+    if (canLeave(g)) add('leave', stuckWord(this.lang, 'leave'), () => this.confirm(stuckWord(this.lang, 'leave_q'), () => { this.resume(); setTimeout(() => leaveWork(g), 60); }));
     add('map', this.t('map'), () => this.push('map'));
     add('journal', this.t('journal'), () => this.push('journal'));
     add('settings', this.t('settings'), () => this.push('settings'));
@@ -720,8 +723,15 @@ class Ui {
   }
   mapHelp() { return this.device === 'pad' ? `${glyph('X')}${esc(padw(this.lang, 'mark'))} · ${glyph('Y')}${esc(padw(this.lang, 'me'))} · ${glyph('LT')}${glyph('RT')}${esc(padw(this.lang, 'zoom'))}` : esc(this.t(this.device === 'touch' ? 'map_help_touch' : 'map_help')); }
   closeMap() { if (this.map) { this.map.destroy(); this.map = null; } }
+  // the mark is taken away when he gets there.  It stayed, and as the mark goes before all else on the radar a job taken
+  // at the marked spot had no gold line to its goal
+  reachMark() {
+    const g = this.game, km = this.waypoint; if (!g || !km || !g.heroF0) return;
+    const me = g.f0ToKm(g.heroF0()), d = Math.hypot(me.x - km.x, me.y - km.y) * 1000;
+    if (d > MARK_FAR) this.markFar = true; else if (d < MARK_NEAR && this.markFar) this.setWaypoint(null);
+  }
   setWaypoint(km) {
-    this.waypoint = km; const g = this.game;
+    this.waypoint = km; this.markFar = false; const g = this.game;
     if (!g) return;
     if (km) g.hud.setBlip('ui:waypoint', { pos: { x: km.x, y: km.y }, kind: 'waypoint' }); else g.hud.clearBlip('ui:waypoint');
   }

@@ -198,6 +198,14 @@ async function run(name, opts) {
     await tapAt(row);
     s = await P();
     check('phone: a tap reads Drona\'s letter, the way mark is set', s.reading === 'drona_range' && s.lastMark === 'loc_school_range' && !!(await E(() => window.__preview.ui.waypoint())), { reading: s.reading, mark: s.lastMark });
+    // read by itself (the rider's card): his own mark stays, and in a job no letter comes
+    const own = await E(() => {
+      const h = window.__preview.hero._h, p = h.patra, ui = h.c.ui, g = p.g, rec = p.st.got.find((x) => x.id === 'drona_range'), was = [ui.waypoint, p.reading, g.jobs.run];
+      ui.setWaypoint({ x: 9.2, y: 9.2 }); rec.read = false; p.read('drona_range', true); const kept = ui.waypoint && ui.waypoint.x === 9.2;
+      const q0 = p.quiet(); g.jobs.run = { kind: 'race' }; const q1 = p.quiet(); g.jobs.run = was[2];
+      ui.setWaypoint(was[0]); p.reading = was[1]; p.render(); return { kept, q0, q1 };
+    });
+    check('phone: a letter read in the saddle leaves his own mark; none comes in a job', own.kept && !own.q1, own);
     await shot('letter', 'phone: the palm leaf');
     await tapAt(await centre('.pt-tab[data-pt="tab_contacts"]'));
     s = await P();

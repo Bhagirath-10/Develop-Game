@@ -144,7 +144,7 @@ export class Patra {
   // a quiet moment for a runner: in play, no cutscene, no choice on screen, no ending, no pass screen
   quiet() {
     const g = this.g, ui = this.h.c.ui;
-    return !!g && (!ui || ui.mode === 'play') && !g.cine && !g.choice && !g.endingRunning && !g.passShown && !g.failInfo && !g.bigChoice && !this.fighting();
+    return !!g && (!ui || ui.mode === 'play') && !g.cine && !g.choice && !g.endingRunning && !g.passShown && !g.failInfo && !g.bigChoice && !(g.jobs && g.jobs.run) && !this.fighting();      // (nor in a job: in a race it lay over the score, and its mark took the gold line)
   }
   // a fight or a chase: no runner comes with a letter then (doc 18 HUD7: no pop-ups in fights; it waits)
   fighting() {
@@ -175,8 +175,9 @@ export class Patra {
     const rec = { id: L.id, v, read: false, ch: s.ch };
     this.st.got.push(rec); this.lastAt = performance.now() / 1000; this.beat = false; this.lastCh = s.ch;
     if (this.g.offers) this.g.offers.took('letter');
-    const who = this.w('n_' + this.view(rec).from);
-    this.g.hud.toast(this.w('runner_brings', { who }), 4);
+    const who = this.w('n_' + this.view(rec).from).replace(/^(An?|The|Your) /, (m) => m.toLowerCase());          // ("News from a Nishada runner")
+    // (in the saddle the card with the letter says who sent it, feel.js: the toast lay across it)
+    if (!(this.h.mount && (this.h.mount.riding || this.h.mount.driving))) this.g.hud.toast(this.w('runner_brings', { who }), 4);
     this.lastToast = this.w('runner_brings', { who });
     try { audio.ui('pickup'); } catch { /* no sound yet */ }
     for (const b of [this.chip, this.btn]) { b.classList.remove('new'); void b.offsetWidth; b.classList.add('new'); }
@@ -186,11 +187,13 @@ export class Patra {
     return L.id;
   }
   // read it: marked read, and a letter that names a place puts the way mark there
-  read(id) {
+  // (byItself: the rider's card, feel.js: his own way mark and a mission's goal stay, the gold line turned him round on the road)
+  read(id, byItself = false) {
     const rec = this.st.got.find((x) => x.id === id); if (!rec) return false;
     const first = !rec.read; rec.read = true; this.reading = id; this.sel = 0;
     const v = this.view(rec);
-    if (first && v.place) this.markPlace(v.place);
+    const own = this.h.c.ui && this.h.c.ui.waypoint, job = this.g && ((this.g.jobs && this.g.jobs.run) || (this.g.runner && this.g.runner.busy));
+    if (first && v.place && !(byItself && (own || job))) this.markPlace(v.place);
     this.badge(); this.render();
     return true;
   }
