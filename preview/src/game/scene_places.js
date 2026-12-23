@@ -95,7 +95,8 @@ export class Maker {
   }
   // a sun cloth on four poles, a little slack in the middle
   awning(x, z, w, d, h, colour, edge = C.red) {
-    const y = this.y(x, z); for (const b of [0, 1]) part(this.caps || (this.caps = []), new THREE.PlaneGeometry(w + 0.5, d + 0.5).rotateX(b ? Math.PI / 2 : -Math.PI / 2), colour, x, y + h - 0.12, z);   // (never drawn: the follow camera stays under the cloth)
+    const y = this.y(x, z); for (const b of [0, 1]) part(this.caps || (this.caps = []), new THREE.PlaneGeometry(w + 0.5, d + 0.5).rotateX(b ? Math.PI / 2 : -Math.PI / 2), colour, x, y + h - 0.12, z);   // (never drawn: the follow camera stays under the cloth, also at its edge)
+    for (const [a, b, l] of [[0, 1, w], [0, -1, w], [1, 0, d], [-1, 0, d]]) for (const k of [0, 1]) part(this.caps, new THREE.PlaneGeometry(l + 0.5, 1.5).rotateY((a ? Math.PI / 2 : 0) + k * Math.PI), colour, x + a * (w / 2 + 0.25), y + h - 0.1, z + b * (d / 2 + 0.25));
     for (const a of [-1, 1]) for (const b of [-1, 1]) { this.stick('timber', [x + a * w / 2, this.y(x + a * w / 2, z + b * d / 2) - 0.1, z + b * d / 2], [x + a * w / 2, y + h, z + b * d / 2], 0.075, 0.06, 7); this.solids.push([x + a * w / 2, z + b * d / 2, 0.2]); }
     for (const back of [0, 1]) { const g = new THREE.PlaneGeometry(w + 0.5, d + 0.5, 8, 4).rotateX(back ? Math.PI / 2 : -Math.PI / 2), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const u = p.getX(i) / (w + 0.5) * 2, v = p.getZ(i) / (d + 0.5) * 2; p.setY(i, -0.32 * (1 - u * u) * (1 - v * v)); } g.computeVertexNormals(); part(this.P, g, colour, x, y + h + (back ? -0.01 : 0.01), z); }
     for (const [a, b, l, r] of [[0, 1, w, 0], [0, -1, w, 0], [1, 0, d, 1], [-1, 0, d, 1]]) this.hang(edge, l + 0.5, 0.34, x + a * (w / 2 + 0.25), y + h, z + b * (d / 2 + 0.25), r * Math.PI / 2, Math.round(l * 1.2));
@@ -106,7 +107,7 @@ export class Maker {
     for (let r = 0; r < rows; r++) {
       const [bx, bz] = P(0, -r * 1.5 - 0.7), h = first + r * 0.62; this.box('timber', w, 0.1, 1.5, bx, y + h - 0.1, bz, ry, 0, 0, 1.2); const [fx, fz] = P(0, -r * 1.5 + 0.03); this.box(r % 2 ? C.pale : C.wood, w, 0.56, 0.05, fx, y + h - 0.6, fz, ry);
       for (let i = 0; i <= n; i++) { const [px, pz] = P(-w / 2 + (i / n) * w, -r * 1.5 - 1.3); this.stick(C.dark, [px, y - 0.6, pz], [px, y + h, pz], 0.06, 0.05, 5); }
-      if (fill) for (let i = 0, k = Math.floor(w / 0.92); i < k; i++) { const q = Math.abs(Math.sin(i * 12.7 + r * 5.1 + x)); if (q > fill) continue; const [qx, qz] = P(-w / 2 + 0.5 + i * 0.92 + (q - 0.4) * 0.3, -r * 1.5 - 0.85); this.seat(qx, qz, ry + (q - 0.4) * 0.5, r === rows - 1 || q < 0.1 ? 'cheer' : 'sit', y + h); }
+      if (fill) for (let i = 0, k = Math.floor(w / 0.92); i < k; i++) { const q = Math.abs(Math.sin(i * 12.7 + r * 5.1 + x)); if (q > fill) continue; const [qx, qz] = P(-w / 2 + 0.5 + i * 0.92 + (q - 0.4) * 0.3, -r * 1.5 - 0.85); this.seat(qx, qz, ry + (q - 0.4) * 0.5, r === rows - 1 || q < 0.1 ? 'cheer' : 'sit', y + h); if (r === 0) this.seats[this.seats.length - 1].near = true; }
     }
     for (let d = -w / 2; d <= w / 2; d += 0.7) { const [px, pz] = P(d, -0.35); this.solids.push([px, pz, 0.4]); }
   }

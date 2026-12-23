@@ -6821,6 +6821,21 @@
   "kind": "stable",
   "chapters": [2, 2],
   "note": "One person's place in the scenes here. [DESIGN]"
+ },
+ {
+  "id": "loc_arena_spot_herald",
+  "name": {
+   "en": "Before the queens' stand",
+   "hi": "रानियों के मंच के सामने"
+  },
+  "at": {
+   "poi": "arena"
+  },
+  "spot": true,
+  "offset_m": [28.6, 41.2],
+  "kind": "arena",
+  "chapters": [2, 2],
+  "note": "One person's place in the scenes here. [DESIGN]"
  }
 ]
 }
