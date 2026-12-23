@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { setSight, SIGHT } from './render/sightcut.js';
 import { World } from './world.js';
 import { Land } from './land/land.js';
+import { Green } from './render/green.js';
 import { loadCharacter as loadBody, pose, Labels, setClip, turnHead, bodies, prepareCharacter, bodiesKept, farBody } from './people.js';
 import { startGame, MISSION_CHARS } from './game/game.js';
 import { townCast, dress, setTownLang, work as townWork, townInfo } from './game/townsfolk.js';
@@ -237,6 +238,7 @@ const loadW = (k) => { const L = (api.ui && api.ui.lang && api.ui.lang()) === 'h
 const labels = new Labels(document.getElementById('labels'));
 const hud = document.getElementById('hud');
 let world, manifest, hero, npcs = [], ground = null, land = null;
+let green = null;           // the plants of the open land round the camera (src/render/green.js); ?green=0: without
 let game = null;            // the playable mission (src/game); ?mission=0 for the plain walker
 let ctl = null;             // the hero's controls (src/game/player): moves, fights, weapons, mounts, satchel, people; ?controls=0: the plain walker
 let town = null;            // the walker's people live a day and react (src/game/townlife.js); ?townlife=0: they stand in their groups
@@ -330,6 +332,7 @@ async function boot() {
   await world.load(first, { ...OPT, life: !STREAM }, (f) => progress(0.05 + 0.55 * f));
   mark('start_tiles');
   if (landP) { land = await landP; if (land) { await land.ready({ x: start.x_km, y: start.y_km }); api.land = land.testApi(); } mark('land'); }
+  if (land && P.get('green') !== '0') { green = new Green({ scene, camera, state, renderer, tier: () => looks.T, game: () => game, ctl: () => ctl }); api.green = green.testApi(); }
 
   progress(0.62, loadW('people'));
   const heroRig = await heroP;
@@ -388,6 +391,7 @@ async function boot() {
   // can) and its textures, so play does not stutter while they are made (streaming: those of the start area)
   progress(0.97, loadW('prep'));
   world.updateTrees(state.pos); world.cull(camera.position);
+  if (green) green.prepare(world, state.pos);
   if (ground && !STREAM) { ground.prepare(world, state.pos); ground.update(0, world, state.pos, camera); }
   await early;
   await precompile();
@@ -654,7 +658,7 @@ function wallAhead(p, dir, dist) {
 function recentre() {
   state.ground = world.heightAt(state.pos, false);
   const shift = world.recentre(state.pos);
-  if (shift) { state.pos.add(shift); camera.position.add(shift); camTarget.add(shift); for (const n of npcs) n.obj.position.add(shift); if (town) town.shift(shift); if (ground) ground.shift(shift); if (ctl) ctl.shift(shift); updateFarLand(); }
+  if (shift) { state.pos.add(shift); camera.position.add(shift); camTarget.add(shift); for (const n of npcs) n.obj.position.add(shift); if (town) town.shift(shift); if (ground) ground.shift(shift); if (green) green.shift(shift); if (ctl) ctl.shift(shift); updateFarLand(); }
 }
 
 // people and tree trunks are solid too (trunk about 0.45 m across at the 0.62 x size scale of the tiles)
@@ -971,6 +975,7 @@ function frame(now) {
     ground.update(dt, world, state.view === 'overview' || state.view === 'aerial' ? state.pos : state.pos, camera);
     if (!state.fast) ground.feet(dt, state.pos, state.speed);
   }
+  if (green && !frozen) green.update(dt, world, ground);
   if (frozen && !ui.wantsRender()) { api.drawLeft = 0; return; }   // behind the pause menu nothing changes: no new picture
   // depth of field in cutscenes: focus on the one the shot looks at
   const shot = game && game.cine && game.shot && game.shot();
