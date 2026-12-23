@@ -222,8 +222,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch14_the_healers_for_the_grandsire.o.reach_healers",
-            "en": "Ride with the palace physicians to the healers' tents behind the Kaurava line.",
-            "hi": "महल के वैद्यों के साथ कौरव पंक्ति के पीछे वैद्यों के तंबुओं तक चलो।"
+            "en": "Ride to the healers' tents behind the Kaurava line.",
+            "hi": "कौरव पंक्ति के पीछे वैद्यों के तंबुओं तक चलो।"
           },
           "location": "loc_kaurava_healers",
           "radius_m": 12,
@@ -366,7 +366,8 @@
           "npc": "npc_s_vassal_king",
           "model": "king",
           "location": "loc_bed_of_arrows"
-        }
+        },
+        { "do": "set_npc_task", "id": "physicians", "task": "walk_to", "location": "loc_bed_of_arrows" }
       ],
       "objectives": [
         {

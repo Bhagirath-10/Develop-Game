@@ -790,6 +790,7 @@ Rules for every type:
 | `after`: an objective of the same stage | It begins only when that one is done |
 | `cut_to_m`, `settle_s`, `start_at`: a place | A long road goes dark after `settle_s` and goes on `cut_to_m` before its end; or the scene starts at that place |
 | `during`: true, or seconds (`watch_cutscene`, `choose`) | A talk on the way or while he stands guard. Without it a talk waits until every goal written before it is done, also where `on_enter` names it. With it the talk begins some way into the ride (25 m or 20 s; 4 s when he stands; or that many seconds). With a person as `target`: when he comes by him. A talk with a place (`at`) begins there and waits for nothing |
+| `passenger`: a person, or a list of up to three (any goal on the chariot) | Who stands on the floor of the player's chariot: two at the sides, the third behind them. He steps up when he is within 4.5 m, and steps down for a scene, a fight or when the player gets off (`preview/src/game/aboard.js`) |
 | `head_start_m`, `lose_distance_m` (a chase) | How far ahead the runner is, and when he is lost |
 | `looks_back_s`, `lead_m` (a follow) | He looks back every so many seconds: stand still |
 | `comes_and_goes`: { who, at, away_m, gone_s, stay_s }, `sight_m` | A watcher comes, looks round and goes again |

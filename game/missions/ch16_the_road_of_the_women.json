@@ -287,6 +287,10 @@
           "do": "set_time",
           "hour": 15
         },
+        { "do": "set_npc_task", "id": "yuyutsu", "task": "walk_to", "location": "loc_road_hastina_kurukshetra_mid" },
+        { "do": "set_npc_task", "id": "yuyutsu_riders", "task": "walk_to", "location": "loc_road_hastina_kurukshetra_mid" },
+        { "do": "set_npc_task", "id": "attendants", "task": "walk_to", "location": "loc_road_hastina_kurukshetra_mid" },
+        { "do": "set_npc_task", "id": "chamberlain", "task": "walk_to", "location": "loc_road_hastina_kurukshetra_mid" },
         {
           "do": "play_dialogue",
           "conversation": "c_road"
@@ -534,7 +538,10 @@
           "npc": "npc_vidura",
           "model": "minister",
           "location": "loc_vidura_house"
-        }
+        },
+        { "do": "set_npc_task", "id": "yuyutsu_riders", "task": "walk_to", "location": "loc_hastinapura_west_gate" },
+        { "do": "set_npc_task", "id": "attendants", "task": "walk_to", "location": "loc_hastinapura_west_gate" },
+        { "do": "set_npc_task", "id": "chamberlain", "task": "walk_to", "location": "loc_hastinapura_west_gate" }
       ],
       "objectives": [
         {

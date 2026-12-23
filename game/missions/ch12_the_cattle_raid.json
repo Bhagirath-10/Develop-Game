@@ -135,6 +135,9 @@
         { "do": "spawn_npc", "id": "uttara", "npc": "npc_uttara", "model": "prince_young_armoured", "location": "loc_matsya_north_pastures" },
         { "do": "spawn_npc", "id": "brihannala", "npc": "npc_arjuna", "model": "brihannala", "location": "loc_matsya_north_pastures" },
         { "do": "spawn_npc", "id": "horse", "npc": "npc_horse_riding", "model": "karna_spare_horse", "location": "loc_matsya_north_pastures" },
+        { "do": "set_npc_task", "id": "slingers_1", "task": "flee" },
+        { "do": "set_npc_task", "id": "slingers_2", "task": "flee" },
+        { "do": "set_npc_task", "id": "slingers_3", "task": "flee" },
         { "do": "play_cutscene", "conversation": "c_one_chariot" }
       ],
       "objectives": [
@@ -173,6 +176,9 @@
       "checkpoint": true,
       "on_enter": [
         { "do": "set_time", "hour": 10 },
+        { "do": "despawn", "id": "slingers_1" },
+        { "do": "despawn", "id": "slingers_2" },
+        { "do": "despawn", "id": "slingers_3" },
         { "do": "spawn_prop", "id": "obj_shami_bundle", "model": "weapons_wrapped_bundle", "location": "loc_shami_tree" }
       ],
       "objectives": [

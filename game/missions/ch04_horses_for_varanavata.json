@@ -162,7 +162,7 @@
             "hi": "रथों के पहिए देखो (3)।"
           },
           "location": "loc_royal_stables",
-          "params": {"look_mode": true, "clues": ["bright_new_bronze", "scratches_on_the_hub", "a_soft_copper_pin"], "after": "ask_master"},
+          "params": {"look_mode": true, "on": "obj_chariots", "clues": ["bright_new_bronze", "scratches_on_the_hub", "a_soft_copper_pin"], "after": "ask_master"},
           "target": "obj_axles",
           "count": 3
         }

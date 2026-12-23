@@ -204,6 +204,11 @@
           "model": "thorn_bush_group_4",
           "location": "loc_pandava_camp_ditch"
         },
+        { "do": "set_npc_task", "id": "suketu", "task": "walk_to", "location": "loc_pandava_camp_ditch" },
+        { "do": "set_npc_task", "id": "kshema", "task": "walk_to", "location": "loc_pandava_camp_ditch" },
+        { "do": "set_npc_task", "id": "patti", "task": "walk_to", "location": "loc_pandava_camp_ditch" },
+        { "do": "set_npc_task", "id": "patti_archers", "task": "walk_to", "location": "loc_pandava_camp_ditch" },
+        { "do": "set_npc_task", "id": "patti_horse", "task": "walk_to", "location": "loc_pandava_camp_ditch" },
         {
           "do": "play_dialogue",
           "conversation": "c_dig"
@@ -671,7 +676,12 @@
           "npc": "npc_shikhandi",
           "model": "warrior",
           "location": "loc_pandava_camp"
-        }
+        },
+        { "do": "set_npc_task", "id": "suketu", "task": "walk_to", "location": "loc_pandava_camp" },
+        { "do": "set_npc_task", "id": "kshema", "task": "walk_to", "location": "loc_pandava_camp" },
+        { "do": "set_npc_task", "id": "patti", "task": "walk_to", "location": "loc_pandava_camp" },
+        { "do": "set_npc_task", "id": "patti_archers", "task": "walk_to", "location": "loc_pandava_camp" },
+        { "do": "set_npc_task", "id": "patti_horse", "task": "walk_to", "location": "loc_pandava_camp" }
       ],
       "objectives": [
         {

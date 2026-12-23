@@ -1039,7 +1039,7 @@
       "reason": {
         "key": "m.ch12_deed_herds_of_matsya.f.nila_dead",
         "en": "Nila is dead.",
-        "hi": "नीला मर गया।"
+        "hi": "नीला मर गई।"
       }
     },
     {
@@ -1532,7 +1532,7 @@
           "text": {
             "key": "d.ch12_deed_herds_of_matsya.c_home.4",
             "en": "And now I go and sell my honey.",
-            "hi": "और अब मैं जाकर अपना शहद बेचूँगा।"
+            "hi": "और अब मैं जाकर अपना शहद बेचूँगी।"
           }
         },
         {

@@ -3,6 +3,8 @@
 // cover, while half of its picture is see-through, so the land beside a tile was green where the tile was brown, in a
 // straight line along the whole edge.  The land takes these colours at the edge and fades into its own over 130 m
 // (height.js toTiles).
+import { BED, bedAt } from './spec.js';
+
 const SEEN = { ground_grass: 0.51 };                 // how much of a layer's picture is not see-through (the mean of its alpha)
 const PHOTO = 0.94;                                  // what the land's own sand photo leaves of a colour (terrain.js landMaterial)
 
@@ -25,4 +27,20 @@ export function layerEdges(group, size = 1000, n = 101) {
   });
   for (const s of 'SNWE') for (let k = 0; k < n; k++) if (!(got[s][k] & 1)) return null;          // (not the grid this knows)
   return out;
+}
+
+// The deep bed of a built tile's river in the land's colour (spec.js BED): its first layer takes it, the layers over it end.
+// Asked once, when the tile's ground is made (world.js), before anybody reads its colours.
+export function sameBed(layers) {
+  let n = 0;
+  layers.forEach((o, l) => {
+    const p = o.geometry.attributes.position, c = o.geometry.attributes.color, m = o.material.userData.texture_mean; if (!c || !m) return;
+    for (let i = 0; i < p.count; i++) {
+      const s = bedAt(p.getY(i)); if (!s) continue; n++;
+      if (l) { if (c.itemSize > 3) c.setW(i, c.getW(i) * (1 - s)); continue; }
+      c.setXYZ(i, c.getX(i) + (BED[0] / m[0] - c.getX(i)) * s, c.getY(i) + (BED[1] / m[1] - c.getY(i)) * s, c.getZ(i) + (BED[2] / m[2] - c.getZ(i)) * s);
+    }
+    c.needsUpdate = true;
+  });
+  return n;
 }

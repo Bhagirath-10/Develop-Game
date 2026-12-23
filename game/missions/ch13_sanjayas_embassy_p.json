@@ -165,6 +165,14 @@
         {
           "do": "play_dialogue",
           "conversation": "c_greet"
+        },
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "m.ch13_sanjayas_embassy_p.hint.whistle",
+            "en": "Press Whistle and your horse comes.",
+            "hi": "सीटी बजाओ, तुम्हारा घोड़ा आ जाएगा।"
+          }
         }
       ],
       "objectives": [
