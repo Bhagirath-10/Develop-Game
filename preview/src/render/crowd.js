@@ -28,7 +28,7 @@ export const crowd = { on: false, frame: 0, cam: new THREE.Vector3(), frustum: _
 // The small parts of a character (brows, lashes, eyes, feathers, bracers: under 16 cm across) are not drawn past 11 m
 // on the phone tier: there they are a pixel or two, and each is a draw of its own; the skinned parts are drawn as one
 // simplified mesh there (rig.far, made by people.js).
-const DETAIL = /brow|lash|cornea|feather/i;
+const DETAIL = /brow(?!n)|lash|cornea|feather/i;
 export function track(rig) {
   const detail = [];
   rig.root.traverse((o) => {
@@ -37,8 +37,30 @@ export function track(rig) {
     const sz = g.boundingBox.getSize(_p); const m = Array.isArray(o.material) ? o.material[0] : o.material;
     if (Math.max(sz.x, sz.y, sz.z) < 0.16 || DETAIL.test((m && m.name) || '') || DETAIL.test(o.name)) detail.push(o);
   });
-  rig.detail = detail;
+  rig.detail = detail; rig.face = faceOf(rig);
   items.add(new WeakRef(rig));
+}
+// The parts of a face (eyes, their shine, lashes, brows, a moustache: up to seven draws a person) are not drawn while he
+// is seen from behind, as the hero nearly always is, and the shine and the lashes not past 4.5 m.  By the draw layers, so
+// that whoever shows and hides beards and veils (city_look.js) is not disturbed; by the head, which turns and lies down.
+const FACE = /brow(?!n)|lash|cornea|high-poly|moustache|\beye/i, FINE = /lash|cornea/i, FACE_M = 4.5;
+const _a = new THREE.Vector3(), _b = new THREE.Vector3();
+function faceOf(rig) {
+  const parts = []; let head = null;
+  rig.root.traverse((o) => { if (o.isBone && o.name.replace(/\W/g, '') === 'DEFspine006') head = o; if (!o.isMesh || o.name === 'far_body') return; const m = Array.isArray(o.material) ? o.material[0] : o.material, n = `${o.name} ${(m && m.name) || ''}`; if (FACE.test(n)) parts.push({ o, fine: FINE.test(n), off: false }); });
+  if (!head || !parts.length) return null;
+  head.updateWorldMatrix(true, false); rig.root.updateWorldMatrix(true, false);
+  // which way of the head's own is forward: that of the body as it was made (+z)
+  const ahead = _a.setFromMatrixColumn(rig.root.matrixWorld, 2).normalize().transformDirection(_m.copy(head.matrixWorld).invert()).clone();
+  return { head, ahead, parts, back: false, far: false };
+}
+function setFace(rig, on, cam) {
+  const f = rig.face; if (!f) return;
+  if (!on) { f.back = f.far = false; } else {
+    _b.setFromMatrixPosition(f.head.matrixWorld); _a.copy(f.ahead).transformDirection(f.head.matrixWorld); _b.subVectors(cam, _b); const d = _b.length() || 1, dot = _a.dot(_b) / d;
+    f.back = dot < (f.back ? -0.25 : -0.35); f.far = d > (f.far ? FACE_M - 0.5 : FACE_M);
+  }
+  for (const p of f.parts) { const off = f.back || (p.fine && f.far); if (off !== p.off) { p.off = off; p.o.layers.mask = off ? 0 : 1; } }
 }
 // near: the full character; far: the small parts hidden and the big ones as their simplified version (people.js)
 function setDetail(rig, on) {
@@ -63,7 +85,7 @@ export function setCrowdPhone(on, shadows = 0) {
   crowd.on = on; crowd.shadows = shadows;
   for (const w of items) {
     const rig = w.deref(); if (!rig) { items.delete(w); continue; }
-    rig.root.visible = true; rig.root.matrixWorldAutoUpdate = true; rig.lod = null; rig.cast = null; setCast(rig, on ? !!rig.isHero : true); setDetail(rig, true);
+    rig.root.visible = true; rig.root.matrixWorldAutoUpdate = true; rig.lod = null; rig.cast = null; setCast(rig, on ? !!rig.isHero : true); setDetail(rig, true); setFace(rig, false);
     if (rig.contact) rig.contact.visible = true;
   }
 }
@@ -136,6 +158,7 @@ export function updateCrowd(camera) {
     root.matrixWorldAutoUpdate = seen && !L.skipped;
     setCast(rig, !!rig.isHero || (crowd.shadows > 0 && seen && d < crowd.shadows + (rig.cast ? 2 : 0)));
     const dm = LITE ? 6.5 : LOW ? 8 : 11.5; setDetail(rig, rig.isHero || d < (rig.detailOn === false ? dm - 1.5 : dm));
+    if (seen && rig.detailOn !== false) setFace(rig, true, crowd.cam);
     // the soft patch under the feet: a few pixels past 26 m, a draw saved for each one farther away
     if (rig.contact) rig.contact.visible = rig.isHero || d < 26;
     if (seen) c.drawn++; else c.hidden++;
