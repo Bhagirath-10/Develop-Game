@@ -2,7 +2,11 @@
   "schema_version": "1.0",
   "id": "ch13_the_envoys_road_k",
   "kind": "story",
-  "title": { "key": "m.ch13_the_envoys_road_k.title", "en": "Sanjaya's Embassy", "hi": "संजय का दूतकर्म" },
+  "title": {
+    "key": "m.ch13_the_envoys_road_k.title",
+    "en": "Sanjaya's Embassy",
+    "hi": "संजय का दूतकर्म"
+  },
   "summary": {
     "key": "m.ch13_the_envoys_road_k.summary",
     "en": "Ride beside Sanjaya to Upaplavya, wait at the gate, and learn the answer of the sons of Pandu by heart.",
@@ -10,55 +14,128 @@
   },
   "chapter": 13,
   "kingdom": "kuru",
-  "tags": ["udyoga", "envoy", "escort", "recite", "kaurava_side", "sainik"],
+  "tags": [
+    "udyoga",
+    "envoy",
+    "escort",
+    "recite",
+    "kaurava_side",
+    "sainik"
+  ],
   "giver": {
     "npc": "npc_o_dridha",
     "office": "palagala",
     "location": "loc_hastinapura_palace_gate",
-    "blip": { "icon": "story", "letter": "E", "color": "gold" }
+    "blip": {
+      "icon": "story",
+      "letter": "E",
+      "color": "gold"
+    }
   },
   "availability": {
     "requires": [
-      { "type": "flag", "flag": "ch13_the_two_guests_at_dwaraka.done", "equals": true },
-      { "type": "flag", "flag": "dharma.side", "equals": "kaurava" }
+      {
+        "type": "flag",
+        "flag": "ch13_the_two_guests_at_dwaraka.done",
+        "equals": true
+      },
+      {
+        "type": "flag",
+        "flag": "dharma.side",
+        "equals": "kaurava"
+      }
     ],
-    "hours": { "from": 5, "to": 10 },
+    "hours": {
+      "from": 5,
+      "to": 10
+    },
     "repeatable": false,
     "max_kings_men": 1
   },
-  "trigger": { "type": "enter_blip", "location": "loc_hastinapura_palace_gate", "radius_m": 4, "ask_to_start": true },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_hastinapura_palace_gate",
+    "radius_m": 4,
+    "ask_to_start": true
+  },
   "player": {
     "start_as": "p_sainik",
     "outfit": "guard",
-    "loadout": ["item_spear", "item_shield_hide", "item_water_skin"],
+    "loadout": [
+      "item_spear",
+      "item_shield_hide",
+      "item_water_skin"
+    ],
     "keep_loadout_after": true
   },
-  "replay": { "allowed": true },
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "orders",
   "stages": [
     {
       "id": "orders",
       "checkpoint": true,
       "on_enter": [
-        { "do": "set_time", "hour": 6 },
-        { "do": "set_weather", "value": "clear" },
-        { "do": "spawn_npc", "id": "dridha", "npc": "npc_o_dridha", "model": "captain", "location": "loc_hastinapura_palace_gate" },
-        { "do": "spawn_npc", "id": "sanjaya", "npc": "npc_sanjaya", "model": "suta", "location": "loc_hastinapura_palace_gate" },
-        { "do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "soldier", "location": "loc_hastinapura_palace_gate" },
-        { "do": "spawn_prop", "id": "obj_sanjaya_chariot", "model": "chariot_two_horse_canopy", "location": "loc_hastinapura_palace_gate" },
-        { "do": "spawn_prop", "id": "obj_riding_horse", "model": "horse_riding_bay", "location": "loc_hastinapura_palace_gate" },
-        { "do": "play_cutscene", "conversation": "c_orders" }
+        {
+          "do": "set_time",
+          "hour": 6
+        },
+        {
+          "do": "set_weather",
+          "value": "clear"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "dridha",
+          "npc": "npc_o_dridha",
+          "model": "captain",
+          "location": "loc_hastinapura_palace_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "sanjaya",
+          "npc": "npc_sanjaya",
+          "model": "suta",
+          "location": "loc_hastinapura_palace_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kshema",
+          "npc": "npc_o_kshema",
+          "model": "soldier",
+          "location": "loc_hastinapura_palace_gate"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_sanjaya_chariot",
+          "model": "chariot_two_horse_canopy",
+          "location": "loc_hastinapura_palace_gate"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_riding_horse",
+          "model": "horse_riding_bay",
+          "location": "loc_hastinapura_palace_gate"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_orders"
+        }
       ],
       "objectives": [
         {
-          "id": "watch_orders", "type": "watch_cutscene",
+          "id": "watch_orders",
+          "type": "watch_cutscene",
           "hud": {
             "key": "m.ch13_sanjayas_embassy_k.o.watch_orders",
             "en": "Meet the envoys' escort at the palace gate.",
             "hi": "महल के द्वार पर दूतों के रक्षक दल से मिलो।"
           },
           "show_blip": false,
-          "params": { "conversation": "c_orders" }
+          "params": {
+            "conversation": "c_orders"
+          }
         }
       ],
       "next": "ride_out"
@@ -66,17 +143,36 @@
     {
       "id": "ride_out",
       "checkpoint": true,
-      "on_enter": [ { "do": "set_npc_task", "id": "kshema", "task": "follow_player" }, { "do": "play_dialogue", "conversation": "c_ride" } ],
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "kshema",
+          "task": "follow_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_ride"
+        }
+      ],
       "objectives": [
         {
-          "id": "escort", "type": "escort",
+          "id": "escort",
+          "type": "escort",
           "hud": {
             "key": "m.ch13_sanjayas_embassy_k.o.escort",
             "en": "Ride beside Sanjaya's chariot on the road south to the Yamuna.",
             "hi": "संजय के रथ के साथ दक्षिण की ओर यमुना तक घोड़ा चलाओ।"
           },
-          "target": "obj_sanjaya_chariot", "location": "loc_ip_ferry", "radius_m": 20,
-          "params": { "mount": "obj_riding_horse", "escort_side": "left", "fast_travel_after_km": 3, "max_gap_m": 80 }
+          "target": "obj_sanjaya_chariot",
+          "location": "loc_ip_ferry",
+          "radius_m": 20,
+          "params": {
+            "mount": "obj_riding_horse",
+            "escort_side": "left",
+            "fast_travel_after_km": 3,
+            "max_gap_m": 80,
+            "cut_to_m": 160
+          }
         }
       ],
       "next": "ferry"
@@ -85,24 +181,139 @@
       "id": "ferry",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_npc", "id": "ferryman", "npc": "npc_x_ferryman_ip", "model": "ferryman", "location": "loc_ip_ferry" },
-        { "do": "spawn_npc", "id": "ferry_crowd", "npc": "npc_x_ip_townsfolk", "model": "townsman_crowd", "location": "loc_ip_ferry" },
-        { "do": "play_dialogue", "conversation": "c_ferry" }
+        {
+          "do": "spawn_npc",
+          "id": "ferryman",
+          "npc": "npc_x_ferryman_ip",
+          "model": "ferryman",
+          "location": "loc_ip_ferry"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "ferry_crowd",
+          "npc": "npc_x_ip_townsfolk",
+          "model": "townsman_crowd",
+          "location": "loc_ip_ferry"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "sanjaya",
+          "task": "follow_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_ferry"
+        }
       ],
       "objectives": [
         {
-          "id": "ferryman", "type": "choose",
+          "id": "ferryman",
+          "type": "choose",
           "hud": {
             "key": "m.ch13_sanjayas_embassy_k.o.ferryman",
             "en": "The ferrymen of Indraprastha will not hurry for a Kuru banner.",
             "hi": "इंद्रप्रस्थ के मल्लाह कुरु ध्वज के लिए जल्दी नहीं करेंगे।"
           },
-          "params": { "conversation": "c_ferry" }
+          "params": {
+            "conversation": "c_ferry"
+          }
         },
         {
-          "id": "cross", "type": "go_to",
-          "hud": { "key": "m.ch13_sanjayas_embassy_k.o.cross", "en": "Cross the Yamuna with the chariot.", "hi": "रथ के साथ यमुना पार करो।" },
-          "location": "loc_ip_ghat", "radius_m": 15
+          "id": "cross",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch13_sanjayas_embassy_k.o.cross",
+            "en": "Cross the Yamuna with the chariot.",
+            "hi": "रथ के साथ यमुना पार करो।"
+          },
+          "location": "loc_ip_ghat",
+          "radius_m": 15,
+          "params": {
+            "cut_to_m": 78
+          }
+        }
+      ],
+      "next": "river_toughs"
+    },
+    {
+      "id": "river_toughs",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "obj_ghat_toughs",
+          "npc": "npc_x_ghat_tough",
+          "model": "townsman",
+          "location": "loc_ip_ghat"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "obj_ghat_toughs",
+          "task": "fight_player"
+        },
+        {
+          "do": "start_timer",
+          "timer": "t_river_toughs",
+          "seconds": 85
+        },
+        {
+          "do": "set_npc_task",
+          "id": "sanjaya",
+          "task": "follow_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_river_toughs"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "river_toughs_hold",
+          "type": "defend",
+          "hud": {
+            "key": "m.ch13_the_envoys_road_k.o.river_toughs_hold",
+            "en": "Toughs rush the chariot at the ghat. Hold.",
+            "hi": "घाट पर गुंडे रथ पर टूटे। डटे रहो।"
+          },
+          "location": "loc_ip_ghat",
+          "radius_m": 30,
+          "params": {
+            "seconds": 40
+          }
+        },
+        {
+          "id": "river_toughs_foes",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch13_the_envoys_road_k.o.river_toughs_foes",
+            "en": "Drive the toughs back (3).",
+            "hi": "गुंडों को पीछे धकेलो (3)।"
+          },
+          "target": "obj_ghat_toughs",
+          "count": 3,
+          "params": {
+            "nonlethal": true
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "river_toughs_broke",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_river_toughs"
+          },
+          "reason": {
+            "key": "m.ch13_the_envoys_road_k.f.river_toughs_broke",
+            "en": "They cut the chariot traces.",
+            "hi": "उन्होंने रथ की रस्सियाँ काट दीं।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "t_river_toughs"
         }
       ],
       "next": "camp_wait"
@@ -111,45 +322,85 @@
       "id": "camp_wait",
       "checkpoint": true,
       "on_enter": [
-        { "do": "set_time", "hour": 14 },
-        { "do": "spawn_npc", "id": "pandava_soldiers", "npc": "npc_x_pandava_soldier", "model": "soldier", "location": "loc_upaplavya_gate" },
-        { "do": "spawn_npc", "id": "bhima", "npc": "npc_bhima", "model": "warrior_prince", "location": "loc_upaplavya_gate" },
-        { "do": "set_npc_task", "id": "bhima", "task": "idle" }
+        {
+          "do": "set_time",
+          "hour": 14
+        },
+        {
+          "do": "spawn_npc",
+          "id": "pandava_soldiers",
+          "npc": "npc_x_pandava_soldier",
+          "model": "soldier",
+          "location": "loc_upaplavya_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "bhima",
+          "npc": "npc_bhima",
+          "model": "warrior_prince",
+          "location": "loc_upaplavya_gate"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "bhima",
+          "task": "idle"
+        }
       ],
       "objectives": [
         {
-          "id": "reach", "type": "escort",
+          "id": "reach",
+          "type": "escort",
           "hud": {
-            "key": "m.ch13_sanjayas_embassy_k.o.reach", "en": "Bring the envoy to the gate of Upaplavya.",
+            "key": "m.ch13_sanjayas_embassy_k.o.reach",
+            "en": "Bring the envoy to the gate of Upaplavya.",
             "hi": "दूत को उपप्लव्य के द्वार तक पहुँचाओ।"
           },
-          "target": "obj_sanjaya_chariot", "location": "loc_upaplavya_gate", "radius_m": 20,
-          "params": { "mount": "obj_riding_horse", "fast_travel_after_km": 3 }
+          "target": "obj_sanjaya_chariot",
+          "location": "loc_upaplavya_gate",
+          "radius_m": 20,
+          "params": {
+            "mount": "obj_riding_horse",
+            "fast_travel_after_km": 3,
+            "cut_to_m": 265
+          }
         }
       ],
       "next": "gate_wait"
     },
     {
       "id": "gate_wait",
-      "on_enter": [ { "do": "play_dialogue", "conversation": "c_jeers" } ],
+      "on_enter": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_jeers"
+        }
+      ],
       "objectives": [
         {
-          "id": "wait", "type": "wait",
+          "id": "wait",
+          "type": "wait",
           "hud": {
             "key": "m.ch13_sanjayas_embassy_k.o.wait",
             "en": "Wait at the gate with the horses while Sanjaya is in the hall.",
             "hi": "जब तक संजय सभा में हैं, घोड़ों के साथ द्वार पर प्रतीक्षा करो।"
           },
-          "params": { "seconds": 90, "stay_in_radius_m": 25, "moved_flag": "ch13.sk_left_gate" }
+          "params": {
+            "seconds": 90,
+            "stay_in_radius_m": 25,
+            "moved_flag": "ch13.sk_left_gate"
+          }
         },
         {
-          "id": "jeers", "type": "choose",
+          "id": "jeers",
+          "type": "choose",
           "hud": {
             "key": "m.ch13_sanjayas_embassy_k.o.jeers",
             "en": "Pandava soldiers come to look at the Kuru riders.",
             "hi": "पांडव सैनिक कुरु घुड़सवारों को देखने आते हैं।"
           },
-          "params": { "conversation": "c_jeers" }
+          "params": {
+            "conversation": "c_jeers"
+          }
         }
       ],
       "next": "the_message"
@@ -157,16 +408,37 @@
     {
       "id": "the_message",
       "checkpoint": true,
-      "on_enter": [ { "do": "set_time", "hour": 18 }, { "do": "despawn", "id": "pandava_soldiers" }, { "do": "despawn", "id": "bhima" } ],
-      "objectives": [
+      "on_enter": [
         {
-          "id": "hear", "type": "watch_cutscene",
-          "hud": { "key": "m.ch13_sanjayas_embassy_k.o.hear", "en": "Sanjaya comes out of the hall.", "hi": "संजय सभा से बाहर आते हैं।" },
-          "show_blip": false,
-          "params": { "conversation": "c_message" }
+          "do": "set_time",
+          "hour": 18
         },
         {
-          "id": "learn", "type": "recite",
+          "do": "despawn",
+          "id": "pandava_soldiers"
+        },
+        {
+          "do": "despawn",
+          "id": "bhima"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "hear",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch13_sanjayas_embassy_k.o.hear",
+            "en": "Sanjaya comes out of the hall.",
+            "hi": "संजय सभा से बाहर आते हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_message"
+          }
+        },
+        {
+          "id": "learn",
+          "type": "recite",
           "hud": {
             "key": "m.ch13_sanjayas_embassy_k.o.learn",
             "en": "Learn the answer of the sons of Pandu as Sanjaya speaks it.",
@@ -174,7 +446,15 @@
           },
           "params": {
             "minigame": "recite_message",
-            "words": ["Indraprastha", "or", "five villages", "Avisthala", "Vrikasthala", "Makandi", "Varanavata", "and one more"],
+            "words": [
+              "Indraprastha",
+              "or five villages",
+              "Avisthala",
+              "Vrikasthala",
+              "Makandi",
+              "Varanavata",
+              "and one more"
+            ],
             "mistakes_counter": "mistakes"
           }
         }
@@ -182,7 +462,11 @@
       "fail": [
         {
           "id": "forgot",
-          "when": { "type": "counter_at_least", "counter": "mistakes", "value": 3 },
+          "when": {
+            "type": "counter_at_least",
+            "counter": "mistakes",
+            "value": 3
+          },
           "reason": {
             "key": "m.ch13_sanjayas_embassy_k.f.forgot",
             "en": "You lost the words. Sanjaya will have to trust his memory alone.",
@@ -190,37 +474,65 @@
           }
         }
       ],
-      "on_exit": [ { "do": "play_cutscene", "conversation": "c_message" } ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_message"
+        }
+      ],
       "next": "pass"
     }
   ],
   "global_fail": [
     {
       "id": "left_envoy",
-      "when": { "type": "distance_greater", "entity": "sanjaya", "meters": 300 },
+      "when": {
+        "type": "distance_greater",
+        "entity": "sanjaya",
+        "meters": 300
+      },
       "reason": {
         "key": "m.ch13_sanjayas_embassy_k.f.left_envoy",
         "en": "You left the envoy on the road.",
         "hi": "तुमने दूत को रास्ते में छोड़ दिया।"
       },
-      "warn_first": { "key": "m.ch13_sanjayas_embassy_k.f.left_envoy.warn", "en": "Go back to Sanjaya.", "hi": "संजय के पास लौटो।" },
+      "warn_first": {
+        "key": "m.ch13_sanjayas_embassy_k.f.left_envoy.warn",
+        "en": "Go back to Sanjaya.",
+        "hi": "संजय के पास लौटो।"
+      },
       "warn_seconds": 30
     },
     {
       "id": "died",
-      "when": { "type": "player_dead" },
-      "reason": { "key": "m.ch13_sanjayas_embassy_k.f.died", "en": "You died.", "hi": "तुम्हारी मृत्यु हो गई।" }
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch13_sanjayas_embassy_k.f.died",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
     }
   ],
-  "retry": { "from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission" },
-  "kings_men": { "allowed": true, "max_level": 2, "clear_on_start": true },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 2,
+    "on_death": "fail_mission"
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 2,
+    "clear_on_start": true
+  },
   "dialogue": [
     {
       "id": "c_orders",
       "kind": "cutscene",
       "lines": [
         {
-          "speaker": "npc_o_dridha", "mood": "stern",
+          "speaker": "npc_o_dridha",
+          "mood": "stern",
           "text": {
             "key": "d.ch13_sanjayas_embassy_k.c_orders.1",
             "en": "You are the Sainik who held the hall door at the game. Good. A man who can stand still is what I need.",
@@ -228,7 +540,8 @@
           }
         },
         {
-          "speaker": "npc_o_dridha", "mood": "calm",
+          "speaker": "npc_o_dridha",
+          "mood": "calm",
           "text": {
             "key": "d.ch13_sanjayas_embassy_k.c_orders.2",
             "en": "The envoys' escort serves no prince. We guard the man who carries words between kings, of any side. If he is touched, both sides are shamed.",
@@ -236,7 +549,8 @@
           }
         },
         {
-          "speaker": "npc_sanjaya", "mood": "calm",
+          "speaker": "npc_sanjaya",
+          "mood": "calm",
           "text": {
             "key": "d.ch13_sanjayas_embassy_k.c_orders.3",
             "en": "The king sends me to Upaplavya. I carry his words; you carry me. Do not speak for me, and do not let anyone speak to me with a sword.",
@@ -244,14 +558,17 @@
           }
         },
         {
-          "speaker": "p_sainik", "mood": "neutral",
+          "speaker": "p_sainik",
+          "mood": "neutral",
           "text": {
-            "key": "d.ch13_sanjayas_embassy_k.c_orders.4", "en": "And what are the king's words, lord Sanjaya?",
+            "key": "d.ch13_sanjayas_embassy_k.c_orders.4",
+            "en": "And what are the king's words, lord Sanjaya?",
             "hi": "और राजा के शब्द क्या हैं, स्वामी संजय?"
           }
         },
         {
-          "speaker": "npc_sanjaya", "mood": "sad",
+          "speaker": "npc_sanjaya",
+          "mood": "sad",
           "text": {
             "key": "d.ch13_sanjayas_embassy_k.c_orders.5",
             "en": "That he loves peace, and keeps the kingdom. You see why I need an escort.",
@@ -259,7 +576,8 @@
           }
         },
         {
-          "speaker": "npc_o_kshema", "mood": "amused",
+          "speaker": "npc_o_kshema",
+          "mood": "amused",
           "text": {
             "key": "d.ch13_sanjayas_embassy_k.c_orders.6",
             "en": "A long ride to say that. I will bring the water bags.",
@@ -275,7 +593,8 @@
       "max_distance_m": 25,
       "lines": [
         {
-          "speaker": "npc_sanjaya", "mood": "calm",
+          "speaker": "npc_sanjaya",
+          "mood": "calm",
           "text": {
             "key": "d.ch13_sanjayas_embassy_k.c_ride.1",
             "en": "I was a suta before I was a minister. I drove the king's father's chariots. Now I drive words, and they are harder to keep on the road.",
@@ -283,14 +602,17 @@
           }
         },
         {
-          "speaker": "p_sainik", "mood": "neutral",
+          "speaker": "p_sainik",
+          "mood": "neutral",
           "text": {
-            "key": "d.ch13_sanjayas_embassy_k.c_ride.2", "en": "Do you think they will take the king's words?",
+            "key": "d.ch13_sanjayas_embassy_k.c_ride.2",
+            "en": "Do you think they will take the king's words?",
             "hi": "क्या आपको लगता है वे राजा के शब्द मान लेंगे?"
           }
         },
         {
-          "speaker": "npc_sanjaya", "mood": "sad",
+          "speaker": "npc_sanjaya",
+          "mood": "sad",
           "text": {
             "key": "d.ch13_sanjayas_embassy_k.c_ride.3",
             "en": "Yudhishthira will listen to every one of them. That is not the same thing.",
@@ -298,7 +620,8 @@
           }
         },
         {
-          "speaker": "npc_o_kshema", "mood": "neutral",
+          "speaker": "npc_o_kshema",
+          "mood": "neutral",
           "text": {
             "key": "d.ch13_sanjayas_embassy_k.c_ride.4",
             "en": "Thirteen years. My cousin was a boy when they left. He has a son now.",
@@ -312,11 +635,17 @@
       "kind": "choice",
       "lines": [
         {
-          "speaker": "npc_x_ferryman_ip", "mood": "stern",
-          "text": { "key": "d.ch13_sanjayas_embassy_k.c_ferry.1", "en": "A Kuru flag. The boat is busy.", "hi": "कुरु ध्वज। नाव व्यस्त है।" }
+          "speaker": "npc_x_ferryman_ip",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch13_sanjayas_embassy_k.c_ferry.1",
+            "en": "A Kuru flag. The boat is busy.",
+            "hi": "कुरु ध्वज। नाव व्यस्त है।"
+          }
         },
         {
-          "speaker": "npc_x_ip_townsfolk", "mood": "angry",
+          "speaker": "npc_x_ip_townsfolk",
+          "mood": "angry",
           "text": {
             "key": "d.ch13_sanjayas_embassy_k.c_ferry.2",
             "en": "Thirteen years we pay our share to Hastinapura. Our king built this city and your prince took it with nuts.",
@@ -324,7 +653,8 @@
           }
         },
         {
-          "speaker": "npc_sanjaya", "mood": "calm",
+          "speaker": "npc_sanjaya",
+          "mood": "calm",
           "text": {
             "key": "d.ch13_sanjayas_embassy_k.c_ferry.3",
             "en": "Sainik. Speak to them. Not for me: for yourself.",
@@ -341,19 +671,44 @@
             "hi": "यह रथ शांति के शब्द लेकर युधिष्ठिर के पास जा रहा है। इसे पार कराओ, तो तुम उनकी सहायता करोगे।"
           },
           "effects": [
-            { "do": "add_dharma", "amount": 2 },
-            { "do": "add_skill_xp", "skill": "vak", "amount": 10 },
-            { "do": "set_flag", "flag": "ch13.sk_ferry", "value": "honest" }
+            {
+              "do": "add_dharma",
+              "amount": 2
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 10
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch13.sk_ferry",
+              "value": "honest"
+            }
           ]
         },
         {
           "id": "pay",
           "text": {
-            "key": "d.ch13_sanjayas_embassy_k.c_ferry.choice.pay", "en": "(Pay the ferryman double: 1 nishka.)",
+            "key": "d.ch13_sanjayas_embassy_k.c_ferry.choice.pay",
+            "en": "(Pay the ferryman double: 1 nishka.)",
             "hi": "(मल्लाह को दोगुना दो: 1 निष्क।)"
           },
-          "requires": { "type": "nishka_at_least", "value": 1 },
-          "effects": [ { "do": "add_nishka", "amount": -1 }, { "do": "set_flag", "flag": "ch13.sk_ferry", "value": "paid" } ]
+          "requires": {
+            "type": "nishka_at_least",
+            "value": 1
+          },
+          "effects": [
+            {
+              "do": "add_nishka",
+              "amount": -1
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch13.sk_ferry",
+              "value": "paid"
+            }
+          ]
         },
         {
           "id": "threat",
@@ -363,9 +718,20 @@
             "hi": "राजा का दूत अभी पार करेगा, नहीं तो राजा के सैनिक आकर तुम्हारी नावें जला देंगे।"
           },
           "effects": [
-            { "do": "add_dharma", "amount": -5 },
-            { "do": "add_standing", "org": "pandava", "amount": -1 },
-            { "do": "set_flag", "flag": "ch13.sk_ferry", "value": "threat" }
+            {
+              "do": "add_dharma",
+              "amount": -5
+            },
+            {
+              "do": "add_standing",
+              "org": "pandava",
+              "amount": -1
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch13.sk_ferry",
+              "value": "threat"
+            }
           ]
         }
       ]
@@ -375,7 +741,8 @@
       "kind": "choice",
       "lines": [
         {
-          "speaker": "npc_x_pandava_soldier", "mood": "amused",
+          "speaker": "npc_x_pandava_soldier",
+          "mood": "amused",
           "text": {
             "key": "d.ch13_sanjayas_embassy_k.c_jeers.1",
             "en": "Look, the dice-hall door guard. Did they send you to count our spears?",
@@ -383,7 +750,8 @@
           }
         },
         {
-          "speaker": "npc_bhima", "mood": "stern",
+          "speaker": "npc_bhima",
+          "mood": "stern",
           "text": {
             "key": "d.ch13_sanjayas_embassy_k.c_jeers.2",
             "en": "Leave him. An envoy's man is not to be touched, even by the tongue. (to you) But I remember the door. I remember every face in that hall.",
@@ -399,7 +767,17 @@
             "en": "I remember it too, lord Bhima. I have not slept well since.",
             "hi": "मुझे भी याद है, स्वामी भीम। उसके बाद से मैं ठीक से सोया नहीं।"
           },
-          "effects": [ { "do": "add_dharma", "amount": 2 }, { "do": "set_flag", "flag": "ch13.sk_bhima", "value": "calm" } ]
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 2
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch13.sk_bhima",
+              "value": "calm"
+            }
+          ]
         },
         {
           "id": "proud",
@@ -408,15 +786,38 @@
             "en": "I serve the throne I was born under. So did you, once.",
             "hi": "मैं उस सिंहासन की सेवा करता हूँ जिसके नीचे जन्मा। कभी आप भी करते थे।"
           },
-          "effects": [ { "do": "add_standing", "org": "kuru", "amount": 1 }, { "do": "set_flag", "flag": "ch13.sk_bhima", "value": "proud" } ]
+          "effects": [
+            {
+              "do": "add_standing",
+              "org": "kuru",
+              "amount": 1
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch13.sk_bhima",
+              "value": "proud"
+            }
+          ]
         },
         {
           "id": "silent",
           "text": {
             "key": "d.ch13_sanjayas_embassy_k.c_jeers.choice.silent",
-            "en": "(Say nothing. Stand with the horses.)", "hi": "(कुछ मत कहो। घोड़ों के पास खड़े रहो।)"
+            "en": "(Say nothing. Stand with the horses.)",
+            "hi": "(कुछ मत कहो। घोड़ों के पास खड़े रहो।)"
           },
-          "effects": [ { "do": "add_skill_xp", "skill": "vak", "amount": 5 }, { "do": "set_flag", "flag": "ch13.sk_bhima", "value": "silent" } ]
+          "effects": [
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 5
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch13.sk_bhima",
+              "value": "silent"
+            }
+          ]
         }
       ]
     },
@@ -425,7 +826,8 @@
       "kind": "cutscene",
       "lines": [
         {
-          "speaker": "npc_sanjaya", "mood": "sad",
+          "speaker": "npc_sanjaya",
+          "mood": "sad",
           "text": {
             "key": "d.ch13_sanjayas_embassy_k.c_message.1",
             "en": "They listened. Yudhishthira was gentle, Krishna was clear, Arjuna was not gentle at all.",
@@ -433,7 +835,8 @@
           }
         },
         {
-          "speaker": "npc_sanjaya", "mood": "calm",
+          "speaker": "npc_sanjaya",
+          "mood": "calm",
           "text": {
             "key": "d.ch13_sanjayas_embassy_k.c_message.2",
             "en": "Hear the answer, Sainik, and keep it as I keep it. If the road takes me, the words must not die with me.",
@@ -441,7 +844,8 @@
           }
         },
         {
-          "speaker": "npc_sanjaya", "mood": "calm",
+          "speaker": "npc_sanjaya",
+          "mood": "calm",
           "text": {
             "key": "d.ch13_sanjayas_embassy_k.c_message.3",
             "en": "Give us back Indraprastha. Or give the five brothers five villages: Avisthala, Vrikasthala, Makandi, Varanavata, and any one more. Then there is peace.",
@@ -449,19 +853,37 @@
           }
         },
         {
-          "speaker": "p_sainik", "mood": "neutral",
+          "speaker": "p_sainik",
+          "mood": "neutral",
           "text": {
-            "key": "d.ch13_sanjayas_embassy_k.c_message.4", "en": "Five villages. For half a kingdom.",
+            "key": "d.ch13_sanjayas_embassy_k.c_message.4",
+            "en": "Five villages. For half a kingdom.",
             "hi": "पाँच गाँव। आधे राज्य के बदले।"
           }
         },
         {
-          "speaker": "npc_sanjaya", "mood": "sad",
+          "speaker": "npc_sanjaya",
+          "mood": "sad",
           "text": {
             "key": "d.ch13_sanjayas_embassy_k.c_message.5",
             "en": "For the whole of it. That is how little they ask, and that is why it will not be given.",
             "hi": "पूरे के बदले। वे इतना कम माँग रहे हैं, और इसीलिए यह दिया नहीं जाएगा।"
           }
+        }
+      ]
+    },
+    {
+      "id": "c_river_toughs",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        {
+          "speaker": "npc_sanjaya",
+          "text": {
+            "en": "Do not draw on them. Push them back!",
+            "hi": "उन पर शस्त्र मत खींचो। पीछे धकेलो!"
+          },
+          "mood": "stern"
         }
       ]
     }
@@ -474,7 +896,16 @@
         "en": "Escort the envoy without a single mistake of protocol.",
         "hi": "शिष्टाचार की एक भी भूल के बिना दूत को ले चलो।"
       },
-      "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "mistakes", "value": 1 } ] }
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "mistakes",
+            "value": 1
+          }
+        ]
+      }
     },
     {
       "id": "steady_at_gate",
@@ -483,12 +914,46 @@
         "en": "Wait at the Upaplavya gate without leaving the horses.",
         "hi": "उपप्लव्य के द्वार पर घोड़ों को छोड़े बिना प्रतीक्षा करो।"
       },
-      "check": { "type": "not", "of": [ { "type": "flag", "flag": "ch13.sk_left_gate", "equals": true } ] }
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch13.sk_left_gate",
+            "equals": true
+          }
+        ]
+      }
     }
   ],
-  "rewards": { "xp": 220, "skill_xp": { "vak": 15, "ashva": 10, "shakti": 10 }, "nishka": 5, "unlocks": ["mission:ch13_sanjayas_embassy_k"] },
-  "outcomes": [ { "id": "done", "actions": [ { "do": "set_flag", "flag": "ch13_the_envoys_road_k.done", "value": true } ] } ],
-  "cleanup": { "despawn_mission_entities": true, "keep": [] },
+  "rewards": {
+    "xp": 220,
+    "skill_xp": {
+      "vak": 15,
+      "ashva": 10,
+      "shakti": 10
+    },
+    "nishka": 5,
+    "unlocks": [
+      "mission:ch13_sanjayas_embassy_k"
+    ]
+  },
+  "outcomes": [
+    {
+      "id": "done",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch13_the_envoys_road_k.done",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
   "sources": [
     {
       "kind": "fact",
@@ -511,5 +976,20 @@
       "kind": "design",
       "note": "Split in two for phones (doc 18 MS4): the ride to Upaplavya and the message are ch13_the_envoys_road_k; the night road home stays ch13_sanjayas_embassy_k."
     }
-  ]
+  ],
+  "fail_tips": {
+    "river_toughs_broke": {
+      "en": "Stand at the chariot, not in the river.",
+      "hi": "रथ के पास खड़े रहो, नदी में नहीं।"
+    },
+    "forgot": {
+      "en": "Say the five villages in order.",
+      "hi": "पाँच गाँव क्रम से कहो।"
+    },
+    "left_envoy": {
+      "en": "Stay with the envoy.",
+      "hi": "दूत के साथ रहो।"
+    }
+  },
+  "est_minutes": 8
 }
