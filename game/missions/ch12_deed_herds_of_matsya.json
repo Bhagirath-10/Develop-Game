@@ -412,7 +412,13 @@
         {
           "do": "play_dialogue",
           "conversation": "c_ride"
-        }
+        },
+        { "do": "set_npc_task", "id": "virata", "task": "walk_to", "location": "loc_matsya_ghosha_1" },
+        { "do": "set_npc_task", "id": "shatanika", "task": "walk_to", "location": "loc_matsya_ghosha_1" },
+        { "do": "set_npc_task", "id": "kanka", "task": "walk_to", "location": "loc_matsya_ghosha_1" },
+        { "do": "set_npc_task", "id": "ballava", "task": "walk_to", "location": "loc_matsya_ghosha_1" },
+        { "do": "set_npc_task", "id": "tantipala", "task": "walk_to", "location": "loc_matsya_ghosha_1" },
+        { "do": "set_npc_task", "id": "granthika", "task": "walk_to", "location": "loc_matsya_ghosha_1" }
       ],
       "objectives": [
         {
@@ -425,11 +431,7 @@
           },
           "location": "loc_matsya_ghosha_1",
           "radius_m": 30,
-          "params": {
-            "formation": "column",
-            "keep_within_m": 40,
-            "crew_role": "suta_driver"
-          }
+          "params": { "formation": "column", "keep_within_m": 40, "crew_role": "suta_driver", "cut_to_m": 300 }
         }
       ],
       "next": [
@@ -470,28 +472,11 @@
       "id": "plain_battle",
       "checkpoint": true,
       "on_enter": [
-        {
-          "do": "set_time",
-          "hour": 15
-        },
-        {
-          "do": "spawn_npc",
-          "id": "trigartas",
-          "npc": "npc_s_samshaptaka",
-          "model": "trigarta_riders_x30",
-          "location": "loc_matsya_ghosha_1"
-        },
-        {
-          "do": "spawn_npc",
-          "id": "herd",
-          "npc": "npc_cow",
-          "model": "herd_x80",
-          "location": "loc_matsya_ghosha_1"
-        },
-        {
-          "do": "play_dialogue",
-          "conversation": "c_plain"
-        }
+        { "do": "set_time", "hour": 15 },
+        { "do": "spawn_npc", "id": "trigartas", "npc": "npc_s_samshaptaka", "model": "trigarta_riders_x30", "location": "loc_matsya_ghosha_1" },
+        { "do": "spawn_npc", "id": "herd", "npc": "npc_cow", "model": "herd_x80", "location": "loc_matsya_ghosha_1" },
+        { "do": "set_npc_task", "id": "nila", "task": "follow_player" },
+        { "do": "play_dialogue", "conversation": "c_plain" }
       ],
       "objectives": [
         {
@@ -509,7 +494,7 @@
           "params": {
             "from_chariot": true,
             "spare_fleeing": true,
-            "struck_fleeing_flag": "ch12.struck_fleeing",
+            "on_kill_flag": "ch12.struck_fleeing",
             "avoid_herd": true
           }
         },
@@ -575,6 +560,7 @@
             "en": "Ride ahead with Nila to the bends below the pass. The cowherds are waiting there with the drums.",
             "hi": "नीला के साथ आगे दर्रे के नीचे के मोड़ों तक जाओ। ग्वाले वहाँ ढोल लिए प्रतीक्षा कर रहे हैं।"
           },
+          "params": { "cut_to_m": 150 },
           "location": "loc_raiders_pass",
           "radius_m": 60
         },
@@ -703,7 +689,7 @@
           "count": 6,
           "params": {
             "spare_fleeing": true,
-            "struck_fleeing_flag": "ch12.struck_fleeing"
+            "on_kill_flag": "ch12.struck_fleeing"
           }
         }
       ],
@@ -766,7 +752,7 @@
           "count": 8,
           "params": {
             "spare_fleeing": true,
-            "struck_fleeing_flag": "ch12.struck_fleeing"
+            "on_kill_flag": "ch12.struck_fleeing"
           }
         }
       ],
@@ -790,6 +776,10 @@
         {
           "do": "set_time",
           "hour": 19
+        },
+        {
+          "do": "set_weather",
+          "value": "clear_no_moon"
         },
         {
           "do": "spawn_npc",
@@ -881,10 +871,7 @@
           },
           "location": "loc_banganga_ford",
           "radius_m": 30,
-          "params": {
-            "herding": true,
-            "with": "herd"
-          }
+          "params": { "herding": true, "with": "herd", "cut_to_m": 150 }
         },
         {
           "id": "hold",
@@ -914,6 +901,10 @@
         {
           "do": "set_time",
           "hour": 22
+        },
+        {
+          "do": "set_weather",
+          "value": "clear_night"
         },
         {
           "do": "despawn",
@@ -972,10 +963,7 @@
           "target": "npc_cow",
           "location": "loc_matsya_ghosha_1",
           "radius_m": 30,
-          "params": {
-            "herding": true,
-            "count_in_counter": "cows_home"
-          }
+          "params": { "herding": true, "count_in_counter": "cows_home", "cut_to_m": 150 }
         },
         {
           "id": "counted",
@@ -1051,7 +1039,7 @@
       "reason": {
         "key": "m.ch12_deed_herds_of_matsya.f.nila_dead",
         "en": "Nila is dead.",
-        "hi": "नीला मर गया।"
+        "hi": "नीला मर गई।"
       }
     },
     {
@@ -1544,7 +1532,7 @@
           "text": {
             "key": "d.ch12_deed_herds_of_matsya.c_home.4",
             "en": "And now I go and sell my honey.",
-            "hi": "और अब मैं जाकर अपना शहद बेचूँगा।"
+            "hi": "और अब मैं जाकर अपना शहद बेचूँगी।"
           }
         },
         {
@@ -1582,8 +1570,8 @@
       "id": "mercy",
       "text": {
         "key": "m.ch12_deed_herds_of_matsya.medal.mercy",
-        "en": "Let every fleeing rider go.",
-        "hi": "हर भागते सवार को जाने दो।"
+        "en": "Beat the riders without killing one.",
+        "hi": "एक को भी मारे बिना सवारों को हराओ।"
       },
       "check": {
         "type": "not",
