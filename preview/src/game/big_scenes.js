@@ -125,7 +125,7 @@ function fireFront(long, tall = 7) {
 
 // Drupada's device on the field of the svayamvara: a dais with the great bow on its stand, a mast of 11 m, a wheel with
 // one opening that turns before the target, garlands and a ring of banners.  It stands north of its place, where the
-// people are.  mode: turning | hit (the target lies on the ground, the five arrows in it).  3 draw calls, about 21,000 triangles with
+// people are.  mode: turning | hit (the target lies on the ground, the five arrows in it).  3 draw calls, about 25,700 triangles with
 // the people in the stands.
 function device(mode) {
   const g = new THREE.Group(), P = [], W = [], wood = 0x5a3418, gold = 0xd9a441, red = 0x9c2b1e, Z = -9, hit = mode === 'hit';
@@ -150,13 +150,15 @@ function device(mode) {
 }
 
 // The people in the stands of a contest field (land/towns.js, kind contest: four stands 50 m out, 46 m long, three rows):
-// about 390 seated people, 1 draw call, 18,000 triangles; the vertex shader moves them.  glad: they all throw up their arms.
-// around: instead, 170 people standing in a ring of 11 to 15 m round the place (a street full of people): 1 draw, 8,000 triangles.
+// about 390 seated people, 1 draw call, 22,700 triangles; the vertex shader moves them.  glad: they all throw up their arms.
+// around: instead, 170 people standing in a ring of 11 to 15 m round the place (a street full of people): 1 draw, 13,600 triangles.
 function crowd(glad, around) {
   const P = [], R = rnd(77), add = (geo, kind, arm, x, y, z, rx = 0, rz = 0) => { part(P, geo, 0xffffff, x, y, z, rx, 0, rz); const g = P[P.length - 1], n = g.attributes.position.count; g.setAttribute('bit', new THREE.BufferAttribute(new Float32Array(n * 2).map((_, i) => (i % 2 ? arm : kind)), 2)); };
-  if (around) add(new THREE.CylinderGeometry(0.2, 0.27, 0.92, 5, 1, true), 1, 0, 0, -0.3, 0); else add(box(0.46, 0.17, 0.52), 1, 0, 0, 0.1, -0.2);
-  add(new THREE.CylinderGeometry(0.17, 0.21, 0.52, 5, 1, true), 1, 0, 0, 0.42, 0); add(new THREE.OctahedronGeometry(0.15, 0), 0, 0, 0, 0.83, 0); add(new THREE.ConeGeometry(0.17, 0.16, 5, 1, true), 2, 0, 0, 0.93, 0.02);
-  for (const s of [-1, 1]) add(new THREE.CylinderGeometry(0.045, 0.06, 0.46, 3, 1, true), 0, 1, s * 0.24, 0.42, -0.08, 0.5, s * 0.15);
+  // a cloth from the waist (or folded legs), a trunk wide at the shoulders (bare or in a cloth), neck and head, hair or a turban, arms
+  if (around) add(new THREE.CylinderGeometry(0.15, 0.23, 0.95, 6, 1, true).scale(1, 1, 0.8), 1, 0, 0, -0.29, 0); else add(box(0.46, 0.17, 0.52), 1, 0, 0, 0.1, -0.2);
+  add(new THREE.CylinderGeometry(0.21, 0.14, 0.46, around ? 6 : 5, 1, true).scale(1, 1, 0.62), 3, 0, 0, 0.4, 0); if (around) add(new THREE.ConeGeometry(0.21, 0.13, 6, 1, true).scale(1, 1, 0.62), 3, 0, 0, 0.69, 0);
+  add((around ? new THREE.IcosahedronGeometry(0.125, 0) : new THREE.OctahedronGeometry(0.14, 0)).scale(0.9, 1.12, 1), 0, 0, 0, 0.86, 0); add(new THREE.SphereGeometry(around ? 0.145 : 0.16, around ? 6 : 5, around ? 2 : 1, 0, Math.PI * 2, 0, Math.PI * 0.56).scale(1, 1, 1.08), 2, 0, 0, 0.9, 0.025, 0.22);
+  for (const s of [-1, 1]) add(new THREE.CylinderGeometry(0.04, 0.05, 0.5, 3, 1, true), 0, 1, s * 0.25, 0.38, -0.05, 0.35, s * 0.12);
   const geo = mergeGeometries(P, false), M = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), at = [], tint = [], cap = [], ph = [], c = new THREE.Color();
   const cloth = [0xe9dfca, 0xd9c49a, 0xb5532b, 0xd98a1c, 0x8f2d25, 0x35608c, 0x4f7a4a, 0xe3d6b4, 0x7a4a6a], caps = [0xe9dfca, 0xb03a26, 0xd99a2b, 0x1a1412, 0x1a1412, 0x1a1412];
   const look = () => { c.set(cloth[Math.floor(R() * cloth.length)]); tint.push(c.r, c.g, c.b); c.set(caps[Math.floor(R() * caps.length)]); cap.push(c.r, c.g, c.b); ph.push(R()); };
@@ -172,7 +174,7 @@ function crowd(glad, around) {
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.uT = t; sh.uniforms.uGlad = { value: glad ? 1 : 0 };
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 bit; attribute vec3 tint, cap; attribute float ph; uniform float uT, uGlad;')
-      .replace('#include <color_vertex>', '#include <color_vertex>\nvColor.rgb *= bit.x > 1.5 ? cap : bit.x > 0.5 ? tint : vec3(0.23, 0.115, 0.06) * (0.75 + 0.7 * ph);')
+      .replace('#include <color_vertex>', '#include <color_vertex>\n{ vec3 skin = vec3(0.23, 0.115, 0.06) * (0.75 + 0.7 * ph); vColor.rgb *= bit.x > 2.5 ? (fract(ph * 7.0) < 0.55 ? skin : tint * 0.92) : bit.x > 1.5 ? cap : bit.x > 0.5 ? tint : skin; }')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
       { float w = sin(uT * 0.21 + ph * 6.283), up = max(uGlad, smoothstep(0.93, 0.99, w)), b = abs(sin(uT * (4.0 + ph * 2.0) + ph * 20.0));
         if (bit.y > 0.5) { transformed.y += up * (0.42 + 0.1 * b); transformed.x *= 1.0 + 0.5 * up * b; transformed.z += up * 0.1; }
