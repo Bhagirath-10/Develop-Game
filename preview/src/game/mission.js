@@ -382,6 +382,19 @@ class Objective {
     this.onTick(dt); this.checkDone();
   }
   end() { this.subs.forEach((u) => u()); this.subs = []; if (this.unseen) this.unseen.end(); }
+  // PREVIEW: is it this one's turn?  All objectives of a stage begin together, but the files write them in the order
+  // they are played (ride to the palace, say the message, hear the answer).  A small game waits for all that stands
+  // before it, a talk for the small games before it (`games`).  Not where one of them is enough, nor an optional one.
+  myTurn(games) {
+    const t = this.ctx.runner.tracker; if (this.def.optional || !t.stage || t.stage.complete_when === 'any') return true;
+    for (const o of t.active) {
+      if (o === this) return true;
+      if (!o.def.optional && o.state === 'active' && (!games || o instanceof Minigame || o instanceof Recite)) return false;
+    }
+    return true;
+  }
+  // the small game asked for once, when it is its turn (from onStart and onTick)
+  askGame(game) { if (!this.asked && this.myTurn()) { this.asked = true; this.requestMinigame(game); } }
   onStart() {} onTick() {}
   listen(type, fn) { this.subs.push(this.ctx.hub.bus.on(type, (e) => { if (this.state !== 'active') return; fn(e); this.checkDone(); })); }
   met() { this.ruleMet = true; }
@@ -526,9 +539,10 @@ class Collect extends Objective {
 // params.max_shots) must have hit. A round that is over (MinigameResult for it) with fewer hits than count fails the
 // objective (the mission's retry gives a new round).
 class HitTargets extends Objective {
+  onTick() { this.askGame(this.def.minigame); }
   onStart() {
     this.hits = 0; this.roundOver = false;
-    this.requestMinigame(this.def.minigame);
+    this.askGame(this.def.minigame);
     this.listen('TargetHit', (h) => {
       if (this.def.target != null && h.target != null && h.target !== this.def.target && !this.ctx.matches(this.def.target, h.entityId, null, h.target)) return;
       this.hits++; this.countInto(PNum(this.def, 'hit_value', 1), 'count_hits_in'); this.check();
@@ -551,8 +565,9 @@ class HitTargets extends Objective {
 // count_hits_in.
 class Minigame extends Objective {
   get game() { return this.def.minigame ?? P(this.def, 'kind'); }
+  onTick() { this.askGame(this.game); }
   onStart() {
-    this.requestMinigame(this.game);
+    this.askGame(this.game);
     this.listen('MinigameResult', (r) => {
       if (!this.isMine(r, this.game)) return;
       if (r.score > 0) this.countInto(r.score, 'wins_counter', 'count_good_in', 'count_falls_won_in', 'count_hits_in');
@@ -738,8 +753,9 @@ class Race extends Objective {
 // (and count_mistakes_in); a failed round fails the objective.
 class Recite extends Objective {
   get game() { return this.def.minigame ?? P(this.def, 'minigame') ?? 'recite_message'; }
+  onTick() { this.askGame(this.game); }
   onStart() {
-    this.requestMinigame(this.game);
+    this.askGame(this.game);
     this.listen('ReciteMistake', (m) => { if (m.objectiveId != null && m.objectiveId !== this.def.id) return; this.countInto(1, 'mistakes_counter', 'count_mistakes_in'); });
     this.listen('MinigameResult', (r) => { if (!this.isMine(r, this.game)) return; if (r.success) this.met(); else this.fail(); });
   }
@@ -750,13 +766,17 @@ class ConversationObjective extends Objective {
     const c = this.ctx; const d = this.def;
     this.convId = P(d, 'conversation') ?? (c.conversation(d.target) ? d.target : null);
     if (!this.convId) return;
+    this.waits = !this.myTurn(true); if (this.waits) return;
     if (c.finishedConversations.has(this.convId) || c.choices.has(this.convId)) { this.started = true; return; }
     if (c.runner.dialogue.isQueuedOrPlaying(this.convId)) { this.started = true; return; }
     const waitTalk = d.target && d.target !== this.convId && (d.target.startsWith('npc_') || c.findSpawned(d.target));
     if (waitTalk) { this.listen('TalkedTo', (t) => { if (!this.started && c.matches(d.target, t.entityId, t.npcId, null)) this.play(); }); return; }
     if (P(d, 'at') == null) this.play();
   }
-  onTick() { if (!this.started && this.convId && P(this.def, 'at') != null && this.playerNear(P(this.def, 'at'), 5)) this.play(); }
+  onTick() {
+    if (this.waits) { if (this.myTurn(true)) this.startConversation(); return; }
+    if (!this.started && this.convId && P(this.def, 'at') != null && this.playerNear(P(this.def, 'at'), 5)) this.play();
+  }
   play() { this.started = true; runAction({ do: 'play_dialogue', conversation: this.convId }, this.ctx); }
 }
 class WatchCutscene extends ConversationObjective {

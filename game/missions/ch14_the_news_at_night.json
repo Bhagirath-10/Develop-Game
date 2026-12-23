@@ -451,6 +451,11 @@
         {
           "do": "stop_timer",
           "timer": "t_listener"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "obj_listener",
+          "task": "idle"
         }
       ],
       "next": "gandhari"
@@ -1072,7 +1077,16 @@
         "en": "Catch the listener within 45 seconds.",
         "hi": "45 सेकंड में छिपे सुनने वाले को पकड़ो।"
       },
-      "check": {"type": "not", "of": [{"type": "flag", "flag": "ch14.nn_catch_slow", "equals": true}]}
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch14.nn_catch_slow",
+            "equals": true
+          }
+        ]
+      }
     }
   ],
   "rewards": {

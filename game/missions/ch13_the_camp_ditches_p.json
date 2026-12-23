@@ -286,6 +286,11 @@
           "seconds": 85
         },
         {
+          "do": "set_npc_task",
+          "id": "suketu",
+          "task": "follow_player"
+        },
+        {
           "do": "play_dialogue",
           "conversation": "c_bank_slip"
         }
@@ -364,6 +369,16 @@
           "npc": "npc_x_panchala_water_carrier",
           "model": "panchala_guard",
           "location": "loc_hiranvati"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "matsya_men",
+          "task": "follow_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "panchala_men",
+          "task": "follow_player"
         },
         {
           "do": "play_dialogue",

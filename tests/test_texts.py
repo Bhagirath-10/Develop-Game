@@ -48,6 +48,35 @@ read = lambda p: open(os.path.join(SRC, *p.split('/')), encoding='utf-8').read()
 tables = ''.join(read(p) for p in ('game/item_names.js', 'game/text.js', 'game/player/words.js', 'game/economy_words.js'))
 for i, f in sorted(items.items()):
     check(re.search(r"\b%s: \{ en: '(?:[^'\\]|\\.)+', hi: '[^']+' \}" % i, tables), 'item %s (%s) has no name in both languages (preview/src/game/item_names.js)' % (i, f))
+# "Say it back": every word of every message has its Hindi (game/minigame_words.js), and a small game's own title belongs
+# to a small game that is there
+mgw = read('game/minigame_words.js'); body = mgw[mgw.index('const RECITE_HI = {'):]; body = body[:body.index('\n};')].replace("\\'", '\u2019')
+RECITE = {(a or b or c).lower().replace("'", '\u2019') for a, b, c in re.findall(r"""(?:^|[\s,{])(?:([a-z_]+)|'([^'\n]+)'|"([^"\n]+)"): '""", body)}
+games, said = set(), 0
+def walk(o, f, flags):
+    global said
+    if isinstance(o, list): [walk(x, f, flags) for x in o]
+    if not isinstance(o, dict): return
+    p = o.get('params') if isinstance(o.get('params'), dict) else {}; kind = o.get('minigame') or p.get('minigame') or ('recite_message' if o.get('type') == 'recite' else None)
+    if kind and o.get('id') and o.get('type'):
+        games.add(f[:-5] + '/' + o['id'])
+        if 'recite' in kind and p.get('mode') not in ('tally', 'conch_breath') and not p.get('sequence'):
+            t = p.get('message_text'); w = p.get('words') or p.get('verses') or p.get('lines') or (re.split(r'[|\s]+', t) if isinstance(t, str) else flags.get(p.get('message_flag'), []))
+            check(w or isinstance(t, dict), '%s: %s has nothing to say back (params.words, verses, message_text or message_flag)' % (f, o['id']))
+            for x in w:
+                said += 1; check(str(x).lower().replace("'", '\u2019') in RECITE, '%s: "%s" is said back and has no Hindi word (RECITE_HI in preview/src/game/minigame_words.js)' % (f, x))
+    [walk(x, f, flags) for x in o.values()]
+def kept(o, out):
+    if isinstance(o, list): [kept(x, out) for x in o]
+    elif isinstance(o, dict):
+        v = o.get('value')
+        if isinstance(v, str) and '|' in v and (o.get('flag') or o.get('id')): out.setdefault(o.get('flag') or o.get('id'), []).extend(v.split('|'))
+        [kept(x, out) for x in o.values()]
+    return out
+missions = {f: json.load(open(os.path.join(mdir, f), encoding='utf-8')) for f in sorted(os.listdir(mdir)) if f.endswith('.json')}
+flags = kept(list(missions.values()), {})
+for f, m in missions.items(): walk(m, f, flags)
+for k in re.findall(r"^  '([a-z0-9_]+/[a-z0-9_]+)': \[", mgw, re.M): check(k in games, 'the title of a small game that is not there: %s (MG_TITLES in preview/src/game/minigame_words.js)' % k)
 HINDI = re.compile('\'([^\'\\n]*[\u0900-\u097f][^\'\\n]*)\'')          # the Hindi strings of the word tables
 for d, ds, fs in os.walk(SRC):
     if d == SRC: ds[:] = [x for x in ds if x != 'land']                       # its words are being changed on their own branch
@@ -58,6 +87,7 @@ for d, ds, fs in os.walk(SRC):
             bad = FAULTS.search(s)
             check(not bad, '%s: "%s" in: %s' % (os.path.relpath(os.path.join(d, f), REPO), bad and bad.group(0), s[:90]))
 for x in fails: print('FAIL  ' + x)
+print('%d small games, %d words to say back' % (len(games), said))
 print('%d outcomes have their line on "Your path"' % len(shown))
 print('%d mission items named, %d old lines in the chapters still to do' % (len(items), len(notes)))
 print('%d checks failed' % len(fails) if fails else 'all checks passed'); sys.exit(1 if fails else 0)
