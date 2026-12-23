@@ -269,18 +269,21 @@ export const SETS_MID = {
   river_steps: {
     see: 140, keep: 200, crowd: { bodies: 5, tris: 420 },
     make(T) {
-      // (which way the water lies: the steepest fall round the place)
-      let best = 0, low = 1e9; for (let i = 0; i < 24; i++) { const a = (i / 24) * 2 * PI, y = T.y(Math.sin(a) * 18, Math.cos(a) * 18); if (y < low) { low = y; best = a; } } T.down = best;
+      const e = shore(T, 90), best = e ? Math.atan2(e[1], e[2]) : 0; T.down = best;
+      // the bathing place at the water's edge: a low platform of stone, two steps up from the land, five down into the river
+      bank(T, (Q) => { const h = (Q.sea ?? 0) + 0.75, W = 15, st = (d, y, z, k) => { Q.box(k % 2 ? 0x9a8c74 : 0x8a7d67, W, 0.9, d, 0, y - 0.9, z); Q.box(0xb3a58c, W + 0.06, 0.05, 0.12, 0, y - 0.03, z + (k < 0 ? -d / 2 : d / 2)); };
+        st(5, h, -3.4, 0); st(0.6, h - 0.2, -6.2, -1); st(0.6, h - 0.4, -6.8, -2); for (let i = 1; i <= 6; i++) st(0.62, h - i * 0.22, -0.9 + (i - 0.5) * 0.62, i);
+        for (const k of [-1, 1]) { Q.box(0x8a7d67, 1, 1.5, 1, k * 7.9, h - 0.8, -5.4); Q.box(0x8a7d67, 1, 1.5, 1, k * 7.9, h - 0.8, -1.4); Q.lamp(k * 7.9, -1.4, 1, 'torch', h + 0.7); Q.flag(k * 9.4, -5.6, 6.8, k < 0 ? C.red : C.ochre, 2.2); }
+        boat(Q, -11.4, 2.6, 0.3); boat(Q, 11.6, 3, -0.2, 0.9); reedBelt(Q, 15, 34, 2.4);
+      }, 90);
       sub(T, 0, 0, best, (Q) => {
-        for (let i = 0; i < 12; i++) { const z = 4.5 + i * 1.5, y = Q.y(0, z); if (y < (T.sea ?? -9) - 0.8) break; Q.box('stone', 17, 0.34, 1.6, 0, y - 0.16, z); for (const k of [-9.1, 9.1]) if (!(i % 4)) Q.box('stone', 0.9, 0.95, 0.9, k, y - 0.1, z); }
         for (const x of [-9.2, 9.2]) { Q.lamp(x, 3, 1.7); Q.flag(x * 1.12, 1.4, 6.4, x < 0 ? C.red : C.ochre, 2); }
-        let d = 6; while (d < 60 && Q.y(0, d) > (T.sea ?? -1) - 0.5) d += 0.5; boat(Q, -6, d + 2.5, 1.3); boat(Q, 5.5, d + 3, 1.75, 0.9);
         for (const [x, z, c] of [[-6.6, -3.4, C.ochre], [6.8, -3.2, C.linen], [-9.4, -7.4, C.red]]) { Q.stick(C.wood, [x, Q.y(x, z), z], [x, Q.y(x, z) + 2.3, z], 0.045, 0.04, 6); part(Q.P, new THREE.ConeGeometry(1.35, 0.55, 12, 1, true), c, x, Q.y(x, z) + 2.35, z); part(Q.P, new THREE.ConeGeometry(1.33, 0.54, 12, 1, true).scale(-1, 1, 1), C.straw, x, Q.y(x, z) + 2.33, z); Q.solids.push([x, z, 0.2]); for (const [a, b, col] of [[-0.5, 0.7, C.ochre], [0.1, 0.8, 0xb0392b], [0.7, 0.6, C.linen]]) Q.thing('basket', x + a, z + b, a, null, col); }
         Q.hut(9.6, -8.4, 1.9, 0.6); Q.thing('jar', 3.6, -4.4); Q.thing('jar', 4.1, -4.2); Q.thing('rolls', -3.2, -5.6, 0.5); Q.thing('bench', 0, -7.6, 0);
       });
       tree(T, ...(() => { const c = Math.cos(best), s = Math.sin(best); return [-7 * c - 11 * s, -11 * c + 7 * s]; })(), 4.6, 9, 41);
     },
-    people(T) { sub(T, 0, 0, T.down, (Q) => { for (const [x, z, a, k] of [[-6.6, -4.2, 0, 'sell'], [6.8, -4, 0, 'sell'], [-9.4, -8.2, 0, 'sit'], [-5.9, -1.6, PI, 'talk'], [-3.6, 8.6, 0, 'pray'], [3.4, 7.8, 0.2, 'wash'], [5.2, 9.2, -0.3, 'draw_water'], [-6.4, 6.4, 0.3, 'pray'], [-0.5, -7.5, 0, 'sit'], [0.6, -7.5, 0, 'sit'], [7.6, -1.4, PI, 'carry_pot']]) Q.seat(x, z, a, k); }); },
+    people(T) { sub(T, 0, 0, T.down, (Q) => { for (const [x, z, a, k] of [[-6.6, -4.2, 0, 'sell'], [6.8, -4, 0, 'sell'], [-9.4, -8.2, 0, 'sit'], [-5.9, -1.6, PI, 'talk'], [-0.5, -7.5, 0, 'sit'], [0.6, -7.5, 0, 'sit'], [7.6, -1.4, PI, 'carry_pot']]) Q.seat(x, z, a, k); }); bank(T, (Q) => { const h = (Q.sea ?? 0) + 0.75; for (const [x, z, a, k] of [[-3.6, -1.8, 0, 'pray'], [3.4, -2.2, 0.2, 'wash'], [5.2, -1.6, -0.3, 'draw_water'], [-6, -3, 0.3, 'pray']]) Q.seat(x, z, a, k, h); }, 90); },
     open: (h) => h >= 5.5 && h < 20,
   },
   // The camp of the kings who came for the svayamvara, and the camp of the Kurus beside it.  Rows of tents, fires, horses.
