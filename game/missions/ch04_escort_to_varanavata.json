@@ -395,7 +395,7 @@
           },
           "location": "loc_pashupati_festival",
           "radius_m": 6,
-          "params": { "watchers": ["purochana_men", "tail"], "detect_meter_s": 2.0, "seen_flag": "ch04.followed_to_contact", "start_at": "loc_varanavata", "cut_to_m": 70, "sight_m": 24 }
+          "params": { "watchers": ["purochana_men", "tail"], "detect_meter_s": 2.0, "seen_flag": "ch04.followed_to_contact", "start_at": "loc_varanavata", "cut_to_m": 58, "sight_m": 24 }
         },
         {
           "id": "the_words",
