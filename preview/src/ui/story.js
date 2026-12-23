@@ -58,8 +58,8 @@ export class ColdOpen {
     const fire = new THREE.Group(); fire.name = 'cold_open_fire';
     // (low on the horizon, orange and flat, not big clouds in the sky: two pink stains were seen there, int5 01_cold_open)
     for (let k = 0; k < 9; k++) {
-      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: k % 3 ? 0xff5208 : 0xff8a1e, transparent: true, opacity: (k > 5 ? 0.22 : 0.42) * dim, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
-      const p = gate.clone().addScaledVector(inward, 34 + k * 9).addScaledVector(side, ((k * 37) % 9) * 5 - 20); p.y = (g.ground(p) ?? p.y) + 4 + (k % 3) * 2.5 + (k > 5 ? 3 : 0);    // just over the wall: the camp's fire low on the night sky
+      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: k % 3 ? 0xff7a1c : 0xffa23c, transparent: true, opacity: (k > 5 ? 0.2 : 0.34) * dim, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+      const p = gate.clone().addScaledVector(inward, 34 + k * 9).addScaledVector(side, ((k * 37) % 9) * 5 - 20); p.y = (g.ground(p) ?? p.y) + 10 + (k % 3) * 2.5 + (k > 5 ? 3 : 0);    // just over the wall: the camp's fire low on the night sky
       s.position.copy(p); const sc = (k > 5 ? 20 : 12) + (k % 4) * 3; s.scale.set(sc, sc * 0.5, 1); s.userData.base = sc; s.userData.ph = k * 1.7; s.userData.flat = true;
       fire.add(s);
     }
