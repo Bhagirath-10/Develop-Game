@@ -572,6 +572,7 @@ export class Tactics {
   // ---------------------------------------------------------------- the blow lands on the hero (melee.incoming decides)
   hitHero(n, base, kind) {
     const g = this.g; let dmg = base * this.D.dmg * (n.tac && n.tac.extra ? Math.min(1, this.D.extraDmg * MANY.dmg[this.tier()]) : 1);
+    if (this.h.weapons.current === 'fists' && this.noKill()) dmg *= 0.65;         // (bare hands against three blades, as the mission asks: the lowest prana was 44 in chapter 1)
     if (g.autopilot && g.autopilot.on) dmg *= 0.33;         // the mission robot does not block or roll
     const sys = g.sys; sys.hitBy = n; sys.hitKind = kind;
     const before = sys.heroHp;
